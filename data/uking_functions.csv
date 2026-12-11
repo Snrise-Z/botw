@@ -80635,8 +80635,8 @@ Address,Quality,Size,Name
 0x0000007100edb688,O,000044,_ZN4ksys14StarterPackMgr17getBootupLangPackEv
 0x0000007100edb6b4,O,000044,_ZN4ksys14StarterPackMgr18getTitleBGLangPackEv
 0x0000007100edb6e0,U,000204,
-0x0000007100edb7ac,U,000100,ksys::GameTool::SingletonDisposer_::dtor
-0x0000007100edb810,U,000108,ksys::GameTool::SingletonDisposer_::dtorDelete
+0x0000007100edb7ac,O,000100,_ZN4ksys8GameTool18SingletonDisposer_D1Ev
+0x0000007100edb810,O,000108,_ZN4ksys8GameTool18SingletonDisposer_D0Ev
 0x0000007100edb87c,U,000220,ksys::GameTool::createInstance
 0x0000007100edb958,U,000064,ksys::GameTool::dtor
 0x0000007100edb998,U,000052,ksys::GameTool::dtorDelete
