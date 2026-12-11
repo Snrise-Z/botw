@@ -52982,8 +52982,8 @@ Address,Quality,Size,Name
 0x0000007100895344,U,000004,j_loadMapMainFieldLocationMubin
 0x0000007100895348,U,001176,uking::findStageSelectNodeByPath
 0x00000071008957e0,U,002468,uking::buildStageSelectPathForMap
-0x0000007100896184,U,000100,uking::SceneMgr::SingletonDisposer_::dtor
-0x00000071008961e8,U,000108,uking::SceneMgr::SingletonDisposer_::dtorDelete
+0x0000007100896184,O,000100,_ZN5uking8SceneMgr18SingletonDisposer_D1Ev
+0x00000071008961e8,O,000108,_ZN5uking8SceneMgr18SingletonDisposer_D0Ev
 0x0000007100896254,U,000280,uking::SceneMgr::createInstance
 0x000000710089636c,U,000020,uking::SceneMgr::dtor
 0x0000007100896380,U,000004,uking::SceneMgr::dtorDelete
