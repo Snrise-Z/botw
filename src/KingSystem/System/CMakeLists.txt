@@ -19,6 +19,8 @@ target_sources(uking PRIVATE
     CPUProfiler.h
     CurrentResNameMgr.cpp
     CurrentResNameMgr.h
+    DebugBoardMgr.cpp
+    DebugBoardMgr.h
     DebugMessage.h
     GameConfig.h
     GameTool.cpp

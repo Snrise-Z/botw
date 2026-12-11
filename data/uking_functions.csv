@@ -53061,8 +53061,8 @@ Address,Quality,Size,Name
 0x0000007100899ca4,U,000036,uking::ControllerEnableRequester::setRequestState
 0x0000007100899cc8,U,000120,uking::ControllerEnableRequester::updateCombinedRequestState
 0x0000007100899d40,U,000004,j__ZdlPv_377
-0x0000007100899d44,U,000100,uking::DebugBoardMgr::SingletonDisposer_::dtor
-0x0000007100899da8,U,000108,uking::DebugBoardMgr::SingletonDisposer_::dtorDelete
+0x0000007100899d44,O,000100,_ZN5uking13DebugBoardMgr18SingletonDisposer_D1Ev
+0x0000007100899da8,O,000108,_ZN5uking13DebugBoardMgr18SingletonDisposer_D0Ev
 0x0000007100899e14,U,000136,uking::DebugBoardMgr::createInstance
 0x0000007100899e9c,U,000076,uking::DebugBoardMgrTransceiver::dtor
 0x0000007100899ee8,U,000076,uking::DebugBoardMgrTransceiver::dtor_thunk8
