@@ -140,9 +140,6 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(CreatePlayerEquipActorMgr, 0x3B0);
 
-// TODO
-class CreatePlayerTrachActorMgr {};
-
 bool needsArmorHeadB(const sead::SafeString& armor_head_name,
                      const sead::SafeString& armor_upper_name);
 bool isArmorHeadMantleType2(const sead::SafeString& armor_head_name);
