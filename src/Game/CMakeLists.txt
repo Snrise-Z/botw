@@ -16,6 +16,8 @@ target_sources(uking PRIVATE
   E3Mgr.h
   NXArgs.cpp
   NXArgs.h
+  RadarMgr.cpp
+  RadarMgr.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )
