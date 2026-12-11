@@ -80543,8 +80543,8 @@ Address,Quality,Size,Name
 0x0000007100ed8c98,O,000440,_ZN4ksys9StageInfo13setCurrentMapERKN4sead14SafeStringBaseIcEES5_
 0x0000007100ed8e50,O,000416,_ZN4ksys9StageInfo28setCurrentMapNameForFieldPosERKN4sead7Vector3IfEE
 0x0000007100ed8ff0,O,000168,_GLOBAL__sub_I_StageInfo.cpp
-0x0000007100ed9098,U,000056,ksys::StagePreActorCache::SingletonDisposer_::dtor
-0x0000007100ed90d0,U,000092,ksys::StagePreActorCache::SingletonDisposer_::dtorDelete
+0x0000007100ed9098,O,000056,_ZN4ksys18StagePreActorCache18SingletonDisposer_D1Ev
+0x0000007100ed90d0,O,000092,_ZN4ksys18StagePreActorCache18SingletonDisposer_D0Ev
 0x0000007100ed912c,U,000244,ksys::StagePreActorCache::createInstance
 0x0000007100ed9220,U,000196,ksys::StagePreActorCache::init
 0x0000007100ed92e4,U,000144,ksys::StagePreActorCache::reset
