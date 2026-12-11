@@ -18,6 +18,8 @@ target_sources(uking PRIVATE
   NXArgs.h
   Root2.cpp
   Root2.h
+  RadarMgr.cpp
+  RadarMgr.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )
