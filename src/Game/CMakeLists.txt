@@ -26,6 +26,8 @@ target_sources(uking PRIVATE
   Root2.h
   RadarMgr.cpp
   RadarMgr.h
+  RuneMgr.cpp
+  RuneMgr.h
   PauseCtrl.cpp
   PauseCtrl.h
   OnUiActorMgr.cpp
