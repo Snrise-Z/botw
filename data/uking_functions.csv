@@ -54534,8 +54534,8 @@ Address,Quality,Size,Name
 0x0000007100906460,U,000088,uking::Root2::deleteInstance
 0x00000071009064b8,U,000036,uking::Root2::dtor
 0x00000071009064dc,U,000004,uking::Root2::dtorDelete
-0x00000071009064e0,U,000100,uking::OnUiActorMgr::SingletonDisposer_::dtor
-0x0000007100906544,U,000108,uking::OnUiActorMgr::SingletonDisposer_::dtorDelete
+0x00000071009064e0,O,000100,_ZN5uking12OnUiActorMgr18SingletonDisposer_D1Ev
+0x0000007100906544,O,000108,_ZN5uking12OnUiActorMgr18SingletonDisposer_D0Ev
 0x00000071009065b0,U,000136,uking::OnUiActorMgr::createInstance
 0x0000007100906638,U,000460,uking::OnUiActorMgr::ctor
 0x0000007100906804,U,000628,uking::OnUiActorMgr::init
