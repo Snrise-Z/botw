@@ -78,4 +78,6 @@ target_sources(uking PRIVATE
     VFR.h
     VFRValue.cpp
     VFRValue.h
+    Vibration.cpp
+    Vibration.h
 )
