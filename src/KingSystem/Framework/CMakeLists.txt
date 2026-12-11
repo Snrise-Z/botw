@@ -4,6 +4,7 @@ target_sources(uking PRIVATE
   frmRootTaskParam.h
   frmState.cpp
   frmState.h
+  frmStateMachine.h
   frmWorkerSupportThreadMgr.cpp
   frmWorkerSupportThreadMgr.h
 )
