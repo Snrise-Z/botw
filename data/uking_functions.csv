@@ -52955,8 +52955,8 @@ Address,Quality,Size,Name
 0x0000007100894384,U,000444,uking::act::Player::calcJumpSpeedTowardAttentionTarget
 0x0000007100894540,U,000092,uking::act::Player::isWeaponEquippedWithAttackAttention
 0x000000710089459c,U,000048,uking::act::Player::m352
-0x00000071008945cc,U,000100,uking::BgmCtrl::SingletonDisposer_::dtor
-0x0000007100894630,U,000108,uking::BgmCtrl::SingletonDisposer_::dtorDelete
+0x00000071008945cc,O,000100,_ZN5uking7BgmCtrl18SingletonDisposer_D1Ev
+0x0000007100894630,O,000108,_ZN5uking7BgmCtrl18SingletonDisposer_D0Ev
 0x000000710089469c,U,000164,uking::BgmCtrl::createInstance
 0x0000007100894740,U,000036,uking::BgmCtrl::dtor
 0x0000007100894764,U,000036,uking::BgmCtrl::dtorDelete
