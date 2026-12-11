@@ -1,6 +1,7 @@
 #pragma once
 
 #include <prim/seadSafeString.h>
+#include <thread/seadCriticalSection.h>
 #include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::act {
@@ -14,6 +15,15 @@ public:
 
     // FIXME: name for x
     void setExtraLife(s32 extra_life, f32 x);
+
+    // The player fields below 0xc58 have not been decompiled yet.
+    u8 _840[0x418];  // 0x840
+
+    // Guards mFlags while equipment actors are being (re)created.
+    sead::CriticalSection mEquipChangeLock;  // 0xc58
+
+    // bit 0x20 is set once the equipment change request was handed off to the game.
+    u32 mFlags;  // 0xc98
 };
 
 }  // namespace uking::act

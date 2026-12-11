@@ -44,6 +44,15 @@ protected:
     sead::SafeString mPorchItemName_ArmorLower_d{};
     // dynamic_param at offset 0xb0
     sead::SafeString mPorchItemName_Arrow_d{};
+
+    // 0xc0
+    bool mIsFirstCalc{};
+    // 0xc1
+    bool mHasSetPlayerFlag{};
+
+private:
+    bool switchEquipmentByName(const sead::SafeString& name);
+    bool doSwitch(const sead::SafeString& name, bool is_head_b);
 };
 
 }  // namespace uking::action
