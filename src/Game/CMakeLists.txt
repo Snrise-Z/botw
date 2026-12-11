@@ -23,6 +23,8 @@ target_sources(uking PRIVATE
   RadarMgr.h
   PauseCtrl.cpp
   PauseCtrl.h
+  PlayerResetPosMgr.cpp
+  PlayerResetPosMgr.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )
