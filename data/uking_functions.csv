@@ -54690,9 +54690,9 @@ Address,Quality,Size,Name
 0x000000710090dfc4,U,000004,nullsub_2655
 0x000000710090dfc8,U,000008,
 0x000000710090dfd0,U,000008,
-0x000000710090dfd8,U,000096,uking::ResidentActorMgr::SingletonDisposer_::dtor
-0x000000710090e038,U,000104,uking::ResidentActorMgr::SingletonDisposer_::dtorDelete
-0x000000710090e0a0,U,000128,uking::ResidentActorMgr::createInstance
+0x000000710090dfd8,O,000096,_ZN5uking16ResidentActorMgr18SingletonDisposer_D1Ev
+0x000000710090e038,O,000104,_ZN5uking16ResidentActorMgr18SingletonDisposer_D0Ev
+0x000000710090e0a0,O,000128,_ZN5uking16ResidentActorMgr14createInstanceEPN4sead4HeapE
 0x000000710090e120,U,000240,uking::ResidentActorMgr::ctor
 0x000000710090e210,U,000116,uking::ResidentActorMgr::init
 0x000000710090e284,U,000144,uking::ResidentActorMgr::loadByml
