@@ -28,6 +28,7 @@ public:
     AutoPlacementFlowMgr();
     virtual ~AutoPlacementFlowMgr();
 
+    void init(sead::Heap* heap);
     void loadEventFlows();
 
     AutoPlacementFlowRes* getFlow(const sead::SafeString& actor_name, bool near_flow);
