@@ -16,6 +16,8 @@ target_sources(uking PRIVATE
   DungeonPackMgr.h
   E3Mgr.cpp
   E3Mgr.h
+  InputReplayRecorderMgrMaybe.cpp
+  InputReplayRecorderMgrMaybe.h
   NXArgs.cpp
   NXArgs.h
   Root2.cpp
