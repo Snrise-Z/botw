@@ -23,6 +23,8 @@ target_sources(uking PRIVATE
     Hio.h
     KingEditor.cpp
     KingEditor.h
+    MaskController.cpp
+    MaskController.h
     MemoryProfiler.cpp
     MemoryProfiler.h
     MessageCapture.cpp
