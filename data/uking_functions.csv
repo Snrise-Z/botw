@@ -54707,8 +54707,8 @@ Address,Quality,Size,Name
 0x000000710090ec7c,U,000004,
 0x000000710090ec80,U,000268,uking::ResidentActorMgr::getActorByName
 0x000000710090ed8c,U,000004,nullsub_2656
-0x000000710090ed90,U,000100,uking::SaveSystem::SingletonDisposer_::dtor
-0x000000710090edf4,U,000108,uking::SaveSystem::SingletonDisposer_::dtorDelete
+0x000000710090ed90,O,000100,_ZN5uking10SaveSystem18SingletonDisposer_D1Ev
+0x000000710090edf4,O,000108,_ZN5uking10SaveSystem18SingletonDisposer_D0Ev
 0x000000710090ee60,U,000136,uking::SaveSystem::createInstance
 0x000000710090eee8,U,001516,uking::SaveSystem::ctor
 0x000000710090f4d4,U,001456,uking::SaveSystem::updateSaveSlotInfoOnSave
