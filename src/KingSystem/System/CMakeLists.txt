@@ -12,6 +12,8 @@ target_sources(uking PRIVATE
     BasicProfiler.h
     CameraEditor.cpp
     CameraEditor.h
+    ControllerEnableRequester.cpp
+    ControllerEnableRequester.h
     CoreInfo.h
     CurrentResNameMgr.cpp
     CurrentResNameMgr.h
