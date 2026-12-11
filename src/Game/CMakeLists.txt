@@ -21,6 +21,8 @@ target_sources(uking PRIVATE
   E3Mgr.h
   InputReplayRecorderMgrMaybe.cpp
   InputReplayRecorderMgrMaybe.h
+  GearMgr.cpp
+  GearMgr.h
   NXArgs.cpp
   NXArgs.h
   Root2.cpp

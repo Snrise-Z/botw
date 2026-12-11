@@ -40216,8 +40216,8 @@ Address,Quality,Size,Name
 0x000000710066885c,U,000092,
 0x00000071006688b8,U,000216,
 0x0000007100668990,U,000152,
-0x0000007100668a28,U,000100,uking::GearMgr::SingletonDisposer_::dtor
-0x0000007100668a8c,U,000108,uking::GearMgr::SingletonDisposer_::dtorDelete
+0x0000007100668a28,O,000100,_ZN5uking7GearMgr18SingletonDisposer_D1Ev
+0x0000007100668a8c,O,000108,_ZN5uking7GearMgr18SingletonDisposer_D0Ev
 0x0000007100668af8,U,000136,uking::GearMgr::createInstance
 0x0000007100668b80,U,000088,
 0x0000007100668bd8,U,000364,uking::GearMgr::ctor
