@@ -1,4 +1,5 @@
 add_subdirectory(Actor)
+add_subdirectory(Amiibo)
 add_subdirectory(AOC)
 add_subdirectory(AutoPlacement)
 add_subdirectory(Cooking)
