@@ -44,6 +44,8 @@ target_sources(uking PRIVATE
     ProductReporter.h
     Revision.cpp
     Revision.h
+    Rumble.cpp
+    Rumble.h
     StageInfo.cpp
     StageInfo.h
     StagePreActorCache.cpp

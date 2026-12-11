@@ -53013,10 +53013,10 @@ Address,Quality,Size,Name
 0x0000007100897a60,U,000036,uking::ButtonComboChecker::isPadComboComplete
 0x0000007100897a84,U,000016,uking::frm::System::MotionSensor::getInstance
 0x0000007100897a94,U,000016,uking::frm::System::MotionSensor::setInstance
-0x0000007100897aa4,U,000100,ksys::Rumble::SingletonDisposer_::dtor
-0x0000007100897b08,U,000108,ksys::Rumble::SingletonDisposer_::dtorDelete
-0x0000007100897b74,U,000180,ksys::Rumble::createInstance
-0x0000007100897c28,U,000088,ksys::Rumble::deleteInstance
+0x0000007100897aa4,O,000100,_ZN4ksys6Rumble18SingletonDisposer_D1Ev
+0x0000007100897b08,O,000108,_ZN4ksys6Rumble18SingletonDisposer_D0Ev
+0x0000007100897b74,O,000180,_ZN4ksys6Rumble14createInstanceEPN4sead4HeapE
+0x0000007100897c28,O,000088,_ZN4ksys6Rumble14deleteInstanceEv
 0x0000007100897c80,U,000004,nullsub_5413
 0x0000007100897c84,U,000004,nullsub_5414
 0x0000007100897c88,U,000004,nullsub_5415
