@@ -54602,11 +54602,11 @@ Address,Quality,Size,Name
 0x000000710090b81c,U,001044,uking::PauseCtrl::applyPauseFlagChanges
 0x000000710090bc30,U,000268,uking::setPauseState1
 0x000000710090bd3c,U,000300,uking::setPauseState0
-0x000000710090be68,U,000100,uking::PauseCtrl::SingletonDisposer_::dtor
-0x000000710090becc,U,000108,uking::PauseCtrl::SingletonDisposer_::dtorDelete
+0x000000710090be68,O,000100,_ZN5uking9PauseCtrl18SingletonDisposer_D1Ev
+0x000000710090becc,O,000108,_ZN5uking9PauseCtrl18SingletonDisposer_D0Ev
 0x000000710090bf38,U,000152,uking::PauseCtrl::createInstance
-0x000000710090bfd0,U,000004,uking::PauseCtrl::dtor_null
-0x000000710090bfd4,U,000004,j__ZdlPv_414
+0x000000710090bfd0,O,000004,_ZN5uking9PauseCtrlD1Ev
+0x000000710090bfd4,O,000004,_ZN5uking9PauseCtrlD0Ev
 0x000000710090bfd8,U,000040,uking::PauseCtrl::initInstanceAndResetFlags
 0x000000710090c000,U,000124,uking::PauseCtrl::forceUnpause
 0x000000710090c07c,U,000288,uking::PauseCtrl::setFlag
