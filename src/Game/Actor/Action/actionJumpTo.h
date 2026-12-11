@@ -18,6 +18,10 @@ public:
 protected:
     void calc_() override;
 
+    virtual void playStartAS() = 0;
+    virtual void playJumpingAS() = 0;
+    virtual void playEndAS() = 0;
+
     // static_param at offset 0x20
     const float* mMaxSpeed_s{};
     // static_param at offset 0x28
