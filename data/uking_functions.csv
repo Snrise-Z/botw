@@ -53054,8 +53054,8 @@ Address,Quality,Size,Name
 0x0000007100899a68,U,000004,uking::ControllerCalcModeSelector::dtorDelete
 0x0000007100899a6c,U,000096,uking::ControllerCalcModeSelector::selectMode
 0x0000007100899acc,U,000012,uking::ControllerCalcModeSelector::markCalculatedInPreCalc
-0x0000007100899ad8,U,000100,uking::ControllerEnableRequester::SingletonDisposer_::dtor
-0x0000007100899b3c,U,000108,uking::ControllerEnableRequester::SingletonDisposer_::dtorDelete
+0x0000007100899ad8,O,000100,_ZN5uking25ControllerEnableRequester18SingletonDisposer_D1Ev
+0x0000007100899b3c,O,000108,_ZN5uking25ControllerEnableRequester18SingletonDisposer_D0Ev
 0x0000007100899ba8,U,000164,uking::ControllerEnableRequester::createInstance
 0x0000007100899c4c,U,000088,uking::ControllerEnableRequester::deleteInstance
 0x0000007100899ca4,U,000036,uking::ControllerEnableRequester::setRequestState
