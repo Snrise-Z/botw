@@ -95225,9 +95225,9 @@ Address,Quality,Size,Name
 0x000000710127bf04,O,000064,_ZN4ksys3res12GameSaveData9sortFlagsEv
 0x000000710127bf44,O,000160,_ZN4ksys3res12GameSaveDataD2Ev
 0x000000710127bfe4,O,000168,_ZN4ksys3res12GameSaveDataD0Ev
-0x000000710127c08c,U,000056,ksys::AutoGenFrameworkA::SingletonDisposer_::dtor
-0x000000710127c0c4,U,000092,ksys::AutoGenFrameworkA::SingletonDisposer_::dtorDelete
-0x000000710127c120,U,000144,ksys::AutoGenFrameworkA::createInstance
+0x000000710127c08c,O,000056,_ZN4ksys17AutoGenFrameworkA18SingletonDisposer_D1Ev
+0x000000710127c0c4,O,000092,_ZN4ksys17AutoGenFrameworkA18SingletonDisposer_D0Ev
+0x000000710127c120,O,000144,_ZN4ksys17AutoGenFrameworkA14createInstanceEPN4sead4HeapE
 0x000000710127c1b0,U,000056,ksys::AutoGenFrameworkB::SingletonDisposer_::dtor
 0x000000710127c1e8,U,000092,ksys::AutoGenFrameworkB::SingletonDisposer_::dtorDelete
 0x000000710127c244,U,000144,ksys::AutoGenFrameworkB::createInstance

@@ -8,6 +8,8 @@ target_sources(uking PRIVATE
     Account.h
     AutoDim.cpp
     AutoDim.h
+    AutoGenFrameworkA.cpp
+    AutoGenFrameworkA.h
     BasicProfiler.cpp
     BasicProfiler.h
     CameraEditor.cpp
