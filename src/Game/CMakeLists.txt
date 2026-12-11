@@ -23,6 +23,8 @@ target_sources(uking PRIVATE
   InputReplayRecorderMgrMaybe.h
   GearMgr.cpp
   GearMgr.h
+  GameConfig.cpp
+  GameConfig.h
   NXArgs.cpp
   NXArgs.h
   Root2.cpp
