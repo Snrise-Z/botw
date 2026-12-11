@@ -95764,8 +95764,8 @@ Address,Quality,Size,Name
 0x00000071012a3c8c,U,000736,_ZN3agl3eft4Star10updateUnitEff
 0x00000071012a3f6c,U,001172,
 0x00000071012a4400,U,000528,
-0x00000071012a4610,U,000056,ksys::MovieDecoderMgrMaybe::SingletonDisposer_::dtor
-0x00000071012a4648,U,000092,ksys::MovieDecoderMgrMaybe::SingletonDisposer_::dtorDelete
+0x00000071012a4610,O,000056,_ZN4ksys20MovieDecoderMgrMaybe18SingletonDisposer_D1Ev
+0x00000071012a4648,O,000092,_ZN4ksys20MovieDecoderMgrMaybe18SingletonDisposer_D0Ev
 0x00000071012a46a4,U,000124,ksys::MovieDecoderMgrMaybe::createInstance
 0x00000071012a4720,U,000080,ksys::MovieDecoderMgrMaybe::deleteInstance
 0x00000071012a4770,U,000680,
