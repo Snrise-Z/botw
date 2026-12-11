@@ -54438,8 +54438,8 @@ Address,Quality,Size,Name
 0x000000710090325c,U,000416,uking::MessageReceiverAreaLocation::receive
 0x00000071009033fc,U,000012,
 0x0000007100903408,U,000192,uking::MessageReceiverAreaInOut::receive
-0x00000071009034c8,U,000100,uking::AreaLocationMgr::SingletonDisposer_::dtor
-0x000000710090352c,U,000108,uking::AreaLocationMgr::SingletonDisposer_::dtorDelete
+0x00000071009034c8,O,000100,_ZN5uking15AreaLocationMgr18SingletonDisposer_D1Ev
+0x000000710090352c,O,000108,_ZN5uking15AreaLocationMgr18SingletonDisposer_D0Ev
 0x0000007100903598,U,000136,uking::AreaLocationMgr::createInstance
 0x0000007100903620,U,000808,uking::AreaLocationMgr::ctor
 0x0000007100903948,U,000220,uking::initAreaEntryArray
