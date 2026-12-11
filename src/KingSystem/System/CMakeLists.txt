@@ -15,6 +15,8 @@ target_sources(uking PRIVATE
     CoreInfo.h
     CurrentResNameMgr.cpp
     CurrentResNameMgr.h
+    DebugBoardMgr.cpp
+    DebugBoardMgr.h
     DebugMessage.h
     GameConfig.h
     HavokWorkerMgr.cpp
