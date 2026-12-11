@@ -89307,8 +89307,8 @@ Address,Quality,Size,Name
 0x00000071010ba9c0,U,000004,j__ZdlPv_1189
 0x00000071010ba9c4,U,000004,nullsub_5565
 0x00000071010ba9c8,U,001052,sinit_Vibration
-0x00000071010bade4,U,000100,ksys::Vibration::SingletonDisposer_::dtor
-0x00000071010bae48,U,000108,ksys::Vibration::SingletonDisposer_::dtorDelete
+0x00000071010bade4,O,000100,_ZN4ksys9Vibration18SingletonDisposer_D1Ev
+0x00000071010bae48,O,000108,_ZN4ksys9Vibration18SingletonDisposer_D0Ev
 0x00000071010baeb4,U,000136,ksys::Vibration::createInstance
 0x00000071010baf3c,U,001072,ksys::Vibration::ctor
 0x00000071010bb36c,U,000032,ksys::Vibration::__auto0
