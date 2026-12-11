@@ -19,7 +19,8 @@ struct Indicator;
 
 struct Step {
     struct ActLink {
-        void* _0;
+        virtual ~ActLink();
+
         act::BaseProcLink link;
         void* _18;
         const char* name;
@@ -35,6 +36,7 @@ struct Step {
     Step(const u8** iter_data, sead::Heap* heap);
     virtual ~Step();
 
+    bool init(al::ByamlIter* step_iter, al::ByamlIter* dep_flags_iter, u32 unused);
     bool sub_7100FDB89C(act::Actor* actor) const;
     bool sub_7100FDB538(act::Actor* actor, const sead::SafeString& name) const;
     bool sub_7100FDB794(act::Actor* actor) const;
@@ -46,8 +48,11 @@ struct Step {
     u32 _28 = 0;
     gdt::FlagHandle dep_flag = gdt::InvalidHandle;
     const char* dep_flag_name = &sead::SafeString::cNullChar;
-    u32 _38 = 3;
-    u32 _3c = 0;
+    u32 dep_flag_type = 3;
+    bool has_step_start_event = false;
+    bool _3d = false;
+    bool _3e = false;
+    bool update_step = false;
     bool attention_off = false;
     const char* message_name = &sead::SafeString::cNullChar;
     const char* name = &sead::SafeString::cNullChar;

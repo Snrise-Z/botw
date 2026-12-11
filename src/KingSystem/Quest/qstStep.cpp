@@ -1,6 +1,7 @@
 #include "KingSystem/Quest/qstStep.h"
 #include <memory>
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/Quest/qstActorData.h"
 #include "KingSystem/Quest/qstIndicator.h"
 
@@ -11,6 +12,22 @@ Step::Step(const u8** iter_data, sead::Heap* heap) : heap(heap) {
     if (*iter_data != nullptr) {
         iter = new (heap, std::nothrow_t()) al::ByamlIter(*iter_data);
     }
+}
+
+Step::~Step() {
+    if (actor_data) {
+        delete actor_data;
+        actor_data = nullptr;
+    }
+    if (indicator_info) {
+        delete indicator_info;
+        indicator_info = nullptr;
+    }
+    if (iter) {
+        delete iter;
+        iter = nullptr;
+    }
+    links.freeBuffer();
 }
 
 bool Step::sub_7100FDB89C(act::Actor* actor) const {
@@ -43,6 +60,112 @@ bool Step::sub_7100FDB538(act::Actor* actor, const sead::SafeString& name) const
         }
     }
     return false;
+}
+
+bool Step::sub_7100FDB794(act::Actor* actor) const {
+    if (indicator_info == nullptr)
+        return false;
+    return indicator_info->sub_7100FD4FC4(actor);
+}
+
+// NON_MATCHING: the SafeString temporaries used for the bool/s32 string comparisons are
+// optimized away and the remaining locals get different stack slots; the logic is identical.
+bool Step::init(al::ByamlIter* step_iter, al::ByamlIter* dep_flags_iter,
+                [[maybe_unused]] u32 unused) {
+    auto* gdm = gdt::Manager::instance();
+
+    if (!step_iter->isValid())
+        return false;
+    if (!dep_flags_iter->isValid())
+        return false;
+
+    sead::FixedSafeString<32> key;
+    has_step_start_event = false;
+
+    key = "Name";
+    if (!step_iter->tryGetStringByKey(&name, key.cstr()))
+        return false;
+
+    key = "UpdateStep";
+    if (!step_iter->tryGetBoolByKey(&update_step, key.cstr()))
+        return false;
+
+    key = "AttentionOff";
+    if (!step_iter->tryGetBoolByKey(&attention_off, key.cstr()))
+        return false;
+
+    key = "NextFlag";
+    if (!step_iter->tryGetStringByKey(&next_flag_name, key.cstr()))
+        return false;
+
+    next_flag = gdm->getBoolHandle(next_flag_name);
+
+    al::ByamlIter dep_iter;
+    for (int i = 0; i < dep_flags_iter->getSize(); ++i) {
+        if (!dep_flags_iter->tryGetIterByIndex(&dep_iter, i))
+            continue;
+        if (!dep_iter.isValid())
+            break;
+
+        const char* dep_next_flag;
+        if (!dep_iter.tryGetStringByKey(&dep_next_flag, "NextFlag"))
+            continue;
+        if (sead::SafeString(dep_next_flag) != sead::SafeString(next_flag_name))
+            continue;
+
+        const char* dep_flag_value;
+        if (!dep_iter.tryGetStringByKey(&dep_flag_value, "DependencyFlag"))
+            continue;
+
+        const char* dep_flag_type_value;
+        if (!dep_iter.tryGetStringByKey(&dep_flag_type_value, "DependencyFlagType"))
+            continue;
+
+        if (sead::SafeString(dep_flag_type_value) == "bool") {
+            dep_flag = gdm->getBoolHandle(dep_flag_value);
+            dep_flag_name = dep_flag_value;
+            dep_flag_type = 0;
+        } else if (sead::SafeString(dep_flag_type_value) == "s32") {
+            dep_flag = gdm->getS32Handle(dep_flag_value);
+            dep_flag_name = dep_flag_value;
+            dep_flag_type = 2;
+        }
+    }
+
+    key = "MessageName";
+    step_iter->tryGetStringByKey(&message_name, key.cstr());
+
+    al::ByamlIter actors_iter;
+    al::ByamlIter actor_iter;
+    al::ByamlIter timeline_iter;
+    al::ByamlIter conditional_iter;
+
+    if (step_iter->tryGetIterByKey(&actors_iter, "Actors")) {
+        for (int i = 0; i < actors_iter.getSize(); ++i) {
+            if (!actors_iter.tryGetIterByIndex(&actor_iter, i))
+                continue;
+
+            if (actor_iter.tryGetIterByKey(&timeline_iter, "DefaultTimeline")) {
+                if (sub_7100FDC2A4(&timeline_iter)) {
+                    has_step_start_event = true;
+                    return true;
+                }
+            }
+
+            if (actor_iter.tryGetIterByKey(&conditional_iter, "ConditionalTimelines")) {
+                for (int j = 0; j < conditional_iter.getSize(); ++j) {
+                    if (!conditional_iter.tryGetIterByIndex(&timeline_iter, i)) {
+                        if (sub_7100FDC2A4(&timeline_iter)) {
+                            has_step_start_event = true;
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return true;
 }
 
 bool Step::initActorData([[maybe_unused]] u32 unused, sead::BufferedSafeString* out_message) {
