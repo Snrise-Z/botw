@@ -24,6 +24,8 @@ target_sources(uking PRIVATE
   RadarMgr.h
   PauseCtrl.cpp
   PauseCtrl.h
+  OnUiActorMgr.cpp
+  OnUiActorMgr.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )
