@@ -87,7 +87,7 @@ void SwitchPlayerEquipment::enter_(ksys::act::ai::InlineParamPack* params) {
         if (auto* data_mgr = ui::PauseMenuDataMgr::instance()) {
             if (auto* create_mgr = act::CreatePlayerEquipActorMgr::instance()) {
                 data_mgr->unequipAll(ui::PouchItemType::ArmorHead);
-                create_mgr->requestCreateDefaultArmor((s32)act::CreateEquipmentSlot::ArmorHead,
+                create_mgr->requestCreateDefaultArmor(s32(act::CreateEquipmentSlot::ArmorHead),
                                                       Caller);
                 switched |= 0x10;
             }
@@ -116,7 +116,7 @@ void SwitchPlayerEquipment::enter_(ksys::act::ai::InlineParamPack* params) {
         if (auto* data_mgr = ui::PauseMenuDataMgr::instance()) {
             if (auto* create_mgr = act::CreatePlayerEquipActorMgr::instance()) {
                 data_mgr->unequipAll(ui::PouchItemType::ArmorUpper);
-                create_mgr->requestCreateDefaultArmor((s32)act::CreateEquipmentSlot::ArmorUpper,
+                create_mgr->requestCreateDefaultArmor(s32(act::CreateEquipmentSlot::ArmorUpper),
                                                       Caller);
                 switched = 1;
             }
@@ -130,7 +130,7 @@ void SwitchPlayerEquipment::enter_(ksys::act::ai::InlineParamPack* params) {
         if (auto* data_mgr = ui::PauseMenuDataMgr::instance()) {
             if (auto* create_mgr = act::CreatePlayerEquipActorMgr::instance()) {
                 data_mgr->unequipAll(ui::PouchItemType::ArmorLower);
-                create_mgr->requestCreateDefaultArmor((s32)act::CreateEquipmentSlot::ArmorLower,
+                create_mgr->requestCreateDefaultArmor(s32(act::CreateEquipmentSlot::ArmorLower),
                                                       Caller);
                 player_check_needed = true;
             }

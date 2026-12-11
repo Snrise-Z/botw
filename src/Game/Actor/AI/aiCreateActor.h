@@ -1,7 +1,6 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
-#include "KingSystem/ActorSystem/actBaseProcHandle.h"
 
 namespace uking::ai {
 
@@ -16,8 +15,6 @@ public:
     void leave_() override;
     void loadParams_() override;
 
-    void requestCreateActorAndChangeChild(ksys::act::ai::InlineParamPack* params = nullptr);
-
 protected:
     // static_param at offset 0x38
     const int* mCreatePriorityState_s{};
@@ -25,8 +22,6 @@ protected:
     const float* mScale_s{};
     // static_param at offset 0x48
     sead::SafeString mActorName_s{};
-    // 0x58
-    ksys::act::BaseProcHandle mProcHandle;
 };
 
 }  // namespace uking::ai
