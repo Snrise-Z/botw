@@ -58864,7 +58864,7 @@ Address,Quality,Size,Name
 0x0000007100a00058,U,000008,uking::ui::ScreenAppTool::menuReceiveMessage
 0x0000007100a00060,U,000008,uking::ui::ScreenAppTool::downloadReceiveMessage
 0x0000007100a00068,U,000008,uking::ui::ScreenAppTool::waitDownloadEndReceiveMessage
-0x0000007100a00070,U,000004,_ZN4ksys3frm5StateIN5uking2ui13ScreenAppToolEED0Ev
+0x0000007100a00070,O,000004,_ZN4ksys3frm5StateIN5uking2ui13ScreenAppToolEED0Ev
 0x0000007100a00074,U,000040,
 0x0000007100a0009c,U,000024,
 0x0000007100a000b4,U,000024,
@@ -59043,7 +59043,7 @@ Address,Quality,Size,Name
 0x0000007100a05004,U,000008,uking::ui::ScreenDLCSinJuAkashiNum::waitReceiveMessage
 0x0000007100a0500c,U,000008,uking::ui::ScreenDLCSinJuAkashiNum::numCountReceiveMessage
 0x0000007100a05014,U,000008,uking::ui::ScreenDLCSinJuAkashiNum::appearCountReceiveMessage
-0x0000007100a0501c,U,000004,_ZN4ksys3frm5StateIN5uking2ui23ScreenDLCSinJuAkashiNumEED0Ev
+0x0000007100a0501c,O,000004,_ZN4ksys3frm5StateIN5uking2ui23ScreenDLCSinJuAkashiNumEED0Ev
 0x0000007100a05020,U,000040,
 0x0000007100a05048,U,000024,
 0x0000007100a05060,U,000024,
@@ -59179,7 +59179,7 @@ Address,Quality,Size,Name
 0x0000007100a0ac38,U,000008,uking::ui::ScreenGameOver::isEnableControl
 0x0000007100a0ac40,U,000008,uking::ui::ScreenGameOver::waitReceiveMessage
 0x0000007100a0ac48,U,000008,uking::ui::ScreenGameOver::exitConfirmationReceiveMessage
-0x0000007100a0ac50,U,000004,_ZN4ksys3frm5StateIN5uking2ui14ScreenGameOverEED0Ev
+0x0000007100a0ac50,O,000004,_ZN4ksys3frm5StateIN5uking2ui14ScreenGameOverEED0Ev
 0x0000007100a0ac54,U,000040,
 0x0000007100a0ac7c,U,000024,
 0x0000007100a0ac94,U,000024,
@@ -59343,7 +59343,7 @@ Address,Quality,Size,Name
 0x0000007100a0d6bc,U,000008,uking::ui::ScreenHardMode::eShopJump_00ReceiveMessage
 0x0000007100a0d6c4,U,000008,uking::ui::ScreenHardMode::eShopJump_01ReceiveMessage
 0x0000007100a0d6cc,U,000008,uking::ui::ScreenHardMode::doNothingReceiveMessage
-0x0000007100a0d6d4,U,000004,_ZN4ksys3frm5StateIN5uking2ui14ScreenHardModeEED0Ev
+0x0000007100a0d6d4,O,000004,_ZN4ksys3frm5StateIN5uking2ui14ScreenHardModeEED0Ev
 0x0000007100a0d6d8,U,000040,
 0x0000007100a0d700,U,000024,
 0x0000007100a0d718,U,000024,
@@ -59436,7 +59436,7 @@ Address,Quality,Size,Name
 0x0000007100a0f600,U,000008,uking::ui::ScreenKologNum::waitReceiveMessage
 0x0000007100a0f608,U,000008,uking::ui::ScreenKologNum::numCountReceiveMessage
 0x0000007100a0f610,U,000008,uking::ui::ScreenKologNum::appearCountReceiveMessage
-0x0000007100a0f618,U,000004,_ZN4ksys3frm5StateIN5uking2ui14ScreenKologNumEED0Ev
+0x0000007100a0f618,O,000004,_ZN4ksys3frm5StateIN5uking2ui14ScreenKologNumEED0Ev
 0x0000007100a0f61c,U,000040,
 0x0000007100a0f644,U,000024,
 0x0000007100a0f65c,U,000024,
@@ -59714,7 +59714,7 @@ Address,Quality,Size,Name
 0x0000007100a2232c,U,000008,uking::ui::ScreenMainShortCut::menuReceiveMessage
 0x0000007100a22334,U,000008,uking::ui::ScreenMainShortCut::waitCloseMenuReceiveMessage
 0x0000007100a2233c,U,000008,uking::ui::ScreenMainShortCut::invalidShortCutReceiveMessage
-0x0000007100a22344,U,000004,_ZN4ksys3frm5StateIN5uking2ui18ScreenMainShortCutEED0Ev
+0x0000007100a22344,O,000004,_ZN4ksys3frm5StateIN5uking2ui18ScreenMainShortCutEED0Ev
 0x0000007100a22348,U,000040,
 0x0000007100a22370,U,000024,
 0x0000007100a22388,U,000024,
