@@ -26,6 +26,8 @@ target_sources(uking PRIVATE
   actPlayerCreateTrace.h
   actPlayerCreateUtils.cpp
   actPlayerCreateUtils.h
+  actPlayerTrashCreateMgr.cpp
+  actPlayerTrashCreateMgr.h
   actWeapon.cpp
   actWeapon.h
 )
