@@ -42881,7 +42881,7 @@ Address,Quality,Size,Name
 0x00000071006b0334,O,000056,_ZN4ksys3act2ai13ActionFactory4makeIN5uking6action19SetEnterDungeonFlagEEEPNS1_6ActionERKNS1_10ActionBase7InitArgEPN4sead4HeapE
 0x00000071006b036c,M,000056,_ZN4ksys3act2ai13ActionFactory4makeIN5uking6action5ThrowEEEPNS1_6ActionERKNS1_10ActionBase7InitArgEPN4sead4HeapE
 0x00000071006b03a4,M,000056,_ZN4ksys3act2ai13ActionFactory4makeIN5uking6action9PlayerIceEEEPNS1_6ActionERKNS1_10ActionBase7InitArgEPN4sead4HeapE
-0x00000071006b03dc,M,000056,_ZN4ksys3act2ai13ActionFactory4makeIN5uking6action18CameraEventMovePosEEEPNS1_6ActionERKNS1_10ActionBase7InitArgEPN4sead4HeapE
+0x00000071006b03dc,O,000056,_ZN4ksys3act2ai13ActionFactory4makeIN5uking6action18CameraEventMovePosEEEPNS1_6ActionERKNS1_10ActionBase7InitArgEPN4sead4HeapE
 0x00000071006b0414,M,000056,_ZN4ksys3act2ai13ActionFactory4makeIN5uking6action5StickEEEPNS1_6ActionERKNS1_10ActionBase7InitArgEPN4sead4HeapE
 0x00000071006b044c,M,000056,_ZN4ksys3act2ai13ActionFactory4makeIN5uking6action26PlayerAreaInOutSendMessageEEEPNS1_6ActionERKNS1_10ActionBase7InitArgEPN4sead4HeapE
 0x00000071006b0484,M,000056,_ZN4ksys3act2ai13ActionFactory4makeIN5uking6action19EventWatchCannonHitEEEPNS1_6ActionERKNS1_10ActionBase7InitArgEPN4sead4HeapE
@@ -47636,7 +47636,7 @@ Address,Quality,Size,Name
 0x000000710075ee84,W,000096,_ZN5uking6action15CameraEventMoveD0Ev
 0x000000710075eee4,U,000088,uking::action::CameraEventMove::dtor
 0x000000710075ef3c,U,000096,uking::action::CameraEventMove::dtorDelete
-0x000000710075ef9c,U,000060,uking::action::CameraEventMovePos::ctor
+0x000000710075ef9c,M,000060,_ZN5uking6action18CameraEventMovePosC1ERKN4ksys3act2ai10ActionBase7InitArgE
 0x000000710075efd8,U,005064,uking::action::CameraEventMovePos::loadEventParamsImpl_
 0x00000071007603a0,U,000012,uking::action::CameraEventMovePos::getPatternFovy
 0x00000071007603ac,U,000012,uking::action::CameraEventMovePos::isAccept1FrameDelay
@@ -49432,7 +49432,7 @@ Address,Quality,Size,Name
 0x00000071007c6578,U,000004,j__ZdlPv_343
 0x00000071007c657c,U,000008,
 0x00000071007c6584,U,000008,
-0x00000071007c658c,U,000004,_ZN4ksys3frm5StateIN5uking14OpenWorldStageEED0Ev
+0x00000071007c658c,O,000004,_ZN4ksys3frm5StateIN5uking14OpenWorldStageEED0Ev
 0x00000071007c6590,U,000040,
 0x00000071007c65b8,U,000024,
 0x00000071007c65d0,U,000024,
@@ -49661,7 +49661,7 @@ Address,Quality,Size,Name
 0x00000071007d04bc,O,000240,_ZN4sead15FixedSafeStringILi95EEaSERKNS_14SafeStringBaseIcEE
 0x00000071007d05ac,U,000004,j__ZdlPv_355
 0x00000071007d05b0,O,000240,_ZN4sead19FixedSafeStringBaseIcLi95EEaSERKNS_14SafeStringBaseIcEE
-0x00000071007d06a0,U,000004,_ZN4ksys3frm5StateIN5uking11StageSelectEED0Ev
+0x00000071007d06a0,O,000004,_ZN4ksys3frm5StateIN5uking11StageSelectEED0Ev
 0x00000071007d06a4,U,000040,
 0x00000071007d06cc,U,000024,
 0x00000071007d06e4,U,000024,
@@ -55250,7 +55250,7 @@ Address,Quality,Size,Name
 0x000000710092eb70,U,000072,
 0x000000710092ebb8,U,000008,
 0x000000710092ebc0,U,000008,
-0x000000710092ebc8,U,000004,_ZN4ksys3frm5StateIN5uking5TitleEED0Ev
+0x000000710092ebc8,O,000004,_ZN4ksys3frm5StateIN5uking5TitleEED0Ev
 0x000000710092ebcc,U,000040,
 0x000000710092ebf4,U,000024,
 0x000000710092ec0c,U,000024,
@@ -57489,7 +57489,7 @@ Address,Quality,Size,Name
 0x00000071009b91b0,U,000208,uking::ui::SlideObject::setupList_0
 0x00000071009b9280,U,000212,uking::ui::SlideObjectList::allocContents
 0x00000071009b9354,U,000140,
-0x00000071009b93e0,U,000004,_ZN4ksys3frm5StateIN5uking2ui13PauseQuest_00EED0Ev
+0x00000071009b93e0,O,000004,_ZN4ksys3frm5StateIN5uking2ui13PauseQuest_00EED0Ev
 0x00000071009b93e4,U,000040,
 0x00000071009b940c,U,000024,
 0x00000071009b9424,U,000024,
@@ -57570,7 +57570,7 @@ Address,Quality,Size,Name
 0x00000071009bc0ac,U,000008,uking::ui::PaPauseSavePart::stateToTitleWindowOpeningReceiveMessage
 0x00000071009bc0b4,U,000008,uking::ui::PaPauseSavePart::stateToTitleWindowOpenedReceiveMessage
 0x00000071009bc0bc,U,000272,uking::ui::PaPauseSavePart::GetRuntimeTypeInfoStatic
-0x00000071009bc1cc,U,000004,_ZN4ksys3frm5StateIN5uking2ui15PaPauseSavePartEED0Ev
+0x00000071009bc1cc,O,000004,_ZN4ksys3frm5StateIN5uking2ui15PaPauseSavePartEED0Ev
 0x00000071009bc1d0,U,000040,
 0x00000071009bc1f8,U,000024,
 0x00000071009bc210,U,000024,
@@ -57884,7 +57884,7 @@ Address,Quality,Size,Name
 0x00000071009ca60c,U,000004,j__ZdlPv_528
 0x00000071009ca610,O,000240,_ZN4sead19FixedSafeStringBaseIcLi82EEaSERKNS_14SafeStringBaseIcEE
 0x00000071009ca700,U,000272,uking::ui::MainScreenWeatherPart::GetRuntimeTypeInfoStatic
-0x00000071009ca810,U,000004,_ZN4ksys3frm5StateIN5uking2ui21MainScreenWeatherPartEED0Ev
+0x00000071009ca810,O,000004,_ZN4ksys3frm5StateIN5uking2ui21MainScreenWeatherPartEED0Ev
 0x00000071009ca814,U,000040,
 0x00000071009ca83c,U,000024,
 0x00000071009ca854,U,000024,
