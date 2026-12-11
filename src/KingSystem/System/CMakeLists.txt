@@ -14,6 +14,8 @@ target_sources(uking PRIVATE
     CameraEditor.h
     ControllerEnableRequester.cpp
     ControllerEnableRequester.h
+    ControllerEnableMgr.cpp
+    ControllerEnableMgr.h
     CoreInfo.h
     CPUProfiler.cpp
     CPUProfiler.h
