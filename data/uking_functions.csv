@@ -53665,8 +53665,8 @@ Address,Quality,Size,Name
 0x00000071008bf320,U,000004,_ZNK4gsys5Layer10doPostDrawERKN3agl3lyr10RenderInfoE
 0x00000071008bf324,U,000048,
 0x00000071008bf354,U,000092,
-0x00000071008bf3b0,U,000100,uking::GameSceneStatus::SingletonDisposer_::dtor
-0x00000071008bf414,U,000108,uking::GameSceneStatus::SingletonDisposer_::dtorDelete
+0x00000071008bf3b0,O,000100,_ZN5uking15GameSceneStatus18SingletonDisposer_D1Ev
+0x00000071008bf414,O,000108,_ZN5uking15GameSceneStatus18SingletonDisposer_D0Ev
 0x00000071008bf480,U,000164,uking::GameSceneStatus::createInstance
 0x00000071008bf524,U,000004,nullsub_2641
 0x00000071008bf528,U,000004,j__ZdlPv_408
