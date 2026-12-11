@@ -7,4 +7,6 @@ target_sources(uking PRIVATE
   gameScene.h
   gameStageInfo.cpp
   gameStageInfo.h
+  TerrainScene.cpp
+  TerrainScene.h
 )
