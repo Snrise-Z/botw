@@ -7,4 +7,6 @@ target_sources(uking PRIVATE
   gameScene.h
   gameStageInfo.cpp
   gameStageInfo.h
+  ResidentActorMgr.cpp
+  ResidentActorMgr.h
 )
