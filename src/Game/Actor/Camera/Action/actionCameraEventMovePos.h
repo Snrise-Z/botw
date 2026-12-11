@@ -11,8 +11,6 @@ public:
     explicit CameraEventMovePos(const InitArg& arg);
 
 protected:
-    // static_param at offset 0x360
-    const bool* mAccept1FrameDelay_s{};
 };
 
 }  // namespace uking::action
