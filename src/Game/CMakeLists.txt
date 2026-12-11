@@ -14,6 +14,8 @@ target_sources(uking PRIVATE
   E3Mgr.h
   NXArgs.cpp
   NXArgs.h
+  Root2.cpp
+  Root2.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )
