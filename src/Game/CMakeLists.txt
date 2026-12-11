@@ -10,6 +10,8 @@ target_sources(uking PRIVATE
   gameItemUtils.h
   gamePlayReport.cpp
   gamePlayReport.h
+  GameOverPosMgr.cpp
+  GameOverPosMgr.h
   DungeonPackMgr.cpp
   DungeonPackMgr.h
   E3Mgr.cpp
