@@ -11,11 +11,12 @@ bool CreateActor::init_(sead::Heap* heap) {
 }
 
 void CreateActor::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    requestCreateActorAndChangeChild();
 }
 
 void CreateActor::leave_() {
-    ksys::act::ai::Ai::leave_();
+    if (mProcHandle.isAllocatedOrFailed())
+        mProcHandle.deleteProc();
 }
 
 void CreateActor::loadParams_() {
