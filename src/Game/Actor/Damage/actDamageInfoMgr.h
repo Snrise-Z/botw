@@ -17,9 +17,6 @@ class DamageInfoMgr {
     virtual ~DamageInfoMgr();
 
 public:
-    void init(sead::Heap* heap);
-
-public:
     // FIXME: incomplete
     class DamageItem {
     public:
