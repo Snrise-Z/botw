@@ -403,6 +403,123 @@ bool Manager::changeMoviePath(sead::BufferedSafeString& path) const {
     return true;
 }
 
+static const sead::SafeString& getDungeonFlag(int number);
+
+// NON_MATCHING: codegen only: the compiler unrolls the invalid-handle reset loop here (the
+// original keeps it rolled), uses a 0x160 stack frame instead of 0x170, lowerises the
+// DLCRestartPos loop without the original's boolean continuation flag, and assigns registers
+// differently. The generated code is otherwise equivalent instruction-for-instruction.
+void Manager::parseMainFieldStaticForDlc(const al::ByamlIter* iter) {
+    if (!iter) {
+        for (int i = 0; i < mDLCPositions.size(); ++i)
+            mDLCPositions[i].flag_handle = gdt::InvalidHandle;
+        return;
+    }
+
+    al::ByamlIter start_pos;
+    if (iter->tryGetIterByKey(&start_pos, "StartPos")) {
+        // Number of fields (translate, rotate and second translate) found for each DLC dungeon.
+        s32 num_fields[NumDungeons]{};
+
+        const sead::SafeString start_pos_cdungeon = "StartPos_CDungeon";
+        const sead::SafeString cdungeon = "CDungeon";
+        const sead::SafeString cdungeon_suffix = "_1";
+
+        for (int i = 0; i < start_pos.getSize(); ++i) {
+            const auto entry = start_pos.getIterByIndex(i);
+
+            const char* pos_name_str;
+            if (!entry.tryGetStringByKey(&pos_name_str, "PosName"))
+                continue;
+
+            const sead::SafeString pos_name = pos_name_str;
+
+            if (pos_name.startsWith(start_pos_cdungeon)) {
+                const auto number_str = pos_name.getPart(start_pos_cdungeon.calcLength());
+                sead::FixedSafeString<4> buffer;
+                buffer.copy(number_str, 3);
+
+                s32 number;
+                if (!sead::StringUtil::tryParseS32(&number, buffer,
+                                                   sead::StringUtil::CardinalNumber::Base10))
+                    continue;
+                if (number < 120 || number > 135)
+                    continue;
+
+                const int index = number - 120;
+                if (al::tryGetByamlV3f(&mDLCPositions[index].translate2, entry, "Translate"))
+                    ++num_fields[index];
+            } else if (pos_name.startsWith(cdungeon) && pos_name.endsWith(cdungeon_suffix)) {
+                const auto number_str = pos_name.getPart(cdungeon.calcLength());
+                sead::FixedSafeString<4> buffer;
+                buffer.copy(number_str, 3);
+
+                s32 number;
+                if (!sead::StringUtil::tryParseS32(&number, buffer,
+                                                   sead::StringUtil::CardinalNumber::Base10))
+                    continue;
+                if (number < 120 || number > 135)
+                    continue;
+
+                const int index = number - 120;
+                if (al::tryGetByamlV3f(&mDLCPositions[index].translate, entry, "Translate"))
+                    ++num_fields[index];
+
+                auto& rotate = mDLCPositions[index].rotate;
+                if (al::tryGetByamlV3f(&rotate, entry, "Rotate")) {
+                    rotate.x = sead::Mathf::deg2rad(rotate.x);
+                    rotate.y = sead::Mathf::deg2rad(rotate.y);
+                    rotate.z = sead::Mathf::deg2rad(rotate.z);
+                    ++num_fields[index];
+                }
+            }
+        }
+
+        for (int i = 0; i < NumDungeons; ++i) {
+            gdt::FlagHandle handle = gdt::InvalidHandle;
+            if (num_fields[i] == 3) {
+                mDLCPositions[i].scale = 0.0;
+                handle = gdt::Manager::instance()->getBoolHandle(getDungeonFlag(i + 120));
+            }
+            mDLCPositions[i].flag_handle = handle;
+        }
+    }
+
+    for (int i = NumDungeons; i < mDLCPositions.size(); ++i)
+        mDLCPositions[i].flag_handle = gdt::InvalidHandle;
+
+    al::ByamlIter restart_pos;
+    if (iter->tryGetIterByKey(&restart_pos, "DLCRestartPos")) {
+        const int size = restart_pos.getSize();
+        int slot = NumDungeons;
+
+        for (int i = 0; i < size; ++i) {
+            const auto entry = restart_pos.getIterByIndex(i);
+
+            sead::Vector3f translate;
+            sead::Vector3f scale;
+            const char* unique_name;
+            if (al::tryGetByamlV3f(&translate, entry, "Translate") &&
+                al::tryGetByamlV3f(&scale, entry, "Scale") &&
+                entry.tryGetStringByKey(&unique_name, "UniqueName")) {
+                if (slot >= mDLCPositions.size())
+                    break;
+
+                if (scale.x == 0.0)
+                    continue;
+
+                auto& position = mDLCPositions[slot];
+                position.translate = translate;
+                position.rotate.set(0.0f, 0.0f, 0.0f);
+                position.translate2 = translate;
+                position.scale = scale.x;
+                position.flag_handle = gdt::Manager::instance()->getBoolHandle(unique_name);
+                ++slot;
+            }
+        }
+    }
+}
+
 bool Manager::parseVersion() {
     if (!mVersionFile.readVersion())
         return false;

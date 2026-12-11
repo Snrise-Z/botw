@@ -67,6 +67,7 @@ public:
     bool changeMoviePath(sead::BufferedSafeString& path) const;
 
     void parseAocMainFieldStaticInfo(const al::ByamlIter& iter);
+    void parseMainFieldStaticForDlc(const al::ByamlIter* iter);
     // TODO: figure out what this does
     bool getSomePos(sead::Vector3f* translate, u32* p_mask, u32* mask);
 
