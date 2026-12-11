@@ -10,6 +10,8 @@ add_subdirectory(Player)
 add_subdirectory(Query)
 add_subdirectory(System)
 target_sources(uking PRIVATE
+  IceMakerMgr.cpp
+  IceMakerMgr.h
   aiActionFactories.cpp
   aiActionFactories.h
   aiAiFactories.cpp
