@@ -4,6 +4,7 @@
 #include <prim/seadDelegate.h>
 #include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
+#include <thread/seadAtomic.h>
 #include <thread/seadCriticalSection.h>
 #include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Map/mapObjectLink.h"
@@ -47,7 +48,7 @@ struct PlacementGroup {
     void* _60;
     void* _68;
     sead::SafeString b;
-    u32 _80{};
+    sead::Atomic<u32> _80{};
 };
 KSYS_CHECK_SIZE_NX150(PlacementGroup, 0x88);
 
@@ -145,6 +146,8 @@ public:
     void sub_7100650C28(ksys::phys::RigidBody* rb);
 
 private:
+    friend class AutoPlacementMgr;
+
     struct ObjectRef {
         ksys::map::Object* obj;
         void* _8;
