@@ -20,15 +20,10 @@ void ErrorViewerTask::setInstance(ErrorViewerTask* instance) {
         return;
 
     sInstance = instance;
-    instance->mRegisteredAsSingleton = true;
+    instance->mInstancePtrClearer.mClearOnDestruction = true;
 }
 
-// NON_MATCHING: the singleton is unregistered before the member destructors are called
-// instead of right before the base destructor
-ErrorViewerTask::~ErrorViewerTask() {
-    if (mRegisteredAsSingleton)
-        sInstance = nullptr;
-}
+ErrorViewerTask::~ErrorViewerTask() {}
 
 // NON_MATCHING: the queued copy is written with a single 8-byte store instead of
 // separate 32-bit stores for the two fields
