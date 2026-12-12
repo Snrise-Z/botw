@@ -74240,7 +74240,7 @@ Address,Quality,Size,Name
 0x0000007100d43f18,O,000136,_ZN4ksys3map12PlacementMap15isDynamicLoadedERKN4sead7Vector3IfEE
 0x0000007100d43fa0,O,000392,_ZN4ksys3map12PlacementMap32setStaticCompoundInstanceEnabledEPNS0_6ObjectEb
 0x0000007100d44128,U,000560,ksys::map::PlacementMap::x_9
-0x0000007100d44358,U,003208,ksys::map::PlacementMapMgr::ctor
+0x0000007100d44358,M,003208,_ZN4ksys3map15PlacementMapMgrC1EPNS0_13MapPropertiesEPN4sead4HeapEPNS0_15PlacementActorsEPNS0_11Placement18E
 0x0000007100d44fe0,U,000320,placement::getMubinPath
 0x0000007100d45120,O,000472,_ZN4ksys3map12PlacementMap3x_7EiiaaRKN4sead14SafeStringBaseIcEES6_ib
 0x0000007100d452f8,U,000268,ksys::map::PlacementMapMgr::dtor

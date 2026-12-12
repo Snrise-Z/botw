@@ -92,6 +92,7 @@ target_sources(uking PRIVATE
     actDebug.h
     actDebugFinder.cpp
     actDebugFinder.h
+    actFarActorMerge.h
     actGlobalParameter.cpp
     actGlobalParameter.h
     actIDamageManager.cpp
