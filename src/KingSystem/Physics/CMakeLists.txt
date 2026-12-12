@@ -6,9 +6,14 @@ target_sources(uking PRIVATE
     Cloth/physClothResource.h
     Constraint/physConstraint.cpp
     Constraint/physConstraint.h
+    NavMesh/physHavokAI.cpp
+    NavMesh/physHavokAI.h
+    NavMesh/physHavokAINavMeshChangeTracker.h
     NavMesh/physNavMeshCharacter.h
+    NavMesh/physNavMeshLoadMgr.h
     NavMesh/physNavMeshQueryRequestPool.cpp
     NavMesh/physNavMeshQueryRequestPool.h
+    NavMesh/physNavMeshSystemThread.h
     Ragdoll/physRagdollConfig.cpp
     Ragdoll/physRagdollConfig.h
     Ragdoll/physRagdollController.cpp
