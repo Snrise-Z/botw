@@ -3,7 +3,7 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
-#include "KingSystem/Physics/System/physNavMeshCharacter.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
 #include "KingSystem/Utils/MathUtil.h"
 
 namespace uking::ai {
