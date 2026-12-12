@@ -51783,7 +51783,7 @@ Address,Quality,Size,Name
 0x00000071008494c8,U,000028,uking::act::PlayerBase::saveAndClearFrameFlagsMaybe
 0x00000071008494e4,U,000076,
 0x0000007100849530,U,000080,uking::act::PlayerBase::switchEquipmentForEvent
-0x0000007100849580,U,003456,_ZN5uking3act10PlayerBase15switchEquipmentERKN4sead14SafeStringBaseIcEEiiRKm
+0x0000007100849580,O,003456,_ZN5uking3act10PlayerBase15switchEquipmentERKN4sead14SafeStringBaseIcEEiiRKm
 0x000000710084a300,U,000624,uking::act::PlayerBase::markEquipSlotChangedByActorProfile
 0x000000710084a570,U,000112,uking::act::getEquipSlotFromWeaponActor
 0x000000710084a5e0,U,000040,uking::act::getEquipSlotFromWeaponAcc
