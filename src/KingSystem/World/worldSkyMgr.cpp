@@ -13,8 +13,8 @@ SkyMgr::SkyMgr() {
     _3f08.z = -0.415627;
     _20._0 = {0, 0, 0};
     _20._c = {0, 0, 0};
-    _3f20.x = sead::GlobalRandom::instance()->getF32();
-    _3f20.y = sead::GlobalRandom::instance()->getF32();
+    mCloudShadowPos.x = sead::GlobalRandom::instance()->getF32();
+    mCloudShadowPos.y = sead::GlobalRandom::instance()->getF32();
 
     mPrCloud[0].mScrollSpd.init(-0.35, "ScrollSpd", "", &mPrCloud[0].mObj);
     mPrCloud[0].mNoiseAdd1.init(-0.75, "NoiseAdd1", "", &mPrCloud[0].mObj);
@@ -394,5 +394,14 @@ SkyMgr::SkyMgr() {
 SkyMgr::~SkyMgr() = default;
 
 void SkyMgr::init_(sead::Heap* heap) {}
+
+void SkyMgr::setCloudShadowPos(sead::Vector2f pos) {
+    mCloudShadowPos = pos;
+}
+
+void SkyMgr::setCloudShadowMove(sead::Vector2f move) {
+    mCloudShadowMoveTimer = 2;
+    mCloudShadowMove = move;
+}
 
 }  // namespace ksys::world

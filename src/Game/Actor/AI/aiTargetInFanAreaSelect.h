@@ -16,7 +16,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isTargetInArea() const override;
+
 protected:
+    void addChildParams(ksys::act::ai::InlineParamPack* params) override;
+    void addTargetPosToChildParams(ksys::act::ai::InlineParamPack* params) override;
+
     // static_param at offset 0x40
     const float* mNearYMax_s{};
     // static_param at offset 0x48
