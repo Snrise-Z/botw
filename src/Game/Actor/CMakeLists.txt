@@ -13,6 +13,8 @@ add_subdirectory(System)
 target_sources(uking PRIVATE
   actActorObserver.h
   actActorObserverBase.h
+  actAITreeVariableBase.h
+  actEnemy.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h

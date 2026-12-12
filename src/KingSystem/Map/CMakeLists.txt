@@ -1,7 +1,9 @@
 target_sources(uking PRIVATE
   mapActorPreLoadTask.cpp
   mapActorPreLoadTask.h
+  mapPlacement18.cpp
   mapPlacement18.h
+  mapPlacement18a.h
   mapProperties.h
   mapTypes.h
   mapDebug.cpp

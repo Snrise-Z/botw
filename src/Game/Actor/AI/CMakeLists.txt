@@ -1716,6 +1716,7 @@ target_sources(uking PRIVATE
   aiRegistedActor.h
   aiRegistedActorNumTwoSelect.cpp
   aiRegistedActorNumTwoSelect.h
+  aiRegistedActorUnit.h
   aiRemainElectricCannonBeamAttack.cpp
   aiRemainElectricCannonBeamAttack.h
   aiRemainElectricCannonRoot.cpp
@@ -2417,6 +2418,8 @@ target_sources(uking PRIVATE
   aiZoraHeroSoulGiftRoot.h
   aiZoraHeroWarp2Player.cpp
   aiZoraHeroWarp2Player.h
+  behaviorCreateEaselBase.cpp
+  behaviorCreateEaselBase.h
   behaviorPlayerParasailAltitude.cpp
   behaviorPlayerParasailAltitude.h
 )
