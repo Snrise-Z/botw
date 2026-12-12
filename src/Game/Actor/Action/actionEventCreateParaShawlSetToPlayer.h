@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
 
 namespace uking::action {
 
@@ -20,6 +21,9 @@ protected:
 
     // dynamic_param at offset 0x20
     int* mParaShawlType_d{};
+
+    ksys::act::BaseProcHandle mHandle;  // 0x28
 };
+KSYS_CHECK_SIZE_NX150(EventCreateParaShawlSetToPlayer, 0x38);
 
 }  // namespace uking::action

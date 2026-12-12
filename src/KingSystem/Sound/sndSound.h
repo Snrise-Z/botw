@@ -2,7 +2,15 @@
 
 #include <basis/seadTypes.h>
 #include <heap/seadDisposer.h>
+#include "KingSystem/Sound/sndEnvSePointMgr.h"
 #include "KingSystem/Utils/Types.h"
+#include "xlink2/xlink2HandleSLink.h"
+
+namespace ksys {
+namespace act {
+class Actor;
+}  // namespace act
+}  // namespace ksys
 
 namespace ksys::snd {
 
@@ -39,7 +47,11 @@ struct SoundMgr {
 
 public:
     // 0x28
-    u8 _28[0x50];
+    u8 _28[0x10];
+    // 0x38
+    EnvSePointMgr* mEnvSePointMgr{};
+    // 0x40
+    u8 _40[0x38];
     // 0x78
     OcclusionMgr* mOcclusionMgr{};
     // 0x80
@@ -47,5 +59,10 @@ public:
     // 0x270
     AudioChannelType mAudioChannelType;
 };
+
+/// Emits the SLink asset `asset_key_name` for `actor`, or returns an empty handle.
+/// 0x710105dd24
+xlink2::HandleSLink searchAndEmitSLink(ksys::act::Actor* actor, const char* asset_key_name,
+                                       bool skip_check);
 
 }  // namespace ksys::snd
