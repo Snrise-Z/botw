@@ -10,9 +10,13 @@ public:
     explicit EnemyRoam(const InitArg& arg);
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void loadParams_() override;
 
 protected:
+    void changeToWanderSearchChild();
+    bool calcRoamPos(sead::Vector3f* pos);
+
     // static_param at offset 0x38
     const int* mSearchPer_s{};
     // static_param at offset 0x40
@@ -23,6 +27,10 @@ protected:
     const float* mMinMoveDist_s{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mCentralPos_d{};
+    // Set when the "wander walk" child failed; used by calcRoamPos to pick a new position.
+    bool mWalkFailed{};
 };
+
+KSYS_CHECK_SIZE_NX150(EnemyRoam, 0x68);
 
 }  // namespace uking::ai

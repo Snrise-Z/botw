@@ -312,6 +312,10 @@ public:
     void removeGrabbedItems();
     bool removeGrabbedItem(ksys::act::BaseProcLink* link);
 
+    /// Remove every item that is no longer in the real inventory (e.g. items that were grabbed).
+    /// Returns -1 if there was nothing to do, 0 otherwise.
+    s32 removeItemsNotInInventory(bool);
+
     bool getEquippedArrowType(sead::BufferedSafeString* name, int* count) const;
     int getArrowCount(const sead::SafeString& name) const;
     /// Get the number of arrows in the real inventory (ignoring any temporary inventory data).
@@ -372,6 +376,10 @@ public:
     const PouchItem* getItemByIndex(PouchCategory category, int index) const;
 
     __attribute__((always_inline)) PouchItem* getItemAtTabSlot(s32 tab, s32 slot);
+    const sead::SafeString* getItemNameAtTabSlot(s32 tab, s32 slot);
+    bool isItemAtTabSlotInInventory(s32 tab, s32 slot);
+    bool isItemAtTabSlotEquipped(s32 tab, s32 slot);
+    s32 getItemCountAtTabSlot(s32 tab, s32 slot);
     const sead::SafeString* equipItemAtTabSlot(s32 tab, s32 slot);
     const sead::SafeString* unequipItemAtTabSlot(s32 tab, s32 slot);
     void holdOrTrashItem(s32 tab, s32 slot, bool x);
@@ -403,6 +411,7 @@ public:
 
     // FIXME: types
     bool useItemFromRecipeAndSave(void* unk, int multiplier, PouchItem* item);
+    bool useRecipeMaterialsOfItem(const sead::SafeString& name, int multiplier, PouchItem* item);
 
     void grabbedItemStuff(PouchItem* item);
 

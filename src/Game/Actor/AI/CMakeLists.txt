@@ -2419,6 +2419,8 @@ target_sources(uking PRIVATE
   aiZoraHeroSoulGiftRoot.h
   aiZoraHeroWarp2Player.cpp
   aiZoraHeroWarp2Player.h
+  behaviorCreateEaselBase.cpp
+  behaviorCreateEaselBase.h
   behaviorPlayerParasailAltitude.cpp
   behaviorPlayerParasailAltitude.h
 )
