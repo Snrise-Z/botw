@@ -43,10 +43,10 @@ void WildHorseDefWanderAI::leave_() {
         mgr->release(&mEntry);
 }
 
-// NON_MATCHING: pure codegen difference. The inlined WildHorseMgr::request/release code uses a
-// different register allocation, the original recomputes &mEntry in the release paths (making it
-// slightly longer), and the `mWaitTime > 0.0f` comparison is emitted with a different branch form.
-// The logic is identical.
+// NON_MATCHING: pure codegen difference. The inlined WildHorseMgr::request/release code is
+// allocated different registers (x8/x9/x10 in the original vs x20/x21 here) and the original
+// re-materialises &mEntry in the release paths, making it a couple of instructions longer; the
+// `mWaitTime > 0.0f` test is also encoded as b.hi rather than b.gt. The logic is identical.
 void WildHorseDefWanderAI::calc_() {
     auto* mgr = uking::act::WildHorseMgr::instance();
     auto* child = getCurrentChild();

@@ -16,7 +16,6 @@ namespace ksys::qst {
 
 struct ActorData;
 struct Indicator;
-struct Quest;
 
 struct Step {
     struct ActLink {
@@ -37,13 +36,12 @@ struct Step {
     Step(const u8** iter_data, sead::Heap* heap);
     virtual ~Step();
 
-    bool init(al::ByamlIter* step_iter, al::ByamlIter* dep_flags_iter,
-              const sead::SafeString& quest_name);
+    bool init(al::ByamlIter* step_iter, al::ByamlIter* dep_flags_iter, u32 unused);
     bool sub_7100FDB89C(act::Actor* actor) const;
     bool sub_7100FDB538(act::Actor* actor, const sead::SafeString& name) const;
     bool sub_7100FDB794(act::Actor* actor) const;
-    bool initActorData(Quest* quest, sead::BufferedSafeString* out_message);
-    bool initIndicator(Quest* quest, sead::BufferedSafeString* out_message);
+    bool initActorData(u32 unused, sead::BufferedSafeString* out_message);
+    bool initIndicator(u32 unused, sead::BufferedSafeString* out_message);
     bool sub_7100FDC2A4(al::ByamlIter* iter);
 
     sead::ObjArray<ActLink> links;

@@ -71,7 +71,7 @@ bool Step::sub_7100FDB794(act::Actor* actor) const {
 // NON_MATCHING: the SafeString temporaries used for the bool/s32 string comparisons are
 // optimized away and the remaining locals get different stack slots; the logic is identical.
 bool Step::init(al::ByamlIter* step_iter, al::ByamlIter* dep_flags_iter,
-                [[maybe_unused]] const sead::SafeString& quest_name) {
+                [[maybe_unused]] u32 unused) {
     auto* gdm = gdt::Manager::instance();
 
     if (!step_iter->isValid())
@@ -168,7 +168,7 @@ bool Step::init(al::ByamlIter* step_iter, al::ByamlIter* dep_flags_iter,
     return true;
 }
 
-bool Step::initActorData([[maybe_unused]] Quest* quest, sead::BufferedSafeString* out_message) {
+bool Step::initActorData([[maybe_unused]] u32 unused, sead::BufferedSafeString* out_message) {
     if (actor_data != nullptr) {
         // The photo object has already been created.
         out_message->format("写真対象は既に作成されています。");
@@ -184,11 +184,7 @@ bool Step::initActorData([[maybe_unused]] Quest* quest, sead::BufferedSafeString
     return actor_data->init(iter, out_message);
 }
 
-// NON_MATCHING: the original sets up the unused quest name as a third argument to
-// Indicator::init, keeping the quest pointer live in a register across the call. Indicator::init
-// ignores that argument, so only the argument setup, the saved register and the frame size
-// differ.
-bool Step::initIndicator([[maybe_unused]] Quest* quest, sead::BufferedSafeString* out_message) {
+bool Step::initIndicator([[maybe_unused]] u32 unused, sead::BufferedSafeString* out_message) {
     if (indicator_info != nullptr) {
         // The indicator information has already been created.
         out_message->format("光点情報は既に作成されています。");

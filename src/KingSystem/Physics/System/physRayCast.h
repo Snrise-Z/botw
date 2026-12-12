@@ -88,10 +88,6 @@ public:
     void getUnkVectors(sead::Vector3f* unk1, sead::Vector3f* unk2, sead::Vector3f* unk3) const;
     bool getHitTriangleNormal(sead::Vector3f* normal) const;
 
-    bool hasHit() const { return mHasHit; }
-    /// Returns whether the ray cast has been processed and a result is available.
-    bool isCasted() const { return _70 == 1; }
-
 protected:
     auto& getLayerMask(ContactLayerType type) { return mLayerMasks[int(type)]; }
     auto& getLayerMask(ContactLayerType type) const { return mLayerMasks[int(type)]; }

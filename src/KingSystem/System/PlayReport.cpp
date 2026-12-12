@@ -1,11 +1,8 @@
 #include <nn/account.h>
 #include <nn/prepo.h>
-#include <prim/seadStringUtil.h>
-#include "KingSystem/AOC/aocManager.h"
 #include "KingSystem/System/Account.h"
 #include "KingSystem/System/PlayReportMgr.h"
 #include "KingSystem/System/ProductReporter.h"
-#include "KingSystem/System/UI/LayoutResourceMgr.h"
 
 namespace ksys {
 
@@ -47,23 +44,6 @@ bool PlayReport::save() {
     static_cast<void>(ProductReporter::getSomeBool());
     static_cast<void>(mNinPlayReport->GetCount());
     return mNinPlayReport->Save().IsSuccess();
-}
-
-void PlayReport::addRomVersions() {
-    u32 rom_version = 0;
-    sead::FixedSafeString<64> version = ui::LayoutResourceMgr::instance()->getVersionString();
-    version.replaceString(".", "");
-    sead::StringUtil::tryParseU32(&rom_version, version, sead::StringUtil::CardinalNumber::Base10);
-    add(sead::SafeString("RomVer"), rom_version);
-
-    u32 aoc_version = 0;
-    if (aoc::Manager::instance()->getVersion() != 0) {
-        sead::FixedSafeString<64> version = aoc::Manager::instance()->getVersionString();
-        version.replaceString(".", "");
-        sead::StringUtil::tryParseU32(&aoc_version, version,
-                                      sead::StringUtil::CardinalNumber::Base10);
-    }
-    add(sead::SafeString("AoCVer"), aoc_version);
 }
 
 void PlayReport::init(s32 num_entries, sead::Heap* heap) {

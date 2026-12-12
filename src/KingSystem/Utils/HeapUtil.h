@@ -42,8 +42,7 @@ protected:
     ~DualHeap() override;
 
     sead::Heap* mHeap2;
-    /// Total number of bytes allocated from mHeap2.
-    size_t mHeap2AllocatedSize;
+    void* _118;
     u8 _120;
     void* _128;
 };

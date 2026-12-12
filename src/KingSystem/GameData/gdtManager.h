@@ -234,8 +234,6 @@ public:
     void init(sead::Heap* heap, sead::Framework* framework);
     void calc();
 
-    bool setS32ByIdxForLinkTag(s32 value, FlagHandle handle);
-
     void addReinitCallback(ReinitSignal::Slot& slot);
     void removeReinitCallback(ReinitSignal::Slot& slot);
 
@@ -544,17 +542,10 @@ private:
         _20000 = 0x20000,
         _40000 = 0x40000,
         _80000 = 0x80000,
-        _100000 = 0x100000,
     };
 
     enum class ResetFlag {
         AnimalMaster = 0x10,
-    };
-
-    enum class SyncFlag {
-        _1 = 0x1,
-        _2 = 0x2,
-        _4 = 0x4,
     };
 
     struct MethodTreeNode {
@@ -565,7 +556,7 @@ private:
 
     struct DeferredFlagWriter {
         struct Record {
-            u8 debug = 0;
+            bool debug = false;
             u32 name_hash = 0;
             s32 sub_idx = -1;
             s32 value = 0;
@@ -574,11 +565,7 @@ private:
 
         void addRecord(s32 value, const sead::SafeString& name, s32 sub_idx, bool debug);
 
-        /// Drains the per-core ring buffers into the change arrays below.
-        void flush();
-
-        s32 mNumS32Increments = 0;
-        s32 mNumF32Increments = 0;
+        u64 _0 = 0;
         sead::SafeArray<sead::FixedRingBuffer<Record, 64>, NumCores> ring_buffers[2];
         sead::SafeArray<Record, 0xc0> arrays[2]{};
     };
@@ -614,10 +601,7 @@ private:
         mBitFlags.set(BitFlag::_800);
     }
 
-    void calc0();
-    void calc1();
-
-    void loadGameDataFromArc(const sead::SafeString& path);
+    void loadGameData(const sead::SafeString& path);
     void loadShopGameDataInfo(const sead::SafeString& path);
     void unloadResources();
 
@@ -671,7 +655,7 @@ private:
 
     sead::TypedBitFlag<BitFlag> mBitFlags;
     sead::TypedBitFlag<ResetFlag> mResetFlags;
-    sead::TypedBitFlag<SyncFlag> mSyncFlags;
+    u32 _c20 = 0;
     u32 mNumFlagsToReset = 0;
     u32 mCurrentFlagHandlePrefix = 0;
 
@@ -680,7 +664,7 @@ private:
 
     MethodTreeNode mMethodTreeNode;
 
-    sead::IDelegateR<int>* mDelegate1 = nullptr;
+    void* mDelegate1 = nullptr;  // FIXME: figure out what this is
     sead::IDelegateR<const sead::SafeString&>* mGetMapNameDelegate = nullptr;
 
     sead::FixedSafeString<64> mStr;  // TODO: rename

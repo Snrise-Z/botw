@@ -1,6 +1,5 @@
 #include "Game/Actor/Query/queryCheckElapsedTimeOfMiniGame.h"
 #include <evfl/Query.h>
-#include "Game/EventMgrMiniGame.h"
 
 namespace uking::query {
 
@@ -9,14 +8,9 @@ CheckElapsedTimeOfMiniGame::CheckElapsedTimeOfMiniGame(const InitArg& arg)
 
 CheckElapsedTimeOfMiniGame::~CheckElapsedTimeOfMiniGame() = default;
 
+// FIXME: implement
 int CheckElapsedTimeOfMiniGame::doQuery() {
-    auto* mini_game = EventMgrMiniGame::instance();
-    if (!mini_game)
-        return 0;
-
-    const s32 minutes = mini_game->getTimerMs() / 60000;
-    const s32 seconds = mini_game->getTimerMs() / 1000 % 60;
-    return minutes * 60 + seconds >= *mThreshold;
+    return -1;
 }
 
 void CheckElapsedTimeOfMiniGame::loadParams(const evfl::QueryArg& arg) {

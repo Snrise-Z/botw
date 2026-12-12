@@ -330,15 +330,6 @@ inline void hkVector4f::setAbs(hkVector4fParameter a) {
 #endif
 }
 
-inline void hkVector4f::setMax(hkVector4fParameter a, hkVector4fParameter b) {
-#ifdef HK_VECTOR4F_AARCH64_NEON
-    v = vmaxq_f32(a.v, b.v);
-#else
-    for (int i = 0; i < 4; ++i)
-        v[i] = a[i] > b[i] ? a[i] : b[i];
-#endif
-}
-
 template <int N>
 inline void hkVector4f::setNeg(hkVector4fParameter a) {
     static_assert(1 <= N && N <= 4, "invalid N");

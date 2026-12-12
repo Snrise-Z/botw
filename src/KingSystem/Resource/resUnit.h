@@ -133,7 +133,6 @@ public:
     void reallocate();
 
     u32 determineHeapSize();
-    u32 readFilePathAndGetBufSize(sead::BufferedSafeString& path);
     u32 determineHeapSize(const sead::SafeString& path, bool flag4, bool flag1, bool flag2);
 
     void detachFromHandle_(Handle* handle);

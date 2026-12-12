@@ -22,7 +22,6 @@ class StaticCompoundRigidBodyGroup;
 namespace ksys::map {
 
 class Object;
-class Placement18;
 class PlacementMapMgr;
 class PlacementActors;
 
@@ -133,7 +132,7 @@ private:
     u32 _38c;  // 38c ... from MapMgr::ctor (a8)
     PlacementActors* mPa;
     PlacementMapMgr* mMgr;
-    Placement18* mP18;
+    void* mP18;
     sead::Buffer<void*> mRoutes;
     int mNumRoutes;
     int gap_38c;

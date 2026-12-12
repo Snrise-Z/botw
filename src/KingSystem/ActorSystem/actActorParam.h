@@ -15,10 +15,6 @@ namespace ksys {
 
 class ParamIO;
 
-namespace map {
-class ActorPreLoadTask;
-}
-
 namespace res {
 class AIProgram;
 class AISchedule;
@@ -138,7 +134,6 @@ public:
 
 private:
     friend class ActorParamMgr;
-    friend class map::ActorPreLoadTask;
 
     void deleteData();
     void deleteResHandles();

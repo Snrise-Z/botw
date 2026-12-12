@@ -104,8 +104,6 @@ public:
     template <int N>
     HK_FORCE_INLINE void setNeg(hkVector4fParameter a);
 
-    HK_FORCE_INLINE void setMax(hkVector4fParameter a, hkVector4fParameter b);
-
     /// v[i] = mask[i] ? -a[i] : a[i]
     HK_FORCE_INLINE void setFlipSign(hkVector4fParameter a, hkVector4fComparisonParameter mask);
     /// v[i] = signs[i] < 0 ? -a[i] : a[i]

@@ -7,7 +7,6 @@
 #include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/Resource/resResourceMgrTask.h"
 #include "KingSystem/Resource/resSystem.h"
-#include "KingSystem/Utils/Debug.h"
 
 namespace ksys::res {
 
@@ -404,89 +403,6 @@ void ResourceUnit::setStatusFlag10000() {
 
 bool ResourceUnit::isStatusFlag10000Set() const {
     return mStatusFlags.isOn(StatusFlag::_10000);
-}
-
-// NON_MATCHING: codegen only: the inlined sead fixed-string helpers use different scratch
-// registers and instruction scheduling (length accumulator, output-path spill, and direct vs.
-// devirtualised assureTerminationImpl_ calls); control flow, call sequence and semantics match.
-u32 ResourceUnit::readFilePathAndGetBufSize(sead::BufferedSafeString& path) {
-    const bool flag1 = mFlags.isOn(Flag::_1);
-    const bool flag2 = mFlags.isOn(Flag::_2);
-    const bool flag4 = mFlags.isOn(Flag::_4);
-
-    sead::FixedSafeString<32> ext;
-    sead::FixedSafeString<32> small_ext;
-
-    const s32 dot = mPath.rfindIndex(".");
-    const sead::SafeString ext_str = mPath.getPart(dot + 1);
-    if (ext_str.calcLength() > 31)
-        return 0;
-
-    ext.copy(ext_str);
-    small_ext.format("s%s", ext.cstr());
-
-    // The original keeps a separate path prefix object for each of the three
-    // flag-dependent candidates (the prefix itself is always the same here).
-    sead::FixedSafeString<384> base_default;
-    sead::FixedSafeString<384> base1;
-    sead::FixedSafeString<384> base2;
-    base_default.copyAtWithTerminate(-1, mPath, dot + 1);
-    base1.copyAtWithTerminate(-1, mPath, dot + 1);
-    base2.copyAtWithTerminate(-1, mPath, dot + 1);
-
-    {
-        sead::FixedSafeString<384> candidate;
-        if (flag1)
-            candidate.copy(base1);
-        else if (flag2)
-            candidate.copy(base2);
-        else
-            candidate.copy(base_default);
-        candidate.append(flag4 ? small_ext : ext);
-
-        u32 size = determineHeapSize(candidate, flag4, flag1, flag2);
-        if (size != 0) {
-            path.copy(candidate);
-            return size;
-        }
-    }
-
-    if (!flag1 && !flag2 && !flag4)
-        return 0;
-
-    if ((flag1 || flag2) && flag4) {
-        sead::FixedSafeString<384> candidate;
-        candidate.copy(base_default);
-        candidate.append(small_ext);
-
-        u32 size = determineHeapSize(candidate, true, false, false);
-        if (size != 0) {
-            mFlags.reset(Flag::_1);
-            mFlags.reset(Flag::_2);
-            mFlags.set(Flag::_4);
-            path.copy(candidate);
-            return size;
-        }
-    }
-
-    sead::FixedSafeString<384> candidate;
-    candidate.copy(base_default);
-    candidate.append(ext);
-
-    u32 size = determineHeapSize(candidate, false, false, false);
-    if (size == 0)
-        return 0;
-
-    mFlags.reset(Flag::_1);
-    mFlags.reset(Flag::_2);
-    mFlags.reset(Flag::_4);
-    path.copy(candidate);
-    stubbedLogFunction();
-
-    sead::FormatFixedSafeString<256> message("↓↓↓\n読み込み成功したファイルパス : %s\n↑↑↑\n",
-                                             candidate.cstr());
-    util::PrintDebug(message);
-    return size;
 }
 
 }  // namespace ksys::res

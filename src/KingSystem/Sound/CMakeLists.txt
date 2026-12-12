@@ -1,14 +1,12 @@
 add_subdirectory(Actor)
 
 target_sources(uking PRIVATE
-  sndBgm.h
   sndInfoData.cpp
   sndInfoData.h
   sndMusicDefinition.cpp
   sndMusicDefinition.h
   sndMusicInfo.cpp
   sndMusicInfo.h
-  sndOcclusionMgr.h
   sndSound.cpp
   sndSound.h
   sndSoundVoiceLimiter.cpp

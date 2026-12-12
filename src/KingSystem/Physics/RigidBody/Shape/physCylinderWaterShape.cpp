@@ -57,49 +57,17 @@ public:
         }
     }
 
-    // NON_MATCHING: register allocation and instruction scheduling differ, and the (0, 1, 0)
-    // components of the dummy sphere are materialized from a constant-pool load instead of
-    // individual moves (both versions load the FLT_MAX component from .rodata).
     void collideSpheres(const CollideSpheresInput& input,
                         SphereCollisionOutput* outputArray) const override {
         auto* sphere = input.m_spheres;
         const hkSphere dummy({0, 1, 0}, hkSimdReal::getConstant<HK_QUADREAL_MAX>());
 
         for (int i = input.m_numSpheres - 1; i >= 0; --i) {
-            const hkSimdFloat32 radius = sphere->getRadiusSimdReal();
-            const hkSimdFloat32 tolerance = input.m_tolerance;
-            const hkSimdFloat32 radius_and_tolerance = radius + tolerance;
+            hkSphere out = dummy;
 
-            // Reject spheres that are outside the cylinder's bounding box, expanded by the
-            // sphere's radius and the tolerance.
-            hkVector4f half_extents(m_height / 2, m_radius / 2, m_radius / 2, 0);
-            half_extents.add(radius_and_tolerance);
+            // FIXME: implement the rest of this function
 
-            hkVector4f center(0, -m_radius / 2, m_radius / 2);
-            hkVector4f rel_pos;
-            rel_pos.setSub(sphere->getPositionAndRadius(), center);
-            rel_pos.setAbs(rel_pos);
-
-            hkVector4f out = dummy.getPositionAndRadius();
-            if (!rel_pos.greater(half_extents).anyIsSet(hkVector4fComparison::MASK_XYZ)) {
-                // Surface normal in the YZ plane and the separation along it.
-                hkVector4f dir = sphere->getPositionAndRadius();
-                dir.setY(dir(1) + m_radius);
-                dir.zeroComponent<0>();
-                dir.setMax(hkVector4f::zero(), dir);
-
-                const hkSimdFloat32 dist_sq = dir.lengthSquared<3>();
-                const hkSimdFloat32 inv_dist = dist_sq.sqrtInverse();
-
-                hkVector4f normal;
-                normal.setMul(dir, inv_dist);
-
-                const hkSimdFloat32 dist = dist_sq * inv_dist;
-                normal.setW(dist - radius_and_tolerance - hkSimdFloat32(m_radius));
-                out = normal;
-            }
-
-            *outputArray = out;
+            *outputArray = out.getPositionAndRadius();
             ++sphere;
             ++outputArray;
         }

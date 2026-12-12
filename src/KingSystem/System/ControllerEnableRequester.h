@@ -2,26 +2,14 @@
 
 #include <heap/seadDisposer.h>
 
-#include "KingSystem/Utils/Types.h"
-
 namespace uking {
 
-// TODO: incomplete.
+// TODO: incomplete. Only the singleton disposer is implemented so far.
 class ControllerEnableRequester {
-    ControllerEnableRequester() : mCombinedRequestState(true), mDefaultCombinedRequest(true) {
-        mRequestState[0] = 2;
-        mRequestState[1] = 2;
-    }
     SEAD_SINGLETON_DISPOSER(ControllerEnableRequester)
 
 public:
     virtual ~ControllerEnableRequester();
-
-private:
-    s32 mRequestState[2];          // 0x28
-    bool mCombinedRequestState;    // 0x30
-    bool mDefaultCombinedRequest;  // 0x31
 };
-KSYS_CHECK_SIZE_NX150(ControllerEnableRequester, 0x38);
 
 }  // namespace uking

@@ -75,8 +75,6 @@ public:
 
     bool loadArcResource(Archive& archive, const char* name);
 
-    const sead::SafeString& getVersionString() const { return mVersionString; }
-
 private:
     res::Handle* mMsgPackHandle = nullptr;
     res::Handle* mLangFontHandle = nullptr;

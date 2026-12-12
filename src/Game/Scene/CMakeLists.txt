@@ -1,6 +1,4 @@
 target_sources(uking PRIVATE
-  gameSceneTaskMgr.cpp
-  gameSceneTaskMgr.h
   SceneMgr.cpp
   SceneMgr.h
   GameSceneStatus.cpp

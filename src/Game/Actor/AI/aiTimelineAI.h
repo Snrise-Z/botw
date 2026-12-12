@@ -11,14 +11,8 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
-    void calc_() override;
     void leave_() override;
     void loadParams_() override;
-
-    virtual const sead::SafeString& getTimelineName() const;
-    virtual bool canPlayTimeline(const sead::SafeString& name) const;
-    virtual void addTimelineParams(const sead::SafeString& name,
-                                   ksys::act::ai::InlineParamPack* params) const;
 
 protected:
     // static_param at offset 0x38

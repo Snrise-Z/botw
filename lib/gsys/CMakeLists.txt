@@ -10,10 +10,6 @@ add_library(gsys OBJECT
   include/gsys/gsysModelAccessKey.h
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelSceneConfig.h
-  include/gsys/gsysIModelProcedural.h
-  include/gsys/gsysIModelScenePassCallback.h
-  include/gsys/gsysIResourceEditor.h
-  include/gsys/gsysIResourceEditorCallback.h
   include/gsys/gsysModelUnit.h
   include/gsys/gsysModelUnitDrawArray.h
   include/gsys/gsysOfxLensFlareRig.h

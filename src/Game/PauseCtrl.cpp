@@ -4,6 +4,15 @@ namespace uking {
 
 PauseCtrl::~PauseCtrl() = default;
 
-SEAD_SINGLETON_DISPOSER_IMPL(PauseCtrl)
+PauseCtrl::SingletonDisposer_::~SingletonDisposer_() {
+    if (this == sStaticDisposer) {
+        sStaticDisposer = nullptr;
+        PauseCtrl::sInstance->~PauseCtrl();
+        PauseCtrl::sInstance = nullptr;
+    }
+}
+
+PauseCtrl* PauseCtrl::sInstance = nullptr;
+PauseCtrl::SingletonDisposer_* PauseCtrl::SingletonDisposer_::sStaticDisposer = nullptr;
 
 }  // namespace uking

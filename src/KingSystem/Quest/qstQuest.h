@@ -14,8 +14,6 @@ public:
     Quest(const sead::SafeString& name, sead::Heap* heap);
     virtual ~Quest();
 
-    bool init(al::ByamlIter* iter);
-
     bool isStepUnderCapacity() const { return (_140 >= 0 && _140 < mSteps.capacity()); }
     bool isStepUnderSize() const { return (_140 >= 0 && _140 < mSteps.size()); }
     bool isNextStepUnderSize() const { return (_140 + 1 >= 0 && _140 + 1 < mSteps.size()); }
@@ -58,9 +56,7 @@ public:
     sead::Heap* mHeap;
     al::ByamlIter* mDataIter = nullptr;
     u32 mAocVersionFlags = 0;
-    u16 _dc = 0;
-    u8 mHasTerminalStep = 0;
-    u8 _df = 0;
+    u32 _dc = 0;
     u8 _e0 = 0;
     u8 mForceRunTelop = 0;
     u8 _e2 = 0;
@@ -69,7 +65,7 @@ public:
     sead::FixedSafeString<64> _e8;
     s32 _140 = -1;  // current or next step?
     u8 _144 = 0;
-    u32 mNumPhotoTargets = 0;
+    u32 _148 = 0;
     u32 _14c;
     void* _150 = nullptr;
 };

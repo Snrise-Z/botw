@@ -10,8 +10,6 @@ class StateBase;
 /// Implementation shared by all state machines.
 class StateMachineImpl {
 public:
-    StateMachineImpl(StateFactoryBase* factory, StateBase* initialState);
-
     void run();
     void changeState(StateBase* state);
     StateBase* getState();

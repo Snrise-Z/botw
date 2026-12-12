@@ -81,19 +81,15 @@ void DemoRootAI::leave_() {
     mActor->getRootAi()->_140->clear(mActor);
 }
 
+// NON_MATCHING: the original null-checks the message pointer (the reference is
+// assumed non-null by clang 4.0.1, which elides the check) and lays the switch
+// bodies out in a different order; both differences are codegen-only.
 bool DemoRootAI::handleMessage_(const Message& message) {
-    const Message* msg = &message;
-#ifdef MATCHING_HACK_NX_CLANG
-    // The original null-checks the message even though it is passed by reference;
-    // clang 4.0.1 assumes references are never null and would elide the check.
-    // Reading the pointer through an empty asm block defeats that assumption.
-    asm("" : "+r"(msg));
-#endif
-    if (!msg)
+    if (!&message)
         return false;
 
-    const MessageType& type = msg->getType();
-    if (msg->getBrokerId() == 0xffffffff) {
+    const MessageType& type = message.getType();
+    if (message.getBrokerId() == 0xffffffff) {
         switch (type.value) {
         case 0x800006:
         case 0x800007:
@@ -117,26 +113,23 @@ bool DemoRootAI::handleMessage_(const Message& message) {
     }
 
     for (auto* child : mChildren) {
-        if (child && child->handleMessage(*msg))
+        if (child && child->handleMessage(message))
             return true;
     }
     return false;
 }
 
+// NON_MATCHING: the original null-checks the message pointer; clang 4.0.1 assumes
+// the reference parameter is non-null and elides the check.
 bool DemoRootAI::handleAck_(const MessageAck& message) {
-    const MessageAck* msg = &message;
-#ifdef MATCHING_HACK_NX_CLANG
-    // The original keeps the same redundant null check as handleMessage_.
-    asm("" : "+r"(msg));
-#endif
-    if (!msg)
+    if (!&message)
         return false;
 
-    if (msg->getType().value == 0x80000c)
+    if (message.getType().value == 0x80000c)
         return true;
 
     for (auto* child : mChildren) {
-        if (child && child->handleAck(*msg))
+        if (child && child->handleAck(message))
             return true;
     }
     return false;

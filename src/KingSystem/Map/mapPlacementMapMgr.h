@@ -17,7 +17,6 @@ namespace ksys::map {
 class MapProperties;
 class Placement18;
 class PlacementActors;
-class Rail;
 
 class PlacementMap;
 
@@ -46,9 +45,6 @@ public:
     ~PlacementMapMgr() = default;
 
     bool isShrineOrDivineBeast() const { return mIsShrineOrDivineBeast; }
-    MapProperties* getMapProperties() const { return mMapProps; }
-
-    void* parseRoute(sead::Heap* heap, u32* hash, Rail* rail);
 
 private:
     sead::Buffer<PlacementMap> mMaps;

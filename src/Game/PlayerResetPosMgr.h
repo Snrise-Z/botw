@@ -1,9 +1,7 @@
 #pragma once
 
 #include <heap/seadDisposer.h>
-#include <math/seadVector.h>
 #include <thread/seadSpinLock.h>
-
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -17,27 +15,14 @@ class PlayerResetPosMgr {
     SEAD_SINGLETON_DISPOSER(PlayerResetPosMgr)
 
 public:
-    PlayerResetPosMgr() = default;
+    // TODO: the rest of the class has not been decompiled yet.
 
 private:
-    struct ResetPos {
-        f32 x;  // 0x0
-        f32 y;  // 0x4
-        f32 z;  // 0x8
-        f32 w;  // 0xc
-    };
-
-    s32 mResetPosCount = 0;               // 0x20
-    ResetPos mResetPositions[0x40] = {};  // 0x24
-
-    void* mOwner = nullptr;          // 0x428
-    u8 _430 = 0;                     // 0x430
-    ResetPos mCurrentResetPos = {};  // 0x434
-
+    // Layout of the reset position storage (count, entries and current target) is not
+    // modelled yet; only the lock guarding it is needed by the disposer destructor.
+    u8 _20[0x448 - 0x20];          // 0x20
     sead::SpinLock mResetPosLock;  // 0x448
-    u32 mState = 0;                // 0x458
-    sead::Vector3f _45c;           // 0x45c
-    sead::Vector3f _468;           // 0x468
+    u8 _458[0x478 - 0x458];        // 0x458
 };
 KSYS_CHECK_SIZE_NX150(PlayerResetPosMgr, 0x478);
 
