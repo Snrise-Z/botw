@@ -18,7 +18,8 @@ public:
 
     void loadArchive(sead::Heap* heap, const sead::SafeString& path) override;
 
-    void findArcResource(const sead::SafeString& name) const override;
+    using eui::ArcResourceMgr::findArcResource;
+    virtual void findArcResource(const sead::SafeString& name) const;
 };
 KSYS_CHECK_SIZE_NX150(ArcResourceMgr, 0x20);
 

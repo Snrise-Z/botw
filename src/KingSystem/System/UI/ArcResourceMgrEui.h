@@ -30,7 +30,11 @@ public:
     virtual void unloadAllArchives();
     virtual void addArchiveToList(ArcResource* archive);
     virtual void eraseArchiveFromList(ArcResource* archive);
-    virtual void findArcResource(const sead::SafeString& name) const;
+    // The real eui implementation returns the matching archive (or null). The extra defaulted
+    // parameter makes ksys' void-returning findArcResource a distinct, appended virtual
+    // instead of an override, matching the original vtable layout (clang 4.0.1 rejects hiding
+    // a virtual with a non-covariant return type).
+    virtual const ArcResource* findArcResource(const sead::SafeString& name, s32 = 0) const;
 
 protected:
     // Offset of the list node inside ArcResource.
