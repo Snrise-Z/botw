@@ -44,6 +44,10 @@ public:
         _2 = 1 << 1,
         _8 = 1 << 3,
         DisableDraw = 1 << 2,
+        _80 = 1 << 7,
+        _100 = 1 << 8,
+        _200 = 1 << 9,
+        _400 = 1 << 10,
         _200000 = 1 << 21,
         Cloth1 = 1 << 22,
         Cloth2 = 1 << 23,
@@ -93,9 +97,9 @@ private:
     sead::TypedBitFlag<Flag> mFlags;
     u16 _24{};
     u16 _26{};
-    gsys::Model* mModel;
-    f32 mScale;
-    UserTag* mUserTag;
+    gsys::Model* mModel{};
+    f32 mScale = 1.0f;
+    UserTag* mUserTag{};
     sead::PtrArray<RigidBodySet> mRigidBodySets;
     sead::PtrArray<CollisionInfo> mCollisionInfo;
     sead::PtrArray<ContactPointInfo> mContactPointInfo;
@@ -108,25 +112,25 @@ private:
     sead::Buffer<void*> _98;
     ContactPointInfo* mRagdollContactPointInfo{};
     res::Handle* mRagdollResHandle{};
-    res::RagdollBlendWeight* mRagdollBlendWt;
-    res::RagdollConfigList* mRagdollConfigList;
+    res::RagdollBlendWeight* mRagdollBlendWt{};
+    res::RagdollConfigList* mRagdollConfigList{};
 
     res::Handle* mClothResHandle{};
     sead::DirectResource* mClothRes{};
-    ClothSet* mClothSet;
+    ClothSet* mClothSet{};
 
     res::Handle* mSupportBoneResHandle{};
     void* _e8{};
     void* _f0{};
 
-    NavMeshCharacter* mNavMeshCharacter;
+    NavMeshCharacter* mNavMeshCharacter{};
     sead::Buffer<void*> _100;
     u16 _110{};
+    u8 _112{0xff};
     sead::ObjArray<Unk1> mLinkMatricesMaybe;
     sead::Buffer<void*> _138;
     sead::TList<RigidBody*> mList;
-    sead::ListNode _160;
-    u32 _170{};
+    sead::ListImpl _160;
     SystemGroupHandler* _178[2];
     SystemGroupHandler* _188[2];
 };

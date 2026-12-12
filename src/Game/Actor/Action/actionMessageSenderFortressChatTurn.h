@@ -14,7 +14,7 @@ class MessageSenderFortressChatTurn : public act::MessageSender {
 public:
     explicit MessageSenderFortressChatTurn(ksys::MessageTransceiverBase* transceiver)
         : act::MessageSender(transceiver, cMessageType) {}
-    ~MessageSenderFortressChatTurn() override = default;
+    ~MessageSenderFortressChatTurn() override;
 
     void* getUserData() override { return &mProcLink; }
 
