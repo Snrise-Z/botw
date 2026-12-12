@@ -64,4 +64,7 @@ bool canPlaceMapPin();
 /// @return whether there is room to add (or remove) the given number of the item.
 bool checkWeaponFreeSlotImpl(const sead::SafeString& name, int count);
 
+/// Starts the heart gauge's "life up" demo.
+void startHeartGaugeLifeUpDemo();
+
 }  // namespace uking::ui
