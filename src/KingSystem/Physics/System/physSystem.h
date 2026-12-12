@@ -3,8 +3,12 @@
 #include <basis/seadTypes.h>
 #include <container/seadPtrArray.h>
 #include <heap/seadDisposer.h>
+#include <math/seadVector.h>
 #include <thread/seadCriticalSection.h>
+#include <thread/seadMutex.h>
+#include "KingSystem/Physics/System/physWorld.h"
 #include "KingSystem/Physics/physDefines.h"
+#include "KingSystem/System/DebugMessage.h"
 #include "KingSystem/Utils/Types.h"
 
 class hkpWorld;
@@ -38,6 +42,31 @@ enum class IsIndoorStage {
 
 enum class LowPriority : bool { Yes = true, No = false };
 enum class OnlyLockIfNeeded : bool { Yes = true, No = false };
+
+/// A pool of pre-allocated, singly linked nodes.
+class SystemNodePool {
+public:
+    SystemNodePool() {
+        mHead = &mNodes[0];
+        mTail = &mNodes[0];
+        for (int i = 0; i < 9; ++i)
+            mNodes[i].next = &mNodes[i + 1];
+        mNodes[9].next = nullptr;
+        mList.setBuffer(10, mBuffer);
+    }
+
+private:
+    struct Node {
+        Node* next;
+        void* data;
+    };
+
+    sead::PtrArrayImpl mList;  // 0x00
+    void* mHead{};             // 0x10
+    void* mTail{};             // 0x18
+    Node mNodes[10];           // 0x20
+    void* mBuffer[10];         // 0xc0
+};
 
 class System {
     SEAD_SINGLETON_DISPOSER(System)
@@ -99,6 +128,14 @@ public:
 
     hkpWorld* getHavokWorld(ContactLayerType type) const;
 
+    void init(sead::Heap* heap, sead::Heap* heap2);
+    void initMemorySystem(sead::Heap* heap, sead::Heap* heap2);
+    void initHeaps(sead::Heap* heap, sead::Heap* heap2);
+    void initBeforeStageGen(sead::Heap* heap);
+    void waitForResourceCreation();
+    void finalize();
+    void initGroupFilterXs();
+
     // 0x0000007101215754
     void lockWorld(ContactLayerType type, const char* description = nullptr, int b = 0,
                    OnlyLockIfNeeded only_lock_if_needed = OnlyLockIfNeeded::No);
@@ -139,31 +176,36 @@ public:
     sead::Heap* getPhysicsTempHeap(LowPriority low_priority) const;
 
 private:
-    u8 _28[0x60 - 0x28];
-    bool mPaused;
-    u8 _61[0x64 - 0x61];
-    float _64 = 1.0 / 30.0;
-    float _68 = 1.0 / 30.0;
-    float _6c = 1.0;
-    float _70 = 1.0 / 30.0;
-    float mTimeFactor{};
-    HavokMemoryAllocator* mHavokAllocator{};
-    u8 _80[0xa8 - 0x80];
-    sead::CriticalSection mCS;
+    sead::FixedPtrArray<World, 2> mWorlds;             // 0x28
+    sead::Vector3f mGravity{0.0f, -14.700001f, 0.0f};  // 0x48
+    sead::Vector3f mGravityDir{0.0f, -1.0f, 0.0f};     // 0x54
+    bool mPaused = false;                              // 0x60
+    u8 _61[0x64 - 0x61] = {};                          // 0x61
+    float _64 = 1.0 / 30.0;                            // 0x64
+    float _68 = 1.0 / 30.0;                            // 0x68
+    float _6c = 1.0;                                   // 0x6c
+    float _70 = 1.0 / 30.0;                            // 0x70
+    float mTimeFactor = 1.0;                           // 0x74
+    HavokMemoryAllocator* mHavokAllocator{};           // 0x78
+    void* mFreeListAllocator{};                        // 0x80
+    void* _88{};                                       // 0x88
+    void* _90{};                                       // 0x90
+    sead::PtrArrayImpl mMemoryRouters;                 // 0x98
+    sead::CriticalSection mCS;                         // 0xa8
     void* _e8{};
     void* _f0{};
     GroupFilter* mEntityGroupFilter{};
     GroupFilter* mSensorGroupFilter{};
     sead::FixedPtrArray<GroupFilter, 2> mGroupFilters;
     sead::FixedPtrArray<ContactListener, 2> mContactListeners;
-    ContactMgr* mContactMgr;
-    void* _150;
-    StaticCompoundMgr* mStaticCompoundMgr;
-    RigidBodyRequestMgr* mRigidBodyRequestMgr;
-    RagdollInstanceMgr* mRagdollInstanceMgr;
-    void* mRigidBodyDividedMeshShapeMgr;
-    SystemData* mSystemData;
-    MaterialTable* mMaterialTable;
+    ContactMgr* mContactMgr{};
+    void* _150{};
+    StaticCompoundMgr* mStaticCompoundMgr{};
+    RigidBodyRequestMgr* mRigidBodyRequestMgr{};
+    RagdollInstanceMgr* mRagdollInstanceMgr{};
+    void* mRigidBodyDividedMeshShapeMgr{};
+    SystemData* mSystemData{};
+    MaterialTable* mMaterialTable{};
     RayCastRequestMgr* mRayCastRequestMgr{};
     void* _190{};
     void* _198{};
@@ -172,7 +214,23 @@ private:
     sead::Heap* mDebugHeap{};
     sead::Heap* mPhysicsTempDefaultHeap{};
     sead::Heap* mPhysicsTempLowHeap{};
-    u8 _1c8[0x480 - 0x1c8];
+    ksys::DebugMessage mDebugMessage{"phys"};           // 0x1c8
+    u8 _258[0x10];                                      // 0x258
+    IsIndoorStage mIsIndoorStage;                       // 0x268
+    u8 _26c[0x270 - 0x26c];                             // 0x26c
+    sead::Mutex mMutex;                                 // 0x270
+    sead::PtrArrayImpl mDividedMeshShapes;              // 0x2b0
+    SystemGroupHandler* mSystemGroupHandlers[2][4]{};   // 0x2c0
+    SystemGroupHandler* mSystemGroupHandlers2[2][2]{};  // 0x300
+    u8 _320[0x330 - 0x320]{};                           // 0x320
+    u32 mState = 1;                                     // 0x330
+    u8 _334[0x338 - 0x334];                             // 0x334
+    SystemNodePool mNodePool;                           // 0x338
+    sead::Vector3f _448 = sead::Vector3f::zero;         // 0x448
+    u8 _454[0x458 - 0x454];                             // 0x454
+    void* mHavokBuffers[3]{};                           // 0x458
+    sead::Vector3f _470 = sead::Vector3f::zero;         // 0x470
+    u8 _47c[0x480 - 0x47c];                             // 0x47c
 };
 KSYS_CHECK_SIZE_NX150(System, 0x480);
 

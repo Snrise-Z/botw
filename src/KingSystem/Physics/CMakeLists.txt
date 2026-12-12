@@ -188,6 +188,7 @@ target_sources(uking PRIVATE
     System/physUserTag.h
     System/physUtil.cpp
     System/physUtil.h
+    System/physWorld.h
 
     physConversions.h
     physDefines.cpp
