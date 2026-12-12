@@ -76094,7 +76094,7 @@ Address,Quality,Size,Name
 0x0000007100db679c,U,000036,ksys::evt::Event::dtorDelete
 0x0000007100db67c0,U,000044,ksys::evt::Event::isEventTypeNotMovieWithNoPath
 0x0000007100db67ec,U,000276,ksys::evt::Event::initEventAndReport
-0x0000007100db6900,U,000464,ksys::evt::getCurrentEventForReport
+0x0000007100db6900,m,000464,_ZN4ksys3evt24getCurrentEventForReportEv
 0x0000007100db6ad0,U,000076,ksys::evt::Event::calc
 0x0000007100db6b1c,U,000328,ksys::evt::Event::acquireEventFlow
 0x0000007100db6c64,U,000048,evt::EventFlowBase::x_3
@@ -76148,8 +76148,8 @@ Address,Quality,Size,Name
 0x0000007100dba314,U,000076,ksys::evt::Context::getEventName
 0x0000007100dba360,U,000076,ksys::evt::Context::getEntryPointName
 0x0000007100dba3ac,U,000128,
-0x0000007100dba42c,U,002048,ksys::evt::makeEventFlow
-0x0000007100dbac2c,U,000124,ksys::evt::makeEventFlowByName
+0x0000007100dba42c,M,002048,_ZN4ksys3evt13makeEventFlowEPNS0_5EventEPN4sead4HeapEPKN2al9ByamlIterERKNS1_7InitArgE
+0x0000007100dbac2c,O,000124,_ZN4ksys3evt19makeEventFlowByNameEPNS0_5EventEPN4sead4HeapERKNS3_14SafeStringBaseIcEES9_RKNS1_7InitArgE
 0x0000007100dbaca8,U,000020,evt::EventFlowFlowchart::init2
 0x0000007100dbacbc,U,000056,ksys::evt::EventFlowchart::dtor
 0x0000007100dbacf4,U,000064,ksys::evt::EventFlowchart::dtorDelete
@@ -76345,7 +76345,7 @@ Address,Quality,Size,Name
 0x0000007100dc866c,U,000024,
 0x0000007100dc8684,U,000040,
 0x0000007100dc86ac,U,000396,getActiveEventFlowPath_0
-0x0000007100dc8838,U,001136,ksys::evt::getActiveEventFlowPath
+0x0000007100dc8838,m,001136,_ZN4ksys3evt22getActiveEventFlowPathEPNS_3act5ActorEPN4sead22BufferedSafeStringBaseIcEE
 0x0000007100dc8ca8,U,000268,ksys::evt::EventXlinkInfo::ctor
 0x0000007100dc8db4,U,000272,ksys::evt::EventXlinkInfo::dtor
 0x0000007100dc8ec4,U,000036,ksys::evt::EventXlinkInfo::dtorDelete
