@@ -314,6 +314,7 @@ target_sources(uking PRIVATE
   queryRandomChoiceExceptOnFlag.cpp
   queryRandomChoiceExceptOnFlag.h
   querySunazarashiInfo.h
+  queryUtil.cpp
   queryUtil.h
   queryWhatCurrentItem.cpp
   queryWhatCurrentItem.h
