@@ -3,7 +3,10 @@
 #include <basis/seadTypes.h>
 #include <math/seadMathCalcCommon.h>
 #include <prim/seadSafeString.h>
+#include "Game/UI/uiMapArea.h"
 #include "Game/UI/uiMapTileTextureHandle.h"
+#include "Game/UI/uiMapTileTextureMaterial.h"
+#include "Game/UI/uiMapTileTexturePane.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace nn::ui2d {
@@ -13,29 +16,6 @@ class Pane;
 namespace uking::ui {
 
 class MapTileTextureSlot;
-
-/// Per-area information used to build map tile texture paths and to decide whether a
-/// map tile should be loaded.
-class MapArea {
-public:
-    virtual ~MapArea() = default;
-
-    char mAreaLetter;         // 0x08
-    char mAreaDigit;          // 0x09
-    u16 mTowerMask;           // 0x0a
-    u8 _0c;                   // 0x0c
-    bool mIsUnlocked;         // 0x0d
-    u16 mOwnedTowerMask;      // 0x0e
-    f32 mMinX;                // 0x10
-    f32 mMinY;                // 0x14
-    f32 mMaxX;                // 0x18
-    f32 mMaxY;                // 0x1c
-    u8 mTileVisible;          // 0x20
-    u8 mTileVisiblePrev;      // 0x21
-    bool mShouldRequestLoad;  // 0x22
-    u8 _23[5];                // 0x23
-};
-KSYS_CHECK_SIZE_NX150(MapArea, 0x28);
 
 class MapTileTextureSlot {
 public:
@@ -75,26 +55,19 @@ KSYS_CHECK_SIZE_NX150(MapTileTextureSlot, 0xa0);
 /// Builds the texture path ("%s%s_%c-%c%s.bmaptex") for the given map area and tile level.
 void formatMapTileTexturePath(MapArea* area, s32 tile_level, sead::BufferedSafeString* path);
 
-/// The SDK headers do not expose the texture map of nn::ui2d::Material. Model the part
-/// of the material that the map tile code replaces when a texture finishes loading.
-struct MaterialTextureMap {
-    u8 _0[8];
-    void* mTexture;  // 0x08
-};
-KSYS_CHECK_SIZE_NX150(MaterialTextureMap, 0x10);
-
+/// The SDK headers do not expose nn::ui2d::Material's texture map; the map tile code
+/// replaces its first texture when a texture finishes loading.
 inline void*& materialTexture(nn::ui2d::Material* material) {
-    auto* map = *reinterpret_cast<MaterialTextureMap**>(reinterpret_cast<u8*>(material) + 0x18);
-    return map->mTexture;
+    return reinterpret_cast<MapTileTextureMaterial*>(material)->mTextureMap->mTexture;
 }
 
 /// nn::ui2d::Pane does not provide a getter for its alpha in the SDK headers.
 inline u8 getPaneAlpha(const nn::ui2d::Pane* pane) {
-    return *reinterpret_cast<const u8*>(reinterpret_cast<const u8*>(pane) + 0x59);
+    return reinterpret_cast<const MapTileTexturePane*>(pane)->mAlpha;
 }
 
 inline void setPaneAlpha(nn::ui2d::Pane* pane, u8 alpha) {
-    *reinterpret_cast<u8*>(reinterpret_cast<u8*>(pane) + 0x59) = alpha;
+    reinterpret_cast<MapTileTexturePane*>(pane)->mAlpha = alpha;
 }
 
 }  // namespace uking::ui
