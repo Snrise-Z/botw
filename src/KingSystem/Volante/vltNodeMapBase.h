@@ -21,9 +21,7 @@ public:
     virtual ~NodeMapBase();
 
     /// Drops every entry from the map, recycling the objects it owns.
-    ///
-    /// TODO: not implemented yet, just declared so the vtable has the right shape.
-    virtual void clear();
+    virtual void clear() = 0;
 
 protected:
     /// Destroys the value associated with every node when the map is dropped.

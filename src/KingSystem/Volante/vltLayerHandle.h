@@ -14,9 +14,10 @@ public:
     virtual ~LayerHandle();
 
 private:
-    gsys::Layer3D* mLayer3D = nullptr;  // 0x08
-    bool _10 = true;                    // 0x10
-    void* _18 = nullptr;                // 0x18
+    gsys::Layer3D* mLayer3D = nullptr;
+    bool _10 = true;
+    /// Polymorphic object owned by this handle; ~LayerHandle releases it through its vtable.
+    void* _18 = nullptr;
 };
 
 }  // namespace ksys::vlt

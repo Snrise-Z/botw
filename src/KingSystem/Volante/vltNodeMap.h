@@ -13,6 +13,8 @@ public:
     NodeMap();
     ~NodeMap() override;
 
+    void clear() override;
+
 private:
     sead::FreeList mFreeList;  // 0x60
 
