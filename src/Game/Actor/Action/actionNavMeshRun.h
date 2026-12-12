@@ -11,6 +11,7 @@ public:
     explicit NavMeshRun(const InitArg& arg);
 
 protected:
+    void playMoveAS() override;
 };
 
 }  // namespace uking::action

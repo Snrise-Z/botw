@@ -12,6 +12,7 @@ public:
     ~NavMeshGuardRun() override;
 
 protected:
+    void playMoveAS() override;
 };
 
 }  // namespace uking::action
