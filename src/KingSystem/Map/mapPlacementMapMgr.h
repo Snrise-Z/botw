@@ -21,28 +21,27 @@ class Rail;
 
 class PlacementMap;
 
-/* NOT WORKING */
 class PlacementMapMgr {
-    /* NOT WORKING */
     class PlacementMapArray {
     public:
         PlacementMapArray() = default;
         ~PlacementMapArray() = default;
 
-        sead::PtrArray<PlacementMap> mMaps;
-        sead::PtrArray<PlacementMap> mPtrs;
-        PlacementActors* mPa;
-        s64 _28;
-        res::Handle mRes;
-        Placement18* mP18;
-        s32 _88;
-        s32 _8c;
-        void* _90;
+        sead::PtrArray<PlacementMap> mMaps;  // 0x00
+        sead::PtrArray<PlacementMap> mPtrs;  // 0x10
+        PlacementActors* mPa;                // 0x20
+        s64 _28;                             // 0x28
+        res::Handle mRes;                    // 0x30
+        Placement18* mP18;                   // 0x80
+        s32 _88 = 0;                         // 0x88
+        s32 _8c;                             // 0x8c
+        void* _90 = nullptr;                 // 0x90
     };
     KSYS_CHECK_SIZE_NX150(PlacementMapArray, 0x98);
 
 public:
-    PlacementMapMgr() = default;
+    PlacementMapMgr(MapProperties* mapProps, sead::Heap* heap, PlacementActors* pa,
+                    Placement18* p18);
     ~PlacementMapMgr() = default;
 
     bool isShrineOrDivineBeast() const { return mIsShrineOrDivineBeast; }
@@ -51,18 +50,19 @@ public:
     void* parseRoute(sead::Heap* heap, u32* hash, Rail* rail);
 
 private:
-    sead::Buffer<PlacementMap> mMaps;
-    MapProperties* mMapProps;
-    s32 _18;
-    s32 _1c;
-    PlacementMapArray mMapArray;
-    act::FarActorMerge* mFarActorMerge;
-    s32 mNeedLoadDynMap;
-    s32 mNeedLoadDynMapPhysics;
-    bool mIsShrineOrDivineBeast;
-    bool mIsShrine;
+    sead::Buffer<PlacementMap> mMaps;    // 0x00
+    MapProperties* mMapProps;            // 0x10
+    s32 _18;                             // 0x18
+    s32 _1c;                             // 0x1c
+    PlacementMapArray mMapArray;         // 0x20
+    act::FarActorMerge* mFarActorMerge;  // 0xb8
+    s32 mNeedLoadDynMap;                 // 0xc0
+    s32 mNeedLoadDynMapPhysics;          // 0xc4
+    bool mIsShrineOrDivineBeast;         // 0xc8
+    bool mIsShrine;                      // 0xc9
+    bool _ca;                            // 0xca
 };
 
-KSYS_CHECK_SIZE_NX150(PlacementMapMgr, 0xD0);
+KSYS_CHECK_SIZE_NX150(PlacementMapMgr, 0xd0);
 
 }  // namespace ksys::map

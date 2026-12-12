@@ -33,7 +33,9 @@ public:
     struct RecipeInfo {
         struct Item {
             sead::FixedSafeString<64> name;
-            s32 num;
+            // Number of this material required; overwritten with the real value when the recipe is
+            // loaded.
+            s32 num = 1;
         };
 
         s32 num_items;

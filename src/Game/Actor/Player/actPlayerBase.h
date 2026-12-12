@@ -1,8 +1,10 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actPlayerLink.h"
 
 namespace ksys::act {
 class ActorLinkConstDataAccess;
@@ -160,15 +162,72 @@ public:
     virtual void isGroundForEvent();                     // 0x830
     virtual void getRagdollPhysics();                    // 0x838
     virtual void getRagdollPhysicsConst();               // 0x840
-    virtual void m265();                                 // 0x848
+    virtual sead::Vector3f& m265();                      // 0x848
     virtual void switchEquipmentForEvent();              // 0x850
     virtual void equipWeapon();                          // 0x858
     virtual bool isWeaponEquipped();                     // 0x860
     virtual bool isShieldEquipped();                     // 0x868
     virtual bool isBowEquipped();                        // 0x870
+    virtual void getWeaponType();                        // 0x878
+    virtual void getArmorNameOrDefault();                // 0x880
+    virtual void getEquippedSword();                     // 0x888
+    virtual void getEquippedShield();                    // 0x890
+    virtual void getEquippedBow();                       // 0x898
+    virtual void getArmorActor();                        // 0x8a0
+    virtual void acquireArmorActor();                    // 0x8a8
+    virtual void getArmorDyeColorMaybe();                // 0x8b0
+    virtual void getNumEquippedDyeableArmors();          // 0x8b8
+    virtual bool isAnyArmorSlotEmpty();                  // 0x8c0
+    virtual bool isEquippedDyedArmor();                  // 0x8c8
+    virtual void getArmorSeriesType();                   // 0x8d0
+    virtual void getEnemyTeamMaybe();                    // 0x8d8
+    virtual bool isFullArmorSeriesSet();                 // 0x8e0
+    virtual bool isArmorSeriesInSlotMaybe();             // 0x8e8
+    virtual void getMaskType();                          // 0x8f0
+    virtual bool isUnequipping();                        // 0x8f8
+    virtual void getRiddenHorseGear();                   // 0x900
+    virtual void getRiddenMountEffectiveGear();          // 0x908
+    virtual bool isRiddenMountAccelerating();            // 0x910
+    virtual void getRiddenAnimalType();                  // 0x918
+    virtual void m292();                                 // 0x920
+    virtual bool canTalkToNpcWhileRiding();              // 0x928
+    virtual void m294();                                 // 0x930
+    virtual void m295();                                 // 0x938
+    virtual void m296();                                 // 0x940
+    virtual void getAttackComboCount();                  // 0x948
+    virtual void m298();                                 // 0x950
+    virtual void m299();                                 // 0x958
+    virtual void m300();                                 // 0x960
+    virtual void getArrowChargeRate();                   // 0x968
+    virtual bool isInBowShootState();                    // 0x970
+    virtual void m303();                                 // 0x978
+    virtual bool isMasterSwordAtFullLife();              // 0x980
+    virtual void getMasterSwordLifeClamped();            // 0x988
+    virtual bool isStaminaExhausted();                   // 0x990
+    virtual void setPlayerStateToUnequipAndWait();       // 0x998
+    virtual void m308();                                 // 0x9a0
+    virtual void setModelOpacityWithEquipment();         // 0x9a8
+    virtual void approachModelOpacity();                 // 0x9b0
+    virtual void setActorFlag2_20WithEquipment();        // 0x9b8
+    virtual void getModelBoneIndex();                    // 0x9c0
+    virtual void m313();                                 // 0x9c8
+    virtual void getDamageColor();                       // 0x9d0
+    virtual void getModelOpacityForEquipmentMaybe();     // 0x9d8
+    virtual void getWarpEffectValue();                   // 0x9e0
+    virtual void getChemicalIceRatio();                  // 0x9e8
+    virtual void m318();                                 // 0x9f0
+    virtual void getNoiseRate();                         // 0x9f8
+    virtual void getStatusEffectSpeed();                 // 0xa00
+    virtual s32 getExtraLife();                          // 0xa08
+    virtual s32 getExtraEnergy();                        // 0xa10
+    virtual void clearStatusEffects();                   // 0xa18
 
     // These player fields have not been decompiled yet.
-    u8 _840[0x408];  // 0x840
+    u8 _840[0x3fc];  // 0x83c
+
+    // The PlayerLink interface that the player actor implements.
+    ksys::act::PlayerLink mPlayerLink;  // 0xc38
+    u8 _c40[4];                         // 0xc40
 
     u32 mPlayerFlags;  // 0xc44
 
@@ -209,6 +268,11 @@ public:
     u64 mPendingWeaponChangeValueSword __attribute__((packed));   // 0x1124
     u64 mPendingWeaponChangeValueShield __attribute__((packed));  // 0x112c
     u64 mPendingWeaponChangeValueBow __attribute__((packed));     // 0x1134
+
+    u8 _113c[0x72c];  // 0x113c
+
+    s32 mMaxLife;     // 0x1868
+    f32 mMaxStamina;  // 0x186c
 };
 
 /// Returns whether the actor acquired by @a accessor is in the given element state.

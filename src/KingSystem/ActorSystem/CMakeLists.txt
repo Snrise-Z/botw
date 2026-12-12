@@ -1,4 +1,5 @@
 target_sources(uking PRIVATE
+    actFarActorMerge.h
     actLODMgr.h
     actPlayerLink.h
     actPreActorPool.cpp
@@ -30,6 +31,8 @@ target_sources(uking PRIVATE
     Profiles/actWeaponBase.h
     actActor.cpp
     actActor.h
+    actActorBind.cpp
+    actActorBind.h
     actActorCaptureMgr.cpp
     actActorCaptureMgr.h
     actActorCreator.cpp
@@ -53,6 +56,11 @@ target_sources(uking PRIVATE
     actActorUtil.cpp
     actActorUtil.h
     actChemical.h
+    actActorWeapons.h
+    actWeaponGlobal.h
+    actWeaponGlobalSub.h
+    actModelBindInfo.cpp
+    actModelBindInfo.h
     actAiAction.cpp
     actAiAction.h
     actAiActionBase.cpp
