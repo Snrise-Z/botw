@@ -20,6 +20,16 @@ bool Behavior::getString(sead::SafeString* value, const sead::SafeString& key) c
     return prog->getSInstParam(value, prog->getBehaviors()[mDefIdx], key);
 }
 
+bool Behavior::getS32(const s32** value, const sead::SafeString& key) const {
+    auto* prog = mActor->getParam()->getRes().mAIProgram;
+    return prog->getSInstParam(value, prog->getBehaviors()[mDefIdx], key);
+}
+
+bool Behavior::getF32(const f32** value, const sead::SafeString& key) const {
+    auto* prog = mActor->getParam()->getRes().mAIProgram;
+    return prog->getSInstParam(value, prog->getBehaviors()[mDefIdx], key);
+}
+
 bool Behavior::getVec3Static(const sead::Vector3f** value, const sead::SafeString& key) const {
     auto* prog = mActor->getParam()->getRes().mAIProgram;
     return prog->getSInstParam(value, prog->getBehaviors()[mDefIdx], key);
