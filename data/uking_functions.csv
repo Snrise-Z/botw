@@ -76427,7 +76427,7 @@ Address,Quality,Size,Name
 0x0000007100dcbc60,U,000036,ksys::frm::MCMgr::dtorDelete
 0x0000007100dcbc84,U,000076,
 0x0000007100dcbcd0,U,000180,ksys::frm::MCMgr::preCalc
-0x0000007100dcbd84,U,003708,ksys::frm::MCMgr::calcFromGsysSystemTask
+0x0000007100dcbd84,M,003708,_ZN4ksys3frm5MCMgr22calcFromGsysSystemTaskEiPPN4sead9WorkerMgrE
 0x0000007100dccc00,U,000012,
 0x0000007100dccc0c,U,000956,ksys::frm::MCMgr::calcPostBgBaseProcMgr
 0x0000007100dccfc8,U,001016,ksys::frm::MCMgr::preCalcWorldPre
