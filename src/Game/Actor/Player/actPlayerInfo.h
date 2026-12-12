@@ -7,7 +7,8 @@
 
 namespace ksys::act {
 class Actor;
-}
+class ActorLinkConstDataAccess;
+}  // namespace ksys::act
 
 namespace uking::act {
 
@@ -59,6 +60,9 @@ public:
     void recoverCondition();                            // requires PlayerBase
 
     PlayerBase* getPlayerUnchecked();
+
+    /// Acquires the player actor into the accessor. Returns whether a player was acquired.
+    static bool getPlayerMaybe(ksys::act::ActorLinkConstDataAccess* accessor);
 
     sead::Vector3f& getPlayerPos();
     sead::Vector3f& getPlayerPosForPostCalc();

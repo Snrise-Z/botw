@@ -85,6 +85,7 @@ public:
     void init(sead::Heap* heap);
     void allocEntries(sead::Heap* heap, const u8* data);
     void handleArgs();
+    void createActorsFromArgs();
 
 private:
     u16 mResField4;
