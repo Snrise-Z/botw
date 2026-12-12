@@ -129,10 +129,12 @@ target_sources(uking PRIVATE
   resSystem.h
   resTempResourceLoader.cpp
   resTempResourceLoader.h
+  resTextureHandle.h
   resTextureHandleList.cpp
   resTextureHandleList.h
   resTextureHandleMgr.cpp
   resTextureHandleMgr.h
+  resTextureHandleMgrTask.h
   resUnit.cpp
   resUnit.h
   resUnitCallback.h
