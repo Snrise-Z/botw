@@ -1,8 +1,12 @@
 #include "KingSystem/Physics/System/physInstanceSet.h"
+#include <gsys/gsysModel.h>
+#include <gsys/gsysModelUnit.h>
 #include "KingSystem/Physics/CharacterController/physCharacterController.h"
 #include "KingSystem/Physics/Ragdoll/physRagdollInstance.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodySet.h"
 #include "KingSystem/Physics/System/physCollisionInfo.h"
+#include "KingSystem/Physics/System/physContactInfoParam.h"
+#include "KingSystem/Physics/System/physContactMgr.h"
 #include "KingSystem/Physics/System/physContactPointInfo.h"
 #include "KingSystem/Physics/System/physGroupFilter.h"
 #include "KingSystem/Physics/System/physParamSet.h"
@@ -199,6 +203,53 @@ RigidBody* InstanceSet::findRigidBody(const sead::SafeString& name) const {
     return nullptr;
 }
 
+// NON_MATCHING: the original loop body reloads the link matrix pointer after the potentially
+// aliasing RigidBody::removeFromWorld() call, whereas the compiler here keeps the already loaded
+// element pointer in a register across the call; two redundant loads are dropped (8 bytes).
+void InstanceSet::setMtx_x(const sead::Matrix34f& mtx, bool a2, bool a3, bool a4) {
+    if (mModel != nullptr && a4)
+        mModel->setMtx(mtx);
+
+    for (auto& matrix : mLinkMatricesMaybe) {
+        RigidBody* body = matrix.mRigidBody;
+
+        if (a2)
+            body->removeFromWorld();
+
+        if (matrix.mSkipTransform)
+            continue;
+        if (!matrix.mAlwaysSetTransform && body->getMotionType() != MotionType::Keyframed)
+            continue;
+
+        if (matrix.mModelUnitIndex == -1 || matrix.mBoneIndex == -1) {
+            body->setTransform(mtx, PropagateToLinkedMotions{true});
+        } else {
+            auto* unit = mModel->getUnits()[matrix.mModelUnitIndex]->mModelUnit;
+            sead::Matrix34f bone_mtx;
+            unit->getBoneWorldMatrix(&bone_mtx, matrix.mBoneIndex);
+            body->setTransform(bone_mtx, PropagateToLinkedMotions{true});
+        }
+
+        if (a3) {
+            body->setLinearVelocity(sead::Vector3f::zero);
+            body->setAngularVelocity(sead::Vector3f::zero);
+        }
+    }
+}
+
+// NON_MATCHING: the bounds-checked array access used for the return value normally emits a
+// redundant negative-index guard; here the compiler proves the loop counter non-negative and
+// drops it, so the function is one instruction (4 bytes) shorter than the original.
+RigidBodySet* InstanceSet::findBodyGroupByName(const sead::SafeString& name) const {
+    s32 idx = 0;
+    for (auto& set : mRigidBodySets) {
+        if (mRigidBodySets[idx] != nullptr && name == set.getName())
+            return mRigidBodySets[idx];
+        ++idx;
+    }
+    return nullptr;
+}
+
 s32 InstanceSet::findContactPointInfo(const sead::SafeString& name) const {
     s32 idx = 0;
     for (auto& info : mContactPointInfo) {
@@ -255,6 +306,47 @@ s32 InstanceSet::sub_7100FBDA2C(const sead::SafeString& name) const {
     }
 
     return -1;
+}
+
+bool InstanceSet::initContactInfo(sead::Heap* heap) {
+    ContactInfoParam* contact_info = mParamSet->contact_info;
+    if (contact_info == nullptr)
+        return false;
+
+    ContactMgr* contact_mgr = System::instance()->getContactMgr();
+
+    s32 contact_point_info_num = *contact_info->contact_point_info_num;
+    if (contact_point_info_num > 0) {
+        mContactPointInfo.allocBuffer(contact_point_info_num, heap, 8);
+        for (s32 i = 0; i < contact_point_info_num; ++i) {
+            auto& entry = contact_info->contact_point_info[i];
+            s32 num = *entry.num;
+            sead::SafeString name(*entry.name);
+            sead::SafeString type(*entry.type);
+            ContactPointInfo* info = ContactPointInfo::make(heap, num, name, 0, 0, 0);
+            contact_mgr->initLayerMasks(info, type);
+            // The actor name is shared with Havok, so make sure it is null-terminated.
+            mName.cstr();
+            mContactPointInfo.pushBack(info);
+        }
+    }
+
+    s32 collision_info_num = *contact_info->collision_info_num;
+    if (collision_info_num > 0) {
+        mCollisionInfo.allocBuffer(collision_info_num, heap, 8);
+        for (s32 i = 0; i < collision_info_num; ++i) {
+            auto& entry = contact_info->collision_info[i];
+            sead::SafeString name(*entry.name);
+            sead::SafeString type(*entry.type);
+            CollisionInfo* info = CollisionInfo::make(heap, name);
+            contact_mgr->initLayerMasks(info, type);
+            // The actor name is shared with Havok, so make sure it is null-terminated.
+            mName.cstr();
+            mCollisionInfo.pushBack(info);
+        }
+    }
+
+    return true;
 }
 
 }  // namespace ksys::phys
