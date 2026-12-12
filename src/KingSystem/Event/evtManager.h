@@ -50,6 +50,8 @@ public:
 
     ActorFactory* getActorFactory() const { return mActorFactory; }
 
+    u32 getFlags() const { return mFlags; }
+
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
 
     /// Returns the actor that started the active event, or the actor @a actor if it is a starter.
@@ -67,6 +69,8 @@ private:
     sead::Heap* mEventHeap;                  // 0x1d180
     u8 _1d188[0x1d2c8 - 0x1d188];            // 0x1d188
     ActorFactory* mActorFactory = nullptr;   // 0x1d2c8
+    u8 _1d2d0[0x1d2f4 - 0x1d2d0];            // 0x1d2d0
+    u32 mFlags = 0;                          // 0x1d2f4
 };
 
 }  // namespace ksys::evt

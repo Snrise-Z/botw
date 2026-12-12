@@ -2,15 +2,42 @@
 
 #include <basis/seadTypes.h>
 #include <evfl/EvflAllocator.h>
+#include <prim/seadSafeString.h>
+#include "KingSystem/Utils/Types.h"
 
 namespace sead {
 class Heap;
-
 }
 namespace ksys::evt {
 
 // TODO
-class EventResource {};
+class EventResource {
+public:
+    explicit EventResource(sead::Heap* heap);
+    virtual ~EventResource();
+
+    /// Initializes a timeline resource for the event flow with the given name.
+    void initTimeline(const sead::SafeString& name);
+    /// Initializes a flowchart resource for the event flow with the given name and entry point.
+    void initFlowchart(const sead::SafeString& name, const sead::SafeString& entry_point);
+
+    /// Loads the resource.
+    bool load(bool arg);
+    /// Processes the asynchronous resource load.
+    bool processResourceLoad(bool arg);
+    /// @return whether the camera, models and xlink2 resources are ready.
+    bool areCameraAndModelAndXlinkReady();
+
+private:
+    u8 _8[0x1e0 - 0x8];  // 0x08
+
+public:
+    u32 mFlags;  // 0x1e0
+
+private:
+    u8 _1e4[0x208 - 0x1e4];  // 0x1e4
+};
+KSYS_CHECK_SIZE_NX150(EventResource, 0x208);
 
 void* eventFlowAlloc(size_t size, size_t alignment, void* userdata);
 void eventFlowFree(void* ptr, void* userdata);
