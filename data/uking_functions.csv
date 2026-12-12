@@ -75755,7 +75755,7 @@ Address,Quality,Size,Name
 0x0000007100d9e890,U,000004,nullsub_3814
 0x0000007100d9e894,O,000100,_ZN4ksys3frm10Controller18SingletonDisposer_D1Ev
 0x0000007100d9e8f8,O,000108,_ZN4ksys3frm10Controller18SingletonDisposer_D0Ev
-0x0000007100d9e964,U,000288,ksys::frm::Controller::createInstance
+0x0000007100d9e964,O,000288,_ZN4ksys3frm10Controller14createInstanceEPN4sead4HeapE
 0x0000007100d9ea84,U,000096,ksys::frm::Controller::dtor
 0x0000007100d9eae4,U,000004,nullsub_3815
 0x0000007100d9eae8,U,000104,ksys::frm::Controller::dtorDelete
