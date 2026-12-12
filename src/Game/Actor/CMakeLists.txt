@@ -25,6 +25,7 @@ target_sources(uking PRIVATE
   aiQueryFactories.h
   actActorFactory.cpp
   actActorFactory.h
+  actActorUtil.h
   actDragon.cpp
   actDragon.h
   actLastBossMgr.cpp
