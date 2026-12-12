@@ -24,7 +24,7 @@ public:
     static bool isExposureZero();
     void loadInfo();
     WeatherType rollNewWeather(Climate climate);
-    void x_0();
+    bool x_0();
     void calcNewWeathers();
     void calc_x();
 

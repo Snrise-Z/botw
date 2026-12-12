@@ -41,8 +41,9 @@ WeatherType WeatherMgr::getWeather() const {
     return mWeather;
 }
 
-// NON_MATCHING: identical field initialisation, but the compiler groups the zero-initialisations
-// into differently-sized memset calls and schedules the stores differently.
+// NON_MATCHING: the same fields are initialised as in the original, but the compiler merges the
+// mWeather/mWeather2/mWeatherTable zeroing into a single 0x28/0x16a memset where the original emits
+// a 2-byte store plus a 0x2a/0x168 memset, and schedules the remaining stores differently.
 WeatherMgr::WeatherMgr() {
     _20 = false;
     _24 = 1.0f;
@@ -75,9 +76,6 @@ WeatherMgr::WeatherMgr() {
     _2ac = 0;
     _2b0 = 1.0f;
     _2b4 = 0;
-    _2b8 = 0;
-    _2bc = 0;
-    _2c0 = 0;
     _2c4 = 0;
     _2c8 = 0;
     _2cc = 0;
