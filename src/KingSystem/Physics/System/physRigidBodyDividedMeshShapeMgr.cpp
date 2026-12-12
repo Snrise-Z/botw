@@ -1,6 +1,5 @@
 #include "KingSystem/Physics/System/physRigidBodyDividedMeshShapeMgr.h"
 #include <basis/seadNew.h>
-#include <cfloat>
 #include <filedevice/seadFileDevice.h>
 #include <heap/seadHeap.h>
 #include <prim/seadRuntimeTypeInfo.h>
@@ -59,7 +58,7 @@ RigidBodyDividedMeshShapeMgr::RigidBodyDividedMeshShapeMgr(
 RigidBodyDividedMeshShapeMgr::~RigidBodyDividedMeshShapeMgr() {
     for (auto*& holder : mHolders) {
         if (holder) {
-            holder->removeFromWorld();
+            holder->destroy();
             delete holder;
         }
     }

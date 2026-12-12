@@ -20,8 +20,8 @@ public:
     static TerrainHeightFieldBodyHolder* make(const TerrainHeightFieldParam& param,
                                               sead::Heap* heap);
 
-    void addToWorld();
-    void removeFromWorld();
+    /// Destroys the held rigid body (0x7101223ec4).
+    void destroy();
 
 private:
     RigidBody* mBody{};                 // 0x08

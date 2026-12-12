@@ -35,15 +35,15 @@ private:
     sead::Vector3f mPosition = sead::Vector3f::zero;  // 0x150
     GridVec2i mOrigin;                                // 0x15c
     GridVec2i mCellSize;                              // 0x164
-    s32 mGridCountX = 0;                              // 0x16c
-    s32 mGridCountY = 0;                              // 0x170
-    s32 mCurrentGridX = 0;                            // 0x174
-    s32 mCurrentGridY = 0;                            // 0x178
-    s32 _17c = 0;                                     // 0x17c
-    s32 _180 = 0;                                     // 0x180
-    s32 _184 = 0;                                     // 0x184
-    s32 _188 = 0;                                     // 0x188
-    u8 _18c = 0;                                      // 0x18c
+    s32 mGridCountX;                                  // 0x16c
+    s32 mGridCountY;                                  // 0x170
+    s32 mCurrentGridX;                                // 0x174
+    s32 mCurrentGridY;                                // 0x178
+    s32 _17c;                                         // 0x17c
+    s32 _180;                                         // 0x180
+    s32 _184;                                         // 0x184
+    s32 _188;                                         // 0x188
+    u8 _18c;                                          // 0x18c
 };
 KSYS_CHECK_SIZE_NX150(RigidBodyDividedMeshShapeMgr, 0x190);
 
