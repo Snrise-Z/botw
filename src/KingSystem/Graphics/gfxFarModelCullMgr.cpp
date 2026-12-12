@@ -8,6 +8,59 @@
 #include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/System/StageInfo.h"
 
+// The sead submodule implements Buffer<T>::heapSort with std::make_heap/std::sort_heap, which
+// differs from the original game's manual heap sort. Specialize it for Buffer<int>, which is what
+// the far model culling manager sorts.
+namespace sead {
+// NON_MATCHING: the compiler encodes the bounds check and the loop-bound computation differently
+// (an extra range check plus a conditional select instead of a conditional increment); the
+// algorithm and the sorted result are identical.
+template <>
+void Buffer<int>::heapSort(s32 start_idx, s32 end_idx) {
+    if (start_idx >= mSize || end_idx >= mSize || end_idx - start_idx < 1)
+        return;
+
+    u32* const base = reinterpret_cast<u32*>(mBuffer + start_idx);
+    const s32 n = end_idx - start_idx + 1;
+
+    // Build the heap.
+    for (s32 k = n / 2; k >= 1; --k) {
+        const u32 value = base[k - 1];
+        s32 child = 2 * k;
+        s32 j = k;
+        while (child <= n) {
+            if (child < n && base[child - 1] < base[child])
+                ++child;
+            if (base[child - 1] <= value)
+                break;
+            base[j - 1] = base[child - 1];
+            j = child;
+            child = 2 * j;
+        }
+        base[j - 1] = value;
+    }
+
+    // Repeatedly move the maximum to the end and restore the heap.
+    for (s32 m = n; m >= 2; --m) {
+        const u32 value = base[m - 1];
+        base[m - 1] = base[0];
+        s32 child = 2;
+        s32 j = 1;
+        while (child < m) {
+            if (child < m - 1 && base[child - 1] < base[child])
+                ++child;
+            if (base[child - 1] <= value)
+                break;
+            base[j - 1] = base[child - 1];
+            j = child;
+            child = 2 * j;
+        }
+        base[j - 1] = value;
+    }
+}
+
+}  // namespace sead
+
 namespace ksys::gfx {
 
 // Version of the "area" resource that this manager understands.
@@ -26,7 +79,6 @@ static constexpr u32 cHashSplitValue = 0x4fcc25f8;
 // The maximum size of the area resp. obb resource buffers.
 static constexpr u32 cMaxAreaDataSize = 0x96000;
 static constexpr u32 cMaxObbDataSize = 0x258000;
-
 /// Classifies how far `dist` is from the culling distance range [min_dist, max_dist].
 static s32 calcDistanceState(f32 dist, f32 min_dist, f32 max_dist) {
     if (min_dist < 0.0f || max_dist < 0.0f)
