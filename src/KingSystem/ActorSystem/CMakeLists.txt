@@ -44,6 +44,7 @@ target_sources(uking PRIVATE
     actActorTemplate.h
     actActorUtil.cpp
     actActorUtil.h
+    actChemical.h
     actAiAction.cpp
     actAiAction.h
     actAiActionBase.cpp

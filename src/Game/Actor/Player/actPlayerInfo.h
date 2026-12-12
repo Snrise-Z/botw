@@ -7,7 +7,8 @@
 
 namespace ksys::act {
 class Actor;
-}
+class ActorLinkConstDataAccess;
+}  // namespace ksys::act
 
 namespace uking::act {
 
@@ -32,7 +33,8 @@ public:
     bool acquireHorse(ksys::act::BaseProc* horse);
     void setHorseLink(const ksys::act::BaseProcLink& horse_link);
     PlayerBase* getPlayer() const;
-    PlayerBase* getPlayer_() const;                // possibly duped by compiler?
+    PlayerBase* getPlayer_() const;  // possibly duped by compiler?
+    static bool getPlayerMaybe(ksys::act::ActorLinkConstDataAccess* accessor);
     ksys::act::Actor* getRiddenHorse() const;      // requires PlayerBase vtable
     void setMaxLifeForPlayerActor(s32 max_heart);  // requires PlayerBase
     s32 getMaxLifeFromPlayerActor() const;
