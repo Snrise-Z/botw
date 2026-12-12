@@ -3,6 +3,9 @@ target_sources(uking PRIVATE
   uiFadeProgress.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
+  uiMapTileTextureHandle.h
+  uiMapTileTextureSlot.cpp
+  uiMapTileTextureSlot.h
   uiPauseMenuDataMgr.cpp
   uiPauseMenuDataMgr.h
   uiTipsMgr.cpp
