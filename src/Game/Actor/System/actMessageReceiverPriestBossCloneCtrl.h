@@ -19,6 +19,7 @@ private:
         /* 0x1c */ SpinLock lock;
     };
 
+    /* 0x34 */ u32 _34;
     /* 0x38 */ u32 _38;
     /* 0x40 */ ksys::act::BaseProcLink mTargetLink;
     /* 0x50 */ u8 _50;

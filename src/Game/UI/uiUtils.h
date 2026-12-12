@@ -55,6 +55,15 @@ act::CreateEquipmentSlot getCreateEquipmentSlot(ui::PouchItemType type);
 ui::EquipmentSlot getEquipmentSlot(act::CreateEquipmentSlot slot);
 bool createEquipmentFromItem(const ui::PouchItem* item, const sead::SafeString& caller);
 
+/// @return the result of the game over screen, or 6 if the screen is not open.
+int getGameOverScreenResult();
+
+/// @return whether the player can place a map pin.
+bool canPlaceMapPin();
+
+/// @return whether there is room to add (or remove) the given number of the item.
+bool checkWeaponFreeSlotImpl(const sead::SafeString& name, int count);
+
 /// Starts the heart gauge's "life up" demo.
 void startHeartGaugeLifeUpDemo();
 
