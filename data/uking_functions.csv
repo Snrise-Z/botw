@@ -48882,7 +48882,7 @@ Address,Quality,Size,Name
 0x00000071007a5a88,U,000344,sinitGameSceneStrings
 0x00000071007a5be0,O,000096,_ZN5uking17PlayerResetPosMgr18SingletonDisposer_D1Ev
 0x00000071007a5c40,O,000104,_ZN5uking17PlayerResetPosMgr18SingletonDisposer_D0Ev
-0x00000071007a5ca8,U,000176,uking::PlayerResetPosMgr::createInstance
+0x00000071007a5ca8,m,000176,_ZN5uking17PlayerResetPosMgr14createInstanceEPN4sead4HeapE
 0x00000071007a5d58,U,000016,uking::PlayerResetPosMgr::isNotResetting
 0x00000071007a5d68,U,000252,uking::resetSmallKeyFlags
 0x00000071007a5e64,U,001644,uking::PlayerResetPosMgr::calc
@@ -53253,8 +53253,8 @@ Address,Quality,Size,Name
 0x00000071008a5004,U,000524,uking::orthonormalizeMtx33
 0x00000071008a5210,O,000100,_ZN5uking14GameOverPosMgr18SingletonDisposer_D1Ev
 0x00000071008a5274,O,000108,_ZN5uking14GameOverPosMgr18SingletonDisposer_D0Ev
-0x00000071008a52e0,U,000152,uking::GameOverPosMgr::createInstance
-0x00000071008a5378,U,000088,uking::GameOverPosMgr::deleteInstance
+0x00000071008a52e0,O,000152,_ZN5uking14GameOverPosMgr14createInstanceEPN4sead4HeapE
+0x00000071008a5378,O,000088,_ZN5uking14GameOverPosMgr14deleteInstanceEv
 0x00000071008a53d0,U,000004,nullsub_2624
 0x00000071008a53d4,U,000004,j__ZdlPv_392
 0x00000071008a53d8,U,000012,uking::GameOverPosMgr::init
@@ -53634,7 +53634,7 @@ Address,Quality,Size,Name
 0x00000071008beb4c,U,000092,
 0x00000071008beba8,O,000100,_ZN5uking27InputReplayRecorderMgrMaybe18SingletonDisposer_D1Ev
 0x00000071008bec0c,O,000108,_ZN5uking27InputReplayRecorderMgrMaybe18SingletonDisposer_D0Ev
-0x00000071008bec78,U,000160,uking::InputReplayRecorderMgrMaybe::createInstance
+0x00000071008bec78,O,000160,_ZN5uking27InputReplayRecorderMgrMaybe14createInstanceEPN4sead4HeapE
 0x00000071008bed18,U,000004,nullsub_2634
 0x00000071008bed1c,U,000004,j__ZdlPv_407
 0x00000071008bed20,U,000004,uking::InputReplayRecorderMgrMaybe::initStubbed
@@ -54536,7 +54536,7 @@ Address,Quality,Size,Name
 0x00000071009064dc,O,000004,_ZN5uking5Root2D0Ev
 0x00000071009064e0,O,000100,_ZN5uking12OnUiActorMgr18SingletonDisposer_D1Ev
 0x0000007100906544,O,000108,_ZN5uking12OnUiActorMgr18SingletonDisposer_D0Ev
-0x00000071009065b0,U,000136,uking::OnUiActorMgr::createInstance
+0x00000071009065b0,O,000136,_ZN5uking12OnUiActorMgr14createInstanceEPN4sead4HeapE
 0x0000007100906638,U,000460,uking::OnUiActorMgr::ctor
 0x0000007100906804,U,000628,uking::OnUiActorMgr::init
 0x0000007100906a78,U,000292,uking::OnUiActorMgr::setupModelSceneCamera
@@ -54604,7 +54604,7 @@ Address,Quality,Size,Name
 0x000000710090bd3c,U,000300,uking::setPauseState0
 0x000000710090be68,O,000100,_ZN5uking9PauseCtrl18SingletonDisposer_D1Ev
 0x000000710090becc,O,000108,_ZN5uking9PauseCtrl18SingletonDisposer_D0Ev
-0x000000710090bf38,U,000152,uking::PauseCtrl::createInstance
+0x000000710090bf38,O,000152,_ZN5uking9PauseCtrl14createInstanceEPN4sead4HeapE
 0x000000710090bfd0,O,000004,_ZN5uking9PauseCtrlD1Ev
 0x000000710090bfd4,O,000004,_ZN5uking9PauseCtrlD0Ev
 0x000000710090bfd8,U,000040,uking::PauseCtrl::initInstanceAndResetFlags
