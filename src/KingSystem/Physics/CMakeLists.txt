@@ -10,6 +10,7 @@ target_sources(uking PRIVATE
     NavMesh/physHavokAI.h
     NavMesh/physHavokAINavMeshChangeTracker.h
     NavMesh/physNavMeshCharacter.h
+    NavMesh/physNavMeshEdge.h
     NavMesh/physNavMeshLoadMgr.h
     NavMesh/physNavMeshQueryRequestPool.cpp
     NavMesh/physNavMeshQueryRequestPool.h
