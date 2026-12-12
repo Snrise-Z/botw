@@ -7,6 +7,7 @@
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/ActorSystem/actBaseProcAccessor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/ActorSystem/actHorseOptions.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -62,6 +63,8 @@ public:
     bool isNPCProfile() const;
     bool isEnemyProfile() const;
 
+    xlink::ActorEffects* getXLink() const;
+
     const sead::SafeString& getProfile() const;
     const sead::SafeString& getName() const;
 
@@ -96,6 +99,7 @@ public:
 
     res::GParamList* getGParamList() const;
     res::Shop* getShopData() const;
+    const HorseOptions* getHorseOptions() const;
 
     const sead::SafeString& getAttackSpHitActor() const;
     const sead::SafeString& getAttackSpHitTag() const;

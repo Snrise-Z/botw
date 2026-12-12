@@ -12,6 +12,7 @@
 #include <prim/seadTypedBitFlag.h>
 #include <thread/seadCriticalSection.h>
 #include "Game/Cooking/cookManager.h"
+#include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace al {
@@ -377,6 +378,7 @@ public:
 
     __attribute__((always_inline)) PouchItem* getItemAtTabSlot(s32 tab, s32 slot);
     const sead::SafeString* getItemNameAtTabSlot(s32 tab, s32 slot);
+    s32 getWeaponItemsOfType(sead::SafeArray<PouchItem*, NumSwordsMax>* items, PouchItemType type);
     bool isItemAtTabSlotInInventory(s32 tab, s32 slot);
     bool isItemAtTabSlotEquipped(s32 tab, s32 slot);
     s32 getItemCountAtTabSlot(s32 tab, s32 slot);
@@ -414,6 +416,11 @@ public:
     bool useRecipeMaterialsOfItem(const sead::SafeString& name, int multiplier, PouchItem* item);
 
     void grabbedItemStuff(PouchItem* item);
+
+    /// Spawn the dropped actors for every grabbed item that has not been spawned yet.
+    void spawnActorsForHeldItems();
+    /// Return every grabbed item to the pouch and clear the grabbed item slots.
+    void unholdGrabbedItems();
 
 private:
     // TODO: rename
@@ -458,8 +465,8 @@ private:
     sead::OffsetList<PouchItem>& getItems() { return mItemLists.list1; }
     const sead::OffsetList<PouchItem>& getItems() const { return mItemLists.list1; }
 
-    // FIXME: types
-    bool useItemFromRecipe(Lists* lists, void* unk, int multiplier, PouchItem* item);
+    bool useItemFromRecipe(Lists* lists, ksys::act::InfoData::RecipeInfo::Item* recipe,
+                           int multiplier, PouchItem* item);
 
     PouchItem* getItemHead(PouchCategory category) const {
         auto* p_head = mListHeads[s32(category)];
