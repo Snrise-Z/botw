@@ -1,0 +1,79 @@
+#pragma once
+
+#include <container/seadPtrArray.h>
+#include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadSafeString.h>
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+}
+
+namespace evfl {
+struct ResAction;
+struct ResActor;
+struct ResQuery;
+}  // namespace evfl
+
+namespace ksys::map {
+class Object;
+}
+
+namespace ksys::evt {
+
+class ActionBase;
+class ActorBinding;
+class ActorManager;
+class Query;
+
+/// Base class for the actors that belong to an event.
+///
+/// Only the parts that are needed by the actor manager and event actions are modelled so far.
+class ActorBase {
+    SEAD_RTTI_BASE(ActorBase)
+
+public:
+    ActorBase(const ActorBinding* binding, ActorManager* manager, sead::Heap* heap);
+    virtual ~ActorBase();
+
+    const sead::SafeString& getActorName() const { return mName; }
+    const sead::SafeString& getActorSubName() const { return mSubName; }
+    const act::BaseProcLink& getProcLink() const { return mProcLink; }
+
+    /// Returns the event action that was created from `action`, if there is one.
+    ActionBase* getActionByName(const evfl::ResAction* action);
+
+    virtual bool m4();
+    virtual void m5(bool, bool);
+    virtual bool m6();
+    virtual void m7(bool, bool);
+    virtual void m8();
+    virtual void play();
+
+private:
+    act::BaseProcLink mProcLink;                // 0x08
+    act::BaseProcHandle mProcHandle;            // 0x18
+    sead::FixedSafeString<64> mName;            // 0x28
+    sead::FixedSafeString<64> mSubName;         // 0x80
+    s32 mState = 0;                             // 0xd8
+    sead::Heap* mHeap;                          // 0xe0
+    sead::PtrArray<ActionBase> mActions;        // 0xe8
+    sead::PtrArray<Query> mQueries;             // 0xf8
+    const evfl::ResActor* mResActor = nullptr;  // 0x108
+    ActorManager* mManager = nullptr;           // 0x110
+    u8 _118[0x1a8 - 0x118];                     // 0x118
+    ksys::map::Object* mObject = nullptr;       // 0x1a8
+    u8 _1b0 = 0;                                // 0x1b0
+    u8 _1b1 = 0;                                // 0x1b1
+    u8 _1b2 = 0;                                // 0x1b2
+    u8 _1b3 = 0;                                // 0x1b3
+    u8 _1b4 = 0;                                // 0x1b4
+    u64 _1b8 = 0;                               // 0x1b8
+    u64 _1c0 = 0;                               // 0x1c0
+    u32 mFlags = 0;                             // 0x1c8
+};
+KSYS_CHECK_SIZE_NX150(ActorBase, 0x1d0);
+
+}  // namespace ksys::evt

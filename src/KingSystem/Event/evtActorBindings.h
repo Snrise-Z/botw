@@ -26,6 +26,7 @@ public:
 
     int isInitialized() const { return mInitialized; }
     int getNumBindings() const { return mBindings.size(); }
+    const sead::PtrArray<ActorBinding>& getBindings() const { return mBindings; }
 
 private:
     sead::PtrArray<ActorBinding> mBindings;
