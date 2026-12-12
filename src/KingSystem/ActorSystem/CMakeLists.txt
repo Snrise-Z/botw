@@ -29,9 +29,13 @@ target_sources(uking PRIVATE
     Awareness/actAwarenessMiscUtils.cpp
     Awareness/actAwarenessMiscUtils.h
     Awareness/actAwarenessSenseSensor.h
+    Awareness/actAwarenessSensor.h
     Awareness/actAwarenessSensorParam.h
     Awareness/actAwarenessSightSensor.h
     Awareness/actAwarenessSightSensorParam.h
+    Awareness/actAwarenessSource.h
+    Awareness/actAwarenessSourcePool.cpp
+    Awareness/actAwarenessSourcePool.h
     Awareness/actAwarenessWorrySensor.h
     Awareness/actAwarenessWorrySensorParam.h
     Profiles/actRopeBase.cpp
