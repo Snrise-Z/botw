@@ -30,8 +30,8 @@ private:
 
 class ScopedCompactionPauser {
 public:
-    ScopedCompactionPauser() { GameResourceSystem::instance()->pauseCompaction(); }
-    ~ScopedCompactionPauser() { GameResourceSystem::instance()->resumeCompaction(); }
+    ScopedCompactionPauser();
+    ~ScopedCompactionPauser();
     ScopedCompactionPauser(const ScopedCompactionPauser&) = delete;
     ScopedCompactionPauser(ScopedCompactionPauser&&) = delete;
     auto operator=(const ScopedCompactionPauser&) = delete;
