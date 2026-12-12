@@ -8,6 +8,8 @@ target_sources(uking PRIVATE
     UI/ArcResourceMgr.cpp
     UI/ArcResourceMgr.h
     UI/ArcResourceMgrEui.h
+    UI/euiBoxCursorMgr.h
+    UI/euiControlBase.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
     UI/LayoutResourceMgr.cpp
