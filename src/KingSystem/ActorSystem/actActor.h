@@ -314,6 +314,7 @@ public:
 
 protected:
     friend class ActorCreator;
+    friend class ai::RootAi;
 
     struct Unk1 {
         Actor* actor;
