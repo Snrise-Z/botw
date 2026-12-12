@@ -56,7 +56,7 @@ void OnEnterSwapActorBase::enter_(ksys::act::ai::InlineParamPack* params) {
     } else {
         sead::Vector3f pos;
         getActor()->getMtx().getTranslation(pos);
-        getActor()->getPosition(&pos);
+        ksys::act::getActorPosition(getActor(), &pos);
         mSwapActorMtx.setTranslation(pos);
     }
 }
