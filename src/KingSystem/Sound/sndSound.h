@@ -15,6 +15,7 @@ class Actor;
 namespace ksys::snd {
 
 class OcclusionMgr;
+class ResourceManager;
 
 class SoundResource {
     SEAD_SINGLETON_DISPOSER(SoundResource)
@@ -53,7 +54,11 @@ public:
     // 0x38
     EnvSePointMgr* mEnvSePointMgr{};
     // 0x40
-    u8 _40[0x38];
+    u8 _40[0x20];
+    // 0x60
+    ResourceManager* mResourceManager{};
+    // 0x68
+    u8 _68[0x10];
     // 0x78
     OcclusionMgr* mOcclusionMgr{};
     // 0x80
