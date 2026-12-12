@@ -32,7 +32,7 @@ protected:
     // The padding keeps mPayload at 0x34 and stops the compiler from placing derived members
     // in the base class's tail padding.
     /* 0x31 */ u8 _31[3];
-    /* 0x34 */ u8 mPayload{};
+    /* 0x34 */ u8 mPayload;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverLink, 0x38);
 

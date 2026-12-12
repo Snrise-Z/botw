@@ -7,6 +7,9 @@ target_sources(uking PRIVATE
     AS/ASList.h
     AS/ASList.cpp
     AS/asSequence.h
+    Attention/actAttCheck.h
+    Attention/actAttClient.cpp
+    Attention/actAttClient.h
     Attention/actAttention.cpp
     Attention/actAttention.h
     Awareness/actAwareness.cpp
@@ -114,6 +117,8 @@ target_sources(uking PRIVATE
     actPhysicsUserTag.h
     actSchedule.h
     actTag.h
+    actVillagerMgr.cpp
+    actVillagerMgr.h
     actionDummyAction.cpp
     actionDummyAction.h
     aiDemoRootAI.cpp

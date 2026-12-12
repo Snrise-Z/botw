@@ -20,8 +20,7 @@ public:
     void loadParams_() override;
 
     bool observeActor(ksys::act::ActorLinkConstDataAccess* accessor) override;
-    // The base class models the returned pointer as an integer handle (see ActorObserverBase).
-    u32 getContactLayers() const override;
+    const sead::Buffer<uking::act::ObserverContactLayer>* getContactLayers() const override;
 
 protected:
     void calc_() override;

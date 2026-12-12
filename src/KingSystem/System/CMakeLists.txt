@@ -3,6 +3,12 @@ target_sources(uking PRIVATE
     UI/ArcResourceMgr.h
     UI/LayoutResourceMgr.cpp
     UI/LayoutResourceMgr.h
+    UI/euiScreen.h
+    UI/euiScreenMgr.h
+    UI/uiFade.h
+    UI/uiScreenBase.h
+    UI/uiScreenBaseEx.h
+    UI/uiScreenFadeDemo.h
 
     Account.cpp
     Account.h
