@@ -8,6 +8,7 @@ namespace ksys::frm {
 template <typename T>
 class BoundState {
 public:
+    explicit BoundState(T* owner) : mOwner(owner) {}
     virtual ~BoundState() = default;
 
     virtual StateBase* getState();
