@@ -114,6 +114,8 @@ target_sources(uking PRIVATE
     actPhysicsUserTag.h
     actSchedule.h
     actTag.h
+    actVillagerMgr.cpp
+    actVillagerMgr.h
     actionDummyAction.cpp
     actionDummyAction.h
     aiDemoRootAI.cpp
