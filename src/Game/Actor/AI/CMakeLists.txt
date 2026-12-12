@@ -1967,6 +1967,7 @@ target_sources(uking PRIVATE
   aiSiteBossSpearRoot.h
   aiSiteBossSpearThrow.cpp
   aiSiteBossSpearThrow.h
+  aiSiteBossSwordAfterImageUnit.h
   aiSiteBossSwordApproachRoot.cpp
   aiSiteBossSwordApproachRoot.h
   aiSiteBossSwordAttackRoot.cpp
