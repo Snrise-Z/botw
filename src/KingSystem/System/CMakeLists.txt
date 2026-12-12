@@ -1,6 +1,13 @@
 target_sources(uking PRIVATE
+    CalcEnvWindIndoorJob.cpp
+    CalcEnvWindIndoorJob.h
+    CalcPlacementMgrJob1.cpp
+    CalcPlacementMgrJob1.h
+    GameToolBase.cpp
     UI/ArcResource.h
+    UI/ArcResourceMgr.cpp
     UI/ArcResourceMgr.h
+    UI/ArcResourceMgrEui.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
     UI/LayoutResourceMgr.cpp
@@ -15,10 +22,6 @@ target_sources(uking PRIVATE
     AutoGenFrameworkA.h
     BasicProfiler.cpp
     BasicProfiler.h
-    CalcEnvWindIndoorJob.cpp
-    CalcEnvWindIndoorJob.h
-    CalcPlacementMgrJob1.cpp
-    CalcPlacementMgrJob1.h
     CameraEditor.cpp
     CameraEditor.h
     ControllerEnableRequester.cpp
@@ -36,7 +39,6 @@ target_sources(uking PRIVATE
     GameConfig.h
     GameTool.cpp
     GameTool.h
-    GameToolBase.cpp
     GameToolBase.h
     HavokWorkerMgr.cpp
     HavokWorkerMgr.h

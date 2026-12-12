@@ -1,6 +1,6 @@
 target_sources(uking PRIVATE
+    actChemical.h
     actLODMgr.h
-    actPlayerLink.h
     actPreActorPool.cpp
     actPreActorPool.h
     actSchedule.h
@@ -52,7 +52,6 @@ target_sources(uking PRIVATE
     actActorTemplate.h
     actActorUtil.cpp
     actActorUtil.h
-    actChemical.h
     actAiAction.cpp
     actAiAction.h
     actAiActionBase.cpp
@@ -103,6 +102,7 @@ target_sources(uking PRIVATE
     actDebug.h
     actDebugFinder.cpp
     actDebugFinder.h
+    actFarActorMerge.h
     actGlobalParameter.cpp
     actGlobalParameter.h
     actIDamageManager.cpp
@@ -120,6 +120,7 @@ target_sources(uking PRIVATE
     actPhysicsConstraints.h
     actPhysicsUserTag.cpp
     actPhysicsUserTag.h
+    actPlayerLink.h
     actTag.h
     actionDummyAction.cpp
     actionDummyAction.h
