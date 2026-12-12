@@ -10,7 +10,31 @@
 namespace ksys::res {
 
 class EntryFactoryBase : public sead::DirectResourceFactoryBase {
-    SEAD_RTTI_OVERRIDE(EntryFactoryBase, sead::DirectResourceFactoryBase)
+public:
+    static const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfoStatic() {
+        static const sead::RuntimeTypeInfo::Derive<sead::DirectResourceFactoryBase> typeInfo;
+        return &typeInfo;
+    }
+
+    // Expanded from SEAD_RTTI_OVERRIDE with noinline: keeping this helper out of line lets
+    // derived classes' RTTI helpers stay small enough to be inlined into their
+    // checkDerivedRuntimeTypeInfo override, as the original binaries do.
+    __attribute__((noinline)) static bool
+    checkDerivedRuntimeTypeInfoStatic(const sead::RuntimeTypeInfo::Interface* typeInfo) {
+        const sead::RuntimeTypeInfo::Interface* clsTypeInfo =
+            EntryFactoryBase::getRuntimeTypeInfoStatic();
+        if (typeInfo == clsTypeInfo)
+            return true;
+
+        return sead::DirectResourceFactoryBase::checkDerivedRuntimeTypeInfoStatic(typeInfo);
+    }
+
+    SEAD_RTTI_CHECKDERIVEDRUNTIMETYPEINFO_OVERRIDE(EntryFactoryBase)
+
+    const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfo() const override {
+        return getRuntimeTypeInfoStatic();
+    }
+
 public:
     explicit EntryFactoryBase(f32 size_multiplier = 1.0, u32 size_constant = 0)
         : mSizeMultiplier(size_multiplier), mSizeConstant(size_constant) {}
