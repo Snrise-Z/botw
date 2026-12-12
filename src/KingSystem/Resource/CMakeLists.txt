@@ -81,7 +81,6 @@ target_sources(uking PRIVATE
   GeneralParamList/resGParamListObjectWolfLink.h
   GeneralParamList/resGParamListObjectZora.h
   GeneralParamList/resGParamListTraits.h
-
   resArchiveWork.cpp
   resArchiveWork.h
   resCache.cpp
@@ -132,7 +131,6 @@ target_sources(uking PRIVATE
   resUnit.h
   resUnitPool.cpp
   resUnitPool.h
-
   resResource.cpp
   resResource.h
   resResourceArchive.cpp
@@ -141,7 +139,6 @@ target_sources(uking PRIVATE
   resResourceGameData.h
   resResourceGameSaveData.cpp
   resResourceGameSaveData.h
-
   Actor/resResourceActorCapture.cpp
   Actor/resResourceActorCapture.h
   Actor/resResourceActorLink.cpp
@@ -200,7 +197,6 @@ target_sources(uking PRIVATE
   Actor/resResourceShop.h
   Actor/resResourceUMii.cpp
   Actor/resResourceUMii.h
-
   Event/resEventFlowBinder.cpp
   Event/resEventFlowBinder.h
   Event/resDemoASLoader.cpp
