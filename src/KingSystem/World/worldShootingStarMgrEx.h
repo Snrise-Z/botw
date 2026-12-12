@@ -13,7 +13,7 @@ public:
     ShootingStarMgrEx();
     ~ShootingStarMgrEx() override;
 
-    void spawnStar();
+    void spawnStar() override;
 
 protected:
     void init_(sead::Heap* heap) override;
