@@ -1,5 +1,6 @@
 #pragma once
 
+#include <aal/IAssetInfoReadable.h>
 #include <basis/seadTypes.h>
 #include "KingSystem/Utils/Types.h"
 
@@ -13,6 +14,8 @@ namespace ksys::xlink {
 /// TODO: not fully decompiled yet; only the members used by decompiled code are modeled.
 class ActorEffects {
 public:
+    void setSLinkAssetInfoReader(aal::IAssetInfoReadable* reader);
+
     u8 _0[0x48];
     /// The user instance used for ELink properties.
     xlink2::UserInstance* mELinkUserInstance;  // 0x48

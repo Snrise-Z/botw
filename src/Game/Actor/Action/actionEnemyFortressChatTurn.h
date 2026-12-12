@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionEnemyFortressChatLookBase.h"
+#include "Game/Actor/Action/actionMessageSenderFortressChatTurn.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -18,9 +19,14 @@ public:
 
 protected:
     void calc_() override;
+    void sendChatMessage(ksys::act::BaseProcLink* link) override;
+    bool isExpectedChatAck(const ksys::MessageAck& ack) const override;
 
     // dynamic_param at offset 0xc8
     ksys::act::BaseProcLink* mTargetActor_d{};
+    // 0xd0: sender that stores the chat partner link and attaches it to outgoing messages.
+    MessageSenderFortressChatTurn mSender;
 };
+KSYS_CHECK_SIZE_NX150(EnemyFortressChatTurn, 0x100);
 
 }  // namespace uking::action

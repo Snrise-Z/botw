@@ -3,7 +3,8 @@ target_sources(uking PRIVATE
     CalcEnvWindIndoorJob.h
     CalcPlacementMgrJob1.cpp
     CalcPlacementMgrJob1.h
-    GameToolBase.cpp
+    DebugMessage.cpp
+    GameConfig.cpp
     UI/ArcResource.h
     UI/ArcResourceMgr.cpp
     UI/ArcResourceMgr.h
@@ -38,11 +39,10 @@ target_sources(uking PRIVATE
     DebugBoardMgr.cpp
     DebugBoardMgr.h
     DebugMessage.h
-    DebugMessage.cpp
-    GameConfig.cpp
     GameConfig.h
     GameTool.cpp
     GameTool.h
+    GameToolBase.cpp
     GameToolBase.h
     HavokWorkerMgr.cpp
     HavokWorkerMgr.h
@@ -84,6 +84,8 @@ target_sources(uking PRIVATE
     StagePreActorCache.h
     StarterPackMgr.cpp
     StarterPackMgr.h
+    StatisticsMgr.cpp
+    StatisticsMgr.h
     StringBoard.h
     SystemTimers.cpp
     SystemTimers.h
