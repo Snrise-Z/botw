@@ -15,9 +15,6 @@ public:
 
     void* getUserData() override;
 
-protected:
-    static constexpr u32 cMessageType = 0x08000040;
-
     /// The actor reference and the lock that protects it, sent along with broadcast messages.
     struct Payload {
         /* 0x00 */ ksys::act::BaseProcLink link;
@@ -25,6 +22,9 @@ protected:
     };
 
     /* 0x18 */ Payload mPayload;
+
+protected:
+    static constexpr u32 cMessageType = 0x08000040;
 };
 KSYS_CHECK_SIZE_NX150(MessageSenderBroadCast, 0x30);
 
