@@ -334,6 +334,17 @@ bool PlacementMap::isDynamicLoaded(const sead::Vector3f& pos) {
     return mRes[idx].mStatus == HkscRes::Status::_3;  // Likely InitStatus::DynamicLoaded
 }
 
+void PlacementMap::x_5() {
+    if (mDynamicGroupIdx < 0)
+        return;
+
+    const int num_objs = mPa->getNumObjs(mDynamicGroupIdx);
+    for (int i = 0; i < num_objs; i++) {
+        Object* obj = mPa->getObj(mDynamicGroupIdx, i);
+        obj->resetFlags0(Object::Flag0::_1);
+    }
+}
+
 bool PlacementMap::x_6() {
     if (mDynamicGroupIdx < 0) {
         return true;
@@ -529,6 +540,60 @@ bool PlacementMap::loadStaticMap_(bool load) {
         }
     }
     return true;
+}
+
+// NON_MATCHING: the control flow and instructions are identical; the compiler only schedules the
+// argument setup of the suffix append memcpys in a different order (it materialises the appended
+// string literal's address before the destination pointer).
+void PlacementMap::doLoadStaticMap_(bool load) {
+    res::LoadRequest arg;
+    arg.mRequester = "PlacementMap";
+    if (mDistanceToCurrentMapUnit >= 1)
+        arg.mLaneId = 0;
+    arg._22 = 1;
+    arg._8 = 1;
+
+    sead::FixedSafeString<128> path;
+    if (load) {
+        path.copy(mMubinPath);
+    } else {
+        path.copy(mMubinPath, mMubinPath.findIndex("."));
+
+        if (act::ActorDebug::instance() &&
+            (act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::_10000000))) {
+            path.append("_StaticPast.mubin");
+        } else if (Patrol::instance() && Patrol::instance()->mLoadStaticPhysUnstableMapUnit) {
+            path.append("_Static_PhysUnstable.mubin");
+        } else if (PlacementMgr::instance()->isGrudgeMerge() || mMgr->isShrineOrDivineBeast()) {
+            path.append("_Static.mubin");
+        } else {
+            path.append("_Static_NoGrudgeMerge.mubin");
+        }
+    }
+
+    if (aoc::Manager::instance()) {
+        aoc::Manager::instance()->getFileDeviceForMap(&arg.mAocFileDevice, &arg.mPackHandle, path);
+    }
+
+    mStaticMubinRes.requestLoad(path, &arg, 0);
+}
+
+void PlacementMap::resetDynamic() {
+    sead::ReadWriteLock* rw_lock = &mPa->mLock;
+    rw_lock->writeLock();
+    mPa->resetGroup(mDynamicGroupIdx);
+    mDynamicGroupIdx = 0xFFFFFFFF;
+    rw_lock->writeUnlock();
+
+    const auto lock = sead::makeScopedLock(mCs);
+    mDynamicMubinRes.requestUnload();
+}
+
+void PlacementMap::unloadStaticMubin() {
+    if (mInitStatus != InitStatus::None) {
+        mStaticMubinRes.requestUnload2();
+        mInitStatus = InitStatus::None;
+    }
 }
 
 void PlacementMap::unload() {

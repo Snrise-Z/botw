@@ -37,6 +37,9 @@ bool isMasterSwordActorName(const sead::SafeString& name);
 bool isOneHitObliteratorActorName(const sead::SafeString& name);
 int getItemGeneralLife(const char* name);
 
+/// Returns the number of downloadable items (Sheikah Slate runes) the player has obtained.
+int getDownloadItemNum();
+
 // TODO: move this to yet another translation unit (TBD but not the same one as the above)
 void addItemForDebug(const sead::SafeString& name, int value);
 
