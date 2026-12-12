@@ -20,16 +20,12 @@ target_sources(uking PRIVATE
   evtEvent.h
   evtEventFlow.cpp
   evtEventFlow.h
-  evtEventFlowBase.h
-  evtEventFlowchart.h
-  evtEventMovie.h
   evtEventPatroller.cpp
   evtEventPatroller.h
   evtEventResource.cpp
   evtEventResource.h
   evtEventSysActors.cpp
   evtEventSysActors.h
-  evtEventTimeline.h
   evtEventXlinkInfo.cpp
   evtEventXlinkInfo.h
   evtInfoData.cpp

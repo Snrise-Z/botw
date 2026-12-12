@@ -26,7 +26,7 @@ public:
 
     virtual void onActorEnter(ksys::act::ActorLinkConstDataAccess* accessor);
     virtual void onActorLeave(ksys::act::ActorLinkConstDataAccess* accessor);
-    virtual bool isIgnoredActor(ksys::act::ActorLinkConstDataAccess* accessor);
+    virtual bool isIgnoredActor();
     void preObserve() override;
     bool observeActor(ksys::act::ActorLinkConstDataAccess* accessor) override;
     void postObserve() override;

@@ -1,17 +1,6 @@
 #pragma once
 
-#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
-#include "KingSystem/ActorSystem/actBaseProcLink.h"
-
-namespace ksys {
-namespace act {
-class RopeBase;
-}  // namespace act
-namespace phys {
-class RigidBody;
-}  // namespace phys
-}  // namespace ksys
 
 namespace uking::action {
 
@@ -26,19 +15,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
-    void setBaseHeight(f32 height);
-    void setGravityFactor(f32 factor);
-    void attachRope(ksys::act::Actor* hungActor, ksys::phys::RigidBody* hungBody,
-                    const sead::Vector3f* offset, ksys::act::RopeBase* ropeActor);
-
 protected:
     void calc_() override;
-    virtual void setupRopeContactLayers(ksys::phys::RigidBody* ropeBody,
-                                        ksys::phys::RigidBody* hungBody,
-                                        ksys::act::RopeBase* ropeActor) {}
 
-    // 0x20: the rope actor that is attached to this balloon
-    ksys::act::BaseProcLink mRopeActorLink;
+    // FIXME: remove this
+    u8 pad_0x20[0x10];
     // static_param at offset 0x30
     const float* mUpLimitSpeed_s{};
     // static_param at offset 0x38
@@ -67,31 +48,6 @@ protected:
     int* mBalloonHungActorBaseProcID_a{};
     // aitree_variable at offset 0x98
     bool* mIsFlyingBalloon_a{};
-
-    // 0xa0: the balloon's mass
-    f32 mMass{1.0f};
-    // 0xa4: the height the balloon rises from
-    f32 mBaseHeight{};
-    // 0xa8
-    f32 mHeightLimit{};
-    // 0xac
-    f32 mScaleZ{1.0f};
-    // 0xb0
-    f32 mScaleZFactor{1.0f};
-    // 0xb4
-    u16 mFlags{};
-    // 0xb8: the actor this balloon is hanging from
-    ksys::act::BaseProcLink mHungActorLink;
-    // 0xc8
-    ksys::act::Actor* _c8;
-    // 0xd0
-    sead::Vector2f _d0{0.0f, 0.0f};
-    // 0xd8
-    f32 _d8{-1.0f};
-    // 0xdc
-    f32 _dc;
-    // 0xe0
-    sead::Vector3f _e0 = sead::Vector3f::zero;
 };
 
 }  // namespace uking::action
