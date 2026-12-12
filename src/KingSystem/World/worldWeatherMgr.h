@@ -69,8 +69,8 @@ public:
     u32 _2c4;                // 0x2c4
     u32 _2c8;                // 0x2c8
     u32 _2cc;                // 0x2cc
-    u32 _2d0;                // 0x2d0
-    u32 _2d4;                // 0x2d4
+    float _2d0;              // 0x2d0
+    float _2d4;              // 0x2d4
     u32 _2d8;                // 0x2d8
     float _2dc;              // 0x2dc
     u32 _2e0;                // 0x2e0

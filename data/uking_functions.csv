@@ -90029,9 +90029,9 @@ Address,Quality,Size,Name
 0x00000071010ededc,U,000044,ksys::world::WeatherMgr::x
 0x00000071010edf08,U,000148,ksys::world::WeatherMgr::isRaining
 0x00000071010edf9c,U,000144,ksys::world::WeatherMgr::isSnowing
-0x00000071010ee02c,U,000204,ksys::world::WeatherMgr::checkDerivedRuntimeTypeInfo
-0x00000071010ee0f8,U,000092,ksys::world::WeatherMgr::getRuntimeTypeInfo
-0x00000071010ee154,U,000008,wm::WeatherMgr::m12
+0x00000071010ee02c,O,000204,_ZNK4ksys5world10WeatherMgr27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
+0x00000071010ee0f8,O,000092,_ZNK4ksys5world10WeatherMgr18getRuntimeTypeInfoEv
+0x00000071010ee154,O,000008,_ZNK4ksys5world10WeatherMgr7getTypeEv
 0x00000071010ee15c,U,000144,ksys::world::WindMgr::ctor
 0x00000071010ee1ec,U,000004,ksys::world::WindMgr::dtor
 0x00000071010ee1f0,U,000036,ksys::world::WindMgr::dtorDelete
