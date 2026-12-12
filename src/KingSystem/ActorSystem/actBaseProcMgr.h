@@ -210,8 +210,6 @@ public:
     void incrementUnk3();
     void decrementUnk3();
 
-    void writeResidentActorsCsv(const sead::SafeString& file_path);
-
     auto& getProcUpdateStateListCS() { return mProcUpdateStateListCS; }
 
     void incrementPendingDeletions() { mNumPendingDeletions.increment(); }
@@ -266,8 +264,6 @@ private:
     sead::SafeArray<ExtraJobLinkArray, 2> mExtraJobLinkArrays{};
 };
 KSYS_CHECK_SIZE_NX150(BaseProcMgr, 0x21a0);
-
-void appendToResidentActorsList(BaseProc* proc);
 
 constexpr auto operator|(BaseProcMgr::ProcFilter a, BaseProcMgr::ProcFilter b) {
     return BaseProcMgr::ProcFilter(u32(a) | u32(b));
