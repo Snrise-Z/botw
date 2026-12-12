@@ -50,7 +50,8 @@ void ShootingStarBrightTower::enter_(ksys::act::ai::InlineParamPack* params) {
         mRayDir.z = ground_angle.z * inv_length;
     }
 
-    ksys::xlink::xlinkSearchAndEmit(getActor(), "BrightTower", 2, &mEffect);
+    ksys::xlink::xlinkSearchAndEmit(getActor(), "BrightTower", ksys::xlink::SearchType::Both,
+                                    &mEffect);
     mEffect.setMtx(mMtx);
 
     mStarPos = pos;
