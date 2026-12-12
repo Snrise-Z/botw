@@ -14,7 +14,7 @@ class MessageSenderFortressChatCall : public act::MessageSender {
 public:
     explicit MessageSenderFortressChatCall(ksys::MessageTransceiverBase* transceiver)
         : act::MessageSender(transceiver, cMessageType) {}
-    ~MessageSenderFortressChatCall() override = default;
+    ~MessageSenderFortressChatCall() override;
 
     void* getUserData() override { return &mProcLink; }
 

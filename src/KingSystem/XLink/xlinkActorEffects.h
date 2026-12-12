@@ -14,6 +14,10 @@ namespace ksys::xlink {
 /// TODO: not fully decompiled yet; only the members used by decompiled code are modeled.
 class ActorEffects {
 public:
+    enum class Flag {
+        _80000 = 1 << 19,
+    };
+
     void setSLinkAssetInfoReader(aal::IAssetInfoReadable* reader);
 
     u8 _0[0x48];
@@ -22,9 +26,9 @@ public:
     /// The user instance used for SLink properties.
     xlink2::UserInstance* mSLinkUserInstance;  // 0x50
     u8 _58[0x74];                              // 0x58
-    /// Effect flags. Bit 0x80000 is cleared by SiteBossSwordAfterImageMove.
-    u32 mFlags;    // 0xcc
-    u8 _d0[0x40];  // 0xd0
+    /// Flags that control the actor's effects.
+    u32 mFlags;  // 0xcc
+    u8 _d0[0x40];
 };
 KSYS_CHECK_SIZE_NX150(ActorEffects, 0x110);
 
