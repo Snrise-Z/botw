@@ -42,6 +42,18 @@ public:
 
     void unregisterCollisionWithBody(RigidBody* body);
 
+    bool getField90() const { return _90; }
+    void setField90(bool value) { _90 = value; }
+    bool getField91() const { return _91; }
+    void setField91(bool value) { _91 = value; }
+
+    bool getDisableContactPointInfoNotifications() const {
+        return mDisableContactPointInfoNotifications;
+    }
+    void setDisableContactPointInfoNotifications(bool value) {
+        mDisableContactPointInfoNotifications = value;
+    }
+
     void contactPointCallback(const hkpContactPointEvent& event) override;
     void collisionAddedCallback(const hkpCollisionEvent& event) override;
     void collisionRemovedCallback(const hkpCollisionEvent& event) override;

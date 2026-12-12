@@ -8,9 +8,8 @@ CheckBalladOfHeroActiveTiming::CheckBalladOfHeroActiveTiming(const InitArg& arg)
 
 CheckBalladOfHeroActiveTiming::~CheckBalladOfHeroActiveTiming() = default;
 
-// FIXME: implement
 int CheckBalladOfHeroActiveTiming::doQuery() {
-    return -1;
+    return getBalladOfHeroActiveTiming();
 }
 
 void CheckBalladOfHeroActiveTiming::loadParams(const evfl::QueryArg& arg) {}
