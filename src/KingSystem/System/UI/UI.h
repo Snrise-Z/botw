@@ -1,0 +1,43 @@
+#pragma once
+
+#include <heap/seadDisposer.h>
+#include <hostio/seadHostIONode.h>
+#include <prim/seadSafeString.h>
+
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys::ui {
+
+/// Manages various pieces of UI state shared across screens.
+class UI : public sead::hostio::Node {
+    SEAD_SINGLETON_DISPOSER(UI)
+
+public:
+    UI();
+    virtual ~UI();
+
+    void init();
+
+    /// Sets whether a placed item stock is shown together with its stock count.
+    void setPlacedItemStockNum(bool placed, s32 num);
+    s32 getTradeItemNum();
+
+private:
+    // Whether the "BalloonTextOnOff" trigger parameter is enabled.
+    bool mBalloonTextOnOff = true;    // 0x28
+    bool mIsPlacedItemStock = false;  // 0x29
+
+    u64 _30 = 0;  // 0x30
+    u64 _38 = 0;  // 0x38
+
+    sead::FixedSafeString<64> _40;  // 0x40
+
+    s32 _98 = -1;                  // 0x98
+    s32 mTradeItemNum = -1;        // 0x9c
+    s32 mPlacedItemStockNum = -1;  // 0xa0
+    s32 mState = 0;                // 0xa4
+    f32 _a8 = 10.0f;               // 0xa8
+};
+KSYS_CHECK_SIZE_NX150(UI, 0xB0);
+
+}  // namespace ksys::ui
