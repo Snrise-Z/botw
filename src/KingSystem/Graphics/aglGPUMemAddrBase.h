@@ -34,7 +34,4 @@ private:
     GPUMemBlockBase* mMemoryBlock = nullptr;
 };
 
-template <typename T>
-class GPUMemAddr : public GPUMemAddrBase {};
-
 }  // namespace agl

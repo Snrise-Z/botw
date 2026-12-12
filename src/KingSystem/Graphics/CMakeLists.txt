@@ -1,5 +1,6 @@
 target_sources(uking PRIVATE
   aglDebugTexturePage.h
+  aglGPUMemAddrBase.h
   aglLightPrePass.h
   aglUniformBlock.h
   gfxForestRenderer.cpp

@@ -2,7 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <nvn/nvn_FuncPtrInline.h>
-#include "KingSystem/Graphics/aglGPUMemAddr.h"
+#include "KingSystem/Graphics/aglGPUMemAddrBase.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
