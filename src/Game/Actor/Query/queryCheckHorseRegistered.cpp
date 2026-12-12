@@ -1,5 +1,6 @@
 #include "Game/Actor/Query/queryCheckHorseRegistered.h"
 #include <evfl/Query.h>
+#include "Game/Actor/Horse/actHorseMgr.h"
 
 namespace uking::query {
 
@@ -7,9 +8,8 @@ CheckHorseRegistered::CheckHorseRegistered(const InitArg& arg) : ksys::act::ai::
 
 CheckHorseRegistered::~CheckHorseRegistered() = default;
 
-// FIXME: implement
 int CheckHorseRegistered::doQuery() {
-    return -1;
+    return act::HorseMgr::instance()->compactAndCountRegisteredHorses() > 0;
 }
 
 void CheckHorseRegistered::loadParams(const evfl::QueryArg& arg) {}
