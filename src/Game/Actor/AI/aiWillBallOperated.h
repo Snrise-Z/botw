@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/AI/aiMessageReceiverBallOperateMaybe.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -16,6 +17,13 @@ public:
     void loadParams_() override;
 
 protected:
+    void changeToStandby();
+    void changeToAttack();
+    void changeToParabolicAttack();
+    void changeToFallAttack();
+    void changeToLoseConsciousness();
+    void changeToOmen();
+
     // static_param at offset 0x38
     const float* mWarpDist_s{};
     // static_param at offset 0x40
@@ -30,6 +38,11 @@ protected:
     sead::Vector3f* mBasePos_d{};
     // dynamic_param at offset 0x68
     ksys::act::BaseProcLink* mTargetActor_d{};
+
+    /* 0x70 */ float mWaitTime{};
+    /* 0x78 */ MessageReceiverBallOperateMaybe mMessageReceiver;
+    /* 0x100 */ s32 _100{};
 };
+KSYS_CHECK_SIZE_NX150(WillBallOperated, 0x108);
 
 }  // namespace uking::ai
