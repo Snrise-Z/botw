@@ -73,7 +73,6 @@ target_sources(uking PRIVATE
   AtomicLongBitFlag.h
   BitField.h
   Debug.h
-  ExpHeapAccessor.h
   FixedString.h
   HashUtil.h
   HeapUtil.cpp

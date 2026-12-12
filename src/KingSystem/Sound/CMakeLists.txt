@@ -2,8 +2,6 @@ add_subdirectory(Actor)
 
 target_sources(uking PRIVATE
   sndBgm.h
-  sndEnvSeEmitPoint.h
-  sndEnvSePointMgr.h
   sndInfoData.cpp
   sndInfoData.h
   sndMusicDefinition.cpp

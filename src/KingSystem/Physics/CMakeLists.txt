@@ -6,7 +6,6 @@ target_sources(uking PRIVATE
     Cloth/physClothResource.h
     Constraint/physConstraint.cpp
     Constraint/physConstraint.h
-    NavMesh/physNavMeshCharacter.h
     NavMesh/physNavMeshQueryRequestPool.cpp
     NavMesh/physNavMeshQueryRequestPool.h
     Ragdoll/physRagdollConfig.cpp
@@ -103,7 +102,6 @@ target_sources(uking PRIVATE
     RigidBody/TeraMesh/physTeraMeshRigidBody.h
     RigidBody/TeraMesh/physTeraMeshRigidBodyResource.cpp
     RigidBody/TeraMesh/physTeraMeshRigidBodyResource.h
-    RigidBody/TerrainHeightField/physTerrainHeightFieldRigidBody.cpp
     RigidBody/TerrainHeightField/physTerrainHeightFieldRigidBody.h
     SupportBone/physSupportBoneParam.cpp
     SupportBone/physSupportBoneParam.h

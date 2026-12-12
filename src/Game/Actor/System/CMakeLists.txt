@@ -1,23 +1,6 @@
 add_subdirectory(Action)
 
 target_sources(uking PRIVATE
-    actLockedProcLink.h
-    actMessageReceiverAttackGuarded.cpp
-    actMessageReceiverAttackGuarded.h
-    actMessageReceiverAttackHadNoEffect.cpp
-    actMessageReceiverAttackHadNoEffect.h
-    actMessageReceiverAttackJustGuarded.cpp
-    actMessageReceiverAttackJustGuarded.h
-    actMessageReceiverBossBattleRoomRotate.cpp
-    actMessageReceiverBossBattleRoomRotate.h
-    actMessageReceiverCatchWeapon.cpp
-    actMessageReceiverCatchWeapon.h
-    actMessageReceiverDamageField.cpp
-    actMessageReceiverDamageField.h
-    actMessageReceiverEnemyNotice.cpp
-    actMessageReceiverEnemyNotice.h
-    actMessageReceiverGerudoHeroSoulGift.cpp
-    actMessageReceiverGerudoHeroSoulGift.h
     actMessageReceiverGiveUpPosOnNavMesh.cpp
     actMessageReceiverGiveUpPosOnNavMesh.h
     actMessageReceiverLink.h

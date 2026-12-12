@@ -1,9 +1,5 @@
 #include "Game/Actor/Query/queryCheckPlayerWeaponFired.h"
 #include <evfl/Query.h>
-#include "Game/Actor/Player/actIPlayer.h"
-#include "KingSystem/ActorSystem/actActor.h"
-#include "KingSystem/ActorSystem/actActorSystem.h"
-#include "KingSystem/ActorSystem/actChemical.h"
 
 namespace uking::query {
 
@@ -11,28 +7,9 @@ CheckPlayerWeaponFired::CheckPlayerWeaponFired(const InitArg& arg) : ksys::act::
 
 CheckPlayerWeaponFired::~CheckPlayerWeaponFired() = default;
 
-// NON_MATCHING: the equality checks on the fire type are lowered in a different order (the zero
-// case is tested first), so the branch layout differs although the logic is identical.
+// FIXME: implement
 int CheckPlayerWeaponFired::doQuery() {
-    auto* weapon =
-        ksys::act::ActorSystem::instance()->getPlayerIPlayer()->getEquippedSwordViaIPlayer();
-    if (!weapon)
-        return 0;
-
-    auto* chemical = weapon->getChemicalStuff();
-    if (!chemical)
-        return 0;
-
-    const s32 fire_type = *mCheckFireType;
-    if (fire_type == 2) {
-        if (chemical->mElementState != 2)
-            return 0;
-        return (chemical->mFlags >> 20) & 1;
-    } else if (fire_type == 1 || fire_type == 0) {
-        return chemical->mElementState == 2;
-    }
-
-    return 0;
+    return -1;
 }
 
 void CheckPlayerWeaponFired::loadParams(const evfl::QueryArg& arg) {

@@ -1,11 +1,7 @@
 target_sources(uking PRIVATE
-    actLODMgr.h
     actPlayerLink.h
     actPreActorPool.cpp
     actPreActorPool.h
-    actSchedule.h
-    actVillagerMgr.cpp
-    actVillagerMgr.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
     AS/ASList.h
@@ -52,7 +48,6 @@ target_sources(uking PRIVATE
     actActorTemplate.h
     actActorUtil.cpp
     actActorUtil.h
-    actChemical.h
     actAiAction.cpp
     actAiAction.h
     actAiActionBase.cpp
@@ -120,7 +115,10 @@ target_sources(uking PRIVATE
     actPhysicsConstraints.h
     actPhysicsUserTag.cpp
     actPhysicsUserTag.h
+    actSchedule.h
     actTag.h
+    actVillagerMgr.cpp
+    actVillagerMgr.h
     actionDummyAction.cpp
     actionDummyAction.h
     aiDemoRootAI.cpp
@@ -151,14 +149,4 @@ target_sources(uking PRIVATE
     queryDummyQuery.h
     queryIsWaitRevival.cpp
     queryIsWaitRevival.h
-    Reaction/actActorReaction.cpp
-    Reaction/actActorReaction.h
-    Reaction/actActorReactions.cpp
-    Reaction/actActorReactions.h
-    Reaction/actContactReactionUnit.cpp
-    Reaction/actContactReactionUnit.h
-    Reaction/actContactReactionUnitBaseMaybe.cpp
-    Reaction/actContactReactionUnitBaseMaybe.h
-    Reaction/actReactionEmitSlotTable.cpp
-    Reaction/actReactionEmitSlotTable.h
     )

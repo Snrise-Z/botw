@@ -1,6 +1,10 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+#include <prim/seadSafeString.h>
+
 #include "Game/Actor/Camera/Action/actionCameraEvent.h"
+#include "Game/Actor/actSineEaseTimer.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 
@@ -33,7 +37,29 @@ protected:
     // 0x50
     ksys::act::BaseProcLink mBaseProcLink;
     // 0x60
-    u8 _60[0x11c];
+    sead::Matrix34f mTargetActorMtx;
+    // 0x90
+    s32 mState;
+    // 0x94
+    u8 _94[0xc];
+    // 0xa0
+    void* _a0;
+    // 0xa8
+    void* _a8;
+    // 0xb0
+    void* _b0;
+    // 0xb8
+    s32 _b8;
+    // 0xbc
+    u8 _bc[0x4];
+    // 0xc0
+    uking::act::SineEaseTimer mTimer;
+    // 0xe0
+    sead::SafeString mSceneName;
+    // 0xf0
+    sead::SafeString mCameraName;
+    // 0x100
+    u8 _100[0x7b];
 };
 
 }  // namespace uking::action

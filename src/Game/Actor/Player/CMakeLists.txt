@@ -4,7 +4,6 @@ add_subdirectory(Action)
 target_sources(uking PRIVATE
   actPlayerBase.cpp
   actPlayerBase.h
-  actIPlayer.h
   actPlayerCarryBoxMgr.cpp
   actPlayerCarryBoxMgr.h
   actPlayerInfo.cpp

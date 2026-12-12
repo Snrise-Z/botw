@@ -10,7 +10,6 @@ target_sources(uking PRIVATE
   worldJob.h
   worldManager.cpp
   worldManager.h
-  worldShootingStar.h
   worldShootingStarMgr.cpp
   worldShootingStarMgr.h
   worldShootingStarMgrEx.cpp

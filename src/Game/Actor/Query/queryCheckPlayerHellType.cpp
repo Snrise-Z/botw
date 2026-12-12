@@ -1,7 +1,5 @@
 #include "Game/Actor/Query/queryCheckPlayerHellType.h"
 #include <evfl/Query.h>
-#include "Game/Actor/Player/actPlayerBase.h"
-#include "Game/Actor/Player/actPlayerInfo.h"
 
 namespace uking::query {
 
@@ -9,12 +7,9 @@ CheckPlayerHellType::CheckPlayerHellType(const InitArg& arg) : ksys::act::ai::Qu
 
 CheckPlayerHellType::~CheckPlayerHellType() = default;
 
+// FIXME: implement
 int CheckPlayerHellType::doQuery() {
-    auto* player = act::PlayerInfo::instance()->getPlayer();
-    if (!player)
-        return 0;
-
-    return *mPlayerHellType == player->mHellType;
+    return -1;
 }
 
 void CheckPlayerHellType::loadParams(const evfl::QueryArg& arg) {
