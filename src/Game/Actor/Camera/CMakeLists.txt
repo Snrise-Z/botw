@@ -1,5 +1,5 @@
 target_sources(uking PRIVATE
-  actCamera.h
+  ICamera.h
 )
 
 add_subdirectory(AI)

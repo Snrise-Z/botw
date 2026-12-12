@@ -1,7 +1,7 @@
 #include "KingSystem/Event/evtCameraSystem.h"
 #include <KingSystem/Utils/Byaml/Byaml.h>
 #include <KingSystem/Utils/Thread/LowPrioThreadMgr.h>
-#include "Game/Actor/Camera/actCamera.h"
+#include "Game/Actor/Camera/ICamera.h"
 #include "KingSystem/Event/evtManager.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 
