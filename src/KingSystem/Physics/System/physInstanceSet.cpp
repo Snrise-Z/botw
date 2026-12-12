@@ -4,9 +4,51 @@
 #include "KingSystem/Physics/RigidBody/physRigidBodySet.h"
 #include "KingSystem/Physics/System/physCollisionInfo.h"
 #include "KingSystem/Physics/System/physContactPointInfo.h"
+#include "KingSystem/Physics/System/physGroupFilter.h"
+#include "KingSystem/Physics/System/physParamSet.h"
+#include "KingSystem/Physics/System/physSystem.h"
 #include "KingSystem/Resource/Actor/resResourceRagdollBlendWeight.h"
+#include "KingSystem/Utils/Debug.h"
 
 namespace ksys::phys {
+
+// NON_MATCHING: the compiler reorders some independent default-initialisation stores and hoists
+// a few SystemGroupHandler loads; the instruction set is otherwise identical.
+InstanceSet::InstanceSet(const sead::SafeString& actor_name, const sead::SafeString& actor_profile,
+                         const ParamSet& param_set)
+    : mName(actor_name), mParamSet(&param_set) {
+    mFlags.change(Flag::_200, actor_profile == "MapConstActive");
+    mFlags.change(Flag::_100, actor_profile == "MapConstPassive");
+    mFlags.change(Flag::_80, mFlags.isAnyOn({Flag::_100, Flag::_200}));
+    mFlags.change(Flag::_400, actor_name.findIndex("Viewer_ConstPassive") != -1);
+
+    bool create_handlers = false;
+    if (*mParamSet->use_system_group_handler) {
+        if (*mParamSet->use_rigid_body_set_num > 0 || *mParamSet->use_character_controller)
+            create_handlers = mFlags.isOff(Flag::_80);
+        else
+            create_handlers = mFlags.isOff(Flag::_80) && *mParamSet->use_ragdoll;
+    }
+
+    if (create_handlers) {
+        _178[0] = System::instance()->addSystemGroupHandler(ContactLayerType::Entity);
+        _178[1] = System::instance()->addSystemGroupHandler(ContactLayerType::Sensor);
+        for (auto* handler : _178)
+            handler->setActorName(actor_name.cstr());
+        for (auto* handler : _178)
+            handler->setActorProfile(actor_profile.cstr());
+    } else {
+        _178[0] = nullptr;
+        _178[1] = nullptr;
+    }
+
+    _188[0] = _178[0];
+    _188[1] = _178[1];
+}
+
+InstanceSet::~InstanceSet() {
+    util::PrintDebug("~InstanceSet");
+}
 
 void InstanceSet::setFlag2() {
     mFlags.set(Flag::_2);

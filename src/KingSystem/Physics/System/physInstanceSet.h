@@ -44,6 +44,10 @@ public:
         _2 = 1 << 1,
         _8 = 1 << 3,
         DisableDraw = 1 << 2,
+        _80 = 1 << 7,
+        _100 = 1 << 8,
+        _200 = 1 << 9,
+        _400 = 1 << 10,
         _200000 = 1 << 21,
         Cloth1 = 1 << 22,
         Cloth2 = 1 << 23,
@@ -73,6 +77,7 @@ public:
     void* sub_7100FBAEDC(s32 rigidbody_idx, s32 ragdoll_idx) const;
     void sub_7100FBB00C(RigidBody* body, RigidBodyParam* param);
     void setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f32 scale);
+    void setMtx_x(const sead::Matrix34f& mtx, bool a2, bool a3, bool a4);
     void sub_7100FBB4B4();
     void* findX(const sead::SafeString& a1, const sead::SafeString& a2) const;
     RigidBody* findRigidBody(const sead::SafeString& name) const;
@@ -92,9 +97,9 @@ private:
     sead::TypedBitFlag<Flag> mFlags;
     u16 _24{};
     u16 _26{};
-    gsys::Model* mModel;
-    f32 mScale;
-    UserTag* mUserTag;
+    gsys::Model* mModel{};
+    f32 mScale = 1.0f;
+    UserTag* mUserTag{};
     sead::PtrArray<RigidBodySet> mRigidBodySets;
     sead::PtrArray<CollisionInfo> mCollisionInfo;
     sead::PtrArray<ContactPointInfo> mContactPointInfo;
@@ -107,20 +112,21 @@ private:
     sead::Buffer<void*> _98;
     ContactPointInfo* mRagdollContactPointInfo{};
     res::Handle* mRagdollResHandle{};
-    res::RagdollBlendWeight* mRagdollBlendWt;
-    res::RagdollConfigList* mRagdollConfigList;
+    res::RagdollBlendWeight* mRagdollBlendWt{};
+    res::RagdollConfigList* mRagdollConfigList{};
 
     res::Handle* mClothResHandle{};
     sead::DirectResource* mClothRes{};
-    ClothSet* mClothSet;
+    ClothSet* mClothSet{};
 
     res::Handle* mSupportBoneResHandle{};
     void* _e8{};
     void* _f0{};
 
-    NavMeshCharacter* mNavMeshCharacter;
+    NavMeshCharacter* mNavMeshCharacter{};
     sead::Buffer<void*> _100;
     u16 _110{};
+    u8 _112{0xff};
     sead::ObjArray<Unk1> mLinkMatricesMaybe;
     sead::Buffer<void*> _138;
     sead::TList<RigidBody*> mList;
