@@ -62,6 +62,7 @@ class RootAi;
 class LifeRecoverInfo;
 class Actor;
 class ActorCreator;
+class ActorLinkConstDataAccess;
 class ActorParam;
 class Attention;
 class Awareness;
@@ -166,6 +167,10 @@ public:
     void setFlag(ActorFlag flag);
     void setFlag(ActorFlag flag, bool on);
     bool deleteEx(DeleteType type, DeleteReason reason, bool* ok = nullptr);
+
+    /// Requests that the actor linked to `accessor` through one of this actor's "Recreate" links
+    /// is recreated. Returns whether such a link was found.
+    bool requestRecreateLinkedActor(ActorLinkConstDataAccess* accessor);
 
     void setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f& vel,
                        const sead::Vector3f& ang_vel, const sead::Vector3f& scale,

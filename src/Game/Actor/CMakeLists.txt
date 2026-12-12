@@ -13,6 +13,7 @@ add_subdirectory(System)
 target_sources(uking PRIVATE
   actActorObserver.h
   actActorObserverBase.h
+  actObserverContactLayer.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
   IceMakerMgr.cpp
