@@ -24,7 +24,9 @@ class MethodTreeMgr;
 
 namespace ksys::map {
 class MubinIter;
-}
+class Object;
+bool isFlagSet(bool* out, bool debug, const Object* obj);
+}  // namespace ksys::map
 
 namespace ksys::gdt {
 
@@ -529,6 +531,8 @@ public:
     }
 
 private:
+    friend bool map::isFlagSet(bool*, bool, const map::Object*);
+
     enum class BitFlag {
         _1 = 0x1,
         _2 = 0x2,

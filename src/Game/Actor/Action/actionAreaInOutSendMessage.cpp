@@ -53,7 +53,7 @@ void AreaInOutSendMessage::preObserve() {
 }
 
 bool AreaInOutSendMessage::observeActor(ksys::act::ActorLinkConstDataAccess* accessor) {
-    if (isIgnoredActor())
+    if (isIgnoredActor(accessor))
         return false;
 
     sead::Buffer<ksys::act::BaseProcLink>& buffer = mBuffers[mBufferIndex];
@@ -128,7 +128,7 @@ void AreaInOutSendMessage::onActorEnter(ksys::act::ActorLinkConstDataAccess* acc
 
 void AreaInOutSendMessage::onActorLeave(ksys::act::ActorLinkConstDataAccess* accessor) {}
 
-bool AreaInOutSendMessage::isIgnoredActor() {
+bool AreaInOutSendMessage::isIgnoredActor(ksys::act::ActorLinkConstDataAccess* accessor) {
     return false;
 }
 

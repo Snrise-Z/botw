@@ -26,8 +26,10 @@ add_library(gsys OBJECT
   include/gsys/gsysOfxLensFlareRig.h
   include/gsys/gsysORUtil.h
   include/gsys/gsysParticleConfig.h
+  include/gsys/gsysParticleMgr.h
   include/gsys/gsysPointLight.h
   include/gsys/gsysSpotLight.h
+  include/nn/g3d/ResShaderArchive.h
 
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysMemBuffer.cpp

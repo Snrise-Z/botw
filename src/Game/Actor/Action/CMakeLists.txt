@@ -1972,6 +1972,8 @@ target_sources(uking PRIVATE
   actionMessageSenderBossAwake.h
   actionMessageSenderFortressChatCall.h
   actionMessageSenderFortressChatTurn.h
+  actionMessageSenderPlayerAreaInOut.cpp
+  actionMessageSenderPlayerAreaInOut.h
   actionMimic.cpp
   actionMimic.h
   actionMimicFreeze.cpp
