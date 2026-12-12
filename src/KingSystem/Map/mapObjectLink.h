@@ -14,6 +14,7 @@ namespace ksys::map {
 
 class GenGroup;
 class Object;
+class PlacementActors;
 class Rail;
 
 enum class MapLinkDefType {
@@ -105,6 +106,8 @@ public:
     ObjectLink* findLinkWithType_0(MapLinkDefType t);
 
     void setGenGroup(GenGroup* group);
+
+    void setupLinks(PlacementActors* pa, Object* obj, sead::Heap* heap, bool x);
 
     bool checkCreateOrDeleteLinkObjRevival() const {
         return checkDeleteLinkObjRevival() || checkCreateLinkObjRevival();
