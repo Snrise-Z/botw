@@ -12,6 +12,9 @@ target_sources(uking PRIVATE
     UI/euiScreenMgr.h
     UI/LayoutResourceMgr.cpp
     UI/LayoutResourceMgr.h
+    UI/UI.cpp
+    UI/UI.h
+    UI/uiScreenMessageDialog.h
     Account.cpp
     Account.h
     AutoDim.cpp
