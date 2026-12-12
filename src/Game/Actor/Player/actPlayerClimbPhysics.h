@@ -1,0 +1,98 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include <container/seadPtrArray.h>
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
+
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Physics/physLayerMaskBuilder.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys::phys {
+class CharacterController;
+class FixedCs;
+class RigidBody;
+}  // namespace ksys::phys
+
+namespace uking::act {
+
+class PlayerClimbPhysics {
+public:
+    /// A single wall contact recorded while climbing.
+    struct WallContact {
+        u32 type;                     // 0x00
+        sead::Vector3f position;      // 0x04
+        sead::Vector3f normal;        // 0x10
+        ksys::phys::RigidBody* body;  // 0x20
+        u8 _28[8];                    // 0x28
+    };
+    KSYS_CHECK_SIZE_NX150(WallContact, 0x30);
+
+    virtual ~PlayerClimbPhysics();
+
+    ksys::phys::RigidBody* calcClimbWallContacts(const sead::Matrix34f& mtx,
+                                                 const sead::Vector3f& dir, bool check_ledge,
+                                                 bool long_step);
+
+    // Implemented by the other parts of this class.
+    void shapeCastClimbCheckBodies(sead::Vector3f* out, const sead::Matrix34f& mtx,
+                                   const sead::Vector3f& dir);
+    void checkClimbLedge(const sead::Vector3f& pos, const sead::Vector3f& col0,
+                         const sead::Vector3f& col1, const sead::Vector3f& col2, bool check);
+    void findLowestClimbContact(const sead::Vector3f& pos, const sead::Vector3f& a,
+                                const sead::Vector3f& col1, const sead::Vector3f& col2);
+
+private:
+    // The wall contacts are stored in a per-class scratch pool that is shared by all
+    // PlayerClimbPhysics instances (there is only ever one player).
+    static WallContact sWallContacts[48];
+
+    ksys::phys::FixedCs* mFixedCs;                    // 0x08
+    void* _10;                                        // 0x10
+    ksys::phys::LayerMaskBuilder mLayerMaskBuilder;   // 0x18
+    ksys::phys::LayerMaskBuilder mLayerMaskBuilder2;  // 0x30
+    u32 mFlags;                                       // 0x48
+    u32 _4c;                                          // 0x4c
+    ksys::phys::RigidBody* mClimbBody;                // 0x50
+    ksys::phys::RigidBody* mClimbMoveCheck;           // 0x58
+    ksys::phys::RigidBody* mClimbMoveCheckBack;       // 0x60
+    ksys::phys::RigidBody* mClimbEndCheck;            // 0x68
+    ksys::phys::RigidBody* mClimbEndCheckS;           // 0x70
+    ksys::phys::CharacterController* mController;     // 0x78
+    float mWallAngleMax;                              // 0x80
+    sead::Vector3f mWallNormal;                       // 0x84
+    sead::Vector3f mClimbPoint;                       // 0x90
+    sead::Vector3f mClimbPointLocal;                  // 0x9c
+    sead::Vector3f _a8;                               // 0xa8
+    sead::Vector3f _b4;                               // 0xb4
+    ksys::phys::RigidBody* mGroundBody;               // 0xc0
+    sead::Vector3f _c8;                               // 0xc8
+    float _d4;                                        // 0xd4
+    sead::Vector3f _d8;                               // 0xd8
+    sead::Vector3f _e4;                               // 0xe4
+    sead::Vector3f _f0;                               // 0xf0
+    sead::Vector3f _fc;                               // 0xfc
+    sead::Vector3f _108;                              // 0x108
+    sead::Vector3f _114;                              // 0x114
+    sead::Vector3f _120;                              // 0x120
+    sead::Vector3f _12c;                              // 0x12c
+    int mState;                                       // 0x138
+    float mRadiusScale;                               // 0x13c
+    sead::Vector3f _140;                              // 0x140
+    sead::Vector3f _14c;                              // 0x14c
+    ksys::act::BaseProcLink mLink;                    // 0x158
+    void* _168;                                       // 0x168
+    float mMaxFallAngle;                              // 0x170
+    u8 _174;                                          // 0x174
+    bool mTouchingWater;                              // 0x175
+    u16 _176;                                         // 0x176
+    u32 _178;                                         // 0x178
+    u8 _17c;                                          // 0x17c
+    u8 _17d[3];                                       // 0x17d
+    sead::Vector3f mCastPoint;                        // 0x180
+    u8 _18c[4];                                       // 0x18c
+};
+KSYS_CHECK_SIZE_NX150(PlayerClimbPhysics, 0x190);
+
+}  // namespace uking::act

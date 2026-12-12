@@ -80,6 +80,7 @@ public:
     bool phantomRayCast(Phantom* phantom);
 
     void getHitPosition(sead::Vector3f* position) const;
+    const MaterialMask& getMaterialMask() const { return mMaterialMask; }
     bool getHitTriangleNormal(sead::Vector3f* normal, const hkpShape* hit_shape,
                               u32 shape_key) const;
     void getHitNormal(sead::Vector3f* normal) const;

@@ -8,6 +8,8 @@ target_sources(uking PRIVATE
   actPlayer.h
   actPlayerCarryBoxMgr.cpp
   actPlayerCarryBoxMgr.h
+  actPlayerClimbPhysics.cpp
+  actPlayerClimbPhysics.h
   actPlayerInfo.cpp
   actPlayerInfo.h
   actPlayerInfoBase.cpp
