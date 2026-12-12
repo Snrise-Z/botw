@@ -1,8 +1,18 @@
 project(aal CXX ASM)
 
 add_library(aal OBJECT
+  include/aal/AuxBusDataCtrl.h
+  include/aal/AuxBusDataSerialCtrl.h
   include/aal/AuxBusMgr.h
-  include/aal/Fx.h
+  include/aal/FxBase.h
+  include/aal/FxDelay.h
+  include/aal/FxDelayInitializeArg.h
+  include/aal/FxDelayParamSetter.h
+  include/aal/FxInitializeArg.h
+  include/aal/FxParamSetter.h
+  include/aal/FxReverbI3DL2.h
+  include/aal/FxReverbI3DL2ExpParamSetter.h
+  include/aal/FxReverbI3DL2InitializeArg.h
   include/aal/Handle.h
   include/aal/IAssetInfoReadable.h
   include/aal/TimedFader.h

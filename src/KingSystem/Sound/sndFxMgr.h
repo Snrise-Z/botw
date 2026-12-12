@@ -4,20 +4,14 @@
 #include <container/seadObjList.h>
 #include <heap/seadHeap.h>
 #include <prim/seadSafeString.h>
+#include "KingSystem/Sound/sndFxMgrResourceLoadTmp.h"
 #include "KingSystem/Sound/sndSoundReverbAreaMgr.h"
 #include "KingSystem/Utils/Types.h"
-#include "aal/Fx.h"
+#include "aal/FxDelay.h"
+#include "aal/FxDelayParamSetter.h"
+#include "aal/FxReverbI3DL2.h"
 
 namespace ksys::snd {
-
-/// A single reverb preset loaded from the Fx settings. Stored in the FxMgr's temporary
-/// resource list while a stage is being loaded.
-class FxMgrResourceLoadTmp {
-public:
-    sead::SafeString mName;                        // 0x00
-    aal::FxReverbI3DL2ExpParamSetter mParamSetter;  // 0x10
-};
-KSYS_CHECK_SIZE_NX150(FxMgrResourceLoadTmp, 0x58);
 
 /// Manages the reverb and delay effects used by the sound system.
 class FxMgr {

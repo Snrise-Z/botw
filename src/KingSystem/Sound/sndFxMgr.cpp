@@ -4,6 +4,8 @@
 #include <heap/seadExpHeap.h>
 #include <prim/seadSafeString.h>
 #include "aal/AuxBusMgr.h"
+#include "aal/FxDelayInitializeArg.h"
+#include "aal/FxReverbI3DL2InitializeArg.h"
 
 namespace ksys::snd {
 
@@ -75,9 +77,9 @@ void FxMgr::init(sead::Heap* heap) {
 
     aal::FxReverbI3DL2InitializeArg reverb_arg;
     reverb_arg.mValue = 0.05f;
-    reverb_arg.m_0c = 0.01f;
-    reverb_arg.m_10 = 70.0f;
-    reverb_arg.m_14 = 0.11f;
+    reverb_arg._0c = 0.01f;
+    reverb_arg._10 = 70.0f;
+    reverb_arg._14 = 0.11f;
 
     sead::SafeString name("MainField");
     auto* tmp = findResourceLoadTmp(name);

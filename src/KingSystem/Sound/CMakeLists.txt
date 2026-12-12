@@ -6,6 +6,7 @@ target_sources(uking PRIVATE
   sndEnvSePointMgr.h
   sndFxMgr.cpp
   sndFxMgr.h
+  sndFxMgrResourceLoadTmp.h
   sndInfoData.cpp
   sndInfoData.h
   sndMusicDefinition.cpp
