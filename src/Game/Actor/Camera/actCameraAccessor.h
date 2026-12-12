@@ -3,19 +3,19 @@
 #include <basis/seadTypes.h>
 
 namespace ksys::act::ai {
-class ActionBase;
+class Action;
 }
 
 namespace uking::act {
 
-/// Secondary base of the camera action classes; gives them access to the active camera.
+/// Provides camera-related helpers to camera actions by keeping a back reference to its owner.
 class CameraAccessor {
 public:
-    explicit CameraAccessor(ksys::act::ai::ActionBase* owner) : mOwner(owner) {}
+    explicit CameraAccessor(ksys::act::ai::Action* action);
     virtual ~CameraAccessor() = default;
 
-protected:
-    ksys::act::ai::ActionBase* mOwner;  // 0x08
+private:
+    ksys::act::ai::Action* mAction;  // 0x8
 };
 
 }  // namespace uking::act

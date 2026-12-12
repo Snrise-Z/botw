@@ -17,6 +17,10 @@ namespace ksys::evt {
 class Event;
 class Metadata;
 
+/// Builds the event name and the event flow path for the active event.
+void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* event_name,
+                            sead::BufferedSafeString* flow_path);
+
 // TODO
 class Manager {
     SEAD_SINGLETON_DISPOSER(Manager)
@@ -58,8 +62,5 @@ private:
     u8 _1d119[0x1d180 - 0x1d119];            // 0x1d119
     sead::Heap* mEventHeap;                  // 0x1d180
 };
-
-void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* scene_name,
-                            sead::BufferedSafeString* camera_name);
 
 }  // namespace ksys::evt

@@ -9,9 +9,11 @@ class CameraEventAnimFlowBase : public CameraEventAnimBase {
     SEAD_RTTI_OVERRIDE(CameraEventAnimFlowBase, CameraEventAnimBase)
 public:
     explicit CameraEventAnimFlowBase(const InitArg& arg);
-    ~CameraEventAnimFlowBase() override;
+    ~CameraEventAnimFlowBase() override = default;
 
 protected:
+    // 0x17c
+    u32 _17c{};
 };
 
 }  // namespace uking::action

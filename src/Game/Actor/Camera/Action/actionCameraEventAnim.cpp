@@ -8,8 +8,6 @@ namespace uking::action {
 
 CameraEventAnim::CameraEventAnim(const InitArg& arg) : CameraEventAnimBase(arg) {}
 
-// NON_MATCHING: clang calls the base destructor instead of inlining it, and emits non-virtual
-// thunks for the secondary vtable instead of full destructor copies.
 CameraEventAnim::~CameraEventAnim() = default;
 
 void CameraEventAnim::loadEventParamsImpl_() {

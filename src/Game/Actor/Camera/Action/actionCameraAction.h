@@ -9,7 +9,7 @@ class CameraAction : public ksys::act::ai::Action, public uking::act::CameraAcce
     SEAD_RTTI_OVERRIDE(CameraAction, ksys::act::ai::Action)
 public:
     explicit CameraAction(const InitArg& arg);
-    ~CameraAction() override;
+    ~CameraAction() override = default;
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
@@ -19,11 +19,25 @@ public:
 protected:
     void calc_() override;
 
-    u8 _30[0x8];  // 0x30
-    s32 _38{};    // 0x38
+    virtual void initImpl_();
+    virtual void enterImpl_();
+    virtual void calcImpl_();
+    virtual void leaveImpl_();
+    virtual void loadParamsImpl_();
+    virtual bool isTalkCamera() const;
+    virtual s32 getSoundListenerMode() const;
+    virtual bool shouldSetCameraFlag4000() const;
+    virtual void updateCameraUpVector();
+    virtual void updateFramesSinceEvent();
+
+    // 0x30
+    u64 _30{};
+    // 0x38
+    u32 _38{};
     // static_param at offset 0x40
-    const bool* mBowFlag_s{};  // 0x40
-    u8 _48{};                  // 0x48
+    const bool* mBowFlag_s{};
+    // 0x48
+    u8 _48{};
 };
 
 }  // namespace uking::action
