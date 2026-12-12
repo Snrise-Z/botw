@@ -32,8 +32,10 @@ protected:
     // The padding keeps the payload at 0x34 and stops the compiler from placing derived members
     // in the base class's tail padding.
     /* 0x31 */ u8 _31[3];
+    // A byte payload is used by the byte-message receivers, a float payload by the
+    // follow-ratio receiver; the two share the payload slot at 0x34.
     /* 0x34 */ union {
-        u8 mPayload{};
+        u8 mPayload;
         f32 mPayloadFloat;
     };
 };
