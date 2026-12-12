@@ -1,8 +1,11 @@
 #pragma once
 
-#include <basis/seadTypes.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+}  // namespace sead
 
 namespace ksys::evt {
 
@@ -17,7 +20,7 @@ public:
     const sead::FixedSafeString<128>& getEntryPointName() const { return mEntryPointName; }
 
 protected:
-    u8 _08[0x10 - 0x08];                         // 0x08
+    sead::Heap* mHeap;                           // 0x08
     sead::FixedSafeString<64> mName;             // 0x10
     sead::FixedSafeString<128> mEntryPointName;  // 0x68
 };
