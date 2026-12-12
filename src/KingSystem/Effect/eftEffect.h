@@ -10,6 +10,9 @@ namespace ksys::eft {
 class Effect {
 public:
     virtual ~Effect();
+
+    void debugLog(const char* fmt, ...);
+
     virtual void initialize();
     virtual void eventCreate(const xlink2::IEventCallbackELink::EventArg& arg);
     virtual void eventDestroy(const xlink2::IEventCallbackELink::EventArg& arg);
