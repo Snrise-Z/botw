@@ -55907,8 +55907,8 @@ Address,Quality,Size,Name
 0x000000710094c094,U,000064,uking::ui::clampExtraLifeGain
 0x000000710094c0d4,U,000148,uking::ui::HeartGaugeState::clampLifeRecoverToMaxLife
 0x000000710094c168,U,000316,sinit_uiHeartGaugeState
-0x000000710094c2a4,U,000100,
-0x000000710094c308,U,000108,uking::HorseColorInfoMgr::SingletonDisposer_::dtorDelete
+0x000000710094c2a4,O,000100,_ZN5uking17HorseColorInfoMgr18SingletonDisposer_D1Ev
+0x000000710094c308,O,000108,_ZN5uking17HorseColorInfoMgr18SingletonDisposer_D0Ev
 0x000000710094c374,U,000236,uking::HorseColorInfoMgr::createInstance
 0x000000710094c460,U,000088,uking::HorseColorInfoMgr::destroyInstance
 0x000000710094c4b8,U,000384,uking::HorseColorInfoMgr::loadResources
