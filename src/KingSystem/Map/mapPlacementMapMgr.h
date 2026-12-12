@@ -67,4 +67,8 @@ private:
 
 KSYS_CHECK_SIZE_NX150(PlacementMapMgr, 0xd0);
 
+/// The placement map manager for the map unit that is currently loaded.
+/// Set by PlacementMgr::createMapsAndInitAndStartPlacementThread and StagePreActorCache::loadMaps.
+extern PlacementMapMgr* sPlacementMapMgr;
+
 }  // namespace ksys::map

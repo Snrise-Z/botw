@@ -92994,7 +92994,7 @@ Address,Quality,Size,Name
 0x00000071011eb4dc,U,000012,_ZN4ksys3map12PlacementMgr6auto17EPNS0_6ObjectE
 0x00000071011eb4e8,U,000080,ksys::map::PlacementMgr::updateTimeDivisionFlags
 0x00000071011eb538,U,000164,
-0x00000071011eb5dc,U,002508,_ZN4ksys3map23makeProjectMapMuuntPathERKN4sead14SafeStringBaseIcEEPNS0_6ObjectE
+0x00000071011eb5dc,M,002508,_ZN4ksys3map23makeProjectMapMuuntPathERKN4sead14SafeStringBaseIcEEPNS0_6ObjectE
 0x00000071011ebfa8,U,000020,ksys::map::PlacementMgr::objStuff
 0x00000071011ebfbc,U,000096,
 0x00000071011ec01c,U,000124,
