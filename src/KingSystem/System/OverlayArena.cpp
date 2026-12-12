@@ -23,19 +23,18 @@ OverlayArena::~OverlayArena() {
 void OverlayArena::destroy() {
     res::stubbedLogFunction();
 
-    if ((!mHeap || mHeap->getUseList().size() == 0) && mUnits.size() < 1)
-        return;
-
-    res::stubbedLogFunction();
-    res::stubbedLogFunction();
-    res::stubbedLogFunction();
-
-    for ([[maybe_unused]] auto& child : mHeap->mChildren)
+    if ((mHeap && mHeap->getUseList().size() != 0) || mUnits.size() >= 1) {
+        res::stubbedLogFunction();
+        res::stubbedLogFunction();
         res::stubbedLogFunction();
 
-    sead::FormatFixedSafeString<128> str(
-        "↓↓↓\nUseListサイズ    = %d個\n  内訳( 子ヒープ = %d個, unit = %d個 )\n↑↑↑\n\n",
-        mHeap->getUseList().size(), mHeap->mChildren.size(), mUnits.size());
+        for ([[maybe_unused]] auto& child : mHeap->mChildren)
+            res::stubbedLogFunction();
+
+        sead::FormatFixedSafeString<128> str(
+            "↓↓↓\nUseListサイズ    = %d個\n  内訳( 子ヒープ = %d個, unit = %d個 )\n↑↑↑\n\n",
+            mHeap->getUseList().size(), mHeap->mChildren.size(), mUnits.size());
+    }
 
     if (mFlags.isOn(Flag::_8) && mHeap)
         mFlags.reset(Flag::_8);
