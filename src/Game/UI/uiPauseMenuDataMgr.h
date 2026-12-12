@@ -522,11 +522,11 @@ private:
     s32 _444f8 = -1;
     s32 _444fc{};
     s32 _44500 = -1;
-    u32 _44504{};
-    u32 _44508{};
-    u32 _4450c{};
-    u32 _44510{};
-    u32 _44514{};
+    s32 mNumSmallSwords{};
+    s32 mNumLargeSwords{};
+    s32 mNumSpears{};
+    s32 mNumShields{};
+    s32 mNumBows{};
     PouchItem* mRitoSoulItem{};
     PouchItem* mGoronSoulItem{};
     PouchItem* mZoraSoulItem{};
