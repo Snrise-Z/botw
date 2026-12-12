@@ -11,6 +11,9 @@ public:
     explicit NavMeshJump(const InitArg& arg);
 
 protected:
+    void playStartAS() override;
+    void playJumpingAS() override;
+    void playEndAS() override;
 };
 
 }  // namespace uking::action

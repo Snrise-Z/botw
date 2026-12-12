@@ -1,4 +1,5 @@
 #include "Game/Actor/Action/actionEventSetCloudShadowMove.h"
+#include "KingSystem/World/worldManager.h"
 
 namespace uking::action {
 
@@ -24,7 +25,8 @@ void EventSetCloudShadowMove::loadParams_() {
 }
 
 void EventSetCloudShadowMove::calc_() {
-    ksys::act::ai::Action::calc_();
+    ksys::world::Manager::instance()->getSkyMgr()->setCloudShadowMove(
+        sead::Vector2f(*msetSpeed_x_d, *msetSpeed_y_d));
 }
 
 }  // namespace uking::action

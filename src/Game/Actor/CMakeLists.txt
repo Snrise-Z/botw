@@ -9,7 +9,12 @@ add_subdirectory(NPC)
 add_subdirectory(Player)
 add_subdirectory(Query)
 add_subdirectory(System)
+
 target_sources(uking PRIVATE
+  actActorObserver.h
+  actActorObserverBase.h
+  actWildHorseMgr.cpp
+  actWildHorseMgr.h
   IceMakerMgr.cpp
   IceMakerMgr.h
   aiActionFactories.cpp

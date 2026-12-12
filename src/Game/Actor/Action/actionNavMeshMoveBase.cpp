@@ -4,8 +4,6 @@ namespace uking::action {
 
 NavMeshMoveBase::NavMeshMoveBase(const InitArg& arg) : ActionEx(arg) {}
 
-NavMeshMoveBase::~NavMeshMoveBase() = default;
-
 void NavMeshMoveBase::enter_(ksys::act::ai::InlineParamPack* params) {
     ActionEx::enter_(params);
 }
