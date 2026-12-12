@@ -9,8 +9,11 @@ target_sources(uking PRIVATE
     UI/ArcResourceMgr.cpp
     UI/ArcResourceMgr.h
     UI/ArcResourceMgrEui.h
+    UI/euiAnimator.h
     UI/euiBoxCursorMgr.h
     UI/euiControlBase.h
+    UI/euiLayoutEx.h
+    UI/euiMessageString.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
     UI/LayoutResourceMgr.cpp
@@ -93,11 +96,17 @@ target_sources(uking PRIVATE
     Terminal.h
     Timer.cpp
     Timer.h
+    UI/UI.cpp
+    UI/UI.h
+    UI/ui2dAnimTransformBasic.h
+    UI/ui2dTexMap.h
+    UI/ui2dTextureInfo.h
     UI/uiFade.h
     UI/uiScreenBase.h
     UI/uiScreenBaseEx.cpp
     UI/uiScreenBaseEx.h
     UI/uiScreenFadeDemo.h
+    UI/uiScreenMessageDialog.h
     UIGlue.cpp
     UIGlue.h
     VideoRecorder.cpp

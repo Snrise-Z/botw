@@ -14,6 +14,8 @@ class Actor;
 
 namespace ksys::snd {
 
+class ExpressionSoundCtrl;
+class FxMgr;
 class OcclusionMgr;
 class ResourceManager;
 
@@ -49,6 +51,9 @@ struct SoundMgr {
 public:
     void calc();
 
+    /// Returns the sound effects manager, stored at offset 0x50.
+    FxMgr* getFxMgr() const { return *reinterpret_cast<FxMgr* const*>(&_40[0x10]); }
+
     // 0x28
     u8 _28[0x10];
     // 0x38
@@ -62,7 +67,11 @@ public:
     // 0x78
     OcclusionMgr* mOcclusionMgr{};
     // 0x80
-    u8 _80[0x1f0];
+    u8 _80[0x10];
+    // 0x90
+    ExpressionSoundCtrl* mExpressionSoundCtrl{};
+    // 0x98
+    u8 _98[0x1d8];
     // 0x270
     AudioChannelType mAudioChannelType;
 };
