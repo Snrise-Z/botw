@@ -3,6 +3,10 @@ target_sources(uking PRIVATE
   evtActorBinding.h
   evtActorBindings.cpp
   evtActorBindings.h
+  evtBaseProcLinkForEvent.cpp
+  evtBaseProcLinkForEvent.h
+  evtCameraSystem.cpp
+  evtCameraSystem.h
   evtActorManager.cpp
   evtActorManager.h
   evtDemoInfo.cpp

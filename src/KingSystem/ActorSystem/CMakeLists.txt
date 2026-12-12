@@ -1,9 +1,15 @@
 target_sources(uking PRIVATE
+    actPlayerLink.h
+    actPreActorPool.cpp
+    actPreActorPool.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
     AS/ASList.h
     AS/ASList.cpp
     AS/asSequence.h
+    Attention/actAttCheck.h
+    Attention/actAttClient.cpp
+    Attention/actAttClient.h
     Attention/actAttention.cpp
     Attention/actAttention.h
     Awareness/actAwareness.cpp
@@ -109,10 +115,10 @@ target_sources(uking PRIVATE
     actPhysicsConstraints.h
     actPhysicsUserTag.cpp
     actPhysicsUserTag.h
-    actPlayerLink.h
-    actPreActorPool.cpp
-    actPreActorPool.h
+    actSchedule.h
     actTag.h
+    actVillagerMgr.cpp
+    actVillagerMgr.h
     actionDummyAction.cpp
     actionDummyAction.h
     aiDemoRootAI.cpp

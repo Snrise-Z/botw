@@ -1,5 +1,6 @@
 #pragma once
 
+#include <heap/seadDisposer.h>
 #include <prim/seadEnum.h>
 
 namespace ksys::act {
@@ -66,5 +67,23 @@ enum class AttActionCode {
 SEAD_ENUM(AttActionType, None,Talk,Listen,Awake,Grab,Open,Pick,Catch,CheckCatch,CatchWeapon,Skin,Sleep,Sit,Lumber,Pushpull,Read,Check,Boot,BootPStop,Leave,Remind,Buy,Ride,Wakeboard,WakeboardRide,RideRito,RideZora,Cook,KillTime,Display,DisplayBow,DisplayShield,PickUp,Pray,PullOut,Waterfall,CommandWait,CommandCome,Thrust,Put,PickToEvent,Dummy)
 SEAD_ENUM(AttPriorityType, Default,Enemy,Npc,Obj,ObjLow,ObjMiddle,ObjHigh,Bullet)
 // clang-format on
+
+/// Global attention system. This is only a partial definition; only the fields
+/// needed by AttClient are modelled so far.
+class Attention {
+public:
+    Attention() = default;
+
+    f32 getDistanceCenter() const { return mDistanceCenter; }
+    f32 getDistanceWidth() const { return mDistanceWidth; }
+
+private:
+    u8 _0[0xd88];
+    /* 0xd88 */ f32 mDistanceCenter;
+    /* 0xd8c */ f32 mDistanceWidth;
+
+public:
+    SEAD_SINGLETON_DISPOSER(Attention)
+};
 
 }  // namespace ksys::act
