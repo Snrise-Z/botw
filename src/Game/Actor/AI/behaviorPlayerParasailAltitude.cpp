@@ -10,12 +10,6 @@ namespace uking::behavior {
 namespace {
 // XLink property that holds the actor's current height above the ground.
 constexpr u32 cXLinkPropertyAltitude = 0x1f;
-
-// The actor keeps its effects manager in a field that has no accessor yet, so read it directly
-// until the actor header exposes one.
-ksys::xlink::ActorEffects* getActorEffects(ksys::act::Actor* actor) {
-    return *reinterpret_cast<ksys::xlink::ActorEffects**>(reinterpret_cast<u8*>(actor) + 0x568);
-}
 }  // namespace
 
 PlayerParasailAltitude::PlayerParasailAltitude(const InitArg& arg) : Behavior(arg) {
@@ -31,9 +25,8 @@ bool PlayerParasailAltitude::init_(sead::Heap* heap) {
 
 void PlayerParasailAltitude::enter() {
     mAltitude = 0.0f;
-    getActorEffects(mActor)->mSLinkUserInstance->setPropertyValue(cXLinkPropertyAltitude, 0.0f);
-    getActorEffects(mActor)->mELinkUserInstance->setPropertyValue(cXLinkPropertyAltitude,
-                                                                  mAltitude);
+    mActor->getXLink()->mSLinkUserInstance->setPropertyValue(cXLinkPropertyAltitude, 0.0f);
+    mActor->getXLink()->mELinkUserInstance->setPropertyValue(cXLinkPropertyAltitude, mAltitude);
 
     mRayCast = ksys::phys::RayCastForRequest::allocRequest(nullptr, ksys::phys::GroundHit::HitAll);
     if (mRayCast != nullptr) {
@@ -94,10 +87,8 @@ void PlayerParasailAltitude::calc() {
     mRayCast->resetCastResult();
     mElapsedFrames = 1;
 
-    getActorEffects(mActor)->mSLinkUserInstance->setPropertyValue(cXLinkPropertyAltitude,
-                                                                  mAltitude);
-    getActorEffects(mActor)->mELinkUserInstance->setPropertyValue(cXLinkPropertyAltitude,
-                                                                  mAltitude);
+    mActor->getXLink()->mSLinkUserInstance->setPropertyValue(cXLinkPropertyAltitude, mAltitude);
+    mActor->getXLink()->mELinkUserInstance->setPropertyValue(cXLinkPropertyAltitude, mAltitude);
 
     mActor->getMtx().getTranslation(mRayStart);
     mRayCast->setStartAndDisplacement(mRayStart, sead::Vector3f{0.0f, -50.0f, 0.0f});
@@ -108,9 +99,8 @@ void PlayerParasailAltitude::leave() {
     mRayCast->release();
 
     mAltitude = 0.0f;
-    getActorEffects(mActor)->mSLinkUserInstance->setPropertyValue(cXLinkPropertyAltitude, 0.0f);
-    getActorEffects(mActor)->mELinkUserInstance->setPropertyValue(cXLinkPropertyAltitude,
-                                                                  mAltitude);
+    mActor->getXLink()->mSLinkUserInstance->setPropertyValue(cXLinkPropertyAltitude, 0.0f);
+    mActor->getXLink()->mELinkUserInstance->setPropertyValue(cXLinkPropertyAltitude, mAltitude);
 }
 
 void PlayerParasailAltitude::loadParams() {}

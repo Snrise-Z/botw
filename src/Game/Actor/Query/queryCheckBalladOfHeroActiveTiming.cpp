@@ -1,5 +1,6 @@
 #include "Game/Actor/Query/queryCheckBalladOfHeroActiveTiming.h"
 #include <evfl/Query.h>
+#include "Game/Actor/Query/queryUtil.h"
 
 namespace uking::query {
 

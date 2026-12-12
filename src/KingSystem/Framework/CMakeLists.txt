@@ -20,7 +20,14 @@ target_sources(uking PRIVATE
   frmMCMgr.h
   frmMessageReceivingStateMachine.cpp
   frmMessageReceivingStateMachine.h
+  frmParallelGsysCalcModelQueueJob.cpp
+  frmParallelGsysCalcModelQueueJob.h
+  frmPushPreCalcJob.cpp
+  frmPushPreCalcJob.h
+  frmRootTaskParam.cpp
   frmRootTaskParam.h
+  frmSeadController.cpp
+  frmSeadController.h
   frmState.cpp
   frmState.h
   frmStateFactory.cpp
