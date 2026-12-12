@@ -76414,7 +76414,7 @@ Address,Quality,Size,Name
 0x0000007100dcb2a8,U,000024,
 0x0000007100dcb2c0,O,000100,_ZN4ksys3frm5MCMgr18SingletonDisposer_D1Ev
 0x0000007100dcb324,O,000108,_ZN4ksys3frm5MCMgr18SingletonDisposer_D0Ev
-0x0000007100dcb390,U,000136,ksys::frm::MCMgr::createInstance
+0x0000007100dcb390,O,000136,_ZN4ksys3frm5MCMgr14createInstanceEPN4sead4HeapE
 0x0000007100dcb418,U,000464,ksys::frm::MCMgr::ctor
 0x0000007100dcb5e8,U,000004,j_ksys::CalcControllerAndUi
 0x0000007100dcb5ec,U,000004,ksys::frm::MCMgr::calcMessageDispatcher
@@ -89359,7 +89359,7 @@ Address,Quality,Size,Name
 0x00000071010bd02c,U,000152,ksys::frm::DebugStatus::stopTimer
 0x00000071010bd0c4,O,000056,_ZN4ksys3frm14DebugStatusMgr18SingletonDisposer_D1Ev
 0x00000071010bd0fc,O,000092,_ZN4ksys3frm14DebugStatusMgr18SingletonDisposer_D0Ev
-0x00000071010bd158,U,000292,ksys::frm::DebugStatusMgr::createInstance
+0x00000071010bd158,O,000292,_ZN4ksys3frm14DebugStatusMgr14createInstanceEPN4sead4HeapE
 0x00000071010bd27c,U,000004,GameSceneStatusMgr::initStubbed
 0x00000071010bd280,U,000652,GameSceneStatusMgr::registerStatus
 0x00000071010bd50c,U,000080,GameSceneStatusMgr::unregisterStatus
