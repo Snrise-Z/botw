@@ -18,6 +18,23 @@ target_sources(uking PRIVATE
     actMessageReceiverUnsetParentActor.h
     actMessageReceiverWeaponHitNoDamage.cpp
     actMessageReceiverWeaponHitNoDamage.h
+    actMessageReceiverWolfLinkTargetEnd.cpp
+    actMessageReceiverWolfLinkTargetEnd.h
+    actMessageReceiverWolfLinkTargetStart.cpp
+    actMessageReceiverWolfLinkTargetStart.h
+    actMessageSender.h
+    actMessageSenderAttackHadNoEffect.cpp
+    actMessageSenderAttackHadNoEffect.h
+    actMessageSenderBeamStart.cpp
+    actMessageSenderBeamStart.h
+    actMessageSenderBeamStop.cpp
+    actMessageSenderBeamStop.h
+    actMessageSenderBroadCast.cpp
+    actMessageSenderBroadCast.h
+    actMessageSenderCatchWeapon.cpp
+    actMessageSenderCatchWeapon.h
+    actMessageSenderDisableWeakPoint.cpp
+    actMessageSenderDisableWeakPoint.h
     actMotorcycleMgr.cpp
     actMotorcycleMgr.h
     actSpinLock.h

@@ -22,6 +22,10 @@ namespace gsys {
 class Model;
 }  // namespace gsys
 
+namespace uking::act {
+class MessageSender;
+}  // namespace uking::act
+
 namespace ksys {
 
 namespace as {
@@ -311,6 +315,7 @@ public:
 
 protected:
     friend class ActorCreator;
+    friend class uking::act::MessageSender;
 
     struct Unk1 {
         Actor* actor;
