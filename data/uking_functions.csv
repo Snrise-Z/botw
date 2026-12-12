@@ -20101,10 +20101,10 @@ Address,Quality,Size,Name
 0x00000071002f5cdc,U,000060,uking::act::WolfLink::dtor_thunk188
 0x00000071002f5d18,U,000088,uking::act::WolfLink::dtorDelete_thunk188
 0x00000071002f5d70,U,000032,uking::act::WolfLink::SensorAttackPlayerFilter::invoke
-0x00000071002f5d90,U,000004,uking::act::WolfLink::SetTargetMessageSender::dtorDelete
-0x00000071002f5d94,U,000008,uking::act::WolfLink::SetTargetMessageSender::getUserData
-0x00000071002f5d9c,U,000004,uking::act::WolfLink::ClearTargetMessageSender::dtorDelete
-0x00000071002f5da0,U,000008,uking::act::WolfLink::ClearTargetMessageSender::getUserData
+0x00000071002f5d90,O,000004,_ZN5uking3act8WolfLink22SetTargetMessageSenderD0Ev
+0x00000071002f5d94,O,000008,_ZN5uking3act8WolfLink22SetTargetMessageSender11getUserDataEv
+0x00000071002f5d9c,O,000004,_ZN5uking3act8WolfLink24ClearTargetMessageSenderD0Ev
+0x00000071002f5da0,O,000008,_ZN5uking3act8WolfLink24ClearTargetMessageSender11getUserDataEv
 0x00000071002f5da8,U,000900,_ZN4sead6BufferIN5uking3act8WolfLink16RestrictedTargetEE8heapSortIRFiPKS4_S8_EEEvOT_ii
 0x00000071002f612c,U,000028,uking::act::compareWolfLinkRestrictedTargetActorId
 0x00000071002f6148,O,000056,_ZN5uking2ai21ActorWaterDepthSelectC1ERKN4ksys3act2ai10ActionBase7InitArgE
