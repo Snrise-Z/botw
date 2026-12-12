@@ -5,6 +5,7 @@
 #include "KingSystem/Resource/resSystem.h"
 #include "KingSystem/Resource/resUnit.h"
 #include "KingSystem/System/PlayReportMgr.h"
+#include "KingSystem/Utils/ExpHeapAccessor.h"
 #include "KingSystem/Utils/HeapUtil.h"
 
 namespace ksys {

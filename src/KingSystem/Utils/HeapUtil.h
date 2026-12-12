@@ -50,17 +50,6 @@ protected:
 KSYS_CHECK_SIZE_NX150(sead::ExpHeap, 0x110);
 KSYS_CHECK_SIZE_NX150(DualHeap, 0x130);
 
-/// sead::ExpHeap keeps its use list protected; this view exposes its size.
-/// The class adds no data members, so an ExpHeap may be viewed through it.
-class ExpHeapAccessor : public sead::ExpHeap {
-public:
-    s32 getUseListSize() const { return mUseList.size(); }
-};
-
-inline s32 getUseListSize(const sead::ExpHeap* heap) {
-    return static_cast<const ExpHeapAccessor*>(heap)->getUseListSize();
-}
-
 class DualFrameHeap final : public sead::FrameHeap {
     SEAD_RTTI_OVERRIDE(DualFrameHeap, sead::FrameHeap)
 
