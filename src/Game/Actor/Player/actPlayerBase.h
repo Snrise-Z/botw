@@ -32,8 +32,17 @@ public:
                                  ksys::act::BaseProcAccessor* out);
     static bool isPullSwordFailingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// The player's fire resistance level.
+    s32 getFireResistantLevel();
+
     /// Returns whether any of the player's armor slots is empty.
     static bool isAnyArmorSlotEmpty(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player is wearing a dyed armor.
+    /// (Named "Equiped" in the original.)
+    static bool isEquipedDyedArmor(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns the number of equipped armors that can be dyed.
+    static s32
+    getNumEquippedDyeableArmorsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the player is standing on ground that the foot can cross.
     static bool isBgCrossFoot(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the player is standing on ground that the foot can slide across.
