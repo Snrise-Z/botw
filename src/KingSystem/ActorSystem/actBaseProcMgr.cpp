@@ -1,5 +1,7 @@
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
+#include <heap/seadHeap.h>
 #include <mc/seadWorkerMgr.h>
+#include <prim/seadDelegate.h>
 #include <prim/seadScopedLock.h>
 #include <thread/seadThread.h>
 #include "KingSystem/ActorSystem/actActorSystem.h"
@@ -157,6 +159,51 @@ void BaseProcMgr::processPreDeleteList() {
         proc.processPreDelete();
 
     mStatus = Status::Idle;
+}
+
+// NON_MATCHING: the extra-job link pointer is cached in a callee-saved register where the original
+// reloads it from the array after the hasJobType_ virtual call.
+void BaseProcMgr::processExtraJobsDirectly(JobType type, s32 prio, bool x) {
+    if (!mEnableExtraJobPush || mUnk4 == 1)
+        return;
+
+    mStatus = Status::ProcessingActorJobs;
+    mJobType = type;
+    const auto type_ = mJobType;
+    mIsPushingJobs = false;
+    mUnk2 = false;
+
+    int i = 0;
+    do {
+        mPushActorJobType3InsteadOf6 = false;
+
+        auto& lists = getJobLists(type_);
+        if (prio < 0) {
+            for (auto* link = lists.getJobWithTopPriority(); link;
+                 link = lists.getNextJobWithTopPriority(static_cast<BaseProcJobLink*>(link))) {
+                static_cast<BaseProcJobLink*>(link)->getProc()->jobInvoked(type_);
+            }
+        } else {
+            for (auto* link = lists.getList(prio).front(); link;
+                 link = lists.getNextJob(static_cast<BaseProcJobLink*>(link))) {
+                static_cast<BaseProcJobLink*>(link)->getProc()->jobInvoked(type_);
+            }
+        }
+
+        if (x) {
+            for (auto& link : getExtraJobs()) {
+                if (!link.getProc()->hasJobType_(JobType::Calc3))
+                    link.getProc()->jobInvoked(JobType::Calc3);
+            }
+
+            swapExtraJobArray();
+        }
+
+        ++i;
+    } while (mPushActorJobType3InsteadOf6 && i < 8);
+
+    mStatus = Status::Idle;
+    mJobType = JobType::Invalid;
 }
 
 BaseProcMgr::ExtraJobLinkArray& BaseProcMgr::getExtraJobs() {

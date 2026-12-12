@@ -11,8 +11,6 @@ namespace uking {
 
 using namespace sead::literals;
 
-int convertPositionToInt(const sead::Vector2i& pos);
-
 void reportKorok(const sead::Vector3f& position) {
     ksys::ProductReporter::getSomeBool();
     s32 id = ksys::gdt::getFlag_HiddenKorok_Number();

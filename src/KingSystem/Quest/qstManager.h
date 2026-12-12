@@ -25,6 +25,10 @@ public:
 
     bool sub_7100FD78F8();
 
+    void finishQuests();
+    void resetAndLoadQuestInfo();
+    void prepareFirstTimeGenStage();
+
     bool sub_7100FD7B30(const sead::SafeString& quest_name, const sead::SafeString& step_name,
                         bool setAocVersionFlag1);
     bool setQuestStepFromEvent(const sead::SafeString& quest_name,
@@ -45,7 +49,10 @@ private:
     u32 _44;
     sead::PtrArray<ActorData> _48;
     u32 _58;
-    u32 temp3;
+    u8 _5c;
+    u8 _5d;
+    u8 mFinishQuestsRequested = 0;
+    u8 _5f;
     u32 temp4;
     res::Handle mHandle;
     sead::ObjArray<Quest> mQuests;

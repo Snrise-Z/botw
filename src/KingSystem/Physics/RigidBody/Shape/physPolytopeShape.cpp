@@ -1,7 +1,12 @@
 #include "KingSystem/Physics/RigidBody/Shape/physPolytopeShape.h"
+#include <Havok/Common/Base/Container/Array/hkArray.h>
+#include <Havok/Common/Base/Math/Vector/hkVector4.h>
 #include <Havok/Common/Base/Types/Geometry/hkStridedVertices.h>
+#include <Havok/Common/GeometryUtilities/Inertia/hkInertiaTensorComputer.h>
 #include <Havok/Physics2012/Collide/Shape/Convex/ConvexTransform/hkpConvexTransformShape.h>
+#include <Havok/Physics2012/Collide/Shape/Convex/ConvexVertices/hkpConvexVerticesConnectivityUtil.h>
 #include <Havok/Physics2012/Collide/Shape/Convex/ConvexVertices/hkpConvexVerticesShape.h>
+#include <Havok/Physics2012/Dynamics/Inertia/hkpAccurateInertiaTensorComputer.h>
 #include <math/seadMathCalcCommon.h>
 #include <prim/seadScopedLock.h>
 #include "KingSystem/Physics/physHeapUtil.h"
@@ -89,29 +94,50 @@ const hkpShape* PolytopeShape::getHavokShape() const {
     return mHavokShape;
 }
 
+// NON_MATCHING: hkArrayUtil::_reserve is emitted as an out-of-line call here instead of being
+// inlined into shape_vertices.setSize() as in the original. Its definition cannot be moved into
+// hkArray.h because other callers (e.g. ksys::phys::detail::ModelSkeleton) use the out-of-line
+// symbol, which the original compiler did not inline.
 const hkpShape* PolytopeShape::updateHavokShape() {
     bool return_new_shape = false;
 
     if (mFlags.isOn(Flag::_1)) {
         auto lock = sead::makeScopedLock(mCS);
 
-        mHavokShape->setConnectivity(nullptr, false);
-
         hkStridedVertices vertices;
         vertices.set(mVertices.getBufferPtr(), mNumVertices);
-        if (auto* shape = new hkpConvexVerticesShape(vertices)) {
-            // TODO
 
-            for (int i = 0, n = shape->getReferenceCount(); i < n; ++i)
-                shape->removeReference();
+        mHavokShape->setConnectivity(nullptr, false);
+
+        if (auto* shape = new hkpConvexVerticesShape(vertices)) {
+            const int num_shape_vertices = shape->getNumCollisionSpheres();
+            hkArray<hkVector4> shape_vertices;
+            shape_vertices.setSize(num_shape_vertices);
+            shape->getOriginalVertices(shape_vertices);
+
+            if (shape->getNumCollisionSpheres() != mHavokShape->getNumCollisionSpheres())
+                return_new_shape = true;
+
+            mHavokShape->copyVertexData(reinterpret_cast<const hkReal*>(shape_vertices.data()),
+                                        sizeof(hkVector4), shape_vertices.getSize());
+            mHavokShape->setPlaneEquations(shape->getPlaneEquations());
+
+            shape->removeReference();
         }
 
         if (mFlags.isOn(Flag::InvalidVolume)) {
             if (auto* connectivity = mHavokShape->getConnectivity()) {
-                // TODO: recalculate volume
-                mVolume = {};
+                mVolume =
+                    hkpConvexVerticesConnectivityUtil::calculateVolume(mHavokShape, connectivity);
             } else {
-                // TODO
+                hkArray<hkVector4> shape_vertices;
+                mHavokShape->getOriginalVertices(shape_vertices);
+
+                hkStridedVertices strided_vertices(shape_vertices);
+                hkMassProperties mass_properties;
+                hkpAccurateInertiaTensorComputer::computeConvexHullMassProperties(
+                    strided_vertices, mHavokShape->getRadius(), mass_properties);
+                mVolume = mass_properties.m_volume;
             }
             mFlags.reset(Flag::InvalidVolume);
         }
@@ -124,7 +150,7 @@ const hkpShape* PolytopeShape::updateHavokShape() {
 
         hkQsTransform transform;
         transform.setIdentity();
-        transform.m_scale.setAll(mScale);
+        transform.m_scale.set(mScale, mScale, mScale);
         const auto ref_count = mTransformShape->getReferenceCount();
         mTransformShape = new (mTransformShape) hkpConvexTransformShape(
             mHavokShape, transform, hkpShapeContainer::REFERENCE_POLICY_IGNORE);

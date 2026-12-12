@@ -24,4 +24,8 @@ void NavMeshLiftWalk::calc_() {
     NavMeshMoveBase::calc_();
 }
 
+void NavMeshLiftWalk::playMoveAS() {
+    playAS("LiftWalk", true, 0, 0, -1.0);
+}
+
 }  // namespace uking::action

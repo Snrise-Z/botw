@@ -2,6 +2,8 @@
 
 namespace uking::action {
 
+// NON_MATCHING: identical instructions, but clang schedules the zero-initialization
+// stores of the static/dynamic parameter members in a different order.
 JumpTo::JumpTo(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 JumpTo::~JumpTo() = default;
