@@ -20,7 +20,11 @@ class MessageSender {
 public:
     MessageSender(ksys::MessageTransceiverBase* transceiver, ksys::MessageType type)
         : mTransceiver(transceiver), mMessageType(type) {}
-    virtual ~MessageSender() {}
+    // Restoring the vtable is observable to the compiler only when the body has a side effect;
+    // this no-op keeps MessageSender's vtable store in derived destructors.
+    virtual ~MessageSender() {
+        mTransceiver = static_cast<ksys::MessageTransceiverBase*>(mTransceiver);
+    }
 
     /// Returns a pointer to the sender-specific user data that is attached to outgoing messages.
     virtual void* getUserData() = 0;

@@ -7,6 +7,7 @@
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/ActorSystem/actBaseProcAccessor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/ActorSystem/actHorseOptions.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -51,6 +52,7 @@ public:
 
     const MesTransceiverId* getMessageTransceiverId() const;
     const sead::Matrix34f& getActorMtx();
+    const sead::BoundBox3f& getAabb();
 
     bool linkAcquire(BaseProcLink* link) const;
     bool linkAcquireImmediately(BaseProcLink* link) const;
@@ -98,6 +100,7 @@ public:
 
     res::GParamList* getGParamList() const;
     res::Shop* getShopData() const;
+    const HorseOptions* getHorseOptions() const;
 
     const sead::SafeString& getAttackSpHitActor() const;
     const sead::SafeString& getAttackSpHitTag() const;
@@ -153,5 +156,10 @@ inline bool acquireActor(BaseProcLink* link, ActorLinkConstDataAccess* accessor)
 /// Returns whether the linked actor is currently riding a mount.
 /// The body (at 0x7100d12e64) has not been decompiled yet; only its signature is known.
 bool isRidingActor(const ActorLinkConstDataAccess* accessor);
+
+namespace acc {
+/// Returns the accessed actor's position from two frames ago.
+const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
+}  // namespace acc
 
 }  // namespace ksys::act

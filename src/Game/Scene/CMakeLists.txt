@@ -7,6 +7,8 @@ target_sources(uking PRIVATE
   GameSceneStatus.h
   gameScene.cpp
   gameScene.h
+  PlayerSavePosInfo.cpp
+  PlayerSavePosInfo.h
   gameStageInfo.cpp
   gameStageInfo.h
   Resetter.cpp

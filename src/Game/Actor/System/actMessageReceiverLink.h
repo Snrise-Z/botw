@@ -25,7 +25,7 @@ public:
 
     virtual void resetPayload() {}
 
-protected:
+public:
     /* 0x08 */ ksys::act::BaseProcLink mLink;
     /* 0x18 */ ksys::MesTransceiverId mSource;
     /* 0x30 */ bool mReceived{};
