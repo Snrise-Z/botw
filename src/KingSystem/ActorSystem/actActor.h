@@ -156,6 +156,7 @@ public:
 
     const sead::Matrix34f& getMtx() const { return mMtx; }
     const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
+    void getHomePos(sead::Vector3f* pos) const;
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
@@ -179,6 +180,7 @@ public:
     void setDeleteDistance(f32 distance) { mDeleteDistanceSq = sead::Mathf::square(distance); }
 
     phys::CharacterController* getCharacterController();
+    phys::InstanceSet* getPhysics() const { return mPhysics; }
 
     void clearFlag(ActorFlag flag);
     bool checkFlag(ActorFlag flag) const;
@@ -330,6 +332,9 @@ public:
     void emitBasicSigOn();
     void emitBasicSigOff();
     bool checkBasicSig() const;
+
+    /// Emits the "dead up" signal, drops the actor's life to zero and requests revival.
+    void emitDeadUpLifeZeroAndSetRevival();
 
     void xlinkEventOn(s32 event, bool x, bool y);
 
