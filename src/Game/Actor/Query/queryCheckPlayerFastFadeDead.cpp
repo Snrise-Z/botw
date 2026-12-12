@@ -1,5 +1,7 @@
 #include "Game/Actor/Query/queryCheckPlayerFastFadeDead.h"
 #include <evfl/Query.h>
+#include "Game/Actor/Player/actPlayerBase.h"
+#include "Game/Actor/Player/actPlayerInfo.h"
 
 namespace uking::query {
 
@@ -7,9 +9,16 @@ CheckPlayerFastFadeDead::CheckPlayerFastFadeDead(const InitArg& arg) : ksys::act
 
 CheckPlayerFastFadeDead::~CheckPlayerFastFadeDead() = default;
 
-// FIXME: implement
 int CheckPlayerFastFadeDead::doQuery() {
-    return -1;
+    auto* info = act::PlayerInfo::instance();
+    if (!info)
+        return 0;
+
+    auto* player = info->getPlayer();
+    if (!player)
+        return 0;
+
+    return (player->mPlayerFlags >> 30) & 1;
 }
 
 void CheckPlayerFastFadeDead::loadParams(const evfl::QueryArg& arg) {}

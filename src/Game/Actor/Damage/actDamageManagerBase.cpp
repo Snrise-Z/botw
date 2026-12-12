@@ -154,8 +154,8 @@ bool DamageManagerBase::canTakeDamage() {
         return false;
     }
 
-    DamageInfoMgr::DamageItem& item = DamageInfoMgr::instance()->getDamagesArray()[idx];
-    return item.mCanTakeDamageFromType[damageTypeMaybe] & 0x1;
+    DamageReactionTable::Reaction& item = DamageInfoMgr::instance()->getDamagesArray()[idx];
+    return item.reactions[damageTypeMaybe] & 0x1;
 }
 
 void DamageManagerBase::handleDamageForPlayer(u32* a2, u32* a3, u32* a4, u32* a5, u32* a6) {
