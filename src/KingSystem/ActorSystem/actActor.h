@@ -142,6 +142,10 @@ public:
     const sead::SafeString& getProfile() const;
     const char* getUniqueName() const;
 
+    /// Writes the actor's placement name and unique name to the given strings.
+    void getPlacementNameAndUniqueName(sead::BufferedSafeString* placement_name,
+                                       sead::BufferedSafeString* unique_name) const;
+
     ai::RootAi* getRootAi() const { return mRootAi; }
     const ActorParam* getParam() const { return mActorParam; }
     map::Object* getMapObject() const { return mMapObject; }
