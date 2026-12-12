@@ -81,7 +81,7 @@ private:
         virtual ~SomeStruct();
 
         /// Resets and removes every action context owned by this object.
-        void clear();
+        void clear(Actor* actor);
 
         void* _8{};
     };

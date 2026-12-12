@@ -22,6 +22,10 @@ DemoRootAI::~DemoRootAI() {
     mChildren.freeBuffer();
 }
 
+void DemoRootAI::loadParams_() {}
+
+// NON_MATCHING: clang proves that num_children is positive after the successful
+// tryAllocBuffer and drops the redundant first-iteration guard the original keeps.
 bool DemoRootAI::init_(sead::Heap* heap) {
     s32 num_children = mActor->getRootAi()->mAt;
     if (num_children <= 0) {
@@ -40,6 +44,7 @@ bool DemoRootAI::init_(sead::Heap* heap) {
 }
 
 void DemoRootAI::enter_(InlineParamPack* params) {
+    // Only the VisibleOff state persists across a re-entry.
     mFlags.setDirect(mFlags.getDirect() & u16(Flag::VisibleOff));
     mPrevFlags.makeAllZero();
     setFinished();
@@ -54,27 +59,31 @@ void DemoRootAI::calc_() {
             child->calc();
     }
 
+    // Move the flags seen this frame to the previous frame's flags, then clear them.
     const auto flags = mFlags.getDirect();
     mFlags.makeAllZero();
     mPrevFlags.setDirect(flags);
 }
 
 void DemoRootAI::leave_() {
-    for (s32 i = 0; i < mChildren.size(); ++i) {
-        auto*& child = mChildren[i];
-        if (!child)
-            continue;
-
-        child->leave();
-        child->hasUpdateForPreDeleteCb();
-        child->onPreDelete();
-        delete child;
-        child = nullptr;
+    const s32 num_children = mChildren.size();
+    for (s32 i = 0; i < num_children; ++i) {
+        auto** slot = &mChildren[i];
+        if (auto* child = *slot) {
+            child->leave();
+            child->hasUpdateForPreDeleteCb();
+            child->onPreDelete();
+            delete child;
+            *slot = nullptr;
+        }
     }
 
-    mActor->getRootAi()->_140->clear();
+    mActor->getRootAi()->_140->clear(mActor);
 }
 
+// NON_MATCHING: the original null-checks the message pointer (the reference is
+// assumed non-null by clang 4.0.1, which elides the check) and lays the switch
+// bodies out in a different order; both differences are codegen-only.
 bool DemoRootAI::handleMessage_(const Message& message) {
     if (!&message)
         return false;
@@ -110,6 +119,8 @@ bool DemoRootAI::handleMessage_(const Message& message) {
     return false;
 }
 
+// NON_MATCHING: the original null-checks the message pointer; clang 4.0.1 assumes
+// the reference parameter is non-null and elides the check.
 bool DemoRootAI::handleAck_(const MessageAck& message) {
     if (!&message)
         return false;
