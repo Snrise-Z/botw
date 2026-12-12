@@ -23,6 +23,7 @@ add_library(gsys OBJECT
   include/gsys/gsysParticleConfig.h
   include/gsys/gsysPointLight.h
   include/gsys/gsysSpotLight.h
+  include/nn/g3d/ResShaderArchive.h
 
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysMemBuffer.cpp
