@@ -4,6 +4,9 @@ target_sources(uking PRIVATE
     
     Attention/actAttention.cpp
     Attention/actAttention.h
+    Attention/actAttCheck.h
+    Attention/actAttClient.cpp
+    Attention/actAttClient.h
 
     Awareness/actAwareness.cpp
     Awareness/actAwareness.h
