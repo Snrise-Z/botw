@@ -21,11 +21,18 @@ target_sources(uking PRIVATE
     Awareness/actAwareness.h
     Awareness/actAwarenessDefs.cpp
     Awareness/actAwarenessDefs.h
+    Awareness/actAwarenessHearingSensor.h
+    Awareness/actAwarenessHearingSensorParam.h
     Awareness/actAwarenessInstance.cpp
     Awareness/actAwarenessInstance.h
     Awareness/actAwarenessMiscUtils.cpp
     Awareness/actAwarenessMiscUtils.h
-    Awareness/actAwarenessSensor.h
+    Awareness/actAwarenessSenseSensor.h
+    Awareness/actAwarenessSensorParam.h
+    Awareness/actAwarenessSightSensor.h
+    Awareness/actAwarenessSightSensorParam.h
+    Awareness/actAwarenessWorrySensor.h
+    Awareness/actAwarenessWorrySensorParam.h
     Profiles/actRopeBase.cpp
     Profiles/actRopeBase.h
     Profiles/actWeaponBase.cpp

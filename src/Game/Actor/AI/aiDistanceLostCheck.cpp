@@ -3,8 +3,13 @@
 #include <math/seadMathCalcCommon.h>
 #include <random/seadGlobalRandom.h>
 
+#include "KingSystem/ActorSystem/Awareness/actAwarenessHearingSensor.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessHearingSensorParam.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessInstance.h"
-#include "KingSystem/ActorSystem/Awareness/actAwarenessSensor.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessSightSensor.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessSightSensorParam.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessWorrySensor.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessWorrySensorParam.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 
