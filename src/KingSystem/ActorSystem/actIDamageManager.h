@@ -15,10 +15,10 @@ public:
     virtual ~DamageCallback();
     virtual void call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6);
 
-    DamageCallback* mPrev;
-    DamageCallback* mNext;
-    IDamageManager* mDamageManager;
-    u32 mEventId;
+    DamageCallback* mPrev{};
+    DamageCallback* mNext{};
+    IDamageManager* mDamageManager{};
+    u32 mEventId{};
 };
 
 class Struct20Base {
@@ -61,5 +61,10 @@ public:
     s32 mField_30 = 0;
     s8 mField_34 = 0;
 };
+
+inline DamageCallback::~DamageCallback() {
+    if (mDamageManager)
+        mDamageManager->removeDamageCallback(this);
+}
 
 }  // namespace ksys::act

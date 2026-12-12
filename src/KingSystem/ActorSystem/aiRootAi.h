@@ -27,7 +27,10 @@ enum class RootAiFlag {
 };
 
 // TODO: rename
-enum class RootAiFlag2 {};
+enum class RootAiFlag2 {
+    // Checked by the Stone Octarock AIs when deciding whether to stand guard.
+    _1 = 1,
+};
 
 class RootAi : public Ai, public IRootAi {
     SEAD_RTTI_OVERRIDE(RootAi, Ai)
@@ -126,8 +129,13 @@ private:
     sead::Atomic<f32> _168 = 1.0;
     // RootAiFlag
     sead::BitFlag16 _16c;
+
+public:
+    // Public so that AIs can test individual RootAiFlag2 bits inline.
     // RootAiFlag2
     sead::BitFlag16 _16e;
+
+private:
     ParamPack mMapUnitParams;
     ParamPack mAiTreeParams;
 };
