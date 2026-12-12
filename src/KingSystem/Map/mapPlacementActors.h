@@ -11,9 +11,11 @@
 
 namespace ksys::map {
 
+class MubinIter;
 class Object;
-class PlacementMap;
 class PlacementAreaMgr;
+class PlacementMap;
+class PlacementMapMgr;
 
 // TODO: rename
 enum class ActorFlag8 {
@@ -115,6 +117,11 @@ public:
     Object* getObj(int group_idx, int object_idx);
     Object* getStaticObj_0(int object_idx);
     u32 allocGroupForDynamicMap(PlacementMap* pmap);
+
+    Object* allocAndInitObj(int group, PlacementMapMgr* mgr, const char* unit_config_name,
+                            const MubinIter* iter, u32 idx, bool x);
+    void parseLinks(Object* obj, s32 x, s32 first_idx, s32 num_objs, sead::Heap* heap);
+    void buildGenGroup(Object* obj, sead::Heap* heap);
 
     u8 _0[0x28 - 0x0];
     sead::ReadWriteLock mLock;

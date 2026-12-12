@@ -1,4 +1,6 @@
 #include "KingSystem/Quest/qstStep.h"
+#include <basis/seadNew.h>
+#include <codec/seadHashCRC32.h>
 #include <memory>
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/GameData/gdtManager.h"
@@ -6,6 +8,40 @@
 #include "KingSystem/Quest/qstIndicator.h"
 
 namespace ksys::qst {
+
+Step::ActLink::ActLink(const InitArg& arg, sead::Heap* heap)
+    : link(), display_distance_mode(arg.display_distance_mode), disable_clipping(), _1d(),
+      name(arg.name), name_hash(), conditional_timelines(), heap(heap), default_timeline(),
+      unique_name(arg.unique_name) {
+    name_hash = sead::HashCRC32::calcStringHash(name);
+
+    if (arg.proc)
+        link.acquire(arg.proc, false);
+
+    if (arg.default_timeline)
+        default_timeline = new (this->heap) al::ByamlIter(*arg.default_timeline);
+
+    conditional_timelines = arg.conditional_timelines ?
+                                new (this->heap) al::ByamlIter(*arg.conditional_timelines) :
+                                new (this->heap) al::ByamlIter();
+
+    disable_clipping = arg.disable_clipping;
+    _1d = arg._2d;
+}
+
+Step::ActLink::~ActLink() {
+    unlink();
+
+    if (conditional_timelines) {
+        delete conditional_timelines;
+        conditional_timelines = nullptr;
+    }
+
+    if (default_timeline) {
+        delete default_timeline;
+        default_timeline = nullptr;
+    }
+}
 
 // NON_MATCHING: regalloc
 Step::Step(const u8** iter_data, sead::Heap* heap) : heap(heap) {
@@ -71,7 +107,7 @@ bool Step::sub_7100FDB794(act::Actor* actor) const {
 // NON_MATCHING: the SafeString temporaries used for the bool/s32 string comparisons are
 // optimized away and the remaining locals get different stack slots; the logic is identical.
 bool Step::init(al::ByamlIter* step_iter, al::ByamlIter* dep_flags_iter,
-                [[maybe_unused]] u32 unused) {
+                [[maybe_unused]] const sead::SafeString& quest_name) {
     auto* gdm = gdt::Manager::instance();
 
     if (!step_iter->isValid())
@@ -168,7 +204,7 @@ bool Step::init(al::ByamlIter* step_iter, al::ByamlIter* dep_flags_iter,
     return true;
 }
 
-bool Step::initActorData([[maybe_unused]] u32 unused, sead::BufferedSafeString* out_message) {
+bool Step::initActorData([[maybe_unused]] Quest* quest, sead::BufferedSafeString* out_message) {
     if (actor_data != nullptr) {
         // The photo object has already been created.
         out_message->format("写真対象は既に作成されています。");
@@ -184,7 +220,11 @@ bool Step::initActorData([[maybe_unused]] u32 unused, sead::BufferedSafeString* 
     return actor_data->init(iter, out_message);
 }
 
-bool Step::initIndicator([[maybe_unused]] u32 unused, sead::BufferedSafeString* out_message) {
+// NON_MATCHING: the original sets up the unused quest name as a third argument to
+// Indicator::init, keeping the quest pointer live in a register across the call. Indicator::init
+// ignores that argument, so only the argument setup, the saved register and the frame size
+// differ.
+bool Step::initIndicator([[maybe_unused]] Quest* quest, sead::BufferedSafeString* out_message) {
     if (indicator_info != nullptr) {
         // The indicator information has already been created.
         out_message->format("光点情報は既に作成されています。");

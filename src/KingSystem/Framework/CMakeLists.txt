@@ -1,10 +1,15 @@
 target_sources(uking PRIVATE
+  frmBoundState.cpp
   frmBoundState.h
+  frmCalcAwarenessJob.cpp
+  frmCalcAwarenessJob.h
+  frmController.h
   frmFramework.cpp
   frmFramework.h
   frmRootTaskParam.h
   frmState.cpp
   frmState.h
+  frmStateFactory.cpp
   frmStateFactory.h
   frmStateFactoryBase.h
   frmStateMachine.cpp

@@ -9,6 +9,8 @@ class SaveSystem {
 
 public:
     virtual ~SaveSystem();
+
+    void calc();
 };
 
 }  // namespace uking
