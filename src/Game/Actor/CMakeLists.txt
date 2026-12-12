@@ -10,6 +10,7 @@ add_subdirectory(Player)
 add_subdirectory(Query)
 add_subdirectory(System)
 target_sources(uking PRIVATE
+  actActorObserver.h
   aiActionFactories.cpp
   aiActionFactories.h
   aiAiFactories.cpp
