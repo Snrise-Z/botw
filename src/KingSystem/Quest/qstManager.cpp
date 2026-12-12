@@ -74,7 +74,7 @@ bool Manager::sub_7100FD78F8() {
     u32 data_count = 0;
 
     for (int i = 0; i < size; ++i) {
-        data_count += mQuests[i]->_148;
+        data_count += mQuests[i]->mNumPhotoTargets;
     }
 
     if (data_count == 0)
@@ -83,7 +83,7 @@ bool Manager::sub_7100FD78F8() {
         return false;
 
     for (int i = 0; i < size; ++i) {
-        s32 num2 = mQuests[i]->_148;
+        s32 num2 = mQuests[i]->mNumPhotoTargets;
         for (int j = 0; j < num2; ++j) {
             ActorData* data = mQuests[i]->sub_7100FDA5F8(j);
             if (data != nullptr) {
@@ -115,8 +115,8 @@ void Manager::resetAndLoadQuestInfo() {
 }
 
 void Manager::prepareFirstTimeGenStage() {
-    // NON_MATCHING: only the order of the mFlags store and the _2c/_30 store pair differs
-    // (strh [x0,#0xe0] and stp w8,wzr,[x0,#0x2c] are emitted in the opposite order)
+    // NON_MATCHING: only the store order differs: the original writes mFlags and the _2c/_30 pair
+    // in the opposite order.
     _28 = _2c;
     _2c = 1;
     _30 = 0;
