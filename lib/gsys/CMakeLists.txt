@@ -24,6 +24,7 @@ add_library(gsys OBJECT
   include/gsys/gsysOfxLensFlareRig.h
   include/gsys/gsysORUtil.h
   include/gsys/gsysParticleConfig.h
+  include/gsys/gsysParticleMgr.h
   include/gsys/gsysPointLight.h
   include/gsys/gsysSpotLight.h
 

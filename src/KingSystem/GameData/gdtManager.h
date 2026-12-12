@@ -28,7 +28,9 @@ class SaveSystem;
 
 namespace ksys::map {
 class MubinIter;
-}
+class Object;
+bool isFlagSet(bool* out, bool debug, const Object* obj);
+}  // namespace ksys::map
 
 namespace ksys::gdt {
 
@@ -534,6 +536,7 @@ public:
 
 private:
     friend class uking::SaveSystem;
+    friend bool map::isFlagSet(bool*, bool, const map::Object*);
 
     enum class BitFlag {
         _1 = 0x1,
