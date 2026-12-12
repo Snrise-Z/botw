@@ -1299,6 +1299,7 @@ target_sources(uking PRIVATE
   aiMessageReceiveCheckEveryFrame.cpp
   aiMessageReceiveCheckEveryFrame.h
   aiMessageReceiverBallOperateMaybe.h
+  aiMessageReceiverBroadCast.h
   aiMessageReceiverHorseRideMoveToFail.h
   aiMessageReceiverHorseRideMoveToFinish.h
   aiMetalObjectBuried.cpp
