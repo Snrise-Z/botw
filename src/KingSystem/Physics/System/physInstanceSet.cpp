@@ -12,8 +12,9 @@
 
 namespace ksys::phys {
 
-// NON_MATCHING: the compiler reorders some independent default-initialisation stores and hoists
-// a few SystemGroupHandler loads; the instruction set is otherwise identical.
+// NON_MATCHING: in the SystemGroupHandler setup the compiler keeps each handler pointer live in a
+// register across the actor-name/profile calls instead of reloading it from _178, so a few loads
+// differ in register and position; the rest of the constructor is identical (size 788).
 InstanceSet::InstanceSet(const sead::SafeString& actor_name, const sead::SafeString& actor_profile,
                          const ParamSet& param_set)
     : mName(actor_name), mParamSet(&param_set) {

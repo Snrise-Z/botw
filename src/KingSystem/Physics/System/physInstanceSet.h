@@ -77,7 +77,6 @@ public:
     void* sub_7100FBAEDC(s32 rigidbody_idx, s32 ragdoll_idx) const;
     void sub_7100FBB00C(RigidBody* body, RigidBodyParam* param);
     void setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f32 scale);
-    void setMtx_x(const sead::Matrix34f& mtx, bool a2, bool a3, bool a4);
     void sub_7100FBB4B4();
     void* findX(const sead::SafeString& a1, const sead::SafeString& a2) const;
     RigidBody* findRigidBody(const sead::SafeString& name) const;
@@ -130,8 +129,7 @@ private:
     sead::ObjArray<Unk1> mLinkMatricesMaybe;
     sead::Buffer<void*> _138;
     sead::TList<RigidBody*> mList;
-    sead::ListNode _160;
-    u32 _170{};
+    sead::ListImpl _160;
     SystemGroupHandler* _178[2];
     SystemGroupHandler* _188[2];
 };
