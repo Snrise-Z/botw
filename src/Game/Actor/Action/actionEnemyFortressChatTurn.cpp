@@ -17,11 +17,7 @@ EnemyFortressChatTurn::EnemyFortressChatTurn(const InitArg& arg)
     mSender.mProcLink.mLock.unlock();
 }
 
-// NON_MATCHING: the sender's proc link is reset once more than in the original (the reset is
-// idempotent, so the behaviour is identical) and register allocation / schedule differ.
-EnemyFortressChatTurn::~EnemyFortressChatTurn() {
-    mSender.mProcLink.mLink.reset();
-}
+EnemyFortressChatTurn::~EnemyFortressChatTurn() {}
 
 bool EnemyFortressChatTurn::init_(sead::Heap* heap) {
     if (!EnemyFortressChatLookBase::init_(heap))
@@ -63,5 +59,9 @@ bool EnemyFortressChatTurn::isExpectedChatAck(const ksys::MessageAck& ack) const
 void EnemyFortressChatTurn::sendChatMessage(ksys::act::BaseProcLink* link) {
     mSender.sendMessageToProcLink(link, true);
 }
+
+// Defined in this file so that clang can inline it into ~EnemyFortressChatTurn, like in the
+// original.
+MessageSenderFortressChatTurn::~MessageSenderFortressChatTurn() {}
 
 }  // namespace uking::action

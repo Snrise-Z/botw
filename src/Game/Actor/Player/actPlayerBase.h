@@ -31,6 +31,7 @@ public:
     static bool getSandSealActor(const ksys::act::ActorLinkConstDataAccess& accessor,
                                  ksys::act::BaseProcAccessor* out);
     static bool isPullSwordFailingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isCutReverseActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
     /// Returns whether any of the player's armor slots is empty.
     static bool isAnyArmorSlotEmpty(const ksys::act::ActorLinkConstDataAccess& accessor);

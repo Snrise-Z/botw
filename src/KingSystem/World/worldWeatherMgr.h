@@ -25,6 +25,11 @@ public:
     void onUnload();
     void rerollClimateWindPowers();
 
+    void setRainSplashRatio(float ratio) {
+        mUseDebugRainIntensity = 1;
+        mDebugRainIntensity = static_cast<s32>(ratio);
+    }
+
     static bool isExposureZero();
     void loadInfo();
     WeatherType rollNewWeather(Climate climate);

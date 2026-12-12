@@ -6,7 +6,8 @@
 
 namespace ksys::act {
 class Actor;
-}
+class BaseProcLink;
+}  // namespace ksys::act
 
 namespace uking::act {
 class ICamera;
@@ -21,6 +22,9 @@ class ActorFactory;
 /// Builds the event name and the event flow path for the active event.
 void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* event_name,
                             sead::BufferedSafeString* flow_path);
+
+/// Builds the resource path of the event flow for the active event.
+void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* flow_path);
 
 // TODO
 class Manager {
@@ -49,11 +53,21 @@ public:
     // pick the canonical name.
     bool isRunning() const;
 
+    /// Writes the name of the active event flow and its entry point, if any.
+    bool getActiveEventName(const char** name, const char** entry_point, act::Actor* actor);
+
+    u8 getFlags() const { return mFlags; }
+
     sead::Heap* getEventHeap() const { return mEventHeap; }
 
     ActorFactory* getActorFactory() const { return mActorFactory; }
 
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
+
+    /// Returns the BaseProcLink of the actor named @a actor_name (and @a instance_name) in the
+    /// active event, or nullptr if there is no such actor.
+    act::BaseProcLink* getBaseProcLinkFromActiveEvent(const sead::SafeString& actor_name,
+                                                      const sead::SafeString& instance_name);
 
     /// Returns the actor that started the active event, or the actor @a actor if it is a starter.
     act::Actor* getStarterActor(act::Actor* actor = nullptr);
@@ -70,6 +84,8 @@ private:
     sead::Heap* mEventHeap;                  // 0x1d180
     u8 _1d188[0x1d2c8 - 0x1d188];            // 0x1d188
     ActorFactory* mActorFactory = nullptr;   // 0x1d2c8
+    u8 _1d2d0[0x1d2f4 - 0x1d2d0];            // 0x1d2d0
+    u8 mFlags;                               // 0x1d2f4
 };
 
 }  // namespace ksys::evt

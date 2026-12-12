@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <nn/g3d/ResShaderArchive.h>
 #include <nn/g3d/g3d_ResFile.h>
 
 #include <gsys/gsysG3dResModelEx.h>
@@ -11,6 +12,11 @@ namespace gsys {
 class ModelResource {
 public:
     nn::g3d::ResFile* getResFile() const { return mResFile; }
+
+    /// Shading model dictionary of the wrapped file.
+    nn::g3d::ResShaderArchive* getShaderArchive() const {
+        return reinterpret_cast<nn::g3d::ResShaderArchive*>(mResFile);
+    }
 
     G3dResModelEx* getG3dResModelEx(int index) const;
 
