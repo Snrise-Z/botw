@@ -10,6 +10,8 @@ target_sources(uking PRIVATE
     AutoDim.h
     AutoGenFrameworkB.cpp
     AutoGenFrameworkB.h
+    AutoGenFrameworkA.cpp
+    AutoGenFrameworkA.h
     BasicProfiler.cpp
     BasicProfiler.h
     CameraEditor.cpp
