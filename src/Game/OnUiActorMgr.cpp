@@ -2,15 +2,6 @@
 
 namespace uking {
 
-OnUiActorMgr::SingletonDisposer_::~SingletonDisposer_() {
-    if (this == sStaticDisposer) {
-        sStaticDisposer = nullptr;
-        sInstance->~OnUiActorMgr();
-        sInstance = nullptr;
-    }
-}
-
-OnUiActorMgr* OnUiActorMgr::sInstance = nullptr;
-OnUiActorMgr::SingletonDisposer_* OnUiActorMgr::SingletonDisposer_::sStaticDisposer = nullptr;
+SEAD_SINGLETON_DISPOSER_IMPL(OnUiActorMgr)
 
 }  // namespace uking
