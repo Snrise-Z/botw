@@ -242,4 +242,18 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(Object, 0x70);
 
+bool isLinkTagNAndOrNOr(const sead::SafeString& name);
+bool isFlagSet(bool* out, bool debug, const Object* obj);
+gdt::FlagHandle getLinkTagRevivalGameDataFlagHash(const sead::SafeString& name, Object* obj,
+                                                  bool* out);
+bool getLinkTagSaveFlagName(sead::BufferedSafeString* out_name, const char** out, Object* obj);
+
+const char* getIsGetPrefix();
+bool checkIsGetSameGroupActorName(const sead::SafeString& name, bool debug);
+bool checkIsGet(const sead::SafeString& name, bool debug);
+bool checkIsGet_0(const sead::SafeString& name, bool debug);
+void setIsGetSameGroup(const sead::SafeString& name, bool value, bool debug);
+void setIsGetFlagEx(const sead::SafeString& name, bool value, bool debug);
+void setIsGetFlagEx_0(const sead::SafeString& name, bool value, bool debug);
+
 }  // namespace ksys::map

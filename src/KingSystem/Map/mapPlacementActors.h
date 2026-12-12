@@ -25,6 +25,9 @@ class PlacementAreaMgr;
 class PlacementMap;
 class PlacementMapMgr;
 
+f32 getActorTraverseDist(const sead::SafeString& name, f32 value);
+f32 getActorTraverseDistPlus100(const sead::SafeString& name, f32 value);
+
 // TODO: rename
 enum class ActorFlag8 {
     MapPassive = 0x1,
@@ -149,6 +152,7 @@ public:
     f32 getMaxTraverseDistForGenGroupRecursively(Object* obj, sead::PtrArray<Object>* objects);
     void addAllLinkedActorsToGenGroupRecursively(Object* obj, sead::PtrArray<Object>* objects,
                                                  sead::PtrArray<Object>* map_passive, f32 max_dist);
+    void rebuildTree(sead::Heap* heap);
 
     void deleteActorData(ActorData* data);
 
