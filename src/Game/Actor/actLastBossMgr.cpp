@@ -2,15 +2,6 @@
 
 namespace uking {
 
-LastBossMgr* LastBossMgr::sInstance = nullptr;
-LastBossMgr::SingletonDisposer_* LastBossMgr::SingletonDisposer_::sStaticDisposer = nullptr;
-
-LastBossMgr::SingletonDisposer_::~SingletonDisposer_() {
-    if (this == sStaticDisposer) {
-        sStaticDisposer = nullptr;
-        sInstance->~LastBossMgr();
-        sInstance = nullptr;
-    }
-}
+SEAD_SINGLETON_DISPOSER_IMPL(LastBossMgr)
 
 }  // namespace uking
