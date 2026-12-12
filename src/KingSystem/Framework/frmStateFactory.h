@@ -9,7 +9,7 @@ class StateFactory : public StateFactoryBase {
 public:
     ~StateFactory() override = default;
 
-    StateBase* getState(s32 id) override;
+    StateBase* getState(StateBase* requestedState) override;
     void releaseState(StateBase*& state) override { state = nullptr; }
 };
 

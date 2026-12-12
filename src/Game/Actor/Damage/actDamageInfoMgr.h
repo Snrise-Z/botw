@@ -2,11 +2,10 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
-#include <container/seadSafeArray.h>
 #include <heap/seadDisposer.h>
 #include <thread/seadReadWriteLock.h>
+#include "Game/Actor/Damage/actDamageReactionTable.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
-#include "KingSystem/Resource/resHandle.h"
 
 namespace uking::act {
 
@@ -17,13 +16,6 @@ class DamageInfoMgr {
     virtual ~DamageInfoMgr();
 
 public:
-    // FIXME: incomplete
-    class DamageItem {
-    public:
-        s32 mField_0;  // unknown
-        sead::SafeArray<u8, 3> mCanTakeDamageFromType;
-    };
-
     /// Boomerang remote bombs are a scrapped feature.
     static bool enableBoomerangRemoteBombs();
     static int getShieldRideBaseFrame();
@@ -32,8 +24,12 @@ public:
 
     bool isTrueFormMasterSword() const;
 
-    sead::Buffer<DamageItem>& getDamagesArray() { return mDamagesArray; }
-    const sead::Buffer<DamageItem>& getDamagesArray() const { return mDamagesArray; }
+    sead::Buffer<DamageReactionTable::Reaction>& getDamagesArray() {
+        return mReactionTable.mBuffer;
+    }
+    const sead::Buffer<DamageReactionTable::Reaction>& getDamagesArray() const {
+        return mReactionTable.mBuffer;
+    }
     f32 getMasterSwordSearchEvilDist() const { return mMasterSwordSearchEvilDist; }
     bool isMasterSwordDetectedEvil() const { return mMasterSwordDetectedEvil; }
     bool isMasterSwordDisableTrueForm() const { return mMasterSwordDisableTrueForm; }
@@ -41,8 +37,7 @@ public:
 
 private:
     /* 0x0028 */ u8 TEMP_8[0x5d0 - 0x28];
-    /* 0x05d0 */ ksys::res::Handle mReactionTable;
-    /* 0x0620 */ sead::Buffer<DamageItem> mDamagesArray;
+    /* 0x05d0 */ DamageReactionTable mReactionTable;
     /* 0x0630 */ u8 TEMP_630[0xd00 - 0x630];
     /* 0x0d00 */ sead::ReadWriteLock mLock;
     /* 0x0db8 */ u8 TEMP_db8[0x11e4 - 0xdb8];
