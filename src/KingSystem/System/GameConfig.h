@@ -11,7 +11,8 @@ public:
 
     // The engine base (sead::GameConfig) is not fully modelled yet, so the rest of
     // the leading region stays opaque. The size expression keeps _3dd at 0x3dd.
-    char _0[0x3dd - sizeof(sead::GameConfig)];
+    char _0[0x3dc - sizeof(sead::GameConfig)];
+    bool _3dc;
     bool _3dd;
     char _3de[0x3b];
     bool _419;

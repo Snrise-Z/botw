@@ -1,4 +1,6 @@
 #include "KingSystem/Quest/qstStep.h"
+#include <basis/seadNew.h>
+#include <codec/seadHashCRC32.h>
 #include <memory>
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/GameData/gdtManager.h"
@@ -6,6 +8,40 @@
 #include "KingSystem/Quest/qstIndicator.h"
 
 namespace ksys::qst {
+
+Step::ActLink::ActLink(const InitArg& arg, sead::Heap* heap)
+    : link(), display_distance_mode(arg.display_distance_mode), disable_clipping(), _1d(),
+      name(arg.name), name_hash(), conditional_timelines(), heap(heap), default_timeline(),
+      unique_name(arg.unique_name) {
+    name_hash = sead::HashCRC32::calcStringHash(name);
+
+    if (arg.proc)
+        link.acquire(arg.proc, false);
+
+    if (arg.default_timeline)
+        default_timeline = new (this->heap) al::ByamlIter(*arg.default_timeline);
+
+    conditional_timelines = arg.conditional_timelines ?
+                                new (this->heap) al::ByamlIter(*arg.conditional_timelines) :
+                                new (this->heap) al::ByamlIter();
+
+    disable_clipping = arg.disable_clipping;
+    _1d = arg._2d;
+}
+
+Step::ActLink::~ActLink() {
+    unlink();
+
+    if (conditional_timelines) {
+        delete conditional_timelines;
+        conditional_timelines = nullptr;
+    }
+
+    if (default_timeline) {
+        delete default_timeline;
+        default_timeline = nullptr;
+    }
+}
 
 // NON_MATCHING: regalloc
 Step::Step(const u8** iter_data, sead::Heap* heap) : heap(heap) {
