@@ -11,6 +11,49 @@
 #include "xlink2/xlink2UserInstance.h"
 #include "xlink2/xlink2Util.h"
 
+namespace sead {
+
+// NON_MATCHING: the sead headers declare Matrix33CalcCommon<T>::inverse as returning void and
+// storing the identity matrix when the determinant is zero, whereas the game's function returns a
+// bool and leaves the output untouched. The return value is unused by the caller, so this
+// reproduces the game's logic and only the identity store and the unused return value differ.
+template <>
+void Matrix33CalcCommon<float>::inverse(BaseMtx33<float>& o, const BaseMtx33<float>& n) {
+    const f32 a11 = n.m[0][0];
+    const f32 a12 = n.m[0][1];
+    const f32 a13 = n.m[0][2];
+
+    const f32 a21 = n.m[1][0];
+    const f32 a22 = n.m[1][1];
+    const f32 a23 = n.m[1][2];
+
+    const f32 a31 = n.m[2][0];
+    const f32 a32 = n.m[2][1];
+    const f32 a33 = n.m[2][2];
+
+    f32 det = (a11 * a22 * a33 - a31 * a22 * a13) + (a12 * a23 * a31 - a21 * a12 * a33) +
+              (a13 * a21 * a32 - a11 * a32 * a23);
+
+    if (det == 0)
+        return;
+
+    det = 1.0f / det;
+
+    o.m[0][0] = (a22 * a33 - a32 * a23) * det;
+    o.m[0][1] = (a32 * a13 - a12 * a33) * det;
+    o.m[0][2] = (a12 * a23 - a22 * a13) * det;
+
+    o.m[1][0] = (a31 * a23 - a21 * a33) * det;
+    o.m[1][1] = (a11 * a33 - a31 * a13) * det;
+    o.m[1][2] = (a21 * a13 - a11 * a23) * det;
+
+    o.m[2][0] = (a21 * a32 - a31 * a22) * det;
+    o.m[2][1] = (a31 * a12 - a11 * a32) * det;
+    o.m[2][2] = (a11 * a22 - a21 * a12) * det;
+}
+
+}  // namespace sead
+
 namespace uking::ai {
 
 namespace {
