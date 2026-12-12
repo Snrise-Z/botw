@@ -10,6 +10,8 @@ namespace ksys::phys {
 
 static RigidBodyRequestMgr::Config sRigidBodyRequestMgrConfig;
 static bool sEnableLinearVelocityChecks;
+// External linkage so the load is not constant-folded to true.
+KSYS_VISIBILITY_HIDDEN bool sWaterEnabled = true;
 
 RigidBodyRequestMgr::RigidBodyRequestMgr() = default;
 
@@ -19,7 +21,7 @@ RigidBodyRequestMgr::~RigidBodyRequestMgr() {
         mOobRigidBodies[i].freeBuffer();
     }
 
-    _38.freeBuffer();
+    mConstraints.freeBuffer();
     _50.freeBuffer();
     mImpulseEntries.freeBuffer();
     _b0.freeBuffer();
@@ -50,7 +52,7 @@ void RigidBodyRequestMgr::init(sead::Heap* heap) {
         mOobRigidBodies[i].alloc(0x100, heap);
     }
 
-    _38.alloc(0x800, heap);
+    mConstraints.alloc(0x800, heap);
     _50.alloc(0x800, heap);
     mImpulseEntries.alloc(0x100, heap);
     _b0.alloc(0x100, heap);
@@ -137,6 +139,54 @@ void RigidBodyRequestMgr::removeEntityFromWorld(ContactLayerType type, hkpEntity
         --mNumEntitiesInWorld;
 }
 
+bool RigidBodyRequestMgr::pushConstraint(Constraint* constraint) {
+    return mConstraints.push(constraint);
+}
+
+void RigidBodyRequestMgr::removeConstraint(Constraint* constraint) {
+    mConstraints.erase(constraint);
+}
+
+// NON_MATCHING: a body index of zero is materialised with a wider move than in the original.
+// The logic is identical.
+void RigidBodyRequestMgr::removeRigidBody(ContactLayerType type, RigidBody* body) {
+    auto lock = sead::makeScopedLock(mCriticalSections[int(type)]);
+
+    mRigidBodies1[int(type)].erase(body);
+    mOobRigidBodies[int(type)].erase(body);
+
+    if (type != ContactLayerType::Entity)
+        return;
+
+    _b0.eraseIf([body](Unk6* entry) { return entry->body == body; });
+
+    if (body->mFlags.isOn(RigidBody::Flag::_400))
+        _c8.eraseIf([body](Unk4* entry) { return entry->body == body; });
+
+    mImpulseEntries.eraseIf(
+        [body](ImpulseEntry* entry) { return entry->body_a == body || entry->body_b == body; });
+
+    if (body->mFlags.isOn(RigidBody::Flag::_800000)) {
+        mConstraints.eraseIf([body](Constraint* constraint) {
+            if (!constraint->hasBody())
+                return false;
+
+            int body_idx;
+            if (constraint->getBody(0) == body)
+                body_idx = 0;
+            else if (constraint->getBody(1) == body)
+                body_idx = 1;
+            else
+                return false;
+
+            constraint->detachBody(body_idx);
+            return true;
+        });
+    }
+
+    body->mFlags.reset(RigidBody::Flag::_400);
+}
+
 bool RigidBodyRequestMgr::onMaxPositionExceeded(ContactLayerType layer_type, RigidBody* body) {
     return mOobRigidBodies[int(layer_type)].push(body);
 }
@@ -172,6 +222,48 @@ bool RigidBodyRequestMgr::deregisterMotionAccessor(MotionAccessor* accessor) {
         return false;
 
     mMotionAccessors.erase(idx);
+    return true;
+}
+
+// NON_MATCHING: the material extracted for the EntityWater check is spilled to the stack around
+// the MaterialMask destructor call in the original, while clang keeps it in a register; the
+// resulting code is otherwise identical.
+bool RigidBodyRequestMgr::onWaterContact(const LayerContactPointInfo::ContactEvent& event) {
+    if (!sWaterEnabled)
+        return false;
+
+    if (event.layer_a != ContactLayer::EntityWater) {
+        if (MaterialMask(event.material_a.raw).getMaterial() != Material::Water)
+            return false;
+
+        if (event.body_b->mFlags.isOn(RigidBody::Flag::_10000))
+            return false;
+
+        event.body_b->mFlags.change(RigidBody::Flag::_10000, true);
+        return true;
+    }
+
+    if (event.body_a->getType() != RigidBody::Type::TerrainHeightField) {
+        MaterialMask mask(event.material_a.raw);
+        if (mask.getFloorCode() == FloorCode::Fall) {
+            if (event.body_b->mFlags.isOn(RigidBody::Flag::_8000))
+                return false;
+
+            event.body_b->mFlags.change(RigidBody::Flag::_8000, true);
+        } else {
+            if (event.body_b->mFlags.isOn(RigidBody::Flag::_4000))
+                return false;
+
+            event.body_b->mFlags.change(RigidBody::Flag::_4000, true);
+        }
+
+        return true;
+    }
+
+    if (event.body_b->mFlags.isOn(RigidBody::Flag::_2000))
+        return false;
+
+    event.body_b->mFlags.change(RigidBody::Flag::_2000, true);
     return true;
 }
 

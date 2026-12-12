@@ -7,12 +7,19 @@ namespace sead {
 class LookAtCamera;
 }
 
+namespace ksys {
+class LookAtCameraSwitcher;
+}
+
 namespace cam {
 
 // Remove / add a look-at camera registration. The camera keeps a list of the switchers it is
 // registered with, so both operations take the camera as their first argument.
 void removeLookAtCameraRegistration(sead::LookAtCamera* camera, s32 id);
 void addLookAtCameraRegistration(sead::LookAtCamera* camera, s32 id, s32 index);
+
+// Return the currently selected look-at camera, or null if none is selected.
+sead::LookAtCamera* getLookAtCamera(const ksys::LookAtCameraSwitcher* switcher);
 
 }  // namespace cam
 

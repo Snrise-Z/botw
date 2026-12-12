@@ -37,6 +37,7 @@ target_sources(uking PRIVATE
   aiAirOctaState.h
   aiAirOctaWait.cpp
   aiAirOctaWait.h
+  aiAITreeVariableBase.h
   aiAlertCreationNestOnTree.cpp
   aiAlertCreationNestOnTree.h
   aiAmbushableWeaponShoot.cpp
@@ -1298,6 +1299,8 @@ target_sources(uking PRIVATE
   aiMessageReceiveCheckEveryFrame.cpp
   aiMessageReceiveCheckEveryFrame.h
   aiMessageReceiverBallOperateMaybe.h
+  aiMessageReceiverHorseRideMoveToFail.h
+  aiMessageReceiverHorseRideMoveToFinish.h
   aiMetalObjectBuried.cpp
   aiMetalObjectBuried.h
   aiMetalObjectFixed.cpp
@@ -1737,6 +1740,7 @@ target_sources(uking PRIVATE
   aiRemainsLithograph.h
   aiRemainsRoot.cpp
   aiRemainsRoot.h
+  aiRemainsWaterBattleInfo.h
   aiRemainsWaterBattleRoot.cpp
   aiRemainsWaterBattleRoot.h
   aiRemainsWaterBulletController.cpp
@@ -2424,4 +2428,6 @@ target_sources(uking PRIVATE
   behaviorNeckRotateToPlayerAndNPC.h
   behaviorPlayerParasailAltitude.cpp
   behaviorPlayerParasailAltitude.h
+  behaviorSendControlFireMessage.cpp
+  behaviorSendControlFireMessage.h
 )

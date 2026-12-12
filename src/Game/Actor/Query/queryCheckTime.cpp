@@ -1,5 +1,7 @@
 #include "Game/Actor/Query/queryCheckTime.h"
 #include <evfl/Query.h>
+#include "KingSystem/World/worldManager.h"
+#include "KingSystem/World/worldTimeMgr.h"
 
 namespace uking::query {
 
@@ -7,9 +9,31 @@ CheckTime::CheckTime(const InitArg& arg) : ksys::act::ai::Query(arg) {}
 
 CheckTime::~CheckTime() = default;
 
-// FIXME: implement
 int CheckTime::doQuery() {
-    return -1;
+    auto* wm = ksys::world::Manager::instance();
+    if (!wm)
+        return 0;
+
+    const s32 hour = *mHour;
+    const s32 minute = *mMinute;
+
+    if (mConditionType == "ge") {
+        if (hour < wm->getTimeMgr()->getHour())
+            return 1;
+        if (hour == wm->getTimeMgr()->getHour())
+            return minute <= wm->getTimeMgr()->getMinute();
+        return 0;
+    }
+
+    if (mConditionType == "le") {
+        if (wm->getTimeMgr()->getHour() < hour)
+            return 1;
+        if (wm->getTimeMgr()->getHour() == hour)
+            return wm->getTimeMgr()->getMinute() <= minute;
+        return 0;
+    }
+
+    return 0;
 }
 
 void CheckTime::loadParams(const evfl::QueryArg& arg) {

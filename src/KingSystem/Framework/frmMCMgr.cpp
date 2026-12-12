@@ -1,7 +1,250 @@
 #include "KingSystem/Framework/frmMCMgr.h"
 
+#include <mc/seadWorkerMgr.h>
+
+#include "KingSystem/ActorSystem/actBaseProcJob.h"
+#include "KingSystem/ActorSystem/actBaseProcMgr.h"
+#include "KingSystem/ActorSystem/actDebug.h"
+#include "KingSystem/Framework/frmCalcAwarenessJob.h"
+#include "KingSystem/Framework/frmCalcFrameJob1.h"
+#include "KingSystem/Framework/frmCalcFrameJob2.h"
+#include "KingSystem/Framework/frmCalcPrioJob.h"
+#include "KingSystem/Framework/frmCalcView1Job.h"
+#include "KingSystem/Framework/frmCharacterControllerJob.h"
+#include "KingSystem/Framework/frmLODJob.h"
+#include "KingSystem/Framework/frmParallelGsysCalcModelQueueJob.h"
+#include "KingSystem/Framework/frmPushPreCalcJob.h"
+#include "KingSystem/Framework/frmSplitterJob.h"
+#include "KingSystem/Framework/frmWorkerSupportThreadMgr.h"
+#include "KingSystem/Graphics/gfxSystem.h"
+#include "KingSystem/ksys.h"
+
 namespace ksys::frm {
 
 SEAD_SINGLETON_DISPOSER_IMPL(MCMgr)
+
+// NON_MATCHING: purely codegen differences. The compiler lays out the function-local static
+// job objects and their guard variables differently, allocates the various temporaries
+// differently, and folds away the redundant inner switch that dispatches on `type` again
+// (reachable only from case 2, where the value is known). The behaviour is identical.
+void MCMgr::calcFromGsysSystemTask(s32 type, sead::WorkerMgr** worker_mgr) {
+    if (!(mFlags & 0x10))
+        return;
+
+    auto makeCoreMask = [] {
+        sead::CoreIdMask mask;
+        mask.OR(sead::CoreId::cMain);
+        mask.OR(sead::CoreId::cSub1);
+        mask.OR(sead::CoreId::cSub2);
+        return mask;
+    };
+
+    switch (type) {
+    case 0: {
+        if (act::ActorDebug::instance() &&
+            !act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::_20000))
+            return;
+
+        if (*worker_mgr == nullptr) {
+            CalcAttentionAndVibration();
+            CalcPlayReportAndStatsMgr();
+            return;
+        }
+
+        static CalcFrameJob1 sCalcFrameJob1;
+        static CalcFrameJob2 sCalcFrameJob2;
+
+        auto* queue = &_28;
+        queue->clear();
+        queue->enque(&sCalcFrameJob1);
+        queue->enque(&sCalcFrameJob2);
+
+        if (mFlags & 8) {
+            const s32 count = mNumJobs;
+            const s32 num = sead::Mathi::min(count, 0x40);
+            if ((act::ActorDebug::instance() == nullptr ||
+                 act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::_40000)) &&
+                count > 0) {
+                for (s32 i = 0; i < num; ++i) {
+                    if (mJobs[i].mState == 0)
+                        queue->enque(&mJobs[i]);
+                }
+            }
+        }
+        if (mFlags & 8) {
+            const s32 count = mNumJobs;
+            const s32 num = sead::Mathi::min(count, 0x40);
+            if ((act::ActorDebug::instance() == nullptr ||
+                 act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::_40000)) &&
+                count > 0) {
+                for (s32 i = 0; i < num; ++i) {
+                    if (mJobs[i].mState != 0)
+                        queue->enque(&mJobs[i]);
+                }
+            }
+        }
+        mFlags &= ~8u;
+
+        (*worker_mgr)
+            ->pushJobQueue("ksys::CalcParallelGsysInitProcessJob", queue, makeCoreMask(),
+                           sead::SyncType::cNoSync, sead::JobQueuePushType::cForward);
+        return;
+    }
+    case 2: {
+        if (*worker_mgr == nullptr) {
+            if (act::ActorDebug::instance() &&
+                !act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::_40000000))
+                CalcQuestAndEventAndActorDeleteOrPreload();
+            CalcParticleAndBaseProcMgr();
+        } else {
+            static ParallelGsysCalcModelQueueJob sCalcModelQueueJob;
+
+            auto* queue = &_28;
+            queue->clear();
+            queue->enque(&sCalcModelQueueJob);
+            (*worker_mgr)
+                ->pushJobQueue("ParallelGsysCalcModelQueueJob", queue, makeCoreMask(),
+                               sead::SyncType::cNoSync, sead::JobQueuePushType::cForward);
+        }
+        [[fallthrough]];
+    }
+    case 6:
+    case 7:
+    case 8:
+    case 0xe:
+        switch (type) {
+        case 6: {
+            if (*worker_mgr == nullptr) {
+                mMessageDispatcherDelegate.invoke();
+            } else {
+                auto* queue = &_28;
+                queue->clear();
+                queue->enque(&mMessageDispatcherJob);
+                (*worker_mgr)
+                    ->pushJobQueue("ksys::MessageDispatcher", queue, makeCoreMask(),
+                                   sead::SyncType::cNoSync, sead::JobQueuePushType::cForward);
+            }
+            return;
+        }
+        case 7: {
+            if (mFlags & 1)
+                return;
+            if (*worker_mgr == nullptr)
+                return;
+
+            static CalcView1Job sCalcView1Job;
+            static CalcAwarenessJob sCalcAwarenessJob;
+            static LODJob sLODJob;
+
+            auto* system = gfx::System::instance();
+            auto* queue = &system->getRendererLodQueue();
+            queue->enque(&sCalcView1Job);
+            queue->enque(&sCalcAwarenessJob);
+            queue->enque(&sLODJob);
+            WorkerSupportThreadMgr::instance()->waitForTask(6);
+            return;
+        }
+        case 8: {
+            if (mFlags & 1)
+                return;
+            if (*worker_mgr == nullptr) {
+                act::BaseProcMgr::instance()->processExtraJobsDirectly(act::JobType::PreCalc, 0,
+                                                                       false);
+                act::BaseProcMgr::instance()->processExtraJobsDirectly(act::JobType::PreCalc, 2,
+                                                                       false);
+                return;
+            }
+
+            auto* system = gfx::System::instance();
+            system->setRendererActive(true);
+            (*worker_mgr)
+                ->pushJobQueue("renderer-0", &system->getRendererQueue(), makeCoreMask(),
+                               sead::SyncType::cNoSync, sead::JobQueuePushType::cForward);
+            (*worker_mgr)
+                ->pushJobQueue("Awereness+LOD+DL1", &system->getRendererLodQueue(), makeCoreMask(),
+                               sead::SyncType::cCore, sead::JobQueuePushType::cForward);
+
+            static PushPreCalcJob sPushPreCalcJob0(act::JobType::PreCalc);
+            static PushPreCalcJob sPushPreCalcJob1(act::JobType::Calc2);
+            static PushPreCalcJob sPushPreCalcJob2(act::JobType::Calc3);
+
+            act::BaseProcMgr::instance()->setJobType(act::JobType::PreCalc);
+            auto* queue = &_2a8;
+            queue->clear();
+            queue->enque(&sPushPreCalcJob0);
+            queue->enque(&sPushPreCalcJob1);
+            queue->enque(&sPushPreCalcJob2);
+            (*worker_mgr)
+                ->pushJobQueue("PushPreCalcJob", queue, makeCoreMask(), sead::SyncType::cCore,
+                               sead::JobQueuePushType::cForward);
+
+            static CalcPrioJob sCalcPrioJobPlayerBefore;
+            queue = &_28;
+            queue->clear();
+            queue->enque(&sCalcPrioJobPlayerBefore);
+            (*worker_mgr)
+                ->pushJobQueue("cCalcPrio_PlayerBefore::preCalc", queue, makeCoreMask(),
+                               sead::SyncType::cCore, sead::JobQueuePushType::cForward);
+
+            static SplitterJob sSplitterJob(act::JobType::Calc2);
+            queue = &_208;
+            queue->clear();
+            queue->enque(&sSplitterJob);
+            (*worker_mgr)
+                ->pushJobQueue("splitterJobPlayerAfter", queue, makeCoreMask(),
+                               sead::SyncType::cCore, sead::JobQueuePushType::cForward);
+
+            static CalcPrioJob sCalcPrioJobPlayerAfter;
+            queue = &_168;
+            queue->clear();
+            queue->enque(&sCalcPrioJobPlayerAfter);
+            (*worker_mgr)
+                ->pushJobQueue("cCalcPrio_PlayerAfter::preCalc", queue, makeCoreMask(),
+                               sead::SyncType::cNoSync, sead::JobQueuePushType::cForward);
+
+            (*worker_mgr)
+                ->pushJobQueue("renderer-2", &system->getRenderer2Queue(), makeCoreMask(),
+                               sead::SyncType::cNoSync, sead::JobQueuePushType::cForward);
+
+            if (type != 0xe)
+                return;
+            [[fallthrough]];
+        }
+        case 0xe: {
+            if (mFlags & 1)
+                return;
+
+            if (_3e8.getNumJobs() != 0) {
+                (*worker_mgr)
+                    ->pushJobQueue("AllAfter preCalc", &_3e8, makeCoreMask(), sead::SyncType::cCore,
+                                   sead::JobQueuePushType::cForward);
+            }
+
+            static CharacterControllerJob sCharacterControllerJob0(act::JobType::PreCalc);
+            static CharacterControllerJob sCharacterControllerJob1(act::JobType::Calc1);
+            static CharacterControllerJob sCharacterControllerJob2(act::JobType::Calc2);
+            static CharacterControllerJob sCharacterControllerJob3(act::JobType::Calc3);
+
+            auto* queue = &_348;
+            queue->clear();
+            queue->enque(&sCharacterControllerJob0);
+            queue->enque(&sCharacterControllerJob1);
+            queue->enque(&sCharacterControllerJob2);
+            queue->enque(&sCharacterControllerJob3);
+            (*worker_mgr)
+                ->pushJobQueue("CharacterContorllerJob", queue, makeCoreMask(),
+                               sead::SyncType::cCore, sead::JobQueuePushType::cForward);
+
+            mFlags &= ~0x20u;
+            act::BaseProcMgr::instance()->setActorJobTypeAndPrio(act::JobType::PreCalc, 3, false);
+            act::BaseProcMgr::instance()->setPushingJobs(true);
+            (*worker_mgr)->run();
+            mFlags |= 4;
+            return;
+        }
+        }
+        break;
+    }
+}
 
 }  // namespace ksys::frm
