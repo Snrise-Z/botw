@@ -11,6 +11,8 @@ target_sources(uking PRIVATE
   sndOcclusionMgr.h
   sndSound.cpp
   sndSound.h
+  sndSoundReverbArea.cpp
+  sndSoundReverbArea.h
   sndSoundVoiceLimiter.cpp
   sndSoundVoiceLimiter.h
 )

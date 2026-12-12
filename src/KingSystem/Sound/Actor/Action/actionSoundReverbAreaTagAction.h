@@ -2,10 +2,15 @@
 
 #include "Game/Actor/Area/Action/actionAreaActionBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Sound/sndSoundReverbArea.h"
+
+namespace sead {
+class PrimitiveDrawer;
+}
 
 namespace ksys::snd {
 
-class SoundReverbAreaTagAction : public uking::action::AreaActionBase {
+class SoundReverbAreaTagAction : public uking::action::AreaActionBase, public SoundReverbArea {
     SEAD_RTTI_OVERRIDE(SoundReverbAreaTagAction, uking::action::AreaActionBase)
 public:
     explicit SoundReverbAreaTagAction(const InitArg& arg);
@@ -18,6 +23,7 @@ public:
 
 protected:
     void calc_() override;
+    void drawDebugShape_(sead::PrimitiveDrawer* drawer, bool drawOuter, bool drawInner) override;
 
     // map_unit_param at offset 0x70
     const float* mReverbSendAdd_m{};
