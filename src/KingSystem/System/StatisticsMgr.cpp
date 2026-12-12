@@ -117,8 +117,8 @@ void StatisticsMgr::init(sead::Heap* heap) {
 
     mPositionX = 0.0f;
     mPositionZ = 0.0f;
-    mGridX = -1;
-    mGridZ = -1;
+    mGridX = 0xffff;
+    mGridZ = 0xffff;
 
     const s32 num_stats = mStats.size();
     if (num_stats != 0) {
