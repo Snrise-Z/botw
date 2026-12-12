@@ -23,8 +23,6 @@ public:
                                           sead::ptcl::EmitterSet* emitter_set);
     virtual void replaceResEset(xlink2::ResEset* eset, const xlink2::ResAssetCallTable& table,
                                 const xlink2::ResourceAccessorELink& accessor, const char* name);
-
-    void debugLog(const char* format, ...);
 };
 
 }  // namespace ksys::eft
