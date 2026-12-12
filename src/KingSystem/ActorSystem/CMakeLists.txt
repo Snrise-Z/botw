@@ -1,4 +1,19 @@
 target_sources(uking PRIVATE
+    actBoneControlEyeball.cpp
+    actBoneControlEyeball.h
+    actBoneControlSpine.cpp
+    actBoneControlSpine.h
+    actBoneCopyActorBind.cpp
+    actBoneCopyActorBind.h
+    actBoneHandle.cpp
+    actBoneHandle.h
+    actBoneHandleBase.cpp
+    actBoneHandleBase.h
+    actCCAccessor.cpp
+    actDropHandleList.cpp
+    actDropHandleList.h
+    actDropMgr.cpp
+    actDropMgr.h
     actFarActorMerge.h
     actHorseOptions.h
     actLODMgr.h

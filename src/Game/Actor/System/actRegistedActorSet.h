@@ -25,6 +25,12 @@ public:
     explicit RegistedActorSet(ksys::act::Actor& actor);
     ~RegistedActorSet() override;
 
+    /// Sets the actor this set belongs to. Used when the actor is not available at construction.
+    void setProc(ksys::act::Actor* proc) {
+        mProc = proc;
+        mTransceiver = &proc->getMessageTransceiver();
+    }
+
     /// Links the sender's proc link to the actor this set belongs to.
     /// @param teachSelfRegistedActor copied to mTeachSelfRegistedActor, which controls calc().
     void acquire(bool teachSelfRegistedActor);

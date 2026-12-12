@@ -63,6 +63,7 @@ public:
         _2 = 0x2,
         _20 = 0x20,
         _1000 = 0x1000,
+        _20000 = 0x20000,
         _40000 = 0x40000,
         _80000 = 0x80000,
         _100000 = 0x100000,
@@ -160,5 +161,9 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(PlacementMgr, 0x818);
 static_assert(offsetof(PlacementMgr, mThreadStarted) == 0x688);
+
+/// Returns the traverse distance (scaled by `scale`) that is configured for the actor with the
+/// specified name, or 0 if the actor is not known.
+f32 getActorTraverseDist(const sead::SafeString& name, f32 scale);
 
 }  // namespace ksys::map

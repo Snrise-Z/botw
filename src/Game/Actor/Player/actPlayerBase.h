@@ -31,6 +31,7 @@ public:
     static bool getSandSealActor(const ksys::act::ActorLinkConstDataAccess& accessor,
                                  ksys::act::BaseProcAccessor* out);
     static bool isPullSwordFailingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isCutReverseActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
     /// Returns whether any of the player's armor slots is empty.
     static bool isAnyArmorSlotEmpty(const ksys::act::ActorLinkConstDataAccess& accessor);
@@ -298,6 +299,8 @@ public:
     s32 mMaxLife;     // 0x1868
     f32 mMaxStamina;  // 0x186c
 };
+
+u32 getDeathReason(PlayerBase* player);
 
 /// Returns whether the actor acquired by @a accessor is in the given element state.
 bool checkActorElementState(const ksys::act::ActorLinkConstDataAccess& accessor, s32 element_state);
