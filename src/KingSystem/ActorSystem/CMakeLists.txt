@@ -26,6 +26,8 @@ target_sources(uking PRIVATE
     Profiles/actWeaponBase.h
     actActor.cpp
     actActor.h
+    actActorBind.cpp
+    actActorBind.h
     actActorCaptureMgr.cpp
     actActorCaptureMgr.h
     actActorCreator.cpp
@@ -48,6 +50,10 @@ target_sources(uking PRIVATE
     actActorTemplate.h
     actActorUtil.cpp
     actActorUtil.h
+    actActorWeapons.h
+    actWeaponGlobal.h
+    actModelBindInfo.cpp
+    actModelBindInfo.h
     actAiAction.cpp
     actAiAction.h
     actAiActionBase.cpp
