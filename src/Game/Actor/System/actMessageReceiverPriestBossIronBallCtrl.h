@@ -22,6 +22,7 @@ private:
         /* 0x18 */ ksys::act::BaseProcLink link;
     };
 
+    /* 0x34 */ u32 _34;
     /* 0x38 */ u32 _38;
     /* 0x3c */ u32 _3c;
     /* 0x40 */ u32 _40;

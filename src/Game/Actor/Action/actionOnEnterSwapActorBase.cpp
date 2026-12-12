@@ -76,8 +76,8 @@ void OnEnterSwapActorBase::calc_() {
 
     if (mSwapActorLink.hasProc()) {
         auto* actor = getActor();
-        // The original passes null for the optional velocity vectors.
-        const sead::Vector3f& none = *static_cast<const sead::Vector3f*>(nullptr);
+        // The original passes a null pointer for the optional velocity vectors.
+        const sead::Vector3f* none = nullptr;
         if (actor->getName().findIndex("HangedLamp") != -1) {
             auto* chemical = actor->getChemicalStuff();
             // The Chemical class is not modeled yet; its state is a u8 at offset 0xc0.
@@ -89,13 +89,13 @@ void OnEnterSwapActorBase::calc_() {
             } else {
                 ksys::act::ActorLinkConstDataAccess accessor;
                 ksys::act::acquireActor(&mSwapActorLink, &accessor);
-                accessor.setProperties(mSwapActorMtx, none, none, none, false, 0, -1);
+                accessor.setProperties(mSwapActorMtx, *none, *none, *none, false, 0, -1);
                 mSwapActorLink.reset();
             }
         } else {
             ksys::act::ActorLinkConstDataAccess accessor;
             ksys::act::acquireActor(&mSwapActorLink, &accessor);
-            accessor.setProperties(mSwapActorMtx, none, none, none, false, 0, -1);
+            accessor.setProperties(mSwapActorMtx, *none, *none, *none, false, 0, -1);
             mSwapActorLink.reset();
         }
     }
