@@ -339,6 +339,9 @@ public:
     void emitBasicSigOff();
     bool checkBasicSig() const;
 
+    /// Emits the "dead up" signal, drops the actor's life to zero and requests revival.
+    void emitDeadUpLifeZeroAndSetRevival();
+
     void xlinkEventOn(s32 event, bool x, bool y);
 
     void nullsub_4649();  // Some kind of logging which has been excluded from the build?
