@@ -70,4 +70,8 @@ xlink2::HandleSLink searchAndEmitSLink(ksys::act::Actor* actor, const char* asse
 /// 0x710105ddb8
 void emitSLink(ksys::act::Actor* actor, const char* asset_key_name, xlink2::HandleSLink* handle);
 
+/// Returns whether battle music is currently playing.
+/// 0x7100ffed80 (unnamed in the function list).
+bool isPlayingBattleBgm();
+
 }  // namespace ksys::snd
