@@ -50,7 +50,7 @@ class Handle;
 }  // namespace res
 
 namespace xlink {
-class XLink;
+class ActorEffects;
 }  // namespace xlink
 
 namespace act {
@@ -295,6 +295,8 @@ public:
     sead::Atomic<bool>& get68f() { return _68f; }
     float get6f0() const { return _6f0; }
 
+    xlink::ActorEffects* getXLink() const { return mXLink; }
+
     /// The object created by Actor::makeField598. Its type is not decompiled yet.
     void* getField598() const { return _598; }
 
@@ -407,7 +409,7 @@ protected:
     /* 0x550 */ Awareness* mAwareness = nullptr;
     /* 0x558 */ ai::RootAi* mRootAi = nullptr;
     /* 0x560 */ as::ASList* mASList = nullptr;
-    /* 0x568 */ xlink::XLink* mXLink = nullptr;
+    /* 0x568 */ xlink::ActorEffects* mXLink = nullptr;
     /* 0x570 */ ActorParam* mActorParam = nullptr;
     /* 0x578 */ phys::InstanceSet* mPhysics = nullptr;
     /* 0x580 */ PhysicsConstraints mConstraints;
