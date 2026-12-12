@@ -45,6 +45,10 @@ bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix
 /// @param include_snow whether snowing should count as bad weather too.
 bool callIsRainingOrSnowingOrThunderStorm(bool include_snow);
 
+/// Returns the index of a random Stal grab part that the actor currently has
+/// (1 = left arm, 2 = chin, 3-6 = ribs), or 7 if it has none.
+s32 pickRandomStalGrabPart(ksys::act::Actor* actor);
+
 }  // namespace uking::act
 
 namespace ksys::act {
