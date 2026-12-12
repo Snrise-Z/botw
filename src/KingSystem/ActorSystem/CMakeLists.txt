@@ -1,6 +1,10 @@
 target_sources(uking PRIVATE
     AS/ASList.h
     AS/ASList.cpp
+    AS/asAnimSequence.cpp
+    AS/asAnimSequence.h
+    AS/asSequence.h
+
     
     Attention/actAttention.cpp
     Attention/actAttention.h
