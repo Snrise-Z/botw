@@ -7,6 +7,7 @@
 
 namespace ksys::act {
 class Actor;
+class ActorLinkConstDataAccess;
 }
 
 namespace uking::act {
@@ -27,6 +28,8 @@ class PlayerInfo : public PlayerInfoBase {
 public:
     ksys::act::BaseProcLink& getPlayerLink() { return mPlayerLink; }
     bool init();
+    /// Acquires the player actor into the accessor; returns whether it was acquired.
+    static bool getPlayerMaybe(ksys::act::ActorLinkConstDataAccess* accessor);
     void setAndAcquirePlayer(PlayerBase* player);  // requires CombatActor and PlayerBase
     void resetPlayer(PlayerBase* player);
     bool acquireHorse(ksys::act::BaseProc* horse);

@@ -5,4 +5,5 @@ target_sources(uking PRIVATE
   actWildHorseMgr.h
   HorseColorInfoMgr.cpp
   HorseColorInfoMgr.h
+  HorseMgr.h
 )
