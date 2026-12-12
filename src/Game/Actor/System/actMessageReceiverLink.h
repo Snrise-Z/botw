@@ -53,6 +53,10 @@ protected:
     /* 0x08 */ ksys::act::BaseProcLink mLink;
     /* 0x18 */ ksys::MesTransceiverId mSource;
     /* 0x30 */ bool mReceived{};
+    // A real field in the original that no decompiled code reads yet. Keeping it as a member
+    // is required: without it the compiler reuses the base class's tail padding for derived
+    // members, shifting them from 0x38 to 0x34.
+    /* 0x34 */ u32 _34{};
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverLink, 0x38);
 

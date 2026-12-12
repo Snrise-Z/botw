@@ -2,6 +2,12 @@ add_subdirectory(Action)
 
 target_sources(uking PRIVATE
   actMessageReceiverLink.h
+  actMessageReceiverPriestBossIronBallCtrl.cpp
+  actMessageReceiverPriestBossIronBallCtrl.h
+  actMessageReceiverPriestBossPhaseEndState.cpp
+  actMessageReceiverPriestBossPhaseEndState.h
+  actMessageReceiverPriestBossSearchSlotState.cpp
+  actMessageReceiverPriestBossSearchSlotState.h
   actMessageReceiverRepairWeapon.cpp
   actMessageReceiverRepairWeapon.h
   actMessageReceiverSetActorFlag13Maybe.cpp
