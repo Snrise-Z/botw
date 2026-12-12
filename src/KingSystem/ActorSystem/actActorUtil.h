@@ -152,6 +152,13 @@ bool isWolfOrBear(BaseProcLink* link);
 bool isRope(Actor* actor);
 bool isRope(BaseProcLink* link);
 
+/// Returns whether the current weather is rain, snow or a thunderstorm.
+/// @param include_snow whether snowing should count as bad weather too.
+bool isRainingOrSnowingOrThunderStorm(bool include_snow);
+
+/// Returns whether a weapon can be added to the given equipment slot.
+bool callCheckWeaponFreeSlotHandler(const sead::SafeString& weapon_name, s32 count);
+
 bool isTreeOrScaffoldOrSignboard(Actor* actor);
 
 bool isAlive(BaseProcLink* link);

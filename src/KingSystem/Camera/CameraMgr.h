@@ -2,6 +2,8 @@
 
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
+#include "KingSystem/Camera/CameraS1.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace sead {
 class LookAtCamera;
@@ -9,14 +11,18 @@ class LookAtCamera;
 
 namespace ksys {
 
-// FIXME: incomplete
 class CameraMgr : public sead::hostio::Node {
     SEAD_SINGLETON_DISPOSER(CameraMgr)
-    CameraMgr() = default;
-    virtual ~CameraMgr() = default;
+    CameraMgr() : mCameras{{0}, {1}} {}
+    virtual ~CameraMgr();
 
 public:
+    bool init(const s32* ids);
     sead::LookAtCamera* getLookAtCamera() const;
+
+private:
+    CameraS1 mCameras[2];  // 0x28
 };
+KSYS_CHECK_SIZE_NX150(CameraMgr, 0x208);
 
 }  // namespace ksys
