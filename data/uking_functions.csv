@@ -77282,10 +77282,10 @@ Address,Quality,Size,Name
 0x0000007100e040c4,U,000128,SaveMgr::__auto6
 0x0000007100e04144,U,000140,SaveMgr::x_0
 0x0000007100e041d0,U,000356,SaveMgr::__auto2
-0x0000007100e04334,U,000372,ksys::gdt::SaveMgr::saveAlbumPicture
-0x0000007100e044a8,U,000372,ksys::gdt::SaveMgr::saveJpegToFile
+0x0000007100e04334,m,000372,_ZN4ksys3gdt7SaveMgr16saveAlbumPictureERKN4sead14SafeStringBaseIcEEPKhii
+0x0000007100e044a8,m,000372,_ZN4ksys3gdt7SaveMgr14saveJpegToFileERKN4sead14SafeStringBaseIcEEPKhii
 0x0000007100e0461c,U,000384,
-0x0000007100e0479c,U,000116,ksys::gdt::SaveMgr::enableGdtMgrChangeOnlyMode
+0x0000007100e0479c,O,000116,_ZN4ksys3gdt7SaveMgr26enableGdtMgrChangeOnlyModeEi
 0x0000007100e04810,U,000344,SaveMgr::__auto1
 0x0000007100e04968,U,000396,SaveMgr::x
 0x0000007100e04af4,U,000444,SaveMgr::x_1
