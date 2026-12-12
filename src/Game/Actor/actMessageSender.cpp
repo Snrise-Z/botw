@@ -8,17 +8,6 @@
 
 namespace uking::act {
 
-// NON_MATCHING: the deleting destructor variant keeps the vptr store below, whereas the original
-// drops it because the object is about to be freed; the destructor itself matches. The same
-// store also survives in the derived classes' deleting destructors.
-MessageSender::~MessageSender() {
-#ifdef MATCHING_HACK_NX_CLANG
-    // The class has a single vtable, so clang considers the generated vptr store to be dead and
-    // drops it. The barrier keeps the store so the destructor matches the original.
-    asm("" ::: "memory");
-#endif
-}
-
 bool MessageSender::sendMessage(const ksys::MesTransceiverId& dest, bool ack) {
     mAckSuccess = false;
     if (!mTransceiver)
