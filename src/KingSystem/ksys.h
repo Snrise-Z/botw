@@ -37,5 +37,7 @@ void CalcPlacementMgr();
 void CalcPlayReportAndStatsMgr();
 // 0x0000007100f3f018
 void CalcAttentionAndVibration();
+// 0x0000007100f3d864
+void CalcParticleAndBaseProcMgr();
 
 }  // namespace ksys

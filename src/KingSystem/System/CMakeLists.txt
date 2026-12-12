@@ -3,6 +3,7 @@ target_sources(uking PRIVATE
     CalcEnvWindIndoorJob.h
     CalcPlacementMgrJob1.cpp
     CalcPlacementMgrJob1.h
+    GameConfig.cpp
     GameToolBase.cpp
     UI/ArcResource.h
     UI/ArcResourceMgr.cpp
