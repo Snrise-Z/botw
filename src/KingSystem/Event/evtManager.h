@@ -15,6 +15,7 @@ class ICamera;
 namespace ksys::evt {
 
 class Event;
+class EventFlowMgr;
 class Metadata;
 class ActorFactory;
 
@@ -50,6 +51,11 @@ public:
 
     ActorFactory* getActorFactory() const { return mActorFactory; }
 
+    EventFlowMgr* getEventFlowMgr() const { return mEventFlowMgr; }
+
+    void incrementAliveEventFlowCount();
+    void decrementAliveEventFlowCount();
+
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
 
     uking::act::ICamera* getCamera() const { return mCamera; }
@@ -64,6 +70,8 @@ private:
     sead::Heap* mEventHeap;                  // 0x1d180
     u8 _1d188[0x1d2c8 - 0x1d188];            // 0x1d188
     ActorFactory* mActorFactory = nullptr;   // 0x1d2c8
+    u8 _1d2d0[0x10];                         // 0x1d2d0
+    EventFlowMgr* mEventFlowMgr = nullptr;   // 0x1d2e0
 };
 
 }  // namespace ksys::evt
