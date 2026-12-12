@@ -22,4 +22,8 @@ void OneTimeEffectLocaterAction::leave_() {
 
 void OneTimeEffectLocaterAction::loadParams_() {}
 
+void OneTimeEffectLocaterAction::calc_() {
+    ksys::act::ai::Action::calc_();
+}
+
 }  // namespace ksys::eft

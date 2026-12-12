@@ -64,20 +64,21 @@ void EmitEffectLoopAction::loadParams_() {
     getDynamicParam(&mCutChangeReset_d, "CutChangeReset");
 }
 
-// NON_MATCHING: the two handle reset stores are scheduled differently (the compiler hoists the
-// address computation and reuses a register); logic is identical.
+// NON_MATCHING: the resource/createId copies in the handle assignments are emitted in a different
+// order and the frame/register allocation differs (a different stack frame size and addressing
+// modes are used); the logic is identical.
 void EmitEffectLoopAction::calc_() {
     if (!*mCutChangeReset_d)
         return;
 
-    if (System::instance()->_193e0 != 2)
+    if (System::instance()->mEventKillDelay != 2)
         return;
 
     mPrevELinkHandle.setResource(mELinkHandle.getEvent());
     mPrevELinkHandle.setCreateId(mELinkHandle.getCreateId());
     emitLoopEffect();
 
-    if (System::instance()->_193e0 != 2)
+    if (System::instance()->mEventKillDelay != 2)
         return;
 
     auto* event = mPrevELinkHandle.getEvent();

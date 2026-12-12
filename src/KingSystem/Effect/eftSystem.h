@@ -34,8 +34,8 @@ private:
     u8 _38[0x193e0 - 0x38];
 
 public:
-    // Countdown used to delay event kills; not named yet.
-    s32 _193e0;
+    // Countdown that delays killing the ELink event until it reaches two.
+    s32 mEventKillDelay;
 
 private:
     u8 _193e4[0x2a750 - 0x193e4];
