@@ -21,10 +21,6 @@ public:
 
     void init(sead::Heap* heap);
 
-private:
-    FxMgrResourceLoadTmp* findResourceLoadTmp(const sead::SafeString& name);
-    void loadFxPresets(sead::Heap* heap);
-
     aal::FxReverbI3DL2* mReverb0;                              // 0x08
     aal::FxReverbI3DL2* mReverb1;                              // 0x10
     aal::FxReverbI3DL2ExpParamSetter* mReverbParamSetter;      // 0x18
@@ -53,6 +49,10 @@ private:
     f32 _c8;                                                   // 0xc8
     f32 _cc;                                                   // 0xcc
     u8 _d0;                                                    // 0xd0
+
+private:
+    FxMgrResourceLoadTmp* findResourceLoadTmp(const sead::SafeString& name);
+    void loadFxPresets(sead::Heap* heap);
 };
 KSYS_CHECK_SIZE_NX150(FxMgr, 0xd8);
 

@@ -9,14 +9,18 @@ class Heap;
 
 namespace ksys::snd {
 
-/// Manages the sound software reverb areas: keeps a list of the registered areas and applies
-/// their settings to the reverb FX. The implementation is not decompiled yet.
+class SoundReverbArea;
+
+/// Manages the registered sound reverb areas of the sound system.
 class SoundReverbAreaMgr {
 public:
     SoundReverbAreaMgr();
     virtual ~SoundReverbAreaMgr();
 
     void init(sead::Heap* heap);
+
+    void addArea(SoundReverbArea* area);
+    void removeArea(SoundReverbArea* area);
 
 private:
     u8 _08[0x90];  // 0x08
