@@ -49062,7 +49062,7 @@ Address,Quality,Size,Name
 0x00000071007b66c0,U,000076,BaseProcInvoker::clone
 0x00000071007b670c,U,000004,_ZN4ksys3frm5StateIN5uking9GameSceneEED0Ev
 0x00000071007b6710,U,000040,
-0x00000071007b6738,U,000008,ksys::frm::StateBase::getName
+0x00000071007b6738,O,000008,_ZNK4ksys3frm9StateBase7getNameEv
 0x00000071007b6740,U,000024,
 0x00000071007b6758,U,000024,
 0x00000071007b6770,U,000024,
@@ -89430,7 +89430,7 @@ Address,Quality,Size,Name
 0x00000071010bfd98,O,000008,_ZN4ksys15MessageReceiver5getIdEv
 0x00000071010bfda0,O,000008,_ZN4ksys15MessageReceiver7receiveERKNS_7MessageE
 0x00000071010bfda8,O,000004,_ZN4ksys15MessageReceiver7receiveERKNS_10MessageAckE
-0x00000071010bfdac,U,000044,ksys::frm::StateMachineImpl::ctor
+0x00000071010bfdac,O,000044,_ZN4ksys3frm16StateMachineImplC1EPNS0_16StateFactoryBaseEPNS0_9StateBaseE
 0x00000071010bfdd8,U,000064,StateMachine::getState
 0x00000071010bfe18,U,000076,StateMachine::run
 0x00000071010bfe64,U,000080,
