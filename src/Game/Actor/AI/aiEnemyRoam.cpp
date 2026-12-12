@@ -17,8 +17,8 @@ void EnemyRoam::enter_(ksys::act::ai::InlineParamPack* params) {
     changeChild("徘徊待機");
 }
 
-// NON_MATCHING: the navmesh type's low 16 bits are read more narrowly than in the original, and
-// the roam position local is assigned a different stack slot. Both differences are codegen-only.
+// NON_MATCHING: the roam position local and the parameter pack are assigned different stack
+// slots than in the original. This is codegen-only.
 void EnemyRoam::calc_() {
     ksys::act::ai::ActionBase* child = getCurrentChild();
     if (!child->isFinished() && !child->isFailed())
@@ -34,7 +34,7 @@ void EnemyRoam::calc_() {
         }
 
         if (ksys::phys::NavMeshCharacter* nav_mesh = getActor()->m45()) {
-            if ((nav_mesh->getNavMeshType() & 0xffff) != 0x17) {
+            if ((nav_mesh->getNavMeshInfo() & 0xffff) != 0x17) {
                 sead::Vector3f target_pos;
                 if (calcRoamPos(&target_pos)) {
                     ksys::act::ai::InlineParamPack pack;
@@ -46,7 +46,7 @@ void EnemyRoam::calc_() {
         }
     } else {
         if (ksys::phys::NavMeshCharacter* nav_mesh = getActor()->m45()) {
-            if ((nav_mesh->getNavMeshType() & 0xffff) != 0x17) {
+            if ((nav_mesh->getNavMeshInfo() & 0xffff) != 0x17) {
                 sead::Vector3f target_pos;
                 if (calcRoamPos(&target_pos)) {
                     ksys::act::ai::InlineParamPack pack;

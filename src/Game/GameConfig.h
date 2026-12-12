@@ -16,10 +16,21 @@ public:
     virtual ~GameConfig();
 
     void initStubbed();
-    bool returnTrue();
-    const sead::SafeString& getSettingFilePath() const;
-    const sead::SafeString& getConfigFilePath() const;
-    const sead::SafeString& getSystemConfigFilePath() const;
+
+    virtual const sead::SafeString& getSettingFilePath() const;
+    virtual const sead::SafeString& getConfigFilePath() const;
+    virtual const sead::SafeString& getSystemConfigFilePath() const;
+    virtual bool returnTrue();
+
+    // Paths of the configuration files, set up once at startup.
+    struct ConfigFilePaths {
+        u32 _0;                                 // 0x00
+        u32 _4;                                 // 0x04
+        sead::SafeString settingFilePath;       // 0x08
+        sead::SafeString configFilePath;        // 0x18
+        sead::SafeString systemConfigFilePath;  // 0x28
+    };
+    KSYS_CHECK_SIZE_NX150(ConfigFilePaths, 0x38);
 
 private:
     u32 _6c0 = 0;

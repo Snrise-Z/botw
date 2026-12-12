@@ -255,7 +255,7 @@ bool LayoutResourceMgr::loadArcResource(Archive& archive, const char* name) {
             auto* arc_resource = reinterpret_cast<ArcResource*>(archive.mResourceStorage);
             arc_resource->init(mArcResourceMgr, name, resource->getRawData(), archive.mHandle);
             archive.mResource = arc_resource;
-            mArcResourceMgr->addArchive(archive.getResource());
+            mArcResourceMgr->addArchiveToList(archive.getResource());
         }
     }
     return true;

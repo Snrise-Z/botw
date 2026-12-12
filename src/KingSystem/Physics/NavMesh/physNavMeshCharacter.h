@@ -21,7 +21,8 @@ public:
         return state;
     }
 
-    u32 getNavMeshType() const { return mNavMeshType; }
+    /// The low 16 bits hold the id of the nav mesh data queried for the current ground.
+    u32 getNavMeshInfo() const { return mNavMeshInfo; }
 
 private:
     // TODO: name the remaining fields once NavMeshCharacter is decompiled.
@@ -32,8 +33,7 @@ private:
     u8 _254[0x40];                      // 0x254
     u8 mState;                          // 0x294
     u8 _295[0xf];                       // 0x295
-    // Meaning unclear; the low 16 bits default to 0x17.
-    u32 mNavMeshType;  // 0x2a4
+    volatile u32 mNavMeshInfo;          // 0x2a4
 };
 
 }  // namespace ksys::phys
