@@ -4,6 +4,8 @@ target_sources(uking PRIVATE
     CalcPlacementMgrJob1.cpp
     CalcPlacementMgrJob1.h
     GameToolBase.cpp
+    StatisticsMgr.cpp
+    StatisticsMgr.h
     UI/ArcResource.h
     UI/ArcResourceMgr.cpp
     UI/ArcResourceMgr.h

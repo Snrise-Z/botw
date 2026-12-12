@@ -112,7 +112,7 @@ float TempMgr::calcTemperature() {
         WeatherType weather = Manager::instance()->getWeatherMgr()->getWeather();
         WeatherType weather2 = Manager::instance()->getWeatherMgr()->getWeather2();
 
-        float current_weather_rate = Manager::instance()->getWeatherMgr()->_24;
+        float current_weather_rate = Manager::instance()->getWeatherMgr()->mWeatherStrength;
         float start_temp = getWeatherTemperatureOffset(weather);
         float end_temp = getWeatherTemperatureOffset(weather2);
 
@@ -165,7 +165,7 @@ void TempMgr::calcType2_() {
     float bloom_intensity = 1.0f;
     bool weather_influence_active = false;
 
-    const float weather_blend = manager->getWeatherMgr()->_24;
+    const float weather_blend = manager->getWeatherMgr()->mWeatherStrength;
     if (weather_blend >= 0.9f) {
         switch (weather) {
         case WeatherType::Cloudy:
