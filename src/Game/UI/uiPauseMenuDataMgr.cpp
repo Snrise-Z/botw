@@ -5,6 +5,7 @@
 #include <math/seadMathCalcCommon.h>
 #include <prim/seadScopedLock.h>
 #include "Game/Actor/Player/actPlayerBase.h"
+#include "Game/Actor/Player/actPlayerCarryBoxMgr.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/actPlayerCreateMgr.h"
 #include "Game/Actor/actPlayerCreateUtils.h"
@@ -3196,6 +3197,46 @@ const sead::SafeString* PauseMenuDataMgr::unequipItemAtTabSlot(s32 tab, s32 slot
     return nullptr;
 }
 
+// NON_MATCHING: only instruction scheduling and register allocation differ; clang keeps the item
+// count guard at the loop latch instead of the loop head and materialises the post-increment in an
+// extra move. The behaviour is identical and the function is the same size.
+s32 PauseMenuDataMgr::getWeaponItemsOfType(sead::SafeArray<PouchItem*, NumSwordsMax>* items,
+                                           PouchItemType type) {
+    if (!items)
+        return 0;
+
+    items->fill(nullptr);
+
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    s32 count = 0;
+    auto* item = getItems().nth(0);
+    if (type == PouchItemType::Arrow) {
+        for (; item; item = getItems().next(item)) {
+            if (count >= NumSwordsMax)
+                break;
+            if (item->getType() > PouchItemType::Shield)
+                break;
+            if (item->getType() != type)
+                continue;
+            (*items)[count++] = item;
+        }
+    } else {
+        for (; item; item = getItems().next(item)) {
+            if (count >= NumSwordsMax)
+                break;
+            if (item->getType() > PouchItemType::Shield)
+                break;
+            if (item->getType() != type)
+                continue;
+            if (isMasterSwordItem(*item) && item->getValue() < 1)
+                continue;
+            (*items)[count++] = item;
+        }
+    }
+    return count;
+}
+
 const PouchItem* PauseMenuDataMgr::getItemByIndex(PouchItemType type, int index) const {
     const auto& list = getItems();
     PouchItem* item = nullptr;
@@ -3384,6 +3425,41 @@ int PauseMenuDataMgr::countArmors(const sead::SafeString& lowest_rank_armor_name
         armor_name = ksys::act::getArmorNextRankName(info, armor_name.cstr());
     }
     return count;
+}
+
+bool PauseMenuDataMgr::hasUpgradableArmor(s32 max_level) {
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    auto* info = ksys::act::InfoData::instance();
+    if (!info)
+        return false;
+
+    auto* head = getItemHeadp(PouchCategory::Armor);
+    if (!head)
+        return false;
+
+    auto* first = *head;
+    if (!first)
+        return false;
+
+    sead::FixedSafeString<64> next_rank_name;
+    al::ByamlIter iter;
+    for (auto* item = first; item && item->getType() <= PouchItemType::ArmorLower;
+         item = nextItem(item)) {
+        if (!info->getActorIter(&iter, item->getName().cstr()))
+            continue;
+
+        next_rank_name = ksys::act::getArmorNextRankName(iter);
+        if (next_rank_name.isEmpty())
+            continue;
+
+        if (ksys::act::getArmorStarNum(iter) >= max_level)
+            continue;
+
+        if (hasMaterialsForRecipe(next_rank_name))
+            return true;
+    }
+    return false;
 }
 
 void PauseMenuDataMgr::addNonDefaultItem(const sead::SafeString& name, int value,
@@ -3579,8 +3655,108 @@ void PauseMenuDataMgr::unequip(PouchItem* item) {
 // FIXME: types
 bool PauseMenuDataMgr::useItemFromRecipeAndSave(void* unk, int multiplier, PouchItem* item) {
     auto lock = sead::makeScopedLock(mCritSection);
-    useItemFromRecipe(&mItemLists, unk, multiplier, item);
+    useItemFromRecipe(&mItemLists, reinterpret_cast<ksys::act::InfoData::RecipeInfo::Item*>(unk),
+                      multiplier, item);
     saveToGameData(getItems());
+    return true;
+}
+
+// NON_MATCHING: only instruction scheduling and register allocation differ. clang keeps the three
+// recipe counts in general registers instead of stack slots, computes the recipe name addresses
+// once, and if-converts the non-stackable item comparison; the behaviour is identical.
+bool PauseMenuDataMgr::useItemFromRecipe(Lists* lists,
+                                         ksys::act::InfoData::RecipeInfo::Item* recipe,
+                                         int multiplier, PouchItem* item) {
+    PouchItem* first = getItemHead(PouchCategory::Bow);
+    if (!first)
+        first = getItemHead(PouchCategory::Armor);
+    if (!first)
+        first = getItemHead(PouchCategory::Material);
+    if (!first)
+        first = getItemHead(PouchCategory::Food);
+
+    s32 counts[3];
+    counts[0] = recipe[0].num * multiplier;
+    counts[1] = recipe[1].num * multiplier;
+    counts[2] = recipe[2].num * multiplier;
+
+    PouchItem* to_remove = nullptr;
+    for (auto* cur = first; cur; cur = lists->list1.next(cur)) {
+        if (to_remove) {
+            ksys::PlayReportMgr::instance()->reportDebug("PouchUseFromRecipe",
+                                                         to_remove->getName());
+            destroyAndRecycleItem(*lists, to_remove);
+            to_remove = nullptr;
+        }
+
+        if (counts[0] < 1 && counts[1] < 1 && counts[2] < 1)
+            break;
+
+        if (!(cur->getType() == PouchItemType::Arrow || cur->getType() >= PouchItemType::ArmorHead))
+            continue;
+
+        const auto deduct = [&](s32& count) {
+            const s32 remaining = cur->getValue() - count;
+            cur->mValue = remaining;
+            count = -remaining;
+            if (remaining <= 0)
+                to_remove = cur;
+        };
+
+        if (item) {
+            if (counts[0] >= 1 && cur->getName() == recipe[0].name) {
+                if (ksys::act::InfoData::instance()->hasTag(cur->getName().cstr(),
+                                                            ksys::act::tags::CanStack))
+                    deduct(counts[0]);
+                else if (cur == item) {
+                    --counts[0];
+                    to_remove = cur;
+                }
+            } else if (counts[1] >= 1 && cur->getName() == recipe[1].name) {
+                if (ksys::act::InfoData::instance()->hasTag(cur->getName().cstr(),
+                                                            ksys::act::tags::CanStack))
+                    deduct(counts[1]);
+            } else if (counts[2] >= 1 && cur->getName() == recipe[2].name) {
+                if (ksys::act::InfoData::instance()->hasTag(cur->getName().cstr(),
+                                                            ksys::act::tags::CanStack))
+                    deduct(counts[2]);
+            }
+        } else {
+            if (counts[0] >= 1 && cur->getName() == recipe[0].name) {
+                if (ksys::act::InfoData::instance()->hasTag(cur->getName().cstr(),
+                                                            ksys::act::tags::CanStack))
+                    deduct(counts[0]);
+                else {
+                    --counts[0];
+                    to_remove = cur;
+                }
+            } else if (counts[1] >= 1 && cur->getName() == recipe[1].name) {
+                if (ksys::act::InfoData::instance()->hasTag(cur->getName().cstr(),
+                                                            ksys::act::tags::CanStack))
+                    deduct(counts[1]);
+                else {
+                    --counts[1];
+                    to_remove = cur;
+                }
+            } else if (counts[2] >= 1 && cur->getName() == recipe[2].name) {
+                if (ksys::act::InfoData::instance()->hasTag(cur->getName().cstr(),
+                                                            ksys::act::tags::CanStack))
+                    deduct(counts[2]);
+                else {
+                    --counts[2];
+                    to_remove = cur;
+                }
+            }
+        }
+    }
+
+    if (to_remove) {
+        ksys::PlayReportMgr::instance()->reportDebug("PouchUseFromRecipe", to_remove->getName());
+        destroyAndRecycleItem(*lists, to_remove);
+    }
+
+    updateInventoryInfo(lists->list1);
+    updateListHeads();
     return true;
 }
 
@@ -3593,6 +3769,37 @@ bool PauseMenuDataMgr::useRecipeMaterialsOfItem(const sead::SafeString& name, in
     useItemFromRecipe(&mItemLists, materials, multiplier, item);
     saveToGameData(getItems());
     return true;
+}
+
+void PauseMenuDataMgr::spawnActorsForHeldItems() {
+    for (s32 i = 0; i < NumGrabbableItems; ++i) {
+        auto& info = mGrabbedItems[i];
+        if (!info.item || info._8)
+            continue;
+
+        spawnDroppedInventoryItem(info.item->getName().cstr(),
+                                  ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), -1,
+                                  SleepAfterInit::No, nullptr, SpawnViaCarryBox::Yes, 0.8, -0.8);
+        info._8 = true;
+    }
+}
+
+void PauseMenuDataMgr::unholdGrabbedItems() {
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    for (s32 i = 0; i < NumGrabbableItems; ++i) {
+        auto& info = mGrabbedItems[i];
+        if (info.item && ksys::act::InfoData::instance()->hasTag(info.item->getName().cstr(),
+                                                                 ksys::act::tags::CanStack))
+            info.item->mValue += 1;
+
+        info.item = nullptr;
+        info._8 = false;
+        info._9 = false;
+    }
+
+    if (PlayerCarryBoxMgr::instance())
+        PlayerCarryBoxMgr::instance()->handleCarryBoxEventMaybe(7, nullptr);
 }
 
 void PauseMenuDataMgr::grabbedItemStuff(PouchItem* item) {
