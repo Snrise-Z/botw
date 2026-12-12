@@ -54,6 +54,7 @@ target_sources(uking PRIVATE
     actActorEditorNode.h
     actActorHeapUtil.cpp
     actActorHeapUtil.h
+    actActorInitArg.h
     actActorLimiter.cpp
     actActorLimiter.h
     actActorLinkConstDataAccess.cpp

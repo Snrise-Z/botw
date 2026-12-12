@@ -14,13 +14,18 @@ class MubinIter;
 class Object;
 }  // namespace ksys::map
 
+namespace ksys::phys {
+class StaticCompoundRigidBodyGroup;
+}  // namespace ksys::phys
+
 namespace ksys::act {
 
 class Actor;
-struct ActorCreateArg;
 class BaseProc;
 struct BaseProcCreateArg;
 class BaseProcHandle;
+
+using ActorCreateArg = BaseProcCreateArg;
 
 class IActorFactory {
 public:
@@ -63,6 +68,8 @@ public:
     static void setCreatePriorityState1(InstParamPack& pack, BaseProc* proc);
     static void setCreatePriorityState2(InstParamPack& pack, BaseProc* proc);
 
+    static phys::StaticCompoundRigidBodyGroup* getFieldBodyGroup(map::Object* object);
+
 private:
     bool requestCreateActor_(const char* actor_class, const char* name, sead::Heap* heap,
                              map::MubinIter* mubin_iter, map::Object* map_object,
@@ -91,5 +98,8 @@ private:
     IActorFactory* mActorFactory;
 };
 KSYS_CHECK_SIZE_NX150(ActorCreator, 0xf0);
+
+void parseActorParams(const map::MubinIter& iter, Actor* actor, InstParamPack::Buffer* params,
+                      sead::SafeString* name, u32* flags, f32 scale);
 
 }  // namespace ksys::act

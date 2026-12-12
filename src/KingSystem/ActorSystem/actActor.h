@@ -10,6 +10,7 @@
 #include <thread/seadAtomic.h>
 #include <xlink2/xlink2Handle.h>
 #include "KingSystem/ActorSystem/actActorEditorNode.h"
+#include "KingSystem/ActorSystem/actActorInitArg.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actPhysicsConstraints.h"
@@ -198,6 +199,10 @@ public:
     void setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f* vel,
                        const sead::Vector3f* ang_vel, const sead::Vector3f* scale,
                        bool is_life_infinite, int i, int life) const;
+
+    void setMtxAndScale(const u32& hash_id, const sead::Matrix34f& mtx, const sead::Vector3f& scale,
+                        phys::StaticCompoundRigidBodyGroup* const& field_body_group);
+    bool postCreateInit(ActorInitArg& arg, sead::Heap* heap, s32 reason);
 
     // FIXME: figure out return types, parameters and names
     virtual s32 getMaxLife();

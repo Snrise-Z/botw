@@ -19,6 +19,10 @@ class StaticCompound;
 class StaticCompoundRigidBodyGroup;
 }  // namespace ksys::phys
 
+namespace ksys::act {
+class ActorCreator;
+}  // namespace ksys::act
+
 namespace ksys::map {
 
 class Object;
@@ -28,6 +32,7 @@ class PlacementActors;
 
 class PlacementMap {
     friend class PlacementMapMgr;
+    friend class ksys::act::ActorCreator;
 
     struct HkscRes {
     public:

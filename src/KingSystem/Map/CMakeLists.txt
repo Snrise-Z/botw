@@ -10,6 +10,7 @@ target_sources(uking PRIVATE
   mapDebug.h
   mapLazyTraverseList.cpp
   mapLazyTraverseList.h
+  mapLinkTag.h
   mapMubinIter.cpp
   mapMubinIter.h
   mapObject.cpp
