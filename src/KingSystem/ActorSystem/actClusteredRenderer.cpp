@@ -3,10 +3,13 @@
 #include <cmath>
 #include <cstring>
 
+#include <gsys/gsysModel.h>
 #include <math/seadMathCalcCommon.h>
 #include <prim/seadEndian.h>
 #include <prim/seadMemUtil.h>
+#include <prim/seadScopedLock.h>
 #include <resource/seadResource.h>
+#include <thread/seadThreadUtil.h>
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Resource/resLoadRequest.h"
@@ -255,6 +258,71 @@ u32 ClusteredRenderer::load(Cluster* cluster, res::Handle* handle, u32 id) {
     if (!cluster->status.compareExchange(4, 5))
         return 1;
     return 0;
+}
+
+ClusteredRenderer::~ClusteredRenderer() = default;
+
+// NON_MATCHING: codegen only. The original emits one memset over the whole member area before
+// running the member constructors and then writes the few non-zero members; this build instead
+// zero-initialises the members with individual stores and two smaller block fills and orders a
+// few of the stores differently. The same fields are set to the same values.
+ClusteredRenderer::ClusteredRenderer() {
+    mGPUMemAddr.invalidate();
+
+    mDelegate = sead::Delegate1<ClusteredRenderer, ksys::act::Actor*>(
+        this, &ClusteredRenderer::onActorUpdate);
+
+    _c68 = 0x58000000180000;
+    _c70 = 0x41f0000000000002;
+    mFlags = 0x100000;
+}
+
+// NON_MATCHING: codegen only. The original and this build perform the same operations in the
+// same order, but instruction scheduling, stack slot assignment and the loop form differ (the
+// original re-reads the cluster data each iteration and keeps a redundant conditional selection
+// that this build folds into a multiply-add).
+void ClusteredRenderer::startThread() {
+    if (!(mFlags & 0x40000000))
+        return;
+
+    mDrawDelay = 3;
+    mFlags |= 0x80000;
+
+    mThread = new (mThreadHeap, std::nothrow)
+        sead::DelegateThread("act::ClusteredRenderer", &mLoadDelegate, mThreadHeap,
+                             sead::ThreadUtil::ConvertPrioritySeadToPlatform(mThreadPriority),
+                             sead::MessageQueue::BlockType::Blocking, 0x7fffffff, 0x100000, 1);
+
+    mFlags &= ~0x40000000;
+
+    sead::CoreIdMask mask{sead::CoreId::cSub1};
+    mThread->setAffinity(mask);
+    mThread->start();
+
+    if (mQueueCountA != mQueueCountB || mQueueCountC != mQueueCountD ||
+        mQueueCountE != mQueueCountF) {
+        mThread->sendMessage(1, sead::MessageQueue::BlockType::NonBlocking);
+    }
+
+    {
+        const auto lock = sead::makeScopedLock(mCS2);
+        if (mClusterData->numInstances > 0) {
+            initCluster(mClusterData->instances);
+            for (u32 i = 1; i < mClusterData->numInstances; ++i)
+                initCluster(mClusterData->instances + i);
+        }
+    }
+}
+
+void ClusteredRenderer::requestDraw() {
+    if ((mFlags & 0x22) == 0x22) {
+        if (mDrawDelay <= 0)
+            mModel->requestDraw();
+        else
+            --mDrawDelay;
+    }
+
+    mCounterC3c = mCounterC38;
 }
 
 }  // namespace ksys::act

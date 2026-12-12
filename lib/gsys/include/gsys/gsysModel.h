@@ -15,6 +15,7 @@ namespace gsys {
 class IModelAccesssHandle;
 class ModelBone;
 class ModelUnit;
+struct BoneAccessKey;
 
 class ModelInfo {
 public:
@@ -49,6 +50,8 @@ public:
     void add_(IModelAccesssHandle* handle) const;
     void remove_(IModelAccesssHandle* handle) const;
     sead::CriticalSection& getCS() const { return mCS; }
+
+    void requestDraw();
 
 private:
     sead::Buffer<ModelInfo> mUnitPool;
