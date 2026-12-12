@@ -25,6 +25,8 @@ public:
     ~LocationalLightRig() override;
 
     void initialize(int, sead::Heap*) override;
+
+    // HostIO hooks; not decompiled yet.
     virtual void genMessage(sead::hostio::Context* context);
     virtual void listenPropertyEvent(const sead::hostio::PropertyEvent* event);
 
