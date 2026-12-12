@@ -79704,10 +79704,10 @@ Address,Quality,Size,Name
 0x0000007100e8d630,U,000008,
 0x0000007100e8d638,U,000248,uking::AutoPlacementInfo::loadMapStatic
 0x0000007100e8d730,U,000284,uking::AutoPlacementInfo::parseMapStaticByaml
-0x0000007100e8d84c,U,000312,uking::MapStaticLoadMgr::loadStaticFiles
-0x0000007100e8d984,U,000788,uking::MapStaticLoadMgr::requestStaticMubinLoads
+0x0000007100e8d84c,O,000312,_ZN5uking16MapStaticLoadMgr15loadStaticFilesEPKN4sead14SafeStringBaseIcEEiPNS1_4HeapEPFvvES9_
+0x0000007100e8d984,O,000788,_ZN5uking16MapStaticLoadMgr23requestStaticMubinLoadsEv
 0x0000007100e8dc98,U,000016,
-0x0000007100e8dca8,U,000316,uking::MapStaticLoadMgr::getMapStaticMubin
+0x0000007100e8dca8,O,000316,_ZN5uking16MapStaticLoadMgr17getMapStaticMubinERKN4sead14SafeStringBaseIcEE
 0x0000007100e8dde4,U,000100,uking::act::MapConst::ctor
 0x0000007100e8de48,U,000032,uking::act::MapConst::dtor
 0x0000007100e8de68,U,000040,uking::act::MapConst::dtor_thunk180
