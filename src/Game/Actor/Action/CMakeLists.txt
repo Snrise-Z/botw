@@ -1953,6 +1953,7 @@ target_sources(uking PRIVATE
   actionMarkPosition.h
   actionMarkPositionFromGameData.cpp
   actionMarkPositionFromGameData.h
+  actionMessageReceiverBroadCastUnregister.h
   actionMessageReceiverFortressChatBreakOff.cpp
   actionMessageReceiverFortressChatBreakOff.h
   actionMessageReceiverFortressChatReply.cpp
