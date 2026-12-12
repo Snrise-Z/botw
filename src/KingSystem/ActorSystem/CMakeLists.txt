@@ -1,9 +1,15 @@
 target_sources(uking PRIVATE
+    actPreActorPool.cpp
+    actPreActorPool.h
+    actSchedule.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
     AS/ASList.h
     AS/ASList.cpp
     AS/asSequence.h
+    Attention/actAttCheck.h
+    Attention/actAttClient.cpp
+    Attention/actAttClient.h
     Attention/actAttention.cpp
     Attention/actAttention.h
     Awareness/actAwareness.cpp
