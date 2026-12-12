@@ -3,6 +3,11 @@
 
 namespace ksys::act {
 
+DamageCallback::~DamageCallback() {
+    if (mDamageManager)
+        mDamageManager->removeDamageCallback(this);
+}
+
 void IDamageManager::addDamageCallback(s32 eventId, DamageCallback* callback) {
     if (mCallbacks.isBufferReady() && !callback->mDamageManager) {
         DamageCallback* next = mCallbacks[eventId];
