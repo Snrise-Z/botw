@@ -19,12 +19,16 @@ class AreaActor : public ksys::act::Actor {
 public:
     explicit AreaActor(const CreateArg& arg);
 
-    virtual ksys::phys::ContactLayer getContactLayer() const;
-    virtual void setUpContactLayers();
+    // Slot 64: overrides the base virtual that actActor.h currently calls Actor::initMaybe.
+    void initMaybe() override;
+
+    // New virtuals, in vtable order (slots 148-153).
     virtual void notifyAreaColLinkedActors();
-    virtual void m153();
+    virtual void setUpColBody();
     virtual void setUpMaterialMask();
-    virtual void onEnterCalcInit();
+    virtual void setUpContactLayers();
+    virtual ksys::phys::ContactLayer getContactLayer() const;
+    virtual void m153();
 
 protected:
     /* 0x840 */ ksys::phys::RigidBody* mRigidBody = nullptr;
@@ -34,10 +38,10 @@ protected:
     /* 0x868 */ sead::Vector3f mShapeScale{1, 1, 1};
     /* 0x878 */ void* _878 = nullptr;
     /* 0x880 */ void* _880 = nullptr;
-    /* 0x888 */ u8 _888 = 0;
-    /* 0x889 */ u8 _889 = 0x20;
-    /* 0x88a */ u8 _88a = 0x05;
-    /* 0x88b */ u8 _88b = 0x04;
+    /* 0x888 */ u8 _888 = 0x05;
+    /* 0x889 */ u8 _889 = 0x04;
+    /* 0x88a */ u8 _88a = 0x02;
+    /* 0x88b */ u8 _88b = 0x00;
     /* 0x88c */ u8 _88c = 0;
     /* 0x88d */ u8 _88d = 0;
 };
