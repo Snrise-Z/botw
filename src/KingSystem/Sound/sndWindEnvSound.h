@@ -14,6 +14,7 @@ public:
     virtual ~WindEnvSound();
 
 private:
+    /// Shared default parameters, also read back by the sound update code.
     struct DefaultParam {
         f32 mRotSpeedX;   // 0x00
         f32 mRotSpeedY;   // 0x04

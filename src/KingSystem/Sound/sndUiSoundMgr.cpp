@@ -22,7 +22,7 @@ bool UiSoundMgr::playSound(const sead::SafeString& name, xlink2::HandleSLink* ou
         *out = handle;
 
     xlink2::Event* event = handle.getEvent();
-    return event && event->getCreateId() == handle.getCreateId();
+    return event && event->getCreateId() == static_cast<u32>(handle.getCreateId());
 }
 
 }  // namespace ksys::snd
