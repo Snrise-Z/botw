@@ -3,12 +3,14 @@ add_subdirectory(Amiibo)
 add_subdirectory(AOC)
 add_subdirectory(AutoPlacement)
 add_subdirectory(Cooking)
+add_subdirectory(Framework)
 add_subdirectory(Save)
 add_subdirectory(Scene)
 add_subdirectory(Sound)
 add_subdirectory(UI)
 
 target_sources(uking PRIVATE
+  EventMgrMiniGame.h
   gameItemUtils.cpp
   gameItemUtils.h
   gamePlayReport.cpp
@@ -27,6 +29,8 @@ target_sources(uking PRIVATE
   GameConfig.h
   NXArgs.cpp
   NXArgs.h
+  PosTrackerUploader.cpp
+  PosTrackerUploader.h
   Root2.cpp
   Root2.h
   RadarMgr.cpp
@@ -39,8 +43,6 @@ target_sources(uking PRIVATE
   OnUiActorMgr.h
   PlayerResetPosMgr.cpp
   PlayerResetPosMgr.h
-  PosTrackerUploader.cpp
-  PosTrackerUploader.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )
