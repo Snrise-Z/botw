@@ -27,6 +27,8 @@ class PlacementMapMgr;
 class PlacementActors;
 
 class PlacementMap {
+    friend class PlacementMapMgr;
+
     struct HkscRes {
     public:
         enum class Status : int {

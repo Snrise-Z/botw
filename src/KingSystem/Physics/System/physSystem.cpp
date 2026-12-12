@@ -1,6 +1,7 @@
 #include "KingSystem/Physics/System/physSystem.h"
 #include <heap/seadHeap.h>
 #include <thread/seadThread.h>
+#include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/Physics/Cloth/physClothResource.h"
 #include "KingSystem/Physics/Ragdoll/physRagdollControllerKeyList.h"
 #include "KingSystem/Physics/Ragdoll/physRagdollResource.h"
@@ -34,6 +35,15 @@ System::System() = default;
 
 bool System::isPaused() const {
     return mPaused;
+}
+
+void System::setPauseState(bool state) {
+    mPaused = state;
+}
+
+void System::calc() {
+    mPhysicsTempDefaultHeap->freeAll();
+    mPhysicsTempDefaultHeap->mFlag.changeBit(sead::Heap::Flag::cDisposing, true);
 }
 
 hkpWorld* System::getHavokWorld(ContactLayerType type) const {
@@ -202,6 +212,47 @@ RagdollControllerKeyList* System::getRagdollCtrlKeyList() const {
     if (!mSystemData)
         return nullptr;
     return mSystemData->getRagdollCtrlKeyList();
+}
+
+void System::setRigidBodyDividedMeshShapeMgr(RigidBodyDividedMeshShapeMgr* mgr) {
+    mRigidBodyDividedMeshShapeMgr = mgr;
+}
+
+void System::setSensorContactListenerDisableContactPointInfoNotifications(bool value) {
+    mContactListeners.unsafeAt(1)->setDisableContactPointInfoNotifications(value);
+}
+
+void System::setEntityContactListenerField90(bool value) {
+    mContactListeners.unsafeAt(0)->setField90(value);
+}
+
+bool System::getEntityContactListenerField90() const {
+    return mContactListeners.unsafeAt(0)->getField90();
+}
+
+void System::setEntityContactListenerField91(bool value) {
+    mContactListeners.unsafeAt(0)->setField91(value);
+}
+
+bool System::getEntityContactListenerField91() const {
+    return mContactListeners.unsafeAt(0)->getField91();
+}
+
+bool System::isActorSystemIdle() const {
+    const bool is_idle = mIsUpdatingPhysics ? true : mCalcPaused;
+    const auto* mgr = act::BaseProcMgr::instance();
+    if (!mgr)
+        return true;
+    return is_idle | (mgr->getStatus() != act::BaseProcMgr::Status::ProcessingActorJobs);
+}
+
+void System::removeRigidBodyFromContactSystem(RigidBody* body) {
+    const auto type = getContactLayerType(body->getContactLayer());
+    if (mPaused)
+        mContactMgr->removeContactPointsWithBody(body);
+    mContactListeners[static_cast<s32>(type)]->unregisterCollisionWithBody(body);
+    mContactMgr->removeCollisionEntriesWithBody(body);
+    mContactMgr->removeImpulseEntriesWithBody(body);
 }
 
 bool System::isHavokMainHeapOom() const {
