@@ -225,6 +225,8 @@ public:
                                                    // a different parameter type
 
 private:
+    friend class WeatherMgr;
+
     enum class WorldInfoLoadStatus : u8 {
         NotLoaded,
         Loaded,
