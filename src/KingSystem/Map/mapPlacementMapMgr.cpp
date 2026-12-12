@@ -7,6 +7,9 @@
 #include "KingSystem/AOC/aocManager.h"
 #include "KingSystem/ActorSystem/actFarActorMerge.h"
 #include "KingSystem/Graphics/gfxForestRenderer.h"
+#include "KingSystem/Graphics/gfxForestRendererFileEntry.h"
+#include "KingSystem/Graphics/gfxForestRendererFileHeader.h"
+#include "KingSystem/Graphics/gfxForestRendererFileItem.h"
 #include "KingSystem/Map/mapPlacementActors.h"
 #include "KingSystem/Map/mapPlacementMap.h"
 #include "KingSystem/Map/mapProperties.h"
@@ -52,28 +55,26 @@ void loadForestRendererFile(sead::Heap* heap, const sead::SafeString& mubin_path
     if (header->endian != 1) {
         header->endian = sead::Endian::swapU32(header->endian);
         header->data_size = sead::Endian::swapU32(header->data_size);
-        auto* word = reinterpret_cast<u32*>(reinterpret_cast<u8*>(header) + 0x10);
-        auto* end =
-            reinterpret_cast<u32*>(reinterpret_cast<u8*>(header) + 0x10 + header->data_size);
+        u32* word = &header->_10;
+        u32* end = word + header->data_size / sizeof(u32);
         for (; word < end; ++word)
             *word = sead::Endian::swapU32(*word);
     }
 
     if (header->num_entries != 0) {
-        auto* entry = reinterpret_cast<u8*>(header) + 0x20;
+        auto* entry = reinterpret_cast<gfx::ForestRendererFileEntry*>(header + 1);
         for (u32 i = 0; i < header->num_entries; ++i) {
-            auto* entry_data = reinterpret_cast<gfx::ForestRendererFileEntry*>(entry);
-
             const char* name_table = nullptr;
             if (header->name_table_offset != 0)
                 name_table = reinterpret_cast<const char*>(header) + header->name_table_offset;
-            const char* name = name_table + entry_data->name_offset;
+            const char* name = name_table + entry->name_offset;
 
-            auto* item = reinterpret_cast<gfx::ForestRendererFileItem*>(entry + 0x10);
-            for (u32 j = 0; j < entry_data->num_items; ++j, ++item)
+            auto* item = reinterpret_cast<gfx::ForestRendererFileItem*>(entry + 1);
+            for (u32 j = 0; j < entry->num_items; ++j, ++item)
                 callback(sead::SafeString(name), item->pos_a, item->pos_b, item->distance);
 
-            entry += entry_data->size + 0x10;
+            entry = reinterpret_cast<gfx::ForestRendererFileEntry*>(
+                reinterpret_cast<u8*>(entry) + entry->size + sizeof(gfx::ForestRendererFileEntry));
         }
     }
 

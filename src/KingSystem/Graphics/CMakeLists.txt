@@ -8,6 +8,9 @@ target_sources(uking PRIVATE
   aglUniformBlock.h
   gfxForestRenderer.cpp
   gfxForestRenderer.h
+  gfxForestRendererFileEntry.h
+  gfxForestRendererFileHeader.h
+  gfxForestRendererFileItem.h
   gfxPrePassLightMgr.cpp
   gfxPrePassLightMgr.h
   gfxSystem.cpp
