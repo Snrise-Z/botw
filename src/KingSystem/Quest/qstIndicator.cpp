@@ -10,7 +10,8 @@ Indicator::~Indicator() {
 }
 
 // NON_MATCHING: Confusing control flow
-bool Indicator::init(al::ByamlIter* iter, sead::BufferedSafeString* out_message) {
+bool Indicator::init(al::ByamlIter* iter, sead::BufferedSafeString* out_message,
+                     [[maybe_unused]] const sead::SafeString& quest_name) {
     if (!iter->isValid()) {
         // Step (%s) is invalid data.
         out_message->format("ステップ(%s)は無効なデータです。", step->name);

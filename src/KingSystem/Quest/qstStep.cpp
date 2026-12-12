@@ -197,7 +197,7 @@ bool Step::initIndicator([[maybe_unused]] Quest* quest, sead::BufferedSafeString
         out_message->format("メモリ不足のため、光点情報を作成できませんでした。");
         return false;
     }
-    return indicator_info->init(iter, out_message);
+    return indicator_info->init(iter, out_message, quest->mName);
 }
 
 bool Step::sub_7100FDC2A4(al::ByamlIter* iter) {

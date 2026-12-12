@@ -28,7 +28,8 @@ struct Indicator {
     Indicator(Step* step, sead::Heap* heap);
     virtual ~Indicator();
 
-    bool init(al::ByamlIter* iter, sead::BufferedSafeString* out_message);
+    bool init(al::ByamlIter* iter, sead::BufferedSafeString* out_message,
+              const sead::SafeString& quest_name);
     void finalize();
 
     void acquireActors();
