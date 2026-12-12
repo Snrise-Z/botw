@@ -29,6 +29,8 @@ target_sources(uking PRIVATE
   evtEventResource.h
   evtEventSysActors.cpp
   evtEventSysActors.h
+  evtEventXlinkInfo.cpp
+  evtEventXlinkInfo.h
   evtInfoData.cpp
   evtInfoData.h
   evtManager.cpp

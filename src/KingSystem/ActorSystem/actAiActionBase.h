@@ -146,6 +146,9 @@ public:
 
     virtual ActionBase* getChild(s32 idx) const { return nullptr; }
 
+    void setFinished();
+    void setFailed();
+
 protected:
     enum class Flag : u8 {
         Finished = 1,
@@ -163,9 +166,6 @@ protected:
     bool isActorGoingBackToRootAi() const;
 
     void copyParams(InlineParamPack* dest, bool x) const;
-
-    void setFinished();
-    void setFailed();
 
     void setRootAiFlag(RootAiFlag flag) const;
     void resetRootAiFlag(RootAiFlag flag) const;

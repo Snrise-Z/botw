@@ -46,6 +46,9 @@ public:
 
     Event* getActiveEvent() const;
     bool hasActiveEvent() const;
+    // TODO: guessed name for the auto-named EventMgr::__auto4 (0x7100db19dc); decompilers should
+    // pick the canonical name.
+    bool isRunning() const;
 
     sead::Heap* getEventHeap() const { return mEventHeap; }
 
@@ -57,6 +60,9 @@ public:
     void decrementAliveEventFlowCount();
 
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
+
+    /// Returns the actor that started the active event, or the actor @a actor if it is a starter.
+    act::Actor* getStarterActor(act::Actor* actor = nullptr);
 
     uking::act::ICamera* getCamera() const { return mCamera; }
     bool isCameraSuspended() const { return mCameraSuspended; }
