@@ -21,17 +21,12 @@ MagneMgr::GrabState::GrabState()
     _1bc = 0.0f;
 }
 
+MagneMgr::MagneMgr() = default;
 MagneMgr::~MagneMgr() = default;
 
-MagneMgr* MagneMgr::sInstance = nullptr;
-MagneMgr::SingletonDisposer_* MagneMgr::SingletonDisposer_::sStaticDisposer = nullptr;
-
-MagneMgr::SingletonDisposer_::~SingletonDisposer_() {
-    if (this == sStaticDisposer) {
-        sStaticDisposer = nullptr;
-        sInstance->~MagneMgr();
-        sInstance = nullptr;
-    }
-}
+// NON_MATCHING: the macro-generated createInstance schedules the vector/ratio block differently:
+// the original zeroes it and re-stores part of it around the GrabState construction, while ours
+// emits each store once. All values are identical.
+SEAD_SINGLETON_DISPOSER_IMPL(MagneMgr)
 
 }  // namespace uking

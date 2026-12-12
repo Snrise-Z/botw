@@ -4,6 +4,7 @@ target_sources(uking PRIVATE
     actMessageReceiverGiveUpPosOnNavMesh.cpp
     actMessageReceiverGiveUpPosOnNavMesh.h
     actMessageReceiverLink.h
+    MessageReceiverMagneFollowRatio.h
     actMessageReceiverNoAvoidDanger.cpp
     actMessageReceiverNoAvoidDanger.h
     actMessageReceiverNoRoamReturn.cpp

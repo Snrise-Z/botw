@@ -27,6 +27,8 @@ target_sources(uking PRIVATE
   GearMgr.h
   MagneMgr.cpp
   MagneMgr.h
+  Screen.cpp
+  Screen.h
   GameConfig.cpp
   GameConfig.h
   NXArgs.cpp
