@@ -3,6 +3,10 @@ target_sources(uking PRIVATE
   frmBoundState.h
   frmCalcAwarenessJob.cpp
   frmCalcAwarenessJob.h
+  frmCalcFrameJob1.cpp
+  frmCalcFrameJob1.h
+  frmCalcFrameJob2.cpp
+  frmCalcFrameJob2.h
   frmController.h
   frmDebugStatusMgr.cpp
   frmDebugStatusMgr.h
