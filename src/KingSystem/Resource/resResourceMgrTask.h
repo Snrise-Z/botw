@@ -381,6 +381,7 @@ private:
     sead::ArchiveFileDevice mArchiveFileDev3{nullptr};  // TODO: rename
     sead::CriticalSection mCritSection2;                // TODO: rename
 
+    // TODO: only written, from RootTaskParam::_dc in prepare(); no decompiled code reads it yet.
     u32 _9c08d0 = 0;
     sead::ObjArray<sead::SafeString> mExtensions1;  // TODO: rename
     sead::ObjArray<sead::SafeString> mExtensions2;  // TODO: rename

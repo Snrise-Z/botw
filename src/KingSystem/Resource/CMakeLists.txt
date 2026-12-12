@@ -133,6 +133,7 @@ target_sources(uking PRIVATE
   resTextureHandleList.h
   resTextureHandleMgr.cpp
   resTextureHandleMgr.h
+  resUnitCallback.h
   resUnit.cpp
   resUnit.h
   resUnitPool.cpp

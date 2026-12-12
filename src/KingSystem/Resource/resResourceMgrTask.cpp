@@ -20,6 +20,7 @@
 #include "KingSystem/Resource/resSystem.h"
 #include "KingSystem/Resource/resTextureHandleList.h"
 #include "KingSystem/Resource/resTextureHandleMgr.h"
+#include "KingSystem/Resource/resUnitCallback.h"
 #include "KingSystem/System/OverlayArenaSystem.h"
 #include "KingSystem/Utils/HeapUtil.h"
 #include "KingSystem/Utils/SafeDelete.h"
@@ -114,9 +115,10 @@ extern "C" void _ZN4sead8TaskBase13adjustHeapAllEv(sead::TaskBase* self);
 
 // NON_MATCHING: the register allocation and the instruction scheduling differ throughout (many
 // values are held in different registers and the arena and heap setup is interleaved differently),
-// and the resource extension lists are copied from 8-byte elements instead of the original's
-// 16-byte elements because RootTaskParam is owned by another task and still models them as const
-// char*. The control flow and the exact sequence of calls are identical.
+// and two calls differ: the resource extension lists are sorted with sead::PtrArrayImpl::sort while
+// the original calls its own sead::PtrArray_SafeString::sort instantiation (same algorithm, the
+// symbol differs because our sead's ObjArray::sort is not implemented as a SafeString-specific
+// template). The control flow and the exact sequence of calls are identical.
 void ResourceMgrTask::prepare() {
     stubbedLogFunction();
 
@@ -259,13 +261,13 @@ void ResourceMgrTask::prepare() {
     mUnitAdjustHeapFn.setFunction(&callHeapAdjust);
     mUnitUnloadForSyncFn.fn.setFunction(&ResourceBinder::callE);
     mUnitUnloadForSyncFn.cb.setFunction(&memory::unload);
-    mUnitUnloadFn.fn.setFunction(&ResourceBinder::g);
+    mUnitUnloadFn.fn.setFunction(&ResourceBinder::callUnload);
     mUnitUnloadFn.cb.setFunction(&memory::clearCacheAndDeleteUnitAndUnload);
-    mUnitClearCacheForSyncFn.fn.setFunction(&ResourceBinder::callH);
+    mUnitClearCacheForSyncFn.fn.setFunction(&ResourceBinder::callClearCacheForSync);
     mUnitClearCacheForSyncFn.cb.setFunction(&memory::clearCache);
     mUnitClearCacheFn.fn.setFunction(&ResourceBinder::callClearCacheUnloadDestroyDev);
     mUnitClearCacheFn.cb.setFunction(&callUnitClearCache2);
-    mUnitDeleteFn.setFunction(&ResourceBinder::callResMgrTaskN);
+    mUnitDeleteFn.setFunction(&ResourceBinder::callDeleteUnit);
 
     mClearAllCachesFn.bind(this, &ResourceMgrTask::clearAllCachesInvoker);
     mClearCachesFn.bind(this, &ResourceMgrTask::doClearCaches);

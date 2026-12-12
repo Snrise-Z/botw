@@ -93712,13 +93712,13 @@ Address,Quality,Size,Name
 0x0000007101205f84,U,000008,ksys::res::callHeapAdjust
 0x0000007101205f8c,U,000004,ResourceBinder::callE
 0x0000007101205f90,U,000024,res::memory::unload
-0x0000007101205fa8,U,000008,ResourceBinder::g
+0x0000007101205fa8,U,000008,ResourceBinder::callUnload
 0x0000007101205fb0,U,000024,res::memory::clearCacheAndDeleteUnitAndUnload
-0x0000007101205fc8,U,000008,ResourceBinder::callH
+0x0000007101205fc8,U,000008,ResourceBinder::callClearCacheForSync
 0x0000007101205fd0,U,000024,res::memory::clearCache
 0x0000007101205fe8,U,000008,ResourceBinder::callClearCacheUnloadDestroyDev
 0x0000007101205ff0,U,000024,ksys::res::callUnitClearCache2
-0x0000007101206008,U,000056,ResourceBinder::callResMgrTaskN
+0x0000007101206008,U,000056,ResourceBinder::callDeleteUnit
 0x0000007101206040,U,000456,ksys::res::ResourceMgrTask::clearAllCachesInvoker
 0x0000007101206208,U,000360,ksys::res::ResourceMgrTask::doClearCaches
 0x0000007101206370,U,000576,ksys::res::ResourceMgrTask::defragMemory_readResDataInLargeBuf
