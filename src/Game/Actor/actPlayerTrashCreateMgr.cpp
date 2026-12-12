@@ -67,7 +67,7 @@ void CreatePlayerTrashActorMgr::trashItem(const sead::SafeString& name, s32 life
                                           const uking::act::WeaponModifierInfo* modifier,
                                           const sead::SafeString& caller, f32 offset_y,
                                           f32 offset_z) {
-    auto scope = mTracer.trace()->makeScope("requestCreate", caller, 1);
+    mTracer.trace()->makeScope("requestCreate", caller, 1);
 
     Slot* slot = nullptr;
     if (mUsedList.numUsed() < mPool.capacity())

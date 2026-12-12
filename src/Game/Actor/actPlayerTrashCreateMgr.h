@@ -95,7 +95,7 @@ private:
     /// The list of slots that are currently in use.
     class SlotList : public sead::ListImpl {
     public:
-        void pushFront(Slot* slot) { sead::ListImpl::pushFront(&slot->mListNode); }
+        void pushBack(Slot* slot) { sead::ListImpl::pushBack(&slot->mListNode); }
         void erase(Slot* slot) { sead::ListImpl::erase(&slot->mListNode); }
 
         s32 numUsed() const { return mCount; }
@@ -116,7 +116,7 @@ private:
             return nullptr;
 
         new (slot) Slot;
-        mUsedList.pushFront(slot);
+        mUsedList.pushBack(slot);
         return slot;
     }
 
