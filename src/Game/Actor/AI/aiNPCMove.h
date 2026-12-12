@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/System/actAttentionBinder.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -14,6 +15,11 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+
+    class AttentionBinder : public uking::act::AttentionBinder {
+    public:
+        ~AttentionBinder() override;
+    };
 
 protected:
     // static_param at offset 0x38

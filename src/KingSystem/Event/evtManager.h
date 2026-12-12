@@ -6,7 +6,8 @@
 
 namespace ksys::act {
 class Actor;
-}
+class BaseProcLink;
+}  // namespace ksys::act
 
 namespace uking::act {
 class ICamera;
@@ -62,6 +63,11 @@ public:
     ActorFactory* getActorFactory() const { return mActorFactory; }
 
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
+
+    /// Returns the BaseProcLink of the actor named @a actor_name (and @a instance_name) in the
+    /// active event, or nullptr if there is no such actor.
+    act::BaseProcLink* getBaseProcLinkFromActiveEvent(const sead::SafeString& actor_name,
+                                                      const sead::SafeString& instance_name);
 
     /// Returns the actor that started the active event, or the actor @a actor if it is a starter.
     act::Actor* getStarterActor(act::Actor* actor = nullptr);
