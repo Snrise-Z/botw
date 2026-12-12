@@ -16,6 +16,22 @@ target_sources(uking PRIVATE
     actMessageReceiverPriestBossBananaMode.h
     actMessageReceiverPriestBossCloneCtrl.cpp
     actMessageReceiverPriestBossCloneCtrl.h
+    actMessageReceiverPriestBossIronBallCtrl.cpp
+    actMessageReceiverPriestBossIronBallCtrl.h
+    actMessageReceiverPriestBossPhaseEndState.cpp
+    actMessageReceiverPriestBossPhaseEndState.h
+    actMessageReceiverPriestBossSearchSlotState.cpp
+    actMessageReceiverPriestBossSearchSlotState.h
+    actMessageReceiverRepairWeapon.cpp
+    actMessageReceiverRepairWeapon.h
+    actMessageReceiverSetActorFlag13Maybe.cpp
+    actMessageReceiverSetActorFlag13Maybe.h
+    actMessageReceiverSetParentActor.cpp
+    actMessageReceiverSetParentActor.h
+    actMessageReceiverUnsetParentActor.cpp
+    actMessageReceiverUnsetParentActor.h
+    actMessageReceiverWeaponHitNoDamage.cpp
+    actMessageReceiverWeaponHitNoDamage.h
     actMotorcycleMgr.cpp
     actMotorcycleMgr.h
     actSpinLock.h
