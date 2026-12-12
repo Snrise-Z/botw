@@ -1,7 +1,9 @@
 #pragma once
 
+#include <container/seadPtrArray.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/ActorSystem/Awareness/actAwarenessSensorParam.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessSightInfo.h"
 
 namespace ksys::act {
 
@@ -12,6 +14,9 @@ class AwarenessSightSensor {
 public:
     virtual ~AwarenessSightSensor() = default;
     virtual bool getParam(AwarenessSensorParam* param) = 0;
+
+    /// Actors the sensor has spotted.
+    /* 0x08 */ sead::PtrArray<AwarenessSightInfo> mInfos;
 };
 
 }  // namespace ksys::act

@@ -12,6 +12,7 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
@@ -22,6 +23,9 @@ protected:
     sead::Vector3f* mTargetPos_d{};
     // dynamic_param at offset 0x48
     ksys::act::BaseProcLink* mTarget_d{};
+    // offset 0x50
+    bool _50{};
 };
+KSYS_CHECK_SIZE_NX150(NPCSearch, 0x58);
 
 }  // namespace uking::ai
