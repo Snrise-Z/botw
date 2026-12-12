@@ -1,9 +1,9 @@
 #include "KingSystem/Event/evtCameraSystem.h"
-#include <KingSystem/Utils/Byaml/Byaml.h>
-#include <KingSystem/Utils/Thread/LowPrioThreadMgr.h>
 #include "Game/Actor/Camera/ICamera.h"
 #include "KingSystem/Event/evtManager.h"
 #include "KingSystem/Resource/resLoadRequest.h"
+#include "KingSystem/Utils/Byaml/Byaml.h"
+#include "KingSystem/Utils/Thread/LowPrioThreadMgr.h"
 
 namespace ksys::evt {
 
@@ -21,7 +21,7 @@ CameraSystem::~CameraSystem() {
 
     if (auto* manager = Manager::instance()) {
         if (!manager->isCameraSuspended() && manager->getCamera() &&
-            manager->getCamera()->getCamera() == &mCamera) {
+            manager->getCamera()->getCamera() == &mCameraAnimation) {
             Manager::instance()->getCamera()->setCamera(nullptr, sead::Matrix34f::ident);
         }
     }
@@ -33,7 +33,7 @@ CameraSystem::~CameraSystem() {
 // NON_MATCHING: same size and control flow; only register/stack-slot allocation and the
 // scheduling of the temporary SafeString construction differ.
 void CameraSystem::init(const char* name, const al::ByamlIter& iter,
-                        ksys::res::Handle* pack_handle) {
+                        ksys::res::Handle* packHandle) {
     sead::FixedSafeString<128> camera_path;
     camera_path.format("Camera/%s", name);
 
@@ -56,7 +56,8 @@ void CameraSystem::init(const char* name, const al::ByamlIter& iter,
 
         const char* file;
         entry.tryGetStringByKey(&file, "file");
-        mNames[i].copy(sead::SafeString(file), sead::SafeString(file).findIndex("."));
+        sead::SafeString fileName(file);
+        mNames[i].copy(fileName, fileName.findIndex("."));
 
         sead::FixedSafeString<128> path;
         path.format("%s/%s", camera_path.cstr(), file);
@@ -64,7 +65,7 @@ void CameraSystem::init(const char* name, const al::ByamlIter& iter,
         ksys::res::LoadRequest request;
         request.mRequester = "CameraSystem";
         request._22 = true;
-        request.mPackHandle = pack_handle;
+        request.mPackHandle = packHandle;
 
         mHandles[i].requestLoad(path, &request, nullptr);
         ++mNumHandles;

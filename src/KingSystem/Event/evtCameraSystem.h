@@ -26,12 +26,12 @@ public:
     CameraSystem(sead::Heap* heap);
     virtual ~CameraSystem();
 
-    void init(const char* name, const al::ByamlIter& iter, ksys::res::Handle* pack_handle);
+    void init(const char* name, const al::ByamlIter& iter, ksys::res::Handle* packHandle);
 
     bool invoked(void*);
     bool finishLoad();
 
-    /// Camera resource object owned by the system.
+    /// Camera object created from a loaded camera resource.
     class Camera {
     public:
         Camera() = default;
@@ -65,8 +65,8 @@ private:
     sead::Heap* mHeap = nullptr;                            // 0x240
     sead::FixedSafeString<32> mName;                        // 0x248
     sead::Matrix34f mMatrix;                                // 0x280
-    gsys::CameraAnimation* mCamera = nullptr;               // 0x2b0
-    void* mCamera2 = nullptr;                               // 0x2b8
+    gsys::CameraAnimation* mCameraAnimation = nullptr;      // 0x2b0
+    Camera* mCameraObject = nullptr;                        // 0x2b8
     Camera* mObject = nullptr;                              // 0x2c0
     sead::Delegate1R<CameraSystem, void*, bool> mDelegate;  // 0x2c8
 };
