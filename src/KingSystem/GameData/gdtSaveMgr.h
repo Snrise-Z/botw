@@ -10,6 +10,7 @@
 #include <prim/seadSafeString.h>
 #include <thread/seadMessageQueue.h>
 #include "KingSystem/GameData/gdtFlag.h"
+#include "KingSystem/Resource/resArchiveFileDevice.h"
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Resource/resResourceGameSaveData.h"
 #include "KingSystem/Utils/Types.h"
@@ -69,6 +70,8 @@ public:
     void someStuff(gdt::FlagBase* flag);
     /// Refreshes all flag categories from the save data file.
     void x_7();
+    /// Fills in the type and index of every savedata file flag from the trigger parameter.
+    void loadFlagValuesFromTriggerParam(TriggerParam* param);
     /// Starts tracking the flag with the given name for save number changes.
     void __auto8(const sead::SafeString& name);
 
@@ -141,7 +144,7 @@ private:
     sead::FileHandle mFileHandle;                // 0x2e8
     res::Handle mHandle;                         // 0x328
     sead::SafeArray<res::Handle, 32> mHandles;   // 0x378
-    sead::ArchiveFileDevice mArchiveFileDevice;  // 0xd78
+    res::ArchiveFileDevice mArchiveFileDevice;   // 0xd78
     res::GameSaveData* mGameSaveData = nullptr;  // 0xe00
     u8* mSaveDataBuffer = nullptr;               // 0xe08
     u32 mSaveDataBufferCapacity = 0;             // 0xe10

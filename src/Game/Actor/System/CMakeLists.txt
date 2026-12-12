@@ -67,6 +67,10 @@ target_sources(uking PRIVATE
     actMessageSenderDisableWeakPoint.h
     actMotorcycleMgr.cpp
     actMotorcycleMgr.h
+    actRegistedActorEntry.h
+    actRegistedActorLinks.cpp
+    actRegistedActorLinks.h
+    actRegistedActorSet.cpp
     actRegistedActorSet.h
     actSpinLock.h
     actWolfLinkMgr.cpp
