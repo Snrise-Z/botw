@@ -1,6 +1,8 @@
 project(aal CXX ASM)
 
 add_library(aal OBJECT
+  include/aal/AuxBusMgr.h
+  include/aal/Fx.h
   include/aal/Handle.h
   include/aal/TimedFader.h
   src/dummy.cpp
