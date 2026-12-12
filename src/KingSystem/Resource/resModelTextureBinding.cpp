@@ -4,6 +4,8 @@ namespace ksys::res {
 
 ModelTextureBinding::ModelTextureBinding() = default;
 
+ModelTextureBinding::CreateArg::CreateArg() = default;
+
 ModelTextureBinding::~ModelTextureBinding() {
     finalize();
 }

@@ -10,10 +10,15 @@ namespace ksys::res {
 
 class ResourceInfoContainer {
 public:
+    struct InitArg {
+        sead::Heap* heap;
+    };
+    KSYS_CHECK_SIZE_NX150(InitArg, 0x8);
+
     ResourceInfoContainer();
     virtual ~ResourceInfoContainer();
 
-    bool loadResourceSizeTable();
+    bool loadResourceSizeTable(const InitArg& arg);
 
     u32 getResourceSize(const sead::SafeString& name) const;
 

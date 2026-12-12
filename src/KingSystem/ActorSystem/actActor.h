@@ -159,6 +159,8 @@ public:
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
+    const sead::BoundBox3f& getAabb() const { return mAabb; }
+    phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
@@ -247,7 +249,7 @@ public:
     virtual void afterModelMatrixUpdate();
     virtual void m79();
     virtual bool m80();
-    virtual void m81();
+    virtual bool handleActorMessage(const Message* message);
     virtual int getCalcTiming();
     virtual void m83();
     virtual void updateMtxFromPhysics();

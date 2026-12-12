@@ -1,0 +1,30 @@
+#pragma once
+
+#include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys::act {
+
+/// A single tracked actor that an actor is aware of. Instances are owned by an
+/// AwarenessSourcePool and are only modelled up to the fields currently used.
+class AwarenessSource {
+    SEAD_RTTI_BASE(AwarenessSource)
+
+public:
+    /// Link to the tracked actor.
+    BaseProcLink& getTargetLink() { return mTargetLink; }
+    const BaseProcLink& getTargetLink() const { return mTargetLink; }
+
+    /// Distance from the owning actor to the tracked actor.
+    f32 getDistance() const { return mDistance; }
+
+private:
+    /* 0x08 */ BaseProcLink mTargetLink;
+    /* 0x18 */ u8 _18[0xa8 - 0x18];
+    /* 0xa8 */ f32 mDistance{};
+    /* 0xac */ u8 _ac[0xb8 - 0xac];
+};
+KSYS_CHECK_SIZE_NX150(AwarenessSource, 0xb8);
+
+}  // namespace ksys::act
