@@ -2,11 +2,12 @@
 
 #include <basis/seadTypes.h>
 #include <heap/seadDisposer.h>
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::act {
 
 /// Manages the horses that the player has registered.
-// TODO: incomplete. Only the functions needed so far are declared.
+// TODO: incomplete. Only the functions and members needed so far are declared.
 class HorseMgr {
     SEAD_SINGLETON_DISPOSER(HorseMgr)
 public:
@@ -15,6 +16,18 @@ public:
 
     /// Removes invalid entries and returns the number of registered horses that remain.
     s32 compactAndCountRegisteredHorses();
+
+    /// Returns whether the given link refers to the currently owned horse.
+    bool isActiveHorseLink(const ksys::act::BaseProcLink& link) const;
+
+    /// The horse the player owns.
+    ksys::act::BaseProcLink& getOwnedHorseLink() { return mOwnedHorseLink; }
+    /// The horse the player is currently riding.
+    ksys::act::BaseProcLink& getRiddenHorseLink() { return mRiddenHorseLink; }
+
+private:
+    ksys::act::BaseProcLink mOwnedHorseLink;   // 0x20
+    ksys::act::BaseProcLink mRiddenHorseLink;  // 0x30
 };
 
 }  // namespace uking::act
