@@ -62,6 +62,8 @@ public:
     bool isNPCProfile() const;
     bool isEnemyProfile() const;
 
+    xlink::ActorEffects* getXLink() const;
+
     const sead::SafeString& getProfile() const;
     const sead::SafeString& getName() const;
 

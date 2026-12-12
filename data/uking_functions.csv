@@ -76346,11 +76346,11 @@ Address,Quality,Size,Name
 0x0000007100dc8684,U,000040,
 0x0000007100dc86ac,U,000396,getActiveEventFlowPath_0
 0x0000007100dc8838,U,001136,ksys::evt::getActiveEventFlowPath
-0x0000007100dc8ca8,U,000268,ksys::evt::EventXlinkInfo::ctor
-0x0000007100dc8db4,U,000272,ksys::evt::EventXlinkInfo::dtor
-0x0000007100dc8ec4,U,000036,ksys::evt::EventXlinkInfo::dtorDelete
-0x0000007100dc8ee8,U,000800,ksys::evt::EventXlinkInfo::init
-0x0000007100dc9208,U,000508,ksys::evt::EventXlinkInfo::finishLoad
+0x0000007100dc8ca8,O,000268,_ZN4ksys3evt14EventXlinkInfoC1Ev
+0x0000007100dc8db4,O,000272,_ZN4ksys3evt14EventXlinkInfoD1Ev
+0x0000007100dc8ec4,O,000036,_ZN4ksys3evt14EventXlinkInfoD0Ev
+0x0000007100dc8ee8,m,000800,_ZN4ksys3evt14EventXlinkInfo4initEbPKN2al9ByamlIterEPN4sead4HeapEPNS_3res6HandleE
+0x0000007100dc9208,M,000508,_ZN4ksys3evt14EventXlinkInfo10finishLoadEb
 0x0000007100dc9404,U,000548,
 0x0000007100dc9628,U,000120,
 0x0000007100dc96a0,U,000224,EventXlinkInfo::x_1
