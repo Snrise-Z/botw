@@ -1957,6 +1957,8 @@ target_sources(uking PRIVATE
   actionMessageReceiverFortressChatBreakOff.h
   actionMessageReceiverFortressChatReply.cpp
   actionMessageReceiverFortressChatReply.h
+  actionMessageSenderPlayerAreaInOut.cpp
+  actionMessageSenderPlayerAreaInOut.h
   actionMimic.cpp
   actionMimic.h
   actionMimicFreeze.cpp
