@@ -1,4 +1,4 @@
-#include "KingSystem/Effect/eftModelMgr.h"
+#include "KingSystem/Effect/eftEffectModelMgr.h"
 
 #include <cstring>
 

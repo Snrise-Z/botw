@@ -3,7 +3,7 @@
 #include <heap/seadHeap.h>
 #include <thread/seadCriticalSection.h>
 
-#include "KingSystem/Effect/eftModelData.h"
+#include "KingSystem/Effect/eftEffectModelData.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {

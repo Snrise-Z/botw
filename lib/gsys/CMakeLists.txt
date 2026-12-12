@@ -2,6 +2,7 @@ project(gsys CXX ASM)
 
 add_library(gsys OBJECT
   include/gsys/gsysApplicationPackageInfo.h
+  include/gsys/gsysG3dResModelEx.h
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedSpotLight.h
