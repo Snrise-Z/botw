@@ -32,6 +32,15 @@ public:
                                  ksys::act::BaseProcAccessor* out);
     static bool isPullSwordFailingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Returns whether any of the player's armor slots is empty.
+    static bool isAnyArmorSlotEmpty(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player is standing on ground that the foot can cross.
+    static bool isBgCrossFoot(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player is standing on ground that the foot can slide across.
+    static bool isBgCrossSlideFoot(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player is sliding down a slope.
+    static bool isSlopeSliding(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     // Actor's virtuals occupy the first slots of the vtable. The remaining slots have not been
     // decompiled: the lower ones belong to CombatActor/DynamicActor and the rest to PlayerBase.
     // They are declared here (in vtable order) so that virtual calls through a PlayerBase land on
