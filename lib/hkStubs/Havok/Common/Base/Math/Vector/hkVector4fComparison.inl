@@ -55,3 +55,11 @@ inline hkBool32 hkVector4fComparison::anyIsSet(Mask m) const {
     return ((m & MASK_X) != 0 && m_mask[0] != 0) || ((m & MASK_Y) != 0 && m_mask[1] != 0) ||
            ((m & MASK_Z) != 0 && m_mask[2] != 0) || ((m & MASK_W) != 0 && m_mask[3] != 0);
 }
+
+inline int hkVector4fComparison::getIndexOfFirstSetBit() const {
+    for (int i = 0; i < 4; ++i) {
+        if (m_mask[i] != 0)
+            return i;
+    }
+    return -1;
+}

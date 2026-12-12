@@ -61,5 +61,8 @@ public:
     HK_FORCE_INLINE hkBool32 anyIsSet() const;
     HK_FORCE_INLINE hkBool32 anyIsSet(Mask m) const;
 
+    /// Index of the first set lane, or -1 if no lane is set.
+    HK_FORCE_INLINE int getIndexOfFirstSetBit() const;
+
     m128u m_mask;
 };
