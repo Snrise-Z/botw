@@ -2,6 +2,7 @@ add_subdirectory(Actor)
 
 target_sources(uking PRIVATE
   eftEffect.h
+  eftEffectModelData.cpp
   eftEffectModelData.h
   eftEffectModelMgr.cpp
   eftEffectModelMgr.h

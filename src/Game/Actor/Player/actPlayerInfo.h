@@ -27,6 +27,7 @@ class PlayerInfo : public PlayerInfoBase {
 
 public:
     ksys::act::BaseProcLink& getPlayerLink() { return mPlayerLink; }
+    ksys::act::BaseProcLink& getHorseLink() { return mHorseLink; }
     bool init();
     void setPlayerActor(PlayerBase* player);
     void resetPlayer(PlayerBase* player);
