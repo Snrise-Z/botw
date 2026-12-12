@@ -6,11 +6,9 @@
 #include <prim/seadSafeString.h>
 #include "KingSystem/Utils/Types.h"
 
-namespace ksys {
+namespace ksys::gdt {
 
-namespace gdt {
 class FlagBase;
-}
 
 // FIXME
 class SaveMgr {
@@ -44,13 +42,13 @@ public:
     /// Returns whether a save data file is currently loaded.
     bool someCheck();
     /// Re-saves the value of the given flag to the save data file.
-    void someCheck_0(gdt::FlagBase* flag);
+    void someCheck_0(FlagBase* flag);
     /// Saves the value of the given S32 flag to the save data file.
-    void someStuff(gdt::FlagBase* flag);
+    void someStuff(FlagBase* flag);
     /// Refreshes all flag categories from the save data file.
     void x_7();
     /// Starts tracking the flag with the given name for save number changes.
     void __auto8(const sead::SafeString& name);
 };
 
-}  // namespace ksys
+}  // namespace ksys::gdt
