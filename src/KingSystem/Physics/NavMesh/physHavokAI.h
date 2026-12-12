@@ -33,6 +33,9 @@ public:
     HavokAI();
     virtual ~HavokAI();
 
+    // TODO: implement. Postponed because it needs the Havok class-ID registry singleton that the
+    // init sequence registers its classes with, and the exact hkaiWorldCinfo layout (whose stub
+    // was dropped with this task).
     void init(sead::Heap* heap);
     void finalize();
 
@@ -79,8 +82,8 @@ private:
     hkArray<hkaiNavMeshInstance*> mNavMeshes;                    // 0x148
     WorldListener mWorldListener;                                // 0x158
     HavokAINavMeshChangeTracker* mNavMeshChangeTracker;          // 0x168
-    u32 _170;                                                    // 0x170
-    u32 _174;                                                    // 0x174
+    f32 mStepTime;                                               // 0x170
+    u32 mStepCounter;                                            // 0x174
 };
 KSYS_CHECK_SIZE_NX150(HavokAI, 0x178);
 
