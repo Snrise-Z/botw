@@ -14,7 +14,7 @@ struct MesTransceiverId {
     MesTransceiverId(const MesTransceiverId& other) { *this = other; }
     MesTransceiverId(u32& id, MessageReceiver* receiver)
         : id(++id), receiver(receiver), self_ref() {}
-    ~MesTransceiverId() { reset(); }
+    __attribute__((used)) ~MesTransceiverId() { reset(); }
 
     void reset() {
         queue_id = 0xffffffff;

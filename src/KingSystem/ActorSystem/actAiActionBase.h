@@ -92,6 +92,28 @@ public:
 
     virtual void applyParams() {}
 
+    /// Stores a value on every action in the tree rooted at this action (or on the actions the
+    /// current child chain points to) for which the getter succeeds.
+    template <typename T>
+    bool getDynamicParamImpl(T* value, const sead::SafeString& key,
+                             bool (ParamPack::*getter)(T* value, const sead::SafeString& key)
+                                 const) const {
+        auto* action = this;
+        bool success = false;
+        while (action->mFlags.isOff(Flag::_80)) {
+            success |= (action->mParams.*getter)(value, key);
+            if (action->mFlags.isOff(Flag::DynamicParamChild))
+                return success;
+            action = action->getCurrentChild();
+            if (!action)
+                return success;
+        }
+
+        for (s32 i = 0, n = action->getNumChildren(); i < n; ++i)
+            success |= action->getChild(i)->getDynamicParamImpl(value, key, getter);
+        return success;
+    }
+
 protected:
     virtual bool oneShot_() { return true; }
     virtual bool init_(sead::Heap* heap) { return true; }
