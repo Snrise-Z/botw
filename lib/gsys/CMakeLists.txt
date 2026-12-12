@@ -9,6 +9,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModel.h
   include/gsys/gsysModelAccessKey.h
   include/gsys/gsysModelNW.h
+  include/gsys/gsysModelResource.h
   include/gsys/gsysModelSceneConfig.h
   include/gsys/gsysIModelProcedural.h
   include/gsys/gsysIModelScenePassCallback.h

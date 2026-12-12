@@ -75778,12 +75778,12 @@ Address,Quality,Size,Name
 0x0000007100d9f8ac,U,001104,ksys::eft::EffectModelData::addEffectModel_0
 0x0000007100d9fcfc,U,000232,EffectModelData::addEffectModel
 0x0000007100d9fde4,U,000196,ksys::eft::EffectModelData::finalize
-0x0000007100d9fea8,U,001224,ksys::eft::EffectModelMgr::entry
-0x0000007100da0370,U,000216,ksys::eft::EffectModelMgr::requestDeleteModel
-0x0000007100da0448,U,000208,ksys::eft::EffectModelMgr::release
+0x0000007100d9fea8,m,001224,_ZN4ksys3eft14EffectModelMgr5entryEPN4sead4HeapEPNS_3act5ActorEPNS_3res13ModelResourceEPKc
+0x0000007100da0370,O,000216,_ZN4ksys3eft14EffectModelMgr18requestDeleteModelEPNS_3act5ActorEPNS0_15EffectModelDataE
+0x0000007100da0448,O,000208,_ZN4ksys3eft14EffectModelMgr7releaseEPNS_3act5ActorEPNS0_15EffectModelDataE
 0x0000007100da0518,U,000132,
 0x0000007100da059c,U,000220,
-0x0000007100da0678,U,000040,ksys::eft::EffectModelMgr::drawDebugInfo
+0x0000007100da0678,O,000040,_ZN4ksys3eft14EffectModelMgr13drawDebugInfoEv
 0x0000007100da06a0,U,000348,
 0x0000007100da07fc,U,000164,ksys::eft::searchAndEmitELink
 0x0000007100da08a0,U,000180,
