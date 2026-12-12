@@ -168,7 +168,7 @@ void PlacementMap::parseMap_(sead::Heap* heap, u8* data, int group, u32 idx) {
             if (!obj.tryGetParamStringByKey(&unit_config_name, "UnitConfigName"))
                 continue;
 
-            if (mPa->mStruct1->parseAreas(unit_config_name, obj))
+            if (mPa->mAreaMgr->parseAreas(unit_config_name, obj))
                 continue;
 
             bool should_init;
@@ -218,7 +218,7 @@ void PlacementMap::parseMap_(sead::Heap* heap, u8* data, int group, u32 idx) {
     if (group != 0)
         return;
 
-    mPa->mStruct1->x();
+    mPa->mAreaMgr->x();
 
     MubinIter rails;
     if (root.tryGetParamIterByKey(&rails, "Rails")) {

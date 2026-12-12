@@ -33,6 +33,8 @@ public:
 
     void nullsub_3771();
 
+    void x(sead::Heap* heap);
+
 private:
     /// Maps the hash of a rail's unit config name to the rails of that type.
     sead::TreeMap<u32, RailMapPtr>* mRailMaps = nullptr;  // 0x00

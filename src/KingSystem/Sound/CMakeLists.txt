@@ -2,8 +2,11 @@ add_subdirectory(Actor)
 
 target_sources(uking PRIVATE
   sndBgm.h
+  sndBattleBgmGroup.h
+  sndBossBgmState.h
   sndEnvSeEmitPoint.h
   sndEnvSePointMgr.h
+  sndExpressionSoundCtrl.h
   sndFxMgr.h
   sndInfoData.cpp
   sndInfoData.h

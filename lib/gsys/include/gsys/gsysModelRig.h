@@ -1,0 +1,62 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include <math/seadMatrix.h>
+#include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadSafeString.h>
+#include <utility/aglParameter.h>
+#include <utility/aglParameterObj.h>
+#include "gsys/gsysINamedObj.h"
+#include "gsys/gsysModelAccessKey.h"
+
+namespace agl {
+class DrawContext;
+}
+
+namespace sead {
+class Heap;
+}
+
+namespace gsys {
+
+class Model;
+class MaterialAccessKey;
+
+// TODO: this class has not been decompiled yet.
+class ModelRig : public agl::utl::IParameterObj, public agl::utl::INamedObj {
+    SEAD_RTTI_BASE(ModelRig)
+public:
+    ModelRig();
+    ~ModelRig() override;
+
+    struct ViewData;
+
+    virtual void initialize(int, sead::Heap*);
+    virtual void update();
+    virtual void updateView(const ViewData& view, s32 index);
+    virtual void drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
+                           const sead::Matrix44f& mtx2, s32 index) const;
+    virtual void callbackLoadData();
+    virtual sead::SafeString getEnvObjName() const;
+    virtual sead::SafeString getGroupName() const;
+    virtual sead::SafeString getObjName() const;
+    virtual bool isHostIOEnabled() const;
+    virtual s32 getObjType() const;
+    virtual void copyFromImpl_(const ModelRig& other);
+    virtual s16 getTypeID() const;
+    virtual void bind(Model* model);
+    virtual void bindBone_(Model* model, const BoneAccessKey& key, const sead::SafeString& name);
+    virtual void bindMaterial_(Model* model, const MaterialAccessKey& key,
+                               const sead::SafeString& name);
+    virtual void release_(Model* model, int index);
+
+private:
+    // Data inherited from agl::env::EnvObj, which has not been decompiled yet.
+    u8 _38[0xd8];  // 0x38
+
+    agl::utl::Parameter<sead::FixedSafeString<64>> mModelName;       // 0x110
+    agl::utl::Parameter<sead::FixedSafeString<64>> mBonePrefix;      // 0x180
+    agl::utl::Parameter<sead::FixedSafeString<64>> mMaterialPrefix;  // 0x1f0
+};
+
+}  // namespace gsys

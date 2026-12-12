@@ -10,8 +10,9 @@ class Actor;
 class IDamageManager;
 
 class DamageCallback {
+    SEAD_RTTI_BASE(DamageCallback)
 public:
-    virtual ~DamageCallback() {}
+    virtual ~DamageCallback();
     virtual void call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6);
 
     DamageCallback* mPrev;
