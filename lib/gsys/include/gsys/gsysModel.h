@@ -13,6 +13,7 @@
 namespace gsys {
 
 class IModelAccesssHandle;
+struct BoneAccessKey;
 class ModelBone;
 class ModelUnit;
 
@@ -35,6 +36,12 @@ class Model : public sead::IDisposer, public sead::hostio::Node {
 public:
     Model();
     ~Model() override;
+
+    static void destroy(Model* model);
+
+    void clear();
+    void requestDraw();
+    void bindToModelScene();
 
     sead::PtrArray<ModelInfo>& getUnits() { return mUnitAccess; }
     const sead::PtrArray<ModelInfo>& getUnits() const { return mUnitAccess; }

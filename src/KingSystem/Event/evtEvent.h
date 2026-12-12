@@ -19,8 +19,12 @@ public:
 
     bool hasFlag(Flag flag) const { return mFlags.isOn(flag); }
 
+    const sead::SafeString& getName() const { return mName; }
+
 private:
-    u8 TEMP_0[0x338];
+    u8 TEMP_0[0x10];
+    sead::FixedSafeString<64> mName;  // 0x10
+    u8 TEMP_1[0x338 - 0x10 - sizeof(sead::FixedSafeString<64>)];
     sead::TypedBitFlag<Flag> mFlags;
 };
 // sizeof() = 0x620

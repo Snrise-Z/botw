@@ -61,6 +61,11 @@ public:
     ModelUnit();
     virtual ~ModelUnit();
 
+    /// TODO: give this a proper name once ModelUnit is decompiled.
+    u32 getDrawObjectIndex() const {
+        return *reinterpret_cast<const u32*>(static_cast<const u8*>(_88) + 0x20);
+    }
+
     // FIXME
     virtual void createDrawArray(const ModelUnitDrawArray::CreateArg& arg, sead::Heap* heap);
 
