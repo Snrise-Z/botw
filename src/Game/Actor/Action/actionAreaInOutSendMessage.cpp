@@ -67,8 +67,8 @@ bool AreaInOutSendMessage::observeActor(ksys::act::ActorLinkConstDataAccess* acc
     return true;
 }
 
-// NON_MATCHING: equivalent comparisons (e.g. `prev_num <= 0` emitted as `prev_num < 1`) and
-// register allocation / instruction scheduling differences only.
+// NON_MATCHING: register allocation and equivalent comparison encodings (the signed bounds checks
+// `index >= 1` and `prev_num <= 0` compile to `> 0` and `< 1`); the logic and calls are identical.
 void AreaInOutSendMessage::postObserve() {
     const s32 cur_index = mBufferIndex;
     const s32 prev_index = cur_index >= 1 ? cur_index - 1 : 1;
@@ -78,7 +78,7 @@ void AreaInOutSendMessage::postObserve() {
     const s32 cur_num = cur.size();
     const s32 prev_num = prev.size();
 
-    mMatchedFlags = 0;
+    mMatchedFlags.makeAllZero();
 
     if (cur_num >= 1) {
         if (prev_num <= 0) {
@@ -92,15 +92,16 @@ void AreaInOutSendMessage::postObserve() {
         } else {
             for (s32 i = 0; i < cur_num; ++i) {
                 bool has = cur[i].hasProcInCalcState();
-                s32 j = 0;
-                for (; j < prev_num; ++j) {
+                bool matched = false;
+                for (s32 j = 0; j < prev_num; ++j) {
                     if (has && cur[i] == prev[j]) {
-                        mMatchedFlags |= 1 << j;
+                        mMatchedFlags.setBit(j);
+                        matched = true;
                         break;
                     }
                     has = cur[i].hasProcInCalcState();
                 }
-                if (j == prev_num && has) {
+                if (!matched && has) {
                     ksys::act::ActorLinkConstDataAccess accessor;
                     ksys::act::acquireActor(&cur[i], &accessor);
                     onActorEnter(&accessor);
@@ -113,7 +114,7 @@ void AreaInOutSendMessage::postObserve() {
         return;
 
     for (s32 j = 0; j < prev_num; ++j) {
-        if ((mMatchedFlags & (1 << j)) != 0)
+        if (mMatchedFlags.isOnBit(j))
             continue;
         if (!prev[j].hasProcInCalcState())
             continue;
