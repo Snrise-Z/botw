@@ -12,7 +12,11 @@ add_subdirectory(System)
 
 target_sources(uking PRIVATE
   actActorObserver.h
+  actActorObserverBase.cpp
   actActorObserverBase.h
+  actCollisionBodyIterator.h
+  actDragonChallengeMgr.cpp
+  actDragonChallengeMgr.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
@@ -20,6 +24,8 @@ target_sources(uking PRIVATE
   actObserverContactLayer.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
+  actWolfLink.cpp
+  actWolfLink.h
   IceMakerMgr.cpp
   IceMakerMgr.h
   aiActionFactories.cpp
@@ -34,8 +40,6 @@ target_sources(uking PRIVATE
   actActorUtil.h
   actDragon.cpp
   actDragon.h
-  actDragonChallengeMgr.cpp
-  actDragonChallengeMgr.h
   actEnemy.h
   actLastBossMgr.cpp
   actLastBossMgr.h
@@ -50,6 +54,4 @@ target_sources(uking PRIVATE
   actPlayerTrashCreateMgr.h
   actWeapon.cpp
   actWeapon.h
-  actWolfLink.cpp
-  actWolfLink.h
 )
