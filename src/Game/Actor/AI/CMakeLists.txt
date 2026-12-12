@@ -1716,6 +1716,7 @@ target_sources(uking PRIVATE
   aiRegistedActor.h
   aiRegistedActorNumTwoSelect.cpp
   aiRegistedActorNumTwoSelect.h
+  aiRegistedActorUnit.h
   aiRemainElectricCannonBeamAttack.cpp
   aiRemainElectricCannonBeamAttack.h
   aiRemainElectricCannonRoot.cpp
