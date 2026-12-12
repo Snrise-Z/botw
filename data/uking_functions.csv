@@ -48896,8 +48896,8 @@ Address,Quality,Size,Name
 0x00000071007a6868,U,000564,_ZN4sead15FixedRingBufferIN5uking3frm15ErrorViewerTask5EntryELi64EEC2Ev
 0x00000071007a6a9c,m,000148,_ZN5uking3frm15ErrorViewerTask9pushErrorENS1_5EntryE
 0x00000071007a6b30,O,000072,_ZN5uking3frm15ErrorViewerTask8getStateEv
-0x00000071007a6b78,m,000092,_ZN5uking3frm15ErrorViewerTaskD1Ev
-0x00000071007a6bd4,m,000100,_ZN5uking3frm15ErrorViewerTaskD0Ev
+0x00000071007a6b78,O,000092,_ZN5uking3frm15ErrorViewerTaskD1Ev
+0x00000071007a6bd4,O,000100,_ZN5uking3frm15ErrorViewerTaskD0Ev
 0x00000071007a6c38,U,000004,nullsub_2401
 0x00000071007a6c3c,U,000244,uking::frm::ErrorViewerTask::enter
 0x00000071007a6d30,U,000004,nullsub_2402

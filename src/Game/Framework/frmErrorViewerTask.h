@@ -50,7 +50,17 @@ public:
 private:
     static ErrorViewerTask* sInstance;
 
-    bool mRegisteredAsSingleton;                   // 0x168
+    /// Clears the singleton pointer when the instance is destroyed.
+    struct InstancePtrClearer {
+        ~InstancePtrClearer() {
+            if (mClearOnDestruction)
+                ErrorViewerTask::sInstance = nullptr;
+        }
+
+        bool mClearOnDestruction = false;
+    };
+
+    InstancePtrClearer mInstancePtrClearer;        // 0x168
     sead::CriticalSection mCS;                     // 0x170
     sead::FixedRingBuffer<Entry, 64> mErrorQueue;  // 0x1b0
     s32 mState;                                    // 0x3c8
