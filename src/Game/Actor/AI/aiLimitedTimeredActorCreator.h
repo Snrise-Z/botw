@@ -1,7 +1,7 @@
 #pragma once
 
 #include <container/seadBuffer.h>
-#include "Game/Actor/actActorLink.h"
+#include "Game/Actor/actActorLinkEx.h"
 #include "Game/Actor/actActorTimer.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
