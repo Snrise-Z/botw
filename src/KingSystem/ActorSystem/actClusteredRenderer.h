@@ -94,12 +94,25 @@ public:
 
     /// A single runtime cluster: a 9x9 spatial grid of cells.
     struct ClusterGrid {
+        /// One entry of the spatial grid. The first field is a pointer to the cell's data, the
+        /// remaining fields are the cell's bookkeeping.
         struct GridCell {
-            u8 _00[0x40];
+            void* _00;  // 0x00
+            void* _08;  // 0x08
+            u32 _10;    // 0x10
+            u32 _14;    // 0x14
+            void* _18;  // 0x18
+            void* _20;  // 0x20
+            void* _28;  // 0x28
+            void* _30;  // 0x30
+            void* _38;  // 0x38
         };
+        KSYS_CHECK_SIZE_NX150(GridCell, 0x40);
+
         GridCell cells[9][9];       // 0x00
         u8 _1440[0x2628 - 0x1440];  // 0x1440
     };
+    KSYS_CHECK_SIZE_NX150(ClusterGrid, 0x2628);
 
     ClusteredRenderer();
     ~ClusteredRenderer() override;
