@@ -52,6 +52,7 @@ public:
 
     const MesTransceiverId* getMessageTransceiverId() const;
     const sead::Matrix34f& getActorMtx();
+    const sead::BoundBox3f& getAabb();
 
     bool linkAcquire(BaseProcLink* link) const;
     bool linkAcquireImmediately(BaseProcLink* link) const;
