@@ -73,11 +73,15 @@ public:
 
 private:
     friend class ActionBase;
+    friend class DemoRootAI;
 
     // TODO: rename and put this in a different translation unit
     struct SomeStruct {
         SomeStruct();
         virtual ~SomeStruct();
+
+        /// Resets and removes every action context owned by this object.
+        void clear();
 
         void* _8{};
     };
@@ -95,7 +99,7 @@ private:
     void* _138{};
     SomeStruct* _140{};
     u32 mI{};
-    u16 mAt{};
+    s16 mAt{};
     u8 _14e{};
     void* _150{};
     void* _158{};

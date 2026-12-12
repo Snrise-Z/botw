@@ -12,10 +12,27 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
-    void loadParams_() override;
+    bool handleMessage_(const Message& message) override;
+    bool handleAck_(const MessageAck& message) override;
+    bool initChildren(const AIDefSet& set, sead::Heap* heap) override;
+    void getCurrentName(sead::BufferedSafeString* name, ActionBase* last) const override;
 
-protected:
+private:
+    enum class Flag : u16 {
+        _1 = 0x1,
+        _2 = 0x2,
+        VisibleOff = 0x4,
+        Idling = 0x8,
+    };
+
+    void updateDemo();
+
+    sead::Buffer<ActionBase*> mChildren;
+    sead::TypedBitFlag<Flag> mFlags;
+    sead::TypedBitFlag<Flag> mPrevFlags;
 };
+KSYS_CHECK_SIZE_NX150(DemoRootAI, 0x50);
 
 }  // namespace ksys::act::ai
