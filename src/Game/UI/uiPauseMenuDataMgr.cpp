@@ -3046,6 +3046,95 @@ int PauseMenuDataMgr::countItemsWithCategoryByType(PouchCategory category) const
     return 0;
 }
 
+PouchItem* PauseMenuDataMgr::getItemAtTabSlot(s32 tab, s32 slot) {
+    if (tab > 0x31)
+        return nullptr;
+
+    auto* item = mTabs[tab];
+    if (!item)
+        return nullptr;
+
+    const auto& list = getItems();
+    s32 count = 0;
+    if (!list.isEmpty()) {
+        PouchItemType max_type = item->getType();
+        if (max_type == PouchItemType::Bow)
+            max_type = PouchItemType::Arrow;
+        else if (isPouchItemArmor(max_type))
+            max_type = PouchItemType::ArmorLower;
+
+        switch (max_type) {
+        case PouchItemType::Sword:
+        case PouchItemType::Shield:
+        case PouchItemType::Material:
+        case PouchItemType::Food:
+        case PouchItemType::KeyItem: {
+            auto* it = item;
+            do {
+                if (!it)
+                    break;
+                if (it->getType() != max_type)
+                    break;
+                it = list.next(it);
+                if (++count >= 20)
+                    break;
+            } while (true);
+            break;
+        }
+        case PouchItemType::Arrow:
+        case PouchItemType::ArmorLower: {
+            auto* it = item;
+            do {
+                if (!it)
+                    break;
+                if (it->getType() > max_type)
+                    break;
+                it = list.next(it);
+                if (++count >= 20)
+                    break;
+            } while (true);
+            break;
+        }
+        default:
+            break;
+        }
+    }
+
+    if (count <= slot)
+        return nullptr;
+    if (!item)
+        return nullptr;
+
+    for (s32 i = 0; i < slot; ++i)
+        item = list.next(item);
+    return item;
+}
+
+const sead::SafeString* PauseMenuDataMgr::equipItemAtTabSlot(s32 tab, s32 slot) {
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    auto* item = getItemAtTabSlot(tab, slot);
+    if (item && item->isInInventory())
+        autoEquip(item, mItemLists.list1);
+
+    return &sead::SafeString::cEmptyString;
+}
+
+const sead::SafeString* PauseMenuDataMgr::unequipItemAtTabSlot(s32 tab, s32 slot) {
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    auto* item = getItemAtTabSlot(tab, slot);
+    if (!item || !item->isInInventory())
+        return nullptr;
+
+    item->mEquipped = false;
+    saveToGameData(mItemLists.list1);
+
+    if (item->getType() != PouchItemType::Arrow && item->getType() != PouchItemType::KeyItem)
+        return &sValues.default_equipment_names(s32(item->getType()));
+    return nullptr;
+}
+
 const PouchItem* PauseMenuDataMgr::getItemByIndex(PouchItemType type, int index) const {
     const auto& list = getItems();
     PouchItem* item = nullptr;

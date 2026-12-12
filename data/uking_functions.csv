@@ -56623,8 +56623,8 @@ Address,Quality,Size,Name
 0x0000007100975654,O,000872,_ZN5uking2ui16PauseMenuDataMgr17initPouchForQuestEv
 0x00000071009759bc,O,000408,_ZN5uking2ui16PauseMenuDataMgr20restorePouchForQuestEv
 0x0000007100975b54,O,001876,_ZN5uking2ui10getItemUseERKN4sead14SafeStringBaseIcEE
-0x00000071009762a8,U,000504,uking::ui::PauseMenuDataMgr::equipItemAtTabSlot
-0x00000071009764a0,U,000568,uking::ui::PauseMenuDataMgr::unequipItemAtTabSlot
+0x00000071009762a8,W,000504,_ZN5uking2ui16PauseMenuDataMgr18equipItemAtTabSlotEii
+0x00000071009764a0,W,000568,_ZN5uking2ui16PauseMenuDataMgr20unequipItemAtTabSlotEii
 0x00000071009766d8,U,001516,uking::ui::PauseMenuDataMgr::holdOrTrashItem
 0x0000007100976cc4,U,001124,uking::ui::PauseMenuDataMgr::useItemAtTabSlot
 0x0000007100977128,U,000868,uking::ui::PauseMenuDataMgr::removeItemsNotInInventory
@@ -56645,7 +56645,7 @@ Address,Quality,Size,Name
 0x0000007100978a50,U,000488,uking::ui::PauseMenuDataMgr::isItemAtTabSlotInInventory
 0x0000007100978c38,U,000488,uking::ui::PauseMenuDataMgr::isItemAtTabSlotEquipped
 0x0000007100978e20,U,000548,uking::ui::PauseMenuDataMgr::getItemCountAtTabSlot
-0x0000007100979044,U,000480,uking::ui::PauseMenuDataMgr::getItemAtTabSlot
+0x0000007100979044,W,000480,_ZN5uking2ui16PauseMenuDataMgr16getItemAtTabSlotEii
 0x0000007100979224,m,000208,_ZNK5uking2ui16PauseMenuDataMgr19getEquippedItemNameENS0_13PouchItemTypeE
 0x00000071009792f4,O,000212,_ZNK5uking2ui16PauseMenuDataMgr15getEquippedItemENS0_13PouchItemTypeE
 0x00000071009793c8,O,000588,_ZNK5uking2ui16PauseMenuDataMgr12getItemValueERKN4sead14SafeStringBaseIcEE
