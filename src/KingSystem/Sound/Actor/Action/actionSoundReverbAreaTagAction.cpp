@@ -10,7 +10,7 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
-#include "Game/Actor/actAreaActor.h"
+#include "Game/Actor/Area/actAreaActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Physics/System/physCollisionInfo.h"
@@ -121,7 +121,7 @@ bool SoundReverbAreaTagAction::observeActor(ksys::act::ActorLinkConstDataAccess*
 
     f32 max_distance = 0.0f;
     ksys::act::ActorLinkConstDataAccess area_accessor;
-    for (s32 area_col = getAreaCol(&area_accessor, -1); area_col < 0x20;
+    for (u32 area_col = getAreaCol(&area_accessor, -1); area_col < 0x20;
          area_col = getAreaCol(&area_accessor, area_col)) {
         if (!area_accessor.hasProc())
             continue;

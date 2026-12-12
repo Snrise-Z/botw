@@ -46,7 +46,7 @@ protected:
 
     // 0xa0: contact layers observed by this action.
     sead::Buffer<uking::act::ObserverContactLayer> mContactLayers;
-    // 0xb0: maximum contact distance per area collision.
+    // 0xb0: last measured contact distance for each area collision.
     f32 mAreaDistances[32];
 
     // 0x130: whether the resolved parameter values should be used instead of the map unit params.

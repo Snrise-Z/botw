@@ -13,9 +13,6 @@ add_subdirectory(System)
 target_sources(uking PRIVATE
   actActorObserver.h
   actActorObserverBase.h
-  actAreaActor.h
-  actDragonChallengeMgr.cpp
-  actDragonChallengeMgr.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
@@ -37,6 +34,8 @@ target_sources(uking PRIVATE
   actActorUtil.h
   actDragon.cpp
   actDragon.h
+  actDragonChallengeMgr.cpp
+  actDragonChallengeMgr.h
   actEnemy.h
   actLastBossMgr.cpp
   actLastBossMgr.h
