@@ -43,6 +43,9 @@ bool callIsRainingOrSnowingOrThunderStorm(bool include_snow);
 /// (1 = left arm, 2 = chin, 3-6 = ribs), or 7 if it has none.
 s32 pickRandomStalGrabPart(ksys::act::Actor* actor);
 
+/// @return whether the accessed NPC has the NPC flag bit 40000 set.
+bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
+
 }  // namespace uking::act
 
 namespace ksys::act {
