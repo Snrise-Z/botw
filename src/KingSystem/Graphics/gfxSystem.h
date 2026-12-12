@@ -6,6 +6,7 @@
 #include <gsys/gsysIResourceEditor.h>
 #include <gsys/gsysIResourceEditorCallback.h>
 #include <heap/seadDisposer.h>
+#include <mc/seadJobQueue.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::gfx {
@@ -30,8 +31,20 @@ public:
 
     void setupRenderPassViewProj(int view_index, void* view_proj) override;
 
+    sead::JobQueue& getRendererQueue() { return mRendererQueue; }
+    sead::FixedSizeJQ& getRendererLodQueue() { return mRendererLodQueue; }
+    sead::FixedSizeJQ& getRenderer2Queue() { return mRenderer2Queue; }
+    void setRendererActive(bool active) { mRendererActive = active; }
+
 private:
-    u8 _118[0xfe8 - 0x118];
+    u8 _118[0x1e8 - 0x118];               // 0x118
+    sead::JobQueue mRendererQueue;        // 0x1e8
+    u8 _268[0x280 - 0x268];               // 0x268
+    bool mRendererActive;                 // 0x280
+    u8 _281[0x288 - 0x281];               // 0x281
+    sead::FixedSizeJQ mRendererLodQueue;  // 0x288
+    sead::FixedSizeJQ mRenderer2Queue;    // 0x328
+    u8 _3c8[0xfe8 - 0x3c8];               // 0x3c8
 };
 
 KSYS_CHECK_SIZE_NX150(System, 0xfe8);
