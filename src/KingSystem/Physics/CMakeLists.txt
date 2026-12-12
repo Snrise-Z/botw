@@ -109,10 +109,13 @@ target_sources(uking PRIVATE
     RigidBody/Shape/physSphereShape.h
     RigidBody/TeraMesh/physTeraMeshRigidBody.cpp
     RigidBody/TeraMesh/physTeraMeshRigidBody.h
+    RigidBody/TeraMesh/physTeraMeshRigidBodyHandle.h
     RigidBody/TeraMesh/physTeraMeshRigidBodyResource.cpp
     RigidBody/TeraMesh/physTeraMeshRigidBodyResource.h
+    RigidBody/TerrainHeightField/physGridVec2f.h
     RigidBody/TerrainHeightField/physTerrainHeightFieldBodyHolder.cpp
     RigidBody/TerrainHeightField/physTerrainHeightFieldBodyHolder.h
+    RigidBody/TerrainHeightField/physTerrainHeightFieldParam.h
     RigidBody/TerrainHeightField/physTerrainHeightFieldRigidBody.cpp
     RigidBody/TerrainHeightField/physTerrainHeightFieldRigidBody.h
     RigidBody/TerrainHeightField/physTerrainHeightFieldShape.cpp
@@ -152,6 +155,7 @@ target_sources(uking PRIVATE
     System/physEntityGroupFilter.h
     System/physGroupFilter.cpp
     System/physGroupFilter.h
+    System/physGridVec2i.h
     System/physInstanceSet.cpp
     System/physInstanceSet.h
     System/physMaterialTable.cpp
@@ -170,6 +174,9 @@ target_sources(uking PRIVATE
     System/physRayCastForRequest.h
     System/physRayCastRequestMgr.cpp
     System/physRayCastRequestMgr.h
+    System/physRigidBodyDividedMeshShapeMgr.cpp
+    System/physRigidBodyDividedMeshShapeMgr.h
+    System/physRigidBodyDividedMeshShapeParam.h
     System/physSensorContactListener.cpp
     System/physSensorContactListener.h
     System/physSensorGroupFilter.cpp
