@@ -161,4 +161,8 @@ public:
 KSYS_CHECK_SIZE_NX150(PlacementMgr, 0x818);
 static_assert(offsetof(PlacementMgr, mThreadStarted) == 0x688);
 
+/// Returns the traverse distance (scaled by `scale`) that is configured for the actor with the
+/// specified name, or 0 if the actor is not known.
+f32 getActorTraverseDist(const sead::SafeString& name, f32 scale);
+
 }  // namespace ksys::map

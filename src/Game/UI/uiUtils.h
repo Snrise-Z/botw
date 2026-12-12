@@ -67,4 +67,7 @@ bool checkWeaponFreeSlotImpl(const sead::SafeString& name, int count);
 /// Starts the heart gauge's "life up" demo.
 void startHeartGaugeLifeUpDemo();
 
+/// 0x7100a96310: returns the actor ID currently shown by the main screen gauge, if any.
+u32 getMainScreenGaugeActorIdMaybe();
+
 }  // namespace uking::ui

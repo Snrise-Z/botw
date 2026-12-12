@@ -74,4 +74,8 @@ bool EnemyFortressChatCall::isExpectedChatAck(const ksys::MessageAck& ack) const
     return dest.queue_id == id->queue_id && dest.id == id->id;
 }
 
+// Defined in this file so that clang can inline it into ~EnemyFortressChatCall, like in the
+// original.
+MessageSenderFortressChatCall::~MessageSenderFortressChatCall() {}
+
 }  // namespace uking::action

@@ -64,4 +64,8 @@ void EnemyFortressChatTurn::sendChatMessage(ksys::act::BaseProcLink* link) {
     mSender.sendMessageToProcLink(link, true);
 }
 
+// Defined in this file so that clang can inline it into ~EnemyFortressChatTurn, like in the
+// original.
+MessageSenderFortressChatTurn::~MessageSenderFortressChatTurn() {}
+
 }  // namespace uking::action

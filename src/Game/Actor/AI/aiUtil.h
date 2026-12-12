@@ -4,6 +4,11 @@
 
 namespace ksys::act {
 class Actor;
+class BaseProcLink;
+}  // namespace ksys::act
+
+namespace uking::act {
+class MessageSenderBroadCast;
 }
 
 namespace uking::ai {
@@ -16,5 +21,10 @@ void setBoneControlLookAtPos(ksys::act::Actor* actor, const sead::Vector3f& pos)
 
 /// Stops the actor from looking at a target.
 void clearBoneControlLookAt(ksys::act::Actor* actor);
+
+/// Sends a broadcast message to the actor linked to the given tracked link.
+bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor,
+                                       uking::act::MessageSenderBroadCast* sender,
+                                       ksys::act::BaseProcLink* link);
 
 }  // namespace uking::ai
