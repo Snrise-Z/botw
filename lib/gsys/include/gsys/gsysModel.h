@@ -10,10 +10,17 @@
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 
+#include <gsys/gsysModelAccessKey.h>
+
+namespace sead {
+class Heap;
+}
+
 namespace gsys {
 
 class IModelAccesssHandle;
 class ModelBone;
+class ModelResource;
 class ModelUnit;
 struct BoneAccessKey;
 
@@ -34,8 +41,30 @@ public:
 // TODO
 class Model : public sead::IDisposer, public sead::hostio::Node {
 public:
+    struct CreateArg {
+        CreateArg();
+
+        u32 _0;   // 0x0
+        u32 _4;   // 0x4
+        u32 _8;   // 0x8
+        u32 _c;   // 0xc
+        u64 _10;  // 0x10
+    };
+    static_assert(sizeof(CreateArg) == 0x18, "CreateArg size mismatch");
+
     Model();
     ~Model() override;
+
+    static Model* create_(const sead::SafeString& name, const CreateArg& arg, sead::Heap* heap);
+    static Model* postCreateModel_(Model* model, ModelResource* resource, sead::Heap* heap,
+                                   bool flag);
+    static ModelUnit* createModelUnit_(Model* model, ModelResource* resource,
+                                       const sead::SafeString& shading_model_name, sead::Heap* heap,
+                                       void* arg);
+    static void destroy(Model* model);
+
+    void bindModelToBone(ModelUnit* unit, const int* bone_index, bool flag);
+    int searchBone(const sead::SafeString& bone_name) const;
 
     sead::PtrArray<ModelInfo>& getUnits() { return mUnitAccess; }
     const sead::PtrArray<ModelInfo>& getUnits() const { return mUnitAccess; }
