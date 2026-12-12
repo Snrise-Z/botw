@@ -21,7 +21,8 @@ bool OnStateXLinkCreate::init_([[maybe_unused]] sead::Heap* heap) {
 
 void OnStateXLinkCreate::enter() {
     if (shouldEmitXLink() && !mKey.isEmpty())
-        ksys::xlink::xlinkSearchAndEmit(mActor, mKey.cstr(), 2, &mEffect);
+        ksys::xlink::xlinkSearchAndEmit(mActor, mKey.cstr(), ksys::xlink::SearchType::Both,
+                                        &mEffect);
 }
 
 void OnStateXLinkCreate::calc() {}
@@ -65,7 +66,8 @@ void OnStateXLinkCreate::killXLinkHandlesAndEmit() {
     }
 
     if (!mEndKey.isEmpty())
-        ksys::xlink::xlinkSearchAndEmit(mActor, mEndKey.cstr(), 2, nullptr);
+        ksys::xlink::xlinkSearchAndEmit(mActor, mEndKey.cstr(), ksys::xlink::SearchType::Both,
+                                        nullptr);
 }
 
 void OnStateXLinkCreate::loadParams() {
