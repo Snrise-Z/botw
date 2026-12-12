@@ -191,4 +191,6 @@ private:
     u32 mFlags = 0x100000;                            // 0xc9c
 };
 
+KSYS_CHECK_SIZE_NX150(ClusteredRenderer, 0xca0);
+
 }  // namespace ksys::act
