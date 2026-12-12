@@ -14,6 +14,7 @@
 #include "KingSystem/Map/mapPlacement18.h"
 #include "KingSystem/Map/mapPlacementActors.h"
 #include "KingSystem/Map/mapPlacementMap.h"
+#include "KingSystem/Map/mapPlacementMgr.h"
 #include "KingSystem/Map/mapProperties.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/Resource/resPlacement.h"
@@ -515,6 +516,161 @@ bool PlacementMapMgr::isDynamicLoadedAtPosition(const sead::Vector3f& pos, bool 
     }
 
     return mMaps[row + column * 8].isDynamicLoaded(pos);
+}
+
+// NON_MATCHING: the same per-map cleanup/load state machine as the original, but this build
+// folds the two "mInitStatus is 4 or 5" comparisons into one masked test and reorders several
+// blocks, so registers and basic block order differ.
+void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, sead::Heap* heap) {
+    bool loaded = false;
+
+    for (s32 pass = 0; pass < 2; ++pass) {
+        for (s32 i = 0; i < mMapArray.mMaps.size(); ++i) {
+            auto* map = mMapArray.mMaps[i];
+            if (map->mFolderAndFile.findIndex("_DistanceView") != -1)
+                continue;
+
+            if (map->mInitStatus == PlacementMap::InitStatus::_4 ||
+                map->mInitStatus == PlacementMap::InitStatus::_5 ||
+                map->mDistanceToCurrentMapUnit > 1) {
+                if (pass != 0)
+                    continue;
+
+                s32 changed = 0;
+                for (s32 j = 0; j < 4; ++j) {
+                    PlacementMap::HkscRes::Status status;
+                    switch (map->mRes[j].mStatus) {
+                    case PlacementMap::HkscRes::Status::_1:
+                        map->unloadHksc(j);
+                        status = PlacementMap::HkscRes::Status::_0;
+                        break;
+                    case PlacementMap::HkscRes::Status::_2:
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_5;
+                        map->clearStaticCompoundActorId(j);
+                        status = PlacementMap::HkscRes::Status::_0;
+                        break;
+                    case PlacementMap::HkscRes::Status::_3:
+                        status = PlacementMap::HkscRes::Status::_4;
+                        break;
+                    case PlacementMap::HkscRes::Status::_5:
+                        map->clearStaticCompoundActorId(j);
+                        status = PlacementMap::HkscRes::Status::_0;
+                        break;
+                    default:
+                        continue;
+                    }
+                    map->mRes[j].mStatus = status;
+                    changed |= static_cast<s32>(status);
+                }
+                if (changed != 0)
+                    continue;
+
+                if (map->mInitStatus == PlacementMap::InitStatus::DynamicLoadStarted) {
+                    map->resetDynamic();
+                    map->mInitStatus = PlacementMap::InitStatus::StaticLoaded;
+                } else if (map->mInitStatus == PlacementMap::InitStatus::_5) {
+                    map->unload();
+                    map->mInitStatus = PlacementMap::InitStatus::StaticLoaded;
+                } else if (map->mInitStatus == PlacementMap::InitStatus::DynamicLoaded) {
+                    if (!map->x_6())
+                        continue;
+                    map->x_5();
+                    PlacementMgr::instance()->auto16();
+                    map->mInitStatus = PlacementMap::InitStatus::_4;
+                }
+                continue;
+            }
+
+            if (pass != 1)
+                continue;
+
+            bool update_resources = false;
+            if (map->mInitStatus == PlacementMap::InitStatus::StaticLoaded) {
+                if (map->loadDynamicMap()) {
+                    map->mInitStatus = PlacementMap::InitStatus::DynamicLoadStarted;
+                } else if (map->mInitStatus != PlacementMap::InitStatus::DynamicLoadStarted) {
+                    update_resources = map->mInitStatus == PlacementMap::InitStatus::DynamicLoaded;
+                    if (!update_resources)
+                        continue;
+                }
+            } else if (map->mInitStatus != PlacementMap::InitStatus::DynamicLoadStarted) {
+                update_resources = map->mInitStatus == PlacementMap::InitStatus::DynamicLoaded;
+                if (!update_resources)
+                    continue;
+            }
+
+            if (!update_resources) {
+                const auto result = map->parseDynamicMap();
+                if (result == PlacementMap::MapObjStatus::Loading) {
+                    PlacementMgr::instance()->mFlags.set(PlacementMgr::MgrFlag::_20000);
+                    map->mInitStatus = PlacementMap::InitStatus::DynamicLoaded;
+                    loaded = true;
+                } else if (result == PlacementMap::MapObjStatus::Ready) {
+                    map->mInitStatus = PlacementMap::InitStatus::StaticLoaded;
+                    continue;
+                } else if (map->mInitStatus != PlacementMap::InitStatus::DynamicLoaded) {
+                    continue;
+                }
+            }
+
+            for (s32 j = 0; j < 4; ++j) {
+                bool do_x2 = false;
+                bool do_clear = false;
+                auto status = map->mRes[j].mStatus;
+
+                if (map->x_1(j, x, z)) {
+                    if (status == PlacementMap::HkscRes::Status::_0) {
+                        const bool flag = (PlacementMgr::instance()->_68c & 1) != 0;
+                        if (map->loadStaticCompound(j, flag, false)) {
+                            map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_1;
+                            do_x2 = true;
+                        } else {
+                            status = map->mRes[j].mStatus;
+                            if (status == PlacementMap::HkscRes::Status::_1)
+                                do_x2 = true;
+                            else if (status == PlacementMap::HkscRes::Status::_5)
+                                do_clear = true;
+                        }
+                    } else if (status == PlacementMap::HkscRes::Status::_1) {
+                        do_x2 = true;
+                    } else if (status == PlacementMap::HkscRes::Status::_5) {
+                        do_clear = true;
+                    }
+                } else {
+                    if (status == PlacementMap::HkscRes::Status::_3) {
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_4;
+                    } else if (status == PlacementMap::HkscRes::Status::_2) {
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_5;
+                        do_clear = true;
+                    } else if (status == PlacementMap::HkscRes::Status::_1) {
+                        map->unloadHksc(j);
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_0;
+                    } else if (status == PlacementMap::HkscRes::Status::_5) {
+                        do_clear = true;
+                    }
+                }
+
+                if (do_x2) {
+                    const auto result = map->x_2(j);
+                    if (result == PlacementMap::MapObjStatus::Loading)
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_2;
+                    else if (result == PlacementMap::MapObjStatus::Ready)
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_0;
+                    else if (map->mRes[j].mStatus == PlacementMap::HkscRes::Status::_5)
+                        do_clear = true;
+                }
+
+                if (do_clear) {
+                    if (map->clearStaticCompoundActorId(j))
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_0;
+                }
+            }
+        }
+    }
+
+    if (loaded)
+        mMapArray.mPa->rebuildTree(heap);
+    _ca = false;
 }
 
 }  // namespace ksys::map

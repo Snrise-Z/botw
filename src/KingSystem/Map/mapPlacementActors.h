@@ -122,6 +122,7 @@ public:
                             const MubinIter* iter, u32 idx, bool x);
     void parseLinks(Object* obj, s32 x, s32 first_idx, s32 num_objs, sead::Heap* heap);
     void buildGenGroup(Object* obj, sead::Heap* heap);
+    void rebuildTree(sead::Heap* heap);
 
     u8 _0[0x28 - 0x0];
     sead::ReadWriteLock mLock;
