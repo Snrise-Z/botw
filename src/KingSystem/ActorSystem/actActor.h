@@ -249,7 +249,7 @@ public:
     virtual void afterModelMatrixUpdate();
     virtual void m79();
     virtual bool m80();
-    virtual void m81();
+    virtual bool handleActorMessage(const Message* message);
     virtual int getCalcTiming();
     virtual void m83();
     virtual void updateMtxFromPhysics();
