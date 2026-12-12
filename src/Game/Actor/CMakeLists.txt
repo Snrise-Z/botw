@@ -11,8 +11,10 @@ add_subdirectory(Query)
 add_subdirectory(System)
 
 target_sources(uking PRIVATE
+  actActorLink.h
   actActorObserver.h
   actActorObserverBase.h
+  actActorTimer.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h

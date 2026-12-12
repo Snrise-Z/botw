@@ -1,6 +1,11 @@
 #pragma once
 
+#include <container/seadBuffer.h>
+#include "Game/Actor/actActorLink.h"
+#include "Game/Actor/actActorTimer.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::ai {
 
@@ -16,6 +21,12 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    void createOneActor();
+    void changeToCreate();
+    KSYS_ALWAYS_INLINE void resetCreateTimer();
+
     // static_param at offset 0x38
     const float* mCreateTimer_s{};
     // static_param at offset 0x40
@@ -27,7 +38,14 @@ protected:
     // map_unit_param at offset 0x60
     sead::SafeString mActorName_m{};
     // aitree_variable at offset 0x70
-    void* mGeneratedActorLink_a{};
+    ActorLink** mGeneratedActorLink_a{};
+    // 0x78
+    ActorTimer mTimer;
+    // 0x90
+    ksys::act::BaseProcHandle mProcHandle;
+    // 0xa0
+    sead::Buffer<ActorLinkEx> mLinks;
 };
+KSYS_CHECK_SIZE_NX150(LimitedTimeredActorCreator, 0xb0);
 
 }  // namespace uking::ai
