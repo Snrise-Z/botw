@@ -1,4 +1,5 @@
 target_sources(uking PRIVATE
+  frmController.h
   frmFramework.cpp
   frmFramework.h
   frmRootTaskParam.h
