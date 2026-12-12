@@ -40651,8 +40651,8 @@ Address,Quality,Size,Name
 0x0000007100682794,U,000068,sinit_TerrainPatchPool
 0x00000071006827d8,O,000100,_ZN5uking11WolfLinkMgr18SingletonDisposer_D1Ev
 0x000000710068283c,O,000108,_ZN5uking11WolfLinkMgr18SingletonDisposer_D0Ev
-0x00000071006828a8,U,000280,uking::WolfLinkMgr::createInstance
-0x00000071006829c0,U,000088,uking::WolfLinkMgr::deleteInstance
+0x00000071006828a8,O,000280,_ZN5uking11WolfLinkMgr14createInstanceEPN4sead4HeapE
+0x00000071006829c0,O,000088,_ZN5uking11WolfLinkMgr14deleteInstanceEv
 0x0000007100682a18,U,000004,j_uking::WolfLinkMgr::init_
 0x0000007100682a1c,U,000292,uking::WolfLinkMgr::dtor
 0x0000007100682b40,U,000036,uking::WolfLinkMgr::dtorDelete
@@ -49784,7 +49784,7 @@ Address,Quality,Size,Name
 0x00000071007d3194,U,000140,
 0x00000071007d3220,O,000096,_ZN5uking12TerrainScene18SingletonDisposer_D1Ev
 0x00000071007d3280,O,000104,_ZN5uking12TerrainScene18SingletonDisposer_D0Ev
-0x00000071007d32e8,U,000276,uking::TerrainScene::createInstance
+0x00000071007d32e8,O,000276,_ZN5uking12TerrainScene14createInstanceEPN4sead4HeapE
 0x00000071007d33fc,U,000100,uking::TerrainScene::init
 0x00000071007d3460,U,000192,uking::TerrainScene::createTeraSystem
 0x00000071007d3520,U,002072,uking::TerrainScene::loadTscb
@@ -53667,7 +53667,7 @@ Address,Quality,Size,Name
 0x00000071008bf354,U,000092,
 0x00000071008bf3b0,O,000100,_ZN5uking15GameSceneStatus18SingletonDisposer_D1Ev
 0x00000071008bf414,O,000108,_ZN5uking15GameSceneStatus18SingletonDisposer_D0Ev
-0x00000071008bf480,U,000164,uking::GameSceneStatus::createInstance
+0x00000071008bf480,O,000164,_ZN5uking15GameSceneStatus14createInstanceEPN4sead4HeapE
 0x00000071008bf524,U,000004,nullsub_2641
 0x00000071008bf528,U,000004,j__ZdlPv_408
 0x00000071008bf52c,U,000016,uking::getUiScreenSize
@@ -55909,8 +55909,8 @@ Address,Quality,Size,Name
 0x000000710094c168,U,000316,sinit_uiHeartGaugeState
 0x000000710094c2a4,O,000100,_ZN5uking17HorseColorInfoMgr18SingletonDisposer_D1Ev
 0x000000710094c308,O,000108,_ZN5uking17HorseColorInfoMgr18SingletonDisposer_D0Ev
-0x000000710094c374,U,000236,uking::HorseColorInfoMgr::createInstance
-0x000000710094c460,U,000088,uking::HorseColorInfoMgr::destroyInstance
+0x000000710094c374,O,000236,_ZN5uking17HorseColorInfoMgr14createInstanceEPN4sead4HeapE
+0x000000710094c460,O,000088,_ZN5uking17HorseColorInfoMgr14deleteInstanceEv
 0x000000710094c4b8,U,000384,uking::HorseColorInfoMgr::loadResources
 0x000000710094c638,U,000008,
 0x000000710094c640,U,000464,uking::HorseColorInfoMgr::calc
@@ -89238,7 +89238,7 @@ Address,Quality,Size,Name
 0x00000071010b7388,U,000632,ksys::parseOptions
 0x00000071010b7600,O,000056,_ZN4ksys11CPUProfiler18SingletonDisposer_D1Ev
 0x00000071010b7638,O,000092,_ZN4ksys11CPUProfiler18SingletonDisposer_D0Ev
-0x00000071010b7694,U,000120,ksys::CPUProfiler::createInstance
+0x00000071010b7694,O,000120,_ZN4ksys11CPUProfiler14createInstanceEPN4sead4HeapE
 0x00000071010b770c,O,000056,_ZN4ksys17CurrentResNameMgr18SingletonDisposer_D1Ev
 0x00000071010b7744,O,000092,_ZN4ksys17CurrentResNameMgr18SingletonDisposer_D0Ev
 0x00000071010b77a0,O,000120,_ZN4ksys17CurrentResNameMgr14createInstanceEPN4sead4HeapE
