@@ -94352,7 +94352,7 @@ Address,Quality,Size,Name
 0x000000710122e740,U,000396,
 0x000000710122e8cc,U,000496,
 0x000000710122eabc,U,000464,
-0x000000710122ec8c,U,000048,ksys::xlink::ActorXLinkInstanceBuilder::ctor
+0x000000710122ec8c,O,000048,_ZN4ksys5xlink25ActorXLinkInstanceBuilderC1Ev
 0x000000710122ecbc,U,000012,
 0x000000710122ecc8,U,000232,ksys::xlink::ActorXLinkInstanceBuilder::build
 0x000000710122edb0,U,003888,ksys::xlink::ActorEffects::init
@@ -94469,7 +94469,7 @@ Address,Quality,Size,Name
 0x0000007101239b4c,U,006436,
 0x000000710123b470,U,004012,
 0x000000710123c41c,U,000164,
-0x000000710123c4c0,U,000004,ksys::xlink::PropertyTable::dtor
+0x000000710123c4c0,O,000004,_ZN4ksys5xlink13PropertyTableD1Ev
 0x000000710123c4c4,U,000004,j__ZdlPv_1255
 0x000000710123c4c8,U,000008,XLinkPropDefinitions::x
 0x000000710123c4d0,U,000008,
@@ -94478,8 +94478,8 @@ Address,Quality,Size,Name
 0x000000710123c688,U,000428,
 0x000000710123c834,U,000428,ksys::xlink::getPostureControlEnumText
 0x000000710123c9e0,U,000428,
-0x000000710123cb8c,U,000004,ksys::xlink::DummyXLinkUser::dtor
-0x000000710123cb90,U,000032,ksys::xlink::ActorXLinkUser::ctor
+0x000000710123cb8c,O,000004,_ZN4ksys5xlink14DummyXLinkUserD1Ev
+0x000000710123cb90,O,000032,_ZN4ksys5xlink14ActorXLinkUserC1EPNS0_12ActorEffectsE
 0x000000710123cbb0,U,000012,
 0x000000710123cbbc,U,000232,
 0x000000710123cca4,U,000028,
@@ -94496,8 +94496,8 @@ Address,Quality,Size,Name
 0x000000710123d714,U,001196,
 0x000000710123dbc0,U,000324,
 0x000000710123dd04,U,000020,
-0x000000710123dd18,U,000004,ksys::xlink::ActorXLinkUser::dtor
-0x000000710123dd1c,U,000004,ksys::xlink::ActorXLinkUser::dtorDelete
+0x000000710123dd18,O,000004,_ZN4ksys5xlink14ActorXLinkUserD1Ev
+0x000000710123dd1c,O,000004,_ZN4ksys5xlink14ActorXLinkUserD0Ev
 0x000000710123dd20,U,000008,
 0x000000710123dd28,U,000004,nullsub_4721
 0x000000710123dd2c,U,000008,
@@ -94506,7 +94506,7 @@ Address,Quality,Size,Name
 0x000000710123dd48,U,000012,
 0x000000710123dd54,U,000008,
 0x000000710123dd5c,U,000020,
-0x000000710123dd70,U,000004,ksys::xlink::DummyXLinkUser::dtorDelete
+0x000000710123dd70,O,000004,_ZN4ksys5xlink14DummyXLinkUserD0Ev
 0x000000710123dd74,U,000100,ksys::xlink::System::SingletonDisposer_::dtor
 0x000000710123ddd8,U,000108,ksys::xlink::System::SingletonDisposer_::dtorDelete
 0x000000710123de44,U,000136,ksys::xlink::System::createInstance
@@ -97728,8 +97728,8 @@ Address,Quality,Size,Name
 0x000000710130bbb4,U,000428,
 0x000000710130bd60,U,000004,j__ZdlPv_1337
 0x000000710130bd64,U,000240,_ZN4sead19FixedSafeStringBaseIcLi20EEaSERKNS_14SafeStringBaseIcEE
-0x000000710130be54,U,000004,ksys::xlink::ClusteredRendererPropertyTable::dtor
-0x000000710130be58,U,000004,ksys::xlink::ClusteredRendererPropertyTable::dtorDelete
+0x000000710130be54,O,000004,_ZN4ksys5xlink30ClusteredRendererPropertyTableD1Ev
+0x000000710130be58,O,000004,_ZN4ksys5xlink30ClusteredRendererPropertyTableD0Ev
 0x000000710130be5c,U,001588,
 0x000000710130c490,U,000008,
 0x000000710130c498,U,000428,
@@ -97749,7 +97749,7 @@ Address,Quality,Size,Name
 0x000000710130d1a0,U,000004,j__ZdlPv_1343
 0x000000710130d1a4,U,000008,
 0x000000710130d1ac,U,010612,XLinkPropDefinitions::getDefs
-0x000000710130fb20,U,000004,ksys::xlink::GlobalPropertyTable::dtorDelete
+0x000000710130fb20,O,000004,_ZN4ksys5xlink19GlobalPropertyTableD0Ev
 0x000000710130fb24,U,000008,XLinkPropDefinitions::getCount
 0x000000710130fb2c,U,000428,
 0x000000710130fcd8,U,000428,
