@@ -43,6 +43,7 @@ class InstanceSet;
 class Reaction;
 class RigidBody;
 class CharacterController;
+class NavMeshCharacter;
 }  // namespace phys
 
 namespace res {
@@ -50,7 +51,7 @@ class Handle;
 }  // namespace res
 
 namespace xlink {
-class XLink;
+class ActorEffects;
 }  // namespace xlink
 
 namespace act {
@@ -119,6 +120,8 @@ public:
         NoDistanceCheck = 0x80,
         _2000 = 0x2000,
         _8000 = 0x8000,
+        _1000000 = 0x1000000,
+        _2000000 = 0x2000000,
         Alive = 0x4000000,
     };
 
@@ -152,6 +155,7 @@ public:
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
 
     const MesTransceiverId* getMesTransceiverId() const { return mMsgTransceiver.getId(); }
+    ActorMessageTransceiver& getMessageTransceiver() { return mMsgTransceiver; }
     void sendMessage(const MesTransceiverId& dest, const MessageType& type, void* user_data,
                      bool ack);
 
@@ -194,7 +198,7 @@ public:
     virtual void m42();
     virtual void m43();
     virtual void m44();
-    virtual void m45();
+    virtual phys::NavMeshCharacter* m45();
     virtual void m46();
     virtual void m47();
     virtual void m48();
@@ -301,6 +305,8 @@ public:
     sead::Atomic<bool>& get68f() { return _68f; }
     float get6f0() const { return _6f0; }
 
+    xlink::ActorEffects* getXLink() const { return mXLink; }
+
     /// The object created by Actor::makeField598. Its type is not decompiled yet.
     void* getField598() const { return _598; }
 
@@ -319,8 +325,13 @@ public:
         return offsetof(Actor, mCreatorActorListNode);
     }
 
+    static constexpr size_t getVillagerListNodeOffset() {
+        return offsetof(Actor, mVillagerListNode);
+    }
+
 protected:
     friend class ActorCreator;
+    friend class ai::RootAi;
 
     struct Unk1 {
         Actor* actor;
@@ -413,7 +424,7 @@ protected:
     /* 0x550 */ Awareness* mAwareness = nullptr;
     /* 0x558 */ ai::RootAi* mRootAi = nullptr;
     /* 0x560 */ as::ASList* mASList = nullptr;
-    /* 0x568 */ xlink::XLink* mXLink = nullptr;
+    /* 0x568 */ xlink::ActorEffects* mXLink = nullptr;
     /* 0x570 */ ActorParam* mActorParam = nullptr;
     /* 0x578 */ phys::InstanceSet* mPhysics = nullptr;
     /* 0x580 */ PhysicsConstraints mConstraints;
