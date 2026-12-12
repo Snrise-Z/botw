@@ -1,20 +1,13 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <heap/seadHeap.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/GameData/gdtFlagHandle.h"
+#include "KingSystem/Sound/sndBgmArg.h"
 
 namespace ksys::snd {
 
 class BgmFadeSLinkUser;
-
-/// Argument used to construct a Bgm instance.
-struct BgmArg {
-    u32 type;          // 0x00
-    u32 _4;            // 0x04
-    sead::Heap* heap;  // 0x08
-};
 
 // FIXME: incomplete. Only the members needed to construct SilenceBgm are modelled.
 class Bgm {
