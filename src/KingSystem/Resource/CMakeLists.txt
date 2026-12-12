@@ -82,6 +82,7 @@ target_sources(uking PRIVATE
   GeneralParamList/resGParamListObjectZora.h
   GeneralParamList/resGParamListTraits.h
 
+  resArchiveFileDevice.h
   resArchiveWork.cpp
   resArchiveWork.h
   resCache.cpp
