@@ -1,0 +1,39 @@
+#pragma once
+
+#include <gfx/seadTextWriter.h>
+#include <heap/seadDisposer.h>
+
+#include "KingSystem/Effect/eftEffect.h"
+#include "KingSystem/Utils/Types.h"
+#include "KingSystem/XLink/xlinkErrorCallback.h"
+#include "xlink2/xlink2IEventCallbackELink.h"
+
+namespace ksys::eft {
+
+class System : public Effect, public xlink2::IEventCallbackELink, public xlink2::ErrorCallback {
+    SEAD_SINGLETON_DISPOSER(System)
+
+public:
+    System();
+
+    void eventCreate(const xlink2::IEventCallbackELink::EventArg& arg) override;
+    void effectEmited(const xlink2::IEventCallbackELink::EventArg& arg) override;
+    void eventCalced(const xlink2::IEventCallbackELink::EventArg& arg) override;
+    void replaceResEset(xlink2::ResEset* eset, const xlink2::ResAssetCallTable& table,
+                        const xlink2::ResourceAccessorELink& accessor, const char* name) override;
+    void drawDebugInformation(sead::TextWriter* writer) override;
+    void drawEsetDebugInformation(sead::BufferedSafeString* string,
+                                  sead::ptcl::EmitterSet* emitter_set) override;
+    // Declared after the other overrides so that eventCreate (defined in eftSystem.cpp) is this
+    // translation unit's key function; the destructor itself is not decompiled yet.
+    virtual ~System() override;
+
+private:
+    // Members are not decompiled yet; this padding is only here to reproduce the original
+    // object size so that createInstance allocates the same amount of memory.
+    u8 _38[0x2a750 - 0x38];
+};
+
+KSYS_CHECK_SIZE_NX150(System, 0x2a750);
+
+}  // namespace ksys::eft
