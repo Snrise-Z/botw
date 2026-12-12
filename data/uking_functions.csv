@@ -55990,7 +55990,7 @@ Address,Quality,Size,Name
 0x0000007100950450,U,000020,
 0x0000007100950464,U,000028,uking::ui::worldPosToMapOffset
 0x0000007100950480,U,000012,
-0x000000710095048c,U,000104,uking::ui::MapMarker::dtor
+0x000000710095048c,M,000104,_ZN5uking2ui9MapMarkerD1Ev
 0x00000071009504f4,U,000004,uking::ui::MapMarker::dtorDelete
 0x00000071009504f8,U,000068,uking::ui::MapMarker::resetState
 0x000000710095053c,U,000052,uking::ui::MapMarker::refreshVisibilityOnFlagChange
@@ -56021,7 +56021,7 @@ Address,Quality,Size,Name
 0x000000710095167c,U,000004,uking::ui::MapMarker::updateNameText
 0x0000007100951680,U,000284,uking::ui::MapMarker::setVisibleFlag
 0x000000710095179c,U,000284,uking::ui::MapMarker::setFocusedFlag
-0x00000071009518b8,U,000112,uking::ui::MapMarkerWithLocation::dtor
+0x00000071009518b8,M,000112,_ZN5uking2ui21MapMarkerWithLocationD1Ev
 0x0000007100951928,U,000004,uking::ui::MapMarkerWithLocation::dtorDelete
 0x000000710095192c,U,000216,uking::ui::MapMarkerWithLocation::setData
 0x0000007100951a04,U,000100,uking::ui::MapMarkerWithLocation::resolveFlagHandles

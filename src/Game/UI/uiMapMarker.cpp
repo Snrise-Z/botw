@@ -6,8 +6,8 @@
 
 namespace uking::ui {
 
-sead::Vector3f sDefaultMarkerPos(-99999.0f, 0.0f, 0.0f);
-sead::Vector2f sDefaultMarkerScreenPos(-99999.0f, 0.0f);
+sead::Vector3f sDefaultMarkerPos(-100000.0f, 0.0f, 0.0f);
+sead::Vector2f sDefaultMarkerScreenPos(-100000.0f, 0.0f);
 
 // clang-format off
 // NON_MATCHING: same reset values as the original, but the default positions are copied
