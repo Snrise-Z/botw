@@ -1,4 +1,6 @@
 target_sources(uking PRIVATE
+    actChemical.h
+    actLODMgr.h
     actPreActorPool.cpp
     actPreActorPool.h
     actSchedule.h
@@ -150,4 +152,14 @@ target_sources(uking PRIVATE
     queryDummyQuery.h
     queryIsWaitRevival.cpp
     queryIsWaitRevival.h
+    Reaction/actActorReaction.cpp
+    Reaction/actActorReaction.h
+    Reaction/actActorReactions.cpp
+    Reaction/actActorReactions.h
+    Reaction/actContactReactionUnit.cpp
+    Reaction/actContactReactionUnit.h
+    Reaction/actContactReactionUnitBaseMaybe.cpp
+    Reaction/actContactReactionUnitBaseMaybe.h
+    Reaction/actReactionEmitSlotTable.cpp
+    Reaction/actReactionEmitSlotTable.h
     )

@@ -254,6 +254,13 @@ public:
     TriggerParamRef& getParam() { return mParam; }
     TriggerParamRef& getParamBypassPerm() { return mParamBypassPerm; }
 
+    /// Puts the game data manager into change-only mode.
+    void setChangeOnlyMode() {
+        mBitFlags.set(BitFlag::_1);
+        mParam.setChangeOnlyOnce(true);
+        mParamBypassPerm.setChangeOnlyOnce(true);
+    }
+
 #define GDT_GET_HANDLE_(NAME, GET_IDX_NAME)                                                        \
     FlagHandle NAME(const sead::SafeString& name) const {                                          \
         const auto prefix = mCurrentFlagHandlePrefix;                                              \
