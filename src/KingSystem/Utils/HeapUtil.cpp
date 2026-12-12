@@ -1,0 +1,108 @@
+#include "KingSystem/Utils/HeapUtil.h"
+#include <heap/seadExpHeap.h>
+#include <heap/seadHeap.h>
+#include <prim/seadScopedLock.h>
+#include <prim/seadStringBuilder.h>
+#include <stream/seadStream.h>
+
+namespace ksys::util {
+
+DualHeap* DualHeap::create(size_t size, const sead::SafeString& name, Heap* parent1, Heap* parent2,
+                           s32 alignment, HeapDirection direction, bool b) {
+    return tryCreate(size, name, parent1, parent2, alignment, direction, b);
+}
+
+void* DualHeap::tryAlloc(size_t size, s32 alignment, bool* ok) {
+    void* ptr = sead::ExpHeap::tryAlloc(size, alignment);
+    if (!ptr && mHeap2) {
+        mHeap2AllocatedSize += size;
+        ptr = mHeap2->tryAlloc(size, alignment);
+        *ok = ptr != nullptr;
+    } else {
+        *ok = false;
+    }
+    return ptr;
+}
+
+size_t DualHeap::getFreeSize() const {
+    return sead::ExpHeap::getFreeSize();
+}
+
+size_t DualHeap::getMaxAllocatableSize(int alignment) const {
+    return sead::ExpHeap::getMaxAllocatableSize(alignment);
+}
+
+// NON_MATCHING: identical logic; the compiler schedules the StringBuilder clear() for the next
+// field slightly differently (a few instructions move across the writeDecorationText call).
+void DualHeap::dumpYAML(sead::WriteStream& stream, int level) const {
+    const sead::ConditionalScopedLock<sead::CriticalSection> lock(
+        const_cast<sead::CriticalSection*>(&mCS), isLockEnabled());
+
+    sead::FixedStringBuilder<128> sb;
+
+    sb.append(' ', level);
+    sb.appendWithFormat("- name: \"%s\"\n", getName().cstr());
+    stream.writeDecorationText(sb);
+
+    sb.clear();
+    sb.append(' ', level);
+    sb.appendWithFormat("  start_address: 0x%p\n",
+                        static_cast<const sead::Heap*>(this)->getStartAddress());
+    stream.writeDecorationText(sb);
+
+    sb.clear();
+    sb.append(' ', level);
+    sb.appendWithFormat("  end_address: 0x%p\n",
+                        static_cast<const sead::Heap*>(this)->getEndAddress());
+    stream.writeDecorationText(sb);
+
+    sb.clear();
+    sb.append(' ', level);
+    sb.appendWithFormat("  parent: %s\n", mParent ? mParent->getName().cstr() : "--");
+    stream.writeDecorationText(sb);
+
+    sb.clear();
+    sb.append(' ', level);
+    sb.appendWithFormat("  direction: %s\n",
+                        mDirection == cHeapDirection_Forward ? "Forward" : "Reverse");
+    stream.writeDecorationText(sb);
+
+    sb.clear();
+    sb.append(' ', level);
+    sb.appendWithFormat("  size: %d\n", static_cast<const sead::Heap*>(this)->getSize());
+    stream.writeDecorationText(sb);
+
+    sb.clear();
+    sb.append(' ', level);
+    sb.appendWithFormat("  free_size: %d\n", sead::ExpHeap::getFreeSize());
+    stream.writeDecorationText(sb);
+
+    sb.clear();
+    sb.append(' ', level);
+    sb.appendWithFormat("  max_allocatable_size: %d\n",
+                        sead::ExpHeap::getMaxAllocatableSize(sizeof(void*)));
+    stream.writeDecorationText(sb);
+
+    sb.clear();
+    sb.append(' ', level);
+    sb.appendWithFormat("  heap_type: DualHeap\n");
+    stream.writeDecorationText(sb);
+
+    sb.clear();
+    sb.append(' ', level);
+    sb.appendWithFormat("  alloc_mode: %s\n",
+                        getAllocMode() == AllocMode::FirstFit ? "First Fit" : "Best Fit");
+    stream.writeDecorationText(sb);
+
+    sb.clear();
+    sb.append(' ', level);
+    sb.appendWithFormat("  use_list_size: %d\n", mUseList.size());
+    stream.writeDecorationText(sb);
+
+    sb.clear();
+    sb.append(' ', level);
+    sb.appendWithFormat("  free_list_size: %d\n", mFreeList.size());
+    stream.writeDecorationText(sb);
+}
+
+}  // namespace ksys::util
