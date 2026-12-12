@@ -2,9 +2,8 @@
 
 namespace ksys::world {
 
-// NON_MATCHING: the compiler combines adjacent field initialisations into different write widths
-// than the original (some float pairs are written as a single wide value here and split there);
-// the initialised values and behaviour are identical.
+// NON_MATCHING: DofMgr() inlines reset(); the compiler groups adjacent field writes into
+// different widths than the original, but the initialised values and behaviour are identical.
 DofMgr::DofMgr() {
     reset();
     initParams();
@@ -23,8 +22,9 @@ void DofMgr::initParams() {
     mLockOnBlur.init(1.0f, "LockOnBlur", "", &mDofMgrParamObj);
 }
 
-// NON_MATCHING: same codegen difference as DofMgr(); the compiler's grouping of adjacent field
-// writes differs, but every field is initialised to the same value.
+// NON_MATCHING: the compiler groups adjacent field writes into different widths than the original
+// (a pair of constants is merged into one wide store here and kept as two stores there); every
+// field is initialised to the same value as the original.
 void DofMgr::reset() {
     mDefaultDofTimer = 0;
     mDefaultDofDist = 100.0f;
@@ -41,7 +41,7 @@ void DofMgr::reset() {
     mFocusDistLerpStep = 0.0f;
     mPrevLockOnBlur = 0.0f;
     mRandomOffset = 0.0f;
-    mDepthNear = 30.0f;
+    mDepthNear = 15.0f;
     mDepthFar = 300.0f;
     mIndirectRotateCoef = 0.002f;
     mRandomScaleA = 0.001f;
