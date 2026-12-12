@@ -13,4 +13,6 @@ target_sources(uking PRIVATE
   ResidentActorMgr.h
   TerrainScene.cpp
   TerrainScene.h
+  title.cpp
+  title.h
 )

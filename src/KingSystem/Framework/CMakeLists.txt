@@ -1,9 +1,15 @@
 target_sources(uking PRIVATE
+  frmBoundState.h
   frmFramework.cpp
   frmFramework.h
   frmRootTaskParam.h
   frmState.cpp
   frmState.h
+  frmStateFactory.h
+  frmStateFactoryBase.h
+  frmStateMachine.h
+  frmStateMachineBase.h
+  frmStateMachineImpl.h
   frmWorkerSupportThreadMgr.cpp
   frmWorkerSupportThreadMgr.h
 )
