@@ -31,7 +31,14 @@ public:
 private:
     // Members are not decompiled yet; this padding is only here to reproduce the original
     // object size so that createInstance allocates the same amount of memory.
-    u8 _38[0x2a750 - 0x38];
+    u8 _38[0x193e0 - 0x38];
+
+public:
+    // Countdown that delays killing the ELink event until it reaches two.
+    s32 mEventKillDelay;
+
+private:
+    u8 _193e4[0x2a750 - 0x193e4];
 };
 
 KSYS_CHECK_SIZE_NX150(System, 0x2a750);

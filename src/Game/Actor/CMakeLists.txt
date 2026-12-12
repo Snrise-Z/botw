@@ -35,6 +35,7 @@ target_sources(uking PRIVATE
   actDragon.h
   actLastBossMgr.cpp
   actLastBossMgr.h
+  actNpcShopData.h
   actPlayerCreateMgr.cpp
   actPlayerCreateMgr.h
   actPlayerCreateTrace.cpp
