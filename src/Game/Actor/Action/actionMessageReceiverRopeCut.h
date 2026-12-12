@@ -1,0 +1,27 @@
+#pragma once
+
+#include "Game/Actor/System/actMessageReceiverLink.h"
+#include "KingSystem/Utils/Thread/Message.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace uking::action {
+
+/// Receives a notification that a rope has been cut.
+class MessageReceiverRopeCut : public uking::act::MessageReceiverLink {
+public:
+    ~MessageReceiverRopeCut() override = default;
+
+    int receive(const ksys::Message& message) override;
+    void resetPayload() override;
+
+    /// Clears the received flag.
+    void reset() { mReceived = false; }
+
+    bool isReceived() const { return mReceived; }
+
+private:
+    static constexpr u32 cMessageType = 0x0800002a;
+};
+KSYS_CHECK_SIZE_NX150(MessageReceiverRopeCut, 0x38);
+
+}  // namespace uking::action
