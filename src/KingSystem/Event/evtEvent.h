@@ -4,7 +4,7 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
-#include "KingSystem/Event/evtEventFlow.h"
+#include "KingSystem/Event/evtEventFlowBase.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -18,6 +18,7 @@ class ByamlIter;
 namespace ksys::evt {
 
 class Context;
+class EventFlow;
 
 // TODO
 class Event : public EventFlowBase {
