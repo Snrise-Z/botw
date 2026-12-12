@@ -3,47 +3,17 @@
 #include <basis/seadTypes.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
-#include "KingSystem/Resource/resHandle.h"
+#include "KingSystem/Physics/RigidBody/TeraMesh/physTeraMeshRigidBodyHandle.h"
+#include "KingSystem/Physics/System/physRigidBodyDividedMeshShapeParam.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
 class Heap;
 }
 
-namespace ksys::tera {
-class System;
-}
-
 namespace ksys::phys {
 
 class TerrainHeightFieldBodyHolder;
-
-/// A pair of grid coordinates or cell sizes.
-struct GridVec2i {
-    s32 x;
-    s32 y;
-};
-
-/// A resource handle for one cell of the divided TeraMesh rigid body grid.
-struct TeraMeshRigidBodyHandle {
-    res::Handle mHandle;  // 0x00
-    s32 mGridX = -1;      // 0x50
-    s32 mGridY = -1;      // 0x54
-};
-KSYS_CHECK_SIZE_NX150(TeraMeshRigidBodyHandle, 0x58);
-
-/// Parameters used to create a RigidBodyDividedMeshShapeMgr.
-class RigidBodyDividedMeshShapeParam {
-public:
-    sead::FixedSafeString<256> name;            // 0x00
-    s32 size_x = 0;                             // 0x118
-    s32 size_y = 0;                             // 0x11c
-    GridVec2i origin;                           // 0x120
-    GridVec2i cell_size;                        // 0x128
-    sead::Vector3f position;                    // 0x130
-    ksys::tera::System* tera_system = nullptr;  // 0x140
-};
-KSYS_CHECK_SIZE_NX150(RigidBodyDividedMeshShapeParam, 0x148);
 
 /// Manages the rigid bodies of the terrain, divided into a grid of cells.
 class RigidBodyDividedMeshShapeMgr {
