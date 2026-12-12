@@ -66,7 +66,7 @@ class ActorCreator;
 class ActorLinkConstDataAccess;
 class ActorParam;
 class Attention;
-class Awareness;
+class AwarenessInstance;
 class ActorWeapons;
 class BaseProcLink;
 class BoneControl;
@@ -143,6 +143,7 @@ public:
     const char* getUniqueName() const;
 
     ai::RootAi* getRootAi() const { return mRootAi; }
+    ksys::act::AwarenessInstance* getAwareness() const { return mAwareness; }
     const ActorParam* getParam() const { return mActorParam; }
     map::Object* getMapObject() const { return mMapObject; }
     const map::MubinIter& getMapObjIter() const { return mMapObjIter; }
@@ -429,7 +430,7 @@ protected:
     /* 0x540 */ sead::Atomic<bool> _540 = false;
 
     /* 0x548 */ void* _548 = nullptr;
-    /* 0x550 */ Awareness* mAwareness = nullptr;
+    /* 0x550 */ AwarenessInstance* mAwareness = nullptr;
     /* 0x558 */ ai::RootAi* mRootAi = nullptr;
     /* 0x560 */ as::ASList* mASList = nullptr;
     /* 0x568 */ xlink::ActorEffects* mXLink = nullptr;
