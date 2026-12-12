@@ -7,11 +7,8 @@
 
 namespace ksys::act {
 
-// Helper for the default attention range (not part of this decompilation unit).
-void setAttRange(f32* min, f32* max);
-
-// NON_MATCHING: member-init store order and float register allocation differ; the logic is
-// identical.
+// NON_MATCHING: the member-init stores are scheduled in a different order and the float register
+// allocation differs; the stored values and the logic are identical.
 AttClient::AttClient() {
     if (auto* attention = Attention::instance()) {
         const f32 half = sead::Mathf::clampMin(attention->getDistanceWidth(), 0.0f) * 0.5f;

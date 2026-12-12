@@ -51,12 +51,15 @@ private:
     /* 0x38 */ sead::Buffer<AttCheck> mChecks;
     /* 0x48 */ sead::Vector3f _48;
     /* 0x54 */ u32 _54 = 0;
-    /* 0x58 */ u32 _58;
+    /* 0x58 */ u32 _58 = 0;
     /* 0x5c */ State mState = State::Normal;
     /* 0x60 */ bool mEnabled = true;
     /* 0x61 */ bool mRegistered = false;
     /* 0x62 */ bool mIsSpecialAction = false;
 };
 KSYS_CHECK_SIZE_NX150(AttClient, 0x68);
+
+// Undecompiled helper that fills in the default attention range; see AttClient::init.
+void setAttRange(f32* min, f32* max);
 
 }  // namespace ksys::act
