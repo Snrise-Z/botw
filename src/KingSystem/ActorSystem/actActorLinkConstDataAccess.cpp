@@ -197,9 +197,9 @@ bool ActorLinkConstDataAccess::wakeUp(BaseProc::SleepWakeReason reason) const {
 }
 
 bool ActorLinkConstDataAccess::setProperties(int x, const sead::Matrix34f& mtx,
-                                             const sead::Vector3f& vel,
-                                             const sead::Vector3f& ang_vel,
-                                             const sead::Vector3f& scale, bool is_life_infinite,
+                                             const sead::Vector3f* vel,
+                                             const sead::Vector3f* ang_vel,
+                                             const sead::Vector3f* scale, bool is_life_infinite,
                                              int i, int life) const {
     auto* actor = getActor();
     if (!actor)
@@ -208,9 +208,9 @@ bool ActorLinkConstDataAccess::setProperties(int x, const sead::Matrix34f& mtx,
     return true;
 }
 
-bool ActorLinkConstDataAccess::setProperties(const sead::Matrix34f& mtx, const sead::Vector3f& vel,
-                                             const sead::Vector3f& ang_vel,
-                                             const sead::Vector3f& scale, bool is_life_infinite,
+bool ActorLinkConstDataAccess::setProperties(const sead::Matrix34f& mtx, const sead::Vector3f* vel,
+                                             const sead::Vector3f* ang_vel,
+                                             const sead::Vector3f* scale, bool is_life_infinite,
                                              int i, int life) const {
     return setProperties(0, mtx, vel, ang_vel, scale, is_life_infinite, i, life);
 }
