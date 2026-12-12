@@ -37,6 +37,12 @@ bool Actor::checkFlag(Actor::ActorFlag flag) const {
     return mActorFlags.isOnBit(flag);
 }
 
+bool Actor::isAlive() const {
+    if (!mActorFlags.isOnBit(ActorFlag::_a))
+        return false;
+    return !mActorFlags2.isOn(ActorFlag2::_8000);
+}
+
 void Actor::setFlag(Actor::ActorFlag flag) {
     setFlag(flag, true);
 }
