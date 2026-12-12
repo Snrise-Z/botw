@@ -15,6 +15,9 @@ public:
     void reset();
     void setInstantTemperature();
 
+    f32 getTempExtreme() const { return mTempExtreme; }
+    float calcTemperature();
+
 protected:
     JobType getType() const override { return JobType::Temp; }
     void calcType1_() override;
@@ -26,7 +29,6 @@ protected:
     void x();
 
     float getStepValue() const;
-    float calcTemperature();
     static float calcRandomMoisture();
 
 private:
