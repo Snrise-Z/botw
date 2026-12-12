@@ -2,6 +2,7 @@
 
 #include <heap/seadDisposer.h>
 #include <math/seadMatrix.h>
+#include <prim/seadSafeString.h>
 
 namespace ksys::act {
 class Actor;
@@ -11,6 +12,10 @@ namespace ksys::evt {
 
 class Event;
 class Metadata;
+
+/// Builds the event name and the event flow path for the active event.
+void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* event_name,
+                            sead::BufferedSafeString* flow_path);
 
 // TODO
 class Manager {
