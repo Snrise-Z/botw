@@ -10,6 +10,10 @@
 #include "KingSystem/System/UI/ArcResourceMgr.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class ExpHeap;
+}
+
 namespace ksys::ui {
 
 class LayoutResourceMgr final : public sead::hostio::Node {

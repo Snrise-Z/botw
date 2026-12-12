@@ -18,6 +18,7 @@ private:
         /* 0x08 */ SpinLock lock;
     };
 
+    /* 0x34 */ u8 mPayload;
     /* 0x38 */ u32 _38;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverPriestBossBananaMode, 0x40);

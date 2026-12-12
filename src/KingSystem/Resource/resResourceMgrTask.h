@@ -418,6 +418,8 @@ KSYS_CHECK_SIZE_NX150(sead::TaskBase, 0xd0);
 KSYS_CHECK_SIZE_NX150(sead::MethodTreeNode, 0x98);
 KSYS_CHECK_SIZE_NX150(ResourceMgrTask, 0x9c0eb8);
 
+void clearAllCaches();
+
 inline void FileDevicePrefix::registerPrefix(const sead::SafeString& prefix, void* userdata,
                                              bool set28) {
     setUserData(userdata);
