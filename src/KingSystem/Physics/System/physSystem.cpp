@@ -18,6 +18,7 @@
 #include "KingSystem/Physics/System/physRayCastRequestMgr.h"
 #include "KingSystem/Physics/System/physSensorGroupFilter.h"
 #include "KingSystem/Physics/System/physStaticCompound.h"
+#include "KingSystem/Physics/System/physStaticCompoundMgr.h"
 #include "KingSystem/Physics/System/physSystemData.h"
 #include "KingSystem/Resource/resEntryFactory.h"
 #include "KingSystem/Resource/resSystem.h"
@@ -26,8 +27,75 @@ namespace ksys::phys {
 
 SEAD_SINGLETON_DISPOSER_IMPL(System)
 
+// NON_MATCHING: the compiler only orders and widens the zero stores for mGravity/mGravityDir
+// and the mNodePool free list differently; the initialised values and the resulting object
+// state are identical.
+System::System() = default;
+
 bool System::isPaused() const {
     return mPaused;
+}
+
+hkpWorld* System::getHavokWorld(ContactLayerType type) const {
+    return mWorlds[static_cast<s32>(type)]->getHavokWorld();
+}
+
+void System::lockWorld(ContactLayerType type, const char* description, int b,
+                       OnlyLockIfNeeded only_lock_if_needed) {
+    mWorlds[static_cast<s32>(type)]->lockCS(description, b,
+                                            only_lock_if_needed == OnlyLockIfNeeded::Yes);
+}
+
+void System::unlockWorld(ContactLayerType type, const char* description, int b,
+                         OnlyLockIfNeeded only_lock_if_needed) {
+    mWorlds[static_cast<s32>(type)]->unlockCS(description, b,
+                                              only_lock_if_needed == OnlyLockIfNeeded::Yes);
+}
+
+void System::initBeforeStageGen(sead::Heap* heap) {
+    mContactMgr->initContactPointPool(heap, mIsIndoorStage);
+}
+
+void System::waitForResourceCreation() {
+    if (mStaticCompoundMgr)
+        mStaticCompoundMgr->resetExtraTransformsAndApply();
+}
+
+void System::finalize() {
+    for (s32 layer = 0; layer < 2; ++layer) {
+        for (int i = 0; i < 4; ++i) {
+            auto* handler = mSystemGroupHandlers[layer][i];
+            mGroupFilters[static_cast<s32>(handler->getLayerType())]->removeSystemGroupHandler(
+                handler);
+            mSystemGroupHandlers[layer][i] = nullptr;
+        }
+        for (int i = 0; i < 2; ++i) {
+            auto* handler = mSystemGroupHandlers2[layer][i];
+            mGroupFilters[static_cast<s32>(handler->getLayerType())]->removeSystemGroupHandler(
+                handler);
+            mSystemGroupHandlers2[layer][i] = nullptr;
+        }
+    }
+}
+
+void System::initGroupFilterXs() {
+    mSystemGroupHandlers[0][0] = getGroupFilter(ContactLayerType::Entity)->addSystemGroupHandler(0);
+    mSystemGroupHandlers[0][1] = getGroupFilter(ContactLayerType::Entity)->addSystemGroupHandler(0);
+    mSystemGroupHandlers[0][2] = getGroupFilter(ContactLayerType::Entity)->addSystemGroupHandler(0);
+    mSystemGroupHandlers[0][3] = getGroupFilter(ContactLayerType::Entity)->addSystemGroupHandler(0);
+    mSystemGroupHandlers2[0][0] =
+        getGroupFilter(ContactLayerType::Entity)->addSystemGroupHandler(1);
+    mSystemGroupHandlers2[0][1] =
+        getGroupFilter(ContactLayerType::Entity)->addSystemGroupHandler(1);
+
+    mSystemGroupHandlers[1][0] = getGroupFilter(ContactLayerType::Sensor)->addSystemGroupHandler(0);
+    mSystemGroupHandlers[1][1] = getGroupFilter(ContactLayerType::Sensor)->addSystemGroupHandler(0);
+    mSystemGroupHandlers[1][2] = getGroupFilter(ContactLayerType::Sensor)->addSystemGroupHandler(0);
+    mSystemGroupHandlers[1][3] = getGroupFilter(ContactLayerType::Sensor)->addSystemGroupHandler(0);
+    mSystemGroupHandlers2[1][0] =
+        getGroupFilter(ContactLayerType::Sensor)->addSystemGroupHandler(1);
+    mSystemGroupHandlers2[1][1] =
+        getGroupFilter(ContactLayerType::Sensor)->addSystemGroupHandler(1);
 }
 
 void System::initSystemData(sead::Heap* heap) {
