@@ -62,6 +62,7 @@ class RootAi;
 class LifeRecoverInfo;
 class Actor;
 class ActorCreator;
+class ActorLinkConstDataAccess;
 class ActorParam;
 class Attention;
 class Awareness;
@@ -116,6 +117,7 @@ public:
         InstEvent = 0x8,
         _20 = 0x20,
         NoDistanceCheck = 0x80,
+        _2000 = 0x2000,
         _8000 = 0x8000,
         Alive = 0x4000000,
     };
@@ -140,6 +142,7 @@ public:
     map::Object* getMapObject() const { return mMapObject; }
     const map::MubinIter& getMapObjIter() const { return mMapObjIter; }
     as::ASList* getASList() const { return mASList; }
+    Schedule* getSchedule() const { return mSchedule; }
 
     const sead::Matrix34f& getMtx() const { return mMtx; }
     const sead::Vector3f& getVelocity() const { return mVelocity; }
@@ -166,6 +169,10 @@ public:
     void setFlag(ActorFlag flag);
     void setFlag(ActorFlag flag, bool on);
     bool deleteEx(DeleteType type, DeleteReason reason, bool* ok = nullptr);
+
+    /// Requests that the actor linked to `accessor` through one of this actor's "Recreate" links
+    /// is recreated. Returns whether such a link was found.
+    bool requestRecreateLinkedActor(ActorLinkConstDataAccess* accessor);
 
     void setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f& vel,
                        const sead::Vector3f& ang_vel, const sead::Vector3f& scale,
