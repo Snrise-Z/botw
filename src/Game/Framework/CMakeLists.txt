@@ -1,6 +1,8 @@
 target_sources(uking PRIVATE
   frmCaptureGate.cpp
   frmCaptureGate.h
+  frmErrorViewerTask.cpp
+  frmErrorViewerTask.h
   frmSoundCalcThread.cpp
   frmSoundCalcThread.h
   frmSystem.cpp
