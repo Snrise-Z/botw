@@ -1,6 +1,7 @@
 #pragma once
 
 #include <container/seadPtrArray.h>
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/Utils/Types.h"
 
@@ -49,10 +50,8 @@ private:
     void* _38 = nullptr;                      // 0x38
     s32 _40 = 0;                              // 0x40
     s32 _44 = 0;                              // 0x44
-    f32 _48 = 0.0f;                           // 0x48
-    f32 _4c = 1.0f;                           // 0x4c
-    f32 _50 = 0.0f;                           // 0x50
-    f32 _54 = 1.0f;                           // 0x54
+    sead::Vector2f _48;                       // 0x48
+    sead::Vector2f _50;                       // 0x50
 };
 KSYS_CHECK_SIZE_NX150(ActorManager, 0x58);
 

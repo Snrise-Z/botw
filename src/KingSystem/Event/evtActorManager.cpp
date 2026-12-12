@@ -9,9 +9,10 @@
 
 namespace ksys::evt {
 
-// NON_MATCHING: the default float values are materialised as immediates instead of being loaded
-// from a constant pool entry, and the member stores are scheduled differently.
-ActorManager::ActorManager(Event* event) : mEvent(event) {}
+ActorManager::ActorManager(Event* event) : mEvent(event) {
+    _50 = sead::Vector2f::zero;
+    _48 = sead::Vector2f::zero;
+}
 
 ActorManager::~ActorManager() {
     for (s32 i = 0; i < mActors.size(); ++i)
