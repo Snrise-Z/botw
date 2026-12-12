@@ -5,7 +5,7 @@
 
 namespace ksys::frm {
 
-/// Job that updates the view/render state.
+/// Job that updates the view/render state and the sound manager.
 class CalcView1Job : public sead::Job {
 public:
     ~CalcView1Job() override;
