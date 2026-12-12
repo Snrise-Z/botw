@@ -2,14 +2,21 @@
 
 #include <heap/seadDisposer.h>
 
+#include "KingSystem/Utils/Types.h"
+
 namespace ksys {
 
-// TODO: incomplete. Only the singleton disposer is implemented so far.
+// TODO: incomplete.
 class Vibration {
     SEAD_SINGLETON_DISPOSER(Vibration)
 
 public:
+    Vibration();
     virtual ~Vibration();
+
+private:
+    u8 _28[0x898];  // 0x28
 };
+KSYS_CHECK_SIZE_NX150(Vibration, 0x8c0);
 
 }  // namespace ksys
