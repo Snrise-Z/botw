@@ -1,4 +1,5 @@
 #include "Game/Actor/Action/actionEventSetDiffuseAttenuate.h"
+#include "KingSystem/World/worldManager.h"
 
 namespace uking::action {
 
@@ -24,7 +25,8 @@ void EventSetDiffuseAttenuate::loadParams_() {
 }
 
 void EventSetDiffuseAttenuate::calc_() {
-    ksys::act::ai::Action::calc_();
+    ksys::world::Manager::instance()->getEnvMgr()->setDiffuseAttenuate(*mdiameter_d);
+    setFinished();
 }
 
 }  // namespace uking::action

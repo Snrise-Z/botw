@@ -200,6 +200,10 @@ public:
     void setPaletteSet(int palette);
     void setCharAmbientScale(sead::Color4f color);
     void setCharMainLightScale(sead::Color4f color);
+    void setDiffuseAttenuate(float diameter) {
+        mEventDiffuseAttenuateDiameter = diameter;
+        mDiffuseAttenuateTimer = 2;
+    }
     void setWarpMistIntensity(float intensity);
     void setFogDirect(bool fog_near_use, bool fog_instant_sw, bool fog_far_use, float fog_ratio,
                       float fog_near, float fog_far);
@@ -293,7 +297,7 @@ private:
     u32 _6b5c8;
     u32 _6b5cc;
     u32 _6b5d0;
-    u32 _6b5d4;
+    u32 mDiffuseAttenuateTimer;
     int mWarpMistTimer;
     u32 _6b5dc;
     u32 _6b5e0;

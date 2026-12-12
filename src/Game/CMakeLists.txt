@@ -10,6 +10,7 @@ add_subdirectory(Sound)
 add_subdirectory(UI)
 
 target_sources(uking PRIVATE
+  EventMgrMiniGame.h
   gameItemUtils.cpp
   gameItemUtils.h
   gamePlayReport.cpp
@@ -28,6 +29,8 @@ target_sources(uking PRIVATE
   GameConfig.h
   NXArgs.cpp
   NXArgs.h
+  PosTrackerUploader.cpp
+  PosTrackerUploader.h
   Root2.cpp
   Root2.h
   RadarMgr.cpp

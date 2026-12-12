@@ -16,4 +16,11 @@ void NavMeshMoveWithAS::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+void NavMeshMoveWithAS::playMoveAS() {
+    if (mASName_s.isEmpty())
+        return;
+
+    playAS(mASName_s.cstr(), *mIsIgnoreSameAS_s, 0, 0, -1.0);
+}
+
 }  // namespace uking::action
