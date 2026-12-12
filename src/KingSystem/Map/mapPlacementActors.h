@@ -9,10 +9,20 @@
 #include "KingSystem/Map/mapPlacementMap.h"
 #include "KingSystem/Utils/Types.h"
 
-namespace ksys::map {
+namespace sead {
+class Heap;
+}
+
+namespace ksys {
+namespace act {
+class ActorCreator;
+}
+
+namespace map {
 
 class MubinIter;
 class Object;
+class Placement18;
 class PlacementAreaMgr;
 class PlacementMap;
 class PlacementMapMgr;
@@ -111,6 +121,9 @@ KSYS_CHECK_SIZE_NX150(ActorData, 0x1A0);
 
 class PlacementActors {
 public:
+    PlacementActors(sead::Heap* heap, act::ActorCreator* creator, s32 count, sead::Heap* heap2);
+    virtual ~PlacementActors();
+
     u32 getNumStaticObjs() const;
     Object* getStaticObj_2(s32 idx) const;
     bool sub_7100D524B4() const;
@@ -127,7 +140,10 @@ public:
     void buildGenGroup(Object* obj, sead::Heap* heap);
     void rebuildTree(sead::Heap* heap);
 
-    u8 _0[0x28 - 0x0];
+    sead::Heap* mHeap;            // 0x08
+    u8 _10[0x8];                  // 0x10
+    act::ActorCreator* mCreator;  // 0x18
+    Placement18* mP18;            // 0x20
     sead::ReadWriteLock mLock;
     PlacementAreaMgr* mStruct1;
     u8 _e8[0x538 - 0xe8];
@@ -138,4 +154,5 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(PlacementActors, 0x2A80D0);
 
-}  // namespace ksys::map
+}  // namespace map
+}  // namespace ksys

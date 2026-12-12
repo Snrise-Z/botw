@@ -44,12 +44,14 @@ class PlacementMapMgr {
     KSYS_CHECK_SIZE_NX150(PlacementMapArray, 0x98);
 
 public:
-    PlacementMapMgr(MapProperties* mapProps, sead::Heap* heap, PlacementActors* pa,
+    PlacementMapMgr(sead::Heap* heap, MapProperties* mapProps, PlacementActors* pa,
                     Placement18* p18);
     ~PlacementMapMgr();
 
     bool isShrineOrDivineBeast() const { return mIsShrineOrDivineBeast; }
     MapProperties* getMapProperties() const { return mMapProps; }
+
+    static PlacementMapMgr* sInstance;
 
     void initForestRendererFiles(sead::Heap* heap);
     void initStaticMaps(sead::Heap* heap);
