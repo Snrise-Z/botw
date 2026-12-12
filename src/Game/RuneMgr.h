@@ -7,6 +7,7 @@
 #include "Game/Actor/actMessageSenderBombRegisterMaybe.h"
 #include "Game/Actor/actMessageSenderDetonateSwallowedBomb.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
 #include "KingSystem/Utils/Thread/MessageTransceiverTxOnly.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -16,7 +17,10 @@ class BaseProc;
 
 namespace uking {
 
-class RuneMgr {
+class RuneMgr : public ksys::ActorMessageTransceiver::IHandler {
+    // Second, not yet identified polymorphic base (an empty interface).
+    u8 _10[0x18 - 0x10];
+    RuneMgr();
     SEAD_SINGLETON_DISPOSER(RuneMgr)
 
 public:
@@ -72,6 +76,16 @@ public:
         sead::Atomic<u32> mLock = 0;
     };
     KSYS_CHECK_SIZE_NX150(RemoteBombSlotsMaybe, 0x120);
+
+private:
+    int handleMessage(const ksys::Message& message) override;
+    void handleAck(const ksys::MessageAck& ack) override;
+
+    // TODO: model the rest of the class.
+    u8 _38[0x2a8 - 0x38];                   // 0x38
+    RemoteBombSlotsMaybe mRemoteBombSlots;  // 0x2a8
+    u8 _3c8[0x428 - 0x3c8];                 // 0x3c8
 };
+KSYS_CHECK_SIZE_NX150(RuneMgr, 0x428);
 
 }  // namespace uking
