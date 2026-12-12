@@ -1,0 +1,50 @@
+#pragma once
+
+#include <math/seadVector.h>
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/physDefines.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys::phys {
+class CollisionInfo;
+class ContactPointInfo;
+class RigidBody;
+}  // namespace ksys::phys
+
+namespace uking::act {
+
+/// Base class for actors whose collision is modelled by an area shape.
+class AreaActor : public ksys::act::Actor {
+    SEAD_RTTI_OVERRIDE(AreaActor, ksys::act::Actor)
+public:
+    explicit AreaActor(const CreateArg& arg);
+
+    // Slot 64: overrides the base virtual that actActor.h currently calls Actor::initMaybe.
+    void initMaybe() override;
+
+    // New virtuals, in vtable order (slots 148-153).
+    virtual void notifyAreaColLinkedActors();
+    virtual void setUpColBody();
+    virtual void setUpMaterialMask();
+    virtual void setUpContactLayers();
+    virtual ksys::phys::ContactLayer getContactLayer() const;
+    virtual void m153();
+
+protected:
+    /* 0x840 */ ksys::phys::RigidBody* mRigidBody = nullptr;
+    /* 0x848 */ ksys::phys::CollisionInfo* mCollisionInfo = nullptr;
+    /* 0x850 */ ksys::phys::ContactPointInfo* mContactPointInfo = nullptr;
+    /* 0x858 */ ksys::act::BaseProcLink mBaseProcLink;
+    /* 0x868 */ sead::Vector3f mShapeScale{1, 1, 1};
+    /* 0x878 */ void* _878 = nullptr;
+    /* 0x880 */ void* _880 = nullptr;
+    /* 0x888 */ u8 _888 = 0x05;
+    /* 0x889 */ u8 _889 = 0x04;
+    /* 0x88a */ u8 _88a = 0x02;
+    /* 0x88b */ u8 _88b = 0x00;
+    /* 0x88c */ u8 _88c = 0;
+    /* 0x88d */ u8 _88d = 0;
+};
+KSYS_CHECK_SIZE_NX150(AreaActor, 0x890);
+
+}  // namespace uking::act
