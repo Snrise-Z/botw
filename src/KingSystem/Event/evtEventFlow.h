@@ -62,7 +62,7 @@ private:
     s32 mIndex;                              // 0x118
     s32 mRefCount;                           // 0x11c
     bool mFlag;                              // 0x120
-    u32 _124;                                // 0x124
+    u32 : 32;                                // 0x124 (padding)
     s32 mNumProcs;                           // 0x128
     ProcLink* mProcs;                        // 0x130
     sead::Vector2f _138;                     // 0x138
