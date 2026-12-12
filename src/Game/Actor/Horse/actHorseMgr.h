@@ -20,6 +20,10 @@ public:
     /// Returns whether the given link refers to the currently owned horse.
     bool isActiveHorseLink(const ksys::act::BaseProcLink& link) const;
 
+    /// Writes the ridden animal type of the currently owned horse to @a animal_type and returns
+    /// the index of that horse, or -1 if there is no owned horse.
+    s32 getOwnedHorseRiddenAnimalType(s32* animal_type);
+
     /// The horse the player owns.
     ksys::act::BaseProcLink& getOwnedHorseLink() { return mOwnedHorseLink; }
     /// The horse the player is currently riding.

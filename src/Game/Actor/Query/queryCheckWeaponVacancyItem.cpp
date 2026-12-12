@@ -1,5 +1,6 @@
 #include "Game/Actor/Query/queryCheckWeaponVacancyItem.h"
 #include <evfl/Query.h>
+#include "KingSystem/ActorSystem/actActorUtil.h"
 
 namespace uking::query {
 
@@ -7,9 +8,8 @@ CheckWeaponVacancyItem::CheckWeaponVacancyItem(const InitArg& arg) : ksys::act::
 
 CheckWeaponVacancyItem::~CheckWeaponVacancyItem() = default;
 
-// FIXME: implement
 int CheckWeaponVacancyItem::doQuery() {
-    return -1;
+    return ksys::act::callCheckWeaponFreeSlotHandler("Weapon_Sword_001", *mCount);
 }
 
 void CheckWeaponVacancyItem::loadParams(const evfl::QueryArg& arg) {

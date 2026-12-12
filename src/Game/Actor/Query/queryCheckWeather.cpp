@@ -1,5 +1,8 @@
 #include "Game/Actor/Query/queryCheckWeather.h"
 #include <evfl/Query.h>
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/World/worldManager.h"
+#include "KingSystem/World/worldWeatherMgr.h"
 
 namespace uking::query {
 
@@ -7,9 +10,30 @@ CheckWeather::CheckWeather(const InitArg& arg) : ksys::act::ai::Query(arg) {}
 
 CheckWeather::~CheckWeather() = default;
 
-// FIXME: implement
+// NON_MATCHING: identical return blocks are tail-merged and jump-table entries are optimised.
 int CheckWeather::doQuery() {
-    return -1;
+    auto* wm = ksys::world::Manager::instance();
+    if (!wm)
+        return 0;
+
+    auto* weather_mgr = wm->getWeatherMgr();
+    if (!weather_mgr)
+        return 0;
+
+    switch (weather_mgr->getWeather()) {
+    case ksys::world::WeatherType::Rain:
+    case ksys::world::WeatherType::HeavyRain:
+    case ksys::world::WeatherType::BlueskyRain:
+        return uking::act::callIsRainingOrSnowingOrThunderStorm(true);
+    case ksys::world::WeatherType::Snow:
+    case ksys::world::WeatherType::HeavySnow:
+        return 2;
+    case ksys::world::WeatherType::ThunderStorm:
+    case ksys::world::WeatherType::ThunderRain:
+        return 3;
+    default:
+        return 0;
+    }
 }
 
 void CheckWeather::loadParams(const evfl::QueryArg& arg) {}
