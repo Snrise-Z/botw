@@ -1,9 +1,9 @@
 #include "Game/Actor/actActorObserverBase.h"
+#include "Game/Actor/Area/actAreaActor.h"
 
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
-#include <prim/seadScopedLock.h>
 
-#include "Game/Actor/actAreaActor.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actAiActionBase.h"
@@ -119,9 +119,9 @@ bool ActorObserverBase::shouldSkipCollisionBodyForPreviousAreas(const CollisionB
 
         if (auto* info = AreaActor::getField848(accessor)) {
             CollisionBodyIterator begin{info, info->getCollidingBodies().front()};
-            CollisionBodyIterator end{nullptr, nullptr};
 
-            if (isCollisionBodyActorInCollisionRange(body, begin, end))
+            if (isCollisionBodyActorInCollisionRange(body, begin,
+                                                     CollisionBodyIterator{nullptr, nullptr}))
                 return true;
         }
 
@@ -134,7 +134,8 @@ bool ActorObserverBase::shouldSkipCollisionBodyForPreviousAreas(const CollisionB
     return false;
 }
 
-// NON_MATCHING: instruction scheduling only; see shouldSkipCollisionBodyForPreviousAreas.
+// NON_MATCHING: the virtual call target is loaded after the iterator rather than before, and the
+// iterators are materialised at slightly different points; instruction scheduling only.
 bool ActorObserverBase::shouldSkipContactPointForPreviousAreas(
     const ksys::phys::ContactPointInfo::Iterator& point, s32 prev_area_col) {
     ksys::act::ActorLinkConstDataAccess accessor;
@@ -149,9 +150,9 @@ bool ActorObserverBase::shouldSkipContactPointForPreviousAreas(
 
         if (auto* info = AreaActor::getField848(accessor)) {
             CollisionBodyIterator begin{info, info->getCollidingBodies().front()};
-            CollisionBodyIterator end{nullptr, nullptr};
 
-            if (isContactPointActorInCollisionRange(point, begin, end))
+            if (isContactPointActorInCollisionRange(point, begin,
+                                                    CollisionBodyIterator{nullptr, nullptr}))
                 return true;
         }
 
