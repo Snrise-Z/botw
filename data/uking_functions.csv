@@ -77303,7 +77303,7 @@ Address,Quality,Size,Name
 0x0000007100e0610c,U,000152,SaveMgr::__auto4
 0x0000007100e061a4,U,000112,SaveMgr::__auto5
 0x0000007100e06214,U,000476,SaveMgr::x_6
-0x0000007100e063f0,U,000796,ksys::gdt::SaveMgr::invoked
+0x0000007100e063f0,m,000796,_ZN4ksys3gdt7SaveMgr7invokedERKNS_3res12GameSaveData4FlagE
 0x0000007100e0670c,U,000476,SaveMgr::__auto8
 0x0000007100e068e8,U,001584,SaveMgr::x_9
 0x0000007100e06f18,U,000004,nullsub_3865
@@ -77322,10 +77322,10 @@ Address,Quality,Size,Name
 0x0000007100e08574,U,000456,
 0x0000007100e0873c,U,000348,SaveMgr::someCheck_0
 0x0000007100e08898,U,000320,SaveMgr::someStuff
-0x0000007100e089d8,U,000024,ksys::gdt::SaveMgr::someCheck
+0x0000007100e089d8,O,000024,_ZN4ksys3gdt7SaveMgr9someCheckEv
 0x0000007100e089f0,U,000024,SaveMgr::x_5
 0x0000007100e08a08,U,000004,nullsub_3866
-0x0000007100e08a0c,U,001052,ksys::gdt::SaveMgr::invokedLoadFlagValueFromTriggerParam
+0x0000007100e08a0c,O,001052,_ZN4ksys3gdt7SaveMgr36invokedLoadFlagValueFromTriggerParamERNS_3res12GameSaveData4FlagE
 0x0000007100e08e28,U,000324,
 0x0000007100e08f6c,U,000492,
 0x0000007100e09158,U,000656,
@@ -77357,7 +77357,7 @@ Address,Quality,Size,Name
 0x0000007100e0bdc0,U,000768,SaveMgr::x_2
 0x0000007100e0c0c0,U,001084,SaveMgr::a
 0x0000007100e0c4fc,U,000004,nullsub_3867
-0x0000007100e0c500,U,000392,ksys::gdt::SaveMgr::b
+0x0000007100e0c500,m,000392,_ZN4ksys3gdt7SaveMgr12loadSaveFileEj
 0x0000007100e0c688,U,000308,
 0x0000007100e0c7bc,U,000004,nullsub_3868
 0x0000007100e0c7c0,U,000644,SaveMgr::x_3
@@ -77371,7 +77371,7 @@ Address,Quality,Size,Name
 0x0000007100e0e1d4,U,000500,
 0x0000007100e0e3c8,U,000544,
 0x0000007100e0e5e8,U,000568,
-0x0000007100e0e820,U,000452,ksys::gdt::SaveMgr::registerGameSavedataFactoryAndLoad
+0x0000007100e0e820,O,000452,_ZN4ksys3gdt7SaveMgr34registerGameSavedataFactoryAndLoadEv
 0x0000007100e0e9e4,U,002432,ksys::gdt::SaveMgr::loadSavedataformat
 0x0000007100e0f364,U,000288,ksys::gdt::SaveMgr::unloadResources
 0x0000007100e0f484,U,000176,ksys::gdt::SaveMgr::loadFlagValuesFromTriggerParam
@@ -77396,10 +77396,10 @@ Address,Quality,Size,Name
 0x0000007100e0f97c,U,000092,sead::Delegate1_SaveMgr_updateSaveBufferForFile::clone
 0x0000007100e0f9d8,U,000008,
 0x0000007100e0f9e0,U,000008,
-0x0000007100e0f9e8,U,000100,_ZN4ksys3res12EntryFactoryINS0_12GameSaveDataEED2Ev
-0x0000007100e0fa4c,U,000108,_ZN4ksys3res12EntryFactoryINS0_12GameSaveDataEED0Ev
-0x0000007100e0fab8,U,000132,_ZNK4ksys3res12EntryFactoryINS0_12GameSaveDataEE27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
-0x0000007100e0fb3c,U,000092,_ZNK4ksys3res12EntryFactoryINS0_12GameSaveDataEE18getRuntimeTypeInfoEv
+0x0000007100e0f9e8,O,000100,_ZN4ksys3res12EntryFactoryINS0_12GameSaveDataEED2Ev
+0x0000007100e0fa4c,O,000108,_ZN4ksys3res12EntryFactoryINS0_12GameSaveDataEED0Ev
+0x0000007100e0fab8,M,000132,_ZNK4ksys3res12EntryFactoryINS0_12GameSaveDataEE27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
+0x0000007100e0fb3c,O,000092,_ZNK4ksys3res12EntryFactoryINS0_12GameSaveDataEE18getRuntimeTypeInfoEv
 0x0000007100e0fb98,U,000176,EntryFactoryBgsvdata::newResource
 0x0000007100e0fc48,U,000008,
 0x0000007100e0fc50,U,000008,
