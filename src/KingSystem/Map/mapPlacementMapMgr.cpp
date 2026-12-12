@@ -328,7 +328,7 @@ void PlacementMapMgr::parseStaticMaps_(sead::Heap* heap) {
 
     for (s32 i = 0; i < mMaps.size(); ++i) {
         auto& map = mMaps[i];
-        if (map.mStaticMapParsed)
+        if (map.mStaticMapLoaded)
             continue;
 
         u8* data = nullptr;

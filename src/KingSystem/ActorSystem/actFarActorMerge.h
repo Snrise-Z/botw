@@ -14,7 +14,6 @@ public:
     ~FarActorMerge();
 
     void cleanup();
-    void loadStuff();
     void stubbed(const sead::SafeString& map_type, sead::Heap* heap);
 
 private:
