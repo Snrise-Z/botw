@@ -53063,7 +53063,7 @@ Address,Quality,Size,Name
 0x0000007100899d40,U,000004,j__ZdlPv_377
 0x0000007100899d44,O,000100,_ZN5uking13DebugBoardMgr18SingletonDisposer_D1Ev
 0x0000007100899da8,O,000108,_ZN5uking13DebugBoardMgr18SingletonDisposer_D0Ev
-0x0000007100899e14,U,000136,uking::DebugBoardMgr::createInstance
+0x0000007100899e14,O,000136,_ZN5uking13DebugBoardMgr14createInstanceEPN4sead4HeapE
 0x0000007100899e9c,U,000076,uking::DebugBoardMgrTransceiver::dtor
 0x0000007100899ee8,U,000076,uking::DebugBoardMgrTransceiver::dtor_thunk8
 0x0000007100899f34,U,000084,uking::DebugBoardMgrTransceiver::dtorDelete
@@ -89261,7 +89261,7 @@ Address,Quality,Size,Name
 0x00000071010b7f04,O,000004,_ZN4ksys14MessageCaptureD0Ev
 0x00000071010b7f08,O,000056,_ZN4ksys11ModelPicker18SingletonDisposer_D1Ev
 0x00000071010b7f40,O,000092,_ZN4ksys11ModelPicker18SingletonDisposer_D0Ev
-0x00000071010b7f9c,U,000172,ksys::ModelPicker::createInstance
+0x00000071010b7f9c,m,000172,_ZN4ksys11ModelPicker14createInstanceEPN4sead4HeapE
 0x00000071010b8048,U,000008,ksys::ModelPicker::init
 0x00000071010b8050,U,001184,ksys::ModelPicker::postCalc
 0x00000071010b84f0,U,003112,
