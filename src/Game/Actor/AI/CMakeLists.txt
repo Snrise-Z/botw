@@ -39,6 +39,7 @@ target_sources(uking PRIVATE
   aiAirOctaWait.h
   aiAlertCreationNestOnTree.cpp
   aiAlertCreationNestOnTree.h
+  aiAITreeVariableBase.h
   aiAmbushableWeaponShoot.cpp
   aiAmbushableWeaponShoot.h
   aiAnchorRangeSelectTwoAction.cpp
@@ -1736,6 +1737,7 @@ target_sources(uking PRIVATE
   aiRemainsLithograph.h
   aiRemainsRoot.cpp
   aiRemainsRoot.h
+  aiRemainsWaterBattleInfo.h
   aiRemainsWaterBattleRoot.cpp
   aiRemainsWaterBattleRoot.h
   aiRemainsWaterBulletController.cpp
