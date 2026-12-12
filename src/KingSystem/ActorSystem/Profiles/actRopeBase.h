@@ -3,6 +3,7 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
@@ -13,6 +14,8 @@ class RopeBase : public Actor {
 public:
     explicit RopeBase(const CreateArg& arg);
     ~RopeBase() override;
+
+    void enableContactLayer(phys::ContactLayer layer);
 
     void actorHpStuff() override;
 
