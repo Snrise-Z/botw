@@ -12,6 +12,18 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void calc_() override;
+
+    virtual void changeToInitialState(ksys::act::ai::InlineParamPack* params);
+    virtual ksys::act::BaseProcLink* getTargetLink();
+    virtual bool getTargetPos(sead::Vector3f* pos);
+    virtual void changeToBattlePrepare();
+    virtual void changeToBattleAttack();
+    virtual bool canAttack();
+    virtual bool isTargetInAttackAngle();
+    virtual bool isReadyToAttack();
+    virtual bool shouldWaitBeforeAttack();
+    virtual void setAttackParams(ksys::act::ai::InlineParamPack* params);
 
 protected:
     // static_param at offset 0x38
@@ -34,6 +46,9 @@ protected:
     const bool* mIsUpdateNoticeState_s{};
     // static_param at offset 0x80
     const bool* mIsCheckLineReachable_s{};
+    // 0x88
+    bool mIsAttacking{};
 };
+KSYS_CHECK_SIZE_NX150(EnemyBattle, 0x90);
 
 }  // namespace uking::ai
