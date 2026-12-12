@@ -2255,6 +2255,7 @@ target_sources(uking PRIVATE
   aiUnderWaterDepthSelect.h
   aiUrbosasFuryDamageSelector.cpp
   aiUrbosasFuryDamageSelector.h
+  aiUtil.h
   aiVacuumedBombDamageSelect.cpp
   aiVacuumedBombDamageSelect.h
   aiVacuumEnemyRoot.cpp
@@ -2415,4 +2416,6 @@ target_sources(uking PRIVATE
   aiZoraHeroSoulGiftRoot.h
   aiZoraHeroWarp2Player.cpp
   aiZoraHeroWarp2Player.h
+  behaviorPlayerParasailAltitude.cpp
+  behaviorPlayerParasailAltitude.h
 )

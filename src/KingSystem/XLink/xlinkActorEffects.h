@@ -1,0 +1,25 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include "KingSystem/Utils/Types.h"
+
+namespace xlink2 {
+class UserInstance;
+}
+
+namespace ksys::xlink {
+
+/// Manages an actor's ELink and SLink effects.
+/// TODO: not fully decompiled yet; only the members used by decompiled code are modeled.
+class ActorEffects {
+public:
+    u8 _0[0x48];
+    /// The user instance used for ELink properties.
+    xlink2::UserInstance* mELinkUserInstance;  // 0x48
+    /// The user instance used for SLink properties.
+    xlink2::UserInstance* mSLinkUserInstance;  // 0x50
+    u8 _58[0xb8];                              // 0x58
+};
+KSYS_CHECK_SIZE_NX150(ActorEffects, 0x110);
+
+}  // namespace ksys::xlink
