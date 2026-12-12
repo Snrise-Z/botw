@@ -90003,7 +90003,7 @@ Address,Quality,Size,Name
 0x00000071010eb838,m,000680,_ZN4ksys5world10WeatherMgr23rerollClimateWindPowersEv
 0x00000071010ebae0,U,000280,ksys::world::WeatherMgr::getTime
 0x00000071010ebbf8,U,000008,ksys::world::WeatherMgr::x_8
-0x00000071010ebc00,U,003152,ksys::world::WeatherMgr::calc_
+0x00000071010ebc00,M,003152,_ZN4ksys5world10WeatherMgr5calc_Ev
 0x00000071010ec850,U,000104,wm::WeatherMgr::x_7
 0x00000071010ec8b8,U,000116,ksys::world::WeatherMgr::setWeatherEffect
 0x00000071010ec92c,U,002768,ksys::world::WeatherMgr::calc_x_0

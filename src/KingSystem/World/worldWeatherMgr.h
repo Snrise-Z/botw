@@ -27,11 +27,13 @@ public:
     bool x_0();
     void calcNewWeathers();
     void calc_x();
+    void calc_x_0();
 
     WeatherType getWeather() const;
     WeatherType getWeather2() const { return mWeather2; }
 
 protected:
+    void calc_() override;
     void init_(sead::Heap* heap) override {}
 
 public:
@@ -71,16 +73,16 @@ public:
     u32 _2cc;                // 0x2cc
     float _2d0;              // 0x2d0
     float _2d4;              // 0x2d4
-    u32 _2d8;                // 0x2d8
+    float _2d8;              // 0x2d8
     float _2dc;              // 0x2dc
-    u32 _2e0;                // 0x2e0
-    u32 _2e4;                // 0x2e4
-    u32 _2e8;                // 0x2e8
+    float _2e0;              // 0x2e0
+    float _2e4;              // 0x2e4
+    float _2e8;              // 0x2e8
     float _2ec;              // 0x2ec
-    u32 _2f0;                // 0x2f0
-    u32 _2f4;                // 0x2f4
-    u32 _2f8;                // 0x2f8
-    u32 _2fc;                // 0x2fc
+    float _2f0;              // 0x2f0
+    float _2f4;              // 0x2f4
+    float _2f8;              // 0x2f8
+    float _2fc;              // 0x2fc
     u32 _300;                // 0x300
     float _304;              // 0x304
     u32 _308;                // 0x308

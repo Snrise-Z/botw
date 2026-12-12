@@ -44,6 +44,7 @@ public:
 
     Event* getActiveEvent() const;
     bool hasActiveEvent() const;
+    bool isRunning() const;
 
     sead::Heap* getEventHeap() const { return mEventHeap; }
 
