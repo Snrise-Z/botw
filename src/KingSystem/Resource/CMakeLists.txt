@@ -108,6 +108,7 @@ target_sources(uking PRIVATE
   resModelResource.h
   resModelResourceDivide.cpp
   resModelResourceDivide.h
+  resModelResourceEntryPool.h
   resModelTextureBinding.cpp
   resModelTextureBinding.h
   resOffsetReadFileDevice.cpp
@@ -116,6 +117,7 @@ target_sources(uking PRIVATE
   resPlacement.h
   resResDerived.cpp
   resResDerived.h
+  resResourceBinder.h
   resResourceMgrTask.cpp
   resResourceMgrTask.h
   resResourcePath.cpp

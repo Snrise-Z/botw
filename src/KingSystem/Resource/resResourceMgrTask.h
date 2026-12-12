@@ -277,6 +277,7 @@ private:
         _4 = 4,
         _8 = 8,
         _400 = 0x400,
+        _800 = 0x800,
         _1000 = 0x1000,
         _2000 = 0x2000,
         _4000 = 0x4000,
@@ -296,6 +297,15 @@ private:
     void clearUnits_();
     static void setInstance(ResourceMgrTask* task);
 
+    bool clearAllCachesInvoker(void* userdata);
+    bool doClearCaches(void* userdata);
+    bool defragMemory_readResDataInLargeBuf(void* userdata);
+    bool doLoadOnThread(void* userdata);
+    void callCacheLoad2(TaskPostRunResult* result, const TaskPostRunContext& ctx);
+    void loadTaskRemoveCb(const TaskRemoveCallbackContext& ctx);
+    bool calculateOverlayArenaHeapSizeStuff(void* userdata);
+    void compactionThreadFunc(sead::Thread* thread, sead::MessageQueue::Element msg);
+
     static ResourceMgrTask* sInstance;
 
     struct InstancePtrClearer {
@@ -310,7 +320,8 @@ private:
 
     sead::TypedBitFlag<Flag> mFlags;
     sead::TypedBitFlag<CacheControlFlag> mCacheControlFlags;
-    u32 _17c = 0;
+    /// Size of the compacted heap used for mip 0 texture data.
+    u32 mMip0HeapSize = 0;  // 0x17c
     sead::Heap* mResSystemHeap = nullptr;
     TaskThread* mResourceLoadingThread = nullptr;
     TaskThread* mResourceControlThread = nullptr;
