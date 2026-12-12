@@ -184,6 +184,10 @@ bool Step::initActorData([[maybe_unused]] Quest* quest, sead::BufferedSafeString
     return actor_data->init(iter, out_message);
 }
 
+// NON_MATCHING: the original sets up the unused quest name as a third argument to
+// Indicator::init, keeping the quest pointer live in a register across the call. Indicator::init
+// ignores that argument, so only the argument setup, the saved register and the frame size
+// differ.
 bool Step::initIndicator([[maybe_unused]] Quest* quest, sead::BufferedSafeString* out_message) {
     if (indicator_info != nullptr) {
         // The indicator information has already been created.
@@ -197,7 +201,7 @@ bool Step::initIndicator([[maybe_unused]] Quest* quest, sead::BufferedSafeString
         out_message->format("メモリ不足のため、光点情報を作成できませんでした。");
         return false;
     }
-    return indicator_info->init(iter, out_message, quest->mName);
+    return indicator_info->init(iter, out_message);
 }
 
 bool Step::sub_7100FDC2A4(al::ByamlIter* iter) {
