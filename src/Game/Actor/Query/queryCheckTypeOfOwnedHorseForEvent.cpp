@@ -12,12 +12,12 @@ CheckTypeOfOwnedHorseForEvent::~CheckTypeOfOwnedHorseForEvent() = default;
 // NON_MATCHING: the animal-type local is frame-pointer-relative instead of stack-pointer-relative.
 int CheckTypeOfOwnedHorseForEvent::doQuery() {
     auto* mgr = act::HorseMgr::instance();
-    if (mgr != nullptr) {
-        s32 animal_type = 0;
-        mgr->getOwnedHorseRiddenAnimalType(&animal_type);
-        return animal_type == 6;
-    }
-    return 0;
+    if (!mgr)
+        return 0;
+
+    s32 animal_type = 0;
+    mgr->getOwnedHorseRiddenAnimalType(&animal_type);
+    return animal_type == 6;
 }
 
 void CheckTypeOfOwnedHorseForEvent::loadParams(const evfl::QueryArg& arg) {}
