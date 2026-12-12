@@ -3046,6 +3046,9 @@ int PauseMenuDataMgr::countItemsWithCategoryByType(PouchCategory category) const
     return 0;
 }
 
+// NON_MATCHING: the counting loops and the tab-type switch are lowered with a different basic
+// block layout and register allocation (the loops are rotated so the item count is compared at the
+// top instead of the bottom); the logic is identical.
 PouchItem* PauseMenuDataMgr::getItemAtTabSlot(s32 tab, s32 slot) {
     if (tab > 0x31)
         return nullptr;
@@ -3110,6 +3113,8 @@ PouchItem* PauseMenuDataMgr::getItemAtTabSlot(s32 tab, s32 slot) {
     return item;
 }
 
+// NON_MATCHING: differs only in the code generated for the inlined getItemAtTabSlot body
+// (register allocation and basic block layout); the logic is identical.
 const sead::SafeString* PauseMenuDataMgr::equipItemAtTabSlot(s32 tab, s32 slot) {
     const auto lock = sead::makeScopedLock(mCritSection);
 
@@ -3120,6 +3125,8 @@ const sead::SafeString* PauseMenuDataMgr::equipItemAtTabSlot(s32 tab, s32 slot) 
     return &sead::SafeString::cEmptyString;
 }
 
+// NON_MATCHING: differs only in the code generated for the inlined getItemAtTabSlot body
+// (register allocation and basic block layout); the logic is identical.
 const sead::SafeString* PauseMenuDataMgr::unequipItemAtTabSlot(s32 tab, s32 slot) {
     const auto lock = sead::makeScopedLock(mCritSection);
 
