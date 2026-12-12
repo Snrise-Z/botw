@@ -6,6 +6,8 @@
 namespace ksys::frm {
 
 class StateBase;
+template <typename T>
+class MessageReceivingStateMachine;
 
 /// Implementation shared by all state machines.
 class StateMachineImpl {
@@ -22,6 +24,9 @@ public:
     }
 
     void releaseState(StateBase*& state) { mFactory->releaseState(state); }
+
+    template <typename T>
+    friend class MessageReceivingStateMachine;
 
 private:
     StateFactoryBase* mFactory;  // 0x00
