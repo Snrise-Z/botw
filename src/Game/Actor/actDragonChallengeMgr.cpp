@@ -16,8 +16,8 @@ namespace uking::act {
 // destroying the members; our compiler drops it. Register allocation also differs.
 DragonChallengeMgr::~DragonChallengeMgr() = default;
 
-// NON_MATCHING: createInstance's inlined constructor emits the member zero-initialisation with a
-// different grouping and instruction order; the initialisation itself is identical.
+// NON_MATCHING: createInstance's inlined constructor emits the member zero-initialisation
+// (including the zero matrix) with a different store grouping and instruction order.
 SEAD_SINGLETON_DISPOSER_IMPL(DragonChallengeMgr)
 
 void DragonChallengeMgr::clearDropWait() {

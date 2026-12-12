@@ -6,11 +6,14 @@
 #include <thread/seadAtomic.h>
 #include <thread/seadCriticalSection.h>
 
-#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Effect/eftXLinkEffect.h"
 #include "KingSystem/System/Timer.h"
 #include "KingSystem/Utils/Types.h"
+
+namespace ksys::act {
+class Actor;
+}
 
 namespace uking::act {
 
@@ -53,12 +56,6 @@ public:
     void startDropWaitTimer(f32 value);
     bool updateDropWaitTimer();
 
-    /// Sets the actor that owns the challenge's xlink effects and links to it.
-    void setActor(ksys::act::Actor* actor) {
-        mActor = actor;
-        mProcLink.acquire(actor, false);
-    }
-
 private:
     // 0x28
     ksys::act::Actor* mActor = nullptr;
@@ -75,7 +72,7 @@ private:
     // 0xf8
     u32 mStateFlags = 0;
     // 0xfc
-    sead::Matrix34f mMtx;
+    sead::Matrix34f mMtx = sead::Matrix34f::zero;
     // 0x12c (read/written by updateDragonChallengeEffects; meaning not clear yet)
     u32 _12c = 0;
     // 0x130
