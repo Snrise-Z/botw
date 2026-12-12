@@ -75,8 +75,6 @@ void DragonChallengeMgr::emitXLink(s32 idx) {
         mEffects[idx].setMtx(mMtx);
 }
 
-// NON_MATCHING: only register allocation and stack frame layout differ; the inlined
-// HandleELink/HandleSLink fade/kill logic is identical.
 void DragonChallengeMgr::fadeOrKillXLink(s32 idx, bool fade) {
     auto lock = sead::makeScopedLock(mCS);
 
@@ -98,7 +96,7 @@ void DragonChallengeMgr::fadeOrKillXLink(s32 idx, bool fade) {
                     "HandleELink::fade(%s)",
                     xlink2::solveOffset<char>(event->getAssetCallTable()->keyNamePos));
                 user->printLogFadeOrKill(
-                    event, "HandleELink::fade(%s)",
+                    handle.getEvent(), "HandleELink::fade(%s)",
                     xlink2::solveOffset<char>(handle.getEvent()->getAssetCallTable()->keyNamePos));
                 handle.getEvent()->fade(-1);
             } else {
@@ -106,7 +104,7 @@ void DragonChallengeMgr::fadeOrKillXLink(s32 idx, bool fade) {
                     "HandleELink::kill(%s)",
                     xlink2::solveOffset<char>(event->getAssetCallTable()->keyNamePos));
                 user->printLogFadeOrKill(
-                    event, "HandleELink::kill(%s)",
+                    handle.getEvent(), "HandleELink::kill(%s)",
                     xlink2::solveOffset<char>(handle.getEvent()->getAssetCallTable()->keyNamePos));
                 handle.getEvent()->kill();
             }
@@ -122,7 +120,7 @@ void DragonChallengeMgr::fadeOrKillXLink(s32 idx, bool fade) {
                 "HandleSLink::fade(%s)",
                 xlink2::solveOffset<char>(event->getAssetCallTable()->keyNamePos));
             user->printLogFadeOrKill(
-                event, "HandleSLink::fade(%s)",
+                handle.getEvent(), "HandleSLink::fade(%s)",
                 xlink2::solveOffset<char>(handle.getEvent()->getAssetCallTable()->keyNamePos));
             handle.getEvent()->fade(-1);
         }
