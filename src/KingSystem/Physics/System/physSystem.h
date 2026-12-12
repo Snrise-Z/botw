@@ -6,6 +6,7 @@
 #include <math/seadVector.h>
 #include <thread/seadCriticalSection.h>
 #include <thread/seadMutex.h>
+#include "KingSystem/Physics/System/physSystemNodePool.h"
 #include "KingSystem/Physics/System/physWorld.h"
 #include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/System/DebugMessage.h"
@@ -42,31 +43,6 @@ enum class IsIndoorStage {
 
 enum class LowPriority : bool { Yes = true, No = false };
 enum class OnlyLockIfNeeded : bool { Yes = true, No = false };
-
-/// A pool of pre-allocated, singly linked nodes.
-class SystemNodePool {
-public:
-    SystemNodePool() {
-        mHead = &mNodes[0];
-        mTail = &mNodes[0];
-        for (int i = 0; i < 9; ++i)
-            mNodes[i].next = &mNodes[i + 1];
-        mNodes[9].next = nullptr;
-        mList.setBuffer(10, mBuffer);
-    }
-
-private:
-    struct Node {
-        Node* next;
-        void* data;
-    };
-
-    sead::PtrArrayImpl mList;  // 0x00
-    void* mHead{};             // 0x10
-    void* mTail{};             // 0x18
-    Node mNodes[10];           // 0x20
-    void* mBuffer[10];         // 0xc0
-};
 
 class System {
     SEAD_SINGLETON_DISPOSER(System)
