@@ -66,9 +66,10 @@ void ShootingStarBrightTower::loadParams_() {
     getDynamicParam(&mHitGroundAngle_d, "HitGroundAngle");
 }
 
-// NON_MATCHING: the drop position components are combined in a different order and the matrix
-// translation is stored on a different set of control flow paths; the values written and the
-// behaviour are identical. The ShootingStarMgr pointer is also kept in a different register.
+// NON_MATCHING: the compiler combines the components of the drop position in a different order
+// (with a different temporary register) and stores the new matrix translation on a different set
+// of control flow paths before the effect matrix update; the values written and the behaviour are
+// identical.
 void ShootingStarBrightTower::calc_() {
     if (isFinished() || isFailed())
         return;
@@ -127,10 +128,10 @@ void ShootingStarBrightTower::calc_() {
             ksys::world::Manager::instance()->getShootingStarMgr()->resetStarPosition();
         }
     } else {
-        if ((ksys::world::Manager::instance() &&
-             ksys::world::Manager::instance()->getShootingStarMgr() &&
-             ksys::world::Manager::instance()->getShootingStarMgr()->isScheduledTime()) ||
-            mTimer > 90.0f) {
+        if (ksys::world::Manager::instance() &&
+            ((ksys::world::Manager::instance()->getShootingStarMgr() &&
+              ksys::world::Manager::instance()->getShootingStarMgr()->isScheduledTime()) ||
+             mTimer > 90.0f)) {
             if (ksys::world::Manager::instance() &&
                 ksys::world::Manager::instance()->getShootingStarMgr()) {
                 ksys::world::Manager::instance()->getShootingStarMgr()->resetStarPosition();
