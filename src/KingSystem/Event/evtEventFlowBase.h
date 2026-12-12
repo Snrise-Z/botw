@@ -1,43 +1,29 @@
 #pragma once
 
-#include <basis/seadTypes.h>
+#include <prim/seadSafeString.h>
+#include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+}  // namespace sead
 
 namespace ksys::evt {
 
-/// Abstract object that implements the actual event flow logic. It is created by the event
-/// actor factory and owned by an Event.
+/// Base class for the event objects used by the event system.
+///
+/// Only the parts needed by getCurrentEventForReport() are modelled so far.
 class EventFlowBase {
 public:
-    virtual ~EventFlowBase() = default;
+    virtual ~EventFlowBase();
 
-    virtual void m2() = 0;
+    const sead::FixedSafeString<64>& getEventName() const { return mName; }
+    const sead::FixedSafeString<128>& getEntryPointName() const { return mEntryPointName; }
 
-    /// Destroys and frees the object.
-    virtual void destroy() = 0;
-
-    /// Called when the event flow should be initialised.
-    virtual void m4() = 0;
-
-    /// Called once per frame while the event is running.
-    virtual bool calc() = 0;
-
-    virtual void m6() = 0;
-    virtual void m7() = 0;
-
-    /// Called once the event metadata and resources have been loaded.
-    virtual void init(void* arg1, void* arg2) = 0;
-
-    /// Returns whether the event flow has finished running.
-    virtual bool isFinished() = 0;
-
-    /// Called when the event flow should start.
-    virtual void start() = 0;
-
-    /// Returns the name of the event that is currently being run.
-    virtual const char* getEventName() = 0;
-
-    /// Returns the current frame of the event flow.
-    virtual f32 getFrame() = 0;
+protected:
+    sead::Heap* mHeap;                           // 0x08
+    sead::FixedSafeString<64> mName;             // 0x10
+    sead::FixedSafeString<128> mEntryPointName;  // 0x68
 };
+KSYS_CHECK_SIZE_NX150(EventFlowBase, 0x100);
 
 }  // namespace ksys::evt

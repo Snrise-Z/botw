@@ -1,12 +1,13 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <container/seadListImpl.h>
 #include <container/seadSafeArray.h>
 #include <evfl/Param.h>
+#include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
+#include "KingSystem/Event/evtEventFlowBase.h"
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Utils/Byaml/Byaml.h"
 #include "KingSystem/Utils/Types.h"
@@ -15,23 +16,81 @@ namespace sead {
 class Heap;
 }  // namespace sead
 
+namespace al {
+class ByamlIter;
+}  // namespace al
+
 namespace ksys::evt {
 
 class ActorManager;
 class BaseProcLinkForEvent;
 class Context;
-
-/// Builds a human readable description of the event that is currently being reported.
-const char* getCurrentEventForReport();
 class EventFlow;
-class EventFlowBase;
+class EventFlowControl;
 class EventResource;
 
 /// Represents a single invocation of an event flow.
-class Event {
+class Event : public EventFlowBase {
     SEAD_RTTI_BASE(Event)
 
 public:
+    /// Arguments used to set up an event.
+    ///
+    /// The camera-related fields are filled in from the event info byaml by makeEventFlow().
+    struct InitArg {
+        sead::Heap* mHeap;                     // 0x00
+        Context* mContext;                     // 0x08
+        const char* _10;                       // 0x10
+        const char* _18;                       // 0x18
+        s32 mMode;                             // 0x20
+        s32 mModeOverride;                     // 0x24
+        const char* mMovie;                    // 0x28
+        const al::ByamlIter* mIter;            // 0x30
+        bool mTextOnlyMovie;                   // 0x38
+        bool mExistFadeIn;                     // 0x39
+        bool mExistFlagControl;                // 0x3a
+        bool mAutoSave;                        // 0x3b
+        bool mExistGimmickReset;               // 0x3c
+        bool mExistEnableCameraInput;          // 0x3d
+        bool mExistDisableCameraInput;         // 0x3e
+        bool mExistDisableUnequipInEvent;      // 0x3f
+        bool mExistDisableUnliftInEvent;       // 0x40
+        bool mExistDisableGetoffSunazInEvent;  // 0x41
+        bool mDisableEventStartInterval;       // 0x42
+        bool mExistEnableSquatInEvent;         // 0x43
+        bool mIsPauseNonDemoMember;            // 0x44
+        bool mIsHideNonDemoMember;             // 0x45
+        bool mIsHideNonDemoMemberCharactor;    // 0x46
+        u8 _47;                                // 0x47
+        const char* mNextEvent;                // 0x48
+        bool mUseMovie;                        // 0x50
+        bool mDemoEvent;                       // 0x51
+        bool mAsync;                           // 0x52
+        bool mHasMovie;                        // 0x53
+        bool mNotFoundMovie;                   // 0x54
+        u8 mFadeInColor;                       // 0x55
+        u8 mFadeOutColor;                      // 0x56
+        u8 _57;                                // 0x57
+        sead::Vector3f mInitCameraPos;         // 0x58
+        sead::Vector3f mInitCameraAt;          // 0x64
+        f32 mInitCameraFov;                    // 0x70
+        sead::Vector3f mLastCameraPos;         // 0x74
+        sead::Vector3f mLastCameraAt;          // 0x80
+        sead::Vector3f mLastPlayerPos;         // 0x8c
+        sead::Vector3f mLastPlayerDir;         // 0x98
+        f32 mLastCameraFov;                    // 0xa4
+        const char* mSpecialActorName;         // 0xa8
+        sead::Vector3f mLastSpecialActorPos;   // 0xb0
+        sead::Vector3f mLastSpecialActorDir;   // 0xbc
+        bool mHasCameraData;                   // 0xc8
+        u8 _c9[0xd0 - 0xc9];                   // 0xc9
+        s32 mWaitFrame;                        // 0xd0
+        bool mVanishMotorcycle;                // 0xd4
+        bool mClothCenteredAtLocation;         // 0xd5
+        u8 _d6[0xd8 - 0xd6];                   // 0xd6
+    };
+
+    Event(const InitArg& arg);
     virtual ~Event();
 
     enum class Flag : u64 {
@@ -69,20 +128,20 @@ public:
 
 protected:
     // Virtual functions implemented by the concrete event flow classes.
-    virtual void m4() = 0;
-    virtual f32 getFrameCount() = 0;
-    virtual s32 getEventFlowType() = 0;
-    virtual void m7() = 0;
-    virtual void m8() = 0;
-    virtual void printStatus(sead::BufferedSafeString* out) = 0;
-    virtual s32 m10() = 0;
-    virtual void m11() = 0;
-    virtual void m12() = 0;
-    virtual void m13() = 0;
-    virtual bool m14() = 0;
-    virtual void m15() = 0;
-    virtual void m16() = 0;
-    virtual void m17() = 0;
+    virtual void m4();
+    virtual f32 getFrameCount();
+    virtual s32 getEventFlowType();
+    virtual void m7();
+    virtual void m8();
+    virtual void printStatus(sead::BufferedSafeString* out);
+    virtual s32 m10();
+    virtual void m11();
+    virtual void m12();
+    virtual void m13();
+    virtual bool m14();
+    virtual void m15();
+    virtual void m16();
+    virtual void m17();
 
 private:
     /// Intrusive list node that tracks actors belonging to the event.
@@ -101,10 +160,7 @@ private:
     };
     static_assert(sizeof(EventList) == 0x18);
 
-    sead::Heap* mHeap = nullptr;                                       // 0x08
-    sead::FixedSafeString<64> mEventName;                              // 0x10
-    sead::FixedSafeString<128> mEntryPointName;                        // 0x68
-    EventFlowBase* mFlowBase = nullptr;                                // 0x100
+    EventFlowControl* mFlowBase = nullptr;                             // 0x100
     EventResource* mResource = nullptr;                                // 0x108
     ActorManager* mActorManager = nullptr;                             // 0x110
     Context* mContext = nullptr;                                       // 0x118
@@ -160,5 +216,19 @@ private:
     u32 _61c = 0;                                                      // 0x61c
 };
 KSYS_CHECK_SIZE_NX150(Event, 0x620);
+
+extern Event* sCurrentEvent;
+extern EventFlow* sCurrentEventFlow;
+
+/// Creates an event from the event info byaml and the given initialization arguments.
+Event* makeEventFlow(Event*, sead::Heap* heap, const al::ByamlIter* iter,
+                     const Event::InitArg& arg);
+
+/// Looks up the event info byaml entry and creates an event from it.
+Event* makeEventFlowByName(Event*, sead::Heap* heap, const sead::SafeString& flow_name,
+                           const sead::SafeString& entry_point, const Event::InitArg& arg);
+
+/// Returns a string describing the event that is currently being reported.
+const char* getCurrentEventForReport();
 
 }  // namespace ksys::evt

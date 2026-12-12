@@ -2,7 +2,7 @@
 
 namespace uking::action {
 
-BalloonBase::BalloonBase(const InitArg& arg) : ksys::act::ai::Action(arg) {}
+BalloonBase::BalloonBase(const InitArg& arg) : ksys::act::ai::Action(arg), _c8(mActor) {}
 
 BalloonBase::~BalloonBase() = default;
 

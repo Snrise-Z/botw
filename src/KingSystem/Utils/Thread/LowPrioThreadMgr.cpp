@@ -116,4 +116,13 @@ void LowPrioThreadMgr::resumeAllTasks() {
 
 void LowPrioThreadMgr::sub_710127AC40() {}
 
+namespace frm {
+
+void submitLowPriorityRequest(const LowPrioThreadMgr::Request& request) {
+    if (auto* mgr = LowPrioThreadMgr::instance())
+        mgr->submitRequest(request);
+}
+
+}  // namespace frm
+
 }  // namespace ksys

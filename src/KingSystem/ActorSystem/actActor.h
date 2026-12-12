@@ -160,6 +160,7 @@ public:
 
     const sead::Matrix34f& getMtx() const { return mMtx; }
     const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
+    void getHomePos(sead::Vector3f* pos) const;
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
@@ -183,6 +184,7 @@ public:
     void setDeleteDistance(f32 distance) { mDeleteDistanceSq = sead::Mathf::square(distance); }
 
     phys::CharacterController* getCharacterController();
+    phys::InstanceSet* getPhysics() const { return mPhysics; }
 
     void clearFlag(ActorFlag flag);
     bool checkFlag(ActorFlag flag) const;
@@ -255,7 +257,7 @@ public:
     virtual void afterModelMatrixUpdate();
     virtual void m79();
     virtual bool m80();
-    virtual void m81();
+    virtual bool handleActorMessage(const Message* message);
     virtual int getCalcTiming();
     virtual void m83();
     virtual void updateMtxFromPhysics();

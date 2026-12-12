@@ -9,7 +9,7 @@
 #include "KingSystem/Event/evtActorManager.h"
 #include "KingSystem/Event/evtContext.h"
 #include "KingSystem/Event/evtEventFlow.h"
-#include "KingSystem/Event/evtEventFlowBase.h"
+#include "KingSystem/Event/evtEventFlowControl.h"
 #include "KingSystem/Event/evtEventFlowMgr.h"
 #include "KingSystem/Event/evtEventResource.h"
 #include "KingSystem/Event/evtManager.h"
@@ -17,8 +17,10 @@
 
 namespace ksys::evt {
 
-/// The event that is currently being calculated or reported.
-Event* sCurrentEvent;
+Event* sCurrentEvent = nullptr;
+EventFlow* sCurrentEventFlow = nullptr;
+
+Event::Event(const InitArg&) {}
 
 // NON_MATCHING: the compiler orders the member destructor and the intrusive list updates
 // differently from the original; the logic is otherwise identical.
@@ -52,6 +54,26 @@ Event::~Event() {
         act::Awareness::instance()->setEventActive(false);
 
     mMetaEntriesNum = 0;
+}
+
+// NON_MATCHING: the compiler materialises the addresses of the static guard variables differently
+// (an extra address computation); the instruction sequence is otherwise equivalent.
+const char* getCurrentEventForReport() {
+    if (sCurrentEventFlow) {
+        static sead::FixedSafeString<128> event_flow_info;
+        event_flow_info.format("[evt:%s<%s>]", sCurrentEventFlow->getEventName().cstr(),
+                               sCurrentEventFlow->getEntryPointName().cstr());
+        return event_flow_info.cstr();
+    }
+
+    if (sCurrentEvent) {
+        static sead::FixedSafeString<128> event_info;
+        event_info.format("[evt:%s<%s>]", sCurrentEvent->getEventName().cstr(),
+                          sCurrentEvent->getEntryPointName().cstr());
+        return event_info.cstr();
+    }
+
+    return "[evt ファイル不明]";
 }
 
 BaseProcLinkForEvent* Event::getBaseProcLink() const {
@@ -134,7 +156,7 @@ void Event::init() {
 // stores its value on the stack; the compiler merges the two comparisons and uses one fewer slot.
 void Event::acquireEventFlow() {
     EventFlow* flow =
-        Manager::instance()->getEventFlowMgr()->acquireEventFlow(mEventName, mEntryPointName);
+        Manager::instance()->getEventFlowMgr()->acquireEventFlow(mName, mEntryPointName);
 
     if (!flow) {
         m15();
