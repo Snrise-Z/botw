@@ -1,4 +1,6 @@
 target_sources(uking PRIVATE
+  frmActorPhysicsJob.cpp
+  frmActorPhysicsJob.h
   frmBoundState.cpp
   frmBoundState.h
   frmCalcAwarenessJob.cpp
@@ -7,11 +9,17 @@ target_sources(uking PRIVATE
   frmCalcFrameJob1.h
   frmCalcFrameJob2.cpp
   frmCalcFrameJob2.h
+  frmCalcPrioJob.cpp
+  frmCalcPrioJob.h
   frmCalcView1Job.cpp
   frmCalcView1Job.h
+  frmCharacterControllerJob.cpp
+  frmCharacterControllerJob.h
   frmController.h
   frmDebugStatusMgr.cpp
   frmDebugStatusMgr.h
+  frmDelegateJob.cpp
+  frmDelegateJob.h
   frmDynamicFrameRateState.cpp
   frmDynamicFrameRateState.h
   frmFramework.cpp
@@ -30,6 +38,8 @@ target_sources(uking PRIVATE
   frmRootTaskParam.h
   frmSeadController.cpp
   frmSeadController.h
+  frmSplitterJob.cpp
+  frmSplitterJob.h
   frmState.cpp
   frmState.h
   frmStateFactory.cpp

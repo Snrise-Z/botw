@@ -1,5 +1,6 @@
 #include "KingSystem/System/GameConfig.h"
 
+#include <heap/seadHeap.h>
 #include <heap/seadHeapMgr.h>
 
 namespace ksys {

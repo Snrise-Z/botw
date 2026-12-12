@@ -1,22 +1,31 @@
 #pragma once
 
+#include <basis/seadTypes.h>
 #include <heap/seadDisposer.h>
-#include "KingSystem/Utils/Types.h"
+#include <prim/seadSafeString.h>
 
 namespace agl::lyr {
 
-/// A single draw method.
+/// A draw method that can be registered with a layer.
 ///
 /// The real class lives in Nintendo's agl library, which is not part of this repository, so it is
-/// declared here with just the size and interface the decompiled callers need.
+/// declared here with just the layout and interface the decompiled callers need.
 class DrawMethod : public sead::IDisposer {
 public:
+    DrawMethod() {
+        mType = 0;
+        mPriority = 0;
+        mFlags = 1;
+    }
     virtual ~DrawMethod();
 
-private:
-    u8 _20[0x60 - sizeof(sead::IDisposer)];
-};
+    static s32 compare(const DrawMethod* a, const DrawMethod* b);
 
-KSYS_CHECK_SIZE_NX150(DrawMethod, 0x60);
+    sead::SafeString mName;  // 0x20
+    s32 mType;               // 0x30
+    s32 mPriority;           // 0x34
+    s32 mFlags;              // 0x38
+    u8 _3c[0x20];            // 0x3c callback slot
+};
 
 }  // namespace agl::lyr

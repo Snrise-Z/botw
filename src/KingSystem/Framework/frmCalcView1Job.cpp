@@ -5,6 +5,8 @@
 
 namespace ksys::frm {
 
+CalcView1Job::~CalcView1Job() = default;
+
 void CalcView1Job::invoke() {
     CalcView1();
 

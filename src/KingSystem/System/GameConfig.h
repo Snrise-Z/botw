@@ -19,6 +19,7 @@ public:
 
         void* mBuffer = nullptr;  // 0x8
     };
+    KSYS_CHECK_SIZE_NX150(FileWriteCallback, 0x10);
 
     // sead::GameConfig has more members than are modelled in its header.
     u8 _28[0x180 - sizeof(sead::GameConfig)];  // 0x28
