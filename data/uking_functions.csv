@@ -79686,11 +79686,11 @@ Address,Quality,Size,Name
 0x0000007100e8c150,U,000008,uking::act::Rideable::ProcLink::getAlertFramesMax
 0x0000007100e8c158,U,000004,uking::act::Rideable::ProcLink::m15_null
 0x0000007100e8c15c,U,000004,uking::act::Rideable::ProcLink::m16_null
-0x0000007100e8c160,U,000056,uking::act::WildHorseMgr::SingletonDisposer_::dtor
-0x0000007100e8c198,U,000092,uking::act::WildHorseMgr::SingletonDisposer_::dtorDelete
-0x0000007100e8c1f4,U,000128,uking::act::WildHorseMgr::createInstance
-0x0000007100e8c274,U,000080,uking::act::WildHorseMgr::deleteInstance
-0x0000007100e8c2c4,U,000840,uking::act::WildHorseMgr::postCalc
+0x0000007100e8c160,O,000056,_ZN5uking3act12WildHorseMgr18SingletonDisposer_D1Ev
+0x0000007100e8c198,O,000092,_ZN5uking3act12WildHorseMgr18SingletonDisposer_D0Ev
+0x0000007100e8c1f4,m,000128,_ZN5uking3act12WildHorseMgr14createInstanceEPN4sead4HeapE
+0x0000007100e8c274,O,000080,_ZN5uking3act12WildHorseMgr14deleteInstanceEv
+0x0000007100e8c2c4,M,000840,_ZN5uking3act12WildHorseMgr8postCalcEb
 0x0000007100e8c60c,U,000344,uking::AutoPlacementInfo::ctor
 0x0000007100e8c764,U,000084,uking::AutoPlacementInfo::dtor
 0x0000007100e8c7b8,U,000080,uking::AutoPlacementInfo::dtorDelete
