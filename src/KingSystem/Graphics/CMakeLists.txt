@@ -9,6 +9,7 @@ target_sources(uking PRIVATE
   DrawMethodList.cpp
   DrawMethodList.h
   FixedDrawMethodList.cpp
+  FixedDrawMethodList.h
   gfxForestRenderer.cpp
   gfxForestRenderer.h
   gfxPrePassLightMgr.cpp
