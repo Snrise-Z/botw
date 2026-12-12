@@ -33,6 +33,8 @@ target_sources(uking PRIVATE
   actActorUtil.h
   actDragon.cpp
   actDragon.h
+  actDragonChallengeMgr.cpp
+  actDragonChallengeMgr.h
   actLastBossMgr.cpp
   actLastBossMgr.h
   actNpcShopData.h
