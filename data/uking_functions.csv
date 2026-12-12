@@ -49060,7 +49060,7 @@ Address,Quality,Size,Name
 0x00000071007b6610,U,000156,uking::actorStubbedNavMeshLoadMgrCode
 0x00000071007b66ac,U,000020,BaseProcInvoker::invoke
 0x00000071007b66c0,U,000076,BaseProcInvoker::clone
-0x00000071007b670c,U,000004,_ZN4ksys3frm5StateIN5uking9GameSceneEED0Ev
+0x00000071007b670c,O,000004,_ZN4ksys3frm5StateIN5uking9GameSceneEED0Ev
 0x00000071007b6710,U,000040,
 0x00000071007b6738,U,000008,ksys::frm::StateBase::getName
 0x00000071007b6740,U,000024,
@@ -58122,7 +58122,7 @@ Address,Quality,Size,Name
 0x00000071009d0270,U,000008,
 0x00000071009d0278,U,000140,eui::EffectLinkUser::activate_thunk8
 0x00000071009d0304,U,000012,
-0x00000071009d0310,U,000004,_ZN4ksys3frm5StateIN5uking2ui14ScreenAkashNumEED0Ev
+0x00000071009d0310,O,000004,_ZN4ksys3frm5StateIN5uking2ui14ScreenAkashNumEED0Ev
 0x00000071009d0314,U,000040,
 0x00000071009d033c,U,000024,
 0x00000071009d0354,U,000024,
@@ -58249,7 +58249,7 @@ Address,Quality,Size,Name
 0x00000071009d6c84,U,000092,
 0x00000071009d6ce0,U,000008,
 0x00000071009d6ce8,U,000008,
-0x00000071009d6cf0,U,000004,_ZN4ksys3frm5StateIN5uking2ui14ScreenAppAlbumEED0Ev
+0x00000071009d6cf0,O,000004,_ZN4ksys3frm5StateIN5uking2ui14ScreenAppAlbumEED0Ev
 0x00000071009d6cf4,U,000040,
 0x00000071009d6d1c,U,000024,
 0x00000071009d6d34,U,000024,
@@ -58315,7 +58315,7 @@ Address,Quality,Size,Name
 0x00000071009dbd08,U,000008,uking::ui::ScreenAppCamera::shootingReceiveMessage
 0x00000071009dbd10,U,000008,uking::ui::ScreenAppCamera::checkPictureReceiveMessage
 0x00000071009dbd18,U,000004,uking::ui::ScreenAppCamera::m166_null
-0x00000071009dbd1c,U,000004,_ZN4ksys3frm5StateIN5uking2ui15ScreenAppCameraEED0Ev
+0x00000071009dbd1c,O,000004,_ZN4ksys3frm5StateIN5uking2ui15ScreenAppCameraEED0Ev
 0x00000071009dbd20,U,000040,
 0x00000071009dbd48,U,000024,
 0x00000071009dbd60,U,000024,
@@ -58478,7 +58478,7 @@ Address,Quality,Size,Name
 0x00000071009e7df8,U,000008,uking::ui::ScreenAppMapDungeon::demoReceiveMessage
 0x00000071009e7e00,U,000004,nullsub_2922
 0x00000071009e7e04,U,000004,j__ZdlPv_538
-0x00000071009e7e08,U,000004,_ZN4ksys3frm5StateIN5uking2ui19ScreenAppMapDungeonEED0Ev
+0x00000071009e7e08,O,000004,_ZN4ksys3frm5StateIN5uking2ui19ScreenAppMapDungeonEED0Ev
 0x00000071009e7e0c,U,000040,
 0x00000071009e7e34,U,000024,
 0x00000071009e7e4c,U,000024,
@@ -58638,7 +58638,7 @@ Address,Quality,Size,Name
 0x00000071009f28c0,U,000008,uking::ui::ScreenAppMap::demoReceiveMessage
 0x00000071009f28c8,O,000004,_ZN6xlink221S32PropertyDefinitionD0Ev
 0x00000071009f28cc,O,000004,_ZN6xlink218PropertyDefinitionD0Ev
-0x00000071009f28d0,U,000004,_ZN4ksys3frm5StateIN5uking2ui12ScreenAppMapEED0Ev
+0x00000071009f28d0,O,000004,_ZN4ksys3frm5StateIN5uking2ui12ScreenAppMapEED0Ev
 0x00000071009f28d4,U,000040,
 0x00000071009f28fc,U,000024,
 0x00000071009f2914,U,000024,
@@ -58766,7 +58766,7 @@ Address,Quality,Size,Name
 0x00000071009fb220,U,000612,_ZN4sead9SafeArrayINS_15FixedSafeStringILi64EEELi15EEC2Ev
 0x00000071009fb484,O,000004,_ZN4sead14SafeStringBaseIDsED0Ev
 0x00000071009fb488,O,000004,_ZNK4sead14SafeStringBaseIDsE22assureTerminationImpl_Ev
-0x00000071009fb48c,U,000004,_ZN4ksys3frm5StateIN5uking2ui20ScreenAppPictureBookEED0Ev
+0x00000071009fb48c,O,000004,_ZN4ksys3frm5StateIN5uking2ui20ScreenAppPictureBookEED0Ev
 0x00000071009fb490,U,000040,
 0x00000071009fb4b8,U,000024,
 0x00000071009fb4d0,U,000024,
@@ -77265,9 +77265,9 @@ Address,Quality,Size,Name
 0x0000007100e02c44,O,000080,_ZNK4ksys3gdt8FlagBase19getCategoryForBool_EPKv
 0x0000007100e02c94,O,000248,_ZN4ksys3gdt7Manager18DeferredFlagWriter9addRecordEiRKN4sead14SafeStringBaseIcEEib
 0x0000007100e02d8c,U,000952,gdt::HorribleMess::x_2
-0x0000007100e03144,U,000100,ksys::gdt::SaveMgr::SingletonDisposer_::dtor
-0x0000007100e031a8,U,000108,ksys::gdt::SaveMgr::SingletonDisposer_::dtorDelete
-0x0000007100e03214,U,000136,ksys::gdt::SaveMgr::createInstance
+0x0000007100e03144,O,000100,_ZN4ksys3gdt7SaveMgr18SingletonDisposer_D1Ev
+0x0000007100e031a8,O,000108,_ZN4ksys3gdt7SaveMgr18SingletonDisposer_D0Ev
+0x0000007100e03214,O,000136,_ZN4ksys3gdt7SaveMgr14createInstanceEPN4sead4HeapE
 0x0000007100e0329c,U,000904,ksys::gdt::SaveMgr::ctor
 0x0000007100e03624,U,000616,ksys::gdt::SaveMgr::dtor
 0x0000007100e0388c,U,000132,
@@ -89388,13 +89388,13 @@ Address,Quality,Size,Name
 0x00000071010bea6c,U,000288,ksys::util::DualFrameHeap::checkDerivedRuntimeTypeInfo
 0x00000071010beb8c,U,000092,ksys::util::DualFrameHeap::getRuntimeTypeInfo
 0x00000071010bebe8,U,000140,
-0x00000071010bec74,U,000008,_ZN4ksys4util8DualHeap6createEmRKN4sead14SafeStringBaseIcEEPNS2_4HeapES8_iNS7_13HeapDirectionEb
+0x00000071010bec74,O,000008,_ZN4ksys4util8DualHeap6createEmRKN4sead14SafeStringBaseIcEEPNS2_4HeapES8_iNS7_13HeapDirectionEb
 0x00000071010bec7c,U,000724,_ZN4ksys4util8DualHeap9tryCreateEmRKN4sead14SafeStringBaseIcEEPNS2_4HeapES8_iNS7_13HeapDirectionEb
-0x00000071010bef50,U,000116,_ZN4ksys4util8DualHeap8tryAllocEmiPb
+0x00000071010bef50,O,000116,_ZN4ksys4util8DualHeap8tryAllocEmiPb
 0x00000071010befc4,U,000068,ksys::util::DualHeap::dtor
 0x00000071010bf008,U,000076,ksys::util::DualHeap::dtorDelete
-0x00000071010bf054,U,000004,_ZNK4ksys4util8DualHeap11getFreeSizeEv
-0x00000071010bf058,U,000004,_ZNK4ksys4util8DualHeap21getMaxAllocatableSizeEi
+0x00000071010bf054,O,000004,_ZNK4ksys4util8DualHeap11getFreeSizeEv
+0x00000071010bf058,O,000004,_ZNK4ksys4util8DualHeap21getMaxAllocatableSizeEi
 0x00000071010bf05c,U,000164,
 0x00000071010bf100,U,000168,
 0x00000071010bf1a8,U,000176,
@@ -89405,7 +89405,7 @@ Address,Quality,Size,Name
 0x00000071010bf448,U,000104,
 0x00000071010bf4b0,U,000008,
 0x00000071010bf4b8,U,000008,
-0x00000071010bf4c0,U,001116,ksys::util::DualHeap::dumpYAML
+0x00000071010bf4c0,O,001116,_ZNK4ksys4util8DualHeap8dumpYAMLERN4sead11WriteStreamEi
 0x00000071010bf91c,U,000180,
 0x00000071010bf9d0,U,000016,
 0x00000071010bf9e0,U,000288,ksys::util::DualHeap::checkDerivedRuntimeTypeInfo
@@ -95211,9 +95211,9 @@ Address,Quality,Size,Name
 0x000000710127ac40,O,000004,_ZN4ksys16LowPrioThreadMgr14sub_710127AC40Ev
 0x000000710127ac44,O,000112,_ZNK4ksys16LowPrioThreadMgr27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x000000710127acb4,O,000092,_ZNK4ksys16LowPrioThreadMgr18getRuntimeTypeInfoEv
-0x000000710127ad10,O,000140,_ZN4ksys3res12GameSaveData4File11forEachFlagERKN4sead9Delegate1INS_7SaveMgrERKNS1_4FlagEEE
-0x000000710127ad9c,O,000164,_ZN4ksys3res12GameSaveData4File11forEachFlagERKN4sead9Delegate1INS_7SaveMgrERKNS1_4FlagEEEii
-0x000000710127ae40,O,000140,_ZN4ksys3res12GameSaveData4File11forEachFlagERKN4sead9Delegate1INS_7SaveMgrERNS1_4FlagEEE
+0x000000710127ad10,O,000140,_ZN4ksys3res12GameSaveData4File11forEachFlagERKN4sead9Delegate1INS_3gdt7SaveMgrERKNS1_4FlagEEE
+0x000000710127ad9c,O,000164,_ZN4ksys3res12GameSaveData4File11forEachFlagERKN4sead9Delegate1INS_3gdt7SaveMgrERKNS1_4FlagEEEii
+0x000000710127ae40,O,000140,_ZN4ksys3res12GameSaveData4File11forEachFlagERKN4sead9Delegate1INS_3gdt7SaveMgrERNS1_4FlagEEE
 0x000000710127aecc,O,000204,_ZNK4ksys3res12GameSaveData4File13findFlagIndexEj
 0x000000710127af98,m,001572,_ZN4ksys3res12GameSaveData9doCreate_EPhjPN4sead4HeapE
 0x000000710127b5bc,O,000156,_ZN4ksys3res12GameSaveData8finalizeEv
