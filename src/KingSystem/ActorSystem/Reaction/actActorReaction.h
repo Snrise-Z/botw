@@ -11,9 +11,9 @@ class ActorReaction : public act::Actor {
 public:
     explicit ActorReaction(const CreateArg& arg) : act::Actor(arg) {
         _1c0 = 2;
-        mJobHandlers[s32(act::JobType::PreCalc)] = nullptr;
-        mJobHandlers[s32(act::JobType::Calc1)] = nullptr;
-        mJobHandlers[s32(act::JobType::Calc2)] = nullptr;
+        getJobHandler(act::JobType::PreCalc) = nullptr;
+        getJobHandler(act::JobType::Calc1) = nullptr;
+        getJobHandler(act::JobType::Calc2) = nullptr;
     }
     ~ActorReaction() override;
 

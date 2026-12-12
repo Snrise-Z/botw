@@ -80315,10 +80315,10 @@ Address,Quality,Size,Name
 0x0000007100ebf720,U,000004,nullsub_4039
 0x0000007100ebf724,O,000288,_ZNK4ksys8reaction13ActorReaction27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x0000007100ebf844,O,000092,_ZNK4ksys8reaction13ActorReaction18getRuntimeTypeInfoEv
-0x0000007100ebf8a0,U,000036,
+0x0000007100ebf8a0,O,000036,_ZN4ksys8reaction28ContactReactionUnitBaseMaybeC1ERKNS1_9CreateArgE
 0x0000007100ebf8c4,U,000060,
-0x0000007100ebf900,U,000112,
-0x0000007100ebf970,U,000092,
+0x0000007100ebf900,O,000112,_ZNK4ksys8reaction28ContactReactionUnitBaseMaybe27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
+0x0000007100ebf970,O,000092,_ZNK4ksys8reaction28ContactReactionUnitBaseMaybe18getRuntimeTypeInfoEv
 0x0000007100ebf9cc,U,000004,nullsub_4040
 0x0000007100ebf9d0,U,000004,j__ZdlPv_954
 0x0000007100ebf9d4,U,000004,nullsub_4041
@@ -80430,9 +80430,9 @@ Address,Quality,Size,Name
 0x0000007100ec95a0,U,000092,sead::Delegate1R_emitBushTrackOnUndispCutActorCb::clone
 0x0000007100ec95fc,U,000004,j__ZdlPv_959
 0x0000007100ec9600,U,000240,_ZN4sead15FixedSafeStringILi7EEaSERKNS_14SafeStringBaseIcEE
-0x0000007100ec96f0,U,000312,ksys::reaction::ReactionEmitSlotTable::ctor
-0x0000007100ec9828,U,000228,ksys::reaction::ReactionEmitSlotTable::dtor
-0x0000007100ec990c,U,000236,ksys::reaction::ReactionEmitSlotTable::dtorDelete
+0x0000007100ec96f0,O,000312,_ZN4ksys8reaction21ReactionEmitSlotTableC1Ev
+0x0000007100ec9828,m,000228,_ZN4ksys8reaction21ReactionEmitSlotTableD1Ev
+0x0000007100ec990c,m,000236,_ZN4ksys8reaction21ReactionEmitSlotTableD0Ev
 0x0000007100ec99f8,U,000300,
 0x0000007100ec9b24,U,000280,
 0x0000007100ec9c3c,U,000328,
