@@ -98,6 +98,7 @@ public:
     void sortFlags();
 
     const sead::PtrArray<File>& getFiles() const { return mFiles; }
+    SaveInfo* getSaveInfo() const { return mSaveInfo; }
 
 private:
     void doCreate_(u8* buffer, u32 size, sead::Heap* heap) override;
