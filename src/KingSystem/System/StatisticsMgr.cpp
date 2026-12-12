@@ -6,12 +6,6 @@
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 
-namespace ksys {
-
-// NON_MATCHING: the constructor's member zeroing is coalesced into a memset and the
-// lock/pool fields are scheduled differently; the logic is identical.
-SEAD_SINGLETON_DISPOSER_IMPL(StatisticsMgr)
-
 namespace {
 
 /// Grid offsets for the four sub-regions covered by one statistics type.
@@ -44,7 +38,29 @@ const StatType sStatTypes[] = {
 };
 constexpr s32 cNumStatTypes = static_cast<s32>(sizeof(sStatTypes) / sizeof(sStatTypes[0]));
 
+/// Sift-down step of the manual heap sort; kept inline so it matches the original inlined sort.
+__attribute__((always_inline)) inline void siftDownStats(ksys::StatisticsMgr::Stats** array,
+                                                         s32 root, s32 size) {
+    ksys::StatisticsMgr::Stats* value = array[root];
+    while (root * 2 + 1 < size) {
+        s32 child = root * 2 + 1;
+        if (child + 1 < size && array[child]->mName < array[child + 1]->mName)
+            ++child;
+        if (!(value->mName < array[child]->mName))
+            break;
+        array[root] = array[child];
+        root = child;
+    }
+    array[root] = value;
+}
+
 }  // namespace
+
+namespace ksys {
+
+// NON_MATCHING: the constructor's member zeroing is coalesced into a memset and the
+// lock/pool fields are scheduled differently; the logic is identical.
+SEAD_SINGLETON_DISPOSER_IMPL(StatisticsMgr)
 
 StatisticsMgr::StatisticsMgr() {
     mPositionX = 0.0f;
@@ -92,8 +108,8 @@ StatisticsMgr::~StatisticsMgr() {
     mQueryLock.~CriticalSection();
 }
 
-// NON_MATCHING: same heap sort of the name array; libc++ outlines __sift_down because
-// sead::PtrArrayImpl::heapSort is not implemented in this sead.
+// NON_MATCHING: identical logic; the inline heap sift-down is expressed as an equivalent
+// root/child walk and is scheduled differently (16 bytes larger).
 void StatisticsMgr::init(sead::Heap* heap) {
     for (s32 i = 0; i < cNumStatTypes; ++i) {
         Stats* stats = load(heap, i, sStatTypes[i].mName, i != 11);
@@ -129,10 +145,19 @@ void StatisticsMgr::init(sead::Heap* heap) {
             mMaxLoadRequests = num_requests;
         }
 
-        if (mStatsByName.size() >= 2) {
-            auto cmp = [](const Stats* a, const Stats* b) { return a->mName < b->mName; };
-            std::make_heap(mStatsByName.data(), mStatsByName.dataEnd(), cmp);
-            std::sort_heap(mStatsByName.data(), mStatsByName.dataEnd(), cmp);
+        // Sort the statistics by name so getStatsPointer can binary search them.
+        const s32 size = mStatsByName.size();
+        if (size >= 2) {
+            Stats** array = mStatsByName.data();
+            for (s32 start = size / 2; start > 0;) {
+                --start;
+                siftDownStats(array, start, size);
+            }
+            for (s32 end = size; end > 1;) {
+                --end;
+                std::swap(array[0], array[end]);
+                siftDownStats(array, 0, end);
+            }
         }
     }
 
