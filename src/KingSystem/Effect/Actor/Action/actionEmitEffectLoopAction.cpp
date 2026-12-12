@@ -1,5 +1,11 @@
 #include "KingSystem/Effect/Actor/Action/actionEmitEffectLoopAction.h"
 
+#include <xlink2/xlink2Event.h>
+#include <xlink2/xlink2Resource.h>
+#include <xlink2/xlink2Util.h>
+
+#include "KingSystem/Effect/eftSystem.h"
+
 namespace ksys::eft {
 
 EmitEffectLoopAction::EmitEffectLoopAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,11 +17,30 @@ bool EmitEffectLoopAction::init_(sead::Heap* heap) {
 }
 
 void EmitEffectLoopAction::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    emitLoopEffect();
 }
 
 void EmitEffectLoopAction::leave_() {
-    ksys::act::ai::Action::leave_();
+    if (*mNoFade_d)
+        return;
+
+    auto* event = mELinkHandle.getEvent();
+    if (!event)
+        return;
+
+    if (event->getCreateId() != u32(mELinkHandle.getCreateId()))
+        return;
+
+    auto* user_instance = event->getUserInstance();
+    auto* asset_call_table = event->getAssetCallTable();
+    user_instance->checkAndErrorCallInCalc("HandleELink::fade(%s)",
+                                           xlink2::solveOffset<char>(asset_call_table->keyNamePos));
+
+    asset_call_table = mELinkHandle.getEvent()->getAssetCallTable();
+    user_instance->printLogFadeOrKill(mELinkHandle.getEvent(), "HandleELink::fade(%s)",
+                                      xlink2::solveOffset<char>(asset_call_table->keyNamePos));
+
+    mELinkHandle.getEvent()->fade(-1);
 }
 
 void EmitEffectLoopAction::loadParams_() {
@@ -39,8 +64,38 @@ void EmitEffectLoopAction::loadParams_() {
     getDynamicParam(&mCutChangeReset_d, "CutChangeReset");
 }
 
+// NON_MATCHING: the resource/createId copies in the handle assignments are emitted in a different
+// order and the frame/register allocation differs (a different stack frame size and addressing
+// modes are used); the logic is identical.
 void EmitEffectLoopAction::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (!*mCutChangeReset_d)
+        return;
+
+    if (System::instance()->mEventKillDelay != 2)
+        return;
+
+    mPrevELinkHandle.setResource(mELinkHandle.getEvent());
+    mPrevELinkHandle.setCreateId(mELinkHandle.getCreateId());
+    emitLoopEffect();
+
+    if (System::instance()->mEventKillDelay != 2)
+        return;
+
+    auto* event = mPrevELinkHandle.getEvent();
+    if (event && event->getCreateId() == u32(mPrevELinkHandle.getCreateId())) {
+        auto* user_instance = event->getUserInstance();
+        auto* asset_call_table = event->getAssetCallTable();
+        user_instance->checkAndErrorCallInCalc(
+            "HandleELink::kill(%s)", xlink2::solveOffset<char>(asset_call_table->keyNamePos));
+
+        asset_call_table = mPrevELinkHandle.getEvent()->getAssetCallTable();
+        user_instance->printLogFadeOrKill(mPrevELinkHandle.getEvent(), "HandleELink::kill(%s)",
+                                          xlink2::solveOffset<char>(asset_call_table->keyNamePos));
+
+        mPrevELinkHandle.getEvent()->kill();
+    }
+
+    mPrevELinkHandle.reset();
 }
 
 }  // namespace ksys::eft

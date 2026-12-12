@@ -11,11 +11,11 @@ bool FootStepCalcOn::init_(sead::Heap* heap) {
 }
 
 void FootStepCalcOn::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    setCalcOn(true);
 }
 
 void FootStepCalcOn::leave_() {
-    ksys::act::ai::Action::leave_();
+    setCalcOn(false);
 }
 
 void FootStepCalcOn::loadParams_() {
