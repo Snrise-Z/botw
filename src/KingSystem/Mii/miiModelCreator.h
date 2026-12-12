@@ -14,6 +14,7 @@ class ModelCreator final : public sead::hostio::Node {
     SEAD_SINGLETON_DISPOSER(ModelCreator)
 public:
     ModelCreator() = default;
+    ~ModelCreator();
 
     struct Arg {
         int type;
