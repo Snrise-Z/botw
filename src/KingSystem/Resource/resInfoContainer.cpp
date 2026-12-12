@@ -12,7 +12,7 @@ ResourceInfoContainer::ResourceInfoContainer() = default;
 ResourceInfoContainer::~ResourceInfoContainer() = default;
 
 // NON_MATCHING: LoadRequest field write order
-bool ResourceInfoContainer::loadResourceSizeTable() {
+bool ResourceInfoContainer::loadResourceSizeTable(const InitArg& arg) {
     const auto load_res = [&] {
         LoadRequest req;
         req._68 = nullptr;
