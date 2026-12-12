@@ -15,8 +15,6 @@ class Pane;
 
 namespace uking::ui {
 
-class MapTileTextureSlot;
-
 class MapTileTextureSlot {
 public:
     /// Information about the tile that should currently be shown.
