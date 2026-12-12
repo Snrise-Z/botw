@@ -21,6 +21,7 @@ public:
     void onBaseProcMgrCalc();
 
     bool getPlayer(ActorLinkConstDataAccess* accessor);
+    bool getPlayerPosition(sead::Vector3f* pos);
 
     bool getAutoPlacementActorPos(const sead::SafeString& name, sead::Vector3f* pos) const;
 

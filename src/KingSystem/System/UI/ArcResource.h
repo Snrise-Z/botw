@@ -1,7 +1,7 @@
 #pragma once
 
-#include <heap/seadDisposer.h>
 #include <prim/seadSafeString.h>
+#include "KingSystem/System/UI/ArcResourceMgrEui.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -12,20 +12,17 @@ namespace ui {
 
 class ArcResourceMgr;
 
-class ArcResource : public sead::IDisposer {
+class ArcResource : public eui::ArcResourceMgr::ArcResource {
 public:
-    ArcResource() = default;
+    ArcResource(eui::ArcResourceMgr* mgr, const sead::SafeString& name, u8* data,
+                res::Handle* handle)
+        : eui::ArcResourceMgr::ArcResource(mgr, name, data) {
+        mHandle = handle;
+    }
 
     void init(ArcResourceMgr* mgr, const sead::SafeString& name, u8* data, res::Handle* handle);
 
-private:
-    void* _20;
-    void* _28;
-    ArcResourceMgr* mArcResourceMgr;
-    sead::FixedSafeString<0x40> mName;
-    u8* mData;
-    void* mFile;
-    res::Handle* mHandle;
+    res::Handle* mHandle;  // 0xa0
 };
 KSYS_CHECK_SIZE_NX150(ArcResource, 0xA8);
 

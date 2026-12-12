@@ -21,6 +21,9 @@ public:
         return state;
     }
 
+    /// The low 16 bits hold the id of the nav mesh data queried for the current ground.
+    u32 getNavMeshInfo() const { return mNavMeshInfo; }
+
 private:
     // TODO: name the remaining fields once NavMeshCharacter is decompiled.
     u8 _0[0x1e0];                       // 0x0
@@ -29,6 +32,8 @@ private:
     sead::Vector3f mPosition;           // 0x248
     u8 _254[0x40];                      // 0x254
     u8 mState;                          // 0x294
+    u8 _295[0xf];                       // 0x295
+    volatile u32 mNavMeshInfo;          // 0x2a4
 };
 
 }  // namespace ksys::phys
