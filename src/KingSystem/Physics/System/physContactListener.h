@@ -23,8 +23,6 @@ struct RigidBodyCollisionMasks;
 
 class ContactListener : public hkpContactListener, public sead::hostio::Node {
     SEAD_RTTI_BASE(ContactListener)
-    friend class System;
-
 public:
     ContactListener(ContactMgr* mgr, ContactLayerType layer_type, int layer_count);
     ~ContactListener() override;
@@ -43,6 +41,18 @@ public:
                                             ContactLayer layer2);
 
     void unregisterCollisionWithBody(RigidBody* body);
+
+    bool getField90() const { return _90; }
+    void setField90(bool value) { _90 = value; }
+    bool getField91() const { return _91; }
+    void setField91(bool value) { _91 = value; }
+
+    bool getDisableContactPointInfoNotifications() const {
+        return mDisableContactPointInfoNotifications;
+    }
+    void setDisableContactPointInfoNotifications(bool value) {
+        mDisableContactPointInfoNotifications = value;
+    }
 
     void contactPointCallback(const hkpContactPointEvent& event) override;
     void collisionAddedCallback(const hkpCollisionEvent& event) override;

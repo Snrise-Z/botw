@@ -218,27 +218,24 @@ void System::setRigidBodyDividedMeshShapeMgr(RigidBodyDividedMeshShapeMgr* mgr) 
     mRigidBodyDividedMeshShapeMgr = mgr;
 }
 
-// NON_MATCHING: only the register allocation for the listener pointer and the stored value differs.
 void System::setSensorContactListenerDisableContactPointInfoNotifications(bool value) {
-    mContactListeners.unsafeAt(1)->mDisableContactPointInfoNotifications = value;
+    mContactListeners.unsafeAt(1)->setDisableContactPointInfoNotifications(value);
 }
 
-// NON_MATCHING: only the register allocation for the listener pointer and the stored value differs.
 void System::setEntityContactListenerField90(bool value) {
-    mContactListeners.unsafeAt(0)->_90 = value;
+    mContactListeners.unsafeAt(0)->setField90(value);
 }
 
 bool System::getEntityContactListenerField90() const {
-    return mContactListeners.unsafeAt(0)->_90;
+    return mContactListeners.unsafeAt(0)->getField90();
 }
 
-// NON_MATCHING: only the register allocation for the listener pointer and the stored value differs.
 void System::setEntityContactListenerField91(bool value) {
-    mContactListeners.unsafeAt(0)->_91 = value;
+    mContactListeners.unsafeAt(0)->setField91(value);
 }
 
 bool System::getEntityContactListenerField91() const {
-    return mContactListeners.unsafeAt(0)->_91;
+    return mContactListeners.unsafeAt(0)->getField91();
 }
 
 bool System::isActorSystemIdle() const {

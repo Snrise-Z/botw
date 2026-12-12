@@ -549,7 +549,3 @@ public:
 inline hkpSolverInfo* hkpWorld::getSolverInfo() {
     return &m_dynamicsStepInfo.m_solverInfo;
 }
-
-inline hkpCollisionDispatcher* hkpWorld::getCollisionDispatcher() const {
-    return m_collisionDispatcher;
-}

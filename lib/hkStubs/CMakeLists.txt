@@ -107,7 +107,6 @@ add_library(hkStubs OBJECT
   Havok/Physics/ConstraintSolver/Solve/hkpSolverInfo.h
   Havok/Physics/ConstraintSolver/Solve/hkpSolverResults.h
 
-  Havok/Physics2012/Collide/Agent/hkpAgentRegisterUtil.h
   Havok/Physics2012/Collide/Agent/hkpCollisionInput.h
   Havok/Physics2012/Collide/Agent/hkpCollisionQualityInfo.h
   Havok/Physics2012/Collide/Agent/hkpProcessCollisionInput.h
