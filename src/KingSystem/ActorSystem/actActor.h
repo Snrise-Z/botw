@@ -322,6 +322,8 @@ public:
     void emitBasicSigOff();
     bool checkBasicSig() const;
 
+    void xlinkEventOn(s32 event, bool x, bool y);
+
     void nullsub_4649();  // Some kind of logging which has been excluded from the build?
 
     sead::TypedBitFlag<ActorFlag2>& getActorFlags2() { return mActorFlags2; }
