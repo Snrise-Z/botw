@@ -98,7 +98,7 @@ void FxMgr::init(sead::Heap* heap) {
 
     mDelayParamSetter.setDelay(0.1f);
     mDelayParamSetter.setFeedback(0.6f);
-    mDelayParamSetter.setLpf(0.9f);
+    mDelayParamSetter.setLpf(0.8f);
     mDelayParamSetter.setOutGain(1.0f, 0.0f);
 
     mDelay0->initialize(delay_arg, mDelayParamSetter, heap);
