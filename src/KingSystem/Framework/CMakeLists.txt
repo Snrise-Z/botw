@@ -6,7 +6,14 @@ target_sources(uking PRIVATE
   frmController.h
   frmFramework.cpp
   frmFramework.h
+  frmParallelGsysCalcModelQueueJob.cpp
+  frmParallelGsysCalcModelQueueJob.h
+  frmPushPreCalcJob.cpp
+  frmPushPreCalcJob.h
+  frmRootTaskParam.cpp
   frmRootTaskParam.h
+  frmSeadController.cpp
+  frmSeadController.h
   frmState.cpp
   frmState.h
   frmStateFactory.cpp

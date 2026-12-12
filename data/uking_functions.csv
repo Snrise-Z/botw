@@ -49500,8 +49500,8 @@ Address,Quality,Size,Name
 0x00000071007c8a84,U,000092,ksys::vlt::CameraMgrTask::Parameter::getRuntimeTypeInfo
 0x00000071007c8ae0,U,000004,ksys::vlt::CameraMgrTask::Parameter::dtor
 0x00000071007c8ae4,U,000004,ksys::vlt::CameraMgrTask::Parameter::dtorDelete
-0x00000071007c8ae8,U,000204,_ZNK4ksys3frm13RootTaskParam27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
-0x00000071007c8bb4,U,000092,_ZNK4ksys3frm13RootTaskParam18getRuntimeTypeInfoEv
+0x00000071007c8ae8,O,000204,_ZNK4ksys3frm13RootTaskParam27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
+0x00000071007c8bb4,O,000092,_ZNK4ksys3frm13RootTaskParam18getRuntimeTypeInfoEv
 0x00000071007c8c10,U,000060,sead::TreeMap::eraseNodeForClear__1
 0x00000071007c8c4c,U,000348,sead::TreeMap::erase
 0x00000071007c8da8,U,000048,sead::Delegate2::invoke_B908
@@ -75707,11 +75707,11 @@ Address,Quality,Size,Name
 0x0000007100d9d52c,U,000012,
 0x0000007100d9d538,U,000032,
 0x0000007100d9d558,U,000208,sinit_chmWorld
-0x0000007100d9d628,U,000200,ksys::frm::SeadController::ctor
+0x0000007100d9d628,m,000200,_ZN4ksys3frm14SeadControllerC2Ei
 0x0000007100d9d6f0,U,000132,
 0x0000007100d9d774,U,000004,nullsub_3810
 0x0000007100d9d778,U,000004,nullsub_3811
-0x0000007100d9d77c,U,000128,ksys::frm::SeadController::dtorDelete
+0x0000007100d9d77c,O,000128,_ZN4ksys3frm14SeadControllerD0Ev
 0x0000007100d9d7fc,U,000120,
 0x0000007100d9d874,U,000008,
 0x0000007100d9d87c,U,000068,
@@ -76445,7 +76445,7 @@ Address,Quality,Size,Name
 0x0000007100dcd5e0,U,000056,ksys::CalcFrameJob1::run
 0x0000007100dcd618,U,000036,ksys::frm::CalcFrameJob2::dtorDelete
 0x0000007100dcd63c,U,000032,ksys::CalcFrameJob2::run
-0x0000007100dcd65c,U,000036,ksys::frm::ParallelGsysCalcModelQueueJob::dtorDelete
+0x0000007100dcd65c,O,000036,_ZN4ksys3frm29ParallelGsysCalcModelQueueJobD0Ev
 0x0000007100dcd680,U,000048,ParallelGsysCalcModelQueueJob::run
 0x0000007100dcd6b0,U,000036,ksys::frm::CalcView1Job::dtorDelete
 0x0000007100dcd6d4,U,000044,ksys::CalcView1Job::run
@@ -76453,7 +76453,7 @@ Address,Quality,Size,Name
 0x0000007100dcd724,U,000016,_ZN4ksys3frm16CalcAwarenessJob6invokeEv
 0x0000007100dcd734,U,000036,ksys::frm::LODJob::dtorDelete
 0x0000007100dcd758,U,000016,ksys::frm::LODJob::invoke
-0x0000007100dcd768,U,000036,ksys::frm::PushPreCalcJob::dtorDelete
+0x0000007100dcd768,O,000036,_ZN4ksys3frm14PushPreCalcJobD0Ev
 0x0000007100dcd78c,U,000136,ksys::PushPreCalcJob::run
 0x0000007100dcd814,U,000036,
 0x0000007100dcd838,U,000004,nullsub_3853
@@ -88932,7 +88932,7 @@ Address,Quality,Size,Name
 0x00000071010a95a8,U,000088,_ZN4ksys3frm28MessageReceivingStateMachineINS_2ui7ControlEED1Ev
 0x00000071010a9600,U,000084,_ZThn88_N4ksys3frm28MessageReceivingStateMachineINS_2ui7ControlEED1Ev
 0x00000071010a9654,O,000004,_ZN4ksys3frm12StateFactoryINS_2ui7ControlEED1Ev
-0x00000071010a9658,U,000004,_ZN4ksys3frm5StateINS_2ui7ControlEED0Ev
+0x00000071010a9658,O,000004,_ZN4ksys3frm5StateINS_2ui7ControlEED0Ev
 0x00000071010a965c,U,000040,StateMachine1::getId
 0x00000071010a9684,U,000024,StateMachine1::exec1
 0x00000071010a969c,U,000024,StateMachine1::exec2
@@ -89052,7 +89052,7 @@ Address,Quality,Size,Name
 0x00000071010ac920,U,000380,
 0x00000071010aca9c,U,000288,ksys::ui::ScreenBaseEx::checkDerivedRuntimeTypeInfo
 0x00000071010acbbc,U,000092,ksys::ui::ScreenBaseEx::getRuntimeTypeInfo
-0x00000071010acc18,U,000004,_ZN4ksys3frm5StateINS_2ui12ScreenBaseExEED0Ev
+0x00000071010acc18,O,000004,_ZN4ksys3frm5StateINS_2ui12ScreenBaseExEED0Ev
 0x00000071010acc1c,U,000040,
 0x00000071010acc44,U,000024,
 0x00000071010acc5c,U,000024,
@@ -93135,7 +93135,7 @@ Address,Quality,Size,Name
 0x00000071011f2ecc,U,000008,
 0x00000071011f2ed4,U,000008,
 0x00000071011f2edc,U,000008,
-0x00000071011f2ee4,U,000004,_ZN4ksys3frm5StateINS0_15StageSelectMenuEED0Ev
+0x00000071011f2ee4,O,000004,_ZN4ksys3frm5StateINS0_15StageSelectMenuEED0Ev
 0x00000071011f2ee8,U,000040,
 0x00000071011f2f10,U,000024,
 0x00000071011f2f28,U,000024,
@@ -93416,8 +93416,8 @@ Address,Quality,Size,Name
 0x00000071011f90a4,O,000428,_ZN4ksys7TaskMgr14fetchIdleTask_Eb
 0x00000071011f9250,O,000112,_ZNK4ksys7TaskMgr27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071011f92c0,O,000092,_ZNK4ksys7TaskMgr18getRuntimeTypeInfoEv
-0x00000071011f931c,U,000012,ksys::frm::SeadController::getInstance
-0x00000071011f9328,U,000012,ksys::frm::SeadController::setInstance
+0x00000071011f931c,O,000012,_ZN4ksys3frm14SeadController11getInstanceEv
+0x00000071011f9328,O,000012,_ZN4ksys3frm14SeadController11setInstanceEPS1_
 0x00000071011f9334,U,000012,
 0x00000071011f9340,U,000288,
 0x00000071011f9460,U,000300,
