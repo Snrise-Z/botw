@@ -82491,9 +82491,9 @@ Address,Quality,Size,Name
 0x0000007100f4c574,U,000004,nullsub_4171
 0x0000007100f4c578,U,000004,nullsub_4172
 0x0000007100f4c57c,O,000092,_ZN4ksys3mii12ModelCreator18SingletonDisposer_D1Ev
-0x0000007100f4c5d8,U,000100,
-0x0000007100f4c63c,U,000172,ksys::mii::ModelCreator::createInstance
-0x0000007100f4c6e8,U,000144,ksys::mii::ModelCreator::dtor
+0x0000007100f4c5d8,O,000100,_ZN4ksys3mii12ModelCreator18SingletonDisposer_D0Ev
+0x0000007100f4c63c,O,000172,_ZN4ksys3mii12ModelCreator14createInstanceEPN4sead4HeapE
+0x0000007100f4c6e8,O,000144,_ZN4ksys3mii12ModelCreatorD1Ev
 0x0000007100f4c778,U,000052,ksys::mii::ModelCreator::init
 0x0000007100f4c7ac,U,000284,ksys::mii::ModelCreator::loadUMiiConstructionInfo
 0x0000007100f4c8c8,U,000308,ksys::mii::ModelCreator::loadUmiiBnetfp
@@ -93546,7 +93546,7 @@ Address,Quality,Size,Name
 0x00000071011fde20,U,000364,OverlayArenaSystem::Struct1::y
 0x00000071011fdf8c,U,000648,_ZN4sead8ListImpl14mergeSortImpl_INS_8MemBlockEPFiPKS2_S4_EEEvPNS_8ListNodeES8_iiRKT0_
 0x00000071011fe214,U,000076,sinit_OverlayArena
-0x00000071011fe260,U,000064,
+0x00000071011fe260,O,000064,_ZN4ksys3res12ResourcePathC2Ev
 0x00000071011fe2a0,U,000096,
 0x00000071011fe300,U,000228,ksys::res::ModelResource::ctor
 0x00000071011fe3e4,U,000096,ksys::res::ModelResource::dtor
@@ -93590,7 +93590,7 @@ Address,Quality,Size,Name
 0x000000710120092c,U,000008,ksys::res::ModelResource::checkDerivedRuntimeTypeInfo
 0x0000007101200934,U,000092,ksys::res::ModelResource::getRuntimeTypeInfo
 0x0000007101200990,U,000204,
-0x0000007101200a5c,U,000092,
+0x0000007101200a5c,O,000092,_ZNK4ksys3res12ResourcePath18getRuntimeTypeInfoEv
 0x0000007101200ab8,U,000004,j__ZdlPv_1231
 0x0000007101200abc,U,000004,nullsub_4691
 0x0000007101200ac0,U,001444,
