@@ -180,8 +180,10 @@ public:
     /// is recreated. Returns whether such a link was found.
     bool requestRecreateLinkedActor(ActorLinkConstDataAccess* accessor);
 
-    void setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f& vel,
-                       const sead::Vector3f& ang_vel, const sead::Vector3f& scale,
+    // The velocity, angular velocity and scale arguments are optional; null pointers leave the
+    // corresponding properties unchanged.
+    void setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f* vel,
+                       const sead::Vector3f* ang_vel, const sead::Vector3f* scale,
                        bool is_life_infinite, int i, int life) const;
 
     // FIXME: figure out return types, parameters and names
