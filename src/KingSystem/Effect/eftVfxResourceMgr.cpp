@@ -13,19 +13,17 @@ namespace ksys::eft {
 
 namespace {
 
-// The particle manager owns the nn::vfx system that effect resources are registered in; its
-// system pointer is stored at offset 0x28.
+// The particle manager owns the nn::vfx system that effect resources are registered in.
 nn::vfx::System* getNnVfxSystem() {
-    auto* particle_mgr = gsys::ParticleMgr::instance();
-    return *reinterpret_cast<nn::vfx::System**>(reinterpret_cast<u8*>(particle_mgr) + 0x28);
+    return gsys::ParticleMgr::instance()->getNnVfxSystem();
 }
 
 // The resource table of the nn::vfx system; slot 10 holds the resource shared by effect sets.
 nn::vfx::Resource* getSharedNnVfxResource(nn::vfx::System* nn_system) {
-    auto* resources =
-        *reinterpret_cast<nn::vfx::Resource***>(reinterpret_cast<u8*>(nn_system) + 0x90);
-    auto* resource = resources[10];
-    return (resource && reinterpret_cast<u8*>(resource)[9] != 0) ? resource : nullptr;
+    auto* system = reinterpret_cast<nn::vfx::SystemLayout*>(nn_system);
+    auto* resource = system->mResources[10];
+    auto* layout = reinterpret_cast<nn::vfx::ResourceLayout*>(resource);
+    return (resource && layout->mIsValid) ? resource : nullptr;
 }
 
 }  // namespace
