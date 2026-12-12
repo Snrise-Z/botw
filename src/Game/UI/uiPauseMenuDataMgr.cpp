@@ -3818,8 +3818,7 @@ void PauseMenuDataMgr::unholdGrabbedItems() {
         PlayerCarryBoxMgr::instance()->handleCarryBoxEventMaybe(7, nullptr);
 }
 
-// NON_MATCHING: the compiler orders the basic blocks differently (it computes the tab's max item
-// type before the bow/arrow branch) and allocates registers differently; the logic is identical.
+// NON_MATCHING: basic block ordering and register allocation differ; the logic is identical.
 void PauseMenuDataMgr::setFocusItemByTabSlot(s32 tab, s32 slot) {
     mFocusItem = nullptr;
     mFocusItemCategory = PouchCategory::Invalid;
@@ -3939,8 +3938,7 @@ void PauseMenuDataMgr::setFocusItemByTabSlot(s32 tab, s32 slot) {
     mFocusItem = item;
 }
 
-// NON_MATCHING: the compiler orders the basic blocks differently and allocates registers
-// differently; the logic is identical.
+// NON_MATCHING: basic block ordering and register allocation differ; the logic is identical.
 bool PauseMenuDataMgr::getFocusItemTabSlot(s32* tab, s32* slot) {
     if (!tab || !slot)
         return false;
@@ -4138,8 +4136,7 @@ bool PauseMenuDataMgr::getFocusItemTabSlot(s32* tab, s32* slot) {
     }
 }
 
-// NON_MATCHING: the compiler merges the two tab bounds checks into one unsigned comparison;
-// the logic is identical.
+// NON_MATCHING: the two tab bounds checks are merged into one unsigned comparison.
 PouchCategory PauseMenuDataMgr::getTabCategory(s32 tab) const {
     if (tab > NumTabMax - 1)
         return PouchCategory::Invalid;
@@ -4148,8 +4145,7 @@ PouchCategory PauseMenuDataMgr::getTabCategory(s32 tab) const {
     return getCategoryForType(mTabsType[tab]);
 }
 
-// NON_MATCHING: register allocation differs and the tab search loops are laid out in a different
-// order; the logic is identical.
+// NON_MATCHING: register allocation and tab search block layout differ; the logic is identical.
 s32 PauseMenuDataMgr::countTabsInCategory(PouchCategory category) const {
     const auto count_tabs = [this](PouchCategory category, auto is_in_category) -> s32 {
         auto* head = getItemHeadp(category);
