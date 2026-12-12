@@ -61500,9 +61500,9 @@ Address,Quality,Size,Name
 0x0000007100a8eea4,L,000572,
 0x0000007100a8f0e0,L,000076,
 0x0000007100a8f12c,L,000004,j__ZN2nn3nex10RootObjectdlEPv_3
-0x0000007100a8f130,U,000064,uking::PosTrackerUploader::NexThread::dtor
-0x0000007100a8f170,U,000072,uking::PosTrackerUploader::NexThread::dtorDelete
-0x0000007100a8f1b8,U,000072,uking::PosTrackerUploader::NexThread::calc_
+0x0000007100a8f130,O,000064,_ZN5uking18PosTrackerUploader9NexThreadD1Ev
+0x0000007100a8f170,O,000072,_ZN5uking18PosTrackerUploader9NexThreadD0Ev
+0x0000007100a8f1b8,O,000072,_ZN5uking18PosTrackerUploader9NexThread5calc_El
 0x0000007100a8f200,U,000076,
 0x0000007100a8f24c,U,000052,sead::Delegate1R_PosTrackerUploader::invoke
 0x0000007100a8f280,U,000092,sead::Delegate1R_PosTrackerUploader::clone
