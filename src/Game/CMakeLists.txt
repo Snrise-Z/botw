@@ -37,6 +37,8 @@ target_sources(uking PRIVATE
   PauseCtrl.h
   OnUiActorMgr.cpp
   OnUiActorMgr.h
+  PlayerResetPosMgr.cpp
+  PlayerResetPosMgr.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )
