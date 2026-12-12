@@ -1,5 +1,8 @@
 #include "KingSystem/Mii/miiModelCreator.h"
 
+#include "KingSystem/Mii/miiNetfp.h"
+#include "KingSystem/Utils/Byaml/Byaml.h"
+
 namespace ksys::mii {
 
 sead::SafeArray<sead::SafeString, 4> s_rot_labels{{
@@ -18,8 +21,8 @@ ModelCreator::~ModelCreator() {
     if (mBntxHandle.requestedLoad())
         mBntxHandle.unloadAndResetUnitFlag20000();
 
-    if (mF0)
-        operator delete(mF0);
+    if (mConstructionInfo)
+        delete mConstructionInfo;
 }
 
 SEAD_SINGLETON_DISPOSER_IMPL(ModelCreator)

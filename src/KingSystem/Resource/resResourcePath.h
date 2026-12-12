@@ -6,16 +6,21 @@
 
 namespace ksys::res {
 
-/// A polymorphic descriptor holding a resource path together with a set of state flags.
+/// A polymorphic descriptor holding a resource path together with a few state flags.
+///
+/// NOTE: the original class derives from a sead RTTI base, so its
+/// checkDerivedRuntimeTypeInfo() (0x7101200990) walks that base's type info. As the base is not
+/// identified yet, this model only declares the class's own RTTI; that function is therefore left
+/// undecompiled in data/uking_functions.csv.
 class ResourcePath {
     SEAD_RTTI_BASE(ResourcePath)
 public:
     ResourcePath();
 
-    bool mFlag1 = true;   // 0x8
-    bool mFlag2 = true;   // 0x9
-    bool mFlag3 = false;  // 0xa
-    bool mFlag4 = true;   // 0xb
+    bool _8 = true;   // 0x8
+    bool _9 = true;   // 0x9
+    bool _a = false;  // 0xa
+    bool _b = true;   // 0xb
 
     sead::SafeString mPath;  // 0x10
 };
