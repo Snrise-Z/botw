@@ -371,6 +371,12 @@ public:
     int countItemsWithCategoryByType(PouchCategory category) const;
     const PouchItem* getItemByIndex(PouchCategory category, int index) const;
 
+    __attribute__((always_inline)) PouchItem* getItemAtTabSlot(s32 tab, s32 slot);
+    const sead::SafeString* equipItemAtTabSlot(s32 tab, s32 slot);
+    const sead::SafeString* unequipItemAtTabSlot(s32 tab, s32 slot);
+    void holdOrTrashItem(s32 tab, s32 slot, bool x);
+    void useItemAtTabSlot(s32 tab, s32 slot, s32 num_to_use);
+
     bool hasItemDye() const;
     bool hasItemDye(int color) const;
 
