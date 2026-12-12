@@ -31,7 +31,6 @@ target_sources(uking PRIVATE
     Awareness/actAwarenessSenseSensor.h
     Awareness/actAwarenessSensor.h
     Awareness/actAwarenessSensorParam.h
-    Awareness/actAwarenessSightInfo.h
     Awareness/actAwarenessSightSensor.h
     Awareness/actAwarenessSightSensorParam.h
     Awareness/actAwarenessSource.h

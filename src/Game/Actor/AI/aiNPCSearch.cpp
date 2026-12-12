@@ -17,7 +17,7 @@ bool NPCSearch::init_(sead::Heap* heap) {
 }
 
 void NPCSearch::enter_(ksys::act::ai::InlineParamPack* params) {
-    _50 = false;
+    mIsNoticed = false;
 
     if (*mIsHearing_d) {
         ksys::act::ai::InlineParamPack pack;
@@ -32,18 +32,20 @@ void NPCSearch::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
-// NON_MATCHING: sead::PtrArrayImpl::at is inlined at the call site while the original calls it
-// out-of-line, which also changes the surrounding register allocation; only codegen differs.
+// NON_MATCHING: the original reloads and re-checks the sight sensor pointer on every loop
+// iteration and computes the source pool address differently; the values are identical, only
+// codegen differs.
 void NPCSearch::calc_() {
     if (isCurrentChild("音気づき")) {
         auto* awareness = mActor->getAwareness();
         if (awareness && awareness->mSightSensor) {
-            for (int i = 0, n = awareness->mSightSensor->mInfos.size(); i < n; ++i) {
-                auto* info = awareness->mSightSensor->mInfos[i];
-                if (info->mLink == uking::act::PlayerInfo::getSomeProcLink()) {
+            for (int i = 0, n = awareness->mSightSensor->getSourcePool().getNumSources(); i < n;
+                 ++i) {
+                auto* source = awareness->mSightSensor->getSourcePool().getSource(i);
+                if (source->getTargetLink() == uking::act::PlayerInfo::getSomeProcLink()) {
                     ksys::act::ai::InlineParamPack pack;
                     pack.addBool(false, "ForceNotice", -1);
-                    pack.addActor(info->mLink, "TargetActor", -1);
+                    pack.addActor(source->getTargetLink(), "TargetActor", -1);
                     changeChild("プレイヤー発見", &pack);
                 }
             }
