@@ -29,6 +29,10 @@ sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
 bool checkNavMeshLineOfSightFromPos(sead::Vector3f* hit_pos, ksys::phys::NavMeshCharacter* nav_mesh,
                                     const sead::Vector3f& pos, f32 length, f32 angle);
 
+/// Returns whether the current weather is rain, snow or a thunderstorm.
+/// @param include_snow whether snowing should count as bad weather too.
+bool callIsRainingOrSnowingOrThunderStorm(bool include_snow);
+
 }  // namespace uking::act
 
 namespace ksys::act {

@@ -15,6 +15,7 @@ class Actor;
 namespace ksys::snd {
 
 class OcclusionMgr;
+class ResourceManager;
 
 class SoundResource {
     SEAD_SINGLETON_DISPOSER(SoundResource)
@@ -46,12 +47,18 @@ struct SoundMgr {
     virtual ~SoundMgr();
 
 public:
+    void calc();
+
     // 0x28
     u8 _28[0x10];
     // 0x38
     EnvSePointMgr* mEnvSePointMgr{};
     // 0x40
-    u8 _40[0x38];
+    u8 _40[0x20];
+    // 0x60
+    ResourceManager* mResourceManager{};
+    // 0x68
+    u8 _68[0x10];
     // 0x78
     OcclusionMgr* mOcclusionMgr{};
     // 0x80
@@ -69,5 +76,9 @@ xlink2::HandleSLink searchAndEmitSLink(ksys::act::Actor* actor, const char* asse
 /// event in `handle`.
 /// 0x710105ddb8
 void emitSLink(ksys::act::Actor* actor, const char* asset_key_name, xlink2::HandleSLink* handle);
+
+/// Returns whether battle music is currently playing.
+/// 0x7100ffed80 (unnamed in the function list).
+bool isPlayingBattleBgm();
 
 }  // namespace ksys::snd

@@ -1,7 +1,5 @@
 #include "Game/Actor/System/actRegistedActorSet.h"
 
-#include <new>
-
 #include "Game/Actor/AI/aiMessageReceiverBroadCast.h"
 #include "Game/Actor/Action/actionMessageReceiverBroadCastUnregister.h"
 #include "KingSystem/ActorSystem/actActor.h"
@@ -124,16 +122,6 @@ void RegistedActorSet::sendMessageToAll(const ksys::MessageType& type, void* use
         mProc->getMessageTransceiver().sendMessageOnProcessingThread(
             *accessor.getMessageTransceiverId(), type, userData, false);
     }
-}
-
-void constructProcLinkArray32(RegistedActorEntry* entries) {
-    for (s32 i = 0; i < 0x20; ++i)
-        new (&entries[i].link) ksys::act::BaseProcLink();
-}
-
-void destroyProcLinkArray32(RegistedActorEntry* entries) {
-    for (s32 i = 0x1f; i >= 0; --i)
-        entries[i].link.reset();
 }
 
 }  // namespace uking::act
