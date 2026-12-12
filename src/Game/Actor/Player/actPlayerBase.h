@@ -41,6 +41,30 @@ public:
     /// Returns whether the player is sliding down a slope.
     static bool isSlopeSliding(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    // Player state queries. These are static helpers that operate on the player referenced by the
+    // accessor, unlike the same-named virtual methods below which operate on `this`.
+    static bool isWearingNoUpperArmor(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isWearingNoArmor(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isSwimming(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isRidingHorse(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isGroundForEvent(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isClimbingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool x_42(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isOnLadderMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isInAirMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isParagliderOut(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isSquattingStillMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isWaterDivingJumpActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isInWater(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isOnRaft(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isWaterFallActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isLargeDamageActive(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isShieldSurfing(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isOnIceMakerBlock(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool runeMgrCheckCanUseStasis(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool runeMgrCheckCanUseSquareBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool runeMgrCheckCanUseRoundBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     // Actor's virtuals occupy the first slots of the vtable. The remaining slots have not been
     // decompiled: the lower ones belong to CombatActor/DynamicActor and the rest to PlayerBase.
     // They are declared here (in vtable order) so that virtual calls through a PlayerBase land on
@@ -277,5 +301,8 @@ public:
 
 /// Returns whether the actor acquired by @a accessor is in the given element state.
 bool checkActorElementState(const ksys::act::ActorLinkConstDataAccess& accessor, s32 element_state);
+
+/// Returns whether @a actor is touching the ground.
+bool isActorOnGroundContact(ksys::act::Actor* actor, bool check_ridden);
 
 }  // namespace uking::act
