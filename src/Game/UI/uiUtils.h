@@ -55,4 +55,7 @@ act::CreateEquipmentSlot getCreateEquipmentSlot(ui::PouchItemType type);
 ui::EquipmentSlot getEquipmentSlot(act::CreateEquipmentSlot slot);
 bool createEquipmentFromItem(const ui::PouchItem* item, const sead::SafeString& caller);
 
+/// Starts the heart gauge's "life up" demo.
+void startHeartGaugeLifeUpDemo();
+
 }  // namespace uking::ui
