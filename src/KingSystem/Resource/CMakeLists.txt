@@ -111,6 +111,7 @@ target_sources(uking PRIVATE
   resOffsetReadFileDevice.h
   resPlacement.cpp
   resPlacement.h
+  resResDerived.h
   resResourceMgrTask.cpp
   resResourceMgrTask.h
   resSystem.cpp

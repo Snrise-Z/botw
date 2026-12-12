@@ -88,11 +88,9 @@ bool SoundOcclusionTagAction::observeActor(ksys::act::ActorLinkConstDataAccess* 
     return true;
 }
 
-// The base class models the returned pointer as an integer handle (see ActorObserverBase).
-// NON_MATCHING: because the handle is modelled as a 32-bit integer, clang performs the address
-// addition with a 32-bit operation instead of a 64-bit one; the pointer value is unchanged.
-u32 SoundOcclusionTagAction::getContactLayers() const {
-    return static_cast<u32>(reinterpret_cast<u64>(&mContactLayers));
+const sead::Buffer<uking::act::ObserverContactLayer>*
+SoundOcclusionTagAction::getContactLayers() const {
+    return &mContactLayers;
 }
 
 void SoundOcclusionTagAction::calc_() {
