@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::ai {
 
@@ -16,8 +17,13 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mActionTime_s{};
+    // 0x40
+    f32 mTimer{};
 };
+KSYS_CHECK_SIZE_NX150(SeqTimeredAction, 0x48);
 
 }  // namespace uking::ai

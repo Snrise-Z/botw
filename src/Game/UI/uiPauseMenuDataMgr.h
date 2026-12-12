@@ -383,6 +383,9 @@ public:
 
     int countArmors(const sead::SafeString& lowest_rank_armor_name) const;
 
+    /// Returns whether any armor with a star level below max_level can still be upgraded.
+    bool hasUpgradableArmor(s32 max_level);
+
     void openItemCategoryIfNeeded() const;
 
     void initInventoryForOpenWorldDemo();

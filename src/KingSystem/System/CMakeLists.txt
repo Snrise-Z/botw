@@ -1,9 +1,10 @@
 target_sources(uking PRIVATE
     UI/ArcResource.h
     UI/ArcResourceMgr.h
+    UI/euiScreen.h
+    UI/euiScreenMgr.h
     UI/LayoutResourceMgr.cpp
     UI/LayoutResourceMgr.h
-
     Account.cpp
     Account.h
     AutoDim.cpp
@@ -14,6 +15,10 @@ target_sources(uking PRIVATE
     AutoGenFrameworkA.h
     BasicProfiler.cpp
     BasicProfiler.h
+    CalcEnvWindIndoorJob.cpp
+    CalcEnvWindIndoorJob.h
+    CalcPlacementMgrJob1.cpp
+    CalcPlacementMgrJob1.h
     CameraEditor.cpp
     CameraEditor.h
     ControllerEnableRequester.cpp
@@ -80,6 +85,10 @@ target_sources(uking PRIVATE
     Terminal.h
     Timer.cpp
     Timer.h
+    UI/uiFade.h
+    UI/uiScreenBase.h
+    UI/uiScreenBaseEx.h
+    UI/uiScreenFadeDemo.h
     UIGlue.cpp
     UIGlue.h
     VideoRecorder.cpp

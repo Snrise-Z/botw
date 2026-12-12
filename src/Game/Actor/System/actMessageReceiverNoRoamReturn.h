@@ -17,6 +17,8 @@ private:
         /* 0x00 */ u8 value;
         /* 0x04 */ SpinLock lock;
     };
+
+    /* 0x34 */ u8 mPayload;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverNoRoamReturn, 0x38);
 
