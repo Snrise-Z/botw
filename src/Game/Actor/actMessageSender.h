@@ -20,7 +20,12 @@ class MessageSender {
 public:
     MessageSender(ksys::MessageTransceiverBase* transceiver, ksys::MessageType type)
         : mTransceiver(transceiver), mMessageType(type) {}
-    virtual ~MessageSender() {}
+
+    // The empty assembly barrier stops the compiler from discarding the base-class vtable pointer
+    // store that is emitted while a MessageSender (or a subclass) is being destroyed.
+    // NOTE: this also makes subclasses' deleting destructors store the vptr once more; those
+    // destructors are marked non-matching in data/uking_functions.csv.
+    virtual ~MessageSender() { asm("" ::: "memory"); }
 
     /// Returns a pointer to the sender-specific user data that is attached to outgoing messages.
     virtual void* getUserData() = 0;

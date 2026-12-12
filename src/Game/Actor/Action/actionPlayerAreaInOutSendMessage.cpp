@@ -9,9 +9,8 @@ namespace uking::action {
 PlayerAreaInOutSendMessage::PlayerAreaInOutSendMessage(const InitArg& arg)
     : AreaInOutSendMessage(arg), mMessageSender(getActor()) {}
 
-// NON_MATCHING: the trivial base MessageSender destructor is not re-emitted, so the vptr stores
-// for the complete object, the ActorObserver base and the deleting variant are missing
-// (codegen difference only).
+// NON_MATCHING: clang schedules the vptr stores and the register restores of the destructor and
+// its ActorObserver variants differently; the instructions and the size are identical.
 PlayerAreaInOutSendMessage::~PlayerAreaInOutSendMessage() = default;
 
 bool PlayerAreaInOutSendMessage::init_(sead::Heap* heap) {
@@ -104,9 +103,6 @@ void PlayerAreaInOutSendMessage::calc_() {
 
 // The MessageSenderPlayerAreaInOut destructor is defined in this file so that clang can inline it
 // into ~PlayerAreaInOutSendMessage, like in the original.
-
-// NON_MATCHING: the trivial base MessageSender destructor is not re-emitted, so the vptr store
-// before it is missing (codegen difference only).
 MessageSenderPlayerAreaInOut::~MessageSenderPlayerAreaInOut() {}
 
 void* MessageSenderPlayerAreaInOut::getUserData() {
