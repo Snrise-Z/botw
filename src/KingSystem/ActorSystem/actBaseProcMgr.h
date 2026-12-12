@@ -223,6 +223,7 @@ public:
     u32 getNumJobTypes() const { return mJobLists.size(); }
     BaseProcJobLists& getJobLists(JobType type) { return mJobLists[u32(type)]; }
     bool isPushingJobs() const { return mIsPushingJobs; }
+    void setPushingJobs(bool pushing_jobs) { mIsPushingJobs = pushing_jobs; }
 
     static u32 sConstant0;
     static u32 sConstant1;
