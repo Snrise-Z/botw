@@ -4,6 +4,8 @@
 
 namespace uking::query {
 
+int getBalladOfHeroActiveTiming();
+
 class CheckBalladOfHeroActiveTiming : public ksys::act::ai::Query {
     SEAD_RTTI_OVERRIDE(CheckBalladOfHeroActiveTiming, Query)
 public:

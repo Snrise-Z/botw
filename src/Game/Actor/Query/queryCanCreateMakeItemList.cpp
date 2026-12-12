@@ -1,5 +1,8 @@
 #include "Game/Actor/Query/queryCanCreateMakeItemList.h"
 #include <evfl/Query.h>
+#include "Game/Actor/actNpcShopData.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorParam.h"
 
 namespace uking::query {
 
@@ -7,9 +10,11 @@ CanCreateMakeItemList::CanCreateMakeItemList(const InitArg& arg) : ksys::act::ai
 
 CanCreateMakeItemList::~CanCreateMakeItemList() = default;
 
-// FIXME: implement
 int CanCreateMakeItemList::doQuery() {
-    return -1;
+    static const char* const sShopTableNames[] = {"Cooking", "Jewelry", "Compound", "Ancient"};
+    return act::canCreateMakeItemList(mActor->getParam()->getRes().mShopData,
+                                      sShopTableNames[*mShopType], *mIncludePorchMainMat,
+                                      *mIncludePorchSubMat);
 }
 
 void CanCreateMakeItemList::loadParams(const evfl::QueryArg& arg) {
