@@ -2,7 +2,13 @@
 #include <prim/seadScopedLock.h>
 #include <thread/seadReadWriteLock.h>
 #include "KingSystem/AOC/aocManager.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Map/mapObjectLink.h"
+#include "KingSystem/Map/mapPlacement18.h"
+#include "KingSystem/Map/mapPlacementAreaMgr.h"
+#include "KingSystem/Map/mapProperties.h"
 #include "KingSystem/Physics/System/physStaticCompound.h"
 #include "KingSystem/Physics/System/physStaticCompoundRigidBodyGroup.h"
 #include "KingSystem/Resource/resLoadRequest.h"
@@ -120,6 +126,188 @@ bool PlacementMap::parseStaticMap_(sead::Heap* heap, u8* data) {
     mStaticMapLoaded = true;
     return false;
 }
+
+// NON_MATCHING: identical logic and callees; the compiler allocates the stack frame 0x20 smaller
+// and places the demo-mode/profile fast-skip block before the object allocation block, so the
+// code differs in stack offsets and basic block ordering only.
+void PlacementMap::parseMap_(sead::Heap* heap, u8* data, int group, u32 idx) {
+    if (!data) {
+        mStaticMubinRes.waitForReady();
+        mStaticMubinRes.parseResource(nullptr);
+        auto* resource = sead::DynamicCast<sead::DirectResource>(mStaticMubinRes.getResource());
+        if (!resource)
+            return;
+        data = resource->getRawData();
+    }
+
+    MubinIter root(data);
+    MubinIter objs;
+
+    sead::Vector3f pos;
+    root.tryGetParamFloatByKey(&pos.x, "LocationPosX");
+    pos.y = 0;
+    root.tryGetParamFloatByKey(&pos.z, "LocationPosZ");
+
+    if (group == 0)
+        mParsedNumStaticObjs = mPa->getNumStaticObjs();
+
+    const s32 cDungeonIdx = mMubinPath.findIndex("CDungeon");
+
+    sead::FixedSafeString<32> mapType;
+    mMgr->getMapProperties()->getMapType(mapType);
+    const bool isMainField = (mapType == "MainField");
+    const bool isAocField = (mapType == "AocField");
+
+    if (root.tryGetParamIterByKey(&objs, "Objs")) {
+        for (s32 i = 0; i < objs.getSize(); ++i) {
+            MubinIter obj;
+            if (!objs.tryGetIterByIndex(&obj, i))
+                continue;
+
+            const char* unit_config_name;
+            if (!obj.tryGetParamStringByKey(&unit_config_name, "UnitConfigName"))
+                continue;
+
+            if (mPa->mStruct1->parseAreas(unit_config_name, obj))
+                continue;
+
+            bool should_init;
+            if (cDungeonIdx == -1) {
+                should_init = !sead::SafeString(unit_config_name).startsWith("DgnMrgPrt_");
+            } else if (PlacementMgr::instance() &&
+                       !PlacementMgr::instance()->mFlags.isOn(PlacementMgr::MgrFlag::_1000)) {
+                should_init = !sead::SafeString(unit_config_name).startsWith("DgnMrgPrt_");
+            } else {
+                should_init = !act::InfoData::instance()->hasTag(unit_config_name, 0x638d69dd);
+            }
+
+            if (isMainField && PlacementMgr::sFlags.isOn(PlacementMgr::MgrStaticFlags::DemoMode)) {
+                SRT srt;
+                srt.scale = sead::Vector3f::ones;
+                srt.rotate = sead::Vector3f::zero;
+                srt.translate = sead::Vector3f::zero;
+                obj.getSRT(&srt);
+                if (srt.translate.y < 150.0f) {
+                    const char* profile;
+                    act::InfoData::instance()->getActorProfile(&profile, unit_config_name);
+                    const sead::SafeString profile_name(profile);
+                    if (profile_name.findIndex("Npc") != -1 ||
+                        profile_name.findIndex("NPC") != -1 ||
+                        profile_name.findIndex("Enemy") != -1 ||
+                        profile_name.findIndex("Horse") != -1) {
+                        continue;
+                    }
+                }
+            }
+
+            if (!should_init)
+                continue;
+
+            Object* object = mPa->allocAndInitObj(group, mMgr, unit_config_name, &obj, mIdx, false);
+            if (isAocField && object) {
+                const sead::SafeString name(object->getUnitConfigNameFromByaml());
+                if (act::hasAnyRevivalTag(name) &&
+                    object->getRevivalGameDataFlagHash() != gdt::InvalidHandle &&
+                    object->isRevivalGameDataFlagOn()) {
+                    object->setRevivalFlagValue(false);
+                }
+            }
+        }
+    }
+
+    if (group != 0)
+        return;
+
+    mPa->mStruct1->x();
+
+    MubinIter rails;
+    if (root.tryGetParamIterByKey(&rails, "Rails")) {
+        s32 num_routes = 0;
+        for (s32 i = 0; i < rails.getSize(); ++i) {
+            MubinIter route;
+            if (!rails.tryGetIterByIndex(&route, i))
+                continue;
+
+            const char* name;
+            if (!route.tryGetParamStringByKey(&name, "UnitConfigName"))
+                continue;
+
+            if (sead::SafeString(name) == "Route")
+                ++num_routes;
+        }
+
+        if (num_routes > 0)
+            mRoutes.tryAllocBuffer(num_routes, heap);
+
+        mNumRoutes = 0;
+        for (s32 i = 0; i < rails.getSize(); ++i) {
+            MubinIter route;
+            if (!rails.tryGetIterByIndex(&route, i))
+                continue;
+
+            u32 hash = 0;
+            if (!route.tryGetParamUIntByKey(&hash, "HashId"))
+                continue;
+
+            const char* name;
+            if (!route.tryGetParamStringByKey(&name, "UnitConfigName"))
+                continue;
+
+            Rail* rail = mP18->parseRail(mPa, idx, name, route, heap);
+            if (!rail)
+                continue;
+
+            if (sead::SafeString(name) == "Route") {
+                if (auto* parsed_route = mMgr->parseRoute(heap, &hash, rail))
+                    mRoutes[mNumRoutes++] = parsed_route;
+            }
+        }
+    }
+
+    mNumStaticObjs = mPa->getNumStaticObjs() - 1;
+    mInitStatus = InitStatus::StaticLoaded;
+    const s32 num_objs = mPa->getNumStaticObjs() - mParsedNumStaticObjs;
+    if (num_objs >= 1) {
+        for (s32 i = 0; i < num_objs; ++i) {
+            Object* obj = mPa->getStaticObj_0(mParsedNumStaticObjs + i);
+            mPa->parseLinks(obj, 0, mParsedNumStaticObjs, num_objs, heap);
+        }
+
+        for (s32 i = 0; i < num_objs; ++i) {
+            Object* obj = mPa->getStaticObj_0(mParsedNumStaticObjs + i);
+            if (obj->getLinkData())
+                obj->getLinkData()->setupLinks(mPa, obj, heap, false);
+        }
+
+        for (s32 i = 0; i < num_objs; ++i) {
+            Object* obj = mPa->getStaticObj_0(mParsedNumStaticObjs + i);
+            ObjectLinkData* link_data = obj->getLinkData();
+            if (!link_data)
+                continue;
+
+            if (!obj->checkActorDataFlag(mPa, ActorData::Flag::MapConstPassive) &&
+                (link_data->mLinksToSelf.findLinkWithType(MapLinkDefType::Freeze) ||
+                 link_data->findLinkWithType(MapLinkDefType::SyncLink))) {
+                auto& flags8 = obj->getActorFlags8();
+                if (flags8.isOn(ActorFlag8::MapPassive) || flags8.isOn(ActorFlag8::_8)) {
+                    flags8.reset(ActorFlag8::MapPassive);
+                    flags8.reset(ActorFlag8::_8);
+                    flags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
+                    obj->getFlags().set(Object::Flag::_4000);
+                }
+            }
+
+            if (!link_data->mGenGroup)
+                mPa->buildGenGroup(obj, heap);
+
+            if (obj->getActorFlags8().isOn(ActorFlag8::MapPassive) &&
+                (link_data->mCreateLinksSrcObj || link_data->mDeleteLinksSrcObj)) {
+                obj->getActorFlags8().set(ActorFlag8::HasCreateOrDeleteLink);
+            }
+        }
+    }
+}
+
 int PlacementMap::getStaticCompoundIdFromPosition(const Object& object) const {
     if (mMgr->isShrineOrDivineBeast()) {
         return 0;
@@ -144,6 +332,17 @@ int PlacementMap::getStaticCompoundIdFromPosition(const sead::Vector3f& pos) con
 bool PlacementMap::isDynamicLoaded(const sead::Vector3f& pos) {
     int idx = getStaticCompoundIdFromPosition(pos);
     return mRes[idx].mStatus == HkscRes::Status::_3;  // Likely InitStatus::DynamicLoaded
+}
+
+void PlacementMap::x_5() {
+    if (mDynamicGroupIdx < 0)
+        return;
+
+    const int num_objs = mPa->getNumObjs(mDynamicGroupIdx);
+    for (int i = 0; i < num_objs; i++) {
+        Object* obj = mPa->getObj(mDynamicGroupIdx, i);
+        obj->resetFlags0(Object::Flag0::_1);
+    }
 }
 
 bool PlacementMap::x_6() {
@@ -341,6 +540,60 @@ bool PlacementMap::loadStaticMap_(bool load) {
         }
     }
     return true;
+}
+
+// NON_MATCHING: the control flow and instructions are identical; the compiler only schedules the
+// argument setup of the suffix append memcpys in a different order (it materialises the appended
+// string literal's address before the destination pointer).
+void PlacementMap::doLoadStaticMap_(bool load) {
+    res::LoadRequest arg;
+    arg.mRequester = "PlacementMap";
+    if (mDistanceToCurrentMapUnit >= 1)
+        arg.mLaneId = 0;
+    arg._22 = 1;
+    arg._8 = 1;
+
+    sead::FixedSafeString<128> path;
+    if (load) {
+        path.copy(mMubinPath);
+    } else {
+        path.copy(mMubinPath, mMubinPath.findIndex("."));
+
+        if (act::ActorDebug::instance() &&
+            (act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::_10000000))) {
+            path.append("_StaticPast.mubin");
+        } else if (Patrol::instance() && Patrol::instance()->mLoadStaticPhysUnstableMapUnit) {
+            path.append("_Static_PhysUnstable.mubin");
+        } else if (PlacementMgr::instance()->isGrudgeMerge() || mMgr->isShrineOrDivineBeast()) {
+            path.append("_Static.mubin");
+        } else {
+            path.append("_Static_NoGrudgeMerge.mubin");
+        }
+    }
+
+    if (aoc::Manager::instance()) {
+        aoc::Manager::instance()->getFileDeviceForMap(&arg.mAocFileDevice, &arg.mPackHandle, path);
+    }
+
+    mStaticMubinRes.requestLoad(path, &arg, 0);
+}
+
+void PlacementMap::resetDynamic() {
+    sead::ReadWriteLock* rw_lock = &mPa->mLock;
+    rw_lock->writeLock();
+    mPa->resetGroup(mDynamicGroupIdx);
+    mDynamicGroupIdx = 0xFFFFFFFF;
+    rw_lock->writeUnlock();
+
+    const auto lock = sead::makeScopedLock(mCs);
+    mDynamicMubinRes.requestUnload();
+}
+
+void PlacementMap::unloadStaticMubin() {
+    if (mInitStatus != InitStatus::None) {
+        mStaticMubinRes.requestUnload2();
+        mInitStatus = InitStatus::None;
+    }
 }
 
 void PlacementMap::unload() {
