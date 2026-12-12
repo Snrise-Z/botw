@@ -26,6 +26,7 @@ class GroupFilter;
 class HavokMemoryAllocator;
 class LayerContactPointInfo;
 class MaterialTable;
+class Phantom;
 class RayCastForRequest;
 class RayCastRequestMgr;
 class RagdollControllerKeyList;
@@ -33,6 +34,7 @@ class RagdollInstanceMgr;
 class RigidBody;
 class RigidBodyDividedMeshShapeMgr;
 class RigidBodyRequestMgr;
+class SphereRigidBody;
 class StaticCompoundMgr;
 class SystemData;
 class SystemGroupHandler;
@@ -112,6 +114,12 @@ public:
     void waitForResourceCreation();
     void finalize();
     void initGroupFilterXs();
+
+    // 0x00000071012154ec (helper for createWorld)
+    void initPhysicsContext(sead::Heap* heap);
+
+    // 0x0000007101215b8c
+    void createWorld(const WorldCreateInfo& info, sead::Heap* heap);
 
     // 0x0000007101216740
     void calc();

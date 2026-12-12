@@ -1,12 +1,43 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <math/seadVector.h>
 #include <thread/seadCriticalSection.h>
+#include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Utils/Types.h"
 
+class hkpCollisionDispatcher;
 class hkpWorld;
 
+namespace sead {
+class Heap;
+}
+
 namespace ksys::phys {
+
+class ContactListener;
+class GroupFilter;
+class World;
+
+/// Sizes and gravity used to create the physics worlds.
+struct WorldCreateInfo {
+    float world_size;         // 0x00
+    float world_size_margin;  // 0x04
+    sead::Vector3f gravity;   // 0x08
+};
+
+/// Everything needed to create a single physics World.
+struct HkpWorldCreateInfo {
+    ContactListener* listener;    // 0x00
+    GroupFilter* group_filter;    // 0x08
+    ContactLayerType layer_type;  // 0x10
+    float world_size;             // 0x14
+    float world_size_margin;      // 0x18
+    sead::Vector3f gravity;       // 0x1c
+};
+
+/// Creates a World and its hkpWorld.
+World* createHkpWorldStuff_0(const HkpWorldCreateInfo& info, sead::Heap* heap);
 
 /// A Havok physics world together with the state the physics system keeps for it.
 class World {
