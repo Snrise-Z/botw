@@ -7,8 +7,6 @@
 
 namespace uking {
 
-class PadInputDevice;
-
 class InputReplayRecorderMgrMaybe {
     SEAD_SINGLETON_DISPOSER(InputReplayRecorderMgrMaybe)
 
@@ -17,8 +15,8 @@ public:
     virtual ~InputReplayRecorderMgrMaybe();
 
 private:
-    // Intrusive list of input devices; the list node lives at offset 0x470 inside the device.
-    sead::OffsetList<PadInputDevice> mDevices;  // 0x28
+    // Intrusive list of input devices; the element type is not decompiled yet.
+    sead::OffsetList<void> mDevices;  // 0x28
 };
 KSYS_CHECK_SIZE_NX150(InputReplayRecorderMgrMaybe, 0x40);
 
