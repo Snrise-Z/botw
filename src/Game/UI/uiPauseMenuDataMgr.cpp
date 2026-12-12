@@ -18,6 +18,7 @@
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/ActorSystem/actGlobalParameter.h"
 #include "KingSystem/ActorSystem/actInfoCommon.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
@@ -25,6 +26,7 @@
 #include "KingSystem/GameData/gdtSpecialFlagNames.h"
 #include "KingSystem/GameData/gdtSpecialFlags.h"
 #include "KingSystem/GameData/gdtTriggerParam.h"
+#include "KingSystem/Resource/GeneralParamList/resGParamListObjectGlobal.h"
 #include "KingSystem/System/PlayReportMgr.h"
 #include "KingSystem/Utils/Byaml/Byaml.h"
 #include "KingSystem/Utils/HeapUtil.h"
@@ -132,6 +134,17 @@ struct PouchStaticData {
 };
 
 PouchStaticData sValues;
+
+// The PouchItemType used to represent each PouchCategory in the inventory tabs.
+const sead::SafeArray<PouchItemType, NumPouchCategories> sTabTypeForCategory{{
+    PouchItemType::Sword,
+    PouchItemType::Bow,
+    PouchItemType::Shield,
+    PouchItemType::ArmorHead,
+    PouchItemType::Material,
+    PouchItemType::Food,
+    PouchItemType::KeyItem,
+}};
 
 void getSameGroupActorName(sead::SafeString* group, const sead::SafeString& item,
                            al::ByamlIter* iter = nullptr) {
@@ -303,11 +316,11 @@ void PauseMenuDataMgr::initForNewSave() {
     mIsPouchForQuest = false;
     for (auto& x : mGrabbedItems)
         x = {};
-    _44504 = {};
-    _44508 = {};
-    _4450c = {};
-    _44510 = {};
-    _44514 = {};
+    mNumSmallSwords = {};
+    mNumLargeSwords = {};
+    mNumSpears = {};
+    mNumShields = {};
+    mNumBows = {};
     mRitoSoulItem = {};
     mGoronSoulItem = {};
     mZoraSoulItem = {};
@@ -506,6 +519,179 @@ void PauseMenuDataMgr::doLoadFromGameData() {
 
     mLastAddedItemTab = -1;
     mLastAddedItemSlot = -1;
+}
+
+// NON_MATCHING: register allocation and basic-block ordering differ (clang keeps the two
+// lookup-table bases and the list iterator in different callee-saved registers, giving a 0xe0
+// stack frame instead of 0xd0); the logic is identical.
+void PauseMenuDataMgr::updateInventoryInfo(const sead::OffsetList<PouchItem>& list) {
+    mCanSeeHealthBar = false;
+    for (s32 i = 0; i < NumTabMax; ++i) {
+        mTabs[i] = nullptr;
+        mTabsType[i] = PouchItemType::Invalid;
+    }
+
+    s32 numSmallSwords = 0;
+    s32 numLargeSwords = 0;
+    s32 numSpears = 0;
+    s32 numShields = 0;
+    s32 numBows = 0;
+    s32 numTabs = 0;
+    s32 slotInTab = 0;
+    s32 nextCategory = 0;
+    bool fairy_checked = false;
+    PouchItemType prevType = PouchItemType::Invalid;
+
+    for (auto it = list.begin(), end = list.end(); it != end; ++it) {
+        PouchItem* item = &*it;
+        const auto prev = prevType;
+        PouchItemType type = item->getType();
+
+        switch (type) {
+        case PouchItemType::Sword:
+            switch (item->getItemUse()) {
+            case ItemUse::WeaponSmallSword:
+                ++numSmallSwords;
+                break;
+            case ItemUse::WeaponLargeSword:
+                ++numLargeSwords;
+                break;
+            case ItemUse::WeaponSpear:
+                ++numSpears;
+                break;
+            default:
+                break;
+            }
+            type = PouchItemType::Sword;
+            break;
+        case PouchItemType::Bow:
+            ++numBows;
+            type = PouchItemType::Bow;
+            break;
+        case PouchItemType::Arrow:
+            // Arrows share the bow tab.
+            type = PouchItemType::Bow;
+            break;
+        case PouchItemType::Shield:
+            ++numShields;
+            type = PouchItemType::Shield;
+            break;
+        default:
+            if (isPouchItemArmor(type)) {
+                if (item->isEquipped() && !mCanSeeHealthBar) {
+                    if (type == PouchItemType::ArmorHead) {
+                        if (std::binary_search(sValues.divine_helms.getBufferPtr(),
+                                               sValues.divine_helms.getBufferPtr() +
+                                                   sValues.divine_helms.size(),
+                                               item->getName()))
+                            mCanSeeHealthBar = true;
+                    } else if (type == PouchItemType::ArmorUpper) {
+                        if (item->getName() == sValues.Armor_116_Upper ||
+                            item->getName() == sValues.Armor_148_Upper ||
+                            item->getName() == sValues.Armor_149_Upper ||
+                            item->getName() == sValues.Armor_150_Upper ||
+                            item->getName() == sValues.Armor_151_Upper)
+                            mCanSeeHealthBar = true;
+                    }
+                }
+                type = PouchItemType::ArmorHead;
+            } else {
+                if (item->getName() == sValues.Animal_Insect_F) {
+                    auto* global = ksys::act::GlobalParameter::instance();
+                    if (global) {
+                        const auto* param = global->getGlobalParam();
+                        if (param) {
+                            ksys::gdt::setFlag_FairyCountCheck(
+                                param->mCreateFairyLimitCount.ref() <= item->getValue());
+                            fairy_checked = true;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+
+        if (type != prev) {
+            // Add empty tabs for all opened categories below this one.
+            switch (type) {
+            case PouchItemType::Sword:
+                nextCategory = 0;
+                break;
+            case PouchItemType::Bow:
+                for (; nextCategory < 1; ++nextCategory) {
+                    if (ksys::gdt::getFlag_IsOpenItemCategory(nextCategory))
+                        mTabsType[numTabs++] = sTabTypeForCategory[nextCategory];
+                }
+                break;
+            case PouchItemType::Shield:
+                for (; nextCategory < 2; ++nextCategory) {
+                    if (ksys::gdt::getFlag_IsOpenItemCategory(nextCategory))
+                        mTabsType[numTabs++] = sTabTypeForCategory[nextCategory];
+                }
+                break;
+            case PouchItemType::ArmorHead:
+                for (; nextCategory < 3; ++nextCategory) {
+                    if (ksys::gdt::getFlag_IsOpenItemCategory(nextCategory))
+                        mTabsType[numTabs++] = sTabTypeForCategory[nextCategory];
+                }
+                break;
+            case PouchItemType::Material:
+                for (; nextCategory < 4; ++nextCategory) {
+                    if (ksys::gdt::getFlag_IsOpenItemCategory(nextCategory))
+                        mTabsType[numTabs++] = sTabTypeForCategory[nextCategory];
+                }
+                break;
+            case PouchItemType::Food:
+                for (; nextCategory < 5; ++nextCategory) {
+                    if (ksys::gdt::getFlag_IsOpenItemCategory(nextCategory))
+                        mTabsType[numTabs++] = sTabTypeForCategory[nextCategory];
+                }
+                break;
+            case PouchItemType::KeyItem:
+                for (; nextCategory < 6; ++nextCategory) {
+                    if (ksys::gdt::getFlag_IsOpenItemCategory(nextCategory))
+                        mTabsType[numTabs++] = sTabTypeForCategory[nextCategory];
+                }
+                break;
+            default:
+                break;
+            }
+        }
+
+        if (slotInTab > 19 || type != prev) {
+            mTabs[numTabs] = item;
+            mTabsType[numTabs] = sTabTypeForCategory[s32(getCategoryForType(item->getType()))];
+            slotInTab = 0;
+            ++numTabs;
+            if (type != prev)
+                ++nextCategory;
+        }
+
+        if (mLastAddedItem == item) {
+            mLastAddedItemTab = numTabs - 1;
+            mLastAddedItemSlot = slotInTab;
+            if (item->getType() == PouchItemType::Arrow)
+                mLastAddedItemSlot = slotInTab - numBows + ksys::gdt::getFlag_BowPorchStockNum();
+        }
+
+        ++slotInTab;
+        prevType = type;
+    }
+
+    if (!fairy_checked)
+        ksys::gdt::setFlag_FairyCountCheck(false);
+
+    for (; nextCategory < NumPouchCategories; ++nextCategory) {
+        if (ksys::gdt::getFlag_IsOpenItemCategory(nextCategory))
+            mTabsType[numTabs++] = sTabTypeForCategory[nextCategory];
+    }
+
+    mNumSmallSwords = numSmallSwords;
+    mNumLargeSwords = numLargeSwords;
+    mNumSpears = numSpears;
+    mNumShields = numShields;
+    mNumBows = numBows;
+    mNumTabs = numTabs;
 }
 
 bool PauseMenuDataMgr::cannotGetItem(const sead::SafeString& name, int n) const {

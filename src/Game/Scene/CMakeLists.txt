@@ -1,4 +1,6 @@
 target_sources(uking PRIVATE
+  gameSceneTaskMgr.cpp
+  gameSceneTaskMgr.h
   SceneMgr.cpp
   SceneMgr.h
   GameSceneStatus.cpp
@@ -13,4 +15,6 @@ target_sources(uking PRIVATE
   ResidentActorMgr.h
   TerrainScene.cpp
   TerrainScene.h
+  title.cpp
+  title.h
 )
