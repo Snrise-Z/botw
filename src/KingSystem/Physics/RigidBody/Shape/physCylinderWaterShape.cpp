@@ -57,8 +57,9 @@ public:
         }
     }
 
-    // NON_MATCHING: register allocation and instruction scheduling differ; the dummy sphere is
-    // loaded from the constant pool instead of being materialized with immediate moves.
+    // NON_MATCHING: register allocation and instruction scheduling differ, and the (0, 1, 0)
+    // components of the dummy sphere are materialized from a constant-pool load instead of
+    // individual moves (both versions load the FLT_MAX component from .rodata).
     void collideSpheres(const CollideSpheresInput& input,
                         SphereCollisionOutput* outputArray) const override {
         auto* sphere = input.m_spheres;
@@ -94,7 +95,7 @@ public:
                 normal.setMul(dir, inv_dist);
 
                 const hkSimdFloat32 dist = dist_sq * inv_dist;
-                normal.setW(dist - radius_and_tolerance - tolerance);
+                normal.setW(dist - radius_and_tolerance - hkSimdFloat32(m_radius));
                 out = normal;
             }
 
