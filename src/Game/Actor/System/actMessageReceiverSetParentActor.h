@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/System/actMessageReceiverLink.h"
+#include "Game/Actor/System/actSpinLock.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::act {

@@ -18,4 +18,5 @@ target_sources(uking PRIVATE
   actMessageReceiverUnsetParentActor.h
   actMessageReceiverWeaponHitNoDamage.cpp
   actMessageReceiverWeaponHitNoDamage.h
+  actSpinLock.h
 )
