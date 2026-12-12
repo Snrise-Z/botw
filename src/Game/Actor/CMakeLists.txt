@@ -15,6 +15,8 @@ target_sources(uking PRIVATE
   actActorObserver.h
   actActorObserverBase.cpp
   actActorObserverBase.h
+  actDragonChallengeMgr.cpp
+  actDragonChallengeMgr.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
@@ -22,6 +24,8 @@ target_sources(uking PRIVATE
   actObserverContactLayer.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
+  actWolfLink.cpp
+  actWolfLink.h
   IceMakerMgr.cpp
   IceMakerMgr.h
   aiActionFactories.cpp
