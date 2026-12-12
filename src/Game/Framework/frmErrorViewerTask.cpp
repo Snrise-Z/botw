@@ -15,12 +15,6 @@ namespace uking::frm {
 
 ErrorViewerTask* ErrorViewerTask::sInstance = nullptr;
 
-ErrorViewerTask::Entry::Entry() : mId(0), mValue(0) {}
-
-bool ErrorViewerTask::Entry::isValid() const {
-    return mId != 0 || mValue != 0;
-}
-
 void ErrorViewerTask::setInstance(ErrorViewerTask* instance) {
     if (sInstance)
         return;
@@ -36,8 +30,8 @@ ErrorViewerTask::~ErrorViewerTask() {
         sInstance = nullptr;
 }
 
-// NON_MATCHING: the local Entry copy is folded into a single 8-byte store and the
-// out-of-line default construction of the copy is dropped
+// NON_MATCHING: the queued copy is written with a single 8-byte store instead of
+// separate 32-bit stores for the two fields
 void ErrorViewerTask::pushError(Entry entry) {
     auto lock = sead::makeScopedLock(mCS);
 
