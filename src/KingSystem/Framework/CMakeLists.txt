@@ -7,6 +7,8 @@ target_sources(uking PRIVATE
   frmCalcFrameJob1.h
   frmCalcFrameJob2.cpp
   frmCalcFrameJob2.h
+  frmCalcView1Job.cpp
+  frmCalcView1Job.h
   frmController.h
   frmDebugStatusMgr.cpp
   frmDebugStatusMgr.h
