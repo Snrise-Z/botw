@@ -54839,7 +54839,7 @@ Address,Quality,Size,Name
 0x0000007100917154,U,000240,_ZN4sead15FixedSafeStringILi96EEaSERKNS_14SafeStringBaseIcEE
 0x0000007100917244,U,001276,sinit_SaveSystem
 0x0000007100917740,U,002668,uking::buildSaveTransferArchive
-0x00000071009181ac,U,000040,_ZN4sead15DirectoryHandleD2Ev
+0x00000071009181ac,O,000040,_ZN4sead15DirectoryHandleD2Ev
 0x00000071009181d4,U,003244,uking::extractSaveTransferArchive
 0x0000007100918e80,O,000396,_ZN4sead17ArchiveFileDeviceC2EPNS_10ArchiveResE
 0x000000710091900c,U,003812,uking::saveTransferScanSaveSlots
@@ -54869,7 +54869,7 @@ Address,Quality,Size,Name
 0x000000710091b2fc,U,000032,uking::saveDeleteJobReset
 0x000000710091b31c,U,000144,uking::saveDeleteJobSubmit
 0x000000710091b3ac,U,000080,uking::runSaveDeleteJob
-0x000000710091b3fc,U,000064,_ZN4sead15DirectoryHandleD0Ev
+0x000000710091b3fc,O,000064,_ZN4sead15DirectoryHandleD0Ev
 0x000000710091b43c,U,000004,j__ZdlPv_416
 0x000000710091b440,U,000036,
 0x000000710091b464,U,000288,_ZNK4sead21DirectResourceFactoryIN5uking2ui13TarArchiveResEE27checkDerivedRuntimeTypeInfoEPKNS_15RuntimeTypeInfo9InterfaceE
@@ -77372,9 +77372,9 @@ Address,Quality,Size,Name
 0x0000007100e0e3c8,U,000544,
 0x0000007100e0e5e8,U,000568,
 0x0000007100e0e820,O,000452,_ZN4ksys3gdt7SaveMgr34registerGameSavedataFactoryAndLoadEv
-0x0000007100e0e9e4,U,002432,ksys::gdt::SaveMgr::loadSavedataformat
-0x0000007100e0f364,U,000288,ksys::gdt::SaveMgr::unloadResources
-0x0000007100e0f484,U,000176,ksys::gdt::SaveMgr::loadFlagValuesFromTriggerParam
+0x0000007100e0e9e4,M,002432,_ZN4ksys3gdt7SaveMgr18loadSavedataformatERKN4sead14SafeStringBaseIcEEPNS2_4HeapE
+0x0000007100e0f364,O,000288,_ZN4ksys3gdt7SaveMgr15unloadResourcesEv
+0x0000007100e0f484,O,000176,_ZN4ksys3gdt7SaveMgr30loadFlagValuesFromTriggerParamEPNS0_12TriggerParamE
 0x0000007100e0f534,U,000068,SaveMgr::__auto0
 0x0000007100e0f578,U,000072,
 0x0000007100e0f5c0,U,000004,j__ZdlPv_905
@@ -77388,8 +77388,8 @@ Address,Quality,Size,Name
 0x0000007100e0f820,U,000048,
 0x0000007100e0f850,U,000092,
 0x0000007100e0f8ac,U,000004,j__ZdlPv_909
-0x0000007100e0f8b0,U,000048,
-0x0000007100e0f8e0,U,000092,
+0x0000007100e0f8b0,O,000048,_ZN4sead9Delegate1IN4ksys3gdt7SaveMgrERNS1_3res12GameSaveData4FlagEE6invokeES7_
+0x0000007100e0f8e0,O,000092,_ZNK4sead9Delegate1IN4ksys3gdt7SaveMgrERNS1_3res12GameSaveData4FlagEE5cloneEPNS_4HeapE
 0x0000007100e0f93c,U,000008,_ZNK4sead10IDelegate1IRKN4ksys3res12GameSaveData4FlagEE9isNoDummyEv
 0x0000007100e0f944,U,000008,
 0x0000007100e0f94c,U,000048,
