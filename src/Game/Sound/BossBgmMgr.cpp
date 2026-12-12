@@ -3,7 +3,7 @@
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
-#include "KingSystem/Sound/sndBgmGroup.h"
+#include "KingSystem/Sound/sndBattleBgmGroup.h"
 
 namespace uking {
 
