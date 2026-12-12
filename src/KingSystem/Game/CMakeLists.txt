@@ -3,6 +3,8 @@ target_sources(uking PRIVATE
   gameEventCounterBase.h
   gameEventCounters.cpp
   gameEventCounters.h
+  gameEventSystem.cpp
+  gameEventSystem.h
   gameMiniGameTimerBase.cpp
   gameMiniGameTimerBase.h
   gameMiniGameTimerMgr.cpp

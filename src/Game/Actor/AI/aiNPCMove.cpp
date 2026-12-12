@@ -24,4 +24,6 @@ void NPCMove::loadParams_() {
     getStaticParam(&mMoveEndASName_s, "MoveEndASName");
 }
 
+NPCMove::AttentionBinder::~AttentionBinder() = default;
+
 }  // namespace uking::ai
