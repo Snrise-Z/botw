@@ -1,0 +1,77 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
+#include <hostio/seadHostIONode.h>
+#include <math/seadVector.h>
+#include <prim/seadSafeString.h>
+#include "KingSystem/Resource/resHandle.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys::gfx {
+
+/// Manages the far model culling data for the current area.
+class FarModelCullMgr : public sead::hostio::Node {
+public:
+    FarModelCullMgr();
+    virtual ~FarModelCullMgr();
+
+    /// Loads the far model culling data for the given position.
+    /// @return the sorted model list, or nullptr if there is nothing to draw.
+    sead::Buffer<int>* callLoadData(const sead::Vector3f& pos);
+
+    void loadData(const sead::Vector3f& pos);
+
+private:
+    /// One entry of the "area" resource: an actor that is culled by distance.
+    struct Area {
+        u8 _00[0x18];            // 0x00
+        sead::Vector4f _18;      // 0x18
+        sead::SafeString mName;  // 0x28
+        u8 _38[0x18];            // 0x38
+        s32 _50;                 // 0x50
+        s32 _54;                 // 0x54
+        u32 mId;                 // 0x58
+        s32 mCount;              // 0x5c
+    };
+    KSYS_CHECK_SIZE_NX150(Area, 0x60);
+
+    /// Finds the area and obb entry that the given position belongs to.
+    void findAreaAndObb(s32* out_area, s32* out_obb, const sead::Vector3f& pos);
+
+    sead::Buffer<Area> mAreas;      // 0x08
+    sead::Buffer<int> mSortedList;  // 0x18
+    sead::Buffer<u8> _28;           // 0x28
+    sead::Buffer<u8> _38;           // 0x38
+    res::Handle mAreaHandle;        // 0x48
+    u64 _98;                        // 0x98
+    sead::Buffer<u8> mAreaData;     // 0xa0
+    s32 mLoadedAreaGrid;            // 0xb0
+    s32 mLoadedAreaKey;             // 0xb4
+    res::Handle mObbHandle;         // 0xb8
+    sead::Buffer<u8> mObbData;      // 0x108
+    s32 mLoadedObbIndex;            // 0x118
+    FarModelCullMgr* mRoot;         // 0x120 (never assigned by the decompiled functions)
+    u32 mFlags;                     // 0x128
+    s32 mSortedCount;               // 0x12c
+    s32 mAreaCount;                 // 0x130
+    s32 mAreaIndex;                 // 0x134
+    u32 mGridCell;                  // 0x138
+    s32 mAreaState;                 // 0x13c
+    s32 mObbIndex;                  // 0x140
+    s32 mObbSubIndex;               // 0x144
+    s32 mParsedAreaIndex;           // 0x148
+    s32 mPrevGridCell;              // 0x14c
+    s32 mPrevAreaState;             // 0x150
+    s32 mPrevObbIndex;              // 0x154
+    s32 mPrevObbSubIndex;           // 0x158
+    f32 mDistance;                  // 0x15c
+    f32 mObbDistMin;                // 0x160
+    f32 mObbDistMax;                // 0x164
+    s32 mLoadedAreaIndex;           // 0x168
+    u8 _16c[0xc];                   // 0x16c
+};
+
+KSYS_CHECK_SIZE_NX150(FarModelCullMgr, 0x178);
+
+}  // namespace ksys::gfx
