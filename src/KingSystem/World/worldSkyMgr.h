@@ -138,6 +138,11 @@ public:
     void setCloudShadowPos(sead::Vector2f pos);
     void setCloudShadowMove(sead::Vector2f move);
 
+    void setSkyPaletteType(int type) {
+        mSkyPaletteTypeTimer = 2;
+        mSkyPaletteType = type;
+    }
+
 private:
     friend class Manager;
 
@@ -205,8 +210,8 @@ private:
     int _3f9c;
     // 0x3fa0
     int mCloudShadowMoveTimer;
-    int _3fa4;
-    int _3fa8;
+    int mSkyPaletteType;       // 0x3fa4
+    int mSkyPaletteTypeTimer;  // 0x3fa8
     bool _3fac;
     bool _3fad;
     bool _3fae;
