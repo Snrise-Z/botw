@@ -89,6 +89,19 @@ public:
         }
     }
 
+    /// Erase all elements that satisfy the given predicate.
+    /// @warning Not thread safe!
+    template <typename F>
+    void eraseIf(F&& predicate) {
+        for (u32 i = mReadIdx; i < mWriteIdx; ++i) {
+            T*& slot = get(i);
+            if (slot == nullptr || slot == reinterpret_cast<T*>(uintptr_t(-1)))
+                continue;
+            if (predicate(slot))
+                slot = reinterpret_cast<T*>(uintptr_t(-1));
+        }
+    }
+
 private:
     T*& get(u32 idx) { return mBuffer(moduloCapacity(idx)); }
     const T*& get(u32 idx) const { return mBuffer(moduloCapacity(idx)); }

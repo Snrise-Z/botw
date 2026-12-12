@@ -9,6 +9,7 @@
 #include <prim/seadDelegate.h>
 #include <thread/seadAtomic.h>
 #include <thread/seadCriticalSection.h>
+#include "KingSystem/Physics/Constraint/physConstraint.h"
 #include "KingSystem/Physics/System/physLayerContactPointInfo.h"
 #include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Utils/Container/LockFreeQueue.h"
@@ -56,6 +57,9 @@ public:
     // 0x0000007100fa6ebc
     void removeRigidBody(ContactLayerType type, RigidBody* body);
 
+    bool pushConstraint(Constraint* constraint);
+    void removeConstraint(Constraint* constraint);
+
     bool onMaxPositionExceeded(ContactLayerType layer_type, RigidBody* body);
 
     bool addImpulse(RigidBody* body_a, RigidBody* body_b, float impulse);
@@ -65,10 +69,12 @@ public:
 
 private:
     struct Unk1;
-    struct Unk3;
 
     struct Unk4 {
-        u8 _0[0x10];
+        RigidBody* body;  // 0x0
+        u8 _8;
+        u8 _9;
+        u32 _c;
     };
     KSYS_CHECK_SIZE_NX150(Unk4, 0x10);
 
@@ -83,7 +89,7 @@ private:
         sead::Vector3f _0 = sead::Vector3f::zero;
         u32 _c = 0x1000000;
         sead::Vector3f _10 = sead::Vector3f::zero;
-        void* _20{};
+        RigidBody* body{};  // 0x20
         sead::Vector3f _28 = sead::Vector3f::ey;
         float _34{};
         sead::Vector3f _38 = sead::Vector3f::zero;
@@ -95,14 +101,13 @@ private:
         explicit PointCallback(RigidBodyRequestMgr* mgr_) : mgr(mgr_) {}
 
         bool invoke(const LayerContactPointInfo::ContactEvent& event) override {
-            return mgr->someFunction2(event);
+            return mgr->onWaterContact(event);
         }
 
         RigidBodyRequestMgr* mgr;
     };
 
-    // FIXME: rename, implement
-    bool someFunction2(const LayerContactPointInfo::ContactEvent& event);
+    bool onWaterContact(const LayerContactPointInfo::ContactEvent& event);
     static void someFunction(void* arg);
 
     void processImpulseEntries();
@@ -112,12 +117,12 @@ private:
     static constexpr int MaxNumImpulseEntries = 0x100;
 
     sead::SafeArray<util::LockFreeQueue<RigidBody>, NumRigidBodyBuffers> mRigidBodies1;
-    util::LockFreeQueue<Unk1> _38;
+    util::LockFreeQueue<Constraint> mConstraints;
     util::LockFreeQueue<Unk1> _50;
     /// Rigid bodies that are out of bounds.
     sead::SafeArray<util::LockFreeQueue<RigidBody>, NumRigidBodyBuffers> mOobRigidBodies;
     util::LockFreeQueue<ImpulseEntry> mImpulseEntries;
-    util::LockFreeQueue<Unk3> _b0;
+    util::LockFreeQueue<Unk6> _b0;
     util::LockFreeQueue<Unk4> _c8;
     util::LockFreeQueue<Unk4> _e0;
     sead::PtrArray<MotionAccessor> mMotionAccessors;
