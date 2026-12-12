@@ -1,7 +1,7 @@
 #pragma once
 
-#include <Havok/AI/NavVolumePathfinding/Utils/hkaiVolumePathfindingUtil.h>
-#include <Havok/AI/Pathfinding/Utils/hkaiPathfindingUtil.h>
+#include <Havok/AI/NavVolumePathfinding/Utils/FindPathInput.h>
+#include <Havok/AI/Pathfinding/Utils/FindPathInput.h>
 #include <Havok/Common/Base/Math/Vector/hkVector4.h>
 
 /// Partial stub. Models the memory layout that the HavokAI system relies on.

@@ -1,8 +1,8 @@
 project(hkStubs CXX ASM)
 
 add_library(hkStubs OBJECT
-  Havok/AI/NavVolumePathfinding/Utils/hkaiVolumePathfindingUtil.h
-  Havok/AI/Pathfinding/Utils/hkaiPathfindingUtil.h
+  Havok/AI/NavVolumePathfinding/Utils/FindPathInput.h
+  Havok/AI/Pathfinding/Utils/FindPathInput.h
   Havok/AI/World/hkaiWorld.h
   Havok/AI/World/hkaiWorldCinfo.h
   Havok/AI/World/hkaiWorldListener.h
