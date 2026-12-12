@@ -8,7 +8,7 @@ namespace ksys::act {
 class BoneHandleBase {
 public:
     BoneHandleBase();
-    virtual ~BoneHandleBase();
+    virtual ~BoneHandleBase() { ; }
 
 protected:
     /* 0x08 */ bool mIsBound = false;

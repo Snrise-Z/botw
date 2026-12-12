@@ -8,8 +8,6 @@ BoneHandle::BoneHandle() {
     memcpy(&mScale, &sead::Vector3f::ones, sizeof(mScale));
 }
 
-// NON_MATCHING: clang emits an out-of-line call to ~BoneHandleBase in place of the inlined
-// base-class vtable store the original has; the two are semantically the same.
 BoneHandle::~BoneHandle() {}
 
 void BoneHandle::setName(const sead::SafeString& name) {
