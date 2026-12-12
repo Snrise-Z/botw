@@ -31,17 +31,17 @@ PlayerTrackReporter* PlayReportMgr::getPlayerTrackReporter() const {
 
 void PlayReportMgr::setPlayerTrackReporter28() {
     if (auto* reporter = getPlayerTrackReporter())
-        reporter->_28 = true;
+        reporter->requestWarpEnd();
 }
 
 void PlayReportMgr::setPlayerTrackReporter29() {
     if (auto* reporter = getPlayerTrackReporter())
-        reporter->_29 = true;
+        reporter->requestLoadEnd();
 }
 
 void PlayReportMgr::setPlayerTrackReporter30() {
     if (auto* reporter = getPlayerTrackReporter())
-        reporter->_30 = true;
+        reporter->requestGameOverEnd();
 }
 
 }  // namespace ksys

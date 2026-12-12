@@ -8,4 +8,6 @@ target_sources(uking PRIVATE
   chmSystemConfig.cpp
   chmSystemConfig.h
   chmSystemConfigObjs.cpp
+  chmWorld.cpp
+  chmWorld.h
 )

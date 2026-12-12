@@ -3,26 +3,45 @@ add_subdirectory(Amiibo)
 add_subdirectory(AOC)
 add_subdirectory(AutoPlacement)
 add_subdirectory(Cooking)
+add_subdirectory(Save)
 add_subdirectory(Scene)
+add_subdirectory(Sound)
 add_subdirectory(UI)
 
 target_sources(uking PRIVATE
+  EventMgrMiniGame.h
   gameItemUtils.cpp
   gameItemUtils.h
   gamePlayReport.cpp
   gamePlayReport.h
+  GameOverPosMgr.cpp
+  GameOverPosMgr.h
   DungeonPackMgr.cpp
   DungeonPackMgr.h
   E3Mgr.cpp
   E3Mgr.h
+  InputReplayRecorderMgrMaybe.cpp
+  InputReplayRecorderMgrMaybe.h
+  GearMgr.cpp
+  GearMgr.h
+  GameConfig.cpp
+  GameConfig.h
   NXArgs.cpp
   NXArgs.h
   Root2.cpp
   Root2.h
   RadarMgr.cpp
   RadarMgr.h
+  RuneMgr.cpp
+  RuneMgr.h
   PauseCtrl.cpp
   PauseCtrl.h
+  OnUiActorMgr.cpp
+  OnUiActorMgr.h
+  PlayerResetPosMgr.cpp
+  PlayerResetPosMgr.h
+  PosTrackerUploader.cpp
+  PosTrackerUploader.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )

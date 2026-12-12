@@ -8,15 +8,30 @@ target_sources(uking PRIVATE
     Account.h
     AutoDim.cpp
     AutoDim.h
+    AutoGenFrameworkB.cpp
+    AutoGenFrameworkB.h
+    AutoGenFrameworkA.cpp
+    AutoGenFrameworkA.h
     BasicProfiler.cpp
     BasicProfiler.h
     CameraEditor.cpp
     CameraEditor.h
+    ControllerEnableRequester.cpp
+    ControllerEnableRequester.h
+    ControllerEnableMgr.cpp
+    ControllerEnableMgr.h
     CoreInfo.h
+    CPUProfiler.cpp
+    CPUProfiler.h
     CurrentResNameMgr.cpp
     CurrentResNameMgr.h
+    DebugBoardMgr.cpp
+    DebugBoardMgr.h
     DebugMessage.h
     GameConfig.h
+    GameTool.cpp
+    GameTool.h
+    GameToolBase.h
     HavokWorkerMgr.cpp
     HavokWorkerMgr.h
     Hio.cpp
@@ -29,6 +44,8 @@ target_sources(uking PRIVATE
     MemoryProfiler.h
     MessageCapture.cpp
     MessageCapture.h
+    ModelPicker.cpp
+    ModelPicker.h
     OcclusionQueryCylinder.cpp
     OcclusionQueryCylinder.h
     OverlayArena.cpp
@@ -39,6 +56,7 @@ target_sources(uking PRIVATE
     OverlayArenaSystemS2.h
     Patrol.cpp
     Patrol.h
+    PlayerTrackReporter.cpp
     PlayReport.cpp
     PlayReportMgr.cpp
     PlayReportMgr.h
@@ -46,6 +64,8 @@ target_sources(uking PRIVATE
     ProductReporter.h
     Revision.cpp
     Revision.h
+    Rumble.cpp
+    Rumble.h
     StageInfo.cpp
     StageInfo.h
     StagePreActorCache.cpp
@@ -67,4 +87,6 @@ target_sources(uking PRIVATE
     VFR.h
     VFRValue.cpp
     VFRValue.h
+    Vibration.cpp
+    Vibration.h
 )
