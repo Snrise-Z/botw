@@ -5,6 +5,8 @@ target_sources(uking PRIVATE
   sndBgmGroup.h
   sndEnvSeEmitPoint.h
   sndEnvSePointMgr.h
+  sndExpressionSoundCtrl.h
+  sndFxMgr.h
   sndInfoData.cpp
   sndInfoData.h
   sndMusicDefinition.cpp
@@ -18,6 +20,7 @@ target_sources(uking PRIVATE
   sndSound.h
   sndSoundReverbArea.cpp
   sndSoundReverbArea.h
+  sndSoundReverbAreaMgr.h
   sndSoundVoiceLimiter.cpp
   sndSoundVoiceLimiter.h
   sndUiSoundMgr.cpp
