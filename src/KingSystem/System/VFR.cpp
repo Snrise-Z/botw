@@ -1,6 +1,9 @@
 #include "KingSystem/System/VFR.h"
 #include <mc/seadCoreInfo.h>
 
+#include "KingSystem/Sound/sndExpressionSoundCtrl.h"
+#include "KingSystem/Sound/sndSound.h"
+
 namespace ksys {
 
 SEAD_SINGLETON_DISPOSER_IMPL(VFR)
@@ -173,6 +176,55 @@ bool VFR::hasCustomTimeMultiplier() const {
             return true;
     }
     return false;
+}
+
+namespace {
+
+void setSlowSound(u32 type) {
+    s64 sound_type;
+    if (type == 0)
+        sound_type = 0;
+    else if (type == 4)
+        sound_type = 1;
+    else
+        return;
+
+    auto* ctrl = snd::SoundMgr::instance()->mExpressionSoundCtrl;
+    if (ctrl->getState() == 2)
+        ctrl->startSlow(sound_type);
+}
+
+void endSlowSound(u32 type) {
+    s64 sound_type;
+    if (type == 0)
+        sound_type = 0;
+    else if (type == 4)
+        sound_type = 1;
+    else
+        return;
+
+    auto* ctrl = snd::SoundMgr::instance()->mExpressionSoundCtrl;
+    if (ctrl->getState() != 2)
+        ctrl->endSlow(sound_type);
+}
+
+}  // namespace
+
+// NON_MATCHING: the buffer pointer and size are loaded into swapped temporaries; the generated
+// code is otherwise identical and the difference is register allocation only.
+void VFR::setSlowTime(f32 value, u32 type) {
+    setSlowSound(type);
+
+    if (value <= 0.0f)
+        return;
+
+    mTimeSpeedMultipliers[type].target_value = value;
+}
+
+void VFR::endSlowTime(u32 type) {
+    endSlowSound(type);
+
+    mTimeSpeedMultipliers[type].target_value = 1.0f;
 }
 
 VFR::ScopedDeltaSetter::ScopedDeltaSetter() = default;

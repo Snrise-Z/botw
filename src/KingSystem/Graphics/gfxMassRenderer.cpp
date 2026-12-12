@@ -91,7 +91,7 @@ void MassRenderer::setup(const sead::PtrArray<map::Object>& objects,
         auto* event = evt::Manager::instance()->getActiveEvent();
         bool is_demo = false;
         if (event != nullptr) {
-            const sead::SafeString& name = event->getName();
+            const sead::SafeString& name = event->getEventName();
             is_demo = name == "Demo122_0" || name == "Demo110_0" || name == "Demo119_0" ||
                       name == "Demo116_0";
         }
@@ -99,7 +99,7 @@ void MassRenderer::setup(const sead::PtrArray<map::Object>& objects,
         if (!is_demo && flag != 0) {
             sead::SafeString name = sEmptySafeString;
             if (event != nullptr)
-                name = event->getName();
+                name = event->getEventName();
         }
     }
 
