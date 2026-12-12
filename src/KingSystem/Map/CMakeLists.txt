@@ -14,6 +14,7 @@ target_sources(uking PRIVATE
   mapObjectGenGroup.h
   mapObjectLink.cpp
   mapObjectLink.h
+  mapPlacement18.h
   mapPlacementActors.cpp
   mapPlacementActors.h
   mapPlacementAreaMgr.cpp
@@ -26,6 +27,7 @@ target_sources(uking PRIVATE
   mapPlacementMgr.h
   mapPlacementTree.cpp
   mapPlacementTree.h
+  mapProperties.h
   mapRail.cpp
   mapRail.h
 )

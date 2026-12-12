@@ -2,16 +2,6 @@
 
 namespace uking {
 
-InputReplayRecorderMgrMaybe::SingletonDisposer_::~SingletonDisposer_() {
-    if (this == sStaticDisposer) {
-        sStaticDisposer = nullptr;
-        sInstance->~InputReplayRecorderMgrMaybe();
-        sInstance = nullptr;
-    }
-}
-
-InputReplayRecorderMgrMaybe* InputReplayRecorderMgrMaybe::sInstance = nullptr;
-InputReplayRecorderMgrMaybe::SingletonDisposer_*
-    InputReplayRecorderMgrMaybe::SingletonDisposer_::sStaticDisposer = nullptr;
+SEAD_SINGLETON_DISPOSER_IMPL(InputReplayRecorderMgrMaybe)
 
 }  // namespace uking
