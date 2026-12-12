@@ -24,6 +24,8 @@
 
 namespace ksys::map {
 
+PlacementMapMgr* sPlacementMapMgr = nullptr;
+
 namespace {
 
 // Loads and parses the forest renderer file associated with a map, then feeds every entry to the

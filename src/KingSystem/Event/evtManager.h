@@ -6,7 +6,8 @@
 
 namespace ksys::act {
 class Actor;
-}
+class BaseProcLink;
+}  // namespace ksys::act
 
 namespace uking::act {
 class ICamera;
@@ -15,6 +16,7 @@ class ICamera;
 namespace ksys::evt {
 
 class Event;
+class EventFlowMgr;
 class Metadata;
 class ActorFactory;
 
@@ -61,7 +63,17 @@ public:
 
     ActorFactory* getActorFactory() const { return mActorFactory; }
 
+    EventFlowMgr* getEventFlowMgr() const { return mEventFlowMgr; }
+
+    void incrementAliveEventFlowCount();
+    void decrementAliveEventFlowCount();
+
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
+
+    /// Returns the BaseProcLink of the actor named @a actor_name (and @a instance_name) in the
+    /// active event, or nullptr if there is no such actor.
+    act::BaseProcLink* getBaseProcLinkFromActiveEvent(const sead::SafeString& actor_name,
+                                                      const sead::SafeString& instance_name);
 
     /// Returns the actor that started the active event, or the actor @a actor if it is a starter.
     act::Actor* getStarterActor(act::Actor* actor = nullptr);
@@ -78,7 +90,9 @@ private:
     sead::Heap* mEventHeap;                  // 0x1d180
     u8 _1d188[0x1d2c8 - 0x1d188];            // 0x1d188
     ActorFactory* mActorFactory = nullptr;   // 0x1d2c8
-    u8 _1d2d0[0x1d2f4 - 0x1d2d0];            // 0x1d2d0
+    u8 _1d2d0[0x1d2e0 - 0x1d2d0];            // 0x1d2d0
+    EventFlowMgr* mEventFlowMgr = nullptr;   // 0x1d2e0
+    u8 _1d2e8[0x1d2f4 - 0x1d2e8];            // 0x1d2e8
     u8 mFlags;                               // 0x1d2f4
 };
 
