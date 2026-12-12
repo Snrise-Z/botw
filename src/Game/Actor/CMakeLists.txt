@@ -24,6 +24,10 @@ target_sources(uking PRIVATE
   actDragon.h
   actLastBossMgr.cpp
   actLastBossMgr.h
+  actMessageSender.cpp
+  actMessageSender.h
+  actMessageSenderBombRegisterMaybe.h
+  actMessageSenderDetonateSwallowedBomb.h
   actPlayerCreateMgr.cpp
   actPlayerCreateMgr.h
   actPlayerCreateTrace.cpp
