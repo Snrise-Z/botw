@@ -13,8 +13,6 @@
 #include "KingSystem/Physics/System/physRayCastForRequest.h"
 #include "KingSystem/System/GameConfig.h"
 
-namespace ksys::act {
-
 namespace {
 
 /// An area around which actors must not be registered as villagers.
@@ -42,6 +40,8 @@ VillagerMgrData sData = {
 constexpr f32 cMinDistanceSq = 90000.0f;
 
 }  // namespace
+
+namespace ksys::act {
 
 VillagerMgr::VillagerMgr(const sead::Vector3f& pos) : mPosition(pos) {
     mActors.initOffset(Actor::getVillagerListNodeOffset());
