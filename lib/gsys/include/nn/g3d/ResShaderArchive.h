@@ -10,7 +10,7 @@ namespace g3d {
 class ResShaderArchive {
 public:
     /// Returns the shading model with the given name, or null if it does not exist.
-    void* FindShadingModel(const char* name) const;
+    void* FindShadingModel(const char* name);
 };
 
 }  // namespace g3d
