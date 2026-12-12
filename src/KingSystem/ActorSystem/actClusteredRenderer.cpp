@@ -11,6 +11,7 @@
 #include <resource/seadResource.h>
 #include <thread/seadThreadUtil.h>
 #include "KingSystem/AOC/aocManager.h"
+#include "KingSystem/ActorSystem/actDebug.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Resource/resLoadRequest.h"
@@ -273,7 +274,7 @@ ClusteredRenderer::ClusteredRenderer() {
     mDelegate = sead::Delegate1<ClusteredRenderer, ksys::act::Actor*>(
         this, &ClusteredRenderer::onActorUpdate);
 
-    _c68 = 0x58000000180000;
+    _c68 = 0x48000000180000;
     _c70 = 0x41f0000000000002;
     mFlags = 0x100000;
 }
@@ -343,11 +344,17 @@ void ClusteredRenderer::loadX(ClusterData* container, u32 id) {
         sead::FormatFixedSafeString<32>("%c-%d.%d%d", c, (y >> 1) + 1, x & 1, y & 1);
 
     sead::FixedSafeString<256> path;
-    path.format("%s/%s/%s/%s_%s.%s", "Map", mName.cstr(), name1.cstr(), name2.cstr(), "Clustering",
+
+    const char* cluster_type = "Clustering";
+    if (ActorDebug::instance() && ActorDebug::instance()->hasFlag(ActorDebug::Flag::_10000000))
+        cluster_type = "ClusteringPast";
+
+    path.format("%s/%s/%s/%s_%s.%s", "Map", mName.cstr(), name1.cstr(), name2.cstr(), cluster_type,
                 "blwp");
 
     res::LoadRequest request;
     request.mRequester = "act::ClusteredRenderer";
+    request.mLaneId = 2;
     request._22 = true;
     if (ksys::aoc::Manager::instance())
         request.mAocFileDevice = ksys::aoc::Manager::instance()->getFileDeviceForMapFile(path);
