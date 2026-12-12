@@ -1,62 +1,14 @@
 #include "Game/Actor/Query/queryUtil.h"
 
 #include "Game/Actor/Area/AreaLocationMgr.h"
-#include "Game/Actor/Player/actPlayerBase.h"
-#include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Scene/gameStageInfo.h"
 #include "KingSystem/AOC/aocManager.h"
-#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
-#include "KingSystem/Ecosystem/ecoSystem.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 
 namespace uking::query {
-
-static bool isTrialArea(s32 area) {
-    switch (area) {
-    case 46:
-    case 47:
-    case 50:
-        return true;
-    default:
-        return false;
-    }
-}
-
-// NON_MATCHING: codegen only — the five map area samples and the height check are evaluated
-// in the same order with the same values, but the compiler lays them out differently and merges
-// the early-exit return values, so the stack layout and scheduling differ.
-int hasEscapedOneHitObliteratorQuest(bool with_trial) {
-    auto* player_info = uking::act::PlayerInfo::instance();
-    if (!player_info)
-        return 0;
-
-    ksys::act::ActorLinkConstDataAccess accessor;
-    ksys::act::acquireActor(&player_info->getPlayerLink(), &accessor);
-
-    if (with_trial) {
-        if (!uking::act::PlayerBase::isGroundForEvent(accessor))
-            return 0;
-        if (uking::act::PlayerBase::x_42(accessor))
-            return 0;
-        if (uking::act::PlayerBase::isAttackActionActiveMaybe(accessor))
-            return 0;
-    }
-
-    const sead::Vector3f& pos = uking::act::getPlayerPosition();
-
-    auto* eco = ksys::eco::Ecosystem::instance();
-    if (isTrialArea(eco->getFieldMapArea(pos.x, pos.z)) ||
-        isTrialArea(eco->getFieldMapArea(pos.x + 5.0f, pos.z)) ||
-        isTrialArea(eco->getFieldMapArea(pos.x - 5.0f, pos.z)) ||
-        isTrialArea(eco->getFieldMapArea(pos.x, pos.z + 5.0f)) ||
-        isTrialArea(eco->getFieldMapArea(pos.x, pos.z - 5.0f))) {
-        return pos.y <= 150.0f;
-    }
-
-    return 1;
-}
 
 int getBalladOfHeroActiveTiming() {
     if (!uking::StageInfo::isMainField())

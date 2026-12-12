@@ -14,10 +14,6 @@ namespace uking::act {
 // TODO
 class PlayerBase : public ksys::act::Actor {
 public:
-    static bool isGroundForEvent(const ksys::act::ActorLinkConstDataAccess& accessor);
-    static bool x_42(const ksys::act::ActorLinkConstDataAccess& accessor);
-    static bool isAttackActionActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
-
     // FIXME: name for x and name+type for y
     void switchEquipment(const sead::SafeString& slot, int frames, int x = -1,
                          const uintptr_t& y = {});
