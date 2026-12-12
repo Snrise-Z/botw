@@ -13,6 +13,8 @@ class SaveSystem {
     virtual ~SaveSystem();
 
 public:
+    void calc();
+
 private:
     u8 _28[0x1ed0];
 };

@@ -6,6 +6,8 @@
 
 namespace ksys::snd {
 
+class OcclusionMgr;
+
 class SoundResource {
     SEAD_SINGLETON_DISPOSER(SoundResource)
     SoundResource() = default;
@@ -36,7 +38,13 @@ struct SoundMgr {
     virtual ~SoundMgr();
 
 public:
-    u8 _28[0x248];
+    // 0x28
+    u8 _28[0x50];
+    // 0x78
+    OcclusionMgr* mOcclusionMgr{};
+    // 0x80
+    u8 _80[0x1f0];
+    // 0x270
     AudioChannelType mAudioChannelType;
 };
 
