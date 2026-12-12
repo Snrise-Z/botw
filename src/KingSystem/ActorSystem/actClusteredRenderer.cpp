@@ -10,6 +10,7 @@
 #include <prim/seadScopedLock.h>
 #include <resource/seadResource.h>
 #include <thread/seadThreadUtil.h>
+#include "KingSystem/AOC/aocManager.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Resource/resLoadRequest.h"
@@ -323,6 +324,61 @@ void ClusteredRenderer::requestDraw() {
     }
 
     mCounterC3c = mCounterC38;
+}
+
+// NON_MATCHING: codegen only. The same strings are built with the same format specifiers and the
+// same resource request and list entry are produced; only register allocation, stack slot
+// assignment and instruction scheduling differ.
+void ClusteredRenderer::loadX(ClusterData* container, u32 id) {
+    Cluster* cluster = container->active[id];
+    res::Handle* handle = container->handles[id];
+
+    static constexpr s32 sClusterOffsets[4][2] = {{0, 0}, {1, 0}, {0, 1}, {1, 1}};
+    const s32 x = mTileX + sClusterOffsets[id][0];
+    const s32 y = mTileY + sClusterOffsets[id][1];
+    const s32 c = (x >> 1) + 0x41;
+
+    sead::FixedSafeString<32> name1 = sead::FormatFixedSafeString<32>("%c-%d", c, (y >> 1) + 1);
+    sead::FixedSafeString<32> name2 =
+        sead::FormatFixedSafeString<32>("%c-%d.%d%d", c, (y >> 1) + 1, x & 1, y & 1);
+
+    sead::FixedSafeString<256> path;
+    path.format("%s/%s/%s/%s_%s.%s", "Map", mName.cstr(), name1.cstr(), name2.cstr(), "Clustering",
+                "blwp");
+
+    res::LoadRequest request;
+    request.mRequester = "act::ClusteredRenderer";
+    request._22 = true;
+    if (ksys::aoc::Manager::instance())
+        request.mAocFileDevice = ksys::aoc::Manager::instance()->getFileDeviceForMapFile(path);
+
+    handle->requestLoad(path, &request, nullptr);
+
+    LoadEntry* entry = nullptr;
+    if (static_cast<s32>(mLoadList.size()) < static_cast<s32>(mLoadCapacity)) {
+        entry = static_cast<LoadEntry*>(mFreeList);
+        if (entry)
+            mFreeList = entry->next;
+
+        entry->next = nullptr;
+        entry->handle = nullptr;
+        entry->status = 0;
+        entry->_14 = 0;
+        entry->node = {};
+        mLoadList.pushBack(&entry->node);
+    }
+
+    entry->cluster = cluster;
+    entry->handle = handle;
+    entry->status = mCounterC38;
+
+    cluster->cellX = x;
+    cluster->cellY = y;
+    cluster->offsetX = (x - 10) * 500.0f;
+    cluster->offsetY = (y - 8) * 500.0f;
+    cluster->_7c = 1;
+    cluster->_94 = 0;
+    cluster->status = 2;
 }
 
 }  // namespace ksys::act

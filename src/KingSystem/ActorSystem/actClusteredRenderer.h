@@ -124,7 +124,26 @@ private:
     };
 
     void initCluster(ClusterGrid* cluster);
+    void loadX(ClusterData* container, u32 id);
     void onActorUpdate(ksys::act::Actor* actor);
+
+    /// A pending cluster load tracked by the renderer.
+    struct LoadEntry {
+        union {
+            LoadEntry* next;   // 0x00
+            Cluster* cluster;  // 0x00
+        };
+        res::Handle* handle;  // 0x08
+        u32 status;           // 0x10
+        u32 _14;              // 0x14
+        sead::ListNode node;  // 0x18
+    };
+    KSYS_CHECK_SIZE_NX150(LoadEntry, 0x28);
+
+    /// A list of pending cluster loads.
+    struct LoadList : sead::ListImpl {
+        using sead::ListImpl::pushBack;
+    };
 
     s32 mTileX = 0xffff;                           // 0xe8
     s32 mTileY = 0xffff;                           // 0xec
@@ -133,7 +152,7 @@ private:
     u8 _100[0x8] = {};                             // 0x100
     gsys::Model* mModel = nullptr;                 // 0x108
     sead::FixedSafeString<64> mName;               // 0x110
-    sead::ListImpl mLoadList;                      // 0x168
+    LoadList mLoadList;                            // 0x168
     void* mFreeList = nullptr;                     // 0x180
     void* mLoadEntries = nullptr;                  // 0x188
     u32 mLoadCapacity = 0;                         // 0x190
