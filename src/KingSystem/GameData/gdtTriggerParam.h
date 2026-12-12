@@ -459,6 +459,7 @@ public:
 
 private:
     friend class Manager;
+    friend class SaveMgr;
 
     enum class BitFlag : u8 {
         _1 = 1,
