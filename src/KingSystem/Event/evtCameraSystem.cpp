@@ -1,7 +1,52 @@
 #include "KingSystem/Event/evtCameraSystem.h"
+#include <KingSystem/Utils/Byaml/Byaml.h>
 #include <KingSystem/Utils/Thread/LowPrioThreadMgr.h>
+#include "KingSystem/Resource/resLoadRequest.h"
 
 namespace ksys::evt {
+
+// NON_MATCHING: same size and control flow; only register/stack-slot allocation and the
+// scheduling of the temporary SafeString construction differ.
+void CameraSystem::init(const char* name, const al::ByamlIter& iter,
+                        ksys::res::Handle* pack_handle) {
+    sead::FixedSafeString<128> camera_path;
+    camera_path.format("Camera/%s", name);
+
+    mName = sead::SafeString(name);
+
+    al::ByamlIter camera_iter;
+    if (!iter.tryGetIterByKey(&camera_iter, "camera"))
+        return;
+
+    const s32 size = camera_iter.getSize();
+    if (size >= 1) {
+        mHandles.tryAllocBuffer(size, mHeap);
+        mNames.tryAllocBuffer(size, mHeap);
+    }
+
+    mNumHandles = 0;
+    for (s32 i = 0; i < size; ++i) {
+        al::ByamlIter entry;
+        camera_iter.tryGetIterByIndex(&entry, i);
+
+        const char* file;
+        entry.tryGetStringByKey(&file, "file");
+        mNames[i].copy(sead::SafeString(file), sead::SafeString(file).findIndex("."));
+
+        sead::FixedSafeString<128> path;
+        path.format("%s/%s", camera_path.cstr(), file);
+
+        ksys::res::LoadRequest request;
+        request.mRequester = "CameraSystem";
+        request._22 = true;
+        request.mPackHandle = pack_handle;
+
+        mHandles[i].requestLoad(path, &request, nullptr);
+        ++mNumHandles;
+    }
+
+    mStatus = 1;
+}
 
 bool CameraSystem::invoked(void*) {
     if (mNumHandles < 1) {
