@@ -2,6 +2,9 @@ add_subdirectory(Actor)
 
 target_sources(uking PRIVATE
   eftEffect.h
+  eftEffectModelData.h
+  eftEffectModelMgr.cpp
+  eftEffectModelMgr.h
   eftEntryFactoryEsetlist.cpp
   eftEntryFactoryEsetlist.h
   eftEsetlistResource.cpp
@@ -12,4 +15,5 @@ target_sources(uking PRIVATE
   eftSystem.h
   eftVfxResource.cpp
   eftVfxResource.h
+  eftXLinkEffect.h
 )
