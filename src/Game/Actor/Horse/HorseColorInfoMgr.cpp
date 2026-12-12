@@ -2,16 +2,6 @@
 
 namespace uking {
 
-HorseColorInfoMgr* HorseColorInfoMgr::sInstance = nullptr;
-HorseColorInfoMgr::SingletonDisposer_* HorseColorInfoMgr::SingletonDisposer_::sStaticDisposer =
-    nullptr;
-
-HorseColorInfoMgr::SingletonDisposer_::~SingletonDisposer_() {
-    if (this == sStaticDisposer) {
-        sStaticDisposer = nullptr;
-        sInstance->~HorseColorInfoMgr();
-        sInstance = nullptr;
-    }
-}
+SEAD_SINGLETON_DISPOSER_IMPL(HorseColorInfoMgr)
 
 }  // namespace uking

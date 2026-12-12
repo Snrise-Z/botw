@@ -1,6 +1,9 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
+
+#include "Game/Actor/actObserverContactLayer.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
@@ -32,7 +35,7 @@ public:
     virtual bool observeCollisionBody(ksys::phys::CollisionInfo* info);
     virtual bool observeContactPoint(ksys::phys::ContactPointInfo* info);
     virtual void postObserve();
-    virtual u32 getContactLayers() const;
+    virtual const sead::Buffer<ObserverContactLayer>* getContactLayers() const;
     virtual bool isValidCollisionBody(ksys::phys::CollisionInfo* info);
     virtual bool isValidContactPoint(ksys::phys::ContactPointInfo* info);
     virtual bool isCollisionBodyActorInCollisionRange(ksys::phys::CollisionInfo* info,
