@@ -2,18 +2,8 @@
 
 namespace ksys {
 
-ModelPicker* ModelPicker::sInstance = nullptr;
-ModelPicker::SingletonDisposer_* ModelPicker::SingletonDisposer_::sStaticDisposer = nullptr;
-
-// The singleton disposer destructor is the only part of ModelPicker that is decompiled so far; the
-// rest of the type layout is still unknown, so the disposer is instantiated here without the
-// SEAD_SINGLETON_DISPOSER_IMPL helpers.
-ModelPicker::SingletonDisposer_::~SingletonDisposer_() {
-    if (this == sStaticDisposer) {
-        sStaticDisposer = nullptr;
-        sInstance->~ModelPicker();
-        sInstance = nullptr;
-    }
-}
+// NON_MATCHING: the stores that zero the fields at 0x20 and 0x38 are emitted in a different
+// order than in the original (same instructions, different scheduling).
+SEAD_SINGLETON_DISPOSER_IMPL(ModelPicker)
 
 }  // namespace ksys
