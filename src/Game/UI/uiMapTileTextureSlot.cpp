@@ -17,8 +17,7 @@ MapTileTextureHandle::~MapTileTextureHandle() {
 MapTileTextureSlot::~MapTileTextureSlot() {}
 
 // NON_MATCHING: the compiler orders the load-state checks differently and reads the state
-// again where the original keeps one value, and it reads the applied tile index as a full
-// word where the original sign-extends its low byte; the logic is otherwise identical.
+// again where the original keeps one value; the logic is otherwise identical.
 void MapTileTextureSlot::updateMapTile(Param& param) {
     if (!mArea)
         return;
@@ -111,7 +110,7 @@ void MapTileTextureSlot::updateMapTileAlpha() {
     mAlphaFull = alpha == 0xff;
 }
 
-// NON_MATCHING: same load-state scheduling and applied-index read differences as updateMapTile.
+// NON_MATCHING: same load-state scheduling difference as updateMapTile.
 void MapTileTextureSlot::updateMapBgTile(Param& param) {
     if (!mArea)
         return;
@@ -140,8 +139,9 @@ void MapTileTextureSlot::updateMapBgTile(Param& param) {
     updateMapTileLoadState(texture, index);
 }
 
-// NON_MATCHING: the compiler orders the load-state checks differently and merges the two
-// texture-presence checks; the logic is identical.
+// NON_MATCHING: the compiler orders the load-state checks differently, merges the two
+// texture-presence checks and stores the applied tile index as a byte where the original
+// widens it; the logic is identical.
 void MapTileTextureSlot::updateMapTileLoadState(void* texture, s32 index) {
     if (mHandle.mLoadState == 5) {
         if (!texture)

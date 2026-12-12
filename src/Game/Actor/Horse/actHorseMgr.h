@@ -1,50 +1,21 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <container/seadSafeArray.h>
 #include <heap/seadDisposer.h>
-#include <math/seadMatrix.h>
-#include <prim/seadBitFlag.h>
-#include <thread/seadCriticalSection.h>
-#include "Game/Actor/Horse/actHorseCallState.h"
-#include "Game/Actor/Horse/actHorseEntry.h"
-#include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
-#include "KingSystem/GameData/gdtFlagHandle.h"
-#include "KingSystem/GameData/gdtManager.h"
-#include "KingSystem/Utils/Thread/MessageTransceiverId.h"
-#include "KingSystem/Utils/Types.h"
-
-namespace sead {
-class Heap;
-}
-
-namespace ksys::act {
-class InfoData;
-}
 
 namespace uking::act {
 
 /// Manages the horses that the player has registered.
+// TODO: incomplete. Only the functions and members needed so far are declared.
 class HorseMgr {
-    HorseMgr();
-    ~HorseMgr();
     SEAD_SINGLETON_DISPOSER(HorseMgr)
-
 public:
-    void init(sead::Heap* heap, bool flag);
-
-    /// Creates (and possibly spawns) a horse for the current stage generation, unless the player
-    /// already owns an active horse.
-    void initAndCreateHorseForStageGen(sead::Heap* heap, bool flag);
-
-    /// Reads the game data flags used to store the player's horses.
-    void initHorseGameDataIters(ksys::gdt::Manager::ReinitEvent* event);
+    /// Removes dead horse entries and returns the number of dead horses that remain.
+    s32 compactAndCountDeadHorseEntries();
 
     /// Removes invalid entries and returns the number of registered horses that remain.
     s32 compactAndCountRegisteredHorses();
-    /// Removes dead horse entries and returns the number of dead horses that remain.
-    s32 compactAndCountDeadHorseEntries();
 
     /// Returns whether the given link refers to the currently owned horse.
     bool isActiveHorseLink(const ksys::act::BaseProcLink& link) const;
@@ -53,66 +24,14 @@ public:
     /// the index of that horse, or -1 if there is no owned horse.
     s32 getOwnedHorseRiddenAnimalType(s32* animal_type);
 
-    /// Returns whether a registered horse (or a dead one, depending on @a use_game_data) has the
-    /// given ridden animal type.
-    bool hasRegisteredHorseOfRiddenAnimalType(s32 animal_type, bool use_game_data);
-    bool hasDeadHorseOfRiddenAnimalType(s32 animal_type, bool use_game_data);
-
     /// The horse the player owns.
     ksys::act::BaseProcLink& getOwnedHorseLink() { return mOwnedHorseLink; }
     /// The horse the player is currently riding.
     ksys::act::BaseProcLink& getRiddenHorseLink() { return mRiddenHorseLink; }
 
 private:
-    bool readHorseEntry(HorseEntry* entry, s32 index) const;
-    bool readHorseEntryFromParam(HorseEntry* entry, s32 index) const;
-    void writeHorseEntry(const HorseEntry* entry, s32 index) const;
-
-    void createActiveHorseFromGameData(sead::Heap* heap);
-    void createHorse(sead::Heap* heap, bool flag);
-
-    ksys::act::BaseProcLink mOwnedHorseLink;       // 0x20
-    ksys::act::BaseProcLink mRiddenHorseLink;      // 0x30
-    ksys::act::BaseProcLink mLargeHorseLink;       // 0x40
-    ksys::act::BaseProcLink mZeldaHorseLink;       // 0x50
-    ksys::act::BaseProcLink mActiveHorseLink;      // 0x60
-    ksys::act::BaseProcLink mNpcHorseLink;         // 0x70
-    ksys::act::BaseProcHandle mActiveHorseHandle;  // 0x80
-    ksys::act::BaseProcHandle mCreateHorseHandle;  // 0x90
-    ksys::act::BaseProcLink mSpawnedHorseLink;     // 0xa0
-    ksys::MesTransceiverId mMesTransceiverId;      // 0xb0
-    u32 _c8 = 0;                                   // 0xc8
-    u32 _cc = 0;                                   // 0xcc
-    // Index of the player's owned horse in the registered horse records, and the slot of the
-    // horse that is currently being registered.
-    s32 mOwnedHorseIndex = -1;                                   // 0xd0
-    s32 mRegistrationSlot = -1;                                  // 0xd4
-    f32 _d8 = 40000.0f;                                          // 0xd8
-    f32 _dc = 40000.0f;                                          // 0xdc
-    sead::SafeArray<ksys::act::BaseProcLink, 10> mHorseLinks{};  // 0xe0
-
-    // Game data flags, assigned by initHorseGameDataIters().
-    ksys::gdt::FlagHandle mHorsePosFlag{};                       // 0x180
-    ksys::gdt::FlagHandle mHorseRotYFlag{};                      // 0x184
-    ksys::gdt::FlagHandle mHorsePosForMapFlag{};                 // 0x188
-    ksys::gdt::FlagHandle mLastRiddenHorsePosFlag{};             // 0x18c
-    ksys::gdt::FlagHandle mLastRiddenHorseRotYFlag{};            // 0x190
-    ksys::gdt::FlagHandle mHorseExtraChargeNumFlag{};            // 0x194
-    ksys::gdt::FlagHandle mLastRiddenHorseExtraChargeNumFlag{};  // 0x198
-    ksys::gdt::FlagHandle mHorseFamiliarityFlag{};               // 0x19c
-    ksys::gdt::FlagHandle mHorseActiveIndexFlag{};               // 0x1a0
-    ksys::gdt::FlagHandle mHorseActorNameFlag{};                 // 0x1a4
-    ksys::gdt::FlagHandle mHorseIsLastRiddenOwnedFlag{};         // 0x1a8
-    ksys::gdt::FlagHandle mHorseLargeExistsFlag{};               // 0x1ac
-    ksys::gdt::FlagHandle mHorseZeldaExistsFlag{};               // 0x1b0
-
-    ksys::gdt::Manager::ReinitSignal::Slot mReinitSlot;  // 0x1b8
-    sead::BitFlag16 mFlags;                              // 0x228
-    sead::CriticalSection mCriticalSection;              // 0x230
-    /// Storage for a HorseCallState; its members are constructed by initHorseCallStateMaybe()
-    /// because it is placement-constructed after the manager has been created.
-    alignas(8) u8 mCallState[0x50];  // 0x270
+    ksys::act::BaseProcLink mOwnedHorseLink;   // 0x20
+    ksys::act::BaseProcLink mRiddenHorseLink;  // 0x30
 };
-KSYS_CHECK_SIZE_NX150(HorseMgr, 0x2c0);
 
 }  // namespace uking::act

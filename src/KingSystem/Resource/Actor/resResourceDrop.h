@@ -30,9 +30,6 @@ public:
     /// Returns the index of the specified table or -1 if it cannot be found.
     s32 findTableIndex(const sead::SafeString& table_name) const;
 
-    /// Returns the number of tables in the drop table.
-    s32 getTableNum() const { return mTableNum.ref(); }
-
     s32 getApproachType(s32 table_idx) const;
     s32 getOccurrenceSpeedType(s32 table_idx) const;
     s32 getRepeatNum(s32 table_idx) const;

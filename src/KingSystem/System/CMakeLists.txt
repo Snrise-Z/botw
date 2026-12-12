@@ -93,13 +93,10 @@ target_sources(uking PRIVATE
     Terminal.h
     Timer.cpp
     Timer.h
-    UI/UI.cpp
-    UI/UI.h
     UI/uiFade.h
     UI/uiScreenBase.h
     UI/uiScreenBaseEx.h
     UI/uiScreenFadeDemo.h
-    UI/uiScreenMessageDialog.h
     UIGlue.cpp
     UIGlue.h
     VideoRecorder.cpp

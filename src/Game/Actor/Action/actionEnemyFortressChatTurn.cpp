@@ -17,7 +17,11 @@ EnemyFortressChatTurn::EnemyFortressChatTurn(const InitArg& arg)
     mSender.mProcLink.mLock.unlock();
 }
 
-EnemyFortressChatTurn::~EnemyFortressChatTurn() {}
+// NON_MATCHING: the sender's proc link is reset once more than in the original (the reset is
+// idempotent, so the behaviour is identical) and register allocation / schedule differ.
+EnemyFortressChatTurn::~EnemyFortressChatTurn() {
+    mSender.mProcLink.mLink.reset();
+}
 
 bool EnemyFortressChatTurn::init_(sead::Heap* heap) {
     if (!EnemyFortressChatLookBase::init_(heap))

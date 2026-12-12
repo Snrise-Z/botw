@@ -14,7 +14,6 @@ class Actor;
 
 namespace ksys::snd {
 
-class FxMgr;
 class OcclusionMgr;
 class ResourceManager;
 
@@ -49,9 +48,6 @@ struct SoundMgr {
 
 public:
     void calc();
-
-    /// Returns the sound effects manager, stored at offset 0x50.
-    FxMgr* getFxMgr() const { return *reinterpret_cast<FxMgr* const*>(&_40[0x10]); }
 
     // 0x28
     u8 _28[0x10];

@@ -22,9 +22,6 @@ class ActorFactory;
 void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* event_name,
                             sead::BufferedSafeString* flow_path);
 
-/// Builds the resource path of the event flow for the active event.
-void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* flow_path);
-
 // TODO
 class Manager {
     SEAD_SINGLETON_DISPOSER(Manager)
@@ -52,11 +49,6 @@ public:
     // pick the canonical name.
     bool isRunning() const;
 
-    /// Writes the name of the active event flow and its entry point, if any.
-    bool getActiveEventName(const char** name, const char** entry_point, act::Actor* actor);
-
-    u8 getFlags() const { return mFlags; }
-
     sead::Heap* getEventHeap() const { return mEventHeap; }
 
     ActorFactory* getActorFactory() const { return mActorFactory; }
@@ -78,8 +70,6 @@ private:
     sead::Heap* mEventHeap;                  // 0x1d180
     u8 _1d188[0x1d2c8 - 0x1d188];            // 0x1d188
     ActorFactory* mActorFactory = nullptr;   // 0x1d2c8
-    u8 _1d2d0[0x1d2f4 - 0x1d2d0];            // 0x1d2d0
-    u8 mFlags;                               // 0x1d2f4
 };
 
 }  // namespace ksys::evt
