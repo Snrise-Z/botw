@@ -43,6 +43,7 @@ class InstanceSet;
 class Reaction;
 class RigidBody;
 class CharacterController;
+class NavMeshCharacter;
 }  // namespace phys
 
 namespace res {
@@ -154,6 +155,7 @@ public:
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
 
     const MesTransceiverId* getMesTransceiverId() const { return mMsgTransceiver.getId(); }
+    ActorMessageTransceiver& getMessageTransceiver() { return mMsgTransceiver; }
     void sendMessage(const MesTransceiverId& dest, const MessageType& type, void* user_data,
                      bool ack);
 
@@ -196,7 +198,7 @@ public:
     virtual void m42();
     virtual void m43();
     virtual void m44();
-    virtual void m45();
+    virtual phys::NavMeshCharacter* m45();
     virtual void m46();
     virtual void m47();
     virtual void m48();
@@ -319,6 +321,10 @@ public:
 
     static constexpr size_t getCreatorListNodeOffset() {
         return offsetof(Actor, mCreatorActorListNode);
+    }
+
+    static constexpr size_t getVillagerListNodeOffset() {
+        return offsetof(Actor, mVillagerListNode);
     }
 
 protected:
