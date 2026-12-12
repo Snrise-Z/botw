@@ -233,8 +233,6 @@ private:
 
     bool checkJobPushState() const;
 
-    static sead::BufferedSafeString* sResidentActorListStr;
-
     Status mStatus = Status::Idle;
     sead::SizedEnum<JobType, u8> mJobType = JobType::Invalid;
     u8 mCurrentlyProcessingPrio = 8;
@@ -268,6 +266,8 @@ private:
     sead::SafeArray<ExtraJobLinkArray, 2> mExtraJobLinkArrays{};
 };
 KSYS_CHECK_SIZE_NX150(BaseProcMgr, 0x21a0);
+
+void appendToResidentActorsList(BaseProc* proc);
 
 constexpr auto operator|(BaseProcMgr::ProcFilter a, BaseProcMgr::ProcFilter b) {
     return BaseProcMgr::ProcFilter(u32(a) | u32(b));

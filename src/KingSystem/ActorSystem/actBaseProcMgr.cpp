@@ -1,6 +1,12 @@
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
+#include <filedevice/nin/seadNinHostIOFileDevice.h>
+#include <filedevice/seadFileDevice.h>
+#include <heap/seadHeap.h>
 #include <mc/seadWorkerMgr.h>
+#include <prim/seadDelegate.h>
 #include <prim/seadScopedLock.h>
+#include <stream/seadBufferStream.h>
+#include <stream/seadFileDeviceStream.h>
 #include <thread/seadThread.h>
 #include "KingSystem/ActorSystem/actActorSystem.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
@@ -9,10 +15,14 @@
 #include "KingSystem/ActorSystem/actBaseProcInitializer.h"
 #include "KingSystem/ActorSystem/actBaseProcJobQue.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/HeapUtil.h"
 
 namespace ksys::act {
 
 SEAD_SINGLETON_DISPOSER_IMPL(BaseProcMgr)
+
+/// Heap-allocated string holding the comma-separated names of all resident actors.
+static sead::BufferedSafeString* sResidentActorListStr = nullptr;
 
 BaseProcMgr::BaseProcMgr() : mExtraJobLinkArrays() {
     mProcPreDeleteList.initOffset(offsetof(BaseProc, mPreDeleteListNode));
@@ -157,6 +167,51 @@ void BaseProcMgr::processPreDeleteList() {
         proc.processPreDelete();
 
     mStatus = Status::Idle;
+}
+
+// NON_MATCHING: the extra-job link pointer is cached in a callee-saved register where the original
+// reloads it from the array after the hasJobType_ virtual call.
+void BaseProcMgr::processExtraJobsDirectly(JobType type, s32 prio, bool x) {
+    if (!mEnableExtraJobPush || mUnk4 == 1)
+        return;
+
+    mStatus = Status::ProcessingActorJobs;
+    mJobType = type;
+    const auto type_ = mJobType;
+    mIsPushingJobs = false;
+    mUnk2 = false;
+
+    int i = 0;
+    do {
+        mPushActorJobType3InsteadOf6 = false;
+
+        auto& lists = getJobLists(type_);
+        if (prio < 0) {
+            for (auto* link = lists.getJobWithTopPriority(); link;
+                 link = lists.getNextJobWithTopPriority(static_cast<BaseProcJobLink*>(link))) {
+                static_cast<BaseProcJobLink*>(link)->getProc()->jobInvoked(type_);
+            }
+        } else {
+            for (auto* link = lists.getList(prio).front(); link;
+                 link = lists.getNextJob(static_cast<BaseProcJobLink*>(link))) {
+                static_cast<BaseProcJobLink*>(link)->getProc()->jobInvoked(type_);
+            }
+        }
+
+        if (x) {
+            for (auto& link : getExtraJobs()) {
+                if (!link.getProc()->hasJobType_(JobType::Calc3))
+                    link.getProc()->jobInvoked(JobType::Calc3);
+            }
+
+            swapExtraJobArray();
+        }
+
+        ++i;
+    } while (mPushActorJobType3InsteadOf6 && i < 8);
+
+    mStatus = Status::Idle;
+    mJobType = JobType::Invalid;
 }
 
 BaseProcMgr::ExtraJobLinkArray& BaseProcMgr::getExtraJobs() {
@@ -630,6 +685,53 @@ void BaseProcMgr::incrementUnk3() {
 void BaseProcMgr::decrementUnk3() {
     if (mUnk3 != 0)
         --mUnk3;
+}
+
+// NON_MATCHING: the pinned sead has no HeapSafeString(Heap*, s32) constructor, so the string is
+// built as a BufferedSafeString over an equivalent heap buffer; this only drops the derived
+// HeapSafeString vtable store, all methods used here are inherited from BufferedSafeString.
+void BaseProcMgr::writeResidentActorsCsv(const sead::SafeString& file_path) {
+    auto* heap = util::getDebugHeap();
+    if (!heap)
+        return;
+
+    sResidentActorListStr =
+        new (heap, std::nothrow_t()) sead::BufferedSafeString(new (heap) char[0x20000](), 0x20000);
+    sResidentActorListStr->clear();
+
+    sead::Delegate1Func<BaseProc*> callback(appendToResidentActorsList);
+    forEachProc(callback, ProcFilter::Sleeping | ProcFilter::DeletedOrDeleting |
+                              ProcFilter::Initializing | ProcFilter::SkipAccessCheck);
+
+    {
+        sead::NinHostIOFileDevice device;
+        sead::FileHandle handle;
+        device.tryOpen(&handle, file_path, sead::FileDevice::cFileOpenFlag_WriteOnly);
+
+        const u32 len = sResidentActorListStr->calcLength();
+        void* buffer = heap->alloc(len + 1, 0x40);
+        {
+            sead::FileDeviceWriteStream file_stream(&handle, sead::Stream::Modes::Binary);
+            sead::BufferWriteStream stream(&file_stream, buffer, len);
+            stream.setBinaryEndian(sead::Endian::cLittle);
+            stream.writeString(*sResidentActorListStr, len);
+            stream.writeNullChar();
+            stream.flush();
+            heap->free(buffer);
+        }
+
+        handle.close();
+    }
+
+    heap->free(sResidentActorListStr);
+    sResidentActorListStr = nullptr;
+}
+
+void appendToResidentActorsList(BaseProc* proc) {
+    if (!sResidentActorListStr)
+        return;
+
+    sResidentActorListStr->appendWithFormat("%s,", proc->getName().cstr());
 }
 
 // NON_MATCHING: reorderings
