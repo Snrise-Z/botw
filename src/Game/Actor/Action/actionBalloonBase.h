@@ -2,6 +2,15 @@
 
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace ksys {
+namespace act {
+class RopeBase;
+}  // namespace act
+namespace phys {
+class RigidBody;
+}  // namespace phys
+}  // namespace ksys
+
 namespace uking::action {
 
 class BalloonBase : public ksys::act::ai::Action {
@@ -15,8 +24,16 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void setBaseHeight(f32 height);
+    void setGravityFactor(f32 factor);
+    void attachRope(ksys::act::Actor* hungActor, ksys::phys::RigidBody* hungBody,
+                    const sead::Vector3f* offset, ksys::act::RopeBase* ropeActor);
+
 protected:
     void calc_() override;
+    virtual void setupRopeContactLayers(ksys::phys::RigidBody* ropeBody,
+                                        ksys::phys::RigidBody* hungBody,
+                                        ksys::act::RopeBase* ropeActor) {}
 
     // FIXME: remove this
     u8 pad_0x20[0x10];
@@ -48,6 +65,11 @@ protected:
     int* mBalloonHungActorBaseProcID_a{};
     // aitree_variable at offset 0x98
     bool* mIsFlyingBalloon_a{};
+
+    // The following fields have not been decompiled yet. They are kept here so that the offsets
+    // of members declared by derived classes are correct.
+    // 0xa0
+    u8 _a0[0x50];
 };
 
 }  // namespace uking::action
