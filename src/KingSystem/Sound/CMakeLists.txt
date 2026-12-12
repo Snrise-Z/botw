@@ -4,6 +4,7 @@ target_sources(uking PRIVATE
   sndBgm.h
   sndEnvSeEmitPoint.h
   sndEnvSePointMgr.h
+  sndExpressionSoundCtrl.h
   sndFxMgr.h
   sndInfoData.cpp
   sndInfoData.h
