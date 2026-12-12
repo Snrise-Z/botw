@@ -2,12 +2,23 @@
 
 #include <heap/seadDisposer.h>
 
+#include "KingSystem/Utils/Types.h"
+
 namespace uking {
 
 class PauseCtrl {
     SEAD_SINGLETON_DISPOSER(PauseCtrl)
     PauseCtrl() = default;
     virtual ~PauseCtrl();
+
+private:
+    s32 _28 = 0;  // 0x28
+    u8 _2c = 0;   // 0x2c
+    u8 _2d = 0;   // 0x2d
+    u8 _2e = 0;   // 0x2e
+    u8 _2f = 0;   // 0x2f
+    u8 _30 = 0;   // 0x30
 };
+KSYS_CHECK_SIZE_NX150(PauseCtrl, 0x38);
 
 }  // namespace uking
