@@ -148,12 +148,11 @@ void PlacementActors::addAllLinkedActorsToGenGroupRecursively(Object* obj,
     }
 }
 
-// NON_MATCHING: the compiler groups the zero-initialisation stores for the GenGroup fields
-// differently (wider immediate merges), which also shifts the register allocation. Logic is
-// identical.
+// NON_MATCHING: the compiler emits the GenGroup zero-initialisation as wider merged stores and
+// schedules the stack PtrArray setup and register allocation differently. Logic is identical.
 bool PlacementActors::buildGenGroup(Object* obj, sead::Heap* heap) {
     if (obj->getFlags().isOn(Object::Flag::IsLinkTag)) {
-        if (sead::SafeString(obj->getUnitConfigName()) == sLinkTagNone)
+        if (sLinkTagNone == obj->getUnitConfigName())
             return true;
     }
 
@@ -163,6 +162,8 @@ bool PlacementActors::buildGenGroup(Object* obj, sead::Heap* heap) {
     objects.clear();
 
     f32 max_dist = getMaxTraverseDistForGenGroupRecursively(obj, &objects);
+
+    objects.clear();
 
     Object* map_passive_buf[0x20];
     sead::PtrArray<Object> map_passive;
@@ -301,6 +302,8 @@ bool PlacementActors::removeInnerData2() {
     return result;
 }
 
+// NON_MATCHING: the trailing memset is emitted as a sibling call instead of a call followed by
+// the function's epilogue.
 void PlacementActors::clearActorDataAndObjects() {
     for (s32 i = 0; i < mActorData.size(); ++i)
         deleteActorData(&mActorData[i]);
@@ -308,8 +311,7 @@ void PlacementActors::clearActorDataAndObjects() {
     if (mPreActorPool != nullptr)
         mPreActorPool->freeObjects();
 
-    for (u32 i = 0; i < sizeof(mX_f8); ++i)
-        mX_f8[i] = 0;
+    memset(mX_f8, 0, sizeof(mX_f8));
 }
 
 void PlacementActors::checkResLoadStartedAndFailed() {

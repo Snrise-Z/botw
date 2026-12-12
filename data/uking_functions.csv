@@ -74456,7 +74456,7 @@ Address,Quality,Size,Name
 0x0000007100d524b4,U,000068,
 0x0000007100d524f8,O,000008,_ZN4ksys3map15PlacementActors16removeInnerData1Ev
 0x0000007100d52500,m,000340,_ZN4ksys3map15PlacementActors16removeInnerData2Ev
-0x0000007100d52654,O,000104,_ZN4ksys3map15PlacementActors24clearActorDataAndObjectsEv
+0x0000007100d52654,m,000104,_ZN4ksys3map15PlacementActors24clearActorDataAndObjectsEv
 0x0000007100d526bc,O,000076,_ZN4ksys3map15PlacementActors28checkResLoadStartedAndFailedEv
 0x0000007100d52708,U,000208,ksys::map::PlacementActors::releaseEffectModel
 0x0000007100d527d8,U,000312,ksys::map::PlacementActors::PlacementMgrInvoked3_doSpawn

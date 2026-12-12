@@ -17,6 +17,9 @@ public:
     PreActorPool(sead::Heap* heap, s32 num_objs);
     ~PreActorPool();
 
+    // TODO: this is the original PlacementObjs::freeObjects (0x7101256cc4); PreActorPool is
+    // presumably derived from a PlacementObjs base class that does not exist in the repo yet.
+    // Remove this declaration once that base class is introduced.
     void freeObjects();
 
 private:
