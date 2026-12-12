@@ -74101,7 +74101,7 @@ Address,Quality,Size,Name
 0x0000007100d398e8,U,000124,PlacementObj::checkRevivalMaybe
 0x0000007100d39964,U,000492,ksys::map::getLinkTagRevivalGameDataFlagHash
 0x0000007100d39b50,U,000332,ksys::map::getLinkTagSaveFlagName
-0x0000007100d39c9c,U,000196,_ZN4ksys3gdt7Manager21setS32ByIdxForLinkTagEiNS0_10FlagHandleE
+0x0000007100d39c9c,O,000196,_ZN4ksys3gdt7Manager21setS32ByIdxForLinkTagEiNS0_10FlagHandleE
 0x0000007100d39d60,U,000132,
 0x0000007100d39de4,U,000072,
 0x0000007100d39e2c,U,000028,
@@ -76511,10 +76511,10 @@ Address,Quality,Size,Name
 0x0000007100dcf9b8,U,001692,ksys::gdt::Manager::loadGameDataFromArc
 0x0000007100dd0054,O,000600,_ZN4ksys3gdt7Manager20loadShopGameDataInfoERKN4sead14SafeStringBaseIcEE
 0x0000007100dd02ac,O,000288,_ZN4ksys3gdt7Manager15unloadResourcesEv
-0x0000007100dd03cc,U,000896,ksys::gdt::Manager::calc
-0x0000007100dd074c,U,000548,ksys::gdt::Manager::calc0
+0x0000007100dd03cc,m,000896,_ZN4ksys3gdt7Manager4calcEv
+0x0000007100dd074c,m,000548,_ZN4ksys3gdt7Manager5calc0Ev
 0x0000007100dd0970,U,000004,nullsub_3856
-0x0000007100dd0974,U,000240,ksys::gdt::Manager::calc1
+0x0000007100dd0974,O,000240,_ZN4ksys3gdt7Manager5calc1Ev
 0x0000007100dd0a64,O,000004,_ZN4ksys3gdt7Manager17addReinitCallbackERN4sead13DelegateEventIPNS1_11ReinitEventEE4SlotE
 0x0000007100dd0a68,O,000004,_ZN4ksys3gdt7Manager20removeReinitCallbackERN4sead13DelegateEventIPNS1_11ReinitEventEE4SlotE
 0x0000007100dd0a6c,O,000012,_ZN4ksys3gdt7Manager23setCurrentRupeeFlagNameERKN4sead14SafeStringBaseIcEE
@@ -76553,7 +76553,7 @@ Address,Quality,Size,Name
 0x0000007100dd2d3c,O,000272,_ZN4ksys3gdt7Manager20getRevivalFlagHandleERKN4sead14SafeStringBaseIcEERKNS_3map9MubinIterE
 0x0000007100dd2e4c,O,000180,_ZN4ksys3gdt7Manager11allocParam1Ev
 0x0000007100dd2f00,O,000140,_ZN4ksys3gdt7Manager15getShopInfoIterEjPN2al9ByamlIterERKS3_PKj
-0x0000007100dd2f8c,U,000208,ksys::gdt::Manager::resetBoolFlagForRadarMgr
+0x0000007100dd2f8c,O,000208,_ZN4ksys3gdt7Manager24resetBoolFlagForRadarMgrERNS0_4FlagIbEE
 0x0000007100dd305c,O,000176,_ZN4ksys3gdt7Manager16allocRetryBufferEPN4sead4HeapE
 0x0000007100dd310c,O,000052,_ZN4ksys3gdt7Manager18destroyRetryBufferEv
 0x0000007100dd3140,O,000368,_ZN4ksys3gdt7Manager8syncDataEPc
