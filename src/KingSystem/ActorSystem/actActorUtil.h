@@ -9,7 +9,11 @@ class ByamlIter;
 
 namespace ksys::eco {
 enum class AreaItemType;
-}
+
+/// Looks up the ecosystem actor name to create for the given actor name and position.
+bool getEcosystemActorName(sead::SafeString* name, const sead::SafeString& actor_name,
+                           const sead::Vector3f& pos);
+}  // namespace ksys::eco
 
 namespace ksys::map {
 class Object;

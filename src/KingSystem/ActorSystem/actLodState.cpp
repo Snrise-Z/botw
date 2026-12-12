@@ -157,7 +157,7 @@ LodState::LodState(sead::Heap* heap, sead::BitFlag32 flags, Actor* actor,
 
     auto* pm = map::PlacementMgr::instance();
     map::PlacementAreaMgr* ps1 = nullptr;
-    if (pm && pm->mPlacementActors && (ps1 = pm->mPlacementActors->mStruct1)) {
+    if (pm && pm->mPlacementActors && (ps1 = pm->mPlacementActors->mAreaMgr)) {
         if (!ps1->mIsOneHitChallengeActive) {
             if (ps1->mFlags.isOn(map::PlacementAreaMgr::Flag::FinalTrial)) {
                 if (actor->getName() == "DgnObj_DLC_IbutsuEx_Candle_A_01" ||

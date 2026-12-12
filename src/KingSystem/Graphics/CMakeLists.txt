@@ -17,6 +17,8 @@ target_sources(uking PRIVATE
   gfxForestRendererFileEntry.h
   gfxForestRendererFileHeader.h
   gfxForestRendererFileItem.h
+  gfxLocationalLightRig.cpp
+  gfxLocationalLightRig.h
   gfxPrePassLightMgr.cpp
   gfxPrePassLightMgr.h
   gfxSystem.cpp

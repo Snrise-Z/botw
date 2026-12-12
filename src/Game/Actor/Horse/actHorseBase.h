@@ -1,6 +1,16 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+
+namespace ksys {
+class IMessageBroker;
+namespace map {
+class Rail;
+}  // namespace map
+}  // namespace ksys
 
 namespace ksys::act {
 class ActorLinkConstDataAccess;
@@ -9,14 +19,32 @@ class ActorLinkConstDataAccess;
 namespace uking::act {
 
 /// Base class of the rideable horse actors.
-// TODO: incomplete. Only the functions needed so far are declared.
-class HorseBase {
+// TODO: incomplete. Only the members needed so far are declared.
+class HorseBase : public ksys::act::Actor {
+    SEAD_RTTI_OVERRIDE(HorseBase, ksys::act::Actor)
 public:
+    /// Creates the message broker and the other members that are stored at 0xb48.
+    void initFieldB48(sead::Heap* heap);
+
     /// Returns whether the actor referenced by the accessor is a horse.
     static bool isHorse(const ksys::act::ActorLinkConstDataAccess& accessor);
 
     /// Returns the animal type of the horse referenced by the accessor (1 if there is no horse).
     static s32 getRiddenAnimalType(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+public:
+    // 0x840: fields that have not been decompiled yet.
+    u8 _840[0x2f0];
+    // 0xb30: link to the horse that this horse should follow.
+    ksys::act::BaseProcLink mLeaderLink;
+    // 0xb40: rail the horse walks along, if any.
+    ksys::map::Rail* mRail;
+    // 0xb48
+    ksys::IMessageBroker* mMessageBroker;
+    // 0xb50
+    u8 _b50[0x24];
+    // 0xb74
+    u16 mFlags;
 };
 
 }  // namespace uking::act
