@@ -10,10 +10,12 @@ namespace uking::behavior {
 
 OnStateXLinkCreate::OnStateXLinkCreate(const InitArg& arg) : Behavior(arg) {}
 
-// NON_MATCHING: clang's dead store elimination removes the virtual table pointer store that the
-// original emits at the start of this otherwise empty destructor; nothing else differs (codegen
-// difference only).
-OnStateXLinkCreate::~OnStateXLinkCreate() = default;
+OnStateXLinkCreate::~OnStateXLinkCreate() {
+    // Explicitly destroy the string members; the compiler otherwise elides the vtable pointer
+    // update that the original destructor performs.
+    mKey.~SafeStringBase();
+    mEndKey.~SafeStringBase();
+}
 
 bool OnStateXLinkCreate::init_([[maybe_unused]] sead::Heap* heap) {
     return true;
