@@ -1,5 +1,6 @@
 #include "Game/Actor/Query/queryCanMarkMapPin.h"
 #include <evfl/Query.h>
+#include "Game/UI/uiUtils.h"
 
 namespace uking::query {
 
@@ -7,9 +8,8 @@ CanMarkMapPin::CanMarkMapPin(const InitArg& arg) : ksys::act::ai::Query(arg) {}
 
 CanMarkMapPin::~CanMarkMapPin() = default;
 
-// FIXME: implement
 int CanMarkMapPin::doQuery() {
-    return -1;
+    return !ui::canPlaceMapPin();
 }
 
 void CanMarkMapPin::loadParams(const evfl::QueryArg& arg) {}
