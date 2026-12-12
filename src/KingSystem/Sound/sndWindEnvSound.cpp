@@ -23,7 +23,9 @@ WindEnvSound::DefaultParam WindEnvSound::sDefaultParam = {
 WindEnvSound::WindEnvSound()
     : mRotSpeedX(sDefaultParam.mRotSpeedX), mRotSpeedY(sDefaultParam.mRotSpeedY),
       mRotSpeedZ(sDefaultParam.mRotSpeedZ), mValue(0.0f), mFlags(0) {
-    mRotation = {};
+    mRotation.x = 0.0f;
+    mRotation.y = 0.0f;
+    mRotation.z = 0.0f;
 
     for (s32 i = 0; i < 3; ++i) {
         mChannelOffset[i] = sead::Vector3f::zero;
@@ -36,5 +38,7 @@ WindEnvSound::WindEnvSound()
         mChannelRotOffset[i] = static_cast<u32>(i) * 0x55555580;
     }
 }
+
+WindEnvSound::~WindEnvSound() {}
 
 }  // namespace ksys::snd
