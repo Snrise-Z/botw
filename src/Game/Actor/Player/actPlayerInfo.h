@@ -33,8 +33,7 @@ public:
     bool acquireHorse(ksys::act::BaseProc* horse);
     void setHorseLink(const ksys::act::BaseProcLink& horse_link);
     PlayerBase* getPlayer() const;
-    PlayerBase* getPlayer_() const;  // possibly duped by compiler?
-    static bool getPlayerMaybe(ksys::act::ActorLinkConstDataAccess* accessor);
+    PlayerBase* getPlayer_() const;                // possibly duped by compiler?
     ksys::act::Actor* getRiddenHorse() const;      // requires PlayerBase vtable
     void setMaxLifeForPlayerActor(s32 max_heart);  // requires PlayerBase
     s32 getMaxLifeFromPlayerActor() const;
@@ -61,6 +60,9 @@ public:
     void recoverCondition();                            // requires PlayerBase
 
     PlayerBase* getPlayerUnchecked();
+
+    /// Acquires the player actor into the accessor. Returns whether a player was acquired.
+    static bool getPlayerMaybe(ksys::act::ActorLinkConstDataAccess* accessor);
 
     sead::Vector3f& getPlayerPos();
     sead::Vector3f& getPlayerPosForPostCalc();

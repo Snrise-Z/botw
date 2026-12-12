@@ -7,7 +7,6 @@
 
 namespace uking {
 
-// TODO: incomplete. Only the singleton disposer is implemented so far.
 class GameOverPosMgr {
     SEAD_SINGLETON_DISPOSER(GameOverPosMgr)
 
@@ -21,7 +20,7 @@ public:
 
 private:
     sead::Vector3f mGameOverPosition;  // 0x28
-    s32 _34 = 0;                       // 0x34
+    s32 _34 = -1;                      // 0x34
     s32 _38 = 0;                       // 0x38
 };
 KSYS_CHECK_SIZE_NX150(GameOverPosMgr, 0x40);

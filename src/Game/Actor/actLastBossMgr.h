@@ -2,6 +2,8 @@
 
 #include <heap/seadDisposer.h>
 
+#include "KingSystem/Utils/Types.h"
+
 namespace uking {
 
 // The manager of the Divine Beast / Calamity Ganon boss actors. Only the singleton
@@ -12,6 +14,10 @@ class LastBossMgr {
 public:
     LastBossMgr();
     virtual ~LastBossMgr();
+
+private:
+    u8 _28[0x540];
 };
+KSYS_CHECK_SIZE_NX150(LastBossMgr, 0x568);
 
 }  // namespace uking

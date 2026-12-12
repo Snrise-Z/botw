@@ -11,6 +11,8 @@ class DebugBoardMgr : public ksys::IMessageBroker {
 
 public:
     virtual ~DebugBoardMgr();
+
+    bool hasLoadingScreenStarted();
 };
 
 }  // namespace uking

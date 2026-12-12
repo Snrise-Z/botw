@@ -323,6 +323,8 @@ public:
 
     bool checkAddOrRemoveItem(const sead::SafeString& name, int count,
                               bool include_equipped_items) const;
+    void increasePouchNum(const sead::SafeString& name, int count, bool* include_equipped,
+                          const act::WeaponModifierInfo* modifier = nullptr);
     int getFreeSlotCount() const;
 
     int calculateEnemyMaterialMamo() const;
@@ -380,6 +382,9 @@ public:
     bool isOverCategoryLimit(PouchItemType type) const;
 
     int countArmors(const sead::SafeString& lowest_rank_armor_name) const;
+
+    /// Returns whether any armor with a star level below max_level can still be upgraded.
+    bool hasUpgradableArmor(s32 max_level);
 
     void openItemCategoryIfNeeded() const;
 
@@ -454,6 +459,9 @@ private:
     bool isList2Empty() const { return mItemLists.list2.isEmpty(); }
 
     const PouchItem* getItemByIndex(PouchItemType type, int index) const;
+
+    PouchItem* findBestItemWithNameAndType(Lists& lists, const sead::SafeString& name,
+                                           PouchItemType type);
 
     void destroyAndRecycleItem(PouchItem* item) {
         item->~PouchItem();

@@ -1,9 +1,14 @@
 #pragma once
 
 #include <heap/seadDisposer.h>
+#include <math/seadMatrix.h>
 
 namespace ksys::act {
 class Actor;
+}
+
+namespace uking::act {
+class ICamera;
 }
 
 namespace ksys::evt {
@@ -18,6 +23,18 @@ class Manager {
     virtual ~Manager();
 
 public:
+    /// Arguments used to set up an event's BaseProcLinkForEvent.
+    struct CallArg {
+        sead::Matrix34f mTransform;  // 0x00
+        u8 _30;                      // 0x30
+        u8 _31;                      // 0x31
+        u8 _32;                      // 0x32
+        u8 _33;                      // 0x33
+        const Metadata* mMetadata;   // 0x38
+        void* _40;                   // 0x40
+        act::Actor* mActor;          // 0x48
+    };
+
     void init(sead::Heap* heap);
 
     Event* getActiveEvent() const;
@@ -27,9 +44,16 @@ public:
 
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
 
+    uking::act::ICamera* getCamera() const { return mCamera; }
+    bool isCameraSuspended() const { return mCameraSuspended; }
+
 private:
-    u8 pad_20[0x1d178 - 0x20];
-    sead::Heap* mEventHeap;
+    u8 _28[0x1d0d8];                         // 0x28
+    uking::act::ICamera* mCamera = nullptr;  // 0x1d100
+    u8 _1d108[0x10];                         // 0x1d108
+    bool mCameraSuspended = false;           // 0x1d118
+    u8 _1d119[0x1d180 - 0x1d119];            // 0x1d119
+    sead::Heap* mEventHeap;                  // 0x1d180
 };
 
 }  // namespace ksys::evt

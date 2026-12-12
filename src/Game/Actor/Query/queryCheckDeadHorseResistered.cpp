@@ -1,5 +1,6 @@
 #include "Game/Actor/Query/queryCheckDeadHorseResistered.h"
 #include <evfl/Query.h>
+#include "Game/Actor/Horse/actHorseMgr.h"
 
 namespace uking::query {
 
@@ -8,9 +9,12 @@ CheckDeadHorseResistered::CheckDeadHorseResistered(const InitArg& arg)
 
 CheckDeadHorseResistered::~CheckDeadHorseResistered() = default;
 
-// FIXME: implement
 int CheckDeadHorseResistered::doQuery() {
-    return -1;
+    auto* mgr = uking::act::HorseMgr::instance();
+    if (!mgr)
+        return false;
+
+    return mgr->compactAndCountDeadHorseEntries() > 0;
 }
 
 void CheckDeadHorseResistered::loadParams(const evfl::QueryArg& arg) {}

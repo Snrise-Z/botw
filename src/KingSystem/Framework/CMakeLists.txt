@@ -1,11 +1,25 @@
 target_sources(uking PRIVATE
+  frmBoundState.cpp
   frmBoundState.h
+  frmCalcAwarenessJob.cpp
+  frmCalcAwarenessJob.h
   frmController.h
+  frmDebugStatusMgr.cpp
+  frmDebugStatusMgr.h
+  frmDynamicFrameRateState.cpp
+  frmDynamicFrameRateState.h
   frmFramework.cpp
   frmFramework.h
+  frmLODJob.cpp
+  frmLODJob.h
+  frmMCMgr.cpp
+  frmMCMgr.h
+  frmMessageReceivingStateMachine.cpp
+  frmMessageReceivingStateMachine.h
   frmRootTaskParam.h
   frmState.cpp
   frmState.h
+  frmStateFactory.cpp
   frmStateFactory.h
   frmStateFactoryBase.h
   frmStateMachine.cpp

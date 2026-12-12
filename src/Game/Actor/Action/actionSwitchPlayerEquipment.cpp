@@ -248,7 +248,7 @@ void SwitchPlayerEquipment::calc_() {
     if (!mHasSetPlayerFlag) {
         if (auto* player = act::PlayerInfo::instance()->getPlayer()) {
             player->mEquipChangeLock.lock();
-            player->mEquipFlags |= 0x20;
+            player->mFlags |= 0x20;
             player->mEquipChangeLock.unlock();
         }
         mHasSetPlayerFlag = true;

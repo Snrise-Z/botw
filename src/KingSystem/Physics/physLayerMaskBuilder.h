@@ -39,7 +39,8 @@ inline LayerMaskBuilder& LayerMaskBuilder::addLayer(ContactLayer layer) {
 }
 
 inline LayerMaskBuilder& LayerMaskBuilder::removeLayer(ContactLayer layer) {
-    mMasks[int(getContactLayerType(layer))].layers.reset(makeContactLayerMask(layer));
+    mMasks[int(getContactLayerType(layer))].layers.resetBit(
+        getContactLayerBaseRelativeValue(layer));
     return *this;
 }
 
