@@ -75965,10 +75965,10 @@ Address,Quality,Size,Name
 0x0000007100dac5d4,U,000112,ksys::evt::ActorBase::checkDerivedRuntimeTypeInfo
 0x0000007100dac644,U,000092,ksys::evt::ActorBase::getRuntimeTypeInfo
 0x0000007100dac6a0,U,000024,
-0x0000007100dac6b8,U,000252,ksys::evt::EventPatroller::ctor
-0x0000007100dac7b4,U,001492,ksys::evt::EventPatroller::requestAndLoadOrder
+0x0000007100dac6b8,O,000252,_ZN4ksys3evt14EventPatrollerC1Ev
+0x0000007100dac7b4,M,001492,_ZN4ksys3evt14EventPatroller19requestAndLoadOrderERKN4sead14SafeStringBaseIcEES6_
 0x0000007100dacd88,U,000996,eventPatrolStuff
-0x0000007100dad16c,U,002916,ksys::evt::EventPatroller::generateReportAndPostProcess
+0x0000007100dad16c,M,002916,_ZN4ksys3evt14EventPatroller28generateReportAndPostProcessEv
 0x0000007100dadcd0,U,002504,
 0x0000007100dae698,U,000044,
 0x0000007100dae6c4,U,000772,EventPatroller::frameCameraAndRendererStuff
