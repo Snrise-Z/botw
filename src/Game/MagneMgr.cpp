@@ -21,12 +21,25 @@ MagneMgr::GrabState::GrabState()
     _1bc = 0.0f;
 }
 
-MagneMgr::MagneMgr() = default;
+MagneMgr::MagneMgr() {
+    _d8 = 0;
+    _fc = 0.0f;
+    _dc = 0.0f;
+    _e0 = 0.0f;
+    _e4 = 0.0f;
+    _e8 = 0.0f;
+    _ec = 0.0f;
+    _f0 = 0.0f;
+    _f4 = 0.0f;
+    _f8 = 0.0f;
+    _124 = 0.1f;
+    _128 = 0.7f;
+}
 MagneMgr::~MagneMgr() = default;
 
-// NON_MATCHING: the macro-generated createInstance schedules the vector/ratio block differently:
-// the original zeroes it and re-stores part of it around the GrabState construction, while ours
-// emits each store once. All values are identical.
+// NON_MATCHING: the macro-generated createInstance initialises the vector/ratio block both in the
+// member initialisers and in this constructor body like the original, but clang orders and
+// coalesces those stores differently; all values are identical.
 SEAD_SINGLETON_DISPOSER_IMPL(MagneMgr)
 
 }  // namespace uking
