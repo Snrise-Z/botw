@@ -175,6 +175,7 @@ private:
     void invoked8(const TaskRemoveCallbackContext& ctx);
     void invoked9(const TaskRemoveCallbackContext& ctx);
     bool isTooSlow(s32 seconds);
+    void repairHandleForSync(Unit* unit);
     bool repairTexture(Unit* unit);
 
     void x(Unit* unit);

@@ -263,6 +263,48 @@ bool TextureHandleMgr::init(const InitArg& arg) {
     return true;
 }
 
+// NON_MATCHING: the compiler schedules the independent field stores of the stack
+// request in a different order and picks different registers; the logic is identical.
+void TextureHandleMgr::repairHandleForSync(Unit* unit) {
+    TaskRequest req;
+    req.mLaneId = 6;
+    req.mThread = mMovableMemoryThread;
+    req.mDelegate = &mBfresFileStuffDelegate;
+    req.mRemoveCallback = &mInvoked8Delegate;
+    req.mPostRunCallback = &mRepairExecuteDelegate;
+    req.mFlags = 0x1000001;
+    req.mName = "RepairHandle(ForSync)";
+    req.mArg = unit;
+
+    ksys::TaskMgrRequest mgr_req;
+    mgr_req.request = &req;
+    mgr_req.handle = &unit->mTaskHandle;
+    mTaskMgr->submitRequest(mgr_req);
+
+    stubbedLogFunction();
+}
+
+// NON_MATCHING: the compiler schedules the independent field stores of the stack
+// request in a different order and picks different registers; the logic is identical.
+void TextureHandleMgr::clearAllCache() {
+    TaskRequest req;
+    req.mHasHandle = false;
+    req.mSynchronous = false;
+    req.mLaneId = 7;
+    req.mThread = mMovableMemoryThread;
+    req.mDelegate = &mInvoked2Delegate;
+    req.mFlags = 0x1000001;
+    req.mName = "Texture::ClearAllCache";
+
+    ksys::TaskMgrRequest mgr_req;
+    mgr_req.request = &req;
+    mTaskMgr->submitRequest(mgr_req);
+}
+
+ArchiveWork* TextureHandleMgr::getArchiveWork() const {
+    return mArchiveWork;
+}
+
 // NON_MATCHING: instruction scheduling and register allocation differ; the frame is
 // two words smaller.
 bool TextureHandleMgr::repairTexture(Unit* unit) {
