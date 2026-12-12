@@ -180,6 +180,7 @@ public:
     void setDeleteDistance(f32 distance) { mDeleteDistanceSq = sead::Mathf::square(distance); }
 
     phys::CharacterController* getCharacterController();
+    phys::InstanceSet* getPhysics() const { return mPhysics; }
 
     void clearFlag(ActorFlag flag);
     bool checkFlag(ActorFlag flag) const;
@@ -331,6 +332,9 @@ public:
     void emitBasicSigOn();
     void emitBasicSigOff();
     bool checkBasicSig() const;
+
+    /// Emits the "dead up" signal, drops the actor's life to zero and requests revival.
+    void emitDeadUpLifeZeroAndSetRevival();
 
     void xlinkEventOn(s32 event, bool x, bool y);
 
