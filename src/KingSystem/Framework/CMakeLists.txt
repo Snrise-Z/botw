@@ -3,9 +3,23 @@ target_sources(uking PRIVATE
   frmBoundState.h
   frmCalcAwarenessJob.cpp
   frmCalcAwarenessJob.h
+  frmCalcFrameJob1.cpp
+  frmCalcFrameJob1.h
+  frmCalcFrameJob2.cpp
+  frmCalcFrameJob2.h
   frmController.h
+  frmDebugStatusMgr.cpp
+  frmDebugStatusMgr.h
+  frmDynamicFrameRateState.cpp
+  frmDynamicFrameRateState.h
   frmFramework.cpp
   frmFramework.h
+  frmLODJob.cpp
+  frmLODJob.h
+  frmMCMgr.cpp
+  frmMCMgr.h
+  frmMessageReceivingStateMachine.cpp
+  frmMessageReceivingStateMachine.h
   frmRootTaskParam.h
   frmState.cpp
   frmState.h

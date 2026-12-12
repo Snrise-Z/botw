@@ -15,6 +15,8 @@ class ControllerEnableMgr : public sead::hostio::Node {
 public:
     virtual ~ControllerEnableMgr();
 
+    bool isEnabled(s32 index);
+
 private:
     struct ControllerState {
         s32 mIndex;
