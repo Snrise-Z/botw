@@ -84,4 +84,5 @@ target_sources(uking PRIVATE
   SafeDelete.h
   TypeTraits.h
   Types.h
+  seadRendering.h
 )
