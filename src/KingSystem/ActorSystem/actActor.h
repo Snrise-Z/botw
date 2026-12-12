@@ -67,6 +67,7 @@ class ActorLinkConstDataAccess;
 class ActorParam;
 class Attention;
 class Awareness;
+class ActorWeapons;
 class BaseProcLink;
 class BoneControl;
 class Chemical;
@@ -118,6 +119,7 @@ public:
         InstEvent = 0x8,
         _20 = 0x20,
         NoDistanceCheck = 0x80,
+        _200 = 0x200,
         _2000 = 0x2000,
         _8000 = 0x8000,
         _1000000 = 0x1000000,
@@ -148,9 +150,11 @@ public:
     Schedule* getSchedule() const { return mSchedule; }
 
     const sead::Matrix34f& getMtx() const { return mMtx; }
+    const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
+    void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
 
@@ -178,8 +182,10 @@ public:
     /// is recreated. Returns whether such a link was found.
     bool requestRecreateLinkedActor(ActorLinkConstDataAccess* accessor);
 
-    void setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f& vel,
-                       const sead::Vector3f& ang_vel, const sead::Vector3f& scale,
+    // The velocity, angular velocity and scale arguments are optional; null pointers leave the
+    // corresponding properties unchanged.
+    void setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f* vel,
+                       const sead::Vector3f* ang_vel, const sead::Vector3f* scale,
                        bool is_life_infinite, int i, int life) const;
 
     // FIXME: figure out return types, parameters and names
@@ -238,7 +244,7 @@ public:
     virtual int getCalcTiming();
     virtual void m83();
     virtual void updateMtxFromPhysics();
-    virtual void setMtx();
+    virtual void setMtx(const sead::Matrix34f& mtx, bool a, bool b);
     virtual void m86();
     virtual s32* getLife();
     virtual void m88();
@@ -251,7 +257,7 @@ public:
     virtual void m95();
     virtual void m96();
     virtual Chemical* getChemicalStuff();
-    virtual void getWeapons();
+    virtual ActorWeapons* getWeapons();
     virtual void getArmors();
     virtual void m100();
     virtual void m101();
@@ -301,6 +307,8 @@ public:
     virtual void m145();
     virtual void m146();
     virtual void m147();
+
+    void onEnterDelete_() override;
 
     sead::Atomic<bool>& get68f() { return _68f; }
     float get6f0() const { return _6f0; }
