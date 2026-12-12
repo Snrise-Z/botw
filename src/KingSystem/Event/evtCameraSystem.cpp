@@ -1,9 +1,34 @@
 #include "KingSystem/Event/evtCameraSystem.h"
 #include <KingSystem/Utils/Byaml/Byaml.h>
 #include <KingSystem/Utils/Thread/LowPrioThreadMgr.h>
+#include "Game/Actor/Camera/actCamera.h"
+#include "KingSystem/Event/evtManager.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 
 namespace ksys::evt {
+
+// NON_MATCHING: same logic and nearly the same size (388 vs 392 B); clang 4.0.1 assigns different
+// registers and stack slots and schedules the member stores in a different order.
+CameraSystem::CameraSystem(sead::Heap* heap) : mHeap(heap) {
+    mDelegate.bind(this, &CameraSystem::invoked);
+    mMatrix = sead::Matrix34f::ident;
+    mObject = new (heap, std::nothrow) Camera;
+}
+
+CameraSystem::~CameraSystem() {
+    mNames.freeBuffer();
+    mHandles.freeBuffer();
+
+    if (auto* manager = Manager::instance()) {
+        if (!manager->isCameraSuspended() && manager->getCamera() &&
+            manager->getCamera()->getCamera() == &mCamera) {
+            Manager::instance()->getCamera()->setCamera(nullptr, sead::Matrix34f::ident);
+        }
+    }
+
+    if (mObject)
+        delete mObject;
+}
 
 // NON_MATCHING: same size and control flow; only register/stack-slot allocation and the
 // scheduling of the temporary SafeString construction differ.
