@@ -1,5 +1,7 @@
 #pragma once
 
+#include <xlink2/xlink2HandleELink.h>
+
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace ksys::eft {
@@ -54,6 +56,13 @@ protected:
     sead::SafeString mOption_d{};
     // dynamic_param at offset 0xc8
     bool* mCutChangeReset_d{};
+
+    void emitLoopEffect();
+
+    /// The ELink handle for the effect emitted by this action.
+    xlink2::HandleELink mELinkHandle;  // 0xd0
+    /// The handle of the event that was alive when the action was last calculated.
+    xlink2::HandleELink mPrevELinkHandle;  // 0xe0
 };
 
 }  // namespace ksys::eft

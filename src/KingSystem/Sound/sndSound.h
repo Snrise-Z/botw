@@ -65,4 +65,9 @@ public:
 xlink2::HandleSLink searchAndEmitSLink(ksys::act::Actor* actor, const char* asset_key_name,
                                        bool skip_check);
 
+/// Searches for and emits the SLink asset `asset_key_name` for `actor`, storing the resulting
+/// event in `handle`.
+/// 0x710105ddb8
+void emitSLink(ksys::act::Actor* actor, const char* asset_key_name, xlink2::HandleSLink* handle);
+
 }  // namespace ksys::snd

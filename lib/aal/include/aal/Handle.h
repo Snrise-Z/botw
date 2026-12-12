@@ -19,13 +19,8 @@ public:
 private:
     SoundSource* mSoundSource;  // 0x00
     u32 mSoundSourceId;         // 0x08
-    u32 _0c;                    // 0x0c
-    f32 mPriority;              // 0x10
-    s32 mReleaseCount;          // 0x14
-    s32 mTimer;                 // 0x18
-    u32 _1c;                    // 0x1c
 };
 
-static_assert(sizeof(Handle) == 0x20, "aal::Handle size mismatch");
+static_assert(sizeof(Handle) == 0x10, "aal::Handle size mismatch");
 
 }  // namespace aal
