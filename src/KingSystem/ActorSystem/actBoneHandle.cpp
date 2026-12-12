@@ -3,20 +3,13 @@
 
 namespace ksys::act {
 
-BoneHandleBase::~BoneHandleBase() {
-#ifdef MATCHING_HACK_NX_CLANG
-    // Prevent clang from eliminating the base class vtable store in derived destructors.
-    asm("");
-#endif
-}
-
 BoneHandle::BoneHandle() {
     memcpy(&mMtx, &sead::Matrix34f::ident, sizeof(mMtx));
     memcpy(&mScale, &sead::Vector3f::ones, sizeof(mScale));
 }
 
-// NON_MATCHING: the deleting destructor variant keeps a trailing store of the base class vtable,
-// which the original eliminates; the barrier in ~BoneHandleBase inhibits dead store elimination.
+// NON_MATCHING: clang emits an out-of-line call to ~BoneHandleBase in place of the inlined
+// base-class vtable store the original has; the two are semantically the same.
 BoneHandle::~BoneHandle() {}
 
 void BoneHandle::setName(const sead::SafeString& name) {

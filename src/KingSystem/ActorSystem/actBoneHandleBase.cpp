@@ -4,7 +4,11 @@ namespace ksys::act {
 
 BoneHandleBase::BoneHandleBase() = default;
 
-// ~BoneHandleBase is defined in actBoneHandle.cpp so it can be inlined into
-// BoneHandle::~BoneHandle.
+BoneHandleBase::~BoneHandleBase() {
+#ifdef MATCHING_HACK_NX_CLANG
+    // Prevent clang from eliminating the base class vtable store from this destructor.
+    asm("");
+#endif
+}
 
 }  // namespace ksys::act
