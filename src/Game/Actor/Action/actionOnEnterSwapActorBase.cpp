@@ -5,6 +5,7 @@
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorHeapUtil.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actChemical.h"
 
 namespace uking::action {
 
@@ -76,26 +77,22 @@ void OnEnterSwapActorBase::calc_() {
 
     if (mSwapActorLink.hasProc()) {
         auto* actor = getActor();
-        // The original passes a null pointer for the optional velocity vectors.
-        const sead::Vector3f* none = nullptr;
         if (actor->getName().findIndex("HangedLamp") != -1) {
             auto* chemical = actor->getChemicalStuff();
-            // The Chemical class is not modeled yet; its state is a u8 at offset 0xc0.
-            if (chemical != nullptr &&
-                *reinterpret_cast<const u8*>(reinterpret_cast<const char*>(chemical) + 0xc0) != 2) {
+            if (chemical != nullptr && chemical->mElementState != 2) {
                 ksys::act::ActorLinkConstDataAccess accessor;
                 ksys::act::acquireActor(&mSwapActorLink, &accessor);
                 accessor.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
             } else {
                 ksys::act::ActorLinkConstDataAccess accessor;
                 ksys::act::acquireActor(&mSwapActorLink, &accessor);
-                accessor.setProperties(mSwapActorMtx, *none, *none, *none, false, 0, -1);
+                accessor.setProperties(mSwapActorMtx, nullptr, nullptr, nullptr, false, 0, -1);
                 mSwapActorLink.reset();
             }
         } else {
             ksys::act::ActorLinkConstDataAccess accessor;
             ksys::act::acquireActor(&mSwapActorLink, &accessor);
-            accessor.setProperties(mSwapActorMtx, *none, *none, *none, false, 0, -1);
+            accessor.setProperties(mSwapActorMtx, nullptr, nullptr, nullptr, false, 0, -1);
             mSwapActorLink.reset();
         }
     }

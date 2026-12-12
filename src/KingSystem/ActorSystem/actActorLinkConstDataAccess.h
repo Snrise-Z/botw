@@ -82,11 +82,11 @@ public:
     bool deleteEx(BaseProc::DeleteReason reason) const;
     bool sleep(BaseProc::SleepWakeReason reason) const;
     bool wakeUp(BaseProc::SleepWakeReason reason) const;
-    bool setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f& vel,
-                       const sead::Vector3f& ang_vel, const sead::Vector3f& scale,
+    bool setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f* vel,
+                       const sead::Vector3f* ang_vel, const sead::Vector3f* scale,
                        bool is_life_infinite, int i, int life) const;
-    bool setProperties(const sead::Matrix34f& mtx, const sead::Vector3f& vel,
-                       const sead::Vector3f& ang_vel, const sead::Vector3f& scale,
+    bool setProperties(const sead::Matrix34f& mtx, const sead::Vector3f* vel,
+                       const sead::Vector3f* ang_vel, const sead::Vector3f* scale,
                        bool is_life_infinite, int i, int life) const;
     bool setMtx(const sead::Matrix34f& mtx) const;
     bool isStateSleep() const;
@@ -147,5 +147,9 @@ inline bool acquireActor(BaseProcLink* link, ActorLinkConstDataAccess* accessor)
         return accessor->acquire(sead::DynamicCast<Actor>(proc));
     });
 }
+
+/// Returns whether the linked actor is currently riding a mount.
+/// The body (at 0x7100d12e64) has not been decompiled yet; only its signature is known.
+bool isRidingActor(const ActorLinkConstDataAccess* accessor);
 
 }  // namespace ksys::act
