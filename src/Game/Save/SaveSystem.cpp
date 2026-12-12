@@ -19,8 +19,9 @@ namespace uking {
 
 SEAD_SINGLETON_DISPOSER_IMPL(SaveSystem)
 
-// NON_MATCHING: register allocation and the stack frame differ; the instruction sequence is
-// otherwise identical, including all inlined TriggerParam and string copies.
+// NON_MATCHING: register allocation, the stack frame and the placement of local temporaries
+// differ from the original. The logic and every inlined TriggerParam and string-copy sequence are
+// the same.
 void SaveSystem::updateSaveSlotInfoOnSave(ksys::gdt::Manager::ResetEvent* event) {
     if (!(mFlags1a50 & 0x600))
         return;
@@ -40,6 +41,9 @@ void SaveSystem::updateSaveSlotInfoOnSave(ksys::gdt::Manager::ResetEvent* event)
         mFlags1a50 &= 0xbdff;
         return;
     }
+
+    if (!event->param)
+        return;
 
     if ((mFlags38 & 1) && (mFlags1a50 & 0x400)) {
         if (!(mFlags1a50 & 0x180)) {
@@ -63,10 +67,10 @@ void SaveSystem::updateSaveSlotInfoOnSave(ksys::gdt::Manager::ResetEvent* event)
         const bool is_auto = static_cast<u32>(mState) - static_cast<u32>(State::_a) < 4;
         event->param->setBool(is_auto, ksys::gdt::flagname::IsSaveByAuto(), false, true, false);
 
-        const char* location_name = nullptr;
+        const char* location_name;
         event->param->getStr256(&location_name, ksys::gdt::flagname::SaveLocationName(), false,
                                 true);
-        const char* district_name = nullptr;
+        const char* district_name;
         event->param->getStr256(&district_name, ksys::gdt::flagname::SaveDistrictName(), false,
                                 true);
 
@@ -84,7 +88,7 @@ void SaveSystem::updateSaveSlotInfoOnSave(ksys::gdt::Manager::ResetEvent* event)
             auto& slot = mSaveSlotInfo[idx];
             slot.mDateTime = date_time;
             slot.mIsValid = true;
-            slot.mSlotNumber = idx;
+            slot.mSlotNumber = mSaveSlotNumber;
             slot.mIsAutoSave = is_auto;
             slot.mIsAmiiboItem = ksys::gdt::getFlag_IsGet_Obj_AmiiboItem(false);
             slot.mIsGameClear = ksys::gdt::getFlag_GameClear(false);
@@ -103,7 +107,7 @@ void SaveSystem::updateSaveSlotInfoOnSave(ksys::gdt::Manager::ResetEvent* event)
     }
 
     mFlags1a50 &= 0xf9ff;
-    const char* map_type = nullptr;
+    const char* map_type;
     event->param->getStr(&map_type, "PlayerSavePosMapType", false, false);
 }
 
@@ -174,6 +178,7 @@ void SaveSystem::finishLoadCb(ksys::gdt::Manager::ResetEvent* event) {
         if (e3->isDemoMode0AndNotStageSelect()) {
             setAmiiboFlags = true;
         } else if ((e3 = E3Mgr::instance()) &&
+                   // getDemoStage() is called for its side effect; its result is unused.
                    (e3->getDemoStage(), e3->isDemoMode2AndNotStageSelect())) {
             setAmiiboFlags = true;
         }
