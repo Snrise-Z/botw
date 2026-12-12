@@ -136,10 +136,11 @@ s32 PrePassLightMgr::calcView(s32 viewIndex, const agl::lght::LightPrePass::Cont
         const s32 result = calcViewImpl_(mLights[i], viewIndex, context);
         Light::Ubo* node = getLight(i)->getUbo(viewIndex);
 
+        // A set bit 0 marks the light as invalid for the update/draw passes.
         if (result & 1)
-            node->mFlag |= 1;
-        else
             node->mFlag &= ~1;
+        else
+            node->mFlag |= 1;
 
         if (!(result & 1))
             continue;
@@ -301,6 +302,8 @@ s32 PrePassLightMgr::getDrawLightNum(s32 viewIndex) const {
 }
 
 void PrePassLightMgr::genMessage(sead::hostio::Context* context) {
+    // The unused label is built in its own scope so the loop can reuse its stack slot, as the
+    // original does.
     {
         sead::FormatFixedSafeString<256> name("Min=0, Max=%d", mLightMax - 1);
     }

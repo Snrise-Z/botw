@@ -6,9 +6,10 @@
 
 namespace agl {
 
-// Stand-in for the agl GPUMemAddrBase, whose implementation is inline in the original agl.
-// The lib/agl stub only declares getAlignmentAddress() as returning u32 and is missing the
-// inline body, so provide it here (lib/agl must not be modified).
+// This stand-in intentionally mirrors agl::GPUMemAddrBase from lib/agl's aglGPUMemAddr.h; the
+// lib header only declares getAlignmentAddress() (missing the inline body) and declares
+// flushCPUCache() non-const, while the original agl computes the address inline and calls
+// flushCPUCache() const. lib/agl is a submodule and must not be modified.
 class GPUMemAddrBase {
 public:
     GPUMemAddrBase() = default;
