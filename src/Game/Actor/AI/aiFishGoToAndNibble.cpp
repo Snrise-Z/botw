@@ -14,12 +14,12 @@ FishGoToAndNibble::FishGoToAndNibble(const InitArg& arg) : ksys::act::ai::Ai(arg
 
 FishGoToAndNibble::~FishGoToAndNibble() = default;
 
-// NON_MATCHING: clang keeps the AABB components in floating point registers and reloads them
-// pairwise, and picks the other operand for the commutative scale/size multiplications.
+// NON_MATCHING: clang reloads the AABB components instead of reusing the values it already
+// loaded, and picks the other operand for the commutative scale/size multiplications.
 bool FishGoToAndNibble::init_(sead::Heap* heap) {
     mBody = getActor()->findPhysicsBodyByName("Body", "FoodMover");
     if (!mBody)
-        return true;
+        return false;
 
     const sead::BoundBox3f& aabb = getActor()->getAabb();
     const sead::Vector3f& scale = getActor()->getScale();
