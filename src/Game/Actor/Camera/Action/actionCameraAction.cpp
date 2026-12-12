@@ -2,7 +2,7 @@
 
 namespace uking::action {
 
-CameraAction::CameraAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
+CameraAction::CameraAction(const InitArg& arg) : ksys::act::ai::Action(arg), CameraAccessor(this) {}
 
 CameraAction::~CameraAction() = default;
 

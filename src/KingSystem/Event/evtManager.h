@@ -2,6 +2,7 @@
 
 #include <heap/seadDisposer.h>
 #include <math/seadMatrix.h>
+#include <prim/seadSafeString.h>
 
 namespace ksys::act {
 class Actor;
@@ -47,6 +48,8 @@ public:
     uking::act::ICamera* getCamera() const { return mCamera; }
     bool isCameraSuspended() const { return mCameraSuspended; }
 
+    f32 getClipElapsedTime(s32 clip_index) const;
+
 private:
     u8 _28[0x1d0d8];                         // 0x28
     uking::act::ICamera* mCamera = nullptr;  // 0x1d100
@@ -55,5 +58,8 @@ private:
     u8 _1d119[0x1d180 - 0x1d119];            // 0x1d119
     sead::Heap* mEventHeap;                  // 0x1d180
 };
+
+void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* scene_name,
+                            sead::BufferedSafeString* camera_name);
 
 }  // namespace ksys::evt
