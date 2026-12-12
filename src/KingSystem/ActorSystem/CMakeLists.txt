@@ -1,18 +1,19 @@
 target_sources(uking PRIVATE
-    actPlayerLink.h
     actPreActorPool.cpp
     actPreActorPool.h
     actSchedule.h
+    actVillagerMgr.cpp
+    actVillagerMgr.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
     AS/ASList.h
     AS/ASList.cpp
     AS/asSequence.h
-    Attention/actAttention.cpp
-    Attention/actAttention.h
     Attention/actAttCheck.h
     Attention/actAttClient.cpp
     Attention/actAttClient.h
+    Attention/actAttention.cpp
+    Attention/actAttention.h
     Awareness/actAwareness.cpp
     Awareness/actAwareness.h
     Awareness/actAwarenessDefs.cpp
@@ -109,6 +110,7 @@ target_sources(uking PRIVATE
     actInfoData.h
     actInstParamPack.cpp
     actInstParamPack.h
+    actLODMgr.h
     actLifeRecoveryInfo.h
     actLodState.cpp
     actLodState.h
@@ -116,6 +118,7 @@ target_sources(uking PRIVATE
     actPhysicsConstraints.h
     actPhysicsUserTag.cpp
     actPhysicsUserTag.h
+    actPlayerLink.h
     actTag.h
     actionDummyAction.cpp
     actionDummyAction.h

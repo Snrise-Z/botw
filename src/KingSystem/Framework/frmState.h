@@ -3,6 +3,11 @@
 #include <basis/seadTypes.h>
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys {
+class Message;
+class MessageAck;
+}  // namespace ksys
+
 namespace ksys::frm {
 
 class StateMachineImpl;
@@ -13,12 +18,16 @@ public:
     StateBase(s32 id, const char* name) : mId(id), mName(name) {}
     virtual ~StateBase() = default;
 
-    virtual const char* getName() const { return mName; }
     virtual s32 getId() const { return mId; }
+    virtual const char* getName() const { return mName; }
 
     virtual void enter() {}
     virtual void run() {}
     virtual void leave() {}
+
+    virtual bool shouldProcessMessage(const Message& message) { return false; }
+    virtual s32 processMessage(const Message& message) { return 0; }
+    virtual void processMessageAck(const MessageAck& ack) {}
 
 private:
     friend class StateMachineImpl;

@@ -2,15 +2,6 @@
 
 namespace uking {
 
-SaveSystem* SaveSystem::sInstance = nullptr;
-SaveSystem::SingletonDisposer_* SaveSystem::SingletonDisposer_::sStaticDisposer = nullptr;
-
-SaveSystem::SingletonDisposer_::~SingletonDisposer_() {
-    if (this == sStaticDisposer) {
-        sStaticDisposer = nullptr;
-        sInstance->~SaveSystem();
-        sInstance = nullptr;
-    }
-}
+SEAD_SINGLETON_DISPOSER_IMPL(SaveSystem)
 
 }  // namespace uking
