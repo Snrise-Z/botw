@@ -40106,7 +40106,7 @@ Address,Quality,Size,Name
 0x00000071006622c4,O,000092,_ZNK4ksys4phys11SphereParam18getRuntimeTypeInfoEv
 0x0000007100662320,O,000100,_ZN5uking17PlayerCarryBoxMgr18SingletonDisposer_D1Ev
 0x0000007100662384,O,000108,_ZN5uking17PlayerCarryBoxMgr18SingletonDisposer_D0Ev
-0x00000071006623f0,U,000136,uking::PlayerCarryBoxMgr::createInstance
+0x00000071006623f0,O,000136,_ZN5uking17PlayerCarryBoxMgr14createInstanceEPN4sead4HeapE
 0x0000007100662478,U,001116,uking::PlayerCarryBoxMgr::ctor
 0x00000071006628d4,U,000084,uking::PlayerCarryBoxMgr::dtor
 0x0000007100662928,U,000084,uking::PlayerCarryBoxMgr::dtor_0
@@ -40427,7 +40427,7 @@ Address,Quality,Size,Name
 0x0000007100674dec,U,000188,uking::act::procLinkBuffer20_dtor
 0x0000007100674ea8,O,000100,_ZN5uking7RuneMgr18SingletonDisposer_D1Ev
 0x0000007100674f0c,O,000108,_ZN5uking7RuneMgr18SingletonDisposer_D0Ev
-0x0000007100674f78,U,000136,uking::RuneMgr::createInstance
+0x0000007100674f78,O,000136,_ZN5uking7RuneMgr14createInstanceEPN4sead4HeapE
 0x0000007100675000,U,000284,uking::RuneMgr::ctor
 0x000000710067511c,U,000188,uking::RuneMgr::dtor
 0x00000071006751d8,U,000008,uking::RuneMgr::dtor_thunk8
@@ -85613,8 +85613,8 @@ Address,Quality,Size,Name
 0x0000007100ff17c4,O,000064,_ZN4ksys3snd23SoundOcclusionTagAction11loadParams_Ev
 0x0000007100ff1804,O,000008,_ZNK4ksys3snd23SoundOcclusionTagAction27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x0000007100ff180c,O,000092,_ZNK4ksys3snd23SoundOcclusionTagAction18getRuntimeTypeInfoEv
-0x0000007100ff1868,m,000008,_ZNK4ksys3snd23SoundOcclusionTagAction16getContactLayersEv
-0x0000007100ff1870,m,000008,_ZThn32_NK4ksys3snd23SoundOcclusionTagAction16getContactLayersEv
+0x0000007100ff1868,O,000008,_ZNK4ksys3snd23SoundOcclusionTagAction16getContactLayersEv
+0x0000007100ff1870,O,000008,_ZThn32_NK4ksys3snd23SoundOcclusionTagAction16getContactLayersEv
 0x0000007100ff1878,O,000372,_ZN4ksys3snd23SoundOcclusionTagAction33checkDerivedRuntimeTypeInfoStaticEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x0000007100ff19ec,U,000052,sinit_actionSoundOcclusionTagAction
 0x0000007100ff1a20,U,000064,ksys::snd::SoundProxyRootAction::ctor
@@ -95230,7 +95230,7 @@ Address,Quality,Size,Name
 0x000000710127c120,O,000144,_ZN4ksys17AutoGenFrameworkA14createInstanceEPN4sead4HeapE
 0x000000710127c1b0,O,000056,_ZN4ksys17AutoGenFrameworkB18SingletonDisposer_D1Ev
 0x000000710127c1e8,O,000092,_ZN4ksys17AutoGenFrameworkB18SingletonDisposer_D0Ev
-0x000000710127c244,U,000144,ksys::AutoGenFrameworkB::createInstance
+0x000000710127c244,O,000144,_ZN4ksys17AutoGenFrameworkB14createInstanceEPN4sead4HeapE
 0x000000710127c2d4,U,000068,
 0x000000710127c318,U,000096,
 0x000000710127c378,U,000072,ksys::chm::Element::ctor
@@ -95859,8 +95859,8 @@ Address,Quality,Size,Name
 0x00000071012a82d4,U,002044,
 0x00000071012a8ad0,U,000848,
 0x00000071012a8e20,U,000476,
-0x00000071012a8ffc,U,001228,ksys::phys::NavMeshQueryRequestPool::ctor
-0x00000071012a94c8,U,000192,ksys::phys::NavMeshQueryRequestPool::dtor
+0x00000071012a8ffc,O,001228,_ZN4ksys4phys23NavMeshQueryRequestPoolC1EPNS0_7HavokAIEPN4sead4HeapE
+0x00000071012a94c8,O,000192,_ZN4ksys4phys23NavMeshQueryRequestPoolD1Ev
 0x00000071012a9588,U,002312,
 0x00000071012a9e90,U,000088,
 0x00000071012a9ee8,U,000128,
@@ -96078,10 +96078,10 @@ Address,Quality,Size,Name
 0x00000071012b4050,U,000092,
 0x00000071012b40ac,O,000088,_ZN13hkpWorldCinfoD0Ev
 0x00000071012b4104,U,000032,
-0x00000071012b4124,U,000252,ksys::qst::Step::ActLink::ctor
-0x00000071012b4220,U,000084,ksys::qst::Step::ActLink::dtor
+0x00000071012b4124,O,000252,_ZN4ksys3qst4Step7ActLinkC1ERKNS2_7InitArgEPN4sead4HeapE
+0x00000071012b4220,O,000084,_ZN4ksys3qst4Step7ActLinkD1Ev
 0x00000071012b4274,U,000256,
-0x00000071012b4374,U,000092,ksys::qst::Step::ActLink::dtorDelete
+0x00000071012b4374,O,000092,_ZN4ksys3qst4Step7ActLinkD0Ev
 0x00000071012b43d0,U,000292,
 0x00000071012b44f4,U,000340,
 0x00000071012b4648,U,000268,sinitKsysQstActorData
@@ -97053,8 +97053,8 @@ Address,Quality,Size,Name
 0x00000071012eb7a0,U,000060,
 0x00000071012eb7dc,U,000100,
 0x00000071012eb840,U,000052,
-0x00000071012eb874,U,001176,ksys::tera::Tera::ctor
-0x00000071012ebd0c,U,000176,ksys::tera::Tera::dtor
+0x00000071012eb874,m,001176,_ZN4ksys4tera4TeraC1EPN4sead4HeapEj
+0x00000071012ebd0c,O,000176,_ZN4ksys4tera4TeraD1Ev
 0x00000071012ebdbc,U,000056,
 0x00000071012ebdf4,U,000124,
 0x00000071012ebe70,U,000128,
