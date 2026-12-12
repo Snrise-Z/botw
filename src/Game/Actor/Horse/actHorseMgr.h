@@ -12,6 +12,9 @@ class HorseMgr {
 public:
     /// Removes dead horse entries and returns the number of dead horses that remain.
     s32 compactAndCountDeadHorseEntries();
+
+    /// Removes invalid entries and returns the number of registered horses that remain.
+    s32 compactAndCountRegisteredHorses();
 };
 
 }  // namespace uking::act

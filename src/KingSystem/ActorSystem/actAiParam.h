@@ -91,6 +91,17 @@ public:
         return true;
     }
 
+    /// Overload used as a callback for ActionBase::storeDynamicParamImpl: the parameter type is
+    /// fixed at compile time.
+    template <typename T, AIDefParamType Type>
+    bool setAITreeVariable(T* value, const sead::SafeString& key) const {
+        auto* variable = static_cast<T*>(getAITreeVariablePointer(key, Type, true));
+        if (!variable)
+            return false;
+        *variable = *value;
+        return true;
+    }
+
     bool load(const Actor& actor, const ParamNameTypePairs& pairs, s32 count, sead::Heap* heap);
     void* getAITreeVariablePointer(const sead::SafeString& key, AIDefParamType type,
                                    bool x = false) const;
