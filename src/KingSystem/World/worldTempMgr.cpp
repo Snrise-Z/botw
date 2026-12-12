@@ -1,8 +1,11 @@
 #include "KingSystem/World/worldTempMgr.h"
 
+#include <math/seadMathCalcCommon.h>
 #include <random/seadGlobalRandom.h>
+#include "KingSystem/System/VFR.h"
 #include "KingSystem/System/VFRValue.h"
 #include "KingSystem/World/worldDefines.h"
+#include "KingSystem/World/worldEnvMgr.h"
 #include "KingSystem/World/worldManager.h"
 #include "KingSystem/World/worldTimeMgr.h"
 
@@ -85,7 +88,12 @@ void TempMgr::reset() {
     mBloomIntensity = 1.0f;
 }
 
-TempMgr::~TempMgr() = default;
+TempMgr::~TempMgr() {
+    // Explicitly destroy the VFRValue members: the original destructor also stores the vtable
+    // pointer before destroying the base class.
+    mVFRTemperature.~VFRValue();
+    _48.~VFRValue();
+}
 
 void TempMgr::init_(sead::Heap* heap) {}
 
@@ -131,6 +139,134 @@ float TempMgr::calcRandomMoisture() {
     float max = Manager::instance()->getMoistureMax();
     float min = Manager::instance()->getMoistureMin();
     return sead::lerp(min, max, t);
+}
+
+// NON_MATCHING: the 0.5f value stored into `max_delta` is scheduled one step later than in the
+// original. Apart from that scheduling difference the code is identical.
+void TempMgr::calcType2_() {
+    Manager* manager = Manager::instance();
+
+    const int hour = manager->getTimeMgr()->getHour();
+    const Climate climate = manager->getCurrentClimate();
+
+    if (mCurrentClimate != climate) {
+        mMoisture = calcRandomMoisture();
+        mCurrentClimate = climate;
+    }
+    if (mCurrentHour != hour) {
+        mMoisture = calcRandomMoisture();
+        mCurrentHour = hour;
+    }
+
+    const WeatherType weather = manager->getWeatherMgr()->getWeather();
+
+    float moisture = mMoisture;
+    float bloom_threshold = 1.0f;
+    float bloom_intensity = 1.0f;
+    bool weather_influence_active = false;
+
+    const float weather_blend = manager->getWeatherMgr()->_24;
+    if (weather_blend >= 0.9f) {
+        switch (weather) {
+        case WeatherType::Cloudy:
+        case WeatherType::ThunderStorm:
+            moisture += manager->getEnvMgr()->mWeatherInfluences[0].AddMoisture.ref();
+            bloom_threshold = manager->getEnvMgr()->mWeatherInfluences[0].BloomThreshhold.ref();
+            bloom_intensity = manager->getEnvMgr()->mWeatherInfluences[0].BloomIntencity.ref();
+            _74 = 0.5f;
+            weather_influence_active = true;
+            break;
+        case WeatherType::Rain:
+            moisture += manager->getEnvMgr()->mWeatherInfluences[2].AddMoisture.ref();
+            _74 = 15.0f;
+            _78 = manager->getEnvMgr()->mWeatherInfluences[2].AddMoisture.ref();
+            bloom_threshold = manager->getEnvMgr()->mWeatherInfluences[2].BloomThreshhold.ref();
+            bloom_intensity = manager->getEnvMgr()->mWeatherInfluences[2].BloomIntencity.ref();
+            weather_influence_active = true;
+            break;
+        case WeatherType::HeavyRain:
+        case WeatherType::ThunderRain:
+            moisture += manager->getEnvMgr()->mWeatherInfluences[3].AddMoisture.ref();
+            _74 = 15.0f;
+            _78 = manager->getEnvMgr()->mWeatherInfluences[3].AddMoisture.ref();
+            bloom_threshold = manager->getEnvMgr()->mWeatherInfluences[3].BloomThreshhold.ref();
+            bloom_intensity = manager->getEnvMgr()->mWeatherInfluences[3].BloomIntencity.ref();
+            weather_influence_active = true;
+            break;
+        case WeatherType::Snow:
+            moisture += manager->getEnvMgr()->mWeatherInfluences[2].AddMoisture.ref();
+            _74 = 0.5f;
+            _78 = manager->getEnvMgr()->mWeatherInfluences[2].AddMoisture.ref();
+            bloom_threshold = manager->getEnvMgr()->mWeatherInfluences[2].BloomThreshhold.ref();
+            bloom_intensity = manager->getEnvMgr()->mWeatherInfluences[2].BloomIntencity.ref();
+            weather_influence_active = true;
+            break;
+        case WeatherType::HeavySnow:
+            moisture += manager->getEnvMgr()->mWeatherInfluences[3].AddMoisture.ref();
+            _74 = 0.5f;
+            _78 = manager->getEnvMgr()->mWeatherInfluences[3].AddMoisture.ref();
+            bloom_threshold = manager->getEnvMgr()->mWeatherInfluences[3].BloomThreshhold.ref();
+            bloom_intensity = manager->getEnvMgr()->mWeatherInfluences[3].BloomIntencity.ref();
+            weather_influence_active = true;
+            break;
+        case WeatherType::BlueskyRain:
+            moisture += manager->getEnvMgr()->mWeatherInfluences[1].AddMoisture.ref();
+            _74 = 15.0f;
+            _78 = manager->getEnvMgr()->mWeatherInfluences[1].AddMoisture.ref();
+            bloom_threshold = manager->getEnvMgr()->mWeatherInfluences[1].BloomThreshhold.ref();
+            bloom_intensity = manager->getEnvMgr()->mWeatherInfluences[1].BloomIntencity.ref();
+            weather_influence_active = true;
+            break;
+        default:
+            break;
+        }
+    }
+
+    if (weather_influence_active) {
+        moisture = sead::Mathf::min(100.0f, moisture);
+    } else {
+        moisture = sead::Mathf::min(100.0f, moisture);
+        if (_74 > 0.0f)
+            moisture += _78;
+
+        if (manager->getTimeMgr()->isTimeFlowingNormally()) {
+            const float delta =
+                manager->getTimeMgr()->getTimeStep() * VFR::instance()->getDeltaFrame();
+            _74 = sead::Mathf::clampMin(_74 - delta, 0.0f);
+        }
+    }
+
+    bool decremented_timer = false;
+    if (_7c != 0) {
+        _7c--;
+        decremented_timer = true;
+    }
+
+    float moisture_target = moisture;
+    if (manager->getFogType() != FogType::_0) {
+        moisture_target = sead::Mathf::min(1.0f, manager->getWindSpeed() / 10.0f) * 60.0f;
+        if (_74 > 0.0f)
+            moisture_target += _78;
+    }
+
+    float max_delta = 0.1f;
+    if (manager->getTimeMgr()->isFindDungeonActivated()) {
+        if (decremented_timer && moisture_target > 20.0f) {
+            max_delta = 0.5f;
+            moisture_target = 20.0f;
+        }
+    } else {
+        moisture_target = 7.5f;
+    }
+
+    VFR::lerp(&mHumidity, moisture_target, 0.1f, max_delta, 0.01f);
+
+    const bool moisture_influence_finished = _74 <= 0.0f;
+    const bool lerp_bloom = weather_influence_active || moisture_influence_finished;
+    if (lerp_bloom) {
+        VFR::lerp(&mBloomThreshold, bloom_threshold, 0.01f, 0.01f, 0.005f);
+        VFR::lerp(&mBloomIntensity, bloom_intensity, 0.01f, 0.01f, 0.005f);
+    }
 }
 
 void TempMgr::calcType1_() {
