@@ -24,6 +24,9 @@ public:
     /// The low 16 bits hold the id of the nav mesh data queried for the current ground.
     u32 getNavMeshInfo() const { return mNavMeshInfo; }
 
+    f32 getSearchRadius() const { return mSearchRadius; }
+    f32 getSearchRadiusScale() const { return mSearchRadiusScale; }
+
 private:
     // TODO: name the remaining fields once NavMeshCharacter is decompiled.
     u8 _0[0x1e0];                       // 0x0
@@ -34,6 +37,8 @@ private:
     u8 mState;                          // 0x294
     u8 _295[0xf];                       // 0x295
     volatile u32 mNavMeshInfo;          // 0x2a4
+    f32 mSearchRadius;                  // 0x2a8
+    f32 mSearchRadiusScale;             // 0x2ac
 };
 
 }  // namespace ksys::phys

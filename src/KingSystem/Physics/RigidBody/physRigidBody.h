@@ -60,6 +60,8 @@ struct RigidBodyCollisionMasks {
 
 class RigidBody : public sead::IDisposer, public RigidBase {
     SEAD_RTTI_BASE(RigidBody)
+    friend class RigidBodyRequestMgr;
+
 public:
     using CollisionMasks = RigidBodyCollisionMasks;
 

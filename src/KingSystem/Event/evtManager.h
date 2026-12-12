@@ -55,6 +55,9 @@ public:
 
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
 
+    /// Returns the actor that started the active event, or the actor @a actor if it is a starter.
+    act::Actor* getStarterActor(act::Actor* actor = nullptr);
+
     uking::act::ICamera* getCamera() const { return mCamera; }
     bool isCameraSuspended() const { return mCameraSuspended; }
 
