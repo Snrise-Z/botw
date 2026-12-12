@@ -1,4 +1,5 @@
 target_sources(uking PRIVATE
+  AlbumInfo.h
   uiFadeProgress.cpp
   uiFadeProgress.h
   uiLowPrioThreadMgr.cpp
