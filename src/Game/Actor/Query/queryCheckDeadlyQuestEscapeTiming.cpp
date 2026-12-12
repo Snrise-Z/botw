@@ -1,5 +1,6 @@
 #include "Game/Actor/Query/queryCheckDeadlyQuestEscapeTiming.h"
 #include <evfl/Query.h>
+#include "Game/Actor/Query/queryUtil.h"
 
 namespace uking::query {
 
@@ -8,9 +9,8 @@ CheckDeadlyQuestEscapeTiming::CheckDeadlyQuestEscapeTiming(const InitArg& arg)
 
 CheckDeadlyQuestEscapeTiming::~CheckDeadlyQuestEscapeTiming() = default;
 
-// FIXME: implement
 int CheckDeadlyQuestEscapeTiming::doQuery() {
-    return -1;
+    return hasEscapedOneHitObliteratorQuest(true);
 }
 
 void CheckDeadlyQuestEscapeTiming::loadParams(const evfl::QueryArg& arg) {}

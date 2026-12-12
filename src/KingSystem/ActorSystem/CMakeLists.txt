@@ -2,6 +2,8 @@ target_sources(uking PRIVATE
     actPreActorPool.cpp
     actPreActorPool.h
     actSchedule.h
+    actVillagerMgr.cpp
+    actVillagerMgr.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
     AS/ASList.h
