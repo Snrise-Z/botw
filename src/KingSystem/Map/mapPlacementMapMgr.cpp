@@ -72,6 +72,8 @@ PlacementMapMgr::PlacementMapMgr(MapProperties* map_props, sead::Heap* heap, Pla
         }
     }
 
+    // 0x50 static map entries (one per map square), the stage's dynamic maps, and finally
+    // 0x40 spare entries that are only used for dynamically loaded physics maps.
     _18 = 0x50;
     s32 idx = 0x50;
     for (s32 i = 0; i < map_props->isOpenWorld(); ++i, ++idx) {
@@ -111,6 +113,7 @@ PlacementMapMgr::PlacementMapMgr(MapProperties* map_props, sead::Heap* heap, Pla
 
     mFarActorMerge = new (heap) act::FarActorMerge();
 
+    // Route-point scratch buffer: 0x80 entries of 0x38 bytes.
     auto* route_points = new (heap, std::nothrow) u8[0x80 * 0x38];
     if (route_points != nullptr) {
         mMapArray._88 = 0x80;

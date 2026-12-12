@@ -7,6 +7,8 @@
 namespace ksys::map {
 
 /// Provides information about the map/stage a PlacementMap belongs to.
+/// The order of the virtual functions must not change: PlacementMapMgr and placement::getMubinPath
+/// dispatch through these fixed virtual table slots.
 class MapProperties {
 public:
     // getType must precede getMapType so the latter keeps its virtual table slot.
