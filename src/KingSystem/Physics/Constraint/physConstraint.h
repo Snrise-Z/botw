@@ -1,8 +1,11 @@
 #pragma once
 
+#include <basis/seadTypes.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
 namespace ksys::phys {
+
+class RigidBody;
 
 class Constraint {
     SEAD_RTTI_BASE(Constraint)
@@ -14,6 +17,17 @@ public:
 
     /// No-op if instance is null.
     static void destroy(Constraint* instance);
+
+    /// Return true if at least one rigid body is attached to this constraint.
+    bool hasBody() const;
+    /// Detach the rigid body at the given index (0 or 1) and reset its state.
+    void detachBody(int body_idx);
+
+    RigidBody* getBody(int body_idx) const { return mBodies[body_idx]; }
+
+private:
+    u8 _08[0x38];
+    RigidBody* mBodies[2];  // 0x40, 0x48
 };
 
 }  // namespace ksys::phys
