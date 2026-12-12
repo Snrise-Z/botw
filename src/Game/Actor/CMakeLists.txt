@@ -22,6 +22,7 @@ target_sources(uking PRIVATE
   actActorFactory.h
   actDragon.cpp
   actDragon.h
+  actObserverContactLayer.h
   actPlayerCreateMgr.cpp
   actPlayerCreateMgr.h
   actPlayerCreateTrace.cpp
