@@ -1,12 +1,20 @@
 #pragma once
 
+#include <container/seadPtrArray.h>
 #include <container/seadSafeArray.h>
 #include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
 #include <prim/seadTypedLongBitFlag.h>
 #include <thread/seadAtomic.h>
+#include <thread/seadMutex.h>
 #include <thread/seadReadWriteLock.h>
+#include "KingSystem/ActorSystem/actPreActorPool.h"
+#include "KingSystem/Effect/eftEffectModelData.h"
 #include "KingSystem/Map/mapPlacementMap.h"
+#include "KingSystem/Resource/resModelResourceTextureCache.h"
+#include "KingSystem/Resource/resModelTextureBinding.h"
+#include "KingSystem/Resource/resResDerived.h"
+#include "KingSystem/Resource/resResource.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::map {
@@ -102,15 +110,31 @@ public:
         _63 = 63,
     };
 
-    sead::TypedLongBitFlag<64, Flag, sead::Atomic<u32>> mFlags;
-    sead::TypedBitFlag<ActorFlag8, u8> mActorFlags8;
-    u8 TEMP[0x13F];
-    sead::FixedSafeString<64> mActorName;
+    sead::TypedLongBitFlag<64, Flag, sead::Atomic<u32>> mFlags;  // 0x00
+    sead::TypedBitFlag<ActorFlag8, u8> mActorFlags8;             // 0x08
+    u8 _09;                                                      // 0x09
+    u8 _0a = 0xFF;                                               // 0x0a
+    u8 mState;                                                   // 0x0b
+    u8 _0c[4];                                                   // 0x0c
+    ksys::res::Resource* mResource1 = nullptr;                   // 0x10
+    ksys::res::Resource* mResource2 = nullptr;                   // 0x18
+    ksys::res::ModelTextureBinding mTextureBinding;              // 0x20
+    ksys::res::ModelResourceTextureCache mTextureCache;          // 0x58
+    ksys::res::ResDerived mResDerived;                           // 0x88
+    u32 _d8;                                                     // 0xd8
+    u8 _dc[0x14];                                                // 0xdc
+    void* mX_f0 = nullptr;                                       // 0xf0
+    ksys::eft::EffectModelData* mEffectModel = nullptr;          // 0xf8
+    u8 _100[0x40];                                               // 0x100
+    void* mX_140 = nullptr;                                      // 0x140
+    sead::FixedSafeString<64> mActorName;                        // 0x148
 };
 KSYS_CHECK_SIZE_NX150(ActorData, 0x1A0);
 
 class PlacementActors {
 public:
+    PlacementActors(sead::Heap* heap, void* x, s32 num_objs);
+
     u32 getNumStaticObjs() const;
     Object* getStaticObj_2(s32 idx) const;
     bool sub_7100D524B4() const;
@@ -124,17 +148,40 @@ public:
     Object* allocAndInitObj(int group, PlacementMapMgr* mgr, const char* unit_config_name,
                             const MubinIter* iter, u32 idx, bool x);
     void parseLinks(Object* obj, s32 x, s32 first_idx, s32 num_objs, sead::Heap* heap);
-    void buildGenGroup(Object* obj, sead::Heap* heap);
+    bool buildGenGroup(Object* obj, sead::Heap* heap);
+    f32 getMaxTraverseDistForGenGroupRecursively(Object* obj, sead::PtrArray<Object>* objects);
+    void addAllLinkedActorsToGenGroupRecursively(Object* obj, sead::PtrArray<Object>* objects,
+                                                 sead::PtrArray<Object>* map_passive, f32 max_dist);
     void rebuildTree(sead::Heap* heap);
 
-    u8 _0[0x28 - 0x0];
+    void deleteActorData(ActorData* data);
+
+    void removeInnerData1();
+    bool removeInnerData2();
+    void clearActorDataAndObjects();
+    void checkResLoadStartedAndFailed();
+    void releaseEffectModel(ActorData* data);
+
+    virtual ~PlacementActors();
+
+    u8 _0[0x28 - sizeof(void*)];
     sead::ReadWriteLock mLock;
-    PlacementAreaMgr* mStruct1;
-    u8 _e8[0x538 - 0xe8];
-    sead::SafeArray<ActorData, 6000> mActorData;
-    u8 _261b38[0x2a8058 - 0x261b38];
-    u32 mActorDataMapSize;
-    u8 _2a805c[0x2a80d0 - 0x2a805c];
+    PlacementAreaMgr* mAreaMgr;                   // 0xe0
+    s32 mInnerDataIdx;                            // 0xe8
+    u8 _ec[4];                                    // 0xec
+    act::PreActorPool* mPreActorPool;             // 0xf0
+    u8 mX_f8[0x400];                              // 0xf8
+    sead::Mutex mMutex;                           // 0x4f8
+    sead::SafeArray<ActorData, 6000> mActorData;  // 0x538
+    u8 _261b38[0x2a8058 - 0x261b38];              // 0x261b38
+    u32 mActorDataMapSize;                        // 0x2a8058
+    u8 _2a805c[0x2a8070 - 0x2a805c];              // 0x2a805c
+    s32 mNumEffectModels;                         // 0x2a8070
+    s32 mEffectModelListOffset;                   // 0x2a8074
+    sead::Mutex mEffectModelMutex;                // 0x2a8078
+    void* _2a80b8;                                // 0x2a80b8
+    void* _2a80c0;                                // 0x2a80c0
+    void* _2a80c8;                                // 0x2a80c8
 };
 KSYS_CHECK_SIZE_NX150(PlacementActors, 0x2A80D0);
 
