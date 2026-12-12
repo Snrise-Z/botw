@@ -256,6 +256,25 @@ int getWeaponPowerSortValue(const PouchItem* item, ksys::act::InfoData* data) {
     return value;
 }
 
+template <typename IsInCategory>
+s32 countTabsInCategoryImpl(PouchItem** head, const sead::SafeArray<PouchItem*, NumTabMax>& tabs,
+                            const IsInCategory& is_in_category) {
+    if (!head)
+        return 0;
+
+    auto* first = *head;
+    for (s32 tab = 0; tab < NumTabMax; ++tab) {
+        if (tabs[tab] != first)
+            continue;
+
+        s32 count = 0;
+        while (tabs[tab + count] && is_in_category(tabs[tab + count]->getType()))
+            ++count;
+        return count;
+    }
+    return 0;
+}
+
 }  // namespace
 
 // NOLINTNEXTLINE(misc-use-internal-linkage)
@@ -4147,45 +4166,35 @@ PouchCategory PauseMenuDataMgr::getTabCategory(s32 tab) const {
 
 // NON_MATCHING: register allocation and tab search block layout differ; the logic is identical.
 s32 PauseMenuDataMgr::countTabsInCategory(PouchCategory category) const {
-    const auto count_tabs = [this](PouchCategory category, auto is_in_category) -> s32 {
-        auto* head = getItemHeadp(category);
-        if (!head)
-            return 0;
-
-        auto* first = *head;
-        for (s32 tab = 0; tab < NumTabMax; ++tab) {
-            if (mTabs[tab] != first)
-                continue;
-
-            s32 count = 0;
-            while (mTabs[tab + count] && is_in_category(mTabs[tab + count]->getType()))
-                ++count;
-            return count;
-        }
-        return 0;
-    };
-
     switch (category) {
     case PouchCategory::Sword:
-        return count_tabs(category,
-                          [](PouchItemType type) { return type == PouchItemType::Sword; });
+        return countTabsInCategoryImpl(getItemHeadp(category), mTabs, [](PouchItemType type) {
+            return type == PouchItemType::Sword;
+        });
     case PouchCategory::Bow:
-        return count_tabs(category,
-                          [](PouchItemType type) { return type <= PouchItemType::Arrow; });
+        return countTabsInCategoryImpl(getItemHeadp(category), mTabs, [](PouchItemType type) {
+            return type <= PouchItemType::Arrow;
+        });
     case PouchCategory::Shield:
-        return count_tabs(category,
-                          [](PouchItemType type) { return type == PouchItemType::Shield; });
+        return countTabsInCategoryImpl(getItemHeadp(category), mTabs, [](PouchItemType type) {
+            return type == PouchItemType::Shield;
+        });
     case PouchCategory::Armor:
-        return count_tabs(category,
-                          [](PouchItemType type) { return type <= PouchItemType::ArmorLower; });
+        return countTabsInCategoryImpl(getItemHeadp(category), mTabs, [](PouchItemType type) {
+            return type <= PouchItemType::ArmorLower;
+        });
     case PouchCategory::Material:
-        return count_tabs(category,
-                          [](PouchItemType type) { return type == PouchItemType::Material; });
+        return countTabsInCategoryImpl(getItemHeadp(category), mTabs, [](PouchItemType type) {
+            return type == PouchItemType::Material;
+        });
     case PouchCategory::Food:
-        return count_tabs(category, [](PouchItemType type) { return type == PouchItemType::Food; });
+        return countTabsInCategoryImpl(getItemHeadp(category), mTabs, [](PouchItemType type) {
+            return type == PouchItemType::Food;
+        });
     case PouchCategory::KeyItem:
-        return count_tabs(category,
-                          [](PouchItemType type) { return type == PouchItemType::KeyItem; });
+        return countTabsInCategoryImpl(getItemHeadp(category), mTabs, [](PouchItemType type) {
+            return type == PouchItemType::KeyItem;
+        });
     case PouchCategory::Invalid:
         break;
     }
