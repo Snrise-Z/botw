@@ -39,6 +39,8 @@ public:
 
     ProductReporter* getReporter() const { return mReporter; }
 
+    act::PlayerLink* getPlayerLink() const { return mPlayerLink; }
+
     bool get30() const { return _30; }
     void set30(bool arg_30) { _30 = arg_30; }
 
