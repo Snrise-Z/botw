@@ -57827,7 +57827,7 @@ Address,Quality,Size,Name
 0x00000071009c7db0,U,000008,uking::ui::SystemWindow_02PAScreen::stateBookSaveCheckReceiveMessage
 0x00000071009c7db8,U,000008,uking::ui::SystemWindow_02PAScreen::stateWaitAnimCloseReceiveMessage
 0x00000071009c7dc0,U,000272,uking::ui::SystemWindow_02PAScreen::GetRuntimeTypeInfoStatic
-0x00000071009c7ed0,U,000004,_ZN4ksys3frm5StateIN5uking2ui23SystemWindow_02PAScreenEED0Ev
+0x00000071009c7ed0,O,000004,_ZN4ksys3frm5StateIN5uking2ui23SystemWindow_02PAScreenEED0Ev
 0x00000071009c7ed4,U,000040,
 0x00000071009c7efc,U,000024,
 0x00000071009c7f14,U,000024,
@@ -59757,7 +59757,7 @@ Address,Quality,Size,Name
 0x0000007100a230ac,U,000008,uking::ui::ScreenMamoNum::waitReceiveMessage
 0x0000007100a230b4,U,000008,uking::ui::ScreenMamoNum::numCountReceiveMessage
 0x0000007100a230bc,U,000008,uking::ui::ScreenMamoNum::appearCountReceiveMessage
-0x0000007100a230c4,U,000004,_ZN4ksys3frm5StateIN5uking2ui13ScreenMamoNumEED0Ev
+0x0000007100a230c4,O,000004,_ZN4ksys3frm5StateIN5uking2ui13ScreenMamoNumEED0Ev
 0x0000007100a230c8,U,000040,
 0x0000007100a230f0,U,000024,
 0x0000007100a23108,U,000024,
@@ -60177,7 +60177,7 @@ Address,Quality,Size,Name
 0x0000007100a3ee78,U,000008,uking::ui::ScreenPauseMenu::saveReceiveMessage
 0x0000007100a3ee80,U,000008,uking::ui::ScreenPauseMenu::questReceiveMessage
 0x0000007100a3ee88,U,000008,uking::ui::ScreenPauseMenu::changeDisplayReceiveMessage
-0x0000007100a3ee90,U,000004,_ZN4ksys3frm5StateIN5uking2ui15ScreenPauseMenuEED0Ev
+0x0000007100a3ee90,O,000004,_ZN4ksys3frm5StateIN5uking2ui15ScreenPauseMenuEED0Ev
 0x0000007100a3ee94,U,000040,
 0x0000007100a3eebc,U,000024,
 0x0000007100a3eed4,U,000024,
@@ -60267,7 +60267,7 @@ Address,Quality,Size,Name
 0x0000007100a41c94,U,000008,uking::ui::ScreenRupee::addRupeeReceiveMessage
 0x0000007100a41c9c,U,000008,uking::ui::ScreenRupee::appearCountReceiveMessage
 0x0000007100a41ca4,U,000008,uking::ui::ScreenRupee::tempHiddenReceiveMessage
-0x0000007100a41cac,U,000004,_ZN4ksys3frm5StateIN5uking2ui11ScreenRupeeEED0Ev
+0x0000007100a41cac,O,000004,_ZN4ksys3frm5StateIN5uking2ui11ScreenRupeeEED0Ev
 0x0000007100a41cb0,U,000040,
 0x0000007100a41cd8,U,000024,
 0x0000007100a41cf0,U,000024,
@@ -60469,7 +60469,7 @@ Address,Quality,Size,Name
 0x0000007100a467d0,U,000092,
 0x0000007100a4682c,U,000052,sead::Delegate1R_ScreenSaveTransferWindow_runSaveDeleteJob::invoke
 0x0000007100a46860,U,000092,
-0x0000007100a468bc,U,000004,_ZN4ksys3frm5StateIN5uking2ui24ScreenSaveTransferWindowEED0Ev
+0x0000007100a468bc,O,000004,_ZN4ksys3frm5StateIN5uking2ui24ScreenSaveTransferWindowEED0Ev
 0x0000007100a468c0,U,000040,
 0x0000007100a468e8,U,000024,
 0x0000007100a46900,U,000024,
