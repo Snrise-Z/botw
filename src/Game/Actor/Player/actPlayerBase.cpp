@@ -1,1 +1,65 @@
 #include "Game/Actor/Player/actPlayerBase.h"
+
+#include "Game/Actor/actPlayerCreateMgr.h"
+#include "KingSystem/ActorSystem/actInfoData.h"
+
+namespace uking::act {
+
+void PlayerBase::switchEquipment(const sead::SafeString& slot, int frames, int x,
+                                 const uintptr_t& y) {
+    mPendingEquipChangeLock.lock();
+
+    if (slot == "Armor_Default_Upper") {
+        mPendingEquipChangeNames[(s32)CreateEquipmentSlot::ArmorUpper].copy(slot);
+        mPendingEquipChangeFrames[(s32)CreateEquipmentSlot::ArmorUpper] = -1;
+    } else if (slot == "Armor_Default_Lower") {
+        mPendingEquipChangeNames[(s32)CreateEquipmentSlot::ArmorLower].copy(slot);
+        mPendingEquipChangeFrames[(s32)CreateEquipmentSlot::ArmorLower] = -1;
+    } else if (slot == "Weapon_Default_Left") {
+        mPendingEquipChangeNames[(s32)CreateEquipmentSlot::WeaponShield].copy(slot);
+        mPendingEquipChangeFrames[(s32)CreateEquipmentSlot::WeaponShield] = 0;
+        mPendingWeaponChangeFlags[(s32)CreateEquipmentSlot::WeaponShield] = true;
+    } else if (slot == "Weapon_Default_Bow") {
+        mPendingEquipChangeNames[(s32)CreateEquipmentSlot::WeaponBow].copy(slot);
+        mPendingEquipChangeFrames[(s32)CreateEquipmentSlot::WeaponBow] = 0;
+        mPendingWeaponChangeFlags[(s32)CreateEquipmentSlot::WeaponBow] = true;
+    } else if (slot == "Weapon_Default_Right") {
+        mPendingEquipChangeNames[(s32)CreateEquipmentSlot::WeaponSword].copy(slot);
+        mPendingEquipChangeFrames[(s32)CreateEquipmentSlot::WeaponSword] = 0;
+        mPendingWeaponChangeFlags[(s32)CreateEquipmentSlot::WeaponSword] = true;
+    } else {
+        const char* profile_raw;
+        if (ksys::act::InfoData::instance()->getActorProfile(&profile_raw, slot.cstr())) {
+            sead::SafeString profile = profile_raw;
+            if (profile == "ArmorHead") {
+                mPendingEquipChangeNames[(s32)CreateEquipmentSlot::ArmorHead].copy(slot);
+                mPendingEquipChangeFrames[(s32)CreateEquipmentSlot::ArmorHead] = x;
+            } else if (profile == "ArmorUpper") {
+                mPendingEquipChangeNames[(s32)CreateEquipmentSlot::ArmorUpper].copy(slot);
+                mPendingEquipChangeFrames[(s32)CreateEquipmentSlot::ArmorUpper] = x;
+            } else if (profile == "ArmorLower") {
+                mPendingEquipChangeNames[(s32)CreateEquipmentSlot::ArmorLower].copy(slot);
+                mPendingEquipChangeFrames[(s32)CreateEquipmentSlot::ArmorLower] = x;
+            } else if (profile == "WeaponShield") {
+                mPendingEquipChangeNames[(s32)CreateEquipmentSlot::WeaponShield].copy(slot);
+                mPendingEquipChangeFrames[(s32)CreateEquipmentSlot::WeaponShield] = frames;
+                mPendingWeaponChangeFlags[(s32)CreateEquipmentSlot::WeaponShield] = true;
+                mPendingWeaponChangeValueShield = y;
+            } else if (profile == "WeaponBow") {
+                mPendingEquipChangeNames[(s32)CreateEquipmentSlot::WeaponBow].copy(slot);
+                mPendingEquipChangeFrames[(s32)CreateEquipmentSlot::WeaponBow] = frames;
+                mPendingWeaponChangeFlags[(s32)CreateEquipmentSlot::WeaponBow] = true;
+                mPendingWeaponChangeValueBow = y;
+            } else {
+                mPendingEquipChangeNames[(s32)CreateEquipmentSlot::WeaponSword].copy(slot);
+                mPendingEquipChangeFrames[(s32)CreateEquipmentSlot::WeaponSword] = frames;
+                mPendingWeaponChangeFlags[(s32)CreateEquipmentSlot::WeaponSword] = true;
+                mPendingWeaponChangeValueSword = y;
+            }
+        }
+    }
+
+    mPendingEquipChangeLock.unlock();
+}
+
+}  // namespace uking::act
