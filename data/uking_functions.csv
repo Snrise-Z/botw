@@ -92243,7 +92243,7 @@ Address,Quality,Size,Name
 0x00000071011b8d64,U,000004,xlink2::IEventCallbackELink::drawEsetDebugInformation
 0x00000071011b8d68,U,000004,xlink2::IEventCallbackELink::eventCalced
 0x00000071011b8d6c,U,000004,xlink2::ErrorCallback::errorOccurred
-0x00000071011b8d70,U,000236,ksys::eft::VfxResourceMgr::ctor
+0x00000071011b8d70,m,000236,_ZN4ksys3eft14VfxResourceMgrC1Ev
 0x00000071011b8e5c,U,000008,
 0x00000071011b8e64,U,000008,
 0x00000071011b8e6c,U,000008,
@@ -95075,9 +95075,9 @@ Address,Quality,Size,Name
 0x0000007101271c58,m,000396,_ZN4ksys3eft11VfxResource12loadResourceEPKcPNS_3res6HandleE
 0x0000007101271de4,U,000540,
 0x0000007101272000,U,000340,
-0x0000007101272154,U,000736,ksys::eft::VfxResourceMgr::loadResource
+0x0000007101272154,m,000736,_ZN4ksys3eft14VfxResourceMgr12loadResourceEPN4sead4HeapEPKcPNS_3res6HandleE
 0x0000007101272434,U,000080,
-0x0000007101272484,U,000464,ksys::eft::VfxResourceMgr::freeResource
+0x0000007101272484,m,000464,_ZN4ksys3eft14VfxResourceMgr12freeResourceEPNS0_11VfxResourceE
 0x0000007101272654,U,000072,
 0x000000710127269c,U,000072,
 0x00000071012726e4,U,000344,XXXAndRegisterEsetlistFactory

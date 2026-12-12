@@ -15,5 +15,7 @@ target_sources(uking PRIVATE
   eftSystem.h
   eftVfxResource.cpp
   eftVfxResource.h
+  eftVfxResourceMgr.cpp
+  eftVfxResourceMgr.h
   eftXLinkEffect.h
 )
