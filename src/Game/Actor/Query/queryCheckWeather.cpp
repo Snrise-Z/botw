@@ -10,10 +10,7 @@ CheckWeather::CheckWeather(const InitArg& arg) : ksys::act::ai::Query(arg) {}
 
 CheckWeather::~CheckWeather() = default;
 
-// NON_MATCHING: the compiler tail-merges the identical `return 0` paths (the missing world
-// manager, the missing weather manager and the default case) into a single block and rewrites
-// some jump table entries to reuse the weather value as the boolean argument. The logic is
-// identical.
+// NON_MATCHING: identical return blocks are tail-merged and jump-table entries are optimised.
 int CheckWeather::doQuery() {
     auto* wm = ksys::world::Manager::instance();
     if (!wm)

@@ -9,8 +9,7 @@ CheckTypeOfOwnedHorseForEvent::CheckTypeOfOwnedHorseForEvent(const InitArg& arg)
 
 CheckTypeOfOwnedHorseForEvent::~CheckTypeOfOwnedHorseForEvent() = default;
 
-// NON_MATCHING: the local holding the animal type is addressed relative to the frame pointer
-// instead of the stack pointer. The logic is identical.
+// NON_MATCHING: the animal-type local is frame-pointer-relative instead of stack-pointer-relative.
 int CheckTypeOfOwnedHorseForEvent::doQuery() {
     auto* mgr = act::HorseMgr::instance();
     if (mgr != nullptr) {

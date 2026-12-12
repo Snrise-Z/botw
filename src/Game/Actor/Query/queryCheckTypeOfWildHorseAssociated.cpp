@@ -13,9 +13,7 @@ CheckTypeOfWildHorseAssociated::CheckTypeOfWildHorseAssociated(const InitArg& ar
 
 CheckTypeOfWildHorseAssociated::~CheckTypeOfWildHorseAssociated() = default;
 
-// NON_MATCHING: the animal type is kept in a register instead of being spilled to the stack, the
-// registers used for the horse manager and the distance comparison condition differ. The logic is
-// identical.
+// NON_MATCHING: register allocation, stack spill and condition-code choice differ.
 int CheckTypeOfWildHorseAssociated::doQuery() {
     auto* mgr = act::HorseMgr::instance();
     auto& link = mgr->getRiddenHorseLink();
