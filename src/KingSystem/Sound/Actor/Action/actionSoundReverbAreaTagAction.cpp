@@ -56,16 +56,16 @@ void SoundReverbAreaTagAction::enter_(ksys::act::ai::InlineParamPack* params) {
     SoundReverbArea::setEnabled(0);
 
     SoundMgr* mgr = SoundMgr::instance();
-    if (mgr && mgr->mFxMgr) {
-        if (SoundReverbAreaMgr* area_mgr = mgr->mFxMgr->mReverbAreaMgr)
+    if (mgr && mgr->getFxMgr()) {
+        if (SoundReverbAreaMgr* area_mgr = mgr->getFxMgr()->mReverbAreaMgr)
             area_mgr->addArea(this);
     }
 }
 
 void SoundReverbAreaTagAction::leave_() {
     SoundMgr* mgr = SoundMgr::instance();
-    if (mgr && mgr->mFxMgr) {
-        if (SoundReverbAreaMgr* area_mgr = mgr->mFxMgr->mReverbAreaMgr)
+    if (mgr && mgr->getFxMgr()) {
+        if (SoundReverbAreaMgr* area_mgr = mgr->getFxMgr()->mReverbAreaMgr)
             area_mgr->removeArea(this);
     }
 }
@@ -126,8 +126,7 @@ bool SoundReverbAreaTagAction::observeActor(ksys::act::ActorLinkConstDataAccess*
         if (!area_accessor.hasProc())
             continue;
 
-        phys::CollisionInfo* collision =
-            uking::act::AreaActor::getCollisionInfoMaybe(area_accessor);
+        phys::CollisionInfo* collision = uking::act::AreaActor::getField848(area_accessor);
         if (!collision || collision->getCollidingBodies().size() == 0) {
             mAreaDistances[area_col] = 0.0f;
             continue;

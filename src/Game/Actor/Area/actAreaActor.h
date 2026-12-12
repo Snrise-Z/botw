@@ -5,15 +5,15 @@
 #include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Utils/Types.h"
 
-namespace ksys::act {
-class ActorLinkConstDataAccess;
-}
-
 namespace ksys::phys {
 class CollisionInfo;
 class ContactPointInfo;
 class RigidBody;
 }  // namespace ksys::phys
+
+namespace ksys::act {
+class ActorLinkConstDataAccess;
+}  // namespace ksys::act
 
 namespace uking::act {
 
@@ -34,10 +34,13 @@ public:
     virtual ksys::phys::ContactLayer getContactLayer() const;
     virtual void m153();
 
-    /// Returns the collision info of the actor referenced by `accessor`, or null.
+    /// Returns the collision info of the actor acquired by the accessor, or nullptr if there is
+    /// none. Used by the area observers.
     static ksys::phys::CollisionInfo*
-    getCollisionInfoMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
-    /// Returns the contact point info of the actor referenced by `accessor`, or null.
+    getField848(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+    /// Returns the contact point info of the actor acquired by the accessor, or nullptr if there
+    /// is none. Used by the area observers.
     static ksys::phys::ContactPointInfo*
     getContactPointInfoMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 

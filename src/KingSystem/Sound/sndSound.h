@@ -49,16 +49,15 @@ struct SoundMgr {
 public:
     void calc();
 
+    /// Returns the sound effects manager, stored at offset 0x50.
+    FxMgr* getFxMgr() const { return *reinterpret_cast<FxMgr* const*>(&_40[0x10]); }
+
     // 0x28
     u8 _28[0x10];
     // 0x38
     EnvSePointMgr* mEnvSePointMgr{};
     // 0x40
-    u8 _40[0x10];
-    // 0x50
-    FxMgr* mFxMgr{};
-    // 0x58
-    u8 _58[0x20];
+    u8 _40[0x38];
     // 0x78
     OcclusionMgr* mOcclusionMgr{};
     // 0x80
