@@ -4,9 +4,9 @@
 #include <math/seadMatrix.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actFarActorMerge.h"
-#include "KingSystem/Map/mapMapProperties.h"
 #include "KingSystem/Map/mapPlacementActors.h"
 #include "KingSystem/Map/mapPlacementMap.h"
+#include "KingSystem/Map/mapProperties.h"
 
 namespace ksys::map {
 
