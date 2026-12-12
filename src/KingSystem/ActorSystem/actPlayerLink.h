@@ -4,9 +4,9 @@ namespace ksys::act {
 
 class ActorLinkConstDataAccess;
 
-/// Interface used to access the player actor from systems that must not depend on the player classes.
-/// The concrete implementation is provided by the player actor; only the virtuals used by other
-/// subsystems are named here, the remaining ones are unknown for now.
+/// Interface used to access the player actor from systems that must not depend on the player
+/// classes. The concrete implementation is provided by the player actor; only the virtuals used by
+/// other subsystems are named here, the remaining ones are unknown for now.
 class PlayerLink {
 public:
     virtual bool getActorViaAccessor(ActorLinkConstDataAccess* accessor);

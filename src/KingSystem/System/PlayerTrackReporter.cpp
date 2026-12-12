@@ -39,6 +39,9 @@ void PlayerTrackReporter::init(sead::Heap* heap) {
     mStart = 0;
 }
 
+// NON_MATCHING: only register allocation differs from the original (mLength/block pointer live in
+// different registers and the allocator rematerialises the 0x2f record index); the instruction
+// sequences and the function size are identical.
 void PlayerTrackReporter::setPosTrackEnd() {
     mFrameCounter++;
     if (mFrameCounter != 2)
@@ -52,8 +55,7 @@ void PlayerTrackReporter::setPosTrackEnd() {
     if (mLength == 0)
         return;
 
-    auto* play_report_mgr = PlayReportMgr::instance();
-    auto* player_link = play_report_mgr->getPlayerLink();
+    auto* player_link = PlayReportMgr::instance()->getPlayerLink();
     if (!player_link)
         return;
 
@@ -61,10 +63,7 @@ void PlayerTrackReporter::setPosTrackEnd() {
     player_link->getActorViaAccessor(&accessor);
 
     const sead::Matrix34f& mtx = accessor.getActorMtx();
-    sead::Vector2i pos;
-    pos.x = s32(mtx.m[0][3]);
-    pos.y = s32(mtx.m[2][3]);
-    u32 status = uking::convertPositionToInt(pos);
+    u32 status = uking::convertPositionToInt({s32(mtx.m[0][3]), s32(mtx.m[2][3])});
 
     if (StageInfo::getCurrentMapType() == "MainField")
         status |= 0x80000000;
@@ -87,13 +86,13 @@ void PlayerTrackReporter::setPosTrackEnd() {
         mPendingLoad = false;
     }
 
-    auto* reporter = play_report_mgr->getReporter();
-
     Block* block;
     if (mLength < 1) {
         block = mBuffer;
     } else {
-        s32 index = mLength + mStart - 1;
+        // The index is computed with wrap-around semantics; the unsigned arithmetic also prevents
+        // the compiler from reassociating the subtraction with the bounds check.
+        s32 index = s32(u32(mStart) + u32(mLength) - 1);
         if (index >= mCapacity)
             index -= mCapacity;
         block = &mBuffer[index];
@@ -122,21 +121,23 @@ void PlayerTrackReporter::setPosTrackEnd() {
     }
 
     Record* record;
+    bool is_new_record;
     if (block->mPosCount == 300) {
         block->mRecordIndex = block->mRecordIndex + 1;
         record = &block->mRecords[block->mRecordIndex];
         block->mPosCount = 0;
-        record->mPlayTime = reporter->getPlayTime();
-        record->mAllPlayTime = reporter->getAllPlayTime();
+        is_new_record = true;
     } else {
         record = &block->mRecords[block->mRecordIndex];
-        if (block->mPosCount == 0 && block->mRecordIndex == 0) {
-            record->mPlayTime = reporter->getPlayTime();
-            record->mAllPlayTime = reporter->getAllPlayTime();
-        }
+        is_new_record = block->mPosCount == 0 && block->mRecordIndex == 0;
     }
 
-    if (reporter->getPlayTime() <= 9) {
+    if (is_new_record) {
+        record->mPlayTime = PlayReportMgr::instance()->getReporter()->getPlayTime();
+        record->mAllPlayTime = PlayReportMgr::instance()->getReporter()->getAllPlayTime();
+    }
+
+    if (PlayReportMgr::instance()->getReporter()->getPlayTime() <= 9) {
         if (!mShortPlayTime) {
             status = 0xfbffdfff;
             mShortPlayTime = true;
@@ -147,12 +148,15 @@ void PlayerTrackReporter::setPosTrackEnd() {
 
     record->mPosIndices[block->mPosCount++] = status;
 
-    gdt::Manager::instance()->setS32(
-        block->mBlockNumber, reporter->getGameDataHandle(PlayReportKey::PosTrackEndPointBlockNumber));
-    gdt::Manager::instance()->setS32(
-        block->mRecordIndex, reporter->getGameDataHandle(PlayReportKey::PosTrackEndPointRecordIndex));
-    gdt::Manager::instance()->setS32(
-        block->mPosCount, reporter->getGameDataHandle(PlayReportKey::PosTrackEndPointPosIndex));
+    gdt::Manager::instance()->setS32(block->mBlockNumber,
+                                     PlayReportMgr::instance()->getReporter()->getGameDataHandle(
+                                         PlayReportKey::PosTrackEndPointBlockNumber));
+    gdt::Manager::instance()->setS32(block->mRecordIndex,
+                                     PlayReportMgr::instance()->getReporter()->getGameDataHandle(
+                                         PlayReportKey::PosTrackEndPointRecordIndex));
+    gdt::Manager::instance()->setS32(block->mPosCount,
+                                     PlayReportMgr::instance()->getReporter()->getGameDataHandle(
+                                         PlayReportKey::PosTrackEndPointPosIndex));
 }
 
 }  // namespace ksys
