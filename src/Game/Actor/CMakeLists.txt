@@ -34,4 +34,6 @@ target_sources(uking PRIVATE
   actPlayerTrashCreateMgr.h
   actWeapon.cpp
   actWeapon.h
+  actWildHorseMgr.cpp
+  actWildHorseMgr.h
 )
