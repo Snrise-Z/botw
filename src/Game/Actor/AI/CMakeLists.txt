@@ -1299,6 +1299,9 @@ target_sources(uking PRIVATE
   aiMessageReceiveCheckEveryFrame.cpp
   aiMessageReceiveCheckEveryFrame.h
   aiMessageReceiverBallOperateMaybe.h
+  aiMessageReceiverBroadCast.h
+  aiMessageReceiverHorseRideMoveToFail.h
+  aiMessageReceiverHorseRideMoveToFinish.h
   aiMetalObjectBuried.cpp
   aiMetalObjectBuried.h
   aiMetalObjectFixed.cpp
@@ -2422,6 +2425,8 @@ target_sources(uking PRIVATE
   aiZoraHeroWarp2Player.h
   behaviorCreateEaselBase.cpp
   behaviorCreateEaselBase.h
+  behaviorNeckRotateToPlayerAndNPC.cpp
+  behaviorNeckRotateToPlayerAndNPC.h
   behaviorPlayerParasailAltitude.cpp
   behaviorPlayerParasailAltitude.h
   behaviorSendControlFireMessage.cpp

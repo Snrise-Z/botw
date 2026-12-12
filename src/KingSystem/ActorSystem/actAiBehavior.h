@@ -34,6 +34,8 @@ public:
 
     bool getBool(const bool** value, const sead::SafeString& key) const;
     bool getString(sead::SafeString* value, const sead::SafeString& key) const;
+    bool getS32(const s32** value, const sead::SafeString& key) const;
+    bool getF32(const f32** value, const sead::SafeString& key) const;
     bool getVec3Static(const sead::Vector3f** value, const sead::SafeString& key) const;
 
     /// Registers this behavior in the given lists, updating its pending state.
