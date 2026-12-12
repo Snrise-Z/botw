@@ -1,10 +1,11 @@
 target_sources(uking PRIVATE
+    AS/asAnimSequence.cpp
+    AS/asAnimSequence.h
     AS/ASList.h
     AS/ASList.cpp
-    
+    AS/asSequence.h
     Attention/actAttention.cpp
     Attention/actAttention.h
-
     Awareness/actAwareness.cpp
     Awareness/actAwareness.h
     Awareness/actAwarenessDefs.cpp
@@ -13,13 +14,10 @@ target_sources(uking PRIVATE
     Awareness/actAwarenessInstance.h
     Awareness/actAwarenessMiscUtils.cpp
     Awareness/actAwarenessMiscUtils.h
-
-
     Profiles/actRopeBase.cpp
     Profiles/actRopeBase.h
     Profiles/actWeaponBase.cpp
     Profiles/actWeaponBase.h
-
     actActor.cpp
     actActor.h
     actActorCaptureMgr.cpp
@@ -112,8 +110,9 @@ target_sources(uking PRIVATE
     actPhysicsUserTag.cpp
     actPhysicsUserTag.h
     actPlayerLink.h
+    actPreActorPool.cpp
+    actPreActorPool.h
     actTag.h
-
     actionDummyAction.cpp
     actionDummyAction.h
     aiDemoRootAI.cpp
@@ -134,10 +133,8 @@ target_sources(uking PRIVATE
     aiForkAI.h
     aiRootAi.cpp
     aiRootAi.h
-
     behaviorDummyBehavior.cpp
     behaviorDummyBehavior.h
-
     queryCheckEventCancel.cpp
     queryCheckEventCancel.h
     queryCheckJustBeforeEventCancel.cpp
