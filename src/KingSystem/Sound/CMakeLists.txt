@@ -1,6 +1,7 @@
 add_subdirectory(Actor)
 
 target_sources(uking PRIVATE
+  sndBgm.cpp
   sndBgm.h
   sndEnvSeEmitPoint.h
   sndEnvSePointMgr.h
@@ -16,6 +17,10 @@ target_sources(uking PRIVATE
   sndResourceManager.h
   sndSound.cpp
   sndSound.h
+  sndSoundCalcThread.cpp
+  sndSoundCalcThread.h
+  sndSoundDucking.cpp
+  sndSoundDucking.h
   sndSoundReverbArea.cpp
   sndSoundReverbArea.h
   sndSoundReverbAreaMgr.h
