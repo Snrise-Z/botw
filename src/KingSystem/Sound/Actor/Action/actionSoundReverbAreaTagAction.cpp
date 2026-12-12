@@ -10,6 +10,7 @@
 
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Utils/seadCapsule.h"
 #include "KingSystem/Utils/seadRendering.h"
 
 namespace ksys::snd {
