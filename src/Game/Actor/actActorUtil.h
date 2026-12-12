@@ -4,7 +4,8 @@
 
 namespace ksys::act {
 class Actor;
-}
+class ActorLinkConstDataAccess;
+}  // namespace ksys::act
 
 namespace ksys::phys {
 class NavMeshCharacter;
@@ -15,6 +16,11 @@ namespace uking::act {
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
+/// Reactions the target actor of an enemy's "view" AI can currently be showing.
+bool isEnemyShownNoise(const ksys::act::ActorLinkConstDataAccess& accessor);
+bool isEnemyShownHappy(const ksys::act::ActorLinkConstDataAccess& accessor);
+bool isEnemyShownSit(const ksys::act::ActorLinkConstDataAccess& accessor);
+
 /// @return the position of the actor's ground contact with the given index, or nullptr.
 sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
 
@@ -22,6 +28,10 @@ sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
 /// The hit position is written to @a hit_pos when it is not null.
 bool checkNavMeshLineOfSightFromPos(sead::Vector3f* hit_pos, ksys::phys::NavMeshCharacter* nav_mesh,
                                     const sead::Vector3f& pos, f32 length, f32 angle);
+
+/// Returns whether the current weather is rain, snow or a thunderstorm.
+/// @param include_snow whether snowing should count as bad weather too.
+bool callIsRainingOrSnowingOrThunderStorm(bool include_snow);
 
 }  // namespace uking::act
 

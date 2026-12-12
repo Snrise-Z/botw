@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiRemainsRoot.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+
 namespace uking::ai {
 
 RemainsRoot::RemainsRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -21,6 +24,16 @@ void RemainsRoot::leave_() {
 void RemainsRoot::loadParams_() {
     getStaticParam(&mRemainsTypeID_s, "RemainsTypeID");
     getStaticParam(&mIsAllowRotAxisX_s, "IsAllowRotAxisX");
+}
+
+void RemainsRoot::updateChildAction(bool) {
+    changeToNormalAction();
+}
+
+void RemainsRoot::changeToNormalAction() {
+    if (auto* body = mActor->getMainBody())
+        body->setContactNone();
+    changeChild("通常行動");
 }
 
 }  // namespace uking::ai
