@@ -6,7 +6,7 @@
 
 namespace ksys {
 
-class AutoGenFrameworkB : public sead::hostio::Node {
+class AutoGenFrameworkB final : public sead::hostio::Node {
     SEAD_SINGLETON_DISPOSER(AutoGenFrameworkB)
 
 public:
