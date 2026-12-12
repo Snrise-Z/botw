@@ -8,10 +8,7 @@ IsAwakened::IsAwakened(const InitArg& arg) : ksys::act::ai::Query(arg) {}
 
 IsAwakened::~IsAwakened() = default;
 
-// NON_MATCHING: codegen only — the cast preamble is identical; clang folds the final flag test
-// into a bit-extraction that produces the result directly, whereas the original keeps a
-// conditional branch into separate true/false return blocks. The tested flag and the result are
-// the same.
+// NON_MATCHING: codegen only; the flag bit is extracted into the result instead of branched.
 int IsAwakened::doQuery() {
     auto* npc = sead::DynamicCast<act::NPC>(mActor);
     if (!npc)

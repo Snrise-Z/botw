@@ -9,9 +9,7 @@ IsEquippedWithLowerBody::IsEquippedWithLowerBody(const InitArg& arg) : ksys::act
 
 IsEquippedWithLowerBody::~IsEquippedWithLowerBody() = default;
 
-// NON_MATCHING: codegen only — clang folds the final flag test into a bit-extraction that
-// produces the result directly, whereas the original keeps a conditional branch into separate
-// true/false return blocks. The tested flag and the result are the same.
+// NON_MATCHING: codegen only; the flag bit is extracted into the result instead of branched.
 int IsEquippedWithLowerBody::doQuery() {
     auto* info = act::PlayerInfo::instance();
     if (!info)
