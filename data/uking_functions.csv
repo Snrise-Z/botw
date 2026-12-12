@@ -89276,8 +89276,8 @@ Address,Quality,Size,Name
 0x00000071010b9728,U,000092,
 0x00000071010b9784,U,000052,sead::Delegate1R_ModelPicker_updateHighlight::invoke
 0x00000071010b97b8,U,000092,
-0x00000071010b9814,U,000140,ksys::MoviePlayer::SingletonDisposer_::dtor
-0x00000071010b98a0,U,000148,ksys::MoviePlayer::SingletonDisposer_::dtorDelete
+0x00000071010b9814,m,000140,_ZN4ksys11MoviePlayer18SingletonDisposer_D1Ev
+0x00000071010b98a0,m,000148,_ZN4ksys11MoviePlayer18SingletonDisposer_D0Ev
 0x00000071010b9934,U,000212,ksys::MoviePlayer::createInstance
 0x00000071010b9a08,U,000004,ksys::MoviePlayer::init
 0x00000071010b9a0c,U,000504,MoviePlayer::__auto2
