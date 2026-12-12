@@ -14,6 +14,7 @@ class Actor;
 
 namespace ksys::snd {
 
+class FxMgr;
 class OcclusionMgr;
 
 class SoundResource {
@@ -51,7 +52,11 @@ public:
     // 0x38
     EnvSePointMgr* mEnvSePointMgr{};
     // 0x40
-    u8 _40[0x38];
+    u8 _40[0x10];
+    // 0x50
+    FxMgr* mFxMgr{};
+    // 0x58
+    u8 _58[0x20];
     // 0x78
     OcclusionMgr* mOcclusionMgr{};
     // 0x80
