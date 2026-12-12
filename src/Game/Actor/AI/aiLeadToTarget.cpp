@@ -56,8 +56,8 @@ void LeadToTarget::changeToStandbyChild() {
 }
 
 // NON_MATCHING: clang places the local temporaries and basic blocks at different offsets than the
-// original did and picks the equivalent branch conditions for the floating point comparisons; the
-// function itself has the same size and logic.
+// original and emits the equivalent floating point condition encodings (e.g. b.gt instead of b.hi
+// for the timer comparison); those two forms only differ for NaN inputs.
 void LeadToTarget::calc_() {
     if (isCurrentChild("待機")) {
         if (ksys::phys::NavMeshCharacter* navmesh = getActor()->m45()) {
@@ -127,8 +127,8 @@ void LeadToTarget::calc_() {
             if (dist2 <= mSuccessRadiusSq) {
                 mTimer.previous_value = mTimer.value = *mWaitFramesAfterArrive_s;
                 mWaitFlag = true;
+                changeToStandbyChild();
             }
-            changeToStandbyChild();
         } else {
             bool should_standby = true;
             if (*mDontWaitIfLeaderIsAhead_s) {
