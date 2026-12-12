@@ -3,6 +3,9 @@ target_sources(uking PRIVATE
   evtActorBinding.h
   evtActorBindings.cpp
   evtActorBindings.h
+  evtActorBase.h
+  evtActorFactory.h
+  evtActor.h
   evtActorManager.cpp
   evtActorManager.h
   evtBaseProcLinkForEvent.cpp
