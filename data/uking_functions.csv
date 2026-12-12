@@ -74259,11 +74259,11 @@ Address,Quality,Size,Name
 0x0000007100d4736c,U,000392,ksys::map::PlacementMapMgr::parseRoute
 0x0000007100d474f4,U,000172,PlacementMapMgr::postPlaceActorsRouteStuff
 0x0000007100d475a0,U,000172,ksys::map::PlacementMapMgr::routeStuff
-0x0000007100d4764c,U,000480,ksys::map::Placement18::ctor
-0x0000007100d4782c,U,000860,ksys::map::Placement18::dtor
-0x0000007100d47b88,U,000876,ksys::map::Placement18::parseRail
+0x0000007100d4764c,O,000480,_ZN4ksys3map11Placement18C1EPN4sead4HeapE
+0x0000007100d4782c,m,000860,_ZN4ksys3map11Placement18D1Ev
+0x0000007100d47b88,m,000876,_ZN4ksys3map11Placement189parseRailEPNS0_15PlacementActorsEjRKN4sead14SafeStringBaseIcEERNS0_9MubinIterEPNS4_4HeapE
 0x0000007100d47ef4,U,000320,Placement18::x
-0x0000007100d48034,U,000004,ksys::map::Placement18::nullsub_3771
+0x0000007100d48034,O,000004,_ZN4ksys3map11Placement1812nullsub_3771Ev
 0x0000007100d48038,U,000540,Placement18::x_0
 0x0000007100d48254,U,001264,
 0x0000007100d48744,U,000004,
