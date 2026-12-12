@@ -30,6 +30,12 @@ sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
 bool checkNavMeshLineOfSightFromPos(sead::Vector3f* hit_pos, ksys::phys::NavMeshCharacter* nav_mesh,
                                     const sead::Vector3f& pos, f32 length, f32 angle);
 
+/// Checks whether there is a clear line of sight from @a pos on the nav mesh of @a nav_mesh.
+/// The hit position is written to @a hit_pos when it is not null.
+bool checkNavMeshLineOfSightForCharacterMaybe(sead::Vector3f* hit_pos,
+                                              ksys::phys::NavMeshCharacter* nav_mesh,
+                                              const sead::Vector3f& pos, f32 length);
+
 /// @return whether @a pos lies within the horizontal cone in front of @a mtx with the given
 /// half-angle.
 bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix34f& mtx,
