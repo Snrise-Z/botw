@@ -15,8 +15,8 @@ SEAD_SINGLETON_DISPOSER_IMPL(RuneMgr)
 RuneMgr::RemoteBombSlotsMaybe::RemoteBombSlotsMaybe()
     : mTransceiver(*this), mBombRegisterSender(&mTransceiver), mDetonateSender(&mTransceiver) {}
 
-// NON_MATCHING: the trivial base MessageSender destructor for mBombRegisterSender is not
-// re-emitted, so one vptr store is missing (codegen difference only).
+// NON_MATCHING: the MessageSender members' destructors are emitted as out-of-line calls instead
+// of having their vptr stores inlined, so the block layout differs (codegen difference only).
 RuneMgr::RemoteBombSlotsMaybe::~RemoteBombSlotsMaybe() = default;
 
 // NON_MATCHING: the per-slot lookup blocks are scheduled differently; logic is identical.
