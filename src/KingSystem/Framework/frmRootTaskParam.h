@@ -14,7 +14,7 @@ struct RootTaskParam : public sead::TaskParameter {
 public:
     using ThreadIdArray = sead::FixedObjArray<u32, 4>;
 
-    RootTaskParam() = default;
+    RootTaskParam();
 
     bool _8 = true;
     bool _9 = false;

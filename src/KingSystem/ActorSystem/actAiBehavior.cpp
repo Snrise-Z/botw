@@ -8,7 +8,22 @@
 namespace ksys::act::ai {
 
 Behavior::Behavior(const InitArg& arg)
-    : mActor(arg.actor), mDefIdx(static_cast<u16>(arg.def_idx)) {}
+    : mActor(arg.actor), mDefIdx(static_cast<s16>(arg.def_idx)) {}
+
+bool Behavior::getBool(const bool** value, const sead::SafeString& key) const {
+    auto* prog = mActor->getParam()->getRes().mAIProgram;
+    return prog->getSInstParam(value, prog->getBehaviors()[mDefIdx], key);
+}
+
+bool Behavior::getString(sead::SafeString* value, const sead::SafeString& key) const {
+    auto* prog = mActor->getParam()->getRes().mAIProgram;
+    return prog->getSInstParam(value, prog->getBehaviors()[mDefIdx], key);
+}
+
+bool Behavior::getVec3Static(const sead::Vector3f** value, const sead::SafeString& key) const {
+    auto* prog = mActor->getParam()->getRes().mAIProgram;
+    return prog->getSInstParam(value, prog->getBehaviors()[mDefIdx], key);
+}
 
 Behaviors::Behaviors() = default;
 

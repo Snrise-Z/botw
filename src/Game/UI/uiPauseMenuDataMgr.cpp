@@ -2502,6 +2502,33 @@ ItemUse getItemUse(const sead::SafeString& name) {
     return ItemUse::Item;
 }
 
+// NON_MATCHING: register allocation and stack frame layout differ (the compiler uses a smaller
+// frame and keeps the item pointers in different callee-saved registers); the logic is identical.
+s32 PauseMenuDataMgr::removeItemsNotInInventory(bool) {
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    if (getItems().isEmpty())
+        return -1;
+
+    PouchItem* to_destroy = nullptr;
+    for (auto* item = getItems().front(); item;) {
+        if (to_destroy)
+            destroyAndRecycleItem(mItemLists, to_destroy);
+        to_destroy = item->isInInventory() ? nullptr : item;
+        item = getItems().next(item);
+    }
+    if (to_destroy)
+        destroyAndRecycleItem(mItemLists, to_destroy);
+
+    mLastAddedItemTab = -1;
+    mLastAddedItemSlot = -1;
+    mLastAddedItem = nullptr;
+    updateInventoryInfo(getItems());
+    updateListHeads();
+    saveToGameData(getItems());
+    return 0;
+}
+
 void PauseMenuDataMgr::sortItems(PouchCategory category, bool do_not_save) {
     const auto lock = sead::makeScopedLock(mCritSection);
     auto& items = getItems();
@@ -3046,6 +3073,129 @@ int PauseMenuDataMgr::countItemsWithCategoryByType(PouchCategory category) const
     return 0;
 }
 
+// NON_MATCHING: the tab-type switch is lowered with a different basic block layout and the
+// compiler keeps the object pointer in a different register; the logic is identical.
+PouchItem* PauseMenuDataMgr::getItemAtTabSlot(s32 tab, s32 slot) {
+    if (tab > 0x31)
+        return nullptr;
+
+    auto* item = mTabs[tab];
+    if (!item)
+        return nullptr;
+
+    const auto& list = getItems();
+    s32 count = 0;
+    if (!list.isEmpty()) {
+        PouchItemType max_type = item->getType();
+        if (max_type == PouchItemType::Bow)
+            max_type = PouchItemType::Arrow;
+        else if (isPouchItemArmor(max_type))
+            max_type = PouchItemType::ArmorLower;
+
+        switch (max_type) {
+        case PouchItemType::Sword:
+        case PouchItemType::Shield:
+        case PouchItemType::Material:
+        case PouchItemType::Food:
+        case PouchItemType::KeyItem: {
+            for (auto* it = item; it;) {
+                if (it->getType() != max_type)
+                    break;
+                it = list.next(it);
+                if (++count >= 20)
+                    break;
+            }
+            break;
+        }
+        case PouchItemType::Arrow:
+        case PouchItemType::ArmorLower: {
+            for (auto* it = item; it;) {
+                if (it->getType() > max_type)
+                    break;
+                it = list.next(it);
+                if (++count >= 20)
+                    break;
+            }
+            break;
+        }
+        default:
+            break;
+        }
+    }
+
+    if (count <= slot)
+        return nullptr;
+    if (!item)
+        return nullptr;
+
+    for (s32 i = 0; i < slot; ++i)
+        item = list.next(item);
+    return item;
+}
+
+// NON_MATCHING: differs only in the code generated for the inlined getItemAtTabSlot body (basic
+// block ordering and register allocation); the logic is identical.
+const sead::SafeString* PauseMenuDataMgr::getItemNameAtTabSlot(s32 tab, s32 slot) {
+    auto* item = getItemAtTabSlot(tab, slot);
+    return item ? &item->getName() : nullptr;
+}
+
+// NON_MATCHING: differs only in the code generated for the inlined getItemAtTabSlot body (basic
+// block ordering and register allocation); the logic is identical.
+bool PauseMenuDataMgr::isItemAtTabSlotInInventory(s32 tab, s32 slot) {
+    auto* item = getItemAtTabSlot(tab, slot);
+    return item && item->isInInventory();
+}
+
+// NON_MATCHING: differs only in the code generated for the inlined getItemAtTabSlot body (basic
+// block ordering and register allocation); the logic is identical.
+bool PauseMenuDataMgr::isItemAtTabSlotEquipped(s32 tab, s32 slot) {
+    auto* item = getItemAtTabSlot(tab, slot);
+    return item && item->isEquipped();
+}
+
+// NON_MATCHING: differs only in the code generated for the inlined getItemAtTabSlot body (basic
+// block ordering and register allocation); the logic is identical.
+s32 PauseMenuDataMgr::getItemCountAtTabSlot(s32 tab, s32 slot) {
+    auto* item = getItemAtTabSlot(tab, slot);
+    if (!item)
+        return 0;
+
+    auto* info = ksys::act::InfoData::instance();
+    if (info->hasTag(item->getName().cstr(), ksys::act::tags::CanStack))
+        return item->getCount();
+    return 1;
+}
+
+// NON_MATCHING: differs only in the code generated for the inlined getItemAtTabSlot body
+// (register allocation and basic block layout); the logic is identical.
+const sead::SafeString* PauseMenuDataMgr::equipItemAtTabSlot(s32 tab, s32 slot) {
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    auto* item = getItemAtTabSlot(tab, slot);
+    if (item && item->isInInventory())
+        autoEquip(item, mItemLists.list1);
+
+    return &sead::SafeString::cEmptyString;
+}
+
+// NON_MATCHING: differs only in the code generated for the inlined getItemAtTabSlot body
+// (register allocation and basic block layout); the logic is identical.
+const sead::SafeString* PauseMenuDataMgr::unequipItemAtTabSlot(s32 tab, s32 slot) {
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    auto* item = getItemAtTabSlot(tab, slot);
+    if (!item || !item->isInInventory())
+        return nullptr;
+
+    item->mEquipped = false;
+    saveToGameData(mItemLists.list1);
+
+    if (item->getType() != PouchItemType::Arrow && item->getType() != PouchItemType::KeyItem)
+        return &sValues.default_equipment_names(s32(item->getType()));
+    return nullptr;
+}
+
 const PouchItem* PauseMenuDataMgr::getItemByIndex(PouchItemType type, int index) const {
     const auto& list = getItems();
     PouchItem* item = nullptr;
@@ -3430,6 +3580,17 @@ void PauseMenuDataMgr::unequip(PouchItem* item) {
 bool PauseMenuDataMgr::useItemFromRecipeAndSave(void* unk, int multiplier, PouchItem* item) {
     auto lock = sead::makeScopedLock(mCritSection);
     useItemFromRecipe(&mItemLists, unk, multiplier, item);
+    saveToGameData(getItems());
+    return true;
+}
+
+bool PauseMenuDataMgr::useRecipeMaterialsOfItem(const sead::SafeString& name, int multiplier,
+                                                PouchItem* item) {
+    ksys::act::InfoData::RecipeInfo::Item materials[3];
+    loadRecipeMaterials(materials, name);
+
+    auto lock = sead::makeScopedLock(mCritSection);
+    useItemFromRecipe(&mItemLists, materials, multiplier, item);
     saveToGameData(getItems());
     return true;
 }
