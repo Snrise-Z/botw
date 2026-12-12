@@ -38,7 +38,6 @@ target_sources(uking PRIVATE
     Patrol.cpp
     Patrol.h
     PlayerTrackReporter.cpp
-    PlayerTrackReporter.h
     PlayReport.cpp
     PlayReportMgr.cpp
     PlayReportMgr.h

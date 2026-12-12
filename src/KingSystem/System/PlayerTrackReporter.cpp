@@ -1,4 +1,3 @@
-#include "KingSystem/System/PlayerTrackReporter.h"
 
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
