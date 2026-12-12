@@ -3,7 +3,7 @@
 #include <prim/seadRuntimeTypeInfo.h>
 
 #include "KingSystem/Utils/Types.h"
-#include "KingSystem/Utils/seadDebugMenuSkin.h"
+#include "KingSystem/Utils/seadDebugMenuSkinDefault.h"
 
 namespace ksys::frm {
 

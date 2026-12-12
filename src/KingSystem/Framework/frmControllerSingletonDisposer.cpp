@@ -2,8 +2,8 @@
 
 namespace ksys::frm {
 
-// Not using SEAD_SINGLETON_DISPOSER_IMPL here because the rest of Controller::createInstance is
-// not decompiled yet; this only provides the disposer implementation required by the singleton.
+// Controller's singleton disposer lives in its own translation unit because the rest of
+// Controller (createInstance, the destructor, ...) has not been decompiled yet.
 Controller::SingletonDisposer_::~SingletonDisposer_() {
     if (this == sStaticDisposer) {
         sStaticDisposer = nullptr;
