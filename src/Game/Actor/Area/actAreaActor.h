@@ -26,9 +26,12 @@ public:
     // Slot 64: overrides the base virtual that actActor.h currently calls Actor::initMaybe.
     void initMaybe() override;
 
+    /// Returns the rigid body that is used for the area's collision.
+    ksys::phys::RigidBody* getColBody();
+
     // New virtuals, in vtable order (slots 148-153).
     virtual void notifyAreaColLinkedActors();
-    virtual void setUpColBody();
+    virtual void setUpColBody(ksys::phys::RigidBody* body);
     virtual void setUpMaterialMask();
     virtual void setUpContactLayers();
     virtual ksys::phys::ContactLayer getContactLayer() const;
@@ -56,7 +59,8 @@ protected:
     /* 0x889 */ u8 _889 = 0x04;
     /* 0x88a */ u8 _88a = 0x02;
     /* 0x88b */ u8 _88b = 0x00;
-    /* 0x88c */ u8 _88c = 0;
+    /// Set once the sensor receiver and contact layers have been configured.
+    /* 0x88c */ u8 mContactLayersEnabled = 0;
     /* 0x88d */ u8 _88d = 0;
 };
 KSYS_CHECK_SIZE_NX150(AreaActor, 0x890);
