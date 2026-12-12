@@ -22,6 +22,9 @@ class ActorFactory;
 void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* event_name,
                             sead::BufferedSafeString* flow_path);
 
+/// Builds the resource path of the event flow for the active event.
+void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* flow_path);
+
 // TODO
 class Manager {
     SEAD_SINGLETON_DISPOSER(Manager)
@@ -48,6 +51,9 @@ public:
     // TODO: guessed name for the auto-named EventMgr::__auto4 (0x7100db19dc); decompilers should
     // pick the canonical name.
     bool isRunning() const;
+
+    /// Writes the name of the active event flow and its entry point, if any.
+    bool getActiveEventName(const char** name, const char** entry_point, act::Actor* actor);
 
     sead::Heap* getEventHeap() const { return mEventHeap; }
 

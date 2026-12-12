@@ -17,6 +17,10 @@ namespace ksys::evt {
 class ActorBinding;
 class EventResource;
 
+/// Event flow resource.
+///
+/// Unlike Event, EventFlow is not polymorphic, but its event name and entry point name live at
+/// the same offsets as EventFlowBase's members.
 // TODO
 class EventFlow {
 public:
@@ -43,6 +47,9 @@ public:
     /// Prepares the actor proc links used by the event flow.
     void x_1();
 
+    const sead::FixedSafeString<64>& getEventName() const { return mName; }
+    const sead::FixedSafeString<128>& getEntryPointName() const { return mEntryPointName; }
+
 private:
     /// A link to an actor used by the event flow, plus its (pending) creation handle.
     struct ProcLink {
@@ -52,21 +59,21 @@ private:
         bool active;                 // 0x28
     };
 
-    EventResource* mResource;                // 0x00
-    u32 mState;                              // 0x08
-    u32 mCounter;                            // 0x0c
-    sead::FixedSafeString<64> mName;         // 0x10
-    sead::FixedSafeString<128> mEntryPoint;  // 0x68
-    sead::Heap* mHeap;                       // 0x100
-    al::ByamlIter mEventInfo;                // 0x108
-    s32 mIndex;                              // 0x118
-    s32 mRefCount;                           // 0x11c
-    bool mFlag;                              // 0x120
-    u32 : 32;                                // 0x124 (padding)
-    s32 mNumProcs;                           // 0x128
-    ProcLink* mProcs;                        // 0x130
-    sead::Vector2f _138;                     // 0x138
-    sead::Vector2f _140;                     // 0x140
+    EventResource* mResource;                    // 0x00
+    u32 mState;                                  // 0x08
+    u32 mCounter;                                // 0x0c
+    sead::FixedSafeString<64> mName;             // 0x10
+    sead::FixedSafeString<128> mEntryPointName;  // 0x68
+    sead::Heap* mHeap;                           // 0x100
+    al::ByamlIter mEventInfo;                    // 0x108
+    s32 mIndex;                                  // 0x118
+    s32 mRefCount;                               // 0x11c
+    bool mFlag;                                  // 0x120
+    u32 : 32;                                    // 0x124 (padding)
+    s32 mNumProcs;                               // 0x128
+    ProcLink* mProcs;                            // 0x130
+    sead::Vector2f _138;                         // 0x138
+    sead::Vector2f _140;                         // 0x140
 };
 KSYS_CHECK_SIZE_NX150(EventFlow, 0x148);
 

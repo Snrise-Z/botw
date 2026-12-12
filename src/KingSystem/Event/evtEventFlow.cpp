@@ -16,7 +16,7 @@ EventFlow* sCurrentEventFlow;
 
 // NON_MATCHING: the compiler merges the zeroing of the state counter into the adjacent state
 // store, so it emits one wider store instead of a separate one.
-EventFlow::EventFlow() : mState(0), mName(), mEntryPoint(), mEventInfo() {
+EventFlow::EventFlow() : mState(0), mName(), mEntryPointName(), mEventInfo() {
     mNumProcs = 0;
     mProcs = nullptr;
     _138 = sead::Vector2f::zero;
@@ -42,7 +42,7 @@ void EventFlow::init(bool arg) {
             if (is_timeline)
                 mResource->initTimeline(mName);
             else
-                mResource->initFlowchart(mName, mEntryPoint);
+                mResource->initFlowchart(mName, mEntryPointName);
         }
 
         if (mResource->processResourceLoad(arg & 1)) {
@@ -129,7 +129,7 @@ void EventFlow::initAndAllocResource(sead::Heap* heap, const sead::SafeString& n
     sCurrentEventFlow = this;
 
     mName = name;
-    mEntryPoint = entry_point;
+    mEntryPointName = entry_point;
     mEventInfo = event_info;
 
     mResource = new (heap) EventResource(heap);
@@ -154,7 +154,7 @@ void EventFlow::unload(bool arg) {
     if (arg) {
         if (mFlag && mRefCount == 1) {
             // Build the event flow identifier (used for debug logging).
-            sead::FormatFixedSafeString<128> name("%s<%s>", mName.cstr(), mEntryPoint.cstr());
+            sead::FormatFixedSafeString<128> name("%s<%s>", mName.cstr(), mEntryPointName.cstr());
             (void)name;
             return;
         }
@@ -162,7 +162,7 @@ void EventFlow::unload(bool arg) {
         if (mRefCount <= 0 && ksys::getSceneStatus() != 4 &&
             !(Manager::instance()->getFlags() & 0x80000)) {
             // Build the event flow identifier (used for debug logging).
-            sead::FormatFixedSafeString<128> name("%s<%s>", mName.cstr(), mEntryPoint.cstr());
+            sead::FormatFixedSafeString<128> name("%s<%s>", mName.cstr(), mEntryPointName.cstr());
             (void)name;
             return;
         }
