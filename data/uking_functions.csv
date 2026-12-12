@@ -77265,9 +77265,9 @@ Address,Quality,Size,Name
 0x0000007100e02c44,O,000080,_ZNK4ksys3gdt8FlagBase19getCategoryForBool_EPKv
 0x0000007100e02c94,O,000248,_ZN4ksys3gdt7Manager18DeferredFlagWriter9addRecordEiRKN4sead14SafeStringBaseIcEEib
 0x0000007100e02d8c,U,000952,gdt::HorribleMess::x_2
-0x0000007100e03144,O,000100,_ZN4ksys7SaveMgr18SingletonDisposer_D1Ev
-0x0000007100e031a8,O,000108,_ZN4ksys7SaveMgr18SingletonDisposer_D0Ev
-0x0000007100e03214,O,000136,_ZN4ksys7SaveMgr14createInstanceEPN4sead4HeapE
+0x0000007100e03144,O,000100,_ZN4ksys3gdt7SaveMgr18SingletonDisposer_D1Ev
+0x0000007100e031a8,O,000108,_ZN4ksys3gdt7SaveMgr18SingletonDisposer_D0Ev
+0x0000007100e03214,O,000136,_ZN4ksys3gdt7SaveMgr14createInstanceEPN4sead4HeapE
 0x0000007100e0329c,U,000904,ksys::gdt::SaveMgr::ctor
 0x0000007100e03624,U,000616,ksys::gdt::SaveMgr::dtor
 0x0000007100e0388c,U,000132,
@@ -77282,10 +77282,10 @@ Address,Quality,Size,Name
 0x0000007100e040c4,U,000128,SaveMgr::__auto6
 0x0000007100e04144,U,000140,SaveMgr::x_0
 0x0000007100e041d0,U,000356,SaveMgr::__auto2
-0x0000007100e04334,m,000372,_ZN4ksys7SaveMgr16saveAlbumPictureERKN4sead14SafeStringBaseIcEEPKhii
-0x0000007100e044a8,m,000372,_ZN4ksys7SaveMgr14saveJpegToFileERKN4sead14SafeStringBaseIcEEPKhii
+0x0000007100e04334,m,000372,_ZN4ksys3gdt7SaveMgr16saveAlbumPictureERKN4sead14SafeStringBaseIcEEPKhii
+0x0000007100e044a8,m,000372,_ZN4ksys3gdt7SaveMgr14saveJpegToFileERKN4sead14SafeStringBaseIcEEPKhii
 0x0000007100e0461c,U,000384,
-0x0000007100e0479c,O,000116,_ZN4ksys7SaveMgr26enableGdtMgrChangeOnlyModeEi
+0x0000007100e0479c,O,000116,_ZN4ksys3gdt7SaveMgr26enableGdtMgrChangeOnlyModeEi
 0x0000007100e04810,U,000344,SaveMgr::__auto1
 0x0000007100e04968,U,000396,SaveMgr::x
 0x0000007100e04af4,U,000444,SaveMgr::x_1

@@ -18,18 +18,13 @@ class Thread;
 }  // namespace sead
 
 namespace ksys {
-
 namespace res {
 class GameSaveData;
 }
 
-namespace util {
-class DualHeap;
-}
-
 namespace gdt {
+
 class FlagBase;
-}
 
 class SaveMgr {
     SEAD_SINGLETON_DISPOSER(SaveMgr)
@@ -149,4 +144,5 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(SaveMgr, 0x1de8);
 
+}  // namespace gdt
 }  // namespace ksys

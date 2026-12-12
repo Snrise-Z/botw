@@ -1,13 +1,10 @@
 #include "KingSystem/GameData/gdtSaveMgr.h"
 
-#include <cstring>
 #include <thread/seadDelegateThread.h>
 #include <thread/seadMessageQueue.h>
 #include "KingSystem/GameData/gdtManager.h"
-#include "KingSystem/Resource/resResourceGameSaveData.h"
-#include "KingSystem/Utils/HeapUtil.h"
 
-namespace ksys {
+namespace ksys::gdt {
 
 SEAD_SINGLETON_DISPOSER_IMPL(SaveMgr)
 
@@ -77,4 +74,4 @@ bool SaveMgr::saveJpegToFile(const sead::SafeString& name, const u8* data, s32 d
     return true;
 }
 
-}  // namespace ksys
+}  // namespace ksys::gdt
