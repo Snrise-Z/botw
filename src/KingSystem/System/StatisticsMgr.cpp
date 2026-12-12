@@ -65,8 +65,8 @@ SEAD_SINGLETON_DISPOSER_IMPL(StatisticsMgr)
 StatisticsMgr::StatisticsMgr() {
     mPositionX = 0.0f;
     mPositionZ = 0.0f;
-    mGridX = -1;
-    mGridZ = -1;
+    mGridX = 0;
+    mGridZ = 0;
     mStats.initOffset(0);
     mLoadRequests.initOffset(offsetof(LoadRequest, mListNode));
     mFreeLoadRequests = nullptr;
@@ -103,9 +103,6 @@ StatisticsMgr::~StatisticsMgr() {
         mFreeLoadRequests = nullptr;
         mMaxLoadRequests = 0;
     }
-
-    mStatsLock.~CriticalSection();
-    mQueryLock.~CriticalSection();
 }
 
 // NON_MATCHING: identical logic; the inline heap sift-down is expressed as an equivalent
@@ -192,7 +189,7 @@ void StatisticsMgr::initStatsDir(const sead::SafeString& map_name) {
 
     if (mMapName == sead::SafeString("MainField")) {
         mStatsDir = sead::SafeString("Game/Stats");
-        mFlags &= ~0x4u;
+        mFlags |= 0x4u;
     } else if (mMapName == sead::SafeString("AocField")) {
         mStatsDir = sead::SafeString("Game/AocField/Stats");
         mFlags |= 0x4u;
