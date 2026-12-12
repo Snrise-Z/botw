@@ -5,6 +5,7 @@
 #include <prim/seadTypedBitFlag.h>
 
 namespace ksys::act {
+class Actor;
 class ActorLinkConstDataAccess;
 class InstParamPack;
 namespace ai {
@@ -25,6 +26,9 @@ class PouchItem;
 }
 
 namespace uking::act {
+
+/// @return the attack range of the weapon in slot @a weapon_idx, or 0 if there is none.
+f32 getWeaponAttackRange(ksys::act::Actor* actor, s32 weapon_idx);
 
 enum class WeaponModifier : u32 {
     None = 0,

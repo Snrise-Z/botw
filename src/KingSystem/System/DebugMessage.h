@@ -25,6 +25,8 @@ struct DebugMessage {
 
     Buffer log(const char* format, ...);
 
+    static Buffer sBuffer;
+
     u64 _8 = 0;
     sead::FixedSafeString<64> message;
     sead::Color4f color = sead::Color4f::cWhite;

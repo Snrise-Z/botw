@@ -46,6 +46,8 @@ struct SoundMgr {
     virtual ~SoundMgr();
 
 public:
+    void calc();
+
     // 0x28
     u8 _28[0x10];
     // 0x38
