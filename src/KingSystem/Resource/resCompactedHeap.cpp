@@ -53,7 +53,7 @@ CompactedHeap::CompactedHeap(const sead::SafeString& name, void* buffer, size_t 
     mCompactionBuffer = nullptr;
     mSize = 0;
 
-    auto* entries = reinterpret_cast<Entry*>(reinterpret_cast<u8*>(buffer) + 0x5dd0);
+    auto* entries = reinterpret_cast<Entry*>(reinterpret_cast<u8*>(buffer) + sizeof(CompactedHeap));
     const u32 entry_count = count * 2;
     if (entry_count != 0) {
         for (u32 i = 0; i < entry_count; ++i)
@@ -65,7 +65,7 @@ CompactedHeap::CompactedHeap(const sead::SafeString& name, void* buffer, size_t 
         }
     }
 
-    auto* nodes = reinterpret_cast<Node*>(entries + count * 2);
+    auto* nodes = reinterpret_cast<Node*>(entries + entry_count);
     if (count > 0 && nodes != nullptr) {
         mFreeNodeList = nodes;
         if (count > 1) {
@@ -77,10 +77,11 @@ CompactedHeap::CompactedHeap(const sead::SafeString& name, void* buffer, size_t 
         mFreeEntries.setBuffer(static_cast<s32>(count), nodes + count);
     }
 
-    auto* block_first = reinterpret_cast<Block*>(reinterpret_cast<u8*>(nodes) + count * 0x28);
+    // The free entry buffer directly follows the node list.
+    auto* block_first = reinterpret_cast<Block*>(reinterpret_cast<void**>(nodes + count) + count);
     mBlockFirst = block_first;
-    mBlockMid = reinterpret_cast<Block*>(reinterpret_cast<u8*>(block_first) + 0x20);
-    mLastBlock = reinterpret_cast<Block*>(reinterpret_cast<u8*>(buffer) + size - 0x20);
+    mBlockMid = reinterpret_cast<Block*>(reinterpret_cast<u8*>(block_first) + sizeof(Block));
+    mLastBlock = reinterpret_cast<Block*>(reinterpret_cast<u8*>(buffer) + size - sizeof(Block));
 
     const u64 remaining =
         (reinterpret_cast<u8*>(buffer) + size) - reinterpret_cast<u8*>(block_first);
@@ -113,13 +114,14 @@ void CompactedHeap::initFreeLists() {
     const u64 zero = 0;
 
     Unk1* buckets = &mFreeListBuckets;
-    memset(&mFreeListIndex, 0, 0x70);
+    memset(&mFreeListIndex, 0, sizeof(mFreeListIndex));
     buckets->setPointer(zero);
 
-    memset(&mAllocatedIndex, 0, 0x84);
+    memset(&mAllocatedIndex, 0,
+           sizeof(mAllocatedIndex.mRootBitmap) + sizeof(mAllocatedIndex.mSubBitmaps));
     fillAddressIndexHeads(mAllocatedIndex.mHeads, zero);
 
-    memset(&mFreeIndex, 0, 0x84);
+    memset(&mFreeIndex, 0, sizeof(mFreeIndex.mRootBitmap) + sizeof(mFreeIndex.mSubBitmaps));
     fillAddressIndexHeads(mFreeIndex.mHeads, zero);
 
     Block* block = mBlockFirst;

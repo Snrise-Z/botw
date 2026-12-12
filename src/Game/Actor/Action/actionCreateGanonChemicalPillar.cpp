@@ -73,8 +73,7 @@ void CreateGanonChemicalPillar::calc_() {
     mtx(1, 3) += 1.0f;
 
     // The pillar's velocity and angular velocity are left untouched.
-    const sead::Vector3f* const no_vector = nullptr;
-    accessor.setProperties(mtx, *no_vector, *no_vector, scale, false, 0, -1);
+    accessor.setProperties(mtx, nullptr, nullptr, &scale, false, 0, -1);
 
     mActor->sleep(ksys::act::BaseProc::SleepWakeReason::_0);
 }
