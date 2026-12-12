@@ -17,6 +17,8 @@ target_sources(uking PRIVATE
     UI/euiMessageString.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
+    UI/UI.cpp
+    UI/UI.h
     UI/ui2dAnimTransformBasic.h
     UI/ui2dTexMap.h
     UI/ui2dTextureInfo.h
@@ -103,6 +105,7 @@ target_sources(uking PRIVATE
     UI/uiScreenBase.h
     UI/uiScreenBaseEx.h
     UI/uiScreenFadeDemo.h
+    UI/uiScreenMessageDialog.h
     UIGlue.cpp
     UIGlue.h
     VideoRecorder.cpp
