@@ -2,15 +2,24 @@
 
 #include <heap/seadDisposer.h>
 #include <math/seadMatrix.h>
+#include <prim/seadSafeString.h>
 
 namespace ksys::act {
 class Actor;
+}
+
+namespace uking::act {
+class ICamera;
 }
 
 namespace ksys::evt {
 
 class Event;
 class Metadata;
+
+/// Builds the event name and the event flow path for the active event.
+void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* event_name,
+                            sead::BufferedSafeString* flow_path);
 
 // TODO
 class Manager {
@@ -40,9 +49,16 @@ public:
 
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
 
+    uking::act::ICamera* getCamera() const { return mCamera; }
+    bool isCameraSuspended() const { return mCameraSuspended; }
+
 private:
-    u8 pad_20[0x1d178 - 0x20];
-    sead::Heap* mEventHeap;
+    u8 _28[0x1d0d8];                         // 0x28
+    uking::act::ICamera* mCamera = nullptr;  // 0x1d100
+    u8 _1d108[0x10];                         // 0x1d108
+    bool mCameraSuspended = false;           // 0x1d118
+    u8 _1d119[0x1d180 - 0x1d119];            // 0x1d119
+    sead::Heap* mEventHeap;                  // 0x1d180
 };
 
 }  // namespace ksys::evt
