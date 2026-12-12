@@ -22,6 +22,9 @@ public:
 bool loadActorParamsIntoClassDef(Actor* actor, AIDef* map_unit_def, AIDef* ai_tree_def, s32* count,
                                  u32* i, InstParamPack::Buffer* params);
 
+/// Returns the extra heap size required to store the given creation-time parameters in an AIDef.
+s32 getExtraHeapSizeForParams(InstParamPack::Buffer* params);
+
 enum class RootAiFlag {
     _8 = 8,
 };
