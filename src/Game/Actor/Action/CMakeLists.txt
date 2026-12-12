@@ -1953,10 +1953,25 @@ target_sources(uking PRIVATE
   actionMarkPosition.h
   actionMarkPositionFromGameData.cpp
   actionMarkPositionFromGameData.h
+  actionMessageReceiverBroadCastUnregister.h
   actionMessageReceiverFortressChatBreakOff.cpp
   actionMessageReceiverFortressChatBreakOff.h
   actionMessageReceiverFortressChatReply.cpp
   actionMessageReceiverFortressChatReply.h
+  actionMessageReceiverFortressChatViewTargetRequest.cpp
+  actionMessageReceiverFortressChatViewTargetRequest.h
+  actionMessageReceiverRopeCut.cpp
+  actionMessageReceiverRopeCut.h
+  actionMessageSenderAlarmLynel.cpp
+  actionMessageSenderAlarmLynel.h
+  actionMessageSenderAlwaysResetAtSystemReset.cpp
+  actionMessageSenderAlwaysResetAtSystemReset.h
+  actionMessageSenderBallOperateMaybe.cpp
+  actionMessageSenderBallOperateMaybe.h
+  actionMessageSenderBossAwake.cpp
+  actionMessageSenderBossAwake.h
+  actionMessageSenderFortressChatCall.h
+  actionMessageSenderFortressChatTurn.h
   actionMessageSenderPlayerAreaInOut.cpp
   actionMessageSenderPlayerAreaInOut.h
   actionMimic.cpp

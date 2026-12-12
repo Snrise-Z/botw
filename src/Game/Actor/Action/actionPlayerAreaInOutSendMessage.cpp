@@ -9,8 +9,6 @@ namespace uking::action {
 PlayerAreaInOutSendMessage::PlayerAreaInOutSendMessage(const InitArg& arg)
     : AreaInOutSendMessage(arg), mMessageSender(getActor()) {}
 
-// NON_MATCHING: clang schedules the vptr stores and the register restores of the destructor and
-// its ActorObserver variants differently; the instructions and the size are identical.
 PlayerAreaInOutSendMessage::~PlayerAreaInOutSendMessage() = default;
 
 bool PlayerAreaInOutSendMessage::init_(sead::Heap* heap) {
