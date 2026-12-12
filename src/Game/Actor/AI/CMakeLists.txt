@@ -2424,6 +2424,8 @@ target_sources(uking PRIVATE
   aiZoraHeroWarp2Player.h
   behaviorCreateEaselBase.cpp
   behaviorCreateEaselBase.h
+  behaviorNeckRotateToPlayerAndNPC.cpp
+  behaviorNeckRotateToPlayerAndNPC.h
   behaviorPlayerParasailAltitude.cpp
   behaviorPlayerParasailAltitude.h
   behaviorSendControlFireMessage.cpp
