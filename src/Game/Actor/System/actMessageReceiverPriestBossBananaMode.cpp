@@ -1,0 +1,26 @@
+#include "Game/Actor/System/actMessageReceiverPriestBossBananaMode.h"
+#include "KingSystem/Utils/Thread/Message.h"
+
+namespace uking::act {
+
+// TODO: give the message types proper names once the senders are decompiled.
+static constexpr u32 cMessageType = 0x080000d8;
+
+MessageReceiverPriestBossBananaMode::~MessageReceiverPriestBossBananaMode() = default;
+
+int MessageReceiverPriestBossBananaMode::receive(const ksys::Message& message) {
+    if (message.getType().value != cMessageType)
+        return false;
+
+    auto* payload = static_cast<Payload*>(message.getUserData());
+    payload->lock.lock();
+    mPayload = payload->value;
+    _38 = payload->_4;
+    payload->lock.unlock();
+
+    mReceived = true;
+    mSource = message.getSource();
+    return true;
+}
+
+}  // namespace uking::act

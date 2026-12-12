@@ -6,17 +6,20 @@
 #include <prim/seadSafeString.h>
 #include "KingSystem/Utils/Types.h"
 
-namespace ksys {
+namespace ksys::gdt {
 
-namespace gdt {
 class FlagBase;
-}
 
 // FIXME
 class SaveMgr {
     SEAD_SINGLETON_DISPOSER(SaveMgr)
     SaveMgr();
     virtual ~SaveMgr();
+
+private:
+    // FIXME: the remaining SaveMgr data members are not decompiled yet. This filler keeps the
+    // class at the allocation size used by createInstance (0x1de8).
+    u8 _28[0x1dc0];
 
 public:
     struct InitArg {
@@ -44,13 +47,15 @@ public:
     /// Returns whether a save data file is currently loaded.
     bool someCheck();
     /// Re-saves the value of the given flag to the save data file.
-    void someCheck_0(gdt::FlagBase* flag);
+    void someCheck_0(FlagBase* flag);
     /// Saves the value of the given S32 flag to the save data file.
-    void someStuff(gdt::FlagBase* flag);
+    void someStuff(FlagBase* flag);
     /// Refreshes all flag categories from the save data file.
     void x_7();
     /// Starts tracking the flag with the given name for save number changes.
     void __auto8(const sead::SafeString& name);
 };
 
-}  // namespace ksys
+KSYS_CHECK_SIZE_NX150(SaveMgr, 0x1de8);
+
+}  // namespace ksys::gdt

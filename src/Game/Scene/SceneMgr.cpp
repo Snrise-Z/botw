@@ -2,15 +2,6 @@
 
 namespace uking {
 
-SceneMgr::SingletonDisposer_::~SingletonDisposer_() {
-    if (this == sStaticDisposer) {
-        sStaticDisposer = nullptr;
-        sInstance->~SceneMgr();
-        sInstance = nullptr;
-    }
-}
-
-SceneMgr* SceneMgr::sInstance = nullptr;
-SceneMgr::SingletonDisposer_* SceneMgr::SingletonDisposer_::sStaticDisposer = nullptr;
+SEAD_SINGLETON_DISPOSER_IMPL(SceneMgr)
 
 }  // namespace uking
