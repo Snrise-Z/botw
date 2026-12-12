@@ -13,7 +13,6 @@ target_sources(uking PRIVATE
     NavMesh/physNavMeshLoadMgr.h
     NavMesh/physNavMeshQueryRequestPool.cpp
     NavMesh/physNavMeshQueryRequestPool.h
-    NavMesh/physNavMeshResource.h
     NavMesh/physNavMeshSystemThread.h
     Ragdoll/physRagdollConfig.cpp
     Ragdoll/physRagdollConfig.h
@@ -197,6 +196,8 @@ target_sources(uking PRIVATE
     System/physUtil.h
     System/physWorld.cpp
     System/physWorld.h
+    System/physWorldBorder.cpp
+    System/physWorldBorder.h
     physConversions.h
     physDefines.cpp
     physDefines.h
@@ -204,6 +205,4 @@ target_sources(uking PRIVATE
     physLayerMaskBuilder.h
     physMaterialMask.cpp
     physMaterialMask.h
-    System/physWorldBorder.cpp
-    System/physWorldBorder.h
     )

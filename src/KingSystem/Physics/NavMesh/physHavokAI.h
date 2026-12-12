@@ -66,7 +66,7 @@ private:
     };
 
     hkaiWorld* mWorld = nullptr;                                 // 0x28
-    hkaiWorld* mWorld2 = nullptr;                                // 0x30
+    hkaiWorld* mVolumeWorld = nullptr;                           // 0x30
     NavMeshSystemThread* mNavMeshSystemThread = nullptr;         // 0x38
     NavMeshQueryRequestPool* mQueryRequestPool = nullptr;        // 0x40
     NavMeshLoadMgr* mNavMeshLoadMgr = nullptr;                   // 0x48
@@ -79,8 +79,8 @@ private:
     hkArray<hkaiNavMeshInstance*> mNavMeshes;                    // 0x148
     WorldListener mWorldListener;                                // 0x158
     HavokAINavMeshChangeTracker* mNavMeshChangeTracker;          // 0x168
-    u32 mField170;                                               // 0x170
-    u32 mField174;                                               // 0x174
+    u32 _170;                                                    // 0x170
+    u32 _174;                                                    // 0x174
 };
 KSYS_CHECK_SIZE_NX150(HavokAI, 0x178);
 

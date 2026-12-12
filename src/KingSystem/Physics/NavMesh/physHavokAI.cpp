@@ -8,13 +8,13 @@
 
 namespace ksys::phys {
 
-// NON_MATCHING: clang merges the two adjacent 32-bit zero stores for mField170 and mField174
+// NON_MATCHING: clang merges the two adjacent 32-bit zero stores for _170 and _174
 // into a single 64-bit store; the initialised value and resulting object state are identical.
 SEAD_SINGLETON_DISPOSER_IMPL(HavokAI)
 
 HavokAI::HavokAI() : mWorldListener(this) {
-    mField170 = 0;
-    mField174 = 0;
+    _170 = 0;
+    _174 = 0;
     mCharacters.initOffset(0x98);
     mResources.initOffset(0x28);
     mGenerators.initOffset(0x88);
@@ -27,7 +27,7 @@ HavokAI::~HavokAI() {
 void HavokAI::finalize() {
     mNavMeshes.clearAndDeallocate();
 
-    mWorld2->removeReference();
+    mVolumeWorld->removeReference();
 
     mWorld->removeListener(mNavMeshChangeTracker);
     mNavMeshChangeTracker->removeReference();
