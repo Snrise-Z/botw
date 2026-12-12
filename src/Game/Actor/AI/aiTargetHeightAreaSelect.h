@@ -16,6 +16,8 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isTargetInArea() const override;
+
 protected:
     // static_param at offset 0x40
     const float* mHeight_s{};

@@ -8,6 +8,10 @@ target_sources(uking PRIVATE
     Account.h
     AutoDim.cpp
     AutoDim.h
+    AutoGenFrameworkB.cpp
+    AutoGenFrameworkB.h
+    AutoGenFrameworkA.cpp
+    AutoGenFrameworkA.h
     BasicProfiler.cpp
     BasicProfiler.h
     CameraEditor.cpp
@@ -52,6 +56,7 @@ target_sources(uking PRIVATE
     OverlayArenaSystemS2.h
     Patrol.cpp
     Patrol.h
+    PlayerTrackReporter.cpp
     PlayReport.cpp
     PlayReportMgr.cpp
     PlayReportMgr.h

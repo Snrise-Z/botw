@@ -9,6 +9,7 @@ add_subdirectory(Sound)
 add_subdirectory(UI)
 
 target_sources(uking PRIVATE
+  EventMgrMiniGame.h
   gameItemUtils.cpp
   gameItemUtils.h
   gamePlayReport.cpp
@@ -37,6 +38,10 @@ target_sources(uking PRIVATE
   PauseCtrl.h
   OnUiActorMgr.cpp
   OnUiActorMgr.h
+  PlayerResetPosMgr.cpp
+  PlayerResetPosMgr.h
+  PosTrackerUploader.cpp
+  PosTrackerUploader.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )

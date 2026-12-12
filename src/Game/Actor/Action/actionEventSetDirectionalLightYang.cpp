@@ -1,4 +1,5 @@
 #include "Game/Actor/Action/actionEventSetDirectionalLightYang.h"
+#include "KingSystem/World/worldManager.h"
 
 namespace uking::action {
 
@@ -24,7 +25,16 @@ void EventSetDirectionalLightYang::loadParams_() {
 }
 
 void EventSetDirectionalLightYang::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (isFailed())
+        return;
+
+    auto* mgr = ksys::world::Manager::instance();
+    if (mgr) {
+        mgr->setDirectionalLightYang(*mangleY_d);
+    } else {
+        setFailed();
+        mFlags.set(Flag::Changeable);
+    }
 }
 
 }  // namespace uking::action
