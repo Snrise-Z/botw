@@ -93700,7 +93700,7 @@ Address,Quality,Size,Name
 0x000000710120403c,O,000024,_ZN4ksys3res15ResourceMgrTask15callSystemCalc_EPv
 0x0000007101204054,O,001492,_ZN4ksys3res15ResourceMgrTaskD1Ev
 0x0000007101204628,O,000036,_ZN4ksys3res15ResourceMgrTaskD0Ev
-0x000000710120464c,U,004876,ksys::res::ResourceMgrTask::prepare
+0x000000710120464c,M,004876,_ZN4ksys3res15ResourceMgrTask7prepareEv
 0x0000007101205958,O,000136,_ZN4ksys3res15ResourceMgrTask18insertOverlayArenaEPNS_12OverlayArenaE
 0x00000071012059e0,U,000720,sead::PtrArray_SafeString::sort
 0x0000007101205cb0,O,000236,_ZN4ksys3res15ResourceMgrTask25makeResourceLoadingThreadEPN4sead4HeapEb
@@ -93712,13 +93712,13 @@ Address,Quality,Size,Name
 0x0000007101205f84,U,000008,ksys::res::callHeapAdjust
 0x0000007101205f8c,U,000004,ResourceBinder::callE
 0x0000007101205f90,U,000024,res::memory::unload
-0x0000007101205fa8,U,000008,ResourceBinder::g
+0x0000007101205fa8,U,000008,ResourceBinder::callUnload
 0x0000007101205fb0,U,000024,res::memory::clearCacheAndDeleteUnitAndUnload
-0x0000007101205fc8,U,000008,ResourceBinder::callH
+0x0000007101205fc8,U,000008,ResourceBinder::callClearCacheForSync
 0x0000007101205fd0,U,000024,res::memory::clearCache
 0x0000007101205fe8,U,000008,ResourceBinder::callClearCacheUnloadDestroyDev
 0x0000007101205ff0,U,000024,ksys::res::callUnitClearCache2
-0x0000007101206008,U,000056,ResourceBinder::callResMgrTaskN
+0x0000007101206008,U,000056,ResourceBinder::callDeleteUnit
 0x0000007101206040,U,000456,ksys::res::ResourceMgrTask::clearAllCachesInvoker
 0x0000007101206208,U,000360,ksys::res::ResourceMgrTask::doClearCaches
 0x0000007101206370,U,000576,ksys::res::ResourceMgrTask::defragMemory_readResDataInLargeBuf
@@ -96223,7 +96223,7 @@ Address,Quality,Size,Name
 0x00000071012bc990,O,000068,_ZN4ksys3res21ResourceInfoContainerC1Ev
 0x00000071012bc9d4,O,000020,_ZN4ksys3res21ResourceInfoContainerD1Ev
 0x00000071012bc9e8,O,000052,_ZN4ksys3res21ResourceInfoContainerD0Ev
-0x00000071012bca1c,m,000500,_ZN4ksys3res21ResourceInfoContainer21loadResourceSizeTableEv
+0x00000071012bca1c,m,000500,_ZN4ksys3res21ResourceInfoContainer21loadResourceSizeTableERKNS1_7InitArgE
 0x00000071012bcc10,m,000384,_ZNK4ksys3res21ResourceInfoContainer15getResourceSizeERKN4sead14SafeStringBaseIcEE
 0x00000071012bcd90,O,000180,_ZNK4ksys3res21ResourceInfoContainer14ResStringEntry7compareERKN4sead14SafeStringBaseIcEE
 0x00000071012bce44,O,000176,_ZN4ksys3res12_GLOBAL__N_114stringLessThanERKN4sead14SafeStringBaseIcEES6_
