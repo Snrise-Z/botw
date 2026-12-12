@@ -25,6 +25,7 @@ target_sources(uking PRIVATE
   evtManager.h
   evtMetadata.cpp
   evtMetadata.h
+  evtOrder.h
   evtOrderParam.cpp
   evtOrderParam.h
   evtResourceFlowchart.cpp
