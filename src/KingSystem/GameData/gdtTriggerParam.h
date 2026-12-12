@@ -457,6 +457,17 @@ public:
     void copyChangedFlags(TriggerParam& other, bool set_all_flags, bool record_copies,
                           bool ignore_temp_flags);
 
+    /// Returns the number of bool flags that are set for the given category.
+    s32 getNumSetBoolFlagsPerCategory(s32 category) const {
+        return mNumBoolFlagsPerCategory[category];
+    }
+
+    /// Returns the number of bool flags that were set for the given category when the flags were
+    /// loaded.
+    s32 getNumLoadedBoolFlagsPerCategory(s32 category) const {
+        return mNumBoolFlagsPerCategory0[category];
+    }
+
 private:
     friend class Manager;
     friend class SaveMgr;
