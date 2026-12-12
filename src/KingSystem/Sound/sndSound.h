@@ -14,6 +14,7 @@ class Actor;
 
 namespace ksys::snd {
 
+class ExpressionSoundCtrl;
 class FxMgr;
 class OcclusionMgr;
 class ResourceManager;
@@ -66,7 +67,11 @@ public:
     // 0x78
     OcclusionMgr* mOcclusionMgr{};
     // 0x80
-    u8 _80[0x1f0];
+    u8 _80[0x10];
+    // 0x90
+    ExpressionSoundCtrl* mExpressionSoundCtrl{};
+    // 0x98
+    u8 _98[0x1d8];
     // 0x270
     AudioChannelType mAudioChannelType;
 };

@@ -2,6 +2,7 @@
 
 #include <filedevice/seadPath.h>
 #include <math/seadMatrix.h>
+#include <nn/os.h>
 #include <prim/seadEndian.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/AOC/aocManager.h"
@@ -10,10 +11,13 @@
 #include "KingSystem/Graphics/gfxForestRendererFileEntry.h"
 #include "KingSystem/Graphics/gfxForestRendererFileHeader.h"
 #include "KingSystem/Graphics/gfxForestRendererFileItem.h"
+#include "KingSystem/Map/mapPlacement18.h"
 #include "KingSystem/Map/mapPlacementActors.h"
 #include "KingSystem/Map/mapPlacementMap.h"
+#include "KingSystem/Map/mapPlacementMgr.h"
 #include "KingSystem/Map/mapProperties.h"
 #include "KingSystem/Resource/resLoadRequest.h"
+#include "KingSystem/Resource/resPlacement.h"
 #include "KingSystem/Resource/resResourceMgrTask.h"
 #include "KingSystem/System/StageInfo.h"
 #include "KingSystem/System/StagePreActorCache.h"
@@ -91,7 +95,7 @@ PlacementMapMgr::PlacementMapMgr(MapProperties* map_props, sead::Heap* heap, Pla
     mMapProps = map_props;
     _ca = false;
     mMapArray.mPa = pa;
-    mMapArray._28 = 0;
+    mMapArray.mPlacement = nullptr;
 
     mIsShrineOrDivineBeast = map_props->getType() == 1 || map_props->getType() == 2;
     mIsShrine = map_props->getType() == 1;
@@ -235,6 +239,438 @@ void PlacementMapMgr::initForestRendererFiles(sead::Heap* heap) {
     }
 
     StagePreActorCache::instance()->getForestRenderer()->x();
+}
+
+PlacementMapMgr::~PlacementMapMgr() {
+    removeInnerData();
+    mMaps.freeBuffer();
+    mMapArray.mMaps.freeBuffer();
+    mMapArray.mPtrs.freeBuffer();
+
+    if (mMapArray._90 != nullptr) {
+        delete[] static_cast<u8*>(mMapArray._90);
+        mMapArray._90 = nullptr;
+        mMapArray._88 = 0;
+    }
+
+    delete mFarActorMerge;
+}
+
+void PlacementMapMgr::removeInnerData() {
+    for (s32 i = 0; i < mMaps.size(); ++i) {
+        mMaps[i].cleanupPhysics();
+        if (mMaps[i].mDynamicGroupIdx >= 0)
+            mMaps[i].unload();
+    }
+
+    mFarActorMerge->cleanup();
+    mNeedLoadDynMap = 0;
+    mNeedLoadDynMapPhysics = 0;
+}
+
+PlacementMap& PlacementMapMgr::getMap(s32 idx) {
+    return mMaps[idx];
+}
+
+void PlacementMapMgr::initStaticMaps(sead::Heap* heap) {
+    loadStaticMaps_();
+    parseStaticMaps_(heap);
+
+    sead::FixedSafeString<64> map_type;
+    mMapProps->getMapType(map_type);
+    mFarActorMerge->stubbed(map_type, heap);
+}
+
+// NON_MATCHING: the generated instruction sequence performs the same operations, but this build
+// hoists the placement table's entry count and string offsets into registers instead of reloading
+// them every iteration, and assigns the temporary strings to different stack slots.
+void PlacementMapMgr::loadStaticMaps_() {
+    nn::os::GetSystemTick();
+
+    {
+        sead::FixedSafeString<128> path;
+        sead::FixedSafeString<64> map_type;
+        mMapProps->getMapType(map_type);
+        path.format("Placement/%s.bplacement", map_type.cstr());
+    }
+
+    for (s32 i = 0; i < mMaps.size(); ++i) {
+        auto& map = mMaps[i];
+        if (map.mStaticMapLoaded)
+            continue;
+
+        bool found = false;
+        if (mMapArray.mPlacement != nullptr) {
+            const auto* table = static_cast<const u8*>(mMapArray.mPlacement->mUnknown1);
+            const auto* entries = static_cast<const u8*>(mMapArray.mPlacement->mUnknown2);
+            const s32 num_entries = *reinterpret_cast<const s8*>(table + 8);
+            const s32 name_table_offset = *reinterpret_cast<const s32*>(table + 0xc);
+            for (s32 j = 0; j < num_entries; ++j) {
+                const u32 name_offset = *reinterpret_cast<const u32*>(entries + j * 8 + 4);
+                const char* name =
+                    reinterpret_cast<const char*>(table + name_table_offset + name_offset);
+                if (map.mMubinPath == sead::SafeString(name)) {
+                    found = true;
+                    break;
+                }
+            }
+        }
+
+        if (!found)
+            map.loadStaticMap_(false);
+    }
+}
+
+// NON_MATCHING: same operations as the original, but this build caches the placement table
+// fields and keeps the heap in a different register, so the loop body and stack frame differ.
+void PlacementMapMgr::parseStaticMaps_(sead::Heap* heap) {
+    nn::os::GetSystemTick();
+
+    for (s32 i = 0; i < mMaps.size(); ++i) {
+        auto& map = mMaps[i];
+        if (map.mStaticMapLoaded)
+            continue;
+
+        u8* data = nullptr;
+        if (mMapArray.mPlacement != nullptr) {
+            const auto* table = static_cast<const u8*>(mMapArray.mPlacement->mUnknown1);
+            const auto* entries = static_cast<const u8*>(mMapArray.mPlacement->mUnknown2);
+            const s32 num_entries = *reinterpret_cast<const s8*>(table + 8);
+            const s32 name_table_offset = *reinterpret_cast<const s32*>(table + 0xc);
+            for (s32 j = 0; j < num_entries; ++j) {
+                const u32 name_offset = *reinterpret_cast<const u32*>(entries + j * 8 + 4);
+                const char* name =
+                    reinterpret_cast<const char*>(table + name_table_offset + name_offset);
+                if (map.mMubinPath == sead::SafeString(name)) {
+                    const u32 data_offset = *reinterpret_cast<const u32*>(entries + j * 8);
+                    data = const_cast<u8*>(table + data_offset);
+                    break;
+                }
+            }
+        }
+
+        if (data == nullptr) {
+            sead::FixedSafeString<128> path;
+            sead::FixedSafeString<64> map_type;
+            mMapProps->getMapType(map_type);
+            path.format("Placement/%s.bplacement", map_type.cstr());
+        }
+
+        map.parseStaticMap_(heap, data);
+    }
+
+    if (mMapArray.mP18 != nullptr)
+        mMapArray.mP18->x(heap);
+}
+
+// NON_MATCHING: the sort performs the same passes as the original, but this build allocates the
+// loop counters and the map pointers to different registers and reorders some of the arithmetic.
+void PlacementMapMgr::updateMapArrayPtrsForPosition(s32 column, s32 row) {
+    const s32 target_column = mIsShrineOrDivineBeast ? 5 : column;
+    const s32 target_row = mIsShrineOrDivineBeast ? 4 : row;
+
+    mMapArray.mMaps.clear();
+
+    for (s32 c = 0; c < 10; ++c) {
+        for (s32 r = 0; r < 8; ++r) {
+            auto& map = mMaps[c * 8 + r];
+            map.mDistanceToCurrentMapUnit = sead::Mathi::max(sead::Mathi::abs(target_column - c),
+                                                             sead::Mathi::abs(target_row - r));
+            mMapArray.mMaps.pushBack(&map);
+        }
+    }
+
+    const s32 num_dynamic_maps = mMapProps->isOpenWorld();
+    for (s32 i = 0; i < num_dynamic_maps; ++i) {
+        auto& map = mMaps[_18 + i];
+        map.mDistanceToCurrentMapUnit = mMapProps->m9(i) == 1 ? 1 : -1;
+        mMapArray.mMaps.pushBack(&map);
+    }
+
+    PlacementMap** maps = mMapArray.mMaps.dataBegin();
+    const s32 num_maps = mMapArray.mMaps.size();
+    if (num_maps <= 1)
+        return;
+
+    // Bubble the maps around so that the array is ordered by distance using passes in both
+    // directions; the bounds move inward every time a pair gets swapped.
+    s32 lower = 0;
+    s32 upper = 0;
+    s32 bound = num_maps - 1;
+    s32 start = 0;
+    bool forward = true;
+    while (true) {
+        if (forward) {
+            s32 steps = 0;
+            while (start + steps < bound) {
+                if (maps[start + steps]->mDistanceToCurrentMapUnit <=
+                    maps[start + steps + 1]->mDistanceToCurrentMapUnit) {
+                    ++steps;
+                    continue;
+                }
+
+                PlacementMap* tmp = maps[start + steps];
+                maps[start + steps] = maps[start + steps + 1];
+                maps[start + steps + 1] = tmp;
+
+                start = start + steps + 1;
+                upper = start - 1;
+                steps = 0;
+            }
+
+            if (lower == upper)
+                return;
+
+            bound = lower;
+            lower = upper;
+            start = upper;
+            forward = false;
+        } else {
+            s32 steps = 0;
+            while (start - steps > bound) {
+                if (maps[start - steps]->mDistanceToCurrentMapUnit >=
+                    maps[start - steps - 1]->mDistanceToCurrentMapUnit) {
+                    ++steps;
+                    continue;
+                }
+
+                PlacementMap* tmp = maps[start - steps];
+                maps[start - steps] = maps[start - steps - 1];
+                maps[start - steps - 1] = tmp;
+
+                start = start - steps - 1;
+                lower = start + 1;
+                steps = 0;
+            }
+
+            if (lower == upper)
+                return;
+
+            bound = upper;
+            upper = lower;
+            start = lower;
+            forward = true;
+        }
+    }
+}
+
+void PlacementMapMgr::unloadMapsThatAreTooFar() {
+    for (s32 i = 0; i < mMapArray.mMaps.size(); ++i) {
+        auto* map = mMapArray.mMaps[i];
+        if (map->mDistanceToCurrentMapUnit >= 2 && map->mDynamicGroupIdx >= 0) {
+            map->unload();
+            map->mInitStatus = PlacementMap::InitStatus::StaticLoaded;
+        }
+    }
+}
+
+// NON_MATCHING: the operations are identical, but this build hoists the two float conversions to
+// the top of the function instead of interleaving them with the constant loads.
+void PlacementMapMgr::updateNeedLoadDynMapCounts(s32 x, s32 z) {
+    const f32 fx = x;
+    const f32 fz = z;
+    s32 need_load = 0;
+    s32 need_load_physics = 0;
+
+    for (s32 i = 0; i < mMapArray.mMaps.size(); ++i) {
+        auto* map = mMapArray.mMaps[i];
+        if (map->mFolderAndFile.findIndex("_DistanceView") != -1)
+            continue;
+        if (map->mMubinPath.isEmpty())
+            continue;
+        if (map->mDistanceToCurrentMapUnit > 1)
+            continue;
+
+        if (map->mInitStatus < PlacementMap::InitStatus::DynamicLoaded)
+            ++need_load;
+        if (map->mInitStatus != PlacementMap::InitStatus::DynamicLoaded)
+            continue;
+
+        for (s32 j = 0; j < 4; ++j) {
+            if (map->x_1(j, fx, fz)) {
+                if (map->mRes[j].mStatus < PlacementMap::HkscRes::Status::_2)
+                    ++need_load_physics;
+            }
+        }
+    }
+
+    mNeedLoadDynMap = need_load;
+    mNeedLoadDynMapPhysics = need_load_physics;
+}
+
+// NON_MATCHING: the operations are identical, but this build folds the fixed shrine/Divine Beast
+// grid coordinates into a constant index and schedules the bounds/division checks differently.
+bool PlacementMapMgr::isDynamicLoadedAtPosition(const sead::Vector3f& pos, bool fallback) {
+    s32 column = 5;
+    s32 row = 4;
+    if (mMapProps->getType() != 1 && mMapProps->getType() != 2) {
+        const s32 x = static_cast<s32>(pos.x) + 5000;
+        const s32 z = static_cast<s32>(pos.z) + 4000;
+        if (z > 7999 || x > 9999)
+            return fallback;
+
+        column = x / 1000;
+        row = z / 1000;
+        if (column < 0 || row < 0)
+            return fallback;
+    }
+
+    return mMaps[row + column * 8].isDynamicLoaded(pos);
+}
+
+// NON_MATCHING: the same per-map cleanup/load state machine as the original, but this build
+// folds the two "mInitStatus is 4 or 5" comparisons into one masked test and reorders several
+// blocks, so registers and basic block order differ.
+void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, sead::Heap* heap) {
+    bool loaded = false;
+
+    for (s32 pass = 0; pass < 2; ++pass) {
+        for (s32 i = 0; i < mMapArray.mMaps.size(); ++i) {
+            auto* map = mMapArray.mMaps[i];
+            if (map->mFolderAndFile.findIndex("_DistanceView") != -1)
+                continue;
+
+            if (map->mInitStatus == PlacementMap::InitStatus::_4 ||
+                map->mInitStatus == PlacementMap::InitStatus::_5 ||
+                map->mDistanceToCurrentMapUnit > 1) {
+                if (pass != 0)
+                    continue;
+
+                s32 changed = 0;
+                for (s32 j = 0; j < 4; ++j) {
+                    PlacementMap::HkscRes::Status status;
+                    switch (map->mRes[j].mStatus) {
+                    case PlacementMap::HkscRes::Status::_1:
+                        map->unloadHksc(j);
+                        status = PlacementMap::HkscRes::Status::_0;
+                        break;
+                    case PlacementMap::HkscRes::Status::_2:
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_5;
+                        map->clearStaticCompoundActorId(j);
+                        status = PlacementMap::HkscRes::Status::_0;
+                        break;
+                    case PlacementMap::HkscRes::Status::_3:
+                        status = PlacementMap::HkscRes::Status::_4;
+                        break;
+                    case PlacementMap::HkscRes::Status::_5:
+                        map->clearStaticCompoundActorId(j);
+                        status = PlacementMap::HkscRes::Status::_0;
+                        break;
+                    default:
+                        continue;
+                    }
+                    map->mRes[j].mStatus = status;
+                    changed |= static_cast<s32>(status);
+                }
+                if (changed != 0)
+                    continue;
+
+                if (map->mInitStatus == PlacementMap::InitStatus::DynamicLoadStarted) {
+                    map->resetDynamic();
+                    map->mInitStatus = PlacementMap::InitStatus::StaticLoaded;
+                } else if (map->mInitStatus == PlacementMap::InitStatus::_5) {
+                    map->unload();
+                    map->mInitStatus = PlacementMap::InitStatus::StaticLoaded;
+                } else if (map->mInitStatus == PlacementMap::InitStatus::DynamicLoaded) {
+                    if (!map->x_6())
+                        continue;
+                    map->x_5();
+                    PlacementMgr::instance()->auto16();
+                    map->mInitStatus = PlacementMap::InitStatus::_4;
+                }
+                continue;
+            }
+
+            if (pass != 1)
+                continue;
+
+            bool update_resources = false;
+            if (map->mInitStatus == PlacementMap::InitStatus::StaticLoaded) {
+                if (map->loadDynamicMap()) {
+                    map->mInitStatus = PlacementMap::InitStatus::DynamicLoadStarted;
+                } else if (map->mInitStatus != PlacementMap::InitStatus::DynamicLoadStarted) {
+                    update_resources = map->mInitStatus == PlacementMap::InitStatus::DynamicLoaded;
+                    if (!update_resources)
+                        continue;
+                }
+            } else if (map->mInitStatus != PlacementMap::InitStatus::DynamicLoadStarted) {
+                update_resources = map->mInitStatus == PlacementMap::InitStatus::DynamicLoaded;
+                if (!update_resources)
+                    continue;
+            }
+
+            if (!update_resources) {
+                const auto result = map->parseDynamicMap();
+                if (result == PlacementMap::MapObjStatus::Loading) {
+                    PlacementMgr::instance()->mFlags.set(PlacementMgr::MgrFlag::_20000);
+                    map->mInitStatus = PlacementMap::InitStatus::DynamicLoaded;
+                    loaded = true;
+                } else if (result == PlacementMap::MapObjStatus::Ready) {
+                    map->mInitStatus = PlacementMap::InitStatus::StaticLoaded;
+                    continue;
+                } else if (map->mInitStatus != PlacementMap::InitStatus::DynamicLoaded) {
+                    continue;
+                }
+            }
+
+            for (s32 j = 0; j < 4; ++j) {
+                bool do_x2 = false;
+                bool do_clear = false;
+                auto status = map->mRes[j].mStatus;
+
+                if (map->x_1(j, x, z)) {
+                    if (status == PlacementMap::HkscRes::Status::_0) {
+                        const bool flag = (PlacementMgr::instance()->_68c & 1) != 0;
+                        if (map->loadStaticCompound(j, flag, false)) {
+                            map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_1;
+                            do_x2 = true;
+                        } else {
+                            status = map->mRes[j].mStatus;
+                            if (status == PlacementMap::HkscRes::Status::_1)
+                                do_x2 = true;
+                            else if (status == PlacementMap::HkscRes::Status::_5)
+                                do_clear = true;
+                        }
+                    } else if (status == PlacementMap::HkscRes::Status::_1) {
+                        do_x2 = true;
+                    } else if (status == PlacementMap::HkscRes::Status::_5) {
+                        do_clear = true;
+                    }
+                } else {
+                    if (status == PlacementMap::HkscRes::Status::_3) {
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_4;
+                    } else if (status == PlacementMap::HkscRes::Status::_2) {
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_5;
+                        do_clear = true;
+                    } else if (status == PlacementMap::HkscRes::Status::_1) {
+                        map->unloadHksc(j);
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_0;
+                    } else if (status == PlacementMap::HkscRes::Status::_5) {
+                        do_clear = true;
+                    }
+                }
+
+                if (do_x2) {
+                    const auto result = map->x_2(j);
+                    if (result == PlacementMap::MapObjStatus::Loading)
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_2;
+                    else if (result == PlacementMap::MapObjStatus::Ready)
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_0;
+                    else if (map->mRes[j].mStatus == PlacementMap::HkscRes::Status::_5)
+                        do_clear = true;
+                }
+
+                if (do_clear) {
+                    if (map->clearStaticCompoundActorId(j))
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_0;
+                }
+            }
+        }
+    }
+
+    if (loaded)
+        mMapArray.mPa->rebuildTree(heap);
+    _ca = false;
 }
 
 }  // namespace ksys::map
