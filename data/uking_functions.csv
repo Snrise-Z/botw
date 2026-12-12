@@ -48961,7 +48961,7 @@ Address,Quality,Size,Name
 0x00000071007aef00,U,000148,uking::GameScene::getEnvArchive
 0x00000071007aef94,U,000024,
 0x00000071007aefac,U,000404,uking::GameScene::resetStage
-0x00000071007af140,U,001048,uking::PlayerSavePosInfo::get
+0x00000071007af140,m,001048,_ZN5uking17PlayerSavePosInfo3getERN4sead15FixedSafeStringILi32EEES4_b
 0x00000071007af558,U,000052,uking::isGameOverRestartWithoutUnload
 0x00000071007af58c,U,000096,uking::setIsRestartStageFromGameOver
 0x00000071007af5ec,U,000004,uking::GameScene::StageMgrEnter
