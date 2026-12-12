@@ -115,8 +115,8 @@ void Manager::resetAndLoadQuestInfo() {
 }
 
 void Manager::prepareFirstTimeGenStage() {
-    // NON_MATCHING: only the order of the mFlags store and the _2c/_30 store pair differs
-    // (strh [x0,#0xe0] and stp w8,wzr,[x0,#0x2c] are emitted in the opposite order)
+    // NON_MATCHING: only the store order differs: the original writes mFlags and the _2c/_30 pair
+    // in the opposite order.
     _28 = _2c;
     _2c = 1;
     _30 = 0;
