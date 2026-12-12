@@ -52984,7 +52984,7 @@ Address,Quality,Size,Name
 0x00000071008957e0,U,002468,uking::buildStageSelectPathForMap
 0x0000007100896184,O,000100,_ZN5uking8SceneMgr18SingletonDisposer_D1Ev
 0x00000071008961e8,O,000108,_ZN5uking8SceneMgr18SingletonDisposer_D0Ev
-0x0000007100896254,U,000280,uking::SceneMgr::createInstance
+0x0000007100896254,O,000280,_ZN5uking8SceneMgr14createInstanceEPN4sead4HeapE
 0x000000710089636c,U,000020,uking::SceneMgr::dtor
 0x0000007100896380,U,000004,uking::SceneMgr::dtorDelete
 0x0000007100896384,U,000228,uking::SceneMgr::setStageName
@@ -53056,8 +53056,8 @@ Address,Quality,Size,Name
 0x0000007100899acc,U,000012,uking::ControllerCalcModeSelector::markCalculatedInPreCalc
 0x0000007100899ad8,O,000100,_ZN5uking25ControllerEnableRequester18SingletonDisposer_D1Ev
 0x0000007100899b3c,O,000108,_ZN5uking25ControllerEnableRequester18SingletonDisposer_D0Ev
-0x0000007100899ba8,U,000164,uking::ControllerEnableRequester::createInstance
-0x0000007100899c4c,U,000088,uking::ControllerEnableRequester::deleteInstance
+0x0000007100899ba8,O,000164,_ZN5uking25ControllerEnableRequester14createInstanceEPN4sead4HeapE
+0x0000007100899c4c,O,000088,_ZN5uking25ControllerEnableRequester14deleteInstanceEv
 0x0000007100899ca4,U,000036,uking::ControllerEnableRequester::setRequestState
 0x0000007100899cc8,U,000120,uking::ControllerEnableRequester::updateCombinedRequestState
 0x0000007100899d40,U,000004,j__ZdlPv_377
@@ -53556,7 +53556,7 @@ Address,Quality,Size,Name
 0x00000071008bcad4,U,000304,
 0x00000071008bcc04,O,000100,_ZN5uking19ControllerEnableMgr18SingletonDisposer_D1Ev
 0x00000071008bcc68,O,000108,_ZN5uking19ControllerEnableMgr18SingletonDisposer_D0Ev
-0x00000071008bccd4,U,000160,uking::ControllerEnableMgr::createInstance
+0x00000071008bccd4,O,000160,_ZN5uking19ControllerEnableMgr14createInstanceEPN4sead4HeapE
 0x00000071008bcd74,U,000004,nullsub_2632
 0x00000071008bcd78,U,000004,j__ZdlPv_405
 0x00000071008bcd7c,U,000180,uking::ControllerEnableMgr::init
@@ -89309,7 +89309,7 @@ Address,Quality,Size,Name
 0x00000071010ba9c8,U,001052,sinit_Vibration
 0x00000071010bade4,O,000100,_ZN4ksys9Vibration18SingletonDisposer_D1Ev
 0x00000071010bae48,O,000108,_ZN4ksys9Vibration18SingletonDisposer_D0Ev
-0x00000071010baeb4,U,000136,ksys::Vibration::createInstance
+0x00000071010baeb4,O,000136,_ZN4ksys9Vibration14createInstanceEPN4sead4HeapE
 0x00000071010baf3c,U,001072,ksys::Vibration::ctor
 0x00000071010bb36c,U,000032,ksys::Vibration::__auto0
 0x00000071010bb38c,U,000152,
@@ -95766,8 +95766,8 @@ Address,Quality,Size,Name
 0x00000071012a4400,U,000528,
 0x00000071012a4610,O,000056,_ZN4ksys20MovieDecoderMgrMaybe18SingletonDisposer_D1Ev
 0x00000071012a4648,O,000092,_ZN4ksys20MovieDecoderMgrMaybe18SingletonDisposer_D0Ev
-0x00000071012a46a4,U,000124,ksys::MovieDecoderMgrMaybe::createInstance
-0x00000071012a4720,U,000080,ksys::MovieDecoderMgrMaybe::deleteInstance
+0x00000071012a46a4,O,000124,_ZN4ksys20MovieDecoderMgrMaybe14createInstanceEPN4sead4HeapE
+0x00000071012a4720,O,000080,_ZN4ksys20MovieDecoderMgrMaybe14deleteInstanceEv
 0x00000071012a4770,U,000680,
 0x00000071012a4a18,U,000048,
 0x00000071012a4a48,U,000008,
