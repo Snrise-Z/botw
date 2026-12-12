@@ -7,17 +7,11 @@ namespace uking::act {
 enum class CreateEquipmentSlot : u8;
 }
 
-namespace eui {
-class LayoutEx;
-class MessageString;
-}  // namespace eui
-
 namespace uking::ui {
 
 enum class EquipmentSlot;
 enum class PouchItemType;
 class PouchItem;
-class ScreenEx;
 
 struct WeaponStats {
     int durability{};
@@ -60,23 +54,6 @@ int countCookResultsAllOk(const sead::SafeString& name);
 act::CreateEquipmentSlot getCreateEquipmentSlot(ui::PouchItemType type);
 ui::EquipmentSlot getEquipmentSlot(act::CreateEquipmentSlot slot);
 bool createEquipmentFromItem(const ui::PouchItem* item, const sead::SafeString& caller);
-
-/// Fills in the localized name of the given item.
-void getItemNameMessage(const sead::SafeString& name, eui::MessageString& out);
-
-/// Builds the icon path ("...bitemico") for the given item.
-void makeItemIconPath(const sead::SafeString& name, sead::BufferedSafeString* path, s32 index);
-
-/// Assigns a localized message to the widget with the given id.
-void setWidgetString_0(eui::LayoutEx* layout, const sead::SafeString& widget_name,
-                       const eui::MessageString& message);
-
-/// Moves @p value towards @p target, limited by the frame delta of @p screen.
-f32 approachFloatByFrameRate(ScreenEx* screen, f32* value, f32 target, f32 speed, f32 max_step,
-                             f32 tolerance);
-
-/// Returns the effective attack power of the given weapon (including any bonuses).
-s32 getWeaponEffectiveAttackPower(const PouchItem* item);
 
 /// @return the result of the game over screen, or 6 if the screen is not open.
 int getGameOverScreenResult();

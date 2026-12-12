@@ -3,25 +3,16 @@ target_sources(uking PRIVATE
     CalcEnvWindIndoorJob.h
     CalcPlacementMgrJob1.cpp
     CalcPlacementMgrJob1.h
-    GameToolBase.cpp
-    StatisticsMgr.cpp
-    StatisticsMgr.h
+    DebugMessage.cpp
+    GameConfig.cpp
     UI/ArcResource.h
     UI/ArcResourceMgr.cpp
     UI/ArcResourceMgr.h
     UI/ArcResourceMgrEui.h
     UI/euiBoxCursorMgr.h
-    UI/euiAnimator.h
     UI/euiControlBase.h
-    UI/euiLayoutEx.h
-    UI/euiMessageString.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
-    UI/UI.cpp
-    UI/UI.h
-    UI/ui2dAnimTransformBasic.h
-    UI/ui2dTexMap.h
-    UI/ui2dTextureInfo.h
     UI/LayoutResourceMgr.cpp
     UI/LayoutResourceMgr.h
     Account.cpp
@@ -48,11 +39,10 @@ target_sources(uking PRIVATE
     DebugBoardMgr.cpp
     DebugBoardMgr.h
     DebugMessage.h
-    DebugMessage.cpp
-    GameConfig.cpp
     GameConfig.h
     GameTool.cpp
     GameTool.h
+    GameToolBase.cpp
     GameToolBase.h
     HavokWorkerMgr.cpp
     HavokWorkerMgr.h
@@ -94,6 +84,8 @@ target_sources(uking PRIVATE
     StagePreActorCache.h
     StarterPackMgr.cpp
     StarterPackMgr.h
+    StatisticsMgr.cpp
+    StatisticsMgr.h
     StringBoard.h
     SystemTimers.cpp
     SystemTimers.h
@@ -101,6 +93,8 @@ target_sources(uking PRIVATE
     Terminal.h
     Timer.cpp
     Timer.h
+    UI/UI.cpp
+    UI/UI.h
     UI/uiFade.h
     UI/uiScreenBase.h
     UI/uiScreenBaseEx.h

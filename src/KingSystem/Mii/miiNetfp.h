@@ -10,10 +10,6 @@
 #include "KingSystem/Mii/miiNetfp2.h"
 #include "KingSystem/Utils/Types.h"
 
-namespace sead {
-class Heap;
-}
-
 namespace ksys::mii {
 
 /// Parameters describing the "netfp" Mii face data, used to build corrected face parameters.
@@ -21,8 +17,6 @@ class Netfp : public agl::utl::IParameterIO, public sead::hostio::Node {
 public:
     Netfp();
     ~Netfp() override;
-
-    void initParamsAndLoadArchive(u8* data, sead::Heap* heap);
 
 private:
     /// Object holding a single fixed value. Not registered with the parameter list.

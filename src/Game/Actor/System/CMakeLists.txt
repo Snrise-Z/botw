@@ -1,7 +1,6 @@
 add_subdirectory(Action)
 
 target_sources(uking PRIVATE
-    actAttentionBinder.h
     actLockedProcLink.h
     actMessageReceiverAttackGuarded.cpp
     actMessageReceiverAttackGuarded.h

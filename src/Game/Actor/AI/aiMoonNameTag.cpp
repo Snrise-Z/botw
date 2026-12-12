@@ -1,7 +1,4 @@
 #include "Game/Actor/AI/aiMoonNameTag.h"
-#include "KingSystem/ActorSystem/actActor.h"
-#include "KingSystem/World/worldManager.h"
-#include "KingSystem/World/worldTimeMgr.h"
 
 namespace uking::ai {
 
@@ -14,26 +11,7 @@ bool MoonNameTag::init_(sead::Heap* heap) {
 }
 
 void MoonNameTag::enter_(ksys::act::ai::InlineParamPack* params) {
-    mActor->m107();
-
-    if (static_cast<int>(ksys::world::Manager::instance()->getTimeMgr()->getMoonType()) ==
-        *mMoonNameType_m)
-        changeChild("オン");
-    else
-        changeChild("オフ");
-}
-
-void MoonNameTag::calc_() {
-    mActor->m107();
-
-    if (static_cast<int>(ksys::world::Manager::instance()->getTimeMgr()->getMoonType()) ==
-        *mMoonNameType_m) {
-        if (isCurrentChild("オフ"))
-            changeChild("オン");
-    } else {
-        if (isCurrentChild("オン"))
-            changeChild("オフ");
-    }
+    ksys::act::ai::Ai::enter_(params);
 }
 
 void MoonNameTag::leave_() {

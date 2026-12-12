@@ -117,17 +117,6 @@ target_sources(uking PRIVATE
     actBaseProcMap.h
     actBaseProcMgr.cpp
     actBaseProcMgr.h
-    actBoneControlEyeball.cpp
-    actBoneControlEyeball.h
-    actBoneControlSpine.cpp
-    actBoneControlSpine.h
-    actBoneCopyActorBind.cpp
-    actBoneCopyActorBind.h
-    actBoneHandle.cpp
-    actBoneHandle.h
-    actBoneHandleBase.cpp
-    actBoneHandleBase.h
-    actCCAccessor.cpp
     actCCAccessor.h
     actClusteredRenderer.cpp
     actClusteredRenderer.h
@@ -135,10 +124,6 @@ target_sources(uking PRIVATE
     actDebug.h
     actDebugFinder.cpp
     actDebugFinder.h
-    actDropHandleList.cpp
-    actDropHandleList.h
-    actDropMgr.cpp
-    actDropMgr.h
     actGlobalParameter.cpp
     actGlobalParameter.h
     actIDamageManager.cpp

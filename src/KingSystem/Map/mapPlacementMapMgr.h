@@ -12,10 +12,6 @@ namespace ksys::act {
 class FarActorMerge;
 }  // namespace ksys::act
 
-namespace ksys::res {
-class Placement;
-}  // namespace ksys::res
-
 namespace ksys::map {
 
 class MapProperties;
@@ -34,7 +30,7 @@ class PlacementMapMgr {
         sead::PtrArray<PlacementMap> mMaps;  // 0x00
         sead::PtrArray<PlacementMap> mPtrs;  // 0x10
         PlacementActors* mPa;                // 0x20
-        res::Placement* mPlacement;          // 0x28
+        s64 _28;                             // 0x28
         res::Handle mRes;                    // 0x30
         Placement18* mP18;                   // 0x80
         s32 _88 = 0;                         // 0x88
@@ -46,29 +42,16 @@ class PlacementMapMgr {
 public:
     PlacementMapMgr(MapProperties* mapProps, sead::Heap* heap, PlacementActors* pa,
                     Placement18* p18);
-    ~PlacementMapMgr();
+    ~PlacementMapMgr() = default;
 
     bool isShrineOrDivineBeast() const { return mIsShrineOrDivineBeast; }
     MapProperties* getMapProperties() const { return mMapProps; }
 
     void initForestRendererFiles(sead::Heap* heap);
-    void initStaticMaps(sead::Heap* heap);
-
-    void updateMapArrayPtrsForPosition(s32 column, s32 row);
-    void unloadMapsThatAreTooFar();
-    void updateNeedLoadDynMapCounts(s32 x, s32 z);
-    bool isDynamicLoadedAtPosition(const sead::Vector3f& pos, bool fallback);
-    void x_4(f32 x, f32 z, s32 column, s32 row, sead::Heap* heap);
-
-    PlacementMap& getMap(s32 idx);
 
     void* parseRoute(sead::Heap* heap, u32* hash, Rail* rail);
 
 private:
-    void removeInnerData();
-    void loadStaticMaps_();
-    void parseStaticMaps_(sead::Heap* heap);
-
     sead::Buffer<PlacementMap> mMaps;    // 0x00
     MapProperties* mMapProps;            // 0x10
     s32 _18;                             // 0x18

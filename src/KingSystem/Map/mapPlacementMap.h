@@ -96,7 +96,7 @@ private:
     void updateObjectCollisionAndId(int id, Object* obj);
     void unloadHksc(int hksc_idx);
     bool clearStaticCompoundActorId(int id);
-    bool x_1(int idx, f32 x, f32 z);
+    int x_1(int id);
     bool staticCompoundStuff(int sc_id, bool cleanup);
     int doSomethingStaticCompound(int hksc_idx);
     bool isDynamicLoaded(const sead::Vector3f& pos);

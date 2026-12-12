@@ -17,7 +17,7 @@ public:
 
     void enableContactLayer(phys::ContactLayer layer);
 
-    void actorHpStuff() override;
+    void m72() override;
 
     virtual void m148() {}
     virtual void m149() {}

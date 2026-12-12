@@ -5,6 +5,4 @@ target_sources(uking PRIVATE
   AutoPlacementFlowMgr.h
   AutoPlacementMgr.cpp
   AutoPlacementMgr.h
-  MapStaticLoadMgr.cpp
-  MapStaticLoadMgr.h
 )
