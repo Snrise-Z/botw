@@ -59,6 +59,7 @@ public:
     void setIgnoredGroundHit(GroundHit ground_hit);
     // TODO: rename
     void set9A(bool value);
+    void setNormalCheckingMode(NormalCheckingMode mode) { mNormalCheckingMode = mode; }
 
     void setStart(const sead::Vector3f& start);
     void setEnd(const sead::Vector3f& end);
