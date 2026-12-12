@@ -39,6 +39,22 @@ private:
     /// Finds the area and obb entry that the given position belongs to.
     void findAreaAndObb(s32* out_area, s32* out_obb, const sead::Vector3f& pos);
 
+    /// Header of the "area" resource. The hash table holds `mHashTableCount` entries and is
+    /// immediately followed by the entry table.
+    struct AreaData {
+        u32 mVersion;         // 0x00
+        u32 mHashTableCount;  // 0x04
+        u32 mHashTable[];     // 0x08
+    };
+
+    /// Header of the "obb" resource. `mEntries` holds `mCount` self-relative offsets.
+    struct ObbData {
+        s32 mValue0;     // 0x00
+        s32 mValue1;     // 0x04
+        s32 mCount;      // 0x08
+        s32 mEntries[];  // 0x0c
+    };
+
     sead::Buffer<Area> mAreas;      // 0x08
     sead::Buffer<int> mSortedList;  // 0x18
     sead::Buffer<u8> _28;           // 0x28

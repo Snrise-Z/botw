@@ -211,14 +211,14 @@ void FarModelCullMgr::loadData(const sead::Vector3f& pos) {
     mObbDistMax = -1.0f;
 
     if (have_obb) {
-        auto* obb = reinterpret_cast<s32*>(mObbData.getBufferPtr());
+        auto* obb = reinterpret_cast<ObbData*>(mObbData.getBufferPtr());
         const Area& area = mAreas[mLoadedObbIndex];
-        if (area._50 != obb[0] || area._54 != obb[1] || area.mCount != obb[2])
+        if (area._50 != obb->mValue0 || area._54 != obb->mValue1 || area.mCount != obb->mCount)
             return;
 
-        const s32 list_off = obb[mObbSubIndex + 3];
-        u8* list =
-            list_off == 0 ? nullptr : reinterpret_cast<u8*>(&obb[mObbSubIndex + 3]) + list_off;
+        const s32 list_off = obb->mEntries[mObbSubIndex];
+        u8* list = list_off == 0 ? nullptr :
+                                   reinterpret_cast<u8*>(&obb->mEntries[mObbSubIndex]) + list_off;
 
         for (s32 i = 0; i < area.mCount; ++i) {
             s32* entry = reinterpret_cast<s32*>(list + i * 4);
@@ -236,13 +236,13 @@ void FarModelCullMgr::loadData(const sead::Vector3f& pos) {
                 mSortedList[mSortedCount++] = values[j];
         }
     } else if (flags & 0x800) {
-        auto* data = reinterpret_cast<u32*>(mAreaData.getBufferPtr());
-        if (data[0] != cAreaDataVersion)
+        auto* data = reinterpret_cast<AreaData*>(mAreaData.getBufferPtr());
+        if (data->mVersion != cAreaDataVersion)
             return;
 
         const s32 cell_index = (cell_x & 7) | ((cell_z & 7) << 3);
-        u8* base = reinterpret_cast<u8*>(data) + data[1] * 4 + 8;
-        s32* entry = reinterpret_cast<s32*>(base + cell_index * 4);
+        auto* base = reinterpret_cast<s32*>(&data->mHashTable[data->mHashTableCount]);
+        s32* entry = &base[cell_index];
         const s32 entry_off = *entry;
         u8* p = entry_off == 0 ? nullptr : reinterpret_cast<u8*>(entry) + entry_off;
         if (entry_off == 0 || p == nullptr)
@@ -262,7 +262,7 @@ void FarModelCullMgr::loadData(const sead::Vector3f& pos) {
         const bool filter = mAreaIndex == 0x39 && mGridCell == 0xff && mAreaState == 0;
 
         if (mAreaState <= cNumDistanceStates - 1) {
-            auto* table = reinterpret_cast<u32*>(reinterpret_cast<u8*>(data) + 8);
+            auto* table = data->mHashTable;
 
             for (u32 i = static_cast<u32>(mAreaState) * cNumEntriesPerState; i < cNumEntrySlots;
                  ++i) {
