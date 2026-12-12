@@ -13,6 +13,8 @@ target_sources(uking PRIVATE
   uiMaterialTextureMap.h
   uiPauseMenuDataMgr.cpp
   uiPauseMenuDataMgr.h
+  uiPickUpWinIconResource.h
+  uiPickUpWinMaterial.h
   uiSlideObject.cpp
   uiSlideObject.h
   uiSlideObjectContent.h

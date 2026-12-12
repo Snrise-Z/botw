@@ -11,10 +11,15 @@ target_sources(uking PRIVATE
     UI/ArcResourceMgr.h
     UI/ArcResourceMgrEui.h
     UI/euiBoxCursorMgr.h
+    UI/euiAnimator.h
     UI/euiControlBase.h
     UI/euiLayoutEx.h
+    UI/euiMessageString.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
+    UI/ui2dAnimTransformBasic.h
+    UI/ui2dTexMap.h
+    UI/ui2dTextureInfo.h
     UI/LayoutResourceMgr.cpp
     UI/LayoutResourceMgr.h
     Account.cpp

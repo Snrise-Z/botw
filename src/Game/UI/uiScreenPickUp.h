@@ -3,9 +3,12 @@
 #include <prim/seadSafeString.h>
 #include "Game/UI/uiDurationTimer.h"
 #include "Game/UI/uiPauseMenuDataMgr.h"
+#include "Game/UI/uiPickUpWinIconResource.h"
+#include "Game/UI/uiPickUpWinMaterial.h"
 #include "Game/UI/uiScreenEx.h"
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
+#include "KingSystem/System/UI/ui2dTextureInfo.h"
 
 namespace ksys::res {
 class Handle;
@@ -16,27 +19,6 @@ class Heap;
 }
 
 namespace uking::ui {
-
-/// Layout of the part of nn::ui2d::Material that holds the material's texture map. The
-/// NintendoSDK header does not expose the material's texture map.
-class PickUpWinMaterial {
-public:
-    u8 _0[0x18];
-    nn::ui2d::TexMap* mTexMap;  // 0x18
-};
-KSYS_CHECK_SIZE_NX150(PickUpWinMaterial, 0x20);
-
-inline nn::ui2d::TexMap*& materialTexMap(nn::ui2d::Material* material) {
-    return reinterpret_cast<PickUpWinMaterial*>(material)->mTexMap;
-}
-
-/// The parsed item icon resource stores its texture info at 0x38. The resource class itself has
-/// not been decompiled yet, so only the layout is described here.
-class PickUpWinIconResource {
-public:
-    u8 _0[0x38];
-    nn::ui2d::TextureInfo mTextureInfo;  // 0x38
-};
 
 /// The "picked up item" window shown when the player obtains an item.
 class ScreenPickUp : public ScreenEx {
