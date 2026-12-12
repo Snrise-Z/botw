@@ -339,25 +339,6 @@ inline void hkVector4f::setMax(hkVector4fParameter a, hkVector4fParameter b) {
 #endif
 }
 
-inline void hkVector4f::setMin(hkVector4fParameter a, hkVector4fParameter b) {
-#ifdef HK_VECTOR4F_AARCH64_NEON
-    v = vminq_f32(a.v, b.v);
-#else
-    for (int i = 0; i < 4; ++i)
-        v[i] = a[i] < b[i] ? a[i] : b[i];
-#endif
-}
-
-inline void hkVector4f::setSelect(hkVector4fComparisonParameter comp, hkVector4fParameter trueValue,
-                                  hkVector4fParameter falseValue) {
-#ifdef HK_VECTOR4F_AARCH64_NEON
-    v = vbslq_f32(comp.m_mask, trueValue.v, falseValue.v);
-#else
-    for (int i = 0; i < 4; ++i)
-        v[i] = comp.m_mask[i] ? trueValue[i] : falseValue[i];
-#endif
-}
-
 template <int N>
 inline void hkVector4f::setNeg(hkVector4fParameter a) {
     static_assert(1 <= N && N <= 4, "invalid N");

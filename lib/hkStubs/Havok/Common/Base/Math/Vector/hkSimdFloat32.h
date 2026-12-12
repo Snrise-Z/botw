@@ -61,9 +61,6 @@ public:
 
     void setAbs(hkSimdFloat32Parameter x);
 
-    HK_FORCE_INLINE void setMax(hkSimdFloat32Parameter a, hkSimdFloat32Parameter b);
-    HK_FORCE_INLINE void setMin(hkSimdFloat32Parameter a, hkSimdFloat32Parameter b);
-
     HK_FORCE_INLINE void setReciprocal(hkSimdFloat32Parameter a);
     HK_FORCE_INLINE hkSimdFloat32 reciprocal() const;
     /// Returns the square root (or zero if the value is negative).
@@ -202,24 +199,6 @@ inline void hkSimdFloat32::setAbs(hkSimdFloat32Parameter x) {
 #else
     for (int i = 0; i < 4; ++i)
         m_real[i] = std::abs(x.m_real[i]);
-#endif
-}
-
-inline void hkSimdFloat32::setMax(hkSimdFloat32Parameter a, hkSimdFloat32Parameter b) {
-#ifdef HK_SIMD_FLOAT32_AARCH64_NEON
-    m_real = vmax_f32(a.m_real, b.m_real);
-#else
-    for (int i = 0; i < 4; ++i)
-        m_real[i] = a.m_real[i] > b.m_real[i] ? a.m_real[i] : b.m_real[i];
-#endif
-}
-
-inline void hkSimdFloat32::setMin(hkSimdFloat32Parameter a, hkSimdFloat32Parameter b) {
-#ifdef HK_SIMD_FLOAT32_AARCH64_NEON
-    m_real = vmin_f32(a.m_real, b.m_real);
-#else
-    for (int i = 0; i < 4; ++i)
-        m_real[i] = a.m_real[i] < b.m_real[i] ? a.m_real[i] : b.m_real[i];
 #endif
 }
 

@@ -105,9 +105,6 @@ public:
     HK_FORCE_INLINE void setNeg(hkVector4fParameter a);
 
     HK_FORCE_INLINE void setMax(hkVector4fParameter a, hkVector4fParameter b);
-    HK_FORCE_INLINE void setMin(hkVector4fParameter a, hkVector4fParameter b);
-    HK_FORCE_INLINE void setSelect(hkVector4fComparisonParameter comp,
-                                   hkVector4fParameter trueValue, hkVector4fParameter falseValue);
 
     /// v[i] = mask[i] ? -a[i] : a[i]
     HK_FORCE_INLINE void setFlipSign(hkVector4fParameter a, hkVector4fComparisonParameter mask);
