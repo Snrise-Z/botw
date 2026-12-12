@@ -9,6 +9,9 @@ namespace uking {
 class Resetter {
     SEAD_SINGLETON_DISPOSER(Resetter)
 
+public:
+    bool finishedReset();
+
 private:
     u8 _20[0x390 - 0x20];
 };
