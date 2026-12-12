@@ -86,5 +86,7 @@ target_sources(uking PRIVATE
   TypeTraits.h
   Types.h
   seadCapsule.h
+  seadControllerRumbleAddon.h
+  seadDebugMenuSkin.h
   seadRendering.h
 )

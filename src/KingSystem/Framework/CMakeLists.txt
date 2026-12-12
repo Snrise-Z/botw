@@ -15,7 +15,14 @@ target_sources(uking PRIVATE
   frmCalcView1Job.h
   frmCharacterControllerJob.cpp
   frmCharacterControllerJob.h
+  frmController.cpp
   frmController.h
+  frmControllerRumbleAddon.cpp
+  frmControllerRumbleAddon.h
+  frmDebugMenuSkin.cpp
+  frmDebugMenuSkin.h
+  frmDebugStatus.cpp
+  frmDebugStatus.h
   frmDebugStatusMgr.cpp
   frmDebugStatusMgr.h
   frmDelegateJob.cpp
