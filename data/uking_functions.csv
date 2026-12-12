@@ -95230,7 +95230,7 @@ Address,Quality,Size,Name
 0x000000710127c120,O,000144,_ZN4ksys17AutoGenFrameworkA14createInstanceEPN4sead4HeapE
 0x000000710127c1b0,O,000056,_ZN4ksys17AutoGenFrameworkB18SingletonDisposer_D1Ev
 0x000000710127c1e8,O,000092,_ZN4ksys17AutoGenFrameworkB18SingletonDisposer_D0Ev
-0x000000710127c244,U,000144,ksys::AutoGenFrameworkB::createInstance
+0x000000710127c244,O,000144,_ZN4ksys17AutoGenFrameworkB14createInstanceEPN4sead4HeapE
 0x000000710127c2d4,U,000068,
 0x000000710127c318,U,000096,
 0x000000710127c378,U,000072,ksys::chm::Element::ctor
