@@ -4,6 +4,10 @@
 #include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys::act {
+class BaseProc;
+}  // namespace ksys::act
+
 namespace uking {
 
 class PlayerCarryBoxMgr : public ksys::ActorMessageTransceiver::IHandler {
@@ -14,6 +18,8 @@ class PlayerCarryBoxMgr : public ksys::ActorMessageTransceiver::IHandler {
 
 public:
     virtual ~PlayerCarryBoxMgr();
+
+    void handleCarryBoxEventMaybe(s32 event, ksys::act::BaseProc* actor);
 
 private:
     int handleMessage(const ksys::Message& message) override;

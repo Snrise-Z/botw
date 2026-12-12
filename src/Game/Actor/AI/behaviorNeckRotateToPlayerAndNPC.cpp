@@ -25,8 +25,10 @@ bool NeckRotateToPlayerAndNPC::init_(sead::Heap* heap) {
 ksys::act::AwarenessSourcePool*
 NeckRotateToPlayerAndNPC::getSourcePool(ksys::act::AwarenessInstance* awareness) const {
     if (*mIsUseAwnSight_s) {
-        if (auto* sensor = awareness->getSensor(0))
-            return &sensor->getSourcePool();
+        // AwarenessSightSensor derives from AwarenessSensor, which owns the source pool that the
+        // interface-only sensor model does not expose.
+        if (auto* sensor = awareness->mSightSensor)
+            return &reinterpret_cast<ksys::act::AwarenessSensor*>(sensor)->getSourcePool();
     }
     return &awareness->getSourcePool();
 }

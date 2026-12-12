@@ -5,6 +5,7 @@ target_sources(uking PRIVATE
   actPlayerBase.cpp
   actPlayerBase.h
   actIPlayer.h
+  actPlayer.h
   actPlayerCarryBoxMgr.cpp
   actPlayerCarryBoxMgr.h
   actPlayerInfo.cpp
