@@ -17,6 +17,7 @@ target_sources(uking PRIVATE
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
   actMessageSenderDetonateSwallowedBomb.h
+  actObserverContactLayer.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
   IceMakerMgr.cpp
