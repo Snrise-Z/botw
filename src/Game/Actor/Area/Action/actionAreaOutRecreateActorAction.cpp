@@ -90,12 +90,9 @@ void AreaOutRecreateActorAction::postObserve() {
     }
 }
 
-// The base class models the returned contact layer buffer as an integer handle (see
-// ActorObserverBase).
-// NON_MATCHING: because the handle is modelled as u32, clang returns it in a 32-bit register
-// instead of a 64-bit one (the pointer value is unchanged); codegen-only.
-u32 AreaOutRecreateActorAction::getContactLayers() const {
-    return static_cast<u32>(reinterpret_cast<u64>(&mContactLayers));
+const sead::Buffer<uking::act::ObserverContactLayer>*
+AreaOutRecreateActorAction::getContactLayers() const {
+    return &mContactLayers;
 }
 
 }  // namespace uking::action

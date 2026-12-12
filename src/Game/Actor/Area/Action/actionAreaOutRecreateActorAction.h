@@ -24,7 +24,7 @@ public:
     void preObserve() override;
     bool observeActor(ksys::act::ActorLinkConstDataAccess* accessor) override;
     void postObserve() override;
-    u32 getContactLayers() const override;
+    const sead::Buffer<uking::act::ObserverContactLayer>* getContactLayers() const override;
 
 protected:
     // 0x38: contact layers that are sent out by this action.
