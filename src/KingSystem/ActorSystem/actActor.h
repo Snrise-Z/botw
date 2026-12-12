@@ -43,6 +43,7 @@ class InstanceSet;
 class Reaction;
 class RigidBody;
 class CharacterController;
+class NavMeshCharacter;
 }  // namespace phys
 
 namespace res {
@@ -197,7 +198,7 @@ public:
     virtual void m42();
     virtual void m43();
     virtual void m44();
-    virtual void m45();
+    virtual phys::NavMeshCharacter* m45();
     virtual void m46();
     virtual void m47();
     virtual void m48();
@@ -320,6 +321,10 @@ public:
 
     static constexpr size_t getCreatorListNodeOffset() {
         return offsetof(Actor, mCreatorActorListNode);
+    }
+
+    static constexpr size_t getVillagerListNodeOffset() {
+        return offsetof(Actor, mVillagerListNode);
     }
 
 protected:
