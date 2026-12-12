@@ -7,8 +7,6 @@
 #include "KingSystem/System/VFR.h"
 #include "KingSystem/World/worldManager.h"
 
-void climateStuff();
-
 namespace ksys::world {
 
 WeatherType WeatherMgr::rollNewWeather(Climate climate) {
@@ -52,7 +50,7 @@ WeatherType WeatherMgr::getWeather() const {
 // a 2-byte store plus a 0x2a/0x168 memset, and schedules the remaining stores differently.
 WeatherMgr::WeatherMgr() {
     _20 = false;
-    _24 = 1.0f;
+    mWeatherStrength = 1.0f;
 
     mWeather = WeatherType::Bluesky;
     mWeather2 = WeatherType::Bluesky;
@@ -85,39 +83,39 @@ WeatherMgr::WeatherMgr() {
     _2c4 = 0;
     _2c8 = 0;
     _2cc = 0;
-    _2d0 = 0;
-    _2d4 = 0;
-    _2d8 = 0;
-    _2dc = 0.0f;
-    _2e0 = 0;
-    _2e4 = 0;
-    _2e8 = 0;
-    _2ec = 0.0f;
-    _2f0 = 0;
-    _2f4 = 0;
-    _2f8 = 0;
-    _2fc = 0;
+    mRainRatio = 0;
+    mRainIntensity = 0;
+    mSnowIntensity = 0;
+    mEffectValue0 = 0.0f;
+    mEffectValue1 = 0;
+    mEffectValue2 = 0;
+    mEffectValue3 = 0;
+    mEffectValue4 = 0.0f;
+    mEffectValue5 = 0;
+    mEffectValue6 = 0;
+    mEffectValue7 = 0;
+    mEffectValue8 = 0;
     _300 = 0;
     _304 = 0.0f;
     _308 = 0;
     _30c = 600.0f;
-    _310 = 0.02f;
-    _314 = 1;
+    mWeatherBlendMaxDelta = 0.02f;
+    mDebugRainIntensity = 1;
     mTimeDivision = 0;
     mWeekDay = 0;
     _320 = 0;
     _324 = 0;
     _328 = 0;
-    _32c = 0;
-    _330 = 0;
-    _334 = 0;
-    _338 = 0;
-    _33c = 0;
-    _340 = 0;
-    _344 = 0;
-    _348 = 0;
-    _34c = 0;
-    _350 = 0;
+    mEffectTimer0 = 0;
+    mEffectTimer1 = 0;
+    mEffectTimer2 = 0;
+    mEffectTimer3 = 0;
+    mEffectTimer4 = 0;
+    mEffectTimer5 = 0;
+    mEffectTimer6 = 0;
+    mEffectTimer7 = 0;
+    mEffectTimer8 = 0;
+    mEffectTimer9 = 0;
     _354 = 10;
     _358 = 8;
     _35c = 0;
@@ -127,16 +125,16 @@ WeatherMgr::WeatherMgr() {
     _36c = 0;
     _370 = 0;
     _374 = 0;
-    _378 = 0xff;
-    _37c = 5;
-    _380 = 0;
+    mLastHour = 0xff;
+    mBlueskyRainRate = 5;
+    mUseDebugRainIntensity = 0;
     _384 = 0;
     _388 = 100;
     _38c = 75;
     mWeatherState = 0;
     _391 = 0;
     _392 = 0xff;
-    _393 = 0;
+    mBlueskyRainFlag = 0;
     _394 = 0;
     _395 = 0;
 }
@@ -216,9 +214,9 @@ void WeatherMgr::calc_() {
     const bool timer_active = mgr->mTimer != 0;
 
     // Targets for the rain/snow effect ratios. Only some of them are used at a time.
-    float rain_ratio = 0.0f;      // _2d0
-    float rain_intensity = 0.0f;  // _2d4
-    float snow_intensity = 0.0f;  // _2d8
+    float rain_ratio = 0.0f;      // mRainRatio
+    float rain_intensity = 0.0f;  // mRainIntensity
+    float snow_intensity = 0.0f;  // mSnowIntensity
 
     // Whether the weather was already handled above and the generic handling must be skipped.
     bool handled_weather = false;
@@ -242,7 +240,7 @@ void WeatherMgr::calc_() {
                 mWeather = WeatherType::Rain;
             }
 
-            if (_24 >= 0.65f || _32c != 0) {
+            if (mWeatherStrength >= 0.65f || mEffectTimer0 != 0) {
                 apply_ratios = true;
                 if (new_weather == WeatherType::BlueskyRain || new_weather == WeatherType::Rain) {
                     rain_intensity = 1.0f;
@@ -253,8 +251,9 @@ void WeatherMgr::calc_() {
             }
         } else if (old_weather == WeatherType::HeavyRain || old_weather == WeatherType::HeavySnow ||
                    old_weather == WeatherType::ThunderRain) {
-            if (old_weather == WeatherType::ThunderRain && (_24 >= 0.3f || _330 != 0))
-                _330 = 4;
+            if (old_weather == WeatherType::ThunderRain &&
+                (mWeatherStrength >= 0.3f || mEffectTimer1 != 0))
+                mEffectTimer1 = 4;
 
             if (new_weather == WeatherType::HeavyRain || new_weather == WeatherType::ThunderRain) {
                 TempMgr* temp_mgr = mgr->getTempMgr();
@@ -268,7 +267,7 @@ void WeatherMgr::calc_() {
                 }
             }
 
-            if (_24 >= 0.65f || _32c != 0) {
+            if (mWeatherStrength >= 0.65f || mEffectTimer0 != 0) {
                 apply_ratios = true;
                 if (new_weather == WeatherType::HeavyRain ||
                     new_weather == WeatherType::ThunderRain) {
@@ -281,13 +280,13 @@ void WeatherMgr::calc_() {
         }
 
         if (apply_ratios) {
-            _32c = 4;
-            if (has_effect && _2dc > 0.8f) {
-                VFR::lerp(&_2d0, rain_ratio, 0.1f, 0.005f, 0.005f);
-                VFR::lerp(&_2d4, rain_intensity, 0.1f, 0.005f, 0.005f);
+            mEffectTimer0 = 4;
+            if (has_effect && mEffectValue0 > 0.8f) {
+                VFR::lerp(&mRainRatio, rain_ratio, 0.1f, 0.005f, 0.005f);
+                VFR::lerp(&mRainIntensity, rain_intensity, 0.1f, 0.005f, 0.005f);
                 if (timer_active) {
-                    _2d0 = rain_ratio;
-                    _2d4 = rain_intensity;
+                    mRainRatio = rain_ratio;
+                    mRainIntensity = rain_intensity;
                 }
                 handled_weather = true;
             }
@@ -296,51 +295,51 @@ void WeatherMgr::calc_() {
 
     if (!handled_weather) {
         if (old_weather == WeatherType::Snow || old_weather == WeatherType::HeavySnow) {
-            VFR::lerp(&_2d0, 0.0f, 0.1f, 0.025f, 0.025f);
-            VFR::lerp(&_2d4, 0.0f, 0.1f, 0.025f, 0.025f);
+            VFR::lerp(&mRainRatio, 0.0f, 0.1f, 0.025f, 0.025f);
+            VFR::lerp(&mRainIntensity, 0.0f, 0.1f, 0.025f, 0.025f);
         } else if (old_weather == WeatherType::Bluesky) {
-            VFR::lerp(&_2d0, 0.0f, 0.1f, 0.001f, 0.001f);
-            VFR::lerp(&_2d4, 0.0f, 0.1f, 0.001f, 0.001f);
+            VFR::lerp(&mRainRatio, 0.0f, 0.1f, 0.001f, 0.001f);
+            VFR::lerp(&mRainIntensity, 0.0f, 0.1f, 0.001f, 0.001f);
         } else {
-            VFR::lerp(&_2d0, 0.0f, 0.1f, 0.0005f, 5e-05f);
-            VFR::lerp(&_2d4, 0.0f, 0.1f, 0.0005f, 5e-05f);
+            VFR::lerp(&mRainRatio, 0.0f, 0.1f, 0.0005f, 5e-05f);
+            VFR::lerp(&mRainIntensity, 0.0f, 0.1f, 0.0005f, 5e-05f);
         }
 
         if (timer_active) {
-            _2d0 = 0.0f;
-            _2d4 = 0.0f;
+            mRainRatio = 0.0f;
+            mRainIntensity = 0.0f;
         }
     }
 
     if (snow_intensity > 0.0f) {
-        VFR::lerp(&_2d8, snow_intensity, 0.1f, 0.00125f, 0.00125f);
+        VFR::lerp(&mSnowIntensity, snow_intensity, 0.1f, 0.00125f, 0.00125f);
         if (timer_active)
-            _2d8 = snow_intensity;
+            mSnowIntensity = snow_intensity;
     } else if (old_weather == WeatherType::Bluesky) {
-        VFR::lerp(&_2d8, 0.0f, 0.1f, 0.001f, 0.001f);
+        VFR::lerp(&mSnowIntensity, 0.0f, 0.1f, 0.001f, 0.001f);
         if (timer_active)
-            _2d8 = 0.0f;
+            mSnowIntensity = 0.0f;
     } else {
-        VFR::lerp(&_2d8, 0.0f, 0.1f, 0.0005f, 5e-05f);
+        VFR::lerp(&mSnowIntensity, 0.0f, 0.1f, 0.0005f, 5e-05f);
         if (timer_active)
-            _2d8 = 0.0f;
+            mSnowIntensity = 0.0f;
     }
 
     if (Graphics* graphics = Graphics::instance()) {
-        f32 intensity = _2d4;
-        if (_380 != 0) {
-            intensity = static_cast<f32>(static_cast<s32>(_314));
-            _2d4 = intensity;
+        f32 intensity = mRainIntensity;
+        if (mUseDebugRainIntensity != 0) {
+            intensity = static_cast<f32>(mDebugRainIntensity);
+            mRainIntensity = intensity;
         }
-        graphics->setRainRatio(_2d0, intensity);
+        graphics->setRainRatio(mRainRatio, intensity);
     }
 
-    if (mWeather == new_weather || _24 < 0.99f) {
+    if (mWeather == new_weather || mWeatherStrength < 0.99f) {
         f32 t;
         f32 max_delta;
         if (mgr->getTempExtreme() != Manager::TemperatureExtreme::None) {
             t = 0.1f;
-            max_delta = _310;
+            max_delta = mWeatherBlendMaxDelta;
         } else if (mgr->getWeatherType() != WeatherType::Invalid) {
             t = 0.01f;
             max_delta = 0.0025f;
@@ -349,17 +348,17 @@ void WeatherMgr::calc_() {
             max_delta = 0.002f;
         }
 
-        VFR::lerp(&_24, 1.0f, t, max_delta, max_delta);
+        VFR::lerp(&mWeatherStrength, 1.0f, t, max_delta, max_delta);
         if (timer_active)
-            _24 = 1.0f;
+            mWeatherStrength = 1.0f;
     } else {
         mWeather2 = mWeather;
-        _24 = 0.0f;
+        mWeatherStrength = 0.0f;
         mWeather = new_weather;
     }
 
     if (mgr->getIgnitedLevel(mgr->mCameraPos) > 0 && mgr->mIgnitedTimer == 0)
-        _338 = 4;
+        mEffectTimer3 = 4;
 
     const TimeMgr* time_mgr = mgr->getTimeMgr();
     const f32 time = time_mgr->getTime();
@@ -392,21 +391,21 @@ void WeatherMgr::calc_() {
     const int hour = time_mgr->getHour();
     const int minute = time_mgr->getMinute();
 
-    if (hour != static_cast<s32>(_378)) {
+    if (hour != static_cast<s32>(mLastHour)) {
         if (mgr->getStageType() != StageType::OpenWorldTest) {
             climateStuff();
             rerollClimateWindPowers();
         }
 
-        _393 = 0;
+        mBlueskyRainFlag = 0;
         if (time >= 90.0f && time < 270.0f && new_weather == WeatherType::Bluesky &&
-            sead::GlobalRandom::instance()->getU32(100) < static_cast<u32>(_37c))
-            _393 = 1;
-        _378 = hour;
+            sead::GlobalRandom::instance()->getU32(100) < mBlueskyRainRate)
+            mBlueskyRainFlag = 1;
+        mLastHour = hour;
     }
 
     if (minute >= 31 && sead::GlobalRandom::instance()->getU32(900) == 0)
-        _393 = 0;
+        mBlueskyRainFlag = 0;
 
     bool force_full = timer_active;
     if (mgr->getWeatherType() != WeatherType::Invalid)
@@ -425,7 +424,7 @@ void WeatherMgr::calc_() {
         effect_delta = 1.0f;
         min_delta = 1.0f;
         heavy_delta = 1.0f;
-        _24 = 1.0f;
+        mWeatherStrength = 1.0f;
     } else {
         weather_delta = 0.01f;
         effect_delta = 0.1f;
@@ -434,30 +433,30 @@ void WeatherMgr::calc_() {
     }
 
     if (evt::Manager::instance()->isRunning()) {
-        if (_32c)
-            --_32c;
-        if (_330)
-            --_330;
-        if (_338)
-            --_338;
-        if (_340)
-            --_340;
-        if (_344)
-            --_344;
-        if (_348)
-            --_348;
-        if (_34c)
-            --_34c;
+        if (mEffectTimer0)
+            --mEffectTimer0;
+        if (mEffectTimer1)
+            --mEffectTimer1;
+        if (mEffectTimer3)
+            --mEffectTimer3;
+        if (mEffectTimer5)
+            --mEffectTimer5;
+        if (mEffectTimer6)
+            --mEffectTimer6;
+        if (mEffectTimer7)
+            --mEffectTimer7;
+        if (mEffectTimer8)
+            --mEffectTimer8;
     }
-    if (_33c)
-        --_33c;
-    if (_350)
-        --_350;
-    if (_334)
-        --_334;
+    if (mEffectTimer4)
+        --mEffectTimer4;
+    if (mEffectTimer9)
+        --mEffectTimer9;
+    if (mEffectTimer2)
+        --mEffectTimer2;
 
     f32 effect = 0.0f;
-    if (_32c != 0 && mWeather < WeatherType::Invalid) {
+    if (mEffectTimer0 != 0 && mWeather < WeatherType::Invalid) {
         if (mWeather == WeatherType::Rain || mWeather == WeatherType::Snow ||
             mWeather == WeatherType::BlueskyRain) {
             effect = 1.0f;
@@ -473,19 +472,19 @@ void WeatherMgr::calc_() {
     } else {
         heavy_delta = sead::Mathf::min(heavy_delta * 2.0f, 1.0f);
     }
-    VFR::lerp(&_2dc, effect, effect_delta, heavy_delta, min_delta);
+    VFR::lerp(&mEffectValue0, effect, effect_delta, heavy_delta, min_delta);
 
     effect = 0.0f;
-    if (_330 != 0 &&
+    if (mEffectTimer1 != 0 &&
         (evt::Manager::instance()->isRunning() || mWeather == WeatherType::ThunderRain))
         effect = 1.0f;
-    VFR::lerp(&_2e0, effect, effect_delta, heavy_delta, min_delta);
+    VFR::lerp(&mEffectValue1, effect, effect_delta, heavy_delta, min_delta);
 
-    effect = _334 != 0 ? 1.0f : 0.0f;
-    VFR::lerp(&_2e4, effect, effect_delta, weather_delta, weather_delta);
+    effect = mEffectTimer2 != 0 ? 1.0f : 0.0f;
+    VFR::lerp(&mEffectValue2, effect, effect_delta, weather_delta, weather_delta);
 
     effect = 0.0f;
-    if (_338 != 0 && _33c == 0) {
+    if (mEffectTimer3 != 0 && mEffectTimer4 == 0) {
         effect = 1.0f;
         switch (mgr->getIgnitedLevel(mgr->mCameraPos)) {
         case 0:
@@ -502,20 +501,20 @@ void WeatherMgr::calc_() {
             break;
         }
     }
-    VFR::lerp(&_2e8, effect, 0.1f, 0.01f, 0.01f);
-    if (mgr->mIgnitedTimer != 0 && _33c == 0)
-        _2e8 = effect;
+    VFR::lerp(&mEffectValue3, effect, 0.1f, 0.01f, 0.01f);
+    if (mgr->mIgnitedTimer != 0 && mEffectTimer4 == 0)
+        mEffectValue3 = effect;
 
-    effect = _340 != 0 ? 1.0f : 0.0f;
-    VFR::lerp(&_2ec, effect, effect_delta, weather_delta, weather_delta);
-    effect = _344 != 0 ? 1.0f : 0.0f;
-    VFR::lerp(&_2f0, effect, effect_delta, weather_delta, weather_delta);
-    effect = _348 != 0 ? 1.0f : 0.0f;
-    VFR::lerp(&_2f4, effect, effect_delta, weather_delta, weather_delta);
-    effect = _34c != 0 ? 1.0f : 0.0f;
-    VFR::lerp(&_2f8, effect, effect_delta, weather_delta, weather_delta);
-    effect = _350 != 0 ? 1.0f : 0.0f;
-    _2fc = effect;
+    effect = mEffectTimer5 != 0 ? 1.0f : 0.0f;
+    VFR::lerp(&mEffectValue4, effect, effect_delta, weather_delta, weather_delta);
+    effect = mEffectTimer6 != 0 ? 1.0f : 0.0f;
+    VFR::lerp(&mEffectValue5, effect, effect_delta, weather_delta, weather_delta);
+    effect = mEffectTimer7 != 0 ? 1.0f : 0.0f;
+    VFR::lerp(&mEffectValue6, effect, effect_delta, weather_delta, weather_delta);
+    effect = mEffectTimer8 != 0 ? 1.0f : 0.0f;
+    VFR::lerp(&mEffectValue7, effect, effect_delta, weather_delta, weather_delta);
+    effect = mEffectTimer9 != 0 ? 1.0f : 0.0f;
+    mEffectValue8 = effect;
 
     calc_x_0();
     calc_x();

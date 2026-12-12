@@ -45,6 +45,8 @@ public:
 
     Event* getActiveEvent() const;
     bool hasActiveEvent() const;
+    // TODO: guessed name for the auto-named EventMgr::__auto4 (0x7100db19dc); decompilers should
+    // pick the canonical name.
     bool isRunning() const;
 
     sead::Heap* getEventHeap() const { return mEventHeap; }
