@@ -78,9 +78,12 @@ public:
     void* sub_7100FBAEDC(s32 rigidbody_idx, s32 ragdoll_idx) const;
     void sub_7100FBB00C(RigidBody* body, RigidBodyParam* param);
     void setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f32 scale);
+    void setMtx_x(const sead::Matrix34f& mtx, bool a2, bool a3, bool a4);
     void sub_7100FBB4B4();
     void* findX(const sead::SafeString& a1, const sead::SafeString& a2) const;
     RigidBody* findRigidBody(const sead::SafeString& name) const;
+    RigidBodySet* findBodyGroupByName(const sead::SafeString& name) const;
+    bool initContactInfo(sead::Heap* heap);
     s32 findContactPointInfo(const sead::SafeString& name) const;
     s32 findCollisionInfo(const sead::SafeString& name) const;
     void sub_7100FBD284(const sead::Matrix34f& mtx);
@@ -88,9 +91,19 @@ public:
     s32 sub_7100FBDA2C(const sead::SafeString& name) const;
 
 private:
-    struct Unk1 {
-        u8 _0[0x48];
+    /// Describes a rigid body whose transform is driven by a bone of the actor's model.
+    struct LinkMatrix {
+        u8 _0[0x30];               // 0x00
+        s16 mModelUnitIndex;       // 0x30
+        s16 mBoneIndex;            // 0x32
+        u8 _34[0x4];               // 0x34
+        RigidBody* mRigidBody;     // 0x38
+        u8 _40[0x4];               // 0x40
+        bool mAlwaysSetTransform;  // 0x44
+        bool mSkipTransform;       // 0x45
+        u8 _46[0x2];               // 0x46
     };
+    KSYS_CHECK_SIZE_NX150(LinkMatrix, 0x48);
 
     sead::SafeString mName;
     const ParamSet* mParamSet;
@@ -127,7 +140,7 @@ private:
     sead::Buffer<void*> _100;
     u16 _110{};
     u8 _112{0xff};
-    sead::ObjArray<Unk1> mLinkMatricesMaybe;
+    sead::ObjArray<LinkMatrix> mLinkMatricesMaybe;
     sead::Buffer<void*> _138;
     sead::TList<RigidBody*> mList;
     sead::ListImpl _160;

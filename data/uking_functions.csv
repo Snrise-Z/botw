@@ -84419,7 +84419,7 @@ Address,Quality,Size,Name
 0x0000007100fba174,U,000128,
 0x0000007100fba1f4,U,000788,_ZN4ksys4phys11InstanceSet14setMtxAndScaleERKN4sead8Matrix34IfEEbbf
 0x0000007100fba508,U,000096,
-0x0000007100fba568,U,000596,ksys::phys::InstanceSet::setMtx_x
+0x0000007100fba568,m,000596,_ZN4ksys4phys11InstanceSet8setMtx_xERKN4sead8Matrix34IfEEbbb
 0x0000007100fba7bc,U,000512,
 0x0000007100fba9bc,O,000128,_ZN4ksys4phys11InstanceSet14sub_7100FBA9BCEv
 0x0000007100fbaa3c,U,000140,
@@ -84439,7 +84439,7 @@ Address,Quality,Size,Name
 0x0000007100fbb4b4,U,000088,
 0x0000007100fbb50c,U,000348,ActorPhysics::findBodyByName
 0x0000007100fbb668,U,000340,
-0x0000007100fbb7bc,U,000348,ksys::phys::InstanceSet::findBodyGroupByName
+0x0000007100fbb7bc,m,000348,_ZNK4ksys4phys11InstanceSet19findBodyGroupByNameERKN4sead14SafeStringBaseIcEE
 0x0000007100fbb918,U,000392,
 0x0000007100fbbaa0,U,000392,ActorPhysics::findX
 0x0000007100fbbc28,O,000080,_ZNK4ksys4phys11InstanceSet13findRigidBodyERKN4sead14SafeStringBaseIcEE
@@ -84482,7 +84482,7 @@ Address,Quality,Size,Name
 0x0000007100fbe808,U,000236,
 0x0000007100fbe8f4,U,000852,physInstanceSet::x_0
 0x0000007100fbec48,U,001296,ActorPhysics::setModel_
-0x0000007100fbf158,U,000528,ksys::phys::InstanceSet::initContactInfo
+0x0000007100fbf158,O,000528,_ZN4ksys4phys11InstanceSet15initContactInfoEPN4sead4HeapE
 0x0000007100fbf368,U,000448,
 0x0000007100fbf528,U,000852,physInstanceSet::x_1
 0x0000007100fbf87c,U,000388,
