@@ -11,9 +11,8 @@ EventCounterBase::EventCounterBase() {
 
 // The class has a single vtable, so clang considers the generated vtable pointer store to be dead
 // and drops it. The memory barrier keeps the store so the destructor matches the original.
-//
-// NON_MATCHING: because of that store, the deleting destructor also writes the vtable pointer,
-// whereas the original only forwards to operator delete since the object is about to be freed.
+// The deleting destructor (dtorDelete) inlines the same store, whereas the original drops it
+// because the object is about to be freed, so that function is left undecompiled in the list.
 EventCounterBase::~EventCounterBase() {
 #ifdef MATCHING_HACK_NX_CLANG
     asm("" ::: "memory");
