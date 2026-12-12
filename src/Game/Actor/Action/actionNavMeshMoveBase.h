@@ -9,7 +9,7 @@ class NavMeshMoveBase : public ActionEx {
     SEAD_RTTI_OVERRIDE(NavMeshMoveBase, ActionEx)
 public:
     explicit NavMeshMoveBase(const InitArg& arg);
-    ~NavMeshMoveBase() override;
+    ~NavMeshMoveBase() override = default;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
@@ -17,6 +17,10 @@ public:
 
 protected:
     void calc_() override;
+
+    virtual void updateMoveSpeed();
+    virtual void updateRotation();
+    virtual void playMoveAS() = 0;
 
     // static_param at offset 0x20
     const int* mWeaponIdx_s{};
@@ -34,6 +38,10 @@ protected:
     const bool* mIsCheckCliff_s{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
+
+    // 0x60: movement state used by the functions that are not decompiled yet
+    // (a time-scaled speed value, a rotation matrix and a few counters).
+    u8 _60[0xa8 - 0x60];
 };
 
 }  // namespace uking::action

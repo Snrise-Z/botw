@@ -8,12 +8,18 @@ target_sources(uking PRIVATE
     Account.h
     AutoDim.cpp
     AutoDim.h
+    AutoGenFrameworkB.cpp
+    AutoGenFrameworkB.h
+    AutoGenFrameworkA.cpp
+    AutoGenFrameworkA.h
     BasicProfiler.cpp
     BasicProfiler.h
     CameraEditor.cpp
     CameraEditor.h
     ControllerEnableRequester.cpp
     ControllerEnableRequester.h
+    ControllerEnableMgr.cpp
+    ControllerEnableMgr.h
     CoreInfo.h
     CPUProfiler.cpp
     CPUProfiler.h
@@ -38,6 +44,8 @@ target_sources(uking PRIVATE
     MemoryProfiler.h
     MessageCapture.cpp
     MessageCapture.h
+    ModelPicker.cpp
+    ModelPicker.h
     OcclusionQueryCylinder.cpp
     OcclusionQueryCylinder.h
     OverlayArena.cpp
@@ -48,6 +56,7 @@ target_sources(uking PRIVATE
     OverlayArenaSystemS2.h
     Patrol.cpp
     Patrol.h
+    PlayerTrackReporter.cpp
     PlayReport.cpp
     PlayReportMgr.cpp
     PlayReportMgr.h

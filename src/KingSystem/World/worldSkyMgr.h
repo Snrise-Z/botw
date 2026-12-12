@@ -135,6 +135,9 @@ public:
     void reset();
     void onTimeUpdate();
 
+    void setCloudShadowPos(sead::Vector2f pos);
+    void setCloudShadowMove(sead::Vector2f move);
+
 private:
     friend class Manager;
 
@@ -168,8 +171,10 @@ private:
     sead::Vector3f _3efc;
     sead::Vector3f _3f08;
     sead::Vector3f _3f14;
-    sead::Vector2f _3f20;
-    sead::Vector2f _3f28;
+    // 0x3f20: cloud shadow position
+    sead::Vector2f mCloudShadowPos;
+    // 0x3f28: cloud shadow movement
+    sead::Vector2f mCloudShadowMove;
     int _3f30;
     int _3f34;
     float _3f38;
@@ -198,7 +203,8 @@ private:
     float _3f94;
     float _3f98;
     int _3f9c;
-    int _3fa0;
+    // 0x3fa0
+    int mCloudShadowMoveTimer;
     int _3fa4;
     int _3fa8;
     bool _3fac;
