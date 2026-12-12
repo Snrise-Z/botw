@@ -104,7 +104,7 @@ void nxargs::handleArgs() {
     if (mType == ArgsType::None)
         return;
 
-    const sead::SafeString& map_type = StageInfo::getCurrentMapType();
+    const sead::SafeString map_type = StageInfo::getCurrentMapType();
     if (map_type == "TitleMenu")
         return;
     if (map_type == "STAGESELECT")
