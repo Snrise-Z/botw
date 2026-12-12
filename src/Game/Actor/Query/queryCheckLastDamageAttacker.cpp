@@ -1,5 +1,7 @@
 #include "Game/Actor/Query/queryCheckLastDamageAttacker.h"
 #include <evfl/Query.h>
+#include "Game/Actor/Player/actPlayerBase.h"
+#include "Game/Actor/Player/actPlayerInfo.h"
 
 namespace uking::query {
 
@@ -7,9 +9,11 @@ CheckLastDamageAttacker::CheckLastDamageAttacker(const InitArg& arg) : ksys::act
 
 CheckLastDamageAttacker::~CheckLastDamageAttacker() = default;
 
-// FIXME: implement
 int CheckLastDamageAttacker::doQuery() {
-    return -1;
+    auto* player = act::PlayerInfo::instance()->getPlayer();
+    if (player == nullptr)
+        return 1;
+    return player->mLastDamageAttackerName != mName;
 }
 
 void CheckLastDamageAttacker::loadParams(const evfl::QueryArg& arg) {

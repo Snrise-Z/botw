@@ -1,9 +1,10 @@
 target_sources(uking PRIVATE
     UI/ArcResource.h
     UI/ArcResourceMgr.h
+    UI/euiScreen.h
+    UI/euiScreenMgr.h
     UI/LayoutResourceMgr.cpp
     UI/LayoutResourceMgr.h
-
     Account.cpp
     Account.h
     AutoDim.cpp
@@ -31,6 +32,7 @@ target_sources(uking PRIVATE
     GameConfig.h
     GameTool.cpp
     GameTool.h
+    GameToolBase.cpp
     GameToolBase.h
     HavokWorkerMgr.cpp
     HavokWorkerMgr.h
@@ -79,6 +81,10 @@ target_sources(uking PRIVATE
     Terminal.h
     Timer.cpp
     Timer.h
+    UI/uiFade.h
+    UI/uiScreenBase.h
+    UI/uiScreenBaseEx.h
+    UI/uiScreenFadeDemo.h
     UIGlue.cpp
     UIGlue.h
     VideoRecorder.cpp
