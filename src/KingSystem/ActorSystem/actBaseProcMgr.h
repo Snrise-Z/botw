@@ -210,8 +210,6 @@ public:
     void incrementUnk3();
     void decrementUnk3();
 
-    void writeResidentActorsCsv(const sead::SafeString& file_path);
-
     auto& getProcUpdateStateListCS() { return mProcUpdateStateListCS; }
 
     void incrementPendingDeletions() { mNumPendingDeletions.increment(); }
@@ -232,8 +230,6 @@ private:
     void doAddToUpdateStateList_(BaseProc& proc);
 
     bool checkJobPushState() const;
-
-    static sead::BufferedSafeString* sResidentActorListStr;
 
     Status mStatus = Status::Idle;
     sead::SizedEnum<JobType, u8> mJobType = JobType::Invalid;

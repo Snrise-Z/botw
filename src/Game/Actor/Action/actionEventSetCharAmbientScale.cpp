@@ -1,4 +1,5 @@
 #include "Game/Actor/Action/actionEventSetCharAmbientScale.h"
+#include "KingSystem/World/worldManager.h"
 
 namespace uking::action {
 
@@ -26,7 +27,16 @@ void EventSetCharAmbientScale::loadParams_() {
 }
 
 void EventSetCharAmbientScale::calc_() {
-    ksys::act::ai::Action::calc_();
+    auto* mgr = ksys::world::Manager::instance();
+    if (!mgr) {
+        setFailed();
+        mFlags.set(Flag::Changeable);
+        return;
+    }
+
+    const sead::Color4f color(*mRscale_d, *mGscale_d, *mBscale_d, 1.0f);
+    mgr->getEnvMgr()->setCharAmbientScale(color);
+    setFinished();
 }
 
 }  // namespace uking::action

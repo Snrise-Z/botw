@@ -1,4 +1,14 @@
 target_sources(uking PRIVATE
+  xlinkActorXLinkInstanceBuilder.cpp
+  xlinkActorXLinkInstanceBuilder.h
+  xlinkActorXLinkUser.cpp
+  xlinkActorXLinkUser.h
+  xlinkClusteredRendererPropertyTable.h
+  xlinkDummyXLinkUser.cpp
+  xlinkDummyXLinkUser.h
+  xlinkGlobalPropertyTable.h
   xlinkInfoData.cpp
   xlinkInfoData.h
+  xlinkPropertyTable.cpp
+  xlinkPropertyTable.h
 )

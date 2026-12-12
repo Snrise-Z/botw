@@ -18,6 +18,9 @@ public:
 
 protected:
     void calc_() override;
+    void playStartAS() override;
+    void playJumpingAS() override;
+    void playEndAS() override;
 
     // static_param at offset 0xa0
     const float* mFloatCycleTime_s{};

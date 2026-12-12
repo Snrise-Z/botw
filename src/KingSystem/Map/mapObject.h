@@ -174,6 +174,9 @@ public:
     bool shouldSkipSpawn() const;
     bool shouldSkipSpawn_(bool x) const;
 
+    bool checkRevivalMaybe(bool x) const;
+    void clearLinks(ObjectLinkArray* links);
+
     // TODO:
     void initRevivalGameDataFlagAndMiscFlags(ActorData* data, bool zero);
     f32 getLoadDistance(bool get_diameter) const;

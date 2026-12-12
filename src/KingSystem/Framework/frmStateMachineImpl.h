@@ -1,0 +1,35 @@
+#pragma once
+
+#include "KingSystem/Framework/frmStateFactoryBase.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys::frm {
+
+class StateBase;
+
+/// Implementation shared by all state machines.
+class StateMachineImpl {
+public:
+    StateMachineImpl(StateFactoryBase* factory, StateBase* initialState);
+
+    void run();
+    void changeState(StateBase* state);
+    StateBase* getState();
+
+    void releaseStates() {
+        releaseState(mNextState);
+        releaseState(mState);
+    }
+
+    void releaseState(StateBase*& state) { mFactory->releaseState(state); }
+
+private:
+    StateFactoryBase* mFactory;  // 0x00
+    StateBase* mRequestedState;  // 0x08
+    StateBase* mState;           // 0x10
+    StateBase* mPrevState;       // 0x18
+    StateBase* mNextState;       // 0x20
+};
+KSYS_CHECK_SIZE_NX150(StateMachineImpl, 0x28);
+
+}  // namespace ksys::frm
