@@ -1,10 +1,12 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadPtrArray.h>
 #include <gsys/gsysIModelProcedural.h>
 #include <gsys/gsysIModelScenePassCallback.h>
 #include <gsys/gsysIResourceEditor.h>
 #include <gsys/gsysIResourceEditorCallback.h>
+#include <gsys/gsysModelScene.h>
 #include <heap/seadDisposer.h>
 #include <mc/seadJobQueue.h>
 #include "KingSystem/Utils/Types.h"
@@ -36,15 +38,20 @@ public:
     sead::FixedSizeJQ& getRenderer2Queue() { return mRenderer2Queue; }
     void setRendererActive(bool active) { mRendererActive = active; }
 
+    /// Returns the main model scene.
+    gsys::ModelScene* getModelScene() const { return mModelScenes.unsafeAt(0); }
+
 private:
-    u8 _118[0x1e8 - 0x118];               // 0x118
-    sead::JobQueue mRendererQueue;        // 0x1e8
-    u8 _268[0x280 - 0x268];               // 0x268
-    bool mRendererActive;                 // 0x280
-    u8 _281[0x288 - 0x281];               // 0x281
-    sead::FixedSizeJQ mRendererLodQueue;  // 0x288
-    sead::FixedSizeJQ mRenderer2Queue;    // 0x328
-    u8 _3c8[0xfe8 - 0x3c8];               // 0x3c8
+    u8 _118[0x150 - 0x118];                         // 0x118
+    sead::PtrArray<gsys::ModelScene> mModelScenes;  // 0x150
+    u8 _160[0x1e8 - 0x160];                         // 0x160
+    sead::JobQueue mRendererQueue;                  // 0x1e8
+    u8 _268[0x280 - 0x268];                         // 0x268
+    bool mRendererActive;                           // 0x280
+    u8 _281[0x288 - 0x281];                         // 0x281
+    sead::FixedSizeJQ mRendererLodQueue;            // 0x288
+    sead::FixedSizeJQ mRenderer2Queue;              // 0x328
+    u8 _3c8[0xfe8 - 0x3c8];                         // 0x3c8
 };
 
 KSYS_CHECK_SIZE_NX150(System, 0xfe8);
