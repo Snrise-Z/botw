@@ -29,10 +29,9 @@ protected:
     /* 0x08 */ ksys::act::BaseProcLink mLink;
     /* 0x18 */ ksys::MesTransceiverId mSource;
     /* 0x30 */ bool mReceived{};
-    // The padding keeps mPayload at 0x34 and stops the compiler from placing derived members
-    // in the base class's tail padding.
+    // Padding that makes subclass fields start at 0x34 rather than at the byte right after
+    // mReceived. Subclasses store their payload there, sometimes as a value wider than a byte.
     /* 0x31 */ u8 _31[3];
-    /* 0x34 */ u8 mPayload;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverLink, 0x38);
 
