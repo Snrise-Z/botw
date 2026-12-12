@@ -77267,7 +77267,7 @@ Address,Quality,Size,Name
 0x0000007100e02d8c,U,000952,gdt::HorribleMess::x_2
 0x0000007100e03144,O,000100,_ZN4ksys3gdt7SaveMgr18SingletonDisposer_D1Ev
 0x0000007100e031a8,O,000108,_ZN4ksys3gdt7SaveMgr18SingletonDisposer_D0Ev
-0x0000007100e03214,U,000136,ksys::gdt::SaveMgr::createInstance
+0x0000007100e03214,O,000136,_ZN4ksys3gdt7SaveMgr14createInstanceEPN4sead4HeapE
 0x0000007100e0329c,U,000904,ksys::gdt::SaveMgr::ctor
 0x0000007100e03624,U,000616,ksys::gdt::SaveMgr::dtor
 0x0000007100e0388c,U,000132,
