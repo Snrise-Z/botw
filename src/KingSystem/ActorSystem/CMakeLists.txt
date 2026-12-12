@@ -1,9 +1,11 @@
 target_sources(uking PRIVATE
-    actChemical.h
     actLODMgr.h
     actPlayerLink.h
     actPreActorPool.cpp
     actPreActorPool.h
+    actSchedule.h
+    actVillagerMgr.cpp
+    actVillagerMgr.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
     AS/ASList.h
@@ -52,6 +54,7 @@ target_sources(uking PRIVATE
     actActorTemplate.h
     actActorUtil.cpp
     actActorUtil.h
+    actChemical.h
     actActorWeapons.h
     actWeaponGlobal.h
     actWeaponGlobalSub.h
@@ -124,10 +127,7 @@ target_sources(uking PRIVATE
     actPhysicsConstraints.h
     actPhysicsUserTag.cpp
     actPhysicsUserTag.h
-    actSchedule.h
     actTag.h
-    actVillagerMgr.cpp
-    actVillagerMgr.h
     actionDummyAction.cpp
     actionDummyAction.h
     aiDemoRootAI.cpp

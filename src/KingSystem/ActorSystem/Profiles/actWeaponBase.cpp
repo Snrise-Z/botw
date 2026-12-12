@@ -6,6 +6,7 @@
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actActorWeapons.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
+#include "KingSystem/ActorSystem/actTag.h"
 #include "KingSystem/ActorSystem/actWeaponGlobal.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Physics/System/physInstanceSet.h"
@@ -97,7 +98,7 @@ bool WeaponBase::m239() {
 }
 
 bool WeaponBase::hasCanPullGiantObjectTag() {
-    return mActorParam->getRes().mActorLink->hasTag(0x2b533845);
+    return mActorParam->getRes().mActorLink->hasTag(tags::CanPullOutGiantObject);
 }
 
 void WeaponBase::spawnExtraActor1() {
