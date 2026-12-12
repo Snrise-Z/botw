@@ -1,14 +1,15 @@
 #pragma once
 
+#include "Game/Actor/actActorObserver.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
 
-class AreaActionBase : public ksys::act::ai::Action {
+class AreaActionBase : public ksys::act::ai::Action, public uking::act::ActorObserver {
     SEAD_RTTI_OVERRIDE(AreaActionBase, ksys::act::ai::Action)
 public:
     explicit AreaActionBase(const InitArg& arg);
-    ~AreaActionBase() override;
+    ~AreaActionBase() override = default;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
 

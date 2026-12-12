@@ -7,6 +7,7 @@ target_sources(uking PRIVATE
   frmState.h
   frmStateFactory.h
   frmStateFactoryBase.h
+  frmStateMachine.cpp
   frmStateMachine.h
   frmStateMachineBase.h
   frmStateMachineImpl.h
