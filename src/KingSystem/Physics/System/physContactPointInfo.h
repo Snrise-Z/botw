@@ -58,6 +58,15 @@ public:
         mLayerMask2[int(type)].reset(mask);
     }
 
+    /// Subscribe to the given layer and add it to mask 2 (used by areas, which want immediate
+    /// callbacks).
+    void enableLayer(ContactLayer layer) {
+        const u32 mask = makeContactLayerMask(layer);
+        const auto type = getContactLayerType(layer);
+        mSubscribedLayers[int(type)].set(mask);
+        mLayerMask2[int(type)].set(mask);
+    }
+
     void setLayerMasks(const LayerMaskBuilder& builder) {
         for (int i = 0; i < NumContactLayerTypes; ++i) {
             mSubscribedLayers[i] = builder.getMasks()[i].layers;
