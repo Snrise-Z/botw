@@ -77,13 +77,14 @@ void RuneMgr::RemoteBombSlotsMaybe::resetRemoteBombs() {
     mBombRegisterSender.mUserData = this;
 }
 
-// NON_MATCHING: block merging/scheduling around the three slots differs; logic is identical.
+// NON_MATCHING: stack frame and block scheduling differ because the accessor scopes are laid out
+// differently; the logic is identical.
 void RuneMgr::RemoteBombSlotsMaybe::updateRemoteBombs() {
     for (s32 i = 0; i < cNumSlots; ++i) {
         Slot& slot = mSlots[i];
         bool already_handled = false;
 
-        if (!(slot.mState & 1) && slot.mBombLink.hasProc()) {
+        if (!(slot.mState & 2) && slot.mBombLink.hasProc()) {
             ksys::act::ActorLinkConstDataAccess acc;
             ksys::act::acquireActor(&slot.mBombLink, &acc);
             if (!acc.isDeleted()) {
@@ -168,17 +169,16 @@ void RuneMgr::RemoteBombSlotsMaybe::removeRemoteBomb(s32 index) {
     }
 }
 
-// NON_MATCHING: clang materialises 0.0f with fmov instead of loading the same rodata constant.
 f32 RuneMgr::RemoteBombSlotsMaybe::getRemoteBombDistance(s32 index, const sead::Vector3f& pos) {
     Slot& slot = getSlot(index);
     if (!slot.mBombLink.hasProc())
-        return 0.0f;
+        return sead::Mathf::maxNumber();
 
     {
         ksys::act::ActorLinkConstDataAccess acc;
         ksys::act::acquireActor(&slot.mBombLink, &acc);
         if (acc.isDeleted())
-            return 0.0f;
+            return sead::Mathf::maxNumber();
     }
 
     ksys::act::ActorLinkConstDataAccess acc;
@@ -206,27 +206,25 @@ f32 RuneMgr::RemoteBombSlotsMaybe::getRemoteBombDirectionAngle(s32 index,
     return sead::Mathf::rad2deg(sead::Mathf::atan2(trans.x - pos.x, trans.z - pos.z));
 }
 
-// NON_MATCHING: the set/clear blocks for the three slots are laid out and merged differently.
+// NON_MATCHING: clang clears the state bits with a single "bit clear" instruction instead of the
+// original's complement-then-and, a pure instruction-selection difference.
 void RuneMgr::RemoteBombSlotsMaybe::setRemoteBombStateBit(ksys::act::BaseProc* proc, s32 bit,
                                                           bool on) {
-    const u8 mask = static_cast<u8>(1 << bit);
-    if (mSlots[0].mBombLink.hasProcById(proc)) {
-        if (on)
+    const s32 mask = 1 << bit;
+    if (on) {
+        if (mSlots[0].mBombLink.hasProcById(proc))
             mSlots[0].mState |= mask;
-        else
-            mSlots[0].mState &= static_cast<u8>(~mask);
-    }
-    if (mSlots[1].mBombLink.hasProcById(proc)) {
-        if (on)
+        if (mSlots[1].mBombLink.hasProcById(proc))
             mSlots[1].mState |= mask;
-        else
-            mSlots[1].mState &= static_cast<u8>(~mask);
-    }
-    if (mSlots[2].mBombLink.hasProcById(proc)) {
-        if (on)
+        if (mSlots[2].mBombLink.hasProcById(proc))
             mSlots[2].mState |= mask;
-        else
-            mSlots[2].mState &= static_cast<u8>(~mask);
+    } else {
+        if (mSlots[0].mBombLink.hasProcById(proc))
+            mSlots[0].mState &= ~mask;
+        if (mSlots[1].mBombLink.hasProcById(proc))
+            mSlots[1].mState &= ~mask;
+        if (mSlots[2].mBombLink.hasProcById(proc))
+            mSlots[2].mState &= ~mask;
     }
 }
 

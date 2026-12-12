@@ -17,7 +17,7 @@ class MessageSender {
 public:
     MessageSender(ksys::MessageTransceiverBase* transceiver, ksys::MessageType type)
         : mTransceiver(transceiver), mMessageType(type) {}
-    virtual ~MessageSender() = default;
+    virtual ~MessageSender() {}
 
     /// Returns a pointer to the sender-specific user data that is attached to outgoing messages.
     virtual void* getUserData() = 0;
