@@ -119,6 +119,7 @@ target_sources(uking PRIVATE
   resResourceMgrTask.h
   resScript.cpp
   resScript.h
+  resScriptBaseMaybe.h
   resSystem.cpp
   resSystem.h
   resTempResourceLoader.cpp
