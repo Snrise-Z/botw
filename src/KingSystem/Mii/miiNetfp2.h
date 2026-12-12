@@ -12,12 +12,12 @@ public:
     Netfp2();
 
     struct Block {
-        agl::utl::Parameter<f32> mSlim;     // 0x0
-        agl::utl::Parameter<f32> mNormal;   // 0x20
-        agl::utl::Parameter<f32> mFat;      // 0x40
-        agl::utl::Parameter<f32> mTallSlim; // 0x60
-        agl::utl::Parameter<f32> mTall;     // 0x80
-        agl::utl::Parameter<f32> mTallFat;  // 0xa0
+        agl::utl::Parameter<f32> mSlim;      // 0x0
+        agl::utl::Parameter<f32> mNormal;    // 0x20
+        agl::utl::Parameter<f32> mFat;       // 0x40
+        agl::utl::Parameter<f32> mTallSlim;  // 0x60
+        agl::utl::Parameter<f32> mTall;      // 0x80
+        agl::utl::Parameter<f32> mTallFat;   // 0xa0
     };
 
     Block mBlocks[4];
