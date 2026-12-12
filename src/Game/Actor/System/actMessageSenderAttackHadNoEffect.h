@@ -1,7 +1,8 @@
 #pragma once
 
-#include "Game/Actor/System/actMessageSender.h"
 #include "Game/Actor/System/actSpinLock.h"
+#include "Game/Actor/actMessageSender.h"
+#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::act {
@@ -9,9 +10,7 @@ namespace uking::act {
 class MessageSenderAttackHadNoEffect : public MessageSender {
 public:
     explicit MessageSenderAttackHadNoEffect(ksys::act::Actor& actor)
-        : MessageSender(actor, cMessageType) {}
-
-    ~MessageSenderAttackHadNoEffect() override;
+        : MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
 
     void* getUserData() override;
 

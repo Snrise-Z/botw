@@ -1,12 +1,14 @@
 #pragma once
 
-#include "Game/Actor/System/actMessageSender.h"
+#include "Game/Actor/actMessageSender.h"
+#include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::act {
 
 class MessageSenderBeamStop : public MessageSender {
 public:
-    explicit MessageSenderBeamStop(ksys::act::Actor& actor) : MessageSender(actor, cMessageType) {}
+    explicit MessageSenderBeamStop(ksys::act::Actor& actor)
+        : MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
 
     void* getUserData() override;
 

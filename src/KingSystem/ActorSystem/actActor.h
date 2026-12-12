@@ -22,10 +22,6 @@ namespace gsys {
 class Model;
 }  // namespace gsys
 
-namespace uking::act {
-class MessageSender;
-}  // namespace uking::act
-
 namespace ksys {
 
 namespace as {
@@ -154,6 +150,7 @@ public:
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
 
     const MesTransceiverId* getMesTransceiverId() const { return mMsgTransceiver.getId(); }
+    ActorMessageTransceiver& getMessageTransceiver() { return mMsgTransceiver; }
     void sendMessage(const MesTransceiverId& dest, const MessageType& type, void* user_data,
                      bool ack);
 
@@ -319,7 +316,6 @@ public:
 
 protected:
     friend class ActorCreator;
-    friend class uking::act::MessageSender;
 
     struct Unk1 {
         Actor* actor;

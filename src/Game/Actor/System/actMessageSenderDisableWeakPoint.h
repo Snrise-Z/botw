@@ -1,13 +1,14 @@
 #pragma once
 
-#include "Game/Actor/System/actMessageSender.h"
+#include "Game/Actor/actMessageSender.h"
+#include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::act {
 
 class MessageSenderDisableWeakPoint : public MessageSender {
 public:
     explicit MessageSenderDisableWeakPoint(ksys::act::Actor& actor)
-        : MessageSender(actor, cMessageType) {}
+        : MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
 
     void* getUserData() override;
 

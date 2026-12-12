@@ -36,7 +36,6 @@ target_sources(uking PRIVATE
     actMessageReceiverWolfLinkTargetEnd.h
     actMessageReceiverWolfLinkTargetStart.cpp
     actMessageReceiverWolfLinkTargetStart.h
-    actMessageSender.h
     actMessageSenderAttackHadNoEffect.cpp
     actMessageSenderAttackHadNoEffect.h
     actMessageSenderBeamStart.cpp

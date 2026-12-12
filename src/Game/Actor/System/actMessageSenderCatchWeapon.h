@@ -1,15 +1,18 @@
 #pragma once
 
-#include "Game/Actor/System/actMessageSender.h"
 #include "Game/Actor/System/actSpinLock.h"
+#include "Game/Actor/actMessageSender.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+
+namespace ksys::act {
+class Actor;
+}  // namespace ksys::act
 
 namespace uking::act {
 
 class MessageSenderCatchWeapon : public MessageSender {
 public:
     explicit MessageSenderCatchWeapon(ksys::act::Actor& actor);
-    ~MessageSenderCatchWeapon() override;
 
     void* getUserData() override;
 

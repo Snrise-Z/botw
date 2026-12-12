@@ -1,16 +1,16 @@
 #pragma once
 
-#include "Game/Actor/System/actMessageSender.h"
 #include "Game/Actor/System/actSpinLock.h"
+#include "Game/Actor/actMessageSender.h"
+#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::act {
 
 class MessageSenderBroadCast : public MessageSender {
 public:
-    explicit MessageSenderBroadCast(ksys::act::Actor& actor) : MessageSender(actor, cMessageType) {}
-
-    ~MessageSenderBroadCast() override;
+    explicit MessageSenderBroadCast(ksys::act::Actor& actor)
+        : MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
 
     void* getUserData() override;
 

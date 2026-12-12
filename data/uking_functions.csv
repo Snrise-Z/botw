@@ -795,7 +795,7 @@ Address,Quality,Size,Name
 0x0000007100024c18,U,000008,uking::act::Rope::dtor_thunk188
 0x0000007100024c20,U,000040,uking::act::Rope::dtorDelete_thunk188
 0x0000007100024c48,U,000084,uking::act::MessageReceiverAttackHadNoEffect::dtor
-0x0000007100024c9c,m,000064,_ZN5uking3act30MessageSenderAttackHadNoEffectD1Ev
+0x0000007100024c9c,U,000064,uking::act::MessageSenderAttackHadNoEffect::dtor
 0x0000007100024cdc,U,000092,uking::act::MessageReceiverAttackHadNoEffect::dtorDelete
 0x0000007100024d38,U,000240,uking::act::MessageReceiverAttackHadNoEffect::receive
 0x0000007100024e28,U,000004,uking::act::MessageReceiverAttackHadNoEffect::resetPayload
@@ -1047,7 +1047,7 @@ Address,Quality,Size,Name
 0x0000007100032570,U,000752,uking::act::Guardian::ctor
 0x0000007100032860,U,000492,uking::act::Guardian::dtor
 0x0000007100032a4c,U,000076,uking::act::MessageSenderEnemyNotice::dtor
-0x0000007100032a98,m,000064,_ZN5uking3act22MessageSenderBroadCastD1Ev
+0x0000007100032a98,U,000064,uking::act::MessageSenderBroadCast::dtor
 0x0000007100032ad8,U,000008,uking::act::Guardian::dtor_thunk180
 0x0000007100032ae0,U,000008,uking::act::Guardian::dtor_thunk188
 0x0000007100032ae8,U,000036,uking::act::Guardian::dtorDelete
@@ -6892,7 +6892,7 @@ Address,Quality,Size,Name
 0x000000710012220c,O,000092,_ZNK5uking6action25EventRegisterToGetCounter18getRuntimeTypeInfoEv
 0x0000007100122268,U,000056,uking::action::EventSendCatchWeaponMsgToPlayer::ctor
 0x00000071001222a0,W,000104,_ZN5uking6action31EventSendCatchWeaponMsgToPlayerD1Ev
-0x0000007100122308,m,000064,_ZN5uking3act24MessageSenderCatchWeaponD1Ev
+0x0000007100122308,U,000064,uking::act::MessageSenderCatchWeapon::dtor
 0x0000007100122348,W,000112,_ZN5uking6action31EventSendCatchWeaponMsgToPlayerD0Ev
 0x00000071001223b8,O,000008,_ZN5uking6action31EventSendCatchWeaponMsgToPlayer5init_EPN4sead4HeapE
 0x00000071001223c0,U,000112,_ZN5uking6action31EventSendCatchWeaponMsgToPlayer8oneShot_Ev
