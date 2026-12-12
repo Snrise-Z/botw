@@ -47,6 +47,8 @@ public:
     bool isShrineOrDivineBeast() const { return mIsShrineOrDivineBeast; }
     MapProperties* getMapProperties() const { return mMapProps; }
 
+    void initForestRendererFiles(sead::Heap* heap);
+
     void* parseRoute(sead::Heap* heap, u32* hash, Rail* rail);
 
 private:

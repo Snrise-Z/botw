@@ -16,6 +16,9 @@ namespace uking {
 void loadRecipeMaterials(ksys::act::InfoData::RecipeInfo::Item* materials,
                          const sead::SafeString& actor_name);
 
+// 7100a91d4c
+bool hasMaterialsForRecipe(const sead::SafeString& recipe_name);
+
 enum class SleepAfterInit : bool {
     Yes = true,
     No = false,

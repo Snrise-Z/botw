@@ -10,4 +10,7 @@ void initRupeeCounter();
 bool isRupeeCounterActive();
 void applyScreenFade(float progress);
 
+/// Returns the number of vacant slots in the player's item pouch.
+int checkVacancyItem();
+
 }  // namespace ksys::ui

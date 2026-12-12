@@ -14,13 +14,10 @@ class ActorManager;
 /// An actor that belongs to an event.
 class Actor : public ActorBase {
 public:
-    Actor(const ActorBinding* binding, void* arg, sead::Heap* heap);
+    Actor(const ActorBinding* binding, ActorManager* manager, sead::Heap* heap);
 
     /// Initialises the actor for `binding`.
     bool init(const ActorBinding* binding, void* arg);
-
-private:
-    ActorManager* mManager = nullptr;  // 0x110
 };
 
 }  // namespace ksys::evt

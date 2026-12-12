@@ -6,10 +6,17 @@ target_sources(uking PRIVATE
   aglLightPrePass.h
   aglRenderer.h
   aglUniformBlock.h
+  DrawMethodList.cpp
+  DrawMethodList.h
+  FixedDrawMethodList.cpp
+  FixedDrawMethodList.h
   gfxFarModelCullMgr.cpp
   gfxFarModelCullMgr.h
   gfxForestRenderer.cpp
   gfxForestRenderer.h
+  gfxForestRendererFileEntry.h
+  gfxForestRendererFileHeader.h
+  gfxForestRendererFileItem.h
   gfxPrePassLightMgr.cpp
   gfxPrePassLightMgr.h
   gfxSystem.cpp
