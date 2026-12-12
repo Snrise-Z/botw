@@ -19,6 +19,8 @@ public:
     Tera(sead::Heap* heap, u32 size);
     ~Tera();
 
+    ksys::DebugMessage& getDebugMessage() { return mDebugMessage; }
+
 private:
     agl::utl::DebugTexturePage* mDebugTexturePageAperture = nullptr;   // 0x00
     agl::utl::DebugTexturePage* mDebugTexturePageEdit = nullptr;       // 0x08
