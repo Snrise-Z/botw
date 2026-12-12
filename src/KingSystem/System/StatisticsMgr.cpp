@@ -72,7 +72,9 @@ StatisticsMgr::StatisticsMgr() {
     mFreeLoadRequests = nullptr;
     mLoadRequestPool = nullptr;
     mMaxLoadRequests = 0;
+    _84 = 0;
     mQueryRefCount = 0;
+    _cc = 0;
     mFlags = 0;
     mMapName.clear();
 }
@@ -110,7 +112,7 @@ StatisticsMgr::~StatisticsMgr() {
 void StatisticsMgr::init(sead::Heap* heap) {
     for (s32 i = 0; i < cNumStatTypes; ++i) {
         Stats* stats = load(heap, i, sStatTypes[i].mName, i != 11);
-        mStats.pushFront(stats);
+        mStats.pushBack(stats);
     }
 
     mPositionX = 0.0f;
@@ -182,8 +184,6 @@ StatisticsMgr::Stats* StatisticsMgr::load(sead::Heap* heap, s32 type, const sead
     return stats;
 }
 
-// NON_MATCHING: identical logic; FixedSafeString assignment and the map-name
-// comparison inline in an equivalent but differently scheduled form.
 void StatisticsMgr::initStatsDir(const sead::SafeString& map_name) {
     mMapName = map_name;
 
@@ -265,11 +265,11 @@ void StatisticsMgr::loadX(Stats* stats, s32 index) {
     const s32 grid_x = mGridX + sGridOffsets[index][0];
     const s32 grid_z = mGridZ + sGridOffsets[index][1];
 
-    sead::FixedSafeString<16> grid_name;
-    grid_name.format("%c-%d.%d%d", static_cast<char>('A' + (grid_x >> 1)), (grid_z >> 1) + 1,
-                     grid_x & 1, grid_z & 1);
-
     if (!(mFlags & 0x8) || stats->mType == 11) {
+        sead::FixedSafeString<16> grid_name;
+        grid_name.format("%c-%d.%d%d", static_cast<char>('A' + (grid_x >> 1)), (grid_z >> 1) + 1,
+                         grid_x & 1, grid_z & 1);
+
         sead::FixedSafeString<128> name;
         name.format("%s/%s.%s.agstats", stats->mName.cstr(), grid_name.cstr(), stats->mName.cstr());
 
@@ -286,13 +286,17 @@ void StatisticsMgr::loadX(Stats* stats, s32 index) {
             request->mHandle = nullptr;
             request->mArchiveHandle = nullptr;
             request->mLoaded = false;
-            mLoadRequests.pushFront(request);
+            mLoadRequests.pushBack(request);
         }
         request->mStats = stats;
         request->mHandle = handle;
         request->mArchiveHandle = nullptr;
         request->mLoaded = false;
     } else {
+        sead::FixedSafeString<16> grid_name;
+        grid_name.format("%c-%d.%d%d", static_cast<char>('A' + (grid_x >> 1)), (grid_z >> 1) + 1,
+                         grid_x & 1, grid_z & 1);
+
         res::LoadRequest request;
         sead::FormatFixedSafeString<256> path("%s/archive/%s.stats", mStatsDir.cstr(),
                                               grid_name.cstr());
@@ -311,7 +315,7 @@ void StatisticsMgr::loadX(Stats* stats, s32 index) {
             node->mHandle = nullptr;
             node->mArchiveHandle = nullptr;
             node->mLoaded = false;
-            mLoadRequests.pushFront(node);
+            mLoadRequests.pushBack(node);
         }
         node->mStats = stats;
         node->mHandle = stats->mAgstatsHandles[index];
