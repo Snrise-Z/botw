@@ -72,8 +72,8 @@ public:
     Tera* getTera() const { return mTera; }
 
 private:
-    u8 _0[0x2640];  // 0x00
-    Tera* mTera{};  // 0x2640
+    u8 _0[0xa50];   // 0x000
+    Tera* mTera{};  // 0xa50
 };
 
 // Maps a material attribute name to its attribute index.
