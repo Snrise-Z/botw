@@ -46,4 +46,19 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(MemoryTaskRequest, 0x68);
 
+/// Task callbacks that operate on the ResourceUnit passed as task user data.
+/// These symbols come from the function list; they are still undecompiled.
+namespace memory {
+
+/// Unloads the unit's resource.
+void unload(TaskPostRunResult* result, const TaskPostRunContext& ctx);
+
+/// Clears the unit's cache and deletes it once the resource has been unloaded.
+void clearCacheAndDeleteUnitAndUnload(TaskPostRunResult* result, const TaskPostRunContext& ctx);
+
+/// Clears the unit's cache.
+void clearCache(TaskPostRunResult* result, const TaskPostRunContext& ctx);
+
+}  // namespace memory
+
 }  // namespace ksys::res

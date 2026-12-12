@@ -1,5 +1,6 @@
 target_sources(uking PRIVATE
     actFarActorMerge.h
+    actHorseOptions.h
     actLODMgr.h
     actPlayerLink.h
     actPreActorPool.cpp
@@ -21,10 +22,22 @@ target_sources(uking PRIVATE
     Awareness/actAwareness.h
     Awareness/actAwarenessDefs.cpp
     Awareness/actAwarenessDefs.h
+    Awareness/actAwarenessHearingSensor.h
+    Awareness/actAwarenessHearingSensorParam.h
     Awareness/actAwarenessInstance.cpp
     Awareness/actAwarenessInstance.h
     Awareness/actAwarenessMiscUtils.cpp
     Awareness/actAwarenessMiscUtils.h
+    Awareness/actAwarenessSenseSensor.h
+    Awareness/actAwarenessSensor.h
+    Awareness/actAwarenessSensorParam.h
+    Awareness/actAwarenessSightSensor.h
+    Awareness/actAwarenessSightSensorParam.h
+    Awareness/actAwarenessSource.h
+    Awareness/actAwarenessSourcePool.cpp
+    Awareness/actAwarenessSourcePool.h
+    Awareness/actAwarenessWorrySensor.h
+    Awareness/actAwarenessWorrySensorParam.h
     Profiles/actRopeBase.cpp
     Profiles/actRopeBase.h
     Profiles/actWeaponBase.cpp

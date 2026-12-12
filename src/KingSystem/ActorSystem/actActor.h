@@ -66,7 +66,7 @@ class ActorCreator;
 class ActorLinkConstDataAccess;
 class ActorParam;
 class Attention;
-class Awareness;
+class AwarenessInstance;
 class ActorWeapons;
 class BaseProcLink;
 class BoneControl;
@@ -142,11 +142,16 @@ public:
     const sead::SafeString& getProfile() const;
     const char* getUniqueName() const;
 
+    /// Writes the actor's placement name and unique name to the given strings.
+    void getPlacementNameAndUniqueName(sead::BufferedSafeString* placement_name,
+                                       sead::BufferedSafeString* unique_name) const;
+
     ai::RootAi* getRootAi() const { return mRootAi; }
     const ActorParam* getParam() const { return mActorParam; }
     map::Object* getMapObject() const { return mMapObject; }
     const map::MubinIter& getMapObjIter() const { return mMapObjIter; }
     as::ASList* getASList() const { return mASList; }
+    AwarenessInstance* getAwareness() const { return mAwareness; }
     Schedule* getSchedule() const { return mSchedule; }
 
     const sead::Matrix34f& getMtx() const { return mMtx; }
@@ -154,6 +159,8 @@ public:
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
+    const sead::BoundBox3f& getAabb() const { return mAabb; }
+    phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
@@ -243,7 +250,7 @@ public:
     virtual void afterModelMatrixUpdate();
     virtual void m79();
     virtual bool m80();
-    virtual void m81();
+    virtual bool handleActorMessage(const Message* message);
     virtual int getCalcTiming();
     virtual void m83();
     virtual void updateMtxFromPhysics();
@@ -434,7 +441,7 @@ protected:
     /* 0x540 */ sead::Atomic<bool> _540 = false;
 
     /* 0x548 */ void* _548 = nullptr;
-    /* 0x550 */ Awareness* mAwareness = nullptr;
+    /* 0x550 */ AwarenessInstance* mAwareness = nullptr;
     /* 0x558 */ ai::RootAi* mRootAi = nullptr;
     /* 0x560 */ as::ASList* mASList = nullptr;
     /* 0x568 */ xlink::ActorEffects* mXLink = nullptr;
