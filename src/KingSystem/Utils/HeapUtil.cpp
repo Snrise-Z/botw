@@ -32,13 +32,14 @@ size_t DualHeap::getMaxAllocatableSize(int alignment) const {
     return sead::ExpHeap::getMaxAllocatableSize(alignment);
 }
 
-// NON_MATCHING: identical logic; the compiler schedules the StringBuilder clear() for the next
-// field slightly differently (a few instructions move across the writeDecorationText call).
 void DualHeap::dumpYAML(sead::WriteStream& stream, int level) const {
     const sead::ConditionalScopedLock<sead::CriticalSection> lock(
         const_cast<sead::CriticalSection*>(&mCS), isLockEnabled());
 
     sead::FixedStringBuilder<128> sb;
+
+    // The original calls these through the base class, so keep the virtual dispatch.
+    const sead::Heap* heap = this;
 
     sb.append(' ', level);
     sb.appendWithFormat("- name: \"%s\"\n", getName().cstr());
@@ -46,14 +47,12 @@ void DualHeap::dumpYAML(sead::WriteStream& stream, int level) const {
 
     sb.clear();
     sb.append(' ', level);
-    sb.appendWithFormat("  start_address: 0x%p\n",
-                        static_cast<const sead::Heap*>(this)->getStartAddress());
+    sb.appendWithFormat("  start_address: 0x%p\n", heap->getStartAddress());
     stream.writeDecorationText(sb);
 
     sb.clear();
     sb.append(' ', level);
-    sb.appendWithFormat("  end_address: 0x%p\n",
-                        static_cast<const sead::Heap*>(this)->getEndAddress());
+    sb.appendWithFormat("  end_address: 0x%p\n", heap->getEndAddress());
     stream.writeDecorationText(sb);
 
     sb.clear();
@@ -69,7 +68,7 @@ void DualHeap::dumpYAML(sead::WriteStream& stream, int level) const {
 
     sb.clear();
     sb.append(' ', level);
-    sb.appendWithFormat("  size: %d\n", static_cast<const sead::Heap*>(this)->getSize());
+    sb.appendWithFormat("  size: %d\n", heap->getSize());
     stream.writeDecorationText(sb);
 
     sb.clear();
@@ -83,7 +82,6 @@ void DualHeap::dumpYAML(sead::WriteStream& stream, int level) const {
                         sead::ExpHeap::getMaxAllocatableSize(sizeof(void*)));
     stream.writeDecorationText(sb);
 
-    sb.clear();
     sb.append(' ', level);
     sb.appendWithFormat("  heap_type: DualHeap\n");
     stream.writeDecorationText(sb);
