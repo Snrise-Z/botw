@@ -7,6 +7,11 @@ class StageSelect;
 class Title;
 }  // namespace uking
 
+namespace ksys::ui {
+class Control;
+class ScreenBaseEx;
+}  // namespace ksys::ui
+
 namespace uking::ui {
 class MainScreenWeatherPart;
 class PaPauseSavePart;
@@ -32,6 +37,11 @@ class SystemWindow_02PAScreen;
 
 namespace ksys::frm {
 
+class StageSelectMenu;
+
+template class State<ksys::frm::StageSelectMenu>;
+template class State<ksys::ui::Control>;
+template class State<ksys::ui::ScreenBaseEx>;
 template class State<uking::GameScene>;
 template class State<uking::OpenWorldStage>;
 template class State<uking::StageSelect>;

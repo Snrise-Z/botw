@@ -1,9 +1,11 @@
 #include "KingSystem/World/worldShootingStarMgr.h"
 #include <container/seadObjArray.h>
+#include <gfx/seadCamera.h>
 #include <random/seadGlobalRandom.h>
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actBaseProcHeapMgr.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
+#include "KingSystem/Camera/CameraMgr.h"
 #include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/World/worldManager.h"
 
@@ -108,6 +110,50 @@ bool ShootingStarMgr::isScheduledTime() {
 void ShootingStarMgr::resetStarPosition() {
     if (gdt::Manager::instance() != nullptr)
         gdt::Manager::instance()->setVec3f(sead::Vector3f::zero, "ShootingStarPosition");
+}
+
+bool ShootingStarMgr::checkCamera() {
+    act::InstParamPack pack;
+
+    sead::LookAtCamera* camera = CameraMgr::instance()->getLookAtCamera();
+    if (camera) {
+        const sead::Vector3f pos = camera->getPos();
+        sead::Vector3f look;
+        camera->getLookVectorByMatrix(&look);
+        look.normalize();
+
+        const sead::Vector3f diff = pos - look * 1000.0f;
+        if (diff.x < -4000.0f || diff.x > 4000.0f)
+            return false;
+        if (diff.z < -3000.0f || diff.z > 3000.0f)
+            return false;
+    }
+
+    return true;
+}
+
+void ShootingStarMgr::spawnShootingStar() {
+    act::InstParamPack pack;
+
+    sead::LookAtCamera* camera = CameraMgr::instance()->getLookAtCamera();
+    if (!camera)
+        return;
+
+    sead::Vector3f right;
+    camera->getRightVectorByMatrix(&right);
+    sead::Vector3f look;
+    camera->getLookVectorByMatrix(&look);
+    sead::Vector3f up;
+    camera->getUpVectorByMatrix(&up);
+
+    sead::Vector3f pos = camera->getPos() + up * 500.0f;
+    const f32 offset = sead::GlobalRandom::instance()->getF32Range(-500.0f, 500.0f);
+    pos = pos + right * offset;
+    pack->addPosition(pos);
+
+    act::ActorCreator::instance()->requestCreateActor("FldObj_ShootingStar",
+                                                      act::BaseProcHeapMgr::instance()->getHeap(),
+                                                      nullptr, &pack, nullptr, 1);
 }
 
 void ShootingStarMgr::spawnStar() {
