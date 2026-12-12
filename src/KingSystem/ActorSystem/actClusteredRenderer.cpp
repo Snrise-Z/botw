@@ -13,10 +13,11 @@
 
 namespace ksys::act {
 
-// NON_MATCHING: codegen only. The original merges the early-return unlock paths into a single
-// block and materialises the bounding box constants with 32-bit stores, whereas this build emits
-// an extra unlock block and uses 64-bit immediate stores; register allocation and instruction
-// scheduling also differ. The logic is identical.
+// NON_MATCHING: codegen only. The original tail-merges the early-return unlock paths into a
+// single block, materialises the bounding box constants with 32-bit stores and re-reads the
+// cluster id after reacquiring the lock (a discarded load). This build emits a separate unlock
+// block, uses 64-bit immediate stores and drops the discarded load; register allocation and
+// instruction scheduling also differ. The observable behaviour is the same.
 u32 ClusteredRenderer::load(Cluster* cluster, res::Handle* handle, u32 id) {
     mCS.lock();
 
@@ -69,16 +70,15 @@ u32 ClusteredRenderer::load(Cluster* cluster, res::Handle* handle, u32 id) {
 
         cluster->cells.tryAllocBuffer(400, cluster->heap);
 
-        cluster->actors.tryAllocBuffer(numClusters, cluster->heap);
-        for (s32 i = 0; i < numClusters; ++i) {
-            Actor& actor = cluster->actors(i);
-            actor._00 = nullptr;
-            actor.effect = nullptr;
-            actor.bounds.set(sead::Mathf::maxNumber(), sead::Mathf::maxNumber(),
-                             sead::Mathf::maxNumber(), -sead::Mathf::maxNumber(),
-                             -sead::Mathf::maxNumber(), -sead::Mathf::maxNumber());
-            actor._28 = false;
-            actor.model = nullptr;
+        if (cluster->actors.tryAllocBuffer(numClusters, cluster->heap)) {
+            for (s32 i = 0; i < numClusters; ++i) {
+                Actor& actor = cluster->actors(i);
+                actor._00 = nullptr;
+                actor.effect = nullptr;
+                actor.bounds.setUndef();
+                actor._28 = false;
+                actor.model = nullptr;
+            }
         }
 
         cluster->models.tryAllocBuffer(numClusters, cluster->heap);
@@ -184,20 +184,14 @@ u32 ClusteredRenderer::load(Cluster* cluster, res::Handle* handle, u32 id) {
                 const f32 dx = posx - offsetX;
                 const f32 dz = posz - offsetY;
                 if (dz > 600.0f || dx < -100.0f || dx > 600.0f || dz < -100.0f) {
-                    // Re-lock to synchronise with the worker that filled the cell.
                     const auto lock = sead::makeScopedLock(mCS);
-                    (void)cluster->id;
                 }
 
                 u32 cur;
                 if (cell == nullptr) {
                     cell = new (cluster->heap, 8) Cell;
-                    cell->bounds.set(sead::Mathf::maxNumber(), sead::Mathf::maxNumber(),
-                                     sead::Mathf::maxNumber(), -sead::Mathf::maxNumber(),
-                                     -sead::Mathf::maxNumber(), -sead::Mathf::maxNumber());
-                    cell->bounds2.set(sead::Mathf::maxNumber(), sead::Mathf::maxNumber(),
-                                      sead::Mathf::maxNumber(), -sead::Mathf::maxNumber(),
-                                      -sead::Mathf::maxNumber(), -sead::Mathf::maxNumber());
+                    cell->bounds.setUndef();
+                    cell->bounds2.setUndef();
                     cell->mask = nullptr;
                     cell->count = 0;
                     cell->instances = nullptr;
@@ -228,12 +222,12 @@ u32 ClusteredRenderer::load(Cluster* cluster, res::Handle* handle, u32 id) {
                 if (cur < cell->count)
                     instance = cell->instances + cur;
 
-                const f32 sx = std::sinf(sead::Mathf::deg2rad(rotx));
-                const f32 sy = std::sinf(sead::Mathf::deg2rad(roty));
-                const f32 sz = std::sinf(sead::Mathf::deg2rad(rotz));
-                const f32 cx = std::cosf(sead::Mathf::deg2rad(rotx));
-                const f32 cy = std::cosf(sead::Mathf::deg2rad(roty));
-                const f32 cz = std::cosf(sead::Mathf::deg2rad(rotz));
+                const f32 sx = sead::Mathf::sin(sead::Mathf::deg2rad(rotx));
+                const f32 sy = sead::Mathf::sin(sead::Mathf::deg2rad(roty));
+                const f32 sz = sead::Mathf::sin(sead::Mathf::deg2rad(rotz));
+                const f32 cx = sead::Mathf::cos(sead::Mathf::deg2rad(rotx));
+                const f32 cy = sead::Mathf::cos(sead::Mathf::deg2rad(roty));
+                const f32 cz = sead::Mathf::cos(sead::Mathf::deg2rad(rotz));
 
                 instance->matrix.m[0][0] = scale * cy * cz;
                 instance->matrix.m[0][1] = scale * (sx * sy * cz - sz * cx);

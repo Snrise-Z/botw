@@ -16,6 +16,7 @@
 namespace ksys::act {
 
 class ClusteredRenderer : public gsys::IModelProcedural {
+    SEAD_RTTI_OVERRIDE(ClusteredRenderer, IModelProcedural)
 public:
     /// A model that is instantiated for a cluster.
     struct Model {
