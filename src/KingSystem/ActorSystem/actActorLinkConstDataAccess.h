@@ -119,6 +119,9 @@ public:
     bool checkFlag18() const;
     bool isPlayerTheConnectedParent() const;
 
+    /// 0x7100d10e6c: returns whether bit `bit` is set in the accessed actor's flags2.
+    bool checkFlag2(u32 bit) const;
+
     const sead::Vector3f& getPreviousPos() const;
 
     void setThisActorAsParent(BaseProc* child, bool delete_parent_on_delete);
