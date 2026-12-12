@@ -120,4 +120,7 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(PlayerInfo, 0x3B0);
 
+/// Returns the player actor's position, or the zero vector if there is no player.
+sead::Vector3f& getPlayerPosition();
+
 }  // namespace uking::act

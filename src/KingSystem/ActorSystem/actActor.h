@@ -140,6 +140,7 @@ public:
     map::Object* getMapObject() const { return mMapObject; }
     const map::MubinIter& getMapObjIter() const { return mMapObjIter; }
     as::ASList* getASList() const { return mASList; }
+    Schedule* getSchedule() const { return mSchedule; }
 
     const sead::Matrix34f& getMtx() const { return mMtx; }
     const sead::Vector3f& getVelocity() const { return mVelocity; }
@@ -293,6 +294,9 @@ public:
 
     sead::Atomic<bool>& get68f() { return _68f; }
     float get6f0() const { return _6f0; }
+
+    /// The object created by Actor::makeField598. Its type is not decompiled yet.
+    void* getField598() const { return _598; }
 
     void emitBasicSigOn();
     void emitBasicSigOff();
