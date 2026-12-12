@@ -30,6 +30,7 @@ class Object {
 public:
     // TODO: rename
     enum class Flag0 : u32 {
+        _1 = 0x1,
         _2 = 0x2,
         _4 = 0x4,
         _8 = 0x8,
@@ -77,6 +78,7 @@ public:
         HasTraversePos = 0x400,
         HasUniqueName = 0x800,
         IsCreateSharpWeapon = 0x1000,
+        _4000 = 0x4000,
         // TODO: rename this. This name is too long...
         IsTurnActorBowChargeAndHasBasicSigLink = 0x8000,
     };
@@ -173,6 +175,9 @@ public:
     bool shouldSkipSpawn() const;
     bool shouldSkipSpawn_(bool x) const;
 
+    bool checkRevivalMaybe(bool x) const;
+    void clearLinks(ObjectLinkArray* links);
+
     // TODO:
     void initRevivalGameDataFlagAndMiscFlags(ActorData* data, bool zero);
     f32 getLoadDistance(bool get_diameter) const;
@@ -182,7 +187,9 @@ public:
     void setFlags0(Flag0 bit) { mFlags0.set(bit); }
     void resetFlags0(Flag0 bit) { mFlags0.reset(bit); }
     const auto& getFlags() const { return mFlags; }
+    auto& getFlags() { return mFlags; }
     const auto& getActorFlags8() const { return mActorFlags8; }
+    auto& getActorFlags8() { return mActorFlags8; }
     const auto& getHardModeFlags() const { return mHardModeFlags; }
 
     auto getActorDataIdx() const { return mActorDataIdx; }

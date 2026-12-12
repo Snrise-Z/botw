@@ -120,7 +120,7 @@ void Manager::init(sead::Heap* heap, sead::Framework* framework) {
 
     sead::FixedSafeString<1024> gamedata_sarc_path;
     gamedata_sarc_path.format("%s/%s.%s", "GameData", "gamedata", "sarc");
-    loadGameData(gamedata_sarc_path);
+    loadGameDataFromArc(gamedata_sarc_path);
 
     sead::FixedSafeString<1024> shop_gamedata_info_path;
     shop_gamedata_info_path.format("%s/%s.byml", "GameData", "ShopGameDataInfo");
@@ -191,6 +191,187 @@ void Manager::setCurrentRupeeFlagName(const sead::SafeString& name) {
 
 void Manager::requestResetAllFlagsToInitial() {
     mBitFlags.set(BitFlag::RequestResetAllFlagsToInitial);
+}
+
+bool Manager::setS32ByIdxForLinkTag(s32 value, FlagHandle handle) {
+    if (mBitFlags.isOn(BitFlag::_40000))
+        return false;
+
+    return unwrapHandle<true, true>(
+        handle, [&](u32 idx, TriggerParamRef& ref) { return ref.get().setS32(value, idx); });
+}
+
+void Manager::resetBoolFlagForRadarMgr(FlagBool& flag) {
+    if (mBitFlags.isOn(BitFlag::_100000))
+        return;
+
+    flag.resetToInitialValue();
+    const s32 idx = mFlagBuffer->getBoolIdx(flag.getHash());
+    auto* bool_flag = mFlagBuffer->getBoolFlag(idx);
+    if (bool_flag) {
+        bool_flag->resetToInitialValue();
+        if (SaveMgr::instance()->someCheck())
+            SaveMgr::instance()->someCheck_0(bool_flag);
+    }
+    mFlagBuffer1->onResetBoolFlagForRadarMgr(&flag, idx);
+}
+
+// NON_MATCHING: sead::DelegateEvent::emit and the tail merge of the final mBitFlags store are
+// scheduled differently; the generated logic is otherwise identical.
+void Manager::calc() {
+    calc0();
+
+    if (mBitFlags.isOn(BitFlag::_10) && mBitFlags.isOff(BitFlag::_80)) {
+        auto* debug_heap = util::getDebugHeap();
+        if (debug_heap) {
+            if (!mGimmickResetBuffer) {
+                auto* heap = sead::FrameHeap::create(0x300000, "GimmickResetBuffer", debug_heap, 8,
+                                                     sead::Heap::cHeapDirection_Forward, false);
+                mGimmickResetBuffer = new (heap) TriggerParam;
+                mGimmickResetBuffer->copyAllFlags(*mFlagBuffer1, heap, false);
+                heap->adjust();
+            }
+            mGimmickResetBuffer->copyChangedFlags(*mFlagBuffer1, true, false, false);
+            mBitFlags.reset(BitFlag::_10);
+        }
+    } else if (mBitFlags.isOn(BitFlag::_20)) {
+        if (mGimmickResetBuffer) {
+            mFlagBuffer->copyChangedFlags(*mGimmickResetBuffer, true, false, false);
+            mFlagBuffer1->copyChangedFlags(*mGimmickResetBuffer, true, false, false);
+        }
+        mBitFlags.reset(BitFlag::_20);
+    } else if (mBitFlags.isOn(BitFlag::_40)) {
+        if (mGimmickResetBuffer) {
+            mFlagBuffer->copyChangedFlags(*mGimmickResetBuffer, true, true, false);
+            mFlagBuffer1->copyChangedFlags(*mGimmickResetBuffer, true, true, false);
+        }
+        mBitFlags.reset(BitFlag::_40);
+    }
+
+    if (mBitFlags.isOn(BitFlag::RequestResetAllFlagsToInitial)) {
+        mFlagBuffer1->resetAllFlagsToInitialValues();
+        mFlagBuffer->mNumBoolFlagsPerCategory0.fill(0);
+
+        ResetEvent event;
+        event.param = mFlagBuffer1;
+        if (mResetSignal.getNumSlots() > 0)
+            mResetSignal.emit(&event);
+
+        mBitFlags.reset(BitFlag::_800);
+        mBitFlags.reset(BitFlag::RequestResetAllFlagsToInitial);
+    } else if (mBitFlags.isOn(BitFlag::_8)) {
+        const int num =
+            mFlagBuffer1->resetFlagsAccordingToPolicy(mResetFlags.getDirect(), mNumFlagsToReset);
+        mNumFlagsToReset = num;
+        if (num == 0) {
+            mBitFlags.reset(BitFlag::_8);
+            mResetFlags.makeAllZero();
+        }
+    }
+
+    calc1();
+
+    if (mBitFlags.isOff(BitFlag::_1) && mBitFlags.isOff(BitFlag::_40000))
+        mFlagBuffer->copyChangedFlags(*mFlagBuffer1, false, false, false);
+
+    if (!mBitFlags.isAnyOn({BitFlag::_1, BitFlag::_40000, BitFlag::_100000})) {
+        mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::_4);
+        auto* save_mgr = SaveMgr::instance();
+        if (save_mgr && save_mgr->someCheck())
+            save_mgr->x_7();
+    }
+
+    if (mBitFlags.isOff(BitFlag::_2))
+        return;
+
+    SaveMgr::instance()->__auto8(mStr);
+    auto* flag = mFlagBuffer->getS32FlagByHash(mTrackerBlockSaveNumberFlagCrc32);
+    if (flag && SaveMgr::instance()->someCheck())
+        SaveMgr::instance()->someStuff(flag);
+
+    mBitFlags.reset(BitFlag::_2);
+    mBitFlags.set(BitFlag::_100000);
+    mFlagBuffer->mBitFlags.set(TriggerParam::BitFlag::_4);
+    mBitFlags.reset(BitFlag::_800);
+    mBitFlags.reset(BitFlag::RequestResetAllFlagsToInitial);
+}
+
+// NON_MATCHING: the loop index is promoted to 64-bit and the record fields are loaded in a
+// different order; the generated logic is otherwise identical.
+void Manager::calc0() {
+    if (!mDeferredFlagWriter)
+        return;
+
+    mDeferredFlagWriter->flush();
+
+    const s32 num_s32 = mDeferredFlagWriter->mNumS32Increments;
+    for (s32 i = 0; i != num_s32; ++i) {
+        const auto record = mDeferredFlagWriter->arrays[0][i];
+        const s32 sub_idx = record.sub_idx;
+        const u32 name_hash = record.name_hash;
+        const s32 delta = record.value;
+
+        s32 value = 0;
+        if (sub_idx == -1) {
+            const s32 idx = mFlagBuffer1->getS32Idx(name_hash);
+            if (mFlagBuffer1->getS32(&value, idx, record.debug == 0))
+                mFlagBuffer1->setS32(value + delta, idx, record.debug == 0, false);
+        } else {
+            const s32 idx = mFlagBuffer1->getS32ArrayIdx(name_hash);
+            if (mFlagBuffer1->getS32(&value, idx, sub_idx, record.debug == 0))
+                mFlagBuffer1->setS32(value + delta, idx, sub_idx, record.debug == 0, false);
+        }
+    }
+
+    const s32 num_f32 = mDeferredFlagWriter->mNumF32Increments;
+    for (s32 i = 0; i != num_f32; ++i) {
+        const auto record = mDeferredFlagWriter->arrays[1][i];
+        const s32 sub_idx = record.sub_idx;
+        const u32 name_hash = record.name_hash;
+        const f32 delta = *reinterpret_cast<const f32*>(&record.value);
+
+        f32 value = 0;
+        if (sub_idx == -1) {
+            const s32 idx = mFlagBuffer1->getS32Idx(name_hash);
+            if (mFlagBuffer1->getF32(&value, idx, record.debug == 0))
+                mFlagBuffer1->setF32(value + delta, idx, record.debug == 0, false);
+        } else {
+            const s32 idx = mFlagBuffer1->getF32ArrayIdx(name_hash);
+            if (mFlagBuffer1->getF32(&value, idx, sub_idx, record.debug == 0))
+                mFlagBuffer1->setF32(value + delta, idx, sub_idx, record.debug == 0, false);
+        }
+    }
+}
+
+void Manager::calc1() {
+    if (!mDelegate1)
+        return;
+
+    const int state = mDelegate1->invoke();
+    if (state == 2) {
+        if (mSyncFlags.isOff(SyncFlag::_4)) {
+            mFlagBuffer->mBitFlags.set(TriggerParam::BitFlag::_2);
+            mSyncFlags.set(SyncFlag::_4);
+        }
+    } else if (state == 1) {
+        if (mSyncFlags.isOff(SyncFlag::_2)) {
+            mFlagBuffer->mBitFlags.set(TriggerParam::BitFlag::_1);
+            mSyncFlags.set(SyncFlag::_2);
+        }
+        if (mSyncFlags.isOn(SyncFlag::_4)) {
+            mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::_2);
+            mSyncFlags.reset(SyncFlag::_4);
+        }
+    } else {
+        if (mSyncFlags.isOn(SyncFlag::_4)) {
+            mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::_2);
+            mSyncFlags.reset(SyncFlag::_4);
+        }
+        if (mSyncFlags.isOn(SyncFlag::_2)) {
+            mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::_1);
+            mSyncFlags.reset(SyncFlag::_2);
+        }
+    }
 }
 
 namespace {

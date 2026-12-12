@@ -15,6 +15,9 @@ public:
     void loadParams(const evfl::QueryArg& arg) override;
 
 protected:
+    /// Returns whether the player is at least 500 units away from the warp destination.
+    virtual bool isPlayerFarFromWarpDest();
+
     sead::SafeString mWarpDestMapName{};
     sead::SafeString mWarpDestPosName{};
 };

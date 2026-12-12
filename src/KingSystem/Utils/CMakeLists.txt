@@ -75,6 +75,7 @@ target_sources(uking PRIVATE
   Debug.h
   FixedString.h
   HashUtil.h
+  HeapUtil.cpp
   HeapUtil.h
   InitTimeInfo.h
   IteratorUtil.h
@@ -83,4 +84,6 @@ target_sources(uking PRIVATE
   SafeDelete.h
   TypeTraits.h
   Types.h
+  seadCapsule.h
+  seadRendering.h
 )

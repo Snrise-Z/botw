@@ -12,8 +12,11 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    bool isTimeConditionMet() const;
 
 protected:
     // map_unit_param at offset 0x38
@@ -43,5 +46,6 @@ protected:
     // map_unit_param at offset 0x98
     const bool* mIsNightB_m{};
 };
+KSYS_CHECK_SIZE_NX150(TimeControlTagRoot, 0xa0);
 
 }  // namespace uking::ai

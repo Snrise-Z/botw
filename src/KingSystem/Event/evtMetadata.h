@@ -12,6 +12,7 @@ class Actor;
 namespace ksys::evt {
 
 class OrderParam;
+class BaseProcLinkForEvent;
 
 class Metadata {
 public:
@@ -59,6 +60,8 @@ public:
     bool isAsync() const { return mIsAsync; }
 
 private:
+    friend class BaseProcLinkForEvent;
+
     void initOrderParam_();
     void initFlags_();
     void doAssign_(const Metadata& other);

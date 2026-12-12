@@ -313,6 +313,7 @@ target_sources(uking PRIVATE
   queryRandomChoice8.h
   queryRandomChoiceExceptOnFlag.cpp
   queryRandomChoiceExceptOnFlag.h
+  queryUtil.h
   queryWhatCurrentItem.cpp
   queryWhatCurrentItem.h
   queryWhatDayOfTheWeek.cpp
