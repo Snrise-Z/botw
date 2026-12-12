@@ -9,6 +9,9 @@ struct Quest;
 
 namespace uking {
 
+// Converts a position to the packed representation used by the position track report.
+int convertPositionToInt(const sead::Vector2i& pos);
+
 void reportKorok(const sead::Vector3f& position);
 void reportDungeon(const sead::SafeString& name, const sead::SafeString& event);
 void reportQuestStep(const ksys::qst::Quest* quest, int step_index);

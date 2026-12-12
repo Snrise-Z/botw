@@ -1,12 +1,15 @@
 
 #include "KingSystem/Quest/qstManager.h"
 #include "KingSystem/Quest/qstActorData.h"
+#include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/Utils/HeapUtil.h"
 #include "KingSystem/Utils/SafeDelete.h"
 
 namespace ksys::qst {
 
 SEAD_SINGLETON_DISPOSER_IMPL(Manager)
+
+static sead::FixedSafeString<128> sQuestProductPath("Quest/QuestProduct.bquestpack");
 
 Manager::~Manager() {
     cleanUp();
@@ -89,6 +92,35 @@ bool Manager::sub_7100FD78F8() {
         }
     }
     return true;
+}
+
+void Manager::finishQuests() {
+    mFinishQuestsRequested = 1;
+}
+
+void Manager::resetAndLoadQuestInfo() {
+    _44 = 0;
+    _48.freeBuffer();
+    mQuests.freeBuffer();
+
+    if (!mHandle.isSuccess()) {
+        mHandle.unloadAndResetUnitFlag20000();
+
+        res::LoadRequest req;
+        req._22 = true;
+        req.mRequester = "qst::Manager";
+        mHandle.requestLoad(sQuestProductPath, &req, nullptr);
+        mFlags |= 2;
+    }
+}
+
+void Manager::prepareFirstTimeGenStage() {
+    // NON_MATCHING: only the order of the mFlags store and the _2c/_30 store pair differs
+    // (strh [x0,#0xe0] and stp w8,wzr,[x0,#0x2c] are emitted in the opposite order)
+    _28 = _2c;
+    _2c = 1;
+    _30 = 0;
+    mFlags = 0;
 }
 
 bool Manager::sub_7100FD7B30(const sead::SafeString& quest_name, const sead::SafeString& step_name,
