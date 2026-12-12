@@ -2422,4 +2422,6 @@ target_sources(uking PRIVATE
   behaviorCreateEaselBase.h
   behaviorPlayerParasailAltitude.cpp
   behaviorPlayerParasailAltitude.h
+  behaviorSendControlFireMessage.cpp
+  behaviorSendControlFireMessage.h
 )
