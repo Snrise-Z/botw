@@ -12,10 +12,7 @@ namespace uking {
 /// A timer that advances using the time scale of a specific actor.
 class ActorTimer {
 public:
-    ActorTimer() = default;
-    explicit ActorTimer(ksys::act::Actor* actor) : mActor(actor) {
-        mTimer.value = mTimer.previous_value = 1.0f;
-    }
+    explicit ActorTimer(ksys::act::Actor* actor) : mActor(actor), mTimer(1.0f, 1.0f, 0.0f) {}
 
     /// Advances the timer by one frame.
     void update();

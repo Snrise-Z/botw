@@ -38,7 +38,7 @@ protected:
     // map_unit_param at offset 0x60
     sead::SafeString mActorName_m{};
     // aitree_variable at offset 0x70
-    ActorLink** mGeneratedActorLink_a{};
+    void* mGeneratedActorLink_a{};
     // 0x78
     ActorTimer mTimer;
     // 0x90

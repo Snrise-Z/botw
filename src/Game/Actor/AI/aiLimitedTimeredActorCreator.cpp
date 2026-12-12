@@ -15,7 +15,7 @@ LimitedTimeredActorCreator::LimitedTimeredActorCreator(const InitArg& arg)
     : Ai(arg), mTimer(mActor) {}
 
 LimitedTimeredActorCreator::~LimitedTimeredActorCreator() {
-    *mGeneratedActorLink_a = nullptr;
+    *static_cast<ActorLink**>(mGeneratedActorLink_a) = nullptr;
     mLinks.freeBuffer();
 }
 
@@ -39,13 +39,13 @@ void LimitedTimeredActorCreator::enter_(ksys::act::ai::InlineParamPack* params) 
     if (mTimer.getValue() <= sead::Mathf::epsilon())
         resetCreateTimer();
 
-    *mGeneratedActorLink_a = nullptr;
+    *static_cast<ActorLink**>(mGeneratedActorLink_a) = nullptr;
     createOneActor();
     changeChild("待機");
 }
 
 void LimitedTimeredActorCreator::leave_() {
-    *mGeneratedActorLink_a = nullptr;
+    *static_cast<ActorLink**>(mGeneratedActorLink_a) = nullptr;
 }
 
 void LimitedTimeredActorCreator::loadParams_() {
@@ -94,7 +94,7 @@ void LimitedTimeredActorCreator::changeToCreate() {
         ++i;
     if (i < num_links)
         link = &mLinks[i];
-    *mGeneratedActorLink_a = link;
+    *static_cast<ActorLink**>(mGeneratedActorLink_a) = link;
 
     ksys::act::ai::InlineParamPack pack;
     pack.addPointer(&mProcHandle, "IgniteHandle", ksys::AIDefParamType::BaseProcHandle, -1);
@@ -115,7 +115,7 @@ void LimitedTimeredActorCreator::calc_() {
         if (mTimer.getValue() <= sead::Mathf::epsilon())
             resetCreateTimer();
 
-        *mGeneratedActorLink_a = nullptr;
+        *static_cast<ActorLink**>(mGeneratedActorLink_a) = nullptr;
         createOneActor();
         changeChild("待機");
         return;
