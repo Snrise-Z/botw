@@ -71,6 +71,13 @@ public:
     const sead::Matrix34f& getMatrix() const { return mMatrix; }
     const sead::Vector3f& getScale() const { return _88; }
 
+    void setMtx(const sead::Matrix34f& mtx) {
+        _a0 |= 1;
+        mMatrix = mtx;
+        safeUpdateWorldMatrix();
+    }
+    void safeUpdateWorldMatrix();
+
     void setBoneLocalMatrix(const BoneAccessKey& key, const sead::Matrix34f& matrix,
                             const sead::Vector3f& scale);
 
@@ -87,7 +94,7 @@ private:
     sead::Matrix34f mMatrix = sead::Matrix34f::ident;
     sead::Vector3f _88 = sead::Vector3f::ones;
     sead::Vector3f _94 = sead::Vector3f::ones;
-    bool _a0 = true;
+    u8 _a0 = true;
     bool _a1 = false;
     bool _a2 = true;
     bool _a3 = false;
