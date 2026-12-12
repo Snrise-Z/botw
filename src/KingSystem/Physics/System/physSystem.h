@@ -191,8 +191,8 @@ private:
     sead::Heap* mPhysicsTempDefaultHeap{};
     sead::Heap* mPhysicsTempLowHeap{};
     ksys::DebugMessage mDebugMessage{"phys"};           // 0x1c8
-    u8 _258[0x10];                                      // 0x258
-    IsIndoorStage mIsIndoorStage;                       // 0x268
+    u8 _258[0x10]{};                                    // 0x258
+    IsIndoorStage mIsIndoorStage = IsIndoorStage::No;   // 0x268
     u8 _26c[0x270 - 0x26c];                             // 0x26c
     sead::Mutex mMutex;                                 // 0x270
     sead::PtrArrayImpl mDividedMeshShapes;              // 0x2b0

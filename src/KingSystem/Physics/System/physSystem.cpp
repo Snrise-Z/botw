@@ -27,9 +27,9 @@ namespace ksys::phys {
 
 SEAD_SINGLETON_DISPOSER_IMPL(System)
 
-// NON_MATCHING: the compiler schedules the zero stores for mGravity/mGravityDir and the
-// mNodePool free list in a different order and uses 32-bit stores where the original uses
-// 64-bit ones; the initialised values and the resulting object state are identical.
+// NON_MATCHING: the compiler only orders and widens the zero stores for mGravity/mGravityDir
+// and the mNodePool free list differently; the initialised values and the resulting object
+// state are identical.
 System::System() = default;
 
 bool System::isPaused() const {
