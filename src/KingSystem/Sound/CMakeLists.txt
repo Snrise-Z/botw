@@ -13,6 +13,8 @@ target_sources(uking PRIVATE
   sndMusicInfo.cpp
   sndMusicInfo.h
   sndOcclusionMgr.h
+  sndResourceList.h
+  sndResourceManager.h
   sndSound.cpp
   sndSound.h
   sndSoundReverbArea.cpp
