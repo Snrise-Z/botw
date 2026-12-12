@@ -6,8 +6,6 @@
 namespace ksys::eft {
 
 class EntryFactoryEsetlist : public res::EntryFactoryBase {
-    // NON_MATCHING: clang emits checkDerivedRuntimeTypeInfoStatic out of line and tail calls it
-    // from checkDerivedRuntimeTypeInfo; the original inlined the static body (same logic).
     SEAD_RTTI_OVERRIDE(EntryFactoryEsetlist, res::EntryFactoryBase)
 public:
     EntryFactoryEsetlist(f32 size_multiplier = 1.0, u32 size_constant = 0)
