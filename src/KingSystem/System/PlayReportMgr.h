@@ -69,7 +69,6 @@ public:
     bool add(const sead::FixedSafeString<48>& key, f32 value);
     bool add(const sead::FixedSafeString<48>& key, const sead::SafeString& value);
 
-    // TODO: requires LayoutResourceMgr
     void addRomVersions();
 
     void addPlayTimes();

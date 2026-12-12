@@ -9,6 +9,9 @@ target_sources(uking PRIVATE
     Constraint/physConstraint.cpp
     Constraint/physConstraint.h
 
+    NavMesh/physNavMeshQueryRequestPool.cpp
+    NavMesh/physNavMeshQueryRequestPool.h
+
     Ragdoll/physRagdollConfig.cpp
     Ragdoll/physRagdollConfig.h
     Ragdoll/physRagdollController.cpp

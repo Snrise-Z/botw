@@ -7,6 +7,7 @@ target_sources(uking PRIVATE
   xlinkClusteredRendererPropertyTable.h
   xlinkDummyXLinkUser.cpp
   xlinkDummyXLinkUser.h
+  xlinkErrorCallback.h
   xlinkGlobalPropertyTable.h
   xlinkInfoData.cpp
   xlinkInfoData.h

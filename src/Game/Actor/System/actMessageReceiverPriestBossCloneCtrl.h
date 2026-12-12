@@ -1,0 +1,28 @@
+#pragma once
+
+#include "Game/Actor/System/actMessageReceiverLink.h"
+#include "Game/Actor/System/actSpinLock.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace uking::act {
+
+class MessageReceiverPriestBossCloneCtrl : public MessageReceiverLink {
+public:
+    ~MessageReceiverPriestBossCloneCtrl() override;
+    int receive(const ksys::Message& message) override;
+
+private:
+    struct Payload {
+        /* 0x00 */ u32 _0;
+        /* 0x08 */ ksys::act::BaseProcLink link;
+        /* 0x18 */ u8 _18;
+        /* 0x1c */ SpinLock lock;
+    };
+
+    /* 0x38 */ u32 _38;
+    /* 0x40 */ ksys::act::BaseProcLink mTargetLink;
+    /* 0x50 */ u8 _50;
+};
+KSYS_CHECK_SIZE_NX150(MessageReceiverPriestBossCloneCtrl, 0x58);
+
+}  // namespace uking::act
