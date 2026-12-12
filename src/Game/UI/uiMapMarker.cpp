@@ -1,43 +1,50 @@
 #include "Game/UI/uiMapMarker.h"
 
+#include "Game/UI/uiMapMarkerDungeon.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/GameData/gdtSpecialFlags.h"
 
 namespace uking::ui {
 
-// NON_MATCHING: field resets use literal constants instead of the original's shared default-value
-// globals, so store widths and scheduling differ; the reset values are identical.
+sead::Vector3f sDefaultMarkerPos(-99999.0f, 0.0f, 0.0f);
+sead::Vector2f sDefaultMarkerScreenPos(-99999.0f, 0.0f);
+
+// clang-format off
+// NON_MATCHING: same reset values as the original, but the default positions are copied
+// element-wise and the stores are paired differently, so instruction selection differs.
 MapMarker::~MapMarker() {
-    mScale = -1.0f;
     mIconEntry = nullptr;
     mParent = nullptr;
+    mScale = -1.0f;
     mKind = 0x2d;
     mIconKind = 0x19;
     mIconType = 0x21;
-    mPos = sead::Vector3f(-99999.0f, 0.0f, 0.0f);
-    mScreenPos = sead::Vector2f(-99999.0f, 0.0f);
+    mPos = sDefaultMarkerPos;
+    mScreenPos = sDefaultMarkerScreenPos;
     mFlags = 0;
     mMapAreaNumPrev = -1;
     mMapAreaNum = -1;
     mMapAreaName = nullptr;
 }
 
-// NON_MATCHING: same as MapMarker::~MapMarker, with the inlined base resets scheduled differently.
+// NON_MATCHING: same resets as the original, with the inlined base destructor scheduled
+// differently.
 MapMarkerWithLocation::~MapMarkerWithLocation() {
     mLocationIconEntry = nullptr;
     mData = nullptr;
     mAreaVisibility = 0;
 }
 
-// NON_MATCHING: same resets as the original, but the empty-string assignment and the inlined base
-// destructors are scheduled differently.
+// NON_MATCHING: same resets as the original, but the empty-string reset and the inlined base
+// destructors produce a different instruction schedule.
 MapMarkerDungeon::~MapMarkerDungeon() {
-    mName = sead::SafeString::cEmptyString;
+    mName = sead::SafeString();
     mDungeonNum = -1;
     mOpenFlag = ksys::gdt::InvalidHandle;
     mClearFlag = ksys::gdt::InvalidHandle;
     mTreasureFlag = ksys::gdt::InvalidHandle;
 }
+// clang-format on
 
 void MapMarkerDungeon::clearStateFlags() {
     if (!(mFlags & 0x8))
