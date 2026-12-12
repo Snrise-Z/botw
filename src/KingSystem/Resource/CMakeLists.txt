@@ -108,6 +108,7 @@ target_sources(uking PRIVATE
   resModelResource.h
   resModelResourceDivide.cpp
   resModelResourceDivide.h
+  resModelResourceTextureCache.h
   resModelTextureBinding.cpp
   resModelTextureBinding.h
   resOffsetReadFileDevice.cpp

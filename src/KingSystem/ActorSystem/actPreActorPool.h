@@ -17,6 +17,8 @@ public:
     PreActorPool(sead::Heap* heap, s32 num_objs);
     ~PreActorPool();
 
+    void freeObjects();
+
 private:
     struct Group {
         s32 mCapacity;            // 0x00
