@@ -96,6 +96,7 @@ private:
     sead::PtrArray<Control> _298;                             // 0x298
     Control* _2a8[10];                                        // 0x2a8
     u32 _2f8;                                                 // 0x2f8
+    u32 _2fc;                                                 // 0x2fc
 };
 
 }  // namespace ksys::ui
