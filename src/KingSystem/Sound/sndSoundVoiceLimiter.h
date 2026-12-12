@@ -14,9 +14,17 @@ public:
     virtual ~SoundVoiceLimiter();
 
 private:
+    /// A voice tracked by the limiter. Its list node is 0x20 bytes (an aal::Handle followed by
+    /// limiter bookkeeping).
+    struct VoiceHandle {
+        aal::Handle handle;  // 0x00
+        u8 _10[0x10];        // 0x10
+    };
+    static_assert(sizeof(VoiceHandle) == 0x20, "VoiceHandle size mismatch");
+
     struct Group {
-        sead::ObjList<aal::Handle> mActiveVoices;    // 0x00
-        sead::ObjList<aal::Handle> mStoppingVoices;  // 0x30
+        sead::ObjList<VoiceHandle> mActiveVoices;    // 0x00
+        sead::ObjList<VoiceHandle> mStoppingVoices;  // 0x30
         s32 mCountdown = 0;                          // 0x60
     };
 
