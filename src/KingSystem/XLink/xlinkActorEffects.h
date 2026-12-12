@@ -21,7 +21,10 @@ public:
     xlink2::UserInstance* mELinkUserInstance;  // 0x48
     /// The user instance used for SLink properties.
     xlink2::UserInstance* mSLinkUserInstance;  // 0x50
-    u8 _58[0xb8];                              // 0x58
+    u8 _58[0x74];                              // 0x58
+    /// Effect flags. Bit 0x80000 is cleared by SiteBossSwordAfterImageMove.
+    u32 mFlags;    // 0xcc
+    u8 _d0[0x40];  // 0xd0
 };
 KSYS_CHECK_SIZE_NX150(ActorEffects, 0x110);
 
