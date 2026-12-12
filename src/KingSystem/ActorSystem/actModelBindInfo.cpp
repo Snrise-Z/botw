@@ -1,10 +1,10 @@
 #include "KingSystem/ActorSystem/actModelBindInfo.h"
+#include <cstring>
 
 namespace ksys::act {
 
 ModelBindInfo::ModelBindInfo() {
-    _28 = 0;
-    mMtx = sead::Matrix34f::ident;
+    memcpy(&mMtx, &sead::Matrix34f::ident, sizeof(mMtx));
     _98 = 0;
 }
 

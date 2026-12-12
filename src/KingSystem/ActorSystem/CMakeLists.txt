@@ -54,6 +54,7 @@ target_sources(uking PRIVATE
     actActorUtil.h
     actActorWeapons.h
     actWeaponGlobal.h
+    actWeaponGlobalSub.h
     actModelBindInfo.cpp
     actModelBindInfo.h
     actAiAction.cpp
