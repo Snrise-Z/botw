@@ -19,7 +19,6 @@ public:
 
         explicit Invoker2(void* target);
         virtual void m0_null();
-        virtual ~Invoker2();
         virtual void invoke();
         virtual Invoker2* copyTo(Invoker2* dest);
 
@@ -43,9 +42,7 @@ public:
     // Binds a member function of a GameScene.
     class Invoker2_GameScene : public Invoker2 {
     public:
-        using Method = void (GameScene::*)();
-
-        Invoker2_GameScene(GameScene* scene, Method method);
+        Invoker2_GameScene(GameScene* scene, void (GameScene::*method)());
         void invoke() override;
         Invoker2* copyTo(Invoker2* dest) override;
 
@@ -57,9 +54,7 @@ public:
     // Binds a member function of a NavMeshLoadMgr.
     class Invoker2_NavMeshLoadMgr : public Invoker2 {
     public:
-        using Method = void (NavMeshLoadMgr::*)();
-
-        Invoker2_NavMeshLoadMgr(NavMeshLoadMgr* mgr, Method method);
+        Invoker2_NavMeshLoadMgr(NavMeshLoadMgr* mgr, void (NavMeshLoadMgr::*method)());
         void invoke() override;
         Invoker2* copyTo(Invoker2* dest) override;
 

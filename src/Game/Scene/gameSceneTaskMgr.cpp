@@ -13,13 +13,6 @@ GameSceneTaskMgr::Invoker2::Invoker2(void* target)
 
 void GameSceneTaskMgr::Invoker2::m0_null() {}
 
-// NON_MATCHING: clang emits a redundant vptr store in the virtual destructor prologue that the
-// original build omitted; the null check and virtual dispatch are identical.
-GameSceneTaskMgr::Invoker2::~Invoker2() {
-    if (mSelf)
-        mSelf->m0_null();
-}
-
 void GameSceneTaskMgr::Invoker2::invoke() {
     if (mTarget)
         reinterpret_cast<Function>(mTarget)();
@@ -33,13 +26,14 @@ GameSceneTaskMgr::Invoker2* GameSceneTaskMgr::Invoker2::copyTo(Invoker2* dest) {
     return dest;
 }
 
-GameSceneTaskMgr::Invoker2_GameScene::Invoker2_GameScene(GameScene* scene, Method method)
+GameSceneTaskMgr::Invoker2_GameScene::Invoker2_GameScene(GameScene* scene,
+                                                         void (GameScene::*method)())
     : Invoker2(scene) {
-    mMethod = reinterpret_cast<void (Invoker2::*)()>(method);
+    mMethod = reinterpret_cast<decltype(mMethod)>(method);
 }
 
 void GameSceneTaskMgr::Invoker2_GameScene::invoke() {
-    (static_cast<GameScene*>(mTarget)->*reinterpret_cast<Method>(mMethod))();
+    (static_cast<Invoker2*>(mTarget)->*mMethod)();
 }
 
 GameSceneTaskMgr::Invoker2* GameSceneTaskMgr::Invoker2_GameScene::copyTo(Invoker2* dest) {
@@ -49,13 +43,13 @@ GameSceneTaskMgr::Invoker2* GameSceneTaskMgr::Invoker2_GameScene::copyTo(Invoker
 }
 
 GameSceneTaskMgr::Invoker2_NavMeshLoadMgr::Invoker2_NavMeshLoadMgr(NavMeshLoadMgr* mgr,
-                                                                   Method method)
+                                                                   void (NavMeshLoadMgr::*method)())
     : Invoker2(mgr) {
-    mMethod = reinterpret_cast<void (Invoker2::*)()>(method);
+    mMethod = reinterpret_cast<decltype(mMethod)>(method);
 }
 
 void GameSceneTaskMgr::Invoker2_NavMeshLoadMgr::invoke() {
-    (static_cast<NavMeshLoadMgr*>(mTarget)->*reinterpret_cast<Method>(mMethod))();
+    (static_cast<Invoker2*>(mTarget)->*mMethod)();
 }
 
 GameSceneTaskMgr::Invoker2* GameSceneTaskMgr::Invoker2_NavMeshLoadMgr::copyTo(Invoker2* dest) {

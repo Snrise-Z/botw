@@ -49582,7 +49582,7 @@ Address,Quality,Size,Name
 0x00000071007cb53c,U,000008,
 0x00000071007cb544,U,000004,nullsub_2441
 0x00000071007cb548,U,000032,uking::gameSceneTaskComplete
-0x00000071007cb568,m,000024,_ZN5uking16GameSceneTaskMgr8Invoker2D1Ev
+0x00000071007cb568,U,000024,uking::GameSceneTaskMgr::Invoker2::dtor
 0x00000071007cb580,m,000036,_ZN5uking16GameSceneTaskMgr8Invoker2C1EPv
 0x00000071007cb5a4,O,000016,_ZN5uking16GameSceneTaskMgr8Invoker26invokeEv
 0x00000071007cb5b4,O,000044,_ZN5uking16GameSceneTaskMgr8Invoker26copyToEPS1_
