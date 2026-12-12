@@ -12,11 +12,10 @@ namespace {
 /// The value that a transceiver ID is reset to once the actor it referred to no longer exists.
 /// The original game reads it from a large block of shared default values; only the ID that is
 /// at offset 0x148 is used by the manager, so the preceding bytes are reserved.
-struct DefaultTransceiverId {
+struct {
     u8 _0[0x148];
     ksys::MesTransceiverId id{};
-};
-DefaultTransceiverId sDefaultTransceiverId;
+} sDefaultTransceiverId;
 
 }  // namespace
 
