@@ -21,6 +21,8 @@ public:
         return state;
     }
 
+    u32 getNavMeshType() const { return mNavMeshType; }
+
 private:
     // TODO: name the remaining fields once NavMeshCharacter is decompiled.
     u8 _0[0x1e0];                       // 0x0
@@ -29,6 +31,9 @@ private:
     sead::Vector3f mPosition;           // 0x248
     u8 _254[0x40];                      // 0x254
     u8 mState;                          // 0x294
+    u8 _295[0xf];                       // 0x295
+    // Meaning unclear; the low 16 bits default to 0x17.
+    u32 mNavMeshType;  // 0x2a4
 };
 
 }  // namespace ksys::phys
