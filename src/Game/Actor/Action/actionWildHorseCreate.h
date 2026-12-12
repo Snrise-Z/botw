@@ -1,7 +1,6 @@
 #pragma once
 
 #include <container/seadBuffer.h>
-#include "Game/Actor/Horse/actHorseBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"

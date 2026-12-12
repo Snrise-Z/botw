@@ -43,19 +43,19 @@ WildHorseCreate::~WildHorseCreate() {
     mProcHandles.freeBuffer();
 }
 
-// NON_MATCHING: the min/max parameter pointers are loaded together and the bounds check is
-// combined into a single conditional comparison instead of separate branches; the values used
-// and the calls made are identical.
+// NON_MATCHING: the lower-bound test is encoded against zero rather than one, and the min/max
+// parameter pointers are loaded after the random generator instance instead of before it; the
+// clamping, the random draw and the resulting count are identical.
 bool WildHorseCreate::init_(sead::Heap* heap) {
     s32 num = *mWildHorseCreateNum_m;
-    if (num < 1 || num > *mMaxCreateNum_s) {
-        const s32 min = *mMinCreateNum_s;
-        const s32 max = *mMaxCreateNum_s;
-        num = sead::GlobalRandom::instance()->getS32Range(min, max + 1);
-        if (num < 1) {
-            mState = State::WaitForPlayer;
-            return true;
-        }
+    if (num < 1)
+        num = sead::GlobalRandom::instance()->getS32Range(*mMinCreateNum_s, *mMaxCreateNum_s + 1);
+    else if (num > *mMaxCreateNum_s)
+        num = *mMaxCreateNum_s;
+
+    if (num < 1) {
+        mState = State::WaitForPlayer;
+        return true;
     }
 
     mProcLinks.allocBufferAssert(num, heap);
