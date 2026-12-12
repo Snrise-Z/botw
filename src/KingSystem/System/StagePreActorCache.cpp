@@ -53,7 +53,7 @@ void StagePreActorCache::loadMaps(const sead::SafeString& map_type) {
     mPa->mP18 = mP18;
 
     mMgr = new (mHeap) map::PlacementMapMgr(mHeap, this, mPa, mP18);
-    map::PlacementMapMgr::sInstance = mMgr;
+    map::sPlacementMapMgr = mMgr;
 
     mMgr->initForestRendererFiles(mHeap);
     mMgr->initStaticMaps(mHeap);

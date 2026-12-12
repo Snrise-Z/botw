@@ -51,8 +51,6 @@ public:
     bool isShrineOrDivineBeast() const { return mIsShrineOrDivineBeast; }
     MapProperties* getMapProperties() const { return mMapProps; }
 
-    static PlacementMapMgr* sInstance;
-
     void initForestRendererFiles(sead::Heap* heap);
     void initStaticMaps(sead::Heap* heap);
 
@@ -85,5 +83,9 @@ private:
 };
 
 KSYS_CHECK_SIZE_NX150(PlacementMapMgr, 0xd0);
+
+/// The placement map manager for the map unit that is currently loaded.
+/// Set by PlacementMgr::createMapsAndInitAndStartPlacementThread and StagePreActorCache::loadMaps.
+extern PlacementMapMgr* sPlacementMapMgr;
 
 }  // namespace ksys::map

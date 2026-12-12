@@ -24,7 +24,7 @@
 
 namespace ksys::map {
 
-PlacementMapMgr* PlacementMapMgr::sInstance = nullptr;
+PlacementMapMgr* sPlacementMapMgr = nullptr;
 
 namespace {
 

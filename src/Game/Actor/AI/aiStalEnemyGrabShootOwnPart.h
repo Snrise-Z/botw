@@ -16,8 +16,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // dynamic_param at offset 0x38
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(StalEnemyGrabShootOwnPart, 0x40);
 
 }  // namespace uking::ai
