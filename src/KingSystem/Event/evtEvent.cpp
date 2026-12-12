@@ -51,8 +51,7 @@ Event::~Event() {
     if (mFlags.isOn(Flag::_400000000000))
         act::Awareness::instance()->setEventActive(false);
 
-    // Reset the metadata pack's entry count.
-    reinterpret_cast<u32*>(reinterpret_cast<u8*>(&mMetaDataPack) + 0x18)[0] = 0;
+    mMetaEntriesNum = 0;
 }
 
 BaseProcLinkForEvent* Event::getBaseProcLink() const {
@@ -71,13 +70,6 @@ void Event::setupActors() {
 
 void Event::initActors() {
     mActorManager->initActors(mResource->getBindings());
-}
-
-// NON_MATCHING: the original compares mEventType against the movie event type twice; the
-// compiler folds the two identical comparisons into one.
-bool Event::isEventTypeNotMovieWithNoPath() const {
-    const s32 event_type = mEventType;
-    return event_type != 3 && event_type != 3;
 }
 
 bool Event::calc() {
@@ -125,9 +117,10 @@ void Event::init() {
 
     const s32 meta_data_size = builder.GetRequiredSize();
     _120 = new (mHeap, std::nothrow_t()) u8[meta_data_size];
-    builder.Build(&mMetaDataPack, ore::Buffer{static_cast<char*>(_120), meta_data_size});
+    auto* meta_data_pack = reinterpret_cast<evfl::MetaDataPack*>(mMetaDataPackStorage);
+    builder.Build(meta_data_pack, ore::Buffer{static_cast<char*>(_120), meta_data_size});
 
-    mFlowBase->init(&mMetaDataPack, mContext->getBaseProcLinkForEvent());
+    mFlowBase->init(meta_data_pack, mContext->getBaseProcLinkForEvent());
 
     if ((mFlags.getDirect() & 0x1000100) == 0x1000000) {
         Manager::instance()->incrementAliveEventFlowCount();
@@ -156,7 +149,7 @@ void Event::acquireEventFlow() {
     const u64 flags = mFlags.getDirect();
     bool do_proc;
     if ((flags & 0x200000000) != 0)
-        do_proc = isEventTypeNotMovieWithNoPath();
+        do_proc = mEventType != 3;
     else
         do_proc = (flags & 0x1000000) != 0;
     if (do_proc) {

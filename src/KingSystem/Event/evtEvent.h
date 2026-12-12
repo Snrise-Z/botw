@@ -109,7 +109,9 @@ private:
     ActorManager* mActorManager = nullptr;                             // 0x110
     Context* mContext = nullptr;                                       // 0x118
     void* _120 = nullptr;                                              // 0x120
-    evfl::MetaDataPack mMetaDataPack;                                  // 0x128
+    u8 mMetaDataPackStorage[0x18];                                     // 0x128
+    u32 mMetaEntriesNum = 0;                                           // 0x140
+    u32 mMetaEntriesCapacity = 0;                                      // 0x144
     EventList mList1;                                                  // 0x148
     s32 _160 = -1;                                                     // 0x160
     s32 _164 = -1;                                                     // 0x164

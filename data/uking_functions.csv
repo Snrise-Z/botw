@@ -76092,7 +76092,7 @@ Address,Quality,Size,Name
 0x0000007100db6294,m,000964,_ZN4ksys3evt5Event17initNoPauseActorsEv
 0x0000007100db6658,m,000324,_ZN4ksys3evt5EventD1Ev
 0x0000007100db679c,O,000036,_ZN4ksys3evt5EventD0Ev
-0x0000007100db67c0,m,000044,_ZNK4ksys3evt5Event29isEventTypeNotMovieWithNoPathEv
+0x0000007100db67c0,U,000044,ksys::evt::Event::isEventTypeNotMovieWithNoPath
 0x0000007100db67ec,O,000276,_ZN4ksys3evt5Event18initEventAndReportEb
 0x0000007100db6900,U,000464,ksys::evt::getCurrentEventForReport
 0x0000007100db6ad0,O,000076,_ZN4ksys3evt5Event4calcEv
