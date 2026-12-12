@@ -12,7 +12,8 @@ EventSysActors::EventSysActors() = default;
 
 void EventSysActors::loadEventSystemActors(sead::Heap* heap) {
     // Kept volatile so the value stays on the stack, as in the original.
-    volatile s32 game_mode = GameConfig::getInstance()->returnTrue();
+    auto* config = reinterpret_cast<GameConfigVirtuals*>(GameConfig::getInstance());
+    volatile s32 game_mode = config->returnTrue();
     if (game_mode != 1)
         return;
 
@@ -40,7 +41,8 @@ void EventSysActors::loadEventSystemActors(sead::Heap* heap) {
 
 bool EventSysActors::finishedLoading() {
     // Kept volatile so the value stays on the stack, as in the original.
-    volatile s32 game_mode = GameConfig::getInstance()->returnTrue();
+    auto* config = reinterpret_cast<GameConfigVirtuals*>(GameConfig::getInstance());
+    volatile s32 game_mode = config->returnTrue();
     if (game_mode != 1)
         return true;
 

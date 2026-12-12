@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <hostio/seadHostIONode.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
@@ -17,6 +18,17 @@ public:
     EventSysActors();
     void loadEventSystemActors(sead::Heap* heap);
     bool finishedLoading();
+
+    // Mirrors the virtual functions of ksys::GameConfig, whose polymorphic interface is not
+    // modelled in GameConfig.h yet. The slot order matches the original vtable.
+    struct GameConfigVirtuals {
+        virtual sead::hostio::Reflexible::NodeClassType getNodeClassType() const;
+        virtual ~GameConfigVirtuals();
+        virtual sead::SafeString getSettingFilePath() const;
+        virtual sead::SafeString getConfigFilePath() const;
+        virtual sead::SafeString getSystemConfigFilePath() const;
+        virtual s32 returnTrue();
+    };
 
     // A BaseProc handle paired with the flag that tracks whether it has been acquired yet.
     struct ActorHandle {
