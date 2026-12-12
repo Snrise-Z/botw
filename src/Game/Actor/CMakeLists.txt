@@ -50,4 +50,6 @@ target_sources(uking PRIVATE
   actPlayerTrashCreateMgr.h
   actWeapon.cpp
   actWeapon.h
+  actWolfLink.cpp
+  actWolfLink.h
 )
