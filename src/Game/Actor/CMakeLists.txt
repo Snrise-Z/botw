@@ -14,6 +14,8 @@ target_sources(uking PRIVATE
   actActorObserver.h
   actActorObserverBase.h
   actAreaActor.h
+  actDragonChallengeMgr.cpp
+  actDragonChallengeMgr.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
