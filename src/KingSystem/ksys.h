@@ -26,4 +26,16 @@ void preInitializeApp(const InitParams& params);
 // 0x0000007100f40370
 void setPlayerLink(act::PlayerLink* link);
 
+// Frame calculation steps.
+// 0x0000007100f3d534
+void CalcQuestAndEventAndActorDeleteOrPreload();
+// 0x0000007100f3d7e4
+void CalcWorldMgr();
+// 0x0000007100f3ed98
+void CalcPlacementMgr();
+// 0x0000007100f3db0c
+void CalcPlayReportAndStatsMgr();
+// 0x0000007100f3f018
+void CalcAttentionAndVibration();
+
 }  // namespace ksys
