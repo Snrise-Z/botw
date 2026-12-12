@@ -9,8 +9,9 @@
 #include "KingSystem/System/StageInfo.h"
 
 // The sead submodule implements Buffer<T>::heapSort with std::make_heap/std::sort_heap, which
-// differs from the original game's manual heap sort. Specialize it for Buffer<int>, which is what
-// the far model culling manager sorts.
+// differs from the original game's manual heap sort. Specialize it for Buffer<int> here until
+// seadBuffer.h can be edited (lib/sead is a submodule); the specialization is a strong symbol,
+// so it overrides the primary template's weak instantiation.
 namespace sead {
 // NON_MATCHING: the compiler encodes the bounds check and the loop-bound computation differently
 // (an extra range check plus a conditional select instead of a conditional increment); the
@@ -265,7 +266,8 @@ void FarModelCullMgr::loadData(const sead::Vector3f& pos) {
     if (have_obb) {
         auto* obb = reinterpret_cast<ObbData*>(mObbData.getBufferPtr());
         const Area& area = mAreas[mLoadedObbIndex];
-        if (area._50 != obb->mValue0 || area._54 != obb->mValue1 || area.mCount != obb->mCount)
+        if (area.mValue0 != obb->mValue0 || area.mValue1 != obb->mValue1 ||
+            area.mCount != obb->mCount)
             return;
 
         const s32 list_off = obb->mEntries[mObbSubIndex];
@@ -319,10 +321,10 @@ void FarModelCullMgr::loadData(const sead::Vector3f& pos) {
             for (u32 i = static_cast<u32>(mAreaState) * cNumEntriesPerState; i < cNumEntrySlots;
                  ++i) {
                 const s32 off = *reinterpret_cast<s32*>(sub + i * 4);
-                if (off == 0)
+                u8* list = off == 0 ? nullptr : sub + i * 4 + off;
+                if (off == 0 || list == nullptr)
                     continue;
 
-                u8* list = sub + i * 4 + off;
                 const u16 n = *reinterpret_cast<u16*>(list);
                 if (n == 0)
                     continue;

@@ -29,8 +29,8 @@ private:
         sead::Vector4f _18;      // 0x18
         sead::SafeString mName;  // 0x28
         u8 _38[0x18];            // 0x38
-        s32 _50;                 // 0x50
-        s32 _54;                 // 0x54
+        s32 mValue0;             // 0x50
+        s32 mValue1;             // 0x54
         u32 mId;                 // 0x58
         s32 mCount;              // 0x5c
     };
