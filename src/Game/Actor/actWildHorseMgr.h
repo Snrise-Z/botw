@@ -13,7 +13,7 @@ class WildHorseMgr {
     SEAD_SINGLETON_DISPOSER(WildHorseMgr)
 
 public:
-    WildHorseMgr();
+    WildHorseMgr() : mIsHorseLoopTargetInUse(0), mCount(0) {}
 
     /// A horse that wants an active slot. The AI classes that are managed here embed one of
     /// these; the manager only touches the first two bytes.

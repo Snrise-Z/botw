@@ -10,12 +10,10 @@ namespace uking::act {
 // while the original emits two separate `str wzr`.
 SEAD_SINGLETON_DISPOSER_IMPL(WildHorseMgr)
 
-WildHorseMgr::WildHorseMgr() : mIsHorseLoopTargetInUse(0), mCount(0) {}
-
 // NON_MATCHING: register allocation and instruction selection differ throughout: the stack
 // layout of the bucket arrays is reversed, mCount is converted to float through a general
-// register, and entry->type is reloaded as ldrb rather than ldrsb followed by a mask. The slot
-// bookkeeping, type bucketing and priority-ordered slot assignment are identical.
+// register, and entry->type is reloaded as ldrb rather than ldrsb followed by a mask. The
+// logic itself (slot bookkeeping, type bucketing, priority-ordered slot assignment) matches.
 void WildHorseMgr::postCalc(bool skip) {
     if (skip) {
         mCount = 0;
@@ -44,7 +42,7 @@ void WildHorseMgr::postCalc(bool skip) {
                 mSlots[slot].timer = 30;
                 mSlots[slot].type = entry->type;
                 freeSlots &= ~(1u << slot);
-                if (entry->type >= 1)
+                if (entry->type < 1)
                     preemptibleSlots |= 1u << slot;
                 continue;
             }
