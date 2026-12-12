@@ -16,6 +16,15 @@ namespace ksys::frm {
 
 class StageSelectMenu;
 
+StateBase sNullState(-1, nullptr);
+
+StateMachineImpl::StateMachineImpl(StateFactoryBase* factory, StateBase* initialState)
+    : mFactory(factory), mRequestedState(nullptr), mState(nullptr), mPrevState(&sNullState),
+      mNextState(nullptr) {
+    if (initialState->mId != -1)
+        mRequestedState = initialState;
+}
+
 template class StateMachine<uking::GameScene>;
 template class StateMachine<uking::OpenWorldStage>;
 template class StateMachine<uking::StageSelect>;
