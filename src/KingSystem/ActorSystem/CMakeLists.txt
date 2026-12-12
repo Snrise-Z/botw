@@ -1,4 +1,5 @@
 target_sources(uking PRIVATE
+    actFarActorMerge.h
     actLODMgr.h
     actPlayerLink.h
     actPreActorPool.cpp
