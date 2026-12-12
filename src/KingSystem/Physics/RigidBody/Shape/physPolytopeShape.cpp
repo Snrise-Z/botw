@@ -94,6 +94,10 @@ const hkpShape* PolytopeShape::getHavokShape() const {
     return mHavokShape;
 }
 
+// NON_MATCHING: hkArrayUtil::_reserve is emitted as an out-of-line call here instead of being
+// inlined into shape_vertices.setSize() as in the original. Its definition cannot be moved into
+// hkArray.h because other callers (e.g. ksys::phys::detail::ModelSkeleton) use the out-of-line
+// symbol, which the original compiler did not inline.
 const hkpShape* PolytopeShape::updateHavokShape() {
     bool return_new_shape = false;
 
@@ -106,8 +110,9 @@ const hkpShape* PolytopeShape::updateHavokShape() {
         mHavokShape->setConnectivity(nullptr, false);
 
         if (auto* shape = new hkpConvexVerticesShape(vertices)) {
+            const int num_shape_vertices = shape->getNumCollisionSpheres();
             hkArray<hkVector4> shape_vertices;
-            shape_vertices.setSize(shape->getNumCollisionSpheres());
+            shape_vertices.setSize(num_shape_vertices);
             shape->getOriginalVertices(shape_vertices);
 
             if (shape->getNumCollisionSpheres() != mHavokShape->getNumCollisionSpheres())
@@ -122,8 +127,8 @@ const hkpShape* PolytopeShape::updateHavokShape() {
 
         if (mFlags.isOn(Flag::InvalidVolume)) {
             if (auto* connectivity = mHavokShape->getConnectivity()) {
-                mVolume = hkpConvexVerticesConnectivityUtil::calculateVolume(mHavokShape,
-                                                                             connectivity);
+                mVolume =
+                    hkpConvexVerticesConnectivityUtil::calculateVolume(mHavokShape, connectivity);
             } else {
                 hkArray<hkVector4> shape_vertices;
                 mHavokShape->getOriginalVertices(shape_vertices);
@@ -145,7 +150,7 @@ const hkpShape* PolytopeShape::updateHavokShape() {
 
         hkQsTransform transform;
         transform.setIdentity();
-        transform.m_scale.setAll(mScale);
+        transform.m_scale.set(mScale, mScale, mScale);
         const auto ref_count = mTransformShape->getReferenceCount();
         mTransformShape = new (mTransformShape) hkpConvexTransformShape(
             mHavokShape, transform, hkpShapeContainer::REFERENCE_POLICY_IGNORE);

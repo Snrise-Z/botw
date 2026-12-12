@@ -352,31 +352,6 @@ inline void hkArrayBase<T>::copy(T* dst, const T* src, int n) {
     }
 }
 
-inline hkResult hkArrayUtil::_reserve(hkMemoryAllocator& a, void* array, int reqElem,
-                                      int sizeElem) {
-    auto* arrayBase = static_cast<hkArrayBase<char>*>(array);
-    int newSizeBytes = sizeElem * reqElem;
-
-    if ((arrayBase->getCapacityAndFlags() & hkArrayBase<char>::DONT_DEALLOCATE_FLAG) == 0) {
-        const int oldSizeBytes = arrayBase->getCapacity() * sizeElem;
-        void* p = a.bufRealloc(arrayBase->data(), oldSizeBytes, newSizeBytes);
-        arrayBase->_setDataUnchecked(static_cast<char*>(p), arrayBase->getSize(),
-                                     newSizeBytes / sizeElem);
-        if (!p)
-            return HK_FAILURE;
-    } else {
-        void* p = a.bufAlloc(newSizeBytes);
-        if (!p) {
-            arrayBase->_setDataUnchecked(nullptr, arrayBase->getSize(), 0);
-            return HK_FAILURE;
-        }
-        hkMemUtil::memCpy(p, arrayBase->data(), arrayBase->getSize() * sizeElem);
-        arrayBase->_setDataUnchecked(static_cast<char*>(p), arrayBase->getSize(),
-                                     newSizeBytes / sizeElem);
-    }
-    return HK_SUCCESS;
-}
-
 template <typename T>
 inline void hkArrayBase<T>::_setDataUnchecked(T* ptr, int size, int capacityAndFlags) {
     m_data = ptr;
