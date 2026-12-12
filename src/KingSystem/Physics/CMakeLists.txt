@@ -30,6 +30,8 @@ target_sources(uking PRIVATE
     Rig/physModelBoneAccessor.h
     Rig/physSkeletonMapper.cpp
     Rig/physSkeletonMapper.h
+    Rig/physTwoBoneIk.cpp
+    Rig/physTwoBoneIk.h
     RigidBody/physEdgeRigidBodyParam.cpp
     RigidBody/physEdgeRigidBodyParam.h
     RigidBody/physMotionAccessor.cpp
@@ -102,7 +104,11 @@ target_sources(uking PRIVATE
     RigidBody/TeraMesh/physTeraMeshRigidBody.h
     RigidBody/TeraMesh/physTeraMeshRigidBodyResource.cpp
     RigidBody/TeraMesh/physTeraMeshRigidBodyResource.h
+    RigidBody/TerrainHeightField/physTerrainHeightFieldBodyHolder.cpp
+    RigidBody/TerrainHeightField/physTerrainHeightFieldBodyHolder.h
     RigidBody/TerrainHeightField/physTerrainHeightFieldRigidBody.h
+    RigidBody/TerrainHeightField/physTerrainHeightFieldShape.cpp
+    RigidBody/TerrainHeightField/physTerrainHeightFieldShape.h
     SupportBone/physSupportBoneParam.cpp
     SupportBone/physSupportBoneParam.h
     SupportBone/physSupportBoneResource.cpp
@@ -181,7 +187,10 @@ target_sources(uking PRIVATE
     System/physUserTag.h
     System/physUtil.cpp
     System/physUtil.h
+    System/physWorld.cpp
     System/physWorld.h
+    System/physWorldBorder.cpp
+    System/physWorldBorder.h
     physConversions.h
     physDefines.cpp
     physDefines.h
