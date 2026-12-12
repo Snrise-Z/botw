@@ -1,8 +1,21 @@
 #include "Game/NXArgs.h"
 
+#include "Game/Scene/gameScene.h"
+#include "Game/Scene/gameStageInfo.h"
+#include "KingSystem/Event/evtManager.h"
+#include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+#include "KingSystem/System/ControllerEnableMgr.h"
+#include "KingSystem/System/DebugBoardMgr.h"
+
 namespace uking {
 
 SEAD_SINGLETON_DISPOSER_IMPL(nxargs)
+
+nxargs::~nxargs() {
+    for (s32 i = 0; i < mEntries.size(); i++)
+        mEntries[i].conditions.freeBuffer();
+    mEntries.freeBuffer();
+}
 
 void nxargs::init(sead::Heap* heap) {
     sead::Heap* nxargsheap = sead::ExpHeap::create(
@@ -72,6 +85,38 @@ void nxargs::allocEntries(sead::Heap* heap, const u8* data) {
                 offset += 0xc;
             }
         }
+    }
+}
+
+void nxargs::handleArgs() {
+    if (mHasHandledArgs)
+        return;
+
+    if (DebugBoardMgr::instance()->hasLoadingScreenStarted())
+        return;
+
+    if (!ControllerEnableMgr::instance()->isEnabled(1))
+        return;
+
+    if (ksys::evt::Manager::instance()->hasActiveEvent())
+        return;
+
+    if (mType == ArgsType::None)
+        return;
+
+    const sead::SafeString& map_type = StageInfo::getCurrentMapType();
+    if (map_type == "TitleMenu")
+        return;
+    if (map_type == "STAGESELECT")
+        return;
+    if (map_type.isEmpty())
+        return;
+
+    if (ksys::gdt::getFlag_IsGet_PlayerStole2(false) && GameScene::isOpenWorldDemo()) {
+        if (!mHasHandledArgs)
+            createActorsFromArgs();
+    } else {
+        mHasHandledArgs = true;
     }
 }
 
