@@ -14,6 +14,10 @@ target_sources(uking PRIVATE
     AutoGenFrameworkA.h
     BasicProfiler.cpp
     BasicProfiler.h
+    CalcEnvWindIndoorJob.cpp
+    CalcEnvWindIndoorJob.h
+    CalcPlacementMgrJob1.cpp
+    CalcPlacementMgrJob1.h
     CameraEditor.cpp
     CameraEditor.h
     ControllerEnableRequester.cpp
