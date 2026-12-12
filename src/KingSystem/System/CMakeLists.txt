@@ -31,6 +31,7 @@ target_sources(uking PRIVATE
     GameConfig.h
     GameTool.cpp
     GameTool.h
+    GameToolBase.cpp
     GameToolBase.h
     HavokWorkerMgr.cpp
     HavokWorkerMgr.h
