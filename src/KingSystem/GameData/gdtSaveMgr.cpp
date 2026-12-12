@@ -1,5 +1,6 @@
 #include "KingSystem/GameData/gdtSaveMgr.h"
 
+#include <codec/seadHashCRC32.h>
 #include <prim/seadMemUtil.h>
 #include <thread/seadDelegateThread.h>
 #include <thread/seadMessageQueue.h>
@@ -7,6 +8,7 @@
 #include "KingSystem/GameData/gdtTriggerParam.h"
 #include "KingSystem/Resource/resEntryFactory.h"
 #include "KingSystem/Resource/resLoadRequest.h"
+#include "KingSystem/Resource/resResourceArchive.h"
 #include "KingSystem/Resource/resResourceGameSaveData.h"
 #include "KingSystem/Resource/resSystem.h"
 
@@ -120,6 +122,116 @@ bool SaveMgr::loadSaveFile(u32 file_idx) {
     request.mAocFileDevice = nullptr;
 
     return mHandle2.load(full_path, &request, nullptr) != nullptr;
+}
+
+// NON_MATCHING: identical logic and calls, but clang assigns different stack slots and registers
+// to the directory entry, the loaded file names and the load requests and orders the blocks
+// differently (it e.g. zeroes the resource list before copying the directory entry name instead of
+// after), so the compiled function is about 4% smaller than the original.
+void SaveMgr::loadSavedataformat(const sead::SafeString& path, sead::Heap* heap) {
+    res::LoadRequest request;
+    request.mRequester = "SaveMgr";
+    request._26 = false;
+
+    auto* archive = sead::DynamicCast<res::Archive>(mHandle.load(path, &request, nullptr));
+    if (!archive)
+        return;
+
+    mArchiveFileDevice.setArchive(archive);
+
+    sead::DirectoryHandle dir;
+    mArchiveFileDevice.tryOpenDirectory(&dir, "");
+    if (!dir.getDevice())
+        return;
+
+    res::GameSaveData* resources[32] = {};
+    sead::DirectoryEntry entry;
+    sead::FixedSafeString<256> file_names[32];
+    s32 num_files = 0;
+
+    while (num_files < 32) {
+        if (!dir.read(&entry, 1))
+            break;
+        if (entry.is_directory)
+            continue;
+
+        res::LoadRequest file_request;
+        file_request.mRequester = "SaveMgr";
+        file_request._24 = true;
+        file_request._26 = false;
+        file_request.mAocFileDevice = &mArchiveFileDevice;
+
+        res::GameSaveData* resource = sead::DynamicCast<res::GameSaveData>(
+            mHandles[num_files].load(entry.name, &file_request, nullptr));
+        if (resource) {
+            file_names[num_files] = entry.name;
+            resources[num_files] = resource;
+
+            // Keep the files in name order so that merging them does not depend on the order in
+            // which the directory entries happen to be read.
+            for (s32 j = 0; j < num_files; ++j) {
+                if (file_names[j] > entry.name) {
+                    for (s32 k = num_files; k > j; --k) {
+                        file_names[k] = file_names[k - 1];
+                        resources[k] = resources[k - 1];
+                    }
+                    file_names[j] = entry.name;
+                    resources[j] = resource;
+                    break;
+                }
+            }
+        }
+
+        ++num_files;
+    }
+
+    mGameSaveData = new (heap) res::GameSaveData;
+    if (!mGameSaveData)
+        return;
+
+    sead::SafeArray<u32, 32> hashes{};
+    sead::SafeArray<s32, 32> counts{};
+    s32 num_unique = 0;
+
+    // Several resources may describe the same save file: merge their flag counts, keeping the
+    // order in which the files were first seen.
+    for (s32 i = 0; i < num_files; ++i) {
+        res::GameSaveData::File* file = resources[i]->getFiles()[0];
+        const s32 count = file->flags.size();
+        const u32 hash = sead::HashCRC32::calcStringHash(file->info->name);
+
+        for (s32 j = 0; j < 32; ++j) {
+            if (hashes[j] == 0) {
+                hashes[j] = hash;
+                counts[j] = count;
+                ++num_unique;
+                break;
+            }
+
+            if (hashes[j] == hash) {
+                counts[j] += count;
+                break;
+            }
+        }
+    }
+
+    mGameSaveData->allocFiles(num_unique, heap);
+    for (s32 i = 0; i < num_unique; ++i) {
+        mGameSaveData->addFile(hashes[i], heap);
+        mGameSaveData->allocFlags(hashes[i], counts[i], heap);
+    }
+
+    for (s32 i = 0; i < num_files; ++i)
+        mGameSaveData->copyFrom(*resources[i], heap);
+
+    mGameSaveData->sortFlags();
+}
+
+void SaveMgr::unloadResources() {
+    for (s32 i = 0; i < mHandles.size(); ++i)
+        mHandles[i].requestUnload();
+
+    mHandle.requestUnload();
 }
 
 void SaveMgr::registerGameSavedataFactoryAndLoad() {
@@ -507,6 +619,15 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
             }
         }
     }
+}
+
+void SaveMgr::loadFlagValuesFromTriggerParam(TriggerParam* param) {
+    mParam = param;
+    const s32 num_files = mGameSaveData->getFiles().size();
+    for (s32 i = 0; i < num_files; ++i)
+        mGameSaveData->getFiles()[i]->forEachFlag(
+            {this, &SaveMgr::invokedLoadFlagValueFromTriggerParam});
+    mParam = nullptr;
 }
 
 }  // namespace ksys::gdt
