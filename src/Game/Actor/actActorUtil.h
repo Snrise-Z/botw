@@ -1,6 +1,5 @@
 #pragma once
 
-#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 
 namespace ksys::act {
@@ -29,11 +28,6 @@ sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
 /// The hit position is written to @a hit_pos when it is not null.
 bool checkNavMeshLineOfSightFromPos(sead::Vector3f* hit_pos, ksys::phys::NavMeshCharacter* nav_mesh,
                                     const sead::Vector3f& pos, f32 length, f32 angle);
-
-/// @return whether @a pos lies within the horizontal cone in front of @a mtx with the given
-/// half-angle.
-bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix34f& mtx,
-                                   f32 angle);
 
 /// Returns whether the current weather is rain, snow or a thunderstorm.
 /// @param include_snow whether snowing should count as bad weather too.

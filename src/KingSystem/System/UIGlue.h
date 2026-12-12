@@ -1,7 +1,5 @@
 #pragma once
 
-#include <basis/seadTypes.h>
-#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
 namespace ksys::ui {
@@ -11,10 +9,6 @@ int getItemValue(const sead::SafeString& name);
 void initRupeeCounter();
 bool isRupeeCounterActive();
 void applyScreenFade(float progress);
-
-/// Fills out @p name with the name of the dungeon that contains the position @p pos,
-/// if any. @p x is the search distance.
-void callFindDungeonNameForPosition(f32 x, sead::SafeString* name, const sead::Vector3f& pos);
 
 /// Returns the number of vacant slots in the player's item pouch.
 int checkVacancyItem();

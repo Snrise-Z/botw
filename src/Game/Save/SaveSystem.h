@@ -1,179 +1,22 @@
 #pragma once
 
 #include <heap/seadDisposer.h>
-#include <prim/seadDelegate.h>
-#include <prim/seadDelegateEventSlot.h>
-#include <prim/seadSafeString.h>
-#include <time/seadDateTime.h>
 
-#include "Game/UI/AlbumInfo.h"
-#include "KingSystem/GameData/gdtManager.h"
-#include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Utils/Types.h"
-#include "KingSystem/World/worldTimeMgr.h"
 
 namespace uking {
 
 class SaveSystem {
     SEAD_SINGLETON_DISPOSER(SaveSystem)
 
-public:
-    enum class State : u32 {
-        Idle = 0,
-        _2 = 2,
-        _a = 0xa,
-        _b = 0xb,
-        _d = 0xd,
-        _e = 0xe,
-        _f = 0xf,
-        _14 = 0x14,
-        _15 = 0x15,
-        _16 = 0x16,
-        _17 = 0x17,
-        _1a = 0x1a,
-        _1b = 0x1b,
-        _1c = 0x1c,
-        _1d = 0x1d,
-        _1e = 0x1e,
-        _23 = 0x23,
-        _24 = 0x24,
-        _26 = 0x26,
-        _28 = 0x28,
-        _6 = 6,
-        _7 = 7,
-    };
-
     SaveSystem();
     virtual ~SaveSystem();
 
+public:
     void calc();
 
 private:
-    struct SaveSlotInfo {
-        s32 mPictureIndices[0x30];           // 0x000
-        sead::FixedSafeString<256> mStr0c0;  // 0x0c0
-        sead::FixedSafeString<256> mStr1d8;  // 0x1d8
-        sead::DateTime mDateTime;            // 0x2f0
-        s32 mInfoNumber;                     // 0x2f8
-        s32 mSlotNumber;                     // 0x2fc
-        bool mIsValid;                       // 0x300
-        bool mIsAutoSave;                    // 0x301
-        bool mIsAmiiboItem;                  // 0x302
-        bool mIsGameClear;                   // 0x303
-        bool mIsHardMode;                    // 0x304
-        u8 _305;                             // 0x305
-        u8 _306[2];                          // 0x306
-    };
-    KSYS_CHECK_SIZE_NX150(SaveSlotInfo, 0x308);
-
-    void updateSaveSlotInfoOnSave(ksys::gdt::Manager::ResetEvent* event);
-    void callback(ksys::gdt::Manager::ResetEvent* event);
-    void finishLoadCb(ksys::gdt::Manager::ResetEvent* event);
-    void newDayCallback(const ksys::world::TimeMgr::NewDayEvent& event);
-    void gdmResetCallback(ksys::gdt::Manager::ResetEvent* event);
-    void gdmResetCallback2(ksys::gdt::Manager::ResetEvent* event);
-    void loadAlbumPictureIndicesForSlot(s32 slot);
-    void loadOptions(bool x);
-
-    u64 _28 = 0;                    // 0x028
-    s32 mSaveSlotNumber = 8;        // 0x030
-    u32 _34;                        // 0x034
-    u8 mFlags38 = 0;                // 0x038
-    u8 _39[3];                      // 0x039
-    State mState = State::Idle;     // 0x03c
-    SaveSlotInfo mSaveSlotInfo[8];  // 0x040
-    ui::AlbumInfo mAlbumInfo;       // 0x1880
-
-    bool mOptionsValid = false;                      // 0x197c
-    bool mBalloonTextOnOff = false;                  // 0x197d
-    u8 _197e;                                        // 0x197e
-    bool mCameraUpDownReverse = false;               // 0x197f
-    bool mCameraRLReverse = false;                   // 0x1980
-    bool mTextRubyOnOff = false;                     // 0x1981
-    bool mJumpButtonChange = false;                  // 0x1982
-    u8 _1983;                                        // 0x1983
-    s32 mStickSensitivity = 0;                       // 0x1984
-    bool mGyroOnOff = false;                         // 0x1988
-    bool mMiniMapDirection = false;                  // 0x1989
-    bool mAmiiboItemOnOff = false;                   // 0x198a
-    bool mMainScreenOnOff = false;                   // 0x198b
-    s32 mTextWindowChange = 1;                       // 0x198c
-    s32 mVoiceLanguage = 0;                          // 0x1990
-    s32 mPlayReportAllPlayTime = 0;                  // 0x1994
-    s32 mTrackBlockFileNumber = 0;                   // 0x1998
-    s32 mTrackBlockFileNumberHard = 0;               // 0x199c
-    s32 mOptionLatestAoCVerPlayed = 0;               // 0x19a0
-    bool mIsLastPlayHardMode = false;                // 0x19a4
-    u8 _19a5[3];                                     // 0x19a5
-    s32 mAudioChannelMono = 0;                       // 0x19a8
-    s32 mAudioChannelStereo = 0;                     // 0x19ac
-    s32 mAudioChannel5_1ch = 0;                      // 0x19b0
-    s32 mAudioChannelOther = 0;                      // 0x19b4
-    s32 mCtrlModeFree = 0;                           // 0x19b8
-    s32 mCtrlModeExt = 0;                            // 0x19bc
-    s32 mCtrlModeFullKey = 0;                        // 0x19c0
-    s32 mCtrlModeHandheld = 0;                       // 0x19c4
-    s32 mCtrlModeConsoleFree = 0;                    // 0x19c8
-    s32 mCtrlModeConsoleExt = 0;                     // 0x19cc
-    s32 mCtrlModeConsoleFullKey = 0;                 // 0x19d0
-    s32 mPlayTimeHandheld = 0;                       // 0x19d4
-    s32 mPlayTimeConsole = 0;                        // 0x19d8
-    s32 mNexLastUploadSaveDataTime = 0;              // 0x19dc
-    s32 mNexLastUploadTrackBlockTime = 0;            // 0x19e0
-    s32 mNexLastUploadTrackBlockHardIndex = -1;      // 0x19e4
-    s32 mNexLastUploadTrackBlockIndex = -1;          // 0x19e8
-    s32 mNexUniqueIDUpper = 0;                       // 0x19ec
-    s32 mNexUniqueIDLower = 0;                       // 0x19f0
-    bool mNexIsPosTrackUploadAvailableCache = true;  // 0x19f4
-    bool mNexIsSaveDataUploadAvailableCache = true;  // 0x19f5
-    u8 _19f6[2];                                     // 0x19f6
-    s32 mNexPosTrackUploadIntervalHoursCache = -1;   // 0x19f8
-    s32 mNexSaveDataUploadIntervalHoursCache = -1;   // 0x19fc
-
-    u64 _1a00 = 0;                       // 0x1a00
-    u64 _1a08 = 0;                       // 0x1a08
-    u32 _1a10 = 0;                       // 0x1a10
-    u32 _1a14 = 0;                       // 0x1a14
-    u64 _1a18 = 0;                       // 0x1a18
-    f32 mPlayTime = 0;                   // 0x1a20
-    u32 _1a24 = 0;                       // 0x1a24
-    f32 _1a28 = 0;                       // 0x1a28
-    s32 mPlayTimeSeconds = 0x708;        // 0x1a2c
-    u64 _1a30 = 0;                       // 0x1a30
-    u32 _1a38 = 0;                       // 0x1a38
-    u32 _1a3c = 0;                       // 0x1a3c
-    u8 _1a40 = 0;                        // 0x1a40
-    bool _1a41 = false;                  // 0x1a41
-    u8 _1a42 = 0;                        // 0x1a42
-    bool _1a43 = false;                  // 0x1a43
-    bool _1a44 = false;                  // 0x1a44
-    bool _1a45 = true;                   // 0x1a45
-    u8 _1a46[2];                         // 0x1a46
-    sead::DateTime mDateTime1a48;        // 0x1a48
-    u16 mFlags1a50 = 0;                  // 0x1a50
-    u8 _1a52[2];                         // 0x1a52
-    u32 _1a54 = 0;                       // 0x1a54
-    u8 _1a58[8];                         // 0x1a58
-    ksys::res::Handle mHandle;           // 0x1a60
-    sead::FixedSafeString<64> mStr1ab0;  // 0x1ab0
-
-    sead::DelegateEvent<ksys::gdt::Manager::ResetEvent*>::Slot mUpdateSaveSlotInfoSlot;  // 0x1b08
-    sead::DelegateEvent<ksys::gdt::Manager::ResetEvent*>::Slot mCallbackSlot;            // 0x1b78
-    sead::DelegateEvent<ksys::gdt::Manager::ResetEvent*>::Slot mFinishLoadSlot;          // 0x1be8
-
-    sead::DelegateR<SaveSystem, bool> mDelegate1c58;                               // 0x1c58
-    sead::DelegateR<SaveSystem, s32> mDelegate1c78;                                // 0x1c78
-    sead::Delegate2R<SaveSystem, bool, bool, bool> mDelegate1c98;                  // 0x1c98
-    sead::Delegate1<SaveSystem, f32> mDelegate1cb8;                                // 0x1cb8
-    sead::DelegateR<SaveSystem, const sead::SafeStringBase<char>&> mDelegate1cd8;  // 0x1cd8
-
-    sead::DelegateEvent<const ksys::world::TimeMgr::NewDayEvent&>::Slot mNewDaySlot;  // 0x1cf8
-    sead::DelegateEvent<ksys::gdt::Manager::ResetEvent*>::Slot mResetSlot;            // 0x1d68
-    sead::DelegateEvent<ksys::gdt::Manager::ResetEvent*>::Slot mResetSlot2;           // 0x1dd8
-    sead::DelegateR<SaveSystem, bool> mDelegate1e48;                                  // 0x1e48
-
-    sead::FixedSafeString<32> mStr1e68;  // 0x1e68
-    sead::FixedSafeString<64> mStr1ea0;  // 0x1ea0
+    u8 _28[0x1ed0];
 };
 KSYS_CHECK_SIZE_NX150(SaveSystem, 0x1ef8);
 

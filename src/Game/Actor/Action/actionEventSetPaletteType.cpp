@@ -1,5 +1,4 @@
 #include "Game/Actor/Action/actionEventSetPaletteType.h"
-#include "KingSystem/World/worldManager.h"
 
 namespace uking::action {
 
@@ -27,18 +26,7 @@ void EventSetPaletteType::loadParams_() {
 }
 
 void EventSetPaletteType::calc_() {
-    if (isFailed())
-        return;
-
-    auto* mgr = ksys::world::Manager::instance();
-    if (!mgr) {
-        setFailed();
-        mFlags.set(Flag::Changeable);
-        return;
-    }
-
-    auto* env = mgr->getEnvMgr();
-    env->setEventPaletteType(*mPaletteType_d, *mChangeFrame_d, *mEndFrame_d, *mSpeed_d);
+    ksys::act::ai::Action::calc_();
 }
 
 }  // namespace uking::action

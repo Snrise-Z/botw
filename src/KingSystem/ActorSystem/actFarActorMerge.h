@@ -1,8 +1,6 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <heap/seadHeap.h>
-#include <prim/seadSafeString.h>
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -11,10 +9,6 @@ namespace ksys::act {
 class FarActorMerge {
 public:
     FarActorMerge();
-    ~FarActorMerge();
-
-    void cleanup();
-    void stubbed(const sead::SafeString& map_type, sead::Heap* heap);
 
 private:
     bool _0;

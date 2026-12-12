@@ -23,7 +23,7 @@ public:
     ksys::res::Handle* mResHandle = nullptr;  // 0x08
     nn::ui2d::Material* mMaterial = nullptr;  // 0x10
     s32 mLoadState = 0;                       // 0x18
-    s32 mAppliedIndex = -1;                   // 0x1c
+    s8 mAppliedIndex = -1;                    // 0x1c
     sead::FixedSafeString<64> mPath;          // 0x20
 };
 KSYS_CHECK_SIZE_NX150(MapTileTextureHandle, 0x78);

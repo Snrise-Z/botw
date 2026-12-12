@@ -1,5 +1,4 @@
 #include "Game/Actor/Action/actionEventSuccessGet.h"
-#include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::action {
 
@@ -12,10 +11,5 @@ bool EventSuccessGet::init_(sead::Heap* heap) {
 }
 
 void EventSuccessGet::loadParams_() {}
-
-bool EventSuccessGet::oneShot_() {
-    getActor()->emitDeadUpLifeZeroAndSetRevival();
-    return true;
-}
 
 }  // namespace uking::action

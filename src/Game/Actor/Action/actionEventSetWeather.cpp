@@ -1,5 +1,4 @@
 #include "Game/Actor/Action/actionEventSetWeather.h"
-#include "KingSystem/World/worldManager.h"
 
 namespace uking::action {
 
@@ -24,8 +23,7 @@ void EventSetWeather::loadParams_() {
 }
 
 void EventSetWeather::calc_() {
-    ksys::world::Manager::instance()->setWeatherType(*mWeatherType_d, true, false, false);
-    setFinished();
+    ksys::act::ai::Action::calc_();
 }
 
 }  // namespace uking::action

@@ -13,7 +13,7 @@ class MapProperties {
 public:
     // getType must precede getMapType so the latter keeps its virtual table slot.
     virtual s32 getType() const = 0;
-    virtual bool getMapType(sead::BufferedSafeString& map_type) const = 0;
+    virtual bool getMapType(sead::FixedSafeString<32>& map_type) const = 0;
     virtual void getMapFileNameForPlayerPos(sead::BufferedSafeString& out) const = 0;
     virtual bool getMapFileName(sead::BufferedSafeString& out, s32 column, s32 row) const = 0;
     virtual void getMapSquareFromString(s32* column, s32* row, sead::SafeString& str) const = 0;

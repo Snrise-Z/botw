@@ -1,5 +1,4 @@
 #include "Game/Actor/Action/actionEventSetSkyPaletteType.h"
-#include "KingSystem/World/worldManager.h"
 
 namespace uking::action {
 
@@ -24,8 +23,7 @@ void EventSetSkyPaletteType::loadParams_() {
 }
 
 void EventSetSkyPaletteType::calc_() {
-    ksys::world::Manager::instance()->getSkyMgr()->setSkyPaletteType(*mSkyPalette_d);
-    setFinished();
+    ksys::act::ai::Action::calc_();
 }
 
 }  // namespace uking::action

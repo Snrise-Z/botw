@@ -1,5 +1,4 @@
 #include "Game/Actor/Action/actionEventSetYfogRatio.h"
-#include "KingSystem/World/worldManager.h"
 
 namespace uking::action {
 
@@ -24,19 +23,7 @@ void EventSetYfogRatio::loadParams_() {
 }
 
 void EventSetYfogRatio::calc_() {
-    if (isFailed())
-        return;
-
-    auto* mgr = ksys::world::Manager::instance();
-    if (!mgr) {
-        setFailed();
-        mFlags.set(Flag::Changeable);
-        return;
-    }
-
-    auto* env = mgr->getEnvMgr();
-    env->setYfogRatio(*mYfogRatio_d);
-    setFinished();
+    ksys::act::ai::Action::calc_();
 }
 
 }  // namespace uking::action
