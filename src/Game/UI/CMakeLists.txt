@@ -1,6 +1,7 @@
 target_sources(uking PRIVATE
   uiFadeProgress.cpp
   uiFadeProgress.h
+  uiDurationTimer.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
   uiMapArea.h
@@ -18,6 +19,9 @@ target_sources(uking PRIVATE
   uiSlideObjectList.h
   uiSlideObjectPage.h
   uiSlideObjectParams.h
+  uiScreenEx.h
+  uiScreenPickUp.cpp
+  uiScreenPickUp.h
   uiTipsMgr.cpp
   uiTipsMgr.h
   uiUtils.cpp
