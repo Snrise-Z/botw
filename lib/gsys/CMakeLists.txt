@@ -3,6 +3,7 @@ project(gsys CXX ASM)
 add_library(gsys OBJECT
   include/gsys/gsysApplicationPackageInfo.h
   include/gsys/gsysG3dResModelEx.h
+  include/gsys/gsysINamedObj.h
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedSpotLight.h
@@ -11,6 +12,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelAccessKey.h
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelResource.h
+  include/gsys/gsysModelRig.h
   include/gsys/gsysModelSceneConfig.h
   include/gsys/gsysIModelProcedural.h
   include/gsys/gsysIModelScenePassCallback.h
