@@ -10,6 +10,8 @@ target_sources(uking PRIVATE
   DrawMethodList.h
   FixedDrawMethodList.cpp
   FixedDrawMethodList.h
+  gfxFarModelCullMgr.cpp
+  gfxFarModelCullMgr.h
   gfxForestRenderer.cpp
   gfxForestRenderer.h
   gfxForestRendererFileEntry.h
