@@ -28,6 +28,18 @@ public:
 
     bool init(sead::Heap* heap);
 
+    bool isNoStop();
+    s32 getCalcTiming();
+
+    /// Registers this behavior in the given lists, updating its pending state.
+    void set(Behavior** behaviors, Behavior** dynamic_params_behaviors);
+    /// Unregisters this behavior from the given lists, updating its pending state.
+    void reset(Behavior** behaviors, Behavior** dynamic_params_behaviors);
+    /// Applies a pending leave and returns the next behavior in the list.
+    Behavior* leaveIfPending();
+    /// Applies a pending enter and returns the next behavior in the list.
+    Behavior* enterIfPending();
+
     virtual bool hasPreDeleteCb() { return false; }
     virtual bool hasUpdateForPreDeleteCb() { return false; }
     virtual bool init_(sead::Heap*) { return true; }
@@ -40,6 +52,8 @@ public:
     virtual void onPreDelete() {}
 
 protected:
+    friend class RootAi;
+
     Actor* mActor{};
     u16 mDefIdx{};
     u8 _12{};
