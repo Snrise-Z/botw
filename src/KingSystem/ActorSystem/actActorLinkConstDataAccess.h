@@ -148,4 +148,8 @@ inline bool acquireActor(BaseProcLink* link, ActorLinkConstDataAccess* accessor)
     });
 }
 
+/// Returns whether the linked actor is currently riding a mount.
+/// The body (at 0x7100d12e64) has not been decompiled yet; only its signature is known.
+bool isRidingActor(const ActorLinkConstDataAccess* accessor);
+
 }  // namespace ksys::act

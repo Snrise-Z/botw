@@ -11,6 +11,11 @@ public:
     explicit CameraEvent(const InitArg& arg);
 
 protected:
+    virtual void initEventImpl_();
+    virtual void enterEventImpl_();
+    virtual void calcEventImpl_();
+    virtual void leaveEventImpl_();
+    virtual void loadEventParamsImpl_();
 };
 
 }  // namespace uking::action
