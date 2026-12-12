@@ -19,6 +19,10 @@ public:
     NavMeshQueryRequestPool(HavokAI* havokAI, sead::Heap* heap);
     ~NavMeshQueryRequestPool();
 
+    bool submitQuery(NavMeshQueryRequest* request);
+    void destroyQuery(NavMeshQueryRequest* request);
+    void cancelQuery(NavMeshQueryRequest* request);
+
 private:
     HavokAI* mHavokAI;                               // 0x000
     sead::CriticalSection mCS1;                      // 0x008

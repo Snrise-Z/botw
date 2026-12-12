@@ -3,6 +3,7 @@ project(aal CXX ASM)
 add_library(aal OBJECT
   include/aal/Handle.h
   include/aal/IAssetInfoReadable.h
+  include/aal/TimedFader.h
   src/dummy.cpp
 )
 

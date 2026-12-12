@@ -28,11 +28,15 @@ target_sources(uking PRIVATE
   aiAiFactories.h
   aiQueryFactories.cpp
   aiQueryFactories.h
+  actAITreeVariableBase.h
   actActorFactory.cpp
   actActorFactory.h
   actActorUtil.h
   actDragon.cpp
   actDragon.h
+  actDragonChallengeMgr.cpp
+  actDragonChallengeMgr.h
+  actEnemy.h
   actLastBossMgr.cpp
   actLastBossMgr.h
   actNpcShopData.h
@@ -46,4 +50,6 @@ target_sources(uking PRIVATE
   actPlayerTrashCreateMgr.h
   actWeapon.cpp
   actWeapon.h
+  actWolfLink.cpp
+  actWolfLink.h
 )
