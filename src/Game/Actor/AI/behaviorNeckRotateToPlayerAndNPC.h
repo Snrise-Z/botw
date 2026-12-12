@@ -32,10 +32,10 @@ private:
     /// IsUseAwnSight parameter is set and the actor has a sight sensor.
     ksys::act::AwarenessSourcePool* getSourcePool(ksys::act::AwarenessInstance* awareness) const;
 
-    /* 0x28 */ const s32* mUpdateInterval{};
-    /* 0x30 */ const f32* mLimitDistance{};
-    /* 0x38 */ const f32* mLimitAngle{};
-    /* 0x40 */ const bool* mIsUseAwnSight{};
+    /* 0x28 */ const s32* mUpdateInterval_s{};
+    /* 0x30 */ const f32* mLimitDistance_s{};
+    /* 0x38 */ const f32* mLimitAngle_s{};
+    /* 0x40 */ const bool* mIsUseAwnSight_s{};
     /* 0x48 */ ksys::act::BaseProcLink mLink;
     /* 0x58 */ ksys::Timer mTimer;
 };

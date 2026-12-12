@@ -24,7 +24,7 @@ bool NeckRotateToPlayerAndNPC::init_(sead::Heap* heap) {
 
 ksys::act::AwarenessSourcePool*
 NeckRotateToPlayerAndNPC::getSourcePool(ksys::act::AwarenessInstance* awareness) const {
-    if (*mIsUseAwnSight) {
+    if (*mIsUseAwnSight_s) {
         if (auto* sensor = awareness->getSensor(0))
             return &sensor->getSourcePool();
     }
@@ -40,7 +40,7 @@ void NeckRotateToPlayerAndNPC::findPlayerOrNpcInViewCone() {
         return;
     }
 
-    const f32 limit_distance = *mLimitDistance;
+    const f32 limit_distance = *mLimitDistance_s;
 
     const s32 num_sources = getSourcePool(awareness)->getNumSources();
     if (num_sources < 1) {
@@ -69,7 +69,7 @@ void NeckRotateToPlayerAndNPC::findPlayerOrNpcInViewCone() {
         sead::Vector3f dir = accessor.getActorMtx().getTranslation() - actor_pos;
         dir.normalize();
 
-        if (dir.dot(mActor->getMtx().getBase(2)) >= sead::Mathf::cos(*mLimitAngle)) {
+        if (dir.dot(mActor->getMtx().getBase(2)) >= sead::Mathf::cos(*mLimitAngle_s)) {
             mLink = source->getTargetLink();
             return;
         }
@@ -78,18 +78,18 @@ void NeckRotateToPlayerAndNPC::findPlayerOrNpcInViewCone() {
     mLink.reset();
 }
 
+// NON_MATCHING: clang writes the timer's value and previous-value fields in the opposite order;
+// the stored values are identical.
 void NeckRotateToPlayerAndNPC::enter() {
     findPlayerOrNpcInViewCone();
-    mTimer.value = static_cast<f32>(*mUpdateInterval);
-    mTimer.previous_value = mTimer.value;
-    mTimer.rate = -1.0f;
+    mTimer.reset(static_cast<f32>(*mUpdateInterval_s));
 }
 
 void NeckRotateToPlayerAndNPC::calc() {
     mTimer.update();
     if (mTimer.value <= sead::Mathf::epsilon()) {
         findPlayerOrNpcInViewCone();
-        mTimer.reset(static_cast<f32>(*mUpdateInterval));
+        mTimer.reset(static_cast<f32>(*mUpdateInterval_s));
     }
 
     if (mLink.hasProc()) {
@@ -106,10 +106,10 @@ void NeckRotateToPlayerAndNPC::leave() {
 }
 
 void NeckRotateToPlayerAndNPC::loadParams() {
-    getS32(&mUpdateInterval, "UpdateInterval");
-    getF32(&mLimitDistance, "LimitDistance");
-    getF32(&mLimitAngle, "LimitAngle");
-    getBool(&mIsUseAwnSight, "IsUseAwnSight");
+    getS32(&mUpdateInterval_s, "UpdateInterval");
+    getF32(&mLimitDistance_s, "LimitDistance");
+    getF32(&mLimitAngle_s, "LimitAngle");
+    getBool(&mIsUseAwnSight_s, "IsUseAwnSight");
 }
 
 }  // namespace uking::behavior
