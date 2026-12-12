@@ -2,19 +2,13 @@
 #include <evfl/Query.h>
 #include "Game/Actor/Player/actPlayerBase.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/Actor/Query/querySunazarashiInfo.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/Map/mapObject.h"
 
 namespace uking::query {
 
 namespace {
-
-// Per-type names of the sand seals ("sunazarashi") that may be ridden. The table is embedded at
-// a fixed offset in a larger file-local static, hence the leading padding.
-struct SunazarashiInfo {
-    u8 _0[0x148];
-    sead::SafeString names[3];
-};
 
 SunazarashiInfo sSunazarashiInfo = {
     {},
