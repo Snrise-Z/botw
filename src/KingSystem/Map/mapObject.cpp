@@ -1,5 +1,6 @@
 #include "KingSystem/Map/mapObject.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/GameData/gdtManager.h"
@@ -47,7 +48,7 @@ void Object::free() {
         mFlags0.set(Flag0::_8);
 
     if (mLinkData)
-        mLinkData->field_57 = 0;
+        mLinkData->_57 = 0;
 }
 
 // NON_MATCHING
@@ -453,6 +454,27 @@ bool Object::shouldSkipSpawn() const {
 
 bool Object::checkTraverseFlags() const {
     return mFlags0.isOn(Flag0::_500400);
+}
+
+bool Object::shouldSkipSpawn_(bool x) const {
+    if (getActorData().mFlags.isOnBit(ActorData::Flag::RevivalEnable)) {
+        bool value = false;
+        gdt::Manager::instance()->getBool(mRevivalGameDataFlagHash, &value, true);
+        if (value)
+            return true;
+    }
+
+    if (!x || getActorData().mFlags.isOnBit(ActorData::Flag::NoCreateForStackLink)) {
+        if (mFlags0.isOn(Flag0::_40000000))
+            return true;
+    }
+
+    auto* self = const_cast<Object*>(this);
+    if (act::shouldSkipSpawnFairy(self))
+        return true;
+    if (act::shouldSkipSpawnGodForestActor(self))
+        return true;
+    return act::shouldSkipSpawnWhenRaining(self);
 }
 
 // NON_MATCHING
