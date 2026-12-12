@@ -74,7 +74,7 @@ bool Manager::sub_7100FD78F8() {
     u32 data_count = 0;
 
     for (int i = 0; i < size; ++i) {
-        data_count += mQuests[i]->_148;
+        data_count += mQuests[i]->mNumPhotoTargets;
     }
 
     if (data_count == 0)
@@ -83,7 +83,7 @@ bool Manager::sub_7100FD78F8() {
         return false;
 
     for (int i = 0; i < size; ++i) {
-        s32 num2 = mQuests[i]->_148;
+        s32 num2 = mQuests[i]->mNumPhotoTargets;
         for (int j = 0; j < num2; ++j) {
             ActorData* data = mQuests[i]->sub_7100FDA5F8(j);
             if (data != nullptr) {
