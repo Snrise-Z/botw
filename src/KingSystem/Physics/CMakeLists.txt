@@ -1,17 +1,13 @@
 target_sources(uking PRIVATE
     CharacterController/physCharacterController.h
-
     Cloth/physClothParam.cpp
     Cloth/physClothParam.h
     Cloth/physClothResource.cpp
     Cloth/physClothResource.h
-
     Constraint/physConstraint.cpp
     Constraint/physConstraint.h
-
     NavMesh/physNavMeshQueryRequestPool.cpp
     NavMesh/physNavMeshQueryRequestPool.h
-
     Ragdoll/physRagdollConfig.cpp
     Ragdoll/physRagdollConfig.h
     Ragdoll/physRagdollController.cpp
@@ -28,14 +24,12 @@ target_sources(uking PRIVATE
     Ragdoll/physRagdollResource.h
     Ragdoll/physRagdollRigidBody.cpp
     Ragdoll/physRagdollRigidBody.h
-
     Rig/physBoneAccessor.cpp
     Rig/physBoneAccessor.h
     Rig/physModelBoneAccessor.cpp
     Rig/physModelBoneAccessor.h
     Rig/physSkeletonMapper.cpp
     Rig/physSkeletonMapper.h
-
     RigidBody/physEdgeRigidBodyParam.cpp
     RigidBody/physEdgeRigidBodyParam.h
     RigidBody/physMotionAccessor.cpp
@@ -83,7 +77,6 @@ target_sources(uking PRIVATE
     RigidBody/physRigidBodySetParam.h
     RigidBody/physRigidBodySphere.cpp
     RigidBody/physRigidBodySphere.h
-
     RigidBody/Shape/physBoxShape.cpp
     RigidBody/Shape/physBoxShape.h
     RigidBody/Shape/physBoxWaterShape.cpp
@@ -105,20 +98,16 @@ target_sources(uking PRIVATE
     RigidBody/Shape/physShapeParamObj.h
     RigidBody/Shape/physSphereShape.cpp
     RigidBody/Shape/physSphereShape.h
-
     RigidBody/TeraMesh/physTeraMeshRigidBody.cpp
     RigidBody/TeraMesh/physTeraMeshRigidBody.h
     RigidBody/TeraMesh/physTeraMeshRigidBodyResource.cpp
     RigidBody/TeraMesh/physTeraMeshRigidBodyResource.h
-
     RigidBody/TerrainHeightField/physTerrainHeightFieldRigidBody.h
-
     SupportBone/physSupportBoneParam.cpp
     SupportBone/physSupportBoneParam.h
     SupportBone/physSupportBoneResource.cpp
     SupportBone/physSupportBoneResource.h
     SupportBone/physSupportBoneResourceMainBone.cpp
-
     System/physCharacterControllerParam.cpp
     System/physCharacterControllerParam.h
     System/physClosestPointQuery.cpp
@@ -187,11 +176,12 @@ target_sources(uking PRIVATE
     System/physSystem.h
     System/physSystemData.cpp
     System/physSystemData.h
+    System/physSystemNodePool.h
     System/physUserTag.cpp
     System/physUserTag.h
     System/physUtil.cpp
     System/physUtil.h
-
+    System/physWorld.h
     physConversions.h
     physDefines.cpp
     physDefines.h
