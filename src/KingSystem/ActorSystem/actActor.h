@@ -117,6 +117,7 @@ public:
         InstEvent = 0x8,
         _20 = 0x20,
         NoDistanceCheck = 0x80,
+        _2000 = 0x2000,
         _8000 = 0x8000,
         Alive = 0x4000000,
     };
