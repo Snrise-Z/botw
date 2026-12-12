@@ -2,30 +2,61 @@
 
 #include <devenv/seadGameConfig.h>
 #include <prim/seadSafeString.h>
+#include "KingSystem/Utils/Types.h"
 
 namespace ksys {
 
 class GameConfig : public sead::GameConfig {
 public:
     GameConfig();
+    virtual ~GameConfig();
 
     static GameConfig* getInstance() { return sInstancePtr; }
 
-    // The engine base (sead::GameConfig) is not fully modelled yet, so the rest of
-    // the leading region stays opaque. The size expression keeps _3dd at 0x3dd.
-    char _0[0x3dc - sizeof(sead::GameConfig)];
-    bool _3dc;
-    bool _3dd;
-    char _3de[0x3b];
-    bool _419;
-    sead::SafeString mPatrolFeatures;
+    struct FileWriteCallback {
+        virtual ~FileWriteCallback();
+        virtual void save();
 
-    // The remaining members are not decompiled yet; the padding keeps GameConfig's true 0x680-byte
-    // size so that derived classes keep their correct layout.
-    u8 _430[0x680 - 0x430];
+        void* mBuffer = nullptr;  // 0x8
+    };
+    KSYS_CHECK_SIZE_NX150(FileWriteCallback, 0x10);
+
+    // sead::GameConfig has more members than are modelled in its header.
+    u8 _28[0x180 - sizeof(sead::GameConfig)];  // 0x28
+
+    FileWriteCallback mFileWriteCallback;        // 0x180
+    bool _190 = false;                           // 0x190
+    sead::FixedSafeString<256> _198;             // 0x198
+    bool _2b0 = false;                           // 0x2b0
+    bool _2b1 = false;                           // 0x2b1
+    bool _2b2 = false;                           // 0x2b2
+    bool _2b3 = false;                           // 0x2b3
+    bool _2b4 = false;                           // 0x2b4
+    bool _2b5 = false;                           // 0x2b5
+    bool _2b6 = true;                            // 0x2b6
+    bool _2b7 = false;                           // 0x2b7
+    sead::FixedSafeString<256> _2b8;             // 0x2b8
+    bool _3d0 = false;                           // 0x3d0
+    bool _3d1 = true;                            // 0x3d1
+    s32 _3d4 = -1;                               // 0x3d4
+    bool _3d8 = false;                           // 0x3d8
+    bool _3d9 = false;                           // 0x3d9
+    bool _3da = false;                           // 0x3da
+    bool _3db = false;                           // 0x3db
+    bool _3dc = false;                           // 0x3dc
+    bool _3dd = false;                           // 0x3dd
+    sead::FixedSafeString<32> _3e0;              // 0x3e0
+    bool _418 = false;                           // 0x418
+    bool _419 = false;                           // 0x419
+    sead::FixedSafeString<256> mPatrolFeatures;  // 0x420
+    sead::FixedSafeString<256> _538;             // 0x538
+    sead::FixedSafeString<16> _650;              // 0x650
+    bool _678 = false;                           // 0x678
+    bool _679 = false;                           // 0x679
 
 private:
     static GameConfig* sInstancePtr;
 };
+KSYS_CHECK_SIZE_NX150(GameConfig, 0x680);
 
 }  // namespace ksys
