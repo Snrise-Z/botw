@@ -5,6 +5,8 @@ target_sources(uking PRIVATE
   uiLowPrioThreadMgr.h
   uiPauseMenuDataMgr.cpp
   uiPauseMenuDataMgr.h
+  uiTipsMgr.cpp
+  uiTipsMgr.h
   uiUtils.cpp
   uiUtils.h
 )

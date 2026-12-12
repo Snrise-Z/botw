@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::action {
 
@@ -30,6 +31,10 @@ protected:
     sead::SafeString mCreateActorName_s{};
     // map_unit_param at offset 0x50
     const int* mAddAtkPower_m{};
+
+    // the linked pillar actor that this action manages
+    ksys::act::BaseProcLink mProcLink;  // 0x58
 };
+KSYS_CHECK_SIZE_NX150(CreateGanonChemicalPillar, 0x68);
 
 }  // namespace uking::action

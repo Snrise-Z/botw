@@ -1297,6 +1297,7 @@ target_sources(uking PRIVATE
   aiMessageReceiveCheckBasic.h
   aiMessageReceiveCheckEveryFrame.cpp
   aiMessageReceiveCheckEveryFrame.h
+  aiMessageReceiverBallOperateMaybe.h
   aiMetalObjectBuried.cpp
   aiMetalObjectBuried.h
   aiMetalObjectFixed.cpp
@@ -2255,6 +2256,7 @@ target_sources(uking PRIVATE
   aiUnderWaterDepthSelect.h
   aiUrbosasFuryDamageSelector.cpp
   aiUrbosasFuryDamageSelector.h
+  aiUtil.h
   aiVacuumedBombDamageSelect.cpp
   aiVacuumedBombDamageSelect.h
   aiVacuumEnemyRoot.cpp
