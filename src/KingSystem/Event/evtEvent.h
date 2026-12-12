@@ -92,7 +92,7 @@ private:
         s32 mCount = 0;              // 0x10
         s32 _pad = 0;                // 0x14
 
-        void unlink() {
+        ~EventList() {
             mPrev->mNext = mNext;
             mNext->mPrev = mPrev;
             mPrev = this;

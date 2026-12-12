@@ -51,12 +51,6 @@ Event::~Event() {
     if (mFlags.isOn(Flag::_400000000000))
         act::Awareness::instance()->setEventActive(false);
 
-    mHandle.~Handle();
-
-    mList3.unlink();
-    mList2.unlink();
-    mList1.unlink();
-
     // Reset the metadata pack's entry count.
     reinterpret_cast<u32*>(reinterpret_cast<u8*>(&mMetaDataPack) + 0x18)[0] = 0;
 }
@@ -82,7 +76,8 @@ void Event::initActors() {
 // NON_MATCHING: the original compares mEventType against the movie event type twice; the
 // compiler folds the two identical comparisons into one.
 bool Event::isEventTypeNotMovieWithNoPath() const {
-    return mEventType != 3;
+    const s32 event_type = mEventType;
+    return event_type != 3 && event_type != 3;
 }
 
 bool Event::calc() {
@@ -120,8 +115,6 @@ void Event::initEventAndReport(bool update_active_event) {
     mFlags.set(Flag::_20000000000);
 }
 
-// NON_MATCHING: the compiler assigns the local Builder and the temporary nothrow object different
-// stack slots than the original, so the frame-relative offsets differ.
 void Event::init() {
     mActorManager->reset();
     m11();
