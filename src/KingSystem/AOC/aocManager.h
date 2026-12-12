@@ -31,6 +31,7 @@ public:
     void init(sead::Heap* heap);
 
     u32 getVersion() const { return mVersion; }
+    const sead::SafeString& getVersionString() const { return mVersionFile.string; }
 
     /// @return Whether the Master Trials DLC is supported.
     bool hasAoc2() const { return mVersion >= 0x200; }

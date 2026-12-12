@@ -1,5 +1,7 @@
 target_sources(uking PRIVATE
     actPlayerLink.h
+    actPreActorPool.cpp
+    actPreActorPool.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
     AS/ASList.h
