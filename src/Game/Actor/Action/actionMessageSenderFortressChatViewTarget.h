@@ -6,15 +6,23 @@
 
 namespace ksys {
 class MessageTransceiverBase;
-}
+namespace act {
+class BaseProc;
+}  // namespace act
+}  // namespace ksys
 
 namespace uking::action {
 
 /// Sends a message that makes the linked actor look at the chat partner during a fortress chat.
 class MessageSenderFortressChatViewTarget : public act::MessageSender {
 public:
-    explicit MessageSenderFortressChatViewTarget(ksys::MessageTransceiverBase* transceiver)
-        : act::MessageSender(transceiver, cMessageType) {}
+    explicit MessageSenderFortressChatViewTarget(ksys::MessageTransceiverBase* transceiver,
+                                                 ksys::act::BaseProc* actor)
+        : act::MessageSender(transceiver, cMessageType) {
+        mProcLink.mLock.lock();
+        mProcLink.mLink.acquire(actor, false);
+        mProcLink.mLock.unlock();
+    }
     ~MessageSenderFortressChatViewTarget() override;
 
     void* getUserData() override { return &mProcLink; }
