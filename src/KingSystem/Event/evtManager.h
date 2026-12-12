@@ -16,6 +16,7 @@ namespace ksys::evt {
 
 class Event;
 class Metadata;
+class ActorFactory;
 
 /// Builds the event name and the event flow path for the active event.
 void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* event_name,
@@ -47,6 +48,8 @@ public:
 
     sead::Heap* getEventHeap() const { return mEventHeap; }
 
+    ActorFactory* getActorFactory() const { return mActorFactory; }
+
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
 
     uking::act::ICamera* getCamera() const { return mCamera; }
@@ -59,6 +62,8 @@ private:
     bool mCameraSuspended = false;           // 0x1d118
     u8 _1d119[0x1d180 - 0x1d119];            // 0x1d119
     sead::Heap* mEventHeap;                  // 0x1d180
+    u8 _1d188[0x1d2c8 - 0x1d188];            // 0x1d188
+    ActorFactory* mActorFactory = nullptr;   // 0x1d2c8
 };
 
 }  // namespace ksys::evt

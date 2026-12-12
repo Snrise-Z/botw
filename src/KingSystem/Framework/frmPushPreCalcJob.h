@@ -7,6 +7,7 @@ namespace ksys::frm {
 
 class PushPreCalcJob : public sead::Job {
 public:
+    explicit PushPreCalcJob(act::JobType type) : mJobType(type) {}
     ~PushPreCalcJob() override;
     void invoke() override;
 
