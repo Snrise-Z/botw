@@ -48,6 +48,9 @@ public:
 
     Event* getActiveEvent() const;
     bool hasActiveEvent() const;
+    // TODO: guessed name for the auto-named EventMgr::__auto4 (0x7100db19dc); decompilers should
+    // pick the canonical name.
+    bool isRunning() const;
 
     /// Writes the name of the active event flow and its entry point, if any.
     bool getActiveEventName(const char** name, const char** entry_point, act::Actor* actor);
