@@ -163,6 +163,8 @@ public:
     ActorMessageTransceiver& getMessageTransceiver() { return mMsgTransceiver; }
     void sendMessage(const MesTransceiverId& dest, const MessageType& type, void* user_data,
                      bool ack);
+    bool sendMessageMaybe(const MesTransceiverId& dest, const MessageType& type, void* user_data,
+                          bool ack);
 
     f32 getDeleteDistance() const {
         return sead::Mathf::sqrt(sead::Mathf::clampMin(mDeleteDistanceSq, 0.0f));
@@ -322,6 +324,8 @@ public:
     void emitBasicSigOn();
     void emitBasicSigOff();
     bool checkBasicSig() const;
+
+    void xlinkEventOn(s32 event, bool x, bool y);
 
     void nullsub_4649();  // Some kind of logging which has been excluded from the build?
 

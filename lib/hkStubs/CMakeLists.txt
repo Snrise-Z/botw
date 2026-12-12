@@ -1,6 +1,9 @@
 project(hkStubs CXX ASM)
 
 add_library(hkStubs OBJECT
+  Havok/AI/World/hkaiWorld.h
+  Havok/AI/World/hkaiWorldListener.h
+
   Havok/Animation/Animation/Animation/hkaAnimation.h
   Havok/Animation/Animation/Animation/hkaAnimationBinding.h
   Havok/Animation/Animation/Animation/hkaAnnotationTrack.h
