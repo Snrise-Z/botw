@@ -1,18 +1,28 @@
 #include "KingSystem/Resource/resResourceMgrTask.h"
+#include <filedevice/seadFileDeviceMgr.h>
 #include <framework/seadHeapPolicies.h>
 #include <framework/seadTaskID.h>
+#include <heap/seadExpHeap.h>
+#include <mc/seadCoreInfo.h>
 #include <resource/seadResourceMgr.h>
 #include <resource/seadSZSDecompressor.h>
+#include <thread/seadDelegateThread.h>
 #include <thread/seadThreadUtil.h>
+#include "KingSystem/Framework/frmRootTaskParam.h"
 #include "KingSystem/Framework/frmWorkerSupportThreadMgr.h"
 #include "KingSystem/Resource/resCache.h"
 #include "KingSystem/Resource/resCompactedHeap.h"
 #include "KingSystem/Resource/resEntryFactory.h"
 #include "KingSystem/Resource/resMemoryTask.h"
+#include "KingSystem/Resource/resModelResourceEntryPool.h"
+#include "KingSystem/Resource/resOffsetReadFileDevice.h"
+#include "KingSystem/Resource/resResourceBinder.h"
 #include "KingSystem/Resource/resSystem.h"
 #include "KingSystem/Resource/resTextureHandleList.h"
 #include "KingSystem/Resource/resTextureHandleMgr.h"
+#include "KingSystem/Resource/resUnitCallback.h"
 #include "KingSystem/System/OverlayArenaSystem.h"
+#include "KingSystem/Utils/HeapUtil.h"
 #include "KingSystem/Utils/SafeDelete.h"
 #include "KingSystem/Utils/Thread/GameTaskThread.h"
 #include "KingSystem/Utils/Thread/TaskMgr.h"
@@ -96,6 +106,290 @@ ResourceMgrTask::~ResourceMgrTask() {
     util::safeDelete(mEntryFactoryBase);
 
     mResSystemHeap->destroy();
+}
+
+// sead::TaskBase::adjustHeapAll() is missing from the sead headers in this repository. It is
+// declared here under its mangled name (C linkage, so the name is not mangled again) and is called
+// with the task as its implicit first argument.
+extern "C" void _ZN4sead8TaskBase13adjustHeapAllEv(sead::TaskBase* self);
+
+// NON_MATCHING: the register allocation and the instruction scheduling differ throughout (many
+// values are held in different registers and the arena and heap setup is interleaved differently),
+// and two calls differ: the resource extension lists are sorted with sead::PtrArrayImpl::sort while
+// the original calls its own sead::PtrArray_SafeString::sort instantiation (same algorithm, the
+// symbol differs because our sead's ObjArray::sort is not implemented as a SafeString-specific
+// template). The control flow and the exact sequence of calls are identical.
+void ResourceMgrTask::prepare() {
+    stubbedLogFunction();
+
+    auto* param = sead::DynamicCast<frm::RootTaskParam>(mParameter);
+    if (!param) {
+        stubbedLogFunction();
+        _ZN4sead8TaskBase13adjustHeapAllEv(this);
+        return;
+    }
+
+    mFlags.change(Flag::_800, param->_9);
+    mMip0HeapSize = param->constant_d;
+
+    {
+        OverlayArena::InitArg arg;
+        arg.set_flag_8 = true;
+        arg.size = param->constant_b;
+        arg.min_free_percentage = 5.0f;
+        arg.heap = mHeapArray.getPrimaryHeap();
+        arg.name = "ForResourceS";
+        mArenaForResourceS.init(arg);
+    }
+
+    {
+        OverlayArena::InitArg arg;
+        arg.set_flag_8 = true;
+        arg.size = param->constant_a;
+        arg.min_free_percentage = 5.0f;
+        arg.heap = mHeapArray.getPrimaryHeap();
+        arg.name = "ForResourceL";
+        mArenaForResourceL.init(arg);
+    }
+
+    if (OverlayArenaSystem::instance()->getArena())
+        insertOverlayArena(OverlayArenaSystem::instance()->getArena());
+    if (OverlayArenaSystem::instance()->getTeraSzsWorkArena())
+        insertOverlayArena(OverlayArenaSystem::instance()->getTeraSzsWorkArena());
+    if (OverlayArenaSystem::instance()->getAudioArena())
+        insertOverlayArena(OverlayArenaSystem::instance()->getAudioArena());
+    if (OverlayArenaSystem::instance()->getUnknownArena())
+        insertOverlayArena(OverlayArenaSystem::instance()->getUnknownArena());
+
+    stubbedLogFunction();
+    stubbedLogFunction();
+    stubbedLogFunction();
+    stubbedLogFunction();
+
+    mResSystemHeap =
+        sead::ExpHeap::tryCreate(0, "res::System", mHeapArray.getPrimaryHeap(), 8,
+                                 sead::Heap::HeapDirection::cHeapDirection_Forward, false);
+
+    mThreadIds.clear();
+    for (s32 i = 0; i < param->thread_ids.size(); ++i)
+        mThreadIds.pushBack(*param->thread_ids[i]);
+
+    mExtensions1.allocBuffer(param->res_extensions2.size(), mResSystemHeap);
+    for (s32 i = 0; i < param->res_extensions2.size(); ++i)
+        mExtensions1.pushBack(param->res_extensions2[i]);
+    mExtensions1.sort();
+
+    _9c08d0 = param->_dc;
+
+    mExtensions2.allocBuffer(param->res_extensions1.size(), mResSystemHeap);
+    for (s32 i = 0; i < param->res_extensions1.size(); ++i)
+        mExtensions2.pushBack(param->res_extensions1[i]);
+    mExtensions2.sort();
+
+    mResourceLoadingThread = makeResourceLoadingThread(mResSystemHeap, param->_c0);
+    mResourceLoadingThread->setAffinity(sead::CoreIdMask(sead::CoreId::cSub2));
+    {
+        TaskThread::InitArg arg{};
+        arg.num_lanes = 3;
+        arg.heap = mResSystemHeap;
+        mResourceLoadingThread->init(arg);
+    }
+    mResourceLoadingThread->start();
+
+    mResourceControlThread = new (mResSystemHeap) GameTaskThread(
+        "Resource Control", mResSystemHeap, sead::ThreadUtil::ConvertPrioritySeadToPlatform(20),
+        sead::MessageQueue::BlockType::Blocking, 0x7fffffff, 0x14000, 32);
+    {
+        TaskThread::InitArg arg{};
+        arg.num_lanes = 7;
+        arg.heap = mResSystemHeap;
+        mResourceControlThread->init(arg);
+    }
+    mResourceControlThread->setAffinity(sead::CoreIdMask(sead::CoreId::cSub1));
+    mResourceControlThread->start();
+
+    mResourceMemoryThread = new (mResSystemHeap) GameTaskThread(
+        "Resource Memory", mResSystemHeap, sead::ThreadUtil::ConvertPrioritySeadToPlatform(20),
+        sead::MessageQueue::BlockType::Blocking, 0x7fffffff, 0x14000, 32);
+    {
+        TaskThread::InitArg arg{};
+        arg.num_lanes = 11;
+        arg.batch_size = 1;
+        arg.heap = mResSystemHeap;
+        mResourceMemoryThread->init(arg);
+    }
+    mResourceMemoryThread->setAffinity(sead::CoreIdMask(sead::CoreId::cSub1));
+    mResourceMemoryThread->start();
+
+    mMovableMemoryThread = new (mResSystemHeap) GameTaskThread(
+        "MovableMemory", mResSystemHeap, sead::ThreadUtil::ConvertPrioritySeadToPlatform(20),
+        sead::MessageQueue::BlockType::Blocking, 0x7fffffff, 0xa000, 32);
+    {
+        TaskThread::InitArg arg{};
+        arg.num_lanes = 9;
+        arg.batch_size = 1;
+        arg.heap = mResSystemHeap;
+        mMovableMemoryThread->init(arg);
+    }
+    mMovableMemoryThread->setAffinity(sead::CoreIdMask(sead::CoreId::cSub1));
+    mMovableMemoryThread->start();
+
+    if (!mUnitPool.init())
+        return;
+
+    mResourceControlTaskMgr = new (mResSystemHeap) TaskMgr(mResSystemHeap);
+    mResourceControlTaskMgr->initAndCheckType<ControlTask>(1000, mResSystemHeap);
+
+    mResourceMemoryTaskMgr = new (mResSystemHeap) TaskMgr(mResSystemHeap);
+    mResourceMemoryTaskMgr->initAndCheckType<MemoryTask>(10, mResSystemHeap);
+
+    mControlTask = new (mResSystemHeap) ControlTask(mResSystemHeap);
+    mControlTask->setDelegate(TaskDelegateSetter());
+
+    mTask1 = new (mResSystemHeap) Task(mResSystemHeap);
+    mTask1->setDelegate(TaskDelegateSetter(&mCalcFn));
+
+    mTask2 = new (mResSystemHeap) Task(mResSystemHeap);
+    mTask2->setDelegate(TaskDelegateSetter());
+
+    mTask3 = new (mResSystemHeap) Task(mResSystemHeap);
+    mTask3->setDelegate(TaskDelegateSetter());
+
+    mUnitInitLoadFn.fn.setFunction(&ResourceBinder::callReadFilePathAndMakeHeapAndMaybePrepareLoad);
+    mUnitInitLoadFn.cb.setFunction(&triggerPrepareLoadInvokerOnLoadingThread);
+    mUnitPrepareLoadFn.setFunction(&ResourceBinder::callPrepareLoad);
+    mUnitAdjustHeapFn.setFunction(&callHeapAdjust);
+    mUnitUnloadForSyncFn.fn.setFunction(&ResourceBinder::callE);
+    mUnitUnloadForSyncFn.cb.setFunction(&memory::unload);
+    mUnitUnloadFn.fn.setFunction(&ResourceBinder::callUnload);
+    mUnitUnloadFn.cb.setFunction(&memory::clearCacheAndDeleteUnitAndUnload);
+    mUnitClearCacheForSyncFn.fn.setFunction(&ResourceBinder::callClearCacheForSync);
+    mUnitClearCacheForSyncFn.cb.setFunction(&memory::clearCache);
+    mUnitClearCacheFn.fn.setFunction(&ResourceBinder::callClearCacheUnloadDestroyDev);
+    mUnitClearCacheFn.cb.setFunction(&callUnitClearCache2);
+    mUnitDeleteFn.setFunction(&ResourceBinder::callDeleteUnit);
+
+    mClearAllCachesFn.bind(this, &ResourceMgrTask::clearAllCachesInvoker);
+    mClearCachesFn.bind(this, &ResourceMgrTask::doClearCaches);
+    mDefragAllMemoryMgrFn.bind(this, &ResourceMgrTask::defragMemory_readResDataInLargeBuf);
+    mLoadFn.bind(this, &ResourceMgrTask::doLoadOnThread);
+    mLoadCb.bind(this, &ResourceMgrTask::callCacheLoad2);
+    mLoadTaskRemoveCb.bind(this, &ResourceMgrTask::loadTaskRemoveCb);
+    mCalcFn.bind(this, &ResourceMgrTask::calc_);
+    mCalcArenaHeapSizeFn.bind(this, &ResourceMgrTask::calculateOverlayArenaHeapSizeStuff);
+
+    s32 num_caches = param->res_extensions2.size();
+    if (num_caches == 0)
+        num_caches = 1;
+    mCaches.allocBuffer(num_caches, mResSystemHeap);
+    for (s32 i = 0; i < num_caches; ++i) {
+        auto* cache = new (mResSystemHeap) Cache();
+        cache->init();
+        mCaches[i] = cache;
+    }
+
+    mEntryFactoryBase = new (mResSystemHeap) EntryFactory<Resource>();
+
+    {
+        auto lock = sead::makeScopedLock(mFactoryCS);
+        mDefaultEntryFactory =
+            static_cast<EntryFactoryBase*>(sead::ResourceMgr::instance()->findFactory(""));
+    }
+
+    mSeadMainFileDevice = sead::FileDeviceMgr::instance()->getMainFileDevice();
+    mOffsetReadFileDevice = new (mResSystemHeap) OffsetReadFileDevice(mResSystemHeap);
+    sead::FileDeviceMgr::instance()->mount(mOffsetReadFileDevice, "OffsetRead");
+    mOffsetReadBuf = new (mResSystemHeap, 0x20) u8[0x10];
+    mResSystemHeap->adjust();
+    stubbedLogFunction();
+
+    mCompactedHeapMainSeadHeap =
+        sead::ExpHeap::create(0, "CompactedHeap(Main)", mHeapArray.getPrimaryHeap(), 8,
+                              sead::Heap::HeapDirection::cHeapDirection_Forward, false);
+    mCompactedHeapMainBuffer = new (mCompactedHeapMainSeadHeap, 8) u8[0x5dd0 + param->constant_c];
+    mCompactedHeapMain =
+        CompactedHeap::create("Main", mCompactedHeapMainBuffer, 0x5dd0 + param->constant_c, 0x1e);
+    mCompactedHeapMainBuffer2 = new (mCompactedHeapMainSeadHeap, 8) u8[0x1e01000];
+    mCompactedHeapMain->setBuffer(mCompactedHeapMainBuffer2, 0x1e00000);
+    mCompactedHeapMainSeadHeap->adjust();
+
+    sead::Heap* const movable_heap = OverlayArenaSystem::instance()->getMovableMemoryHeap();
+    mCompactedHeapMip0Buffer = new (movable_heap, 8) u8[mMip0HeapSize - 0x2000];
+    mCompactedHeapMip0 =
+        CompactedHeap::create("Mip0", mCompactedHeapMip0Buffer, mMip0HeapSize - 0x2000, 0x1e);
+    stubbedLogFunction();
+
+    mCounter.setData(CounterBase::Data(mCompactedHeapMip0));
+    mCounter.setFlag();
+    movable_heap->adjust();
+
+    mCompactionThreadFn =
+        sead::Delegate2<ResourceMgrTask, sead::Thread*, sead::MessageQueue::Element>(
+            this, &ResourceMgrTask::compactionThreadFunc);
+    mCompactionThread = new (mHeapArray.getPrimaryHeap()) sead::DelegateThread(
+        "res::Compaction", mCompactionThreadFn.getDelegate(), mHeapArray.getPrimaryHeap(),
+        sead::ThreadUtil::ConvertPrioritySeadToPlatform(20),
+        sead::MessageQueue::BlockType::Blocking, 0x7fffffff, 0x4000, 32);
+    mCompactionThread->setAffinity(sead::CoreIdMask(sead::CoreId::cSub1));
+    mCompactionThread->start();
+    mCompactionThread->sendMessage(1, sead::MessageQueue::BlockType::NonBlocking);
+
+    mTexHandleMgr = new (mHeapArray.getPrimaryHeap()) TextureHandleMgr();
+    {
+        TextureHandleMgr::InitArg arg;
+        arg.heap = mHeapArray.getPrimaryHeap();
+        arg.compacted_heap = mCompactedHeapMain;
+        arg.counter = &mCounter;
+        arg.movable_memory_thread = mMovableMemoryThread;
+        arg.capacity = 5000;
+        arg.root_data1 = param->_10;
+        arg.root_data2 = param->_18;
+        arg.instance_ptr_clearer = &mInstancePtrClearer;
+        if (!mTexHandleMgr->init(arg))
+            stubbedLogFunction();
+    }
+
+    mTexHandleList =
+        new (mHeapArray.getPrimaryHeap()) TextureHandleList(mHeapArray.getPrimaryHeap());
+    {
+        TextureHandleList::InitArg arg;
+        arg.heap = mHeapArray.getPrimaryHeap();
+        if (!mTexHandleList->init(arg))
+            stubbedLogFunction();
+    }
+
+    {
+        ResourceInfoContainer::InitArg arg;
+        arg.heap = mHeapArray.getPrimaryHeap();
+        if (!mResourceInfoContainer.loadResourceSizeTable(arg))
+            stubbedLogFunction();
+    }
+
+    {
+        ModelResourceEntryPool::InitArg arg{1500, mHeapArray.getPrimaryHeap()};
+        initModelResourceEntryPool(arg);
+    }
+    mHeapArray.getPrimaryHeap()->adjust();
+
+    if (util::getDebugHeap()) {
+        mTask.setDelegate(TaskDelegateSetter());
+        mTickTime.setNow();
+    }
+
+    stubbedLogFunction();
+    stubbedLogFunction();
+    stubbedLogFunction();
+    stubbedLogFunction();
+    stubbedLogFunction();
+    stubbedLogFunction();
+    stubbedLogFunction();
+    stubbedLogFunction();
+    stubbedLogFunction();
+    stubbedLogFunction();
+    stubbedLogFunction();
+    stubbedLogFunction();
+    stubbedLogFunction();
+    util::getDebugHeap();
 }
 
 void ResourceMgrTask::insertOverlayArena(OverlayArena* arena) {
