@@ -18,12 +18,12 @@ OverlayArena::~OverlayArena() {
     destroy();
 }
 
-// NON_MATCHING: instruction scheduling; the original interleaves the debug logging calls with the
-// children list setup and the loop body, which shifts the block layout.
+// NON_MATCHING: codegen only; the original interleaves the debug logging calls with the children
+// list setup and loads the use-list count sign-extended, which shifts the block layout.
 void OverlayArena::destroy() {
     res::stubbedLogFunction();
 
-    if ((mHeap && mHeap->getUseList().size() != 0) || mUnits.size() >= 1) {
+    if ((mHeap && util::getUseListSize(mHeap) != 0) || mUnits.size() >= 1) {
         res::stubbedLogFunction();
         res::stubbedLogFunction();
         res::stubbedLogFunction();
@@ -33,7 +33,7 @@ void OverlayArena::destroy() {
 
         sead::FormatFixedSafeString<128> str(
             "↓↓↓\nUseListサイズ    = %d個\n  内訳( 子ヒープ = %d個, unit = %d個 )\n↑↑↑\n\n",
-            mHeap->getUseList().size(), mHeap->mChildren.size(), mUnits.size());
+            util::getUseListSize(mHeap), mHeap->mChildren.size(), mUnits.size());
     }
 
     if (mFlags.isOn(Flag::_8) && mHeap)
