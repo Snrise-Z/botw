@@ -6,6 +6,7 @@
 #include <heap/seadExpHeap.h>
 #include <heap/seadHeap.h>
 #include <prim/seadSafeString.h>
+#include "KingSystem/Terrain/teraNodeGroup.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -26,23 +27,6 @@ class ApertureMapsCollector {
 };
 
 class NodeGroupData;
-
-// An entry in a Scene's node group buffer. The actual node group object lives
-// elsewhere and is pointed to by mData.
-class NodeGroup {
-public:
-    NodeGroupData* mData;  // 0x0
-
-private:
-    u8 _8[0x88];
-};
-KSYS_CHECK_SIZE_NX150(NodeGroup, 0x90);
-
-class NodeGroupData {
-public:
-    // Releases the meshes managed by this node group.
-    void release(Scene* scene, u32 flags);
-};
 
 class Core {
 public:
