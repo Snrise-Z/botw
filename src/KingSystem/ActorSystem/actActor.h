@@ -103,6 +103,7 @@ public:
     };
 
     enum class ActorFlag {
+        _a = 0xa,
         _18 = 0x18,
         _25 = 0x25,
         _29 = 0x29,
@@ -115,6 +116,7 @@ public:
         InstEvent = 0x8,
         _20 = 0x20,
         NoDistanceCheck = 0x80,
+        _8000 = 0x8000,
         Alive = 0x4000000,
     };
 
@@ -161,6 +163,7 @@ public:
 
     void clearFlag(ActorFlag flag);
     bool checkFlag(ActorFlag flag) const;
+    bool isAlive() const;
     void setFlag(ActorFlag flag);
     void setFlag(ActorFlag flag, bool on);
     bool deleteEx(DeleteType type, DeleteReason reason, bool* ok = nullptr);
@@ -291,6 +294,9 @@ public:
 
     sead::Atomic<bool>& get68f() { return _68f; }
     float get6f0() const { return _6f0; }
+
+    /// The object created by Actor::makeField598. Its type is not decompiled yet.
+    void* getField598() const { return _598; }
 
     void emitBasicSigOn();
     void emitBasicSigOff();

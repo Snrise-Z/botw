@@ -1,6 +1,10 @@
 #pragma once
 
+#include <math/seadVector.h>
+#include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -17,6 +21,10 @@ public:
 
 protected:
     void calc_() override;
+
+    virtual void updateCreateActor();
+    virtual void getCreateBasePos(sead::Vector3f* pos);
+    virtual bool isCreateFinished();
 
     // static_param at offset 0x20
     const int* mCreateBasePosNum_s{};
@@ -38,6 +46,19 @@ protected:
     const sead::Vector3f* mCreateRandArea_s{};
     // static_param at offset 0x70
     const sead::Vector3f* mProhibitedCreateArea_s{};
+
+    // handles for the actors that are being created
+    ksys::act::BaseProcHandle mHandle1;  // 0x78
+    ksys::act::BaseProcHandle mHandle2;  // 0x88
+    ksys::act::BaseProcHandle mHandle3;  // 0x98
+
+    ksys::Timer mIntervalTimer;   // 0xa8
+    ksys::Timer mContinueTimer;   // 0xb4
+    ksys::Timer mAfterWaitTimer;  // 0xc0
+    ksys::Timer mCreateTimer;     // 0xcc
+    f32 mCreateInterval{};        // 0xd8
+    s32 mCreateCount{};           // 0xdc
 };
+KSYS_CHECK_SIZE_NX150(CreateActorInAreaBasic, 0xe0);
 
 }  // namespace uking::action

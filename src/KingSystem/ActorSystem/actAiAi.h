@@ -54,7 +54,6 @@ protected:
     u16 mNewChildIdx = InvalidIdx;
     sead::Buffer<ActionBase*> mChildren;
 
-private:
     bool initChildren_(s32 num_children, const char** names, sead::Buffer<u16>& indices,
                        sead::Heap* heap);
 };
