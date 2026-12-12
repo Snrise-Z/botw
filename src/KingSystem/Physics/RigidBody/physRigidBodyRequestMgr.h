@@ -117,7 +117,7 @@ private:
     static constexpr int MaxNumImpulseEntries = 0x100;
 
     sead::SafeArray<util::LockFreeQueue<RigidBody>, NumRigidBodyBuffers> mRigidBodies1;
-    util::LockFreeQueue<Constraint> _38;
+    util::LockFreeQueue<Constraint> mConstraints;
     util::LockFreeQueue<Unk1> _50;
     /// Rigid bodies that are out of bounds.
     sead::SafeArray<util::LockFreeQueue<RigidBody>, NumRigidBodyBuffers> mOobRigidBodies;

@@ -84006,7 +84006,7 @@ Address,Quality,Size,Name
 0x0000007100fa83ac,U,000560,phys::RigidBodyRequestMgr::x_13
 0x0000007100fa85dc,U,001548,
 0x0000007100fa8be8,O,000072,_ZN4ksys4phys19RigidBodyRequestMgr6Config23isLinearVelocityTooHighERKN4sead7Vector3IfEE
-0x0000007100fa8c30,U,000004,j_ksys::phys::RigidBodyRequestMgr::x_11
+0x0000007100fa8c30,U,000004,j_ksys::phys::RigidBodyRequestMgr::onWaterContact
 0x0000007100fa8c34,U,000008,
 0x0000007100fa8c3c,U,000008,
 0x0000007100fa8c44,U,000004,j__ZdlPv_999

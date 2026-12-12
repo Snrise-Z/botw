@@ -10,7 +10,8 @@ namespace ksys::phys {
 
 static RigidBodyRequestMgr::Config sRigidBodyRequestMgrConfig;
 static bool sEnableLinearVelocityChecks;
-static bool sWaterEnabled = true;
+// External linkage so the load is not constant-folded to true.
+KSYS_VISIBILITY_HIDDEN bool sWaterEnabled = true;
 
 RigidBodyRequestMgr::RigidBodyRequestMgr() = default;
 
@@ -20,7 +21,7 @@ RigidBodyRequestMgr::~RigidBodyRequestMgr() {
         mOobRigidBodies[i].freeBuffer();
     }
 
-    _38.freeBuffer();
+    mConstraints.freeBuffer();
     _50.freeBuffer();
     mImpulseEntries.freeBuffer();
     _b0.freeBuffer();
@@ -51,7 +52,7 @@ void RigidBodyRequestMgr::init(sead::Heap* heap) {
         mOobRigidBodies[i].alloc(0x100, heap);
     }
 
-    _38.alloc(0x800, heap);
+    mConstraints.alloc(0x800, heap);
     _50.alloc(0x800, heap);
     mImpulseEntries.alloc(0x100, heap);
     _b0.alloc(0x100, heap);
@@ -139,11 +140,11 @@ void RigidBodyRequestMgr::removeEntityFromWorld(ContactLayerType type, hkpEntity
 }
 
 bool RigidBodyRequestMgr::pushConstraint(Constraint* constraint) {
-    return _38.push(constraint);
+    return mConstraints.push(constraint);
 }
 
 void RigidBodyRequestMgr::removeConstraint(Constraint* constraint) {
-    _38.erase(constraint);
+    mConstraints.erase(constraint);
 }
 
 // NON_MATCHING: a body index of zero is materialised with a wider move than in the original.
@@ -166,7 +167,7 @@ void RigidBodyRequestMgr::removeRigidBody(ContactLayerType type, RigidBody* body
         [body](ImpulseEntry* entry) { return entry->body_a == body || entry->body_b == body; });
 
     if (body->mFlags.isOn(RigidBody::Flag::_800000)) {
-        _38.eraseIf([body](Constraint* constraint) {
+        mConstraints.eraseIf([body](Constraint* constraint) {
             if (!constraint->hasBody())
                 return false;
 
@@ -224,8 +225,9 @@ bool RigidBodyRequestMgr::deregisterMotionAccessor(MotionAccessor* accessor) {
     return true;
 }
 
-// NON_MATCHING: the original compiler spills the extracted material to the stack around the
-// MaterialMask destructor call; clang keeps it in a callee-saved register instead.
+// NON_MATCHING: the material extracted for the EntityWater check is spilled to the stack around
+// the MaterialMask destructor call in the original, while clang keeps it in a register; the
+// resulting code is otherwise identical.
 bool RigidBodyRequestMgr::onWaterContact(const LayerContactPointInfo::ContactEvent& event) {
     if (!sWaterEnabled)
         return false;
