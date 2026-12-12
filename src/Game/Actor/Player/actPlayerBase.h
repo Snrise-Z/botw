@@ -309,6 +309,8 @@ public:
     f32 mMaxStamina;  // 0x186c
 };
 
+u32 getDeathReason(PlayerBase* player);
+
 /// Returns whether the actor acquired by @a accessor is in the given element state.
 bool checkActorElementState(const ksys::act::ActorLinkConstDataAccess& accessor, s32 element_state);
 
