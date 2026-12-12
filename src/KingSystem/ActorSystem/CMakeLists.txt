@@ -12,6 +12,11 @@ target_sources(uking PRIVATE
     AS/asAnimSequence.h
     AS/ASList.h
     AS/ASList.cpp
+    AS/asElement.h
+    AS/asIntSelector.cpp
+    AS/asIntSelector.h
+    AS/asSelector.h
+    AS/asSelectorBase.h
     AS/asSequence.h
     Attention/actAttCheck.h
     Attention/actAttClient.cpp
