@@ -10,6 +10,8 @@ ModelResource::ModelResource() {
 
 ModelResource::~ModelResource() = default;
 
+ModelResource::TextureListener::~TextureListener() = default;
+
 /// Whether models should use the second texture archive layout.
 static bool sUseTex2 = true;
 

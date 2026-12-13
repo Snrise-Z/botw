@@ -32,6 +32,12 @@ public:
     class TextureListener : public TextureHandleListener {
     public:
         explicit TextureListener(ModelResource* owner) : _18(owner) {}
+        ~TextureListener() override;
+
+        // XXX: Not decompiled yet; declared so that the vtable layout matches the original.
+        virtual void m2_();
+        virtual void m3_();
+        virtual void m4_();
 
     private:
         ModelResource* _18;  // 0x18
@@ -45,9 +51,10 @@ public:
     ModelResource();
     ~ModelResource() override;
 
-    // XXX: Not decompiled yet; declared so that the vtable layout matches the original.
-    virtual void m9_();
-    virtual void m10_();
+    // Overrides of gsys::IModelShaderCallback slots 2 and 3; the original bodies are not decompiled
+    // yet.
+    void setShaderVariationKey() override;
+    void m3_() override;
 
     gsys::ModelResource* getGsysModelResource() const { return mGsysModelResource; }
 
