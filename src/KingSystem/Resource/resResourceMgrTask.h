@@ -150,6 +150,9 @@ public:
                          const ILoadRequest& source_request);
 
     EntryFactoryBase* getFactoryForPath(const sead::SafeString& path) const;
+    EntryFactoryBase* getFactoryForExtensionAndFallBackToResBase(const sead::SafeString& path);
+    void setSomePropertiesOnArgForLoad(LoadRequest* out, const sead::SafeString& path,
+                                       const ILoadRequest& request);
 
     bool isFlag4Set() const;
 

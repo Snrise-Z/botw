@@ -1,4 +1,5 @@
 #include "KingSystem/Resource/resResourceMgrTask.h"
+#include <cstring>
 #include <filedevice/seadFileDeviceMgr.h>
 #include <framework/seadHeapPolicies.h>
 #include <framework/seadTaskID.h>
@@ -6,9 +7,11 @@
 #include <heap/seadHeapMgr.h>
 #include <math/seadMathCalcCommon.h>
 #include <mc/seadCoreInfo.h>
+#include <resource/seadArchiveRes.h>
 #include <resource/seadResourceMgr.h>
 #include <resource/seadSZSDecompressor.h>
 #include <thread/seadDelegateThread.h>
+#include <thread/seadThread.h>
 #include <thread/seadThreadUtil.h>
 #include "KingSystem/Framework/frmRootTaskParam.h"
 #include "KingSystem/Framework/frmWorkerSupportThreadMgr.h"
@@ -16,6 +19,7 @@
 #include "KingSystem/Resource/resCache.h"
 #include "KingSystem/Resource/resCompactedHeap.h"
 #include "KingSystem/Resource/resEntryFactory.h"
+#include "KingSystem/Resource/resFilePathContainer.h"
 #include "KingSystem/Resource/resMemoryTask.h"
 #include "KingSystem/Resource/resModelResourceEntryPool.h"
 #include "KingSystem/Resource/resOffsetReadFileDevice.h"
@@ -47,6 +51,10 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(ClearCachesTaskData, 0x20);
 }  // namespace
+
+/// Extracts the file name from a path into `out` and returns whether an extension was found.
+/// Not decompiled yet; the symbol is known (stringPathManipulationStuff).
+bool stringPathManipulationStuff(sead::BufferedSafeString& out, const sead::StringBuilder& path);
 
 void ResourceMgrTask::setInstance(ResourceMgrTask* task) {
     if (!sInstance) {
@@ -715,6 +723,217 @@ bool ResourceMgrTask::calc_(void*) {
 bool ResourceMgrTask::callSystemCalc_(void* userdata) {
     systemCalc_();
     return true;
+}
+
+// NON_MATCHING: codegen only. The substring scan that advances to the next '.' is written with
+// SafeString::include and is unrolled differently by the compiler, and the discarded
+// extension-separator lookup is scheduled before the branch; every call and the control flow are
+// identical.
+EntryFactoryBase*
+ResourceMgrTask::getFactoryForExtensionAndFallBackToResBase(const sead::SafeString& path) {
+    sead::FixedSafeString<256> filename;
+    sead::FixedStringBuilder<256> builder;
+    builder.copy(path.cstr());
+    const bool has_extension = stringPathManipulationStuff(filename, builder);
+    filename.findIndex(" ");
+    if (!has_extension) {
+        stubbedLogFunction();
+        return mEntryFactoryBase;
+    }
+
+    auto lock = sead::makeScopedLock(mFactoryCS);
+
+    const sead::SafeString delimiters = ".";
+    const s32 len = filename.calcLength();
+    EntryFactoryBase* factory;
+    s32 offset = 0;
+    const s32 end = len + 1;
+    do {
+        factory = static_cast<EntryFactoryBase*>(
+            sead::ResourceMgr::instance()->findFactory(filename.getPart(offset)));
+        if (factory != mDefaultEntryFactory)
+            break;
+
+        s32 dot = offset;
+        while (dot < len && !delimiters.include(filename.at(dot)))
+            ++dot;
+        offset = dot + 1;
+    } while (offset != end);
+
+    if (factory == mDefaultEntryFactory)
+        factory = mEntryFactoryBase;
+
+    return factory;
+}
+
+// NON_MATCHING: codegen only. The register allocator arranges the archive pack fallback check as
+// nested branches instead of a single combined test, and the current-initializer-thread search is
+// a different (equivalent) pointer loop; every call and the control flow are identical.
+void ResourceMgrTask::setSomePropertiesOnArgForLoad(LoadRequest* out, const sead::SafeString& path,
+                                                    const ILoadRequest& request) {
+    bool is_simple_request = false;
+    if (const auto* load_req = sead::DynamicCast<const LoadRequest>(&request)) {
+        static_cast<ILoadRequest&>(*out) = *load_req;
+        memcpy(&out->_20, &load_req->_20, 0x50);
+        out->mPath = load_req->mPath;
+    } else if (const auto* simple = sead::DynamicCast<const SimpleLoadRequest>(&request)) {
+        out->_8 = simple->_8;
+        out->_68 = simple->_30;
+        out->mRequester = simple->mRequester;
+        out->mPath = simple->mPath;
+        out->mLaneId = simple->mLaneId;
+        is_simple_request = true;
+    } else if (const auto* packed = sead::DynamicCast<const SimplePackedLoadRequest>(&request)) {
+        out->_8 = packed->_8;
+        out->_68 = packed->_30;
+        out->mRequester = packed->mRequester;
+        out->mLaneId = 2;
+        out->mEntryFactory = mEntryFactoryBase;
+        is_simple_request = true;
+    }
+
+    out->mPath = out->mPath.isEmpty() ? path : out->mPath;
+
+    if (!out->mEntryFactory)
+        out->mEntryFactory = getFactoryForExtensionAndFallBackToResBase(out->mPath);
+
+    if (!is_simple_request && mPackHandle) {
+        if (!out->mPackHandle) {
+            if (!out->mAocFileDevice) {
+                if (!mFlags.isOn(Flag::_4))
+                    out->mPackHandle = mPackHandle;
+                else
+                    stubbedLogFunction();
+            }
+        }
+    }
+
+    if (out->mPackHandle) {
+        bool failed;
+        if (out->_60)
+            failed = static_cast<FilePathContainer*>(out->_60)->x_2(out->mPath);
+        else
+            failed = returnFalse3(out->mPath);
+
+        if (failed) {
+            stubbedLogFunction();
+            out->mPackHandle = nullptr;
+        }
+    }
+
+    if (out->mLoadDataAlignment == 0) {
+        if (auto* factory = sead::DynamicCast<EntryFactoryBase>(out->mEntryFactory))
+            out->mLoadDataAlignment = factory->getLoadDataAlignment();
+        else
+            out->mLoadDataAlignment = 8;
+    }
+
+    bool is_init_thread = false;
+    if (mActorCreateInitializerThreads) {
+        const auto* thread = sead::ThreadMgr::instance()->getCurrentThread();
+        if (mActorCreateInitializerThreads->indexOf(static_cast<const TaskThread*>(thread)) >= 0)
+            is_init_thread = mFlags.isOn(Flag::_8);
+    }
+    out->_28 = out->_28 && is_init_thread;
+}
+
+// NON_MATCHING: codegen only. The local strings and the temporary extension builder are laid out at
+// different stack slots and the pack lookup moves a few independent loads across branches; every
+// call and the control flow are identical.
+Handle::Status ResourceMgrTask::requestLoad(Handle* handle, const sead::SafeString& path,
+                                            const ILoadRequest& request) {
+    LoadRequest load_req;
+    setSomePropertiesOnArgForLoad(&load_req, path, request);
+
+    if (load_req.mPackHandle) {
+        sead::SafeString new_path;
+        sead::FixedStringBuilder<0x81> builder;
+        if (load_req.mLoadCompressed) {
+            builder.copy(load_req.mPath.cstr());
+            addSExtensionPrefix(builder);
+            new_path = builder;
+        } else {
+            new_path = load_req.mPath;
+        }
+
+        auto* pack_res =
+            static_cast<sead::ArchiveRes*>(load_req.mPackHandle->getResourceUnchecked());
+        if (!pack_res->getFile(new_path) && !pack_res->getFile(load_req.mPath)) {
+            if (!load_req.mCanFallBackToNonArchiveLoad) {
+                handle->setStatusForResourceMgr_(Handle::Status::_1);
+                handle->parseResource(static_cast<Context*>(load_req._68));
+                return Handle::Status::_1;
+            }
+
+            stubbedLogFunction();
+            if (mPackHandle) {
+                stubbedLogFunction();
+                sead::FormatFixedSafeString<256> message(
+                    "\u2193\u2193\u2193\n\u30d5\u30a1\u30a4\u30eb\u540d : %s\n\u2191\u2191\u2191\n",
+                    load_req.mPath.cstr());
+            }
+            load_req.mPackHandle = nullptr;
+        }
+    }
+
+    const bool is_simple = sead::DynamicCast<const SimpleLoadRequest>(&request) != nullptr;
+    ResourceUnit* pack_unit = nullptr;
+    if (const auto* packed = sead::DynamicCast<const SimplePackedLoadRequest>(&request))
+        pack_unit = packed->mPack->getUnit();
+
+    ControlTaskRequest req;
+    req.mHasHandle = load_req._8;
+    req.mSynchronous = false;
+    req.mLaneId = load_req.mLaneId;
+    req.mThread = mResourceControlThread;
+    req.mDelegate = &mLoadFn;
+    req.mRemoveCallback = &mLoadTaskRemoveCb;
+    req.mPostRunCallback = &mLoadCb;
+    req.mName = "Load";
+    req.mHasResLoadReq = is_simple;
+    req.mPackResUnit = pack_unit;
+    req.mResHandle = handle;
+    req.mResPath = load_req.mPath;
+    req.mResLoadReq = load_req;
+
+    TaskMgrRequest mgr_request;
+    mgr_request.request = &req;
+    mgr_request.handle = &handle->getTaskHandle();
+    mResourceControlTaskMgr->submitRequest(mgr_request);
+
+    if (res::returnFalse())
+        stubbedLogFunction();
+
+    return Handle::Status::_7;
+}
+
+// NON_MATCHING: codegen only. The backward scan for the extension and the equivalent conditional
+// extension pointer are selected with a different comparison; every call and the control flow are
+// identical.
+void ResourceMgrTask::addSExtensionPrefix(sead::StringBuilder& builder) const {
+    const s32 len = builder.getLength();
+    if (len < 1)
+        return;
+
+    const char* const buffer = builder.cstr();
+
+    s32 dot = len - 1;
+    while (dot >= 0 && buffer[dot] != '.')
+        --dot;
+
+    const s32 pos = dot + 1;
+    if (pos == 0)
+        return;
+
+    sead::FixedStringBuilder<32> extension;
+    extension.copy(len > pos ? buffer + pos : buffer);
+
+    const sead::SafeStringBase<char> ext = extension;
+    if (mExtensions2.binarySearch(&ext) < 0)
+        return;
+
+    builder.copyAtWithTerminate(pos, "s", 1);
+    builder.copyAtWithTerminate(pos + 1, extension.cstr(), extension.getLength());
 }
 
 bool ResourceMgrTask::dropSFromExtensionIfNeeded(const sead::SafeString& path,
