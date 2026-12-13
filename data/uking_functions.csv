@@ -74473,7 +74473,7 @@ Address,Quality,Size,Name
 0x0000007100d539e4,U,000660,ksys::map::PlacementActors::threadFn_x2_a
 0x0000007100d53c78,O,000016,_ZN4ksys3map15PlacementActors11freeObjectsEv
 0x0000007100d53c88,U,000144,ksys::map::PlacementActors::reinitActorDataEntryForTreeBuild
-0x0000007100d53d18,U,014236,ksys::map::PlacementActors::initActorDataEntry
+0x0000007100d53d18,M,014236,_ZN4ksys3map15PlacementActors18initActorDataEntryEPNS0_9ActorDataEPKc
 0x0000007100d574b4,U,000420,ksys::map::PlacementActors::findOrInsertActorData
 0x0000007100d57658,O,000548,_ZN4ksys3map20getActorTraverseDistERKN4sead14SafeStringBaseIcEEf
 0x0000007100d5787c,O,000032,_ZN4ksys3map27getActorTraverseDistPlus100ERKN4sead14SafeStringBaseIcEEf
