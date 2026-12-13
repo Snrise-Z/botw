@@ -92,7 +92,7 @@ void loadForestRendererFile(sead::Heap* heap, const sead::SafeString& mubin_path
 // NON_MATCHING: the generated instruction sequence is identical, but this build allocates
 // temporary values to different registers and stack slots than the original, and the original
 // contains a redundant copy of the last loop body.
-PlacementMapMgr::PlacementMapMgr(MapProperties* map_props, sead::Heap* heap, PlacementActors* pa,
+PlacementMapMgr::PlacementMapMgr(sead::Heap* heap, MapProperties* map_props, PlacementActors* pa,
                                  Placement18* p18) {
     mMapProps = map_props;
     _ca = false;
