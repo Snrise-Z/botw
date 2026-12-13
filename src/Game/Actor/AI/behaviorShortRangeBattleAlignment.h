@@ -10,7 +10,6 @@ class ShortRangeBattleAlignment : public ksys::act::ai::Behavior {
 public:
     explicit ShortRangeBattleAlignment(const InitArg& arg);
 
-    bool init_(sead::Heap* heap) override;
     void enter() override;
     void calc() override;
     void leave() override;

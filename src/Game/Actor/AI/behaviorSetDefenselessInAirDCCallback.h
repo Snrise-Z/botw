@@ -10,11 +10,7 @@ class SetDefenselessInAirDCCallback : public SetDefenselessDCCallback {
 public:
     explicit SetDefenselessInAirDCCallback(const InitArg& arg);
 
-    bool init_(sead::Heap* heap) override;
-    void enter() override;
     void calc() override;
-    void leave() override;
-    void loadParams() override;
 };
 KSYS_CHECK_SIZE_NX150(SetDefenselessInAirDCCallback, 0x58);
 

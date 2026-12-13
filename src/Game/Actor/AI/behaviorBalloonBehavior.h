@@ -10,7 +10,6 @@ class BalloonBehavior : public ksys::act::ai::Behavior {
 public:
     explicit BalloonBehavior(const InitArg& arg);
 
-    bool init_(sead::Heap* heap) override;
     void enter() override;
     void calc() override;
     void leave() override;
