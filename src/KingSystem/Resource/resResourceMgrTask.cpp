@@ -137,12 +137,12 @@ void ResourceMgrTask::prepare() {
     }
 
     mFlags.change(Flag::_800, param->_9);
-    mMip0HeapSize = param->constant_d;
+    mMip0HeapSize = param->mip0_heap_size;
 
     {
         OverlayArena::InitArg arg;
         arg.set_flag_8 = true;
-        arg.size = param->constant_b;
+        arg.size = param->resource_arena_size_s;
         arg.min_free_percentage = 5.0f;
         arg.heap = mHeapArray.getPrimaryHeap();
         arg.name = "ForResourceS";
@@ -152,7 +152,7 @@ void ResourceMgrTask::prepare() {
     {
         OverlayArena::InitArg arg;
         arg.set_flag_8 = true;
-        arg.size = param->constant_a;
+        arg.size = param->resource_arena_size_l;
         arg.min_free_percentage = 5.0f;
         arg.heap = mHeapArray.getPrimaryHeap();
         arg.name = "ForResourceL";
@@ -193,7 +193,7 @@ void ResourceMgrTask::prepare() {
         mExtensions2.pushBack(param->res_extensions1[i]);
     mExtensions2.sort();
 
-    mResourceLoadingThread = makeResourceLoadingThread(mResSystemHeap, param->_c0);
+    mResourceLoadingThread = makeResourceLoadingThread(mResSystemHeap, param->use_game_task_thread);
     mResourceLoadingThread->setAffinity(sead::CoreIdMask(sead::CoreId::cSub2));
     {
         TaskThread::InitArg arg{};
@@ -313,9 +313,10 @@ void ResourceMgrTask::prepare() {
     mCompactedHeapMainSeadHeap =
         sead::ExpHeap::create(0, "CompactedHeap(Main)", mHeapArray.getPrimaryHeap(), 8,
                               sead::Heap::HeapDirection::cHeapDirection_Forward, false);
-    mCompactedHeapMainBuffer = new (mCompactedHeapMainSeadHeap, 8) u8[0x5dd0 + param->constant_c];
-    mCompactedHeapMain =
-        CompactedHeap::create("Main", mCompactedHeapMainBuffer, 0x5dd0 + param->constant_c, 0x1e);
+    mCompactedHeapMainBuffer =
+        new (mCompactedHeapMainSeadHeap, 8) u8[0x5dd0 + param->main_heap_size_extra];
+    mCompactedHeapMain = CompactedHeap::create("Main", mCompactedHeapMainBuffer,
+                                               0x5dd0 + param->main_heap_size_extra, 0x1e);
     mCompactedHeapMainBuffer2 = new (mCompactedHeapMainSeadHeap, 8) u8[0x1e01000];
     mCompactedHeapMain->setBuffer(mCompactedHeapMainBuffer2, 0x1e00000);
     mCompactedHeapMainSeadHeap->adjust();
@@ -349,8 +350,8 @@ void ResourceMgrTask::prepare() {
         arg.counter = &mCounter;
         arg.movable_memory_thread = mMovableMemoryThread;
         arg.capacity = 5000;
-        arg.root_data1 = param->_10;
-        arg.root_data2 = param->_18;
+        arg.root_data1 = param->root_data1;
+        arg.root_data2 = param->root_data2;
         arg.instance_ptr_clearer = &mInstancePtrClearer;
         if (!mTexHandleMgr->init(arg))
             stubbedLogFunction();
@@ -1196,7 +1197,7 @@ sead::DirectResource* ResourceMgrTask::load(const DirectLoadArg& arg) {
 
     ResourceUnit::InitArg init_arg;
     init_arg.set_flag_4 = dropped_s;
-    init_arg.load_req_field_26 = load_req._26;
+    init_arg.defer_unload = load_req.mDeferUnload;
     init_arg.load_req_field_28 = load_req._28;
     init_arg.heap = arg.heap;
     init_arg.load_req = &load_req;

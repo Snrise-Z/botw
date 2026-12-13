@@ -10,7 +10,7 @@ namespace ksys::chm {
 class EnvInfo : public sead::hostio::Node {
 public:
     EnvInfo();
-    virtual ~EnvInfo() = default;
+    virtual ~EnvInfo();
 
 private:
     u32 mFlags = 0;                                  // 0x08

@@ -9,5 +9,6 @@ target_sources(uking PRIVATE
   AutoPlacementMgr.h
   MapStaticLoadMgr.cpp
   MapStaticLoadMgr.h
+  RoadNpcRestStationMgr.cpp
   RoadNpcRestStationMgr.h
 )

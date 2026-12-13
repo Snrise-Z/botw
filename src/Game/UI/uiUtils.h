@@ -175,4 +175,14 @@ bool rupeeScreenAppear(s32 count);
 /// The body (0x7100a9a160) has not been decompiled yet; only its signature is known.
 void rupeeScreenDisappear();
 
+/// @return whether the shop's purchase-enemy-material screen is open.
+/// The body (0x7100a983dc) has not been decompiled yet; only its signature is known.
+bool isShopPurchaseEnemyMaterialOpen();
+/// Opens the shop's purchase-enemy-material screen.
+/// The body (0x7100a98394) has not been decompiled yet; only its signature is known.
+void openShopPurchaseEnemyMaterial();
+/// Resumes the shop screen.
+/// The body (0x7100a9826c) has not been decompiled yet; only its signature is known.
+void resumeShopScreen();
+
 }  // namespace uking::ui

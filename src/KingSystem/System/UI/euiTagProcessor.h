@@ -37,7 +37,8 @@ protected:
     f32 _34;                  // 0x34
     MessageMgr* mMessageMgr;  // 0x38
     FontMgr* mFontMgr;        // 0x40
-    u8 _48;                   // 0x48
+    /// Whether the base tag processor copies the replacement text of system tags.
+    u8 mCopySystemTagText;  // 0x48
 };
 
 KSYS_CHECK_SIZE_NX150(TagProcessor, 0x50);

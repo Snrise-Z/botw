@@ -57,19 +57,19 @@ void Ecosystem::init(sead::Heap* heap) {
     res::LoadRequest req;
     req.mRequester = "Ecosystem";
 
-    req._22 = false;
+    req.mIsOnDemandLoad = false;
     mHandles.mFieldMapArea.load("Ecosystem/FieldMapArea.beco", &req);
 
-    req._22 = true;
+    req.mIsOnDemandLoad = true;
     mHandles.mAreaData.load("Ecosystem/AreaData.byml", &req);
 
-    req._22 = false;
+    req.mIsOnDemandLoad = false;
     mHandles.mMapTower.load("Ecosystem/MapTower.beco", &req);
 
-    req._22 = false;
+    req.mIsOnDemandLoad = false;
     mHandles.mStatusEffectList.load("Ecosystem/StatusEffectList.byml", &req);
 
-    req._22 = false;
+    req.mIsOnDemandLoad = false;
     mHandles.mLoadBalancer.load("Ecosystem/LoadBalancer.beco", &req);
 
     auto* field_map_area =
