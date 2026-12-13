@@ -49,6 +49,8 @@ target_sources(uking PRIVATE
   OnUiActorMgr.h
   PlayerResetPosMgr.cpp
   PlayerResetPosMgr.h
+  PosTrackerUploadScheduler.h
+  StasisMgr.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )

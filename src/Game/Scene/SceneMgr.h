@@ -17,6 +17,8 @@ class SceneMgr {
 public:
     virtual ~SceneMgr();
 
+    void nullsub_2605();
+
     /// Looks up the translation of a named point (`pos_name`) in the map static mubin that
     /// belongs to `stage_name` (optionally restricted to `map_name`).
     bool getMapPosition(const sead::SafeString& pos_name, sead::Vector3f* out,

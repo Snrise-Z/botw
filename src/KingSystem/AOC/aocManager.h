@@ -39,6 +39,9 @@ public:
     /// @return Whether the Champion's Ballad DLC is supported.
     bool hasAoc3() const { return mVersion >= 0x300; }
 
+    /// @return Whether the version of the installed DLC is not supported by this game version.
+    bool hasVersionError() const { return mVersionFlags.isOn(1); }
+
     void loadAocMainFieldPack(OverlayArena* arena);
     void registerAocMainFieldPack();
     void unloadAocMainFieldPack();

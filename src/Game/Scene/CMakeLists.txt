@@ -1,4 +1,7 @@
 target_sources(uking PRIVATE
+  ButtonComboChecker.h
+  ControllerCalcModeSelector.h
+  StageFactory.h
   gameSceneTaskMgr.cpp
   gameSceneTaskMgr.h
   SceneMgr.cpp

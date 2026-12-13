@@ -18,6 +18,8 @@ public:
     MagneMgr();
     ~MagneMgr();
 
+    void init();
+
     class GrabState {
     public:
         GrabState();

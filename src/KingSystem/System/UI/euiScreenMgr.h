@@ -4,12 +4,20 @@
 #include "KingSystem/System/UI/euiBoxCursorMgr.h"
 #include "KingSystem/System/UI/euiScreen.h"
 
+namespace sead {
+class FrameHeap;
+class Heap;
+}  // namespace sead
+
 namespace eui {
 
 /// Holds every loaded UI screen, indexed by screen id.
 class ScreenMgr {
 public:
     static ScreenMgr* instance() { return sInstance; }
+
+    void loadScreenImpl_(sead::Heap* heap, s32 id, s8 a, bool b, sead::FrameHeap* c);
+    void unloadScreen(s32 id);
 
     /// Returns the screen with the given id, or the null entry if the id is out of range.
     Screen* getScreen(s32 idx) const {

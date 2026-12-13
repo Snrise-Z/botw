@@ -20,7 +20,9 @@ public:
     void setId(const SetIdArg& arg) override;
     ksys::IMessageBrokerRegister* getRegister() override;
 
-    bool hasLoadingScreenStarted();
+    [[nodiscard]] bool hasLoadingScreenStarted();
+
+    void calc();
 
 private:
     // The rest of the class layout has not been decompiled yet.

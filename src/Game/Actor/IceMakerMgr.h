@@ -13,6 +13,8 @@ class IceMakerMgr : public ksys::ActorMessageTransceiver::IHandler {
 public:
     virtual ~IceMakerMgr();
 
+    void init(sead::Heap* heap);
+
     // TODO: the rest of the class has not been decompiled yet.
 
 private:

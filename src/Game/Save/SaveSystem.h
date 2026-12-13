@@ -48,6 +48,11 @@ public:
 
     void calc();
 
+    void requestReload();
+    bool isFirstLaunch();
+
+    State getState() const { return mState; }
+
 private:
     struct SaveSlotInfo {
         s32 mPictureIndices[0x30];           // 0x000

@@ -1,17 +1,62 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <heap/seadHeap.h>
+#include <math/seadVector.h>
+#include <prim/seadDelegate.h>
+#include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
+#include <thread/seadAtomic.h>
+
+#include "Game/PosTrackerUploadScheduler.h"
+#include "Game/Scene/ButtonComboChecker.h"
+#include "Game/Scene/ControllerCalcModeSelector.h"
+#include "Game/Scene/StageFactory.h"
+#include "Game/Scene/gameSceneTaskMgr.h"
+#include "KingSystem/Framework/frmDebugStatus.h"
+#include "KingSystem/Framework/frmMessageReceivingStateMachine.h"
+#include "KingSystem/Graphics/DrawMethodList.h"
+#include "KingSystem/Graphics/FixedDrawMethodList.h"
+#include "KingSystem/Resource/resHandle.h"
+#include "KingSystem/Resource/resTextureHandleSet.h"
+#include "KingSystem/System/KingEditor.h"
+#include "KingSystem/System/StringBoard.h"
+#include "KingSystem/Utils/Thread/Event.h"
+#include "KingSystem/Utils/Thread/MessageReceiverAdapter.h"
+#include "KingSystem/Utils/Thread/MessageTransceiverBase.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
 class Framework;
-class Heap;
+class Thread;
 }  // namespace sead
+
+namespace nn::err {
+/// Shows the error dialog that tells the player their add-on content version is unsupported.
+void ShowUnacceptableAddOnContentVersionError();
+}  // namespace nn::err
 
 namespace uking {
 
-// TODO: incomplete. Only the parts used by uking::frm::System are modelled so far.
+/// States of the GameScene state machine that are selected when the scene starts up.
+extern ksys::frm::StateBase sStageMgrState;
+extern ksys::frm::StateBase sNewSaveState;
+/// Set when the NewSave state should run on the next update.
+extern bool sNewSaveStateRequested;
+
+void initStageChangeRequestStrings();
+void setSomePosition(const sead::Vector3f& pos);
+void nullsub_2647();
+
+namespace act {
+/// Returns the handler that decides which demo (cutscene) the actor system plays.
+void* getDemoHandler();
+/// Resets the camera statistics used by the remains (blood moon) background.
+void resetRemainsBGCameraStatics();
+}  // namespace act
+
+/// Entry point of the game's main scene. It owns the stage, the actor heaps and the state machine
+/// that drives the game flow.
 class GameScene {
 public:
     struct InitArg {
@@ -19,18 +64,176 @@ public:
         sead::Framework* framework;
     };
 
+    /// Message transceiver and state machine used to receive messages from the actor system.
+    class MessageTransceiver : public ksys::MessageTransceiverBase,
+                               public ksys::frm::MessageReceivingStateMachine<GameScene> {
+    public:
+        explicit MessageTransceiver(GameScene* owner)
+            : ksys::frm::MessageReceivingStateMachine<GameScene>(owner),
+              mAdapter(static_cast<ksys::MessageReceiver*>(this)) {
+            registerReceiver(mAdapter);
+        }
+        ~MessageTransceiver() override { deregisterReceiver(mAdapter); }
+
+        ksys::MessageReceiverEx* getReceiver() override { return &mAdapter; }
+
+        void changeState(ksys::frm::StateBase* state) { mImpl.changeState(state); }
+
+    private:
+        ksys::MessageReceiverAdapter mAdapter;  // 0x90
+    };
+    KSYS_CHECK_SIZE_NX150(MessageTransceiver, 0xc8);
+
+    /// Editor component that exposes the game scene's state to the debug editor.
+    class EditorComponent : public ksys::KingEditorComponent {
+    public:
+        const char* getName() const override;
+        void syncData(char* data) override;
+    };
+
     GameScene();
+
+    virtual void m0();
+    virtual void requestChangeStage();
+    virtual void requestChangeStageWithPos();
+    virtual void requestChangeStageWithPosName();
+    virtual bool canRequestChangeSceneMaybe();
+    virtual void setSceneChangeEventFlow();
+
+    SEAD_RTTI_BASE(GameScene)
+
+    virtual ~GameScene();
+
+    virtual bool ret0();
+    virtual void m11_null();
+
+    virtual void StageMgrEnter();
+    virtual void StageMgrRun();
+    virtual void StageMgrLeave();
+    virtual void StageMgrReceiveMessage();
+
+    virtual void StageSelectEnter();
+    virtual void StageSelectRun();
+    virtual void StageSelectLeave();
+    virtual void StageSelectReceiveMessage();
+
+    virtual void StageTransitionEnter();
+    virtual void StageTransitionRun();
+    virtual void StageTransitionLeave();
+    virtual void StageTransitionReceiveMessage();
+
+    virtual void LunchTitleEnter();
+    virtual void LunchTitleRun();
+    virtual void LunchTitleLeave();
+    virtual void LunchTitleReceiveMessage();
+
+    virtual void NewSaveEnter();
+    virtual void NewSaveRun();
+    virtual void NewSaveLeave();
+    virtual void NewSaveReceiveMessage();
+
+    virtual void PatchErrorEnter();
+    virtual void PatchErrorRun();
+    virtual void PatchErrorLeave();
+    virtual void PatchErrorReceiveMessage();
+
     bool initialize(const InitArg& arg);
 
     void preCalc(sead::Framework*& framework);
     void calcAndRunStateMachine(sead::Framework*& framework);
     void postCalc(sead::Framework*& framework);
 
+    static void setInstance2();
+    static void setInstance3();
+
     static bool isOpenWorldDemo() { return sIsOpenWorldDemo; }
 
 private:
-    u8 _0[0x9e0];
-    static bool sIsOpenWorldDemo;
+    void initializeGraphicsLayer_();
+    void initGlobalParamE3TipsActorAndPlacement();
+
+    // Binds a GameScene member function so that it can be run on a worker thread.
+    using ThreadDelegate = sead::Delegate2<GameScene, sead::Thread*, s64>;
+    // Callback bound to each draw method in the fixed draw method list.
+    using DrawMethodFunction = sead::Delegate1<GameScene, s32>;
+
+    struct sb {
+        static void init(ksys::DrawMethodList* list, s32 count, agl::lyr::DrawMethod* buffer);
+    };
+
+    void drawLayoutScene(s32 arg);
+    void drawKsysScene(s32 arg);
+    void drawDebugSceneStubbed(s32 arg);
+
+    sead::FixedSafeString<256> _8;   // 0x008
+    u8 _120 = 0;                     // 0x120
+    u8 _121 = 0;                     // 0x121
+    u8 _122[0x2];                    // 0x122
+    u32 _124 = 0;                    // 0x124
+    void* _128 = nullptr;            // 0x128
+    sead::FixedSafeString<64> _130;  // 0x130
+
+    MessageTransceiver mMessageTransceiver;  // 0x188
+
+    void* _250 = nullptr;            // 0x250
+    ThreadDelegate mThreadDelegate;  // 0x258
+    u16 _278 = 0;                    // 0x278
+    u8 _27a[0x6];                    // 0x27a
+
+    sead::Heap* mStageHeap = nullptr;        // 0x280
+    sead::Heap* mStageBinderHeap = nullptr;  // 0x288
+    void* _290 = nullptr;                    // 0x290
+    void* _298 = nullptr;                    // 0x298
+    void* _2a0 = nullptr;                    // 0x2a0
+    void* _2a8 = nullptr;                    // 0x2a8
+
+    StageFactory mStageFactory;                              // 0x2b0
+    ksys::res::Handle mEnvHandle;                            // 0x2c0
+    ControllerCalcModeSelector mControllerCalcModeSelector;  // 0x310
+    ButtonComboChecker mButtonComboChecker;                  // 0x320
+
+    void* _350 = nullptr;  // 0x350 (sead::OrthoProjection)
+    void* _358 = nullptr;  // 0x358 (sead::OrthoCamera)
+
+    ksys::FixedDrawMethodList<3> mDrawMethods;  // 0x360
+    u8 _4a8[0x18];                              // 0x4a8
+
+    ksys::frm::DebugStatus mDebugStatus1;  // 0x4c0
+    ksys::frm::DebugStatus mDebugStatus2;  // 0x5d0
+
+    void* _6e0[4] = {};  // 0x6e0
+
+    ksys::res::TextureHandleSet mTextureHandles;  // 0x700
+    sead::FixedSafeString<256> _720;              // 0x720
+
+    ksys::StringBoard mStringBoard;  // 0x838
+    u8 _840 = 0;                     // 0x840
+    u8 _841[0x7];                    // 0x841
+    sead::FixedSafeString<32> _848;  // 0x848
+    sead::FixedSafeString<32> _880;  // 0x880
+
+    u8 _8b8[0xc];          // 0x8b8
+    u32 _8c4 = 0;          // 0x8c4
+    u32 _8c8 = 0;          // 0x8c8
+    void* _8d0 = nullptr;  // 0x8d0
+
+    GameSceneTaskMgr mTaskMgr;  // 0x8d8
+
+    u8 _938 = 0;                 // 0x938
+    u8 _939[0x3];                // 0x939
+    u32 _93c = 0;                // 0x93c
+    u32 _940 = 0;                // 0x940
+    u32 _944 = 0;                // 0x944
+    sead::Atomic<u32> _948 = 0;  // 0x948
+    u8 _94c[0x4];                // 0x94c
+
+    ksys::Event mEvent;                     // 0x950
+    PosTrackerUploadScheduler mPosTracker;  // 0x990
+    u8 _9d8[0x8];                           // 0x9d8
+
+    static bool sIsOpenWorldDemo;        // 0x71025cb0ed
+    static bool sIsOpenWorldDemoForced;  // 0x71025cb0eb
+    static GameScene* sInstance;
 };
 KSYS_CHECK_SIZE_NX150(GameScene, 0x9e0);
 

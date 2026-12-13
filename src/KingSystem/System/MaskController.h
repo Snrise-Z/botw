@@ -14,6 +14,8 @@ class MaskController {
 public:
     virtual ~MaskController();
 
+    void calc();
+
 private:
     // 0x28: the rest of the class layout has not been decompiled yet.
     u8 _28[0x2a0];

@@ -16,6 +16,9 @@ class TerrainScene {
     TerrainScene() = default;
     SEAD_SINGLETON_DISPOSER(TerrainScene)
 
+public:
+    void init(sead::Heap* heap);
+
 private:
     ksys::res::Handle mResHandle;                // 0x20
     ksys::tera::System* mTeraSystem = nullptr;   // 0x70

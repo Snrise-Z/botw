@@ -6,6 +6,7 @@ target_sources(uking PRIVATE
     GameToolBase.cpp
     StatisticsMgr.cpp
     StatisticsMgr.h
+    PerformanceMgrNx.h
     UI/ArcResource.h
     UI/ArcResourceMgr.cpp
     UI/ArcResourceMgr.h

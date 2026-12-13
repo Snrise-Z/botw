@@ -12,6 +12,8 @@ class Resetter {
     SEAD_SINGLETON_DISPOSER(Resetter)
 
 public:
+    void init();
+
     bool finishedReset();
 
 private:
