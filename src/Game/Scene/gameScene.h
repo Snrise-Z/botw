@@ -11,6 +11,7 @@
 #include "Game/PosTrackerUploadScheduler.h"
 #include "Game/Scene/ButtonComboChecker.h"
 #include "Game/Scene/ControllerCalcModeSelector.h"
+#include "Game/Scene/StageBinder.h"
 #include "Game/Scene/StageFactory.h"
 #include "Game/Scene/gameSceneDrawMethod.h"
 #include "Game/Scene/gameSceneTaskMgr.h"
@@ -29,6 +30,8 @@
 
 namespace sead {
 class Framework;
+class OrthoCamera;
+class OrthoProjection;
 class Thread;
 }  // namespace sead
 
@@ -180,21 +183,21 @@ private:
     u16 _278 = 0;                    // 0x278
     u8 _27a[0x6];                    // 0x27a
 
-    sead::Heap* mStageHeap = nullptr;        // 0x280
-    sead::Heap* mStageBinderHeap = nullptr;  // 0x288
-    void* _290 = nullptr;                    // 0x290
-    void* _298 = nullptr;                    // 0x298
-    void* _2a0 = nullptr;                    // 0x2a0
-    void* _2a8 = nullptr;                    // 0x2a8
+    sead::Heap* mStageHeap = nullptr;           // 0x280
+    sead::Heap* mStageBinderHeap = nullptr;     // 0x288
+    void* _290 = nullptr;                       // 0x290
+    void* _298 = nullptr;                       // 0x298
+    StageBinder* mActiveStageBinder = nullptr;  // 0x2a0
+    StageBinder* mStageBinder = nullptr;        // 0x2a8
 
     StageFactory mStageFactory;                              // 0x2b0
     ksys::res::Handle mEnvHandle;                            // 0x2c0
     ControllerCalcModeSelector mControllerCalcModeSelector;  // 0x310
     ButtonComboChecker mButtonComboChecker;                  // 0x320
 
-    ksys::frm::StateBase* mStageState = nullptr;  // 0x348 (state queued for a stage change)
-    void* _350 = nullptr;                         // 0x350 (torn down through virtual slot 3)
-    void* _358 = nullptr;                         // 0x358 (torn down through virtual slot 3)
+    ksys::frm::StateBase* mStageState = nullptr;   // 0x348 (state queued for a stage change)
+    sead::OrthoProjection* mProjection = nullptr;  // 0x350
+    sead::OrthoCamera* mCamera = nullptr;          // 0x358
 
     ksys::FixedDrawMethodList<3> mDrawMethods;  // 0x360
     u8 _4a8[0x18];                              // 0x4a8 (purpose unknown)

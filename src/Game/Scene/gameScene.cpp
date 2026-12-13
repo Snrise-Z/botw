@@ -1,5 +1,7 @@
 #include "Game/Scene/gameScene.h"
 
+#include <gfx/seadCamera.h>
+#include <gfx/seadProjection.h>
 #include <gfx/seadViewport.h>
 #include <heap/seadExpHeap.h>
 #include <thread/seadThread.h>
@@ -61,16 +63,6 @@
 
 namespace {
 uking::GameSceneDrawMethod sDrawMethod;
-
-// Calls virtual slot 3 on an object, reproducing the teardown the original performs on _2a0,
-// _350 and _358. The slot is named after its index because it is not the destructor for every
-// type.
-void callVirtual3(void* object) {
-    if (!object)
-        return;
-    auto** vtable = *reinterpret_cast<void***>(object);
-    reinterpret_cast<void (*)(void*)>(vtable[3])(object);
-}
 }  // namespace
 
 namespace uking {
@@ -118,8 +110,8 @@ GameScene::GameScene()
 GameScene::~GameScene() {
     ksys::res::ResourceMgrTask::instance()->updateResourceArenasFlag8();
 
-    callVirtual3(_2a0);
-    _2a0 = nullptr;
+    delete mActiveStageBinder;
+    mActiveStageBinder = nullptr;
 
     if (ksys::act::GlobalParameter::instance()) {
         ksys::act::GlobalParameter::instance()->finalize();
@@ -131,8 +123,8 @@ GameScene::~GameScene() {
     eui::ScreenMgr::instance()->unloadScreen(78);
     ksys::act::ActorHeapUtil::deleteInstance();
 
-    callVirtual3(_350);
-    callVirtual3(_358);
+    delete mProjection;
+    delete mCamera;
 
     mStageBinderHeap->destroy();
     mStageBinderHeap = nullptr;
