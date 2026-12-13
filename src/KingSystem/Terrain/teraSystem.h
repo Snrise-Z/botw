@@ -103,28 +103,3 @@ private:
 bool checkTeraSystemStatus();
 
 }  // namespace ksys::tera
-
-namespace sead {
-class Heap;
-}
-
-namespace ksys {
-
-namespace res {
-class Handle;
-}
-
-/// Argument bundle passed to CreateTeraSystem.
-struct TeraSystemCreateArg {
-    sead::Heap* heap = nullptr;     // 0x00
-    void* _8 = nullptr;             // 0x08
-    void* _10 = nullptr;            // 0x10
-    void* _18 = nullptr;            // 0x18
-    res::Handle* handle = nullptr;  // 0x20
-    bool flag = false;              // 0x28
-};
-KSYS_CHECK_SIZE_NX150(TeraSystemCreateArg, 0x30);
-
-ksys::tera::System* CreateTeraSystem(const TeraSystemCreateArg& arg);
-
-}  // namespace ksys
