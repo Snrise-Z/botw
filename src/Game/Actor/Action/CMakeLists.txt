@@ -1989,7 +1989,6 @@ target_sources(uking PRIVATE
   actionMessageSenderFortressChatTurn.h
   actionMessageSenderFortressChatViewTarget.cpp
   actionMessageSenderFortressChatViewTarget.h
-  actionMessageSenderFortressDance.cpp
   actionMessageSenderFortressDance.h
   actionMessageSenderGiveUpPosOnNavMesh.cpp
   actionMessageSenderGiveUpPosOnNavMesh.h

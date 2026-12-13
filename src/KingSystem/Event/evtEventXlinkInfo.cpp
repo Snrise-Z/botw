@@ -14,7 +14,7 @@ EventXlinkInfo::EventXlinkInfo() = default;
 
 EventXlinkInfo::~EventXlinkInfo() {
     if (auto* proc = sead::DynamicCast<act::BaseProc>(mProcLink.getProc(nullptr)))
-        proc->deleteLater(act::BaseProc::DeleteReason::_0);
+        proc->deleteLater(act::BaseProc::DeleteReason::Normal);
 
     mProcHandle.deleteProc();
     mEffectActors.freeBuffer();

@@ -4,6 +4,7 @@
 #include <math/seadMatrix.h>
 #include <math/seadVectorFwd.h>
 
+#include "Game/Actor/actNoticedActorLinks.h"
 #include "Game/Actor/actWeapon.h"
 
 namespace ksys::act {
@@ -31,6 +32,9 @@ ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
 /// Returns the link to the actor's current enemy target, or nullptr if there is none.
 ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
 
+/// Returns the noticed actor links of @a actor if it is an enemy or an NPC, or nullptr.
+uking::act::NoticedActorLinks* getEnemyOrNpcNoticedActorLinks(ksys::act::Actor* actor);
+
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
 
@@ -46,6 +50,10 @@ void calcHorizontalSideDir(sead::Vector3f* out, ksys::phys::RigidBody* body,
 
 /// Resets the actor's enemy target.
 void resetEnemyTarget(ksys::act::Actor* actor);
+
+/// Offsets @a pos upwards by the bone height controlled by the actor's bone-control data.
+/// The body (0x71005db198) has not been decompiled yet; only its signature is known.
+void addBoneControlBoneHeightToPos(sead::Vector3f& pos, ksys::act::Actor* actor);
 
 /// Makes the actor look at the given world-space position.
 void setBoneControlLookAtPos(ksys::act::Actor* actor, const sead::Vector3f& pos);

@@ -20,7 +20,7 @@ void InfoData::doInit(sead::Heap* heap, OverlayArena* arena) {
     ksys::res::LoadRequest load_request;
 
     load_request.mRequester = "evt::InfoData";
-    load_request._22 = true;
+    load_request.mIsOnDemandLoad = true;
     load_request.mArena = arena;
 
     mHandle.load("Event/EventInfo.product.byml", &load_request, nullptr);
