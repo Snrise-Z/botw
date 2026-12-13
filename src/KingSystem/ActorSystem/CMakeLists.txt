@@ -16,6 +16,7 @@ target_sources(uking PRIVATE
     actDropMgr.h
     actFarActorMerge.h
     actHorseOptions.h
+    actLODMgr.cpp
     actLODMgr.h
     actPlayerLink.h
     actPreActorPool.cpp
@@ -42,6 +43,7 @@ target_sources(uking PRIVATE
     Awareness/actAwareness.h
     Awareness/actAwarenessDefs.cpp
     Awareness/actAwarenessDefs.h
+    Awareness/actAwarenessFilter.h
     Awareness/actAwarenessHearingSensor.h
     Awareness/actAwarenessHearingSensorParam.h
     Awareness/actAwarenessInstance.cpp
@@ -56,6 +58,8 @@ target_sources(uking PRIVATE
     Awareness/actAwarenessSource.h
     Awareness/actAwarenessSourcePool.cpp
     Awareness/actAwarenessSourcePool.h
+    Awareness/actIsActorAwarenessSourceFilter.cpp
+    Awareness/actIsActorAwarenessSourceFilter.h
     Awareness/actAwarenessWorrySensor.h
     Awareness/actAwarenessWorrySensorParam.h
     Profiles/actRopeBase.cpp
@@ -94,6 +98,8 @@ target_sources(uking PRIVATE
     actWeaponGlobalSub.h
     actModelBindInfo.cpp
     actModelBindInfo.h
+    actMultiBoneActorBind.cpp
+    actMultiBoneActorBind.h
     actAiAction.cpp
     actAiAction.h
     actAiActionBase.cpp
@@ -154,6 +160,7 @@ target_sources(uking PRIVATE
     actInfoData.h
     actInstParamPack.cpp
     actInstParamPack.h
+    actLifeRecoveryInfo.cpp
     actLifeRecoveryInfo.h
     actLodState.cpp
     actLodState.h
