@@ -1,6 +1,14 @@
 #pragma once
 
+#include <prim/seadSafeString.h>
+#include "Game/Amiibo/amiiboHistory.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys::phys {
+class NavMeshQueryRequest;
+}
 
 namespace uking::action {
 
@@ -26,6 +34,12 @@ protected:
     const float* mAreaSearchRadius_s{};
     // static_param at offset 0x38
     const float* mCreateStartRate_s{};
+
+    /// The amiibo data copied from AmiiboMgr when the action is entered.
+    AmiiboHistory mHistory{};                           // 0x40
+    ksys::act::BaseProcHandle mHandle;                  // 0x198
+    ksys::phys::NavMeshQueryRequest* mQuery = nullptr;  // 0x1a8
 };
+KSYS_CHECK_SIZE_NX150(CreateEpona, 0x1b0);
 
 }  // namespace uking::action

@@ -13,6 +13,7 @@ class DrawMethod;
 class Layer {
 public:
     DrawMethod* pushBackDrawMethod(u32 render_step, DrawMethod* method);
+    DrawMethod* pushBackDrawMethod(DrawMethod* method);
 };
 
 }  // namespace agl::lyr

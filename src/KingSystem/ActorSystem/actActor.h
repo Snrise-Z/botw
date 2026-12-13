@@ -21,8 +21,13 @@
 
 namespace uking::act {
 class DropData;
+class FootRotationRideInfo;
 class Rideable;
 }  // namespace uking::act
+
+namespace uking {
+class AutoPlacementMgr;
+}  // namespace uking
 
 namespace gsys {
 class Model;
@@ -124,6 +129,7 @@ public:
         _18 = 0x18,
         _25 = 0x25,
         _29 = 0x29,
+        _2a = 0x2a,
         _2b = 0x2b,
         _2e = 0x2e,
         _33 = 0x33,
@@ -199,6 +205,7 @@ public:
 
     const MesTransceiverId* getMesTransceiverId() const { return mMsgTransceiver.getId(); }
     ActorMessageTransceiver& getMessageTransceiver() { return mMsgTransceiver; }
+    BaseProcLink& getCreateArgBaseProcLink() { return mCreateArgBaseProcLink; }
     void sendMessage(const MesTransceiverId& dest, const MessageType& type, void* user_data,
                      bool ack);
     bool sendMessageMaybe(const MesTransceiverId& dest, const MessageType& type, void* user_data,
@@ -270,7 +277,7 @@ public:
     virtual void m51();
     virtual void m52();
     virtual void m53();
-    virtual void killWithDropsAndEffects(int emit_type);
+    virtual void deleteAndCreateDropAndEmit(int emit_type);
     virtual void m55();
     virtual void m56();
     virtual void m57();
@@ -347,7 +354,7 @@ public:
     virtual IDamageManager* getDamageMgr();
     virtual void m128();
     virtual void m129();
-    virtual void getPlayerRideInfo();
+    virtual uking::act::FootRotationRideInfo* getRideInfo();
     virtual uking::act::Rideable* getRideable();
     virtual void m132();
     virtual void getMotorcyclePriorityStuffMaybe();
@@ -379,6 +386,7 @@ public:
     void emitBasicSigOn();
     void emitBasicSigOff();
     bool checkBasicSig() const;
+    bool checkLinkBasicSig();
 
     /// Emits the "dead up" signal, drops the actor's life to zero and requests revival.
     void emitDeadUpLifeZeroAndSetRevival();
@@ -412,6 +420,7 @@ protected:
     friend class ActorCreator;
     friend class ai::RootAi;
     friend class as::IntSelector;
+    friend class uking::AutoPlacementMgr;
 
     struct Unk1 {
         Actor* actor;
