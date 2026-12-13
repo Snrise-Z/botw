@@ -4,6 +4,7 @@
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actTag.h"
 #include "KingSystem/Utils/InitTimeInfo.h"
+#include "KingSystem/Utils/SafeDelete.h"
 
 namespace uking::aoc {
 
@@ -49,11 +50,7 @@ void HardModeManager::initFlagHandles(ksys::gdt::Manager::ReinitEvent*) {
 
 HardModeManager::~HardModeManager() {
     mFileHandle.requestUnload2();
-    if (mHardModeData) {
-        // The allocated type is not modelled yet, so the raw deallocator is called directly.
-        ::operator delete(mHardModeData);
-        mHardModeData = nullptr;
-    }
+    ksys::util::deallocateObjectUnsafe(mFileData);
 }
 
 void HardModeManager::init(sead::Heap*) {

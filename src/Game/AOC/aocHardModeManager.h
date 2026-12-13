@@ -68,7 +68,7 @@ private:
     sead::SafeArray<f32, 3> mMultipliers;
     ksys::gdt::Manager::ResetSignal::Slot mGdtResetSlot;
     ksys::gdt::Manager::ReinitSignal::Slot mGdtReinitSlot;
-    void* mHardModeData = nullptr;  // 0x120
+    void* mFileData = nullptr;  // 0x120
     ksys::res::Handle mFileHandle;
     ksys::gdt::FlagHandle mHardModeHighScoreFlag = ksys::gdt::InvalidHandle;
     ksys::gdt::FlagHandle mAoCHardModeEnabledFlag = ksys::gdt::InvalidHandle;
