@@ -7,4 +7,5 @@ target_sources(uking PRIVATE
   actCamera.h
   actCameraAccessor.cpp
   actCameraAccessor.h
+  actCameraSnapshotState.h
 )

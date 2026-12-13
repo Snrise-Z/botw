@@ -2,17 +2,11 @@
 
 #include <basis/seadTypes.h>
 
+#include "Game/Actor/Camera/actCameraSnapshotState.h"
+
 namespace uking::act {
 
 class CameraAccessor;
-
-/// A snapshot of the camera control state that can be saved and restored.
-struct CameraSnapshotState {
-    // 0x00
-    u8 _0[0x38];
-    // 0x38
-    s32 mState;
-};
 
 /// The camera actor. Only the parts used by the camera AI/action code are modelled so far.
 class Camera {
