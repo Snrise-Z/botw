@@ -58,6 +58,16 @@ void Actor::setFlag(Actor::ActorFlag flag, bool on) {
     mActorFlags.changeBit(flag, on);
 }
 
+void Actor::setModelBindInfo(ModelBindInfo* info) {
+    if (mActorFlags.isOffBit(ActorFlag::_5))
+        mModelBindInfo = info;
+}
+
+void Actor::clearModelBindInfo(ModelBindInfo*) {
+    if (mActorFlags.isOffBit(ActorFlag::_5))
+        mModelBindInfo = nullptr;
+}
+
 const sead::SafeString& Actor::getProfile() const {
     return mActorParam->getProfile();
 }

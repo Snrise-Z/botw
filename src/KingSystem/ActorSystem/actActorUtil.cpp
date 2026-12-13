@@ -2,6 +2,7 @@
 #include <container/seadSafeArray.h>
 #include <math/seadMathCalcCommon.h>
 #include <random/seadGlobalRandom.h>
+#include "KingSystem/ActorSystem/Attention/actActorAttention.h"
 #include "KingSystem/ActorSystem/Profiles/actRopeBase.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
@@ -12,8 +13,10 @@
 #include "KingSystem/Ecosystem/ecoSystem.h"
 #include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Map/mapObjectLink.h"
 #include "KingSystem/Map/mapPlacementMgr.h"
 #include "KingSystem/Resource/Actor/resResourceActorLink.h"
+#include "KingSystem/Resource/Actor/resResourceDamageParam.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectNpc.h"
 #include "KingSystem/Utils/Byaml/Byaml.h"
@@ -612,6 +615,46 @@ bool getRandomAreaItem(sead::SafeString* item, const eco::AreaItemType& type,
 
 bool isInSatoriMountainArea(const sead::Vector3f& pos) {
     return eco::Ecosystem::instance()->getFieldMapArea(pos.x, pos.z) == 64;
+}
+
+bool isMetamorBurnout(Actor* actor) {
+    const res::DamageParam* damage_param = actor->getParam()->getRes().mDamageParam;
+    if (!damage_param)
+        return false;
+    return damage_param->mIsMetamorBurnout.ref();
+}
+
+bool actorIsAlive(BaseProcLink* link) {
+    ActorLinkConstDataAccess accessor;
+    acquireActor(link, &accessor);
+
+    bool alive = false;
+    if (accessor.hasProc())
+        alive = accessor.actorGetLife() > 0;
+    return alive;
+}
+
+bool isAttClientEnabled(Actor* actor, const sead::SafeString& client) {
+    if (!actor)
+        return false;
+
+    const ActorAttention* attention = actor->getAttention();
+    if (!attention)
+        return false;
+
+    return attention->isAttClientEnabled(client);
+}
+
+bool itemIsForSale(Actor* actor) {
+    map::Object* obj = actor->getMapObject();
+    if (!obj)
+        return false;
+
+    map::ObjectLinkData* link_data = obj->getLinkData();
+    if (!link_data)
+        return false;
+
+    return link_data->findLinkWithType(map::MapLinkDefType::ForSale) != nullptr;
 }
 
 }  // namespace ksys::act

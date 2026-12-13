@@ -5,6 +5,10 @@
 #include "KingSystem/Physics/physMaterialMask.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys::act {
+class PhysicsUserTag;
+}
+
 namespace uking::act {
 
 class AtkSensor;
@@ -17,14 +21,15 @@ public:
     HitInfoBaseMaybe();
 
     /// Clears the guard/flags field.
-    void resetFlags() { mFlags = 0; }
+    void resetFlags();
 
     /// Initialises the hit position, normal, material masks, guard flags and the attack
     /// parameters from the two attack sensors.
     void initHitWithGuard(const sead::Vector3f& position, const sead::Vector3f& normal,
                           const ksys::phys::MaterialMask& attacker_material_mask,
                           const ksys::phys::MaterialMask& target_material_mask,
-                          AtkSensor* target_sensor, AtkSensor* attacker_sensor);
+                          ksys::act::PhysicsUserTag* target_sensor,
+                          ksys::act::PhysicsUserTag* attacker_sensor);
 
     HitInfoBaseMaybe& operator=(const HitInfoBaseMaybe& other);
 

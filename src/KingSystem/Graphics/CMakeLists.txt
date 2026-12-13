@@ -45,18 +45,29 @@ target_sources(uking PRIVATE
   gfxIdAnalyzerContext.h
   gfxLightAnalyzer.cpp
   gfxLightAnalyzer.h
+  gfxLineLocationalLight.h
+  gfxLocationalLight.cpp
   gfxLocationalLight.h
+  gfxLocationalLightDepthCube.h
+  gfxLocationalLightMgr.h
   gfxLocationalLightRig.cpp
   gfxLocationalLightRig.h
+  gfxLocationalLightRigNode.cpp
+  gfxLocationalLightRigNode.h
+  gfxMapRenderer.cpp
+  gfxMapRenderer.h
   gfxMassRenderer.cpp
   gfxMassRenderer.h
+  gfxPointLocationalLight.h
   gfxPrePassLightMgr.cpp
   gfxPrePassLightMgr.h
+  gfxShadowCascadeCtrl.h
   gfxSystem.cpp
   gfxSystem.h
   gfxUkingModelRenderOptionsMgr.cpp
   gfxUkingModelRenderOptionsMgr.h
   gfxVisitMarkRenderer.cpp
   gfxVisitMarkRenderer.h
+  gsysLayer.h
   seadGraphicsContext.h
 )

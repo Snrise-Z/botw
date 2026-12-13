@@ -22,4 +22,8 @@ private:
     sead::FixedSafeString<128> _50;
 };
 
+/// Writes the given stiffness value to every cloth particle owned by the resource's Havok cloth.
+/// This is the unnamed function at 0x710121E184; it is declared here until it can be decompiled.
+void setClothStiffness(ClothResource* resource, f32 stiffness);
+
 }  // namespace ksys::phys
