@@ -8,11 +8,14 @@ add_library(aal OBJECT
   include/aal/AudioMetaParam.h
   include/aal/AudioMetaParamTable.h
   include/aal/AudioMetaReader.h
+  include/aal/AuxBusCtrl.h
   include/aal/AuxBusDataCtrl.h
   include/aal/AuxBusDataSerialCtrl.h
   include/aal/AuxBusMgr.h
+  include/aal/BusType.h
   include/aal/Cone.h
   include/aal/ConeFactory.h
+  include/aal/DeviceType.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
   include/aal/FxDelayInitializeArg.h
@@ -36,12 +39,17 @@ add_library(aal OBJECT
   include/aal/SimpleTimedFader.h
   include/aal/SoundSource.h
   include/aal/SpatialCalculator.h
+  include/aal/SpatialCalcResult.h
+  include/aal/SpatialPlayingParam.h
   include/aal/StreamingViewer.h
+  include/aal/SystemAccessor.h
   include/aal/TimedFader.h
   src/AudioMetaReader.cpp
+  src/AuxBusMgr.cpp
   src/ConeFactory.cpp
   src/ListenerMgr.cpp
   src/ShapeMgr.cpp
+  src/SpatialPlayingParam.cpp
   src/dummy.cpp
 )
 
@@ -54,4 +62,4 @@ target_include_directories(aal PRIVATE ${CMAKE_SOURCE_DIR}/src)
 if(NOT TARGET sead)
   add_subdirectory(../sead)
 endif()
-target_link_libraries(aal PUBLIC sead)
+target_link_libraries(aal PUBLIC sead xlink2)

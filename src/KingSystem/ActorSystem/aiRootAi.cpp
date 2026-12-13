@@ -252,7 +252,7 @@ bool RootAi::createAiClass(InstParamPack::Buffer* params, sead::Heap* heap) {
     map_unit_def.no_stop = false;
     map_unit_def.trigger_action = false;
     map_unit_def.dynamic_param_child = false;
-    map_unit_def._24b = true;
+    map_unit_def.from_creation_params = true;
 
     AIDef ai_tree_def;
     ai_tree_def.num_params = 0;
@@ -260,7 +260,7 @@ bool RootAi::createAiClass(InstParamPack::Buffer* params, sead::Heap* heap) {
     ai_tree_def.no_stop = false;
     ai_tree_def.trigger_action = false;
     ai_tree_def.dynamic_param_child = false;
-    ai_tree_def._24b = true;
+    ai_tree_def.from_creation_params = true;
 
     s32 count = 0;
     loadActorParamsIntoClassDef(actor, &map_unit_def, &ai_tree_def, &count, &mI, params);
