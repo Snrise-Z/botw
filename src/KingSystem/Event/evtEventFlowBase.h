@@ -16,6 +16,8 @@ class EventFlowBase {
 public:
     virtual ~EventFlowBase();
 
+    void x(bool pause);
+
     const sead::FixedSafeString<64>& getEventName() const { return mName; }
     const sead::FixedSafeString<128>& getEntryPointName() const { return mEntryPointName; }
 
