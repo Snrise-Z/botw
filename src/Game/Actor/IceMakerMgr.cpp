@@ -151,7 +151,7 @@ void IceMakerMgr::removeAllIceBlocks() {
         } else {
             ksys::act::ActorLinkConstDataAccess acc;
             if (ksys::act::acquireActor(&link, &acc))
-                acc.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+                acc.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
         }
     }
 }
@@ -317,7 +317,7 @@ void IceMakerMgr::deleteAllIceBlocks() {
         } else {
             ksys::act::ActorLinkConstDataAccess acc;
             if (ksys::act::acquireActor(&link, &acc))
-                acc.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+                acc.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
         }
     }
 }

@@ -23,20 +23,21 @@ public:
 protected:
     // static_param at offset 0x38
     const int* mDurationTime_s{};
-    // offset 0x40
+    // 0x40 (unused: zero-initialized, never loaded or read)
     void* _40{};
     // static_param at offset 0x48
     const float* mTurnAngleDiff_s{};
     // static_param at offset 0x50
     const bool* mIsUseSight_s{};
-    // offset 0x58
+    // 0x58 (unused: zero-initialized, never loaded or read)
     void* _58{};
     // dynamic_param at offset 0x60
     sead::Vector3f* mTargetPos_d{};
-    // offset 0x68
+    // 0x68
     ksys::Timer mTimer;
-    // offset 0x74
+    // 0x74
     f32 mAngle{};
 };
+KSYS_CHECK_SIZE_NX150(NPCAttentionAI, 0x78);
 
 }  // namespace uking::ai

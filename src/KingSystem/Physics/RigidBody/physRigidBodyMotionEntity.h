@@ -165,6 +165,7 @@ private:
     float mColImpulseScale = 1.0f;
     sead::TypedBitFlag<ContactFlag, sead::Atomic<u32>> mContactFlags;
     sead::TypedBitFlag<Flag, sead::Atomic<u32>> mFlags;
+    /// Only zero-initialised by the constructor; no decompiled function reads it.
     u32 _cc{};
     sead::CriticalSection mCS;
 };

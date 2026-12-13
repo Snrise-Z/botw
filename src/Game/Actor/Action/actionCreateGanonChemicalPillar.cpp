@@ -15,7 +15,7 @@ CreateGanonChemicalPillar::CreateGanonChemicalPillar(const InitArg& arg)
 CreateGanonChemicalPillar::~CreateGanonChemicalPillar() {
     ksys::act::ActorLinkConstDataAccess accessor;
     ksys::act::acquireActor(&mProcLink, &accessor);
-    accessor.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+    accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
 }
 
 // NON_MATCHING: the compiler merges the two identical `return true` blocks into a single shared

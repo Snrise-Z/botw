@@ -239,26 +239,26 @@ bool Handle::parseResource(Context* context) {
     }
 
     switch (mUnit->getStatus()) {
-    case ResourceUnit::Status::_0:
-    case ResourceUnit::Status::_7:
+    case ResourceUnit::Status::Idle:
+    case ResourceUnit::Status::Loading:
         return false;
-    case ResourceUnit::Status::_8:
-    case ResourceUnit::Status::_10:
-    case ResourceUnit::Status::_11:
-    case ResourceUnit::Status::_13:
+    case ResourceUnit::Status::Loaded:
+    case ResourceUnit::Status::Parsing:
+    case ResourceUnit::Status::Parsed:
+    case ResourceUnit::Status::FinishingParse:
         waitForResourceAndParse_(context);
         break;
-    case ResourceUnit::Status::_9:
+    case ResourceUnit::Status::LoadFailed:
         updateStatusAndUnload_();
         break;
-    case ResourceUnit::Status::_12:
-    case ResourceUnit::Status::_15:
+    case ResourceUnit::Status::ParseFailed:
+    case ResourceUnit::Status::ParseFinishFailed:
         mStatus = Status::ParseFailed;
         updateResourceMgrFlag_();
         requestUnload();
         mFlags.set(Flag::Parsed);
         return true;
-    case ResourceUnit::Status::_14:
+    case ResourceUnit::Status::ParseFinished:
         if (mStatus == Status::_7)
             mStatus = Status::_4;
         updateResourceMgrFlag_();
@@ -325,13 +325,13 @@ void Handle::updateResourceMgrFlag_() {
 
 void Handle::updateStatusAndUnload_() {
     auto* unit = mUnit;
-    if (unit && unit->isStatus9_12_15()) {
+    if (unit && unit->isLoadOrParseFailed()) {
         mStatus = [&] {
             if (unit->mStatusFlags.isOn(ResourceUnit::StatusFlag::FailedMaybe))
                 return Status::LoadFailed;
             if (unit->mStatusFlags.isOn(ResourceUnit::StatusFlag::FileSizeIsZero))
                 return Status::SizeZero;
-            if (unit->mStatusFlags.isOn(ResourceUnit::StatusFlag::_400))
+            if (unit->mStatusFlags.isOn(ResourceUnit::StatusFlag::ParseFailed))
                 return Status::ParseFailed;
             if (unit->mStatusFlags.isOn(ResourceUnit::StatusFlag::FileSizeExceedsAllocSize))
                 return Status::BadAllocSize;
@@ -422,7 +422,7 @@ bool Handle::isBusy() const {
         return true;
 
     if (mFlags.isOn(Flag::LoadRequested) && mUnit)
-        return mUnit->isTask1ActiveOrStatus7();
+        return mUnit->isTask1ActiveOrLoading();
 
     return false;
 }
@@ -450,7 +450,7 @@ bool Handle::checkLoadStatus() const {
 
     bool ok = false;
     if (mFlags.isOn(Flag::LoadRequested) && mUnit)
-        ok = mUnit->isStatus9_12_15();
+        ok = mUnit->isLoadOrParseFailed();
 
     ok |= mStatus == Status::LoadFailed || mStatus == Status::SizeZero ||
           mStatus == Status::NoMemory || mStatus == Status::NoExecute ||

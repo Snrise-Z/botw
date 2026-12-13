@@ -76,7 +76,7 @@ bool ClothStiffnessMgr::addActorCloth(ksys::act::Actor* actor, f32 stiffness30, 
         sead::FormatFixedSafeString<128> path("Physics/Cloth/%s", cloth_name.cstr());
 
         ksys::res::SimpleLoadRequest request;
-        request._8 = true;
+        request.mHasHandle = true;
         request.mLaneId = 1;
         request.mPath = path;
         request.mRequester = "ClothStiffnessMgr";

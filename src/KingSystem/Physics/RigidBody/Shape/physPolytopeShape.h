@@ -25,11 +25,17 @@ class PolytopeShape : public Shape {
     SEAD_RTTI_OVERRIDE(PolytopeShape, Shape)
 public:
     enum class Flag {
-        _1 = 1 << 0,
+        /// Whether the Havok convex vertices shape needs to be recreated from the vertex data.
+        Dirty = 1 << 0,
+        /// Whether the volume needs to be recomputed.
         InvalidVolume = 1 << 1,
-        _4 = 1 << 2,
+        /// Whether the Havok transform shape needs to be recreated (e.g. after a scale change).
+        DirtyTransform = 1 << 2,
+        /// Whether a custom scale is being applied through the transform shape.
         HasCustomScale = 1 << 3,
-        _10 = 1 << 4,
+        /// Whether getHavokShape() now returns a different shape (the transform shape was added
+        /// or removed), so callers must be told to refresh the Havok shape.
+        ShapeChanged = 1 << 4,
     };
 
     static PolytopeShape* make(const PolytopeShapeParam& param, sead::Heap* heap);

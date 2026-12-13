@@ -83,7 +83,7 @@ bool ParamPack::load(const Actor& actor, const ParamNameTypePairs& pairs, s32 co
     def.no_stop = false;
     def.trigger_action = false;
     def.dynamic_param_child = false;
-    def._24b = false;
+    def.from_creation_params = false;
     def.num_params = 0;
     def.calc_timing = CalcTiming::AIAfter;
 
@@ -288,7 +288,7 @@ bool ParamPack::load(const Actor& actor, const AIDef& def, sead::Heap* heap,
         load_map_unit_params = false;
         used = true;
     } else if (kind == AIDefInstParamKind::MapUnit) {
-        load_map_unit_params = def._24b == 0;
+        load_map_unit_params = !def.from_creation_params;
         used = true;
     }
 
@@ -389,7 +389,7 @@ bool ParamPack::load(const Actor& actor, const AIDef& def, sead::Heap* heap,
         entry->hash = hash;
         entry->name = def.param_names[i];
         entry->used = used;
-        entry->_23 = def._24b;
+        entry->from_creation_params = def.from_creation_params;
         entry->type = def.param_types[i];
     }
 

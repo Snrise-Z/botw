@@ -143,7 +143,7 @@ void AIClassDef::doGetDef(AIDef* def, const al::ByamlIter& iter, AIDefInstParamK
     def->no_stop = false;
     def->trigger_action = false;
     def->dynamic_param_child = false;
-    def->_24b = 0;
+    def->from_creation_params = false;
     def->num_params = 0;
     def->calc_timing = CalcTiming::AIAfter;
 
@@ -267,7 +267,7 @@ void AIClassDef::getDef(AIDef* def, const sead::SafeString& class_name,
     def->no_stop = false;
     def->trigger_action = false;
     def->dynamic_param_child = false;
-    def->_24b = 0;
+    def->from_creation_params = false;
 
     const s32 idx = getRawDefIdx(class_name, class_type);
     if (idx < 0)
