@@ -156,6 +156,8 @@ public:
     void getEnvSoundNameByNum(s32 areaNum, const char** out) const;
     void getEcoTraitsByNum(s32 areaNum, EcosystemTraits* out) const;
 
+    LevelSensor* getLevelSensor() const { return mLevelSensor; }
+
 private:
     struct Handles {
         res::Handle mFieldMapArea;
