@@ -34,6 +34,8 @@ add_library(aal OBJECT
   include/aal/ListenerPoser.h
   include/aal/NamedObj.h
   include/aal/Shape.h
+  include/aal/ShapeMgr.h
+  include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
   include/aal/SoundSource.h
   include/aal/SpatialCalculator.h
@@ -46,6 +48,7 @@ add_library(aal OBJECT
   src/AuxBusMgr.cpp
   src/ConeFactory.cpp
   src/ListenerMgr.cpp
+  src/ShapeMgr.cpp
   src/SpatialPlayingParam.cpp
   src/dummy.cpp
 )
