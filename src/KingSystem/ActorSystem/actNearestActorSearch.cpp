@@ -27,8 +27,6 @@ NearestActorSearch::NearestActorSearch(const char* name, Actor* self, BaseProc**
     mDistance = sead::Mathf::maxNumber();
 }
 
-NearestActorSearch::~NearestActorSearch() = default;
-
 NearestActorByUniqueNameSearch::NearestActorByUniqueNameSearch(const sead::Vector3f& pos,
                                                                const sead::SafeString& name)
     : mPosition(pos), mName(name), mDistance(-1.0f) {}
