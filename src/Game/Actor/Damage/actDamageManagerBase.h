@@ -22,6 +22,10 @@ class ActorParam;
 
 namespace uking::act {
 
+/// FIXME: name. Checks whether the actor's current damage reaction is one of the reactions that
+/// make it retreat (1, 2 or 5).
+bool isBlownOffDamageType(ksys::act::Actor* actor);
+
 // FIXME: Unknown base 2. Helper functions maybe? Might also contain some of the fields from
 // DamageManagerBase.
 class DamageManagerBase_UnknownBase2 {

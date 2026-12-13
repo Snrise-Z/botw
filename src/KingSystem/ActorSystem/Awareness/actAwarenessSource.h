@@ -12,6 +12,8 @@ class AwarenessSource {
     SEAD_RTTI_BASE(AwarenessSource)
 
 public:
+    virtual ~AwarenessSource();
+
     /// Link to the tracked actor.
     BaseProcLink& getTargetLink() { return mTargetLink; }
     const BaseProcLink& getTargetLink() const { return mTargetLink; }
