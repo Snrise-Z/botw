@@ -12,6 +12,8 @@ bool ModelBindInfo::updateAfterWorldMatrix() {
     return false;
 }
 
+void ModelBindInfo::update(sead::Matrix34f* mtx) {}
+
 void ModelBindInfo::resetKey(BaseProcLink*) {
     mKey.getKey().reset();
 }

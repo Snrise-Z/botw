@@ -21,4 +21,16 @@ void Attack::calc_() {
     StoppingAttackBase::calc_();
 }
 
+void Attack::playAttackAS() {
+    playAS(mASName_s.cstr(), false, 0, 0, -1.0f);
+}
+
+bool Attack::isAttackASFinished() {
+    return isFinishedAS(0, 0);
+}
+
+u32 Attack::getAttackType() {
+    return 1;
+}
+
 }  // namespace uking::action

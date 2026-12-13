@@ -1,10 +1,13 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
+
+class Actor;
 
 /// Binds some object to an actor through a BaseProcLink.
 class ActorBind {
@@ -17,12 +20,12 @@ public:
     const BaseProcLink& getLink() const { return mLink; }
 
 protected:
-    virtual void update() {}
+    virtual void update(sead::Matrix34f* mtx) {}
     virtual bool updateAfterWorldMatrix() { return false; }
     virtual bool m6() { return false; }
     virtual bool m7() { return false; }
     virtual bool m8() { return false; }
-    virtual void m9() {}
+    virtual void m9(Actor* actor) {}
 
 public:
     /// Invalidates the key this bind info is using.

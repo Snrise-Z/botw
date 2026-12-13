@@ -2,7 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include "Game/Actor/Action/actionASController.h"
-#include "KingSystem/ActorSystem/actIDamageManager.h"
+#include "Game/Actor/Damage/actIgnoreSmallHitDamageCallback.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
@@ -29,8 +29,7 @@ protected:
     /* 0x48 */ u64 _48{};
     /* 0x50 */ u64 _50{};
     /* 0x58 */ u32 _58{1};
-    /* 0x5c */ u32 _5c{};
-    /* 0x60 */ ksys::act::DamageCallback mDamageCallback;
+    /* 0x60 */ uking::act::IgnoreSmallHitDamageCallback mDamageCallback;
     /* 0x88 */ s16 _88{};
 };
 KSYS_CHECK_SIZE_NX150(AttackASController, 0x90);

@@ -74149,7 +74149,7 @@ Address,Quality,Size,Name
 0x0000007100d3c414,O,000076,_ZN4ksys3act13ModelBindInfoD0Ev
 0x0000007100d3c460,O,000008,_ZN4ksys3act13ModelBindInfo22updateAfterWorldMatrixEv
 0x0000007100d3c468,U,000312,_ZN4sead18Matrix34CalcCommonIfE8multiplyERNS_9BaseMtx34IfEERKNS_9BaseMtx33IfEERKS3_
-0x0000007100d3c5a0,O,000064,_ZN4ksys3act9ActorBindC2Ev
+0x0000007100d3c5a0,O,000064,_ZN4ksys3act9ActorBindC1Ev
 0x0000007100d3c5e0,U,000400,
 0x0000007100d3c770,U,000028,
 0x0000007100d3c78c,U,000056,
@@ -78705,7 +78705,7 @@ Address,Quality,Size,Name
 0x0000007100e4d770,O,000148,_ZN4ksys3act12ActorLimiter14createInstanceEPN4sead4HeapE
 0x0000007100e4d804,O,000212,_ZN4ksys3act12ActorLimiter4initEPN4sead4HeapERKNS2_9SafeArrayIiLi8EEE
 0x0000007100e4d8d8,O,000320,_ZN4sead9SafeArrayIN4ksys3act12ActorLimiter4ListELi8EEC2Ev
-0x0000007100e4da18,O,000060,_ZN4ksys3act17BoneCopyActorBindC2Ev
+0x0000007100e4da18,O,000060,_ZN4ksys3act17BoneCopyActorBindC1Ev
 0x0000007100e4da54,U,000296,
 0x0000007100e4db7c,U,000128,
 0x0000007100e4dbfc,U,000816,
@@ -78788,7 +78788,7 @@ Address,Quality,Size,Name
 0x0000007100e520c8,O,000288,_ZNK5uking6action25HorseManeCollarSyncAction27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x0000007100e521e8,O,000092,_ZNK5uking6action25HorseManeCollarSyncAction18getRuntimeTypeInfoEv
 0x0000007100e52244,U,000060,uking::action::HorseManeGrabbedAction::ctor
-0x0000007100e52280,O,000168,_ZN4ksys3act20MultiBoneActorBind12C2Ev
+0x0000007100e52280,O,000168,_ZN4ksys3act20MultiBoneActorBind12C1Ev
 0x0000007100e52328,W,000068,_ZN5uking6action22HorseManeGrabbedActionD1Ev
 0x0000007100e5236c,O,000396,_ZN4ksys3act20MultiBoneActorBind12D1Ev
 0x0000007100e524f8,W,000076,_ZN5uking6action22HorseManeGrabbedActionD0Ev
@@ -78856,7 +78856,7 @@ Address,Quality,Size,Name
 0x0000007100e5640c,O,000092,_ZNK5uking6action23HorseReinsDefaultAction18getRuntimeTypeInfoEv
 0x0000007100e56468,W,000108,_ZN5uking6action23HorseReinsDefaultActionD1Ev
 0x0000007100e564d4,W,000116,_ZN5uking6action23HorseReinsDefaultActionD0Ev
-0x0000007100e56548,O,000232,_ZN4ksys3act20MultiBoneActorBind20C2Ev
+0x0000007100e56548,O,000232,_ZN4ksys3act20MultiBoneActorBind20C1Ev
 0x0000007100e56630,U,000068,uking::action::HorseSaddleBindAction::ctor
 0x0000007100e56674,O,000004,_ZN5uking6action21HorseSaddleBindActionD1Ev
 0x0000007100e56678,O,000036,_ZN5uking6action21HorseSaddleBindActionD0Ev
@@ -78872,7 +78872,7 @@ Address,Quality,Size,Name
 0x0000007100e56ca0,O,000372,_ZN5uking6action21HorseSaddleBindAction33checkDerivedRuntimeTypeInfoStaticEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x0000007100e56e14,O,000140,_ZNK4sead15RuntimeTypeInfo6DeriveIN5uking6action24HorseSaddleDefaultActionEE9isDerivedEPKNS0_9InterfaceE
 0x0000007100e56ea0,U,000064,uking::action::HorseSaddleDefaultAction::ctor
-0x0000007100e56ee0,O,000416,_ZN4ksys3act20MultiBoneActorBind36C2Ev
+0x0000007100e56ee0,O,000416,_ZN4ksys3act20MultiBoneActorBind36C1Ev
 0x0000007100e57080,W,000152,_ZN5uking6action24HorseSaddleDefaultActionD1Ev
 0x0000007100e57118,O,000108,_ZN4ksys3act20MultiBoneActorBind36D1Ev
 0x0000007100e57184,W,000160,_ZN5uking6action24HorseSaddleDefaultActionD0Ev
@@ -79385,7 +79385,7 @@ Address,Quality,Size,Name
 0x0000007100e7a54c,U,000056,uking::act::HorseJumpChecker::getJumpASName
 0x0000007100e7a584,U,000052,
 0x0000007100e7a5b8,U,000124,uking::act::HorseObject::construct
-0x0000007100e7a634,O,000200,_ZN4ksys3act20MultiBoneActorBind16C2Ev
+0x0000007100e7a634,O,000200,_ZN4ksys3act20MultiBoneActorBind16C1Ev
 0x0000007100e7a6fc,U,000076,uking::act::HorseObject::dtor
 0x0000007100e7a748,O,000508,_ZN4ksys3act20MultiBoneActorBind16D1Ev
 0x0000007100e7a944,U,000080,uking::act::HorseObject::dtor_thunk180
@@ -94684,7 +94684,7 @@ Address,Quality,Size,Name
 0x0000007101255920,U,000236,
 0x0000007101255a0c,U,000836,
 0x0000007101255d50,U,000748,
-0x000000710125603c,m,000100,_ZN4ksys3act18MultiBoneActorBindC2EiPNS0_23MultiBoneActorBindEntryE
+0x000000710125603c,m,000100,_ZN4ksys3act18MultiBoneActorBindC1EiPNS0_23MultiBoneActorBindEntryE
 0x00000071012560a0,O,000160,_ZN4ksys3act18MultiBoneActorBindD1Ev
 0x0000007101256140,O,000168,_ZN4ksys3act18MultiBoneActorBindD0Ev
 0x00000071012561e8,U,000364,

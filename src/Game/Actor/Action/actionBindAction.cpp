@@ -1,4 +1,5 @@
 #include "Game/Actor/Action/actionBindAction.h"
+#include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::action {
 
@@ -16,6 +17,19 @@ void BindAction::loadParams_() {}
 
 void BindAction::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+void BindAction::bindToParent() {
+    mModelBindInfo.getLink().acquire(getBindParentActor(), false);
+    mModelBindInfo.resetKey(&mModelBindInfo.getLink());
+    mModelBindInfo.mBoneName = mNodeName_d;
+    mModelBindInfo._98 = -1;
+    mModelBindInfo.mMtx.makeRT(*mRotOffset_d, *mTransOffset_d);
+    mActor->setModelBindInfo(&mModelBindInfo);
+}
+
+void BindAction::clearModelBind() {
+    mActor->clearModelBindInfo(&mModelBindInfo);
 }
 
 }  // namespace uking::action

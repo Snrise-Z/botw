@@ -22,6 +22,7 @@ public:
     /* 0x98 */ u32 _98;
 
 protected:
+    void update(sead::Matrix34f* mtx) override;
     bool updateAfterWorldMatrix() override;
 };
 KSYS_CHECK_SIZE_NX150(ModelBindInfo, 0xa0);

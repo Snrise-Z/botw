@@ -51,7 +51,7 @@ void Bolt::loadParams_() {
 void Bolt::calc_() {
     if (mRopeCutReceiver.isReceived()) {
         u32 result = mActor->getModel()->searchMaterial("Mt_Rope");
-        if ((result & 0xffff) != 0xffff && result != 0xffffffffu) {
+        if ((result & 0xffff) != 0xffff && (result >> 16) != 0xffff) {
             s32 unit_idx = result & 0xffff;
             s32 material_idx = static_cast<s32>(result) >> 16;
             mActor->getModel()->getUnits()[unit_idx]->mModelUnit->setMaterialVisible(material_idx,
