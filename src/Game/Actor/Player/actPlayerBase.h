@@ -298,7 +298,12 @@ public:
     // active; other bits mark squatting, being in the air, climbing, hanging on a wall, ...
     u32 mStateFlags;  // 0xcec
 
-    u8 _cf0[0x28];  // 0xcf0
+    u8 _cf0[2];  // 0xcf0
+
+    /// Player state flags. Bit 6 is set while the Magnesis rune is holding an object.
+    u8 mPlayerStateFlags;  // 0xcf2
+
+    u8 _cf3[0x25];  // 0xcf3
 
     /// The player's current hell (trial) type; -1 when unset.
     s32 mHellType;  // 0xd18

@@ -15,6 +15,10 @@ namespace ksys::act {
 class BaseProc;
 }
 
+namespace uking::act {
+class Player;
+}
+
 namespace uking {
 
 class RuneMgr : public ksys::ActorMessageTransceiver::IHandler {
@@ -32,6 +36,9 @@ public:
     s32 getCurrentItem();
     bool isBombCooldownActive(s32 index);
     f32 getBombCooldownProgress(s32 index);
+
+    /// Returns whether the selected rune is @a rune and can currently be used.
+    bool checkIsSelectedRuneAndCanUse(s32 rune, uking::act::Player* player);
 
     class RemoteBombSlotsMaybe : public ksys::MessageTransceiverTxOnly::IHandler {
     public:
