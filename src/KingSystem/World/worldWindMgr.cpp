@@ -1,15 +1,14 @@
 #include "KingSystem/World/worldWindMgr.h"
 #include <aal/Shape.h>
 #include <cstring>
-#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodyCapsule.h"
 #include "KingSystem/World/worldWind.h"
 #include "KingSystem/World/worldWindCapsule.h"
 
 namespace ksys::world {
 
 WindCapsule::WindCapsule()
-    : _8(nullptr), mRigidBody(nullptr), mFlags(0), _1c(1.0f), _50(1.0f), _54(1.0f),
-      mEventELink(nullptr), mEventELinkCreateId(0), mEventSLink(nullptr), mEventSLinkCreateId(0),
+    : mElement(nullptr), mRigidBody(nullptr), mFlags(0), mScale(1.0f), mLength(1.0f), mRadius(1.0f),
       mShape(nullptr), _80(0) {}
 
 WindCapsule::~WindCapsule() {

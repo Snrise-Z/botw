@@ -33,12 +33,12 @@ public:
     static void resetStarPosition();
     static void resetStarProperty();
 
-    s32 mFallHour = 0;
-    s32 mFallMinute = 0;
-    bool mInitialised = false;
-    bool mNeedSpawnStar = false;
-    bool mIsMainField = false;
-    bool _2b = false;
+    s32 mFallHour = 0;            // 0x20
+    s32 mFallMinute = 0;          // 0x24
+    bool mInitialised = false;    // 0x28
+    bool mNeedSpawnStar = false;  // 0x29
+    bool mIsMainField = false;    // 0x2a
+    bool _2b = false;             // 0x2b (never touched by decompiled code)
 };
 KSYS_CHECK_SIZE_NX150(ShootingStarMgr, 0x30);
 
