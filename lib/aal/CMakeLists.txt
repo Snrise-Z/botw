@@ -1,9 +1,11 @@
 project(aal CXX ASM)
 
 add_library(aal OBJECT
+  include/aal/AuxBusCtrl.h
   include/aal/AuxBusDataCtrl.h
   include/aal/AuxBusDataSerialCtrl.h
   include/aal/AuxBusMgr.h
+  include/aal/AuxBusTypes.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
   include/aal/FxDelayInitializeArg.h
@@ -16,12 +18,14 @@ add_library(aal OBJECT
   include/aal/Handle.h
   include/aal/IAssetInfoReadable.h
   include/aal/ISpeakerBalanceSupplier.h
+  include/aal/NamedObj.h
   include/aal/Shape.h
   include/aal/SimpleTimedFader.h
   include/aal/SoundSource.h
   include/aal/SpatialCalculator.h
   include/aal/StreamingViewer.h
   include/aal/TimedFader.h
+  src/AuxBusMgr.cpp
   src/dummy.cpp
 )
 
@@ -33,4 +37,4 @@ target_include_directories(aal PUBLIC include/)
 if(NOT TARGET sead)
   add_subdirectory(../sead)
 endif()
-target_link_libraries(aal PUBLIC sead)
+target_link_libraries(aal PUBLIC sead xlink2)
