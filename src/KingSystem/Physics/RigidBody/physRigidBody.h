@@ -204,7 +204,7 @@ public:
     // 0x0000007100f8e110
     void removeFromWorldImmediatelyAndResetLinks();
     // 0x0000007100f8e3fc
-    void x_11();
+    void x_11(void* arg);
 
     CollisionInfo* getCollisionInfo() const { return mCollisionInfo; }
     void setCollisionInfo(CollisionInfo* info);

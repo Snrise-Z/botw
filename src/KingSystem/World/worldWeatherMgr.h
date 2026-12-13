@@ -33,6 +33,7 @@ public:
     static bool isExposureZero();
     void loadInfo();
     WeatherType rollNewWeather(Climate climate);
+    bool isGetPlayerStole2() const;
     bool x_0();
     void calcNewWeathers();
     void calc_x();

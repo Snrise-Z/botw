@@ -176,6 +176,8 @@ public:
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
 
+    void clearFadeInCreate();
+
     const MesTransceiverId* getMesTransceiverId() const { return mMsgTransceiver.getId(); }
     ActorMessageTransceiver& getMessageTransceiver() { return mMsgTransceiver; }
     void sendMessage(const MesTransceiverId& dest, const MessageType& type, void* user_data,
