@@ -30,7 +30,10 @@ target_sources(uking PRIVATE
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
   actMessageSenderDetonateSwallowedBomb.h
+  actMessageSenderEnemyNotice.cpp
   actMessageSenderEnemyNotice.h
+  actMotorcycle.cpp
+  actMotorcycle.h
   actNpcShopData.cpp
   actObserverContactLayer.h
   actPriestBossMetaAIUnit.cpp
@@ -44,6 +47,7 @@ target_sources(uking PRIVATE
   actWildHorseMgr.h
   actWolfLink.cpp
   actWolfLink.h
+  aiBehaviorFactories.cpp
   IceMakerMgr.cpp
   IceMakerMgr.h
   aiActionFactories.cpp

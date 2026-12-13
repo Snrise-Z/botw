@@ -1,6 +1,12 @@
 #pragma once
 
+#include <gsys/gsysModelAccessKey.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actIDamageManager.h"
+
+namespace gsys {
+class Model;
+}
 
 namespace uking::ai {
 
@@ -13,9 +19,29 @@ public:
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
+    void calc_() override;
     void loadParams_() override;
 
 protected:
+    /// Receives damage and checks whether it hit the configured bone within the damage angle.
+    class DamageCallback : public ksys::act::DamageCallback {
+    public:
+        explicit DamageCallback(gsys::Model* model) : mModel(model) {}
+        ~DamageCallback() override;
+        void call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) override;
+
+        // 0x28
+        gsys::Model* mModel;
+        // 0x30
+        gsys::BoneAccessKeyEx mBoneAccessKey;
+        // 0x68
+        f32 mDamageAngle{};
+    };
+    KSYS_CHECK_SIZE_NX150(DamageCallback, 0x70);
+
+    /// Moves the actor to the secession distance along its front and changes to the leave child.
+    void changeToLeaveChild();
+
     // static_param at offset 0x38
     const float* mSecessionDist_s{};
     // static_param at offset 0x40
@@ -28,6 +54,10 @@ protected:
     sead::SafeString mDamageBaseNode_s{};
     // dynamic_param at offset 0x68
     sead::Vector3f* mTargetPos_d{};
+
+    // 0x70
+    DamageCallback mDamageCallback;
 };
+KSYS_CHECK_SIZE_NX150(SandwormAttackMove, 0xe0);
 
 }  // namespace uking::ai

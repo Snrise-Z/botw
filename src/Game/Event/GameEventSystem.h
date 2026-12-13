@@ -17,9 +17,9 @@ namespace ksys::evt {
 class Actor;
 class ActorBase;
 class ActorBinding;
+class ActorBindings;
 class ActorManager;
 class ActionBase;
-class Context;
 class Event;
 class EventFlowBase;
 class Query;
@@ -36,7 +36,7 @@ class GameEventSystem : public ksys::evt::ActorFactory {
 public:
     GameEventSystem() = default;
 
-    ksys::evt::ActorBindings* createActorBindings(ksys::evt::Context* context) override;
+    ksys::evt::ActorBindings* createActorBindings(sead::Heap* heap) override;
     ksys::evt::EventFlowBase* createEventFlowBase(const void* init_arg,
                                                   ksys::evt::Event* event) override;
     ksys::evt::Actor* createActor(const ksys::evt::ActorBinding* binding,

@@ -20,6 +20,7 @@ target_sources(uking PRIVATE
     UI/euiScreenMgr.h
     UI/UI.cpp
     UI/UI.h
+    UI/ui2dAnimTransform.h
     UI/ui2dAnimTransformBasic.h
     UI/ui2dTexMap.h
     UI/ui2dTextureInfo.h
