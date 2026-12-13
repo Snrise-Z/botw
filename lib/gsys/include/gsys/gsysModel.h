@@ -66,6 +66,10 @@ public:
     void bindModelToBone(ModelUnit* unit, const int* bone_index, bool flag);
     int searchBone(const sead::SafeString& bone_name) const;
 
+    void clear();
+    void requestDraw();
+    void bindToModelScene();
+
     sead::PtrArray<ModelInfo>& getUnits() { return mUnitAccess; }
     const sead::PtrArray<ModelInfo>& getUnits() const { return mUnitAccess; }
 
@@ -86,8 +90,6 @@ public:
     void add_(IModelAccesssHandle* handle) const;
     void remove_(IModelAccesssHandle* handle) const;
     sead::CriticalSection& getCS() const { return mCS; }
-
-    void requestDraw();
 
 private:
     sead::Buffer<ModelInfo> mUnitPool;

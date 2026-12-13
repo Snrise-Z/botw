@@ -1,17 +1,13 @@
 #include "Game/Sound/BgmCtrl.h"
 
+#include "KingSystem/Sound/sndSound.h"
+
 namespace uking {
 
-// FIXME: use SEAD_SINGLETON_DISPOSER_IMPL once the rest of BgmCtrl has been decompiled.
-BgmCtrl::SingletonDisposer_::~SingletonDisposer_() {
-    if (this == sStaticDisposer) {
-        sStaticDisposer = nullptr;
-        sInstance->~BgmCtrl();
-        sInstance = nullptr;
-    }
+inline BgmCtrl::BgmCtrl() {
+    ksys::snd::SoundMgr::instance()->mBgmCtrl = this;
 }
 
-BgmCtrl* BgmCtrl::sInstance = nullptr;
-BgmCtrl::SingletonDisposer_* BgmCtrl::SingletonDisposer_::sStaticDisposer = nullptr;
+SEAD_SINGLETON_DISPOSER_IMPL(BgmCtrl)
 
 }  // namespace uking
