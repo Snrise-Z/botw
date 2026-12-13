@@ -1,6 +1,41 @@
 #include "KingSystem/Physics/physDefines.h"
+#include "KingSystem/Physics/physLayerMaskBuilder.h"
 
 namespace ksys::phys {
+
+bool isGroundLayer(ContactLayer layer) {
+    switch (layer.value()) {
+    case ContactLayer::EntityGroundObject:
+    case ContactLayer::EntityGround:
+    case ContactLayer::EntityGroundSmooth:
+    case ContactLayer::EntityGroundRough:
+    case ContactLayer::EntityTree:
+        return true;
+    default:
+        return false;
+    }
+}
+
+bool isGroundOrObjectLayer(ContactLayer layer) {
+    switch (layer.value()) {
+    case ContactLayer::EntityObject:
+    case ContactLayer::EntityGroundObject:
+    case ContactLayer::EntityGround:
+    case ContactLayer::EntityGroundSmooth:
+    case ContactLayer::EntityTree:
+        return true;
+    default:
+        return false;
+    }
+}
+
+void addStandableLayers(LayerMaskBuilder* builder) {
+    builder->addLayer(ContactLayer::EntityObject);
+    builder->addLayer(ContactLayer::EntityGroundObject);
+    builder->addLayer(ContactLayer::EntityGround);
+    builder->addLayer(ContactLayer::EntityGroundSmooth);
+    builder->addLayer(ContactLayer::EntityTree);
+}
 
 ContactLayerType getContactLayerType(ContactLayer layer) {
     if (layer > ContactLayer::EntityEnd)

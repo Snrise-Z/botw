@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <math/seadMatrix.h>
 #include <math/seadVectorFwd.h>
 
 namespace ksys::act {
@@ -20,6 +21,9 @@ bool isActorSpawnBlocked();
 /// Makes the actor emit a noise of the given level, optionally making it audible to others.
 void emitNoise(f32 noise_level, ksys::act::Actor* actor, bool emit_immediately, bool force);
 
+/// Resets the actor's enemy target.
+void resetEnemyTarget(ksys::act::Actor* actor);
+
 /// Makes the actor look at the given world-space position.
 void setBoneControlLookAtPos(ksys::act::Actor* actor, const sead::Vector3f& pos);
 
@@ -33,5 +37,9 @@ void clearBoneControlLookAt(ksys::act::Actor* actor);
 bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor,
                                        uking::act::MessageSenderBroadCast* sender,
                                        ksys::act::BaseProcLink* link);
+
+/// Registers the actor linked to `link` as the actor's enemy target, using the given transform.
+void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
+                    const sead::Matrix34f& mtx, const sead::Vector3f* pos);
 
 }  // namespace uking::ai

@@ -2430,6 +2430,8 @@ target_sources(uking PRIVATE
   aiZoraHeroWarp2Player.h
   behaviorCreateEaselBase.cpp
   behaviorCreateEaselBase.h
+  behaviorDisableContactLayer.cpp
+  behaviorDisableContactLayer.h
   behaviorNeckRotateToPlayerAndNPC.cpp
   behaviorNeckRotateToPlayerAndNPC.h
   behaviorOnStateXLinkCreate.cpp
@@ -2438,4 +2440,6 @@ target_sources(uking PRIVATE
   behaviorPlayerParasailAltitude.h
   behaviorSendControlFireMessage.cpp
   behaviorSendControlFireMessage.h
+  behaviorXLinkCreateForSandworm.cpp
+  behaviorXLinkCreateForSandworm.h
 )

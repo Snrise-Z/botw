@@ -2,6 +2,8 @@
 
 namespace uking::action {
 
+// NON_MATCHING: instruction scheduling differs, and the padding byte at 0x83 is zeroed as part
+// of a wider store. All members still get the same initial values as the original.
 PriestBossClonesSpawnForDemo::PriestBossClonesSpawnForDemo(const InitArg& arg)
     : ksys::act::ai::Action(arg) {}
 
