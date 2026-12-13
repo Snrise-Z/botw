@@ -1,4 +1,8 @@
 target_sources(uking PRIVATE
+  ButtonComboChecker.h
+  ControllerCalcModeSelector.h
+  StageBinder.h
+  StageFactory.h
   gameSceneTaskMgr.cpp
   gameSceneTaskMgr.h
   SceneMgr.cpp
@@ -7,6 +11,7 @@ target_sources(uking PRIVATE
   GameSceneStatus.h
   gameScene.cpp
   gameScene.h
+  gameSceneDrawMethod.h
   PlayerSavePosInfo.cpp
   PlayerSavePosInfo.h
   gameStageInfo.cpp

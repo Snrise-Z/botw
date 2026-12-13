@@ -20,6 +20,8 @@ class DamageInfoMgr {
     virtual ~DamageInfoMgr();
 
 public:
+    void init(sead::Heap* heap);
+
     /// Boomerang remote bombs are a scrapped feature.
     static bool enableBoomerangRemoteBombs();
     static int getShieldRideBaseFrame();

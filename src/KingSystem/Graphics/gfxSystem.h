@@ -14,6 +14,10 @@
 
 namespace ksys::gfx {
 
+class FarModelCullMgr;
+class GrudgeRenderer;
+class MapRenderer;
+
 // NON_MATCHING (see uking::action::EventChangeShadowNearAndFar::calc_): the mismatch-comment
 // checker resolves that function to this header because its first instruction is the inlined
 // System::instance() below.
@@ -50,6 +54,13 @@ public:
     /// Returns the cascade shadow controller, or nullptr if it has not been created yet.
     ShadowCascadeCtrl* getShadowCascadeCtrl() const { return mShadowCascadeCtrl; }
 
+    /// Returns the map renderer, or nullptr if it has not been created yet.
+    MapRenderer* getMapRenderer() const { return mMapRenderer; }
+    /// Returns the grudge renderer, or nullptr if it has not been created yet.
+    GrudgeRenderer* getGrudgeRenderer() const { return mGrudgeRenderer; }
+    /// Returns the far model culling manager, or nullptr if it has not been created yet.
+    FarModelCullMgr* getFarModelCullMgr() const { return mFarModelCullMgr; }
+
 private:
     u8 _118[0x150 - 0x118];                         // 0x118
     sead::PtrArray<gsys::ModelScene> mModelScenes;  // 0x150
@@ -59,10 +70,17 @@ private:
     bool mRendererActive;                           // 0x280
     u8 _281[0x288 - 0x281];                         // 0x281
     sead::FixedSizeJQ mRendererLodQueue;            // 0x288
-    sead::FixedSizeJQ mRenderer2Queue;              // 0x328
-    u8 _3c8[0xa98 - 0x3c8];                         // 0x3c8
-    ShadowCascadeCtrl* mShadowCascadeCtrl;          // 0xa98
-    u8 _aa0[0xfe8 - 0xaa0];                         // 0xaa0
+    u8 _328[0x388 - 0x328];                         // 0x328 (the model managers start here)
+
+    MapRenderer* mMapRenderer;          // 0x388
+    u8 _390[0x3a0 - 0x390];             // 0x390
+    GrudgeRenderer* mGrudgeRenderer;    // 0x3a0
+    FarModelCullMgr* mFarModelCullMgr;  // 0x3a8
+
+    sead::FixedSizeJQ mRenderer2Queue;      // 0x3b0
+    u8 _450[0xa98 - 0x450];                 // 0x450
+    ShadowCascadeCtrl* mShadowCascadeCtrl;  // 0xa98
+    u8 _aa0[0xfe8 - 0xaa0];                 // 0xaa0
 };
 
 KSYS_CHECK_SIZE_NX150(System, 0xfe8);
