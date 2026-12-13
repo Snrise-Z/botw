@@ -11,8 +11,10 @@ namespace uking::behavior {
 GuardFrontBarrier::GuardFrontBarrier(const InitArg& arg) : GuardFrontBarrierBase(arg) {}
 
 GuardFrontBarrier::~GuardFrontBarrier() {
-    // Explicitly destroy the string member; the compiler otherwise elides the vtable pointer
-    // update that the original destructor performs.
+    // The explicit member destruction makes this destructor user-provided, which is what forces
+    // the compiler to emit the vtable pointer update that the original destructor performs; the
+    // member destruction itself is elided because sead::SafeString is trivial. This mirrors the
+    // OnStateXLinkCreate destructor.
     mTgtName.~SafeStringBase();
 }
 
@@ -20,6 +22,8 @@ bool GuardFrontBarrier::init_(sead::Heap* heap) {
     return GuardFrontBarrierBase::init_(heap);
 }
 
+// The barrier update is duplicated here and in calc() because the original inlines it in both
+// places instead of emitting a separate (non-inlined) helper function.
 void GuardFrontBarrier::enter() {
     GuardFrontBarrierBase::enter();
 

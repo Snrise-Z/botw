@@ -25,7 +25,7 @@ public:
     /// Places the ELink emitter at @a mtx without touching the SLink emitter.
     void setMtxELink(const sead::Matrix34f& mtx) {
         auto* event = static_cast<xlink2::EventELink*>(mELink.getEvent());
-        if (event == nullptr || event->getCreateId() != mELink.getCreateId())
+        if (event == nullptr || event->getCreateId() != u32(mELink.getCreateId()))
             return;
 
         // EventELink keeps its delay emit parameters private, so compute their address instead
