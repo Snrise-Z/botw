@@ -4,6 +4,7 @@
 #include <container/seadSafeArray.h>
 #include <evfl/Action.h>
 #include <evfl/Param.h>
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
@@ -119,8 +120,8 @@ public:
 
     EventResource* getResource() const { return mResource; }
 
-    /// Scratch data that the camera system uses while a demo plays.
-    void* getSceneData() { return _1d8; }
+    /// Scene matrix that the camera system uses while a demo plays.
+    const sead::Matrix34f& getSceneMtx() const { return mSceneMtx; }
 
     void setFlag4();
     void updateStatus();
@@ -172,7 +173,7 @@ private:
     evfl::ActionDoneHandler mActionDoneHandler1;                       // 0x148
     evfl::ActionDoneHandler mActionDoneHandler2;                       // 0x178
     evfl::ActionDoneHandler mActionDoneHandler3;                       // 0x1a8
-    u8 _1d8[0x208 - 0x1d8];                                            // 0x1d8
+    sead::Matrix34f mSceneMtx;                                         // 0x1d8
     s32 mEventType = 0;                                                // 0x208
     u32 _20c = 0;                                                      // 0x20c
     EventFlow* mEventFlow = nullptr;                                   // 0x210

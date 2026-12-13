@@ -44,7 +44,6 @@ public:
     ActorManager* getManager() const { return mManager; }
 
     /// Flags that control demo-specific behaviour for this actor.
-    u32 getDemoFlags() const { return mDemoFlags; }
     u32& demoFlags() { return mDemoFlags; }
     const char* getMessageId() const { return mMessageId; }
     void setMessageId(const char* message_id) { mMessageId = message_id; }

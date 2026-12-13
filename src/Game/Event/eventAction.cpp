@@ -47,16 +47,12 @@ Action::~Action() {
     _71c = 0;
 }
 
-// NON_MATCHING: one extra instruction sets up the unused first argument of handleDemoActionName;
-// the compiler of the original binary elided it.
 void Action::invokeFlowchart(evfl::ActionDoneHandler& handler, const evfl::ActionArg& arg,
                              evfl::ActionDoneHandler& source) {
     ActionBase::invokeFlowchart(handler, arg, source);
     handleDemoActionName(nullptr, arg);
 }
 
-// NON_MATCHING: one extra instruction sets up the unused first argument of handleDemoActionName;
-// the compiler of the original binary elided it.
 void Action::onClipEnter(ksys::evt::ActionContext* context, const evfl::ActionArg& arg) {
     ActionBase::onClipEnter(context, arg);
     handleDemoActionName(nullptr, arg);
@@ -66,9 +62,9 @@ void Action::onClipLeave(ksys::evt::ActionContext* context, const evfl::ActionAr
     ActionBase::onClipLeave(context, arg);
 }
 
-// NON_MATCHING: register allocation and instruction scheduling differ (the outlined function is
-// 1296 bytes vs 1204 in the original), and two side-effect-free loads are ordered differently;
-// the control flow, calls and logic are identical.
+// NON_MATCHING: register allocation and instruction scheduling differ (1296 vs 1204 bytes); the
+// sead::SafeString/FixedSafeString comparisons also emit extra no-op assureTermination virtual
+// calls. The control flow and logic are identical.
 void Action::handleDemoActionName(ksys::evt::ActionContext* context, const evfl::ActionArg& arg) {
     auto* parent = getParent();
     auto* actor = sead::DynamicCast<ksys::evt::ActorBase>(parent);
@@ -93,7 +89,7 @@ void Action::handleDemoActionName(ksys::evt::ActionContext* context, const evfl:
                         }
                     }
                 }
-                camera_system->setSceneName(str, event->getSceneData());
+                camera_system->setSceneName(str, event->getSceneMtx());
             }
             return;
         }

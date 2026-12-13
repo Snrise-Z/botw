@@ -28,8 +28,8 @@ public:
 
     void init(const char* name, const al::ByamlIter& iter, ksys::res::Handle* packHandle);
 
-    /// Updates the scene name used by the active demo camera.
-    void setSceneName(const sead::SafeString& scene_name, void* arg);
+    /// Updates the scene matrix used by the active demo camera.
+    void setSceneName(const sead::SafeString& scene_name, const sead::Matrix34f& mtx);
 
     bool invoked(void*);
     bool finishLoad();
