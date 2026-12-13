@@ -16,6 +16,8 @@ class RigidBodyMotionSensor;
 
 class RigidBodyMotionEntity : public MotionAccessor {
     SEAD_RTTI_OVERRIDE(RigidBodyMotionEntity, MotionAccessor)
+    friend class RigidBody;
+
 public:
     enum class Flag {
         AlwaysCharacterMassScaling = 1 << 0,

@@ -19,9 +19,13 @@ public:
     /// Distance from the owning actor to the tracked actor.
     f32 getDistance() const { return mDistance; }
 
+    /// How much the tracked actor scares the owning actor.
+    f32 getTerrorLevel() const { return mTerrorLevel; }
+
 private:
     /* 0x08 */ BaseProcLink mTargetLink;
-    /* 0x18 */ u8 _18[0xa8 - 0x18];
+    /* 0x18 */ u8 _18[0xa4 - 0x18];
+    /* 0xa4 */ f32 mTerrorLevel{};
     /* 0xa8 */ f32 mDistance{};
     /* 0xac */ u8 _ac[0xb8 - 0xac];
 };
