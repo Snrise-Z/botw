@@ -9,7 +9,11 @@ class ByamlIter;
 
 namespace ksys::eco {
 enum class AreaItemType;
-}
+
+/// Looks up the ecosystem actor name to create for the given actor name and position.
+bool getEcosystemActorName(sead::SafeString* name, const sead::SafeString& actor_name,
+                           const sead::Vector3f& pos);
+}  // namespace ksys::eco
 
 namespace ksys::map {
 class Object;
@@ -151,6 +155,13 @@ bool isWolfOrBear(BaseProcLink* link);
 
 bool isRope(Actor* actor);
 bool isRope(BaseProcLink* link);
+
+/// Returns whether the current weather is rain, snow or a thunderstorm.
+/// @param include_snow whether snowing should count as bad weather too.
+bool isRainingOrSnowingOrThunderStorm(bool include_snow);
+
+/// Returns whether a weapon can be added to the given equipment slot.
+bool callCheckWeaponFreeSlotHandler(const sead::SafeString& weapon_name, s32 count);
 
 bool isTreeOrScaffoldOrSignboard(Actor* actor);
 

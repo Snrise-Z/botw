@@ -1,8 +1,15 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actPlayerLink.h"
+
+namespace ksys::act {
+class ActorLinkConstDataAccess;
+class BaseProcAccessor;
+}  // namespace ksys::act
 
 namespace uking::act {
 
@@ -13,11 +20,252 @@ public:
     void switchEquipment(const sead::SafeString& slot, int frames, int x = -1,
                          const uintptr_t& y = {});
 
+    /// Extra energy/life of the player referenced by the accessor (0 if there is no player).
+    static s32 getExtraEnergy(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static s32 getExtraLife(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     // FIXME: name for x
     void setExtraLife(s32 extra_life, f32 x);
 
-    // The player fields below 0xc58 have not been decompiled yet.
-    u8 _840[0x418];  // 0x840
+    static bool isRidingSandSeal(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool getSandSealActor(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                 ksys::act::BaseProcAccessor* out);
+    static bool isPullSwordFailingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isCutReverseActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+    /// The player's fire resistance level.
+    s32 getFireResistantLevel();
+
+    /// Returns whether any of the player's armor slots is empty.
+    static bool isAnyArmorSlotEmpty(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player is wearing a dyed armor.
+    /// (Named "Equiped" in the original.)
+    static bool isEquipedDyedArmor(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns the number of equipped armors that can be dyed.
+    static s32
+    getNumEquippedDyeableArmorsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player is standing on ground that the foot can cross.
+    static bool isBgCrossFoot(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player is standing on ground that the foot can slide across.
+    static bool isBgCrossSlideFoot(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player is sliding down a slope.
+    static bool isSlopeSliding(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+    // Player state queries. These are static helpers that operate on the player referenced by the
+    // accessor, unlike the same-named virtual methods below which operate on `this`.
+    static bool isWearingNoUpperArmor(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isWearingNoArmor(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isSwimming(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isRidingHorse(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isGroundForEvent(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isClimbingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool x_42(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isOnLadderMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isInAirMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isParagliderOut(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isSquattingStillMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isWaterDivingJumpActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isInWater(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isOnRaft(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isWaterFallActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isLargeDamageActive(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isShieldSurfing(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isOnIceMakerBlock(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool runeMgrCheckCanUseStasis(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool runeMgrCheckCanUseSquareBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool runeMgrCheckCanUseRoundBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+    // Actor's virtuals occupy the first slots of the vtable. The remaining slots have not been
+    // decompiled: the lower ones belong to CombatActor/DynamicActor and the rest to PlayerBase.
+    // They are declared here (in vtable order) so that virtual calls through a PlayerBase land on
+    // the same slots as in the original.
+    virtual void m148();                                 // 0x4a0
+    virtual void m149();                                 // 0x4a8
+    virtual void m150();                                 // 0x4b0
+    virtual void m151();                                 // 0x4b8
+    virtual void m152();                                 // 0x4c0
+    virtual void m153();                                 // 0x4c8
+    virtual void m154();                                 // 0x4d0
+    virtual void m155();                                 // 0x4d8
+    virtual void m156();                                 // 0x4e0
+    virtual void m157();                                 // 0x4e8
+    virtual void m158();                                 // 0x4f0
+    virtual void m159();                                 // 0x4f8
+    virtual void m160();                                 // 0x500
+    virtual void m161();                                 // 0x508
+    virtual void m162();                                 // 0x510
+    virtual void m163();                                 // 0x518
+    virtual void m164();                                 // 0x520
+    virtual void m165();                                 // 0x528
+    virtual void m166();                                 // 0x530
+    virtual void m167();                                 // 0x538
+    virtual void m168();                                 // 0x540
+    virtual void m169();                                 // 0x548
+    virtual void m170();                                 // 0x550
+    virtual void m171();                                 // 0x558
+    virtual void m172();                                 // 0x560
+    virtual void m173();                                 // 0x568
+    virtual void m174();                                 // 0x570
+    virtual void m175();                                 // 0x578
+    virtual void m176();                                 // 0x580
+    virtual bool isRidingHorse();                        // 0x588
+    virtual void m178();                                 // 0x590
+    virtual void isBowEquipmentType();                   // 0x598
+    virtual void isReloadingOrChargingOrShootingBow();   // 0x5a0
+    virtual void isPlayingWeaponThrowChargeOrThrowAS();  // 0x5a8
+    virtual void isPlayingWeaponThrowAS();               // 0x5b0
+    virtual void isPlayingHorseBowEndUpperAS();          // 0x5b8
+    virtual void m184();                                 // 0x5c0
+    virtual void isHangingOnWall();                      // 0x5c8
+    virtual void isClimbing();                           // 0x5d0
+    virtual void isOnLadder();                           // 0x5d8
+    virtual void isSwimming();                           // 0x5e0
+    virtual void isSwimDashActive();                     // 0x5e8
+    virtual void isDiveMoveActive();                     // 0x5f0
+    virtual void isWaterFallActive();                    // 0x5f8
+    virtual void m192();                                 // 0x600
+    virtual void isShieldRide_();                        // 0x608
+    virtual void isParagliderOut();                      // 0x610
+    virtual void isParagliderLanding();                  // 0x618
+    virtual void isKokkoGlideActive();                   // 0x620
+    virtual void m197();                                 // 0x628
+    virtual void isNoShieldDamageFloor();                // 0x630
+    virtual void isSquatting();                          // 0x638
+    virtual void isInAir();                              // 0x640
+    virtual void isCaught();                             // 0x648
+    virtual void isSubjectiveView();                     // 0x650
+    virtual void isGrabPouchUpperASActive();             // 0x658
+    virtual void isDyingOrRespawning();                  // 0x660
+    virtual void isBlownOffOrDying();                    // 0x668
+    virtual void isRespawnFadedOutMaybe();               // 0x670
+    virtual void isLargeDamageBlownOff();                // 0x678
+    virtual void m208();                                 // 0x680
+    virtual void m209();                                 // 0x688
+    virtual void m210();                                 // 0x690
+    virtual void m211();                                 // 0x698
+    virtual void isCameraChaseBlocked();                 // 0x6a0
+    virtual void isMasterSwordEquipped();                // 0x6a8
+    virtual void m214();                                 // 0x6b0
+    virtual void m215();                                 // 0x6b8
+    virtual void armorEffectHasWakeWindEffect();         // 0x6c0
+    virtual void m217();                                 // 0x6c8
+    virtual void m218();                                 // 0x6d0
+    virtual void m219();                                 // 0x6d8
+    virtual void m220();                                 // 0x6e0
+    virtual void m221();                                 // 0x6e8
+    virtual void isInPlayerDeadAI();                     // 0x6f0
+    virtual void getRiddenMotorcycleVec1178AndFlag();    // 0x6f8
+    virtual void isDoingChargeAttack();                  // 0x700
+    virtual void isPlayingWeaponEquipAS();               // 0x708
+    virtual void isPlayingItemEquipOrBombReadyAS();      // 0x710
+    virtual void isHoldingKatana();                      // 0x718
+    virtual void releaseCarriedObject();                 // 0x720
+    virtual void stopSlowTime();                         // 0x728
+    virtual void m230();                                 // 0x730
+    virtual void getWeaponBonusRate();                   // 0x738
+    virtual void getAncientAttackRate();                 // 0x740
+    virtual void getWeaponBrakeRate();                   // 0x748
+    virtual void getUpperUseMantleType();                // 0x750
+    virtual void getTemperature();                       // 0x758
+    virtual void getBoneAttackRate();                    // 0x760
+    virtual void isJumpButtonTrig();                     // 0x768
+    virtual void isJumpButtonHold();                     // 0x770
+    virtual void m239();                                 // 0x778
+    virtual void m240();                                 // 0x780
+    virtual void m241();                                 // 0x788
+    virtual void m242();                                 // 0x790
+    virtual void isReloadingOrChargingBow();             // 0x798
+    virtual void getAimDir();                            // 0x7a0
+    virtual void getPosCopyMagnesis3Maybe();             // 0x7a8
+    virtual void getAimBasePos();                        // 0x7b0
+    virtual void m247();                                 // 0x7b8
+    virtual void getEquippedBowLength();                 // 0x7c0
+    virtual void m249();                                 // 0x7c8
+    virtual void m250();                                 // 0x7d0
+    virtual void m251();                                 // 0x7d8
+    virtual void m252();                                 // 0x7e0
+    virtual void m253();                                 // 0x7e8
+    virtual void m254();                                 // 0x7f0
+    virtual void m255();                                 // 0x7f8
+    virtual void isItemOrBombStartASPlaying();           // 0x800
+    virtual void isItemStartASPlaying();                 // 0x808
+    virtual void getClimbMoveAngle();                    // 0x810
+    virtual void m259();                                 // 0x818
+    virtual void m260();                                 // 0x820
+    virtual void getLadderMoveAngle();                   // 0x828
+    virtual void isGroundForEvent();                     // 0x830
+    virtual void getRagdollPhysics();                    // 0x838
+    virtual void getRagdollPhysicsConst();               // 0x840
+    virtual sead::Vector3f& m265();                      // 0x848
+    virtual void switchEquipmentForEvent();              // 0x850
+    virtual void equipWeapon();                          // 0x858
+    virtual bool isWeaponEquipped();                     // 0x860
+    virtual bool isShieldEquipped();                     // 0x868
+    virtual bool isBowEquipped();                        // 0x870
+    virtual void getWeaponType();                        // 0x878
+    virtual void getArmorNameOrDefault();                // 0x880
+    virtual void getEquippedSword();                     // 0x888
+    virtual void getEquippedShield();                    // 0x890
+    virtual void getEquippedBow();                       // 0x898
+    virtual void getArmorActor();                        // 0x8a0
+    virtual void acquireArmorActor();                    // 0x8a8
+    virtual void getArmorDyeColorMaybe();                // 0x8b0
+    virtual void getNumEquippedDyeableArmors();          // 0x8b8
+    virtual bool isAnyArmorSlotEmpty();                  // 0x8c0
+    virtual bool isEquippedDyedArmor();                  // 0x8c8
+    virtual void getArmorSeriesType();                   // 0x8d0
+    virtual void getEnemyTeamMaybe();                    // 0x8d8
+    virtual bool isFullArmorSeriesSet();                 // 0x8e0
+    virtual bool isArmorSeriesInSlotMaybe();             // 0x8e8
+    virtual void getMaskType();                          // 0x8f0
+    virtual bool isUnequipping();                        // 0x8f8
+    virtual void getRiddenHorseGear();                   // 0x900
+    virtual void getRiddenMountEffectiveGear();          // 0x908
+    virtual bool isRiddenMountAccelerating();            // 0x910
+    virtual void getRiddenAnimalType();                  // 0x918
+    virtual void m292();                                 // 0x920
+    virtual bool canTalkToNpcWhileRiding();              // 0x928
+    virtual void m294();                                 // 0x930
+    virtual void m295();                                 // 0x938
+    virtual void m296();                                 // 0x940
+    virtual void getAttackComboCount();                  // 0x948
+    virtual void m298();                                 // 0x950
+    virtual void m299();                                 // 0x958
+    virtual void m300();                                 // 0x960
+    virtual void getArrowChargeRate();                   // 0x968
+    virtual bool isInBowShootState();                    // 0x970
+    virtual void m303();                                 // 0x978
+    virtual bool isMasterSwordAtFullLife();              // 0x980
+    virtual void getMasterSwordLifeClamped();            // 0x988
+    virtual bool isStaminaExhausted();                   // 0x990
+    virtual void setPlayerStateToUnequipAndWait();       // 0x998
+    virtual void m308();                                 // 0x9a0
+    virtual void setModelOpacityWithEquipment();         // 0x9a8
+    virtual void approachModelOpacity();                 // 0x9b0
+    virtual void setActorFlag2_20WithEquipment();        // 0x9b8
+    virtual void getModelBoneIndex();                    // 0x9c0
+    virtual void m313();                                 // 0x9c8
+    virtual void getDamageColor();                       // 0x9d0
+    virtual void getModelOpacityForEquipmentMaybe();     // 0x9d8
+    virtual void getWarpEffectValue();                   // 0x9e0
+    virtual void getChemicalIceRatio();                  // 0x9e8
+    virtual void m318();                                 // 0x9f0
+    virtual void getNoiseRate();                         // 0x9f8
+    virtual void getStatusEffectSpeed();                 // 0xa00
+    virtual s32 getExtraLife();                          // 0xa08
+    virtual s32 getExtraEnergy();                        // 0xa10
+    virtual void clearStatusEffects();                   // 0xa18
+
+    // These player fields have not been decompiled yet.
+    u8 _840[0x3fc];  // 0x83c
+
+    // The PlayerLink interface that the player actor implements.
+    ksys::act::PlayerLink mPlayerLink;  // 0xc38
+    u8 _c40[4];                         // 0xc40
+
+    u32 mPlayerFlags;  // 0xc44
+
+    u8 _c48[0x10];  // 0xc48
 
     // Guards mFlags while equipment actors are being (re)created.
     sead::CriticalSection mEquipChangeLock;  // 0xc58
@@ -25,8 +273,17 @@ public:
     // bit 0x20 is set once the equipment change request was handed off to the game.
     u32 mFlags;  // 0xc98
 
-    // Fields not used by switchEquipment have not been decompiled yet.
-    u8 _c9c[0x21c];  // 0xc9c
+    u8 _c9c[0x7c];  // 0xc9c
+
+    /// The player's current hell (trial) type; -1 when unset.
+    s32 mHellType;  // 0xd18
+
+    u8 _d1c[0x84];  // 0xd1c
+
+    // Name of the actor that last dealt damage to the player.
+    sead::SafeString mLastDamageAttackerName;  // 0xda0
+
+    u8 _db0[0x108];  // 0xdb0
 
     // Guards the pending equipment change requests below.
     sead::CriticalSection mPendingEquipChangeLock;  // 0xeb8
@@ -45,6 +302,19 @@ public:
     u64 mPendingWeaponChangeValueSword __attribute__((packed));   // 0x1124
     u64 mPendingWeaponChangeValueShield __attribute__((packed));  // 0x112c
     u64 mPendingWeaponChangeValueBow __attribute__((packed));     // 0x1134
+
+    u8 _113c[0x72c];  // 0x113c
+
+    s32 mMaxLife;     // 0x1868
+    f32 mMaxStamina;  // 0x186c
 };
+
+u32 getDeathReason(PlayerBase* player);
+
+/// Returns whether the actor acquired by @a accessor is in the given element state.
+bool checkActorElementState(const ksys::act::ActorLinkConstDataAccess& accessor, s32 element_state);
+
+/// Returns whether @a actor is touching the ground.
+bool isActorOnGroundContact(ksys::act::Actor* actor, bool check_ridden);
 
 }  // namespace uking::act

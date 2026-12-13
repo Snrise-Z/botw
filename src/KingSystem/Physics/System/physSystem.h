@@ -31,6 +31,7 @@ class RayCastRequestMgr;
 class RagdollControllerKeyList;
 class RagdollInstanceMgr;
 class RigidBody;
+class RigidBodyDividedMeshShapeMgr;
 class RigidBodyRequestMgr;
 class StaticCompoundMgr;
 class SystemData;
@@ -112,6 +113,14 @@ public:
     void finalize();
     void initGroupFilterXs();
 
+    // 0x0000007101216740
+    void calc();
+    // 0x000000710121677c
+    void setPauseState(bool state);
+
+    // 0x0000007101215550
+    bool runJobsMaybe(const sead::SafeString& name);
+
     // 0x0000007101215754
     void lockWorld(ContactLayerType type, const char* description = nullptr, int b = 0,
                    OnlyLockIfNeeded only_lock_if_needed = OnlyLockIfNeeded::No);
@@ -127,6 +136,12 @@ public:
                                            GroundHit ground_hit = GroundHit::HitAll);
 
     RagdollControllerKeyList* getRagdollCtrlKeyList() const;
+
+    // 0x0000007101216c58
+    void setRigidBodyDividedMeshShapeMgr(RigidBodyDividedMeshShapeMgr* mgr);
+
+    // 0x00000071012167ec
+    void setSensorContactListenerDisableContactPointInfoNotifications(bool value);
 
     // TODO: rename
     // 0x0000007101216c60
@@ -156,7 +171,9 @@ private:
     sead::Vector3f mGravity{0.0f, -14.700001f, 0.0f};  // 0x48
     sead::Vector3f mGravityDir{0.0f, -1.0f, 0.0f};     // 0x54
     bool mPaused = false;                              // 0x60
-    u8 _61[0x64 - 0x61] = {};                          // 0x61
+    bool mCalcPaused = false;                          // 0x61
+    bool mIsUpdatingPhysics = false;                   // 0x62
+    u8 _63 = 0;                                        // 0x63
     float _64 = 1.0 / 30.0;                            // 0x64
     float _68 = 1.0 / 30.0;                            // 0x68
     float _6c = 1.0;                                   // 0x6c
@@ -179,7 +196,7 @@ private:
     StaticCompoundMgr* mStaticCompoundMgr{};
     RigidBodyRequestMgr* mRigidBodyRequestMgr{};
     RagdollInstanceMgr* mRagdollInstanceMgr{};
-    void* mRigidBodyDividedMeshShapeMgr{};
+    RigidBodyDividedMeshShapeMgr* mRigidBodyDividedMeshShapeMgr{};
     SystemData* mSystemData{};
     MaterialTable* mMaterialTable{};
     RayCastRequestMgr* mRayCastRequestMgr{};

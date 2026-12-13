@@ -90,6 +90,9 @@ public:
     static u32 getConstant2() { return sConstant2; }
     static u32 getConstant4() { return sConstant4; }
 
+    /// Dumps the currently registered resident actors to a CSV file at the given path.
+    void writeResidentActorsCsv(const sead::SafeString& path);
+
     virtual ~BaseProcMgr();
 
     void init(sead::Heap* heap, s32 num_job_types, u32 main_thread_id, u32 havok_thread_id1,
@@ -220,6 +223,7 @@ public:
     u32 getNumJobTypes() const { return mJobLists.size(); }
     BaseProcJobLists& getJobLists(JobType type) { return mJobLists[u32(type)]; }
     bool isPushingJobs() const { return mIsPushingJobs; }
+    void setPushingJobs(bool pushing_jobs) { mIsPushingJobs = pushing_jobs; }
 
     static u32 sConstant0;
     static u32 sConstant1;

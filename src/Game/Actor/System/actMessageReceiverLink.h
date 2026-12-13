@@ -25,19 +25,13 @@ public:
 
     virtual void resetPayload() {}
 
-protected:
+public:
     /* 0x08 */ ksys::act::BaseProcLink mLink;
     /* 0x18 */ ksys::MesTransceiverId mSource;
     /* 0x30 */ bool mReceived{};
-    // The padding keeps the payload at 0x34 and stops the compiler from placing derived members
-    // in the base class's tail padding.
+    // Padding that makes subclass fields start at 0x34 rather than at the byte right after
+    // mReceived. Subclasses store their payload there, sometimes as a value wider than a byte.
     /* 0x31 */ u8 _31[3];
-    // A byte payload is used by the byte-message receivers, a float payload by the
-    // follow-ratio receiver; the two share the payload slot at 0x34.
-    /* 0x34 */ union {
-        u8 mPayload;
-        f32 mPayloadFloat;
-    };
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverLink, 0x38);
 

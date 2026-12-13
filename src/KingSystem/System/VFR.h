@@ -64,6 +64,9 @@ public:
     f32 getDeltaAndSetMin(f32* raw_delta_frames, u32 include_mask, u32 exclude_mask);
     void resetTimeMultipliers();
     bool hasCustomTimeMultiplier() const;
+
+    void setSlowTime(f32 value, u32 type);
+    void endSlowTime(u32 type);
     // TODO: requires ksys::Sound
     void setTimeMultiplier(u32 idx, f32 multiplier);
     // TODO: requires ksys::Sound
@@ -74,6 +77,9 @@ public:
 
     f32 getDeltaTime(u32 core) const { return *mDeltaTimes[core]; }
     f32 getDeltaTime() const { return getDeltaTime(sead::CoreInfo::getCurrentCoreId()); }
+
+    f32 getRawDeltaTime(u32 core) const { return *mRawDeltaTimes[core]; }
+    f32 getRawDeltaTime() const { return getRawDeltaTime(sead::CoreInfo::getCurrentCoreId()); }
 
     f32 getIntervalRatio(u32 core) const { return *mIntervalRatios[core]; }
     f32 getIntervalRatio() const { return getIntervalRatio(sead::CoreInfo::getCurrentCoreId()); }

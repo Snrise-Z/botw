@@ -22,9 +22,15 @@ class Framework;
 class MethodTreeMgr;
 }  // namespace sead
 
+namespace uking {
+class SaveSystem;
+}
+
 namespace ksys::map {
 class MubinIter;
-}
+class Object;
+bool isFlagSet(bool* out, bool debug, const Object* obj);
+}  // namespace ksys::map
 
 namespace ksys::gdt {
 
@@ -253,6 +259,13 @@ public:
 
     TriggerParamRef& getParam() { return mParam; }
     TriggerParamRef& getParamBypassPerm() { return mParamBypassPerm; }
+
+    /// Puts the game data manager into change-only mode.
+    void setChangeOnlyMode() {
+        mBitFlags.set(BitFlag::_1);
+        mParam.setChangeOnlyOnce(true);
+        mParamBypassPerm.setChangeOnlyOnce(true);
+    }
 
 #define GDT_GET_HANDLE_(NAME, GET_IDX_NAME)                                                        \
     FlagHandle NAME(const sead::SafeString& name) const {                                          \
@@ -522,6 +535,9 @@ public:
     }
 
 private:
+    friend class uking::SaveSystem;
+    friend bool map::isFlagSet(bool*, bool, const map::Object*);
+
     enum class BitFlag {
         _1 = 0x1,
         _2 = 0x2,
@@ -549,6 +565,7 @@ private:
 
     enum class ResetFlag {
         AnimalMaster = 0x10,
+        _8 = 0x8,
     };
 
     enum class SyncFlag {

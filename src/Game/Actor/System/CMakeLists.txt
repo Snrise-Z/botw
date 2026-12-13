@@ -1,6 +1,25 @@
 add_subdirectory(Action)
 
 target_sources(uking PRIVATE
+    actAttentionBinder.h
+    actBodyHit.h
+    actLockedProcLink.h
+    actMessageReceiverAttackGuarded.cpp
+    actMessageReceiverAttackGuarded.h
+    actMessageReceiverAttackHadNoEffect.cpp
+    actMessageReceiverAttackHadNoEffect.h
+    actMessageReceiverAttackJustGuarded.cpp
+    actMessageReceiverAttackJustGuarded.h
+    actMessageReceiverBossBattleRoomRotate.cpp
+    actMessageReceiverBossBattleRoomRotate.h
+    actMessageReceiverCatchWeapon.cpp
+    actMessageReceiverCatchWeapon.h
+    actMessageReceiverDamageField.cpp
+    actMessageReceiverDamageField.h
+    actMessageReceiverEnemyNotice.cpp
+    actMessageReceiverEnemyNotice.h
+    actMessageReceiverGerudoHeroSoulGift.cpp
+    actMessageReceiverGerudoHeroSoulGift.h
     actMessageReceiverGiveUpPosOnNavMesh.cpp
     actMessageReceiverGiveUpPosOnNavMesh.h
     actMessageReceiverLink.h
@@ -20,6 +39,12 @@ target_sources(uking PRIVATE
     actMessageSenderCatchWeapon.h
     actMessageSenderDisableWeakPoint.cpp
     actMessageSenderDisableWeakPoint.h
+    actPriestBossMetaAIUnit.h
+    actRegistedActorEntry.h
+    actRegistedActorLinks.cpp
+    actRegistedActorLinks.h
+    actRegistedActorSet.cpp
+    actRegistedActorSet.h
     MessageReceiverMagneFollowRatio.h
     actMessageReceiverNoAvoidDanger.cpp
     actMessageReceiverNoAvoidDanger.h

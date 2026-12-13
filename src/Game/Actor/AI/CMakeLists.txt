@@ -37,6 +37,7 @@ target_sources(uking PRIVATE
   aiAirOctaState.h
   aiAirOctaWait.cpp
   aiAirOctaWait.h
+  aiAITreeVariableBase.h
   aiAlertCreationNestOnTree.cpp
   aiAlertCreationNestOnTree.h
   aiAmbushableWeaponShoot.cpp
@@ -1297,7 +1298,13 @@ target_sources(uking PRIVATE
   aiMessageReceiveCheckBasic.h
   aiMessageReceiveCheckEveryFrame.cpp
   aiMessageReceiveCheckEveryFrame.h
+  aiMessageReceiver8000045.h
   aiMessageReceiverBallOperateMaybe.h
+  aiMessageReceiverBroadCast.h
+  aiMessageReceiverHorseRideMoveToFail.h
+  aiMessageReceiverHorseRideMoveToFinish.h
+  aiMessageReceiverPullOutTreeReady.h
+  aiMessageSenderPullOutTreeRequest.h
   aiMetalObjectBuried.cpp
   aiMetalObjectBuried.h
   aiMetalObjectFixed.cpp
@@ -1716,6 +1723,7 @@ target_sources(uking PRIVATE
   aiRegistedActor.h
   aiRegistedActorNumTwoSelect.cpp
   aiRegistedActorNumTwoSelect.h
+  aiRegistedActorUnit.h
   aiRemainElectricCannonBeamAttack.cpp
   aiRemainElectricCannonBeamAttack.h
   aiRemainElectricCannonRoot.cpp
@@ -1736,6 +1744,7 @@ target_sources(uking PRIVATE
   aiRemainsLithograph.h
   aiRemainsRoot.cpp
   aiRemainsRoot.h
+  aiRemainsWaterBattleInfo.h
   aiRemainsWaterBattleRoot.cpp
   aiRemainsWaterBattleRoot.h
   aiRemainsWaterBulletController.cpp
@@ -1960,6 +1969,7 @@ target_sources(uking PRIVATE
   aiSiteBossSpearRoot.h
   aiSiteBossSpearThrow.cpp
   aiSiteBossSpearThrow.h
+  aiSiteBossSwordAfterImageUnit.h
   aiSiteBossSwordApproachRoot.cpp
   aiSiteBossSwordApproachRoot.h
   aiSiteBossSwordAttackRoot.cpp
@@ -2417,6 +2427,21 @@ target_sources(uking PRIVATE
   aiZoraHeroSoulGiftRoot.h
   aiZoraHeroWarp2Player.cpp
   aiZoraHeroWarp2Player.h
+  behaviorCreateEaselBase.cpp
+  behaviorCreateEaselBase.h
+  behaviorDisableContactLayer.cpp
+  behaviorDisableContactLayer.h
+  behaviorNeckRotateToPlayerAndNPC.cpp
+  behaviorNeckRotateToPlayerAndNPC.h
+  behaviorOnChangeXLinkCreate.h
+  behaviorOnChangeXLinkCreateAtTarget.cpp
+  behaviorOnChangeXLinkCreateAtTarget.h
+  behaviorOnStateXLinkCreate.cpp
+  behaviorOnStateXLinkCreate.h
   behaviorPlayerParasailAltitude.cpp
   behaviorPlayerParasailAltitude.h
+  behaviorSendControlFireMessage.cpp
+  behaviorSendControlFireMessage.h
+  behaviorXLinkCreateForSandworm.cpp
+  behaviorXLinkCreateForSandworm.h
 )

@@ -663,7 +663,7 @@ void Manager::onStageInit(StageType stage_type, bool is_demo, bool is_main_field
     getTempMgr()->reset();
     getWeatherMgr()->reset();
     getEnvMgr()->reset();
-    getShootingStarMgr()->reset();
+    getShootingStarMgr()->spawnStar();
     getDofMgr()->reset();
 
     _7ac = 0;
@@ -906,5 +906,12 @@ void Manager::setIgnitedLevel(int level, float radius, sead::Vector3f center) {
 
 bool Manager::isTemperatureSet() const {
     return mTempDirectTimer != 0 || mTempDirectDayTimer != 0 || mTempDirectNightTimer != 0;
+}
+
+WeatherMgr* getWeatherMgr() {
+    Manager* manager = Manager::instance();
+    if (manager == nullptr)
+        return nullptr;
+    return manager->getWeatherMgr();
 }
 }  // namespace ksys::world

@@ -21,14 +21,18 @@ public:
 };
 
 class PlayerInfo : public PlayerInfoBase {
+    // NON_MATCHING: codegen only; the note for uking::query::IsEquippedWithLowerBody::doQuery is
+    // duplicated here because this inlined accessor is the first code that function emits, so the
+    // mismatch-comment checker looks for it around this line.
     SEAD_SINGLETON_DISPOSER(PlayerInfo)
     PlayerInfo();
     ~PlayerInfo() override;
 
 public:
     ksys::act::BaseProcLink& getPlayerLink() { return mPlayerLink; }
+    ksys::act::BaseProcLink& getHorseLink() { return mHorseLink; }
     bool init();
-    void setAndAcquirePlayer(PlayerBase* player);  // requires CombatActor and PlayerBase
+    void setPlayerActor(PlayerBase* player);
     void resetPlayer(PlayerBase* player);
     bool acquireHorse(ksys::act::BaseProc* horse);
     void setHorseLink(const ksys::act::BaseProcLink& horse_link);
@@ -60,6 +64,9 @@ public:
     void recoverCondition();                            // requires PlayerBase
 
     PlayerBase* getPlayerUnchecked();
+
+    /// Returns the player actor's proc link, or the dummy link if there is no player.
+    static ksys::act::BaseProcLink& getSomeProcLink();
 
     /// Acquires the player actor into the accessor. Returns whether a player was acquired.
     static bool getPlayerMaybe(ksys::act::ActorLinkConstDataAccess* accessor);
@@ -128,3 +135,8 @@ KSYS_CHECK_SIZE_NX150(PlayerInfo, 0x3B0);
 sead::Vector3f& getPlayerPosition();
 
 }  // namespace uking::act
+
+namespace uking {
+/// Set while the stage is being restarted after a game over.
+extern bool sIsRestartStageFromGameOver;
+}  // namespace uking

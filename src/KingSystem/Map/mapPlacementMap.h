@@ -27,6 +27,8 @@ class PlacementMapMgr;
 class PlacementActors;
 
 class PlacementMap {
+    friend class PlacementMapMgr;
+
     struct HkscRes {
     public:
         enum class Status : int {
@@ -94,7 +96,7 @@ private:
     void updateObjectCollisionAndId(int id, Object* obj);
     void unloadHksc(int hksc_idx);
     bool clearStaticCompoundActorId(int id);
-    int x_1(int id);
+    bool x_1(int idx, f32 x, f32 z);
     bool staticCompoundStuff(int sc_id, bool cleanup);
     int doSomethingStaticCompound(int hksc_idx);
     bool isDynamicLoaded(const sead::Vector3f& pos);

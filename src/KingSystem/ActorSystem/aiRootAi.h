@@ -8,7 +8,12 @@
 #include "KingSystem/ActorSystem/actAiParam.h"
 #include "KingSystem/ActorSystem/actAiQueries.h"
 #include "KingSystem/ActorSystem/actAiQuery.h"
+#include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/Utils/Types.h"
+
+namespace uking::ai {
+class StoneOctarockWait;
+}  // namespace uking::ai
 
 namespace ksys::act::ai {
 
@@ -17,12 +22,22 @@ public:
     virtual ~IRootAi() = default;
 };
 
+/// Fills the given AIDefs with the parameters that were passed at creation time.
+bool loadActorParamsIntoClassDef(Actor* actor, AIDef* map_unit_def, AIDef* ai_tree_def, s32* count,
+                                 u32* i, InstParamPack::Buffer* params);
+
+/// Returns the extra heap size required to store the given creation-time parameters in an AIDef.
+s32 getExtraHeapSizeForParams(InstParamPack::Buffer* params);
+
 enum class RootAiFlag {
     _8 = 8,
 };
 
 // TODO: rename
-enum class RootAiFlag2 {};
+enum class RootAiFlag2 {
+    // Checked by the Stone Octarock AIs when deciding whether to stand guard.
+    _1 = 1,
+};
 
 class RootAi : public Ai, public IRootAi {
     SEAD_RTTI_OVERRIDE(RootAi, Ai)
@@ -36,6 +51,16 @@ public:
     void leave_() override;
     bool handleMessage_(const Message& message) override;
     void calc() override;
+
+    /// Creates and initialises every class (actions, AIs, behaviors and queries) used by this AI.
+    bool createAiClass(InstParamPack::Buffer* params, sead::Heap* heap);
+    /// @returns whether the current child is the first one.
+    bool isChildIdx0() const;
+    void onActorPreDelete1();
+    bool cleanUp();
+
+    /// Always returns false.
+    bool stubbedRet0();
 
     const ParamPack& getMapUnitParams() const { return mMapUnitParams; }
     const ParamPack& getAiTreeParams() const { return mAiTreeParams; }
@@ -74,6 +99,7 @@ public:
 private:
     friend class ActionBase;
     friend class DemoRootAI;
+    friend class uking::ai::StoneOctarockWait;
 
     // TODO: rename and put this in a different translation unit
     struct SomeStruct {
@@ -89,6 +115,9 @@ private:
 
     void calc_() override;
 
+    /// Applies the chemical settings of the AI's actor to the root AI.
+    void initChemical();
+
     f32 _40 = 1.0;
     u32 _44{};
     Actions mActions;
@@ -96,7 +125,7 @@ private:
     Behaviors mBehaviors;
     Queries mQueries;
     sead::SafeArray<Behavior*, 3> mBehaviorsByStopAndCalcTiming[2]{};
-    void* _138{};
+    Behavior* _138{};
     SomeStruct* _140{};
     u32 mI{};
     s16 mAt{};

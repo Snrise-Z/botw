@@ -517,9 +517,9 @@ void EnvMgr::setPaletteSet(int palette) {
         return;
     mPaletteSetOverride = palette;
     mPaletteSetOverrideTimer = 4;
-    _6b5c8 = 1;
-    _6b5cc = 1;
-    _6b550 = 1.0;
+    mPaletteChangeFrame = 1;
+    mPaletteEndFrame = 1;
+    mPaletteSpeed = 1.0;
 }
 
 void EnvMgr::setCharAmbientScale(sead::Color4f color) {

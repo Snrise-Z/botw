@@ -73,6 +73,7 @@ target_sources(uking PRIVATE
   AtomicLongBitFlag.h
   BitField.h
   Debug.h
+  ExpHeapAccessor.h
   FixedString.h
   HashUtil.h
   HeapUtil.cpp
@@ -85,5 +86,8 @@ target_sources(uking PRIVATE
   TypeTraits.h
   Types.h
   seadCapsule.h
+  seadControllerRumbleAddon.h
+  seadDebugMenuSkinBase.h
+  seadDebugMenuSkinDefault.h
   seadRendering.h
 )

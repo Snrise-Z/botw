@@ -1,12 +1,52 @@
 target_sources(uking PRIVATE
+  frmActorPhysicsJob.cpp
+  frmActorPhysicsJob.h
   frmBoundState.cpp
   frmBoundState.h
   frmCalcAwarenessJob.cpp
   frmCalcAwarenessJob.h
+  frmCalcFrameJob1.cpp
+  frmCalcFrameJob1.h
+  frmCalcFrameJob2.cpp
+  frmCalcFrameJob2.h
+  frmCalcPrioJob.cpp
+  frmCalcPrioJob.h
+  frmCalcView1Job.cpp
+  frmCalcView1Job.h
+  frmCharacterControllerJob.cpp
+  frmCharacterControllerJob.h
   frmController.h
+  frmControllerRumbleAddon.cpp
+  frmControllerRumbleAddon.h
+  frmControllerSingletonDisposer.cpp
+  frmDebugMenuSkin.cpp
+  frmDebugMenuSkin.h
+  frmDebugStatus.cpp
+  frmDebugStatus.h
+  frmDebugStatusMgr.cpp
+  frmDebugStatusMgr.h
+  frmDelegateJob.cpp
+  frmDelegateJob.h
+  frmDynamicFrameRateState.cpp
+  frmDynamicFrameRateState.h
   frmFramework.cpp
   frmFramework.h
+  frmLODJob.cpp
+  frmLODJob.h
+  frmMCMgr.cpp
+  frmMCMgr.h
+  frmMessageReceivingStateMachine.cpp
+  frmMessageReceivingStateMachine.h
+  frmParallelGsysCalcModelQueueJob.cpp
+  frmParallelGsysCalcModelQueueJob.h
+  frmPushPreCalcJob.cpp
+  frmPushPreCalcJob.h
+  frmRootTaskParam.cpp
   frmRootTaskParam.h
+  frmSeadController.cpp
+  frmSeadController.h
+  frmSplitterJob.cpp
+  frmSplitterJob.h
   frmState.cpp
   frmState.h
   frmStateFactory.cpp

@@ -12,6 +12,10 @@ namespace ksys::act {
 class FarActorMerge;
 }  // namespace ksys::act
 
+namespace ksys::res {
+class Placement;
+}  // namespace ksys::res
+
 namespace ksys::map {
 
 class MapProperties;
@@ -21,48 +25,67 @@ class Rail;
 
 class PlacementMap;
 
-/* NOT WORKING */
 class PlacementMapMgr {
-    /* NOT WORKING */
     class PlacementMapArray {
     public:
         PlacementMapArray() = default;
         ~PlacementMapArray() = default;
 
-        sead::PtrArray<PlacementMap> mMaps;
-        sead::PtrArray<PlacementMap> mPtrs;
-        PlacementActors* mPa;
-        s64 _28;
-        res::Handle mRes;
-        Placement18* mP18;
-        s32 _88;
-        s32 _8c;
-        void* _90;
+        sead::PtrArray<PlacementMap> mMaps;  // 0x00
+        sead::PtrArray<PlacementMap> mPtrs;  // 0x10
+        PlacementActors* mPa;                // 0x20
+        res::Placement* mPlacement;          // 0x28
+        res::Handle mRes;                    // 0x30
+        Placement18* mP18;                   // 0x80
+        s32 _88 = 0;                         // 0x88
+        s32 _8c;                             // 0x8c
+        void* _90 = nullptr;                 // 0x90
     };
     KSYS_CHECK_SIZE_NX150(PlacementMapArray, 0x98);
 
 public:
-    PlacementMapMgr() = default;
-    ~PlacementMapMgr() = default;
+    PlacementMapMgr(sead::Heap* heap, MapProperties* mapProps, PlacementActors* pa,
+                    Placement18* p18);
+    ~PlacementMapMgr();
 
     bool isShrineOrDivineBeast() const { return mIsShrineOrDivineBeast; }
     MapProperties* getMapProperties() const { return mMapProps; }
 
+    void initForestRendererFiles(sead::Heap* heap);
+    void initStaticMaps(sead::Heap* heap);
+
+    void updateMapArrayPtrsForPosition(s32 column, s32 row);
+    void unloadMapsThatAreTooFar();
+    void updateNeedLoadDynMapCounts(s32 x, s32 z);
+    bool isDynamicLoadedAtPosition(const sead::Vector3f& pos, bool fallback);
+    void x_4(f32 x, f32 z, s32 column, s32 row, sead::Heap* heap);
+
+    PlacementMap& getMap(s32 idx);
+
     void* parseRoute(sead::Heap* heap, u32* hash, Rail* rail);
 
 private:
-    sead::Buffer<PlacementMap> mMaps;
-    MapProperties* mMapProps;
-    s32 _18;
-    s32 _1c;
-    PlacementMapArray mMapArray;
-    act::FarActorMerge* mFarActorMerge;
-    s32 mNeedLoadDynMap;
-    s32 mNeedLoadDynMapPhysics;
-    bool mIsShrineOrDivineBeast;
-    bool mIsShrine;
+    void removeInnerData();
+    void loadStaticMaps_();
+    void parseStaticMaps_(sead::Heap* heap);
+
+    sead::Buffer<PlacementMap> mMaps;    // 0x00
+    MapProperties* mMapProps;            // 0x10
+    s32 _18;                             // 0x18
+    s32 _1c;                             // 0x1c
+    PlacementMapArray mMapArray;         // 0x20
+    act::FarActorMerge* mFarActorMerge;  // 0xb8
+    s32 mNeedLoadDynMap;                 // 0xc0
+    s32 mNeedLoadDynMapPhysics;          // 0xc4
+    bool mIsShrineOrDivineBeast;         // 0xc8
+    bool mIsShrine;                      // 0xc9
+    bool _ca;                            // 0xca
 };
 
-KSYS_CHECK_SIZE_NX150(PlacementMapMgr, 0xD0);
+KSYS_CHECK_SIZE_NX150(PlacementMapMgr, 0xd0);
+
+/// The placement map manager for the map unit that is currently loaded.
+/// Set by PlacementMgr::createMapsAndInitAndStartPlacementThread and StagePreActorCache::loadMaps.
+extern PlacementMapMgr* sPlacementMapMgr;
 
 }  // namespace ksys::map

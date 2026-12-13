@@ -1,10 +1,37 @@
 target_sources(uking PRIVATE
+  AlbumInfo.h
+  uiDurationTimer.h
   uiFadeProgress.cpp
   uiFadeProgress.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
+  uiMapArea.h
+  uiMapMarker.cpp
+  uiMapMarker.h
+  uiMapMarkerData.h
+  uiMapMarkerDungeon.h
+  uiMapMarkerStartPoint.cpp
+  uiMapMarkerStartPoint.h
+  uiMapMarkerWithLocation.h
+  uiMapTileTextureHandle.h
+  uiMapTileTextureMaterial.h
+  uiMapTileTexturePane.h
+  uiMapTileTextureSlot.cpp
+  uiMapTileTextureSlot.h
+  uiMaterialTextureMap.h
   uiPauseMenuDataMgr.cpp
   uiPauseMenuDataMgr.h
+  uiPickUpWinIconResource.h
+  uiPickUpWinMaterial.h
+  uiScreenEx.h
+  uiScreenPickUp.cpp
+  uiScreenPickUp.h
+  uiSlideObject.cpp
+  uiSlideObject.h
+  uiSlideObjectContent.h
+  uiSlideObjectList.h
+  uiSlideObjectPage.h
+  uiSlideObjectParams.h
   uiTipsMgr.cpp
   uiTipsMgr.h
   uiUtils.cpp

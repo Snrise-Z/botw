@@ -7,6 +7,7 @@
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/ActorSystem/actBaseProcAccessor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/ActorSystem/actHorseOptions.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -51,6 +52,7 @@ public:
 
     const MesTransceiverId* getMessageTransceiverId() const;
     const sead::Matrix34f& getActorMtx();
+    const sead::BoundBox3f& getAabb();
 
     bool linkAcquire(BaseProcLink* link) const;
     bool linkAcquireImmediately(BaseProcLink* link) const;
@@ -61,6 +63,8 @@ public:
     bool isWeaponProfile() const;
     bool isNPCProfile() const;
     bool isEnemyProfile() const;
+
+    xlink::ActorEffects* getXLink() const;
 
     const sead::SafeString& getProfile() const;
     const sead::SafeString& getName() const;
@@ -82,11 +86,11 @@ public:
     bool deleteEx(BaseProc::DeleteReason reason) const;
     bool sleep(BaseProc::SleepWakeReason reason) const;
     bool wakeUp(BaseProc::SleepWakeReason reason) const;
-    bool setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f& vel,
-                       const sead::Vector3f& ang_vel, const sead::Vector3f& scale,
+    bool setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f* vel,
+                       const sead::Vector3f* ang_vel, const sead::Vector3f* scale,
                        bool is_life_infinite, int i, int life) const;
-    bool setProperties(const sead::Matrix34f& mtx, const sead::Vector3f& vel,
-                       const sead::Vector3f& ang_vel, const sead::Vector3f& scale,
+    bool setProperties(const sead::Matrix34f& mtx, const sead::Vector3f* vel,
+                       const sead::Vector3f* ang_vel, const sead::Vector3f* scale,
                        bool is_life_infinite, int i, int life) const;
     bool setMtx(const sead::Matrix34f& mtx) const;
     bool isStateSleep() const;
@@ -96,6 +100,7 @@ public:
 
     res::GParamList* getGParamList() const;
     res::Shop* getShopData() const;
+    const HorseOptions* getHorseOptions() const;
 
     const sead::SafeString& getAttackSpHitActor() const;
     const sead::SafeString& getAttackSpHitTag() const;
@@ -113,6 +118,9 @@ public:
 
     bool checkFlag18() const;
     bool isPlayerTheConnectedParent() const;
+
+    /// 0x7100d10e6c: returns whether bit `bit` is set in the accessed actor's flags2.
+    bool checkFlag2(u32 bit) const;
 
     const sead::Vector3f& getPreviousPos() const;
 
@@ -147,5 +155,17 @@ inline bool acquireActor(BaseProcLink* link, ActorLinkConstDataAccess* accessor)
         return accessor->acquire(sead::DynamicCast<Actor>(proc));
     });
 }
+
+/// Returns whether the linked actor is currently riding a mount.
+/// The body (at 0x7100d12e64) has not been decompiled yet; only its signature is known.
+bool isRidingActor(const ActorLinkConstDataAccess* accessor);
+
+namespace acc {
+/// Returns the accessed actor's position from two frames ago.
+const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
+
+/// Writes the accessed actor's home matrix to `out`.
+void getHomeMtx(const ActorLinkConstDataAccess& accessor, sead::Matrix34f* out);
+}  // namespace acc
 
 }  // namespace ksys::act

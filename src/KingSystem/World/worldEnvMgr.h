@@ -198,6 +198,19 @@ public:
     bool isWaterRelicRainOn(Climate climate) const;
     void setPaletteSelSpeed(int speed);
     void setPaletteSet(int palette);
+
+    void setEventPaletteType(int palette_type, int change_frame, int end_frame, float speed) {
+        mPaletteSetOverride = palette_type;
+        mPaletteSetOverrideTimer = 4;
+        mPaletteChangeFrame = change_frame;
+        mPaletteEndFrame = end_frame;
+        mPaletteSpeed = speed;
+        mBlockPaletteSetOverride = true;
+    }
+    void setYfogRatio(float ratio) {
+        mEventYfogRatio = ratio;
+        mYfogRatioTimer = 2;
+    }
     void setCharAmbientScale(sead::Color4f color);
     void setCharMainLightScale(sead::Color4f color);
     void setDiffuseAttenuate(float diameter) {
@@ -212,6 +225,7 @@ public:
     void allowPaletteOverride();
 
     float getWarpMistIntensity() const { return mWarpMistIntensity; }
+    float getExposure() const { return mExposure; }
 
 protected:
     void init_(sead::Heap* heap) override;
@@ -265,7 +279,7 @@ private:
     sead::Color4f mCharMainLightScale;
     float _6b548;
     float _6b54c;
-    float _6b550;
+    float mPaletteSpeed;  // 0x6b550
     float mEventYfogRatio;
     float _6b558;
     float mEventDiffuseAttenuateDiameter;
@@ -295,9 +309,9 @@ private:
     int mPaletteSetOverrideTimer;
     int mPaletteSetForClimate;
     int mPaletteSetForClimateTimer;
-    u32 _6b5c8;
-    u32 _6b5cc;
-    u32 _6b5d0;
+    u32 mPaletteChangeFrame;  // 0x6b5c8
+    u32 mPaletteEndFrame;     // 0x6b5cc
+    u32 mYfogRatioTimer;      // 0x6b5d0
     u32 mDiffuseAttenuateTimer;
     int mWarpMistTimer;
     u32 _6b5dc;

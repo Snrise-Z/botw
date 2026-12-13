@@ -1,5 +1,8 @@
 #pragma once
 
+#include <prim/seadSafeString.h>
+#include "KingSystem/ActorSystem/actInfoData.h"
+
 namespace sead {
 class Heap;
 }  // namespace sead
@@ -8,6 +11,13 @@ struct WeaponModifierInfo;
 }  // namespace uking::act
 
 namespace uking {
+
+// 7100a91784
+void loadRecipeMaterials(ksys::act::InfoData::RecipeInfo::Item* materials,
+                         const sead::SafeString& actor_name);
+
+// 7100a91d4c
+bool hasMaterialsForRecipe(const sead::SafeString& recipe_name);
 
 enum class SleepAfterInit : bool {
     Yes = true,

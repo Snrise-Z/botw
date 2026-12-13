@@ -6,8 +6,19 @@ target_sources(uking PRIVATE
     Cloth/physClothResource.h
     Constraint/physConstraint.cpp
     Constraint/physConstraint.h
+    NavMesh/physHavokAI.cpp
+    NavMesh/physHavokAI.h
+    NavMesh/physHavokAINavMeshChangeTracker.h
+    NavMesh/physNavMeshBody.h
+    NavMesh/physNavMeshBodyRigidBody.h
+    NavMesh/physNavMeshCharacter.h
+    NavMesh/physNavMeshEdge.h
+    NavMesh/physNavMeshLoadMgr.h
     NavMesh/physNavMeshQueryRequestPool.cpp
     NavMesh/physNavMeshQueryRequestPool.h
+    NavMesh/physNavMeshSystem.cpp
+    NavMesh/physNavMeshSystem.h
+    NavMesh/physNavMeshSystemThread.h
     Ragdoll/physRagdollConfig.cpp
     Ragdoll/physRagdollConfig.h
     Ragdoll/physRagdollController.cpp
@@ -26,10 +37,13 @@ target_sources(uking PRIVATE
     Ragdoll/physRagdollRigidBody.h
     Rig/physBoneAccessor.cpp
     Rig/physBoneAccessor.h
+    Rig/physFootIk.h
     Rig/physModelBoneAccessor.cpp
     Rig/physModelBoneAccessor.h
     Rig/physSkeletonMapper.cpp
     Rig/physSkeletonMapper.h
+    Rig/physTwoBoneIk.cpp
+    Rig/physTwoBoneIk.h
     RigidBody/physEdgeRigidBodyParam.cpp
     RigidBody/physEdgeRigidBodyParam.h
     RigidBody/physMotionAccessor.cpp
@@ -38,6 +52,7 @@ target_sources(uking PRIVATE
     RigidBody/physRigidBody.h
     RigidBody/physRigidBodyAccessor.cpp
     RigidBody/physRigidBodyAccessor.h
+    RigidBody/physRigidBodyBatch.h
     RigidBody/physRigidBodyBox.cpp
     RigidBody/physRigidBodyBox.h
     RigidBody/physRigidBodyBoxWater.cpp
@@ -100,9 +115,17 @@ target_sources(uking PRIVATE
     RigidBody/Shape/physSphereShape.h
     RigidBody/TeraMesh/physTeraMeshRigidBody.cpp
     RigidBody/TeraMesh/physTeraMeshRigidBody.h
+    RigidBody/TeraMesh/physTeraMeshRigidBodyHandle.h
     RigidBody/TeraMesh/physTeraMeshRigidBodyResource.cpp
     RigidBody/TeraMesh/physTeraMeshRigidBodyResource.h
+    RigidBody/TerrainHeightField/physGridVec2f.h
+    RigidBody/TerrainHeightField/physTerrainHeightFieldBodyHolder.cpp
+    RigidBody/TerrainHeightField/physTerrainHeightFieldBodyHolder.h
+    RigidBody/TerrainHeightField/physTerrainHeightFieldParam.h
+    RigidBody/TerrainHeightField/physTerrainHeightFieldRigidBody.cpp
     RigidBody/TerrainHeightField/physTerrainHeightFieldRigidBody.h
+    RigidBody/TerrainHeightField/physTerrainHeightFieldShape.cpp
+    RigidBody/TerrainHeightField/physTerrainHeightFieldShape.h
     SupportBone/physSupportBoneParam.cpp
     SupportBone/physSupportBoneParam.h
     SupportBone/physSupportBoneResource.cpp
@@ -138,6 +161,7 @@ target_sources(uking PRIVATE
     System/physEntityGroupFilter.h
     System/physGroupFilter.cpp
     System/physGroupFilter.h
+    System/physGridVec2i.h
     System/physInstanceSet.cpp
     System/physInstanceSet.h
     System/physMaterialTable.cpp
@@ -156,6 +180,9 @@ target_sources(uking PRIVATE
     System/physRayCastForRequest.h
     System/physRayCastRequestMgr.cpp
     System/physRayCastRequestMgr.h
+    System/physRigidBodyDividedMeshShapeMgr.cpp
+    System/physRigidBodyDividedMeshShapeMgr.h
+    System/physRigidBodyDividedMeshShapeParam.h
     System/physSensorContactListener.cpp
     System/physSensorContactListener.h
     System/physSensorGroupFilter.cpp
@@ -181,7 +208,10 @@ target_sources(uking PRIVATE
     System/physUserTag.h
     System/physUtil.cpp
     System/physUtil.h
+    System/physWorld.cpp
     System/physWorld.h
+    System/physWorldBorder.cpp
+    System/physWorldBorder.h
     physConversions.h
     physDefines.cpp
     physDefines.h

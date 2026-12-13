@@ -4,6 +4,10 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
+namespace uking::act {
+class IPlayer;
+}  // namespace uking::act
+
 namespace ksys::act {
 
 class ActorLinkConstDataAccess;
@@ -17,14 +21,18 @@ public:
     void onBaseProcMgrCalc();
 
     bool getPlayer(ActorLinkConstDataAccess* accessor);
+    bool getPlayerPosition(sead::Vector3f* pos);
 
     bool getAutoPlacementActorPos(const sead::SafeString& name, sead::Vector3f* pos) const;
 
     sead::Heap* getEmergencyHeap() const { return mEmergencyHeap; }
     const sead::Vector3f& getPlayerPos() const { return mPlayerPos; }
+    uking::act::IPlayer* getPlayerIPlayer() const { return mPlayer; }
 
 private:
-    u8 temp_0x20[0xd0 - 0x20];
+    u8 temp_0x20[0xa0];              // 0x20
+    ::uking::act::IPlayer* mPlayer;  // 0xc0
+    u8 _c8[0x8];                     // 0xc8
     sead::Heap* mEmergencyHeap;
     sead::Vector3f mPlayerPos;
 };

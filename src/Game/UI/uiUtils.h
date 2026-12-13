@@ -7,11 +7,17 @@ namespace uking::act {
 enum class CreateEquipmentSlot : u8;
 }
 
+namespace eui {
+class LayoutEx;
+class MessageString;
+}  // namespace eui
+
 namespace uking::ui {
 
 enum class EquipmentSlot;
 enum class PouchItemType;
 class PouchItem;
+class ScreenEx;
 
 struct WeaponStats {
     int durability{};
@@ -54,5 +60,52 @@ int countCookResultsAllOk(const sead::SafeString& name);
 act::CreateEquipmentSlot getCreateEquipmentSlot(ui::PouchItemType type);
 ui::EquipmentSlot getEquipmentSlot(act::CreateEquipmentSlot slot);
 bool createEquipmentFromItem(const ui::PouchItem* item, const sead::SafeString& caller);
+
+/// Fills in the localized name of the given item.
+void getItemNameMessage(const sead::SafeString& name, eui::MessageString& out);
+
+/// Builds the icon path ("...bitemico") for the given item.
+void makeItemIconPath(const sead::SafeString& name, sead::BufferedSafeString* path, s32 index);
+
+/// Assigns a localized message to the widget with the given id.
+void setWidgetString_0(eui::LayoutEx* layout, const sead::SafeString& widget_name,
+                       const eui::MessageString& message);
+
+/// Moves @p value towards @p target, limited by the frame delta of @p screen.
+f32 approachFloatByFrameRate(ScreenEx* screen, f32* value, f32 target, f32 speed, f32 max_step,
+                             f32 tolerance);
+
+/// Returns the effective attack power of the given weapon (including any bonuses).
+s32 getWeaponEffectiveAttackPower(const PouchItem* item);
+
+/// @return the result of the game over screen, or 6 if the screen is not open.
+int getGameOverScreenResult();
+
+/// @return whether the player can place a map pin.
+bool canPlaceMapPin();
+
+/// @return the state of the master sword held by the player (1 if not obtained, 2 if in its true
+/// form, 0 otherwise).
+int getMasterSwordState(const PouchItem* item);
+
+/// @return the picture book category that the given photo actor name belongs to.
+int getPictureBookCategoryFromPhotoName(const sead::SafeString& photo_name);
+
+/// @return the number of vacant slots that the picture book has for the given category,
+/// or 0 if the category is invalid.
+int getPictureBookVacancy(int category);
+
+/// @return the number of picture book entries of the given category that are registered but
+/// have not been saved yet.
+int countUnregisteredPictureBookEntries(int category);
+
+/// @return whether there is room to add (or remove) the given number of the item.
+bool checkWeaponFreeSlotImpl(const sead::SafeString& name, int count);
+
+/// Starts the heart gauge's "life up" demo.
+void startHeartGaugeLifeUpDemo();
+
+/// 0x7100a96310: returns the actor ID currently shown by the main screen gauge, if any.
+u32 getMainScreenGaugeActorIdMaybe();
 
 }  // namespace uking::ui

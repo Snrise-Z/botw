@@ -3,7 +3,7 @@
 namespace uking {
 
 MessageReceiverMagneFollowRatio::MessageReceiverMagneFollowRatio() {
-    mPayloadFloat = 1.0f;
+    mFollowRatio = 1.0f;
 }
 
 MessageReceiverMagneFollowRatio::~MessageReceiverMagneFollowRatio() = default;

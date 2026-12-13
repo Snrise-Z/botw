@@ -60,6 +60,8 @@ struct RigidBodyCollisionMasks {
 
 class RigidBody : public sead::IDisposer, public RigidBase {
     SEAD_RTTI_BASE(RigidBody)
+    friend class RigidBodyRequestMgr;
+
 public:
     using CollisionMasks = RigidBodyCollisionMasks;
 
@@ -202,7 +204,7 @@ public:
     // 0x0000007100f8e110
     void removeFromWorldImmediatelyAndResetLinks();
     // 0x0000007100f8e3fc
-    void x_11();
+    void x_11(void* arg);
 
     CollisionInfo* getCollisionInfo() const { return mCollisionInfo; }
     void setCollisionInfo(CollisionInfo* info);

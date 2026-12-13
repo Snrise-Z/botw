@@ -13,8 +13,11 @@ class ActorDebug {
 
 public:
     enum class Flag {
+        _20000 = 0x20000,
+        _40000 = 0x40000,
         _10000000 = 0x10000000,
         _20000000 = 0x20000000,
+        _40000000 = 0x40000000,
     };
 
     struct HashUnused {

@@ -55,4 +55,8 @@ private:
     sead::Buffer<CoreThreadTask> mCoreThreadTasks{};
 };
 
+namespace frm {
+bool submitLowPriorityRequest(const LowPrioThreadMgr::Request& request);
+}  // namespace frm
+
 }  // namespace ksys

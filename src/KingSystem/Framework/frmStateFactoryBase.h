@@ -11,7 +11,7 @@ class StateFactoryBase {
 public:
     virtual ~StateFactoryBase() = default;
 
-    virtual StateBase* getState(s32 id) = 0;
+    virtual StateBase* getState(StateBase* requestedState) = 0;
     virtual void releaseState(StateBase*& state) = 0;
 };
 

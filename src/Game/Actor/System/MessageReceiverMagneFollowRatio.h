@@ -11,13 +11,15 @@ class Message;
 
 namespace uking {
 
-/// Receiver for the message that carries the magnet follow ratio. The ratio is stored in the
-/// payload slot of the base class.
+/// Receiver for the message that carries the magnet follow ratio.
 class MessageReceiverMagneFollowRatio : public act::MessageReceiverLink {
 public:
     MessageReceiverMagneFollowRatio();
     ~MessageReceiverMagneFollowRatio() override;
     int receive(const ksys::Message& message) override;
+
+private:
+    /* 0x34 */ f32 mFollowRatio;
 };
 
 }  // namespace uking

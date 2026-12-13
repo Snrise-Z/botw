@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Game/Actor/AI/aiMessageReceiverHorseRideMoveToFail.h"
+#include "Game/Actor/AI/aiMessageReceiverHorseRideMoveToFinish.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -14,6 +16,8 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void calc_() override;
+    bool handleMessage_(const ksys::Message& message) override;
 
 protected:
     // static_param at offset 0x38
@@ -26,6 +30,10 @@ protected:
     const float* mFinRadius_s{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
+
+    /* 0x60 */ MessageReceiverHorseRideMoveToFinish mFinishReceiver;
+    /* 0x98 */ MessageReceiverHorseRideMoveToFail mFailReceiver;
 };
+KSYS_CHECK_SIZE_NX150(HorseRideMoveTo, 0xd0);
 
 }  // namespace uking::ai

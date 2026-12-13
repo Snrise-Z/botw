@@ -1,1 +1,391 @@
 #include "KingSystem/ActorSystem/actClusteredRenderer.h"
+
+#include <cmath>
+#include <cstring>
+
+#include <gsys/gsysModel.h>
+#include <math/seadMathCalcCommon.h>
+#include <prim/seadEndian.h>
+#include <prim/seadMemUtil.h>
+#include <prim/seadScopedLock.h>
+#include <resource/seadResource.h>
+#include <thread/seadThreadUtil.h>
+#include "KingSystem/AOC/aocManager.h"
+#include "KingSystem/ActorSystem/actDebug.h"
+#include "KingSystem/ActorSystem/actInfoData.h"
+#include "KingSystem/Resource/resHandle.h"
+#include "KingSystem/Resource/resLoadRequest.h"
+
+namespace ksys::act {
+
+// NON_MATCHING: codegen only. The original tail-merges the early-return unlock paths into a
+// single block, materialises the bounding box constants with 32-bit stores and re-reads the
+// cluster id after reacquiring the lock (a discarded load). This build emits a separate unlock
+// block, uses 64-bit immediate stores and drops the discarded load; register allocation and
+// instruction scheduling also differ. The observable behaviour is the same.
+u32 ClusteredRenderer::load(Cluster* cluster, res::Handle* handle, u32 id) {
+    mCS.lock();
+
+    if (!handle->isSuccess() || cluster->id != id) {
+        mCS.unlock();
+        return 1;
+    }
+
+    auto* resource = sead::DynamicCast<sead::DirectResource>(handle->getResource());
+    if (!resource) {
+        mCS.unlock();
+        return 3;
+    }
+
+    u8* data = resource->getRawData();
+    if (!data) {
+        mCS.unlock();
+        return 3;
+    }
+
+    if (data[0] != 'P' || data[1] != 'r' || data[2] != 'O' || data[3] != 'D' || data[4] != 1 ||
+        data[5] != 0) {
+        data = nullptr;
+    } else if (*reinterpret_cast<s32*>(data + 8) != 1) {
+        *reinterpret_cast<u32*>(data + 8) =
+            sead::Endian::swapU32(*reinterpret_cast<u32*>(data + 8));
+        const u32 size = sead::Endian::swapU32(*reinterpret_cast<u32*>(data + 0xc));
+        *reinterpret_cast<u32*>(data + 0xc) = size;
+        u32* p = reinterpret_cast<u32*>(data + 0x10);
+        u32* end = reinterpret_cast<u32*>(reinterpret_cast<u8*>(p) + size);
+        for (; p < end; ++p)
+            *p = sead::Endian::swapU32(*p);
+    }
+
+    const f32 offsetX = cluster->offsetX;
+    const f32 offsetY = cluster->offsetY;
+    const s32 numClusters = *reinterpret_cast<s32*>(data + 0x14);
+    cluster->_80 = nullptr;
+    cluster->mask = nullptr;
+
+    if (numClusters == 0) {
+        mCS.unlock();
+    } else {
+        const u32 numWords = (u32(numClusters) + 3) >> 2;
+        const size_t maskSize = (numWords + 1) * 4;
+        u32* mask = static_cast<u32*>(cluster->heap->alloc(maskSize, 8));
+        mask[0] = numWords;
+        memset(mask + 1, 0, numWords * 4);
+        cluster->mask = mask;
+
+        cluster->cells.tryAllocBuffer(400, cluster->heap);
+
+        if (cluster->actors.tryAllocBuffer(numClusters, cluster->heap)) {
+            for (s32 i = 0; i < numClusters; ++i) {
+                Actor& actor = cluster->actors(i);
+                actor._00 = nullptr;
+                actor.effect = nullptr;
+                actor.bounds.setUndef();
+                actor._28 = false;
+                actor.model = nullptr;
+            }
+        }
+
+        cluster->models.tryAllocBuffer(numClusters, cluster->heap);
+
+        // The original requests a 4-byte alignment for the two string buffers.
+        cluster->mainModels.tryAllocBuffer(numClusters, cluster->heap, -4);
+        cluster->bfres.tryAllocBuffer(numClusters, cluster->heap, -4);
+
+        const s32 numCells = cluster->cells.size();
+        for (s32 i = 0; i < numCells; ++i)
+            cluster->cells(i) = nullptr;
+        const s32 numMainModels = cluster->mainModels.size();
+        for (s32 i = 0; i < numMainModels; ++i)
+            cluster->mainModels(i) = nullptr;
+        const s32 numBfres = cluster->bfres.size();
+        for (s32 i = 0; i < numBfres; ++i)
+            cluster->bfres(i) = nullptr;
+
+        mCS.unlock();
+
+        u16 hist[400];
+        memset(hist, 0, sizeof(hist));
+
+        // First pass: load the models used by each cluster and count the cells it occupies.
+        const u8* entry = data + 0x20;
+        for (s32 i = 0; i < numClusters; ++i) {
+            sead::FixedSafeString<256> name;
+            mCS.lock();
+            if (cluster->id != id) {
+                mCS.unlock();
+                return 1;
+            }
+            const s32 count = *reinterpret_cast<const s32*>(entry + 4);
+            const char* src = nullptr;
+            const u32 stringTable = *reinterpret_cast<const u32*>(data + 0x18);
+            if (stringTable != 0)
+                src = reinterpret_cast<const char*>(data + stringTable);
+            src += *reinterpret_cast<const s32*>(entry + 8);
+            name.copy(src);
+            const s32 entrySize = *reinterpret_cast<const s32*>(entry + 0);
+            mCS.unlock();
+
+            act::InfoData::ModelInfo modelInfo;
+            act::InfoData::instance()->getModelInfo(name.cstr(), modelInfo);
+            if (modelInfo.bfres != nullptr) {
+                res::LoadRequest request;
+                request.mRequester = "act::ClusteredRenderer";
+                request._22 = true;
+                sead::FormatFixedSafeString<128> path("Model/%s.bfres", modelInfo.bfres);
+                cluster->models[i].handle.requestLoad(path, &request);
+                cluster->models[i].name = act::InfoData::instance()->getName(name.cstr());
+                cluster->mainModels[i] = modelInfo.mainModel;
+                cluster->bfres[i] = modelInfo.bfres;
+            }
+
+            const f32* rec = reinterpret_cast<const f32*>(entry + 0x10);
+            for (s32 j = 0; j < count; ++j) {
+                if (cluster->id != id)
+                    return 1;
+                const s32 x =
+                    sead::Mathi::clamp(sead::Mathf::floor((rec[0] - offsetX) / 25.0f), 0, 19);
+                const s32 z =
+                    sead::Mathi::clamp(sead::Mathf::floor((rec[2] - offsetY) / 25.0f), 0, 19);
+                hist[z * 20 + x]++;
+                rec += 8;
+            }
+
+            entry += entrySize + 0x10;
+        }
+
+        // Second pass: create the cells and put the instances into them.
+        const u8* entry2 = data + 0x20;
+        for (s32 clusterIndex = 0; clusterIndex < numClusters; ++clusterIndex) {
+            mCS.lock();
+            if (cluster->id != id) {
+                mCS.unlock();
+                return 1;
+            }
+            const s32 count = *reinterpret_cast<const s32*>(entry2 + 4);
+            const s32 entrySize = *reinterpret_cast<const s32*>(entry2 + 0);
+            mCS.unlock();
+
+            const f32* rec = reinterpret_cast<const f32*>(entry2 + 0x10);
+            for (s32 j = 0; j < count; ++j) {
+                if (cluster->id != id)
+                    return 1;
+
+                const f32 posx = rec[0];
+                const f32 posy = rec[1];
+                const f32 posz = rec[2];
+                const f32 rotx = rec[3];
+                const f32 roty = rec[4];
+                const f32 rotz = rec[5];
+                const f32 scale = rec[6];
+
+                const s32 x =
+                    sead::Mathi::clamp(sead::Mathf::floor((posx - offsetX) / 25.0f), 0, 19);
+                const s32 z =
+                    sead::Mathi::clamp(sead::Mathf::floor((posz - offsetY) / 25.0f), 0, 19);
+                const s32 index = z * 20 + x;
+
+                Cell* cell = cluster->cells[index];
+                const f32 dx = posx - offsetX;
+                const f32 dz = posz - offsetY;
+                if (dz > 600.0f || dx < -100.0f || dx > 600.0f || dz < -100.0f) {
+                    const auto lock = sead::makeScopedLock(mCS);
+                }
+
+                u32 cur;
+                if (cell == nullptr) {
+                    cell = new (cluster->heap, 8) Cell;
+                    cell->bounds.setUndef();
+                    cell->bounds2.setUndef();
+                    cell->mask = nullptr;
+                    cell->count = 0;
+                    cell->instances = nullptr;
+
+                    cell->mask = static_cast<u32*>(cluster->heap->alloc(maskSize, 8));
+                    cell->mask[0] = numWords;
+                    memset(cell->mask + 1, 0, numWords * 4);
+
+                    const u32 numInstances = hist[index];
+                    if (numInstances != 0) {
+                        cell->instances =
+                            new (cluster->heap, 0x100, std::nothrow) Instance[numInstances];
+                        if (cell->instances != nullptr)
+                            cell->count = numInstances;
+                    }
+
+                    cluster->cells[index] = cell;
+                    hist[index] = 0;
+                    cur = 0;
+                } else {
+                    cur = hist[index];
+                }
+
+                cell->mask[(clusterIndex >> 5) + 1] |= 1u << (clusterIndex & 0x1f);
+                hist[index] = cur + 1;
+
+                Instance* instance = nullptr;
+                if (cur < cell->count)
+                    instance = cell->instances + cur;
+
+                const f32 sx = sead::Mathf::sin(sead::Mathf::deg2rad(rotx));
+                const f32 sy = sead::Mathf::sin(sead::Mathf::deg2rad(roty));
+                const f32 sz = sead::Mathf::sin(sead::Mathf::deg2rad(rotz));
+                const f32 cx = sead::Mathf::cos(sead::Mathf::deg2rad(rotx));
+                const f32 cy = sead::Mathf::cos(sead::Mathf::deg2rad(roty));
+                const f32 cz = sead::Mathf::cos(sead::Mathf::deg2rad(rotz));
+
+                instance->matrix.m[0][0] = scale * cy * cz;
+                instance->matrix.m[0][1] = scale * (sx * sy * cz - sz * cx);
+                instance->matrix.m[0][2] = scale * (sx * sz + sy * cx * cz);
+                instance->matrix.m[0][3] = posx;
+                instance->matrix.m[1][0] = scale * sz * cy;
+                instance->matrix.m[1][1] = scale * (sx * sy * sz + cx * cz);
+                instance->matrix.m[1][2] = scale * (sy * sz * cx - sx * cz);
+                instance->matrix.m[1][3] = posy;
+                instance->matrix.m[2][0] = -scale * sy;
+                instance->matrix.m[2][1] = scale * sx * cy;
+                instance->matrix.m[2][2] = scale * cx * cy;
+                instance->matrix.m[2][3] = posz;
+                instance->clusterIndex = clusterIndex;
+                instance->position.set(posx, posy, posz);
+                instance->scale = scale;
+
+                rec += 8;
+            }
+
+            entry2 += entrySize + 0x10;
+        }
+    }
+
+    if (!cluster->status.compareExchange(4, 5))
+        return 1;
+    return 0;
+}
+
+ClusteredRenderer::~ClusteredRenderer() = default;
+
+// NON_MATCHING: codegen only. The original emits one memset over the whole member area before
+// running the member constructors and then writes the few non-zero members; this build instead
+// zero-initialises the members with individual stores and two smaller block fills and orders a
+// few of the stores differently. The same fields are set to the same values.
+ClusteredRenderer::ClusteredRenderer() {
+    mGPUMemAddr.invalidate();
+
+    mDelegate = sead::Delegate1<ClusteredRenderer, ksys::act::Actor*>(
+        this, &ClusteredRenderer::onActorUpdate);
+
+    _c68 = 0x48000000180000;
+    _c70 = 0x41f0000000000002;
+    mFlags = 0x100000;
+}
+
+// NON_MATCHING: codegen only. The original and this build perform the same operations in the
+// same order, but instruction scheduling, stack slot assignment and the loop form differ (the
+// original re-reads the cluster data each iteration and keeps a redundant conditional selection
+// that this build folds into a multiply-add).
+void ClusteredRenderer::startThread() {
+    if (!(mFlags & 0x40000000))
+        return;
+
+    mDrawDelay = 3;
+    mFlags |= 0x80000;
+
+    mThread = new (mThreadHeap, std::nothrow)
+        sead::DelegateThread("act::ClusteredRenderer", &mLoadDelegate, mThreadHeap,
+                             sead::ThreadUtil::ConvertPrioritySeadToPlatform(mThreadPriority),
+                             sead::MessageQueue::BlockType::Blocking, 0x7fffffff, 0x100000, 1);
+
+    mFlags &= ~0x40000000;
+
+    sead::CoreIdMask mask{sead::CoreId::cSub1};
+    mThread->setAffinity(mask);
+    mThread->start();
+
+    if (mQueueCountA != mQueueCountB || mQueueCountC != mQueueCountD ||
+        mQueueCountE != mQueueCountF) {
+        mThread->sendMessage(1, sead::MessageQueue::BlockType::NonBlocking);
+    }
+
+    {
+        const auto lock = sead::makeScopedLock(mCS2);
+        if (mClusterData->numInstances > 0) {
+            initCluster(mClusterData->instances);
+            for (u32 i = 1; i < mClusterData->numInstances; ++i)
+                initCluster(mClusterData->instances + i);
+        }
+    }
+}
+
+void ClusteredRenderer::requestDraw() {
+    if ((mFlags & 0x22) == 0x22) {
+        if (mDrawDelay <= 0)
+            mModel->requestDraw();
+        else
+            --mDrawDelay;
+    }
+
+    mCounterC3c = mCounterC38;
+}
+
+// NON_MATCHING: codegen only. The same strings are built with the same format specifiers and the
+// same resource request and list entry are produced; only register allocation, stack slot
+// assignment and instruction scheduling differ.
+void ClusteredRenderer::loadX(ClusterData* container, u32 id) {
+    Cluster* cluster = container->active[id];
+    res::Handle* handle = container->handles[id];
+
+    static constexpr s32 sClusterOffsets[4][2] = {{0, 0}, {1, 0}, {0, 1}, {1, 1}};
+    const s32 x = mTileX + sClusterOffsets[id][0];
+    const s32 y = mTileY + sClusterOffsets[id][1];
+    const s32 c = (x >> 1) + 0x41;
+
+    sead::FixedSafeString<32> name1 = sead::FormatFixedSafeString<32>("%c-%d", c, (y >> 1) + 1);
+    sead::FixedSafeString<32> name2 =
+        sead::FormatFixedSafeString<32>("%c-%d.%d%d", c, (y >> 1) + 1, x & 1, y & 1);
+
+    sead::FixedSafeString<256> path;
+
+    const char* cluster_type = "Clustering";
+    if (ActorDebug::instance() && ActorDebug::instance()->hasFlag(ActorDebug::Flag::_10000000))
+        cluster_type = "ClusteringPast";
+
+    path.format("%s/%s/%s/%s_%s.%s", "Map", mName.cstr(), name1.cstr(), name2.cstr(), cluster_type,
+                "blwp");
+
+    res::LoadRequest request;
+    request.mRequester = "act::ClusteredRenderer";
+    request.mLaneId = 2;
+    request._22 = true;
+    if (ksys::aoc::Manager::instance())
+        request.mAocFileDevice = ksys::aoc::Manager::instance()->getFileDeviceForMapFile(path);
+
+    handle->requestLoad(path, &request, nullptr);
+
+    LoadEntry* entry = nullptr;
+    if (static_cast<s32>(mLoadList.size()) < static_cast<s32>(mLoadCapacity)) {
+        entry = static_cast<LoadEntry*>(mFreeList);
+        if (entry)
+            mFreeList = entry->next;
+
+        entry->next = nullptr;
+        entry->handle = nullptr;
+        entry->status = 0;
+        entry->_14 = 0;
+        entry->node = {};
+        mLoadList.pushBack(&entry->node);
+    }
+
+    entry->cluster = cluster;
+    entry->handle = handle;
+    entry->status = mCounterC38;
+
+    cluster->cellX = x;
+    cluster->cellY = y;
+    cluster->offsetX = (x - 10) * 500.0f;
+    cluster->offsetY = (y - 8) * 500.0f;
+    cluster->_7c = 1;
+    cluster->_94 = 0;
+    cluster->status = 2;
+}
+
+}  // namespace ksys::act

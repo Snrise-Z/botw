@@ -1,4 +1,5 @@
 #include "Game/Actor/Action/actionEventSetRainSplashRatio.h"
+#include "KingSystem/World/worldManager.h"
 
 namespace uking::action {
 
@@ -23,7 +24,19 @@ void EventSetRainSplashRatio::loadParams_() {
 }
 
 void EventSetRainSplashRatio::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (isFailed())
+        return;
+
+    auto* mgr = ksys::world::Manager::instance();
+    if (!mgr) {
+        setFailed();
+        mFlags.set(Flag::Changeable);
+        return;
+    }
+
+    auto* weather = mgr->getWeatherMgr();
+    weather->setRainSplashRatio(*mRainSplashRatio_d);
+    setFinished();
 }
 
 }  // namespace uking::action
