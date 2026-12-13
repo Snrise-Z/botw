@@ -15,6 +15,16 @@ target_sources(uking PRIVATE
   DrawMethodList.h
   FixedDrawMethodList.cpp
   FixedDrawMethodList.h
+  gfxCameraViewMtxCalc.cpp
+  gfxCameraViewMtxCalc.h
+  gfxCircleLocationalLight.cpp
+  gfxCircleLocationalLight.h
+  gfxCookSetLocationalLight.cpp
+  gfxCookSetLocationalLight.h
+  gfxDepthAnalyzer.cpp
+  gfxDepthAnalyzer.h
+  gfxDgnEntranceLocationalLight.cpp
+  gfxDgnEntranceLocationalLight.h
   gfxFarModelCullMgr.cpp
   gfxFarModelCullMgr.h
   gfxForestRenderer.cpp
@@ -24,6 +34,7 @@ target_sources(uking PRIVATE
   gfxForestRendererFileItem.h
   gfxLightAnalyzer.cpp
   gfxLightAnalyzer.h
+  gfxLocationalLight.h
   gfxLocationalLightRig.cpp
   gfxLocationalLightRig.h
   gfxMassRenderer.cpp
