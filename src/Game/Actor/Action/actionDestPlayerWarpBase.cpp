@@ -29,9 +29,10 @@ bool DestPlayerWarpBase::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-// NON_MATCHING: the raycast vectors and the flag update are scheduled differently, and the bit
-// that is set is materialized at run time instead of being folded into an immediate constant.
-// Codegen only.
+// NON_MATCHING: the raycast vectors and the flag update are scheduled differently, and the set
+// bit is materialized at run time instead of being folded into an immediate constant. Clang also
+// drops the null guard of the DynamicCast result before setBit (the original keeps it, but
+// dereferences the null result right after anyway, so behaviour is identical). Codegen only.
 void DestPlayerWarpBase::enter_(ksys::act::ai::InlineParamPack* params) {
     mWarpDestMtx = sead::Matrix34f::ident;
     memcpy(&mPlayerScale, &sead::Vector3f::ones, sizeof(mPlayerScale));
@@ -111,16 +112,9 @@ void DestPlayerWarpBase::calc_() {
             return;
         }
 
-        f32 angle;
-        if (1.0f - sead::Mathf::abs(mWarpDestMtx.m[2][0]) >= sead::Mathf::epsilon()) {
-            sead::Mathf::atan2(mWarpDestMtx.m[2][1], mWarpDestMtx.m[2][2]);
-            angle = sead::Mathf::asin(-mWarpDestMtx.m[2][0]);
-            sead::Mathf::atan2(mWarpDestMtx.m[1][0], mWarpDestMtx.m[0][0]);
-        } else {
-            angle = mWarpDestMtx.m[2][0] / sead::Mathf::abs(mWarpDestMtx.m[2][0]) *
-                    -sead::Mathf::piHalf();
-            sead::Mathf::atan2(-mWarpDestMtx.m[0][1], -mWarpDestMtx.m[2][0] * mWarpDestMtx.m[0][2]);
-        }
+        sead::Vector3f rot;
+        mWarpDestMtx.getRotation(rot);
+        const f32 angle = rot.y;
 
         if (!mIsRestartPosSet) {
             setRestartPos(pos, angle);
