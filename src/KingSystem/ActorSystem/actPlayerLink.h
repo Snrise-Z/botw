@@ -1,5 +1,7 @@
 #pragma once
 
+#include <prim/seadSafeString.h>
+
 namespace ksys::act {
 
 class ActorLinkConstDataAccess;
@@ -15,10 +17,10 @@ public:
     virtual void m2();
     virtual void m3();
     virtual void m4();
-    virtual void m5();
-    virtual void m6();
-    virtual void m7();
-    virtual void m8();
+    virtual void getSwordNameOrDefault(sead::BufferedSafeString* out);
+    virtual void getShieldNameOrDefault(sead::BufferedSafeString* out);
+    virtual void getBowNameOrDefault(sead::BufferedSafeString* out);
+    virtual void getArmorNameOrDefault(s32 slot, sead::BufferedSafeString* out);
     virtual void m9();
     virtual void m10();
     virtual void m11();
