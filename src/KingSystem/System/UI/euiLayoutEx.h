@@ -10,8 +10,8 @@
 
 namespace eui {
 
-class Animator;
 class AnimatorSet;
+class Screen;
 
 /// Extended layout, with animation and message helpers.
 class LayoutEx : public nn::ui2d::Layout {
@@ -32,7 +32,9 @@ public:
 
     u8 _60[0x68 - 0x60];  // 0x60
     Animator* mAnimator;  // 0x68
-    u8 _70[0x91 - 0x70];  // 0x70
+    u8 _70[0x80 - 0x70];  // 0x70
+    Screen* mScreen;      // 0x80
+    u8 _88[0x91 - 0x88];  // 0x88
     s8 mAnimState;        // 0x91
 };
 

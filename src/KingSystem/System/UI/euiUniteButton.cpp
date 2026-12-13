@@ -38,19 +38,19 @@ UniteButton::UniteButton(const UniteButton& other, LayoutEx* layout, sead::Heap*
 
     if (other.mAnimatorCheck) {
         mAnimatorCheck =
-            layout->tryCreateAnimatorAutoWithWarning(other.mAnimatorCheck->mAnimName, true);
+            layout->tryCreateAnimatorAutoWithWarning(other.mAnimatorCheck->mTagName, true);
         if (mAnimatorCheck) {
-            mAnimatorCheck->mEnabled |= 0x10;
-            mAnimatorCheck->mEnabled &= ~0x20;
+            mAnimatorCheck->mFlags |= 0x10;
+            mAnimatorCheck->mFlags &= ~0x20;
         }
     }
 
     if (other.mAnimatorDrag) {
         mAnimatorDrag =
-            layout->tryCreateAnimatorAutoWithWarning(other.mAnimatorDrag->mAnimName, true);
+            layout->tryCreateAnimatorAutoWithWarning(other.mAnimatorDrag->mTagName, true);
         if (mAnimatorDrag) {
-            mAnimatorDrag->mEnabled |= 0x10;
-            mAnimatorDrag->mEnabled &= ~0x20;
+            mAnimatorDrag->mFlags |= 0x10;
+            mAnimatorDrag->mFlags &= ~0x20;
         }
     }
 }
@@ -104,8 +104,8 @@ void UniteButton::Build(const nn::ui2d::ControlSrc& src, LayoutEx* layout) {
     if (check_anim && check_anim[0]) {
         mAnimatorCheck = layout->tryCreateAnimatorAutoWithWarning(check_anim, true);
         if (mAnimatorCheck) {
-            mAnimatorCheck->mEnabled |= 0x10;
-            mAnimatorCheck->mEnabled &= ~0x20;
+            mAnimatorCheck->mFlags |= 0x10;
+            mAnimatorCheck->mFlags &= ~0x20;
         }
     }
 
@@ -113,8 +113,8 @@ void UniteButton::Build(const nn::ui2d::ControlSrc& src, LayoutEx* layout) {
     if (drag_anim && drag_anim[0]) {
         mAnimatorDrag = layout->tryCreateAnimatorAutoWithWarning(drag_anim, true);
         if (mAnimatorDrag) {
-            mAnimatorDrag->mEnabled |= 0x10;
-            mAnimatorDrag->mEnabled &= ~0x20;
+            mAnimatorDrag->mFlags |= 0x10;
+            mAnimatorDrag->mFlags &= ~0x20;
         }
     }
 }
@@ -266,7 +266,7 @@ void UniteButton::StartCancel() {
 bool UniteButton::UpdateCancel() {
     if (mButtonType == ButtonType::SelectButton || mButtonType == ButtonType::DragButton) {
         if (mAnimatorSet->getAnimator(6) || mAnimatorSet->getAnimator(7))
-            return (mAnimatorSet->getCurrent()->mEnabled & 1) != 0;
+            return (mAnimatorSet->getCurrent()->mFlags & 1) != 0;
 
         return true;
     }

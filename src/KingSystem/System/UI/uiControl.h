@@ -19,8 +19,9 @@ public:
     explicit Control(eui::LayoutEx* owner);
     ~Control() override = default;
 
-    virtual void onSetupLayout();
-    virtual void onSetupLayout2();
+    /// Callbacks invoked by the control's owning screen. The base class does nothing.
+    virtual void onSetupLayout(bool immediate);
+    virtual void onSetupLayout2(bool immediate);
     virtual void onPostUpdate();
     virtual void onRefreshContents();
     virtual void onReleaseContents();
