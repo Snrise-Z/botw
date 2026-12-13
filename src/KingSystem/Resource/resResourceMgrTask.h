@@ -155,6 +155,9 @@ public:
     void registerUnit(ResourceUnit* unit);
     void deregisterUnit(ResourceUnit* unit);
 
+    /// Removes a unit's heap from the given arena and releases the heap.
+    void removeUnitFromArena(sead::Heap** heap, ResourceUnit* unit, OverlayArena* arena);
+
     void requestClearCache(ResourceUnit** p_unit, Task* task = nullptr);
     void requestClearCacheForSync(ResourceUnit** p_unit, bool clear_immediately,
                                   bool delete_immediately);
@@ -271,6 +274,7 @@ public:
     TaskThread* getMovableMemoryThread() const { return mMovableMemoryThread; }
 
     ResourceUnitDelegatePair& getUnitInitLoadFn() { return mUnitInitLoadFn; }
+    ResourceUnitDelegate& getUnitPrepareLoadFn() { return mUnitPrepareLoadFn; }
     auto& getUnitAdjustHeapFn() { return mUnitAdjustHeapFn; }
 
     OverlayArena* getArenaForResourceL() { return &mArenaForResourceL; }
