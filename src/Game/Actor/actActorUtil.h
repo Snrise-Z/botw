@@ -75,6 +75,13 @@ bool checkNavMeshLineOfSightForCharacterMaybe(sead::Vector3f* hit_pos,
                                               ksys::phys::NavMeshCharacter* nav_mesh,
                                               const sead::Vector3f& pos, f32 length);
 
+/// Checks whether there is a clear line of sight from @a from to @a to on @a actor's nav mesh.
+/// @a out_pos is written when it is not null.
+bool checkNavMeshLineOfSightFromPosToTargetSimple(ksys::act::Actor* actor,
+                                                  const sead::Vector3f& from,
+                                                  const sead::Vector3f& to,
+                                                  sead::Vector3f* out_pos);
+
 /// @return whether @a pos lies within the horizontal cone in front of @a mtx with the given
 /// half-angle.
 bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix34f& mtx,
