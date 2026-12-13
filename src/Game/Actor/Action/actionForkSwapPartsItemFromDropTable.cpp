@@ -109,7 +109,7 @@ void ForkSwapPartsItemFromDropTable::calc_() {
                 if (mPartsKey_s[i].isEmpty()) {
                     proc->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
                 } else {
-                    proc->sleep(ksys::act::BaseProc::SleepWakeReason::_0);
+                    proc->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
 
                     ksys::act::BaseProcLink& link =
                         ksys::act::getActorPartsActor(&enemy->getPartsActorList(), mPartsKey_s[i]);
