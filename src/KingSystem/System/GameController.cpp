@@ -45,7 +45,8 @@ void GameController::calcInput() {
 
 void GameController::postCalcInput() {}
 
-// NON_MATCHING: on the null-instance path the false result is materialised with an extra move.
+// NON_MATCHING: codegen only: the false result on the null-instance path is materialised with an
+// extra move instead of falling through.
 bool GameController::isEnabled() const {
     if (ControllerEnableMgr* mgr = ControllerEnableMgr::instance())
         return mgr->isEnabled(mPort);
