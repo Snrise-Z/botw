@@ -51,13 +51,14 @@ protected:
 KSYS_CHECK_SIZE_NX150(sead::ExpHeap, 0x110);
 KSYS_CHECK_SIZE_NX150(DualHeap, 0x130);
 
-class DualFrameHeap final : public sead::FrameHeap {
+class DualFrameHeap : public sead::FrameHeap {
     SEAD_RTTI_OVERRIDE(DualFrameHeap, sead::FrameHeap)
 
 public:
     size_t adjust() override;
     void* tryAlloc(size_t size, s32 alignment) override;
     void free(void* ptr) override;
+    void freeAll() override;
     size_t getFreeSize() const override;
     size_t getMaxAllocatableSize(int alignment) const override;
     bool isInclude(const void* p_void) const override;

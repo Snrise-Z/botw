@@ -65,6 +65,10 @@ void InitializeApp(const InitParams& params);
 // 0x0000007100f40370
 void setPlayerLink(act::PlayerLink* link);
 
+/// Reports that the emergency heap was used through a play report.
+// 0x0000007100fd266c
+void reportEmergencyHeapUse(sead::Heap* heap);
+
 // Frame calculation steps.
 // 0x0000007100f3d534
 void CalcQuestAndEventAndActorDeleteOrPreload();
