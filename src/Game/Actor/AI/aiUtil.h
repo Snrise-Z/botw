@@ -76,4 +76,8 @@ void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
 /// @return whether the callback was registered and got removed.
 bool removeDamageCallbackTiming(ksys::act::Actor* actor, ksys::act::DamageCallback* callback);
 
+/// Returns whether the actor referenced by @a link cannot be caught (grabbed) by @a actor.
+bool isCatchTargetUncatchable(ksys::act::BaseProcLink* link, f32 dist, f32 speed, f32 angle,
+                              ksys::act::Actor* actor);
+
 }  // namespace uking::ai

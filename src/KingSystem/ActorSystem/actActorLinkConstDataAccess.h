@@ -28,6 +28,16 @@ namespace ksys::act {
 
 class Actor;
 
+/// Describes the transform and grab properties used when checking an attention client.
+struct AttCheckArg {
+    /* 0x00 */ sead::Matrix34f mtx;
+    /* 0x30 */ f32 radius;
+    /* 0x34 */ bool canGrabHeavy;
+    /* 0x35 */ bool isGrab;
+    /* 0x36 */ bool isForced;
+};
+KSYS_CHECK_SIZE_NX150(AttCheckArg, 0x38);
+
 /// Provides read-only access to actor data for safe, multi-threaded access.
 class ActorLinkConstDataAccess : public BaseProcAccessor {
 public:
@@ -136,6 +146,11 @@ public:
     void setThisActorAsChild(BaseProc* parent, bool delete_child_on_delete);
 
     bool isAttClientEnabled(const sead::SafeString& client) const;
+
+    /// Runs the attention client named @a client and returns whether the check matched.
+    /// `isPlayer` selects the player-specific behaviour of the check (0x7100d13ae4).
+    bool checkAttClient(const sead::SafeString& client, Actor* actor, const AttCheckArg& arg,
+                        bool isPlayer) const;
 
     bool isFlyingBalloon() const;
     u32 getBalloonHungActorBaseProcID() const;
