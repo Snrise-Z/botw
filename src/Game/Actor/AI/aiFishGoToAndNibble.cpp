@@ -126,10 +126,7 @@ void FishGoToAndNibble::calc_() {
         if (dist2 <= *mDistStartNibble_s * *mDistStartNibble_s) {
             changeChild("待機", nullptr);
         } else {
-            child->getDynamicParamImpl<sead::Vector3f>(
-                &nibble_pos, "TargetPos",
-                &ksys::act::ai::ParamPack::setAITreeVariable<sead::Vector3f,
-                                                             ksys::AIDefParamType::Vec3>);
+            child->setDynamicParam(nibble_pos, "TargetPos");
         }
     } else if (isCurrentChild("前進")) {
         ksys::act::ActorLinkConstDataAccess accessor;
@@ -140,10 +137,7 @@ void FishGoToAndNibble::calc_() {
 
         sead::Vector3f advance_pos;
         accessor.getActorMtx().getTranslation(advance_pos);
-        child->getDynamicParamImpl<sead::Vector3f>(
-            &advance_pos, "TargetPos",
-            &ksys::act::ai::ParamPack::setAITreeVariable<sead::Vector3f,
-                                                         ksys::AIDefParamType::Vec3>);
+        child->setDynamicParam(advance_pos, "TargetPos");
 
         const sead::Vector3f actor_pos = getActor()->getMtx().getTranslation();
         const f32 dx = advance_pos.x - actor_pos.x;

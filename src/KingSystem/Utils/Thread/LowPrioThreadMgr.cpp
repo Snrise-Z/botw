@@ -118,9 +118,10 @@ void LowPrioThreadMgr::sub_710127AC40() {}
 
 namespace frm {
 
-void submitLowPriorityRequest(const LowPrioThreadMgr::Request& request) {
+bool submitLowPriorityRequest(const LowPrioThreadMgr::Request& request) {
     if (auto* mgr = LowPrioThreadMgr::instance())
-        mgr->submitRequest(request);
+        return mgr->submitRequest(request);
+    return false;
 }
 
 }  // namespace frm

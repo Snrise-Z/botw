@@ -190,13 +190,19 @@ private:
 
     void adjustHeapAndArena();
 
+    void load();
+    void retryLoadingResource30Times();
+    bool destroyResource();
+    u32 readFilePathInternalAndGetBufSize(sead::SafeStringBase<char>& path, bool flag4_try_decomp,
+                                          bool flag1, bool flag2);
+
     void doLoad();
     void doRetryLoad();
 
     void prepareUnload();
 
     void initLoad(void* x = nullptr);
-    void prepareLoad();
+    bool prepareLoad();
     void requestPrepareLoad(TaskPostRunResult* result, const TaskPostRunContext& ctx);
 
     void unloadForSync();
