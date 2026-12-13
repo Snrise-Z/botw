@@ -191,7 +191,7 @@ void CarryBoxItemSlot::startDemo() {
 void CarryBoxItemSlot::sleepActor() {
     ksys::act::ActorLinkConstDataAccess accessor;
     if (ksys::act::acquireActor(&mLink, &accessor) && accessor.isStateCalc())
-        accessor.sleep(ksys::act::BaseProc::SleepWakeReason::_0);
+        accessor.sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
 }
 
 }  // namespace uking
