@@ -82255,7 +82255,7 @@ Address,Quality,Size,Name
 0x0000007100f40360,U,000016,ksys::setInitBeforeStageGenDone
 0x0000007100f40370,U,000184,_ZN4ksys13setPlayerLinkEPNS_3act10PlayerLinkE
 0x0000007100f40428,U,000104,
-0x0000007100f40490,U,000612,ksys::res::InitResourceReload::ctor
+0x0000007100f40490,m,000612,_ZN4ksys3res18InitResourceReloadC1Ev
 0x0000007100f406f4,U,000072,_ZN4ksys4tera21checkTeraSystemStatusEv
 0x0000007100f4073c,U,000068,teraStuff
 0x0000007100f40780,U,000064,ksys::terrainSetCameraLookAtPos
