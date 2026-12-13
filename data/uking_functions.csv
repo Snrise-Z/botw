@@ -93887,10 +93887,10 @@ Address,Quality,Size,Name
 0x000000710120e5f8,O,000012,_ZNK4ksys3res12ResourceUnit20isStatusFlag10000SetEv
 0x000000710120e604,U,002272,ksys::res::ResourceUnit::defrag_createNewResAndCopyData
 0x000000710120eee4,m,004612,_ZN4ksys3res12ResourceUnit25readFilePathAndGetBufSizeERN4sead22BufferedSafeStringBaseIcEE
-0x00000071012100e8,U,000348,ksys::res::ResourceUnit::readFilePathInternalAndGetBufSize
-0x0000007101210244,U,001592,ksys::res::ResourceUnit::load
-0x000000710121087c,U,000280,ksys::res::ResourceUnit::retryLoadingResource30Times
-0x0000007101210994,U,000240,ksys::res::ResourceUnit::f
+0x00000071012100e8,m,000348,_ZN4ksys3res12ResourceUnit33readFilePathInternalAndGetBufSizeERN4sead14SafeStringBaseIcEEbbb
+0x0000007101210244,m,001592,_ZN4ksys3res12ResourceUnit4loadEv
+0x000000710121087c,O,000280,_ZN4ksys3res12ResourceUnit27retryLoadingResource30TimesEv
+0x0000007101210994,O,000240,_ZN4ksys3res12ResourceUnit15destroyResourceEv
 0x0000007101210a84,U,000664,ksys::res::ResourceUnit::readFilePathAndMakeHeapAndPrepareLoadIfArchive
 0x0000007101210d1c,U,003548,ksys::res::ResourceUnit::prepareLoad
 0x0000007101211af8,U,000256,ksys::res::ResourceUnit::requestPrepareLoad
