@@ -1,6 +1,7 @@
 add_subdirectory(Actor)
 
 target_sources(uking PRIVATE
+  sndBattleTensionState.h
   sndBgm.cpp
   sndBgm.h
   sndBattleBgmGroup.h
@@ -21,6 +22,7 @@ target_sources(uking PRIVATE
   sndOcclusionMgr.h
   sndResourceList.h
   sndResourceManager.h
+  sndSceneSoundCtrl.h
   sndSilenceBgm.h
   sndSound.cpp
   sndSound.h
