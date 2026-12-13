@@ -26,9 +26,11 @@ protected:
     // 0x48
     ksys::act::BaseProcLink mBaseProcLink;
     // 0x58
-    u8 _58;
+    /// Normalized sound listener mode (0 or 1), derived from m44().
+    u8 mSoundListenerMode;
     // 0x5c
-    s32 _5c;
+    /// Talk camera control mode: 0 = auto, 1 = manual, 2 = undecided.
+    s32 mCtrlMode;
     // 0x60
     u8 _60[4]{};
 };

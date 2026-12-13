@@ -34,7 +34,9 @@ public:
         _2 = 0x2,
         _4 = 0x4,
         _8 = 0x8,
-        _10 = 0x10,
+        /// Set when the object lies inside a ForestRenderer group (the Lost Woods region);
+        /// such objects are rendered by the forest renderer instead of the mass renderer.
+        UnderGodForest = 0x10,
         _20 = 0x20,
         _40 = 0x40,
         _80 = 0x80,
