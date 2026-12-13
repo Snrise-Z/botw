@@ -40,8 +40,8 @@ UniteButton::UniteButton(const UniteButton& other, LayoutEx* layout, sead::Heap*
         mAnimatorCheck =
             layout->tryCreateAnimatorAutoWithWarning(other.mAnimatorCheck->mTagName, true);
         if (mAnimatorCheck) {
-            mAnimatorCheck->mFlags |= 0x10;
-            mAnimatorCheck->mFlags &= ~0x20;
+            mAnimatorCheck->mFlags |= Animator::Flag_SkipFirstFrame;
+            mAnimatorCheck->mFlags &= ~Animator::Flag_SoundLink;
         }
     }
 
@@ -49,8 +49,8 @@ UniteButton::UniteButton(const UniteButton& other, LayoutEx* layout, sead::Heap*
         mAnimatorDrag =
             layout->tryCreateAnimatorAutoWithWarning(other.mAnimatorDrag->mTagName, true);
         if (mAnimatorDrag) {
-            mAnimatorDrag->mFlags |= 0x10;
-            mAnimatorDrag->mFlags &= ~0x20;
+            mAnimatorDrag->mFlags |= Animator::Flag_SkipFirstFrame;
+            mAnimatorDrag->mFlags &= ~Animator::Flag_SoundLink;
         }
     }
 }
@@ -104,8 +104,8 @@ void UniteButton::Build(const nn::ui2d::ControlSrc& src, LayoutEx* layout) {
     if (check_anim && check_anim[0]) {
         mAnimatorCheck = layout->tryCreateAnimatorAutoWithWarning(check_anim, true);
         if (mAnimatorCheck) {
-            mAnimatorCheck->mFlags |= 0x10;
-            mAnimatorCheck->mFlags &= ~0x20;
+            mAnimatorCheck->mFlags |= Animator::Flag_SkipFirstFrame;
+            mAnimatorCheck->mFlags &= ~Animator::Flag_SoundLink;
         }
     }
 
@@ -113,8 +113,8 @@ void UniteButton::Build(const nn::ui2d::ControlSrc& src, LayoutEx* layout) {
     if (drag_anim && drag_anim[0]) {
         mAnimatorDrag = layout->tryCreateAnimatorAutoWithWarning(drag_anim, true);
         if (mAnimatorDrag) {
-            mAnimatorDrag->mFlags |= 0x10;
-            mAnimatorDrag->mFlags &= ~0x20;
+            mAnimatorDrag->mFlags |= Animator::Flag_SkipFirstFrame;
+            mAnimatorDrag->mFlags &= ~Animator::Flag_SoundLink;
         }
     }
 }
@@ -144,7 +144,7 @@ void UniteButton::Uncheck() {
         return;
 
     if (mAnimatorCheck)
-        mAnimatorCheck->Play(static_cast<Animator::PlayType>(0), -1.0f);
+        mAnimatorCheck->Play(Animator::Once, -1.0f);
 
     mChecked = false;
 }
@@ -168,7 +168,7 @@ void UniteButton::StartDrag(const sead::Vector2f& pos) {
     mDragStartPanePos = sead::Vector2f(pane->GetPosition().x, pane->GetPosition().y);
 
     if (mAnimatorDrag)
-        mAnimatorDrag->Play(static_cast<Animator::PlayType>(0), 1.0f);
+        mAnimatorDrag->Play(Animator::Once, 1.0f);
 }
 
 // NON_MATCHING: the pane lookup is scheduled after the first delta computation instead of
@@ -199,7 +199,7 @@ void UniteButton::FinishDrag(const sead::Vector2f* pos) {
         Cancel();
 
     if (mAnimatorDrag)
-        mAnimatorDrag->PlayFromCurrent(static_cast<Animator::PlayType>(0), -1.0f);
+        mAnimatorDrag->PlayFromCurrent(Animator::Once, -1.0f);
 }
 
 bool UniteButton::HitTest(const sead::Vector2f& pos) const {
@@ -223,7 +223,7 @@ void UniteButton::StartDown() {
             return;
 
         if (mAnimatorCheck)
-            mAnimatorCheck->Play(static_cast<Animator::PlayType>(0), mChecked ? -1.0f : 1.0f);
+            mAnimatorCheck->Play(Animator::Once, mChecked ? -1.0f : 1.0f);
 
         mChecked = !mChecked;
     }
@@ -256,7 +256,7 @@ void UniteButton::StartCancel() {
     if (mButtonType == ButtonType::SelectButton || mButtonType == ButtonType::DragButton) {
         if (mAnimatorSet->getAnimator(6) || mAnimatorSet->getAnimator(7)) {
             Animator* animator = SelectStateAnim(6);
-            animator->Play(static_cast<Animator::PlayType>(0), 1.0f);
+            animator->Play(Animator::Once, 1.0f);
         }
     } else {
         ButtonBase::StartCancel();

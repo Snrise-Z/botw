@@ -31,7 +31,7 @@ public:
     void UpdateDrag(const sead::Vector2f* pos) override;
     void FinishDrag(const sead::Vector2f* pos) override;
     void BuildStateAnim(const nn::ui2d::ControlSrc& src, LayoutEx* layout) override;
-    void Uncheck();
+    virtual void Uncheck();
 
     bool ProcessOn() override;
     bool ProcessOff() override;
