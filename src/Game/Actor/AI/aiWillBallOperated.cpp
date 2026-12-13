@@ -1,7 +1,10 @@
 #include "Game/Actor/AI/aiWillBallOperated.h"
+#include "Game/Actor/actBullet.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
+#include "KingSystem/System/Timer.h"
+#include "KingSystem/XLink/xlinkSearchAndEmit.h"
 
 namespace uking::ai {
 
@@ -76,6 +79,9 @@ void WillBallOperated::leave_() {
     getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
 }
 
+// NON_MATCHING: the temporary for the parameter key is given a different stack slot and the
+// address of the first static parameter is not hoisted out of the loop body, so one fewer
+// callee-saved register is needed; a register/stack allocation difference only.
 void WillBallOperated::loadParams_() {
     getDynamicParam(&mWaitTime_d, "WaitTime");
     getDynamicParam(&mCommand_d, "Command");
@@ -84,6 +90,194 @@ void WillBallOperated::loadParams_() {
     getStaticParam(&mWarpDist_s, "WarpDist");
     getStaticParam(&mAttakedChangeDist_s, "AttakedChangeDist");
     getStaticParam(&mIsAttackedTimeAffect_s, "IsAttackedTimeAffect");
+}
+
+// NON_MATCHING: the early-out path is emitted at the top of the function with the opposite branch
+// polarity instead of being shared at the end; the instruction count and the function size are the
+// same.
+bool WillBallOperated::handleMessage_(const ksys::Message& message) {
+    if (!mMessageReceiver.mReceived && mMessageReceiver.receive(message)) {
+        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+        mWaitTime = static_cast<float>(mMessageReceiver.mWaitTime);
+        return true;
+    }
+
+    return false;
+}
+
+void WillBallOperated::calc_() {
+    if (mMessageReceiver.mReceived && mMessageReceiver.mCommand == 7) {
+        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+        changeChild("消滅");
+        return;
+    }
+
+    auto* current = getCurrentChild();
+    if (current->isFinished() || current->isFailed()) {
+        if (isCurrentChild("持ち上げ")) {
+            if (current->isFailed()) {
+                getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+                ksys::act::ai::InlineParamPack pack;
+                pack.addVec3(*mBasePos_d, "TargetPos", -1);
+                changeChild("ワープ", &pack);
+                return;
+            }
+
+            changeToStandby();
+            return;
+        }
+
+        if (isCurrentChild("ワープ")) {
+            changeToStandby();
+            return;
+        }
+
+        isCurrentChild("待機");
+        setFinished();
+        return;
+    }
+
+    if (current->isChangeable() && (isCurrentChild("待機") || isCurrentChild("予兆"))) {
+        if (mMessageReceiver.mReceived) {
+            ksys::Timer::update(&mWaitTime, -1.0f);
+            if (mWaitTime <= 0.0f) {
+                switch (mMessageReceiver.mCommand) {
+                case 0:
+                    if (!isCurrentChild("待機")) {
+                        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+                        ksys::act::ai::InlineParamPack pack;
+                        pack.addVec3(*mBasePos_d, "TargetPos", -1);
+                        changeChild("持ち上げ", &pack);
+                    }
+                    break;
+                case 2:
+                    changeToAttack();
+                    break;
+                case 3:
+                    changeToParabolicAttack();
+                    break;
+                case 5:
+                    changeToFallAttack();
+                    break;
+                case 6:
+                    changeToLoseConsciousness();
+                    break;
+                case 7:
+                    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+                    changeChild("消滅");
+                    break;
+                case 8:
+                    if (!isCurrentChild("予兆"))
+                        changeToOmen();
+                    break;
+                default:
+                    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+                    ksys::act::ai::InlineParamPack pack;
+                    pack.addVec3(*mBasePos_d, "TargetPos", -1);
+                    changeChild("持ち上げ", &pack);
+                    break;
+                }
+
+                // Call through the base type so the reset stays a virtual call as in the original.
+                mMessageReceiver.reset();
+                uking::act::MessageReceiverLink& receiver = mMessageReceiver;
+                receiver.resetPayload();
+                return;
+            }
+        }
+    }
+
+    auto setTargetPos = [&] {
+        sead::Vector3f target_pos;
+        {
+            ksys::act::ActorLinkConstDataAccess accessor;
+            ksys::act::acquireActor(mTargetActor_d, &accessor);
+            accessor.getActorMtx().getTranslation(target_pos);
+        }
+        current->setDynamicParam(target_pos, "TargetPos");
+    };
+
+    if (isCurrentChild("放物攻撃") || isCurrentChild("攻撃")) {
+        if (mMessageReceiver.mReceived) {
+            switch (mMessageReceiver.mCommand) {
+            case 0:
+                changeToStandby();
+                break;
+            case 2:
+            case 3:
+                break;
+            case 5:
+                if (isCurrentChild("放物攻撃")) {
+                    if (*mIsAttackedTimeAffect_s) {
+                        ksys::Timer::update(&mWaitTime, -1.0f);
+                        if (!(mWaitTime <= 0.0f)) {
+                            setTargetPos();
+                            return;
+                        }
+                    }
+                    if (auto* bullet = sead::DynamicCast<uking::act::Bullet>(getActor())) {
+                        if (0.0f <= *mAttakedChangeDist_s) {
+                            ksys::act::ActorLinkConstDataAccess accessor;
+                            ksys::act::acquireActor(&bullet->mOwnerLink, &accessor);
+                            const sead::Vector3f owner_pos =
+                                accessor.getActorMtx().getTranslation();
+                            const sead::Vector3f ball_pos = bullet->getMtx().getTranslation();
+                            const sead::Vector2f delta(owner_pos.x - ball_pos.x,
+                                                       owner_pos.z - ball_pos.z);
+                            if (delta.length() < *mAttakedChangeDist_s)
+                                changeToLoseConsciousness();
+                        } else {
+                            changeToLoseConsciousness();
+                        }
+                    }
+                }
+                break;
+            case 6:
+                if (*mIsAttackedTimeAffect_s) {
+                    ksys::Timer::update(&mWaitTime, -1.0f);
+                    if (!(mWaitTime <= 0.0f)) {
+                        setTargetPos();
+                        return;
+                    }
+                }
+                if (auto* bullet = sead::DynamicCast<uking::act::Bullet>(getActor())) {
+                    if (0.0f <= *mAttakedChangeDist_s) {
+                        ksys::act::ActorLinkConstDataAccess accessor;
+                        ksys::act::acquireActor(&bullet->mOwnerLink, &accessor);
+                        const sead::Vector3f owner_pos = accessor.getActorMtx().getTranslation();
+                        const sead::Vector3f ball_pos = bullet->getMtx().getTranslation();
+                        const sead::Vector2f delta(owner_pos.x - ball_pos.x,
+                                                   owner_pos.z - ball_pos.z);
+                        if (delta.length() < *mAttakedChangeDist_s)
+                            changeToLoseConsciousness();
+                    } else {
+                        changeToLoseConsciousness();
+                    }
+                }
+                break;
+            case 7:
+                getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+                changeChild("消滅");
+                break;
+            default:
+                ksys::xlink::xlinkSearchAndEmit(getActor(), "DisAppear",
+                                                ksys::xlink::SearchType::Both, nullptr);
+                getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+                ksys::act::ai::InlineParamPack pack;
+                pack.addVec3(*mBasePos_d, "TargetPos", -1);
+                changeChild("持ち上げ", &pack);
+                break;
+            }
+
+            mMessageReceiver.reset();
+            uking::act::MessageReceiverLink& receiver = mMessageReceiver;
+            receiver.resetPayload();
+        }
+    } else if (!isCurrentChild("待機") && !isCurrentChild("予兆")) {
+        return;
+    }
+
+    setTargetPos();
 }
 
 // NON_MATCHING: the stack slots for the position temporary and the actor accessor are assigned

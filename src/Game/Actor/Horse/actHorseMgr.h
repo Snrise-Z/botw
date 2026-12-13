@@ -21,6 +21,7 @@ class Heap;
 }
 
 namespace ksys::act {
+class Actor;
 class ActorLinkConstDataAccess;
 class InfoData;
 }  // namespace ksys::act
@@ -82,6 +83,14 @@ public:
 
     /// Returns whether @a proc is the horse the player currently owns.
     bool isActiveHorse(ksys::act::BaseProc* proc) const;
+
+    /// Returns whether the amiibo with the given uid hash has already been used to register a
+    /// horse.
+    bool isAmiiboUsed(const sead::SafeString& name) const;
+    /// Returns whether the amiibo with the given uid hash still has to be registered as a horse.
+    bool isUnregisteredHorseAmiibo(const sead::SafeString& name) const;
+    /// Associates the given (newly created) horse actor with the amiibo uid hash.
+    void registerAmiiboMaybe(ksys::act::Actor* actor, const sead::SafeString& name);
 
 private:
     /// Reads the horse record with the given index from the game data.

@@ -2,7 +2,57 @@
 
 #include <math/seadMathCalcCommon.h>
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/ActorSystem/actTag.h"
+
 namespace ksys::act {
+
+// NON_MATCHING: instruction scheduling and string-pointer reuse differ. The compiler writes
+// mEnabled earlier, materialises the scale factors differently and re-derives the actor name
+// pointer for every string comparison instead of reusing it. The values and control flow are
+// identical.
+void getLifeRecoverParams(LifeRecoverParams* params, Actor* actor) {
+    params->mEnabled = 1;
+
+    const f32 max_life = f32(actor->getMaxLife());
+    params->mExtraHpMax = sead::Mathi::ceil(max_life * 0.3f);
+    params->mMaxLife = actor->getMaxLife();
+    params->mRecoverFactor = 0.1f;
+    params->mInitialCounter = 45.0f;
+    params->mCounterReset = 90.0f;
+
+    if (isLargeEnemy(actor) || hasTag(actor, tags::TeamLynel) ||
+        hasTag(actor, tags::TeamGuardianMini) ||
+        hasTag(actor, tags::UseBossExHPParamForMasterMode) ||
+        actor->getName() == "Enemy_Assassin_Senior") {
+        params->mExtraHpMax = sead::Mathi::ceil(max_life * 0.2f);
+        params->mRecoverFactor = 0.05f;
+        params->mInitialCounter = 30.0f;
+
+        if (actor->getName() == "Priest_Boss_Normal" ||
+            actor->getName() == "Priest_Boss_ShadowClone_Real") {
+            params->mExtraHpMax = sead::Mathi::ceil(max_life * 0.8f);
+        } else if (actor->getName() == "Priest_Boss_Giant") {
+            params->mExtraHpMax = sead::Mathi::ceil(max_life * 0.4f);
+        }
+    }
+
+    if (hasTag(actor, tags::TeamForestGiant)) {
+        if (hasTag(actor, tags::TeamStalfos))
+            params->mCounterReset = 210.0f;
+        else
+            params->mCounterReset = 180.0f;
+    } else if (actor->getProfile() == "SiteBoss") {
+        params->mCounterReset = 270.0f;
+    } else if (actor->getName() == "Enemy_Guardian_Mini_Junior") {
+        params->mCounterReset = 240.0f;
+    } else if (actor->getName() == "Enemy_Guardian_Mini_Middle") {
+        params->mCounterReset = 240.0f;
+    } else if (actor->getName() == "Enemy_Guardian_Mini_Senior") {
+        params->mCounterReset = 360.0f;
+    }
+}
 
 LifeRecoverInfo::LifeRecoverInfo()
     : mCounter(0.0f), mCounter2(0.0f), _8(-1.0f), _c(0.0f), _10(0.0f), _14(-1.0f), mExtraHp(0),
