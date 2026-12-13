@@ -24,9 +24,9 @@ public:
         int frame_num;
         int start;
         int end;
-        sead::Matrix34f* frames;
-        float* _18;
-        sead::SafeString name;
+        sead::Matrix34f* frames;    // 0x10, per-frame matrices from the "mtx" array
+        sead::Matrix34f* matrices;  // 0x18, second set of per-frame matrices from "mtx"
+        sead::SafeString name;      // 0x20
     };
     KSYS_CHECK_SIZE_NX150(SwordBlur, 0x30);
 

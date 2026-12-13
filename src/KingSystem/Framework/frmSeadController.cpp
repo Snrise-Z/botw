@@ -24,7 +24,7 @@ SeadController::~SeadController() {
     for (auto* node = mTreeNode.child(); node; node = node->next())
         node->detachSubTree();
 
-    if ((_180 || _178) && ksys::frm::Controller::instance())
+    if (mListNode.isLinked() && ksys::frm::Controller::instance())
         ksys::frm::Controller::instance()->removeSeadController(this);
 }
 
