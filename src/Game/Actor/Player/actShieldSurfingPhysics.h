@@ -30,16 +30,17 @@ public:
         ksys::as::ASList* mASList;           // 0x08
         bool mGrounded;                      // 0x10
         u8 _11[3];                           // 0x11
-        sead::Vector2f mAnalogTriggers;      // 0x14
-        sead::Vector2f mAnalogTriggers2;     // 0x1c
-        u8 _24[0x34];                        // 0x24
-        sead::Vector3f mBasisX;              // 0x58
-        sead::Vector3f mBasisY;              // 0x64
-        sead::Vector3f mBasisZ;              // 0x70
-        u8 _7c[0x24];                        // 0x7c
-        sead::Matrix34f mTransform;          // 0xa0
-        f32 mImpulse;                        // 0xd0
-        sead::Matrix34f mTransform2;         // 0xd4
+        /// Left stick input, cached for other stages of the physics update.
+        sead::Vector2f mLeftStick;    // 0x14
+        sead::Vector2f mLeftStick2;   // 0x1c
+        u8 _24[0x34];                 // 0x24
+        sead::Vector3f mBasisX;       // 0x58
+        sead::Vector3f mBasisY;       // 0x64
+        sead::Vector3f mBasisZ;       // 0x70
+        u8 _7c[0x24];                 // 0x7c
+        sead::Matrix34f mTransform;   // 0xa0
+        f32 mImpulse;                 // 0xd0
+        sead::Matrix34f mTransform2;  // 0xd4
         /// Set when one of the contacts belongs to an actor with the shield-surf tag.
         bool mHasTaggedContact;  // 0x104
         u8 _105[3];              // 0x105

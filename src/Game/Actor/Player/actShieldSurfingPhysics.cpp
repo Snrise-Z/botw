@@ -15,9 +15,8 @@
 namespace uking::act {
 
 // NON_MATCHING: the control flow, helper calls and memory accesses match the original; only
-// register allocation and scheduling differ. In particular the original spills many of the
-// intermediate vectors to the stack and keeps an extra begin iterator alive, which makes this
-// build slightly smaller.
+// register allocation and scheduling differ. The original spills more of the intermediate vectors
+// to the stack and materialises an extra begin iterator, which makes this build slightly smaller.
 void ShieldSurfingPhysics::analyzeGroundContacts(GroundContactInfo* info,
                                                  ksys::act::PlayerLink* link) {
     ksys::phys::RigidBody* body = mRigidBody;
@@ -116,8 +115,8 @@ void ShieldSurfingPhysics::analyzeGroundContacts(GroundContactInfo* info,
 
             if (vert > max_vert)
                 max_vert = vert;
-            if (vert < min_vert) {
-                min_vert = vert;
+            if (point.y < min_vert) {
+                min_vert = point.y;
                 mMaterialMask = contact->material_mask_b;
             }
         }
@@ -158,7 +157,7 @@ void ShieldSurfingPhysics::analyzeGroundContacts(GroundContactInfo* info,
                 for (auto it = cast_info->begin(); it != cast_end; ++it) {
                     sead::Vector3f point;
                     it.getPointPosition(&point,
-                                        ksys::phys::ContactPointInfo::Iterator::Point::BodyA);
+                                        ksys::phys::ContactPointInfo::Iterator::Point::BodyB);
 
                     const ksys::phys::ContactPoint* contact = it.getPoint();
                     const sead::Vector3f normal = contact->separating_normal;
@@ -237,7 +236,7 @@ void ShieldSurfingPhysics::analyzeGroundContacts(GroundContactInfo* info,
                                 do {
                                     const ksys::phys::ContactPoint* contact = it.getPoint();
                                     const sead::Vector3f normal = -contact->separating_normal;
-                                    const f32 dot = forward.dot(normal);
+                                    const f32 dot = forward.dot(contact->separating_normal);
                                     if (dot >= max_dot) {
                                         has_max = true;
                                         max_normal = normal;
@@ -280,10 +279,9 @@ void ShieldSurfingPhysics::analyzeGroundContacts(GroundContactInfo* info,
     mFlags = found_steep_slope ? (mFlags | 0x20) : (mFlags & ~0x20);
 
     sead::ControllerBase* controller = link->getControllerBaseMaybe();
-    info->mAnalogTriggers2.x = controller->getLeftAnalogTrigger();
-    info->mAnalogTriggers2.y = controller->getRightAnalogTrigger();
-    info->mAnalogTriggers.x = controller->getLeftAnalogTrigger();
-    info->mAnalogTriggers.y = controller->getRightAnalogTrigger();
+    const sead::Vector2f left_stick = controller->getLeftStick();
+    info->mLeftStick2 = left_stick;
+    info->mLeftStick = left_stick;
 }
 
 }  // namespace uking::act
