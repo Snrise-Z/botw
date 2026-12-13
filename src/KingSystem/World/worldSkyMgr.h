@@ -138,6 +138,9 @@ public:
     void setCloudShadowPos(sead::Vector2f pos);
     void setCloudShadowMove(sead::Vector2f move);
 
+    int getCloudShadowOnOff() const { return mCloudShadowOnOff; }
+    void setCloudShadowOnOff(int value) { mCloudShadowOnOff = value; }
+
     void setSkyPaletteType(int type) {
         mSkyPaletteTypeTimer = 2;
         mSkyPaletteType = type;
@@ -207,7 +210,8 @@ private:
     float _3f90;
     float _3f94;
     float _3f98;
-    int _3f9c;
+    /// Whether the cloud shadow should be rendered.
+    int mCloudShadowOnOff;  // 0x3f9c
     // 0x3fa0
     int mCloudShadowMoveTimer;
     int mSkyPaletteType;       // 0x3fa4
