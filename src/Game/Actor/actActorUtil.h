@@ -79,6 +79,10 @@ bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 /// @return whether the game is currently in slow motion.
 bool isSlowTimeMaybe();
 
+/// @return the vector at offset 0x418 of the actor acquired by @a accessor, or
+/// `sead::Vector3f::ones` if the accessor does not hold an actor.
+sead::Vector3f& getField418(ksys::act::ActorLinkConstDataAccess* accessor);
+
 }  // namespace uking::act
 
 namespace ksys::act {
