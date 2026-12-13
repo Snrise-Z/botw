@@ -19,6 +19,7 @@ class MaskController {
 public:
     virtual ~MaskController();
 
+    void calc();
     void init(sead::Heap* heap);
     sead::Controller* getController(s32 index);
 

@@ -12,6 +12,8 @@ public:
     DrawMethodList();
     virtual ~DrawMethodList();
 
+    sead::PtrArray<agl::lyr::DrawMethod>& getDrawMethods() { return mDrawMethods; }
+
 protected:
     sead::PtrArray<agl::lyr::DrawMethod> mDrawMethods;  // 0x08
     agl::lyr::DrawMethod* mFreeList = nullptr;          // 0x18
