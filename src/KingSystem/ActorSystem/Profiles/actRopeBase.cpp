@@ -4,8 +4,8 @@ namespace ksys::act {
 
 RopeBase::~RopeBase() = default;
 
-void RopeBase::m72() {
-    Actor::m72();
+void RopeBase::actorHpStuff() {
+    Actor::actorHpStuff();
 }
 
 }  // namespace ksys::act
