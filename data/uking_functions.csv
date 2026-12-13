@@ -48719,7 +48719,7 @@ Address,Quality,Size,Name
 0x000000710079d5a0,U,000216,uking::act::ActorBodyHitList::dtor
 0x000000710079d678,U,000140,
 0x000000710079d704,U,000048,uking::act::AttackInfo::dtor
-0x000000710079d734,U,000056,uking::act::SensorAttackInfo::dtor
+0x000000710079d734,O,000056,_ZN5uking3act16SensorAttackInfoD1Ev
 0x000000710079d76c,U,000068,uking::act::ActorAtk::ctor
 0x000000710079d7b0,U,000784,uking::act::ActorAtk::init
 0x000000710079dac0,U,000760,uking::act::collectRigidBodySetContactInfos
@@ -48792,11 +48792,11 @@ Address,Quality,Size,Name
 0x00000071007a1178,U,000212,uking::act::updateHitHistory16Timers
 0x00000071007a124c,U,000128,uking::act::clearSensorAttackInfos
 0x00000071007a12cc,U,001592,uking::act::processAttackSensorContacts
-0x00000071007a1904,U,000828,uking::act::SensorAttackInfo::initFromHit
+0x00000071007a1904,m,000828,_ZN5uking3act16SensorAttackInfo11initFromHitERKN4sead7Vector3IfEES6_RKN4ksys4phys12MaterialMaskESB_PNS8_9RigidBodyESD_PNS0_9AtkSensorESF_
 0x00000071007a1c40,U,000708,uking::act::processAttackSensorCollisions
-0x00000071007a1f04,U,000100,uking::act::SensorAttackInfo::ctor
-0x00000071007a1f68,U,000016,uking::act::SensorAttackInfo::hasAttackType
-0x00000071007a1f78,U,000016,uking::act::SensorAttackInfo::hasAttackAttr
+0x00000071007a1f04,O,000100,_ZN5uking3act16SensorAttackInfoC1Ev
+0x00000071007a1f68,O,000016,_ZNK5uking3act16SensorAttackInfo13hasAttackTypeEj
+0x00000071007a1f78,O,000016,_ZNK5uking3act16SensorAttackInfo13hasAttackAttrEj
 0x00000071007a1f88,U,000588,uking::act::calcAttackHitSpinDir
 0x00000071007a21d4,U,000124,uking::act::TgtSensor::ctor
 0x00000071007a2250,U,000288,uking::act::TgtSensor::checkDerivedRuntimeTypeInfo
