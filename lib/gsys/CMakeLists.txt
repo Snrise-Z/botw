@@ -8,7 +8,6 @@ add_library(gsys OBJECT
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysINamedObj.h
   include/gsys/gsysIModelMgrCallback.h
-  include/gsys/gsysIModelSceneCallback.h
   include/gsys/gsysLightProbeMgr.h
   include/gsys/gsysLightResMgr.h
   include/gsys/gsysLightRigObj.h

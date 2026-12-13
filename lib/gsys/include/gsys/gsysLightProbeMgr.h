@@ -58,10 +58,10 @@ public:
         public:
             virtual ~InitArg();
 
-            sead::Vector3f mAabbMinPos{-1000.0f, -1000.0f, -1000.0f};  // 0x08
-            sead::Vector3f mAabbMaxPos{1000.0f, 1000.0f, 1000.0f};     // 0x14
-            sead::Vector3f mVoxelStepPos{100.0f, 100.0f, 100.0f};      // 0x20
-            u32 mNumVolumes = 256;                                     // 0x2c
+            sead::Vector3f mAabbMinPos{-500.0f, -500.0f, -500.0f};  // 0x08
+            sead::Vector3f mAabbMaxPos{500.0f, 500.0f, 500.0f};     // 0x14
+            sead::Vector3f mVoxelStepPos{100.0f, 100.0f, 100.0f};   // 0x20
+            u32 mNumVolumes = 16;                                   // 0x2c
         };
         KSYS_CHECK_SIZE_NX150(InitArg, 0x30);
     };
