@@ -103,6 +103,7 @@ target_sources(uking PRIVATE
   resInfoContainer.cpp
   resInfoContainer.h
   resLoadRequest.h
+  resModelResource.cpp
   resTextureHandleSet.h
   resMemoryTask.cpp
   resMemoryTask.h
@@ -142,6 +143,7 @@ target_sources(uking PRIVATE
   resTextureResource.h
   resUnit.cpp
   resUnit.h
+  resUnitCallback.cpp
   resUnitCallback.h
   resUnitPool.cpp
   resUnitPool.h

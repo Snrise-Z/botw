@@ -25,6 +25,9 @@ public:
 
     bool isEnabled(s32 index);
 
+    /// Enables or disables the controller at @a index.
+    void setEnabled(s32 index, bool enabled, s32 mode);
+
 private:
     struct ControllerState {
         s32 mIndex;

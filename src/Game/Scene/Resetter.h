@@ -1,6 +1,7 @@
 #pragma once
 
 #include <heap/seadDisposer.h>
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/Utils/Types.h"
@@ -15,6 +16,12 @@ public:
     void init();
 
     bool finishedReset();
+
+    /// Requests a warp reset to a position described by @a translate and @a rotate, using
+    /// @a scale to scale the reset transform.
+    bool requestWarpResetToPos(s32 reset_type, s32 reset_option, const sead::Vector3f& translate,
+                               const sead::Vector3f& rotate, const sead::Vector3f& scale,
+                               const sead::SafeString& name, bool reset_ui);
 
 private:
     u64 _20 = 0;                      // 0x20

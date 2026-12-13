@@ -14,7 +14,7 @@
 #include "Game/Actor/aiActionFactories.h"
 #include "Game/Actor/aiAiFactories.h"
 #include "Game/Actor/aiQueryFactories.h"
-#include "Game/EventMgr.h"
+#include "Game/Event/EventMgr.h"
 #include "Game/Framework/frmCaptureGate.h"
 #include "Game/Framework/frmErrorViewerTask.h"
 #include "Game/Framework/frmLayerFactory.h"
@@ -94,6 +94,10 @@ void setHeapPolicies(sead::TaskBase::CreateArg& arg, sead::Heap* heap) {
 }
 
 }  // namespace
+
+RootTask::~RootTask() = default;
+
+void RootTask::enter() {}
 
 // NON_MATCHING: the compiler assigns the task creation argument and its copy to swapped stack
 // slots (and therefore registers), which cascades into a different register allocation and

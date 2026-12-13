@@ -13,7 +13,6 @@ add_subdirectory(Event)
 target_sources(uking PRIVATE
   EnemyHideMgr.cpp
   EnemyHideMgr.h
-  EventMgr.h
   EventMgrMiniGame.h
   gameItemUtils.cpp
   gameItemUtils.h
@@ -31,6 +30,18 @@ target_sources(uking PRIVATE
   GearMgr.h
   MagneMgr.cpp
   MagneMgr.h
+  PadInputDevice.h
+  PlayerControllerHookMaybe.cpp
+  PlayerControllerHookMaybe.h
+  RayCastHelper.cpp
+  RayCastHelper.h
+  ReplayDeviceHolder.cpp
+  ReplayDeviceHolder.h
+  ReplayFileDevice.h
+  ReplayFilePadInputDevice.cpp
+  ReplayFilePadInputDevice.h
+  ReplayXmlWriter.cpp
+  ReplayXmlWriter.h
   Screen.cpp
   Screen.h
   GameConfig.cpp
@@ -52,6 +63,7 @@ target_sources(uking PRIVATE
   PlayerResetPosMgr.cpp
   PlayerResetPosMgr.h
   PosTrackerUploadScheduler.h
+  seadXmlDocument.h
   StasisMgr.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h

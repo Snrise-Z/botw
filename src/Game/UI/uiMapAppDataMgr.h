@@ -12,7 +12,7 @@ namespace uking::ui {
 class MapMarkerGuardian;
 
 /// Manages the map app's data: markers, actor icons and the state of the map itself.
-/// Not decompiled yet; only the members used by map markers are declared here.
+/// Not decompiled yet; only the members used by other decompiled code are declared here.
 class MapAppDataMgr {
     SEAD_SINGLETON_DISPOSER(MapAppDataMgr)
 public:
@@ -48,6 +48,9 @@ public:
     /// Which icon kinds are visible for each map area.
     static const u8 sIconKindVisibleByArea[29][26];
 
+    /// The Sheikah Sensor's current search mode.
+    s32 getSheikSensorSearchMode() const { return mSheikSensorSearchMode; }
+
 public:
     // The singleton disposer buffer is the first member, so fields start at 0x28.
     u8 _28[0x120 - 0x28];
@@ -82,6 +85,13 @@ public:
     sead::CriticalSection mCriticalSection;  // 0x808
 
     s32 mMapScrollEnabled;  // 0x848
+
+    u8 _84c[0x38a8 - 0x84c];
+
+    s32 mSheikSensorSearchMode;  // 0x38a8
+
+    u8 _38ac[0x3920 - 0x38ac];
 };
+KSYS_CHECK_SIZE_NX150(MapAppDataMgr, 0x3920);
 
 }  // namespace uking::ui
