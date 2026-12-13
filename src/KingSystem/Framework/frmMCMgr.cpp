@@ -42,7 +42,7 @@ void MCMgr::calcFromGsysSystemTask(s32 type, sead::WorkerMgr** worker_mgr) {
     switch (type) {
     case 0: {
         if (act::ActorDebug::instance() &&
-            !act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::_20000))
+            !act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::EnableFrameCalcJobs))
             return;
 
         if (*worker_mgr == nullptr) {
@@ -54,7 +54,7 @@ void MCMgr::calcFromGsysSystemTask(s32 type, sead::WorkerMgr** worker_mgr) {
         static CalcFrameJob1 sCalcFrameJob1;
         static CalcFrameJob2 sCalcFrameJob2;
 
-        auto* queue = &_28;
+        auto* queue = &mJobQueue;
         queue->clear();
         queue->enque(&sCalcFrameJob1);
         queue->enque(&sCalcFrameJob2);
@@ -63,7 +63,8 @@ void MCMgr::calcFromGsysSystemTask(s32 type, sead::WorkerMgr** worker_mgr) {
             const s32 count = mNumJobs;
             const s32 num = sead::Mathi::min(count, 0x40);
             if ((act::ActorDebug::instance() == nullptr ||
-                 act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::_40000)) &&
+                 act::ActorDebug::instance()->hasFlag(
+                     act::ActorDebug::Flag::EnableActorPhysicsJobs)) &&
                 count > 0) {
                 for (s32 i = 0; i < num; ++i) {
                     if (mJobs[i].mState == 0)
@@ -75,7 +76,8 @@ void MCMgr::calcFromGsysSystemTask(s32 type, sead::WorkerMgr** worker_mgr) {
             const s32 count = mNumJobs;
             const s32 num = sead::Mathi::min(count, 0x40);
             if ((act::ActorDebug::instance() == nullptr ||
-                 act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::_40000)) &&
+                 act::ActorDebug::instance()->hasFlag(
+                     act::ActorDebug::Flag::EnableActorPhysicsJobs)) &&
                 count > 0) {
                 for (s32 i = 0; i < num; ++i) {
                     if (mJobs[i].mState != 0)
@@ -92,14 +94,14 @@ void MCMgr::calcFromGsysSystemTask(s32 type, sead::WorkerMgr** worker_mgr) {
     }
     case 2: {
         if (*worker_mgr == nullptr) {
-            if (act::ActorDebug::instance() &&
-                !act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::_40000000))
+            if (act::ActorDebug::instance() && !act::ActorDebug::instance()->hasFlag(
+                                                   act::ActorDebug::Flag::EnableQuestAndWorldCalc))
                 CalcQuestAndEventAndActorDeleteOrPreload();
             CalcParticleAndBaseProcMgr();
         } else {
             static ParallelGsysCalcModelQueueJob sCalcModelQueueJob;
 
-            auto* queue = &_28;
+            auto* queue = &mJobQueue;
             queue->clear();
             queue->enque(&sCalcModelQueueJob);
             (*worker_mgr)
@@ -117,7 +119,7 @@ void MCMgr::calcFromGsysSystemTask(s32 type, sead::WorkerMgr** worker_mgr) {
             if (*worker_mgr == nullptr) {
                 mMessageDispatcherDelegate.invoke();
             } else {
-                auto* queue = &_28;
+                auto* queue = &mJobQueue;
                 queue->clear();
                 queue->enque(&mMessageDispatcherJob);
                 (*worker_mgr)
@@ -169,7 +171,7 @@ void MCMgr::calcFromGsysSystemTask(s32 type, sead::WorkerMgr** worker_mgr) {
             static PushPreCalcJob sPushPreCalcJob2(act::JobType::Calc3);
 
             act::BaseProcMgr::instance()->setJobType(act::JobType::PreCalc);
-            auto* queue = &_2a8;
+            auto* queue = &mPushPreCalcJobQueue;
             queue->clear();
             queue->enque(&sPushPreCalcJob0);
             queue->enque(&sPushPreCalcJob1);
@@ -179,7 +181,7 @@ void MCMgr::calcFromGsysSystemTask(s32 type, sead::WorkerMgr** worker_mgr) {
                                sead::JobQueuePushType::cForward);
 
             static CalcPrioJob sCalcPrioJobPlayerBefore;
-            queue = &_28;
+            queue = &mJobQueue;
             queue->clear();
             queue->enque(&sCalcPrioJobPlayerBefore);
             (*worker_mgr)
@@ -187,7 +189,7 @@ void MCMgr::calcFromGsysSystemTask(s32 type, sead::WorkerMgr** worker_mgr) {
                                sead::SyncType::cCore, sead::JobQueuePushType::cForward);
 
             static SplitterJob sSplitterJob(act::JobType::Calc2);
-            queue = &_208;
+            queue = &mSplitterJobPlayerAfterQueue;
             queue->clear();
             queue->enque(&sSplitterJob);
             (*worker_mgr)
@@ -195,7 +197,7 @@ void MCMgr::calcFromGsysSystemTask(s32 type, sead::WorkerMgr** worker_mgr) {
                                sead::SyncType::cCore, sead::JobQueuePushType::cForward);
 
             static CalcPrioJob sCalcPrioJobPlayerAfter;
-            queue = &_168;
+            queue = &mCalcPrioPlayerAfterQueue;
             queue->clear();
             queue->enque(&sCalcPrioJobPlayerAfter);
             (*worker_mgr)
@@ -214,10 +216,10 @@ void MCMgr::calcFromGsysSystemTask(s32 type, sead::WorkerMgr** worker_mgr) {
             if (mFlags & 1)
                 return;
 
-            if (_3e8.getNumJobs() != 0) {
+            if (mAllAfterPreCalcQueue.getNumJobs() != 0) {
                 (*worker_mgr)
-                    ->pushJobQueue("AllAfter preCalc", &_3e8, makeCoreMask(), sead::SyncType::cCore,
-                                   sead::JobQueuePushType::cForward);
+                    ->pushJobQueue("AllAfter preCalc", &mAllAfterPreCalcQueue, makeCoreMask(),
+                                   sead::SyncType::cCore, sead::JobQueuePushType::cForward);
             }
 
             static CharacterControllerJob sCharacterControllerJob0(act::JobType::PreCalc);
@@ -225,7 +227,7 @@ void MCMgr::calcFromGsysSystemTask(s32 type, sead::WorkerMgr** worker_mgr) {
             static CharacterControllerJob sCharacterControllerJob2(act::JobType::Calc2);
             static CharacterControllerJob sCharacterControllerJob3(act::JobType::Calc3);
 
-            auto* queue = &_348;
+            auto* queue = &mCharacterControllerJobQueue;
             queue->clear();
             queue->enque(&sCharacterControllerJob0);
             queue->enque(&sCharacterControllerJob1);

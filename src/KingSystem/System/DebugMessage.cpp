@@ -13,13 +13,13 @@ DebugMessage::Buffer DebugMessage::log(const char* format, ...) {
     va_start(args, format);
 
     Buffer buffer;
-    if (_88 && _8) {
+    if (mIsEnabled && mHasPendingMessage) {
         buffer.buffer = nullptr;
-        buffer._8 = false;
+        buffer.mMarkAsShown = false;
     } else {
         buffer.buffer = sBuffer.buffer;
-        buffer._8 = sBuffer._8;
-        sBuffer._8 = false;
+        buffer.mMarkAsShown = sBuffer.mMarkAsShown;
+        sBuffer.mMarkAsShown = false;
     }
 
     va_end(args);
