@@ -402,6 +402,27 @@ s32 DamageManagerBase::getDamageFromTypeIndex(s32 damageTypeMaybe) {
     return 0;
 }
 
+void DamageManagerBase::clearCallbacks() {
+    if (mCallbacks.isBufferReady()) {
+        const s32 size = mCallbacks.size();
+        for (s32 i = 0; i < size; ++i)
+            mCallbacks.getBufferPtr()[i] = nullptr;
+    }
+
+    resetDamage();
+}
+
+void DamageManagerBase::callDamageCallbacks(u32 a2, u32* a3, s32* a4, u32* a5, u32* a6, u32* a7,
+                                            u64 a8) {
+    if (!mCallbacks.isBufferReady())
+        return;
+
+    for (ksys::act::DamageCallback* callback = mCallbacks[a2]; callback;
+         callback = callback->mNext) {
+        callback->call(a3, a4, a5, a6, a7, a8);
+    }
+}
+
 void Struct20::combineMaybe(ksys::act::Struct20Base* other) {
     Struct20* otherStruct = sead::DynamicCast<Struct20>(other);
     if (!otherStruct) {
