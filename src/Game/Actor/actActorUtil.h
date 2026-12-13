@@ -18,6 +18,9 @@ namespace uking::act {
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
+/// @return whether @a actor is in a combat state.
+bool isEnemyInCombatStateMaybe(ksys::act::Actor* actor, bool include_alerted);
+
 /// @return whether the actor acquired by @a accessor is currently touching ground.
 bool isBgGroundHitFromAccess(const ksys::act::ActorLinkConstDataAccess& accessor);
 

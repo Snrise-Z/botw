@@ -1,4 +1,8 @@
 target_sources(uking PRIVATE
+  chmElement.h
+  chmElementBase.h
+  chmElementName.h
+  chmElementUserTag.h
   chmRigid.cpp
   chmRigid.h
   chmRoot.cpp

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionStopBase.h"
+#include "Game/Actor/Action/actionThrowASController.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -18,6 +19,11 @@ public:
 
 protected:
     void calc_() override;
+
+    virtual void playThrowAS();
+
+    // 0x30
+    ThrowASController mController;
 };
 
 }  // namespace uking::action
