@@ -39,6 +39,31 @@ void ScreenMgr::update() {
     mConstantBuffer->mBufferIndex = 1 - mConstantBuffer->mBufferIndex;
 }
 
+// NON_MATCHING: the compiler does not split the screen loop into two versions based on the
+// deferred screen count; the flag test, the deferred screen array and the update calls are the
+// same.
+void ScreenMgr::updateScreenAll() {
+    // Screens flagged for a deferred update are updated after every other screen.
+    Screen* deferred[2];
+    s32 num_deferred = 0;
+
+    for (s32 i = mNumRenderTypes - 1; i >= 0; --i) {
+        if (mRenderTypes[i] < 0)
+            continue;
+
+        Screen* screen = getScreen(i);
+        if (screen->mFlags & Screen::Flag_DeferredUpdate) {
+            if (num_deferred < 2)
+                deferred[num_deferred++] = screen;
+        } else {
+            screen->update();
+        }
+    }
+
+    for (s32 i = 0; i < num_deferred; ++i)
+        deferred[i]->update();
+}
+
 // NON_MATCHING: the compiler keeps the loop counter in a 32-bit register; the byte comparison,
 // screen lookup and draw call are identical.
 void ScreenMgr::draw(s8 type, const DrawInfoEx::RenderBufferInfo* info) {
