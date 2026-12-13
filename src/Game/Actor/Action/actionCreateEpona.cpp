@@ -21,20 +21,6 @@
 
 namespace uking::action {
 
-namespace {
-
-/// AmiiboMgr's layout has not been decompiled yet, so the history and position are accessed at
-/// their fixed offsets.
-AmiiboHistory& getAmiiboHistory(AmiiboMgr* mgr) {
-    return *reinterpret_cast<AmiiboHistory*>(reinterpret_cast<u8*>(mgr) + 0x160);
-}
-
-sead::Vector3f& getAmiiboPosition(AmiiboMgr* mgr) {
-    return *reinterpret_cast<sead::Vector3f*>(reinterpret_cast<u8*>(mgr) + 0x9c);
-}
-
-}  // namespace
-
 CreateEpona::CreateEpona(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 CreateEpona::~CreateEpona() {
@@ -52,7 +38,7 @@ bool CreateEpona::init_(sead::Heap* heap) {
 // NON_MATCHING: clang elides the intermediate vtable store of NavMeshQueryRequest's base class
 // and schedules the remaining stores differently; the constructed object is identical.
 void CreateEpona::enter_(ksys::act::ai::InlineParamPack* params) {
-    mHistory = getAmiiboHistory(AmiiboMgr::instance());
+    mHistory = AmiiboMgr::instance()->getAmiiboHistory();
 
     if (mHistory.getName().isEmpty())
         return setFailed();
@@ -82,7 +68,7 @@ void CreateEpona::enter_(ksys::act::ai::InlineParamPack* params) {
 
     if (auto* world_mgr = ksys::world::Manager::instance()) {
         const u32 climate =
-            static_cast<u32>(world_mgr->getClimate(getAmiiboPosition(AmiiboMgr::instance())));
+            static_cast<u32>(world_mgr->getClimate(AmiiboMgr::instance()->getAmiiboPosition()));
         if (climate <= 0x13 && ((1u << climate) & 0xa60e0u) != 0)
             return setFailed();
     }
@@ -102,7 +88,7 @@ void CreateEpona::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 
     mQuery = new (buffer) ksys::phys::NavMeshQueryRequest();
-    mQuery->mPosition = getAmiiboPosition(AmiiboMgr::instance());
+    mQuery->mPosition = AmiiboMgr::instance()->getAmiiboPosition();
     mQuery->mRadius = *mAreaSearchRadius_s;
     mQuery->mCharacterRadius = static_cast<f32>(*mAreaSearchCharacterRadius_s);
     mQuery->mFlag = 0;
