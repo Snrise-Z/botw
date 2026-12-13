@@ -18,6 +18,7 @@ target_sources(uking PRIVATE
   actActorObserverBase.h
   actActorTimer.cpp
   actActorTimer.h
+  actBullet.h
   actCameraActorHolder.h
   actCollisionBodyIterator.h
   actCookResult.h
