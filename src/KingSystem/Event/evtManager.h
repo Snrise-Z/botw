@@ -66,11 +66,14 @@ public:
     /// Returns the message transceiver of the event manager, used to send event messages.
     MesTransceiverId* getMsgTransceiverId() const { return mMsgTransceiverId; }
 
-    EventFlowMgr* getEventFlowMgr() const { return mEventFlowMgr; }
-
     sead::Heap* getEventHeap() const { return mEventHeap; }
 
     ActorFactory* getActorFactory() const { return mActorFactory; }
+
+    EventFlowMgr* getEventFlowMgr() const { return mEventFlowMgr; }
+
+    void incrementAliveEventFlowCount();
+    void decrementAliveEventFlowCount();
 
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
     bool callEvent(CallArg* arg);
@@ -97,8 +100,8 @@ private:
     sead::Heap* mEventHeap;                  // 0x1d180
     u8 _1d188[0x1d2c8 - 0x1d188];            // 0x1d188
     ActorFactory* mActorFactory = nullptr;   // 0x1d2c8
-    u8 _1d2d0[0x10];                         // 0x1d2d0
-    EventFlowMgr* mEventFlowMgr;             // 0x1d2e0
+    u8 _1d2d0[0x1d2e0 - 0x1d2d0];            // 0x1d2d0
+    EventFlowMgr* mEventFlowMgr = nullptr;   // 0x1d2e0
     u8 _1d2e8[0x1d2f4 - 0x1d2e8];            // 0x1d2e8
     u8 mFlags;                               // 0x1d2f4
 };

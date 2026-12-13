@@ -26,6 +26,8 @@ public:
     void assign(const BaseProcLinkForEvent& other);
     act::Actor* acquireActor() const;
 
+    const act::BaseProcLink& getLink() const { return mLink; }
+
     void reset();
 
 protected:

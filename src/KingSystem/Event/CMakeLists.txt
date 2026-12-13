@@ -14,6 +14,7 @@ target_sources(uking PRIVATE
   evtBaseProcLinkForEvent.h
   evtCameraSystem.cpp
   evtCameraSystem.h
+  evtContext.h
   evtDemoInfo.cpp
   evtDemoInfo.h
   evtEvent.cpp
@@ -21,6 +22,7 @@ target_sources(uking PRIVATE
   evtEventFlow.h
   evtEventFlowBase.h
   evtEventFlowchart.h
+  evtEventFlowControl.h
   evtEventFlowMgr.h
   evtEventMovie.h
   evtEventPatroller.cpp

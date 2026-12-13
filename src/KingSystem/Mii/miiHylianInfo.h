@@ -12,6 +12,8 @@ public:
     HylianInfo();
     virtual ~HylianInfo();
 
+    s32 getColorIndex() const { return mColorIndex; }
+
 private:
     /// Number of entries in mNames.
     s32 mNumNames = 0;  // 0x8
