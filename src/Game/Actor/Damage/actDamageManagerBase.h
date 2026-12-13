@@ -22,9 +22,6 @@ class ActorParam;
 
 namespace uking::act {
 
-/// @returns whether the game is currently in slow motion (flurry rush).
-bool isSlowTimeMaybe();
-
 // FIXME: Unknown base 2. Helper functions maybe? Might also contain some of the fields from
 // DamageManagerBase.
 class DamageManagerBase_UnknownBase2 {
@@ -54,7 +51,6 @@ public:
     virtual s32 getNumCallbacks();
     virtual bool initCallbacks(sead::Heap* heap);
 
-    // m20 (FIXME: incomplete)
     virtual void resetDamage();
 
     virtual void preDelete2() {}

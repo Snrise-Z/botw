@@ -552,30 +552,31 @@ bool DamageManagerBase::getDamageDirection(sead::Vector3f* dir) {
     if (dir->normalize() == 0.0f)
         return getDamageDir(dir);
 
-    const ksys::res::GParamListObjectGlobal* global_param = nullptr;
-    if (ksys::act::GlobalParameter::instance())
-        global_param = ksys::act::GlobalParameter::instance()->getGlobalParam();
+    f32 ratio = 1.0f;
+    if (ksys::act::GlobalParameter::instance()) {
+        const ksys::res::GParamListObjectGlobal* global_param =
+            ksys::act::GlobalParameter::instance()->getGlobalParam();
+        if (global_param)
+            ratio = global_param->mAtDirTypeAffectRatio.ref();
+    }
 
-    if (global_param) {
-        const f32 ratio = global_param->mAtDirTypeAffectRatio.ref();
-        if (ratio >= 1.0f) {
-            if (attack_dir_type == 2) {
-                const f32 x = dir->x;
-                dir->x = dir->z;
-                dir->z = -x;
-            } else if (attack_dir_type == 3) {
-                const f32 x = dir->x;
-                dir->x = -dir->z;
-                dir->z = x;
-            }
-        } else if (ratio > 0.0f) {
-            f32 angle = 0.0f;
-            if (attack_dir_type == 2)
-                angle = sead::Mathf::pi() / 2.0f;
-            else if (attack_dir_type == 3)
-                angle = -sead::Mathf::pi() / 2.0f;
-            sead::rotateY(dir, ratio * angle);
+    if (ratio >= 1.0f) {
+        if (attack_dir_type == 2) {
+            const f32 x = dir->x;
+            dir->x = dir->z;
+            dir->z = -x;
+        } else if (attack_dir_type == 3) {
+            const f32 x = dir->x;
+            dir->x = -dir->z;
+            dir->z = x;
         }
+    } else if (ratio > 0.0f) {
+        f32 angle = 0.0f;
+        if (attack_dir_type == 2)
+            angle = sead::Mathf::pi() / 2.0f;
+        else if (attack_dir_type == 3)
+            angle = -sead::Mathf::pi() / 2.0f;
+        sead::rotateY(dir, ratio * angle);
     }
 
     return true;
