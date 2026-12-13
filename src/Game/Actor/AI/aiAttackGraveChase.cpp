@@ -100,9 +100,7 @@ void AttackGraveChase::calc_() {
         target_accessor.getActorMtx().getTranslation(parameter_pos);
     }
 
-    getCurrentChild()->getDynamicParamImpl<sead::Vector3f>(
-        &parameter_pos, "TargetPos",
-        &ksys::act::ai::ParamPack::setAITreeVariable<sead::Vector3f, ksys::AIDefParamType::Vec3>);
+    getCurrentChild()->setDynamicParam(parameter_pos, "TargetPos");
 }
 
 void AttackGraveChase::leave_() {
