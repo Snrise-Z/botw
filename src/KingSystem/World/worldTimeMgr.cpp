@@ -765,3 +765,7 @@ bool TimeMgr::isTimeFlowingNormally() const {
 }
 
 }  // namespace ksys::world
+
+// The new day signal is subscribed to by SaveSystem, whose decompiled code does not emit the
+// out-of-line copy of the slot destructor yet.
+template class sead::DelegateEvent<const ksys::world::TimeMgr::NewDayEvent&>;
