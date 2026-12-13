@@ -2449,6 +2449,8 @@ target_sources(uking PRIVATE
   behaviorOnChangeXLinkCreate.h
   behaviorOnChangeXLinkCreateAtTarget.cpp
   behaviorOnChangeXLinkCreateAtTarget.h
+  behaviorOnChangeXLinkCreateForLocator.cpp
+  behaviorOnChangeXLinkCreateForLocator.h
   behaviorOnStateXLinkCreate.cpp
   behaviorOnStateXLinkCreate.h
   behaviorPlayerParasailAltitude.cpp
