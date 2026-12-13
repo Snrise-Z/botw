@@ -26,6 +26,8 @@ public:
     PlacementTree();
     ~PlacementTree();
 
+    void resetPlacementObjPtrs();
+
     sead::Buffer<TreeObject> mBuffer{};
     sead::Buffer<u32*> mObjects{};
     void* _20{};

@@ -20,6 +20,7 @@ class ActorBinding;
 class ActorBindings;
 class ActorManager;
 class ActionBase;
+class BaseProcLinkForEvent;
 class Event;
 class EventFlowBase;
 class Query;
@@ -45,6 +46,7 @@ public:
                                         sead::Heap* heap) override;
     ksys::evt::Query* createQuery(const evfl::ResQuery* query, ksys::evt::ActorBase* parent,
                                   sead::Heap* heap) override;
+    bool canStartEventEvenInAir(ksys::evt::BaseProcLinkForEvent* link) override;
 };
 
 }  // namespace uking::event

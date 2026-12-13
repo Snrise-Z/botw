@@ -119,6 +119,9 @@ private:
 class System {
 public:
     static System* instance();
+    // System::instance() is declared out-of-line here even though the original inlines it;
+    // reading the singleton pointer directly keeps the call sites' code identical.
+    static System* sInstance;
     void allocateApertureMapsCollectorImage(sead::Heap* heap);
     void loadScene();
 

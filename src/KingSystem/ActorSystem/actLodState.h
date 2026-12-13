@@ -22,6 +22,12 @@ public:
              float x);
     virtual ~LodState();
 
+    /// The actor's LOD flags.
+    sead::BitFlag32& getFlags10() { return mFlags10; }
+
+    /// Offset added to the frame delta used to update the actor's timers.
+    float getTimeScale() const { return mTimeScale; }
+
 private:
     void initFlags();
 
@@ -37,7 +43,7 @@ private:
     float _28 = 1.0;
     Actor* mActor = nullptr;
     OcclusionQueryCylinder* mOcclusionQueryCylinder = nullptr;
-    float _40 = 0.0;
+    float mTimeScale = 0.0;
     float _44 = 0.0;
     float _48 = 0.0;
     float mDistanceScale = 1.0;

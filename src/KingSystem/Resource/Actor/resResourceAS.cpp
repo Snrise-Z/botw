@@ -86,7 +86,7 @@ bool AS::parse_(u8* data, size_t size, sead::Heap* parent_heap) {
 
     addObj(&mCommonParams, str_CommonParams);
 
-    _3bb = 0;
+    mAssetTypeFlags = 0;
 
     res_it = Elements.listBegin();
     args.index = 0;
@@ -98,26 +98,26 @@ bool AS::parse_(u8* data, size_t size, sead::Heap* parent_heap) {
             return false;
         }
 
-        _3ba |= (*it)->m7() & 1;
+        mHasPartialPlayback |= (*it)->m7() & 1;
 
         switch ((*it)->getTypeIndex()) {
         case 62:
-            _3bb |= 1 << 0;
+            mAssetTypeFlags |= 1 << 0;
             break;
         case 63:
-            _3bb |= 1 << 1;
+            mAssetTypeFlags |= 1 << 1;
             break;
         case 64:
-            _3bb |= 1 << 2;
+            mAssetTypeFlags |= 1 << 2;
             break;
         case 83:
-            _3bb |= 1 << 3;
+            mAssetTypeFlags |= 1 << 3;
             break;
         case 6:
-            _3bb |= 1 << 4;
+            mAssetTypeFlags |= 1 << 4;
             break;
         case 39:
-            _3bb |= 1 << 5;
+            mAssetTypeFlags |= 1 << 5;
             break;
         }
         ++args.index;
@@ -131,11 +131,11 @@ bool AS::parse_(u8* data, size_t size, sead::Heap* parent_heap) {
         u32 y = first->m5();
         y = y >= 0xff ? 0xff : y;
 
-        _3b8 = x;
-        _3b9 = y;
+        mPriority = x;
+        mAssetCount = y;
     } else {
-        _3b8 = 0;
-        _3b9 = 0;
+        mPriority = 0;
+        mAssetCount = 0;
     }
 
     mHeap->adjust();

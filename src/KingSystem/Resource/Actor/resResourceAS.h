@@ -45,11 +45,15 @@ private:
     agl::utl::Parameter<f32> mRandomRateMax;
     agl::utl::Parameter<bool> mForbidPartialDemoAS;
     agl::utl::Parameter<bool> mUseIK;
-    u8 _3b8{};
-    u8 _3b9{};
-    u8 _3ba{};
-    u8 _3bb{};
-    sead::Heap* mHeap{};
+    // Highest priority in the resource tree (from ASResource::m4), clamped to 0xff.
+    u8 mPriority{};  // 0x3b8
+    // Number of asset resources in the resource tree (from ASResource::m5), clamped to 0xff.
+    u8 mAssetCount{};  // 0x3b9
+    // Bit 0: the tree contains a sequence with a playback rate (FloatArray value) below 1.0.
+    u8 mHasPartialPlayback{};  // 0x3ba
+    // Bitmask of the asset resource types used by the tree; see ASList::addAS_.
+    u8 mAssetTypeFlags{};  // 0x3bb
+    sead::Heap* mHeap{};   // 0x3c0
 };
 KSYS_CHECK_SIZE_NX150(AS, 0x3c8);
 

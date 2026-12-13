@@ -26,7 +26,7 @@ public:
     int handleMessage(const Message& message) override;
     void handleAck(const MessageAck& ack) override;
 
-private:
+protected:
     class MessageTransceiver : public MessageTransceiverBase,
                                public frm::MessageReceivingStateMachine<ScreenBaseEx> {
     public:
