@@ -75,8 +75,8 @@ void AssassinMiddleAzitoNoMemberDemo::calc_() {
 // through the receiver's vtable; the remaining differences are register allocation. Codegen only.
 void AssassinMiddleAzitoNoMemberDemo::changeToNoticeChild() {
     getActor()->m93(4, 0.0f);
-    getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_2000000);
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+    getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsAware);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
     mNoticeTime = 20.0f;
 
     ksys::act::ActorLinkConstDataAccess access;

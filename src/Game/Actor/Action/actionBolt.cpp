@@ -59,7 +59,7 @@ void Bolt::calc_() {
     if (!*mIsNoBindAlive_m) {
         ksys::act::ActorLinkConstDataAccess accessor;
         if (!ksys::act::acquireActor(&mBindActor, &accessor) || accessor.isStateSleep())
-            mActor->deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+            mActor->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
     }
 }
 

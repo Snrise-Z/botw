@@ -51,8 +51,8 @@ void TargetTypeSelector::calc_() {
         auto* link = uking::ai::getEnemyTargetLink(actor);
         if (!link || !link->hasProc()) {
             auto& flags = actor->getActorFlags2();
-            flags.reset(ksys::act::Actor::ActorFlag2::_1000000);
-            flags.reset(ksys::act::Actor::ActorFlag2::_2000000);
+            flags.reset(ksys::act::Actor::ActorFlag2::IsAlert);
+            flags.reset(ksys::act::Actor::ActorFlag2::IsAware);
             setFailed();
             return;
         }
@@ -63,8 +63,8 @@ void TargetTypeSelector::calc_() {
             const s32 id = accessor.getId();
             if (mTargetId != id) {
                 auto& flags = actor->getActorFlags2();
-                flags.reset(ksys::act::Actor::ActorFlag2::_1000000);
-                flags.reset(ksys::act::Actor::ActorFlag2::_2000000);
+                flags.reset(ksys::act::Actor::ActorFlag2::IsAlert);
+                flags.reset(ksys::act::Actor::ActorFlag2::IsAware);
                 uking::ai::setEnemyTarget(actor, link, nullptr, nullptr);
                 mTargetId = id;
             }
@@ -86,8 +86,8 @@ void TargetTypeSelector::calc_() {
         auto* link = uking::ai::getEnemyTargetLink(actor);
         if (!link || !link->hasProc()) {
             auto& flags = actor->getActorFlags2();
-            flags.reset(ksys::act::Actor::ActorFlag2::_1000000);
-            flags.reset(ksys::act::Actor::ActorFlag2::_2000000);
+            flags.reset(ksys::act::Actor::ActorFlag2::IsAlert);
+            flags.reset(ksys::act::Actor::ActorFlag2::IsAware);
             setFailed();
             return;
         }
@@ -99,8 +99,8 @@ void TargetTypeSelector::calc_() {
             return;
 
         auto& flags = actor->getActorFlags2();
-        flags.reset(ksys::act::Actor::ActorFlag2::_1000000);
-        flags.reset(ksys::act::Actor::ActorFlag2::_2000000);
+        flags.reset(ksys::act::Actor::ActorFlag2::IsAlert);
+        flags.reset(ksys::act::Actor::ActorFlag2::IsAware);
         uking::ai::setEnemyTarget(actor, link, nullptr, nullptr);
         mTargetId = id;
 

@@ -21,6 +21,7 @@ namespace gsys {
 
 class FFLResource;
 class IModelAccesssHandle;
+class IModelRigObj;
 class ModelBone;
 class ModelResource;
 class ModelScene;
@@ -47,11 +48,11 @@ public:
     struct CreateArg {
         CreateArg();
 
-        u32 _0;   // 0x0
-        u32 _4;   // 0x4
-        u32 _8;   // 0x8
-        u32 _c;   // 0xc
-        u64 _10;  // 0x10
+        u32 _0;         // 0x0
+        u32 mNumViews;  // 0x4
+        u32 _8;         // 0x8
+        u32 _c;         // 0xc
+        u64 _10;        // 0x10
     };
     static_assert(sizeof(CreateArg) == 0x18, "CreateArg size mismatch");
 
@@ -59,6 +60,8 @@ public:
     ~Model() override;
 
     static Model* create_(const sead::SafeString& name, const CreateArg& arg, sead::Heap* heap);
+    static Model* create(ModelResource* resource, const sead::SafeString& name,
+                         const CreateArg& arg, sead::Heap* heap, const FFLResource* ffl);
     static Model* create(ModelResource* resource, const char** names, u32 num_names,
                          const sead::SafeString& name, const CreateArg& arg, sead::Heap* heap,
                          const FFLResource* ffl);
@@ -73,6 +76,9 @@ public:
     void bind(ModelScene* scene);
     int searchBone(const sead::SafeString& bone_name) const;
     MaterialAccessKey searchMaterial(const sead::SafeString& material_name) const;
+
+    bool isBounded(int model_unit_index, IModelRigObj* rig) const;
+    void erase(int model_unit_index, IModelRigObj* rig);
 
     void clear();
     void requestDraw();
