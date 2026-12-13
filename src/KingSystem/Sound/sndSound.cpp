@@ -13,19 +13,6 @@ namespace ksys::snd {
 
 SEAD_SINGLETON_DISPOSER_IMPL(SoundResource)
 
-SoundMgr* SoundMgr::sInstance = nullptr;
-SoundMgr::SingletonDisposer_* SoundMgr::SingletonDisposer_::sStaticDisposer = nullptr;
-
-// Hand-written expansion of SEAD_SINGLETON_DISPOSER_IMPL: the macro would also define
-// createInstance/deleteInstance, which are not decompiled yet and would not match.
-SoundMgr::SingletonDisposer_::~SingletonDisposer_() {
-    if (this == sStaticDisposer) {
-        sStaticDisposer = nullptr;
-        sInstance->~SoundMgr();
-        sInstance = nullptr;
-    }
-}
-
 SoundResource::~SoundResource() {
     mSoundResourceHeap->destroy();
     _30->destroy();

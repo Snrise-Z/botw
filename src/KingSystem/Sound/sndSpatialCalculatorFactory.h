@@ -1,6 +1,6 @@
 #pragma once
 
-#include <aal/SpatialCalculator.h>
+#include <aal/ISpatialCalculatorFactory.h>
 
 namespace sead {
 class Heap;
