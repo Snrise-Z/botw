@@ -1,0 +1,24 @@
+#pragma once
+
+namespace gsys {
+
+class Model;
+class ModelResource;
+class ModelUnit;
+class ModelScene;
+
+/// Callbacks invoked by the model manager while models and model scenes are created and removed.
+class IModelMgrCallback {
+public:
+    virtual void onInitializeModelResource(ModelResource* resource);
+    virtual void onAddModel(Model* model);
+    virtual void onAddModelUnit(ModelUnit* unit);
+    virtual void initMaterialShaderParamCallbacks(ModelUnit* unit);
+    virtual void onSetUpModelUnitMaterialAndShape(ModelUnit* unit);
+    virtual void onAddModelScene(ModelScene* scene);
+    virtual void onRemoveModel(Model* model);
+    virtual void callback7();
+    virtual void callback8();
+};
+
+}  // namespace gsys

@@ -3,7 +3,7 @@
 #include <basis/seadTypes.h>
 #include <container/seadPtrArray.h>
 #include <gsys/gsysIModelProcedural.h>
-#include <gsys/gsysIModelScenePassCallback.h>
+#include <gsys/gsysIModelSceneCallback.h>
 #include <gsys/gsysIResourceEditor.h>
 #include <gsys/gsysIResourceEditorCallback.h>
 #include <gsys/gsysModelScene.h>
@@ -22,7 +22,7 @@ class MapRenderer;
 // checker resolves that function to this header because its first instruction is the inlined
 // System::instance() below.
 class System : public gsys::IResourceEditorCallback,
-               public gsys::IModelScenePassCallback,
+               public gsys::IModelSceneCallback,
                public gsys::IModelProcedural,
                public gsys::IResourceEditor {
     SEAD_SINGLETON_DISPOSER(System)
