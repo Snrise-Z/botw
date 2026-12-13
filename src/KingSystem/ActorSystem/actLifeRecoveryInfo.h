@@ -3,19 +3,10 @@
 #include <basis/seadTypes.h>
 #include <prim/seadSafeString.h>
 
+#include "KingSystem/ActorSystem/actLifeRecoverParams.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
-
-/// Parameters used to initialise a LifeRecoverInfo. Filled in by getLifeRecoverParams.
-struct LifeRecoverParams {
-    /* 0x00 */ s32 mExtraHpMax;
-    /* 0x04 */ s32 mMaxLife;
-    /* 0x08 */ f32 mRecoverFactor;
-    /* 0x0c */ f32 mInitialCounter;
-    /* 0x10 */ f32 mCounterReset;
-    /* 0x14 */ u8 mEnabled;
-};
 
 /// Tracks the extra HP that Master Mode enemies slowly recover.
 class LifeRecoverInfo {
