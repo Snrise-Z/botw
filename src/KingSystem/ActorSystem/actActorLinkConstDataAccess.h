@@ -98,6 +98,9 @@ public:
     bool isDeletedOrDeleting() const;
     bool isDeleted() const;
 
+    /// Returns the acquired actor's current life, or 0 if there is no actor.
+    s32 actorGetLife() const;
+
     res::GParamList* getGParamList() const;
     res::Shop* getShopData() const;
     const HorseOptions* getHorseOptions() const;
@@ -170,7 +173,18 @@ bool isRidingActor(const ActorLinkConstDataAccess* accessor);
 ksys::map::Object* findLinkReferenceObj(BaseProc* proc, const sead::SafeString& name,
                                         const sead::SafeString& unique_name, s32* out_index);
 
+/// Acquires the actor that `actor` is linked to through the placement link with the given
+/// `name`. If no such actor exists, `accessor` is reset.
+bool findLinkedActor(ActorLinkConstDataAccess* accessor, Actor* actor,
+                     const sead::SafeString& name);
+
 namespace acc {
+/// Finds the map object referenced by the accessed actor's placement links, matching @a name
+/// and @a unique_name. This is the accessor-taking implementation of findLinkReferenceObj.
+ksys::map::Object* findLinkReferenceObj(const ActorLinkConstDataAccess& accessor,
+                                        const sead::SafeString& name,
+                                        const sead::SafeString& unique_name, s32* out_index);
+
 /// Returns the accessed actor's velocity, or the zero vector if there is no actor.
 const sead::Vector3f& getVelocity(const ActorLinkConstDataAccess& accessor);
 

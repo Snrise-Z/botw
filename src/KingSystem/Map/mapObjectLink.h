@@ -114,6 +114,9 @@ public:
     ObjectLink* findLinkWithType(MapLinkDefType t);
     ObjectLink* findLinkWithType_0(MapLinkDefType t);
 
+    /// Finds the object in this link data whose unit config name matches `name`.
+    Object* x_2(const sead::SafeString& name);
+
     void setGenGroup(GenGroup* group);
 
     void setupLinks(PlacementActors* pa, Object* obj, sead::Heap* heap, bool x);

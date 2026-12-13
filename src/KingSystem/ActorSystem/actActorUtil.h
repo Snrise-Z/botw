@@ -142,6 +142,9 @@ bool isGrabAttClientEnabled(void* x, BaseProcLink* link);
 
 bool isStalfosParts(BaseProcLink* link);
 
+/// Returns whether the actor morphs into another actor when it burns out.
+bool isMetamorBurnout(Actor* actor);
+
 bool isDoor(const ActorLinkConstDataAccess& accessor);
 bool isDoor(BaseProcLink* link);
 
@@ -167,6 +170,9 @@ bool isTreeOrScaffoldOrSignboard(Actor* actor);
 
 bool isAlive(BaseProcLink* link);
 
+/// Returns whether the actor referenced by `link` currently has more than zero life.
+bool actorIsAlive(BaseProcLink* link);
+
 bool isAirOctaPlatform(const sead::SafeString& name);
 bool isAirOctaWoodPlatformDlc(const sead::SafeString& name);
 
@@ -189,6 +195,9 @@ s32 getSelectedChoiceIdx(s32 max, const char* query_name);
 
 bool getRandomAreaItem(sead::SafeString* item, const eco::AreaItemType& type,
                        const sead::Vector3f& pos);
+
+/// Returns whether the actor's placement object has a "ForSale" link.
+bool itemIsForSale(Actor* actor);
 bool isInSatoriMountainArea(const sead::Vector3f& pos);
 
 }  // namespace ksys::act
