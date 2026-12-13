@@ -88,12 +88,19 @@ private:
     friend class OverlayArenaSystem;
 
     enum class Flag : u8 {
-        _1 = 0x1,
-        _2 = 0x2,
-        _4 = 0x4,
-        _8 = 0x8,
-        _10 = 0x10,
-        _20 = 0x20,
+        // Set for overlay arenas, which are excluded from the resource manager's cache
+        // clearing and memory defragmentation passes.
+        IsOverlay = 0x1,
+        // Set whenever a unit is added to the arena; cleared once the units have been sorted.
+        NeedsUnitSort = 0x2,
+        // Set when the arena is mutated (a heap is created).
+        Modified = 0x4,
+        // Set for arenas the resource manager processes every frame.
+        IsActive = 0x8,
+        // Set for arenas whose out-of-memory state should be reported.
+        ReportsOom = 0x10,
+        // Selects the alternate heap usage calculation in calculateHeapSizeStuff().
+        UseRawHeapSize = 0x20,
     };
 
     void setBloodyMoonReasonForOom_() const;
@@ -103,8 +110,8 @@ private:
     sead::ListNode mListNode;
     sead::TypedBitFlag<Flag> mFlags = [] {
         decltype(mFlags) flags;
-        flags.set(Flag::_2);
-        flags.set(Flag::_4);
+        flags.set(Flag::NeedsUnitSort);
+        flags.set(Flag::Modified);
         return flags;
     }();
     sead::ExpHeap* mHeap = nullptr;
@@ -114,13 +121,13 @@ private:
     sead::OffsetList<res::ResourceUnit> mUnits2;  // TODO: rename
     sead::CriticalSection mCS;
     size_t mUsage2 = 0;
-    void* _b0 = nullptr;
+    void* mCurrentUnit = nullptr;
     s32 mSize = 0;
     s32 mUsage1 = 0;
     u32 mHeapFreeSize = 0;
     u32 _c4 = 0;
-    u32 _c8 = 0;
-    u32 _cc = 0;
+    u32 mUsedHeapSize = 0;
+    u32 mAvailableHeapSize = 0;
     u32 mHeapSize = 0;
     sead::SafeString mHeapName;
     f32 mUsagePercentage = 0.0;

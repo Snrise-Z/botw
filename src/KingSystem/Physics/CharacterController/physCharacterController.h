@@ -20,6 +20,9 @@ public:
     RigidBody* getRigidBody() const;
     ContactPointInfo* getContactPointInfo() const;
 
+    /// Mass of the controller's rigid body.
+    float getMass() const;
+
     /// Whether the character controller allows climbing on water surfaces.
     bool isWaterClimbEnabled() const { return mFlags1.isOnBit(2); }
 
