@@ -126,7 +126,7 @@ s32 OverlayArena::clearCaches(s32 count, bool delete_immediately) {
     if (count < 0) {
         res::lockCacheCriticalSection();
         for (auto& unit : mUnits2.robustRange()) {
-            if (unit.isStatusFlag8000Set())
+            if (unit.isNeedToIncrementRefCountSet())
                 unit.removeFromCache();
             else
                 mUnits2.erase(&unit);
@@ -142,7 +142,7 @@ s32 OverlayArena::clearCaches(s32 count, bool delete_immediately) {
         if (count > 0) {
             while (true) {
                 res::lockCacheCriticalSection();
-                if (unit->isStatusFlag8000Set())
+                if (unit->isNeedToIncrementRefCountSet())
                     break;
                 res::unlockCacheCriticalSection();
                 unit = mUnits2.popFront();
