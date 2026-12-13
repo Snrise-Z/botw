@@ -24,6 +24,8 @@ public:
     /// Destroys and unlinks every pending event.
     void clear();
 
+    friend class Manager;
+
 private:
     static constexpr s32 cNodeSize = 0x1d0;
 

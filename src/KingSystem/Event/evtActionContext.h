@@ -11,6 +11,8 @@ namespace ksys::evt {
 /// Only the parts that are needed by the actions are modelled so far.
 class ActionContext {
 public:
+    ActionContext();
+
     /// Clears the inline parameter pack before Action::setupParams fills it in.
     void resetParams();
     void reset();

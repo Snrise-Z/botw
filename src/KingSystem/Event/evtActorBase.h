@@ -41,6 +41,7 @@ public:
     const sead::SafeString& getActorName() const { return mName; }
     const sead::SafeString& getActorSubName() const { return mSubName; }
     const act::BaseProcLink& getProcLink() const { return mProcLink; }
+    act::BaseProcLink& getProcLink() { return mProcLink; }
     ActorManager* getManager() const { return mManager; }
 
     const char* getMessageId() const { return mMessageId; }

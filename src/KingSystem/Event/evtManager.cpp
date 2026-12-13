@@ -3,6 +3,14 @@
 #include <basis/seadNew.h>
 #include <container/seadListImpl.h>
 #include <heap/seadHeap.h>
+#include <new>
+#include <prim/seadRuntimeTypeInfo.h>
+#include <resource/seadResource.h>
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actBaseProc.h"
+#include "KingSystem/Event/evtActionContext.h"
+#include "KingSystem/Event/evtActor.h"
+#include "KingSystem/Event/evtActorFactory.h"
 #include "KingSystem/Event/evtBaseProcLinkForEvent.h"
 #include "KingSystem/Event/evtContext.h"
 #include "KingSystem/Event/evtEvent.h"
@@ -11,11 +19,26 @@
 #include "KingSystem/Event/evtEventMgrDebug.h"
 #include "KingSystem/Event/evtEventMovie.h"
 #include "KingSystem/Event/evtEventPatroller.h"
+#include "KingSystem/Event/evtEventSysActors.h"
 #include "KingSystem/Event/evtEventTimeline.h"
+#include "KingSystem/Event/evtEventTimelineClipTable.h"
 #include "KingSystem/Event/evtInfoData.h"
+#include "KingSystem/Resource/Event/resResourceDemo.h"
+#include "KingSystem/Resource/Event/resResourceEventFlow.h"
+#include "KingSystem/Resource/resHandle.h"
+#include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/Utils/Byaml/Byaml.h"
+#include "KingSystem/Utils/HeapUtil.h"
+#include "KingSystem/Utils/Thread/Message.h"
 
 namespace ksys::evt {
+
+namespace {
+
+// Flags used for event links that are updated every frame.
+constexpr int cEachFrameFlags = 0x1f4;
+
+}  // namespace
 
 void PendingEventList::clear() {
     for (sead::ListNode* node = mStartEnd.next(); node != &mStartEnd;) {
@@ -301,6 +324,416 @@ Event* makeEventFlow(Event*, sead::Heap* heap, const al::ByamlIter* iter,
     }
 
     return new (heap, 8) EventMovie(args);
+}
+
+// NON_MATCHING: the debug-heap fallback is emitted as a call to util::getCurrentHeap() instead
+// of the inlined field access the original uses, and two locals are assigned to different
+// registers; the logic is identical.
+void Manager::init(sead::Heap* heap, sead::Heap* debug_heap) {
+    mEventHeap = util::DualHeap::tryCreate(0x300000, sead::SafeString("EventHeap"), heap,
+                                           util::getDebugHeap() ? util::getDebugHeap() :
+                                                                  util::getCurrentHeap(),
+                                           8, sead::Heap::cHeapDirection_Forward, true);
+    if (!mEventHeap)
+        return;
+
+    if (debug_heap) {
+        mEventMgrDebug = new (debug_heap, 8) EventMgrDebug();
+        mPatroller = new (debug_heap, 8) EventPatroller();
+    }
+
+    res::Demo::registerFactory(mEventHeap);
+    res::EventFlowchart::registerFactory(mEventHeap);
+    res::EventTimeline::registerFactory(mEventHeap);
+
+    mEventTimelineClipTable = new (mEventHeap, 8) EventTimelineClipTable();
+
+    mActionContexts = new (mEventHeap, 8) ActionContext[0x100];
+    for (s32 i = 0; i < 0x100; ++i)
+        mActionContexts[i].reset();
+
+    mEventFlowMgr = new (mEventHeap, 8) EventFlowMgr(mEventHeap);
+
+    auto* actor_states = new (mEventHeap, 8) ActorEventState[0xc8];
+    _1d2e8 = actor_states;
+
+    mEventSysActors = new (mEventHeap, 8) EventSysActors();
+}
+
+void Manager::initBeforeStageGen() {
+    mNoActiveEventFrameCount = 999;
+}
+
+void Manager::setFlags1000() {
+    mFlags |= 0x1000;
+}
+
+bool Manager::hasActiveEvent() const {
+    return mActiveContext != nullptr;
+}
+
+void Manager::incrementAliveEventFlowCount() {
+    mAliveEventFlowCount = sead::Mathi::min(mAliveEventFlowCount + 1, 0x100);
+}
+
+act::BaseProcLink* Manager::getBaseProcLinkFromActiveEvent(const sead::SafeString& actor_name,
+                                                           const sead::SafeString& instance_name) {
+    Context* context = mActiveContext;
+    if (!context)
+        return nullptr;
+
+    Actor* actor = context->getActorByName(actor_name, instance_name);
+    if (!actor)
+        return nullptr;
+
+    return &actor->getProcLink();
+}
+
+void Manager::setNoDeleteCurrentActor(bool no_delete) {
+    if (mActiveContext)
+        mActiveContext->setNoDeleteCurrentActor(no_delete);
+}
+
+bool Manager::getActiveEventName(const char** name, const char** entry_point, act::Actor*) {
+    if (!mActiveContext)
+        return false;
+
+    if (name)
+        *name = mActiveContext->getEventName().cstr();
+    if (entry_point)
+        *entry_point = mActiveContext->getEntryPointName().cstr();
+
+    return true;
+}
+
+act::BaseProcLink* Manager::getBaseProcLinkForActorOrActiveLink(act::Actor* actor) {
+    if (actor) {
+        for (s32 i = 0; i < 0x20; ++i) {
+            if (mContexts[i] && mContexts[i]->getActorByPointer(actor))
+                return &mContexts[i]->getBaseProcLinkForEvent()->mLink;
+        }
+    }
+
+    Context* context = mActiveContext;
+    return context ? &context->getBaseProcLinkForEvent()->mLink : nullptr;
+}
+
+// NON_MATCHING: the compiler keeps the resolved context in a callee-saved register across the
+// dynamic cast, so the stack frame is slightly different; the logic is identical.
+act::Actor* Manager::getStarterActor(act::Actor* actor) {
+    Context* context = nullptr;
+    if (actor) {
+        for (s32 i = 0; i < 0x20; ++i) {
+            Context* c = mContexts[i];
+            if (c && c->getActorByPointer(actor)) {
+                context = c;
+                break;
+            }
+        }
+    }
+
+    if (!context) {
+        if (!mActiveContext)
+            return nullptr;
+        context = mActiveContext;
+    }
+
+    act::BaseProc* proc = context->getBaseProcLinkForEvent()->mLink.getProc(nullptr, nullptr);
+    return sead::DynamicCast<act::Actor>(proc);
+}
+
+// NON_MATCHING: the inlined string comparison blocks are laid out with different register
+// assignments; the logic is identical.
+bool Manager::checkActiveContextEventName(const sead::SafeString& event_name,
+                                          const sead::SafeString& entry_point) {
+    Context* context = mActiveContext;
+    if (!context)
+        return false;
+
+    const Metadata& metadata = context->getBaseProcLinkForEvent()->getMetadata();
+    if (metadata.getEventName() != event_name)
+        return false;
+    if (metadata.getEntryPointName() != entry_point)
+        return false;
+
+    return true;
+}
+
+// NON_MATCHING: the inlined string copy repeats the source string's termination check and scans
+// the string with a different stride; the logic is identical.
+bool Manager::getEventEntryPointName(sead::BufferedSafeString* out) {
+    Context* context = mActiveContext;
+    if (!context)
+        return false;
+
+    const sead::SafeString& entry_point =
+        context->getBaseProcLinkForEvent()->getMetadata().getEntryPointName();
+    out->copy(entry_point);
+    return true;
+}
+
+bool Manager::checkEventCancel() {
+    Context* context = mActiveContext;
+    if (!context)
+        return false;
+
+    Event* event = context->getCurrentEventUnchecked();
+    return event->hasFlag(Event::Flag::_2000);
+}
+
+bool Manager::isEventStartableAir_0(const BaseProcLinkForEvent* link) {
+    bool is_startable_air = false;
+
+    if (link->getMetadata().getFlags().getDirect() != cEachFrameFlags) {
+        if (!link->getMetadata().isSkipIsStartableAirCheck()) {
+            al::ByamlIter iter;
+            InfoData* info = InfoData::instance();
+            sead::SafeString event_name = link->getMetadata().getEventName().cstr();
+            sead::SafeString entry_point = link->getMetadata().getEntryPointName().cstr();
+            if (info->getEntry(&iter, event_name, entry_point))
+                iter.tryGetBoolByKey(&is_startable_air, "is_startable_air");
+        }
+    }
+
+    return is_startable_air;
+}
+
+// NON_MATCHING: the inlined pending-event destruction loop schedules the node and link pointer
+// adjustments differently; the logic is identical.
+void Manager::clearAllPendingEvents() {
+    for (Context*& context : mContexts) {
+        if (context)
+            context->x(false);
+    }
+
+    mPendingEventsLock.lock();
+    mPendingEvents.clear();
+    mPendingEventsLock.unlock();
+
+    _1d12c = true;
+}
+
+bool Manager::finishedLoadingResidentData() {
+    bool actors = mEventSysActors->finishedLoading();
+    mEventFlowMgr->calc(true);
+    return actors & mEventFlowMgr->areAllEventFlowsReady();
+}
+
+// NON_MATCHING: the context loop's bound is tested with an inclusive upper bound instead of an
+// exclusive one; the logic is identical.
+bool Manager::eventResidentMgrFinished() {
+    bool ok = true;
+    for (Context* context : mContexts) {
+        if (context)
+            ok = ok & context->loadEventResources(false);
+    }
+
+    bool loaded = mEventFlowMgr->loadEventResourceForAllEventFlows(false);
+    if (!(ok & loaded))
+        return false;
+
+    for (s32 i = 0; i < 0x20; i += 2) {
+        if (mContexts[i] || mContexts[i + 1])
+            return false;
+    }
+
+    return mEventFlowMgr->x_1();
+}
+
+void Manager::loadResidentEvents(sead::Heap* heap) {
+    res::LoadRequest request;
+    request.mRequester = "EventManager";
+    request.mLoadCompressed = false;
+
+    res::Handle handle;
+    handle.load("Event/ResidentEvent.byml", &request, nullptr);
+
+    auto* resource = sead::DynamicCast<sead::DirectResource>(handle.getResource());
+    al::ByamlIter root(resource->getRawData());
+
+    for (s32 i = 0; i < root.getSize(); ++i) {
+        al::ByamlIter iter;
+        if (!root.tryGetIterByIndex(&iter, i))
+            continue;
+
+        const char* file = nullptr;
+        const char* entry = nullptr;
+        iter.tryGetStringByKey(&file, "file");
+        iter.tryGetStringByKey(&entry, "entry");
+
+        mEventFlowMgr->load(file, entry, true, true, nullptr);
+    }
+
+    mEventSysActors->loadEventSystemActors(heap);
+}
+
+bool Manager::callEvent(const Metadata& metadata, act::Actor* actor, void* x) {
+    if (actor) {
+        if (actor->getState() == act::BaseProc::State::Delete)
+            return false;
+        if (actor->isDeleteRequested())
+            return false;
+    }
+
+    CallArg arg;
+    arg._40 = x;
+    arg.mActor = actor;
+    arg.mMetadata = &metadata;
+
+    int out = 0x1ff;
+    if (!doCallEvent(arg, &out))
+        return false;
+
+    if (out != cEachFrameFlags)
+        mFlags |= 0x100;
+
+    return true;
+}
+
+bool Manager::callEvent(CallArg* arg) {
+    int out = 0x1ff;
+    if (!doCallEvent(*arg, &out))
+        return false;
+
+    if (out != cEachFrameFlags)
+        mFlags |= 0x100;
+
+    return true;
+}
+
+bool Manager::callEvent_0(const ksys::Message* message) {
+    if (!message)
+        return true;
+
+    // Only the messages that the resident events send to the manager are handled here.
+    if (message->getType().value - 0x800001U > 1U)
+        return true;
+
+    if (!message->getUserData())
+        return true;
+
+    auto* link = static_cast<BaseProcLinkForEvent*>(message->getUserData());
+    if (!link)
+        return true;
+
+    act::Actor* actor = link->acquireActor();
+    if (actor) {
+        if (actor->getState() == act::BaseProc::State::Delete)
+            return true;
+        if (actor->isDeleteRequested())
+            return true;
+    }
+
+    CallArg arg;
+    arg._40 = nullptr;
+    arg.mActor = actor;
+    arg.mMetadata = &link->getMetadata();
+
+    int out = 0x1ff;
+    if (doCallEvent(arg, &out)) {
+        if (out != cEachFrameFlags)
+            mFlags |= 0x100;
+        link->reset();
+    }
+
+    return true;
+}
+
+// NON_MATCHING: the compiler lays the blocks out in the opposite order and merges the two
+// entry-point validation checks, making the function a little smaller; the logic is identical.
+bool Manager::doCallEvent(const CallArg& arg, int* out) {
+    BaseProcLinkForEvent link(arg);
+
+    const Metadata* metadata = arg.mMetadata;
+    if (metadata) {
+        if (!metadata->getEventName().startsWith("Demo") && metadata->getEntryPointName().isEmpty())
+            return false;
+    }
+
+    bool matched = false;
+    if (_1d400.isEmpty()) {
+        if (mFlags & 0x20000)
+            return false;
+        if (link._178)
+            return false;
+        if (_1d12b)
+            return false;
+    } else {
+        if (_1d400 != metadata->getEventName())
+            return false;
+        _1d400.clear();
+        matched = true;
+    }
+
+    mPendingEventsLock.lock();
+
+    if (!matched && !mActorFactory->canStartEventEvenInAir(&link)) {
+        mPendingEventsLock.unlock();
+        return false;
+    }
+
+    if (!matched && !isEventStartableAir(&link)) {
+        mPendingEventsLock.unlock();
+        return false;
+    }
+
+    const int flags = link.getMetadata().getFlags().getDirect();
+    if (flags != cEachFrameFlags) {
+        if (!matched && mActiveContext) {
+            mPendingEventsLock.unlock();
+            return false;
+        }
+
+        // Collect the pending events that the new event should replace.
+        BaseProcLinkForEvent* to_remove[0x80];
+        s32 num_to_remove = 0;
+        for (sead::ListNode* node = mPendingEvents.mStartEnd.next();
+             node != &mPendingEvents.mStartEnd; node = node->next()) {
+            auto* pending =
+                reinterpret_cast<BaseProcLinkForEvent*>(reinterpret_cast<u8*>(node) - 0x1c0);
+            const int pending_flags = pending->getMetadata().getFlags().getDirect();
+            if (matched) {
+                if (pending_flags != cEachFrameFlags && pending_flags > flags)
+                    to_remove[num_to_remove < 0x80 ? num_to_remove : 0] = pending, ++num_to_remove;
+            } else if (pending_flags != cEachFrameFlags) {
+                if (pending_flags <= flags) {
+                    mPendingEventsLock.unlock();
+                    return false;
+                }
+                to_remove[num_to_remove < 0x80 ? num_to_remove : 0] = pending, ++num_to_remove;
+            }
+        }
+
+        for (s32 i = 0; i < num_to_remove; ++i) {
+            auto* pending = to_remove[i < 0x80 ? i : 0];
+            auto* node = reinterpret_cast<sead::ListNode*>(reinterpret_cast<u8*>(pending) + 0x1c0);
+            mPendingEvents.erase(node);
+            pending->~BaseProcLinkForEvent();
+            mPendingEvents.mFreeList.free(pending);
+        }
+    }
+
+    bool success = false;
+    if (mPendingEvents.mCount < mPendingEvents.mMaxNum) {
+        auto* pending = static_cast<BaseProcLinkForEvent*>(mPendingEvents.mFreeList.alloc());
+        new (pending) BaseProcLinkForEvent(arg);
+
+        auto* node = reinterpret_cast<sead::ListNode*>(reinterpret_cast<u8*>(pending) + 0x1c0);
+        mPendingEvents.pushBack(node);
+        success = true;
+    }
+
+    if (out)
+        *out = flags;
+
+    mPendingEventsLock.unlock();
+    return success;
+}
+
+Manager::~Manager() {
+    if (mEventHeap)
+        mEventHeap->destroy();
+    mEventHeap = nullptr;
 }
 
 }  // namespace ksys::evt

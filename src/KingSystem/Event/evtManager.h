@@ -71,7 +71,7 @@ public:
         void* _48 = nullptr;      // 0x48
         void* _50;                // 0x50
     };
-    static_assert(sizeof(ActorEventState) == 0x58);
+    KSYS_CHECK_SIZE_NX150(ActorEventState, 0x58);
 
     /// Arguments used to set up an event's BaseProcLinkForEvent.
     struct CallArg {
@@ -124,7 +124,7 @@ public:
 
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
     bool callEvent(CallArg* arg);
-    bool callEvent_0(const ksys::Message& message);
+    bool callEvent_0(const ksys::Message* message);
     bool doCallEvent(const CallArg& arg, int* out);
 
     /// Destroys every pending event and marks the pending list as cleared.
@@ -159,6 +159,8 @@ public:
 
     /// Returns whether the active event requested its own cancellation.
     bool checkEventCancel();
+
+    void setNoDeleteCurrentActor(bool no_delete);
 
     uking::act::ICamera* getCamera() const { return mCamera; }
     bool isCameraSuspended() const { return mCameraSuspended; }
