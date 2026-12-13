@@ -23,9 +23,9 @@ private:
     static constexpr u32 cMessageType = 0x08000037;
 
     struct Payload {
-        /* 0x00 */ ksys::act::BaseProcLink link;
-        /* 0x10 */ ksys::act::BaseProcLink _10;
-        /* 0x20 */ sead::Vector3f _20;
+        /* 0x00 */ ksys::act::BaseProcLink mLink;
+        /* 0x10 */ ksys::act::BaseProcLink mOwnerLink;
+        /* 0x20 */ sead::Vector3f mBallPos;
         /* 0x2c */ sead::Vector3f mAngle;
         /* 0x38 */ sead::Vector3f mCenterPos;
         /* 0x44 */ s32 mWaitTime;
