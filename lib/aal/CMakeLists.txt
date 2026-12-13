@@ -47,6 +47,8 @@ target_compile_options(aal PRIVATE -fno-exceptions)
 target_compile_options(aal PRIVATE -fno-strict-aliasing)
 target_compile_options(aal PRIVATE -Wno-invalid-offsetof)
 target_include_directories(aal PUBLIC include/)
+# Several aal headers (TimedFader/SimpleTimedFader) need xlink2's aal::FadeCurveType declaration.
+target_include_directories(aal PUBLIC ../xlink2/include)
 
 if(NOT TARGET sead)
   add_subdirectory(../sead)
