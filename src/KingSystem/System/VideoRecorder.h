@@ -20,10 +20,10 @@ public:
     const sead::SafeString& getFileName() const { return mFilename; }
 
 private:
-    bool mCaptureEnabled = false;
-    bool _29 = true;
-    u32 mFrameNumber = 0;
-    sead::FixedSafeString<0x100> mFilename;
+    bool mCaptureEnabled = false;            // 0x28
+    bool _29 = true;                         // 0x29
+    u32 mFrameNumber = 0;                    // 0x2c
+    sead::FixedSafeString<0x100> mFilename;  // 0x30
 };
 
 KSYS_CHECK_SIZE_NX150(VideoRecorder, 0x148);
