@@ -55,8 +55,8 @@ void LightProbeMgr::ProbeVolumeMgr::finalize() {
     mBoxes.freeBuffer();
 }
 
-// NON_MATCHING: the entry-pool size and the free-list cursors are rematerialised in different
-// registers and the ascending-order float predicate is emitted as b.le/b.gt instead of b.ls/b.hi,
+// NON_MATCHING: the entry-pool size and the free-list cursors are rematerialised instead of being
+// kept live across the loop, and the ascending-order float comparison uses a different branch form,
 // so a few instructions are scheduled differently; the parameters and objects registered are
 // otherwise identical.
 void LightProbeMgr::ProbeVolumeMgr::addParameters(u32 num, bool enabled, sead::Heap* heap) {
