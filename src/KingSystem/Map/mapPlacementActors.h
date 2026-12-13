@@ -220,6 +220,8 @@ public:
 
     void removeInnerData1();
     bool removeInnerData2();
+    void reinitActorDataEntryForTreeBuild();
+    void setNumInUseForStaticGroup(u32 num);
     void clearActorDataAndObjects();
     void checkResLoadStartedAndFailed();
     void releaseEffectModel(ActorData* data);

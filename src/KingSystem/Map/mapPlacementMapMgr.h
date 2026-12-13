@@ -49,11 +49,16 @@ public:
                     Placement18* p18);
     ~PlacementMapMgr();
 
+    friend class PlacementMgr;
+
     bool isShrineOrDivineBeast() const { return mIsShrineOrDivineBeast; }
     MapProperties* getMapProperties() const { return mMapProps; }
 
     void initForestRendererFiles(sead::Heap* heap);
     void initStaticMaps(sead::Heap* heap);
+
+    void updateHkscLoadStatusesMaybe();
+    void routeStuff(void* tera_system);
 
     void updateMapArrayPtrsForPosition(s32 column, s32 row);
     void unloadMapsThatAreTooFar();

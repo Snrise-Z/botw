@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
 #include <container/seadPtrArray.h>
 #include <gsys/gsysModel.h>
 #include <gsys/gsysModelDrawObj.h>
@@ -20,6 +21,10 @@
 
 namespace sead {
 class Heap;
+}
+
+namespace ksys::eft {
+class EffectModelData;
 }
 
 namespace gsys {
@@ -42,6 +47,12 @@ public:
 
     /// Releases the resources that were loaded by init().
     void releaseResource(bool immediate);
+
+    /// Requests the models that were prepared for the current area to be drawn.
+    void requestDraw();
+
+    /// Returns whether the renderer has stopped, i.e. it has no work left to do.
+    bool stopped(bool is_stopping);
 
     void x_2();
     void x_3(const sead::SafeString& name, const sead::Vector3f& pos_a, const sead::Vector3f& pos_b,
@@ -74,6 +85,8 @@ private:
         }
 
     private:
+        friend class ForestRenderer;
+
         gsys::Model* mModel = nullptr;       // 0x08
         res::ModelTextureBinding mTextures;  // 0x10
         u32 mBound = 0;                      // 0x48
@@ -85,6 +98,9 @@ private:
         ModelPair() = default;
         virtual ~ModelPair();
 
+        /// Creates the models and binds them to the given scene.
+        void initialize(sead::Heap* heap, gsys::ModelScene* scene);
+
         /// Destroys the models and releases their texture bindings.
         void release() {
             for (ModelBinding& model : mModels)
@@ -92,6 +108,8 @@ private:
         }
 
     private:
+        friend class ForestRenderer;
+
         ModelBinding mModels[2];  // 0x08
         s32 mCount = 0;           // 0xa8
     };
@@ -101,6 +119,9 @@ private:
     public:
         ModelDrawObjMgr() = default;
         virtual ~ModelDrawObjMgr();
+
+        /// Creates the draw objects and the index list.
+        void initialize(sead::Heap* heap, gsys::ModelScene* scene);
 
         /// Frees the draw objects and the index list. Safe to call more than once.
         void release() {
@@ -127,33 +148,58 @@ private:
 
     class Unit;
 
+    /// One per-instance vertex that the renderer transforms and submits.
+    struct Vertex {
+        u16 _00;       // 0x00
+        u16 mIndex;    // 0x02
+        u8 mFlags;     // 0x04
+        u8 _05[0x0b];  // 0x05
+        u32 _10;       // 0x10
+        u32 _14;       // 0x14
+        s32 _18;       // 0x18
+    };
+    KSYS_CHECK_SIZE_NX150(Vertex, 0x1c);
+
     /// One tree instance that can be drawn by the renderer.
     class Instance {
     public:
         Instance() = default;
         virtual ~Instance();
 
+        /// Allocates the vertex and draw unit buffers and binds them to the given scene.
+        void initialize(s32 num_units, bool flag, sead::Heap* heap, sead::Heap* work_heap,
+                        gsys::ModelScene* scene);
+
         /// Frees the buffers and draw units owned by the instance.
         void release();
 
     private:
-        u32 mFlags = 0;                 // 0x08
-        sead::Heap* mHeap = nullptr;    // 0x10
-        s32 mNumVertices = 0;           // 0x18
-        u8 _1c[0x04];                   // 0x1c
-        void* mVertexData = nullptr;    // 0x20
-        s32 mNumDrawUnits = 0;          // 0x28
-        u8 _2c[0x04];                   // 0x2c
-        void* mDrawUnitData = nullptr;  // 0x30
-        u8 _38[0x28];                   // 0x38
-        s32 mNumUnits = 0;              // 0x60
-        u8 _64[0x04];                   // 0x64
-        Unit* mUnits = nullptr;         // 0x68
-        u8 _70[0x04];                   // 0x70
-        u32 _74 = 0;                    // 0x74
-        s32 mNumPositions = 0;          // 0x78
-        u8 _7c[0x04];                   // 0x7c
-        void* mPositions = nullptr;     // 0x80
+        friend class ForestRenderer;
+
+        u32 mFlags = 0;                  // 0x08
+        sead::Heap* mHeap = nullptr;     // 0x10
+        sead::Buffer<Vertex> mVertices;  // 0x18
+        s32 mNumDrawUnits = 0;           // 0x28
+        u8 _2c[0x04];                    // 0x2c
+        void* mDrawUnitData = nullptr;   // 0x30
+        /// Per-instance attribute slots; filled with invalid values while inactive.
+        struct __attribute__((packed)) Attrib {
+            u8 _00 = 0;           // 0x00
+            u16 mValue = 0xffff;  // 0x01
+            u8 mFlags = 0xff;     // 0x03
+        };
+        KSYS_CHECK_SIZE_NX150(Attrib, 0x04);
+
+        Attrib mAttribs[9];          // 0x38
+        u8 _5c[0x04];                // 0x5c
+        s32 mNumUnits = 0;           // 0x60
+        u8 _64[0x04];                // 0x64
+        Unit* mUnits = nullptr;      // 0x68
+        u8 _70[0x04];                // 0x70
+        u32 _74 = 0;                 // 0x74
+        s32 mNumPositions = 0;       // 0x78
+        u8 _7c[0x04];                // 0x7c
+        void* mPositions = nullptr;  // 0x80
     };
     KSYS_CHECK_SIZE_NX150(Instance, 0x88);
 
@@ -165,6 +211,9 @@ private:
 
         /// Frees the draw unit and the array it was allocated from.
         void release();
+
+        /// Releases the draw units of the given instance that were allocated from this unit.
+        void release(sead::Buffer<Vertex>& vertices, ModelDrawObjMgr& draw_obj_mgr, bool immediate);
 
     private:
         s32 mState = 0;                 // 0x08
@@ -193,10 +242,12 @@ private:
         virtual ~Item();
 
     private:
+        friend class ForestRenderer;
+
         u32 mState = 0;                      // 0x08
         u8 _0c[0x04];                        // 0x0c
         gsys::ModelScene* mScene = nullptr;  // 0x10
-        sead::PtrArrayImpl mArray;           // 0x18
+        sead::PtrArray<u8> mArray;           // 0x18
         u32 _28 = 0;                         // 0x28
         u32 _2c = 0;                         // 0x2c
         u32 _30 = 0;                         // 0x30
@@ -224,11 +275,30 @@ private:
         }
 
     private:
+        friend class ForestRenderer;
+
         s32 mCount = 0;          // 0x08
         u8 _0c[0x04];            // 0x0c
         Item* mItems = nullptr;  // 0x10
     };
     KSYS_CHECK_SIZE_NX150(ItemArray, 0x18);
+
+    /// Container for the tree instances.
+    class InstanceArray {
+    public:
+        InstanceArray() = default;
+
+        /// Allocates the instance array and constructs its elements.
+        __attribute__((noinline)) void initialize(s32 count, sead::Heap* heap, s32 alignment);
+
+    private:
+        friend class ForestRenderer;
+
+        s32 mCount = 0;                  // 0x00
+        u8 _04[0x04];                    // 0x04
+        Instance* mInstances = nullptr;  // 0x08
+    };
+    KSYS_CHECK_SIZE_NX150(InstanceArray, 0x10);
 
     /// A model resource handle plus the extra state used by the renderer.
     class ModelResHandle {
@@ -236,13 +306,18 @@ private:
         ModelResHandle() = default;
         virtual ~ModelResHandle();
 
+        /// Loads the model resource and registers its effect model.
+        bool loadModel();
+
     private:
-        u8 mFlags = 0;                             // 0x08
-        u8 mState = 0xff;                          // 0x09
-        u8 _0a[0x06];                              // 0x0a
-        gsys::ModelResource* mResource = nullptr;  // 0x10
-        res::ResDerived mHandle;                   // 0x18
-        u64 _68 = 0;                               // 0x68
+        friend class ForestRenderer;
+
+        u8 mState = 0;                                 // 0x08
+        u8 mType = 0xff;                               // 0x09
+        u8 _0a[0x06];                                  // 0x0a
+        const char* mName = nullptr;                   // 0x10
+        res::ResDerived mHandle;                       // 0x18
+        eft::EffectModelData* mEffectModel = nullptr;  // 0x68
     };
     KSYS_CHECK_SIZE_NX150(ModelResHandle, 0x70);
 
@@ -263,19 +338,16 @@ private:
     s32 mState = 0;                   // 0x54
     u32 mPhase = 0;                   // 0x58
     s32 _5c = -1;                     // 0x5c
-    u32 _60 = 0;                      // 0x60
+    s32 _60 = 0;                      // 0x60
     u8 _64[0x04];                     // 0x64
 
     ModelDrawObjMgr mDrawObjMgr;  // 0x68
 
-    s32 mInstanceCount = 0;          // 0xd0
-    u8 _d4[0x04];                    // 0xd4
-    Instance* mInstances = nullptr;  // 0xd8
+    InstanceArray mInstanceArray;  // 0xd0
 
-    ItemArray mItemArray;                   // 0xe0
-    s32 mResHandleCount = 0;                // 0xf8
-    u8 _fc[0x04];                           // 0xfc
-    ModelResHandle* mResHandles = nullptr;  // 0x100
+    ItemArray mItemArray;  // 0xe0
+
+    sead::Buffer<ModelResHandle> mResHandles;  // 0xf8
 
     ModelPair mModelPair;  // 0x108
 
