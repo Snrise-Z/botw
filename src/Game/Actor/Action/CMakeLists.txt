@@ -179,6 +179,7 @@ target_sources(uking PRIVATE
   actionAscendingCurrentFixedSize.h
   actionAscendingCurrentShieldable.cpp
   actionAscendingCurrentShieldable.h
+  actionASController.h
   actionASPlayRotateTurnToTarget.cpp
   actionASPlayRotateTurnToTarget.h
   actionASPlaySimpleAnmDriven.cpp
@@ -1984,8 +1985,11 @@ target_sources(uking PRIVATE
   actionMessageSenderFortressChatTurn.h
   actionMessageSenderFortressChatViewTarget.cpp
   actionMessageSenderFortressChatViewTarget.h
+  actionMessageSenderLaunchUp.h
   actionMessageSenderPlayerAreaInOut.cpp
   actionMessageSenderPlayerAreaInOut.h
+  actionMessageSenderPriestBossCloneCtrl.h
+  actionMessageSenderTeachPlayerInArea.h
   actionMimic.cpp
   actionMimic.h
   actionMimicFreeze.cpp
@@ -2106,6 +2110,8 @@ target_sources(uking PRIVATE
   actionNPCAnchorWait.h
   actionNPCArmorProcessing.cpp
   actionNPCArmorProcessing.h
+  actionNPCArtistAnchorWait.cpp
+  actionNPCArtistAnchorWait.h
   actionNPCBuyHorse.cpp
   actionNPCBuyHorse.h
   actionNPCBuyItem.cpp
@@ -2994,6 +3000,7 @@ target_sources(uking PRIVATE
   actionTestAction.h
   actionThrow.cpp
   actionThrow.h
+  actionThrowASController.h
   actionThrowLeft.cpp
   actionThrowLeft.h
   actionThrown.cpp

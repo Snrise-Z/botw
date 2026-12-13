@@ -2429,12 +2429,19 @@ target_sources(uking PRIVATE
   aiZoraHeroWarp2Player.h
   behaviorCreateEaselBase.cpp
   behaviorCreateEaselBase.h
+  behaviorDisableContactLayer.cpp
+  behaviorDisableContactLayer.h
   behaviorNeckRotateToPlayerAndNPC.cpp
   behaviorNeckRotateToPlayerAndNPC.h
+  behaviorOnChangeXLinkCreate.h
+  behaviorOnChangeXLinkCreateAtTarget.cpp
+  behaviorOnChangeXLinkCreateAtTarget.h
   behaviorOnStateXLinkCreate.cpp
   behaviorOnStateXLinkCreate.h
   behaviorPlayerParasailAltitude.cpp
   behaviorPlayerParasailAltitude.h
   behaviorSendControlFireMessage.cpp
   behaviorSendControlFireMessage.h
+  behaviorXLinkCreateForSandworm.cpp
+  behaviorXLinkCreateForSandworm.h
 )

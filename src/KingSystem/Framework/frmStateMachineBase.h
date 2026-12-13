@@ -9,6 +9,7 @@ namespace ksys::frm {
 template <typename T>
 class StateMachineBase {
 public:
+    explicit StateMachineBase(T* owner) : mBoundState(owner), mImpl(&mFactory, &sNullState) {}
     virtual ~StateMachineBase() { mImpl.releaseStates(); }
 
 protected:

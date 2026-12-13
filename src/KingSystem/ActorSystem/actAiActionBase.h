@@ -1,7 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <math/seadVectorFwd.h>
+#include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadTypedBitFlag.h>
 #include "KingSystem/ActorSystem/actAiParam.h"
@@ -94,15 +94,15 @@ public:
     virtual void applyParams() {}
 
     /// Stores a value on every action in the tree rooted at this action (or on the actions the
-    /// current child chain points to) for which the getter succeeds.
+    /// current child chain points to) for which the setter succeeds.
     template <typename T>
-    bool getDynamicParamImpl(T* value, const sead::SafeString& key,
-                             bool (ParamPack::*getter)(T* value, const sead::SafeString& key)
+    bool setDynamicParamImpl(const T* value, const sead::SafeString& key,
+                             bool (ParamPack::*setter)(const T* value, const sead::SafeString& key)
                                  const) const {
         auto* action = this;
         bool success = false;
         while (action->mFlags.isOff(Flag::_80)) {
-            success |= (action->mParams.*getter)(value, key);
+            success |= (action->mParams.*setter)(value, key);
             if (action->mFlags.isOff(Flag::DynamicParamChild))
                 return success;
             action = action->getCurrentChild();
@@ -111,8 +111,33 @@ public:
         }
 
         for (s32 i = 0, n = action->getNumChildren(); i < n; ++i)
-            success |= action->getChild(i)->getDynamicParamImpl(value, key, getter);
+            success |= action->getChild(i)->setDynamicParamImpl(value, key, setter);
         return success;
+    }
+
+    template <typename T>
+    bool storeDynamicParamImpl(const T& value, const sead::SafeString& key,
+                               bool (ParamPack::*setter)(const T& value,
+                                                         const sead::SafeString& key) const) const {
+        auto* action = this;
+        bool success = false;
+        while (action->mFlags.isOff(Flag::_80)) {
+            success |= (action->mParams.*setter)(value, key);
+            if (action->mFlags.isOff(Flag::DynamicParamChild))
+                return success;
+            action = action->getCurrentChild();
+            if (!action)
+                return success;
+        }
+
+        for (s32 i = 0, n = action->getNumChildren(); i < n; ++i)
+            success |= action->getChild(i)->storeDynamicParamImpl(value, key, setter);
+        return success;
+    }
+
+    bool setDynamicParam(const sead::Vector3f& value, const sead::SafeString& key) const {
+        return setDynamicParamImpl(
+            &value, key, &ParamPack::setAITreeVariable<sead::Vector3f, AIDefParamType::Vec3>);
     }
 
 protected:

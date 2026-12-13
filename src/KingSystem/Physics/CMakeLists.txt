@@ -37,6 +37,7 @@ target_sources(uking PRIVATE
     Ragdoll/physRagdollRigidBody.h
     Rig/physBoneAccessor.cpp
     Rig/physBoneAccessor.h
+    Rig/physFootIk.h
     Rig/physModelBoneAccessor.cpp
     Rig/physModelBoneAccessor.h
     Rig/physSkeletonMapper.cpp
@@ -51,6 +52,7 @@ target_sources(uking PRIVATE
     RigidBody/physRigidBody.h
     RigidBody/physRigidBodyAccessor.cpp
     RigidBody/physRigidBodyAccessor.h
+    RigidBody/physRigidBodyBatch.h
     RigidBody/physRigidBodyBox.cpp
     RigidBody/physRigidBodyBox.h
     RigidBody/physRigidBodyBoxWater.cpp
