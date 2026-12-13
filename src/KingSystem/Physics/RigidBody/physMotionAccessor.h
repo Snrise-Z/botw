@@ -59,15 +59,17 @@ public:
 
     RigidBody* getBody() const { return mBody; }
     hkpRigidBody* getHkBody() const { return mBody->getHkBody(); }
-    u32 get10() const { return _10; }
-    u32 get14() const { return _14; }
-    void increment10() { ++_10; }
-    void increment14() { ++_14; }
+    u32 getShapeUpdateCount() const { return mShapeUpdateCount; }
+    u32 getShapeSetCount() const { return mShapeSetCount; }
+    void incrementShapeUpdateCount() { ++mShapeUpdateCount; }
+    void incrementShapeSetCount() { ++mShapeSetCount; }
 
 protected:
     RigidBody* mBody = nullptr;
-    u32 _10 = 0;
-    u32 _14 = 0;
+    /// Incremented whenever the Havok shape is updated in place (hkpRigidBody::updateShape).
+    u32 mShapeUpdateCount = 0;
+    /// Incremented whenever a new Havok shape is set (hkpRigidBody::setShape).
+    u32 mShapeSetCount = 0;
 };
 
 }  // namespace ksys::phys

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadVector.h>
+
 namespace ksys::act {
 class Actor;
 class ActorLinkConstDataAccess;
@@ -82,7 +84,7 @@ public:
     virtual void m67_nullViaIPlayer();
     virtual void m68_nullViaIPlayer();
     virtual void m69_nullViaIPlayer();
-    virtual void m70_nullViaIPlayer();
+    virtual sead::Vector3f& getPlayerPosForPostCalc();
     virtual void m71_nullViaIPlayer();
     virtual void m72_nullViaIPlayer();
     virtual void m73_nullViaIPlayer();

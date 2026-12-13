@@ -17,7 +17,7 @@ public:
         // 0x00
         ksys::act::BaseProcLink mProcLink;
         // 0x10
-        u32 mValue;
+        u32 mValue = -1;
         // 0x14
         act::SpinLock mLock;
     };

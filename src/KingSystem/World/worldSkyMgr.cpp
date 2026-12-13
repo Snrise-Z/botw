@@ -6,13 +6,13 @@
 namespace ksys::world {
 
 SkyMgr::SkyMgr() {
-    _20._18 = {0, 0, 0};
-    _20._24 = {0, 0, 0};
-    _3f08.x = 0.572061;
-    _3f08.y = -0.707107;
-    _3f08.z = -0.415627;
-    _20._0 = {0, 0, 0};
-    _20._c = {0, 0, 0};
+    mSkyLight.mMoonColor = {0, 0, 0};
+    mSkyLight.mSunColor = {0, 0, 0};
+    mSunDir.x = 0.572061;
+    mSunDir.y = -0.707107;
+    mSunDir.z = -0.415627;
+    mSkyLight.mMoonDir = {0, 0, 0};
+    mSkyLight.mSunDir = {0, 0, 0};
     mCloudShadowPos.x = sead::GlobalRandom::instance()->getF32();
     mCloudShadowPos.y = sead::GlobalRandom::instance()->getF32();
 
@@ -66,15 +66,15 @@ SkyMgr::SkyMgr() {
 
     *mPrCloud[0].mNoiseTextureNo_Blend = 3;
     *mPrCloud[2].mNoiseTextureNo_Blend = 3;
-    mPrCloud[0]._128 = 1.0;
-    mPrCloud[1]._128 = 1.0;
-    mPrCloud[2]._128 = 1.0;
-    mPrCloud[0]._104 = 0;
-    mPrCloud[1]._104 = 0;
-    mPrCloud[2]._104 = 0;
-    mPrCloud[0]._100 = 0;
-    mPrCloud[1]._100 = 0;
-    mPrCloud[2]._100 = 0;
+    mPrCloud[0].mWindAngleSeed = 1.0;
+    mPrCloud[1].mWindAngleSeed = 1.0;
+    mPrCloud[2].mWindAngleSeed = 1.0;
+    mPrCloud[0].mPosDensityChgState = 0;
+    mPrCloud[1].mPosDensityChgState = 0;
+    mPrCloud[2].mPosDensityChgState = 0;
+    mPrCloud[0].mPosDensityChgProgress = 0;
+    mPrCloud[1].mPosDensityChgProgress = 0;
+    mPrCloud[2].mPosDensityChgProgress = 0;
 
     auto& prv0_0 = mPrCloudV[0][0];
     prv0_0.mDistotion.init(0.6, "Distotion", "", &prv0_0.mObj);
@@ -310,15 +310,15 @@ SkyMgr::SkyMgr() {
     mMoonScale.init(2400.0, "MoonScale", "", &mSunParamObj);
     mSunDirYStop.init(-55000.0, "SunDirYStop", "", &mSunParamObj);
 
-    _3f3c = 0.0;
-    _3f40 = 0.0;
-    _3f14.x = -0.0;
-    _3f14.y = -std::sinf(0.82903141);
-    _3f14.z = -std::cosf(0.82903141);
-    _3f14.normalize();
-    _3f44 = 0.0;
-    _3f48 = 0.0;
-    _3f4c = 0.2;
+    mSkyAnimWeight = 0.0;
+    mMoonAnimWeight = 0.0;
+    mMoonOrbitAxis.x = -0.0;
+    mMoonOrbitAxis.y = -std::sinf(0.82903141);
+    mMoonOrbitAxis.z = -std::cosf(0.82903141);
+    mMoonOrbitAxis.normalize();
+    mSunriseProgress = 0.0;
+    mSunriseProgressTarget = 0.0;
+    mSunriseProgressRate = 0.2;
 
     const auto a = sead::GlobalRandom::instance()->getF32() * float(2 * sead::numbers::pi);
     const auto b = sead::GlobalRandom::instance()->getF32() * float(2 * sead::numbers::pi);
@@ -333,18 +333,18 @@ SkyMgr::SkyMgr() {
         int idx0 = i <= 4 ? idx0_array[i] : 2;
         int idx1 = i <= 4 ? idx1_array[i] : 1;
         auto& pr = mPrCloudV[idx0][idx1];
-        pr._1e4 = false;
-        pr._24c = false;
-        pr._2b4 = false;
-        pr._31c = false;
-        pr._384 = false;
-        pr._3ec = false;
-        pr._1e0 = a;
-        pr._248 = b;
-        pr._2b0 = c;
-        pr._318 = d;
-        pr._380 = e;
-        pr._3e8 = f;
+        pr.mbDensityFixed = false;
+        pr.mbAlphaMulFixed = false;
+        pr.mbDistotionFixed = false;
+        pr.mbAlphaThresholdFixed = false;
+        pr.mbSkyHeightFixed = false;
+        pr.mbBaseTexScaleFixed = false;
+        pr.mDensitySinSeed = a;
+        pr.mAlphaMulSinSeed = b;
+        pr.mDistotionSinSeed = c;
+        pr.mAlphaThresholdSinSeed = d;
+        pr.mSkyHeightSinSeed = e;
+        pr.mBaseTexScaleSinSeed = f;
     }
 
     for (int i = 0; i != NumSkyPalettes; ++i) {
