@@ -11,7 +11,6 @@ class EventFlowMgr {
 public:
     EventFlow* acquireEventFlow(const sead::SafeString& event_name,
                                 const sead::SafeString& entry_point_name);
-    void calc(bool x);
     void unloadAll(bool x);
 
     /// Loads the event flow with the given name and entry point.

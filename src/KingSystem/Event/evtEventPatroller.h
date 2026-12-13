@@ -28,3 +28,10 @@ private:
 KSYS_CHECK_SIZE_NX150(EventPatroller, 0x110);
 
 }  // namespace ksys::evt
+
+namespace evt {
+
+/// Updates the event debug patroller.
+void updatePatroller(ksys::evt::EventPatroller* patroller);
+
+}  // namespace evt

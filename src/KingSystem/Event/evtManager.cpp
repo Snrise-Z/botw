@@ -32,26 +32,14 @@ void PendingEventList::clear() {
 
 SEAD_SINGLETON_DISPOSER_IMPL(Manager)
 
-// NON_MATCHING: the member initialisation order and the inlined free list setup are scheduled
-// differently, and the compiler folds the zero-initialisation of one more field into the memset
-// that clears the context array; the logic is identical.
+// NON_MATCHING: the compiler schedules the member initialisation and the inlined free list setup
+// differently (different stack frame layout and a different construction order for the fixed
+// strings); the logic is identical.
 Manager::Manager() : mTransceiver(*this) {
     mPendingEvents.setBuffer(0x100, mPendingEventBuffer);
 
-    _1d128 = false;
-    _1d129 = false;
-    _1d12a = false;
-    _1d12b = false;
-    _1d12c = false;
-
-    _1d178 = false;
-
     _1d190.set(0.0f, 4.0f, -4.0f);
-    _1d19c = 0;
-    _1d1a0 = 0;
     _1d1a4.set(0.0f, 0.0f, 5.0f);
-    mResidentFlags = 0;
-    _1d1b4 = 0;
 
     for (Context*& context : mContexts)
         context = nullptr;
@@ -59,11 +47,8 @@ Manager::Manager() : mTransceiver(*this) {
     mActiveContext2 = nullptr;
 
     _1d2e8 = nullptr;
-    _1d2f0 = nullptr;
+    _1d2f0 = 0;
     mNoActiveEventFrameCount = 999;
-
-    _1d3e0 = nullptr;
-    _1d3e8 = nullptr;
 
     mFlags |= 2;
 }

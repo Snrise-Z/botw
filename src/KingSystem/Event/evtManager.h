@@ -180,18 +180,22 @@ private:
     // 0x1d2e8
     void* _1d2e8 = nullptr;
     // 0x1d2f0
-    void* _1d2f0 = nullptr;
+    u32 _1d2f0 = 0;
     // 0x1d2f4
     u32 mFlags = 0;
     // 0x1d2f8
     s32 mNoActiveEventFrameCount = 0;
+    // 0x1d2fc
     u32 _1d2fc = 0;
     // 0x1d300
     sead::FixedSafeString<96> _1d300;
+    // 0x1d378
+    u8 _1d378[8];
     // 0x1d380
     sead::FixedSafeString<64> _1d380;
     // 0x1d3d8
     s32 _1d3d8 = 0;
+    // 0x1d3dc
     u32 _1d3dc = 0;
     // 0x1d3e0
     void* _1d3e0 = nullptr;
@@ -199,11 +203,12 @@ private:
     void* _1d3e8 = nullptr;
     // 0x1d3f0
     f32 _1d3f0 = 0;
+    // 0x1d3f4
+    u32 _1d3f4 = 0;
     // 0x1d3f8
     f32 _1d3f8 = 0;
     // 0x1d400
     sead::FixedSafeString<32> _1d400;
-    u32 _1d434 = 0;
 };
 KSYS_CHECK_SIZE_NX150(Manager, 0x1d438);
 
