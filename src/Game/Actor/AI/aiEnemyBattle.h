@@ -25,6 +25,8 @@ public:
     virtual bool shouldWaitBeforeAttack();
     virtual void setAttackParams(ksys::act::ai::InlineParamPack* params);
 
+    void resetAttackIntervalTimer();
+
 protected:
     // static_param at offset 0x38
     const int* mRetFrmGrdAtkTimer_s{};
