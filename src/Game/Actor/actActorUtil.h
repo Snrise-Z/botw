@@ -79,6 +79,12 @@ bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 /// @return whether the game is currently in slow motion.
 bool isSlowTimeMaybe();
 
+/// Damps @a actor's horizontal linear velocity towards @a dir by @a ratio.
+void dampHorizontalLinearVelocity(ksys::act::Actor* actor, const sead::Vector3f& dir, f32 ratio);
+
+/// Reduces @a actor's angular velocity by @a ratio.
+void reduceAngularVelocityByRatio(ksys::act::Actor* actor, f32 ratio);
+
 }  // namespace uking::act
 
 namespace ksys::act {
