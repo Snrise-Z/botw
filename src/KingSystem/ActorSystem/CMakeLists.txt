@@ -49,6 +49,8 @@ target_sources(uking PRIVATE
     AS/asAnimSequence.h
     AS/asPoseBuffer.h
     AS/asElement.h
+    AS/ASEvent.h
+    AS/ASEventList.h
     AS/asIntSelector.cpp
     AS/asIntSelector.h
     AS/ASList.h

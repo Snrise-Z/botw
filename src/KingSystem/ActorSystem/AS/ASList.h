@@ -2,7 +2,6 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
-#include <container/seadSafeArray.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
@@ -43,21 +42,6 @@ bool isEntryState(void* entry, const void* arg, s32 id, bool only_active);
 
 /// Callback used by ASList::x_9 to collect the events of a sequence slot into a list.
 bool collectSequenceEvents(void* slot, const void* list, s32 id, bool only_active);
-
-/// Information about one event of an animation sequence.
-struct ASEvent {
-    sead::SafeString mName;  // 0x00
-    u32 _10;                 // 0x10
-    u32 _14;                 // 0x14
-};
-KSYS_CHECK_SIZE_NX150(ASEvent, 0x18);
-
-/// A fixed-size list of animation sequence events, as filled by ASList::x_9.
-struct ASEventList {
-    sead::SafeArray<ASEvent, 16> mEvents;  // 0x000
-    s32 mCount;                            // 0x180
-};
-KSYS_CHECK_SIZE_NX150(ASEventList, 0x188);
 
 class ASList {
 public:
