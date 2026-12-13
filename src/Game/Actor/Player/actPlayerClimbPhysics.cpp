@@ -56,15 +56,11 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
     sead::Vector3f cast_dir = dir;
     shapeCastClimbCheckBodies(&cast_dir, mtx, dir);
 
-    const f32 cast_length = cast_dir.length();
     sead::Vector3f cast_dir_n = cast_dir;
-    if (cast_length > 0.0f)
-        cast_dir_n /= cast_length;
+    const f32 cast_length = cast_dir_n.normalize();
 
     sead::Vector3f dir_h{cast_dir.x, 0.0f, cast_dir.z};
-    const f32 horiz_length = sead::Mathf::sqrt(cast_dir.x * cast_dir.x + cast_dir.z * cast_dir.z);
-    if (horiz_length > 0.0f)
-        dir_h /= horiz_length;
+    dir_h.normalize();
 
     bool is_climb_state = false;
     if (mState == 3)
@@ -73,7 +69,7 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
     const sead::Vector3f neg_col2 = -mtx_col2;
     const sead::Vector3f base = mtx_trans + cast_dir;
 
-    int num_contacts = 0;
+    int contact_index = 0;
     int num_stored = 0;
     bool prefer_water = false;
 
@@ -95,14 +91,10 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
 
         if (i == 1) {
             disp = mtx_col2 + cast_dir_n;
-            const f32 len = disp.length();
-            if (len > 0.0f)
-                disp /= len;
+            disp.normalize();
         } else if (i == 3) {
             disp = mtx_col2 - cast_dir_n;
-            const f32 len = disp.length();
-            if (len > 0.0f)
-                disp /= len;
+            disp.normalize();
             scale = cast_length + scale;
         }
 
@@ -146,7 +138,7 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
 
             bool done = false;
             if (climbable) {
-                if (num_contacts > 0x2f) {
+                if (contact_index > 0x2f) {
                     done = true;
                 } else {
                     sead::Vector3f point_pos;
@@ -158,9 +150,8 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
                     bool accepted = true;
                     if (delta.dot(mtx_col2) < 0.0f) {
                         delta -= mtx_col1 * delta.dot(mtx_col1);
-                        const f32 len = delta.length();
+                        const f32 len = delta.normalize();
                         if (len > 0.0f) {
-                            delta /= len;
                             sead::Vector3f cross;
                             cross.setCross(delta, neg_col2);
                             const f32 angle =
@@ -183,7 +174,7 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
                         if ((material & 0xf8000) == 0x48000)
                             mFlags |= 0x8000000;
 
-                        auto& contact = sWallContacts[num_contacts];
+                        auto& contact = sWallContacts[contact_index];
                         contact.type = 2;
                         contact.position = point_pos;
                         contact.normal = -normal;
@@ -198,7 +189,6 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
                             wall_contacts[group].pushBack(&contact);
 
                         ++num_stored;
-                        ++num_contacts;
                     }
                 }
             }
@@ -211,6 +201,7 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
                 ++it;
             } while (it != end &&
                      it.getPoint()->flags.isOn(ksys::phys::ContactPoint::Flag::Invalid));
+            ++contact_index;
         }
     }
 
@@ -221,9 +212,7 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
 
         const sead::Vector3f start = mtx_trans + mtx_col1 * cSphereRadius;
         sead::Vector3f disp = mtx_col2 - cast_dir_n * 2.0f;
-        const f32 disp_len = disp.length();
-        if (disp_len > 0.0f)
-            disp /= disp_len;
+        disp.normalize();
 
         query.setStartAndDisplacementScaled(start, disp, cast_length * 2.0f + 2.0f + cSphereRadius);
 
@@ -238,7 +227,7 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
                     wall_code != ksys::phys::WallCode::LadderSide &&
                     wall_code != ksys::phys::WallCode::Slip &&
                     floor_code != ksys::phys::FloorCode::Slip) {
-                    auto& contact = sWallContacts[num_contacts];
+                    auto& contact = sWallContacts[contact_index];
                     query.getHitNormal(&contact.normal);
                     query.getHitPosition(&contact.position);
                     contact.type = 1;
@@ -272,13 +261,28 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
             has_contacts = true;
     }
 
-    sead::Vector3f avg_normal = sum_normal[0] + sum_normal[1] + sum_normal[2];
-    sead::Vector3f avg_position = sum_position[0] + sum_position[1] + sum_position[2];
-    if (num_stored > 1) {
-        const f32 normal_len = avg_normal.length();
-        if (normal_len > 0.0f)
-            avg_normal /= normal_len;
-        avg_position /= static_cast<f32>(num_stored);
+    // Combine the per-group sums: groups with more than one contact are averaged first.
+    sead::Vector3f avg_normal = sead::Vector3f::zero;
+    sead::Vector3f avg_position = sead::Vector3f::zero;
+    int num_groups = 0;
+    for (int i = 0; i < 3; ++i) {
+        if (wall_contacts[i].size() <= 0)
+            continue;
+
+        ++num_groups;
+        sead::Vector3f group_normal = sum_normal[i];
+        sead::Vector3f group_position = sum_position[i];
+        if (wall_contacts[i].size() != 1) {
+            group_normal.normalize();
+            group_position *= 1.0f / static_cast<f32>(wall_contacts[i].size());
+        }
+        avg_normal += group_normal;
+        avg_position += group_position;
+    }
+
+    if (num_groups > 1) {
+        avg_normal.normalize();
+        avg_position *= 1.0f / static_cast<f32>(num_groups);
     }
 
     sead::Vector3f pos = mtx_trans;
@@ -306,7 +310,6 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
                     const f32 factor = ksys::phys::System::instance()->get64();
                     mClimbPoint += mtx_col2 * (factor * speed * 0.8f);
                 }
-                accessor.~ActorLinkConstDataAccess();
             }
         }
 
@@ -335,7 +338,6 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
             ksys::act::ActorLinkConstDataAccess accessor;
             tag->acquireActor(&accessor);
             const bool acquired = accessor.linkAcquire(&mLink);
-            accessor.~ActorLinkConstDataAccess();
             if (acquired)
                 return climb_body;
         }
