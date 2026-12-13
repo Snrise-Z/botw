@@ -27,6 +27,8 @@ public:
     bool loadEvent();
     void unloadEvent();
 
+    bool isLoaded() const { return mFlow != nullptr; }
+
 private:
     BaseProcLinkForEvent mBase;  // 0x00
     EventFlow* mFlow;            // 0x1c0
