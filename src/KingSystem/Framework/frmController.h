@@ -2,87 +2,131 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadListImpl.h>
+#include <container/seadOffsetList.h>
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
 #include <thread/seadCriticalSection.h>
 
+#include "KingSystem/Framework/frmSeadController.h"
 #include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+}
 
 namespace ksys::frm {
 
-class SeadController;
+class ControllerRumbleAddon;
+class RumbleThread;
 
 class Controller : public sead::hostio::Node {
     SEAD_SINGLETON_DISPOSER(Controller)
 
 public:
+    struct InitArg {
+        void* _0;  // 0x00
+        s32 _8;    // 0x08
+        s32 _c;    // 0x0c
+        bool _10;  // 0x10
+    };
+
     Controller() = default;
     virtual ~Controller();
 
-    // Name comes from the function list; the purpose is not clear yet.
+    bool init(const InitArg& arg, sead::Heap* heap);
+    void calc();
+    void calc_();
+
+    /// Returns the state of the input tracker.
+    u32 getState() const;
+
+    /// Enables or disables the input flag identified by \a value.
     void __auto0(s64 value, bool enabled);
 
     void addSeadController(SeadController* controller);
     void removeSeadController(SeadController* controller);
 
 private:
-    // The component classes below are only modelled so that the default constructor of Controller
-    // (inlined into createInstance) is reproduced. Their own constructors live elsewhere.
-    class ComponentA {
+    // Tracks the state of the controllers that are connected to the game.
+    class Input {
     public:
-        ComponentA();
-        virtual ~ComponentA() = default;
+        Input();
+        virtual ~Input();
+
+        u32 getState() const { return mState; }
+
+        bool initialize(const InitArg& arg);
+        void calc(bool& flag);
 
     private:
-        u8 _8[0x58 - 8];
+        u8 _8;                // 0x08
+        u8 _9[3];             // 0x09
+        u32 mFlags;           // 0x0c
+        u32 mHold;            // 0x10
+        u32 mPointerFlags;    // 0x14
+        u32 _18;              // 0x18
+        u32 mState;           // 0x1c
+        u32 _20;              // 0x20
+        u32 _24;              // 0x24
+        u8 _28[0x58 - 0x28];  // 0x28
     };
 
-    class ComponentB {
+    // Holds the input flags toggled through setInputFlag().
+    class InputFlags {
     public:
-        ComponentB();
-        virtual ~ComponentB() = default;
+        InputFlags();
+        virtual ~InputFlags();
+
+        void setFlag(u32 bit, bool enabled);
+        void update();
 
     private:
-        u8 _8[0x10 - 8];
+        u32 mFlags = 0;  // 0x08
     };
 
-    class ComponentBase {
+    // Small polymorphic object owned by the controller. Purpose not known yet.
+    class ControllerState {
     public:
-        virtual ~ComponentBase() = default;
+        ControllerState() = default;
+        virtual ~ControllerState() = default;
 
     private:
-        u32 _8 = 0;
+        u32 _8 = 0;  // 0x08
     };
 
-    class ComponentC : public ComponentBase, public sead::ListImpl {
+    // Small polymorphic object allocated on the heap; destroyed by ~Controller().
+    class Listener {
     public:
-        ComponentC() = default;
-        ~ComponentC() override = default;
+        Listener() = default;
+        virtual ~Listener();
 
     private:
-        u32 _24 = 0xffffffff;  // 0x24
+        // No data members.
     };
 
-    void* _28 = nullptr;        // 0x28
-    u32 _30 = 0;                // 0x30
-    ComponentA mComponentA;     // 0x38
-    ComponentB mComponentB;     // 0x90
-    ComponentC mComponentC;     // 0xa0
-    sead::CriticalSection mCS;  // 0xc8
-    void* _108 = nullptr;       // 0x108
-    void* _110 = nullptr;       // 0x110
-    f32 _118 = 150.0f;          // 0x118
-    f32 _11c = 15.0f;           // 0x11c
-    f32 _120 = 270.0f;          // 0x120
-    u32 _124 = 0;               // 0x124
-    f32 _128 = 31.0f;           // 0x128
-    u32 _12c = 2;               // 0x12c
-    u16 _130 = 0;               // 0x130
-    u8 _132 = 0;                // 0x132
-    u8 _133 = 1;                // 0x133
-    u8 _134 = 1;                // 0x134
-    u8 _135 = 1;                // 0x135
-    u32 _138 = 0;               // 0x138
+    Listener* _28 = nullptr;                            // 0x28
+    u32 _30 = 0;                                        // 0x30
+    Input mInput;                                       // 0x38
+    InputFlags mInputFlags;                             // 0x90
+    ControllerState mState;                             // 0xa0
+    sead::OffsetList<SeadController> mSeadControllers;  // 0xb0
+    sead::CriticalSection mCS;                          // 0xc8
+    RumbleThread* mRumbleThread = nullptr;              // 0x108
+    u32 _110 = 0;                                       // 0x110
+    u32 _114 = 0;                                       // 0x114
+    f32 _118 = 150.0f;                                  // 0x118
+    f32 _11c = 15.0f;                                   // 0x11c
+    f32 _120 = 270.0f;                                  // 0x120
+    f32 _124 = 0;                                       // 0x124
+    f32 _128 = 31.0f;                                   // 0x128
+    u32 _12c = 2;                                       // 0x12c
+    u8 _130 = 0;                                        // 0x130
+    u8 _131 = 0;                                        // 0x131
+    u8 _132 = 0;                                        // 0x132
+    u8 _133 = 1;                                        // 0x133
+    u8 _134 = 1;                                        // 0x134
+    u8 _135 = 1;                                        // 0x135
+    u32 _138 = 0;                                       // 0x138
 };
 KSYS_CHECK_SIZE_NX150(Controller, 0x140);
 

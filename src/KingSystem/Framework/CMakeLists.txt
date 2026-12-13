@@ -15,6 +15,7 @@ target_sources(uking PRIVATE
   frmCalcView1Job.h
   frmCharacterControllerJob.cpp
   frmCharacterControllerJob.h
+  frmController.cpp
   frmController.h
   frmControllerRumbleAddon.cpp
   frmControllerRumbleAddon.h
@@ -43,6 +44,7 @@ target_sources(uking PRIVATE
   frmPushPreCalcJob.h
   frmRootTaskParam.cpp
   frmRootTaskParam.h
+  frmRumbleThread.h
   frmSeadController.cpp
   frmSeadController.h
   frmSplitterJob.cpp

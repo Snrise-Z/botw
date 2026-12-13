@@ -59,6 +59,13 @@ struct SoundMgr {
 public:
     void calc();
 
+    /// Suspends or resumes the sound for the controller connection dialog.
+    void setControllerDialogMode(s32 mode, bool suspended);
+    /// Saves the current sound state before showing the controller connection dialog.
+    s64 saveStateForControllerDialog();
+    /// Restores the sound state saved by saveStateForControllerDialog().
+    void restoreStateForControllerDialog(s64 state);
+
     /// Returns the sound effects manager, stored at offset 0x50.
     FxMgr* getFxMgr() const { return mFxMgr; }
 

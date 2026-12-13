@@ -1,5 +1,6 @@
 #pragma once
 
+#include <container/seadListImpl.h>
 #include <container/seadTreeNode.h>
 #include <controller/seadController.h>
 #include <prim/seadRuntimeTypeInfo.h>
@@ -16,6 +17,10 @@ public:
     ~SeadController() override;
 
     void calcImpl_() override;
+
+    void clearUpdateFlag_();
+
+    static s32 getListNodeOffset() { return offsetof(SeadController, mListNode); }
 
     static SeadController* getInstance();
     static void setInstance(SeadController* instance);
@@ -35,8 +40,7 @@ private:
         u32 _10 = 0;
     };
 
-    u64 _178 = 0;
-    u64 _180 = 0;
+    sead::ListNode mListNode;  // 0x178
     u32 mFlags = 0;
     u32 _18c = 0xffffffff;
     u32 _190 = 0xffffffff;
