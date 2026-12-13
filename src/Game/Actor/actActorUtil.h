@@ -12,6 +12,10 @@ class ActorLinkConstDataAccess;
 class BaseProcLink;
 }  // namespace ksys::act
 
+namespace uking::ai {
+class MessageSenderPreyDead;
+}  // namespace uking::ai
+
 namespace ksys::phys {
 class NavMeshCharacter;
 class SystemGroupHandler;
@@ -168,6 +172,17 @@ void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
 /// @return the vector at offset 0x418 of the actor acquired by @a accessor, or
 /// `sead::Vector3f::ones` if the accessor does not hold an actor.
 sead::Vector3f& getField418(ksys::act::ActorLinkConstDataAccess* accessor);
+
+struct TargetInfo;
+
+/// Stores @a link (and optionally the position/rotation) as @a target's current target info.
+void setTargetInfoMaybe(TargetInfo* target, ksys::act::BaseProcLink* link,
+                        const sead::Vector3f* position, const sead::Vector3f* rotation);
+
+/// Sends the prey-dead message to all prey in range of @a actor.
+void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
+                            uking::ai::MessageSenderPreyDead* sender, const sead::Vector3f* pos,
+                            s32 type);
 
 /// Damps the linear velocity of @a cc by @a ratio.
 void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, f32 ratio);
