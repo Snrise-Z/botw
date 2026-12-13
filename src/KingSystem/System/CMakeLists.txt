@@ -24,11 +24,13 @@ target_sources(uking PRIVATE
     UI/euiControlBase.h
     UI/euiDrawInfoEx.h
     UI/euiLayoutEx.h
+    UI/euiMessageMgr.cpp
     UI/euiMessageMgr.h
     UI/euiMessageSet.h
     UI/euiMessageString.h
     UI/euiMultiArcResourceAccessor.h
     UI/euiPartsEx.h
+    UI/euiSharcArchive.h
     UI/euiTagProcessor.h
     UI/euiUIController.h
     UI/nnFontTagProcessorBase.h
