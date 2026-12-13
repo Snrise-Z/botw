@@ -2,8 +2,11 @@
 
 namespace uking::action {
 
+// NON_MATCHING: the address of the first VFRValue member is computed earlier and kept across the
+// other member initialisers, so the stack frame is one slot larger; the constructors that are
+// called and their order are identical.
 BattleCloseLevelFlyMoveBase::BattleCloseLevelFlyMoveBase(const InitArg& arg)
-    : ksys::act::ai::Action(arg) {}
+    : ksys::act::ai::Action(arg), mFlyHeightMinChecker(this) {}
 
 BattleCloseLevelFlyMoveBase::~BattleCloseLevelFlyMoveBase() = default;
 

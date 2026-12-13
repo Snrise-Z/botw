@@ -23,8 +23,8 @@ class InfoData {
 public:
     struct ModelInfo {
         sead::Vector3f baseScale;
-        sead::Color4f addColor;
-        sead::Color4f mulColor;
+        sead::Color4f addColor{0.0f, 0.0f, 0.0f, 1.0f};
+        sead::Color4f mulColor{0.0f, 0.0f, 0.0f, 1.0f};
         const char* bfres;
         const char* mainModel;
     };

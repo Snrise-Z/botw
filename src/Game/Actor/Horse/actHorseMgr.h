@@ -4,6 +4,7 @@
 #include <container/seadSafeArray.h>
 #include <heap/seadDisposer.h>
 #include <math/seadMatrix.h>
+#include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
@@ -24,6 +25,7 @@ namespace ksys::act {
 class Actor;
 class ActorLinkConstDataAccess;
 class InfoData;
+class InstParamPack;
 }  // namespace ksys::act
 
 namespace uking::act {
@@ -62,6 +64,21 @@ public:
     /// the index of that horse, or -1 if there is no owned horse.
     s32 getOwnedHorseRiddenAnimalType(s32* animal_type);
 
+    /// Deletes the horse the player currently owns, if any.
+    void deleteActiveHorse();
+
+    /// Spawns the registered horse with the given index at @a pos and makes it the active horse.
+    void spawnRegisteredHorse(sead::Heap* heap, s32 index, const sead::Vector3f& pos,
+                              ksys::act::BaseProc* actor, bool flag);
+
+    /// Fills @a params with the creation parameters of the currently owned horse and returns its
+    /// actor name, or nullptr if there is no valid owned horse.
+    const char* getActiveHorseCreateParams(ksys::act::InstParamPack& params);
+    /// Returns the reins model name of the currently owned horse, or nullptr.
+    const char* getActiveHorseReinsName();
+    /// Returns the saddle model name of the currently owned horse, or nullptr.
+    const char* getActiveHorseSaddleName();
+
     /// Returns whether a registered horse (or a dead one, depending on @a use_game_data) has the
     /// given ridden animal type.
     bool hasRegisteredHorseOfRiddenAnimalType(s32 animal_type, bool use_game_data);
@@ -97,6 +114,12 @@ private:
     bool readHorseEntry(HorseEntry* entry, s32 index) const;
     bool readHorseEntryFromParam(HorseEntry* entry, s32 index) const;
     void writeHorseEntry(const HorseEntry* entry, s32 index) const;
+    void writeDeadHorseEntry(const HorseEntry* entry, s32 index) const;
+    void removeDeadHorseEntry(s32 index);
+
+    /// Returns the index of the registered horse with the highest familiarity (ties broken by the
+    /// horse gear's top charge number) and writes it to @a out_index.
+    bool findBestRegisteredHorseIndex(sead::SafeArray<HorseEntry, 5>& entries, s32* out_index);
 
     /// Registers a horse from the accessed actor and returns whether registration succeeded.
     bool registerHorse(const ksys::act::ActorLinkConstDataAccess& accessor,
