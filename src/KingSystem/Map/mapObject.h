@@ -176,6 +176,11 @@ public:
     bool shouldSkipSpawn() const;
     bool shouldSkipSpawn_(bool x) const;
 
+    bool getForSaleLink() const;
+    bool shouldSpawn();
+    bool x_13(const sead::Vector3f& position, bool* out, void* arg);
+    f32 x_21() const;
+
     bool checkRevivalMaybe(bool x) const;
     void clearLinks(ObjectLinkArray* links);
 
@@ -185,6 +190,7 @@ public:
     Object* findSrcLODLinkObject() const;
 
     const auto& getFlags0() const { return mFlags0; }
+    auto& getFlags0() { return mFlags0; }
     void setFlags0(Flag0 bit) { mFlags0.set(bit); }
     void resetFlags0(Flag0 bit) { mFlags0.reset(bit); }
     const auto& getFlags() const { return mFlags; }
@@ -206,6 +212,7 @@ public:
     u8 getNumLinksPointingToMe() const { return mNumLinksPointingToMe; }
 
     const MubinIter& getMubinIter() const { return mMubinIter; }
+    MubinIter& getMubinIter() { return mMubinIter; }
     act::BaseProc* getProc() const { return mProc; }
     ObjectLinkData* getLinkData() const { return mLinkData; }
 
