@@ -179,6 +179,14 @@ const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
 
 /// Writes the accessed actor's home matrix to `out`.
 void getHomeMtx(const ActorLinkConstDataAccess& accessor, sead::Matrix34f* out);
+
+/// Acquires the actor that holds the weapon accessed by `accessor` into `out`.
+/// Returns whether an actor could be acquired.
+bool acquireParentActor(ActorLinkConstDataAccess& accessor, ActorLinkConstDataAccess* out);
+
+/// Returns the chemical element index that corresponds to the rigid body named `name`,
+/// or -1 if there is none.
+s32 getChemicalElementIndex(const ActorLinkConstDataAccess& accessor, const sead::SafeString& name);
 }  // namespace acc
 
 }  // namespace ksys::act

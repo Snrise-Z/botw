@@ -15,6 +15,7 @@
 #include "KingSystem/Resource/resOffsetReadFileDevice.h"
 #include "KingSystem/Resource/resResourceMgrTask.h"
 #include "KingSystem/Resource/resSystem.h"
+#include "KingSystem/Resource/resUnitCallback.h"
 #include "KingSystem/Utils/Debug.h"
 
 namespace ksys::res {
@@ -835,6 +836,46 @@ bool ResourceUnit::destroyResource() {
     mEvent.resetSignal();
     mStatus = Status::_11;
     return true;
+}
+
+void clearCacheAndDeleteUnit(ResourceUnit* unit, TaskPostRunResult* result,
+                             const TaskPostRunContext& ctx) {
+    if (returnFalse())
+        stubbedLogFunction();
+
+    if (unit->getStatus() != ResourceUnit::Status::_5) {
+        ResourceUnit* p_unit = unit;
+        ResourceMgrTask::instance()->requestDeleteUnit(&p_unit);
+        result->setResult(false);
+        if (returnFalse())
+            stubbedLogFunction();
+        return;
+    }
+
+    bool success;
+    if (ctx.mCancelled) {
+        if (returnFalse())
+            stubbedLogFunction();
+        success = false;
+    } else {
+        {
+            ControlTaskRequest req;
+            req.mHasHandle = true;
+            req.mSynchronous = false;
+            req.mLaneId = u8(ResourceMgrTask::LaneId::_9);
+            req.mThread = ResourceMgrTask::instance()->getResourceMemoryThread();
+            req.mDelegate = &ResourceMgrTask::instance()->getUnitClearCacheFn().fn;
+            req.mUserData = unit;
+            req.mPostRunCallback = &ResourceMgrTask::instance()->getUnitClearCacheFn().cb;
+            req.mName = "ClearCache";
+            ctx.mTask->submitRequest(req);
+        }
+
+        if (returnFalse())
+            stubbedLogFunction();
+        success = true;
+    }
+    result->setResult(success);
 }
 
 }  // namespace ksys::res
