@@ -19,6 +19,7 @@ target_sources(uking PRIVATE
     actDropHandleList.h
     actDropMgr.cpp
     actDropMgr.h
+    actFarActorMerge.cpp
     actFarActorMerge.h
     actHorseOptions.h
     actLifeRecoverParams.h
