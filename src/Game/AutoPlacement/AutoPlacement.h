@@ -23,20 +23,27 @@ struct AutoPlacementFlowRes;
 class PlacementThing;
 
 struct PlacementGroup {
-    sead::SafeString a;
+    /// Name of the map unit this group spawns.
+    sead::SafeString mUnitName;
     u32 _10;
     u32 _14;
     u8 _18;
     u8 _19;
-    u8 _1a;
-    u8 _1b;
-    u8 _1c;
-    u8 _1d;
+    /// Number of actors to spawn from this group.
+    u8 mSpawnCount;
+    /// Number of actors in this group that are spawned holding a weapon.
+    u8 mEquipWeaponActorCount;
+    /// Placement type reported by the flow resource.
+    u8 mPlacementType;
+    /// Spawn locator type; 0xff if the group has no locator.
+    u8 mSpawnType;
     u8 _1e;
     u8 _1f{};
-    s16 _20;
+    /// Index into AutoPlacement::mObjectRefs, or -1 if unused.
+    s16 mObjectRefIndex;
     u16 _22{};
-    u8 _24;
+    /// Number of held actors that died before they could be released.
+    u8 mNumDead;
     u8 _25{};
     void* _28;
     void* _30;
@@ -47,8 +54,10 @@ struct PlacementGroup {
     void* _58;
     void* _60;
     void* _68;
-    sead::SafeString b;
-    sead::Atomic<u32> _80{};
+    /// The "RideList" actor name associated with this group.
+    sead::SafeString mRideList;
+    /// Number of actors currently spawned from this group.
+    sead::Atomic<u32> mNumSpawned{};
 };
 KSYS_CHECK_SIZE_NX150(PlacementGroup, 0x88);
 
@@ -63,8 +72,8 @@ public:
         PlacementDone,
     };
 
-    explicit PlacementThing(bool set)
-        : mDelegate{this, &PlacementThing::sub_7100650C28}, _8944(set) {}
+    explicit PlacementThing(bool sweep_search)
+        : mDelegate{this, &PlacementThing::sub_7100650C28}, mbSweepSearch(sweep_search) {}
 
     bool invoke();
     bool stepGroundAndWaterRay();
@@ -77,7 +86,8 @@ private:
     friend class AutoPlacement;
 
     ksys::phys::RayCastForRequest* mRaycast{};
-    u8 _8880{};
+    /// Whether the raycast found a valid position.
+    u8 mbHit{};
     u8 mUnderwater{};
     u8 mHitTree{};
     u8 mHitAirWallHorse{};
@@ -90,8 +100,10 @@ private:
     sead::Delegate1<PlacementThing, ksys::phys::RigidBody*> mDelegate;
     sead::CriticalSection mCS{};
     State mState;
-    u8 _8944{};
-    s8 _8945{};
+    /// Whether to sweep raycasts in a circle instead of casting a single vertical ray.
+    u8 mbSweepSearch{};
+    /// Current step of the radial sweep (0..8).
+    s8 mSweepStep{};
 };
 
 struct ActorSpawnInfo {
@@ -100,9 +112,9 @@ struct ActorSpawnInfo {
 
         // exclusive
         TrunkOrGlowStoneLocator = 2,
-        _4 = 4,
+        CreateFromTrunkLocator = 4,
         TrunkLocatorRandom = 8,
-        _10 = 0x10,
+        CreateFromBranchLocator = 0x10,
         BranchLocatorRandom = 0x20,
         OnTreeLocator = 0x40,
         OnTreeLocatorRandom = 0x80,
@@ -114,11 +126,15 @@ struct ActorSpawnInfo {
 
     sead::SafeString name{};
     AutoPlacementFlowRes* flow;
-    u8 _18;
-    u8 _19;
+    /// Maximum number of actors to spawn for this entry.
+    u8 mMaxSpawns;
+    /// Number of actors already spawned for this entry.
+    u8 mNumSpawned;
     sead::TypedBitFlag<SpawnLocation> spawn_location{};
-    u16 _1c;
-    u16 _1e;
+    /// Maximum number of spawn attempts for this entry.
+    u16 mMaxAttempts;
+    /// Number of spawn attempts made so far.
+    u16 mNumAttempts;
 };
 
 class AutoPlacement {
@@ -158,29 +174,39 @@ private:
 
     s16 _0 = 0;
     s16 mGroupIdx = -1;
-    u8 _4 = 0xFF;
-    u8 _5 = 0xFF;
-    s16 _6 = 0;
-    u8 _8 = 0;
-    u8 _9 = 2;
+    /// Grid cell (x, y) this placement belongs to.
+    u8 mCellX = 0xFF;
+    u8 mCellY = 0xFF;
+    /// Number of frames to wait before stepping the spawn state again.
+    s16 mWaitFrames = 0;
+    /// Spawn setup state (0 = single entry, 1 = list built, 2 = done).
+    u8 mState = 0;
+    /// Whether the flow matched a spawn entry for the current group.
+    u8 mbEntryMatched = 2;
     sead::BitFlag<u8> mNearFlag{};
-    sead::BitFlag<u8> _b{};
+    /// Raycast result flags (bit 0: the raycast hit AirWallHorse).
+    sead::BitFlag<u8> mHitFlags{};
     u8 _c = 0;
-    u8 _d = 0;
+    /// Number of ActorSpawnInfo entries in mSpawnInfo.
+    u8 mNumSpawnInfo = 0;
     u8 _e = 0;
     u8 _f = 0;
     u8 _10 = 0;
-    s32 _14 = 0;
+    /// Identifier of the current placement; incremented on every reset.
+    s32 mPlacementId = 0;
     sead::Buffer<ActorSpawnInfo> mSpawnInfo;
     sead::CriticalSection mCS{};
     sead::SafeArray<PlacementGroup, 0x100> mGroups{};
-    sead::SafeString _8868{};
+    /// Name of the group currently being placed.
+    sead::SafeString mCurrentName{};
     PlacementThing mThing1{false};
     PlacementThing mThing2{false};
     PlacementThing mThing3{true};
-    void* mX;
+    /// Placement that is currently being stepped.
+    PlacementThing* mActiveThing;
     sead::Buffer<ObjectRef> mObjectRefs;
-    u32 _8b00 = 0;
+    /// Number of entries in mObjectRefs.
+    u32 mNumObjectRefs = 0;
 };
 KSYS_CHECK_SIZE_NX150(AutoPlacement, 0x8b08);
 
