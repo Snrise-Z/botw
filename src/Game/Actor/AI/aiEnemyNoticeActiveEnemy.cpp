@@ -46,8 +46,8 @@ void EnemyNoticeActiveEnemy::calc_() {
     if (!isCurrentChild("気づき")) {
         ksys::Timer::update(&mTimer, -1.0f);
         if (mTimer < 0.0f) {
-            getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_2000000);
-            getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+            getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAware);
+            getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
         }
     }
 

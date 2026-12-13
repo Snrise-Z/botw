@@ -37,8 +37,8 @@ void SiteBossSwordAfterImageMove::enter_(ksys::act::ai::InlineParamPack* params)
         return;
     }
 
-    getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_20);
-    getActor()->getXLink()->mFlags &= ~u32(ksys::xlink::ActorEffects::Flag::_80000);
+    getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::Invisible);
+    getActor()->getXLink()->mFlags &= ~u32(ksys::xlink::ActorEffects::Flag::EffectVisible);
 
     mTimer.reset(*mMoveFrame_s, -1.0f);
     getActor()->getMtx().getTranslation(mStartPos);
@@ -46,7 +46,7 @@ void SiteBossSwordAfterImageMove::enter_(ksys::act::ai::InlineParamPack* params)
 
 void SiteBossSwordAfterImageMove::leave_() {
     if (mIsFlagSet)
-        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_20);
+        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::Invisible);
 }
 
 void SiteBossSwordAfterImageMove::loadParams_() {

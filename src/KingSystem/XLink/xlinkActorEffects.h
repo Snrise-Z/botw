@@ -15,7 +15,7 @@ namespace ksys::xlink {
 class ActorEffects {
 public:
     enum class Flag {
-        _80000 = 1 << 19,
+        EffectVisible = 1 << 19,
     };
 
     void setSLinkAssetInfoReader(aal::IAssetInfoReadable* reader);

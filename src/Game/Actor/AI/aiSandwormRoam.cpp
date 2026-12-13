@@ -38,8 +38,8 @@ void SandwormRoam::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Ai::enter_(params);
 
     auto& flags2 = getActor()->getActorFlags2();
-    flags2.reset(ksys::act::Actor::ActorFlag2::_2000000);
-    flags2.reset(ksys::act::Actor::ActorFlag2::_1000000);
+    flags2.reset(ksys::act::Actor::ActorFlag2::IsAware);
+    flags2.reset(ksys::act::Actor::ActorFlag2::IsAlert);
 
     resetJumpTimer();
 
