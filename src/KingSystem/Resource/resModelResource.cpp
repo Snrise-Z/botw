@@ -3,6 +3,13 @@
 
 namespace ksys::res {
 
+ModelResource::ModelResource() {
+    mX138.initOffset(8);
+    mX150.initOffset(8);
+}
+
+ModelResource::~ModelResource() = default;
+
 /// Whether models should use the second texture archive layout.
 static bool sUseTex2 = true;
 

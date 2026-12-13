@@ -50,6 +50,7 @@ target_sources(uking PRIVATE
   uiPickUpWinMaterial.h
   uiPictureLoader.cpp
   uiPictureLoader.h
+  uiPictureResource.h
   uiScreenAppMap.h
   uiScreenEx.h
   uiScreenFactory.h
