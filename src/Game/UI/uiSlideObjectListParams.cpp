@@ -1,0 +1,118 @@
+#include "Game/UI/uiSlideObjectListParams.h"
+
+#include <cfloat>
+
+namespace uking::ui {
+
+// Sentinel size applied to mPartsSize while it has not been configured yet.
+static sead::Vector2f sInvalidPartsSize(FLT_MAX, FLT_MAX);
+
+// NON_MATCHING: identical values and copy order; clang picks different callee-saved registers and
+// merges adjacent scalar stores into wider ones differently than the original. The original also
+// loads the default FLT_MAX / zero sentinels from a shared global vector object, while the
+// equivalent scalar assignments here are materialised without that load.
+SlideObjectListParams::SlideObjectListParams()
+    : mIconFrame(0), _270(0), mItemCount(-1), _278(-1), _27c(-1), mPartsSize(sInvalidPartsSize),
+      _288(0.0f), _28c(0.0f), _290(0.0f), _294(0.0f), _298(0.0f), _29c(0.0f), _2a0(false),
+      _2a1(false), _2a2(false), _2a3(false), _2a4(false), _2a5(false), _2a8(0) {
+    mName.clear();
+    mStr1.clear();
+    mStr2.clear();
+    mStr3.format("N_PartsSize_00");
+    mStr4.clear();
+    mStr5.clear();
+    mStr6.clear();
+
+    mIconFrame = 0;
+    _270 = 3;
+    mItemCount = 0;
+    _278 = 1;
+    _27c = 1;
+
+    mPartsSize = sInvalidPartsSize;
+
+    _288 = 0.0f;
+    _28c = 0.0f;
+    _290 = 0.0f;
+    _294 = 0.0f;
+    _298 = 0.0f;
+    _29c = 0.0f;
+
+    _2a0 = false;
+    _2a1 = false;
+    _2a2 = true;
+    _2a3 = true;
+    _2a4 = false;
+    _2a5 = true;
+
+    _2a8 = 0;
+}
+
+// NON_MATCHING: same field resets as the constructor; only register allocation and the width of the
+// merged scalar stores (and loading the FLT_MAX sentinel from a global instead of inline) differ.
+SlideObjectListParams::~SlideObjectListParams() {
+    mIconFrame = 0;
+    _270 = 0;
+    mItemCount = -1;
+    _278 = -1;
+    _27c = -1;
+
+    mPartsSize = sInvalidPartsSize;
+
+    _288 = 0.0f;
+    _28c = 0.0f;
+    _290 = 0.0f;
+    _294 = 0.0f;
+    _298 = 0.0f;
+    _29c = 0.0f;
+
+    _2a0 = false;
+    _2a1 = false;
+    _2a2 = false;
+    _2a3 = false;
+    _2a4 = false;
+    _2a5 = false;
+
+    _2a8 = 0;
+
+    mName.clear();
+    mStr1.clear();
+    mStr2.clear();
+    mStr3.clear();
+    mStr4.clear();
+    mStr5.clear();
+    mStr6.clear();
+}
+
+// NON_MATCHING: every field is copied faithfully; clang emits the two-component mPartsSize copy as
+// separate word-sized accesses instead of the original's single wide access.
+void SlideObjectListParams::copy(const SlideObjectListParams& other) {
+    mName = other.mName;
+    mStr1 = other.mStr1;
+    mStr2 = other.mStr2;
+    mStr3 = other.mStr3;
+    mStr4 = other.mStr4;
+    mStr5 = other.mStr5;
+    mIconFrame = other.mIconFrame;
+    mStr6 = other.mStr6;
+    _270 = other._270;
+    mItemCount = other.mItemCount;
+    _278 = other._278;
+    _27c = other._27c;
+    mPartsSize = other.mPartsSize;
+    _288 = other._288;
+    _28c = other._28c;
+    _290 = other._290;
+    _294 = other._294;
+    _298 = other._298;
+    _29c = other._29c;
+    _2a0 = other._2a0;
+    _2a1 = other._2a1;
+    _2a2 = other._2a2;
+    _2a3 = other._2a3;
+    _2a4 = other._2a4;
+    _2a5 = other._2a5;
+    _2a8 = other._2a8;
+}
+
+}  // namespace uking::ui

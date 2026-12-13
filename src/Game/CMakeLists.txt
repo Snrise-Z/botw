@@ -11,6 +11,8 @@ add_subdirectory(Sound)
 add_subdirectory(UI)
 
 target_sources(uking PRIVATE
+  DebugLayer.cpp
+  DebugLayer.h
   EventMgrMiniGame.h
   gameItemUtils.cpp
   gameItemUtils.h

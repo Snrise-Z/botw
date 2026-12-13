@@ -2,17 +2,17 @@
 
 #include <heap/seadDisposer.h>
 
-#include "KingSystem/Utils/Types.h"
-
 namespace uking {
 
-/// Manages the Stasis rune's frozen objects. Only the singleton machinery is decompiled so far.
+/// Manages the objects affected by the stasis rune.
 class StasisMgr {
     SEAD_SINGLETON_DISPOSER(StasisMgr)
-    StasisMgr() = default;
 
 public:
     virtual ~StasisMgr();
+
+    /// @return the remaining stasis cooldown as a ratio in [0, 1].
+    f32 getCooldownRatio();
 };
 
 }  // namespace uking

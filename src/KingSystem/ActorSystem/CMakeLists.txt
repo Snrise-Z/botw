@@ -47,6 +47,7 @@ target_sources(uking PRIVATE
     actWeaponGlobalSub.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
+    AS/asPoseBuffer.h
     AS/asElement.h
     AS/asIntSelector.cpp
     AS/asIntSelector.h
@@ -83,6 +84,7 @@ target_sources(uking PRIVATE
     Awareness/actAwarenessWorrySensorParam.h
     Awareness/actIsActorAwarenessSourceFilter.cpp
     Awareness/actIsActorAwarenessSourceFilter.h
+    behaviorShowConstStringBoard.h
     Profiles/actOptionalWeapon.cpp
     Profiles/actOptionalWeapon.h
     Profiles/actRopeBase.cpp
@@ -107,6 +109,7 @@ target_sources(uking PRIVATE
     actActorParam.h
     actActorParamMgr.cpp
     actActorParamMgr.h
+    actActorParts.h
     actActorSystem.cpp
     actActorSystem.h
     actActorTemplate.cpp
