@@ -2,6 +2,9 @@ target_sources(uking PRIVATE
     actFarActorMerge.h
     actHorseOptions.h
     actLODMgr.h
+    actPlayerArmors.cpp
+    actPlayerArmors.h
+    actPlayerArmorsBase.h
     actPlayerLink.h
     actPreActorPool.cpp
     actPreActorPool.h
