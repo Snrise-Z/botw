@@ -1,7 +1,9 @@
 #pragma once
 
 #include "Game/Actor/Action/actionPlayASForAnimalUnit.h"
+#include "Game/Actor/actMessageSenderEnemyNotice.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -27,6 +29,11 @@ protected:
     const float* mNoiseLevel_s{};
     // static_param at offset 0x78
     const bool* mUseNoise_s{};
+    // 0x80
+    uking::act::MessageSenderEnemyNotice mMessageSender;
+    // 0xd8
+    ksys::Timer mAlertTimer{0.0f, 0.0f, 0.0f};
 };
+KSYS_CHECK_SIZE_NX150(AlertNearbyEnemies, 0xe8);
 
 }  // namespace uking::action

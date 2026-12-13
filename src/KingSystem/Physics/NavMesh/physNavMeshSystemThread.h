@@ -16,10 +16,13 @@ public:
 
     void sendStepMessage(f32 dt);
 
+protected:
+    void calc_(sead::MessageQueue::Element msg) override;
+
 private:
-    HavokAI* mHavokAI;     // 0x100
-    f32 mStepTime = 0.0f;  // 0x108
-    bool mPaused = false;  // 0x10c
+    HavokAI* mHavokAI;  // 0x100
+    f32 mStepTime;      // 0x108
+    bool mPaused;       // 0x10c
 };
 KSYS_CHECK_SIZE_NX150(NavMeshSystemThread, 0x110);
 
