@@ -25,6 +25,7 @@ target_sources(uking PRIVATE
     UI/euiMessageMgr.h
     UI/euiMessageSet.h
     UI/euiMessageString.h
+    UI/euiMultiArcResourceAccessor.h
     UI/euiPartsEx.h
     UI/euiTagProcessor.h
     UI/euiUIController.h

@@ -20,6 +20,7 @@ public:
 
     void doInitialize_(sead::Heap* heap) override;
     void registerController_() override;
+    eui::MultiArcResourceAccessor* doCreateResourceAccessor_(sead::Heap* heap) override;
     TagProcessor* doCreateTagProcessor_(sead::Heap* heap) override;
     f32 getAnimationStep_() const override;
     const sead::PtrArray<xlink2::UserInstanceSLink>*
