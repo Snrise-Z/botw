@@ -93,6 +93,7 @@ class BoneHandleBase;
 class Chemical;
 class ImpulseBaseProcLink;
 class IDamageManager;
+class LodState;
 class ModelBindInfo;
 class PlayerArmors;
 class Schedule;
@@ -200,6 +201,8 @@ public:
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
+    /// An unknown pointer that, when set, inhibits the actor's AI.
+    void* getUnk1a0() const { return _1a0; }
     phys::RagdollInstance* getPhysicsField70() const;
 
     /// Adds the bone handle to this actor's list of bound bone handles.
@@ -393,8 +396,8 @@ public:
 
     xlink::ActorEffects* getXLink() const { return mXLink; }
 
-    /// The object created by Actor::makeField598. Its type is not decompiled yet.
-    void* getField598() const { return _598; }
+    /// The actor's LOD state, or null if the actor has no LOD state.
+    LodState* getLodState() const { return mLodState; }
 
     void emitBasicSigOn();
     void emitBasicSigOff();
@@ -530,7 +533,7 @@ protected:
     /* 0x570 */ ActorParam* mActorParam = nullptr;
     /* 0x578 */ phys::InstanceSet* mPhysics = nullptr;
     /* 0x580 */ PhysicsConstraints mConstraints;
-    /* 0x598 */ void* _598 = nullptr;
+    /* 0x598 */ LodState* mLodState = nullptr;
     /* 0x5a0 */ BoneControl* mBoneControl = nullptr;
     /* 0x5a8 */ phys::StaticCompoundRigidBodyGroup* mFieldBodyGroup = nullptr;
     /* 0x5b0 */ void* _5b0 = nullptr;

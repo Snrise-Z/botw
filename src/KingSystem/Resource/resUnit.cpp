@@ -641,7 +641,7 @@ u32 ResourceUnit::readFilePathInternalAndGetBufSize(sead::SafeStringBase<char>& 
     arg.flag4_try_decomp = flag4_try_decomp;
     arg.flag2 = flag2;
 
-    ResourceMgrTask::instance()->getHeapSizeForResLoad(&info, arg);
+    ResourceMgrTask::instance()->getHeapSizeForResLoad(&info, &arg);
     mInfoAllocSize = info.alloc_size;
 
     if (info.buffer_size != 0) {

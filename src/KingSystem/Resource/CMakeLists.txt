@@ -90,6 +90,7 @@ target_sources(uking PRIVATE
   resCacheCriticalSection.h
   resCompactedHeap.cpp
   resCompactedHeap.h
+  resCompactionMgr.h
   resControlTask.cpp
   resControlTask.h
   resCounter.cpp
@@ -103,6 +104,8 @@ target_sources(uking PRIVATE
   resHandle.h
   resInfoContainer.cpp
   resInfoContainer.h
+  resInitResourceReload.cpp
+  resInitResourceReload.h
   resLoadRequest.h
   resMemoryTask.cpp
   resMemoryTask.h
@@ -110,7 +113,9 @@ target_sources(uking PRIVATE
   resModelResource.h
   resModelResourceDivide.cpp
   resModelResourceDivide.h
+  resModelResourceEntryPool.cpp
   resModelResourceEntryPool.h
+  resModelResourceTextureCache.cpp
   resModelResourceTextureCache.h
   resModelTextureBinding.cpp
   resModelTextureBinding.h
@@ -135,10 +140,13 @@ target_sources(uking PRIVATE
   resTextureHandle.h
   resTextureHandleList.cpp
   resTextureHandleList.h
+  resTextureHandleListener.cpp
+  resTextureHandleListener.h
   resTextureHandleMgr.cpp
   resTextureHandleMgr.h
   resTextureHandleMgrTask.h
   resTextureHandleMgrTaskData.h
+  resTextureHandleSet.h
   resTextureResource.cpp
   resTextureResource.h
   resUnit.cpp

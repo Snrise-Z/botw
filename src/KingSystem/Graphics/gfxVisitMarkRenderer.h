@@ -4,6 +4,7 @@
 #include <common/aglGPUMemBlock.h>
 #include <common/aglShaderProgram.h>
 #include <common/aglShaderProgramArchive.h>
+#include <gfx/seadGraphicsContext.h>
 #include <gfx/seadProjection.h>
 #include <gfx/seadViewport.h>
 #include <heap/seadDisposer.h>
@@ -13,7 +14,6 @@
 #include "KingSystem/Graphics/aglIndexStreamBlock.h"
 #include "KingSystem/Graphics/aglVertexAttribute.h"
 #include "KingSystem/Graphics/aglVertexBuffer.h"
-#include "KingSystem/Graphics/seadGraphicsContext.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
