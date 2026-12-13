@@ -127,6 +127,7 @@ public:
     };
 
     enum class ActorFlag {
+        _5 = 0x5,
         _a = 0xa,
         _18 = 0x18,
         _25 = 0x25,
@@ -238,6 +239,12 @@ public:
     bool isAlive() const;
     void setFlag(ActorFlag flag);
     void setFlag(ActorFlag flag, bool on);
+
+    /// Binds `info` to this actor, unless binding has already been locked with ActorFlag::_5.
+    void setModelBindInfo(ModelBindInfo* info);
+    /// Clears the model bind info, unless binding has already been locked with ActorFlag::_5.
+    void clearModelBindInfo(ModelBindInfo* info);
+
     bool deleteEx(DeleteType type, DeleteReason reason, bool* ok = nullptr);
 
     /// Requests that the actor linked to `accessor` through one of this actor's "Recreate" links
