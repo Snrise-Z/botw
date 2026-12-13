@@ -20,7 +20,7 @@ Balloon::~Balloon() {
     if (mRopeLink.hasProc()) {
         ksys::act::ActorLinkConstDataAccess accessor;
         if (ksys::act::acquireActor(&mRopeLink, &accessor))
-            accessor.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+            accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
     }
 
     mRopeActor = nullptr;
@@ -66,7 +66,7 @@ bool Balloon::createRopeActor() {
         return true;
     }
 
-    actor->deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+    actor->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
     return false;
 }
 

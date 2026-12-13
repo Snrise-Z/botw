@@ -115,8 +115,8 @@ s32 E3Mgr::get2C() const {
 void E3Mgr::loadBuildTimeStubbed() {
     ksys::res::LoadRequest req;
 
-    req._21 = true;
-    req._22 = true;
+    req.mIsBootUpResource = true;
+    req.mIsOnDemandLoad = true;
     req.mLoadCompressed = true;
     req.mRequester = "E3Mgr";
     req.mPath = "System/BuildTime.txt";

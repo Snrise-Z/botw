@@ -384,7 +384,7 @@ bool PlacementMap::loadDynamicMap() {
 
     res::LoadRequest arg;
     arg.mRequester = "PlacementMap";
-    arg._22 = 1;
+    arg.mIsOnDemandLoad = 1;
 
     sead::FixedSafeString<128> path;
 
@@ -473,7 +473,7 @@ bool PlacementMap::loadStaticCompound(int hksc_idx, bool auto_gen_mu, bool req_a
 
     arg.mRequester = "PlacementMgr";
     arg._8 = req_arg_8;
-    arg._22 = 1;
+    arg.mIsOnDemandLoad = 1;
 
     const auto lock = sead::makeScopedLock(mCs);
 
@@ -550,7 +550,7 @@ void PlacementMap::doLoadStaticMap_(bool load) {
     arg.mRequester = "PlacementMap";
     if (mDistanceToCurrentMapUnit >= 1)
         arg.mLaneId = 0;
-    arg._22 = 1;
+    arg.mIsOnDemandLoad = 1;
     arg._8 = 1;
 
     sead::FixedSafeString<128> path;

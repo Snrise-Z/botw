@@ -77,7 +77,7 @@ bool Awareness::loadSystemData() {
     res::Handle handle;
     res::LoadRequest req;
     req.mRequester = "AwarenessSystemData";
-    req._26 = false;
+    req.mDeferUnload = false;
 
     {
         const auto* res = sead::DynamicCast<sead::DirectResource>(
