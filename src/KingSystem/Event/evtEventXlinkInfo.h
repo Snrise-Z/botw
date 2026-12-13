@@ -18,6 +18,10 @@ namespace al {
 class ByamlIter;
 }
 
+namespace ksys::xlink {
+class ActorEffects;
+}
+
 namespace ksys::evt {
 
 /// Holds the ELink and SLink user instances and their resources for an event.
@@ -35,6 +39,9 @@ public:
 
     void init(bool flag, const al::ByamlIter* byaml, sead::Heap* heap, res::Handle* pack);
     bool finishLoad(bool check_only);
+
+    /// Acquires the XLink effects of the event's process, or returns nullptr if there is none.
+    xlink::ActorEffects* getXLink() const;
 
 private:
     bool createProc();

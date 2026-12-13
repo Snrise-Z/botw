@@ -42,4 +42,7 @@ public:
     /* 0x4a */ u8 mField4a = 0;
 };
 
+/// @return the attack sensor of @a actor, or nullptr if it does not have one.
+AtkSensor* getActorAttackSensor(ksys::act::Actor* actor);
+
 }  // namespace uking::act
