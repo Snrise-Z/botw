@@ -2,7 +2,10 @@ add_subdirectory(AI)
 add_subdirectory(Action)
 
 target_sources(uking PRIVATE
-  actCameraAccessor.cpp
+  actCameraUtil.h
   ICamera.h
+  actCamera.h
+  actCameraAccessor.cpp
   actCameraAccessor.h
+  actCameraSnapshotState.h
 )

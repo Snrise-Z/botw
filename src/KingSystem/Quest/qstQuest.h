@@ -26,13 +26,19 @@ public:
     void setField31();
     ActorData* sub_7100FDA5F8(int idx);
 
+    void x_0();
     bool x_1() const;
+    void x_2();
     void x_3();
+    bool x_4();
+    bool x_5(s32 idx, bool check_events, bool allow_forward, bool force_run_telop);
     bool x_7() const;
     bool x_8(act::Actor* actor);
     void x_9(act::Actor* actor);
-    void x_10(const sead::SafeString& s);
+    bool x_10(sead::BufferedSafeString* out);
     const char* x_11();
+    void formatMessageFileName(sead::BufferedSafeString* out) const;
+    void formatQLNameKey(sead::BufferedSafeString* out) const;
 
     u32 _8 = 0;
     u32 _c = 0;
@@ -58,7 +64,8 @@ public:
     sead::Heap* mHeap;
     al::ByamlIter* mDataIter = nullptr;
     u32 mAocVersionFlags = 0;
-    u16 _dc = 0;
+    u8 _dc = 0;
+    u8 _dd = 0;
     u8 mHasTerminalStep = 0;
     u8 _df = 0;
     u8 _e0 = 0;
