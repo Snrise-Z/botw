@@ -2,7 +2,7 @@ add_subdirectory(AI)
 add_subdirectory(Action)
 
 target_sources(uking PRIVATE
-  actArmorBase.h
+  actArmorEffect.h
   actPlayerBase.cpp
   actPlayerBase.h
   actIPlayer.h

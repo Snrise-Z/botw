@@ -44,7 +44,7 @@ private:
     // 0x128
     Actor* mActor = nullptr;
     // 0x130
-    bool _130;
+    bool mIsUiPlayer;
     // 0x131
     u8 _131 = 0;
     // 0x132

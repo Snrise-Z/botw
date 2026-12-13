@@ -1,12 +1,10 @@
 #include "KingSystem/ActorSystem/actPlayerArmors.h"
-#include "Game/Actor/Player/actArmorBase.h"
+#include "Game/Actor/Player/actArmorEffect.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 
 namespace ksys::act {
 
-PlayerArmorsBase::~PlayerArmorsBase() = default;
-
-PlayerArmors::PlayerArmors(bool is_ui_player) : mTransceiver(*this), _130(is_ui_player) {}
+PlayerArmors::PlayerArmors(bool is_ui_player) : mTransceiver(*this), mIsUiPlayer(is_ui_player) {}
 
 PlayerArmors::~PlayerArmors() {
     reset();
