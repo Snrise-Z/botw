@@ -1,8 +1,11 @@
 #include "Game/Actor/Action/actionHorseRideTurnCommand.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
-HorseRideTurnCommand::HorseRideTurnCommand(const InitArg& arg) : HorseRideCommand(arg) {}
+HorseRideTurnCommand::HorseRideTurnCommand(const InitArg& arg)
+    : HorseRideCommand(arg), mSender(*mActor) {}
 
 HorseRideTurnCommand::~HorseRideTurnCommand() = default;
 
@@ -24,6 +27,18 @@ void HorseRideTurnCommand::loadParams_() {
 
 void HorseRideTurnCommand::calc_() {
     HorseRideCommand::calc_();
+}
+
+bool HorseRideTurnCommand::sendCommand(ksys::act::Actor& actor) {
+    const sead::Vector3f actor_pos = getActor()->getMtx().getTranslation();
+    sead::Vector3f direction = *mTargetPos_d - actor_pos;
+    direction.normalize();
+
+    mSender.mData.mCriticalSection.lock();
+    mSender.mData.mDirection.set(direction);
+    mSender.mData.mCriticalSection.unlock();
+
+    return mSender.sendMessageToActor(actor, true);
 }
 
 }  // namespace uking::action
