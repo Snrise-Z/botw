@@ -30,6 +30,12 @@ sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
 bool checkNavMeshLineOfSightFromPos(sead::Vector3f* hit_pos, ksys::phys::NavMeshCharacter* nav_mesh,
                                     const sead::Vector3f& pos, f32 length, f32 angle);
 
+/// Checks whether there is a clear line of sight from @a pos on the nav mesh of @a nav_mesh.
+/// The hit position is written to @a hit_pos when it is not null.
+bool checkNavMeshLineOfSightForCharacterMaybe(sead::Vector3f* hit_pos,
+                                              ksys::phys::NavMeshCharacter* nav_mesh,
+                                              const sead::Vector3f& pos, f32 length);
+
 /// @return whether @a pos lies within the horizontal cone in front of @a mtx with the given
 /// half-angle.
 bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix34f& mtx,
@@ -42,6 +48,9 @@ bool callIsRainingOrSnowingOrThunderStorm(bool include_snow);
 /// Returns the index of a random Stal grab part that the actor currently has
 /// (1 = left arm, 2 = chin, 3-6 = ribs), or 7 if it has none.
 s32 pickRandomStalGrabPart(ksys::act::Actor* actor);
+
+/// @return whether the accessed NPC has the NPC flag bit 40000 set.
+bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 }  // namespace uking::act
 
