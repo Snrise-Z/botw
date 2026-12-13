@@ -3,6 +3,7 @@
 #include <heap/seadDisposer.h>
 #include <heap/seadExpHeap.h>
 #include <nn/account.h>
+#include <nn/nex.h>
 #include <prim/seadDelegate.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
@@ -28,7 +29,10 @@ public:
     /// Background thread that keeps track of whether the network is available.
     class NexThread : public sead::Thread {
     public:
-        NexThread(const sead::SafeString& name, sead::Heap* heap);
+        NexThread(const sead::SafeString& name, sead::Heap* heap)
+            : sead::Thread(name, heap, 0x10, sead::MessageQueue::BlockType::NonBlocking, 0x7fffffff,
+                           0x2000, 0x20),
+              mSleepSpan(sead::TickSpan::makeFromMilliSeconds(500)) {}
         ~NexThread() override;
 
     protected:
@@ -54,6 +58,9 @@ public:
     static char* curlStrdup(const char* str);
     static void* curlCalloc(size_t count, size_t size);
 
+    static void* nexMalloc(size_t size);
+    static void nexFree(void* ptr);
+
     s32 getStatus();
     bool queueUpload();
     bool doUpload(void*);
@@ -67,7 +74,7 @@ public:
     bool doUpload3();
     bool doUpload4();
     bool cleanUpNex();
-    void finalizeNex();
+    bool finalizeNex();
     bool postTrackBlock(void* payload, s32 a2, u64 a3, s32 a4, bool a5);
     bool postSaveData(void* payload, s32 a2, u64 a3, bool a4);
     void onPostObjectDone();
@@ -92,15 +99,14 @@ private:
     bool mUploadDone = false;  // 0xf5
     u8 mUploadEnabled = 1;     // 0xf6
 
-    void* _f8 = nullptr;   // 0xf8
-    void* _100 = nullptr;  // 0x100
-    void* _108 = nullptr;  // 0x108
-
-    u8 mIsPosTrackUploadAvailable = false;  // 0x110
-    u8 mIsSaveDataUploadAvailable = false;  // 0x111
-    u16 _112 = 0xffff;                      // 0x112
-    s16 _114 = -1;                          // 0x114
-    u16 _116 = 0;                           // 0x116
+    nn::nex::NgsFacade* mNgsFacade = nullptr;                      // 0xf8
+    nn::nex::ProtocolCallContext* mProtocolCallContext = nullptr;  // 0x100
+    nn::nex::DataStoreClient* mDataStoreClient = nullptr;          // 0x108
+    u8 mIsPosTrackUploadAvailable = false;                         // 0x110
+    u8 mIsSaveDataUploadAvailable = false;                         // 0x111
+    u16 _112 = 0xffff;                                             // 0x112
+    s16 _114 = -1;                                                 // 0x114
+    u16 _116 = 0;                                                  // 0x116
 
     s32 mUploadIntervalHours = -1;  // 0x118
 

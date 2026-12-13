@@ -35,8 +35,10 @@ enum class RootAiFlag {
 
 // TODO: rename
 enum class RootAiFlag2 {
+    _0 = 0,
     // Checked by the Stone Octarock AIs when deciding whether to stand guard.
     _1 = 1,
+    _4 = 4,
 };
 
 class RootAi : public Ai, public IRootAi {
