@@ -1,6 +1,9 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -18,8 +21,12 @@ public:
 protected:
     void calc_() override;
 
-    // FIXME: remove this
-    u8 pad_0x20[0x28];
+    // 0x20
+    ksys::act::BaseProcLink mLink;
+    // 0x30
+    ksys::act::BaseProcHandle mHandle;
+    // 0x40
+    bool mIsInitialized = false;
     // static_param at offset 0x48
     sead::SafeString mSwordEquipNode_s{};
     // static_param at offset 0x58
@@ -37,5 +44,6 @@ protected:
     // aitree_variable at offset 0xb0
     void* mEquipDisplayChild_a{};
 };
+KSYS_CHECK_SIZE_NX150(EquipDisplay, 0xb8);
 
 }  // namespace uking::action
