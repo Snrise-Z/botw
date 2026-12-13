@@ -1,0 +1,80 @@
+#pragma once
+
+#include <cfloat>
+#include <hostio/seadHostIONode.h>
+#include <math/seadVector.h>
+#include "KingSystem/Chemical/chmChemicalStateAccum.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys::chm {
+
+class World;
+
+/// A chemical object: tracks the accumulated chemical state of an actor/rigid body.
+class Object : public sead::hostio::Node {
+public:
+    Object();
+    virtual ~Object();
+
+    /// Returns whether this object is currently the target of a lightning strike.
+    bool isLightningStrikeTarget() const;
+
+private:
+    void clear();
+
+    u8 _8 = 0;                                   // 0x08
+    u32 _c = 0;                                  // 0x0c
+    u32 _10 = 0;                                 // 0x10
+    void* _18 = nullptr;                         // 0x18
+    u8 _20[0x40] = {};                           // 0x20
+    World* mWorld = nullptr;                     // 0x60
+    u64 _68 = 0;                                 // 0x68
+    ChemicalStateAccum mStateAccum;              // 0x70
+    void* _90 = nullptr;                         // 0x90
+    const char* _98 = "(null)";                  // 0x98
+    u8 _a0 = 1;                                  // 0xa0
+    u8 _a1 = 0;                                  // 0xa1
+    u8 _a2 = 0xff;                               // 0xa2
+    f32 _a4 = 0.0f;                              // 0xa4
+    f32 _a8 = -FLT_MAX;                          // 0xa8
+    f32 _ac = FLT_MAX;                           // 0xac
+    f32 _b0 = FLT_MAX;                           // 0xb0
+    void* _b8 = nullptr;                         // 0xb8
+    f32 _c0 = 0.0f;                              // 0xc0
+    f32 _c4 = 1.0f;                              // 0xc4
+    void* _c8 = nullptr;                         // 0xc8
+    u32 _d0 = 0;                                 // 0xd0
+    u8 _d4 = 0;                                  // 0xd4
+    u8 _d5 = 1;                                  // 0xd5
+    sead::Vector3f _d8 = sead::Vector3f::zero;   // 0xd8
+    u8 _e4[0x24];                                // 0xe4
+    void* _108 = nullptr;                        // 0x108
+    void* _110 = nullptr;                        // 0x110
+    void* _118 = nullptr;                        // 0x118
+    sead::Vector3f _120 = sead::Vector3f::zero;  // 0x120
+    sead::Vector3f _12c = sead::Vector3f::zero;  // 0x12c
+    void* _138 = nullptr;                        // 0x138
+    sead::Vector3f _140 = sead::Vector3f::zero;  // 0x140
+    f32 _14c = 1.0f;                             // 0x14c
+    f32 _150 = 1.0f;                             // 0x150
+    u32 _154 = 0;                                // 0x154
+    sead::Vector3f _158 = sead::Vector3f::zero;  // 0x158
+    void* _164 = nullptr;                        // 0x164
+    void* _16c = nullptr;                        // 0x16c
+    f32 _174 = 30.0f;                            // 0x174
+    f32 _178 = 30.0f;                            // 0x178
+    f32 _17c = 30.0f;                            // 0x17c
+    u16 _180 = 0;                                // 0x180
+    u8 _182 = 2;                                 // 0x182
+    void* _184 = nullptr;                        // 0x184
+    void* _18c = nullptr;                        // 0x18c
+    void* _194 = nullptr;                        // 0x194
+    void* _19c = nullptr;                        // 0x19c
+    u8 _1a4 = 0xff;                              // 0x1a4
+    u8 _1a8[0x80] = {};                          // 0x1a8
+    u8 _228[8];                                  // 0x228
+    u32 _230 = 0;                                // 0x230
+};
+KSYS_CHECK_SIZE_NX150(Object, 0x238);
+
+}  // namespace ksys::chm
