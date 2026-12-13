@@ -24,6 +24,10 @@ class DropData;
 class Rideable;
 }  // namespace uking::act
 
+namespace uking {
+class AutoPlacementMgr;
+}  // namespace uking
+
 namespace gsys {
 class Model;
 }  // namespace gsys
@@ -123,6 +127,7 @@ public:
         _18 = 0x18,
         _25 = 0x25,
         _29 = 0x29,
+        _2a = 0x2a,
         _2b = 0x2b,
         _2e = 0x2e,
         _33 = 0x33,
@@ -407,6 +412,7 @@ protected:
     friend class ActorCreator;
     friend class ai::RootAi;
     friend class as::IntSelector;
+    friend class uking::AutoPlacementMgr;
 
     struct Unk1 {
         Actor* actor;
