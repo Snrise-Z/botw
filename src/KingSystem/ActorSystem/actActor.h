@@ -26,6 +26,7 @@ namespace ksys {
 
 namespace as {
 class ASList;
+class IntSelector;
 }  // namespace as
 
 namespace map {
@@ -53,6 +54,10 @@ class Handle;
 namespace xlink {
 class ActorEffects;
 }  // namespace xlink
+
+namespace evt {
+class Event;
+}  // namespace evt
 
 namespace act {
 
@@ -156,6 +161,7 @@ public:
 
     const sead::Matrix34f& getMtx() const { return mMtx; }
     const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
+    void getHomePos(sead::Vector3f* pos) const;
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
@@ -179,9 +185,12 @@ public:
     void setDeleteDistance(f32 distance) { mDeleteDistanceSq = sead::Mathf::square(distance); }
 
     phys::CharacterController* getCharacterController();
+    phys::InstanceSet* getPhysics() const { return mPhysics; }
 
     void clearFlag(ActorFlag flag);
     bool checkFlag(ActorFlag flag) const;
+    /// Attaches the event that this actor belongs to.
+    void setEvent(evt::Event* event, void* arg);
     bool isAlive() const;
     void setFlag(ActorFlag flag);
     void setFlag(ActorFlag flag, bool on);
@@ -331,6 +340,9 @@ public:
     void emitBasicSigOff();
     bool checkBasicSig() const;
 
+    /// Emits the "dead up" signal, drops the actor's life to zero and requests revival.
+    void emitDeadUpLifeZeroAndSetRevival();
+
     void xlinkEventOn(s32 event, bool x, bool y);
 
     void nullsub_4649();  // Some kind of logging which has been excluded from the build?
@@ -348,9 +360,13 @@ public:
         return offsetof(Actor, mVillagerListNode);
     }
 
+    /// Returns the Mii's colour index, or -1 if the actor has no Mii data.
+    s32 getMiiColorIndex() const;
+
 protected:
     friend class ActorCreator;
     friend class ai::RootAi;
+    friend class as::IntSelector;
 
     struct Unk1 {
         Actor* actor;

@@ -3,10 +3,15 @@
 #include <cmath>
 #include <cstring>
 
+#include <gsys/gsysModel.h>
 #include <math/seadMathCalcCommon.h>
 #include <prim/seadEndian.h>
 #include <prim/seadMemUtil.h>
+#include <prim/seadScopedLock.h>
 #include <resource/seadResource.h>
+#include <thread/seadThreadUtil.h>
+#include "KingSystem/AOC/aocManager.h"
+#include "KingSystem/ActorSystem/actDebug.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Resource/resLoadRequest.h"
@@ -255,6 +260,132 @@ u32 ClusteredRenderer::load(Cluster* cluster, res::Handle* handle, u32 id) {
     if (!cluster->status.compareExchange(4, 5))
         return 1;
     return 0;
+}
+
+ClusteredRenderer::~ClusteredRenderer() = default;
+
+// NON_MATCHING: codegen only. The original emits one memset over the whole member area before
+// running the member constructors and then writes the few non-zero members; this build instead
+// zero-initialises the members with individual stores and two smaller block fills and orders a
+// few of the stores differently. The same fields are set to the same values.
+ClusteredRenderer::ClusteredRenderer() {
+    mGPUMemAddr.invalidate();
+
+    mDelegate = sead::Delegate1<ClusteredRenderer, ksys::act::Actor*>(
+        this, &ClusteredRenderer::onActorUpdate);
+
+    _c68 = 0x48000000180000;
+    _c70 = 0x41f0000000000002;
+    mFlags = 0x100000;
+}
+
+// NON_MATCHING: codegen only. The original and this build perform the same operations in the
+// same order, but instruction scheduling, stack slot assignment and the loop form differ (the
+// original re-reads the cluster data each iteration and keeps a redundant conditional selection
+// that this build folds into a multiply-add).
+void ClusteredRenderer::startThread() {
+    if (!(mFlags & 0x40000000))
+        return;
+
+    mDrawDelay = 3;
+    mFlags |= 0x80000;
+
+    mThread = new (mThreadHeap, std::nothrow)
+        sead::DelegateThread("act::ClusteredRenderer", &mLoadDelegate, mThreadHeap,
+                             sead::ThreadUtil::ConvertPrioritySeadToPlatform(mThreadPriority),
+                             sead::MessageQueue::BlockType::Blocking, 0x7fffffff, 0x100000, 1);
+
+    mFlags &= ~0x40000000;
+
+    sead::CoreIdMask mask{sead::CoreId::cSub1};
+    mThread->setAffinity(mask);
+    mThread->start();
+
+    if (mQueueCountA != mQueueCountB || mQueueCountC != mQueueCountD ||
+        mQueueCountE != mQueueCountF) {
+        mThread->sendMessage(1, sead::MessageQueue::BlockType::NonBlocking);
+    }
+
+    {
+        const auto lock = sead::makeScopedLock(mCS2);
+        if (mClusterData->numInstances > 0) {
+            initCluster(mClusterData->instances);
+            for (u32 i = 1; i < mClusterData->numInstances; ++i)
+                initCluster(mClusterData->instances + i);
+        }
+    }
+}
+
+void ClusteredRenderer::requestDraw() {
+    if ((mFlags & 0x22) == 0x22) {
+        if (mDrawDelay <= 0)
+            mModel->requestDraw();
+        else
+            --mDrawDelay;
+    }
+
+    mCounterC3c = mCounterC38;
+}
+
+// NON_MATCHING: codegen only. The same strings are built with the same format specifiers and the
+// same resource request and list entry are produced; only register allocation, stack slot
+// assignment and instruction scheduling differ.
+void ClusteredRenderer::loadX(ClusterData* container, u32 id) {
+    Cluster* cluster = container->active[id];
+    res::Handle* handle = container->handles[id];
+
+    static constexpr s32 sClusterOffsets[4][2] = {{0, 0}, {1, 0}, {0, 1}, {1, 1}};
+    const s32 x = mTileX + sClusterOffsets[id][0];
+    const s32 y = mTileY + sClusterOffsets[id][1];
+    const s32 c = (x >> 1) + 0x41;
+
+    sead::FixedSafeString<32> name1 = sead::FormatFixedSafeString<32>("%c-%d", c, (y >> 1) + 1);
+    sead::FixedSafeString<32> name2 =
+        sead::FormatFixedSafeString<32>("%c-%d.%d%d", c, (y >> 1) + 1, x & 1, y & 1);
+
+    sead::FixedSafeString<256> path;
+
+    const char* cluster_type = "Clustering";
+    if (ActorDebug::instance() && ActorDebug::instance()->hasFlag(ActorDebug::Flag::_10000000))
+        cluster_type = "ClusteringPast";
+
+    path.format("%s/%s/%s/%s_%s.%s", "Map", mName.cstr(), name1.cstr(), name2.cstr(), cluster_type,
+                "blwp");
+
+    res::LoadRequest request;
+    request.mRequester = "act::ClusteredRenderer";
+    request.mLaneId = 2;
+    request._22 = true;
+    if (ksys::aoc::Manager::instance())
+        request.mAocFileDevice = ksys::aoc::Manager::instance()->getFileDeviceForMapFile(path);
+
+    handle->requestLoad(path, &request, nullptr);
+
+    LoadEntry* entry = nullptr;
+    if (static_cast<s32>(mLoadList.size()) < static_cast<s32>(mLoadCapacity)) {
+        entry = static_cast<LoadEntry*>(mFreeList);
+        if (entry)
+            mFreeList = entry->next;
+
+        entry->next = nullptr;
+        entry->handle = nullptr;
+        entry->status = 0;
+        entry->_14 = 0;
+        entry->node = {};
+        mLoadList.pushBack(&entry->node);
+    }
+
+    entry->cluster = cluster;
+    entry->handle = handle;
+    entry->status = mCounterC38;
+
+    cluster->cellX = x;
+    cluster->cellY = y;
+    cluster->offsetX = (x - 10) * 500.0f;
+    cluster->offsetY = (y - 8) * 500.0f;
+    cluster->_7c = 1;
+    cluster->_94 = 0;
+    cluster->status = 2;
 }
 
 }  // namespace ksys::act

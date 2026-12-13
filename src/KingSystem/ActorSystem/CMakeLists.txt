@@ -1,4 +1,19 @@
 target_sources(uking PRIVATE
+    actBoneControlEyeball.cpp
+    actBoneControlEyeball.h
+    actBoneControlSpine.cpp
+    actBoneControlSpine.h
+    actBoneCopyActorBind.cpp
+    actBoneCopyActorBind.h
+    actBoneHandle.cpp
+    actBoneHandle.h
+    actBoneHandleBase.cpp
+    actBoneHandleBase.h
+    actCCAccessor.cpp
+    actDropHandleList.cpp
+    actDropHandleList.h
+    actDropMgr.cpp
+    actDropMgr.h
     actFarActorMerge.h
     actHorseOptions.h
     actLODMgr.h
@@ -12,6 +27,11 @@ target_sources(uking PRIVATE
     AS/asAnimSequence.h
     AS/ASList.h
     AS/ASList.cpp
+    AS/asElement.h
+    AS/asIntSelector.cpp
+    AS/asIntSelector.h
+    AS/asSelector.h
+    AS/asSelectorBase.h
     AS/asSequence.h
     Attention/actAttCheck.h
     Attention/actAttClient.cpp
