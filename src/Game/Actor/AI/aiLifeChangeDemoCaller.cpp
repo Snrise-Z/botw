@@ -1,5 +1,9 @@
 #include "Game/Actor/AI/aiLifeChangeDemoCaller.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actIDamageManager.h"
+#include "KingSystem/Event/evtMetadata.h"
+
 namespace uking::ai {
 
 LifeChangeDemoCaller::LifeChangeDemoCaller(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -7,15 +11,66 @@ LifeChangeDemoCaller::LifeChangeDemoCaller(const InitArg& arg) : ksys::act::ai::
 LifeChangeDemoCaller::~LifeChangeDemoCaller() = default;
 
 bool LifeChangeDemoCaller::init_(sead::Heap* heap) {
-    return ksys::act::ai::Ai::init_(heap);
+    mIsDemoCalled = false;
+
+    ksys::evt::Metadata metadata(mDemoName_s.cstr(), mDemoEntryPoint_s.cstr());
+    metadata.setSkipIsStartableAirCheck(*mIsIgnorePlayerLand_s);
+    mResidentEvent.initWithEvent_(mActor, &metadata);
+    return true;
 }
 
 void LifeChangeDemoCaller::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    if (!mIsDemoCalled)
+        mResidentEvent.loadEvent();
+
+    s32 life = 1;
+    if (auto* life_ptr = mActor->getLife())
+        life = *life_ptr;
+    mLastLife = life;
+
+    changeChild("行動", params);
 }
 
 void LifeChangeDemoCaller::leave_() {
-    ksys::act::ai::Ai::leave_();
+    if (auto* damage_mgr = mActor->getDamageMgr())
+        damage_mgr->mField_34 = 0;
+
+    if (mResidentEvent.isLoaded())
+        mResidentEvent.unloadEvent();
+}
+
+void LifeChangeDemoCaller::calc_() {
+    s32 life = 1;
+    if (auto* life_ptr = mActor->getLife())
+        life = *life_ptr;
+
+    if (mIsDemoCalled)
+        return;
+
+    if (life == mLastLife)
+        return;
+
+    if (static_cast<f32>(life) < static_cast<f32>(mActor->getMaxLife()) * *mLifeRatio_s) {
+        if (mResidentEvent.callEvent(false)) {
+            mIsDemoCalled = true;
+            mResidentEvent.unloadEvent();
+        }
+
+        if (auto* damage_mgr = mActor->getDamageMgr())
+            damage_mgr->mField_34 = 1;
+    }
+}
+
+bool LifeChangeDemoCaller::isFailed() const {
+    return getCurrentChild()->isFailed();
+}
+
+bool LifeChangeDemoCaller::isFinished() const {
+    return getCurrentChild()->isFinished();
+}
+
+bool LifeChangeDemoCaller::isChangeable() const {
+    return getCurrentChild()->isChangeable();
 }
 
 void LifeChangeDemoCaller::loadParams_() {
