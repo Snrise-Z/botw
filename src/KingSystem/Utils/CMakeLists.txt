@@ -1,6 +1,8 @@
 target_sources(uking PRIVATE
   MathUtil.cpp
   MathUtil.h
+  seadGeometry.h
+  seadSegment.h
   Thread/ActorMessageTransceiver.cpp
   Thread/ActorMessageTransceiver.h
   Thread/Event.cpp
@@ -88,7 +90,6 @@ target_sources(uking PRIVATE
   seadControllerRumbleAddon.h
   seadDebugMenuSkinBase.h
   seadDebugMenuSkinDefault.h
-  seadGeometry.h
   seadRendering.h
-  seadSegment.h
+  seadVectorUtil.h
 )

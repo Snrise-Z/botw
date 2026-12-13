@@ -171,6 +171,9 @@ ksys::map::Object* findLinkReferenceObj(BaseProc* proc, const sead::SafeString& 
                                         const sead::SafeString& unique_name, s32* out_index);
 
 namespace acc {
+/// Returns the accessed actor's velocity, or the zero vector if there is no actor.
+const sead::Vector3f& getVelocity(const ActorLinkConstDataAccess& accessor);
+
 /// Returns the accessed actor's position from two frames ago.
 const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
 
