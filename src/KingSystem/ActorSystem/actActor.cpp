@@ -3,6 +3,7 @@
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/ActorSystem/aiRootAi.h"
+#include "KingSystem/Mii/miiHylianInfo.h"
 #include "KingSystem/Physics/System/physInstanceSet.h"
 
 namespace ksys::act {
@@ -27,6 +28,12 @@ Actor::Actor(const CreateArg& arg) : BaseProc(arg) {
 
 Actor::~Actor() {
     // FIXME
+}
+
+s32 Actor::getMiiColorIndex() const {
+    if (!mUMiiHylianInfo)
+        return -1;
+    return mUMiiHylianInfo->getColorIndex();
 }
 
 void Actor::clearFlag(Actor::ActorFlag flag) {

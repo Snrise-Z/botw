@@ -10,8 +10,13 @@ target_sources(uking PRIVATE
     actVillagerMgr.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
+    AS/asElement.h
+    AS/asIntSelector.cpp
+    AS/asIntSelector.h
     AS/ASList.h
     AS/ASList.cpp
+    AS/asSelector.h
+    AS/asSelectorBase.h
     AS/asSequence.h
     Attention/actAttCheck.h
     Attention/actAttClient.cpp
