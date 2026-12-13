@@ -6,6 +6,7 @@
 #include <prim/seadEnum.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
+#include "KingSystem/Physics/NavMesh/physNavMeshQueryResult.h"
 #include "KingSystem/Utils/Types.h"
 
 class hkaiWorld;
@@ -20,22 +21,6 @@ SEAD_ENUM(NavMeshCharacterType, Player, Horse, Enemy, Guardian, NPC, NPCGoron, N
           IceSwimmer, FireEnemy, WolfLink, GiantEnemy, GiantSwimmer, TallEnemy, Lynel)
 
 bool navMeshCharacterTypeFromText(NavMeshCharacterType& value, const sead::SafeString& text);
-
-/// The asynchronous result of a nav mesh query. The query itself is still undecompiled, so only
-/// the interface used by callers is modelled.
-class NavMeshQueryResult {
-public:
-    /// Returns whether the query completed and produced a result.
-    bool isValid() const;
-    ~NavMeshQueryResult();
-
-private:
-    void* _0{};   // 0x0
-    s32 _8;       // 0x8
-    u8 _c[0x4];   // 0xc
-    void* _10{};  // 0x10
-};
-KSYS_CHECK_SIZE_NX150(NavMeshQueryResult, 0x18);
 
 /// Partial definition. Only the members used by decompiled code so far are modelled; the class
 /// itself and its remaining fields are still undecompiled.
