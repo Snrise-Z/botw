@@ -15,6 +15,7 @@
 #include <thread/seadThreadUtil.h>
 #include "KingSystem/Framework/frmRootTaskParam.h"
 #include "KingSystem/Framework/frmWorkerSupportThreadMgr.h"
+#include "KingSystem/Resource/resArchiveFileDevice.h"
 #include "KingSystem/Resource/resArchiveWork.h"
 #include "KingSystem/Resource/resCache.h"
 #include "KingSystem/Resource/resCompactedHeap.h"
@@ -28,7 +29,9 @@
 #include "KingSystem/Resource/resTextureHandleList.h"
 #include "KingSystem/Resource/resTextureHandleMgr.h"
 #include "KingSystem/Resource/resUnitCallback.h"
+#include "KingSystem/System/GameConfig.h"
 #include "KingSystem/System/OverlayArenaSystem.h"
+#include "KingSystem/System/PlayReportMgr.h"
 #include "KingSystem/Utils/HeapUtil.h"
 #include "KingSystem/Utils/SafeDelete.h"
 #include "KingSystem/Utils/Thread/GameTaskThread.h"
@@ -134,12 +137,12 @@ void ResourceMgrTask::prepare() {
     }
 
     mFlags.change(Flag::_800, param->_9);
-    mMip0HeapSize = param->constant_d;
+    mMip0HeapSize = param->mip0_heap_size;
 
     {
         OverlayArena::InitArg arg;
         arg.set_flag_8 = true;
-        arg.size = param->constant_b;
+        arg.size = param->resource_arena_size_s;
         arg.min_free_percentage = 5.0f;
         arg.heap = mHeapArray.getPrimaryHeap();
         arg.name = "ForResourceS";
@@ -149,7 +152,7 @@ void ResourceMgrTask::prepare() {
     {
         OverlayArena::InitArg arg;
         arg.set_flag_8 = true;
-        arg.size = param->constant_a;
+        arg.size = param->resource_arena_size_l;
         arg.min_free_percentage = 5.0f;
         arg.heap = mHeapArray.getPrimaryHeap();
         arg.name = "ForResourceL";
@@ -190,7 +193,7 @@ void ResourceMgrTask::prepare() {
         mExtensions2.pushBack(param->res_extensions1[i]);
     mExtensions2.sort();
 
-    mResourceLoadingThread = makeResourceLoadingThread(mResSystemHeap, param->_c0);
+    mResourceLoadingThread = makeResourceLoadingThread(mResSystemHeap, param->use_game_task_thread);
     mResourceLoadingThread->setAffinity(sead::CoreIdMask(sead::CoreId::cSub2));
     {
         TaskThread::InitArg arg{};
@@ -310,9 +313,10 @@ void ResourceMgrTask::prepare() {
     mCompactedHeapMainSeadHeap =
         sead::ExpHeap::create(0, "CompactedHeap(Main)", mHeapArray.getPrimaryHeap(), 8,
                               sead::Heap::HeapDirection::cHeapDirection_Forward, false);
-    mCompactedHeapMainBuffer = new (mCompactedHeapMainSeadHeap, 8) u8[0x5dd0 + param->constant_c];
-    mCompactedHeapMain =
-        CompactedHeap::create("Main", mCompactedHeapMainBuffer, 0x5dd0 + param->constant_c, 0x1e);
+    mCompactedHeapMainBuffer =
+        new (mCompactedHeapMainSeadHeap, 8) u8[0x5dd0 + param->main_heap_size_extra];
+    mCompactedHeapMain = CompactedHeap::create("Main", mCompactedHeapMainBuffer,
+                                               0x5dd0 + param->main_heap_size_extra, 0x1e);
     mCompactedHeapMainBuffer2 = new (mCompactedHeapMainSeadHeap, 8) u8[0x1e01000];
     mCompactedHeapMain->setBuffer(mCompactedHeapMainBuffer2, 0x1e00000);
     mCompactedHeapMainSeadHeap->adjust();
@@ -346,8 +350,8 @@ void ResourceMgrTask::prepare() {
         arg.counter = &mCounter;
         arg.movable_memory_thread = mMovableMemoryThread;
         arg.capacity = 5000;
-        arg.root_data1 = param->_10;
-        arg.root_data2 = param->_18;
+        arg.root_data1 = param->root_data1;
+        arg.root_data2 = param->root_data2;
         arg.instance_ptr_clearer = &mInstancePtrClearer;
         if (!mTexHandleMgr->init(arg))
             stubbedLogFunction();
@@ -418,12 +422,12 @@ TaskThread* ResourceMgrTask::makeResourceLoadingThread(sead::Heap* heap,
 }
 
 void ResourceMgrTask::clearAllCaches(OverlayArena* arena) {
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_5));
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_4));
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_3));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane5));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane4));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane3));
 
     MemoryTaskRequest req;
-    req.mLaneId = u8(LaneId::_9);
+    req.mLaneId = u8(LaneId::Lane9);
     req.mHasHandle = true;
     req.mSynchronous = false;
     req.mThread = mResourceMemoryThread;
@@ -439,12 +443,12 @@ void ResourceMgrTask::clearAllCaches(OverlayArena* arena) {
 }
 
 void ResourceMgrTask::requestClearAllCaches() {
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_5));
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_4));
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_3));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane5));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane4));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane3));
 
     MemoryTaskRequest req;
-    req.mLaneId = u8(LaneId::_9);
+    req.mLaneId = u8(LaneId::Lane9);
     req.mHasHandle = true;
     req.mSynchronous = true;
     req.mThread = mResourceMemoryThread;
@@ -459,12 +463,12 @@ void ResourceMgrTask::requestClearAllCaches() {
 }
 
 void ResourceMgrTask::requestClearAllCachesForSync() {
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_5));
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_4));
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_3));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane5));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane4));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane3));
 
     MemoryTaskRequest req;
-    req.mLaneId = u8(LaneId::_9);
+    req.mLaneId = u8(LaneId::Lane9);
     req.mHasHandle = true;
     req.mSynchronous = false;
     req.mThread = mResourceMemoryThread;
@@ -503,31 +507,31 @@ void ResourceMgrTask::unregisterFactory(sead::ResourceFactory* factory) {
 void ResourceMgrTask::cancelTasks() {
     stubbedLogFunction();
     stubbedLogFunction();
-    mMovableMemoryThread->cancelTasks(u8(LaneId::_1));
-    mMovableMemoryThread->cancelTasks(u8(LaneId::_0));
-    mMovableMemoryThread->cancelTasks(u8(LaneId::_3));
-    mMovableMemoryThread->cancelTasks(u8(LaneId::_4));
+    mMovableMemoryThread->cancelTasks(u8(LaneId::Lane1));
+    mMovableMemoryThread->cancelTasks(u8(LaneId::Lane0));
+    mMovableMemoryThread->cancelTasks(u8(LaneId::Lane3));
+    mMovableMemoryThread->cancelTasks(u8(LaneId::Lane4));
 
     stubbedLogFunction();
     stubbedLogFunction();
-    mResourceControlThread->cancelTasks(u8(LaneId::_0));
-    mResourceControlThread->cancelTasks(u8(LaneId::_1));
-    mResourceControlThread->cancelTasks(u8(LaneId::_2));
+    mResourceControlThread->cancelTasks(u8(LaneId::Lane0));
+    mResourceControlThread->cancelTasks(u8(LaneId::Lane1));
+    mResourceControlThread->cancelTasks(u8(LaneId::Lane2));
 
     stubbedLogFunction();
     stubbedLogFunction();
-    mResourceMemoryThread->cancelTasks(u8(LaneId::_1));
-    mResourceMemoryThread->cancelTasks(u8(LaneId::_2));
-    mResourceMemoryThread->cancelTasks(u8(LaneId::_3));
-    mResourceMemoryThread->cancelTasks(u8(LaneId::_4));
-    mResourceMemoryThread->cancelTasks(u8(LaneId::_5));
-    mResourceMemoryThread->cancelTasks(u8(LaneId::_6));
+    mResourceMemoryThread->cancelTasks(u8(LaneId::Lane1));
+    mResourceMemoryThread->cancelTasks(u8(LaneId::Lane2));
+    mResourceMemoryThread->cancelTasks(u8(LaneId::Lane3));
+    mResourceMemoryThread->cancelTasks(u8(LaneId::Lane4));
+    mResourceMemoryThread->cancelTasks(u8(LaneId::Lane5));
+    mResourceMemoryThread->cancelTasks(u8(LaneId::Lane6));
 
     stubbedLogFunction();
     stubbedLogFunction();
-    mResourceLoadingThread->cancelTasks(u8(LaneId::_0));
-    mResourceLoadingThread->cancelTasks(u8(LaneId::_1));
-    mResourceLoadingThread->cancelTasks(u8(LaneId::_2));
+    mResourceLoadingThread->cancelTasks(u8(LaneId::Lane0));
+    mResourceLoadingThread->cancelTasks(u8(LaneId::Lane1));
+    mResourceLoadingThread->cancelTasks(u8(LaneId::Lane2));
 
     stubbedLogFunction();
     stubbedLogFunction();
@@ -602,21 +606,22 @@ void ResourceMgrTask::deregisterUnit(ResourceUnit* unit) {
 }
 
 void ResourceMgrTask::requestClearCache(ResourceUnit** p_unit, Task* task) {
-    if (!p_unit || !*p_unit || !(*p_unit)->isStatusFlag8000Set()) {
+    if (!p_unit || !*p_unit || !(*p_unit)->isNeedToIncrementRefCountSet()) {
         stubbedLogFunction();
         return;
     }
 
-    if ((*p_unit)->getRefCount() > 0 || (*p_unit)->isStatus1() || (*p_unit)->isStatusFlag10000Set())
+    if ((*p_unit)->getRefCount() > 0 || (*p_unit)->isUnloaded() ||
+        (*p_unit)->isCacheClearRequested())
         return;
 
-    (*p_unit)->setStatusFlag10000();
+    (*p_unit)->setCacheClearRequested();
 
     {
         ControlTaskRequest req;
         req.mHasHandle = true;
         req.mSynchronous = false;
-        req.mLaneId = u8(LaneId::_4);
+        req.mLaneId = u8(LaneId::Lane4);
         req.mThread = mResourceControlThread;
         req.mDelegate = &mUnitClearCacheForSyncFn.fn;
         req.mPostRunCallback = &mUnitClearCacheForSyncFn.cb;
@@ -632,20 +637,20 @@ void ResourceMgrTask::requestClearCache(ResourceUnit** p_unit, Task* task) {
 
 void ResourceMgrTask::requestClearCacheForSync(ResourceUnit** p_unit, bool clear_immediately,
                                                bool delete_immediately) {
-    if (!p_unit || !*p_unit || !(*p_unit)->isStatusFlag8000Set()) {
+    if (!p_unit || !*p_unit || !(*p_unit)->isNeedToIncrementRefCountSet()) {
         goto fail;
     }
 
-    if ((*p_unit)->isStatus1() || !(*p_unit)->mCache || (*p_unit)->getRefCount() > 0)
+    if ((*p_unit)->isUnloaded() || !(*p_unit)->mCache || (*p_unit)->getRefCount() > 0)
         return;
 
-    if ((*p_unit)->isStatusFlag10000Set()) {
+    if ((*p_unit)->isCacheClearRequested()) {
     fail:
         stubbedLogFunction();
         return;
     }
 
-    (*p_unit)->setStatusFlag10000();
+    (*p_unit)->setCacheClearRequested();
 
     if (clear_immediately) {
         (*p_unit)->removeTask3FromQueue();
@@ -662,7 +667,7 @@ void ResourceMgrTask::requestClearCacheForSync(ResourceUnit** p_unit, bool clear
         ControlTaskRequest req;
         req.mHasHandle = true;
         req.mSynchronous = true;
-        req.mLaneId = u8(LaneId::_4);
+        req.mLaneId = u8(LaneId::Lane4);
         req.mThread = mResourceControlThread;
         req.mDelegate = &mUnitClearCacheForSyncFn.fn;
         req.mUserData = *p_unit;
@@ -712,7 +717,7 @@ void ResourceMgrTask::requestDeleteUnit(ResourceUnit** p_unit) {
         ControlTaskRequest req;
         req.mHasHandle = false;
         req.mSynchronous = false;
-        req.mLaneId = u8(LaneId::_5);
+        req.mLaneId = u8(LaneId::Lane5);
         req.mThread = mResourceControlThread;
         req.mDelegate = &mUnitDeleteFn;
         req.mName = "DeleteUnit";
@@ -734,7 +739,7 @@ bool ResourceMgrTask::isHostPath(const sead::SafeString&) const {
 bool ResourceMgrTask::calc_(void*) {
     if (mCacheControlFlags.testAndClear(CacheControlFlag::ClearAllCachesRequested)) {
         MemoryTaskRequest req;
-        req.mLaneId = u8(LaneId::_9);
+        req.mLaneId = u8(LaneId::Lane9);
         req.mHasHandle = true;
         req.mSynchronous = true;
         req.mThread = mResourceMemoryThread;
@@ -811,14 +816,14 @@ void ResourceMgrTask::setSomePropertiesOnArgForLoad(LoadRequest* out, const sead
         out->mPath = load_req->mPath;
         is_not_load_request = false;
     } else if (const auto* simple = sead::DynamicCast<const SimpleLoadRequest>(&request)) {
-        out->_8 = simple->_8;
-        out->_68 = simple->_30;
+        out->mHasHandle = simple->mHasHandle;
+        out->mContext = simple->mContext;
         out->mRequester = simple->mRequester;
         out->mPath = simple->mPath;
         out->mLaneId = simple->mLaneId;
     } else if (const auto* packed = sead::DynamicCast<const SimplePackedLoadRequest>(&request)) {
-        out->_8 = packed->_8;
-        out->_68 = packed->_30;
+        out->mHasHandle = packed->mHasHandle;
+        out->mContext = packed->mContext;
         out->mRequester = packed->mRequester;
         out->mLaneId = 2;
         out->mEntryFactory = mEntryFactoryBase;
@@ -866,7 +871,7 @@ void ResourceMgrTask::setSomePropertiesOnArgForLoad(LoadRequest* out, const sead
         if (mActorCreateInitializerThreads->indexOf(static_cast<const TaskThread*>(thread)) >= 0)
             is_init_thread = mFlags.isOn(Flag::_8);
     }
-    out->_28 = out->_28 && is_init_thread;
+    out->mReserveRefCount = out->mReserveRefCount && is_init_thread;
 }
 
 // NON_MATCHING: codegen only. The local strings and the temporary extension builder are laid out at
@@ -893,7 +898,7 @@ Handle::Status ResourceMgrTask::requestLoad(Handle* handle, const sead::SafeStri
         if (!pack_res->getFile(new_path) && !pack_res->getFile(load_req.mPath)) {
             if (!load_req.mCanFallBackToNonArchiveLoad) {
                 handle->setStatusForResourceMgr_(Handle::Status::_1);
-                handle->parseResource(static_cast<Context*>(load_req._68));
+                handle->parseResource(static_cast<Context*>(load_req.mContext));
                 return Handle::Status::_1;
             }
 
@@ -914,7 +919,7 @@ Handle::Status ResourceMgrTask::requestLoad(Handle* handle, const sead::SafeStri
         pack_unit = packed->mPack->getUnit();
 
     ControlTaskRequest req;
-    req.mHasHandle = load_req._8;
+    req.mHasHandle = load_req.mHasHandle;
     req.mSynchronous = false;
     req.mLaneId = load_req.mLaneId;
     req.mThread = mResourceControlThread;
@@ -947,7 +952,7 @@ void ResourceMgrTask::requestUnload(Handle* handle) {
     unit->detachFromHandle_(handle);
 
     ControlTaskRequest req;
-    req.mLaneId = u8(LaneId::_3);
+    req.mLaneId = u8(LaneId::Lane3);
     req.mHasHandle = false;
     req.mSynchronous = false;
     req.mThread = mResourceControlThread;
@@ -975,7 +980,7 @@ void ResourceMgrTask::requestUnloadForSync(Handle* handle) {
     unit->detachFromHandle_(handle);
 
     ControlTaskRequest req;
-    req.mLaneId = u8(LaneId::_3);
+    req.mLaneId = u8(LaneId::Lane3);
     req.mHasHandle = true;
     req.mSynchronous = true;
     req.mThread = mResourceControlThread;
@@ -999,7 +1004,7 @@ Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::S
 
     LoadRequest load_req;
     setSomePropertiesOnArgForLoad(&load_req, path, request);
-    load_req._8 = true;
+    load_req.mHasHandle = true;
 
     // A synchronous load issued from one of the threads the root task reserved for its
     // initializers is only allowed while those threads are idle.
@@ -1010,7 +1015,7 @@ Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::S
             if (*mThreadIds[i] == id) {
                 if (mResourceLoadingThread->isPaused() || mMovableMemoryThread->isPaused()) {
                     handle->setStatusForResourceMgr_(Handle::Status::_8);
-                    handle->parseResource(static_cast<Context*>(load_req._68));
+                    handle->parseResource(static_cast<Context*>(load_req.mContext));
                     return Handle::Status::_8;
                 }
 
@@ -1036,7 +1041,7 @@ Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::S
         if (!pack_res->getFile(new_path) && !pack_res->getFile(load_req.mPath)) {
             if (!load_req.mCanFallBackToNonArchiveLoad) {
                 handle->setStatusForResourceMgr_(Handle::Status::_1);
-                handle->parseResource(static_cast<Context*>(load_req._68));
+                handle->parseResource(static_cast<Context*>(load_req.mContext));
                 return Handle::Status::_1;
             }
 
@@ -1090,7 +1095,7 @@ Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::S
     sead::FixedSafeString<32> empty_string = handle->makeEmptyString();
     handle->waitForReady();
     sead::FixedSafeString<32> empty_string2 = handle->makeEmptyString();
-    if (!handle->parseResource(static_cast<Context*>(load_req._68))) {
+    if (!handle->parseResource(static_cast<Context*>(load_req.mContext))) {
         if (handle->getStatus() == Handle::Status::_5 ||
             handle->getStatus() == Handle::Status::_6) {
             stubbedLogFunction();
@@ -1192,9 +1197,9 @@ sead::DirectResource* ResourceMgrTask::load(const DirectLoadArg& arg) {
         path = new_path;
 
     ResourceUnit::InitArg init_arg;
-    init_arg.set_flag_4 = dropped_s;
-    init_arg.load_req_field_26 = load_req._26;
-    init_arg.load_req_field_28 = load_req._28;
+    init_arg.compressed = dropped_s;
+    init_arg.defer_unload = load_req.mDeferUnload;
+    init_arg.reserve_ref_count = load_req.mReserveRefCount;
     init_arg.heap = arg.heap;
     init_arg.load_req = &load_req;
     init_arg.alloc_size = load_req.mBufferSize;
@@ -1202,7 +1207,7 @@ sead::DirectResource* ResourceMgrTask::load(const DirectLoadArg& arg) {
     ResourceUnit unit(init_arg);
 
     bool ok = unit.readFilePathAndMakeHeapAndPrepareLoadIfArchive(nullptr);
-    if (ok && unit.isTask1ActiveOrStatus7())
+    if (ok && unit.isTask1ActiveOrLoading())
         ok = unit.prepareLoad();
 
     if (!ok) {
@@ -1212,7 +1217,7 @@ sead::DirectResource* ResourceMgrTask::load(const DirectLoadArg& arg) {
         return nullptr;
     }
 
-    if (!unit.waitForResourceAndParse(static_cast<Context*>(load_req._68))) {
+    if (!unit.waitForResourceAndParse(static_cast<Context*>(load_req.mContext))) {
         sead::ResourceMgr::instance()->unload(unit.mResource);
         if (load_req.mAocFileDevice == &mArchiveFileDev3)
             mCritSection2.unlock();
@@ -1256,6 +1261,35 @@ void ResourceMgrTask::addSExtensionPrefix(sead::StringBuilder& builder) const {
 
     builder.copyAtWithTerminate(pos, "s", 1);
     builder.copyAtWithTerminate(pos + 1, extension.cstr(), extension.getLength());
+}
+
+// NON_MATCHING: codegen only. The length check performed by the substring lookup is folded into
+// the string scan, so the empty branch is duplicated for each unrolled step instead of being
+// evaluated once after the scan; the calls, control flow and result are identical.
+void ResourceMgrTask::dropSFromExtension(sead::StringBuilder& builder) const {
+    const s32 len = builder.getLength();
+    if (len < 1)
+        return;
+
+    const char* const buffer = builder.cstr();
+
+    s32 dot = len - 1;
+    while (dot >= 0 && buffer[dot] != '.')
+        --dot;
+
+    const s32 pos = dot + 1;
+    if (pos == 0)
+        return;
+
+    sead::FixedStringBuilder<16> extension;
+    extension.append(
+        sead::SafeStringBase<char>(len > pos ? buffer + pos : buffer).getPart(1).cstr(), -1);
+
+    const sead::SafeStringBase<char> ext = extension;
+    if (mExtensions2.binarySearch(&ext) < 0)
+        return;
+
+    builder.copyAtWithTerminate(pos, extension.cstr(), extension.getLength());
 }
 
 bool ResourceMgrTask::dropSFromExtensionIfNeeded(const sead::SafeString& path,
@@ -1366,7 +1400,7 @@ ResourceUnit* ResourceMgrTask::clearCachesAndGetUnit(const GetUnitArg& arg) {
         auto it = queue->activeTasksRobustBegin(&lock);
         const auto end = queue->activeTasksRobustEnd();
 
-        while (it != end && it->getLaneId() >= u8(ResourceMgrTask::LaneId::_5)) {
+        while (it != end && it->getLaneId() >= u8(ResourceMgrTask::LaneId::Lane5)) {
             it->removeFromQueue2();
             it->processOnCurrentThreadDirectly(mResourceControlThread);
             ++it;
@@ -1380,7 +1414,7 @@ ResourceUnit* ResourceMgrTask::clearCachesAndGetUnit(const GetUnitArg& arg) {
         data._8 = true;
         data._c = 100;
         TaskRequest req;
-        req.mLaneId = u8(LaneId::_8);
+        req.mLaneId = u8(LaneId::Lane8);
         req.mHasHandle = true;
         req.mSynchronous = true;
         req.mThread = mResourceMemoryThread;
@@ -1399,7 +1433,7 @@ ResourceUnit* ResourceMgrTask::clearCachesAndGetUnit(const GetUnitArg& arg) {
         auto it = queue->activeTasksRobustBegin(&lock);
         const auto end = queue->activeTasksRobustEnd();
 
-        while (it != end && it->getLaneId() >= u8(ResourceMgrTask::LaneId::_5)) {
+        while (it != end && it->getLaneId() >= u8(ResourceMgrTask::LaneId::Lane5)) {
             it->removeFromQueue2();
             it->processOnCurrentThreadDirectly(mResourceControlThread);
             ++it;
@@ -1499,7 +1533,7 @@ void ResourceMgrTask::systemCalc_() {
         TaskRequest request;
         request.mSynchronous = false;
         request.mHasHandle = false;
-        request.mLaneId = u8(LaneId::_6);
+        request.mLaneId = u8(LaneId::Lane6);
         request.mThread = mResourceControlThread;
         request.mName = "res::System::calc";
         mTask1->submitRequest(request);
@@ -1543,6 +1577,31 @@ bool ResourceMgrTask::initTempResourceLoader(TempResourceLoader* loader,
     return loader->init(arg);
 }
 
+bool ResourceMgrTask::isOutOfMemory() const {
+    if (mFlags.isOn(Flag::_1000)) {
+        mFlags.reset(Flag::_1000);
+        return true;
+    }
+
+    {
+        auto lock = sead::makeScopedLock(mArenasCS);
+        for (const auto& arena : mArenas) {
+            if (arena.checkIsOom())
+                return true;
+        }
+    }
+
+    if (mTexHandleMgr && mTexHandleMgr->isTooSlow(60)) {
+        if (auto* play_report_mgr = PlayReportMgr::instance()) {
+            if (auto* reporter = play_report_mgr->getReporter())
+                reporter->addPanicReason(PanicReason::TextureHandleMgrSlow);
+        }
+        return true;
+    }
+
+    return false;
+}
+
 bool ResourceMgrTask::returnTrue1() {
     return true;
 }
@@ -1555,12 +1614,12 @@ void ResourceMgrTask::clearCacheWithFileExtension(const sead::SafeString& extens
 }
 
 void ResourceMgrTask::clearAllCachesSynchronously(OverlayArena* arena) {
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_5));
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_4));
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_3));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane5));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane4));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane3));
 
     MemoryTaskRequest req;
-    req.mLaneId = u8(LaneId::_9);
+    req.mLaneId = u8(LaneId::Lane9);
     req.mHasHandle = true;
     req.mSynchronous = true;
     req.mThread = mResourceMemoryThread;
@@ -1576,6 +1635,10 @@ void ResourceMgrTask::clearAllCachesSynchronously(OverlayArena* arena) {
 }
 
 bool ResourceMgrTask::returnTrue() {
+    return true;
+}
+
+bool ResourceMgrTask::return1() {
     return true;
 }
 
@@ -1672,6 +1735,120 @@ u32 getRequiredBufferSizeForFile(const sead::SafeString& str, const GetRequiredB
            u32(sead::Mathf::ceil(size_multiplier * f32(aligned_size))) + 0x750;
 }
 
+// NON_MATCHING: codegen only. The compiler lays the local buffers out in a different order, so
+// this stack frame is 0x40 bytes larger and the same locals are addressed at shifted offsets; the
+// alignment computation is also scheduled slightly differently and the branch selects the opposite
+// operands for the same result. Every call, branch and stored value is identical.
+void ResourceMgrTask::getHeapSizeForResLoad(ResourceSizeInfo* info,
+                                            const GetResourceSizeInfoArg* arg) {
+    if (!info || !arg)
+        return;
+
+    const s32 alignment = arg->load_data_alignment;
+    const s32 min_alignment = 32;
+    const s32 signed_alignment = sead::Mathi::fitSign(
+        sead::Mathi::max(sead::Mathi::abs(alignment), min_alignment), alignment);
+    const s32 positive_alignment = sead::Mathi::max(alignment, min_alignment);
+    const s32 load_data_alignment = arg->flag4_try_decomp ? positive_alignment : signed_alignment;
+
+    sead::FileDevice* file_device = arg->file_device;
+    if (!file_device)
+        file_device = arg->archive_res ? &mArchiveFileDev2 : mSeadMainFileDevice;
+
+    if (arg->flag1)
+        return;
+
+    if (auto* archive_device = sead::DynamicCast<sead::ArchiveFileDevice>(file_device)) {
+        if (arg->archive_res)
+            static_cast<ArchiveFileDevice*>(archive_device)->setArchive(arg->archive_res);
+    }
+
+    info->is_archive_file_dev2 =
+        sead::DynamicCast<sead::ArchiveFileDevice>(file_device) == &mArchiveFileDev2;
+    info->file_device = file_device;
+
+    const sead::SafeString str = arg->str;
+
+    if (arg->alloc_size) {
+        GetRequiredBufferSizeArg buf;
+        buf.out_file_size = nullptr;
+        buf.file_size_or_alloc_size = arg->alloc_size;
+        buf.file_device = nullptr;
+        buf.factory = arg->factory;
+        buf.load_data_alignment = load_data_alignment;
+        buf.str = "";
+
+        const u32 size = getRequiredBufferSizeForFile(buf.str, buf);
+        info->buffer_size = size;
+        info->alloc_size = arg->alloc_size;
+        if (arg->path.findIndex("Player_Animation") == -1)
+            return;
+
+        info->alloc_size = arg->alloc_size;
+        info->buffer_size = arg->alloc_size;
+        return;
+    }
+
+    void* userdata = arg->file_device;
+    if (!userdata)
+        userdata = arg->archive_res;
+    const u32 resource_size = getResourceSize(arg->path, userdata);
+    if (resource_size == 0) {
+        sead::FixedSafeString<256> filename;
+        sead::FixedStringBuilder<256> builder;
+        builder.copy(arg->path.cstr());
+        getResourceExtension(filename, builder);
+
+        u32 out_file_size = 0;
+        GetRequiredBufferSizeArg buf;
+        buf.out_file_size = &out_file_size;
+        buf.file_size_or_alloc_size = arg->alloc_size;
+        buf.file_device = file_device;
+        buf.factory = arg->factory;
+        buf.load_data_alignment = load_data_alignment;
+        buf.str = str;
+        if (arg->flag4_try_decomp) {
+            u32 uncompressed_size = 0;
+            getUncompressedSize(&uncompressed_size, str, file_device);
+            buf.file_size_or_alloc_size = uncompressed_size;
+        }
+
+        const u32 size = getRequiredBufferSizeForFile(buf.str, buf);
+        if (size == 0)
+            return;
+
+        info->buffer_size = size;
+        info->alloc_size = out_file_size;
+        return;
+    }
+
+    if (arg->alloc_size)
+        info->alloc_size = arg->alloc_size;
+    else if (!GameConfig::getInstance()->_3d9 && (str.endsWith("byml") || str.endsWith("sarc"))) {
+        u32 file_size = 0;
+        if (!file_device->tryGetFileSize(&file_size, str)) {
+            info->buffer_size = 0;
+            info->alloc_size = 0;
+            return;
+        }
+    }
+
+    u32 factory_size;
+    if (auto* factory = sead::DynamicCast<EntryFactoryBase>(arg->factory))
+        factory_size = factory->getResourceSize() + 0x128;
+    else
+        factory_size = 0x148;
+
+    const u32 total_size = info->alloc_size + factory_size;
+    if (total_size + 0x40 > resource_size) {
+        stubbedLogFunction();
+        info->buffer_size =
+            static_cast<u32>(static_cast<f32>(load_data_alignment + total_size + 0x48));
+    } else {
+        info->buffer_size = load_data_alignment + resource_size + 8;
+    }
+}
+
 OverlayArena* ResourceMgrTask::getTexHandleMgrArena() const {
     return mTexHandleMgr->getArchiveWork()->getArena();
 }
@@ -1711,9 +1888,9 @@ void ResourceMgrTask::updateCompaction() {
 void ResourceMgrTask::defragAllMemoryMgr() {
     clearUnits_();
 
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_5));
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_4));
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_3));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane5));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane4));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane3));
 
     if (!mTask2->canSubmitRequest()) {
         stubbedLogFunction();
@@ -1723,27 +1900,27 @@ void ResourceMgrTask::defragAllMemoryMgr() {
     _4c8 = -1;
     _4cc = 0;
 
-    mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::_0));
-    mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::_1));
-    mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::_2));
-    mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::_3));
-    mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::_6));
+    mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::Lane0));
+    mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::Lane1));
+    mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::Lane2));
+    mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::Lane3));
+    mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::Lane6));
 
-    mMovableMemoryThread->getTaskQueue()->cancelTasks(u8(LaneId::_0));
-    mMovableMemoryThread->getTaskQueue()->cancelTasks(u8(LaneId::_1));
-    mMovableMemoryThread->getTaskQueue()->cancelTasks(u8(LaneId::_2));
-    mMovableMemoryThread->getTaskQueue()->cancelTasks(u8(LaneId::_3));
-    mMovableMemoryThread->getTaskQueue()->cancelTasks(u8(LaneId::_6));
+    mMovableMemoryThread->getTaskQueue()->cancelTasks(u8(LaneId::Lane0));
+    mMovableMemoryThread->getTaskQueue()->cancelTasks(u8(LaneId::Lane1));
+    mMovableMemoryThread->getTaskQueue()->cancelTasks(u8(LaneId::Lane2));
+    mMovableMemoryThread->getTaskQueue()->cancelTasks(u8(LaneId::Lane3));
+    mMovableMemoryThread->getTaskQueue()->cancelTasks(u8(LaneId::Lane6));
 
     OverlayArena* arena = mTexHandleMgr->getArchiveWork()->getArena();
 
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_5));
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_4));
-    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_3));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane5));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane4));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane3));
 
     {
         MemoryTaskRequest req;
-        req.mLaneId = u8(LaneId::_9);
+        req.mLaneId = u8(LaneId::Lane9);
         req.mHasHandle = true;
         req.mSynchronous = false;
         req.mThread = mResourceMemoryThread;
@@ -1760,7 +1937,7 @@ void ResourceMgrTask::defragAllMemoryMgr() {
 
     {
         ControlTaskRequest req;
-        req.mLaneId = u8(LaneId::_7);
+        req.mLaneId = u8(LaneId::Lane7);
         req.mHasHandle = true;
         req.mSynchronous = false;
         req.mThread = mResourceMemoryThread;

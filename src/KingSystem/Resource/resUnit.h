@@ -49,27 +49,34 @@ private:
 class ResourceUnit : public sead::hostio::Node {
     SEAD_RTTI_BASE(ResourceUnit)
 public:
-    SEAD_ENUM(Status, _0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15)
+    /// Lifecycle of a resource unit. A unit is created in Idle, walked through Loading/Loaded and
+    /// Parsing/ParseFinished to load a resource, and then through Finalizing/Destroying back to
+    /// Unloaded when it is released; a step that fails leads to one of the *Failed states.
+    SEAD_ENUM(Status, Idle, Unloaded, Destroying, FinalizeFailed, Finalizing, ResourceDestroyPending,
+              ResourceDestroying, Loading, Loaded, LoadFailed, Parsing, Parsed, ParseFailed,
+              FinishingParse, ParseFinished, ParseFinishFailed)
 
     struct InitArg {
         InitArg() = default;
-        InitArg(bool set_flag_1, bool set_flag_2, bool set_flag_4, bool load_req_field_26,
-                bool load_req_field_28, Handle* handle, Cache* cache, void* _18, sead::Heap* heap,
-                const LoadRequest* load_req, OverlayArena* arena, u32 alloc_size,
+        InitArg(bool path_variant1, bool path_variant2, bool compressed, bool defer_unload,
+                bool reserve_ref_count, Handle* handle, Cache* cache, void* userdata,
+                sead::Heap* heap, const LoadRequest* load_req, OverlayArena* arena, u32 alloc_size,
                 sead::SafeString path)
-            : set_flag_1(set_flag_1), set_flag_2(set_flag_2), set_flag_4(set_flag_4),
-              load_req_field_26(load_req_field_26), load_req_field_28(load_req_field_28),
-              handle(handle), cache(cache), _18(_18), heap(heap), load_req(load_req), arena(arena),
+            : path_variant1(path_variant1), path_variant2(path_variant2), compressed(compressed),
+              defer_unload(defer_unload), reserve_ref_count(reserve_ref_count), handle(handle),
+              cache(cache), mUserData(userdata), heap(heap), load_req(load_req), arena(arena),
               alloc_size(alloc_size), path(path) {}
 
-        bool set_flag_1 = false;
-        bool set_flag_2 = false;
-        bool set_flag_4 = false;
-        bool load_req_field_26 = false;
-        bool load_req_field_28 = false;
+        bool path_variant1 = false;
+        bool path_variant2 = false;
+        bool compressed = false;
+        bool defer_unload = false;
+        /// Whether the unit should take an extra reference; from LoadRequest::mReserveRefCount.
+        bool reserve_ref_count = false;
         Handle* handle = nullptr;
         Cache* cache = nullptr;
-        void* _18 = nullptr;
+        /// Unused by the decompiled loader; kept for the caller's context pointer.
+        void* mUserData = nullptr;
         sead::Heap* heap = nullptr;
         const LoadRequest* load_req = nullptr;
         OverlayArena* arena = nullptr;
@@ -102,13 +109,13 @@ public:
     void updateStatus();
 
     bool isTask1NotQueued() const;
-    bool isStatus0() const;
-    bool isTask1ActiveOrStatus7() const;
-    bool isStatus1() const;
+    bool isIdle() const;
+    bool isTask1ActiveOrLoading() const;
+    bool isUnloaded() const;
     bool needsParse() const;
-    bool isStatus9_12_15() const;
+    bool isLoadOrParseFailed() const;
     bool isParseOk() const;
-    bool isStatusFlag8000Set() const;
+    bool isNeedToIncrementRefCountSet() const;
     bool isLinkedToResourceMgr() const;
     size_t getHeapSize() const;
     sead::Heap* getHeap() const;
@@ -126,8 +133,8 @@ public:
     bool waitForTask1();
     bool waitForTask1(const sead::TickSpan& span);
 
-    void setStatusFlag10000();
-    bool isStatusFlag10000Set() const;
+    void setCacheClearRequested();
+    bool isCacheClearRequested() const;
 
     /// Destroys the underlying resource and reallocates it for defragmentation purposes.
     void reallocate();
@@ -163,32 +170,47 @@ private:
     };
 
     enum class Flag : u8 {
-        _1 = 0x1,
-        _2 = 0x2,
-        _4 = 0x4,
+        /// Selects the first alternate path candidate in readFilePathAndGetBufSize.
+        PathVariant1 = 0x1,
+        /// Selects the second alternate path candidate in readFilePathAndGetBufSize.
+        PathVariant2 = 0x2,
+        /// Whether the resource uses the compressed ("s"-prefixed) extension variant.
+        Compressed = 0x4,
     };
 
     enum class StatusFlag {
         HasHeap = 0x1,
-        _2 = 0x2,
-        _4 = 0x4,
-        _8 = 0x8,
+        /// The unit's heap size was added to its arena with OverlayArena::addSize.
+        ArenaSizeAdded = 0x2,
+        /// The unit's heap size was added to its arena with OverlayArena::addSize2.
+        ArenaSize2Added = 0x4,
+        /// The unit's heap size is accounted in its arena.
+        HeapSizeAccounted = 0x8,
         BufferSizeIsNonZero = 0x10,
         LoadFromArchive = 0x20,
-        LoadReqField24IsTrue = 0x40,
-        _80 = 0x80,
+        /// Whether the resource is allocated on the unit's instance heap; from
+        /// LoadRequest::mUseInstanceHeap.
+        UseInstanceHeap = 0x40,
+        /// The unit's heap could not be created or is too small for the resource.
+        HeapAllocFailed = 0x80,
         FailedMaybe = 0x100,
         FileSizeIsZero = 0x200,
-        _400 = 0x400,
+        /// The resource failed to parse; mapped to Handle::Status::ParseFailed.
+        ParseFailed = 0x400,
         FileSizeExceedsAllocSize = 0x800,
         Edited = 0x1000,
         FileOrResInstanceTooLargeForHeap = 0x2000,
         LoadFailed = 0x4000,
         NeedToIncrementRefCount = 0x8000,
-        _10000 = 0x10000,
-        _20000 = 0x20000,
-        _40000 = 0x40000,
-        _80000 = 0x80000,
+        /// The unit's cache removal has been requested.
+        CacheClearRequested = 0x10000,
+        /// The unit's unload is deferred until its loading tasks have finished.
+        DeferredUnload = 0x20000,
+        /// The unit's heap accounting is deferred to the resource memory thread; from
+        /// LoadRequest::mDeferHeapAdjust.
+        DeferredHeapAdjust = 0x40000,
+        /// The unit holds an extra reference; from LoadRequest::mReserveRefCount.
+        RefCountReserved = 0x80000,
     };
 
     void adjustHeapAndArena();
@@ -224,7 +246,7 @@ private:
     sead::TypedBitFlag<CacheFlag> mCacheFlags;
     sead::TypedBitFlag<Flag> mFlags;
     sead::TypedBitFlag<StatusFlag> mStatusFlags;
-    Status mStatus = Status::_0;
+    Status mStatus = Status::Idle;
     OverlayArena* mArena = nullptr;
     OverlayArena* mArena1 = nullptr;
     OverlayArena* mArena2 = nullptr;
@@ -232,10 +254,13 @@ private:
     sead::DirectResource* mResource = nullptr;
     Handle mArchiveResHandle;
     sead::ArchiveRes* mArchiveRes = nullptr;
-    void* mLoadReqField68 = nullptr;
+    /// Context passed to Resource::parse/finishParsing; from LoadRequest::mContext.
+    void* mContext = nullptr;
     Cache* mCache = nullptr;
     sead::FileDevice* mFileDevice = nullptr;
-    u32 mLoadReqAllocSize = 0;
+    /// Offset at which the resource data starts inside the load buffer; from
+    /// LoadRequest::mDataOffset.
+    u32 mDataOffset = 0;
     u32 mAllocSize = 0;
     u32 mInfoAllocSize = 0;
     sead::Atomic<s32> mRefCount;

@@ -131,6 +131,8 @@ public:
         _5 = 0x5,
         _a = 0xa,
         _18 = 0x18,
+        /// Set on actors that the event manager ignores when deciding which actors to keep alive.
+        IsExcludedFromEvents = 0x1c,
         _25 = 0x25,
         _29 = 0x29,
         _2a = 0x2a,
@@ -142,18 +144,25 @@ public:
 
     enum class ActorFlag2 {
         InstEvent = 0x8,
-        _20 = 0x20,
+        Invisible = 0x20,
         NoDistanceCheck = 0x80,
         _200 = 0x200,
         _2000 = 0x2000,
         _8000 = 0x8000,
-        _1000000 = 0x1000000,
-        _2000000 = 0x2000000,
+        /// Set while the actor is on guard (e.g. an enemy investigating a sound) but has not
+        /// fully noticed the target yet.
+        IsAlert = 0x1000000,
+        /// Set once the actor has fully noticed the target.
+        IsAware = 0x2000000,
         Alive = 0x4000000,
+        /// Set on actors that are attached to a parent actor through the connected calc parent.
+        HasConnectedCalcParent = 0x40000000,
     };
 
     enum class DeleteType {
-        _1 = 1,
+        /// The ordinary delete type, used by ActorLinkConstDataAccess::deleteEx. Unlike the
+        /// fade-out variants it does not wake the actor up.
+        Normal = 1,
         _2 = 2,
         _3 = 3,
     };

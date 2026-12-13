@@ -28,7 +28,7 @@ public:
         Parameter();
         virtual ~Parameter() = default;
 
-        s32 _8;  // 0x08
+        s32 mCameraCount;  // 0x08
     };
 
     explicit CameraMgrTask(const sead::TaskConstructArg& arg);

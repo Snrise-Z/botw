@@ -15,6 +15,9 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Number of frames spent waiting before the purchase screen may be used.
+    s32 mCounter{};  // 0x1c
 };
 
 }  // namespace uking::action
