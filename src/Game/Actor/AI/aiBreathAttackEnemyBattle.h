@@ -1,6 +1,8 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::ai {
 
@@ -12,8 +14,11 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    virtual ksys::act::BaseProcLink* getTargetLink();
 
 protected:
     // static_param at offset 0x38
@@ -36,6 +41,11 @@ protected:
     const bool* mIsUpdateNoticeState_s{};
     // static_param at offset 0x80
     sead::SafeString mBreathName_s{};
+    // 0x90
+    ksys::act::BaseProcHandle mBreathHandle;
+    // 0xa0
+    ksys::act::BaseProcLink mBreathActorLink;
 };
+KSYS_CHECK_SIZE_NX150(BreathAttackEnemyBattle, 0xb0);
 
 }  // namespace uking::ai
