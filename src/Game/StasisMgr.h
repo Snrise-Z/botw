@@ -7,15 +7,15 @@
 
 namespace uking {
 
-/// Manages the Stasis rune.
+/// Manages the objects affected by the stasis rune.
 class StasisMgr {
     SEAD_SINGLETON_DISPOSER(StasisMgr)
 
 public:
     virtual ~StasisMgr();
 
-    /// Fraction of the cooldown that has elapsed (0 to 1).
-    f32 getCooldownRatio() const;
+    /// @return the remaining stasis cooldown as a ratio in [0, 1].
+    f32 getCooldownRatio();
 
     /// Whether stasis is currently freezing a target.
     bool isActive() const { return mIsActive != 0; }

@@ -11,6 +11,8 @@ public:
     explicit NPCWaitDynAS(const InitArg& arg);
     ~NPCWaitDynAS() override;
 
+    sead::SafeString* getASName() override;
+
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void loadParams_() override;
 

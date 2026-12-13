@@ -15,6 +15,10 @@ void DynTargetStoneShootEnemyBattle::enter_(ksys::act::ai::InlineParamPack* para
     StoneShootEnemyBattle::enter_(params);
 }
 
+void DynTargetStoneShootEnemyBattle::calc_() {
+    StoneShootEnemyBattle::calc_();
+}
+
 void DynTargetStoneShootEnemyBattle::leave_() {
     StoneShootEnemyBattle::leave_();
 }
@@ -22,6 +26,10 @@ void DynTargetStoneShootEnemyBattle::leave_() {
 void DynTargetStoneShootEnemyBattle::loadParams_() {
     StoneShootEnemyBattle::loadParams_();
     getDynamicParam(&mTargetActor_d, "TargetActor");
+}
+
+ksys::act::BaseProcLink* DynTargetStoneShootEnemyBattle::getTargetLink() {
+    return mTargetActor_d;
 }
 
 }  // namespace uking::ai

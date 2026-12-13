@@ -2,6 +2,8 @@ target_sources(uking PRIVATE
   AlbumInfo.h
   AlbumPictureIndexTable.cpp
   AlbumPictureIndexTable.h
+  uiAppMapIconPart.cpp
+  uiAppMapIconPart.h
   uiDurationTimer.h
   uiFadeProgress.cpp
   uiFadeProgress.h
@@ -9,6 +11,8 @@ target_sources(uking PRIVATE
   uiItemIconPart.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
+  uiMainScreenAppGaugePart.cpp
+  uiMainScreenAppGaugePart.h
   uiManager.h
   uiMapAppDataMgr.h
   uiMapArea.h
@@ -62,6 +66,8 @@ target_sources(uking PRIVATE
   uiSlideObject.h
   uiSlideObjectContent.h
   uiSlideObjectList.h
+  uiSlideObjectListParams.cpp
+  uiSlideObjectListParams.h
   uiSlideObjectPage.h
   uiSlideObjectParams.h
   uiTipsMgr.cpp
