@@ -23,6 +23,8 @@ target_sources(uking PRIVATE
     UI/euiButtonBase.h
     UI/euiControlBase.h
     UI/euiDrawInfoEx.h
+    UI/euiFontMgr.cpp
+    UI/euiFontMgr.h
     UI/euiLayoutEx.h
     UI/euiMessageMgr.cpp
     UI/euiMessageMgr.h
@@ -30,6 +32,7 @@ target_sources(uking PRIVATE
     UI/euiMessageString.h
     UI/euiMultiArcResourceAccessor.h
     UI/euiPartsEx.h
+    UI/euiScalableFontMgr.h
     UI/euiSharcArchive.h
     UI/euiTagProcessor.h
     UI/euiUIController.h
