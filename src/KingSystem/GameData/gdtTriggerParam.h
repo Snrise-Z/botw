@@ -473,6 +473,11 @@ public:
         return mNumBoolFlagsPerCategory0[category];
     }
 
+    /// True if any bool flag was copied from the primary parameter buffer.
+    bool hasCopiedBoolFlags() const { return !mCopiedBoolFlags.isEmpty(); }
+    /// True if any s32 flag was copied from the primary parameter buffer.
+    bool hasCopiedS32Flags() const { return !mCopiedS32Flags.isEmpty(); }
+
 private:
     friend class Manager;
     friend class SaveMgr;

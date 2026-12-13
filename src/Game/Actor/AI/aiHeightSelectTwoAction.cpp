@@ -50,9 +50,7 @@ void HeightSelectTwoAction::calc_() {
         return;
     }
 
-    getCurrentChild()->getDynamicParamImpl<sead::Vector3f>(
-        mTargetPos_d, "TargetPos",
-        &ksys::act::ai::ParamPack::setAITreeVariable<sead::Vector3f, ksys::AIDefParamType::Vec3>);
+    getCurrentChild()->setDynamicParam(*mTargetPos_d, "TargetPos");
 
     if (!(mTimer.value <= sead::Mathf::epsilon()))
         mTimer.update();

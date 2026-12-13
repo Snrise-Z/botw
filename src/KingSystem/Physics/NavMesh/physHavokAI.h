@@ -42,6 +42,8 @@ public:
     void startNavMeshSystemThread();
     void sendStepMessageToNavMeshSysThread(f32 dt);
 
+    void step(f32 dt);
+
     bool submitQuery(NavMeshQueryRequest* request);
     void destroyQuery(NavMeshQueryRequest* request);
     void releaseQuery(NavMeshQueryRequest* request);
