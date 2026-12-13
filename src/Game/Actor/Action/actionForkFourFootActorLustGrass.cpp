@@ -1,18 +1,41 @@
 #include "Game/Actor/Action/actionForkFourFootActorLustGrass.h"
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::action {
 
 ForkFourFootActorLustGrass::ForkFourFootActorLustGrass(const InitArg& arg)
     : ksys::act::ai::Action(arg) {}
 
+// NON_MATCHING: the compiler-generated destructor materialises the addresses of the four bone key
+// handles in different registers, so it needs a smaller prologue than the original; the destruction
+// order and every call are identical.
 ForkFourFootActorLustGrass::~ForkFourFootActorLustGrass() = default;
 
 bool ForkFourFootActorLustGrass::init_(sead::Heap* heap) {
-    return ksys::act::ai::Action::init_(heap);
+    gsys::Model* model = getActor()->getModel();
+    if (model) {
+        mNode1Handle.search(model, mNode1Name_s);
+        mNode2Handle.search(model, mNode2Name_s);
+        mNode3Handle.search(model, mNode3Name_s);
+        mNode4Handle.search(model, mNode4Name_s);
+    }
+
+    mNodeIndices[0] = -1;
+    mNodeIndices[1] = -1;
+    mNodeIndices[2] = -1;
+    mNodeIndices[3] = -1;
+
+    return true;
 }
 
 void ForkFourFootActorLustGrass::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mRadii.x = *mMinRadius_s;
+    mRadii.y = *mMinRadius_s;
+    mRadii.z = *mMinRadius_s;
+    mRadii.w = *mMinRadius_s;
+    mEventFlags = 0;
+    mFlags.set(Flag::Changeable);
 }
 
 void ForkFourFootActorLustGrass::leave_() {
@@ -32,7 +55,31 @@ void ForkFourFootActorLustGrass::loadParams_() {
 }
 
 void ForkFourFootActorLustGrass::calc_() {
-    ksys::act::ai::Action::calc_();
+    mEventFlags = 0;
+
+    ksys::act::Actor* actor = getActor();
+    if (!actor->getModel())
+        return;
+
+    ksys::as::ASEventList list;
+    if (!actor->getASList()->x_9(&list, 6, 0, 0, &ksys::as::collectSequenceEvents, 0, true))
+        return;
+
+    for (s32 i = 0; i < list.mCount; ++i) {
+        if (list.mEvents[0].mName.isEmpty())
+            mEventFlags |= 1;
+        else
+            mEventFlags |= 1 << static_cast<s8>(list.mEvents[i].mName.at(0) - '0');
+    }
+}
+
+bool ForkFourFootActorLustGrass::hasUpdateForPreDeleteCb() {
+    return true;
+}
+
+bool ForkFourFootActorLustGrass::updateForPreDelete() {
+    uking::act::deleteActorPool(&mActorPool);
+    return true;
 }
 
 }  // namespace uking::action

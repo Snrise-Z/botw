@@ -64,10 +64,12 @@ target_sources(uking PRIVATE
   actActorFactory.h
   actActorInstParams.cpp
   actActorInstParams.h
+  actActorPool.h
   actActorUtil.h
   actDragon.cpp
   actDragon.h
   actEnemy.h
+  actGanonBeastGrudgeMarkMgr.h
   actLastBossMgr.cpp
   actLastBossMgr.h
   actNpcShopData.h

@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
+#include <container/seadSafeArray.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
@@ -40,6 +41,24 @@ f32 getSlotFrameRate(void* slot);
 /// Callback used by ASList::x to test the state of an AS entry.
 bool isEntryState(void* entry, const void* arg, s32 id, bool only_active);
 
+/// Callback used by ASList::x_9 to collect the events of a sequence slot into a list.
+bool collectSequenceEvents(void* slot, const void* list, s32 id, bool only_active);
+
+/// Information about one event of an animation sequence.
+struct ASEvent {
+    sead::SafeString mName;  // 0x00
+    u32 _10;                 // 0x10
+    u32 _14;                 // 0x14
+};
+KSYS_CHECK_SIZE_NX150(ASEvent, 0x18);
+
+/// A fixed-size list of animation sequence events, as filled by ASList::x_9.
+struct ASEventList {
+    sead::SafeArray<ASEvent, 16> mEvents;  // 0x000
+    s32 mCount;                            // 0x180
+};
+KSYS_CHECK_SIZE_NX150(ASEventList, 0x188);
+
 class ASList {
 public:
     // The first five virtual functions of the class. Their names and signatures are not known yet;
@@ -63,6 +82,11 @@ public:
     /// Returns whether the entry exists and @a func returned true.
     bool x(s32 a1, const void* a2, s32 a3, s32 a4, bool (*func)(void*, const void*, s32, bool),
            s64 offset, bool a7) const;
+
+    /// Clears @a list and invokes @a func on the sequence at the given indices.
+    /// Returns whether the sequence exists and @a func returned true.
+    bool x_9(void* list, s32 id, s32 a3, s32 a4, bool (*func)(void*, const void*, s32, bool),
+             s64 offset, bool a7) const;
 
     /// Returns the value the given callback computes for the sequence at the given indices.
     f32 x_5(s32 a, s32 b, f32 (*callback)(void*), s64 offset);
