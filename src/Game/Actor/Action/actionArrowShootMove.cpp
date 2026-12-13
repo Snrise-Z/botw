@@ -2,9 +2,11 @@
 
 namespace uking::action {
 
-ArrowShootMove::ArrowShootMove(const InitArg& arg) : ksys::act::ai::Action(arg) {}
-
-ArrowShootMove::~ArrowShootMove() = default;
+ArrowShootMove::ArrowShootMove(const InitArg& arg) : ksys::act::ai::Action(arg) {
+    _14a = 0;
+    _148 = 0;
+    _144 = 0;
+}
 
 void ArrowShootMove::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Action::enter_(params);

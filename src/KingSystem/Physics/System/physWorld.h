@@ -13,6 +13,8 @@ class Heap;
 
 namespace ksys::phys {
 
+class ContactListener;
+class GroupFilter;
 class World;
 
 // 0x00000071012b37a4
@@ -23,9 +25,9 @@ class World {
 public:
     /// Arguments used to create a physics world.
     struct CreateArg {
-        void* _00{};                    // 0x00
-        void* _08{};                    // 0x08
-        ContactLayerType layer_type{};  // 0x10
+        ContactListener* contact_listener{};  // 0x00
+        GroupFilter* group_filter{};          // 0x08
+        ContactLayerType layer_type{};        // 0x10
     };
 
     World();
@@ -40,15 +42,15 @@ public:
     void unlockCS(const char* description, int unk, bool only_lock_if_needed);
 
 private:
-    hkpWorld* mHavokWorld = nullptr;  // 0x08
-    void* _10{};
-    void* _18{};
+    hkpWorld* mHavokWorld = nullptr;      // 0x08
+    ContactListener* mContactListener{};  // 0x10
+    GroupFilter* mGroupFilter{};          // 0x18
     void* _20{};
     void* _28{};
     sead::CriticalSection mCS;  // 0x30
     u32 _70{};
     u32 _74{};
-    u32 _78;
+    ContactLayerType mLayerType;  // 0x78
     u8 _7c[0x80 - 0x7c];
 };
 KSYS_CHECK_SIZE_NX150(World, 0x80);

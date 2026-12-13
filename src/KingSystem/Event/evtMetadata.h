@@ -47,6 +47,7 @@ public:
 
     bool isSetNoDeleteCurrentActor() const { return mSetNoDeleteCurrentActor; }
     bool isSkipIsStartableAirCheck() const { return mSkipIsStartableAirCheck; }
+    void setSkipIsStartableAirCheck(bool value) { mSkipIsStartableAirCheck = value; }
     bool isForceNoChild() const { return mForceNoChild; }
     bool is13() const { return _13; }
     void* get18() const { return _18; }

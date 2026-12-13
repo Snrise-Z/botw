@@ -595,7 +595,7 @@ bool Manager::callEvent(const Metadata& metadata, act::Actor* actor, void* x) {
     }
 
     CallArg arg;
-    arg._40 = x;
+    arg.mUserData = x;
     arg.mActor = actor;
     arg.mMetadata = &metadata;
 
@@ -644,7 +644,7 @@ bool Manager::callEvent_0(const ksys::Message* message) {
     }
 
     CallArg arg;
-    arg._40 = nullptr;
+    arg.mUserData = nullptr;
     arg.mActor = actor;
     arg.mMetadata = &link->getMetadata();
 
@@ -673,7 +673,7 @@ bool Manager::doCallEvent(const CallArg& arg, int* out) {
     if (mSceneChangeEventFlowName.isEmpty()) {
         if (mFlags & 0x20000)
             return false;
-        if (link._178)
+        if (link.mIsSkipStartInterval)
             return false;
         if (_1d12b)
             return false;
