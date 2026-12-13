@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadSafeArray.h>
 #include <heap/seadDisposer.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
@@ -38,6 +39,7 @@ class ActionContext;
 class ActorFactory;
 class Context;
 class Event;
+class EventFlow;
 class EventFlowMgr;
 class EventMgrDebug;
 class EventPatroller;
@@ -78,6 +80,22 @@ public:
 
     Event* getActiveEvent() const;
     bool hasActiveEvent() const;
+
+    /// Returns whether the active event flow's name and entry point match the given names.
+    /// An empty entry point matches any entry point.
+    bool isActiveEventNameEqualTo(const sead::SafeString& event_name,
+                                  const sead::SafeString& entry_point) const;
+
+    /// Loads the event flow and its child event flow that are used when the scene changes.
+    void loadSceneChangeEventFlow(const sead::SafeString& flow_name,
+                                  const sead::SafeString& entry_point);
+
+    /// Marks @a actor as being deleted on every context except the active one.
+    void setActorBeingDeletedOnContexts(act::Actor* actor);
+
+    /// Hardcoded checks used to decide whether an actor should be kept alive during an event
+    /// (korok stone actors, Ganon and the bowling minigame).
+    bool someWeirdHardcodedCheck_KorokOrGanonOrBowling(act::Actor* actor);
     // TODO: guessed name for the auto-named EventMgr::__auto4 (0x7100db19dc); decompilers should
     // pick the canonical name.
     bool isRunning() const;
@@ -242,9 +260,7 @@ private:
     // 0x1d3dc
     u32 _1d3dc;
     // 0x1d3e0
-    void* _1d3e0 = nullptr;
-    // 0x1d3e8
-    void* _1d3e8 = nullptr;
+    sead::SafeArray<EventFlow*, 2> mSceneChangeEventFlows{};
     // 0x1d3f0
     f32 _1d3f0;
     // 0x1d3f4
@@ -252,7 +268,7 @@ private:
     // 0x1d3f8
     f32 _1d3f8;
     // 0x1d400
-    sead::FixedSafeString<32> _1d400;
+    sead::FixedSafeString<32> mSceneChangeEventFlowName;
 };
 KSYS_CHECK_SIZE_NX150(Manager, 0x1d438);
 
