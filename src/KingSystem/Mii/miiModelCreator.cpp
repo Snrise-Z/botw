@@ -46,12 +46,12 @@ sead::SafeString s_beardBaseBoneName{"Beard_Base"};
 
 ModelCreator::~ModelCreator() {
     if (mModelHandle.requestedLoad())
-        mModelHandle.unloadAndResetUnitFlag20000();
+        mModelHandle.unloadAndResetUnitDeferredUnload();
 
     delete mNetfp;
 
     if (mConstructionInfoHandle.requestedLoad())
-        mConstructionInfoHandle.unloadAndResetUnitFlag20000();
+        mConstructionInfoHandle.unloadAndResetUnitDeferredUnload();
 
     if (mConstructionInfo)
         delete mConstructionInfo;

@@ -41,11 +41,11 @@ protected:
     uking::action::MessageSenderTargetNotice mSender;
     // 0x90
     MessageReceiverCallCancelMaybe mReceiver;
-    // 0xd8
+    // 0xd8 (unused: only zero-initialized)
     u32 _d8 = 0;
-    // 0xdc (layout only so far; no decompiled code writes it)
+    // 0xdc (unused: layout only; no decompiled code accesses it)
     u32 _dc;
-    // 0xe0
+    // 0xe0 (unused: only zero-initialized)
     bool _e0 = false;
 };
 KSYS_CHECK_SIZE_NX150(FriendCallAction, 0xe8);

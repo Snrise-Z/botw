@@ -40,8 +40,8 @@ LineLocationalLight::~LineLocationalLight() = default;
 // NON_MATCHING: the float and bound-box constants are materialised and stored with different
 // groupings (constant materialisation); the same values are written to the same offsets.
 LocationalLightDepthCube::LocationalLightDepthCube()
-    : mEnabled(true), _0c(0.0f, 0.0f, 0.0f, 0.0f), _20(0), _28(0), _30(0x41a0000000000000), mBBox(),
-      mMemAddr(), mTextureData(nullptr) {}
+    : mEnabled(true), mParams(0.0f, 0.0f, 0.0f, 0.0f), mIndexBuffer(), mNear(0.0f), mFar(20.0f),
+      mBBox(), mMemAddr(), mTextureData(nullptr) {}
 
 // NON_MATCHING: the agl::TextureData destructor is trivial in this repository, so the NVNtexture_
 // it stores has to be destroyed explicitly before the texture data is freed.

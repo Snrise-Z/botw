@@ -50,8 +50,10 @@ private:
     ksys::MesTransceiverId mPlayerTransceiverId;                          // 0x238
     sead::SafeArray<ksys::MesTransceiverId, 32> mGuardianTransceiverIds;  // 0x250
     ksys::act::BaseProcLink mLastBossLink;                                // 0x550
-    u16 _560 = 0;                                                         // 0x560
-    uking::act::SpinLock mLock;                                           // 0x564
+    // Zero-initialised by the constructor and never read by any decompiled function; needed
+    // to keep the lock at its original offset.
+    u16 _560 = 0;                // 0x560
+    uking::act::SpinLock mLock;  // 0x564
 };
 KSYS_CHECK_SIZE_NX150(LastBossMgr, 0x568);
 
