@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <math/seadVector.h>
 
 #include "KingSystem/Utils/Types.h"
 
@@ -12,6 +13,8 @@ class RigidBody;
 
 namespace world {
 
+class ElementRadialWind;
+
 /// A wind effect region that pushes actors around.
 class EffectWind {
 public:
@@ -21,11 +24,11 @@ public:
 private:
     u32 mFlags = 0;                         // 0x08
     u32 _0c;                                // 0x0c
-    u64 _10 = 0;                            // 0x10
+    ElementRadialWind* mElement = nullptr;  // 0x10
     phys::RigidBody* mRigidBody = nullptr;  // 0x18
-    u8 _20[0x0c];                           // 0x20
+    sead::Vector3f mPosition;               // 0x20
     f32 mSpeed = 10.0f;                     // 0x2c
-    f32 mRange = 5.0f;                      // 0x30
+    f32 mRadius = 5.0f;                     // 0x30
     u8 _34[4];                              // 0x34
 };
 KSYS_CHECK_SIZE_NX150(EffectWind, 0x38);
