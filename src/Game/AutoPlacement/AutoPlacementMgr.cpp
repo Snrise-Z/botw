@@ -74,7 +74,7 @@ void AutoPlacementMgr::HeldActor::onActorEvent(ksys::act::Actor* actor, s32 even
             return;
     }
 
-    actor->deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+    actor->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
 }
 
 // NON_MATCHING: the job-queued flag is accessed as a byte and the command dispatch is laid out

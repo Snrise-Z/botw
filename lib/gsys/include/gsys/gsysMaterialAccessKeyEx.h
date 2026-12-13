@@ -7,6 +7,7 @@ namespace gsys {
 
 class MaterialAccessKeyEx : public IModelAccesssHandle {
 public:
+    // NON_MATCHING: the compiler orders the invalid-key reset and the vtable stores differently.
     MaterialAccessKeyEx();
     ~MaterialAccessKeyEx() override;
 

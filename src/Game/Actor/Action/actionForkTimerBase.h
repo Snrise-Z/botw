@@ -18,6 +18,9 @@ public:
 
 protected:
     void calc_() override;
+
+    // 0x30
+    f32 mTimer{};
 };
 
 }  // namespace uking::action
