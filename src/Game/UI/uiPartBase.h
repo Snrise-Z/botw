@@ -14,6 +14,21 @@ public:
     explicit PartBase(eui::LayoutEx* owner);
     ~PartBase() override = default;
 
+    virtual void onSystemPauseBegin() {}
+    virtual void releaseResourcesForSystemPause() {}
+    virtual void restoreResourcesAfterSystemPause() {}
+    virtual void onUpdateForCameraMode() {}
+    virtual void onListItemEnterView() {}
+    virtual void onListItemLeaveView() {}
+    virtual void onSlideContentButtonOnStart() {}
+    virtual void onSlideContentButtonOnEnd() {}
+    virtual void onSlideContentButtonOffStart() {}
+    virtual void onSlideContentButtonOffEnd() {}
+    virtual void onSlideContentButtonDownStart() {}
+    virtual void onSlideContentButtonDownEnd() {}
+    virtual void onSlideContentButtonCancelStart() {}
+    virtual void onSlideContentButtonCancelEnd() {}
+
 private:
     u64 _128;  // 0x128
 };

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <math/seadMatrix.h>
+#include <xlink2/xlink2EventELink.h>
 #include <xlink2/xlink2HandleELink.h>
 #include <xlink2/xlink2HandleSLink.h>
 
@@ -20,6 +21,21 @@ public:
     bool isValid() const;
     void setMtx(const sead::Matrix34f& mtx);
     void setPos(const sead::Vector3f& pos);
+
+    /// Places the ELink emitter at @a mtx without touching the SLink emitter.
+    void setMtxELink(const sead::Matrix34f& mtx) {
+        auto* event = static_cast<xlink2::EventELink*>(mELink.getEvent());
+        if (event == nullptr || event->getCreateId() != u32(mELink.getCreateId()))
+            return;
+
+        // EventELink keeps its delay emit parameters private, so compute their address instead
+        // of accessing the member directly. They follow the Event base subobject.
+        auto& param = *reinterpret_cast<xlink2::EventELink::DelayEmitParam*>(
+            reinterpret_cast<u8*>(event) + sizeof(xlink2::Event));
+        param.matrix34f = mtx;
+        param.scale.set(1.0f, 1.0f, 1.0f);
+        param.flag1.setBit(3);
+    }
 
     xlink2::HandleELink mELink;  // 0x00
     xlink2::HandleSLink mSLink;  // 0x10
