@@ -40,16 +40,19 @@ public:
     enum class DeleteReason : u32 {
         /// An ordinary deletion request (map/actor cleanup, item release, ...).
         Normal = 0,
-        _1 = 1,
-        _2 = 2,
+        /// The actor was deleted because its initialization failed.
+        InitFailed = 1,
+        /// The actor was deleted because its BaseProcUnit/BaseProcHandle is no longer usable.
+        ProcUnitFailed = 2,
         BaseProcMgrDeleteAll = 4,
         _f = 0xf,
         _11 = 0x11,
         _15 = 0x15,
-        _16 = 0x16,
-        _17 = 0x17,
-        _18 = 0x18,
-        _19 = 0x19,
+        /// Deleting the actor because its connected calc child/parent is being deleted.
+        ConnectedCalcChild = 0x16,
+        ConnectedCalcParent = 0x17,
+        ConnectedCalcChildNew = 0x18,
+        ConnectedCalcParentNew = 0x19,
     };
 
     enum class SleepWakeReason : u32 {
@@ -158,8 +161,11 @@ protected:
         DoNotDelete = 0x10,
         DeleteChildOnDelete = 0x20,
         DeleteParentOnDelete = 0x40,
-        _80 = 0x80,
-        _100 = 0x100,
+        /// Set once canWakeUp has evaluated and cached its result for this frame.
+        CanWakeUpChecked = 0x80,
+        /// Cached result of canWakeUp for this frame; only meaningful while CanWakeUpChecked is
+        /// set.
+        CanWakeUp = 0x100,
         PreDeleting = 0x200,
         SleepWakeReason0 = 0x400,
         SleepWakeReason1 = 0x800,
@@ -171,10 +177,11 @@ protected:
 
     enum class StateFlags : u32 {
         RequestDelete = 1,
-        _2 = 2,
+        /// A second wake-up request source; always handled together with RequestWakeUp.
+        RequestWakeUp2 = 2,
         RequestSleep = 4,
         RequestWakeUp = 8,
-        _a = _2 | RequestWakeUp,
+        RequestWakeUpAny = RequestWakeUp2 | RequestWakeUp,
         RequestChangeCalcJobPriority = 0x10,
         _20 = 0x20,
         _40 = 0x40,
@@ -185,7 +192,8 @@ protected:
         RequestResetChild = 0x800,
         _1000 = 0x1000,
         _2000 = 0x2000,
-        _4000 = 0x4000,
+        /// Requests that the actor's state flags be reset; see shouldClearResetStateRequest_.
+        RequestResetState = 0x4000,
         RequestDeleteProcUnit = 0x8000,
     };
 
@@ -203,7 +211,8 @@ protected:
     enum class IsSpecialJobTypeResult {
         No = 0,
         Yes = 1,
-        _2 = 2,
+        /// The actor has a special job type, but the search for one must stop here.
+        YesStopSearch = 2,
     };
 
     struct InitContext {
@@ -243,7 +252,7 @@ protected:
     /// Called when a new wakeup operation is queued.
     virtual void onWakeUpRequested_(SleepWakeReason reason);
 
-    virtual bool shouldClearStateFlag4000_() { return true; }
+    virtual bool shouldClearResetStateRequest_() { return true; }
 
     /// Called when entering the Delete state.
     virtual void onEnterDelete_();
@@ -292,7 +301,9 @@ protected:
     bool setStateFlag(u32 flag_bit);
     bool setStateFlag(StateFlags flag) { return setStateFlag(sead::log2(u32(flag))); }
 
-    bool x00000071011ba9fc();
+    /// Cached, per-frame wrapper around canWakeUp_ that additionally requires a pending
+    /// wake-up request. See Flags::CanWakeUpChecked/Flags::CanWakeUp.
+    bool canWakeUp();
 
     sead::FixedSafeString<64> mName;
     u32 mId = -1;
@@ -331,7 +342,7 @@ private:
     void setJobPriorityDuringCalc_(BaseProcJobHandler*& handler, JobType type);
 
     bool canWakeUpOrFlagsSet_() {
-        return mFlags.isOn(Flags::_80) ? mFlags.isOn(Flags::_100) : canWakeUp_();
+        return mFlags.isOn(Flags::CanWakeUpChecked) ? mFlags.isOn(Flags::CanWakeUp) : canWakeUp_();
     }
 };
 KSYS_CHECK_SIZE_NX150(BaseProc, 0x180);

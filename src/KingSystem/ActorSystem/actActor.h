@@ -28,6 +28,7 @@ class Rideable;
 
 namespace uking {
 class AutoPlacementMgr;
+class MagneComponent;
 }  // namespace uking
 
 namespace gsys {
@@ -61,6 +62,10 @@ class CharacterController;
 class NavMeshCharacter;
 }  // namespace phys
 
+namespace chm {
+class Object;
+}  // namespace chm
+
 namespace res {
 class Handle;
 }  // namespace res
@@ -87,6 +92,7 @@ class ActorParam;
 class Attention;
 class ActorAttention;
 class AwarenessInstance;
+class AwarenessSourceHolder;
 class ActorWeapons;
 class BaseProcLink;
 class BoneControl;
@@ -138,7 +144,9 @@ public:
         _29 = 0x29,
         _2a = 0x2a,
         _2b = 0x2b,
-        _2e = 0x2e,
+        /// Set on actors whose own message transceiver must not be used;
+        /// ActorLinkConstDataAccess::getMessageTransceiverId returns a default id instead.
+        IsMessageTransceiverDisabled = 0x2e,
         _33 = 0x33,
         _39 = 0x39,
     };
@@ -147,7 +155,8 @@ public:
         InstEvent = 0x8,
         Invisible = 0x20,
         NoDistanceCheck = 0x80,
-        _200 = 0x200,
+        /// Set on actors whose transformation is driven by the player (e.g. held equipment).
+        PlayerControl = 0x200,
         _2000 = 0x2000,
         _8000 = 0x8000,
         /// Set while the actor is on guard (e.g. an enemy investigating a sound) but has not
@@ -156,6 +165,8 @@ public:
         /// Set once the actor has fully noticed the target.
         IsAware = 0x2000000,
         Alive = 0x4000000,
+        /// Set on actors while a sandstorm makes them emit the force-escape signal to nearby prey.
+        IsInSandstorm = 0x8000000,
         /// Set on actors that are attached to a parent actor through the connected calc parent.
         HasConnectedCalcParent = 0x40000000,
     };
@@ -166,6 +177,8 @@ public:
         Normal = 1,
         _2 = 2,
         _3 = 3,
+        /// Fades the actor out before deleting it.
+        FadeOut = 4,
     };
 
     explicit Actor(const CreateArg& arg);
@@ -352,6 +365,8 @@ public:
     virtual Chemical* getChemicalStuff();
     virtual ActorWeapons* getWeapons();
     Chemical* getChemical() const { return mChemical; }
+    /// Returns the chemical object with the given index, or null if there is no such object.
+    chm::Object* getChemicalObject(s32 index);
     virtual PlayerArmors* getArmors();
     virtual void m100();
     virtual void m101();
@@ -381,7 +396,7 @@ public:
     virtual void getAtk();
     virtual void m126();
     virtual IDamageManager* getDamageMgr();
-    virtual void m128();
+    virtual uking::MagneComponent* getMagneComponent();
     virtual void m129();
     virtual uking::act::FootRotationRideInfo* getRideInfo();
     virtual uking::act::Rideable* getRideable();
@@ -412,6 +427,9 @@ public:
 
     /// The actor's LOD state, or null if the actor has no LOD state.
     LodState* getLodState() const { return mLodState; }
+
+    /// The awareness source holder that carries the actor's own awareness state.
+    AwarenessSourceHolder* getAwarenessSourceHolder() const { return mAwarenessSourceHolder; }
 
     void emitBasicSigOn();
     void emitBasicSigOff();
@@ -476,7 +494,8 @@ protected:
     /* 0x1a0 */ void* _1a0 = nullptr;
     /* 0x1a8 */ void* _1a8 = nullptr;
     /* 0x1b0 */ Unk1 mUnk1;
-    /* 0x1c0 */ u32 _1c0 = 3;
+    /// Scheduling priority used for this actor's calc jobs; set by the actor class itself.
+    /* 0x1c0 */ u32 mJobPriority = 3;
 
     /* 0x1c8 */ BaseProcJobHandlerDualT<Actor> mJob0{this, &Actor::job0_1, &Actor::job0_2};
     /* 0x238 */ BaseProcJobHandlerDualT<Actor> mJob1{this, &Actor::job1_1, &Actor::job1_2};
@@ -539,7 +558,7 @@ protected:
     /* 0x528 */ PhysicsUserTag mPhysicsUserTag{this};
     /* 0x540 */ sead::Atomic<bool> _540 = false;
 
-    /* 0x548 */ void* _548 = nullptr;
+    /* 0x548 */ AwarenessSourceHolder* mAwarenessSourceHolder = nullptr;
     /* 0x550 */ AwarenessInstance* mAwareness = nullptr;
     /* 0x558 */ ai::RootAi* mRootAi = nullptr;
     /* 0x560 */ as::ASList* mASList = nullptr;

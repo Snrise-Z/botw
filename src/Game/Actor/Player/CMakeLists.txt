@@ -19,4 +19,6 @@ target_sources(uking PRIVATE
   actPlayerInfo.h
   actPlayerInfoBase.cpp
   actPlayerInfoStub.cpp
+  actShieldSurfingPhysics.cpp
+  actShieldSurfingPhysics.h
 )

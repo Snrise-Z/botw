@@ -27,6 +27,7 @@ class Shop;
 namespace ksys::act {
 
 class Actor;
+struct AttCheckArg;
 
 /// Provides read-only access to actor data for safe, multi-threaded access.
 class ActorLinkConstDataAccess : public BaseProcAccessor {
@@ -143,6 +144,11 @@ public:
     void setThisActorAsChild(BaseProc* parent, bool delete_child_on_delete);
 
     bool isAttClientEnabled(const sead::SafeString& client) const;
+
+    /// Runs the attention client named @a client and returns whether the check matched.
+    /// `isPlayer` selects the player-specific behaviour of the check (0x7100d13ae4).
+    bool checkAttClient(const sead::SafeString& client, Actor* actor, const AttCheckArg& arg,
+                        bool isPlayer) const;
 
     bool isFlyingBalloon() const;
     u32 getBalloonHungActorBaseProcID() const;
