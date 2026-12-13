@@ -115,7 +115,7 @@ void ScreenPauseMenuRecipe::onUpdate() {
         if (!mIconRequested[i] || !mIconHandles[i]->requestedLoad() ||
             !mIconHandles[i]->isSuccess() || !mIconHandles[i]->getResource()) {
             if (mIconHandles[i]->checkLoadStatus() &&
-                mIconHandles[i]->getStatus() == ksys::res::Handle::Status::_1) {
+                mIconHandles[i]->getStatus() == ksys::res::Handle::Status::LoadFailed) {
                 mIconHandles[i]->requestUnload2();
 
                 ksys::res::LoadRequest request;
