@@ -28,6 +28,8 @@ protected:
     const int* mDelayTimeMax_s{};
     // 0x48
     uking::act::MessageReceiverEnemyNotice mReceiver;
+    // These two fields are not read by any decompiled function; the first is only
+    // zero-initialised and the second is never touched.
     // 0xb8
     s32 _b8{};
     // 0xbc
