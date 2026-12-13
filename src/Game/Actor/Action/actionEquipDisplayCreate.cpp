@@ -110,7 +110,7 @@ void EquipDisplayCreate::calc_() {
 
     if (!child || !weapon) {
         if (weapon)
-            weapon->deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+            weapon->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
         setFailed();
         return;
     }
