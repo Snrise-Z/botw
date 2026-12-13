@@ -2,6 +2,8 @@ target_sources(uking PRIVATE
   AlbumInfo.h
   AlbumPictureIndexTable.cpp
   AlbumPictureIndexTable.h
+  uiAppMapIconPart.cpp
+  uiAppMapIconPart.h
   uiDurationTimer.h
   uiFadeProgress.cpp
   uiFadeProgress.h
