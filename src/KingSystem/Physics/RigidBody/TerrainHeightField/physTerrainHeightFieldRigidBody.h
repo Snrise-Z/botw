@@ -9,11 +9,12 @@ class TerrainHeightFieldRigidBody : public RigidBody {
 public:
     ~TerrainHeightFieldRigidBody() override;
 
-    bool getD8() const { return _d8; }
+    /// Whether impulse scaling should be applied to contacts with character controllers.
+    bool getImpulseScalingEnabled() const { return mImpulseScalingEnabled; }
 
 private:
-    void* _d0{};
-    bool _d8 = false;
+    void* mHeightField{};                 // 0xd0
+    bool mImpulseScalingEnabled = false;  // 0xd8
 };
 KSYS_CHECK_SIZE_NX150(TerrainHeightFieldRigidBody, 0xE0);
 
