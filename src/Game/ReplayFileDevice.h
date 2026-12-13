@@ -2,14 +2,11 @@
 
 #include <basis/seadTypes.h>
 #include <filedevice/seadFileDevice.h>
+#include <heap/seadHeap.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
 #include "Game/seadXmlDocument.h"
 #include "KingSystem/Utils/Types.h"
-
-namespace sead {
-class Heap;
-}
 
 namespace uking {
 

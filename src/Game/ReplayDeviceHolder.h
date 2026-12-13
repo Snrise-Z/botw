@@ -3,11 +3,10 @@
 #include <basis/seadTypes.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
+#include "Game/PadInputDevice.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking {
-
-class PadInputDevice;
 
 /// Owns a device and tracks whether it has been registered with the input replay manager.
 class ReplayDeviceHolder {
