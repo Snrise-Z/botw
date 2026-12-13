@@ -60,10 +60,7 @@ void TargetDistanceSelect::calc_() {
     }
 
     if (*mIsUpdateTarget_s)
-        child->getDynamicParamImpl<sead::Vector3f>(
-            mTargetPos_d, "TargetPos",
-            &ksys::act::ai::ParamPack::setAITreeVariable<sead::Vector3f,
-                                                         ksys::AIDefParamType::Vec3>);
+        child->setDynamicParam(*mTargetPos_d, "TargetPos");
 }
 
 void TargetDistanceSelect::changeToInside() {
