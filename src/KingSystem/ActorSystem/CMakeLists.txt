@@ -78,6 +78,7 @@ target_sources(uking PRIVATE
     AS/asStringSelector.h
     Attention/actActorAttention.h
     Attention/actAttCheck.h
+    Attention/actAttCheckArg.h
     Attention/actAttClient.cpp
     Attention/actAttClient.h
     Attention/actAttention.cpp

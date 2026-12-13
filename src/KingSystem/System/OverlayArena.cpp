@@ -37,8 +37,8 @@ void OverlayArena::destroy() {
             util::getUseListSize(mHeap), mHeap->mChildren.size(), mUnits.size());
     }
 
-    if (mFlags.isOn(Flag::_8) && mHeap)
-        mFlags.reset(Flag::_8);
+    if (mFlags.isOn(Flag::IsActive) && mHeap)
+        mFlags.reset(Flag::IsActive);
 
     res::ResourceMgrTask::instance()->removeOverlayArena(this);
     clearUnits();
@@ -58,7 +58,7 @@ bool OverlayArena::init(const OverlayArena::InitArg& arg) {
     if (arg.size == 0)
         res::stubbedLogFunction();
 
-    mFlags.change(Flag::_1, arg.set_flag_1);
+    mFlags.change(Flag::IsOverlay, arg.set_flag_1);
 
     mHeap = sead::ExpHeap::create(arg.size, arg.name, arg.heap, arg.alignment,
                                   sead::Heap::cHeapDirection_Forward, true);
@@ -67,18 +67,18 @@ bool OverlayArena::init(const OverlayArena::InitArg& arg) {
         mHeap->setAllocMode(sead::ExpHeap::AllocMode::BestFit);
 
     mHeapSize = mHeap->getSize();
-    _cc = 0;
+    mAvailableHeapSize = 0;
     mHeapFreeSize = mHeap->getFreeSize();
     mHeapName = mHeap->getName();
     mUsagePercentage = 0.0;
-    _c8 = 0;
+    mUsedHeapSize = 0;
     mMinFreePercentage = arg.min_free_percentage;
 
     if (res::ResourceMgrTask::instance())
         res::ResourceMgrTask::instance()->insertOverlayArena(this);
 
-    mFlags.change(Flag::_20, arg.set_flag_20);
-    mFlags.change(Flag::_10, arg.set_flag_10);
+    mFlags.change(Flag::UseRawHeapSize, arg.set_flag_20);
+    mFlags.change(Flag::ReportsOom, arg.set_flag_10);
 
     struct UnusedTemp {
         sead::SafeString str;
@@ -87,7 +87,7 @@ bool OverlayArena::init(const OverlayArena::InitArg& arg) {
     [[maybe_unused]] UnusedTemp temp;
     temp.str = arg.name;
 
-    mFlags.change(Flag::_8, arg.set_flag_8);
+    mFlags.change(Flag::IsActive, arg.set_flag_8);
 
     return true;
 }
@@ -95,8 +95,8 @@ bool OverlayArena::init(const OverlayArena::InitArg& arg) {
 void OverlayArena::stubbed() {}
 
 void OverlayArena::updateFlag8(bool on) {
-    if (on != mFlags.isOn(Flag::_8) && mHeap)
-        mFlags.change(Flag::_8, on);
+    if (on != mFlags.isOn(Flag::IsActive) && mHeap)
+        mFlags.change(Flag::IsActive, on);
 }
 
 void OverlayArena::clearUnits() {
@@ -157,7 +157,7 @@ s32 OverlayArena::clearCaches(s32 count, bool delete_immediately) {
         }
 
         res::ResourceMgrTask::instance()->deregisterUnit(unit);
-        _b0 = nullptr;
+        mCurrentUnit = nullptr;
         res::ResourceMgrTask::instance()->requestClearCacheForSync(&unit, true, delete_immediately);
         num++;
     }
@@ -183,7 +183,7 @@ void OverlayArena::setBloodyMoonReasonForOom_() const {
 }
 
 bool OverlayArena::isFlag1Set() const {
-    return mFlags.isOn(Flag::_1);
+    return mFlags.isOn(Flag::IsOverlay);
 }
 
 bool OverlayArena::hasNoUnits() const {
@@ -195,11 +195,11 @@ s32 OverlayArena::getNumUnits() const {
 }
 
 bool OverlayArena::isFlag10Set() const {
-    return mFlags.isOn(Flag::_10);
+    return mFlags.isOn(Flag::ReportsOom);
 }
 
 bool OverlayArena::isFlag8Set() const {
-    return mFlags.isOn(Flag::_8);
+    return mFlags.isOn(Flag::IsActive);
 }
 
 bool OverlayArena::checkIsOom() const {
@@ -251,10 +251,10 @@ util::DualHeap* OverlayArena::makeDualHeap(u32 size, const sead::SafeString& nam
 
     if (unit && !seadCheckPointer(unit)) {
         mUnits.pushBack(unit);
-        mFlags.set(Flag::_2);
+        mFlags.set(Flag::NeedsUnitSort);
     }
 
-    mFlags.set(Flag::_4);
+    mFlags.set(Flag::Modified);
     return heap;
 }
 

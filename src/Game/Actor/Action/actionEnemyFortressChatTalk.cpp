@@ -142,7 +142,7 @@ bool EnemyFortressChatTalk::handleMessage_(const ksys::Message& message) {
         return false;
 
     if (!mReply.isReceived() && mReply.receive(message)) {
-        if (mReply.mTargetLink == *mTargetActor_d)
+        if (mReply.mTargetLink.mLink == *mTargetActor_d)
             return true;
 
         mReply.reset();
@@ -151,7 +151,7 @@ bool EnemyFortressChatTalk::handleMessage_(const ksys::Message& message) {
     }
 
     if (!mBreakOff.isReceived() && mBreakOff.receive(message)) {
-        if (mBreakOff.mTargetLink == *mTargetActor_d) {
+        if (mBreakOff.mTargetLink.mLink == *mTargetActor_d) {
             mReply.reset();
             mReply.resetPayload();
             return true;
