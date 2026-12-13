@@ -1,6 +1,6 @@
 #pragma once
 
-#include <gsys/gsysModelAccessKey.h>
+#include <gsys/gsysMaterialAccessKeyEx.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
