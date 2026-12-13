@@ -45,8 +45,8 @@ void EnemyEscape::loadParams_() {
 // conversion is scheduled a step earlier near the end of the function. The same code matches in
 // loadParams_.
 void EnemyEscape::enter_(ksys::act::ai::InlineParamPack* params) {
-    mActor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_2000000);
-    mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+    mActor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsAware);
+    mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
 
     if (uking::act::isBlownOffDamageType(mActor) ||
         testRootAiFlag2(ksys::act::ai::RootAiFlag2::_0) ||

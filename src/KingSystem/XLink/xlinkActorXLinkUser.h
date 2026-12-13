@@ -30,8 +30,9 @@ public:
 
 private:
     /* 0x08 */ ActorEffects* mEffects;
-    /* 0x10 */ u64 _10;
-    /* 0x18 */ u32 _18;
+    /// Reserved asset names reported to the XLink tool through getReservedAssetName().
+    /* 0x10 */ const char** mReservedAssetNames;
+    /* 0x18 */ s32 mNumReservedAssetNames;
 };
 
 KSYS_CHECK_SIZE_NX150(ActorXLinkUser, 0x20);

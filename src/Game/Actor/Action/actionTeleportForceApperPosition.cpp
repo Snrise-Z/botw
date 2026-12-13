@@ -21,7 +21,7 @@ bool TeleportForceApperPosition::init_(sead::Heap* heap) {
 
 void TeleportForceApperPosition::enter_(ksys::act::ai::InlineParamPack* params) {
     if (!mHideEffectName_s.isEmpty() &&
-        !mActor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::_20)) {
+        !mActor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::Invisible)) {
         ksys::xlink::xlinkSearchAndEmit(mActor, mHideEffectName_s.cstr(),
                                         ksys::xlink::SearchType::Both, nullptr);
     }
