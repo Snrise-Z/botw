@@ -178,9 +178,9 @@ void* DualFrameHeap::tryAllocFromFrameHeapOrEmergency(size_t size, s32 alignment
     return ptr;
 }
 
-// NON_MATCHING: codegen only: this sead version does not declare FrameHeap::adjustBack_, so the
-// short body of that helper is inlined instead of being called. The reverse direction already
-// uses the same inline form as the original.
+// NON_MATCHING: codegen only: the two scoped locks expand with different (equivalent) null-pointer
+// checks, one pointer addition has its operands exchanged, and two adjacent state stores are merged
+// into a single pair store. The operations and their order are the same.
 size_t DualFrameHeap::adjust() {
     sead::Heap* parent = mParent;
     if (!parent)
@@ -191,17 +191,10 @@ size_t DualFrameHeap::adjust() {
                                                                          parent->isLockEnabled());
 
     if (mDirection == sead::Heap::cHeapDirection_Forward) {
-        if (mState.mTailPtr != static_cast<u8*>(mStart) + mSize)
-            return mSize;
+        if (mState.mTailPtr == static_cast<u8*>(mStart) + mSize)
+            return adjustBack_();
 
-        size_t size = reinterpret_cast<uintptr_t>(mState.mHeadPtr) - getStartAddress();
-        if (parent->resizeBack(mStart, size)) {
-            mState.mTailPtr = mState.mHeadPtr;
-            mSize = size;
-        } else {
-            size = mSize;
-        }
-        return size;
+        return mSize;
     }
 
     if (mState.mHeadPtr == mStart) {
@@ -215,8 +208,6 @@ size_t DualFrameHeap::adjust() {
     return mSize;
 }
 
-// NON_MATCHING: codegen only: the scoped lock is expanded with an explicit lock/unlock pair and
-// the instructions are scheduled differently; the same operations are performed in the same order.
 void* DualFrameHeap::tryAlloc(size_t size, s32 alignment) {
     if (isLockEnabled())
         mCS.lock();
@@ -247,21 +238,21 @@ void DualFrameHeap::free(void* ptr) {
         mHeap2->free(ptr);
 }
 
-// NON_MATCHING: codegen only: the Heap::dispose_ cleanup call before the state reset is absent
-// because this sead version does not declare it (see LIBRARY GAP below); the reset itself only
-// differs in the operand order of one pointer addition.
 void DualFrameHeap::freeAll() {
     const sead::ConditionalScopedLock<sead::CriticalSection> lock(&mCS, isLockEnabled());
+
+    dispose_(nullptr, nullptr);
 
     // Reset the free areas to their initial state.
     const bool forward = mDirection == sead::Heap::cHeapDirection_Forward;
     mState.mHeadPtr =
         forward ? static_cast<u8*>(mStart) + sizeof(DualFrameHeap) : static_cast<u8*>(mStart);
-    mState.mTailPtr = static_cast<u8*>(mStart) + (forward ? mSize : mSize - sizeof(DualFrameHeap));
+    mState.mTailPtr = reinterpret_cast<void*>((forward ? mSize : mSize - sizeof(DualFrameHeap)) +
+                                              reinterpret_cast<uintptr_t>(mStart));
 }
 
-// NON_MATCHING: codegen only: the addition of the two free sizes is scheduled after the virtual
-// call to getSize() instead of before it. The operations and their order are the same.
+// NON_MATCHING: codegen only: the vtable load for the virtual getSize() call is scheduled after
+// the addition of the two free sizes instead of before it. The operations are the same.
 size_t DualFrameHeap::getFreeSize() const {
     size_t free_size = sead::FrameHeap::getFreeSize();
     if (mHeap2)
@@ -270,8 +261,8 @@ size_t DualFrameHeap::getFreeSize() const {
     return sead::MathSizeT::min(free_size, getSize());
 }
 
-// NON_MATCHING: codegen only: the maximum is chosen after the virtual call to getSize() instead
-// of before it. The operations and their order are the same.
+// NON_MATCHING: codegen only: the vtable load for the virtual getSize() call is scheduled after
+// choosing the maximum instead of before it. The operations are the same.
 size_t DualFrameHeap::getMaxAllocatableSize(int alignment) const {
     size_t size = sead::FrameHeap::getMaxAllocatableSize(alignment);
     if (mHeap2)
@@ -322,9 +313,8 @@ void DualFrameHeap::makeMetaString_(sead::BufferedSafeString* string) {
     string->copy("Icon=CIRCLE_BLACK");
 }
 
-// LIBRARY GAP: sead::Heap::dispose_ (0x7100b08490) is not declared in this sead version. The
-// original destructor calls it, which also forces the vtable stores; without it the destructor
-// collapses to a tail call of the base destructor. Postponed until the declaration exists.
-// DualFrameHeap::~DualFrameHeap() {}
+DualFrameHeap::~DualFrameHeap() {
+    dispose_(nullptr, nullptr);
+}
 
 }  // namespace ksys::util

@@ -51,6 +51,8 @@ protected:
 KSYS_CHECK_SIZE_NX150(sead::ExpHeap, 0x110);
 KSYS_CHECK_SIZE_NX150(DualHeap, 0x130);
 
+/// Not marked final: this keeps the virtual getSize() call in getFreeSize()/getMaxAllocatableSize()
+/// dispatched through the vtable as in the original, instead of being devirtualised.
 class DualFrameHeap : public sead::FrameHeap {
     SEAD_RTTI_OVERRIDE(DualFrameHeap, sead::FrameHeap)
 
