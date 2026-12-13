@@ -34,10 +34,10 @@ struct InitParams {
     sead::TaskBase* root_task;                  // 0x18
     ksys::frm::RootTaskParam* root_task_param;  // 0x20
     uking::ui::ScreenFactory* screen_factory;   // 0x28
-    u32 _30;                                    // 0x30
+    u32 screen_factory_flags;                   // 0x30
     sead::SafeString app_def_path;              // 0x38
     uking::SystemPauseMgr* system_pause_mgr;    // 0x48
-    u16 _50;                                    // 0x50
+    u16 resource_heap_flags;                    // 0x50
 };
 
 // 0x0000007100f3a4e4
@@ -64,6 +64,10 @@ void InitializeApp(const InitParams& params);
 
 // 0x0000007100f40370
 void setPlayerLink(act::PlayerLink* link);
+
+/// Reports that the emergency heap was used through a play report.
+// 0x0000007100fd266c
+void reportEmergencyHeapUse(sead::Heap* heap);
 
 // Frame calculation steps.
 // 0x0000007100f3d534

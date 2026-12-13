@@ -64,7 +64,7 @@ void CameraSystem::init(const char* name, const al::ByamlIter& iter,
 
         ksys::res::LoadRequest request;
         request.mRequester = "CameraSystem";
-        request._22 = true;
+        request.mIsOnDemandLoad = true;
         request.mPackHandle = packHandle;
 
         mHandles[i].requestLoad(path, &request, nullptr);

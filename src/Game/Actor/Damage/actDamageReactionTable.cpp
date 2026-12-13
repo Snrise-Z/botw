@@ -25,7 +25,7 @@ bool DamageReactionTable::load(sead::Heap* heap) {
     ksys::res::Handle handle;
     ksys::res::LoadRequest request;
     request.mRequester = "DamageInfoMgr";
-    request._22 = false;
+    request.mIsOnDemandLoad = false;
 
     sead::FixedSafeString<128> path;
     path.format("DamageParam/DamageReactionTable.bxml");

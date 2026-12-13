@@ -14,8 +14,8 @@ void DebugStatus::setStatus(const sead::SafeStringBase<char>& status) {
 void DebugStatus::clear() {
     mTimerMs = 0;
     mTimerRunning = false;
-    _4 = 0;
-    _8 = 0;
+    mCurrent = 0;
+    mTotal = 0;
     mStatus.clear();
 }
 

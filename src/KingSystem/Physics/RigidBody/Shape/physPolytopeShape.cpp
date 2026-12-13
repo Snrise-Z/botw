@@ -71,7 +71,7 @@ void PolytopeShape::setNumVertices(u16 num) {
 PolytopeShape::PolytopeShape(const PolytopeShapeParam& param)
     : mMaterialMask(param.common.getMaterialMask()), mNumVertices(param.vertex_num) {
     if (param.common.item_code_disable_stick)
-        mMaterialMask.getData().setCustomFlag(MaterialMaskData::CustomFlag::_0);
+        mMaterialMask.getData().setCustomFlag(MaterialMaskData::CustomFlag::ItemCodeDisableStick);
 
     setMaterialMask(mMaterialMask);
 }

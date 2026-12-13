@@ -23,10 +23,12 @@ public:
     virtual ~ModelResourceEntryPool();
 
 private:
-    sead::CriticalSection mCriticalSection;  // 0x08
-    void* _48 = nullptr;
-    void* _50 = nullptr;
-    u32 _58 = 0;
+    sead::CriticalSection mCriticalSection{
+        nullptr, sead::IDisposer::HeapNullOption::DoNotAppendDisposerIfNoHeapSpecified};  // 0x08
+    void** _48 = nullptr;                                                            // 0x48
+    s32 _50 = 0;                             // 0x50
+    s32 _54 = 0;                             // 0x54
+    s32 _58 = 0;                             // 0x58
 };
 KSYS_CHECK_SIZE_NX150(ModelResourceEntryPool, 0x60);
 

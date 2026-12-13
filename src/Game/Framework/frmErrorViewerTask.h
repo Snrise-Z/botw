@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <container/seadRingBuffer.h>
 #include <framework/seadCalculateTask.h>
+#include <prim/seadDelegate.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <thread/seadCriticalSection.h>
 #include "KingSystem/Graphics/aglDrawMethod.h"
@@ -60,25 +61,25 @@ private:
         bool mClearOnDestruction = false;
     };
 
-    InstancePtrClearer mInstancePtrClearer;        // 0x168
-    sead::CriticalSection mCS;                     // 0x170
-    sead::FixedRingBuffer<Entry, 64> mErrorQueue;  // 0x1b0
-    s32 mState;                                    // 0x3c8
-    Entry mCurrentError;                           // 0x3cc
-    u8 _3d4[0x4];                                  // 0x3d4
-    u8* mBuffer;                                   // 0x3d8
-    s32 mIdleCounter;                              // 0x3e0
-    bool mPrevAutoDimEnabled;                      // 0x3e4
-    bool mOwnsBuffer;                              // 0x3e5
-    bool mWasErrorViewerOpen;                      // 0x3e6
-    bool mIsErrorViewerOpen;                       // 0x3e8
-    u8 _3e9[0x7];                                  // 0x3e9
-    agl::lyr::DrawMethod mDrawMethod1;             // 0x3f0
-    agl::lyr::DrawMethod mDrawMethod2;             // 0x450
-    State mState2;                                 // 0x4b0
-    u8 _4c0[0x20];                                 // 0x4c0
-    u8 _4e0[0x20];                                 // 0x4e0
-    Entry mLastError;                              // 0x500
+    InstancePtrClearer mInstancePtrClearer;                      // 0x168
+    sead::CriticalSection mCS;                                   // 0x170
+    sead::FixedRingBuffer<Entry, 64> mErrorQueue;                // 0x1b0
+    s32 mState;                                                  // 0x3c8
+    Entry mCurrentError;                                         // 0x3cc
+    u8 _3d4[0x4];                                                // 0x3d4
+    u8* mBuffer;                                                 // 0x3d8
+    s32 mIdleCounter;                                            // 0x3e0
+    bool mPrevAutoDimEnabled;                                    // 0x3e4
+    bool mOwnsBuffer;                                            // 0x3e5
+    bool mWasErrorViewerOpen;                                    // 0x3e6
+    bool mIsErrorViewerOpen;                                     // 0x3e8
+    u8 _3e9[0x7];                                                // 0x3e9
+    agl::lyr::DrawMethod mDrawMethod1;                           // 0x3f0
+    agl::lyr::DrawMethod mDrawMethod2;                           // 0x450
+    State mState2;                                               // 0x4b0
+    sead::Delegate1<ErrorViewerTask, Entry> mPushErrorDelegate;  // 0x4c0
+    sead::DelegateR<ErrorViewerTask, State> mGetStateDelegate;   // 0x4e0
+    Entry mLastError;                                            // 0x500
 };
 KSYS_CHECK_SIZE_NX150(ErrorViewerTask, 0x508);
 
