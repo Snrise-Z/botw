@@ -6,9 +6,9 @@
 namespace ksys::chm {
 
 // NON_MATCHING: every field is initialised to the same value and the same debug bookkeeping runs;
-// the remaining difference is only code generation for the zero-initialisation of the 0x18 and
-// 0x1a8 blocks and the scheduling of the individual member stores, which makes this function a
-// little smaller than the original.
+// the remaining difference is only the order in which clang schedules the member stores and pairs
+// adjacent members into wide stores, which makes this function a few bytes smaller than the
+// original.
 Object::Object() {
     if (mWorld->isInWorld(this))
         System::checkDebugDestroy(this);
