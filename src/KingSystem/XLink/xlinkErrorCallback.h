@@ -9,6 +9,5 @@ class User;
 class ErrorCallback {
 public:
     virtual void errorOccurred(const Error& error, const User& user, const char* message);
-    virtual void debugBreakRequested();
 };
 }  // namespace xlink2
