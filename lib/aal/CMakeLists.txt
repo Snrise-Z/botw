@@ -46,6 +46,7 @@ add_library(aal OBJECT
   include/aal/SpatialCalcResult.h
   include/aal/SpatialCalculator.h
   include/aal/SpatialPlayingParam.h
+  include/aal/SpatialPlayingParamPool.h
   include/aal/StreamingViewer.h
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
@@ -58,6 +59,7 @@ add_library(aal OBJECT
   src/ListenerMgr.cpp
   src/ShapeMgr.cpp
   src/SpatialPlayingParam.cpp
+  src/SpatialPlayingParamPool.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AuxBusCtrl.cpp

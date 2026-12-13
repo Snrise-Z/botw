@@ -228,7 +228,7 @@ s32 AutoPlacement::placeGroup(AutoPlacementFlowRes* res) {
 
     mThing2.mRaycast = mThing1.mRaycast;
     mWaitFrames = 0;
-    mHitFlags = 0xFF;
+    mItemUse = 0xFF;
 
     auto& grp = mGroups[mGroupIdx];
     if (grp.mRideList.isEmpty()) {
@@ -396,7 +396,7 @@ void AutoPlacement::sub_7100650C28(ksys::phys::RigidBody* rb) {
     mNearFlag.set(ksys::act::hasTag(actor, ksys::act::tags::Tree) ||
                   ksys::act::hasTag(actor, ksys::act::tags::AutoPlacementForbidCreate));
 
-    mHitFlags.set(actor->getName() == "AirWallHorse");
+    mItemUse.set(actor->getName() == "AirWallHorse");
 }
 
 const char* PlacementThing::getCurrentGroundMat() const {
