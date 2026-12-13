@@ -7,10 +7,10 @@ namespace ksys::ui {
 // vtable stores and merges the member initialisations differently. Every member is initialised to
 // the same value as in the original.
 ScreenBaseEx::ScreenBaseEx() : mMessageTransceiver(this), mMsgTransceiver(*this) {
-    _298.setBuffer(10, _2a8);
+    mControlArray.setBuffer(10, mControlArrayBuffer);
     _2f8 = 0;
     _291 = 0;
-    _292 = 0xfe7f;
+    mFlags = 0xfe7f;
 }
 
 // NON_MATCHING: same secondary-vtable offset difference as the constructor, and the intrusive list

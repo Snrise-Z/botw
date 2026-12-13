@@ -6,6 +6,7 @@
 #include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
 #include "KingSystem/Utils/Thread/MessageReceiverAdapter.h"
 #include "KingSystem/Utils/Thread/MessageTransceiverCommon.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace nn::ui2d {
 class AnimTransform;
@@ -60,8 +61,10 @@ private:
         MessageReceiverAdapter mAdapter;  // 0x90
     };
 
-    /// Intrusive list of the screen's controls. Removing a node unlinks it and relinks it to
-    /// itself so that it can no longer be reached from the list.
+    /// Intrusive list of the screen's controls. This mirrors sead::ListImpl's layout (sentinel
+    /// node followed by a count), but the original's node removal relinks the removed node to
+    /// itself instead of clearing its links the way sead::ListImpl::erase does, so a local list is
+    /// kept to reproduce the removal exactly.
     class ControlList {
     public:
         struct Node {
@@ -89,14 +92,18 @@ private:
     nn::ui2d::AnimTransform* mAnimTransform = nullptr;        // 0x288
     u8 _290 = 0;                                              // 0x290
     u8 _291 = 0;                                              // 0x291
-    u16 _292 = 0;                                             // 0x292
+    u16 mFlags = 0;                                           // 0x292
     u8 _294 = 0xff;                                           // 0x294
     u8 _295 = 0;                                              // 0x295
     u8 _296[2];                                               // 0x296
-    sead::PtrArray<Control> _298;                             // 0x298
-    Control* _2a8[10];                                        // 0x2a8
-    u32 _2f8;                                                 // 0x2f8
-    u32 _2fc;                                                 // 0x2fc
+    // Fixed-size array of controls; the buffer is only used as long as the screen lives.
+    sead::PtrArray<Control> mControlArray;  // 0x298
+    Control* mControlArrayBuffer[10];       // 0x2a8
+    // The remaining fields have not been used by any decompiled function yet.
+    u32 _2f8;  // 0x2f8
+    u32 _2fc;  // 0x2fc
 };
+
+KSYS_CHECK_SIZE_NX150(ScreenBaseEx, 0x300);
 
 }  // namespace ksys::ui
