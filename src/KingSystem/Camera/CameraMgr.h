@@ -20,6 +20,12 @@ public:
     bool init(const s32* ids);
     sead::LookAtCamera* getLookAtCamera() const;
 
+    // Names come from the function list; their purpose is not clear yet.
+    void __auto0(s32 index, sead::LookAtCamera* camera);
+    void __auto1(s32 index, sead::LookAtCamera* camera);
+    void __auto2(s32 index);
+    void __auto3(s32 index);
+
 private:
     CameraS1 mCameras[2];  // 0x28
 };
