@@ -131,7 +131,7 @@ u32 ClusteredRenderer::load(Cluster* cluster, res::Handle* handle, u32 id) {
             if (modelInfo.bfres != nullptr) {
                 res::LoadRequest request;
                 request.mRequester = "act::ClusteredRenderer";
-                request._22 = true;
+                request.mIsOnDemandLoad = true;
                 sead::FormatFixedSafeString<128> path("Model/%s.bfres", modelInfo.bfres);
                 cluster->models[i].handle.requestLoad(path, &request);
                 cluster->models[i].name = act::InfoData::instance()->getName(name.cstr());
@@ -355,7 +355,7 @@ void ClusteredRenderer::loadX(ClusterData* container, u32 id) {
     res::LoadRequest request;
     request.mRequester = "act::ClusteredRenderer";
     request.mLaneId = 2;
-    request._22 = true;
+    request.mIsOnDemandLoad = true;
     if (ksys::aoc::Manager::instance())
         request.mAocFileDevice = ksys::aoc::Manager::instance()->getFileDeviceForMapFile(path);
 

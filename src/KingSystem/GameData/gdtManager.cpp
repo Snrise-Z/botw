@@ -141,7 +141,7 @@ void Manager::init(sead::Heap* heap, sead::Framework* framework) {
 void Manager::loadShopGameDataInfo(const sead::SafeString& path) {
     res::LoadRequest req;
     req.mRequester = "gdtManager";
-    req._26 = false;
+    req.mDeferUnload = false;
     if (!sead::DynamicCast<res::Resource>(mShopGameDataInfoHandle.load(path, &req)))
         return;
 
@@ -870,7 +870,7 @@ void Manager::syncData(char* data) {
 constexpr size_t ComBufferSize = 0x1a000;
 
 void Manager::syncStart() {
-    if (KingEditor::instance()->get88() == 0 || util::getDebugHeap() == nullptr)
+    if (KingEditor::instance()->getState() == 0 || util::getDebugHeap() == nullptr)
         return;
 
     if (mGameDataComHeap) {
