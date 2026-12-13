@@ -16,6 +16,9 @@ public:
     NearestActorSearch(const char* name, Actor* self, BaseProc** result, const sead::Vector3f& pos);
     virtual ~NearestActorSearch();
 
+    /// Considers @a proc as a candidate and keeps the closest one seen so far.
+    void operator()(BaseProc* proc);
+
 private:
     /* 0x08 */ sead::Vector3f mPosition{};
     /* 0x14 */ f32 mDistance = 0.0f;
