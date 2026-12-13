@@ -67,9 +67,9 @@ class BaseProcCreateTask : public ManagedTask {
 
 public:
     enum class LaneId : u8 {
-        _0 = 0,
-        _1 = 1,
-        _2 = 2,
+        Lane0 = 0,
+        Lane1 = 1,
+        Lane2 = 2,
     };
 
     explicit BaseProcCreateTask(sead::Heap* heap);
