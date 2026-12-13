@@ -160,6 +160,8 @@ target_sources(uking PRIVATE
     System/physContactPointInfo.h
     System/physHavokMemoryAllocator.cpp
     System/physHavokMemoryAllocator.h
+    System/physHavokWorkerThreadPool.cpp
+    System/physHavokWorkerThreadPool.h
     System/physLayerContactPointInfo.cpp
     System/physLayerContactPointInfo.h
     System/physEntityContactListener.cpp

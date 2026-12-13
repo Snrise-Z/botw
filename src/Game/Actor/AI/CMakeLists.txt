@@ -1316,6 +1316,7 @@ target_sources(uking PRIVATE
   aiMessageReceiverHorseRideTurnFail.h
   aiMessageReceiverHorseRideTurnFinish.h
   aiMessageReceiverPullOutTreeReady.h
+  aiMessageSenderFortressChatEnd.h
   aiMessageSenderPullOutTreeRequest.h
   aiMetalObjectBuried.cpp
   aiMetalObjectBuried.h
@@ -2448,12 +2449,18 @@ target_sources(uking PRIVATE
   behaviorOnChangeXLinkCreate.h
   behaviorOnChangeXLinkCreateAtTarget.cpp
   behaviorOnChangeXLinkCreateAtTarget.h
+  behaviorOnChangeXLinkCreateForLocator.cpp
+  behaviorOnChangeXLinkCreateForLocator.h
   behaviorOnStateXLinkCreate.cpp
   behaviorOnStateXLinkCreate.h
   behaviorPlayerParasailAltitude.cpp
   behaviorPlayerParasailAltitude.h
   behaviorSendControlFireMessage.cpp
   behaviorSendControlFireMessage.h
+  behaviorSetLocalBoneOffsetRandom.cpp
+  behaviorSetLocalBoneOffsetRandom.h
+  behaviorTargetFindSpreadToTag.cpp
+  behaviorTargetFindSpreadToTag.h
   behaviorXLinkCreateForSandworm.cpp
   behaviorXLinkCreateForSandworm.h
 )
