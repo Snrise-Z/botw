@@ -42,9 +42,7 @@ void EnemyNoticeSound::calc_() {
         }
     }
 
-    getCurrentChild()->getDynamicParamImpl<sead::Vector3f>(
-        mTargetPos_d, "TargetPos",
-        &ksys::act::ai::ParamPack::setAITreeVariable<sead::Vector3f, ksys::AIDefParamType::Vec3>);
+    getCurrentChild()->setDynamicParam(*mTargetPos_d, "TargetPos");
 }
 
 void EnemyNoticeSound::changeToNotice() {

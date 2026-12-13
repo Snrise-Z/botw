@@ -35,6 +35,8 @@ public:
     bool auto0(const sead::Vector3f& pos, u32 placement_type);
     // 0x0000007100659350
     bool auto11(const sead::Vector3f& pos);
+    // 0x000000710065946c
+    bool isNonAutoPlacement(const sead::Vector3f& pos, bool check_one_hit_obliterator);
 
     /// An actor that is held back by the manager so it is not unloaded while it is being placed.
     class HeldActor {
