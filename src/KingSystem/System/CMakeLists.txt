@@ -8,11 +8,13 @@ target_sources(uking PRIVATE
     GameController.cpp
     GameController.h
     GameToolBase.cpp
+    PerformanceMgrNx.h
     StatisticsMgr.cpp
     StatisticsMgr.h
     UI/ArcResource.h
     UI/ArcResourceMgr.cpp
     UI/ArcResourceMgr.h
+    UI/ArcResourceMgrEui.cpp
     UI/ArcResourceMgrEui.h
     UI/euiAnimatorSet.h
     UI/euiBoxCursorMgr.h
@@ -22,11 +24,13 @@ target_sources(uking PRIVATE
     UI/euiControlBase.h
     UI/euiDrawInfoEx.h
     UI/euiLayoutEx.h
+    UI/euiMessageMgr.cpp
     UI/euiMessageMgr.h
     UI/euiMessageSet.h
     UI/euiMessageString.h
     UI/euiMultiArcResourceAccessor.h
     UI/euiPartsEx.h
+    UI/euiSharcArchive.h
     UI/euiTagProcessor.h
     UI/euiUIController.h
     UI/nnFontTagProcessorBase.h

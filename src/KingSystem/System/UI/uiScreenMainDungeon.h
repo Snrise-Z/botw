@@ -20,9 +20,9 @@ public:
     TagProcessor* doCreateTagProcessor_(sead::Heap* heap) override;
 
 private:
-    s32 mState1;  // 0x300
-    s32 mState2;  // 0x304
-    s32 _308;     // 0x308
+    s32 mTitleState;         // 0x300
+    s32 mLocationNameState;  // 0x304
+    s32 mMessagePageIndex;   // 0x308
 
     eui::MessageString mMessage;                 // 0x310
     sead::FixedSafeString<256> mMessageText;     // 0x320

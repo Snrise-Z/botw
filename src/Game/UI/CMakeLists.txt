@@ -56,10 +56,14 @@ target_sources(uking PRIVATE
   uiPickUpWinMaterial.h
   uiPictureLoader.cpp
   uiPictureLoader.h
+  uiPictureResource.h
+  uiPictureTextureResourceMaybe.h
   uiRuneAppDisplayInfo.h
   uiScreenAppMap.h
   uiScreenEx.h
   uiScreenFactory.h
+  uiScreenPauseMenuRecipe.cpp
+  uiScreenPauseMenuRecipe.h
   uiScreenPickUp.cpp
   uiScreenPickUp.h
   uiSheikSensorGaugeState.cpp

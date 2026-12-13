@@ -4,6 +4,8 @@
 #include <prim/seadRuntimeTypeInfo.h>
 
 namespace evfl {
+class ActionDoneHandler;
+struct ActionArg;
 struct ResAction;
 class ParamAccessor;
 }  // namespace evfl
@@ -27,9 +29,10 @@ public:
 
     ActorBase* getParent() const { return mParent; }
 
-    virtual bool m4();
-    virtual void m5(bool, bool);
-    virtual bool m6();
+    virtual void invokeFlowchart(evfl::ActionDoneHandler& handler, const evfl::ActionArg& arg,
+                                 evfl::ActionDoneHandler& source);
+    virtual void onClipEnter(ActionContext* context, const evfl::ActionArg& arg);
+    virtual void onClipLeave(ActionContext* context, const evfl::ActionArg& arg);
     virtual void setupParams(ActionContext& context, const evfl::ParamAccessor& params) {}
     virtual void play();
 

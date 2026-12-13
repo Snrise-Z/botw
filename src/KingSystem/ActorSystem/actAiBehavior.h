@@ -38,6 +38,10 @@ public:
     bool getF32(const f32** value, const sead::SafeString& key) const;
     bool getVec3Static(const sead::Vector3f** value, const sead::SafeString& key) const;
 
+    /// Looks up a map unit parameter. The value is updated with a default if the key is missing.
+    template <typename T>
+    bool getMapUnitParam(T* value, const sead::SafeString& key) const;
+
     /// Registers this behavior in the given lists, updating its pending state.
     void set(Behavior** behaviors, Behavior** dynamic_params_behaviors);
     /// Unregisters this behavior from the given lists, updating its pending state.

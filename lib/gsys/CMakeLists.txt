@@ -14,17 +14,21 @@ add_library(gsys OBJECT
   include/gsys/gsysMemBuffer.h
   include/gsys/gsysModel.h
   include/gsys/gsysModelAccessKey.h
+  include/gsys/gsysModelAutoAnimation.h
   include/gsys/gsysModelDrawObj.h
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelRenderContext.h
   include/gsys/gsysModelRenderQueue.h
+  include/gsys/gsysModelRenderUnit.h
   include/gsys/gsysModelRenderUnitNodeArray.h
+  include/gsys/gsysModelRenderUnitSortNode.h
   include/gsys/gsysModelResource.h
   include/gsys/gsysModelRig.h
   include/gsys/gsysModelScene.h
   include/gsys/gsysModelSceneConfig.h
   include/gsys/gsysIModelProcedural.h
   include/gsys/gsysIModelScenePassCallback.h
+  include/gsys/gsysIModelShaderCallback.h
   include/gsys/gsysIResourceEditor.h
   include/gsys/gsysIResourceEditorCallback.h
   include/gsys/gsysModelUnit.h
@@ -35,11 +39,18 @@ add_library(gsys OBJECT
   include/gsys/gsysParticleMgr.h
   include/gsys/gsysPointLight.h
   include/gsys/gsysSpotLight.h
+  include/gsys/gsysSystemTask.h
+  include/nn/g3d/ResBoneVisibilityAnimData.h
+  include/nn/g3d/ResMaterialAnimData.h
+  include/nn/g3d/ResModelData.h
   include/nn/g3d/ResShaderArchive.h
+  include/nn/g3d/ResSkeletalAnimData.h
 
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysMemBuffer.cpp
   src/gsys/gsysModelAccessKey.cpp
+  src/gsys/gsysModelAutoAnimation.cpp
+  src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelSceneConfig.cpp
   src/gsys/gsysParticleConfig.cpp
 )
@@ -47,7 +58,7 @@ add_library(gsys OBJECT
 target_compile_options(gsys PRIVATE -fno-exceptions)
 target_compile_options(gsys PRIVATE -fno-strict-aliasing)
 target_compile_options(gsys PRIVATE -Wno-invalid-offsetof)
-target_include_directories(gsys PUBLIC include/)
+target_include_directories(gsys PUBLIC include/ PRIVATE ../../src)
 
 if(NOT TARGET sead)
   add_subdirectory(../sead)

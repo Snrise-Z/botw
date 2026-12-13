@@ -159,10 +159,15 @@ public:
     Handle::Status requestLoad(Handle* handle, const sead::SafeString& path,
                                const ILoadRequest& request);
     void addSExtensionPrefix(sead::StringBuilder& builder) const;
+    void dropSFromExtension(sead::StringBuilder& builder) const;
     Handle::Status requestLoadForSync(Handle* handle, const sead::SafeString& path,
                                       const ILoadRequest& request);
     void requestUnload(Handle* handle);
     void requestUnloadForSync(Handle* handle);
+
+    void repairAllHandlesForSync();
+    bool isTexHandleMgrFlag2Set() const;
+    void registerTexUnit(TextureHandleMgr::Unit* unit);
 
     void registerUnit(ResourceUnit* unit);
     void deregisterUnit(ResourceUnit* unit);
@@ -275,7 +280,7 @@ public:
     KSYS_CHECK_SIZE_NX150(GetResourceSizeInfoArg, 0x48);
 
     void getResourceSizeInfo(ResourceSizeInfo* info, const GetResourceSizeInfoArg& arg);
-    void getHeapSizeForResLoad(ResourceSizeInfo* info, const GetResourceSizeInfoArg& arg);
+    void getHeapSizeForResLoad(ResourceSizeInfo* info, const GetResourceSizeInfoArg* arg);
 
     void removeOverlayArena(OverlayArena* arena);
 
@@ -343,7 +348,7 @@ private:
     };
     InstancePtrClearer mInstancePtrClearer;
 
-    sead::TypedBitFlag<Flag> mFlags;
+    mutable sead::TypedBitFlag<Flag> mFlags;
     sead::TypedBitFlag<CacheControlFlag> mCacheControlFlags;
     /// Size of the compacted heap used for mip 0 texture data.
     u32 mMip0HeapSize = 0;  // 0x17c
