@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionNPCWait.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -19,6 +20,8 @@ public:
 protected:
     void calc_() override;
 
+    // 0x40
+    ksys::Timer mTimer{};
     // static_param at offset 0x50
     const int* mWaitFrame_s{};
 };

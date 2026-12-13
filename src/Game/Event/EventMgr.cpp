@@ -60,7 +60,7 @@ void EventMgr::init(sead::Heap* heap) {
         return;
 
     mTxOnly =
-        new (heap, alignof(ksys::MessageTransceiverTxOnly)) ksys::MessageTransceiverTxOnly(*this);
+        new (heap, alignof(ksys::MessageTransceiverTxOnly)) ksys::MessageTransceiverTxOnly(this);
     uking::DebugBoardTransceiverRef transceiver_ref(mTransceiver);
     registerTransceiverToDebugBoardBroker1(mDebugBoardRef, transceiver_ref);
     manager->setActorFactory(new (heap, alignof(GameEventSystem)) GameEventSystem);
