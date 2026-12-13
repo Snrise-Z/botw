@@ -117,7 +117,7 @@ BaseProc* BaseProcHandle::releaseAndWakeProc() {
 
         proc = accessor.mProc;
         if (proc)
-            proc->wakeUp(BaseProc::SleepWakeReason::_0);
+            proc->wakeUp(BaseProc::SleepWakeReason::Normal);
     }
 
     mUnit = nullptr;

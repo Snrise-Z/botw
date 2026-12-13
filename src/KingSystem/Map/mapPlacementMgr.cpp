@@ -61,8 +61,8 @@ void PlacementMgr::x_3() {
     }
 }
 
-void PlacementMgr::reset7F0() {
-    _7f0 = 0;
+void PlacementMgr::resetRemovalState() {
+    mRemovalState = 0;
 }
 
 // NON_MATCHING
@@ -92,7 +92,7 @@ void PlacementMgr::auto0() {
     if (mThread == nullptr)
         return;
     mFlags.set(MgrFlag::_2);
-    _278 = 0;
+    mCounter = 0;
 }
 
 void PlacementMgr::printDebugInfo() {
@@ -117,7 +117,7 @@ void PlacementMgr::printDebugInfo() {
 }
 
 void PlacementMgr::incrementCounter() {
-    _278++;
+    mCounter++;
 }
 
 void PlacementMgr::x() {
@@ -200,7 +200,7 @@ void PlacementMgr::threadFn(sead::Thread* thread, sead::MessageQueue::Element ms
         if (msg == 3) {
             mPlacementActors->threadSpawnGenGroupActors(mCameraPos,
                                                         &mTraverseResults[old_idx].actors);
-            _30 = 4;
+            mLoadState = 4;
             threadLoadUnloadCheck(1, 0);
         }
         mFlags.reset(MgrFlag::_200);
@@ -221,18 +221,18 @@ void PlacementMgr::threadFn(sead::Thread* thread, sead::MessageQueue::Element ms
     const f32 dist = std::sqrt(dx * dx + dy * dy + dz * dz);
 
     bool should_check;
-    if (_2c == 5) {
+    if (mStatus == Status::WaitingForDirectActorGen) {
         should_check = true;
     } else {
-        should_check = dist > 2.0f && _2c == 0;
-        if (_2c == 4) {
+        should_check = dist > 2.0f && mStatus == Status::Idle;
+        if (mStatus == Status::WaitingForUnload) {
             mFlags.set(MgrFlag::_200000);
             mFlags.set(MgrFlag::_400000);
         }
     }
 
     if (mFlags.isOff(MgrFlag::_80000) && mFlags.isOff(MgrFlag::_100000)) {
-        if (!(mNumRegisteredObjects < 1 && !(did_traverse || should_check || _30 == 3)))
+        if (!(mNumRegisteredObjects < 1 && !(did_traverse || should_check || mLoadState == 3)))
             threadHandleChecksAndDirectActorGen(idx);
     }
 
@@ -294,7 +294,7 @@ bool PlacementMgr::invoked2(void* arg) {
 // false" block and the case-2 branch with the opposite polarity, which shifts a few branch
 // targets (the code size is the same).
 bool PlacementMgr::calcRemoveInnerData() {
-    switch (_7f0) {
+    switch (mRemovalState) {
     case 0:
         for (s32 i = 0; i < mNumRegisteredObjects; ++i)
             mRegisteredObjects[i]->resetFlags0(Object::Flag0::IsRegistered);
@@ -334,7 +334,7 @@ bool PlacementMgr::calcRemoveInnerData() {
 
         mMassRenderer->x_3();
 
-        _7f0++;
+        mRemovalState++;
         return false;
     case 1:
         if (!mMassRenderer->x_4())
@@ -348,16 +348,16 @@ bool PlacementMgr::calcRemoveInnerData() {
             mPlacementActors->removeInnerData1();
         }
 
-        _7f0++;
+        mRemovalState++;
         return false;
     case 2:
         if (mFlags.isOn(MgrFlag::_800)) {
-            _7f0 = 3;
+            mRemovalState = 3;
             return false;
         }
 
         if (mPlacementActors->removeInnerData2())
-            _7f0++;
+            mRemovalState++;
         return false;
     case 3:
         delete mPlacementNavi;
@@ -379,7 +379,7 @@ bool PlacementMgr::calcRemoveInnerData() {
             mPlacement18 = nullptr;
         }
 
-        _7f0++;
+        mRemovalState++;
         return true;
     default:
         return true;
@@ -396,7 +396,7 @@ void PlacementMgr::initBeforeStageGenB() {
 void PlacementMgr::stopThreads() {
     if (mThread != nullptr) {
         mFlags.set(MgrFlag::_2);
-        _278 = 0;
+        mCounter = 0;
     }
 
     stopThread();
