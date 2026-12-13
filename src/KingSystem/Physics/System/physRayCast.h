@@ -8,6 +8,7 @@
 #include <thread/seadAtomic.h>
 #include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Physics/physMaterialMask.h"
+#include "KingSystem/Utils/Types.h"
 
 class hkpCollidable;
 class hkpShape;
@@ -33,7 +34,9 @@ class RayCast {
     SEAD_RTTI_BASE(RayCast)
 public:
     enum class NormalCheckingMode {
+        /// Only accept hits on the front face of a surface.
         FrontFace = 0,
+        /// Only accept hits on the back face of a surface.
         BackFace = 1,
         DoNotCheck = 2,
     };
@@ -57,7 +60,8 @@ public:
     GroundHit getGroundHit() const;
 
     void setIgnoredGroundHit(GroundHit ground_hit);
-    void setGroundHitTypeMask(bool value);
+    /// Whether collidables that use a ground hit mask should be ignored by the query mask.
+    void setIgnoreGroundHitMask(bool value);
     void setNormalCheckingMode(NormalCheckingMode mode) { mNormalCheckingMode = mode; }
 
     void setStart(const sead::Vector3f& start);
@@ -92,7 +96,7 @@ public:
 
     bool hasHit() const { return mHasHit; }
     /// Returns whether the ray cast has been processed and a result is available.
-    bool isCasted() const { return mCastStatus == 1; }
+    bool isCasted() const { return mCasted == 1; }
 
     const sead::Vector3f& getStart() const { return mFrom; }
     const sead::Vector3f& getEnd() const { return mTo; }
@@ -119,6 +123,7 @@ protected:
     sead::Vector3f mTo = sead::Vector3f::zero;
     SystemGroupHandler* mGroupHandler{};
     GroundHit mGroundHit{};
+    /// No decompiled code reads or writes this field; kept to preserve the layout.
     u32 _2c;
     bool mHasHit;
     sead::Vector3f mHitNormal;
@@ -129,20 +134,20 @@ protected:
     StaticCompoundRigidBodyGroup* mHitBodyGroup{};
     map::Object* mHitMapObject;
     sead::SafeArray<sead::BitFlag32, NumContactLayerTypes> mLayerMasks{};
-    /// 0 while the ray cast has not produced a result, 1 once a result is available.
-    sead::Atomic<u32> mCastStatus;
+    /// 0 while no cast result is available, 1 once a cast has completed.
+    sead::Atomic<u32> mCasted;
     NormalCheckingMode mNormalCheckingMode;
     MaterialMask mMaterialMask;
     RigidBody* mRigidBody{};
-    /// Set while a cast is in progress so the request manager does not reuse this instance.
-    sead::Atomic<bool> mIsCasting;
-    /// Whether the body group and map object should be looked up for static compound hits.
-    bool mUpdateStaticCompoundObjectInfo{};
-    /// Whether the query collision mask sets the ground hit type mask flag.
-    bool mGroundHitTypeMask{};
+    /// Set while a cast is being processed so the request manager does not reuse this object.
+    sead::Atomic<bool> mCastInProgress;
+    /// Whether the body group and map object of the hit static compound should be resolved.
+    bool mResolveHitObject{};
+    bool mIgnoreGroundHitMask{};
     sead::FixedPtrArray<SystemGroupHandler, 4> mIgnoredGroups;
     RigidBodyHitCallback* mRigidBodyHitCallback{};
     GroundHit mIgnoredGroundHit = GroundHit::Ignore;
 };
+KSYS_CHECK_SIZE_NX150(RayCast, 0xe0);
 
 }  // namespace ksys::phys

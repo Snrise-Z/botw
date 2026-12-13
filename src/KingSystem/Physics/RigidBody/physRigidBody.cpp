@@ -1038,11 +1038,11 @@ void RigidBody::updateShape() {
     if (shape) {
         mHkBody->setShape(shape);
         if (isEntity() && mMotionAccessor)
-            mMotionAccessor->increment14();
+            mMotionAccessor->incrementShapeSetCount();
     } else {
         mHkBody->updateShape();
         if (isEntity() && mMotionAccessor)
-            mMotionAccessor->increment10();
+            mMotionAccessor->incrementShapeUpdateCount();
     }
 
     if (mUserTag)
@@ -1188,11 +1188,11 @@ void RigidBody::processUpdateFlags() {
         if (shape) {
             mHkBody->setShape(shape);
             if (isEntity() && mMotionAccessor)
-                mMotionAccessor->increment14();
+                mMotionAccessor->incrementShapeSetCount();
         } else {
             mHkBody->updateShape();
             if (isEntity() && mMotionAccessor)
-                mMotionAccessor->increment10();
+                mMotionAccessor->incrementShapeUpdateCount();
         }
 
         if (mUserTag)

@@ -22,7 +22,7 @@ void ArrowSkyShootMove::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void ArrowSkyShootMove::leave_() {
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_20);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::Invisible);
     ArrowShootMove::leave_();
 }
 
@@ -58,7 +58,7 @@ void ArrowSkyShootMove::updateMove() {
             break;
 
         mTimer.reset(*mInterval_s);
-        getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_20);
+        getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::Invisible);
         mGroundPos = getActor()->getMtx().getTranslation();
         mState = 1;
         break;
@@ -111,7 +111,7 @@ void ArrowSkyShootMove::updateMove() {
             }
 
             mAimDir = dir;
-            getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_20);
+            getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::Invisible);
             mState = 3;
         }
         break;

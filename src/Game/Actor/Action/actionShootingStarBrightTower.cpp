@@ -27,8 +27,8 @@ bool ShootingStarBrightTower::init_(sead::Heap* heap) {
 }
 
 void ShootingStarBrightTower::enter_(ksys::act::ai::InlineParamPack* params) {
-    getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_20);
-    getActor()->getXLink()->mFlags &= ~u32(ksys::xlink::ActorEffects::Flag::_80000);
+    getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::Invisible);
+    getActor()->getXLink()->mFlags &= ~u32(ksys::xlink::ActorEffects::Flag::Disabled);
 
     mMtx = sead::Matrix34f::ident;
 

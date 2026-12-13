@@ -91,7 +91,7 @@ void RayCast::reset() {
 }
 
 void RayCast::resetCastResult() {
-    static_cast<void>(mIsCasting.load());
+    static_cast<void>(mCastInProgress.load());
 
     mHasHit = false;
     mHitNormal = sead::Vector3f::zero;
@@ -101,7 +101,7 @@ void RayCast::resetCastResult() {
     mHasHitSpecifiedRigidBody = false;
     mHitBodyGroup = {};
     mHitMapObject = {};
-    mCastStatus = {};
+    mCasted = {};
 }
 
 static bool isLayerValid(ContactLayer layer, ContactLayerType type) {
@@ -158,8 +158,8 @@ void RayCast::setIgnoredGroundHit(GroundHit ground_hit) {
     mIgnoredGroundHit = ground_hit;
 }
 
-void RayCast::setGroundHitTypeMask(bool value) {
-    mGroundHitTypeMask = value;
+void RayCast::setIgnoreGroundHitMask(bool value) {
+    mIgnoreGroundHitMask = value;
 }
 
 void RayCast::setStart(const sead::Vector3f& start) {
@@ -197,7 +197,7 @@ bool RayCast::addIgnoredGroup(SystemGroupHandler* group_handler) {
 }
 
 void RayCast::setRigidBody(RigidBody* body) {
-    if (mCastStatus != 1)
+    if (mCasted != 1)
         mRigidBody = body;
 }
 
@@ -215,10 +215,10 @@ void RayCast::fillCastInput(hkpShapeRayCastInput& input, ContactLayerType layer_
 
 u32 RayCast::getFilterInfo(ContactLayerType layer_type, u32 layer_mask) const {
     if (mGroupHandler != nullptr) {
-        return mGroupHandler->makeQueryCollisionMask(layer_mask, mGroundHit, mGroundHitTypeMask);
+        return mGroupHandler->makeQueryCollisionMask(layer_mask, mGroundHit, mIgnoreGroundHitMask);
     } else {
         auto* filter = System::instance()->getGroupFilter(layer_type);
-        auto info = filter->makeQueryCollisionMask(layer_mask, mGroundHit, mGroundHitTypeMask);
+        auto info = filter->makeQueryCollisionMask(layer_mask, mGroundHit, mIgnoreGroundHitMask);
 #ifdef MATCHING_HACK_NX_CLANG
         asm("");
 #endif
@@ -227,9 +227,9 @@ u32 RayCast::getFilterInfo(ContactLayerType layer_type, u32 layer_mask) const {
 }
 
 void RayCast::preCast() {
-    if (mCastStatus == 1)
+    if (mCasted == 1)
         resetCastResult();
-    mIsCasting = true;
+    mCastInProgress = true;
 }
 
 bool RayCast::postCast(const hkpWorldRayCastOutput& output) {
@@ -238,8 +238,8 @@ bool RayCast::postCast(const hkpWorldRayCastOutput& output) {
         updateHitInformation(output);
         updateStaticCompoundObjectInfo(output);
     }
-    mIsCasting = false;
-    mCastStatus = 1;
+    mCastInProgress = false;
+    mCasted = 1;
     return mHasHit;
 }
 
@@ -391,7 +391,7 @@ void RayCast::updateStaticCompoundObjectInfo(const hkpWorldRayCastOutput& output
         if (raw_material == u32(-1))
             mMaterialMask.reset();
 
-        if (mUpdateStaticCompoundObjectInfo) {
+        if (mResolveHitObject) {
             getBodyGroupAndObjectFromSCShape(&mHitBodyGroup, &mHitMapObject, shape,
                                              output.m_shapeKeys);
         }

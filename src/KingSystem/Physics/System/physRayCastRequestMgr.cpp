@@ -73,7 +73,7 @@ RayCastForRequest* RayCastRequestMgr::allocRequest(SystemGroupHandler* group_han
 
     request->mList = nullptr;
 
-    if (request->mData->mIsCasting) {
+    if (request->mData->mCastInProgress) {
         mFreeList.pushBack(request);
         return nullptr;
     }
