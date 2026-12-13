@@ -63,7 +63,6 @@ private:
     u32 _828;                                       // 0x828
     agl::RenderBuffer mRenderBuffer;                // 0x830
     sead::Viewport mViewport;                       // 0x898
-    u64 _8b8;                                       // 0x8b8
     void* _8c0;                                     // 0x8c0
     agl::TextureSampler mTextureSampler0;           // 0x8c8
 

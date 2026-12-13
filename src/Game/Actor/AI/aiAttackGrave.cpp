@@ -22,7 +22,7 @@ void AttackGrave::enter_(ksys::act::ai::InlineParamPack* params) {
     getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAware);
 
     if (auto* xlink = getActor()->getXLink())
-        xlink->mFlags &= ~static_cast<u32>(ksys::xlink::ActorEffects::Flag::EffectVisible);
+        xlink->mFlags &= ~static_cast<u32>(ksys::xlink::ActorEffects::Flag::Disabled);
 
     ksys::act::ai::InlineParamPack pack;
     pack.addVec3(uking::act::getPlayerPosition(), "TargetPos", -1);

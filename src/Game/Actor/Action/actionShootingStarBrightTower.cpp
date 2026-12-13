@@ -28,7 +28,7 @@ bool ShootingStarBrightTower::init_(sead::Heap* heap) {
 
 void ShootingStarBrightTower::enter_(ksys::act::ai::InlineParamPack* params) {
     getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::Invisible);
-    getActor()->getXLink()->mFlags &= ~u32(ksys::xlink::ActorEffects::Flag::EffectVisible);
+    getActor()->getXLink()->mFlags &= ~u32(ksys::xlink::ActorEffects::Flag::Disabled);
 
     mMtx = sead::Matrix34f::ident;
 
@@ -87,7 +87,7 @@ void ShootingStarBrightTower::calc_() {
 
     const sead::Vector3f start = mStarPos - mRayDir * (mRayLength * 0.5f);
     query.setStartAndDisplacementScaled(start, mRayDir, mRayLength);
-    query.setNormalCheckingMode(ksys::phys::RayCast::NormalCheckingMode::_0);
+    query.setNormalCheckingMode(ksys::phys::RayCast::NormalCheckingMode::FrontFace);
 
     if (query.worldRayCast(ksys::phys::ContactLayerType::Entity)) {
         sead::Vector3f hit_pos;

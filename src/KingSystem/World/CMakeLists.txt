@@ -1,9 +1,25 @@
 target_sources(uking PRIVATE
+  worldActorWorldInfo.cpp
+  worldActorWorldInfo.h
+  worldBurnDecorationGrasses.cpp
+  worldBurnDecorationGrasses.h
+  worldChemicalFarObj.cpp
+  worldChemicalFarObj.h
+  worldChemicalFarObjMgr.cpp
+  worldChemicalFarObjMgr.h
   worldChemicalMgr.cpp
   worldChemicalMgr.h
+  worldChemicalUserTag.cpp
+  worldChemicalUserTag.h
   worldDefines.h
   worldDofMgr.cpp
   worldDofMgr.h
+  worldEffectWind.cpp
+  worldEffectWind.h
+  worldElementChemiFire.cpp
+  worldElementChemiFire.h
+  worldElementChemiFirePlant.cpp
+  worldElementChemiFirePlant.h
   worldElementSpark.cpp
   worldElementSpark.h
   worldElementUpdraft.cpp

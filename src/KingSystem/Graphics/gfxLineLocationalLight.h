@@ -1,5 +1,7 @@
 #pragma once
 
+#include <gfx/seadColor.h>
+#include <math/seadVector.h>
 #include "KingSystem/Graphics/aglUniformBlock.h"
 #include "KingSystem/Graphics/gfxLocationalLight.h"
 #include "KingSystem/Utils/Types.h"
@@ -14,18 +16,22 @@ public:
     ~LineLocationalLight() override;
 
 private:
-    u32 _5c = 0;                      // 0x5c
-    agl::UniformBlock mUniformBlock;  // 0x60
-    // Pairs of f32 parameters; the original stores each pair as one 64-bit word.
-    u64 _d8 = 0;                       // 0xd8
-    u64 _e0 = 0;                       // 0xe0
-    u64 _e8 = 0;                       // 0xe8
-    u64 _f0 = 0x0000000040a00000ull;   // 0xf0
-    u64 _f8 = 0x3f80000000000000ull;   // 0xf8
-    u64 _100 = 0x3e99999a00000000ull;  // 0x100
-    u64 _108 = 0x3f80000000000000ull;  // 0x108
-    u64 _110 = 0x000000003f800000ull;  // 0x110
-    u32 _118 = 0;                      // 0x118
+    u32 mFlags = 0;                                            // 0x5c
+    agl::UniformBlock mUniformBlock;                           // 0x60
+    sead::Vector3f mStart = sead::Vector3f(0.0f, 0.0f, 0.0f);  // 0xd8
+    sead::Vector3f mEnd = sead::Vector3f(0.0f, 0.0f, 0.0f);    // 0xe4
+
+    // Parameters supplied by the light rig.
+    sead::Color4f mColor = sead::Color4f(5.0f, 0.0f, 0.0f, 1.0f);  // 0xf0
+    f32 mIntensity = 0.0f;                                         // 0x100
+    f32 mRadius = 0.3f;                                            // 0x104
+
+    // Derived by the per-frame light calculation and uploaded to the light block.
+    f32 mAlpha = 0.0f;                // 0x108
+    f32 mFalloffRadius = 1.0f;        // 0x10c
+    f32 mPackedFalloffRadius = 1.0f;  // 0x110
+    f32 mEffectiveIntensity = 0.0f;   // 0x114
+    f32 mFalloffIntensity = 0.0f;     // 0x118
 };
 KSYS_CHECK_SIZE_NX150(LineLocationalLight, 0x120);
 

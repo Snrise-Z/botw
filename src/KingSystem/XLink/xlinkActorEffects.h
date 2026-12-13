@@ -15,7 +15,9 @@ namespace ksys::xlink {
 class ActorEffects {
 public:
     enum class Flag {
-        EffectVisible = 1 << 19,
+        /// Whether the actor's XLink effects are disabled (set by construction and by
+        /// disableActorPhysicsAndTargeting; cleared by actions that manage their own effects).
+        Disabled = 1 << 19,
     };
 
     void setSLinkAssetInfoReader(aal::IAssetInfoReadable* reader);
