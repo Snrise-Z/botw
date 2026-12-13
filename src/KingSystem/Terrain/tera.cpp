@@ -19,7 +19,7 @@ Tera::Tera(sead::Heap* heap, u32 size) {
     mFileAccessDebugMessage._7c = 0.1f;
     mFileAccessDebugMessage._80 = 0.2f;
     mFileAccessDebugMessage._84 = 0.8f;
-    mFileAccessDebugMessage._88 = false;
+    mFileAccessDebugMessage.mIsEnabled = false;
     mFileAccessDebugMessage._89 = true;
 
     if (heap && size) {

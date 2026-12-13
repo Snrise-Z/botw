@@ -21,7 +21,8 @@ public:
     ~GameData() override;
     void doCreate_(u8* buffer, u32 values_iter, sead::Heap* heap) override;
 
-    s32 getField14() const { return _14; }
+    /// Flags describing the game data resource; copied into TriggerParam on load.
+    u32 getResourceFlags() const { return mResourceFlags; }
 
     sead::Buffer<gdt::FlagBool>& getBoolFlags() { return mBoolFlags; }
     sead::Buffer<gdt::FlagS32>& getS32Flags() { return mS32Flags; }
@@ -79,7 +80,7 @@ public:
     static constexpr size_t cLoadDataAlignment = 4;
 
 private:
-    s32 _14 = -1;
+    u32 mResourceFlags = -1;
 
     sead::Buffer<gdt::FlagBool> mBoolFlags;
     sead::Buffer<gdt::FlagS32> mS32Flags;
