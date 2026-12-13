@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include "KingSystem/Graphics/gfxLocationalLightList.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::gfx {
@@ -18,8 +19,12 @@ public:
     /// Unregisters a light of any locational light type.
     void removeLight(LocationalLight* light);
 
+    /// Returns the list the locational lights register themselves with.
+    LocationalLightList& getList() { return mList; }
+
 private:
-    u8 _08[0x530];  // 0x08 (members not decompiled yet)
+    u8 _08[0x530];              // 0x08 (members not decompiled yet)
+    LocationalLightList mList;  // 0x538
 };
 
 }  // namespace ksys::gfx

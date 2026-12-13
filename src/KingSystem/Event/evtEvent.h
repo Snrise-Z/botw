@@ -4,6 +4,7 @@
 #include <container/seadSafeArray.h>
 #include <evfl/Action.h>
 #include <evfl/Param.h>
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
@@ -100,6 +101,7 @@ public:
         _4 = 0x4,
         _8 = 0x8,
         _100 = 0x100,
+        _2000 = 0x2000,
         _400 = 0x400,
         _80000 = 0x80000,
         _200000 = 0x200000,
@@ -116,6 +118,11 @@ public:
     void setFlagsDirect(u64 flags) { mFlags.setDirect(flags); }
 
     ActorManager* getActorManager() const { return mActorManager; }
+
+    EventResource* getResource() const { return mResource; }
+
+    /// Scene matrix that the camera system uses while a demo plays.
+    const sead::Matrix34f& getSceneMtx() const { return mSceneMtx; }
 
     void setFlag4();
     void updateStatus();
@@ -167,7 +174,7 @@ private:
     evfl::ActionDoneHandler mActionDoneHandler1;                       // 0x148
     evfl::ActionDoneHandler mActionDoneHandler2;                       // 0x178
     evfl::ActionDoneHandler mActionDoneHandler3;                       // 0x1a8
-    u8 _1d8[0x208 - 0x1d8];                                            // 0x1d8
+    sead::Matrix34f mSceneMtx;                                         // 0x1d8
     s32 mEventType = 0;                                                // 0x208
     u32 _20c = 0;                                                      // 0x20c
     EventFlow* mEventFlow = nullptr;                                   // 0x210
