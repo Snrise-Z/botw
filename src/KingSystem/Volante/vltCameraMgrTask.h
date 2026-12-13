@@ -1,15 +1,19 @@
 #pragma once
 
 #include <framework/seadCalculateTask.h>
+#include <framework/seadTaskMgr.h>
 #include <framework/seadTaskParameter.h>
+#include <hostio/seadHostIONode.h>
 #include "KingSystem/Utils/Types.h"
+#include "KingSystem/Volante/vltNodeMap.h"
 
 namespace ksys::vlt {
 
-/// Only the part needed by NodeMapBase<CameraMgrTask> for now; the rest of the task is added by
-/// another pass.
-class CameraMgrTask : public sead::CalculateTask {
+/// Task that manages the Volante cameras.
+class CameraMgrTask : public sead::CalculateTask, public sead::hostio::Node {
     SEAD_RTTI_OVERRIDE(CameraMgrTask, sead::CalculateTask)
+
+    SEAD_TASK_SINGLETON(CameraMgrTask)
 
 public:
     /// Parameter accepted by the CameraMgrTask factory.
@@ -23,10 +27,13 @@ public:
         s32 _8;  // 0x08
     };
 
+    explicit CameraMgrTask(const sead::TaskConstructArg& arg);
     ~CameraMgrTask() override;
 
-    static void setInstance_(sead::TaskBase* task);
+private:
+    NodeMap<CameraMgrTask> mNodeMap;  // 0x178
 };
 KSYS_CHECK_SIZE_NX150(CameraMgrTask::Parameter, 0x10);
+KSYS_CHECK_SIZE_NX150(CameraMgrTask, 0x208);
 
 }  // namespace ksys::vlt

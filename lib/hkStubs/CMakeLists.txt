@@ -194,6 +194,7 @@ add_library(hkStubs OBJECT
   Havok/Physics2012/Dynamics/Constraint/Contact/hkpDynamicsCpidMgr.h
   Havok/Physics2012/Dynamics/Constraint/Contact/hkpSimpleContactConstraintData.h
   Havok/Physics2012/Dynamics/Entity/hkpEntity.h
+  Havok/Physics2012/Dynamics/Entity/hkpEntityListener.h
   Havok/Physics2012/Dynamics/Entity/hkpRigidBody.h
   Havok/Physics2012/Dynamics/Entity/hkpRigidBodyCinfo.h
   Havok/Physics2012/Dynamics/Inertia/hkpAccurateInertiaTensorComputer.h
@@ -238,6 +239,7 @@ add_library(hkStubs OBJECT
   Havok/Physics2012/Internal/Solver/Contact/hkpSimpleContactConstraintDataInfo.h
 
   Havok/Physics2012/Utilities/CharacterControl/CharacterRigidBody/hkpCharacterRigidBody.h
+  Havok/Physics2012/Utilities/CharacterControl/CharacterState/hkpCharacterState.h
   Havok/Physics2012/Utilities/Collide/ShapeUtils/ShapeKeyPath/hkpShapeKeyPath.h
   Havok/Physics2012/Utilities/Collide/ShapeUtils/ShapeScaling/hkpShapeScalingUtility.h
   Havok/Physics2012/Utilities/Dynamics/ScaleSystem/hkpSystemScalingUtility.h
