@@ -1321,6 +1321,22 @@ target_sources(uking PRIVATE
   aiMessageReceiverHorseRideTurnFail.h
   aiMessageReceiverHorseRideTurnFinish.h
   aiMessageReceiverPullOutTreeReady.h
+  aiMessageReceiverStopOrderMaybe.cpp
+  aiMessageReceiverStopOrderMaybe.h
+  aiMessageReceiverTargetNotice.cpp
+  aiMessageReceiverTargetNotice.h
+  aiMessageReceiverTeachPlayerInArea.cpp
+  aiMessageReceiverTeachPlayerInArea.h
+  aiMessageReceiverTrapActivateOrder.cpp
+  aiMessageReceiverTrapActivateOrder.h
+  aiMessageReceiverWeakPointLockOnDisable.cpp
+  aiMessageReceiverWeakPointLockOnDisable.h
+  aiMessageReceiverWeakPointLockOnEnable.cpp
+  aiMessageReceiverWeakPointLockOnEnable.h
+  aiMessageReceiverWolfLinkWarp.cpp
+  aiMessageReceiverWolfLinkWarp.h
+  aiMessageSender8000000.cpp
+  aiMessageSender8000000.h
   aiMessageSenderFortressChatEnd.h
   aiMessageSenderPullOutTreeRequest.h
   aiMetalObjectBuried.cpp
