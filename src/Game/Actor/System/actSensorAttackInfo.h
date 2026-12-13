@@ -13,6 +13,10 @@ namespace ksys::phys {
 class RigidBody;
 }
 
+namespace ksys::act {
+class Actor;
+}
+
 namespace uking::act {
 
 class AtkSensor;
@@ -59,5 +63,8 @@ KSYS_CHECK_SIZE_NX150(SensorAttackInfo, 0x100);
 /// Computes the spin direction of the hit and writes it to the attack info.
 /// (defined in another translation unit)
 void calcAttackHitSpinDir(SensorAttackInfo* info, ksys::phys::RigidBody* body);
+
+/// Returns @a actor's sensor attack info for the given @a index, or null if unavailable.
+SensorAttackInfo* getSensorAttackInfo(ksys::act::Actor* actor, s32 index);
 
 }  // namespace uking::act
