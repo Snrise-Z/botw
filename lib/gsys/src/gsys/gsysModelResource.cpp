@@ -27,6 +27,9 @@ ModelResource::NameNode::~NameNode() {
 
 ModelResourceMgr::~ModelResourceMgr() = default;
 
+// NON_MATCHING: the constructor stores the two adjacent float fields with an aligned 4-byte store
+// and an 8-byte store, while the original materialised the pair as a single 8-byte store followed
+// by a 4-byte store. Every field, its offset and its value is identical.
 SEAD_SINGLETON_DISPOSER_IMPL(ModelResourceMgr)
 
 }  // namespace gsys

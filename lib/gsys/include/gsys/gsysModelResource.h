@@ -3,14 +3,17 @@
 #include <basis/seadTypes.h>
 #include <container/seadOffsetList.h>
 #include <container/seadPtrArray.h>
+#include <container/seadSafeArray.h>
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
+#include <math/seadVector.h>
 #include <nn/g3d/ResShaderArchive.h>
 #include <nn/g3d/g3d_ResFile.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 
 #include <gsys/gsysG3dResModelEx.h>
+#include "KingSystem/Utils/Types.h"
 
 namespace gsys {
 
@@ -75,18 +78,25 @@ public:
     virtual ~ModelResourceMgr();
 
 private:
-    u16 mMaxModelNum = 0x400;                    // 0x28
-    u16 mMaxShaderNum = 7;                       // 0x2a
-    u16 _2c = 0;                                 // 0x2c
-    u32 _30 = 1;                                 // 0x30
-    u32 _34 = 0;                                 // 0x34
-    sead::OffsetList<ModelResource> mResources;  // 0x38
-    sead::CriticalSection mCS;                   // 0x50
-    u32 _90 = 1;                                 // 0x90
-    f32 _94 = 0.0f;                              // 0x94
-    f32 _98 = 14.0f;                             // 0x98
-    u32 _9c = 0;                                 // 0x9c
-    u8 mSamplerFilters[8 * 0x40];                // 0xa0
+    /// A user-defined sampler binding built from a resource name.
+    struct SamplerFilter {
+        u8 mEnabled;                      // 0x00
+        u8 _01[0x08 - 0x01];              // 0x01
+        sead::FixedSafeString<32> mName;  // 0x08
+    };
+    KSYS_CHECK_SIZE_NX150(SamplerFilter, 0x40);
+
+    u16 mMaxModelNum = 0x400;                             // 0x28
+    u16 mMaxShaderNum = 7;                                // 0x2a
+    u16 _2c = 0;                                          // 0x2c
+    u32 _30 = 1;                                          // 0x30
+    u32 _34 = 0;                                          // 0x34
+    sead::OffsetList<ModelResource> mResources;           // 0x38
+    sead::CriticalSection mCS;                            // 0x50
+    u32 _90 = 1;                                          // 0x90
+    sead::Vector2f _94{0.0f, 14.0f};                      // 0x94
+    u32 _9c = 0;                                          // 0x9c
+    sead::UnsafeArray<SamplerFilter, 8> mSamplerFilters;  // 0xa0
 };
 
 }  // namespace gsys
