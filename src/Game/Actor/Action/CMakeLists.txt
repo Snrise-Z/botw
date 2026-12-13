@@ -1986,6 +1986,7 @@ target_sources(uking PRIVATE
   actionMessageSenderFortressChatViewTarget.h
   actionMessageSenderPlayerAreaInOut.cpp
   actionMessageSenderPlayerAreaInOut.h
+  actionMessageSenderPriestBossCloneCtrl.h
   actionMimic.cpp
   actionMimic.h
   actionMimicFreeze.cpp
@@ -2106,6 +2107,8 @@ target_sources(uking PRIVATE
   actionNPCAnchorWait.h
   actionNPCArmorProcessing.cpp
   actionNPCArmorProcessing.h
+  actionNPCArtistAnchorWait.cpp
+  actionNPCArtistAnchorWait.h
   actionNPCBuyHorse.cpp
   actionNPCBuyHorse.h
   actionNPCBuyItem.cpp

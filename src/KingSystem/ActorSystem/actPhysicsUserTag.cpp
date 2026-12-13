@@ -31,4 +31,8 @@ const sead::SafeString& PhysicsUserTag::getName(phys::RigidBody* rigid_body) con
     return getName();
 }
 
+void PhysicsUserTag::m7(phys::RigidBody* rigid_body, int a) {
+    mActor->nullsub_4649();
+}
+
 }  // namespace ksys::act

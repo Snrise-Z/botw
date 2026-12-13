@@ -7,14 +7,17 @@
 namespace ksys::phys {
 
 class RigidBody;
+class ContactPointInfo;
 
 class CharacterController {
 public:
     void sub_7100F5EC30();
     void sub_7100F60604();
+    void enableContactLayer(ContactLayer);
     void disableContactLayer(ContactLayer);
 
     RigidBody* getRigidBody() const;
+    ContactPointInfo* getContactPointInfo() const;
 
 private:
     // TODO: model the rest of the layout.

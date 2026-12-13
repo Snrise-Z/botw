@@ -138,12 +138,8 @@ void ReferenceNPCViewWithDynAS::calc_() {
     auto* child = getCurrentChild();
     if (isCurrentChild("回転")) {
         sead::Vector3f npc_pos;
-        if (getLinkedNpcPos(&npc_pos)) {
-            getCurrentChild()->getDynamicParamImpl<sead::Vector3f>(
-                &npc_pos, "TargetPos",
-                &ksys::act::ai::ParamPack::setAITreeVariable<sead::Vector3f,
-                                                             ksys::AIDefParamType::Vec3>);
-        }
+        if (getLinkedNpcPos(&npc_pos))
+            getCurrentChild()->setDynamicParam(npc_pos, "TargetPos");
 
         if (child->isFinished() || child->isFailed()) {
             ksys::act::ai::InlineParamPack pack;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include <math/seadVectorFwd.h>
 
 namespace ksys::act {
@@ -16,6 +17,9 @@ namespace uking::ai {
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();
 
+/// Resets the actor's enemy target.
+void resetEnemyTarget(ksys::act::Actor* actor);
+
 /// Makes the actor look at the given world-space position.
 void setBoneControlLookAtPos(ksys::act::Actor* actor, const sead::Vector3f& pos);
 
@@ -29,5 +33,9 @@ void clearBoneControlLookAt(ksys::act::Actor* actor);
 bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor,
                                        uking::act::MessageSenderBroadCast* sender,
                                        ksys::act::BaseProcLink* link);
+
+/// Registers the actor linked to `link` as the actor's enemy target, using the given transform.
+void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
+                    const sead::Matrix34f& mtx, const sead::Vector3f* pos);
 
 }  // namespace uking::ai
