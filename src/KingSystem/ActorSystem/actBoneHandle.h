@@ -14,9 +14,12 @@ class Actor;
 class BoneHandle : public BoneHandleBase {
 public:
     BoneHandle();
-    ~BoneHandle() override;
+    ~BoneHandle() override {}
 
     void setName(const sead::SafeString& name);
+
+    sead::Matrix34f& getMtx() { return mMtx; }
+    const sead::Matrix34f& getMtx() const { return mMtx; }
 
 private:
     /* 0x20 */ sead::SafeString mName = sead::SafeString::cEmptyString;
