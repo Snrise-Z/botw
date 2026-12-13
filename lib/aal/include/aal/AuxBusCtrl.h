@@ -3,7 +3,9 @@
 #include <basis/seadTypes.h>
 #include <container/seadPtrArray.h>
 #include <hostio/seadHostIONode.h>
+#include <prim/seadSafeString.h>
 #include "aal/AuxBusDataCtrl.h"
+#include "aal/AuxBusRootFx.h"
 #include "aal/NamedObj.h"
 
 namespace sead {
@@ -12,12 +14,18 @@ class Heap;
 
 namespace aal {
 
-class AuxBusRootFx;
+class AuxBusMgr;
 
 /// Controls an auxiliary bus and the FX chain attached to it.
 class AuxBusCtrl : public NamedObj, public sead::hostio::Node {
 public:
-    struct CreateArg;
+    struct CreateArg {
+        AuxBusMgr* mManager;                 // 0x00
+        BusType mBusType;                    // 0x08
+        DeviceType mDeviceType;              // 0x0c
+        sead::SafeString mName;              // 0x10
+        AuxBusRootFx::CreateArg mRootFxArg;  // 0x20
+    };
 
     AuxBusCtrl();
     ~AuxBusCtrl() override;
@@ -28,7 +36,7 @@ public:
 
 private:
     s32 mBusType;               // 0x20
-    u64 _28;                    // 0x28
+    AuxBusMgr* mManager;        // 0x28
     AuxBusRootFx* mRootFx;      // 0x30
     sead::PtrArrayImpl mArray;  // 0x38
     void* mArrayBuffer[4];      // 0x48
