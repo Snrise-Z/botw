@@ -9,9 +9,11 @@ namespace uking::action {
 
 TeleportForceApperPosition::TeleportForceApperPosition(const InitArg& arg) : TeleportBase(arg) {}
 
-// NON_MATCHING: the vtable store before the base destructor is elided because sead::SafeString's
-// destructor is inline in this build; the destruction order is otherwise identical.
-TeleportForceApperPosition::~TeleportForceApperPosition() {}
+// The SafeString member is destroyed explicitly so that the class vtable is materialised before
+// the base destructor runs, matching the original; its destructor is otherwise a no-op.
+TeleportForceApperPosition::~TeleportForceApperPosition() {
+    mHideEffectName_s.~SafeStringBase();
+}
 
 bool TeleportForceApperPosition::init_(sead::Heap* heap) {
     return TeleportBase::init_(heap);

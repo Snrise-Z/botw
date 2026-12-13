@@ -43,7 +43,7 @@ protected:
     // dynamic_param at offset 0x50
     sead::Vector3f* mTargetPos_d{};
     // 0x58: counts down the wait time before the actor is moved.
-    ksys::Timer mWaitTimer;
+    ksys::Timer mWaitTimer{0.0f, 0.0f, -1.0f};
     // 0x64
     s32 _64{1};
     // 0x68
