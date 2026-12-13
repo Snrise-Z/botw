@@ -24,8 +24,8 @@ private:
     u64 _10 = 0;                            // 0x10
     phys::RigidBody* mRigidBody = nullptr;  // 0x18
     u8 _20[0x0c];                           // 0x20
-    f32 _2c = 10.0f;                        // 0x2c
-    f32 _30 = 5.0f;                         // 0x30
+    f32 mSpeed = 10.0f;                     // 0x2c
+    f32 mRange = 5.0f;                      // 0x30
     u8 _34[4];                              // 0x34
 };
 KSYS_CHECK_SIZE_NX150(EffectWind, 0x38);
