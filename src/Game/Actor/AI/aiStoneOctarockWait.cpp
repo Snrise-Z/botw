@@ -3,6 +3,7 @@
 #include <random/seadGlobalRandom.h>
 
 #include "Game/Actor/Damage/actDamageManagerBase.h"
+#include "Game/Actor/actActorUtil.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessInstance.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessSensor.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessSource.h"

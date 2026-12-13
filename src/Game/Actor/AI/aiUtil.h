@@ -21,6 +21,12 @@ bool isActorSpawnBlocked();
 /// Returns the horse that @a actor is riding, or nullptr.
 ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
 
+/// Returns the link to the actor's current enemy target, or nullptr if there is none.
+ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
+
+/// Returns the position of the actor's current enemy target.
+const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
+
 /// Makes the actor emit a noise of the given level, optionally making it audible to others.
 void emitNoise(f32 noise_level, ksys::act::Actor* actor, bool emit_immediately, bool force);
 
