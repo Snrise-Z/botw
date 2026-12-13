@@ -4,6 +4,7 @@ target_sources(uking PRIVATE
   sndBgm.cpp
   sndBgm.h
   sndBattleBgmGroup.h
+  sndBattleTensionState.h
   sndBgmArg.h
   sndBossBgmState.h
   sndEnvSeEmitPoint.h
