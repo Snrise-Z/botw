@@ -1,0 +1,26 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace uking::act {
+
+/// A link to an actor that was noticed by an enemy or NPC, together with the flags describing
+/// what it was noticed for.
+struct NoticedActorLink {
+    ksys::act::BaseProcLink link;  // 0x0
+    u16 flags;                     // 0x10
+    bool _12;                      // 0x12
+    u8 _13[0x5];                   // 0x13
+};
+KSYS_CHECK_SIZE_NX150(NoticedActorLink, 0x18);
+
+/// The noticed actor links stored by an enemy or NPC.
+struct NoticedActorLinks {
+    u8 _0[0x8];                 // 0x0
+    NoticedActorLink links[6];  // 0x8
+};
+KSYS_CHECK_SIZE_NX150(NoticedActorLinks, 0x98);
+
+}  // namespace uking::act

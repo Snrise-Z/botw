@@ -123,7 +123,7 @@ void CarryBoxItemSlot::release(bool delete_actor) {
 
         ksys::act::ActorLinkConstDataAccess accessor;
         if (ksys::act::acquireActor(&mLink, &accessor))
-            accessor.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+            accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
 
         mFlags.set(Flag::Released);
         mFlags.set(Flag::DeleteLater);
@@ -139,9 +139,9 @@ void CarryBoxItemSlot::releaseAndDeleteActor(bool delete_immediately) {
     ksys::act::ActorLinkConstDataAccess accessor;
     if (ksys::act::acquireActor(&mLink, &accessor)) {
         if (delete_immediately)
-            accessor.deleteEx(ksys::act::BaseProc::DeleteReason::_0);
+            accessor.deleteEx(ksys::act::BaseProc::DeleteReason::Normal);
         else
-            accessor.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+            accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
     }
 
     mFlags.set(Flag::Released);

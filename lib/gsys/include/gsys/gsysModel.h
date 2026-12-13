@@ -21,6 +21,7 @@ namespace gsys {
 
 class FFLResource;
 class IModelAccesssHandle;
+class IModelRigObj;
 class ModelBone;
 class ModelResource;
 class ModelScene;
@@ -73,6 +74,9 @@ public:
     void bind(ModelScene* scene);
     int searchBone(const sead::SafeString& bone_name) const;
     MaterialAccessKey searchMaterial(const sead::SafeString& material_name) const;
+
+    bool isBounded(int model_unit_index, IModelRigObj* rig) const;
+    void erase(int model_unit_index, IModelRigObj* rig);
 
     void clear();
     void requestDraw();
