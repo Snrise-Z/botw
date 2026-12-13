@@ -42,7 +42,7 @@ void RitoHeroSoulGiftRoot::setPosition() {
             accessor.setProperties(getActor()->getMtx(), nullptr, nullptr, nullptr, false, 0, -1);
             mPositionSet = true;
         } else if (accessor.isStateCalc()) {
-            accessor.sleep(ksys::act::BaseProc::SleepWakeReason::_0);
+            accessor.sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
         }
     }
 }
@@ -50,7 +50,7 @@ void RitoHeroSoulGiftRoot::setPosition() {
 void RitoHeroSoulGiftRoot::changeToExit() {
     ksys::act::ActorLinkConstDataAccess accessor;
     if (ksys::act::acquireActor(&mBaseProcLink, &accessor))
-        accessor.sleep(ksys::act::BaseProc::SleepWakeReason::_0);
+        accessor.sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
     HeroSoulGiftRoot::changeToExit();
 }
 

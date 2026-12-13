@@ -99,7 +99,7 @@ void Object::initData(MubinIter* iter, u8 idx, u32 actor_data_idx, ActorData* da
     auto* fr = StagePreActorCache::instance()->getForestRenderer();
     if (fr != nullptr) {
         if (fr->x_7(mTranslate) != -1) {
-            mFlags0.set(Flag0::_10);
+            mFlags0.set(Flag0::UnderGodForest);
         }
     }
     initRevivalGameDataFlagAndMiscFlags(data, false);
@@ -190,7 +190,7 @@ bool Object::isNpcOrActiveOrMapPassiveOrFlag1() const {
     if (pa == nullptr)
         return false;
 
-    if (checkActorDataFlag(pa, ActorData::Flag::_16) ||
+    if (checkActorDataFlag(pa, ActorData::Flag::MapActive) ||
         actFlags.isOn(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall))
         return false;
 
@@ -204,7 +204,7 @@ bool Object::isMapPassive(const PlacementActors* pa) const {
     if (pa == nullptr)
         return false;
 
-    if (checkActorDataFlag(pa, ActorData::Flag::_16) ||
+    if (checkActorDataFlag(pa, ActorData::Flag::MapActive) ||
         mActorFlags8.isOn(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall))
         return false;
 
@@ -508,9 +508,9 @@ void Object::spawnGenGroupActorsIfNeeded(Object* obj) {
 }
 
 void Object::setFieldATrue() {
-    if (mActorFlags8.isOn(ActorFlag8::MapPassive) || mActorFlags8.isOn(ActorFlag8::_8)) {
+    if (mActorFlags8.isOn(ActorFlag8::MapPassive) || mActorFlags8.isOn(ActorFlag8::Flag1)) {
         mActorFlags8.reset(ActorFlag8::MapPassive);
-        mActorFlags8.reset(ActorFlag8::_8);
+        mActorFlags8.reset(ActorFlag8::Flag1);
         mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
     }
 }

@@ -16,6 +16,8 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isRegisteredActorAlive(ksys::act::BaseProcLink* link) override;
+
 protected:
     void calc_() override;
 };
