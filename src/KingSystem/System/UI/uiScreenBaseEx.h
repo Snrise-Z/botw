@@ -101,6 +101,9 @@ private:
     Control* mControlArrayBuffer[10];       // 0x2a8
     // The remaining fields have not been used by any decompiled function yet.
     u32 _2f8;  // 0x2f8
+
+protected:
+    // Scratch field shared by the derived screens (a timer for one, a state for another).
     u32 _2fc;  // 0x2fc
 };
 
