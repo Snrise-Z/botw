@@ -1,4 +1,5 @@
 target_sources(uking PRIVATE
+  queryASListEntryInfo.h
   queryBranchByDyeColor.cpp
   queryBranchByDyeColor.h
   queryBranchByGameOver.cpp
