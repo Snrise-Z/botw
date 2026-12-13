@@ -16,11 +16,15 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Sends the pending command to the ride horse.
+    virtual bool sendCommand(ksys::act::Actor& actor);
+
 protected:
     void calc_() override;
 
     // static_param at offset 0x50
     const int* mCommandTiming_s{};
 };
+KSYS_CHECK_SIZE_NX150(HorseRideCommand, 0x58);
 
 }  // namespace uking::action

@@ -164,6 +164,12 @@ inline bool acquireActor(BaseProcLink* link, ActorLinkConstDataAccess* accessor)
 /// The body (at 0x7100d12e64) has not been decompiled yet; only its signature is known.
 bool isRidingActor(const ActorLinkConstDataAccess* accessor);
 
+/// Finds the map object referenced by an actor's link data, matching @a name and
+/// @a unique_name. If @a out_index is not null, the index of the matching reference is
+/// written to it.
+ksys::map::Object* findLinkReferenceObj(BaseProc* proc, const sead::SafeString& name,
+                                        const sead::SafeString& unique_name, s32* out_index);
+
 namespace acc {
 /// Returns the accessed actor's velocity, or the zero vector if there is no actor.
 const sead::Vector3f& getVelocity(const ActorLinkConstDataAccess& accessor);
@@ -173,6 +179,14 @@ const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
 
 /// Writes the accessed actor's home matrix to `out`.
 void getHomeMtx(const ActorLinkConstDataAccess& accessor, sead::Matrix34f* out);
+
+/// Acquires the actor that holds the weapon accessed by `accessor` into `out`.
+/// Returns whether an actor could be acquired.
+bool acquireParentActor(ActorLinkConstDataAccess& accessor, ActorLinkConstDataAccess* out);
+
+/// Returns the chemical element index that corresponds to the rigid body named `name`,
+/// or -1 if there is none.
+s32 getChemicalElementIndex(const ActorLinkConstDataAccess& accessor, const sead::SafeString& name);
 }  // namespace acc
 
 }  // namespace ksys::act

@@ -1,8 +1,10 @@
 add_subdirectory(Action)
 
 target_sources(uking PRIVATE
+    actAtkSensor.h
     actAttentionBinder.h
     actBodyHit.h
+    actHitInfoBaseMaybe.h
     actLockedProcLink.h
     actMessageReceiverAttackGuarded.cpp
     actMessageReceiverAttackGuarded.h
@@ -39,12 +41,24 @@ target_sources(uking PRIVATE
     actMessageSenderCatchWeapon.h
     actMessageSenderDisableWeakPoint.cpp
     actMessageSenderDisableWeakPoint.h
+    actMessageSenderEnableWeakPoint.cpp
+    actMessageSenderEnableWeakPoint.h
+    actMessageSenderLifted.cpp
+    actMessageSenderLifted.h
+    actMessageSenderNestSwarmAttackMaybe.cpp
+    actMessageSenderNestSwarmAttackMaybe.h
+    actMessageSenderNestSwarmMaybe.cpp
+    actMessageSenderNestSwarmMaybe.h
+    actMessageSenderWeaponHitNoDamage.cpp
+    actMessageSenderWeaponHitNoDamage.h
     actPriestBossMetaAIUnit.h
     actRegistedActorEntry.h
     actRegistedActorLinks.cpp
     actRegistedActorLinks.h
     actRegistedActorSet.cpp
     actRegistedActorSet.h
+    actSensorAttackInfo.cpp
+    actSensorAttackInfo.h
     MessageReceiverMagneFollowRatio.h
     actMessageReceiverNoAvoidDanger.cpp
     actMessageReceiverNoAvoidDanger.h

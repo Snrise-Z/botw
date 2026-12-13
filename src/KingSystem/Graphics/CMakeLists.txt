@@ -6,6 +6,7 @@ target_sources(uking PRIVATE
   aglIndexStreamBlock.h
   aglLayer.h
   aglLightPrePass.h
+  aglOcclusionQuery.h
   aglRenderer.h
   aglTextureSampler.h
   aglUniformBlock.h
@@ -25,6 +26,8 @@ target_sources(uking PRIVATE
   gfxDepthAnalyzer.h
   gfxDgnEntranceLocationalLight.cpp
   gfxDgnEntranceLocationalLight.h
+  gfxDgnGoalLocationalLight.cpp
+  gfxDgnGoalLocationalLight.h
   gfxFarModelCullMgr.cpp
   gfxFarModelCullMgr.h
   gfxForestRenderer.cpp
@@ -32,6 +35,14 @@ target_sources(uking PRIVATE
   gfxForestRendererFileEntry.h
   gfxForestRendererFileHeader.h
   gfxForestRendererFileItem.h
+  gfxGrudgeDrawEntry.cpp
+  gfxGrudgeDrawEntry.h
+  gfxHeadLocationalLight.cpp
+  gfxHeadLocationalLight.h
+  gfxIdAnalyzer.cpp
+  gfxIdAnalyzer.h
+  gfxIdAnalyzerContext.cpp
+  gfxIdAnalyzerContext.h
   gfxLightAnalyzer.cpp
   gfxLightAnalyzer.h
   gfxLocationalLight.h

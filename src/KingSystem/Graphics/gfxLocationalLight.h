@@ -6,22 +6,25 @@
 
 namespace ksys::gfx {
 
-class LocationalLightMgr;
-
-/// Base class for the lights that are placed in the world.
+/// Base class for the point lights that are placed at locations in the world.
 class LocationalLight {
     SEAD_RTTI_BASE(LocationalLight)
 public:
-    virtual ~LocationalLight() = default;
+    LocationalLight();
+    virtual ~LocationalLight();
 
 protected:
-    sead::CriticalSection mCS;           // 0x08
-    u32 mFlags = 0;                      // 0x48
-    LocationalLightMgr* mMgr = nullptr;  // 0x50
-    u16 _58 = 0xffff;                    // 0x58
-    u16 _5a = 0xffff;                    // 0x5a
+    sead::CriticalSection mCS;  // 0x08
+    u32 _48;                    // 0x48
+    void* _50;                  // 0x50
+    u16 _58;                    // 0x58
+    u16 _5a;                    // 0x5a
 };
 KSYS_CHECK_SIZE_NX150(LocationalLight, 0x60);
+
+inline LocationalLight::LocationalLight() : _48(0), _50(nullptr), _58(0xffff), _5a(0xffff) {}
+
+inline LocationalLight::~LocationalLight() = default;
 
 /// Removes a light from the manager's registration list.
 ///

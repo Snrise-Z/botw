@@ -27,7 +27,10 @@ target_sources(uking PRIVATE
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
   actMessageSenderDetonateSwallowedBomb.h
+  actMessageSenderEnemyNotice.cpp
   actMessageSenderEnemyNotice.h
+  actMotorcycle.cpp
+  actMotorcycle.h
   actNpcShopData.cpp
   actObserverContactLayer.h
   actRideable.h
@@ -45,6 +48,7 @@ target_sources(uking PRIVATE
   aiActionFactories.h
   aiAiFactories.cpp
   aiAiFactories.h
+  aiBehaviorFactories.cpp
   aiQueryFactories.cpp
   aiQueryFactories.h
   actAITreeVariableBase.h
