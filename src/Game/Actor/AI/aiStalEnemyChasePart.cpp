@@ -1,10 +1,25 @@
 #include "Game/Actor/AI/aiStalEnemyChasePart.h"
 
+#include "Game/AutoPlacement/AutoPlacementMgr.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 StalEnemyChasePart::StalEnemyChasePart(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
 StalEnemyChasePart::~StalEnemyChasePart() = default;
+
+bool StalEnemyChasePart::isFinished() const {
+    if (isCurrentChild("持たれパーツ追跡") || isCurrentChild("通常パーツ追跡"))
+        return ksys::act::ai::ActionBase::isFinished();
+    return ksys::act::ai::ActionBase::isFinished() || getCurrentChild()->isFinished();
+}
+
+bool StalEnemyChasePart::isChangeable() const {
+    if (isCurrentChild("通常パーツ待機"))
+        return true;
+    return ksys::act::ai::Ai::isChangeable();
+}
 
 bool StalEnemyChasePart::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
@@ -12,6 +27,21 @@ bool StalEnemyChasePart::init_(sead::Heap* heap) {
 
 void StalEnemyChasePart::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Ai::enter_(params);
+
+    if (AutoPlacementMgr::instance() != nullptr &&
+        AutoPlacementMgr::instance()->isNonAutoPlacement(*mTargetPos_d, true)) {
+        ksys::act::ai::InlineParamPack pack;
+        pack.addVec3(*mTargetPos_d, "TargetPos", -1);
+        changeChild("パーツがエリア外", &pack);
+    } else if (*mIsCarried_d) {
+        ksys::act::ai::InlineParamPack pack;
+        pack.addVec3(*mTargetPos_d, "TargetPos", -1);
+        changeChild("持たれパーツ追跡", &pack);
+    } else {
+        ksys::act::ai::InlineParamPack pack;
+        pack.addVec3(*mTargetPos_d, "TargetPos", -1);
+        changeChild("通常パーツ追跡", &pack);
+    }
 }
 
 void StalEnemyChasePart::leave_() {
@@ -22,6 +52,60 @@ void StalEnemyChasePart::loadParams_() {
     getDynamicParam(&mIsCarried_d, "IsCarried");
     getDynamicParam(&mIsCarriedByPlayer_d, "IsCarriedByPlayer");
     getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+// NON_MATCHING: clang keeps the sead::SafeString temporary that names the current child
+// alive across both child-name checks, so the carried-parts branch reuses it instead of
+// rebuilding it for the second check.
+void StalEnemyChasePart::calc_() {
+    auto* child = getCurrentChild();
+
+    if (child->isFinished() || child->isFailed()) {
+        if (isCurrentChild("持たれパーツ追跡")) {
+            if (*mIsCarriedByPlayer_d) {
+                ksys::act::ai::InlineParamPack pack;
+                pack.addVec3(*mTargetPos_d, "TargetPos", -1);
+                changeChild("プレイヤ持たれパーツ待機", &pack);
+            } else {
+                ksys::act::ai::InlineParamPack pack;
+                pack.addVec3(*mTargetPos_d, "TargetPos", -1);
+                changeChild("持たれパーツ待機", &pack);
+            }
+        } else if (isCurrentChild("通常パーツ追跡")) {
+            ksys::act::ai::InlineParamPack pack;
+            pack.addVec3(*mTargetPos_d, "TargetPos", -1);
+            changeChild("通常パーツ待機", &pack);
+        } else {
+            setFinished();
+        }
+    } else if (child->isChangeable()) {
+        if (isCurrentChild("通常パーツ追跡") || isCurrentChild("持たれパーツ追跡")) {
+            if (AutoPlacementMgr::instance() != nullptr &&
+                AutoPlacementMgr::instance()->isNonAutoPlacement(*mTargetPos_d, true)) {
+                ksys::act::ai::InlineParamPack pack;
+                pack.addVec3(*mTargetPos_d, "TargetPos", -1);
+                changeChild("パーツがエリア外", &pack);
+                return;
+            }
+        }
+
+        if (isCurrentChild("通常パーツ追跡")) {
+            if (*mIsCarried_d) {
+                ksys::act::ai::InlineParamPack pack;
+                pack.addVec3(*mTargetPos_d, "TargetPos", -1);
+                changeChild("持たれパーツ追跡", &pack);
+            }
+        } else if (isCurrentChild("持たれパーツ追跡")) {
+            if (!*mIsCarried_d) {
+                ksys::act::ai::InlineParamPack pack;
+                pack.addVec3(*mTargetPos_d, "TargetPos", -1);
+                changeChild("通常パーツ追跡", &pack);
+            }
+        }
+    }
+
+    if (!child->isFinished() && !child->isFailed())
+        child->setDynamicParam(*mTargetPos_d, "TargetPos");
 }
 
 }  // namespace uking::ai

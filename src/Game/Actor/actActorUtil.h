@@ -2,6 +2,7 @@
 
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include "Game/Actor/System/actBodyHit.h"
 
 namespace ksys::act {
 class Actor;
@@ -17,6 +18,12 @@ namespace uking::act {
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
+/// @return whether @a actor is in a combat state.
+bool isEnemyInCombatStateMaybe(ksys::act::Actor* actor, bool include_alerted);
+
+/// @return whether the actor acquired by @a accessor is currently touching ground.
+bool isBgGroundHitFromAccess(const ksys::act::ActorLinkConstDataAccess& accessor);
+
 /// Reactions the target actor of an enemy's "view" AI can currently be showing.
 bool isEnemyShownNoise(const ksys::act::ActorLinkConstDataAccess& accessor);
 bool isEnemyShownHappy(const ksys::act::ActorLinkConstDataAccess& accessor);
@@ -24,6 +31,15 @@ bool isEnemyShownSit(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 /// @return the position of the actor's ground contact with the given index, or nullptr.
 sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
+
+/// @return whether the actor has any body hits.
+bool hasBodyHitsForActor(ksys::act::Actor* actor, bool ignore);
+
+/// @return how many body hits the actor has.
+s32 getNumBodyHitsForActor(ksys::act::Actor* actor);
+
+/// @return the actor's body hit with the given index, or nullptr.
+BodyHit* getBodyHit(ksys::act::Actor* actor, s32 index);
 
 /// Checks whether there is a clear line of sight from @a pos on the nav mesh of @a nav_mesh.
 /// The hit position is written to @a hit_pos when it is not null.
@@ -41,6 +57,10 @@ bool checkNavMeshLineOfSightForCharacterMaybe(sead::Vector3f* hit_pos,
 bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix34f& mtx,
                                    f32 angle);
 
+/// Writes the terrain height at @a pos to @a height.
+/// @return whether a terrain height could be determined for @a pos.
+bool getTerrainHeight(f32* height, const sead::Vector3f& pos);
+
 /// Returns whether the current weather is rain, snow or a thunderstorm.
 /// @param include_snow whether snowing should count as bad weather too.
 bool callIsRainingOrSnowingOrThunderStorm(bool include_snow);
@@ -48,6 +68,9 @@ bool callIsRainingOrSnowingOrThunderStorm(bool include_snow);
 /// Returns the index of a random Stal grab part that the actor currently has
 /// (1 = left arm, 2 = chin, 3-6 = ribs), or 7 if it has none.
 s32 pickRandomStalGrabPart(ksys::act::Actor* actor);
+
+/// @return whether the accessed NPC has the NPC flag bit 40000 set.
+bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 }  // namespace uking::act
 

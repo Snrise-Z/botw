@@ -30,9 +30,7 @@ void LastBossShieldBash::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void LastBossShieldBash::calc_() {
     auto* child = getCurrentChild();
-    child->getDynamicParamImpl<sead::Vector3f>(
-        mTargetPos_d, "TargetPos",
-        &ksys::act::ai::ParamPack::setAITreeVariable<sead::Vector3f, ksys::AIDefParamType::Vec3>);
+    child->setDynamicParam(*mTargetPos_d, "TargetPos");
 
     if (child->isFailed()) {
         setFailed();
