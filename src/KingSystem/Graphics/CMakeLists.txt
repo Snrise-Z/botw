@@ -69,5 +69,6 @@ target_sources(uking PRIVATE
   gfxVisitMarkRenderer.cpp
   gfxVisitMarkRenderer.h
   gsysLayer.h
+  gsysSystemTask.h
   seadGraphicsContext.h
 )

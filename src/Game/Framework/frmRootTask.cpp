@@ -27,8 +27,11 @@
 #include "Game/UI/uiScreenFactory.h"
 #include "KingSystem/ActorSystem/Attention/actAttention.h"
 #include "KingSystem/Camera/CameraMgr.h"
+#include "KingSystem/Camera/ProjLookAtCamera.h"
 #include "KingSystem/Framework/frmMCMgr.h"
 #include "KingSystem/Framework/frmSeadController.h"
+#include "KingSystem/GameData/gdtManager.h"
+#include "KingSystem/Graphics/gsysSystemTask.h"
 #include "KingSystem/System/BasicProfiler.h"
 #include "KingSystem/System/ControllerEnableMgr.h"
 #include "KingSystem/System/ControllerEnableRequester.h"
@@ -51,21 +54,7 @@ namespace act {
 bool checkActorHasTagCanGetPouchCb(void* actor);
 }  // namespace act
 
-// Singletons that own the method tree nodes and the layers created by the root task. Their names
-// are unknown; only their addresses are relevant.
-extern void* sLayerMethodTreeOwner;  // 0x71025fda58
-extern void* sUIMethodTreeOwner;     // 0x7102601c28
-extern void* sCameraMapOwner;        // 0x71026522d8
-extern void* sLayerMgrOwner;         // 0x7102652458
-
 }  // namespace uking
-
-namespace cam {
-
-void updateMatrix(void* camera);
-void* createDefaultCamera(void* camera_map, const sead::SafeString& name, sead::Heap* heap);
-
-}  // namespace cam
 
 namespace ksys {
 
@@ -74,18 +63,9 @@ bool sNoDebugHeap;
 
 }  // namespace ksys
 
-// sead::TaskBase::getMethodTreeMgr() is missing from the sead headers in this repository. It is
-// declared here with its mangled name so the root task can call it.
-extern "C" sead::MethodTreeMgr* _ZNK4sead8TaskBase16getMethodTreeMgrEv(const sead::TaskBase* self);
-
 namespace uking::frm {
 
 namespace {
-
-/// Returns a method tree node that lives `offset` bytes into `owner`.
-sead::MethodTreeNode* nodeAt(void* owner, uintptr_t offset) {
-    return reinterpret_cast<sead::MethodTreeNode*>(reinterpret_cast<uintptr_t>(owner) + offset);
-}
 
 /// Fills the heap policies of `arg` with `heap` for every root heap.
 void setHeapPolicies(sead::TaskBase::CreateArg& arg, sead::Heap* heap) {
@@ -267,16 +247,16 @@ void RootTask::calc() {
             sead::DynamicCast<ksys::vlt::CameraMgrTask>(task);
         }
 
-        void* camera = cam::createDefaultCamera(nodeAt(uking::sCameraMapOwner, 0x178),
+        auto* camera = cam::createDefaultCamera(&ksys::vlt::CameraMgrTask::instance()->mCameraMap,
                                                 "DefaultCamera", mHeapArray.getPrimaryHeap());
         if (camera) {
-            *reinterpret_cast<f32*>(reinterpret_cast<uintptr_t>(camera) + 0x6c) = 0.01f;
+            camera->setNear(0.01f);
             cam::updateMatrix(camera);
         }
 
-        {
+        if (auto* layer_mgr_task = ksys::vlt::LayerMgrTask::instance()) {
             sead::ScopedCurrentHeapSetter setter(mHeapArray.getPrimaryHeap());
-            void* layer_mgr = nodeAt(uking::sLayerMgrOwner, 0x170);
+            auto* layer_mgr = &layer_mgr_task->mLayerMap;
             LayerFactory::makeLayer3D(layer_mgr, 1, "TV_0", false, nullptr);
             LayerFactory::makeLayer3D(layer_mgr, 10, "TV_0_OnUI", false, nullptr);
             LayerFactory::makeLayer3DForUI(layer_mgr, 8, "ForMainUI", false, nullptr);
@@ -324,20 +304,14 @@ void RootTask::calc() {
         }
 
         {
-            _ZNK4sead8TaskBase16getMethodTreeMgrEv(this)->attachMethod(
-                5, nodeAt(DebugBoardMgr::instance(), 0x43f0));
-            _ZNK4sead8TaskBase16getMethodTreeMgrEv(this)->attachMethod(
-                5, nodeAt(uking::sLayerMethodTreeOwner, 0xe0));
-            _ZNK4sead8TaskBase16getMethodTreeMgrEv(this)->attachMethod(
-                8, nodeAt(uking::sLayerMethodTreeOwner, 0x178));
-            if (uking::sUIMethodTreeOwner) {
-                auto* ui_method_tree_mgr = *reinterpret_cast<sead::MethodTreeMgr**>(
-                    reinterpret_cast<uintptr_t>(uking::sUIMethodTreeOwner) + 0xd10);
-                auto* cs = reinterpret_cast<sead::CriticalSection*>(
-                    reinterpret_cast<uintptr_t>(ui_method_tree_mgr) + 8);
-                cs->lock();
-                ui_method_tree_mgr->attachMethod(8, nodeAt(uking::sUIMethodTreeOwner, 0xc78));
-                cs->unlock();
+            getMethodTreeMgr()->attachMethod(5, &DebugBoardMgr::instance()->mMethodTreeNode);
+            getMethodTreeMgr()->attachMethod(5, &gsys::SystemTask::instance()->mMethodTreeNodes[0]);
+            getMethodTreeMgr()->attachMethod(8, &gsys::SystemTask::instance()->mMethodTreeNodes[1]);
+            if (auto* gdt_manager = ksys::gdt::Manager::instance()) {
+                gdt_manager->mMethodTreeNode.method_tree_mgr->mCS.lock();
+                gdt_manager->mMethodTreeNode.method_tree_mgr->attachMethod(
+                    8, &gdt_manager->mMethodTreeNode.node);
+                gdt_manager->mMethodTreeNode.method_tree_mgr->mCS.unlock();
             }
         }
 
