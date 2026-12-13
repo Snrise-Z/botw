@@ -1,5 +1,7 @@
 #include "KingSystem/Graphics/gfxLocationalLightRig.h"
 
+#include "KingSystem/Graphics/gfxLocationalLightRigNode.h"
+
 namespace ksys::gfx {
 
 LocationalLightRig::LocationalLightRig()
@@ -11,8 +13,7 @@ LocationalLightRig::LocationalLightRig()
       mEnableEffectMoth(false, "EnableEffectMoth", "蛾エフェクト", this),
       mFlickeringIntensityRate(0.1f, "FlickeringIntensityRate", "揺れ強度率", "Min=0", this),
       mFlickeringSpeed(1.0f, "FlickeringSpeed", "揺れ速度", "Min=0", this) {
-    // TODO: replace this with LocationalLightRigNode's list node offset.
-    mNodes.initOffset(0x18);
+    mNodes.initOffset(LocationalLightRigNode::getListNodeOffset());
 }
 
 LocationalLightRig::~LocationalLightRig() = default;
