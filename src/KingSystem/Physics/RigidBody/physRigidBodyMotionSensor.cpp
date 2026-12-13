@@ -298,14 +298,14 @@ void RigidBodyMotionSensor::copyMotionFromLinkedRigidBody() {
 
     bool reset_needed = false;
     if (mFlags.isOn(Flag::HasLinkedRigidBodyWithoutFlag10)) {
-        if (_14 != accessor->get14()) {
-            _14 = accessor->get14();
+        if (mShapeSetCount != accessor->getShapeSetCount()) {
+            mShapeSetCount = accessor->getShapeSetCount();
             this_hk_body->setShape(linked_hk_body->getCollidable()->getShape());
             reset_needed = true;
         }
 
-        if (_10 != accessor->get10()) {
-            _10 = accessor->get10();
+        if (mShapeUpdateCount != accessor->getShapeUpdateCount()) {
+            mShapeUpdateCount = accessor->getShapeUpdateCount();
             this_hk_body->updateShape();
             reset_needed = true;
         }
