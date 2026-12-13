@@ -52,6 +52,7 @@ target_sources(uking PRIVATE
     AS/asIntSelector.h
     AS/ASList.h
     AS/ASList.cpp
+    AS/asPoseBuffer.h
     AS/asSelector.h
     AS/asSelectorBase.h
     AS/asSequence.h
@@ -83,6 +84,7 @@ target_sources(uking PRIVATE
     Awareness/actAwarenessWorrySensorParam.h
     Awareness/actIsActorAwarenessSourceFilter.cpp
     Awareness/actIsActorAwarenessSourceFilter.h
+    behaviorShowConstStringBoard.h
     Profiles/actOptionalWeapon.cpp
     Profiles/actOptionalWeapon.h
     Profiles/actRopeBase.cpp
