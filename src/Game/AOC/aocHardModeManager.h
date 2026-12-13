@@ -19,12 +19,12 @@ class HardModeManager final {
     virtual ~HardModeManager();
 
 public:
-    SEAD_ENUM(HardModeChange, IsLastPlayHardMode = 0, NerfHpRestore = 1, _2 = 2,
+    SEAD_ENUM(HardModeChange, IsLastPlayHardMode = 0, NerfHpRestore = 1, NerfStaminaRestore = 2,
               DisableNoDeathDamage = 3, PatchGanonStunLock = 4, EnableLifeRegen = 5,
               RandomizeGuardianChargeBeam = 6, ApplyDamageMultiplier = 7,
               EnableShorterEnemyNotice = 8)
     SEAD_ENUM(Flag, EnableHardMode = 0)
-    SEAD_ENUM(MultiplierType, HpRestore = 0, _1 = 1, EnemyNoticeDuration = 2)
+    SEAD_ENUM(MultiplierType, HpRestore = 0, StaminaRestore = 1, EnemyNoticeDuration = 2)
 
     void init(sead::Heap* heap);
 
@@ -68,7 +68,7 @@ private:
     sead::SafeArray<f32, 3> mMultipliers;
     ksys::gdt::Manager::ResetSignal::Slot mGdtResetSlot;
     ksys::gdt::Manager::ReinitSignal::Slot mGdtReinitSlot;
-    void* _120 = nullptr;
+    void* mFileData = nullptr;  // 0x120
     ksys::res::Handle mFileHandle;
     ksys::gdt::FlagHandle mHardModeHighScoreFlag = ksys::gdt::InvalidHandle;
     ksys::gdt::FlagHandle mAoCHardModeEnabledFlag = ksys::gdt::InvalidHandle;

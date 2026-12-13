@@ -59,11 +59,11 @@ void PriestBossClonesSpawn::registerWithMetaAIUnit() {
     ksys::act::ActorLinkConstDataAccess accessor;
     if (getPriestBossMetaAIUnit() && getPriestBossMetaAIUnit()->acquireActor(&accessor)) {
         auto* proc = getActor();
-        mSender.mPayload.lock.lock();
-        mSender.mPayload._0 = 4;
-        mSender.mPayload._18 = 0;
-        mSender.mPayload.link.acquire(proc, false);
-        mSender.mPayload.lock.unlock();
+        mSender.mPayload.mLock.lock();
+        mSender.mPayload.mCommand = 4;
+        mSender.mPayload.mIsDone = 0;
+        mSender.mPayload.mLink.acquire(proc, false);
+        mSender.mPayload.mLock.unlock();
         mSender.sendMessage(*accessor.getMessageTransceiverId(), false);
     }
     mRegisteredWithMetaAIUnit = true;
