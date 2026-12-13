@@ -1,11 +1,9 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <container/seadListImpl.h>
 #include <math/seadMatrix.h>
-#include <prim/seadPtrUtil.h>
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
-#include "KingSystem/Event/evtManager.h"
+#include "KingSystem/Event/evtCallArg.h"
 #include "KingSystem/Event/evtMetadata.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -21,10 +19,10 @@ class BaseProcLinkForEvent {
 public:
     BaseProcLinkForEvent();
     BaseProcLinkForEvent(const Metadata& metadata, act::Actor* actor);
-    BaseProcLinkForEvent(const Manager::CallArg& arg);
+    BaseProcLinkForEvent(const CallArg& arg);
     virtual ~BaseProcLinkForEvent() = default;
 
-    void init(const Manager::CallArg& arg);
+    void init(const CallArg& arg);
     void assign(const BaseProcLinkForEvent& other);
     act::Actor* acquireActor() const;
 
@@ -32,18 +30,6 @@ public:
     const Metadata& getMetadata() const { return mMetadata; }
 
     void reset();
-
-    /// The list node that PendingEventList keeps directly after this object.
-    sead::ListNode* getListNode() {
-        return static_cast<sead::ListNode*>(
-            sead::PtrUtil::addOffset(this, sizeof(BaseProcLinkForEvent)));
-    }
-
-    /// Returns the event link whose list node is @a node.
-    static BaseProcLinkForEvent* fromListNode(sead::ListNode* node) {
-        return static_cast<BaseProcLinkForEvent*>(
-            sead::PtrUtil::addOffset(node, -intptr_t(sizeof(BaseProcLinkForEvent))));
-    }
 
 private:
     bool mIsValid;               // 0x08

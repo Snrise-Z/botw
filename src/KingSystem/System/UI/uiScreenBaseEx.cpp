@@ -1,4 +1,5 @@
 #include "KingSystem/System/UI/uiScreenBaseEx.h"
+#include "KingSystem/System/UI/uiControl.h"
 
 namespace ksys::ui {
 
@@ -24,9 +25,9 @@ ScreenBaseEx::~ScreenBaseEx() {
         node->mPrev = node;
 
         // Destroy the control that owns this list node through its deleting destructor.
-        auto* control = reinterpret_cast<u8*>(node) - 0x28;
-        auto** vtable = *reinterpret_cast<void***>(control);
-        reinterpret_cast<void (*)(void*)>(vtable[3])(control);
+        auto* control =
+            reinterpret_cast<Control*>(reinterpret_cast<u8*>(node) - Control::getListNodeOffset());
+        delete control;
 
         node = next;
     }

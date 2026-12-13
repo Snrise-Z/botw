@@ -40,17 +40,6 @@ constexpr int cEachFrameFlags = 0x1f4;
 
 }  // namespace
 
-void PendingEventList::clear() {
-    for (sead::ListNode* node = mStartEnd.next(); node != &mStartEnd;) {
-        sead::ListNode* next = node->next();
-        erase(node);
-        auto* link = BaseProcLinkForEvent::fromListNode(node);
-        link->~BaseProcLinkForEvent();
-        mFreeList.free(link);
-        node = next;
-    }
-}
-
 SEAD_SINGLETON_DISPOSER_IMPL(Manager)
 
 // NON_MATCHING: the compiler coalesces the zero-initialisation of the contiguous pointer/integer
@@ -686,13 +675,11 @@ bool Manager::doCallEvent(const CallArg& arg, int* out) {
         // Collect the pending events that the new event should replace.
         BaseProcLinkForEvent* to_remove[0x80];
         s32 num_to_remove = 0;
-        for (sead::ListNode* node = mPendingEvents.mStartEnd.next();
-             node != &mPendingEvents.mStartEnd; node = node->next()) {
-            auto* pending = BaseProcLinkForEvent::fromListNode(node);
-            const int pending_flags = pending->getMetadata().getFlags().getDirect();
+        for (BaseProcLinkForEvent& pending : mPendingEvents) {
+            const int pending_flags = pending.getMetadata().getFlags().getDirect();
             if (matched) {
                 if (pending_flags != cEachFrameFlags && pending_flags > flags) {
-                    to_remove[num_to_remove < 0x80 ? num_to_remove : 0] = pending;
+                    to_remove[num_to_remove < 0x80 ? num_to_remove : 0] = &pending;
                     ++num_to_remove;
                 }
             } else if (pending_flags != cEachFrameFlags) {
@@ -700,27 +687,16 @@ bool Manager::doCallEvent(const CallArg& arg, int* out) {
                     mPendingEventsLock.unlock();
                     return false;
                 }
-                to_remove[num_to_remove < 0x80 ? num_to_remove : 0] = pending;
+                to_remove[num_to_remove < 0x80 ? num_to_remove : 0] = &pending;
                 ++num_to_remove;
             }
         }
 
-        for (s32 i = 0; i < num_to_remove; ++i) {
-            auto* pending = to_remove[i < 0x80 ? i : 0];
-            mPendingEvents.erase(pending->getListNode());
-            pending->~BaseProcLinkForEvent();
-            mPendingEvents.mFreeList.free(pending);
-        }
+        for (s32 i = 0; i < num_to_remove; ++i)
+            mPendingEvents.erase(to_remove[i < 0x80 ? i : 0]);
     }
 
-    bool success = false;
-    if (mPendingEvents.mCount < mPendingEvents.mMaxNum) {
-        auto* pending = static_cast<BaseProcLinkForEvent*>(mPendingEvents.mFreeList.alloc());
-        new (pending) BaseProcLinkForEvent(arg);
-
-        mPendingEvents.pushBack(pending->getListNode());
-        success = true;
-    }
+    bool success = mPendingEvents.emplaceBack(arg) != nullptr;
 
     if (out)
         *out = flags;

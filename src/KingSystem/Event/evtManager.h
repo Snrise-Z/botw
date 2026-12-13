@@ -7,6 +7,7 @@
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Event/evtCallArg.h"
 #include "KingSystem/Event/evtIEventCallback.h"
 #include "KingSystem/Event/evtManagerResource.h"
 #include "KingSystem/Event/evtPendingEventList.h"
@@ -35,7 +36,6 @@ namespace ksys::evt {
 
 class ActionContext;
 class ActorFactory;
-class BaseProcLinkForEvent;
 class Context;
 class Event;
 class EventFlowMgr;
@@ -73,18 +73,6 @@ public:
         void* _50;                // 0x50
     };
     KSYS_CHECK_SIZE_NX150(ActorEventState, 0x58);
-
-    /// Arguments used to set up an event's BaseProcLinkForEvent.
-    struct CallArg {
-        sead::Matrix34f mTransform;  // 0x00
-        u8 _30 = 0;                  // 0x30
-        u8 _31 = 0;                  // 0x31
-        u8 _32 = 0;                  // 0x32
-        u8 _33 = 0;                  // 0x33
-        const Metadata* mMetadata;   // 0x38
-        void* _40;                   // 0x40
-        act::Actor* mActor;          // 0x48
-    };
 
     void init(sead::Heap* heap, sead::Heap* debug_heap);
 
