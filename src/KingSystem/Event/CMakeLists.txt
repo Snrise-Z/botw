@@ -30,6 +30,7 @@ target_sources(uking PRIVATE
   evtEventFlowchart.h
   evtEventFlowControl.h
   evtEventFlowMgr.h
+  evtEventMgrDebug.h
   evtEventMovie.h
   evtEventPatroller.cpp
   evtEventPatroller.h
@@ -44,13 +45,16 @@ target_sources(uking PRIVATE
   evtEventXlinkInfo.h
   evtInfoData.cpp
   evtInfoData.h
+  evtIEventCallback.h
   evtManager.cpp
   evtManager.h
+  evtManagerResource.h
   evtMetadata.cpp
   evtMetadata.h
   evtOrder.h
   evtOrderParam.cpp
   evtOrderParam.h
+  evtPendingEventList.h
   evtQuery.cpp
   evtQuery.h
   evtResidentEvent.cpp
