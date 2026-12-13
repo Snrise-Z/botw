@@ -42,6 +42,7 @@ target_sources(uking PRIVATE
   actActorFactory.cpp
   actActorFactory.h
   actActorUtil.h
+  actCameraActorHolder.h
   actDragon.cpp
   actDragon.h
   actEnemy.h
@@ -56,6 +57,7 @@ target_sources(uking PRIVATE
   actPlayerCreateUtils.h
   actPlayerTrashCreateMgr.cpp
   actPlayerTrashCreateMgr.h
+  actRoot7.h
   actWeapon.cpp
   actWeapon.h
 )

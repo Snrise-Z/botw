@@ -49486,7 +49486,7 @@ Address,Quality,Size,Name
 0x00000071007c71ac,U,000432,uking::frm::RootTask::prepare
 0x00000071007c735c,U,000208,uking::frm::RootTask::exit
 0x00000071007c742c,U,000004,uking::frm::RootTask::enter
-0x00000071007c7430,U,003908,uking::frm::RootTask::calc
+0x00000071007c7430,M,003908,_ZN5uking3frm8RootTask4calcEv
 0x00000071007c8374,U,000068,sead::TTaskFactory_ErrorViewerTask
 0x00000071007c83b8,U,000440,_ZN4sead12TTaskFactoryIN5uking3frm8RootTaskEEEPNS_8TaskBaseERKNS_16TaskConstructArgE
 0x00000071007c8570,U,000136,uking::frm::RootTask::dtor

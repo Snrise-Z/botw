@@ -48,7 +48,10 @@ private:
     DelegateJob mMessageDispatcherJob;                 // 0xba0
     sead::Delegate<MCMgr> mMessageDispatcherDelegate;  // 0xbb8
 
+public:
     u32 mFlags;  // 0xbd8
+
+private:
     u8 _bdc[0xbe0 - 0xbdc];
 
     sead::SafeArray<ActorPhysicsJob, 64> mJobs;  // 0xbe0
