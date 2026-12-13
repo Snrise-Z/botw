@@ -128,8 +128,8 @@ void SaveSystem::newDayCallback(const ksys::world::TimeMgr::NewDayEvent& event) 
     if (!mgr)
         return;
 
-    mgr->mBitFlags.set(ksys::gdt::Manager::BitFlag::_8);
-    mgr->mResetFlags.set(ksys::gdt::Manager::ResetFlag::_8);
+    mgr->mBitFlags.set(ksys::gdt::Manager::BitFlag::RequestResetFlags);
+    mgr->mResetFlags.set(ksys::gdt::Manager::ResetFlag::ResetAtMidnight);
 }
 
 // NON_MATCHING: clang emits two conditional branches instead of a single combined conditional
@@ -161,7 +161,7 @@ void SaveSystem::callback(ksys::gdt::Manager::ResetEvent* event) {
         mgr->__auto3();
 
     if (auto* mgr = ksys::gdt::Manager::instance())
-        mgr->mBitFlags.reset(ksys::gdt::Manager::BitFlag::_100000);
+        mgr->mBitFlags.reset(ksys::gdt::Manager::BitFlag::SavingSaveData);
 
     mFlags1a50 &= 0xbe7f;
 }
@@ -197,7 +197,7 @@ void SaveSystem::finishLoadCb(ksys::gdt::Manager::ResetEvent* event) {
             mgr->setBoolNoCheck(true, "EnterDungeonProhibition");
         }
     } else if (auto* mgr = ksys::gdt::Manager::instance()) {
-        mgr->mBitFlags.reset(ksys::gdt::Manager::BitFlag::_80000);
+        mgr->mBitFlags.reset(ksys::gdt::Manager::BitFlag::KeepRetryBuffer);
         mgr->destroyRetryBuffer();
     }
 

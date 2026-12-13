@@ -611,16 +611,16 @@ bool isFlagSet(bool* out, bool debug, const Object* obj) {
     if (increment_save) {
         s32 value = 0;
         if (debug) {
-            if (mgr->mBitFlags.isOn(gdt::Manager::BitFlag::_40000))
+            if (mgr->mBitFlags.isOn(gdt::Manager::BitFlag::LoadingSaveData))
                 return false;
-            if (mgr->mBitFlags.isOn(gdt::Manager::BitFlag::_8000)) {
+            if (mgr->mBitFlags.isOn(gdt::Manager::BitFlag::CheckFlagHandlePrefix)) {
                 if (raw >> 24 != mgr->mCurrentFlagHandlePrefix)
                     return false;
                 index = raw & 0xFFFFFF;
             }
             param = ref.get1().getBuffer();
         } else {
-            if (mgr->mBitFlags.isOn(gdt::Manager::BitFlag::_8000)) {
+            if (mgr->mBitFlags.isOn(gdt::Manager::BitFlag::CheckFlagHandlePrefix)) {
                 if (raw >> 24 != mgr->mCurrentFlagHandlePrefix)
                     return false;
                 index = raw & 0xFFFFFF;
@@ -636,16 +636,16 @@ bool isFlagSet(bool* out, bool debug, const Object* obj) {
     }
 
     if (debug) {
-        if (mgr->mBitFlags.isOn(gdt::Manager::BitFlag::_40000))
+        if (mgr->mBitFlags.isOn(gdt::Manager::BitFlag::LoadingSaveData))
             return false;
-        if (mgr->mBitFlags.isOn(gdt::Manager::BitFlag::_8000)) {
+        if (mgr->mBitFlags.isOn(gdt::Manager::BitFlag::CheckFlagHandlePrefix)) {
             if (raw >> 24 != mgr->mCurrentFlagHandlePrefix)
                 return false;
             index = raw & 0xFFFFFF;
         }
         param = ref.get1().getBuffer();
     } else {
-        if (mgr->mBitFlags.isOn(gdt::Manager::BitFlag::_8000)) {
+        if (mgr->mBitFlags.isOn(gdt::Manager::BitFlag::CheckFlagHandlePrefix)) {
             if (raw >> 24 != mgr->mCurrentFlagHandlePrefix)
                 return false;
             index = raw & 0xFFFFFF;
