@@ -3,6 +3,8 @@ target_sources(uking PRIVATE
     CalcEnvWindIndoorJob.h
     CalcPlacementMgrJob1.cpp
     CalcPlacementMgrJob1.h
+    DebugBoardBroker1TransceiverRef.h
+    DebugBoardTransceiverRef.h
     GameToolBase.cpp
     StatisticsMgr.cpp
     StatisticsMgr.h
@@ -18,6 +20,8 @@ target_sources(uking PRIVATE
     UI/euiControlBase.h
     UI/euiDrawInfoEx.h
     UI/euiLayoutEx.h
+    UI/euiMessageMgr.h
+    UI/euiMessageSet.h
     UI/euiMessageString.h
     UI/euiTagProcessor.h
     UI/nnFontTagProcessorBase.h

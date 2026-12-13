@@ -20,11 +20,13 @@ target_sources(uking PRIVATE
   actActorTimer.h
   actCameraActorHolder.h
   actCollisionBodyIterator.h
+  actCookResult.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
   actDropData.h
   actDropTable.h
   actDropTableEntry.h
+  actDynamicActor.h
   actEquipDisplayChild.h
   actMessageSender.cpp
   actMessageSender.h
@@ -36,6 +38,7 @@ target_sources(uking PRIVATE
   actMotorcycle.h
   actNpcShopData.cpp
   actObserverContactLayer.h
+  actRagdollHelper.h
   actRideable.h
   actRideableBase.h
   actRoot7.h
