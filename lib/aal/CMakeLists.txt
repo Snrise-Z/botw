@@ -39,6 +39,7 @@ add_library(aal OBJECT
   include/aal/SpatialCalculator.h
   include/aal/SpatialCalcResult.h
   include/aal/SpatialPlayingParam.h
+  include/aal/SpatialPlayingParamPool.h
   include/aal/StreamingViewer.h
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
@@ -47,6 +48,7 @@ add_library(aal OBJECT
   src/ConeFactory.cpp
   src/ListenerMgr.cpp
   src/SpatialPlayingParam.cpp
+  src/SpatialPlayingParamPool.cpp
   src/dummy.cpp
 )
 
