@@ -33,8 +33,8 @@ class RayCast {
     SEAD_RTTI_BASE(RayCast)
 public:
     enum class NormalCheckingMode {
-        _0 = 0,
-        _1 = 1,
+        FrontFace = 0,
+        BackFace = 1,
         DoNotCheck = 2,
     };
 
@@ -57,8 +57,7 @@ public:
     GroundHit getGroundHit() const;
 
     void setIgnoredGroundHit(GroundHit ground_hit);
-    // TODO: rename
-    void set9A(bool value);
+    void setGroundHitTypeMask(bool value);
     void setNormalCheckingMode(NormalCheckingMode mode) { mNormalCheckingMode = mode; }
 
     void setStart(const sead::Vector3f& start);
@@ -93,7 +92,7 @@ public:
 
     bool hasHit() const { return mHasHit; }
     /// Returns whether the ray cast has been processed and a result is available.
-    bool isCasted() const { return _70 == 1; }
+    bool isCasted() const { return mCastStatus == 1; }
 
     const sead::Vector3f& getStart() const { return mFrom; }
     const sead::Vector3f& getEnd() const { return mTo; }
@@ -130,13 +129,17 @@ protected:
     StaticCompoundRigidBodyGroup* mHitBodyGroup{};
     map::Object* mHitMapObject;
     sead::SafeArray<sead::BitFlag32, NumContactLayerTypes> mLayerMasks{};
-    sead::Atomic<u32> _70;
+    /// 0 while the ray cast has not produced a result, 1 once a result is available.
+    sead::Atomic<u32> mCastStatus;
     NormalCheckingMode mNormalCheckingMode;
     MaterialMask mMaterialMask;
     RigidBody* mRigidBody{};
-    sead::Atomic<bool> _98;
-    bool _99{};
-    bool _9a{};
+    /// Set while a cast is in progress so the request manager does not reuse this instance.
+    sead::Atomic<bool> mIsCasting;
+    /// Whether the body group and map object should be looked up for static compound hits.
+    bool mUpdateStaticCompoundObjectInfo{};
+    /// Whether the query collision mask sets the ground hit type mask flag.
+    bool mGroundHitTypeMask{};
     sead::FixedPtrArray<SystemGroupHandler, 4> mIgnoredGroups;
     RigidBodyHitCallback* mRigidBodyHitCallback{};
     GroundHit mIgnoredGroundHit = GroundHit::Ignore;
