@@ -128,9 +128,7 @@ void RemainElectricCannonBeamAttack::calc_() {
                     uking::act::isLinkWithinDistOfLink(dist, &player_link, &mNpcLink);
             }
         }
-        child->setDynamicParamImpl(
-            &will_be_protected, "WillBeProtected",
-            &ksys::act::ai::ParamPack::setAITreeVariable<bool, ksys::AIDefParamType::Bool>);
+        child->setDynamicParam(will_be_protected, "WillBeProtected");
     }
 
     if (!child->isFinished() && !child->isFailed())
