@@ -14,6 +14,9 @@ class ActorTimer {
 public:
     explicit ActorTimer(ksys::act::Actor* actor) : mActor(actor), mTimer(1.0f, 1.0f, 0.0f) {}
 
+    ActorTimer(ksys::act::Actor* actor, f32 value, f32 rate)
+        : mActor(actor), mTimer(value, value, rate) {}
+
     /// Advances the timer by one frame.
     void update();
 
