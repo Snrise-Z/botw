@@ -38,7 +38,7 @@ void SiteBossSwordAfterImageMove::enter_(ksys::act::ai::InlineParamPack* params)
     }
 
     getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_20);
-    getActor()->getXLink()->mFlags &= ~u32(ksys::xlink::ActorEffects::Flag::_80000);
+    getActor()->getXLink()->mFlags &= ~u32(ksys::xlink::ActorEffects::Flag::Disabled);
 
     mTimer.reset(*mMoveFrame_s, -1.0f);
     getActor()->getMtx().getTranslation(mStartPos);

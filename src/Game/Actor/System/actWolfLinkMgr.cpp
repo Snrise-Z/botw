@@ -115,7 +115,7 @@ bool WolfLinkMgr::requestCreateWolfLink(const sead::Vector3f& pos, u8 flags) {
 
     if (mProc) {
         if (mProcLink.hasProc()) {
-            mProc->deleteEx(ksys::act::Actor::DeleteType::_1,
+            mProc->deleteEx(ksys::act::Actor::DeleteType::Normal,
                             ksys::act::BaseProc::DeleteReason::Normal, nullptr);
             mProcLink.reset();
             saveAndUnregisterWolfLink(mProc, false);
@@ -164,8 +164,8 @@ bool WolfLinkMgr::saveAndUnregisterWolfLink(uking::act::Enemy* actor, bool flag)
     }
 
     if (!flag) {
-        mProc->deleteEx(ksys::act::Actor::DeleteType::_1, ksys::act::BaseProc::DeleteReason::Normal,
-                        nullptr);
+        mProc->deleteEx(ksys::act::Actor::DeleteType::Normal,
+                        ksys::act::BaseProc::DeleteReason::Normal, nullptr);
     }
 
     mState = State::None;

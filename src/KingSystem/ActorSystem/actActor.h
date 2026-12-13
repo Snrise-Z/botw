@@ -153,7 +153,9 @@ public:
     };
 
     enum class DeleteType {
-        _1 = 1,
+        /// The ordinary delete type, used by ActorLinkConstDataAccess::deleteEx. Unlike the
+        /// fade-out variants it does not wake the actor up.
+        Normal = 1,
         _2 = 2,
         _3 = 3,
     };
