@@ -13,7 +13,7 @@ namespace uking {
 SEAD_SINGLETON_DISPOSER_IMPL(RuneMgr)
 
 RuneMgr::RemoteBombSlotsMaybe::RemoteBombSlotsMaybe()
-    : mTransceiver(*this), mBombRegisterSender(&mTransceiver), mDetonateSender(&mTransceiver) {}
+    : mTransceiver(this), mBombRegisterSender(&mTransceiver), mDetonateSender(&mTransceiver) {}
 
 // NON_MATCHING: the trivial base MessageSender destructor for mBombRegisterSender is not
 // re-emitted, so one vptr store is missing (codegen difference only).
