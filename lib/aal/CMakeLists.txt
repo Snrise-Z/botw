@@ -18,6 +18,7 @@ add_library(aal OBJECT
   include/aal/Shape.h
   include/aal/SoundSource.h
   include/aal/SpatialCalculator.h
+  include/aal/StreamingViewer.h
   include/aal/TimedFader.h
   src/dummy.cpp
 )

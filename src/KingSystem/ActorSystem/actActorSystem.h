@@ -19,6 +19,7 @@ class ActorSystem {
 
 public:
     void onBaseProcMgrCalc();
+    void handleActorCreateFailure();
 
     bool getPlayer(ActorLinkConstDataAccess* accessor);
     bool getPlayerPosition(sead::Vector3f* pos);

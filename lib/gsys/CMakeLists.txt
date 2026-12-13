@@ -12,6 +12,7 @@ add_library(gsys OBJECT
   include/gsys/gsysMemBuffer.h
   include/gsys/gsysModel.h
   include/gsys/gsysModelAccessKey.h
+  include/gsys/gsysModelDrawObj.h
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelResource.h
   include/gsys/gsysModelRig.h

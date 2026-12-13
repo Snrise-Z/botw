@@ -52,7 +52,7 @@ public:
 
 private:
     phys::RigidBody* mRigidBody = nullptr;            // 0x48
-    eft::Effect mEffect;                              // 0x50
+    ::eft::Effect mEffect;                            // 0x50
     act::Actor* mActor = nullptr;                     // 0x70
     sead::Vector3f mPosition = sead::Vector3f::zero;  // 0x78
     Params mParams;                                   // 0x84
