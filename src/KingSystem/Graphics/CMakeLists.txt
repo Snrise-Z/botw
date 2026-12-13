@@ -49,6 +49,7 @@ target_sources(uking PRIVATE
   gfxLocationalLight.cpp
   gfxLocationalLight.h
   gfxLocationalLightDepthCube.h
+  gfxLocationalLightList.h
   gfxLocationalLightMgr.h
   gfxLocationalLightRig.cpp
   gfxLocationalLightRig.h
