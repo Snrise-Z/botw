@@ -55990,7 +55990,7 @@ Address,Quality,Size,Name
 0x0000007100950450,U,000020,
 0x0000007100950464,U,000028,uking::ui::worldPosToMapOffset
 0x0000007100950480,U,000012,
-0x000000710095048c,M,000104,_ZN5uking2ui9MapMarkerD1Ev
+0x000000710095048c,M,000104,_ZN5uking2ui9MapMarkerD2Ev
 0x00000071009504f4,U,000004,uking::ui::MapMarker::dtorDelete
 0x00000071009504f8,U,000068,uking::ui::MapMarker::resetState
 0x000000710095053c,U,000052,uking::ui::MapMarker::refreshVisibilityOnFlagChange
@@ -56145,10 +56145,10 @@ Address,Quality,Size,Name
 0x0000007100956670,U,000180,uking::ui::MapMarkerChallenge::updatePos
 0x0000007100956724,U,000180,uking::ui::MapMarkerChallenge::updatePosOnMap
 0x00000071009567d8,U,000008,uking::ui::MapMarkerChallenge::applyFlag200State
-0x00000071009567e0,U,000004,uking::ui::MapMarkerPointGuide::dtorDelete
-0x00000071009567e4,U,000408,uking::ui::MapMarkerPointGuide::resolveFlagHandles
-0x000000710095697c,U,000200,uking::ui::MapMarkerPointGuide::updateVisibility
-0x0000007100956a44,U,000248,uking::ui::MapMarkerPointGuide::updateVisibilityOnFlagChange
+0x00000071009567e0,O,000004,_ZN5uking2ui19MapMarkerPointGuideD0Ev
+0x00000071009567e4,m,000408,_ZN5uking2ui19MapMarkerPointGuide18resolveFlagHandlesEv
+0x000000710095697c,O,000200,_ZN5uking2ui19MapMarkerPointGuide16updateVisibilityEv
+0x0000007100956a44,O,000248,_ZN5uking2ui19MapMarkerPointGuide28updateVisibilityOnFlagChangeEv
 0x0000007100956b3c,U,000108,uking::ui::MapMarkerMapName::dtor
 0x0000007100956ba8,U,000004,uking::ui::MapMarkerMapName::dtorDelete
 0x0000007100956bac,U,000100,uking::ui::MapMarkerMapName::resolveFlagHandle
@@ -56534,8 +56534,8 @@ Address,Quality,Size,Name
 0x0000007100969dcc,U,000092,uking::ui::MapMarkerMotorcycle::getRuntimeTypeInfo
 0x0000007100969e28,U,000204,uking::ui::MapMarkerChallenge::checkDerivedRuntimeTypeInfo
 0x0000007100969ef4,U,000092,uking::ui::MapMarkerChallenge::getRuntimeTypeInfo
-0x0000007100969f50,U,000204,uking::ui::MapMarkerPointGuide::checkDerivedRuntimeTypeInfo
-0x000000710096a01c,U,000092,uking::ui::MapMarkerPointGuide::getRuntimeTypeInfo
+0x0000007100969f50,O,000204,_ZNK5uking2ui19MapMarkerPointGuide27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
+0x000000710096a01c,O,000092,_ZNK5uking2ui19MapMarkerPointGuide18getRuntimeTypeInfoEv
 0x000000710096a078,U,000204,uking::ui::MapMarkerMapName::checkDerivedRuntimeTypeInfo
 0x000000710096a144,U,000092,uking::ui::MapMarkerMapName::getRuntimeTypeInfo
 0x000000710096a1a0,U,000204,uking::ui::MapMarkerDeathPlace::checkDerivedRuntimeTypeInfo
