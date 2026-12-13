@@ -14,6 +14,9 @@ add_library(gsys OBJECT
   include/gsys/gsysModelAccessKey.h
   include/gsys/gsysModelDrawObj.h
   include/gsys/gsysModelNW.h
+  include/gsys/gsysModelRenderContext.h
+  include/gsys/gsysModelRenderQueue.h
+  include/gsys/gsysModelRenderUnitNodeArray.h
   include/gsys/gsysModelResource.h
   include/gsys/gsysModelRig.h
   include/gsys/gsysModelScene.h

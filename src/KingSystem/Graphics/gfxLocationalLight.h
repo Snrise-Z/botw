@@ -1,29 +1,34 @@
 #pragma once
 
+#include <basis/seadTypes.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <thread/seadCriticalSection.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::gfx {
 
-/// Base class for the point lights that are placed at locations in the world.
+class LocationalLightMgr;
+
+/// Base class for the lights that are placed in the world through
+/// ksys::gfx::LocationalLightMgr.
 class LocationalLight {
     SEAD_RTTI_BASE(LocationalLight)
 public:
-    LocationalLight();
+    LocationalLight() : _48(0), mMgr(nullptr), _58(0xffff), _5a(0xffff) {}
     virtual ~LocationalLight();
 
-private:
+protected:
     sead::CriticalSection mCS;  // 0x08
     u32 _48;                    // 0x48
-    void* _50;                  // 0x50
+    u32 _4c;                    // 0x4c
+    LocationalLightMgr* mMgr;   // 0x50
     u16 _58;                    // 0x58
     u16 _5a;                    // 0x5a
 };
 KSYS_CHECK_SIZE_NX150(LocationalLight, 0x60);
 
-inline LocationalLight::LocationalLight() : _48(0), _50(nullptr), _58(0xffff), _5a(0xffff) {}
-
+// Defined inline (rather than in gfxLocationalLight.cpp) so that the derived light classes in
+// other translation units can inline it, as the original does.
 inline LocationalLight::~LocationalLight() = default;
 
 }  // namespace ksys::gfx
