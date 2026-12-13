@@ -80,6 +80,9 @@ add_library(hkStubs OBJECT
 
   Havok/Common/Base/Thread/Atomic/hkAtomicPrimitives.h
   Havok/Common/Base/Thread/Pool/hkCpuThreadPool.h
+  Havok/Common/Base/Thread/Pool/hkThreadPool.h
+  Havok/Common/Base/Thread/Semaphore/hkSemaphore.h
+  Havok/Common/Base/Thread/Thread/hkThread.h
   Havok/Common/Base/Thread/Thread/hkThreadLocalData.h
 
   Havok/Common/Base/Types/hkBaseDefs.h
