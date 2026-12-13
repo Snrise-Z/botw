@@ -83,6 +83,7 @@ public:
     void* findX(const sead::SafeString& a1, const sead::SafeString& a2) const;
     RigidBody* findRigidBody(const sead::SafeString& name) const;
     RigidBodySet* findBodyGroupByName(const sead::SafeString& name) const;
+    RigidBodySet* findBodyGroupByName(const sead::SafeString& name);
     bool initContactInfo(sead::Heap* heap);
     s32 findContactPointInfo(const sead::SafeString& name) const;
     s32 findCollisionInfo(const sead::SafeString& name) const;
