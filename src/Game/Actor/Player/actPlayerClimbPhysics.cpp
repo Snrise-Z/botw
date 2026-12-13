@@ -1,6 +1,7 @@
 #include "Game/Actor/Player/actPlayerClimbPhysics.h"
 
 #include <math/seadMathCalcCommon.h>
+#include <math/seadQuat.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
@@ -24,6 +25,10 @@ namespace {
 const f32 cProbeOffsets[4] = {1.25f, 0.875f, 0.5f, 0.5f};
 
 constexpr f32 cSphereRadius = 0.35f;
+/// Sphere radius used for the downward probes towards a wall.
+constexpr f32 cGroundCastRadius = 0.24f;
+/// Reduced sphere radius used when the probe only hits non-climbable walls.
+constexpr f32 cSmallCastRadius = 0.1f;
 /// Cosine of the largest wall slope that can still be climbed.
 constexpr f32 cMaxWallSlopeCos = 0.8f;
 constexpr f32 cMinCastLength = 0.1f;
@@ -348,6 +353,277 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
     }
 
     mLink.reset();
+    return climb_body;
+}
+
+// NON_MATCHING: the original keeps many more values live across the contact probe loop, so its
+// stack frame is larger and a couple of the normalized-vector computations are duplicated. The
+// call sequence, control flow, constants and field updates are otherwise identical.
+ksys::phys::RigidBody*
+PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
+                                              const sead::Matrix34f& ground_mtx,
+                                              const sead::Vector3f& dir, bool force) {
+    mFlags &= ~(u32(1) << 5 | u32(1) << 6);
+
+    // Set up the horizontal reference direction used by the downward probes when the player is
+    // climbing down from a slope towards a wall.
+    if (_178 == 0) {
+        const sead::Vector3f delta = mtx.getTranslation() - _108;
+        if (delta.dot(_fc) <= 0.0f) {
+            sead::Vector3f dir_xz{_108.x - mtx.m[0][3], 0.0f, _108.z - mtx.m[2][3]};
+            const f32 length = dir_xz.normalize();
+            if (length > sead::Mathf::epsilon() && dir_xz.dot(_12c) > 0.5f) {
+                _12c = dir_xz;
+                _120 = -dir_xz;
+            }
+        } else {
+            _120 = -_114;
+            _178 = 1;
+            _12c = _114;
+        }
+    }
+
+    const sead::Vector3f col1{mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]};
+    const sead::Vector3f trans{mtx.m[0][3], dir.y > 0.0f ? ground_mtx.m[1][3] : mtx.m[1][3],
+                               mtx.m[2][3]};
+    const sead::Vector3f base = trans + col1 * cLongQueryOffset;
+
+    // How far along the up axis the first probe is offset from the climb point.
+    f32 up_offset = 1.0f;
+    if (_178 == 1 && ground_mtx.m[1][3] - _108.y < -0.1f)
+        up_offset = 0.5f;
+
+    sead::FixedPtrArray<WallContact, 48> wall_contacts;
+
+    f32 radius = cGroundCastRadius;
+    bool radius_reduced = false;
+    bool found_low_contact = false;
+    int contact_index = 0;
+
+    for (int i = 0; i < 5; ++i) {
+        sead::Vector3f start;
+        sead::Vector3f disp;
+        f32 scale;
+        // The last probe is only a fallback and does not use the "already climbed" handling.
+        const bool check_wall_codes = i != 4;
+        const bool lower_probe = i >= 1 && i <= 3;
+
+        if (i == 4) {
+            if ((mFlags & 1) != 0 || wall_contacts.size() > 0)
+                break;
+            start = base;
+            disp = mClimbPoint - base;
+            disp.normalize();
+            scale = 2.0f;
+        } else if (i == 0) {
+            start = base;
+            disp = _120 - sead::Vector3f::ey * up_offset;
+            disp.normalize();
+            scale = 2.0f;
+        } else {
+            // Probes 1..3 are only used when moving downwards.
+            if (dir.y > 0.0f)
+                continue;
+            start = trans + col1 * cProbeOffsets[i - 1];
+            disp = _120;
+            scale = start.y < _108.y + 0.1f ? 1.0f : 0.5f;
+        }
+
+        ksys::phys::SphereCast cast(ksys::phys::ContactLayer::EntityPlayer,
+                                    ksys::phys::GroundHit::Player, nullptr, 0x80,
+                                    ksys::phys::ShapeCast::Mode::_1, sead::Vector3f::zero, radius,
+                                    sead::SafeString::cEmptyString, ksys::phys::LowPriority::No);
+        cast.getContactPointInfo()->setLayerMasks(mLayerMaskBuilder);
+        cast.setStartAndDisplacementScaled(start, disp, scale);
+        cast.executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::No);
+
+        // If the cast still hits a wall that cannot be climbed, retry with a smaller sphere so
+        // that the contact is found closer to the surface.
+        if (!radius_reduced && cast.hasHit()) {
+            bool found = false;
+            auto info = cast.getContactPointInfo();
+            for (auto it = info->begin(), end = info->end(); it != end;) {
+                const auto wall_code = it.getPoint()->material_mask_b.getWallCode();
+                if (wall_code == ksys::phys::WallCode::NoClimb ||
+                    wall_code == ksys::phys::WallCode::NoDashUpAndNoClimb)
+                    found = true;
+
+                do {
+                    ++it;
+                } while (it != end &&
+                         it.getPoint()->flags.isOn(ksys::phys::ContactPoint::Flag::Invalid));
+            }
+
+            if (found) {
+                radius_reduced = true;
+                radius = cSmallCastRadius;
+                cast.setRadius(cSmallCastRadius);
+                cast.executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::No);
+            }
+        }
+
+        if (!cast.hasHit())
+            continue;
+
+        // Record the contacts of this cast.
+        auto info = cast.getContactPointInfo();
+        auto it = info->begin();
+        auto end = info->end();
+
+        while (contact_index <= 0x2f && it != end) {
+            const auto* point = it.getPoint();
+
+            bool record = false;
+            sead::Vector3f position;
+            sead::Vector3f normal;
+
+            const auto wall_code = point->material_mask_b.getWallCode();
+            if (i == 0 || !(wall_code == ksys::phys::WallCode::NoClimb ||
+                            wall_code == ksys::phys::WallCode::NoDashUpAndNoClimb)) {
+                // A non-climbable wall found by the first probe means later probes have to use
+                // the smaller sphere radius.
+                if (wall_code == ksys::phys::WallCode::NoClimb ||
+                    wall_code == ksys::phys::WallCode::NoDashUpAndNoClimb)
+                    radius_reduced = true;
+
+                it.getPointPosition(&position,
+                                    ksys::phys::ContactPointInfo::Iterator::Point::BodyB);
+                normal = -point->separating_normal;
+
+                const f32 dy = _f0.y - position.y;
+                if (i == 0) {
+                    if (dy <= 0.5f || normal.dot(sead::Vector3f::ey) <= 0.7f) {
+                        // When the surface is almost horizontal, treat the contact as ground.
+                        if (_178 == 0) {
+                            if ((position - _f0).dot(_114) >= 0.0f) {
+                                if (normal.dot(sead::Vector3f::ey) < 0.93f)
+                                    normal = sead::Vector3f::ey;
+                            } else {
+                                normal = sead::Vector3f::ey;
+                            }
+                        }
+                        record = true;
+                    }
+                } else if (!(check_wall_codes && dy < 0.5f)) {
+                    record = true;
+                }
+            }
+
+            if (record) {
+                auto& contact = sWallContacts[contact_index];
+                contact.type = 2;
+                contact.position = position;
+                contact.normal = normal;
+                contact.body = point->body_b;
+                found_low_contact |= lower_probe;
+                if (!wall_contacts.isFull())
+                    wall_contacts.pushBack(&contact);
+            }
+
+            do {
+                ++it;
+            } while (it != end &&
+                     it.getPoint()->flags.isOn(ksys::phys::ContactPoint::Flag::Invalid));
+            ++contact_index;
+        }
+    }
+
+    ksys::phys::RigidBody* climb_body = nullptr;
+
+    if (wall_contacts.size() >= 1) {
+        sead::Vector3f sum_normal = sead::Vector3f::zero;
+        sead::Vector3f sum_position = sead::Vector3f::zero;
+        for (int i = 0; i < wall_contacts.size(); ++i) {
+            const auto* contact = wall_contacts[i];
+            sum_normal += contact->normal;
+            sum_position += contact->position;
+        }
+        climb_body = wall_contacts[wall_contacts.size() - 1]->body;
+
+        if (wall_contacts.size() > 1) {
+            sum_normal.normalize();
+            sum_position *= 1.0f / static_cast<f32>(wall_contacts.size());
+        }
+
+        const f32 normal_xz =
+            sead::Mathf::sqrt(sum_normal.x * sum_normal.x + sum_normal.z * sum_normal.z);
+        f32 nx = normal_xz * _12c.x;
+        f32 nz = normal_xz * _12c.z;
+        const f32 normal_length =
+            sead::Mathf::sqrt(sum_normal.y * sum_normal.y + nx * nx + nz * nz);
+        if (normal_length > 0.0f) {
+            nx /= normal_length;
+            sum_normal.y /= normal_length;
+            nz /= normal_length;
+        }
+
+        mWallNormal = sead::Vector3f(nx, sum_normal.y, nz);
+        mClimbPoint = sum_position;
+
+        if (!radius_reduced && found_low_contact) {
+            const f32 wall_normal_xz =
+                sead::Mathf::sqrt(mWallNormal.x * mWallNormal.x + mWallNormal.z * mWallNormal.z);
+            if (wall_normal_xz >= sead::Mathf::epsilon()) {
+                _120.x = -mWallNormal.x;
+                _120.y = -0.0f;
+                _120.z = -mWallNormal.z;
+            }
+        }
+
+        if (climb_body != nullptr) {
+            const sead::Vector3f delta = mtx.getTranslation() - mClimbPoint;
+            const f32 along_normal = delta.dot(mWallNormal);
+            f32 offset_y = delta.y - mWallNormal.y * along_normal;
+            if (dir.y < 0.0f) {
+                const f32 limit = dir.y * 0.05f;
+                if (limit < offset_y)
+                    offset_y = limit;
+            }
+
+            const f32 along_up = delta.dot(col1);
+            const sead::Vector3f perpendicular = delta - col1 * along_up;
+            const f32 push = sead::Mathf::clamp(0.0f, perpendicular.length() / cSphereRadius, 1.0f);
+
+            mtx.m[0][3] = (delta.x - mWallNormal.x * along_normal) + mClimbPoint.x +
+                          push * mWallNormal.x * cSphereRadius;
+            mtx.m[1][3] = offset_y + mClimbPoint.y + push * mWallNormal.y * cSphereRadius;
+            mtx.m[2][3] = (delta.z - mWallNormal.z * along_normal) + mClimbPoint.z +
+                          push * mWallNormal.z * cSphereRadius;
+
+            // Align the body's up axis with the wall so the player faces the wall while climbing.
+            if (found_low_contact || force) {
+                sead::Vector3f axis{mWallNormal.x, 0.0f, -mWallNormal.z};
+                axis.normalize();
+
+                sead::Vector3f target;
+                target.x = axis.x * -mWallNormal.y - axis.y * -mWallNormal.z;
+                target.y = axis.z * -mWallNormal.z - axis.x * -mWallNormal.x;
+                target.z = axis.y * -mWallNormal.x - axis.z * -mWallNormal.y;
+                target.normalize();
+
+                const sead::Vector3f up{ground_mtx.m[0][1], ground_mtx.m[1][1], ground_mtx.m[2][1]};
+                sead::Quatf rotation;
+                rotation.makeVectorRotation(up, up + (target - up) * 0.4f);
+
+                sead::Matrix34f rotation_mtx;
+                rotation_mtx.fromQuat(rotation);
+
+                const sead::Vector3f translation = mtx.getTranslation();
+                mtx.m[0][3] = 0.0f;
+                mtx.m[1][3] = 0.0f;
+                mtx.m[2][3] = 0.0f;
+                mtx.setMul(rotation_mtx, mtx);
+                mtx.m[0][3] = translation.x;
+                mtx.m[1][3] = translation.y;
+                mtx.m[2][3] = translation.z;
+            }
+
+            sead::Matrix34f inv;
+            sead::Matrix34CalcCommon<float>::inverse(inv, mtx);
+            mClimbPointLocal = inv * mClimbPoint;
+        }
+    }
+
     return climb_body;
 }
 
