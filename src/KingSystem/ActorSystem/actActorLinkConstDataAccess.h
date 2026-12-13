@@ -163,6 +163,9 @@ bool isRidingActor(const ActorLinkConstDataAccess* accessor);
 namespace acc {
 /// Returns the accessed actor's position from two frames ago.
 const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
+
+/// Writes the accessed actor's home matrix to `out`.
+void getHomeMtx(const ActorLinkConstDataAccess& accessor, sead::Matrix34f* out);
 }  // namespace acc
 
 }  // namespace ksys::act

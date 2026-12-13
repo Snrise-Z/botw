@@ -40,6 +40,8 @@ public:
 
     /// Returns the main model scene.
     gsys::ModelScene* getModelScene() const { return mModelScenes.unsafeAt(0); }
+    /// Returns the model scene at the given index, or nullptr if there is none.
+    gsys::ModelScene* getModelSceneAt(s32 index) const { return mModelScenes.at(index); }
 
 private:
     u8 _118[0x150 - 0x118];                         // 0x118
