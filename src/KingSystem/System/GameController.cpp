@@ -5,8 +5,8 @@
 
 namespace uking {
 
-// NON_MATCHING: the zero port that is forwarded to the base constructor is materialised with a
-// 32-bit move instead of a 64-bit one.
+// NON_MATCHING: the zero port passed to the base constructor is materialised with a 32-bit move
+// instead of a 64-bit one.
 GameController::GameController(s64 port) : SeadController(0), mPort(static_cast<s32>(port)) {}
 
 GameController::~GameController() = default;
@@ -45,8 +45,7 @@ void GameController::calcInput() {
 
 void GameController::postCalcInput() {}
 
-// NON_MATCHING: on the path where the singleton is null, the false result is materialised with an
-// extra move.
+// NON_MATCHING: on the null-instance path the false result is materialised with an extra move.
 bool GameController::isEnabled() const {
     if (ControllerEnableMgr* mgr = ControllerEnableMgr::instance())
         return mgr->isEnabled(mPort);
