@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionRegistedActorSetActionBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::action {
 
@@ -15,6 +16,9 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+
+    /// Whether the actor registered in @a link is still alive.
+    virtual bool isRegisteredActorAlive(ksys::act::BaseProcLink* link);
 
 protected:
     void calc_() override;

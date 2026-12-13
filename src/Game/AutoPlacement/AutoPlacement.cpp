@@ -30,7 +30,7 @@ bool AutoPlacement::sub_710064CBFC(sead::Heap* heap, u8 flag, s32 num_spawn, s32
 
 u32 AutoPlacement::sub_710064CD80(u32 a, u32 b) {
     auto calc = [](u32 x, u32 y, u32 a, u32 b) { return (1 - a + x < 3) & (1 - b + y < 3); };
-    return calc(_4, _5, a, b);
+    return calc(mCellX, mCellY, a, b);
 }
 
 void ActorSpawnInfo::calcSpawnLocations() {
@@ -50,12 +50,12 @@ void ActorSpawnInfo::calcSpawnLocations() {
 
     if (mgr->hasTag(iter, CreateFromTrunkOrGlowStoneLocator))
         spawn_location.set(SpawnLocation::TrunkOrGlowStoneLocator);
-    else if (mgr->hasTag(iter, 0x923A4962))
-        spawn_location.set(SpawnLocation::_4);
+    else if (mgr->hasTag(iter, CreateFromTrunkLocator))
+        spawn_location.set(SpawnLocation::CreateFromTrunkLocator);
     else if (mgr->hasTag(iter, CreateFromTrunkLocatorRandom))
         spawn_location.set(SpawnLocation::TrunkLocatorRandom);
-    else if (mgr->hasTag(iter, 0x7881F260))
-        spawn_location.set(SpawnLocation::_10);
+    else if (mgr->hasTag(iter, CreateFromBranchLocator))
+        spawn_location.set(SpawnLocation::CreateFromBranchLocator);
     else if (mgr->hasTag(iter, CreateFromBranchLocatorRandom))
         spawn_location.set(SpawnLocation::BranchLocatorRandom);
     else if (mgr->hasTag(iter, CreateFromOnTreeLocator))
@@ -71,22 +71,22 @@ void AutoPlacement::setSpawnInfo(const sead::SafeString& name, s32 count) {
     if (flow != nullptr) {
         info->name = name;
         info->flow = flow;
-        info->_19 = 0;
+        info->mNumSpawned = 0;
         s32 value = std::min(count, 255);
-        info->_18 = value;
-        info->_1c = value * 30;
-        info->_1e = 0;
+        info->mMaxSpawns = value;
+        info->mMaxAttempts = value * 30;
+        info->mNumAttempts = 0;
         info->calcSpawnLocations();
-        _d = true;
-        _8 = 0;
+        mNumSpawnInfo = 1;
+        mState = 0;
     } else {
-        _d = false;
+        mNumSpawnInfo = 0;
     }
 }
 
 void AutoPlacement::sub_710064DA54() {
     reset(false);
-    _8 = 2;
+    mState = 2;
 }
 
 ksys::eco::AreaItemType sPlacementItemTypesData[] = {
@@ -138,7 +138,7 @@ bool PlacementThing::invoke() {
     mRaycast->enableLayer(ksys::phys::ContactLayer::EntityGroundObject);
     mRaycast->enableLayer(ksys::phys::ContactLayer::EntityTree);
 
-    if (_8944) {
+    if (mbSweepSearch) {
         sead::Vector3f v1 = mVec1 + sead::Vector3f{0, 4, 30};
         sead::Vector3f v2 = mVec1 - sead::Vector3f{0, 4, 30};
         mRaycast->setStartAndEnd(v1, v2);
@@ -154,12 +154,12 @@ bool PlacementThing::invoke() {
 }
 
 bool AutoPlacement::sub_7100650144(PlacementGroup* grp, bool check_exposure) {
-    if (grp->_1d == 0xFF)
+    if (grp->mSpawnType == 0xFF)
         return false;
-    if (grp->_20 == -1)
+    if (grp->mObjectRefIndex == -1)
         return false;
 
-    auto* object = mObjectRefs[grp->_20].obj;
+    auto* object = mObjectRefs[grp->mObjectRefIndex].obj;
     if (object == nullptr)
         return false;
 
@@ -170,7 +170,7 @@ bool AutoPlacement::sub_7100650144(PlacementGroup* grp, bool check_exposure) {
     if (object->getProc() == nullptr && object->getFlags0().isOn(ksys::map::Object::Flag0::_80))
         return true;
 
-    if (grp->_1d != 2)
+    if (grp->mSpawnType != 2)
         return false;
 
     if (check_exposure && !ksys::world::WeatherMgr::isExposureZero())
@@ -209,9 +209,9 @@ void AutoPlacement::sub_710064F744(u8 a1, u8 a2) {
         return;
 
     auto& grp = mGroups[mGroupIdx];
-    if (!grp._80) {
-        grp._1a = a1;
-        grp._1b = a2;
+    if (!grp.mNumSpawned) {
+        grp.mSpawnCount = a1;
+        grp.mEquipWeaponActorCount = a2;
     }
 }
 
@@ -227,20 +227,20 @@ s32 AutoPlacement::placeGroup(AutoPlacementFlowRes* res) {
     }
 
     mThing2.mRaycast = mThing1.mRaycast;
-    _6 = 0;
-    _b = 0xFF;
+    mWaitFrames = 0;
+    mHitFlags = 0xFF;
 
     auto& grp = mGroups[mGroupIdx];
-    if (grp.b.isEmpty()) {
+    if (grp.mRideList.isEmpty()) {
         return -1;
     }
 
-    _8868 = sead::SafeString::cEmptyString;
+    mCurrentName = sead::SafeString::cEmptyString;
     int tmp = 0;
-    res->start(this, grp.a, &tmp);
-    if (!_9)
+    res->start(this, grp.mUnitName, &tmp);
+    if (!mbEntryMatched)
         return -1;
-    _9 = 0;
+    mbEntryMatched = 0;
 
     return mGroupIdx;
 }
@@ -249,7 +249,7 @@ s32 AutoPlacement::sub_7100650908() {
     if (mGroupIdx < 0) {
         return -1;
     }
-    return mGroups[mGroupIdx]._1c;
+    return mGroups[mGroupIdx].mPlacementType;
 }
 
 void AutoPlacement::stepAllRaycasts() {
@@ -264,26 +264,26 @@ bool PlacementThing::stepGroundAndWaterRay() {
 
     if (AutoPlacementMgr::instance()->auto9() || mRaycast == nullptr ||
         mState != State::RaycastDone) {
-        _8880 = _8944;
+        mbHit = mbSweepSearch;
         return true;
     }
 
     if (!mRaycast->isCasted())
         return false;
 
-    if (_8944) {
+    if (mbSweepSearch) {
         if (mRaycast->hasHit()) {
-            _8880 = 1;
+            mbHit = 1;
             mState = State::PlacementDone;
             return true;
         }
 
-        if (++_8945 == 8) {
+        if (++mSweepStep == 8) {
             mState = State::PlacementDone;
             return true;
         }
 
-        const u32 angle = (0xffffffffu / 8) * _8945;
+        const u32 angle = (0xffffffffu / 8) * mSweepStep;
         f32 sin;
         f32 cos;
         sead::Mathf::sinCosIdx(&sin, &cos, angle);
@@ -319,7 +319,7 @@ bool PlacementThing::stepGroundAndWaterRay() {
             return false;
         }
 
-        _8880 = 1;
+        mbHit = 1;
         mRaycast->getHitPosition(&mQueryVec);
         mRaycast->getHitNormal(&mHitNormal);
         mMask1 = mRaycast->getMaterialMask();
@@ -332,7 +332,7 @@ bool PlacementThing::stepGroundAndWaterRay() {
         return false;
     }
 
-    if (_8880 == 0)
+    if (mbHit == 0)
         mQueryVec = mRaycast->getStart();
     mState = State::PlacementDone;
     return true;
@@ -347,7 +347,7 @@ void PlacementThing::stepRaycast() {
             mRaycast = nullptr;
         }
         mState = State::Invalid;
-        _8880 = _8944;
+        mbHit = mbSweepSearch;
         return;
     }
 
@@ -396,7 +396,7 @@ void AutoPlacement::sub_7100650C28(ksys::phys::RigidBody* rb) {
     mNearFlag.set(ksys::act::hasTag(actor, ksys::act::tags::Tree) ||
                   ksys::act::hasTag(actor, ksys::act::tags::AutoPlacementForbidCreate));
 
-    _b.set(actor->getName() == "AirWallHorse");
+    mHitFlags.set(actor->getName() == "AirWallHorse");
 }
 
 const char* PlacementThing::getCurrentGroundMat() const {

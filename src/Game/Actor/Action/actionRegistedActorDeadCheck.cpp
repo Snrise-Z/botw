@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionRegistedActorDeadCheck.h"
 
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+
 namespace uking::action {
 
 RegistedActorDeadCheck::RegistedActorDeadCheck(const InitArg& arg)
@@ -25,6 +27,12 @@ void RegistedActorDeadCheck::loadParams_() {
 
 void RegistedActorDeadCheck::calc_() {
     RegistedActorAllDeadCheckBase::calc_();
+}
+
+bool RegistedActorDeadCheck::isRegisteredActorAlive(ksys::act::BaseProcLink* link) {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    ksys::act::acquireActor(link, &accessor);
+    return accessor.actorGetLife() > 0;
 }
 
 }  // namespace uking::action
