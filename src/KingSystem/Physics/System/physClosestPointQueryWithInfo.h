@@ -12,10 +12,13 @@ struct RigidBodyInstanceParam;
 class ClosestPointQueryWithInfo : public ClosestPointQuery {
     SEAD_RTTI_OVERRIDE(ClosestPointQueryWithInfo, ClosestPointQuery)
 public:
+    /// Which resources this query owns and must free on destruction: the contact
+    /// point info (bit 0) and/or the sphere body (bit 1).
     enum class Status {
-        _1 = 1,
-        _2 = 2,
-        _3 = 3,
+        None = 0,
+        Info = 1,
+        Sphere = 2,
+        InfoAndSphere = 3,
     };
 
     ClosestPointQueryWithInfo(RigidBody* body, int num_points, const sead::SafeString& name, int a,
@@ -23,7 +26,7 @@ public:
     ~ClosestPointQueryWithInfo() override;
 
 protected:
-    Status mStatus{};
+    Status mStatus = Status::None;
 };
 
 /// A closest point query using a sphere rigid body.
