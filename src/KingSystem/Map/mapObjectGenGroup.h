@@ -32,14 +32,14 @@ public:
         u32 _28;  // 0x28
     };
 
-    u16 mNumLinkTags = 0;             // 0x18
-    u8 mState = 0;                    // 0x1a
-    u8 _1b = 0;                       // 0x1b
-    Flags1c mFlags1c{};               // 0x1c
-    Flags24 mFlags24{};               // 0x24
-    u32 _2c = 0;                      // 0x2c
-    f32 mX30 = 100.0f;                // 0x30
-    sead::PtrArray<Object> mObjects;  // 0x38
+    u16 mNumLinkTags = 0;                // 0x18
+    u8 mState = 0;                       // 0x1a
+    u8 _1b = 0;                          // 0x1b
+    Flags1c mFlags1c{};                  // 0x1c
+    Flags24 mFlags24{};                  // 0x24
+    u32 mLastUpdateFrame = 0;            // 0x2c
+    f32 mDistanceToLoadSphere = 100.0f;  // 0x30
+    sead::PtrArray<Object> mObjects;     // 0x38
 };
 KSYS_CHECK_SIZE_NX150(GenGroup, 0x48);
 

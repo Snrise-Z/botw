@@ -72,7 +72,9 @@ struct AIDef {
     bool no_stop;
     bool trigger_action;
     bool dynamic_param_child;
-    u8 _24b;
+    /// Set when the parameter values were populated from the actor's creation-time parameters
+    /// instead of the AI definition file.
+    bool from_creation_params;  // 0x24b
     Value param_values[NumParametersMax];
 };
 KSYS_CHECK_SIZE_NX150(AIDef, 0x650);

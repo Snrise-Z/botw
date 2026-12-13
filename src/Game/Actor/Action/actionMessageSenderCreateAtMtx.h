@@ -26,7 +26,7 @@ private:
     /// mLock and read by the receiver.
     struct Payload {
         /* 0x00 */ sead::Matrix34f mMatrix;
-        /* 0x30 */ u32 _30;
+        /* 0x30 */ s32 mRestDistTime;
         /* 0x34 */ uking::act::SpinLock mLock;
     };
 

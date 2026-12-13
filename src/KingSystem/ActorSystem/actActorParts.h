@@ -26,4 +26,14 @@ KSYS_CHECK_SIZE_NX150(ActorParts, 0x18);
 /// no such parts actor.
 BaseProcLink& getActorPartsActor(ActorParts* parts, const sead::SafeString& name);
 
+/// Clears the link to the parts actor registered under `name`.
+/// @return whether an entry with that name was found.
+/// The body (0x7100d3d2b4) has not been decompiled yet; only its signature is known.
+bool resetActorPartsActor(ActorParts* parts, const sead::SafeString& name);
+
+/// Registers `proc` as the parts actor for `name`.
+/// @return whether the link was updated.
+/// The body (0x7100d3d108) has not been decompiled yet; only its signature is known.
+bool setActorPartsActor(ActorParts* parts, const sead::SafeString& name, BaseProc* proc);
+
 }  // namespace ksys::act

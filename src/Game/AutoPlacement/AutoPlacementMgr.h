@@ -73,6 +73,7 @@ public:
 
     void threadFn(sead::Thread* thread, s64 message);
     void actorCreateCallback(ksys::act::Actor* actor);
+    bool doSpawn(AutoPlacement* placement, u16 group_idx, s32 placement_type);
     s32 invoked3(s32 event);
     f32 invoked4(const AutoPlacementInfo::Area* area);
     void preCalc();
@@ -114,7 +115,7 @@ private:
     /* 0x041f8 */ AutoPlacement mAutoPlacements[10];
     /* 0x05b048 */ u32 mNumValues = 7;
     /* 0x05b050 */ u16* mValues{};
-    /* 0x05b058 */ ksys::act::BaseProcHandle mHandles[8];
+    /* 0x05b058 */ sead::SafeArray<ksys::act::BaseProcHandle, 8> mHandles;
     /* 0x05b0d8 */ sead::CriticalSection mCS;
     /* 0x05b118 */ NearbyPlacement mNearbyPlacements[32];
     /* 0x171e18 */ sead::Vector3i mCell;
@@ -122,10 +123,10 @@ private:
     /* 0x171e30 */ AutoPlacement* mCurrentPlacement{};
     /* 0x171e38 */ HeldActor* mHeldActor{};
     /* 0x171e40 */ u16 mHeldActorGroupIdx{};
-    /* 0x171e42 */ u8 _1e42 = 0xFF;
-    /* 0x171e43 */ u8 _1e43 = 0xFF;
+    /* 0x171e42 */ u8 mPlacementCellX = 0xFF;
+    /* 0x171e43 */ u8 mPlacementCellY = 0xFF;
     /* 0x171e44 */ u8 _1e44 = 1;
-    /* 0x171e45 */ u8 _1e45 = 0;
+    /* 0x171e45 */ u8 mbNeedsSpawnInfoRebuild = 0;
     /* 0x171e46 */ u8 _1e46 = 0;
     /* 0x171e47 */ u8 _1e47 = 0;
     /* 0x171e48 */ sead::Atomic<s32> mRefCount{};
