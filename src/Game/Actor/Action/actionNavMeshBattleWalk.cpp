@@ -24,4 +24,8 @@ void NavMeshBattleWalk::calc_() {
     NavMeshMoveBase::calc_();
 }
 
+void NavMeshBattleWalk::playMoveAS() {
+    playAS("BattleWalk", true, 0, 0, -1.0f);
+}
+
 }  // namespace uking::action

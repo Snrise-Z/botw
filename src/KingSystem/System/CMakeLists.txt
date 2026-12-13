@@ -21,6 +21,8 @@ target_sources(uking PRIVATE
     UI/euiControlBase.h
     UI/euiDrawInfoEx.h
     UI/euiLayoutEx.h
+    UI/euiMessageMgr.h
+    UI/euiMessageSet.h
     UI/euiMessageString.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
