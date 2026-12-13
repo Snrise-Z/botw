@@ -166,6 +166,8 @@ public:
         Normal = 1,
         _2 = 2,
         _3 = 3,
+        /// Fades the actor out before deleting it.
+        FadeOut = 4,
     };
 
     explicit Actor(const CreateArg& arg);
