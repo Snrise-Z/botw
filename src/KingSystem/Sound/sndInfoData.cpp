@@ -14,7 +14,7 @@ InfoData::~InfoData() {
 void InfoData::loadSoundInfo(sead::Heap* heap) {
     res::LoadRequest req;
     req.mRequester = "snd::InfoData";
-    req._22 = true;
+    req.mIsOnDemandLoad = true;
     mResHandle.load("Actor/Sound/SoundInfo.byml", &req);
 
     auto* resource = sead::DynamicCast<sead::DirectResource>(mResHandle.getResource());

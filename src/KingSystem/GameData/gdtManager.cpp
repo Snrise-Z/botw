@@ -141,7 +141,7 @@ void Manager::init(sead::Heap* heap, sead::Framework* framework) {
 void Manager::loadShopGameDataInfo(const sead::SafeString& path) {
     res::LoadRequest req;
     req.mRequester = "gdtManager";
-    req._26 = false;
+    req.mDeferUnload = false;
     if (!sead::DynamicCast<res::Resource>(mShopGameDataInfoHandle.load(path, &req)))
         return;
 

@@ -6,6 +6,8 @@ add_library(aal OBJECT
   include/aal/AuxBusDataSerialCtrl.h
   include/aal/AuxBusMgr.h
   include/aal/AuxBusTypes.h
+  include/aal/Cone.h
+  include/aal/ConeFactory.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
   include/aal/FxDelayInitializeArg.h
@@ -19,6 +21,9 @@ add_library(aal OBJECT
   include/aal/IAssetInfoReadable.h
   include/aal/ISpatialCalculatorFactory.h
   include/aal/ISpeakerBalanceSupplier.h
+  include/aal/Listener.h
+  include/aal/ListenerMgr.h
+  include/aal/ListenerPoser.h
   include/aal/NamedObj.h
   include/aal/Shape.h
   include/aal/SimpleTimedFader.h
@@ -27,6 +32,8 @@ add_library(aal OBJECT
   include/aal/StreamingViewer.h
   include/aal/TimedFader.h
   src/AuxBusMgr.cpp
+  src/ConeFactory.cpp
+  src/ListenerMgr.cpp
   src/dummy.cpp
 )
 
