@@ -1,4 +1,6 @@
 #include "Game/Actor/Action/actionNavMeshFly.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
 
 namespace uking::action {
 
@@ -12,9 +14,12 @@ bool NavMeshFly::init_(sead::Heap* heap) {
 
 void NavMeshFly::enter_(ksys::act::ai::InlineParamPack* params) {
     NavMeshMoveBase::enter_(params);
+    mCCAccessor.changeMotionType(getActor()->getCharacterController(),
+                                 ksys::act::MotionType::Hover);
 }
 
 void NavMeshFly::leave_() {
+    mCCAccessor.resetMotionType(getActor()->getCharacterController());
     NavMeshMoveBase::leave_();
 }
 
@@ -25,6 +30,10 @@ void NavMeshFly::loadParams_() {
 
 void NavMeshFly::calc_() {
     NavMeshMoveBase::calc_();
+}
+
+void NavMeshFly::playMoveAS() {
+    playAS(mASName_s.cstr(), true, 0, 0, -1.0f);
 }
 
 }  // namespace uking::action
