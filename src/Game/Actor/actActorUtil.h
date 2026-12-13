@@ -121,6 +121,10 @@ void dampHorizontalLinearVelocity(ksys::act::Actor* actor, const sead::Vector3f&
 /// Reduces @a actor's angular velocity by @a ratio.
 void reduceAngularVelocityByRatio(ksys::act::Actor* actor, f32 ratio);
 
+/// @return the vector at offset 0x418 of the actor acquired by @a accessor, or
+/// `sead::Vector3f::ones` if the accessor does not hold an actor.
+sead::Vector3f& getField418(ksys::act::ActorLinkConstDataAccess* accessor);
+
 }  // namespace uking::act
 
 namespace ksys::act {
