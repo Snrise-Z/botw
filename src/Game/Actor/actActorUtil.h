@@ -79,6 +79,9 @@ bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 /// @return whether the game is currently in slow motion.
 bool isSlowTimeMaybe();
 
+/// Sets whether the actor's targeting (Tg) should ignore obstacles.
+void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
+
 }  // namespace uking::act
 
 namespace ksys::act {
