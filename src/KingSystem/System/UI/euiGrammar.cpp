@@ -90,9 +90,7 @@ void Grammar::setPatchimInfoFromTag(PatchimInfo* info,
         MessageString(len1 >> 1, reinterpret_cast<const char16_t*>(data + len0 + 4));
 }
 
-// NON_MATCHING: identical logic; the tag-skipping loop is laid out with fewer basic blocks and
-// the whitespace and digit tests use equivalent instruction selections, so only the block layout,
-// register allocation and instruction scheduling differ.
+// NON_MATCHING: identical behaviour; only register allocation and instruction selection differ.
 bool Grammar::isStringEndWithPatchim(const char16_t* str, u32 length, bool is_sino_korean) {
     u32 last = 0;
     if (length != 0) {
