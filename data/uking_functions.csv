@@ -54880,7 +54880,7 @@ Address,Quality,Size,Name
 0x000000710091b73c,O,000140,_ZNK4sead15RuntimeTypeInfo6DeriveINS_10FileDeviceEE9isDerivedEPKNS0_9InterfaceE
 0x000000710091b7c8,U,000628,uking::act::NpcShopData::initFromBshopMaybe
 0x000000710091ba3c,U,000056,uking::act::NpcShopData::freeItemBuffer
-0x000000710091ba74,U,005156,uking::act::NpcShopData::giveItem
+0x000000710091ba74,M,005156,_ZN5uking3act11NpcShopData8giveItemEPN4ksys3res4ShopERKN4sead14SafeStringBaseIcEESA_b
 0x000000710091ce98,U,000408,uking::act::NpcShopData::loadMakeItemNamesFromShopTable
 0x000000710091d030,U,001176,uking::act::NpcShopData::saveStockToGameData
 0x000000710091d4c8,U,000084,uking::act::NpcShopData::isAllSoldOut

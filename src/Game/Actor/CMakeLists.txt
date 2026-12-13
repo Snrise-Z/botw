@@ -30,6 +30,7 @@ target_sources(uking PRIVATE
   actMessageSenderBombRegisterMaybe.h
   actMessageSenderDetonateSwallowedBomb.h
   actMessageSenderEnemyNotice.h
+  actNpcShopData.cpp
   actNpcShopData.h
   actObserverContactLayer.h
   actPriestBossMetaAIUnit.cpp
