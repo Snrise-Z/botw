@@ -446,6 +446,46 @@ void ResourceMgrTask::clearAllCaches(OverlayArena* arena) {
     mResourceMemoryTaskMgr->submitRequest(task_mgr_request);
 }
 
+void ResourceMgrTask::requestClearAllCaches() {
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_5));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_4));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_3));
+
+    MemoryTaskRequest req;
+    req.mLaneId = u8(LaneId::_9);
+    req.mHasHandle = true;
+    req.mSynchronous = true;
+    req.mThread = mResourceMemoryThread;
+    req.mDelegate = &mClearAllCachesFn;
+    req.mName = "ClearAllCaches";
+    req.mData_8 = false;
+    req.mData_c = -1;
+
+    TaskMgrRequest task_mgr_request;
+    task_mgr_request.request = &req;
+    mResourceMemoryTaskMgr->submitRequest(task_mgr_request);
+}
+
+void ResourceMgrTask::requestClearAllCachesForSync() {
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_5));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_4));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_3));
+
+    MemoryTaskRequest req;
+    req.mLaneId = u8(LaneId::_9);
+    req.mHasHandle = true;
+    req.mSynchronous = false;
+    req.mThread = mResourceMemoryThread;
+    req.mDelegate = &mClearAllCachesFn;
+    req.mName = "ClearAllCaches";
+    req.mData_8 = false;
+    req.mData_c = -1;
+
+    TaskMgrRequest task_mgr_request;
+    task_mgr_request.request = &req;
+    mResourceMemoryTaskMgr->submitRequest(task_mgr_request);
+}
+
 bool ResourceMgrTask::isDefragDone() const {
     return mTask2->getStatus() == Task::Status::PostFinishCallback;
 }
@@ -907,6 +947,56 @@ Handle::Status ResourceMgrTask::requestLoad(Handle* handle, const sead::SafeStri
     return Handle::Status::_7;
 }
 
+void ResourceMgrTask::requestUnload(Handle* handle) {
+    ResourceUnit* unit = handle->getUnit();
+    if (!unit)
+        return;
+
+    unit->detachFromHandle_(handle);
+
+    ControlTaskRequest req;
+    req.mLaneId = u8(LaneId::_3);
+    req.mHasHandle = false;
+    req.mSynchronous = false;
+    req.mThread = mResourceControlThread;
+    req.mDelegate = &mUnitUnloadForSyncFn.fn;
+    req.mPostRunCallback = &mUnitUnloadForSyncFn.cb;
+    req.mUserData = unit;
+    req.mName = "Unload";
+
+    TaskMgrRequest mgr_request;
+    mgr_request.request = &req;
+    mResourceControlTaskMgr->submitRequest(mgr_request);
+}
+
+void ResourceMgrTask::requestUnloadForSync(Handle* handle) {
+    ResourceUnit* unit = handle->getUnit();
+    if (!unit)
+        return;
+
+    if (!isFlag4Set()) {
+        sead::FormatFixedSafeString<256> message(
+            "\u2193\u2193\u2193\n\u30d5\u30a1\u30a4\u30eb\u540d : %s\n\u2191\u2191\u2191\n",
+            unit->getPath().cstr());
+    }
+
+    unit->detachFromHandle_(handle);
+
+    ControlTaskRequest req;
+    req.mLaneId = u8(LaneId::_3);
+    req.mHasHandle = true;
+    req.mSynchronous = true;
+    req.mThread = mResourceControlThread;
+    req.mDelegate = &mUnitUnloadForSyncFn.fn;
+    req.mPostRunCallback = &mUnitUnloadForSyncFn.cb;
+    req.mUserData = unit;
+    req.mName = "Unload(ForSync)";
+
+    TaskMgrRequest mgr_request;
+    mgr_request.request = &req;
+    mResourceControlTaskMgr->submitRequest(mgr_request);
+}
+
 // NON_MATCHING: codegen only. The backward scan for the extension and the equivalent conditional
 // extension pointer are selected with a different comparison; every call and the control flow are
 // identical.
@@ -1271,6 +1361,19 @@ void ResourceMgrTask::removeOverlayArena(OverlayArena* arena) {
 void ResourceMgrTask::setPack(Handle* pack) {
     mPackHandle = pack;
     res::stubbedLogFunction();
+}
+
+void ResourceMgrTask::repairAllHandlesForSync() {
+    if (mTexHandleMgr)
+        mTexHandleMgr->x_2();
+}
+
+bool ResourceMgrTask::isTexHandleMgrFlag2Set() const {
+    return mTexHandleMgr->isFlag2Set();
+}
+
+void ResourceMgrTask::registerTexUnit(TextureHandleMgr::Unit* unit) {
+    mTexUnits.pushBack(unit);
 }
 
 namespace {

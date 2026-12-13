@@ -150,6 +150,10 @@ public:
     ArchiveWork* getArchiveWork() const;
     void clearAllCache();
 
+    /// Whether the manager is currently in its initial (Flag2::_2) state; used by ResourceMgrTask
+    /// to decide whether a direct load may proceed.
+    bool isFlag2Set() const;
+
     static void setInstance(TextureHandleMgr* instance);
     static void setInstance2(TextureHandleMgr* instance);
 
