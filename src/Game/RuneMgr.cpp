@@ -145,7 +145,7 @@ void RuneMgr::RemoteBombSlotsMaybe::removeRemoteBomb(s32 index) {
 
     ksys::act::ActorLinkConstDataAccess acc;
     if (ksys::act::acquireActor(&slot.mBombLink, &acc) && !acc.isStateCalc()) {
-        acc.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+        acc.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
         slot.mBombLink.reset();
         slot.mState = 0;
         slot.mAttachLink.reset();

@@ -46,7 +46,8 @@ public:
         _4000 = 0x4000,
         _8000 = 0x8000,
         _10000 = 0x10000,
-        _20000 = 0x20000,
+        /// Set on objects that PlacementMgr has registered for removal.
+        IsRegistered = 0x20000,
         _40000 = 0x40000,
         _80000 = 0x80000,
         _100000 = 0x100000,
