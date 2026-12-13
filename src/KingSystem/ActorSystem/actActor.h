@@ -160,6 +160,7 @@ public:
     Schedule* getSchedule() const { return mSchedule; }
 
     const sead::Matrix34f& getMtx() const { return mMtx; }
+    gsys::Model* getModel() const { return mModel; }
     const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
     void getHomePos(sead::Vector3f* pos) const;
     const sead::Vector3f& getVelocity() const { return mVelocity; }
@@ -249,7 +250,7 @@ public:
     virtual void calcMaybe();
     virtual void m70();
     virtual void updatePositionMaybe();
-    virtual void m72();
+    virtual void actorHpStuff();
     virtual void m73();
     virtual void m74();
     virtual void m75();

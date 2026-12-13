@@ -18,6 +18,9 @@ namespace uking::act {
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
+/// @return whether the actor acquired by @a accessor is currently touching ground.
+bool isBgGroundHitFromAccess(const ksys::act::ActorLinkConstDataAccess& accessor);
+
 /// Reactions the target actor of an enemy's "view" AI can currently be showing.
 bool isEnemyShownNoise(const ksys::act::ActorLinkConstDataAccess& accessor);
 bool isEnemyShownHappy(const ksys::act::ActorLinkConstDataAccess& accessor);
@@ -50,6 +53,10 @@ bool checkNavMeshLineOfSightForCharacterMaybe(sead::Vector3f* hit_pos,
 /// half-angle.
 bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix34f& mtx,
                                    f32 angle);
+
+/// Writes the terrain height at @a pos to @a height.
+/// @return whether a terrain height could be determined for @a pos.
+bool getTerrainHeight(f32* height, const sead::Vector3f& pos);
 
 /// Returns whether the current weather is rain, snow or a thunderstorm.
 /// @param include_snow whether snowing should count as bad weather too.
