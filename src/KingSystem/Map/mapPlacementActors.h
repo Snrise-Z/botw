@@ -154,11 +154,19 @@ public:
     ksys::res::ModelTextureBinding mTextureBinding;              // 0x20
     ksys::res::ModelResourceTextureCache mTextureCache;          // 0x58
     ksys::res::ResDerived mResDerived;                           // 0x88
-    u32 _d8;                                                     // 0xd8
-    u8 _dc[0x14];                                                // 0xdc
+    f32 mTraverseDist;                                           // 0xd8
+    sead::Vector3f _dc;                                          // 0xdc
+    f32 _e8;                                                     // 0xe8
+    u8 _ec[4];                                                   // 0xec
     PlacementActor* mX_f0 = nullptr;                             // 0xf0
     ksys::eft::EffectModelData* mEffectModel = nullptr;          // 0xf8
-    u8 _100[0x40];                                               // 0x100
+    f32 _100;                                                    // 0x100
+    f32 mLookAtOffsetY;                                          // 0x104
+    f32 mCursorOffsetY;                                          // 0x108
+    f32 mBoundingForTraverse;                                    // 0x10c
+    f32 mAabbNorm;                                               // 0x110
+    f32 mAabbMaxY;                                               // 0x114
+    u8 _118[0x28];                                               // 0x118
     void* mX_140 = nullptr;                                      // 0x140
     sead::FixedSafeString<64> mActorName;                        // 0x148
 };
@@ -196,6 +204,7 @@ public:
     void rebuildTree(sead::Heap* heap);
 
     void deleteActorData(ActorData* data);
+    s32 initActorDataEntry(ActorData* data, const char* name);
 
     void removeInnerData1();
     bool removeInnerData2();

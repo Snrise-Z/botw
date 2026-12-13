@@ -26,6 +26,7 @@ target_sources(uking PRIVATE
   actDropData.h
   actDropTable.h
   actDropTableEntry.h
+  actDynamicActor.h
   actEquipDisplayChild.h
   actEventBindUnit.h
   actMessageSender.cpp
@@ -38,6 +39,7 @@ target_sources(uking PRIVATE
   actMotorcycle.h
   actNpcShopData.cpp
   actObserverContactLayer.h
+  actRagdollHelper.h
   actRideable.h
   actRideableBase.h
   actRoot7.h
