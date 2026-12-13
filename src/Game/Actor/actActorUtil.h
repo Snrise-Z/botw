@@ -14,6 +14,8 @@ class BaseProcLink;
 namespace ksys::phys {
 class NavMeshCharacter;
 class SystemGroupHandler;
+class CharacterController;
+class RigidBody;
 enum class ContactLayerType;
 }  // namespace ksys::phys
 
@@ -155,6 +157,18 @@ void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
 /// @return the vector at offset 0x418 of the actor acquired by @a accessor, or
 /// `sead::Vector3f::ones` if the accessor does not hold an actor.
 sead::Vector3f& getField418(ksys::act::ActorLinkConstDataAccess* accessor);
+
+/// Damps the linear velocity of @a cc by @a ratio.
+void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, f32 ratio);
+
+/// Damps the angular velocity of @a cc by @a ratio.
+void dampCharacterControllerAngularVelocity(ksys::phys::CharacterController* cc, f32 ratio);
+
+/// Damps the linear velocity of @a body by @a ratio.
+void dampRigidBodyLinearVelocity(ksys::phys::RigidBody* body, f32 ratio);
+
+/// Damps the angular velocity of @a body by @a ratio.
+void dampRigidBodyAngularVelocity(ksys::phys::RigidBody* body, f32 ratio);
 
 }  // namespace uking::act
 
