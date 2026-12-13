@@ -20,6 +20,10 @@ class Rumble {
 public:
     void init(sead::Heap* heap);
     void calc();
+
+    /// Starts playing the vibration @a pattern for @a length frames.
+    void start(u64 pattern, s32 length);
+
     void stop();
 
 private:
