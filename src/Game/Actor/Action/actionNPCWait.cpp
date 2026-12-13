@@ -6,6 +6,10 @@ NPCWait::NPCWait(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 NPCWait::~NPCWait() = default;
 
+sead::SafeString* NPCWait::getASName() {
+    return &mASName_s;
+}
+
 bool NPCWait::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
