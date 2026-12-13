@@ -94,7 +94,7 @@ bool CarriedItemSlots::updatePendingItemActors() {
                 actor->setMatrix(mtx, nullptr);
                 actor->getModel()->bind(ksys::gfx::System::instance()->getModelSceneAt(1));
                 ksys::gfx::UkingModelRenderOptionsMgr::instance()->registerModel(actor->getModel());
-                actor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_200);
+                actor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::PlayerControl);
             } else {
                 ksys::act::ActorLinkConstDataAccess accessor;
                 ksys::act::acquireActor(&mBoxActorLink, &accessor);
