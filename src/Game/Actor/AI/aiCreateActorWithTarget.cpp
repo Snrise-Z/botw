@@ -141,9 +141,9 @@ void CreateActorWithTarget::updateCreateActor() {
                 ++mCreateCount;
                 mCreateTimer.reset(mCreateInterval);
             }
-        }
 
-        mIntervalTimer.reset(*mCreateNewActorInterval_s);
+            mIntervalTimer.reset(*mCreateNewActorInterval_s);
+        }
     }
 
     if (mHandle1.isProcReady()) {
