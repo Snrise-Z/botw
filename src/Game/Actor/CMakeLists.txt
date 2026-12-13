@@ -30,6 +30,8 @@ target_sources(uking PRIVATE
   actMessageSenderEnemyNotice.h
   actNpcShopData.cpp
   actObserverContactLayer.h
+  actRideable.h
+  actRideableBase.h
   actRoot7.h
   actSineEaseTimer.h
   actWildHorseMgr.cpp
