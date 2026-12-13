@@ -109,7 +109,7 @@ void RoadNpcRestStationMgr::updateCreate() {
 // NON_MATCHING: the NPC loop is strength-reduced to a pointer walk instead of an index loop, and
 // the register allocation differs; the result is identical.
 void RoadNpcRestStationMgr::calc() {
-    if (ksys::act::BaseProcMgr::instance()->getMode() != ksys::act::BaseProcMgr::Mode::_0)
+    if (ksys::act::BaseProcMgr::instance()->getMode() != ksys::act::BaseProcMgr::Mode::Normal)
         return;
     if (ksys::evt::Manager::instance()->hasActiveEvent())
         return;
@@ -132,7 +132,7 @@ void RoadNpcRestStationMgr::spawnNpcs() {
     for (s32 i = 0; i < 45; ++i) {
         if (AutoPlacementMgr::instance()->auto9())
             return;
-        if (ksys::act::BaseProcMgr::instance()->getMode() != ksys::act::BaseProcMgr::Mode::_0)
+        if (ksys::act::BaseProcMgr::instance()->getMode() != ksys::act::BaseProcMgr::Mode::Normal)
             return;
         if (ksys::evt::Manager::instance()->hasActiveEvent())
             return;

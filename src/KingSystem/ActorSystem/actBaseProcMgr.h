@@ -54,7 +54,8 @@ public:
     };
 
     enum class Mode : u8 {
-        _0 = 0,
+        /// The default mode; no special processing restriction is active.
+        Normal = 0,
     };
 
     enum class ProcFilter {
@@ -261,7 +262,7 @@ private:
     bool mIsPushingJobs = false;
     sead::Atomic<bool> mPushActorJobType3InsteadOf6 = false;
     bool mEnableExtraJobPush = false;
-    Mode mMode = Mode::_0;
+    Mode mMode = Mode::Normal;
     bool mUnk2 = false;
     bool mIsInitialisingQuestMgrMaybe = false;
     s8 mCurrentExtraJobArrayIdx = 0;
