@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/System/UI/ui2dAnimTransform.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::ui {
@@ -65,18 +66,18 @@ public:
     void forceSetVisible(bool visible);
     void setFlag200AndQueueChange(bool value);
 
-    MapIconEntry* mIconEntry = nullptr;  // 0x08
-    void* mParent = nullptr;             // 0x10
-    f32 mScale = -1.0f;                  // 0x18
-    s32 mKind = 0x2d;                    // 0x1c
-    s32 mIconKind = 0x19;                // 0x20
-    s32 mIconType = 0x21;                // 0x24
-    sead::Vector3f mPos;                 // 0x28
-    sead::Vector2f mScreenPos;           // 0x34
-    u32 mFlags = 0;                      // 0x3c
-    s32 mIndex = -1;                     // 0x40
-    s32 mMapAreaNum = -1;                // 0x44
-    const char* mMapAreaName = nullptr;  // 0x48
+    MapIconEntry* mIconEntry = nullptr;          // 0x08
+    nn::ui2d::AnimTransform* mParent = nullptr;  // 0x10
+    f32 mScale = -1.0f;                          // 0x18
+    s32 mKind = 0x2d;                            // 0x1c
+    s32 mIconKind = 0x19;                        // 0x20
+    s32 mIconType = 0x21;                        // 0x24
+    sead::Vector3f mPos;                         // 0x28
+    sead::Vector2f mScreenPos;                   // 0x34
+    u32 mFlags = 0;                              // 0x3c
+    s32 mIndex = -1;                             // 0x40
+    s32 mMapAreaNum = -1;                        // 0x44
+    const char* mMapAreaName = nullptr;          // 0x48
 };
 KSYS_CHECK_SIZE_NX150(MapMarker, 0x50);
 

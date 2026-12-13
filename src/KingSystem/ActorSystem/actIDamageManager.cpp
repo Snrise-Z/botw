@@ -10,11 +10,6 @@ void Struct20Base::reset() {}
 
 void Struct20Base::combineMaybe(Struct20Base*) {}
 
-DamageCallback::~DamageCallback() {
-    if (mDamageManager)
-        mDamageManager->removeDamageCallback(this);
-}
-
 void IDamageManager::addDamageCallback(s32 eventId, DamageCallback* callback) {
     if (mCallbacks.isBufferReady() && !callback->mDamageManager) {
         DamageCallback* next = mCallbacks[eventId];
