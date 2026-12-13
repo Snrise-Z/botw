@@ -23,7 +23,7 @@ private:
     /* 0x08 */ sead::SafeString mActorName;
     /* 0x18 */ sead::SafeString mXLinkSettingName;
     /* 0x28 */ sead::Matrix34f* mMtx;
-    /* 0x30 */ void* _30;
+    /* 0x30 */ sead::Vector3f* mRootPos;
     /* 0x38 */ sead::Vector3f* mScale;
     /* 0x40 */ gsys::Model* mModel;
     /* 0x48 */ s32 mType;

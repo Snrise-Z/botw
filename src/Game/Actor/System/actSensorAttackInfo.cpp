@@ -30,11 +30,11 @@ void SensorAttackInfo::initFromHit(const sead::Vector3f& hit_position,
                                    AtkSensor* target_sensor) {
     ksys::act::ActorLinkConstDataAccess accessor;
     attacker_sensor->acquireActor(&accessor);
-    accessor.linkAcquireImmediately(&mProcLinkE8);
+    accessor.linkAcquireImmediately(&mDamageSourceLink);
 
     if (!accessor.isWeaponProfile()) {
         mMtx = accessor.getActorMtx();
-        accessor.linkAcquireImmediately(&mProcLinkD8);
+        accessor.linkAcquireImmediately(&mAttackerLink);
     } else {
         ksys::act::ActorLinkConstDataAccess holder;
         holder.acquireActor(accessor);
@@ -42,10 +42,10 @@ void SensorAttackInfo::initFromHit(const sead::Vector3f& hit_position,
         ksys::act::ActorLinkConstDataAccess parent;
         if (!ksys::act::acc::acquireParentActor(holder, &parent)) {
             mMtx = accessor.getActorMtx();
-            accessor.linkAcquireImmediately(&mProcLinkD8);
+            accessor.linkAcquireImmediately(&mAttackerLink);
         } else {
             mMtx = parent.getActorMtx();
-            parent.linkAcquireImmediately(&mProcLinkD8);
+            parent.linkAcquireImmediately(&mAttackerLink);
         }
     }
 

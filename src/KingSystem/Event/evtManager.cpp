@@ -6,7 +6,10 @@
 #include <new>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <resource/seadResource.h>
+#include "Game/Actor/actRideable.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/Event/evtActionContext.h"
 #include "KingSystem/Event/evtActor.h"
@@ -23,6 +26,8 @@
 #include "KingSystem/Event/evtEventTimeline.h"
 #include "KingSystem/Event/evtEventTimelineClipTable.h"
 #include "KingSystem/Event/evtInfoData.h"
+#include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Map/mapObjectLink.h"
 #include "KingSystem/Resource/Event/resResourceDemo.h"
 #include "KingSystem/Resource/Event/resResourceEventFlow.h"
 #include "KingSystem/Resource/resHandle.h"
@@ -94,8 +99,8 @@ void Manager::residentMgrFinish() {
 
     mEventFlowMgr->unloadAll(false);
 
-    _1d3e8 = nullptr;
-    _1d3e0 = nullptr;
+    mSceneChangeEventFlows[0] = nullptr;
+    mSceneChangeEventFlows[1] = nullptr;
 
     mPendingEventsLock.lock();
     mPendingEvents.clear();
@@ -360,6 +365,14 @@ bool Manager::hasActiveEvent() const {
     return mActiveContext != nullptr;
 }
 
+Event* Manager::getActiveEvent() const {
+    Context* context = mActiveContext;
+    if (!context)
+        return nullptr;
+
+    return context->getCurrentEvent();
+}
+
 void Manager::incrementAliveEventFlowCount() {
     mAliveEventFlowCount = sead::Mathi::min(mAliveEventFlowCount + 1, 0x100);
 }
@@ -390,6 +403,24 @@ bool Manager::getActiveEventName(const char** name, const char** entry_point, ac
         *name = mActiveContext->getEventName().cstr();
     if (entry_point)
         *entry_point = mActiveContext->getEntryPointName().cstr();
+
+    return true;
+}
+
+// NON_MATCHING: the compiler evaluates the two inlined string comparisons in a different order
+// and assigns the temporaries to different registers; the logic is identical.
+bool Manager::isActiveEventNameEqualTo(const sead::SafeString& event_name,
+                                       const sead::SafeString& entry_point) const {
+    Context* context = mActiveContext;
+    if (!context)
+        return false;
+
+    const Metadata& metadata = context->getBaseProcLinkForEvent()->getMetadata();
+    if (event_name != metadata.getEventName())
+        return false;
+
+    if (!entry_point.isEmpty() && entry_point != metadata.getEntryPointName())
+        return false;
 
     return true;
 }
@@ -564,7 +595,7 @@ bool Manager::callEvent(const Metadata& metadata, act::Actor* actor, void* x) {
     }
 
     CallArg arg;
-    arg._40 = x;
+    arg.mUserData = x;
     arg.mActor = actor;
     arg.mMetadata = &metadata;
 
@@ -613,7 +644,7 @@ bool Manager::callEvent_0(const ksys::Message* message) {
     }
 
     CallArg arg;
-    arg._40 = nullptr;
+    arg.mUserData = nullptr;
     arg.mActor = actor;
     arg.mMetadata = &link->getMetadata();
 
@@ -639,17 +670,17 @@ bool Manager::doCallEvent(const CallArg& arg, int* out) {
     }
 
     bool matched = false;
-    if (_1d400.isEmpty()) {
+    if (mSceneChangeEventFlowName.isEmpty()) {
         if (mFlags & 0x20000)
             return false;
-        if (link._178)
+        if (link.mIsSkipStartInterval)
             return false;
         if (_1d12b)
             return false;
     } else {
-        if (_1d400 != metadata->getEventName())
+        if (mSceneChangeEventFlowName != metadata->getEventName())
             return false;
-        _1d400.clear();
+        mSceneChangeEventFlowName.clear();
         matched = true;
     }
 
@@ -709,6 +740,163 @@ Manager::~Manager() {
     if (mEventHeap)
         mEventHeap->destroy();
     mEventHeap = nullptr;
+}
+
+// NON_MATCHING: the compiler schedules the inlined string comparisons and the register allocation
+// differently (the actor and context temporaries end up in different registers), and it uses a byte
+// load for the ride state instead of a masked word load; the logic is identical.
+bool Manager::someWeirdHardcodedCheck_KorokOrGanonOrBowling(act::Actor* actor) {
+    Context* context = mActiveContext;
+    if (!context)
+        return false;
+
+    Event* event = context->getCurrentEvent();
+    if (!event)
+        return false;
+
+    if (event->getEntryPointName() == "RollResult_Npc_Bowling_StepStart")
+        return false;
+
+    if (actor->checkFlag(act::Actor::ActorFlag::IsExcludedFromEvents))
+        return false;
+
+    if (!event->byte3FlagIsSet())
+        return false;
+
+    if (mActiveContext) {
+        if (mActiveContext->getBaseProcLinkForEvent()->mLink.hasProcById(actor))
+            return false;
+
+        map::Object* obj = actor->getMapObject();
+        if (obj && obj->getLinkData()) {
+            map::ObjectLink* link =
+                obj->getLinkData()->mLinksToSelf.findLinkWithType(map::MapLinkDefType::DemoMember);
+            if (link) {
+                act::ActorLinkConstDataAccess accessor;
+                act::acquireActor(&mActiveContext->getBaseProcLinkForEvent()->mLink, &accessor);
+                if (accessor.getMapObject() == link->other_obj)
+                    return false;
+            }
+        }
+    }
+
+    if (!mActiveContext2 && mAliveEventFlowCount > 0) {
+        if (actor->getUnk1a0())
+            return false;
+
+        map::Object* obj = actor->getMapObject();
+        if (!obj)
+            return true;
+
+        return !obj->getFlags0().isOn(map::Object::Flag0::IsRegistered);
+    }
+
+    if (!actor->getMapObject()) {
+        sead::SafeString name = actor->getName();
+        act::getSameGroupActorName(&name, actor);
+        if (name == "Animal_Sunazarashi_A")
+            return true;
+
+        if (!actor->getMapObject())
+            return false;
+    }
+
+    if (actor->getName() == "Enemy_Dragon")
+        return false;
+
+    if (uking::act::Rideable* rideable = actor->getRideable()) {
+        if ((rideable->mRideState & 0xff) == 1)
+            return false;
+    }
+
+    if (actor->getActorFlags2().isOn(act::Actor::ActorFlag2::HasConnectedCalcParent)) {
+        act::BaseProc* parent = actor->getConnectedCalcParent();
+        if (sead::IsDerivedFrom<act::Actor>(parent) &&
+            act::isPlayerProfile(static_cast<act::Actor*>(parent)))
+            return false;
+    }
+
+    if (checkActiveContextEventName("Demo017_0", "HiddenKorok_Ground") ||
+        checkActiveContextEventName("Demo017_0", "HiddenKorok_Air")) {
+        if (actor->getName() == "FldObj_KorokStoneLift_A_01")
+            return false;
+        if (actor->getName() == "KorokAnswerResponce")
+            return false;
+        if (actor->getName() == "LinkTagOr")
+            return false;
+        if (actor->getName() == "SwitchTimeLag")
+            return false;
+        if (actor->getName() == "Obj_LiftRockWhite_A_01")
+            return false;
+        if (actor->getName() == "Obj_LiftRockEldin_A_01")
+            return false;
+        if (actor->getName() == "Obj_LiftRockGerudo_A_01")
+            return false;
+        if (actor->getName() == "FldObj_PushRock_Korok")
+            return false;
+    }
+
+    if (checkActiveContextEventName("Demo717_0", "Demo717_0") ||
+        checkActiveContextEventName("Demo717_0", "Demo717_0_Down") ||
+        checkActiveContextEventName("Demo717_0", "Demo717_0_OnWall") ||
+        checkActiveContextEventName("HyruleCastle", "GanonDead")) {
+        if (actor->getName() == "Enemy_Ganon")
+            return false;
+    }
+
+    return true;
+}
+
+// NON_MATCHING: the compiler strength-reduces the child-count comparison and schedules the
+// increment and the clamped array index calculation in a different order; the logic is identical.
+void Manager::loadSceneChangeEventFlow(const sead::SafeString& flow_name,
+                                       const sead::SafeString& entry_point) {
+    if (flow_name.isEmpty())
+        return;
+
+    mSceneChangeEventFlowName.copy(flow_name);
+    mSceneChangeEventFlows[0] = mEventFlowMgr->load(flow_name, entry_point, false, false, nullptr);
+
+    al::ByamlIter iter;
+    if (!InfoData::instance()->getEntry(&iter, flow_name, entry_point))
+        return;
+
+    al::ByamlIter child;
+    if (!iter.tryGetIterByKey(&child, "child"))
+        return;
+
+    s32 count = 1;
+    for (s32 i = 0; i < child.getSize(); ++i) {
+        al::ByamlIter elem;
+        if (!child.tryGetIterByIndex(&elem, i))
+            continue;
+
+        if (count > 1)
+            return;
+
+        const char* file;
+        const char* entry;
+        if (!elem.tryGetStringByKey(&file, "file"))
+            continue;
+        if (!elem.tryGetStringByKey(&entry, "entry"))
+            continue;
+
+        mSceneChangeEventFlows[count] = mEventFlowMgr->load(file, entry, false, false, nullptr);
+        ++count;
+    }
+}
+
+void Manager::setActorBeingDeletedOnContexts(act::Actor* actor) {
+    for (Context* context : mContexts) {
+        if (!context)
+            continue;
+        if (mActiveContext == context)
+            continue;
+        if (!context->getBaseProcLinkForEvent()->mLink.hasProcById(actor))
+            continue;
+
+        context->setActorBeingDeleted();
+    }
 }
 
 }  // namespace ksys::evt

@@ -93,7 +93,7 @@ void EventFlow::init(bool arg) {
             for (s32 i = 0; i < mNumProcs; ++i) {
                 auto* proc = mProcs[i].link.getProc(nullptr);
                 if (sead::IsDerivedFrom<act::Actor>(proc))
-                    proc->deleteLater(act::BaseProc::DeleteReason::_0);
+                    proc->deleteLater(act::BaseProc::DeleteReason::Normal);
             }
         }
 

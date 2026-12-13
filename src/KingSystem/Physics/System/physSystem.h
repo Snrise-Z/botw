@@ -55,8 +55,8 @@ class System {
     virtual ~System();
 
 public:
-    float get64() const { return _64; }
-    float get6c() const { return _6c; }
+    float getDeltaTime() const { return mDeltaTime; }
+    float getGravityScale() const { return mGravityScale; }
     float getTimeFactor() const { return mTimeFactor; }
     ContactMgr* getContactMgr() const { return mContactMgr; }
     StaticCompoundMgr* getStaticCompoundMgr() const { return mStaticCompoundMgr; }
@@ -182,9 +182,9 @@ private:
     bool mCalcPaused = false;                          // 0x61
     bool mIsUpdatingPhysics = false;                   // 0x62
     u8 _63 = 0;                                        // 0x63
-    float _64 = 1.0 / 30.0;                            // 0x64
+    float mDeltaTime = 1.0 / 30.0;                     // 0x64
     float _68 = 1.0 / 30.0;                            // 0x68
-    float _6c = 1.0;                                   // 0x6c
+    float mGravityScale = 1.0;                         // 0x6c
     float _70 = 1.0 / 30.0;                            // 0x70
     float mTimeFactor = 1.0;                           // 0x74
     HavokMemoryAllocator* mHavokAllocator{};           // 0x78

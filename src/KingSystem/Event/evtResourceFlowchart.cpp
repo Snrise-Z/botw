@@ -46,7 +46,7 @@ void ResourceFlowchart::loadEventFlow(sead::Heap* heap, res::Handle* pack_handle
     res::LoadRequest request;
     request.mRequester = "ResourceFlowchart";
     request.mPackHandle = pack_handle;
-    request._22 = true;
+    request.mIsOnDemandLoad = true;
 
     // Load the main flowchart.
     sead::FixedSafeString<128> path;

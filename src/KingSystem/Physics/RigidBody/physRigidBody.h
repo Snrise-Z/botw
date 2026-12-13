@@ -86,7 +86,7 @@ public:
         /// Indicates whether the Havok collidable has been configured to use a higher quality type.
         HighQualityCollidable = 1 << 7,
         UseSystemTimeFactor = 1 << 8,
-        _200 = 1 << 9,
+        ExcludeFromRayCasts = 1 << 9,
         _400 = 1 << 10,
         _800 = 1 << 11,
         _1000 = 1 << 12,
@@ -503,8 +503,8 @@ public:
     const auto& getMotionFlags() const { return mMotionFlags; }
     void resetMotionFlagDirect(const MotionFlag flag) { mMotionFlags.reset(flag); }
     void setMotionFlag(MotionFlag flag);
-    void setFlag200() { mFlags.set(Flag::_200); }
-    void resetFlag200() { mFlags.reset(Flag::_200); }
+    void setExcludeFromRayCasts() { mFlags.set(Flag::ExcludeFromRayCasts); }
+    void resetExcludeFromRayCasts() { mFlags.reset(Flag::ExcludeFromRayCasts); }
 
     hkpRigidBody* getHkBody() const { return mHkBody; }
 

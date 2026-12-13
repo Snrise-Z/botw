@@ -13,7 +13,7 @@ InfoData::~InfoData() {
 void InfoData::loadInfo(sead::Heap* heap) {
     res::LoadRequest req;
     req.mRequester = "xlink::InfoData";
-    req._22 = true;
+    req.mIsOnDemandLoad = true;
     mResHandle.load("Actor/XLink/XLinkInfo.byml", &req);
 
     auto* resource = sead::DynamicCast<sead::DirectResource>(mResHandle.getResource());

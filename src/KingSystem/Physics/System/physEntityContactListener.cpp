@@ -302,7 +302,7 @@ void EntityContactListener::setImpulseScalingForTerrainContact(const hkpCollisio
     }
 
     auto* height_field_body = sead::DynamicCast<TerrainHeightFieldRigidBody>(body1);
-    if (!height_field_body || !height_field_body->getD8())
+    if (!height_field_body || !height_field_body->getImpulseScalingEnabled())
         return;
 
     [[maybe_unused]] auto* constraint = event.m_contactMgr->getConstraintInstance();
