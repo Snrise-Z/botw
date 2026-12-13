@@ -13,6 +13,7 @@ namespace uking::act {
 /// The user tag attached to an attack sensor rigid body. It carries the attack parameters that
 /// are copied into the resulting attack information (SensorAttackInfo).
 class AtkSensor : public ksys::act::PhysicsUserTag {
+    SEAD_RTTI_OVERRIDE(AtkSensor, ksys::act::PhysicsUserTag)
 public:
     explicit AtkSensor(ksys::act::Actor* actor);
     ~AtkSensor() override;
