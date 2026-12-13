@@ -22,12 +22,15 @@ add_library(aal OBJECT
   include/aal/ListenerPoser.h
   include/aal/NamedObj.h
   include/aal/Shape.h
+  include/aal/ShapeMgr.h
+  include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
   include/aal/SoundSource.h
   include/aal/SpatialCalculator.h
   include/aal/StreamingViewer.h
   include/aal/TimedFader.h
   src/ListenerMgr.cpp
+  src/ShapeMgr.cpp
   src/dummy.cpp
 )
 
