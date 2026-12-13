@@ -38,7 +38,8 @@ private:
     xlink2::HandleELink mELink;          // 0x58
     xlink2::HandleSLink mSLink;          // 0x68
     aal::Shape* mShape;                  // 0x78
-    u8 _80;                              // 0x80
+    /// Set when the wind generator is "WindGeneratorLength"; selects the "windAscending" link.
+    bool mIsAscending;  // 0x80
 };
 KSYS_CHECK_SIZE_NX150(WindCapsule, 0x88);
 

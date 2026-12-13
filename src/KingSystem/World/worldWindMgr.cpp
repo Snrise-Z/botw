@@ -9,7 +9,7 @@ namespace ksys::world {
 
 WindCapsule::WindCapsule()
     : mElement(nullptr), mRigidBody(nullptr), mFlags(0), mScale(1.0f), mLength(1.0f), mRadius(1.0f),
-      mShape(nullptr), _80(0) {}
+      mShape(nullptr), mIsAscending(false) {}
 
 WindCapsule::~WindCapsule() {
     deinit(true);
