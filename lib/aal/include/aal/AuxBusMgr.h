@@ -28,11 +28,12 @@ private:
     f32 mEnvFxSend;                      // 0x78
     f32 mEnvFxReturn;                    // 0x7c
     u32 _80;                             // 0x80
-    /// Unaligned 64-bit field (the original does not pad it to 8 bytes).
+    /// Default value copied from a global; the original transfers the whole 8 bytes at once and
+    /// does not pad the field to 8 bytes.
     struct __attribute__((packed)) U64 {
         u64 value;
     };
-    U64 _84;  // 0x84
+    U64 mDefaultValue;  // 0x84
 };
 static_assert(sizeof(AuxBusMgr) == 0x90, "aal::AuxBusMgr size mismatch");
 

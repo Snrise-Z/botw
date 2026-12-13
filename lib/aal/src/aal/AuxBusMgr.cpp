@@ -10,7 +10,7 @@ AuxBusMgr::AuxBusMgr()
     : _28(0), _30(0), mChannelNum(160), mSampleRate(32000.0f), _40(1), mEnvFxSendFader(1.0f),
       mEnvFxReturnFader(1.0f), mEnvFxSend(0.0f), mEnvFxReturn(0.0f) {
     _80 = 0;
-    _84.value = sDefaultValue;
+    mDefaultValue.value = sDefaultValue;
     mEnvFxSendFader.moveTo(0.0f, 0.0f);
     mEnvFxReturnFader.moveTo(0.0f, 0.0f);
 }
