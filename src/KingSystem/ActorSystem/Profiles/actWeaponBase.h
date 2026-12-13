@@ -58,7 +58,7 @@ public:
     virtual void m170();
     virtual void m171();
     virtual void m172();
-    virtual void m173();
+    virtual void m173(s32 id, Actor* actor, const char* node, const char* context, bool x, bool y);
     virtual void m174();
     virtual void m175();
     virtual void m176();

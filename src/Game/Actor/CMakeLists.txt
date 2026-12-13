@@ -21,6 +21,7 @@ target_sources(uking PRIVATE
   actCollisionBodyIterator.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
+  actEquipDisplayChild.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h

@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
+#include "KingSystem/ActorSystem/Profiles/actWeaponBase.h"
 
 namespace ksys::act {
 class Actor;
@@ -142,6 +143,14 @@ struct WeaponModifierRanges {
     bool isTierYellow = false;
 };
 
-// TODO: Weapon class
+// TODO: complete the Weapon class; only the members used by decompiled code are declared so far.
+class Weapon : public ksys::act::WeaponBase {
+    SEAD_RTTI_OVERRIDE(Weapon, ksys::act::WeaponBase)
+public:
+    /// Fields in [0xab8, 0xcf0) have not been decompiled yet.
+    alignas(8) u8 _ab8[0x238];
+    /// The kind of weapon (see EquipDisplayCreate::calc_); -1 if unknown.
+    /* 0xcf0 */ s32 mWeaponType = -1;
+};
 
 }  // namespace uking::act
