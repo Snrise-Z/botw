@@ -18,8 +18,14 @@ SEAD_SINGLETON_DISPOSER_IMPL(AutoPlacementMgr)
 // NON_MATCHING: the held actor array is initialised with individual stores instead of a bulk
 // zeroing, and the member initialisers are ordered/scheduled differently.
 AutoPlacementMgr::AutoPlacementMgr() = default;
-// NON_MATCHING: the nearby placement array destructor is inlined here whereas the original
-// outlined it into destroyAutoPlacementArray32.
+
+void AutoPlacementMgr::destroyNearbyPlacements() {
+    for (s32 i = 31; i >= 0; --i)
+        mNearbyPlacements[i].placement().~AutoPlacement();
+}
+
+// NON_MATCHING: the destructor body is scheduled and register-allocated differently; the nearby
+// placement array destructor is outlined into destroyNearbyPlacements as in the original.
 AutoPlacementMgr::~AutoPlacementMgr() {
     stopThread();
 
@@ -29,6 +35,8 @@ AutoPlacementMgr::~AutoPlacementMgr() {
     delete[] mValues;
     mValues = nullptr;
     mNumValues = 0;
+
+    destroyNearbyPlacements();
 }
 
 void AutoPlacementMgr::HeldActor::onActorEvent(ksys::act::Actor* actor, s32 event) {
@@ -174,7 +182,7 @@ void AutoPlacementMgr::preCalc() {
 
 #pragma clang loop unroll(disable)
     for (s32 i = 0; i < 32; ++i)
-        mNearbyPlacements[i].mPlacement.stepAllRaycasts();
+        mNearbyPlacements[i].placement().stepAllRaycasts();
 
     mAutoPlacements[0].stepAllRaycasts();
     mAutoPlacements[1].stepAllRaycasts();
@@ -229,7 +237,7 @@ bool AutoPlacementMgr::init(sead::Heap* heap) {
     for (s32 i = 0; i < 32; ++i) {
         mNearbyPlacements[i].mFlag = 0;
         mNearbyPlacements[i].mIndex = 0;
-        if (!mNearbyPlacements[i].mPlacement.sub_710064CBFC(heap, 0xFE, 1, 0))
+        if (!mNearbyPlacements[i].placement().sub_710064CBFC(heap, 0xFE, 1, 0))
             return false;
     }
 

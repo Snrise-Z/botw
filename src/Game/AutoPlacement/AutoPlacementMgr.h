@@ -4,6 +4,7 @@
 #include <container/seadSafeArray.h>
 #include <heap/seadDisposer.h>
 #include <math/seadVector.h>
+#include <new>
 #include <prim/seadDelegate.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
@@ -82,15 +83,21 @@ public:
 private:
     /// An auto placement that is only used while a nearby actor is being loaded.
     struct NearbyPlacement {
+        NearbyPlacement() { new (mPlacementStorage) AutoPlacement(); }
+
+        AutoPlacement& placement() { return *reinterpret_cast<AutoPlacement*>(mPlacementStorage); }
+
         /* 0x00 */ u64 mFlag{};
         /* 0x08 */ sead::SafeString mName;
         /* 0x18 */ u8 _18[0x40];
-        /* 0x58 */ AutoPlacement mPlacement;
+        /* 0x58 */ alignas(8) u8 mPlacementStorage[0x8b08];
         /* 0x8b60 */ u16 _8b60{};
         /* 0x8b62 */ u16 mIndex{};
         /* 0x8b64 */ u8 _8b64[4];
     };
     KSYS_CHECK_SIZE_NX150(NearbyPlacement, 0x8b68);
+
+    void destroyNearbyPlacements();
 
     /* 0x00028 */ sead::DelegateThread* mThread{};
     /* 0x00030 */ sead::Delegate2<AutoPlacementMgr, sead::Thread*, s64> mThreadDelegate{
