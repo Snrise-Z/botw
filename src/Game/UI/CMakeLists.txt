@@ -5,6 +5,7 @@ target_sources(uking PRIVATE
   uiFadeProgress.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
+  uiMapAppDataMgr.h
   uiMapArea.h
   uiMapMarker.cpp
   uiMapMarker.h
@@ -34,6 +35,8 @@ target_sources(uking PRIVATE
   uiScreenFactory.h
   uiScreenPickUp.cpp
   uiScreenPickUp.h
+  uiSheikSensorGaugeState.cpp
+  uiSheikSensorGaugeState.h
   uiSlideObject.cpp
   uiSlideObject.h
   uiSlideObjectContent.h
