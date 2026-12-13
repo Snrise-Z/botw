@@ -195,7 +195,7 @@ bool BaseProcUnit::deleteProc([[maybe_unused]] u32 x, BaseProcHandle* handle) {
     }
 
     if (accessor.hasProc())
-        accessor.mProc->deleteLater(BaseProc::DeleteReason::_2);
+        accessor.mProc->deleteLater(BaseProc::DeleteReason::ProcUnitFailed);
 
     return true;
 }

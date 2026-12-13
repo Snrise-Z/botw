@@ -74110,7 +74110,7 @@ Address,Quality,Size,Name
 0x0000007100d39f70,O,000004,_ZN4ksys3act8BaseProc18onDeleteRequested_ENS1_12DeleteReasonE
 0x0000007100d39f74,O,000004,_ZN4ksys3act8BaseProc17onSleepRequested_ENS1_15SleepWakeReasonE
 0x0000007100d39f78,O,000004,_ZN4ksys3act8BaseProc18onWakeUpRequested_ENS1_15SleepWakeReasonE
-0x0000007100d39f7c,O,000008,_ZN4ksys3act8BaseProc25shouldClearStateFlag4000_Ev
+0x0000007100d39f7c,O,000008,_ZN4ksys3act8BaseProc29shouldClearResetStateRequest_Ev
 0x0000007100d39f84,O,000004,_ZN4ksys3act8BaseProc14onEnterDelete_Ev
 0x0000007100d39f88,O,000004,_ZN4ksys3act8BaseProc13onEnterSleep_Ev
 0x0000007100d39f8c,O,000004,_ZN4ksys3act8BaseProc11preDelete3_ERKNS1_12PreDeleteArgE
@@ -92290,7 +92290,7 @@ Address,Quality,Size,Name
 0x00000071011ba364,O,000564,_ZN4ksys3act8BaseProc10jobInvokedENS0_7JobTypeE
 0x00000071011ba598,M,001076,_ZN4ksys3act8BaseProc18processStateUpdateEh
 0x00000071011ba9cc,O,000048,_ZN4ksys3act8BaseProc17afterUpdateState_Ev
-0x00000071011ba9fc,O,000188,_ZN4ksys3act8BaseProc17x00000071011ba9fcEv
+0x00000071011ba9fc,O,000188,_ZN4ksys3act8BaseProc9canWakeUpEv
 0x00000071011baab8,O,000124,_ZN4ksys3act8BaseProc12setStateFlagEj
 0x00000071011bab34,O,000196,_ZN4ksys3act8BaseProc7acquireERNS0_16BaseProcAccessorE
 0x00000071011babf8,O,000036,_ZN4ksys3act8BaseProc7releaseEv
@@ -92652,7 +92652,7 @@ Address,Quality,Size,Name
 0x00000071011ce84c,U,000452,Actor::x_12
 0x00000071011cea10,U,000128,Actor::x_5
 0x00000071011cea90,U,000052,
-0x00000071011ceac4,U,000008,ksys::act::Actor::shouldClearStateFlag4000_
+0x00000071011ceac4,U,000008,ksys::act::Actor::shouldClearResetStateRequest_
 0x00000071011ceacc,U,000016,Actor::m75
 0x00000071011ceadc,U,000660,_ZN4ksys3act5Actor12actorHpStuffEv
 0x00000071011ced70,U,000084,
