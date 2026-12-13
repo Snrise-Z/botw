@@ -661,7 +661,7 @@ void TriggerParam::copyFromGameDataRes(res::GameData* gdata, sead::Heap* heap) {
     copyGameDataResBuffer(gdata->getVector3fArrayFlags(), mVector3fArrayFlags, heap);
     copyGameDataResBuffer(gdata->getVector4fArrayFlags(), mVector4fArrayFlags, heap);
 
-    mResourceFlags = gdata->getField14();
+    mResourceFlags = gdata->getResourceFlags();
 }
 
 void TriggerParam::init(sead::Heap* heap) {

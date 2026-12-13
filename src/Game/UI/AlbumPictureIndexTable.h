@@ -13,6 +13,8 @@ namespace uking::ui {
 // bitfield covering indices 0..0x1af.
 class AlbumPictureIndexTable {
 public:
+    AlbumPictureIndexTable();
+
     s32 findFreePictureIndex();
     s32 getPictureIndex(s32 index);
     void setPictureIndex(s32 slot, s32 index);
@@ -25,6 +27,7 @@ public:
 
 private:
     static constexpr s32 cNumAlbumSlots = 0x30;
+    static constexpr s32 cNumSaveSlots = 8;
     static constexpr s32 cNumUsedIndexWords = 14;
     static constexpr s32 cMaxPictureIndex = 0x1af;
 
@@ -47,7 +50,7 @@ private:
             for (s32 i = 0; i < cNumUsedIndexWords; ++i)
                 mUsedPictureIndices[i] = 0;
 
-            for (s32 slot = 0; slot < 8; ++slot) {
+            for (s32 slot = 0; slot < cNumSaveSlots; ++slot) {
                 auto* info = saveSystem->getSaveSlotInfo(slot);
                 if (!info->mIsValid)
                     continue;
@@ -63,10 +66,10 @@ private:
         }
     }
 
-    bool mIsInitialized = false;  // 0x00
-    u8 _01[3];                    // 0x01
-    u32 mUsedPictureIndices[14];  // 0x04
-    s32 mPictureIndices[0x30];    // 0x3c
+    bool mIsInitialized = false;                  // 0x00
+    u8 _01[3];                                    // 0x01
+    u32 mUsedPictureIndices[cNumUsedIndexWords];  // 0x04
+    s32 mPictureIndices[cNumAlbumSlots];          // 0x3c
 };
 KSYS_CHECK_SIZE_NX150(AlbumPictureIndexTable, 0xfc);
 

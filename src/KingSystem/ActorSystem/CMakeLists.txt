@@ -61,6 +61,7 @@ target_sources(uking PRIVATE
     AS/asSequence.h
     Attention/actActorAttention.h
     Attention/actAttCheck.h
+    Attention/actAttCheckArg.h
     Attention/actAttClient.cpp
     Attention/actAttClient.h
     Attention/actAttention.cpp
@@ -82,6 +83,7 @@ target_sources(uking PRIVATE
     Awareness/actAwarenessSightSensor.h
     Awareness/actAwarenessSightSensorParam.h
     Awareness/actAwarenessSource.h
+    Awareness/actAwarenessSourceHolder.h
     Awareness/actAwarenessSourcePool.cpp
     Awareness/actAwarenessSourcePool.h
     Awareness/actAwarenessWorrySensor.h
