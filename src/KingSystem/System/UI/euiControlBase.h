@@ -22,8 +22,8 @@ public:
 
     virtual void Update(f32);
 
-    virtual void onSetupLayout();
-    virtual void onSetupLayout2();
+    virtual void onSetupLayout(bool immediate);
+    virtual void onSetupLayout2(bool immediate);
     virtual void onPostUpdate();
     virtual void onRefreshContents();
     virtual void onReleaseContents();
