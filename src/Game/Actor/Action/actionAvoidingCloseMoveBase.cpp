@@ -2,6 +2,8 @@
 
 namespace uking::action {
 
+// NON_MATCHING: clang packs the zero-initialisation stores for the parameter pointers and the
+// vector differently from the original (same fields, same values, one extra store).
 AvoidingCloseMoveBase::AvoidingCloseMoveBase(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 AvoidingCloseMoveBase::~AvoidingCloseMoveBase() = default;
