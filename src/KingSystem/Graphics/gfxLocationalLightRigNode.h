@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadListImpl.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::gfx {
@@ -13,6 +14,11 @@ class LocationalLightRigNode {
 public:
     LocationalLightRigNode();
 
+    /// Offset of the node in the rig's node list.
+    static constexpr size_t getListNodeOffset() {
+        return offsetof(LocationalLightRigNode, mListNode);
+    }
+
     // The two class-specific virtuals are not decompiled yet; they are only declared so that the
     // emitted vtable has the same layout as the original (which has a virtual before as well as
     // after the destructor). The unknown object argument is a light type descriptor.
@@ -23,8 +29,7 @@ public:
 private:
     void* _08;                 // 0x08
     void* _10;                 // 0x10
-    void* _18;                 // 0x18 (sead::OffsetList node offset)
-    void* _20;                 // 0x20
+    sead::ListNode mListNode;  // 0x18
     void* _28;                 // 0x28
     void* _30;                 // 0x30
     bool _38;                  // 0x38
