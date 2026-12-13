@@ -93892,7 +93892,7 @@ Address,Quality,Size,Name
 0x000000710121087c,O,000280,_ZN4ksys3res12ResourceUnit27retryLoadingResource30TimesEv
 0x0000007101210994,O,000240,_ZN4ksys3res12ResourceUnit15destroyResourceEv
 0x0000007101210a84,U,000664,ksys::res::ResourceUnit::readFilePathAndMakeHeapAndPrepareLoadIfArchive
-0x0000007101210d1c,U,003548,ksys::res::ResourceUnit::prepareLoad
+0x0000007101210d1c,M,003548,_ZN4ksys3res12ResourceUnit11prepareLoadEv
 0x0000007101211af8,U,000256,ksys::res::ResourceUnit::requestPrepareLoad
 0x0000007101211bf8,U,000272,ksys::res::ResourceUnit::e
 0x0000007101211d08,U,000368,
