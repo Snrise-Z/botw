@@ -23,10 +23,8 @@
 
 namespace uking::ui {
 
-// NON_MATCHING: the stub nn::ui2d::TextureInfo models the vtable pointer and the "-1" no-texture
-// sentinel as zero, so mIconTexture is zero-initialised instead of receiving the vtable and -1
-// (neither byte range is read before init().) The remaining difference is register allocation and
-// store scheduling; the writes that are read by other code are identical.
+// NON_MATCHING: register allocation and store scheduling differ (the vtable pointer and the -1
+// sentinel end up in swapped registers); the values written are identical.
 ItemIconPart::ItemIconPart(eui::LayoutEx* owner) : PartBase(owner) {}
 
 ItemIconPart::~ItemIconPart() {

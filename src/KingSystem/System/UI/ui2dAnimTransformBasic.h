@@ -21,10 +21,6 @@ class ResourceAccessor;
 /// Base class of eui::Animator.
 class AnimTransformBasic {
 public:
-    // Also provided by nn::ui2d::AnimTransform, of which AnimTransformBasic is a subclass in the
-    // original game; the class layout is identical, so it is declared here.
-    u16 GetFrameSize() const;
-
     virtual const sead::RuntimeTypeInfo::Interface* GetRuntimeTypeInfo() const;  // 0x00
     virtual ~AnimTransformBasic();                                               // 0x08/0x10
     virtual void UpdateFrame(f32);                                               // 0x18
