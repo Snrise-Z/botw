@@ -3,6 +3,9 @@ add_subdirectory(Action)
 
 target_sources(uking PRIVATE
   actArmorEffect.h
+  actCarriedItemSlots.h
+  actCarryBoxItemSlot.cpp
+  actCarryBoxItemSlot.h
   actPlayerBase.cpp
   actPlayerBase.h
   actIPlayer.h

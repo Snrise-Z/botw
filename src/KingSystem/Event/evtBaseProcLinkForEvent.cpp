@@ -29,7 +29,7 @@ BaseProcLinkForEvent::BaseProcLinkForEvent() {
 }
 
 BaseProcLinkForEvent::BaseProcLinkForEvent(const Metadata& metadata, act::Actor* actor) {
-    Manager::CallArg arg;
+    CallArg arg;
     arg._30 = 0;
     arg._31 = 0;
     arg._32 = 0;
@@ -40,11 +40,11 @@ BaseProcLinkForEvent::BaseProcLinkForEvent(const Metadata& metadata, act::Actor*
     init(arg);
 }
 
-BaseProcLinkForEvent::BaseProcLinkForEvent(const Manager::CallArg& arg) {
+BaseProcLinkForEvent::BaseProcLinkForEvent(const CallArg& arg) {
     init(arg);
 }
 
-void BaseProcLinkForEvent::init(const Manager::CallArg& arg) {
+void BaseProcLinkForEvent::init(const CallArg& arg) {
     mTransform = arg.mTransform;
     _1bc = arg._30;
     _188 = arg._31;
@@ -92,7 +92,7 @@ act::Actor* BaseProcLinkForEvent::acquireActor() const {
 }
 
 void BaseProcLinkForEvent::assign(const BaseProcLinkForEvent& other) {
-    Manager::CallArg arg;
+    CallArg arg;
     arg.mActor = nullptr;
     arg.mTransform = other.mTransform;
     arg._30 = other._1bc;

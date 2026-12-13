@@ -1,4 +1,6 @@
 #include "Game/Actor/Action/actionBindOff.h"
+#include "Game/Actor/actEventBindUnit.h"
+#include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::action {
 
@@ -11,7 +13,12 @@ bool BindOff::init_(sead::Heap* heap) {
 }
 
 void BindOff::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* unit = *static_cast<uking::EventBindUnit**>(mEventBindUnit_a);
+    if (sead::IsDerivedFrom<uking::EventBindUnit>(unit) && unit->mModelBindInfo) {
+        mActor->clearModelBindInfo(unit->mModelBindInfo);
+        unit->mModelBindInfo = nullptr;
+    }
+    setFinished();
 }
 
 void BindOff::leave_() {

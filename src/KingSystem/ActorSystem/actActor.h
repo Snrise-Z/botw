@@ -84,6 +84,7 @@ class ActorCreator;
 class ActorLinkConstDataAccess;
 class ActorParam;
 class Attention;
+class ActorAttention;
 class AwarenessInstance;
 class ActorWeapons;
 class BaseProcLink;
@@ -126,6 +127,7 @@ public:
     };
 
     enum class ActorFlag {
+        _5 = 0x5,
         _a = 0xa,
         _18 = 0x18,
         _25 = 0x25,
@@ -176,6 +178,7 @@ public:
     ai::RootAi* getRootAi() const { return mRootAi; }
     const ActorParam* getParam() const { return mActorParam; }
     map::Object* getMapObject() const { return mMapObject; }
+    ActorAttention* getAttention() const { return mAttention; }
     map::Rail* getRail(s32 index) const;
     map::Rail* getRail(const sead::SafeString& name) const;
     const map::MubinIter& getMapObjIter() const { return mMapObjIter; }
@@ -187,6 +190,8 @@ public:
     gsys::Model* getModel() const { return mModel; }
     const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
     void getHomePos(sead::Vector3f* pos) const;
+    /// Fills @a pos with the actor's world position (offset by its local drop offset).
+    bool x_18(sead::Vector3f* pos) const;
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
@@ -234,6 +239,12 @@ public:
     bool isAlive() const;
     void setFlag(ActorFlag flag);
     void setFlag(ActorFlag flag, bool on);
+
+    /// Binds `info` to this actor, unless binding has already been locked with ActorFlag::_5.
+    void setModelBindInfo(ModelBindInfo* info);
+    /// Clears the model bind info, unless binding has already been locked with ActorFlag::_5.
+    void clearModelBindInfo(ModelBindInfo* info);
+
     bool deleteEx(DeleteType type, DeleteReason reason, bool* ok = nullptr);
 
     /// Requests that the actor linked to `accessor` through one of this actor's "Recreate" links
@@ -527,7 +538,7 @@ protected:
     /* 0x5c0 */ sead::Heap* mDualHeap2 = nullptr;  // TODO: rename
     /* 0x5c8 */ sead::Heap* mHeap = nullptr;       // TODO: rename
     /* 0x5d0 */ ActorUniqueName* mUniqueName = nullptr;
-    /* 0x5d8 */ Attention* mAttention = nullptr;
+    /* 0x5d8 */ ActorAttention* mAttention = nullptr;
     /* 0x5e0 */ ActorMessageTransceiver mMsgTransceiver{*this, this};
     /* 0x638 */ Schedule* mSchedule = nullptr;
 

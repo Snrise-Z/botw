@@ -1,5 +1,8 @@
 #include "KingSystem/Physics/System/physCharacterControllerParam.h"
 #include <basis/seadRawPrint.h>
+#include "KingSystem/Physics/NavMesh/physHavokAI.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshCharacterParam.h"
 #include "KingSystem/Physics/RigidBody/Shape/physBoxShape.h"
 #include "KingSystem/Physics/RigidBody/Shape/physCapsuleShape.h"
 #include "KingSystem/Physics/RigidBody/Shape/physCharacterPrismShape.h"
@@ -80,6 +83,44 @@ Shape* CharacterControllerParam::createShape(int form_idx, sead::Heap* heap) {
     if (form_idx >= getNumForms() || form_idx < 0)
         return nullptr;
     return forms[form_idx].createShape(heap);
+}
+
+NavMeshCharacter* CharacterControllerParam::createNavMeshCharacter(const sead::SafeString& name,
+                                                                   sead::Heap* heap, f32 scale) {
+    if (!*use_nav_mesh_character)
+        return nullptr;
+
+    NavMeshCharacterParam param;
+
+    if (!(*nav_mesh_character_radius > 0.0f))
+        return nullptr;
+    param.radius = *nav_mesh_character_radius * scale;
+
+    if (!(*nav_mesh_character_height > 0.0f))
+        return nullptr;
+    param.height = *nav_mesh_character_height * scale;
+
+    if (*nav_mesh_character_avoidance_priority != 0)
+        param.avoidance_priority = *nav_mesh_character_avoidance_priority;
+
+    if (*nav_mesh_character_max_speed > 0.0f)
+        param.max_speed = *nav_mesh_character_max_speed;
+
+    if (*nav_mesh_character_max_acceleration > 0.0f)
+        param.max_acceleration = *nav_mesh_character_max_acceleration;
+
+    if (*nav_mesh_character_max_angular_velocity > 0.0f)
+        param.max_angular_velocity = *nav_mesh_character_max_angular_velocity;
+
+    NavMeshCharacterType type;
+    if (!navMeshCharacterTypeFromText(type, *nav_mesh_character_type))
+        return nullptr;
+    param.type = type;
+    param.setTypeDefaults(type);
+
+    auto* character = new (heap) NavMeshCharacter(name, nullptr);
+    character->init(param, heap, HavokAI::instance());
+    return character;
 }
 
 CharacterControllerParam::Form::Form()

@@ -1,7 +1,15 @@
 add_subdirectory(Action)
 
 target_sources(uking PRIVATE
+    actActorAtk.cpp
+    actActorAtk.h
+    actAttackInfo.h
     actAtkSensor.h
+    actHitHistory16.h
+    actHitHistory16Entry.h
+    actTgtHitFilter.h
+    actTgtHitFilterCallback.h
+    actTgtSensor.h
     actAttentionBinder.h
     actBodyHit.h
     actHitInfoBaseMaybe.h
