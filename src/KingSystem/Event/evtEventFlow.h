@@ -15,6 +15,7 @@ class Heap;
 namespace ksys::evt {
 
 class ActorBinding;
+class EventFlowMgr;
 class EventResource;
 
 /// Event flow resource.
@@ -53,6 +54,8 @@ public:
     const sead::FixedSafeString<128>& getEntryPointName() const { return mEntryPointName; }
 
 private:
+    friend class EventFlowMgr;
+
     /// A link to an actor used by the event flow, plus its (pending) creation handle.
     struct ProcLink {
         act::BaseProcLink link;      // 0x00

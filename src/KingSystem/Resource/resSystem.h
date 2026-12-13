@@ -36,12 +36,33 @@ void registerPackExtension(bool has_extension, const sead::SafeString& extension
 // TODO: figure out what this is used for. Stubbed log function?
 void stubbedBool(bool);
 
-// TODO: these two helpers are only referenced by ResourceUnit::load. Their purpose is unclear.
+/// In release builds this helper only returns false.
 bool return_0__();
+// TODO: this helper is only referenced by ResourceUnit::load. Its purpose is unclear.
 void nullsub_4709(sead::SafeString& path, bool flag);
 
-// These two helpers are only referenced by ResourceUnit::prepareLoad. They remember/clear a
-// pointer that the resource manager reads while a load is in flight.
+/// Clears the ResourceUnit caches. Requests are submitted to the resource manager's task queues.
+void clearAllCaches();
+void clearAllCaches2();
+void clearAllCaches3();
+
+/// Whether resource compaction is currently stopped.
+bool isCompactionStopped();
+void setCompactionStopped(bool stopped);
+
+void texHandleMgrSetSomeFlags(bool flag);
+
+/// Whether the resource manager has run out of memory.
+bool isResourceMgrOom();
+
+bool return1();
+
+/// Does nothing in release builds.
+void writeResourceListToCsv();
+
+// These three helpers are only referenced by ResourceUnit::load/prepareLoad. They remember, read
+// and clear the pointer that the resource manager keeps while a load is in flight.
+void* getResLoadArgAllocSize();
 void setResLoadArgAllocSize(void* x);
 void clearResLoadArgAllocSize();
 

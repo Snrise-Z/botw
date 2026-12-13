@@ -20,6 +20,7 @@
 #include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
 
 namespace uking::act {
+class DropData;
 class Rideable;
 }  // namespace uking::act
 
@@ -36,6 +37,7 @@ class IntSelector;
 
 namespace map {
 class Object;
+class Rail;
 }  // namespace map
 
 namespace mii {
@@ -47,6 +49,7 @@ namespace phys {
 class StaticCompoundRigidBodyGroup;
 class InstanceSet;
 class Reaction;
+class RagdollInstance;
 class RigidBody;
 class CharacterController;
 class NavMeshCharacter;
@@ -168,6 +171,8 @@ public:
     const ActorParam* getParam() const { return mActorParam; }
     map::Object* getMapObject() const { return mMapObject; }
     ActorAttention* getAttention() const { return mAttention; }
+    map::Rail* getRail(s32 index) const;
+    map::Rail* getRail(const sead::SafeString& name) const;
     const map::MubinIter& getMapObjIter() const { return mMapObjIter; }
     as::ASList* getASList() const { return mASList; }
     AwarenessInstance* getAwareness() const { return mAwareness; }
@@ -185,6 +190,7 @@ public:
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
+    phys::RagdollInstance* getPhysicsField70() const;
 
     /// Adds the bone handle to this actor's list of bound bone handles.
     void boneHandleStuff(BoneHandleBase* handle, bool is_dynamic);
@@ -203,6 +209,8 @@ public:
     f32 getDeleteDistance() const {
         return sead::Mathf::sqrt(sead::Mathf::clampMin(mDeleteDistanceSq, 0.0f));
     }
+
+    f32 getDeleteDistanceSq() const { return mDeleteDistanceSq; }
 
     void setDeleteDistance(f32 distance) { mDeleteDistanceSq = sead::Mathf::square(distance); }
 
@@ -342,7 +350,7 @@ public:
     virtual uking::act::Rideable* getRideable();
     virtual void m132();
     virtual void getMotorcyclePriorityStuffMaybe();
-    virtual void getDropData();
+    virtual uking::act::DropData* getDropData();
     virtual void m135();
     virtual LifeRecoverInfo* getLifeRecoverInfo();
     virtual void m137();
@@ -373,6 +381,11 @@ public:
 
     /// Emits the "dead up" signal, drops the actor's life to zero and requests revival.
     void emitDeadUpLifeZeroAndSetRevival();
+
+    /// Returns whether the actor is waiting for its drops to revive.
+    bool isWaitRevivalForDrop() const;
+    /// Sets the flag that marks the actor as waiting for its drops to revive.
+    void setRevivalFlagForDrop(bool set);
 
     void xlinkEventOn(s32 event, bool x, bool y);
 

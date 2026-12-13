@@ -26,7 +26,7 @@ class Query;
 class ActorFactory {
 public:
     /// Creates the actor bindings for the event that belongs to `context`.
-    virtual ActorBindings* createActorBindings(Context* context) = 0;
+    virtual ActorBindings* createActorBindings(sead::Heap* heap) = 0;
 
     /// Creates the flow implementation for `event` from the given initialisation data.
     virtual EventFlowBase* createEventFlowBase(const void* init_arg, Event* event) = 0;
