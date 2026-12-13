@@ -49,8 +49,8 @@ bool IModelAccesssHandle::search() {
     return searchImpl_();
 }
 
-// NON_MATCHING: the defaulted constructor orders the invalid-key and vtable stores differently.
-MaterialAccessKeyEx::MaterialAccessKeyEx() = default;
+// NON_MATCHING: the compiler orders the invalid-key reset and the vtable stores differently.
+MaterialAccessKeyEx::MaterialAccessKeyEx() {}
 
 MaterialAccessKeyEx::~MaterialAccessKeyEx() {
     remove();
