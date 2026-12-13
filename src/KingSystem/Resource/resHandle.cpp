@@ -376,7 +376,7 @@ void Handle::unload() {
         ResourceMgrTask::instance()->requestUnloadForSync(this);
 }
 
-void Handle::unloadAndResetUnitFlag20000() {
+void Handle::unloadAndResetUnitDeferredUnload() {
     if (!mFlags.isOn(Flag::LoadRequested))
         return;
 
@@ -397,11 +397,11 @@ void Handle::unloadAndResetUnitFlag20000() {
         return;
 
     stubbedLogFunction();
-    unit->mStatusFlags.reset(ResourceUnit::StatusFlag::_20000);
+    unit->mStatusFlags.reset(ResourceUnit::StatusFlag::DeferredUnload);
     ResourceMgrTask::instance()->requestUnloadForSync(this);
 }
 
-void Handle::resetUnitFlag20000IfSuccess() {
+void Handle::resetUnitDeferredUnloadIfSuccess() {
     if (mFlags.isOff(Flag::LoadRequested))
         return;
 
@@ -414,7 +414,7 @@ void Handle::resetUnitFlag20000IfSuccess() {
         return;
 
     if (unit)
-        unit->mStatusFlags.reset(ResourceUnit::StatusFlag::_20000);
+        unit->mStatusFlags.reset(ResourceUnit::StatusFlag::DeferredUnload);
 }
 
 bool Handle::isBusy() const {

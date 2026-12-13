@@ -73,8 +73,8 @@ public:
     void unload();
     // TODO: how does this differ?
     void requestUnload2();
-    void unloadAndResetUnitFlag20000();
-    void resetUnitFlag20000IfSuccess();
+    void unloadAndResetUnitDeferredUnload();
+    void resetUnitDeferredUnloadIfSuccess();
 
     bool isBusy() const;
     bool isReadyOrNeedsParse() const;

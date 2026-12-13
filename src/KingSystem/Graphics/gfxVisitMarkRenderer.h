@@ -35,7 +35,6 @@ private:
     sead::Heap* mHeap;                          // 0x28
     sead::GraphicsContext mGraphicsContext;     // 0x30
     sead::Viewport mViewport;                   // 0xa8
-    u8 _c8[8];                                  // 0xc8 (remainder of sead::Viewport)
     sead::OrthoProjection mProjection;          // 0xd0
     s32 mMaxCount;                              // 0x180
     s32 mElementCount;                          // 0x184
