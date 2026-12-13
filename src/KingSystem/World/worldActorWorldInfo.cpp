@@ -5,7 +5,7 @@
 namespace ksys::world {
 
 // NON_MATCHING: clang groups the zero-initialization stores of the adjacent members differently
-// than the original (wider stores), so this function is slightly smaller. Every field is
+// than the original (wider stores), so the function is slightly larger. Every field is
 // initialized to the same value.
 ActorWorldInfo::ActorWorldInfo() {
     mTemperature.value = 23.0f;
