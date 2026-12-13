@@ -5,6 +5,7 @@
 #include <heap/seadHeap.h>
 
 #include "KingSystem/Effect/eftEffect.h"
+#include "KingSystem/Effect/eftEffectModelMgr.h"
 #include "KingSystem/Utils/Types.h"
 #include "KingSystem/XLink/xlinkErrorCallback.h"
 #include "xlink2/xlink2IEventCallbackELink.h"
@@ -32,7 +33,16 @@ public:
 private:
     // Members are not decompiled yet; this padding is only here to reproduce the original
     // object size so that createInstance allocates the same amount of memory.
-    u8 _38[0x193e0 - 0x38];
+    u8 _38[0xa628 - 0x38];
+
+public:
+    /// Manages the effect models that renderers and actors have registered.
+    EffectModelMgr mEffectModelMgr;  // 0xa628
+
+    EffectModelMgr& getEffectModelMgr() { return mEffectModelMgr; }
+
+private:
+    u8 _192b0[0x193e0 - 0x192b0];
 
 public:
     // Countdown that delays killing the ELink event until it reaches two.

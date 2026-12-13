@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
@@ -85,6 +86,13 @@ public:
     static bool runeMgrCheckCanUseStasis(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool runeMgrCheckCanUseSquareBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool runeMgrCheckCanUseRoundBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+    /// Sets the matrix that the player will be placed at on the next frame (used for warps).
+    void setNewPlayerMtx(const sead::Matrix34f& mtx);
+
+    /// Stores the restart position and Y angle used when the player is restarted.
+    static void setRestartBuf(const ksys::act::ActorLinkConstDataAccess& accessor, void* pos,
+                              f32 angle);
 
     // Actor's virtuals occupy the first slots of the vtable. The remaining slots have not been
     // decompiled: the lower ones belong to CombatActor/DynamicActor and the rest to PlayerBase.
@@ -284,7 +292,13 @@ public:
     // bit 0x20 is set once the equipment change request was handed off to the game.
     u32 mFlags;  // 0xc98
 
-    u8 _c9c[0x7c];  // 0xc9c
+    u8 _c9c[0x50];  // 0xc9c
+
+    // Bit flags describing the player's current state. Bit 0 is set while a Stain action is
+    // active; other bits mark squatting, being in the air, climbing, hanging on a wall, ...
+    u32 mStateFlags;  // 0xcec
+
+    u8 _cf0[0x28];  // 0xcf0
 
     /// The player's current hell (trial) type; -1 when unset.
     s32 mHellType;  // 0xd18

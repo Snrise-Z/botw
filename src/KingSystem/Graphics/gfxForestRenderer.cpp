@@ -1,6 +1,289 @@
 #include "KingSystem/Graphics/gfxForestRenderer.h"
 
+#include <gsys/gsysModel.h>
+#include <gsys/gsysModelResource.h>
+#include <gsys/gsysModelUnit.h>
+#include <gsys/gsysModelUnitDrawArray.h>
+#include <gsys/gsysParticleMgr.h>
+#include <heap/seadExpHeap.h>
+#include <thread/seadThread.h>
+#include <time/seadTickSpan.h>
+
+#include "KingSystem/Effect/eftEffectModelMgr.h"
+#include "KingSystem/Effect/eftSystem.h"
+#include "KingSystem/Effect/eftVfxSystemLayout.h"
+#include "KingSystem/Resource/resLoadRequest.h"
+#include "KingSystem/Resource/resModelResource.h"
+#include "KingSystem/System/StageInfo.h"
+#include "KingSystem/Terrain/tera.h"
+#include "KingSystem/Terrain/terrain.h"
+
 namespace ksys::gfx {
+
+// Flags that event overrides temporarily change to suppress the forest renderer.
+static bool sSuppressForestRenderer = false;
+static bool sAllowForestModelLoad = false;
+static bool sSuppressForestDraw = false;
+
+/// Model resource names, one per entry of mResHandles.
+static const char* const sModelNames[25] = {
+    "Obj_TreeBroadleaf_A",
+    "Obj_TreeBroadleaf_B",
+    "Obj_TreeConiferous",
+    "Obj_TreeConiferous_C",
+    "Obj_TreeConiferousSnow_A",
+    "Obj_TreeWhiteBirch_A",
+    "Obj_TreeMaple_A",
+    "Obj_TreeGhost_A",
+    "Obj_TreeDead_A",
+    "Obj_TreeDeadLeaf_A",
+    "Obj_TreeApple_A",
+    "Obj_TreeTropical_A",
+    "Obj_TreePalmJungle_A",
+    "Obj_TreePalm_A",
+    "Obj_TreeDragonblood_A-00",
+    "Obj_TreeDragonblood_A-01",
+    "Obj_TreeBaobab_A",
+    "Obj_TreeConiferousDead_A",
+    "Obj_TreeBurned_A",
+    "Obj_TreeBurned_B-00",
+    "Obj_TreeBurned_B-01",
+    "Obj_TreeBroadleafLow_A",
+    "Obj_TreeBroadleafLow_B",
+    "FldObj_AncientStoneTower_A",
+    "FldObj_RockLayerMossTreeBroadleaf_A",
+};
+
+// NON_MATCHING: register allocation and instruction scheduling differ, and the second instance is
+// addressed without the bounds check the original's buffer access emits; the same operations are
+// performed in the same order.
+void ForestRenderer::init(sead::Heap* heap, gsys::ModelScene* scene) {
+    mWorkHeap = sead::ExpHeap::create(0xc0000, "ForestRenderer - WorkHeap", heap, 8,
+                                      sead::Heap::cHeapDirection_Forward, false);
+
+    mResHandles.tryAllocBuffer(25, heap, 8);
+    for (s32 i = 0; i < 25; ++i) {
+        ModelResHandle& handle = mResHandles[i];
+        handle.mType = i;
+        handle.mName = sModelNames[i];
+        handle.mState = 1;
+    }
+
+    mDrawObjMgr.initialize(heap, scene);
+
+    mInstanceArray.initialize(2, heap, 8);
+    mInstanceArray.mInstances[0].initialize(9, true, heap, mWorkHeap, scene);
+    mInstanceArray.mInstances[1].initialize(9, false, heap, mWorkHeap, scene);
+
+    mItemArray.mItems = new (heap, 8, std::nothrow) Item[32];
+    if (mItemArray.mItems)
+        mItemArray.mCount = 32;
+
+    const s32 num_items = mItemArray.mCount;
+    for (s32 i = 0; i < num_items; ++i) {
+        Item& item = mItemArray.mItems[i];
+        item.mState = 1;
+        item.mScene = scene;
+        item.mArray.allocBuffer(0x800, heap, 4);
+    }
+
+    mModelPair.initialize(heap, scene);
+
+    mState = 1;
+}
+
+void ForestRenderer::InstanceArray::initialize(s32 count, sead::Heap* heap, s32 alignment) {
+    Instance* instances = new (heap, alignment, std::nothrow) Instance[count];
+    if (!instances)
+        return;
+
+    mCount = count;
+    mInstances = instances;
+}
+
+void ForestRenderer::TaskFlags::invoked1(ksys::TaskPostRunResult* result,
+                                         const ksys::TaskPostRunContext& ctx) {
+    mCancelled &= ~1u;
+}
+
+// NON_MATCHING: the compiler orders the independent flag loads and the materialisation of the
+// boolean result differently; the same conditions are checked in the same order.
+bool ForestRenderer::stopped(bool is_stopping) {
+    if (mState < 5)
+        return true;
+
+    if (_220 == 0)
+        return true;
+
+    if (!StageInfo::sIsFinalTrial && !StageInfo::sIsNotDebugStageAndNotDungeon)
+        return true;
+
+    if (mState != 6)
+        return false;
+
+    if (!(mFlags & 1))
+        return false;
+
+    return _60 > 3;
+}
+
+// NON_MATCHING: register allocation and instruction scheduling differ, and the unchecked resource
+// accessor is called directly instead of through the original's forwarder; the behaviour is the
+// same.
+bool ForestRenderer::ModelResHandle::loadModel() {
+    if (mState == 3)
+        return true;
+
+    mState = 2;
+
+    res::LoadRequest request;
+    request.mRequester = "gfx::ForestRenderer";
+    request._22 = true;
+
+    if (sSuppressForestRenderer && !sAllowForestModelLoad) {
+        mState = 5;
+        return false;
+    }
+
+    sead::FormatFixedSafeString<256> path("Model/%s.bfres", mName);
+    if (!mHandle.load(path, &request) && !mHandle.load(path, &request)) {
+        mState = 5;
+        return false;
+    }
+
+    if ((mType == 0x15 || mType == 0x16) && !mEffectModel) {
+        if (eft::System* system = eft::System::instance()) {
+            auto* layout = reinterpret_cast<eft::VfxSystemLayout*>(
+                gsys::ParticleMgr::instance()->getNnVfxSystem());
+            mEffectModel = system->getEffectModelMgr().entry(
+                layout->mEffectModelHeap, nullptr,
+                static_cast<res::ModelResource*>(mHandle.getResourceUnchecked()), mName);
+        }
+    }
+
+    mState = 3;
+    return true;
+}
+
+// NON_MATCHING: register allocation, instruction scheduling and the placement of the stack frame
+// differ; the sequence of operations is the same.
+void ForestRenderer::releaseResource(bool immediate) {
+    while (mTaskFlags.mCancelled & 1)
+        sead::Thread::sleep(sead::TickSpan::makeFromMilliSeconds(1));
+
+    mModelPair.mModels[0].mTextures.finalize();
+    if (mModelPair.mModels[0].mModel)
+        mModelPair.mModels[0].mModel->clear();
+    mModelPair.mModels[0].mBound = 1;
+
+    mModelPair.mModels[1].mTextures.finalize();
+    if (mModelPair.mModels[1].mModel)
+        mModelPair.mModels[1].mModel->clear();
+    mModelPair.mModels[1].mBound = 1;
+
+    for (s32 i = 0; i < mItemArray.mCount; ++i) {
+        Item& item = mItemArray.mItems[i];
+        item.mState = 4;
+        delete item.mUnit;
+        item.mUnit = nullptr;
+        item._48 = -1;
+        item._4c = -1;
+        item._50 = 0;
+        item._40 = 0;
+        item._2c = 0;
+        item.mVisible = 0;
+        item.mState = 1;
+    }
+
+    for (s32 i = 0; i < mInstanceArray.mCount; ++i) {
+        Instance& instance = mInstanceArray.mInstances[i];
+        for (s32 j = 0; j < instance.mNumUnits; ++j)
+            instance.mUnits[j].release(instance.mVertices, mDrawObjMgr, true);
+
+        for (s32 k = 0; k < 9; ++k) {
+            instance.mAttribs[k].mValue = 0xffff;
+            instance.mAttribs[k].mFlags = 0xff;
+        }
+    }
+
+    for (s32 i = 0; i < mResHandles.size(); ++i) {
+        ModelResHandle& handle = mResHandles[i];
+        if (handle.mState == 1)
+            continue;
+
+        handle.mState = 4;
+        if (handle.mEffectModel) {
+            if (eft::System* system = eft::System::instance()) {
+                system->getEffectModelMgr().requestDeleteModel(nullptr, handle.mEffectModel);
+                system->getEffectModelMgr().release(nullptr, handle.mEffectModel);
+                handle.mEffectModel = nullptr;
+            }
+        }
+
+        if (immediate)
+            handle.mHandle.resetUnitFlag20000IfSuccess();
+        handle.mHandle.requestUnload2();
+        handle.mState = 1;
+    }
+
+    mState = 6;
+}
+
+// NON_MATCHING: register allocation and the layout of the stack frame differ; the same checks and
+// buffer swap are performed in the same order.
+void ForestRenderer::requestDraw() {
+    if (tera::Terrain* terrain = tera::Terrain::instance()) {
+        if (tera::Tera* tera = terrain->getTera()) {
+            if (tera->getFlags() & 0x20)
+                return;
+        }
+    }
+
+    if (!StageInfo::sIsFinalTrial && !StageInfo::sIsNotDebugStageAndNotDungeon)
+        return;
+
+    if (mState < 5)
+        return;
+
+    if (_220 == 0)
+        return;
+
+    if (mState == 6 && (mFlags & 1) && _60 > 3)
+        return;
+
+    mFlags |= 8;
+
+    if (mState == 0x10 || mState == 0xa) {
+        mModelPair.mCount = 1 - mModelPair.mCount;
+
+        const s32 num_items = mItemArray.mCount;
+        for (s32 i = 0; i < num_items; ++i) {
+            Item& item = mItemArray.mItems[i];
+            if (item.mState != 3)
+                continue;
+
+            gsys::ModelUnitDrawArray* draw_array = item.mUnit->getDrawArray();
+            draw_array->mDrawData = item.mArray.data() + (item._28 << 10);
+            draw_array->mNumDrawUnits = item._2c;
+            draw_array->setSize(item._2c);
+
+            item._30 = item._2c;
+            item._2c = 0;
+            item._28 = 1 - item._28;
+        }
+
+        ++mState;
+    }
+
+    if ((mFlags & (1 << 10)) || (mFlags & 1) || sSuppressForestDraw)
+        return;
+
+    const s32 index = 1 - mModelPair.mCount;
+    const s32 clamped = u32(index) < 2 ? index : 0;
+    ModelBinding& binding = mModelPair.mModels[clamped];
+    if (binding.mBound == 2)
+        binding.mModel->requestDraw();
+}
 
 ForestRenderer::ForestRenderer()
     : mPostRunCallback{&mTaskFlags, &TaskFlags::invoked1},
@@ -16,19 +299,15 @@ ForestRenderer::~ForestRenderer() {
     mItemArray.release();
 
     // Release the instances before freeing the array they are stored in.
-    Instance* const instances = mInstances;
-    const s32 num_instances = mInstanceCount;
-    for (s32 i = 0; i < num_instances; ++i)
-        instances[i].release();
-    delete[] mInstances;
-    mInstances = nullptr;
-    mInstanceCount = 0;
+    for (s32 i = 0; i < mInstanceArray.mCount; ++i)
+        mInstanceArray.mInstances[i].release();
+    delete[] mInstanceArray.mInstances;
+    mInstanceArray.mInstances = nullptr;
+    mInstanceArray.mCount = 0;
 
     mDrawObjMgr.release();
 
-    delete[] mResHandles;
-    mResHandles = nullptr;
-    mResHandleCount = 0;
+    mResHandles.freeBuffer();
 
     if (mWorkHeap) {
         mWorkHeap->destroy();
@@ -37,11 +316,7 @@ ForestRenderer::~ForestRenderer() {
 }
 
 void ForestRenderer::Instance::release() {
-    if (mVertexData) {
-        delete[] static_cast<u8*>(mVertexData);
-        mVertexData = nullptr;
-        mNumVertices = 0;
-    }
+    mVertices.freeBuffer();
 
     mHeap = nullptr;
 
