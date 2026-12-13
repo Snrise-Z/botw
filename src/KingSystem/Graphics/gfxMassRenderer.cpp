@@ -1,6 +1,7 @@
 #include "KingSystem/Graphics/gfxMassRenderer.h"
 
 #include <gsys/gsysModel.h>
+#include <gsys/gsysModelRenderData.h>
 #include <gsys/gsysModelScene.h>
 #include <gsys/gsysModelUnit.h>
 #include "KingSystem/ActorSystem/actDebug.h"
@@ -163,7 +164,7 @@ void MassRenderer::setup(const sead::PtrArray<map::Object>& objects,
     for (s32 i = 0; i < current_model->getUnits().size(); ++i) {
         gsys::ModelInfo* info = mSlots[current].mModel->getUnits().unsafeAt(i);
         gsys::ModelUnit* unit = info->mModelUnit;
-        const u32 id = unit->getDrawObjectIndex();
+        const u32 id = static_cast<u32>(unit->getRenderData()->_20);
         const u32 idx = id & 0x7fffffff;
 
         DrawData* data = idx < static_cast<u32>(mSlots[current].mData.size()) ?
