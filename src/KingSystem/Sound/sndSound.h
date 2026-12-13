@@ -54,6 +54,7 @@ enum class AudioChannelType {
 struct SoundMgr {
     SEAD_SINGLETON_DISPOSER(SoundMgr)
 
+    SoundMgr() = default;
     virtual ~SoundMgr();
 
 public:
