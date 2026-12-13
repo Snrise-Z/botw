@@ -17,48 +17,50 @@
 namespace ksys::phys {
 
 // NON_MATCHING: in the SystemGroupHandler setup the compiler keeps each handler pointer live in a
-// register across the actor-name/profile calls instead of reloading it from _178, so a few loads
-// differ in register and position; the rest of the constructor is identical (size 788).
+// register across the actor-name/profile calls instead of reloading it from mSystemGroupHandlers,
+// so a few loads differ in register and position; the rest of the constructor is identical (788).
 InstanceSet::InstanceSet(const sead::SafeString& actor_name, const sead::SafeString& actor_profile,
                          const ParamSet& param_set)
     : mName(actor_name), mParamSet(&param_set) {
-    mFlags.change(Flag::_200, actor_profile == "MapConstActive");
-    mFlags.change(Flag::_100, actor_profile == "MapConstPassive");
-    mFlags.change(Flag::_80, mFlags.isAnyOn({Flag::_100, Flag::_200}));
-    mFlags.change(Flag::_400, actor_name.findIndex("Viewer_ConstPassive") != -1);
+    mFlags.change(Flag::MapConstActive, actor_profile == "MapConstActive");
+    mFlags.change(Flag::MapConstPassive, actor_profile == "MapConstPassive");
+    mFlags.change(Flag::MapConst, mFlags.isAnyOn({Flag::MapConstPassive, Flag::MapConstActive}));
+    mFlags.change(Flag::ViewerConstPassive, actor_name.findIndex("Viewer_ConstPassive") != -1);
 
     bool create_handlers = false;
     if (*mParamSet->use_system_group_handler) {
         if (*mParamSet->use_rigid_body_set_num > 0 || *mParamSet->use_character_controller)
-            create_handlers = mFlags.isOff(Flag::_80);
+            create_handlers = mFlags.isOff(Flag::MapConst);
         else
-            create_handlers = mFlags.isOff(Flag::_80) && *mParamSet->use_ragdoll;
+            create_handlers = mFlags.isOff(Flag::MapConst) && *mParamSet->use_ragdoll;
     }
 
     if (create_handlers) {
-        _178[0] = System::instance()->addSystemGroupHandler(ContactLayerType::Entity);
-        _178[1] = System::instance()->addSystemGroupHandler(ContactLayerType::Sensor);
-        for (auto* handler : _178)
+        mSystemGroupHandlers[0] =
+            System::instance()->addSystemGroupHandler(ContactLayerType::Entity);
+        mSystemGroupHandlers[1] =
+            System::instance()->addSystemGroupHandler(ContactLayerType::Sensor);
+        for (auto* handler : mSystemGroupHandlers)
             handler->setActorName(actor_name.cstr());
-        for (auto* handler : _178)
+        for (auto* handler : mSystemGroupHandlers)
             handler->setActorProfile(actor_profile.cstr());
     } else {
-        _178[0] = nullptr;
-        _178[1] = nullptr;
+        mSystemGroupHandlers[0] = nullptr;
+        mSystemGroupHandlers[1] = nullptr;
     }
 
-    _188[0] = _178[0];
-    _188[1] = _178[1];
+    mAssignedSystemGroupHandlers[0] = mSystemGroupHandlers[0];
+    mAssignedSystemGroupHandlers[1] = mSystemGroupHandlers[1];
 }
 
 InstanceSet::~InstanceSet() {
     util::PrintDebug("~InstanceSet");
 }
 
-void InstanceSet::setFlag2() {
-    mFlags.set(Flag::_2);
+void InstanceSet::setMtxDirty() {
+    mFlags.set(Flag::MtxDirty);
     if (mClothSet != nullptr) {
-        mFlags.set(Flag::_2);
+        mFlags.set(Flag::MtxDirty);
         mFlags.set(Flag::DisableDraw);
     }
 }
@@ -182,12 +184,14 @@ void InstanceSet::sub_7100FBB00C(phys::RigidBody* body, phys::RigidBodyParam* pa
     phys::RigidBodyInstanceParam instance_params;
     param->makeInstanceParam(&instance_params);
     if (instance_params.contact_layer == phys::ContactLayer::SensorCustomReceiver) {
-        body->setSensorCustomReceiver(instance_params.receiver_mask, _188[body->isSensor()]);
+        body->setSensorCustomReceiver(instance_params.receiver_mask,
+                                      mAssignedSystemGroupHandlers[body->isSensor()]);
     } else if (instance_params.groundhit_mask) {
         body->setGroundHitMask(instance_params.contact_layer, instance_params.groundhit_mask);
     } else {
-        body->setContactLayerAndGroundHitAndHandler(
-            instance_params.contact_layer, instance_params.groundhit, _188[body->isSensor()]);
+        body->setContactLayerAndGroundHitAndHandler(instance_params.contact_layer,
+                                                    instance_params.groundhit,
+                                                    mAssignedSystemGroupHandlers[body->isSensor()]);
     }
     body->enableGroundCollision(instance_params.no_hit_ground == 0);
     body->enableWaterCollision(instance_params.no_hit_water == 0);
@@ -283,17 +287,17 @@ s32 InstanceSet::findCollisionInfo(const sead::SafeString& name) const {
 }
 
 void InstanceSet::sub_7100FBD284(const sead::Matrix34f& mtx) {
-    if (mFlags.isOff(Flag::_1))
+    if (mFlags.isOff(Flag::Active))
         return;
 
-    if (mFlags.isOn(Flag::_80000000)) {
+    if (mFlags.isOn(Flag::ResetTransform)) {
         sub_7100FBC890(mtx, true, false);
     } else {
-        mFlags.reset(Flag::_8);
-        if (mFlags.isOn(Flag::_2))
+        mFlags.reset(Flag::MtxApplied);
+        if (mFlags.isOn(Flag::MtxDirty))
             setMtxAndScale(mtx, false, false, mScale);
     }
-    mFlags.reset(Flag::_80000000);
+    mFlags.reset(Flag::ResetTransform);
 
     if (mRagdollInstance == nullptr)
         return;
