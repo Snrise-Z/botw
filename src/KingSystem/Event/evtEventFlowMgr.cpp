@@ -147,14 +147,14 @@ void EventFlowMgr::unload(EventFlow* flow) {
 }
 
 EventFlow* EventFlowMgr::acquireEventFlow(const sead::SafeString& event_name,
-                                          const sead::SafeString& entry_point) {
+                                          const sead::SafeString& entry_point_name) {
     mIsUpdating = true;
 
     for (s32 i = 0; i < mEventFlows.size(); ++i) {
         EventFlow& flow = mEventFlows[i];
         const u32 state = flow.mState;
         if (state == 3 || state == 4) {
-            if (flow.mName == event_name && flow.mEntryPointName == entry_point) {
+            if (flow.mName == event_name && flow.mEntryPointName == entry_point_name) {
                 mIsUpdating = false;
                 if (flow.mState != 3)
                     return nullptr;
