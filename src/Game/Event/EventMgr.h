@@ -67,13 +67,13 @@ public:
 
 private:
     int handleMessage(const ksys::Message& message) override;
-    void handleAck(const ksys::MessageAck& ack) override;
 
-    u16 _30 = 0;                                                                           // 0x30
-    bool mEventNestingControlState = false;                                                // 0x32
-    s32 mEnableControllerEventCount = 0;                                                   // 0x34
-    s32 mDisableControllerEventCount = 0;                                                  // 0x38
-    bool mRequestEnableState[9] = {true, true, true, true, true, true, true, true, true};  // 0x3c
+    u16 _30 = 0;                             // 0x30
+    bool mEventNestingControlState = false;  // 0x32
+    s32 mEnableControllerEventCount = 0;     // 0x34
+    s32 mDisableControllerEventCount = 0;    // 0x38
+    bool mControllerRequestDisableState[9] = {true, true, true, true, true,
+                                              true, true, true, true};  // 0x3c
     bool mControllerEnabledState[9] = {true, true, true, true, true,
                                        true, true, true, true};  // 0x45
     s32 mNestingLevel = 0;                                       // 0x50
@@ -84,7 +84,7 @@ private:
     u32 _138 = 0;                                                // 0x138
     u32 _13c = 0;                                                // 0x13c
     u32 mEventResourceLoading = 0;                               // 0x140
-    u32 _144 = 0;                                                // 0x144
+    u16 _144 = 0;                                                // 0x144
 };
 KSYS_CHECK_SIZE_NX150(EventMgr, 0x148);
 

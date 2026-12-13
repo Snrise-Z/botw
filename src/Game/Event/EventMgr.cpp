@@ -35,16 +35,14 @@ __attribute__((noinline)) void updateMenuStateAndCameraMode() {
 
 }  // namespace
 
-// NON_MATCHING: the compiler schedules the singleton disposer store after the vtable setup
-// instead of before it and emits one extra unused slot in the primary vtable; the sequence is
-// otherwise equivalent.
+// NON_MATCHING: the compiler schedules the singleton disposer store after the primary vtable load
+// instead of before it; the instruction sequence is otherwise identical.
 SEAD_SINGLETON_DISPOSER_IMPL(EventMgr)
 
 EventMgr::EventMgr() : mTransceiver(*this) {}
 
-// NON_MATCHING: the compiler emits one extra unused slot in the primary vtable; the destructor
-// sequence itself is equivalent.
-EventMgr::~EventMgr() = default;
+// EventMgr::~EventMgr() is defined in gameSpeakerInfo.cpp so that the compiler can inline
+// SpeakerInfo's destructor, matching the original.
 
 // NON_MATCHING: the compiler schedules the transceiver store and the debug board registration
 // temporary differently; the sequence is equivalent.
@@ -90,10 +88,10 @@ void EventMgr::applyEventNestingControlState() {
             requester->setRequestState(1, true);
     } else {
         if (auto* requester = uking::ControllerEnableRequester::instance()) {
-            if (mRequestEnableState[index])
-                requester->setRequestState(1, true);
-            else
+            if (mControllerRequestDisableState[index])
                 requester->setRequestState(1, false);
+            else
+                requester->setRequestState(1, true);
         }
     }
 
