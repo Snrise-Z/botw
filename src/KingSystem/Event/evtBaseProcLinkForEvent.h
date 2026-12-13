@@ -30,7 +30,7 @@ public:
 
     void reset();
 
-protected:
+private:
     bool mIsValid;               // 0x08
     act::BaseProcLink mLink;     // 0x10
     Metadata mMetadata;          // 0x20
@@ -40,6 +40,8 @@ protected:
     u8 _188;                     // 0x188
     sead::Matrix34f mTransform;  // 0x18c
     u8 _1bc;                     // 0x1bc
+
+    friend class ResidentEvent;
 };
 KSYS_CHECK_SIZE_NX150(BaseProcLinkForEvent, 0x1c0);
 

@@ -11,10 +11,10 @@ class Actor;
 class EventFlow;
 
 /// An event that is loaded while the game is running.
-class ResidentEvent : public BaseProcLinkForEvent {
+class ResidentEvent {
 public:
     ResidentEvent();
-    virtual ~ResidentEvent();
+    ~ResidentEvent();
 
     /// Sets up the event from its flow name and entry point, then loads it.
     void initWithName(act::Actor* actor, const sead::SafeString& name,
@@ -28,8 +28,9 @@ public:
     void unloadEvent();
 
 private:
-    EventFlow* mFlow;    // 0x1c0
-    act::Actor* mActor;  // 0x1c8
+    BaseProcLinkForEvent mBase;  // 0x00
+    EventFlow* mFlow;            // 0x1c0
+    act::Actor* mActor;          // 0x1c8
 };
 KSYS_CHECK_SIZE_NX150(ResidentEvent, 0x1d0);
 
