@@ -8,6 +8,7 @@ add_library(gsys OBJECT
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGPUStressChecker.h
   include/gsys/gsysINamedObj.h
+  include/gsys/gsysLightProbeMgr.h
   include/gsys/gsysLightResMgr.h
   include/gsys/gsysLightRigObj.h
   include/gsys/gsysMaskedProjLight.h
@@ -58,11 +59,11 @@ add_library(gsys OBJECT
   include/nn/g3d/ResModelData.h
   include/nn/g3d/ResShaderArchive.h
   include/nn/g3d/ResSkeletalAnimData.h
-
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysEffectModelDrawMgr.cpp
   src/gsys/gsysEffectModelDrawUnit.cpp
   src/gsys/gsysGPUStressAnalyzer.cpp
+  src/gsys/gsysLightProbeMgr.cpp
   src/gsys/gsysLightResMgr.cpp
   src/gsys/gsysMemAllocator.cpp
   src/gsys/gsysMemBuffer.cpp
