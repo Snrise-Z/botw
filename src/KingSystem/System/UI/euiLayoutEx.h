@@ -15,6 +15,7 @@ class LayoutEx : public nn::ui2d::Layout {
 public:
     Animator* createAnimatorAuto(const char* name, bool make_active);
     Animator* tryCreateAnimatorAuto(const char* name, bool make_active);
+    LayoutEx* findPartsLayout(const char* name);
     void startAnimCloseImpl_(bool child_also, bool force);
     bool isAnimCloseEnd(bool child_also) const;
     bool setMessageStringForEachId(const char* id, const MessageString& message, bool recurse,

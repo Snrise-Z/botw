@@ -206,6 +206,7 @@ target_sources(uking PRIVATE
     aiRootAi.h
     behaviorDummyBehavior.cpp
     behaviorDummyBehavior.h
+  behaviorShowConstStringBoard.h
     queryCheckEventCancel.cpp
     queryCheckEventCancel.h
     queryCheckJustBeforeEventCancel.cpp
