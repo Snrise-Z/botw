@@ -27,6 +27,9 @@ public:
 
     void freeBuffer();
 
+    /// Returns the index of the reaction with the given name in mBuffer, or -1 if there is none.
+    s32 getIndex(const sead::SafeString& name) const;
+
     /// Reactions are stored as one bit per reaction type, in the order they are parsed:
     /// Damage, Effect, Vibrate, SoundEffect, EquipDamage, InvincibleDodge.
     struct Reaction {

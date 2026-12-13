@@ -20,6 +20,7 @@ namespace ksys::map {
 class Object;
 class PlacementTree;
 class PlacementActors;
+class PlacementMapMgr;
 
 class PlacementMgr {
     SEAD_SINGLETON_DISPOSER(PlacementMgr)
@@ -118,9 +119,10 @@ public:
 
     void* mVillagerManager;
 
-    u32 mNumStaticObjs;
-    u32 mActorDataMapSize;
-    u8 TEMP2[0x70];
+    PlacementMapMgr* mPlacementMapMgr;  // 0x200
+    u8 _208[0x24];                      // 0x208
+    s32 mNumStaticObjs;                 // 0x22c
+    u8 _230[0x48];                      // 0x230
 
     u32 _278;
     sead::Vector3f _27c;
