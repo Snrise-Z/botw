@@ -2,8 +2,6 @@
 
 namespace uking::action {
 
-DemoVoiceTrigger::DemoVoiceTrigger(const InitArg& arg) : ksys::act::ai::Action(arg) {}
-
 DemoVoiceTrigger::~DemoVoiceTrigger() = default;
 
 bool DemoVoiceTrigger::init_(sead::Heap* heap) {
