@@ -5,6 +5,10 @@
 
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class Heap;
+}
+
 namespace uking {
 
 class InputReplayRecorderMgrMaybe {
@@ -13,6 +17,8 @@ class InputReplayRecorderMgrMaybe {
 public:
     InputReplayRecorderMgrMaybe() { mDevices.initOffset(0x470); }
     virtual ~InputReplayRecorderMgrMaybe();
+
+    void initStubbed(sead::Heap* heap);
 
 private:
     // Intrusive list of input devices; the element type is not decompiled yet.
