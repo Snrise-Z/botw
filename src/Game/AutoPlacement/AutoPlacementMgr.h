@@ -87,6 +87,9 @@ public:
 
     bool init(sead::Heap* heap);
 
+    /// The player position the manager last placed actors around.
+    const sead::Vector3f& getPrevCell() const { return mPrevCell; }
+
 private:
     /// An auto placement that is only used while a nearby actor is being loaded.
     struct NearbyPlacement {
@@ -118,8 +121,8 @@ private:
     /* 0x05b058 */ sead::SafeArray<ksys::act::BaseProcHandle, 8> mHandles;
     /* 0x05b0d8 */ sead::CriticalSection mCS;
     /* 0x05b118 */ NearbyPlacement mNearbyPlacements[32];
-    /* 0x171e18 */ sead::Vector3i mCell;
-    /* 0x171e24 */ sead::Vector3i mPrevCell;
+    /* 0x171e18 */ sead::Vector3f mCell;
+    /* 0x171e24 */ sead::Vector3f mPrevCell;
     /* 0x171e30 */ AutoPlacement* mCurrentPlacement{};
     /* 0x171e38 */ HeldActor* mHeldActor{};
     /* 0x171e40 */ u16 mHeldActorGroupIdx{};

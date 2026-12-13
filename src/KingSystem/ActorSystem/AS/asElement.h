@@ -29,7 +29,8 @@ public:
         act::Actor* actor;  // 0x18
     };
 
-    virtual ~Element();
+    Element();
+    virtual ~Element() = default;
 
     virtual f32 m4();
     virtual void m5();
@@ -37,7 +38,7 @@ public:
     virtual bool m7();
     virtual bool m8(const InitArg& arg);
     virtual bool m9(const InitArg& arg, res::ASResource* resource, f32 value);
-    virtual void m10(const InitArg& arg, res::ASResource* resource, f32 value) = 0;
+    virtual bool m10(const InitArg& arg, res::ASResource* resource, f32 value) = 0;
     virtual void m11(const InitArg& arg, res::ASResource* resource, f32 value);
     virtual void m12(const InitArg& arg, res::ASResource* resource, f32 value);
     virtual void m13(const InitArg& arg, res::ASResource* resource, f32 value);
