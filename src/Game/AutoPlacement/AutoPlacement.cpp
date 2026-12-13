@@ -1,4 +1,5 @@
 #include "Game/AutoPlacement/AutoPlacement.h"
+#include <math/seadMathCalcCommon.h>
 #include "Game/AutoPlacement/AutoPlacementFlowMgr.h"
 #include "Game/AutoPlacement/AutoPlacementMgr.h"
 #include "KingSystem/ActorSystem/actActor.h"
@@ -255,6 +256,86 @@ void AutoPlacement::stepAllRaycasts() {
     mThing1.stepRaycast();
     mThing2.stepRaycast();
     mThing3.stepRaycast();
+}
+
+// NON_MATCHING: instruction scheduling and tail merging of the shared state update differ
+bool PlacementThing::stepGroundAndWaterRay() {
+    auto lock = sead::makeScopedLock(mCS);
+
+    if (AutoPlacementMgr::instance()->auto9() || mRaycast == nullptr ||
+        mState != State::RaycastDone) {
+        _8880 = _8944;
+        return true;
+    }
+
+    if (!mRaycast->isCasted())
+        return false;
+
+    if (_8944) {
+        if (mRaycast->hasHit()) {
+            _8880 = 1;
+            mState = State::PlacementDone;
+            return true;
+        }
+
+        if (++_8945 == 8) {
+            mState = State::PlacementDone;
+            return true;
+        }
+
+        const u32 angle = (0xffffffffu / 8) * _8945;
+        f32 sin;
+        f32 cos;
+        sead::Mathf::sinCosIdx(&sin, &cos, angle);
+        sin *= 30.0f;
+        cos *= 30.0f;
+
+        mRaycast->reset();
+        sead::Vector3f start{mVec1.x + sin, mVec1.y + 4.0f, mVec1.z + cos};
+        sead::Vector3f end{mVec1.x - sin, mVec1.y - 4.0f, mVec1.z - cos};
+        mRaycast->setStartAndEnd(start, end);
+        mState = State::LayersDone;
+        return false;
+    }
+
+    if (mRaycast->hasHit() && !mHitTree) {
+        if (mRaycast->isLayerEnabled(ksys::phys::ContactLayer::EntityWater)) {
+            sead::Vector3f hit;
+            mRaycast->getHitPosition(&hit);
+            mMask2 = mRaycast->getMaterialMask();
+            mWaterQuery = hit.y - mQueryVec.y;
+            mState = State::PlacementDone;
+            return true;
+        }
+
+        if (mHitAirWallHorse && mRaycast->getGroundHit() == ksys::phys::GroundHit::Animal) {
+            sead::Vector3f hit;
+            mRaycast->getHitPosition(&hit);
+            sead::Vector3f end = mRaycast->getEnd();
+            mRaycast->reset();
+            mRaycast->setStartAndEnd(hit, end);
+            mRaycast->setGroundHit(ksys::phys::GroundHit::HitAll);
+            mState = State::LayersDone;
+            return false;
+        }
+
+        _8880 = 1;
+        mRaycast->getHitPosition(&mQueryVec);
+        mRaycast->getHitNormal(&mHitNormal);
+        mMask1 = mRaycast->getMaterialMask();
+        mRaycast->reset();
+        mRaycast->enableLayer(ksys::phys::ContactLayer::EntityWater);
+
+        sead::Vector3f start{mQueryVec.x, 1000.0f, mQueryVec.z};
+        mRaycast->setStartAndEnd(start, mQueryVec);
+        mState = State::LayersDone;
+        return false;
+    }
+
+    if (_8880 == 0)
+        mQueryVec = mRaycast->getStart();
+    mState = State::PlacementDone;
+    return true;
 }
 
 void PlacementThing::stepRaycast() {
