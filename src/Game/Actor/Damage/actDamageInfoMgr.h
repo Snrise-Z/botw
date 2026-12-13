@@ -30,6 +30,9 @@ public:
     const sead::Buffer<DamageReactionTable::Reaction>& getDamagesArray() const {
         return mReactionTable.mBuffer;
     }
+
+    DamageReactionTable& getReactionTable() { return mReactionTable; }
+    const DamageReactionTable& getReactionTable() const { return mReactionTable; }
     f32 getMasterSwordSearchEvilDist() const { return mMasterSwordSearchEvilDist; }
     bool isMasterSwordDetectedEvil() const { return mMasterSwordDetectedEvil; }
     bool isMasterSwordDisableTrueForm() const { return mMasterSwordDisableTrueForm; }

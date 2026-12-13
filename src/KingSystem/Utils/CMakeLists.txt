@@ -90,4 +90,5 @@ target_sources(uking PRIVATE
   seadDebugMenuSkinBase.h
   seadDebugMenuSkinDefault.h
   seadRendering.h
+  seadVectorUtil.h
 )
