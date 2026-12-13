@@ -24,6 +24,11 @@ protected:
     sead::Vector3f* mTargetPos_d{};
     // aitree_variable at offset 0x30
     float* mTargetSpeed_a{};
+    // 0x38
+    sead::Vector3f mUpVec{sead::Vector3f::ey};
+    // 0x44
+    f32 mPrevTargetSpeed = 0;
 };
+KSYS_CHECK_SIZE_NX150(RemainsFireDroneRailMove, 0x48);
 
 }  // namespace uking::action

@@ -3,6 +3,8 @@ target_sources(uking PRIVATE
     CalcEnvWindIndoorJob.h
     CalcPlacementMgrJob1.cpp
     CalcPlacementMgrJob1.h
+    DebugBoardBroker1TransceiverRef.h
+    DebugBoardTransceiverRef.h
     GameToolBase.cpp
     StatisticsMgr.cpp
     StatisticsMgr.h
@@ -13,20 +15,24 @@ target_sources(uking PRIVATE
     UI/euiAnimatorSet.h
     UI/euiBoxCursorMgr.h
     UI/euiAnimator.h
+    UI/euiAnimButton.h
+    UI/euiButtonBase.h
     UI/euiControlBase.h
     UI/euiDrawInfoEx.h
     UI/euiLayoutEx.h
     UI/euiMessageString.h
-    UI/euiScreen.h
-    UI/euiScreenMgr.h
     UI/euiTagProcessor.h
     UI/nnFontTagProcessorBase.h
-    UI/UI.cpp
-    UI/UI.h
-    UI/ui2dAnimTransformBasic.h
     UI/ui2dAnimTransform.h
     UI/ui2dDynamicCastMaybe.cpp
     UI/ui2dDynamicCastMaybe.h
+    UI/uiControl.h
+    UI/euiScreen.h
+    UI/euiScreenMgr.h
+    UI/euiUniteButton.h
+    UI/UI.cpp
+    UI/UI.h
+    UI/ui2dAnimTransformBasic.h
     UI/ui2dTexMap.h
     UI/ui2dTextureInfo.h
     UI/LayoutResourceMgr.cpp
@@ -108,7 +114,6 @@ target_sources(uking PRIVATE
     Terminal.h
     Timer.cpp
     Timer.h
-    UI/uiControl.h
     UI/uiFade.h
     UI/uiMessageTipsControl.cpp
     UI/uiMessageTipsControl.h

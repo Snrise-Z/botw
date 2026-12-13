@@ -36,9 +36,9 @@ RemainsElectricWeakPointWait::RemainsElectricWeakPointWait(const InitArg& arg)
 
 RemainsElectricWeakPointWait::~RemainsElectricWeakPointWait() = default;
 
-// NON_MATCHING: the original keeps the weak point name strings in a larger file-local object, so
-// it addresses them through that object's base; this build has them as separate globals and the
-// register allocation differs. The operations are the same.
+// NON_MATCHING: the original keeps the weak point name strings inside a larger file-local data
+// object and reaches them through that object's base, while here they are separate globals, so the
+// addressing form and the register allocation differ. The operations are the same.
 bool RemainsElectricWeakPointWait::init_(sead::Heap* heap) {
     const char* unique_name = mActor->getUniqueName();
     if (unique_name) {
@@ -55,8 +55,10 @@ bool RemainsElectricWeakPointWait::init_(sead::Heap* heap) {
     return true;
 }
 
-// NON_MATCHING: only the stack slots reserved for the nearest-actor-search local, its result and
-// the delegate differ, and the register allocation follows from that; the operations are the same.
+// NON_MATCHING: the lazy initialisation of the DamageManager RTTI object is hoisted ahead of the
+// null check on the damage manager (the original checks for null first), and the
+// nearest-actor-search local, its result and the delegate are given different stack slots; the
+// register allocation follows. The operations are the same.
 void RemainsElectricWeakPointWait::enter_(ksys::act::ai::InlineParamPack* params) {
     if (auto* damage_mgr = sead::DynamicCast<uking::act::DamageManager>(mActor->getDamageMgr()))
         damage_mgr->addDamageCallback(0, &mDamageCallback);
@@ -92,8 +94,10 @@ void RemainsElectricWeakPointWait::leave_() {
 
 void RemainsElectricWeakPointWait::loadParams_() {}
 
-// NON_MATCHING: the stack frame is smaller than the original's because the sound handle
-// temporaries reuse the slots of the nearest-actor-search local; register allocation follows.
+// NON_MATCHING: the sound-handle temporaries and the actor accessor share stack slots here but not
+// in the original, which leaves this frame smaller, the damage check is materialised as an
+// equivalent compare against one with a less-than branch instead of a compare against zero with a
+// less-or-equal branch, and the register allocation follows. The operations are the same.
 void RemainsElectricWeakPointWait::calc_() {
     if (!mProcLink.hasProc()) {
         if (auto* proc_mgr = ksys::act::BaseProcMgr::instance()) {
@@ -114,7 +118,7 @@ void RemainsElectricWeakPointWait::calc_() {
     syncElectricRelicWeakPointLifeWithGameData(this);
 
     if (auto* damage_mgr = mActor->getDamageMgr()) {
-        if (static_cast<s32>(damage_mgr->getDamage()) >= 1) {
+        if (static_cast<s32>(damage_mgr->getDamage()) > 0) {
             s32* life = mActor->getLife();
             if (*life > 0) {
                 ksys::snd::searchAndEmitSLink(mActor, "WeakpointAttack_BL", false);
@@ -126,7 +130,7 @@ void RemainsElectricWeakPointWait::calc_() {
                     ksys::act::ActorLinkConstDataAccess accessor;
                     ksys::act::acquireActor(&mProcLink, &accessor);
                     mMessageTransceiver.sendMessage(*accessor.getMessageTransceiverId(),
-                                                    ksys::MessageType(0x08800000), nullptr, true);
+                                                    ksys::MessageType(0x08000088), nullptr, true);
                 }
             }
         }
