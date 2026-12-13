@@ -192,6 +192,10 @@ public:
 
     void clearFlag(ActorFlag flag);
     bool checkFlag(ActorFlag flag) const;
+
+    const sead::BitFlag32& getSignals() const { return mSignals; }
+    sead::BitFlag32& getSignals() { return mSignals; }
+
     /// Attaches the event that this actor belongs to.
     void setEvent(evt::Event* event, void* arg);
     bool isAlive() const;
@@ -279,6 +283,7 @@ public:
     virtual void m96();
     virtual Chemical* getChemicalStuff();
     virtual ActorWeapons* getWeapons();
+    Chemical* getChemical() const { return mChemical; }
     virtual void getArmors();
     virtual void m100();
     virtual void m101();
