@@ -166,6 +166,14 @@ Actor* Context::getActorByName(const sead::SafeString& name,
     return manager->getActorByName(name, "0");
 }
 
+sead::SafeString Context::getEventName() const {
+    return getCurrentEvent()->getEventName();
+}
+
+sead::SafeString Context::getEntryPointName() const {
+    return getCurrentEvent()->getEntryPointName();
+}
+
 void Context::setNoDeleteCurrentActor(bool no_delete) {
     ActorManager* manager = getCurrentEventUnchecked()->getActorManager();
     if (manager)
