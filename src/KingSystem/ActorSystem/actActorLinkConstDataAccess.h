@@ -109,6 +109,7 @@ public:
     s32 getAttackPower() const;
 
     bool checkLinkTagActivated(bool a, bool b);
+    void triggerLink();
     map::ObjectLinkData* getMapObjectLinkData() const;
     map::Object* getMapObject() const;
 
@@ -131,6 +132,9 @@ public:
 
     bool isFlyingBalloon() const;
     u32 getBalloonHungActorBaseProcID() const;
+
+    /// Notifies `actor` that the accessed proc has been linked to it, if it accepts such a link.
+    void notifyParentActorMaybe(Actor* actor);
 
     bool checkFlag25() const;
 

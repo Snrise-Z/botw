@@ -7,6 +7,7 @@
 #include <resource/seadSZSDecompressor.h>
 #include <thread/seadThread.h>
 #include <time/seadTickSpan.h>
+#include "KingSystem/Resource/resArchiveFileDevice.h"
 #include "KingSystem/Resource/resCache.h"
 #include "KingSystem/Resource/resControlTask.h"
 #include "KingSystem/Resource/resEntryFactory.h"
@@ -678,6 +679,130 @@ void ResourceUnit::retryLoadingResource30Times() {
 
         sead::Thread::sleep(span);
     }
+}
+
+// NON_MATCHING: codegen only: the inlined sead fixed-string helpers (assureTerminationImpl_,
+// calcLength, copyAtWithTerminate and append) are register-allocated and scheduled differently, so
+// the scratch registers and a few guard/length sequences differ; the call sequence, branches and
+// semantics are identical.
+bool ResourceUnit::prepareLoad() {
+    if (returnFalse())
+        stubbedLogFunction();
+
+    const bool flag1 = mFlags.isOn(Flag::_1);
+    const bool flag2 = mFlags.isOn(Flag::_2);
+    const bool flag4 = mFlags.isOn(Flag::_4);
+
+    sead::FixedSafeString<32> ext;
+    sead::FixedSafeString<32> small_ext;
+
+    const s32 dot = mPath.rfindIndex(".");
+    const sead::SafeString ext_str = mPath.getPart(dot + 1);
+    if (ext_str.calcLength() > 31)
+        return false;
+
+    ext.copy(ext_str);
+    small_ext.format("s%s", ext.cstr());
+
+    sead::FixedSafeString<384> base_default;
+    sead::FixedSafeString<384> base1;
+    sead::FixedSafeString<384> base2;
+    base_default.copyAtWithTerminate(-1, mPath, dot + 1);
+    base1.copyAtWithTerminate(-1, mPath, dot + 1);
+    base2.copyAtWithTerminate(-1, mPath, dot + 1);
+
+    sead::FixedSafeString<384> candidate;
+    if (flag1)
+        candidate.copy(base1);
+    else if (flag2)
+        candidate.copy(base2);
+    else
+        candidate.copy(base_default);
+    candidate.append(flag4 ? small_ext : ext);
+
+    mLoadArg.path = candidate;
+
+    sead::FileDevice* device = mLoadArg.device;
+    bool created_archive_device = false;
+    if (!device) {
+        device = ResourceMgrTask::instance()->getArchiveFileDev1();
+        mLoadArg.device = device;
+        created_archive_device = true;
+    }
+
+    if (sead::IsDerivedFrom<sead::ArchiveFileDevice>(device) &&
+        mStatusFlags.isOn(StatusFlag::LoadReqField24IsTrue)) {
+        mLoadArg.load_data_heap = nullptr;
+    }
+
+    if (auto* archive_device = sead::DynamicCast<sead::ArchiveFileDevice>(device)) {
+        if (mArchiveRes)
+            static_cast<ArchiveFileDevice*>(archive_device)->setArchive(mArchiveRes);
+    }
+
+    if (mLoadReqAllocSize != 0) {
+        auto* offset_device = ResourceMgrTask::instance()->getOffsetReadFileDevice();
+        offset_device->setFileDevice(mLoadArg.device);
+        offset_device->setReadOffset(mLoadReqAllocSize);
+        mLoadArg.device = offset_device;
+    }
+
+    if (mLoadReqField68)
+        setResLoadArgAllocSize(mLoadReqField68);
+
+    load();
+
+    if (created_archive_device)
+        mLoadArg.device = nullptr;
+
+    mArchiveRes = nullptr;
+    mArchiveResHandle.requestUnload();
+
+    if (mLoadReqField68)
+        clearResLoadArgAllocSize();
+
+    if (auto* resource = sead::DynamicCast<ksys::res::Resource>(mResource)) {
+        resource->mAllocSize = mLoadReqAllocSize;
+
+        if (!resource->needsParse()) {
+            adjustHeapAndArena();
+            mStatus = Status::_8;
+            mEvent.setSignal();
+        } else if (resource->needsParse()) {
+            if (static_cast<Context*>(mLoadReqField68))
+                resource->setContext(static_cast<Context*>(mLoadReqField68));
+
+            mStatus = Status::_8;
+            mEvent.resetSignal();
+        } else {
+            if (mStatusFlags.isOn(StatusFlag::_80000)) {
+                mRefCount.decrement();
+                mStatusFlags.reset(StatusFlag::_80000);
+                stubbedLogFunction();
+            }
+
+            mStatus = Status::_9;
+            mEvent.setSignal();
+        }
+    } else if (mResource) {
+        adjustHeapAndArena();
+        mStatus = Status::_8;
+        mEvent.setSignal();
+    } else {
+        if (mStatusFlags.isOn(StatusFlag::_80000)) {
+            mRefCount.decrement();
+            mStatusFlags.reset(StatusFlag::_80000);
+            stubbedLogFunction();
+        }
+
+        mStatus = Status::_9;
+        mEvent.setSignal();
+    }
+
+    if (returnFalse())
+        stubbedLogFunction();
+
+    return mStatus == Status::_8;
 }
 
 bool ResourceUnit::destroyResource() {

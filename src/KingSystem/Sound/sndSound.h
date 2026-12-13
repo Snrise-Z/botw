@@ -12,12 +12,17 @@ class Actor;
 }  // namespace act
 }  // namespace ksys
 
+namespace uking {
+class BgmCtrl;
+}
+
 namespace ksys::snd {
 
 class ExpressionSoundCtrl;
 class FxMgr;
 class OcclusionMgr;
 class ResourceManager;
+class SceneSoundCtrl;
 class SoundShieldingAreaMgr;
 
 class SoundResource {
@@ -72,11 +77,17 @@ public:
     // 0x90
     ExpressionSoundCtrl* mExpressionSoundCtrl{};
     // 0x98
-    u8 _98[0x10];
+    SceneSoundCtrl* mSceneSoundCtrl{};
+    // 0xa0
+    u8 _a0[8];
     // 0xa8
     SoundShieldingAreaMgr* mSoundShieldingAreaMgr{};
     // 0xb0
-    u8 _b0[0x1c0];
+    u8 _b0[0x18];
+    // 0xc8
+    uking::BgmCtrl* mBgmCtrl{};
+    // 0xd0
+    u8 _d0[0x1a0];
     // 0x270
     AudioChannelType mAudioChannelType;
 };

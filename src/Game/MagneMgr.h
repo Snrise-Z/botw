@@ -1,0 +1,93 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include <heap/seadDisposer.h>
+#include <math/seadVector.h>
+
+#include "Game/Actor/System/MessageReceiverMagneFollowRatio.h"
+#include "Game/Screen.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace uking {
+
+class MagneMgr {
+    SEAD_SINGLETON_DISPOSER(MagneMgr)
+
+public:
+    MagneMgr();
+    ~MagneMgr();
+
+    class GrabState {
+    public:
+        GrabState();
+
+    private:
+        struct Slot {
+            /* 0x00 */ f32 _0;
+            /* 0x04 */ f32 _4;
+            /* 0x08 */ f32 _8;
+            /* 0x0c */ f32 _c = 0.0f;
+        };
+
+        struct Entry {
+            /* 0x00 */ u64 _0;
+            /* 0x08 */ f32 _8;
+        };
+
+        /* 0x000 */ Slot mSlots[16];
+        /* 0x100 */ MessageReceiverMagneFollowRatio mFollowRatio;
+        /* 0x138 */ Entry mEntries[4];
+        /* 0x178 */ sead::Vector3f mVec1;
+        /* 0x184 */ f32 _184[2];
+        /* 0x18c */ sead::Vector3f mVec2;
+        /* 0x198 */ u8 _198[0x24];
+        /* 0x1bc */ f32 _1bc;
+        /* 0x1c0 */ f32 _1c0;
+    };
+    KSYS_CHECK_SIZE_NX150(GrabState, 0x1c8);
+
+private:
+    /* 0x020 */ u64 _20 = 0;
+    /* 0x028 */ u64 _28 = 0;
+    /* 0x030 */ u64 _30 = 0;
+    /* 0x038 */ u64 _38 = 0;
+    /* 0x040 */ u64 _40 = 0;
+    /* 0x048 */ u64 _48 = 0;
+    /* 0x050 */ u32 _50 = 0;
+    /* 0x058 */ Screen mScreen;
+    /* 0x0a8 */ ksys::act::BaseProcLink mGrabbedActorLink;
+    /* 0x0b8 */ ksys::act::BaseProcLink mGrabbedActorLink2;
+    /* 0x0c8 */ ksys::act::BaseProcLink mMagneForceActorLink;
+    /* 0x0d8 */ u16 _d8 = 0;
+    /* 0x0dc */ f32 _dc = 0.0f;
+    /* 0x0e0 */ f32 _e0 = 0.0f;
+    /* 0x0e4 */ f32 _e4 = 0.0f;
+    /* 0x0e8 */ f32 _e8 = 0.0f;
+    /* 0x0ec */ f32 _ec = 0.0f;
+    /* 0x0f0 */ f32 _f0 = 0.0f;
+    /* 0x0f4 */ f32 _f4 = 0.0f;
+    /* 0x0f8 */ f32 _f8 = 0.0f;
+    /* 0x0fc */ f32 _fc = 0.0f;
+    /* 0x100 */ sead::Vector3f _100 = sead::Vector3f::zero;
+    /* 0x10c */ sead::Vector3f _10c = sead::Vector3f::zero;
+    /* 0x118 */ u64 _118 = 0;
+    /* 0x120 */ f32 _120 = 0.0f;
+    /* 0x124 */ f32 _124 = 0.1f;
+    /* 0x128 */ f32 _128 = 0.7f;
+    /* 0x12c */ f32 _12c = 0.0f;
+    /* 0x130 */ f32 _130 = 20.0f;
+    /* 0x134 */ f32 _134 = 2.0f;
+    /* 0x138 */ u64 _138 = 0;
+    /* 0x140 */ s64 _140 = -1;
+    /* 0x148 */ u32 _148 = 1;
+    /* 0x150 */ GrabState mGrabState;
+    /* 0x318 */ u64 _318 = 0;
+    /* 0x320 */ u64 _320 = 0;
+    /* 0x328 */ u64 _328 = 0;
+    /* 0x330 */ u16 _330 = 0;
+    /* 0x332 */ u8 _332[0x6];
+};
+KSYS_CHECK_SIZE_NX150(MagneMgr, 0x338);
+
+}  // namespace uking

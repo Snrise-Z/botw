@@ -1072,6 +1072,7 @@ target_sources(uking PRIVATE
   aiInWaterKeepSelect.h
   aiInWaterSelect.cpp
   aiInWaterSelect.h
+  aiIsEnemyOrAwarenessSearchTargetFilter.h
   aiIsPlacementAreaEnemy.cpp
   aiIsPlacementAreaEnemy.h
   aiItemAmiiboRoot.cpp
@@ -1298,11 +1299,22 @@ target_sources(uking PRIVATE
   aiMessageReceiveCheckBasic.h
   aiMessageReceiveCheckEveryFrame.cpp
   aiMessageReceiveCheckEveryFrame.h
+  aiMessageReceiver8000045.cpp
   aiMessageReceiver8000045.h
+  aiMessageReceiver8000047.cpp
+  aiMessageReceiver8000047.h
+  aiMessageReceiverAlarmLynel.cpp
+  aiMessageReceiverAlarmLynel.h
+  aiMessageReceiverAttackerNotice.cpp
+  aiMessageReceiverAttackerNotice.h
+  aiMessageReceiverAwarenessNoticeMaybe.cpp
+  aiMessageReceiverAwarenessNoticeMaybe.h
   aiMessageReceiverBallOperateMaybe.h
   aiMessageReceiverBroadCast.h
   aiMessageReceiverHorseRideMoveToFail.h
   aiMessageReceiverHorseRideMoveToFinish.h
+  aiMessageReceiverHorseRideTurnFail.h
+  aiMessageReceiverHorseRideTurnFinish.h
   aiMessageReceiverPullOutTreeReady.h
   aiMessageSenderPullOutTreeRequest.h
   aiMetalObjectBuried.cpp
@@ -2429,8 +2441,13 @@ target_sources(uking PRIVATE
   aiZoraHeroWarp2Player.h
   behaviorCreateEaselBase.cpp
   behaviorCreateEaselBase.h
+  behaviorDisableContactLayer.cpp
+  behaviorDisableContactLayer.h
   behaviorNeckRotateToPlayerAndNPC.cpp
   behaviorNeckRotateToPlayerAndNPC.h
+  behaviorOnChangeXLinkCreate.h
+  behaviorOnChangeXLinkCreateAtTarget.cpp
+  behaviorOnChangeXLinkCreateAtTarget.h
   behaviorOnStateXLinkCreate.cpp
   behaviorOnStateXLinkCreate.h
   behaviorPlayerParasailAltitude.cpp

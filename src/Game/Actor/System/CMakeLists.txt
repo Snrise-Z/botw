@@ -23,6 +23,29 @@ target_sources(uking PRIVATE
     actMessageReceiverGiveUpPosOnNavMesh.cpp
     actMessageReceiverGiveUpPosOnNavMesh.h
     actMessageReceiverLink.h
+    actMessageReceiverWolfLinkTargetEnd.cpp
+    actMessageReceiverWolfLinkTargetEnd.h
+    actMessageReceiverWolfLinkTargetStart.cpp
+    actMessageReceiverWolfLinkTargetStart.h
+    actMessageSenderAttackHadNoEffect.cpp
+    actMessageSenderAttackHadNoEffect.h
+    actMessageSenderBeamStart.cpp
+    actMessageSenderBeamStart.h
+    actMessageSenderBeamStop.cpp
+    actMessageSenderBeamStop.h
+    actMessageSenderBroadCast.cpp
+    actMessageSenderBroadCast.h
+    actMessageSenderCatchWeapon.cpp
+    actMessageSenderCatchWeapon.h
+    actMessageSenderDisableWeakPoint.cpp
+    actMessageSenderDisableWeakPoint.h
+    actPriestBossMetaAIUnit.h
+    actRegistedActorEntry.h
+    actRegistedActorLinks.cpp
+    actRegistedActorLinks.h
+    actRegistedActorSet.cpp
+    actRegistedActorSet.h
+    MessageReceiverMagneFollowRatio.h
     actMessageReceiverNoAvoidDanger.cpp
     actMessageReceiverNoAvoidDanger.h
     actMessageReceiverNoRoamReturn.cpp
@@ -51,29 +74,8 @@ target_sources(uking PRIVATE
     actMessageReceiverUnsetParentActor.h
     actMessageReceiverWeaponHitNoDamage.cpp
     actMessageReceiverWeaponHitNoDamage.h
-    actMessageReceiverWolfLinkTargetEnd.cpp
-    actMessageReceiverWolfLinkTargetEnd.h
-    actMessageReceiverWolfLinkTargetStart.cpp
-    actMessageReceiverWolfLinkTargetStart.h
-    actMessageSenderAttackHadNoEffect.cpp
-    actMessageSenderAttackHadNoEffect.h
-    actMessageSenderBeamStart.cpp
-    actMessageSenderBeamStart.h
-    actMessageSenderBeamStop.cpp
-    actMessageSenderBeamStop.h
-    actMessageSenderBroadCast.cpp
-    actMessageSenderBroadCast.h
-    actMessageSenderCatchWeapon.cpp
-    actMessageSenderCatchWeapon.h
-    actMessageSenderDisableWeakPoint.cpp
-    actMessageSenderDisableWeakPoint.h
     actMotorcycleMgr.cpp
     actMotorcycleMgr.h
-    actRegistedActorEntry.h
-    actRegistedActorLinks.cpp
-    actRegistedActorLinks.h
-    actRegistedActorSet.cpp
-    actRegistedActorSet.h
     actSpinLock.h
     actWolfLinkMgr.cpp
     actWolfLinkMgr.h
