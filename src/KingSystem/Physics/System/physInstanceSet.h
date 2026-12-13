@@ -63,6 +63,7 @@ public:
     const sead::SafeString& getName() const { return mName; }
     const ParamSet* getParamSet() const { return mParamSet; }
     CharacterController* getCharacterController() const { return mCharacterController; }
+    ClothSet* getClothSet() const { return mClothSet; }
 
     void setFlag2();
     void clothVisibleStuff();
