@@ -24,8 +24,9 @@ class Model;
 }  // namespace gsys
 
 namespace uking::act {
+class DropData;
 class Rideable;
-}
+}  // namespace uking::act
 
 namespace ksys {
 
@@ -201,6 +202,8 @@ public:
         return sead::Mathf::sqrt(sead::Mathf::clampMin(mDeleteDistanceSq, 0.0f));
     }
 
+    f32 getDeleteDistanceSq() const { return mDeleteDistanceSq; }
+
     void setDeleteDistance(f32 distance) { mDeleteDistanceSq = sead::Mathf::square(distance); }
 
     phys::CharacterController* getCharacterController();
@@ -339,7 +342,7 @@ public:
     virtual uking::act::Rideable* getRideable();
     virtual void m132();
     virtual void getMotorcyclePriorityStuffMaybe();
-    virtual void getDropData();
+    virtual uking::act::DropData* getDropData();
     virtual void m135();
     virtual LifeRecoverInfo* getLifeRecoverInfo();
     virtual void m137();
@@ -370,6 +373,11 @@ public:
 
     /// Emits the "dead up" signal, drops the actor's life to zero and requests revival.
     void emitDeadUpLifeZeroAndSetRevival();
+
+    /// Returns whether the actor is waiting for its drops to revive.
+    bool isWaitRevivalForDrop() const;
+    /// Sets the flag that marks the actor as waiting for its drops to revive.
+    void setRevivalFlagForDrop(bool set);
 
     void xlinkEventOn(s32 event, bool x, bool y);
 
