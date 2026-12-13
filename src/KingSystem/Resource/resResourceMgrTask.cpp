@@ -892,9 +892,9 @@ Handle::Status ResourceMgrTask::requestLoad(Handle* handle, const sead::SafeStri
             static_cast<sead::ArchiveRes*>(load_req.mPackHandle->getResourceUnchecked());
         if (!pack_res->getFile(new_path) && !pack_res->getFile(load_req.mPath)) {
             if (!load_req.mCanFallBackToNonArchiveLoad) {
-                handle->setStatusForResourceMgr_(Handle::Status::_1);
+                handle->setStatusForResourceMgr_(Handle::Status::LoadFailed);
                 handle->parseResource(static_cast<Context*>(load_req._68));
-                return Handle::Status::_1;
+                return Handle::Status::LoadFailed;
             }
 
             stubbedLogFunction();
@@ -1035,9 +1035,9 @@ Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::S
             static_cast<sead::ArchiveRes*>(load_req.mPackHandle->getResourceUnchecked());
         if (!pack_res->getFile(new_path) && !pack_res->getFile(load_req.mPath)) {
             if (!load_req.mCanFallBackToNonArchiveLoad) {
-                handle->setStatusForResourceMgr_(Handle::Status::_1);
+                handle->setStatusForResourceMgr_(Handle::Status::LoadFailed);
                 handle->parseResource(static_cast<Context*>(load_req._68));
-                return Handle::Status::_1;
+                return Handle::Status::LoadFailed;
             }
 
             stubbedLogFunction();

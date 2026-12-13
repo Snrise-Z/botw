@@ -2,6 +2,6 @@
 
 namespace uking::ui {
 
-PartBase::PartBase(eui::LayoutEx* owner) : Control(owner), _128(0) {}
+PartBase::PartBase(eui::LayoutEx* owner) : Control(owner), mOwnerScreen(nullptr) {}
 
 }  // namespace uking::ui

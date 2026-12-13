@@ -219,7 +219,7 @@ bool Handle::parseResource(Context* context) {
         return true;
     }
 
-    if (mStatus == Status::_1 || mStatus == Status::SizeZero || mStatus == Status::_3 ||
+    if (mStatus == Status::LoadFailed || mStatus == Status::SizeZero || mStatus == Status::_3 ||
         mStatus == Status::_8 || mStatus == Status::ParseFailed ||
         mStatus == Status::BadAllocSize || mStatus == Status::Edited ||
         mStatus == Status::BadHeapSize || mStatus == Status::FileDeviceError ||
@@ -328,7 +328,7 @@ void Handle::updateStatusAndUnload_() {
     if (unit && unit->isStatus9_12_15()) {
         mStatus = [&] {
             if (unit->mStatusFlags.isOn(ResourceUnit::StatusFlag::FailedMaybe))
-                return Status::_1;
+                return Status::LoadFailed;
             if (unit->mStatusFlags.isOn(ResourceUnit::StatusFlag::FileSizeIsZero))
                 return Status::SizeZero;
             if (unit->mStatusFlags.isOn(ResourceUnit::StatusFlag::_400))
@@ -452,7 +452,7 @@ bool Handle::checkLoadStatus() const {
     if (mFlags.isOn(Flag::LoadRequested) && mUnit)
         ok = mUnit->isStatus9_12_15();
 
-    ok |= mStatus == Status::_1 || mStatus == Status::SizeZero || mStatus == Status::_3 ||
+    ok |= mStatus == Status::LoadFailed || mStatus == Status::SizeZero || mStatus == Status::_3 ||
           mStatus == Status::_8 || mStatus == Status::ParseFailed ||
           mStatus == Status::BadAllocSize || mStatus == Status::Edited ||
           mStatus == Status::BadHeapSize || mStatus == Status::FileDeviceError ||

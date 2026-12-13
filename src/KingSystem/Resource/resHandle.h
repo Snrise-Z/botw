@@ -23,7 +23,8 @@ public:
     enum class Status {
         /// "No File" (2)
         NoFile = 0,
-        _1 = 1,
+        /// The resource could not be found or loaded.
+        LoadFailed = 1,
         /// "Size Zero" (8)
         SizeZero = 2,
         _3 = 3,

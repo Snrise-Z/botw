@@ -84,7 +84,7 @@ Handle::Status Cache::loadResource(const ControlTaskData& data) {
         if (data.mResLoadReq.mLoadCompressed) {
             auto it = data.mResLoadReq.mPath.rfindIterator(".");
             if (it.getIndex() == -1)
-                return Handle::Status::_1;
+                return Handle::Status::LoadFailed;
 
             ++it;
             sead::SafeString extension;
