@@ -9,6 +9,8 @@ add_library(gsys OBJECT
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedSpotLight.h
+  include/gsys/gsysMaterialAccessKey.h
+  include/gsys/gsysMaterialAccessKeyEx.h
   include/gsys/gsysMemBuffer.h
   include/gsys/gsysModel.h
   include/gsys/gsysModelAccessKey.h

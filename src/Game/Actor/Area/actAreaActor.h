@@ -8,6 +8,7 @@
 namespace ksys::phys {
 class CollisionInfo;
 class ContactPointInfo;
+class MaterialMask;
 class RigidBody;
 }  // namespace ksys::phys
 
@@ -25,6 +26,8 @@ public:
 
     // Slot 64: overrides the base virtual that actActor.h currently calls Actor::initMaybe.
     void initMaybe() override;
+
+    void preDelete2_(const PreDeleteArg& arg) override;
 
     /// Returns the rigid body that is used for the area's collision.
     ksys::phys::RigidBody* getColBody();
@@ -48,6 +51,12 @@ public:
     getContactPointInfoMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 protected:
+    /// Applies the material mask through the registered mask delegate.
+    void applyMaterialMask(ksys::phys::MaterialMask& mask);
+
+    /// Marks the collision as not set up yet so that it will be rebuilt on the next calc tick.
+    void resetCollisionSetUp();
+
     /* 0x840 */ ksys::phys::RigidBody* mRigidBody = nullptr;
     /* 0x848 */ ksys::phys::CollisionInfo* mCollisionInfo = nullptr;
     /* 0x850 */ ksys::phys::ContactPointInfo* mContactPointInfo = nullptr;
@@ -57,7 +66,7 @@ protected:
     /* 0x880 */ void* _880 = nullptr;
     /* 0x888 */ u8 _888 = 0x05;
     /* 0x889 */ u8 _889 = 0x04;
-    /* 0x88a */ u8 _88a = 0x02;
+    /* 0x88a */ u8 mCollisionSetUp = 0x02;
     /* 0x88b */ u8 _88b = 0x00;
     /// Set once the sensor receiver and contact layers have been configured.
     /* 0x88c */ u8 mContactLayersEnabled = 0;

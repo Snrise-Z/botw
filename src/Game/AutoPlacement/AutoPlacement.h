@@ -67,6 +67,7 @@ public:
         : mDelegate{this, &PlacementThing::sub_7100650C28}, _8944(set) {}
 
     bool invoke();
+    bool stepGroundAndWaterRay();
     void stepRaycast();
     void sub_7100650C28(ksys::phys::RigidBody*);
     const char* getCurrentGroundMat() const;
@@ -78,10 +79,11 @@ private:
     ksys::phys::RayCastForRequest* mRaycast{};
     u8 _8880{};
     u8 mUnderwater{};
+    u8 mHitTree{};
+    u8 mHitAirWallHorse{};
     sead::Vector3f mVec1{};
     sead::Vector3f mQueryVec{};
-    u32 _889c{};
-    f32 _88a0 = 1.0f;
+    sead::Vector3f mHitNormal{0.0f, 1.0f, 0.0f};
     ksys::phys::MaterialMask mMask1;
     ksys::phys::MaterialMask mMask2;
     f32 mWaterQuery = -1.0f;
@@ -89,7 +91,7 @@ private:
     sead::CriticalSection mCS{};
     State mState;
     u8 _8944{};
-    u8 _8945{};
+    s8 _8945{};
 };
 
 struct ActorSpawnInfo {

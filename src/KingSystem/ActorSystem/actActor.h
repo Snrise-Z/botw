@@ -53,6 +53,7 @@ namespace phys {
 class StaticCompoundRigidBodyGroup;
 class InstanceSet;
 class Reaction;
+class RagdollInstance;
 class RigidBody;
 class CharacterController;
 class NavMeshCharacter;
@@ -192,6 +193,7 @@ public:
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
+    phys::RagdollInstance* getPhysicsField70() const;
 
     /// Adds the bone handle to this actor's list of bound bone handles.
     void boneHandleStuff(BoneHandleBase* handle, bool is_dynamic);
