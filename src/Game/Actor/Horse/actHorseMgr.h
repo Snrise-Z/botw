@@ -5,6 +5,7 @@
 #include <heap/seadDisposer.h>
 #include <math/seadMatrix.h>
 #include <prim/seadBitFlag.h>
+#include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 #include "Game/Actor/Horse/actHorseCallState.h"
 #include "Game/Actor/Horse/actHorseEntry.h"
@@ -24,6 +25,9 @@ class InfoData;
 }
 
 namespace uking::act {
+
+class HorseBase;
+class Rideable;
 
 /// Manages the horses that the player has registered.
 class HorseMgr {
@@ -66,13 +70,22 @@ public:
     /// The horse the player is currently riding.
     ksys::act::BaseProcLink& getRiddenHorseLink() { return mRiddenHorseLink; }
 
+    /// Returns whether a horse is still being created for the current stage generation.
+    bool isGenerating();
+
 private:
     bool readHorseEntry(HorseEntry* entry, s32 index) const;
     bool readHorseEntryFromParam(HorseEntry* entry, s32 index) const;
     void writeHorseEntry(const HorseEntry* entry, s32 index) const;
 
+    void applyHorseEntryToHorse(HorseBase* horse, Rideable* rideable, const HorseEntry* entry,
+                                bool flag);
     void createActiveHorseFromGameData(sead::Heap* heap);
     void createHorse(sead::Heap* heap, bool flag);
+
+    /// The reins and saddle model names used when respawning the horse that was last ridden.
+    static sead::SafeString sHorseReinsName;
+    static sead::SafeString sHorseSaddleName;
 
     ksys::act::BaseProcLink mOwnedHorseLink;       // 0x20
     ksys::act::BaseProcLink mRiddenHorseLink;      // 0x30
@@ -90,8 +103,8 @@ private:
     // horse that is currently being registered.
     s32 mOwnedHorseIndex = -1;                                   // 0xd0
     s32 mRegistrationSlot = -1;                                  // 0xd4
-    f32 _d8 = 40000.0f;                                          // 0xd8
-    f32 _dc = 40000.0f;                                          // 0xdc
+    f32 mActiveHorseTraverseDistSq = 40000.0f;                   // 0xd8
+    f32 mCreateHorseTraverseDistSq = 40000.0f;                   // 0xdc
     sead::SafeArray<ksys::act::BaseProcLink, 10> mHorseLinks{};  // 0xe0
 
     // Game data flags, assigned by initHorseGameDataIters().

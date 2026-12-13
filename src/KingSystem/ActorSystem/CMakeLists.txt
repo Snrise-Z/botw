@@ -1,4 +1,5 @@
 target_sources(uking PRIVATE
+    actActorWeapons.cpp
     actBoneControlEyeball.cpp
     actBoneControlEyeball.h
     actBoneControlSpine.cpp
@@ -16,6 +17,9 @@ target_sources(uking PRIVATE
     actDropMgr.h
     actFarActorMerge.h
     actHorseOptions.h
+    actLifeRecoverParams.h
+    actLifeRecoveryInfo.cpp
+    actLODMgr.cpp
     actLODMgr.h
     actMultiBoneActorBind.cpp
     actMultiBoneActorBind.h
@@ -75,6 +79,8 @@ target_sources(uking PRIVATE
     Awareness/actAwarenessSourcePool.h
     Awareness/actAwarenessWorrySensor.h
     Awareness/actAwarenessWorrySensorParam.h
+    Awareness/actIsActorAwarenessSourceFilter.cpp
+    Awareness/actIsActorAwarenessSourceFilter.h
     Profiles/actRopeBase.cpp
     Profiles/actRopeBase.h
     Profiles/actWeaponBase.cpp
