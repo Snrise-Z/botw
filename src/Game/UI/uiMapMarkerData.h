@@ -1,0 +1,22 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include <math/seadVector.h>
+#include "KingSystem/GameData/gdtFlagHandle.h"
+
+namespace uking::ui {
+
+/// Placement data attached to a map marker.
+struct MapMarkerData {
+    u64 _0;                             // 0x00
+    const char* mMessageKey;            // 0x08
+    const char* mFlagName;              // 0x10
+    ksys::gdt::FlagHandle mFlagHandle;  // 0x18
+    s32 mVisibility;                    // 0x1c
+    u8 _20[0x18];                       // 0x20
+    sead::Vector3f mPos;                // 0x38
+    u8 _44[0x4];                        // 0x44
+    s32 mKind;                          // 0x48
+};
+
+}  // namespace uking::ui

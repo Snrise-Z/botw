@@ -66,6 +66,28 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(PlayerCreateDebugStub, 0x98);
 
+inline void PlayerCreateDebugStub::init() {
+    struct MsgStub {
+        sead::SafeString msg;
+        u64 unused{};
+    } stub{};
+    stub.msg = "読み込み中デバッグボード";  // Loading Debug Board
+    _0 = 3;
+    mDebugStatus = "◎読み込み中◎";  // Loading
+    _18 = 0.9;
+    _1c = 0;
+    mColor20 = {1.0f, 1.0f, 1.0f, 1.0f};
+    mColor30 = {0.2f, 0.2f, 0.2f, 1.0f};
+    _40.set(1.8, 0);
+    _48.set(198.638428, 34.742115);
+    mColor50 = {0.0f, 0.8f, 0.8f, 0.3f};
+    _60 = 0;
+    _68 = 0;
+    _70 = 0;
+    _78 = {-506.679992, -256.519989, 0};
+    mColor84 = {0.0f, 0.0f, 0.0f, 1.0f};
+}
+
 class CreatePlayerEquipActorMgr {
     SEAD_SINGLETON_DISPOSER(CreatePlayerEquipActorMgr)
     CreatePlayerEquipActorMgr();

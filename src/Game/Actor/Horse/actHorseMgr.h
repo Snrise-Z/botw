@@ -46,6 +46,9 @@ public:
     /// Removes dead horse entries and returns the number of dead horses that remain.
     s32 compactAndCountDeadHorseEntries();
 
+    /// Returns whether the horse familiarity game data flag has already been set.
+    bool isFamiliarityChecked();
+
     /// Returns whether the given link refers to the currently owned horse.
     bool isActiveHorseLink(const ksys::act::BaseProcLink& link) const;
 

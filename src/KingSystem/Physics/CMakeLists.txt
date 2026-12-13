@@ -9,11 +9,15 @@ target_sources(uking PRIVATE
     NavMesh/physHavokAI.cpp
     NavMesh/physHavokAI.h
     NavMesh/physHavokAINavMeshChangeTracker.h
+    NavMesh/physNavMeshBody.h
+    NavMesh/physNavMeshBodyRigidBody.h
     NavMesh/physNavMeshCharacter.h
     NavMesh/physNavMeshEdge.h
     NavMesh/physNavMeshLoadMgr.h
     NavMesh/physNavMeshQueryRequestPool.cpp
     NavMesh/physNavMeshQueryRequestPool.h
+    NavMesh/physNavMeshSystem.cpp
+    NavMesh/physNavMeshSystem.h
     NavMesh/physNavMeshSystemThread.h
     Ragdoll/physRagdollConfig.cpp
     Ragdoll/physRagdollConfig.h
