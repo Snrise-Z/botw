@@ -10,7 +10,13 @@
 #include <nn/gfx/gfx_ResUserData.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
+#include "KingSystem/Terrain/teraHeldResource.h"
+#include "KingSystem/Terrain/teraHeldUnit.h"
+#include "KingSystem/Terrain/teraImageResource.h"
+#include "KingSystem/Terrain/teraImageResourceHandle.h"
+#include "KingSystem/Terrain/teraImageResourceRequest.h"
 #include "KingSystem/Terrain/teraNodeGroup.h"
+#include "KingSystem/Terrain/teraResourceHolder.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -50,81 +56,6 @@ private:
 };
 
 class ImageResourceMgr;
-class ResourceHolder;
-
-// A handle to an image resource that is loaded through the resource system.
-struct ImageResourceHandle {
-    void* mUnit;   // 0x00
-    u16 mFlags;    // 0x08
-    u16 mId;       // 0x0a
-    u32 _0c;       // 0x0c
-    s32 mIndex;    // 0x10
-    u8 _14[0x0c];  // 0x14
-};
-KSYS_CHECK_SIZE_NX150(ImageResourceHandle, 0x20);
-
-// An element of a ResourceHolder's resource list.
-class HeldResource {
-public:
-    ImageResourceHandle* getHandle() const;  // 0x710110860c
-    void* getUnit() const;                   // 0x7101107760
-
-    u8 _0[0x20];                   // 0x00
-    ImageResourceHandle* mHandle;  // 0x20
-    void* mUnit;                   // 0x28
-};
-
-// An element of a ResourceHolder's unit list.
-class HeldUnit {
-public:
-    u8 _0[8];     // 0x00
-    u8 mFlags;    // 0x08
-    u8 _9[0x38];  // 0x09
-    u8 mId;       // 0x41
-};
-
-// Holds the resources referenced by an unload request.
-class ResourceHolder {
-public:
-    u8 _0[0x40];                            // 0x00
-    ImageResourceHandle mHandle1;           // 0x40
-    ImageResourceHandle mHandle2;           // 0x60
-    u8 _80[0x08];                           // 0x80
-    sead::TList<HeldResource*> mResources;  // 0x88
-    sead::TList<HeldUnit*> mUnits;          // 0xa0
-};
-
-// A residual image resource that is unloaded asynchronously.
-class ImageResource {
-public:
-    sead::ListNode mListNode;     // 0x00
-    sead::ListNode mListNode2;    // 0x10
-    ImageResourceHandle mHandle;  // 0x20
-    u8 _30[0x10];                 // 0x30
-    ResourceHolder* mHolder;      // 0x40
-    u8 mField48[0x08];            // 0x48
-    u8 _50[0x40];                 // 0x50
-    void* mNext;                  // 0x90
-    void* mPrev;                  // 0x98
-};
-
-// A request to unload an image resource.
-class ImageResourceRequest {
-public:
-    sead::ListNode mListNode;          // 0x00
-    sead::ListNode mListNode2;         // 0x10
-    s32 mState;                        // 0x20
-    u8 mIndex;                         // 0x24
-    u8 _25[3];                         // 0x25
-    void* mResource;                   // 0x28
-    ResourceHolder* mHolder;           // 0x30
-    u16 mType;                         // 0x38
-    u16 mId;                           // 0x3a
-    u32 mTime;                         // 0x3c
-    ImageResourceHandle mHandle;       // 0x40
-    u8 _60[0x20];                      // 0x60
-    ImageResource* mResidualResource;  // 0x80
-};
 
 // Not decompiled yet.
 bool checkImageResourceHandle(const ImageResourceHandle* handle, void* const* table,
