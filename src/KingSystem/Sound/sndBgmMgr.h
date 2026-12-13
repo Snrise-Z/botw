@@ -2,7 +2,7 @@
 
 #include <aal/Handle.h>
 #include <aal/ISpeakerBalanceSupplier.h>
-#include <aal/TimedFader.h>
+#include <aal/SimpleTimedFader.h>
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
 #include <container/seadFreeList.h>
