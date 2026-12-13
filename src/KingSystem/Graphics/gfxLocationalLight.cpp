@@ -5,7 +5,6 @@
 #include <driver/aglNVNtexture.h>
 #include "KingSystem/Graphics/gfxLineLocationalLight.h"
 #include "KingSystem/Graphics/gfxLocationalLightDepthCube.h"
-#include "KingSystem/Graphics/gfxLocationalLightMgr.h"
 #include "KingSystem/Graphics/gfxPointLocationalLight.h"
 
 // The locational light classes are grouped in this translation unit; the base class destructor is
@@ -24,7 +23,7 @@ PointLocationalLight::~PointLocationalLight() {
     _128 = 0;
 
     if (mDepthCube != nullptr) {
-        mMgr->mDepthCubeList.remove(mDepthCube);
+        unregisterLocationalLight(reinterpret_cast<u8*>(_50) + 0x538, mDepthCube);
         mDepthCube = nullptr;
     }
 
