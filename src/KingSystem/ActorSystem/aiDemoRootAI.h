@@ -20,6 +20,9 @@ public:
     void loadParams_() override;
     void getCurrentName(sead::BufferedSafeString* name, ActionBase* last) const override;
 
+    /// Returns the raw flags seen in the previous frame.
+    u16 getPrevFlags() const { return mPrevFlags.getDirect(); }
+
 private:
     enum class Flag : u16 {
         _1 = 0x1,
