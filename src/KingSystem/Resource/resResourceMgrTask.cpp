@@ -1324,8 +1324,9 @@ void ResourceMgrTask::callCacheLoad2(TaskPostRunResult* result, const TaskPostRu
         stubbedLogFunction();
 }
 
-// NON_MATCHING: this compiler drops a redundant read of the handle's unit and schedules the path
-// setup and the status store slightly differently; the logic is identical.
+// NON_MATCHING: codegen only — the register allocator and instruction scheduler produce a
+// different but equivalent instruction sequence (the path setup is hoisted differently and the
+// status store is ordered differently); every call and the control flow are identical.
 bool ResourceMgrTask::doLoadOnThread(void* userdata) {
     auto* data = static_cast<ControlTaskData*>(userdata);
     auto* handle = data->mResHandle;
@@ -1336,13 +1337,12 @@ bool ResourceMgrTask::doLoadOnThread(void* userdata) {
 
     const s32 cache_idx = getCacheIdx(path);
     const Handle::Status status = mCaches[cache_idx]->loadResource(*data);
-    auto* const unit = handle->getUnit();
 
     if (res::returnFalse())
         stubbedLogFunction();
 
     handle->setStatusForResourceMgr_(status);
-    return unit != nullptr || true;
+    return true;
 }
 
 bool ResourceMgrTask::calculateOverlayArenaHeapSizeStuff(void*) {
