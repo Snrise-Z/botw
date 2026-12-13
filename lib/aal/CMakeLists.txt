@@ -24,6 +24,10 @@ add_library(aal OBJECT
   include/aal/IAssetInfoReadable.h
   include/aal/ISpatialCalculatorFactory.h
   include/aal/ISpeakerBalanceSupplier.h
+  include/aal/Listener.h
+  include/aal/ListenerMgr.h
+  include/aal/ListenerPoser.h
+  include/aal/NamedObj.h
   include/aal/Shape.h
   include/aal/SimpleTimedFader.h
   include/aal/SoundSource.h
@@ -31,6 +35,7 @@ add_library(aal OBJECT
   include/aal/StreamingViewer.h
   include/aal/TimedFader.h
   src/AudioMetaReader.cpp
+  src/ListenerMgr.cpp
   src/dummy.cpp
 )
 
