@@ -10,6 +10,10 @@
 #include "KingSystem/Map/mapObjectLink.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys::act {
+class ActorCreator;
+}
+
 namespace ksys::map {
 
 class Object;
@@ -80,6 +84,8 @@ private:
 
     bool shouldSkipJobPush_(act::JobType type) override;
 
+    friend class act::ActorCreator;
+
     /* 0x180 */ act::BaseProcJobHandlerT<LinkTag> mJobHandler{this, &LinkTag::calc};
 
     /// Bit set for every watched link that is currently triggered (up to 96 links).
@@ -94,7 +100,7 @@ private:
     /* 0x1e4 */ u32 mPrevFrame = 0;
     /* 0x1e8 */ u32 mFlagFrame = 0;
     /* 0x1ec */ sead::Atomic<u32> mJobTypeMask = 0;
-    /* 0x1f0 */ u32 _1f0 = 0;
+    /* 0x1f0 */ u32 mHashId = 0;
     /* 0x1f8 */ MubinIter mIter;
     /* 0x208 */ Object* mObject = nullptr;
 };

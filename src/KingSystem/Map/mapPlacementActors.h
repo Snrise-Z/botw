@@ -18,11 +18,20 @@
 #include "KingSystem/Resource/resResource.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace gsys {
+class Model;
+}
+
+namespace ksys::xlink {
+class ActorEffects;
+}
+
 namespace ksys::map {
 
 class MubinIter;
 class Object;
 class Placement18;
+class PlacementActor;
 class PlacementAreaMgr;
 class PlacementMap;
 class PlacementMapMgr;
@@ -49,6 +58,20 @@ enum class ActorFlag8 {
     DragonDropItemTarget = 0x40,
     TreeOrBush = 0x80,
 };
+
+class PlacementActor {
+public:
+    /* 0x00 */ void* _0{};
+    /* 0x08 */ void* _8{};
+    /* 0x10 */ ksys::xlink::ActorEffects* mActorEffects{};
+    /* 0x18 */ gsys::Model* mModel{};
+    /* 0x20 */ sead::Matrix34f mMtx;
+    /* 0x50 */ Object* mObject{};
+    /* 0x58 */ f32 _58 = 3.4028235e38f;
+    /* 0x5c */ u32 _5c{};
+    /* 0x60 */ bool _60{};
+};
+KSYS_CHECK_SIZE_NX150(PlacementActor, 0x68);
 
 class ActorData {
 public:
@@ -133,7 +156,7 @@ public:
     ksys::res::ResDerived mResDerived;                           // 0x88
     u32 _d8;                                                     // 0xd8
     u8 _dc[0x14];                                                // 0xdc
-    void* mX_f0 = nullptr;                                       // 0xf0
+    PlacementActor* mX_f0 = nullptr;                             // 0xf0
     ksys::eft::EffectModelData* mEffectModel = nullptr;          // 0xf8
     u8 _100[0x40];                                               // 0x100
     void* mX_140 = nullptr;                                      // 0x140
@@ -157,6 +180,7 @@ public:
     void threadFn_x2_a(const sead::Vector3f& pos, sead::PtrArray<Object>* objects);
     void freeObjects();
     Object* resetGroup(int group_idx);
+    s32 getNumGroups() const;
     int getNumObjs(int group_idx) const;
     Object* getObj(int group_idx, int object_idx);
     Object* getStaticObj_0(int object_idx);

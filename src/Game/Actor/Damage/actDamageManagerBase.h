@@ -22,8 +22,9 @@ class ActorParam;
 
 namespace uking::act {
 
-/// @returns whether the game is currently in slow motion (flurry rush).
-bool isSlowTimeMaybe();
+/// FIXME: name. Checks whether the actor's current damage reaction is one of the reactions that
+/// make it retreat (1, 2 or 5).
+bool isBlownOffDamageType(ksys::act::Actor* actor);
 
 // FIXME: Unknown base 2. Helper functions maybe? Might also contain some of the fields from
 // DamageManagerBase.
@@ -54,7 +55,6 @@ public:
     virtual s32 getNumCallbacks();
     virtual bool initCallbacks(sead::Heap* heap);
 
-    // m20 (FIXME: incomplete)
     virtual void resetDamage();
 
     virtual void preDelete2() {}
@@ -66,11 +66,12 @@ public:
     virtual s32 getPosition() { return 0; }
     virtual bool getDamageDir(sead::Vector3f* dir) { return false; }
 
-    //(FIXME: incomplete)
-    virtual s64 m29(s64 a2);
+    /// Writes the normalized damage direction to @a dir. Falls back to getDamageDir() when there
+    /// is no attacker to compute a direction from.
+    virtual bool getDamageDirNormalized(sead::Vector3f* dir);
 
-    // qword pointer? (FIXME: incomplete)
-    virtual s64 m30(u64 a2);
+    /// Writes the direction the damage came from to @a dir.
+    virtual bool getDamageDirection(sead::Vector3f* dir);
 
     virtual bool getHitDirection(sead::Vector3f* dir) { return false; }
     virtual s32 getDamageImpulse() { return 0; }
@@ -81,17 +82,16 @@ public:
     // FIXME: incomplete. Return dummy Base Proc Link
     virtual ksys::act::BaseProcLink* getAttacker();
 
-    // FIXME: incomplete. Same as getAttacker, but return different Actor ProcLink I assume.
-    virtual s64 m37();
+    virtual ksys::act::BaseProcLink* getDamageSourceProcLink();
 
     virtual s32 isDamageSourceObjectMaybe() { return 0; }
 
-    // FIXME: Incomplete. Call isSlowTimeMaybe
     virtual bool isSlowTime();
 
-    virtual s32 getAttackDirType() { return 0; }
+    /// Writes the attack direction type to @a out.
+    virtual s32 getAttackDirType(s32* out) { return 0; }
     virtual s32 getAttackInfoFlagFC() { return 0; }
-    virtual s32 isDamageItemFlagCheckDisabled() { return 0; }
+    virtual bool isDamageItemFlagCheckDisabled() { return false; }
     virtual void applyAttackInfoStateChangeDamage() {}
     virtual bool canTakeDamage();
     virtual void applyRequestedDamage() {}
@@ -103,6 +103,12 @@ public:
 
     void clearCallbacks();
     void resetDamageInfo();
+    bool checkDamageFlag32AtLevel(s32 level);
+    bool checkDamageFlag1AtLevel(s32 level);
+    bool checkDamageFlag2AtCurrentLevel();
+    bool checkDamageFlag8AtCurrentLevel();
+    bool checkDamageFlag4AtCurrentLevel();
+    bool checkDamageFlag16AtLevel(s32 level);
     void callDamageCallbacks(u32 a2, u32* a3, s32* a4, u32* a5, u32* a6, u32* a7, u64 a8);
     s64 calcMaybe();
 
@@ -110,17 +116,17 @@ public:
     inline void tryApplyDamageRecovery(s32& damage);
 
 private:
-    s32 mField_40 = 0;
-    s32 mDamage = 0;
-    s32 mField_48 = 0;
-    s32 mMinDmg = 0;
-    s32 mField_50 = -1;
-    s32 mField_54 = -1;
-    s32 mFlags2 = 0;
-    s32 mDamageType = 0;
-    s32 mDamageReactionTableStuff = -1;
-    u8 mField_64 = 0;
-    bool mIsOwnedByPlayer;
+    /* 0x40 */ s32 mField_40 = 0;
+    /* 0x44 */ s32 mDamage = 0;
+    /* 0x48 */ s32 mField_48 = 0;
+    /* 0x4c */ s32 mMinDmg = 0;
+    /* 0x50 */ s32 mField_50 = -1;
+    /* 0x54 */ s32 mField_54 = -1;
+    /* 0x58 */ s32 mFlags2 = 0;
+    /* 0x5c */ s32 mDamageType = 0;
+    /* 0x60 */ s32 mReactionIndex = -1;
+    /* 0x64 */ u8 mField_64 = 0;
+    /* 0x65 */ bool mIsOwnedByPlayer;
 };
 KSYS_CHECK_SIZE_NX150(DamageManagerBase, 0x68);
 

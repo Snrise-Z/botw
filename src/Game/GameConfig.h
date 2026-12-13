@@ -22,6 +22,8 @@ public:
     virtual const sead::SafeString& getSystemConfigFilePath() const;
     virtual bool returnTrue();
 
+    bool isTerrainLoadingDisabled() const { return mTerrainLoadingDisabled; }
+
     // Paths of the configuration files, set up once at startup.
     struct ConfigFilePaths {
         u32 _0;                                 // 0x00
@@ -50,7 +52,9 @@ private:
     u8 _80e[0xf] = {};
     u8 _81d[3];
     u8 _820[8] = {};
-    u8 _828[0xf] = {};
+    u8 _828[5] = {};
+    bool mTerrainLoadingDisabled = false;  // 0x82d
+    u8 _82e[9] = {};
     u8 _837[1];
     u8 _838[8] = {};
 };
