@@ -79,6 +79,16 @@ bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 /// @return whether the game is currently in slow motion.
 bool isSlowTimeMaybe();
 
+/// @return whether @a path matches one of the timeline nodes that @a node expands to.
+/// @param has_current_node whether the NPC currently has a schedule node set.
+bool actionPathMatchesAnyTimelineNode(const sead::SafeString& path, const sead::SafeString& node,
+                                      bool has_current_node);
+
+/// @return whether @a path contains the timeline node @a node.
+/// When @a out_is_rain_shelter is not null, it is set to whether the node is a rain shelter.
+bool actionPathHasTimelineNode(const sead::SafeString& path, const sead::SafeString& node,
+                               bool* out_is_rain_shelter);
+
 /// Damps @a actor's horizontal linear velocity towards @a dir by @a ratio.
 void dampHorizontalLinearVelocity(ksys::act::Actor* actor, const sead::Vector3f& dir, f32 ratio);
 
