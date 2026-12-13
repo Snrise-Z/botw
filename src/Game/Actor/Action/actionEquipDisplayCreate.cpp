@@ -116,43 +116,43 @@ void EquipDisplayCreate::calc_() {
     }
 
     if (!mEquipStandNode_m.isEmpty() && uking::act::hasModelBone(actor, mEquipStandNode_m)) {
-        weapon->m173(-1, actor, mEquipStandNode_m.cstr(), "isGuard", false, false);
+        weapon->equip(-1, actor, mEquipStandNode_m.cstr(), "isGuard", false, false);
     } else {
         switch (weapon->mWeaponType) {
         case 0:
             if (!mSwordEquipNode_s.isEmpty() && uking::act::hasModelBone(actor, mSwordEquipNode_s))
-                weapon->m173(-1, actor, mSwordEquipNode_s.cstr(), "isGuard", false, false);
+                weapon->equip(-1, actor, mSwordEquipNode_s.cstr(), "isGuard", false, false);
             else
-                weapon->m173(-1, actor, "Root", "isGuard", false, false);
+                weapon->equip(-1, actor, "Root", "isGuard", false, false);
             break;
         case 1:
             if (!mLSwordEquipNode_s.isEmpty() &&
                 uking::act::hasModelBone(actor, mLSwordEquipNode_s))
-                weapon->m173(-1, actor, mLSwordEquipNode_s.cstr(), "isGuard", false, false);
+                weapon->equip(-1, actor, mLSwordEquipNode_s.cstr(), "isGuard", false, false);
             else
-                weapon->m173(-1, actor, "Root", "isGuard", false, false);
+                weapon->equip(-1, actor, "Root", "isGuard", false, false);
             break;
         case 2:
             if (!mSpearEquipNode_s.isEmpty() && uking::act::hasModelBone(actor, mSpearEquipNode_s))
-                weapon->m173(-1, actor, mSpearEquipNode_s.cstr(), "isGuard", false, false);
+                weapon->equip(-1, actor, mSpearEquipNode_s.cstr(), "isGuard", false, false);
             else
-                weapon->m173(-1, actor, "Root", "isGuard", false, false);
+                weapon->equip(-1, actor, "Root", "isGuard", false, false);
             break;
         case 3:
             if (!mBowEquipNode_s.isEmpty() && uking::act::hasModelBone(actor, mBowEquipNode_s))
-                weapon->m173(-1, actor, mBowEquipNode_s.cstr(), "isGuard", false, false);
+                weapon->equip(-1, actor, mBowEquipNode_s.cstr(), "isGuard", false, false);
             else
-                weapon->m173(-1, actor, "Root", "isGuard", false, false);
+                weapon->equip(-1, actor, "Root", "isGuard", false, false);
             break;
         case 4:
             if (!mShieldEquipNode_s.isEmpty() &&
                 uking::act::hasModelBone(actor, mShieldEquipNode_s))
-                weapon->m173(-1, actor, mShieldEquipNode_s.cstr(), "isGuard", false, false);
+                weapon->equip(-1, actor, mShieldEquipNode_s.cstr(), "isGuard", false, false);
             else
-                weapon->m173(-1, actor, "Root", "isGuard", false, false);
+                weapon->equip(-1, actor, "Root", "isGuard", false, false);
             break;
         default:
-            weapon->m173(-1, actor, "Root", "isGuard", false, false);
+            weapon->equip(-1, actor, "Root", "isGuard", false, false);
             break;
         }
     }

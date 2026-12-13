@@ -90,7 +90,7 @@ private:
         bool registerInstance(AwarenessInstance* instance);
         void deregisterInstance(AwarenessInstance* instance);
         void calc();
-        void calcForEvent(bool check_334);
+        void calcForEvent(bool checkEventFlags);
         AwarenessInstance*& get(int i) { return instances[i].instance; }
         AwarenessInstance*& operator[](int i) { return get(i); }
 
