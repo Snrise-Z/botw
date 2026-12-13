@@ -664,8 +664,8 @@ Address,Quality,Size,Name
 0x000000710001c2e8,U,000004,uking::act::MessageSender::dtorDelete
 0x000000710001c2ec,O,000004,_ZN5uking3act29MessageSenderDisableWeakPointD0Ev
 0x000000710001c2f0,O,000008,_ZN5uking3act29MessageSenderDisableWeakPoint11getUserDataEv
-0x000000710001c2f8,U,000004,uking::act::MessageSenderEnableWeakPoint::dtorDelete
-0x000000710001c2fc,U,000008,uking::act::MessageSenderEnableWeakPoint::getUserData
+0x000000710001c2f8,O,000004,_ZN5uking3act28MessageSenderEnableWeakPointD0Ev
+0x000000710001c2fc,O,000008,_ZN5uking3act28MessageSenderEnableWeakPoint11getUserDataEv
 0x000000710001c304,U,000108,uking::act::MapDynamicPassive::construct
 0x000000710001c370,U,000004,uking::act::MapDynamicPassive::prepareInit_
 0x000000710001c374,U,000004,uking::act::MapDynamicPassive::onPreDeleteStart_
@@ -1046,7 +1046,7 @@ Address,Quality,Size,Name
 0x0000007100032440,U,000304,uking::act::IsWolfLinkActorFilter::isMatch
 0x0000007100032570,U,000752,uking::act::Guardian::ctor
 0x0000007100032860,U,000492,uking::act::Guardian::dtor
-0x0000007100032a4c,U,000076,uking::act::MessageSenderEnemyNotice::dtor
+0x0000007100032a4c,m,000076,_ZN5uking3act24MessageSenderEnemyNoticeD1Ev
 0x0000007100032a98,U,000064,uking::act::MessageSenderBroadCast::dtor
 0x0000007100032ad8,U,000008,uking::act::Guardian::dtor_thunk180
 0x0000007100032ae0,U,000008,uking::act::Guardian::dtor_thunk188
@@ -1116,7 +1116,7 @@ Address,Quality,Size,Name
 0x000000710003b9e4,U,000048,uking::act::Guardian::hasCustomBoundingSphere
 0x000000710003ba14,O,000052,_ZN5uking3act22MessageSenderBroadCastD0Ev
 0x000000710003ba48,O,000008,_ZN5uking3act22MessageSenderBroadCast11getUserDataEv
-0x000000710003ba50,U,000064,uking::act::MessageSenderEnemyNotice::dtorDelete
+0x000000710003ba50,m,000064,_ZN5uking3act24MessageSenderEnemyNoticeD0Ev
 0x000000710003ba90,O,000008,_ZN5uking3act24MessageSenderEnemyNotice11getUserDataEv
 0x000000710003ba98,U,000072,uking::act::GuardianDamageCallback::dtorDelete
 0x000000710003bae0,U,000212,uking::act::GuardianDamageCallback::call
@@ -2388,7 +2388,7 @@ Address,Quality,Size,Name
 0x000000710007f894,U,000084,uking::act::Motorcycle::isAnyWheelOnMaterial
 0x000000710007f8e8,U,000016,uking::act::Motorcycle::setSkipParkedStateMaybe
 0x000000710007f8f8,U,000056,uking::act::Motorcycle::fadeOutEngineSound
-0x000000710007f930,U,000532,uking::act::Motorcycle::ContactCallback::invoke
+0x000000710007f930,m,000532,_ZN5uking3act10Motorcycle15ContactCallback6invokeEPN4ksys4phys16ContactPointInfo20ShouldDisableContactERKNS5_5EventE
 0x000000710007fb44,O,000032,_ZN4sead18HeapSafeStringBaseIcED2Ev
 0x000000710007fb64,O,000040,_ZN4sead10FileHandleD2Ev
 0x000000710007fb8c,U,000288,uking::act::MotorcycleUserTag::checkDerivedRuntimeTypeInfo
@@ -4961,9 +4961,9 @@ Address,Quality,Size,Name
 0x00000071000e338c,O,000092,_ZNK5uking6action24CreateAndReplaceAssassin18getRuntimeTypeInfoEv
 0x00000071000e33e8,U,000008,_ZN5uking6action24CreateAndReplaceAssassin14hasPreDeleteCbEv
 0x00000071000e33f0,O,000064,_ZN5uking6action28MessageSenderCallCancelMaybeD2Ev
-0x00000071000e3430,U,000076,uking::act::MessageSenderNestSwarmMaybe::dtor
-0x00000071000e347c,U,000064,uking::act::MessageSenderNestSwarmMaybe::dtorDelete
-0x00000071000e34bc,U,000008,uking::act::MessageSenderNestSwarmMaybe::getUserData
+0x00000071000e3430,O,000076,_ZN5uking3act27MessageSenderNestSwarmMaybeD2Ev
+0x00000071000e347c,O,000064,_ZN5uking3act27MessageSenderNestSwarmMaybeD0Ev
+0x00000071000e34bc,O,000008,_ZN5uking3act27MessageSenderNestSwarmMaybe11getUserDataEv
 0x00000071000e34c4,O,000052,_ZN5uking6action28MessageSenderCallCancelMaybeD0Ev
 0x00000071000e34f8,O,000008,_ZN5uking6action28MessageSenderCallCancelMaybe11getUserDataEv
 0x00000071000e3500,O,000048,_ZN5uking6action14CreateDropBaseC1ERKN4ksys3act2ai10ActionBase7InitArgE
@@ -19304,8 +19304,8 @@ Address,Quality,Size,Name
 0x00000071002c9f8c,U,000048,uking::act::DamageMgrNPC::resetDamage
 0x00000071002c9fbc,U,000044,uking::act::DamageMgrNPC::dtor_thunk38
 0x00000071002c9fe8,U,000008,
-0x00000071002c9ff0,U,000004,uking::act::MessageSenderWeaponHitNoDamage::dtorDelete
-0x00000071002c9ff4,U,000008,uking::act::MessageSenderWeaponHitNoDamage::getUserData
+0x00000071002c9ff0,O,000004,_ZN5uking3act30MessageSenderWeaponHitNoDamageD0Ev
+0x00000071002c9ff4,O,000008,_ZN5uking3act30MessageSenderWeaponHitNoDamage11getUserDataEv
 0x00000071002c9ffc,U,000052,
 0x00000071002ca030,U,000060,
 0x00000071002ca06c,U,000048,
@@ -46342,7 +46342,7 @@ Address,Quality,Size,Name
 0x0000007100710f28,U,000248,uking::act::NavSearchControl::update
 0x0000007100711020,U,000288,uking::act::initCreationNestSwarmCtrl
 0x0000007100711140,U,000268,uking::act::destroyCreationNestSwarmCtrl
-0x000000710071124c,U,000076,uking::act::MessageSenderNestSwarmAttackMaybe::dtor
+0x000000710071124c,O,000076,_ZN5uking3act33MessageSenderNestSwarmAttackMaybeD2Ev
 0x0000007100711298,U,000440,uking::act::createNestSwarmActor
 0x0000007100711450,U,000140,uking::act::resetNestSwarmOnEnter
 0x00000071007114dc,U,000516,uking::act::calcNestSwarm
@@ -46351,8 +46351,8 @@ Address,Quality,Size,Name
 0x0000007100711bdc,U,000128,uking::act::leaveNestSwarmCtrl
 0x0000007100711c5c,U,000432,uking::act::findNearestBeeTargetAndAttack
 0x0000007100711e0c,U,000344,uking::act::setNestSwarmTarget
-0x0000007100711f64,U,000064,uking::act::MessageSenderNestSwarmAttackMaybe::dtorDelete
-0x0000007100711fa4,U,000008,uking::act::MessageSenderNestSwarmAttackMaybe::getUserData
+0x0000007100711f64,O,000064,_ZN5uking3act33MessageSenderNestSwarmAttackMaybeD0Ev
+0x0000007100711fa4,O,000008,_ZN5uking3act33MessageSenderNestSwarmAttackMaybe11getUserDataEv
 0x0000007100711fac,U,000952,uking::act::openNpcCommonMessageBalloon
 0x0000007100712364,U,000036,
 0x0000007100712388,U,000144,uking::act::openNpcBalloonIfLineOfSight
@@ -47012,7 +47012,7 @@ Address,Quality,Size,Name
 0x000000710073e168,U,000392,sinit_actUtilMaybe
 0x000000710073e2f0,U,000204,uking::act::constructPartsVacuumHelper
 0x000000710073e3bc,U,000096,uking::act::destructPartsVacuumHelper
-0x000000710073e41c,U,000064,uking::act::MessageSenderLifted::dtor
+0x000000710073e41c,O,000064,_ZN5uking3act19MessageSenderLiftedD2Ev
 0x000000710073e45c,U,000104,uking::act::setPartsVacuumHelperKey
 0x000000710073e4c4,U,000072,uking::act::isPartsVacuumActorMissing
 0x000000710073e50c,U,000116,uking::act::isPartsVacuumActorSleeping
@@ -47024,8 +47024,8 @@ Address,Quality,Size,Name
 0x000000710073e8c4,U,000228,uking::act::applyNextMoveTriggerForce
 0x000000710073e9a8,U,000156,uking::act::getEnemyPartsActorLink
 0x000000710073ea44,U,000340,uking::act::shootEnemyPartsActor
-0x000000710073eb98,U,000052,uking::act::MessageSenderLifted::dtorDelete
-0x000000710073ebcc,U,000008,uking::act::MessageSenderLifted::getUserData
+0x000000710073eb98,O,000052,_ZN5uking3act19MessageSenderLiftedD0Ev
+0x000000710073ebcc,O,000008,_ZN5uking3act19MessageSenderLifted11getUserDataEv
 0x000000710073ebd4,U,000232,uking::act::constructVacuumShootHelper
 0x000000710073ecbc,U,000004,nullsub_2342
 0x000000710073ecc0,U,000096,
@@ -47224,10 +47224,10 @@ Address,Quality,Size,Name
 0x0000007100748784,U,000204,uking::act::FixedNoActionDamageCallback::checkDerivedRuntimeTypeInfo
 0x0000007100748850,U,000092,uking::act::FixedNoActionDamageCallback::getRuntimeTypeInfo
 0x00000071007488ac,U,000072,uking::act::FixedNoActionDamageCallback::dtorDelete
-0x00000071007488f4,U,000132,uking::act::MiniGolemLiftedDamageCallback::call
-0x0000007100748978,U,000204,uking::act::MiniGolemLiftedDamageCallback::checkDerivedRuntimeTypeInfo
-0x0000007100748a44,U,000092,uking::act::MiniGolemLiftedDamageCallback::getRuntimeTypeInfo
-0x0000007100748aa0,U,000072,uking::act::MiniGolemLiftedDamageCallback::dtorDelete
+0x00000071007488f4,O,000132,_ZN5uking3act29MiniGolemLiftedDamageCallback4callEPjPiS2_S2_S2_m
+0x0000007100748978,O,000204,_ZNK5uking3act29MiniGolemLiftedDamageCallback27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
+0x0000007100748a44,O,000092,_ZNK5uking3act29MiniGolemLiftedDamageCallback18getRuntimeTypeInfoEv
+0x0000007100748aa0,O,000072,_ZN5uking3act29MiniGolemLiftedDamageCallbackD0Ev
 0x0000007100748ae8,U,000132,uking::act::IgnoreHorseDamageCallback::call
 0x0000007100748b6c,U,000204,uking::act::IgnoreHorseDamageCallback::checkDerivedRuntimeTypeInfo
 0x0000007100748c38,U,000092,uking::act::IgnoreHorseDamageCallback::getRuntimeTypeInfo
