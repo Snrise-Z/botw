@@ -39,9 +39,8 @@ constexpr u32 cWaterClimbTag = 0xf50873bc;
 }  // namespace
 
 // NON_MATCHING: register allocation and stack frame layout differ from the original
-// (the more idiomatic Vector3f locals are loaded as pairs instead of separate scalars), and the
-// contact iterator's getPointPosition is dispatched to the derived override instead of the base
-// method. The control flow and all calls are otherwise identical.
+// (the more idiomatic Vector3f locals are loaded as pairs instead of separate scalars).
+// The control flow, the call sequence and the constants are otherwise identical.
 ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Matrix34f& mtx,
                                                                  const sead::Vector3f& dir,
                                                                  bool check_ledge, bool long_step) {
@@ -131,77 +130,87 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
         if (!query.isSuccess())
             continue;
 
-        auto* info = query.getContactPointInfo();
+        ksys::phys::ContactPointInfo* info = query.getContactPointInfo();
         const auto end = info->end();
-        for (auto it = info->begin(); it != end; ++it) {
+        auto it = info->begin();
+        while (it != end) {
             auto* point = it.getPoint();
-            if (point->flags.isOn(ksys::phys::ContactPoint::Flag::Invalid))
-                continue;
 
             const auto wall_code = point->material_mask_b.getWallCode();
             const auto floor_code = point->material_mask_b.getFloorCode();
-            if (wall_code == ksys::phys::WallCode::NoClimb ||
-                wall_code == ksys::phys::WallCode::NoDashUpAndNoClimb ||
-                wall_code == ksys::phys::WallCode::LadderSide ||
-                wall_code == ksys::phys::WallCode::Slip ||
-                floor_code == ksys::phys::FloorCode::Slip)
-                continue;
+            const bool climbable = wall_code != ksys::phys::WallCode::NoClimb &&
+                                   wall_code != ksys::phys::WallCode::NoDashUpAndNoClimb &&
+                                   wall_code != ksys::phys::WallCode::LadderSide &&
+                                   wall_code != ksys::phys::WallCode::Slip &&
+                                   floor_code != ksys::phys::FloorCode::Slip;
 
-            if (num_contacts > 0x2f)
-                break;
+            bool done = false;
+            if (climbable) {
+                if (num_contacts > 0x2f) {
+                    done = true;
+                } else {
+                    sead::Vector3f point_pos;
+                    it.getPointPosition(&point_pos,
+                                        ksys::phys::ContactPointInfo::Iterator::Point::BodyB);
+                    const sead::Vector3f normal = point->separating_normal;
 
-            sead::Vector3f point_pos;
-            it.getPointPosition(&point_pos, ksys::phys::ContactPointInfo::Iterator::Point::BodyB);
-            const sead::Vector3f normal = point->separating_normal;
+                    sead::Vector3f delta = point_pos - start;
+                    bool accepted = true;
+                    if (delta.dot(mtx_col2) < 0.0f) {
+                        delta -= mtx_col1 * delta.dot(mtx_col1);
+                        const f32 len = delta.length();
+                        if (len > 0.0f) {
+                            delta /= len;
+                            sead::Vector3f cross;
+                            cross.setCross(delta, neg_col2);
+                            const f32 angle =
+                                sead::Mathf::atan2(cross.length(), delta.dot(neg_col2));
+                            if (angle * cRadToDeg < cMinLedgeAngleDeg)
+                                accepted = false;
+                        }
+                    }
 
-            sead::Vector3f delta = point_pos - start;
-            bool accepted = true;
-            if (delta.dot(mtx_col2) < 0.0f) {
-                delta -= mtx_col1 * delta.dot(mtx_col1);
-                const f32 len = delta.length();
-                if (len > 0.0f) {
-                    delta /= len;
-                    sead::Vector3f cross;
-                    cross.setCross(delta, neg_col2);
-                    const f32 angle = sead::Mathf::atan2(cross.length(), delta.dot(neg_col2));
-                    if (angle * cRadToDeg < cMinLedgeAngleDeg)
-                        accepted = false;
+                    if (accepted && ((mFlags & 1) == 0 || mtx_col2.dot(-normal) <= 0.0f)) {
+                        const auto layer = point->body_b->getContactLayer();
+                        u32 material = point->material_mask_b.getRawData();
+                        if ((material >> 27) & 1) {
+                            mFlags |= 0x2000000;
+                            mTouchingWater = true;
+                            material = point->material_mask_b.getRawData();
+                        }
+                        if ((material & 0x7c00) == 0x1800)
+                            mFlags |= 0x4000000;
+                        if ((material & 0xf8000) == 0x48000)
+                            mFlags |= 0x8000000;
+
+                        auto& contact = sWallContacts[num_contacts];
+                        contact.type = 2;
+                        contact.position = point_pos;
+                        contact.normal = -normal;
+                        contact.body = point->body_b;
+                        if ((point->material_mask_b.getRawData() & 0xf8000) == 0x38000)
+                            mFlags |= 0x100000;
+
+                        prefer_water |=
+                            is_climb_state && layer == ksys::phys::ContactLayer::EntityTree;
+
+                        if (!wall_contacts[group].isFull())
+                            wall_contacts[group].pushBack(&contact);
+
+                        ++num_stored;
+                        ++num_contacts;
+                    }
                 }
             }
 
-            if (!accepted)
-                continue;
+            if (done)
+                break;
 
-            if ((mFlags & 1) != 0 && mtx_col2.dot(-normal) > 0.0f)
-                continue;
-
-            const auto layer = point->body_b->getContactLayer();
-            u32 material = point->material_mask_b.getRawData();
-            if ((material >> 27) & 1) {
-                mFlags |= 0x2000000;
-                mTouchingWater = true;
-                material = point->material_mask_b.getRawData();
-            }
-            if ((material & 0x7c00) == 0x1800)
-                mFlags |= 0x4000000;
-            if ((material & 0xf8000) == 0x48000)
-                mFlags |= 0x8000000;
-
-            auto& contact = sWallContacts[num_contacts];
-            contact.type = 2;
-            contact.position = point_pos;
-            contact.normal = -normal;
-            contact.body = point->body_b;
-            if ((point->material_mask_b.getRawData() & 0xf8000) == 0x38000)
-                mFlags |= 0x100000;
-
-            prefer_water |= is_climb_state && layer == ksys::phys::ContactLayer::EntityTree;
-
-            if (!wall_contacts[group].isFull())
-                wall_contacts[group].pushBack(&contact);
-
-            ++num_stored;
-            ++num_contacts;
+            // Skip over contact points that are marked as invalid.
+            do {
+                ++it;
+            } while (it != end &&
+                     it.getPoint()->flags.isOn(ksys::phys::ContactPoint::Flag::Invalid));
         }
     }
 
@@ -222,9 +231,8 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
             auto* hit_body = query.getHitRigidBody();
             if (hit_body != nullptr &&
                 hit_body->getMotionType() != ksys::phys::MotionType::Dynamic) {
-                const u32 material = query.getMaterialMask().getRawData();
-                const auto wall_code = static_cast<ksys::phys::WallCode>((material >> 15) & 0x1f);
-                const auto floor_code = static_cast<ksys::phys::FloorCode>((material >> 10) & 0x1f);
+                const auto wall_code = query.getMaterialMask().getWallCode();
+                const auto floor_code = query.getMaterialMask().getFloorCode();
                 if (wall_code != ksys::phys::WallCode::NoClimb &&
                     wall_code != ksys::phys::WallCode::NoDashUpAndNoClimb &&
                     wall_code != ksys::phys::WallCode::LadderSide &&

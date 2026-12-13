@@ -11,7 +11,6 @@
 
 namespace ksys::phys {
 class CharacterController;
-class FixedCs;
 class RigidBody;
 }  // namespace ksys::phys
 
@@ -48,7 +47,7 @@ private:
     // PlayerClimbPhysics instances (there is only ever one player).
     static WallContact sWallContacts[48];
 
-    ksys::phys::FixedCs* mFixedCs;                    // 0x08
+    void* _08;                                        // 0x08
     void* _10;                                        // 0x10
     ksys::phys::LayerMaskBuilder mLayerMaskBuilder;   // 0x18
     ksys::phys::LayerMaskBuilder mLayerMaskBuilder2;  // 0x30
