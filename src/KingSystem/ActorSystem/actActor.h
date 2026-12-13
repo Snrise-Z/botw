@@ -486,7 +486,8 @@ protected:
     /* 0x1a0 */ void* _1a0 = nullptr;
     /* 0x1a8 */ void* _1a8 = nullptr;
     /* 0x1b0 */ Unk1 mUnk1;
-    /* 0x1c0 */ u32 _1c0 = 3;
+    /// Scheduling priority used for this actor's calc jobs; set by the actor class itself.
+    /* 0x1c0 */ u32 mJobPriority = 3;
 
     /* 0x1c8 */ BaseProcJobHandlerDualT<Actor> mJob0{this, &Actor::job0_1, &Actor::job0_2};
     /* 0x238 */ BaseProcJobHandlerDualT<Actor> mJob1{this, &Actor::job1_1, &Actor::job1_2};
