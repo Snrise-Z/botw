@@ -15,7 +15,6 @@ namespace uking::ai {
 class MessageReceiverCallCancelMaybe : public uking::act::MessageReceiverLink {
 public:
     int receive(const ksys::Message& message) override;
-    void resetPayload() override;
 
     /* 0x38 */ ksys::act::BaseProcLink mSenderLink;
 };
