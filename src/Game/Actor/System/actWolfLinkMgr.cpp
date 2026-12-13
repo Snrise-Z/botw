@@ -22,14 +22,19 @@ sead::SafeString sWolfLinkLastRecordedHearts("WolfLink_LastRecordedHearts");
 sead::SafeString sWolfLinkTodayFirstDetectedUID("WolfLink_TodayFirstDetectedUID");
 sead::SafeString sWolfLinkDiedToday("WolfLink_DiedToday");
 
+namespace {
+/// Default (unregistered) transceiver id the manager falls back to on teardown.
+ksys::MesTransceiverId sDefaultMesTransceiverId;
+}  // namespace
+
 WolfLinkMgr::WolfLinkMgr() : mReinitSlot(this, &WolfLinkMgr::init_) {}
 
-// NON_MATCHING: the original copies a shared default MesTransceiverId into the manager and
-// guards the reinit-callback removal on the slot being connected; clang resets the id in place
-// and checks the game data manager instead. The teardown order and final state are identical.
+// NON_MATCHING: register allocation differs and the reinit-callback removal is guarded on the
+// game data manager instead of the slot's connected state; addReinitCallback never connects the
+// slot in release builds, so both are equivalent. The teardown order and final state match.
 WolfLinkMgr::~WolfLinkMgr() {
     mProcLink.reset();
-    mMesTransceiverId.reset();
+    mMesTransceiverId = sDefaultMesTransceiverId;
 
     if (mProcHandle.isAllocatedOrFailed())
         mProcHandle.deleteProc();
@@ -344,9 +349,9 @@ void WolfLinkMgr::saveWolfLinkStateToGameData() {
     }
 }
 
-// NON_MATCHING: clang folds the heart-count rounding differently and reloads the life from the
-// stack instead of keeping the original's bit-index variable; the clamped life values, game
-// data writes and actor fields match.
+// NON_MATCHING: register allocation differs and clang folds the redundant second clamp of the
+// max life (the value is already in range); the clamped values, game data writes and actor fields
+// match.
 void WolfLinkMgr::initWolfLinkLife(uking::act::Enemy* actor) {
     auto* mgr = ksys::gdt::Manager::instance();
     if (!mgr)
@@ -354,12 +359,19 @@ void WolfLinkMgr::initWolfLinkLife(uking::act::Enemy* actor) {
 
     s32 hearts = 0;
     mgr->getParam().get().getS32(&hearts, sWolfLinkLastRecordedHearts);
-    const s32 max_life = sead::Mathi::clamp(sead::Mathi::roundUp(hearts, 4), 0xc, 0x50);
+
+    const s32 rounded_hearts = hearts + (hearts < 0 ? -6 : 0);
+    const s32 max_life = sead::Mathi::clamp((rounded_hearts + 3) / 4 * 4, 0xc, 0x50);
     mgr->setS32(max_life, mWolfLinkMaxLifeFlag);
 
     s32 life = max_life;
-    if ((mFlags & 0x2) == 0 && (mFlags & 0x4) == 0)
-        mgr->getS32(mWolfLinkLifeFlag, &life);
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 1;
+    if ((mFlags & (1 << bit)) == 0) {
+        bit = 2;
+        if ((mFlags & (1 << bit)) == 0)
+            mgr->getS32(mWolfLinkLifeFlag, &life);
+    }
 
     if (life < 1)
         life = 0xc;
