@@ -69,6 +69,16 @@ public:
     void addSize(s32 size);
     void addSize2(s32 size);
 
+    /// Argument for calculateHeapSizeStuff(). TODO: name the two fields.
+    struct HeapSizeArg {
+        u8 _0;
+        u64 _8;
+    };
+
+    /// Reorganizes the arena's resource data to reduce memory fragmentation.
+    void defragMemoryStuff(u8* buffer, u32 size, s32* progress);
+    void calculateHeapSizeStuff(const HeapSizeArg& arg);
+
     sead::Heap* getHeap() const { return mHeap; }
     sead::Heap* getHeap2() const { return mHeap2; }
     static constexpr size_t getListNodeOffset() { return offsetof(OverlayArena, mListNode); }

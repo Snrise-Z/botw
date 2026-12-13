@@ -65,6 +65,9 @@ public:
         /// True when the unit is in one of the states that use the .Tex1. file.
         bool isState6To8() const;
 
+        /// Releases the texture handles held by this unit.
+        void clearHandles_();
+
     private:
         friend class TextureHandleMgr;
         u64 _08;                              // 0x08
@@ -151,6 +154,7 @@ public:
     static void setInstance2(TextureHandleMgr* instance);
 
 private:
+    friend class ResourceMgrTask;
     enum class Flag : u8 {
         _1 = 0x1,
         _2 = 0x2,
@@ -180,6 +184,9 @@ private:
 
     void x(Unit* unit);
     void x_1(s32* count);
+    void x_2();
+    void xx();
+    void d();
 
     sead::TypedBitFlag<Flag, u8> mFlags;        // 0x08
     sead::TypedBitFlag<Flag2, u8> mFlags2;      // 0x09
