@@ -15,7 +15,7 @@ class MessageSenderCallCancelMaybe : public act::MessageSender {
 public:
     explicit MessageSenderCallCancelMaybe(ksys::MessageTransceiverBase* transceiver)
         : act::MessageSender(transceiver, cMessageType) {}
-    ~MessageSenderCallCancelMaybe() override;
+    ~MessageSenderCallCancelMaybe() override {}
 
     void* getUserData() override { return &mProcLink; }
 

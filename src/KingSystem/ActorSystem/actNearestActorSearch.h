@@ -1,0 +1,42 @@
+#pragma once
+
+#include <math/seadVector.h>
+#include <prim/seadSafeString.h>
+
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys::act {
+
+class Actor;
+class BaseProc;
+
+class NearestActorSearch {
+public:
+    NearestActorSearch(const char* name, Actor* self, BaseProc** result, const sead::Vector3f& pos);
+    virtual ~NearestActorSearch();
+
+private:
+    /* 0x08 */ sead::Vector3f mPosition{};
+    /* 0x14 */ f32 mDistance = 0.0f;
+    /* 0x18 */ u32 _18 = 0;
+    /* 0x20 */ sead::SafeString mSameGroupActorName{};
+    /* 0x30 */ sead::SafeString mName{};
+    /* 0x40 */ Actor* mSelf = nullptr;
+    /* 0x48 */ BaseProc** mResult = nullptr;
+};
+KSYS_CHECK_SIZE_NX150(NearestActorSearch, 0x50);
+
+class NearestActorByUniqueNameSearch {
+public:
+    NearestActorByUniqueNameSearch(const sead::Vector3f& pos, const sead::SafeString& name);
+
+private:
+    /* 0x00 */ sead::Vector3f mPosition{};
+    /* 0x10 */ sead::FixedSafeString<128> mName{};
+    /* 0xa8 */ BaseProcLink mHandle;
+    /* 0xb8 */ f32 mDistance = 0.0f;
+};
+KSYS_CHECK_SIZE_NX150(NearestActorByUniqueNameSearch, 0xc0);
+
+}  // namespace ksys::act

@@ -11,6 +11,10 @@
 #include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace uking::ai {
+class StoneOctarockWait;
+}  // namespace uking::ai
+
 namespace ksys::act::ai {
 
 class IRootAi {
@@ -22,12 +26,18 @@ public:
 bool loadActorParamsIntoClassDef(Actor* actor, AIDef* map_unit_def, AIDef* ai_tree_def, s32* count,
                                  u32* i, InstParamPack::Buffer* params);
 
+/// Returns the extra heap size required to store the given creation-time parameters in an AIDef.
+s32 getExtraHeapSizeForParams(InstParamPack::Buffer* params);
+
 enum class RootAiFlag {
     _8 = 8,
 };
 
 // TODO: rename
-enum class RootAiFlag2 {};
+enum class RootAiFlag2 {
+    // Checked by the Stone Octarock AIs when deciding whether to stand guard.
+    _1 = 1,
+};
 
 class RootAi : public Ai, public IRootAi {
     SEAD_RTTI_OVERRIDE(RootAi, Ai)
@@ -89,6 +99,7 @@ public:
 private:
     friend class ActionBase;
     friend class DemoRootAI;
+    friend class uking::ai::StoneOctarockWait;
 
     // TODO: rename and put this in a different translation unit
     struct SomeStruct {

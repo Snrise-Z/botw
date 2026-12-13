@@ -27,6 +27,7 @@ namespace ksys {
 
 namespace as {
 class ASList;
+class IntSelector;
 }  // namespace as
 
 namespace map {
@@ -160,6 +161,7 @@ public:
     Schedule* getSchedule() const { return mSchedule; }
 
     const sead::Matrix34f& getMtx() const { return mMtx; }
+    gsys::Model* getModel() const { return mModel; }
     const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
     void getHomePos(sead::Vector3f* pos) const;
     const sead::Vector3f& getVelocity() const { return mVelocity; }
@@ -170,6 +172,8 @@ public:
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
+
+    void clearFadeInCreate();
 
     const MesTransceiverId* getMesTransceiverId() const { return mMsgTransceiver.getId(); }
     ActorMessageTransceiver& getMessageTransceiver() { return mMsgTransceiver; }
@@ -253,7 +257,7 @@ public:
     virtual void calcMaybe();
     virtual void m70();
     virtual void updatePositionMaybe();
-    virtual void m72();
+    virtual void actorHpStuff();
     virtual void m73();
     virtual void m74();
     virtual void m75();
@@ -364,9 +368,13 @@ public:
         return offsetof(Actor, mVillagerListNode);
     }
 
+    /// Returns the Mii's colour index, or -1 if the actor has no Mii data.
+    s32 getMiiColorIndex() const;
+
 protected:
     friend class ActorCreator;
     friend class ai::RootAi;
+    friend class as::IntSelector;
 
     struct Unk1 {
         Actor* actor;
