@@ -61,14 +61,14 @@ void ForestRenderer::Instance::release() {
 void ForestRenderer::Unit::release() {
     if (mState) {
         mDrawUnits.freeBuffer();
+        _0c = 0;
         _10 = 0;
-        _14 = 0;
         _18 = 0;
         _30 = 0;
         _38 = 0;
-        _3b = 0xff;
-        _3c = 0xff;
         _3d = 0xff;
+        _3c = 0xff;
+        _3b = 0xff;
         _40 = 0;
         mState = 0;
     }

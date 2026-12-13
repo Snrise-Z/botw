@@ -1,16 +1,47 @@
 target_sources(uking PRIVATE
+    actActorBind.cpp
+    actActorBind.h
+    actActorWeapons.h
+    actBoneControlEyeball.cpp
+    actBoneControlEyeball.h
+    actBoneControlSpine.cpp
+    actBoneControlSpine.h
+    actBoneCopyActorBind.cpp
+    actBoneCopyActorBind.h
+    actBoneHandle.cpp
+    actBoneHandle.h
+    actBoneHandleBase.cpp
+    actBoneHandleBase.h
+    actCCAccessor.cpp
+    actChemical.h
+    actDropHandleList.cpp
+    actDropHandleList.h
+    actDropMgr.cpp
+    actDropMgr.h
     actFarActorMerge.h
     actHorseOptions.h
+    actLifeRecoverParams.h
+    actLifeRecoveryInfo.cpp
+    actLODMgr.cpp
     actLODMgr.h
+    actModelBindInfo.cpp
+    actModelBindInfo.h
+    actMultiBoneActorBind.cpp
+    actMultiBoneActorBind.h
+    actMultiBoneActorBind12.cpp
+    actMultiBoneActorBind16.cpp
+    actMultiBoneActorBind20.cpp
+    actMultiBoneActorBind36.cpp
+    actNearestActorSearch.cpp
+    actNearestActorSearch.h
     actPlayerArmors.cpp
     actPlayerArmors.h
     actPlayerArmorsBase.h
     actPlayerLink.h
     actPreActorPool.cpp
     actPreActorPool.h
-    actSchedule.h
-    actVillagerMgr.cpp
-    actVillagerMgr.h
+    actWeaponGlobal.h
+    actWeaponGlobalSub.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
     AS/asElement.h
@@ -30,6 +61,7 @@ target_sources(uking PRIVATE
     Awareness/actAwareness.h
     Awareness/actAwarenessDefs.cpp
     Awareness/actAwarenessDefs.h
+    Awareness/actAwarenessFilter.h
     Awareness/actAwarenessHearingSensor.h
     Awareness/actAwarenessHearingSensorParam.h
     Awareness/actAwarenessInstance.cpp
@@ -46,14 +78,14 @@ target_sources(uking PRIVATE
     Awareness/actAwarenessSourcePool.h
     Awareness/actAwarenessWorrySensor.h
     Awareness/actAwarenessWorrySensorParam.h
+    Awareness/actIsActorAwarenessSourceFilter.cpp
+    Awareness/actIsActorAwarenessSourceFilter.h
     Profiles/actRopeBase.cpp
     Profiles/actRopeBase.h
     Profiles/actWeaponBase.cpp
     Profiles/actWeaponBase.h
     actActor.cpp
     actActor.h
-    actActorBind.cpp
-    actActorBind.h
     actActorCaptureMgr.cpp
     actActorCaptureMgr.h
     actActorCreator.cpp
@@ -76,12 +108,6 @@ target_sources(uking PRIVATE
     actActorTemplate.h
     actActorUtil.cpp
     actActorUtil.h
-    actChemical.h
-    actActorWeapons.h
-    actWeaponGlobal.h
-    actWeaponGlobalSub.h
-    actModelBindInfo.cpp
-    actModelBindInfo.h
     actAiAction.cpp
     actAiAction.h
     actAiActionBase.cpp
@@ -125,17 +151,6 @@ target_sources(uking PRIVATE
     actBaseProcMap.h
     actBaseProcMgr.cpp
     actBaseProcMgr.h
-    actBoneControlEyeball.cpp
-    actBoneControlEyeball.h
-    actBoneControlSpine.cpp
-    actBoneControlSpine.h
-    actBoneCopyActorBind.cpp
-    actBoneCopyActorBind.h
-    actBoneHandle.cpp
-    actBoneHandle.h
-    actBoneHandleBase.cpp
-    actBoneHandleBase.h
-    actCCAccessor.cpp
     actCCAccessor.h
     actClusteredRenderer.cpp
     actClusteredRenderer.h
@@ -143,10 +158,6 @@ target_sources(uking PRIVATE
     actDebug.h
     actDebugFinder.cpp
     actDebugFinder.h
-    actDropHandleList.cpp
-    actDropHandleList.h
-    actDropMgr.cpp
-    actDropMgr.h
     actGlobalParameter.cpp
     actGlobalParameter.h
     actIDamageManager.cpp
@@ -160,13 +171,14 @@ target_sources(uking PRIVATE
     actLifeRecoveryInfo.h
     actLodState.cpp
     actLodState.h
-    actNearestActorSearch.cpp
-    actNearestActorSearch.h
     actPhysicsConstraints.cpp
     actPhysicsConstraints.h
     actPhysicsUserTag.cpp
     actPhysicsUserTag.h
+    actSchedule.h
     actTag.h
+    actVillagerMgr.cpp
+    actVillagerMgr.h
     actionDummyAction.cpp
     actionDummyAction.h
     aiDemoRootAI.cpp

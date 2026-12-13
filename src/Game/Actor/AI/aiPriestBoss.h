@@ -2,6 +2,10 @@
 
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+namespace uking {
+class AITreeVariableBase;
+}
+
 namespace uking::ai {
 
 class PriestBoss : public ksys::act::ai::Ai {
@@ -14,6 +18,10 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+
+    void setPriestBossMetaAIUnit(uking::AITreeVariableBase* unit) {
+        *reinterpret_cast<uking::AITreeVariableBase**>(mPriestBossMetaAIUnit_a) = unit;
+    }
 
 protected:
     // aitree_variable at offset 0x38
