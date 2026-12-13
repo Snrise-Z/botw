@@ -12,6 +12,7 @@
 #include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/Physics/System/physContactMgr.h"
 #include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Physics/physLayerMaskBuilder.h"
 #include "KingSystem/Utils/Types.h"
@@ -65,6 +66,18 @@ public:
         const auto type = getContactLayerType(layer);
         mSubscribedLayers[int(type)].set(mask);
         mLayerMask2[int(type)].set(mask);
+    }
+
+    /// Clear all subscribed contact layers.
+    void clearLayers() {
+        mSubscribedLayers[0].makeAllZero();
+        mSubscribedLayers[1].makeAllZero();
+    }
+
+    /// Subscribe to every contact layer.
+    void subscribeAllLayers() {
+        mSubscribedLayers[0].makeAllOne();
+        mSubscribedLayers[1].makeAllOne();
     }
 
     void setLayerMasks(const LayerMaskBuilder& builder) {
@@ -130,6 +143,8 @@ public:
 
         Iterator& operator++() {
             ++mIdx;
+            while (mIdx != mPointsNum && mPoints[mIdx]->flags.isOn(ContactPoint::Flag::Invalid))
+                ++mIdx;
             return *this;
         }
 

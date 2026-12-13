@@ -3,7 +3,7 @@
 #include <basis/seadTypes.h>
 #include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
-#include "KingSystem/Event/evtManager.h"
+#include "KingSystem/Event/evtCallArg.h"
 #include "KingSystem/Event/evtMetadata.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -19,10 +19,10 @@ class BaseProcLinkForEvent {
 public:
     BaseProcLinkForEvent();
     BaseProcLinkForEvent(const Metadata& metadata, act::Actor* actor);
-    BaseProcLinkForEvent(const Manager::CallArg& arg);
+    BaseProcLinkForEvent(const CallArg& arg);
     virtual ~BaseProcLinkForEvent() = default;
 
-    void init(const Manager::CallArg& arg);
+    void init(const CallArg& arg);
     void assign(const BaseProcLinkForEvent& other);
     act::Actor* acquireActor() const;
 

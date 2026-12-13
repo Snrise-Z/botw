@@ -97,6 +97,7 @@ target_sources(uking PRIVATE
   resCounter.h
   resEntryFactory.cpp
   resEntryFactory.h
+  resFilePathContainer.h
   resGameResourceSystem.cpp
   resGameResourceSystem.h
   resHandle.cpp

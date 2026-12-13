@@ -7,8 +7,14 @@ target_sources(uking PRIVATE
   uiDurationTimer.h
   uiFadeProgress.cpp
   uiFadeProgress.h
+  uiItemIconPart.cpp
+  uiItemIconPart.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
+  uiMainScreenAppGaugePart.cpp
+  uiMainScreenAppGaugePart.h
+  uiMainScreenArrowPart.cpp
+  uiMainScreenArrowPart.h
   uiManager.h
   uiMapAppDataMgr.h
   uiMapArea.h
@@ -51,6 +57,7 @@ target_sources(uking PRIVATE
   uiPictureLoader.cpp
   uiPictureLoader.h
   uiPictureResource.h
+  uiRuneAppDisplayInfo.h
   uiScreenAppMap.h
   uiScreenEx.h
   uiScreenFactory.h

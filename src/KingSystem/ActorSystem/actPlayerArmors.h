@@ -24,6 +24,9 @@ public:
 
     void setActor(Actor* actor);
 
+    /// Returns the link to the armor actor in the given slot (0: head, 1: upper, 2: lower).
+    BaseProcLink& getLink(s32 index) { return mLinks[index]; }
+
     /// Deletes every armor actor and resets the associated links.
     void reset();
 
