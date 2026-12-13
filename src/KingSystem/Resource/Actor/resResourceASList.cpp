@@ -157,22 +157,22 @@ bool ASList::m7_() {
 void ASList::addAS_(s32 index, AS* as) {
     mASDefines[index].as = as;
 
-    _2b0 = _2b0 > as->_3b8 ? _2b0 : as->_3b8;
+    _2b0 = _2b0 > as->mPriority ? _2b0 : as->mPriority;
 
-    const auto as_counter = as->_3b9;
+    const auto as_counter = as->mAssetCount;
     if (_2b1 == 0) {
         _2b1 = as_counter;
-        _2b3 = as->_3bb;
+        _2b3 = as->mAssetTypeFlags;
     } else {
         u8* flags1;
         u8* flags2;
         if (as_counter > _2b1) {
             _2b1 = as_counter;
-            flags1 = &as->_3bb;
+            flags1 = &as->mAssetTypeFlags;
             flags2 = &_2b3;
         } else {
             flags1 = &_2b3;
-            flags2 = &as->_3bb;
+            flags2 = &as->mAssetTypeFlags;
         }
 
         for (int i = 0; i < 6; ++i) {
@@ -184,7 +184,7 @@ void ASList::addAS_(s32 index, AS* as) {
         }
     }
 
-    _2b2 |= as->_3ba;
+    _2b2 |= as->mHasPartialPlayback;
 }
 
 const char* ASList::getASFileName(const sead::SafeString& name) const {

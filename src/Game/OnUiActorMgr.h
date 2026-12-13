@@ -18,6 +18,8 @@ public:
     OnUiActorMgr();
     virtual ~OnUiActorMgr();
 
+    void init(sead::Heap* heap);
+
 private:
     u8 _38[0x1f8 - 0x38];  // 0x38
 };

@@ -21,7 +21,7 @@ CylinderShape::CylinderShape(const CylinderShapeParam& param, hkpCylinderShape* 
     : mVertexA(param.vertex_a), mVertexB(param.vertex_b), mRadius(param.radius),
       mMaterialMask(param.common.getMaterialMask()), mHavokShape(hk_shape) {
     if (param.common.item_code_disable_stick)
-        mMaterialMask.getData().setCustomFlag(MaterialMaskData::CustomFlag::_0);
+        mMaterialMask.getData().setCustomFlag(MaterialMaskData::CustomFlag::ItemCodeDisableStick);
 
     setMaterialMask(mMaterialMask);
 }
