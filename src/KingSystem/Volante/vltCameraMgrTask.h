@@ -7,6 +7,10 @@
 #include "KingSystem/Utils/Types.h"
 #include "KingSystem/Volante/vltNodeMap.h"
 
+namespace uking::frm {
+class RootTask;
+}
+
 namespace ksys::vlt {
 
 /// Task that manages the Volante cameras.
@@ -24,13 +28,15 @@ public:
         Parameter();
         virtual ~Parameter() = default;
 
-        s32 _8;  // 0x08
+        s32 mCameraCount;  // 0x08
     };
 
     explicit CameraMgrTask(const sead::TaskConstructArg& arg);
     ~CameraMgrTask() override;
 
 private:
+    friend class uking::frm::RootTask;
+
     NodeMap<CameraMgrTask> mNodeMap;  // 0x178
 };
 KSYS_CHECK_SIZE_NX150(CameraMgrTask::Parameter, 0x10);

@@ -38,6 +38,9 @@ public:
 
     void startEventFlow(bool start);
 
+    /// Loads the resources of every event in this context.
+    bool loadEventResources(bool pause);
+
     void loadChildrenEvents();
     bool calc();
     void updateEventsStatus();
@@ -57,6 +60,8 @@ public:
     sead::SafeString getEntryPointName() const;
 
 private:
+    friend class Manager;
+
     /// Event flow loaded lazily for one of the child events referenced by the active event.
     struct ChildEventFlow {
         EventFlow* flow = nullptr;  // 0x00

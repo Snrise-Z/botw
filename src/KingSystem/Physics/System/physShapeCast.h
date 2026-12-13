@@ -33,9 +33,9 @@ protected:
 
 public:
     enum class Mode {
-        _0 = 0,
-        _1 = 1,
-        _2 = 2,
+        StopAtFirstHit = 0,
+        ClosestHit = 1,
+        AllHits = 2,
     };
 
     ShapeCast(RigidBody* body, QueryContactPointInfo* contact_point_info, Mode mode);
@@ -51,7 +51,7 @@ public:
     const sead::Vector3f& getEnd() const { return mTo; }
     QueryContactPointInfo* getContactPointInfo() const { return mContactPointInfo; }
     /// Whether the query hit something.
-    bool hasHit() const { return _40; }
+    bool hasHit() const { return mHasHit; }
     void setStartAndEnd(const sead::Vector3f& start, const sead::Vector3f& end);
     void setStartAndDisplacement(const sead::Vector3f& start, const sead::Vector3f& displacement);
     void setStartAndDisplacementScaled(const sead::Vector3f& start,
@@ -80,10 +80,10 @@ protected:
     /// The end position of the ray in world space.
     sead::Vector3f mTo = sead::Vector3f::zero;
     sead::Quatf mRotation = sead::Quatf::unit;
-    bool _40{};
-    bool _41{};
-    bool _42{};
-    int _44{};
+    bool mHasHit{};
+    bool mHasHitAtStart{};
+    bool mHasHitDuringCast{};
+    int mQueryExecuted{};
     Mode mMode{};
 };
 

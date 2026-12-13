@@ -13,6 +13,8 @@ class Resetter {
     SEAD_SINGLETON_DISPOSER(Resetter)
 
 public:
+    void init();
+
     bool finishedReset();
 
     /// Requests a warp reset to a position described by @a translate and @a rotate, using
