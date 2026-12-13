@@ -15,6 +15,7 @@ add_library(aal OBJECT
   include/aal/FxReverbI3DL2InitializeArg.h
   include/aal/Handle.h
   include/aal/IAssetInfoReadable.h
+  include/aal/ISpeakerBalanceSupplier.h
   include/aal/StreamingViewer.h
   include/aal/TimedFader.h
   src/dummy.cpp

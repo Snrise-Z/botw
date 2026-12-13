@@ -38,6 +38,8 @@ target_sources(uking PRIVATE
   sndSoundShieldingAreaMgr.h
   sndSoundVoiceLimiter.cpp
   sndSoundVoiceLimiter.h
+  sndSpeakerBalanceSupplier.cpp
+  sndSpeakerBalanceSupplier.h
   sndUiSoundMgr.cpp
   sndUiSoundMgr.h
   sndWindEnvSound.cpp
