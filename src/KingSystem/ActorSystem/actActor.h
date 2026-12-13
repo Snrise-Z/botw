@@ -26,10 +26,6 @@ namespace gsys {
 class Model;
 }  // namespace gsys
 
-namespace uking::act {
-class Rideable;
-}
-
 namespace ksys {
 
 namespace as {

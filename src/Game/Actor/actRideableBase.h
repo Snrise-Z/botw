@@ -24,14 +24,18 @@ public:
         // 0x00
         ksys::as::ASList* mASList;
         // 0x08
-        u8 _8[0x26];
+        u8 _8;
+        // 0x09
+        bool mGearSlotIsSet;
+        // 0x0a
+        u8 _a[0x24];
         // 0x2e
         s8 mGearSlot;
     };
 
     /// Returns the gear slot to use for the current animation.
     s32 getGearSlotMaybe() {
-        if (mASController._8[1])
+        if (mASController.mGearSlotIsSet)
             return mASController.mGearSlot;
         return mASController.getPlayingGearSlotMaybe();
     }
