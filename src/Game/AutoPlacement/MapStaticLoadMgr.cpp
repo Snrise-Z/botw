@@ -37,7 +37,7 @@ void MapStaticLoadMgr::requestStaticMubinLoads() {
         ksys::res::LoadRequest arg;
         arg.mRequester = "MapStaticLoadMgr";
         arg.mIsOnDemandLoad = true;
-        arg._26 = false;
+        arg.mDeferUnload = false;
 
         sead::FixedSafeString<64> path;
         path.format("Map/%s/Static.mubin", sMapNames[i].cstr());

@@ -150,7 +150,7 @@ sead::DirectResource* TempResourceLoader::load(TempResourceLoader::LoadArg& arg)
         } else {
             ResourceMgrTask::DirectLoadArg load_arg{};
             load_arg.heap = arena->getHeap();
-            load_arg.req._21 = false;
+            load_arg.req.mIsBootUpResource = false;
             load_arg.req.mIsOnDemandLoad = true;
             load_arg.req.mPath = arg.load_req.mPath;
             load_arg.req.mAocFileDevice = arg.load_req.mAocFileDevice;

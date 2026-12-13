@@ -221,7 +221,7 @@ void ForestRenderer::releaseResource(bool immediate) {
         }
 
         if (immediate)
-            handle.mHandle.resetUnitFlag20000IfSuccess();
+            handle.mHandle.resetUnitDeferredUnloadIfSuccess();
         handle.mHandle.requestUnload2();
         handle.mState = 1;
     }
@@ -376,7 +376,7 @@ ForestRenderer::ItemArray::~ItemArray() {
 }
 
 ForestRenderer::ModelResHandle::~ModelResHandle() {
-    mHandle.unloadAndResetUnitFlag20000();
+    mHandle.unloadAndResetUnitDeferredUnload();
 }
 
 ForestRenderer::Instance::~Instance() {

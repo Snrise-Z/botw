@@ -32,7 +32,7 @@ void ArcResourceMgr::loadArchive(sead::Heap* heap, const sead::SafeString& path)
     req.mRequester = "ui::ArcResourceMgr";
     req.mLoadDataAlignment = 0x1000;
     req.mIsOnDemandLoad = false;
-    req._26 = false;
+    req.mDeferUnload = false;
 
     res::Handle::Status status;
     sead::DirectResource* resource = handle->load(archivePath, &req, &status);

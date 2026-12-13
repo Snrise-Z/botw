@@ -91,6 +91,7 @@ target_sources(uking PRIVATE
   seadControllerRumbleAddon.h
   seadDebugMenuSkinBase.h
   seadDebugMenuSkinDefault.h
+  seadMessageSetBase.h
   seadNinJoyNpadController.h
   seadNinSixAxisSensorAddon.h
   seadRendering.h
