@@ -241,6 +241,7 @@ bool GameScene::initialize(const InitArg& arg) {
                                                    sead::Heap::cHeapDirection_Forward, false);
     OnUiActorMgr::createInstance(on_ui_heap);
     OnUiActorMgr::instance()->init(on_ui_heap);
+    on_ui_heap->adjust();
     if (OnUiActorMgr::instance())
         nullsub_2647();
 

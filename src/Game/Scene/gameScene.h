@@ -196,7 +196,7 @@ private:
     void* _358 = nullptr;  // 0x358 (sead::OrthoCamera)
 
     ksys::FixedDrawMethodList<3> mDrawMethods;  // 0x360
-    u8 _4a8[0x18];                              // 0x4a8
+    u8 _4a8[0x18];                              // 0x4a8 (purpose unknown)
 
     ksys::frm::DebugStatus mDebugStatus1;  // 0x4c0
     ksys::frm::DebugStatus mDebugStatus2;  // 0x5d0
