@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::action {
 
@@ -18,8 +19,15 @@ public:
 protected:
     void calc_() override;
 
+private:
+    /// Spawns the electric water ball actor and configures its chemical element.
+    bool aiEmitElectricWaterBallInit();
+
     // static_param at offset 0x20
     sead::SafeString mActorName_s{};
+    // 0x30
+    ksys::act::BaseProcLink mProcLink;
 };
+KSYS_CHECK_SIZE_NX150(EmitElectricWaterBall, 0x40);
 
 }  // namespace uking::action

@@ -48,6 +48,7 @@ add_library(aal OBJECT
   include/aal/ShapeMgr.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
+  include/aal/SoundParam.h
   include/aal/SoundSource.h
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
@@ -59,9 +60,11 @@ add_library(aal OBJECT
   include/aal/System.h
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
+  include/aal/VirtualizeMode.h
   src/AudioMetaReader.cpp
   src/AuxBusMgr.cpp
   src/ConeFactory.cpp
+  src/Handle.cpp
   src/Interior.cpp
   src/ListenerMgr.cpp
   src/ShapeMgr.cpp

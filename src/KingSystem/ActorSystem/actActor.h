@@ -62,6 +62,10 @@ class CharacterController;
 class NavMeshCharacter;
 }  // namespace phys
 
+namespace chm {
+class Object;
+}  // namespace chm
+
 namespace res {
 class Handle;
 }  // namespace res
@@ -359,6 +363,8 @@ public:
     virtual Chemical* getChemicalStuff();
     virtual ActorWeapons* getWeapons();
     Chemical* getChemical() const { return mChemical; }
+    /// Returns the chemical object with the given index, or null if there is no such object.
+    chm::Object* getChemicalObject(s32 index);
     virtual PlayerArmors* getArmors();
     virtual void m100();
     virtual void m101();
