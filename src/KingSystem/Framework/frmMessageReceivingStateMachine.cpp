@@ -13,9 +13,6 @@ class ScreenBaseEx;
 namespace ksys::frm {
 
 template <typename T>
-MessageReceivingStateMachine<T>::~MessageReceivingStateMachine() = default;
-
-template <typename T>
 int MessageReceivingStateMachine<T>::receive(const Message& message) {
     if (this->mImpl.mState == nullptr) {
         StateBase* requested = this->mImpl.mRequestedState;

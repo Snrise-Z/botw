@@ -52,7 +52,7 @@ void ForkGanonBeastHeadBarrier::calc_() {
     eft::Effect effect;
     ksys::xlink::xlinkSearchAndEmit(getActor(), "Shockwave", ksys::xlink::SearchType::Both,
                                     &effect);
-    effect.setPosition(uking::act::getPlayerPosition());
+    effect.setPos(uking::act::getPlayerPosition());
 }
 
 // NON_MATCHING: the compiler hoists the actor position loads and keeps the normalised direction

@@ -4,12 +4,15 @@ target_sources(uking PRIVATE
   sndBgm.cpp
   sndBgm.h
   sndBattleBgmGroup.h
+  sndBattleTensionState.h
   sndBgmArg.h
   sndBossBgmState.h
   sndEnvSeEmitPoint.h
   sndEnvSePointMgr.h
   sndExpressionSoundCtrl.h
+  sndFxMgr.cpp
   sndFxMgr.h
+  sndFxMgrResourceLoadTmp.h
   sndInfoData.cpp
   sndInfoData.h
   sndMusicDefinition.cpp
