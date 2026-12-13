@@ -36,8 +36,11 @@ void NPCChasePlayerBlueFire::leave_() {
     ksys::act::ai::Ai::leave_();
 }
 
-// NON_MATCHING: register allocation and instruction scheduling only; unlike the original, this
-// version keeps the actor and target positions in registers instead of spilling and reloading them.
+// NON_MATCHING: codegen only. The original re-tests isCurrentChild("追跡") in the shared tail and
+// duplicates the setDynamicParam(target_pos, "TargetPos") call for both outcomes of that (side
+// effect-free, hence redundant) test, whereas this build emits the call once. The target position
+// is also moved through general-purpose instead of vector registers, and the stores are scheduled
+// differently.
 void NPCChasePlayerBlueFire::calc_() {
     auto* child = getCurrentChild();
 
@@ -129,17 +132,16 @@ bool NPCChasePlayerBlueFire::checkNearbyPlayerChaseConditions() {
         auto* source = sensor->getSourcePool().getNextSource(&filter);
         if (!source)
             break;
-        if (source->getDistance() < *mLostDist_s) {
+
+        // Only the sight sensor is queried once; the search continues with the hearing sensor.
+        sensor_idx = 1;
+
+        if (source->getDistance() < *mLostDist_s)
             target_link = &source->getTargetLink();
-            sensor_idx = 1;
-        }
     }
 
-    if (!target_link)
-        return false;
-
     ksys::act::ActorLinkConstDataAccess accessor;
-    if (!ksys::act::acquireActor(target_link, &accessor))
+    if (!target_link || !ksys::act::acquireActor(target_link, &accessor))
         return false;
     if (!accessor.isPlayerProfile())
         return false;
