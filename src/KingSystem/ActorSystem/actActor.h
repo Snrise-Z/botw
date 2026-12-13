@@ -88,6 +88,7 @@ class ActorParam;
 class Attention;
 class ActorAttention;
 class AwarenessInstance;
+class AwarenessSourceHolder;
 class ActorWeapons;
 class BaseProcLink;
 class BoneControl;
@@ -139,7 +140,9 @@ public:
         _29 = 0x29,
         _2a = 0x2a,
         _2b = 0x2b,
-        _2e = 0x2e,
+        /// Set on actors whose own message transceiver must not be used;
+        /// ActorLinkConstDataAccess::getMessageTransceiverId returns a default id instead.
+        IsMessageTransceiverDisabled = 0x2e,
         _33 = 0x33,
         _39 = 0x39,
     };
@@ -158,6 +161,8 @@ public:
         /// Set once the actor has fully noticed the target.
         IsAware = 0x2000000,
         Alive = 0x4000000,
+        /// Set on actors while a sandstorm makes them emit the force-escape signal to nearby prey.
+        IsInSandstorm = 0x8000000,
         /// Set on actors that are attached to a parent actor through the connected calc parent.
         HasConnectedCalcParent = 0x40000000,
     };
@@ -415,6 +420,9 @@ public:
     /// The actor's LOD state, or null if the actor has no LOD state.
     LodState* getLodState() const { return mLodState; }
 
+    /// The awareness source holder that carries the actor's own awareness state.
+    AwarenessSourceHolder* getAwarenessSourceHolder() const { return mAwarenessSourceHolder; }
+
     void emitBasicSigOn();
     void emitBasicSigOff();
     bool checkBasicSig() const;
@@ -478,7 +486,8 @@ protected:
     /* 0x1a0 */ void* _1a0 = nullptr;
     /* 0x1a8 */ void* _1a8 = nullptr;
     /* 0x1b0 */ Unk1 mUnk1;
-    /* 0x1c0 */ u32 _1c0 = 3;
+    /// Scheduling priority used for this actor's calc jobs; set by the actor class itself.
+    /* 0x1c0 */ u32 mJobPriority = 3;
 
     /* 0x1c8 */ BaseProcJobHandlerDualT<Actor> mJob0{this, &Actor::job0_1, &Actor::job0_2};
     /* 0x238 */ BaseProcJobHandlerDualT<Actor> mJob1{this, &Actor::job1_1, &Actor::job1_2};
@@ -541,7 +550,7 @@ protected:
     /* 0x528 */ PhysicsUserTag mPhysicsUserTag{this};
     /* 0x540 */ sead::Atomic<bool> _540 = false;
 
-    /* 0x548 */ void* _548 = nullptr;
+    /* 0x548 */ AwarenessSourceHolder* mAwarenessSourceHolder = nullptr;
     /* 0x550 */ AwarenessInstance* mAwareness = nullptr;
     /* 0x558 */ ai::RootAi* mRootAi = nullptr;
     /* 0x560 */ as::ASList* mASList = nullptr;

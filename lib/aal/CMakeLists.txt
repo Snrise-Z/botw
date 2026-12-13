@@ -8,6 +8,7 @@ add_library(aal OBJECT
   include/aal/AudioMetaParam.h
   include/aal/AudioMetaParamTable.h
   include/aal/AudioMetaReader.h
+  include/aal/AssetInfo.h
   include/aal/AuxBusCtrl.h
   include/aal/AuxBusDataCtrl.h
   include/aal/AuxBusDataSerialCtrl.h
@@ -16,6 +17,7 @@ add_library(aal OBJECT
   include/aal/Cone.h
   include/aal/ConeFactory.h
   include/aal/DeviceType.h
+  include/aal/Emitter.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
   include/aal/FxDelayInitializeArg.h
@@ -39,6 +41,7 @@ add_library(aal OBJECT
   include/aal/Listener.h
   include/aal/ListenerMgr.h
   include/aal/ListenerPoser.h
+  include/aal/LoopAssetListReader.h
   include/aal/Meter.h
   include/aal/NamedObj.h
   include/aal/Shape.h
@@ -53,6 +56,7 @@ add_library(aal OBJECT
   include/aal/SpatialPlayingParam.h
   include/aal/SpatialPlayingParamPool.h
   include/aal/StreamingViewer.h
+  include/aal/System.h
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
   src/AudioMetaReader.cpp
