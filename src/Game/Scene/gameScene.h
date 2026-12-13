@@ -55,6 +55,18 @@ void* getDemoHandler();
 void resetRemainsBGCameraStatics();
 }  // namespace act
 
+/// Target object for GameScene's draw-method delegates. The original keeps a single file-local
+/// instance of this class and binds its draw callbacks to that instance instead of to the scene.
+/// The function list names those callbacks as the free functions uking::drawLayoutScene,
+/// uking::drawKsysScene and uking::drawDebugSceneStubbed; in the original they are the member
+/// functions bound here.
+class GameSceneDrawMethod {
+public:
+    void drawLayoutScene(s32 arg);
+    void drawKsysScene(s32 arg);
+    void drawDebugSceneStubbed(s32 arg);
+};
+
 /// Entry point of the game's main scene. It owns the stage, the actor heaps and the state machine
 /// that drives the game flow.
 class GameScene {
@@ -155,15 +167,11 @@ private:
     // Binds a GameScene member function so that it can be run on a worker thread.
     using ThreadDelegate = sead::Delegate2<GameScene, sead::Thread*, s64>;
     // Callback bound to each draw method in the fixed draw method list.
-    using DrawMethodFunction = sead::Delegate1<GameScene, s32>;
+    using DrawMethodFunction = sead::Delegate1<GameSceneDrawMethod, s32>;
 
     struct sb {
         static void init(ksys::DrawMethodList* list, s32 count, agl::lyr::DrawMethod* buffer);
     };
-
-    void drawLayoutScene(s32 arg);
-    void drawKsysScene(s32 arg);
-    void drawDebugSceneStubbed(s32 arg);
 
     sead::FixedSafeString<256> _8;   // 0x008
     u8 _120 = 0;                     // 0x120
@@ -231,8 +239,9 @@ private:
     PosTrackerUploadScheduler mPosTracker;  // 0x990
     u8 _9d8[0x8];                           // 0x9d8
 
-    static bool sIsOpenWorldDemo;        // 0x71025cb0ed
-    static bool sIsOpenWorldDemoForced;  // 0x71025cb0eb
+    static bool sIsOpenWorldDemo;           // 0x71025cb0ec
+    static bool sIsOpenWorldDemoForced;     // 0x71025cb0eb
+    static bool sIsOpenWorldDemoRequested;  // 0x71025cb0ed
     static GameScene* sInstance;
 };
 KSYS_CHECK_SIZE_NX150(GameScene, 0x9e0);

@@ -14,9 +14,9 @@ target_sources(uking PRIVATE
     UI/ArcResourceMgr.h
     UI/ArcResourceMgrEui.h
     UI/euiAnimatorSet.h
-    UI/euiAnimButton.h
     UI/euiBoxCursorMgr.h
     UI/euiAnimator.h
+    UI/euiAnimButton.h
     UI/euiButtonBase.h
     UI/euiControlBase.h
     UI/euiDrawInfoEx.h
@@ -24,17 +24,18 @@ target_sources(uking PRIVATE
     UI/euiMessageMgr.h
     UI/euiMessageSet.h
     UI/euiMessageString.h
-    UI/euiScreen.h
-    UI/euiScreenMgr.h
     UI/euiTagProcessor.h
-    UI/euiUniteButton.h
     UI/nnFontTagProcessorBase.h
-    UI/UI.cpp
-    UI/UI.h
     UI/ui2dAnimTransform.h
-    UI/ui2dAnimTransformBasic.h
     UI/ui2dDynamicCastMaybe.cpp
     UI/ui2dDynamicCastMaybe.h
+    UI/uiControl.h
+    UI/euiScreen.h
+    UI/euiScreenMgr.h
+    UI/euiUniteButton.h
+    UI/UI.cpp
+    UI/UI.h
+    UI/ui2dAnimTransformBasic.h
     UI/ui2dTexMap.h
     UI/ui2dTextureInfo.h
     UI/LayoutResourceMgr.cpp
@@ -116,7 +117,6 @@ target_sources(uking PRIVATE
     Terminal.h
     Timer.cpp
     Timer.h
-    UI/uiControl.h
     UI/uiFade.h
     UI/uiMessageTipsControl.cpp
     UI/uiMessageTipsControl.h

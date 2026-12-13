@@ -52,6 +52,7 @@
 #include "KingSystem/System/MaskController.h"
 #include "KingSystem/System/PerformanceMgrNx.h"
 #include "KingSystem/System/UI/euiScreenMgr.h"
+#include "KingSystem/World/worldManager.h"
 
 #include <gsys/gsysSystemTask.h>
 #include <nn/err.h>
@@ -59,6 +60,8 @@
 #include <new>
 
 namespace {
+uking::GameSceneDrawMethod sDrawMethod;
+
 void destroyVirtualObject(void* object) {
     if (!object)
         return;
@@ -70,6 +73,7 @@ void destroyVirtualObject(void* object) {
 namespace uking {
 bool GameScene::sIsOpenWorldDemo{};
 bool GameScene::sIsOpenWorldDemoForced{};
+bool GameScene::sIsOpenWorldDemoRequested{};
 GameScene* GameScene::sInstance = nullptr;
 
 bool GameScene::ret0() {
@@ -80,32 +84,33 @@ void GameScene::m11_null() {}
 
 // NON_MATCHING: identical member construction, draw method setup and event/instance stores; the
 // compiler emits the inlined message transceiver constructor and the draw method delegate stores
-// with a different instruction schedule. The open-world-demo flag is kept in GameScene's static
-// instead of the equivalent field of the game configuration singleton.
+// with a different instruction schedule.
 GameScene::GameScene()
     : mMessageTransceiver(this), mDebugStatus1("ステージ生成中", 0),
       mDebugStatus2("ステージ破棄中", 0), mEvent(true) {
-    // The original stores this flag into a game configuration singleton.
-    sIsOpenWorldDemo = true;
+    ksys::world::Manager::instance()->setGameSceneInitialized(true);
 
     sb::init(&mDrawMethods, 3, mDrawMethods.getStorage());
 
-    struct DrawMethodSetup {
-        const char* name;
-        void (GameScene::*function)(s32);
-    };
-    static const DrawMethodSetup setups[] = {
-        {"GameScene_Layout", &GameScene::drawLayoutScene},
-        {"Ksys_DrawScene", &GameScene::drawKsysScene},
-        {"GameScene_Debug", &GameScene::drawDebugSceneStubbed},
-    };
-
     auto& methods = mDrawMethods.getDrawMethods();
-    for (s32 i = 0; i < 3 && i < methods.size(); ++i) {
-        auto* method = methods[i];
-        method->mName = setups[i].name;
+    if (methods.size() > 0) {
+        auto* method = methods[0];
+        method->mName = "GameScene_Layout";
         method->mType = 2;
-        new (method->_3c) DrawMethodFunction(this, setups[i].function);
+        new (method->_3c) DrawMethodFunction(&sDrawMethod, &GameSceneDrawMethod::drawLayoutScene);
+    }
+    if (methods.size() > 1) {
+        auto* method = methods[1];
+        method->mName = "Ksys_DrawScene";
+        method->mType = 2;
+        new (method->_3c) DrawMethodFunction(&sDrawMethod, &GameSceneDrawMethod::drawKsysScene);
+    }
+    if (methods.size() > 2) {
+        auto* method = methods[2];
+        method->mName = "GameScene_Debug";
+        method->mType = 2;
+        new (method->_3c)
+            DrawMethodFunction(&sDrawMethod, &GameSceneDrawMethod::drawDebugSceneStubbed);
     }
 
     mEvent.resetSignal();
@@ -117,6 +122,9 @@ GameScene::GameScene()
 GameScene::~GameScene() {
     ksys::res::ResourceMgrTask::instance()->updateResourceArenasFlag8();
 
+    destroyVirtualObject(_2a0);
+    _2a0 = nullptr;
+
     if (ksys::act::GlobalParameter::instance()) {
         ksys::act::GlobalParameter::instance()->finalize();
         ksys::act::GlobalParameter::deleteInstance();
@@ -127,19 +135,13 @@ GameScene::~GameScene() {
     eui::ScreenMgr::instance()->unloadScreen(78);
     ksys::act::ActorHeapUtil::deleteInstance();
 
-    destroyVirtualObject(_2a0);
-    _2a0 = nullptr;
     destroyVirtualObject(_350);
     destroyVirtualObject(_358);
 
-    if (mStageBinderHeap) {
-        mStageBinderHeap->destroy();
-        mStageBinderHeap = nullptr;
-    }
-    if (mStageHeap) {
-        mStageHeap->destroy();
-        mStageHeap = nullptr;
-    }
+    mStageBinderHeap->destroy();
+    mStageBinderHeap = nullptr;
+    mStageHeap->destroy();
+    mStageHeap = nullptr;
 }
 
 // NON_MATCHING: identical subsystem creation sequence and arguments; the compiler schedules the
@@ -149,7 +151,7 @@ bool GameScene::initialize(const InitArg& arg) {
 
     _120 = 0;
     _121 = 0;
-    sIsOpenWorldDemo = false;
+    sIsOpenWorldDemoRequested = false;
     sIsOpenWorldDemoForced = false;
     _948 |= 2;
 
@@ -169,7 +171,7 @@ bool GameScene::initialize(const InitArg& arg) {
                                        sead::Heap::cHeapDirection_Forward, true);
     mStageBinderHeap = sead::ExpHeap::create(0x1000, "ForStageBinder", mStageHeap, 8,
                                              sead::Heap::cHeapDirection_Forward, true);
-    mTaskMgr.init("GameScen TaskMgr", mStageHeap, nullptr, 17);
+    mTaskMgr.init("GameScen TaskMgr", mStageHeap, nullptr, sead::Thread::cDefaultPriority + 1);
 
     sead::Heap* heap = mStageHeap;
     ksys::BasicProfiler::push("InitializeSubSystem");
@@ -268,6 +270,10 @@ bool GameScene::initialize(const InitArg& arg) {
     ksys::act::setCheckWeaponFreeSlotHandlerA(
         reinterpret_cast<void*>(&ui::checkWeaponFreeSlotImpl));
 
+    // The original constructs and assigns this string here even though it is never read again.
+    [[maybe_unused]] sead::SafeString weaponShortcutDisabledBoard;
+    weaponShortcutDisabledBoard = "武器切り替えショートカット無効板";
+
     _840 = 0;
     ksys::act::BaseProcMgr::instance()->setUnk4(1);
 
@@ -297,10 +303,8 @@ bool GameScene::initialize(const InitArg& arg) {
     if (ksys::aoc::Manager::instance() && ksys::aoc::Manager::instance()->hasVersionError())
         nn::err::ShowUnacceptableAddOnContentVersionError();
 
-    if (!first_launch) {
+    if (!first_launch || (E3Mgr::instance() && E3Mgr::instance()->isDemoMode())) {
         mMessageTransceiver.changeState(&sStageMgrState);
-    } else if (E3Mgr::instance() && E3Mgr::instance()->isDemoMode()) {
-        mMessageTransceiver.changeState(&sNewSaveState);
     } else {
         sNewSaveStateRequested = true;
         mMessageTransceiver.changeState(&sNewSaveState);
