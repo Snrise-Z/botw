@@ -1,6 +1,7 @@
 #pragma once
 
 #include <prim/seadSafeString.h>
+#include <prim/seadStringBuilder.h>
 #include "resHandle.h"
 
 namespace ksys::res {
@@ -67,5 +68,9 @@ void setResLoadArgAllocSize(void* x);
 void clearResLoadArgAllocSize();
 
 void setResourceMgrPack(Handle* pack);
+
+/// Extracts the file extension of the resource at the given path and stores it in `extension`.
+/// Returns whether the path has an extension.
+bool getResourceExtension(sead::BufferedSafeString& extension, const sead::StringBuilder& path);
 
 }  // namespace ksys::res
