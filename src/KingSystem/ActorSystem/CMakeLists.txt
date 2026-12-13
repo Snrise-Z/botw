@@ -94,6 +94,12 @@ target_sources(uking PRIVATE
     actWeaponGlobalSub.h
     actModelBindInfo.cpp
     actModelBindInfo.h
+    actMultiBoneActorBind.cpp
+    actMultiBoneActorBind.h
+    actMultiBoneActorBind12.cpp
+    actMultiBoneActorBind16.cpp
+    actMultiBoneActorBind20.cpp
+    actMultiBoneActorBind36.cpp
     actAiAction.cpp
     actAiAction.h
     actAiActionBase.cpp
