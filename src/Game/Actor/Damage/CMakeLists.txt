@@ -1,5 +1,6 @@
 target_sources(uking PRIVATE
     actAllNoDamageDamageCallback.h
+    actCommonDamageStatus.h
     actDamageInfoMgr.cpp
     actDamageInfoMgr.h
     actDamageManager.h
@@ -11,6 +12,7 @@ target_sources(uking PRIVATE
     actDamageReactionTable.h
     actMiniGolemLiftedDamageCallback.cpp
     actMiniGolemLiftedDamageCallback.h
+    actPlayerDamageStatus.h
     actRegisteredEnemyList.h
     actStruct20.h
 )

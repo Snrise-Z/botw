@@ -20,6 +20,8 @@ bool PlayerWaterFall::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
 
+// NON_MATCHING: the endStatus call is bound statically to PlayerDamageStatus::endStatus instead of
+// dispatching through the vtable; the rest is register allocation and instruction scheduling.
 void PlayerWaterFall::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* player = static_cast<uking::act::Player*>(mActor);
 
@@ -71,6 +73,7 @@ void PlayerWaterFall::enter_(ksys::act::ai::InlineParamPack* params) {
         changeChild("潜水移動", &child_params);
 }
 
+// NON_MATCHING: only register allocation and instruction scheduling differ.
 void PlayerWaterFall::calc_() {
     if (handlePendingChildChange())
         return;
@@ -122,6 +125,7 @@ bool PlayerWaterFall::isFinished() const {
     return false;
 }
 
+// NON_MATCHING: only the layout of the conditional branches differs.
 bool PlayerWaterFall::isFailed() const {
     if (getCurrentChild()->isFailed())
         return true;

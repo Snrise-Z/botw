@@ -9,6 +9,8 @@ class CommonDamageStatus : public DamageStatus {
 public:
     virtual ~CommonDamageStatus();
 
+    void endStatus(s32 status) override;  // 0x68
+
     /// Bit flags describing which statuses are currently active.
     u16 mFlags;  // 0x08
     u8 _0a[6];

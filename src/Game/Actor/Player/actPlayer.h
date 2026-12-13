@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Game/Actor/Damage/actDamageStatus.h"
+#include "Game/Actor/Damage/actPlayerDamageStatus.h"
 #include "Game/Actor/Player/actPlayerBase.h"
 #include "KingSystem/System/VFRValue.h"
 

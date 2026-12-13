@@ -11,16 +11,16 @@ class DamageStatus {
 public:
     virtual ~DamageStatus();
 
-    virtual bool m4();                      // 0x20
-    virtual void reset();                   // 0x28
-    virtual void update();                  // 0x30
-    virtual void updateFromActor();         // 0x38
-    virtual void receiveMessage();          // 0x40
-    virtual bool isStatusUpdateSuspended(); // 0x48
-    virtual void updateStatus();            // 0x50
-    virtual void setChemicalImmune();       // 0x58
-    virtual void startStatus();             // 0x60
-    virtual void endStatus(s32 status);     // 0x68
+    virtual bool m4();                       // 0x20
+    virtual void reset();                    // 0x28
+    virtual void update();                   // 0x30
+    virtual void updateFromActor();          // 0x38
+    virtual void receiveMessage();           // 0x40
+    virtual bool isStatusUpdateSuspended();  // 0x48
+    virtual void updateStatus();             // 0x50
+    virtual void setChemicalImmune();        // 0x58
+    virtual void startStatus();              // 0x60
+    virtual void endStatus(s32 status);      // 0x68
 };
 
 }  // namespace uking::act
