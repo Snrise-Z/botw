@@ -2,6 +2,7 @@
 #include <evfl/Query.h>
 #include "Game/Actor/Player/actPlayerBase.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/Actor/actRideable.h"
 #include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/Sound/sndSound.h"
@@ -154,11 +155,11 @@ int CheckPlayerState::doQuery() {
         ksys::act::ActorLinkConstDataAccess horse_accessor;
         ksys::act::acquireActor(&act::PlayerInfo::instance()->getHorseLink(), &horse_accessor);
 
-        const ksys::act::HorseOptions* options = horse_accessor.getHorseOptions();
-        if (!options)
+        const uking::act::Rideable* rideable = horse_accessor.getRideable();
+        if (!rideable)
             return 0;
 
-        return (options->getFlags() >> 2) & 1;
+        return (rideable->mFlags >> 2) & 1;
     }
     case 23: {
         auto* player = act::PlayerInfo::instance()->getPlayer_();

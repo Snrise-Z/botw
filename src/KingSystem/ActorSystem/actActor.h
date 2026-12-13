@@ -10,6 +10,7 @@
 #include <prim/seadTypedBitFlag.h>
 #include <thread/seadAtomic.h>
 #include <xlink2/xlink2Handle.h>
+#include "Game/Actor/actRideable.h"
 #include "KingSystem/ActorSystem/actActorEditorNode.h"
 #include "KingSystem/ActorSystem/actActorInitArg.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
@@ -399,7 +400,7 @@ public:
     virtual uking::act::FootRotationRideInfo* getRideInfo();
     virtual uking::act::Rideable* getRideable();
     virtual void m132();
-    virtual void getMotorcyclePriorityStuffMaybe();
+    virtual uking::act::Rideable::ProcLink* getRiderLink();
     virtual uking::act::DropData* getDropData();
     virtual void m135();
     virtual LifeRecoverInfo* getLifeRecoverInfo();

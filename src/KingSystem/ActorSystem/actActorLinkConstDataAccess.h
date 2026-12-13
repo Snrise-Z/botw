@@ -7,7 +7,6 @@
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/ActorSystem/actBaseProcAccessor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
-#include "KingSystem/ActorSystem/actHorseOptions.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -112,7 +111,7 @@ public:
 
     res::GParamList* getGParamList() const;
     res::Shop* getShopData() const;
-    const HorseOptions* getHorseOptions() const;
+    uking::act::Rideable* getRideable() const;
 
     const sead::SafeString& getAttackSpHitActor() const;
     const sead::SafeString& getAttackSpHitTag() const;

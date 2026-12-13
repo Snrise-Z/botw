@@ -23,7 +23,6 @@ target_sources(uking PRIVATE
     actDropMgr.h
     actFarActorMerge.cpp
     actFarActorMerge.h
-    actHorseOptions.h
     actLifeRecoverParams.h
     actLifeRecoveryInfo.cpp
     actLODMgr.cpp
