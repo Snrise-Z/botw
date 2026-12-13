@@ -13,6 +13,9 @@ class DirectSpeaker1Supplier : public aal::ISpeakerBalanceSupplier {
 public:
     const aal::Handle& getHandle() const { return mHandle; }
 
+    void calcSpeakerBalance(aal::SpeakerChannelVolume* out, aal::DeviceType device,
+                            int channelIndex, f32 volume) override;
+
 private:
     aal::Handle mHandle;  // 0x08
     u32 _18;              // 0x18

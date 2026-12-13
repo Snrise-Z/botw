@@ -14,7 +14,10 @@ class BaseProc;
 class NearestActorSearch {
 public:
     NearestActorSearch(const char* name, Actor* self, BaseProc** result, const sead::Vector3f& pos);
-    virtual ~NearestActorSearch();
+    virtual ~NearestActorSearch() = default;
+
+    /// Checks @a proc and records it if it is closer than the current nearest candidate.
+    void search(BaseProc* proc);
 
     /// Considers @a proc as a candidate and keeps the closest one seen so far.
     void operator()(BaseProc* proc);

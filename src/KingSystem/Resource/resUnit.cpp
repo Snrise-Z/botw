@@ -2,20 +2,25 @@
 #include <filedevice/seadArchiveFileDevice.h>
 #include <filedevice/seadFileDeviceMgr.h>
 #include <filedevice/seadPath.h>
+#include <heap/seadHeapMgr.h>
 #include <resource/seadArchiveRes.h>
 #include <resource/seadResource.h>
+#include <resource/seadResourceMgr.h>
 #include <resource/seadSZSDecompressor.h>
 #include <thread/seadThread.h>
 #include <time/seadTickSpan.h>
 #include "KingSystem/Resource/resArchiveFileDevice.h"
 #include "KingSystem/Resource/resCache.h"
+#include "KingSystem/Resource/resCacheCriticalSection.h"
 #include "KingSystem/Resource/resControlTask.h"
 #include "KingSystem/Resource/resEntryFactory.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/Resource/resOffsetReadFileDevice.h"
+#include "KingSystem/Resource/resResource.h"
 #include "KingSystem/Resource/resResourceMgrTask.h"
 #include "KingSystem/Resource/resSystem.h"
 #include "KingSystem/Resource/resUnitCallback.h"
+#include "KingSystem/System/OverlayArena.h"
 #include "KingSystem/Utils/Debug.h"
 
 namespace ksys::res {
@@ -664,6 +669,105 @@ u32 ResourceUnit::readFilePathInternalAndGetBufSize(sead::SafeStringBase<char>& 
     stubbedLogFunction();
     return 0;
 }
+
+// NON_MATCHING: codegen only: the MakeHeapArg and the temporary path string live at different
+// frame offsets (frame-pointer relative vs. stack-pointer relative), which shifts the surrounding
+// loads and stores; the calls, branches and semantics are identical.
+bool ResourceUnit::readFilePathAndMakeHeapAndPrepareLoadIfArchive(void*) {
+    if (returnFalse())
+        stubbedLogFunction();
+
+    mStatus = Status::_7;
+
+    sead::FixedSafeString<384> path;
+    const u32 size = readFilePathAndGetBufSize(path);
+    const auto flags = mStatusFlags;
+
+    if (size == 0) {
+        mStatusFlags.set(StatusFlag::FailedMaybe);
+        if (flags.isOn(StatusFlag::_80000)) {
+            mRefCount.decrement();
+            mStatusFlags.reset(StatusFlag::_80000);
+            stubbedLogFunction();
+        }
+
+        mStatus = Status::_9;
+        mEvent.setSignal();
+        stubbedLogFunction();
+        return false;
+    }
+
+    if (flags.isOff(StatusFlag::HasHeap)) {
+        ResourceMgrTask::MakeHeapArg arg;
+        arg.heap_size = size;
+        arg.unit = this;
+        arg.path = mPath;
+        arg.arena = mLoadReqArena;
+        arg.out_arena1 = &mArena1;
+        arg.out_arena2 = &mArena2;
+
+        sead::Heap* heap = ResourceMgrTask::instance()->makeHeapForUnit(arg);
+        if (!heap) {
+            mStatusFlags.set(StatusFlag::_80);
+            if (mStatusFlags.isOn(StatusFlag::_80000)) {
+                mRefCount.decrement();
+                mStatusFlags.reset(StatusFlag::_80000);
+                stubbedLogFunction();
+            }
+
+            mStatus = Status::_9;
+            mEvent.setSignal();
+            if (!mArena1 || !mArena1->isFlag1Set() || returnFalse())
+                stubbedLogFunction();
+            return false;
+        }
+
+        mLoadArg.instance_heap = heap;
+        mLoadArg.load_data_heap = heap;
+        mHeap = heap;
+        if (returnFalse())
+            stubbedLogFunction();
+    } else {
+        sead::Heap* heap = mHeap;
+        if (heap->getMaxAllocatableSize(8) < size) {
+            mStatusFlags.set(StatusFlag::_80);
+            if (mStatusFlags.isOn(StatusFlag::_80000)) {
+                mRefCount.decrement();
+                mStatusFlags.reset(StatusFlag::_80000);
+                stubbedLogFunction();
+            }
+
+            mStatus = Status::_9;
+            mEvent.setSignal();
+            stubbedLogFunction();
+            return false;
+        }
+
+        mLoadArg.instance_heap = heap;
+        mLoadArg.load_data_heap = heap;
+        mHeap = heap;
+        if (!heap) {
+            if (mStatusFlags.isOn(StatusFlag::_80000)) {
+                mRefCount.decrement();
+                mStatusFlags.reset(StatusFlag::_80000);
+                stubbedLogFunction();
+            }
+            stubbedLogFunction();
+            return false;
+        }
+        if (returnFalse())
+            stubbedLogFunction();
+    }
+
+    if (mStatusFlags.isOn(StatusFlag::NeedToIncrementRefCount) && !mArenaUnitListNode2.isLinked())
+        mArena2->addUnit(this);
+
+    if (mStatusFlags.isOn(StatusFlag::LoadFromArchive))
+        prepareLoad();
+
+    return true;
+}
+
 void ResourceUnit::retryLoadingResource30Times() {
     const sead::TickSpan span = sead::TickSpan::makeFromMilliSeconds(30);
     for (s32 i = 0; i < 30; ++i) {
@@ -806,6 +910,46 @@ bool ResourceUnit::prepareLoad() {
     return mStatus == Status::_8;
 }
 
+// NON_MATCHING: codegen only: the TaskRequest fields and the lane lookup are scheduled in a
+// different order and the lookup keeps the default zero-initialisation of mLaneId; the calls,
+// branches and semantics are identical.
+void ResourceUnit::requestPrepareLoad(TaskPostRunResult* result, const TaskPostRunContext& ctx) {
+    if (!mHeap || mStatus != Status::_7)
+        return;
+
+    const u8 lane = ctx.mTask->getLaneId();
+
+    TaskRequest req;
+    req.mHasHandle = true;
+    req.mSynchronous = false;
+
+    switch (lane) {
+    case 1:
+    case 2:
+        req.mLaneId = 0;
+        break;
+    case 3:
+    case 4:
+        req.mLaneId = 1;
+        break;
+    case 5:
+    case 6:
+        req.mLaneId = 2;
+        break;
+    default:
+        req.mLaneId = 0xff;
+        break;
+    }
+
+    req.mThread = ResourceMgrTask::instance()->getResourceMemoryThread();
+    req.mDelegate = &ResourceMgrTask::instance()->getUnitPrepareLoadFn();
+    req.mUserData = this;
+    req.mName = mPath;
+
+    if (ctx.mTask->submitRequest(req))
+        result->setResult(true);
+}
+
 bool ResourceUnit::destroyResource() {
     switch (mStatus) {
     case Status::_5:
@@ -835,6 +979,429 @@ bool ResourceUnit::destroyResource() {
     mCounter.storeNonAtomic(0);
     mEvent.resetSignal();
     mStatus = Status::_11;
+    return true;
+}
+
+// NON_MATCHING: codegen only: the shared finalize/onDestroy sequences are merged and laid out
+// differently (the original compiler shares the tail blocks, this build duplicates and interleaves
+// them); the calls, branches and semantics are identical.
+bool ResourceUnit::clearCacheUnloadDestroyDev() {
+    sead::ScopedCurrentHeapSetter heap_setter(mHeap);
+
+    if (mRefCount >= 1) {
+        stubbedLogFunction();
+        return false;
+    }
+
+    if (mStatus == Status::_1)
+        return false;
+
+    if (returnFalse())
+        stubbedLogFunction();
+
+    if (mFileDevice) {
+        mFileDevice->~FileDevice();
+        mFileDevice = nullptr;
+    }
+
+    switch (mStatus) {
+    case Status::_10:
+    case Status::_13:
+        mEvent.wait();
+        [[fallthrough]];
+
+    case Status::_14:
+    case Status::_15:
+        if (!destroyResource()) {
+            if (returnFalse())
+                stubbedLogFunction();
+            return false;
+        }
+        [[fallthrough]];
+
+    case Status::_11:
+    case Status::_12:
+        if (mStatus == Status::_11 || mStatus == Status::_12) {
+            if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+                mStatus = Status::_4;
+                if (!resource->finalize())
+                    mStatus = Status::_3;
+                mCounter.storeNonAtomic(0);
+                mEvent.resetSignal();
+            }
+        }
+        mStatus = Status::_8;
+        if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+            mStatus = Status::_2;
+            resource->onDestroy();
+        }
+        mStatus = Status::_0;
+        break;
+
+    case Status::_5:
+        if (returnFalse())
+            stubbedLogFunction();
+        if (destroyResource())
+            break;
+        if (returnFalse())
+            stubbedLogFunction();
+        return false;
+
+    case Status::_7:
+        mTask1.removeFromQueue();
+        mArchiveRes = nullptr;
+        mArchiveResHandle.requestUnload();
+        if (mTask1.getStatus() != Task::Status::RemovedFromQueue &&
+            (mStatus.value() & ~1) == Status::_8) {
+            if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+                mStatus = Status::_2;
+                resource->onDestroy();
+            }
+        }
+        mStatus = Status::_0;
+        break;
+
+    case Status::_8:
+    case Status::_9:
+        if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+            mStatus = Status::_2;
+            resource->onDestroy();
+        }
+        mStatus = Status::_0;
+        break;
+
+    default:
+        break;
+    }
+
+    mStatus = Status::_1;
+
+    if (mHeap) {
+        mTask2.removeFromQueue();
+
+        if (mStatusFlags.isOn(StatusFlag::_2)) {
+            mArena1->addSize(-(mHeap ? mHeap->getSize() : 0));
+            mStatusFlags.reset(StatusFlag::_2);
+        }
+
+        if (mStatus == Status::_1 && mResource) {
+            sead::ResourceMgr::instance()->unload(mResource);
+            mResource = nullptr;
+        }
+
+        ResourceMgrTask::instance()->removeUnitFromArena(&mHeap, this, mArena2);
+        mHeap = nullptr;
+    }
+
+    if (returnFalse())
+        stubbedLogFunction();
+
+    return true;
+}
+
+// NON_MATCHING: codegen only: the two status switches and their shared finalize/onDestroy tails
+// are laid out differently (different register allocation and block ordering); the calls, branches
+// and semantics are identical.
+bool ResourceUnit::unload() {
+    sead::ScopedCurrentHeapSetter heap_setter(mHeap);
+
+    if (mStatusFlags.isOn(StatusFlag::_4)) {
+        mArena1->addSize2(-(mHeap ? mHeap->getSize() : 0));
+        mStatusFlags.reset(StatusFlag::_4);
+    }
+
+    if (returnFalse())
+        stubbedLogFunction();
+
+    if (mStatusFlags.isOn(StatusFlag::_20000)) {
+        switch (mStatus) {
+        case Status::_0:
+            if (mTask1.getStatus() != Task::Status::RemovedFromQueue)
+                break;
+            stubbedLogFunction();
+            mStatusFlags.reset(StatusFlag::_20000);
+            mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
+            if (returnFalse())
+                stubbedLogFunction();
+            break;
+
+        case Status::_5:
+            if (returnFalse())
+                stubbedLogFunction();
+            if (destroyResource())
+                break;
+            if (returnFalse())
+                stubbedLogFunction();
+            return false;
+
+        case Status::_9:
+            mStatusFlags.reset(StatusFlag::_20000);
+            if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+                mStatus = Status::_2;
+                resource->onDestroy();
+            }
+            mStatus = Status::_0;
+            mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
+            if (returnFalse())
+                stubbedLogFunction();
+            break;
+
+        case Status::_10:
+            mEvent.wait();
+            if (mStatus == Status::_14) {
+                if (destroyResource())
+                    break;
+                if (returnFalse())
+                    stubbedLogFunction();
+                return false;
+            }
+            mStatusFlags.reset(StatusFlag::_20000);
+            if (mStatus != Status::_15) {
+                mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
+                if (returnFalse())
+                    stubbedLogFunction();
+                break;
+            }
+            [[fallthrough]];
+
+        case Status::_15:
+            mStatusFlags.reset(StatusFlag::_20000);
+            if (!destroyResource()) {
+                if (returnFalse())
+                    stubbedLogFunction();
+                return false;
+            }
+            [[fallthrough]];
+
+        case Status::_12:
+            mStatusFlags.reset(StatusFlag::_20000);
+            if (mStatus == Status::_11 || mStatus == Status::_12) {
+                if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+                    mStatus = Status::_4;
+                    if (!resource->finalize())
+                        mStatus = Status::_3;
+                    mCounter.storeNonAtomic(0);
+                    mEvent.resetSignal();
+                }
+            }
+            mStatus = Status::_8;
+            if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+                mStatus = Status::_2;
+                resource->onDestroy();
+            }
+            mStatus = Status::_0;
+            mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
+            if (returnFalse())
+                stubbedLogFunction();
+            break;
+
+        case Status::_13:
+            mEvent.wait();
+            if (mStatus == Status::_15) {
+                mStatusFlags.reset(StatusFlag::_20000);
+                if (!destroyResource()) {
+                    if (returnFalse())
+                        stubbedLogFunction();
+                    return false;
+                }
+                if (mStatus == Status::_11 || mStatus == Status::_12) {
+                    if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+                        mStatus = Status::_4;
+                        if (!resource->finalize())
+                            mStatus = Status::_3;
+                        mCounter.storeNonAtomic(0);
+                        mEvent.resetSignal();
+                    }
+                }
+                mStatus = Status::_8;
+                if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+                    mStatus = Status::_2;
+                    resource->onDestroy();
+                }
+                mStatus = Status::_0;
+                mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
+                if (returnFalse())
+                    stubbedLogFunction();
+                break;
+            }
+            if (mStatus != Status::_14)
+                break;
+            if (destroyResource())
+                break;
+            if (returnFalse())
+                stubbedLogFunction();
+            return false;
+
+        case Status::_14:
+            if (destroyResource())
+                break;
+            if (returnFalse())
+                stubbedLogFunction();
+            return false;
+
+        default:
+            break;
+        }
+    } else {
+        switch (mStatus) {
+        case Status::_10:
+        case Status::_13:
+            mEvent.wait();
+            [[fallthrough]];
+
+        case Status::_5:
+        case Status::_14:
+        case Status::_15:
+            if (mStatus == Status::_5 && returnFalse())
+                stubbedLogFunction();
+            if (!destroyResource()) {
+                if (returnFalse())
+                    stubbedLogFunction();
+                return false;
+            }
+            [[fallthrough]];
+
+        case Status::_11:
+        case Status::_12:
+            if (mStatus == Status::_11 || mStatus == Status::_12) {
+                if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+                    mStatus = Status::_4;
+                    if (!resource->finalize())
+                        mStatus = Status::_3;
+                    mCounter.storeNonAtomic(0);
+                    mEvent.resetSignal();
+                }
+            }
+            mStatus = Status::_8;
+            if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+                mStatus = Status::_2;
+                resource->onDestroy();
+            }
+            mStatus = Status::_0;
+            mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
+            break;
+
+        case Status::_7:
+            mTask1.removeFromQueue();
+            mArchiveRes = nullptr;
+            mArchiveResHandle.requestUnload();
+            if (mTask1.getStatus() != Task::Status::RemovedFromQueue &&
+                (mStatus.value() & ~1) == Status::_8) {
+                if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+                    mStatus = Status::_2;
+                    resource->onDestroy();
+                }
+            }
+            mStatus = Status::_0;
+            mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
+            break;
+
+        case Status::_8:
+        case Status::_9:
+            if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+                mStatus = Status::_2;
+                resource->onDestroy();
+            }
+            mStatus = Status::_0;
+            mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
+            break;
+
+        default:
+            mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
+            break;
+        }
+    }
+
+    if (mCacheFlags.isOn(CacheFlag::IsLinkedToCache)) {
+        mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
+        if (mStatusFlags.isOn(StatusFlag::_20000) && mArena2)
+            mArena2->addUnit(this);
+    } else {
+        mStatusFlags.set(StatusFlag::_10000);
+        clearCacheUnloadDestroyDev();
+    }
+
+    if (returnFalse())
+        stubbedLogFunction();
+
+    return true;
+}
+
+// NON_MATCHING: codegen only: clang lowers the status switch to a bit-test on the status value
+// instead of the original jump table; the calls, branches and semantics are identical.
+bool ResourceUnit::unloadForSync() {
+    lockCacheCriticalSection();
+
+    if (returnFalse())
+        stubbedLogFunction();
+
+    mRefCount.decrement();
+
+    if (mStatusFlags.isOn(StatusFlag::_80000) && mRefCount == 1) {
+        if (ResourceMgrTask::instance()->isFlag4Set() && mStatusFlags.isOn(StatusFlag::_80000)) {
+            mRefCount.decrement();
+            mStatusFlags.reset(StatusFlag::_80000);
+            stubbedLogFunction();
+        }
+    }
+
+    if (mRefCount == 0) {
+        const auto erase_cache = [&] {
+            if (mCache)
+                mCache->eraseUnit(this);
+            else
+                stubbedLogFunction();
+            mStatusFlags.reset(StatusFlag::_20000);
+        };
+
+        if (mStatusFlags.isOff(StatusFlag::_20000)) {
+            erase_cache();
+        } else {
+            switch (mStatus) {
+            case Status::_9:
+            case Status::_12:
+            case Status::_15:
+                erase_cache();
+                break;
+            case Status::_10:
+            case Status::_13:
+                mEvent.wait();
+                if (mStatus == Status::_15)
+                    erase_cache();
+                break;
+            default:
+                break;
+            }
+        }
+    }
+
+    if (returnFalse())
+        stubbedLogFunction();
+
+    unlockCacheCriticalSection();
+    return true;
+}
+
+bool ResourceUnit::clearCacheForSync(bool) {
+    lockCacheCriticalSection();
+
+    if (returnFalse())
+        stubbedLogFunction();
+
+    if (mRefCount >= 1) {
+        stubbedLogFunction();
+        return false;
+    }
+
+    if (mCache)
+        mCache->eraseUnit(this);
+    else
+        stubbedLogFunction();
+
+    if (returnFalse())
+        stubbedLogFunction();
+
+    unlockCacheCriticalSection();
     return true;
 }
 

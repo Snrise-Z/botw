@@ -33,6 +33,14 @@ public:
     AwarenessSourcePool& getSourcePool() { return mSourcePool; }
     const AwarenessSourcePool& getSourcePool() const { return mSourcePool; }
 
+    /// Returns the sensor at the given index (sight, hearing, sense or worry).
+    AwarenessSensor* getSensor(s32 index) const {
+        return reinterpret_cast<AwarenessSensor* const*>(&mSightSensor)[index];
+    }
+
+    /// Returns whether any of the awareness sensors is enabled.
+    bool hasAnySensorEnabled() const;
+
     // FIXME: name
     struct Bone {
         /* 0x00 */ sead::Matrix34f mMtx = sead::Matrix34f::ident;
