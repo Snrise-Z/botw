@@ -2,7 +2,8 @@
 
 namespace uking::ai {
 
-CameraEventTalk::CameraEventTalk(const InitArg& arg) : CameraEvent(arg), _58(1), _5c(2) {}
+CameraEventTalk::CameraEventTalk(const InitArg& arg)
+    : CameraEvent(arg), mSoundListenerMode(1), mCtrlMode(2) {}
 
 bool CameraEventTalk::m44() const {
     return true;
