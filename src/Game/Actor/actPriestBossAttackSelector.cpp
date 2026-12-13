@@ -13,7 +13,8 @@ void ListImpl::moveAfter(ListNode* basis, ListNode* n) {
 namespace uking::act {
 
 // NON_MATCHING: the zeroing stores for the pointer and integer members are scheduled in a
-// different order; the values written and the vptr set-up are identical.
+// different order; the values written and the vptr set-up are identical. No decomp.me scratch is
+// needed as this is only a scheduling difference.
 PriestBossAttackSelector::PriestBossAttackSelector() {
     mFreeList = nullptr;
     mEntryPool = nullptr;
@@ -24,6 +25,7 @@ PriestBossAttackSelector::PriestBossAttackSelector() {
 // NON_MATCHING: register allocation and the stack frame layout differ (the loop cursor and the
 // next node are kept in different registers), so a few extra instructions are emitted; the
 // unlinking and free-list threading are identical. This also covers the deleting destructor.
+// No decomp.me scratch is needed as this is only a register-allocation difference.
 PriestBossAttackSelector::~PriestBossAttackSelector() {
     if (!mEntryPool)
         return;
@@ -45,7 +47,8 @@ PriestBossAttackSelector::~PriestBossAttackSelector() {
 
 // NON_MATCHING: the pool element stride is kept in a callee-saved register instead of being
 // rematerialised, so one extra callee-saved register is saved; the pool layout and the
-// free-list threading are identical.
+// free-list threading are identical. No decomp.me scratch is needed as this is only a
+// register-allocation difference.
 bool PriestBossAttackSelector::allocEntryPool(const InitArg& arg, sead::Heap* heap) {
     mSortMode = arg.sortMode;
 
@@ -69,7 +72,8 @@ bool PriestBossAttackSelector::allocEntryPool(const InitArg& arg, sead::Heap* he
 // NON_MATCHING: register allocation and code layout differ (the candidate/delegate addresses are
 // materialised differently, the averaging loop is ordered differently and the two sort blocks are
 // emitted in the opposite order), making the function slightly larger; the sampling and the
-// descending insertion-sort are identical.
+// descending insertion-sort are identical. No decomp.me scratch is needed as these are only
+// codegen differences.
 void PriestBossAttackSelector::sampleAndSortEntries() {
     Entry* entry = entryFromNode(mStartEnd.next());
     Entry* end = entryFromNode(&mStartEnd);
