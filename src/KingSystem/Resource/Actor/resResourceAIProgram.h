@@ -43,7 +43,6 @@ public:
         sead::Buffer<u8> mBehaviorIndices;
         u16 mTriggerAction;
         u16 mDynamicParamChild;
-        u16 _c4;
     };
     KSYS_CHECK_SIZE_NX150(AIActionDef, 0xc8);
 

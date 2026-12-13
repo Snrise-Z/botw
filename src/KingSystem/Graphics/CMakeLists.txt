@@ -72,5 +72,4 @@ target_sources(uking PRIVATE
   gsysLayer.h
   gsysLayer3D.h
   gsysSystemTask.h
-  seadGraphicsContext.h
 )
