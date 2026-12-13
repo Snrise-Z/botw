@@ -62,6 +62,7 @@ public:
     sead::Heap* getEventHeap() const { return mEventHeap; }
 
     ActorFactory* getActorFactory() const { return mActorFactory; }
+    void setActorFactory(ActorFactory* factory) { mActorFactory = factory; }
 
     EventFlowMgr* getEventFlowMgr() const { return mEventFlowMgr; }
 
