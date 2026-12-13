@@ -6,14 +6,21 @@ add_library(gsys OBJECT
   include/gsys/gsysEffectModelDrawUnit.h
   include/gsys/gsysG3dResModelEx.h
   include/gsys/gsysINamedObj.h
+  include/gsys/gsysLightResMgr.h
+  include/gsys/gsysLightRigObj.h
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedSpotLight.h
   include/gsys/gsysMaterialAccessKey.h
   include/gsys/gsysMaterialAccessKeyEx.h
+  include/gsys/gsysMemAllocator.h
   include/gsys/gsysMemBuffer.h
   include/gsys/gsysModel.h
   include/gsys/gsysModelAccessKey.h
+  include/gsys/gsysModelAnimation.h
+  include/gsys/gsysModelAnimationDebugInfo.h
+  include/gsys/gsysModelAssignRenderInfo.h
+  include/gsys/gsysModelCubeMapDrawer.h
   include/gsys/gsysModelDrawObj.h
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelRenderContext.h
@@ -21,8 +28,10 @@ add_library(gsys OBJECT
   include/gsys/gsysModelRenderUnitNodeArray.h
   include/gsys/gsysModelResource.h
   include/gsys/gsysModelRig.h
+  include/gsys/gsysModelRigObj.h
   include/gsys/gsysModelScene.h
   include/gsys/gsysModelSceneConfig.h
+  include/gsys/gsysModelShaderProgram.h
   include/gsys/gsysIModelProcedural.h
   include/gsys/gsysIModelScenePassCallback.h
   include/gsys/gsysIResourceEditor.h
@@ -38,8 +47,15 @@ add_library(gsys OBJECT
   include/nn/g3d/ResShaderArchive.h
 
   src/gsys/gsysApplicationPackageInfo.cpp
+  src/gsys/gsysLightResMgr.cpp
+  src/gsys/gsysMemAllocator.cpp
   src/gsys/gsysMemBuffer.cpp
+  src/gsys/gsysModel.cpp
   src/gsys/gsysModelAccessKey.cpp
+  src/gsys/gsysModelAnimation.cpp
+  src/gsys/gsysModelAnimationDebugInfo.cpp
+  src/gsys/gsysModelAssignRenderInfo.cpp
+  src/gsys/gsysModelCubeMapDrawer.cpp
   src/gsys/gsysModelSceneConfig.cpp
   src/gsys/gsysParticleConfig.cpp
 )

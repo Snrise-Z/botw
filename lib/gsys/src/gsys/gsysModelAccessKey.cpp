@@ -2,6 +2,7 @@
 #include <basis/seadRawPrint.h>
 #include <prim/seadMemUtil.h>
 #include <prim/seadScopedLock.h>
+#include "gsys/gsysMaterialAccessKeyEx.h"
 #include "gsys/gsysModel.h"
 
 namespace gsys {
@@ -46,6 +47,23 @@ bool IModelAccesssHandle::search() {
 
     SEAD_ASSERT(mModel != nullptr);
     return searchImpl_();
+}
+
+// NON_MATCHING: the defaulted constructor materializes the invalid key and the vtable in a
+// different order than the original.
+MaterialAccessKeyEx::MaterialAccessKeyEx() = default;
+
+MaterialAccessKeyEx::~MaterialAccessKeyEx() {
+    remove();
+}
+
+bool MaterialAccessKeyEx::searchImpl_() {
+    mKey = mModel->searchMaterial(mName);
+    return mKey.isValid();
+}
+
+void MaterialAccessKeyEx::removeImpl_() {
+    mKey.reset();
 }
 
 BoneAccessKeyEx::BoneAccessKeyEx() = default;
