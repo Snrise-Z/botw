@@ -19,6 +19,10 @@ public:
 
     void initResidentActors();
 
+    /// Plays the animation sequence @a name, blending in over @a blend.
+    /// When @a force is false the sequence is only played if it is not already the current one.
+    void switchToAnimSequenceMaybe(const char* name, bool force, f32 blend);
+
     /// Puts away the equipment the player is currently holding.
     void putAwayCurrentEquipment(bool x, bool y);
 
