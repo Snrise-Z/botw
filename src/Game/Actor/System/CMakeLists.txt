@@ -1,8 +1,10 @@
 add_subdirectory(Action)
 
 target_sources(uking PRIVATE
+    actAtkSensor.h
     actAttentionBinder.h
     actBodyHit.h
+    actHitInfoBaseMaybe.h
     actLockedProcLink.h
     actMessageReceiverAttackGuarded.cpp
     actMessageReceiverAttackGuarded.h
@@ -45,6 +47,8 @@ target_sources(uking PRIVATE
     actRegistedActorLinks.h
     actRegistedActorSet.cpp
     actRegistedActorSet.h
+    actSensorAttackInfo.cpp
+    actSensorAttackInfo.h
     MessageReceiverMagneFollowRatio.h
     actMessageReceiverNoAvoidDanger.cpp
     actMessageReceiverNoAvoidDanger.h
