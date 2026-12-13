@@ -68,7 +68,7 @@ void FarActorMerge::loadModels() {
 
         gsys::Model::CreateArg create_arg;
         create_arg._0 = 0x10;
-        create_arg._4 = 0x3;
+        create_arg.mNumViews = 0x3;
 
         res::ModelResource* model_res = entry.mRes.getModelRes();
         const char* model_name = reinterpret_cast<const char*>(mPlacementTable + name_table_offset +
