@@ -73,6 +73,7 @@ public:
 
     void threadFn(sead::Thread* thread, s64 message);
     void actorCreateCallback(ksys::act::Actor* actor);
+    bool doSpawn(AutoPlacement* placement, u16 group_idx, s32 placement_type);
     s32 invoked3(s32 event);
     f32 invoked4(const AutoPlacementInfo::Area* area);
     void preCalc();
@@ -117,7 +118,7 @@ private:
     /* 0x041f8 */ AutoPlacement mAutoPlacements[10];
     /* 0x05b048 */ u32 mNumValues = 7;
     /* 0x05b050 */ u16* mValues{};
-    /* 0x05b058 */ ksys::act::BaseProcHandle mHandles[8];
+    /* 0x05b058 */ sead::SafeArray<ksys::act::BaseProcHandle, 8> mHandles;
     /* 0x05b0d8 */ sead::CriticalSection mCS;
     /* 0x05b118 */ NearbyPlacement mNearbyPlacements[32];
     /* 0x171e18 */ sead::Vector3f mCell;

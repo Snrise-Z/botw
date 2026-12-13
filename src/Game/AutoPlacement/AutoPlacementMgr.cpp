@@ -4,11 +4,17 @@
 #include <thread/seadDelegateThread.h>
 #include <thread/seadThreadUtil.h>
 
+#include <random/seadGlobalRandom.h>
 #include "Game/AutoPlacement/AutoPlacement.h"
+#include "Game/AutoPlacement/AutoPlacementUtil.h"
 #include "Game/GameConfig.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorSystem.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/ActorSystem/actBaseProcHeapMgr.h"
 #include "KingSystem/ActorSystem/actDebug.h"
+#include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/Physics/System/physSystem.h"
 
 namespace uking {
@@ -263,6 +269,134 @@ bool AutoPlacementMgr::init(sead::Heap* heap) {
 
     ksys::act::ActorSystem::instance()->setAutoPlacementCallbacks(
         &mInvoker3, mRoadNpcRestStationMgr.getGetPosByNameDelegate(), &mPreCalcDelegate);
+
+    return true;
+}
+
+// NON_MATCHING: purely codegen differences. The value register allocation and instruction
+// scheduling are laid out differently throughout, the early returns are ordered differently, and
+// the compiler unrolls the held actor search loop.
+bool AutoPlacementMgr::doSpawn(AutoPlacement* placement, u16 group_idx, s32 placement_type) {
+    sead::SafeString actor_name;
+    sead::Matrix34f mtx;
+    sead::SafeString unit_name;
+    s32 locator_type;
+    s32 equip_limit;
+    bool near_create;
+    s32 spawn_count;
+    bool is_mimicry;
+    s32 equip_index;
+
+    if (!placement->getActorToSpawn(actor_name, mtx, unit_name, locator_type, equip_limit,
+                                    near_create, spawn_count, is_mimicry, equip_index))
+        return false;
+
+    const sead::Vector3f trans = mtx.getTranslation();
+
+    if (actor_name.isEmpty())
+        return false;
+
+    if (spawnDragon(true, actor_name, mtx, placement))
+        return false;
+
+    mHeldActor = nullptr;
+    if (placement->mNearFlag != 0xFF) {
+        s32 idx = 0;
+        while (mHeldActors[idx].mPlacement != nullptr) {
+            if (++idx == 300)
+                return false;
+        }
+        mHeldActor = &mHeldActors[idx];
+    }
+
+    sead::SafeString yi_name;
+
+    if (placement_type == 0) {
+        if (actor_name.findIndex("Enemy_Assassin") != -1) {
+            if (!uking::act::selectYigaAssassinNameAndWeapon(actor_name, yi_name, false, nullptr))
+                return false;
+        }
+    }
+
+    if (spawn_count > 8)
+        spawn_count = 8;
+
+    mCurrentPlacement = placement;
+    mHeldActorGroupIdx = group_idx;
+
+    ksys::eco::AreaItemSet area_item_set;
+    ksys::eco::AreaItem* area_item = nullptr;
+    if (placement_type == 0)
+        area_item = findEcoAreaItemAtPos(&area_item_set, trans, actor_name);
+
+    if (spawn_count < 1)
+        return true;
+
+    for (s32 i = 0; i < spawn_count; ++i) {
+        ksys::act::InstParamPack pack;
+
+        if (placement_type == 0) {
+            sead::FixedSafeString<64> equip[3];
+            if (!yi_name.isEmpty()) {
+                pack->add(yi_name, "EquipItem1");
+            } else if (equip_limit < 0 || i < equip_limit) {
+                s32 num;
+                if (placement->mNearFlag == 0xFF)
+                    num = pickRandomWeightedEntryByItemUse(area_item, placement->mItemUse);
+                else
+                    num = equip_index;
+
+                splitCommaSeparatedNames(equip, area_item, num);
+
+                if (ksys::act::hasTag(actor_name, 0x5F20E8B5)) {
+                    if (!equip[0].isEmpty())
+                        pack->add(equip[0], "CarryActorName");
+                } else {
+                    if (!equip[0].isEmpty())
+                        pack->add(equip[0], "EquipItem1");
+                    if (!equip[1].isEmpty())
+                        pack->add(equip[1], "EquipItem2");
+                    if (!equip[2].isEmpty())
+                        pack->add(equip[2], "EquipItem3");
+                }
+            }
+        }
+
+        sead::FixedSafeString<64> ride_names[3];
+        getRideHorseName(ride_names, unit_name);
+        if (!ride_names[0].isEmpty())
+            pack->add(ride_names[0], "RideHorseName");
+
+        const f32 angle = sead::GlobalRandom::instance()->getF32() * 6.2831855f;
+        if (placement->mNearFlag == 0xFF) {
+            pack->add(true, "IsNearCreate");
+        } else if (locator_type == -1) {
+            mtx.makeRT(sead::Vector3f(0.0f, angle, 0.0f), trans);
+        } else {
+            pack->add(true, "IsLocatorCreate");
+            if (locator_type == 1) {
+                sead::Matrix34f rot;
+                rot.makeR(sead::Vector3f(0.0f, angle, 0.0f));
+                mtx = rot * mtx;
+            }
+        }
+
+        pack->add(mtx, "@M");
+        // Actor callbacks are stored as IDelegate1<BaseProc*>; the delegate is invoked with the
+        // created actor, which is always an Actor.
+        pack->add(reinterpret_cast<ksys::act::InstParamPack::ActorCallback*>(&mActorCreateCallback),
+                  "@D");
+        pack->add(0, "@RL");
+        pack->add(near_create ? s32(group_idx) : 0, "NearCreateAppearID");
+        if (is_mimicry)
+            pack->add(true, "IsMimicry");
+
+        mCurrentPlacement->mGroups[mHeldActorGroupIdx].mNumSpawned.fetchAdd(1);
+
+        ksys::act::ActorCreator::instance()->requestCreateActor(
+            actor_name.cstr(), ksys::act::BaseProcHeapMgr::instance()->getHeap(), &mHandles[i],
+            &pack, nullptr, 0);
+    }
 
     return true;
 }

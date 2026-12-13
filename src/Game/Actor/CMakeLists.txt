@@ -91,5 +91,6 @@ target_sources(uking PRIVATE
   actWeapon.cpp
   actWeapon.h
   IceMakerMgr_UnknownBase2.h
+  MagneComponent.h
   TravelerRoute.h
 )

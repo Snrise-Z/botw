@@ -289,9 +289,9 @@ void PlacementMap::parseMap_(sead::Heap* heap, u8* data, int group, u32 idx) {
                 (link_data->mLinksToSelf.findLinkWithType(MapLinkDefType::Freeze) ||
                  link_data->findLinkWithType(MapLinkDefType::SyncLink))) {
                 auto& flags8 = obj->getActorFlags8();
-                if (flags8.isOn(ActorFlag8::MapPassive) || flags8.isOn(ActorFlag8::_8)) {
+                if (flags8.isOn(ActorFlag8::MapPassive) || flags8.isOn(ActorFlag8::Flag1)) {
                     flags8.reset(ActorFlag8::MapPassive);
-                    flags8.reset(ActorFlag8::_8);
+                    flags8.reset(ActorFlag8::Flag1);
                     flags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
                     obj->getFlags().set(Object::Flag::_4000);
                 }

@@ -28,6 +28,7 @@ class Rideable;
 
 namespace uking {
 class AutoPlacementMgr;
+class MagneComponent;
 }  // namespace uking
 
 namespace gsys {
@@ -147,7 +148,8 @@ public:
         InstEvent = 0x8,
         Invisible = 0x20,
         NoDistanceCheck = 0x80,
-        _200 = 0x200,
+        /// Set on actors whose transformation is driven by the player (e.g. held equipment).
+        PlayerControl = 0x200,
         _2000 = 0x2000,
         _8000 = 0x8000,
         /// Set while the actor is on guard (e.g. an enemy investigating a sound) but has not
@@ -166,6 +168,8 @@ public:
         Normal = 1,
         _2 = 2,
         _3 = 3,
+        /// Fades the actor out before deleting it.
+        FadeOut = 4,
     };
 
     explicit Actor(const CreateArg& arg);
@@ -379,7 +383,7 @@ public:
     virtual void getAtk();
     virtual void m126();
     virtual IDamageManager* getDamageMgr();
-    virtual void m128();
+    virtual uking::MagneComponent* getMagneComponent();
     virtual void m129();
     virtual uking::act::FootRotationRideInfo* getRideInfo();
     virtual uking::act::Rideable* getRideable();

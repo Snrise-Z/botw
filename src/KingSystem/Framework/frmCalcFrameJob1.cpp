@@ -12,7 +12,7 @@ void CalcFrameJob1::invoke() {
     CalcPlayReportAndStatsMgr();
 
     auto* actor_debug = act::ActorDebug::instance();
-    if (!actor_debug || actor_debug->hasFlag(act::ActorDebug::Flag::_40000000))
+    if (!actor_debug || actor_debug->hasFlag(act::ActorDebug::Flag::EnableQuestAndWorldCalc))
         CalcQuestAndEventAndActorDeleteOrPreload();
 }
 

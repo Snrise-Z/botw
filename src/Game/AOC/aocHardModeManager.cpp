@@ -4,6 +4,7 @@
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actTag.h"
 #include "KingSystem/Utils/InitTimeInfo.h"
+#include "KingSystem/Utils/SafeDelete.h"
 
 namespace uking::aoc {
 
@@ -49,11 +50,7 @@ void HardModeManager::initFlagHandles(ksys::gdt::Manager::ReinitEvent*) {
 
 HardModeManager::~HardModeManager() {
     mFileHandle.requestUnload2();
-    if (_120) {
-        // TODO: use the normal operator delete once we figure out what _120 is
-        ::operator delete(_120);
-        _120 = nullptr;
-    }
+    ksys::util::deallocateObjectUnsafe(mFileData);
 }
 
 void HardModeManager::init(sead::Heap*) {

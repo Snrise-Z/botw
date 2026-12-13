@@ -12,15 +12,16 @@ namespace ksys::map {
 
 static s32 s_npc_count = 0;
 
-enum class UnkFlag : u8 {
-    _1 = 1 << 0,
-    _2 = 1 << 1,
-    _4 = 1 << 2,
-    _20 = 1 << 5,
-    _40 = 1 << 6,
-    _80 = 1 << 7
+// Flags for the placement area types that are present in the current stage.
+enum class AreaFlag : u8 {
+    InnerHideAreas = 1 << 0,
+    JudgeAreas = 1 << 1,
+    NpcAreas = 1 << 2,
+    GeneralAreas = 1 << 5,
+    TwinsHideAreas = 1 << 6,
+    Objects = 1 << 7
 };
-static sead::TypedBitFlag<UnkFlag> s_unk_flag;
+static sead::TypedBitFlag<AreaFlag> s_area_flags;
 
 static sead::SafeArray<float, 26> s_npc_scales = {
     {0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.85f, 0.6f, 0.75f, 0.6f, 0.6f,  0.6f, 0.6f,
@@ -33,17 +34,17 @@ PlacementAreaMgr::PlacementAreaMgr() {
     mActiveNpc = 0;
 
     if (mObjects && !mObjects->empty()) {
-        s_unk_flag.set(UnkFlag::_80);
+        s_area_flags.set(AreaFlag::Objects);
     }
 
     mJudgeAreaCount = 0;
-    _2a468Count = 0;
+    mUnusedAreaCount = 0;
     mGeneralAreasCount = 0;
-    _2d5c4 = 0.0f;
+    mMinDispDistance = 0.0f;
     mOptAreasCount = 0;
     mFarModelsCount = 0;
     mIntroArea = nullptr;
-    mFlags.set(Flag::_10);
+    mFlags.set(Flag::SkipBoundsCheck);
 }
 
 PlacementAreaMgr::~PlacementAreaMgr() {
@@ -64,45 +65,45 @@ bool PlacementAreaMgr::parseAreas(const sead::SafeString& unit_config_name,
 
         s32 culling = 0;
         obj_iter.tryGetIntByKey(&culling, "CullingOption");
-        switch (static_cast<Unknown1::CullingOption>(culling)) {
-        case Unknown1::CullingOption::_0:
-            area.params.culling = Unknown1::CullingType::None;
+        switch (static_cast<HideArea::CullingOption>(culling)) {
+        case HideArea::CullingOption::None:
+            area.params.culling = HideArea::CullingType::None;
             break;
-        case Unknown1::CullingOption::_1:
-            area.params.culling = Unknown1::CullingType::Culling_1;
+        case HideArea::CullingOption::Culling_1:
+            area.params.culling = HideArea::CullingType::Culling_1;
             break;
-        case Unknown1::CullingOption::_2:
-            area.params.culling = Unknown1::CullingType::Culling_3;
+        case HideArea::CullingOption::Culling_3:
+            area.params.culling = HideArea::CullingType::Culling_3;
             break;
-        case Unknown1::CullingOption::_3:
-            area.params.culling = Unknown1::CullingType::Culling_F;
+        case HideArea::CullingOption::Culling_F:
+            area.params.culling = HideArea::CullingType::Culling_F;
             break;
-        case Unknown1::CullingOption::_4:
-            area.params.culling = Unknown1::CullingType::Culling_1F;
+        case HideArea::CullingOption::Culling_1F:
+            area.params.culling = HideArea::CullingType::Culling_1F;
             break;
-        case Unknown1::CullingOption::_5:
-            area.params.culling = Unknown1::CullingType::Culling_33;
+        case HideArea::CullingOption::Culling_33:
+            area.params.culling = HideArea::CullingType::Culling_33;
             break;
-        case Unknown1::CullingOption::_6:
-            area.params.culling = Unknown1::CullingType::Culling_3B;
+        case HideArea::CullingOption::Culling_3B:
+            area.params.culling = HideArea::CullingType::Culling_3B;
             break;
-        case Unknown1::CullingOption::_7:
-            area.params.culling = Unknown1::CullingType::Culling_1B;
+        case HideArea::CullingOption::Culling_1B:
+            area.params.culling = HideArea::CullingType::Culling_1B;
             break;
-        case Unknown1::CullingOption::_8:
-            area.params.culling = Unknown1::CullingType::Culling_18;
+        case HideArea::CullingOption::Culling_18:
+            area.params.culling = HideArea::CullingType::Culling_18;
             break;
-        case Unknown1::CullingOption::_9:
-            area.params.culling = Unknown1::CullingType::Culling_10;
+        case HideArea::CullingOption::Culling_10:
+            area.params.culling = HideArea::CullingType::Culling_10;
             break;
-        case Unknown1::CullingOption::_A:
-            area.params.culling = Unknown1::CullingType::Culling_13;
+        case HideArea::CullingOption::Culling_13:
+            area.params.culling = HideArea::CullingType::Culling_13;
             break;
-        case Unknown1::CullingOption::_B:
-            area.params.culling = Unknown1::CullingType::Culling_43;
+        case HideArea::CullingOption::Culling_43:
+            area.params.culling = HideArea::CullingType::Culling_43;
             break;
-        case Unknown1::CullingOption::_C:
-            area.params.culling = Unknown1::CullingType::Culling_9B;
+        case HideArea::CullingOption::Culling_9B:
+            area.params.culling = HideArea::CullingType::Culling_9B;
             break;
 
         default:
@@ -202,12 +203,12 @@ bool PlacementAreaMgr::parseAreas(const sead::SafeString& unit_config_name,
         }
 
         // same code in AreaCulling_TwinsHide
-        area.base = Axis{srt.scale};
-        area.calc = Axis{srt.scale + sead::Vector3f{calcXPlus, calcYPlus, calcZPlus},
-                         srt.scale + sead::Vector3f{calcXMinus, calcYMinus, calcZMinus}};
-        area.load = Axis{srt.scale + sead::Vector3f{loadXPlus, loadYPlus, loadZPlus},
-                         srt.scale + sead::Vector3f{loadXMinus, loadYMinus, loadZMinus}};
-        area._d8 = Axis{-sead::Vector3f::ones};
+        area.base = FaceVectors{srt.scale};
+        area.calc = FaceVectors{srt.scale + sead::Vector3f{calcXPlus, calcYPlus, calcZPlus},
+                                srt.scale + sead::Vector3f{calcXMinus, calcYMinus, calcZMinus}};
+        area.load = FaceVectors{srt.scale + sead::Vector3f{loadXPlus, loadYPlus, loadZPlus},
+                                srt.scale + sead::Vector3f{loadXMinus, loadYMinus, loadZMinus}};
+        area.normals = FaceVectors{-sead::Vector3f::ones};
 
         sead::Matrix33f m;
         m.makeR(srt.rotate);
@@ -216,7 +217,7 @@ bool PlacementAreaMgr::parseAreas(const sead::SafeString& unit_config_name,
             area.base[i] = srt.translate + (m * area.base[i]);
             area.calc[i] = srt.translate + (m * area.calc[i]);
             area.load[i] = srt.translate + (m * area.load[i]);
-            area._d8[i] = m * area._d8[i];
+            area.normals[i] = m * area.normals[i];
         }
 
         return true;
@@ -233,7 +234,7 @@ bool PlacementAreaMgr::parseAreas(const sead::SafeString& unit_config_name,
         area.scale = srt.scale.x;
         return true;
     } else if (unit_config_name.include("AreaCulling_TwinsHide")) {  // no objects
-        Unknown1* area;
+        HideArea* area;
         if (unit_config_name.include("Alpha")) {
             area = &mAlpha;  // 2980C
         } else if (unit_config_name.include("Omega")) {
@@ -246,10 +247,10 @@ bool PlacementAreaMgr::parseAreas(const sead::SafeString& unit_config_name,
         obj_iter.getSRT(&srt);
         area->translate = srt.translate;
 
-        area->base = Axis{srt.scale};
-        area->calc = Axis{srt.scale};
-        area->load = Axis{-sead::Vector3f::ones};
-        area->_d8 = Axis{-sead::Vector3f::ones};
+        area->base = FaceVectors{srt.scale};
+        area->calc = FaceVectors{srt.scale};
+        area->load = FaceVectors{-sead::Vector3f::ones};
+        area->normals = FaceVectors{-sead::Vector3f::ones};
 
         sead::Matrix33f m;
         m.makeR(srt.rotate);
@@ -258,10 +259,10 @@ bool PlacementAreaMgr::parseAreas(const sead::SafeString& unit_config_name,
             area->base[i] = srt.translate + (m * area->base[i]);
             area->calc[i] = srt.translate + (m * area->calc[i]);
             area->load[i] = srt.translate + (m * area->load[i]);
-            area->_d8[i] = m * area->_d8[i];
+            area->normals[i] = m * area->normals[i];
         }
 
-        s_unk_flag.set(UnkFlag::_40);
+        s_area_flags.set(AreaFlag::TwinsHideAreas);
         return true;
     } else if (unit_config_name == "AreaCulling_JudgeArea") {  // no objects
         SRT srt;
@@ -344,16 +345,16 @@ PlacementAreaMgr::GeneralArea* PlacementAreaMgr::findGeneralArea(const u32& id) 
 
 // NON_MATCHING: stack doesn't match, not sure if that's due to the first loop
 void PlacementAreaMgr::x() {
-    s_unk_flag.set(UnkFlag::_20);
-    s_unk_flag.set(UnkFlag::_4);
-    s_unk_flag.set(UnkFlag::_2);
-    s_unk_flag.set(UnkFlag::_1);
+    s_area_flags.set(AreaFlag::GeneralAreas);
+    s_area_flags.set(AreaFlag::NpcAreas);
+    s_area_flags.set(AreaFlag::JudgeAreas);
+    s_area_flags.set(AreaFlag::InnerHideAreas);
 
     for (int i = 0; i < mInnerHideCount; i++) {
         auto& area = mInnerHide[i];
 
-        area._12c = isInsideNpcIdx(area.translate);
-        area._130_count = 0;
+        area.npc_idx = isInsideNpcIdx(area.translate);
+        area.num_linked_areas = 0;
     }
 
     for (int i = 0; i < mInnerHideCount; i++) {
@@ -367,9 +368,9 @@ void PlacementAreaMgr::x() {
             auto& subarea = mInnerHide[j];
 
             if (i != j) {
-                if (subarea.hide_room_num != 0xFF && area._12c == subarea._12c &&
+                if (subarea.hide_room_num != 0xFF && area.npc_idx == subarea.npc_idx &&
                     area.hide_room_num == subarea.hide_room_num) {
-                    area._130[area._130_count++] = j;
+                    area.linked_areas[area.num_linked_areas++] = j;
                     break;
                 }
             }
@@ -384,7 +385,7 @@ void PlacementAreaMgr::x() {
                 auto& subarea = mInnerHide[j];
 
                 if (subarea.params.is_connect_neighbor_area && i != j) {
-                    if (area._12c == subarea._12c && (x_0(i, j) || x_0(j, i))) {
+                    if (area.npc_idx == subarea.npc_idx && (x_0(i, j) || x_0(j, i))) {
                         addLinkPair(i, j);
                     }
                 }
@@ -392,8 +393,8 @@ void PlacementAreaMgr::x() {
         }
     }
 
-    mAlpha._12c = -1;
-    mOmega._12c = -1;
+    mAlpha.npc_idx = -1;
+    mOmega.npc_idx = -1;
     for (int i = 0; i < mJudgeAreaCount; i++) {
         auto& judgeArea = mJudgeArea[i];
         for (int j = 0; j < judgeArea.parent_count; j++) {
@@ -409,21 +410,21 @@ void PlacementAreaMgr::x() {
     }
 }
 
-void PlacementAreaMgr::Unknown1::addLink(const int& idx) {
-    if (_130_count == 0) {
-        _130[_130_count++] = idx;
+void PlacementAreaMgr::HideArea::addLink(const int& idx) {
+    if (num_linked_areas == 0) {
+        linked_areas[num_linked_areas++] = idx;
     } else {
-        // check to see if idx is in _130, add to end if not
-        for (u8 i = 0; i < _130_count && _130[i] != idx; i++) {
-            if (i == (_130_count - 1)) {
-                _130[_130_count++] = idx;
+        // check to see if idx is in linked_areas, add to end if not
+        for (u8 i = 0; i < num_linked_areas && linked_areas[i] != idx; i++) {
+            if (i == (num_linked_areas - 1)) {
+                linked_areas[num_linked_areas++] = idx;
                 break;
             }
         }
 
-        // weird logic because this would only trigger if _130_count was 6 in the loop
-        if ((_130_count - 1) >= _130.size()) {
-            --_130_count;
+        // weird logic because this would only trigger if num_linked_areas was 6 in the loop
+        if ((num_linked_areas - 1) >= linked_areas.size()) {
+            --num_linked_areas;
         }
     }
 }
@@ -434,7 +435,7 @@ void PlacementAreaMgr::addLinkPair(const int& idx, const int& sub_idx) {
 }
 
 bool PlacementAreaMgr::insideInnerHideTrans(const int& idx) {
-    if (mActiveNpc != mInnerHide[idx]._12c) {
+    if (mActiveNpc != mInnerHide[idx].npc_idx) {
         return util::sqXZDistance(mPlayerPos, mInnerHide[idx].translate) <
                sead::Mathf::square(1000.0f);
     }
@@ -447,7 +448,7 @@ bool PlacementAreaMgr::insideInnerHideTrans(const int& idx) {
                sead::Mathf::square(500.0f);
     }
 
-    if (mFlags.isOn(Flag::FinalTrial) || mFlags.isOn(Flag::_4000)) {
+    if (mFlags.isOn(Flag::FinalTrial) || mFlags.isOn(Flag::SkipInnerHideCheck)) {
         return true;
     }
 
@@ -468,7 +469,7 @@ bool PlacementAreaMgr::insideInnerHideTrans(const int& idx) {
 
 bool PlacementAreaMgr::insideInnerHideBase(const int& idx) {
     for (int i = 0; i < 6; i++) {
-        if ((mPlayerPos - mInnerHide[idx].base[i]).dot(mInnerHide[idx]._d8[i]) < 0.0f) {
+        if ((mPlayerPos - mInnerHide[idx].base[i]).dot(mInnerHide[idx].normals[i]) < 0.0f) {
             return false;
         }
     }
@@ -478,7 +479,7 @@ bool PlacementAreaMgr::insideInnerHideBase(const int& idx) {
 
 bool PlacementAreaMgr::insideInnerHideCalc(const int& idx) {
     for (int i = 0; i < 6; i++) {
-        if ((mPlayerPos - mInnerHide[idx].calc[i]).dot(mInnerHide[idx]._d8[i]) < 0.0f) {
+        if ((mPlayerPos - mInnerHide[idx].calc[i]).dot(mInnerHide[idx].normals[i]) < 0.0f) {
             return false;
         }
     }
@@ -488,7 +489,7 @@ bool PlacementAreaMgr::insideInnerHideCalc(const int& idx) {
 
 bool PlacementAreaMgr::insideInnerHideLoad(const int& idx) {
     for (int i = 0; i < 6; i++) {
-        if ((mPlayerPos - mInnerHide[idx].load[i]).dot(mInnerHide[idx]._d8[i]) < 0.0f) {
+        if ((mPlayerPos - mInnerHide[idx].load[i]).dot(mInnerHide[idx].normals[i]) < 0.0f) {
             return false;
         }
     }
@@ -499,7 +500,7 @@ bool PlacementAreaMgr::insideInnerHideLoad(const int& idx) {
 bool PlacementAreaMgr::insideInnerHideBase(const sead::Vector3f& pos, const float& dist_from_face,
                                            const int& idx) {
     for (int i = 0; i < 6; i++) {
-        if ((pos - mInnerHide[idx].base[i]).dot(mInnerHide[idx]._d8[i]) <= dist_from_face) {
+        if ((pos - mInnerHide[idx].base[i]).dot(mInnerHide[idx].normals[i]) <= dist_from_face) {
             return false;
         }
     }
@@ -510,7 +511,7 @@ bool PlacementAreaMgr::insideInnerHideBase(const sead::Vector3f& pos, const floa
 bool PlacementAreaMgr::insideInnerHideCalc(const sead::Vector3f& pos, const float& dist_from_face,
                                            const int& idx) {
     for (int i = 0; i < 6; i++) {
-        if ((pos - mInnerHide[idx].calc[i]).dot(mInnerHide[idx]._d8[i]) <= dist_from_face) {
+        if ((pos - mInnerHide[idx].calc[i]).dot(mInnerHide[idx].normals[i]) <= dist_from_face) {
             return false;
         }
     }
@@ -520,7 +521,7 @@ bool PlacementAreaMgr::insideInnerHideCalc(const sead::Vector3f& pos, const floa
 
 bool PlacementAreaMgr::insideAlphaBase() {
     for (int i = 0; i < 6; i++) {
-        if ((mPlayerPos - mAlpha.base[i]).dot(mAlpha._d8[i]) < 0.0f) {
+        if ((mPlayerPos - mAlpha.base[i]).dot(mAlpha.normals[i]) < 0.0f) {
             return false;
         }
     }
@@ -530,7 +531,7 @@ bool PlacementAreaMgr::insideAlphaBase() {
 
 bool PlacementAreaMgr::insideAlphaBase(const sead::Vector3f& pos, const float& dist_from_face) {
     for (int i = 0; i < 6; i++) {
-        if ((pos - mAlpha.base[i]).dot(mAlpha._d8[i]) < dist_from_face) {
+        if ((pos - mAlpha.base[i]).dot(mAlpha.normals[i]) < dist_from_face) {
             return false;
         }
     }
@@ -540,7 +541,7 @@ bool PlacementAreaMgr::insideAlphaBase(const sead::Vector3f& pos, const float& d
 
 bool PlacementAreaMgr::insideOmegaBase() {
     for (int i = 0; i < 6; i++) {
-        if ((mPlayerPos - mOmega.base[i]).dot(mOmega._d8[i]) < 0.0f) {
+        if ((mPlayerPos - mOmega.base[i]).dot(mOmega.normals[i]) < 0.0f) {
             return false;
         }
     }
@@ -550,7 +551,7 @@ bool PlacementAreaMgr::insideOmegaBase() {
 
 bool PlacementAreaMgr::insideOmegaBase(const sead::Vector3f& pos, const float& dist_from_face) {
     for (int i = 0; i < 6; i++) {
-        if ((pos - mOmega.base[i]).dot(mOmega._d8[i]) < dist_from_face) {
+        if ((pos - mOmega.base[i]).dot(mOmega.normals[i]) < dist_from_face) {
             return false;
         }
     }
@@ -591,7 +592,7 @@ s8 PlacementAreaMgr::isInsideNpcIdx(const sead::Vector3f& pos) {
 }
 
 bool PlacementAreaMgr::isInsideNpc(const sead::Vector3f& pos) {
-    if (s_unk_flag.isOff(UnkFlag::_4)) {
+    if (s_area_flags.isOff(AreaFlag::NpcAreas)) {
         return false;
     }
 

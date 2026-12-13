@@ -218,7 +218,7 @@ void MainScreenAppGaugePart::update() {
             if (mCapturePane)
                 paneIconAppliedFlag(mCapturePane) = 1;
         } else if (mHandle->checkLoadStatus() &&
-                   mHandle->getStatus() == ksys::res::Handle::Status::_1) {
+                   mHandle->getStatus() == ksys::res::Handle::Status::LoadFailed) {
             mHandle->requestUnload2();
             const auto texture_info = &mTextureInfo;
             if (mMaterial0)
