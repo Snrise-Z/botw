@@ -16,7 +16,9 @@ bool GameResourceSystem::init(const InitArg& arg) {
     return mCompactionMgr->init(&out);
 }
 
-void GameResourceSystem::pauseCompaction() {
+// The original leaves the call in ScopedCompactionPauser's constructor as a tail call; keep this
+// out of line so clang does not inline it there.
+__attribute__((noinline)) void GameResourceSystem::pauseCompaction() {
     mPauseCompaction = true;
     alignas(8) bool pause = true;
     mCompactionMgr->stopCompactionIfTooLong(&pause);

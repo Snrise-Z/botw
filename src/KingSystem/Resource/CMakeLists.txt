@@ -112,6 +112,7 @@ target_sources(uking PRIVATE
   resModelResourceDivide.h
   resModelResourceEntryPool.cpp
   resModelResourceEntryPool.h
+  resModelResourceTextureCache.cpp
   resModelResourceTextureCache.h
   resModelTextureBinding.cpp
   resModelTextureBinding.h

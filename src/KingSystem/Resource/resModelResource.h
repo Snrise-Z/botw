@@ -51,6 +51,9 @@ public:
 
     gsys::ModelResource* getGsysModelResource() const { return mGsysModelResource; }
 
+    /// Removes the texture handle with the given key from the texture handle list.
+    void removeTextureHandle(u32 key);
+
 private:
     u8 mX40 = 1;                                        // 0x40
     u8 mX41 = 0;                                        // 0x41

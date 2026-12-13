@@ -85069,10 +85069,10 @@ Address,Quality,Size,Name
 0x0000007100fdcca0,U,000008,
 0x0000007100fdcca8,U,000016,
 0x0000007100fdccb8,U,000372,
-0x0000007100fdce2c,U,000028,ksys::res::ModelResourceTextureCache::ctor
-0x0000007100fdce48,U,000216,ksys::res::ModelResourceTextureCache::dtor
-0x0000007100fdcf20,U,000200,StructB::x
-0x0000007100fdcfe8,U,000036,ksys::res::ModelResourceTextureCache::dtorDelete
+0x0000007100fdce2c,O,000028,_ZN4ksys3res25ModelResourceTextureCacheC1Ev
+0x0000007100fdce48,m,000216,_ZN4ksys3res25ModelResourceTextureCacheD1Ev
+0x0000007100fdcf20,m,000200,_ZN4ksys3res25ModelResourceTextureCache5clearEv
+0x0000007100fdcfe8,O,000036,_ZN4ksys3res25ModelResourceTextureCacheD0Ev
 0x0000007100fdd00c,U,000228,
 0x0000007100fdd0f0,U,000016,
 0x0000007100fdd100,U,000240,
