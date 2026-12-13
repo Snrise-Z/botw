@@ -87,7 +87,7 @@ void ShootingStarBrightTower::calc_() {
 
     const sead::Vector3f start = mStarPos - mRayDir * (mRayLength * 0.5f);
     query.setStartAndDisplacementScaled(start, mRayDir, mRayLength);
-    query.setNormalCheckingMode(ksys::phys::RayCast::NormalCheckingMode::_0);
+    query.setNormalCheckingMode(ksys::phys::RayCast::NormalCheckingMode::FrontFace);
 
     if (query.worldRayCast(ksys::phys::ContactLayerType::Entity)) {
         sead::Vector3f hit_pos;
