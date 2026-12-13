@@ -9,9 +9,9 @@ void MemoryTask::onRun_() {}
 
 void MemoryTask::prepareImpl_(TaskRequest* req_) {
     auto* req = static_cast<MemoryTaskRequest*>(req_);
-    mData._8 = req->mData_8;
-    mData._c = req->mData_c;
-    mData.mStr = req->mData_mStr;
+    mData.mDeleteImmediately = req->mDeleteImmediately;
+    mData.mCount = req->mCount;
+    mData.mHeapName = req->mHeapName;
     setUserData();
 }
 
