@@ -457,6 +457,11 @@ public:
     void copyChangedFlags(TriggerParam& other, bool set_all_flags, bool record_copies,
                           bool ignore_temp_flags);
 
+    /// Returns whether any flag copy record has been stored in this parameter.
+    bool hasCopiedFlags() const {
+        return !mCopiedBoolFlags.isEmpty() || !mCopiedS32Flags.isEmpty();
+    }
+
     /// Returns the number of bool flags that are set for the given category.
     s32 getNumSetBoolFlagsPerCategory(s32 category) const {
         return mNumBoolFlagsPerCategory[category];

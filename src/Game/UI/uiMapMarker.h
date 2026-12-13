@@ -16,7 +16,24 @@ extern sead::Vector2f sDefaultMarkerScreenPos;
 class MapMarker {
     SEAD_RTTI_BASE(MapMarker)
 public:
-    virtual ~MapMarker();
+    // NON_MATCHING: same reset values as the original, but the default positions are copied
+    // element-wise and the stores are paired differently, so instruction selection differs.
+    // Defined inline so that derived classes' deleting destructors can fold the base resets away,
+    // matching the original's 4-byte delete thunks.
+    virtual ~MapMarker() {
+        mIconEntry = nullptr;
+        mParent = nullptr;
+        mScale = -1.0f;
+        mKind = 0x2d;
+        mIconKind = 0x19;
+        mIconType = 0x21;
+        mPos = sDefaultMarkerPos;
+        mScreenPos = sDefaultMarkerScreenPos;
+        mFlags = 0;
+        mIndex = -1;
+        mMapAreaNum = -1;
+        mMapAreaName = nullptr;
+    }
 
     virtual void resetState();
     virtual void refreshVisibilityOnFlagChange();
@@ -57,7 +74,7 @@ public:
     sead::Vector3f mPos;                 // 0x28
     sead::Vector2f mScreenPos;           // 0x34
     u32 mFlags = 0;                      // 0x3c
-    s32 mMapAreaNumPrev = -1;            // 0x40
+    s32 mIndex = -1;                     // 0x40
     s32 mMapAreaNum = -1;                // 0x44
     const char* mMapAreaName = nullptr;  // 0x48
 };
