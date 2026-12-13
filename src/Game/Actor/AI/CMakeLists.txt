@@ -2474,6 +2474,8 @@ target_sources(uking PRIVATE
   behaviorFootstepSilencer.h
   behaviorForceConfront.h
   behaviorForceSealSilentKill.h
+  behaviorGiantDownReaction.cpp
+  behaviorGiantDownReaction.h
   behaviorGuardFrontBarrier.cpp
   behaviorGuardFrontBarrier.h
   behaviorGuardFrontBarrierBase.h
