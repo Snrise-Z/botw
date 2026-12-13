@@ -1,5 +1,13 @@
 #include "aal/AudioMetaReader.h"
 
+#include <prim/seadEndian.h>
+
+#include "aal/AudioMetaEntry.h"
+#include "aal/AudioMetaEntryTable.h"
+#include "aal/AudioMetaInfo.h"
+#include "aal/AudioMetaParam.h"
+#include "aal/AudioMetaParamTable.h"
+
 namespace aal {
 
 namespace {

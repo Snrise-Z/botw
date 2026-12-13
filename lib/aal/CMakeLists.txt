@@ -1,6 +1,12 @@
 project(aal CXX ASM)
 
 add_library(aal OBJECT
+  include/aal/AudioMetaEntry.h
+  include/aal/AudioMetaEntryTable.h
+  include/aal/AudioMetaHeader.h
+  include/aal/AudioMetaInfo.h
+  include/aal/AudioMetaParam.h
+  include/aal/AudioMetaParamTable.h
   include/aal/AudioMetaReader.h
   include/aal/AuxBusDataCtrl.h
   include/aal/AuxBusDataSerialCtrl.h
