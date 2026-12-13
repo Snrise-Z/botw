@@ -94,6 +94,9 @@ public:
     /// Returns whether the ray cast has been processed and a result is available.
     bool isCasted() const { return _70 == 1; }
 
+    const sead::Vector3f& getStart() const { return mFrom; }
+    const sead::Vector3f& getEnd() const { return mTo; }
+
 protected:
     auto& getLayerMask(ContactLayerType type) { return mLayerMasks[int(type)]; }
     auto& getLayerMask(ContactLayerType type) const { return mLayerMasks[int(type)]; }

@@ -10,6 +10,10 @@ class BaseProcLink;
 class DamageCallback;
 }  // namespace ksys::act
 
+namespace ksys::phys {
+class RigidBody;
+}  // namespace ksys::phys
+
 namespace uking::act {
 class MessageSenderBroadCast;
 }
@@ -30,6 +34,10 @@ const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
 
 /// Makes the actor emit a noise of the given level, optionally making it audible to others.
 void emitNoise(f32 noise_level, ksys::act::Actor* actor, bool emit_immediately, bool force);
+
+/// Computes the horizontal direction perpendicular to @a dir for the given rigid body.
+void calcHorizontalSideDir(sead::Vector3f* out, ksys::phys::RigidBody* body,
+                           const sead::Vector3f& dir);
 
 /// Resets the actor's enemy target.
 void resetEnemyTarget(ksys::act::Actor* actor);

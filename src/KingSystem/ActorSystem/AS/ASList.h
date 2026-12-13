@@ -9,6 +9,7 @@
 #include "KingSystem/ActorSystem/AS/asElement.h"
 #include "KingSystem/ActorSystem/AS/asPoseBuffer.h"
 #include "KingSystem/ActorSystem/AS/asSequence.h"
+#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace gsys {
@@ -36,6 +37,9 @@ f32 getSlotFrame(void* slot);
 /// Callback used by ASList::x_5 to read the frame rate of a sequence slot.
 f32 getSlotFrameRate(void* slot);
 
+/// Callback used by ASList::x to test the state of an AS entry.
+bool isEntryState(void* entry, const void* arg, s32 id, bool only_active);
+
 class ASList {
 public:
     // The first five virtual functions of the class. Their names and signatures are not known yet;
@@ -51,6 +55,14 @@ public:
 
     /// Returns the name of the sequence at the given indices.
     const sead::SafeString& x_1(s32 a, s32 b) const;
+
+    /// Returns the state flag of the sequence at the given indices.
+    bool x_4(s32 a, s32 b);
+
+    /// Finds the entry at the given indices and invokes @a func on it.
+    /// Returns whether the entry exists and @a func returned true.
+    bool x(s32 a1, const void* a2, s32 a3, s32 a4, bool (*func)(void*, const void*, s32, bool),
+           s64 offset, bool a7) const;
 
     /// Returns the value the given callback computes for the sequence at the given indices.
     f32 x_5(s32 a, s32 b, f32 (*callback)(void*), s64 offset);

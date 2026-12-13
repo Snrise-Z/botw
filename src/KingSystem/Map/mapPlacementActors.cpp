@@ -8,6 +8,8 @@
 #include "Game/AOC/aocHardModeManager.h"
 #include "KingSystem/AOC/aocManager.h"
 #include "KingSystem/ActorSystem/actActorCreator.h"
+#include "KingSystem/ActorSystem/actActorTemplate.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/Ecosystem/ecoSystem.h"
 #include "KingSystem/Map/mapDebug.h"
@@ -616,6 +618,281 @@ Object* PlacementActors::getObj(int group_idx, int object_idx) {
 void PlacementActors::freeObjects() {
     if (mPreActorPool != nullptr)
         mPreActorPool->freeObjects();
+}
+
+// NON_MATCHING: the compiler keeps the `this` pointer in a callee-saved register instead of
+// spilling it to the stack, and picks a different mix of frame-pointer-relative and
+// stack-pointer-relative addressing for the string temporaries and local variables. The control
+// flow, every call and every flag update are identical; the emitted code is within 0.3% of the
+// original's size.
+s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
+    data->mActorName = name;
+
+    data->mFlags.setBit(ActorData::Flag::MapPassive);
+    data->mActorFlags8 = ActorFlag8(0);
+    data->_dc = sead::Vector3f::ones;
+    data->_e8 = 0.0f;
+    data->_100 = 0.0f;
+    data->mFlags.setBit(ActorData::Flag::_16);
+
+    act::InfoData* info = act::InfoData::instance();
+
+    const char* profile;
+    info->getActorProfile(&profile, name);
+    const char* actor_class;
+    act::ActorTemplate::instance()->getActorClass(&actor_class, profile);
+    const sead::SafeString actor_class_str(actor_class);
+    const sead::SafeString profile_str(profile);
+    const sead::SafeString name_str(name);
+
+    al::ByamlIter iter;
+    info->getActorIter(&iter, name, true);
+    if (iter.isValid()) {
+        if (info->hasTag(iter, 0xcea44072)) {
+            data->mActorFlags8.set(ActorFlag8::TreeOrBush);
+            data->mFlags.setBit(ActorData::Flag::TreeOrBush);
+        } else if (info->hasTag(iter, 0x9adf6fdd) && !info->hasTag(iter, 0x882953b0) &&
+                   !info->hasTag(iter, 0xa40dd51c)) {
+            data->mActorFlags8.set(ActorFlag8::TreeOrBush);
+        }
+    }
+
+    f32 dist = -1.0f;
+    f32 value = 1.0f;
+
+    if (actor_class_str == "MapConstPassive") {
+        data->mActorFlags8.set(ActorFlag8::MapPassive);
+        data->mFlags.resetBit(ActorData::Flag::_16);
+        data->mFlags.setBit(ActorData::Flag::MapConstPassive);
+        if (profile_str == "EffectLocater")
+            data->mFlags.setBit(ActorData::Flag::_15);
+    } else if (actor_class_str == "MapDynamicPassive" || actor_class_str == "Item") {
+        data->mActorFlags8.set(ActorFlag8::MapPassive);
+        data->mFlags.setBit(ActorData::Flag::_15);
+        if (actor_class_str == "MapDynamicPassive")
+            data->mFlags.setBit(ActorData::Flag::MapConstPassive);
+
+        if (iter.isValid() && info->hasTag(iter, 0xf5b585f7)) {
+            data->_100 = 50.0f;
+        } else if (data->mFlags.isOnBit(ActorData::Flag::TreeOrBush)) {
+            data->_100 = 10.0f;
+        } else if (name_str.startsWith("Obj_Tree")) {
+            data->_100 = 5.0f;
+        } else if (actor_class_str == "MapDynamicPassive") {
+            data->_100 = 30.0f;
+        } else {
+            data->_100 = 10.0f;
+        }
+    } else if (actor_class_str.findIndex("MapConstActive") != -1) {
+        if (!iter.isValid() || !info->hasTag(iter, 0xf74a09d6)) {
+            data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
+        } else {
+            data->mActorFlags8.set(ActorFlag8::MapPassive);
+            data->mFlags.setBit(ActorData::Flag::_15);
+            data->_100 = 30.0f;
+        }
+    } else if (actor_class_str == "Enemy" || actor_class_str == "GiantEnemy" ||
+               actor_class_str == "Sandworm" || actor_class_str == "Dragon" ||
+               actor_class_str == "NPC" || actor_class_str == "DemoNPC" ||
+               actor_class_str == "Horse" || actor_class_str == "WolfLink" ||
+               actor_class_str.findIndex("Guardian") != -1 || actor_class_str == "LastBoss" ||
+               actor_class_str == "Swarm" || actor_class_str == "GelEnemy" ||
+               actor_class_str == "SiteBoss") {
+        data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
+        data->mFlags.setBit(ActorData::Flag::EnemyOrNpc);
+        data->mFlags.setBit(ActorData::Flag::EnemyOrNpc_DisableFlashback);
+        value = 5.0f;
+    } else if (actor_class_str == "HavokTestEnemy" ||
+               actor_class_str.findIndex("MapDynamicActive") != -1 ||
+               actor_class_str.findIndex("MergedDungeonParts") != -1) {
+        data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
+    } else if (actor_class_str == "Bullet" || actor_class_str == "Armor" ||
+               actor_class_str == "Weapon" || actor_class_str == "System" ||
+               actor_class_str == "Remains" || actor_class_str.findIndex("EnvSeEmitPoint") != -1) {
+        data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
+    } else if (actor_class_str.findIndex("Rope") != -1) {
+        data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
+        dist = 50.0f;
+        data->mFlags.setBit(ActorData::Flag::TraverseDist800);
+    } else if (actor_class_str == "NoWork" || actor_class_str == "Anchor") {
+        data->mActorFlags8 = ActorFlag8(0);
+    } else if (actor_class_str == "Area" || actor_class_str == "AirWall") {
+        data->_e8 = 20.0f;
+        data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
+        data->mFlags.setBit(ActorData::Flag::TraverseDist400);
+        dist = 1.0f;
+    } else if (actor_class_str == "LinkTag" || profile_str == "ComplexTag" ||
+               actor_class_str == "AreaManagement" || profile_str == "EventTag") {
+        dist = 0.0f;
+        data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
+        data->mFlags.setBit(ActorData::Flag::TraverseDistReset);
+    } else if (actor_class_str == "EventArea" || actor_class_str == "CameraTag") {
+        data->_e8 = 10.0f;
+        data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
+        dist = 1.0f;
+    } else if (profile_str == "SoleTag" || profile_str == "NoCalcActor") {
+        value = 4.0f;
+        data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
+        data->mFlags.setBit(ActorData::Flag::TraverseDist200);
+    } else if (profile_str == "SpotBgmTag") {
+        data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
+        dist = 200.0f;
+        data->mFlags.setBit(ActorData::Flag::TraverseDist2000);
+    } else if (actor_class_str == "UserEdgeActor") {
+        data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
+        dist = 100.0f;
+        if (name_str == "WildHorseCreateTag")
+            dist = 200.0f;
+        else if (name_str != "WindboxPlace")
+            dist = 300.0f;
+        data->mFlags.setBit(ActorData::Flag::TraverseDist200);
+    } else if (profile_str == "SoundProxy") {
+        data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
+    } else {
+        data->mActorFlags8.set(ActorFlag8::MapPassive);
+    }
+
+    if (data->mActorFlags8.isOn(ActorFlag8::MapPassive))
+        data->mFlags.setBit(ActorData::Flag::MapConstActive);
+    if (actor_class_str.findIndex("MapConstActive") != -1)
+        data->mFlags.setBit(ActorData::Flag::MapConstActive);
+
+    // The original evaluates these npc name checks but discards the result.
+    static_cast<void>(name_str.findIndex("npc") != -1 || name_str.findIndex("NPC") != -1 ||
+                      name_str.findIndex("Npc") != -1);
+    if (name_str == "DragonDropItemTarget")
+        data->mActorFlags8 = ActorFlag8::DragonDropItemTarget;
+
+    if (dist < 0.0f)
+        dist = getActorTraverseDist(name_str, value);
+    data->mTraverseDist = dist;
+    data->mFlags.setBit(ActorData::Flag::_37);
+
+    if (iter.isValid()) {
+        if (info->hasTag(iter, 0xe91ea5f6))
+            data->mActorFlags8.set(ActorFlag8::UndispCutOrPreActorXLinkOrChemical);
+        if (info->hasTag(iter, 0x25f0da52))
+            data->mFlags.setBit(ActorData::Flag::OnLowTree);
+        if (info->hasTag(iter, 0x572de768) && data->mActorFlags8.isOn(ActorFlag8::MapPassive))
+            data->mActorFlags8.set(ActorFlag8::_8);
+        if (info->hasTag(iter, 0xe91ea5f6) && data->mActorFlags8.isOn(ActorFlag8::MapPassive))
+            data->mActorFlags8.set(ActorFlag8::_8);
+        if (info->hasTag(iter, 0x1f5e3abd) && data->mActorFlags8.isOn(ActorFlag8::MapPassive))
+            data->mActorFlags8.set(ActorFlag8::_8);
+        if (info->hasTag(iter, 0xe0194f30) && data->mActorFlags8.isOn(ActorFlag8::MapPassive))
+            data->mActorFlags8.set(ActorFlag8::CanGetPouch);
+        if (info->hasTag(iter, 0xc4154689))
+            data->mFlags.setBit(ActorData::Flag::NoCreateForStackLink);
+        if (info->hasTag(iter, 0x9e8d2a01)) {
+            data->mFlags.setBit(ActorData::Flag::RevivalRandom);
+            data->mFlags.setBit(ActorData::Flag::RevivalEnable);
+        } else if (info->hasTag(iter, 0xb0c9e79a)) {
+            data->mFlags.setBit(ActorData::Flag::RevivalBloodyMoon);
+            data->mFlags.setBit(ActorData::Flag::RevivalEnable);
+        } else if (info->hasTag(iter, 0xdeb2c8bd)) {
+            data->mFlags.setBit(ActorData::Flag::RevivalEnable);
+        } else if (info->hasTag(iter, 0x9e9e131)) {
+            data->mFlags.setBit(ActorData::Flag::RevivalUnderGodTimeOrNoneForUsed);
+            data->mFlags.setBit(ActorData::Flag::RevivalEnable);
+        } else if (info->hasTag(iter, 0x28a3a540)) {
+            data->mFlags.setBit(ActorData::Flag::RevivalForUsed);
+        } else if (info->hasTag(iter, 0x25cd2b4d)) {
+            data->mFlags.setBit(ActorData::Flag::RevivalRandom);
+            data->mFlags.setBit(ActorData::Flag::RevivalForDrop);
+        } else if (info->hasTag(iter, 0x21f1c37a)) {
+            data->mFlags.setBit(ActorData::Flag::RevivalForDrop);
+        }
+        if (info->hasTag(iter, 0xe1dde8d1))
+            data->mFlags.setBit(ActorData::Flag::Fairy);
+        if (info->hasTag(iter, 0xac9f717f) || info->hasTag(iter, 0x1ac8f200))
+            data->mFlags.setBit(ActorData::Flag::UnderGodForest);
+        if (info->hasTag(iter, 0x3f7bf58e))
+            data->mFlags.setBit(ActorData::Flag::RandomCreateNotRain);
+        if (info->hasTag(iter, 0x1a0bce35))
+            data->mFlags.setBit(ActorData::Flag::EnableRemainsScene);
+        if (info->hasTag(iter, 0xa1c9da5d))
+            data->mFlags.setBit(ActorData::Flag::EnemyOrNpc_DisableFlashback);
+        if (info->hasTag(iter, 0x7c96f3df))
+            data->mFlags.setBit(ActorData::Flag::_24);
+        if (info->hasTag(iter, 0x6308f367))
+            data->mFlags.setBit(ActorData::Flag::IsGrassCut);
+        if (info->hasTag(iter, 0x2f0b1b66)) {
+            data->mActorFlags8.reset(ActorFlag8::MapPassive);
+            data->mFlags.resetBit(ActorData::Flag::_15);
+            data->mActorFlags8.reset(ActorFlag8::_8);
+            data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
+        }
+        if (info->hasTag(iter, 0x3a9eeaa6))
+            data->mFlags.setBit(ActorData::Flag::_35);
+        if (info->hasTag(iter, 0xef748738))
+            data->mFlags.setBit(ActorData::Flag::MessageDialogViewBoard);
+        if (info->hasTag(iter, 0x8fda6cdd))
+            data->mFlags.setBit(ActorData::Flag::IgnoreBoundingAtAreaCulling);
+        if (info->hasTag(iter, 0x3528579))
+            data->mFlags.resetBit(ActorData::Flag::_37);
+        if (info->hasTag(iter, 0x67353d1e))
+            data->mFlags.setBit(ActorData::Flag::_43);
+        if (info->hasTag(iter, 0x4186e30f))
+            data->mFlags.setBit(ActorData::Flag::SheikSensorTargetDeadOrAlive);
+        if (info->hasTag(iter, 0x35b5afc9))
+            data->mFlags.setBit(ActorData::Flag::EnemyHuge);
+        if (info->hasTag(iter, 0x921c2372) || act::getZukanType(&iter) != act::ZukanType::Invalid)
+            data->mFlags.setBit(ActorData::Flag::AllRadarOrZukanActor);
+        if (info->hasTag(iter, 0xc2ac3213) || info->hasTag(iter, 0x35960905) ||
+            info->hasTag(iter, 0x4806038d))
+            data->mFlags.setBit(ActorData::Flag::HasStopTimerFlag);
+    }
+
+    if (profile_str == "EffectLocater")
+        data->mActorFlags8.reset(ActorFlag8::MapPassive);
+    if (name_str.startsWith("Obj_Tree"))
+        data->mFlags.setBit(ActorData::Flag::_26);
+
+    const char* y_limit_algorithm;
+    if (info->getYLimitAlgorithm(&y_limit_algorithm, name) &&
+        sead::SafeString(y_limit_algorithm) == "LimitYDiff")
+        data->mFlags.setBit(ActorData::Flag::LimitYDiff);
+
+    if (profile_str == "Enemy" || profile_str == "GelEnemy" || profile_str.findIndex("NPC") != -1 ||
+        profile_str == "SandWorm" || profile_str == "Prey" || profile_str == "Dragon" ||
+        profile_str.findIndex("Guardian") != -1) {
+        data->mFlags.setBit(ActorData::Flag::NpcOrNonGanonAndNonGuardianEnemy);
+        data->mFlags.setBit(ActorData::Flag::IgnoreBoundingAtAreaCulling);
+    }
+    if (profile_str == "Enemy" || profile_str == "GelEnemy")
+        data->mFlags.setBit(ActorData::Flag::Enemy);
+    if (name_str == "Enemy_Guardian_C")
+        data->mFlags.setBit(ActorData::Flag::GuardianC);
+    if (name_str == "Enemy_GanonBeast" || name_str.startsWith("Enemy_Guardian_A"))
+        data->mFlags.resetBit(ActorData::Flag::NpcOrNonGanonAndNonGuardianEnemy);
+    if (name_str.startsWith("EnemyLookTag") || name_str.startsWith("GrassCutTag") ||
+        name_str.startsWith("DgnObj_DLC_IbutsuEXD_FirePillar_A_") ||
+        name_str.findIndex("DungeonWater") != -1)
+        data->mFlags.setBit(ActorData::Flag::EnemyLookOrGrassCutTagOrFirePillarOrDgnWater);
+    if (profile_str == "SpotBgmTag" || profile_str == "SoundProxy" || profile_str == "Area" ||
+        profile_str == "AirWall")
+        data->mFlags.resetBit(ActorData::Flag::_37);
+
+    data->mLookAtOffsetY = info->getAdjustedLookAtOffsetY(name);
+    data->mCursorOffsetY = info->getCursorOffsetY(name);
+    data->mBoundingForTraverse = info->getBoundingForTraverse(name);
+    data->mAabbNorm = info->getAabbNorm(name, true);
+
+    sead::Vector3f aabb_min;
+    sead::Vector3f aabb_max;
+    if (info->getAAbbMinMax(name, &aabb_min, &aabb_max, true))
+        data->mAabbMaxY = aabb_max.y;
+    else
+        data->mAabbMaxY = 0.0f;
+
+    if (info->isHasFar(name))
+        data->mFlags.setBit(ActorData::Flag::HasFar);
+    if (name_str.startsWith("Enemy_Dragon"))
+        data->mFlags.setBit(ActorData::Flag::Dragon);
+    if (data->mActorFlags8.isOn(ActorFlag8::MapPassive) || data->mActorFlags8.isOn(ActorFlag8::_8))
+        data->mFlags.setBit(ActorData::Flag::MapPassiveOrFlag1);
+
+    return mActorDataMapSize - 1;
 }
 
 void PlacementActors::x_9() {
