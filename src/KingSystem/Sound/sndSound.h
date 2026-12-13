@@ -18,6 +18,7 @@ class BgmCtrl;
 
 namespace ksys::snd {
 
+class BgmMgr;
 class ExpressionSoundCtrl;
 class FxMgr;
 class OcclusionMgr;
@@ -61,7 +62,9 @@ public:
     FxMgr* getFxMgr() const { return *reinterpret_cast<FxMgr* const*>(&_40[0x10]); }
 
     // 0x28
-    u8 _28[0x10];
+    u8 _28[0x8];
+    // 0x30
+    BgmMgr* mBgmMgr{};
     // 0x38
     EnvSePointMgr* mEnvSePointMgr{};
     // 0x40
