@@ -33,4 +33,8 @@ bool Object::isLightningStrikeTarget() const {
     return mWorld->getLightningStrikeTarget() == this;
 }
 
+void Object::setElementType(u32 type) {
+    mElementType = type;
+}
+
 }  // namespace ksys::chm

@@ -19,12 +19,18 @@ public:
     /// Returns whether this object is currently the target of a lightning strike.
     bool isLightningStrikeTarget() const;
 
+    /// Sets the element type of the chemical object.
+    void setElementType(u32 type);
+
+    /// Sets the scale of the chemical object.
+    void setScale(f32 scale) { mScale = scale; }
+
 private:
     void clear();
 
     u8 _8 = 0;                                   // 0x08
     u32 _c = 0;                                  // 0x0c
-    u32 _10 = 0;                                 // 0x10
+    u32 mElementType = 0;                        // 0x10
     void* _18 = nullptr;                         // 0x18
     u8 _20[0x40] = {};                           // 0x20
     World* mWorld = nullptr;                     // 0x60
@@ -67,7 +73,8 @@ private:
     u16 _180 = 0;                                // 0x180
     u8 _182 = 2;                                 // 0x182
     u32 _184[2] = {};                            // 0x184
-    u32 _18c[2] = {};                            // 0x18c
+    u32 _18c = 0;                                // 0x18c
+    f32 mScale = 0.0f;                           // 0x190
     u32 _194[2] = {};                            // 0x194
     u32 _19c[2] = {};                            // 0x19c
     u8 _1a4 = 0xff;                              // 0x1a4

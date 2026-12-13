@@ -30,11 +30,12 @@ public:
     /// Returns the index of the reaction with the given name in mBuffer, or -1 if there is none.
     s32 getIndex(const sead::SafeString& name) const;
 
-    /// Reactions are stored as one bit per reaction type, in the order they are parsed:
-    /// Damage, Effect, Vibrate, SoundEffect, EquipDamage, InvincibleDodge.
+    /// Per-material reaction bit set: one byte per attack material, one bit per reaction type.
+    /// The bit index is the index of the reaction's parameter in the material's parameter object
+    /// in DamageReactionTable.bxml.
     struct Reaction {
-        u32 name_hash;                          // 0x0
-        sead::SafeArray<u8, 3> reactions = {};  // 0x4, one byte per material
+        u32 mNameHash;                           // 0x0
+        sead::SafeArray<u8, 3> mReactions = {};  // 0x4, one byte per material
     };
 
     ksys::res::Handle mHandle;       // 0x0
