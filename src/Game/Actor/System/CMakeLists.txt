@@ -67,6 +67,7 @@ target_sources(uking PRIVATE
     actMessageSenderCatchWeapon.h
     actMessageSenderDisableWeakPoint.cpp
     actMessageSenderDisableWeakPoint.h
+    actMessageSenderEnemyNotice.h
     actMotorcycleMgr.cpp
     actMotorcycleMgr.h
     actPriestBossMetaAIUnit.h

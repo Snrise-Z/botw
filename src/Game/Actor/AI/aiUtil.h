@@ -17,6 +17,12 @@ namespace uking::ai {
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();
 
+/// Returns the link to the actor's current enemy target, or nullptr if there is none.
+ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
+
+/// Returns the position of the actor's current enemy target.
+const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
+
 /// Resets the actor's enemy target.
 void resetEnemyTarget(ksys::act::Actor* actor);
 
