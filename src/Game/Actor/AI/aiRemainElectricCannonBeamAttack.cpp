@@ -62,9 +62,9 @@ void RemainElectricCannonBeamAttack::leave_() {
 
 void RemainElectricCannonBeamAttack::loadParams_() {}
 
-// NON_MATCHING: clang orders the NearestActorSearch and Delegate1 locals differently on the stack
-// and calls the (empty) NearestActorSearch destructor for each search; the searches and links
-// acquired are identical.
+// NON_MATCHING: clang places the NearestActorSearch object, its result pointer and the Delegate1
+// in different stack slots (the original reaches the result and the delegate through the frame
+// pointer); the searches performed and the links acquired are identical.
 void RemainElectricCannonBeamAttack::acquireNearestNamedActorLinks() {
     auto* mgr = ksys::act::BaseProcMgr::instance();
     if (!mgr)
@@ -93,8 +93,8 @@ void RemainElectricCannonBeamAttack::acquireNearestNamedActorLinks() {
     }
 }
 
-// NON_MATCHING: clang keeps the WillBeProtected result spilled to the stack and schedules the
-// target position component stores differently; the values stored and the logic are identical.
+// NON_MATCHING: clang copies the three components of the SafePos vector using a paired store while
+// the original emits one store per component; the values stored are identical.
 void RemainElectricCannonBeamAttack::calc_() {
     acquireNearestNamedActorLinks();
 
@@ -175,9 +175,9 @@ void RemainElectricCannonBeamAttack::changeToOmenChild() {
     changeChild("予兆", &pack);
 }
 
-// NON_MATCHING: clang assigns the IsProtected result to a different register, orders the target
-// position component stores and the floating point additions differently; the values computed and
-// the logic are identical.
+// NON_MATCHING: clang copies the three components of the SafePos vector using a paired store while
+// the original emits one store per component, and it emits one of the target position additions
+// with the operands in the equivalent reverse order; the values computed are identical.
 void RemainElectricCannonBeamAttack::changeToFireChild() {
     sead::Vector3f player_pos = sead::Vector3f::zero;
     if (auto* player_info = uking::act::PlayerInfo::instance()) {
