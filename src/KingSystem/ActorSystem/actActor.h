@@ -22,6 +22,10 @@ namespace gsys {
 class Model;
 }  // namespace gsys
 
+namespace uking::act {
+class Rideable;
+}
+
 namespace ksys {
 
 namespace as {
@@ -75,6 +79,7 @@ class AwarenessInstance;
 class ActorWeapons;
 class BaseProcLink;
 class BoneControl;
+class BoneHandleBase;
 class Chemical;
 class ImpulseBaseProcLink;
 class IDamageManager;
@@ -147,6 +152,11 @@ public:
     const sead::SafeString& getProfile() const;
     const char* getUniqueName() const;
 
+    /// Returns the name of the bone/node that the weapon in `slot` is held by.
+    const sead::SafeString& getGrabSlotNode(s32 slot) const;
+    /// Returns the name of the "pod" node that the weapon in `slot` is held by.
+    const sead::SafeString& getGrabSlotPodNode(s32 slot) const;
+
     /// Writes the actor's placement name and unique name to the given strings.
     void getPlacementNameAndUniqueName(sead::BufferedSafeString* placement_name,
                                        sead::BufferedSafeString* unique_name) const;
@@ -171,6 +181,11 @@ public:
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
+
+    /// Adds the bone handle to this actor's list of bound bone handles.
+    void boneHandleStuff(BoneHandleBase* handle, bool is_dynamic);
+    /// Removes the bone handle from this actor's list of bound bone handles.
+    void unbindBoneHandle(BoneHandleBase* handle);
 
     void clearFadeInCreate();
 
@@ -316,7 +331,7 @@ public:
     virtual void m128();
     virtual void m129();
     virtual void getPlayerRideInfo();
-    virtual void getHorseOptionsMaybe();
+    virtual uking::act::Rideable* getRideable();
     virtual void m132();
     virtual void getMotorcyclePriorityStuffMaybe();
     virtual void getDropData();

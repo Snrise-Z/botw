@@ -18,8 +18,8 @@ int MessageReceiverEnemyNotice::receive(const ksys::Message& message) {
         return false;
 
     payload->lock.lock();
-    mSenderLink = payload->senderLink;
     mTargetLink = payload->targetLink;
+    mSenderLink = payload->senderLink;
     mCommand = payload->command;
     mValue = payload->value;
     mTargetPos = payload->targetPos;
@@ -27,7 +27,7 @@ int MessageReceiverEnemyNotice::receive(const ksys::Message& message) {
     payload->lock.unlock();
 
     auto* actor =
-        sead::DynamicCast<ksys::act::Actor>(payload->targetLink.getProc(nullptr, nullptr));
+        sead::DynamicCast<ksys::act::Actor>(payload->senderLink.getProc(nullptr, nullptr));
     mLink.acquire(actor, false);
 
     mReceived = true;
@@ -42,8 +42,8 @@ void MessageReceiverEnemyNotice::resetPayload() {
     mValue = 0x7fffffff;
     mCommand = 0;
     mTargetPos = sead::Vector3f::zero;
-    mTargetLink.reset();
     mSenderLink.reset();
+    mTargetLink.reset();
     mFlag = 0;
 }
 
