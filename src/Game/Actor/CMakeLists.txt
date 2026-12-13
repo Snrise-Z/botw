@@ -16,8 +16,10 @@ target_sources(uking PRIVATE
   actActorObserver.h
   actActorObserverBase.cpp
   actActorObserverBase.h
+  actActorPool.h
   actActorTimer.cpp
   actActorTimer.h
+  actBullet.h
   actCameraActorHolder.h
   actCollisionBodyIterator.h
   actCookResult.h
@@ -31,6 +33,7 @@ target_sources(uking PRIVATE
   actEventBindUnit.cpp
   actEventBindUnit.h
   actFootRotationRideInfo.h
+  actGanonBeastGrudgeMarkMgr.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
@@ -67,12 +70,10 @@ target_sources(uking PRIVATE
   actActorFactory.h
   actActorInstParams.cpp
   actActorInstParams.h
-  actActorPool.h
   actActorUtil.h
   actDragon.cpp
   actDragon.h
   actEnemy.h
-  actGanonBeastGrudgeMarkMgr.h
   actLastBossMgr.cpp
   actLastBossMgr.h
   actNpcShopData.h

@@ -6,6 +6,7 @@
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/ActorSystem/aiRootAi.h"
 #include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Map/mapObjectLink.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectAttack.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectEnemy.h"
@@ -414,6 +415,33 @@ const sead::Matrix34f& ActorLinkConstDataAccess::getActorMtx() {
     if (actor)
         return actor->getMtx();
     return sead::Matrix34f::ident;
+}
+
+ksys::map::Object* findLinkReferenceObj(BaseProc* proc, const sead::SafeString& name,
+                                        const sead::SafeString& unique_name, s32* out_index) {
+    if (!proc) {
+        if (out_index)
+            *out_index = -1;
+        return nullptr;
+    }
+
+    ActorLinkConstDataAccess accessor{proc};
+    return acc::findLinkReferenceObj(accessor, name, unique_name, out_index);
+}
+
+bool findLinkedActor(ActorLinkConstDataAccess* accessor, Actor* actor,
+                     const sead::SafeString& name) {
+    map::Object* obj = actor ? actor->getMapObject() : nullptr;
+    if (obj) {
+        map::ObjectLinkData* link_data = obj->getLinkData();
+        if (link_data) {
+            map::Object* linked_obj = link_data->x_2(name);
+            if (linked_obj)
+                return linked_obj->getActorWithAccessor(*accessor);
+        }
+    }
+
+    return accessor->acquire(nullptr);
 }
 
 }  // namespace ksys::act
