@@ -5,7 +5,8 @@
 #include <hostio/seadHostIONode.h>
 
 #include "aal/AuxBusCtrl.h"
-#include "aal/AuxBusTypes.h"
+#include "aal/BusType.h"
+#include "aal/DeviceType.h"
 #include "aal/SimpleTimedFader.h"
 
 namespace sead {
@@ -56,7 +57,7 @@ private:
     f32 mEnvFxSend = 0.0f;                  // 0x78
     f32 mEnvFxReturn = 0.0f;                // 0x7c
     f32 _80 = 0.0f;                         // 0x80
-    EnvFxSendLimit _84;                     // 0x84
+    EnvFxSendLimit mEnvFxSendLimit;         // 0x84
 };
 static_assert(sizeof(AuxBusMgr) == 0x90, "aal::AuxBusMgr size mismatch");
 

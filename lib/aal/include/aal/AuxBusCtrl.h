@@ -5,7 +5,8 @@
 #include <hostio/seadHostIONode.h>
 #include <prim/seadSafeString.h>
 
-#include "aal/AuxBusTypes.h"
+#include "aal/BusType.h"
+#include "aal/DeviceType.h"
 #include "aal/NamedObj.h"
 
 namespace sead {

@@ -12,14 +12,13 @@ const sead::SafeString cAuxBusNames[] = {
     "AuxBusC(TV)",
 };
 
+// Default environment FX send limits the manager copies into its last field on creation.
+AuxBusMgr::EnvFxSendLimit sEnvFxSendLimit = {40.0f, 500.0f};
+
 }  // namespace
 
-// Global the manager copies into its last field on creation.
-// Hidden so the reference is resolved at link time like the original's static.
-__attribute__((visibility("hidden"))) AuxBusMgr::EnvFxSendLimit sEnvFxSendLimit = {0.0f, 0.0f};
-
 AuxBusMgr::AuxBusMgr() {
-    _84 = sEnvFxSendLimit;
+    mEnvFxSendLimit = sEnvFxSendLimit;
     mMinEnvFxSend.moveTo(0.0f, 0.0f);
     mMaxEnvFxSend.moveTo(0.0f, 0.0f);
 }
