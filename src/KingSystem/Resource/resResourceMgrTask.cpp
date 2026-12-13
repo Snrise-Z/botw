@@ -433,9 +433,9 @@ void ResourceMgrTask::clearAllCaches(OverlayArena* arena) {
     req.mThread = mResourceMemoryThread;
     req.mDelegate = &mClearAllCachesFn;
     req.mName = "ClearAllCaches";
-    req.mData_8 = false;
-    req.mData_c = -1;
-    req.mData_mStr = arena->getHeap()->getName();
+    req.mDeleteImmediately = false;
+    req.mCount = -1;
+    req.mHeapName = arena->getHeap()->getName();
 
     TaskMgrRequest task_mgr_request;
     task_mgr_request.request = &req;
@@ -454,8 +454,8 @@ void ResourceMgrTask::requestClearAllCaches() {
     req.mThread = mResourceMemoryThread;
     req.mDelegate = &mClearAllCachesFn;
     req.mName = "ClearAllCaches";
-    req.mData_8 = false;
-    req.mData_c = -1;
+    req.mDeleteImmediately = false;
+    req.mCount = -1;
 
     TaskMgrRequest task_mgr_request;
     task_mgr_request.request = &req;
@@ -474,8 +474,8 @@ void ResourceMgrTask::requestClearAllCachesForSync() {
     req.mThread = mResourceMemoryThread;
     req.mDelegate = &mClearAllCachesFn;
     req.mName = "ClearAllCaches";
-    req.mData_8 = false;
-    req.mData_c = -1;
+    req.mDeleteImmediately = false;
+    req.mCount = -1;
 
     TaskMgrRequest task_mgr_request;
     task_mgr_request.request = &req;
@@ -745,8 +745,8 @@ bool ResourceMgrTask::calc_(void*) {
         req.mThread = mResourceMemoryThread;
         req.mDelegate = &mClearAllCachesFn;
         req.mName = "ClearAllCaches";
-        req.mData_8 = false;
-        req.mData_c = -1;
+        req.mDeleteImmediately = false;
+        req.mCount = -1;
 
         TaskMgrRequest request;
         request.request = &req;
@@ -847,8 +847,8 @@ void ResourceMgrTask::setSomePropertiesOnArgForLoad(LoadRequest* out, const sead
 
     if (out->mPackHandle) {
         bool failed;
-        if (out->_60)
-            failed = static_cast<FilePathContainer*>(out->_60)->x_2(out->mPath);
+        if (out->mFilePathContainer)
+            failed = out->mFilePathContainer->x_2(out->mPath);
         else
             failed = returnFalse3(out->mPath);
 
@@ -897,9 +897,9 @@ Handle::Status ResourceMgrTask::requestLoad(Handle* handle, const sead::SafeStri
             static_cast<sead::ArchiveRes*>(load_req.mPackHandle->getResourceUnchecked());
         if (!pack_res->getFile(new_path) && !pack_res->getFile(load_req.mPath)) {
             if (!load_req.mCanFallBackToNonArchiveLoad) {
-                handle->setStatusForResourceMgr_(Handle::Status::_1);
+                handle->setStatusForResourceMgr_(Handle::Status::LoadFailed);
                 handle->parseResource(static_cast<Context*>(load_req.mContext));
-                return Handle::Status::_1;
+                return Handle::Status::LoadFailed;
             }
 
             stubbedLogFunction();
@@ -1014,9 +1014,9 @@ Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::S
         for (s32 i = 0; i < mThreadIds.size(); ++i) {
             if (*mThreadIds[i] == id) {
                 if (mResourceLoadingThread->isPaused() || mMovableMemoryThread->isPaused()) {
-                    handle->setStatusForResourceMgr_(Handle::Status::_8);
+                    handle->setStatusForResourceMgr_(Handle::Status::NoExecute);
                     handle->parseResource(static_cast<Context*>(load_req.mContext));
-                    return Handle::Status::_8;
+                    return Handle::Status::NoExecute;
                 }
 
                 is_initializer_thread = true;
@@ -1040,9 +1040,9 @@ Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::S
             static_cast<sead::ArchiveRes*>(load_req.mPackHandle->getResourceUnchecked());
         if (!pack_res->getFile(new_path) && !pack_res->getFile(load_req.mPath)) {
             if (!load_req.mCanFallBackToNonArchiveLoad) {
-                handle->setStatusForResourceMgr_(Handle::Status::_1);
+                handle->setStatusForResourceMgr_(Handle::Status::LoadFailed);
                 handle->parseResource(static_cast<Context*>(load_req.mContext));
-                return Handle::Status::_1;
+                return Handle::Status::LoadFailed;
             }
 
             stubbedLogFunction();
@@ -1100,7 +1100,7 @@ Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::S
             handle->getStatus() == Handle::Status::_6) {
             stubbedLogFunction();
             handle->requestUnload();
-            handle->setStatusForResourceMgr_(Handle::Status::_8);
+            handle->setStatusForResourceMgr_(Handle::Status::NoExecute);
         } else {
             // The original reads the status once more here even though the result is unused.
             handle->getStatus();
@@ -1625,9 +1625,9 @@ void ResourceMgrTask::clearAllCachesSynchronously(OverlayArena* arena) {
     req.mThread = mResourceMemoryThread;
     req.mDelegate = &mClearAllCachesFn;
     req.mName = "ClearAllCaches";
-    req.mData_8 = false;
-    req.mData_c = -1;
-    req.mData_mStr = arena->getHeap()->getName();
+    req.mDeleteImmediately = false;
+    req.mCount = -1;
+    req.mHeapName = arena->getHeap()->getName();
 
     TaskMgrRequest task_mgr_request;
     task_mgr_request.request = &req;
@@ -1926,9 +1926,9 @@ void ResourceMgrTask::defragAllMemoryMgr() {
         req.mThread = mResourceMemoryThread;
         req.mDelegate = &mClearAllCachesFn;
         req.mName = "ClearAllCaches";
-        req.mData_8 = false;
-        req.mData_c = -1;
-        req.mData_mStr = arena->getHeap()->getName();
+        req.mDeleteImmediately = false;
+        req.mCount = -1;
+        req.mHeapName = arena->getHeap()->getName();
 
         TaskMgrRequest task_mgr_request;
         task_mgr_request.request = &req;
@@ -1958,13 +1958,13 @@ bool ResourceMgrTask::clearAllCachesInvoker(void* userdata) {
     {
         auto lock = sead::makeScopedLock(mArenasCS);
         for (OverlayArena& arena : mArenas.robustRange()) {
-            if (data->mStr.isEmpty()) {
+            if (data->mHeapName.isEmpty()) {
                 if (arena.isFlag1Set())
                     stubbedLogFunction();
                 else
-                    arena.clearCaches(-1, data->_8);
-            } else if (arena.getHeap()->getName() == data->mStr) {
-                arena.clearCaches(-1, data->_8);
+                    arena.clearCaches(-1, data->mDeleteImmediately);
+            } else if (arena.getHeap()->getName() == data->mHeapName) {
+                arena.clearCaches(-1, data->mDeleteImmediately);
             }
         }
     }
@@ -1986,7 +1986,7 @@ bool ResourceMgrTask::doClearCaches(void* userdata) {
     auto lock = sead::makeScopedLock(mArenasCS);
 
     for (OverlayArena& arena : mArenas.robustRange()) {
-        if (arena.isFlag1Set() && arena.clearCaches(data->_c, data->_8) > 0) {
+        if (arena.isFlag1Set() && arena.clearCaches(data->mCount, data->mDeleteImmediately) > 0) {
             stubbedLogFunction();
             if (res::returnFalse())
                 stubbedLogFunction();
@@ -1995,7 +1995,7 @@ bool ResourceMgrTask::doClearCaches(void* userdata) {
     }
 
     for (OverlayArena& arena : mArenas.robustRange()) {
-        if (!arena.isFlag1Set() && arena.clearCaches(data->_c, data->_8) > 0) {
+        if (!arena.isFlag1Set() && arena.clearCaches(data->mCount, data->mDeleteImmediately) > 0) {
             stubbedLogFunction();
             break;
         }
