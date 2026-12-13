@@ -45,17 +45,12 @@ void Bolt::loadParams_() {
     getMapUnitParam(&mIsNoBindAlive_m, "IsNoBindAlive");
 }
 
-// NON_MATCHING: clang selects a different but equivalent sequence for the two range checks
-// and forms the model-unit element address from a scaled index instead of a pre-scaled byte
-// offset; instruction selection and scheduling only.
 void Bolt::calc_() {
     if (mRopeCutReceiver.isReceived()) {
-        const u32 result = mActor->getModel()->searchMaterial("Mt_Rope");
-        if ((result & 0xffff) != 0xffff && (result >> 16) != 0xffff) {
-            const s32 unit_idx = static_cast<s16>(result);
-            const s32 material_idx = static_cast<s32>(result) >> 16;
-            mActor->getModel()->getUnits()[unit_idx]->mModelUnit->setMaterialVisible(material_idx,
-                                                                                     false);
+        const gsys::MaterialAccessKey key = mActor->getModel()->searchMaterial("Mt_Rope");
+        if (key.isValid()) {
+            mActor->getModel()->getUnits()[key.model_unit_index]->mModelUnit->setMaterialVisible(
+                key.material_index, false);
         }
 
         mRopeCutReceiver.reset();

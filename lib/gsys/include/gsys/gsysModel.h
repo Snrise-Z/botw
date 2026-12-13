@@ -10,6 +10,7 @@
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 
+#include <gsys/gsysMaterialAccessKey.h>
 #include <gsys/gsysModelAccessKey.h>
 
 namespace sead {
@@ -71,7 +72,7 @@ public:
     void bindModelToBone(ModelUnit* unit, const int* bone_index, bool flag);
     void bind(ModelScene* scene);
     int searchBone(const sead::SafeString& bone_name) const;
-    int searchMaterial(const sead::SafeString& material_name) const;
+    MaterialAccessKey searchMaterial(const sead::SafeString& material_name) const;
 
     void clear();
     void requestDraw();

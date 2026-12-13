@@ -1,6 +1,8 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Thread/MessageTransceiverTxOnly.h"
 
 namespace uking::ai {
 
@@ -16,6 +18,20 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// Acquires proc links for the nearest "Npc_oasis033" and "Animal_SunazarashiSP_B" actors.
+    void acquireNearestNamedActorLinks();
+    void changeToOmenChild();
+    void changeToFireChild();
+
+    // 0x38
+    ksys::act::BaseProcLink mNpcLink;
+    // 0x48
+    ksys::act::BaseProcLink mSandSealLink;
+    // 0x58
+    ksys::MessageTransceiverTxOnly mMessageTransceiver;
 };
+KSYS_CHECK_SIZE_NX150(RemainElectricCannonBeamAttack, 0xA8);
 
 }  // namespace uking::ai

@@ -16,7 +16,10 @@ public:
     explicit MessageSenderEnemyNotice(ksys::act::Actor& actor)
         : MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
 
-    ~MessageSenderEnemyNotice() override;
+    // NON_MATCHING: the compiler materialises one extra address for the two payload links instead
+    // of deriving it from the pointer-advancing store; the reset calls and their order are
+    // identical. Codegen only.
+    ~MessageSenderEnemyNotice() override = default;
 
     void* getUserData() override { return &mTargetLink; }
 
