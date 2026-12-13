@@ -8,15 +8,23 @@
 namespace ksys::act {
 class Actor;
 class ActorLinkConstDataAccess;
+class BaseProcLink;
 }  // namespace ksys::act
 
 namespace ksys::phys {
 class NavMeshCharacter;
-}
+class SystemGroupHandler;
+enum class ContactLayerType;
+}  // namespace ksys::phys
 
 namespace uking::act {
 
 class Guardian;
+
+/// @return the physics system group handler for @a actor of the given layer type.
+/// The body (0x710072e804) has not been decompiled yet; only its signature is known.
+ksys::phys::SystemGroupHandler*
+getActorPhysicsSystemGroupHandler(ksys::act::Actor* actor, ksys::phys::ContactLayerType type);
 
 /// @return whether @a actor is currently aiming with a rune.
 /// The body (0x710084cdd4) has not been decompiled yet; only its signature is known.
@@ -125,6 +133,11 @@ bool actionPathMatchesAnyTimelineNode(const sead::SafeString& path, const sead::
 /// When @a out_is_rain_shelter is not null, it is set to whether the node is a rain shelter.
 bool actionPathHasTimelineNode(const sead::SafeString& path, const sead::SafeString& node,
                                bool* out_is_rain_shelter);
+
+/// @return whether the actors tracked by @a link_a and @a link_b are within @a dist of each
+/// other.
+bool isLinkWithinDistOfLink(f32 dist, ksys::act::BaseProcLink* link_a,
+                            ksys::act::BaseProcLink* link_b);
 
 /// Damps @a actor's horizontal linear velocity towards @a dir by @a ratio.
 void dampHorizontalLinearVelocity(ksys::act::Actor* actor, const sead::Vector3f& dir, f32 ratio);

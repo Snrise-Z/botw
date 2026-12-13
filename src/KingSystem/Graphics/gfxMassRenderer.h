@@ -49,6 +49,11 @@ public:
     bool update(map::PlacementMgr* mgr);
     void requestDraw(map::PlacementMgr* mgr, bool flag);
 
+    /// Resets the slot state and frees the object buffer (part of the mass renderer teardown).
+    void x_3();
+    /// Destroys one slot's model per call; returns true once all slots have been destroyed.
+    bool x_4();
+
 private:
     /// Per-instance data for one draw object.
     struct Instance {

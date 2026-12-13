@@ -30,6 +30,7 @@ target_sources(uking PRIVATE
   actEquipDisplayChild.h
   actEventBindUnit.cpp
   actEventBindUnit.h
+  actFootRotationRideInfo.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
@@ -40,6 +41,8 @@ target_sources(uking PRIVATE
   actMotorcycle.h
   actNpcShopData.cpp
   actObserverContactLayer.h
+  actPriestBossAttackSelector.cpp
+  actPriestBossAttackSelector.h
   actRagdollHelper.h
   actRideable.h
   actRideableBase.h
@@ -64,10 +67,12 @@ target_sources(uking PRIVATE
   actActorFactory.h
   actActorInstParams.cpp
   actActorInstParams.h
+  actActorPool.h
   actActorUtil.h
   actDragon.cpp
   actDragon.h
   actEnemy.h
+  actGanonBeastGrudgeMarkMgr.h
   actLastBossMgr.cpp
   actLastBossMgr.h
   actNpcShopData.h

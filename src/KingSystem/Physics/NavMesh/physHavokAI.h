@@ -48,6 +48,8 @@ public:
     void destroyQuery(NavMeshQueryRequest* request);
     void releaseQuery(NavMeshQueryRequest* request);
 
+    NavMeshQueryRequestPool* getQueryRequestPool() const { return mQueryRequestPool; }
+
     /// Listener attached to a Havok AI world that forwards world events to HavokAI.
     class WorldListener : public hkaiWorldListener {
     public:
