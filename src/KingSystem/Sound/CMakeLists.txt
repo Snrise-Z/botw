@@ -1,10 +1,10 @@
 add_subdirectory(Actor)
 
 target_sources(uking PRIVATE
-  sndBgm.cpp
-  sndBgm.h
   sndBattleBgmGroup.h
   sndBattleTensionState.h
+  sndBgm.cpp
+  sndBgm.h
   sndBgmArg.h
   sndBossBgmState.h
   sndEnvSeEmitPoint.h
