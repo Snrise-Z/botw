@@ -52486,7 +52486,7 @@ Address,Quality,Size,Name
 0x0000007100865d00,U,001880,uking::act::Player::handleRestartPosAndSavePos
 0x0000007100866458,U,000672,uking::act::Player::updateUiStatus
 0x00000071008666f8,U,001644,uking::act::Player::updateTimers
-0x0000007100866d64,U,000488,_ZN6xlink211HandleELink7setMtxZERKN4sead7Vector3IfEES5_f
+0x0000007100866d64,m,000488,_ZN6xlink211HandleELink7setMtxZERKN4sead7Vector3IfEES5_f
 0x0000007100866f4c,U,000140,uking::act::Player::updateChampionAbilitiesAndMasterSwordRecoverFlags
 0x0000007100866fd8,U,000388,uking::act::Player::requestDraw
 0x000000710086715c,U,001756,uking::act::Player::fixupLinkedActorArray
@@ -58558,7 +58558,7 @@ Address,Quality,Size,Name
 0x00000071009ec330,U,000240,uking::ui::ScreenAppMap::updateForCameraModeMaybe
 0x00000071009ec420,U,000016,uking::ui::ScreenAppMap::getPaneTouchCheckerTableMaybe
 0x00000071009ec430,U,000604,uking::ui::ScreenAppMap::setSlink2PropertyDefinition_
-0x00000071009ec68c,U,000060,_ZN6xlink227FixedEnumPropertyDefinitionILi3EED2Ev
+0x00000071009ec68c,O,000060,_ZN6xlink227FixedEnumPropertyDefinitionILi3EED2Ev
 0x00000071009ec6c8,O,000004,_ZN6xlink218PropertyDefinitionD2Ev
 0x00000071009ec6cc,U,000004,uking::ui::ScreenAppMap::endMapDemoOnClose
 0x00000071009ec6d0,U,000176,uking::ui::ScreenAppMap::endMapDemoAndReleaseTextures
@@ -58646,7 +58646,7 @@ Address,Quality,Size,Name
 0x00000071009f2944,U,000028,
 0x00000071009f2960,U,000008,
 0x00000071009f2968,U,000004,nullsub_2926
-0x00000071009f296c,U,000068,_ZN6xlink227FixedEnumPropertyDefinitionILi11EED0Ev
+0x00000071009f296c,O,000068,_ZN6xlink227FixedEnumPropertyDefinitionILi11EED0Ev
 0x00000071009f29b0,U,000004,j__ZdlPv_543
 0x00000071009f29b4,U,000244,_ZN4sead16WFixedSafeStringILi64EEaSERKNS_14SafeStringBaseIDsEE
 0x00000071009f2aa8,U,000084,uking::ui::ScreenAppMenuBtn::ctor
@@ -67486,7 +67486,7 @@ Address,Quality,Size,Name
 0x0000007100bc197c,O,000008,_ZNK6xlink217UserResourceSLink11getAccessorEv
 0x0000007100bc1984,O,000008,_ZN6xlink217UserResourceSLink14getAccessorPtrEv
 0x0000007100bc198c,O,000016,_ZNK6xlink217UserResourceSLink9getSystemEv
-0x0000007100bc199c,U,000508,_ZN6xlink216ContainerCreator15CreateContainerEPNS_5EventERKNS_17ResAssetCallTableE
+0x0000007100bc199c,m,000508,_ZN6xlink216ContainerCreator15CreateContainerEPNS_5EventERKNS_17ResAssetCallTableE
 0x0000007100bc1b98,O,000496,_ZN6xlink222EnumPropertyDefinitionC1EPKciPN4sead4HeapEb
 0x0000007100bc1d88,O,000076,_ZN6xlink222EnumPropertyDefinition11setEntries_EiPPKc
 0x0000007100bc1dd4,O,000312,_ZN6xlink222EnumPropertyDefinitionC2EPKcb
@@ -67512,11 +67512,11 @@ Address,Quality,Size,Name
 0x0000007100bc2a6c,O,000004,_ZN6xlink25Event15initializeImpl_Ev
 0x0000007100bc2a70,O,000076,_ZN6xlink210GroupTableC2EiPN4sead4HeapE
 0x0000007100bc2abc,O,000124,_ZNK6xlink210GroupTable5getIdEPKc
-0x0000007100bc2b38,U,000148,_ZN6xlink27HoldMgrC2EPNS_6SystemEPN4sead4HeapE
-0x0000007100bc2bcc,U,000020,_ZN6xlink27HoldMgrD1Ev
-0x0000007100bc2be0,U,000052,_ZN6xlink27HoldMgrD0Ev
-0x0000007100bc2c14,U,000516,_ZN6xlink27HoldMgr13searchAndHoldEPKcPNS_6HandleEPNS_12UserInstanceE
-0x0000007100bc2e18,U,000244,_ZN6xlink27HoldMgr4calcEv
+0x0000007100bc2b38,O,000148,_ZN6xlink27HoldMgrC2EPNS_6SystemEPN4sead4HeapE
+0x0000007100bc2bcc,O,000020,_ZN6xlink27HoldMgrD1Ev
+0x0000007100bc2be0,O,000052,_ZN6xlink27HoldMgrD0Ev
+0x0000007100bc2c14,m,000516,_ZN6xlink27HoldMgr13searchAndHoldEPKcPNS_6HandleEPNS_12UserInstanceE
+0x0000007100bc2e18,m,000244,_ZN6xlink27HoldMgr4calcEv
 0x0000007100bc2f0c,O,000096,_ZN6xlink221ToolConnectionContext8addLabelEPKc
 0x0000007100bc2f6c,U,000144,_ZNK6xlink25IUser15getBoneWorldMtxEPKcPN4sead8Matrix34IfEE
 0x0000007100bc2ffc,M,000020,_ZN6xlink213MonoContainerD1Ev
@@ -68536,8 +68536,8 @@ Address,Quality,Size,Name
 0x0000007100bebf08,U,000020,
 0x0000007100bebf1c,U,000028,
 0x0000007100bebf38,U,000028,
-0x0000007100bebf54,U,000060,_ZN6xlink227FixedEnumPropertyDefinitionILi9EED2Ev
-0x0000007100bebf90,U,000068,_ZN6xlink227FixedEnumPropertyDefinitionILi4EED0Ev
+0x0000007100bebf54,O,000060,_ZN6xlink227FixedEnumPropertyDefinitionILi9EED2Ev
+0x0000007100bebf90,O,000068,_ZN6xlink227FixedEnumPropertyDefinitionILi4EED0Ev
 0x0000007100bebfd4,U,000100,_ZN3eui9ScreenMgr18SingletonDisposer_D1Ev
 0x0000007100bec038,U,000108,_ZN3eui9ScreenMgr18SingletonDisposer_D0Ev
 0x0000007100bec0a4,U,000236,_ZN3eui9ScreenMgr14createInstanceEPN4sead4HeapE
@@ -92242,7 +92242,7 @@ Address,Quality,Size,Name
 0x00000071011b8d60,U,000004,xlink2::IEventCallbackELink::drawDebugInformation
 0x00000071011b8d64,U,000004,xlink2::IEventCallbackELink::drawEsetDebugInformation
 0x00000071011b8d68,U,000004,xlink2::IEventCallbackELink::eventCalced
-0x00000071011b8d6c,U,000004,xlink2::ErrorCallback::errorOccurred
+0x00000071011b8d6c,O,000004,_ZN6xlink213ErrorCallback13errorOccurredERKNS_5ErrorERKNS_4UserEPKc
 0x00000071011b8d70,m,000236,_ZN4ksys3eft14VfxResourceMgrC1Ev
 0x00000071011b8e5c,U,000008,
 0x00000071011b8e64,U,000008,
