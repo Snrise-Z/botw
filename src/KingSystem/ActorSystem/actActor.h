@@ -22,6 +22,10 @@ namespace gsys {
 class Model;
 }  // namespace gsys
 
+namespace uking::act {
+class Rideable;
+}
+
 namespace ksys {
 
 namespace as {
@@ -316,7 +320,7 @@ public:
     virtual void m128();
     virtual void m129();
     virtual void getPlayerRideInfo();
-    virtual void getHorseOptionsMaybe();
+    virtual uking::act::Rideable* getRideable();
     virtual void m132();
     virtual void getMotorcyclePriorityStuffMaybe();
     virtual void getDropData();
