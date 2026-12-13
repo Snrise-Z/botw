@@ -2439,4 +2439,6 @@ target_sources(uking PRIVATE
   behaviorPlayerParasailAltitude.h
   behaviorSendControlFireMessage.cpp
   behaviorSendControlFireMessage.h
+  behaviorXLinkCreateForSandworm.cpp
+  behaviorXLinkCreateForSandworm.h
 )
