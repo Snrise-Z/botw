@@ -17,6 +17,15 @@
 
 namespace uking::act {
 
+namespace {
+/// actActor.h declares Actor::m57 as returning void, but it really returns a bool (it reads
+/// ActorFlag2 bit 6). Call it through a bool-returning member pointer so the result can be used.
+inline bool actorM57(ksys::act::Actor* actor) {
+    using BoolM57 = bool (ksys::act::Actor::*)();
+    return (actor->*reinterpret_cast<BoolM57>(&ksys::act::Actor::m57))();
+}
+}  // namespace
+
 ActorAtk::AttackHitListMaybe::~AttackHitListMaybe() = default;
 
 void ActorAtk::AttackHitListMaybe::reset() {
@@ -71,7 +80,7 @@ void ActorAtk::AttackHitListMaybe::collectSensorContactHits(
 
             if (accessor.hasProc(hit_actor))
                 continue;
-            if (hit_actor->m57() && !ksys::act::hasTag(hit_actor, 0xdfaad2df))
+            if (actorM57(hit_actor) && !ksys::act::hasTag(hit_actor, 0xdfaad2df))
                 continue;
 
             refreshHitHistory16Entry(&mHitHistory16, sensor_b, sensor_a->mField44);
@@ -117,7 +126,7 @@ void ActorAtk::AttackHitListMaybe::addAttackInfo(
 
             if (target_accessor.hasProc(hit_actor))
                 continue;
-            if (hit_actor->m57() && !ksys::act::hasTag(hit_actor, 0xdfaad2df))
+            if (actorM57(hit_actor) && !ksys::act::hasTag(hit_actor, 0xdfaad2df))
                 continue;
 
             ksys::act::ActorLinkConstDataAccess attack_accessor;

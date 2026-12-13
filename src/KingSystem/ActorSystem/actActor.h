@@ -232,6 +232,9 @@ public:
     /// is recreated. Returns whether such a link was found.
     bool requestRecreateLinkedActor(ActorLinkConstDataAccess* accessor);
 
+    /// Links this actor to `actor` so that both are handled as a unit.
+    void linkToActor(Actor* actor);
+
     // The velocity, angular velocity and scale arguments are optional; null pointers leave the
     // corresponding properties unchanged.
     void setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f* vel,
@@ -270,7 +273,7 @@ public:
     virtual void killWithDropsAndEffects(int emit_type);
     virtual void m55();
     virtual void m56();
-    virtual bool m57();
+    virtual void m57();
     virtual void onPreFadeOutDelete();
     virtual void onFadeOutSleep();
     virtual void m60();
