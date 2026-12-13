@@ -10,7 +10,8 @@ namespace ksys::phys {
 
 union MaterialMaskData {
     // FIXME: incomplete
-    SEAD_ENUM(CustomFlag, _0)
+    /// Custom flags used to store extra per-material properties in the user data.
+    SEAD_ENUM(CustomFlag, ItemCodeDisableStick)
 
     constexpr explicit MaterialMaskData(u32 raw_ = 0) : raw(raw_) {}
     constexpr MaterialMaskData(const MaterialMaskData&) = default;
