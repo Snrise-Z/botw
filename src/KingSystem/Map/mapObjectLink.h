@@ -102,6 +102,10 @@ public:
                  MubinIter* iter);
     bool isGroupInitComplete() const;
 
+    bool isGenGroupInitState3() const;
+    void setNumExecLinkTagTo1();
+    void requestGenGroupInit();
+
     bool sub_7100D4EC40(Object* src, ObjectLink* link, Object* dest);
     void sub_7100D4FB78(Object* obj);
     bool checkCreateLinkObjRevival() const;

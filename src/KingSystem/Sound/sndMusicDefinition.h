@@ -29,6 +29,8 @@ public:
         agl::utl::ParameterObj param_obj;
     };
 
+    MusicDefinition() : IParameterIO(".bmscdef", 0) {}
+
     void doCreate_(u8* data, u32 file_size, sead::Heap* heap) override;
     int getMusicIndexByName(const sead::SafeString& name) const;
     const sead::SafeString& getMusicCategoryByName(const sead::SafeString& name) const;
@@ -42,5 +44,9 @@ private:
     agl::utl::ParameterList mCategoryList;
 };
 KSYS_CHECK_SIZE_NX150(MusicDefinition, 0x2A8);
+
+/// Registers the resource factory for `.bmscdef` files if it is not registered yet.
+/// 0x710101449c
+void registerBmscdefEntryFactory(sead::Heap* heap);
 
 }  // namespace ksys::snd

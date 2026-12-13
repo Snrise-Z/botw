@@ -3,6 +3,7 @@
 #include <framework/seadHeapPolicies.h>
 #include <framework/seadTaskID.h>
 #include <heap/seadExpHeap.h>
+#include <heap/seadHeapMgr.h>
 #include <math/seadMathCalcCommon.h>
 #include <mc/seadCoreInfo.h>
 #include <resource/seadResourceMgr.h>
@@ -11,6 +12,7 @@
 #include <thread/seadThreadUtil.h>
 #include "KingSystem/Framework/frmRootTaskParam.h"
 #include "KingSystem/Framework/frmWorkerSupportThreadMgr.h"
+#include "KingSystem/Resource/resArchiveWork.h"
 #include "KingSystem/Resource/resCache.h"
 #include "KingSystem/Resource/resCompactedHeap.h"
 #include "KingSystem/Resource/resEntryFactory.h"
@@ -59,7 +61,7 @@ ResourceMgrTask::ResourceMgrTask(const sead::TaskConstructArg& arg)
       mCounter(arg.heap_array->getPrimaryHeap()), mTask(arg.heap_array->getPrimaryHeap()) {
     mArenas.initOffset(OverlayArena::getListNodeOffset());
     mUnits.initOffset(ResourceUnit::getResMgrUnitListNodeOffset());
-    mSomeList.initOffset(0x188);  // TODO: replace this with a "get offset" call
+    mTexUnits.initOffset(0x188);  // TODO: replace this with a "get offset" call
     mSystemCalcFn.bind(this, &ResourceMgrTask::callSystemCalc_);
     mFileDevicePrefixes.initOffset(FileDevicePrefix::getListNodeOffset());
 }
@@ -1054,9 +1056,8 @@ void ResourceMgrTask::setPack(Handle* pack) {
 
 namespace {
 /// Whether the compacted heaps should be rebuilt after a successful compaction step.
-/// Set by the code that requests compaction. Marked volatile because that writer
-/// (ResourceMgrTask::updateCompaction) is not decompiled yet, so the compiler cannot see it and
-/// would otherwise fold the flag to false.
+/// Marked volatile because the function that sets it has not been decompiled yet, so no writer is
+/// visible in this translation unit and the compiler would otherwise fold the flag to false.
 volatile bool sRebuildHeapsAfterCompaction = false;
 }  // namespace
 
@@ -1114,6 +1115,316 @@ u32 getRequiredBufferSizeForFile(const sead::SafeString& str, const GetRequiredB
     const u32 aligned_size = sead::Mathu::roundUpPow2(file_size, 32);
     return factory_size + size_constant + arg.load_data_alignment +
            u32(sead::Mathf::ceil(size_multiplier * f32(aligned_size))) + 0x750;
+}
+
+OverlayArena* ResourceMgrTask::getTexHandleMgrArena() const {
+    return mTexHandleMgr->getArchiveWork()->getArena();
+}
+
+// NON_MATCHING: the loop's node bookkeeping and the first iteration's bounds arithmetic are
+// scheduled differently (this compiler keeps the next-node pointer live across the loop body),
+// but the control flow and the calls are identical.
+void ResourceMgrTask::updateCompaction() {
+    auto lock = sead::makeScopedLock(mCritSection3);
+
+    if (mCounter.isFlagSet()) {
+        if (mCompactionCounter == 0) {
+            _9c0d3c.exchange(1);
+            _9c0d40.exchange(1);
+        }
+
+        if (_9c0d3c != 0 || _9c0d40 != 0) {
+            if (mCompactedHeapMain)
+                mCompactedHeapMain->incrementCompactionCount();
+            if (mCompactedHeapMip0)
+                mCompactedHeapMip0->incrementCompactionCount();
+            mCompactionThread->sendMessage(1, sead::MessageQueue::BlockType::NonBlocking);
+        }
+    }
+
+    mTexHandleMgr->d();
+    mTexHandleList->clearAllCache();
+
+    for (TextureHandleMgr::Unit& unit : mTexUnits.robustRange())
+        unit.clearHandles_();
+    mTexUnits.clear();
+}
+
+// NON_MATCHING: instruction scheduling and register allocation differ (the request's delegate and
+// user data are stored separately instead of as a pair, and the setup order differs); the logic is
+// identical.
+void ResourceMgrTask::defragAllMemoryMgr() {
+    clearUnits_();
+
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_5));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_4));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_3));
+
+    if (!mTask2->canSubmitRequest()) {
+        stubbedLogFunction();
+        return;
+    }
+
+    _4c8 = -1;
+    _4cc = 0;
+
+    mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::_0));
+    mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::_1));
+    mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::_2));
+    mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::_3));
+    mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::_6));
+
+    mMovableMemoryThread->getTaskQueue()->cancelTasks(u8(LaneId::_0));
+    mMovableMemoryThread->getTaskQueue()->cancelTasks(u8(LaneId::_1));
+    mMovableMemoryThread->getTaskQueue()->cancelTasks(u8(LaneId::_2));
+    mMovableMemoryThread->getTaskQueue()->cancelTasks(u8(LaneId::_3));
+    mMovableMemoryThread->getTaskQueue()->cancelTasks(u8(LaneId::_6));
+
+    OverlayArena* arena = mTexHandleMgr->getArchiveWork()->getArena();
+
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_5));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_4));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_3));
+
+    {
+        MemoryTaskRequest req;
+        req.mLaneId = u8(LaneId::_9);
+        req.mHasHandle = true;
+        req.mSynchronous = false;
+        req.mThread = mResourceMemoryThread;
+        req.mDelegate = &mClearAllCachesFn;
+        req.mName = "ClearAllCaches";
+        req.mData_8 = false;
+        req.mData_c = -1;
+        req.mData_mStr = arena->getHeap()->getName();
+
+        TaskMgrRequest task_mgr_request;
+        task_mgr_request.request = &req;
+        mResourceMemoryTaskMgr->submitRequest(task_mgr_request);
+    }
+
+    {
+        ControlTaskRequest req;
+        req.mLaneId = u8(LaneId::_7);
+        req.mHasHandle = true;
+        req.mSynchronous = false;
+        req.mThread = mResourceMemoryThread;
+        req.mDelegate = &mDefragAllMemoryMgrFn;
+        req.mName = "DefragAllMemoryMgr";
+        mTask2->submitRequest(req);
+    }
+}
+
+// NON_MATCHING: the loop's node bookkeeping is scheduled differently (this compiler keeps the
+// next-node pointer live across the loop body); the logic is identical.
+bool ResourceMgrTask::clearAllCachesInvoker(void* userdata) {
+    auto* data = static_cast<MemoryTaskData*>(userdata);
+
+    if (res::returnFalse())
+        stubbedLogFunction();
+
+    {
+        auto lock = sead::makeScopedLock(mArenasCS);
+        for (OverlayArena& arena : mArenas.robustRange()) {
+            if (data->mStr.isEmpty()) {
+                if (arena.isFlag1Set())
+                    stubbedLogFunction();
+                else
+                    arena.clearCaches(-1, data->_8);
+            } else if (arena.getHeap()->getName() == data->mStr) {
+                arena.clearCaches(-1, data->_8);
+            }
+        }
+    }
+
+    if (res::returnFalse())
+        stubbedLogFunction();
+
+    return true;
+}
+
+// NON_MATCHING: the loops' node bookkeeping is scheduled differently and the result of
+// clearCaches() is compared against zero instead of one; the logic is identical.
+bool ResourceMgrTask::doClearCaches(void* userdata) {
+    auto* data = static_cast<MemoryTaskData*>(userdata);
+
+    if (res::returnFalse())
+        stubbedLogFunction();
+
+    auto lock = sead::makeScopedLock(mArenasCS);
+
+    for (OverlayArena& arena : mArenas.robustRange()) {
+        if (arena.isFlag1Set() && arena.clearCaches(data->_c, data->_8) > 0) {
+            stubbedLogFunction();
+            if (res::returnFalse())
+                stubbedLogFunction();
+            return true;
+        }
+    }
+
+    for (OverlayArena& arena : mArenas.robustRange()) {
+        if (!arena.isFlag1Set() && arena.clearCaches(data->_c, data->_8) > 0) {
+            stubbedLogFunction();
+            break;
+        }
+    }
+
+    if (res::returnFalse())
+        stubbedLogFunction();
+
+    return true;
+}
+
+// NON_MATCHING: the loop's node bookkeeping is scheduled differently; the logic is identical.
+bool ResourceMgrTask::defragMemory_readResDataInLargeBuf(void* userdata) {
+    nn::os::GetSystemTick();
+    stubbedLogFunction();
+
+    u8* const buffer = new (mTexHandleMgr->getArchiveWork()->getArena()->getHeap(), -8,
+                            std::nothrow) u8[0x1e00000];
+    if (!buffer)
+        mTexHandleMgr->getArchiveWork()->getArena()->destroy();
+
+    {
+        auto lock = sead::makeScopedLock(mArenasCS);
+        _4c8 = 0;
+        for (OverlayArena& a : mArenas.robustRange()) {
+            if (!a.isFlag1Set())
+                _4c8 += a.getNumUnits();
+        }
+    }
+
+    for (OverlayArena& a : mArenas.robustRange()) {
+        if (a.isFlag1Set())
+            stubbedLogFunction();
+        else
+            a.defragMemoryStuff(buffer, 0x1e00000, &_4cc);
+    }
+
+    {
+        sead::ScopedCurrentHeapSetter setter(
+            mTexHandleMgr->getArchiveWork()->getArena()->getHeap());
+        delete[] buffer;
+    }
+
+    stubbedLogFunction();
+
+    mMovableMemoryThread->getTaskQueue()->unblockTasks(6);
+    mMovableMemoryThread->getTaskQueue()->unblockTasks(3);
+    mMovableMemoryThread->getTaskQueue()->unblockTasks(2);
+    mMovableMemoryThread->getTaskQueue()->unblockTasks(1);
+    mMovableMemoryThread->getTaskQueue()->unblockTasks(0);
+
+    return true;
+}
+
+void ResourceMgrTask::jamThreadMessageQueuesAndWait() {
+    stubbedLogFunction();
+    mResourceLoadingThread->resumeAndWaitForAck();
+    mResourceMemoryThread->resumeAndWaitForAck();
+    mResourceControlThread->resumeAndWaitForAck();
+    mMovableMemoryThread->resumeAndWaitForAck();
+    stubbedLogFunction();
+}
+
+// NON_MATCHING: the type check emits an extra acquire barrier that the in-tree sead::DynamicCast
+// does not, the heap size subtraction is not kept as wide, and the string setup is scheduled
+// differently; the logic is identical.
+void ResourceMgrTask::jamThreadMessageQueuesAndWait2() {
+    auto* param = sead::DynamicCast<frm::RootTaskParam>(mParameter);
+    if (!param) {
+        stubbedLogFunction();
+        _ZN4sead8TaskBase13adjustHeapAllEv(this);
+        return;
+    }
+
+    sead::Heap* const movable_heap = OverlayArenaSystem::instance()->getMovableMemoryHeap();
+    u8* const buffer = new (movable_heap, 8) u8[mMip0HeapSize - 0x2000];
+    mCompactedHeapMip0Buffer = buffer;
+    mCompactedHeapMip0 = CompactedHeap::create("Mip0", buffer, mMip0HeapSize - 0x2000, 0x1e);
+    stubbedLogFunction();
+    mCounter.setData(CounterBase::Data(mCompactedHeapMip0));
+    mCounter.setFlag();
+    movable_heap->adjust();
+    mTexHandleMgr->x_2();
+    stubbedLogFunction();
+
+    ResourceMgrTask* task = instance();
+    stubbedLogFunction();
+    task->mResourceLoadingThread->resumeAndWaitForAck();
+    task->mResourceMemoryThread->resumeAndWaitForAck();
+    task->mResourceControlThread->resumeAndWaitForAck();
+    task->mMovableMemoryThread->resumeAndWaitForAck();
+    stubbedLogFunction();
+
+    s32 count = 0;
+    mTexHandleMgr->x_1(&count);
+}
+
+void ResourceMgrTask::loadTaskRemoveCb(const TaskRemoveCallbackContext& ctx) {
+    auto* data = static_cast<ControlTaskData*>(ctx.mUserData);
+    auto* handle = data->mResHandle;
+
+    if (res::returnFalse())
+        stubbedLogFunction();
+
+    handle->getTaskHandle().finalize();
+
+    if (res::returnFalse())
+        stubbedLogFunction();
+}
+
+void ResourceMgrTask::callCacheLoad2(TaskPostRunResult* result, const TaskPostRunContext& ctx) {
+    auto* data = static_cast<ControlTaskData*>(ctx.mUserData);
+    auto* handle = data->mResHandle;
+
+    if (res::returnFalse())
+        stubbedLogFunction();
+
+    handle->getTaskHandle().finalize();
+    result->setResult(false);
+
+    if (res::returnFalse())
+        stubbedLogFunction();
+}
+
+// NON_MATCHING: codegen only — the register allocator and instruction scheduler produce a
+// different but equivalent instruction sequence (the path setup is hoisted differently and the
+// status store is ordered differently); every call and the control flow are identical.
+bool ResourceMgrTask::doLoadOnThread(void* userdata) {
+    auto* data = static_cast<ControlTaskData*>(userdata);
+    auto* handle = data->mResHandle;
+    const auto& path = data->mResLoadReq.mPath;
+
+    if (res::returnFalse())
+        stubbedLogFunction();
+
+    const s32 cache_idx = getCacheIdx(path);
+    const Handle::Status status = mCaches[cache_idx]->loadResource(*data);
+
+    if (res::returnFalse())
+        stubbedLogFunction();
+
+    handle->setStatusForResourceMgr_(status);
+    return true;
+}
+
+bool ResourceMgrTask::calculateOverlayArenaHeapSizeStuff(void*) {
+    auto lock = sead::makeScopedLock(mCritSection4);
+    auto lock2 = sead::makeScopedLock(mArenasCS);
+
+    auto arg = mHeapSizeArg;
+
+    bool ret = false;
+    auto* arena = mArenas.nth(mArenaIdx);
+    if (arena) {
+        arena->calculateHeapSizeStuff(arg);
+        mTickTime.setNow();
+        mArenaIdx = (mArenaIdx + 1) % mArenas.size();
+        ret = true;
+    }
+
+    return ret;
 }
 
 }  // namespace ksys::res
