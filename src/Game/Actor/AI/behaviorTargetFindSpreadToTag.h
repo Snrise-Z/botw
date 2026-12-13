@@ -1,7 +1,7 @@
 #pragma once
 
 #include <prim/seadSafeString.h>
-#include "Game/Actor/System/actMessageSenderEnemyNotice.h"
+#include "Game/Actor/actMessageSenderEnemyNotice.h"
 #include "KingSystem/ActorSystem/actAiBehavior.h"
 #include "KingSystem/Utils/Types.h"
 

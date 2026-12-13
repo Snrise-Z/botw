@@ -202,7 +202,7 @@ private:
     void prepareUnload();
 
     void initLoad(void* x = nullptr);
-    void prepareLoad();
+    bool prepareLoad();
     void requestPrepareLoad(TaskPostRunResult* result, const TaskPostRunContext& ctx);
 
     void unloadForSync();

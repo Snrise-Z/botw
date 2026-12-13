@@ -9,8 +9,11 @@
 namespace uking::behavior {
 
 TargetFindSpreadToTag::TargetFindSpreadToTag(const InitArg& arg)
-    : Behavior(arg), mSender(&mActor->getMessageTransceiver()) {}
+    : Behavior(arg), mSender(*mActor) {}
 
+// NON_MATCHING: the compiler recomputes the address of the sender's second link for its reset
+// instead of keeping it in a second callee-saved register, so the saved-register set and frame
+// layout differ; the destructor performs identical operations.
 TargetFindSpreadToTag::~TargetFindSpreadToTag() = default;
 
 bool TargetFindSpreadToTag::init_(sead::Heap* heap) {
@@ -24,18 +27,17 @@ void TargetFindSpreadToTag::enter() {
     auto* target_link = uking::ai::getEnemyTargetLink(mActor);
     auto* target_pos = uking::ai::getEnemyTargetPos(mActor);
 
-    auto& payload = mSender.mPayload;
-    payload.mLock.lock();
+    mSender.mLock.lock();
     if (target_link)
-        payload.targetLink = *target_link;
+        mSender.mTargetLink = *target_link;
     else
-        payload.targetLink.reset();
-    payload.senderLink.acquire(mActor, false);
-    payload.value = 0;
-    payload.command = 2;
-    payload.targetPos = *target_pos;
-    payload.flag = 0;
-    payload.mLock.unlock();
+        mSender.mTargetLink.reset();
+    mSender.mSenderLink.acquire(mActor, false);
+    mSender.mNoticeType = 0;
+    mSender.mPriority = 2;
+    mSender.mPos = *target_pos;
+    mSender.mIsForce = false;
+    mSender.mLock.unlock();
 
     auto* map_object = mActor->getMapObject();
     if (!map_object)

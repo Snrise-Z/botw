@@ -3,12 +3,18 @@
 #include <basis/seadNew.h>
 #include <cstring>
 #include <new>
+#include <prim/seadScopedLock.h>
 #include <time/seadTickTime.h>
+#include "Game/AOC/aocHardModeManager.h"
+#include "KingSystem/AOC/aocManager.h"
+#include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
+#include "KingSystem/Ecosystem/ecoSystem.h"
 #include "KingSystem/Map/mapDebug.h"
 #include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Map/mapObjectGenGroup.h"
 #include "KingSystem/Map/mapObjectLink.h"
+#include "KingSystem/Map/mapPlacement18.h"
 #include "KingSystem/Map/mapPlacementAreaMgr.h"
 #include "KingSystem/Map/mapPlacementMgr.h"
 
@@ -390,6 +396,422 @@ f32 getActorTraverseDist(const sead::SafeString& name, f32 value) {
 
 f32 getActorTraverseDistPlus100(const sead::SafeString& name, f32 value) {
     return getActorTraverseDist(name, value) + 100.0f;
+}
+
+// NON_MATCHING: register allocation and instruction scheduling differ (several locals are spilled
+// instead of kept in registers and the two counting loops and the fallback search are laid out
+// differently); the control flow and all calls are identical.
+void PlacementActors::parseLinks(Object* obj, s32 group, s32 first_idx, s32 num_objs,
+                                 sead::Heap* heap) {
+    MubinIter links_to_obj;
+    MubinIter links_to_rail;
+    const bool has_links_to_obj =
+        obj->getMubinIter().tryGetParamIterByKey(&links_to_obj, "LinksToObj");
+    const bool has_links_to_rail =
+        obj->getMubinIter().tryGetParamIterByKey(&links_to_rail, "LinksToRail");
+    if (!has_links_to_obj && !has_links_to_rail)
+        return;
+
+    const s32 num_obj_links = links_to_obj.getSize();
+    const s32 num_rail_links = links_to_rail.getSize();
+    if (num_obj_links == 0 && num_rail_links == 0)
+        return;
+
+    const bool flags8_cleared = obj->isFlags8Cleared();
+    const bool is_map_passive = flags8_cleared ? false : obj->isMapPassive(this);
+
+    s32 num_link_tags = 0;
+    s32 num_demo_member = 0;
+    s32 num_other = 0;
+    s32 num_cs = 0;
+
+    if (num_obj_links >= 1) {
+        if (!flags8_cleared && !is_map_passive) {
+            for (s32 i = 0; i < num_obj_links; ++i) {
+                MubinIter iter;
+                if (!links_to_obj.tryGetIterByIndex(&iter, i))
+                    continue;
+
+                u32 dest_hash;
+                if (!iter.tryGetParamUIntByKey(&dest_hash, "DestUnitHashId"))
+                    continue;
+
+                const char* def_name;
+                if (!iter.tryGetParamStringByKey(&def_name, "DefinitionName"))
+                    continue;
+
+                const MapLinkDefType type = ObjectLink::getTypeForName(def_name);
+                if (type == MapLinkDefType::DemoMember)
+                    ++num_demo_member;
+                else if (static_cast<s32>(type) < 0x20)
+                    ++num_other;
+                else if (static_cast<u32>(type) - 0x20u < 9u)
+                    ++num_cs;
+
+                ++num_link_tags;
+            }
+        } else {
+            s32 invalid_type = -1;
+            for (s32 i = 0; i < num_obj_links; ++i) {
+                MubinIter iter;
+                if (!links_to_obj.tryGetIterByIndex(&iter, i))
+                    continue;
+
+                u32 dest_hash;
+                if (!iter.tryGetParamUIntByKey(&dest_hash, "DestUnitHashId"))
+                    continue;
+
+                const char* def_name;
+                if (!iter.tryGetParamStringByKey(&def_name, "DefinitionName"))
+                    continue;
+
+                const MapLinkDefType type = ObjectLink::getTypeForName(def_name);
+                if (type == MapLinkDefType::SyncLink)
+                    continue;
+
+                if (is_map_passive && type != MapLinkDefType::PlacementLOD) {
+                    invalid_type = static_cast<s32>(type);
+                    continue;
+                }
+
+                if (type == MapLinkDefType::DemoMember)
+                    ++num_demo_member;
+                else if (static_cast<s32>(type) < 0x20)
+                    ++num_other;
+                else if (static_cast<u32>(type) - 0x20u < 9u)
+                    ++num_cs;
+
+                ++num_link_tags;
+            }
+
+            if (invalid_type >= 0) {
+                sead::FormatFixedSafeString<128> msg(
+                    "MapConstPassiveはMapUnitリンク[%s]を自ら出すことは出来ません",
+                    ObjectLink::getDescriptionForType(static_cast<MapLinkDefType>(invalid_type)));
+                printDebugMsg(obj, msg, nullptr);
+            }
+        }
+    }
+
+    if (num_rail_links < 1 && num_link_tags < 1)
+        return;
+
+    bool ok = obj->allocLinkData(heap);
+    if (ok && num_link_tags >= 1)
+        ok = obj->getLinkData()->allocLinks(num_demo_member, num_other, num_cs, heap);
+    if (ok && num_rail_links >= 1)
+        ok = obj->getLinkData()->allocRails(num_rail_links, heap);
+    if (!ok) {
+        sead::FixedSafeString<128> path;
+        makeProjectMapMuuntPath(path, obj);
+        return;
+    }
+
+    if (num_obj_links >= 1) {
+        const s32 last_idx = first_idx + num_objs - 1;
+        const s32 group_idx = static_cast<u32>(group) < 10 ? group : 0;
+
+        if (group == 0) {
+            for (s32 i = 0; i < num_obj_links; ++i) {
+                MubinIter iter;
+                if (!links_to_obj.tryGetIterByIndex(&iter, i))
+                    continue;
+
+                u32 dest_hash;
+                if (!iter.tryGetParamUIntByKey(&dest_hash, "DestUnitHashId"))
+                    continue;
+
+                Object* other = mPreActorPool->findObjByHash(&dest_hash, 0, first_idx, last_idx);
+                if (other == nullptr) {
+                    other = mPreActorPool->findObjByHashInAllGroups(&dest_hash, first_idx, last_idx,
+                                                                    nullptr);
+                    if (other == nullptr && num_objs >= 1) {
+                        auto& grp = mPreActorPool->getGroup(group_idx);
+                        for (s32 j = 1; j < num_objs; ++j) {
+                            const s32 idx = first_idx + j - 1;
+                            Object* candidate =
+                                static_cast<u32>(idx) < static_cast<u32>(grp.mCapacity) ?
+                                    &grp.mObjects[idx] :
+                                    grp.mObjects;
+                            if (candidate->getHashId() == dest_hash) {
+                                other = candidate;
+                                break;
+                            }
+                        }
+                    }
+                    if (other == nullptr)
+                        continue;
+                }
+
+                ObjectLinkData* link_data = obj->getLinkData();
+                if (link_data == nullptr)
+                    continue;
+
+                const char* def_name;
+                if (!iter.tryGetParamStringByKey(&def_name, "DefinitionName"))
+                    continue;
+
+                if (link_data->addLink(other, def_name, is_map_passive, obj, &iter))
+                    other->incrementLinkNum();
+            }
+        } else {
+            for (s32 i = 0; i < num_obj_links; ++i) {
+                MubinIter iter;
+                if (!links_to_obj.tryGetIterByIndex(&iter, i))
+                    continue;
+
+                u32 dest_hash;
+                if (!iter.tryGetParamUIntByKey(&dest_hash, "DestUnitHashId"))
+                    continue;
+
+                Object* other =
+                    mPreActorPool->findObjByHash(&dest_hash, group_idx, first_idx, last_idx);
+                if (other == nullptr)
+                    other = mPreActorPool->findObjByHashInAllGroups(&dest_hash, first_idx, last_idx,
+                                                                    nullptr);
+                if (other == nullptr)
+                    continue;
+
+                ObjectLinkData* link_data = obj->getLinkData();
+                if (link_data == nullptr)
+                    continue;
+
+                const char* def_name;
+                if (!iter.tryGetParamStringByKey(&def_name, "DefinitionName"))
+                    continue;
+
+                if (link_data->addLink(other, def_name, is_map_passive, obj, &iter))
+                    other->incrementLinkNum();
+            }
+        }
+    }
+
+    if (obj->getRails() != nullptr && num_rail_links >= 1) {
+        s32 out_idx = 0;
+        for (s32 i = 0; i < num_rail_links; ++i) {
+            MubinIter iter;
+            if (!links_to_rail.tryGetIterByIndex(&iter, i))
+                continue;
+
+            u32 dest_hash;
+            if (!iter.tryGetParamUIntByKey(&dest_hash, "DestUnitHashId"))
+                continue;
+
+            auto** rails = static_cast<Rail**>(obj->getRails());
+            rails[out_idx] = mP18->findRail(dest_hash);
+            ++out_idx;
+        }
+    }
+
+    return;
+}
+
+Object* PlacementActors::getObj(int group_idx, int object_idx) {
+    auto& group = mPreActorPool->getGroup(group_idx);
+    if (static_cast<u32>(object_idx) < static_cast<u32>(group.mCapacity))
+        return &group.mObjects[object_idx];
+    return group.mObjects;
+}
+
+void PlacementActors::freeObjects() {
+    if (mPreActorPool != nullptr)
+        mPreActorPool->freeObjects();
+}
+
+void PlacementActors::x_9() {
+    const auto lock = sead::makeScopedLock(mMutex);
+
+    for (s32 i = 0; i < s32(std::size(mX_f8)); ++i) {
+        Object* obj = mX_f8[i];
+        if (obj == nullptr)
+            continue;
+
+        if (!obj->shouldSkipSpawn()) {
+            if (obj->getFlags0().isOn(Object::Flag0::_1))
+                PlacementMgr::instance()->disableObjStaticCompound_0(obj);
+            PlacementMgr::instance()->auto4(obj, true);
+        }
+
+        mX_f8[i] = nullptr;
+    }
+}
+
+void PlacementActors::placeObject(Object* obj) {
+    if (obj->getProc() != nullptr || obj->getFlags0().isOn(Object::Flag0::_4))
+        obj->spawnGenGroupActorsIfNeeded(nullptr);
+
+    if (obj->shouldSkipSpawn()) {
+        PlacementMgr::instance()->disableObjStaticCompound(obj);
+        PlacementMgr::instance()->auto4(obj, false);
+    }
+
+    if (obj->getActorFlags8().isOn(ActorFlag8::CanGetPouch) && obj->getForSaleLink())
+        obj->getActorFlags8().reset(ActorFlag8::CanGetPouch);
+
+    if (obj->getLinkData() != nullptr &&
+        (obj->getLinkData()->findLinkWithType(MapLinkDefType::BasicSig) != nullptr ||
+         obj->getLinkData()->findLinkWithType(MapLinkDefType::BasicSigOnOnly) != nullptr))
+        obj->setFieldATrue();
+
+    // Hash of the "TurnActorBowCharge" tag.
+    if (act::InfoData::instance()->hasTag(obj->getUnitConfigName(), (0xD53Au << 16) | 0x8775u)) {
+        ObjectLinkData* link_data = obj->getLinkData();
+        if (link_data != nullptr &&
+            link_data->mLinksToSelf.findLinkWithType(MapLinkDefType::BasicSig) != nullptr)
+            obj->getFlags().set(Object::Flag::IsTurnActorBowChargeAndHasBasicSigLink);
+    }
+}
+
+// NON_MATCHING: register allocation, instruction scheduling and the assignment of stack slots to
+// the local InstParamPack/position differ; the control flow and calls are identical.
+bool PlacementActors::spawnActor(Object* obj) {
+    eco::LevelSensor* level_sensor = eco::Ecosystem::instance()->getLevelSensor();
+    act::InstParamPack pack;
+
+    ActorData& data = mActorData[obj->getActorDataIdx()];
+    obj->getFlags0().set(Object::Flag0::_80000000);
+    if (obj->getActorFlags8().isOn(ActorFlag8::MapPassive))
+        obj->getFlags0().set(Object::Flag0::_2);
+    else
+        obj->getFlags0().set(Object::Flag0::_4);
+
+    const sead::Vector3f position = obj->getTranslate();
+    const char* scaled_name = nullptr;
+    bool created;
+
+    if (level_sensor->scaleActor(data.mActorName, obj, &scaled_name, &pack, position)) {
+        auto* hm = uking::aoc::HardModeManager::instance();
+        if (hm != nullptr && hm->checkFlag(uking::aoc::HardModeManager::Flag::EnableHardMode) &&
+            hm->isHardModeChangeOn(
+                uking::aoc::HardModeManager::HardModeChange::IsLastPlayHardMode)) {
+            const char* new_name;
+            if (hm->rankUpEnemy(scaled_name, *obj, &new_name))
+                created = mActorCreator->requestCreateMapActor(
+                    new_name, mHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
+            else
+                created = mActorCreator->requestCreateMapActor(
+                    scaled_name, mHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
+        } else {
+            created = mActorCreator->requestCreateMapActor(scaled_name, mHeap, &obj->getMubinIter(),
+                                                           obj, nullptr, 1, &pack);
+        }
+    } else {
+        auto* hm = uking::aoc::HardModeManager::instance();
+        if (hm != nullptr && hm->checkFlag(uking::aoc::HardModeManager::Flag::EnableHardMode) &&
+            hm->isHardModeChangeOn(
+                uking::aoc::HardModeManager::HardModeChange::IsLastPlayHardMode)) {
+            const char* new_name;
+            if (hm->rankUpEnemy(data.mActorName, *obj, &new_name))
+                created = mActorCreator->requestCreateMapActor(
+                    new_name, mHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
+            else
+                created = mActorCreator->requestCreateMapActor(
+                    data.mActorName.cstr(), mHeap, &obj->getMubinIter(), obj, nullptr, 1, nullptr);
+        } else {
+            created = mActorCreator->requestCreateMapActor(
+                data.mActorName.cstr(), mHeap, &obj->getMubinIter(), obj, nullptr, 1, nullptr);
+        }
+    }
+
+    if (created) {
+        obj->getFlags0().reset(Object::Flag0::_80);
+        return true;
+    }
+
+    if (obj->getActorFlags8().isOn(ActorFlag8::MapPassive))
+        obj->getFlags0().reset(Object::Flag0::_2);
+    else
+        obj->getFlags0().reset(Object::Flag0::_4);
+    obj->getFlags0().reset(Object::Flag0::_80000000);
+    return false;
+}
+
+bool PlacementActors::doSpawn(Object* obj, bool x, bool y) {
+    ActorData& data = mActorData[obj->getActorDataIdx()];
+
+    const char* profile;
+    if (!act::InfoData::instance()->getActorProfile(&profile, data.mActorName.cstr()))
+        return false;
+
+    if (!data.mFlags.isOnBit(ActorData::Flag::_16) && !obj->isEnemyOrNpcOrActiveOrMapPassive())
+        return false;
+
+    obj->getFlags0().change(Object::Flag0::_2000, x);
+
+    if (!y)
+        return spawnActor(obj);
+
+    if (obj->getLinkData() != nullptr && obj->getLinkData()->mGenGroup != nullptr)
+        obj->spawnGenGroupActorsIfNeeded(obj);
+    else
+        spawnActor(obj);
+
+    const auto& flags = obj->getFlags0();
+    if (flags.isAnyOn({Object::Flag0::_2, Object::Flag0::_4}))
+        return !flags.isOn(Object::Flag0::_80);
+    return false;
+}
+
+bool PlacementActors::spawnGenGroupActor(Object* obj, Object* group_obj) {
+    const bool unset_flag = group_obj != obj;
+    if (unset_flag && !obj->getFlags0().set(Object::Flag0::_10000))
+        return false;
+
+    // The original emits a discarded read of the flag word right after setting it; keep it.
+    static_cast<void>(obj->getFlags0().isOn(Object::Flag0::_10000));
+
+    bool result = false;
+    if (obj->shouldSpawn()) {
+        if (!obj->getActorFlags8().isOn(ActorFlag8::MapPassive)) {
+            result = spawnActor(obj);
+        } else {
+            ActorData& data = mActorData[obj->getActorDataIdx()];
+            const char* profile;
+            if (act::InfoData::instance()->getActorProfile(&profile, data.mActorName.cstr()) &&
+                (data.mFlags.isOnBit(ActorData::Flag::_16) ||
+                 obj->isEnemyOrNpcOrActiveOrMapPassive())) {
+                obj->getFlags0().reset(Object::Flag0::_2000);
+                result = spawnActor(obj);
+            }
+        }
+    }
+
+    if (unset_flag)
+        obj->getFlags0().reset(Object::Flag0::_10000);
+
+    return result;
+}
+
+void PlacementActors::threadSpawnGenGroupActors(const sead::Vector3f& pos,
+                                                sead::PtrArray<Object>* objects) {
+    PlacementMgr* mgr = PlacementMgr::instance();
+
+    for (s32 i = 0; i < objects->size(); ++i) {
+        if (mgr->mFlags.isOn(PlacementMgr::MgrFlag::_2) ||
+            mgr->mFlags.isOn(PlacementMgr::MgrFlag::_10000))
+            return;
+
+        Object* obj = (*objects)[i];
+        if (!obj->getFlags0().set(Object::Flag0::_10000))
+            continue;
+
+        if (obj->shouldSpawn()) {
+            if (obj->x_13(pos, nullptr, nullptr)) {
+                if (!obj->getFlags().isOn(Object::Flag::IsLinkTag)) {
+                    if (obj->getLinkData() != nullptr && obj->getLinkData()->mGenGroup != nullptr)
+                        obj->spawnGenGroupActorsIfNeeded(obj);
+                    else
+                        spawnActor(obj);
+                }
+            }
+        } else {
+            if (obj->getProc() != nullptr && obj->getLinkData() != nullptr &&
+                !obj->getLinkData()->isGroupInitComplete())
+                obj->spawnGenGroupActorsIfNeeded(obj);
+        }
+
+        obj->getFlags0().reset(Object::Flag0::_10000);
+    }
 }
 
 }  // namespace ksys::map

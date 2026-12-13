@@ -1,5 +1,6 @@
 #pragma once
 
+#include <basis/seadTypes.h>
 #include <math/seadMatrix.h>
 #include <math/seadVectorFwd.h>
 
@@ -22,6 +23,9 @@ ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
 
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
+
+/// Makes the actor emit a noise of the given level, optionally making it audible to others.
+void emitNoise(f32 noise_level, ksys::act::Actor* actor, bool emit_immediately, bool force);
 
 /// Resets the actor's enemy target.
 void resetEnemyTarget(ksys::act::Actor* actor);

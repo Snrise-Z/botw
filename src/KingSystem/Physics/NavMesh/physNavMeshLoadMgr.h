@@ -1,17 +1,45 @@
 #pragma once
 
+#include <prim/seadSafeString.h>
+#include <thread/seadCriticalSection.h>
+#include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+}
 
 namespace ksys::phys {
 
-/// Partial definition. Only the members needed to construct the object are modelled.
+/// Loads the .hknm2 navigation meshes used by the Havok AI system.
 class NavMeshLoadMgr {
 public:
     NavMeshLoadMgr();
     virtual ~NavMeshLoadMgr();
 
+    void load(sead::Heap* heap, const sead::SafeString& path);
+    void unload();
+
 private:
-    u8 _8[0x198 - 0x8];
+    /// A single nav mesh resource together with the state NavMeshLoadMgr tracks for it.
+    struct Entry {
+        res::Handle mHandle;  // 0x00
+        s32 _50 = -1;         // 0x50
+        s32 _54 = -1;         // 0x54
+        bool _58 = false;     // 0x58
+    };
+    KSYS_CHECK_SIZE_NX150(Entry, 0x60);
+
+    u32 mState = 0;                    // 0x08
+    Entry* mEntries = nullptr;         // 0x10
+    sead::FixedSafeString<256> mPath;  // 0x18
+    sead::CriticalSection mCS;         // 0x130
+    u64 _170 = 0;                      // 0x170
+    u64 _178 = 0;                      // 0x178
+    u64 _180 = 0;                      // 0x180
+    s32 _188 = -1;                     // 0x188
+    s32 _18c = -1;                     // 0x18c
+    bool _190 = false;                 // 0x190
 };
 KSYS_CHECK_SIZE_NX150(NavMeshLoadMgr, 0x198);
 
