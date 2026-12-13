@@ -5,4 +5,5 @@ target_sources(uking PRIVATE
   teraNodeGroupData.h
   teraSystem.cpp
   teraSystem.h
+  terrain.h
 )
