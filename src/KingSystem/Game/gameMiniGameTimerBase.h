@@ -18,6 +18,9 @@ public:
     /// Default upper bound for a mini-game timer (in milliseconds).
     static constexpr u32 cMaxTimeMs = 0x5b8d7f;
 
+    /// Returns the current mode of the timer.
+    u32 getMode() const { return mMode; }
+
 private:
     ksys::Timer mTimer;  // 0x08
     u32 mMaxTimeMs;      // 0x14
