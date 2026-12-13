@@ -62,6 +62,7 @@ target_sources(uking PRIVATE
   OnUiActorMgr.h
   PlayerResetPosMgr.cpp
   PlayerResetPosMgr.h
+  PosTrackerUploadScheduler.h
   Screen.cpp
   Screen.h
   seadXmlDocument.h
