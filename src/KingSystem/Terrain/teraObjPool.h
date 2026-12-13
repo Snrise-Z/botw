@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadObjArray.h>
+#include "KingSystem/Terrain/teraObjPoolNode.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -9,12 +10,6 @@ class Heap;
 }
 
 namespace ksys {
-
-/// A node of an ObjPool.
-struct ObjPoolNode {
-    u64 mKey;    // 0x00
-    u32 mValue;  // 0x08
-};
 
 /// A pool of pre-allocated nodes. Nodes are handed out from a free list; the pool also keeps
 /// pointers to the nodes that are currently in use, like sead::ObjArray does.
