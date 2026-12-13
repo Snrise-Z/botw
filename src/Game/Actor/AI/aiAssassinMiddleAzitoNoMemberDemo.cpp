@@ -81,7 +81,7 @@ void AssassinMiddleAzitoNoMemberDemo::changeToNoticeChild() {
 
     ksys::act::ActorLinkConstDataAccess access;
     ksys::act::acquireActor(&mReceiver.mTargetLink, &access);
-    setEnemyTarget(getActor(), &mReceiver.mTargetLink, access.getActorMtx(), nullptr);
+    setEnemyTarget(getActor(), &mReceiver.mTargetLink, &access.getActorMtx(), nullptr);
 
     ksys::act::ai::InlineParamPack pack;
     pack.addVec3(mReceiver.mTargetPos, "TargetPos", -1);

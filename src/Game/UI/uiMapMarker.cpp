@@ -2,6 +2,7 @@
 
 #include "Game/UI/uiMapMarkerDungeon.h"
 #include "Game/UI/uiMapMarkerHeroDungeon.h"
+#include "Game/UI/uiMapMarkerRemains.h"
 #include "Game/UI/uiMapMarkerStartPoint.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/GameData/gdtSpecialFlags.h"
@@ -45,6 +46,17 @@ MapMarkerHeroDungeon::~MapMarkerHeroDungeon() {
     mOpenFlag = ksys::gdt::InvalidHandle;
     mClearFlag = ksys::gdt::InvalidHandle;
     mTreasureFlag = ksys::gdt::InvalidHandle;
+}
+
+// NON_MATCHING: same resets as the original, but the base destructors are scheduled differently
+// and the proc link reset is written unconditionally (BaseProcLink::reset is already idempotent).
+MapMarkerRemains::~MapMarkerRemains() {
+    mProcLink.reset();
+    mName = sead::SafeString();
+    mEnterFlag = ksys::gdt::InvalidHandle;
+    mClearFlag = ksys::gdt::InvalidHandle;
+    mVisibleWhenCleared = false;
+    mUseWarpNamesFromData = true;
 }
 // clang-format on
 
