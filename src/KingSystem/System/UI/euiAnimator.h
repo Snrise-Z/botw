@@ -24,6 +24,8 @@ public:
     virtual void StopCurrent();
     virtual void StopAtMin();
     virtual void StopAtMax();
+
+    const char* mAnimName;  // 0x60
 };
 
 }  // namespace eui

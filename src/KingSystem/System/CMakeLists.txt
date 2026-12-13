@@ -40,6 +40,7 @@ target_sources(uking PRIVATE
     UI/uiControl.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
+    UI/euiUniteButton.cpp
     UI/euiUniteButton.h
     UI/UI.cpp
     UI/UI.h

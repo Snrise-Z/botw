@@ -25,9 +25,19 @@ public:
     void allocBuffer(u32 count, sead::Heap* heap);
     void setBuffer(u32 count, Animator** animators);
     void setAnimator(u32 index, Animator* animator);
-    void select(u32 index);
+    Animator* select(u32 index);
     void SetSkipFirstFrameAll(bool skip);
     void SetSoundLinkAll(bool link);
+
+    /// Returns the animator at the given index, or the first animator if the index is out of
+    /// range.
+    Animator* getAnimator(u32 index) const {
+        if (index < u32(mCount))
+            return mAnimators[index];
+        return mAnimators[0];
+    }
+
+    Animator* getCurrent() const { return mCurrent; }
 
 private:
     s32 mCount = 0;                   // 0x08

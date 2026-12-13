@@ -10,6 +10,9 @@
 
 namespace eui {
 
+class Animator;
+class AnimatorSet;
+
 /// Extended layout, with animation and message helpers.
 class LayoutEx : public nn::ui2d::Layout {
 public:
@@ -17,6 +20,8 @@ public:
 
     Animator* createAnimatorAuto(const char* name, bool make_active);
     Animator* tryCreateAnimatorAuto(const char* name, bool make_active);
+    Animator* tryCreateAnimatorAutoWithWarning(const char* name, bool make_active);
+    AnimatorSet* createAnimatorSet(const char* const* names, u32 count, bool make_active);
     LayoutEx* findPartsLayout(const char* name);
     void startAnimOpenImpl_(bool child_also, OpenAnim anim, bool force);
 

@@ -22,17 +22,6 @@ public:
 
     virtual void Update(f32);
 
-    virtual void onSetupLayout();
-    virtual void onSetupLayout2();
-    virtual void onPostUpdate();
-    virtual void onRefreshContents();
-    virtual void onReleaseContents();
-    virtual void onCursorSettled();
-    virtual void onOpenStart();
-    virtual void onOpenEnd();
-    virtual void onCloseStart();
-    virtual void onCloseEnd();
-
     LayoutEx* getLayout() const { return mLayout; }
 
 protected:
