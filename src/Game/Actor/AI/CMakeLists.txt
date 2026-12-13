@@ -2540,6 +2540,7 @@ target_sources(uking PRIVATE
   behaviorGuardToTargetBarrier.h
   behaviorHideLifeGage.h
   behaviorHitIceBlockBreak.h
+  behaviorHorseAttackBehavior.cpp
   behaviorHorseAttackBehavior.h
   behaviorHorseNoise.h
   behaviorHorseSetCollarBehavior.h

@@ -43,6 +43,12 @@ bool isEntryState(void* entry, const void* arg, s32 id, bool only_active);
 /// Callback used by ASList::x_9 to collect the events of a sequence slot into a list.
 bool collectSequenceEvents(void* slot, const void* list, s32 id, bool only_active);
 
+/// Callback used by ASList::x to start the animation on the first slot.
+bool startASCallback1(void* entry, const void* arg, s32 id, bool only_active);
+
+/// Callback used by ASList::x to start the animation on the eighth slot.
+bool startASCallback8(void* entry, const void* arg, s32 id, bool only_active);
+
 class ASList {
 public:
     // The first five virtual functions of the class. Their names and signatures are not known yet;
