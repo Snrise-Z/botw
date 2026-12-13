@@ -1,6 +1,7 @@
 project(aal CXX ASM)
 
 add_library(aal OBJECT
+  include/aal/Arbiter.h
   include/aal/AudioMetaEntry.h
   include/aal/AudioMetaEntryTable.h
   include/aal/AudioMetaHeader.h
@@ -49,6 +50,10 @@ add_library(aal OBJECT
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
   include/aal/SoundSource.h
+  include/aal/SoundSourceUnifier.h
+  include/aal/SoundSourceUnifierCondition.h
+  include/aal/SoundSourceUnifierSource.h
+  include/aal/SoundSourceUnifierTarget.h
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
   include/aal/SpatialCalculator.h
@@ -65,6 +70,7 @@ add_library(aal OBJECT
   src/Interior.cpp
   src/ListenerMgr.cpp
   src/ShapeMgr.cpp
+  src/SoundSourceUnifier.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
   src/dummy.cpp

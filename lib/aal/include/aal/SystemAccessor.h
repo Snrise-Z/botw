@@ -2,6 +2,7 @@
 
 namespace aal {
 
+class Arbiter;
 class ListenerMgr;
 class SpeakerBalanceUnifierMgr;
 class System;
@@ -12,6 +13,7 @@ public:
     static ListenerMgr* getListenerMgr();
     static SpeakerBalanceUnifierMgr* getSpeakerBalanceUnifierMgr();
     static System* getSystem();
+    static Arbiter* getArbiter();
 };
 
 }  // namespace aal
