@@ -193,8 +193,8 @@ private:
     ButtonComboChecker mButtonComboChecker;                  // 0x320
 
     ksys::frm::StateBase* mStageState = nullptr;  // 0x348 (state queued for a stage change)
-    void* _350 = nullptr;                         // 0x350 (sead::OrthoProjection)
-    void* _358 = nullptr;                         // 0x358 (sead::OrthoCamera)
+    void* _350 = nullptr;                         // 0x350 (torn down through virtual slot 3)
+    void* _358 = nullptr;                         // 0x358 (torn down through virtual slot 3)
 
     ksys::FixedDrawMethodList<3> mDrawMethods;  // 0x360
     u8 _4a8[0x18];                              // 0x4a8 (purpose unknown)
@@ -216,7 +216,7 @@ private:
     u8 _8b8[0xc];          // 0x8b8
     u32 _8c4 = 0;          // 0x8c4
     u32 _8c8 = 0;          // 0x8c8
-    void* _8d0 = nullptr;  // 0x8d0
+    void* _8d0 = nullptr;  // 0x8d0 (8-byte helper; its empty destructor has no effect)
 
     GameSceneTaskMgr mTaskMgr;  // 0x8d8
 

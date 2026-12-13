@@ -62,7 +62,10 @@
 namespace {
 uking::GameSceneDrawMethod sDrawMethod;
 
-void destroyVirtualObject(void* object) {
+// Calls virtual slot 3 on an object, reproducing the teardown the original performs on _2a0,
+// _350 and _358. The slot is named after its index because it is not the destructor for every
+// type.
+void callVirtual3(void* object) {
     if (!object)
         return;
     auto** vtable = *reinterpret_cast<void***>(object);
@@ -115,7 +118,7 @@ GameScene::GameScene()
 GameScene::~GameScene() {
     ksys::res::ResourceMgrTask::instance()->updateResourceArenasFlag8();
 
-    destroyVirtualObject(_2a0);
+    callVirtual3(_2a0);
     _2a0 = nullptr;
 
     if (ksys::act::GlobalParameter::instance()) {
@@ -128,13 +131,16 @@ GameScene::~GameScene() {
     eui::ScreenMgr::instance()->unloadScreen(78);
     ksys::act::ActorHeapUtil::deleteInstance();
 
-    destroyVirtualObject(_350);
-    destroyVirtualObject(_358);
+    callVirtual3(_350);
+    callVirtual3(_358);
 
     mStageBinderHeap->destroy();
     mStageBinderHeap = nullptr;
     mStageHeap->destroy();
     mStageHeap = nullptr;
+
+    // The original also calls the empty destructor of the 8-byte object that the constructor
+    // zeroes at 0x8d0; the call has no observable effect, so _8d0 stays a plain pointer.
 }
 
 // NON_MATCHING: identical subsystem creation sequence and arguments; the compiler schedules the
@@ -176,6 +182,7 @@ bool GameScene::initialize(const InitArg& arg) {
     ui::FadeProgress::instance()->init();
     DungeonPackMgr::createInstance(heap);
     act::PlayerInfo::createInstance(heap);
+    // The original also passes the heap as a second argument, which init() ignores.
     act::PlayerInfo::instance()->init();
     PlayerResetPosMgr::createInstance(heap);
     Resetter::createInstance(heap);
