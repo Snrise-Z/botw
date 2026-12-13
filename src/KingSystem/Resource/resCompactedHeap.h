@@ -33,8 +33,12 @@ public:
 
     void incrementCompactionCount();
 
+    /// Rebuilds the free lists and the address index after a compaction step.
+    void rebuildFreeLists(const sead::SafeString& name, bool flag);
+
 private:
     friend class TextureHandleMgr;
+    friend class ResourceMgrTask;
 
     virtual ~CompactedHeap();
 
