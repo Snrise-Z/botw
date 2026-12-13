@@ -14,8 +14,8 @@ int MessageReceiverPriestBossBananaMode::receive(const ksys::Message& message) {
 
     auto* payload = static_cast<Payload*>(message.getUserData());
     payload->lock.lock();
-    mPayload = payload->value;
-    _38 = payload->_4;
+    mFlag = payload->flag;
+    mCommand = payload->command;
     payload->lock.unlock();
 
     mReceived = true;
