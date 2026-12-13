@@ -372,7 +372,7 @@ bool HorseMgr::isGenerating() {
             if (!horse) {
                 const auto lock = sead::makeScopedLock(mCriticalSection);
                 mOwnedHorseIndex = -1;
-                proc->deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+                proc->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
             } else {
                 mOwnedHorseLink.acquire(proc, false);
                 applyHorseEntryToHorse(horse, horse->getRideable(), &entry, true);
@@ -383,7 +383,7 @@ bool HorseMgr::isGenerating() {
                 ksys::gdt::Manager::instance()->getBool(mHorseIsLastRiddenOwnedFlag,
                                                         &last_ridden_owned);
                 if (!is_ride || !last_ridden_owned)
-                    proc->sleep(ksys::act::BaseProc::SleepWakeReason::_0);
+                    proc->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
 
                 if (auto* placement_mgr = ksys::map::PlacementMgr::instance();
                     placement_mgr && placement_mgr->mPlacementActors) {
@@ -410,7 +410,7 @@ bool HorseMgr::isGenerating() {
             auto* proc = mCreateHorseHandle.releaseAndWakeProc();
             auto* actor = sead::DynamicCast<ksys::act::Actor>(proc);
             if (!actor) {
-                proc->deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+                proc->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
             } else {
                 mRiddenHorseLink.acquire(proc, false);
 
@@ -420,7 +420,7 @@ bool HorseMgr::isGenerating() {
                 bool is_ride = false;
                 ksys::gdt::Manager::instance()->getParam().get().getBool(&is_ride, "Horse_IsRide");
                 if (!is_ride)
-                    proc->sleep(ksys::act::BaseProc::SleepWakeReason::_0);
+                    proc->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
 
                 if (auto* placement_mgr = ksys::map::PlacementMgr::instance();
                     placement_mgr && placement_mgr->mPlacementActors) {
@@ -553,7 +553,7 @@ void HorseMgr::unregisterHorseSlot(s32 slot, bool flag, bool flag2, s32 value) {
             if (flag2)
                 mMesTransceiverId = *accessor.getMessageTransceiverId();
             else if (flag)
-                accessor.deleteEx(ksys::act::BaseProc::DeleteReason::_0);
+                accessor.deleteEx(ksys::act::BaseProc::DeleteReason::Normal);
         }
         mOwnedHorseLink.reset();
     } else if (mOwnedHorseIndex > slot) {
@@ -583,7 +583,7 @@ void HorseMgr::deleteActiveHorse() {
     const auto lock = sead::makeScopedLock(mCriticalSection);
 
     if (ksys::act::acquireActor(&mOwnedHorseLink, &accessor)) {
-        accessor.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+        accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
         mOwnedHorseLink.reset();
         mActiveHorseHandle.deleteProc();
     } else if (mActiveHorseHandle.isAllocatedOrFailed()) {
@@ -608,7 +608,7 @@ void HorseMgr::spawnRegisteredHorse(sead::Heap* heap, s32 index, const sead::Vec
 
     ksys::act::ActorLinkConstDataAccess accessor;
     if (ksys::act::acquireActor(&mOwnedHorseLink, &accessor)) {
-        accessor.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+        accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
         mOwnedHorseLink.reset();
     }
 

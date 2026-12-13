@@ -4,6 +4,9 @@
 #include <math/seadMatrix.h>
 #include <math/seadVectorFwd.h>
 
+#include "Game/Actor/actNoticedActorLinks.h"
+#include "Game/Actor/actWeapon.h"
+
 namespace ksys::act {
 class Actor;
 class BaseProcLink;
@@ -29,6 +32,9 @@ ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
 /// Returns the link to the actor's current enemy target, or nullptr if there is none.
 ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
 
+/// Returns the noticed actor links of @a actor if it is an enemy or an NPC, or nullptr.
+uking::act::NoticedActorLinks* getEnemyOrNpcNoticedActorLinks(ksys::act::Actor* actor);
+
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
 
@@ -44,6 +50,10 @@ void calcHorizontalSideDir(sead::Vector3f* out, ksys::phys::RigidBody* body,
 
 /// Resets the actor's enemy target.
 void resetEnemyTarget(ksys::act::Actor* actor);
+
+/// Offsets @a pos upwards by the bone height controlled by the actor's bone-control data.
+/// The body (0x71005db198) has not been decompiled yet; only its signature is known.
+void addBoneControlBoneHeightToPos(sead::Vector3f& pos, ksys::act::Actor* actor);
 
 /// Makes the actor look at the given world-space position.
 void setBoneControlLookAtPos(ksys::act::Actor* actor, const sead::Vector3f& pos);
@@ -66,5 +76,15 @@ void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
 /// Deregisters @a callback from @a actor's damage manager if it is still registered.
 /// @return whether the callback was registered and got removed.
 bool removeDamageCallbackTiming(ksys::act::Actor* actor, ksys::act::DamageCallback* callback);
+
+/// Returns whether the AS trigger event with the given id fired for @a actor.
+bool checkASTriggerEvent(ksys::act::Actor* actor, s32 event_id, const void* arg, s32 a4, s32 a5);
+
+/// Asks @a actor's equipped weapon in slot @a weapon_idx to perform @a request's action.
+void requestEquippedWeaponAction(ksys::act::Actor* actor, s32 weapon_idx,
+                                 const uking::act::Weapon::ActionRequest& request);
+
+/// Returns whether @a actor's equipped weapon in slot @a weapon_idx has an arrow nocked.
+bool isEquippedWeaponArrowNocked(ksys::act::Actor* actor, s32 weapon_idx);
 
 }  // namespace uking::ai

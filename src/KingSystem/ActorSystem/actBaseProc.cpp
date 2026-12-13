@@ -145,11 +145,11 @@ void BaseProc::finalizeInit_(InitContext* context) {
 
     if (!mProcUnit) {
         if (context->sleep_after_init)
-            sleep(SleepWakeReason::_0);
+            sleep(SleepWakeReason::Normal);
         else
-            wakeUp(SleepWakeReason::_0);
+            wakeUp(SleepWakeReason::Normal);
     } else {
-        sleep(SleepWakeReason::_0);
+        sleep(SleepWakeReason::Normal);
         if (!mProcUnit->setProc(this))
             deleteLater(DeleteReason::_2);
     }

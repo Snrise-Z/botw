@@ -17,6 +17,8 @@ public:
     void moveToTargetByStep(f32 target, f32 step);
     f32 toCurvedValue(FadeCurveType curve_type, f32 value);
 
+    f32 getValue() const { return mValue; }
+
 private:
     f32 mValue;        // 0x08
     f32 mStartValue;   // 0x0c

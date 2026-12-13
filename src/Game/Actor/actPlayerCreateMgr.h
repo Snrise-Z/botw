@@ -42,27 +42,29 @@ inline bool isArmorCreateEquipmentSlot(s32 slot) {
            slot == (s32)CreateEquipmentSlot::ArmorLower;
 }
 
-// Used in both CreatePlayerEquipActorMgr and CreatePlayerTrashActorMgr,
-// but stubbed out other than constructor and init
+// Used in both CreatePlayerEquipActorMgr and CreatePlayerTrashActorMgr.
+// The class is stubbed out in release builds: only the constructor and init() exist, so the
+// members that hold rendering parameters are named after the values init() writes.
 class PlayerCreateDebugStub {
 public:
     void init();
 
 private:
-    s32 _0 = 3;
-    sead::SafeString mDebugStatus;
-    f32 _18 = 1;
-    u32 _1c = 0;
-    sead::Color4f mColor20 = sead::Color4f::cBlack;
-    sead::Color4f mColor30 = sead::Color4f::cBlack;
-    sead::Vector2f _40{0, 0};
-    sead::Vector2f _48{1, 1};
-    sead::Color4f mColor50 = sead::Color4f::cBlue;
-    u64 _60 = 0;
-    u64 _68 = 0;
-    u64 _70 = 0;
-    sead::Vector3f _78{0, 0, 0};
-    sead::Color4f mColor84 = sead::Color4f::cBlack;
+    s32 mType = 3;                                   // 0x00
+    sead::SafeString mDebugStatus;                   // 0x08
+    f32 mFontScale = 1;                              // 0x18
+    u32 mFlags = 0;                                  // 0x1c
+    sead::Color4f mColor20 = sead::Color4f::cBlack;  // 0x20
+    sead::Color4f mColor30 = sead::Color4f::cBlack;  // 0x30
+    sead::Vector2f mOffset{0, 0};                    // 0x40
+    sead::Vector2f mSize{1, 1};                      // 0x48
+    sead::Color4f mColor50 = sead::Color4f::cBlue;   // 0x50
+    // Reserved for the stubbed-out debug board: only zero-initialised, never read.
+    u64 _60 = 0;                                     // 0x60
+    u64 _68 = 0;                                     // 0x68
+    u64 _70 = 0;                                     // 0x70
+    sead::Vector3f mPosition{0, 0, 0};               // 0x78
+    sead::Color4f mColor84 = sead::Color4f::cBlack;  // 0x84
 };
 KSYS_CHECK_SIZE_NX150(PlayerCreateDebugStub, 0x98);
 
@@ -72,19 +74,19 @@ inline void PlayerCreateDebugStub::init() {
         u64 unused{};
     } stub{};
     stub.msg = "読み込み中デバッグボード";  // Loading Debug Board
-    _0 = 3;
+    mType = 3;
     mDebugStatus = "◎読み込み中◎";  // Loading
-    _18 = 0.9;
-    _1c = 0;
+    mFontScale = 0.9;
+    mFlags = 0;
     mColor20 = {1.0f, 1.0f, 1.0f, 1.0f};
     mColor30 = {0.2f, 0.2f, 0.2f, 1.0f};
-    _40.set(1.8, 0);
-    _48.set(198.638428, 34.742115);
+    mOffset.set(1.8, 0);
+    mSize.set(198.638428, 34.742115);
     mColor50 = {0.0f, 0.8f, 0.8f, 0.3f};
     _60 = 0;
     _68 = 0;
     _70 = 0;
-    _78 = {-506.679992, -256.519989, 0};
+    mPosition = {-506.679992, -256.519989, 0};
     mColor84 = {0.0f, 0.0f, 0.0f, 1.0f};
 }
 
@@ -156,6 +158,8 @@ private:
 
     // stubbed in release builds
     ksys::StringBoard mStringBoard;
+    // Initialised to zero by the constructor and never read; reserved for the stubbed debug
+    // board. Needed to keep the following member at its original offset.
     u64 _310 = 0;
 
     PlayerCreateDebugStub mDebugStub;

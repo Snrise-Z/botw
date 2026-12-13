@@ -15,7 +15,7 @@ CreateGanonChemicalPillar::CreateGanonChemicalPillar(const InitArg& arg)
 CreateGanonChemicalPillar::~CreateGanonChemicalPillar() {
     ksys::act::ActorLinkConstDataAccess accessor;
     ksys::act::acquireActor(&mProcLink, &accessor);
-    accessor.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+    accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
 }
 
 // NON_MATCHING: the compiler merges the two identical `return true` blocks into a single shared
@@ -75,7 +75,7 @@ void CreateGanonChemicalPillar::calc_() {
     // The pillar's velocity and angular velocity are left untouched.
     accessor.setProperties(mtx, nullptr, nullptr, &scale, false, 0, -1);
 
-    mActor->sleep(ksys::act::BaseProc::SleepWakeReason::_0);
+    mActor->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
 }
 
 }  // namespace uking::action

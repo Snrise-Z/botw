@@ -9,6 +9,10 @@ class ModelUnitDrawArray : public sead::hostio::Node {
 public:
     struct CreateArg {
         CreateArg();
+
+        u32 mNumDrawUnits;          // 0x0
+        bool mCreateDrawObjs;       // 0x4
+        bool mCreateLocalLightMap;  // 0x5
     };
 
     ModelUnitDrawArray();
@@ -18,6 +22,8 @@ public:
     int getSize() const { return mSize; }
 
 private:
+    friend class EffectModelDrawUnit;
+
     u8 _08[0x8];  // 0x08
 
 public:

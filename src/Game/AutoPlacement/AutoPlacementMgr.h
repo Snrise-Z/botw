@@ -125,10 +125,10 @@ private:
     /* 0x171e30 */ AutoPlacement* mCurrentPlacement{};
     /* 0x171e38 */ HeldActor* mHeldActor{};
     /* 0x171e40 */ u16 mHeldActorGroupIdx{};
-    /* 0x171e42 */ u8 _1e42 = 0xFF;
-    /* 0x171e43 */ u8 _1e43 = 0xFF;
+    /* 0x171e42 */ u8 mPlacementCellX = 0xFF;
+    /* 0x171e43 */ u8 mPlacementCellY = 0xFF;
     /* 0x171e44 */ u8 _1e44 = 1;
-    /* 0x171e45 */ u8 _1e45 = 0;
+    /* 0x171e45 */ u8 mbNeedsSpawnInfoRebuild = 0;
     /* 0x171e46 */ u8 _1e46 = 0;
     /* 0x171e47 */ u8 _1e47 = 0;
     /* 0x171e48 */ sead::Atomic<s32> mRefCount{};

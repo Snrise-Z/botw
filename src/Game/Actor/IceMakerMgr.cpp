@@ -110,8 +110,8 @@ void IceMakerMgr::calcPlayerIceMaker(uking::act::Player* player) {
     }
 
     auto* ui_mgr = ui::Manager::instance();
-    if (mCooldown.value > 0.0f && static_cast<u32>(ui_mgr->_64c24 - 1) >= 4 &&
-        (ui_mgr->_64c30 & 0x18) == 0 && ui_mgr->_64c2c != 1) {
+    if (mCooldown.value > 0.0f && static_cast<u32>(ui_mgr->mMenuType - 1) >= 4 &&
+        (ui_mgr->mStateFlags & 0x18) == 0 && ui_mgr->mMenuState != 1) {
         mCooldown.update();
     }
 
@@ -151,7 +151,7 @@ void IceMakerMgr::removeAllIceBlocks() {
         } else {
             ksys::act::ActorLinkConstDataAccess acc;
             if (ksys::act::acquireActor(&link, &acc))
-                acc.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+                acc.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
         }
     }
 }
@@ -317,7 +317,7 @@ void IceMakerMgr::deleteAllIceBlocks() {
         } else {
             ksys::act::ActorLinkConstDataAccess acc;
             if (ksys::act::acquireActor(&link, &acc))
-                acc.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+                acc.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
         }
     }
 }

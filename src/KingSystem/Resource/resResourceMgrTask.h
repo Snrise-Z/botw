@@ -86,18 +86,19 @@ KSYS_CHECK_SIZE_NX150(FileDevicePrefix, 0x30);
 class ResourceMgrTask : public sead::CalculateTask, public sead::hostio::Node {
     SEAD_RTTI_OVERRIDE(ResourceMgrTask, sead::CalculateTask)
 public:
+    /// Task queue lanes (priority indices); the task queue runs lower lanes first.
     enum class LaneId {
-        _0 = 0,
-        _1 = 1,
-        _2 = 2,
-        _3 = 3,
-        _4 = 4,
-        _5 = 5,
-        _6 = 6,
-        _7 = 7,
-        _8 = 8,
-        _9 = 9,
-        _10 = 10,
+        Lane0 = 0,
+        Lane1 = 1,
+        Lane2 = 2,
+        Lane3 = 3,
+        Lane4 = 4,
+        Lane5 = 5,
+        Lane6 = 6,
+        Lane7 = 7,
+        Lane8 = 8,
+        Lane9 = 9,
+        Lane10 = 10,
     };
 
     using ResourceUnitDelegate = sead::Delegate1RFunc<void*, bool>;
