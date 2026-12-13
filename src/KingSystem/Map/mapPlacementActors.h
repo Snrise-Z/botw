@@ -143,7 +143,7 @@ KSYS_CHECK_SIZE_NX150(ActorData, 0x1A0);
 
 class PlacementActors {
 public:
-    PlacementActors(sead::Heap* heap, void* x, s32 num_objs);
+    PlacementActors(sead::Heap* heap, void* x, s32 num_objs, sead::Heap* heap2);
 
     u32 getNumStaticObjs() const;
     Object* getStaticObj_2(s32 idx) const;

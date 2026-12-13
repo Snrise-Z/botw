@@ -14,4 +14,10 @@ ClusteredRendererPropertyTable::~ClusteredRendererPropertyTable() = default;
 
 GlobalPropertyTable::~GlobalPropertyTable() = default;
 
+// The property table initializer is not decompiled yet, so reference the posture control enum's
+// text table here to keep its text_ function emitted in this translation unit.
+const char* getPostureControlEnumText(s32 idx) {
+    return PostureControl::text(idx);
+}
+
 }  // namespace ksys::xlink
