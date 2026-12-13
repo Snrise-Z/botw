@@ -6,7 +6,8 @@
 
 namespace uking::act {
 enum class CreateEquipmentSlot : u8;
-}
+class Player;
+}  // namespace uking::act
 
 namespace sead {
 class Heap;
@@ -25,6 +26,9 @@ namespace uking::ui {
 
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
+
+/// Returns @a player if it is non-null, or the current player actor otherwise.
+act::Player* getPlayerActor(act::Player* player);
 
 enum class EquipmentSlot;
 enum class PouchItemType;
@@ -149,5 +153,13 @@ void setDungeonRotationAngle(f32 x, f32 y, f32 z);
 /// @return whether the given rune type is the one currently selected in the rune manager.
 /// The body (0x7100a9bcd4) has not been decompiled yet; only its signature is known.
 bool isRuneCurrentItem(s32 rune_type);
+
+/// Shows the rupee screen in count mode.
+/// The body (0x7100a9a0a4) has not been decompiled yet; only its signature is known.
+bool rupeeScreenAppear(s32 count);
+
+/// Hides the rupee screen.
+/// The body (0x7100a9a160) has not been decompiled yet; only its signature is known.
+void rupeeScreenDisappear();
 
 }  // namespace uking::ui

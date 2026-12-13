@@ -11,11 +11,23 @@ class MessageReceiverRopeCut : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverRopeCut() override = default;
 
-    int receive(const ksys::Message& message) override;
+    int receive(const ksys::Message& message) override {
+        if (message.getType().value != cMessageType)
+            return false;
+
+        mReceived = true;
+        mSource = message.getSource();
+        return true;
+    }
+
     void resetPayload() override;
 
-    /// Clears the received flag.
-    void reset() { mReceived = false; }
+    /// Clears the received flag and the payload that was copied from the message.
+    void reset() {
+        mReceived = false;
+        mLink.reset();
+        resetPayload();
+    }
 
     bool isReceived() const { return mReceived; }
 

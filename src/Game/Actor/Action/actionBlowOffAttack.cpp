@@ -26,4 +26,8 @@ void BlowOffAttack::calc_() {
     Attack::calc_();
 }
 
+u32 BlowOffAttack::getAttackType() {
+    return 4;
+}
+
 }  // namespace uking::action
