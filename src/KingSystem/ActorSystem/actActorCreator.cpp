@@ -1,15 +1,25 @@
 #include "KingSystem/ActorSystem/actActorCreator.h"
+#include <heap/seadExpHeap.h>
 #include <prim/seadScopedLock.h>
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorSystem.h"
 #include "KingSystem/ActorSystem/actActorTemplate.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actBaseProcCreateTask.h"
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
+#include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Map/mapObjectLinkTag.h"
+#include "KingSystem/Map/mapPlacementMap.h"
+#include "KingSystem/Map/mapPlacementMapMgr.h"
+#include "KingSystem/Map/mapPlacementMgr.h"
 #include "KingSystem/Resource/resResourceMgrTask.h"
 #include "KingSystem/Utils/HeapUtil.h"
 
 namespace ksys::act {
+
+/// Hash ID used when there is no mubin iterator and therefore no HashId to read.
+static constexpr u32 cNoHashId = 0;
 
 SEAD_SINGLETON_DISPOSER_IMPL(ActorCreator)
 
@@ -33,6 +43,94 @@ void ActorCreator::onTaskRemoved(const TaskRemoveCallbackContext& context) {
 }
 
 ActorCreator::~ActorCreator() = default;
+
+// NON_MATCHING: codegen only. Register allocation and instruction scheduling differ: the placement
+// scale is spilled to the stack instead of being kept live across the inlined placement map lookup,
+// and that lookup (as well as the inlined matrix rotation) is scheduled in a different order.
+BaseProc* ActorCreator::doCreateProc(BaseProcCreateArg& arg) {
+    BaseProc* proc = mActorFactory->createActor(arg);
+    if (!proc) {
+        ActorSystem::instance()->handleActorCreateFailure();
+        if (arg.map_object)
+            arg.map_object->onBaseProcCreated(nullptr);
+        return nullptr;
+    }
+
+    u32 hash_id = 0;
+    if (arg.mubin_iter)
+        arg.mubin_iter->tryGetParamUIntByKey(&hash_id, "HashId");
+
+    // Link tags are placement objects that are not Actors, so they only need their placement
+    // information to be set up.
+    if (auto* link_tag = sead::DynamicCast<map::LinkTag>(proc)) {
+        link_tag->mObject = arg.map_object;
+        if (arg.mubin_iter) {
+            link_tag->mIter = *arg.mubin_iter;
+            link_tag->mHashId = hash_id;
+        }
+
+        if (!proc->getBaseProcLinkData())
+            proc->deleteLater(BaseProc::DeleteReason::_11);
+        return proc;
+    }
+
+    auto* actor = sead::DynamicCast<Actor>(proc);
+    actor->mMapObject = arg.map_object;
+    actor->mCreateArgBaseProcLink = arg.proc_link;
+    if (!proc->getBaseProcLinkData()) {
+        proc->deleteLater(BaseProc::DeleteReason::_11);
+        return proc;
+    }
+
+    const f32 info_scale = InfoData::instance()->getScale(arg.proc_name.cstr());
+
+    sead::Vector3f scale;
+    if (!arg.mubin_iter) {
+        scale.set(info_scale, info_scale, info_scale);
+        phys::StaticCompoundRigidBodyGroup* field_body_group = nullptr;
+        actor->setMtxAndScale(cNoHashId, sead::Matrix34f::ident, scale, field_body_group);
+    } else {
+        sead::Matrix34f mtx;
+        if (arg.map_object) {
+            mtx.makeRT(arg.map_object->getRotate(), arg.map_object->getTranslate());
+            scale = arg.map_object->getScale();
+        } else {
+            map::SRT srt{sead::Vector3f::ones, sead::Vector3f::zero, sead::Vector3f::zero};
+            arg.mubin_iter->getSRT(&srt);
+            mtx.makeRT(srt.rotate, srt.translate);
+            scale = srt.scale;
+        }
+
+        phys::StaticCompoundRigidBodyGroup* field_body_group = getFieldBodyGroup(arg.map_object);
+        actor->setMtxAndScale(hash_id, mtx, scale * info_scale, field_body_group);
+        actor->mMapObjIter = *arg.mubin_iter;
+    }
+
+    ActorInitArg init_arg{arg.params, ActorInitArg::cDefaultFlags, sead::SafeString("")};
+    if (init_arg.params) {
+        parseActorParams(actor->getMapObjIter(), actor, init_arg.params, &init_arg.name,
+                         &init_arg.flags, info_scale);
+    } else if (!arg.mubin_iter) {
+        actor->mScale = sead::Vector3f(info_scale, info_scale, info_scale);
+    }
+
+    const bool ok = actor->postCreateInit(init_arg, arg.heap, -1);
+
+    // The dual heap must be an ExpHeap; the cast is only used to check the runtime type.
+    sead::DynamicCast<sead::ExpHeap>(actor->mDualHeap);
+    if (!ok) {
+        actor->deleteLater(BaseProc::DeleteReason::_11);
+        return proc;
+    }
+
+    arg.heap2 = actor->mDualHeap2 ? actor->mDualHeap2 : actor->mDualHeap;
+    {
+        const auto lock = sead::makeScopedLock(mActorListCS);
+        mActorList.pushBack(actor);
+    }
+    actor->mCreator = this;
+    return actor;
+}
 
 bool ActorCreator::requestCreateMapActor(const char* name, sead::Heap* heap,
                                          map::MubinIter* mubin_iter, map::Object* map_object,
@@ -164,6 +262,26 @@ bool ActorCreator::requestCreateActor(const char* name, sead::Heap* heap, BasePr
         return false;
 
     return requestCreateActor_(actor_class, name, heap, map_object, handle, task_lane_id, params);
+}
+
+phys::StaticCompoundRigidBodyGroup* ActorCreator::getFieldBodyGroup(map::Object* object) {
+    if (!object)
+        return nullptr;
+
+    const map::MubinIter& iter = object->getMubinIter();
+    if (!iter.isValid())
+        return nullptr;
+
+    s32 field_body_group_idx = -1;
+    iter.tryGetParamIntByKey(&field_body_group_idx, "FieldBodyGroup");
+    ++field_body_group_idx;
+
+    const s32 idx = object->getIdx();
+    map::PlacementMap& map = map::PlacementMgr::instance()->mPlacementMapMgr->getMap(idx);
+    if (map._388 != 1 && field_body_group_idx < 1)
+        return nullptr;
+
+    return map.getFieldBodyGroup(field_body_group_idx);
 }
 
 // NON_MATCHING: OffsetList iteration

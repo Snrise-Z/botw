@@ -8,8 +8,6 @@ BoneHandle::BoneHandle() {
     memcpy(&mScale, &sead::Vector3f::ones, sizeof(mScale));
 }
 
-BoneHandle::~BoneHandle() {}
-
 void BoneHandle::setName(const sead::SafeString& name) {
     if (mIsBound)
         return;

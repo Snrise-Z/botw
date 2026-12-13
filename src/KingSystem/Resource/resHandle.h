@@ -86,6 +86,8 @@ public:
     ResourceUnit* getUnit() const { return mUnit; }
     void setUnit(ResourceUnit* unit) { mUnit = unit; }
 
+    ManagedTaskHandle& getTaskHandle() { return mTaskHandle; }
+
     bool isLinked() const { return mListNode.isLinked(); }
 
     void setStatusForResourceMgr_(const Status& status);

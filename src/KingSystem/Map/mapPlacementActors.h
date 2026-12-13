@@ -180,6 +180,7 @@ public:
     void threadFn_x2_a(const sead::Vector3f& pos, sead::PtrArray<Object>* objects);
     void freeObjects();
     Object* resetGroup(int group_idx);
+    s32 getNumGroups() const;
     int getNumObjs(int group_idx) const;
     Object* getObj(int group_idx, int object_idx);
     Object* getStaticObj_0(int object_idx);

@@ -2,10 +2,21 @@
 #include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actActor.h"
 namespace ksys::as {
+
+/// Callback used by ASList::x_5 to read the current frame of a sequence slot.
+f32 getSlotFrame(void* slot);
+/// Callback used by ASList::x_5 to read the frame rate of a sequence slot.
+f32 getSlotFrameRate(void* slot);
+
 class ASList {
 public:
     /// Returns the name of the sequence at the given indices.
     const sead::SafeString& x_1(s32 a, s32 b) const;
+
+    /// Returns the value the given callback computes for the sequence at the given indices.
+    f32 x_5(s32 a, s32 b, f32 (*callback)(void*), s64 offset);
+    /// Stores @a value on the sequence at the given indices. Returns whether it was stored.
+    bool x_6(s32 a, s32 b, f32 value);
 
     void startAnimationMaybe(f32 a2, f32 a3, const sead::SafeString& animation, int a5, int a6,
                              bool a7);

@@ -4,6 +4,8 @@ target_sources(uking PRIVATE
   worldDefines.h
   worldDofMgr.cpp
   worldDofMgr.h
+  worldElementWater.cpp
+  worldElementWater.h
   worldEnvMgr.cpp
   worldEnvMgr.h
   worldJob.cpp
@@ -23,6 +25,9 @@ target_sources(uking PRIVATE
   worldTimeMgr.h
   worldWeatherMgr.cpp
   worldWeatherMgr.h
+  worldWind.h
+  worldWindCapsule.h
   worldWindMgr.cpp
   worldWindMgr.h
+  worldWindState.h
 )

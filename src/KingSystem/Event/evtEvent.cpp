@@ -18,7 +18,6 @@
 namespace ksys::evt {
 
 Event* sCurrentEvent = nullptr;
-EventFlow* sCurrentEventFlow = nullptr;
 
 Event::Event(const InitArg&) {}
 
@@ -28,7 +27,7 @@ Event::~Event() {
     sCurrentEvent = this;
 
     if (!mFlags.isOn(Flag::_2)) {
-        if (mResource && (mResource->_1e1 & 0x8) == 0)
+        if (mResource && (mResource->mFlags & 0x800) == 0)
             delete mResource;
     }
 
