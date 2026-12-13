@@ -39,11 +39,13 @@ private:
     s32 mGridCountY;                                  // 0x170
     s32 mCurrentGridX;                                // 0x174
     s32 mCurrentGridY;                                // 0x178
-    s32 _17c;                                         // 0x17c
-    s32 _180;                                         // 0x180
-    s32 _184;                                         // 0x184
-    s32 _188;                                         // 0x188
-    u8 _18c;                                          // 0x18c
+    /// Grid coordinates of the 2x2 block of height field tiles that are currently loaded.
+    s32 mHeightFieldGridXMax;  // 0x17c
+    s32 mHeightFieldGridYMax;  // 0x180
+    s32 mHeightFieldGridXMin;  // 0x184
+    s32 mHeightFieldGridYMin;  // 0x188
+    /// Whether every TeraMesh rigid body of the current grid has been loaded into the world.
+    u8 mTeraMeshLoaded;  // 0x18c
 };
 KSYS_CHECK_SIZE_NX150(RigidBodyDividedMeshShapeMgr, 0x190);
 
