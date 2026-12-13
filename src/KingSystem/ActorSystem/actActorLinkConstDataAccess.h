@@ -78,6 +78,10 @@ public:
     /// The body (0x7100d13bb8) has not been decompiled yet; only its signature is known.
     bool isMagneGrabbed() const;
 
+    /// Returns whether the accessed actor's "stop from stop timer" flag is set.
+    /// The body (0x7100d10fb8) has not been decompiled yet; only its signature is known.
+    bool isStopFromStopTimer() const;
+
     xlink::ActorEffects* getXLink() const;
 
     const sead::SafeString& getProfile() const;
