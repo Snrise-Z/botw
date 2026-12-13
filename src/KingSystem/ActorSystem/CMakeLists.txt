@@ -47,6 +47,7 @@ target_sources(uking PRIVATE
     actWeaponGlobalSub.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
+    AS/asPoseBuffer.h
     AS/asElement.h
     AS/asIntSelector.cpp
     AS/asIntSelector.h
