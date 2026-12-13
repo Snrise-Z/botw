@@ -3,6 +3,8 @@ target_sources(uking PRIVATE
     CalcEnvWindIndoorJob.h
     CalcPlacementMgrJob1.cpp
     CalcPlacementMgrJob1.h
+    DebugBoardBroker1TransceiverRef.h
+    DebugBoardTransceiverRef.h
     GameToolBase.cpp
     StatisticsMgr.cpp
     StatisticsMgr.h

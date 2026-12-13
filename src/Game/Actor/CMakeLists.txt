@@ -20,6 +20,7 @@ target_sources(uking PRIVATE
   actActorTimer.h
   actCameraActorHolder.h
   actCollisionBodyIterator.h
+  actCookResult.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
   actDropData.h
