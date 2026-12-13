@@ -68,6 +68,12 @@ public:
         mLayerMask2[int(type)].set(mask);
     }
 
+    /// Clear all subscribed contact layers.
+    void clearLayers() {
+        mSubscribedLayers[0].makeAllZero();
+        mSubscribedLayers[1].makeAllZero();
+    }
+
     /// Subscribe to every contact layer.
     void subscribeAllLayers() {
         mSubscribedLayers[0].makeAllOne();
