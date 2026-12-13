@@ -8,9 +8,11 @@ namespace gsys {
 /// library, which is not part of this repository.
 class SystemTask {
 public:
-    static SystemTask* instance();
+    static SystemTask* instance() { return sInstance; }
 
     void __auto0(s32 value);
+
+    static SystemTask* sInstance;
 };
 
 }  // namespace gsys

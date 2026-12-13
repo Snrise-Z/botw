@@ -67,7 +67,6 @@ target_sources(uking PRIVATE
   Screen.h
   seadXmlDocument.h
   StasisMgr.h
-  StasisMgr.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )

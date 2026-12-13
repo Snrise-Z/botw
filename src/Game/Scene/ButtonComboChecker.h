@@ -17,8 +17,8 @@ private:
     s32 _10 = -1;        // 0x10
     u32 _14 = 0;         // 0x14
     u16 _18 = 0;         // 0x18
-    u8 _1a[0x16];        // 0x1a
+    u8 _1a[0xe];         // 0x1a
 };
-KSYS_CHECK_SIZE_NX150(ButtonComboChecker, 0x30);
+KSYS_CHECK_SIZE_NX150(ButtonComboChecker, 0x28);
 
 }  // namespace uking

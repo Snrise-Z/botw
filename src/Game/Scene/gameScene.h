@@ -42,8 +42,8 @@ namespace uking {
 /// States of the GameScene state machine that are selected when the scene starts up.
 extern ksys::frm::StateBase sStageMgrState;
 extern ksys::frm::StateBase sNewSaveState;
-/// Set when the NewSave state should run on the next update.
-extern bool sNewSaveStateRequested;
+/// Whether the game is running its first launch and still has to create a save.
+extern bool sIsFirstLaunch;
 
 void initStageChangeRequestStrings();
 void setSomePosition(const sead::Vector3f& pos);
@@ -78,7 +78,10 @@ public:
 
         ksys::MessageReceiverEx* getReceiver() override { return &mAdapter; }
 
-        void changeState(ksys::frm::StateBase* state) { mImpl.changeState(state); }
+        void changeState(ksys::frm::StateBase* state) {
+            mImpl.changeState(state);
+            mImpl.replaceState();
+        }
 
     private:
         ksys::MessageReceiverAdapter mAdapter;  // 0x90
@@ -189,8 +192,9 @@ private:
     ControllerCalcModeSelector mControllerCalcModeSelector;  // 0x310
     ButtonComboChecker mButtonComboChecker;                  // 0x320
 
-    void* _350 = nullptr;  // 0x350 (sead::OrthoProjection)
-    void* _358 = nullptr;  // 0x358 (sead::OrthoCamera)
+    ksys::frm::StateBase* mStageState = nullptr;  // 0x348 (state queued for a stage change)
+    void* _350 = nullptr;                         // 0x350 (sead::OrthoProjection)
+    void* _358 = nullptr;                         // 0x358 (sead::OrthoCamera)
 
     ksys::FixedDrawMethodList<3> mDrawMethods;  // 0x360
     u8 _4a8[0x18];                              // 0x4a8 (purpose unknown)
@@ -226,7 +230,7 @@ private:
 
     ksys::Event mEvent;                     // 0x950
     PosTrackerUploadScheduler mPosTracker;  // 0x990
-    u8 _9d8[0x8];                           // 0x9d8
+    u8 _9d8[0x8] = {};                      // 0x9d8
 
     static bool sIsOpenWorldDemo;           // 0x71025cb0ec
     static bool sIsOpenWorldDemoForced;     // 0x71025cb0eb

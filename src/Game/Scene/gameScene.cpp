@@ -93,25 +93,18 @@ GameScene::GameScene()
     sb::init(&mDrawMethods, 3, mDrawMethods.getStorage());
 
     auto& methods = mDrawMethods.getDrawMethods();
-    if (methods.size() > 0) {
-        auto* method = methods[0];
-        method->mName = "GameScene_Layout";
-        method->mType = 2;
-        new (method->_3c) DrawMethodFunction(&sDrawMethod, &GameSceneDrawMethod::drawLayoutScene);
-    }
-    if (methods.size() > 1) {
-        auto* method = methods[1];
-        method->mName = "Ksys_DrawScene";
-        method->mType = 2;
-        new (method->_3c) DrawMethodFunction(&sDrawMethod, &GameSceneDrawMethod::drawKsysScene);
-    }
-    if (methods.size() > 2) {
-        auto* method = methods[2];
-        method->mName = "GameScene_Debug";
-        method->mType = 2;
-        new (method->_3c)
-            DrawMethodFunction(&sDrawMethod, &GameSceneDrawMethod::drawDebugSceneStubbed);
-    }
+    methods[0]->mName = "GameScene_Layout";
+    methods[0]->mType = 2;
+    new (methods[0]->_3c) DrawMethodFunction(&sDrawMethod, &GameSceneDrawMethod::drawLayoutScene);
+
+    methods[1]->mName = "Ksys_DrawScene";
+    methods[1]->mType = 2;
+    new (methods[1]->_3c) DrawMethodFunction(&sDrawMethod, &GameSceneDrawMethod::drawKsysScene);
+
+    methods[2]->mName = "GameScene_Debug";
+    methods[2]->mType = 2;
+    new (methods[2]->_3c)
+        DrawMethodFunction(&sDrawMethod, &GameSceneDrawMethod::drawDebugSceneStubbed);
 
     mEvent.resetSignal();
     sInstance = this;
@@ -307,7 +300,7 @@ bool GameScene::initialize(const InitArg& arg) {
     if (!first_launch || (E3Mgr::instance() && E3Mgr::instance()->isDemoMode())) {
         mMessageTransceiver.changeState(&sStageMgrState);
     } else {
-        sNewSaveStateRequested = true;
+        sIsFirstLaunch = true;
         mMessageTransceiver.changeState(&sNewSaveState);
     }
 

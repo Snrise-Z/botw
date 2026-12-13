@@ -32,7 +32,7 @@ public:
     void setId(const SetIdArg& arg) override;
     ksys::IMessageBrokerRegister* getRegister() override;
 
-    [[nodiscard]] bool hasLoadingScreenStarted();
+    bool hasLoadingScreenStarted();
 
     void calc();
 
