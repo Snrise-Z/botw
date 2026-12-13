@@ -51,23 +51,24 @@ void ActorAtk::AttackHitListMaybe::assign(const AttackHitListMaybe& other) {
     }
 }
 
-// NON_MATCHING: the loop bounds and emptiness checks are emitted in a different order and a few
-// values are kept in different registers; the logic and the helper calls are the same.
+// NON_MATCHING: live values are assigned to different registers and the original duplicates the
+// lock/unlock calls on the paths where the collision list is empty; the logic and the helper calls
+// are identical.
 void ActorAtk::AttackHitListMaybe::collectSensorContactHits(
     const sead::Buffer<ksys::phys::CollisionInfo*>& collision_infos, ksys::act::Actor* actor) {
-    for (s32 i = 0; i < collision_infos.getSize(); ++i) {
-        ksys::phys::CollisionInfo* info = collision_infos.getBufferPtr()[i];
+    for (ksys::phys::CollisionInfo* info : collision_infos) {
         if (info->getCollidingBodies().isEmpty())
             continue;
 
+        ksys::phys::CollidingBodies* bodies = info->getCollidingBodies().front();
         info->lock();
 
-        for (const auto& bodies : info->getCollidingBodies()) {
-            auto* sensor_a = sead::DynamicCast<AtkSensor>(bodies.bodies[0]->getUserTag());
+        for (; bodies; bodies = info->getCollidingBodies().next(bodies)) {
+            auto* sensor_a = sead::DynamicCast<AtkSensor>(bodies->bodies[0]->getUserTag());
             if (!sensor_a)
                 continue;
 
-            auto* sensor_b = sead::DynamicCast<AtkSensor>(bodies.bodies[1]->getUserTag());
+            auto* sensor_b = sead::DynamicCast<AtkSensor>(bodies->bodies[1]->getUserTag());
             if (!sensor_b)
                 continue;
 
