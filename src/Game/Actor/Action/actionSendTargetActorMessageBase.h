@@ -3,6 +3,10 @@
 #include "Game/Actor/Action/actionSendMessage.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace uking::act {
+class MessageSender;
+}
+
 namespace uking::action {
 
 class SendTargetActorMessageBase : public SendMessage {
@@ -18,6 +22,10 @@ public:
 
 protected:
     void calc_() override;
+    void doSendMessage() override;
+
+    virtual void prepareMessageUserData();
+    virtual uking::act::MessageSender* getMessageSender();
 
     // dynamic_param at offset 0x28
     ksys::act::BaseProcLink* mTargetActor_d{};
