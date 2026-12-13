@@ -15,7 +15,7 @@ namespace ksys::phys {
 ShapeCastWithInfo::ShapeCastWithInfo(RigidBody* body, int num_contact_points, Mode mode,
                                      const sead::SafeString& name, LowPriority low_priority)
     : ShapeCast(body, nullptr, mode) {
-    mStatus = Status::_1;
+    mStatus = Status::Info;
     auto* heap = System::instance()->getPhysicsTempHeap(low_priority);
     mContactPointInfo = QueryContactPointInfo::make(heap, num_contact_points, name, 0, 0);
 }
@@ -25,13 +25,13 @@ ShapeCastWithInfo::ShapeCastWithInfo(RigidBody* body, QueryContactPointInfo* con
     : ShapeCast(body, contact_point_info, mode) {}
 
 ShapeCastWithInfo::~ShapeCastWithInfo() {
-    if (mStatus == Status::_1 || mStatus == Status::_3)
+    if (mStatus == Status::Info || mStatus == Status::InfoAndSphere)
         QueryContactPointInfo::free(mContactPointInfo);
 }
 
 // NON_MATCHING: mMode test + regalloc
 bool ShapeCastWithInfo::executeQuery(WeldClosestPoints weld_closest_points) {
-    if (mMode == Mode::_1 || mMode == Mode::_0) {
+    if (mMode == Mode::ClosestHit || mMode == Mode::StopAtFirstHit) {
         FilteredClosestCdPointCollector cast_collector{mBody, mContactPointInfo};
         hkpAllCdPointCollector start_collector;
         return doExecuteQuery(cast_collector, &start_collector, weld_closest_points,
@@ -74,15 +74,15 @@ SphereCast::SphereCast(ContactLayer layer, GroundHit ground_hit, SystemGroupHand
     sphere_param.groundhit = ground_hit;
     sphere_param.motion_type = MotionType::Fixed;
     sphere_param.system_group_handler = group_handler;
-    sphere_param._90 = true;
+    sphere_param.no_motion_accessor = true;
 
     mSphere = SphereRigidBody::make(&sphere_param, heap);
     mBody = mSphere;
-    mStatus = Status::_3;
+    mStatus = Status::InfoAndSphere;
 }
 
 SphereCast::~SphereCast() {
-    if (mStatus == Status::_2 || mStatus == Status::_3)
+    if (mStatus == Status::Sphere || mStatus == Status::InfoAndSphere)
         delete mSphere;
 }
 

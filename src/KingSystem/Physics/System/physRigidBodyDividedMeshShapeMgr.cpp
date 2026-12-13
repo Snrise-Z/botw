@@ -87,7 +87,7 @@ void RigidBodyDividedMeshShapeMgr::loadTeraMeshRigidBody(TeraMeshRigidBodyHandle
         res::LoadRequest request;
         request.mLaneId = 2;
         request.mRequester = "RigidBodyDividedMeshShapeMgr";
-        request._22 = true;
+        request.mIsOnDemandLoad = true;
 
         sead::FixedSafeString<256> path;
         path.format("%s/%d-%d.hktmrb", mName.cstr(), handle.mGridX, handle.mGridY);

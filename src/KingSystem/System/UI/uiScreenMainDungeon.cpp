@@ -7,9 +7,9 @@ namespace ksys::ui {
 // schedules the state initialisation at a different point; the stored values are identical.
 ScreenMainDungeon::ScreenMainDungeon() {
     _2fc = 3;
-    mState1 = 3;
-    mState2 = 3;
-    _308 = 0;
+    mTitleState = 3;
+    mLocationNameState = 3;
+    mMessagePageIndex = 0;
 }
 
 // NON_MATCHING: the destructor and its compiler-generated non-virtual thunks and deleting

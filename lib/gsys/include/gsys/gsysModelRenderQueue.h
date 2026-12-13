@@ -1,21 +1,36 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <mc/seadJob.h>
 #include "KingSystem/Utils/Types.h"
+#include "gsys/gsysModelRenderUnitSortNode.h"
+
+namespace sead {
+class Heap;
+}
 
 namespace gsys {
 
 /// Queues the model render units that are drawn for a frame.
-///
-/// The real class still has to be decompiled, so only its size and the
-/// constructor/destructor the decompiled callers need are declared here.
-class ModelRenderQueue {
+class ModelRenderQueue : public sead::Job {
 public:
     ModelRenderQueue();
-    ~ModelRenderQueue();
+    ~ModelRenderQueue() override;
+
+    void initialize(s32 num, sead::Heap* heap);
+    void clear();
+    void sort();
+
+    void invoke() override;
 
 private:
-    u8 _00[0x40];
+    s32 mSortType;                         // 0x18
+    u32 mFlags;                            // 0x1c
+    u32 mPassTextureBits;                  // 0x20
+    ModelRenderUnitSortNode** mUnits;      // 0x28
+    ModelRenderUnitSortNode** mSortNodes;  // 0x30 (aliases mUnits, used as the sort base)
+    s32 mUnitMax;                          // 0x38
+    s32 mUnitNum;                          // 0x3c
 };
 KSYS_CHECK_SIZE_NX150(ModelRenderQueue, 0x40);
 

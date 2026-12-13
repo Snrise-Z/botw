@@ -192,7 +192,7 @@ bool EntityContactListener::contactPointCallbackImpl(u32 ignored_layers_a, u32 i
                                                      ContactLayer layer_a, ContactLayer layer_b,
                                                      const hkpContactPointEvent& event) {
     if (shouldProcessEntityContact(ignored_layers_a, ignored_layers_b, layer_a, layer_b) ||
-        (_91 && unkLayerCheck(body_a, body_b, layer_a, layer_b))) {
+        (mDisablePlayerNPCContacts && unkLayerCheck(body_a, body_b, layer_a, layer_b))) {
         disableContact(event);
 
         if (event.m_type == hkpContactPointEvent::TYPE_MANIFOLD &&
@@ -275,7 +275,7 @@ static void updateMotionAccessorFlagsForMagneMassScaling(RigidBody* body_a, Rigi
 void EntityContactListener::setMagneMassScalingForContactIfNeeded(const hkpCollisionEvent& event,
                                                                   RigidBody* body_a,
                                                                   RigidBody* body_b) {
-    if (!System::instance()->getEntityContactListenerField90())
+    if (!System::instance()->getMagneMassScalingEnabled())
         return;
 
     if (!needsMagneMassScaling(event, body_a, body_b))
@@ -302,7 +302,7 @@ void EntityContactListener::setImpulseScalingForTerrainContact(const hkpCollisio
     }
 
     auto* height_field_body = sead::DynamicCast<TerrainHeightFieldRigidBody>(body1);
-    if (!height_field_body || !height_field_body->getD8())
+    if (!height_field_body || !height_field_body->getImpulseScalingEnabled())
         return;
 
     [[maybe_unused]] auto* constraint = event.m_contactMgr->getConstraintInstance();
@@ -490,19 +490,19 @@ bool EntityContactListener::regularContactPointCallback(const hkpContactPointEve
         auto* modifier = hkpWorldConstraintUtil::findModifier(
             constraint, hkpConstraintAtom::TYPE_MODIFIER_VISCOUS_SURFACE);
 
-        const bool field90 = System::instance()->getEntityContactListenerField90();
+        const bool magne_mass_scaling_enabled = System::instance()->getMagneMassScalingEnabled();
 
         if (modifier && constraint->getUserData() & 1) {
             clearCallbackDelay(event);
 
-            if (field90 && hasEntityWithMotionFlag80(event)) {
+            if (magne_mass_scaling_enabled && hasEntityWithMotionFlag80(event)) {
                 updateMotionFlagsAtEndOfStep(event, body_a, body_b);
             } else {
                 body_a->getEntityMotionAccessor()->getContactFlags().makeAllZero();
                 body_b->getEntityMotionAccessor()->getContactFlags().makeAllZero();
                 removeViscousSurfaceModifier(event);
             }
-        } else if (field90 && needsMagneMassScaling(event, body_a, body_b) &&
+        } else if (magne_mass_scaling_enabled && needsMagneMassScaling(event, body_a, body_b) &&
                    !shouldProcessEntityContact(body_a, body_b)) {
             updateMotionAccessorFlagsForMagneMassScaling(body_a, body_b);
             setMagneMassScalingForContact(event, body_a, body_b);

@@ -49,8 +49,8 @@ void ErrorViewerTask::exit() {
 }
 
 void ErrorViewerTask::registerNfpCallbacks() {
-    ksys::nfp::registerCallback1(&_4c0);
-    ksys::nfp::registerCallback2(&_4e0);
+    ksys::nfp::registerCallback1(&mPushErrorDelegate);
+    ksys::nfp::registerCallback2(&mGetStateDelegate);
 }
 
 // NON_MATCHING: the layer array element is addressed relative to the array base rather

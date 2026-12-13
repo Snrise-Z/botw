@@ -2,24 +2,27 @@
 
 #include <container/seadListImpl.h>
 #include <heap/seadDisposer.h>
+#include <prim/seadPtrUtil.h>
 #include <prim/seadSafeString.h>
+#include <resource/seadResource.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
 class Heap;
 }
 
-namespace ksys::res {
+namespace ksys {
+namespace res {
 class Handle;
 }
+}  // namespace ksys
 
-// Declarations for the (not yet decompiled) eui UI library types that
-// ksys::ui::ArcResourceMgr and ksys::ui::ArcResource derive from.
 namespace eui {
 
 class ArcResourceMgr : public sead::ListImpl {
 public:
     class ArcResource;
+    class OneTimeBinaryResourceFactory;
 
     ArcResourceMgr();
     virtual ~ArcResourceMgr();
@@ -37,6 +40,14 @@ public:
     virtual const ArcResource* findArcResource(const sead::SafeString& name, s32 = 0) const;
 
 protected:
+    ArcResource* listNodeToObj(const sead::ListNode* node) const {
+        return static_cast<ArcResource*>(sead::PtrUtil::addOffset(node, -mNodeOffset));
+    }
+
+    sead::ListNode* objToListNode(const ArcResource* obj) const {
+        return static_cast<sead::ListNode*>(sead::PtrUtil::addOffset(obj, mNodeOffset));
+    }
+
     // Offset of the list node inside ArcResource.
     s32 mNodeOffset = 0x20;  // 0x1c
 };
@@ -54,5 +65,21 @@ public:
     void* mFile;                        // 0x98
 };
 KSYS_CHECK_SIZE_NX150(ArcResourceMgr::ArcResource, 0xa0);
+
+class ArcResourceMgr::OneTimeBinaryResourceFactory : public sead::DirectResourceFactoryBase {
+    SEAD_RTTI_OVERRIDE(OneTimeBinaryResourceFactory, sead::DirectResourceFactoryBase)
+
+public:
+    OneTimeBinaryResourceFactory() = default;
+    ~OneTimeBinaryResourceFactory() override = default;
+
+    sead::DirectResource* newResource_(sead::Heap* heap, s32 alignment) override;
+
+private:
+    // Storage for the single resource the factory hands out; constructed in place on first use.
+    alignas(sead::DirectResource) u8 mResourceStorage[sizeof(sead::DirectResource)];  // 0x78
+    bool mResourceCreated;                                                            // 0x98
+};
+KSYS_CHECK_SIZE_NX150(ArcResourceMgr::OneTimeBinaryResourceFactory, 0xa0);
 
 }  // namespace eui

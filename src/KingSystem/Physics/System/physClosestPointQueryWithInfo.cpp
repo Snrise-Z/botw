@@ -10,13 +10,13 @@ ClosestPointQueryWithInfo::ClosestPointQueryWithInfo(RigidBody* body, int num_po
                                                      const sead::SafeString& name, int a,
                                                      LowPriority low_priority)
     : ClosestPointQuery(body, nullptr) {
-    mStatus = Status::_1;
+    mStatus = Status::Info;
     auto* heap = System::instance()->getPhysicsTempHeap(low_priority);
     mContactPointInfo = QueryContactPointInfo::make(heap, num_points, name, a, 0);
 }
 
 ClosestPointQueryWithInfo::~ClosestPointQueryWithInfo() {
-    if (mStatus == Status::_1 || mStatus == Status::_3) {
+    if (mStatus == Status::Info || mStatus == Status::InfoAndSphere) {
         QueryContactPointInfo::free(mContactPointInfo);
     }
 }
@@ -34,7 +34,7 @@ SphereBasedClosestPointQuery::SphereBasedClosestPointQuery(
     sphere_param.contact_layer = layer;
     sphere_param.groundhit = ground_hit;
     sphere_param.motion_type = MotionType::Fixed;
-    sphere_param._90 = true;
+    sphere_param.no_motion_accessor = true;
     sphere_param.system_group_handler = group_handler;
     makeAndSetSphere(&sphere_param, heap, position);
 }
@@ -51,7 +51,7 @@ SphereBasedClosestPointQuery::SphereBasedClosestPointQuery(
     sphere_param.radius = sphere_radius;
     sphere_param.contact_layer = layer;
     sphere_param.motion_type = MotionType::Fixed;
-    sphere_param._90 = true;
+    sphere_param.no_motion_accessor = true;
     makeAndSetSphere(&sphere_param, heap, position, &layer_mask_builder);
 }
 
@@ -70,7 +70,7 @@ SphereBasedClosestPointQuery::SphereBasedClosestPointQuery(
     sphere_param.receiver_mask = mask;
     sphere_param.motion_type = MotionType::Fixed;
     sphere_param.system_group_handler = group_handler;
-    sphere_param._90 = true;
+    sphere_param.no_motion_accessor = true;
     makeAndSetSphere(&sphere_param, heap, position);
 }
 
@@ -86,7 +86,7 @@ SphereBasedClosestPointQuery::SphereBasedClosestPointQuery(RigidBody* sphere,
 }
 
 SphereBasedClosestPointQuery::~SphereBasedClosestPointQuery() {
-    if (mStatus == Status::_2 || mStatus == Status::_3) {
+    if (mStatus == Status::Sphere || mStatus == Status::InfoAndSphere) {
         delete mSphere;
     }
 }
@@ -104,7 +104,7 @@ void SphereBasedClosestPointQuery::makeAndSetSphere(RigidBodyInstanceParam* sphe
 
     if (mBody) {
         mMtx.setTranslation(position);
-        mStatus = Status::_3;
+        mStatus = Status::InfoAndSphere;
     }
 }
 

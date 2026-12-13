@@ -10,7 +10,7 @@ UI::UI() = default;
 UI::~UI() {
     // Destroy the only non-trivial member explicitly. Clang drops the complete object destructor's
     // vtable pointer store when the member destruction is implicit; keeping the call preserves it.
-    _40.~FixedSafeString<64>();
+    mMessage.~FixedSafeString<64>();
 }
 
 SEAD_SINGLETON_DISPOSER_IMPL(UI)

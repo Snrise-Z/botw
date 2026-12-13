@@ -12,6 +12,7 @@
 #include <utility>
 #include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Physics/physMaterialMask.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace ksys::phys {
 
@@ -42,10 +43,10 @@ public:
 
     void unregisterCollisionWithBody(RigidBody* body);
 
-    bool getField90() const { return _90; }
-    void setField90(bool value) { _90 = value; }
-    bool getField91() const { return _91; }
-    void setField91(bool value) { _91 = value; }
+    bool getMagneMassScalingEnabled() const { return mMagneMassScalingEnabled; }
+    void setMagneMassScalingEnabled(bool value) { mMagneMassScalingEnabled = value; }
+    bool getDisablePlayerNPCContacts() const { return mDisablePlayerNPCContacts; }
+    void setDisablePlayerNPCContacts(bool value) { mDisablePlayerNPCContacts = value; }
 
     bool getDisableContactPointInfoNotifications() const {
         return mDisableContactPointInfoNotifications;
@@ -137,9 +138,10 @@ protected:
     u32 mTrackedLayersBufferSize{};
     u32 mLayerCount{};
     sead::CriticalSection mCS;
-    bool _90 = false;
-    bool _91 = false;
+    bool mMagneMassScalingEnabled = false;
+    bool mDisablePlayerNPCContacts = false;
     bool mDisableContactPointInfoNotifications = false;
 };
+KSYS_CHECK_SIZE_NX150(ContactListener, 0x98);
 
 }  // namespace ksys::phys
