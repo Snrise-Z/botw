@@ -13,8 +13,8 @@ namespace eui {
 /// Extended layout, with animation and message helpers.
 class LayoutEx : public nn::ui2d::Layout {
 public:
-    Animator* tryCreateAnimatorAuto(const char* name, bool make_active);
     Animator* createAnimatorAuto(const char* name, bool make_active);
+    Animator* tryCreateAnimatorAuto(const char* name, bool make_active);
     void startAnimCloseImpl_(bool child_also, bool force);
     bool isAnimCloseEnd(bool child_also) const;
     bool setMessageStringForEachId(const char* id, const MessageString& message, bool recurse,

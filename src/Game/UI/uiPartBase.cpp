@@ -2,10 +2,6 @@
 
 namespace uking::ui {
 
-PartBase::PartBase() = default;
-
-// NON_MATCHING: the inlined base destructor emits the secondary vtable stores in a different
-// order; destruction order and effects are identical.
-PartBase::~PartBase() = default;
+PartBase::PartBase(eui::LayoutEx* owner) : Control(owner), _128(0) {}
 
 }  // namespace uking::ui

@@ -78,6 +78,10 @@ void makeItemIconPath(const sead::SafeString& name, sead::BufferedSafeString* pa
 void setWidgetString_0(eui::LayoutEx* layout, const sead::SafeString& widget_name,
                        const eui::MessageString& message);
 
+/// Converts @p text to UTF-16 and assigns it to the widget with the given id.
+void setWidgetString(eui::LayoutEx* layout, const sead::SafeString& widget_name,
+                     const sead::SafeString& text);
+
 /// Moves @p value towards @p target, limited by the frame delta of @p screen.
 f32 approachFloatByFrameRate(ScreenEx* screen, f32* value, f32 target, f32 speed, f32 max_step,
                              f32 tolerance);

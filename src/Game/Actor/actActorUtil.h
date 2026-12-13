@@ -2,6 +2,7 @@
 
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadSafeString.h>
 #include "Game/Actor/System/actBodyHit.h"
 
 namespace ksys::act {
@@ -31,6 +32,9 @@ bool isEnemyShownSit(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 /// @return the position of the actor's ground contact with the given index, or nullptr.
 sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
+
+/// @return whether @a actor's model has a bone with the given name.
+bool hasModelBone(ksys::act::Actor* actor, const sead::SafeString& name);
 
 /// @return whether the actor has any body hits.
 bool hasBodyHitsForActor(ksys::act::Actor* actor, bool ignore);
@@ -74,6 +78,12 @@ bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 /// @return whether the game is currently in slow motion.
 bool isSlowTimeMaybe();
+
+/// Damps @a actor's horizontal linear velocity towards @a dir by @a ratio.
+void dampHorizontalLinearVelocity(ksys::act::Actor* actor, const sead::Vector3f& dir, f32 ratio);
+
+/// Reduces @a actor's angular velocity by @a ratio.
+void reduceAngularVelocityByRatio(ksys::act::Actor* actor, f32 ratio);
 
 }  // namespace uking::act
 

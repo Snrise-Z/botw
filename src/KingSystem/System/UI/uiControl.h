@@ -1,5 +1,7 @@
 #pragma once
 
+#include <container/seadListImpl.h>
+#include <nn/font/font_Util.h>
 #include "KingSystem/Framework/frmMessageReceivingStateMachine.h"
 #include "KingSystem/System/UI/euiControlBase.h"
 #include "KingSystem/Utils/Thread/MessageReceiverAdapter.h"
@@ -9,34 +11,43 @@
 
 namespace ksys::ui {
 
-class ScreenBaseEx;
-
-/// Base class of the uking::ui parts.
+/// Base class of the interactive UI controls ("parts") used by screens.
 class Control : public eui::ControlBase {
 public:
-    class MessageTransceiver : public MessageTransceiverBase,
-                               public frm::MessageReceivingStateMachine<Control> {
+    NN_RUNTIME_TYPEINFO(eui::ControlBase)
+
+    explicit Control(eui::LayoutEx* owner);
+    ~Control() override = default;
+
+    class MessageTransceiver : public MessageTransceiverBase {
     public:
         explicit MessageTransceiver(Control* owner)
-            : frm::MessageReceivingStateMachine<Control>(owner),
-              mAdapter(static_cast<MessageReceiver*>(this)) {
+            : mStateMachine(owner), mAdapter(static_cast<MessageReceiver*>(&mStateMachine)) {
             registerReceiver(mAdapter);
         }
 
         MessageReceiverEx* getReceiver() override { return &mAdapter; }
 
-        ~MessageTransceiver() override { deregisterReceiver(mAdapter); }
+        // Written out rather than using deregisterReceiver() so that the compiler schedules the
+        // dispatcher call exactly like the original.
+        ~MessageTransceiver() override { getDispatcher()->deregisterTransceiver(mAdapter); }
 
     private:
-        MessageReceiverAdapter mAdapter;  // 0x90
+        frm::MessageReceivingStateMachine<Control> mStateMachine;  // 0x18
+        MessageReceiverAdapter mAdapter;                           // 0x90
     };
 
-    Control();
-
 private:
-    u8 _28[0x10];                                       // 0x28
-    MessageTransceiver mMessageTransceiver;             // 0x38
-    u8 _d8[0x128 - 0x38 - sizeof(MessageTransceiver)];  // 0xd8
+    sead::ListNode mListNode;                // 0x28
+    MessageTransceiver mMessageTransceiver;  // 0x38
+
+    u8 _100;     // 0x100
+    s32 _104;    // 0x104
+    u16 _108;    // 0x108
+    u8 _10a[6];  // 0x10a
+    void* _110;  // 0x110
+    u64 _118;    // 0x118
+    u64 _120;    // 0x120
 };
 KSYS_CHECK_SIZE_NX150(Control, 0x128);
 

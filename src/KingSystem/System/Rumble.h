@@ -13,7 +13,7 @@ class Rumble {
     virtual ~Rumble();
 
 public:
-    void init();
+    void init(sead::Heap* heap);
     void calc();
 
 private:

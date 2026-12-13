@@ -1,7 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <prim/seadRuntimeTypeInfo.h>
+#include <nn/font/font_Util.h>
 #include "KingSystem/Utils/Types.h"
 
 // Declarations for the (not yet decompiled) eui UI library base class that
@@ -14,19 +14,31 @@ class LayoutEx;
 class ControlBase {
 public:
     ControlBase();
-    virtual ~ControlBase();
 
     virtual const char* getClassName() const;
-    virtual const sead::RuntimeTypeInfo::Interface* GetRuntimeTypeInfo() const;
+    NN_RUNTIME_TYPEINFO_BASE()
+
+    virtual ~ControlBase();
 
     virtual void Update(f32);
 
+    virtual void onSetupLayout();
+    virtual void onSetupLayout2();
+    virtual void onPostUpdate();
+    virtual void onRefreshContents();
+    virtual void onReleaseContents();
+    virtual void onCursorSettled();
+    virtual void onOpenStart();
+    virtual void onOpenEnd();
+    virtual void onCloseStart();
+    virtual void onCloseEnd();
+
     LayoutEx* getLayout() const { return mLayout; }
 
-private:
+protected:
     void* _8;           // 0x08
     void* _10;          // 0x10
-    u64 _18;            // 0x18
+    void* _18;          // 0x18
     LayoutEx* mLayout;  // 0x20
 };
 KSYS_CHECK_SIZE_NX150(ControlBase, 0x28);

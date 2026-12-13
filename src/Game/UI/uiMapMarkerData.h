@@ -13,7 +13,9 @@ struct MapMarkerData {
     const char* mFlagName;              // 0x10
     ksys::gdt::FlagHandle mFlagHandle;  // 0x18
     s32 mVisibility;                    // 0x1c
-    u8 _20[0x18];                       // 0x20
+    u8 _20[0x8];                        // 0x20
+    const char* mWarpStageName;         // 0x28
+    const char* mWarpStartPosName;      // 0x30
     sead::Vector3f mPos;                // 0x38
     u8 _44[0x4];                        // 0x44
     s32 mKind;                          // 0x48

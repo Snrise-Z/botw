@@ -20,6 +20,8 @@ class BaseProc;
 
 namespace act::ai {
 
+class ParamPack;
+
 struct InlineParam {
     union {
         bool b;

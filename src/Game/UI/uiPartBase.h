@@ -1,19 +1,18 @@
 #pragma once
 
+#include <basis/seadTypes.h>
 #include "KingSystem/System/UI/uiControl.h"
 #include "KingSystem/Utils/Types.h"
 
-namespace ksys::ui {
-class ScreenBaseEx;
-}
-
 namespace uking::ui {
 
-/// Base class of the individual parts that make up a UI screen.
+/// Base class of the individual UI parts that make up a screen.
 class PartBase : public ksys::ui::Control {
 public:
-    PartBase();
-    virtual ~PartBase();
+    NN_RUNTIME_TYPEINFO(ksys::ui::Control)
+
+    explicit PartBase(eui::LayoutEx* owner);
+    ~PartBase() override = default;
 
     virtual void onSystemPauseBegin() {}
     virtual void releaseResourcesForSystemPause() {}
@@ -30,8 +29,8 @@ public:
     virtual void onSlideContentButtonCancelStart() {}
     virtual void onSlideContentButtonCancelEnd() {}
 
-protected:
-    ksys::ui::ScreenBaseEx* mOwnerScreen = nullptr;  // 0x128
+private:
+    u64 _128;  // 0x128
 };
 KSYS_CHECK_SIZE_NX150(PartBase, 0x130);
 
