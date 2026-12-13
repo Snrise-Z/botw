@@ -45,9 +45,6 @@ void NpcMoveToAnchor::leave_() {
     ksys::act::ai::Ai::leave_();
 }
 
-// NON_MATCHING: pure codegen difference. When the parameter pack local of the "アンカー接近"
-// branch is cleaned up, the compiler numbers that loop with a different temporary than the
-// original did. The code and behaviour are identical.
 void NpcMoveToAnchor::calc_() {
     if (isFinished() || isFailed()) {
         uking::act::dampHorizontalLinearVelocity(getActor(), -sead::Vector3f::ey, 0.0f);
@@ -70,6 +67,7 @@ void NpcMoveToAnchor::calc_() {
                 pack.addVec3(pos, "TargetPos", -1);
                 pack.addVec3(mRotate, "TargetRot", -1);
                 changeChild("振り向く", &pack);
+                return;
             } else {
                 setFinished();
                 return;
