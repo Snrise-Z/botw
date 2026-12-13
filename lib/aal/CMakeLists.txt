@@ -8,6 +8,7 @@ add_library(aal OBJECT
   include/aal/AudioMetaParam.h
   include/aal/AudioMetaParamTable.h
   include/aal/AudioMetaReader.h
+  include/aal/Arbiter.h
   include/aal/AuxBusCtrl.h
   include/aal/AuxBusDataCtrl.h
   include/aal/AuxBusDataSerialCtrl.h
@@ -16,6 +17,7 @@ add_library(aal OBJECT
   include/aal/Cone.h
   include/aal/ConeFactory.h
   include/aal/DeviceType.h
+  include/aal/Emitter.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
   include/aal/FxDelayInitializeArg.h
@@ -25,6 +27,7 @@ add_library(aal OBJECT
   include/aal/FxReverbI3DL2.h
   include/aal/FxReverbI3DL2ExpParamSetter.h
   include/aal/FxReverbI3DL2InitializeArg.h
+  include/aal/GroupMgr.h
   include/aal/Handle.h
   include/aal/IAssetInfoReadable.h
   include/aal/Interior.h
@@ -46,9 +49,11 @@ add_library(aal OBJECT
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
   include/aal/SoundSource.h
+  include/aal/SoundSourceUnifier.h
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
   include/aal/SpatialCalculator.h
+  include/aal/SpatialCalculatorPool.h
   include/aal/SpatialCalcResult.h
   include/aal/SpatialPlayingParam.h
   include/aal/SpatialPlayingParamPool.h
@@ -56,6 +61,7 @@ add_library(aal OBJECT
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
   src/AudioMetaReader.cpp
+  src/Arbiter.cpp
   src/AuxBusMgr.cpp
   src/ConeFactory.cpp
   src/Interior.cpp
