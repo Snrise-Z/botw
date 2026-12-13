@@ -31,11 +31,11 @@ void NavViewMove::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
+// NON_MATCHING: the compiler shares the scaling of the direction and the addition of the
+// actor's translation between the two branches instead of computing them per branch, and it
+// keeps the direction in floating-point registers instead of general-purpose ones; the
+// resulting target is identical.
 void NavViewMove::changeToSpin() {
-    // NON_MATCHING: the compiler shares the scaling of the direction and the addition of the
-    // actor's translation between the two branches instead of computing them per branch, and it
-    // keeps the direction in floating-point registers instead of general-purpose ones; the
-    // resulting target is identical.
     mIsWaitingToTurn = false;
 
     ksys::act::ai::InlineParamPack pack;
@@ -84,12 +84,12 @@ bool NavViewMove::isNavMoveDirWithinSubsAngleMaybe() {
     return front_dir.dot(dir) >= sead::Mathf::cos(*mSubsAngle_s);
 }
 
+// NON_MATCHING: the compiler shares the scaling of the direction and the addition of the
+// actor's translation between the two branches, keeps the direction in general-purpose
+// registers instead of floating-point ones, stores the two equal timer values separately
+// instead of with a paired store, and schedules the parameter string setup differently;
+// the behaviour is identical.
 void NavViewMove::calc_() {
-    // NON_MATCHING: the compiler shares the scaling of the direction and the addition of the
-    // actor's translation between the two branches, keeps the direction in general-purpose
-    // registers instead of floating-point ones, stores the two equal timer values separately
-    // instead of with a paired store, and schedules the parameter string setup differently;
-    // the behaviour is identical.
     auto* child = getCurrentChild();
     if (child->isFinished() || child->isFailed()) {
         if (isCurrentChild("移動")) {
