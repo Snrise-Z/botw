@@ -54,7 +54,7 @@ void RemainsElectricWeakPointWaitDamageCallback::call(u32* a1, s32* a2, u32* a3,
         return;
 
     ksys::act::ActorLinkConstDataAccess accessor;
-    ksys::act::acquireActor(&info->mProcLinkE8, &accessor);
+    ksys::act::acquireActor(&info->mDamageSourceLink, &accessor);
 
     const sead::SafeString& name = accessor.getName();
     if (name == "BombArrow_A") {
