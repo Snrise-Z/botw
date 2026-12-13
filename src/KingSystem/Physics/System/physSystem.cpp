@@ -222,20 +222,20 @@ void System::setSensorContactListenerDisableContactPointInfoNotifications(bool v
     mContactListeners.unsafeAt(1)->setDisableContactPointInfoNotifications(value);
 }
 
-void System::setEntityContactListenerField90(bool value) {
-    mContactListeners.unsafeAt(0)->setField90(value);
+void System::setMagneMassScalingEnabled(bool value) {
+    mContactListeners.unsafeAt(0)->setMagneMassScalingEnabled(value);
 }
 
-bool System::getEntityContactListenerField90() const {
-    return mContactListeners.unsafeAt(0)->getField90();
+bool System::getMagneMassScalingEnabled() const {
+    return mContactListeners.unsafeAt(0)->getMagneMassScalingEnabled();
 }
 
-void System::setEntityContactListenerField91(bool value) {
-    mContactListeners.unsafeAt(0)->setField91(value);
+void System::setDisablePlayerNPCContacts(bool value) {
+    mContactListeners.unsafeAt(0)->setDisablePlayerNPCContacts(value);
 }
 
-bool System::getEntityContactListenerField91() const {
-    return mContactListeners.unsafeAt(0)->getField91();
+bool System::getDisablePlayerNPCContacts() const {
+    return mContactListeners.unsafeAt(0)->getDisablePlayerNPCContacts();
 }
 
 bool System::isActorSystemIdle() const {

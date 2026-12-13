@@ -8,11 +8,13 @@ target_sources(uking PRIVATE
     GameController.cpp
     GameController.h
     GameToolBase.cpp
+    PerformanceMgrNx.h
     StatisticsMgr.cpp
     StatisticsMgr.h
     UI/ArcResource.h
     UI/ArcResourceMgr.cpp
     UI/ArcResourceMgr.h
+    UI/ArcResourceMgrEui.cpp
     UI/ArcResourceMgrEui.h
     UI/euiAnimatorSet.h
     UI/euiBoxCursorMgr.h

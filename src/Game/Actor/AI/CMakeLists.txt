@@ -2449,6 +2449,7 @@ target_sources(uking PRIVATE
   behaviorAcceptLSwordDamageDCCallback.h
   behaviorActorFlagSetterAttensionNotice.h
   behaviorAddRigidBodyToWorld.h
+  behaviorAirWallCollisionSpecify.cpp
   behaviorAirWallCollisionSpecify.h
   behaviorAirWallMaterialSpecify.h
   behaviorAnimalAttack.h

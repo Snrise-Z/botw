@@ -49,6 +49,11 @@ public:
     void init();
     void calc();
 
+    void requestReload();
+    bool isFirstLaunch();
+
+    State getState() const { return mState; }
+
     struct SaveSlotInfo {
         s32 mPictureIndices[0x30];           // 0x000
         sead::FixedSafeString<256> mStr0c0;  // 0x0c0
