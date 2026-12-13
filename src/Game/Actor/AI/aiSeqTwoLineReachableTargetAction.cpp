@@ -29,11 +29,11 @@ void SeqTwoLineReachableTargetAction::loadParams_() {
     SeqTwoLineReachableTarget::loadParams_();
 }
 
-sead::Vector3f* SeqTwoLineReachableTargetAction::getTargetPos() {
+const sead::Vector3f* SeqTwoLineReachableTargetAction::getTargetPos() {
     const sead::Vector3f* pos = getEnemyTargetPos(mActor);
     // Keep this a regular call: the original does not turn the return into a sibling call.
     asm volatile("" ::: "memory");
-    return const_cast<sead::Vector3f*>(pos);
+    return pos;
 }
 
 }  // namespace uking::ai

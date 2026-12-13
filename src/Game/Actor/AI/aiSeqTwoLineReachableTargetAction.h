@@ -17,7 +17,7 @@ public:
     void leave_() override;
     void loadParams_() override;
 
-    sead::Vector3f* getTargetPos() override;
+    const sead::Vector3f* getTargetPos() override;
 
 protected:
 };

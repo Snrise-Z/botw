@@ -69,11 +69,6 @@ void SeqTwoLineReachableTarget::loadParams_() {
     getStaticParam(&mReachableCheckType2_s, "ReachableCheckType2");
 }
 
-// Only used through SeqTwoLineReachableTargetAction, which overrides this.
-sead::Vector3f* SeqTwoLineReachableTarget::getTargetPos() {
-    return nullptr;
-}
-
 void SeqTwoLineReachableTarget::changeToFirstAction(ksys::act::ai::InlineParamPack* params) {
     changeChild("先行動", params);
 }

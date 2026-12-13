@@ -66,6 +66,7 @@ void SeqTrgPartsNotice::leave_() {
 
 void SeqTrgPartsNotice::loadParams_() {
     SeqTwoAction::loadParams_();
+    // Forces this address to be computed before the first getStaticParam call, as in the original.
     const bool** is_finish_by_no_notice_action_end = &mIsFinishByNoNoticeActionEnd_s;
     getStaticParam(&mPartsName_s, "PartsName");
     getStaticParam(is_finish_by_no_notice_action_end, "IsFinishByNoNoticeActionEnd");

@@ -18,7 +18,7 @@ public:
 
     virtual void changeToFirstAction(ksys::act::ai::InlineParamPack* params = nullptr);
     virtual void changeToSecondAction();
-    virtual sead::Vector3f* getTargetPos();
+    virtual const sead::Vector3f* getTargetPos() = 0;
 
 protected:
     // static_param at offset 0x38
