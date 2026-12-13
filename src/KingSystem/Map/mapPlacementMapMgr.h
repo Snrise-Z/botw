@@ -21,6 +21,7 @@ namespace ksys::map {
 class MapProperties;
 class Placement18;
 class PlacementActors;
+class PlacementTree;
 class Rail;
 
 class PlacementMap;
@@ -58,7 +59,7 @@ public:
     void unloadMapsThatAreTooFar();
     void updateNeedLoadDynMapCounts(s32 x, s32 z);
     bool isDynamicLoadedAtPosition(const sead::Vector3f& pos, bool fallback);
-    void x_4(f32 x, f32 z, s32 column, s32 row, sead::Heap* heap);
+    void x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree);
 
     PlacementMap& getMap(s32 idx);
 

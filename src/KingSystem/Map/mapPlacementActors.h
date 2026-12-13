@@ -2,6 +2,7 @@
 
 #include <container/seadPtrArray.h>
 #include <container/seadSafeArray.h>
+#include <container/seadTreeMap.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
@@ -35,6 +36,7 @@ class PlacementActor;
 class PlacementAreaMgr;
 class PlacementMap;
 class PlacementMapMgr;
+class PlacementTree;
 
 }  // namespace ksys::map
 
@@ -166,7 +168,10 @@ public:
     f32 mBoundingForTraverse;                                    // 0x10c
     f32 mAabbNorm;                                               // 0x110
     f32 mAabbMaxY;                                               // 0x114
-    u8 _118[0x28];                                               // 0x118
+    sead::Vector3f mSavedTranslate;                              // 0x118
+    sead::Vector3f mSavedRotate;                                 // 0x124
+    sead::Vector3f mSavedScale;                                  // 0x130
+    u8 _13c[4];                                                  // 0x13c
     void* mX_140 = nullptr;                                      // 0x140
     sead::FixedSafeString<64> mActorName;                        // 0x148
 };
@@ -178,6 +183,8 @@ public:
 
     u32 getNumStaticObjs() const;
     Object* getStaticObj_2(s32 idx) const;
+    Object* getStaticObj_1(int object_idx);
+    Object* getStaticObj(int object_idx);
     bool sub_7100D524B4() const;
     void x_9();
     bool doSpawn(Object* obj, bool x, bool y);
@@ -187,21 +194,26 @@ public:
     void threadSpawnGenGroupActors(const sead::Vector3f& pos, sead::PtrArray<Object>* objects);
     void threadFn_x2_a(const sead::Vector3f& pos, sead::PtrArray<Object>* objects);
     void freeObjects();
-    Object* resetGroup(int group_idx);
+    void resetGroup(int group_idx);
     s32 getNumGroups() const;
     int getNumObjs(int group_idx) const;
+    int getStaticNumInUse();
+    void setNumInUseForStaticGroup(int num);
     Object* getObj(int group_idx, int object_idx);
+    PlacementMap* getMapNextGroup(int group_idx);
     Object* getStaticObj_0(int object_idx);
-    u32 allocGroupForDynamicMap(PlacementMap* pmap);
+    s32 allocGroupForDynamicMap(PlacementMap* pmap);
 
     Object* allocAndInitObj(int group, PlacementMapMgr* mgr, const char* unit_config_name,
-                            const MubinIter* iter, u32 idx, bool x);
+                            MubinIter* iter, u8 idx, bool x);
+    s32 findOrInsertActorData(const char* name);
+    void reinitActorDataEntryForTreeBuild();
     void parseLinks(Object* obj, s32 x, s32 first_idx, s32 num_objs, sead::Heap* heap);
     bool buildGenGroup(Object* obj, sead::Heap* heap);
     f32 getMaxTraverseDistForGenGroupRecursively(Object* obj, sead::PtrArray<Object>* objects);
     void addAllLinkedActorsToGenGroupRecursively(Object* obj, sead::PtrArray<Object>* objects,
                                                  sead::PtrArray<Object>* map_passive, f32 max_dist);
-    void rebuildTree(sead::Heap* heap);
+    void rebuildTree(PlacementTree* tree);
 
     void deleteActorData(ActorData* data);
     s32 initActorDataEntry(ActorData* data, const char* name);
@@ -214,27 +226,27 @@ public:
 
     virtual ~PlacementActors();
 
-    u8 _8[0x8];                                   // 0x08
-    sead::Heap* mHeap;                            // 0x10
-    act::ActorCreator* mActorCreator;             // 0x18
-    Placement18* mP18;                            // 0x20
-    sead::ReadWriteLock mLock;                    // 0x28
-    PlacementAreaMgr* mAreaMgr;                   // 0xe0
-    s32 mInnerDataIdx;                            // 0xe8
-    u8 _ec[4];                                    // 0xec
-    act::PreActorPool* mPreActorPool;             // 0xf0
-    Object* mX_f8[0x400 / sizeof(Object*)];       // 0xf8
-    sead::Mutex mMutex;                           // 0x4f8
-    sead::SafeArray<ActorData, 6000> mActorData;  // 0x538
-    u8 _261b38[0x2a8058 - 0x261b38];              // 0x261b38
-    u32 mActorDataMapSize;                        // 0x2a8058
-    u8 _2a805c[0x2a8070 - 0x2a805c];              // 0x2a805c
-    s32 mNumEffectModels;                         // 0x2a8070
-    s32 mEffectModelListOffset;                   // 0x2a8074
-    sead::Mutex mEffectModelMutex;                // 0x2a8078
-    void* _2a80b8;                                // 0x2a80b8
-    void* _2a80c0;                                // 0x2a80c0
-    void* _2a80c8;                                // 0x2a80c8
+    u8 _8[0x8];                                        // 0x08
+    sead::Heap* mHeap;                                 // 0x10
+    act::ActorCreator* mActorCreator;                  // 0x18
+    Placement18* mP18;                                 // 0x20
+    sead::ReadWriteLock mLock;                         // 0x28
+    PlacementAreaMgr* mAreaMgr;                        // 0xe0
+    s32 mInnerDataIdx;                                 // 0xe8
+    u8 _ec[4];                                         // 0xec
+    act::PreActorPool* mPreActorPool;                  // 0xf0
+    Object* mX_f8[0x400 / sizeof(Object*)];            // 0xf8
+    sead::Mutex mMutex;                                // 0x4f8
+    sead::SafeArray<ActorData, 6000> mActorData;       // 0x538
+    sead::FixedTreeMap<u32, s16, 6000> mActorDataMap;  // 0x261b38
+    s32 mActorDataMapSize;                             // 0x2a8058
+    u8 _2a805c[0x2a8070 - 0x2a805c];                   // 0x2a805c
+    s32 mNumEffectModels;                              // 0x2a8070
+    s32 mEffectModelListOffset;                        // 0x2a8074
+    sead::Mutex mEffectModelMutex;                     // 0x2a8078
+    Object* mDragonFire;                               // 0x2a80b8
+    Object* mDragonIce;                                // 0x2a80c0
+    Object* mDragonElectric;                           // 0x2a80c8
 };
 KSYS_CHECK_SIZE_NX150(PlacementActors, 0x2A80D0);
 

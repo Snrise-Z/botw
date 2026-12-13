@@ -53,6 +53,7 @@ public:
     void x();
 
     s32 x_7(const sead::Vector3f& vec);
+    void x_8(s32 index, bool x, bool y);
 
     s32 getState() const { return mState; }
 
