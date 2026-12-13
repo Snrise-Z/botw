@@ -20,10 +20,9 @@
 
 namespace uking::event {
 
-// NON_MATCHING: semantically identical. The outlined function is larger than the original
-// because clang does not devirtualise the sead::SafeStringBase::assureTerminationImpl_ calls
-// emitted for the event action name comparisons; the original devirtualises them, which also
-// results in a smaller stack frame. All control flow and logic is reproduced.
+// NON_MATCHING: register allocation, instruction scheduling and a few equivalent addressing
+// forms differ (the outlined function is 4224 bytes vs 4204 in the original); control flow,
+// calls and logic are identical.
 void Action::setupParams(ksys::evt::ActionContext& context, const evfl::ParamAccessor& params) {
     auto* parent = getParent();
     auto* proc = parent->getProcLink().getProc(nullptr);
@@ -40,22 +39,22 @@ void Action::setupParams(ksys::evt::ActionContext& context, const evfl::ParamAcc
         sead::SafeString name(params.GetParamName(i).data());
         switch (params.GetParamType(i)) {
         case ore::ResMetaData::DataType::kInt:
-            pack.addInt(params.GetInt(i), name, -1);
+            pack.addInt(params.GetInt(i), name.cstr(), -1);
             break;
         case ore::ResMetaData::DataType::kBool:
-            pack.addBool(params.GetBool(i), name, -1);
+            pack.addBool(params.GetBool(i), name.cstr(), -1);
             if (name == "IsWaitFinish" && params.GetBool(i))
                 context.mFlags |= 1;
             break;
         case ore::ResMetaData::DataType::kFloat:
-            pack.addFloat(params.GetFloat(i), name, -1);
+            pack.addFloat(params.GetFloat(i), name.cstr(), -1);
             break;
         case ore::ResMetaData::DataType::kString: {
             if (sead::SafeString(getResAction()->name.Get()->data()) == "Demo_AdvanceQuest" &&
                 name == "QuestName") {
                 const char* value = params.GetString(i).data();
                 if (*value == '\0') {
-                    pack.addPointer(const_cast<char*>(event->getEventName().cstr()), name,
+                    pack.addPointer(const_cast<char*>(event->getEventName().cstr()), name.cstr(),
                                     ksys::AIDefParamType::String, -1);
                     break;
                 }
@@ -66,12 +65,12 @@ void Action::setupParams(ksys::evt::ActionContext& context, const evfl::ParamAcc
                     pack.addPointer(
                         const_cast<char*>(
                             event->hasFlag(ksys::evt::Event::Flag::_200000) ? "Logo" : "NoLogo"),
-                        name, ksys::AIDefParamType::String, -1);
+                        name.cstr(), ksys::AIDefParamType::String, -1);
                     break;
                 }
             }
 
-            pack.addPointer(const_cast<char*>(params.GetString(i).data()), name,
+            pack.addPointer(const_cast<char*>(params.GetString(i).data()), name.cstr(),
                             ksys::AIDefParamType::String, -1);
             if (name == "MessageId")
                 parent->setMessageId(params.GetString(i).data());
@@ -85,7 +84,7 @@ void Action::setupParams(ksys::evt::ActionContext& context, const evfl::ParamAcc
                 return range.size() > component ? range.begin()[component] : range.begin()[0];
             };
             sead::Vector3f value{get_component(0), get_component(1), get_component(2)};
-            pack.addVec3(value, name, -1);
+            pack.addVec3(value, name.cstr(), -1);
             break;
         }
         case ore::ResMetaData::DataType::kActorIdentifier: {
@@ -95,7 +94,7 @@ void Action::setupParams(ksys::evt::ActionContext& context, const evfl::ParamAcc
             auto* target = parent->getManager()->getActorByName(
                 sead::SafeString(actor_name.data()), sead::SafeString(actor_sub_name.data()));
             if (target)
-                pack.addActor(target->getProcLink(), name, -1);
+                pack.addActor(target->getProcLink(), name.cstr(), -1);
             break;
         }
         default:
@@ -103,38 +102,46 @@ void Action::setupParams(ksys::evt::ActionContext& context, const evfl::ParamAcc
         }
     }
 
-    sead::SafeString action_name(getResAction()->name.Get()->data());
-    if (action_name == "Demo_CameraAnim" || action_name == "Demo_EventPlayUiOPText" ||
-        action_name == "Demo_FocusDistSetting" || action_name == "Demo_PlayAnimSetFrame" ||
-        action_name == "Demo_PlayASForTimeline" ||
-        action_name == "Demo_PlayASForTimelineWithSword" || action_name == "Demo_PlayASSetFrame" ||
-        action_name == "Demo_PlayASSetFrameNotDriven" || action_name == "Demo_PlayUiActorName" ||
-        action_name == "Demo_PlayUiBossHp" || action_name == "Demo_PlayUiBossHpDamage" ||
-        action_name == "Demo_PlayUiScreen" || action_name == "Demo_PlayUiStaffRoll" ||
-        action_name == "Demo_PlayUiStaffRollImage" || action_name == "Demo_PlayUiOneTimeAnim") {
+    const char* action_name = getResAction()->name.Get()->data();
+    if (sead::SafeString(action_name) == "Demo_CameraAnim" ||
+        sead::SafeString(action_name) == "Demo_EventPlayUiOPText" ||
+        sead::SafeString(action_name) == "Demo_FocusDistSetting" ||
+        sead::SafeString(action_name) == "Demo_PlayAnimSetFrame" ||
+        sead::SafeString(action_name) == "Demo_PlayASForTimeline" ||
+        sead::SafeString(action_name) == "Demo_PlayASForTimelineWithSword" ||
+        sead::SafeString(action_name) == "Demo_PlayASSetFrame" ||
+        sead::SafeString(action_name) == "Demo_PlayASSetFrameNotDriven" ||
+        sead::SafeString(action_name) == "Demo_PlayUiActorName" ||
+        sead::SafeString(action_name) == "Demo_PlayUiBossHp" ||
+        sead::SafeString(action_name) == "Demo_PlayUiBossHpDamage" ||
+        sead::SafeString(action_name) == "Demo_PlayUiScreen" ||
+        sead::SafeString(action_name) == "Demo_PlayUiStaffRoll" ||
+        sead::SafeString(action_name) == "Demo_PlayUiStaffRollImage" ||
+        sead::SafeString(action_name) == "Demo_PlayUiOneTimeAnim") {
         pack.addInt(context.mClipIndex, "ClipIndex", -1);
-    } else if (action_name == "Demo_VariableFadeIn" || action_name == "Demo_VariableFadeOut" ||
-               action_name == "Demo_SetBloodyMoonEnv") {
+    } else if (sead::SafeString(action_name) == "Demo_VariableFadeIn" ||
+               sead::SafeString(action_name) == "Demo_VariableFadeOut" ||
+               sead::SafeString(action_name) == "Demo_SetBloodyMoonEnv") {
         pack.addFloat(context.mDuration, "Duration", -1);
         pack.addInt(context.mClipIndex, "ClipIndex", -1);
-    } else if (action_name == "Demo_SetItemDataToPouch" ||
-               action_name == "Demo_CheckAndCreateEquip") {
+    } else if (sead::SafeString(action_name) == "Demo_SetItemDataToPouch" ||
+               sead::SafeString(action_name) == "Demo_CheckAndCreateEquip") {
         act::WeaponModifierInfo* modifier = nullptr;
         if (actor && ksys::act::hasTag(actor, 0x9DC91BB3)) {
             auto* root_ai = actor->getRootAi();
             if (root_ai) {
                 void* value = nullptr;
                 if (root_ai->getAITreeVariable(&value, "SharpWeaponAddParam")) {
-                    auto* base = static_cast<uking::AITreeVariableBase*>(value);
-                    auto* param = sead::DynamicCast<SharpWeaponAddParam>(base);
-                    if (param)
-                        modifier = &param->mModifierInfo;
+                    auto* param = sead::DynamicCast<SharpWeaponAddParam>(
+                        static_cast<uking::AITreeVariableBase*>(value));
+                    modifier = param ? &param->mModifierInfo : nullptr;
                 }
             }
         }
         act::WeaponModifierInfo::addModifierParams(modifier, pack);
-    } else if (action_name == "Demo_ChangeScene" || action_name == "Demo_FromCDungeonToMainField" ||
-               action_name == "Demo_ToCDungeon") {
+    } else if (sead::SafeString(action_name) == "Demo_ChangeScene" ||
+               sead::SafeString(action_name) == "Demo_FromCDungeonToMainField" ||
+               sead::SafeString(action_name) == "Demo_ToCDungeon") {
         context.mFlags |= 1;
     }
 }
