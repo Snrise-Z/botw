@@ -5,6 +5,7 @@
 #include <math/seadVector.h>
 #include <prim/seadLongBitFlag.h>
 #include "KingSystem/Physics/Rig/physBoneAccessor.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace gsys {
 class Model;
@@ -45,15 +46,21 @@ public:
     void copyModelPoseToHavok(EnableScale enable_scale) const;
     void copyHavokPoseToModel(EnableScale enable_scale) const;
 
-    static int& getUnkMode();
-    static bool& getUnkFlag();
+    /// Overrides the scale handling of copyModelPoseToHavok.
+    /// 0 = use the caller's EnableScale argument, 1 = never copy scale, 2 = always copy scale.
+    static int& getScaleMode();
+    /// When set, bone scales are checked even when copying scale is enabled.
+    static bool& getEnableScaleChecks();
 
 protected:
     struct BoneAccessKey {
         gsys::BoneAccessKeyEx key;
-        bool _38;
-        bool _39;
+        /// Whether copyModelPoseToHavok updates the Havok pose of this bone.
+        bool mUpdateHavokPose;  // 0x38
+        /// Whether copyHavokPoseToModel updates the model transform of this bone.
+        bool mUpdateModelPose;  // 0x39
     };
+    KSYS_CHECK_SIZE_NX150(BoneAccessKey, 0x40);
 
     gsys::ModelUnit* getModelUnit(int bone_idx) const;
 
