@@ -206,6 +206,11 @@ const sead::SafeString& getStr_Atk();
 ksys::phys::SystemGroupHandler*
 getSystemGroupHandlerFromProcLink(ksys::act::BaseProcLink* link, ksys::phys::ContactLayerType type);
 
+/// @return the drop table index registered on the parts actor that @a link refers to, or -1 if
+/// there is no such parts actor or it has no drop table entry.
+/// The body (0x710073cdfc) has not been decompiled yet; only its signature is known.
+s32 getPartsActorDropTableIndex(ksys::act::Actor* actor, ksys::act::BaseProcLink& link);
+
 }  // namespace uking::act
 
 namespace ksys::act {

@@ -155,14 +155,14 @@ bool ResidentActorMgr::allActorsLoaded() const {
 
 void ResidentActorMgr::sleepResidentActors() {
     for (auto& proc : mResidentActors)
-        proc.sleep(ksys::act::BaseProc::SleepWakeReason::_0);
+        proc.sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
 }
 
 // NON_MATCHING: identical code; only register allocation differs.
 void ResidentActorMgr::wakeUpGameROMPlayer() {
     for (auto& proc : mResidentActors) {
         if (!proc.getName().isEmpty() && sead::SafeString("GameROMPlayer") == proc.getName())
-            proc.wakeUp(ksys::act::BaseProc::SleepWakeReason::_0);
+            proc.wakeUp(ksys::act::BaseProc::SleepWakeReason::Normal);
     }
 }
 
