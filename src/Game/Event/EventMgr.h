@@ -3,8 +3,9 @@
 #include <heap/seadDisposer.h>
 #include <prim/seadSafeString.h>
 
+#include "Game/Event/EventMgrDefaultEquipment.h"
 #include "KingSystem/Game/gameSpeakerInfo.h"
-#include "KingSystem/System/DebugBoardMgr.h"
+#include "KingSystem/System/DebugBoardBroker1TransceiverRef.h"
 #include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
 #include "KingSystem/Utils/Thread/MessageTransceiverTxOnly.h"
 #include "KingSystem/Utils/Types.h"

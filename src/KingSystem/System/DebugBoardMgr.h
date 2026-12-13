@@ -4,40 +4,7 @@
 #include "KingSystem/Utils/Thread/MessageBroker.h"
 #include "KingSystem/Utils/Types.h"
 
-namespace ksys {
-class MessageTransceiverBase;
-}  // namespace ksys
-
 namespace uking {
-
-/// A short-lived wrapper around a message transceiver that is passed to
-/// registerTransceiverToDebugBoardBroker1(). Destroying it does not deregister the transceiver.
-class DebugBoardTransceiverRef {
-public:
-    explicit DebugBoardTransceiverRef(ksys::MessageTransceiverBase& transceiver)
-        : mTransceiver(&transceiver) {}
-    virtual ~DebugBoardTransceiverRef() = default;
-
-private:
-    ksys::MessageTransceiverBase* mTransceiver;  // 0x08
-};
-
-/// Holds the transceiver that was registered with debug board broker 1. Destroying the ref
-/// deregisters the transceiver.
-class DebugBoardBroker1TransceiverRef {
-public:
-    DebugBoardBroker1TransceiverRef();
-    virtual ~DebugBoardBroker1TransceiverRef();
-
-private:
-    ksys::MessageTransceiverBase* mTransceiver;  // 0x08
-};
-KSYS_CHECK_SIZE_NX150(DebugBoardBroker1TransceiverRef, 0x10);
-
-/// Registers the transceiver held by @a transceiver with debug board broker 1 and stores it in
-/// @a ref. Returns whether a transceiver was registered.
-bool registerTransceiverToDebugBoardBroker1(DebugBoardBroker1TransceiverRef& ref,
-                                            const DebugBoardTransceiverRef& transceiver);
 
 // TODO: incomplete. Only the singleton machinery is decompiled so far.
 class DebugBoardMgr : public ksys::IMessageBroker {

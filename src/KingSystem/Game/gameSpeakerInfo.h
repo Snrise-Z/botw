@@ -16,7 +16,7 @@ namespace ksys::game {
 class SpeakerInfo {
 public:
     SpeakerInfo();
-    virtual ~SpeakerInfo();
+    virtual ~SpeakerInfo() {}
 
     /// Updates the cached speaker position from the currently assigned speaker actor.
     void updateActorPosition();

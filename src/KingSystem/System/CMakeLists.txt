@@ -45,8 +45,10 @@ target_sources(uking PRIVATE
     CPUProfiler.h
     CurrentResNameMgr.cpp
     CurrentResNameMgr.h
+    DebugBoardBroker1TransceiverRef.h
     DebugBoardMgr.cpp
     DebugBoardMgr.h
+    DebugBoardTransceiverRef.h
     DebugMessage.h
     DebugMessage.cpp
     GameConfig.cpp

@@ -16,19 +16,11 @@
 #include "KingSystem/Game/gameEventSystem.h"
 #include "KingSystem/System/ControllerEnableMgr.h"
 #include "KingSystem/System/ControllerEnableRequester.h"
+#include "KingSystem/System/DebugBoardTransceiverRef.h"
 
 namespace uking::event {
 
 namespace {
-
-/// The default equipment names that EventMgr compares event parameters against. In the original
-/// binary these are members of a large static configuration object; only the names are modelled.
-struct EventMgrDefaultEquipment {
-    u8 _00[0x148];           // 0x000
-    sead::SafeString bow;    // 0x148
-    sead::SafeString left;   // 0x158
-    sead::SafeString right;  // 0x168
-};
 
 EventMgrDefaultEquipment sDefaultEquipment = {
     {},
@@ -37,17 +29,21 @@ EventMgrDefaultEquipment sDefaultEquipment = {
     sead::SafeString("Weapon_Default_Right"),
 };
 
-}  // namespace
+__attribute__((noinline)) void updateMenuStateAndCameraMode() {
+    uking::ui::Manager::instance()->updateMenuStateAndCameraMode();
+}
 
-SEAD_SINGLETON_DISPOSER_IMPL(EventMgr)
+}  // namespace
 
 // NON_MATCHING: the compiler schedules the singleton disposer store after the vtable setup
 // instead of before it and emits one extra unused slot in the primary vtable; the sequence is
 // otherwise equivalent.
+SEAD_SINGLETON_DISPOSER_IMPL(EventMgr)
+
 EventMgr::EventMgr() : mTransceiver(*this) {}
 
-// NON_MATCHING: the compiler does not inline ksys::game::SpeakerInfo's destructor because its
-// definition is in another translation unit, so it calls it instead of expanding it here.
+// NON_MATCHING: the compiler emits one extra unused slot in the primary vtable; the destructor
+// sequence itself is equivalent.
 EventMgr::~EventMgr() = default;
 
 // NON_MATCHING: the compiler schedules the transceiver store and the debug board registration
@@ -65,17 +61,17 @@ void EventMgr::init(sead::Heap* heap) {
     ksys::game::setEventSystemQueryHandler(gameEventSystemQueryHandler);
 }
 
-// NON_MATCHING: the compiler inlines the ui::Manager singleton load instead of using the
-// outlined thunk that the original uses; the sequence is equivalent.
+// NON_MATCHING: the compiler branches to a local helper for the ui::Manager load instead of the
+// outlined thunk the original uses; the sequence is equivalent.
 void EventMgr::calc() {
     _30 = 0;
     mSpeakerInfo.updateActorPosition();
     applyEventNestingControlState();
-    uking::ui::Manager::instance()->updateMenuStateAndCameraMode();
+    updateMenuStateAndCameraMode();
 }
 
-// NON_MATCHING: the compiler keeps the nesting level in a callee-saved register and skips the
-// redundant bounds clamp, and passes the stored state byte directly instead of branching on it.
+// NON_MATCHING: the compiler keeps the nesting level in a callee-saved register across the
+// requester lookup; the sequence is equivalent.
 void EventMgr::applyEventNestingControlState() {
     if (!mEventNestingControlState)
         return;
@@ -93,8 +89,12 @@ void EventMgr::applyEventNestingControlState() {
         if (auto* requester = uking::ControllerEnableRequester::instance())
             requester->setRequestState(1, true);
     } else {
-        if (auto* requester = uking::ControllerEnableRequester::instance())
-            requester->setRequestState(1, mRequestEnableState[index]);
+        if (auto* requester = uking::ControllerEnableRequester::instance()) {
+            if (mRequestEnableState[index])
+                requester->setRequestState(1, true);
+            else
+                requester->setRequestState(1, false);
+        }
     }
 
     if (auto* mgr = uking::ControllerEnableMgr::instance()) {

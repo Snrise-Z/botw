@@ -7,6 +7,4 @@ SpeakerInfo::SpeakerInfo() {
     mRotation.set(0.0f, 0.0f, 0.0f);
 }
 
-SpeakerInfo::~SpeakerInfo() {}
-
 }  // namespace ksys::game
