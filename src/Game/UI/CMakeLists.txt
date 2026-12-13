@@ -5,6 +5,7 @@ target_sources(uking PRIVATE
   uiFadeProgress.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
+  uiManager.h
   uiMapArea.h
   uiMapMarker.cpp
   uiMapMarker.h

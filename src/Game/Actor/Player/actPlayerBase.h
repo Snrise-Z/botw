@@ -6,6 +6,10 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actPlayerLink.h"
 
+namespace sead {
+class Controller;
+}
+
 namespace ksys::act {
 class ActorLinkConstDataAccess;
 class BaseProcAccessor;
@@ -303,7 +307,12 @@ public:
     u64 mPendingWeaponChangeValueShield __attribute__((packed));  // 0x112c
     u64 mPendingWeaponChangeValueBow __attribute__((packed));     // 0x1134
 
-    u8 _113c[0x72c];  // 0x113c
+    u8 _113c[0x17d0 - 0x113c];  // 0x113c
+
+    /// The controller the player is currently using.
+    sead::Controller* mController;  // 0x17d0
+
+    u8 _17d8[0x1868 - 0x17d8];  // 0x17d8
 
     s32 mMaxLife;     // 0x1868
     f32 mMaxStamina;  // 0x186c
