@@ -36,6 +36,9 @@ public:
 
     bool isInWorld(Object* object) const;
 
+    u32 getElementHeapSize() const { return mElementHeapSize; }
+    void setElementHeapSize(u32 size) { mElementHeapSize = size; }
+
     u8 getLightningStrikeFlag() const { return mLightningStrikeFlag; }
     Object* getLightningStrikeTarget() const { return mLightningStrikeTarget; }
 
@@ -61,6 +64,11 @@ private:
     u8 _199[7];                               // 0x199
     u8 _1a0[0x10];                            // 0x1a0
     Object* mLightningStrikeTarget;           // 0x1b0
+    u8 _1b8[0xd4];                            // 0x1b8
+    u32 mElementHeapSize;                     // 0x28c
 };
+
+/// Processes the elements the world has queued for emission.
+void elementEmitMaybe(World* world);
 
 }  // namespace ksys::chm

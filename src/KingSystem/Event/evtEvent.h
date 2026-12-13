@@ -96,20 +96,32 @@ public:
     virtual ~Event();
 
     enum class Flag : u64 {
-        _1 = 0x1,
-        _2 = 0x2,
+        /// The event's actors have been allocated (set by setupActors()); the event flow owns the
+        /// ActorManager afterwards, so the destructor does not delete it.
+        ActorsAllocated = 0x1,
+        /// The event flow and its resource have been taken over (set by acquireEventFlow()); the
+        /// destructor only deletes the resource while this is unset.
+        EventFlowAcquired = 0x2,
         _4 = 0x4,
-        _8 = 0x8,
-        _100 = 0x100,
+        /// Cleared when the event is (re)initialised.
+        IsPaused = 0x8,
+        /// The event counts towards Manager::incrementAliveEventFlowCount().
+        CountedAsAliveEventFlow = 0x100,
         _2000 = 0x2000,
         _400 = 0x400,
         _80000 = 0x80000,
         _200000 = 0x200000,
-        _1000000 = 0x1000000,
-        _20000000000 = 0x20000000000,
-        _40000000000 = 0x40000000000,
+        /// Set from Event::InitArg::mIsPauseNonDemoMember; tells the event system to
+        /// suspend non-demo actors while this event runs.
+        PauseNonDemoMembers = 0x1000000,
+        /// Set once the event metadata and resources have been initialised.
+        IsInitialized = 0x20000000000,
+        /// The event is the active event (initEventAndReport() was called with
+        /// update_active_event).
+        IsActiveEvent = 0x40000000000,
         _80000000000 = 0x80000000000,
-        _400000000000 = 0x400000000000,
+        /// The event activates awareness tracking while it runs.
+        ActivatesAwareness = 0x400000000000,
     };
 
     bool hasFlag(Flag flag) const { return mFlags.isOn(flag); }
@@ -167,7 +179,7 @@ private:
     EventResource* mResource = nullptr;                                // 0x108
     ActorManager* mActorManager = nullptr;                             // 0x110
     Context* mContext = nullptr;                                       // 0x118
-    void* _120 = nullptr;                                              // 0x120
+    u8* mMetaDataPackBuffer = nullptr;                                 // 0x120
     u8 mMetaDataPackStorage[0x18];                                     // 0x128
     u32 mMetaEntriesNum = 0;                                           // 0x140
     u32 mMetaEntriesCapacity = 0;                                      // 0x144

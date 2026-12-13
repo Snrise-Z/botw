@@ -117,8 +117,8 @@ bool SaveMgr::loadSaveFile(u32 file_idx) {
     res::LoadRequest request;
     request.mRequester = "ukingSaveMgr";
     request.mPath = full_path;
-    request._22 = true;
-    request._26 = false;
+    request.mIsOnDemandLoad = true;
+    request.mDeferUnload = false;
     request.mAocFileDevice = nullptr;
 
     return mHandle2.load(full_path, &request, nullptr) != nullptr;
@@ -131,7 +131,7 @@ bool SaveMgr::loadSaveFile(u32 file_idx) {
 void SaveMgr::loadSavedataformat(const sead::SafeString& path, sead::Heap* heap) {
     res::LoadRequest request;
     request.mRequester = "SaveMgr";
-    request._26 = false;
+    request.mDeferUnload = false;
 
     auto* archive = sead::DynamicCast<res::Archive>(mHandle.load(path, &request, nullptr));
     if (!archive)
@@ -158,7 +158,7 @@ void SaveMgr::loadSavedataformat(const sead::SafeString& path, sead::Heap* heap)
         res::LoadRequest file_request;
         file_request.mRequester = "SaveMgr";
         file_request._24 = true;
-        file_request._26 = false;
+        file_request.mDeferUnload = false;
         file_request.mAocFileDevice = &mArchiveFileDevice;
 
         res::GameSaveData* resource = sead::DynamicCast<res::GameSaveData>(

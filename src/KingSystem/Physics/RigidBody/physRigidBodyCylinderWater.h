@@ -35,7 +35,9 @@ protected:
 
 private:
     CylinderWaterShape* mShape{};
-    float _d8 = 1.0;
+    /// Only initialised by the constructor; no decompiled function reads it.
+    float mVolumeScale = 1.0;
 };
+KSYS_CHECK_SIZE_NX150(CylinderWaterRigidBody, 0xE0);
 
 }  // namespace ksys::phys
