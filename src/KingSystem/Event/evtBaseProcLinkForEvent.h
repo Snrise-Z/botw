@@ -20,7 +20,7 @@ public:
     BaseProcLinkForEvent();
     BaseProcLinkForEvent(const Metadata& metadata, act::Actor* actor);
     BaseProcLinkForEvent(const Manager::CallArg& arg);
-    virtual ~BaseProcLinkForEvent();
+    virtual ~BaseProcLinkForEvent() = default;
 
     void init(const Manager::CallArg& arg);
     void assign(const BaseProcLinkForEvent& other);
@@ -28,7 +28,7 @@ public:
 
     void reset();
 
-private:
+protected:
     bool mIsValid;               // 0x08
     act::BaseProcLink mLink;     // 0x10
     Metadata mMetadata;          // 0x20
