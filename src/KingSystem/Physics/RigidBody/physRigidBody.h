@@ -212,6 +212,10 @@ public:
     ContactPointInfo* getContactPointInfo() const { return mContactPointInfo; }
     void setContactPointInfo(ContactPointInfo* info);
 
+    bool getContactPoint(sead::Vector3f* pos_a, sead::Vector3f* pos_b,
+                         sead::Vector3f* separating_normal, void* material_mask_a,
+                         void* material_mask_b, RigidBody** other_body) const;
+
     void freeze(ShouldFreeze should_freeze, PreserveVelocities preserve_velocities,
                 PreserveMaxImpulse preserve_max_impulse);
     void setFixedAndPreserveImpulse(Fixed fixed, MarkLinearVelAsDirty mark_linear_vel_as_dirty);

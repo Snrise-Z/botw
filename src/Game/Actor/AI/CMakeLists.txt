@@ -2443,6 +2443,8 @@ target_sources(uking PRIVATE
   behaviorCreateEaselBase.h
   behaviorDisableContactLayer.cpp
   behaviorDisableContactLayer.h
+  behaviorGiantDownReaction.cpp
+  behaviorGiantDownReaction.h
   behaviorNeckRotateToPlayerAndNPC.cpp
   behaviorNeckRotateToPlayerAndNPC.h
   behaviorOnChangeXLinkCreate.h

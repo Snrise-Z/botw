@@ -50,6 +50,7 @@ target_sources(uking PRIVATE
   actActorUtil.h
   actDragon.cpp
   actDragon.h
+  actDynamicActor.h
   actEnemy.h
   actLastBossMgr.cpp
   actLastBossMgr.h
@@ -64,6 +65,7 @@ target_sources(uking PRIVATE
   actPlayerTrashCreateMgr.h
   actPriestBossMetaAIUnit.cpp
   actPriestBossMetaAIUnit.h
+  actRagdollHelper.h
   actWeapon.cpp
   actWeapon.h
 )
