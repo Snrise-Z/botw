@@ -6,6 +6,14 @@ namespace uking::action {
 
 CameraEventMovePos::CameraEventMovePos(const InitArg& arg) : CameraEventMovePosBase(arg) {}
 
+f32 CameraEventMovePos::getPatternFovy(const Pattern& pattern) const {
+    return *pattern.mFovy_s;
+}
+
+bool CameraEventMovePos::isAccept1FrameDelay() const {
+    return *mAccept1FrameDelay_s;
+}
+
 // NON_MATCHING: instruction scheduling / stack frame only. The original keeps the address of
 // every pattern-based parameter live across the whole string building block and spills several
 // of them, while this build recomputes each address right before its call site.
@@ -35,28 +43,28 @@ void CameraEventMovePos::loadEventParamsImpl_() {
     sead::FixedSafeString<32> name;
     name = pattern;
     name.append("AtX");
-    getStaticParam(&mAtX_s, name);
+    getStaticParam(&mPattern.mAtX_s, name);
     name = pattern;
     name.append("AtY");
-    getStaticParam(&mAtY_s, name);
+    getStaticParam(&mPattern.mAtY_s, name);
     name = pattern;
     name.append("AtZ");
-    getStaticParam(&mAtZ_s, name);
+    getStaticParam(&mPattern.mAtZ_s, name);
     name = pattern;
     name.append("PosX");
-    getStaticParam(&mPosX_s, name);
+    getStaticParam(&mPattern.mPosX_s, name);
     name = pattern;
     name.append("PosY");
-    getStaticParam(&mPosY_s, name);
+    getStaticParam(&mPattern.mPosY_s, name);
     name = pattern;
     name.append("PosZ");
-    getStaticParam(&mPosZ_s, name);
+    getStaticParam(&mPattern.mPosZ_s, name);
     name = pattern;
     name.append("Fovy");
-    getStaticParam(&mFovy_s, name);
+    getStaticParam(&mPattern.mFovy_s, name);
     name = pattern;
     name.append("Use");
-    getStaticParam(&mUse_s, name);
+    getStaticParam(&mPattern.mUse_s, name);
 }
 
 }  // namespace uking::action

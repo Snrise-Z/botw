@@ -1313,6 +1313,8 @@ target_sources(uking PRIVATE
   aiMessageReceiverAwarenessNoticeMaybe.h
   aiMessageReceiverBallOperateMaybe.h
   aiMessageReceiverBroadCast.h
+  aiMessageReceiverCallCancelMaybe.h
+  aiMessageReceiverDetonateBomb.h
   aiMessageReceiverHorseRideMoveToFail.h
   aiMessageReceiverHorseRideMoveToFinish.h
   aiMessageReceiverHorseRideTurnFail.h
@@ -2446,18 +2448,24 @@ target_sources(uking PRIVATE
   behaviorAcceptLSwordDamageDCCallback.h
   behaviorActorFlagSetterAttensionNotice.h
   behaviorAddRigidBodyToWorld.h
+  behaviorAirWallCollisionSpecify.h
   behaviorAirWallMaterialSpecify.h
+  behaviorAnimalAttack.h
   behaviorAnimalCounterFlagOn.h
   behaviorAnimalNeckRotate.h
   behaviorAnimalUnitIgnoreStickXLimit.h
   behaviorAssassinBossBgmControl.h
   behaviorAssassinBossBgmOnDelete.h
   behaviorAssassinBossBgmRegist.h
+  behaviorAssassinBossBgmStop.h
   behaviorAwarenessDarkAreaIgnore.h
   behaviorAwarenessScale.h
   behaviorAwarenessScaleByASEvent.h
+  behaviorAwnHearingParamChange.h
+  behaviorBalloonBehavior.h
   behaviorBattleTensionUp.h
   behaviorBeastGanonBgmCtrl.h
+  behaviorBeastGanonBgmStop.h
   behaviorBeastGanonLastBlowOffMes.cpp
   behaviorBeastGanonLastBlowOffMes.h
   behaviorBeastGanonWPPrincessShout.h
@@ -2467,6 +2475,7 @@ target_sources(uking PRIVATE
   behaviorCameraIndoorFlag.h
   behaviorCameraNotify2Sound.h
   behaviorCameraTalkFlag.h
+  behaviorCancelMessageSendToParts.h
   behaviorCanRideAnimalTerror.h
   behaviorCastleBarrierCollisionSpecify.h
   behaviorChangeCharacterStandingOnFlag.h
@@ -2495,22 +2504,30 @@ target_sources(uking PRIVATE
   behaviorElevatorBaseEmitPassingSe.h
   behaviorEmitCreateDeleteEffect.h
   behaviorEmitGanonHalfLifeDamageSe.h
+  behaviorEmitHalfLifeDamageSe.h
   behaviorEmitInterest.h
   behaviorEnemyFrontNeckRotate.h
+  behaviorEnemyGanonBgmStop.h
   behaviorEnemyKeepAnimeDriven.h
   behaviorEnemyNeckRotate.h
+  behaviorEnemyNeckRotateToOffsetAng.h
+  behaviorEnemyNoticeMasqueradeFlagSetter.h
   behaviorEyeBlink.h
   behaviorFadeLeaf.cpp
   behaviorFadeLeaf.h
+  behaviorFootstepChanger.h
   behaviorFootstepReactionChanger.h
   behaviorFootstepSilencer.h
   behaviorForceConfront.h
   behaviorForceDispLifeGage.h
+  behaviorForceFallCliffEdgeChanger.h
   behaviorForceFixed.h
   behaviorForceSealSilentKill.h
   behaviorGanonBeastFirstMessage.h
+  behaviorGelDisableEyeControl.h
   behaviorGiantDownReaction.cpp
   behaviorGiantDownReaction.h
+  behaviorGiantEyeBlink.h
   behaviorGiantGuardWeakPoint.h
   behaviorGiantWeaponGrabAS.h
   behaviorGreatGoddesStatueLightEffect.h
@@ -2521,7 +2538,9 @@ target_sources(uking PRIVATE
   behaviorGuardToTargetBarrier.h
   behaviorHideLifeGage.h
   behaviorHitIceBlockBreak.h
+  behaviorHorseAttackBehavior.h
   behaviorHorseNoise.h
+  behaviorHorseSetCollarBehavior.h
   behaviorHorseSlipBehavior.h
   behaviorHorseSwitchAttRideBehavior.h
   behaviorHorseTerrorBehavior.h
@@ -2531,15 +2550,22 @@ target_sources(uking PRIVATE
   behaviorInvincible.h
   behaviorInWaterNoise.h
   behaviorLookAtOwnedHorse.h
+  behaviorLowCeilingController.h
   behaviorLynelBodyFitToGroundNormal.h
   behaviorLynelGearAttackCollision.h
+  behaviorLynelStandBody.h
+  behaviorMessageSenderMagneFollowRatio.h
+  behaviorNavMeshNonAvoidPlayer.h
   behaviorNeckBattleMode.h
   behaviorNeckParamChange.h
+  behaviorNeckRotateToPlayer.h
   behaviorNeckRotateToPlayerAndNPC.cpp
   behaviorNeckRotateToPlayerAndNPC.h
   behaviorNoSensorBombLandNoise.h
   behaviorNoSensorHoldNoise.h
   behaviorNoSensorWaterInNoise.h
+  behaviorNpcClerkCheck.h
+  behaviorNPCTerrorNeckControl.h
   behaviorOctarockConstraint.h
   behaviorOctarockHideForm.h
   behaviorOctarockHideHPGage.h
@@ -2556,10 +2582,12 @@ target_sources(uking PRIVATE
   behaviorOnStateXLinkCreate.cpp
   behaviorOnStateXLinkCreate.h
   behaviorOnTrgGuardOffTargetXLinkCreate.h
+  behaviorPartsMagneFollowRatioChanger.cpp
   behaviorPartsMagneFollowRatioChanger.h
   behaviorPlayASWithBurnState.h
   behaviorPlayerEmitInterest.h
   behaviorPlayerHoldNoise.h
+  behaviorPlayerLandNoise.h
   behaviorPlayerMoveNoise.h
   behaviorPlayerParasailAltitude.cpp
   behaviorPlayerParasailAltitude.h
@@ -2570,10 +2598,14 @@ target_sources(uking PRIVATE
   behaviorRagdollSmallDamageIdxChanger.h
   behaviorReduceUpwardVelocity.h
   behaviorRemoveNavMeshObj.h
+  behaviorRequestEventResident.h
   behaviorRumbleController.h
   behaviorSandwormBgmControl.h
+  behaviorSandwormTeraPach.h
   behaviorSandwormTeraShapeChanger.h
+  behaviorSandwormTeraUpdateTypeSetter.h
   behaviorSealNoPlayerNotice.h
+  behaviorSealNoticePlayerSound.h
   behaviorSendControlFireMessage.cpp
   behaviorSendControlFireMessage.h
   behaviorSetAcceptOnlyBombDCCallback.h
@@ -2583,11 +2615,15 @@ target_sources(uking PRIVATE
   behaviorSetAttension.h
   behaviorSetAttensionASEvent.h
   behaviorSetBasicThrownEnemyDCCallback.h
+  behaviorSetBattleNodeBasisSelfPosBattle.h
+  behaviorSetBoneControlNoSlow.h
   behaviorSetChemicalOffensive.h
   behaviorSetCollisionImpulseScale.h
   behaviorSetDefenselessDCCallback.h
+  behaviorSetDefenselessInAirDCCallback.h
   behaviorSetEnableResetToInitialState.h
   behaviorSetEnemyChemicalPower.h
+  behaviorSetFixedNoActionDCCallBack.h
   behaviorSetForceSmallRagdoll.h
   behaviorSetGuardJustDamageCallback.h
   behaviorSetIgnoreDrownDCCallBack.h
@@ -2598,11 +2634,14 @@ target_sources(uking PRIVATE
   behaviorSetIgnoreSmallHitDCCallBack.h
   behaviorSetInfRotSpeedToSpineController.h
   behaviorSetIsAffectWeak.h
+  behaviorSetIsCalcSkipProhibited.h
   behaviorSetJustAvoidHit1DamageDCCB.h
   behaviorSetLocalBoneOffset.h
   behaviorSetLocalBoneOffsetRandom.cpp
   behaviorSetLocalBoneOffsetRandom.h
   behaviorSetMotionType.h
+  behaviorSetNoReactionDCCallBack.h
+  behaviorSetNoWeakHitReactionDCCallBack.h
   behaviorSetPlayerLargeAttackDeathDCCB.h
   behaviorSetPopPoolDamageAttrDCCallback.h
   behaviorSetRagdollBodyForceKeyframed.h
@@ -2613,13 +2652,18 @@ target_sources(uking PRIVATE
   behaviorSetTransBoneForAnimeDriven.h
   behaviorSetWindForceScale.h
   behaviorSetXLinkProperty.h
+  behaviorShortRangeBattleAlignment.h
   behaviorShowMessage3D.h
   behaviorShowRandomMessage3D.h
   behaviorSignalControl.h
+  behaviorSimpleAtvUnitDlgStop.h
+  behaviorSimpleAtvUnitOpDlgRestWpTimeR3.h
   behaviorSimpleAtvUnitOpenDlgBase.h
   behaviorSimpleAtvUnitOpenDlgRnd3.h
   behaviorSimpleAtvUnitOpenSimpleDialog.h
   behaviorSiteBossSetFlinchFlag.h
+  behaviorSoundStateLoad.h
+  behaviorSpeedEmitInterest.h
   behaviorSpeedTerror.h
   behaviorStopUpdateAwarenessBasePos.h
   behaviorSubAS.h
@@ -2627,6 +2671,7 @@ target_sources(uking PRIVATE
   behaviorSwarmPatternCross.h
   behaviorSwarmPatternDisc.h
   behaviorSwarmPatternDoubleRing.h
+  behaviorSwarmPatternHoldHomePos.h
   behaviorSwarmPatternMovingSphere.h
   behaviorSyncASFrameToAnimalUnit.h
   behaviorSyncBodyASAndAnimalUnitAS.h
@@ -2634,6 +2679,7 @@ target_sources(uking PRIVATE
   behaviorTargetFindSpreadToTag.h
   behaviorTerrorBehavior.h
   behaviorTriggerNoise.h
+  behaviorUnderSelectedReactionNoAction.h
   behaviorViewLastAttackerPos.h
   behaviorWeaponChemicalReset.h
   behaviorXLinkCreateForSandworm.cpp

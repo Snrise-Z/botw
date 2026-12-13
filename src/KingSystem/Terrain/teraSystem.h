@@ -3,12 +3,20 @@
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
 #include <container/seadOffsetList.h>
+#include <container/seadTList.h>
 #include <container/seadTreeMap.h>
 #include <heap/seadExpHeap.h>
 #include <heap/seadHeap.h>
 #include <nn/gfx/gfx_ResUserData.h>
 #include <prim/seadSafeString.h>
+#include <thread/seadCriticalSection.h>
+#include "KingSystem/Terrain/teraHeldResource.h"
+#include "KingSystem/Terrain/teraHeldUnit.h"
+#include "KingSystem/Terrain/teraImageResource.h"
+#include "KingSystem/Terrain/teraImageResourceHandle.h"
+#include "KingSystem/Terrain/teraImageResourceRequest.h"
 #include "KingSystem/Terrain/teraNodeGroup.h"
+#include "KingSystem/Terrain/teraResourceHolder.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -47,11 +55,51 @@ private:
     sead::OffsetList<Scene> mScenes;  // 0x168
 };
 
+class ImageResourceMgr;
+
+// Not decompiled yet.
+bool checkImageResourceHandle(const ImageResourceHandle* handle, void* const* table,
+                              ResourceHolder* holder, u16 id);
+void* findImageResourceHandle(ResourceHolder* holder, void* key);
+void cleanupImageResourceHandle(void* handle, ImageResource* res);
+
 class ImageResourceMgr {
-    void procUnloadResidualRequest();
+public:
+    s32 procUnloadResidualRequest();
+
+private:
+    // Not decompiled yet.
+    s32 processRequest_(ImageResourceRequest* req, bool flag);
+    void updateQueue_();
+    void releaseResource_(ImageResource* res);
+    s32 processRequestState_(ImageResourceRequest* req);
+    s32 processRequestState2_(ImageResourceRequest* req);
+
+    bool isVersionCurrent_(const ImageResourceRequest* req) const;
+
+    u8 _0[0x28];                       // 0x000
+    sead::CriticalSection mLock;       // 0x028
+    sead::CriticalSection mListLock;   // 0x068
+    sead::FixedSafeString<256> mName;  // 0x0a8
+
+    sead::OffsetList<ImageResource> mResourcePoolA[256];           // 0x1c0
+    sead::OffsetList<ImageResource> mResourcePoolB[256];           // 0x19c0
+    sead::OffsetList<ImageResource> mResourceRequests;             // 0x31c0
+    u8 _31d8[0x10];                                                // 0x31d8
+    sead::OffsetList<ImageResourceRequest> mResidualRequests;      // 0x31e8
+    sead::OffsetList<ImageResourceRequest> mPendingRequests;       // 0x3200
+    sead::OffsetList<ImageResourceRequest> mPendingByIndex[256];   // 0x3218
+    sead::OffsetList<ImageResourceRequest> mDeferredRequests;      // 0x4a18
+    sead::OffsetList<ImageResourceRequest> mDeferredByIndex[256];  // 0x4a30
+
+    u8 _6230[0x62d8 - 0x6230];  // 0x6230
+    void* mResourceMgrs[8];     // 0x62d8
+    u8 _6318[0x6470 - 0x6318];  // 0x6318
+    u16 mRequestId;             // 0x6470
+    u8 mRetryCount;             // 0x6472
+    u8 mFlags;                  // 0x6473
 };
 
-class ResourceHolder;
 class Scene {
     void exportFileBinary();
 
