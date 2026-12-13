@@ -16,7 +16,7 @@ public:
     explicit MessageSenderEnemyNotice(ksys::act::Actor& actor)
         : MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
 
-    ~MessageSenderEnemyNotice() override = default;
+    ~MessageSenderEnemyNotice() override;
 
     void* getUserData() override { return &mTargetLink; }
 
