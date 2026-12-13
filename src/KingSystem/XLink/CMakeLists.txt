@@ -13,5 +13,8 @@ target_sources(uking PRIVATE
   xlinkInfoData.h
   xlinkPropertyTable.cpp
   xlinkPropertyTable.h
+  xlinkSearchAndEmit.cpp
   xlinkSearchAndEmit.h
+  xlinkUtil.cpp
+  xlinkUtil.h
 )
