@@ -3,7 +3,6 @@
 #include <basis/seadTypes.h>
 #include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
-#include "KingSystem/Event/evtManager.h"
 #include "KingSystem/Event/evtMetadata.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -13,16 +12,28 @@ class Actor;
 
 namespace ksys::evt {
 
+/// Arguments used to set up an event's BaseProcLinkForEvent.
+struct CallArg {
+    sead::Matrix34f mTransform;  // 0x00
+    u8 _30 = 0;                  // 0x30
+    u8 _31 = 0;                  // 0x31
+    u8 _32 = 0;                  // 0x32
+    u8 _33 = 0;                  // 0x33
+    const Metadata* mMetadata;   // 0x38
+    void* _40;                   // 0x40
+    act::Actor* mActor;          // 0x48
+};
+
 /// Holds the BaseProc link that belongs to an event, along with a snapshot of the event's
 /// metadata so that the link can be restored at a later point in time.
 class BaseProcLinkForEvent {
 public:
     BaseProcLinkForEvent();
     BaseProcLinkForEvent(const Metadata& metadata, act::Actor* actor);
-    BaseProcLinkForEvent(const Manager::CallArg& arg);
+    BaseProcLinkForEvent(const CallArg& arg);
     virtual ~BaseProcLinkForEvent() = default;
 
-    void init(const Manager::CallArg& arg);
+    void init(const CallArg& arg);
     void assign(const BaseProcLinkForEvent& other);
     act::Actor* acquireActor() const;
 
