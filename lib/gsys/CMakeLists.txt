@@ -46,6 +46,7 @@ add_library(gsys OBJECT
   include/nn/g3d/ResSkeletalAnimData.h
 
   src/gsys/gsysApplicationPackageInfo.cpp
+  src/gsys/gsysEffectModelDrawUnit.cpp
   src/gsys/gsysMemBuffer.cpp
   src/gsys/gsysModelAccessKey.cpp
   src/gsys/gsysModelAutoAnimation.cpp

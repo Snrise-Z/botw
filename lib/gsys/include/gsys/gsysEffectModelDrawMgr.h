@@ -12,6 +12,8 @@ class Heap;
 
 namespace gsys {
 
+class ModelDrawObj;
+
 /// Manages the effect models of a model scene.
 class EffectModelDrawMgr {
 public:
@@ -27,12 +29,15 @@ public:
     sead::Buffer<EffectModelDrawUnit>& getUnits() { return mUnits; }
 
 private:
-    u32 mNumUnits;                             // 0x00
-    u32 mNumDrawObjs;                          // 0x04
-    u16 mFlags;                                // 0x08
+    friend class EffectModelDrawUnit;
+
+    s32 mNumUnits;                             // 0x00
+    s32 mNumDrawObjs;                          // 0x04
+    s16 mDrawObjIndex;                         // 0x08
     u8 _0a[0x10 - 0x0a];                       // 0x0a
     sead::Buffer<EffectModelDrawUnit> mUnits;  // 0x10
-    u8 _20[0x68 - 0x20];                       // 0x20
+    ModelDrawObj* mDrawObjs;                   // 0x20
+    sead::CriticalSection mListMutex;          // 0x28
     sead::CriticalSection mMutex;              // 0x68
 };
 
