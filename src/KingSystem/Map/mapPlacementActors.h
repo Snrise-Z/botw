@@ -158,9 +158,11 @@ public:
     u8 _dc[0x14];                                                // 0xdc
     PlacementActor* mX_f0 = nullptr;                             // 0xf0
     ksys::eft::EffectModelData* mEffectModel = nullptr;          // 0xf8
-    u8 _100[0x40];                                               // 0x100
-    void* mX_140 = nullptr;                                      // 0x140
-    sead::FixedSafeString<64> mActorName;                        // 0x148
+    /* 0x100 */ u8 _100[0xc];
+    /* 0x10c */ f32 _10c;
+    /* 0x110 */ u8 _110[0x30];
+    void* mX_140 = nullptr;                // 0x140
+    sead::FixedSafeString<64> mActorName;  // 0x148
 };
 KSYS_CHECK_SIZE_NX150(ActorData, 0x1A0);
 
