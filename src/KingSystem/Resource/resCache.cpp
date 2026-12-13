@@ -146,7 +146,7 @@ void Cache::eraseUnit(ResourceUnit* unit) {
 }
 
 void Cache::removeUnitAndClearCache_(ResourceUnit* unit) {
-    unit->mStatusFlags.reset(ResourceUnit::StatusFlag::_20000);
+    unit->mStatusFlags.reset(ResourceUnit::StatusFlag::DeferredUnload);
     if (unit->isStatusFlag8000Set()) {
         ResourceMgrTask::instance()->deregisterUnit(unit);
         ResourceMgrTask::instance()->requestClearCache(&unit);

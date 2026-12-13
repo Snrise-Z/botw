@@ -36,7 +36,7 @@ void LayoutResourceMgr::init(sead::Heap* heap) {
 }
 
 u8* LayoutResourceMgr::loadMsgPack(u32* size) {
-    mMsgPackHandle->resetUnitFlag20000IfSuccess();
+    mMsgPackHandle->resetUnitDeferredUnloadIfSuccess();
     mMsgPackHandle->unload();
 
     res::LoadRequest req;
@@ -59,7 +59,7 @@ u8* LayoutResourceMgr::loadMsgPack(u32* size) {
 }
 
 void LayoutResourceMgr::loadLangFont(sead::Heap* heap) {
-    mLangFontHandle->resetUnitFlag20000IfSuccess();
+    mLangFontHandle->resetUnitDeferredUnloadIfSuccess();
     mLangFontHandle->unload();
     mLangFontResource = nullptr;
 

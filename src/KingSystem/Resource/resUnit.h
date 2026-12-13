@@ -54,12 +54,12 @@ public:
     struct InitArg {
         InitArg() = default;
         InitArg(bool set_flag_1, bool set_flag_2, bool set_flag_4, bool defer_unload,
-                bool load_req_field_28, Handle* handle, Cache* cache, void* _18, sead::Heap* heap,
-                const LoadRequest* load_req, OverlayArena* arena, u32 alloc_size,
+                bool load_req_field_28, Handle* handle, Cache* cache, void* userdata,
+                sead::Heap* heap, const LoadRequest* load_req, OverlayArena* arena, u32 alloc_size,
                 sead::SafeString path)
             : set_flag_1(set_flag_1), set_flag_2(set_flag_2), set_flag_4(set_flag_4),
               defer_unload(defer_unload), load_req_field_28(load_req_field_28), handle(handle),
-              cache(cache), _18(_18), heap(heap), load_req(load_req), arena(arena),
+              cache(cache), mUserData(userdata), heap(heap), load_req(load_req), arena(arena),
               alloc_size(alloc_size), path(path) {}
 
         bool set_flag_1 = false;
@@ -69,7 +69,8 @@ public:
         bool load_req_field_28 = false;
         Handle* handle = nullptr;
         Cache* cache = nullptr;
-        void* _18 = nullptr;
+        /// Unused by the decompiled loader; kept for the caller's context pointer.
+        void* mUserData = nullptr;
         sead::Heap* heap = nullptr;
         const LoadRequest* load_req = nullptr;
         OverlayArena* arena = nullptr;
@@ -186,7 +187,8 @@ private:
         LoadFailed = 0x4000,
         NeedToIncrementRefCount = 0x8000,
         _10000 = 0x10000,
-        _20000 = 0x20000,
+        /// The unit's unload is deferred until its loading tasks have finished.
+        DeferredUnload = 0x20000,
         _40000 = 0x40000,
         _80000 = 0x80000,
     };
