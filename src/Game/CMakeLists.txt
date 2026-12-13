@@ -8,10 +8,12 @@ add_subdirectory(Save)
 add_subdirectory(Scene)
 add_subdirectory(Sound)
 add_subdirectory(UI)
+add_subdirectory(Event)
 
 target_sources(uking PRIVATE
   EnemyHideMgr.cpp
   EnemyHideMgr.h
+  EventMgr.h
   EventMgrMiniGame.h
   gameItemUtils.cpp
   gameItemUtils.h

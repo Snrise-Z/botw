@@ -3,6 +3,11 @@
 #include <heap/seadDisposer.h>
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class Controller;
+class Heap;
+}  // namespace sead
+
 namespace uking {
 
 // TODO: incomplete. Only the singleton machinery is decompiled so far.
@@ -15,6 +20,8 @@ public:
     virtual ~MaskController();
 
     void calc();
+    void init(sead::Heap* heap);
+    sead::Controller* getController(s32 index);
 
 private:
     // 0x28: the rest of the class layout has not been decompiled yet.

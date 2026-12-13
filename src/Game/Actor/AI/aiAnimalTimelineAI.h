@@ -13,12 +13,18 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+    void addTimelineParams(const sead::SafeString& name,
+                           ksys::act::ai::InlineParamPack* params) const override;
 
 protected:
     // aitree_variable at offset 0x40
     sead::SafeString* mDomesticAnimalRailName_a{};
+    // FixedSafeString<32> at offset 0x48
+    mutable sead::FixedSafeString<32> mRailName{};
 };
+KSYS_CHECK_SIZE_NX150(AnimalTimelineAI, 0x80);
 
 }  // namespace uking::ai

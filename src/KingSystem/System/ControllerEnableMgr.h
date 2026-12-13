@@ -5,6 +5,10 @@
 
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class Heap;
+}
+
 namespace uking {
 
 // TODO: incomplete.
@@ -16,6 +20,8 @@ public:
     virtual ~ControllerEnableMgr();
 
     void calc();
+
+    void init(sead::Heap* heap);
 
     bool isEnabled(s32 index);
 

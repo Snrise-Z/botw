@@ -4,6 +4,11 @@
 #include "KingSystem/Utils/Thread/MessageBroker.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class GameFramework;
+class Heap;
+}  // namespace sead
+
 namespace uking {
 
 // TODO: incomplete. Only the singleton machinery is decompiled so far.
@@ -16,6 +21,13 @@ class DebugBoardMgr : public ksys::IMessageBroker {
     virtual ~DebugBoardMgr();
 
 public:
+    struct InitArg {
+        sead::Heap* heap;                          // 0x00
+        sead::GameFramework* framework = nullptr;  // 0x08
+    };
+
+    void init(const InitArg& arg);
+
     // Declared so the class is concrete; both are still undecompiled.
     void setId(const SetIdArg& arg) override;
     ksys::IMessageBrokerRegister* getRegister() override;

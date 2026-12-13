@@ -46,6 +46,7 @@ public:
     SaveSystem();
     virtual ~SaveSystem();
 
+    void init();
     void calc();
 
     void requestReload();

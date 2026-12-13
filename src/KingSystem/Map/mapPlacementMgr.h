@@ -18,6 +18,7 @@ class InstParamPack;
 namespace ksys::map {
 
 class Object;
+class PlacementMapMgr;
 class PlacementTree;
 class PlacementActors;
 
@@ -118,9 +119,10 @@ public:
 
     void* mVillagerManager;
 
-    u32 mNumStaticObjs;
-    u32 mActorDataMapSize;
-    u8 TEMP2[0x70];
+    PlacementMapMgr* mPlacementMapMgr;  // 0x200
+    u8 _208[0x24];                      // 0x208
+    s32 mNumStaticObjs;                 // 0x22c
+    u8 _230[0x48];                      // 0x230
 
     u32 _278;
     sead::Vector3f _27c;
@@ -166,6 +168,7 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(PlacementMgr, 0x818);
 static_assert(offsetof(PlacementMgr, mThreadStarted) == 0x688);
+static_assert(offsetof(PlacementMgr, mPlacementMapMgr) == 0x200);
 
 /// Returns the traverse distance (scaled by `scale`) that is configured for the actor with the
 /// specified name, or 0 if the actor is not known.

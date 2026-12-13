@@ -1316,6 +1316,7 @@ target_sources(uking PRIVATE
   aiMessageReceiverHorseRideTurnFail.h
   aiMessageReceiverHorseRideTurnFinish.h
   aiMessageReceiverPullOutTreeReady.h
+  aiMessageSenderFortressChatEnd.h
   aiMessageSenderPullOutTreeRequest.h
   aiMetalObjectBuried.cpp
   aiMetalObjectBuried.h
@@ -2439,21 +2440,112 @@ target_sources(uking PRIVATE
   aiZoraHeroSoulGiftRoot.h
   aiZoraHeroWarp2Player.cpp
   aiZoraHeroWarp2Player.h
+  behaviorAcceptLSwordDamageDCCallback.h
+  behaviorActorFlagSetterAttensionNotice.h
+  behaviorAirWallMaterialSpecify.h
+  behaviorAnimalCounterFlagOn.h
+  behaviorAssassinBossBgmControl.h
+  behaviorAwarenessScale.h
+  behaviorBattleTensionUp.h
+  behaviorBossBgm.h
+  behaviorBossBgmDamaged.h
+  behaviorCameraTalkFlag.h
+  behaviorChangeEnableNearTrigger.h
+  behaviorChangeEnemyNoticeUIState.h
+  behaviorCharacterControllerFormChange.h
   behaviorCreateEaselBase.cpp
   behaviorCreateEaselBase.h
+  behaviorCutGrass.h
+  behaviorDieEye.h
   behaviorDisableContactLayer.cpp
   behaviorDisableContactLayer.h
+  behaviorDisableForbidJob.h
+  behaviorDisableGiantArmorWeakPoint.h
+  behaviorEmitCreateDeleteEffect.h
+  behaviorEmitGanonHalfLifeDamageSe.h
+  behaviorEmitInterest.h
+  behaviorEnemyFrontNeckRotate.h
+  behaviorEyeBlink.h
+  behaviorFadeLeaf.h
+  behaviorFootstepSilencer.h
+  behaviorForceConfront.h
+  behaviorForceSealSilentKill.h
+  behaviorGuardTgtControl.h
+  behaviorHideLifeGage.h
+  behaviorHorseSwitchAttRideBehavior.h
+  behaviorInvalidateCondition.h
+  behaviorLynelGearAttackCollision.h
   behaviorNeckRotateToPlayerAndNPC.cpp
   behaviorNeckRotateToPlayerAndNPC.h
+  behaviorNoSensorBombLandNoise.h
+  behaviorNoSensorHoldNoise.h
+  behaviorNoSensorWaterInNoise.h
+  behaviorOctarockConstraint.h
+  behaviorOctarockHideForm.h
+  behaviorOffSmallRagdollReaction.h
   behaviorOnChangeXLinkCreate.h
   behaviorOnChangeXLinkCreateAtTarget.cpp
   behaviorOnChangeXLinkCreateAtTarget.h
+  behaviorOnChangeXLinkCreateForLocator.cpp
+  behaviorOnChangeXLinkCreateForLocator.h
   behaviorOnStateXLinkCreate.cpp
   behaviorOnStateXLinkCreate.h
+  behaviorOnTrgGuardOffTargetXLinkCreate.h
+  behaviorPartsMagneFollowRatioChanger.h
+  behaviorPlayASWithBurnState.h
+  behaviorPlayerHoldNoise.h
+  behaviorPlayerMoveNoise.h
   behaviorPlayerParasailAltitude.cpp
   behaviorPlayerParasailAltitude.h
+  behaviorPlayerSlipXLinkEventBehavior.h
+  behaviorPlayerTriggerNoise.h
+  behaviorPosControl.h
+  behaviorRagdollSmallDamageIdxChanger.h
+  behaviorReduceUpwardVelocity.h
+  behaviorRemoveNavMeshObj.h
+  behaviorRumbleController.h
+  behaviorSandwormTeraShapeChanger.h
   behaviorSendControlFireMessage.cpp
   behaviorSendControlFireMessage.h
+  behaviorSetAcceptOnlyBombDCCallback.h
+  behaviorSetAllOneDamageDCCallback.h
+  behaviorSetAnimalSupportNormalCalc.h
+  behaviorSetAttension.h
+  behaviorSetAttensionASEvent.h
+  behaviorSetBasicThrownEnemyDCCallback.h
+  behaviorSetCollisionImpulseScale.h
+  behaviorSetDefenselessDCCallback.h
+  behaviorSetEnableResetToInitialState.h
+  behaviorSetForceSmallRagdoll.h
+  behaviorSetGuardJustDamageCallback.h
+  behaviorSetIgnoreDrownDCCallBack.h
+  behaviorSetIgnoreMultiDamageDCCallback.h
+  behaviorSetIgnoreReboundDCCallback.h
+  behaviorSetInfRotSpeedToSpineController.h
+  behaviorSetIsAffectWeak.h
+  behaviorSetJustAvoidHit1DamageDCCB.h
+  behaviorSetLocalBoneOffsetRandom.cpp
+  behaviorSetLocalBoneOffsetRandom.h
+  behaviorSetMotionType.h
+  behaviorSetPopPoolDamageAttrDCCallback.h
+  behaviorSetStaticSystemGroupHandler.h
+  behaviorSetThroughArrow.h
+  behaviorSetThroughCloseWeapon.h
+  behaviorSetTransBoneForAnimeDriven.h
+  behaviorSetWindForceScale.h
+  behaviorSwarmPatternCross.h
+  behaviorSwarmPatternDisc.h
+  behaviorSwarmPatternDoubleRing.h
+  behaviorSwarmPatternMovingSphere.h
+  behaviorSyncASFrameToAnimalUnit.h
+  behaviorTargetFindSpreadToTag.cpp
+  behaviorTargetFindSpreadToTag.h
+  behaviorTriggerNoise.h
+  behaviorViewLastAttackerPos.h
+  behaviorWeaponChemicalReset.h
   behaviorXLinkCreateForSandworm.cpp
   behaviorXLinkCreateForSandworm.h
+  behaviorXLinkCreateModelTracks.h
+  behaviorXLinkCreateToParts.h
+  behaviorYunBoIconInfo.h
 )

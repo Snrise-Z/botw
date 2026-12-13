@@ -81,7 +81,7 @@ bool SoundOcclusionTagAction::observeActor(ksys::act::ActorLinkConstDataAccess* 
     mgr->mOcclusionMgr->requestUpdate();
 
     if (level == 1.0f) {
-        if (Bgm* bgm = getBgm())
+        if (PrioritizedBgm* bgm = getBgm())
             bgm->mOccluded = true;
     }
 
