@@ -23,6 +23,7 @@ public:
 
     /// Bit flags. Only the bits used by already decompiled code are named so far.
     u16 _64c30;
+
     u8 mMapAppStateFlags;  // 0x64c32
     u8 _64c33;
     u8 _64c34;
@@ -33,5 +34,11 @@ public:
     /// Menu state. The map app is open when this is 5.
     s32 mState;  // 0x64c38
 };
+
+/// 0x7100aa948c: returns the byte of the UI manager's state that gates the HUD gauges.
+bool x_11();
+
+/// 0x7100aa8f10: returns whether the main screen gauges should stay hidden.
+bool isMainScreenGaugeHidden();
 
 }  // namespace uking::ui

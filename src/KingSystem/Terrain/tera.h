@@ -21,6 +21,8 @@ public:
 
     ksys::DebugMessage& getDebugMessage() { return mDebugMessage; }
 
+    u32 getFlags() const { return mFlags; }
+
 private:
     agl::utl::DebugTexturePage* mDebugTexturePageAperture = nullptr;   // 0x00
     agl::utl::DebugTexturePage* mDebugTexturePageEdit = nullptr;       // 0x08
