@@ -8,9 +8,8 @@ namespace eui {
 
 MessageMgr::~MessageMgr() = default;
 
-// NON_MATCHING: the fill loop is unrolled differently (two instead of four gradation colors
-// per iteration) and the buffer size/pointer stores are hoisted before it instead of after;
-// the fill itself is identical.
+// NON_MATCHING: the compiler reloads the white color between two of the stores and hoists the
+// gradation buffer assignment above the fill loop; the fill itself is identical.
 void MessageMgr::initialize(sead::Heap* heap, u32 num_gradation_colors) {
     if (num_gradation_colors < 1)
         return;
@@ -19,7 +18,8 @@ void MessageMgr::initialize(sead::Heap* heap, u32 num_gradation_colors) {
         return;
 
     GradationColor* color = mGradationColors.getBufferPtr();
-    for (u32 i = 0; i < num_gradation_colors; ++i, ++color) {
+    GradationColor* const end = color + num_gradation_colors;
+    for (; color != end; ++color) {
         color->mStart = sead::Color4u8::cWhite;
         color->mEnd = sead::Color4u8::cWhite;
     }
