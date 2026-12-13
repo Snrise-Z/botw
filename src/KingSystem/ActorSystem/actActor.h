@@ -151,6 +151,11 @@ public:
     const sead::SafeString& getProfile() const;
     const char* getUniqueName() const;
 
+    /// Returns the name of the bone/node that the weapon in `slot` is held by.
+    const sead::SafeString& getGrabSlotNode(s32 slot) const;
+    /// Returns the name of the "pod" node that the weapon in `slot` is held by.
+    const sead::SafeString& getGrabSlotPodNode(s32 slot) const;
+
     /// Writes the actor's placement name and unique name to the given strings.
     void getPlacementNameAndUniqueName(sead::BufferedSafeString* placement_name,
                                        sead::BufferedSafeString* unique_name) const;
