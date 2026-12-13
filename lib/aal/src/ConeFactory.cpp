@@ -84,6 +84,7 @@ Cone* ConeFactory::create() {
 void ConeFactory::destroy(Cone* cone) {
     if (!mPool)
         return;
+
     mCriticalSection.lock();
     if (mList.indexOf(cone) >= 0) {
         mList.erase(cone);
