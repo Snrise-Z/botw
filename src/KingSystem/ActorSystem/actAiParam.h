@@ -61,7 +61,7 @@ struct Param {
     void* data;
     sead::SizedEnum<AIDefParamType, u16> type;
     bool used;
-    u8 _23;
+    bool from_creation_params;  // 0x23
 };
 KSYS_CHECK_SIZE_NX150(Param, 0x28);
 
