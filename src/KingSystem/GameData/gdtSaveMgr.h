@@ -61,6 +61,9 @@ public:
 
     /// Returns whether a save data file is currently loaded.
     bool someCheck();
+
+    /// Clears the flag that indicates that the save data file is loaded.
+    void __auto3();
     /// Re-saves the value of the given flag to the save data file.
     void someCheck_0(gdt::FlagBase* flag);
     /// Saves the value of the given S32 flag to the save data file.

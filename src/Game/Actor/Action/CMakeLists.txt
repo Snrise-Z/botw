@@ -1970,8 +1970,20 @@ target_sources(uking PRIVATE
   actionMessageSenderBallOperateMaybe.h
   actionMessageSenderBossAwake.cpp
   actionMessageSenderBossAwake.h
+  actionMessageSenderBossSleep.cpp
+  actionMessageSenderBossSleep.h
+  actionMessageSenderCallCancelMaybe.cpp
+  actionMessageSenderCallCancelMaybe.h
+  actionMessageSenderCreateAtMtx.cpp
+  actionMessageSenderCreateAtMtx.h
+  actionMessageSenderDamageField.cpp
+  actionMessageSenderDamageField.h
   actionMessageSenderFortressChatCall.h
+  actionMessageSenderFortressChatSpeak.cpp
+  actionMessageSenderFortressChatSpeak.h
   actionMessageSenderFortressChatTurn.h
+  actionMessageSenderFortressChatViewTarget.cpp
+  actionMessageSenderFortressChatViewTarget.h
   actionMessageSenderPlayerAreaInOut.cpp
   actionMessageSenderPlayerAreaInOut.h
   actionMimic.cpp
