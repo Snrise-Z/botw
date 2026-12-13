@@ -118,6 +118,8 @@ public:
     ~ClusteredRenderer() override;
 
     void startThread();
+    void stopThread();
+    void destroy();
 
     /// Loads a cluster resource and builds the spatial index for it.
     u32 load(Cluster* cluster, res::Handle* handle, u32 id);
