@@ -13,11 +13,17 @@ class ModelBindInfo : public ActorBind {
 public:
     ModelBindInfo();
 
-protected:
+    /// Invalidates the key this bind info is using.
+    void resetKey(BaseProcLink* link) override;
+
     /* 0x28 */ u64 _28 = 0;
     /* 0x30 */ gsys::BoneAccessKeyEx mKey;
     /* 0x68 */ sead::Matrix34f mMtx;
     /* 0x98 */ u32 _98;
+
+protected:
+    void update() override;
+    bool updateAfterWorldMatrix() override;
 };
 KSYS_CHECK_SIZE_NX150(ModelBindInfo, 0xa0);
 

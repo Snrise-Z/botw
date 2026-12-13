@@ -17,6 +17,18 @@ public:
     const BaseProcLink& getLink() const { return mLink; }
 
 protected:
+    virtual void update() = 0;
+    virtual bool updateAfterWorldMatrix();
+    virtual void m6();
+    virtual void m7();
+    virtual void m8();
+    virtual void m9();
+
+public:
+    /// Invalidates the key this bind info is using.
+    virtual void resetKey(BaseProcLink* link);
+
+protected:
     /* 0x08 */ BaseProcLink mLink;
     /* 0x18 */ bool _18 = true;
     /* 0x20 */ void* _20 = nullptr;

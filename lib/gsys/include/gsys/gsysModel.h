@@ -65,6 +65,7 @@ public:
 
     void bindModelToBone(ModelUnit* unit, const int* bone_index, bool flag);
     int searchBone(const sead::SafeString& bone_name) const;
+    int searchMaterial(const sead::SafeString& material_name) const;
 
     void clear();
     void requestDraw();

@@ -11,7 +11,15 @@ class MessageReceiverRopeCut : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverRopeCut() override = default;
 
-    int receive(const ksys::Message& message) override;
+    int receive(const ksys::Message& message) override {
+        if (message.getType().value != cMessageType)
+            return false;
+
+        mReceived = true;
+        mSource = message.getSource();
+        return true;
+    }
+
     void resetPayload() override;
 
     /// Clears the received flag.

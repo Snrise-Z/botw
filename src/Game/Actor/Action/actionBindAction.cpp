@@ -4,8 +4,6 @@ namespace uking::action {
 
 BindAction::BindAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
-BindAction::~BindAction() = default;
-
 void BindAction::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Action::enter_(params);
 }

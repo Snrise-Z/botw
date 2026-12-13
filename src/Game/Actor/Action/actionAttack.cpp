@@ -2,9 +2,7 @@
 
 namespace uking::action {
 
-Attack::Attack(const InitArg& arg) : StoppingAttackBase(arg) {}
-
-Attack::~Attack() = default;
+Attack::Attack(const InitArg& arg) : StoppingAttackBase(arg), mAttackASController(this) {}
 
 void Attack::enter_(ksys::act::ai::InlineParamPack* params) {
     StoppingAttackBase::enter_(params);

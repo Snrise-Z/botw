@@ -18,6 +18,8 @@ public:
 
 protected:
     void calc_() override;
+    void playBindAS() override;
+    ksys::act::Actor* getBindParentActor() override;
 };
 
 }  // namespace uking::action

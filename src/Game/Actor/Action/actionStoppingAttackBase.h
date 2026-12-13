@@ -5,6 +5,8 @@
 
 namespace uking::action {
 
+class AttackASController;
+
 class StoppingAttackBase : public StopBase {
     SEAD_RTTI_OVERRIDE(StoppingAttackBase, StopBase)
 public:
@@ -18,6 +20,7 @@ public:
 
 protected:
     void calc_() override;
+    virtual AttackASController* getAttackASController();
 };
 
 }  // namespace uking::action
