@@ -1,15 +1,80 @@
 #pragma once
 
-#include <basis/seadTypes.h>
+#include <container/seadPtrArray.h>
+#include <container/seadSafeArray.h>
+#include <container/seadTList.h>
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadTypedBitFlag.h>
+#include <thread/seadCriticalSection.h>
+#include "Game/Actor/Player/actCarryBoxItemSlot.h"
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Types.h"
+#include "gsys/gsysModelAccessKey.h"
+
+namespace gsys {
+class Model;
+}  // namespace gsys
+
+namespace sead {
+class Heap;
+}  // namespace sead
+
+namespace ksys::act {
+class Actor;
+class BaseProc;
+}  // namespace ksys::act
+
+namespace ksys::phys {
+class SystemGroupHandler;
+}  // namespace ksys::phys
 
 namespace uking {
 
 /// Manages the slots in which carried items can be placed.
-class CarriedItemSlots {
+class CarriedItemSlots : public sead::TListNode<CarriedItemSlots*> {
 public:
-    void getItemPutOffset(sead::Vector3f* out, s32 index);
-    void getItemPutRotate(sead::Vector3f* out, s32 index);
+    enum class Flag : u32 {
+        /// The slots are laid out for the UI (menu) instead of the game world.
+        IsMenu = 1 << 1,
+    };
+
+    explicit CarriedItemSlots(ksys::act::BaseProc* proc);
+    virtual ~CarriedItemSlots();
+
+    void init(sead::Heap* heap, bool is_menu);
+    void requestCreatePlayerPutItemActor(const char* name, sead::Heap* heap);
+    bool updatePendingItemActors();
+    bool calcItemMtxOnUiActor(sead::Matrix34f* out, s32 index);
+    CarryBoxItemSlot* attachActorToSlot(ksys::act::Actor* actor);
+    void sleepItemActors();
+    void wakeItemActors();
+    void removeItemBodiesFromWorld();
+    void clearItems(bool delete_actor);
+    bool deleteBoxActorIfAllSlotsFree();
+    bool areAllSlotsFree();
+    bool calcItemMtx(sead::Matrix34f* out, s32 index);
+    bool isInActiveCarryBoxDemo() const;
+
+    // Not part of this batch (declared for completeness).
+    bool calcItemMtxForDemo(sead::Matrix34f* out, s32 index);
+    bool calcItemMtxForGame(sead::Matrix34f* out, s32 index);
+
+private:
+    /* 0x28 */ sead::CriticalSection mCriticalSection;
+    /* 0x68 */ sead::TypedBitFlag<Flag> mFlags{};
+    /* 0x6c */ s32 mPendingCount = 0;
+    /* 0x70 */ CarryBoxItemSlot mSlots[5];
+    /* 0x638 */ sead::FixedPtrArray<CarryBoxItemSlot, 5> mUsedSlots;
+    /* 0x670 */ sead::FixedPtrArray<CarryBoxItemSlot, 5> mFreeSlots;
+    /* 0x6a8 */ ksys::phys::SystemGroupHandler* mSystemGroupHandler;
+    /* 0x6b0 */ ksys::phys::SystemGroupHandler* mSystemGroupHandler2;
+    /* 0x6b8 */ sead::SafeArray<ksys::act::BaseProcHandle, 5> mPendingHandles;
+    /* 0x708 */ ksys::act::BaseProcLink mBoxActorLink;
+    /* 0x718 */ sead::Vector3f mLaunchTargetPos = sead::Vector3f::zero;
+    /* 0x728 */ gsys::BoneAccessKeyEx mBoneAccessKey;
 };
+KSYS_CHECK_SIZE_NX150(CarriedItemSlots, 0x760);
 
 }  // namespace uking
