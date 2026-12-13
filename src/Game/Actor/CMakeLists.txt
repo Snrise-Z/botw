@@ -78,4 +78,5 @@ target_sources(uking PRIVATE
   actPriestBossMetaAIUnit.h
   actWeapon.cpp
   actWeapon.h
+  IceMakerMgr_UnknownBase2.h
 )
