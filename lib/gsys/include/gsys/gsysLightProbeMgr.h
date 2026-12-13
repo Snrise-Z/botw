@@ -88,6 +88,7 @@ KSYS_CHECK_SIZE_NX150(LightProbeMgr::SHDataBuffer, 0xd8);
 /// A single axis-aligned light probe volume.
 class LightProbeMgr::BoxProbeVolume : public agl::utl::IParameterList {
 public:
+    BoxProbeVolume();
     ~BoxProbeVolume();
 
     agl::utl::IParameterObj mParamObj;  // 0x48
