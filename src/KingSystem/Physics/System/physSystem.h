@@ -152,19 +152,18 @@ public:
     // 0x00000071012167ec
     void setSensorContactListenerDisableContactPointInfoNotifications(bool value);
 
-    // TODO: rename
     // 0x0000007101216c60
-    void setEntityContactListenerField90(bool value);
+    void setMagneMassScalingEnabled(bool value);
     // 0x0000007101216c74
-    bool getEntityContactListenerField90() const;
+    bool getMagneMassScalingEnabled() const;
 
     // 0x0000007101216ca4
     bool isActorSystemIdle() const;
 
     // 0x0000007101216800
-    void setEntityContactListenerField91(bool value);
+    void setDisablePlayerNPCContacts(bool value);
     // 0x0000007101216814
-    bool getEntityContactListenerField91() const;
+    bool getDisablePlayerNPCContacts() const;
 
     // 0x000000710121682c
     void incrementWorldUnkCounter(ContactLayerType layer_type);

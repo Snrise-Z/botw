@@ -10,6 +10,10 @@ namespace gsys {
 class Layer3D;
 }  // namespace gsys
 
+namespace uking::frm {
+class RootTask;
+}
+
 namespace ksys::vlt {
 
 class LayerHandle;
@@ -30,6 +34,8 @@ public:
     gsys::Layer3D* findLayer3D(const sead::SafeString& name);
 
 private:
+    friend class uking::frm::RootTask;
+
     /// Clears the registered instance when the disposer member is destroyed.
     struct InstancePtrClearer {
         ~InstancePtrClearer() {

@@ -21,6 +21,10 @@ namespace uking::act {
 
 class Guardian;
 
+/// Writes the actor's gravity (scaled by its gravity factor) to @a out.
+/// The body (0x7100ee5b84) has not been decompiled yet; only its signature is known.
+void getActorGravity(sead::Vector3f* out, ksys::act::Actor* actor);
+
 /// @return the physics system group handler for @a actor of the given layer type.
 /// The body (0x710072e804) has not been decompiled yet; only its signature is known.
 ksys::phys::SystemGroupHandler*
