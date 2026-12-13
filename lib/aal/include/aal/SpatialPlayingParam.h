@@ -9,6 +9,7 @@ class Heap;
 namespace aal {
 
 class SpatialCalcResult;
+class SpatialPlayingParamPool;
 
 /// Aggregated spatial result of a playing sound source. Each listener has its own slot
 /// holding the values the sound is played back with.
@@ -31,6 +32,8 @@ public:
     f32 getSpread(s32 index) const;
 
 private:
+    friend class SpatialPlayingParamPool;
+
     /// Playback values computed for one listener.
     struct ListenerParam {
         s32 listenerIndex;  // 0x00
