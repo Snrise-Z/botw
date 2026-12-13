@@ -1,12 +1,18 @@
 #include "KingSystem/System/UI/euiScreenMgr.h"
 
+#include <gfx/seadGraphics.h>
 #include <heap/seadFrameHeap.h>
 #include <heap/seadHeap.h>
+#include <heap/seadHeapMgr.h>
+#include <new>
 #include <prim/seadSafeString.h>
 #include <resource/seadArchiveRes.h>
 
 #include "Game/UI/uiScreenFactory.h"
 #include "KingSystem/System/UI/euiFontMgr.h"
+#include "KingSystem/System/UI/euiMessageMgr.h"
+#include "KingSystem/System/UI/euiNwAllocator.h"
+#include "KingSystem/System/UI/seadGraphicsAccessor.h"
 
 namespace eui {
 
@@ -21,6 +27,71 @@ ScreenMgr::ScreenMgr()
       mBoxCursorMgr(nullptr), mAnimationStep(1.0f), mSharcArchive(), mMessageMgr(nullptr),
       mFontMgr(nullptr), mIsUpdateEnabled(true), mIsDrawEnabled(true), mRenderTypeBase(0),
       mConstantBuffer(nullptr) {}
+
+ScreenMgr::~ScreenMgr() {
+    if (sead::Heap* heap = sead::HeapMgr::instance()->findContainHeap(mScreens)) {
+        NwAllocator::initialize(heap);
+
+        mGraphicsResource.UnregisterCommonSamplerSlot(UnregisterSlotForSampler, nullptr);
+        mGraphicsResource.Finalize(
+            static_cast<sead::GraphicsAccessor*>(sead::Graphics::instance())->getDevice());
+
+        NwAllocator::finalize();
+    }
+}
+
+// NON_MATCHING: the compiler materialises the unused trailing default arguments of
+// GraphicsResource::Setup and keeps the graphics instance and heap pointers in different
+// callee-saved registers; the allocations, initialisation calls and stores are the same.
+void ScreenMgr::init(InitConfig& config) {
+    const s32 num_screens = config.screen_factory->getCount();
+    NwAllocator::initialize(config.heap);
+
+    if (num_screens >= 1) {
+        if (Screen** screens = new (config.heap, 8, std::nothrow) Screen*[num_screens]) {
+            mNumScreens = num_screens;
+            mScreens = screens;
+        }
+
+        if (s8* render_types = new (config.heap, 8, std::nothrow) s8[num_screens]) {
+            mNumRenderTypes = num_screens;
+            mRenderTypes = render_types;
+        }
+
+        for (s32 i = 0, n = mNumScreens; i < n; ++i)
+            mScreens[i] = nullptr;
+
+        for (s32 i = 0, n = mNumRenderTypes; i < n; ++i)
+            mRenderTypes[i] = -1;
+    }
+
+    mScreenFactory = config.screen_factory;
+    mArcResourceMgr = config.arc_resource_mgr;
+    mBoxCursorMgr = config.box_cursor_mgr;
+    if (mBoxCursorMgr)
+        mBoxCursorMgr->mScreenMgr = this;
+
+    mMessageMgr = config.message_mgr ? config.message_mgr : MessageMgr::instance();
+    mFontMgr = config.font_mgr ? config.font_mgr : FontMgr::instance();
+    mRenderTypeBase = config.render_type_base;
+
+    if (config.multi_filter_data)
+        mSharcArchive.initialize(config.heap, config.multi_filter_data, config.multi_filter_size);
+
+    sead::Graphics* graphics = sead::Graphics::instance();
+    graphics->lockDrawContext();
+
+    mGraphicsResource.Setup(static_cast<sead::GraphicsAccessor*>(graphics)->getDevice(),
+                            config.graphics_resource_arg);
+    mGraphicsResource.RegisterCommonSamplerSlot(RegisterSlotForSampler, nullptr);
+
+    mConstantBuffer = new (config.heap) ConstantBuffer();
+    mConstantBuffer->initialize(config.heap, config.constant_buffer);
+
+    graphics->unlockDrawContext();
+
+    NwAllocator::finalize();
+}
 
 void ScreenMgr::update() {
     mIsUpdateEnabled = true;

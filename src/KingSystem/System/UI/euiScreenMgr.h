@@ -30,6 +30,14 @@ namespace eui {
 class FontMgr;
 class MessageMgr;
 
+/// Binds the shared sampler slots used by the UI graphics resource.
+bool RegisterSlotForSampler(nn::gfx::DescriptorSlot* slot, const nn::gfx::Sampler& sampler,
+                            void* user_data);
+
+/// Releases the sampler slots bound by RegisterSlotForSampler.
+void UnregisterSlotForSampler(nn::gfx::DescriptorSlot* slot, const nn::gfx::Sampler& sampler,
+                              void* user_data);
+
 /// Holds every loaded UI screen, indexed by screen id.
 class ScreenMgr : public sead::hostio::Node {
     SEAD_SINGLETON_DISPOSER(ScreenMgr)
