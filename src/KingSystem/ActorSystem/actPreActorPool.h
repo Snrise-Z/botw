@@ -21,6 +21,8 @@ public:
     // TODO: this is the original PlacementObjs::freeObjects (0x7101256cc4); PreActorPool is
     // presumably derived from a PlacementObjs base class that does not exist in the repo yet.
     // Remove this declaration once that base class is introduced.
+    // TODO: the last three are only declared, not decompiled yet; their function-list rows are
+    // still unnamed, so calls to them are checked as wildcards.
     void freeObjects();
     map::Object* allocObj(s32 group_idx);
     void x_0(map::PlacementTree* tree);

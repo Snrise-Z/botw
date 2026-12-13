@@ -65,6 +65,9 @@ enum class ActorFlag8 {
 
 class PlacementActor {
 public:
+    // TODO: not decompiled yet; their function-list rows (0x7100d4d998, ~PlacementActor at
+    // 0x7100d4dab8 and update at 0x7100d4db08) are still unnamed and calls to them are checked
+    // as wildcards. A later task should implement and name them.
     PlacementActor(ActorData* data, sead::Heap* heap);
     ~PlacementActor();
 
@@ -231,7 +234,6 @@ public:
 
     void removeInnerData1();
     bool removeInnerData2();
-    void setNumInUseForStaticGroup(u32 num);
     void clearActorDataAndObjects();
     void checkResLoadStartedAndFailed();
     void releaseEffectModel(ActorData* data);

@@ -345,8 +345,8 @@ void PlacementActors::checkResLoadStartedAndFailed() {
 
 // NON_MATCHING: codegen only: the compiler writes each ActorData's flag bytes and state as one
 // merged word store instead of the original's separate halfword/byte stores and schedules the
-// object's zero-initialisation in a different order; every field is initialised and every call is
-// identical.
+// zero-initialisation of the object in a different order; all fields are initialised and every
+// call is identical.
 PlacementActors::PlacementActors(sead::Heap* heap, act::ActorCreator* actor_creator, s32 num_objs,
                                  sead::Heap* debug_heap)
     : mHeap(heap), mDebugHeap(nullptr), mActorCreator(actor_creator), mP18(nullptr),
@@ -355,8 +355,13 @@ PlacementActors::PlacementActors(sead::Heap* heap, act::ActorCreator* actor_crea
 
     mActorModels.initOffset(-1);
     memset(mX_f8, 0, sizeof(mX_f8));
+    mActorDataMapSize = 0;
 
-    mPreActorPool = new (heap, 8) act::PreActorPool(heap, num_objs);
+    // The pool block is cleared before its constructor runs: the constructor does not initialise
+    // all of its memory when num_objs is non-positive.
+    void* pool_mem = operator new(sizeof(act::PreActorPool), heap, 8);
+    memset(pool_mem, 0, sizeof(act::PreActorPool));
+    mPreActorPool = new (pool_mem) act::PreActorPool(heap, num_objs);
     mAreaMgr = new (heap, 8) PlacementAreaMgr();
     mDragonFire = nullptr;
     mDragonIce = nullptr;
@@ -781,6 +786,7 @@ Object* PlacementActors::allocAndInitObj(int group, PlacementMapMgr* mgr,
 
     if (profile != nullptr) {
         const sead::SafeString profile_str(profile);
+        // The original evaluates both of these but discards the results.
         if (profile_str.findIndex("Area") == -1)
             obj->getScale();
         profile_str.findIndex("Dynamic");
@@ -1338,6 +1344,7 @@ void PlacementActors::threadSpawnGenGroupActors(const sead::Vector3f& pos,
 }
 
 void PlacementActors::rebuildTree(PlacementTree* tree) {
+    // The tick readings only bracket the rebuild for timing purposes; their values are discarded.
     nn::os::GetSystemTick();
 
     tree->mLock.writeLock();
