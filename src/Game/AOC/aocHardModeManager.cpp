@@ -49,10 +49,10 @@ void HardModeManager::initFlagHandles(ksys::gdt::Manager::ReinitEvent*) {
 
 HardModeManager::~HardModeManager() {
     mFileHandle.requestUnload2();
-    if (_120) {
-        // TODO: use the normal operator delete once we figure out what _120 is
-        ::operator delete(_120);
-        _120 = nullptr;
+    if (mHardModeData) {
+        // The allocated type is not modelled yet, so the raw deallocator is called directly.
+        ::operator delete(mHardModeData);
+        mHardModeData = nullptr;
     }
 }
 
