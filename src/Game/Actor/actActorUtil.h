@@ -12,11 +12,18 @@ class ActorLinkConstDataAccess;
 
 namespace ksys::phys {
 class NavMeshCharacter;
-}
+class SystemGroupHandler;
+enum class ContactLayerType;
+}  // namespace ksys::phys
 
 namespace uking::act {
 
 class Guardian;
+
+/// @return the physics system group handler for @a actor of the given layer type.
+/// The body (0x710072e804) has not been decompiled yet; only its signature is known.
+ksys::phys::SystemGroupHandler*
+getActorPhysicsSystemGroupHandler(ksys::act::Actor* actor, ksys::phys::ContactLayerType type);
 
 /// @return whether @a actor is currently aiming with a rune.
 /// The body (0x710084cdd4) has not been decompiled yet; only its signature is known.
