@@ -46,6 +46,8 @@ public:
     Actor* getActorByName(const sead::SafeString& name, const sead::SafeString& sub_name);
     Actor* getActorByPointer(act::BaseProc* proc) const;
 
+    Event* getEvent() const { return mEvent; }
+
 private:
     sead::PtrArray<Actor> mActors;            // 0x08
     s32 mState = 0;                           // 0x18
