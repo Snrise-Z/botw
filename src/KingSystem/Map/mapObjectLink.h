@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
+#include <math/seadVector.h>
 #include "KingSystem/Map/mapMubinIter.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -110,9 +111,16 @@ public:
     void sub_7100D4FB78(Object* obj);
     bool checkCreateLinkObjRevival() const;
     bool checkDeleteLinkObjRevival() const;
+    bool x_0() const;
 
     ObjectLink* findLinkWithType(MapLinkDefType t);
     ObjectLink* findLinkWithType_0(MapLinkDefType t);
+
+    /// Finds the object in this link data whose unit config name matches `name`.
+    Object* x_2(const sead::SafeString& name);
+
+    /// Updates the generation group's timer and returns whether the group is still valid.
+    bool x_4(const sead::Vector3f* pos);
 
     void setGenGroup(GenGroup* group);
 

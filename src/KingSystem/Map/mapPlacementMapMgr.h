@@ -21,6 +21,7 @@ namespace ksys::map {
 class MapProperties;
 class Placement18;
 class PlacementActors;
+class PlacementTree;
 class Rail;
 
 class PlacementMap;
@@ -48,17 +49,22 @@ public:
                     Placement18* p18);
     ~PlacementMapMgr();
 
+    friend class PlacementMgr;
+
     bool isShrineOrDivineBeast() const { return mIsShrineOrDivineBeast; }
     MapProperties* getMapProperties() const { return mMapProps; }
 
     void initForestRendererFiles(sead::Heap* heap);
     void initStaticMaps(sead::Heap* heap);
 
+    void updateHkscLoadStatusesMaybe();
+    void routeStuff(void* tera_system);
+
     void updateMapArrayPtrsForPosition(s32 column, s32 row);
     void unloadMapsThatAreTooFar();
     void updateNeedLoadDynMapCounts(s32 x, s32 z);
     bool isDynamicLoadedAtPosition(const sead::Vector3f& pos, bool fallback);
-    void x_4(f32 x, f32 z, s32 column, s32 row, sead::Heap* heap);
+    void x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree);
 
     PlacementMap& getMap(s32 idx);
 

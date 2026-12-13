@@ -23,6 +23,8 @@ public:
     void destroyQuery(NavMeshQueryRequest* request);
     void cancelQuery(NavMeshQueryRequest* request);
 
+    sead::Heap* getHeap() const { return mHeap; }
+
 private:
     HavokAI* mHavokAI;                               // 0x000
     sead::CriticalSection mCS1;                      // 0x008

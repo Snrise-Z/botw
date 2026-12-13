@@ -1,4 +1,6 @@
 #include "Game/Actor/Action/actionEventCloudShadowOnOff.h"
+#include "KingSystem/World/worldManager.h"
+#include "KingSystem/World/worldSkyMgr.h"
 
 namespace uking::action {
 
@@ -11,7 +13,7 @@ bool EventCloudShadowOnOff::init_(sead::Heap* heap) {
 }
 
 void EventCloudShadowOnOff::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    ksys::world::Manager::instance()->getSkyMgr()->setCloudShadowOnOff(1);
 }
 
 void EventCloudShadowOnOff::leave_() {
@@ -21,7 +23,7 @@ void EventCloudShadowOnOff::leave_() {
 void EventCloudShadowOnOff::loadParams_() {}
 
 void EventCloudShadowOnOff::calc_() {
-    ksys::act::ai::Action::calc_();
+    ksys::world::Manager::instance()->getSkyMgr()->setCloudShadowOnOff(1);
 }
 
 }  // namespace uking::action

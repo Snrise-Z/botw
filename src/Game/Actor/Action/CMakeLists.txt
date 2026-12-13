@@ -200,6 +200,8 @@ target_sources(uking PRIVATE
   actionAtOnWaitNoHitRope.h
   actionAttack.cpp
   actionAttack.h
+  actionAttackASController.cpp
+  actionAttackASController.h
   actionAttackJumpToTarget.cpp
   actionAttackJumpToTarget.h
   actionAttackPartBind.cpp

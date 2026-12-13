@@ -69,6 +69,10 @@ public:
     void aimRayCast(f32 distance, const sead::Vector3f& origin, const sead::Vector3f& dir,
                     bool use_trigger);
 
+    s32 getMarkerState() const { return mMarkerState; }
+    const sead::Vector3f& getMarkerPos() const { return mMarkerPos; }
+    bool usePlayerAimOrigin() const { return mUsePlayerAimOrigin; }
+
 private:
     s32 handleMessage(const ksys::Message& message) override;
     void handleAck(const ksys::MessageAck& ack) override;
