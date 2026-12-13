@@ -44,8 +44,7 @@ void PendingEventList::clear() {
     for (sead::ListNode* node = mStartEnd.next(); node != &mStartEnd;) {
         sead::ListNode* next = node->next();
         erase(node);
-        // The embedded list node is at offset 0x1c0 of the pending event link.
-        auto* link = reinterpret_cast<BaseProcLinkForEvent*>(reinterpret_cast<u8*>(node) - 0x1c0);
+        auto* link = BaseProcLinkForEvent::fromListNode(node);
         link->~BaseProcLinkForEvent();
         mFreeList.free(link);
         node = next;
@@ -689,25 +688,26 @@ bool Manager::doCallEvent(const CallArg& arg, int* out) {
         s32 num_to_remove = 0;
         for (sead::ListNode* node = mPendingEvents.mStartEnd.next();
              node != &mPendingEvents.mStartEnd; node = node->next()) {
-            auto* pending =
-                reinterpret_cast<BaseProcLinkForEvent*>(reinterpret_cast<u8*>(node) - 0x1c0);
+            auto* pending = BaseProcLinkForEvent::fromListNode(node);
             const int pending_flags = pending->getMetadata().getFlags().getDirect();
             if (matched) {
-                if (pending_flags != cEachFrameFlags && pending_flags > flags)
-                    to_remove[num_to_remove < 0x80 ? num_to_remove : 0] = pending, ++num_to_remove;
+                if (pending_flags != cEachFrameFlags && pending_flags > flags) {
+                    to_remove[num_to_remove < 0x80 ? num_to_remove : 0] = pending;
+                    ++num_to_remove;
+                }
             } else if (pending_flags != cEachFrameFlags) {
                 if (pending_flags <= flags) {
                     mPendingEventsLock.unlock();
                     return false;
                 }
-                to_remove[num_to_remove < 0x80 ? num_to_remove : 0] = pending, ++num_to_remove;
+                to_remove[num_to_remove < 0x80 ? num_to_remove : 0] = pending;
+                ++num_to_remove;
             }
         }
 
         for (s32 i = 0; i < num_to_remove; ++i) {
             auto* pending = to_remove[i < 0x80 ? i : 0];
-            auto* node = reinterpret_cast<sead::ListNode*>(reinterpret_cast<u8*>(pending) + 0x1c0);
-            mPendingEvents.erase(node);
+            mPendingEvents.erase(pending->getListNode());
             pending->~BaseProcLinkForEvent();
             mPendingEvents.mFreeList.free(pending);
         }
@@ -718,8 +718,7 @@ bool Manager::doCallEvent(const CallArg& arg, int* out) {
         auto* pending = static_cast<BaseProcLinkForEvent*>(mPendingEvents.mFreeList.alloc());
         new (pending) BaseProcLinkForEvent(arg);
 
-        auto* node = reinterpret_cast<sead::ListNode*>(reinterpret_cast<u8*>(pending) + 0x1c0);
-        mPendingEvents.pushBack(node);
+        mPendingEvents.pushBack(pending->getListNode());
         success = true;
     }
 

@@ -1,7 +1,9 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadListImpl.h>
 #include <math/seadMatrix.h>
+#include <prim/seadPtrUtil.h>
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Event/evtManager.h"
 #include "KingSystem/Event/evtMetadata.h"
@@ -30,6 +32,18 @@ public:
     const Metadata& getMetadata() const { return mMetadata; }
 
     void reset();
+
+    /// The list node that PendingEventList keeps directly after this object.
+    sead::ListNode* getListNode() {
+        return static_cast<sead::ListNode*>(
+            sead::PtrUtil::addOffset(this, sizeof(BaseProcLinkForEvent)));
+    }
+
+    /// Returns the event link whose list node is @a node.
+    static BaseProcLinkForEvent* fromListNode(sead::ListNode* node) {
+        return static_cast<BaseProcLinkForEvent*>(
+            sead::PtrUtil::addOffset(node, -intptr_t(sizeof(BaseProcLinkForEvent))));
+    }
 
 private:
     bool mIsValid;               // 0x08
