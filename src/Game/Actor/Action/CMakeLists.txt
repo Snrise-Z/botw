@@ -1985,6 +1985,11 @@ target_sources(uking PRIVATE
   actionMessageSenderFortressChatTurn.h
   actionMessageSenderFortressChatViewTarget.cpp
   actionMessageSenderFortressChatViewTarget.h
+  actionMessageSenderHorseRideGearZero.h
+  actionMessageSenderHorseRideMoveTo.h
+  actionMessageSenderHorseRideSetGear.h
+  actionMessageSenderHorseRideStop.h
+  actionMessageSenderHorseRideTurn.h
   actionMessageSenderLaunchUp.h
   actionMessageSenderOnBoardMaybe.cpp
   actionMessageSenderOnBoardMaybe.h

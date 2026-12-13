@@ -18,6 +18,9 @@ namespace uking::ai {
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();
 
+/// Returns the horse that @a actor is riding, or nullptr.
+ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
+
 /// Makes the actor emit a noise of the given level, optionally making it audible to others.
 void emitNoise(f32 noise_level, ksys::act::Actor* actor, bool emit_immediately, bool force);
 
