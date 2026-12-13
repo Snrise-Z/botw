@@ -96,7 +96,7 @@ Handle::Status Cache::loadResource(const ControlTaskData& data) {
         if (!new_path.isEmpty())
             path = new_path;
 
-        ResourceUnit::InitArg init_arg(false, false, set_flag_4, data.mResLoadReq._26,
+        ResourceUnit::InitArg init_arg(false, false, set_flag_4, data.mResLoadReq.mDeferUnload,
                                        data.mResLoadReq._28, handle, this, nullptr, nullptr,
                                        &data.mResLoadReq, data.mResLoadReq.mArena,
                                        data.mResLoadReq.mBufferSize, path);
@@ -146,7 +146,7 @@ void Cache::eraseUnit(ResourceUnit* unit) {
 }
 
 void Cache::removeUnitAndClearCache_(ResourceUnit* unit) {
-    unit->mStatusFlags.reset(ResourceUnit::StatusFlag::_20000);
+    unit->mStatusFlags.reset(ResourceUnit::StatusFlag::DeferredUnload);
     if (unit->isStatusFlag8000Set()) {
         ResourceMgrTask::instance()->deregisterUnit(unit);
         ResourceMgrTask::instance()->requestClearCache(&unit);
