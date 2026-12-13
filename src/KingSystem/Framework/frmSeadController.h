@@ -22,6 +22,9 @@ public:
     virtual void calcInput();
     virtual bool isEnabled() const;
 
+    /// Clears the first bit of the controller's flags.
+    void resetFlag0();
+
     static SeadController* getInstance();
     static void setInstance(SeadController* instance);
 
