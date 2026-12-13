@@ -19,4 +19,7 @@ void callFindDungeonNameForPosition(f32 x, sead::SafeString* name, const sead::V
 /// Returns the number of vacant slots in the player's item pouch.
 int checkVacancyItem();
 
+/// Shows or hides the loading/saving icon.
+void showLoadSaveIcon(bool visible);
+
 }  // namespace ksys::ui

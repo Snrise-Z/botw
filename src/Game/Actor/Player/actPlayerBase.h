@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
@@ -85,6 +86,13 @@ public:
     static bool runeMgrCheckCanUseStasis(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool runeMgrCheckCanUseSquareBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool runeMgrCheckCanUseRoundBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+    /// Sets the matrix that the player will be placed at on the next frame (used for warps).
+    void setNewPlayerMtx(const sead::Matrix34f& mtx);
+
+    /// Stores the restart position and Y angle used when the player is restarted.
+    static void setRestartBuf(const ksys::act::ActorLinkConstDataAccess& accessor, void* pos,
+                              f32 angle);
 
     // Actor's virtuals occupy the first slots of the vtable. The remaining slots have not been
     // decompiled: the lower ones belong to CombatActor/DynamicActor and the rest to PlayerBase.

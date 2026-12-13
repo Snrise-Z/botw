@@ -64,6 +64,10 @@ public:
     bool isNPCProfile() const;
     bool isEnemyProfile() const;
 
+    /// Returns whether the accessed actor's magnet component is currently grabbing something.
+    /// The body (0x7100d13bb8) has not been decompiled yet; only its signature is known.
+    bool isMagneGrabbed() const;
+
     xlink::ActorEffects* getXLink() const;
 
     const sead::SafeString& getProfile() const;
@@ -163,6 +167,10 @@ inline bool acquireActor(BaseProcLink* link, ActorLinkConstDataAccess* accessor)
 /// Returns whether the linked actor is currently riding a mount.
 /// The body (at 0x7100d12e64) has not been decompiled yet; only its signature is known.
 bool isRidingActor(const ActorLinkConstDataAccess* accessor);
+
+/// Acquires the actor that the given actor links to under the link name `key` into `accessor`.
+/// The body (at 0x7100ee2260) has not been decompiled yet; only its signature is known.
+void findLinkedActor(BaseProcAccessor* accessor, Actor* actor, const sead::SafeString& key);
 
 /// Finds the map object referenced by an actor's link data, matching @a name and
 /// @a unique_name. If @a out_index is not null, the index of the matching reference is
