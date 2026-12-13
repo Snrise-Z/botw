@@ -12,11 +12,15 @@ target_sources(uking PRIVATE
     UI/ArcResourceMgrEui.h
     UI/euiBoxCursorMgr.h
     UI/euiAnimator.h
+    UI/euiAnimButton.h
+    UI/euiButtonBase.h
     UI/euiControlBase.h
     UI/euiLayoutEx.h
     UI/euiMessageString.h
+    UI/uiControl.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
+    UI/euiUniteButton.h
     UI/UI.cpp
     UI/UI.h
     UI/ui2dAnimTransformBasic.h
