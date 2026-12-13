@@ -117,7 +117,7 @@ bool SaveMgr::loadSaveFile(u32 file_idx) {
     res::LoadRequest request;
     request.mRequester = "ukingSaveMgr";
     request.mPath = full_path;
-    request._22 = true;
+    request.mIsOnDemandLoad = true;
     request._26 = false;
     request.mAocFileDevice = nullptr;
 

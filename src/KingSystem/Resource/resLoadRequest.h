@@ -45,7 +45,7 @@ public:
 
     bool _20 = false;
     bool _21 = false;
-    bool _22 = false;
+    bool mIsOnDemandLoad = false;
     bool mCanFallBackToNonArchiveLoad = true;
     bool _24 = false;
     bool mLoadCompressed = true;

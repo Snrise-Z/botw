@@ -41,7 +41,7 @@ u8* LayoutResourceMgr::loadMsgPack(u32* size) {
 
     res::LoadRequest req;
     req.mRequester = "LayoutResourceMgr";
-    req._22 = true;
+    req.mIsOnDemandLoad = true;
     req._21 = true;
     req.mLoadDataAlignment = 0x80;
     req._26 = false;
@@ -65,7 +65,7 @@ void LayoutResourceMgr::loadLangFont(sead::Heap* heap) {
 
     res::LoadRequest req;
     req.mRequester = "LayoutResourceMgr";
-    req._22 = true;
+    req.mIsOnDemandLoad = true;
     req.mLoadDataAlignment = 0x1000;
     req._26 = false;
 
@@ -177,7 +177,7 @@ void LayoutResourceMgr::loadTitleLayout(sead::Heap* heap) {
     res::LoadRequest req;
     req.mRequester = "ui::LayoutResourceMgr";
     req.mLoadDataAlignment = 0x1000;
-    req._22 = false;
+    req.mIsOnDemandLoad = false;
     req._26 = false;
     req.mLaneId = 2;
 
@@ -205,7 +205,7 @@ bool LayoutResourceMgr::loadHorseLayout(sead::Heap* heap) {
     res::LoadRequest req;
     req.mRequester = "ui::LayoutResourceMgr";
     req.mLoadDataAlignment = 0x1000;
-    req._22 = false;
+    req.mIsOnDemandLoad = false;
     req._26 = true;
     req.mLaneId = 2;
 

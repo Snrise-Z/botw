@@ -138,7 +138,7 @@ bool ForestRenderer::ModelResHandle::loadModel() {
 
     res::LoadRequest request;
     request.mRequester = "gfx::ForestRenderer";
-    request._22 = true;
+    request.mIsOnDemandLoad = true;
 
     if (sSuppressForestRenderer && !sAllowForestModelLoad) {
         mState = 5;
