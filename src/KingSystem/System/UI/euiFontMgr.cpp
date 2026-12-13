@@ -1,7 +1,7 @@
 #include "KingSystem/System/UI/euiFontMgr.h"
 
+#include <gfx/nin/seadGraphicsNvn.h>
 #include "KingSystem/System/UI/euiScalableFontMgr.h"
-#include "KingSystem/System/UI/seadGraphicsAccessor.h"
 #include "KingSystem/System/UI/seadSharcArchiveResAccessor.h"
 
 namespace eui {
@@ -42,8 +42,7 @@ void FontMgr::initialize(sead::Heap* heap, void* data, u32 size,
 
             while (reader.readNext()) {
                 const s32 index = reader.getIndex();
-                nn::gfx::Device* device =
-                    static_cast<sead::GraphicsAccessor*>(graphics)->getDevice();
+                nn::gfx::Device* device = static_cast<sead::GraphicsNvn*>(graphics)->getDevice();
                 const void* resource = reader.getArchive()->getFileFast(index, nullptr);
 
                 mResFonts[index].SetResource(device, const_cast<void*>(resource), nullptr, 0, 0);
