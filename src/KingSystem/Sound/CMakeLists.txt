@@ -21,6 +21,8 @@ target_sources(uking PRIVATE
   sndResourceManager.h
   sndSound.cpp
   sndSound.h
+  sndSoundDebug.cpp
+  sndSoundDebug.h
   sndSoundCalcThread.cpp
   sndSoundCalcThread.h
   sndSoundDucking.cpp
