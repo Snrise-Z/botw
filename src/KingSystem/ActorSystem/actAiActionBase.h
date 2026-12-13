@@ -114,6 +114,26 @@ public:
         return success;
     }
 
+    template <typename T>
+    bool storeDynamicParamImpl(const T& value, const sead::SafeString& key,
+                               bool (ParamPack::*setter)(const T& value,
+                                                         const sead::SafeString& key) const) const {
+        auto* action = this;
+        bool success = false;
+        while (action->mFlags.isOff(Flag::_80)) {
+            success |= (action->mParams.*setter)(value, key);
+            if (action->mFlags.isOff(Flag::DynamicParamChild))
+                return success;
+            action = action->getCurrentChild();
+            if (!action)
+                return success;
+        }
+
+        for (s32 i = 0, n = action->getNumChildren(); i < n; ++i)
+            success |= action->getChild(i)->storeDynamicParamImpl(value, key, setter);
+        return success;
+    }
+
 protected:
     virtual bool oneShot_() { return true; }
     virtual bool init_(sead::Heap* heap) { return true; }
