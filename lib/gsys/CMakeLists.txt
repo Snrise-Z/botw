@@ -18,7 +18,9 @@ add_library(gsys OBJECT
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelRenderContext.h
   include/gsys/gsysModelRenderQueue.h
+  include/gsys/gsysModelRenderUnit.h
   include/gsys/gsysModelRenderUnitNodeArray.h
+  include/gsys/gsysModelRenderUnitSortNode.h
   include/gsys/gsysModelResource.h
   include/gsys/gsysModelRig.h
   include/gsys/gsysModelScene.h
@@ -40,6 +42,7 @@ add_library(gsys OBJECT
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysMemBuffer.cpp
   src/gsys/gsysModelAccessKey.cpp
+  src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelSceneConfig.cpp
   src/gsys/gsysParticleConfig.cpp
 )
@@ -48,6 +51,7 @@ target_compile_options(gsys PRIVATE -fno-exceptions)
 target_compile_options(gsys PRIVATE -fno-strict-aliasing)
 target_compile_options(gsys PRIVATE -Wno-invalid-offsetof)
 target_include_directories(gsys PUBLIC include/)
+target_include_directories(gsys PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
 if(NOT TARGET sead)
   add_subdirectory(../sead)
