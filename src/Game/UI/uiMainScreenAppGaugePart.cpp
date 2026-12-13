@@ -78,7 +78,7 @@ void MainScreenAppGaugePart::update() {
     if (!mLayout)
         return;
 
-    if (!x_11()) {
+    if (!isMainScreenHudVisible()) {
         if (mLayout->mAnimState == 2)
             mLayout->startAnimCloseImpl_(false, true);
         return;
@@ -180,9 +180,9 @@ void MainScreenAppGaugePart::update() {
 
     if (active) {
         Manager* ui_mgr = Manager::instance();
-        if (static_cast<u32>(ui_mgr->_64c24 - 1) < 4 || (ui_mgr->_64c30 & 0x18) != 0) {
+        if (static_cast<u32>(ui_mgr->mMenuType - 1) < 4 || (ui_mgr->mStateFlags & 0x18) != 0) {
             mLayout->GetPane()->Hide();
-        } else if (ui_mgr->_64c2c == 1) {
+        } else if (ui_mgr->mMenuState == 1) {
             mLayout->GetPane()->Hide();
         } else {
             mLayout->GetPane()->Show();
@@ -218,7 +218,7 @@ void MainScreenAppGaugePart::update() {
             if (mCapturePane)
                 paneIconAppliedFlag(mCapturePane) = 1;
         } else if (mHandle->checkLoadStatus() &&
-                   mHandle->getStatus() == ksys::res::Handle::Status::_1) {
+                   mHandle->getStatus() == ksys::res::Handle::Status::LoadFailed) {
             mHandle->requestUnload2();
             const auto texture_info = &mTextureInfo;
             if (mMaterial0)
