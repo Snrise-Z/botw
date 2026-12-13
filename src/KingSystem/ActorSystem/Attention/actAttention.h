@@ -1,7 +1,9 @@
 #pragma once
 
+#include <basis/seadTypes.h>
 #include <heap/seadDisposer.h>
 #include <prim/seadEnum.h>
+#include <prim/seadSafeString.h>
 
 namespace sead {
 class Controller;
@@ -10,6 +12,7 @@ class Controller;
 namespace ksys::act {
 
 class ActorLinkConstDataAccess;
+class AttClient;
 
 enum class AttType {
     Action = 0,
