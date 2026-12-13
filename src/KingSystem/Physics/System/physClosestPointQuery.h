@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <math/seadMatrix.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/Utils/Types.h"
 
 namespace ksys::phys {
 
@@ -31,9 +32,11 @@ protected:
 
     RigidBody* mBody{};
     QueryContactPointInfo* mContactPointInfo{};
-    u32 _18{};
+    /// Whether the query has already been executed and must be reset before running again.
+    u32 mQueryExecuted{};
     bool mIsSuccess = false;
     sead::Matrix34f mMtx = sead::Matrix34f::ident;
 };
+KSYS_CHECK_SIZE_NX150(ClosestPointQuery, 0x50);
 
 }  // namespace ksys::phys

@@ -322,7 +322,7 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
                     sead::Vector3f velocity;
                     climb_body->getLinearVelocity(&velocity);
                     const f32 speed = velocity.dot(mtx_col2);
-                    const f32 factor = ksys::phys::System::instance()->get64();
+                    const f32 factor = ksys::phys::System::instance()->getDeltaTime();
                     mClimbPoint += mtx_col2 * speed * factor * 0.8f;
                 }
             }
