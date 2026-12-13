@@ -40,7 +40,21 @@ public:
     u32 mFlags;  // 0xfe8
 
 private:
-    u8 _fec[0x214];  // 0xfec
+    u8 _fec[0x44];  // 0xfec
+
+public:
+    /// Pointer to a flag that the AI sets while the NPC must keep its scheduled node.
+    bool* _1030;  // 0x1030
+
+private:
+    u8 _1038[0x28];  // 0x1038
+
+public:
+    /// Non-zero while the NPC must not equip a weapon.
+    s32 _1060;  // 0x1060
+
+private:
+    u8 _1064[0x19c];  // 0x1064
 };
 KSYS_CHECK_SIZE_NX150(NPC, 0x1200);
 

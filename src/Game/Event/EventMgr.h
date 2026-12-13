@@ -12,11 +12,17 @@
 
 namespace ksys::act {
 class Actor;
+class ActorLinkConstDataAccess;
 }  // namespace ksys::act
 
 namespace ksys::evt {
+class Event;
 class OrderParam;
 }  // namespace ksys::evt
+
+namespace evfl {
+struct ResActor;
+}  // namespace evfl
 
 namespace uking::act {
 class PlayerBase;
@@ -46,8 +52,29 @@ public:
     void setCookResultItemFromOrderParam(ksys::act::Actor* actor,
                                          const ksys::evt::OrderParam* param);
 
-    /// Requests the creation of the player equipment that the event parameters @a param ask for.
-    bool requestCreatePlayerEquipmentForEvent(const ksys::evt::OrderParam* param);
+    /// Makes the speaker actor @a actor the current event speaker.
+    bool setSpeaker(ksys::act::Actor* actor);
+
+    /// Clears the current event speaker.
+    void resetSpeaker();
+
+    /// Acquires the current event speaker actor into @a accessor.
+    void acquireSpeakerActor(ksys::act::ActorLinkConstDataAccess* accessor);
+
+    /// Marks whether an event resource is currently loading.
+    void setEventResourceLoading(s32 loading);
+
+    /// Sets whether a movie is currently playing.
+    void setMoviePlayingFlag(bool playing);
+
+    /// Registers @a event as active.
+    void registerEvent(ksys::evt::Event* event);
+
+    /// Unregisters @a event from the list of active events.
+    void unregisterEvent(ksys::evt::Event* event);
+
+    /// Requests the creation of the player equipment that the event actor @a param asks for.
+    bool requestCreatePlayerEquipmentForEvent(const evfl::ResActor* param);
 
     /// Requests the creation of @a name as the player's shield for the active event.
     bool requestCreatePlayerShieldForEvent(const sead::SafeString& name);
@@ -56,13 +83,13 @@ public:
     bool requestCreatePlayerWeaponForEvent(const sead::SafeString& name);
 
     /// Disables the Sheikah slate pad if the event parameters @a param ask for it.
-    void applyDisableSheikPadParam(const ksys::evt::OrderParam* param);
+    void applyDisableSheikPadParam(const evfl::ResActor* param);
 
     /// Equips the player with the equipment that was created for the active event.
-    bool equipCreatedPlayerEquipmentForEvent(const ksys::evt::OrderParam* param);
+    bool equipCreatedPlayerEquipmentForEvent(const evfl::ResActor* param);
 
     /// Returns the name of the player equipment @a name should be changed to for the active event.
-    const char* getPlayerEquipmentNameToChange(const ksys::evt::OrderParam* param,
+    const char* getPlayerEquipmentNameToChange(const evfl::ResActor* param,
                                                const sead::SafeString& name);
 
 private:
