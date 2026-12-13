@@ -9,6 +9,8 @@ target_sources(uking PRIVATE
   uiFadeProgress.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
+  uiMainScreenAppGaugePart.cpp
+  uiMainScreenAppGaugePart.h
   uiManager.h
   uiMapAppDataMgr.h
   uiMapArea.h
@@ -50,6 +52,7 @@ target_sources(uking PRIVATE
   uiPickUpWinMaterial.h
   uiPictureLoader.cpp
   uiPictureLoader.h
+  uiRuneAppDisplayInfo.h
   uiScreenAppMap.h
   uiScreenEx.h
   uiScreenFactory.h

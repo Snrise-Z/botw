@@ -59589,7 +59589,7 @@ Address,Quality,Size,Name
 0x0000007100a193bc,U,000448,uking::ui::findControlByNameTyped
 0x0000007100a1957c,U,000016,uking::ui::ScreenMainScreen::setArrowCount
 0x0000007100a1958c,U,000192,uking::ui::ScreenMainScreen::initQuestNamePart
-0x0000007100a1964c,U,000436,uking::ui::MainScreenAppGaugePart::init
+0x0000007100a1964c,m,000436,_ZN5uking2ui22MainScreenAppGaugePart4initEPN3eui8LayoutExEPN4sead4HeapE
 0x0000007100a19800,U,000440,uking::ui::ScreenMainScreen::onInitBeforeStageGen
 0x0000007100a199b8,U,000708,uking::ui::ScreenMainScreen::resetBossGaugeInfo
 0x0000007100a19c7c,U,000236,uking::ui::ScreenMainScreen::onStageChange
@@ -59631,7 +59631,7 @@ Address,Quality,Size,Name
 0x0000007100a1bbcc,U,001956,uking::ui::ScreenMainScreen::updateBossGauge
 0x0000007100a1c370,U,002796,uking::ui::ScreenMainScreen::updateLocationNameDisplay
 0x0000007100a1ce5c,U,000408,uking::ui::ScreenMainScreen::updateQuestNameDisplay
-0x0000007100a1cff4,U,002164,uking::ui::MainScreenAppGaugePart::update
+0x0000007100a1cff4,m,002164,_ZN5uking2ui22MainScreenAppGaugePart6updateEv
 0x0000007100a1d868,U,001436,uking::ui::ScreenMainScreen::updateHeroSoulIcons
 0x0000007100a1de04,U,000004,j_eui::Screen::requestCapture_
 0x0000007100a1de08,U,000088,uking::ui::ScreenMainScreen::notifyPlayerLowHeart
@@ -59648,8 +59648,8 @@ Address,Quality,Size,Name
 0x0000007100a1e958,U,000016,uking::ui::ScreenMainScreen::onSheikSensorTargetSet
 0x0000007100a1e968,U,000016,uking::ui::ScreenMainScreen::onSheikSensorTargetCleared
 0x0000007100a1e978,U,000204,uking::ui::ScreenMainScreen::updateMiniMapSensorVisibility
-0x0000007100a1ea44,U,000124,uking::ui::MainScreenAppGaugePart::dtor
-0x0000007100a1eac0,U,000124,uking::ui::MainScreenAppGaugePart::dtorDelete
+0x0000007100a1ea44,O,000124,_ZN5uking2ui22MainScreenAppGaugePartD1Ev
+0x0000007100a1eac0,O,000124,_ZN5uking2ui22MainScreenAppGaugePartD0Ev
 0x0000007100a1eb3c,U,000132,uking::ui::ScreenMainScreen::checkDerivedRuntimeTypeInfo
 0x0000007100a1ebc0,U,000092,uking::ui::ScreenMainScreen::getRuntimeTypeInfo
 0x0000007100a1ec1c,U,000008,uking::ui::ScreenMainScreen::isEnableControl
