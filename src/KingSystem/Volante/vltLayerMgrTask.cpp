@@ -1,3 +1,5 @@
+#include "KingSystem/Volante/vltLayerMgrTask.h"
+#include <framework/seadTaskMgr.h>
 #include <heap/seadHeapMgr.h>
 #include <thread/seadThread.h>
 #include "KingSystem/Utils/HeapUtil.h"
@@ -64,3 +66,28 @@ sead::Heap* getDebugHeap2() {
 }
 
 }  // namespace ksys::util
+
+namespace ksys::vlt {
+
+LayerMgrTask* LayerMgrTask::sInstance = nullptr;
+
+void LayerMgrTask::setInstance(sead::TaskBase* task) {
+    if (!sInstance) {
+        sInstance = static_cast<LayerMgrTask*>(task);
+        sInstance->mInstancePtrClearer.mClearOnDestruction = true;
+    }
+}
+
+void LayerMgrTask::deleteInstance() {
+    if (sInstance) {
+        sInstance->mTaskMgr->destroyTaskSync(sInstance);
+        sInstance = nullptr;
+    }
+}
+
+LayerMgrTask::LayerMgrTask(const sead::TaskConstructArg& arg)
+    : sead::CalculateTask(arg, "vlt::LayerMgrTask"), mFindLayer(this, &LayerMgrTask::findLayer3D) {}
+
+LayerMgrTask::~LayerMgrTask() = default;
+
+}  // namespace ksys::vlt

@@ -8,6 +8,18 @@ namespace ksys::vlt {
 template <typename T>
 NodeMap<T>::NodeMap() {}
 
+// The NodeMap template's ctor/dtor are visible here so the compiler can inline CameraMgrTask's
+// member construction and destruction, as the original does. LayerMgrTask's ctor/dtor live in
+// another TU and call the out-of-line NodeMap functions instead.
+
+CameraMgrTask::CameraMgrTask(const sead::TaskConstructArg& arg)
+    : sead::CalculateTask(arg, "vlt::CameraMgrTask") {}
+
+// NON_MATCHING: sead's TreeMapImpl only declares the delegate-templated forEach, so the map
+// teardown is emitted as that equivalent inline instantiation instead of the out-of-line
+// forEach(IDelegate1&) overload the original uses; the same difference as NodeMapBase's dtor.
+CameraMgrTask::~CameraMgrTask() = default;
+
 // NON_MATCHING: see NodeMapBase<T>::~NodeMapBase.
 template <typename T>
 NodeMap<T>::~NodeMap() {

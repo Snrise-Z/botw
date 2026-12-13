@@ -1,15 +1,34 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <heap/seadHeap.h>
 #include <math/seadVector.h>
+#include <prim/seadEnum.h>
+#include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
+#include "KingSystem/Utils/Types.h"
+
+class hkaiWorld;
 
 namespace ksys::phys {
+
+class HavokAI;
+struct NavMeshCharacterParam;
+
+SEAD_ENUM(NavMeshCharacterType, Player, Horse, Enemy, Guardian, NPC, NPCGoron, NPCSwimmer,
+          NPCGerudoPassable, Fish, Animal, SmallAnimal, DomesticAnimal, PoorSwimmer, GoodSwimmer,
+          IceSwimmer, FireEnemy, WolfLink, GiantEnemy, GiantSwimmer, TallEnemy, Lynel)
+
+bool navMeshCharacterTypeFromText(NavMeshCharacterType& value, const sead::SafeString& text);
 
 /// Partial definition. Only the members used by decompiled code so far are modelled; the class
 /// itself and its remaining fields are still undecompiled.
 class NavMeshCharacter {
 public:
+    // The second parameter's type is inferred; the (still undecompiled) constructor ignores it.
+    NavMeshCharacter(const sead::SafeString& name, hkaiWorld* world);
+    void init(const NavMeshCharacterParam& param, sead::Heap* heap, HavokAI* havokAI);
+
     sead::Vector3f& getPosition() { return mPosition; }
 
     /// Returns the character's state while holding the lock.
@@ -39,6 +58,8 @@ private:
     volatile u32 mNavMeshInfo;          // 0x2a4
     f32 mSearchRadius;                  // 0x2a8
     f32 mSearchRadiusScale;             // 0x2ac
+    u8 _2b0[0x38];                      // 0x2b0
 };
+KSYS_CHECK_SIZE_NX150(NavMeshCharacter, 0x2e8);
 
 }  // namespace ksys::phys
