@@ -35,7 +35,7 @@ void Manager::cleanUp() {
     _44 = 0;
     _48.freeBuffer();
     mQuests.freeBuffer();
-    mHandle.unloadAndResetUnitFlag20000();
+    mHandle.unloadAndResetUnitDeferredUnload();
 }
 
 bool Manager::isQuestActor(act::Actor* actor) const {
@@ -104,10 +104,10 @@ void Manager::resetAndLoadQuestInfo() {
     mQuests.freeBuffer();
 
     if (!mHandle.isSuccess()) {
-        mHandle.unloadAndResetUnitFlag20000();
+        mHandle.unloadAndResetUnitDeferredUnload();
 
         res::LoadRequest req;
-        req._22 = true;
+        req.mIsOnDemandLoad = true;
         req.mRequester = "qst::Manager";
         mHandle.requestLoad(sQuestProductPath, &req, nullptr);
         mFlags |= 2;

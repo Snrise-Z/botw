@@ -37,10 +37,10 @@ bool ResidentEvent::callEvent(bool async) {
         return false;
 
     CallArg arg;
-    arg._40 = nullptr;
-    arg._31 = async;
-    arg._32 = mBase._178;
-    arg._33 = mBase._179;
+    arg.mUserData = nullptr;
+    arg.mIsAsync = async;
+    arg.mIsSkipStartInterval = mBase.mIsSkipStartInterval;
+    arg.mIsDemoEvent = mBase.mIsDemoEvent;
     arg.mMetadata = &mBase.mMetadata;
     arg.mActor = mActor;
     return manager->callEvent(&arg);

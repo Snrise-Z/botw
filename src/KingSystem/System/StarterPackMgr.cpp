@@ -56,7 +56,7 @@ void StarterPackMgr::loadBootupGraphicsPack() {
         res::LoadRequest load_req;
         load_req.mRequester = "StarterPackMgr";
         load_req._8 = true;
-        load_req._26 = false;
+        load_req.mDeferUnload = false;
         load_req.mArena = mOverlayArena;
 
         mBootupGfxPack.requestLoad("Pack/Bootup_Graphics.pack", &load_req, nullptr);
@@ -71,7 +71,7 @@ void StarterPackMgr::loadBootupPacks() {
         res::LoadRequest load_req;
         load_req.mRequester = "StarterPackMgr";
         load_req._8 = true;
-        load_req._26 = false;
+        load_req.mDeferUnload = false;
         load_req.mArena = mOverlayArena;
 
         mBootupPack.requestLoad("Pack/Bootup.pack", &load_req, nullptr);
@@ -90,7 +90,7 @@ void StarterPackMgr::loadTitlePack() {
         res::LoadRequest load_req;
         load_req.mRequester = "StarterPackMgr";
         load_req._8 = true;
-        load_req._26 = false;
+        load_req.mDeferUnload = false;
         load_req.mArena = mOverlayArena;
 
         mTitlePack.requestLoad("Pack/Title.pack", &load_req, nullptr);
@@ -105,7 +105,7 @@ void StarterPackMgr::loadTitleBGPacks() {
         res::LoadRequest load_req;
         load_req.mRequester = "StarterPackMgr";
         load_req._8 = true;
-        load_req._26 = false;
+        load_req.mDeferUnload = false;
         load_req.mArena = mOverlayArena;
 
         mTitleBGPack.requestLoad("Pack/TitleBG.pack", &load_req, nullptr);

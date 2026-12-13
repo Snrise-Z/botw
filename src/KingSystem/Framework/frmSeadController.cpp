@@ -38,6 +38,10 @@ bool SeadController::isEnabled() const {
     return true;
 }
 
+void SeadController::resetFlag0() {
+    mFlags &= ~1u;
+}
+
 SeadController* SeadController::getInstance() {
     return sInstance;
 }
