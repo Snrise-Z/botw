@@ -45,22 +45,20 @@ void Bolt::loadParams_() {
     getMapUnitParam(&mIsNoBindAlive_m, "IsNoBindAlive");
 }
 
-// NON_MATCHING: the compiler folds the model-unit bounds check differently, keeps the
-// resetPayload() call direct instead of dispatching through the vtable and chooses different
-// registers for the material lookup; all differences are codegen only.
+// NON_MATCHING: clang selects a different but equivalent sequence for the two range checks
+// and forms the model-unit element address from a scaled index instead of a pre-scaled byte
+// offset; instruction selection and scheduling only.
 void Bolt::calc_() {
     if (mRopeCutReceiver.isReceived()) {
-        u32 result = mActor->getModel()->searchMaterial("Mt_Rope");
+        const u32 result = mActor->getModel()->searchMaterial("Mt_Rope");
         if ((result & 0xffff) != 0xffff && (result >> 16) != 0xffff) {
-            s32 unit_idx = result & 0xffff;
-            s32 material_idx = static_cast<s32>(result) >> 16;
+            const s32 unit_idx = static_cast<s16>(result);
+            const s32 material_idx = static_cast<s32>(result) >> 16;
             mActor->getModel()->getUnits()[unit_idx]->mModelUnit->setMaterialVisible(material_idx,
                                                                                      false);
         }
 
-        mRopeCutReceiver.mReceived = false;
-        mRopeCutReceiver.mLink.reset();
-        static_cast<uking::act::MessageReceiverLink&>(mRopeCutReceiver).resetPayload();
+        mRopeCutReceiver.reset();
     }
 
     if (!*mIsNoBindAlive_m) {

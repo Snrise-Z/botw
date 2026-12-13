@@ -20,11 +20,12 @@ void BindAction::calc_() {
 }
 
 void BindAction::bindToParent() {
-    mModelBindInfo.getLink().acquire(getBindParentActor(), false);
-    mModelBindInfo.resetKey(&mModelBindInfo.getLink());
-    mModelBindInfo.mBoneName = mNodeName_d;
-    mModelBindInfo._98 = -1;
-    mModelBindInfo.mMtx.makeRT(*mRotOffset_d, *mTransOffset_d);
+    ksys::act::ActorBind& bind = mModelBindInfo;
+    bind.getLink().acquire(getBindParentActor(), false);
+    bind.resetKey(&bind.getLink());
+    mModelBindInfo.mBoneName = mNodeName_d->cstr();
+    mModelBindInfo.mKey.getKey().reset();
+    mModelBindInfo.mMtx.makeRT(*mRotOffset_d * 0.017453292f, *mTransOffset_d);
     mActor->setModelBindInfo(&mModelBindInfo);
 }
 

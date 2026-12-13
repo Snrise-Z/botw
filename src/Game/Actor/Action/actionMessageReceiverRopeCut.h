@@ -22,8 +22,12 @@ public:
 
     void resetPayload() override;
 
-    /// Clears the received flag.
-    void reset() { mReceived = false; }
+    /// Clears the received flag and the payload that was copied from the message.
+    void reset() {
+        mReceived = false;
+        mLink.reset();
+        resetPayload();
+    }
 
     bool isReceived() const { return mReceived; }
 

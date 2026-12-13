@@ -6,8 +6,6 @@ namespace uking::action {
 
 BindPlayerNodeBase::BindPlayerNodeBase(const InitArg& arg) : ActionEx(arg) {}
 
-// NON_MATCHING: the compiler schedules the three sine/cosine loads and calls individually instead
-// of loading the rotation vector up front, which leads to a different register allocation.
 void BindPlayerNodeBase::enter_(ksys::act::ai::InlineParamPack* params) {
     playOpenAS();
     mFlags.set(Flag::Changeable);
@@ -17,7 +15,8 @@ void BindPlayerNodeBase::enter_(ksys::act::ai::InlineParamPack* params) {
     bind.resetKey(&bind.getLink());
     mModelBindInfo.mBoneName = mBoneName_s;
     mModelBindInfo.mKey.getKey().reset();
-    mModelBindInfo.mMtx.makeRT(*mRotOffsetXyz_s, *mPosOffset_s);
+    const sead::Vector3f rot = *mRotOffsetXyz_s;
+    mModelBindInfo.mMtx.makeRT(rot, *mPosOffset_s);
     mActor->setModelBindInfo(&mModelBindInfo);
 }
 
