@@ -15,7 +15,7 @@ extern const u32 sConnectableHash;
 static const u32 sNavigationMeshRoadHashes[] = {
     0, sead::HashCRC32::calcHash("NavigationMeshRoad", 0x12)};
 
-Placement18::Placement18(sead::Heap* heap) {
+Placement18::Placement18(sead::Heap* heap, sead::Heap* heap2) {
     if (!Placement18a::instance())
         Placement18a::createInstance(heap);
 

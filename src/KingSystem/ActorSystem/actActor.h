@@ -26,6 +26,7 @@ namespace ksys {
 
 namespace as {
 class ASList;
+class IntSelector;
 }  // namespace as
 
 namespace map {
@@ -360,9 +361,13 @@ public:
         return offsetof(Actor, mVillagerListNode);
     }
 
+    /// Returns the Mii's colour index, or -1 if the actor has no Mii data.
+    s32 getMiiColorIndex() const;
+
 protected:
     friend class ActorCreator;
     friend class ai::RootAi;
+    friend class as::IntSelector;
 
     struct Unk1 {
         Actor* actor;
