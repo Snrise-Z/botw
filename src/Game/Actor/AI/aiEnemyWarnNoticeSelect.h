@@ -77,7 +77,7 @@ protected:
     // 0x128
     u32 _128{};
     // 0x12c
-    u32 _12c;
+    u32 _12c{};
     // 0x130
     f32 mWarnTimer{};
     // 0x134

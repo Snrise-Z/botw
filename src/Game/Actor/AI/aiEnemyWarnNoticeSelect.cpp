@@ -40,6 +40,8 @@ void modifyEnemyNoticeDurationForHardMode(f32* value) {
 
 }  // namespace
 
+// NON_MATCHING: the compiler merges the zero initializations of the tail members (0x128 onwards)
+// into one wider store instead of separate stores (pure store merging difference).
 EnemyWarnNoticeSelect::EnemyWarnNoticeSelect(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
 // NON_MATCHING: the inlined MessageReceiverEnemyNotice destructor recomputes the target link's
@@ -123,7 +125,7 @@ void EnemyWarnNoticeSelect::calc_() {
             setFailed();
         }
     } else if (child->isChangeable() && isCurrentChild("警戒")) {
-        if (notice_level == 2 || mIsWarned || *mForceNotice_d || updateWarnTimer()) {
+        if (shouldForceDiscover(notice_level) || updateWarnTimer()) {
             changeToDiscover(false);
         } else if (mLostTimer <= 0.0f && mWarnTimer > static_cast<f32>(*mWarnBlinkTime_s)) {
             finishWarn();

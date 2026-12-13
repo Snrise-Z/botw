@@ -24733,7 +24733,7 @@ Address,Quality,Size,Name
 0x00000071003c473c,O,000036,_ZNK5uking2ai21EnemyWarnNoticeSelect12isChangeableEv
 0x00000071003c4760,O,000372,_ZN5uking2ai23EnemyWarnNoticeEndChase33checkDerivedRuntimeTypeInfoStaticEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071003c48d4,O,000140,_ZNK4sead15RuntimeTypeInfo6DeriveIN5uking2ai21EnemyWarnNoticeSelectEE9isDerivedEPKNS0_9InterfaceE
-0x00000071003c4960,O,000184,_ZN5uking2ai21EnemyWarnNoticeSelectC1ERKN4ksys3act2ai10ActionBase7InitArgE
+0x00000071003c4960,m,000184,_ZN5uking2ai21EnemyWarnNoticeSelectC1ERKN4ksys3act2ai10ActionBase7InitArgE
 0x00000071003c4a18,m,000120,_ZN5uking2ai21EnemyWarnNoticeSelectD1Ev
 0x00000071003c4a90,m,000128,_ZN5uking2ai21EnemyWarnNoticeSelectD0Ev
 0x00000071003c4b10,O,000008,_ZN5uking2ai21EnemyWarnNoticeSelect5init_EPN4sead4HeapE
@@ -47175,10 +47175,10 @@ Address,Quality,Size,Name
 0x0000007100747150,U,000216,uking::ai::HasConfiguredTagActorFilter::isMatch
 0x0000007100747228,U,000004,uking::ai::HasConfiguredTagActorFilter::dtor
 0x000000710074722c,U,000036,uking::ai::HasConfiguredTagActorFilter::dtorDelete
-0x0000007100747250,U,000156,uking::ai::IsSameActorLinkAsFilterTargetFilter::isMatch
+0x0000007100747250,O,000156,_ZN5uking2ai35IsSameActorLinkAsFilterTargetFilter7isMatchEPN4ksys3act15AwarenessSourceE
 0x00000071007472ec,U,000188,uking::ai::LandHumGourmandEnemyNormal::AwarenessFilter::isMatch
-0x00000071007473a8,U,000052,uking::ai::IsSameActorLinkAsFilterTargetFilter::dtor
-0x00000071007473dc,U,000060,uking::ai::IsSameActorLinkAsFilterTargetFilter::dtorDelete
+0x00000071007473a8,O,000052,_ZN5uking2ai35IsSameActorLinkAsFilterTargetFilterD2Ev
+0x00000071007473dc,O,000060,_ZN5uking2ai35IsSameActorLinkAsFilterTargetFilterD0Ev
 0x0000007100747418,U,000036,uking::ai::LandHumGourmandEnemyNormal::AwarenessFilter::dtorDelete
 0x000000710074743c,U,000036,uking::ai::IsCanPullOutGiantObjectActorFilter::ctor
 0x0000007100747460,U,000004,uking::ai::IsCanPullOutGiantObjectActorFilter::dtor

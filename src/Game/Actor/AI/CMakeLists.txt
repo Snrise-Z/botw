@@ -1075,6 +1075,7 @@ target_sources(uking PRIVATE
   aiIsEnemyOrAwarenessSearchTargetFilter.h
   aiIsPlacementAreaEnemy.cpp
   aiIsPlacementAreaEnemy.h
+  aiIsSameActorLinkAsFilterTargetFilter.cpp
   aiIsSameActorLinkAsFilterTargetFilter.h
   aiItemAmiiboRoot.cpp
   aiItemAmiiboRoot.h
