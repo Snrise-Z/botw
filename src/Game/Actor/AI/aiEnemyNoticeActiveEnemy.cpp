@@ -79,10 +79,7 @@ void EnemyNoticeActiveEnemy::calc_() {
     if (child->isChangeable() && notice_time <= 0.0f) {
         setFailed();
     } else {
-        getCurrentChild()->getDynamicParamImpl<sead::Vector3f>(
-            mTargetPos_d, "TargetPos",
-            &ksys::act::ai::ParamPack::setAITreeVariable<sead::Vector3f,
-                                                         ksys::AIDefParamType::Vec3>);
+        getCurrentChild()->setDynamicParam(*mTargetPos_d, "TargetPos");
     }
 }
 

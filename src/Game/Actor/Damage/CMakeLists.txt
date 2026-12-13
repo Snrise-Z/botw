@@ -1,4 +1,5 @@
 target_sources(uking PRIVATE
+    actAllNoDamageDamageCallback.h
     actDamageInfoMgr.cpp
     actDamageInfoMgr.h
     actDamageManagerBase.cpp

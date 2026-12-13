@@ -1,0 +1,67 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include <prim/seadSafeString.h>
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/ActorSystem/actPlayerArmorsBase.h"
+#include "KingSystem/Utils/Thread/MessageTransceiverTxOnly.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys {
+class MessageAck;
+}  // namespace ksys
+
+namespace ksys::act {
+
+class Actor;
+
+/// Manages the armor actors worn by the player.
+class PlayerArmors : public MessageTransceiverTxOnly::IHandler, public PlayerArmorsBase {
+public:
+    explicit PlayerArmors(bool is_ui_player);
+    ~PlayerArmors() override;
+
+    void setActor(Actor* actor);
+
+    /// Deletes every armor actor and resets the associated links.
+    void reset();
+
+    bool hasAncientPowUpEffect();
+    bool hasWakeWindArmorEffect();
+
+private:
+    void handleAck(const MessageAck& ack) override;
+
+    // 0x10
+    BaseProcLink mLinks[6];
+    // 0x70
+    BaseProcHandle mHandles[6];
+    // 0xd0
+    u8 _d0 = 0;
+    // 0xd8
+    MessageTransceiverTxOnly mTransceiver;
+    // 0x128
+    Actor* mActor = nullptr;
+    // 0x130
+    bool mIsUiPlayer;
+    // 0x131
+    u8 _131 = 0;
+    // 0x132
+    u8 _132 = 0;
+    // 0x133
+    u8 _133 = 0;
+    // 0x134
+    u8 _134 = 0;
+    // 0x135
+    u8 _135 = 0;
+    // 0x136
+    u8 _136 = 0;
+    // 0x137
+    u8 _137 = 0;
+    // 0x138
+    sead::FixedSafeString<32> mSeriesType{sead::SafeString::cEmptyString};
+};
+KSYS_CHECK_SIZE_NX150(PlayerArmors, 0x170);
+
+}  // namespace ksys::act
