@@ -24,12 +24,12 @@ Event* sCurrentEvent = nullptr;
 Event::~Event() {
     sCurrentEvent = this;
 
-    if (!mFlags.isOn(Flag::_2)) {
+    if (!mFlags.isOn(Flag::EventFlowAcquired)) {
         if (mResource && (mResource->mFlags & 0x800) == 0)
             delete mResource;
     }
 
-    if (!mFlags.isOn(Flag::_1)) {
+    if (!mFlags.isOn(Flag::ActorsAllocated)) {
         if (mActorManager)
             delete mActorManager;
     }
@@ -37,17 +37,17 @@ Event::~Event() {
     if (mFlowBase)
         mFlowBase->destroy();
 
-    if (_120)
-        operator delete[](_120);
+    if (mMetaDataPackBuffer)
+        operator delete[](mMetaDataPackBuffer);
 
     sCurrentEvent = nullptr;
 
-    if (mFlags.isOn(Flag::_100)) {
+    if (mFlags.isOn(Flag::CountedAsAliveEventFlow)) {
         Manager::instance()->decrementAliveEventFlowCount();
-        mFlags.reset(Flag::_100);
+        mFlags.reset(Flag::CountedAsAliveEventFlow);
     }
 
-    if (mFlags.isOn(Flag::_400000000000))
+    if (mFlags.isOn(Flag::ActivatesAwareness))
         act::Awareness::instance()->setEventActive(false);
 
     mMetaEntriesNum = 0;
@@ -78,13 +78,13 @@ BaseProcLinkForEvent* Event::getBaseProcLink() const {
 }
 
 bool Event::byte3FlagIsSet() const {
-    return mFlags.isOn(Flag::_1000000);
+    return mFlags.isOn(Flag::PauseNonDemoMembers);
 }
 
 void Event::setupActors() {
     mActorManager->setEventResource(mResource);
     mActorManager->allocActors(mResource->getBindings(), mHeap, mEventFlow);
-    mFlags.set(Flag::_1);
+    mFlags.set(Flag::ActorsAllocated);
 }
 
 void Event::initActors() {
@@ -100,10 +100,10 @@ bool Event::calc() {
 }
 
 void Event::initEventAndReport(bool update_active_event) {
-    mFlags.reset(Flag::_8);
-    mFlags.reset(Flag::_40000000000);
+    mFlags.reset(Flag::IsPaused);
+    mFlags.reset(Flag::IsActiveEvent);
     if (update_active_event)
-        mFlags.set(Flag::_40000000000);
+        mFlags.set(Flag::IsActiveEvent);
 
     mResource = new (mHeap, 8) EventResource(mHeap);
     mActorManager = new (mHeap, 8) ActorManager(this);
@@ -120,10 +120,10 @@ void Event::initEventAndReport(bool update_active_event) {
     mFlowBase->m4();
     sCurrentEvent = nullptr;
 
-    if (mFlags.isOn(Flag::_400000000000))
+    if (mFlags.isOn(Flag::ActivatesAwareness))
         act::Awareness::instance()->setEventActive(true);
 
-    mFlags.set(Flag::_20000000000);
+    mFlags.set(Flag::IsInitialized);
 }
 
 void Event::init() {
@@ -135,15 +135,16 @@ void Event::init() {
     builder.CalcMemSize();
 
     const s32 meta_data_size = builder.GetRequiredSize();
-    _120 = new (mHeap, std::nothrow_t()) u8[meta_data_size];
+    mMetaDataPackBuffer = new (mHeap, std::nothrow_t()) u8[meta_data_size];
     auto* meta_data_pack = reinterpret_cast<evfl::MetaDataPack*>(mMetaDataPackStorage);
-    builder.Build(meta_data_pack, ore::Buffer{static_cast<char*>(_120), meta_data_size});
+    builder.Build(meta_data_pack,
+                  ore::Buffer{reinterpret_cast<char*>(mMetaDataPackBuffer), meta_data_size});
 
     mFlowBase->init(meta_data_pack, mContext->getBaseProcLinkForEvent());
 
     if ((mFlags.getDirect() & 0x1000100) == 0x1000000) {
         Manager::instance()->incrementAliveEventFlowCount();
-        mFlags.set(Flag::_100);
+        mFlags.set(Flag::CountedAsAliveEventFlow);
     }
 
     initNoPauseActors();
@@ -179,7 +180,7 @@ void Event::acquireEventFlow() {
             actor->setEvent(this, nullptr);
     }
 
-    mFlags.set(Flag::_2);
+    mFlags.set(Flag::EventFlowAcquired);
 }
 
 // NON_MATCHING: the compiler assigns the event and the process manager to different registers and
