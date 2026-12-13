@@ -19,7 +19,7 @@ public:
     virtual ~Bgm() = default;
 
 protected:
-    bool _8;   // 0x08
+    bool _8;    // 0x08
     u32 mType;  // 0x0c
 
 public:
@@ -57,14 +57,14 @@ private:
 
 // The remaining Bgm kinds have not been decompiled yet; only their size and constructor are
 // modelled here. The `_28` byte arrays stand in for the still unknown members.
-#define KSYS_SND_DEFINE_BGM(NAME, PAD)      \
-    class NAME : public Bgm {               \
-    public:                                 \
-        SEAD_RTTI_OVERRIDE(NAME, Bgm)       \
-        explicit NAME(const BgmArg& arg);   \
-                                            \
-    private:                                \
-        u8 _28[PAD];                        \
+#define KSYS_SND_DEFINE_BGM(NAME, PAD)                                                             \
+    class NAME : public Bgm {                                                                      \
+    public:                                                                                        \
+        SEAD_RTTI_OVERRIDE(NAME, Bgm)                                                              \
+        explicit NAME(const BgmArg& arg);                                                          \
+                                                                                                   \
+    private:                                                                                       \
+        u8 _28[PAD];                                                                               \
     }
 
 KSYS_SND_DEFINE_BGM(EnvBgm, 0x18);
