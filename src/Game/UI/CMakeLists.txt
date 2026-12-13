@@ -4,6 +4,8 @@ target_sources(uking PRIVATE
   AlbumPictureIndexTable.h
   uiAppMapIconPart.cpp
   uiAppMapIconPart.h
+  uiDungeonMapState.cpp
+  uiDungeonMapState.h
   uiDurationTimer.h
   uiFadeProgress.cpp
   uiFadeProgress.h
