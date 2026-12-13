@@ -17,18 +17,6 @@
 
 namespace ksys::evt {
 
-void PendingEventList::clear() {
-    for (sead::ListNode* node = mStartEnd.next(); node != &mStartEnd;) {
-        sead::ListNode* next = node->next();
-        erase(node);
-        // The embedded list node is at offset 0x1c0 of the pending event link.
-        auto* link = reinterpret_cast<BaseProcLinkForEvent*>(reinterpret_cast<u8*>(node) - 0x1c0);
-        link->~BaseProcLinkForEvent();
-        mFreeList.free(link);
-        node = next;
-    }
-}
-
 SEAD_SINGLETON_DISPOSER_IMPL(Manager)
 
 // NON_MATCHING: the compiler coalesces the zero-initialisation of the contiguous pointer/integer
