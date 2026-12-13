@@ -13,10 +13,9 @@
 namespace uking::action {
 
 PlayerStainWait::PlayerStainWait(const InitArg& arg)
-    : PlayerAction(arg),
-      mColorChangeMaterialIndex(-1),
-      mMessageTransceiver(mActor ? static_cast<ksys::MessageTransceiverTxOnly::IHandler*>(mActor)
-                                 : nullptr),
+    : PlayerAction(arg), mColorChangeMaterialIndex(-1),
+      mMessageTransceiver(mActor ? static_cast<ksys::MessageTransceiverTxOnly::IHandler*>(mActor) :
+                                   nullptr),
       mMatrix(sead::Matrix34f::ident) {}
 
 PlayerStainWait::~PlayerStainWait() = default;
@@ -33,13 +32,14 @@ void PlayerStainWait::enter_(ksys::act::ai::InlineParamPack* params) {
     const sead::SafeString& current_as = mActor->getASList()->x_1(0, 0);
     if (current_as != "DemoWait") {
         static_cast<uking::act::Player*>(mActor)->switchToAnimSequenceMaybe("DemoWait", true,
-                                                                           -1.0f);
+                                                                            -1.0f);
     }
 
     mMatrix = mActor->getMtx();
     mColorChangeMaterialIndex = -1;
 }
 
+// NON_MATCHING: the outgoing message type temporary is placed at a different stack slot.
 void PlayerStainWait::leave_() {
     mActor->setMtx(mMatrix, false, true);
 
@@ -52,6 +52,9 @@ void PlayerStainWait::leave_() {
     }
 }
 
+// NON_MATCHING: the compiler schedules the matrix multiplication differently and orders the
+// material index comparison differently; it also places the outgoing message type temporary at a
+// different stack slot. The logic is identical.
 void PlayerStainWait::calc_() {
     f32 angle = 0.0f;
     if (auto* controller = ksys::frm::SeadController::getInstance())

@@ -25,11 +25,12 @@ protected:
 
 private:
     // The material index of the color change that was applied last; -1 when unset.
-    s32 mColorChangeMaterialIndex = -1;
+    s32 mColorChangeMaterialIndex = -1;  // 0x20
     // Sends the color change messages to the player's armor actors.
-    ksys::MessageTransceiverTxOnly mMessageTransceiver;
+    ksys::MessageTransceiverTxOnly mMessageTransceiver;  // 0x28
     // The player's matrix when entering; restored on leave.
-    sead::Matrix34f mMatrix = sead::Matrix34f::ident;
+    sead::Matrix34f mMatrix = sead::Matrix34f::ident;  // 0x78
 };
+KSYS_CHECK_SIZE_NX150(PlayerStainWait, 0xa8);
 
 }  // namespace uking::action

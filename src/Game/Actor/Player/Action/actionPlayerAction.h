@@ -15,6 +15,10 @@ public:
 
 protected:
     void calc_() override;
+
+private:
+    /// Set once the current animation sequence reaches an AS hold event.
+    bool mIsASHoldEvent = false;  // 0x1c
 };
 
 }  // namespace uking::action
