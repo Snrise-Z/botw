@@ -37,7 +37,11 @@ add_library(gsys OBJECT
   include/gsys/gsysPointLight.h
   include/gsys/gsysSpotLight.h
   include/gsys/gsysSystemTask.h
+  include/nn/g3d/ResBoneVisibilityAnimData.h
+  include/nn/g3d/ResMaterialAnimData.h
+  include/nn/g3d/ResModelData.h
   include/nn/g3d/ResShaderArchive.h
+  include/nn/g3d/ResSkeletalAnimData.h
 
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysMemBuffer.cpp

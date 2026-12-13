@@ -4,7 +4,10 @@
 #include <container/seadPtrArray.h>
 #include <prim/seadSafeString.h>
 
-#include <nn/util/util_BinTypes.h>
+#include <nn/g3d/ResBoneVisibilityAnimData.h>
+#include <nn/g3d/ResMaterialAnimData.h>
+#include <nn/g3d/ResModelData.h>
+#include <nn/g3d/ResSkeletalAnimData.h>
 
 #include "KingSystem/Utils/Types.h"
 
@@ -14,39 +17,6 @@ class ResModel;
 class ResSkeletalAnim;
 class ResMaterialAnim;
 class ResBoneVisibilityAnim;
-
-// Partial models of the resource data blocks. Only the fields used by gsys are declared; the
-// name of every resource is stored as a two-byte-length-prefixed string so it is modelled with
-// nn::util::BinPtrToString.
-
-struct ResModelData {
-    u8 _0[0x10];
-    nn::util::BinPtrToString mName;  // 0x10
-    u8 _18[0x58];
-};
-KSYS_CHECK_SIZE_NX150(ResModelData, 0x70);
-
-struct ResSkeletalAnimData {
-    u8 _0[0x10];
-    nn::util::BinPtrToString mName;  // 0x10
-    u8 _18[0x48];
-};
-KSYS_CHECK_SIZE_NX150(ResSkeletalAnimData, 0x60);
-
-struct ResMaterialAnimData {
-    u8 _0[0x10];
-    nn::util::BinPtrToString mName;  // 0x10
-    u8 _18[0x60];
-};
-KSYS_CHECK_SIZE_NX150(ResMaterialAnimData, 0x78);
-
-struct ResBoneVisibilityAnimData {
-    u8 _0[0x10];
-    nn::util::BinPtrToString mName;  // 0x10
-    u8 _18[0x50];
-};
-KSYS_CHECK_SIZE_NX150(ResBoneVisibilityAnimData, 0x68);
-
 }  // namespace nn::g3d
 
 namespace gsys {
