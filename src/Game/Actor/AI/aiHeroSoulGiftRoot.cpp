@@ -99,7 +99,7 @@ bool HeroSoulGiftRoot::calcBaseMtx(sead::Matrix34f* mtx) {
         return true;
     }
 
-    if (getActor()->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::_200)) {
+    if (getActor()->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::PlayerControl)) {
         *mtx = sead::Matrix34f::ident;
         return true;
     }
