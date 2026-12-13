@@ -98117,10 +98117,10 @@ Address,Quality,Size,Name
 0x0000007101320784,O,000096,_ZThn24_N4ksys4phys11WorldBorderD0Ev
 0x00000071013207e4,O,000008,_ZThn32_N4ksys4phys11WorldBorderD1Ev
 0x00000071013207ec,O,000096,_ZThn32_N4ksys4phys11WorldBorderD0Ev
-0x000000710132084c,U,000648,ksys::phys::havokThreadsStuff
+0x000000710132084c,M,000648,_ZN4ksys4phys21HavokWorkerThreadPoolC1EP20hkCpuThreadPoolCinfoNS0_16ContactLayerTypeERKN4sead14SafeStringBaseIcEE
 0x0000007101320ad4,U,000080,
-0x0000007101320b24,U,000004,ksys::phys::HavokWorkerThreadPool::dtor
-0x0000007101320b28,U,000088,ksys::phys::HavokWorkerThreadPool::dtorDelete
+0x0000007101320b24,O,000004,_ZN4ksys4phys21HavokWorkerThreadPoolD1Ev
+0x0000007101320b28,O,000088,_ZN4ksys4phys21HavokWorkerThreadPoolD0Ev
 0x0000007101320b80,U,000032,
 0x0000007101320ba0,O,000044,_ZN4ksys10MessageAckC1EbbRKNS_16MesTransceiverIdERKNS_11MessageTypeEPv
 0x0000007101320bcc,O,000004,_ZN4ksys10MessageAckD1Ev
