@@ -30,7 +30,7 @@ private:
     u64 _30 = 0;  // 0x30
     u64 _38 = 0;  // 0x38
 
-    sead::FixedSafeString<64> _40;  // 0x40
+    sead::FixedSafeString<64> mMessage;  // 0x40
 
     s32 _98 = -1;                  // 0x98
     s32 mTradeItemNum = -1;        // 0x9c

@@ -22,10 +22,14 @@ public:
         agl::utl::Parameter<float> mPosDensityChgRange;
         agl::utl::Parameter<float> mPosDensityChgPower;
         agl::utl::Parameter<float> mPosDensityChgSpeed;
-        u32 _100;
-        u8 _104;
+        /// Normalised progress (0..1) of the position density change animation.
+        float mPosDensityChgProgress;
+        /// State of the position density change animation (0 = randomise, 1 = fade in, 2 = fade
+        /// out).
+        u8 mPosDensityChgState;
         agl::utl::Parameter<float> mWindVecAdd;
-        float _128;
+        /// Per-cloud random phase added to the wind direction.
+        float mWindAngleSeed;
         u32 _12c;
         agl::utl::Parameter<int> mBaseTextureNo;
         agl::utl::Parameter<int> mNoiseTextureNo;
@@ -53,33 +57,45 @@ public:
         agl::utl::Parameter<float> mDensityMax;
         agl::utl::Parameter<float> mDensityMin;
         agl::utl::Parameter<float> mDensitySinSeedAdd;
-        float _1e0;
-        bool _1e4;
+        /// Accumulated phase of the density oscillation.
+        float mDensitySinSeed;
+        /// Whether to use the fixed mDensity value instead of the oscillating one.
+        bool mbDensityFixed;
         agl::utl::Parameter<float> mAlphaMulMax;
         agl::utl::Parameter<float> mAlphaMulMin;
         agl::utl::Parameter<float> mAlphaMulSinSeedAdd;
-        float _248;
-        bool _24c;
+        /// Accumulated phase of the alpha multiplier oscillation.
+        float mAlphaMulSinSeed;
+        /// Whether to use the fixed mAlphaMul value instead of the oscillating one.
+        bool mbAlphaMulFixed;
         agl::utl::Parameter<float> mDistotionMax;
         agl::utl::Parameter<float> mDistotionMin;
         agl::utl::Parameter<float> mDistotionSinSeedAdd;
-        float _2b0;
-        bool _2b4;
+        /// Accumulated phase of the distortion oscillation.
+        float mDistotionSinSeed;
+        /// Whether to use the fixed mDistotion value instead of the oscillating one.
+        bool mbDistotionFixed;
         agl::utl::Parameter<float> mAlphaThresholdMax;
         agl::utl::Parameter<float> mAlphaThresholdMin;
         agl::utl::Parameter<float> mAlphaThresholdSinSeedAdd;
-        float _318;
-        bool _31c;
+        /// Accumulated phase of the alpha threshold oscillation.
+        float mAlphaThresholdSinSeed;
+        /// Whether to use the fixed mAlphaThreshold value instead of the oscillating one.
+        bool mbAlphaThresholdFixed;
         agl::utl::Parameter<float> mSkyHeightMax;
         agl::utl::Parameter<float> mSkyHeightMin;
         agl::utl::Parameter<float> mSkyHeightSinSeedAdd;
-        float _380;
-        bool _384;
+        /// Accumulated phase of the sky height oscillation.
+        float mSkyHeightSinSeed;
+        /// Whether to use the fixed mSkyHeight value instead of the oscillating one.
+        bool mbSkyHeightFixed;
         agl::utl::Parameter<float> mBaseTexScaleMax;
         agl::utl::Parameter<float> mBaseTexScaleMin;
         agl::utl::Parameter<float> mBaseTexScaleSinSeedAdd;
-        float _3e8;
-        bool _3ec;
+        /// Accumulated phase of the base texture scale oscillation.
+        float mBaseTexScaleSinSeed;
+        /// Whether to use the fixed mBaseTexScale value instead of the oscillating one.
+        bool mbBaseTexScaleFixed;
         agl::utl::Parameter<float> mBacklightPowe;
         agl::utl::Parameter<float> mBacklightRange;
         agl::utl::Parameter<float> mBacklightParam0;
@@ -149,15 +165,16 @@ public:
 private:
     friend class Manager;
 
-    struct StructA {
-        sead::Vector3f _0;
-        sead::Vector3f _c;
-        sead::Vector3f _18;
-        sead::Vector3f _24;
+    /// Moon and sun light directions/colors used by the sky rendering.
+    struct SkyLight {
+        sead::Vector3f mMoonDir;
+        sead::Vector3f mSunDir;
+        sead::Vector3f mMoonColor;
+        sead::Vector3f mSunColor;
         sead::Vector3f _30;
         sead::Vector3f _3c;
     };
-    StructA _20;
+    SkyLight mSkyLight;
     u16 _68;
     sead::SafeArray<PrCloud, 3> mPrCloud;
     sead::SafeArray<sead::SafeArray<PrCloudV, 2>, 3> mPrCloudV;
@@ -177,8 +194,8 @@ private:
     sead::Vector3f _3ee4;
     sead::Vector3f _3ef0;
     sead::Vector3f _3efc;
-    sead::Vector3f _3f08;
-    sead::Vector3f _3f14;
+    sead::Vector3f mSunDir;
+    sead::Vector3f mMoonOrbitAxis;
     // 0x3f20: cloud shadow position
     sead::Vector2f mCloudShadowPos;
     // 0x3f28: cloud shadow movement
@@ -186,11 +203,13 @@ private:
     int _3f30;
     int _3f34;
     float _3f38;
-    float _3f3c;
-    float _3f40;
-    float _3f44;
-    float _3f48;
-    float _3f4c;
+    /// Blend weight applied to the oscillating sky/cloud parameter values.
+    float mSkyAnimWeight;
+    float mMoonAnimWeight;
+    /// Progress (0..1) of the sun rotation over the sunrise period.
+    float mSunriseProgress;
+    float mSunriseProgressTarget;
+    float mSunriseProgressRate;
     float _3f50;
     float _3f54;
     float _3f58;

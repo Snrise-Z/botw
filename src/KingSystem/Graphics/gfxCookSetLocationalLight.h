@@ -1,6 +1,8 @@
 #pragma once
 
 #include <container/seadBuffer.h>
+#include <gfx/seadColor.h>
+#include <math/seadVector.h>
 #include "KingSystem/Graphics/aglUniformBlock.h"
 #include "KingSystem/Graphics/gfxLocationalLight.h"
 #include "KingSystem/Utils/Types.h"
@@ -15,24 +17,25 @@ public:
     ~CookSetLocationalLight() override;
 
 private:
-    u32 mState = 0;                   // 0x5c
-    agl::UniformBlock mUniformBlock;  // 0x60
-    sead::Buffer<f32> mBuffer;        // 0xd8
-    // Pairs of f32 parameters; the original stores each pair as one 64-bit word.
-    u64 _e8 = 0;                // 0xe8
-    f32 _f0 = 0.0f;             // 0xf0
-    f32 _f4 = 5.0f;             // 0xf4
-    f32 _f8 = 0.0f;             // 0xf8
-    f32 _fc = 0.0f;             // 0xfc
-    f32 _100 = 1.0f;            // 0x100
-    f32 _104 = 0.0f;            // 0x104
-    f32 mRadius = 0.3f;         // 0x108
-    f32 _10c = 0.0f;            // 0x10c
-    f32 _110 = 1.0f;            // 0x110
-    f32 _114 = 1.0f;            // 0x114
-    u64 _118 = 0;               // 0x118
+    u32 mFlags = 0;                                          // 0x5c
+    agl::UniformBlock mUniformBlock;                         // 0x60
+    sead::Buffer<f32> mBuffer;                               // 0xd8
+    sead::Vector3f mPos = sead::Vector3f(0.0f, 0.0f, 0.0f);  // 0xe8
+
+    // Parameters supplied by the light rig.
+    sead::Color4f mColor = sead::Color4f(5.0f, 0.0f, 0.0f, 1.0f);  // 0xf4
+    f32 mIntensity = 0.0f;                                         // 0x104
+    f32 mRadius = 0.3f;                                            // 0x108
+
+    // Derived by the per-frame light calculation and uploaded to the light block.
+    f32 mAlpha = 0.0f;                // 0x10c
+    f32 mFalloffRadius = 1.0f;        // 0x110
+    f32 mPackedFalloffRadius = 1.0f;  // 0x114
+    f32 mEffectiveIntensity = 0.0f;   // 0x118
+    f32 mFalloffIntensity = 0.0f;     // 0x11c
+
     void* mListNode = nullptr;  // 0x120
-    u32 _128 = 0;               // 0x128
+    f32 mFade = 0.0f;           // 0x128
 };
 KSYS_CHECK_SIZE_NX150(CookSetLocationalLight, 0x130);
 
