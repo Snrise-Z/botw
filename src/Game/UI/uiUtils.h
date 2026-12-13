@@ -7,12 +7,19 @@ namespace uking::act {
 enum class CreateEquipmentSlot : u8;
 }
 
+namespace sead {
+class Heap;
+}
+
 namespace eui {
 class LayoutEx;
 class MessageString;
 }  // namespace eui
 
 namespace uking::ui {
+
+/// Returns the heap used for temporary UI allocations.
+sead::Heap* getHeap();
 
 enum class EquipmentSlot;
 enum class PouchItemType;
@@ -111,5 +118,9 @@ void startHeartGaugeLifeUpDemo();
 
 /// 0x7100a96310: returns the actor ID currently shown by the main screen gauge, if any.
 u32 getMainScreenGaugeActorIdMaybe();
+
+/// @return whether the given rune type is the one currently selected in the rune manager.
+/// The body (0x7100a9bcd4) has not been decompiled yet; only its signature is known.
+bool isRuneCurrentItem(s32 rune_type);
 
 }  // namespace uking::ui
