@@ -2500,6 +2500,7 @@ target_sources(uking PRIVATE
   behaviorEnemyKeepAnimeDriven.h
   behaviorEnemyNeckRotate.h
   behaviorEyeBlink.h
+  behaviorFadeLeaf.cpp
   behaviorFadeLeaf.h
   behaviorFootstepReactionChanger.h
   behaviorFootstepSilencer.h
