@@ -1,4 +1,6 @@
 #include "Game/Actor/Action/actionEventChangeFadeColor.h"
+#include "KingSystem/System/UI/euiScreenMgr.h"
+#include "KingSystem/System/UI/uiFade.h"
 
 namespace uking::action {
 
@@ -12,6 +14,15 @@ bool EventChangeFadeColor::init_(sead::Heap* heap) {
 
 void EventChangeFadeColor::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Action::enter_(params);
+
+    auto* fade = sead::DynamicCast<ksys::ui::Fade>(eui::ScreenMgr::instance()->getScreen(78));
+    if (!fade)
+        return;
+
+    if (*mColor_d == 0)
+        fade->startColorAnimator(true);
+    else
+        setFailed();
 }
 
 void EventChangeFadeColor::leave_() {
@@ -25,6 +36,9 @@ void EventChangeFadeColor::loadParams_() {
 
 void EventChangeFadeColor::calc_() {
     ksys::act::ai::Action::calc_();
+
+    if (isFinished() || isFailed())
+        return;
 }
 
 }  // namespace uking::action

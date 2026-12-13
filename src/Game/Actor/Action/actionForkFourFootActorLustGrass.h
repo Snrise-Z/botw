@@ -1,5 +1,9 @@
 #pragma once
 
+#include <gsys/gsysModelAccessKey.h>
+#include <math/seadVector.h>
+#include "Game/Actor/actActorPool.h"
+#include "Game/Actor/actGanonBeastGrudgeMarkMgr.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -14,6 +18,9 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+
+    bool hasUpdateForPreDeleteCb() override;
+    bool updateForPreDelete() override;
 
 protected:
     void calc_() override;
@@ -36,6 +43,25 @@ protected:
     sead::SafeString mNode4Name_s{};
     // static_param at offset 0x80
     const sead::Vector3f* mWorldOffset_s{};
+    // 0x88
+    uking::GanonBeastGrudgeMarkMgr mGrudgeMarkMgr;
+    // 0x90
+    uking::act::ActorPool mActorPool;
+    // 0xa0
+    sead::Vector4f mRadii;
+    // 0xb0
+    gsys::BoneAccessKeyEx mNode1Handle;
+    // 0xe8
+    gsys::BoneAccessKeyEx mNode2Handle;
+    // 0x120
+    gsys::BoneAccessKeyEx mNode3Handle;
+    // 0x158
+    gsys::BoneAccessKeyEx mNode4Handle;
+    // 0x190
+    s32 mNodeIndices[4];
+    // 0x1a0
+    u8 mEventFlags = 0;
 };
+KSYS_CHECK_SIZE_NX150(ForkFourFootActorLustGrass, 0x1a8);
 
 }  // namespace uking::action

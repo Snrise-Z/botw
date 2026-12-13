@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
@@ -86,186 +87,193 @@ public:
     static bool runeMgrCheckCanUseSquareBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool runeMgrCheckCanUseRoundBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Sets the matrix that the player will be placed at on the next frame (used for warps).
+    void setNewPlayerMtx(const sead::Matrix34f& mtx);
+
+    /// Stores the restart position and Y angle used when the player is restarted.
+    static void setRestartBuf(const ksys::act::ActorLinkConstDataAccess& accessor, void* pos,
+                              f32 angle);
+
     // Actor's virtuals occupy the first slots of the vtable. The remaining slots have not been
     // decompiled: the lower ones belong to CombatActor/DynamicActor and the rest to PlayerBase.
     // They are declared here (in vtable order) so that virtual calls through a PlayerBase land on
     // the same slots as in the original.
-    virtual void m148();                                 // 0x4a0
-    virtual void m149();                                 // 0x4a8
-    virtual void m150();                                 // 0x4b0
-    virtual void m151();                                 // 0x4b8
-    virtual void m152();                                 // 0x4c0
-    virtual void m153();                                 // 0x4c8
-    virtual void m154();                                 // 0x4d0
-    virtual void m155();                                 // 0x4d8
-    virtual void m156();                                 // 0x4e0
-    virtual void m157();                                 // 0x4e8
-    virtual void m158();                                 // 0x4f0
-    virtual void m159();                                 // 0x4f8
-    virtual void m160();                                 // 0x500
-    virtual void m161();                                 // 0x508
-    virtual void m162();                                 // 0x510
-    virtual void m163();                                 // 0x518
-    virtual void m164();                                 // 0x520
-    virtual void m165();                                 // 0x528
-    virtual void m166();                                 // 0x530
-    virtual void m167();                                 // 0x538
-    virtual void m168();                                 // 0x540
-    virtual void m169();                                 // 0x548
-    virtual void m170();                                 // 0x550
-    virtual void m171();                                 // 0x558
-    virtual void m172();                                 // 0x560
-    virtual void m173();                                 // 0x568
-    virtual void m174();                                 // 0x570
-    virtual void m175();                                 // 0x578
-    virtual void m176();                                 // 0x580
-    virtual bool isRidingHorse();                        // 0x588
-    virtual void m178();                                 // 0x590
-    virtual void isBowEquipmentType();                   // 0x598
-    virtual void isReloadingOrChargingOrShootingBow();   // 0x5a0
-    virtual void isPlayingWeaponThrowChargeOrThrowAS();  // 0x5a8
-    virtual void isPlayingWeaponThrowAS();               // 0x5b0
-    virtual void isPlayingHorseBowEndUpperAS();          // 0x5b8
-    virtual void m184();                                 // 0x5c0
-    virtual void isHangingOnWall();                      // 0x5c8
-    virtual void isClimbing();                           // 0x5d0
-    virtual void isOnLadder();                           // 0x5d8
-    virtual void isSwimming();                           // 0x5e0
-    virtual void isSwimDashActive();                     // 0x5e8
-    virtual void isDiveMoveActive();                     // 0x5f0
-    virtual void isWaterFallActive();                    // 0x5f8
-    virtual void m192();                                 // 0x600
-    virtual void isShieldRide_();                        // 0x608
-    virtual void isParagliderOut();                      // 0x610
-    virtual void isParagliderLanding();                  // 0x618
-    virtual void isKokkoGlideActive();                   // 0x620
-    virtual void m197();                                 // 0x628
-    virtual void isNoShieldDamageFloor();                // 0x630
-    virtual void isSquatting();                          // 0x638
-    virtual void isInAir();                              // 0x640
-    virtual void isCaught();                             // 0x648
-    virtual void isSubjectiveView();                     // 0x650
-    virtual void isGrabPouchUpperASActive();             // 0x658
-    virtual void isDyingOrRespawning();                  // 0x660
-    virtual void isBlownOffOrDying();                    // 0x668
-    virtual void isRespawnFadedOutMaybe();               // 0x670
-    virtual void isLargeDamageBlownOff();                // 0x678
-    virtual void m208();                                 // 0x680
-    virtual void m209();                                 // 0x688
-    virtual void m210();                                 // 0x690
-    virtual void m211();                                 // 0x698
-    virtual void isCameraChaseBlocked();                 // 0x6a0
-    virtual void isMasterSwordEquipped();                // 0x6a8
-    virtual void m214();                                 // 0x6b0
-    virtual void m215();                                 // 0x6b8
-    virtual void armorEffectHasWakeWindEffect();         // 0x6c0
-    virtual void m217();                                 // 0x6c8
-    virtual void m218();                                 // 0x6d0
-    virtual void m219();                                 // 0x6d8
-    virtual void m220();                                 // 0x6e0
-    virtual void m221();                                 // 0x6e8
-    virtual void isInPlayerDeadAI();                     // 0x6f0
-    virtual void getRiddenMotorcycleVec1178AndFlag();    // 0x6f8
-    virtual void isDoingChargeAttack();                  // 0x700
-    virtual void isPlayingWeaponEquipAS();               // 0x708
-    virtual void isPlayingItemEquipOrBombReadyAS();      // 0x710
-    virtual void isHoldingKatana();                      // 0x718
-    virtual void releaseCarriedObject();                 // 0x720
-    virtual void stopSlowTime();                         // 0x728
-    virtual void m230();                                 // 0x730
-    virtual void getWeaponBonusRate();                   // 0x738
-    virtual void getAncientAttackRate();                 // 0x740
-    virtual void getWeaponBrakeRate();                   // 0x748
-    virtual void getUpperUseMantleType();                // 0x750
-    virtual void getTemperature();                       // 0x758
-    virtual void getBoneAttackRate();                    // 0x760
-    virtual void isJumpButtonTrig();                     // 0x768
-    virtual void isJumpButtonHold();                     // 0x770
-    virtual void m239();                                 // 0x778
-    virtual void m240();                                 // 0x780
-    virtual void m241();                                 // 0x788
-    virtual void m242();                                 // 0x790
-    virtual void isReloadingOrChargingBow();             // 0x798
-    virtual void getAimDir();                            // 0x7a0
-    virtual void getPosCopyMagnesis3Maybe();             // 0x7a8
-    virtual void getAimBasePos();                        // 0x7b0
-    virtual void m247();                                 // 0x7b8
-    virtual void getEquippedBowLength();                 // 0x7c0
-    virtual void m249();                                 // 0x7c8
-    virtual void m250();                                 // 0x7d0
-    virtual void m251();                                 // 0x7d8
-    virtual void m252();                                 // 0x7e0
-    virtual void m253();                                 // 0x7e8
-    virtual void m254();                                 // 0x7f0
-    virtual void m255();                                 // 0x7f8
-    virtual void isItemOrBombStartASPlaying();           // 0x800
-    virtual void isItemStartASPlaying();                 // 0x808
-    virtual void getClimbMoveAngle();                    // 0x810
-    virtual void m259();                                 // 0x818
-    virtual void m260();                                 // 0x820
-    virtual void getLadderMoveAngle();                   // 0x828
-    virtual void isGroundForEvent();                     // 0x830
-    virtual void getRagdollPhysics();                    // 0x838
-    virtual void getRagdollPhysicsConst();               // 0x840
-    virtual sead::Vector3f& m265();                      // 0x848
+    virtual void m148();                                                             // 0x4a0
+    virtual void m149();                                                             // 0x4a8
+    virtual void m150();                                                             // 0x4b0
+    virtual void m151();                                                             // 0x4b8
+    virtual void m152();                                                             // 0x4c0
+    virtual void m153();                                                             // 0x4c8
+    virtual void m154();                                                             // 0x4d0
+    virtual void m155();                                                             // 0x4d8
+    virtual void m156();                                                             // 0x4e0
+    virtual void m157();                                                             // 0x4e8
+    virtual void m158();                                                             // 0x4f0
+    virtual void m159();                                                             // 0x4f8
+    virtual void m160();                                                             // 0x500
+    virtual void m161();                                                             // 0x508
+    virtual void m162();                                                             // 0x510
+    virtual void m163();                                                             // 0x518
+    virtual void m164();                                                             // 0x520
+    virtual void m165();                                                             // 0x528
+    virtual void m166();                                                             // 0x530
+    virtual void m167();                                                             // 0x538
+    virtual void m168();                                                             // 0x540
+    virtual void m169();                                                             // 0x548
+    virtual void m170();                                                             // 0x550
+    virtual void m171();                                                             // 0x558
+    virtual void m172();                                                             // 0x560
+    virtual void m173();                                                             // 0x568
+    virtual void m174();                                                             // 0x570
+    virtual void m175();                                                             // 0x578
+    virtual void m176();                                                             // 0x580
+    virtual bool isRidingHorse();                                                    // 0x588
+    virtual void m178();                                                             // 0x590
+    virtual void isBowEquipmentType();                                               // 0x598
+    virtual void isReloadingOrChargingOrShootingBow();                               // 0x5a0
+    virtual void isPlayingWeaponThrowChargeOrThrowAS();                              // 0x5a8
+    virtual void isPlayingWeaponThrowAS();                                           // 0x5b0
+    virtual void isPlayingHorseBowEndUpperAS();                                      // 0x5b8
+    virtual void m184();                                                             // 0x5c0
+    virtual void isHangingOnWall();                                                  // 0x5c8
+    virtual void isClimbing();                                                       // 0x5d0
+    virtual void isOnLadder();                                                       // 0x5d8
+    virtual void isSwimming();                                                       // 0x5e0
+    virtual void isSwimDashActive();                                                 // 0x5e8
+    virtual void isDiveMoveActive();                                                 // 0x5f0
+    virtual void isWaterFallActive();                                                // 0x5f8
+    virtual void m192();                                                             // 0x600
+    virtual bool isShieldRide_();                                                    // 0x608
+    virtual void isParagliderOut();                                                  // 0x610
+    virtual void isParagliderLanding();                                              // 0x618
+    virtual void isKokkoGlideActive();                                               // 0x620
+    virtual void m197();                                                             // 0x628
+    virtual void isNoShieldDamageFloor();                                            // 0x630
+    virtual void isSquatting();                                                      // 0x638
+    virtual void isInAir();                                                          // 0x640
+    virtual void isCaught();                                                         // 0x648
+    virtual void isSubjectiveView();                                                 // 0x650
+    virtual void isGrabPouchUpperASActive();                                         // 0x658
+    virtual void isDyingOrRespawning();                                              // 0x660
+    virtual void isBlownOffOrDying();                                                // 0x668
+    virtual void isRespawnFadedOutMaybe();                                           // 0x670
+    virtual void isLargeDamageBlownOff();                                            // 0x678
+    virtual void m208();                                                             // 0x680
+    virtual void m209();                                                             // 0x688
+    virtual void m210();                                                             // 0x690
+    virtual void m211();                                                             // 0x698
+    virtual void isCameraChaseBlocked();                                             // 0x6a0
+    virtual void isMasterSwordEquipped();                                            // 0x6a8
+    virtual void m214();                                                             // 0x6b0
+    virtual void m215();                                                             // 0x6b8
+    virtual void armorEffectHasWakeWindEffect();                                     // 0x6c0
+    virtual void m217();                                                             // 0x6c8
+    virtual void m218();                                                             // 0x6d0
+    virtual void m219();                                                             // 0x6d8
+    virtual void m220();                                                             // 0x6e0
+    virtual void m221();                                                             // 0x6e8
+    virtual void isInPlayerDeadAI();                                                 // 0x6f0
+    virtual void getRiddenMotorcycleVec1178AndFlag();                                // 0x6f8
+    virtual void isDoingChargeAttack();                                              // 0x700
+    virtual void isPlayingWeaponEquipAS();                                           // 0x708
+    virtual void isPlayingItemEquipOrBombReadyAS();                                  // 0x710
+    virtual void isHoldingKatana();                                                  // 0x718
+    virtual void releaseCarriedObject();                                             // 0x720
+    virtual void stopSlowTime();                                                     // 0x728
+    virtual void m230();                                                             // 0x730
+    virtual void getWeaponBonusRate();                                               // 0x738
+    virtual void getAncientAttackRate();                                             // 0x740
+    virtual void getWeaponBrakeRate();                                               // 0x748
+    virtual void getUpperUseMantleType();                                            // 0x750
+    virtual void getTemperature();                                                   // 0x758
+    virtual void getBoneAttackRate();                                                // 0x760
+    virtual void isJumpButtonTrig();                                                 // 0x768
+    virtual void isJumpButtonHold();                                                 // 0x770
+    virtual void m239();                                                             // 0x778
+    virtual void m240();                                                             // 0x780
+    virtual void m241();                                                             // 0x788
+    virtual void m242();                                                             // 0x790
+    virtual void isReloadingOrChargingBow();                                         // 0x798
+    virtual void getAimDir();                                                        // 0x7a0
+    virtual void getPosCopyMagnesis3Maybe();                                         // 0x7a8
+    virtual void getAimBasePos();                                                    // 0x7b0
+    virtual void m247();                                                             // 0x7b8
+    virtual void getEquippedBowLength();                                             // 0x7c0
+    virtual void m249();                                                             // 0x7c8
+    virtual void m250();                                                             // 0x7d0
+    virtual void m251();                                                             // 0x7d8
+    virtual void m252();                                                             // 0x7e0
+    virtual void m253();                                                             // 0x7e8
+    virtual void m254();                                                             // 0x7f0
+    virtual void m255();                                                             // 0x7f8
+    virtual void isItemOrBombStartASPlaying();                                       // 0x800
+    virtual void isItemStartASPlaying();                                             // 0x808
+    virtual void getClimbMoveAngle();                                                // 0x810
+    virtual void m259();                                                             // 0x818
+    virtual void m260();                                                             // 0x820
+    virtual void getLadderMoveAngle();                                               // 0x828
+    virtual void isGroundForEvent();                                                 // 0x830
+    virtual void getRagdollPhysics();                                                // 0x838
+    virtual void getRagdollPhysicsConst();                                           // 0x840
+    virtual sead::Vector3f& m265();                                                  // 0x848
     virtual void switchEquipmentForEvent(const sead::SafeString& slot, int frames);  // 0x850
-    virtual void equipWeapon();                          // 0x858
-    virtual bool isWeaponEquipped();                     // 0x860
-    virtual bool isShieldEquipped();                     // 0x868
-    virtual bool isBowEquipped();                        // 0x870
-    virtual void getWeaponType();                        // 0x878
-    virtual void getArmorNameOrDefault();                // 0x880
-    virtual void getEquippedSword();                     // 0x888
-    virtual void getEquippedShield();                    // 0x890
-    virtual void getEquippedBow();                       // 0x898
-    virtual void getArmorActor();                        // 0x8a0
-    virtual void acquireArmorActor();                    // 0x8a8
-    virtual void getArmorDyeColorMaybe();                // 0x8b0
-    virtual void getNumEquippedDyeableArmors();          // 0x8b8
-    virtual bool isAnyArmorSlotEmpty();                  // 0x8c0
-    virtual bool isEquippedDyedArmor();                  // 0x8c8
-    virtual void getArmorSeriesType();                   // 0x8d0
-    virtual void getEnemyTeamMaybe();                    // 0x8d8
-    virtual bool isFullArmorSeriesSet();                 // 0x8e0
-    virtual bool isArmorSeriesInSlotMaybe();             // 0x8e8
-    virtual void getMaskType();                          // 0x8f0
-    virtual bool isUnequipping();                        // 0x8f8
-    virtual void getRiddenHorseGear();                   // 0x900
-    virtual void getRiddenMountEffectiveGear();          // 0x908
-    virtual bool isRiddenMountAccelerating();            // 0x910
-    virtual void getRiddenAnimalType();                  // 0x918
-    virtual void m292();                                 // 0x920
-    virtual bool canTalkToNpcWhileRiding();              // 0x928
-    virtual void m294();                                 // 0x930
-    virtual void m295();                                 // 0x938
-    virtual void m296();                                 // 0x940
-    virtual void getAttackComboCount();                  // 0x948
-    virtual void m298();                                 // 0x950
-    virtual void m299();                                 // 0x958
-    virtual void m300();                                 // 0x960
-    virtual void getArrowChargeRate();                   // 0x968
-    virtual bool isInBowShootState();                    // 0x970
-    virtual void m303();                                 // 0x978
-    virtual bool isMasterSwordAtFullLife();              // 0x980
-    virtual void getMasterSwordLifeClamped();            // 0x988
-    virtual bool isStaminaExhausted();                   // 0x990
-    virtual void setPlayerStateToUnequipAndWait();       // 0x998
-    virtual void m308();                                 // 0x9a0
-    virtual void setModelOpacityWithEquipment();         // 0x9a8
-    virtual void approachModelOpacity();                 // 0x9b0
-    virtual void setActorFlag2_20WithEquipment();        // 0x9b8
-    virtual void getModelBoneIndex();                    // 0x9c0
-    virtual void m313();                                 // 0x9c8
-    virtual void getDamageColor();                       // 0x9d0
-    virtual void getModelOpacityForEquipmentMaybe();     // 0x9d8
-    virtual void getWarpEffectValue();                   // 0x9e0
-    virtual void getChemicalIceRatio();                  // 0x9e8
-    virtual void m318();                                 // 0x9f0
-    virtual void getNoiseRate();                         // 0x9f8
-    virtual void getStatusEffectSpeed();                 // 0xa00
-    virtual s32 getExtraLife();                          // 0xa08
-    virtual s32 getExtraEnergy();                        // 0xa10
-    virtual void clearStatusEffects();                   // 0xa18
+    virtual void equipWeapon();                                                      // 0x858
+    virtual bool isWeaponEquipped();                                                 // 0x860
+    virtual bool isShieldEquipped();                                                 // 0x868
+    virtual bool isBowEquipped();                                                    // 0x870
+    virtual void getWeaponType();                                                    // 0x878
+    virtual void getArmorNameOrDefault();                                            // 0x880
+    virtual void getEquippedSword();                                                 // 0x888
+    virtual void getEquippedShield();                                                // 0x890
+    virtual void getEquippedBow();                                                   // 0x898
+    virtual void getArmorActor();                                                    // 0x8a0
+    virtual void acquireArmorActor();                                                // 0x8a8
+    virtual void getArmorDyeColorMaybe();                                            // 0x8b0
+    virtual void getNumEquippedDyeableArmors();                                      // 0x8b8
+    virtual bool isAnyArmorSlotEmpty();                                              // 0x8c0
+    virtual bool isEquippedDyedArmor();                                              // 0x8c8
+    virtual void getArmorSeriesType();                                               // 0x8d0
+    virtual void getEnemyTeamMaybe();                                                // 0x8d8
+    virtual bool isFullArmorSeriesSet();                                             // 0x8e0
+    virtual bool isArmorSeriesInSlotMaybe();                                         // 0x8e8
+    virtual void getMaskType();                                                      // 0x8f0
+    virtual bool isUnequipping();                                                    // 0x8f8
+    virtual void getRiddenHorseGear();                                               // 0x900
+    virtual void getRiddenMountEffectiveGear();                                      // 0x908
+    virtual bool isRiddenMountAccelerating();                                        // 0x910
+    virtual void getRiddenAnimalType();                                              // 0x918
+    virtual void m292();                                                             // 0x920
+    virtual bool canTalkToNpcWhileRiding();                                          // 0x928
+    virtual void m294();                                                             // 0x930
+    virtual void m295();                                                             // 0x938
+    virtual void m296();                                                             // 0x940
+    virtual void getAttackComboCount();                                              // 0x948
+    virtual void m298();                                                             // 0x950
+    virtual void m299();                                                             // 0x958
+    virtual void m300();                                                             // 0x960
+    virtual void getArrowChargeRate();                                               // 0x968
+    virtual bool isInBowShootState();                                                // 0x970
+    virtual void m303();                                                             // 0x978
+    virtual bool isMasterSwordAtFullLife();                                          // 0x980
+    virtual void getMasterSwordLifeClamped();                                        // 0x988
+    virtual bool isStaminaExhausted();                                               // 0x990
+    virtual void setPlayerStateToUnequipAndWait();                                   // 0x998
+    virtual void m308();                                                             // 0x9a0
+    virtual void setModelOpacityWithEquipment();                                     // 0x9a8
+    virtual void approachModelOpacity();                                             // 0x9b0
+    virtual void setActorFlag2_20WithEquipment();                                    // 0x9b8
+    virtual void getModelBoneIndex();                                                // 0x9c0
+    virtual void m313();                                                             // 0x9c8
+    virtual void getDamageColor();                                                   // 0x9d0
+    virtual void getModelOpacityForEquipmentMaybe();                                 // 0x9d8
+    virtual void getWarpEffectValue();                                               // 0x9e0
+    virtual void getChemicalIceRatio();                                              // 0x9e8
+    virtual void m318();                                                             // 0x9f0
+    virtual void getNoiseRate();                                                     // 0x9f8
+    virtual void getStatusEffectSpeed();                                             // 0xa00
+    virtual s32 getExtraLife();                                                      // 0xa08
+    virtual s32 getExtraEnergy();                                                    // 0xa10
+    virtual void clearStatusEffects();                                               // 0xa18
 
     // These player fields have not been decompiled yet.
     u8 _840[0x3fc];  // 0x83c
@@ -276,7 +284,9 @@ public:
 
     u32 mPlayerFlags;  // 0xc44
 
-    u8 _c48[0x10];  // 0xc48
+    // Bit 0x01000000 is cleared while the player is climbing a waterfall.
+    u32 mPlayerFlags2;  // 0xc48
+    u8 _c4c[0x0c];      // 0xc4c
 
     // Guards mFlags while equipment actors are being (re)created.
     sead::CriticalSection mEquipChangeLock;  // 0xc58
@@ -284,7 +294,18 @@ public:
     // bit 0x20 is set once the equipment change request was handed off to the game.
     u32 mFlags;  // 0xc98
 
-    u8 _c9c[0x7c];  // 0xc9c
+    u8 _c9c[0x50];  // 0xc9c
+
+    // Bit flags describing the player's current state. Bit 0 is set while a Stain action is
+    // active; other bits mark squatting, being in the air, climbing, hanging on a wall, ...
+    u32 mStateFlags;  // 0xcec
+
+    u8 _cf0[2];  // 0xcf0
+
+    /// Player state flags. Bit 6 is set while the Magnesis rune is holding an object.
+    u8 mPlayerStateFlags;  // 0xcf2
+
+    u8 _cf3[0x25];  // 0xcf3
 
     /// The player's current hell (trial) type; -1 when unset.
     s32 mHellType;  // 0xd18
@@ -294,7 +315,12 @@ public:
     // Name of the actor that last dealt damage to the player.
     sead::SafeString mLastDamageAttackerName;  // 0xda0
 
-    u8 _db0[0x108];  // 0xdb0
+    u8 _db0[0xe58 - 0xdb0];  // 0xdb0
+
+    /// Target height the player climbs to while swimming up a waterfall.
+    f32 mWaterFallTargetY;  // 0xe58
+
+    u8 _e5c[0xeb8 - 0xe5c];  // 0xe5c
 
     // Guards the pending equipment change requests below.
     sead::CriticalSection mPendingEquipChangeLock;  // 0xeb8
@@ -314,7 +340,12 @@ public:
     u64 mPendingWeaponChangeValueShield __attribute__((packed));  // 0x112c
     u64 mPendingWeaponChangeValueBow __attribute__((packed));     // 0x1134
 
-    u8 _113c[0x17d0 - 0x113c];  // 0x113c
+    u8 _113c[0x1770 - 0x113c];  // 0x113c
+
+    /// Position the player last used for a waterfall climb.
+    sead::Vector3f mWaterFallBasePos;  // 0x1770
+
+    u8 _177c[0x17d0 - 0x177c];  // 0x177c
 
     /// The controller the player is currently using.
     sead::Controller* mController;  // 0x17d0

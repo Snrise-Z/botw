@@ -1,14 +1,27 @@
 target_sources(uking PRIVATE
+  chmBody.h
+  chmChemicalStateAccum.h
   chmElement.h
   chmElementBase.h
   chmElementName.h
+  chmElementUserTag.cpp
   chmElementUserTag.h
+  chmEnvInfo.cpp
+  chmEnvInfo.h
+  chmObject.cpp
+  chmObject.h
+  chmObjectHolder.cpp
+  chmObjectHolder.h
+  chmObjectSet.cpp
+  chmObjectSet.h
   chmRigid.cpp
   chmRigid.h
   chmRoot.cpp
   chmRoot.h
   chmShape.cpp
   chmShape.h
+  chmSystem.cpp
+  chmSystem.h
   chmSystemConfig.cpp
   chmSystemConfig.h
   chmSystemConfigObjs.cpp
