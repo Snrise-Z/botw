@@ -23,6 +23,8 @@ public:
     explicit MessageSenderHorseRideMoveTo(ksys::act::Actor& actor)
         : act::MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
 
+    ~MessageSenderHorseRideMoveTo() override;
+
     void* getUserData() override { return &mData; }
 
     // 0x18
