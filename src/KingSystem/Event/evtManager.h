@@ -89,6 +89,8 @@ public:
     uking::act::ICamera* getCamera() const { return mCamera; }
     bool isCameraSuspended() const { return mCameraSuspended; }
 
+    f32 getClipElapsedTime(s32 clip_index) const;
+
 private:
     u8 _28[0x20];                            // 0x28
     MesTransceiverId* mMsgTransceiverId;     // 0x48

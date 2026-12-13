@@ -1,6 +1,8 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
+
 #include "KingSystem/Physics/physDefines.h"
 
 namespace ksys::phys {
@@ -22,8 +24,15 @@ public:
     bool isWaterClimbEnabled() const { return mFlags1.isOnBit(2); }
 
 private:
-    // TODO: name the rest of the members.
-    u8 _0[0x114];             // 0x000
+    // TODO: model/name the rest of the layout.
+    u8 _0[0x70];  // 0x000
+
+public:
+    /// Gravity that is applied to the controller. Copied from ksys::phys::System.
+    /* 0x70 */ sead::Vector3f mGravity;
+
+private:
+    u8 _7c[0x98];             // 0x07c
     sead::BitFlag16 mFlags0;  // 0x114
     sead::BitFlag16 mFlags1;  // 0x116
 };

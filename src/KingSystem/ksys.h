@@ -1,5 +1,7 @@
 #pragma once
 
+#include <basis/seadTypes.h>
+
 namespace sead {
 class Heap;
 }
@@ -19,6 +21,9 @@ bool isGameOver();
 void setIsGameOver(bool is_game_over);
 
 void initBaseProcMgr(sead::Heap* heap);
+
+// 0x0000007100f3d304
+s32 getSceneStatus();
 
 // 0x0000007100f3a8d8
 void preInitializeApp(const InitParams& params);

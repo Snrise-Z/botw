@@ -96,6 +96,15 @@ public:
     void deleteArrays();
     void release(Object* obj, bool a1);
     bool allocLinksToSelf(s32 num_links, sead::Heap* heap);
+    bool allocLinks(s32 num_demo_member, s32 num_other, s32 num_cs, sead::Heap* heap);
+    bool allocRails(s32 num_rails, sead::Heap* heap);
+    bool addLink(Object* other, const sead::SafeString& type, bool map_passive, Object* src,
+                 MubinIter* iter);
+    bool isGroupInitComplete() const;
+
+    bool isGenGroupInitState3() const;
+    void setNumExecLinkTagTo1();
+    void requestGenGroupInit();
 
     bool sub_7100D4EC40(Object* src, ObjectLink* link, Object* dest);
     void sub_7100D4FB78(Object* obj);
