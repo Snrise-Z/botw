@@ -9,6 +9,7 @@
 #include <gsys/gsysModelScene.h>
 #include <heap/seadDisposer.h>
 #include <mc/seadJobQueue.h>
+#include "KingSystem/Graphics/gfxShadowCascadeCtrl.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::gfx {
@@ -43,6 +44,9 @@ public:
     /// Returns the model scene at the given index, or nullptr if there is none.
     gsys::ModelScene* getModelSceneAt(s32 index) const { return mModelScenes.at(index); }
 
+    /// Returns the cascade shadow controller, or nullptr if it has not been created yet.
+    ShadowCascadeCtrl* getShadowCascadeCtrl() const { return mShadowCascadeCtrl; }
+
 private:
     u8 _118[0x150 - 0x118];                         // 0x118
     sead::PtrArray<gsys::ModelScene> mModelScenes;  // 0x150
@@ -53,7 +57,9 @@ private:
     u8 _281[0x288 - 0x281];                         // 0x281
     sead::FixedSizeJQ mRendererLodQueue;            // 0x288
     sead::FixedSizeJQ mRenderer2Queue;              // 0x328
-    u8 _3c8[0xfe8 - 0x3c8];                         // 0x3c8
+    u8 _3c8[0xa98 - 0x3c8];                         // 0x3c8
+    ShadowCascadeCtrl* mShadowCascadeCtrl;          // 0xa98
+    u8 _aa0[0xfe8 - 0xaa0];                         // 0xaa0
 };
 
 KSYS_CHECK_SIZE_NX150(System, 0xfe8);

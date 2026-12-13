@@ -1,4 +1,6 @@
 #include "Game/Actor/Action/actionEventChangeShadowNearAndFar.h"
+#include "KingSystem/Graphics/gfxShadowCascadeCtrl.h"
+#include "KingSystem/Graphics/gfxSystem.h"
 
 namespace uking::action {
 
@@ -26,8 +28,26 @@ void EventChangeShadowNearAndFar::loadParams_() {
     getDynamicParam(&mIsFarSetManual_d, "IsFarSetManual");
 }
 
+// NON_MATCHING: identical logic; clang schedules the two independent loads (the manual value
+// pointer and the flag field) in the opposite order.
 void EventChangeShadowNearAndFar::calc_() {
-    ksys::act::ai::Action::calc_();
+    auto* system = ksys::gfx::System::instance();
+    if (!system)
+        return;
+
+    auto* ctrl = system->getShadowCascadeCtrl();
+    if (!ctrl)
+        return;
+
+    if (*mIsNearSetManual_d) {
+        ctrl->mFlags.set(ksys::gfx::ShadowCascadeCtrl::Flag::IsNearSetManual);
+        ctrl->mManualNear = *mManualNearValue_d;
+    }
+
+    if (*mIsFarSetManual_d) {
+        ctrl->mFlags.set(ksys::gfx::ShadowCascadeCtrl::Flag::IsFarSetManual);
+        ctrl->mManualFar = *mManualFarValue_d;
+    }
 }
 
 }  // namespace uking::action
