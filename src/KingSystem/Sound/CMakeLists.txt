@@ -21,6 +21,7 @@ target_sources(uking PRIVATE
   sndOcclusionMgr.h
   sndResourceList.h
   sndResourceManager.h
+  sndSceneSoundCtrl.h
   sndSound.cpp
   sndSound.h
   sndSoundCalcThread.cpp
