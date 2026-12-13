@@ -18,7 +18,7 @@ public:
 
     public:
         Parameter();
-        virtual ~Parameter();
+        virtual ~Parameter() = default;
 
         s32 _8;  // 0x08
     };

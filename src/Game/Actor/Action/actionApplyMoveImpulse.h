@@ -22,6 +22,13 @@ protected:
     const float* mFellImpRate_s{};
     // static_param at offset 0x28
     const float* mFellRotRate_s{};
+
+    /// Whether the move impulse has already been applied while the player is on the actor.
+    // 0x30
+    bool mIsImpulseApplied = false;
+    // 0x31 (written but not read by any decompiled function)
+    u8 _31 = 0;
 };
+KSYS_CHECK_SIZE_NX150(ApplyMoveImpulse, 0x38);
 
 }  // namespace uking::action

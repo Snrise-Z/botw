@@ -49,7 +49,7 @@ int CheckActorAction::doQuery() {
         action_path = npc->mCurrentActionPath;
     }
 
-    if (npc->_fea & 0x10) {
+    if (npc->mFlags & 0x100000) {
         if (action_path.findIndex("/遷移待機") != -1)
             action_path.replaceString("遷移待機", "到着");
         else if (action_path.findIndex("/身体を起こす") != -1)
@@ -68,7 +68,7 @@ int CheckActorAction::doQuery() {
     else if (action_path.findIndex("/振り返る") != -1)
         action_path.replaceString("振り返る", "移動");
 
-    if (npc->_fea & 0x8) {
+    if (npc->mFlags & 0x80000) {
         if (action_path.findIndex("Sleep") == -1)
             return 0;
     }
