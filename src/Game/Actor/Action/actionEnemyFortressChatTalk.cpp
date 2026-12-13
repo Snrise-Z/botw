@@ -87,7 +87,7 @@ ksys::act::BaseProcLink* EnemyFortressChatTalk::pickRandomChatPartner() {
     auto* chosen = static_cast<ksys::act::BaseProcLink*>(nullptr);
     u32 numCandidates = 1;
     for (s32 i = 0; i < 0x20; ++i) {
-        auto* link = &unit->mLinks[i].link;
+        auto* link = &unit->mRegistedActorSet.mLinks[i].link;
         if (*link == *mTargetActor_d)
             continue;
         if (!link->hasProcInCalcState())
@@ -115,7 +115,7 @@ ksys::act::BaseProcLink* EnemyFortressChatTalk::pickRandomChatPartnerWithEnemyFl
     auto* chosen = static_cast<ksys::act::BaseProcLink*>(nullptr);
     u32 numCandidates = 1;
     for (s32 i = 0; i < 0x20; ++i) {
-        auto* link = &unit->mLinks[i].link;
+        auto* link = &unit->mRegistedActorSet.mLinks[i].link;
         if (*link == *mTargetActor_d)
             continue;
 

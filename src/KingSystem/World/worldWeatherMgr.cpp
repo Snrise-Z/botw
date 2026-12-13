@@ -41,6 +41,14 @@ WeatherType WeatherMgr::rollNewWeather(Climate climate) {
     return WeatherType::Bluesky;
 }
 
+bool WeatherMgr::isGetPlayerStole2() const {
+    bool value = false;
+    const gdt::FlagHandle handle = Manager::instance()->getTimeMgr()->isGetPlayerStole2Flag();
+    if (handle != gdt::InvalidHandle)
+        gdt::Manager::instance()->getBool(handle, &value, true);
+    return value;
+}
+
 WeatherType WeatherMgr::getWeather() const {
     return mWeather;
 }

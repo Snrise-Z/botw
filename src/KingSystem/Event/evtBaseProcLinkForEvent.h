@@ -20,11 +20,13 @@ public:
     BaseProcLinkForEvent();
     BaseProcLinkForEvent(const Metadata& metadata, act::Actor* actor);
     BaseProcLinkForEvent(const Manager::CallArg& arg);
-    virtual ~BaseProcLinkForEvent();
+    virtual ~BaseProcLinkForEvent() = default;
 
     void init(const Manager::CallArg& arg);
     void assign(const BaseProcLinkForEvent& other);
     act::Actor* acquireActor() const;
+
+    const act::BaseProcLink& getLink() const { return mLink; }
 
     void reset();
 
@@ -38,6 +40,8 @@ private:
     u8 _188;                     // 0x188
     sead::Matrix34f mTransform;  // 0x18c
     u8 _1bc;                     // 0x1bc
+
+    friend class ResidentEvent;
 };
 KSYS_CHECK_SIZE_NX150(BaseProcLinkForEvent, 0x1c0);
 

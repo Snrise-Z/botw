@@ -26,6 +26,7 @@ enum class RenderOption;
 enum class RenderViewOption;
 }  // namespace ModelEnum
 
+class ModelRenderData;
 class ModelRenderUnit;
 class ModelScene;
 class ModelUnitCallbackArg;
@@ -191,6 +192,9 @@ public:
     virtual void forceCalcDrawSetup();
     virtual void setUpMaterialImpl(int, sead::Heap* heap);
 
+    ModelRenderData* getRenderData() const { return _88; }
+    void setRenderData(ModelRenderData* data) { _88 = data; }
+
 protected:
     sead::TypedBitFlag<Flag, u8> mFlags;
     s8 mUnkIndex;
@@ -215,7 +219,7 @@ protected:
     void* _70;
     void* _78;
     void* _80;
-    void* _88;
+    ModelRenderData* _88;
     void* _90;
     ModelUnitCallbackStorage mCallback;
     sead::SafeString mName;

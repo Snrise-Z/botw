@@ -7,10 +7,6 @@ namespace uking::act {
 // TODO: give the message type a proper name once the sender is decompiled.
 static constexpr u32 cMessageType = 0x08000006;
 
-// NON_MATCHING: the addresses for the two link resets are recomputed instead of one being
-// kept in a register (pure register allocation difference).
-MessageReceiverEnemyNotice::~MessageReceiverEnemyNotice() = default;
-
 // NON_MATCHING: the destination address for the link copy is computed after the spin lock's
 // acquire loop instead of before it (pure instruction scheduling difference).
 int MessageReceiverEnemyNotice::receive(const ksys::Message& message) {

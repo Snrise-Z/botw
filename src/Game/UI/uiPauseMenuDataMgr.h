@@ -344,6 +344,7 @@ public:
 
     void removeCookResult(const sead::SafeString& name = {}, s32 effect_type = 0x11,
                           bool check_effect = false);
+    void removeSoldItemCount(PouchItem* item, int count);
 
     bool switchEquipment(const sead::SafeString& name, int* value = nullptr,
                          act::WeaponModifierInfo* modifier = nullptr);
@@ -362,6 +363,8 @@ public:
 
     int countArmorDye() const;
     int countAlreadyDyedArmor() const;
+    /// Apply the currently selected dye colour to every equipped piece of armour.
+    void dyeEquippedArmor();
 
     int getNextGrabbedItemIndex() const;
     bool canGrabAnotherItem() const;
@@ -386,6 +389,17 @@ public:
     const sead::SafeString* unequipItemAtTabSlot(s32 tab, s32 slot);
     void holdOrTrashItem(s32 tab, s32 slot, bool x);
     void useItemAtTabSlot(s32 tab, s32 slot, s32 num_to_use);
+
+    /// Set the focused item to the item at the given tab and slot, if any.
+    void setFocusItemByTabSlot(s32 tab, s32 slot);
+    /// Get the tab and slot of the focused item, if any.
+    bool getFocusItemTabSlot(s32* tab, s32* slot);
+    /// Get the category of the given tab, or Invalid if the tab is invalid.
+    PouchCategory getTabCategory(s32 tab) const;
+    /// Count the number of tabs that contain items of the given category.
+    s32 countTabsInCategory(PouchCategory category) const;
+    /// Return the index of the first tab that holds items of the given category.
+    s32 getFirstTabIndexOfCategory(PouchCategory category) const;
 
     bool hasItemDye() const;
     bool hasItemDye(int color) const;
@@ -492,8 +506,8 @@ private:
     }
 
     void destroyAndRecycleItem(Lists& lists, PouchItem* item) {
-        if (mItem_444f0 == item)
-            mItem_444f0 = nullptr;
+        if (mFocusItem == item)
+            mFocusItem = nullptr;
         if (mLastAddedItem == item)
             mLastAddedItem = nullptr;
 
@@ -504,8 +518,8 @@ private:
 
     void resetItemAndPointers() {
         mLastAddedItem = nullptr;
-        mItem_444f0 = nullptr;
-        _444f8 = -1;
+        mFocusItem = nullptr;
+        mFocusItemCategory = PouchCategory::Invalid;
         resetItem();
     }
 
@@ -548,8 +562,9 @@ private:
     s32 mLastAddedItemSlot = -1;
     s32 mNumTabs = 0;
     sead::SafeArray<GrabbedItemInfo, NumGrabbableItems> mGrabbedItems;
-    PouchItem* mItem_444f0{};
-    s32 _444f8 = -1;
+    PouchItem* mFocusItem{};
+    /// The category of the focused item. The pause menu also uses the value 8 to mean the bow tab.
+    PouchCategory mFocusItemCategory = PouchCategory::Invalid;
     s32 _444fc{};
     s32 _44500 = -1;
     s32 mNumSmallSwords{};
