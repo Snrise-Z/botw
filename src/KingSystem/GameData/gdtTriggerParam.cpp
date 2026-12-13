@@ -1414,7 +1414,7 @@ void TriggerParam::recordFlagChange(const FlagBase* flag, s32 idx, s32 sub_idx) 
     ++mFlagChangeRecordIndices[platform_core_id];
 
     if (flag->getType() == FlagType::Bool)
-        mBitFlags.set(BitFlag::_8);
+        mBitFlags.set(BitFlag::BoolFlagChanged);
 }
 
 SET_FLAG_VALUE_IMPL_(TriggerParam::setS32, s32, mS32Flags, s32, value)
@@ -1866,15 +1866,15 @@ bool TriggerParam::shouldSkipRevivingShopItem(bool* is_shop_item, u32 flag_hash,
     return false;
 }
 
-bool TriggerParam::getBoolIfCopied(bool* value, const sead::SafeString& name, bool x,
-                                   bool y) const {
+bool TriggerParam::getBoolIfCopied(bool* value, const sead::SafeString& name, bool first_condition,
+                                   bool second_condition) const {
     if (mCopiedBoolFlags.isEmpty())
         return false;
 
     const u32 hash = sead::HashCRC32::calcStringHash(name);
     for (s32 i = 0; i < mCopiedBoolFlags.size(); ++i) {
         if (mCopiedBoolFlags[i]->name_hash == hash) {
-            if (!mCopiedBoolFlags[i]->checkBitFlags(x, y))
+            if (!mCopiedBoolFlags[i]->checkBitFlags(first_condition, second_condition))
                 return false;
 
             *value = static_cast<FlagBool*>(mBoolFlags[getFlagIndex(mBoolFlags, hash)])->getValue();
@@ -1884,14 +1884,15 @@ bool TriggerParam::getBoolIfCopied(bool* value, const sead::SafeString& name, bo
     return false;
 }
 
-bool TriggerParam::getS32IfCopied(s32* value, const sead::SafeString& name, bool x, bool y) const {
+bool TriggerParam::getS32IfCopied(s32* value, const sead::SafeString& name, bool first_condition,
+                                  bool second_condition) const {
     if (mCopiedS32Flags.isEmpty())
         return false;
 
     const u32 hash = sead::HashCRC32::calcStringHash(name);
     for (s32 i = 0; i < mCopiedS32Flags.size(); ++i) {
         if (mCopiedS32Flags[i]->name_hash == hash) {
-            if (!mCopiedS32Flags[i]->checkBitFlags(x, y))
+            if (!mCopiedS32Flags[i]->checkBitFlags(first_condition, second_condition))
                 return false;
 
             *value = static_cast<FlagS32*>(mS32Flags[getFlagIndex(mS32Flags, hash)])->getValue();
@@ -1901,14 +1902,15 @@ bool TriggerParam::getS32IfCopied(s32* value, const sead::SafeString& name, bool
     return false;
 }
 
-bool TriggerParam::getF32IfCopied(f32* value, const sead::SafeString& name, bool x, bool y) const {
+bool TriggerParam::getF32IfCopied(f32* value, const sead::SafeString& name, bool first_condition,
+                                  bool second_condition) const {
     if (mCopiedF32Flags.isEmpty())
         return false;
 
     const u32 hash = sead::HashCRC32::calcStringHash(name);
     for (s32 i = 0; i < mCopiedF32Flags.size(); ++i) {
         if (mCopiedF32Flags[i]->name_hash == hash) {
-            if (!mCopiedF32Flags[i]->checkBitFlags(x, y))
+            if (!mCopiedF32Flags[i]->checkBitFlags(first_condition, second_condition))
                 return false;
 
             *value = static_cast<FlagF32*>(mF32Flags[getFlagIndex(mF32Flags, hash)])->getValue();
@@ -2107,7 +2109,7 @@ void TriggerParam::copyChangedFlags(TriggerParam& other, bool set_all_flags, boo
             }
 
             mFlagChangeRecordIndices[i] = 0;
-            other.mBitFlags.reset(BitFlag::_8);
+            other.mBitFlags.reset(BitFlag::BoolFlagChanged);
         }
         return;
     }
