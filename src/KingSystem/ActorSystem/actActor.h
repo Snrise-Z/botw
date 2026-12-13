@@ -139,7 +139,9 @@ public:
         _29 = 0x29,
         _2a = 0x2a,
         _2b = 0x2b,
-        _2e = 0x2e,
+        /// Set on actors whose own message transceiver must not be used;
+        /// ActorLinkConstDataAccess::getMessageTransceiverId returns a default id instead.
+        IsMessageTransceiverDisabled = 0x2e,
         _33 = 0x33,
         _39 = 0x39,
     };
