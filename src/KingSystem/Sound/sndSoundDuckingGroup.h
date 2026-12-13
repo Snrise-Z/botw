@@ -8,7 +8,16 @@
 
 namespace ksys::snd {
 
-class SoundDuckingEntry;
+class SoundDuckingEntry {
+public:
+    /// Starts the timed ducking controlled by this entry.
+    void enableTimedDuckingEntry();
+
+private:
+    s32 mId;        // 0x00
+    s32 mTimer;     // 0x04
+    bool mEnabled;  // 0x08
+};
 
 /// One ducking group: a small fixed-capacity list of ducking targets.
 class SoundDuckingGroup {
