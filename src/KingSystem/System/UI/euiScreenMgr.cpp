@@ -1,7 +1,5 @@
 #include "KingSystem/System/UI/euiScreenMgr.h"
 
-#include <gfx/nin/seadGraphicsNvn.h>
-#include <gfx/seadGraphics.h>
 #include <heap/seadFrameHeap.h>
 #include <heap/seadHeap.h>
 #include <heap/seadHeapMgr.h>
@@ -21,15 +19,6 @@ bool RegisterSlotForSampler(nn::gfx::DescriptorSlot* slot, const nn::gfx::Sample
 void UnregisterSlotForSampler(nn::gfx::DescriptorSlot* slot, const nn::gfx::Sampler& sampler,
                               void* arg);
 
-namespace {
-// sead only models the NVN device on GraphicsNvn; the wrapper device that nn::ui2d uses right
-// after it is not exposed yet, so it is read from the GraphicsNvn instance.
-nn::gfx::Device* getGraphicsDevice() {
-    return *reinterpret_cast<nn::gfx::Device**>(
-        reinterpret_cast<u8*>(sead::GraphicsNvn::instance()) + 0x48);
-}
-}  // namespace
-
 // NON_MATCHING: this repository's nn::ui2d::GraphicsResource model does not carry the resource's
 // internal hostio vtable, so the compiler does not emit the single vtable store the original does
 // right after the constructor call. The initialisation order and values are otherwise identical.
@@ -41,62 +30,6 @@ ScreenMgr::ScreenMgr()
       mBoxCursorMgr(nullptr), mAnimationStep(1.0f), mSharcArchive(), mMessageMgr(nullptr),
       mFontMgr(nullptr), mIsUpdateEnabled(true), mIsDrawEnabled(true), mRenderTypeBase(0),
       mConstantBuffer(nullptr) {}
-
-ScreenMgr::~ScreenMgr() {
-    if (auto* heap = sead::HeapMgr::instance()->findContainHeap(mScreens)) {
-        NwAllocator::initialize(heap);
-        mGraphicsResource.UnregisterCommonSamplerSlot(&UnregisterSlotForSampler, nullptr);
-        mGraphicsResource.Finalize(getGraphicsDevice());
-        NwAllocator::finalize();
-    }
-}
-
-// NON_MATCHING: the compiler unrolls the screen array clearing loops by four and schedules some of
-// the stores differently; the allocations, clearing and setup calls are identical.
-void ScreenMgr::init(InitConfig& config) {
-    const s32 count = config.screen_factory->getCount();
-
-    NwAllocator::initialize(config.heap);
-
-    if (count >= 1) {
-        if (auto* screens = new (config.heap, 8, std::nothrow) Screen*[count]) {
-            mNumScreens = count;
-            mScreens = screens;
-        }
-        if (auto* types = new (config.heap, 8, std::nothrow) s8[count]) {
-            mNumRenderTypes = count;
-            mRenderTypes = types;
-        }
-    }
-
-    for (s32 i = 0; i < mNumScreens; ++i)
-        mScreens[i] = nullptr;
-    for (s32 i = 0; i < mNumRenderTypes; ++i)
-        mRenderTypes[i] = -1;
-
-    mScreenFactory = config.screen_factory;
-    mArcResourceMgr = config.arc_resource_mgr;
-    mBoxCursorMgr = config.box_cursor_mgr;
-    if (mBoxCursorMgr)
-        mBoxCursorMgr->mScreenMgr = this;
-
-    mMessageMgr = config.message_mgr ? config.message_mgr : MessageMgr::instance();
-    mFontMgr = config.font_mgr ? config.font_mgr : FontMgr::instance();
-    mRenderTypeBase = config.render_type_base;
-
-    if (config.multi_filter_data)
-        mSharcArchive.initialize(config.heap, config.multi_filter_data, config.multi_filter_size);
-
-    sead::Graphics::instance()->lockDrawContext();
-    mGraphicsResource.Setup(getGraphicsDevice(), config.graphics_resource_arg);
-    mGraphicsResource.RegisterCommonSamplerSlot(&RegisterSlotForSampler, nullptr);
-
-    mConstantBuffer = new (config.heap) ConstantBuffer();
-    mConstantBuffer->initialize(config.heap, config.constant_buffer);
-
-    sead::Graphics::instance()->unlockDrawContext();
-    NwAllocator::finalize();
-}
 
 void ScreenMgr::update() {
     mIsUpdateEnabled = true;
@@ -113,31 +46,6 @@ void ScreenMgr::update() {
     mConstantBuffer->unmap();
 
     mConstantBuffer->mBufferIndex = 1 - mConstantBuffer->mBufferIndex;
-}
-
-// NON_MATCHING: the compiler keeps the deferred-screen counter and loop bound in 32-bit registers
-// and uses a different induction variable; the two-pass update order, the collection limit and the
-// calls are identical.
-void ScreenMgr::updateScreenAll() {
-    Screen* deferred[2];
-    u32 num_deferred = 0;
-
-    for (u32 i = static_cast<u32>(mNumRenderTypes); i > 0; --i) {
-        const s32 idx = static_cast<s32>(i - 1);
-        if (mRenderTypes[idx] < 0)
-            continue;
-
-        Screen* screen = getScreen(idx);
-        if (screen->mFlags & Screen::Flag_DeferredUpdate) {
-            if (num_deferred < 2)
-                deferred[num_deferred++] = screen;
-        } else {
-            screen->update();
-        }
-    }
-
-    for (u32 i = 0; i < num_deferred; ++i)
-        deferred[i]->update();
 }
 
 // NON_MATCHING: the compiler loads the render type as signed and keeps the loop counter in a
@@ -205,16 +113,13 @@ void ScreenMgr::activateScreen(s32 id) {
     getRenderType(id) = getScreen(id)->mRenderType;
 }
 
-// NON_MATCHING: the compiler keeps the loop counter in a 32-bit register and walks the array with
-// an incrementing index; the original keeps it in a 64-bit register and counts down while walking
-// the array with a pointer. The walk itself and the calls are identical.
-// NON_MATCHING: the compiler keeps the loop counter in a 32-bit register and walks the array with
-// an incrementing index; the iteration order, the null check and the calls are identical.
+// NON_MATCHING: the compiler keeps the loop counter in a 32-bit register while the original keeps
+// it in a 64-bit register; the pointer walk, the null check and the calls are identical.
 void ScreenMgr::eraseBoxCursorNodeFromRouteNodes(const BoxCursorNode* node) {
-    for (s32 i = 0; i < mNumScreens; ++i) {
-        Screen* screen = mScreens[i];
-        if (screen)
-            screen->eraseBoxCursorNodeFromRouteNodes(node);
+    Screen** screen = mScreens;
+    for (s32 count = mNumScreens; count != 0; --count, ++screen) {
+        if (*screen)
+            (*screen)->eraseBoxCursorNodeFromRouteNodes(node);
     }
 }
 

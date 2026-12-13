@@ -1,16 +1,10 @@
 #pragma once
 
 #include <heap/seadDisposer.h>
+#include "KingSystem/System/UI/euiScalableFontMgr.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace eui {
-
-/// Font manager for scalable (system) fonts. Declared here because the decompiled eui code calls
-/// it but its implementation has not been decompiled yet.
-class ScalableFontMgr {
-public:
-    void update();
-};
 
 /// Manages the fonts used by the UI. Declared here because the decompiled eui code calls it but
 /// its implementation has not been decompiled yet.
