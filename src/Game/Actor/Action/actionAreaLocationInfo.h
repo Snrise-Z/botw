@@ -16,8 +16,8 @@ public:
     void* getUserData() override;
 
 private:
-    // 0x18: message payload; its layout has not been decompiled yet.
-    alignas(8) u8 _18[0x128];
+    // 0x18: the data attached to outgoing messages; its layout has not been decompiled yet.
+    alignas(8) u8 mPayload[0x128];
     // 0x140
     ksys::act::BaseProcLink mProcLink;
 };
