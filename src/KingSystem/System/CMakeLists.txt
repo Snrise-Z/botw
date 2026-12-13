@@ -5,6 +5,8 @@ target_sources(uking PRIVATE
     CalcPlacementMgrJob1.h
     DebugBoardBroker1TransceiverRef.h
     DebugBoardTransceiverRef.h
+    GameController.cpp
+    GameController.h
     GameToolBase.cpp
     StatisticsMgr.cpp
     StatisticsMgr.h
