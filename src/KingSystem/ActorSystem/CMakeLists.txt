@@ -1,14 +1,47 @@
 target_sources(uking PRIVATE
+    actActorBind.cpp
+    actActorBind.h
+    actActorWeapons.h
+    actBoneControlEyeball.cpp
+    actBoneControlEyeball.h
+    actBoneControlSpine.cpp
+    actBoneControlSpine.h
+    actBoneCopyActorBind.cpp
+    actBoneCopyActorBind.h
+    actBoneHandle.cpp
+    actBoneHandle.h
+    actBoneHandleBase.cpp
+    actBoneHandleBase.h
+    actCCAccessor.cpp
     actChemical.h
+    actDropHandleList.cpp
+    actDropHandleList.h
+    actDropMgr.cpp
+    actDropMgr.h
     actFarActorMerge.h
+    actHorseOptions.h
     actLODMgr.h
+    actModelBindInfo.cpp
+    actModelBindInfo.h
+    actNearestActorSearch.cpp
+    actNearestActorSearch.h
+    actPlayerArmors.cpp
+    actPlayerArmors.h
+    actPlayerArmorsBase.h
     actPlayerLink.h
     actPreActorPool.cpp
     actPreActorPool.h
+    actWeaponGlobal.h
+    actWeaponGlobalSub.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
+    AS/asElement.h
+    AS/asIntSelector.cpp
+    AS/asIntSelector.h
     AS/ASList.h
     AS/ASList.cpp
+    AS/asSelector.h
+    AS/asSelectorBase.h
     AS/asSequence.h
     Attention/actAttCheck.h
     Attention/actAttClient.cpp
@@ -19,10 +52,22 @@ target_sources(uking PRIVATE
     Awareness/actAwareness.h
     Awareness/actAwarenessDefs.cpp
     Awareness/actAwarenessDefs.h
+    Awareness/actAwarenessHearingSensor.h
+    Awareness/actAwarenessHearingSensorParam.h
     Awareness/actAwarenessInstance.cpp
     Awareness/actAwarenessInstance.h
     Awareness/actAwarenessMiscUtils.cpp
     Awareness/actAwarenessMiscUtils.h
+    Awareness/actAwarenessSenseSensor.h
+    Awareness/actAwarenessSensor.h
+    Awareness/actAwarenessSensorParam.h
+    Awareness/actAwarenessSightSensor.h
+    Awareness/actAwarenessSightSensorParam.h
+    Awareness/actAwarenessSource.h
+    Awareness/actAwarenessSourcePool.cpp
+    Awareness/actAwarenessSourcePool.h
+    Awareness/actAwarenessWorrySensor.h
+    Awareness/actAwarenessWorrySensorParam.h
     Profiles/actRopeBase.cpp
     Profiles/actRopeBase.h
     Profiles/actWeaponBase.cpp

@@ -1953,6 +1953,39 @@ target_sources(uking PRIVATE
   actionMarkPosition.h
   actionMarkPositionFromGameData.cpp
   actionMarkPositionFromGameData.h
+  actionMessageReceiverBroadCastUnregister.h
+  actionMessageReceiverFortressChatBreakOff.cpp
+  actionMessageReceiverFortressChatBreakOff.h
+  actionMessageReceiverFortressChatReply.cpp
+  actionMessageReceiverFortressChatReply.h
+  actionMessageReceiverFortressChatViewTargetRequest.cpp
+  actionMessageReceiverFortressChatViewTargetRequest.h
+  actionMessageReceiverRopeCut.cpp
+  actionMessageReceiverRopeCut.h
+  actionMessageSenderAlarmLynel.cpp
+  actionMessageSenderAlarmLynel.h
+  actionMessageSenderAlwaysResetAtSystemReset.cpp
+  actionMessageSenderAlwaysResetAtSystemReset.h
+  actionMessageSenderBallOperateMaybe.cpp
+  actionMessageSenderBallOperateMaybe.h
+  actionMessageSenderBossAwake.cpp
+  actionMessageSenderBossAwake.h
+  actionMessageSenderBossSleep.cpp
+  actionMessageSenderBossSleep.h
+  actionMessageSenderCallCancelMaybe.cpp
+  actionMessageSenderCallCancelMaybe.h
+  actionMessageSenderCreateAtMtx.cpp
+  actionMessageSenderCreateAtMtx.h
+  actionMessageSenderDamageField.cpp
+  actionMessageSenderDamageField.h
+  actionMessageSenderFortressChatCall.h
+  actionMessageSenderFortressChatSpeak.cpp
+  actionMessageSenderFortressChatSpeak.h
+  actionMessageSenderFortressChatTurn.h
+  actionMessageSenderFortressChatViewTarget.cpp
+  actionMessageSenderFortressChatViewTarget.h
+  actionMessageSenderPlayerAreaInOut.cpp
+  actionMessageSenderPlayerAreaInOut.h
   actionMimic.cpp
   actionMimic.h
   actionMimicFreeze.cpp
@@ -2073,6 +2106,8 @@ target_sources(uking PRIVATE
   actionNPCAnchorWait.h
   actionNPCArmorProcessing.cpp
   actionNPCArmorProcessing.h
+  actionNPCArtistAnchorWait.cpp
+  actionNPCArtistAnchorWait.h
   actionNPCBuyHorse.cpp
   actionNPCBuyHorse.h
   actionNPCBuyItem.cpp

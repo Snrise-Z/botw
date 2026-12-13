@@ -44,6 +44,10 @@ public:
         _2 = 1 << 1,
         _8 = 1 << 3,
         DisableDraw = 1 << 2,
+        _80 = 1 << 7,
+        _100 = 1 << 8,
+        _200 = 1 << 9,
+        _400 = 1 << 10,
         _200000 = 1 << 21,
         Cloth1 = 1 << 22,
         Cloth2 = 1 << 23,
@@ -70,12 +74,16 @@ public:
     void sub_7100FBA9BC();
     void sub_7100FBACE0(ContactLayer layer);
     void sub_7100FBAD74();
+    void resetRigidBodyMotion();
     void* sub_7100FBAEDC(s32 rigidbody_idx, s32 ragdoll_idx) const;
     void sub_7100FBB00C(RigidBody* body, RigidBodyParam* param);
     void setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f32 scale);
+    void setMtx_x(const sead::Matrix34f& mtx, bool a2, bool a3, bool a4);
     void sub_7100FBB4B4();
     void* findX(const sead::SafeString& a1, const sead::SafeString& a2) const;
     RigidBody* findRigidBody(const sead::SafeString& name) const;
+    RigidBodySet* findBodyGroupByName(const sead::SafeString& name) const;
+    bool initContactInfo(sead::Heap* heap);
     s32 findContactPointInfo(const sead::SafeString& name) const;
     s32 findCollisionInfo(const sead::SafeString& name) const;
     void sub_7100FBD284(const sead::Matrix34f& mtx);
@@ -83,18 +91,28 @@ public:
     s32 sub_7100FBDA2C(const sead::SafeString& name) const;
 
 private:
-    struct Unk1 {
-        u8 _0[0x48];
+    /// Describes a rigid body whose transform is driven by a bone of the actor's model.
+    struct LinkMatrix {
+        u8 _0[0x30];               // 0x00
+        s16 mModelUnitIndex;       // 0x30
+        s16 mBoneIndex;            // 0x32
+        u8 _34[0x4];               // 0x34
+        RigidBody* mRigidBody;     // 0x38
+        u8 _40[0x4];               // 0x40
+        bool mAlwaysSetTransform;  // 0x44
+        bool mSkipTransform;       // 0x45
+        u8 _46[0x2];               // 0x46
     };
+    KSYS_CHECK_SIZE_NX150(LinkMatrix, 0x48);
 
     sead::SafeString mName;
     const ParamSet* mParamSet;
     sead::TypedBitFlag<Flag> mFlags;
     u16 _24{};
     u16 _26{};
-    gsys::Model* mModel;
-    f32 mScale;
-    UserTag* mUserTag;
+    gsys::Model* mModel{};
+    f32 mScale = 1.0f;
+    UserTag* mUserTag{};
     sead::PtrArray<RigidBodySet> mRigidBodySets;
     sead::PtrArray<CollisionInfo> mCollisionInfo;
     sead::PtrArray<ContactPointInfo> mContactPointInfo;
@@ -107,25 +125,25 @@ private:
     sead::Buffer<void*> _98;
     ContactPointInfo* mRagdollContactPointInfo{};
     res::Handle* mRagdollResHandle{};
-    res::RagdollBlendWeight* mRagdollBlendWt;
-    res::RagdollConfigList* mRagdollConfigList;
+    res::RagdollBlendWeight* mRagdollBlendWt{};
+    res::RagdollConfigList* mRagdollConfigList{};
 
     res::Handle* mClothResHandle{};
     sead::DirectResource* mClothRes{};
-    ClothSet* mClothSet;
+    ClothSet* mClothSet{};
 
     res::Handle* mSupportBoneResHandle{};
     void* _e8{};
     void* _f0{};
 
-    NavMeshCharacter* mNavMeshCharacter;
+    NavMeshCharacter* mNavMeshCharacter{};
     sead::Buffer<void*> _100;
     u16 _110{};
-    sead::ObjArray<Unk1> mLinkMatricesMaybe;
+    u8 _112{0xff};
+    sead::ObjArray<LinkMatrix> mLinkMatricesMaybe;
     sead::Buffer<void*> _138;
     sead::TList<RigidBody*> mList;
-    sead::ListNode _160;
-    u32 _170{};
+    sead::ListImpl _160;
     SystemGroupHandler* _178[2];
     SystemGroupHandler* _188[2];
 };

@@ -225,6 +225,8 @@ public:
                                                    // a different parameter type
 
 private:
+    friend class WeatherMgr;
+
     enum class WorldInfoLoadStatus : u8 {
         NotLoaded,
         Loaded,
@@ -318,5 +320,8 @@ private:
     bool mInFinalTrialBossBattleArea = false;
 };
 KSYS_CHECK_SIZE_NX150(Manager, 0x7e0);
+
+/// Returns the weather manager, or nullptr if it has not been created yet.
+WeatherMgr* getWeatherMgr();
 
 }  // namespace ksys::world

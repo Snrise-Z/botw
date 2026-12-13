@@ -1,5 +1,7 @@
 #include "Game/Actor/Query/queryIsOnEnterDungeonFlag.h"
 #include <evfl/Query.h>
+#include "Game/Scene/gameStageInfo.h"
+#include "KingSystem/GameData/gdtSpecialFlags.h"
 
 namespace uking::query {
 
@@ -7,9 +9,8 @@ IsOnEnterDungeonFlag::IsOnEnterDungeonFlag(const InitArg& arg) : ksys::act::ai::
 
 IsOnEnterDungeonFlag::~IsOnEnterDungeonFlag() = default;
 
-// FIXME: implement
 int IsOnEnterDungeonFlag::doQuery() {
-    return -1;
+    return ksys::gdt::isDungeonEntered(StageInfo::getCurrentMapName());
 }
 
 void IsOnEnterDungeonFlag::loadParams(const evfl::QueryArg& arg) {}

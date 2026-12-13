@@ -11,8 +11,18 @@ add_subdirectory(Query)
 add_subdirectory(System)
 
 target_sources(uking PRIVATE
+  actActorLink.h
+  actActorLinkEx.h
   actActorObserver.h
+  actActorObserverBase.cpp
   actActorObserverBase.h
+  actActorTimer.cpp
+  actActorTimer.h
+  actAITreeVariableBase.h
+  actCollisionBodyIterator.h
+  actDragonChallengeMgr.cpp
+  actDragonChallengeMgr.h
+  actEnemy.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
@@ -21,6 +31,8 @@ target_sources(uking PRIVATE
   actObserverContactLayer.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
+  actWolfLink.cpp
+  actWolfLink.h
   IceMakerMgr.cpp
   IceMakerMgr.h
   aiActionFactories.cpp

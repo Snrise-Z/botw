@@ -12,6 +12,7 @@
 #include <prim/seadTypedBitFlag.h>
 #include <thread/seadCriticalSection.h>
 #include "Game/Cooking/cookManager.h"
+#include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace al {
@@ -312,6 +313,10 @@ public:
     void removeGrabbedItems();
     bool removeGrabbedItem(ksys::act::BaseProcLink* link);
 
+    /// Remove every item that is no longer in the real inventory (e.g. items that were grabbed).
+    /// Returns -1 if there was nothing to do, 0 otherwise.
+    s32 removeItemsNotInInventory(bool);
+
     bool getEquippedArrowType(sead::BufferedSafeString* name, int* count) const;
     int getArrowCount(const sead::SafeString& name) const;
     /// Get the number of arrows in the real inventory (ignoring any temporary inventory data).
@@ -339,6 +344,7 @@ public:
 
     void removeCookResult(const sead::SafeString& name = {}, s32 effect_type = 0x11,
                           bool check_effect = false);
+    void removeSoldItemCount(PouchItem* item, int count);
 
     bool switchEquipment(const sead::SafeString& name, int* value = nullptr,
                          act::WeaponModifierInfo* modifier = nullptr);
@@ -357,6 +363,8 @@ public:
 
     int countArmorDye() const;
     int countAlreadyDyedArmor() const;
+    /// Apply the currently selected dye colour to every equipped piece of armour.
+    void dyeEquippedArmor();
 
     int getNextGrabbedItemIndex() const;
     bool canGrabAnotherItem() const;
@@ -372,10 +380,26 @@ public:
     const PouchItem* getItemByIndex(PouchCategory category, int index) const;
 
     __attribute__((always_inline)) PouchItem* getItemAtTabSlot(s32 tab, s32 slot);
+    const sead::SafeString* getItemNameAtTabSlot(s32 tab, s32 slot);
+    s32 getWeaponItemsOfType(sead::SafeArray<PouchItem*, NumSwordsMax>* items, PouchItemType type);
+    bool isItemAtTabSlotInInventory(s32 tab, s32 slot);
+    bool isItemAtTabSlotEquipped(s32 tab, s32 slot);
+    s32 getItemCountAtTabSlot(s32 tab, s32 slot);
     const sead::SafeString* equipItemAtTabSlot(s32 tab, s32 slot);
     const sead::SafeString* unequipItemAtTabSlot(s32 tab, s32 slot);
     void holdOrTrashItem(s32 tab, s32 slot, bool x);
     void useItemAtTabSlot(s32 tab, s32 slot, s32 num_to_use);
+
+    /// Set the focused item to the item at the given tab and slot, if any.
+    void setFocusItemByTabSlot(s32 tab, s32 slot);
+    /// Get the tab and slot of the focused item, if any.
+    bool getFocusItemTabSlot(s32* tab, s32* slot);
+    /// Get the category of the given tab, or Invalid if the tab is invalid.
+    PouchCategory getTabCategory(s32 tab) const;
+    /// Count the number of tabs that contain items of the given category.
+    s32 countTabsInCategory(PouchCategory category) const;
+    /// Return the index of the first tab that holds items of the given category.
+    s32 getFirstTabIndexOfCategory(PouchCategory category) const;
 
     bool hasItemDye() const;
     bool hasItemDye(int color) const;
@@ -403,8 +427,14 @@ public:
 
     // FIXME: types
     bool useItemFromRecipeAndSave(void* unk, int multiplier, PouchItem* item);
+    bool useRecipeMaterialsOfItem(const sead::SafeString& name, int multiplier, PouchItem* item);
 
     void grabbedItemStuff(PouchItem* item);
+
+    /// Spawn the dropped actors for every grabbed item that has not been spawned yet.
+    void spawnActorsForHeldItems();
+    /// Return every grabbed item to the pouch and clear the grabbed item slots.
+    void unholdGrabbedItems();
 
 private:
     // TODO: rename
@@ -449,8 +479,8 @@ private:
     sead::OffsetList<PouchItem>& getItems() { return mItemLists.list1; }
     const sead::OffsetList<PouchItem>& getItems() const { return mItemLists.list1; }
 
-    // FIXME: types
-    bool useItemFromRecipe(Lists* lists, void* unk, int multiplier, PouchItem* item);
+    bool useItemFromRecipe(Lists* lists, ksys::act::InfoData::RecipeInfo::Item* recipe,
+                           int multiplier, PouchItem* item);
 
     PouchItem* getItemHead(PouchCategory category) const {
         auto* p_head = mListHeads[s32(category)];
@@ -476,8 +506,8 @@ private:
     }
 
     void destroyAndRecycleItem(Lists& lists, PouchItem* item) {
-        if (mItem_444f0 == item)
-            mItem_444f0 = nullptr;
+        if (mFocusItem == item)
+            mFocusItem = nullptr;
         if (mLastAddedItem == item)
             mLastAddedItem = nullptr;
 
@@ -488,8 +518,8 @@ private:
 
     void resetItemAndPointers() {
         mLastAddedItem = nullptr;
-        mItem_444f0 = nullptr;
-        _444f8 = -1;
+        mFocusItem = nullptr;
+        mFocusItemCategory = PouchCategory::Invalid;
         resetItem();
     }
 
@@ -532,8 +562,9 @@ private:
     s32 mLastAddedItemSlot = -1;
     s32 mNumTabs = 0;
     sead::SafeArray<GrabbedItemInfo, NumGrabbableItems> mGrabbedItems;
-    PouchItem* mItem_444f0{};
-    s32 _444f8 = -1;
+    PouchItem* mFocusItem{};
+    /// The category of the focused item. The pause menu also uses the value 8 to mean the bow tab.
+    PouchCategory mFocusItemCategory = PouchCategory::Invalid;
     s32 _444fc{};
     s32 _44500 = -1;
     s32 mNumSmallSwords{};

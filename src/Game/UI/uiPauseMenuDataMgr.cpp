@@ -5,6 +5,7 @@
 #include <math/seadMathCalcCommon.h>
 #include <prim/seadScopedLock.h>
 #include "Game/Actor/Player/actPlayerBase.h"
+#include "Game/Actor/Player/actPlayerCarryBoxMgr.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/actPlayerCreateMgr.h"
 #include "Game/Actor/actPlayerCreateUtils.h"
@@ -146,6 +147,22 @@ const sead::SafeArray<PouchItemType, NumPouchCategories> sTabTypeForCategory{{
     PouchItemType::KeyItem,
 }};
 
+// The category an item type belongs to for the purpose of the focused item.
+// Unlike getCategoryForType, bows and arrows are not part of a category here because they are
+// handled separately (they may live in the bow tab together with arrows).
+const sead::SafeArray<PouchCategory, NumPouchItemTypes> sFocusItemCategoryForType{{
+    PouchCategory::Sword,     // Sword
+    PouchCategory::Invalid,   // Bow
+    PouchCategory::Invalid,   // Arrow
+    PouchCategory::Shield,    // Shield
+    PouchCategory::Armor,     // ArmorHead
+    PouchCategory::Armor,     // ArmorUpper
+    PouchCategory::Armor,     // ArmorLower
+    PouchCategory::Material,  // Material
+    PouchCategory::Food,      // Food
+    PouchCategory::KeyItem,   // KeyItem
+}};
+
 void getSameGroupActorName(sead::SafeString* group, const sead::SafeString& item,
                            al::ByamlIter* iter = nullptr) {
     if (iter) {
@@ -237,6 +254,42 @@ int getWeaponPowerSortValue(const PouchItem* item, ksys::act::InfoData* data) {
     if (item->getType() == PouchItemType::Bow && stats.bow_add_value > 1)
         value *= stats.bow_add_value;
     return value;
+}
+
+template <typename IsInCategory>
+s32 countTabsInCategoryImpl(PouchItem** head, const sead::SafeArray<PouchItem*, NumTabMax>& tabs,
+                            const IsInCategory& is_in_category) {
+    if (!head)
+        return 0;
+
+    auto* first = *head;
+    for (s32 tab = 0; tab < NumTabMax; ++tab) {
+        if (tabs[tab] != first)
+            continue;
+
+        s32 count = 0;
+        while (tabs[tab + count] && is_in_category(tabs[tab + count]->getType()))
+            ++count;
+        return count;
+    }
+    return 0;
+}
+
+template <typename IsInCategory>
+s32 findFirstTabInCategoryImpl(const sead::SafeArray<PouchItemType, NumTabMax>& tabs,
+                               const IsInCategory& is_in_category) {
+    for (s32 tab = 0; tab < NumTabMax; tab += 2) {
+        if (is_in_category(tabs[tab]))
+            return tab;
+        if (is_in_category(tabs[tab + 1]))
+            return tab + 1;
+#ifdef MATCHING_HACK_NX_CLANG
+        // Keep the scan index-based like the original instead of letting the compiler
+        // strength-reduce it to a single running pointer.
+        asm("" : "+r"(tab));
+#endif
+    }
+    return 0;
 }
 
 }  // namespace
@@ -2361,6 +2414,32 @@ void PauseMenuDataMgr::removeCookResult(const sead::SafeString& name, s32 effect
     updateListHeads();
 }
 
+void PauseMenuDataMgr::removeSoldItemCount(PouchItem* item, int count) {
+    if (!item)
+        return;
+
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    for (auto& cur : getItems()) {
+        if (&cur != item)
+            continue;
+
+        if (ksys::act::InfoData::instance()->hasTag(item->getName().cstr(),
+                                                    ksys::act::tags::CanStack)) {
+            const s32 value = item->getValue() - count;
+            if (value <= 0) {
+                item->mValue = 0;
+                item->mInInventory = false;
+            } else {
+                item->mValue = value;
+            }
+        } else {
+            item->mInInventory = false;
+        }
+        break;
+    }
+}
+
 bool PauseMenuDataMgr::switchEquipment(const sead::SafeString& name, int* value,
                                        act::WeaponModifierInfo* modifier) {
     const auto lock = sead::makeScopedLock(mCritSection);
@@ -2500,6 +2579,33 @@ ItemUse getItemUse(const sead::SafeString& name) {
         return ItemUse::ImportantItem;
 
     return ItemUse::Item;
+}
+
+// NON_MATCHING: register allocation and stack frame layout differ (the compiler uses a smaller
+// frame and keeps the item pointers in different callee-saved registers); the logic is identical.
+s32 PauseMenuDataMgr::removeItemsNotInInventory(bool) {
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    if (getItems().isEmpty())
+        return -1;
+
+    PouchItem* to_destroy = nullptr;
+    for (auto* item = getItems().front(); item;) {
+        if (to_destroy)
+            destroyAndRecycleItem(mItemLists, to_destroy);
+        to_destroy = item->isInInventory() ? nullptr : item;
+        item = getItems().next(item);
+    }
+    if (to_destroy)
+        destroyAndRecycleItem(mItemLists, to_destroy);
+
+    mLastAddedItemTab = -1;
+    mLastAddedItemSlot = -1;
+    mLastAddedItem = nullptr;
+    updateInventoryInfo(getItems());
+    updateListHeads();
+    saveToGameData(getItems());
+    return 0;
 }
 
 void PauseMenuDataMgr::sortItems(PouchCategory category, bool do_not_save) {
@@ -2958,6 +3064,33 @@ int PauseMenuDataMgr::countAlreadyDyedArmor() const {
     return count;
 }
 
+void PauseMenuDataMgr::dyeEquippedArmor() {
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    const s32 color = ksys::gdt::getFlag_ColorChange_MaterialIndex(false);
+    if (static_cast<u32>(color) > u32(LastDyeColorIndex))
+        return;
+
+    auto& items = getItems();
+    auto* create_mgr = act::CreatePlayerEquipActorMgr::instance();
+    if (create_mgr) {
+        for (auto& item : items) {
+            if (!item.isEquipped())
+                continue;
+            if (!ksys::act::InfoData::instance()->hasTag(item.getName().cstr(),
+                                                         ksys::act::tags::ArmorDye))
+                continue;
+
+            item.mValue = color;
+            create_mgr->requestCreateArmor(item.getName(), color, sead::SafeString::cEmptyString);
+        }
+    }
+
+    updateInventoryInfo(items);
+    updateListHeads();
+    saveToGameData(items);
+}
+
 int PauseMenuDataMgr::getNextGrabbedItemIndex() const {
     for (int i = 0; i < mGrabbedItems.size(); ++i) {
         if (mGrabbedItems[i].item == nullptr)
@@ -3046,9 +3179,8 @@ int PauseMenuDataMgr::countItemsWithCategoryByType(PouchCategory category) const
     return 0;
 }
 
-// NON_MATCHING: the counting loops and the tab-type switch are lowered with a different basic
-// block layout and register allocation (the loops are rotated so the item count is compared at the
-// top instead of the bottom); the logic is identical.
+// NON_MATCHING: the tab-type switch is lowered with a different basic block layout and the
+// compiler keeps the object pointer in a different register; the logic is identical.
 PouchItem* PauseMenuDataMgr::getItemAtTabSlot(s32 tab, s32 slot) {
     if (tab > 0x31)
         return nullptr;
@@ -3072,30 +3204,24 @@ PouchItem* PauseMenuDataMgr::getItemAtTabSlot(s32 tab, s32 slot) {
         case PouchItemType::Material:
         case PouchItemType::Food:
         case PouchItemType::KeyItem: {
-            auto* it = item;
-            do {
-                if (!it)
-                    break;
+            for (auto* it = item; it;) {
                 if (it->getType() != max_type)
                     break;
                 it = list.next(it);
                 if (++count >= 20)
                     break;
-            } while (true);
+            }
             break;
         }
         case PouchItemType::Arrow:
         case PouchItemType::ArmorLower: {
-            auto* it = item;
-            do {
-                if (!it)
-                    break;
+            for (auto* it = item; it;) {
                 if (it->getType() > max_type)
                     break;
                 it = list.next(it);
                 if (++count >= 20)
                     break;
-            } while (true);
+            }
             break;
         }
         default:
@@ -3111,6 +3237,40 @@ PouchItem* PauseMenuDataMgr::getItemAtTabSlot(s32 tab, s32 slot) {
     for (s32 i = 0; i < slot; ++i)
         item = list.next(item);
     return item;
+}
+
+// NON_MATCHING: differs only in the code generated for the inlined getItemAtTabSlot body (basic
+// block ordering and register allocation); the logic is identical.
+const sead::SafeString* PauseMenuDataMgr::getItemNameAtTabSlot(s32 tab, s32 slot) {
+    auto* item = getItemAtTabSlot(tab, slot);
+    return item ? &item->getName() : nullptr;
+}
+
+// NON_MATCHING: differs only in the code generated for the inlined getItemAtTabSlot body (basic
+// block ordering and register allocation); the logic is identical.
+bool PauseMenuDataMgr::isItemAtTabSlotInInventory(s32 tab, s32 slot) {
+    auto* item = getItemAtTabSlot(tab, slot);
+    return item && item->isInInventory();
+}
+
+// NON_MATCHING: differs only in the code generated for the inlined getItemAtTabSlot body (basic
+// block ordering and register allocation); the logic is identical.
+bool PauseMenuDataMgr::isItemAtTabSlotEquipped(s32 tab, s32 slot) {
+    auto* item = getItemAtTabSlot(tab, slot);
+    return item && item->isEquipped();
+}
+
+// NON_MATCHING: differs only in the code generated for the inlined getItemAtTabSlot body (basic
+// block ordering and register allocation); the logic is identical.
+s32 PauseMenuDataMgr::getItemCountAtTabSlot(s32 tab, s32 slot) {
+    auto* item = getItemAtTabSlot(tab, slot);
+    if (!item)
+        return 0;
+
+    auto* info = ksys::act::InfoData::instance();
+    if (info->hasTag(item->getName().cstr(), ksys::act::tags::CanStack))
+        return item->getCount();
+    return 1;
 }
 
 // NON_MATCHING: differs only in the code generated for the inlined getItemAtTabSlot body
@@ -3140,6 +3300,46 @@ const sead::SafeString* PauseMenuDataMgr::unequipItemAtTabSlot(s32 tab, s32 slot
     if (item->getType() != PouchItemType::Arrow && item->getType() != PouchItemType::KeyItem)
         return &sValues.default_equipment_names(s32(item->getType()));
     return nullptr;
+}
+
+// NON_MATCHING: only instruction scheduling and register allocation differ; clang keeps the item
+// count guard at the loop latch instead of the loop head and materialises the post-increment in an
+// extra move. The behaviour is identical and the function is the same size.
+s32 PauseMenuDataMgr::getWeaponItemsOfType(sead::SafeArray<PouchItem*, NumSwordsMax>* items,
+                                           PouchItemType type) {
+    if (!items)
+        return 0;
+
+    items->fill(nullptr);
+
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    s32 count = 0;
+    auto* item = getItems().nth(0);
+    if (type == PouchItemType::Arrow) {
+        for (; item; item = getItems().next(item)) {
+            if (count >= NumSwordsMax)
+                break;
+            if (item->getType() > PouchItemType::Shield)
+                break;
+            if (item->getType() != type)
+                continue;
+            (*items)[count++] = item;
+        }
+    } else {
+        for (; item; item = getItems().next(item)) {
+            if (count >= NumSwordsMax)
+                break;
+            if (item->getType() > PouchItemType::Shield)
+                break;
+            if (item->getType() != type)
+                continue;
+            if (isMasterSwordItem(*item) && item->getValue() < 1)
+                continue;
+            (*items)[count++] = item;
+        }
+    }
+    return count;
 }
 
 const PouchItem* PauseMenuDataMgr::getItemByIndex(PouchItemType type, int index) const {
@@ -3330,6 +3530,41 @@ int PauseMenuDataMgr::countArmors(const sead::SafeString& lowest_rank_armor_name
         armor_name = ksys::act::getArmorNextRankName(info, armor_name.cstr());
     }
     return count;
+}
+
+bool PauseMenuDataMgr::hasUpgradableArmor(s32 max_level) {
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    auto* info = ksys::act::InfoData::instance();
+    if (!info)
+        return false;
+
+    auto* head = getItemHeadp(PouchCategory::Armor);
+    if (!head)
+        return false;
+
+    auto* first = *head;
+    if (!first)
+        return false;
+
+    sead::FixedSafeString<64> next_rank_name;
+    al::ByamlIter iter;
+    for (auto* item = first; item && item->getType() <= PouchItemType::ArmorLower;
+         item = nextItem(item)) {
+        if (!info->getActorIter(&iter, item->getName().cstr()))
+            continue;
+
+        next_rank_name = ksys::act::getArmorNextRankName(iter);
+        if (next_rank_name.isEmpty())
+            continue;
+
+        if (ksys::act::getArmorStarNum(iter) >= max_level)
+            continue;
+
+        if (hasMaterialsForRecipe(next_rank_name))
+            return true;
+    }
+    return false;
 }
 
 void PauseMenuDataMgr::addNonDefaultItem(const sead::SafeString& name, int value,
@@ -3525,9 +3760,547 @@ void PauseMenuDataMgr::unequip(PouchItem* item) {
 // FIXME: types
 bool PauseMenuDataMgr::useItemFromRecipeAndSave(void* unk, int multiplier, PouchItem* item) {
     auto lock = sead::makeScopedLock(mCritSection);
-    useItemFromRecipe(&mItemLists, unk, multiplier, item);
+    useItemFromRecipe(&mItemLists, reinterpret_cast<ksys::act::InfoData::RecipeInfo::Item*>(unk),
+                      multiplier, item);
     saveToGameData(getItems());
     return true;
+}
+
+// NON_MATCHING: only instruction scheduling and register allocation differ. clang keeps the three
+// recipe counts in general registers instead of stack slots, computes the recipe name addresses
+// once, and if-converts the non-stackable item comparison; the behaviour is identical.
+bool PauseMenuDataMgr::useItemFromRecipe(Lists* lists,
+                                         ksys::act::InfoData::RecipeInfo::Item* recipe,
+                                         int multiplier, PouchItem* item) {
+    PouchItem* first = getItemHead(PouchCategory::Bow);
+    if (!first)
+        first = getItemHead(PouchCategory::Armor);
+    if (!first)
+        first = getItemHead(PouchCategory::Material);
+    if (!first)
+        first = getItemHead(PouchCategory::Food);
+
+    s32 counts[3];
+    counts[0] = recipe[0].num * multiplier;
+    counts[1] = recipe[1].num * multiplier;
+    counts[2] = recipe[2].num * multiplier;
+
+    PouchItem* to_remove = nullptr;
+    for (auto* cur = first; cur; cur = lists->list1.next(cur)) {
+        if (to_remove) {
+            ksys::PlayReportMgr::instance()->reportDebug("PouchUseFromRecipe",
+                                                         to_remove->getName());
+            destroyAndRecycleItem(*lists, to_remove);
+            to_remove = nullptr;
+        }
+
+        if (counts[0] < 1 && counts[1] < 1 && counts[2] < 1)
+            break;
+
+        if (!(cur->getType() == PouchItemType::Arrow || cur->getType() >= PouchItemType::ArmorHead))
+            continue;
+
+        const auto deduct = [&](s32& count) {
+            const s32 remaining = cur->getValue() - count;
+            cur->mValue = remaining;
+            count = -remaining;
+            if (remaining <= 0)
+                to_remove = cur;
+        };
+
+        if (item) {
+            if (counts[0] >= 1 && cur->getName() == recipe[0].name) {
+                if (ksys::act::InfoData::instance()->hasTag(cur->getName().cstr(),
+                                                            ksys::act::tags::CanStack))
+                    deduct(counts[0]);
+                else if (cur == item) {
+                    --counts[0];
+                    to_remove = cur;
+                }
+            } else if (counts[1] >= 1 && cur->getName() == recipe[1].name) {
+                if (ksys::act::InfoData::instance()->hasTag(cur->getName().cstr(),
+                                                            ksys::act::tags::CanStack))
+                    deduct(counts[1]);
+            } else if (counts[2] >= 1 && cur->getName() == recipe[2].name) {
+                if (ksys::act::InfoData::instance()->hasTag(cur->getName().cstr(),
+                                                            ksys::act::tags::CanStack))
+                    deduct(counts[2]);
+            }
+        } else {
+            if (counts[0] >= 1 && cur->getName() == recipe[0].name) {
+                if (ksys::act::InfoData::instance()->hasTag(cur->getName().cstr(),
+                                                            ksys::act::tags::CanStack))
+                    deduct(counts[0]);
+                else {
+                    --counts[0];
+                    to_remove = cur;
+                }
+            } else if (counts[1] >= 1 && cur->getName() == recipe[1].name) {
+                if (ksys::act::InfoData::instance()->hasTag(cur->getName().cstr(),
+                                                            ksys::act::tags::CanStack))
+                    deduct(counts[1]);
+                else {
+                    --counts[1];
+                    to_remove = cur;
+                }
+            } else if (counts[2] >= 1 && cur->getName() == recipe[2].name) {
+                if (ksys::act::InfoData::instance()->hasTag(cur->getName().cstr(),
+                                                            ksys::act::tags::CanStack))
+                    deduct(counts[2]);
+                else {
+                    --counts[2];
+                    to_remove = cur;
+                }
+            }
+        }
+    }
+
+    if (to_remove) {
+        ksys::PlayReportMgr::instance()->reportDebug("PouchUseFromRecipe", to_remove->getName());
+        destroyAndRecycleItem(*lists, to_remove);
+    }
+
+    updateInventoryInfo(lists->list1);
+    updateListHeads();
+    return true;
+}
+
+bool PauseMenuDataMgr::useRecipeMaterialsOfItem(const sead::SafeString& name, int multiplier,
+                                                PouchItem* item) {
+    ksys::act::InfoData::RecipeInfo::Item materials[3];
+    loadRecipeMaterials(materials, name);
+
+    auto lock = sead::makeScopedLock(mCritSection);
+    useItemFromRecipe(&mItemLists, materials, multiplier, item);
+    saveToGameData(getItems());
+    return true;
+}
+
+void PauseMenuDataMgr::spawnActorsForHeldItems() {
+    for (s32 i = 0; i < NumGrabbableItems; ++i) {
+        auto& info = mGrabbedItems[i];
+        if (!info.item || info._8)
+            continue;
+
+        spawnDroppedInventoryItem(info.item->getName().cstr(),
+                                  ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), -1,
+                                  SleepAfterInit::No, nullptr, SpawnViaCarryBox::Yes, 0.8, -0.8);
+        info._8 = true;
+    }
+}
+
+void PauseMenuDataMgr::unholdGrabbedItems() {
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    for (s32 i = 0; i < NumGrabbableItems; ++i) {
+        auto& info = mGrabbedItems[i];
+        if (info.item && ksys::act::InfoData::instance()->hasTag(info.item->getName().cstr(),
+                                                                 ksys::act::tags::CanStack))
+            info.item->mValue += 1;
+
+        info.item = nullptr;
+        info._8 = false;
+        info._9 = false;
+    }
+
+    if (PlayerCarryBoxMgr::instance())
+        PlayerCarryBoxMgr::instance()->handleCarryBoxEventMaybe(7, nullptr);
+}
+
+// NON_MATCHING: basic block ordering and register allocation differ; the logic is identical.
+void PauseMenuDataMgr::setFocusItemByTabSlot(s32 tab, s32 slot) {
+    mFocusItem = nullptr;
+    mFocusItemCategory = PouchCategory::Invalid;
+
+    if (tab > NumTabMax - 1)
+        return;
+    if (tab < 0 || slot < 0)
+        return;
+    if (mNumTabs < tab)
+        return;
+
+    auto* item = mTabs[tab];
+    s32 count = 0;
+    if (item && !getItems().isEmpty()) {
+        PouchItemType max_type = item->getType();
+        if (max_type == PouchItemType::Bow)
+            max_type = PouchItemType::Arrow;
+        else if (isPouchItemArmor(max_type))
+            max_type = PouchItemType::ArmorLower;
+
+        switch (max_type) {
+        case PouchItemType::Sword:
+        case PouchItemType::Shield:
+        case PouchItemType::Material:
+        case PouchItemType::Food:
+        case PouchItemType::KeyItem:
+            for (auto* it = item; it;) {
+                if (it->getType() != max_type)
+                    break;
+                it = getItems().next(it);
+                if (++count >= 20)
+                    break;
+            }
+            break;
+        case PouchItemType::Arrow:
+        case PouchItemType::ArmorLower:
+            for (auto* it = item; it;) {
+                if (it->getType() > max_type)
+                    break;
+                it = getItems().next(it);
+                if (++count >= 20)
+                    break;
+            }
+            break;
+        default:
+            break;
+        }
+    }
+
+    const PouchItemType tab_type = mTabsType[tab];
+    if (tab_type == PouchItemType::Invalid)
+        return;
+
+    if (tab_type != PouchItemType::Bow && tab_type != PouchItemType::Arrow) {
+        PouchItemType type = tab_type;
+        if (slot < count && item) {
+            if (slot > 0) {
+                for (s32 i = 0; i < slot; ++i) {
+                    if (!item)
+                        return;
+                    item = getItems().next(item);
+                }
+                if (!item)
+                    return;
+            }
+            mFocusItem = item;
+            type = item->getType();
+        }
+
+        mFocusItemCategory = isPouchItemInvalid(type) ? PouchCategory::Invalid :
+                                                        sFocusItemCategoryForType[s32(type)];
+        return;
+    }
+
+    mFocusItemCategory = PouchCategory::Bow;
+    const s32 num_bows = ksys::gdt::getFlag_BowPorchStockNum();
+    if (slot < num_bows) {
+        if (slot > 0) {
+            for (s32 i = 0; i < slot; ++i) {
+                if (!item)
+                    return;
+                if (item->getType() == PouchItemType::Arrow)
+                    return;
+                item = getItems().next(item);
+            }
+            if (!item)
+                return;
+        } else if (!item) {
+            return;
+        }
+
+        if (item->getType() != PouchItemType::Bow)
+            return;
+        mFocusItem = item;
+        return;
+    }
+
+    if (count >= 1) {
+        s32 i = 0;
+        while (true) {
+            if (!item)
+                return;
+            if (item->getType() == PouchItemType::Arrow)
+                break;
+            item = getItems().next(item);
+            if (++i >= count)
+                break;
+        }
+    }
+
+    const s32 skip = slot - num_bows;
+    for (s32 i = 0; i < skip; ++i) {
+        if (!item)
+            return;
+        item = getItems().next(item);
+    }
+    mFocusItem = item;
+}
+
+// NON_MATCHING: basic block ordering and register allocation differ; the logic is identical.
+bool PauseMenuDataMgr::getFocusItemTabSlot(s32* tab, s32* slot) {
+    if (!tab || !slot)
+        return false;
+
+    *tab = 0;
+    *slot = 0;
+
+    if (mLastAddedItemTab >= 0 && mLastAddedItemSlot >= -1 && mLastAddedItem) {
+        *tab = mLastAddedItemTab;
+        *slot = mLastAddedItemSlot;
+        return true;
+    }
+
+    mLastAddedItemTab = -1;
+    mLastAddedItemSlot = -1;
+    mLastAddedItem = nullptr;
+
+    auto* focus = mFocusItem;
+    if (!focus) {
+        if (u32(mFocusItemCategory) < NumPouchCategories) {
+            auto* head = mListHeads[s32(mFocusItemCategory)];
+            if (!head)
+                return false;
+
+            for (s32 i = 0; i < mNumTabs; ++i) {
+                if (&mTabs[i] == head)
+                    *tab = i;
+            }
+            *slot = 0;
+            return true;
+        }
+
+        if (s32(mFocusItemCategory) != 8)
+            return false;
+
+        auto* head = mListHeads[1];
+        if (!head)
+            return false;
+
+        for (s32 i = 0; i < mNumTabs; ++i) {
+            if (&mTabs[i] == head)
+                *tab = i;
+        }
+        *slot = 8;
+        return true;
+    }
+
+    switch (focus->getType()) {
+    case PouchItemType::Sword:
+    case PouchItemType::Bow:
+    case PouchItemType::Shield:
+        for (s32 i = 0; i < NumTabMax; ++i) {
+            auto* head = mListHeads[s32(mFocusItemCategory)];
+            if (!head || &mTabs[i] != head)
+                continue;
+
+            *tab = i;
+            auto* item = *head;
+            s32 index = 0;
+            for (; item; item = getItems().next(item), ++index) {
+                if (item->getType() != focus->getType())
+                    break;
+                if (item == mFocusItem) {
+                    *tab = i + index / 20;
+                    *slot = index % 20;
+                    return true;
+                }
+            }
+        }
+        return false;
+
+    case PouchItemType::Arrow:
+        mFocusItemCategory = PouchCategory::Bow;
+        for (s32 i = 0; i < NumTabMax; ++i) {
+            auto* head = mListHeads[s32(mFocusItemCategory)];
+            if (!head || &mTabs[i] != head)
+                continue;
+
+            *tab = i;
+            auto* item = *head;
+            s32 index = 0;
+            for (; index < 20; ++index) {
+                if (!item) {
+                    *slot = 0;
+                    return false;
+                }
+                if (item->getType() == PouchItemType::Arrow)
+                    break;
+                item = getItems().next(item);
+            }
+            for (index = 0; index < 20; ++index) {
+                if (!item) {
+                    *slot = 0;
+                    return false;
+                }
+                if (item == mFocusItem) {
+                    *slot = ksys::gdt::getFlag_BowPorchStockNum() + index;
+                    return true;
+                }
+                item = getItems().next(item);
+            }
+        }
+        return false;
+
+    case PouchItemType::ArmorHead:
+    case PouchItemType::ArmorUpper:
+    case PouchItemType::ArmorLower:
+        for (s32 i = 0; i < NumTabMax; ++i) {
+            auto* head = mListHeads[s32(mFocusItemCategory)];
+            if (!head || &mTabs[i] != head)
+                continue;
+
+            *tab = i;
+            auto* item = *head;
+            s32 index = 0;
+            for (; item; item = getItems().next(item), ++index) {
+                if (item->getType() > PouchItemType::ArmorLower)
+                    break;
+                if (item == mFocusItem) {
+                    *tab = i + index / 20;
+                    *slot = index % 20;
+                    return true;
+                }
+            }
+        }
+        return false;
+
+    case PouchItemType::Material:
+        for (s32 i = 0; i < NumTabMax; ++i) {
+            auto* head = mListHeads[s32(mFocusItemCategory)];
+            if (!head || mTabs[i] != *head)
+                continue;
+
+            *tab = i;
+            auto* item = *head;
+            s32 index = 0;
+            for (; item; item = getItems().next(item), ++index) {
+                if (item->getType() > PouchItemType::Material)
+                    break;
+                if (item == mFocusItem) {
+                    *tab = i + index / 20;
+                    *slot = index % 20;
+                    return true;
+                }
+            }
+        }
+        return false;
+
+    case PouchItemType::Food:
+        for (s32 i = 0; i < NumTabMax; ++i) {
+            auto* head = mListHeads[s32(mFocusItemCategory)];
+            if (!head || mTabs[i] != *head)
+                continue;
+
+            *tab = i;
+            auto* item = *head;
+            s32 index = 0;
+            for (; item; item = getItems().next(item), ++index) {
+                if (item->getType() > PouchItemType::Food)
+                    break;
+                if (item == mFocusItem) {
+                    *tab = i + index / 20;
+                    *slot = index % 20;
+                    return true;
+                }
+            }
+        }
+        return false;
+
+    case PouchItemType::KeyItem:
+        for (s32 i = 0; i < NumTabMax; ++i) {
+            auto* head = mListHeads[s32(mFocusItemCategory)];
+            if (!head || mTabs[i] != *head)
+                continue;
+
+            *tab = i;
+            auto* item = *head;
+            s32 index = 0;
+            for (; item; item = getItems().next(item), ++index) {
+                if (item->getType() > PouchItemType::KeyItem)
+                    break;
+                if (item == mFocusItem) {
+                    *tab = i + index / 20;
+                    *slot = index % 20;
+                    return true;
+                }
+            }
+        }
+        return false;
+
+    default:
+        *tab = -1;
+        *slot = -1;
+        return false;
+    }
+}
+
+// NON_MATCHING: the two tab bounds checks are merged into one unsigned comparison.
+PouchCategory PauseMenuDataMgr::getTabCategory(s32 tab) const {
+    if (tab > NumTabMax - 1)
+        return PouchCategory::Invalid;
+    if (tab < 0 || tab > mNumTabs)
+        return PouchCategory::Invalid;
+    return getCategoryForType(mTabsType[tab]);
+}
+
+// NON_MATCHING: register allocation and tab search block layout differ; the logic is identical.
+s32 PauseMenuDataMgr::countTabsInCategory(PouchCategory category) const {
+    switch (category) {
+    case PouchCategory::Sword:
+        return countTabsInCategoryImpl(getItemHeadp(category), mTabs, [](PouchItemType type) {
+            return type == PouchItemType::Sword;
+        });
+    case PouchCategory::Bow:
+        return countTabsInCategoryImpl(getItemHeadp(category), mTabs, [](PouchItemType type) {
+            return type <= PouchItemType::Arrow;
+        });
+    case PouchCategory::Shield:
+        return countTabsInCategoryImpl(getItemHeadp(category), mTabs, [](PouchItemType type) {
+            return type == PouchItemType::Shield;
+        });
+    case PouchCategory::Armor:
+        return countTabsInCategoryImpl(getItemHeadp(category), mTabs, [](PouchItemType type) {
+            return type <= PouchItemType::ArmorLower;
+        });
+    case PouchCategory::Material:
+        return countTabsInCategoryImpl(getItemHeadp(category), mTabs, [](PouchItemType type) {
+            return type == PouchItemType::Material;
+        });
+    case PouchCategory::Food:
+        return countTabsInCategoryImpl(getItemHeadp(category), mTabs, [](PouchItemType type) {
+            return type == PouchItemType::Food;
+        });
+    case PouchCategory::KeyItem:
+        return countTabsInCategoryImpl(getItemHeadp(category), mTabs, [](PouchItemType type) {
+            return type == PouchItemType::KeyItem;
+        });
+    case PouchCategory::Invalid:
+        break;
+    }
+    return 0;
+}
+
+// NON_MATCHING: the compiler bounds-clamps the tab index before each lookup and folds the
+// per-case not-found paths into a single shared return, while the original indexes the array
+// directly and keeps a separate scan plus jump-table tail for every case. The logic is identical.
+s32 PauseMenuDataMgr::getFirstTabIndexOfCategory(PouchCategory category) const {
+    switch (category) {
+    case PouchCategory::Sword:
+        return findFirstTabInCategoryImpl(
+            mTabsType, [](PouchItemType type) { return type == PouchItemType::Sword; });
+    case PouchCategory::Bow:
+        return findFirstTabInCategoryImpl(
+            mTabsType, [](PouchItemType type) { return type == PouchItemType::Bow; });
+    case PouchCategory::Shield:
+        return findFirstTabInCategoryImpl(
+            mTabsType, [](PouchItemType type) { return type == PouchItemType::Shield; });
+    case PouchCategory::Armor:
+        return findFirstTabInCategoryImpl(
+            mTabsType, [](PouchItemType type) { return type == PouchItemType::ArmorHead; });
+    case PouchCategory::Material:
+        return findFirstTabInCategoryImpl(
+            mTabsType, [](PouchItemType type) { return type == PouchItemType::Material; });
+    case PouchCategory::Food:
+        return findFirstTabInCategoryImpl(
+            mTabsType, [](PouchItemType type) { return type == PouchItemType::Food; });
+    case PouchCategory::KeyItem:
+        return findFirstTabInCategoryImpl(
+            mTabsType, [](PouchItemType type) { return type == PouchItemType::KeyItem; });
+    default:
+        break;
+    }
+    return 0;
 }
 
 void PauseMenuDataMgr::grabbedItemStuff(PouchItem* item) {

@@ -6,7 +6,8 @@
 
 namespace ksys::act {
 class Actor;
-}
+class BaseProcLink;
+}  // namespace ksys::act
 
 namespace uking::act {
 class ICamera;
@@ -15,11 +16,16 @@ class ICamera;
 namespace ksys::evt {
 
 class Event;
+class EventFlowMgr;
 class Metadata;
+class ActorFactory;
 
 /// Builds the event name and the event flow path for the active event.
 void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* event_name,
                             sead::BufferedSafeString* flow_path);
+
+/// Builds the resource path of the event flow for the active event.
+void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* flow_path);
 
 // TODO
 class Manager {
@@ -44,10 +50,33 @@ public:
 
     Event* getActiveEvent() const;
     bool hasActiveEvent() const;
+    // TODO: guessed name for the auto-named EventMgr::__auto4 (0x7100db19dc); decompilers should
+    // pick the canonical name.
+    bool isRunning() const;
+
+    /// Writes the name of the active event flow and its entry point, if any.
+    bool getActiveEventName(const char** name, const char** entry_point, act::Actor* actor);
+
+    u8 getFlags() const { return mFlags; }
 
     sead::Heap* getEventHeap() const { return mEventHeap; }
 
+    ActorFactory* getActorFactory() const { return mActorFactory; }
+
+    EventFlowMgr* getEventFlowMgr() const { return mEventFlowMgr; }
+
+    void incrementAliveEventFlowCount();
+    void decrementAliveEventFlowCount();
+
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
+
+    /// Returns the BaseProcLink of the actor named @a actor_name (and @a instance_name) in the
+    /// active event, or nullptr if there is no such actor.
+    act::BaseProcLink* getBaseProcLinkFromActiveEvent(const sead::SafeString& actor_name,
+                                                      const sead::SafeString& instance_name);
+
+    /// Returns the actor that started the active event, or the actor @a actor if it is a starter.
+    act::Actor* getStarterActor(act::Actor* actor = nullptr);
 
     uking::act::ICamera* getCamera() const { return mCamera; }
     bool isCameraSuspended() const { return mCameraSuspended; }
@@ -61,6 +90,12 @@ private:
     bool mCameraSuspended = false;           // 0x1d118
     u8 _1d119[0x1d180 - 0x1d119];            // 0x1d119
     sead::Heap* mEventHeap;                  // 0x1d180
+    u8 _1d188[0x1d2c8 - 0x1d188];            // 0x1d188
+    ActorFactory* mActorFactory = nullptr;   // 0x1d2c8
+    u8 _1d2d0[0x1d2e0 - 0x1d2d0];            // 0x1d2d0
+    EventFlowMgr* mEventFlowMgr = nullptr;   // 0x1d2e0
+    u8 _1d2e8[0x1d2f4 - 0x1d2e8];            // 0x1d2e8
+    u8 mFlags;                               // 0x1d2f4
 };
 
 }  // namespace ksys::evt

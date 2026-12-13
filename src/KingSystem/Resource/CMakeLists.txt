@@ -81,7 +81,7 @@ target_sources(uking PRIVATE
   GeneralParamList/resGParamListObjectWolfLink.h
   GeneralParamList/resGParamListObjectZora.h
   GeneralParamList/resGParamListTraits.h
-
+  resArchiveFileDevice.h
   resArchiveWork.cpp
   resArchiveWork.h
   resCache.cpp
@@ -108,6 +108,8 @@ target_sources(uking PRIVATE
   resModelResource.h
   resModelResourceDivide.cpp
   resModelResourceDivide.h
+  resModelResourceEntryPool.h
+  resModelResourceTextureCache.h
   resModelTextureBinding.cpp
   resModelTextureBinding.h
   resOffsetReadFileDevice.cpp
@@ -116,6 +118,7 @@ target_sources(uking PRIVATE
   resPlacement.h
   resResDerived.cpp
   resResDerived.h
+  resResourceBinder.h
   resResourceMgrTask.cpp
   resResourceMgrTask.h
   resResourcePath.cpp
@@ -127,15 +130,18 @@ target_sources(uking PRIVATE
   resSystem.h
   resTempResourceLoader.cpp
   resTempResourceLoader.h
+  resTextureHandle.h
   resTextureHandleList.cpp
   resTextureHandleList.h
   resTextureHandleMgr.cpp
   resTextureHandleMgr.h
+  resTextureHandleMgrTask.h
+  resTextureHandleMgrTaskData.h
   resUnit.cpp
   resUnit.h
+  resUnitCallback.h
   resUnitPool.cpp
   resUnitPool.h
-
   resResource.cpp
   resResource.h
   resResourceArchive.cpp
@@ -144,7 +150,6 @@ target_sources(uking PRIVATE
   resResourceGameData.h
   resResourceGameSaveData.cpp
   resResourceGameSaveData.h
-
   Actor/resResourceActorCapture.cpp
   Actor/resResourceActorCapture.h
   Actor/resResourceActorLink.cpp
@@ -203,7 +208,6 @@ target_sources(uking PRIVATE
   Actor/resResourceShop.h
   Actor/resResourceUMii.cpp
   Actor/resResourceUMii.h
-
   Event/resEventFlowBinder.cpp
   Event/resEventFlowBinder.h
   Event/resDemoASLoader.cpp

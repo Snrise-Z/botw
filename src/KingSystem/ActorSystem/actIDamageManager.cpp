@@ -3,6 +3,18 @@
 
 namespace ksys::act {
 
+// Struct20Base has a trivial destructor, so clang drops its (dead) vtable pointer store; the base
+// object destructor is therefore left undecompiled. reset() is the key function that forces the
+// vtable, the RTTI functions and the deleting destructor to be emitted; those all match.
+void Struct20Base::reset() {}
+
+void Struct20Base::combineMaybe(Struct20Base*) {}
+
+DamageCallback::~DamageCallback() {
+    if (mDamageManager)
+        mDamageManager->removeDamageCallback(this);
+}
+
 void IDamageManager::addDamageCallback(s32 eventId, DamageCallback* callback) {
     if (mCallbacks.isBufferReady() && !callback->mDamageManager) {
         DamageCallback* next = mCallbacks[eventId];

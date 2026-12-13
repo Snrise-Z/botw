@@ -1,5 +1,6 @@
 #include "Game/Actor/Query/queryIsHorseFamiliarityPassedAlready.h"
 #include <evfl/Query.h>
+#include "Game/Actor/Horse/actHorseMgr.h"
 
 namespace uking::query {
 
@@ -8,9 +9,12 @@ IsHorseFamiliarityPassedAlready::IsHorseFamiliarityPassedAlready(const InitArg& 
 
 IsHorseFamiliarityPassedAlready::~IsHorseFamiliarityPassedAlready() = default;
 
-// FIXME: implement
 int IsHorseFamiliarityPassedAlready::doQuery() {
-    return -1;
+    auto* mgr = act::HorseMgr::instance();
+    if (!mgr)
+        return 0;
+
+    return mgr->isFamiliarityChecked();
 }
 
 void IsHorseFamiliarityPassedAlready::loadParams(const evfl::QueryArg& arg) {}

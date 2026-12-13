@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
+#include <math/seadVectorFwd.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/Utils/Types.h"
@@ -31,6 +32,12 @@ public:
     bool isNoStop();
     s32 getCalcTiming();
 
+    bool getBool(const bool** value, const sead::SafeString& key) const;
+    bool getString(sead::SafeString* value, const sead::SafeString& key) const;
+    bool getS32(const s32** value, const sead::SafeString& key) const;
+    bool getF32(const f32** value, const sead::SafeString& key) const;
+    bool getVec3Static(const sead::Vector3f** value, const sead::SafeString& key) const;
+
     /// Registers this behavior in the given lists, updating its pending state.
     void set(Behavior** behaviors, Behavior** dynamic_params_behaviors);
     /// Unregisters this behavior from the given lists, updating its pending state.
@@ -55,7 +62,7 @@ protected:
     friend class RootAi;
 
     Actor* mActor{};
-    u16 mDefIdx{};
+    /* 0x10 */ s16 mDefIdx{};
     u8 _12{};
     u8 _13{};
     void* _18{};

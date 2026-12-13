@@ -14,7 +14,11 @@ class Actor;
 
 namespace ksys::snd {
 
+class ExpressionSoundCtrl;
+class FxMgr;
 class OcclusionMgr;
+class ResourceManager;
+class SoundShieldingAreaMgr;
 
 class SoundResource {
     SEAD_SINGLETON_DISPOSER(SoundResource)
@@ -46,16 +50,33 @@ struct SoundMgr {
     virtual ~SoundMgr();
 
 public:
+    void calc();
+
+    /// Returns the sound effects manager, stored at offset 0x50.
+    FxMgr* getFxMgr() const { return *reinterpret_cast<FxMgr* const*>(&_40[0x10]); }
+
     // 0x28
     u8 _28[0x10];
     // 0x38
     EnvSePointMgr* mEnvSePointMgr{};
     // 0x40
-    u8 _40[0x38];
+    u8 _40[0x20];
+    // 0x60
+    ResourceManager* mResourceManager{};
+    // 0x68
+    u8 _68[0x10];
     // 0x78
     OcclusionMgr* mOcclusionMgr{};
     // 0x80
-    u8 _80[0x1f0];
+    u8 _80[0x10];
+    // 0x90
+    ExpressionSoundCtrl* mExpressionSoundCtrl{};
+    // 0x98
+    u8 _98[0x10];
+    // 0xa8
+    SoundShieldingAreaMgr* mSoundShieldingAreaMgr{};
+    // 0xb0
+    u8 _b0[0x1c0];
     // 0x270
     AudioChannelType mAudioChannelType;
 };
@@ -64,5 +85,14 @@ public:
 /// 0x710105dd24
 xlink2::HandleSLink searchAndEmitSLink(ksys::act::Actor* actor, const char* asset_key_name,
                                        bool skip_check);
+
+/// Searches for and emits the SLink asset `asset_key_name` for `actor`, storing the resulting
+/// event in `handle`.
+/// 0x710105ddb8
+void emitSLink(ksys::act::Actor* actor, const char* asset_key_name, xlink2::HandleSLink* handle);
+
+/// Returns whether battle music is currently playing.
+/// 0x7100ffed80 (unnamed in the function list).
+bool isPlayingBattleBgm();
 
 }  // namespace ksys::snd

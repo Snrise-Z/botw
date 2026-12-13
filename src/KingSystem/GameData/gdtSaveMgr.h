@@ -9,7 +9,10 @@
 #include <mc/seadCoreInfo.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadMessageQueue.h>
+#include "KingSystem/GameData/gdtFlag.h"
+#include "KingSystem/Resource/resArchiveFileDevice.h"
 #include "KingSystem/Resource/resHandle.h"
+#include "KingSystem/Resource/resResourceGameSaveData.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -25,6 +28,7 @@ class GameSaveData;
 namespace gdt {
 
 class FlagBase;
+class TriggerParam;
 
 class SaveMgr {
     SEAD_SINGLETON_DISPOSER(SaveMgr)
@@ -57,12 +61,17 @@ public:
 
     /// Returns whether a save data file is currently loaded.
     bool someCheck();
+
+    /// Clears the flag that indicates that the save data file is loaded.
+    void __auto3();
     /// Re-saves the value of the given flag to the save data file.
     void someCheck_0(gdt::FlagBase* flag);
     /// Saves the value of the given S32 flag to the save data file.
     void someStuff(gdt::FlagBase* flag);
     /// Refreshes all flag categories from the save data file.
     void x_7();
+    /// Fills in the type and index of every savedata file flag from the trigger parameter.
+    void loadFlagValuesFromTriggerParam(TriggerParam* param);
     /// Starts tracking the flag with the given name for save number changes.
     void __auto8(const sead::SafeString& name);
 
@@ -76,14 +85,50 @@ public:
     bool saveJpegToFile(const sead::SafeString& name, const u8* data, s32 data_size,
                         s32 buffer_size);
 
+    /// Registers the game save data resource factory and loads the save data format definition.
+    void registerGameSavedataFactoryAndLoad();
+
 private:
     void SaveMgrThread(sead::Thread* thread, sead::MessageQueue::Element msg);
     bool c(s32 file_idx, s32 directory_num, s32 something);
 
+    /// Serialises a savedata file flag into the save buffer, taking the value to store from the
+    /// matching trigger parameter flag. Used as the delegate target while iterating a save file.
+    void invoked(const res::GameSaveData::Flag& flag);
+    /// Looks the given savedata file flag up in the trigger parameter and fills in its type and
+    /// index. Used as the delegate target by `loadFlagValuesFromTriggerParam`.
+    void invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag);
+
+    /// Loads the save file with the given index into `mHandle2`.
+    bool loadSaveFile(u32 file_idx);
+    void loadSavedataformat(const sead::SafeString& path, sead::Heap* heap);
+    void unloadResources();
+
+    // Flag serialisation helpers for each supported flag type, dispatched by `invoked`.
+    bool saveBoolFlag(const res::GameSaveData::Flag& flag, TriggerParam* param);
+    bool saveS32Flag(const res::GameSaveData::Flag& flag, FlagS32* trig, s32 size, bool x);
+    bool saveF32Flag(const res::GameSaveData::Flag& flag, FlagF32* trig, s32 size, bool x);
+    bool saveStrFlag(const res::GameSaveData::Flag& flag, FlagString* trig, s32 size, bool x);
+    bool saveStr64Flag(const res::GameSaveData::Flag& flag, FlagString64* trig, s32 size, bool x);
+    bool saveStr256Flag(const res::GameSaveData::Flag& flag, FlagString256* trig, s32 size, bool x);
+    bool saveVec2fFlag(const res::GameSaveData::Flag& flag, TriggerParam* param);
+    bool saveVec3fFlag(const res::GameSaveData::Flag& flag, TriggerParam* param);
+    bool saveVec4fFlag(const res::GameSaveData::Flag& flag, TriggerParam* param);
+    bool saveBoolArrayFlag(const res::GameSaveData::Flag& flag, TriggerParam* param);
+    bool saveS32ArrayFlag(const res::GameSaveData::Flag& flag, TriggerParam* param);
+    bool saveF32ArrayFlag(const res::GameSaveData::Flag& flag, TriggerParam* param);
+    bool saveStrArrayFlag(const res::GameSaveData::Flag& flag, TriggerParam* param);
+    bool saveStr64ArrayFlag(const res::GameSaveData::Flag& flag, TriggerParam* param);
+    bool saveStr256ArrayFlag(const res::GameSaveData::Flag& flag, TriggerParam* param);
+    bool saveVec2fArrayFlag(const res::GameSaveData::Flag& flag, TriggerParam* param);
+    bool saveVec3fArrayFlag(const res::GameSaveData::Flag& flag, TriggerParam* param);
+    bool saveVec4fArrayFlag(const res::GameSaveData::Flag& flag, TriggerParam* param,
+                            u32 name_hash);
+
     sead::Heap* mHeap = nullptr;                 // 0x28
     sead::DelegateThread* mThread = nullptr;     // 0x30
     s32 mMode = 0;                               // 0x38
-    u32 _3c = 0;                                 // 0x3c
+    u32 mSaveState = 0;                          // 0x3c
     u32 _40 = 0;                                 // 0x40
     sead::FixedSafeString<32> mSavePathAct;      // 0x48
     sead::FixedSafeString<32> mSavePath;         // 0x80
@@ -99,7 +144,7 @@ private:
     sead::FileHandle mFileHandle;                // 0x2e8
     res::Handle mHandle;                         // 0x328
     sead::SafeArray<res::Handle, 32> mHandles;   // 0x378
-    sead::ArchiveFileDevice mArchiveFileDevice;  // 0xd78
+    res::ArchiveFileDevice mArchiveFileDevice;   // 0xd78
     res::GameSaveData* mGameSaveData = nullptr;  // 0xe00
     u8* mSaveDataBuffer = nullptr;               // 0xe08
     u32 mSaveDataBufferCapacity = 0;             // 0xe10
@@ -112,7 +157,9 @@ private:
     u8* mPictureBuffer = nullptr;                // 0xe30
     u32 mPictureBufferCapacity = 0;              // 0xe38
     u32 _e3c = 0;                                // 0xe3c
-    u8 _e40[0x20]{};                             // 0xe40
+    u32 mSaveFileIndex = 0;                      // 0xe40
+    u32 _e44 = 0;                                // 0xe44
+    u8 _e48[0x18]{};                             // 0xe48
     sead::FixedSafeString<256> mWorkPath;        // 0xe60
     u32 _f78 = 0;                                // 0xf78
     u32 _f7c = 0;                                // 0xf7c
@@ -121,7 +168,7 @@ private:
     bool _f8c = false;                           // 0xf8c
     u8 _f8d[3]{};                                // 0xf8d
     u8* _f90 = nullptr;                          // 0xf90
-    void* _f98 = nullptr;                        // 0xf98
+    TriggerParam* mParam = nullptr;              // 0xf98
     u8 _fa0[0x80]{};                             // 0xfa0
     u8* _1020 = nullptr;                         // 0x1020
     u8* _1028 = nullptr;                         // 0x1028

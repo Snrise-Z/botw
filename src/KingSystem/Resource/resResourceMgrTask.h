@@ -255,6 +255,7 @@ public:
     KSYS_CHECK_SIZE_NX150(GetResourceSizeInfoArg, 0x48);
 
     void getResourceSizeInfo(ResourceSizeInfo* info, const GetResourceSizeInfoArg& arg);
+    void getHeapSizeForResLoad(ResourceSizeInfo* info, const GetResourceSizeInfoArg& arg);
 
     void removeOverlayArena(OverlayArena* arena);
 
@@ -277,6 +278,7 @@ private:
         _4 = 4,
         _8 = 8,
         _400 = 0x400,
+        _800 = 0x800,
         _1000 = 0x1000,
         _2000 = 0x2000,
         _4000 = 0x4000,
@@ -296,6 +298,15 @@ private:
     void clearUnits_();
     static void setInstance(ResourceMgrTask* task);
 
+    bool clearAllCachesInvoker(void* userdata);
+    bool doClearCaches(void* userdata);
+    bool defragMemory_readResDataInLargeBuf(void* userdata);
+    bool doLoadOnThread(void* userdata);
+    void callCacheLoad2(TaskPostRunResult* result, const TaskPostRunContext& ctx);
+    void loadTaskRemoveCb(const TaskRemoveCallbackContext& ctx);
+    bool calculateOverlayArenaHeapSizeStuff(void* userdata);
+    void compactionThreadFunc(sead::Thread* thread, sead::MessageQueue::Element msg);
+
     static ResourceMgrTask* sInstance;
 
     struct InstancePtrClearer {
@@ -310,7 +321,8 @@ private:
 
     sead::TypedBitFlag<Flag> mFlags;
     sead::TypedBitFlag<CacheControlFlag> mCacheControlFlags;
-    u32 _17c = 0;
+    /// Size of the compacted heap used for mip 0 texture data.
+    u32 mMip0HeapSize = 0;  // 0x17c
     sead::Heap* mResSystemHeap = nullptr;
     TaskThread* mResourceLoadingThread = nullptr;
     TaskThread* mResourceControlThread = nullptr;
@@ -370,6 +382,7 @@ private:
     sead::ArchiveFileDevice mArchiveFileDev3{nullptr};  // TODO: rename
     sead::CriticalSection mCritSection2;                // TODO: rename
 
+    // TODO: only written, from RootTaskParam::_dc in prepare(); no decompiled code reads it yet.
     u32 _9c08d0 = 0;
     sead::ObjArray<sead::SafeString> mExtensions1;  // TODO: rename
     sead::ObjArray<sead::SafeString> mExtensions2;  // TODO: rename

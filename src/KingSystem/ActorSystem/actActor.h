@@ -26,6 +26,7 @@ namespace ksys {
 
 namespace as {
 class ASList;
+class IntSelector;
 }  // namespace as
 
 namespace map {
@@ -54,6 +55,10 @@ namespace xlink {
 class ActorEffects;
 }  // namespace xlink
 
+namespace evt {
+class Event;
+}  // namespace evt
+
 namespace act {
 
 namespace ai {
@@ -66,7 +71,8 @@ class ActorCreator;
 class ActorLinkConstDataAccess;
 class ActorParam;
 class Attention;
-class Awareness;
+class AwarenessInstance;
+class ActorWeapons;
 class BaseProcLink;
 class BoneControl;
 class Chemical;
@@ -118,6 +124,7 @@ public:
         InstEvent = 0x8,
         _20 = 0x20,
         NoDistanceCheck = 0x80,
+        _200 = 0x200,
         _2000 = 0x2000,
         _8000 = 0x8000,
         _1000000 = 0x1000000,
@@ -140,17 +147,28 @@ public:
     const sead::SafeString& getProfile() const;
     const char* getUniqueName() const;
 
+    /// Writes the actor's placement name and unique name to the given strings.
+    void getPlacementNameAndUniqueName(sead::BufferedSafeString* placement_name,
+                                       sead::BufferedSafeString* unique_name) const;
+
     ai::RootAi* getRootAi() const { return mRootAi; }
     const ActorParam* getParam() const { return mActorParam; }
     map::Object* getMapObject() const { return mMapObject; }
     const map::MubinIter& getMapObjIter() const { return mMapObjIter; }
     as::ASList* getASList() const { return mASList; }
+    AwarenessInstance* getAwareness() const { return mAwareness; }
     Schedule* getSchedule() const { return mSchedule; }
 
     const sead::Matrix34f& getMtx() const { return mMtx; }
+    gsys::Model* getModel() const { return mModel; }
+    const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
+    void getHomePos(sead::Vector3f* pos) const;
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
+    const sead::BoundBox3f& getAabb() const { return mAabb; }
+    phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
+    void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
 
@@ -158,6 +176,8 @@ public:
     ActorMessageTransceiver& getMessageTransceiver() { return mMsgTransceiver; }
     void sendMessage(const MesTransceiverId& dest, const MessageType& type, void* user_data,
                      bool ack);
+    bool sendMessageMaybe(const MesTransceiverId& dest, const MessageType& type, void* user_data,
+                          bool ack);
 
     f32 getDeleteDistance() const {
         return sead::Mathf::sqrt(sead::Mathf::clampMin(mDeleteDistanceSq, 0.0f));
@@ -166,9 +186,12 @@ public:
     void setDeleteDistance(f32 distance) { mDeleteDistanceSq = sead::Mathf::square(distance); }
 
     phys::CharacterController* getCharacterController();
+    phys::InstanceSet* getPhysics() const { return mPhysics; }
 
     void clearFlag(ActorFlag flag);
     bool checkFlag(ActorFlag flag) const;
+    /// Attaches the event that this actor belongs to.
+    void setEvent(evt::Event* event, void* arg);
     bool isAlive() const;
     void setFlag(ActorFlag flag);
     void setFlag(ActorFlag flag, bool on);
@@ -178,8 +201,10 @@ public:
     /// is recreated. Returns whether such a link was found.
     bool requestRecreateLinkedActor(ActorLinkConstDataAccess* accessor);
 
-    void setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f& vel,
-                       const sead::Vector3f& ang_vel, const sead::Vector3f& scale,
+    // The velocity, angular velocity and scale arguments are optional; null pointers leave the
+    // corresponding properties unchanged.
+    void setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f* vel,
+                       const sead::Vector3f* ang_vel, const sead::Vector3f* scale,
                        bool is_life_infinite, int i, int life) const;
 
     // FIXME: figure out return types, parameters and names
@@ -225,7 +250,7 @@ public:
     virtual void calcMaybe();
     virtual void m70();
     virtual void updatePositionMaybe();
-    virtual void m72();
+    virtual void actorHpStuff();
     virtual void m73();
     virtual void m74();
     virtual void m75();
@@ -234,11 +259,11 @@ public:
     virtual void afterModelMatrixUpdate();
     virtual void m79();
     virtual bool m80();
-    virtual void m81();
+    virtual bool handleActorMessage(const Message* message);
     virtual int getCalcTiming();
     virtual void m83();
     virtual void updateMtxFromPhysics();
-    virtual void setMtx();
+    virtual void setMtx(const sead::Matrix34f& mtx, bool a, bool b);
     virtual void m86();
     virtual s32* getLife();
     virtual void m88();
@@ -251,7 +276,7 @@ public:
     virtual void m95();
     virtual void m96();
     virtual Chemical* getChemicalStuff();
-    virtual void getWeapons();
+    virtual ActorWeapons* getWeapons();
     virtual void getArmors();
     virtual void m100();
     virtual void m101();
@@ -302,6 +327,8 @@ public:
     virtual void m146();
     virtual void m147();
 
+    void onEnterDelete_() override;
+
     sead::Atomic<bool>& get68f() { return _68f; }
     float get6f0() const { return _6f0; }
 
@@ -313,6 +340,11 @@ public:
     void emitBasicSigOn();
     void emitBasicSigOff();
     bool checkBasicSig() const;
+
+    /// Emits the "dead up" signal, drops the actor's life to zero and requests revival.
+    void emitDeadUpLifeZeroAndSetRevival();
+
+    void xlinkEventOn(s32 event, bool x, bool y);
 
     void nullsub_4649();  // Some kind of logging which has been excluded from the build?
 
@@ -329,9 +361,13 @@ public:
         return offsetof(Actor, mVillagerListNode);
     }
 
+    /// Returns the Mii's colour index, or -1 if the actor has no Mii data.
+    s32 getMiiColorIndex() const;
+
 protected:
     friend class ActorCreator;
     friend class ai::RootAi;
+    friend class as::IntSelector;
 
     struct Unk1 {
         Actor* actor;
@@ -421,7 +457,7 @@ protected:
     /* 0x540 */ sead::Atomic<bool> _540 = false;
 
     /* 0x548 */ void* _548 = nullptr;
-    /* 0x550 */ Awareness* mAwareness = nullptr;
+    /* 0x550 */ AwarenessInstance* mAwareness = nullptr;
     /* 0x558 */ ai::RootAi* mRootAi = nullptr;
     /* 0x560 */ as::ASList* mASList = nullptr;
     /* 0x568 */ xlink::ActorEffects* mXLink = nullptr;
