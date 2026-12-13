@@ -1,17 +1,68 @@
 #pragma once
+
+#include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
+
+#include "KingSystem/ActorSystem/AS/asElement.h"
+#include "KingSystem/ActorSystem/AS/asPoseBuffer.h"
+#include "KingSystem/ActorSystem/AS/asSequence.h"
 #include "KingSystem/ActorSystem/actActor.h"
-namespace ksys::as {
+#include "KingSystem/Utils/Types.h"
+
+namespace gsys {
+class Model;
+}  // namespace gsys
+
+namespace ksys {
+namespace res {
+class AS;
+}  // namespace res
+
+namespace as {
+
+/// Frees the resources of one entry of ASList's work table.
+void finalizeASWorkTable(void* entry);
+
+/// Walks the list of objects pointed to by @a list and deletes them.
+void destroyObjectList(void** list);
+
+/// Constructs the names of the eight slots stored at @a names.
+void initSlotNames(void* names);
 
 /// Callback used by ASList::x_5 to read the current frame of a sequence slot.
 f32 getSlotFrame(void* slot);
 /// Callback used by ASList::x_5 to read the frame rate of a sequence slot.
 f32 getSlotFrameRate(void* slot);
 
+/// Callback used by ASList::x to test the state of an AS entry.
+bool isEntryState(void* entry, const void* arg, s32 id, bool only_active);
+
 class ASList {
 public:
+    // The first five virtual functions of the class. Their names and signatures are not known yet;
+    // only the order matters for the vtable layout (the destructor follows them).
+    virtual void m0();
+    virtual void m1();
+    virtual void m2(void* arg1, u32 arg2, void* arg3, void* arg4);
+    virtual void m3();
+    virtual void m4();
+
+    ASList();
+    virtual ~ASList();
+
     /// Returns the name of the sequence at the given indices.
     const sead::SafeString& x_1(s32 a, s32 b) const;
+
+    /// Returns the state flag of the sequence at the given indices.
+    bool x_4(s32 a, s32 b);
+
+    /// Finds the entry at the given indices and invokes @a func on it.
+    /// Returns whether the entry exists and @a func returned true.
+    bool x(s32 a1, const void* a2, s32 a3, s32 a4, bool (*func)(void*, const void*, s32, bool),
+           s64 offset, bool a7) const;
 
     /// Returns the value the given callback computes for the sequence at the given indices.
     f32 x_5(s32 a, s32 b, f32 (*callback)(void*), s64 offset);
@@ -23,6 +74,103 @@ public:
     bool goLimpFromHeadShotMaybe(u32 a1, const sead::SafeString& a2, u32 a3);  // x_8
     s64 x_2(u32 a1, int a2, bool m, u32 a4);
     u8 sub_710115D3B8();
-};
 
-}  // namespace ksys::as
+private:
+    /// Resets/tears down the sequence state. Defined out of line in the original.
+    void reset(bool skipSequenceSets);
+
+    /// A group of animation sequences belonging to one model.
+    class SequenceSet {
+    public:
+        ~SequenceSet();
+
+    private:
+        u8 _0[0x20];                        // 0x00
+        sead::Buffer<Sequence> mSequences;  // 0x20
+        void* _30 = nullptr;                // 0x30
+        u8 _38[0x18];                       // 0x38
+    };
+    static_assert(sizeof(SequenceSet) == 0x50);
+
+    /// One entry of the handle list.
+    class ObjectHandle {
+    public:
+        /// Destroys the objects and releases their buffer.
+        void clear() {
+            for (auto& object : mObjects) {
+                delete object;
+                object = nullptr;
+            }
+            mObjects.freeBuffer();
+        }
+
+        ~ObjectHandle() { clear(); }
+
+    private:
+        friend class ASList;
+
+        sead::Buffer<Element*> mObjects;  // 0x00
+        u64 _10 = 0;                      // 0x10
+    };
+    static_assert(sizeof(ObjectHandle) == 0x18);
+
+    /// One entry of the AS work table.
+    class WorkEntry {
+    public:
+        ~WorkEntry();
+
+    private:
+        u8 _0[0x38];
+    };
+    static_assert(sizeof(WorkEntry) == 0x38);
+
+    /// A named slot of the sequence list.
+    struct NameEntry {
+        void* _0;                         // 0x00
+        sead::FixedSafeString<32> mName;  // 0x08
+    };
+    static_assert(sizeof(NameEntry) == 0x40);
+
+    /// Base of the objects stored in mObjects; only the virtual destructor is needed here.
+    class Object {
+    public:
+        virtual ~Object() = default;
+    };
+
+    gsys::Model* mModel = nullptr;            // 0x08
+    u32 mFlags = 0;                           // 0x10
+    s16 mBoneIndex = -1;                      // 0x14
+    s16 mBoneIndex2 = -1;                     // 0x16
+    sead::FixedSafeString<16> mBoneName;      // 0x18
+    sead::FixedSafeString<16> mNodeName;      // 0x40
+    sead::Vector3f mVecA;                     // 0x68
+    sead::Vector3f mVecB;                     // 0x74
+    sead::Matrix34f mMatrix;                  // 0x80
+    PoseBuffer* mPoseBuffer = nullptr;        // 0xb0
+    sead::Buffer<SequenceSet> mSequenceSets;  // 0xb8
+    sead::Buffer<Sequence*> mSequences;       // 0xc8
+    void* mRes = nullptr;                     // 0xd8
+    sead::Buffer<void*> mObjects;             // 0xe0
+    s8 mObjectIndices[0x43] = {};             // 0xf0
+    u8 _133[5];                               // 0x133
+    sead::Buffer<ObjectHandle> mHandles;      // 0x138
+    void* mList = nullptr;                    // 0x148
+    sead::Buffer<WorkEntry> mWorkTable;       // 0x150
+    u16 mFlag160 = 0;                         // 0x160
+    u8 mFlag162 = 0;                          // 0x162
+    u8 mFlag163 = 0;                          // 0x163
+    u8 _164[4];                               // 0x164
+    void* mList168 = nullptr;                 // 0x168
+    u8 mFlag170 = 0;                          // 0x170
+    u8 _171[7];                               // 0x171
+    void* mList178 = nullptr;                 // 0x178
+    u8 mFlag180 = 1;                          // 0x180
+    u8 _181[7];                               // 0x181
+    // Storage for the eight NameEntry slots; the name objects in it are constructed by
+    // initSlotNames.
+    alignas(8) u8 mNamesBuffer[0x200];  // 0x188
+};
+KSYS_CHECK_SIZE_NX150(ASList, 0x388);
+
+}  // namespace as
+}  // namespace ksys

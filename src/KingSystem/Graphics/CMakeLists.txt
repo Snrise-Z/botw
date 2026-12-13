@@ -16,6 +16,16 @@ target_sources(uking PRIVATE
   DrawMethodList.h
   FixedDrawMethodList.cpp
   FixedDrawMethodList.h
+  gfxCameraViewMtxCalc.cpp
+  gfxCameraViewMtxCalc.h
+  gfxCircleLocationalLight.cpp
+  gfxCircleLocationalLight.h
+  gfxCookSetLocationalLight.cpp
+  gfxCookSetLocationalLight.h
+  gfxDepthAnalyzer.cpp
+  gfxDepthAnalyzer.h
+  gfxDgnEntranceLocationalLight.cpp
+  gfxDgnEntranceLocationalLight.h
   gfxDgnGoalLocationalLight.cpp
   gfxDgnGoalLocationalLight.h
   gfxFarModelCullMgr.cpp
