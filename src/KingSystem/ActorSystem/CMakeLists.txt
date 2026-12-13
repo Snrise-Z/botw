@@ -18,6 +18,15 @@ target_sources(uking PRIVATE
     actHorseOptions.h
     actLODMgr.cpp
     actLODMgr.h
+    actMultiBoneActorBind12.cpp
+    actMultiBoneActorBind16.cpp
+    actMultiBoneActorBind20.cpp
+    actMultiBoneActorBind36.cpp
+    actNearestActorSearch.cpp
+    actNearestActorSearch.h
+    actPlayerArmors.cpp
+    actPlayerArmors.h
+    actPlayerArmorsBase.h
     actPlayerLink.h
     actPreActorPool.cpp
     actPreActorPool.h

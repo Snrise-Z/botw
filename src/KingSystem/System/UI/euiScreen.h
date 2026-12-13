@@ -1,6 +1,8 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <heap/seadDisposer.h>
+#include <hostio/seadHostIONode.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
 namespace eui {
@@ -9,11 +11,12 @@ namespace eui {
 class AnimButton;
 class BoxCursorNode;
 
-class Screen {
+class Screen : public sead::IDisposer, public sead::hostio::Node {
 public:
     enum class OpenOption : s32;
     enum class CloseOption : s32;
 
+    Screen();
     virtual ~Screen();
 
     SEAD_RTTI_BASE(Screen)
@@ -27,6 +30,9 @@ public:
     bool isClosed() const;
     bool isOpening() const;
     bool isClosing() const;
+
+private:
+    u8 _28[0x108 - 0x28];  // not yet decompiled
 };
 
 }  // namespace eui

@@ -10,10 +10,14 @@ public:
     explicit StalEnemyChasePart(const InitArg& arg);
     ~StalEnemyChasePart() override;
 
+    bool isFinished() const override;
+    bool isChangeable() const override;
+
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void calc_() override;
 
 protected:
     // dynamic_param at offset 0x38
@@ -23,5 +27,6 @@ protected:
     // dynamic_param at offset 0x48
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(StalEnemyChasePart, 0x50);
 
 }  // namespace uking::ai

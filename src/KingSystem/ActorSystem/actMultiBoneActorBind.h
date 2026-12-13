@@ -3,37 +3,78 @@
 #include <gsys/gsysModelAccessKey.h>
 #include <math/seadMatrix.h>
 #include <prim/seadRuntimeTypeInfo.h>
-
 #include "KingSystem/ActorSystem/actActorBind.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
 
-/// One bone binding slot used by a MultiBoneActorBind.
+/// A single bone binding entry: the bound actor plus two bone access keys.
 class MultiBoneActorBindEntry {
 public:
     MultiBoneActorBindEntry();
 
     /* 0x00 */ BaseProcLink mLink;
-    /* 0x10 */ gsys::BoneAccessKeyEx mBoneAccessKey;
-    /* 0x48 */ gsys::BoneAccessKeyEx mOffsetBoneAccessKey;
+    /* 0x10 */ gsys::BoneAccessKeyEx mKeyA;
+    /* 0x48 */ gsys::BoneAccessKeyEx mKeyB;
     /* 0x80 */ sead::Matrix34f mMtx;
-    /* 0xb0 */ bool mField_b0;
+    /* 0xb0 */ bool _b0;
 };
 KSYS_CHECK_SIZE_NX150(MultiBoneActorBindEntry, 0xb8);
 
-/// Binds an actor to several bones.
+/// Binds up to a fixed number of bones; the entries may be provided externally.
 class MultiBoneActorBind : public ActorBind {
     SEAD_RTTI_OVERRIDE(MultiBoneActorBind, ActorBind)
-
 public:
-    MultiBoneActorBind(s32 count, MultiBoneActorBindEntry* entries);
-    ~MultiBoneActorBind() override;
+    MultiBoneActorBind(s32 numEntries, MultiBoneActorBindEntry* entries);
+    virtual ~MultiBoneActorBind();
 
-private:
-    /* 0x28 */ s32 mCount;
-    /* 0x30 */ MultiBoneActorBindEntry* mEntries;
+protected:
+    /* 0x28 */ s32 mCount = 0;
+    /// The entries to bind. The subclasses below point this at their embedded
+    /// storage and clear it on destruction so it is not deleted here.
+    /* 0x30 */ MultiBoneActorBindEntry* mEntries = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(MultiBoneActorBind, 0x38);
+
+class MultiBoneActorBind12 : public MultiBoneActorBind {
+public:
+    MultiBoneActorBind12();
+    virtual ~MultiBoneActorBind12();
+
+private:
+    /* 0x38 */ MultiBoneActorBindEntry mEntryStorage[12];
+};
+KSYS_CHECK_SIZE_NX150(MultiBoneActorBind12, 0x8d8);
+
+class MultiBoneActorBind16 : public MultiBoneActorBind {
+public:
+    MultiBoneActorBind16();
+    virtual ~MultiBoneActorBind16();
+
+private:
+    /* 0x38 */ MultiBoneActorBindEntry mEntryStorage[16];
+};
+KSYS_CHECK_SIZE_NX150(MultiBoneActorBind16, 0xbb8);
+
+class MultiBoneActorBind20 : public MultiBoneActorBind {
+public:
+    MultiBoneActorBind20();
+    virtual ~MultiBoneActorBind20();
+
+private:
+    /* 0x38 */ MultiBoneActorBindEntry mEntryStorage[20];
+};
+KSYS_CHECK_SIZE_NX150(MultiBoneActorBind20, 0xe98);
+
+class MultiBoneActorBind36 : public MultiBoneActorBind {
+public:
+    MultiBoneActorBind36();
+    virtual ~MultiBoneActorBind36();
+
+private:
+    /* 0x38 */ MultiBoneActorBindEntry mEntryStorage[36];
+};
+KSYS_CHECK_SIZE_NX150(MultiBoneActorBind36, 0x1a18);
 
 }  // namespace ksys::act

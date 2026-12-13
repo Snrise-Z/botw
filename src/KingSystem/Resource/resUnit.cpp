@@ -1,10 +1,18 @@
 #include "KingSystem/Resource/resUnit.h"
 #include <filedevice/seadArchiveFileDevice.h>
+#include <filedevice/seadFileDeviceMgr.h>
+#include <filedevice/seadPath.h>
 #include <resource/seadArchiveRes.h>
+#include <resource/seadResource.h>
+#include <resource/seadSZSDecompressor.h>
+#include <thread/seadThread.h>
+#include <time/seadTickSpan.h>
+#include "KingSystem/Resource/resArchiveFileDevice.h"
 #include "KingSystem/Resource/resCache.h"
 #include "KingSystem/Resource/resControlTask.h"
 #include "KingSystem/Resource/resEntryFactory.h"
 #include "KingSystem/Resource/resLoadRequest.h"
+#include "KingSystem/Resource/resOffsetReadFileDevice.h"
 #include "KingSystem/Resource/resResourceMgrTask.h"
 #include "KingSystem/Resource/resSystem.h"
 #include "KingSystem/Utils/Debug.h"
@@ -487,6 +495,346 @@ u32 ResourceUnit::readFilePathAndGetBufSize(sead::BufferedSafeString& path) {
                                              candidate.cstr());
     util::PrintDebug(message);
     return size;
+}
+
+// NON_MATCHING: codegen only: the values held across the resource load calls (the resource
+// manager, the file device / task instance and the decompressor) are assigned to different
+// registers, which shifts a few independent pointer loads and the small stack slot holding the
+// file size; the calls, branches and semantics are identical.
+void ResourceUnit::load() {
+    if (mFlags.isOff(Flag::_4)) {
+        if (mLoadArg.device == sead::FileDeviceMgr::instance()->getMainFileDevice() ||
+            mLoadArg.device == ResourceMgrTask::instance()->getOffsetReadFileDevice()) {
+            mResource = sead::DynamicCast<sead::DirectResource>(
+                sead::ResourceMgr::instance()->tryLoadWithoutDecomp(mLoadArg));
+            nullsub_4709(mPath, false);
+            if (return_0__())
+                stubbedLogFunction();
+        } else {
+            mResource = sead::DynamicCast<sead::DirectResource>(
+                sead::ResourceMgr::instance()->tryLoadWithoutDecomp(mLoadArg));
+        }
+    } else {
+        auto* decompressor = ResourceMgrTask::instance()->getSzsDecompressor();
+        if (mLoadArg.device == sead::FileDeviceMgr::instance()->getMainFileDevice() ||
+            mLoadArg.device == ResourceMgrTask::instance()->getOffsetReadFileDevice()) {
+            mResource =
+                sead::DynamicCast<sead::DirectResource>(sead::ResourceMgr::instance()->tryLoad(
+                    mLoadArg, sead::SafeString::cEmptyString, decompressor));
+            nullsub_4709(mPath, true);
+            if (return_0__())
+                stubbedLogFunction();
+        } else {
+            mResource =
+                sead::DynamicCast<sead::DirectResource>(sead::ResourceMgr::instance()->tryLoad(
+                    mLoadArg, sead::SafeString::cEmptyString, decompressor));
+        }
+        ResourceMgrTask::instance()->unlockSzsDecompressorCS();
+    }
+
+    if (mResource)
+        return;
+
+    bool exists;
+    {
+        sead::FixedSafeString<256> path;
+        sead::Path::getPathExceptDrive(&path, mLoadArg.path);
+        mLoadArg.device->tryIsExistFile(&exists, path);
+    }
+    if (!exists) {
+        (void)sead::DynamicCast<sead::ArchiveFileDevice>(mLoadArg.device);
+        stubbedLogFunction();
+        mStatusFlags.set(StatusFlag::FailedMaybe);
+        return;
+    }
+
+    u32 file_size = 0;
+    if (mFlags.isOff(Flag::_4)) {
+        if (!mLoadArg.device->tryGetFileSize(&file_size, mLoadArg.path))
+            return;
+    } else {
+        if (!ResourceMgrTask::instance()->getUncompressedSize(&file_size, mLoadArg.path,
+                                                              mLoadArg.device))
+            return;
+    }
+
+    if (file_size == 0) {
+        stubbedLogFunction();
+        mStatusFlags.set(StatusFlag::FileSizeIsZero);
+        return;
+    }
+
+    if (mAllocSize != 0 && mAllocSize < file_size) {
+        stubbedLogFunction();
+        sead::FormatFixedSafeString<256> message(
+            "↓↓↓\nファイルパス               : %s\nResourceBinder::allocSize  : "
+            "%u\n実際の展開後バイナリサイズ : %u\n↑↑↑\n",
+            mLoadArg.path.cstr(), mAllocSize, file_size);
+        util::PrintDebug(message);
+        mStatusFlags.set(StatusFlag::FileSizeExceedsAllocSize);
+        return;
+    }
+
+    u32 max_alloc = mLoadArg.load_data_heap->getMaxAllocatableSize(8);
+    bool too_large_for_heap = max_alloc < file_size;
+    if (!too_large_for_heap) {
+        if (auto* factory = sead::DynamicCast<EntryFactoryBase>(mLoadArg.factory)) {
+            max_alloc = mLoadArg.instance_heap->getMaxAllocatableSize(8);
+            too_large_for_heap = max_alloc < factory->getResourceSize();
+        }
+    }
+    if (too_large_for_heap) {
+        stubbedLogFunction();
+        sead::FormatFixedSafeString<512> message(
+            "↓↓↓\nファイルパス               : %s\nMaxAllocatableSize         : "
+            "%d\n実際の展開後バイナリサイズ : %u\n↑↑↑\n",
+            mLoadArg.path.cstr(), max_alloc, file_size);
+        util::PrintDebug(message);
+        mStatusFlags.set(StatusFlag::FileOrResInstanceTooLargeForHeap);
+        return;
+    }
+
+    if (mStatusFlags.isOn(StatusFlag::LoadFromArchive)) {
+        stubbedLogFunction();
+        return;
+    }
+
+    if (mLoadArg.device->getLastRawError() >= 1) {
+        stubbedLogFunction();
+        retryLoadingResource30Times();
+    }
+
+    if (mResource)
+        return;
+
+    stubbedLogFunction();
+    mStatusFlags.set(StatusFlag::LoadFailed);
+}
+
+// NON_MATCHING: codegen only: the argument struct and the output struct are placed at slightly
+// different frame offsets, so this frame is one 16-byte slot larger and the same values are
+// addressed relative to the frame pointer rather than the stack pointer. The loads, stores and
+// calls are otherwise identical.
+u32 ResourceUnit::readFilePathInternalAndGetBufSize(sead::SafeStringBase<char>& path,
+                                                    bool flag4_try_decomp, bool flag1, bool flag2) {
+    ResourceMgrTask::ResourceSizeInfo info;
+    info.is_archive_file_dev2 = false;
+    info.buffer_size = 0;
+    info.alloc_size = 0;
+    info.file_device = nullptr;
+
+    ResourceMgrTask::GetResourceSizeInfoArg arg;
+    arg.alloc_size = mAllocSize;
+    arg.factory = static_cast<EntryFactoryBase*>(mLoadArg.factory);
+    arg.file_device = mLoadArg.device;
+    arg.load_data_alignment = mLoadArg.load_data_alignment;
+    arg.archive_res = mArchiveRes;
+    arg.str = path;
+    arg.path = mPath;
+    arg.flag1 = flag1;
+    arg.flag4_try_decomp = flag4_try_decomp;
+    arg.flag2 = flag2;
+
+    ResourceMgrTask::instance()->getHeapSizeForResLoad(&info, arg);
+    mInfoAllocSize = info.alloc_size;
+
+    if (info.buffer_size != 0) {
+        mLoadArg.device = info.is_archive_file_dev2 ? nullptr : info.file_device;
+        return info.buffer_size;
+    }
+
+    if (mArchiveRes) {
+        const bool exists = mArchiveRes->getFile(path) != nullptr;
+        if (exists)
+            return 0;
+        stubbedLogFunction();
+        return 0;
+    }
+
+    if (!info.file_device)
+        return 0;
+
+    bool exists;
+    if (!info.file_device->tryIsExistFile(&exists, path))
+        return 0;
+    if (exists)
+        return 0;
+
+    stubbedLogFunction();
+    return 0;
+}
+void ResourceUnit::retryLoadingResource30Times() {
+    const sead::TickSpan span = sead::TickSpan::makeFromMilliSeconds(30);
+    for (s32 i = 0; i < 30; ++i) {
+        auto* resource = sead::DynamicCast<sead::DirectResource>(
+            sead::ResourceMgr::instance()->tryLoadWithoutDecomp(mLoadArg));
+        if (resource) {
+            mResource = resource;
+            return;
+        }
+
+        mResource = nullptr;
+        if (mLoadArg.device->getLastRawError() >= 1)
+            stubbedLogFunction();
+
+        sead::Thread::sleep(span);
+    }
+}
+
+// NON_MATCHING: codegen only: the inlined sead fixed-string helpers (assureTerminationImpl_,
+// calcLength, copyAtWithTerminate and append) are register-allocated and scheduled differently, so
+// the scratch registers and a few guard/length sequences differ; the call sequence, branches and
+// semantics are identical.
+bool ResourceUnit::prepareLoad() {
+    if (returnFalse())
+        stubbedLogFunction();
+
+    const bool flag1 = mFlags.isOn(Flag::_1);
+    const bool flag2 = mFlags.isOn(Flag::_2);
+    const bool flag4 = mFlags.isOn(Flag::_4);
+
+    sead::FixedSafeString<32> ext;
+    sead::FixedSafeString<32> small_ext;
+
+    const s32 dot = mPath.rfindIndex(".");
+    const sead::SafeString ext_str = mPath.getPart(dot + 1);
+    if (ext_str.calcLength() > 31)
+        return false;
+
+    ext.copy(ext_str);
+    small_ext.format("s%s", ext.cstr());
+
+    sead::FixedSafeString<384> base_default;
+    sead::FixedSafeString<384> base1;
+    sead::FixedSafeString<384> base2;
+    base_default.copyAtWithTerminate(-1, mPath, dot + 1);
+    base1.copyAtWithTerminate(-1, mPath, dot + 1);
+    base2.copyAtWithTerminate(-1, mPath, dot + 1);
+
+    sead::FixedSafeString<384> candidate;
+    if (flag1)
+        candidate.copy(base1);
+    else if (flag2)
+        candidate.copy(base2);
+    else
+        candidate.copy(base_default);
+    candidate.append(flag4 ? small_ext : ext);
+
+    mLoadArg.path = candidate;
+
+    sead::FileDevice* device = mLoadArg.device;
+    bool created_archive_device = false;
+    if (!device) {
+        device = ResourceMgrTask::instance()->getArchiveFileDev1();
+        mLoadArg.device = device;
+        created_archive_device = true;
+    }
+
+    if (sead::IsDerivedFrom<sead::ArchiveFileDevice>(device) &&
+        mStatusFlags.isOn(StatusFlag::LoadReqField24IsTrue)) {
+        mLoadArg.load_data_heap = nullptr;
+    }
+
+    if (auto* archive_device = sead::DynamicCast<sead::ArchiveFileDevice>(device)) {
+        if (mArchiveRes)
+            static_cast<ArchiveFileDevice*>(archive_device)->setArchive(mArchiveRes);
+    }
+
+    if (mLoadReqAllocSize != 0) {
+        auto* offset_device = ResourceMgrTask::instance()->getOffsetReadFileDevice();
+        offset_device->setFileDevice(mLoadArg.device);
+        offset_device->setReadOffset(mLoadReqAllocSize);
+        mLoadArg.device = offset_device;
+    }
+
+    if (mLoadReqField68)
+        setResLoadArgAllocSize(mLoadReqField68);
+
+    load();
+
+    if (created_archive_device)
+        mLoadArg.device = nullptr;
+
+    mArchiveRes = nullptr;
+    mArchiveResHandle.requestUnload();
+
+    if (mLoadReqField68)
+        clearResLoadArgAllocSize();
+
+    if (auto* resource = sead::DynamicCast<ksys::res::Resource>(mResource)) {
+        resource->mAllocSize = mLoadReqAllocSize;
+
+        if (!resource->needsParse()) {
+            adjustHeapAndArena();
+            mStatus = Status::_8;
+            mEvent.setSignal();
+        } else if (resource->needsParse()) {
+            if (static_cast<Context*>(mLoadReqField68))
+                resource->setContext(static_cast<Context*>(mLoadReqField68));
+
+            mStatus = Status::_8;
+            mEvent.resetSignal();
+        } else {
+            if (mStatusFlags.isOn(StatusFlag::_80000)) {
+                mRefCount.decrement();
+                mStatusFlags.reset(StatusFlag::_80000);
+                stubbedLogFunction();
+            }
+
+            mStatus = Status::_9;
+            mEvent.setSignal();
+        }
+    } else if (mResource) {
+        adjustHeapAndArena();
+        mStatus = Status::_8;
+        mEvent.setSignal();
+    } else {
+        if (mStatusFlags.isOn(StatusFlag::_80000)) {
+            mRefCount.decrement();
+            mStatusFlags.reset(StatusFlag::_80000);
+            stubbedLogFunction();
+        }
+
+        mStatus = Status::_9;
+        mEvent.setSignal();
+    }
+
+    if (returnFalse())
+        stubbedLogFunction();
+
+    return mStatus == Status::_8;
+}
+
+bool ResourceUnit::destroyResource() {
+    switch (mStatus) {
+    case Status::_5:
+    case Status::_14:
+    case Status::_15:
+        break;
+    default:
+        mStatus = Status::_11;
+        return false;
+    }
+
+    auto* resource = mResource;
+    if (!resource) {
+        mStatus = Status::_11;
+        return false;
+    }
+
+    if (auto* ksys_resource = sead::DynamicCast<ksys::res::Resource>(resource)) {
+        mStatus = Status::_6;
+        if (!ksys_resource->m7()) {
+            mStatus = Status::_5;
+            stubbedLogFunction();
+            return false;
+        }
+    }
+
+    mCounter.storeNonAtomic(0);
+    mEvent.resetSignal();
+    mStatus = Status::_11;
+    return true;
 }
 
 }  // namespace ksys::res
