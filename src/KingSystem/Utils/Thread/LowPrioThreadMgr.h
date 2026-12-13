@@ -56,7 +56,7 @@ private:
 };
 
 namespace frm {
-void submitLowPriorityRequest(const LowPrioThreadMgr::Request& request);
+bool submitLowPriorityRequest(const LowPrioThreadMgr::Request& request);
 }  // namespace frm
 
 }  // namespace ksys

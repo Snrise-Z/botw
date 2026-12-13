@@ -9,7 +9,9 @@ target_sources(uking PRIVATE
   sndEnvSeEmitPoint.h
   sndEnvSePointMgr.h
   sndExpressionSoundCtrl.h
+  sndFxMgr.cpp
   sndFxMgr.h
+  sndFxMgrResourceLoadTmp.h
   sndInfoData.cpp
   sndInfoData.h
   sndMusicDefinition.cpp

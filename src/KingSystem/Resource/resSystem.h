@@ -36,6 +36,10 @@ void registerPackExtension(bool has_extension, const sead::SafeString& extension
 // TODO: figure out what this is used for. Stubbed log function?
 void stubbedBool(bool);
 
+// TODO: these two helpers are only referenced by ResourceUnit::load. Their purpose is unclear.
+bool return_0__();
+void nullsub_4709(sead::SafeString& path, bool flag);
+
 void setResourceMgrPack(Handle* pack);
 
 }  // namespace ksys::res
