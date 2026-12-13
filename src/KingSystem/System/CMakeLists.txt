@@ -21,7 +21,7 @@ target_sources(uking PRIVATE
     UI/UI.cpp
     UI/UI.h
     UI/ui2dAnimTransformBasic.h
-    UI/uiControl.h
+    UI/ui2dAnimTransform.h
     UI/ui2dTexMap.h
     UI/ui2dTextureInfo.h
     UI/LayoutResourceMgr.cpp
@@ -103,6 +103,7 @@ target_sources(uking PRIVATE
     Terminal.h
     Timer.cpp
     Timer.h
+    UI/uiControl.h
     UI/uiFade.h
     UI/uiScreenBase.h
     UI/uiScreenBaseEx.cpp
