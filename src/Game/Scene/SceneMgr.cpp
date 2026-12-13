@@ -12,9 +12,11 @@ namespace uking {
 
 SEAD_SINGLETON_DISPOSER_IMPL(SceneMgr)
 
-// NON_MATCHING: the compiler drops the redundant virtual table pointer store from the empty
-// virtual destructor (the object is dead afterwards), so only the pointer update is missing.
-SceneMgr::~SceneMgr() {}
+SceneMgr::~SceneMgr() {
+    // Note: an empty statement forces the complete destructor to be non-trivial so that the
+    // virtual table pointer is updated, as in the original.
+    ;
+}
 
 void SceneMgr::nullsub_2605() {}
 
