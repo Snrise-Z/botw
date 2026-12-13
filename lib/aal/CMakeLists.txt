@@ -4,6 +4,8 @@ add_library(aal OBJECT
   include/aal/AuxBusDataCtrl.h
   include/aal/AuxBusDataSerialCtrl.h
   include/aal/AuxBusMgr.h
+  include/aal/Cone.h
+  include/aal/ConeFactory.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
   include/aal/FxDelayInitializeArg.h
@@ -22,6 +24,7 @@ add_library(aal OBJECT
   include/aal/SpatialCalculator.h
   include/aal/StreamingViewer.h
   include/aal/TimedFader.h
+  src/ConeFactory.cpp
   src/dummy.cpp
 )
 
