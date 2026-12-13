@@ -39,6 +39,8 @@ public:
 
     struct Entry {
         union Data {
+            Data() {}
+
             s32 i;
             f32 f;
             u32 type1;
@@ -139,7 +141,7 @@ public:
             return true;
         }
 
-        u16 mNumItems;
+        s16 mNumItems;
         s16 mPosition;
         sead::SafeArray<u8, 0xc0> mData;
     };

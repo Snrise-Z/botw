@@ -2,6 +2,7 @@ add_subdirectory(Action)
 
 target_sources(uking PRIVATE
     actAttentionBinder.h
+    actBodyHit.h
     actLockedProcLink.h
     actMessageReceiverAttackGuarded.cpp
     actMessageReceiverAttackGuarded.h
@@ -68,6 +69,7 @@ target_sources(uking PRIVATE
     actMessageSenderDisableWeakPoint.h
     actMotorcycleMgr.cpp
     actMotorcycleMgr.h
+    actPriestBossMetaAIUnit.h
     actRegistedActorEntry.h
     actRegistedActorLinks.cpp
     actRegistedActorLinks.h
