@@ -6,6 +6,9 @@ target_sources(uking PRIVATE
     Cloth/physClothResource.h
     Constraint/physConstraint.cpp
     Constraint/physConstraint.h
+    Constraint/physPulleyCsBreakChecker.cpp
+    Constraint/physPulleyCsBreakChecker.h
+    Constraint/physRangeLimitChecker.h
     NavMesh/physHavokAI.cpp
     NavMesh/physHavokAI.h
     NavMesh/physHavokAINavMeshChangeTracker.h
@@ -13,11 +16,15 @@ target_sources(uking PRIVATE
     NavMesh/physNavMeshBodyRigidBody.h
     NavMesh/physNavMeshCharacter.h
     NavMesh/physNavMeshEdge.h
+    NavMesh/physNavMeshLoadMgr.cpp
     NavMesh/physNavMeshLoadMgr.h
     NavMesh/physNavMeshQueryRequestPool.cpp
     NavMesh/physNavMeshQueryRequestPool.h
+    NavMesh/physNavMeshResource.cpp
+    NavMesh/physNavMeshResource.h
     NavMesh/physNavMeshSystem.cpp
     NavMesh/physNavMeshSystem.h
+    NavMesh/physNavMeshSystemThread.cpp
     NavMesh/physNavMeshSystemThread.h
     Ragdoll/physRagdollConfig.cpp
     Ragdoll/physRagdollConfig.h
@@ -37,6 +44,7 @@ target_sources(uking PRIVATE
     Ragdoll/physRagdollRigidBody.h
     Rig/physBoneAccessor.cpp
     Rig/physBoneAccessor.h
+    Rig/physFootIk.h
     Rig/physModelBoneAccessor.cpp
     Rig/physModelBoneAccessor.h
     Rig/physSkeletonMapper.cpp
@@ -51,6 +59,7 @@ target_sources(uking PRIVATE
     RigidBody/physRigidBody.h
     RigidBody/physRigidBodyAccessor.cpp
     RigidBody/physRigidBodyAccessor.h
+    RigidBody/physRigidBodyBatch.h
     RigidBody/physRigidBodyBox.cpp
     RigidBody/physRigidBodyBox.h
     RigidBody/physRigidBodyBoxWater.cpp
@@ -166,6 +175,7 @@ target_sources(uking PRIVATE
     System/physMaterialTable.h
     System/physParamSet.cpp
     System/physParamSet.h
+    System/physPhysicsMemSys.h
     System/physPhantom.cpp
     System/physPhantom.h
     System/physQueryContactPointInfo.cpp
