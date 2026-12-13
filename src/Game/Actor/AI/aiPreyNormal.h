@@ -1,6 +1,15 @@
 #pragma once
 
+#include <math/seadVector.h>
+#include "Game/Actor/AI/aiMessageReceiverTargetNotice.h"
+#include "Game/Actor/AI/aiMessageSenderPreyDead.h"
+#include "Game/Actor/actEnemy.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessInstance.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessSource.h"
+#include "KingSystem/ActorSystem/Awareness/actAwarenessSourceHolder.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -16,6 +25,52 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// Returns whether the prey should switch to the escape state right now.
+    virtual bool shouldEscapeAndSetTargetPos();
+    /// Returns whether the tracked player has been dashing nearby recently.
+    virtual bool isPlayerDashingNearbyRecently();
+    /// Advances the "new food" timer and returns whether it has expired.
+    virtual bool updateNewFoodTimerAndCheckExpired();
+    /// Looks for an item the player put down inside the view cone.
+    virtual bool findPlayerPutItemInSight(ksys::act::BaseProcLink& link);
+    /// Returns whether the current interest target can be reached.
+    virtual bool isInterestTargetReachable();
+    /// Returns whether @a pos is inside a no-entry area the prey must not walk into.
+    virtual bool isPosInNoEntryArea(const sead::Vector3f& pos);
+    /// Returns whether the prey is currently wandering.
+    virtual bool isWandering();
+    /// Changes to the roaming child.
+    virtual void tryChangeToRoam();
+    /// Returns whether the prey has a reason to escape on its own.
+    virtual bool shouldEscapeByOwnReason();
+    /// Returns the awareness source of the given type, or null.
+    virtual ksys::act::AwarenessSource* findAwarenessSourceByType(s32 type);
+
+    /// Refreshes the awareness target from the awareness sensors.
+    void updateAwarenessTarget();
+    /// Changes to the escape child.
+    void tryChangeToEscape();
+    /// Changes to the battle child or the escape child.
+    void tryChangeToBattleOrEscape();
+    /// Changes to the target reaction child.
+    void tryChangeToTargetReaction();
+    /// Changes to the notice child.
+    void tryChangeToNotice();
+    /// Changes to the attention child.
+    void tryChangeToAttention();
+    /// Changes to the turn-around child.
+    void changeToTurnAroundChild();
+    /// Changes to the "interest target found" child.
+    void changeToFindInterestTargetChild();
+    /// Selects the awareness source the prey should react to, or null.
+    ksys::act::AwarenessSource* selectThreatSourceMaybe();
+    /// Returns whether the player is aiming or throwing something in range of @a link.
+    bool isPlayerAimingOrThrowingInRange(ksys::act::BaseProcLink* link);
+    /// Updates the awareness sensor ranges from the current state.
+    void updateAwarenessSensorRange();
+
     // static_param at offset 0x38
     const float* mChangeBattleStateRadius_s{};
     // static_param at offset 0x40
@@ -54,6 +109,67 @@ protected:
     const bool* mIsLocatorCreate_m{};
     // map_unit_param at offset 0xc8
     const bool* mEnableNoEntryAreaCheck_m{};
+
+    /// This AI's actor, cast to an enemy.
+    /* 0xd0 */ uking::act::Enemy* mEnemy{};
+    /* 0xd8 */ ksys::act::AwarenessInstance* mAwareness{};
+    /// Position of the current target (dynamic parameter "TargetPos").
+    /* 0xe0 */ sead::Vector3f mTargetPos;
+    /* 0xec */ u8 _ec[4];
+    /// Awareness source the prey currently reacts to.
+    /* 0xf0 */ ksys::act::AwarenessSource* mAwarenessTarget{};
+    /* 0xf8 */ s32 mAwarenessTargetState{};
+    /// How the current target was acquired.
+    /* 0xfc */ s32 mTargetState{};
+    /* 0x100 */ s32 mTargetType{};
+    /* 0x104 */ f32 mTargetTerrorLevel{};
+    /* 0x108 */ f32 mTargetNoticeLevel{};
+    /* 0x10c */ u8 _10c[4];
+
+    /* 0x110 */ ksys::Timer mTimer110;
+    /* 0x11c */ ksys::Timer mTimer11c;
+    /* 0x128 */ ksys::Timer mTimer128;
+    /* 0x134 */ ksys::Timer mTargetLostTimer;
+    /* 0x140 */ ksys::Timer mNewFoodTimer;
+    /* 0x14c */ ksys::Timer mTargetAttentionTimer;
+    /* 0x158 */ ksys::Timer mEnvWaitTimer;
+    /* 0x164 */ u8 _164[0xc];
+
+    /// Link to the food item the prey is interested in.
+    /* 0x170 */ ksys::act::BaseProcLink mFoodLink;
+    /* 0x180 */ bool mFlag180{};
+    /// Whether the prey should force itself to flee when the sandstorm signal is active.
+    /* 0x181 */ bool mForceEscape{};
+    /* 0x182 */ bool mFlag182{};
+    /* 0x183 */ bool mFlag183{};
+    /* 0x184 */ bool mFlag184{};
+    /* 0x185 */ u8 _185[3];
+    /* 0x188 */ s32 mInt188{};
+    /* 0x18c */ s16 mShort18c{};
+    /* 0x18e */ bool mEnvWaitActive{};
+    /* 0x18f */ u8 _18f[1];
+
+    /* 0x190 */ sead::Vector3f mPosition190;
+    /* 0x19c */ u8 _19c[0x2c];
+
+    /* 0x1c8 */ u8 _targetNoticeSender[0x30];
+
+    /* 0x1f8 */ MessageReceiverTargetNotice mNoticeReceiver;
+    /* 0x240 */ u8 _240[8];
+    /// Link to the actor the prey is currently targeting.
+    /* 0x248 */ ksys::act::BaseProcLink mTargetLink;
+    /* 0x258 */ ksys::Timer mTimer258;
+    /* 0x264 */ ksys::Timer mTargetReactionTimer;
+    /* 0x270 */ bool mFlag270{};
+    /* 0x271 */ u8 _271[7];
+
+    /* 0x278 */ MessageSenderPreyDead mPreyDeadSender;
+    /// The receiver for the "prey dead" message and the state that comes with it.
+    /* 0x2c0 */ u8 _preyDeadReceiver[0x68];
+
+    /* 0x328 */ ksys::Timer mTimer328;
+    /* 0x334 */ ksys::Timer mTimer334;
 };
+KSYS_CHECK_SIZE_NX150(PreyNormal, 0x340);
 
 }  // namespace uking::ai
