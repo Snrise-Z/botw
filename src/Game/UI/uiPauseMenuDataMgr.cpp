@@ -278,9 +278,16 @@ s32 countTabsInCategoryImpl(PouchItem** head, const sead::SafeArray<PouchItem*, 
 template <typename IsInCategory>
 s32 findFirstTabInCategoryImpl(const sead::SafeArray<PouchItemType, NumTabMax>& tabs,
                                const IsInCategory& is_in_category) {
-    for (s32 tab = 0; tab < NumTabMax; ++tab) {
+    for (s32 tab = 0; tab < NumTabMax; tab += 2) {
         if (is_in_category(tabs[tab]))
             return tab;
+        if (is_in_category(tabs[tab + 1]))
+            return tab + 1;
+#ifdef MATCHING_HACK_NX_CLANG
+        // Keep the scan index-based like the original instead of letting the compiler
+        // strength-reduce it to a single running pointer.
+        asm("" : "+r"(tab));
+#endif
     }
     return 0;
 }
@@ -4264,9 +4271,9 @@ s32 PauseMenuDataMgr::countTabsInCategory(PouchCategory category) const {
     return 0;
 }
 
-// NON_MATCHING: the compiler folded the per-case not-found paths into one shared return and
-// strength-reduced the tab scans to a single running pointer, so the function is smaller than the
-// original, which keeps a separate scan and jump-table tail for every case. The logic is identical.
+// NON_MATCHING: the compiler bounds-clamps the tab index before each lookup and folds the
+// per-case not-found paths into a single shared return, while the original indexes the array
+// directly and keeps a separate scan plus jump-table tail for every case. The logic is identical.
 s32 PauseMenuDataMgr::getFirstTabIndexOfCategory(PouchCategory category) const {
     switch (category) {
     case PouchCategory::Sword:
