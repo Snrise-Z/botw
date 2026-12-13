@@ -1,15 +1,95 @@
 #include "KingSystem/Event/evtManager.h"
+
 #include <basis/seadNew.h>
+#include <container/seadListImpl.h>
+#include <heap/seadHeap.h>
+#include "KingSystem/Event/evtBaseProcLinkForEvent.h"
+#include "KingSystem/Event/evtContext.h"
 #include "KingSystem/Event/evtEvent.h"
+#include "KingSystem/Event/evtEventFlowMgr.h"
 #include "KingSystem/Event/evtEventFlowchart.h"
+#include "KingSystem/Event/evtEventMgrDebug.h"
 #include "KingSystem/Event/evtEventMovie.h"
+#include "KingSystem/Event/evtEventPatroller.h"
 #include "KingSystem/Event/evtEventTimeline.h"
 #include "KingSystem/Event/evtInfoData.h"
 #include "KingSystem/Utils/Byaml/Byaml.h"
 
 namespace ksys::evt {
 
+void PendingEventList::clear() {
+    for (sead::ListNode* node = mStartEnd.next(); node != &mStartEnd;) {
+        sead::ListNode* next = node->next();
+        erase(node);
+        // The embedded list node is at offset 0x1c0 of the pending event link.
+        auto* link = reinterpret_cast<BaseProcLinkForEvent*>(reinterpret_cast<u8*>(node) - 0x1c0);
+        link->~BaseProcLinkForEvent();
+        mFreeList.free(link);
+        node = next;
+    }
+}
+
 SEAD_SINGLETON_DISPOSER_IMPL(Manager)
+
+// NON_MATCHING: the compiler coalesces the zero-initialisation of the contiguous pointer/integer
+// members into fewer stores and orders the free-list setup, vector stores and fixed-string
+// construction differently; the logic is identical.
+Manager::Manager() : mTransceiver(*this) {
+    mPendingEvents.setBuffer(0x100);
+
+    _1d190.set(0.0f, 4.0f, -4.0f);
+    _1d1a4.set(0.0f, 0.0f, 5.0f);
+
+    for (Context*& context : mContexts)
+        context = nullptr;
+    mActiveContext = nullptr;
+    mActiveContext2 = nullptr;
+
+    _1d2e8 = nullptr;
+    _1d2f0 = 0;
+    mNoActiveEventFrameCount = 999;
+
+    mFlags |= 2;
+}
+
+void Manager::patrolPreCalc() {
+    if (mEventMgrDebug)
+        ::evt::initDebugStuff(mEventMgrDebug);
+
+    if (mPatroller)
+        mPatroller->update();
+}
+
+void Manager::initBeforeStageGenB() {
+    mResidentFlags &= ~2u;
+}
+
+bool Manager::__auto12() const {
+    return false;
+}
+
+void Manager::stubbed() {}
+
+// NON_MATCHING: the compiler strength-reduces the list-clearing loop around the node pointer
+// instead of the embedded link pointer, so the sentinel comparison and the surrounding loads are
+// scheduled differently; the logic is identical.
+void Manager::residentMgrFinish() {
+    mResidentFlags |= 2;
+
+    for (Context* context : mContexts) {
+        if (context)
+            context->startEventFlow(false);
+    }
+
+    mEventFlowMgr->unloadAll(false);
+
+    _1d3e8 = nullptr;
+    _1d3e0 = nullptr;
+
+    mPendingEventsLock.lock();
+    mPendingEvents.clear();
+    mPendingEventsLock.unlock();
+}
 
 // NON_MATCHING: the compiler assigns the local strings and the two parsed string pointers to
 // different stack slots than the original; the instruction sequence is equivalent.

@@ -7,7 +7,12 @@
 namespace ksys::act {
 class Actor;
 class BaseProcLink;
+class DamageCallback;
 }  // namespace ksys::act
+
+namespace ksys::phys {
+class RigidBody;
+}  // namespace ksys::phys
 
 namespace uking::act {
 class MessageSenderBroadCast;
@@ -30,6 +35,10 @@ const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
 /// Makes the actor emit a noise of the given level, optionally making it audible to others.
 void emitNoise(f32 noise_level, ksys::act::Actor* actor, bool emit_immediately, bool force);
 
+/// Computes the horizontal direction perpendicular to @a dir for the given rigid body.
+void calcHorizontalSideDir(sead::Vector3f* out, ksys::phys::RigidBody* body,
+                           const sead::Vector3f& dir);
+
 /// Resets the actor's enemy target.
 void resetEnemyTarget(ksys::act::Actor* actor);
 
@@ -50,5 +59,9 @@ bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor,
 /// Registers the actor linked to `link` as the actor's enemy target, using the given transform.
 void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
                     const sead::Matrix34f* mtx, const sead::Vector3f* pos);
+
+/// Deregisters @a callback from @a actor's damage manager if it is still registered.
+/// @return whether the callback was registered and got removed.
+bool removeDamageCallbackTiming(ksys::act::Actor* actor, ksys::act::DamageCallback* callback);
 
 }  // namespace uking::ai

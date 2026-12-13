@@ -17,6 +17,12 @@ public:
 
     // 0x68
     sead::SafeString mTimelineName;
+
+    u8 _78[0x10];  // 0x78
+
+    /// Name of the timeline node the NPC is currently on. Empty when the schedule is not
+    /// currently driving a node.
+    sead::SafeString mCurrentNodeName;  // 0x88
 };
 
 }  // namespace ksys::act
