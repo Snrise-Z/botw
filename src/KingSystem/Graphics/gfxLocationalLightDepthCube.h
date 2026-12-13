@@ -1,5 +1,6 @@
 #pragma once
 
+#include <container/seadBuffer.h>
 #include <driver/aglNVNtexture.h>
 #include <math/seadBoundBox.h>
 #include "KingSystem/Graphics/aglGPUMemAddrBase.h"
@@ -31,11 +32,11 @@ private:
     KSYS_CHECK_SIZE_NX150(TextureDataView, 0x120);
 
     bool mEnabled;                   // 0x08
-    sead::Vector4f _0c;              // 0x0c
+    sead::Vector4f mParams;          // 0x0c (unused by the decompiled functions; default zero)
     u32 _1c;                         // 0x1c
-    u32 _20;                         // 0x20
-    u64 _28;                         // 0x28
-    u64 _30;                         // 0x30 (two f32: 0.0, 20.0)
+    sead::Buffer<u32> mIndexBuffer;  // 0x20
+    f32 mNear;                       // 0x30
+    f32 mFar;                        // 0x34
     sead::BoundBox3f mBBox;          // 0x38
     agl::GPUMemAddrBase mMemAddr;    // 0x50
     agl::TextureData* mTextureData;  // 0x68
