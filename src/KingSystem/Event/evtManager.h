@@ -90,20 +90,29 @@ public:
     bool isCameraSuspended() const { return mCameraSuspended; }
 
 private:
-    u8 _28[0x20];                            // 0x28
-    MesTransceiverId* mMsgTransceiverId;     // 0x48
-    u8 _50[0x1d100 - 0x50];                  // 0x50
-    uking::act::ICamera* mCamera = nullptr;  // 0x1d100
-    u8 _1d108[0x10];                         // 0x1d108
-    bool mCameraSuspended = false;           // 0x1d118
-    u8 _1d119[0x1d180 - 0x1d119];            // 0x1d119
-    sead::Heap* mEventHeap;                  // 0x1d180
-    u8 _1d188[0x1d2c8 - 0x1d188];            // 0x1d188
-    ActorFactory* mActorFactory = nullptr;   // 0x1d2c8
-    u8 _1d2d0[0x1d2e0 - 0x1d2d0];            // 0x1d2d0
-    EventFlowMgr* mEventFlowMgr = nullptr;   // 0x1d2e0
-    u8 _1d2e8[0x1d2f4 - 0x1d2e8];            // 0x1d2e8
-    u8 mFlags;                               // 0x1d2f4
+    friend class Context;
+
+    u8 _28[0x20];                                    // 0x28
+    MesTransceiverId* mMsgTransceiverId;             // 0x48
+    u8 _50[0x1d100 - 0x50];                          // 0x50
+    uking::act::ICamera* mCamera = nullptr;          // 0x1d100
+    u8 _1d108[0x10];                                 // 0x1d108
+    bool mCameraSuspended = false;                   // 0x1d118
+    u8 _1d119[0x1d129 - 0x1d119];                    // 0x1d119
+    bool mEventEnded = false;                        // 0x1d129
+    u8 _1d12a[0x1d180 - 0x1d12a];                    // 0x1d12a
+    sead::Heap* mEventHeap;                          // 0x1d180
+    u8 _1d188[0x1d2c8 - 0x1d188];                    // 0x1d188
+    ActorFactory* mActorFactory = nullptr;           // 0x1d2c8
+    u8 _1d2d0[0x1d2e0 - 0x1d2d0];                    // 0x1d2d0
+    EventFlowMgr* mEventFlowMgr = nullptr;           // 0x1d2e0
+    u8 _1d2e8[0x1d2f4 - 0x1d2e8];                    // 0x1d2e8
+    u8 mFlags;                                       // 0x1d2f4
+    u8 _1d2f5[0x1d380 - 0x1d2f5];                    // 0x1d2f5
+    sead::FixedSafeString<64> mActiveEventFlowName;  // 0x1d380
 };
+
+/// Unloads the event flows that were loaded by the manager.
+void unloadEventFlows(Manager* manager);
 
 }  // namespace ksys::evt

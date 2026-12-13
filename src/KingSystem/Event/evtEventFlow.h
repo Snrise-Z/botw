@@ -16,6 +16,8 @@ class EventFlow {
 public:
     EventFlow();
 
+    void unload(bool unload_resources);
+
     EventResource* getResource() const { return mResource; }
 
     const sead::FixedSafeString<64>& getEventName() const { return mName; }

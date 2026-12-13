@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadSafeArray.h>
+#include <evfl/Action.h>
 #include <evfl/Param.h>
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
@@ -110,6 +111,14 @@ public:
 
     bool hasFlag(Flag flag) const { return mFlags.isOn(flag); }
 
+    u64 getFlagsDirect() const { return mFlags.getDirect(); }
+    void setFlagsDirect(u64 flags) { mFlags.setDirect(flags); }
+
+    ActorManager* getActorManager() const { return mActorManager; }
+
+    void setFlag4();
+    void updateStatus();
+
     /// Returns the BaseProc link that belongs to the event.
     BaseProcLinkForEvent* getBaseProcLink() const;
     bool byte3FlagIsSet() const;
@@ -144,21 +153,7 @@ protected:
     virtual void m17();
 
 private:
-    /// Intrusive list node that tracks actors belonging to the event.
-    struct EventList {
-        EventList* mPrev = nullptr;  // 0x00
-        EventList* mNext = nullptr;  // 0x08
-        s32 mCount = 0;              // 0x10
-        s32 _pad = 0;                // 0x14
-
-        ~EventList() {
-            mPrev->mNext = mNext;
-            mNext->mPrev = mPrev;
-            mPrev = this;
-            mNext = this;
-        }
-    };
-    static_assert(sizeof(EventList) == 0x18);
+    friend class Context;
 
     EventFlowControl* mFlowBase = nullptr;                             // 0x100
     EventResource* mResource = nullptr;                                // 0x108
@@ -168,27 +163,10 @@ private:
     u8 mMetaDataPackStorage[0x18];                                     // 0x128
     u32 mMetaEntriesNum = 0;                                           // 0x140
     u32 mMetaEntriesCapacity = 0;                                      // 0x144
-    EventList mList1;                                                  // 0x148
-    s32 _160 = -1;                                                     // 0x160
-    s32 _164 = -1;                                                     // 0x164
-    u64 _168 = 0;                                                      // 0x168
-    u8 _170 = 0;                                                       // 0x170
-    u8 _171 = 1;                                                       // 0x171
-    u8 _172[0x6];                                                      // 0x172
-    EventList mList2;                                                  // 0x178
-    s32 _190 = -1;                                                     // 0x190
-    s32 _194 = -1;                                                     // 0x194
-    u64 _198 = 0;                                                      // 0x198
-    u8 _1a0 = 0;                                                       // 0x1a0
-    u8 _1a1 = 1;                                                       // 0x1a1
-    u8 _1a2[0x6];                                                      // 0x1a2
-    EventList mList3;                                                  // 0x1a8
-    s32 _1c0 = -1;                                                     // 0x1c0
-    s32 _1c4 = -1;                                                     // 0x1c4
-    u64 _1c8 = 0;                                                      // 0x1c8
-    u8 _1d0 = 0;                                                       // 0x1d0
-    u8 _1d1 = 1;                                                       // 0x1d1
-    u8 _1d2[0x36];                                                     // 0x1d2
+    evfl::ActionDoneHandler mActionDoneHandler1;                       // 0x148
+    evfl::ActionDoneHandler mActionDoneHandler2;                       // 0x178
+    evfl::ActionDoneHandler mActionDoneHandler3;                       // 0x1a8
+    u8 _1d8[0x208 - 0x1d8];                                            // 0x1d8
     s32 mEventType = 0;                                                // 0x208
     u32 _20c = 0;                                                      // 0x20c
     EventFlow* mEventFlow = nullptr;                                   // 0x210
