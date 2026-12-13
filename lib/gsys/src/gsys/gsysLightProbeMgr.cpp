@@ -55,9 +55,10 @@ void LightProbeMgr::ProbeVolumeMgr::finalize() {
     mBoxes.freeBuffer();
 }
 
-// NON_MATCHING: register allocation and the local ordering list's stack layout differ (the entry
-// pool size is rematerialised differently and several cursors live in different registers), so a
-// few instructions are scheduled differently; the parameters and objects registered are identical.
+// NON_MATCHING: the entry-pool size and the free-list cursors are rematerialised in different
+// registers and the ascending-order float predicate is emitted as b.le/b.gt instead of b.ls/b.hi,
+// so a few instructions are scheduled differently; the parameters and objects registered are
+// otherwise identical.
 void LightProbeMgr::ProbeVolumeMgr::addParameters(u32 num, bool enabled, sead::Heap* heap) {
     addObj(&mRootGrid, "root_grid");
     addObj(&mParamObj, "param_obj");
@@ -96,11 +97,11 @@ void LightProbeMgr::ProbeVolumeMgr::addParameters(u32 num, bool enabled, sead::H
                 sead::ListNode* next = node->next();
                 sead::ListNode* prev = node->prev();
 
-                if (Entry::fromNode(prev)->mBox->mGrid.mVoxelStepPos->x <
+                if (Entry::fromNode(prev)->mBox->mGrid.mVoxelStepPos->x >
                     Entry::fromNode(node)->mBox->mGrid.mVoxelStepPos->x) {
                     sead::ListNode* pos = prev->prev();
                     while (pos != sentinel &&
-                           Entry::fromNode(pos)->mBox->mGrid.mVoxelStepPos->x <
+                           Entry::fromNode(pos)->mBox->mGrid.mVoxelStepPos->x >
                                Entry::fromNode(node)->mBox->mGrid.mVoxelStepPos->x)
                         pos = pos->prev();
 
