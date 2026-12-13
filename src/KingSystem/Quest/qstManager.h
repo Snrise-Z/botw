@@ -41,6 +41,8 @@ public:
     static act::BaseProc* sub_7100FD5848(const sead::SafeString& s1, const sead::SafeString& s2);
 
 private:
+    friend struct Quest;
+
     u32 _28;
     u32 _2c;
     u32 _30;
@@ -48,7 +50,10 @@ private:
     u32 temp2;
     u32 _44;
     sead::PtrArray<ActorData> _48;
-    u32 _58;
+    u8 _58;
+    u8 _59;
+    u8 _5a;
+    u8 _5b;
     u8 _5c;
     u8 _5d;
     u8 mFinishQuestsRequested = 0;

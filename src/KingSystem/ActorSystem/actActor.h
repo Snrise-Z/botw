@@ -49,6 +49,7 @@ namespace phys {
 class StaticCompoundRigidBodyGroup;
 class InstanceSet;
 class Reaction;
+class RagdollInstance;
 class RigidBody;
 class CharacterController;
 class NavMeshCharacter;
@@ -187,6 +188,7 @@ public:
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
+    phys::RagdollInstance* getPhysicsField70() const;
 
     /// Adds the bone handle to this actor's list of bound bone handles.
     void boneHandleStuff(BoneHandleBase* handle, bool is_dynamic);
@@ -229,6 +231,9 @@ public:
     /// Requests that the actor linked to `accessor` through one of this actor's "Recreate" links
     /// is recreated. Returns whether such a link was found.
     bool requestRecreateLinkedActor(ActorLinkConstDataAccess* accessor);
+
+    /// Links this actor to `actor` so that both are handled as a unit.
+    void linkToActor(Actor* actor);
 
     // The velocity, angular velocity and scale arguments are optional; null pointers leave the
     // corresponding properties unchanged.
