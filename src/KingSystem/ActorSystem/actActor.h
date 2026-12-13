@@ -276,6 +276,7 @@ public:
     virtual void m96();
     virtual Chemical* getChemicalStuff();
     virtual ActorWeapons* getWeapons();
+    Chemical* getChemical() const { return mChemical; }
     virtual void getArmors();
     virtual void m100();
     virtual void m101();
