@@ -41,6 +41,7 @@ target_sources(uking PRIVATE
   actWolfLink.h
   IceMakerMgr.cpp
   IceMakerMgr.h
+  IceMakerMgr_UnknownBase2.h
   aiActionFactories.cpp
   aiActionFactories.h
   aiAiFactories.cpp

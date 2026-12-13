@@ -74,14 +74,12 @@ bool IceMakerMgr::init(sead::Heap* heap) {
     return true;
 }
 
-// NON_MATCHING: clang emits the clamp as a floating-point minimum plus a conditional select
-// instead of the original's compare-and-branch sequence. The result is the same.
 f32 IceMakerMgr::getCooldownRate() const {
-    const f32 rate = mCooldown.value / 50.0f;
+    f32 rate = mCooldown.value / 50.0f;
     if (rate < 0.0f)
-        return 0.0f;
-    if (rate > 1.0f)
-        return 1.0f;
+        rate = 0.0f;
+    else if (rate > 1.0f)
+        rate = 1.0f;
     return rate;
 }
 

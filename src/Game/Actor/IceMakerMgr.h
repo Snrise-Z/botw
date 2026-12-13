@@ -11,6 +11,8 @@
 #include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
 #include "KingSystem/Utils/Types.h"
 
+#include "Game/Actor/IceMakerMgr_UnknownBase2.h"
+
 namespace ksys {
 class Message;
 class MessageAck;
@@ -35,12 +37,6 @@ class Player;
 }  // namespace uking::act
 
 namespace uking {
-
-// FIXME: Unknown base 2. An empty interface that IceMakerMgr is derived from.
-class IceMakerMgr_UnknownBase2 {
-public:
-    virtual ~IceMakerMgr_UnknownBase2() = default;
-};
 
 /// Manages the ice blocks created with the ice maker rune.
 class IceMakerMgr : public ksys::ActorMessageTransceiver::IHandler,
