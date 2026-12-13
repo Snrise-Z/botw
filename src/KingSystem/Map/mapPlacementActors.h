@@ -154,16 +154,16 @@ public:
 
     sead::TypedLongBitFlag<64, Flag, sead::Atomic<u32>> mFlags;  // 0x00
     sead::TypedBitFlag<ActorFlag8, u8> mActorFlags8;             // 0x08
-    u8 _09;                                                      // 0x09
+    u8 _09 = 0;                                                  // 0x09
     u8 _0a = 0xFF;                                               // 0x0a
-    u8 mState;                                                   // 0x0b
+    u8 mState = 0;                                               // 0x0b
     u8 _0c[4];                                                   // 0x0c
     ksys::res::Resource* mResource1 = nullptr;                   // 0x10
     ksys::res::Resource* mResource2 = nullptr;                   // 0x18
     ksys::res::ModelTextureBinding mTextureBinding;              // 0x20
     ksys::res::ModelResourceTextureCache mTextureCache;          // 0x58
     ksys::res::ResDerived mResDerived;                           // 0x88
-    f32 mTraverseDist;                                           // 0xd8
+    f32 mTraverseDist = 0.0f;                                    // 0xd8
     sead::Vector3f _dc;                                          // 0xdc
     f32 _e8;                                                     // 0xe8
     u8 _ec[4];                                                   // 0xec
@@ -202,6 +202,7 @@ public:
     void threadSpawnGenGroupActors(const sead::Vector3f& pos, sead::PtrArray<Object>* objects);
     void threadFn_x2_a(const sead::Vector3f& pos, sead::PtrArray<Object>* objects);
     void createActorModel(ActorData* data);
+    void createEffectModel(ActorData* data);
     void updateActorModels();
     void freeObjects();
     void resetGroup(int group_idx);

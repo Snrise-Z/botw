@@ -3,6 +3,7 @@
 #include <basis/seadNew.h>
 #include <codec/seadHashCRC32.h>
 #include <cstring>
+#include <gsys/gsysParticleMgr.h>
 #include <new>
 #include <nn/os.h>
 #include <prim/seadScopedLock.h>
@@ -18,6 +19,7 @@
 #include "KingSystem/Effect/eftEffectModelData.h"
 #include "KingSystem/Effect/eftEffectModelMgr.h"
 #include "KingSystem/Effect/eftSystem.h"
+#include "KingSystem/Effect/eftVfxSystemLayout.h"
 #include "KingSystem/Graphics/gfxForestRenderer.h"
 #include "KingSystem/Map/mapDebug.h"
 #include "KingSystem/Map/mapObject.h"
@@ -28,6 +30,7 @@
 #include "KingSystem/Map/mapPlacementMapMgr.h"
 #include "KingSystem/Map/mapPlacementMgr.h"
 #include "KingSystem/Map/mapPlacementTree.h"
+#include "KingSystem/Resource/resModelResource.h"
 #include "KingSystem/System/StagePreActorCache.h"
 
 namespace ksys::map {
@@ -340,11 +343,14 @@ void PlacementActors::checkResLoadStartedAndFailed() {
     }
 }
 
+// NON_MATCHING: codegen only: the compiler writes each ActorData's flag bytes and state as one
+// merged word store instead of the original's separate halfword/byte stores and schedules the
+// object's zero-initialisation in a different order; every field is initialised and every call is
+// identical.
 PlacementActors::PlacementActors(sead::Heap* heap, act::ActorCreator* actor_creator, s32 num_objs,
                                  sead::Heap* debug_heap)
     : mHeap(heap), mDebugHeap(nullptr), mActorCreator(actor_creator), mP18(nullptr),
-      mAreaMgr(nullptr), mInnerDataIdx(0), mPreActorPool(nullptr), mActorModels(),
-      mDragonFire(nullptr), mDragonIce(nullptr), mDragonElectric(nullptr) {
+      mPreActorPool(nullptr), mActorModels() {
     static_cast<void>(debug_heap);
 
     mActorModels.initOffset(-1);
@@ -352,6 +358,9 @@ PlacementActors::PlacementActors(sead::Heap* heap, act::ActorCreator* actor_crea
 
     mPreActorPool = new (heap, 8) act::PreActorPool(heap, num_objs);
     mAreaMgr = new (heap, 8) PlacementAreaMgr();
+    mDragonFire = nullptr;
+    mDragonIce = nullptr;
+    mDragonElectric = nullptr;
 
     mActorModels.initOffset(0);
     mInnerDataIdx = 0;
@@ -1357,6 +1366,29 @@ void PlacementActors::updateActorModels() {
 
     for (PlacementActor& actor : mActorModels)
         actor.update();
+}
+
+// NON_MATCHING: codegen only: the compiler materialises the default colour components of the
+// model info as immediates instead of loading them from the shared constant pool and assigns
+// different registers to the effect and particle managers; the control flow and every call are
+// identical.
+void PlacementActors::createEffectModel(ActorData* data) {
+    if (data->mEffectModel != nullptr)
+        return;
+
+    act::InfoData::ModelInfo info;
+    act::InfoData::instance()->getModelInfo(data->mActorName.cstr(), info);
+    if (info.bfres == nullptr)
+        return;
+
+    auto* model_res = sead::DynamicCast<res::ModelResource>(data->mResDerived.getResource());
+    if (model_res == nullptr)
+        return;
+
+    auto* layout =
+        reinterpret_cast<eft::VfxSystemLayout*>(gsys::ParticleMgr::instance()->getNnVfxSystem());
+    data->mEffectModel = eft::System::instance()->getEffectModelMgr().entry(
+        layout->mEffectModelHeap, nullptr, model_res, info.bfres);
 }
 
 void PlacementActors::releaseEffectModel(ActorData* data) {
