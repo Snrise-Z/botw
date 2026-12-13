@@ -45,6 +45,8 @@ public:
     sead::FileDevice* getHandleFileDevice() const;
     u32 getWorkHeapSize() const;
 
+    Handle& getHandle() { return mHandle; }
+
 private:
     enum class Flag : u8 {
         Loading = 1,

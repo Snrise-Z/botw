@@ -1,5 +1,6 @@
 #include "KingSystem/Event/evtEventSysActors.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/System/GameConfig.h"
@@ -9,6 +10,14 @@ namespace ksys::evt {
 EventSysActors::ActorGroupArray::ActorGroupArray() = default;
 
 EventSysActors::EventSysActors() = default;
+
+act::Actor* EventSysActors::getActor() {
+    for (auto& handle : mEventSystemActorHandles) {
+        if (auto* proc = handle.mProcLink.getProc(nullptr, nullptr))
+            return sead::DynamicCast<act::Actor>(proc);
+    }
+    return nullptr;
+}
 
 void EventSysActors::loadEventSystemActors(sead::Heap* heap) {
     // Kept volatile so the value stays on the stack, as in the original.
