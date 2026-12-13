@@ -357,10 +357,11 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
 }
 
 // NON_MATCHING: the original keeps many more values live across the contact probe loop, so its
-// stack frame is larger and a couple of the normalized-vector computations are duplicated. The
-// call sequence, control flow, constants and field updates are otherwise identical; note that the
-// non-climbable scan pass deliberately advances contact_index too, sharing the sWallContacts
-// budget with the recording pass exactly like the original.
+// stack frame is larger and a couple of the normalized-vector computations are duplicated. It also
+// evaluates and discards dir.length() before the probe loop, which accounts for part of the frame
+// and size difference. The call sequence, control flow, constants and field updates are otherwise
+// identical; note that the non-climbable scan pass deliberately advances contact_index too,
+// sharing the sWallContacts budget with the recording pass exactly like the original.
 ksys::phys::RigidBody*
 PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
                                               const sead::Matrix34f& ground_mtx,
@@ -551,17 +552,9 @@ PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
 
         const f32 normal_xz =
             sead::Mathf::sqrt(sum_normal.x * sum_normal.x + sum_normal.z * sum_normal.z);
-        f32 nx = normal_xz * _12c.x;
-        f32 nz = normal_xz * _12c.z;
-        const f32 normal_length =
-            sead::Mathf::sqrt(sum_normal.y * sum_normal.y + nx * nx + nz * nz);
-        if (normal_length > 0.0f) {
-            nx /= normal_length;
-            sum_normal.y /= normal_length;
-            nz /= normal_length;
-        }
-
-        mWallNormal = sead::Vector3f(nx, sum_normal.y, nz);
+        sead::Vector3f wall_normal{normal_xz * _12c.x, sum_normal.y, normal_xz * _12c.z};
+        wall_normal.normalize();
+        mWallNormal = wall_normal;
         mClimbPoint = sum_position;
 
         if (!radius_reduced && found_low_contact) {
@@ -579,14 +572,14 @@ PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
             const f32 along_normal = delta.dot(mWallNormal);
             f32 offset_y = delta.y - mWallNormal.y * along_normal;
             if (dir.y < 0.0f) {
-                const f32 limit = dir.y * 0.05f;
+                const f32 limit = dir.y * cLongQueryOffset;
                 if (limit < offset_y)
                     offset_y = limit;
             }
 
             const f32 along_up = delta.dot(col1);
             const sead::Vector3f perpendicular = delta - col1 * along_up;
-            const f32 push = sead::Mathf::clamp(0.0f, perpendicular.length() / cSphereRadius, 1.0f);
+            const f32 push = sead::Mathf::clamp(perpendicular.length() / cSphereRadius, 0.0f, 1.0f);
 
             mtx.m[0][3] = (delta.x - mWallNormal.x * along_normal) + mClimbPoint.x +
                           push * mWallNormal.x * cSphereRadius;
