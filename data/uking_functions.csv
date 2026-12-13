@@ -1351,7 +1351,7 @@ Address,Quality,Size,Name
 0x000000710004cf14,O,000356,_ZNK4ksys3act2ai10ActionBase19getDynamicParamImplIPN4sead7Vector3IfEEEEbPT_RKNS4_14SafeStringBaseIcEEMNS1_9ParamPackEKFbS9_SD_ES9_
 0x000000710004d078,O,000060,_ZNK4ksys3act2ai9ParamPack13getPtrGenericIN4sead7Vector3IfEELNS_14AIDefParamTypeE3EEEbPPT_RKNS4_14SafeStringBaseIcEE
 0x000000710004d0b4,U,000536,uking::action::AppearFollowChallenge::ctor
-0x000000710004d2cc,U,000684,_ZN4sead9SafeArrayINS_15FixedSafeStringILi64EEELi17EEC2Ev
+0x000000710004d2cc,O,000684,_ZN4sead9SafeArrayINS_15FixedSafeStringILi64EEELi17EEC2Ev
 0x000000710004d578,W,000068,_ZN5uking6action21AppearFollowChallengeD1Ev
 0x000000710004d5bc,W,000076,_ZN5uking6action21AppearFollowChallengeD0Ev
 0x000000710004d608,W,000032,_ZN5uking6action21AppearFollowChallenge5init_EPN4sead4HeapE
@@ -40006,7 +40006,7 @@ Address,Quality,Size,Name
 0x000000710065aa60,U,000404,uking::RoadNpcRestStationMgr::getPosByName
 0x000000710065abf4,U,000580,uking::RoadNpcRestStationMgr::Npc::init
 0x000000710065ae38,U,000064,uking::RoadNpcRestStationMgr::dtor
-0x000000710065ae78,U,000608,_ZN4sead9SafeArrayIN5uking21RoadNpcRestStationMgr3NpcELi45EED2Ev
+0x000000710065ae78,O,000608,_ZN4sead9SafeArrayIN5uking21RoadNpcRestStationMgr3NpcELi45EED2Ev
 0x000000710065b0d8,U,000040,uking::RoadNpcRestStationMgr::initPlacementInfo
 0x000000710065b100,U,000576,uking::RoadNpcRestStationMgr::requestCreateNpcAtRestStation
 0x000000710065b340,U,001252,uking::RoadNpcRestStationMgr::spawnNpcs
@@ -58763,7 +58763,7 @@ Address,Quality,Size,Name
 0x00000071009fb208,U,000008,uking::ui::ScreenAppPictureBook::displayListReceiveMessage
 0x00000071009fb210,U,000008,uking::ui::ScreenAppPictureBook::displayDetailReceiveMessage
 0x00000071009fb218,U,000008,uking::ui::ScreenAppPictureBook::setSensorTargetReceiveMessage
-0x00000071009fb220,U,000612,_ZN4sead9SafeArrayINS_15FixedSafeStringILi64EEELi15EEC2Ev
+0x00000071009fb220,O,000612,_ZN4sead9SafeArrayINS_15FixedSafeStringILi64EEELi15EEC2Ev
 0x00000071009fb484,O,000004,_ZN4sead14SafeStringBaseIDsED0Ev
 0x00000071009fb488,O,000004,_ZNK4sead14SafeStringBaseIDsE22assureTerminationImpl_Ev
 0x00000071009fb48c,O,000004,_ZN4ksys3frm5StateIN5uking2ui20ScreenAppPictureBookEED0Ev
@@ -70424,7 +70424,7 @@ Address,Quality,Size,Name
 0x0000007100c63578,U,000032,gsys::SystemTask::setInstance
 0x0000007100c63598,U,000172,_ZN4gsys10SystemTask9CreateArgC1Ev
 0x0000007100c63644,U,000720,_ZN4gsys10SystemTaskC2ERKNS0_9CreateArgERKN4sead16TaskConstructArgE
-0x0000007100c63914,U,000448,_ZN4sead9SafeArrayINS_14MethodTreeNodeELi6EEC2Ev
+0x0000007100c63914,m,000448,_ZN4sead9SafeArrayINS_14MethodTreeNodeELi6EEC2Ev
 0x0000007100c63ad4,U,001536,_ZN4gsys10SystemTask8preCalc_Ev
 0x0000007100c640d4,U,001944,_ZN4gsys10SystemTask9postCalc_Ev
 0x0000007100c6486c,U,000416,_ZN4gsys10SystemTask7drawTV_Ev
@@ -76423,7 +76423,7 @@ Address,Quality,Size,Name
 0x0000007100dcb8c0,U,000060,ksys::frm::MCMgr::invoked3_calcEffectMostLikely
 0x0000007100dcb8fc,U,000040,ksys::frm::MCMgr::invoked4
 0x0000007100dcb924,U,000292,ksys::frm::MCMgr::dtor
-0x0000007100dcba48,U,000536,_ZN4sead9SafeArrayINS_3JobELi64EED2Ev
+0x0000007100dcba48,O,000536,_ZN4sead9SafeArrayIN4ksys3frm15ActorPhysicsJobELi64EED2Ev
 0x0000007100dcbc60,U,000036,ksys::frm::MCMgr::dtorDelete
 0x0000007100dcbc84,U,000076,
 0x0000007100dcbcd0,U,000180,ksys::frm::MCMgr::preCalc
