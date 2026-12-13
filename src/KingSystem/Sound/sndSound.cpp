@@ -29,21 +29,6 @@ void SoundResource::init(sead::Heap* heap, sead::Heap* debug_heap, bool extra_la
                                                 sead::ExpHeap::cHeapDirection_Forward, false);
 }
 
-// NON_MATCHING: the original materialises the empty handle as a function-local static object and
-// copies it out, while this build constructs the zeroed handle directly in the return slot. The
-// copy cannot be reproduced because xlink2::Handle has a deleted copy constructor.
-xlink2::HandleSLink searchAndEmitSLink(ksys::act::Actor* actor, const char* asset_key_name,
-                                       bool skip_check) {
-    auto* effects = actor->getXLink();
-    if (effects != nullptr && (!(effects->mFlags & 0x100) || skip_check) &&
-        effects->mSLinkUserInstance != nullptr) {
-        return static_cast<xlink2::UserInstanceSLink*>(effects->mSLinkUserInstance)
-            ->searchAndEmit(asset_key_name);
-    }
-
-    return xlink2::HandleSLink{};
-}
-
 void emitActorGetDemoSound(const sead::SafeString& name) {
     SoundMgr::instance()->mUiSoundMgr->emitGetItemSound(name);
 }

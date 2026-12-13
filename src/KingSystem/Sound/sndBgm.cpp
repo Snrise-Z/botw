@@ -19,8 +19,9 @@ SilenceBgm::SilenceBgm(const BgmArg& arg) {
     init(arg);
 }
 
-// NON_MATCHING: the logic is identical; this compiler duplicates the null check at the end of
-// every switch case instead of sharing a single epilogue block (instruction scheduling only).
+// This compiler duplicates the trailing null check after every switch case instead of sharing a
+// single epilogue block.
+// NON_MATCHING: instruction scheduling/block layout only.
 Bgm* allocBgm(const BgmArg& arg) {
     Bgm* bgm = nullptr;
 

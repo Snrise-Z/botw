@@ -7,9 +7,9 @@
 
 namespace ksys::snd {
 
-// NON_MATCHING: the logic is identical; the original spills the loop index to a stack temporary
-// and lays out the report block differently, so only instruction scheduling/register allocation
-// differ.
+// The original spills the loop index to a stack temporary and lays out the report block
+// differently.
+// NON_MATCHING: instruction scheduling/register allocation only.
 void SoundDebug::debugReportStatus() {
     if (!PlayReportMgr::instance()->auto0())
         return;
