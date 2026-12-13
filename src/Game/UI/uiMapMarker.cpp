@@ -12,23 +12,6 @@ sead::Vector3f sDefaultMarkerPos(-100000.0f, 0.0f, 0.0f);
 sead::Vector2f sDefaultMarkerScreenPos(-100000.0f, 0.0f);
 
 // clang-format off
-// NON_MATCHING: same reset values as the original, but the default positions are copied
-// element-wise and the stores are paired differently, so instruction selection differs.
-MapMarker::~MapMarker() {
-    mIconEntry = nullptr;
-    mParent = nullptr;
-    mScale = -1.0f;
-    mKind = 0x2d;
-    mIconKind = 0x19;
-    mIconType = 0x21;
-    mPos = sDefaultMarkerPos;
-    mScreenPos = sDefaultMarkerScreenPos;
-    mFlags = 0;
-    mMapAreaNumPrev = -1;
-    mMapAreaNum = -1;
-    mMapAreaName = nullptr;
-}
-
 // NON_MATCHING: same resets as the original, with the inlined base destructor scheduled
 // differently.
 MapMarkerWithLocation::~MapMarkerWithLocation() {

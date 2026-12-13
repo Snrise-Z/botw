@@ -26,6 +26,8 @@ target_sources(uking PRIVATE
   gfxLightAnalyzer.h
   gfxLocationalLightRig.cpp
   gfxLocationalLightRig.h
+  gfxMassRenderer.cpp
+  gfxMassRenderer.h
   gfxPrePassLightMgr.cpp
   gfxPrePassLightMgr.h
   gfxSystem.cpp

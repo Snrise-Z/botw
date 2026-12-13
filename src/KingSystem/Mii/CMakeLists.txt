@@ -13,6 +13,8 @@ target_sources(uking PRIVATE
   miiNetfp1.h
   miiNetfp2.cpp
   miiNetfp2.h
+  miiPartName.cpp
+  miiPartName.h
   miiUMii.cpp
   miiUMii.h
 )

@@ -1,4 +1,4 @@
-#include "KingSystem/Sound/sndSoundDucking.h"
+#include "KingSystem/Sound/sndSoundDuckingGroup.h"
 
 namespace ksys::snd {
 
