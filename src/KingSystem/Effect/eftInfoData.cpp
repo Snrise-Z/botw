@@ -13,7 +13,7 @@ InfoData::~InfoData() {
 void InfoData::loadEffectInfo(sead::Heap* heap) {
     res::LoadRequest req;
     req.mRequester = "eft::InfoData";
-    req._22 = true;
+    req.mIsOnDemandLoad = true;
     mResHandle.load("Actor/Effect/EffectInfo.byml", &req);
 
     auto* resource = sead::DynamicCast<sead::DirectResource>(mResHandle.getResource());

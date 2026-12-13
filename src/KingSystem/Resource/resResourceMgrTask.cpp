@@ -1197,7 +1197,7 @@ sead::DirectResource* ResourceMgrTask::load(const DirectLoadArg& arg) {
 
     ResourceUnit::InitArg init_arg;
     init_arg.set_flag_4 = dropped_s;
-    init_arg.load_req_field_26 = load_req._26;
+    init_arg.defer_unload = load_req.mDeferUnload;
     init_arg.load_req_field_28 = load_req._28;
     init_arg.heap = arg.heap;
     init_arg.load_req = &load_req;

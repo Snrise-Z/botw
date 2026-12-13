@@ -42,7 +42,7 @@ void loadForestRendererFile(sead::Heap* heap, const sead::SafeString& mubin_path
 
     res::ResourceMgrTask::DirectLoadArg load_arg{};
     load_arg.req.mRequester = "PlacementMapMgr";
-    load_arg.req._22 = true;
+    load_arg.req.mIsOnDemandLoad = true;
     load_arg.req.mPath = path;
     if (aoc::Manager::instance())
         aoc::Manager::instance()->getFileDeviceForMap(&load_arg.req.mAocFileDevice,
