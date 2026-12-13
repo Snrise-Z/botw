@@ -1,4 +1,4 @@
-#include "KingSystem/Sound/sndSoundCalcThread.h"
+#include "KingSystem/Sound/sndSoundCalcThread2.h"
 
 #include <prim/seadSafeString.h>
 #include <time/seadTickSpan.h>
