@@ -25,7 +25,7 @@ bool EventCancelSleepTargetActor::oneShot_() {
     if (link) {
         ksys::act::acquireActor(link, &accessor);
         if (accessor.hasProc())
-            accessor.wakeUp(ksys::act::BaseProc::SleepWakeReason::_0);
+            accessor.wakeUp(ksys::act::BaseProc::SleepWakeReason::Normal);
     }
     return true;
 }

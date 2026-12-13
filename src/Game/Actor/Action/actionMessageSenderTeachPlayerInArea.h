@@ -23,7 +23,7 @@ public:
     act::LockedProcLink mProcLink;
 
 private:
-    static constexpr u32 cMessageType = 0x0b800000;
+    static constexpr u32 cMessageType = 0x080000b8;
 };
 KSYS_CHECK_SIZE_NX150(MessageSenderTeachPlayerInArea, 0x30);
 

@@ -3,7 +3,7 @@
 namespace uking::action {
 
 RegistedActorSetActionBase::RegistedActorSetActionBase(const InitArg& arg)
-    : ksys::act::ai::Action(arg) {}
+    : ksys::act::ai::Action(arg), mRegistedActorSet(*getActor()) {}
 
 RegistedActorSetActionBase::~RegistedActorSetActionBase() = default;
 
@@ -12,7 +12,7 @@ bool RegistedActorSetActionBase::init_(sead::Heap* heap) {
 }
 
 void RegistedActorSetActionBase::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mRegistedActorSet.acquire(*mTeachSelfRegistedActor_s);
 }
 
 void RegistedActorSetActionBase::leave_() {
@@ -24,7 +24,15 @@ void RegistedActorSetActionBase::loadParams_() {
 }
 
 void RegistedActorSetActionBase::calc_() {
-    ksys::act::ai::Action::calc_();
+    mRegistedActorSet.calc();
+}
+
+bool RegistedActorSetActionBase::handleMessage_(const ksys::Message& message) {
+    return mRegistedActorSet.handleMessage(message);
+}
+
+bool RegistedActorSetActionBase::handleAck_(const ksys::MessageAck& ack) {
+    return mRegistedActorSet.handleAck(ack);
 }
 
 }  // namespace uking::action
