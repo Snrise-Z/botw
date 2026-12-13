@@ -61,6 +61,7 @@ target_sources(uking PRIVATE
   gfxPointLocationalLight.h
   gfxPrePassLightMgr.cpp
   gfxPrePassLightMgr.h
+  gfxShadowCascadeCtrl.h
   gfxSystem.cpp
   gfxSystem.h
   gfxUkingModelRenderOptionsMgr.cpp

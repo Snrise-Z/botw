@@ -4,6 +4,7 @@ target_sources(uking PRIVATE
     Cloth/physClothParam.h
     Cloth/physClothResource.cpp
     Cloth/physClothResource.h
+    Cloth/physClothSet.h
     Constraint/physConstraint.cpp
     Constraint/physConstraint.h
     Constraint/physPulleyCsBreakChecker.cpp
@@ -18,6 +19,9 @@ target_sources(uking PRIVATE
     NavMesh/physNavMeshEdge.h
     NavMesh/physNavMeshLoadMgr.cpp
     NavMesh/physNavMeshLoadMgr.h
+    NavMesh/physNavMeshQueryRequest.h
+    NavMesh/physNavMeshQueryRequestBase.h
+    NavMesh/physNavMeshQueryRequestPath.h
     NavMesh/physNavMeshQueryRequestPool.cpp
     NavMesh/physNavMeshQueryRequestPool.h
     NavMesh/physNavMeshResource.cpp

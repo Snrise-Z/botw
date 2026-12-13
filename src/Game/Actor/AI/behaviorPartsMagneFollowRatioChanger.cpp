@@ -24,15 +24,15 @@ void PartsMagneFollowRatioChanger::calc() {
         return;
 
     const sead::SafeString& partsName = mPartsName;
-    auto* parts = ksys::act::getActorPartsActor(enemy->getPartsActorList(), partsName);
-    if (!parts->hasProcInCalcState())
+    auto& parts = ksys::act::getActorPartsActor(&enemy->getPartsActorList(), partsName);
+    if (!parts.hasProcInCalcState())
         return;
 
     ksys::act::ActorLinkConstDataAccess accessor;
-    ksys::act::acquireActor(parts, &accessor);
+    ksys::act::acquireActor(&parts, &accessor);
     if (accessor.isMagneGrabbed()) {
         mSender.mFollowRatio = *mRatio;
-        mSender.sendMessageToProcLink(parts, true);
+        mSender.sendMessageToProcLink(&parts, true);
     }
 }
 
@@ -42,15 +42,15 @@ void PartsMagneFollowRatioChanger::leave() {
         return;
 
     const sead::SafeString& partsName = mPartsName;
-    auto* parts = ksys::act::getActorPartsActor(enemy->getPartsActorList(), partsName);
-    if (!parts->hasProcInCalcState())
+    auto& parts = ksys::act::getActorPartsActor(&enemy->getPartsActorList(), partsName);
+    if (!parts.hasProcInCalcState())
         return;
 
     ksys::act::ActorLinkConstDataAccess accessor;
-    ksys::act::acquireActor(parts, &accessor);
+    ksys::act::acquireActor(&parts, &accessor);
     if (accessor.isMagneGrabbed()) {
         mSender.mFollowRatio = 1.0f;
-        mSender.sendMessageToProcLink(parts, true);
+        mSender.sendMessageToProcLink(&parts, true);
     }
 }
 
