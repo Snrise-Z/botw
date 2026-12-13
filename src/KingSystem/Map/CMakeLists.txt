@@ -1,8 +1,6 @@
 target_sources(uking PRIVATE
   mapActorPreLoadTask.cpp
   mapActorPreLoadTask.h
-  mapObjectLinkTag.cpp
-  mapObjectLinkTag.h
   mapPlacement18.cpp
   mapPlacement18.h
   mapPlacement18a.h
@@ -13,7 +11,6 @@ target_sources(uking PRIVATE
   mapDebug.h
   mapLazyTraverseList.cpp
   mapLazyTraverseList.h
-  mapLinkTag.h
   mapMubinIter.cpp
   mapMubinIter.h
   mapObject.cpp
@@ -22,6 +19,8 @@ target_sources(uking PRIVATE
   mapObjectGenGroup.h
   mapObjectLink.cpp
   mapObjectLink.h
+  mapObjectLinkTag.cpp
+  mapObjectLinkTag.h
   mapPlacementActors.cpp
   mapPlacementActors.h
   mapPlacementAreaMgr.cpp

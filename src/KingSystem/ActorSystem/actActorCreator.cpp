@@ -8,8 +8,8 @@
 #include "KingSystem/ActorSystem/actBaseProcCreateTask.h"
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
-#include "KingSystem/Map/mapLinkTag.h"
 #include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Map/mapObjectLinkTag.h"
 #include "KingSystem/Map/mapPlacementMap.h"
 #include "KingSystem/Map/mapPlacementMapMgr.h"
 #include "KingSystem/Map/mapPlacementMgr.h"
@@ -17,6 +17,9 @@
 #include "KingSystem/Utils/HeapUtil.h"
 
 namespace ksys::act {
+
+/// Hash ID used when there is no mubin iterator and therefore no HashId to read.
+static constexpr u32 cNoHashId = 0;
 
 SEAD_SINGLETON_DISPOSER_IMPL(ActorCreator)
 
@@ -60,9 +63,9 @@ BaseProc* ActorCreator::doCreateProc(BaseProcCreateArg& arg) {
     // Link tags are placement objects that are not Actors, so they only need their placement
     // information to be set up.
     if (auto* link_tag = sead::DynamicCast<map::LinkTag>(proc)) {
-        link_tag->mMapObject = arg.map_object;
+        link_tag->mObject = arg.map_object;
         if (arg.mubin_iter) {
-            link_tag->mMubinIter = *arg.mubin_iter;
+            link_tag->mIter = *arg.mubin_iter;
             link_tag->mHashId = hash_id;
         }
 
@@ -85,7 +88,7 @@ BaseProc* ActorCreator::doCreateProc(BaseProcCreateArg& arg) {
     if (!arg.mubin_iter) {
         scale.set(info_scale, info_scale, info_scale);
         phys::StaticCompoundRigidBodyGroup* field_body_group = nullptr;
-        actor->setMtxAndScale(0, sead::Matrix34f::ident, scale, field_body_group);
+        actor->setMtxAndScale(cNoHashId, sead::Matrix34f::ident, scale, field_body_group);
     } else {
         sead::Matrix34f mtx;
         if (arg.map_object) {

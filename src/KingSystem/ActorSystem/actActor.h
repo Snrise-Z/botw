@@ -220,7 +220,7 @@ public:
 
     void setMtxAndScale(const u32& hash_id, const sead::Matrix34f& mtx, const sead::Vector3f& scale,
                         phys::StaticCompoundRigidBodyGroup* const& field_body_group);
-    bool postCreateInit(ActorInitArg& arg, sead::Heap* heap, s32 reason);
+    bool postCreateInit(const ActorInitArg& arg, sead::Heap* heap, s32 reason);
 
     // FIXME: figure out return types, parameters and names
     virtual s32 getMaxLife();
