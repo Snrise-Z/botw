@@ -76,23 +76,6 @@ SEAD_ENUM(AttActionType, None,Talk,Listen,Awake,Grab,Open,Pick,Catch,CheckCatch,
 SEAD_ENUM(AttPriorityType, Default,Enemy,Npc,Obj,ObjLow,ObjMiddle,ObjHigh,Bullet)
 // clang-format on
 
-/// Per-actor attention system. This is only a partial definition; only the fields
-/// needed by AttClient are modelled so far.
-class ActorAttention {
-public:
-    /// Returns whether the client with the given name exists and is enabled.
-    bool isAttClientEnabled(const sead::SafeString& client) const;
-
-    s32 getNumClients() const { return mNumClients; }
-
-private:
-    // TODO: model the remaining fields.
-    /* 0x00 */ u8 _0[0x10];
-    /* 0x10 */ s32 mNumClients;
-    /* 0x14 */ u8 _14[4];
-    /* 0x18 */ AttClient* mClients;
-};
-
 /// Global attention system. This is only a partial definition; only the fields
 /// needed by AttClient are modelled so far.
 class Attention {

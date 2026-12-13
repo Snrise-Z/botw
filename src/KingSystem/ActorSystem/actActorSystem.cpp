@@ -43,8 +43,13 @@ bool needToFreezeSceneForActorCreate(BaseProcCreateTask* task, sead::Vector3f* p
         return result;
     }
 
+    const auto fail = [&]() {
+        task->setDistanceToLoadSphere(-1.0f);
+        return false;
+    };
+
     if (obj->getHardModeFlags().isOn(map::Object::HardModeFlag::ActorCreated))
-        goto ret_false;
+        return fail();
 
     {
         map::PlacementActors* actors = map::PlacementMgr::instance()->mPlacementActors;
@@ -53,20 +58,20 @@ bool needToFreezeSceneForActorCreate(BaseProcCreateTask* task, sead::Vector3f* p
             idx = 0;
 
         if (actors->mActorData[idx].mFlags.isOnBit(map::ActorData::Flag::Dragon))
-            goto ret_false;
+            return fail();
     }
 
     if (!obj->getActorFlags8().isOn(map::ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall))
-        goto ret_false;
+        return fail();
 
     if (obj->shouldSkipSpawn())
-        goto ret_false;
+        return fail();
 
     if (sead::SafeString(obj->getUnitConfigName()).endsWith("_Trunk") ||
         sead::SafeString(obj->getUnitConfigName()).endsWith("_Stump") ||
         sead::SafeString(obj->getUnitConfigName()).startsWith("Weapon_") ||
         sead::SafeString(obj->getUnitConfigName()).startsWith("Animal_"))
-        goto ret_false;
+        return fail();
 
     {
         map::PlacementActors* actors = map::PlacementMgr::instance()->mPlacementActors;
@@ -77,30 +82,24 @@ bool needToFreezeSceneForActorCreate(BaseProcCreateTask* task, sead::Vector3f* p
         map::ActorData& data = actors->mActorData[idx];
         if (data.mFlags.isOnBit(map::ActorData::Flag::IgnoreBoundingAtAreaCulling) &&
             !data.mFlags.isOnBit(map::ActorData::Flag::NpcOrNonGanonAndNonGuardianEnemy))
-            goto ret_false;
+            return fail();
 
         sead::Vector3f obj_pos = obj->getTranslate();
         f32 scale = data._10c * obj->getScale().x;
         if (actors->mAreaMgr->boundsChecking(&obj_pos, &scale, obj, false))
-            goto ret_false;
+            return fail();
     }
 
     if (obj->getDispDistance(false, false) > 1000.0f)
-        goto ret_false;
+        return fail();
 
-    {
-        const f32 dx = pos->x - obj->getTranslate().x;
-        const f32 dz = pos->z - obj->getTranslate().z;
-        f32 dist = sead::Mathf::sqrt(dx * dx + dz * dz);
-        dist -= f32(s16(obj->getTraverseDistInt()));
+    const f32 dx = pos->x - obj->getTranslate().x;
+    const f32 dz = pos->z - obj->getTranslate().z;
+    f32 dist = sead::Mathf::sqrt(dx * dx + dz * dz);
+    dist -= f32(s16(obj->getTraverseDistInt()));
 
-        task->setDistanceToLoadSphere(dist > 0.0f ? dist : 0.0f);
-        return dist <= 0.0f;
-    }
-
-ret_false:
-    task->setDistanceToLoadSphere(-1.0f);
-    return false;
+    task->setDistanceToLoadSphere(dist > 0.0f ? dist : 0.0f);
+    return dist <= 0.0f;
 }
 
 }  // namespace ksys::act

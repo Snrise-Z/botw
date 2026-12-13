@@ -60,6 +60,7 @@ target_sources(uking PRIVATE
     Attention/actAttClient.h
     Attention/actAttention.cpp
     Attention/actAttention.h
+    Attention/actActorAttention.h
     Awareness/actAwareness.cpp
     Awareness/actAwareness.h
     Awareness/actAwarenessDefs.cpp
