@@ -23,6 +23,8 @@ target_sources(uking PRIVATE
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
   actDropData.h
+  actDropTable.h
+  actDropTableEntry.h
   actEquipDisplayChild.h
   actMessageSender.cpp
   actMessageSender.h
