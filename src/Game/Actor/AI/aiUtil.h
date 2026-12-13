@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include <math/seadVectorFwd.h>
 
 namespace ksys::act {
@@ -32,5 +33,9 @@ void clearBoneControlLookAt(ksys::act::Actor* actor);
 bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor,
                                        uking::act::MessageSenderBroadCast* sender,
                                        ksys::act::BaseProcLink* link);
+
+/// Registers the actor linked to `link` as the actor's enemy target, using the given transform.
+void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
+                    const sead::Matrix34f& mtx, const sead::Vector3f* pos);
 
 }  // namespace uking::ai
