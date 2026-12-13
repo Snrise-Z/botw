@@ -131,7 +131,8 @@ public:
         _5 = 0x5,
         _a = 0xa,
         _18 = 0x18,
-        _1c = 0x1c,
+        /// Set on actors that the event manager ignores when deciding which actors to keep alive.
+        IsExcludedFromEvents = 0x1c,
         _25 = 0x25,
         _29 = 0x29,
         _2a = 0x2a,
@@ -151,7 +152,8 @@ public:
         _1000000 = 0x1000000,
         _2000000 = 0x2000000,
         Alive = 0x4000000,
-        _40000000 = 0x40000000,
+        /// Set on actors that are attached to a parent actor through the connected calc parent.
+        HasConnectedCalcParent = 0x40000000,
     };
 
     enum class DeleteType {

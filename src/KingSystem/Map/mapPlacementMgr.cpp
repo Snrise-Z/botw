@@ -297,7 +297,7 @@ bool PlacementMgr::calcRemoveInnerData() {
     switch (_7f0) {
     case 0:
         for (s32 i = 0; i < mNumRegisteredObjects; ++i)
-            mRegisteredObjects[i]->resetFlags0(Object::Flag0::_20000);
+            mRegisteredObjects[i]->resetFlags0(Object::Flag0::IsRegistered);
         mNumRegisteredObjects = 0;
 
         mPlacementMapMgr->routeStuff(mTeraSystem);

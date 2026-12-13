@@ -757,7 +757,7 @@ bool Manager::someWeirdHardcodedCheck_KorokOrGanonOrBowling(act::Actor* actor) {
     if (event->getEntryPointName() == "RollResult_Npc_Bowling_StepStart")
         return false;
 
-    if (actor->checkFlag(act::Actor::ActorFlag::_1c))
+    if (actor->checkFlag(act::Actor::ActorFlag::IsExcludedFromEvents))
         return false;
 
     if (!event->byte3FlagIsSet())
@@ -788,7 +788,7 @@ bool Manager::someWeirdHardcodedCheck_KorokOrGanonOrBowling(act::Actor* actor) {
         if (!obj)
             return true;
 
-        return !obj->getFlags0().isOn(map::Object::Flag0::_20000);
+        return !obj->getFlags0().isOn(map::Object::Flag0::IsRegistered);
     }
 
     if (!actor->getMapObject()) {
@@ -809,7 +809,7 @@ bool Manager::someWeirdHardcodedCheck_KorokOrGanonOrBowling(act::Actor* actor) {
             return false;
     }
 
-    if (actor->getActorFlags2().isOn(act::Actor::ActorFlag2::_40000000)) {
+    if (actor->getActorFlags2().isOn(act::Actor::ActorFlag2::HasConnectedCalcParent)) {
         act::BaseProc* parent = actor->getConnectedCalcParent();
         if (sead::IsDerivedFrom<act::Actor>(parent) &&
             act::isPlayerProfile(static_cast<act::Actor*>(parent)))
