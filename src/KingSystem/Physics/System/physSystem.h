@@ -118,6 +118,9 @@ public:
     // 0x000000710121677c
     void setPauseState(bool state);
 
+    // 0x0000007101215550
+    bool runJobsMaybe(const sead::SafeString& name);
+
     // 0x0000007101215754
     void lockWorld(ContactLayerType type, const char* description = nullptr, int b = 0,
                    OnlyLockIfNeeded only_lock_if_needed = OnlyLockIfNeeded::No);
