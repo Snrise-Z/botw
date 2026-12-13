@@ -59,6 +59,23 @@ target_sources(uking PRIVATE
     AS/asSelector.h
     AS/asSelectorBase.h
     AS/asSequence.h
+    AS/asAsset.h
+    AS/asBoolSelector.cpp
+    AS/asBoolSelector.h
+    AS/asClearMatAnmAsset.cpp
+    AS/asClearMatAnmAsset.h
+    AS/asComboSelector.cpp
+    AS/asComboSelector.h
+    AS/asDungeonClearSelector.cpp
+    AS/asDungeonClearSelector.h
+    AS/asElement.cpp
+    AS/asEventFlagSelector.cpp
+    AS/asEventFlagSelector.h
+    AS/asFloatSelector.cpp
+    AS/asFloatSelector.h
+    AS/asFrameCtrl.cpp
+    AS/asFrameCtrl.h
+    AS/asStringSelector.h
     Attention/actActorAttention.h
     Attention/actAttCheck.h
     Attention/actAttClient.cpp
