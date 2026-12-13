@@ -40,8 +40,8 @@ void StalEnemyNoHeadWait::leave_() {
 }
 
 void StalEnemyNoHeadWait::changeToSurvivorPresent() {
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_2000000);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAware);
 
     ksys::act::ai::InlineParamPack pack;
     pack.addVec3(*mTargetPos_d, "TargetPos", -1);

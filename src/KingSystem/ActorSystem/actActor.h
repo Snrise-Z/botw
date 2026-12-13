@@ -142,13 +142,16 @@ public:
 
     enum class ActorFlag2 {
         InstEvent = 0x8,
-        _20 = 0x20,
+        Invisible = 0x20,
         NoDistanceCheck = 0x80,
         _200 = 0x200,
         _2000 = 0x2000,
         _8000 = 0x8000,
-        _1000000 = 0x1000000,
-        _2000000 = 0x2000000,
+        /// Set while the actor is on guard (e.g. an enemy investigating a sound) but has not
+        /// fully noticed the target yet.
+        IsAlert = 0x1000000,
+        /// Set once the actor has fully noticed the target.
+        IsAware = 0x2000000,
         Alive = 0x4000000,
     };
 

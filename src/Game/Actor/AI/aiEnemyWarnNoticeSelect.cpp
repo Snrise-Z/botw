@@ -93,14 +93,14 @@ void EnemyWarnNoticeSelect::enter_(ksys::act::ai::InlineParamPack* params) {
 
     ksys::act::Actor* actor = getActor();
     if (*mIsTrgChangeUnderWaterState_a ||
-        actor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::_2000000)) {
+        actor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::IsAware)) {
         changeToDiscover(false);
     } else if (*mForceNotice_d || getTargetNoticeLevel() == 2) {
         changeToDiscover(true);
     } else {
         if (isPlayerProfile(mTargetActor_d))
             actor->m93(2, 0.0f);
-        actor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_1000000);
+        actor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsAlert);
         changeToAlertChild();
     }
 }
@@ -148,7 +148,7 @@ void EnemyWarnNoticeSelect::calc_() {
 
 void EnemyWarnNoticeSelect::leave_() {
     getActor()->m93(0, 0.0f);
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
 }
 
 void EnemyWarnNoticeSelect::loadParams_() {
@@ -266,7 +266,7 @@ void EnemyWarnNoticeSelect::changeToDiscover(bool force) {
         }
     }
 
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
 
     ksys::act::ai::InlineParamPack pack;
     sead::Vector3f target_pos;
@@ -298,7 +298,7 @@ void EnemyWarnNoticeSelect::changeToAlertChild() {
 // difference).
 s32 EnemyWarnNoticeSelect::getTargetNoticeLevel() {
     ksys::act::Actor* actor = getActor();
-    if (actor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::_2000000))
+    if (actor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::IsAware))
         return 2;
 
     ksys::act::AwarenessInstance* awareness = actor->getAwareness();
