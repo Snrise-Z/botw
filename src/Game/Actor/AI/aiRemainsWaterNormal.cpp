@@ -45,7 +45,7 @@ void RemainsWaterNormal::calc_() {
         return;
 
     if (mActor->getMapObject() &&
-        mActor->getMapObject()->getFlags0().isOn(ksys::map::Object::Flag0::_20000))
+        mActor->getMapObject()->getFlags0().isOn(ksys::map::Object::Flag0::IsRegistered))
         return;
 
     auto* child = getCurrentChild();

@@ -6,6 +6,7 @@
 #include <math/seadQuat.h>
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/Utils/Types.h"
 
 class hkpAllCdPointCollector;
 class hkpCdPointCollector;
@@ -86,6 +87,7 @@ protected:
     int mQueryExecuted{};
     Mode mMode{};
 };
+KSYS_CHECK_SIZE_NX150(ShapeCast, 0x50);
 
 class FilteredClosestCdPointCollector : public hkpClosestCdPointCollector {
 public:
