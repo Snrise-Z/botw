@@ -21,8 +21,9 @@ class Heap;
 }
 
 namespace ksys::act {
+class ActorLinkConstDataAccess;
 class InfoData;
-}
+}  // namespace ksys::act
 
 namespace uking::act {
 
@@ -73,19 +74,51 @@ public:
     /// Returns whether a horse is still being created for the current stage generation.
     bool isGenerating();
 
+    /// Registers @a horse as one of the player's horses and makes it the active horse.
+    bool registerAndActivateHorse(HorseBase* horse, const sead::SafeString& user_name, bool flag);
+    /// Registers the horse referenced by @a link as an NPC horse (i.e. not the player's horse).
+    bool registerNpcHorse(ksys::act::BaseProcLink* link, const sead::SafeString& user_name,
+                          bool flag);
+
+    /// Returns whether @a proc is the horse the player currently owns.
+    bool isActiveHorse(ksys::act::BaseProc* proc) const;
+
 private:
+    /// Reads the horse record with the given index from the game data.
     bool readHorseEntry(HorseEntry* entry, s32 index) const;
     bool readHorseEntryFromParam(HorseEntry* entry, s32 index) const;
     void writeHorseEntry(const HorseEntry* entry, s32 index) const;
+
+    /// Registers a horse from the accessed actor and returns whether registration succeeded.
+    bool registerHorse(const ksys::act::ActorLinkConstDataAccess& accessor,
+                       const sead::SafeString& user_name, bool flag);
+    /// Finalises the registration started by registerHorse() for @a horse.
+    void finishHorseRegistration(HorseBase* horse);
+    /// Clears the registration slot; used when no horse could be registered.
+    void unregisterHorseSlot(s32 slot, bool flag, bool flag2, s32 value);
 
     void applyHorseEntryToHorse(HorseBase* horse, Rideable* rideable, const HorseEntry* entry,
                                 bool flag);
     void createActiveHorseFromGameData(sead::Heap* heap);
     void createHorse(sead::Heap* heap, bool flag);
 
+    /// The manes and their reduction models, indexed by mane variant.
+    static const sead::SafeString sHorseManeLinkNames[2][2];
+    /// The mane and its reduction model used by large horses.
+    static const sead::SafeString sHorseManeLinkNamesLarge[1][2];
+
     /// The reins and saddle model names used when respawning the horse that was last ridden.
-    static sead::SafeString sHorseReinsName;
-    static sead::SafeString sHorseSaddleName;
+    static const sead::SafeString sHorseReinsName;
+    static const sead::SafeString sHorseReinsName00L;
+    static const sead::SafeString sHorseReinsName06;
+    static const sead::SafeString sHorseSaddleName;
+    static const sead::SafeString sHorseSaddleName00L;
+    static const sead::SafeString sHorseSaddleName00S;
+    static const sead::SafeString sHorseSaddleName06;
+
+    /// Reins and saddle model names selected by the horse's ridden animal type.
+    static const sead::SafeString* const sHorseReinsNames[10];
+    static const sead::SafeString* const sHorseSaddleNames[10];
 
     ksys::act::BaseProcLink mOwnedHorseLink;       // 0x20
     ksys::act::BaseProcLink mRiddenHorseLink;      // 0x30
