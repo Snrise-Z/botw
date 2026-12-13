@@ -86,6 +86,9 @@ public:
 
     bool init(sead::Heap* heap);
 
+    /// The cell the manager placed actors in during the previous frame.
+    const sead::Vector3i& getPrevCell() const { return mPrevCell; }
+
 private:
     /// An auto placement that is only used while a nearby actor is being loaded.
     struct NearbyPlacement {

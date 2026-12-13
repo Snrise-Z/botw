@@ -21,10 +21,29 @@ public:
         u16 mFlags;           // 0x16
     };
 
+    /// One of the areas returned by collectAreasNearPos.
+    struct AreaInRange {
+        sead::Vector3f mPos;  // 0x00
+        sead::Vector3f mRot;  // 0x0c
+        u8 _18[0xc];          // 0x18
+        u16 mAreaType;        // 0x24
+        u16 mFlags = 0;       // 0x26
+    };
+    KSYS_CHECK_SIZE_NX150(AreaInRange, 0x28);
+
+    struct AreaInRangeList {
+        AreaInRange mAreas[32];  // 0x000
+        s32 mNumAreas = 0;       // 0x500
+    };
+
     AutoPlacementInfo(const char* name, s32 num_areas, const char* const* area_names);
     virtual ~AutoPlacementInfo();
 
-    bool init();
+    bool init(sead::Heap* heap, s32 flag);
+
+    /// Collects the areas close to @a pos into @a out.
+    bool collectAreasNearPos(const sead::Vector3f& pos, bool check_one_hit, s32 area_type,
+                             AreaInRangeList* out, f32 radius);
 
 private:
     // The class has not been decompiled yet; only the size is known.
