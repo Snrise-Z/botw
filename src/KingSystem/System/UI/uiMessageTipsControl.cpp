@@ -2,10 +2,13 @@
 
 namespace ksys::ui {
 
-// NON_MATCHING: the original keeps its stack frame and calls the memset helper before returning,
-// while the compiler here tail-calls the helper from the constructor. The vtable store and the
-// zero-initialised region are identical.
-MessageTipsControl::MessageTipsControl() : _8{} {}
+// The empty asm keeps the compiler from tail-calling the zero-fill helper: the original calls it
+// with a return sequence afterwards.
+MessageTipsControl::MessageTipsControl() : _8{} {
+#ifdef MATCHING_HACK_NX_CLANG
+    asm("");
+#endif
+}
 
 MessageTipsControl::~MessageTipsControl() = default;
 
