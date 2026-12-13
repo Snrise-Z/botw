@@ -32,7 +32,9 @@ target_sources(uking PRIVATE
     UI/euiMessageSet.h
     UI/euiMessageString.h
     UI/euiMultiArcResourceAccessor.h
+    UI/euiNwAllocator.h
     UI/euiPartsEx.h
+    UI/euiScalableFontMgr.cpp
     UI/euiScalableFontMgr.h
     UI/euiSharcArchive.h
     UI/euiTagProcessor.h
