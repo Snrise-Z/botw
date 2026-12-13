@@ -30,6 +30,7 @@ public:
 
     Rail* parseRail(PlacementActors* pa, u32 idx, const sead::SafeString& unit_config_name,
                     MubinIter& iter, sead::Heap* heap);
+    Rail* findRail(const u32& hash);
 
     void nullsub_3771();
 

@@ -26,6 +26,7 @@ public:
         return reinterpret_cast<u8*>(addr) + static_cast<u32>(mAlignmentAddr);
     }
 
+    void deleteGPUMemBlock() const;
     void flushCPUCache(u64) const;
     void invalidateCPUCache(u64) const;
 
