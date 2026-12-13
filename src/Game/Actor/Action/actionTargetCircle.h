@@ -8,7 +8,7 @@ class TargetCircle : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(TargetCircle, ksys::act::ai::Action)
 public:
     explicit TargetCircle(const InitArg& arg);
-    ~TargetCircle() override;
+    ~TargetCircle() override {}
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;

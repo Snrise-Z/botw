@@ -130,6 +130,9 @@ public:
     void swapExtraJobArray();
 
     void queueExtraJobPush(BaseProcJobLink* job_link);
+
+    s8 getCurrentExtraJobArrayIdx() const { return mCurrentExtraJobArrayIdx; }
+    void setPushActorJobType3(bool value) { mPushActorJobType3InsteadOf6 = value; }
     void moveExtraJobsToOtherBuffer(JobType type);
     bool hasExtraJobLink(BaseProcJobLink* job_link, s32 idx);
     void clearExtraJobArrays();

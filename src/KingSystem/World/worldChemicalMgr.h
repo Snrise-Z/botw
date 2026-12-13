@@ -1,5 +1,6 @@
 #pragma once
 
+#include "KingSystem/Chemical/chmWorld.h"
 #include "KingSystem/Utils/Types.h"
 #include "KingSystem/World/worldJob.h"
 
@@ -15,7 +16,9 @@ public:
     void initBeforeStageGen();
     void unload2();
 
-    u8 _20[0xdc0 - 0x20];
+    u8 _20[0xae8 - 0x20];
+    chm::World* mChemicalWorld;  // 0xae8
+    u8 _af0[0xdc0 - 0xaf0];
 };
 KSYS_CHECK_SIZE_NX150(ChemicalMgr, 0xdc0);
 
