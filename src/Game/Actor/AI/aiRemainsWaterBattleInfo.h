@@ -22,8 +22,8 @@ public:
         mIsPlayerInBattleArea = false;
         mIsPlayerNear = false;
         mIsPlayerInAreaBox = false;
-        _33 = false;
-        _34 = false;
+        mIsBulletFireSuppressed = false;
+        mShouldReleaseBullets = false;
         mBrokenWeakPointCount = 0;
         mBattleState = 0;
     }
@@ -36,14 +36,17 @@ public:
     bool mIsPlayerNear{};
     // 0x32
     bool mIsPlayerInAreaBox{};
-    // 0x33
-    bool _33{};
-    // 0x34
-    bool _34{};
+    // 0x33: set by RemainsWaterBattleRoot while bullets must not be fired (the player is on a
+    // waterfall/dying, or the boss is running its first-shot timer)
+    bool mIsBulletFireSuppressed{};
+    // 0x34: set by RemainsWaterBattleRoot when the player leaves a special state; the bullet
+    // controller then releases its bullets and ends chance time
+    bool mShouldReleaseBullets{};
     // 0x38
     s32 mBrokenWeakPointCount{};
     // 0x3c
     s32 mBattleState{};
 };
+KSYS_CHECK_SIZE_NX150(RemainsWaterBattleInfo, 0x40);
 
 }  // namespace uking

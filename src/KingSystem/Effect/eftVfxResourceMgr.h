@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <heap/seadHeap.h>
 #include <thread/seadCriticalSection.h>
 
 #include "KingSystem/Effect/eftVfxResource.h"
@@ -16,8 +17,9 @@ public:
     bool freeResource(VfxResource* resource);
 
 private:
-    /* 0x0000 */ u64 _0 = 0;
-    /* 0x0008 */ u64 _8 = 0;
+    // Heaps the effect system passes in when initializing the manager.
+    /* 0x0000 */ sead::Heap* mHeap = nullptr;
+    /* 0x0008 */ sead::Heap* mHeap2 = nullptr;
     /* 0x0010 */ s32 mNumResources = 0;
     /* 0x0014 */ s32 mTotalBufferSize = 0;
     /* 0x0018 */ s32 mTotalHeapSize = 0;

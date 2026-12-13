@@ -18,8 +18,8 @@ bool AttackGrave::init_(sead::Heap* heap) {
 }
 
 void AttackGrave::enter_(ksys::act::ai::InlineParamPack* params) {
-    getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_20);
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_2000000);
+    getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::Invisible);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAware);
 
     if (auto* xlink = getActor()->getXLink())
         xlink->mFlags &= ~static_cast<u32>(ksys::xlink::ActorEffects::Flag::Disabled);
@@ -42,8 +42,8 @@ void AttackGrave::calc_() {
     }
 
     if (isCurrentChild("後行動")) {
-        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_20);
-        getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_2000000);
+        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::Invisible);
+        getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsAware);
     }
 
     if (auto* child = getCurrentChild(); child->isFinished() || child->isFailed()) {
@@ -93,7 +93,7 @@ bool AttackGrave::handleMessage_(const ksys::Message& message) {
         return true;
 
     if (mCallCancelReceiver.receive(message) & 1) {
-        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_2000000);
+        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAware);
         return true;
     }
 

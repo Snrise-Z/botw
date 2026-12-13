@@ -35,8 +35,7 @@ public:
     void drawDebugInfo();
 
 private:
-    bool mDebugEnabled;             // 0x00
-    u8 _01[0x7];                    // 0x01
+    bool mDebugEnabled = true;      // 0x00
     sead::CriticalSection mMutex;   // 0x08
     sead::CriticalSection mMutex2;  // 0x48
     EffectModelData mModels[64];    // 0x88

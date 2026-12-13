@@ -6,6 +6,7 @@
 #include <prim/seadEnum.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
+#include "KingSystem/Physics/NavMesh/physNavMeshQueryResult.h"
 #include "KingSystem/Utils/Types.h"
 
 class hkaiWorld;
@@ -28,6 +29,11 @@ public:
     // The second parameter's type is inferred; the (still undecompiled) constructor ignores it.
     NavMeshCharacter(const sead::SafeString& name, hkaiWorld* world);
     void init(const NavMeshCharacterParam& param, sead::Heap* heap, HavokAI* havokAI);
+
+    /// Asynchronously queries the nav mesh for the position closest to @a pos within @a radius,
+    /// writing it to @a out when the query succeeds.
+    NavMeshQueryResult queryNearestPosition(sead::Vector3f* out, const sead::Vector3f& pos,
+                                            f32 radius);
 
     sead::Vector3f& getPosition() { return mPosition; }
 
