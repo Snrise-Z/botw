@@ -1,19 +1,74 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadBitFlag.h>
+#include <prim/seadSafeString.h>
+
+#include "aal/SoundParam.h"
+#include "aal/VirtualizeMode.h"
+#include "xlink2/xlink2ResourceAccessorSLink.h"
 
 namespace aal {
 
+class AssetInfo;
+class Handle;
+class MarkerController;
+class SoundGroup;
 class SpatialCalculator;
 
 /// A sound source. Only the members and methods used by decompiled code are modelled.
 class SoundSource {
 public:
+    enum class State : u32 {
+        None = 0,
+        Stopped = 7,
+    };
+
+    void stop(f32 fade_out_time, f32 rate);
+    void pause(bool paused, f32 fade_time);
+    void pause(sead::BitFlag<u8> flags, bool paused, f32 fade_time);
+    void setTrackVolume(sead::BitFlag<u32> flags, f32 volume);
+    bool setStartDelayTime(f32 time);
+    bool setFadeInTime(f32 time);
+    bool setReleaseCurveType(FadeCurveType curve_type);
+    bool setVirtualizeMode(VirtualizeMode mode);
+    bool isVirtualized() const;
+    s32 getPlaySamplePosition() const;
+    const AssetInfo* getAssetInfo() const;
+    const char* getAssetName() const;
+    const sead::SafeString& getSoundGroupName() const;
+
+    bool isActive() const {
+        if (mState == State::None)
+            return false;
+        return mState != State::Stopped;
+    }
+
     SpatialCalculator* getSpatialCalculator() const { return mSpatialCalculator; }
 
+    friend class Handle;
+
 private:
-    u8 _0[0x1a0];                           // 0x000
+    u8 _0[0xc];                             // 0x000
+    volatile State mState;                  // 0x00c (read without caching)
+    u32 mId;                                // 0x010
+    u16 mFlags;                             // 0x014
+    u8 mPauseFlags;                         // 0x016
+    u8 _17[0x1];                            // 0x017
+    f32 mPlayingTime;                       // 0x018
+    u8 _1c[0xc];                            // 0x01c
+    f32 mStartDelayTime;                    // 0x028
+    f32 mFadeInTime;                        // 0x02c
+    FadeCurveType mFadeCurveType;           // 0x030
+    u8 _34[0x4];                            // 0x034
+    SoundParam mDefaultParam;               // 0x038
+    SoundParam mParam;                      // 0x078
+    u8 _b8[0x30];                           // 0x0b8
+    SoundGroup* mSoundGroup;                // 0x0e8
+    u8 _f0[0xb0];                           // 0x0f0
     SpatialCalculator* mSpatialCalculator;  // 0x1a0
+    u8 _1a8[0x10];                          // 0x1a8
+    MarkerController* mMarkerController;    // 0x1b8
 };
 
 }  // namespace aal
