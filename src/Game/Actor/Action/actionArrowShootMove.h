@@ -2,6 +2,11 @@
 
 #include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
+
+namespace ksys::phys {
+class RigidBody;
+}  // namespace ksys::phys
 
 namespace ksys::act {
 class ActorLinkConstDataAccess;
@@ -73,17 +78,33 @@ protected:
 
     // Fields below are only used by the parts of this class that have not been decompiled yet.
     // 0xa0
-    u8 _a0[0x14];
-    // 0xb4
-    u8 _b4[0x30];
+    u8 _a0[0x14]{};
+    // 0xb4: the arrow's flight speed
+    ksys::VFRValue mSpeedVFR{0.0f};
+    // 0xc0
+    ksys::VFRVec3f mVecVFR;
     // 0xe4: the direction the arrow is aiming in
-    sead::Vector3f mAimDir;
+    sead::Vector3f mAimDir{0.0f, 0.0f, 0.0f};
     // 0xf0
-    u8 _f0[0x2c];
+    u8 _f0[0x2c]{};
     // 0x11c: the arrow's position when the shot was fired
-    sead::Vector3f mShootPos;
+    sead::Vector3f mShootPos{0.0f, 0.0f, 0.0f};
     // 0x128
-    u8 _128[0x28];
+    u8 _128[0x0c]{};
+    // 0x134
+    u8 _134[4];
+    // 0x138
+    ksys::phys::RigidBody* mAttackRigidBody{};
+    // 0x140: -1 until enter_
+    s8 mState{-1};
+    u8 _141[3];
+    // 0x144
+    s32 _144;
+    // 0x148
+    s16 _148;
+    // 0x14a
+    u8 _14a;
+    u8 _14b[5];
 };
 
 }  // namespace uking::action
