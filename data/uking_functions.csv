@@ -46446,7 +46446,7 @@ Address,Quality,Size,Name
 0x0000007100718210,U,000300,uking::act::PriestBossMetaAIUnit::dtor
 0x000000710071833c,U,000036,uking::act::PriestBossMetaAIUnit::dtorDelete
 0x0000007100718360,U,000068,uking::act::PriestBossMetaAIUnit::create
-0x00000071007183a4,U,003028,uking::act::PriestBossMetaAIUnit::createPartsActors
+0x00000071007183a4,M,003028,_ZN5uking3act20PriestBossMetaAIUnit17createPartsActorsEPN4sead4HeapERKNS1_19PartsActorCreateArgE
 0x0000007100718f78,U,000340,uking::act::findPriestBossAiInTree
 0x00000071007190cc,U,000192,uking::act::PriestBossMetaAIUnit::sendMessageToMainActorMaybe
 0x000000710071918c,U,000832,uking::act::PriestBossMetaAIUnit::deleteEntryActorsAndWeapons
