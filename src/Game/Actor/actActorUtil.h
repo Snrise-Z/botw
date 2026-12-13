@@ -47,6 +47,9 @@ bool hasModelBone(ksys::act::Actor* actor, const sead::SafeString& name);
 /// @return whether the actor has any body hits.
 bool hasBodyHitsForActor(ksys::act::Actor* actor, bool ignore);
 
+/// @return whether the actor's nav agent is standing on a traversable face.
+bool isNavAgentOnTraversableFace(ksys::act::Actor* actor);
+
 /// @return how many body hits the actor has.
 s32 getNumBodyHitsForActor(ksys::act::Actor* actor);
 
