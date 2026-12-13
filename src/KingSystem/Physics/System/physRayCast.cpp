@@ -500,7 +500,7 @@ void RayHitCollector::addRayHit(const hkpCdBody& cdBody,
     if (isIgnoredGroundHit(cdBody, hitInfo))
         return;
 
-    if (System::instance()->getEntityContactListenerField91() &&
+    if (System::instance()->getDisablePlayerNPCContacts() &&
         mLayerType == ContactLayerType::Entity &&
         EntityContactListener::isObjectOrGroundOrNPCOrTree(cdBody)) {
         // XXX: Similar checks show up in various other collectors. Can this be refactored?
@@ -530,7 +530,7 @@ void NormalCheckingRayHitCollector::addRayHit(const hkpCdBody& cdBody,
     if (!checkNormal(cdBody, hitInfo))
         return;
 
-    if (System::instance()->getEntityContactListenerField91() &&
+    if (System::instance()->getDisablePlayerNPCContacts() &&
         mLayerType == ContactLayerType::Entity &&
         EntityContactListener::isObjectOrGroundOrNPCOrTree(cdBody)) {
         return;

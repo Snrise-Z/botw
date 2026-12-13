@@ -118,7 +118,7 @@ bool VillagerMgr::registerActor(Actor* actor) {
     if (mActors.isNodeLinked(actor))
         return false;
 
-    if (!actor->getField598())
+    if (!actor->getLodState())
         return false;
 
     if (!actor->m45())

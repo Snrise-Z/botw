@@ -1,8 +1,13 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadSafeString.h>
 
 #include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+}  // namespace sead
 
 namespace uking {
 
@@ -11,6 +16,11 @@ class NavMeshLoadMgr;
 
 class GameSceneTaskMgr {
 public:
+    GameSceneTaskMgr();
+    ~GameSceneTaskMgr();
+
+    void init(const sead::SafeString& name, sead::Heap* heap, void* arg, s32 priority);
+
     // Binds a plain function (or a member function together with its object) so that it can be
     // invoked later, for example by a task running on another thread.
     class Invoker2 {
@@ -62,6 +72,14 @@ public:
         Invoker2_NavMeshLoadMgr(const Invoker2_NavMeshLoadMgr& other)
             : Invoker2(other.mTarget, other.mMethod) {}
     };
+
+private:
+    void* mThread = nullptr;  // 0x00
+    void* _8 = nullptr;       // 0x08
+    void* _10 = nullptr;      // 0x10
+    u8 _18[0x40];             // 0x18
+    void* _58 = nullptr;      // 0x58
 };
+KSYS_CHECK_SIZE_NX150(GameSceneTaskMgr, 0x60);
 
 }  // namespace uking

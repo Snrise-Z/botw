@@ -152,7 +152,7 @@ void OnChangeXLinkCreateForLocator::emitXLink() {
     } else if (source_type == 0) {
         for (s32 i = 0; i < mLocators.size(); ++i) {
             Locator& loc = mLocators[i];
-            auto* holder = pa->mActorData[loc.actor_data_idx].mX_f0;
+            auto* holder = pa->mActorData[loc.actor_data_idx].mPlacementActor;
             if (!holder || !holder->mActorEffects)
                 continue;
 

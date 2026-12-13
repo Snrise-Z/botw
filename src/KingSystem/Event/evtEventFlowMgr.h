@@ -46,6 +46,9 @@ public:
     /// Loads the event resource of every event flow that has one.
     bool loadEventResourceForAllEventFlows(bool arg);
 
+    /// Finishes loading the resources of every event flow.
+    bool x_1();
+
 private:
     /// A slot that binds an event actor to an event flow.
     struct ActorSlot {
