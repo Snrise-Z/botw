@@ -13,6 +13,7 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
@@ -22,5 +23,6 @@ protected:
     // static_param at offset 0x58
     sead::SafeString mPartsName_s{};
 };
+KSYS_CHECK_SIZE_NX150(SeqTrgPartsNotice, 0x68);
 
 }  // namespace uking::ai
