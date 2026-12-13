@@ -632,10 +632,10 @@ PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
     return climb_body;
 }
 
-// NON_MATCHING: codegen-only differences. The original reads the ray hit normal directly from the
-// query, while a call to getHitNormal is kept here; it also evaluates and discards dir.length()
-// below, which clang's optimiser removes. Register allocation and the stack frame layout differ as
-// well. The control flow, call sequence, constants and field updates are otherwise identical.
+// NON_MATCHING: codegen-only differences. The original emits a discarded dir.length() (a square
+// root with its error-check branch) before the probe loop, while clang's optimiser drops it here.
+// Register allocation and the stack frame layout differ as well. The control flow, call sequence,
+// constants and field updates are identical.
 ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbContactAndLedgeTop(sead::Matrix34f& mtx,
                                                                        const sead::Vector3f& dir) {
     mFlags &= ~(u32(1) << 5 | u32(1) << 6);
@@ -857,9 +857,8 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbContactAndLedgeTop(sead::Mat
             sead::Vector3f hit_position;
             query.getHitPosition(&hit_position);
             if (mClimbPoint.y - hit_position.y < cSphereRadius) {
-                sead::Vector3f hit_normal;
-                query.getHitNormal(&hit_normal);
-                if (hit_normal.y > cLedgeTopNormalY) {
+                const sead::Vector3f& hit_normal = query.getHitNormal();
+                if (hit_normal.dot(sead::Vector3f::ey) > cLedgeTopNormalY) {
                     mClimbPoint = hit_position;
                     mWallNormal = hit_normal;
                     mtx.m[0][3] = hit_position.x;
