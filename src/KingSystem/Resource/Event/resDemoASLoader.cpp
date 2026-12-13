@@ -43,7 +43,7 @@ void DemoASLoader::load(const al::ByamlIter& iter, bool synchronous, Handle* pac
             LoadRequest request;
             request.mRequester = "DemoASLoader";
             request.mPackHandle = pack_handle;
-            request._22 = true;
+            request.mIsOnDemandLoad = true;
             Handle::Status status = Handle::Status::Unknown;
             if (synchronous)
                 mHandles[mNumAS].load(path, &request, &status);

@@ -35,7 +35,7 @@ void ResidentActorMgr::init(sead::Heap* heap) {
 void ResidentActorMgr::loadByml() {
     ksys::res::LoadRequest request;
     request.mRequester = "ResidentActorMgr";
-    request._22 = true;
+    request.mIsOnDemandLoad = true;
     request.mLoadCompressed = false;
     mRes.requestLoad("Actor/ResidentActors.byml", &request, nullptr);
 }

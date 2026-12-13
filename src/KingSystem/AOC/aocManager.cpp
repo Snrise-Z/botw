@@ -110,7 +110,7 @@ void Manager::loadVersionFile() {
 
     res::LoadRequest req;
     req.mRequester = "aocManager";
-    req._26 = false;
+    req.mDeferUnload = false;
     req.mAocFileDevice = mFileDevice;
     const sead::SafeString path = "System/AocVersion.txt";
     mVersionFile.file_handle.requestLoad(path, &req);
@@ -127,7 +127,7 @@ void Manager::loadAocMainFieldPack(OverlayArena* arena) {
     res::LoadRequest req;
     req.mRequester = "aocManager";
     req._8 = true;
-    req._26 = false;
+    req.mDeferUnload = false;
     req.mAocFileDevice = device;
     req.mArena = arena;
     mAocMainFieldPack.requestLoad("Pack/AocMainField.pack", &req);
