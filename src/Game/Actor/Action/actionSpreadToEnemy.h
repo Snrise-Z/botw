@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionOnetimeStopASPlay.h"
+#include "Game/Actor/actMessageSenderEnemyNotice.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -21,6 +22,9 @@ protected:
 
     // static_param at offset 0x48
     const float* mSpreadDist_s{};
+    // 0x50: sends a notice to nearby enemies when the attack spreads
+    uking::act::MessageSenderEnemyNotice mSender;
 };
+KSYS_CHECK_SIZE_NX150(SpreadToEnemy, 0xa8);
 
 }  // namespace uking::action

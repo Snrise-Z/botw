@@ -27,26 +27,42 @@ add_library(aal OBJECT
   include/aal/FxReverbI3DL2InitializeArg.h
   include/aal/Handle.h
   include/aal/IAssetInfoReadable.h
+  include/aal/Interior.h
+  include/aal/Interior4point1ch.h
+  include/aal/Interior5point1ch.h
+  include/aal/InteriorSquare.h
+  include/aal/InteriorStereo.h
+  include/aal/InteriorType.h
+  include/aal/InteriorWide.h
   include/aal/ISpatialCalculatorFactory.h
   include/aal/ISpeakerBalanceSupplier.h
   include/aal/Listener.h
   include/aal/ListenerMgr.h
   include/aal/ListenerPoser.h
+  include/aal/Meter.h
   include/aal/NamedObj.h
   include/aal/Shape.h
+  include/aal/ShapeMgr.h
+  include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
   include/aal/SoundSource.h
+  include/aal/SpeakerBalanceUnifierMgr.h
+  include/aal/SpeakerChannel.h
   include/aal/SpatialCalculator.h
   include/aal/SpatialCalcResult.h
   include/aal/SpatialPlayingParam.h
+  include/aal/SpatialPlayingParamPool.h
   include/aal/StreamingViewer.h
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
   src/AudioMetaReader.cpp
   src/AuxBusMgr.cpp
   src/ConeFactory.cpp
+  src/Interior.cpp
   src/ListenerMgr.cpp
+  src/ShapeMgr.cpp
   src/SpatialPlayingParam.cpp
+  src/SpatialPlayingParamPool.cpp
   src/dummy.cpp
 )
 

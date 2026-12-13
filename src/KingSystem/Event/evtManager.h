@@ -45,6 +45,7 @@ class EventMgrDebug;
 class EventPatroller;
 class EventSysActors;
 class EventTimelineClipTable;
+class EventXlinkInfo;
 class Metadata;
 
 /// Builds the event name and the event flow path for the active event.
@@ -79,6 +80,8 @@ public:
     void init(sead::Heap* heap, sead::Heap* debug_heap);
 
     Event* getActiveEvent() const;
+    /// Returns the XLink user information of the event that is currently selected, if any.
+    EventXlinkInfo* __auto8() const;
     bool hasActiveEvent() const;
 
     /// Returns whether the active event flow's name and entry point match the given names.

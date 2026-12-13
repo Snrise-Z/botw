@@ -111,7 +111,7 @@ void MassRenderer::setup(const sead::PtrArray<map::Object>& objects,
             continue;
         if (mObjects.isFull())
             break;
-        if (obj->getFlags0().isOn(map::Object::Flag0::_10))
+        if (obj->getFlags0().isOn(map::Object::Flag0::UnderGodForest))
             continue;
         mObjects.pushBack(obj);
     }
