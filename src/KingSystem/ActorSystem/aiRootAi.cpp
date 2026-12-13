@@ -1,5 +1,6 @@
 #include "KingSystem/ActorSystem/aiRootAi.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actAiClassDef.h"
@@ -313,6 +314,123 @@ bool RootAi::createAiClass(InstParamPack::Buffer* params, sead::Heap* heap) {
         return false;
 
     return initChildren_(2, sDefaultAiNames, indices, heap);
+}
+
+// NON_MATCHING: only codegen differences: the compiler uses a different stack frame layout (the
+// temporary Entry object is placed 8 bytes higher) and a different register assignment for the two
+// string literals; the logic is identical.
+bool loadActorParamsIntoClassDef(Actor*, AIDef* map_unit_def, AIDef* ai_tree_def, s32* count,
+                                 u32* i, InstParamPack::Buffer* params) {
+    if (!params)
+        return true;
+
+    if (params->getNumParams() < 1)
+        return true;
+
+    s32 position = 0;
+    bool is_tree = false;
+    for (s32 n = 0; n < params->getNumParams(); ++n) {
+        InstParamPack::Entry entry;
+        if (!params->pop(&position, &entry))
+            return false;
+
+        if (entry.key[0] == '@') {
+            if (sead::SafeString("@MA") == entry.key) {
+                *count = entry.data.i;
+                continue;
+            }
+            if (sead::SafeString("@I") == entry.key) {
+                *i = entry.data.i;
+            }
+            continue;
+        }
+
+        if (ActorCreator::isAITreeParam(entry)) {
+            is_tree = true;
+            continue;
+        }
+
+        AIDef* def = is_tree ? ai_tree_def : map_unit_def;
+        const s32 idx = def->num_params;
+        def->param_names[idx] = entry.key;
+        switch (entry.type) {
+        case InstParamPack::EntryType::Int:
+            def->param_types[idx] = AIDefParamType::Int;
+            def->param_values[idx].i = entry.data.i;
+            break;
+        case InstParamPack::EntryType::UInt:
+            def->param_types[idx] = AIDefParamType::UInt;
+            def->param_values[idx].u = entry.data.type1;
+            break;
+        case InstParamPack::EntryType::Float:
+            def->param_types[idx] = AIDefParamType::Float;
+            def->param_values[idx].f = entry.data.f;
+            break;
+        case InstParamPack::EntryType::Bool:
+            def->param_types[idx] = AIDefParamType::Bool;
+            def->param_values[idx].b = entry.data.b;
+            break;
+        case InstParamPack::EntryType::Vec3:
+            def->param_types[idx] = AIDefParamType::Vec3;
+            def->param_values[idx].vec3 = entry.data.vec3;
+            break;
+        case InstParamPack::EntryType::String:
+            def->param_types[idx] = AIDefParamType::String;
+            def->param_values[idx].str = entry.data.str;
+            break;
+        default:
+            return false;
+        }
+        is_tree = false;
+        ++def->num_params;
+    }
+
+    return true;
+}
+
+// NON_MATCHING: only codegen differences: the compiler uses a different stack frame layout (the
+// temporary Entry object is placed 8 bytes higher); the logic and the jump table are identical.
+s32 getExtraHeapSizeForParams(InstParamPack::Buffer* params) {
+    s32 size = 0;
+    if (!params)
+        return 0;
+
+    if (params->getNumParams() < 1)
+        return 0;
+
+    s32 position = 0;
+    for (s32 n = 0; n < params->getNumParams(); ++n) {
+        InstParamPack::Entry entry;
+        if (!params->pop(&position, &entry))
+            return size;
+
+        if (entry.key[0] != '@' && !ActorCreator::isAITreeParam(entry)) {
+            switch (entry.type) {
+            case InstParamPack::EntryType::Int:
+                size += 0x2c;
+                break;
+            case InstParamPack::EntryType::UInt:
+                size += 0x2c;
+                break;
+            case InstParamPack::EntryType::Float:
+                size += 0x2c;
+                break;
+            case InstParamPack::EntryType::Bool:
+                size += 0x2c;
+                break;
+            case InstParamPack::EntryType::Vec3:
+                size += 0x34;
+                break;
+            case InstParamPack::EntryType::String:
+                size += 0x90;
+                break;
+            default:
+                break;
+            }
+        }
+    }
+
+    return size;
 }
 
 }  // namespace ksys::act::ai

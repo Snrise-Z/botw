@@ -9,11 +9,15 @@ target_sources(uking PRIVATE
     NavMesh/physHavokAI.cpp
     NavMesh/physHavokAI.h
     NavMesh/physHavokAINavMeshChangeTracker.h
+    NavMesh/physNavMeshBody.h
+    NavMesh/physNavMeshBodyRigidBody.h
     NavMesh/physNavMeshCharacter.h
     NavMesh/physNavMeshEdge.h
     NavMesh/physNavMeshLoadMgr.h
     NavMesh/physNavMeshQueryRequestPool.cpp
     NavMesh/physNavMeshQueryRequestPool.h
+    NavMesh/physNavMeshSystem.cpp
+    NavMesh/physNavMeshSystem.h
     NavMesh/physNavMeshSystemThread.h
     Ragdoll/physRagdollConfig.cpp
     Ragdoll/physRagdollConfig.h
@@ -33,6 +37,7 @@ target_sources(uking PRIVATE
     Ragdoll/physRagdollRigidBody.h
     Rig/physBoneAccessor.cpp
     Rig/physBoneAccessor.h
+    Rig/physFootIk.h
     Rig/physModelBoneAccessor.cpp
     Rig/physModelBoneAccessor.h
     Rig/physSkeletonMapper.cpp

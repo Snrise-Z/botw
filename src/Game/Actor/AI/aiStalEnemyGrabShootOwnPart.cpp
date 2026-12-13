@@ -80,10 +80,7 @@ void StalEnemyGrabShootOwnPart::calc_() {
     }
 
     if (isCurrentChild("投げる")) {  // "Throw"
-        child->getDynamicParamImpl<sead::Vector3f>(
-            mTargetPos_d, "TargetPos",
-            &ksys::act::ai::ParamPack::setAITreeVariable<sead::Vector3f,
-                                                         ksys::AIDefParamType::Vec3>);
+        child->setDynamicParam(*mTargetPos_d, "TargetPos");
     }
 }
 
