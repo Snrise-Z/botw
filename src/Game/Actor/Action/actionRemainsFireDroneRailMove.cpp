@@ -94,8 +94,8 @@ void RemainsFireDroneRailMove::loadParams_() {
     getAITreeVariable(&mTargetSpeed_a, "TargetSpeed");
 }
 
-// NON_MATCHING: identical logic; codegen differs only in register allocation, stack slot
-// assignment and instruction scheduling.
+// NON_MATCHING: semantically identical; only register allocation, stack frame layout and
+// instruction scheduling differ.
 void RemainsFireDroneRailMove::calc_() {
     ksys::phys::RigidBody* body = mActor->getMainBody();
     if (!body) {
@@ -201,12 +201,12 @@ void RemainsFireDroneRailMove::calc_() {
 
     const f32 axisAngular =
         axis.dot(desiredAngularVel) +
-        (axis.dot(desiredLinearVel) - axis.dot(desiredAngularVel)) * sParams.angularBlendRateX;
+        (axis.dot(curAngularVel) - axis.dot(desiredAngularVel)) * sParams.angularBlendRateX;
     const f32 rightAngular =
         right.dot(desiredAngularVel) +
-        (right.dot(desiredLinearVel) - right.dot(desiredAngularVel)) * sParams.angularBlendRateY;
+        (right.dot(curAngularVel) - right.dot(desiredAngularVel)) * sParams.angularBlendRateY;
     const f32 crossAngular = axisCross.dot(desiredAngularVel) +
-                             (axisCross.dot(desiredLinearVel) - axisCross.dot(desiredAngularVel)) *
+                             (axisCross.dot(curAngularVel) - axisCross.dot(desiredAngularVel)) *
                                  sParams.angularBlendRateZ;
     body->setAngularVelocity(axis * axisAngular + right * rightAngular + axisCross * crossAngular);
 }
