@@ -4,8 +4,6 @@ namespace uking::action {
 
 LinearFlyAttackBase::LinearFlyAttackBase(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
-LinearFlyAttackBase::~LinearFlyAttackBase() = default;
-
 bool LinearFlyAttackBase::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }

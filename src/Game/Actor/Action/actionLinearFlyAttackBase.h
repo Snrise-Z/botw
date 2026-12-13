@@ -8,7 +8,7 @@ class LinearFlyAttackBase : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(LinearFlyAttackBase, ksys::act::ai::Action)
 public:
     explicit LinearFlyAttackBase(const InitArg& arg);
-    ~LinearFlyAttackBase() override;
+    ~LinearFlyAttackBase() override = default;
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
@@ -30,6 +30,9 @@ protected:
     const float* mThroughDist_s{};
     // dynamic_param at offset 0x48
     sead::Vector3f* mTargetPos_d{};
+    // 0x50: runtime state used by the base class (not modelled yet)
+    u8 _50[0x88];
 };
+KSYS_CHECK_SIZE_NX150(LinearFlyAttackBase, 0xd8);
 
 }  // namespace uking::action
