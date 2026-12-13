@@ -16,8 +16,8 @@ public:
     bool oneShot_() override;
     void loadParams_() override;
 
-    sead::SafeString* getFlagName();
-    void makeGetFlagName();
+    sead::SafeString* getFlagName() override;
+    void makeGetFlagName() override;
 
 protected:
     // dynamic_param at offset 0x20
