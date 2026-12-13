@@ -14,8 +14,8 @@ CheckActorAction13::~CheckActorAction13() = default;
 
 // NON_MATCHING: codegen only — the compiler keeps the cast NPC pointer, the temporaries for the
 // SafeString arguments and the fixed string buffer in a different set of callee-saved registers and
-// schedules a few independent stores and address computations differently, so the instruction order
-// differs; the logic, calls, constants and control flow are identical.
+// materialises a few of their addresses differently, so several independent computations are
+// ordered differently; the logic, calls, constants and control flow are identical.
 int CheckActorAction13::doQuery() {
     auto* npc = sead::DynamicCast<act::NPC>(mActor);
     if (!npc)
@@ -45,15 +45,16 @@ int CheckActorAction13::doQuery() {
 
     if (action_path.findIndex("Meeting") != -1) {
         if (auto* schedule = npc->getSchedule()) {
-            if (schedule->mTimelineName != "Meeting")
+            if (schedule->mTimelineName != "Meeting") {
                 action_path.replaceString("Meeting", schedule->mTimelineName);
+
+                if (action_path.findIndex("/到着") != -1)
+                    action_path.replaceString("到着", "移動");
+                else if (action_path.findIndex("/振り返る") != -1)
+                    action_path.replaceString("振り返る", "移動");
+            }
         }
     }
-
-    if (action_path.findIndex("/到着") != -1)
-        action_path.replaceString("到着", "移動");
-    else if (action_path.findIndex("/振り返る") != -1)
-        action_path.replaceString("振り返る", "移動");
 
     auto* schedule = npc->getSchedule();
     const bool has_current_node = schedule && !schedule->mCurrentNodeName.isEmpty();
