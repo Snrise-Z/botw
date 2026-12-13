@@ -15,11 +15,14 @@ public:
     enum class Flag {
         _4000 = 0x4000,
         _10000 = 0x10000,
-        _20000 = 0x20000,
-        _40000 = 0x40000,
+        /// Enables enqueuing the frame calculation jobs (CalcFrameJob1/2).
+        EnableFrameCalcJobs = 0x20000,
+        /// Enables enqueuing the actor physics jobs.
+        EnableActorPhysicsJobs = 0x40000,
         _10000000 = 0x10000000,
         _20000000 = 0x20000000,
-        _40000000 = 0x40000000,
+        /// Runs CalcQuestAndEventAndActorDeleteOrPreload / CalcWorldMgr in the frame calc jobs.
+        EnableQuestAndWorldCalc = 0x40000000,
     };
 
     struct HashUnused {
