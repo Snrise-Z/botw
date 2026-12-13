@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionSendTargetActorMessageBase.h"
 
+#include "Game/Actor/actMessageSender.h"
+#include "KingSystem/Utils/Thread/Message.h"
+
 namespace uking::action {
 
 SendTargetActorMessageBase::SendTargetActorMessageBase(const InitArg& arg) : SendMessage(arg) {}
@@ -25,6 +28,21 @@ void SendTargetActorMessageBase::loadParams_() {
 
 void SendTargetActorMessageBase::calc_() {
     SendMessage::calc_();
+}
+
+void SendTargetActorMessageBase::doSendMessage() {
+    auto* sender = getMessageSender();
+    if (!sender)
+        return;
+
+    prepareMessageUserData();
+    sender->sendMessageToProcLink(mTargetActor_d, true);
+}
+
+void SendTargetActorMessageBase::prepareMessageUserData() {}
+
+uking::act::MessageSender* SendTargetActorMessageBase::getMessageSender() {
+    return nullptr;
 }
 
 }  // namespace uking::action
