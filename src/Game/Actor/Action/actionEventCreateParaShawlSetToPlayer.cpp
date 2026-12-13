@@ -84,7 +84,7 @@ void EventCreateParaShawlSetToPlayer::calc_() {
         if (accessor.hasProc()) {
             auto* created = mHandle.releaseAndWakeProc();
             if (sead::IsDerivedFrom<ksys::act::Actor>(created)) {
-                created->sleep(ksys::act::BaseProc::SleepWakeReason::_0);
+                created->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
                 setFinished();
                 return;
             }
