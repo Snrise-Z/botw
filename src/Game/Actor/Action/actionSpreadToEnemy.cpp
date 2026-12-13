@@ -2,8 +2,11 @@
 
 namespace uking::action {
 
-SpreadToEnemy::SpreadToEnemy(const InitArg& arg) : OnetimeStopASPlay(arg) {}
+SpreadToEnemy::SpreadToEnemy(const InitArg& arg) : OnetimeStopASPlay(arg), mSender(*getActor()) {}
 
+// NON_MATCHING: this destructor inherits the MessageSenderEnemyNotice codegen difference (see that
+// header): the compiler recomputes the second payload-link address instead of keeping it in a
+// callee-saved register, so a few instructions differ. Codegen only.
 SpreadToEnemy::~SpreadToEnemy() = default;
 
 bool SpreadToEnemy::init_(sead::Heap* heap) {
