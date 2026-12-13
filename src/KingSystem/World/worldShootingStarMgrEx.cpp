@@ -87,7 +87,7 @@ void calcShootingStarDLC(ShootingStar* star) {
         query.enableLayer(phys::ContactLayer::EntityGroundSmooth);
         query.enableLayer(phys::ContactLayer::EntityHitOnlyGround);
         query.setStartAndEnd(start, star->mTranslate);
-        query.setNormalCheckingMode(phys::RayCast::NormalCheckingMode::_0);
+        query.setNormalCheckingMode(phys::RayCast::NormalCheckingMode::FrontFace);
 
         if (query.worldRayCast(phys::ContactLayerType::Entity)) {
             sead::Vector3f hit_pos;

@@ -12,8 +12,8 @@ EnemyNoticeSound::EnemyNoticeSound(const InitArg& arg) : ksys::act::ai::Ai(arg) 
 EnemyNoticeSound::~EnemyNoticeSound() = default;
 
 void EnemyNoticeSound::enter_(ksys::act::ai::InlineParamPack* params) {
-    getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_1000000);
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_2000000);
+    getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsAlert);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAware);
     mTimer = 30.0f;
     changeToNotice();
 }
@@ -22,8 +22,8 @@ void EnemyNoticeSound::calc_() {
     if (!isCurrentChild("気づき")) {
         ksys::Timer::update(&mTimer, -1.0f);
         if (mTimer < 0.0f) {
-            getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_2000000);
-            getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+            getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAware);
+            getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
         }
     }
 

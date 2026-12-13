@@ -142,10 +142,10 @@ void RootTask::calc() {
         params.root_task = this;
         params.root_task_param = &mRootTaskParam;
         params.screen_factory = new (mKingSystemHeap) ui::ScreenFactory();
-        params._30 = 1;
+        params.screen_factory_flags = 1;
         params.app_def_path = "AIDef_Game.product.byml";
         params.system_pause_mgr = &mSystemPauseMgr;
-        params._50 = 0;
+        params.resource_heap_flags = 0;
         ksys::preInitializeApp(params);
 
         mState = static_cast<u8>(State::WaitForPreInitialize);
@@ -167,10 +167,10 @@ void RootTask::calc() {
         params.root_task = this;
         params.root_task_param = &mRootTaskParam;
         params.screen_factory = new (mKingSystemHeap) ui::ScreenFactory();
-        params._30 = 1;
+        params.screen_factory_flags = 1;
         params.app_def_path = "AIDef_Game.product.byml";
         params.system_pause_mgr = &mSystemPauseMgr;
-        params._50 = 0;
+        params.resource_heap_flags = 0;
         ksys::InitializeApp(params);
 
         mKingSystemHeap->adjust();
@@ -178,16 +178,16 @@ void RootTask::calc() {
         if (ksys::act::Attention::instance())
             ksys::act::Attention::instance()->setSomeFn(&uking::act::checkActorHasTagCanGetPouchCb);
 
-        mState = static_cast<u8>(State::_5);
+        mState = static_cast<u8>(State::PostInitialize);
         break;
     }
 
-    case State::_5: {
-        mState = static_cast<u8>(State::_6);
+    case State::PostInitialize: {
+        mState = static_cast<u8>(State::PreSetup);
         break;
     }
 
-    case State::_6: {
+    case State::PreSetup: {
         mState = static_cast<u8>(State::Setup);
         break;
     }
@@ -239,7 +239,7 @@ void RootTask::calc() {
             arg.parent = this;
             arg.parameter = &mCameraMgrTaskParam;
             setHeapPolicies(arg, mVolanteHeap);
-            mCameraMgrTaskParam._8 = 3;
+            mCameraMgrTaskParam.mCameraCount = 3;
 
             sead::TaskBase::CreateArg arg_ = arg;
             arg_.instance_cb = ksys::vlt::CameraMgrTask::setInstance_;
