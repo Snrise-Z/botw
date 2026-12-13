@@ -2,9 +2,7 @@
 
 namespace uking::action {
 
-Attack::Attack(const InitArg& arg) : StoppingAttackBase(arg) {}
-
-Attack::~Attack() = default;
+Attack::Attack(const InitArg& arg) : StoppingAttackBase(arg), mAttackASController(this) {}
 
 void Attack::enter_(ksys::act::ai::InlineParamPack* params) {
     StoppingAttackBase::enter_(params);
@@ -21,6 +19,18 @@ void Attack::loadParams_() {
 
 void Attack::calc_() {
     StoppingAttackBase::calc_();
+}
+
+void Attack::playAttackAS() {
+    playAS(mASName_s.cstr(), false, 0, 0, -1.0f);
+}
+
+bool Attack::isAttackASFinished() {
+    return isFinishedAS(0, 0);
+}
+
+u32 Attack::getAttackType() {
+    return 1;
 }
 
 }  // namespace uking::action

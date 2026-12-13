@@ -1,13 +1,18 @@
 #pragma once
 
+#include <basis/seadTypes.h>
 #include <heap/seadDisposer.h>
 #include <prim/seadEnum.h>
+#include <prim/seadSafeString.h>
 
 namespace sead {
 class Controller;
 }
 
 namespace ksys::act {
+
+class ActorLinkConstDataAccess;
+class AttClient;
 
 enum class AttType {
     Action = 0,
@@ -89,6 +94,9 @@ private:
 public:
     void setSomeFn(bool (*fn)(void*));
     void setController(sead::Controller* controller);
+
+    /// Acquires the actor the attention system currently points at.
+    bool getAttentionTargetActor(ActorLinkConstDataAccess* accessor);
 
     SEAD_SINGLETON_DISPOSER(Attention)
 };

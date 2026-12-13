@@ -11,6 +11,11 @@ class IPlayer;
 namespace ksys::act {
 
 class ActorLinkConstDataAccess;
+class BaseProcCreateTask;
+
+/// Returns whether the scene should be frozen while the actor create task is running, and
+/// writes the distance at which the actor should be loaded to the task.
+bool needToFreezeSceneForActorCreate(BaseProcCreateTask* task, sead::Vector3f* pos);
 
 // TODO: incomplete
 class ActorSystem {

@@ -18,6 +18,12 @@ public:
     MagneMgr();
     ~MagneMgr();
 
+    /// Whether a Magnesis target is currently in range.
+    bool isMagneTargetInRange() const;
+
+    /// Whether Magnesis is currently holding an object.
+    bool isMagneGrabbingTarget() const { return mIsGrabbingTarget; }
+
     class GrabState {
     public:
         GrabState();
@@ -84,7 +90,14 @@ private:
     /* 0x150 */ GrabState mGrabState;
     /* 0x318 */ u64 _318 = 0;
     /* 0x320 */ u64 _320 = 0;
-    /* 0x328 */ u64 _328 = 0;
+    /* 0x328 */ u8 mIsMagneForceActive = 0;    // 0x328
+    /* 0x329 */ u8 mIsTargetInRange = 0;       // 0x329
+    /* 0x32a */ u8 mHasNewTargetMaybe = 0;     // 0x32a
+    /* 0x32b */ u8 _32b = 0;                   // 0x32b
+    /* 0x32c */ u8 mTargetIsGrabbedMaybe = 0;  // 0x32c
+    /* 0x32d */ u8 mIsGrabbingTarget = 0;      // 0x32d
+    /* 0x32e */ u8 mConnectEffectActive = 0;   // 0x32e
+    /* 0x32f */ u8 _32f = 0;                   // 0x32f
     /* 0x330 */ u16 _330 = 0;
     /* 0x332 */ u8 _332[0x6];
 };

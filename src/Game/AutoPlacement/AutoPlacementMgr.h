@@ -46,6 +46,12 @@ public:
     bool auto11(const sead::Vector3f& pos);
     bool isNonAutoPlacement(const sead::Vector3f& pos, bool check_one_hit_obliterator);
 
+    /// Returns whether @a pos is inside one of the areas that auto placement must avoid.
+    bool isPosInNonAutoPlacementArea(const sead::Vector3f& pos, bool check_one_hit_obliterator);
+
+    /// Returns the depth of the water at @a pos.
+    f32 queryWaterDepth(const sead::Vector3f& pos);
+
     /// An actor that is held back by the manager so it is not unloaded while it is being placed.
     class HeldActor {
     public:
