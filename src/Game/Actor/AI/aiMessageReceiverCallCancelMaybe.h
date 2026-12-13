@@ -10,7 +10,8 @@ class Message;
 
 namespace uking::ai {
 
-/// Receives the "call cancel" message. The payload is the proc link of the actor that sent it.
+/// Receives the "call cancel" message (0x08000008). The payload is the proc link of the actor
+/// that sent it.
 class MessageReceiverCallCancelMaybe : public uking::act::MessageReceiverLink {
 public:
     int receive(const ksys::Message& message) override;

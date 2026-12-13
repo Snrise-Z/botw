@@ -52,10 +52,7 @@ public:
 KSYS_CHECK_SIZE_NX150(ClearCachesTaskData, 0x20);
 }  // namespace
 
-// Not decompiled yet. The original uses an unmangled (C linkage) symbol, so keep the declaration
-// extern "C" to avoid inventing a mangled name.
-extern "C" bool stringPathManipulationStuff(sead::BufferedSafeString& out,
-                                            const sead::StringBuilder& path);
+// Not decompiled yet; the helper is declared in resSystem.h.
 
 void ResourceMgrTask::setInstance(ResourceMgrTask* task) {
     if (!sInstance) {
@@ -120,11 +117,6 @@ ResourceMgrTask::~ResourceMgrTask() {
     mResSystemHeap->destroy();
 }
 
-// sead::TaskBase::adjustHeapAll() is missing from the sead headers in this repository. It is
-// declared here under its mangled name (C linkage, so the name is not mangled again) and is called
-// with the task as its implicit first argument.
-extern "C" void _ZN4sead8TaskBase13adjustHeapAllEv(sead::TaskBase* self);
-
 // NON_MATCHING: the register allocation and the instruction scheduling differ throughout (many
 // values are held in different registers and the arena and heap setup is interleaved differently),
 // and two calls differ: the resource extension lists are sorted with sead::PtrArrayImpl::sort while
@@ -137,7 +129,7 @@ void ResourceMgrTask::prepare() {
     auto* param = sead::DynamicCast<frm::RootTaskParam>(mParameter);
     if (!param) {
         stubbedLogFunction();
-        _ZN4sead8TaskBase13adjustHeapAllEv(this);
+        adjustHeapAll();
         return;
     }
 
@@ -446,6 +438,46 @@ void ResourceMgrTask::clearAllCaches(OverlayArena* arena) {
     mResourceMemoryTaskMgr->submitRequest(task_mgr_request);
 }
 
+void ResourceMgrTask::requestClearAllCaches() {
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_5));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_4));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_3));
+
+    MemoryTaskRequest req;
+    req.mLaneId = u8(LaneId::_9);
+    req.mHasHandle = true;
+    req.mSynchronous = true;
+    req.mThread = mResourceMemoryThread;
+    req.mDelegate = &mClearAllCachesFn;
+    req.mName = "ClearAllCaches";
+    req.mData_8 = false;
+    req.mData_c = -1;
+
+    TaskMgrRequest task_mgr_request;
+    task_mgr_request.request = &req;
+    mResourceMemoryTaskMgr->submitRequest(task_mgr_request);
+}
+
+void ResourceMgrTask::requestClearAllCachesForSync() {
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_5));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_4));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::_3));
+
+    MemoryTaskRequest req;
+    req.mLaneId = u8(LaneId::_9);
+    req.mHasHandle = true;
+    req.mSynchronous = false;
+    req.mThread = mResourceMemoryThread;
+    req.mDelegate = &mClearAllCachesFn;
+    req.mName = "ClearAllCaches";
+    req.mData_8 = false;
+    req.mData_c = -1;
+
+    TaskMgrRequest task_mgr_request;
+    task_mgr_request.request = &req;
+    mResourceMemoryTaskMgr->submitRequest(task_mgr_request);
+}
+
 bool ResourceMgrTask::isDefragDone() const {
     return mTask2->getStatus() == Task::Status::PostFinishCallback;
 }
@@ -735,7 +767,7 @@ ResourceMgrTask::getFactoryForExtensionAndFallBackToResBase(const sead::SafeStri
     sead::FixedSafeString<256> filename;
     sead::FixedStringBuilder<256> builder;
     builder.copy(path.cstr());
-    const bool has_extension = stringPathManipulationStuff(filename, builder);
+    const bool has_extension = getResourceExtension(filename, builder);
     filename.findIndex(" ");
     if (!has_extension) {
         stubbedLogFunction();
@@ -905,6 +937,296 @@ Handle::Status ResourceMgrTask::requestLoad(Handle* handle, const sead::SafeStri
         stubbedLogFunction();
 
     return Handle::Status::_7;
+}
+
+void ResourceMgrTask::requestUnload(Handle* handle) {
+    ResourceUnit* unit = handle->getUnit();
+    if (!unit)
+        return;
+
+    unit->detachFromHandle_(handle);
+
+    ControlTaskRequest req;
+    req.mLaneId = u8(LaneId::_3);
+    req.mHasHandle = false;
+    req.mSynchronous = false;
+    req.mThread = mResourceControlThread;
+    req.mDelegate = &mUnitUnloadForSyncFn.fn;
+    req.mPostRunCallback = &mUnitUnloadForSyncFn.cb;
+    req.mUserData = unit;
+    req.mName = "Unload";
+
+    TaskMgrRequest mgr_request;
+    mgr_request.request = &req;
+    mResourceControlTaskMgr->submitRequest(mgr_request);
+}
+
+void ResourceMgrTask::requestUnloadForSync(Handle* handle) {
+    ResourceUnit* unit = handle->getUnit();
+    if (!unit)
+        return;
+
+    if (!isFlag4Set()) {
+        sead::FormatFixedSafeString<256> message(
+            "\u2193\u2193\u2193\n\u30d5\u30a1\u30a4\u30eb\u540d : %s\n\u2191\u2191\u2191\n",
+            unit->getPath().cstr());
+    }
+
+    unit->detachFromHandle_(handle);
+
+    ControlTaskRequest req;
+    req.mLaneId = u8(LaneId::_3);
+    req.mHasHandle = true;
+    req.mSynchronous = true;
+    req.mThread = mResourceControlThread;
+    req.mDelegate = &mUnitUnloadForSyncFn.fn;
+    req.mPostRunCallback = &mUnitUnloadForSyncFn.cb;
+    req.mUserData = unit;
+    req.mName = "Unload(ForSync)";
+
+    TaskMgrRequest mgr_request;
+    mgr_request.request = &req;
+    mResourceControlTaskMgr->submitRequest(mgr_request);
+}
+
+// NON_MATCHING: codegen only. The search over mThreadIds is emitted as an index loop rather than a
+// decrementing pointer loop and a few values live in different registers, but every call, the
+// control flow and the returned status are identical.
+Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::SafeString& path,
+                                                   const ILoadRequest& request) {
+    if (res::returnFalse())
+        stubbedLogFunction();
+
+    LoadRequest load_req;
+    setSomePropertiesOnArgForLoad(&load_req, path, request);
+    load_req._8 = true;
+
+    // A synchronous load issued from one of the threads the root task reserved for its
+    // initializers is only allowed while those threads are idle.
+    bool is_initializer_thread = false;
+    {
+        const s32 id = sead::ThreadMgr::instance()->getCurrentThread()->getId();
+        for (s32 i = 0; i < mThreadIds.size(); ++i) {
+            if (*mThreadIds[i] == id) {
+                if (mResourceLoadingThread->isPaused() || mMovableMemoryThread->isPaused()) {
+                    handle->setStatusForResourceMgr_(Handle::Status::_8);
+                    handle->parseResource(static_cast<Context*>(load_req._68));
+                    return Handle::Status::_8;
+                }
+
+                is_initializer_thread = true;
+                break;
+            }
+        }
+    }
+
+    if (load_req.mPackHandle) {
+        sead::SafeString new_path;
+        sead::FixedStringBuilder<0x81> builder;
+        if (load_req.mLoadCompressed) {
+            builder.copy(load_req.mPath.cstr());
+            addSExtensionPrefix(builder);
+            new_path = builder;
+        } else {
+            new_path = load_req.mPath;
+        }
+
+        auto* pack_res =
+            static_cast<sead::ArchiveRes*>(load_req.mPackHandle->getResourceUnchecked());
+        if (!pack_res->getFile(new_path) && !pack_res->getFile(load_req.mPath)) {
+            if (!load_req.mCanFallBackToNonArchiveLoad) {
+                handle->setStatusForResourceMgr_(Handle::Status::_1);
+                handle->parseResource(static_cast<Context*>(load_req._68));
+                return Handle::Status::_1;
+            }
+
+            stubbedLogFunction();
+            if (mPackHandle) {
+                stubbedLogFunction();
+                sead::FormatFixedSafeString<256> message(
+                    "\u2193\u2193\u2193\n\u30d5\u30a1\u30a4\u30eb\u540d : %s\n\u2191\u2191\u2191\n",
+                    load_req.mPath.cstr());
+            }
+            load_req.mPackHandle = nullptr;
+        }
+    }
+
+    const u32 lane_id = is_initializer_thread ? 2 : load_req.mLaneId;
+
+    const bool is_simple = sead::DynamicCast<const SimpleLoadRequest>(&request) != nullptr;
+    ResourceUnit* pack_unit = nullptr;
+    if (const auto* packed = sead::DynamicCast<const SimplePackedLoadRequest>(&request))
+        pack_unit = packed->mPack->getUnit();
+
+    {
+        ControlTaskRequest req;
+        req.mHasHandle = true;
+        req.mSynchronous = true;
+        req.mLaneId = lane_id;
+        req.mThread = mResourceControlThread;
+        req.mDelegate = &mLoadFn;
+        req.mRemoveCallback = &mLoadTaskRemoveCb;
+        req.mPostRunCallback = &mLoadCb;
+        req.mName = "Load(ForSync)";
+        req.mHasResLoadReq = is_simple;
+        req.mPackResUnit = pack_unit;
+        req.mResHandle = handle;
+        req.mResPath = load_req.mPath;
+        req.mResLoadReq = load_req;
+        req.mResLoadReq.mLaneId = lane_id;
+
+        TaskMgrRequest mgr_request;
+        mgr_request.task =
+            sead::ThreadMgr::instance()->getCurrentThread() == mResourceControlThread ?
+                mControlTask :
+                nullptr;
+        mgr_request.request = &req;
+        mgr_request.handle = &handle->getTaskHandle();
+        mResourceControlTaskMgr->submitRequest(mgr_request);
+    }
+
+    // The original stores the empty strings returned here into fixed strings even though the
+    // results are not used afterwards.
+    sead::FixedSafeString<32> empty_string = handle->makeEmptyString();
+    handle->waitForReady();
+    sead::FixedSafeString<32> empty_string2 = handle->makeEmptyString();
+    if (!handle->parseResource(static_cast<Context*>(load_req._68))) {
+        if (handle->getStatus() == Handle::Status::_5 ||
+            handle->getStatus() == Handle::Status::_6) {
+            stubbedLogFunction();
+            handle->requestUnload();
+            handle->setStatusForResourceMgr_(Handle::Status::_8);
+        } else {
+            // The original reads the status once more here even though the result is unused.
+            handle->getStatus();
+        }
+    }
+
+    if (mFlags.isOn(Flag::_400)) {
+        const auto& load_arg = handle->getUnit()->getLoadArg();
+        if (is_initializer_thread && handle->getStatus() == Handle::Status::_4 &&
+            load_arg.device == mSeadMainFileDevice && !isFlag4Set()) {
+            if (load_req.mPath.findIndex(".bactorpack") == -1) {
+                sead::FormatFixedSafeString<256> message(
+                    "\n\u2193\u2193\u2193\n\u8981\u6c42\u5b9f\u884c\u8005 : "
+                    "%s\n\u30d5\u30a1\u30a4\u30eb\u540d : %s\n\u2191\u2191\u2191\n",
+                    load_req.mRequester.cstr(), load_req.mPath.cstr());
+            }
+        }
+    }
+
+    return handle->getStatus();
+}
+
+// NON_MATCHING: codegen only. The extension lookup is emitted with a branch rather than a
+// conditional select, the early-exit paths duplicate the epilogue, and ResourceUnit::prepareLoad()
+// is called without the extra argument register set-up; the unlock guards compare the exact
+// archive device, and every call, the control flow and the returned resource are identical.
+sead::DirectResource* ResourceMgrTask::load(const DirectLoadArg& arg) {
+    if (res::returnFalse())
+        stubbedLogFunction();
+
+    LoadRequest load_req;
+    setSomePropertiesOnArgForLoad(&load_req, load_req.mPath, arg.req);
+
+    // The shared archive file device is locked while a packed file is resolved; the request's
+    // device field doubles as the marker for whether that lock is currently held.
+    if (load_req.mPackHandle && !load_req.mAocFileDevice) {
+        stubbedLogFunction();
+        load_req.mAocFileDevice = &mArchiveFileDev3;
+        mCritSection2.lock();
+    }
+
+    if (load_req.mPackHandle) {
+        sead::SafeString new_path;
+        sead::FixedStringBuilder<0x81> builder;
+        if (load_req.mLoadCompressed) {
+            builder.copy(load_req.mPath.cstr());
+            addSExtensionPrefix(builder);
+            new_path = builder;
+        } else {
+            new_path = load_req.mPath;
+        }
+
+        auto* pack_res =
+            static_cast<sead::ArchiveRes*>(load_req.mPackHandle->getResourceUnchecked());
+        if (!pack_res->getFile(new_path) && !pack_res->getFile(load_req.mPath)) {
+            if (!load_req.mCanFallBackToNonArchiveLoad) {
+                if (load_req.mAocFileDevice == &mArchiveFileDev3)
+                    mCritSection2.unlock();
+                stubbedLogFunction();
+                return nullptr;
+            }
+
+            stubbedLogFunction();
+            if (mPackHandle) {
+                stubbedLogFunction();
+                sead::FormatFixedSafeString<256> message(
+                    "\u2193\u2193\u2193\n\u30d5\u30a1\u30a4\u30eb\u540d : %s\n\u2191\u2191\u2191\n",
+                    load_req.mPath.cstr());
+            }
+            if (load_req.mAocFileDevice == &mArchiveFileDev3)
+                mCritSection2.unlock();
+            load_req.mPackHandle = nullptr;
+            load_req.mAocFileDevice = nullptr;
+        }
+    }
+
+    sead::FixedSafeString<0x87> new_path;
+
+    const s32 dot = load_req.mPath.rfindIndex(".");
+    if (dot == -1) {
+        if (load_req.mAocFileDevice == &mArchiveFileDev3)
+            mCritSection2.unlock();
+        return nullptr;
+    }
+
+    const sead::SafeString extension = load_req.mPath.getPart(dot + 1);
+
+    bool dropped_s = false;
+    if (load_req.mLoadCompressed)
+        dropped_s = dropSFromExtensionIfNeeded(load_req.mPath, new_path, dot, extension);
+
+    sead::SafeString path = load_req.mPath;
+    if (!new_path.isEmpty())
+        path = new_path;
+
+    ResourceUnit::InitArg init_arg;
+    init_arg.set_flag_4 = dropped_s;
+    init_arg.load_req_field_26 = load_req._26;
+    init_arg.load_req_field_28 = load_req._28;
+    init_arg.heap = arg.heap;
+    init_arg.load_req = &load_req;
+    init_arg.alloc_size = load_req.mBufferSize;
+    init_arg.path = path;
+    ResourceUnit unit(init_arg);
+
+    bool ok = unit.readFilePathAndMakeHeapAndPrepareLoadIfArchive(nullptr);
+    if (ok && unit.isTask1ActiveOrStatus7())
+        ok = unit.prepareLoad();
+
+    if (!ok) {
+        if (load_req.mAocFileDevice == &mArchiveFileDev3)
+            mCritSection2.unlock();
+        stubbedLogFunction();
+        return nullptr;
+    }
+
+    if (!unit.waitForResourceAndParse(static_cast<Context*>(load_req._68))) {
+        sead::ResourceMgr::instance()->unload(unit.mResource);
+        if (load_req.mAocFileDevice == &mArchiveFileDev3)
+            mCritSection2.unlock();
+        stubbedLogFunction();
+        return nullptr;
+    }
+
+    if (load_req.mAocFileDevice == &mArchiveFileDev3)
+        mCritSection2.unlock();
+
+    if (res::returnFalse())
+        stubbedLogFunction();
+
+    return unit.mResource;
 }
 
 // NON_MATCHING: codegen only. The backward scan for the extension and the equivalent conditional
@@ -1273,6 +1595,19 @@ void ResourceMgrTask::setPack(Handle* pack) {
     res::stubbedLogFunction();
 }
 
+void ResourceMgrTask::repairAllHandlesForSync() {
+    if (mTexHandleMgr)
+        mTexHandleMgr->repairAllHandlesForSync();
+}
+
+bool ResourceMgrTask::isTexHandleMgrFlag2Set() const {
+    return mTexHandleMgr->isFlag2Set();
+}
+
+void ResourceMgrTask::registerTexUnit(TextureHandleMgr::Unit* unit) {
+    mTexUnits.pushBack(unit);
+}
+
 namespace {
 /// Whether the compacted heaps should be rebuilt after a successful compaction step.
 /// Marked volatile because the function that sets it has not been decompiled yet, so no writer is
@@ -1554,7 +1889,7 @@ void ResourceMgrTask::jamThreadMessageQueuesAndWait2() {
     auto* param = sead::DynamicCast<frm::RootTaskParam>(mParameter);
     if (!param) {
         stubbedLogFunction();
-        _ZN4sead8TaskBase13adjustHeapAllEv(this);
+        adjustHeapAll();
         return;
     }
 
