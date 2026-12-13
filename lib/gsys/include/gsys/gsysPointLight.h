@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadOffsetList.h>
 #include <environment/aglEnvObj.h>
 #include <gfx/seadColor.h>
 #include <math/seadMatrix.h>
@@ -102,6 +103,9 @@ public:
     static const agl::env::TypeInfo* sTypeInfo;
 
     using Light = PointLight;
+
+    u8 _00[0x260];                                         // 0x000
+    sead::OffsetList<LightRigObj<PointLight>> mInstances;  // 0x260
 };
 
 }  // namespace gsys
