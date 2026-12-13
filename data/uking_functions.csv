@@ -80153,7 +80153,7 @@ Address,Quality,Size,Name
 0x0000007100eac3e0,U,000068,uking::act::PlayerClimbPhysics::clearState
 0x0000007100eac424,U,000016,
 0x0000007100eac434,U,000316,uking::act::PlayerClimbPhysics::updateClimbCheck
-0x0000007100eac570,U,005060,uking::act::PlayerClimbPhysics::calcClimbWallContacts
+0x0000007100eac570,M,005060,_ZN5uking3act18PlayerClimbPhysics21calcClimbWallContactsERKN4sead8Matrix34IfEERKNS2_7Vector3IfEEbb
 0x0000007100ead934,U,004336,uking::act::PlayerClimbPhysics::calcGroundDownToWallCheck
 0x0000007100eaea24,U,003460,uking::act::PlayerClimbPhysics::calcClimbContactAndLedgeTop
 0x0000007100eaf7a8,U,000752,uking::act::PlayerClimbPhysics::shapeCastClimbCheckBodies
