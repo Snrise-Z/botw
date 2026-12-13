@@ -870,7 +870,7 @@ void Manager::syncData(char* data) {
 constexpr size_t ComBufferSize = 0x1a000;
 
 void Manager::syncStart() {
-    if (KingEditor::instance()->get88() == 0 || util::getDebugHeap() == nullptr)
+    if (KingEditor::instance()->getState() == 0 || util::getDebugHeap() == nullptr)
         return;
 
     if (mGameDataComHeap) {
