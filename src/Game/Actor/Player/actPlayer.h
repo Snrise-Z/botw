@@ -8,6 +8,10 @@ namespace uking::act {
 class Player : public PlayerBase {
 public:
     void initResidentActors();
+
+    /// Plays the animation sequence @a name, blending in over @a blend.
+    /// When @a force is false the sequence is only played if it is not already the current one.
+    void switchToAnimSequenceMaybe(const char* name, bool force, f32 blend);
 };
 
 }  // namespace uking::act
