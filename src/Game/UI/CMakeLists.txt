@@ -10,6 +10,8 @@ target_sources(uking PRIVATE
   uiMapMarker.h
   uiMapMarkerData.h
   uiMapMarkerDungeon.h
+  uiMapMarkerPointGuide.cpp
+  uiMapMarkerPointGuide.h
   uiMapMarkerStartPoint.cpp
   uiMapMarkerStartPoint.h
   uiMapMarkerWithLocation.h

@@ -31,6 +31,7 @@ target_sources(uking PRIVATE
   actObserverContactLayer.h
   actPriestBossMetaAIUnit.cpp
   actPriestBossMetaAIUnit.h
+  actSineEaseTimer.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
   actWolfLink.cpp

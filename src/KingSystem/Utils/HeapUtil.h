@@ -5,6 +5,7 @@
 #include <heap/seadFrameHeap.h>
 #include <heap/seadHeap.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadScopedLock.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::util {
@@ -18,7 +19,7 @@ public:
     static DualHeap* create(size_t size, const sead::SafeString& name, Heap* parent1, Heap* parent2,
                             s32 alignment, HeapDirection direction, bool b);
 
-    void* tryAlloc(size_t size, s32 alignment, bool* ok);
+    [[gnu::noinline]] void* tryAlloc(size_t size, s32 alignment, bool* ok);
 
     void* tryAlloc(size_t size, s32 alignment) override;
     void free(void* ptr) override;
@@ -54,11 +55,6 @@ class DualFrameHeap final : public sead::FrameHeap {
     SEAD_RTTI_OVERRIDE(DualFrameHeap, sead::FrameHeap)
 
 public:
-    static DualFrameHeap* tryCreate(size_t size, const sead::SafeString& name, Heap* parent1,
-                                    Heap* parent2, s32 alignment, HeapDirection direction, bool b);
-    static DualFrameHeap* create(size_t size, const sead::SafeString& name, Heap* parent1,
-                                 Heap* parent2, s32 alignment, HeapDirection direction, bool b);
-
     size_t adjust() override;
     void* tryAlloc(size_t size, s32 alignment) override;
     void free(void* ptr) override;
@@ -70,15 +66,33 @@ public:
     void genInformation_(sead::hostio::Context* context) override;
     void makeMetaString_(sead::BufferedSafeString* string) override;
 
+    /// Attempts to allocate from this heap, falling back to the emergency heap (mHeap2).
+    void* tryAllocFromFrameHeapOrEmergency(size_t size, s32 alignment, bool* ok);
+
+    /// Sets up the initial free area state.
+    void initialize_() {
+        const sead::ConditionalScopedLock<sead::CriticalSection> lock(&mCS, isLockEnabled());
+
+        const bool forward = mDirection == sead::Heap::cHeapDirection_Forward;
+        mState.mHeadPtr =
+            forward ? static_cast<u8*>(mStart) + sizeof(DualFrameHeap) : static_cast<u8*>(mStart);
+        mState.mTailPtr =
+            static_cast<u8*>(mStart) + (forward ? mSize : mSize - sizeof(DualFrameHeap));
+    }
+
     sead::Heap* getHeap2() const { return mHeap2; }
 
+    DualFrameHeap(const sead::SafeString& name, sead::Heap* parent, void* address, size_t size,
+                  HeapDirection direction, bool b, sead::Heap* parent2)
+        : sead::FrameHeap(name, parent, address, size, direction, b), mHeap2(parent2),
+          mHeap2AllocatedSize(0), _100(0) {}
+
 protected:
-    DualFrameHeap(size_t size, const sead::SafeString& name, Heap* parent1, Heap* parent2,
-                  s32 alignment, HeapDirection direction, bool b);
     ~DualFrameHeap() override;
 
     sead::Heap* mHeap2;
-    void* _f8;
+    /// Total number of bytes allocated from mHeap2.
+    size_t mHeap2AllocatedSize;
     u8 _100;
 };
 KSYS_CHECK_SIZE_NX150(sead::FrameHeap, 0xf0);

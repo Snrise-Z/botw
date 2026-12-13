@@ -21,8 +21,9 @@ public:
     // presumably derived from a PlacementObjs base class that does not exist in the repo yet.
     // Remove this declaration once that base class is introduced.
     void freeObjects();
+    map::Object* findObjByHash(u32* hash, int group_idx, int start_idx, int end_idx);
+    map::Object* findObjByHashInAllGroups(u32* hash, int start_idx, int end_idx, int* out_group);
 
-private:
     struct Group {
         s32 mCapacity;            // 0x00
         map::Object* mObjects;    // 0x08
@@ -31,6 +32,12 @@ private:
     };
     KSYS_CHECK_SIZE_NX150(Group, 0x20);
 
+    Group& getGroup(int group_idx) {
+        const int idx = static_cast<u32>(group_idx) < 10 ? group_idx : 0;
+        return mGroups[idx];
+    }
+
+private:
     void initGroup(Group& g, s32 capacity, sead::Heap* heap);
 
     u8 _0[0x8];         // 0x00
