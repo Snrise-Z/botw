@@ -26,6 +26,7 @@ target_sources(uking PRIVATE
   evtEventFlowBase.h
   evtEventFlowchart.h
   evtEventFlowControl.h
+  evtEventFlowMgr.cpp
   evtEventFlowMgr.h
   evtEventMovie.h
   evtEventPatroller.cpp
