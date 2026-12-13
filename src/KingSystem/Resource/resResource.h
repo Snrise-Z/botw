@@ -17,6 +17,9 @@ public:
 
 class Resource : public sead::DirectResource, public IResource {
     SEAD_RTTI_OVERRIDE(Resource, sead::DirectResource)
+
+    friend class ResourceUnit;
+
 public:
     Resource();
     ~Resource() override;

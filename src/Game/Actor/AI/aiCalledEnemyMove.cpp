@@ -75,10 +75,7 @@ void CalledEnemyMove::calc_() {
     if (isCurrentChild("近づき")) {
         sead::Vector3f target_pos;
         getPosInFrontOfCaller(&target_pos);
-        child->getDynamicParamImpl<sead::Vector3f>(
-            &target_pos, "TargetPos",
-            &ksys::act::ai::ParamPack::setAITreeVariable<sead::Vector3f,
-                                                         ksys::AIDefParamType::Vec3>);
+        child->setDynamicParam(target_pos, "TargetPos");
     } else if (isCurrentChild("待機")) {
         sead::Vector3f target_pos;
         {
@@ -86,10 +83,7 @@ void CalledEnemyMove::calc_() {
             ksys::act::acquireActor(mTargetActor_d, &accessor);
             accessor.getActorMtx().getTranslation(target_pos);
         }
-        child->getDynamicParamImpl<sead::Vector3f>(
-            &target_pos, "TargetPos",
-            &ksys::act::ai::ParamPack::setAITreeVariable<sead::Vector3f,
-                                                         ksys::AIDefParamType::Vec3>);
+        child->setDynamicParam(target_pos, "TargetPos");
     }
 }
 

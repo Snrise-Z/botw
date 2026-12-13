@@ -103,6 +103,7 @@ target_sources(uking PRIVATE
     Timer.h
     UI/uiFade.h
     UI/uiScreenBase.h
+    UI/uiScreenBaseEx.cpp
     UI/uiScreenBaseEx.h
     UI/uiScreenFadeDemo.h
     UI/uiScreenMessageDialog.h

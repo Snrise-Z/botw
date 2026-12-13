@@ -17,6 +17,16 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Called when the actor starts emitting the basic signal.
+    virtual void onBasicSigOn() {}
+    /// Called when the actor stops emitting the basic signal.
+    virtual void onBasicSigOff() {}
+    virtual void calcBasicSigOn() {}
+    virtual void calcBasicSigOff() {}
+
+    // 0x1c
+    bool mBasicSigOn = false;
 };
 
 }  // namespace uking::action
