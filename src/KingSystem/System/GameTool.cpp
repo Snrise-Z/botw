@@ -20,9 +20,9 @@ GameTool::GameTool() : mController(&mSeadController), mSeadController(0xc) {
     mSeadController.resetFlag0();
 }
 
-// NON_MATCHING: the compiler-generated deleting destructor keeps the base class's vtable pointer
-// store (inlined from the base destructor), whereas the original drops that dead store because the
-// object is about to be freed. The complete object destructor itself matches exactly.
+// The compiler-generated deleting destructor keeps the base class's vtable pointer store (inlined
+// from the base destructor), whereas the original drops that dead store because the object is about
+// to be freed. As with GameToolBase, that codegen-only difference is left unclaimed.
 GameTool::~GameTool() = default;
 
 const char* GameTool::getName() const {

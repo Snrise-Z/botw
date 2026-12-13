@@ -24,9 +24,9 @@ public:
 
     virtual const char* getName() const;
     virtual const char* getJpName() const;
-    virtual void m_1();
-    virtual bool m_2();
-    virtual void m_3(void* a, void* b, void* c);
+    virtual void m1();
+    virtual bool m2();
+    virtual void m3(void* a, void* b, void* c);
     virtual bool m4_return1();
     virtual void m5_null();
     virtual void m6_null();
