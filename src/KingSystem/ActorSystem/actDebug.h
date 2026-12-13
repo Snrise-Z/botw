@@ -28,6 +28,7 @@ public:
     };
 
     const char* getNullStr(HashUnused* u);
+    bool isProfileEnabled(const char* profile) const;
     bool hasFlag(Flag flag) const { return mFlags.isOn(flag); }
 
     void* _28;

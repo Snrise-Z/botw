@@ -1,5 +1,6 @@
 #pragma once
 
+#include <framework/seadMethodTree.h>
 #include <heap/seadDisposer.h>
 #include "KingSystem/Utils/Thread/MessageBroker.h"
 #include "KingSystem/Utils/Types.h"
@@ -8,6 +9,10 @@ namespace sead {
 class GameFramework;
 class Heap;
 }  // namespace sead
+
+namespace uking::frm {
+class RootTask;
+}
 
 namespace uking {
 
@@ -34,9 +39,15 @@ public:
 
     bool hasLoadingScreenStarted();
 
+    void calc();
+
 private:
+    friend class uking::frm::RootTask;
+
     // The rest of the class layout has not been decompiled yet.
-    u8 _30[0x4548];
+    u8 _30[0x43c0];                        // 0x30
+    sead::MethodTreeNode mMethodTreeNode;  // 0x43f0
+    u8 _4488[0xf0];                        // 0x4488
 };
 KSYS_CHECK_SIZE_NX150(DebugBoardMgr, 0x4578);
 
