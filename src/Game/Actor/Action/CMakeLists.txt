@@ -2479,6 +2479,7 @@ target_sources(uking PRIVATE
   actionRemainElectricCannonCharge.h
   actionRemainsElectricWeakPointWait.cpp
   actionRemainsElectricWeakPointWait.h
+  actionRemainsElectricWeakPointWaitDamageCallback.cpp
   actionRemainsElectricWeakPointWaitDamageCallback.h
   actionRemainsFireDroneRailMove.cpp
   actionRemainsFireDroneRailMove.h
