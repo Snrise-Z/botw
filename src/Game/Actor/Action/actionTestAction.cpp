@@ -11,7 +11,7 @@ bool TestAction::init_(sead::Heap* heap) {
 }
 
 void TestAction::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mFlags.set(Flag::Changeable);
 }
 
 void TestAction::leave_() {
@@ -24,7 +24,10 @@ void TestAction::loadParams_() {
 }
 
 void TestAction::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (isFinished())
+        return;
+    if (!isFailed())
+        setFinished();
 }
 
 }  // namespace uking::action
