@@ -1,9 +1,9 @@
 #include "Game/Actor/actNpcShopData.h"
 
+#include "Game/UI/uiPauseMenuDataMgr.h"
 #include "KingSystem/AOC/aocManager.h"
 #include "KingSystem/ActorSystem/actInfoCommon.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
-#include "Game/UI/uiPauseMenuDataMgr.h"
 #include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/GameData/gdtSpecialFlags.h"
 #include "KingSystem/Resource/Actor/resResourceShop.h"
@@ -102,6 +102,9 @@ bool NpcShopData::giveItem(ksys::res::Shop* shop, const sead::SafeString& key_pr
     return true;
 }
 
+// NON_MATCHING: only the code generation of the table-count reduction differs (the sign extension
+// of the loop bound and the branch form of the item-count check); the logic and memory accesses are
+// identical.
 bool NpcShopData::initFromBshopMaybe(ksys::res::Shop* shop, sead::Heap* heap) {
     if (!shop || !heap)
         return false;
@@ -140,10 +143,12 @@ bool NpcShopData::initFromBshopMaybe(ksys::res::Shop* shop, sead::Heap* heap) {
 }
 
 void NpcShopData::freeItemBuffer() {
-    mItems.freeBuffer();
     mNumItems = 0;
+    mItems.freeBuffer();
 }
 
+// NON_MATCHING: only instruction scheduling and basic block layout differ; the loop and the string
+// assignment are identical.
 bool NpcShopData::loadMakeItemNamesFromShopTable(ksys::res::Shop* shop,
                                                  const sead::SafeString& table_name) {
     if (!shop || !ksys::act::InfoData::instance())
@@ -165,6 +170,8 @@ bool NpcShopData::loadMakeItemNamesFromShopTable(ksys::res::Shop* shop,
     return true;
 }
 
+// NON_MATCHING: only instruction scheduling and register allocation differ; the string construction
+// and the control flow are identical.
 bool NpcShopData::saveStockToGameData(const sead::SafeString& key_prefix) const {
     auto* gdt_manager = ksys::gdt::Manager::instance();
 
@@ -188,7 +195,7 @@ bool NpcShopData::saveStockToGameData(const sead::SafeString& key_prefix) const 
 }
 
 bool NpcShopData::isAllSoldOut() const {
-    for (s32 i = 0; i < mNumItems; ++i) {
+    for (u32 i = 0; i < static_cast<u32>(mNumItems); ++i) {
         if (mItems[i].stock >= 1)
             return false;
     }
@@ -196,6 +203,74 @@ bool NpcShopData::isAllSoldOut() const {
     return true;
 }
 
+// NON_MATCHING: the recipe material counts are default-initialised before the recipe lookup
+// overwrites them, and the short-circuit branches are laid out differently; the logic is identical.
+bool hasRecipeMaterialInPorch(const sead::SafeString& item_name, bool include_porch_main_mat,
+                              bool include_porch_sub_mat) {
+    auto* info_data = ksys::act::InfoData::instance();
+    auto* pause_menu = uking::ui::PauseMenuDataMgr::instance();
+    if (!info_data || !pause_menu)
+        return false;
+
+    ksys::act::InfoData::RecipeInfo recipe_info;
+    info_data->getRecipeInfo(item_name.cstr(), recipe_info);
+
+    if (recipe_info.num_items < 1)
+        return false;
+
+    if (include_porch_main_mat) {
+        const sead::SafeString& name = recipe_info.items[0].name;
+        if (!name.isEmpty() && pause_menu->hasItem(name))
+            return true;
+    }
+
+    if (include_porch_sub_mat) {
+        const sead::SafeString& name1 = recipe_info.items[1].name;
+        if (!name1.isEmpty() && pause_menu->hasItem(name1))
+            return true;
+
+        const sead::SafeString& name2 = recipe_info.items[2].name;
+        if (!name2.isEmpty() && pause_menu->hasItem(name2))
+            return true;
+    }
+
+    return false;
+}
+
+// NON_MATCHING: the unused recipe info is default-initialised (a dead store) and the induction form
+// of the item loop differs; the logic is identical.
+bool canCreateMakeItemList(ksys::res::Shop* shop, const sead::SafeString& table_name,
+                           bool include_porch_main_mat, bool include_porch_sub_mat) {
+    if (!shop)
+        return false;
+
+    auto* info_data = ksys::act::InfoData::instance();
+    auto* pause_menu = uking::ui::PauseMenuDataMgr::instance();
+    if (!info_data || !pause_menu)
+        return false;
+
+    const s32 idx = shop->findTableIndex(table_name);
+    if (idx == -1)
+        return false;
+
+    const auto& table = shop->getTables()[idx];
+    const s32 num = table.items.size();
+    if (num == 0)
+        return false;
+
+    // Constructed even though it is not used directly; hasRecipeMaterialInPorch does the lookup.
+    ksys::act::InfoData::RecipeInfo recipe_info;
+    for (s32 i = 0; i < num; ++i) {
+        if (hasRecipeMaterialInPorch(table.items[i].name.ref(), include_porch_main_mat,
+                                     include_porch_sub_mat))
+            return true;
+    }
+
+    return false;
+}
+
+// NON_MATCHING: only register allocation of the item pointer differs; the loop and control flow are
+// identical.
 bool NpcShopData::collectRecipesWithPorchMaterials(ksys::res::Shop* shop,
                                                    const sead::SafeString& table_name,
                                                    bool include_porch_main_mat,

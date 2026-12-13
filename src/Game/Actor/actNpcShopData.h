@@ -59,8 +59,7 @@ public:
 
     /// Loads the names of the items whose recipes require one of the requested porch materials.
     bool collectRecipesWithPorchMaterials(ksys::res::Shop* shop, const sead::SafeString& table_name,
-                                          bool include_porch_main_mat,
-                                          bool include_porch_sub_mat);
+                                          bool include_porch_main_mat, bool include_porch_sub_mat);
 
 private:
     /* 0x00 */ u8 _0[8];
