@@ -382,6 +382,12 @@ union SensorQueryCollisionMask {
     u32 raw;
 };
 
+class LayerMaskBuilder;
+
+bool isGroundLayer(ContactLayer layer);
+bool isGroundOrObjectLayer(ContactLayer layer);
+void addStandableLayers(LayerMaskBuilder* builder);
+
 ContactLayerType getContactLayerType(ContactLayer layer);
 u32 makeContactLayerMask(ContactLayer layer);
 u32 getContactLayerBase(ContactLayerType type);
