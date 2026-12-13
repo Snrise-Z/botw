@@ -310,7 +310,7 @@ LodState::~LodState() {
 // NON_MATCHING: ????? reordering
 void LodState::initFlags() {
     _28 = 1.0;
-    _40 = 0.0;
+    mTimeScale = 0.0;
     mFlags26.reset(2);
     mFlags8.set(0xFFFFFFFF'00000000);
     if (!mFlags8.isOn(0x20000000)) {

@@ -16,6 +16,8 @@ public:
     AreaLocationMgr();
     virtual ~AreaLocationMgr();
 
+    void init(sead::Heap* heap);
+
     /// Returns the id of the message receiver that handles area enter/leave messages.
     ksys::MesTransceiverId* getMessageTransceiverId() const { return mMessageTransceiverId; }
 
