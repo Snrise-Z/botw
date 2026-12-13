@@ -58,8 +58,7 @@ void Water::setUpAttributeTable(sead::Heap* heap, const AttributeMap* mainMap,
 }
 
 bool ImageResourceMgr::isVersionCurrent_(const ImageResourceRequest* req) const {
-    const u32 version =
-        *reinterpret_cast<const u32*>(static_cast<const u8*>(req->mResource) + 0x1330);
+    const u32 version = req->mResource->getVersion();
     const u32 time = req->mTime;
     // The version is a wrapping counter that may lag behind by up to 0xf.
     const u32 diff = (version < time ? version - 0xf : version) - time;
