@@ -52,15 +52,13 @@ void EventDisableContactIdle::calc_() {
     setFinished();
 }
 
-// NON_MATCHING: identical logic; clang keeps the contact layer in a stack slot between the layer
-// getter and the mask test instead of in a register.
 bool EventDisableContactIdle::ContactCallback::invoke(
     ksys::phys::ContactPointInfo::ShouldDisableContact* should_disable,
     const ksys::phys::ContactPointInfo::Event& event) {
     if (!event.body)
         return true;
 
-    if (mContactLayerMask.isOnBit(int(event.body->getContactLayer()))) {
+    if (mContactLayerMask.isOnBit(event.body->getContactLayer().value())) {
         *should_disable = ksys::phys::ContactPointInfo::ShouldDisableContact::Yes;
         return false;
     }
