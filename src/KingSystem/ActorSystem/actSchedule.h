@@ -23,6 +23,15 @@ public:
     /// Name of the timeline node the NPC is currently on. Empty when the schedule is not
     /// currently driving a node.
     sead::SafeString mCurrentNodeName;  // 0x88
+
+    u8 _98[0x180];  // 0x98
+
+    /// Names of the schedule nodes that can be picked for the current timeline; which one is
+    /// used depends on whether the action path matched the timeline node and on whether that
+    /// node is a rain shelter.
+    sead::SafeString _218;  // 0x218
+    sead::SafeString _228;  // 0x228
+    sead::SafeString _238;  // 0x238
 };
 
 }  // namespace ksys::act

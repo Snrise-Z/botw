@@ -21,8 +21,13 @@
 
 namespace uking::act {
 class DropData;
+class FootRotationRideInfo;
 class Rideable;
 }  // namespace uking::act
+
+namespace uking {
+class AutoPlacementMgr;
+}  // namespace uking
 
 namespace gsys {
 class Model;
@@ -88,6 +93,7 @@ class Chemical;
 class ImpulseBaseProcLink;
 class IDamageManager;
 class ModelBindInfo;
+class PlayerArmors;
 class Schedule;
 
 // FIXME: move this to a separate file and rename
@@ -124,6 +130,7 @@ public:
         _18 = 0x18,
         _25 = 0x25,
         _29 = 0x29,
+        _2a = 0x2a,
         _2b = 0x2b,
         _2e = 0x2e,
         _33 = 0x33,
@@ -271,7 +278,7 @@ public:
     virtual void m51();
     virtual void m52();
     virtual void m53();
-    virtual void killWithDropsAndEffects(int emit_type);
+    virtual void deleteAndCreateDropAndEmit(int emit_type);
     virtual void m55();
     virtual void m56();
     virtual void m57();
@@ -317,7 +324,7 @@ public:
     virtual Chemical* getChemicalStuff();
     virtual ActorWeapons* getWeapons();
     Chemical* getChemical() const { return mChemical; }
-    virtual void getArmors();
+    virtual PlayerArmors* getArmors();
     virtual void m100();
     virtual void m101();
     virtual int getExtraHeapSize();
@@ -348,7 +355,7 @@ public:
     virtual IDamageManager* getDamageMgr();
     virtual void m128();
     virtual void m129();
-    virtual void getPlayerRideInfo();
+    virtual uking::act::FootRotationRideInfo* getRideInfo();
     virtual uking::act::Rideable* getRideable();
     virtual void m132();
     virtual void getMotorcyclePriorityStuffMaybe();
@@ -369,6 +376,7 @@ public:
 
     void onEnterDelete_() override;
 
+    sead::Atomic<bool>& get68c() { return _68c; }
     sead::Atomic<bool>& get68f() { return _68f; }
     float get6f0() const { return _6f0; }
 
@@ -414,6 +422,7 @@ protected:
     friend class ActorCreator;
     friend class ai::RootAi;
     friend class as::IntSelector;
+    friend class uking::AutoPlacementMgr;
 
     struct Unk1 {
         Actor* actor;
