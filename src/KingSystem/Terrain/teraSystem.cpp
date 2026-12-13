@@ -101,7 +101,9 @@ s32 ImageResourceMgr::procUnloadResidualRequest() {
     // Looks up the resource the request refers to in the holder.
     auto findResource = [&]() -> HeldResource* {
         for (HeldResource* resource : req->mHolder->mResources) {
-            if (*reinterpret_cast<u16*>(static_cast<u8*>(resource->getUnit()) + 8) == req->mId)
+            const u16 id = *reinterpret_cast<u16*>(
+                *reinterpret_cast<void**>(static_cast<u8*>(resource->getUnit()) + 8));
+            if (id == req->mId)
                 return resource;
         }
         return nullptr;
@@ -165,16 +167,12 @@ s32 ImageResourceMgr::procUnloadResidualRequest() {
     } else if (req->mState == 1) {
         switch (req->mType) {
         case 0:
-            if ((req->mHolder->mHandle1.mFlags & 2) == 0)
+            if ((req->mHolder->mHandle1.mFlags & 2) != 0)
                 return defer(6);
-            if ((req->mHolder->mHandle1.mFlags & 8) != 0)
-                return defer(4);
             break;
         case 1:
-            if ((req->mHolder->mHandle2.mFlags & 2) == 0)
+            if ((req->mHolder->mHandle2.mFlags & 2) != 0)
                 return defer(6);
-            if ((req->mHolder->mHandle2.mFlags & 8) != 0)
-                return defer(4);
             break;
         case 2: {
             HeldResource* resource = findResource();
@@ -241,7 +239,7 @@ s32 ImageResourceMgr::procUnloadResidualRequest() {
             } else {
                 mDeferredRequests.pushBack(req);
                 mDeferredByIndex[req->mIndex].pushBack(req);
-                result = 3;
+                result = 1;
             }
         } else {
             mDeferredRequests.pushBack(req);
