@@ -7,6 +7,8 @@ target_sources(uking PRIVATE
   uiDurationTimer.h
   uiFadeProgress.cpp
   uiFadeProgress.h
+  uiItemIconPart.cpp
+  uiItemIconPart.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
   uiMainScreenAppGaugePart.cpp

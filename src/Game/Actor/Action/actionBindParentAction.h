@@ -15,6 +15,8 @@ public:
 
 protected:
     void calc_() override;
+    void playBindAS() override;
+    ksys::act::Actor* getBindParentActor() override;
 
     // static_param at offset 0xd8
     sead::SafeString mASName_s{};

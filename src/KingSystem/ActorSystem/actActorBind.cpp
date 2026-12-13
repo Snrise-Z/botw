@@ -7,4 +7,6 @@ ActorBind::ActorBind() {
     _20 = nullptr;
 }
 
+void ActorBind::resetKey(BaseProcLink*) {}
+
 }  // namespace ksys::act
