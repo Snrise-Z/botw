@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadOffsetList.h>
 #include <environment/aglEnvObj.h>
 #include <gfx/seadColor.h>
 #include <math/seadMatrix.h>
@@ -75,6 +76,8 @@ KSYS_CHECK_SIZE_NX150(SpotLight, 0x270);
 
 }  // namespace agl::env
 
+#include "gsys/gsysLightRigObj.h"
+
 namespace gsys {
 
 class SpotLight : public agl::env::SpotLight {
@@ -99,6 +102,11 @@ KSYS_CHECK_SIZE_NX150(SpotLight, 0x330);
 class SpotLightRig {
 public:
     static const agl::env::TypeInfo* sTypeInfo;
+
+    using Light = SpotLight;
+
+    u8 _00[0x260];                                        // 0x000
+    sead::OffsetList<LightRigObj<SpotLight>> mInstances;  // 0x260
 };
 
 }  // namespace gsys

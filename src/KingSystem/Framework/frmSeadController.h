@@ -23,6 +23,9 @@ public:
     virtual void calcInput();
     virtual bool isEnabled() const;
 
+    /// Clears the first bit of the controller's flags.
+    void resetFlag0();
+
     void clearUpdateFlag_();
 
     static s32 getListNodeOffset() { return offsetof(SeadController, mListNode); }

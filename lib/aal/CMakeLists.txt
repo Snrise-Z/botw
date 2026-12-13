@@ -1,6 +1,13 @@
 project(aal CXX ASM)
 
 add_library(aal OBJECT
+  include/aal/AudioMetaEntry.h
+  include/aal/AudioMetaEntryTable.h
+  include/aal/AudioMetaHeader.h
+  include/aal/AudioMetaInfo.h
+  include/aal/AudioMetaParam.h
+  include/aal/AudioMetaParamTable.h
+  include/aal/AudioMetaReader.h
   include/aal/AuxBusDataCtrl.h
   include/aal/AuxBusDataSerialCtrl.h
   include/aal/AuxBusMgr.h
@@ -29,6 +36,7 @@ add_library(aal OBJECT
   include/aal/SpatialCalculator.h
   include/aal/StreamingViewer.h
   include/aal/TimedFader.h
+  src/AudioMetaReader.cpp
   src/ConeFactory.cpp
   src/ListenerMgr.cpp
   src/dummy.cpp
@@ -38,6 +46,7 @@ target_compile_options(aal PRIVATE -fno-exceptions)
 target_compile_options(aal PRIVATE -fno-strict-aliasing)
 target_compile_options(aal PRIVATE -Wno-invalid-offsetof)
 target_include_directories(aal PUBLIC include/)
+target_include_directories(aal PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
 if(NOT TARGET sead)
   add_subdirectory(../sead)
