@@ -11,9 +11,6 @@ add_subdirectory(Sound)
 add_subdirectory(UI)
 
 target_sources(uking PRIVATE
-  EnemyHideMgr.cpp
-  EnemyHideMgr.h
-  EventMgr.h
   EventMgrMiniGame.h
   gameItemUtils.cpp
   gameItemUtils.h
@@ -29,16 +26,28 @@ target_sources(uking PRIVATE
   InputReplayRecorderMgrMaybe.h
   GearMgr.cpp
   GearMgr.h
-  MagneMgr.cpp
-  MagneMgr.h
-  Screen.cpp
-  Screen.h
+  EnemyHideMgr.cpp
+  EnemyHideMgr.h
   GameConfig.cpp
   GameConfig.h
+  MagneMgr.cpp
+  MagneMgr.h
   NXArgs.cpp
   NXArgs.h
+  PadInputDevice.h
+  PlayerControllerHookMaybe.cpp
+  PlayerControllerHookMaybe.h
   PosTrackerUploader.cpp
   PosTrackerUploader.h
+  RayCastHelper.cpp
+  RayCastHelper.h
+  ReplayDeviceHolder.cpp
+  ReplayDeviceHolder.h
+  ReplayFileDevice.h
+  ReplayFilePadInputDevice.cpp
+  ReplayFilePadInputDevice.h
+  ReplayXmlWriter.cpp
+  ReplayXmlWriter.h
   Root2.cpp
   Root2.h
   RadarMgr.cpp
@@ -51,6 +60,9 @@ target_sources(uking PRIVATE
   OnUiActorMgr.h
   PlayerResetPosMgr.cpp
   PlayerResetPosMgr.h
+  Screen.cpp
+  Screen.h
+  seadXmlDocument.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )
