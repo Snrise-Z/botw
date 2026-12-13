@@ -200,6 +200,8 @@ public:
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
+    /// An unknown pointer that, when set, inhibits the actor's AI.
+    void* getUnk1a0() const { return _1a0; }
     phys::RagdollInstance* getPhysicsField70() const;
 
     /// Adds the bone handle to this actor's list of bound bone handles.
