@@ -14,6 +14,11 @@ public:
     MessageString();
     MessageString(s32 index, const char16_t* str);
     MessageString(const sead::SafeStringBase<char16_t>& string);
+    MessageString(const MessageString& other);
+
+    MessageString& operator=(const MessageString& other);
+
+    static s32 getMessage(sead::BufferedSafeString* out, const MessageString& msg);
 
     const char16_t* mString = nullptr;  // 0x00
     s32 mLength = 0;                    // 0x08
