@@ -18,6 +18,8 @@ public:
 
 protected:
     void calc_() override;
+    void playBindAS() override {}
+    ksys::act::Actor* getBindParentActor() override { return nullptr; }
 
     // dynamic_param at offset 0xd8
     bool* mIsKeepParentActor_d{};
