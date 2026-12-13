@@ -21,19 +21,23 @@ target_sources(uking PRIVATE
   actActorTimer.cpp
   actActorTimer.h
   actAITreeVariableBase.h
+  actCameraActorHolder.h
   actCollisionBodyIterator.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
   actEnemy.h
+  actEquipDisplayChild.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
   actMessageSenderDetonateSwallowedBomb.h
   actMessageSenderEnemyNotice.h
+  actNpcShopData.cpp
   actNpcShopData.h
   actObserverContactLayer.h
   actPriestBossMetaAIUnit.cpp
   actPriestBossMetaAIUnit.h
+  actRoot7.h
   actSineEaseTimer.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h

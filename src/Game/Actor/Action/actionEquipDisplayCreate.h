@@ -1,6 +1,18 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+#include "Game/Actor/actActorTimer.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace uking::act {
+
+/// Creates the weapon actor that an EquipDisplayCreate action should display.
+bool aiActionEquipDisplayCreateDoCreateActor(ksys::act::BaseProcHandle* handle,
+                                             const sead::Matrix34f& mtx, s32 slot);
+
+}  // namespace uking::act
 
 namespace uking::action {
 
@@ -38,6 +50,13 @@ protected:
     sead::SafeString mEquipStandNode_m{};
     // aitree_variable at offset 0xa0
     void* mEquipDisplayChild_a{};
+    // 0xa8
+    s32 mState = 2;
+    // 0xb0
+    ksys::act::BaseProcHandle mHandle;
+    // 0xc0
+    uking::ActorTimer mTimer;
 };
+KSYS_CHECK_SIZE_NX150(EquipDisplayCreate, 0xd8);
 
 }  // namespace uking::action

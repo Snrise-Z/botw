@@ -3,6 +3,10 @@
 #include <heap/seadDisposer.h>
 #include <prim/seadEnum.h>
 
+namespace sead {
+class Controller;
+}
+
 namespace ksys::act {
 
 enum class AttType {
@@ -83,6 +87,9 @@ private:
     /* 0xd8c */ f32 mDistanceWidth;
 
 public:
+    void setSomeFn(bool (*fn)(void*));
+    void setController(sead::Controller* controller);
+
     SEAD_SINGLETON_DISPOSER(Attention)
 };
 
