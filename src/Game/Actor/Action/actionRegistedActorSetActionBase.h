@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/System/actRegistedActorSet.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -17,11 +18,13 @@ public:
 
 protected:
     void calc_() override;
+    bool handleMessage_(const ksys::Message& message) override;
+    bool handleAck_(const ksys::MessageAck& ack) override;
 
-    // FIXME: remove this
-    u8 pad_0x20[0x3e0];
+    /* 0x20 */ uking::act::RegistedActorSet mRegistedActorSet;
     // static_param at offset 0x400
     const bool* mTeachSelfRegistedActor_s{};
 };
+KSYS_CHECK_SIZE_NX150(RegistedActorSetActionBase, 0x408);
 
 }  // namespace uking::action
