@@ -27,7 +27,8 @@ public:
         LoadFailed = 1,
         /// "Size Zero" (8)
         SizeZero = 2,
-        _3 = 3,
+        /// "No Memory" (6)
+        NoMemory = 3,
         _4 = 4,
         _5 = 5,
         _6 = 6,

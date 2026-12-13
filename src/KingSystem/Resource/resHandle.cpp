@@ -219,8 +219,8 @@ bool Handle::parseResource(Context* context) {
         return true;
     }
 
-    if (mStatus == Status::LoadFailed || mStatus == Status::SizeZero || mStatus == Status::_3 ||
-        mStatus == Status::_8 || mStatus == Status::ParseFailed ||
+    if (mStatus == Status::LoadFailed || mStatus == Status::SizeZero ||
+        mStatus == Status::NoMemory || mStatus == Status::_8 || mStatus == Status::ParseFailed ||
         mStatus == Status::BadAllocSize || mStatus == Status::Edited ||
         mStatus == Status::BadHeapSize || mStatus == Status::FileDeviceError ||
         mStatus == Status::Cancelled) {
@@ -283,7 +283,7 @@ void Handle::updateResourceMgrFlag_() {
 
     bool warn = true;
     switch (mStatus) {
-    case Status::_3:
+    case Status::NoMemory:
         if (!mUnit || !mUnit->mArena1->isFlag1Set())
             break;
         if (!returnFalse())
@@ -307,7 +307,7 @@ void Handle::updateResourceMgrFlag_() {
     if (warn)
         stubbedLogFunction();
 
-    if (mStatus != Status::_3 || !mUnit || !mUnit->mArena1)
+    if (mStatus != Status::NoMemory || !mUnit || !mUnit->mArena1)
         return;
 
     auto* heap = mUnit->mArena1->getHeap();
@@ -345,7 +345,7 @@ void Handle::updateStatusAndUnload_() {
 #ifdef MATCHING_HACK_NX_CLANG
             asm("");
 #endif
-            return Status::_3;
+            return Status::NoMemory;
         }();
     }
     updateResourceMgrFlag_();
@@ -452,8 +452,8 @@ bool Handle::checkLoadStatus() const {
     if (mFlags.isOn(Flag::LoadRequested) && mUnit)
         ok = mUnit->isStatus9_12_15();
 
-    ok |= mStatus == Status::LoadFailed || mStatus == Status::SizeZero || mStatus == Status::_3 ||
-          mStatus == Status::_8 || mStatus == Status::ParseFailed ||
+    ok |= mStatus == Status::LoadFailed || mStatus == Status::SizeZero ||
+          mStatus == Status::NoMemory || mStatus == Status::_8 || mStatus == Status::ParseFailed ||
           mStatus == Status::BadAllocSize || mStatus == Status::Edited ||
           mStatus == Status::BadHeapSize || mStatus == Status::FileDeviceError ||
           mStatus == Status::Cancelled;

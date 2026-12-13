@@ -109,7 +109,7 @@ Handle::Status Cache::loadResource(const ControlTaskData& data) {
     }
 
     if (!result)
-        return Handle::Status::_3;
+        return Handle::Status::NoMemory;
 
     {
         auto lock = sead::makeScopedLock(gCacheCriticalSection);
