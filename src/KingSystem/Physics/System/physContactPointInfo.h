@@ -27,7 +27,7 @@ public:
 
     // FIXME: parameter names
     ContactPointInfoBase(const sead::SafeString& name, int a, int b, int c)
-        : sead::INamable(name), _2c(a), _30(b), _34(c) {}
+        : sead::INamable(name), mContactPointMode(a), _30(b), _34(c) {}
     virtual ~ContactPointInfoBase() = default;
     virtual void freePoints() = 0;
 
@@ -105,7 +105,9 @@ protected:
     sead::SafeArray<sead::BitFlag32, 2> mSubscribedLayers;
     // TODO: rename
     sead::SafeArray<sead::BitFlag32, 2> mLayerMask2;
-    u32 _2c{};
+    /// Contact point registration mode. Values of 2 or more allow points to be registered even
+    /// after the point buffer is full.
+    u32 mContactPointMode{};
     u32 _30{};
     u32 _34{};
     sead::ListNode mListNode{};
