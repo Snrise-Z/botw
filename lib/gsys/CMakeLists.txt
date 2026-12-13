@@ -6,15 +6,22 @@ add_library(gsys OBJECT
   include/gsys/gsysEffectModelDrawUnit.h
   include/gsys/gsysG3dResModelEx.h
   include/gsys/gsysINamedObj.h
+  include/gsys/gsysLightResMgr.h
+  include/gsys/gsysLightRigObj.h
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedSpotLight.h
   include/gsys/gsysMaterialAccessKey.h
   include/gsys/gsysMaterialAccessKeyEx.h
+  include/gsys/gsysMemAllocator.h
   include/gsys/gsysMemBuffer.h
   include/gsys/gsysModel.h
   include/gsys/gsysModelAccessKey.h
+  include/gsys/gsysModelAnimation.h
+  include/gsys/gsysModelAnimationDebugInfo.h
+  include/gsys/gsysModelAssignRenderInfo.h
   include/gsys/gsysModelAutoAnimation.h
+  include/gsys/gsysModelCubeMapDrawer.h
   include/gsys/gsysModelDrawObj.h
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelRenderContext.h
@@ -23,11 +30,14 @@ add_library(gsys OBJECT
   include/gsys/gsysModelRenderUnitNodeArray.h
   include/gsys/gsysModelRenderUnitSortNode.h
   include/gsys/gsysModelResource.h
+  include/gsys/gsysIModelRigObj.h
   include/gsys/gsysModelRig.h
   include/gsys/gsysModelScene.h
   include/gsys/gsysModelSceneConfig.h
+  include/gsys/gsysModelShaderProgram.h
   include/gsys/gsysIModelProcedural.h
   include/gsys/gsysIModelScenePassCallback.h
+  include/gsys/gsysIModelShaderCallback.h
   include/gsys/gsysIResourceEditor.h
   include/gsys/gsysIResourceEditorCallback.h
   include/gsys/gsysModelUnit.h
@@ -46,12 +56,22 @@ add_library(gsys OBJECT
   include/nn/g3d/ResSkeletalAnimData.h
 
   src/gsys/gsysApplicationPackageInfo.cpp
+  src/gsys/gsysEffectModelDrawMgr.cpp
+  src/gsys/gsysEffectModelDrawUnit.cpp
+  src/gsys/gsysLightResMgr.cpp
+  src/gsys/gsysMemAllocator.cpp
   src/gsys/gsysMemBuffer.cpp
+  src/gsys/gsysModel.cpp
   src/gsys/gsysModelAccessKey.cpp
+  src/gsys/gsysModelAnimation.cpp
+  src/gsys/gsysModelAnimationDebugInfo.cpp
+  src/gsys/gsysModelAssignRenderInfo.cpp
   src/gsys/gsysModelAutoAnimation.cpp
+  src/gsys/gsysModelCubeMapDrawer.cpp
   src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelSceneConfig.cpp
   src/gsys/gsysParticleConfig.cpp
+  src/gsys/gsysSpotLight.cpp
 )
 
 target_compile_options(gsys PRIVATE -fno-exceptions)

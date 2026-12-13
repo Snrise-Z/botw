@@ -4,6 +4,7 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "Game/Actor/System/actBodyHit.h"
+#include "Game/Actor/actNoticedActorLinks.h"
 
 namespace ksys::act {
 class Actor;
@@ -18,6 +19,8 @@ class MessageSenderPreyDead;
 namespace ksys::phys {
 class NavMeshCharacter;
 class SystemGroupHandler;
+class CharacterController;
+class RigidBody;
 enum class ContactLayerType;
 }  // namespace ksys::phys
 
@@ -102,6 +105,13 @@ bool checkNavMeshLineOfSightFromPosToTargetSimple(ksys::act::Actor* actor,
                                                   const sead::Vector3f& to,
                                                   sead::Vector3f* out_pos);
 
+/// Checks whether there is a clear line of sight from @a actor to its target position.
+/// The hit position is written to @a hit_pos when it is not null.
+/// The body (0x710072e154) has not been decompiled yet; only its signature is known.
+bool checkNavMeshLineOfSightToTargetSimpleMaybe(ksys::act::Actor* actor,
+                                                const sead::Vector3f* target_pos,
+                                                sead::Vector3f* hit_pos, s32 flag);
+
 /// Checks whether there is a clear line of sight from @a actor to @a pos on the nav mesh.
 /// The hit position is written to @a hit_pos when it is not null.
 /// The body (0x710072fab0) has not been decompiled yet; only its signature is known.
@@ -121,6 +131,9 @@ bool getTerrainHeight(f32* height, const sead::Vector3f& pos);
 /// Returns whether the current weather is rain, snow or a thunderstorm.
 /// @param include_snow whether snowing should count as bad weather too.
 bool callIsRainingOrSnowingOrThunderStorm(bool include_snow);
+
+/// Removes the given @a flags from all of the noticed actor links in @a links.
+void removeNoticedActorLinkFlagsFromAll(NoticedActorLinks* links, int flags);
 
 /// Returns the index of a random Stal grab part that the actor currently has
 /// (1 = left arm, 2 = chin, 3-6 = ribs), or 7 if it has none.
@@ -170,6 +183,28 @@ void setTargetInfoMaybe(TargetInfo* target, ksys::act::BaseProcLink* link,
 void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
                             uking::ai::MessageSenderPreyDead* sender, const sead::Vector3f* pos,
                             s32 type);
+
+/// Damps the linear velocity of @a cc by @a ratio.
+void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, f32 ratio);
+
+/// Damps the angular velocity of @a cc by @a ratio.
+void dampCharacterControllerAngularVelocity(ksys::phys::CharacterController* cc, f32 ratio);
+
+/// Damps the linear velocity of @a body by @a ratio.
+void dampRigidBodyLinearVelocity(ksys::phys::RigidBody* body, f32 ratio);
+
+/// Damps the angular velocity of @a body by @a ratio.
+void dampRigidBodyAngularVelocity(ksys::phys::RigidBody* body, f32 ratio);
+
+/// Returns the "Atk" physics body group name.
+/// The body (0x71007a24bc) has not been decompiled yet; only its signature is known.
+const sead::SafeString& getStr_Atk();
+
+/// @return the physics system group handler of the actor referenced by @a link for the given
+/// layer type, or null if the proc does not hold an actor.
+/// The body (0x7100738c18) has not been decompiled yet; only its signature is known.
+ksys::phys::SystemGroupHandler*
+getSystemGroupHandlerFromProcLink(ksys::act::BaseProcLink* link, ksys::phys::ContactLayerType type);
 
 }  // namespace uking::act
 

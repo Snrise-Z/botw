@@ -5,6 +5,7 @@
 #include <heap/seadDisposer.h>
 #include <math/seadBoundBox.h>
 #include <math/seadVector.h>
+#include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 #include "Game/UI/uiMapMarkerPlayer.h"
 #include "KingSystem/Utils/Types.h"
@@ -73,7 +74,21 @@ public:
     /// The player's icon, used as the reference for area-based visibility.
     MapMarkerPlayer* mPlayerIcon;  // 0x478
 
-    u8 _480[0x5a8 - 0x480];
+    u8 _480[0x4d0 - 0x480];
+
+    /// The position of the destination the player will warp to.
+    sead::Vector3f mWarpDestPos;  // 0x4d0
+    u8 _4dc[0x4e0 - 0x4dc];
+
+    /// The map type of the destination the player will warp to.
+    sead::FixedSafeString<64> mWarpDestMapType;  // 0x4e0
+
+    /// The map name (grid cell) of the destination the player will warp to.
+    sead::FixedSafeString<64> mWarpDestMapName;  // 0x538
+
+    /// The yaw of the destination the player will warp to.
+    f32 mWarpDestAngle;  // 0x590
+    u8 _594[0x5a8 - 0x594];
 
     /// Actor icons that are currently visible on the map.
     sead::ObjList<MapMarkerGuardian*> mVisibleActorIcons;  // 0x5a8

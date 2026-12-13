@@ -31,7 +31,7 @@ AIClassDef::~AIClassDef() {
 void AIClassDef::init(const sead::SafeString& aidef_file_name, sead::Heap* heap) {
     res::LoadRequest req;
     req.mRequester = "AIClassDef";
-    req._22 = true;
+    req.mIsOnDemandLoad = true;
     sead::FixedSafeString<128> path;
     path.format("Actor/AIDef/%s", aidef_file_name.cstr());
 
@@ -143,7 +143,7 @@ void AIClassDef::doGetDef(AIDef* def, const al::ByamlIter& iter, AIDefInstParamK
     def->no_stop = false;
     def->trigger_action = false;
     def->dynamic_param_child = false;
-    def->_24b = 0;
+    def->from_creation_params = false;
     def->num_params = 0;
     def->calc_timing = CalcTiming::AIAfter;
 
@@ -267,7 +267,7 @@ void AIClassDef::getDef(AIDef* def, const sead::SafeString& class_name,
     def->no_stop = false;
     def->trigger_action = false;
     def->dynamic_param_child = false;
-    def->_24b = 0;
+    def->from_creation_params = false;
 
     const s32 idx = getRawDefIdx(class_name, class_type);
     if (idx < 0)

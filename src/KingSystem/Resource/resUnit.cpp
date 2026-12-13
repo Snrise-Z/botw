@@ -26,9 +26,9 @@
 namespace ksys::res {
 
 ResourceUnit::ResourceUnit(const InitArg& arg)
-    : mArena(arg.arena), mLoadReqArena(arg.load_req->mArena), mLoadReqField68(arg.load_req->_68),
+    : mArena(arg.arena), mLoadReqArena(arg.load_req->mArena), mContext(arg.load_req->mContext),
       mCache(arg.cache), mFileDevice(arg.load_req->mFileDevice),
-      mLoadReqAllocSize(arg.load_req->_34), mAllocSize(arg.alloc_size), mPath(arg.path),
+      mDataOffset(arg.load_req->mDataOffset), mAllocSize(arg.alloc_size), mPath(arg.path),
       mHeap(arg.heap) {
     init(arg);
 }
@@ -39,17 +39,17 @@ bool ResourceUnit::init(const ResourceUnit::InitArg& arg) {
     mCacheFlags.makeAllZero();
     mFlags.makeAllZero();
     mStatusFlags.makeAllZero();
-    mStatus = Status::_0;
+    mStatus = Status::Idle;
     mArena = arg.arena;
     mArena1 = nullptr;
     mArena2 = nullptr;
     mLoadReqArena = arg.load_req->mArena;
     mArchiveRes = nullptr;
     mResource = nullptr;
-    mLoadReqField68 = arg.load_req->_68;
+    mContext = arg.load_req->mContext;
     mCache = arg.cache;
     mFileDevice = arg.load_req->mFileDevice;
-    mLoadReqAllocSize = arg.load_req->_34;
+    mDataOffset = arg.load_req->mDataOffset;
     mAllocSize = arg.alloc_size;
     mInfoAllocSize = 0;
     mRefCount.storeNonAtomic(0);
@@ -61,7 +61,7 @@ bool ResourceUnit::init(const ResourceUnit::InitArg& arg) {
 
     if (arg.load_req->mPackHandle) {
         SimplePackedLoadRequest request;
-        request._8 = true;
+        request.mHasHandle = true;
         request.mRequester = "ResourceUnit";
         request.mLaneId = 2;
         request.mPack = arg.load_req->mPackHandle;
@@ -89,22 +89,22 @@ bool ResourceUnit::init(const ResourceUnit::InitArg& arg) {
 
     mStatusFlags.change(StatusFlag::BufferSizeIsNonZero, arg.load_req->mBufferSize != 0);
     mStatusFlags.change(StatusFlag::LoadFromArchive, load_from_archive);
-    mStatusFlags.change(StatusFlag::LoadReqField24IsTrue, arg.load_req->_24);
+    mStatusFlags.change(StatusFlag::UseInstanceHeap, arg.load_req->mUseInstanceHeap);
 
-    mFlags.change(Flag::_1, arg.set_flag_1);
-    mFlags.change(Flag::_2, arg.set_flag_2);
-    mFlags.change(Flag::_4, arg.set_flag_4);
+    mFlags.change(Flag::PathVariant1, arg.path_variant1);
+    mFlags.change(Flag::PathVariant2, arg.path_variant2);
+    mFlags.change(Flag::Compressed, arg.compressed);
 
 #ifdef MATCHING_HACK_NX_CLANG
-    mStatusFlags.change(StatusFlag::_20000,
-                        arg.load_req_field_26 &&
-                            !*static_cast<const volatile bool*>(&arg.load_req_field_28));
+    mStatusFlags.change(StatusFlag::DeferredUnload,
+                        arg.defer_unload &&
+                            !*static_cast<const volatile bool*>(&arg.reserve_ref_count));
 #else
-    mStatusFlags.change(StatusFlag::_20000, arg.load_req_field_26 && !arg.load_req_field_28);
+    mStatusFlags.change(StatusFlag::DeferredUnload, arg.defer_unload && !arg.reserve_ref_count);
 #endif
-    mStatusFlags.change(StatusFlag::_40000, arg.load_req->_27);
+    mStatusFlags.change(StatusFlag::DeferredHeapAdjust, arg.load_req->mDeferHeapAdjust);
     mStatusFlags.change(StatusFlag::HasHeap, arg.heap != nullptr);
-    mStatusFlags.change(StatusFlag::_80000, arg.load_req_field_28);
+    mStatusFlags.change(StatusFlag::RefCountReserved, arg.reserve_ref_count);
 
     if (arg.handle) {
         arg.handle->setUnit(this);
@@ -122,7 +122,7 @@ bool ResourceUnit::init(const ResourceUnit::InitArg& arg) {
         mTask2.setDelegate(setter);
     }
 
-    if (mStatusFlags.isOn(StatusFlag::_80000)) {
+    if (mStatusFlags.isOn(StatusFlag::RefCountReserved)) {
         mRefCount.increment();
         mStatusFlags.reset(StatusFlag::NeedToIncrementRefCount);
         stubbedLogFunction();
@@ -157,14 +157,15 @@ ResourceUnit::Status ResourceUnit::getStatus() const {
 }
 
 static const ResourceUnit::Status sUnitStatusTransitionTable[] = {
-    ResourceUnit::Status::_8,  ResourceUnit::Status::_11, ResourceUnit::Status::_11,
-    ResourceUnit::Status::_14, ResourceUnit::Status::_14,
+    ResourceUnit::Status::Loaded,        ResourceUnit::Status::Parsed,
+    ResourceUnit::Status::Parsed,        ResourceUnit::Status::ParseFinished,
+    ResourceUnit::Status::ParseFinished,
 };
 
 // NON_MATCHING: ldr + sxtw -> ldrsw
 void ResourceUnit::updateStatus() {
     const s32 idx = mStatus;
-    if (Status::_2 <= idx && idx <= Status::_6)
+    if (Status::Destroying <= idx && idx <= Status::ResourceDestroying)
         mStatus = sUnitStatusTransitionTable[idx];
 }
 
@@ -172,31 +173,32 @@ bool ResourceUnit::isTask1NotQueued() const {
     return mTask1.getStatus() == Task::Status::RemovedFromQueue;
 }
 
-bool ResourceUnit::isStatus0() const {
-    return mStatus == Status::_0;
+bool ResourceUnit::isIdle() const {
+    return mStatus == Status::Idle;
 }
 
-bool ResourceUnit::isTask1ActiveOrStatus7() const {
+bool ResourceUnit::isTask1ActiveOrLoading() const {
     if (!mTask1.isInactive())
         return true;
     if (isTask1NotQueued())
         return false;
-    return mStatus == Status::_7;
+    return mStatus == Status::Loading;
 }
 
-bool ResourceUnit::isStatus1() const {
-    return mStatus == Status::_1;
+bool ResourceUnit::isUnloaded() const {
+    return mStatus == Status::Unloaded;
 }
 
 bool ResourceUnit::needsParse() const {
     auto* res = sead::DynamicCast<Resource>(mResource);
-    if (mStatus != Status::_8 && mStatus != Status::_11)
+    if (mStatus != Status::Loaded && mStatus != Status::Parsed)
         return false;
     return res && res->needsParse();
 }
 
-bool ResourceUnit::isStatus9_12_15() const {
-    return mStatus == Status::_9 || mStatus == Status::_12 || mStatus == Status::_15;
+bool ResourceUnit::isLoadOrParseFailed() const {
+    return mStatus == Status::LoadFailed || mStatus == Status::ParseFailed ||
+           mStatus == Status::ParseFinishFailed;
 }
 
 // NON_MATCHING: branching for the second if
@@ -205,19 +207,19 @@ bool ResourceUnit::isParseOk() const {
 
     const auto status = mStatus.value();
 
-    if (status == Status::_14)
+    if (status == Status::ParseFinished)
         return true;
 
-    if (status == Status::_8 && !ksys_res)
+    if (status == Status::Loaded && !ksys_res)
         return mResource != nullptr;
 
-    if (status == Status::_8 && ksys_res)
+    if (status == Status::Loaded && ksys_res)
         return !ksys_res->needsParse();
 
     return false;
 }
 
-bool ResourceUnit::isStatusFlag8000Set() const {
+bool ResourceUnit::isNeedToIncrementRefCountSet() const {
     return mStatusFlags.isOn(StatusFlag::NeedToIncrementRefCount);
 }
 
@@ -256,7 +258,7 @@ bool ResourceUnit::removeTask3FromQueue() {
 }
 
 void ResourceUnit::requestInitLoad(const RequestInitLoadArg& arg) {
-    mStatus = Status::_7;
+    mStatus = Status::Loading;
 
     TaskRequest req;
     req.mHasHandle = arg.has_handle;
@@ -276,9 +278,9 @@ void ResourceUnit::requestInitLoad(const RequestInitLoadArg& arg) {
 bool ResourceUnit::waitForResourceAndParse(Context* context) {
     const auto adjust_heap_and_dec_ref = [&] {
         adjustHeapAndArena();
-        if (mStatusFlags.isOn(StatusFlag::_80000)) {
+        if (mStatusFlags.isOn(StatusFlag::RefCountReserved)) {
             mRefCount.decrement();
-            mStatusFlags.reset(StatusFlag::_80000);
+            mStatusFlags.reset(StatusFlag::RefCountReserved);
             ksys::res::stubbedLogFunction();
         }
     };
@@ -288,7 +290,7 @@ bool ResourceUnit::waitForResourceAndParse(Context* context) {
 
     if (mCounter.increment() >= 1) {
         mEvent.wait();
-        if (mStatus != Status::_15 && mStatus != Status::_12)
+        if (mStatus != Status::ParseFinishFailed && mStatus != Status::ParseFailed)
             return true;
         ksys::res::stubbedLogFunction();
         return false;
@@ -303,15 +305,15 @@ bool ResourceUnit::waitForResourceAndParse(Context* context) {
             return true;
         }
 
-        bool finish_parsing = mStatus != Status::_8;
+        bool finish_parsing = mStatus != Status::Loaded;
         if (!finish_parsing) {
             auto* heap = mHeap;
-            mStatus = Status::_10;
+            mStatus = Status::Parsing;
             if (context)
                 res->setContext(context);
 
             if (res->parse(context, heap)) {
-                mStatus = Status::_11;
+                mStatus = Status::Parsed;
                 finish_parsing = true;
             } else {
                 adjust_heap_and_dec_ref();
@@ -319,7 +321,7 @@ bool ResourceUnit::waitForResourceAndParse(Context* context) {
         }
 
         if (finish_parsing) {
-            mStatus = Status::_13;
+            mStatus = Status::FinishingParse;
             if (mResource) {
                 bool ok = true;
                 if (auto* ksys_res = sead::DynamicCast<ksys::res::Resource>(mResource)) {
@@ -327,7 +329,7 @@ bool ResourceUnit::waitForResourceAndParse(Context* context) {
                         ksys_res->setContext(context);
                     ok = ksys_res->finishParsing(context);
                 }
-                mStatus = ok ? Status::_14 : Status::_15;
+                mStatus = ok ? Status::ParseFinished : Status::ParseFinishFailed;
                 if (ok) {
                     adjustHeapAndArena();
                     mEvent.setSignal();
@@ -340,7 +342,7 @@ bool ResourceUnit::waitForResourceAndParse(Context* context) {
     }
 
     if (set_status_12)
-        mStatus = Status::_12;
+        mStatus = Status::ParseFailed;
 
     mEvent.setSignal();
 
@@ -355,31 +357,31 @@ bool ResourceUnit::waitForTask1() {
 
 void ResourceUnit::adjustHeapAndArena() {
     if (mStatusFlags.isOn(StatusFlag::HasHeap)) {
-        mStatusFlags.set(StatusFlag::_8);
+        mStatusFlags.set(StatusFlag::HeapSizeAccounted);
         return;
     }
 
-    if (mStatusFlags.isOn(StatusFlag::_8)) {
+    if (mStatusFlags.isOn(StatusFlag::HeapSizeAccounted)) {
         auto* arena = mArena1;
 
-        if (mStatusFlags.isOff(StatusFlag::_2)) {
+        if (mStatusFlags.isOff(StatusFlag::ArenaSizeAdded)) {
             arena->addSize(mHeap ? mHeap->getSize() : 0);
-            mStatusFlags.set(StatusFlag::_2);
+            mStatusFlags.set(StatusFlag::ArenaSizeAdded);
         }
 
-        if (mStatusFlags.isOff(StatusFlag::_4) &&
+        if (mStatusFlags.isOff(StatusFlag::ArenaSize2Added) &&
             mStatusFlags.isOff(StatusFlag::NeedToIncrementRefCount)) {
             arena->addSize2(mHeap ? mHeap->getSize() : 0);
-            mStatusFlags.set(StatusFlag::_4);
+            mStatusFlags.set(StatusFlag::ArenaSize2Added);
             return;
         }
 
     } else {
-        if (mStatusFlags.isOn(StatusFlag::_40000)) {
+        if (mStatusFlags.isOn(StatusFlag::DeferredHeapAdjust)) {
             ControlTaskRequest req{false};
             req.mHasHandle = false;
             req.mSynchronous = false;
-            req.mLaneId = u8(res::ResourceMgrTask::LaneId::_10);
+            req.mLaneId = u8(res::ResourceMgrTask::LaneId::Lane10);
             req.mThread = res::ResourceMgrTask::instance()->getResourceMemoryThread();
             req.mDelegate = &res::ResourceMgrTask::instance()->getUnitAdjustHeapFn();
             req.mUserData = this;
@@ -390,15 +392,15 @@ void ResourceUnit::adjustHeapAndArena() {
 
         auto* arena = mArena1;
 
-        if (mStatusFlags.isOff(StatusFlag::_2)) {
+        if (mStatusFlags.isOff(StatusFlag::ArenaSizeAdded)) {
             arena->addSize(mHeap ? mHeap->getSize() : 0);
-            mStatusFlags.set(StatusFlag::_2);
+            mStatusFlags.set(StatusFlag::ArenaSizeAdded);
         }
 
-        if (mStatusFlags.isOff(StatusFlag::_4) &&
+        if (mStatusFlags.isOff(StatusFlag::ArenaSize2Added) &&
             mStatusFlags.isOff(StatusFlag::NeedToIncrementRefCount)) {
             arena->addSize2(mHeap ? mHeap->getSize() : 0);
-            mStatusFlags.set(StatusFlag::_4);
+            mStatusFlags.set(StatusFlag::ArenaSize2Added);
             return;
         }
     }
@@ -412,21 +414,21 @@ void ResourceUnit::detachFromHandle_(Handle* handle) {
     handle->setUnit(nullptr);
 }
 
-void ResourceUnit::setStatusFlag10000() {
-    mStatusFlags.set(StatusFlag::_10000);
+void ResourceUnit::setCacheClearRequested() {
+    mStatusFlags.set(StatusFlag::CacheClearRequested);
 }
 
-bool ResourceUnit::isStatusFlag10000Set() const {
-    return mStatusFlags.isOn(StatusFlag::_10000);
+bool ResourceUnit::isCacheClearRequested() const {
+    return mStatusFlags.isOn(StatusFlag::CacheClearRequested);
 }
 
 // NON_MATCHING: codegen only: the inlined sead fixed-string helpers use different scratch
 // registers and instruction scheduling (length accumulator, output-path spill, and direct vs.
 // devirtualised assureTerminationImpl_ calls); control flow, call sequence and semantics match.
 u32 ResourceUnit::readFilePathAndGetBufSize(sead::BufferedSafeString& path) {
-    const bool flag1 = mFlags.isOn(Flag::_1);
-    const bool flag2 = mFlags.isOn(Flag::_2);
-    const bool flag4 = mFlags.isOn(Flag::_4);
+    const bool flag1 = mFlags.isOn(Flag::PathVariant1);
+    const bool flag2 = mFlags.isOn(Flag::PathVariant2);
+    const bool flag4 = mFlags.isOn(Flag::Compressed);
 
     sead::FixedSafeString<32> ext;
     sead::FixedSafeString<32> small_ext;
@@ -475,9 +477,9 @@ u32 ResourceUnit::readFilePathAndGetBufSize(sead::BufferedSafeString& path) {
 
         u32 size = determineHeapSize(candidate, true, false, false);
         if (size != 0) {
-            mFlags.reset(Flag::_1);
-            mFlags.reset(Flag::_2);
-            mFlags.set(Flag::_4);
+            mFlags.reset(Flag::PathVariant1);
+            mFlags.reset(Flag::PathVariant2);
+            mFlags.set(Flag::Compressed);
             path.copy(candidate);
             return size;
         }
@@ -491,9 +493,9 @@ u32 ResourceUnit::readFilePathAndGetBufSize(sead::BufferedSafeString& path) {
     if (size == 0)
         return 0;
 
-    mFlags.reset(Flag::_1);
-    mFlags.reset(Flag::_2);
-    mFlags.reset(Flag::_4);
+    mFlags.reset(Flag::PathVariant1);
+    mFlags.reset(Flag::PathVariant2);
+    mFlags.reset(Flag::Compressed);
     path.copy(candidate);
     stubbedLogFunction();
 
@@ -508,7 +510,7 @@ u32 ResourceUnit::readFilePathAndGetBufSize(sead::BufferedSafeString& path) {
 // registers, which shifts a few independent pointer loads and the small stack slot holding the
 // file size; the calls, branches and semantics are identical.
 void ResourceUnit::load() {
-    if (mFlags.isOff(Flag::_4)) {
+    if (mFlags.isOff(Flag::Compressed)) {
         if (mLoadArg.device == sead::FileDeviceMgr::instance()->getMainFileDevice() ||
             mLoadArg.device == ResourceMgrTask::instance()->getOffsetReadFileDevice()) {
             mResource = sead::DynamicCast<sead::DirectResource>(
@@ -555,7 +557,7 @@ void ResourceUnit::load() {
     }
 
     u32 file_size = 0;
-    if (mFlags.isOff(Flag::_4)) {
+    if (mFlags.isOff(Flag::Compressed)) {
         if (!mLoadArg.device->tryGetFileSize(&file_size, mLoadArg.path))
             return;
     } else {
@@ -641,7 +643,7 @@ u32 ResourceUnit::readFilePathInternalAndGetBufSize(sead::SafeStringBase<char>& 
     arg.flag4_try_decomp = flag4_try_decomp;
     arg.flag2 = flag2;
 
-    ResourceMgrTask::instance()->getHeapSizeForResLoad(&info, arg);
+    ResourceMgrTask::instance()->getHeapSizeForResLoad(&info, &arg);
     mInfoAllocSize = info.alloc_size;
 
     if (info.buffer_size != 0) {
@@ -677,7 +679,7 @@ bool ResourceUnit::readFilePathAndMakeHeapAndPrepareLoadIfArchive(void*) {
     if (returnFalse())
         stubbedLogFunction();
 
-    mStatus = Status::_7;
+    mStatus = Status::Loading;
 
     sead::FixedSafeString<384> path;
     const u32 size = readFilePathAndGetBufSize(path);
@@ -685,13 +687,13 @@ bool ResourceUnit::readFilePathAndMakeHeapAndPrepareLoadIfArchive(void*) {
 
     if (size == 0) {
         mStatusFlags.set(StatusFlag::FailedMaybe);
-        if (flags.isOn(StatusFlag::_80000)) {
+        if (flags.isOn(StatusFlag::RefCountReserved)) {
             mRefCount.decrement();
-            mStatusFlags.reset(StatusFlag::_80000);
+            mStatusFlags.reset(StatusFlag::RefCountReserved);
             stubbedLogFunction();
         }
 
-        mStatus = Status::_9;
+        mStatus = Status::LoadFailed;
         mEvent.setSignal();
         stubbedLogFunction();
         return false;
@@ -708,14 +710,14 @@ bool ResourceUnit::readFilePathAndMakeHeapAndPrepareLoadIfArchive(void*) {
 
         sead::Heap* heap = ResourceMgrTask::instance()->makeHeapForUnit(arg);
         if (!heap) {
-            mStatusFlags.set(StatusFlag::_80);
-            if (mStatusFlags.isOn(StatusFlag::_80000)) {
+            mStatusFlags.set(StatusFlag::HeapAllocFailed);
+            if (mStatusFlags.isOn(StatusFlag::RefCountReserved)) {
                 mRefCount.decrement();
-                mStatusFlags.reset(StatusFlag::_80000);
+                mStatusFlags.reset(StatusFlag::RefCountReserved);
                 stubbedLogFunction();
             }
 
-            mStatus = Status::_9;
+            mStatus = Status::LoadFailed;
             mEvent.setSignal();
             if (!mArena1 || !mArena1->isFlag1Set() || returnFalse())
                 stubbedLogFunction();
@@ -730,14 +732,14 @@ bool ResourceUnit::readFilePathAndMakeHeapAndPrepareLoadIfArchive(void*) {
     } else {
         sead::Heap* heap = mHeap;
         if (heap->getMaxAllocatableSize(8) < size) {
-            mStatusFlags.set(StatusFlag::_80);
-            if (mStatusFlags.isOn(StatusFlag::_80000)) {
+            mStatusFlags.set(StatusFlag::HeapAllocFailed);
+            if (mStatusFlags.isOn(StatusFlag::RefCountReserved)) {
                 mRefCount.decrement();
-                mStatusFlags.reset(StatusFlag::_80000);
+                mStatusFlags.reset(StatusFlag::RefCountReserved);
                 stubbedLogFunction();
             }
 
-            mStatus = Status::_9;
+            mStatus = Status::LoadFailed;
             mEvent.setSignal();
             stubbedLogFunction();
             return false;
@@ -747,9 +749,9 @@ bool ResourceUnit::readFilePathAndMakeHeapAndPrepareLoadIfArchive(void*) {
         mLoadArg.load_data_heap = heap;
         mHeap = heap;
         if (!heap) {
-            if (mStatusFlags.isOn(StatusFlag::_80000)) {
+            if (mStatusFlags.isOn(StatusFlag::RefCountReserved)) {
                 mRefCount.decrement();
-                mStatusFlags.reset(StatusFlag::_80000);
+                mStatusFlags.reset(StatusFlag::RefCountReserved);
                 stubbedLogFunction();
             }
             stubbedLogFunction();
@@ -794,9 +796,9 @@ bool ResourceUnit::prepareLoad() {
     if (returnFalse())
         stubbedLogFunction();
 
-    const bool flag1 = mFlags.isOn(Flag::_1);
-    const bool flag2 = mFlags.isOn(Flag::_2);
-    const bool flag4 = mFlags.isOn(Flag::_4);
+    const bool flag1 = mFlags.isOn(Flag::PathVariant1);
+    const bool flag2 = mFlags.isOn(Flag::PathVariant2);
+    const bool flag4 = mFlags.isOn(Flag::Compressed);
 
     sead::FixedSafeString<32> ext;
     sead::FixedSafeString<32> small_ext;
@@ -836,7 +838,7 @@ bool ResourceUnit::prepareLoad() {
     }
 
     if (sead::IsDerivedFrom<sead::ArchiveFileDevice>(device) &&
-        mStatusFlags.isOn(StatusFlag::LoadReqField24IsTrue)) {
+        mStatusFlags.isOn(StatusFlag::UseInstanceHeap)) {
         mLoadArg.load_data_heap = nullptr;
     }
 
@@ -845,15 +847,15 @@ bool ResourceUnit::prepareLoad() {
             static_cast<ArchiveFileDevice*>(archive_device)->setArchive(mArchiveRes);
     }
 
-    if (mLoadReqAllocSize != 0) {
+    if (mDataOffset != 0) {
         auto* offset_device = ResourceMgrTask::instance()->getOffsetReadFileDevice();
         offset_device->setFileDevice(mLoadArg.device);
-        offset_device->setReadOffset(mLoadReqAllocSize);
+        offset_device->setReadOffset(mDataOffset);
         mLoadArg.device = offset_device;
     }
 
-    if (mLoadReqField68)
-        setResLoadArgAllocSize(mLoadReqField68);
+    if (mContext)
+        setResLoadArgAllocSize(mContext);
 
     load();
 
@@ -863,58 +865,58 @@ bool ResourceUnit::prepareLoad() {
     mArchiveRes = nullptr;
     mArchiveResHandle.requestUnload();
 
-    if (mLoadReqField68)
+    if (mContext)
         clearResLoadArgAllocSize();
 
     if (auto* resource = sead::DynamicCast<ksys::res::Resource>(mResource)) {
-        resource->mAllocSize = mLoadReqAllocSize;
+        resource->mAllocSize = mDataOffset;
 
         if (!resource->needsParse()) {
             adjustHeapAndArena();
-            mStatus = Status::_8;
+            mStatus = Status::Loaded;
             mEvent.setSignal();
         } else if (resource->needsParse()) {
-            if (static_cast<Context*>(mLoadReqField68))
-                resource->setContext(static_cast<Context*>(mLoadReqField68));
+            if (static_cast<Context*>(mContext))
+                resource->setContext(static_cast<Context*>(mContext));
 
-            mStatus = Status::_8;
+            mStatus = Status::Loaded;
             mEvent.resetSignal();
         } else {
-            if (mStatusFlags.isOn(StatusFlag::_80000)) {
+            if (mStatusFlags.isOn(StatusFlag::RefCountReserved)) {
                 mRefCount.decrement();
-                mStatusFlags.reset(StatusFlag::_80000);
+                mStatusFlags.reset(StatusFlag::RefCountReserved);
                 stubbedLogFunction();
             }
 
-            mStatus = Status::_9;
+            mStatus = Status::LoadFailed;
             mEvent.setSignal();
         }
     } else if (mResource) {
         adjustHeapAndArena();
-        mStatus = Status::_8;
+        mStatus = Status::Loaded;
         mEvent.setSignal();
     } else {
-        if (mStatusFlags.isOn(StatusFlag::_80000)) {
+        if (mStatusFlags.isOn(StatusFlag::RefCountReserved)) {
             mRefCount.decrement();
-            mStatusFlags.reset(StatusFlag::_80000);
+            mStatusFlags.reset(StatusFlag::RefCountReserved);
             stubbedLogFunction();
         }
 
-        mStatus = Status::_9;
+        mStatus = Status::LoadFailed;
         mEvent.setSignal();
     }
 
     if (returnFalse())
         stubbedLogFunction();
 
-    return mStatus == Status::_8;
+    return mStatus == Status::Loaded;
 }
 
 // NON_MATCHING: codegen only: the TaskRequest fields and the lane lookup are scheduled in a
 // different order and the lookup keeps the default zero-initialisation of mLaneId; the calls,
 // branches and semantics are identical.
 void ResourceUnit::requestPrepareLoad(TaskPostRunResult* result, const TaskPostRunContext& ctx) {
-    if (!mHeap || mStatus != Status::_7)
+    if (!mHeap || mStatus != Status::Loading)
         return;
 
     const u8 lane = ctx.mTask->getLaneId();
@@ -952,25 +954,25 @@ void ResourceUnit::requestPrepareLoad(TaskPostRunResult* result, const TaskPostR
 
 bool ResourceUnit::destroyResource() {
     switch (mStatus) {
-    case Status::_5:
-    case Status::_14:
-    case Status::_15:
+    case Status::ResourceDestroyPending:
+    case Status::ParseFinished:
+    case Status::ParseFinishFailed:
         break;
     default:
-        mStatus = Status::_11;
+        mStatus = Status::Parsed;
         return false;
     }
 
     auto* resource = mResource;
     if (!resource) {
-        mStatus = Status::_11;
+        mStatus = Status::Parsed;
         return false;
     }
 
     if (auto* ksys_resource = sead::DynamicCast<ksys::res::Resource>(resource)) {
-        mStatus = Status::_6;
+        mStatus = Status::ResourceDestroying;
         if (!ksys_resource->m7()) {
-            mStatus = Status::_5;
+            mStatus = Status::ResourceDestroyPending;
             stubbedLogFunction();
             return false;
         }
@@ -978,7 +980,7 @@ bool ResourceUnit::destroyResource() {
 
     mCounter.storeNonAtomic(0);
     mEvent.resetSignal();
-    mStatus = Status::_11;
+    mStatus = Status::Parsed;
     return true;
 }
 
@@ -993,7 +995,7 @@ bool ResourceUnit::clearCacheUnloadDestroyDev() {
         return false;
     }
 
-    if (mStatus == Status::_1)
+    if (mStatus == Status::Unloaded)
         return false;
 
     if (returnFalse())
@@ -1005,13 +1007,13 @@ bool ResourceUnit::clearCacheUnloadDestroyDev() {
     }
 
     switch (mStatus) {
-    case Status::_10:
-    case Status::_13:
+    case Status::Parsing:
+    case Status::FinishingParse:
         mEvent.wait();
         [[fallthrough]];
 
-    case Status::_14:
-    case Status::_15:
+    case Status::ParseFinished:
+    case Status::ParseFinishFailed:
         if (!destroyResource()) {
             if (returnFalse())
                 stubbedLogFunction();
@@ -1019,26 +1021,26 @@ bool ResourceUnit::clearCacheUnloadDestroyDev() {
         }
         [[fallthrough]];
 
-    case Status::_11:
-    case Status::_12:
-        if (mStatus == Status::_11 || mStatus == Status::_12) {
+    case Status::Parsed:
+    case Status::ParseFailed:
+        if (mStatus == Status::Parsed || mStatus == Status::ParseFailed) {
             if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
-                mStatus = Status::_4;
+                mStatus = Status::Finalizing;
                 if (!resource->finalize())
-                    mStatus = Status::_3;
+                    mStatus = Status::FinalizeFailed;
                 mCounter.storeNonAtomic(0);
                 mEvent.resetSignal();
             }
         }
-        mStatus = Status::_8;
+        mStatus = Status::Loaded;
         if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
-            mStatus = Status::_2;
+            mStatus = Status::Destroying;
             resource->onDestroy();
         }
-        mStatus = Status::_0;
+        mStatus = Status::Idle;
         break;
 
-    case Status::_5:
+    case Status::ResourceDestroyPending:
         if (returnFalse())
             stubbedLogFunction();
         if (destroyResource())
@@ -1047,44 +1049,44 @@ bool ResourceUnit::clearCacheUnloadDestroyDev() {
             stubbedLogFunction();
         return false;
 
-    case Status::_7:
+    case Status::Loading:
         mTask1.removeFromQueue();
         mArchiveRes = nullptr;
         mArchiveResHandle.requestUnload();
         if (mTask1.getStatus() != Task::Status::RemovedFromQueue &&
-            (mStatus.value() & ~1) == Status::_8) {
+            (mStatus.value() & ~1) == Status::Loaded) {
             if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
-                mStatus = Status::_2;
+                mStatus = Status::Destroying;
                 resource->onDestroy();
             }
         }
-        mStatus = Status::_0;
+        mStatus = Status::Idle;
         break;
 
-    case Status::_8:
-    case Status::_9:
+    case Status::Loaded:
+    case Status::LoadFailed:
         if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
-            mStatus = Status::_2;
+            mStatus = Status::Destroying;
             resource->onDestroy();
         }
-        mStatus = Status::_0;
+        mStatus = Status::Idle;
         break;
 
     default:
         break;
     }
 
-    mStatus = Status::_1;
+    mStatus = Status::Unloaded;
 
     if (mHeap) {
         mTask2.removeFromQueue();
 
-        if (mStatusFlags.isOn(StatusFlag::_2)) {
+        if (mStatusFlags.isOn(StatusFlag::ArenaSizeAdded)) {
             mArena1->addSize(-(mHeap ? mHeap->getSize() : 0));
-            mStatusFlags.reset(StatusFlag::_2);
+            mStatusFlags.reset(StatusFlag::ArenaSizeAdded);
         }
 
-        if (mStatus == Status::_1 && mResource) {
+        if (mStatus == Status::Unloaded && mResource) {
             sead::ResourceMgr::instance()->unload(mResource);
             mResource = nullptr;
         }
@@ -1105,27 +1107,27 @@ bool ResourceUnit::clearCacheUnloadDestroyDev() {
 bool ResourceUnit::unload() {
     sead::ScopedCurrentHeapSetter heap_setter(mHeap);
 
-    if (mStatusFlags.isOn(StatusFlag::_4)) {
+    if (mStatusFlags.isOn(StatusFlag::ArenaSize2Added)) {
         mArena1->addSize2(-(mHeap ? mHeap->getSize() : 0));
-        mStatusFlags.reset(StatusFlag::_4);
+        mStatusFlags.reset(StatusFlag::ArenaSize2Added);
     }
 
     if (returnFalse())
         stubbedLogFunction();
 
-    if (mStatusFlags.isOn(StatusFlag::_20000)) {
+    if (mStatusFlags.isOn(StatusFlag::DeferredUnload)) {
         switch (mStatus) {
-        case Status::_0:
+        case Status::Idle:
             if (mTask1.getStatus() != Task::Status::RemovedFromQueue)
                 break;
             stubbedLogFunction();
-            mStatusFlags.reset(StatusFlag::_20000);
+            mStatusFlags.reset(StatusFlag::DeferredUnload);
             mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
             if (returnFalse())
                 stubbedLogFunction();
             break;
 
-        case Status::_5:
+        case Status::ResourceDestroyPending:
             if (returnFalse())
                 stubbedLogFunction();
             if (destroyResource())
@@ -1134,29 +1136,29 @@ bool ResourceUnit::unload() {
                 stubbedLogFunction();
             return false;
 
-        case Status::_9:
-            mStatusFlags.reset(StatusFlag::_20000);
+        case Status::LoadFailed:
+            mStatusFlags.reset(StatusFlag::DeferredUnload);
             if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
-                mStatus = Status::_2;
+                mStatus = Status::Destroying;
                 resource->onDestroy();
             }
-            mStatus = Status::_0;
+            mStatus = Status::Idle;
             mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
             if (returnFalse())
                 stubbedLogFunction();
             break;
 
-        case Status::_10:
+        case Status::Parsing:
             mEvent.wait();
-            if (mStatus == Status::_14) {
+            if (mStatus == Status::ParseFinished) {
                 if (destroyResource())
                     break;
                 if (returnFalse())
                     stubbedLogFunction();
                 return false;
             }
-            mStatusFlags.reset(StatusFlag::_20000);
-            if (mStatus != Status::_15) {
+            mStatusFlags.reset(StatusFlag::DeferredUnload);
+            if (mStatus != Status::ParseFinishFailed) {
                 mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
                 if (returnFalse())
                     stubbedLogFunction();
@@ -1164,8 +1166,8 @@ bool ResourceUnit::unload() {
             }
             [[fallthrough]];
 
-        case Status::_15:
-            mStatusFlags.reset(StatusFlag::_20000);
+        case Status::ParseFinishFailed:
+            mStatusFlags.reset(StatusFlag::DeferredUnload);
             if (!destroyResource()) {
                 if (returnFalse())
                     stubbedLogFunction();
@@ -1173,58 +1175,58 @@ bool ResourceUnit::unload() {
             }
             [[fallthrough]];
 
-        case Status::_12:
-            mStatusFlags.reset(StatusFlag::_20000);
-            if (mStatus == Status::_11 || mStatus == Status::_12) {
+        case Status::ParseFailed:
+            mStatusFlags.reset(StatusFlag::DeferredUnload);
+            if (mStatus == Status::Parsed || mStatus == Status::ParseFailed) {
                 if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
-                    mStatus = Status::_4;
+                    mStatus = Status::Finalizing;
                     if (!resource->finalize())
-                        mStatus = Status::_3;
+                        mStatus = Status::FinalizeFailed;
                     mCounter.storeNonAtomic(0);
                     mEvent.resetSignal();
                 }
             }
-            mStatus = Status::_8;
+            mStatus = Status::Loaded;
             if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
-                mStatus = Status::_2;
+                mStatus = Status::Destroying;
                 resource->onDestroy();
             }
-            mStatus = Status::_0;
+            mStatus = Status::Idle;
             mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
             if (returnFalse())
                 stubbedLogFunction();
             break;
 
-        case Status::_13:
+        case Status::FinishingParse:
             mEvent.wait();
-            if (mStatus == Status::_15) {
-                mStatusFlags.reset(StatusFlag::_20000);
+            if (mStatus == Status::ParseFinishFailed) {
+                mStatusFlags.reset(StatusFlag::DeferredUnload);
                 if (!destroyResource()) {
                     if (returnFalse())
                         stubbedLogFunction();
                     return false;
                 }
-                if (mStatus == Status::_11 || mStatus == Status::_12) {
+                if (mStatus == Status::Parsed || mStatus == Status::ParseFailed) {
                     if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
-                        mStatus = Status::_4;
+                        mStatus = Status::Finalizing;
                         if (!resource->finalize())
-                            mStatus = Status::_3;
+                            mStatus = Status::FinalizeFailed;
                         mCounter.storeNonAtomic(0);
                         mEvent.resetSignal();
                     }
                 }
-                mStatus = Status::_8;
+                mStatus = Status::Loaded;
                 if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
-                    mStatus = Status::_2;
+                    mStatus = Status::Destroying;
                     resource->onDestroy();
                 }
-                mStatus = Status::_0;
+                mStatus = Status::Idle;
                 mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
                 if (returnFalse())
                     stubbedLogFunction();
                 break;
             }
-            if (mStatus != Status::_14)
+            if (mStatus != Status::ParseFinished)
                 break;
             if (destroyResource())
                 break;
@@ -1232,7 +1234,7 @@ bool ResourceUnit::unload() {
                 stubbedLogFunction();
             return false;
 
-        case Status::_14:
+        case Status::ParseFinished:
             if (destroyResource())
                 break;
             if (returnFalse())
@@ -1244,15 +1246,15 @@ bool ResourceUnit::unload() {
         }
     } else {
         switch (mStatus) {
-        case Status::_10:
-        case Status::_13:
+        case Status::Parsing:
+        case Status::FinishingParse:
             mEvent.wait();
             [[fallthrough]];
 
-        case Status::_5:
-        case Status::_14:
-        case Status::_15:
-            if (mStatus == Status::_5 && returnFalse())
+        case Status::ResourceDestroyPending:
+        case Status::ParseFinished:
+        case Status::ParseFinishFailed:
+            if (mStatus == Status::ResourceDestroyPending && returnFalse())
                 stubbedLogFunction();
             if (!destroyResource()) {
                 if (returnFalse())
@@ -1261,48 +1263,48 @@ bool ResourceUnit::unload() {
             }
             [[fallthrough]];
 
-        case Status::_11:
-        case Status::_12:
-            if (mStatus == Status::_11 || mStatus == Status::_12) {
+        case Status::Parsed:
+        case Status::ParseFailed:
+            if (mStatus == Status::Parsed || mStatus == Status::ParseFailed) {
                 if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
-                    mStatus = Status::_4;
+                    mStatus = Status::Finalizing;
                     if (!resource->finalize())
-                        mStatus = Status::_3;
+                        mStatus = Status::FinalizeFailed;
                     mCounter.storeNonAtomic(0);
                     mEvent.resetSignal();
                 }
             }
-            mStatus = Status::_8;
+            mStatus = Status::Loaded;
             if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
-                mStatus = Status::_2;
+                mStatus = Status::Destroying;
                 resource->onDestroy();
             }
-            mStatus = Status::_0;
+            mStatus = Status::Idle;
             mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
             break;
 
-        case Status::_7:
+        case Status::Loading:
             mTask1.removeFromQueue();
             mArchiveRes = nullptr;
             mArchiveResHandle.requestUnload();
             if (mTask1.getStatus() != Task::Status::RemovedFromQueue &&
-                (mStatus.value() & ~1) == Status::_8) {
+                (mStatus.value() & ~1) == Status::Loaded) {
                 if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
-                    mStatus = Status::_2;
+                    mStatus = Status::Destroying;
                     resource->onDestroy();
                 }
             }
-            mStatus = Status::_0;
+            mStatus = Status::Idle;
             mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
             break;
 
-        case Status::_8:
-        case Status::_9:
+        case Status::Loaded:
+        case Status::LoadFailed:
             if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
-                mStatus = Status::_2;
+                mStatus = Status::Destroying;
                 resource->onDestroy();
             }
-            mStatus = Status::_0;
+            mStatus = Status::Idle;
             mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
             break;
 
@@ -1314,10 +1316,10 @@ bool ResourceUnit::unload() {
 
     if (mCacheFlags.isOn(CacheFlag::IsLinkedToCache)) {
         mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
-        if (mStatusFlags.isOn(StatusFlag::_20000) && mArena2)
+        if (mStatusFlags.isOn(StatusFlag::DeferredUnload) && mArena2)
             mArena2->addUnit(this);
     } else {
-        mStatusFlags.set(StatusFlag::_10000);
+        mStatusFlags.set(StatusFlag::CacheClearRequested);
         clearCacheUnloadDestroyDev();
     }
 
@@ -1337,10 +1339,11 @@ bool ResourceUnit::unloadForSync() {
 
     mRefCount.decrement();
 
-    if (mStatusFlags.isOn(StatusFlag::_80000) && mRefCount == 1) {
-        if (ResourceMgrTask::instance()->isFlag4Set() && mStatusFlags.isOn(StatusFlag::_80000)) {
+    if (mStatusFlags.isOn(StatusFlag::RefCountReserved) && mRefCount == 1) {
+        if (ResourceMgrTask::instance()->isFlag4Set() &&
+            mStatusFlags.isOn(StatusFlag::RefCountReserved)) {
             mRefCount.decrement();
-            mStatusFlags.reset(StatusFlag::_80000);
+            mStatusFlags.reset(StatusFlag::RefCountReserved);
             stubbedLogFunction();
         }
     }
@@ -1351,22 +1354,22 @@ bool ResourceUnit::unloadForSync() {
                 mCache->eraseUnit(this);
             else
                 stubbedLogFunction();
-            mStatusFlags.reset(StatusFlag::_20000);
+            mStatusFlags.reset(StatusFlag::DeferredUnload);
         };
 
-        if (mStatusFlags.isOff(StatusFlag::_20000)) {
+        if (mStatusFlags.isOff(StatusFlag::DeferredUnload)) {
             erase_cache();
         } else {
             switch (mStatus) {
-            case Status::_9:
-            case Status::_12:
-            case Status::_15:
+            case Status::LoadFailed:
+            case Status::ParseFailed:
+            case Status::ParseFinishFailed:
                 erase_cache();
                 break;
-            case Status::_10:
-            case Status::_13:
+            case Status::Parsing:
+            case Status::FinishingParse:
                 mEvent.wait();
-                if (mStatus == Status::_15)
+                if (mStatus == Status::ParseFinishFailed)
                     erase_cache();
                 break;
             default:
@@ -1410,7 +1413,7 @@ void clearCacheAndDeleteUnit(ResourceUnit* unit, TaskPostRunResult* result,
     if (returnFalse())
         stubbedLogFunction();
 
-    if (unit->getStatus() != ResourceUnit::Status::_5) {
+    if (unit->getStatus() != ResourceUnit::Status::ResourceDestroyPending) {
         ResourceUnit* p_unit = unit;
         ResourceMgrTask::instance()->requestDeleteUnit(&p_unit);
         result->setResult(false);
@@ -1429,7 +1432,7 @@ void clearCacheAndDeleteUnit(ResourceUnit* unit, TaskPostRunResult* result,
             ControlTaskRequest req;
             req.mHasHandle = true;
             req.mSynchronous = false;
-            req.mLaneId = u8(ResourceMgrTask::LaneId::_9);
+            req.mLaneId = u8(ResourceMgrTask::LaneId::Lane9);
             req.mThread = ResourceMgrTask::instance()->getResourceMemoryThread();
             req.mDelegate = &ResourceMgrTask::instance()->getUnitClearCacheFn().fn;
             req.mUserData = unit;

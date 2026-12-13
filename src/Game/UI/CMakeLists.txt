@@ -4,6 +4,8 @@ target_sources(uking PRIVATE
   AlbumPictureIndexTable.h
   uiAppMapIconPart.cpp
   uiAppMapIconPart.h
+  uiDungeonMapState.cpp
+  uiDungeonMapState.h
   uiDurationTimer.h
   uiFadeProgress.cpp
   uiFadeProgress.h
@@ -56,6 +58,8 @@ target_sources(uking PRIVATE
   uiPickUpWinMaterial.h
   uiPictureLoader.cpp
   uiPictureLoader.h
+  uiPictureResource.h
+  uiPictureTextureResourceMaybe.h
   uiRuneAppDisplayInfo.h
   uiScreenAppMap.h
   uiScreenEx.h

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/Event/evtResidentEvent.h"
 
 namespace uking::ai {
 
@@ -13,7 +14,12 @@ public:
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
+    void calc_() override;
     void loadParams_() override;
+
+    bool isFailed() const override;
+    bool isFinished() const override;
+    bool isChangeable() const override;
 
 protected:
     // static_param at offset 0x38
@@ -26,6 +32,13 @@ protected:
     sead::SafeString mDemoName_s{};
     // static_param at offset 0x60
     sead::SafeString mDemoEntryPoint_s{};
+    // 0x70
+    ksys::evt::ResidentEvent mResidentEvent;
+    // 0x240
+    s32 mLastLife{};
+    // 0x244
+    bool mIsDemoCalled{};
 };
+KSYS_CHECK_SIZE_NX150(LifeChangeDemoCaller, 0x248);
 
 }  // namespace uking::ai

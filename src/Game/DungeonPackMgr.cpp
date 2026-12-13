@@ -26,8 +26,8 @@ void DungeonPackMgr::submitLoadPackRequest(const sead::SafeString& name) {
 
     ksys::res::LoadRequest request;
     request.mRequester = "DungeonPackMgr";
-    request._8 = true;
-    request._26 = false;
+    request.mHasHandle = true;
+    request.mDeferUnload = false;
     request.mArena = mOverlayArena;
 
     if (auto* aoc_mgr = ksys::aoc::Manager::instance()) {

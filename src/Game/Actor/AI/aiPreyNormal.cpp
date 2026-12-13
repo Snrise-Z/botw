@@ -68,7 +68,7 @@ void PreyNormal::calc_() {
         return;
     }
 
-    if (!mActor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::_2000000) &&
+    if (!mActor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::IsAware) &&
         mTimer110.value > sead::Mathf::epsilon()) {
         mTimer110.update();
     }

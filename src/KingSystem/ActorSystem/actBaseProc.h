@@ -38,7 +38,8 @@ public:
     };
 
     enum class DeleteReason : u32 {
-        _0 = 0,
+        /// An ordinary deletion request (map/actor cleanup, item release, ...).
+        Normal = 0,
         _1 = 1,
         _2 = 2,
         BaseProcMgrDeleteAll = 4,
