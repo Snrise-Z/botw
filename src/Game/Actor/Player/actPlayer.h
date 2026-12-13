@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Damage/actPlayerDamageStatus.h"
 #include "Game/Actor/Player/actPlayerBase.h"
+#include "Game/Actor/actFootRotationRideInfo.h"
 #include "KingSystem/System/VFRValue.h"
 
 namespace uking::act {
@@ -9,6 +10,13 @@ namespace uking::act {
 /// Concrete player actor. Only the members needed by already decompiled code are declared.
 class Player : public PlayerBase {
 public:
+    /// The player's ride information. Only the parts needed by already decompiled code are
+    /// declared.
+    class RideInfo : public FootRotationRideInfo {
+        SEAD_RTTI_OVERRIDE(RideInfo, FootRotationRideInfo)
+    public:
+    };
+
     void initResidentActors();
 
     /// Puts away the equipment the player is currently holding.

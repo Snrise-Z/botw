@@ -21,6 +21,7 @@
 
 namespace uking::act {
 class DropData;
+class FootRotationRideInfo;
 class Rideable;
 }  // namespace uking::act
 
@@ -276,7 +277,7 @@ public:
     virtual void m51();
     virtual void m52();
     virtual void m53();
-    virtual void killWithDropsAndEffects(int emit_type);
+    virtual void deleteAndCreateDropAndEmit(int emit_type);
     virtual void m55();
     virtual void m56();
     virtual void m57();
@@ -353,7 +354,7 @@ public:
     virtual IDamageManager* getDamageMgr();
     virtual void m128();
     virtual void m129();
-    virtual void getPlayerRideInfo();
+    virtual uking::act::FootRotationRideInfo* getRideInfo();
     virtual uking::act::Rideable* getRideable();
     virtual void m132();
     virtual void getMotorcyclePriorityStuffMaybe();
