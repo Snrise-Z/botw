@@ -39,6 +39,19 @@ target_sources(uking PRIVATE
   NXArgs.h
   PosTrackerUploader.cpp
   PosTrackerUploader.h
+  PlayerControllerHookMaybe.cpp
+  PlayerControllerHookMaybe.h
+  RayCastHelper.cpp
+  RayCastHelper.h
+  PadInputDevice.h
+  ReplayDeviceHolder.cpp
+  ReplayDeviceHolder.h
+  ReplayFileDevice.h
+  ReplayFilePadInputDevice.cpp
+  ReplayFilePadInputDevice.h
+  ReplayXmlWriter.cpp
+  ReplayXmlWriter.h
+  seadXmlDocument.h
   Root2.cpp
   Root2.h
   RadarMgr.cpp
