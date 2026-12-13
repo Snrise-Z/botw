@@ -32,6 +32,7 @@ target_sources(uking PRIVATE
   evtEventFlowMgr.cpp
   evtEventFlowMgr.h
   evtEventMgrDebug.h
+  evtEventMovie.cpp
   evtEventMovie.h
   evtEventPatroller.cpp
   evtEventPatroller.h

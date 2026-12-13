@@ -87,7 +87,8 @@ void ItemIconPart::update() {
                     RuneMgr::instance()->checkIsSelectedRuneAndCanUse(2, nullptr);
 
                 auto* player = getPlayerActor(nullptr);
-                const bool player_flag = player != nullptr && ((player->mStateFlags >> 6) & 1) != 0;
+                const bool player_flag =
+                    player != nullptr && ((player->mPlayerStateFlags >> 6) & 1) != 0;
 
                 if (magne_target_in_range) {
                     if (mChangeTypeAnim->mFrame != 1.0f)

@@ -84,6 +84,7 @@ public:
     const MaterialMask& getMaterialMask() const { return mMaterialMask; }
     bool getHitTriangleNormal(sead::Vector3f* normal, const hkpShape* hit_shape,
                               u32 shape_key) const;
+    const sead::Vector3f& getHitNormal() const { return mHitNormal; }
     void getHitNormal(sead::Vector3f* normal) const;
     // TODO: rename
     // 0x0000007100fc4844
