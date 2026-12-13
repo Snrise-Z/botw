@@ -28,6 +28,16 @@ SeadController::~SeadController() {
         ksys::frm::Controller::instance()->removeSeadController(this);
 }
 
+sead::SafeString SeadController::getName() const {
+    return sead::SafeString::cEmptyString;
+}
+
+void SeadController::calcInput() {}
+
+bool SeadController::isEnabled() const {
+    return true;
+}
+
 SeadController* SeadController::getInstance() {
     return sInstance;
 }
