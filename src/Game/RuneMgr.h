@@ -26,6 +26,10 @@ class RuneMgr : public ksys::ActorMessageTransceiver::IHandler {
 public:
     virtual ~RuneMgr();
 
+    s32 getCurrentItem();
+    bool isBombCooldownActive(s32 index);
+    f32 getBombCooldownProgress(s32 index);
+
     class RemoteBombSlotsMaybe : public ksys::MessageTransceiverTxOnly::IHandler {
     public:
         RemoteBombSlotsMaybe();

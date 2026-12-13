@@ -13,6 +13,9 @@ class IceMakerMgr : public ksys::ActorMessageTransceiver::IHandler {
 public:
     virtual ~IceMakerMgr();
 
+    bool isCooldownActive();
+    f32 getCooldownRate();
+
     // TODO: the rest of the class has not been decompiled yet.
 
 private:

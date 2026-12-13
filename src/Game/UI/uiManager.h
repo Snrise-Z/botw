@@ -13,10 +13,13 @@ public:
     virtual ~Manager();
 
     // The singleton disposer buffer is the first member, so fields start at 0x28.
-    u8 _28[0x64c30 - 0x28];
+    u8 _28[0x64c24 - 0x28];  // 0x28
 
-    /// Bit flags. Only the two bits used by the map marker code are named so far.
-    u16 _64c30;
+    s32 _64c24;            // 0x64c24
+    s32 _64c28;            // 0x64c28
+    s32 _64c2c;            // 0x64c2c
+    u8 _64c30;             // 0x64c30
+    u8 _64c31;             // 0x64c31
     u8 mMapAppStateFlags;  // 0x64c32
     u8 _64c33;
     u8 _64c34;
@@ -27,5 +30,11 @@ public:
     /// Menu state. The map app is open when this is 5.
     s32 mState;  // 0x64c38
 };
+
+/// 0x7100aa948c: returns the byte of the UI manager's state that gates the HUD gauges.
+bool x_11();
+
+/// 0x7100aa8f10: returns whether the main screen gauges should stay hidden.
+bool isMainScreenGaugeHidden();
 
 }  // namespace uking::ui

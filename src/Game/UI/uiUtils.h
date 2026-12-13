@@ -2,6 +2,7 @@
 
 #include <prim/seadSafeString.h>
 #include "Game/Actor/actWeapon.h"
+#include "KingSystem/System/UI/euiMessageString.h"
 
 namespace uking::act {
 enum class CreateEquipmentSlot : u8;
@@ -9,6 +10,10 @@ enum class CreateEquipmentSlot : u8;
 
 namespace sead {
 class Heap;
+}
+
+namespace nn::ui2d {
+class Pane;
 }
 
 namespace eui {
@@ -118,5 +123,23 @@ void startHeartGaugeLifeUpDemo();
 
 /// 0x7100a96310: returns the actor ID currently shown by the main screen gauge, if any.
 u32 getMainScreenGaugeActorIdMaybe();
+
+/// Finds the pane with the given name inside the layout.
+nn::ui2d::Pane* findPaneByName(eui::LayoutEx* layout, const char* name);
+
+/// The icon path and localized name/description of a rune app entry.
+struct RuneAppDisplayInfo {
+    bool _0 = false;                       // 0x00
+    sead::FixedSafeString<128> mIconPath;  // 0x08
+    eui::MessageString mName;              // 0xa0
+    eui::MessageString mDescription;       // 0xb0
+};
+
+/// Fills in the display info for the rune app with the given index.
+void getRuneAppDisplayInfo(s32 index, RuneAppDisplayInfo* info, s32 flag);
+
+/// Fills in the display info for the rune app in the given slot.
+/// @return false if the slot is invalid.
+bool getRuneAppDisplayInfoBySlot(s32 slot, RuneAppDisplayInfo* info, s32 flag);
 
 }  // namespace uking::ui
