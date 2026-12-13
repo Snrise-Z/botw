@@ -89582,10 +89582,10 @@ Address,Quality,Size,Name
 0x00000071010c3ee8,U,000048,
 0x00000071010c3f18,U,000024,
 0x00000071010c3f30,U,000032,
-0x00000071010c3f50,U,000064,ksys::world::WindCapsule::ctor
-0x00000071010c3f90,U,000120,ksys::world::WindCapsule::dtor
+0x00000071010c3f50,O,000064,_ZN4ksys5world11WindCapsuleC1Ev
+0x00000071010c3f90,O,000120,_ZN4ksys5world11WindCapsuleD1Ev
 0x00000071010c4008,U,000516,
-0x00000071010c420c,U,000120,ksys::world::WindCapsule::dtorDelete
+0x00000071010c420c,O,000120,_ZN4ksys5world11WindCapsuleD0Ev
 0x00000071010c4284,U,000048,
 0x00000071010c42b4,U,000488,
 0x00000071010c449c,U,000904,
@@ -90032,9 +90032,9 @@ Address,Quality,Size,Name
 0x00000071010ee02c,O,000204,_ZNK4ksys5world10WeatherMgr27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071010ee0f8,O,000092,_ZNK4ksys5world10WeatherMgr18getRuntimeTypeInfoEv
 0x00000071010ee154,O,000008,_ZNK4ksys5world10WeatherMgr7getTypeEv
-0x00000071010ee15c,U,000144,ksys::world::WindMgr::ctor
-0x00000071010ee1ec,U,000004,ksys::world::WindMgr::dtor
-0x00000071010ee1f0,U,000036,ksys::world::WindMgr::dtorDelete
+0x00000071010ee15c,m,000144,_ZN4ksys5world7WindMgrC1Ev
+0x00000071010ee1ec,O,000004,_ZN4ksys5world7WindMgrD1Ev
+0x00000071010ee1f0,O,000036,_ZN4ksys5world7WindMgrD0Ev
 0x00000071010ee214,U,000124,
 0x00000071010ee290,U,000004,nullsub_4546
 0x00000071010ee294,U,000004,nullsub_4547
@@ -90047,7 +90047,7 @@ Address,Quality,Size,Name
 0x00000071010eecf8,U,000412,
 0x00000071010eee94,U,000040,
 0x00000071010eeebc,U,000044,
-0x00000071010eeee8,U,000028,ksys::world::WindMgr::x
+0x00000071010eeee8,O,000028,_ZN4ksys5world7WindMgr14getWindTextureEv
 0x00000071010eef04,U,000068,
 0x00000071010eef48,U,000012,
 0x00000071010eef54,U,000076,wm::S5::x_0
@@ -90055,8 +90055,8 @@ Address,Quality,Size,Name
 0x00000071010eefec,U,000952,
 0x00000071010ef3a4,U,000004,nullsub_4548
 0x00000071010ef3a8,U,000004,j__ZdlPv_1203
-0x00000071010ef3ac,U,000204,ksys::world::WindMgr::checkDerivedRuntimeTypeInfo
-0x00000071010ef478,U,000092,ksys::world::WindMgr::getRuntimeTypeInfo
+0x00000071010ef3ac,O,000204,_ZNK4ksys5world7WindMgr27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
+0x00000071010ef478,O,000092,_ZNK4ksys5world7WindMgr18getRuntimeTypeInfoEv
 0x00000071010ef4d4,U,000008,
 0x00000071010ef4dc,U,000044,ksys::world::ElementDirectionalWindOrGust::create
 0x00000071010ef508,U,000588,ksys::world::ElementDirectionalWindOrGust::ctor
