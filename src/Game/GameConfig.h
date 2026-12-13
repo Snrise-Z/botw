@@ -51,7 +51,7 @@ private:
     u8 _7f4[0xf] = {};
     s32 _804 = -1;
     u32 _808 = 0;
-    u8 _80c = 1;
+    u8 mAutoPlacementEnabled = 1;  // 0x80c
     u8 _80d = 1;
     u8 _80e[0xf] = {};
     u8 _81d[3];
