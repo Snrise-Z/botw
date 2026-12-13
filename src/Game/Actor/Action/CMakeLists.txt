@@ -153,6 +153,8 @@ target_sources(uking PRIVATE
   actionAreaInOutSendMessage.h
   actionAreaLocation.cpp
   actionAreaLocation.h
+  actionAreaLocationInfo.cpp
+  actionAreaLocationInfo.h
   actionAreaRoot.cpp
   actionAreaRoot.h
   actionArmorBindAction.cpp
