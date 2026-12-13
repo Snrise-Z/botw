@@ -10,6 +10,7 @@ target_sources(uking PRIVATE
   GameSceneStatus.h
   gameScene.cpp
   gameScene.h
+  gameSceneDrawMethod.h
   PlayerSavePosInfo.cpp
   PlayerSavePosInfo.h
   gameStageInfo.cpp

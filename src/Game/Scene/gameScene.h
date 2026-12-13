@@ -12,6 +12,7 @@
 #include "Game/Scene/ButtonComboChecker.h"
 #include "Game/Scene/ControllerCalcModeSelector.h"
 #include "Game/Scene/StageFactory.h"
+#include "Game/Scene/gameSceneDrawMethod.h"
 #include "Game/Scene/gameSceneTaskMgr.h"
 #include "KingSystem/Framework/frmDebugStatus.h"
 #include "KingSystem/Framework/frmMessageReceivingStateMachine.h"
@@ -54,18 +55,6 @@ void* getDemoHandler();
 /// Resets the camera statistics used by the remains (blood moon) background.
 void resetRemainsBGCameraStatics();
 }  // namespace act
-
-/// Target object for GameScene's draw-method delegates. The original keeps a single file-local
-/// instance of this class and binds its draw callbacks to that instance instead of to the scene.
-/// The function list names those callbacks as the free functions uking::drawLayoutScene,
-/// uking::drawKsysScene and uking::drawDebugSceneStubbed; in the original they are the member
-/// functions bound here.
-class GameSceneDrawMethod {
-public:
-    void drawLayoutScene(s32 arg);
-    void drawKsysScene(s32 arg);
-    void drawDebugSceneStubbed(s32 arg);
-};
 
 /// Entry point of the game's main scene. It owns the stage, the actor heaps and the state machine
 /// that drives the game flow.
