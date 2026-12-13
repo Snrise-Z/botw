@@ -1,5 +1,7 @@
 #include "KingSystem/Event/evtEventSysActors.h"
 
+#include <nn/os.h>
+
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
@@ -11,12 +13,24 @@ EventSysActors::ActorGroupArray::ActorGroupArray() = default;
 
 EventSysActors::EventSysActors() = default;
 
+nn::os::TlsSlot sCoreIndexTlsSlot;
+
+// NON_MATCHING: the compiler keeps the selected index in a register instead of spilling it to the
+// stack and reloading it with a sign extension, and orders the out-of-range clamp comparison
+// differently; the selected handle and the returned actor are identical.
 act::Actor* EventSysActors::getActor() {
-    for (auto& handle : mEventSystemActorHandles) {
-        if (auto* proc = handle.mProcLink.getProc(nullptr, nullptr))
-            return sead::DynamicCast<act::Actor>(proc);
-    }
-    return nullptr;
+    s32 idx;
+    const auto tls_value = nn::os::GetTlsValue(sCoreIndexTlsSlot);
+    if (tls_value != 0)
+        idx = s32(tls_value) - 1;
+    else
+        idx = s32(nn::os::GetCurrentCoreNumber());
+
+    if (u32(idx) >= 3)
+        idx = 0;
+
+    auto* proc = mEventSystemActorHandles[idx].mProcLink.getProc(nullptr, nullptr);
+    return sead::DynamicCast<act::Actor>(proc);
 }
 
 void EventSysActors::loadEventSystemActors(sead::Heap* heap) {
