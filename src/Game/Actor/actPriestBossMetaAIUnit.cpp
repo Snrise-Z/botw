@@ -27,8 +27,9 @@ const char* sActorNames[] = {
 
 ksys::MesTransceiverId sMainActorTransceiverId;
 
-// NON_MATCHING: register allocation and an extra base-class vtable store while constructing the
-// EntryActor array differ; the control flow, calls and logic are identical.
+// NON_MATCHING: register allocation, inlining of the sead string helpers and an extra store of the
+// base InstParamPack vtable while constructing the EntryActor array differ; the control flow, call
+// sequence and logic are identical.
 bool PriestBossMetaAIUnit::createPartsActors(sead::Heap* heap, const PartsActorCreateArg& arg) {
     mMainActorLink.acquire(arg.actor, false);
     sMainActorTransceiverId = *arg.actor->getMesTransceiverId();
