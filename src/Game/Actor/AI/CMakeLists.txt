@@ -2482,6 +2482,7 @@ target_sources(uking PRIVATE
   behaviorHorseSwitchAttRideBehavior.h
   behaviorInvalidateCondition.h
   behaviorLynelGearAttackCollision.h
+  behaviorMessageSenderMagneFollowRatio.h
   behaviorNeckRotateToPlayerAndNPC.cpp
   behaviorNeckRotateToPlayerAndNPC.h
   behaviorNoSensorBombLandNoise.h
@@ -2498,6 +2499,7 @@ target_sources(uking PRIVATE
   behaviorOnStateXLinkCreate.cpp
   behaviorOnStateXLinkCreate.h
   behaviorOnTrgGuardOffTargetXLinkCreate.h
+  behaviorPartsMagneFollowRatioChanger.cpp
   behaviorPartsMagneFollowRatioChanger.h
   behaviorPlayASWithBurnState.h
   behaviorPlayerHoldNoise.h
