@@ -74,7 +74,7 @@ public:
     bool loadHorseLayoutResource();
     bool hasHorseLayoutLoadFailure() const;
     bool unloadHorseLayout();
-    void unloadA8();
+    void unloadBootUpLayout();
     void doSomethingWithFontTextureCache(void* texture_cache);
 
     bool loadArcResource(Archive& archive, const char* name);
@@ -89,7 +89,7 @@ private:
     res::Handle* mZeldaGlyphHandle = nullptr;
     ArcResourceMgr* mArcResourceMgr = nullptr;
     sead::DirectResource* mLangFontResource = nullptr;
-    Archive _a8;
+    Archive mBootUpLayout;
     Archive mTitleLayout;
     Archive mHorseLayout;
     u16 mMaxDefArtLen = 0;

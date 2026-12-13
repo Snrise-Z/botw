@@ -607,7 +607,7 @@ void CookingMgr::init(sead::Heap* heap) {
     ksys::res::LoadRequest req;
 
     req.mRequester = "CookingMgr";
-    req._22 = false;
+    req.mIsOnDemandLoad = false;
 
     sead::FixedSafeString<0x80> path;
     path.format("Cooking/CookData.byml");
