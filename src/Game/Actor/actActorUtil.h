@@ -16,6 +16,8 @@ class NavMeshCharacter;
 
 namespace uking::act {
 
+class Guardian;
+
 /// @return whether @a actor is currently aiming with a rune.
 /// The body (0x710084cdd4) has not been decompiled yet; only its signature is known.
 bool isRuneAiming(const ksys::act::Actor* actor);
@@ -38,6 +40,12 @@ bool isEnemyShownNoise(const ksys::act::ActorLinkConstDataAccess& accessor);
 bool isEnemyShownHappy(const ksys::act::ActorLinkConstDataAccess& accessor);
 bool isEnemyShownSit(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+/// @return the Guardian accessed by @a accessor, or null if it is not a Guardian.
+Guardian* getGuardianFromAccessorMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// @return the state of the Guardian accessed by @a accessor.
+s32 getGuardianStateFromAccessor(const ksys::act::ActorLinkConstDataAccess& accessor);
+
 /// @return the position of the actor's ground contact with the given index, or nullptr.
 sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
 
@@ -46,6 +54,9 @@ bool hasModelBone(ksys::act::Actor* actor, const sead::SafeString& name);
 
 /// @return whether the actor has any body hits.
 bool hasBodyHitsForActor(ksys::act::Actor* actor, bool ignore);
+
+/// @return whether the actor's nav agent is standing on a traversable face.
+bool isNavAgentOnTraversableFace(ksys::act::Actor* actor);
 
 /// @return how many body hits the actor has.
 s32 getNumBodyHitsForActor(ksys::act::Actor* actor);

@@ -1,23 +1,34 @@
 #pragma once
 
-#include <basis/seadTypes.h>
+#include <heap/seadDisposer.h>
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::ui {
 
-/// Global UI manager. Only the parts used by already decompiled code are modelled.
+/// The game's UI manager (pause menu, HUD, map app, ...).
+/// Not decompiled yet; only the layout needed by already decompiled code is declared here.
 class Manager {
+    SEAD_SINGLETON_DISPOSER(Manager)
 public:
-    static Manager* instance() { return sInstance; }
+    virtual ~Manager();
 
-    // TODO: model the rest of the class and give these fields meaningful names.
-    u8 _0[0x64c24];
-    u32 _64c24;
-    u32 _64c28;
-    u32 _64c2c;
-    u8 _64c30;
+    // The singleton disposer buffer is the first member, so fields start at 0x28.
+    u8 _28[0x64c24 - 0x28];
+    u32 _64c24;  // 0x64c24
+    u32 _64c28;  // 0x64c28
+    u32 _64c2c;  // 0x64c2c
 
-private:
-    static Manager* sInstance;
+    /// Bit flags. Only the bits used by already decompiled code are named so far.
+    u16 _64c30;
+    u8 mMapAppStateFlags;  // 0x64c32
+    u8 _64c33;
+    u8 _64c34;
+    u8 _64c35;
+    u8 _64c36;
+    u8 _64c37;
+
+    /// Menu state. The map app is open when this is 5.
+    s32 mState;  // 0x64c38
 };
 
 }  // namespace uking::ui
