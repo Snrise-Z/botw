@@ -27,7 +27,7 @@ const sead::FixedSafeString<64> cNearestSandSealActorName("Animal_SunazarashiSP_
 
 RemainElectricCannonBeamAttack::RemainElectricCannonBeamAttack(const InitArg& arg)
     : ksys::act::ai::Ai(arg),
-      mMessageTransceiver(*static_cast<ksys::MessageTransceiverTxOnly::IHandler*>(mActor)) {}
+      mMessageTransceiver(static_cast<ksys::MessageTransceiverTxOnly::IHandler*>(mActor)) {}
 
 RemainElectricCannonBeamAttack::~RemainElectricCannonBeamAttack() {
     if (mNpcLink.hasProc())
