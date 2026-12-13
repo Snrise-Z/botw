@@ -62,6 +62,8 @@ target_sources(uking PRIVATE
   uiScreenAppMap.h
   uiScreenEx.h
   uiScreenFactory.h
+  uiScreenPauseMenuRecipe.cpp
+  uiScreenPauseMenuRecipe.h
   uiScreenPickUp.cpp
   uiScreenPickUp.h
   uiSheikSensorGaugeState.cpp
