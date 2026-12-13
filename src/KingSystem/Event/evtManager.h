@@ -25,6 +25,10 @@ namespace uking::act {
 class ICamera;
 }
 
+namespace ksys {
+struct MesTransceiverId;
+}  // namespace ksys
+
 namespace ksys::evt {
 
 class ActionContext;
@@ -56,10 +60,10 @@ public:
     /// Arguments used to set up an event's BaseProcLinkForEvent.
     struct CallArg {
         sead::Matrix34f mTransform;  // 0x00
-        u8 _30;                      // 0x30
-        u8 _31;                      // 0x31
-        u8 _32;                      // 0x32
-        u8 _33;                      // 0x33
+        u8 _30 = 0;                  // 0x30
+        u8 _31 = 0;                  // 0x31
+        u8 _32 = 0;                  // 0x32
+        u8 _33 = 0;                  // 0x33
         const Metadata* mMetadata;   // 0x38
         void* _40;                   // 0x40
         act::Actor* mActor;          // 0x48
@@ -77,6 +81,9 @@ public:
     bool getActiveEventName(const char** name, const char** entry_point, act::Actor* actor);
 
     u8 getFlags() const { return mFlags; }
+
+    /// Returns the message transceiver of the event manager, used to send event messages.
+    MesTransceiverId* getMsgTransceiverId() const { return mTransceiver.getId(); }
 
     void patrolPreCalc();
     void calc();
@@ -97,6 +104,7 @@ public:
     void decrementAliveEventFlowCount();
 
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
+    bool callEvent(CallArg* arg);
 
     /// Returns the BaseProcLink of the actor named @a actor_name (and @a instance_name) in the
     /// active event, or nullptr if there is no such actor.

@@ -33,6 +33,8 @@ target_sources(uking PRIVATE
   evtEventSysActors.cpp
   evtEventSysActors.h
   evtEventTimeline.h
+  evtEventTimelineClipTable.cpp
+  evtEventTimelineClipTable.h
   evtEventXlinkInfo.cpp
   evtEventXlinkInfo.h
   evtInfoData.cpp
@@ -47,6 +49,10 @@ target_sources(uking PRIVATE
   evtOrderParam.cpp
   evtOrderParam.h
   evtPendingEventList.h
+  evtQuery.cpp
+  evtQuery.h
+  evtResidentEvent.cpp
+  evtResidentEvent.h
   evtResourceFlowchart.cpp
   evtResourceFlowchart.h
   evtResourceTimeline.cpp
