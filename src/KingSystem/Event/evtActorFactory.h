@@ -17,6 +17,7 @@ class ActorBase;
 class ActorBinding;
 class ActorBindings;
 class ActorManager;
+class BaseProcLinkForEvent;
 class Context;
 class Event;
 class EventFlowBase;
@@ -42,6 +43,9 @@ public:
     /// Creates the query for `query` that belongs to `parent`.
     virtual Query* createQuery(const evfl::ResQuery* query, ActorBase* parent,
                                sead::Heap* heap) = 0;
+
+    /// Returns whether the event described by `link` may be started even in the air.
+    virtual bool canStartEventEvenInAir(BaseProcLinkForEvent* link) = 0;
 };
 
 }  // namespace ksys::evt

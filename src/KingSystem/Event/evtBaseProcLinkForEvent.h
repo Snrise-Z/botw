@@ -3,7 +3,7 @@
 #include <basis/seadTypes.h>
 #include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
-#include "KingSystem/Event/evtManager.h"
+#include "KingSystem/Event/evtCallArg.h"
 #include "KingSystem/Event/evtMetadata.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -19,10 +19,10 @@ class BaseProcLinkForEvent {
 public:
     BaseProcLinkForEvent();
     BaseProcLinkForEvent(const Metadata& metadata, act::Actor* actor);
-    BaseProcLinkForEvent(const Manager::CallArg& arg);
+    BaseProcLinkForEvent(const CallArg& arg);
     virtual ~BaseProcLinkForEvent() = default;
 
-    void init(const Manager::CallArg& arg);
+    void init(const CallArg& arg);
     void assign(const BaseProcLinkForEvent& other);
     act::Actor* acquireActor() const;
 
@@ -42,6 +42,7 @@ private:
     sead::Matrix34f mTransform;  // 0x18c
     u8 _1bc;                     // 0x1bc
 
+    friend class Manager;
     friend class ResidentEvent;
 };
 KSYS_CHECK_SIZE_NX150(BaseProcLinkForEvent, 0x1c0);

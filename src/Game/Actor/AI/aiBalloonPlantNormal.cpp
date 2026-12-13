@@ -147,7 +147,7 @@ void BalloonPlantNormal::findAttachTargetBelow() {
 
     ksys::phys::SphereCast cast(ksys::phys::ContactLayer::EntitySmallObject,
                                 ksys::phys::GroundHit::HitAll, group_handler, 8,
-                                ksys::phys::ShapeCast::Mode::_1, sead::Vector3f::zero, 0.5f,
+                                ksys::phys::ShapeCast::Mode::ClosestHit, sead::Vector3f::zero, 0.5f,
                                 sead::SafeString::cEmptyString, ksys::phys::LowPriority::No);
 
     if (auto* info = cast.getContactPointInfo()) {

@@ -6,6 +6,8 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Event/evtCallArg.h"
 #include "KingSystem/Event/evtIEventCallback.h"
 #include "KingSystem/Event/evtManagerResource.h"
 #include "KingSystem/Event/evtPendingEventList.h"
@@ -34,7 +36,6 @@ namespace ksys::evt {
 
 class ActionContext;
 class ActorFactory;
-class BaseProcLinkForEvent;
 class Context;
 class Event;
 class EventFlowMgr;
@@ -58,19 +59,22 @@ class Manager : public IEventCallback, public ksys::ActorMessageTransceiver::IHa
     virtual ~Manager();
 
 public:
-    /// Arguments used to set up an event's BaseProcLinkForEvent.
-    struct CallArg {
-        sead::Matrix34f mTransform;  // 0x00
-        u8 _30 = 0;                  // 0x30
-        u8 _31 = 0;                  // 0x31
-        u8 _32 = 0;                  // 0x32
-        u8 _33 = 0;                  // 0x33
-        const Metadata* mMetadata;   // 0x38
-        void* _40;                   // 0x40
-        act::Actor* mActor;          // 0x48
+    /// A slot that records whether an actor has been assigned to the event system.
+    struct ActorEventState {
+        act::BaseProcLink mLink;  // 0x00
+        bool mActive = false;     // 0x10
+        void* _18 = nullptr;      // 0x18
+        void* _20;                // 0x20
+        void* _28 = nullptr;      // 0x28
+        void* _30;                // 0x30
+        void* _38 = nullptr;      // 0x38
+        void* _40;                // 0x40
+        void* _48 = nullptr;      // 0x48
+        void* _50;                // 0x50
     };
+    KSYS_CHECK_SIZE_NX150(ActorEventState, 0x58);
 
-    void init(sead::Heap* heap);
+    void init(sead::Heap* heap, sead::Heap* debug_heap);
 
     Event* getActiveEvent() const;
     bool hasActiveEvent() const;
@@ -87,9 +91,11 @@ public:
     void patrolPreCalc();
     void calc();
     void processPendingEvents();
+    void initBeforeStageGen();
     void initBeforeStageGenB();
     void residentMgrFinish();
     bool isEventStartableAir(const BaseProcLinkForEvent* link);
+    bool isEventStartableAir_0(const BaseProcLinkForEvent* link);
     bool __auto12() const;
     void stubbed();
 
@@ -110,6 +116,19 @@ public:
 
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
     bool callEvent(CallArg* arg);
+    bool callEvent_0(const ksys::Message* message);
+    bool doCallEvent(const CallArg& arg, int* out);
+
+    /// Destroys every pending event and marks the pending list as cleared.
+    void clearAllPendingEvents();
+
+    /// Sets the manager flags that mark the event system as fully initialised.
+    void setFlags1000();
+
+    /// Loads the events listed in Event/ResidentEvent.byml.
+    void loadResidentEvents(sead::Heap* heap);
+    bool finishedLoadingResidentData();
+    bool eventResidentMgrFinished();
 
     /// Returns the BaseProcLink of the actor named @a actor_name (and @a instance_name) in the
     /// active event, or nullptr if there is no such actor.
@@ -118,6 +137,22 @@ public:
 
     /// Returns the actor that started the active event, or the actor @a actor if it is a starter.
     act::Actor* getStarterActor(act::Actor* actor = nullptr);
+
+    /// Returns the BaseProc link of @a actor in the active event, or the link of the active event
+    /// if @a actor is null or is not part of any event.
+    act::BaseProcLink* getBaseProcLinkForActorOrActiveLink(act::Actor* actor);
+
+    /// Returns true if the active event's name and entry point match both given names.
+    bool checkActiveContextEventName(const sead::SafeString& event_name,
+                                     const sead::SafeString& entry_point);
+
+    /// Copies the entry point name of the active event into @a out.
+    bool getEventEntryPointName(sead::BufferedSafeString* out);
+
+    /// Returns whether the active event requested its own cancellation.
+    bool checkEventCancel();
+
+    void setNoDeleteCurrentActor(bool no_delete);
 
     uking::act::ICamera* getCamera() const { return mCamera; }
     bool isCameraSuspended() const { return mCameraSuspended; }
@@ -158,7 +193,8 @@ private:
     // 0x1d130
     sead::CriticalSection mContextLock;
     // 0x1d170
-    void* _1d170 = nullptr;
+    u32 mAliveEventFlowCount = 0;
+    u32 _1d174 = 0;
     // 0x1d178
     bool _1d178 = false;
     u8 _1d179[7];
@@ -186,7 +222,7 @@ private:
     // 0x1d2e0
     EventFlowMgr* mEventFlowMgr = nullptr;
     // 0x1d2e8
-    void* _1d2e8 = nullptr;
+    ActorEventState* _1d2e8 = nullptr;
     // 0x1d2f0
     u32 _1d2f0 = 0;
     // 0x1d2f4
@@ -198,7 +234,7 @@ private:
     // 0x1d300
     sead::FixedSafeString<96> _1d300;
     // 0x1d378
-    u8 _1d378[8];
+    EventSysActors* mEventSysActors = nullptr;
     // 0x1d380
     sead::FixedSafeString<64> mActiveEventFlowName;
     // 0x1d3d8
