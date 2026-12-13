@@ -39,6 +39,7 @@ public:
     void doCreate_(u8*, u32, sead::Heap*) override {}
     bool needsParse() const override { return true; }
 
+    s32 getTableNum() const { return mTableNum.ref(); }
     const sead::Buffer<Table>& getTables() const { return mTables; }
 
 private:
