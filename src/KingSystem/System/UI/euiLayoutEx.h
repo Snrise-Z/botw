@@ -13,12 +13,22 @@ namespace eui {
 /// Extended layout, with animation and message helpers.
 class LayoutEx : public nn::ui2d::Layout {
 public:
+    enum class OpenAnim : s32;
+
     Animator* createAnimatorAuto(const char* name, bool make_active);
     Animator* tryCreateAnimatorAuto(const char* name, bool make_active);
+    LayoutEx* findPartsLayout(const char* name);
+    void startAnimOpenImpl_(bool child_also, OpenAnim anim, bool force);
+
     void startAnimCloseImpl_(bool child_also, bool force);
     bool isAnimCloseEnd(bool child_also) const;
     bool setMessageStringForEachId(const char* id, const MessageString& message, bool recurse,
                                    void* ctx);
+
+    u8 _60[0x68 - 0x60];  // 0x60
+    Animator* mAnimator;  // 0x68
+    u8 _70[0x91 - 0x70];  // 0x70
+    s8 mAnimState;        // 0x91
 };
 
 /// Sets the texture of the given texture info from a material's texture map.

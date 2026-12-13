@@ -17,6 +17,7 @@ add_library(aal OBJECT
   include/aal/IAssetInfoReadable.h
   include/aal/ISpeakerBalanceSupplier.h
   include/aal/Shape.h
+  include/aal/SimpleTimedFader.h
   include/aal/SoundSource.h
   include/aal/SpatialCalculator.h
   include/aal/StreamingViewer.h

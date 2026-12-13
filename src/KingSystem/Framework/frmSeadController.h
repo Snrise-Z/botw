@@ -4,6 +4,7 @@
 #include <container/seadTreeNode.h>
 #include <controller/seadController.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadSafeString.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::frm {
@@ -17,6 +18,10 @@ public:
     ~SeadController() override;
 
     void calcImpl_() override;
+
+    virtual sead::SafeString getName() const;
+    virtual void calcInput();
+    virtual bool isEnabled() const;
 
     void clearUpdateFlag_();
 

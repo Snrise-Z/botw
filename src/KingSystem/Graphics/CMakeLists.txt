@@ -16,6 +16,16 @@ target_sources(uking PRIVATE
   DrawMethodList.h
   FixedDrawMethodList.cpp
   FixedDrawMethodList.h
+  gfxCameraViewMtxCalc.cpp
+  gfxCameraViewMtxCalc.h
+  gfxCircleLocationalLight.cpp
+  gfxCircleLocationalLight.h
+  gfxCookSetLocationalLight.cpp
+  gfxCookSetLocationalLight.h
+  gfxDepthAnalyzer.cpp
+  gfxDepthAnalyzer.h
+  gfxDgnEntranceLocationalLight.cpp
+  gfxDgnEntranceLocationalLight.h
   gfxDgnGoalLocationalLight.cpp
   gfxDgnGoalLocationalLight.h
   gfxFarModelCullMgr.cpp
@@ -35,11 +45,20 @@ target_sources(uking PRIVATE
   gfxIdAnalyzerContext.h
   gfxLightAnalyzer.cpp
   gfxLightAnalyzer.h
+  gfxLineLocationalLight.h
+  gfxLocationalLight.cpp
   gfxLocationalLight.h
+  gfxLocationalLightDepthCube.h
+  gfxLocationalLightMgr.h
   gfxLocationalLightRig.cpp
   gfxLocationalLightRig.h
+  gfxLocationalLightRigNode.cpp
+  gfxLocationalLightRigNode.h
+  gfxMapRenderer.cpp
+  gfxMapRenderer.h
   gfxMassRenderer.cpp
   gfxMassRenderer.h
+  gfxPointLocationalLight.h
   gfxPrePassLightMgr.cpp
   gfxPrePassLightMgr.h
   gfxSystem.cpp
@@ -48,5 +67,6 @@ target_sources(uking PRIVATE
   gfxUkingModelRenderOptionsMgr.h
   gfxVisitMarkRenderer.cpp
   gfxVisitMarkRenderer.h
+  gsysLayer.h
   seadGraphicsContext.h
 )

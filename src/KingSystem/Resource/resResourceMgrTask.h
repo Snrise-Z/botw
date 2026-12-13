@@ -150,6 +150,9 @@ public:
                          const ILoadRequest& source_request);
 
     EntryFactoryBase* getFactoryForPath(const sead::SafeString& path) const;
+    EntryFactoryBase* getFactoryForExtensionAndFallBackToResBase(const sead::SafeString& path);
+    void setSomePropertiesOnArgForLoad(LoadRequest* out, const sead::SafeString& path,
+                                       const ILoadRequest& request);
 
     bool isFlag4Set() const;
 
@@ -163,6 +166,9 @@ public:
 
     void registerUnit(ResourceUnit* unit);
     void deregisterUnit(ResourceUnit* unit);
+
+    /// Removes a unit's heap from the given arena and releases the heap.
+    void removeUnitFromArena(sead::Heap** heap, ResourceUnit* unit, OverlayArena* arena);
 
     void requestClearCache(ResourceUnit** p_unit, Task* task = nullptr);
     void requestClearCacheForSync(ResourceUnit** p_unit, bool clear_immediately,
@@ -279,6 +285,7 @@ public:
     TaskThread* getMovableMemoryThread() const { return mMovableMemoryThread; }
 
     ResourceUnitDelegatePair& getUnitInitLoadFn() { return mUnitInitLoadFn; }
+    ResourceUnitDelegate& getUnitPrepareLoadFn() { return mUnitPrepareLoadFn; }
     auto& getUnitAdjustHeapFn() { return mUnitAdjustHeapFn; }
     ResourceUnitDelegatePair& getUnitClearCacheFn() { return mUnitClearCacheFn; }
 

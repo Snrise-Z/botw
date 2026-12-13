@@ -26,6 +26,8 @@ public:
 
     void initialize(int, sead::Heap*) override;
 
+    LocationalLightMgr* getMgr() const { return mMgr; }
+
     // HostIO hooks; not decompiled yet.
     virtual void genMessage(sead::hostio::Context* context);
     virtual void listenPropertyEvent(const sead::hostio::PropertyEvent* event);
