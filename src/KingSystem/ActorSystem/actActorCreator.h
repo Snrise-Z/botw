@@ -100,6 +100,8 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(ActorCreator, 0xf0);
 
+// The original function does not use this first argument; it only occupies the leading argument
+// slot, so it must be kept for the arguments that follow to land in the right places.
 void parseActorParams(const map::MubinIter& iter, Actor* actor, InstParamPack::Buffer* params,
                       sead::SafeString* name, u32* flags, f32 scale);
 

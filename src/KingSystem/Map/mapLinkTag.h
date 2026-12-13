@@ -13,10 +13,11 @@ class LinkTag : public act::BaseProc {
     SEAD_RTTI_OVERRIDE(LinkTag, act::BaseProc)
 
 public:
-    /* 0x180 */ u8 _180[0x70];
+    /* 0x17c */ u8 _17c[0x74];
     /* 0x1f0 */ u32 mHashId = 0;
     /* 0x1f8 */ MubinIter mMubinIter;
     /* 0x208 */ Object* mMapObject = nullptr;
 };
+KSYS_CHECK_SIZE_NX150(LinkTag, 0x210);
 
 }  // namespace ksys::map
