@@ -7,24 +7,12 @@
 
 #include <nn/font/font_Util.h>
 #include <nn/gfx/gfx_Device.h>
+#include <nn/ui2d/detail/ui2d_PaneBase.h>
+#include <nn/ui2d/ui2d_ResExtUserData.h>
 #include <nn/ui2d/ui2d_Types.h>
 #include <nn/util.h>
 #include <nn/util/util_IntrusiveList.h>
 #include <nn/util/util_MathTypes.h>
-
-namespace nn::ui2d::detail {
-
-class PaneBase {
-    NN_NO_COPY(PaneBase);
-
-public:
-    PaneBase();
-    virtual ~PaneBase();
-
-    util::IntrusiveListNode m_Link;
-};
-
-}  // namespace nn::ui2d::detail
 
 namespace nn::ui2d {
 class AnimTransform;
@@ -182,15 +170,5 @@ private:
     char mUserData[9];
     uint16_t _da;
     uint32_t _dc;
-};
-
-/// Extra user data attached to a pane, as stored in the layout resource.
-class ResExtUserData {
-public:
-    uint32_t nameOffset;  // 0x00
-    uint32_t dataOffset;  // 0x04
-    uint16_t dataLength;  // 0x08
-    uint8_t dataType;     // 0x0a
-    uint8_t _0b;          // 0x0b
 };
 }  // namespace nn::ui2d

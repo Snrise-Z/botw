@@ -19,9 +19,7 @@ target_sources(uking PRIVATE
     UI/euiAnimator.h
     UI/euiAnimButton.h
     UI/euiButtonBase.h
-    UI/euiButtonGroup.h
     UI/euiControlBase.h
-    UI/euiConstantBuffer.h
     UI/euiDrawInfoEx.h
     UI/euiLayoutEx.h
     UI/euiMessageMgr.h
