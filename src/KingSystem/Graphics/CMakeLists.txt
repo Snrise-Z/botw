@@ -49,6 +49,7 @@ target_sources(uking PRIVATE
   gfxLocationalLight.cpp
   gfxLocationalLight.h
   gfxLocationalLightDepthCube.h
+  gfxLocationalLightList.h
   gfxLocationalLightMgr.h
   gfxLocationalLightRig.cpp
   gfxLocationalLightRig.h
@@ -69,5 +70,7 @@ target_sources(uking PRIVATE
   gfxVisitMarkRenderer.cpp
   gfxVisitMarkRenderer.h
   gsysLayer.h
+  gsysLayer3D.h
+  gsysSystemTask.h
   seadGraphicsContext.h
 )
