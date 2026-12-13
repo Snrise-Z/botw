@@ -80,8 +80,8 @@ void AssassinMiddleAzitoNoMemberDemo::changeToNoticeChild() {
     mNoticeTime = 20.0f;
 
     ksys::act::ActorLinkConstDataAccess access;
-    ksys::act::acquireActor(&mReceiver.mSenderLink, &access);
-    setEnemyTarget(getActor(), &mReceiver.mSenderLink, access.getActorMtx(), nullptr);
+    ksys::act::acquireActor(&mReceiver.mTargetLink, &access);
+    setEnemyTarget(getActor(), &mReceiver.mTargetLink, access.getActorMtx(), nullptr);
 
     ksys::act::ai::InlineParamPack pack;
     pack.addVec3(mReceiver.mTargetPos, "TargetPos", -1);

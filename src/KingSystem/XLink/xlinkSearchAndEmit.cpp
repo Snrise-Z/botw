@@ -12,7 +12,7 @@ namespace ksys::xlink {
 // NON_MATCHING: the two discarded Handle results are allocated in the same stack slot, so the
 // stack frame is 0x10 smaller than in the original (the logic is identical).
 void xlinkSearchAndEmit(act::Actor* actor, const char* asset_key_name, SearchType type,
-                        eft::Effect* effect) {
+                        ::eft::Effect* effect) {
     if (!actor)
         return;
 
