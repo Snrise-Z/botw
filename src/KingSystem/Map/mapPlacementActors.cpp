@@ -1166,7 +1166,7 @@ void PlacementActors::x_9() {
 }
 
 void PlacementActors::placeObject(Object* obj) {
-    if (obj->getProc() != nullptr || obj->getFlags0().isOn(Object::Flag0::_4))
+    if (obj->getProc() != nullptr || obj->getFlags0().isOn(Object::Flag0::ActorSpawnRequested))
         obj->spawnGenGroupActorsIfNeeded(nullptr);
 
     if (obj->shouldSkipSpawn()) {
@@ -1200,9 +1200,9 @@ bool PlacementActors::spawnActor(Object* obj) {
     ActorData& data = mActorData[obj->getActorDataIdx()];
     obj->getFlags0().set(Object::Flag0::_80000000);
     if (obj->getActorFlags8().isOn(ActorFlag8::MapPassive))
-        obj->getFlags0().set(Object::Flag0::_2);
+        obj->getFlags0().set(Object::Flag0::MapPassiveSpawnRequested);
     else
-        obj->getFlags0().set(Object::Flag0::_4);
+        obj->getFlags0().set(Object::Flag0::ActorSpawnRequested);
 
     const sead::Vector3f position = obj->getTranslate();
     const char* scaled_name = nullptr;
@@ -1249,9 +1249,9 @@ bool PlacementActors::spawnActor(Object* obj) {
     }
 
     if (obj->getActorFlags8().isOn(ActorFlag8::MapPassive))
-        obj->getFlags0().reset(Object::Flag0::_2);
+        obj->getFlags0().reset(Object::Flag0::MapPassiveSpawnRequested);
     else
-        obj->getFlags0().reset(Object::Flag0::_4);
+        obj->getFlags0().reset(Object::Flag0::ActorSpawnRequested);
     obj->getFlags0().reset(Object::Flag0::_80000000);
     return false;
 }
@@ -1278,7 +1278,8 @@ bool PlacementActors::doSpawn(Object* obj, bool x, bool y) {
         spawnActor(obj);
 
     const auto& flags = obj->getFlags0();
-    if (flags.isAnyOn({Object::Flag0::_2, Object::Flag0::_4}))
+    if (flags.isAnyOn(
+            {Object::Flag0::MapPassiveSpawnRequested, Object::Flag0::ActorSpawnRequested}))
         return !flags.isOn(Object::Flag0::_80);
     return false;
 }

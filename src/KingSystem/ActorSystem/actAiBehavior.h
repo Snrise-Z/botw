@@ -69,8 +69,10 @@ protected:
     /* 0x10 */ s16 mDefIdx{};
     u8 _12{};
     u8 _13{};
-    void* _18{};
-    void* _20{};
+    /// Next behavior in the root AI's timed behavior list.
+    Behavior* mNext{};
+    /// Next behavior in the root AI's dynamic-parameter behavior list.
+    Behavior* mNextDynamicParams{};
 };
 KSYS_CHECK_SIZE_NX150(Behavior, 0x28);
 

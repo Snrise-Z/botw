@@ -31,8 +31,8 @@ public:
     // TODO: rename
     enum class Flag0 : u32 {
         _1 = 0x1,
-        _2 = 0x2,
-        _4 = 0x4,
+        MapPassiveSpawnRequested = 0x2,
+        ActorSpawnRequested = 0x4,
         _8 = 0x8,
         /// Set when the object lies inside a ForestRenderer group (the Lost Woods region);
         /// such objects are rendered by the forest renderer instead of the mass renderer.
@@ -63,10 +63,11 @@ public:
         _40000000 = 0x40000000,
         _80000000 = 0x80000000,
         ResetOnUnlinkFailed = _100 | _2000,
-        ResetOnUnlink = _2 | _4 | _80 | _100 | ActorCreated | _400 | _2000,
+        ResetOnUnlink = MapPassiveSpawnRequested | ActorSpawnRequested | _80 | _100 | ActorCreated |
+                        _400 | _2000,
         _400400 = _400 | _400000,
         _500400 = _400400 | _100000,
-        _80002106 = _2 | _4 | _100 | _2000 | _80000000,
+        _80002106 = MapPassiveSpawnRequested | ActorSpawnRequested | _100 | _2000 | _80000000,
         ResetOnFreed = ResetOnUnlink | _500400 | _20 | _40 | _4000 | _2000000 | _4000000 |
                        _40000000 | _80000000,
     };

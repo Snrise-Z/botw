@@ -142,7 +142,7 @@ void AutoPlacementMgr::actorCreateCallback(ksys::act::Actor* actor) {
     if (!held) {
         if (mCurrentPlacement->mNearFlag != 0xFF) {
             actor->setFlag(ksys::act::Actor::ActorFlag::_2a);
-            actor->setFlag(ksys::act::Actor::ActorFlag::_29);
+            actor->setFlag(ksys::act::Actor::ActorFlag::IsAutoPlaced);
         }
         return;
     }
@@ -152,7 +152,7 @@ void AutoPlacementMgr::actorCreateCallback(ksys::act::Actor* actor) {
     held->mPlacement = mCurrentPlacement;
     held->mPlacementId = mCurrentPlacement->mPlacementId;
     actor->mActorEventDelegate = &held->mDelegate;
-    actor->setFlag(ksys::act::Actor::ActorFlag::_29);
+    actor->setFlag(ksys::act::Actor::ActorFlag::IsAutoPlaced);
 }
 
 // NON_MATCHING: the event==0 block is placed before the event==2 block.

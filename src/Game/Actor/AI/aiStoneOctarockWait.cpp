@@ -61,7 +61,7 @@ void StoneOctarockWait::enter_(ksys::act::ai::InlineParamPack* params) {
     mGuardEndTimerMax = guard_end_time;
     mGuardEndTimer = static_cast<f32>(guard_end_time);
 
-    if (mActor->getRootAi()->_16e.isOnBit(int(ksys::act::ai::RootAiFlag2::_1))) {
+    if (mActor->getRootAi()->mPrevRootAiFlags.isOnBit(int(ksys::act::ai::RootAiFlag2::Guarding))) {
         addNoDamageCallback();
         changeChild("ガード待機", params);
     } else if (isTerrorOverNoticeLevel()) {

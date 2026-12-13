@@ -16,6 +16,10 @@ class InvincibleNearTargetBase;
 class StoneOctarockWait;
 }  // namespace uking::ai
 
+namespace ksys::evt {
+class ActionContext;
+}
+
 namespace ksys::act::ai {
 
 class DemoRootAI;
@@ -33,15 +37,17 @@ bool loadActorParamsIntoClassDef(Actor* actor, AIDef* map_unit_def, AIDef* ai_tr
 s32 getExtraHeapSizeForParams(InstParamPack::Buffer* params);
 
 enum class RootAiFlag {
-    _8 = 8,
+    /// Set whenever the AI's current child changes (child switch or action takeover).
+    ChildChanged = 8,
 };
 
-// TODO: rename
 enum class RootAiFlag2 {
-    _0 = 0,
-    // Checked by the Stone Octarock AIs when deciding whether to stand guard.
-    _1 = 1,
-    _4 = 4,
+    /// Set by combat AIs while the actor is fighting.
+    InBattle = 0,
+    /// Checked by the Stone Octarock AIs when deciding whether to stand guard.
+    Guarding = 1,
+    /// Set by reaction AIs while the actor is reacting to a hit.
+    Reacting = 4,
 };
 
 class RootAi : public Ai, public IRootAi {
@@ -112,17 +118,18 @@ private:
     friend class uking::ai::InvincibleNearTargetBase;
     friend class uking::ai::StoneOctarockWait;
 
-    // TODO: rename and put this in a different translation unit
-    struct SomeStruct {
-        SomeStruct();
-        virtual ~SomeStruct();
+    // TODO: put this in a different translation unit
+    /// Owns the list of event action contexts that belong to this actor's AI.
+    struct ActionContextMgr {
+        ActionContextMgr();
+        virtual ~ActionContextMgr();
 
         /// Resets and removes every action context owned by this object.
         void clear(Actor* actor);
 
-        void* _8{};
+        evt::ActionContext* mHead{};
     };
-    KSYS_CHECK_SIZE_NX150(SomeStruct, 0x10);
+    KSYS_CHECK_SIZE_NX150(ActionContextMgr, 0x10);
 
     void calc_() override;
 
@@ -136,20 +143,22 @@ private:
     Behaviors mBehaviors;
     Queries mQueries;
     sead::SafeArray<Behavior*, 3> mBehaviorsByStopAndCalcTiming[2]{};
-    Behavior* _138{};
-    SomeStruct* _140{};
+    /// Head of the list of behaviors that take dynamic parameters.
+    Behavior* mDynamicParamBehaviors{};
+    ActionContextMgr* mActionContextMgr{};
     u32 mI{};
     s16 mAt{};
-    u8 _14e{};
+    /// Set once onActorPreDelete1 has run to stop it from running again.
+    u8 mPreDeleteDone{};
     void* _150{};
     void* _158{};
     void* _160{};
     // TODO: is this really an atomic?
     sead::Atomic<f32> _168 = 1.0;
     // RootAiFlag
-    sead::BitFlag16 _16c;
+    sead::BitFlag16 mRootAiFlags;
     // RootAiFlag2
-    sead::BitFlag16 _16e;
+    sead::BitFlag16 mPrevRootAiFlags;
     ParamPack mMapUnitParams;
     ParamPack mAiTreeParams;
 };

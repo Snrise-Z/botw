@@ -12,28 +12,30 @@ namespace ksys::act {
 
 // NON_MATCHING: reorders at the beginning because of initFlags -- should be equivalent
 LodState::LodState(sead::Heap* heap, sead::BitFlag32 flags, Actor* actor,
-                   int disable_calc_skip_frame, float x)
-    : mFlags14(flags), mActor(actor), _44(x), mDisableCalcSkipFrame(disable_calc_skip_frame) {
+                   int disable_calc_skip_frame, float draw_distance)
+    : mFlags14(flags), mActor(actor), mDrawDistance(draw_distance),
+      mDisableCalcSkipFrame(disable_calc_skip_frame) {
     initFlags();
 
     if (mActor->getProfile().include("Enemy") || mActor->getProfile().include("Swarm") ||
         mActor->getProfile().include("EnemySwarm")) {
-        _24 = 0;
+        mIsNpcLike = 0;
     }
     if (mActor->getProfile().include("NPC")) {
-        _24 = 1;
+        mIsNpcLike = 1;
     }
     if (mActor->getName() == "GameRomHorseBone") {
-        _24 = 1;
+        mIsNpcLike = 1;
     }
-    _25 = _24;
+    mSavedIsNpcLike = mIsNpcLike;
 
     if (mActor->getMapObject()) {
         mDispDistance = mActor->getMapObject()->getDispDistance();
     }
 
     const bool is_air_octa_platform = isAirOctaPlatform(mActor->getName());
-    if (!mActor->checkFlag(Actor::ActorFlag::_39) || mActor->getProfile().startsWith("Guardian")) {
+    if (!mActor->checkFlag(Actor::ActorFlag::UseOcclusionQuery) ||
+        mActor->getProfile().startsWith("Guardian")) {
         if (is_air_octa_platform) {
             mOcclusionQueryCylinder = new (heap) OcclusionQueryCylinder;
             mOcclusionQueryCylinder->init(heap);
@@ -74,7 +76,7 @@ LodState::LodState(sead::Heap* heap, sead::BitFlag32 flags, Actor* actor,
         type = 3;
     }
     mActorType = type;
-    _70 = 60;
+    mUpdateInterval = 60;
 
     float dist = 500.0f;
 
@@ -104,24 +106,24 @@ LodState::LodState(sead::Heap* heap, sead::BitFlag32 flags, Actor* actor,
             mActor->getName().startsWith("FldObj_DLC_HeroMapRelief_Mark_A") ||
             mActor->getName().startsWith("FldObj_DLC_HeroMap_") ||
             mActor->getName() == "FldObj_DLC_HeroMapRelief_A_01") {
-            _70 = 60;
+            mUpdateInterval = 60;
             dist = 10.0f;
         } else if (mActor->getName() == "Bros_Rock_01" || mActor->getName() == "Bros_Rock_02" ||
                    mActor->getName() == "Bros_Rock_03" || mActor->getName() == "Bros_Rock_04" ||
                    mActor->getName() == "Bros_Rock_05") {
-            _70 = 60;
+            mUpdateInterval = 60;
             dist = 30.0f;
         } else if (mActor->getName() == "TwnObj_GanonGrudgeSolid_Eyeball_A_01") {
-            _70 = 60;
+            mUpdateInterval = 60;
             dist = 110.0f;
         } else if (mActor->getName().include("TwnObj_HyruleCastleObject") ||
                    mActor->getName().include("TwnObj_HyruleCastle_GateBridgeDoor")) {
-            _70 = 60;
+            mUpdateInterval = 60;
             dist = 50.0f;
         } else if (mActor->getName() == "WallCrack" || mActor->getName() == "Obj_RockBroken_A_02" ||
                    mActor->getName() == "TwnObj_HyruleCastleSealCover_A_01" ||
                    mActor->getName() == "TwnObj_HyruleCastleMap_BossModel_A_01") {
-            _70 = 120;
+            mUpdateInterval = 120;
             dist = 100.0f;
         } else if (mActor->getName().startsWith("MergedGrudge") && mActor->getMapObject()) {
             int field_body_group = -1;
@@ -130,26 +132,26 @@ LodState::LodState(sead::Heap* heap, sead::BitFlag32 flags, Actor* actor,
             if (field_body_group >= 0) {
                 dist = 500.0f;
             } else {
-                _70 = 60;
+                mUpdateInterval = 60;
                 dist = 10.0f;
             }
         } else if (mActor->getName() == "FldObj_GoronCannonSwitch_A_01" ||
                    mActor->getName() == "FldObj_GoronCannon_A_01") {
-            _70 = 120;
+            mUpdateInterval = 120;
             dist = 50.0f;
         } else if (mActor->getName().startsWith("Mannequin_")) {
-            _70 = 120;
+            mUpdateInterval = 120;
             dist = 5.0f;
         } else if (mActor->getName().startsWith("KorokAnswerResponce") ||
                    mActor->getName().startsWith("FldObj_AreaStopClimbing")) {
-            _70 = 900;
+            mUpdateInterval = 900;
             dist = 0.0f;
         } else if (is_air_octa_platform) {
-            _24 = 0;
+            mIsNpcLike = 0;
             u32 hashid = 0;
             if (!actor->getMapObjIter().tryGetParamUIntByKey(&hashid, "HashId") ||
                 (hashid != 0x8F7A380B && hashid != 0x57F2CB61)) {
-                _78 = 85.0f;
+                mPlatformDistance = 85.0f;
                 mFlags26.set(0x30);
             }
         }
@@ -163,124 +165,124 @@ LodState::LodState(sead::Heap* heap, sead::BitFlag32 flags, Actor* actor,
                 if (actor->getName() == "DgnObj_DLC_IbutsuEx_Candle_A_01" ||
                     actor->getName() == "TBox_Dungeon_Stone" ||
                     actor->getName() == "DgnObj_DLC_SwordLight_A_01") {
-                    _70 = 240;
+                    mUpdateInterval = 240;
                     dist = 10.0f;
                 } else if (actor->getName() == "DgnObj_DLC_IbutsuExLava_A_01" ||
                            actor->getName() == "DgnObj_DLC_SwitchStep_A_01" ||
                            actor->getName() == "DgnObj_DLC_CapShutter" ||
                            actor->getName() == "DgnObj_DLC_IbutsuExD_AncientBallSwitch_A_01" ||
                            actor->getName() == "DungeonPit") {
-                    _70 = 120;
+                    mUpdateInterval = 120;
                     dist = 50.0f;
                 } else if (actor->getName() == "DgnObj_DLC_IbutsuEx_F_GoalSystem_A_01" ||
                            actor->getName() == "DgnObj_DLC_GoalShield_A" ||
                            actor->getName() == "Npc_DungeonPriestDlc2nd_Boss" ||
                            actor->getName() == "DgnObj_DLC_IbutsuExFloor_A_02") {
-                    _70 = 15;
+                    mUpdateInterval = 15;
                     dist = 30.0f;
                 } else if (actor->getName() == "DgnObj_DLC_IbutsuExOutWall_A_01") {
-                    _70 = 240;
+                    mUpdateInterval = 240;
                     dist = 0.0f;
                 } else if (actor->getName().include("CylinderWall")) {
-                    _70 = 240;
+                    mUpdateInterval = 240;
                     dist = 65.0f;
                 } else if (actor->getName() == "DgnObj_DLC_IbutsuEx_A_01") {
-                    _70 = 240;
+                    mUpdateInterval = 240;
                     dist = 125.0f;
                 } else if (actor->getName() == "DgnObj_DLC_IbutsuEx_F_02") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 30.0f;
                 } else if (actor->getName() == "DgnObj_RemainsTerminalBody_A" ||
                            actor->getName() == "FldObj_Terminal_A_01" ||
                            actor->getName() == "DgnObj_DLC_ShutterFence_A_01" ||
                            actor->getName() == "FldObj_DownloadTerminal_A_01" ||
                            actor->getName() == "EventTag") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 30.0f;
                 } else if (actor->getName() == "DgnObj_DLC_IbutsuEx_E_Faucet_A_01" ||
                            actor->getName() == "DgnObj_DLC_IbutsuEx_E_Faucet_A_02" ||
                            actor->getName() == "SwitchTimeLag" || actor->getName() == "Area" ||
                            actor->getName() == "ActorObserverTag") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 80.0f;
                 } else if (actor->getName() == "DgnObj_DLC_ShutterFence_A_01" ||
                            actor->getName() == "DgnObj_DLC_ShutterFenceFrame_A_01") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 120.0f;
                 } else if (actor->getName() == "DgnObj_ElectricCable_FinalTrial" ||
                            actor->getName() == "DgnObj_SwitchElectric0_FinalTrial" ||
                            actor->getName() == "DgnObj_DLC_IbutsuEx_B_ElectricWire_A_02") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 90.0f;
                 } else if (actor->getName() == "DgnObj_DLC_IbutsuEx_B_MagnePoleAcceptor_A_01") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 75.0f;
                 } else if (actor->getName() == "ElectricGenerator") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 35.0f;
                 } else if (actor->getName() == "DgnObj_DLC_IbutsuExD_Hole_A_02") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 100.0f;
                 } else if (actor->getName() == "DgnObj_AncientBall_B_01") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 90.0f;
                 } else if (actor->getName() == "DgnObj_DLC_IbutsuEXD_FirePillar_A_01" ||
                            actor->getName() == "DgnObj_DLC_IbutsuEXD_FirePillar_A_02") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 75.0f;
                 } else if (actor->getName() == "DgnObj_DLC_IbutsuExD_WallSpike_A_01" ||
                            actor->getName() == "DgnObj_DLC_IbutsuExD_Cylinder_A_01") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 60.0f;
                 } else if (actor->getName() == "DgnObj_DLC_IbutsuEx_E_WaterPump_A_01" ||
                            actor->getName() == "DgnObj_DungeonWater50x50_A_01") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 100.0f;
                 } else if (actor->getName() == "DgnObj_DLC_IbutsuEx_E_WaterPump_A_02") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 140.0f;
                 } else if (actor->getName() == "DgnObj_DLC_IbutsuEx_E_WaterPump_A_03") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 75.0f;
                 } else if (actor->getName() == "DgnObj_DLC_IbutsuEx_E_Shaft_A_01" ||
                            actor->getName() == "DgnObj_DLC_IbutsuObj_StonePoleAcceptor_A_01") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 50.0f;
                 } else if (actor->getName() == "DgnObj_DLC_IbutsuEx_E_Scaffold_A_02" ||
                            actor->getName() == "DgnObj_DLC_IbutsuEx_E_Scaffold_A_03") {
-                    _70 = 60;
+                    mUpdateInterval = 60;
                     dist = 60.0f;
                 }
             }
         } else {
             if (actor->getName() == "FldObj_FlagLarge_A_01") {
-                _70 = 120;
+                mUpdateInterval = 120;
                 dist = 70.0f;
             } else if (actor->getName() == "FldObj_SoilRock_MapTower_A_01" ||
                        actor->getName() == "TwnObj_HunterHouseLamp_A_02") {
-                _70 = 900;
+                mUpdateInterval = 900;
                 dist = 0.0f;
             } else if (actor->getName() == "TwnObj_GoddesStatue_A_01" ||
                        actor->getName() == "FireWoodDie") {
-                _70 = 120;
+                mUpdateInterval = 120;
                 dist = 50.0f;
             } else if (actor->getName().include("FenceWoodDamage") ||
                        actor->getName().startsWith("FldObj_Damage")) {
-                _70 = 30;
+                mUpdateInterval = 30;
                 dist = 13.0f;
             } else if (actor->getName().include("ShieldFence")) {
-                _70 = 30;
+                mUpdateInterval = 30;
                 dist = 30.0f;
             }
         }
     }
-    _6c = dist * dist;
+    mUpdateDistanceSq = dist * dist;
 
-    float value_68 = 1.0;
+    float update_rate = 1.0;
     if (mActor->getName().startsWith("Enemy_Lynel")) {
-        value_68 = 2.0;
+        update_rate = 2.0;
     }
-    _68 = value_68;
+    mUpdateRate = update_rate;
 
     if (actor->getName() == "Npc_RitoHatago001" || actor->getName() == "Npc_TabantaHatago001" ||
         actor->getName() == "Npc_FaronWoods001") {
@@ -292,13 +294,13 @@ LodState::LodState(sead::Heap* heap, sead::BitFlag32 flags, Actor* actor,
         mFlags8.set(0x200000000);
     }
 
-    _74 = 0.0f;
-    if (actor->checkFlag(Actor::ActorFlag::_29) && actor->getProfile() == "NPC") {
-        _74 = 900.0f;
+    mSpecialDistance = 0.0f;
+    if (actor->checkFlag(Actor::ActorFlag::IsAutoPlaced) && actor->getProfile() == "NPC") {
+        mSpecialDistance = 900.0f;
     }
 
     if (actor->getName().startsWith("FldObj_FlagLarge")) {
-        _50 = 3.0f;
+        mDrawDistanceScale = 3.0f;
     }
 }
 
@@ -309,7 +311,7 @@ LodState::~LodState() {
 
 // NON_MATCHING: ????? reordering
 void LodState::initFlags() {
-    _28 = 1.0;
+    mCalcRate = 1.0;
     mTimeScale = 0.0;
     mFlags26.reset(2);
     mFlags8.set(0xFFFFFFFF'00000000);
@@ -325,8 +327,8 @@ void LodState::initFlags() {
     mFlags8.reset(0x3C9F00);
     mFlags8.set(0x4000);
     mFlags14.set(0x2000000);
-    _60 = 0xFFFF;
-    _64 = -3;
+    mUnloadTimer = 0xFFFF;
+    mUpdateCounter = -3;
 }
 
 }  // namespace ksys::act

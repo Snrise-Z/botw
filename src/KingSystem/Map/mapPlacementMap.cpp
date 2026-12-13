@@ -357,7 +357,8 @@ bool PlacementMap::x_6() {
         obj->setFlags0(Object::Flag0::_4000);
 
         const auto& flags = obj->getFlags0();
-        if (flags.isOn(Object::Flag0::_2) || flags.isOn(Object::Flag0::_4)) {
+        if (flags.isOn(Object::Flag0::MapPassiveSpawnRequested) ||
+            flags.isOn(Object::Flag0::ActorSpawnRequested)) {
             ret &= flags.isOn(Object::Flag0::_80);
         }
         if (flags.isOn(Object::Flag0::_10000) || flags.isOn(Object::Flag0::_80000000)) {
