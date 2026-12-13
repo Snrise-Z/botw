@@ -15,10 +15,37 @@
 #include "KingSystem/Event/evtActorManager.h"
 #include "KingSystem/Event/evtBaseProcLinkForEvent.h"
 #include "KingSystem/Event/evtEvent.h"
+#include "evfl/Action.h"
 #include "evfl/Param.h"
 #include "evfl/ResActor.h"
 
 namespace uking::event {
+
+Action::Action(const evfl::ResAction* action, ksys::evt::ActorBase* parent)
+    : ActionBase(action, parent) {}
+
+// NON_MATCHING: the redundant store of this class's vtable at the start of the destructor is
+// optimised away by the compiler; the original binary still performs it.
+Action::~Action() = default;
+
+// NON_MATCHING: one extra instruction sets up the unused first argument of handleDemoActionName;
+// the compiler of the original binary elided it.
+void Action::invokeFlowchart(evfl::ActionDoneHandler& handler, const evfl::ActionArg& arg,
+                             evfl::ActionDoneHandler& source) {
+    ActionBase::invokeFlowchart(handler, arg, source);
+    handleDemoActionName(nullptr, arg);
+}
+
+// NON_MATCHING: one extra instruction sets up the unused first argument of handleDemoActionName;
+// the compiler of the original binary elided it.
+void Action::onClipEnter(ksys::evt::ActionContext* context, const evfl::ActionArg& arg) {
+    ActionBase::onClipEnter(context, arg);
+    handleDemoActionName(nullptr, arg);
+}
+
+void Action::onClipLeave(ksys::evt::ActionContext* context, const evfl::ActionArg& arg) {
+    ActionBase::onClipLeave(context, arg);
+}
 
 // NON_MATCHING: register allocation, instruction scheduling and a few equivalent addressing
 // forms differ (the outlined function is 4228 bytes vs 4204 in the original); control flow,
