@@ -250,7 +250,7 @@ public:
     virtual void calcMaybe();
     virtual void m70();
     virtual void updatePositionMaybe();
-    virtual void m72();
+    virtual void actorHpStuff();
     virtual void m73();
     virtual void m74();
     virtual void m75();
