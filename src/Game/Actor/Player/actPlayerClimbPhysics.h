@@ -36,6 +36,8 @@ public:
     ksys::phys::RigidBody* calcGroundDownToWallCheck(sead::Matrix34f& mtx,
                                                      const sead::Matrix34f& ground_mtx,
                                                      const sead::Vector3f& dir, bool force);
+    ksys::phys::RigidBody* calcClimbContactAndLedgeTop(sead::Matrix34f& mtx,
+                                                       const sead::Vector3f& dir);
 
     // Implemented by the other parts of this class.
     void shapeCastClimbCheckBodies(sead::Vector3f* out, const sead::Matrix34f& mtx,

@@ -63,6 +63,7 @@ public:
     const sead::SafeString& getName() const { return mName; }
     const ParamSet* getParamSet() const { return mParamSet; }
     CharacterController* getCharacterController() const { return mCharacterController; }
+    ClothSet* getClothSet() const { return mClothSet; }
 
     void setFlag2();
     void clothVisibleStuff();
@@ -87,6 +88,11 @@ public:
     bool initContactInfo(sead::Heap* heap);
     s32 findContactPointInfo(const sead::SafeString& name) const;
     s32 findCollisionInfo(const sead::SafeString& name) const;
+    CollisionInfo* getCollisionInfo(s32 idx) const {
+        if (idx < 0 || static_cast<u32>(idx) >= static_cast<u32>(mCollisionInfo.size()))
+            return nullptr;
+        return mCollisionInfo[idx];
+    }
     void sub_7100FBD284(const sead::Matrix34f& mtx);
     void sub_7100FBC890(const sead::Matrix34f& mtx, bool a2, bool a3);
     s32 sub_7100FBDA2C(const sead::SafeString& name) const;
