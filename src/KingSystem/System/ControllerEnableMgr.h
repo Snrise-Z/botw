@@ -19,7 +19,10 @@ class ControllerEnableMgr : public sead::hostio::Node {
 public:
     virtual ~ControllerEnableMgr();
 
+    void calc();
+
     void init(sead::Heap* heap);
+
     bool isEnabled(s32 index);
 
     /// Enables or disables the controller at @a index.

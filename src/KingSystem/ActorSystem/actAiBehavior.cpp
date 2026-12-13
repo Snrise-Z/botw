@@ -35,6 +35,13 @@ bool Behavior::getVec3Static(const sead::Vector3f** value, const sead::SafeStrin
     return prog->getSInstParam(value, prog->getBehaviors()[mDefIdx], key);
 }
 
+template <typename T>
+bool Behavior::getMapUnitParam(T* value, const sead::SafeString& key) const {
+    return mActor->getRootAi()->getMapUnitParam(value, key);
+}
+
+template bool Behavior::getMapUnitParam(const s32**, const sead::SafeString&) const;
+
 Behaviors::Behaviors() = default;
 
 Behaviors::~Behaviors() {

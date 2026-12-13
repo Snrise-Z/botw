@@ -39,6 +39,8 @@ public:
 
     bool hasLoadingScreenStarted();
 
+    void calc();
+
 private:
     friend class uking::frm::RootTask;
 
