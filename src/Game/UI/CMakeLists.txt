@@ -28,6 +28,7 @@ target_sources(uking PRIVATE
   uiPickUpWinIconResource.h
   uiPickUpWinMaterial.h
   uiScreenEx.h
+  uiScreenFactory.h
   uiScreenPickUp.cpp
   uiScreenPickUp.h
   uiSlideObject.cpp
