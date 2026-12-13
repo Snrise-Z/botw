@@ -20,11 +20,4 @@ private:
     u8 _8[0xe80];
 };
 
-/// A 3D rendering layer.
-class Layer3D : public Layer {
-public:
-    Layer3D();
-    virtual ~Layer3D();
-};
-
 }  // namespace gsys

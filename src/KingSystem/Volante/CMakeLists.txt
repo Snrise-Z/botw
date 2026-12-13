@@ -5,6 +5,7 @@ target_sources(uking PRIVATE
   vltLayerHandle.h
   vltLayerMgrTask.cpp
   vltLayerMgrTask.h
+  vltLayerRequest.h
   vltNodeMap.cpp
   vltNodeMapBase.cpp
 )
