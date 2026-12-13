@@ -200,6 +200,10 @@ void dampRigidBodyAngularVelocity(ksys::phys::RigidBody* body, f32 ratio);
 /// The body (0x71007a24bc) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_Atk();
 
+/// Returns the comma-separated list of item tags that an actor can be given.
+/// The body (0x710073bb1c) has not been decompiled yet; only its signature is known.
+const char* getCanGetItemTags();
+
 /// @return the physics system group handler of the actor referenced by @a link for the given
 /// layer type, or null if the proc does not hold an actor.
 /// The body (0x7100738c18) has not been decompiled yet; only its signature is known.

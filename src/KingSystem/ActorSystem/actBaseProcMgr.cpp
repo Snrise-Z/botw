@@ -371,7 +371,7 @@ void BaseProcMgr::calc() {
 }
 
 void BaseProcMgr::clearMode() {
-    mMode = Mode::_0;
+    mMode = Mode::Normal;
 }
 
 sead::CriticalSection* BaseProcMgr::lockProcMap() {

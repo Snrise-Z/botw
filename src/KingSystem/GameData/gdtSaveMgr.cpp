@@ -414,7 +414,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
     {
         s32 idx = 0;
         flag.kv.value = -1;
-        flag._8 = 0;
+        flag.buffer_offset = 0;
         if (param->getBoolFlagAndIdx(&idx, name_hash)) {
             flag.type = FlagType::Bool;
             flag.kv.value = idx;
@@ -424,7 +424,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
     {
         s32 idx = 0;
         flag.kv.value = -1;
-        flag._8 = 0;
+        flag.buffer_offset = 0;
         if (param->getS32FlagAndIdx(&idx, name_hash)) {
             flag.type = FlagType::S32;
             flag.kv.value = idx;
@@ -434,7 +434,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
     {
         s32 idx = 0;
         flag.kv.value = -1;
-        flag._8 = 0;
+        flag.buffer_offset = 0;
         if (param->getF32FlagAndIdx(&idx, name_hash)) {
             flag.type = FlagType::F32;
             flag.kv.value = idx;
@@ -444,7 +444,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
     {
         s32 idx = 0;
         flag.kv.value = -1;
-        flag._8 = 0;
+        flag.buffer_offset = 0;
         if (param->getStrFlagAndIdx(&idx, name_hash)) {
             flag.type = FlagType::String;
             flag.kv.value = idx;
@@ -454,7 +454,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
     {
         s32 idx = 0;
         flag.kv.value = -1;
-        flag._8 = 0;
+        flag.buffer_offset = 0;
         if (param->getStr64FlagAndIdx(&idx, name_hash)) {
             flag.type = FlagType::String64;
             flag.kv.value = idx;
@@ -464,7 +464,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
     {
         s32 idx = 0;
         flag.kv.value = -1;
-        flag._8 = 0;
+        flag.buffer_offset = 0;
         if (param->getStr256FlagAndIdx(&idx, name_hash)) {
             flag.type = FlagType::String256;
             flag.kv.value = idx;
@@ -474,7 +474,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
     {
         s32 idx = 0;
         flag.kv.value = -1;
-        flag._8 = 0;
+        flag.buffer_offset = 0;
         if (param->getVec2fFlagAndIdx(&idx, name_hash)) {
             flag.type = FlagType::Vector2f;
             flag.kv.value = idx;
@@ -484,7 +484,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
     {
         s32 idx = 0;
         flag.kv.value = -1;
-        flag._8 = 0;
+        flag.buffer_offset = 0;
         if (param->getVec3fFlagAndIdx(&idx, name_hash)) {
             flag.type = FlagType::Vector3f;
             flag.kv.value = idx;
@@ -494,7 +494,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
     {
         s32 idx = 0;
         flag.kv.value = -1;
-        flag._8 = 0;
+        flag.buffer_offset = 0;
         if (param->getVec4fFlagAndIdx(&idx, name_hash)) {
             flag.type = FlagType::Vector4f;
             flag.kv.value = idx;
@@ -507,7 +507,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
         if (param->getBoolArraySizeByHash(&size, name_hash)) {
             s32 idx = 0;
             flag.kv.value = -1;
-            flag._8 = 0;
+            flag.buffer_offset = 0;
             if (param->getBoolFlagAndIdx(&idx, name_hash, 0)) {
                 flag.type = FlagType::BoolArray;
                 flag.kv.value = idx;
@@ -520,7 +520,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
         if (param->getS32ArraySizeByHash(&size, name_hash)) {
             s32 idx = 0;
             flag.kv.value = -1;
-            flag._8 = 0;
+            flag.buffer_offset = 0;
             if (param->getS32FlagAndIdx(&idx, name_hash, 0)) {
                 flag.type = FlagType::S32Array;
                 flag.kv.value = idx;
@@ -533,7 +533,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
         if (param->getF32ArraySizeByHash(&size, name_hash)) {
             s32 idx = 0;
             flag.kv.value = -1;
-            flag._8 = 0;
+            flag.buffer_offset = 0;
             if (param->getF32FlagAndIdx(&idx, name_hash, 0)) {
                 flag.type = FlagType::F32Array;
                 flag.kv.value = idx;
@@ -546,7 +546,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
         if (param->getStrArraySizeByHash(&size, name_hash)) {
             s32 idx = 0;
             flag.kv.value = -1;
-            flag._8 = 0;
+            flag.buffer_offset = 0;
             if (param->getStrFlagAndIdx(&idx, name_hash, 0)) {
                 flag.type = FlagType::StringArray;
                 flag.kv.value = idx;
@@ -559,7 +559,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
         if (param->getStr64ArraySizeByHash(&size, name_hash)) {
             s32 idx = 0;
             flag.kv.value = -1;
-            flag._8 = 0;
+            flag.buffer_offset = 0;
             if (param->getStr64FlagAndIdx(&idx, name_hash, 0)) {
                 flag.type = FlagType::String64Array;
                 flag.kv.value = idx;
@@ -572,7 +572,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
         if (param->getStr256ArraySizeByHash(&size, name_hash)) {
             s32 idx = 0;
             flag.kv.value = -1;
-            flag._8 = 0;
+            flag.buffer_offset = 0;
             if (param->getStr256FlagAndIdx(&idx, name_hash, 0)) {
                 flag.type = FlagType::String256Array;
                 flag.kv.value = idx;
@@ -585,7 +585,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
         if (param->getVec2fArraySizeByHash(&size, name_hash)) {
             s32 idx = 0;
             flag.kv.value = -1;
-            flag._8 = 0;
+            flag.buffer_offset = 0;
             if (param->getVec2fFlagAndIdx(&idx, name_hash, 0)) {
                 flag.type = FlagType::Vector2fArray;
                 flag.kv.value = idx;
@@ -598,7 +598,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
         if (param->getVec3fArraySizeByHash(&size, name_hash)) {
             s32 idx = 0;
             flag.kv.value = -1;
-            flag._8 = 0;
+            flag.buffer_offset = 0;
             if (param->getVec3fFlagAndIdx(&idx, name_hash, 0)) {
                 flag.type = FlagType::Vector3fArray;
                 flag.kv.value = idx;
@@ -611,7 +611,7 @@ void SaveMgr::invokedLoadFlagValueFromTriggerParam(res::GameSaveData::Flag& flag
         if (param->getVec4fArraySizeByHash(&size, name_hash)) {
             s32 idx = 0;
             flag.kv.value = -1;
-            flag._8 = 0;
+            flag.buffer_offset = 0;
             if (param->getVec4fFlagAndIdx(&idx, name_hash, 0)) {
                 flag.type = FlagType::Vector4fArray;
                 flag.kv.value = idx;
