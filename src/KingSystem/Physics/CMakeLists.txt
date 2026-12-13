@@ -52,6 +52,7 @@ target_sources(uking PRIVATE
     RigidBody/physRigidBody.h
     RigidBody/physRigidBodyAccessor.cpp
     RigidBody/physRigidBodyAccessor.h
+    RigidBody/physRigidBodyBatch.h
     RigidBody/physRigidBodyBox.cpp
     RigidBody/physRigidBodyBox.h
     RigidBody/physRigidBodyBoxWater.cpp
