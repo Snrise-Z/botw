@@ -15,8 +15,9 @@
 namespace ksys::act {
 
 namespace {
-/// sead's Matrix34f::makeRIdx is written with const arrays that clang rejects, so the rotation
-/// matrix is built from the same fixed-point angle table here.
+/// sead::Matrix34f::makeRIdx cannot be instantiated with this toolchain: it default-initialises
+/// const sine/cosine arrays. Build the same rotation matrix from the fixed-point angle table
+/// directly instead.
 __attribute__((always_inline)) inline void makeRotationIdx(sead::Matrix34f& m, u32 xr, u32 yr,
                                                            u32 zr) {
     f32 sin_x, cos_x;
