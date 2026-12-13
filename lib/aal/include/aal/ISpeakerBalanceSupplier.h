@@ -6,7 +6,7 @@
 namespace aal {
 
 class SpeakerChannelVolume;
-enum class DeviceType : s32;
+class DeviceType;
 
 /// Interface implemented by objects that supply the speaker balance for a sound source.
 class ISpeakerBalanceSupplier {

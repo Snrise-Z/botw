@@ -23,7 +23,7 @@ s32 EffectModelData::decRefCnt() {
     if (--mRefCount == 0) {
         gfx::System::instance()->getModelScene()->getEffectModelDrawMgr()->requestDeleteModel(
             mModelId);
-        mField01 = 1;
+        mDeleteRequested = true;
     }
 
     return mRefCount;
@@ -112,7 +112,7 @@ bool EffectModelData::finalize() {
     }
 
     mIsUsed = false;
-    mField01 = 0;
+    mDeleteRequested = false;
     return true;
 }
 

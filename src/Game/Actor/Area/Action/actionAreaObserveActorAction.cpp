@@ -15,7 +15,7 @@ AreaObserveActorAction::~AreaObserveActorAction() {
 
 void AreaObserveActorAction::applyParams() {
     if (mActor)
-        mActor->setFlag(ksys::act::Actor::ActorFlag::ForceCalcInEvent, *mForceCalcInEvent_m);
+        mActor->setFlag(ksys::act::Actor::ActorFlag::IsExcludedFromEvents, *mForceCalcInEvent_m);
 }
 
 void AreaObserveActorAction::loadMapUnitParams() {
@@ -26,7 +26,7 @@ void AreaObserveActorAction::loadMapUnitParams() {
     getMapUnitParam(&mIsStopFromStopTimer_m, "IsStopFromStopTimer");
 
     if (mActor)
-        mActor->setFlag(ksys::act::Actor::ActorFlag::ForceCalcInEvent, *mForceCalcInEvent_m);
+        mActor->setFlag(ksys::act::Actor::ActorFlag::IsExcludedFromEvents, *mForceCalcInEvent_m);
 }
 
 bool AreaObserveActorAction::isObserveTarget(ksys::act::ActorLinkConstDataAccess* accessor) {

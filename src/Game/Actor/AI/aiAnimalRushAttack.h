@@ -35,7 +35,7 @@ protected:
     ksys::Timer mUpdateTargetPosTimer;
     // 0x5c
     sead::Vector3f mRushPos;
-    // 0x68
+    // 0x68 (unused: the constructor zero-initialises it, but nothing reads it)
     bool _68{};
 };
 KSYS_CHECK_SIZE_NX150(AnimalRushAttack, 0x70);

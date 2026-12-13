@@ -36,19 +36,19 @@ Handle::Status Cache::loadResource(const ControlTaskData& data) {
                 if (!unit)
                     return false;
 
-                if (unit->mStatusFlags.isOn(ResourceUnit::StatusFlag::_80)) {
+                if (unit->mStatusFlags.isOn(ResourceUnit::StatusFlag::HeapAllocFailed)) {
                     unit->removeFromCache();
                     if (returnFalse())
                         stubbedLogFunction();
                     return false;
                 }
 
-                if (unit->isStatusFlag10000Set()) {
+                if (unit->isCacheClearRequested()) {
                     unit->removeFromCache();
                     return false;
                 }
 
-                if (unit->isStatus0()) {
+                if (unit->isIdle()) {
                     sead::FormatFixedSafeString<256> message("↓↓↓\nリソース名 : %s\n↑↑↑\n",
                                                              path.cstr());
                     util::PrintDebug(message);
@@ -80,7 +80,7 @@ Handle::Status Cache::loadResource(const ControlTaskData& data) {
         sead::FixedSafeString<128 + 7> new_path;
         sead::SafeString path = data.mResLoadReq.mPath;
 
-        bool set_flag_4 = false;
+        bool compressed = false;
         if (data.mResLoadReq.mLoadCompressed) {
             auto it = data.mResLoadReq.mPath.rfindIterator(".");
             if (it.getIndex() == -1)
@@ -89,16 +89,16 @@ Handle::Status Cache::loadResource(const ControlTaskData& data) {
             ++it;
             sead::SafeString extension;
             extension = &*it;
-            set_flag_4 = ResourceMgrTask::instance()->dropSFromExtensionIfNeeded(
+            compressed = ResourceMgrTask::instance()->dropSFromExtensionIfNeeded(
                 data.mResLoadReq.mPath, new_path, it.getIndex() - 1, extension);
         }
 
         if (!new_path.isEmpty())
             path = new_path;
 
-        ResourceUnit::InitArg init_arg(false, false, set_flag_4, data.mResLoadReq.mDeferUnload,
-                                       data.mResLoadReq._28, handle, this, nullptr, nullptr,
-                                       &data.mResLoadReq, data.mResLoadReq.mArena,
+        ResourceUnit::InitArg init_arg(false, false, compressed, data.mResLoadReq.mDeferUnload,
+                                       data.mResLoadReq.mReserveRefCount, handle, this, nullptr,
+                                       nullptr, &data.mResLoadReq, data.mResLoadReq.mArena,
                                        data.mResLoadReq.mBufferSize, path);
 
         ResourceMgrTask::GetUnitArg arg;
@@ -132,7 +132,7 @@ Handle::Status Cache::loadResource(const ControlTaskData& data) {
 
     ResourceUnit::RequestInitLoadArg load_arg;
     load_arg.lane_id = lane_id;
-    load_arg.has_handle = data.mResLoadReq._8;
+    load_arg.has_handle = data.mResLoadReq.mHasHandle;
     result->requestInitLoad(load_arg);
     return Handle::Status::_7;
 }
@@ -147,7 +147,7 @@ void Cache::eraseUnit(ResourceUnit* unit) {
 
 void Cache::removeUnitAndClearCache_(ResourceUnit* unit) {
     unit->mStatusFlags.reset(ResourceUnit::StatusFlag::DeferredUnload);
-    if (unit->isStatusFlag8000Set()) {
+    if (unit->isNeedToIncrementRefCountSet()) {
         ResourceMgrTask::instance()->deregisterUnit(unit);
         ResourceMgrTask::instance()->requestClearCache(&unit);
     }
