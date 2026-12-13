@@ -62,6 +62,11 @@ public:
     void* _10;
     // 0x18
     ASController mASController;
+
+    // 0x48: fields that have not been decompiled yet.
+    u8 _48[0x188 - 0x48];
+    // 0x188: the current ride state (low byte) and ride state flags (upper bytes).
+    u32 mRideState;
 };
 
 }  // namespace uking::act
