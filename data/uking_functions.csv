@@ -47305,7 +47305,7 @@ Address,Quality,Size,Name
 0x000000710074b094,U,000056,uking::action::CameraAbyss::dtorDelete
 0x000000710074b0cc,O,000372,_ZN5uking6action11CameraAbyss33checkDerivedRuntimeTypeInfoStaticEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x000000710074b240,O,000140,_ZNK4sead15RuntimeTypeInfo6DeriveIN5uking6action12CameraActionEE9isDerivedEPKNS0_9InterfaceE
-0x000000710074b2cc,U,000104,uking::action::CameraAction::ctor
+0x000000710074b2cc,O,000104,_ZN5uking6action12CameraActionC1ERKN4ksys3act2ai10ActionBase7InitArgE
 0x000000710074b334,W,000024,_ZN5uking6action12CameraAction5init_EPN4sead4HeapE
 0x000000710074b34c,W,000296,_ZN5uking6action12CameraAction6enter_EPN4ksys3act2ai15InlineParamPackE
 0x000000710074b474,W,000284,_ZN5uking6action12CameraAction5calc_Ev
@@ -47452,7 +47452,7 @@ Address,Quality,Size,Name
 0x00000071007574bc,O,000140,_ZNK4sead15RuntimeTypeInfo6DeriveIN5uking6action19CameraEventAnimBaseEE9isDerivedEPKNS0_9InterfaceE
 0x0000007100757548,O,000140,_ZNK4sead15RuntimeTypeInfo6DeriveIN5uking6action11CameraEventEE9isDerivedEPKNS0_9InterfaceE
 0x00000071007575d4,O,000372,_ZN5uking6action11CameraEvent33checkDerivedRuntimeTypeInfoStaticEPKN4sead15RuntimeTypeInfo9InterfaceE
-0x0000007100757748,M,000152,_ZN5uking6action19CameraEventAnimBaseC2ERKN4ksys3act2ai10ActionBase7InitArgE
+0x0000007100757748,O,000152,_ZN5uking6action19CameraEventAnimBaseC2ERKN4ksys3act2ai10ActionBase7InitArgE
 0x00000071007577e0,U,000664,uking::action::CameraEventAnimBase::enterEventImpl_
 0x0000007100757a78,U,000428,uking::action::CameraEventAnimBase::resolveTargetActorLink
 0x0000007100757c24,U,000288,uking::action::CameraEventAnimBase::updateTargetActorMtx
@@ -47541,7 +47541,7 @@ Address,Quality,Size,Name
 0x000000710075a704,O,000288,_ZNK5uking6action29CameraEventConnectTypeSpecify27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x000000710075a824,O,000092,_ZNK5uking6action29CameraEventConnectTypeSpecify18getRuntimeTypeInfoEv
 0x000000710075a880,O,000052,_ZN5uking6action29CameraEventConnectTypeSpecifyD0Ev
-0x000000710075a8b4,U,000056,uking::action::CameraEvent::ctor
+0x000000710075a8b4,O,000056,_ZN5uking6action11CameraEventC1ERKN4ksys3act2ai10ActionBase7InitArgE
 0x000000710075a8ec,U,000012,uking::action::CameraEvent::initImpl_
 0x000000710075a8f8,U,000056,uking::action::CameraEvent::enterImpl_
 0x000000710075a930,U,000012,uking::action::CameraEvent::calcImpl_
@@ -48471,7 +48471,7 @@ Address,Quality,Size,Name
 0x0000007100791b1c,U,000108,uking::act::initCameraPackRequestArgMaybe
 0x0000007100791b88,U,000036,uking::act::resetCameraPackRequestArgMaybe
 0x0000007100791bac,U,000252,uking::act::copyCameraPackRequestArg
-0x0000007100791ca8,U,000024,uking::act::CameraAccessor::ctor
+0x0000007100791ca8,O,000024,_ZN5uking3act14CameraAccessorC1EPN4ksys3act2ai6ActionE
 0x0000007100791cc0,U,000148,uking::act::getCamera
 0x0000007100791d54,U,000148,uking::act::getCameraActor
 0x0000007100791de8,U,000092,

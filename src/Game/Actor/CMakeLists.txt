@@ -29,6 +29,7 @@ target_sources(uking PRIVATE
   actMessageSenderDetonateSwallowedBomb.h
   actNpcShopData.h
   actObserverContactLayer.h
+  actSineEaseTimer.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
   actWolfLink.cpp
