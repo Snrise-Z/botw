@@ -157,7 +157,7 @@ void SaveMgr::loadSavedataformat(const sead::SafeString& path, sead::Heap* heap)
 
         res::LoadRequest file_request;
         file_request.mRequester = "SaveMgr";
-        file_request._24 = true;
+        file_request.mUseInstanceHeap = true;
         file_request.mDeferUnload = false;
         file_request.mAocFileDevice = &mArchiveFileDevice;
 

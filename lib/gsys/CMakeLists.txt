@@ -70,6 +70,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelSceneConfig.cpp
   src/gsys/gsysParticleConfig.cpp
+  src/gsys/gsysSpotLight.cpp
 )
 
 target_compile_options(gsys PRIVATE -fno-exceptions)
