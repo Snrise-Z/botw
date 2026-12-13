@@ -150,8 +150,7 @@ public:
     ArchiveWork* getArchiveWork() const;
     void clearAllCache();
 
-    /// Whether the manager is currently in its initial (Flag2::_2) state; used by ResourceMgrTask
-    /// to decide whether a direct load may proceed.
+    /// Whether the manager is currently in its initial (Flag2::_2) state.
     bool isFlag2Set() const;
 
     static void setInstance(TextureHandleMgr* instance);
@@ -185,6 +184,9 @@ private:
     bool isTooSlow(s32 seconds);
     void repairHandleForSync(Unit* unit);
     bool repairTexture(Unit* unit);
+
+    /// Issues the "RepairAllHandles(ForSync)" task request on the internal task manager.
+    void repairAllHandlesForSync();
 
     void x(Unit* unit);
     void x_1(s32* count);

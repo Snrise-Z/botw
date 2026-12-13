@@ -85278,7 +85278,7 @@ Address,Quality,Size,Name
 0x0000007100fe59ac,U,000404,ksys::res::TextureHandleMgr::validateUser
 0x0000007100fe5b40,U,000004,nullsub_4277
 0x0000007100fe5b44,U,000340,ksys::res::TextureHandleMgr::invalidateUser
-0x0000007100fe5c98,U,000236,
+0x0000007100fe5c98,U,000236,_ZN4ksys3res16TextureHandleMgr23repairAllHandlesForSyncEv
 0x0000007100fe5d84,m,000320,_ZN4ksys3res16TextureHandleMgr13repairTextureEPNS1_4UnitE
 0x0000007100fe5ec4,m,000264,_ZN4ksys3res16TextureHandleMgr19repairHandleForSyncEPNS1_4UnitE
 0x0000007100fe5fcc,m,000228,_ZN4ksys3res16TextureHandleMgr13clearAllCacheEv

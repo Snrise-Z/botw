@@ -1601,7 +1601,7 @@ void ResourceMgrTask::setPack(Handle* pack) {
 
 void ResourceMgrTask::repairAllHandlesForSync() {
     if (mTexHandleMgr)
-        mTexHandleMgr->x_2();
+        mTexHandleMgr->repairAllHandlesForSync();
 }
 
 bool ResourceMgrTask::isTexHandleMgrFlag2Set() const {
