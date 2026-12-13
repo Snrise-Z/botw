@@ -42,6 +42,8 @@ add_library(aal OBJECT
   include/aal/Meter.h
   include/aal/NamedObj.h
   include/aal/Shape.h
+  include/aal/ShapeMgr.h
+  include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
   include/aal/SoundSource.h
   include/aal/SpeakerBalanceUnifierMgr.h
@@ -49,6 +51,7 @@ add_library(aal OBJECT
   include/aal/SpatialCalculator.h
   include/aal/SpatialCalcResult.h
   include/aal/SpatialPlayingParam.h
+  include/aal/SpatialPlayingParamPool.h
   include/aal/StreamingViewer.h
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
@@ -57,7 +60,9 @@ add_library(aal OBJECT
   src/ConeFactory.cpp
   src/Interior.cpp
   src/ListenerMgr.cpp
+  src/ShapeMgr.cpp
   src/SpatialPlayingParam.cpp
+  src/SpatialPlayingParamPool.cpp
   src/dummy.cpp
 )
 
