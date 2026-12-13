@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionFork.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
 
 namespace uking::action {
 
@@ -20,15 +21,11 @@ protected:
     void calc_() override;
 
     // static_param at offset 0x30
-    sead::SafeString mPartsKey0_s{};
-    // static_param at offset 0x40
-    sead::SafeString mPartsKey1_s{};
-    // static_param at offset 0x50
-    sead::SafeString mPartsKey2_s{};
-    // static_param at offset 0x60
-    sead::SafeString mPartsKey3_s{};
-    // static_param at offset 0x70
-    sead::SafeString mPartsKey4_s{};
+    sead::SafeString mPartsKey_s[5]{};
+
+    // handles for the actors that are being created
+    ksys::act::BaseProcHandle mHandles[5];  // 0x80
 };
+KSYS_CHECK_SIZE_NX150(ForkSwapPartsItemFromDropTable, 0xd0);
 
 }  // namespace uking::action
