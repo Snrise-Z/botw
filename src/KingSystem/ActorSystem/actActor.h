@@ -5,6 +5,7 @@
 #include <math/seadBoundBox.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadDelegate.h>
 #include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
 #include <thread/seadAtomic.h>
@@ -598,7 +599,7 @@ protected:
     /* 0x732 */ sead::BitFlag16 mDrawDistanceFlags;
     /* 0x738 */ BaseProcLink _738;
     /* 0x748 */ BaseProcLink mCreateArgBaseProcLink;
-    /* 0x758 */ void* _758 = nullptr;
+    /* 0x758 */ sead::IDelegate2<Actor*, s32>* mActorEventDelegate = nullptr;
     /* 0x760 */ xlink2::Handle _760;
     /* 0x770 */ xlink2::Handle _770;
     /* 0x780 */ xlink2::Handle mSwordBlurHandle;
