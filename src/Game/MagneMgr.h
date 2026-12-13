@@ -18,6 +18,8 @@ public:
     MagneMgr();
     ~MagneMgr();
 
+    void init();
+
     /// Whether a Magnesis target is currently in range.
     bool isMagneTargetInRange() const;
 
