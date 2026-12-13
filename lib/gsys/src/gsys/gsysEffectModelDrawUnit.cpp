@@ -24,12 +24,12 @@ bool EffectModelDrawUnit::initialize(const CreateArg& arg, sead::Heap* heap) {
     createModel(arg, heap);
     const s32 model_size_after = heap->getFreeSize();
 
-    mMaxInstancesPerModel = arg.mCreateFlags;
-    mNumModels = mModel->getUnits().size();
-    const s32 num_instances = mMaxInstancesPerModel * mNumModels;
+    mRefStride = arg.mCreateFlags;
+    mNumViews = mModel->getUnits().size();
+    const s32 num_instances = mRefStride * mNumViews;
 
-    const s32 count_buffer_size = (mNumModels * 2 + 7) & ~7;
-    const s32 unit_buffer_size = mNumModels * 8;
+    const s32 count_buffer_size = (mNumViews * 2 + 7) & ~7;
+    const s32 unit_buffer_size = mNumViews * 8;
     const s32 draw_obj_buffer_size = num_instances * 8;
     const s32 instance_buffer_size = (num_instances * 2 + 7) & ~7;
     const s32 buffer_size =
@@ -40,34 +40,36 @@ bool EffectModelDrawUnit::initialize(const CreateArg& arg, sead::Heap* heap) {
     if (!mBuffer)
         return false;
 
-    if (mNumModels > 0)
-        mInstanceCounts = static_cast<s16*>(buffer.alloc(mNumModels * sizeof(s16), 8));
+    if (mNumViews > 0)
+        mViewInstanceCounts = static_cast<s16*>(buffer.alloc(mNumViews * sizeof(s16), 8));
     else
-        mInstanceCounts = nullptr;
+        mViewInstanceCounts = nullptr;
 
-    if (mNumModels > 0)
-        mModelUnits = static_cast<ModelUnit**>(buffer.alloc(mNumModels * sizeof(ModelUnit*), 8));
+    if (mNumViews > 0)
+        mViewDrawStreams =
+            static_cast<ModelUnit**>(buffer.alloc(mNumViews * sizeof(ModelUnit*), 8));
     else
-        mModelUnits = nullptr;
+        mViewDrawStreams = nullptr;
 
     if (num_instances > 0) {
-        mDrawObjs =
+        mViewRefs =
             static_cast<ModelDrawObj**>(buffer.alloc(num_instances * sizeof(ModelDrawObj*), 8));
-        mInstances = static_cast<Instance*>(buffer.alloc(num_instances * sizeof(Instance), 8));
+        mInstanceEntries =
+            static_cast<Instance*>(buffer.alloc(num_instances * sizeof(Instance), 8));
         for (u32 i = 0; i < static_cast<u32>(num_instances); ++i)
-            mDrawObjs[i] = nullptr;
+            mViewRefs[i] = nullptr;
     } else {
-        mDrawObjs = nullptr;
-        mInstances = nullptr;
+        mViewRefs = nullptr;
+        mInstanceEntries = nullptr;
     }
 
     mNumInstances = 0;
-    for (u32 i = 0; i < static_cast<u32>(mNumModels); ++i) {
+    for (u32 i = 0; i < mNumViews; ++i) {
         ModelUnit* unit = mModel->getUnits().unsafeAt(i)->mModelUnit;
-        unit->getDrawArray()->mDrawData = mDrawObjs + mMaxInstancesPerModel * i;
-        unit->getDrawArray()->mNumDrawUnits = mMaxInstancesPerModel;
-        mInstanceCounts[i] = 0;
-        mModelUnits[i] = unit;
+        unit->getDrawArray()->mDrawData = mViewRefs + mRefStride * i;
+        unit->getDrawArray()->mNumDrawUnits = mRefStride;
+        mViewInstanceCounts[i] = 0;
+        mViewDrawStreams[i] = unit;
     }
 
     const s32 buffer_size_after = heap->getFreeSize();
@@ -106,17 +108,18 @@ bool EffectModelDrawUnit::createModel(const CreateArg& arg, sead::Heap* heap) {
 // NON_MATCHING: the compiler schedules the matrix/scale stores differently, folds the two bitfield
 // writes into one insert (`bfxil` instead of `orr`) and stores the dirty flag once instead of the
 // original's redundant duplicate store; the values written are identical.
-bool EffectModelDrawUnit::addInstance(EffectModelDrawMgr* mgr, u32 model_index,
-                                      const sead::Matrix34f& mtx, const sead::Vector3f& scale,
-                                      const agl::lght::LocalLightMapObj* light, u16 shape_index) {
-    const u32 model = model_index < static_cast<u32>(mNumModels) ? model_index : 0;
-    if (mInstanceCounts[model] >= mMaxInstancesPerModel)
+bool EffectModelDrawUnit::addInstance(EffectModelDrawMgr* mgr, u32 view,
+                                      const sead::Matrix34f& matrix, const sead::Vector3f& position,
+                                      const agl::lght::LocalLightMapObj* light,
+                                      u16 instance_value) {
+    const u32 clamped_view = view < mNumViews ? view : 0;
+    if (mViewInstanceCounts[clamped_view] >= mRefStride)
         return false;
 
     mgr->mMutex.lock();
     s16 draw_obj_index;
-    if (mgr->mDrawObjIndex < mgr->mNumDrawObjs)
-        draw_obj_index = mgr->mDrawObjIndex++;
+    if (mgr->mFlags < mgr->mNumDrawObjs)
+        draw_obj_index = mgr->mFlags++;
     else
         draw_obj_index = -1;
     mgr->mMutex.unlock();
@@ -128,34 +131,34 @@ bool EffectModelDrawUnit::addInstance(EffectModelDrawMgr* mgr, u32 model_index,
     mgr->mMutex.unlock();
 
     if (draw_obj != nullptr) {
-        draw_obj->mMatrix = mtx;
+        draw_obj->mMatrix = matrix;
         draw_obj->mFlags |= 2;
-        draw_obj->mScale = scale;
+        draw_obj->mScale = position;
         draw_obj->setReferenceLocalLightMapObj(light);
-        draw_obj->mShapeIndex = shape_index;
+        draw_obj->mShapeIndex = instance_value;
 
-        ++mInstanceCounts[model];
+        ++mViewInstanceCounts[clamped_view];
         const u32 index = mNumInstances++;
-        mInstances[index].mDrawObjIndex = draw_obj_index;
-        mInstances[index].mModelIndex = model;
+        mInstanceEntries[index].mDrawObjIndex = draw_obj_index;
+        mInstanceEntries[index].mViewIndex = clamped_view;
     }
 
     return true;
 }
 
 void EffectModelDrawUnit::pushBack(EffectModelDrawMgr* mgr) {
-    for (u32 i = 0; i < static_cast<u32>(mNumModels); ++i)
+    for (u32 i = 0; i < mNumViews; ++i)
         mModel->getUnits().unsafeAt(i)->mModelUnit->getDrawArray()->mSize = 0;
 
     if (mNumInstances == 0)
         return;
 
     bool added = false;
-    for (u32 i = 0; i < static_cast<u32>(mNumInstances); ++i) {
-        const Instance instance = mInstances[i];
+    for (u32 i = 0; i < mNumInstances; ++i) {
+        const Instance instance = mInstanceEntries[i];
         const s32 draw_obj_index = instance.mDrawObjIndex;
-        const u32 model_index = instance.mModelIndex;
-        ModelUnit* unit = mModelUnits[model_index];
+        const u32 view = instance.mViewIndex;
+        ModelUnit* unit = mViewDrawStreams[view];
 
         mgr->mMutex.lock();
         ModelDrawObj* draw_obj = nullptr;
