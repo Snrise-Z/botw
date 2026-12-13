@@ -884,7 +884,7 @@ s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
     data->_dc = sead::Vector3f::ones;
     data->_e8 = 0.0f;
     data->_100 = 0.0f;
-    data->mFlags.setBit(ActorData::Flag::_16);
+    data->mFlags.setBit(ActorData::Flag::MapActive);
 
     act::InfoData* info = act::InfoData::instance();
 
@@ -913,7 +913,7 @@ s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
 
     if (actor_class_str == "MapConstPassive") {
         data->mActorFlags8.set(ActorFlag8::MapPassive);
-        data->mFlags.resetBit(ActorData::Flag::_16);
+        data->mFlags.resetBit(ActorData::Flag::MapActive);
         data->mFlags.setBit(ActorData::Flag::MapConstPassive);
         if (profile_str == "EffectLocater")
             data->mFlags.setBit(ActorData::Flag::_15);
@@ -1025,11 +1025,11 @@ s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
         if (info->hasTag(iter, 0x25f0da52))
             data->mFlags.setBit(ActorData::Flag::OnLowTree);
         if (info->hasTag(iter, 0x572de768) && data->mActorFlags8.isOn(ActorFlag8::MapPassive))
-            data->mActorFlags8.set(ActorFlag8::_8);
+            data->mActorFlags8.set(ActorFlag8::Flag1);
         if (info->hasTag(iter, 0xe91ea5f6) && data->mActorFlags8.isOn(ActorFlag8::MapPassive))
-            data->mActorFlags8.set(ActorFlag8::_8);
+            data->mActorFlags8.set(ActorFlag8::Flag1);
         if (info->hasTag(iter, 0x1f5e3abd) && data->mActorFlags8.isOn(ActorFlag8::MapPassive))
-            data->mActorFlags8.set(ActorFlag8::_8);
+            data->mActorFlags8.set(ActorFlag8::Flag1);
         if (info->hasTag(iter, 0xe0194f30) && data->mActorFlags8.isOn(ActorFlag8::MapPassive))
             data->mActorFlags8.set(ActorFlag8::CanGetPouch);
         if (info->hasTag(iter, 0xc4154689))
@@ -1070,7 +1070,7 @@ s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
         if (info->hasTag(iter, 0x2f0b1b66)) {
             data->mActorFlags8.reset(ActorFlag8::MapPassive);
             data->mFlags.resetBit(ActorData::Flag::_15);
-            data->mActorFlags8.reset(ActorFlag8::_8);
+            data->mActorFlags8.reset(ActorFlag8::Flag1);
             data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
         }
         if (info->hasTag(iter, 0x3a9eeaa6))
@@ -1140,7 +1140,8 @@ s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
         data->mFlags.setBit(ActorData::Flag::HasFar);
     if (name_str.startsWith("Enemy_Dragon"))
         data->mFlags.setBit(ActorData::Flag::Dragon);
-    if (data->mActorFlags8.isOn(ActorFlag8::MapPassive) || data->mActorFlags8.isOn(ActorFlag8::_8))
+    if (data->mActorFlags8.isOn(ActorFlag8::MapPassive) ||
+        data->mActorFlags8.isOn(ActorFlag8::Flag1))
         data->mFlags.setBit(ActorData::Flag::MapPassiveOrFlag1);
 
     return mActorDataMapSize - 1;
@@ -1262,7 +1263,8 @@ bool PlacementActors::doSpawn(Object* obj, bool x, bool y) {
     if (!act::InfoData::instance()->getActorProfile(&profile, data.mActorName.cstr()))
         return false;
 
-    if (!data.mFlags.isOnBit(ActorData::Flag::_16) && !obj->isEnemyOrNpcOrActiveOrMapPassive())
+    if (!data.mFlags.isOnBit(ActorData::Flag::MapActive) &&
+        !obj->isEnemyOrNpcOrActiveOrMapPassive())
         return false;
 
     obj->getFlags0().change(Object::Flag0::_2000, x);
@@ -1297,7 +1299,7 @@ bool PlacementActors::spawnGenGroupActor(Object* obj, Object* group_obj) {
             ActorData& data = mActorData[obj->getActorDataIdx()];
             const char* profile;
             if (act::InfoData::instance()->getActorProfile(&profile, data.mActorName.cstr()) &&
-                (data.mFlags.isOnBit(ActorData::Flag::_16) ||
+                (data.mFlags.isOnBit(ActorData::Flag::MapActive) ||
                  obj->isEnemyOrNpcOrActiveOrMapPassive())) {
                 obj->getFlags0().reset(Object::Flag0::_2000);
                 result = spawnActor(obj);
@@ -1359,7 +1361,7 @@ void PlacementActors::rebuildTree(PlacementTree* tree) {
 }
 
 void PlacementActors::createActorModel(ActorData* data) {
-    if (!data->mActorFlags8.isOn(ActorFlag8::_8))
+    if (!data->mActorFlags8.isOn(ActorFlag8::Flag1))
         return;
 
     data->mPlacementActor = new (mDebugHeap, 8) PlacementActor(data, mDebugHeap);
