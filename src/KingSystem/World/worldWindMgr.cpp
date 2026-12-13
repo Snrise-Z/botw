@@ -2,13 +2,15 @@
 #include <aal/Shape.h>
 #include <cstring>
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/World/worldWind.h"
+#include "KingSystem/World/worldWindCapsule.h"
 
 namespace ksys::world {
 
 WindCapsule::WindCapsule()
     : _8(nullptr), mRigidBody(nullptr), mFlags(0), _1c(1.0f), _50(1.0f), _54(1.0f),
       mEventELink(nullptr), mEventELinkCreateId(0), mEventSLink(nullptr), mEventSLinkCreateId(0),
-      mShape(nullptr), m_80(0) {}
+      mShape(nullptr), _80(0) {}
 
 WindCapsule::~WindCapsule() {
     deinit(true);
@@ -57,7 +59,7 @@ WindMgr::~WindMgr() = default;
 nn::gfx::ResTextureData* WindMgr::getWindTexture() {
     if (mFlags & 0x40)
         return &mDefaultTexture;
-    return reinterpret_cast<nn::gfx::ResTextureData*>(reinterpret_cast<u8*>(mWind) + 0x1b8);
+    return &mWind->mResTextureData;
 }
 
 }  // namespace ksys::world
