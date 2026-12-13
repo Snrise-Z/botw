@@ -178,7 +178,7 @@ bool ActorLinkConstDataAccess::deleteEx(BaseProc::DeleteReason reason) const {
     auto* actor = getActor();
     if (!actor)
         return false;
-    return actor->deleteEx(Actor::DeleteType::_1, reason);
+    return actor->deleteEx(Actor::DeleteType::Normal, reason);
 }
 
 bool ActorLinkConstDataAccess::sleep(BaseProc::SleepWakeReason reason) const {
