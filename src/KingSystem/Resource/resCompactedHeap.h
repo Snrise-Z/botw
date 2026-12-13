@@ -12,6 +12,8 @@
 
 namespace ksys::res {
 
+class TextureHandleMgr;
+
 // Allocator used by the resource system to keep resource data together in one
 // buffer so that it can be relocated ("compacted") when memory runs out.
 class CompactedHeap {
@@ -32,6 +34,8 @@ public:
     void incrementCompactionCount();
 
 private:
+    friend class TextureHandleMgr;
+
     virtual ~CompactedHeap();
 
     CompactedHeap(const sead::SafeString& name, void* buffer, size_t size, u32 count);

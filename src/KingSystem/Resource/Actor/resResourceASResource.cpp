@@ -1,6 +1,7 @@
 #include "KingSystem/Resource/Actor/resResourceASResource.h"
 #include <limits>
 #include <prim/seadSafeString.h>
+#include "KingSystem/ActorSystem/AS/asIntSelector.h"
 #include "KingSystem/Resource/Actor/resResourceAS.h"
 
 namespace ksys::as {
@@ -372,3 +373,13 @@ ASResource* ASResource::make(const ASResource::ParseArgs& args) {
 }
 
 }  // namespace ksys::res
+
+namespace ksys::as {
+
+// The element factories are emitted alongside the resource factories above because that is the
+// only translation unit that references them (through ASElementFactory::make).
+IntSelector* IntSelector::make(const InitArg& arg, s32 value, res::ASResource* resource) {
+    return new (arg.heap) IntSelector(arg, value, resource);
+}
+
+}  // namespace ksys::as

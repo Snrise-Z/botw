@@ -57,7 +57,8 @@ void DragonChallengeMgr::emitHornXLink(s32 idx) {
         "DLC2_DragonHorn_Failure",
         "DLC2_DragonHorn_Orange",
     };
-    ksys::xlink::xlinkSearchAndEmit(mActor, names[idx].cstr(), 2, &mEffects[idx]);
+    ksys::xlink::xlinkSearchAndEmit(mActor, names[idx].cstr(), ksys::xlink::SearchType::Both,
+                                    &mEffects[idx]);
 }
 
 void DragonChallengeMgr::emitXLink(s32 idx) {

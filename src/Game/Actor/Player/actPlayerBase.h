@@ -33,8 +33,17 @@ public:
     static bool isPullSwordFailingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isCutReverseActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// The player's fire resistance level.
+    s32 getFireResistantLevel();
+
     /// Returns whether any of the player's armor slots is empty.
     static bool isAnyArmorSlotEmpty(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player is wearing a dyed armor.
+    /// (Named "Equiped" in the original.)
+    static bool isEquipedDyedArmor(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns the number of equipped armors that can be dyed.
+    static s32
+    getNumEquippedDyeableArmorsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the player is standing on ground that the foot can cross.
     static bool isBgCrossFoot(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the player is standing on ground that the foot can slide across.
@@ -299,6 +308,8 @@ public:
     s32 mMaxLife;     // 0x1868
     f32 mMaxStamina;  // 0x186c
 };
+
+u32 getDeathReason(PlayerBase* player);
 
 /// Returns whether the actor acquired by @a accessor is in the given element state.
 bool checkActorElementState(const ksys::act::ActorLinkConstDataAccess& accessor, s32 element_state);
