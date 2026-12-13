@@ -48,17 +48,22 @@ public:
 
 private:
     // TODO: name the remaining fields once NavMeshCharacter is decompiled.
-    u8 _0[0x1e0];                       // 0x0
+    u8 _0[0x1e0];  // 0x0
+
+public:
+    /// Must be held while the character's state or position is read or written.
     mutable sead::CriticalSection mCS;  // 0x1e0
-    u8 _220[0x28];                      // 0x220
-    sead::Vector3f mPosition;           // 0x248
-    u8 _254[0x40];                      // 0x254
-    u8 mState;                          // 0x294
-    u8 _295[0xf];                       // 0x295
-    volatile u32 mNavMeshInfo;          // 0x2a4
-    f32 mSearchRadius;                  // 0x2a8
-    f32 mSearchRadiusScale;             // 0x2ac
-    u8 _2b0[0x38];                      // 0x2b0
+
+private:
+    u8 _220[0x28];              // 0x220
+    sead::Vector3f mPosition;   // 0x248
+    u8 _254[0x40];              // 0x254
+    u8 mState;                  // 0x294
+    u8 _295[0xf];               // 0x295
+    volatile u32 mNavMeshInfo;  // 0x2a4
+    f32 mSearchRadius;          // 0x2a8
+    f32 mSearchRadiusScale;     // 0x2ac
+    u8 _2b0[0x38];              // 0x2b0
 };
 KSYS_CHECK_SIZE_NX150(NavMeshCharacter, 0x2e8);
 

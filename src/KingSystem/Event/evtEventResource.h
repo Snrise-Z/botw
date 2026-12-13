@@ -12,6 +12,7 @@ class Heap;
 namespace ksys::evt {
 
 class ActorBindings;
+class CameraSystem;
 
 // TODO
 class EventResource {
@@ -20,6 +21,7 @@ public:
     virtual ~EventResource();
 
     ActorBindings* getBindings() const { return mBindings; }
+    CameraSystem* getCameraSystem() const { return mCameraSystem; }
 
     /// Initializes a timeline resource for the event flow with the given name.
     void initTimeline(const sead::SafeString& name);
@@ -36,9 +38,11 @@ public:
 private:
     friend class Event;
 
-    u8 _08[0x18 - 0x08];                 // 0x08
-    ActorBindings* mBindings = nullptr;  // 0x18
-    u8 _20[0x1e0 - 0x20];                // 0x20
+    u8 _08[0x18 - 0x08];                    // 0x08
+    ActorBindings* mBindings = nullptr;     // 0x18
+    u8 _20[0x148 - 0x20];                   // 0x20
+    CameraSystem* mCameraSystem = nullptr;  // 0x148
+    u8 _150[0x1e0 - 0x150];                 // 0x150
 
 public:
     u32 mFlags;  // 0x1e0

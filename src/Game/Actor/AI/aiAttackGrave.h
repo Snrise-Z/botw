@@ -22,6 +22,7 @@ public:
 protected:
     /* 0x38 */ MessageReceiverDetonateBomb mDetonateBombReceiver;
     /* 0x70 */ MessageReceiverCallCancelMaybe mCallCancelReceiver;
+    // Not read by any decompiled function; only default-initialised.
     /* 0xb8 */ u32 _b8 = 0;
 };
 KSYS_CHECK_SIZE_NX150(AttackGrave, 0xc0);

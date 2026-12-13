@@ -111,7 +111,7 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
 
         ksys::phys::SphereCast cast(
             ksys::phys::ContactLayer::EntityPlayer, ksys::phys::GroundHit::Player, nullptr, 0x80,
-            ksys::phys::ShapeCast::Mode::_1, sead::Vector3f::zero, cSphereRadius,
+            ksys::phys::ShapeCast::Mode::ClosestHit, sead::Vector3f::zero, cSphereRadius,
             sead::SafeString::cEmptyString, ksys::phys::LowPriority::No);
         cast.getContactPointInfo()->setLayerMasks(mLayerMaskBuilder);
         cast.setStartAndDisplacementScaled(start, disp, scale);
@@ -438,10 +438,10 @@ PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
             scale = start.y < _108.y + 0.1f ? 1.0f : 0.5f;
         }
 
-        ksys::phys::SphereCast cast(ksys::phys::ContactLayer::EntityPlayer,
-                                    ksys::phys::GroundHit::Player, nullptr, 0x80,
-                                    ksys::phys::ShapeCast::Mode::_1, sead::Vector3f::zero, radius,
-                                    sead::SafeString::cEmptyString, ksys::phys::LowPriority::No);
+        ksys::phys::SphereCast cast(
+            ksys::phys::ContactLayer::EntityPlayer, ksys::phys::GroundHit::Player, nullptr, 0x80,
+            ksys::phys::ShapeCast::Mode::ClosestHit, sead::Vector3f::zero, radius,
+            sead::SafeString::cEmptyString, ksys::phys::LowPriority::No);
         cast.getContactPointInfo()->setLayerMasks(mLayerMaskBuilder);
         cast.setStartAndDisplacementScaled(start, disp, scale);
         ksys::phys::ShapeCast& shape_cast = cast;
@@ -665,7 +665,7 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbContactAndLedgeTop(sead::Mat
 
         ksys::phys::SphereCast cast(
             ksys::phys::ContactLayer::EntityPlayer, ksys::phys::GroundHit::Player, nullptr, 0x80,
-            ksys::phys::ShapeCast::Mode::_1, sead::Vector3f::zero, cSphereRadius,
+            ksys::phys::ShapeCast::Mode::ClosestHit, sead::Vector3f::zero, cSphereRadius,
             sead::SafeString::cEmptyString, ksys::phys::LowPriority::No);
         cast.getContactPointInfo()->setLayerMasks(mLayerMaskBuilder);
         cast.setStartAndDisplacementScaled(start, mtx_col2, 1.0f);
@@ -772,7 +772,7 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbContactAndLedgeTop(sead::Mat
 
         ksys::phys::SphereCast cast(
             ksys::phys::ContactLayer::EntityPlayer, ksys::phys::GroundHit::Player, nullptr, 0x80,
-            ksys::phys::ShapeCast::Mode::_1, sead::Vector3f::zero, cSphereRadius,
+            ksys::phys::ShapeCast::Mode::ClosestHit, sead::Vector3f::zero, cSphereRadius,
             sead::SafeString::cEmptyString, ksys::phys::LowPriority::No);
         cast.getContactPointInfo()->setLayerMasks(mLayerMaskBuilder);
         cast.setStartAndDisplacementScaled(start, disp, scale);
