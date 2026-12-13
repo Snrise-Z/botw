@@ -57,11 +57,11 @@ void PreyNormal::leave_() {
     ksys::act::ai::Ai::leave_();
 }
 
-// NON_MATCHING: pure codegen differences. The compiler drops the no-op virtual resetPayload call
-// after the notice receiver is reset, merges a repeated target-link check, emits the square roots
-// as calls to the math library instead of hardware instructions, lays out the awareness-reaction
-// branches in a different order, picks the unordered variant of the timer epsilon comparisons, and
-// allocates registers and stack slots differently throughout the function.
+// NON_MATCHING: pure codegen differences. The compiler emits the square roots as calls to the
+// math library instead of inline hardware instructions, lays out the awareness-reaction branches
+// in a different order, merges the repeated target-link check before the enemy target info is
+// updated, uses the unordered form of the timer epsilon comparisons, and allocates registers and
+// stack slots differently throughout the function.
 void PreyNormal::calc_() {
     if (!mActor->getCharacterController()) {
         setFailed();
@@ -84,9 +84,11 @@ void PreyNormal::calc_() {
             mTargetReactionTimer.reset(sead::GlobalRandom::instance()->getF32Range(10.0f, 30.0f));
         }
 
-        mNoticeReceiver.mReceived = false;
-        mNoticeReceiver.mLink.reset();
-        mNoticeReceiver.resetPayload();
+        // Reset the receiver through its base so resetPayload goes through the receiver's vtable.
+        uking::act::MessageReceiverLink& receiver = mNoticeReceiver;
+        receiver.mReceived = false;
+        receiver.mLink.reset();
+        receiver.resetPayload();
     } else if (mTargetLink.hasProc()) {
         mTargetReactionTimer.update();
         if (mTargetReactionTimer.value <= sead::Mathf::epsilon()) {
@@ -198,7 +200,7 @@ void PreyNormal::calc_() {
                 const sead::Vector3f forward = mActor->getMtx().getBase(2);
                 const f32 dot = dir.x * forward.x + dir.y * forward.y + dir.z * forward.z;
 
-                in_sight = distance <= sight_param.mRadius && dot >= sight_param._c &&
+                in_sight = distance <= sight_param.mRadius && dot >= sight_param.mConeCos &&
                            mEnemy->getTargetInfo().mState != 1;
             }
 
@@ -290,23 +292,23 @@ void PreyNormal::calc_() {
     if (!*mIsEmitForceEscapeSignal_s)
         return;
 
-    if (mActor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::_8000000)) {
+    if (mActor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::IsInSandstorm)) {
         if (mTimer334.value > sead::Mathf::epsilon()) {
             mTimer334.update();
 
             if (mAwareness) {
-                u8 flags = static_cast<u8>(mAwareness->_334);
+                u8 flags = static_cast<u8>(mAwareness->mEventFlags);
                 if (mForceEscape)
                     flags |= 0x40;
                 else
                     flags &= 0xbf;
-                mAwareness->_334 = static_cast<s8>(flags);
+                mAwareness->mEventFlags = static_cast<s8>(flags);
             }
         }
     }
 
     if (auto* holder = mActor->getAwarenessSourceHolder()) {
-        if (!mActor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::_8000000)) {
+        if (!mActor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::IsInSandstorm)) {
             holder->getSource()->setParamValue(1, 0.0f);
             mForceEscape = *mIsEmitForceEscapeSignal_s;
         } else if (mForceEscape && mTimer334.value > sead::Mathf::epsilon()) {
@@ -314,7 +316,7 @@ void PreyNormal::calc_() {
         }
     }
 
-    if (!mActor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::_8000000)) {
+    if (!mActor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::IsInSandstorm)) {
         mForceEscape = *mIsEmitForceEscapeSignal_s;
     } else if (mForceEscape && mTimer334.value > sead::Mathf::epsilon()) {
         mTimer328.update();

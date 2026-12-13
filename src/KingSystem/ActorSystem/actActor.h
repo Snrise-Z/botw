@@ -157,7 +157,8 @@ public:
         /// Set once the actor has fully noticed the target.
         IsAware = 0x2000000,
         Alive = 0x4000000,
-        _8000000 = 0x8000000,
+        /// Set on actors while a sandstorm makes them emit the force-escape signal to nearby prey.
+        IsInSandstorm = 0x8000000,
         /// Set on actors that are attached to a parent actor through the connected calc parent.
         HasConnectedCalcParent = 0x40000000,
     };
