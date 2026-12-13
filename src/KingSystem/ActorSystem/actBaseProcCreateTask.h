@@ -76,6 +76,8 @@ public:
 
     void onBaseProcCreationFailed(BaseProc* proc, bool set_flag_5);
 
+    map::Object* getMapObject() const { return mMapObject; }
+
 protected:
     void prepareImpl_(TaskRequest* req) override;
 

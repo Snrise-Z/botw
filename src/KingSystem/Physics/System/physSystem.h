@@ -14,6 +14,10 @@
 
 class hkpWorld;
 
+namespace sead {
+class Thread;
+}  // namespace sead
+
 namespace ksys::phys {
 
 class CollisionInfo;
@@ -97,6 +101,8 @@ public:
 
     // 0x0000007101216a20
     void removeRigidBodyFromContactSystem(RigidBody* body);
+    // 0x0000007101216ac0
+    void removePhysPtrArray(void* array);
 
     // 0x000000710121686c
     SystemGroupHandler* addSystemGroupHandler(ContactLayerType layer_type, int free_list_idx = 0);
@@ -120,6 +126,9 @@ public:
 
     // 0x0000007101215550
     bool runJobsMaybe(const sead::SafeString& name);
+
+    // 0x00000071012157b4
+    void unregisterThread(sead::Thread* thread, bool wait);
 
     // 0x0000007101215754
     void lockWorld(ContactLayerType type, const char* description = nullptr, int b = 0,

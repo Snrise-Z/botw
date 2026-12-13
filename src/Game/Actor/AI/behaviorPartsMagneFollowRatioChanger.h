@@ -1,5 +1,7 @@
 #pragma once
 
+#include <prim/seadSafeString.h>
+#include "Game/Actor/AI/behaviorMessageSenderMagneFollowRatio.h"
 #include "KingSystem/ActorSystem/actAiBehavior.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -17,7 +19,9 @@ public:
     void loadParams() override;
 
 private:
-    /* 0x28 */ u8 _28[0x38];
+    /* 0x28 */ const f32* mRatio{};
+    /* 0x30 */ sead::SafeString mPartsName;
+    /* 0x40 */ MessageSenderMagneFollowRatio mSender;
 };
 KSYS_CHECK_SIZE_NX150(PartsMagneFollowRatioChanger, 0x60);
 
