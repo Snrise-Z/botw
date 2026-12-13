@@ -12,9 +12,9 @@ GPUStressAnalyzer::GPUStressAnalyzer()
 
 GPUStressAnalyzer::~GPUStressAnalyzer() {}
 
-// NON_MATCHING: the per-context history flags are cleared with a different unrolling width
-// (two-byte stores in groups of four instead of one-byte stores in groups of eight) and the context
-// member stores are merged differently; the initialisation itself is identical.
+// NON_MATCHING: the per-context history clearing is unrolled with a different group width and the
+// context member stores are merged differently; the cleared fields and the initialisation itself
+// are identical.
 void GPUStressAnalyzer::initialize(sead::Heap* heap) {
     mStatusFlags = 0x804;
     mOptionFlags |= 7;
@@ -34,8 +34,10 @@ void GPUStressAnalyzer::initialize(sead::Heap* heap) {
         c.mAdjustors[1] = &c.mFXAA;
         c.mAdjustors[2] = &c.mLPP;
         c.mHistoryIndex = 0;
-        for (s32 j = 0; j < 256; j++)
+        for (s32 j = 0; j < 256; j++) {
             c.mHistory[j].flags = 0;
+            c.mHistory[j].value = 0;
+        }
     }
 
     mTargetValue = 92.0f;
@@ -418,3 +420,11 @@ void GPUStressAnalyzer::calc(sead::PtrArray<ModelScene>* scenes) {
 }
 
 }  // namespace gsys
+
+namespace agl {
+namespace fctr {
+
+GPUStressChecker* GPUStressChecker::sInstance = nullptr;
+
+}  // namespace fctr
+}  // namespace agl

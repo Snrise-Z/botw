@@ -19,7 +19,8 @@ class ModelScene;
 /// Adjusts a single GPU-related render setting in order to stress the GPU.
 ///
 /// The analyzer owns one set of adjustors per view. Each adjustor may hook into the per-scene
-/// pre/post-calculation steps; the frame scale, FXAA and LPP adjustors only implement calc().
+/// pre/post-calculation steps; only the FXAA and LPP adjustors adjust their own value in calc(),
+/// while the frame scale adjustor's value is driven directly by the analyzer.
 class GPUStressAnalyzer : public sead::hostio::Node {
 public:
     class Adjustor {
@@ -149,9 +150,9 @@ private:
     f32 mTargetValue;                 // 0x24
     f32 mThreshold;                   // 0x28
     f32 mRate;                        // 0x2c
-    f32 _30;                          // 0x30
-    f32 _34;                          // 0x34
-    f32 _38;                          // 0x38
+    f32 _30;                          // 0x30 (not read by the decompiled code yet)
+    f32 _34;                          // 0x34 (not read by the decompiled code yet)
+    f32 _38;                          // 0x38 (not read by the decompiled code yet)
 };
 KSYS_CHECK_SIZE_NX150(GPUStressAnalyzer, 0x40);
 
