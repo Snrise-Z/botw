@@ -6,6 +6,7 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
+#include "KingSystem/Event/evtCallArg.h"
 #include "KingSystem/Event/evtIEventCallback.h"
 #include "KingSystem/Event/evtManagerResource.h"
 #include "KingSystem/Event/evtPendingEventList.h"
