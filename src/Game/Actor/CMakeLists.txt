@@ -30,6 +30,7 @@ target_sources(uking PRIVATE
   actEquipDisplayChild.h
   actEventBindUnit.cpp
   actEventBindUnit.h
+  actFootRotationRideInfo.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
