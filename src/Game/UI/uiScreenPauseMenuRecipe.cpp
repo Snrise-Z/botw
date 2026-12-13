@@ -9,9 +9,9 @@
 #include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/Resource/resResource.h"
 #include "KingSystem/System/UI/euiAnimator.h"
-#include "KingSystem/System/UI/euiBoxCursorMgr.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/System/UI/euiMessageString.h"
+#include "KingSystem/System/UI/euiUIController.h"
 
 namespace uking::ui {
 
@@ -105,8 +105,8 @@ void ScreenPauseMenuRecipe::initializeImpl(sead::Heap* heap) {
 }
 
 void ScreenPauseMenuRecipe::onUpdate() {
-    if (isOpened() && (mFlags & 0x40) && getBoxCursorNode_() && getBoxCursorMgr_() &&
-        (getBoxCursorMgr_()->_8 & 0x2)) {
+    if (isOpened() && (mFlags & 0x40) && getBoxCursorNode_() && mUIController &&
+        mUIController->isBoxCursorActive_()) {
         close(static_cast<eui::Screen::CloseOption>(-1));
         return;
     }

@@ -43,7 +43,7 @@ public:
     bool isEnableControl() const override;
 
     /// @return the name of the layout ("PauseMenuRecipe_00").
-    virtual const char* getLayoutName_() const;
+    const char* getLayoutName_() const override;
 
 private:
     static constexpr int NumIngredients = 5;

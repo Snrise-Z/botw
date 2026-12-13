@@ -1,4 +1,5 @@
 #include "Game/Actor/Action/actionEventControlRupeeUI.h"
+#include "Game/UI/uiUtils.h"
 
 namespace uking::action {
 
@@ -13,6 +14,14 @@ bool EventControlRupeeUI::init_(sead::Heap* heap) {
 void EventControlRupeeUI::loadParams_() {
     getDynamicParam(&mTargetValue_d, "TargetValue");
     getDynamicParam(&mIsAppear_d, "IsAppear");
+}
+
+bool EventControlRupeeUI::oneShot_() {
+    if (*mIsAppear_d)
+        uking::ui::rupeeScreenAppear(*mTargetValue_d);
+    else
+        uking::ui::rupeeScreenDisappear();
+    return true;
 }
 
 }  // namespace uking::action

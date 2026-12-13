@@ -8,6 +8,8 @@
 
 namespace uking {
 
+class AutoPlacementMgr;
+
 class GameConfig : public ksys::GameConfig, public sead::IDisposer {
     GameConfig() = default;
     SEAD_SINGLETON_DISPOSER(GameConfig)
@@ -35,6 +37,8 @@ public:
     KSYS_CHECK_SIZE_NX150(ConfigFilePaths, 0x38);
 
 private:
+    friend class AutoPlacementMgr;
+
     u32 _6c0 = 0;
     u8 _6c4 = 0;
     sead::FixedSafeString<256> _6c8;

@@ -64,6 +64,10 @@ public:
     bool isNPCProfile() const;
     bool isEnemyProfile() const;
 
+    /// Returns whether the accessed actor's magnet component is currently grabbing something.
+    /// The body (0x7100d13bb8) has not been decompiled yet; only its signature is known.
+    bool isMagneGrabbed() const;
+
     xlink::ActorEffects* getXLink() const;
 
     const sead::SafeString& getProfile() const;
@@ -97,6 +101,9 @@ public:
     bool isStateCalc() const;
     bool isDeletedOrDeleting() const;
     bool isDeleted() const;
+
+    /// Returns the acquired actor's current life, or 0 if there is no actor.
+    s32 actorGetLife() const;
 
     res::GParamList* getGParamList() const;
     res::Shop* getShopData() const;
@@ -164,13 +171,28 @@ inline bool acquireActor(BaseProcLink* link, ActorLinkConstDataAccess* accessor)
 /// The body (at 0x7100d12e64) has not been decompiled yet; only its signature is known.
 bool isRidingActor(const ActorLinkConstDataAccess* accessor);
 
+/// Acquires the actor that the given actor links to under the link name `key` into `accessor`.
+/// The body (at 0x7100ee2260) has not been decompiled yet; only its signature is known.
+void findLinkedActor(BaseProcAccessor* accessor, Actor* actor, const sead::SafeString& key);
+
 /// Finds the map object referenced by an actor's link data, matching @a name and
 /// @a unique_name. If @a out_index is not null, the index of the matching reference is
 /// written to it.
 ksys::map::Object* findLinkReferenceObj(BaseProc* proc, const sead::SafeString& name,
                                         const sead::SafeString& unique_name, s32* out_index);
 
+/// Acquires the actor that `actor` is linked to through the placement link with the given
+/// `name`. If no such actor exists, `accessor` is reset.
+bool findLinkedActor(ActorLinkConstDataAccess* accessor, Actor* actor,
+                     const sead::SafeString& name);
+
 namespace acc {
+/// Finds the map object referenced by the accessed actor's placement links, matching @a name
+/// and @a unique_name. This is the accessor-taking implementation of findLinkReferenceObj.
+ksys::map::Object* findLinkReferenceObj(const ActorLinkConstDataAccess& accessor,
+                                        const sead::SafeString& name,
+                                        const sead::SafeString& unique_name, s32* out_index);
+
 /// Returns the accessed actor's velocity, or the zero vector if there is no actor.
 const sead::Vector3f& getVelocity(const ActorLinkConstDataAccess& accessor);
 

@@ -40,4 +40,8 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(UI, 0xB0);
 
+/// Closes the message tips screen, if any is open.
+/// The body (0x71010a6e48) has not been decompiled yet; only its signature is known.
+void closeMessageTipsScreen();
+
 }  // namespace ksys::ui

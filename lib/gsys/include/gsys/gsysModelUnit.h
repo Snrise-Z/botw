@@ -190,6 +190,8 @@ public:
     ModelRenderData* getRenderData() const { return _88; }
     void setRenderData(ModelRenderData* data) { _88 = data; }
 
+    ModelUnitDrawArray* getDrawArray() const { return mDrawArray; }
+
 protected:
     sead::TypedBitFlag<Flag, u8> mFlags;
     s8 mUnkIndex;

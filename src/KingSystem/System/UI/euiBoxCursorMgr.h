@@ -22,10 +22,6 @@ public:
     virtual void moveBoxCursor(const BoxCursorNode* node);
     virtual void updateDrawTarget(DrawTarget target);
     virtual void update();
-
-    /// Flags describing the state of the cursor manager; bit 1 is checked by screens before they
-    /// close themselves. The rest of the fields have not been decompiled yet.
-    u8 _8 = 0;  // 0x08
 };
 
 }  // namespace eui

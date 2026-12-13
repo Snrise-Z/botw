@@ -1,21 +1,46 @@
 #include "Game/Actor/Action/actionEventDisableContactIdle.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+
 namespace uking::action {
 
 EventDisableContactIdle::EventDisableContactIdle(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
-EventDisableContactIdle::~EventDisableContactIdle() = default;
+EventDisableContactIdle::~EventDisableContactIdle() {
+    if (mContactPointInfo) {
+        ksys::phys::ContactPointInfo::free(mContactPointInfo);
+        mContactPointInfo = nullptr;
+    }
+}
 
 bool EventDisableContactIdle::init_(sead::Heap* heap) {
-    return ksys::act::ai::Action::init_(heap);
+    mContactPointInfo =
+        ksys::phys::ContactPointInfo::make(heap, 1, sead::SafeString::cEmptyString, 1, 0, 0);
+    if (!mContactPointInfo)
+        return false;
+
+    mContactPointInfo->setContactCallback(&mCallback);
+    mContactPointInfo->subscribeAllLayers();
+    return true;
 }
 
 void EventDisableContactIdle::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* body = mActor->getMainBody();
+    if (!body)
+        return;
+
+    mPrevContactPointInfo = body->getContactPointInfo();
+    body->setContactPointInfo(mContactPointInfo);
 }
 
 void EventDisableContactIdle::leave_() {
-    ksys::act::ai::Action::leave_();
+    auto* body = mActor->getMainBody();
+    if (!body)
+        return;
+
+    body->setContactPointInfo(mPrevContactPointInfo);
+    mPrevContactPointInfo = nullptr;
 }
 
 void EventDisableContactIdle::loadParams_() {
@@ -23,7 +48,20 @@ void EventDisableContactIdle::loadParams_() {
 }
 
 void EventDisableContactIdle::calc_() {
-    ksys::act::ai::Action::calc_();
+    mFlags.set(Flag::Changeable);
+    setFinished();
 }
 
+bool EventDisableContactIdle::ContactCallback::invoke(
+    ksys::phys::ContactPointInfo::ShouldDisableContact* should_disable,
+    const ksys::phys::ContactPointInfo::Event& event) {
+    if (!event.body)
+        return true;
+
+    if (mContactLayerMask.isOnBit(event.body->getContactLayer().value())) {
+        *should_disable = ksys::phys::ContactPointInfo::ShouldDisableContact::Yes;
+        return false;
+    }
+    return true;
+}
 }  // namespace uking::action
