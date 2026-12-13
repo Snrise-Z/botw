@@ -57,7 +57,7 @@ const char* ParticleConfig::getLightMapName(unsigned int index) const {
 }
 
 void ParticleConfig::initialize(sead::Heap* heap, sead::Heap* hio_heap) {
-    ORUtil::setNodeMetaIcon(this, ORUtil::Icon::_b, hio_heap);
+    ORUtil::setNodeMetaIcon(this, ORUtil::Icon::Config, hio_heap);
 }
 
 void ParticleConfig::applyResouce(const void* data) {
