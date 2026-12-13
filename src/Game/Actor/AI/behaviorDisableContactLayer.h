@@ -12,7 +12,6 @@ class DisableContactLayer : public ksys::act::ai::Behavior {
     SEAD_RTTI_OVERRIDE(DisableContactLayer, ksys::act::ai::Behavior)
 public:
     explicit DisableContactLayer(const InitArg& arg);
-    ~DisableContactLayer() override;
 
     bool init_(sead::Heap* heap) override;
     void enter() override;

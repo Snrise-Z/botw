@@ -7,11 +7,6 @@ namespace uking::behavior {
 
 DisableContactLayer::DisableContactLayer(const InitArg& arg) : Behavior(arg) {}
 
-// NON_MATCHING: the original destructor also stores the vtable pointer (the sead SafeString
-// destructor it latches onto is non-trivial there); clang elides that store because every member
-// is trivially destructible. Codegen only.
-DisableContactLayer::~DisableContactLayer() = default;
-
 // NON_MATCHING: sead's inline string comparison calls assureTerminationImpl_() through the vtable
 // once more than the original does, so a stack temporary is materialised; the search and the
 // values that are stored are identical.
