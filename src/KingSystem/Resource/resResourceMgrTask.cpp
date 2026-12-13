@@ -1104,6 +1104,9 @@ Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::S
             stubbedLogFunction();
             handle->requestUnload();
             handle->setStatusForResourceMgr_(Handle::Status::_8);
+        } else {
+            // The original reads the status once more here even though the result is unused.
+            handle->getStatus();
         }
     }
 
@@ -1124,8 +1127,9 @@ Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::S
 }
 
 // NON_MATCHING: codegen only. The extension lookup is emitted with a branch rather than a
-// conditional select and the early-exit paths duplicate the epilogue; every call, the control flow
-// and the returned resource are identical.
+// conditional select, the early-exit paths duplicate the epilogue, and ResourceUnit::prepareLoad()
+// is called without the extra argument register set-up; the unlock guards compare the exact
+// archive device, and every call, the control flow and the returned resource are identical.
 sead::DirectResource* ResourceMgrTask::load(const DirectLoadArg& arg) {
     if (res::returnFalse())
         stubbedLogFunction();
@@ -1156,7 +1160,7 @@ sead::DirectResource* ResourceMgrTask::load(const DirectLoadArg& arg) {
             static_cast<sead::ArchiveRes*>(load_req.mPackHandle->getResourceUnchecked());
         if (!pack_res->getFile(new_path) && !pack_res->getFile(load_req.mPath)) {
             if (!load_req.mCanFallBackToNonArchiveLoad) {
-                if (load_req.mAocFileDevice)
+                if (load_req.mAocFileDevice == &mArchiveFileDev3)
                     mCritSection2.unlock();
                 stubbedLogFunction();
                 return nullptr;
@@ -1169,7 +1173,7 @@ sead::DirectResource* ResourceMgrTask::load(const DirectLoadArg& arg) {
                     "\u2193\u2193\u2193\n\u30d5\u30a1\u30a4\u30eb\u540d : %s\n\u2191\u2191\u2191\n",
                     load_req.mPath.cstr());
             }
-            if (load_req.mAocFileDevice)
+            if (load_req.mAocFileDevice == &mArchiveFileDev3)
                 mCritSection2.unlock();
             load_req.mPackHandle = nullptr;
             load_req.mAocFileDevice = nullptr;
@@ -1180,7 +1184,7 @@ sead::DirectResource* ResourceMgrTask::load(const DirectLoadArg& arg) {
 
     const s32 dot = load_req.mPath.rfindIndex(".");
     if (dot == -1) {
-        if (load_req.mAocFileDevice)
+        if (load_req.mAocFileDevice == &mArchiveFileDev3)
             mCritSection2.unlock();
         return nullptr;
     }
@@ -1210,7 +1214,7 @@ sead::DirectResource* ResourceMgrTask::load(const DirectLoadArg& arg) {
         ok = unit.prepareLoad();
 
     if (!ok) {
-        if (load_req.mAocFileDevice)
+        if (load_req.mAocFileDevice == &mArchiveFileDev3)
             mCritSection2.unlock();
         stubbedLogFunction();
         return nullptr;
@@ -1218,13 +1222,13 @@ sead::DirectResource* ResourceMgrTask::load(const DirectLoadArg& arg) {
 
     if (!unit.waitForResourceAndParse(static_cast<Context*>(load_req._68))) {
         sead::ResourceMgr::instance()->unload(unit.mResource);
-        if (load_req.mAocFileDevice)
+        if (load_req.mAocFileDevice == &mArchiveFileDev3)
             mCritSection2.unlock();
         stubbedLogFunction();
         return nullptr;
     }
 
-    if (load_req.mAocFileDevice)
+    if (load_req.mAocFileDevice == &mArchiveFileDev3)
         mCritSection2.unlock();
 
     if (res::returnFalse())
