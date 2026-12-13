@@ -15,6 +15,7 @@ public:
     void fadeXLink();
     bool isValid() const;
     void setMtx(const sead::Matrix34f& mtx);
+    void setPosition(const sead::Vector3f& pos);
 
     xlink2::HandleELink mELink;  // 0x00
     xlink2::HandleSLink mSLink;  // 0x10
