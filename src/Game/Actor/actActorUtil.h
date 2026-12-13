@@ -16,6 +16,8 @@ class NavMeshCharacter;
 
 namespace uking::act {
 
+class Guardian;
+
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
@@ -29,6 +31,12 @@ bool isBgGroundHitFromAccess(const ksys::act::ActorLinkConstDataAccess& accessor
 bool isEnemyShownNoise(const ksys::act::ActorLinkConstDataAccess& accessor);
 bool isEnemyShownHappy(const ksys::act::ActorLinkConstDataAccess& accessor);
 bool isEnemyShownSit(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// @return the Guardian accessed by @a accessor, or null if it is not a Guardian.
+Guardian* getGuardianFromAccessorMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// @return the state of the Guardian accessed by @a accessor.
+s32 getGuardianStateFromAccessor(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 /// @return the position of the actor's ground contact with the given index, or nullptr.
 sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
@@ -78,6 +86,12 @@ bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 /// @return whether the game is currently in slow motion.
 bool isSlowTimeMaybe();
+
+/// Damps @a actor's horizontal linear velocity towards @a dir by @a ratio.
+void dampHorizontalLinearVelocity(ksys::act::Actor* actor, const sead::Vector3f& dir, f32 ratio);
+
+/// Reduces @a actor's angular velocity by @a ratio.
+void reduceAngularVelocityByRatio(ksys::act::Actor* actor, f32 ratio);
 
 }  // namespace uking::act
 
