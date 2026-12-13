@@ -38,6 +38,7 @@ add_library(gsys OBJECT
   include/nn/g3d/ResShaderArchive.h
 
   src/gsys/gsysApplicationPackageInfo.cpp
+  src/gsys/gsysEffectModelDrawMgr.cpp
   src/gsys/gsysMemBuffer.cpp
   src/gsys/gsysModelAccessKey.cpp
   src/gsys/gsysModelSceneConfig.cpp
@@ -48,6 +49,7 @@ target_compile_options(gsys PRIVATE -fno-exceptions)
 target_compile_options(gsys PRIVATE -fno-strict-aliasing)
 target_compile_options(gsys PRIVATE -Wno-invalid-offsetof)
 target_include_directories(gsys PUBLIC include/)
+target_include_directories(gsys PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
 if(NOT TARGET sead)
   add_subdirectory(../sead)
