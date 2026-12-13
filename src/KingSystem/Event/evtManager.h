@@ -129,8 +129,6 @@ private:
     sead::CriticalSection mPendingEventsLock;
     // 0xd0
     PendingEventList mPendingEvents;
-    // 0xfc
-    u8 mPendingEventBuffer[0x100 * 0x1d0];
     // 0x1d100
     uking::act::ICamera* mCamera = nullptr;
     // 0x1d108
@@ -168,7 +166,7 @@ private:
     u32 mResidentFlags = 0;
     u32 _1d1b4 = 0;
     // 0x1d1b8
-    Context* mContexts[0x20] = {};
+    Context* mContexts[0x20];
     Context* mActiveContext = nullptr;
     Context* mActiveContext2 = nullptr;
     // 0x1d2c8
@@ -196,19 +194,19 @@ private:
     // 0x1d380
     sead::FixedSafeString<64> _1d380;
     // 0x1d3d8
-    s32 _1d3d8 = 0;
+    s32 _1d3d8;
     // 0x1d3dc
-    u32 _1d3dc = 0;
+    u32 _1d3dc;
     // 0x1d3e0
     void* _1d3e0 = nullptr;
     // 0x1d3e8
     void* _1d3e8 = nullptr;
     // 0x1d3f0
-    f32 _1d3f0 = 0;
+    f32 _1d3f0;
     // 0x1d3f4
-    u32 _1d3f4 = 0;
+    u32 _1d3f4;
     // 0x1d3f8
-    f32 _1d3f8 = 0;
+    f32 _1d3f8;
     // 0x1d400
     sead::FixedSafeString<32> _1d400;
 };

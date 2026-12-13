@@ -18,8 +18,7 @@
 namespace ksys::evt {
 
 void PendingEventList::clear() {
-    sead::ListNode* node = front();
-    while (node) {
+    for (sead::ListNode* node = mStartEnd.next(); node != &mStartEnd;) {
         sead::ListNode* next = node->next();
         erase(node);
         // The embedded list node is at offset 0x1c0 of the pending event link.
@@ -32,11 +31,11 @@ void PendingEventList::clear() {
 
 SEAD_SINGLETON_DISPOSER_IMPL(Manager)
 
-// NON_MATCHING: the compiler schedules the member initialisation and the inlined free list setup
-// differently (different stack frame layout and a different construction order for the fixed
-// strings); the logic is identical.
+// NON_MATCHING: the compiler coalesces the zero-initialisation of the contiguous pointer/integer
+// members into fewer stores and orders the free-list setup, vector stores and fixed-string
+// construction differently; the logic is identical.
 Manager::Manager() : mTransceiver(*this) {
-    mPendingEvents.setBuffer(0x100, mPendingEventBuffer);
+    mPendingEvents.setBuffer(0x100);
 
     _1d190.set(0.0f, 4.0f, -4.0f);
     _1d1a4.set(0.0f, 0.0f, 5.0f);
@@ -58,7 +57,7 @@ void Manager::patrolPreCalc() {
         ::evt::initDebugStuff(mEventMgrDebug);
 
     if (mPatroller)
-        ::evt::updatePatroller(mPatroller);
+        mPatroller->update();
 }
 
 void Manager::initBeforeStageGenB() {
@@ -71,8 +70,9 @@ bool Manager::__auto12() const {
 
 void Manager::stubbed() {}
 
-// NON_MATCHING: the pending event list is emptied through a size check rather than the original's
-// sentinel comparison, so a few instructions are scheduled differently; the logic is identical.
+// NON_MATCHING: the compiler strength-reduces the list-clearing loop around the node pointer
+// instead of the embedded link pointer, so the sentinel comparison and the surrounding loads are
+// scheduled differently; the logic is identical.
 void Manager::residentMgrFinish() {
     mResidentFlags |= 2;
 

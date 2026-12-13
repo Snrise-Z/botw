@@ -18,6 +18,9 @@ public:
                                     const sead::SafeString& productionFormat);
     static void generateReportAndPostProcess();
 
+    /// Records the current game state and appends it to the patroller report.
+    void update();
+
 private:
     bool mOrderValid;                              // 0x08
     sead::Vector3f mTerrainCenter;                 // 0x0c
@@ -28,10 +31,3 @@ private:
 KSYS_CHECK_SIZE_NX150(EventPatroller, 0x110);
 
 }  // namespace ksys::evt
-
-namespace evt {
-
-/// Updates the event debug patroller.
-void updatePatroller(ksys::evt::EventPatroller* patroller);
-
-}  // namespace evt
