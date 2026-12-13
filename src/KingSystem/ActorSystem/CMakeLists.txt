@@ -1,6 +1,9 @@
 target_sources(uking PRIVATE
+    actActorBind.cpp
+    actActorBind.h
     actActorInitArg.h
     actActorWeapons.cpp
+    actActorWeapons.h
     actBoneControlEyeball.cpp
     actBoneControlEyeball.h
     actBoneControlSpine.cpp
@@ -12,6 +15,7 @@ target_sources(uking PRIVATE
     actBoneHandleBase.cpp
     actBoneHandleBase.h
     actCCAccessor.cpp
+    actChemical.h
     actDropHandleList.cpp
     actDropHandleList.h
     actDropMgr.cpp
@@ -22,17 +26,14 @@ target_sources(uking PRIVATE
     actLifeRecoveryInfo.cpp
     actLODMgr.cpp
     actLODMgr.h
+    actModelBindInfo.cpp
+    actModelBindInfo.h
     actMultiBoneActorBind.cpp
     actMultiBoneActorBind.h
     actMultiBoneActorBind12.cpp
-    actMultiBoneActorBind12.h
     actMultiBoneActorBind16.cpp
-    actMultiBoneActorBind16.h
     actMultiBoneActorBind20.cpp
-    actMultiBoneActorBind20.h
     actMultiBoneActorBind36.cpp
-    actMultiBoneActorBind36.h
-    actMultiBoneActorBindEntry.h
     actNearestActorSearch.cpp
     actNearestActorSearch.h
     actPlayerArmors.cpp
@@ -41,16 +42,15 @@ target_sources(uking PRIVATE
     actPlayerLink.h
     actPreActorPool.cpp
     actPreActorPool.h
-    actSchedule.h
-    actVillagerMgr.cpp
-    actVillagerMgr.h
+    actWeaponGlobal.h
+    actWeaponGlobalSub.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
-    AS/ASList.h
-    AS/ASList.cpp
     AS/asElement.h
     AS/asIntSelector.cpp
     AS/asIntSelector.h
+    AS/ASList.h
+    AS/ASList.cpp
     AS/asSelector.h
     AS/asSelectorBase.h
     AS/asSequence.h
@@ -90,8 +90,6 @@ target_sources(uking PRIVATE
     Profiles/actWeaponBase.h
     actActor.cpp
     actActor.h
-    actActorBind.cpp
-    actActorBind.h
     actActorCaptureMgr.cpp
     actActorCaptureMgr.h
     actActorCreator.cpp
@@ -114,12 +112,6 @@ target_sources(uking PRIVATE
     actActorTemplate.h
     actActorUtil.cpp
     actActorUtil.h
-    actChemical.h
-    actActorWeapons.h
-    actWeaponGlobal.h
-    actWeaponGlobalSub.h
-    actModelBindInfo.cpp
-    actModelBindInfo.h
     actAiAction.cpp
     actAiAction.h
     actAiActionBase.cpp
@@ -187,7 +179,10 @@ target_sources(uking PRIVATE
     actPhysicsConstraints.h
     actPhysicsUserTag.cpp
     actPhysicsUserTag.h
+    actSchedule.h
     actTag.h
+    actVillagerMgr.cpp
+    actVillagerMgr.h
     actionDummyAction.cpp
     actionDummyAction.h
     aiDemoRootAI.cpp
