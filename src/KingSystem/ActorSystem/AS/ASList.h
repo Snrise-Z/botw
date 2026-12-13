@@ -86,6 +86,12 @@ public:
     void startAnimationMaybe(f32 a2, f32 a3, const sead::SafeString& animation, int a5, int a6,
                              bool a7);
     bool goLimpFromHeadShotMaybe(u32 a1, const sead::SafeString& a2, u32 a3);  // x_8
+
+    /// Returns whether an animation with the given name exists in the animation list.
+    bool hasAS(const sead::SafeString& name);
+
+    /// Resets the animation sequence at the given indices. Returns whether it existed.
+    bool resetSequence(s32 seq_set_idx, s32 seq_idx, bool flag);
     s64 x_2(u32 a1, int a2, bool m, u32 a4);
     u8 sub_710115D3B8();
 

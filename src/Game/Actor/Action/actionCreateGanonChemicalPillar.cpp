@@ -75,7 +75,7 @@ void CreateGanonChemicalPillar::calc_() {
     // The pillar's velocity and angular velocity are left untouched.
     accessor.setProperties(mtx, nullptr, nullptr, &scale, false, 0, -1);
 
-    mActor->sleep(ksys::act::BaseProc::SleepWakeReason::_0);
+    mActor->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
 }
 
 }  // namespace uking::action

@@ -153,6 +153,8 @@ target_sources(uking PRIVATE
   actionAreaInOutSendMessage.h
   actionAreaLocation.cpp
   actionAreaLocation.h
+  actionAreaLocationInfo.cpp
+  actionAreaLocationInfo.h
   actionAreaRoot.cpp
   actionAreaRoot.h
   actionArmorBindAction.cpp
@@ -2479,6 +2481,7 @@ target_sources(uking PRIVATE
   actionRemainElectricCannonCharge.h
   actionRemainsElectricWeakPointWait.cpp
   actionRemainsElectricWeakPointWait.h
+  actionRemainsElectricWeakPointWaitDamageCallback.cpp
   actionRemainsElectricWeakPointWaitDamageCallback.h
   actionRemainsFireDroneRailMove.cpp
   actionRemainsFireDroneRailMove.h
