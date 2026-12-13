@@ -65,9 +65,9 @@ inline void swapParamTable(AudioMetaParamTable* table) {
 
 }  // namespace
 
-// NON_MATCHING: the endian conversion is identical; the compiler arranged the version dispatch and
-// the record loops differently (different block ordering and address mode for the loop base), which
-// also changes instruction scheduling and register allocation.
+// NON_MATCHING: the endian conversion is byte-for-byte the same; the only remaining gaps are the
+// compiler's block ordering for the version dispatch, the address mode used for the record loops,
+// and the resulting instruction scheduling and register allocation.
 AudioMetaReader::AudioMetaReader(const void* data, const char*) {
     mData = nullptr;
 
@@ -123,7 +123,6 @@ AudioMetaReader::AudioMetaReader(const void* data, const char*) {
             swapInfo0420(info);
             for (u32 i = 0; i < 16; i++)
                 info->_28[i] = sead::Endian::swapU32(info->_28[i]);
-            info->mAmplitudePeak = sead::Endian::swapF32(info->mAmplitudePeak);
 
             swapEntryTable(getRecord<AudioMetaEntryTable>(base, header->mEntryTableOffset), true);
             swapParamTable(getRecord<AudioMetaParamTable>(base, header->mParamTableOffset));
