@@ -25,6 +25,8 @@ public:
     /// The actor's LOD flags.
     sead::BitFlag32& getFlags10() { return mFlags10; }
 
+    sead::BitFlag16& getFlags26() { return mFlags26; }
+
     /// Offset added to the frame delta used to update the actor's timers.
     float getTimeScale() const { return mTimeScale; }
 
