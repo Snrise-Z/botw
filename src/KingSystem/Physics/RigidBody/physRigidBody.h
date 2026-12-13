@@ -48,6 +48,24 @@ public:
     virtual ~RigidBase() = default;
 };
 
+/// Collects rigid bodies that are to be removed from the Havok world immediately.
+class RigidBodyBatch {
+    friend class RigidBody;
+
+public:
+    virtual ~RigidBodyBatch();
+
+    /// Remove the collected bodies from the world and replace their motions.
+    void flush();
+
+private:
+    sead::PtrArray<hkpRigidBody> mBodies;        // 0x08
+    hkpRigidBody* mBodiesBuffer[0x80];           // 0x18
+    sead::PtrArray<hkpRigidBody> mMotionBodies;  // 0x418
+    hkpRigidBody* mMotionBodiesBuffer[0x80];     // 0x428
+    ContactLayerType mLayerType;                 // 0x828
+};
+
 struct RigidBodyCollisionMasks {
     /// See MaterialMaskData.
     u32 material_mask;
@@ -204,7 +222,7 @@ public:
     // 0x0000007100f8e110
     void removeFromWorldImmediatelyAndResetLinks();
     // 0x0000007100f8e3fc
-    void x_11();
+    void x_11(void* arg);
 
     CollisionInfo* getCollisionInfo() const { return mCollisionInfo; }
     void setCollisionInfo(CollisionInfo* info);

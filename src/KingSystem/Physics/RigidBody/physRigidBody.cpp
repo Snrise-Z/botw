@@ -10,6 +10,8 @@
 #include <Havok/Physics2012/Dynamics/Inertia/hkpInertiaTensorComputer.h>
 #include <Havok/Physics2012/Dynamics/Motion/Rigid/hkpFixedRigidMotion.h>
 #include <Havok/Physics2012/Dynamics/Motion/Rigid/hkpKeyframedRigidMotion.h>
+#include <Havok/Physics2012/Dynamics/World/hkpSimulationIsland.h>
+#include <Havok/Physics2012/Dynamics/World/hkpWorldOperationUtil.h>
 #include <cmath>
 #include "KingSystem/Physics/RigidBody/physMotionAccessor.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodyMotionEntity.h"
@@ -436,6 +438,114 @@ void RigidBody::replaceMotionObject() {
     }
 }
 
+// NON_MATCHING: register allocation differs and the original merges the two inactive frame
+// stores into one wider store; the loop and the trailing world unlock are also laid out
+// differently.
+void RigidBody::removeFromWorldImmediately(void* arg) {
+    if (!isAddedToWorld() && !hasFlag(Flag::UpdateRequested)) {
+        mMotionFlags.setDirect(0);
+        return;
+    }
+
+    const bool was_added_to_world = isAddedToWorld();
+    if (was_added_to_world)
+        System::instance()->lockWorld(getLayerType());
+
+    {
+        auto lock = sead::makeScopedLock(mCS);
+
+        bool replace_motion = false;
+
+        if (isAddedToWorld()) {
+            if (isEntity()) {
+                const bool fixed_like = !mMotionFlags.isOn(MotionFlag::Dynamic) &&
+                                        !mMotionFlags.isOn(MotionFlag::Keyframed) &&
+                                        (mMotionFlags.isOn(MotionFlag::Fixed) ||
+                                         mRigidBodyAccessor.getMotionType() == MotionType::Fixed) &&
+                                        mMotionAccessor != nullptr &&
+                                        (mType == Type::FromShape || mType == Type::_2);
+
+                if (fixed_like) {
+                    if (arg == nullptr) {
+                        auto* world = mHkBody->getWorld();
+                        world->removeEntity(mHkBody);
+                        auto* accessor = sead::DynamicCast<RigidBodyMotionEntity>(mMotionAccessor);
+                        accessor->updateRigidBodyMotionExceptStateAndVel();
+                        world->addEntity(mHkBody, HK_ENTITY_ACTIVATION_DO_ACTIVATE);
+                    }
+                    replace_motion = true;
+                }
+
+                bool wake_island;
+                if (mMotionFlags.isOn(MotionFlag::Dynamic) ||
+                    mMotionFlags.isOn(MotionFlag::Keyframed)) {
+                    wake_island = true;
+                } else {
+                    wake_island = !(mMotionFlags.isOn(MotionFlag::Fixed) ||
+                                    mRigidBodyAccessor.getMotionType() == MotionType::Fixed);
+                }
+
+                if (wake_island) {
+                    if (auto* island = mHkBody->getSimulationIsland()) {
+                        if (auto* world = mHkBody->getWorld()) {
+                            hkpWorldOperationUtil::markIslandActive(world, island);
+                            const auto& entities = island->getEntities();
+                            for (int i = 0; i < entities.getSize(); ++i) {
+                                auto* entity = entities[i];
+                                auto* motion = entity->getMotion();
+                                motion->m_deactivationNumInactiveFrames[0] = 0;
+                                motion->m_deactivationNumInactiveFrames[1] = 0;
+                                auto* solver_info = world->getSolverInfo();
+                                motion->setWorldSelectFlagsNeg(
+                                    solver_info->m_deactivationNumInactiveFramesSelectFlag[0],
+                                    solver_info->m_deactivationNumInactiveFramesSelectFlag[1],
+                                    solver_info->m_deactivationIntegrateCounter);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (arg != nullptr) {
+                auto* batch = static_cast<RigidBodyBatch*>(arg);
+                if (!batch->mBodies.isFull())
+                    batch->mBodies.pushBack(mHkBody);
+                if (replace_motion && !batch->mMotionBodies.isFull())
+                    batch->mMotionBodies.pushBack(mHkBody);
+                if (batch->mBodies.isFull())
+                    batch->flush();
+            } else {
+                System::instance()->getRigidBodyRequestMgr()->removeEntityFromWorld(getLayerType(),
+                                                                                    mHkBody);
+                if (replace_motion) {
+                    mMotionFlags.set(MotionFlag::Fixed);
+                    replaceMotionObject();
+                    mMotionFlags.reset(MotionFlag::Fixed);
+                }
+            }
+
+            if (isEntity() && mMotionAccessor) {
+                auto* accessor = sead::DynamicCast<RigidBodyMotionEntity>(mMotionAccessor);
+                if (accessor && accessor->hasFlag(RigidBodyMotionEntity::Flag::_2)) {
+                    System::instance()->getRigidBodyRequestMgr()->deregisterMotionAccessor(
+                        accessor);
+                    accessor->resetFlag(RigidBodyMotionEntity::Flag::_2);
+                }
+            }
+        }
+
+        System::instance()->removeRigidBodyFromContactSystem(this);
+        System::instance()->getRigidBodyRequestMgr()->removeRigidBody(getLayerType(), this);
+        mFlags.reset(Flag::IsAddedToWorld);
+        mFlags.reset(Flag::UpdateRequested);
+        mFlags.reset(Flag::_400);
+        mMotionFlags.setDirect(0);
+    }
+
+    if (was_added_to_world)
+        System::instance()->unlockWorld(getLayerType());
+}
+
 void RigidBody::removeFromWorldImmediatelyAndResetLinks() {
     auto lock = makeScopedLock();
 
@@ -457,6 +567,23 @@ void RigidBody::removeFromWorldImmediatelyAndResetLinks() {
     mFlags.set(Flag::_4);
 
     removeFromWorldImmediately();
+}
+
+void RigidBody::requestSuspendGravity(u8 type) {
+    if (isSensor())
+        return;
+
+    System::instance()->getRigidBodyRequestMgr()->x_8(this, type ? type : 1);
+}
+
+void RigidBody::setRequestMgrContactCallbackEnabled(bool enabled) {
+    if (enabled) {
+        mContactCallback = reinterpret_cast<RigidBodyContactCallback*>(
+            &System::instance()->getRigidBodyRequestMgr()->_250);
+    } else if (mContactCallback == reinterpret_cast<RigidBodyContactCallback*>(
+                                       &System::instance()->getRigidBodyRequestMgr()->_250)) {
+        mContactCallback = nullptr;
+    }
 }
 
 void RigidBody::setCollisionInfo(CollisionInfo* info) {
@@ -1031,6 +1158,149 @@ void RigidBody::triggerScheduledMotionTypeChange() {
     } else if (hasFlag(Flag::_80000000)) {
         changeMotionType(MotionType::Dynamic);
         mFlags.reset(Flag::_80000000);
+    }
+}
+
+// NON_MATCHING: register allocation and instruction scheduling differ (the original keeps
+// the Havok body and the rigid body accessor in different registers and reorders a few loads).
+void RigidBody::processUpdateFlags() {
+    const auto motion_type = mRigidBodyAccessor.getMotionType();
+    bool updated = false;
+
+    if (mMotionFlags.isOn(MotionFlag::DirtyTransform)) {
+        sead::Matrix34f mtx;
+        if (mMotionAccessor)
+            mMotionAccessor->getTransform(&mtx);
+        else
+            mRigidBodyAccessor.getTransform(&mtx);
+
+        hkTransform transform;
+        toHkTransform(&transform, mtx);
+        mHkBody->getMotion()->setTransform(transform);
+
+        mMotionFlags.reset(MotionFlag::DirtyTransform);
+        updated = true;
+    }
+
+    if (mMotionFlags.isOn(MotionFlag::DirtyShape)) {
+        const hkpShape* shape = getNewHavokShape_();
+        if (shape) {
+            mHkBody->setShape(shape);
+            if (isEntity() && mMotionAccessor)
+                mMotionAccessor->increment14();
+        } else {
+            mHkBody->updateShape();
+            if (isEntity() && mMotionAccessor)
+                mMotionAccessor->increment10();
+        }
+
+        if (mUserTag)
+            mUserTag->onBodyShapeChanged(this);
+
+        mMotionFlags.reset(MotionFlag::DirtyShape);
+        updated = true;
+    }
+
+    if (mMotionFlags.isOn(MotionFlag::_8000)) {
+        if (auto* world = mHkBody->getWorld()) {
+            world->updateCollisionFilterOnEntity(
+                mHkBody, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK,
+                HK_UPDATE_COLLECTION_FILTER_PROCESS_SHAPE_COLLECTIONS);
+        }
+        mMotionFlags.reset(MotionFlag::_8000);
+    }
+
+    if (mMotionFlags.isOn(MotionFlag::_10000)) {
+        if (mFlags.isOff(Flag::_2000000) && mFlags.isOff(Flag::_4000000) &&
+            mFlags.isOff(Flag::_8000000)) {
+            if (!mHkBody->isDeactivationEnabled())
+                mHkBody->enableDeactivation(true);
+        } else if (mHkBody->isDeactivationEnabled()) {
+            mHkBody->enableDeactivation(false);
+            mHkBody->activate();
+        }
+        mMotionFlags.reset(MotionFlag::_10000);
+    }
+
+    if (updated)
+        hkpRigidBody::updateBroadphaseAndResetCollisionInformationOfWarpedBody(mHkBody);
+
+    if (motion_type == MotionType::Fixed)
+        return;
+
+    if (mMotionFlags.getDirect() == 0)
+        return;
+
+    if (mMotionFlags.isOn(MotionFlag::DirtyLinearVelocity)) {
+        sead::Vector3f velocity;
+        if (mMotionAccessor)
+            mMotionAccessor->getLinearVelocity(&velocity);
+        else
+            mRigidBodyAccessor.getLinearVelocity(&velocity);
+        mHkBody->setLinearVelocity(toHkVec4(velocity));
+
+        if (!mHkBody->isActive()) {
+            mHkBody->activate();
+        } else if (isEntity()) {
+            if (auto* world = mHkBody->getWorld()) {
+                auto* motion = mHkBody->getMotion();
+                motion->m_deactivationNumInactiveFrames[0] = 0;
+                motion->m_deactivationNumInactiveFrames[1] = 0;
+                motion->setWorldSelectFlagsNeg(
+                    world->getSolverInfo()->m_deactivationNumInactiveFramesSelectFlag[0],
+                    world->getSolverInfo()->m_deactivationNumInactiveFramesSelectFlag[1],
+                    world->getSolverInfo()->m_deactivationIntegrateCounter);
+            }
+        }
+        mMotionFlags.reset(MotionFlag::DirtyLinearVelocity);
+    }
+
+    if (mMotionFlags.isOn(MotionFlag::DirtyAngularVelocity)) {
+        sead::Vector3f velocity;
+        if (mMotionAccessor)
+            mMotionAccessor->getAngularVelocity(&velocity);
+        else
+            mRigidBodyAccessor.getAngularVelocity(&velocity);
+        mHkBody->setAngularVelocity(toHkVec4(velocity));
+        mHkBody->activate();
+        mMotionFlags.reset(MotionFlag::DirtyAngularVelocity);
+    }
+
+    if (mMotionFlags.isOn(MotionFlag::DirtyMaxVelOrTimeFactor)) {
+        auto* motion = mHkBody->getMotion();
+        motion->m_motionState.m_maxLinearVelocity = mMotionAccessor->getMaxLinearVelocity();
+        motion->m_motionState.m_maxAngularVelocity = mMotionAccessor->getMaxAngularVelocity();
+        motion->m_motionState.m_timeFactor = mMotionAccessor->getTimeFactor() * 1.00390625f;
+        mHkBody->activate();
+
+        if (mMotionAccessor->getTimeFactor() == 1.0f) {
+            if (mFlags.isOff(Flag::_2000000) && mFlags.isOff(Flag::_4000000) &&
+                mFlags.isOff(Flag::_8000000) && !mHkBody->isDeactivationEnabled()) {
+                mHkBody->enableDeactivation(true);
+            }
+        } else if (mHkBody->isDeactivationEnabled()) {
+            mHkBody->enableDeactivation(false);
+        }
+        mMotionFlags.reset(MotionFlag::DirtyMaxVelOrTimeFactor);
+    }
+
+    if (mMotionFlags.isOn(MotionFlag::DirtyCenterOfMassLocal)) {
+        sead::Vector3f center;
+        mMotionAccessor->getCenterOfMassInLocal(&center);
+        mHkBody->setCenterOfMassLocal(toHkVec4(center));
+        mMotionFlags.reset(MotionFlag::DirtyCenterOfMassLocal);
+    }
+
+    if (mRigidBodyAccessor.getMotionType() == MotionType::Keyframed)
+        return;
+
+    if (mMotionFlags.getDirect() == 0)
+        return;
+
+    if (isEntity() && mMotionAccessor) {
+        auto* accessor = sead::DynamicCast<RigidBodyMotionEntity>(mMotionAccessor);
+        if (accessor)
+            accessor->processUpdateFlags();
     }
 }
 
@@ -1695,6 +1965,75 @@ void RigidBody::computeShapeVolumeMassProperties(float* volume, sead::Vector3f* 
                             properties.m_inertiaTensor.get<2, 2>()};
         storeToVec3(inertia_tensor, diagonal);
     }
+}
+
+void RigidBody::processUpdateRequests(void* data, void* data2) {
+    auto lock = sead::makeScopedLock(mCS);
+
+    if (mMotionFlags.isOn(MotionFlag::_20000)) {
+        mHkBody->activate();
+        mMotionFlags.reset(MotionFlag::_20000);
+    }
+
+    MotionType requested_type;
+    if (mMotionFlags.isOn(MotionFlag::Dynamic))
+        requested_type = MotionType::Dynamic;
+    else if (mMotionFlags.isOn(MotionFlag::Keyframed))
+        requested_type = MotionType::Keyframed;
+    else if (mMotionFlags.isOn(MotionFlag::Fixed))
+        requested_type = MotionType::Fixed;
+    else
+        requested_type = mRigidBodyAccessor.getMotionType();
+
+    const auto current_type = mRigidBodyAccessor.getMotionType();
+
+    if (mMotionFlags.isOn(MotionFlag::DirtyTransform) || mMotionFlags.isOn(MotionFlag::_40000))
+        mMotionFlags.reset(MotionFlag::_40000);
+
+    processUpdateFlags();
+
+    if (requested_type != current_type) {
+        doChangeMotionType(requested_type, current_type);
+
+        mMotionFlags.set(MotionFlag::DirtyMass);
+        mMotionFlags.set(MotionFlag::DirtyInertiaLocal);
+        mMotionFlags.set(MotionFlag::DirtyMaxVelOrTimeFactor);
+        mMotionFlags.set(MotionFlag::DirtyDampingOrGravityFactor);
+        mMotionFlags.set(MotionFlag::DirtyCenterOfMassLocal);
+
+        processUpdateFlags();
+    }
+
+    if (mMotionFlags.isOn(MotionFlag::BodyRemovalRequested)) {
+        removeFromWorldImmediately(data2);
+        mMotionFlags.reset(MotionFlag::BodyAddRequested);
+        mMotionFlags.reset(MotionFlag::BodyRemovalRequested);
+    } else if (mMotionFlags.isOn(MotionFlag::BodyAddRequested)) {
+        x_11(data);
+        mMotionFlags.reset(MotionFlag::BodyAddRequested);
+    }
+
+    if (mMotionFlags.isOn(MotionFlag::_80000)) {
+        if (isEntity() && mMotionAccessor) {
+            auto* accessor = sead::DynamicCast<RigidBodyMotionEntity>(mMotionAccessor);
+            if (accessor) {
+                if (accessor->mLinkedAccessors.size() >= 1) {
+                    if (!accessor->hasFlag(RigidBodyMotionEntity::Flag::_2)) {
+                        System::instance()->getRigidBodyRequestMgr()->registerMotionAccessor(
+                            accessor);
+                        accessor->setFlag(RigidBodyMotionEntity::Flag::_2);
+                    }
+                } else if (accessor->hasFlag(RigidBodyMotionEntity::Flag::_2)) {
+                    System::instance()->getRigidBodyRequestMgr()->deregisterMotionAccessor(
+                        accessor);
+                    accessor->resetFlag(RigidBodyMotionEntity::Flag::_2);
+                }
+            }
+        }
+        mMotionFlags.reset(MotionFlag::_80000);
+    }
+
+    mFlags.reset(Flag::UpdateRequested);
 }
 
 void RigidBody::clearFlag2000000(bool clear) {
