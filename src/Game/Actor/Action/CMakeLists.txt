@@ -1985,6 +1985,18 @@ target_sources(uking PRIVATE
   actionMessageSenderFortressChatTurn.h
   actionMessageSenderFortressChatViewTarget.cpp
   actionMessageSenderFortressChatViewTarget.h
+  actionMessageSenderFortressDance.cpp
+  actionMessageSenderFortressDance.h
+  actionMessageSenderGiveUpPosOnNavMesh.cpp
+  actionMessageSenderGiveUpPosOnNavMesh.h
+  actionMessageSenderHorseRideAngryGear1.cpp
+  actionMessageSenderHorseRideAngryGear1.h
+  actionMessageSenderHorseRideCancel.cpp
+  actionMessageSenderHorseRideCancel.h
+  actionMessageSenderHorseRideCharge.cpp
+  actionMessageSenderHorseRideCharge.h
+  actionMessageSenderHorseRideChase.cpp
+  actionMessageSenderHorseRideChase.h
   actionMessageSenderHorseRideGearZero.h
   actionMessageSenderHorseRideMoveTo.h
   actionMessageSenderHorseRideSetGear.h
@@ -2465,6 +2477,7 @@ target_sources(uking PRIVATE
   actionRemainElectricCannonCharge.h
   actionRemainsElectricWeakPointWait.cpp
   actionRemainsElectricWeakPointWait.h
+  actionRemainsElectricWeakPointWaitDamageCallback.h
   actionRemainsFireDroneRailMove.cpp
   actionRemainsFireDroneRailMove.h
   actionRemainsFireDroneRailStop.cpp

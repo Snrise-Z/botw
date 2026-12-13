@@ -16,6 +16,9 @@ public:
     /// Returns the name of the sequence at the given indices.
     const sead::SafeString& x_1(s32 a, s32 b) const;
 
+    /// Returns the state flag of the sequence at the given indices.
+    bool x_4(s32 a, s32 b);
+
     /// Finds the entry at the given indices and invokes @a func on it.
     /// Returns whether the entry exists and @a func returned true.
     bool x(s32 a1, const void* a2, s32 a3, s32 a4, bool (*func)(void*, const void*, s32, bool),

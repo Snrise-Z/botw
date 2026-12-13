@@ -82,6 +82,13 @@ bool checkNavMeshLineOfSightFromPosToTargetSimple(ksys::act::Actor* actor,
                                                   const sead::Vector3f& to,
                                                   sead::Vector3f* out_pos);
 
+/// Checks whether there is a clear line of sight from @a actor to @a pos on the nav mesh.
+/// The hit position is written to @a hit_pos when it is not null.
+/// The body (0x710072fab0) has not been decompiled yet; only its signature is known.
+bool checkNavMeshLineOfSightFromActorToPosMaybe(f32 length, f32 angle, ksys::act::Actor* actor,
+                                                const sead::Vector3f& pos, sead::Vector3f* hit_pos,
+                                                s32 flag);
+
 /// @return whether @a pos lies within the horizontal cone in front of @a mtx with the given
 /// half-angle.
 bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix34f& mtx,
@@ -120,6 +127,9 @@ void dampHorizontalLinearVelocity(ksys::act::Actor* actor, const sead::Vector3f&
 
 /// Reduces @a actor's angular velocity by @a ratio.
 void reduceAngularVelocityByRatio(ksys::act::Actor* actor, f32 ratio);
+
+/// Sets whether the actor's targeting (Tg) should ignore obstacles.
+void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
 
 /// @return the vector at offset 0x418 of the actor acquired by @a accessor, or
 /// `sead::Vector3f::ones` if the accessor does not hold an actor.
