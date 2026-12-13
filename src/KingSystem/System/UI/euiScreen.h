@@ -132,6 +132,11 @@ public:
 
     ScreenMgr* getScreenMgr() const { return mScreenMgr; }
 
+    /// Adds the animator to the list of animators that the screen updates.
+    void setAnimatorActive(Animator* animator);
+    /// Removes the animator from the list of animators that the screen updates.
+    void eraseAnimatorFromActiveList(Animator* animator);
+
     /// Looks up a parts layout by name in this screen's layout.
     LayoutEx* findPartsLayout_(const char* name);
     /// @return the box cursor node that is currently active, if any.
