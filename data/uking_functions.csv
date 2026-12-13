@@ -84402,7 +84402,7 @@ Address,Quality,Size,Name
 0x0000007100fb918c,U,000492,ksys::phys::InstanceSet::setModel
 0x0000007100fb9378,U,001456,
 0x0000007100fb9928,U,000468,
-0x0000007100fb9afc,O,000032,_ZN4ksys4phys11InstanceSet8setFlag2Ev
+0x0000007100fb9afc,O,000032,_ZN4ksys4phys11InstanceSet11setMtxDirtyEv
 0x0000007100fb9b1c,O,000024,_ZN4ksys4phys11InstanceSet17clothVisibleStuffEv
 0x0000007100fb9b34,O,000016,_ZN4ksys4phys11InstanceSet9setInDemoEv
 0x0000007100fb9b44,O,000016,_ZN4ksys4phys11InstanceSet11resetInDemoEv
