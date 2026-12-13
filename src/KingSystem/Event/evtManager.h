@@ -19,6 +19,7 @@ namespace ksys::act {
 class Actor;
 class BaseProc;
 class BaseProcLink;
+class PlayerLink;
 }  // namespace ksys::act
 
 namespace uking::act {
@@ -94,6 +95,9 @@ public:
 
     sead::Heap* getEventHeap() const { return mEventHeap; }
 
+    /// Returns the link of the player actor, or nullptr if there is no player.
+    act::PlayerLink* getPlayerLink() const { return mPlayerLink; }
+
     ActorFactory* getActorFactory() const { return mActorFactory; }
     void setActorFactory(ActorFactory* factory) { mActorFactory = factory; }
 
@@ -135,7 +139,7 @@ private:
     // 0x1d100
     uking::act::ICamera* mCamera = nullptr;
     // 0x1d108
-    void* _1d108 = nullptr;
+    act::PlayerLink* mPlayerLink = nullptr;
     // 0x1d110
     EventMgrDebug* mEventMgrDebug = nullptr;
     // 0x1d118
