@@ -15,6 +15,12 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    void changeToActionOrRangedAction(bool isEntering);
+    void changeToAction();
+    void changeToRangedAction();
+
     // static_param at offset 0x38
     const float* mFarDist_s{};
     // static_param at offset 0x40

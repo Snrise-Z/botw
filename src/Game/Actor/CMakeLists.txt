@@ -28,6 +28,8 @@ target_sources(uking PRIVATE
   actDropTableEntry.h
   actDynamicActor.h
   actEquipDisplayChild.h
+  actEventBindUnit.cpp
+  actEventBindUnit.h
   actFootRotationRideInfo.h
   actMessageSender.cpp
   actMessageSender.h

@@ -35,6 +35,7 @@ class PlacementActor;
 class PlacementAreaMgr;
 class PlacementMap;
 class PlacementMapMgr;
+class PlacementTree;
 
 }  // namespace ksys::map
 
@@ -201,13 +202,15 @@ public:
     f32 getMaxTraverseDistForGenGroupRecursively(Object* obj, sead::PtrArray<Object>* objects);
     void addAllLinkedActorsToGenGroupRecursively(Object* obj, sead::PtrArray<Object>* objects,
                                                  sead::PtrArray<Object>* map_passive, f32 max_dist);
-    void rebuildTree(sead::Heap* heap);
+    void rebuildTree(PlacementTree* tree);
 
     void deleteActorData(ActorData* data);
     s32 initActorDataEntry(ActorData* data, const char* name);
 
     void removeInnerData1();
     bool removeInnerData2();
+    void reinitActorDataEntryForTreeBuild();
+    void setNumInUseForStaticGroup(u32 num);
     void clearActorDataAndObjects();
     void checkResLoadStartedAndFailed();
     void releaseEffectModel(ActorData* data);

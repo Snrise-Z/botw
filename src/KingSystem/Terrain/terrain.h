@@ -15,6 +15,7 @@ class OverlayArena;
 namespace ksys::tera {
 
 class System;
+class Tera;
 
 // TODO: incomplete. Only the parts used by uking::TerrainScene are modelled so far.
 // The class is only known as `Terrain` from the function list; its namespace is a guess.
@@ -29,6 +30,8 @@ public:
     KSYS_CHECK_SIZE_NX150(LoadArg, 0x20);
 
     static Terrain* instance() { return sInstance; }
+
+    Tera* getTera() const { return mTera; }
 
     /// Toggles the flag that marks the currently loaded .tscb as a field .tscb.
     static void setIsField(Terrain* terrain, bool is_field);
@@ -47,10 +50,11 @@ public:
     ksys::OverlayArena* mArena2;  // 0x2e8
 
 private:
-    u8 _2f0[0xa58 - 0x2f0];
+    u8 _2f0[0xa50 - 0x2f0];
 
 public:
-    u32 mFlags;  // 0xa58
+    Tera* mTera = nullptr;  // 0xa50
+    u32 mFlags;             // 0xa58
 
 private:
     u8 _a5c[0x4];
