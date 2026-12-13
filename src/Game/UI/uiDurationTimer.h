@@ -9,6 +9,9 @@ namespace uking::ui {
 /// A timer that runs for a fixed duration and reports when it has finished.
 class DurationTimer : public ksys::Timer {
 public:
+    DurationTimer() = default;
+    explicit DurationTimer(f32 threshold) : mThreshold(threshold) {}
+
     f32 mDuration = 0;      // 0x0c
     f32 mThreshold = 0;     // 0x10
     bool mOneShot = false;  // 0x14

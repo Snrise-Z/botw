@@ -119,4 +119,20 @@ void startHeartGaugeLifeUpDemo();
 /// 0x7100a96310: returns the actor ID currently shown by the main screen gauge, if any.
 u32 getMainScreenGaugeActorIdMaybe();
 
+/// @return whether the UI state with the given ID is active.
+bool isUiStateIdActive(s32 id);
+
+/// @return whether the dungeon rotation input is set to rotate left.
+bool isDungeonRotationLeft();
+/// @return whether the dungeon rotation input is set to rotate right.
+bool isDungeonRotationRight();
+/// @return whether the dungeon rotation input is set to rotate horizontally.
+bool isDungeonRotationHorizontal();
+/// Sets the dungeon rotation angle from the given Euler angles (in radians).
+void setDungeonRotationAngle(f32 x, f32 y, f32 z);
+
+/// @return whether the given rune type is the one currently selected in the rune manager.
+/// The body (0x7100a9bcd4) has not been decompiled yet; only its signature is known.
+bool isRuneCurrentItem(s32 rune_type);
+
 }  // namespace uking::ui

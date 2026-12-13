@@ -140,6 +140,11 @@ public:
             &value, key, &ParamPack::setAITreeVariable<sead::Vector3f, AIDefParamType::Vec3>);
     }
 
+    bool setDynamicParam(bool value, const sead::SafeString& key) const {
+        return setDynamicParamImpl(&value, key,
+                                   &ParamPack::setAITreeVariable<bool, AIDefParamType::Bool>);
+    }
+
 protected:
     virtual bool oneShot_() { return true; }
     virtual bool init_(sead::Heap* heap) { return true; }

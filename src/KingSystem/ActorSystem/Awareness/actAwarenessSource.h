@@ -24,9 +24,13 @@ public:
     /// How much the tracked actor scares the owning actor.
     f32 getTerrorLevel() const { return mTerrorLevel; }
 
+    /// How aware the owning actor is of this source (higher means more aware).
+    s32 getNoticeLevel() const { return mNoticeLevel; }
+
 private:
     /* 0x08 */ BaseProcLink mTargetLink;
-    /* 0x18 */ u8 _18[0xa4 - 0x18];
+    /* 0x18 */ u8 _18[0xa0 - 0x18];
+    /* 0xa0 */ s32 mNoticeLevel{};
     /* 0xa4 */ f32 mTerrorLevel{};
     /* 0xa8 */ f32 mDistance{};
     /* 0xac */ u8 _ac[0xb8 - 0xac];

@@ -8,7 +8,13 @@
 #include "KingSystem/ActorSystem/actDropHandleList.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace uking::act {
+struct DropTable;
+}  // namespace uking::act
+
 namespace ksys::act {
+
+class Actor;
 
 class DropMgr {
     SEAD_SINGLETON_DISPOSER(DropMgr)
@@ -32,12 +38,19 @@ public:
 
     bool init(s32 capacity, sead::Heap* heap);
 
+    /// Creates the drops for the specified actor.
+    void createDrops(Actor* actor, s32 type);
+
+    /// Creates the drops listed in the specified table. If @a handles is not null, the created
+    /// actors are tracked with it; otherwise they are created as regular actors.
+    void createDropsWithTable(Actor* actor, DropHandleList* handles, uking::act::DropTable* table);
+
     /// Returns a handle list node to the manager's free list.
     void freeNode(DropHandleList::Node* node);
 
 private:
     /* 0x20 */ sead::CriticalSection mCriticalSectionA;
-    /* 0x60 */ void* mFreeListHead = nullptr;
+    /* 0x60 */ DropHandleList::Node* mFreeListHead = nullptr;
     /* 0x68 */ u8* mPoolBase = nullptr;
     /* 0x70 */ sead::CriticalSection mCriticalSectionB;
     /* 0xb0 */ EntryArray mEntries;

@@ -18,6 +18,14 @@ namespace uking::act {
 
 class Guardian;
 
+/// @return whether @a actor is currently aiming with a rune.
+/// The body (0x710084cdd4) has not been decompiled yet; only its signature is known.
+bool isRuneAiming(const ksys::act::Actor* actor);
+
+/// @return whether @a actor has triggered the use of a rune.
+/// The body (0x710084cdec) has not been decompiled yet; only its signature is known.
+bool isRuneUseTriggered(const ksys::act::Actor* actor);
+
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
@@ -67,6 +75,13 @@ bool checkNavMeshLineOfSightForCharacterMaybe(sead::Vector3f* hit_pos,
                                               ksys::phys::NavMeshCharacter* nav_mesh,
                                               const sead::Vector3f& pos, f32 length);
 
+/// Checks whether there is a clear line of sight from @a actor to @a pos on the nav mesh.
+/// The hit position is written to @a hit_pos when it is not null.
+/// The body (0x710072fab0) has not been decompiled yet; only its signature is known.
+bool checkNavMeshLineOfSightFromActorToPosMaybe(f32 length, f32 angle, ksys::act::Actor* actor,
+                                                const sead::Vector3f& pos, sead::Vector3f* hit_pos,
+                                                s32 flag);
+
 /// @return whether @a pos lies within the horizontal cone in front of @a mtx with the given
 /// half-angle.
 bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix34f& mtx,
@@ -90,11 +105,25 @@ bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 /// @return whether the game is currently in slow motion.
 bool isSlowTimeMaybe();
 
+/// @return whether @a path matches one of the timeline nodes that @a node expands to.
+/// @param has_current_node whether the NPC currently has a schedule node set.
+bool actionPathMatchesAnyTimelineNode(const sead::SafeString& path, const sead::SafeString& node,
+                                      bool has_current_node);
+
+/// @return whether @a path contains the timeline node @a node.
+/// When @a out_is_rain_shelter is not null, it is set to whether the node is a rain shelter.
+bool actionPathHasTimelineNode(const sead::SafeString& path, const sead::SafeString& node,
+                               bool* out_is_rain_shelter);
+
 /// Damps @a actor's horizontal linear velocity towards @a dir by @a ratio.
 void dampHorizontalLinearVelocity(ksys::act::Actor* actor, const sead::Vector3f& dir, f32 ratio);
 
 /// Reduces @a actor's angular velocity by @a ratio.
 void reduceAngularVelocityByRatio(ksys::act::Actor* actor, f32 ratio);
+
+/// @return the vector at offset 0x418 of the actor acquired by @a accessor, or
+/// `sead::Vector3f::ones` if the accessor does not hold an actor.
+sead::Vector3f& getField418(ksys::act::ActorLinkConstDataAccess* accessor);
 
 }  // namespace uking::act
 

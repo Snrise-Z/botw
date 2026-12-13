@@ -58,6 +58,10 @@ struct Step {
     bool sub_7100FDB89C(act::Actor* actor) const;
     bool sub_7100FDB538(act::Actor* actor, const sead::SafeString& name) const;
     bool sub_7100FDB794(act::Actor* actor) const;
+    bool sub_7100FDB47C(bool flag, const sead::SafeString& name, bool a, bool b) const;
+    void sub_7100FDB230(const sead::SafeString& name);
+    bool sub_7100FDB324(const sead::SafeString& name, bool a, bool b);
+    void sub_7100FDACDC(const sead::SafeString& name, s32 state, bool a);
     bool initActorData(Quest* quest, sead::BufferedSafeString* out_message);
     bool initIndicator(Quest* quest, sead::BufferedSafeString* out_message);
     bool sub_7100FDC2A4(al::ByamlIter* iter);
