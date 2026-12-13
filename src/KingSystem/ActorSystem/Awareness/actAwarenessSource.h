@@ -15,6 +15,17 @@ class AwarenessSource {
 public:
     virtual ~AwarenessSource();
 
+    // Virtuals inherited from the source's base class; their vtable slots are the only part that
+    // matters for now.
+    virtual void m4();
+    virtual void m5();
+    virtual void m6();
+    virtual void m7();
+    virtual void m8();
+
+    /// Stores @a value for the param with the given index, keeping the larger of the two.
+    virtual void setParamValue(s32 index, f32 value);
+
     /// Link to the tracked actor.
     BaseProcLink& getTargetLink() { return mTargetLink; }
     const BaseProcLink& getTargetLink() const { return mTargetLink; }

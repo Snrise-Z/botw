@@ -1,6 +1,9 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadSafeString.h>
+
+#include <environment/aglEnvObjBuffer.h>
 
 namespace gsys {
 
@@ -9,6 +12,16 @@ class EffectModelDrawMgr;
 /// A scene that manages the models of the game world.
 class ModelScene {
 public:
+    /// The data needed to create a ModelScene.
+    struct CreateArg {
+        CreateArg();
+
+        u32 mNumViews;                                     // 0x00
+        sead::SafeString mName;                            // 0x08
+        u64 mFlags;                                        // 0x18
+        agl::env::EnvObjBuffer::AllocateArg mAllocateArg;  // 0x20
+    };
+
     EffectModelDrawMgr* getEffectModelDrawMgr() const { return mEffectModelDrawMgr; }
 
     /// Number of views this scene is drawn for.

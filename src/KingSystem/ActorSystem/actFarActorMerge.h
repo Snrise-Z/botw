@@ -47,6 +47,8 @@ private:
     };
 
     /// Points into the placement data; describes one far actor group.
+    /// The field at 0x08 is never read: in this build setMapType() only returns, so the placement
+    /// table and the entries built from it are always empty.
     struct Source {
         s32 mBfresNameOffset;       // 0x00
         s32 mModelNameOffset;       // 0x04
