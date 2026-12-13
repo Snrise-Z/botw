@@ -417,7 +417,7 @@ ModelSceneConfig::ModelSceneConfig() {
     setNodeName("コンフィグ");
 #endif
 
-    ORUtil::setNodeMetaIcon(this, ORUtil::Icon::_b,
+    ORUtil::setNodeMetaIcon(this, ORUtil::Icon::Config,
                             agl::detail::PrivateResource::instance()->getDebugHeap());
 }
 
@@ -521,7 +521,7 @@ ModelSceneConfigList::ModelSceneConfigList() : agl::utl::IParameterIO("gmsconf",
 #ifdef SEAD_DEBUG
     setNodeName("シーンコンフィグ");
 #endif
-    ORUtil::setNodeMeta(this, ORUtil::Category::_0, ORUtil::Attribute::_2,
+    ORUtil::setNodeMeta(this, ORUtil::Category::Appli, ORUtil::Attribute::Setting,
                         agl::detail::PrivateResource::instance()->getDebugHeap());
 
     addObj(&mNameArrayObj, "name_array");

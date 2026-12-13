@@ -12,9 +12,12 @@ class MemoryTaskData : public TaskData {
 public:
     virtual ~MemoryTaskData() = default;
 
-    bool _8 = false;
-    s32 _c = -1;
-    sead::FixedSafeString<128> mStr;
+    /// Whether the caches of the matching arenas are cleared even while they are still in use.
+    bool mDeleteImmediately = false;
+    /// Number of cache entries to clear; -1 clears every entry.
+    s32 mCount = -1;
+    /// Only arenas whose heap has this name are cleared; empty means every arena.
+    sead::FixedSafeString<128> mHeapName;
 };
 KSYS_CHECK_SIZE_NX150(MemoryTaskData, 0xa8);
 
@@ -40,9 +43,9 @@ class MemoryTaskRequest : public TaskRequest {
 public:
     MemoryTaskRequest() = default;
 
-    bool mData_8 = false;
-    s32 mData_c = -1;
-    sead::SafeString mData_mStr;
+    bool mDeleteImmediately = false;
+    s32 mCount = -1;
+    sead::SafeString mHeapName;
 };
 KSYS_CHECK_SIZE_NX150(MemoryTaskRequest, 0x68);
 
