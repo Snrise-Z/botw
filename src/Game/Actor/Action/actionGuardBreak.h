@@ -9,7 +9,7 @@ class GuardBreak : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(GuardBreak, ksys::act::ai::Action)
 public:
     explicit GuardBreak(const InitArg& arg);
-    ~GuardBreak() override;
+    ~GuardBreak() override = default;
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;

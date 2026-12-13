@@ -4,8 +4,6 @@ namespace uking::action {
 
 GuardianMiniGuardBreak::GuardianMiniGuardBreak(const InitArg& arg) : GuardBreak(arg) {}
 
-// NON_MATCHING: the compiler aliases the complete-object destructor to the base object
-// destructor, so the vtable pointer is not written; the object is destroyed identically.
 GuardianMiniGuardBreak::~GuardianMiniGuardBreak() = default;
 
 void GuardianMiniGuardBreak::loadParams_() {
