@@ -5,11 +5,10 @@ target_sources(uking PRIVATE
     CalcPlacementMgrJob1.h
     DebugBoardBroker1TransceiverRef.h
     DebugBoardTransceiverRef.h
-    GameController.cpp
-    GameController.h
     GameToolBase.cpp
     StatisticsMgr.cpp
     StatisticsMgr.h
+    PerformanceMgrNx.h
     UI/ArcResource.h
     UI/ArcResourceMgr.cpp
     UI/ArcResourceMgr.h
@@ -71,6 +70,8 @@ target_sources(uking PRIVATE
     DebugMessage.cpp
     GameConfig.cpp
     GameConfig.h
+    GameController.cpp
+    GameController.h
     GameTool.cpp
     GameTool.h
     GameToolBase.h

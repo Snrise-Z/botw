@@ -21,6 +21,10 @@ namespace uking::act {
 
 class Guardian;
 
+/// Writes the actor's gravity (scaled by its gravity factor) to @a out.
+/// The body (0x7100ee5b84) has not been decompiled yet; only its signature is known.
+void getActorGravity(sead::Vector3f* out, ksys::act::Actor* actor);
+
 /// @return the physics system group handler for @a actor of the given layer type.
 /// The body (0x710072e804) has not been decompiled yet; only its signature is known.
 ksys::phys::SystemGroupHandler*
@@ -33,6 +37,10 @@ bool isRuneAiming(const ksys::act::Actor* actor);
 /// @return whether @a actor has triggered the use of a rune.
 /// The body (0x710084cdec) has not been decompiled yet; only its signature is known.
 bool isRuneUseTriggered(const ksys::act::Actor* actor);
+
+/// Always returns true. The body (0x71008529e8) has not been decompiled yet; only its signature
+/// is known.
+bool return1_0();
 
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);

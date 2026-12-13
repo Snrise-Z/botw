@@ -21,6 +21,7 @@ add_library(aal OBJECT
   include/aal/Handle.h
   include/aal/IAssetInfoReadable.h
   include/aal/IAudioFrameProcess.h
+  include/aal/ISpatialCalculatorFactory.h
   include/aal/ISpeakerBalanceSupplier.h
   include/aal/NamedObj.h
   include/aal/Shape.h

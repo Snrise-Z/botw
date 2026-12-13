@@ -12,6 +12,7 @@
 namespace ksys::snd {
 
 SEAD_SINGLETON_DISPOSER_IMPL(SoundResource)
+SEAD_SINGLETON_DISPOSER_IMPL(SoundMgr)
 
 SoundResource::~SoundResource() {
     mSoundResourceHeap->destroy();

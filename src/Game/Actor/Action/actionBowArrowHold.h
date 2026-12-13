@@ -11,8 +11,8 @@ public:
     explicit BowArrowHold(const InitArg& arg);
 
 protected:
-    void playBindAS() override {}
-    ksys::act::Actor* getBindParentActor() override { return nullptr; }
+    void playBindAS() override;
+    ksys::act::Actor* getBindParentActor() override;
 };
 
 }  // namespace uking::action
