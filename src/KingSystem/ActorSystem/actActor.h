@@ -193,6 +193,8 @@ public:
     map::Rail* getRail(s32 index) const;
     map::Rail* getRail(const sead::SafeString& name) const;
     const map::MubinIter& getMapObjIter() const { return mMapObjIter; }
+    /// Returns the actor's "FieldBodyGroup" parameter, or -1 if it is not set.
+    s32 getFieldBodyGroupId() const;
     as::ASList* getASList() const { return mASList; }
     AwarenessInstance* getAwareness() const { return mAwareness; }
     Schedule* getSchedule() const { return mSchedule; }
