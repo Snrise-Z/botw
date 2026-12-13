@@ -1,16 +1,56 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
+#include "KingSystem/ActorSystem/actBaseProc.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
 
 class Actor;
+class WeaponBase;
 
 /// Manages the weapons of an actor.
 class ActorWeapons {
 public:
+    explicit ActorWeapons(Actor* actor);
+    ~ActorWeapons();
+
+    /// Returns the weapon equipped in `index`, if it is a usable weapon.
+    WeaponBase* getEquippedWeapon(s32 index) const;
+
+    /// Creates a weapon with the given name and equips it in the given slot.
+    virtual bool m0(s32 index, const char* name, const sead::Matrix34f& mtx, bool a, bool b);
+
+    /// Equips `weapon` in the given slot.
+    virtual bool equipWeapon(s32 index, WeaponBase* weapon, bool a, bool b);
+
+    /// Unequips `weapon` from the given slot.
+    virtual void m2(s32 index, WeaponBase* weapon);
+
+    /// Resets the links of all equipped weapons that are no longer valid.
+    virtual void m3();
+
+    /// Drops the weapon in the given slot at `pos`.
+    bool dropWeapon(s32 index, const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
+
     /// Resets any weapon link in this actor's weapon list that points to `actor`.
     void resetBaseProcLinkForActor(Actor* actor);
+
+    void sleep(BaseProc::SleepWakeReason reason);
+    void wakeUp(BaseProc::SleepWakeReason reason);
+
+private:
+    struct WeaponSlot {
+        BaseProcLink mLink;
+        u8 _10 = 0;
+    };
+
+    WeaponSlot mLinks[6];
+    Actor* mOwner;
 };
+KSYS_CHECK_SIZE_NX150(ActorWeapons, 0xa0);
 
 }  // namespace ksys::act
