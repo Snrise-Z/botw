@@ -15,7 +15,7 @@ OnEnterSwapActorBase::~OnEnterSwapActorBase() {
     if (mSwapActorLink.hasProc()) {
         ksys::act::ActorLinkConstDataAccess accessor;
         ksys::act::acquireActor(&mSwapActorLink, &accessor);
-        accessor.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+        accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
     }
 }
 
@@ -82,7 +82,7 @@ void OnEnterSwapActorBase::calc_() {
             if (chemical != nullptr && chemical->mElementState != 2) {
                 ksys::act::ActorLinkConstDataAccess accessor;
                 ksys::act::acquireActor(&mSwapActorLink, &accessor);
-                accessor.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+                accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
             } else {
                 ksys::act::ActorLinkConstDataAccess accessor;
                 ksys::act::acquireActor(&mSwapActorLink, &accessor);

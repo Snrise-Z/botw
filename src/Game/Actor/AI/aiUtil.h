@@ -4,6 +4,8 @@
 #include <math/seadMatrix.h>
 #include <math/seadVectorFwd.h>
 
+#include "Game/Actor/actNoticedActorLinks.h"
+
 namespace ksys::act {
 class Actor;
 class BaseProcLink;
@@ -28,6 +30,9 @@ ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
 
 /// Returns the link to the actor's current enemy target, or nullptr if there is none.
 ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
+
+/// Returns the noticed actor links of @a actor if it is an enemy or an NPC, or nullptr.
+uking::act::NoticedActorLinks* getEnemyOrNpcNoticedActorLinks(ksys::act::Actor* actor);
 
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
