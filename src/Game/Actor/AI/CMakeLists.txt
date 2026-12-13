@@ -2443,6 +2443,9 @@ target_sources(uking PRIVATE
   behaviorCreateEaselBase.h
   behaviorDisableContactLayer.cpp
   behaviorDisableContactLayer.h
+  behaviorGuardFrontBarrier.cpp
+  behaviorGuardFrontBarrier.h
+  behaviorGuardFrontBarrierBase.h
   behaviorNeckRotateToPlayerAndNPC.cpp
   behaviorNeckRotateToPlayerAndNPC.h
   behaviorOnChangeXLinkCreate.h
