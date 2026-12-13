@@ -91,8 +91,6 @@ public:
     void remove_(IModelAccesssHandle* handle) const;
     sead::CriticalSection& getCS() const { return mCS; }
 
-    void requestDraw();
-
 private:
     sead::Buffer<ModelInfo> mUnitPool;
     /// Indices into this array are called "model unit access indices".
