@@ -19,7 +19,7 @@ ksys::eco::AreaItem* findEcoAreaItemAtPos(ksys::eco::AreaItemSet* out, const sea
                                           const sead::SafeString& name);
 
 /// Picks a weighted weapon entry for the given eco area item.
-s32 pickRandomWeightedEntryByItemUse(ksys::eco::AreaItem* item, s8 item_use);
+s32 pickRandomWeightedEntryByItemUse(ksys::eco::AreaItem* item, s32 item_use);
 
 /// Splits the comma separated name list of a weapon into the given output strings.
 void splitCommaSeparatedNames(sead::FixedSafeString<64>* out, ksys::eco::AreaItem* item, s32 index);

@@ -49,7 +49,7 @@ struct PlacementGroup {
     void* _60;
     void* _68;
     sead::SafeString b;
-    sead::Atomic<u32> _80{};
+    /* 0x80 */ sead::Atomic<u32> mNumActors{};
 };
 KSYS_CHECK_SIZE_NX150(PlacementGroup, 0x88);
 
@@ -168,7 +168,7 @@ private:
     u8 _8 = 0;
     u8 _9 = 2;
     sead::BitFlag<u8> mNearFlag{};
-    sead::BitFlag<u8> _b{};
+    /* 0xb */ sead::BitFlag<s8> mItemUse{};
     u8 _c = 0;
     u8 _d = 0;
     u8 _e = 0;

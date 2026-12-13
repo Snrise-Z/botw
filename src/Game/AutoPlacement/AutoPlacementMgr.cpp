@@ -60,7 +60,7 @@ void AutoPlacementMgr::HeldActor::onActorEvent(ksys::act::Actor* actor, s32 even
 
         if (mPlacement && mPlacement->mNearFlag != 0xFF && mPlacement->_14 == mPlacementId) {
             if (actor && actor->isAlive())
-                mPlacement->mGroups[mGroupIdx]._80.fetchSub(1);
+                mPlacement->mGroups[mGroupIdx].mNumActors.fetchSub(1);
             else
                 mPlacement->mGroups[mGroupIdx]._24++;
         }
@@ -341,7 +341,7 @@ bool AutoPlacementMgr::doSpawn(AutoPlacement* placement, u16 group_idx, s32 plac
             } else if (equip_limit < 0 || i < equip_limit) {
                 s32 num;
                 if (placement->mNearFlag == 0xFF)
-                    num = pickRandomWeightedEntryByItemUse(area_item, placement->_b);
+                    num = pickRandomWeightedEntryByItemUse(area_item, placement->mItemUse);
                 else
                     num = equip_index;
 
@@ -390,7 +390,7 @@ bool AutoPlacementMgr::doSpawn(AutoPlacement* placement, u16 group_idx, s32 plac
         if (is_mimicry)
             pack->add(true, "IsMimicry");
 
-        mCurrentPlacement->mGroups[mHeldActorGroupIdx]._80.fetchAdd(1);
+        mCurrentPlacement->mGroups[mHeldActorGroupIdx].mNumActors.fetchAdd(1);
 
         ksys::act::ActorCreator::instance()->requestCreateActor(
             actor_name.cstr(), ksys::act::BaseProcHeapMgr::instance()->getHeap(), &mHandles[i],

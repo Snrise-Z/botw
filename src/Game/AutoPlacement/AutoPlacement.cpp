@@ -209,7 +209,7 @@ void AutoPlacement::sub_710064F744(u8 a1, u8 a2) {
         return;
 
     auto& grp = mGroups[mGroupIdx];
-    if (!grp._80) {
+    if (!grp.mNumActors) {
         grp._1a = a1;
         grp._1b = a2;
     }
@@ -228,7 +228,7 @@ s32 AutoPlacement::placeGroup(AutoPlacementFlowRes* res) {
 
     mThing2.mRaycast = mThing1.mRaycast;
     _6 = 0;
-    _b = 0xFF;
+    mItemUse = 0xFF;
 
     auto& grp = mGroups[mGroupIdx];
     if (grp.b.isEmpty()) {
@@ -396,7 +396,7 @@ void AutoPlacement::sub_7100650C28(ksys::phys::RigidBody* rb) {
     mNearFlag.set(ksys::act::hasTag(actor, ksys::act::tags::Tree) ||
                   ksys::act::hasTag(actor, ksys::act::tags::AutoPlacementForbidCreate));
 
-    _b.set(actor->getName() == "AirWallHorse");
+    mItemUse.set(actor->getName() == "AirWallHorse");
 }
 
 const char* PlacementThing::getCurrentGroundMat() const {
