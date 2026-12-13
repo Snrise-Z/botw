@@ -30,36 +30,36 @@ inline const T* getRecord(const void* base, u32 offset) {
     return reinterpret_cast<const T*>(offset + reinterpret_cast<uintptr_t>(base));
 }
 
-inline void swapInfo0420(AudioMetaInfo* info) {
-    info->_04 = sead::Endian::swapU32(info->_04);
-    info->_14 = sead::Endian::swapU32(info->_14);
-    info->_18 = sead::Endian::swapU32(info->_18);
-    info->_1c = sead::Endian::swapU32(info->_1c);
-    info->_20 = sead::Endian::swapU32(info->_20);
+inline void swapInfoFields(AudioMetaInfo* info) {
+    info->mNameHash = sead::Endian::swapU32(info->mNameHash);
+    info->mVolume = sead::Endian::swapU32(info->mVolume);
+    info->mPitch = sead::Endian::swapU32(info->mPitch);
+    info->mLoopStart = sead::Endian::swapU32(info->mLoopStart);
+    info->mLoopEnd = sead::Endian::swapU32(info->mLoopEnd);
 }
 
 inline void swapEntryTable(AudioMetaEntryTable* table, bool swapHead) {
     if (swapHead)
-        table->_04 = sead::Endian::swapU32(table->_04);
+        table->mSize = sead::Endian::swapU32(table->mSize);
     table->mCount = sead::Endian::swapU32(table->mCount);
     AudioMetaEntry* entries = table->mEntries;
     for (u32 i = 0; i < table->mCount; i++) {
         AudioMetaEntry& entry = entries[i];
-        entry._00 = sead::Endian::swapU32(entry._00);
-        entry._04 = sead::Endian::swapU32(entry._04);
-        entry._08 = sead::Endian::swapU32(entry._08);
-        entry._0c = sead::Endian::swapU32(entry._0c);
+        entry.mMetaData = sead::Endian::swapU32(entry.mMetaData);
+        entry.mNameOffset = sead::Endian::swapU32(entry.mNameOffset);
+        entry.mStartPos = sead::Endian::swapU32(entry.mStartPos);
+        entry.mLength = sead::Endian::swapU32(entry.mLength);
     }
 }
 
 inline void swapParamTable(AudioMetaParamTable* table) {
-    table->_04 = sead::Endian::swapU32(table->_04);
+    table->mSize = sead::Endian::swapU32(table->mSize);
     table->mCount = sead::Endian::swapU32(table->mCount);
     AudioMetaParam* params = table->mParams;
     for (u32 i = 0; i < table->mCount; i++) {
         AudioMetaParam& param = params[i];
-        param._00 = sead::Endian::swapU32(param._00);
-        param._04 = sead::Endian::swapU32(param._04);
+        param.mId = sead::Endian::swapU32(param.mId);
+        param.mValue = sead::Endian::swapU32(param.mValue);
     }
 }
 
@@ -94,17 +94,17 @@ AudioMetaReader::AudioMetaReader(const void* data, const char*) {
         mData = data;
         if (endian != sead::Endian::getHostEndian()) {
             AudioMetaHeader* header = reinterpret_cast<AudioMetaHeader*>(base);
-            header->_08 = sead::Endian::swapU32(header->_08);
+            header->mFileSize = sead::Endian::swapU32(header->mFileSize);
             header->mInfoOffset = sead::Endian::swapU32(header->mInfoOffset);
             header->mEntryTableOffset = sead::Endian::swapU32(header->mEntryTableOffset);
             header->mParamTableOffset = sead::Endian::swapU32(header->mParamTableOffset);
             header->mStringTableOffset = sead::Endian::swapU32(header->mStringTableOffset);
 
             AudioMetaInfo* info = getRecord<AudioMetaInfo>(base, header->mInfoOffset);
-            swapInfo0420(info);
+            swapInfoFields(info);
             info->mAmplitudePeak = sead::Endian::swapF32(info->mAmplitudePeak);
             for (u32 i = 0; i < 16; i++)
-                info->_28[i] = sead::Endian::swapU32(info->_28[i]);
+                info->mTrackData[i] = sead::Endian::swapU32(info->mTrackData[i]);
 
             swapEntryTable(getRecord<AudioMetaEntryTable>(base, header->mEntryTableOffset), true);
             swapParamTable(getRecord<AudioMetaParamTable>(base, header->mParamTableOffset));
@@ -113,16 +113,16 @@ AudioMetaReader::AudioMetaReader(const void* data, const char*) {
         mData = data;
         if (endian != sead::Endian::getHostEndian()) {
             AudioMetaHeader* header = reinterpret_cast<AudioMetaHeader*>(base);
-            header->_08 = sead::Endian::swapU32(header->_08);
+            header->mFileSize = sead::Endian::swapU32(header->mFileSize);
             header->mInfoOffset = sead::Endian::swapU32(header->mInfoOffset);
             header->mEntryTableOffset = sead::Endian::swapU32(header->mEntryTableOffset);
             header->mParamTableOffset = sead::Endian::swapU32(header->mParamTableOffset);
             header->mStringTableOffset = sead::Endian::swapU32(header->mStringTableOffset);
 
             AudioMetaInfo* info = getRecord<AudioMetaInfo>(base, header->mInfoOffset);
-            swapInfo0420(info);
+            swapInfoFields(info);
             for (u32 i = 0; i < 16; i++)
-                info->_28[i] = sead::Endian::swapU32(info->_28[i]);
+                info->mTrackData[i] = sead::Endian::swapU32(info->mTrackData[i]);
 
             swapEntryTable(getRecord<AudioMetaEntryTable>(base, header->mEntryTableOffset), true);
             swapParamTable(getRecord<AudioMetaParamTable>(base, header->mParamTableOffset));
@@ -131,15 +131,15 @@ AudioMetaReader::AudioMetaReader(const void* data, const char*) {
         mData = data;
         if (endian != sead::Endian::getHostEndian()) {
             AudioMetaHeader* header = reinterpret_cast<AudioMetaHeader*>(base);
-            header->_08 = sead::Endian::swapU32(header->_08);
+            header->mFileSize = sead::Endian::swapU32(header->mFileSize);
             header->mInfoOffset = sead::Endian::swapU32(header->mInfoOffset);
             header->mEntryTableOffset = sead::Endian::swapU32(header->mEntryTableOffset);
             header->mParamTableOffset = sead::Endian::swapU32(header->mParamTableOffset);
 
             AudioMetaInfo* info = getRecord<AudioMetaInfo>(base, header->mInfoOffset);
-            swapInfo0420(info);
+            swapInfoFields(info);
             for (u32 i = 0; i < 16; i++)
-                info->_28[i] = sead::Endian::swapU32(info->_28[i]);
+                info->mTrackData[i] = sead::Endian::swapU32(info->mTrackData[i]);
 
             swapEntryTable(getRecord<AudioMetaEntryTable>(base, header->mEntryTableOffset), false);
         }
