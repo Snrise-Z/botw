@@ -164,6 +164,12 @@ inline bool acquireActor(BaseProcLink* link, ActorLinkConstDataAccess* accessor)
 /// The body (at 0x7100d12e64) has not been decompiled yet; only its signature is known.
 bool isRidingActor(const ActorLinkConstDataAccess* accessor);
 
+/// Finds the map object referenced by an actor's link data, matching @a name and
+/// @a unique_name. If @a out_index is not null, the index of the matching reference is
+/// written to it.
+ksys::map::Object* findLinkReferenceObj(BaseProc* proc, const sead::SafeString& name,
+                                        const sead::SafeString& unique_name, s32* out_index);
+
 namespace acc {
 /// Returns the accessed actor's velocity, or the zero vector if there is no actor.
 const sead::Vector3f& getVelocity(const ActorLinkConstDataAccess& accessor);
