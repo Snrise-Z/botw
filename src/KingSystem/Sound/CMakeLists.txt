@@ -39,13 +39,22 @@ target_sources(uking PRIVATE
   sndSoundDebug.h
   sndSoundDuckingGroup.cpp
   sndSoundDuckingGroup.h
+  sndSoundProxy.h
   sndSoundReverbArea.cpp
   sndSoundReverbArea.h
   sndSoundReverbAreaMgr.h
   sndSoundShieldingArea.h
   sndSoundShieldingAreaMgr.h
+  sndSoundSystemActor.cpp
+  sndSoundSystemActor.h
   sndSoundVoiceLimiter.cpp
   sndSoundVoiceLimiter.h
+  sndSoundXLinkUserEntry.cpp
+  sndSoundXLinkUserEntry.h
+  sndSoundXLinkUserPool.cpp
+  sndSoundXLinkUserPool.h
+  sndSpatialCalculatorFactory.cpp
+  sndSpatialCalculatorFactory.h
   sndSpeakerBalanceSupplier.cpp
   sndSpeakerBalanceSupplier.h
   sndUiSoundMgr.cpp
