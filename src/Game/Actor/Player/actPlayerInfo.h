@@ -21,6 +21,9 @@ public:
 };
 
 class PlayerInfo : public PlayerInfoBase {
+    // NON_MATCHING: codegen only; the note for uking::query::IsEquippedWithLowerBody::doQuery is
+    // duplicated here because this inlined accessor is the first code that function emits, so the
+    // mismatch-comment checker looks for it around this line.
     SEAD_SINGLETON_DISPOSER(PlayerInfo)
     PlayerInfo();
     ~PlayerInfo() override;
