@@ -1,6 +1,8 @@
 #pragma once
 
+#include <framework/seadInfLoopChecker.h>
 #include <framework/seadTask.h>
+#include <prim/seadDelegateEventSlot.h>
 #include <prim/seadSafeString.h>
 #include "Game/Framework/frmSoundCalcThread.h"
 #include "Game/SystemPauseMgr.h"
@@ -48,19 +50,19 @@ private:
         Run = 9,
     };
 
-    u8 mState;                                                // 0x200
-    u8 _201[0x7];                                             // 0x201
-    System* mSystem;                                          // 0x208
-    sead::Heap* mErrorViewerHeap;                             // 0x210
-    sead::Heap* mKingSystemHeap;                              // 0x218
-    sead::Heap* mVolanteHeap;                                 // 0x220
-    ksys::frm::SeadController* mSeadController;               // 0x228
-    u8 _230[0x28];                                            // 0x230 (HostIOMgr::Parameter)
-    ksys::vlt::CameraMgrTask::Parameter mCameraMgrTaskParam;  // 0x258
-    ksys::frm::RootTaskParam mRootTaskParam;                  // 0x268
-    SystemPauseMgr mSystemPauseMgr;                           // 0x348
-    SoundCalcThread* mSoundCalcThread;                        // 0x358
-    u8 _360[0x70];                                            // 0x360
+    u8 mState;                                                   // 0x200
+    u8 _201[0x7];                                                // 0x201
+    System* mSystem;                                             // 0x208
+    sead::Heap* mErrorViewerHeap;                                // 0x210
+    sead::Heap* mKingSystemHeap;                                 // 0x218
+    sead::Heap* mVolanteHeap;                                    // 0x220
+    ksys::frm::SeadController* mSeadController;                  // 0x228
+    u8 _230[0x28];                                               // 0x230 (HostIOMgr::Parameter)
+    ksys::vlt::CameraMgrTask::Parameter mCameraMgrTaskParam;     // 0x258
+    ksys::frm::RootTaskParam mRootTaskParam;                     // 0x268
+    SystemPauseMgr mSystemPauseMgr;                              // 0x348
+    SoundCalcThread* mSoundCalcThread;                           // 0x358
+    sead::InfLoopChecker::InfLoopEvent::Slot mInfLoopEventSlot;  // 0x360
 };
 KSYS_CHECK_SIZE_NX150(RootTask, 0x3d0);
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "Game/Actor/AI/behaviorGuardFrontBarrier.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -15,6 +16,8 @@ public:
     void enter() override;
     void leave() override;
     void loadParams() override;
+
+    void calcBarrierMtx(sead::Matrix34f* mtx) override;
 };
 KSYS_CHECK_SIZE_NX150(GuardToTargetBarrier, 0x88);
 

@@ -1,23 +1,29 @@
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiBehavior.h"
-#include "KingSystem/Utils/Types.h"
+#include <math/seadMatrix.h>
+#include <prim/seadSafeString.h>
+#include "Game/Actor/AI/behaviorGuardFrontBarrierBase.h"
 
 namespace uking::behavior {
 
-class GuardFrontBarrier : public ksys::act::ai::Behavior {
-    SEAD_RTTI_OVERRIDE(GuardFrontBarrier, ksys::act::ai::Behavior)
+/// Keeps a barrier's physics body and xlink effect aligned with the actor's pose.
+class GuardFrontBarrier : public GuardFrontBarrierBase {
+    SEAD_RTTI_OVERRIDE(GuardFrontBarrier, GuardFrontBarrierBase)
 public:
     explicit GuardFrontBarrier(const InitArg& arg);
+    ~GuardFrontBarrier() override;
 
     bool init_(sead::Heap* heap) override;
-    void calc() override;
     void enter() override;
+    void calc() override;
     void leave() override;
     void loadParams() override;
 
+    /// Copies the actor's matrix to @a mtx.
+    virtual void calcBarrierMtx(sead::Matrix34f* mtx);
+
 private:
-    /* 0x28 */ u8 _28[0x60];
+    /* 0x78 */ sead::SafeString mTgtName;
 };
 KSYS_CHECK_SIZE_NX150(GuardFrontBarrier, 0x88);
 

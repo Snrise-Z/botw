@@ -95,6 +95,10 @@ void setHeapPolicies(sead::TaskBase::CreateArg& arg, sead::Heap* heap) {
 
 }  // namespace
 
+RootTask::~RootTask() = default;
+
+void RootTask::enter() {}
+
 // NON_MATCHING: the compiler assigns the task creation argument and its copy to swapped stack
 // slots (and therefore registers), which cascades into a different register allocation and
 // instruction order throughout the function. The behaviour is identical.

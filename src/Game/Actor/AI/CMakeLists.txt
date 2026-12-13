@@ -2507,7 +2507,9 @@ target_sources(uking PRIVATE
   behaviorGiantGuardWeakPoint.h
   behaviorGiantWeaponGrabAS.h
   behaviorGreatGoddesStatueLightEffect.h
+  behaviorGuardFrontBarrier.cpp
   behaviorGuardFrontBarrier.h
+  behaviorGuardFrontBarrierBase.h
   behaviorGuardTgtControl.h
   behaviorGuardToTargetBarrier.h
   behaviorHideLifeGage.h
