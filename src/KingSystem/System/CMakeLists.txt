@@ -64,6 +64,8 @@ target_sources(uking PRIVATE
     DebugMessage.cpp
     GameConfig.cpp
     GameConfig.h
+    GameController.cpp
+    GameController.h
     GameTool.cpp
     GameTool.h
     GameToolBase.h
