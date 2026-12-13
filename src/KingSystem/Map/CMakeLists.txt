@@ -19,6 +19,8 @@ target_sources(uking PRIVATE
   mapObjectGenGroup.h
   mapObjectLink.cpp
   mapObjectLink.h
+  mapObjectLinkTag.cpp
+  mapObjectLinkTag.h
   mapPlacementActors.cpp
   mapPlacementActors.h
   mapPlacementAreaMgr.cpp
