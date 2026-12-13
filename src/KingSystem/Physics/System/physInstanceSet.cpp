@@ -250,6 +250,18 @@ RigidBodySet* InstanceSet::findBodyGroupByName(const sead::SafeString& name) con
     return nullptr;
 }
 
+// NON_MATCHING: same as the const overload above: one instruction (4 bytes) shorter because the
+// compiler proves the loop counter non-negative and drops the redundant negative-index guard.
+RigidBodySet* InstanceSet::findBodyGroupByName(const sead::SafeString& name) {
+    s32 idx = 0;
+    for (auto& set : mRigidBodySets) {
+        if (mRigidBodySets[idx] != nullptr && name == set.getName())
+            return mRigidBodySets[idx];
+        ++idx;
+    }
+    return nullptr;
+}
+
 s32 InstanceSet::findContactPointInfo(const sead::SafeString& name) const {
     s32 idx = 0;
     for (auto& info : mContactPointInfo) {
