@@ -19,11 +19,7 @@ EnemyFortressChatCall::EnemyFortressChatCall(const InitArg& arg)
     mSender.mProcLink.mLock.unlock();
 }
 
-// NON_MATCHING: the sender's proc link is reset once more than in the original (the reset is
-// idempotent, so the behaviour is identical) and register allocation / schedule differ.
-EnemyFortressChatCall::~EnemyFortressChatCall() {
-    mSender.mProcLink.mLink.reset();
-}
+EnemyFortressChatCall::~EnemyFortressChatCall() {}
 
 bool EnemyFortressChatCall::init_(sead::Heap* heap) {
     if (!EnemyFortressChatTalk::init_(heap))

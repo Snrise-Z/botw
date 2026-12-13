@@ -2,6 +2,7 @@
 
 #include <gfx/seadTextWriter.h>
 #include <heap/seadDisposer.h>
+#include <heap/seadHeap.h>
 
 #include "KingSystem/Effect/eftEffect.h"
 #include "KingSystem/Utils/Types.h"
@@ -38,7 +39,14 @@ public:
     s32 mEventKillDelay;
 
 private:
-    u8 _193e4[0x2a750 - 0x193e4];
+    u8 _193e4[0x2a3d8 - 0x193e4];
+
+public:
+    // Heap the effect system loads its `.esetlist` resources from.
+    sead::Heap* mHeap;  // 0x2a3d8
+
+private:
+    u8 _2a3e0[0x2a750 - 0x2a3e0];
 };
 
 KSYS_CHECK_SIZE_NX150(System, 0x2a750);

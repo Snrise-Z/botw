@@ -1984,6 +1984,8 @@ target_sources(uking PRIVATE
   actionMessageSenderFortressChatTurn.h
   actionMessageSenderFortressChatViewTarget.cpp
   actionMessageSenderFortressChatViewTarget.h
+  actionMessageSenderPlayerAreaInOut.cpp
+  actionMessageSenderPlayerAreaInOut.h
   actionMimic.cpp
   actionMimic.h
   actionMimicFreeze.cpp
