@@ -23,7 +23,6 @@ target_sources(uking PRIVATE
   sndResourceList.h
   sndResourceManager.h
   sndSceneSoundCtrl.h
-  sndSilenceBgm.h
   sndSound.cpp
   sndSound.h
   sndSoundCalcThread2.cpp
