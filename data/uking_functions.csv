@@ -73686,9 +73686,9 @@ Address,Quality,Size,Name
 0x0000007100d2c024,U,000240,DropMgr::__auto2
 0x0000007100d2c114,U,000240,DropMgr::x
 0x0000007100d2c204,m,000872,_ZN4ksys3act7DropMgr20createDropsWithTableEPNS0_5ActorEPNS0_14DropHandleListEPN5uking3act9DropTableE
-0x0000007100d2c56c,U,000392,ksys::act::getDropVel
-0x0000007100d2c6f4,U,000456,ksys::act::getDropAngVel
-0x0000007100d2c8bc,U,000728,ksys::act::calculateDropPosition
+0x0000007100d2c56c,M,000392,_ZN4ksys3act10getDropVelERKN4sead14SafeStringBaseIcEEPNS1_7Vector3IfEEPNS0_5ActorEi
+0x0000007100d2c6f4,M,000456,_ZN4ksys3act13getDropAngVelEPN4sead7Vector3IfEEPNS0_5ActorEiiPKS3_
+0x0000007100d2c8bc,m,000728,_ZN4ksys3act21calculateDropPositionEPN4sead8Matrix34IfEEPNS0_5ActorEi
 0x0000007100d2cb94,U,000068,ksys::act::EventTag::construct
 0x0000007100d2cbd8,U,000444,ksys::act::EventTag::ctor
 0x0000007100d2cd94,U,000060,ksys::act::EventTag::calcAi
@@ -74172,7 +74172,7 @@ Address,Quality,Size,Name
 0x0000007100d3d108,U,000216,
 0x0000007100d3d1e0,U,000212,
 0x0000007100d3d2b4,U,000124,
-0x0000007100d3d330,U,000120,ksys::act::getActorPartsActor
+0x0000007100d3d330,O,000120,_ZN4ksys3act18getActorPartsActorEPNS0_10ActorPartsERKN4sead14SafeStringBaseIcEE
 0x0000007100d3d3a8,U,000028,
 0x0000007100d3d3c4,U,000072,
 0x0000007100d3d40c,U,000144,
@@ -74650,7 +74650,7 @@ Address,Quality,Size,Name
 0x0000007100d5dc40,U,000124,ksys::act::ActorSystem::isPlacementMgrDynamicHeapOom
 0x0000007100d5dcbc,U,000028,ksys::act::ActorSystem::submitReqCallAutoPlacementMgrFn
 0x0000007100d5dcd8,U,000020,
-0x0000007100d5dcec,U,001256,ksys::act::needToFreezeSceneForActorCreate
+0x0000007100d5dcec,m,001256,_ZN4ksys3act31needToFreezeSceneForActorCreateEPNS0_18BaseProcCreateTaskEPN4sead7Vector3IfEE
 0x0000007100d5e1d4,U,000668,ksys::act::ActorSystem::needToFreezeScene
 0x0000007100d5e470,O,000004,_ZN4ksys12DebugMessageD0Ev
 0x0000007100d5e474,U,000004,j__ZdlPv_854
@@ -74868,7 +74868,7 @@ Address,Quality,Size,Name
 0x0000007100d68270,U,000500,
 0x0000007100d68464,U,000224,
 0x0000007100d68544,U,000084,
-0x0000007100d68598,U,001156,ksys::act::getLifeRecoverParams
+0x0000007100d68598,m,001156,_ZN4ksys3act20getLifeRecoverParamsEPNS0_17LifeRecoverParamsEPNS0_5ActorE
 0x0000007100d68a1c,O,000028,_ZN4ksys3act15LifeRecoverInfoC1Ev
 0x0000007100d68a38,m,000156,_ZN4ksys3act15LifeRecoverInfo4initERKNS0_17LifeRecoverParamsE
 0x0000007100d68ad4,U,000088,
@@ -80722,7 +80722,7 @@ Address,Quality,Size,Name
 0x0000007100edd258,U,000020,
 0x0000007100edd26c,U,000156,
 0x0000007100edd308,U,000136,
-0x0000007100edd390,U,000036,ksys::act::isMetamorBurnout
+0x0000007100edd390,O,000036,_ZN4ksys3act16isMetamorBurnoutEPNS0_5ActorE
 0x0000007100edd3b4,O,000076,_ZN4ksys3act6hasTagEPNS0_5ActorERKN4sead14SafeStringBaseIcEE
 0x0000007100edd400,O,000124,_ZN4ksys3act6hasTagERKN4sead14SafeStringBaseIcEES5_
 0x0000007100edd47c,O,000020,_ZN4ksys3act6hasTagEPNS0_5ActorEj
@@ -80779,7 +80779,7 @@ Address,Quality,Size,Name
 0x0000007100ee0550,O,000168,_ZN4ksys3act14isHorseProfileERKNS0_24ActorLinkConstDataAccessE
 0x0000007100ee05f8,O,000204,_ZN4ksys3act14isHorseProfileEPNS0_5ActorE
 0x0000007100ee06c4,O,000196,_ZN4ksys3act14isHorseProfileEPNS0_12BaseProcLinkE
-0x0000007100ee0788,U,000024,ksys::act::isAttClientEnabled
+0x0000007100ee0788,O,000024,_ZN4ksys3act18isAttClientEnabledEPNS0_5ActorERKN4sead14SafeStringBaseIcEE
 0x0000007100ee07a0,O,000116,_ZN4ksys3act22isGrabAttClientEnabledEPvPNS0_12BaseProcLinkE
 0x0000007100ee0814,O,000100,_ZN4ksys3act14isStalfosPartsEPNS0_12BaseProcLinkE
 0x0000007100ee0878,O,000028,_ZN4ksys3act6isDoorERKNS0_24ActorLinkConstDataAccessE
@@ -80794,7 +80794,7 @@ Address,Quality,Size,Name
 0x0000007100ee0e50,O,000176,_ZN4ksys3act6isRopeEPNS0_5ActorE
 0x0000007100ee0f00,O,000168,_ZN4ksys3act6isRopeEPNS0_12BaseProcLinkE
 0x0000007100ee0fa8,O,000164,_ZN4ksys3act27isTreeOrScaffoldOrSignboardEPNS0_5ActorE
-0x0000007100ee104c,U,000096,ksys::act::actorIsAlive
+0x0000007100ee104c,O,000096,_ZN4ksys3act12actorIsAliveEPNS0_12BaseProcLinkE
 0x0000007100ee10ac,O,000440,_ZN4ksys3act17isAirOctaPlatformERKN4sead14SafeStringBaseIcEE
 0x0000007100ee1264,O,000256,_ZN4ksys3act24isAirOctaWoodPlatformDlcERKN4sead14SafeStringBaseIcEE
 0x0000007100ee1364,U,000956,
@@ -80838,12 +80838,12 @@ Address,Quality,Size,Name
 0x0000007100ee2218,U,000060,ksys::act::Actor::checkForbidAttentionSignal
 0x0000007100ee2254,U,000004,ksys::act::Actor::hasForbidAttentionLink_0
 0x0000007100ee2258,U,000008,PlacementObj::stubbed
-0x0000007100ee2260,U,000084,ksys::act::findLinkedActor
-0x0000007100ee22b4,U,000148,ksys::act::findLinkReferenceObj
+0x0000007100ee2260,O,000084,_ZN4ksys3act15findLinkedActorEPNS0_24ActorLinkConstDataAccessEPNS0_5ActorERKN4sead14SafeStringBaseIcEE
+0x0000007100ee22b4,O,000148,_ZN4ksys3act20findLinkReferenceObjEPNS0_8BaseProcERKN4sead14SafeStringBaseIcEES7_Pi
 0x0000007100ee2348,U,000680,act::acc::findLinkReferenceObj
 0x0000007100ee25f0,U,000108,
 0x0000007100ee265c,O,000244,_ZN4ksys3act22getRevivalGridPositionERKN4sead7Vector3IfEEPiS6_S6_S6_
-0x0000007100ee2750,U,000056,ksys::act::itemIsForSale
+0x0000007100ee2750,O,000056,_ZN4ksys3act13itemIsForSaleEPNS0_5ActorE
 0x0000007100ee2788,U,000044,PlacementObj::getForSaleLink
 0x0000007100ee27b4,U,000076,
 0x0000007100ee2800,U,000080,
