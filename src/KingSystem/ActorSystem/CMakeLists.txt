@@ -20,9 +20,14 @@ target_sources(uking PRIVATE
     actMultiBoneActorBind.cpp
     actMultiBoneActorBind.h
     actMultiBoneActorBind12.cpp
+    actMultiBoneActorBind12.h
     actMultiBoneActorBind16.cpp
+    actMultiBoneActorBind16.h
     actMultiBoneActorBind20.cpp
+    actMultiBoneActorBind20.h
     actMultiBoneActorBind36.cpp
+    actMultiBoneActorBind36.h
+    actMultiBoneActorBindEntry.h
     actNearestActorSearch.cpp
     actNearestActorSearch.h
     actPlayerArmors.cpp

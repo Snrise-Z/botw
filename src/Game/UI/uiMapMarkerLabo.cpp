@@ -7,6 +7,22 @@
 
 namespace uking::ui {
 
+// MapMarker::~MapMarker() is defined inline in its header, but MapMarkerWithLocation's destructor
+// is emitted out of line in uiMapMarker.cpp. Defining it inline here as well lets the compiler
+// inline it into the destructor below, reproducing the original's inlined base-destructor body.
+inline MapMarkerWithLocation::~MapMarkerWithLocation() {
+    mLocationIconEntry = nullptr;
+    mData = nullptr;
+    mAreaVisibility = 0;
+}
+
+// NON_MATCHING: same resets as the original, but the default positions are copied element-wise
+// and the inlined base destructor is scheduled differently.
+MapMarkerLabo::~MapMarkerLabo() {
+    mName = sead::SafeString();
+    mFlagHandle = ksys::gdt::InvalidHandle;
+}
+
 // Prefix of the flag name the location name is extracted from.
 static sead::SafeString sLocationPrefix{"Location_"};
 // Prefix used to build the visibility flag name from the location name.
