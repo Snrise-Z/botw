@@ -39,6 +39,8 @@ WolfLinkMgr::~WolfLinkMgr() {
     if (mProcHandle.isAllocatedOrFailed())
         mProcHandle.deleteProc();
 
+    mProc = nullptr;
+
     if (auto* mgr = ksys::gdt::Manager::instance())
         mgr->removeReinitCallback(mReinitSlot);
 }
@@ -109,9 +111,6 @@ bool WolfLinkMgr::requestCreateWolfLink(const sead::Vector3f& pos, bool flag) {
         return false;
 
     if (mProcHandle.isAllocatedOrFailed())
-        return false;
-
-    if (mFlags != 0)
         return false;
 
     if (mProc) {
