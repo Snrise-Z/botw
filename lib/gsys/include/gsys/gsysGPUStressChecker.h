@@ -33,7 +33,7 @@ public:
     u8 _08[0x20];      // 0x08 (singleton disposer and other state)
     View mViews[2];    // 0x28
     u32 _68;           // 0x68
-    s32 mViewLimit;    // 0x6c
+    u32 mViewLimit;    // 0x6c
     s32 mCurrentView;  // 0x70
     u8 _74[0x2c];      // 0x74
 

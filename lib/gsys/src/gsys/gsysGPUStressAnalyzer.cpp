@@ -12,9 +12,10 @@ GPUStressAnalyzer::GPUStressAnalyzer()
 
 GPUStressAnalyzer::~GPUStressAnalyzer() {}
 
-// NON_MATCHING: the per-context history clearing is unrolled with a different group width and the
-// context member stores are merged differently; the cleared fields and the initialisation itself
-// are identical.
+// NON_MATCHING: the compiler emits the inlined per-context construction (which clears only the
+// history flags) separately from the shared initialisation loop (which clears the flags and values
+// for every context), uses a different unroll width for the clearing and allocates registers
+// differently; the set of cleared fields and the initialisation itself are identical.
 void GPUStressAnalyzer::initialize(sead::Heap* heap) {
     mStatusFlags = 0x804;
     mOptionFlags |= 7;
@@ -65,9 +66,9 @@ void GPUStressAnalyzer::AdjustorLPP::calc() {
     }
 }
 
-// NON_MATCHING: the address of every context member is recomputed before use instead of hoisting
-// the member pointers into registers, and the state switch and its two inner switch tables are laid
-// out slightly differently; the control flow and the arithmetic are identical.
+// NON_MATCHING: the compiler recomputes the address of each context member before every use instead
+// of hoisting the member pointers into registers, and lays out the state switch and its two inner
+// switches slightly differently; the logic and arithmetic are otherwise the same.
 void GPUStressAnalyzer::calc(sead::PtrArray<ModelScene>* scenes) {
     agl::fctr::GPUStressChecker* checker = agl::fctr::GPUStressChecker::instance();
 
@@ -78,7 +79,7 @@ void GPUStressAnalyzer::calc(sead::PtrArray<ModelScene>* scenes) {
 
     if (checker->mViewLimit != 0) {
         for (s32 i = 0; i < count; i++) {
-            if (i >= checker->mViewLimit)
+            if (static_cast<u32>(i) >= checker->mViewLimit)
                 break;
 
             Context& c = mContexts[i];
@@ -403,7 +404,7 @@ void GPUStressAnalyzer::calc(sead::PtrArray<ModelScene>* scenes) {
             entry.flags = static_cast<u8>((entry.flags & ~0x01) | (mCurrentIndex == i ? 0x01 : 0));
             entry.flags = static_cast<u8>((entry.flags & ~0x02) | (active ? 0x02 : 0));
             entry.flags =
-                static_cast<u8>((entry.flags & ~0x04) | (c.mFXAA.mValue != 0.0f ? 0x04 : 0));
+                static_cast<u8>((entry.flags & ~0x04) | (c.mFXAA.mValue == 0.0f ? 0x04 : 0));
             entry.flags = static_cast<u8>((entry.flags & ~0x08) | (c.mLPP.mEnabled ? 0x08 : 0));
             entry.flags =
                 static_cast<u8>((entry.flags & ~0x10) | (c.mFrameScale.mValue != 1.0f ? 0x10 : 0));
@@ -425,6 +426,8 @@ namespace agl {
 namespace fctr {
 
 GPUStressChecker* GPUStressChecker::sInstance = nullptr;
+
+GPUStressChecker::~GPUStressChecker() {}
 
 }  // namespace fctr
 }  // namespace agl
