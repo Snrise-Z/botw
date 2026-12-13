@@ -37,6 +37,7 @@ public:
         MessageReceiverAdapter mAdapter;                           // 0x90
     };
 
+protected:
     sead::ListNode mListNode;                // 0x28
     MessageTransceiver mMessageTransceiver;  // 0x38
 

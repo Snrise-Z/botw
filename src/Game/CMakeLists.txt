@@ -64,8 +64,8 @@ target_sources(uking PRIVATE
   PlayerResetPosMgr.h
   Screen.cpp
   Screen.h
-  StasisMgr.h
   seadXmlDocument.h
+  StasisMgr.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )

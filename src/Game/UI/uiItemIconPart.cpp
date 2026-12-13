@@ -63,10 +63,8 @@ void ItemIconPart::init(sead::Heap* heap) {
         eui::SetTextureInfoFromTexMap(&mIconTexture, *materialTexMap(mIconMaterial));
 }
 
-// NON_MATCHING: register allocation, instruction scheduling and tail merging differ. The original
-// keeps the address of mChangeTypeAnim live in a register, allocates a 16-byte larger stack frame
-// and keeps the Cryonis invalid-animation branch separate from the shared invalid-animation
-// handlers. The calls made and the animator states reached are identical.
+// NON_MATCHING: register allocation and instruction scheduling differ, and the compiler emits a
+// 16-byte smaller stack frame. The calls made and the animator states reached are identical.
 void ItemIconPart::update() {
     // The icon is only animated while the Sheikah Slate is on one of its rune app pages.
     if (mState == 7 ||
@@ -173,42 +171,22 @@ void ItemIconPart::update() {
                 auto* ice_maker_mgr = IceMakerMgr::instance();
                 const s32 marker_state = ice_maker_mgr->getMarkerState();
 
-                if (marker_state == 4) {
-                    if (mItemCancelAnim->mFrame != mItemCancelAnim->GetFrameSize())
-                        mItemCancelAnim->StopAtMax();
-                    if (mInvalidAnim->mFrame != 0.0f)
-                        mInvalidAnim->StopAtMin();
-                    if (mChangeTypeAnim->mFrame != 2.0f)
-                        mChangeTypeAnim->Stop(2.0f);
-
-                    mLayout->GetPane()->Show();
-                    if (mLayout->GetPane()->IsVisible()) {
-                        sead::Vector3f marker_pos = ice_maker_mgr->getMarkerPos();
-                        f32 x = 0.0f;
-                        f32 y = 0.0f;
-                        if (ice_maker_mgr->usePlayerAimOrigin()) {
-                            sead::Viewport* viewport = act::getViewport();
-                            if (viewport) {
-                                sead::Vector3f camera_pos{0.0f, 0.0f, 0.0f};
-                                act::getDefaultCamera()->worldPosToCameraPosByMatrix(&camera_pos,
-                                                                                     marker_pos);
-                                sead::Vector3f screen_pos{0.0f, 0.0f, 0.0f};
-                                sead::PerspectiveProjection projection;
-                                if (act::getCurrentCameraProjection(&projection))
-                                    projection.cameraPosToScreenPos(&screen_pos, camera_pos);
-                                x = viewport->getHalfSizeX() * screen_pos.x;
-                                y = viewport->getHalfSizeY() * screen_pos.y;
-                            }
-                        }
-                        mLayout->GetPane()->SetPosition(nn::util::Float3{{{x, y, 0.0f}}});
+                if (marker_state == 4 || marker_state == 3) {
+                    if (marker_state == 4) {
+                        if (mItemCancelAnim->mFrame != mItemCancelAnim->GetFrameSize())
+                            mItemCancelAnim->StopAtMax();
+                        if (mInvalidAnim->mFrame != 0.0f)
+                            mInvalidAnim->StopAtMin();
+                        if (mChangeTypeAnim->mFrame != 2.0f)
+                            mChangeTypeAnim->Stop(2.0f);
+                    } else {
+                        if (mItemCancelAnim->mFrame != 0.0f)
+                            mItemCancelAnim->StopAtMin();
+                        if (mInvalidAnim->mFrame != 0.0f)
+                            mInvalidAnim->StopAtMin();
+                        if (mChangeTypeAnim->mFrame != 0.0f)
+                            mChangeTypeAnim->Stop(0.0f);
                     }
-                } else if (marker_state == 3) {
-                    if (mItemCancelAnim->mFrame != 0.0f)
-                        mItemCancelAnim->StopAtMin();
-                    if (mInvalidAnim->mFrame != 0.0f)
-                        mInvalidAnim->StopAtMin();
-                    if (mChangeTypeAnim->mFrame != 2.0f)
-                        mChangeTypeAnim->Stop(2.0f);
 
                     mLayout->GetPane()->Show();
                     if (mLayout->GetPane()->IsVisible()) {
