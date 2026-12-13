@@ -1,5 +1,6 @@
 #pragma once
 
+#include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::act {
@@ -11,14 +12,35 @@ class NPC : public ksys::act::Actor {
     SEAD_RTTI_OVERRIDE(NPC, ksys::act::Actor)
 private:
     // Actor's trailing padding is reused by the derived class, so this region starts at 0x83c.
-    u8 _83c[0x438];  // 0x83c
+    u8 _83c[0x7d];  // 0x83c
+
+public:
+    /// Set while the NPC is at the rain anchor it walked to.
+    u8 _8b9;  // 0x8b9
+
+private:
+    u8 _8ba[0x1b6];  // 0x8ba
+
+public:
+    /// Path of the AI action the NPC is currently running, as cached by the game.
+    sead::SafeString mCurrentActionPath;  // 0xa70
+
+private:
+    u8 _a80[0x1f4];  // 0xa80
 
 public:
     /// The NPC's current terror level.
     s32 mTerrorLevel;  // 0xc74
 
 private:
-    u8 _c78[0x1200 - 0xc78];  // 0xc78
+    u8 _c78[0x372];  // 0xc78
+
+public:
+    /// Bit 4 marks the NPC as awakened.
+    u8 _fea;  // 0xfea
+
+private:
+    u8 _feb[0x215];  // 0xfeb
 };
 KSYS_CHECK_SIZE_NX150(NPC, 0x1200);
 

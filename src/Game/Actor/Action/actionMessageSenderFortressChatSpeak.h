@@ -6,15 +6,23 @@
 
 namespace ksys {
 class MessageTransceiverBase;
-}
+namespace act {
+class BaseProc;
+}  // namespace act
+}  // namespace ksys
 
 namespace uking::action {
 
 /// Sends a message that makes the linked actor speak during a fortress chat.
 class MessageSenderFortressChatSpeak : public act::MessageSender {
 public:
-    explicit MessageSenderFortressChatSpeak(ksys::MessageTransceiverBase* transceiver)
-        : act::MessageSender(transceiver, cMessageType) {}
+    explicit MessageSenderFortressChatSpeak(ksys::MessageTransceiverBase* transceiver,
+                                            ksys::act::BaseProc* actor)
+        : act::MessageSender(transceiver, cMessageType) {
+        mProcLink.mLock.lock();
+        mProcLink.mLink.acquire(actor, false);
+        mProcLink.mLock.unlock();
+    }
     ~MessageSenderFortressChatSpeak() override;
 
     void* getUserData() override { return &mProcLink; }
