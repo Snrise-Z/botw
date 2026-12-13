@@ -52,6 +52,7 @@ target_sources(uking PRIVATE
   actRoot7.h
   actSharpWeaponAddParam.h
   actSineEaseTimer.h
+  actTargetInfo.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
   actWolfLink.cpp
@@ -59,6 +60,7 @@ target_sources(uking PRIVATE
   aiBehaviorFactories.cpp
   IceMakerMgr.cpp
   IceMakerMgr.h
+  MagneComponent.h
   aiActionFactories.cpp
   aiActionFactories.h
   aiAiFactories.cpp
@@ -91,4 +93,5 @@ target_sources(uking PRIVATE
   actWeapon.cpp
   actWeapon.h
   IceMakerMgr_UnknownBase2.h
+  TravelerRoute.h
 )

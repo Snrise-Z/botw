@@ -11,6 +11,8 @@ class Heap;
 namespace aal {
 
 class Arbiter;
+class AssetInfo;
+class IAssetInfoReadable;
 
 /// A sound emitter. Only the members and methods used by decompiled code are modelled.
 class Emitter : public sead::hostio::Node {
@@ -19,6 +21,9 @@ public:
     virtual ~Emitter();
 
     static s32 getRequiredMemSize();
+
+    static bool searchAssetInfo(AssetInfo* info, IAssetInfoReadable* reader,
+                                const sead::SafeStringBase<char>& name, bool flag);
 
     bool initialize(const sead::SafeStringBase<char>& name, sead::Heap* heap);
     void finalize();

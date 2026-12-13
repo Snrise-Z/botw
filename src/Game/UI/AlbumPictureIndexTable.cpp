@@ -4,6 +4,14 @@
 
 namespace uking::ui {
 
+AlbumPictureIndexTable::AlbumPictureIndexTable() {
+    mIsInitialized = false;
+    for (s32 i = 0; i < cNumUsedIndexWords; ++i)
+        mUsedPictureIndices[i] = 0;
+    for (s32 i = 0; i < cNumAlbumSlots; ++i)
+        mPictureIndices[i] = -1;
+}
+
 // NON_MATCHING: codegen only. The bit scan over each 32-bit word is otherwise identical to the
 // original, but clang unrolls the scan loop once instead of twice.
 s32 AlbumPictureIndexTable::findFreePictureIndex() {
@@ -22,6 +30,7 @@ s32 AlbumPictureIndexTable::findFreePictureIndex() {
         }
 
         const s32 index = i * 32 + bit;
+        // The original accepts one more index than setPictureIndex's cMaxPictureIndex bound.
         return static_cast<u32>(index) < 0x1b1u ? index : -1;
     }
     return -1;
@@ -33,9 +42,7 @@ s32 AlbumPictureIndexTable::getPictureIndex(s32 index) {
 
 void AlbumPictureIndexTable::setPictureIndex(s32 slot, s32 index) {
     ksys::gdt::setFlag_AlbumPictureIndex(index, slot, false);
-
-    if (static_cast<u32>(index) <= static_cast<u32>(cMaxPictureIndex))
-        mUsedPictureIndices[index >> 5] |= 1u << (index & 0x1f);
+    markUsed(index);
 }
 
 // NON_MATCHING: codegen only. The original orders the duplicate-value checks and the table scan
