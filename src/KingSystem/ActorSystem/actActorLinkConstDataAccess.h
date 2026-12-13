@@ -27,16 +27,7 @@ class Shop;
 namespace ksys::act {
 
 class Actor;
-
-/// Describes the transform and grab properties used when checking an attention client.
-struct AttCheckArg {
-    /* 0x00 */ sead::Matrix34f mtx;
-    /* 0x30 */ f32 radius;
-    /* 0x34 */ bool canGrabHeavy;
-    /* 0x35 */ bool isGrab;
-    /* 0x36 */ bool isForced;
-};
-KSYS_CHECK_SIZE_NX150(AttCheckArg, 0x38);
+struct AttCheckArg;
 
 /// Provides read-only access to actor data for safe, multi-threaded access.
 class ActorLinkConstDataAccess : public BaseProcAccessor {

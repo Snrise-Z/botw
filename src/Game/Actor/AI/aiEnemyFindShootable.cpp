@@ -1,6 +1,7 @@
 #include "Game/Actor/AI/aiEnemyFindShootable.h"
 
 #include "Game/Actor/AI/aiUtil.h"
+#include "KingSystem/ActorSystem/Attention/actAttCheckArg.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
