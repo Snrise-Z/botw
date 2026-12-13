@@ -164,14 +164,15 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
                     if (accepted && ((mFlags & 1) == 0 || mtx_col2.dot(-normal) <= 0.0f)) {
                         const auto layer = point->body_b->getContactLayer();
                         u32 material = point->material_mask_b.getRawData();
+                        // MaterialMaskData custom flag at bit 27 (water).
                         if ((material >> 27) & 1) {
                             mFlags |= 0x2000000;
                             mTouchingWater = true;
                             material = point->material_mask_b.getRawData();
                         }
-                        if ((material & 0x7c00) == 0x1800)
+                        if ((material & 0x7c00) == 0x1800)  // FloorCode::NarrowPlace
                             mFlags |= 0x4000000;
-                        if ((material & 0xf8000) == 0x48000)
+                        if ((material & 0xf8000) == 0x48000)  // WallCode::IceMakerBlock
                             mFlags |= 0x8000000;
 
                         auto& contact = sWallContacts[contact_index];
@@ -179,6 +180,7 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
                         contact.position = point_pos;
                         contact.normal = -normal;
                         contact.body = point->body_b;
+                        // WallCode::NoSlipRain
                         if ((point->material_mask_b.getRawData() & 0xf8000) == 0x38000)
                             mFlags |= 0x100000;
 
@@ -240,8 +242,10 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
     }
 
     // Average the contacts that were found and remember the body we are climbing on.
-    sead::Vector3f sum_normal[3] = {};
-    sead::Vector3f sum_position[3] = {};
+    sead::Vector3f sum_normal[3] = {sead::Vector3f::zero, sead::Vector3f::zero,
+                                    sead::Vector3f::zero};
+    sead::Vector3f sum_position[3] = {sead::Vector3f::zero, sead::Vector3f::zero,
+                                      sead::Vector3f::zero};
     ksys::phys::RigidBody* climb_body = nullptr;
     bool has_contacts = false;
 
@@ -308,7 +312,7 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
                     climb_body->getLinearVelocity(&velocity);
                     const f32 speed = velocity.dot(mtx_col2);
                     const f32 factor = ksys::phys::System::instance()->get64();
-                    mClimbPoint += mtx_col2 * (factor * speed * 0.8f);
+                    mClimbPoint += mtx_col2 * speed * factor * 0.8f;
                 }
             }
         }
