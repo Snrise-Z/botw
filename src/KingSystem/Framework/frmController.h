@@ -5,6 +5,8 @@
 #include <container/seadOffsetList.h>
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
+#include <math/seadVector.h>
+#include <prim/seadRuntimeTypeInfo.h>
 #include <thread/seadCriticalSection.h>
 
 #include "KingSystem/Framework/frmSeadController.h"
@@ -21,6 +23,9 @@ class RumbleThread;
 
 class Controller : public sead::hostio::Node {
     SEAD_SINGLETON_DISPOSER(Controller)
+
+private:
+    class Input;
 
 public:
     struct InitArg {
@@ -41,7 +46,13 @@ public:
     u32 getState() const;
 
     /// Enables or disables the input flag identified by \a value.
-    void __auto0(s64 value, bool enabled);
+    void setInputFlag(s64 value, bool enabled);
+
+    /// Returns whether the input flag identified by \a value is set.
+    bool isInputFlagSet(s64 value) const;
+
+    /// Returns the input tracker that belongs to this controller.
+    Input& getInput();
 
     void addSeadController(SeadController* controller);
     void removeSeadController(SeadController* controller);
@@ -49,6 +60,8 @@ public:
 private:
     // Tracks the state of the controllers that are connected to the game.
     class Input {
+        SEAD_RTTI_BASE(Input)
+
     public:
         Input();
         virtual ~Input();
@@ -59,16 +72,18 @@ private:
         void calc(bool& flag);
 
     private:
-        u8 _8;                // 0x08
-        u8 _9[3];             // 0x09
-        u32 mFlags;           // 0x0c
-        u32 mHold;            // 0x10
-        u32 mPointerFlags;    // 0x14
-        u32 _18;              // 0x18
-        u32 mState;           // 0x1c
-        u32 _20;              // 0x20
-        u32 _24;              // 0x24
-        u8 _28[0x58 - 0x28];  // 0x28
+        u8 _8;                       // 0x08
+        u8 _9[3];                    // 0x09
+        u32 mFlags;                  // 0x0c
+        u32 mHold;                   // 0x10
+        f32 mLeftAnalogTrigger;      // 0x14
+        f32 mRightAnalogTrigger;     // 0x18
+        u32 mState;                  // 0x1c
+        u32 _20;                     // 0x20
+        u32 _24;                     // 0x24
+        sead::Vector2f mLeftStick;   // 0x28
+        sead::Vector2f mRightStick;  // 0x30
+        sead::Vector2f _38[4];       // 0x38
     };
 
     // Holds the input flags toggled through setInputFlag().
@@ -77,7 +92,8 @@ private:
         InputFlags();
         virtual ~InputFlags();
 
-        void setFlag(u32 bit, bool enabled);
+        void setFlag(u64 bit, bool enabled);
+        bool isFlagSet(u64 bit) const;
         void update();
 
     private:

@@ -7,6 +7,7 @@
 #include <mc/seadCoreInfo.h>
 #include <nn/hid.h>
 #include <nn/os.h>
+#include <prim/seadScopedLock.h>
 
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/Framework/frmControllerRumbleAddon.h"
@@ -139,5 +140,29 @@ void Controller::calc() {
 
     _30 = 1;
 }
+
+void Controller::setInputFlag(s64 value, bool enabled) {
+    mInputFlags.setFlag(static_cast<u32>(value), enabled);
+}
+
+Controller::Input& Controller::getInput() {
+    return mInput;
+}
+
+bool Controller::isInputFlagSet(s64 value) const {
+    return mInputFlags.isFlagSet(static_cast<u32>(value));
+}
+
+void Controller::addSeadController(SeadController* controller) {
+    sead::ScopedLock<sead::CriticalSection> lock(&mCS);
+    mSeadControllers.pushBack(controller);
+}
+
+void Controller::removeSeadController(SeadController* controller) {
+    sead::ScopedLock<sead::CriticalSection> lock(&mCS);
+    mSeadControllers.erase(controller);
+}
+
+Controller::Listener::~Listener() {}
 
 }  // namespace ksys::frm

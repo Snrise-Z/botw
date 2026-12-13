@@ -17,6 +17,8 @@ target_sources(uking PRIVATE
   frmCharacterControllerJob.h
   frmController.cpp
   frmController.h
+  frmControllerInput.cpp
+  frmControllerInputFlags.cpp
   frmControllerRumbleAddon.cpp
   frmControllerRumbleAddon.h
   frmControllerSingletonDisposer.cpp
