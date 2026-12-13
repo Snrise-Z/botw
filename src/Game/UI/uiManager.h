@@ -30,15 +30,16 @@ public:
     // The singleton disposer buffer is the first member, so fields start at 0x28.
     u8 _28[0x64c24 - 0x28];
 
-    /// Which menu (if any) is currently open: 0 means none, the values used by already
-    /// decompiled code are 1 (pouch), 2, 3 and 4 (camera).
+    /// Which UI menu mode is active: 0 means none, while already decompiled code treats 1..4 as
+    /// a UI menu being open.
     u32 mMenuType;  // 0x64c24
     u32 _64c28;     // 0x64c28
 
     /// State of the menu open/close transition. 0 is closed, 1 means a menu open was requested.
     u32 mMenuState;  // 0x64c2c
 
-    /// Bit flags. Only the bits used by already decompiled code are named so far.
+    /// Bit flags. Only the bits used by already decompiled code are named so far; 0x18 hides the
+    /// main screen gauges.
     u16 mStateFlags;  // 0x64c30
 
     u8 mMapAppStateFlags;  // 0x64c32

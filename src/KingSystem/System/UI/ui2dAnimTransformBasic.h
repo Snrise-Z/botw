@@ -2,8 +2,8 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadListImpl.h>
+#include <nn/font/font_Util.h>
 #include <nn/ui2d/ui2d_Pane.h>
-#include <prim/seadRuntimeTypeInfo.h>
 
 // Declaration for the (not yet decompiled) nn::ui2d animation base class that eui::Animator
 // derives from. Only the members and virtual functions that the decompiled code needs are
@@ -21,13 +21,21 @@ class ResourceAccessor;
 /// Base class of eui::Animator.
 class AnimTransformBasic {
 public:
-    virtual const sead::RuntimeTypeInfo::Interface* GetRuntimeTypeInfo() const;  // 0x00
-    virtual ~AnimTransformBasic();                                               // 0x08/0x10
-    virtual void UpdateFrame(f32);                                               // 0x18
-    virtual void SetEnabled(bool);                                               // 0x20
-    virtual void Animate();                                                      // 0x28
-    virtual void AnimatePane(Pane*);                                             // 0x30
-    virtual void AnimateMaterial(Material*);                                     // 0x38
+    AnimTransformBasic();
+
+    virtual const nn::font::detail::RuntimeTypeInfo* GetRuntimeTypeInfo() const;  // 0x00
+
+    static const nn::font::detail::RuntimeTypeInfo* GetRuntimeTypeInfoStatic() {
+        static const nn::font::detail::RuntimeTypeInfo s_TypeInfo(getBaseTypeInfoStatic_());
+        return &s_TypeInfo;
+    }
+
+    virtual ~AnimTransformBasic();            // 0x08/0x10
+    virtual void UpdateFrame(f32);            // 0x18
+    virtual void SetEnabled(bool);            // 0x20
+    virtual void Animate();                   // 0x28
+    virtual void AnimatePane(Pane*);          // 0x30
+    virtual void AnimateMaterial(Material*);  // 0x38
     virtual void SetResource(nn::gfx::Device*, ResourceAccessor*,
                              const ResAnimationBlock*);  // 0x40
     virtual void SetResource(nn::gfx::Device*, ResourceAccessor*, const ResAnimationBlock*,
@@ -47,10 +55,17 @@ public:
     sead::ListNode mListNode;  // 0x08
     void* _18 = nullptr;       // 0x18
     f32 mFrame = 0;            // 0x20
-    bool _24 = true;           // 0x24
+    bool mEnabled = true;      // 0x24
     u64 _28 = 0;               // 0x28
     u64 _30 = 0;               // 0x30
     u64 _38 = 0;               // 0x38
+
+private:
+    /// The original class derives from a ui2d base whose type info is the root of the chain.
+    static const nn::font::detail::RuntimeTypeInfo* getBaseTypeInfoStatic_() {
+        static const nn::font::detail::RuntimeTypeInfo s_BaseTypeInfo(nullptr);
+        return &s_BaseTypeInfo;
+    }
 };
 
 }  // namespace nn::ui2d
