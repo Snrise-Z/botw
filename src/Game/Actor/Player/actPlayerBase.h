@@ -6,6 +6,10 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actPlayerLink.h"
 
+namespace sead {
+class Controller;
+}
+
 namespace ksys::act {
 class ActorLinkConstDataAccess;
 class BaseProc;
@@ -68,6 +72,7 @@ public:
     static bool x_42(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isOnLadderMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isInAirMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isSuperJumping(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isParagliderOut(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isSquattingStillMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isWaterDivingJumpActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
@@ -203,7 +208,7 @@ public:
     virtual void getRagdollPhysics();                    // 0x838
     virtual void getRagdollPhysicsConst();               // 0x840
     virtual sead::Vector3f& m265();                      // 0x848
-    virtual void switchEquipmentForEvent();              // 0x850
+    virtual void switchEquipmentForEvent(const sead::SafeString& slot, int frames);  // 0x850
     virtual void equipWeapon();                          // 0x858
     virtual bool isWeaponEquipped();                     // 0x860
     virtual bool isShieldEquipped();                     // 0x868
@@ -309,7 +314,12 @@ public:
     u64 mPendingWeaponChangeValueShield __attribute__((packed));  // 0x112c
     u64 mPendingWeaponChangeValueBow __attribute__((packed));     // 0x1134
 
-    u8 _113c[0x72c];  // 0x113c
+    u8 _113c[0x17d0 - 0x113c];  // 0x113c
+
+    /// The controller the player is currently using.
+    sead::Controller* mController;  // 0x17d0
+
+    u8 _17d8[0x1868 - 0x17d8];  // 0x17d8
 
     s32 mMaxLife;     // 0x1868
     f32 mMaxStamina;  // 0x186c

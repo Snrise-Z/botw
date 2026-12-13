@@ -49,7 +49,6 @@ public:
     void init();
     void calc();
 
-private:
     struct SaveSlotInfo {
         s32 mPictureIndices[0x30];           // 0x000
         sead::FixedSafeString<256> mStr0c0;  // 0x0c0
@@ -67,6 +66,9 @@ private:
     };
     KSYS_CHECK_SIZE_NX150(SaveSlotInfo, 0x308);
 
+    SaveSlotInfo* getSaveSlotInfo(s32 slot);
+
+private:
     void updateSaveSlotInfoOnSave(ksys::gdt::Manager::ResetEvent* event);
     void callback(ksys::gdt::Manager::ResetEvent* event);
     void finishLoadCb(ksys::gdt::Manager::ResetEvent* event);
