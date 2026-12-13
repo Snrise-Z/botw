@@ -2029,6 +2029,7 @@ target_sources(uking PRIVATE
   aiStalEnemyRoot.h
   aiStalEnemySleep.cpp
   aiStalEnemySleep.h
+  aiStalEnemyUnit.h
   aiStalGiantEnemyReaction.cpp
   aiStalGiantEnemyReaction.h
   aiStalGiantEnemyRoot.cpp
@@ -2447,6 +2448,8 @@ target_sources(uking PRIVATE
   behaviorAssassinBossBgmControl.h
   behaviorAwarenessScale.h
   behaviorBattleTensionUp.h
+  behaviorBeastGanonLastBlowOffMes.cpp
+  behaviorBeastGanonLastBlowOffMes.h
   behaviorBossBgm.h
   behaviorBossBgmDamaged.h
   behaviorCameraTalkFlag.h
@@ -2470,6 +2473,8 @@ target_sources(uking PRIVATE
   behaviorFootstepSilencer.h
   behaviorForceConfront.h
   behaviorForceSealSilentKill.h
+  behaviorGiantDownReaction.cpp
+  behaviorGiantDownReaction.h
   behaviorGuardFrontBarrier.cpp
   behaviorGuardFrontBarrier.h
   behaviorGuardFrontBarrierBase.h
@@ -2536,6 +2541,9 @@ target_sources(uking PRIVATE
   behaviorSetThroughCloseWeapon.h
   behaviorSetTransBoneForAnimeDriven.h
   behaviorSetWindForceScale.h
+  behaviorSimpleAtvUnitOpenDlgBase.h
+  behaviorSimpleAtvUnitOpenDlgRnd3.h
+  behaviorSimpleAtvUnitOpenSimpleDialog.h
   behaviorSwarmPatternCross.h
   behaviorSwarmPatternDisc.h
   behaviorSwarmPatternDoubleRing.h

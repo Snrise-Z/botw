@@ -33,6 +33,8 @@ public:
     virtual void onCloseStart();
     virtual void onCloseEnd();
 
+    LayoutEx* getLayout() const { return mLayout; }
+
 protected:
     void* _8;           // 0x08
     void* _10;          // 0x10
