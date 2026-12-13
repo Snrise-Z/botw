@@ -1,6 +1,12 @@
 #include "KingSystem/Resource/Actor/resResourceASResource.h"
 #include <limits>
 #include <prim/seadSafeString.h>
+#include "KingSystem/ActorSystem/AS/asBoolSelector.h"
+#include "KingSystem/ActorSystem/AS/asClearMatAnmAsset.h"
+#include "KingSystem/ActorSystem/AS/asComboSelector.h"
+#include "KingSystem/ActorSystem/AS/asDungeonClearSelector.h"
+#include "KingSystem/ActorSystem/AS/asEventFlagSelector.h"
+#include "KingSystem/ActorSystem/AS/asFloatSelector.h"
 #include "KingSystem/ActorSystem/AS/asIntSelector.h"
 #include "KingSystem/Resource/Actor/resResourceAS.h"
 
@@ -380,6 +386,32 @@ namespace ksys::as {
 // only translation unit that references them (through ASElementFactory::make).
 IntSelector* IntSelector::make(const InitArg& arg, s32 value, res::ASResource* resource) {
     return new (arg.heap) IntSelector(arg, value, resource);
+}
+
+BoolSelector* BoolSelector::make(const InitArg& arg, s32 value, res::ASResource* resource) {
+    return new (arg.heap) BoolSelector(arg, value, resource);
+}
+
+ClearMatAnmAsset* ClearMatAnmAsset::make(const InitArg& arg, s32 value, res::ASResource* resource) {
+    return new (arg.heap) ClearMatAnmAsset(arg, value, resource);
+}
+
+ComboSelector* ComboSelector::make(const InitArg& arg, s32 value, res::ASResource* resource) {
+    return new (arg.heap) ComboSelector(arg, value, resource);
+}
+
+DungeonClearSelector* DungeonClearSelector::make(const InitArg& arg, s32 value,
+                                                 res::ASResource* resource) {
+    return new (arg.heap) DungeonClearSelector(arg, value, resource);
+}
+
+EventFlagSelector* EventFlagSelector::make(const InitArg& arg, s32 value,
+                                           res::ASResource* resource) {
+    return new (arg.heap) EventFlagSelector(arg, value, resource);
+}
+
+FloatSelector* FloatSelector::make(const InitArg& arg, s32 value, res::ASResource* resource) {
+    return new (arg.heap) FloatSelector(arg, value, resource);
 }
 
 }  // namespace ksys::as

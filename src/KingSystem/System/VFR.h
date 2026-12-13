@@ -58,6 +58,8 @@ public:
 
     void updateInterval(u32 new_interval);
 
+    u32 getFrameRate() const { return mFrameRate; }
+
     void useBufferB();
     void useBufferA();
 

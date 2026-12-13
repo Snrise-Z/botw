@@ -15,6 +15,9 @@ public:
     ScreenFadeDemo();
     ~ScreenFadeDemo() override;
 
+    /// Returns whether the colour animation has reached its last frame.
+    s32 isColorAnimatorFinished() const;
+
 private:
     eui::Animator* mColorAnimator = nullptr;  // 0x300
     eui::AnimatorSet mInAnimatorSet;          // 0x308
