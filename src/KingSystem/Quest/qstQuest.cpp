@@ -3,7 +3,9 @@
 #include <utility/aglParameter.h>
 #include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/Quest/qstActorData.h"
+#include "KingSystem/Quest/qstManager.h"
 #include "KingSystem/Quest/qstStep.h"
+#include "KingSystem/System/UI/euiMessageSet.h"
 
 namespace ksys::qst {
 
@@ -241,6 +243,224 @@ const char* Quest::x_11() {
         return &sead::SafeString::cNullChar;
 
     return mSteps[_140 + 1]->name;
+}
+
+bool Quest::x_4() {
+    return x_5(-1, true, false, false);
+}
+
+// NON_MATCHING: same logic; the string concatenations, the vtable assignments for the
+// temporaries and the message lookup are scheduled and laid out differently.
+bool Quest::x_10(sead::BufferedSafeString* out) {
+    sead::FixedSafeString<128> file_name;
+    file_name = "QuestMsg/QL_";
+    file_name.append(mName);
+
+    sead::FixedSafeString<128> key;
+    key = "QL_";
+    key.append(mName);
+    key.append("_Name");
+
+    eui::MessageString msg;
+    eui::MessageSet* set = eui::MessageMgr::instance()->getMessageSet(file_name);
+    if (set != nullptr) {
+        msg = set->tryFindMessage(key.cstr());
+        if (msg.mString != nullptr) {
+            if (eui::getMessage(out, msg) > 0)
+                return true;
+            out->copy(mName);
+            return false;
+        }
+    }
+
+    out->copy("---");
+    return false;
+}
+
+// NON_MATCHING: same logic; the compiler orders the initial flag checks and the string search
+// slightly differently and keeps the string comparison temporaries in a different stack frame.
+void Quest::x_0() {
+    if (_31 == 0 && (mAocVersionFlags & 1) == 0) {
+        if (static_cast<u32>(_c - 1) > 1)
+            return;
+        x_2();
+        return;
+    }
+
+    if (_c == 1 || _c == 2) {
+        for (s32 i = 0; i < mSteps.size(); ++i) {
+            if (_e8 == mSteps[i]->name) {
+                if (i >= 0)
+                    x_5(i, mHasTerminalStep == 0, _e0 != 0, mForceRunTelop != 0);
+                break;
+            }
+        }
+    }
+
+    _e8.clear();
+    mAocVersionFlags &= ~1u;
+    _31 = 0;
+    _e0 = 1;
+}
+
+// NON_MATCHING: same logic; the forward/backward scan loops and the step-state selection are
+// scheduled and laid out differently and several locals are allocated differently.
+bool Quest::x_5(s32 idx, bool check_events, bool allow_forward, bool force_run_telop) {
+    const s32 current = _140;
+    if (current == idx)
+        return true;
+
+    const bool aoc_flag = (mAocVersionFlags & 1) != 0;
+
+    s32 result;
+    if (current < idx) {
+        if (!allow_forward)
+            return false;
+
+        if (check_events) {
+            s32 i = 0;
+            for (;;) {
+                if (current + i >= 0) {
+                    bool next_start_event = false;
+                    if (current + i + 1 < mSteps.size())
+                        next_start_event = mSteps[current + i + 1]->has_step_start_event;
+
+                    if (!mSteps[current + i]->sub_7100FDB47C(true, mName, aoc_flag,
+                                                             next_start_event))
+                        break;
+
+                    mSteps[current + i]->sub_7100FDB230(mName);
+                }
+
+                if (current + i + 1 >= idx)
+                    break;
+                ++i;
+            }
+            result = current + i + 1;
+        } else {
+            s32 i = current;
+            for (;;) {
+                if (i >= 0)
+                    mSteps[i]->sub_7100FDB230(mName);
+                ++i;
+                if (i == idx)
+                    break;
+            }
+            result = idx;
+        }
+    } else {
+        s32 i = current;
+        for (;;) {
+            result = i;
+            if (i >= 0) {
+                if (!mSteps[i]->sub_7100FDB324(mName, check_events, aoc_flag))
+                    break;
+            }
+            if (i <= idx)
+                break;
+            --i;
+        }
+
+        if (idx > 1 && check_events && mSteps[idx]->has_step_start_event)
+            mSteps[idx - 1]->sub_7100FDB47C(true, mName, aoc_flag, true);
+    }
+
+    if (result < 0) {
+        _8 = _c;
+        _c = 3;
+        _10 = 0;
+        _144 = 0;
+        _140 = -1;
+        return true;
+    }
+
+    if (result == 0)
+        _144 = 0;
+
+    s32 state = 5;
+    if (current < result && current >= 0 && mNotPostNote) {
+        if (mSteps[current]->update_step) {
+            if (_dd != 0 || mHasTerminalStep != 0) {
+                state = 5;
+            } else {
+                if (result == mSteps.size() - 1)
+                    state = (_144 == 0) ? 4 : 3;
+                else
+                    state = (_144 != 0) ? 2 : 1;
+            }
+            _144 = 1;
+        } else {
+            state = 5;
+        }
+    }
+
+    mSteps[result]->sub_7100FDACDC(mName, state, (mAocVersionFlags & 6) != 0);
+
+    if (force_run_telop)
+        mSteps[result]->_3e = 1;
+
+    if (_dd == 0 && mHasTerminalStep == 0)
+        Manager::instance()->_5a = 1;
+
+    _8 = _c;
+    _c = (result == mSteps.size() - 1) ? 2 : 1;
+    _150 = mSteps[result]->indicator_info;
+    _140 = result >= 0 ? result : -1;
+    _10 = 0;
+
+    return true;
+}
+
+void Quest::formatMessageFileName(sead::BufferedSafeString* out) const {
+    out->format("%sQL_%s", "QuestMsg/", mName.cstr());
+}
+void Quest::formatQLNameKey(sead::BufferedSafeString* out) const {
+    out->format("QL_%s_Name", mName.cstr());
+}
+
+// NON_MATCHING: the initialization of the local flag is scheduled into the function prologue
+// instead of at the merge point; every other instruction is identical.
+bool Quest::flagStuff() const {
+    bool cancelled = false;
+    bool flag = false;
+
+    if (gdt::Manager::instance() != nullptr && mCancelled != gdt::InvalidHandle) {
+        gdt::Manager::instance()->getBool(mCancelled, &cancelled, true);
+        if (cancelled)
+            return false;
+    }
+
+    gdt::Manager* gdm = gdt::Manager::instance();
+    if (gdm == nullptr)
+        return false;
+
+    if (mDependencyFlag != gdt::InvalidHandle) {
+        switch (mQuestDependencyFlagType) {
+        case 0:
+            gdm->getBool(mDependencyFlag, &flag, true);
+            break;
+        case 1: {
+            f32 value = 0.0f;
+            if (gdm->getF32(mDependencyFlag, &value, true))
+                flag = value > 0.0f;
+            break;
+        }
+        case 2: {
+            s32 value = 0;
+            if (gdm->getS32(mDependencyFlag, &value, true))
+                flag = value > 0;
+            break;
+        }
+        }
+    }
+
+    if (flag)
+        return true;
+
+    if (mReady != gdt::InvalidHandle)
+        gdm->getBool(mReady, &flag, true);
+
+    return flag;
 }
 
 }  // namespace ksys::qst
