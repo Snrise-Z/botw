@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <heap/seadDisposer.h>
+#include <prim/seadSafeString.h>
 #include "KingSystem/Sound/sndEnvSePointMgr.h"
 #include "KingSystem/Utils/Types.h"
 #include "xlink2/xlink2HandleSLink.h"
@@ -67,7 +68,7 @@ public:
     ResourceManager* getResourceManager() const { return mResourceManager; }
 
     // 0x28
-    u8 _28[0x8];
+    xlink2::UserInstanceSLink* mSLinkUserInstance{};
     // 0x30
     BgmMgr* mBgmMgr{};
     // 0x38
@@ -129,3 +130,9 @@ s64 getEnvTypeForXlink();
 bool isPlayingBattleBgm();
 
 }  // namespace ksys::snd
+
+namespace ksys::ui {
+/// Emits the UI sound `name` and stores the resulting event in `out`.
+/// 0x710105df2c
+void playSound(const sead::SafeString& name, xlink2::HandleSLink* out);
+}  // namespace ksys::ui

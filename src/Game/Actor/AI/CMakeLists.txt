@@ -1316,6 +1316,20 @@ target_sources(uking PRIVATE
   aiMessageReceiverBroadCast.h
   aiMessageReceiverCallCancelMaybe.h
   aiMessageReceiverDetonateBomb.h
+  aiMessageReceiverDropOre.cpp
+  aiMessageReceiverDropOre.h
+  aiMessageReceiverEnableWeakPoint.cpp
+  aiMessageReceiverEnableWeakPoint.h
+  aiMessageReceiverFortressChatCall.cpp
+  aiMessageReceiverFortressChatCall.h
+  aiMessageReceiverFortressChatEnd.cpp
+  aiMessageReceiverFortressChatEnd.h
+  aiMessageReceiverFortressChatSpeak.cpp
+  aiMessageReceiverFortressChatSpeak.h
+  aiMessageReceiverFortressChatTurn.cpp
+  aiMessageReceiverFortressChatTurn.h
+  aiMessageReceiverFortressChatViewTarget.cpp
+  aiMessageReceiverFortressChatViewTarget.h
   aiMessageReceiverHorseRideMoveToFail.h
   aiMessageReceiverHorseRideMoveToFinish.h
   aiMessageReceiverHorseRideTurnFail.h
@@ -1338,6 +1352,7 @@ target_sources(uking PRIVATE
   aiMessageSender8000000.cpp
   aiMessageSender8000000.h
   aiMessageSenderFortressChatEnd.h
+  aiMessageSenderPreyDead.h
   aiMessageSenderPullOutTreeRequest.h
   aiMetalObjectBuried.cpp
   aiMetalObjectBuried.h
@@ -2556,6 +2571,7 @@ target_sources(uking PRIVATE
   behaviorGuardToTargetBarrier.h
   behaviorHideLifeGage.h
   behaviorHitIceBlockBreak.h
+  behaviorHorseAttackBehavior.cpp
   behaviorHorseAttackBehavior.h
   behaviorHorseNoise.h
   behaviorHorseSetCollarBehavior.h

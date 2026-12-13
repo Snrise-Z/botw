@@ -235,6 +235,10 @@ void* DualFrameHeap::tryAlloc(size_t size, s32 alignment) {
     return ptr;
 }
 
+DualFrameHeap::~DualFrameHeap() {
+    dispose_(nullptr, nullptr);
+}
+
 void DualFrameHeap::free(void* ptr) {
     if (sead::FrameHeap::isInclude(ptr)) {
         sead::FrameHeap::free(ptr);
@@ -243,6 +247,19 @@ void DualFrameHeap::free(void* ptr) {
 
     if (mHeap2 && mHeap2->isInclude(ptr))
         mHeap2->free(ptr);
+}
+
+// NON_MATCHING: codegen only: the two operands of the pointer-plus-offset addition for the tail
+// pointer are exchanged. The same sum is computed.
+void DualFrameHeap::freeAll() {
+    const sead::ConditionalScopedLock<sead::CriticalSection> lock(&mCS, isLockEnabled());
+
+    sead::Heap::dispose_(nullptr, nullptr);
+
+    const bool forward = mDirection == sead::Heap::cHeapDirection_Forward;
+    mState.mHeadPtr =
+        forward ? static_cast<u8*>(mStart) + sizeof(DualFrameHeap) : static_cast<u8*>(mStart);
+    mState.mTailPtr = static_cast<u8*>(mStart) + (forward ? mSize : mSize - sizeof(DualFrameHeap));
 }
 
 // NON_MATCHING: codegen only: the vtable load for the virtual getSize() call is scheduled after

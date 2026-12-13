@@ -12,6 +12,10 @@ class ActorLinkConstDataAccess;
 class BaseProcLink;
 }  // namespace ksys::act
 
+namespace uking::ai {
+class MessageSenderPreyDead;
+}  // namespace uking::ai
+
 namespace ksys::phys {
 class NavMeshCharacter;
 class SystemGroupHandler;
@@ -169,6 +173,17 @@ void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
 /// `sead::Vector3f::ones` if the accessor does not hold an actor.
 sead::Vector3f& getField418(ksys::act::ActorLinkConstDataAccess* accessor);
 
+struct TargetInfo;
+
+/// Stores @a link (and optionally the position/rotation) as @a target's current target info.
+void setTargetInfoMaybe(TargetInfo* target, ksys::act::BaseProcLink* link,
+                        const sead::Vector3f* position, const sead::Vector3f* rotation);
+
+/// Sends the prey-dead message to all prey in range of @a actor.
+void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
+                            uking::ai::MessageSenderPreyDead* sender, const sead::Vector3f* pos,
+                            s32 type);
+
 /// Damps the linear velocity of @a cc by @a ratio.
 void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, f32 ratio);
 
@@ -195,6 +210,16 @@ getSystemGroupHandlerFromProcLink(ksys::act::BaseProcLink* link, ksys::phys::Con
 /// there is no such parts actor or it has no drop table entry.
 /// The body (0x710073cdfc) has not been decompiled yet; only its signature is known.
 s32 getPartsActorDropTableIndex(ksys::act::Actor* actor, ksys::act::BaseProcLink& link);
+
+/// Selects the actor name and the weapon to equip for a Yiga assassin.
+/// @param name written with the actor name to create.
+/// @param weapon written with the weapon to equip (may be empty).
+/// @param is_junior whether the Junior assassin variant should be forced.
+/// @param npc_name the name of the NPC the assassin replaces, used to pick a name variant.
+/// @return whether a weapon was selected.
+/// The body (0x710073d7fc) has not been decompiled yet; only its signature is known.
+bool selectYigaAssassinNameAndWeapon(sead::SafeString* name, sead::SafeString* weapon,
+                                     bool is_junior, const char* npc_name);
 
 }  // namespace uking::act
 
