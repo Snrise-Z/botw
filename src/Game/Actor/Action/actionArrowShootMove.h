@@ -1,6 +1,11 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+
+namespace ksys::act {
+class ActorLinkConstDataAccess;
+}  // namespace ksys::act
 
 namespace uking::action {
 
@@ -8,7 +13,7 @@ class ArrowShootMove : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(ArrowShootMove, ksys::act::ai::Action)
 public:
     explicit ArrowShootMove(const InitArg& arg);
-    ~ArrowShootMove() override;
+    ~ArrowShootMove() override = default;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
@@ -16,6 +21,22 @@ public:
 
 protected:
     void calc_() override;
+
+    virtual f32 getStickOffset();
+    virtual void updateMove();
+    /// Checks whether the arrow hit something. On a hit, @a hit_pos, @a is_hit, @a hit_ground and
+    /// @a out_velocity are filled in.
+    virtual bool checkHit(sead::Vector3f* hit_pos, bool* is_hit, bool* hit_ground,
+                          sead::Vector3f* out_velocity);
+    virtual bool isSpecialHitActor(ksys::act::ActorLinkConstDataAccess* accessor);
+    virtual void onHitSpecialActor(ksys::act::ActorLinkConstDataAccess* accessor,
+                                   ksys::act::ActorLinkConstDataAccess* other);
+    virtual void updateVelocity();
+    virtual void alignRotationToVelocity();
+    virtual void calcAimDir(sead::Vector3f* out);
+    virtual bool shouldStartFall();
+    virtual f32 getRayCastExtraDist();
+    virtual void onStick();
 
     // dynamic_param at offset 0x20
     bool* mIsShootByPlayer_d{};
@@ -49,6 +70,20 @@ protected:
     int* mAtMinDamage_d{};
     // static_param at offset 0x98
     const float* mFallSpeedRatioByRange_s{};
+
+    // Fields below are only used by the parts of this class that have not been decompiled yet.
+    // 0xa0
+    u8 _a0[0x14];
+    // 0xb4
+    u8 _b4[0x30];
+    // 0xe4: the direction the arrow is aiming in
+    sead::Vector3f mAimDir;
+    // 0xf0
+    u8 _f0[0x2c];
+    // 0x11c: the arrow's position when the shot was fired
+    sead::Vector3f mShootPos;
+    // 0x128
+    u8 _128[0x28];
 };
 
 }  // namespace uking::action

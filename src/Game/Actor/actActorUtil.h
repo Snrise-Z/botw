@@ -152,6 +152,16 @@ void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
 /// `sead::Vector3f::ones` if the accessor does not hold an actor.
 sead::Vector3f& getField418(ksys::act::ActorLinkConstDataAccess* accessor);
 
+/// Returns the "Atk" physics body group name.
+/// The body (0x71007a24bc) has not been decompiled yet; only its signature is known.
+const sead::SafeString& getStr_Atk();
+
+/// @return the physics system group handler of the actor referenced by @a link for the given
+/// layer type, or null if the proc does not hold an actor.
+/// The body (0x7100738c18) has not been decompiled yet; only its signature is known.
+ksys::phys::SystemGroupHandler*
+getSystemGroupHandlerFromProcLink(ksys::act::BaseProcLink* link, ksys::phys::ContactLayerType type);
+
 }  // namespace uking::act
 
 namespace ksys::act {
