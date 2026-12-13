@@ -23,6 +23,9 @@ public:
     bool loadBars(const sead::SafeString& name, ResourceList* list, sead::Heap* heap, bool arg4,
                   bool arg5, res::Handle* pack);
 
+    /// Releases a resource list that was loaded with `loadBars`.
+    void releaseResource(ResourceList* list);
+
 private:
     u8 _00[0x828];
 

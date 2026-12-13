@@ -26,6 +26,8 @@ class TipsMgr {
     SEAD_SINGLETON_DISPOSER(TipsMgr)
 
 public:
+    void init(sead::Heap* heap);
+
     void loadResourcesAndSpawnActor();
 
 private:
