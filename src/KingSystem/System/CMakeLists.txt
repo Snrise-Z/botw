@@ -21,15 +21,19 @@ target_sources(uking PRIVATE
     UI/euiAnimator.h
     UI/euiAnimButton.h
     UI/euiButtonBase.h
+    UI/euiConstantBuffer.h
     UI/euiControlBase.h
     UI/euiDrawInfoEx.h
+    UI/euiFontMgr.h
     UI/euiLayoutEx.h
     UI/euiMessageMgr.cpp
     UI/euiMessageMgr.h
     UI/euiMessageSet.h
     UI/euiMessageString.h
     UI/euiMultiArcResourceAccessor.h
+    UI/euiNwAllocator.h
     UI/euiPartsEx.h
+    UI/euiScreenMgr.cpp
     UI/euiSharcArchive.h
     UI/euiTagProcessor.h
     UI/euiUIController.h
