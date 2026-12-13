@@ -27,6 +27,7 @@ target_sources(uking PRIVATE
   actMessageSenderBombRegisterMaybe.h
   actMessageSenderDetonateSwallowedBomb.h
   actMessageSenderEnemyNotice.h
+  actNpcShopData.cpp
   actObserverContactLayer.h
   actSineEaseTimer.h
   actWildHorseMgr.cpp
