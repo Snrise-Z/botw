@@ -6,25 +6,21 @@
 
 namespace ksys::gfx {
 
-// The managers below are not decompiled yet, so their members are reached through the offsets
-// that the original uses and their entry points are declared as free functions (the generated
-// code is identical: the manager is passed in the first argument register).
+// The managers' unregister entry points are free functions in this repository because the
+// manager classes are not decompiled yet. The first argument is the manager.
 void unregisterModelUnit1(void* mgr, gsys::ModelUnit* model_unit);
 void unregisterModelUnit2(void* mgr, gsys::ModelUnit* model_unit);
 void unregisterModelUnit3(void* mgr, gsys::ModelUnit* model_unit);
 
 void UkingModelRenderOptionsMgr::destroyModelRenderData(gsys::ModelUnit* model_unit) {
-    auto* mgr1 = *reinterpret_cast<void**>(reinterpret_cast<u8*>(System::instance()) + 0x388);
-    if (mgr1)
-        unregisterModelUnit1(mgr1, model_unit);
+    if (auto* mgr = System::instance()->getMapRenderer())
+        unregisterModelUnit1(mgr, model_unit);
 
-    auto* mgr2 = *reinterpret_cast<void**>(reinterpret_cast<u8*>(System::instance()) + 0x3a8);
-    if (mgr2)
-        unregisterModelUnit2(mgr2, model_unit);
+    if (auto* mgr = System::instance()->getFarModelCullMgr())
+        unregisterModelUnit2(mgr, model_unit);
 
-    auto* mgr3 = *reinterpret_cast<void**>(reinterpret_cast<u8*>(System::instance()) + 0x3a0);
-    if (mgr3)
-        unregisterModelUnit3(mgr3, model_unit);
+    if (auto* mgr = System::instance()->getGrudgeRenderer())
+        unregisterModelUnit3(mgr, model_unit);
 
     gsys::ModelRenderData* data = model_unit->getRenderData();
     if (data) {

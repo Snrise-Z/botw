@@ -6,6 +6,7 @@
 #include "KingSystem/AOC/aocManager.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorCreator.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actInfoCommon.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
@@ -15,8 +16,46 @@ namespace uking::act {
 
 SEAD_SINGLETON_DISPOSER_IMPL(HorseMgr)
 
-sead::SafeString HorseMgr::sHorseReinsName;
-sead::SafeString HorseMgr::sHorseSaddleName;
+const sead::SafeString HorseMgr::sHorseManeLinkNames[2][2] = {
+    {"Horse_Link_Mane", "Horse_Link_Mane_Reduction"},
+    {"Horse_Link_Mane_01", "Horse_Link_Mane_01_Reduction"},
+};
+const sead::SafeString HorseMgr::sHorseManeLinkNamesLarge[1][2] = {
+    {"Horse_Link_Mane_00L", "Horse_Link_Mane_00L_Reduction"},
+};
+
+const sead::SafeString HorseMgr::sHorseReinsName("GameRomHorseReins_00");
+const sead::SafeString HorseMgr::sHorseReinsName00L("GameRomHorseReins_00L");
+const sead::SafeString HorseMgr::sHorseReinsName06("GameRomHorseReins_06");
+const sead::SafeString HorseMgr::sHorseSaddleName("GameRomHorseSaddle_00");
+const sead::SafeString HorseMgr::sHorseSaddleName00L("GameRomHorseSaddle_00L");
+const sead::SafeString HorseMgr::sHorseSaddleName00S("GameRomHorseSaddle_00S");
+const sead::SafeString HorseMgr::sHorseSaddleName06("GameRomHorseSaddle_06");
+
+const sead::SafeString* const HorseMgr::sHorseReinsNames[10] = {
+    &sHorseReinsName,
+    &sHorseReinsName,
+    &sHorseReinsName,
+    &sHorseReinsName06,
+    &sead::SafeString::cEmptyString,
+    &sHorseReinsName00L,
+    &sead::SafeString::cEmptyString,
+    &sead::SafeString::cEmptyString,
+    &sead::SafeString::cEmptyString,
+    &sead::SafeString::cEmptyString,
+};
+const sead::SafeString* const HorseMgr::sHorseSaddleNames[10] = {
+    &sHorseSaddleName,
+    &sHorseSaddleName,
+    &sHorseSaddleName,
+    &sHorseSaddleName06,
+    &sead::SafeString::cEmptyString,
+    &sHorseSaddleName00L,
+    &sHorseSaddleName00S,
+    &sead::SafeString::cEmptyString,
+    &sead::SafeString::cEmptyString,
+    &sead::SafeString::cEmptyString,
+};
 
 // NON_MATCHING: the original value-initialises the registered-horse link array before constructing
 // its elements, which makes it emit a zero-fill memset that clang omits because the constructors
@@ -397,6 +436,79 @@ bool HorseMgr::isGenerating() {
     }
 
     return false;
+}
+
+// NON_MATCHING: the operands of the final bit-test AND are swapped (a commutative operation);
+// every instruction, its order and the results otherwise match.
+void HorseMgr::writeHorseEntry(const HorseEntry* entry, s32 index) const {
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    {
+        volatile s32 bit = 0;
+        if (!mFlags.isOnBit(bit))
+            return;
+    }
+
+    ksys::gdt::Manager::instance()->setStr64(entry->actor_name, mHorseActorNameFlag, index);
+    ksys::gdt::Manager::instance()->setF32(entry->familiarity, mHorseFamiliarityFlag, index);
+    ksys::gdt::Manager::instance()->setStr64(entry->user_name, "Horse_UserName", index);
+    ksys::gdt::Manager::instance()->setStr64(entry->reins_name, "Horse_ReinsName", index);
+    ksys::gdt::Manager::instance()->setStr64(entry->saddle_name, "Horse_SaddleName", index);
+    ksys::gdt::Manager::instance()->setStr64(entry->mane_name, "Horse_ManeName", index);
+    ksys::gdt::Manager::instance()->setStr64(entry->amiibo_uid_hash, "Horse_AmiiboUidHash", index);
+    ksys::gdt::Manager::instance()->setS32(entry->collar_type, "Horse_CollarType", index);
+    ksys::gdt::Manager::instance()->setS32(entry->foot_type, "Horse_FootType", index);
+    ksys::gdt::Manager::instance()->setS32(entry->ride_time_sec, "Horse_RideTimeSec", index);
+    ksys::gdt::Manager::instance()->setBool(entry->is_familiarity_checked,
+                                            "Horse_IsFamiliarityChecked", index);
+}
+
+// NON_MATCHING: the zero-initialisation of the accessor's last byte is scheduled before the
+// acquire call instead of after it; every instruction and the results otherwise match.
+bool HorseMgr::registerAndActivateHorse(HorseBase* horse, const sead::SafeString& user_name,
+                                        bool flag) {
+    if (!horse)
+        return false;
+
+    if (mOwnedHorseLink.hasProcById(horse))
+        return true;
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    accessor.acquire(horse);
+    if (!registerHorse(accessor, user_name, flag))
+        return false;
+
+    finishHorseRegistration(horse);
+    mRegistrationSlot = -1;
+    return true;
+}
+
+bool HorseMgr::registerNpcHorse(ksys::act::BaseProcLink* link, const sead::SafeString& user_name,
+                                bool flag) {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (!ksys::act::acquireActor(link, &accessor))
+        return false;
+
+    if (!HorseBase::isHorse(accessor))
+        return false;
+
+    if (mOwnedHorseLink == *link)
+        return true;
+
+    if (!registerHorse(accessor, user_name, flag))
+        return false;
+
+    mNpcHorseLink = *link;
+    return true;
+}
+
+bool HorseMgr::isActiveHorse(ksys::act::BaseProc* proc) const {
+    if (proc && mOwnedHorseLink.hasProcById(proc))
+        return true;
+    return false;
+}
+
+bool HorseMgr::isActiveHorseLink(const ksys::act::BaseProcLink& link) const {
+    return mOwnedHorseLink == link;
 }
 
 }  // namespace uking::act

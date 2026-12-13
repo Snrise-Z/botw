@@ -132,6 +132,11 @@ public:
 
     ScreenMgr* getScreenMgr() const { return mScreenMgr; }
 
+    /// Looks up a parts layout by name in this screen's layout.
+    LayoutEx* findPartsLayout_(const char* name);
+    /// @return the box cursor node that is currently active, if any.
+    BoxCursorNode* getBoxCursorNode_() const;
+
 protected:
     ScreenMgr* mScreenMgr;          // 0x28
     LayoutEx* mLayout;              // 0x30

@@ -216,6 +216,8 @@ public:
     void incrementUnk3();
     void decrementUnk3();
 
+    void setUnk4(u32 value) { mUnk4 = value; }
+
     auto& getProcUpdateStateListCS() { return mProcUpdateStateListCS; }
 
     void incrementPendingDeletions() { mNumPendingDeletions.increment(); }
@@ -271,6 +273,11 @@ private:
     sead::SafeArray<ExtraJobLinkArray, 2> mExtraJobLinkArrays{};
 };
 KSYS_CHECK_SIZE_NX150(BaseProcMgr, 0x21a0);
+
+/// Registers the callbacks the actor system uses to query the demo handler and weapon slots.
+void setGetDemoHandler(void* handler);
+void setCheckWeaponFreeSlotHandlerA(void* handler);
+void setCheckWeaponFreeSlotHandlerB(void* handler);
 
 constexpr auto operator|(BaseProcMgr::ProcFilter a, BaseProcMgr::ProcFilter b) {
     return BaseProcMgr::ProcFilter(u32(a) | u32(b));
