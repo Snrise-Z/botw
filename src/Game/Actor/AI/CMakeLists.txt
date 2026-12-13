@@ -2439,6 +2439,8 @@ target_sources(uking PRIVATE
   aiZoraHeroSoulGiftRoot.h
   aiZoraHeroWarp2Player.cpp
   aiZoraHeroWarp2Player.h
+  behaviorBeastGanonLastBlowOffMes.cpp
+  behaviorBeastGanonLastBlowOffMes.h
   behaviorCreateEaselBase.cpp
   behaviorCreateEaselBase.h
   behaviorDisableContactLayer.cpp
@@ -2456,6 +2458,9 @@ target_sources(uking PRIVATE
   behaviorSendControlFireMessage.h
   behaviorSetLocalBoneOffsetRandom.cpp
   behaviorSetLocalBoneOffsetRandom.h
+  behaviorSimpleAtvUnitOpenDlgBase.h
+  behaviorSimpleAtvUnitOpenDlgRnd3.h
+  behaviorSimpleAtvUnitOpenSimpleDialog.h
   behaviorTargetFindSpreadToTag.cpp
   behaviorTargetFindSpreadToTag.h
   behaviorXLinkCreateForSandworm.cpp
