@@ -22,10 +22,10 @@ private:
     struct Payload {
         /* 0x00 */ ksys::act::BaseProcLink mTargetLink;
         /* 0x10 */ ksys::act::BaseProcLink mSenderLink;
+        // Position of the target the swarm should go after.
         /* 0x20 */ sead::Vector3f mPos;
-        /* 0x2c */ u32 _2c;
-        /* 0x30 */ u32 _30;
-        /* 0x34 */ u32 _34;
+        // Position of the sending nest actor, filled from its current position.
+        /* 0x2c */ sead::Vector3f mSenderPos;
         /* 0x38 */ SpinLock mLock;
     };
 

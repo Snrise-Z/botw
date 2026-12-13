@@ -17,11 +17,9 @@ int MessageReceiverPriestBossIronBallCtrl::receive(const ksys::Message& message)
         return false;
 
     payload->lock.lock();
-    _38 = payload->_0;
-    _3c = payload->_4;
-    _40 = payload->_8;
-    _44 = payload->_c;
-    _4c = payload->_14;
+    mCommand = payload->command;
+    mPos = payload->pos;
+    mWaitThunderTime = payload->waitThunderTime;
     auto& link = mTargetLink;
     link = payload->link;
     payload->lock.unlock();
