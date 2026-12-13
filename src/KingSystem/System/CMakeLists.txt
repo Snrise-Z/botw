@@ -1,8 +1,15 @@
 target_sources(uking PRIVATE
+    CalcEnvWindIndoorJob.cpp
+    CalcEnvWindIndoorJob.h
+    CalcPlacementMgrJob1.cpp
+    CalcPlacementMgrJob1.h
+    GameToolBase.cpp
     UI/ArcResource.h
     UI/ArcResourceMgr.cpp
     UI/ArcResourceMgr.h
     UI/ArcResourceMgrEui.h
+    UI/euiScreen.h
+    UI/euiScreenMgr.h
     UI/LayoutResourceMgr.cpp
     UI/LayoutResourceMgr.h
     Account.cpp
@@ -80,6 +87,10 @@ target_sources(uking PRIVATE
     Terminal.h
     Timer.cpp
     Timer.h
+    UI/uiFade.h
+    UI/uiScreenBase.h
+    UI/uiScreenBaseEx.h
+    UI/uiScreenFadeDemo.h
     UIGlue.cpp
     UIGlue.h
     VideoRecorder.cpp
