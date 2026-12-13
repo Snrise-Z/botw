@@ -2532,6 +2532,7 @@ target_sources(uking PRIVATE
   behaviorLookAtOwnedHorse.h
   behaviorLynelBodyFitToGroundNormal.h
   behaviorLynelGearAttackCollision.h
+  behaviorMessageSenderMagneFollowRatio.h
   behaviorNeckBattleMode.h
   behaviorNeckParamChange.h
   behaviorNeckRotateToPlayerAndNPC.cpp
@@ -2555,6 +2556,7 @@ target_sources(uking PRIVATE
   behaviorOnStateXLinkCreate.cpp
   behaviorOnStateXLinkCreate.h
   behaviorOnTrgGuardOffTargetXLinkCreate.h
+  behaviorPartsMagneFollowRatioChanger.cpp
   behaviorPartsMagneFollowRatioChanger.h
   behaviorPlayASWithBurnState.h
   behaviorPlayerEmitInterest.h

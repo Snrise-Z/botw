@@ -7,7 +7,10 @@ target_sources(uking PRIVATE
   sndBattleBgmGroup.h
   sndBgmArg.h
   sndBgmEntryList.h
+  sndBgmMgr.cpp
   sndBgmMgr.h
+  sndBgmPriorityList.h
+  sndBgmSLinkMgr.h
   sndBossBgmState.h
   sndEnvSeEmitPoint.h
   sndEnvSePointMgr.h
@@ -21,6 +24,7 @@ target_sources(uking PRIVATE
   sndMusicDefinition.h
   sndMusicInfo.cpp
   sndMusicInfo.h
+  sndMusicInfoMgr.h
   sndMusicMgr.h
   sndOcclusionMgr.h
   sndResourceList.h
