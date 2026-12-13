@@ -4,11 +4,14 @@ target_sources(uking PRIVATE
   AlbumPictureIndexTable.h
   uiAppMapIconPart.cpp
   uiAppMapIconPart.h
+  uiDungeonMapState.cpp
+  uiDungeonMapState.h
   uiDurationTimer.h
   uiFadeProgress.cpp
   uiFadeProgress.h
   uiItemIconPart.cpp
   uiItemIconPart.h
+  uiItemSpIconPart.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
   uiMainScreenAppGaugePart.cpp
@@ -42,6 +45,8 @@ target_sources(uking PRIVATE
   uiMapTileTextureSlot.cpp
   uiMapTileTextureSlot.h
   uiMaterialTextureMap.h
+  uiPaPauseSpIconNewPart.cpp
+  uiPaPauseSpIconNewPart.h
   uiPaShopMaterialPart.cpp
   uiPaShopMaterialPart.h
   uiPauseMenuDataMgr.cpp

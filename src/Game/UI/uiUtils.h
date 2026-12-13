@@ -185,4 +185,12 @@ void openShopPurchaseEnemyMaterial();
 /// The body (0x7100a9826c) has not been decompiled yet; only its signature is known.
 void resumeShopScreen();
 
+/// @return the level (0-3) of the given weapon/armor bonus, or -1 if the bonus is unknown.
+/// The body (0x7100aa6dd4) has not been decompiled yet; only its signature is known.
+s32 getBonusLevel(s32 bonus_id);
+
+/// Writes the icon frame for the given weapon/armor bonus to @a frame.
+/// The body (0x7100aa4acc) has not been decompiled yet; only its signature is known.
+bool getBonusIconFrame_0(s32 bonus_id, f32* frame);
+
 }  // namespace uking::ui

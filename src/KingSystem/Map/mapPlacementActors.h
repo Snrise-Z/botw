@@ -56,7 +56,9 @@ enum class ActorFlag8 {
     MapPassive = 0x1,
     EnemyOrNpcOrActiveOrAreaOrAirWall = 0x2,
     UndispCutOrPreActorXLinkOrChemical = 0x4,
-    _8 = 0x8,
+    /// Set for map-passive actors that carry certain tags; ActorData::Flag::MapPassiveOrFlag1
+    /// is derived from this bit together with MapPassive.
+    Flag1 = 0x8,
     CanGetPouch = 0x10,
     HasCreateOrDeleteLink = 0x20,
     DragonDropItemTarget = 0x40,
@@ -104,7 +106,8 @@ public:
         TraverseDist2000 = 13,
         TraverseDist4000 = 14,
         _15 = 15,
-        _16 = 16,
+        /// Set for every actor by default; cleared for MapConstPassive actors.
+        MapActive = 16,
         RevivalEnable = 17,
         RevivalForUsed = 18,
         RevivalForDrop = 19,

@@ -31,12 +31,12 @@ bool needToFreezeSceneForActorCreate(BaseProcCreateTask* task, sead::Vector3f* p
         map::GenGroup* group = link_data->mGenGroup;
 
         bool result;
-        if (group->_2c == SystemTimers::instance()->mFrameCounter)
+        if (group->mLastUpdateFrame == SystemTimers::instance()->mFrameCounter)
             result = false;
         else
             result = link_data->x_4(pos);
 
-        f32 dist = group->mX30;
+        f32 dist = group->mDistanceToLoadSphere;
         if (dist >= 1000.0f)
             dist = -1.0f;
         task->setDistanceToLoadSphere(dist);
