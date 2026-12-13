@@ -158,10 +158,10 @@ void Arbiter::calc() {
     for (auto it = mActiveSoundSourceList.robustBegin(); it != mActiveSoundSourceList.robustEnd();
          ++it) {
         mSoundSourceCriticalSection.lock();
-        if (it->mState == 7 && !it->isAttachedSound()) {
+        if (it->mState == SoundSource::State::Stopped && !it->isAttachedSound()) {
             it->kill();
             mSoundSourcePoolCriticalSection.lock();
-            it->mSoundSourceId = 0;
+            it->mId = 0;
             if (mActiveSoundSourceList.isNodeLinked(&*it))
                 mActiveSoundSourceList.erase(&*it);
             mSoundSourcePoolCriticalSection.unlock();
@@ -191,7 +191,7 @@ SoundSource* Arbiter::allocSoundSource() {
 
     s32 index = start;
     for (; index < num; index++) {
-        if (mSoundSourceArray.unsafeAt(index)->mSoundSourceId == 0)
+        if (mSoundSourceArray.unsafeAt(index)->mId == 0)
             break;
     }
 
@@ -203,7 +203,7 @@ SoundSource* Arbiter::allocSoundSource() {
 
         index = 0;
         for (; index < start; index++) {
-            if (mSoundSourceArray.unsafeAt(index)->mSoundSourceId == 0)
+            if (mSoundSourceArray.unsafeAt(index)->mId == 0)
                 break;
         }
 
@@ -223,7 +223,7 @@ SoundSource* Arbiter::allocSoundSource() {
         return nullptr;
     }
 
-    source->mSoundSourceId = mSoundSourceIdCounter;
+    source->mId = mSoundSourceIdCounter;
     mSoundSourceIdCounter = (mSoundSourceIdCounter == -1) ? 1 : mSoundSourceIdCounter + 1;
     mActiveSoundSourceList.pushBack(source);
 
@@ -237,7 +237,7 @@ void Arbiter::freeSoundSource(SoundSource* source) {
 
     mSoundSourcePoolCriticalSection.lock();
 
-    source->mSoundSourceId = 0;
+    source->mId = 0;
     if (mActiveSoundSourceList.isNodeLinked(source))
         mActiveSoundSourceList.erase(source);
 
