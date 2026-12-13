@@ -280,7 +280,7 @@ void PlacementMapMgr::initStaticMaps(sead::Heap* heap) {
 
     sead::FixedSafeString<64> map_type;
     mMapProps->getMapType(map_type);
-    mFarActorMerge->stubbed(map_type, heap);
+    mFarActorMerge->setMapType(map_type, heap);
 }
 
 // NON_MATCHING: the generated instruction sequence performs the same operations, but this build

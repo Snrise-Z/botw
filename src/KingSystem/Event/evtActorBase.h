@@ -41,6 +41,12 @@ public:
     const sead::SafeString& getActorName() const { return mName; }
     const sead::SafeString& getActorSubName() const { return mSubName; }
     const act::BaseProcLink& getProcLink() const { return mProcLink; }
+    ActorManager* getManager() const { return mManager; }
+
+    const char* getMessageId() const { return mMessageId; }
+    void setMessageId(const char* message_id) { mMessageId = message_id; }
+    const char* getASKeyName() const { return mASKeyName; }
+    void setASKeyName(const char* askey_name) { mASKeyName = askey_name; }
 
     /// Returns the event action that was created from `action`, if there is one.
     ActionBase* getActionByName(const evfl::ResAction* action);
@@ -70,8 +76,8 @@ private:
     u8 _1b2 = 0;                                // 0x1b2
     u8 _1b3 = 0;                                // 0x1b3
     u8 _1b4 = 0;                                // 0x1b4
-    u64 _1b8 = 0;                               // 0x1b8
-    u64 _1c0 = 0;                               // 0x1c0
+    const char* mMessageId = nullptr;           // 0x1b8
+    const char* mASKeyName = nullptr;           // 0x1c0
     u32 mFlags = 0;                             // 0x1c8
 };
 KSYS_CHECK_SIZE_NX150(ActorBase, 0x1d0);

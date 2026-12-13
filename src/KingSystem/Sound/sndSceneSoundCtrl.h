@@ -1,8 +1,11 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include "KingSystem/Sound/sndSceneBgmEmitter.h"
 
 namespace ksys::snd {
+
+class SceneBgmEmitter;
 
 enum class BgmCtrlType {
     None = 0,
@@ -31,6 +34,12 @@ enum class SeCtrlType {
 class SceneSoundCtrl {
 public:
     void setBgmSeCtrl(BgmCtrlType bgmCtrlType, SeCtrlType seCtrlType);
+
+private:
+    u8 _00[0x5e0];
+
+public:
+    SceneBgmEmitter mSceneBgmEmitter;  // 0x5e0
 };
 
 }  // namespace ksys::snd

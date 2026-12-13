@@ -12,12 +12,20 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    bool isFailed() const override;
+    bool isFinished() const override;
+    bool isChangeable() const override;
 
 protected:
     // aitree_variable at offset 0x38
     bool* mIsTrgTargetChangeToPlayer_a{};
+    // offset 0x40
+    s32 mTargetId{};
 };
+KSYS_CHECK_SIZE_NX150(TargetTypeSelector, 0x48);
 
 }  // namespace uking::ai
