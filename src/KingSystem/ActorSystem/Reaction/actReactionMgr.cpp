@@ -4,7 +4,6 @@
 #include "KingSystem/ActorSystem/Reaction/actReactionPhysPtrArray.h"
 #include "KingSystem/ActorSystem/Reaction/actReactionSLinkEmitter.h"
 #include "KingSystem/Physics/System/physLayerContactPointInfo.h"
-#include "KingSystem/Utils/SafeDelete.h"
 
 namespace ksys::reaction {
 
@@ -12,8 +11,6 @@ ReactionMgr::ReactionMgr() {
     mFlags |= 0x258;
 }
 
-// NON_MATCHING: the load of mSLinkEmitter is scheduled before the store that clears
-// mContactHandler; the executed operations and control flow are identical (scheduling only).
 ReactionMgr::~ReactionMgr() {
     if (mFieldContactPointInfo) {
         phys::LayerContactPointInfo::free(mFieldContactPointInfo);
@@ -30,8 +27,15 @@ ReactionMgr::~ReactionMgr() {
         mPhysPtrArray = nullptr;
     }
 
-    ksys::util::safeDelete(mContactHandler);
-    ksys::util::safeDelete(mSLinkEmitter);
+    if (mContactHandler) {
+        delete mContactHandler;
+        mContactHandler = nullptr;
+    }
+
+    if (mSLinkEmitter) {
+        delete mSLinkEmitter;
+        mSLinkEmitter = nullptr;
+    }
 }
 
 SEAD_SINGLETON_DISPOSER_IMPL(ReactionMgr)

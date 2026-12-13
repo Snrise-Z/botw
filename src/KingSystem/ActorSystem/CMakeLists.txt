@@ -231,6 +231,7 @@ target_sources(uking PRIVATE
     Reaction/actReactionMgr.h
     Reaction/actReactionPhysPtrArray.cpp
     Reaction/actReactionPhysPtrArray.h
+    Reaction/actReactionPhysPtrArrayBase.h
     Reaction/actReactionSLinkEmitter.cpp
     Reaction/actReactionSLinkEmitter.h
     Reaction/actSLinkEmitter.cpp

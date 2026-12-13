@@ -2,17 +2,10 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadListImpl.h>
-#include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/ActorSystem/Reaction/actReactionPhysPtrArrayBase.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::reaction {
-
-/// Base class of ReactionPhysPtrArray; it only provides sead RTTI and a virtual destructor.
-class ReactionPhysPtrArrayBase {
-    SEAD_RTTI_BASE(ReactionPhysPtrArrayBase)
-public:
-    virtual ~ReactionPhysPtrArrayBase() = default;
-};
 
 /// Array of physics pointers that is registered with the physics manager.
 class ReactionPhysPtrArray : public ReactionPhysPtrArrayBase {
