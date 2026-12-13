@@ -13,6 +13,7 @@ bool HorseRideOneTimeCommandBase::init_(sead::Heap* heap) {
 
 void HorseRideOneTimeCommandBase::enter_(ksys::act::ai::InlineParamPack* params) {
     HorseRideLookWait::enter_(params);
+    mFlags.reset(Flag::Changeable);
 }
 
 void HorseRideOneTimeCommandBase::leave_() {
@@ -25,6 +26,8 @@ void HorseRideOneTimeCommandBase::loadParams_() {
 
 void HorseRideOneTimeCommandBase::calc_() {
     HorseRideLookWait::calc_();
+    if (isFinishedParamAS(this))
+        setFinished();
 }
 
 }  // namespace uking::action
