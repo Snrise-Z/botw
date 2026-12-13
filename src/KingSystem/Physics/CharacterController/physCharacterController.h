@@ -32,9 +32,19 @@ public:
     /* 0x70 */ sead::Vector3f mGravity;
 
 private:
-    u8 _7c[0x98];             // 0x07c
+    u8 _7c[0x98];  // 0x07c
+
+public:
     sead::BitFlag16 mFlags0;  // 0x114
     sead::BitFlag16 mFlags1;  // 0x116
+    sead::BitFlag32 mFlags2;  // 0x118
+
+private:
+    u8 _11c[0x150 - 0x11c];  // 0x11c
+
+public:
+    /// Motion type; saved and cleared while the player climbs a waterfall.
+    /* 0x150 */ u32 mMotionType;
 };
 
 }  // namespace ksys::phys

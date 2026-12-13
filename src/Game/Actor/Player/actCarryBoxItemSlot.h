@@ -1,0 +1,109 @@
+#pragma once
+
+#include <container/seadTList.h>
+#include <math/seadMatrix.h>
+#include <math/seadQuat.h>
+#include <math/seadVector.h>
+#include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadTypedBitFlag.h>
+#include "KingSystem/ActorSystem/actActorBind.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys::act {
+class Actor;
+class BaseProc;
+}  // namespace ksys::act
+
+namespace ksys::phys {
+class ContactPointInfo;
+class RigidBody;
+class SphereParam;
+class SystemGroupHandler;
+}  // namespace ksys::phys
+
+namespace sead {
+class Heap;
+}  // namespace sead
+
+namespace uking {
+
+class CarriedItemSlots;
+
+/// A single slot in which an actor carrying a box item can be placed.
+class CarryBoxItemSlot : public ksys::act::ActorBind {
+    SEAD_RTTI_OVERRIDE(CarryBoxItemSlot, ksys::act::ActorBind)
+public:
+    enum class Flag : u32 {
+        /// The slot has been released and cannot be used again.
+        Released = 1 << 0,
+        _2 = 1 << 1,
+        /// The slot's body was removed from the physics world.
+        BodyRemovedFromWorld = 1 << 2,
+        IsFairy = 1 << 3,
+        IsTypeInsect = 1 << 5,
+        _40 = 1 << 6,
+        /// The actor attached to this slot should be deleted.
+        DeleteLater = 1 << 7,
+        PutScatter = 1 << 8,
+        PutAndFly = 1 << 9,
+    };
+
+    CarryBoxItemSlot();
+    ~CarryBoxItemSlot() override;
+
+    void init(CarriedItemSlots* slots, s32 index, bool is_menu,
+              ksys::phys::SystemGroupHandler* system_group_handler, sead::Heap* heap);
+
+    void setActor(ksys::act::Actor* actor, bool is_menu, s32 index);
+    void attachActor(ksys::act::Actor* actor);
+    void detachActor(ksys::act::Actor* actor);
+
+    void removeBodyFromWorld();
+    bool finalizeBodyAndIsFree();
+    void release(bool delete_actor);
+    void releaseAndDeleteActor(bool delete_immediately);
+
+    bool isActor(ksys::act::BaseProc* proc) const;
+    bool isActorLink(const ksys::act::BaseProcLink& link) const;
+
+    bool hasSameActorName(const ksys::act::Actor* actor);
+    bool hasSameActorNameAsLink(const ksys::act::BaseProcLink& link);
+
+    void startDemo();
+    void sleepActor();
+
+private:
+    /* 0x28 */ sead::TypedBitFlag<Flag> mFlags;
+    /* 0x30 */ ksys::act::BaseProcLink mLink;
+    /* 0x40 */ sead::TListNode<ksys::phys::RigidBody*>* mBodyNode = nullptr;
+    /* 0x48 */ ksys::phys::RigidBody* mBody = nullptr;
+    /* 0x50 */ ksys::phys::ContactPointInfo* mBodyContactPointInfo = nullptr;
+    /* 0x58 */ ksys::phys::RigidBody* mActorBody = nullptr;
+    /* 0x60 */ ksys::phys::ContactPointInfo* mActorContactPointInfo = nullptr;
+    /* 0x68 */ s32 mIndex = -1;
+    /* 0x6c */ s32 _6c = -1;
+    /* 0x70 */ f32 _70 = 10.0f;
+    /* 0x74 */ f32 _74 = 1.0f;
+    /* 0x78 */ sead::Quatf _78{1.0f, 0.0f, 0.0f, 0.0f};
+    /* 0x88 */ u64 _88 = 0;
+    /* 0x90 */ u32 _90 = 0;
+    /* 0x94 */ f32 mScale = 1.0f;
+    /* 0x98 */ u64 _98 = 0;
+    /* 0xa0 */ u32 _a0 = 0;
+    /* 0xa8 */ u64 _a8 = 0;
+    /* 0xb0 */ u32 _b0 = 0;
+    /* 0xb4 */ u32 _b4;
+    /* 0xb8 */ f32 mGravityScale = 1.0f;
+    /* 0xbc */ f32 _bc = 0.0f;
+    /* 0xc0 */ f32 mRadius = 1.0f;
+    /* 0xc4 */ f32 _c4 = 1.0f;
+    /* 0xc8 */ sead::Vector3f mCenter = sead::Vector3f::zero;
+    /* 0xd8 */ ksys::act::BaseProcLink mLink2;
+    /* 0xe8 */ sead::Matrix34f mMtx = sead::Matrix34f::ident;
+    /* 0x118 */ CarriedItemSlots* mCarriedItemSlots = nullptr;
+    /* 0x120 */ u32 _120 = 0;
+};
+KSYS_CHECK_SIZE_NX150(CarryBoxItemSlot, 0x128);
+
+}  // namespace uking

@@ -247,7 +247,7 @@ void RootTask::calc() {
             sead::DynamicCast<ksys::vlt::CameraMgrTask>(task);
         }
 
-        auto* camera = cam::createDefaultCamera(&ksys::vlt::CameraMgrTask::instance()->mCameraMap,
+        auto* camera = cam::createDefaultCamera(&ksys::vlt::CameraMgrTask::instance()->mNodeMap,
                                                 "DefaultCamera", mHeapArray.getPrimaryHeap());
         if (camera) {
             camera->setNear(0.01f);
@@ -256,7 +256,7 @@ void RootTask::calc() {
 
         if (auto* layer_mgr_task = ksys::vlt::LayerMgrTask::instance()) {
             sead::ScopedCurrentHeapSetter setter(mHeapArray.getPrimaryHeap());
-            auto* layer_mgr = &layer_mgr_task->mLayerMap;
+            auto* layer_mgr = &layer_mgr_task->mNodeMap;
             LayerFactory::makeLayer3D(layer_mgr, 1, "TV_0", false, nullptr);
             LayerFactory::makeLayer3D(layer_mgr, 10, "TV_0_OnUI", false, nullptr);
             LayerFactory::makeLayer3DForUI(layer_mgr, 8, "ForMainUI", false, nullptr);

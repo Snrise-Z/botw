@@ -36,7 +36,7 @@ bool ResidentEvent::callEvent(bool async) {
     if (!manager)
         return false;
 
-    Manager::CallArg arg;
+    CallArg arg;
     arg._40 = nullptr;
     arg._31 = async;
     arg._32 = mBase._178;

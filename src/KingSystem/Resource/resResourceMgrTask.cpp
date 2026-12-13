@@ -52,10 +52,7 @@ public:
 KSYS_CHECK_SIZE_NX150(ClearCachesTaskData, 0x20);
 }  // namespace
 
-// Not decompiled yet. The original uses an unmangled (C linkage) symbol, so keep the declaration
-// extern "C" to avoid inventing a mangled name.
-extern "C" bool stringPathManipulationStuff(sead::BufferedSafeString& out,
-                                            const sead::StringBuilder& path);
+// Not decompiled yet; the helper is declared in resSystem.h.
 
 void ResourceMgrTask::setInstance(ResourceMgrTask* task) {
     if (!sInstance) {
@@ -120,11 +117,6 @@ ResourceMgrTask::~ResourceMgrTask() {
     mResSystemHeap->destroy();
 }
 
-// sead::TaskBase::adjustHeapAll() is missing from the sead headers in this repository. It is
-// declared here under its mangled name (C linkage, so the name is not mangled again) and is called
-// with the task as its implicit first argument.
-extern "C" void _ZN4sead8TaskBase13adjustHeapAllEv(sead::TaskBase* self);
-
 // NON_MATCHING: the register allocation and the instruction scheduling differ throughout (many
 // values are held in different registers and the arena and heap setup is interleaved differently),
 // and two calls differ: the resource extension lists are sorted with sead::PtrArrayImpl::sort while
@@ -137,7 +129,7 @@ void ResourceMgrTask::prepare() {
     auto* param = sead::DynamicCast<frm::RootTaskParam>(mParameter);
     if (!param) {
         stubbedLogFunction();
-        _ZN4sead8TaskBase13adjustHeapAllEv(this);
+        adjustHeapAll();
         return;
     }
 
@@ -735,7 +727,7 @@ ResourceMgrTask::getFactoryForExtensionAndFallBackToResBase(const sead::SafeStri
     sead::FixedSafeString<256> filename;
     sead::FixedStringBuilder<256> builder;
     builder.copy(path.cstr());
-    const bool has_extension = stringPathManipulationStuff(filename, builder);
+    const bool has_extension = getResourceExtension(filename, builder);
     filename.findIndex(" ");
     if (!has_extension) {
         stubbedLogFunction();
@@ -1554,7 +1546,7 @@ void ResourceMgrTask::jamThreadMessageQueuesAndWait2() {
     auto* param = sead::DynamicCast<frm::RootTaskParam>(mParameter);
     if (!param) {
         stubbedLogFunction();
-        _ZN4sead8TaskBase13adjustHeapAllEv(this);
+        adjustHeapAll();
         return;
     }
 
