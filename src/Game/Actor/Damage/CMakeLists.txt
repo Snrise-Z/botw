@@ -8,6 +8,8 @@ target_sources(uking PRIVATE
     actDamageMgr.cpp
     actDamageReactionTable.cpp
     actDamageReactionTable.h
+    actMiniGolemLiftedDamageCallback.cpp
+    actMiniGolemLiftedDamageCallback.h
     actRegisteredEnemyList.h
     actStruct20.h
 )

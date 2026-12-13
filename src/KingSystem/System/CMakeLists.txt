@@ -14,14 +14,19 @@ target_sources(uking PRIVATE
     UI/euiBoxCursorMgr.h
     UI/euiAnimator.h
     UI/euiControlBase.h
+    UI/euiDrawInfoEx.h
     UI/euiLayoutEx.h
     UI/euiMessageString.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
+    UI/euiTagProcessor.h
+    UI/nnFontTagProcessorBase.h
     UI/UI.cpp
     UI/UI.h
     UI/ui2dAnimTransformBasic.h
-    UI/uiControl.h
+    UI/ui2dAnimTransform.h
+    UI/ui2dDynamicCastMaybe.cpp
+    UI/ui2dDynamicCastMaybe.h
     UI/ui2dTexMap.h
     UI/ui2dTextureInfo.h
     UI/LayoutResourceMgr.cpp
@@ -103,7 +108,10 @@ target_sources(uking PRIVATE
     Terminal.h
     Timer.cpp
     Timer.h
+    UI/uiControl.h
     UI/uiFade.h
+    UI/uiMessageTipsControl.cpp
+    UI/uiMessageTipsControl.h
     UI/uiScreenBase.h
     UI/uiScreenBaseEx.cpp
     UI/uiScreenBaseEx.h
@@ -117,7 +125,14 @@ target_sources(uking PRIVATE
     UI/uiScreenLoadSaveIcon.h
     UI/uiScreenMainDungeon.cpp
     UI/uiScreenMainDungeon.h
+    UI/uiScreenMessage3D.cpp
+    UI/uiScreenMessage3D.h
+    UI/uiScreenMessageDialog.cpp
     UI/uiScreenMessageDialog.h
+    UI/uiScreenMessageTips.cpp
+    UI/uiScreenMessageTips.h
+    UI/uiTagProcessor.cpp
+    UI/uiTagProcessor.h
     UIGlue.cpp
     UIGlue.h
     VideoRecorder.cpp
