@@ -3,6 +3,7 @@
 #include "KingSystem/AOC/aocManager.h"
 #include "KingSystem/ActorSystem/actInfoCommon.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
+#include "Game/UI/uiPauseMenuDataMgr.h"
 #include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/GameData/gdtSpecialFlags.h"
 #include "KingSystem/Resource/Actor/resResourceShop.h"
@@ -98,6 +99,131 @@ bool NpcShopData::giveItem(ksys::res::Shop* shop, const sead::SafeString& key_pr
                           monster_shop, true, info_data, gdt_manager);
 
     mNumItems = num_items;
+    return true;
+}
+
+bool NpcShopData::initFromBshopMaybe(ksys::res::Shop* shop, sead::Heap* heap) {
+    if (!shop || !heap)
+        return false;
+
+    s32 num_items = 0;
+
+    const s32 num_tables = shop->getTableNum();
+    for (s32 i = 0; i < num_tables; ++i) {
+        const auto& table = shop->getTables()[i];
+        if (table.column_num.ref() > num_items)
+            num_items = table.column_num.ref();
+    }
+
+    const s32 update_idx = shop->findTableIndex(sUpdateAdditionalShopTable);
+    if (update_idx != -1) {
+        const auto& table = shop->getTables()[update_idx];
+        if (table.items.size() > 0)
+            num_items += table.column_num.ref();
+    }
+
+    auto* aoc_manager = ksys::aoc::Manager::instance();
+    if (aoc_manager && aoc_manager->getVersion() != 0) {
+        const s32 aoc_idx = shop->findTableIndex(sAocAdditionalShopTable);
+        if (aoc_idx != -1) {
+            const auto& table = shop->getTables()[aoc_idx];
+            if (table.items.size() > 0)
+                num_items += table.column_num.ref();
+        }
+    }
+
+    if (num_items < 1)
+        return false;
+
+    mItems.allocBufferAssert(num_items, heap);
+    return true;
+}
+
+void NpcShopData::freeItemBuffer() {
+    mItems.freeBuffer();
+    mNumItems = 0;
+}
+
+bool NpcShopData::loadMakeItemNamesFromShopTable(ksys::res::Shop* shop,
+                                                 const sead::SafeString& table_name) {
+    if (!shop || !ksys::act::InfoData::instance())
+        return false;
+
+    const s32 idx = shop->findTableIndex(table_name);
+    if (idx == -1)
+        return false;
+
+    const auto& table = shop->getTables()[idx];
+    const s32 num = table.items.size();
+    if (num == 0)
+        return false;
+
+    for (s32 i = 0; i < num; ++i)
+        mItems[i].name = table.items[i].name.ref();
+
+    mNumItems = num;
+    return true;
+}
+
+bool NpcShopData::saveStockToGameData(const sead::SafeString& key_prefix) const {
+    auto* gdt_manager = ksys::gdt::Manager::instance();
+
+    sead::FixedSafeString<128> base;
+    base = key_prefix;
+    base.append('_');
+
+    if (mItems.size() == 0)
+        return true;
+
+    for (s32 i = 0; i < mItems.size(); ++i) {
+        sead::FixedSafeString<128> key;
+        key = base;
+        key.append(mItems[i].name);
+
+        if (!gdt_manager->setS32(mItems[i].num_stock - mItems[i].stock, key))
+            return false;
+    }
+
+    return true;
+}
+
+bool NpcShopData::isAllSoldOut() const {
+    for (s32 i = 0; i < mNumItems; ++i) {
+        if (mItems[i].stock >= 1)
+            return false;
+    }
+
+    return true;
+}
+
+bool NpcShopData::collectRecipesWithPorchMaterials(ksys::res::Shop* shop,
+                                                   const sead::SafeString& table_name,
+                                                   bool include_porch_main_mat,
+                                                   bool include_porch_sub_mat) {
+    if (!shop || !ksys::act::InfoData::instance() || !uking::ui::PauseMenuDataMgr::instance())
+        return false;
+
+    const s32 idx = shop->findTableIndex(table_name);
+    if (idx == -1)
+        return false;
+
+    const auto& table = shop->getTables()[idx];
+    const s32 num = table.items.size();
+    if (num == 0)
+        return false;
+
+    s32 count = 0;
+    for (s32 i = 0; i < num; ++i) {
+        const auto& item = table.items[i];
+        if (!hasRecipeMaterialInPorch(item.name.ref(), include_porch_main_mat,
+                                      include_porch_sub_mat))
+            continue;
+
+        mItems[count].name = item.name.ref();
+        ++count;
+    }
+
+    mNumItems = count;
     return true;
 }
 
