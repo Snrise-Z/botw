@@ -20,7 +20,7 @@ public:
 
 protected:
     void calc_() override;
-    virtual AttackASController* getAttackASController();
+    virtual AttackASController* getAttackASController() { return nullptr; }
 };
 
 }  // namespace uking::action

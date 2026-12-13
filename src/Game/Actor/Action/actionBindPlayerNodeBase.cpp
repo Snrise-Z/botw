@@ -15,7 +15,7 @@ void BindPlayerNodeBase::enter_(ksys::act::ai::InlineParamPack* params) {
     mModelBindInfo.getLink() = act::PlayerInfo::getSomeProcLink();
     ksys::act::ActorBind& bind = mModelBindInfo;
     bind.resetKey(&bind.getLink());
-    mModelBindInfo._28 = reinterpret_cast<u64>(mBoneName_s);
+    mModelBindInfo.mBoneName = mBoneName_s;
     mModelBindInfo.mKey.getKey().reset();
     mModelBindInfo.mMtx.makeRT(*mRotOffsetXyz_s, *mPosOffset_s);
     mActor->setModelBindInfo(&mModelBindInfo);

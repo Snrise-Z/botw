@@ -8,4 +8,12 @@ ModelBindInfo::ModelBindInfo() {
     _98 = 0;
 }
 
+bool ModelBindInfo::updateAfterWorldMatrix() {
+    return false;
+}
+
+void ModelBindInfo::resetKey(BaseProcLink*) {
+    mKey.getKey().reset();
+}
+
 }  // namespace ksys::act

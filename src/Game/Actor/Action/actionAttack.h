@@ -18,7 +18,7 @@ public:
 
 protected:
     void calc_() override;
-    AttackASController* getAttackASController() override;
+    AttackASController* getAttackASController() override { return &mAttackASController; }
     virtual void playAttackAS();
     virtual bool isAttackASFinished();
     virtual u32 getAttackType();

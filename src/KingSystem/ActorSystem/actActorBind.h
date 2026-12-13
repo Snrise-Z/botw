@@ -17,12 +17,12 @@ public:
     const BaseProcLink& getLink() const { return mLink; }
 
 protected:
-    virtual void update() = 0;
-    virtual bool updateAfterWorldMatrix();
-    virtual void m6();
-    virtual void m7();
-    virtual void m8();
-    virtual void m9();
+    virtual void update() {}
+    virtual bool updateAfterWorldMatrix() { return false; }
+    virtual bool m6() { return false; }
+    virtual bool m7() { return false; }
+    virtual bool m8() { return false; }
+    virtual void m9() {}
 
 public:
     /// Invalidates the key this bind info is using.
