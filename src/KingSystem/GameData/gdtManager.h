@@ -26,6 +26,10 @@ namespace uking {
 class SaveSystem;
 }
 
+namespace uking::frm {
+class RootTask;
+}
+
 namespace ksys::map {
 class MubinIter;
 class Object;
@@ -536,6 +540,7 @@ public:
 
 private:
     friend class uking::SaveSystem;
+    friend class uking::frm::RootTask;
     friend bool map::isFlagSet(bool*, bool, const map::Object*);
 
     enum class BitFlag {

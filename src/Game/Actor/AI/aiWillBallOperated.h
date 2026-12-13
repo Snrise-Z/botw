@@ -43,6 +43,7 @@ protected:
 
     /* 0x70 */ float mWaitTime{};
     /* 0x78 */ MessageReceiverBallOperateMaybe mMessageReceiver;
+    // Not read by any decompiled function; only default-initialised.
     /* 0x100 */ s32 _100{};
 };
 KSYS_CHECK_SIZE_NX150(WillBallOperated, 0x108);

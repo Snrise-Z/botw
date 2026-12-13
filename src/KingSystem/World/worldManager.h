@@ -201,6 +201,10 @@ public:
     }
 
     bool isDemo() const { return mIsDemo; }
+
+    bool isGameSceneInitialized() const { return mGameSceneInitialized; }
+    void setGameSceneInitialized(bool initialized) { mGameSceneInitialized = initialized; }
+
     StageType getStageType() const { return mStageType; }
     FieldType getFieldType() const { return mFieldType; }
     ScalingMode getScalingMode() const { return mScalingMode; }

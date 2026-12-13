@@ -114,7 +114,8 @@ CharacterPrismShape* CharacterPrismShape::clone(sead::Heap* heap) const {
     param.common.floor_code = mShape->getMaterialMask().getFloorCode();
     param.common.wall_code = mShape->getMaterialMask().getWallCode();
     auto data = mShape->getMaterialMask().getData();
-    param.common.item_code_disable_stick = data.getCustomFlag(MaterialMaskData::CustomFlag::_0);
+    param.common.item_code_disable_stick =
+        data.getCustomFlag(MaterialMaskData::CustomFlag::ItemCodeDisableStick);
     return make(param, heap);
 }
 
