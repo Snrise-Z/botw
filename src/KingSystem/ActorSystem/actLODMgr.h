@@ -9,6 +9,7 @@ class LODMgr {
 
 public:
     LODMgr();
+    virtual ~LODMgr();
 
     void calc();
 };

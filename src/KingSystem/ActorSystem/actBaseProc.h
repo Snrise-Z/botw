@@ -43,6 +43,7 @@ public:
         _2 = 2,
         BaseProcMgrDeleteAll = 4,
         _f = 0xf,
+        _11 = 0x11,
         _15 = 0x15,
         _16 = 0x16,
         _17 = 0x17,
