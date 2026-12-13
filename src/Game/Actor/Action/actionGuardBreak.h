@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -18,6 +19,10 @@ public:
 protected:
     void calc_() override;
 
+    virtual void playGuardBreakAS();
+    virtual s32 getDropWeaponIdx() const;
+    virtual void onBeforeDropWeapon();
+
     // static_param at offset 0x20
     const int* mKnockBackTime_s{};
     // static_param at offset 0x28
@@ -30,6 +35,9 @@ protected:
     const float* mWeaponVel_s{};
     // static_param at offset 0x48
     const float* mWeaponVelY_s{};
+    // 0x50
+    ksys::Timer mTimer{};
 };
+KSYS_CHECK_SIZE_NX150(GuardBreak, 0x60);
 
 }  // namespace uking::action

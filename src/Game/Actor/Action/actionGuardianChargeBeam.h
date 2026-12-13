@@ -28,6 +28,11 @@ protected:
     const sead::Vector3f* mColor_s{};
     // dynamic_param at offset 0x40
     sead::Vector3f* mTargetPos_d{};
+    // 0x48
+    f32 mElapsedTime{};
+    // 0x4c
+    f32 mTimeEnd{};
 };
+KSYS_CHECK_SIZE_NX150(GuardianChargeBeam, 0x50);
 
 }  // namespace uking::action
