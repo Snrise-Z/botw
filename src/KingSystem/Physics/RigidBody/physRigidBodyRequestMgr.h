@@ -23,6 +23,8 @@ class MotionAccessor;
 class RigidBody;
 
 class RigidBodyRequestMgr : public sead::hostio::Node {
+    friend class RigidBody;
+
 public:
     struct Config {
         float _0 = 0.6;
@@ -52,6 +54,7 @@ public:
     void calc1(ContactLayerType layer_type, bool paused);
 
     bool pushRigidBody(ContactLayerType type, RigidBody* body);
+    bool x_8(RigidBody* body, u8 type);
     void addEntityToWorld(ContactLayerType type, hkpEntity* entity);
     void removeEntityFromWorld(ContactLayerType type, hkpEntity* entity);
     // 0x0000007100fa6ebc

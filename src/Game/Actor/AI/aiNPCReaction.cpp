@@ -49,10 +49,7 @@ void NPCReaction::calc_() {
         if (child->isFinished() || child->isFailed())
             setFinished();
 
-        getCurrentChild()->getDynamicParamImpl<sead::Vector3f>(
-            &uking::act::getPlayerPosition(), "TargetPos",
-            &ksys::act::ai::ParamPack::setAITreeVariable<sead::Vector3f,
-                                                         ksys::AIDefParamType::Vec3>);
+        getCurrentChild()->setDynamicParam(uking::act::getPlayerPosition(), "TargetPos");
     }
 }
 
