@@ -15,7 +15,7 @@ public:
 
     ModelRenderUnit* mUnit;  // 0x00
     u32 mFlags;              // 0x08
-    u8 _0c[4];               // 0x0c
+    u32 mSubMeshIndex;       // 0x0c
     u32 mPriority;           // 0x10
     f32 mDepth;              // 0x14
 };
