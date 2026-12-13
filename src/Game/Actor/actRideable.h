@@ -1,6 +1,14 @@
 #pragma once
 
+#include <basis/seadTypes.h>
+#include <prim/seadSafeString.h>
 #include "Game/Actor/actRideableBase.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys::act {
+class Actor;
+}
 
 namespace uking::act {
 
@@ -8,6 +16,34 @@ namespace uking::act {
 class Rideable : public RideableBase {
     SEAD_RTTI_OVERRIDE(Rideable, RideableBase)
 public:
+    /// Links the rideable actor to the actor riding it and tracks its ride state.
+    class ProcLink {
+    public:
+        /// @return the name of the bone the rider is attached to.
+        const sead::SafeString& getRiderAttachBoneName() const;
+
+        virtual ~ProcLink();
+
+        /// The current ride state (low byte) and ride state flags (upper bytes).
+        // 0x08
+        u32 mRideState;
+        // 0x0c
+        u32 _c;
+        // 0x10
+        u32 mFlags;
+        // 0x14
+        u32 _14;
+        // 0x18
+        ksys::act::Actor* mActor;
+        // 0x20
+        ksys::act::BaseProcLink mRider;
+        // 0x30
+        u64 _30;
+        // 0x38
+        u32 _38;
+    };
+    KSYS_CHECK_SIZE_NX150(ProcLink, 0x40);
+
     ~Rideable() override;
 
     void init() override;
@@ -23,6 +59,12 @@ public:
     virtual void setExtraChargeNum();
     virtual void getExtraChargeNum();
     virtual void setRideState(u64 state);
+
+    ProcLink& getProcLink() { return mProcLink; }
+    const ProcLink& getProcLink() const { return mProcLink; }
+
+    // 0x180
+    ProcLink mProcLink;
 };
 
 }  // namespace uking::act

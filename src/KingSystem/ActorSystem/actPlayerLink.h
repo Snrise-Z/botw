@@ -2,6 +2,10 @@
 
 #include <prim/seadSafeString.h>
 
+namespace sead {
+class ControllerBase;
+}
+
 namespace ksys::act {
 
 class ActorLinkConstDataAccess;
@@ -13,7 +17,8 @@ class PlayerLink {
 public:
     virtual bool getActorViaAccessor(ActorLinkConstDataAccess* accessor);
 
-    virtual void m1();
+    /// Returns the controller the player's input is read from, or null if there is none.
+    virtual sead::ControllerBase* getControllerBaseMaybe();
     virtual void m2();
     virtual void m3();
     virtual void m4();
