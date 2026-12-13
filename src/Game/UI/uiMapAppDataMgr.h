@@ -1,6 +1,7 @@
 #pragma once
 
 #include <container/seadObjList.h>
+#include <container/seadSafeArray.h>
 #include <heap/seadDisposer.h>
 #include <math/seadBoundBox.h>
 #include <math/seadVector.h>
@@ -61,7 +62,13 @@ public:
 
     u32 mTowerMask;  // 0x120
 
-    u8 _124[0x478 - 0x124];
+    u8 _124[0x1b8 - 0x124];
+
+    /// The number of icons of each type that the map shows, indexed by the icon type
+    /// (there are 34 icon types).
+    sead::SafeArray<s32, 34> mIconNums;  // 0x1b8
+
+    u8 _240[0x478 - 0x240];
 
     /// The player's icon, used as the reference for area-based visibility.
     MapMarkerPlayer* mPlayerIcon;  // 0x478
