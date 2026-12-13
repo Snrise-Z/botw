@@ -6,7 +6,8 @@
 
 namespace uking::act {
 enum class CreateEquipmentSlot : u8;
-}
+class Player;
+}  // namespace uking::act
 
 namespace sead {
 class Heap;
@@ -25,6 +26,9 @@ namespace uking::ui {
 
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
+
+/// Returns @a player if it is non-null, or the current player actor otherwise.
+act::Player* getPlayerActor(act::Player* player);
 
 enum class EquipmentSlot;
 enum class PouchItemType;

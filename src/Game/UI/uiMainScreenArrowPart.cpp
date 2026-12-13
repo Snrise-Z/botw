@@ -50,7 +50,8 @@ void MainScreenArrowPart::init() {
 
 void MainScreenArrowPart::update() {
     // The bow animations are only shown in the states where the bow is displayed (1, 3, 5, 7).
-    if (mState == 7 || ((mState - 1) <= 4 && ((mState - 1) & 1) == 0))
+    if (mState == 7 ||
+        (static_cast<u32>(mState - 1) <= 4u && (static_cast<u32>(mState - 1) & 1u) == 0))
         updateBowChargeAndArrowCountAnims();
 }
 
