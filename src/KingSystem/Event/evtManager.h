@@ -1,11 +1,23 @@
 #pragma once
 
+#include <basis/seadTypes.h>
 #include <heap/seadDisposer.h>
 #include <math/seadMatrix.h>
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
+#include <thread/seadCriticalSection.h>
+#include "KingSystem/Event/evtIEventCallback.h"
+#include "KingSystem/Event/evtManagerResource.h"
+#include "KingSystem/Event/evtPendingEventList.h"
+#include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
+
+namespace sead {
+class Heap;
+}
 
 namespace ksys::act {
 class Actor;
+class BaseProc;
 class BaseProcLink;
 }  // namespace ksys::act
 
@@ -19,10 +31,17 @@ struct MesTransceiverId;
 
 namespace ksys::evt {
 
+class ActionContext;
+class ActorFactory;
+class BaseProcLinkForEvent;
+class Context;
 class Event;
 class EventFlowMgr;
+class EventMgrDebug;
+class EventPatroller;
+class EventSysActors;
+class EventTimelineClipTable;
 class Metadata;
-class ActorFactory;
 
 /// Builds the event name and the event flow path for the active event.
 void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* event_name,
@@ -32,7 +51,7 @@ void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* event_n
 void getActiveEventFlowPath(act::Actor* actor, sead::BufferedSafeString* flow_path);
 
 // TODO
-class Manager {
+class Manager : public IEventCallback, public ksys::ActorMessageTransceiver::IHandler {
     SEAD_SINGLETON_DISPOSER(Manager)
     Manager();
     virtual ~Manager();
@@ -62,11 +81,21 @@ public:
     bool getActiveEventName(const char** name, const char** entry_point, act::Actor* actor);
 
     /// Returns the message transceiver of the event manager, used to send event messages.
-    MesTransceiverId* getMsgTransceiverId() const { return mMsgTransceiverId; }
+    MesTransceiverId* getMsgTransceiverId() const { return mTransceiver.getId(); }
+
+    void patrolPreCalc();
+    void calc();
+    void processPendingEvents();
+    void initBeforeStageGenB();
+    void residentMgrFinish();
+    bool isEventStartableAir(const BaseProcLinkForEvent* link);
+    bool __auto12() const;
+    void stubbed();
 
     sead::Heap* getEventHeap() const { return mEventHeap; }
 
     ActorFactory* getActorFactory() const { return mActorFactory; }
+    void setActorFactory(ActorFactory* factory) { mActorFactory = factory; }
 
     EventFlowMgr* getEventFlowMgr() const { return mEventFlowMgr; }
 
@@ -92,20 +121,102 @@ public:
     f32 getClipElapsedTime(s32 clip_index) const;
 
 private:
-    u8 _28[0x20];                            // 0x28
-    MesTransceiverId* mMsgTransceiverId;     // 0x48
-    u8 _50[0x1d100 - 0x50];                  // 0x50
-    uking::act::ICamera* mCamera = nullptr;  // 0x1d100
-    u8 _1d108[0x10];                         // 0x1d108
-    bool mCameraSuspended = false;           // 0x1d118
-    u8 _1d119[0x1d180 - 0x1d119];            // 0x1d119
-    sead::Heap* mEventHeap;                  // 0x1d180
-    u8 _1d188[0x1d2c8 - 0x1d188];            // 0x1d188
-    ActorFactory* mActorFactory = nullptr;   // 0x1d2c8
-    u8 _1d2d0[0x1d2e0 - 0x1d2d0];            // 0x1d2d0
-    EventFlowMgr* mEventFlowMgr = nullptr;   // 0x1d2e0
-    u8 _1d2e8[0x1d2f4 - 0x1d2e8];            // 0x1d2e8
-    u32 mFlags = 0;                          // 0x1d2f4
+    friend class Context;
+
+    void handleAck(const ksys::MessageAck& ack) override;
+    int handleMessage(const ksys::Message& message) override;
+
+    // 0x38
+    ksys::ActorMessageTransceiver mTransceiver;
+    // 0x90
+    sead::CriticalSection mPendingEventsLock;
+    // 0xd0
+    PendingEventList mPendingEvents;
+    // 0x1d100
+    uking::act::ICamera* mCamera = nullptr;
+    // 0x1d108
+    void* _1d108 = nullptr;
+    // 0x1d110
+    EventMgrDebug* mEventMgrDebug = nullptr;
+    // 0x1d118
+    bool mCameraSuspended = false;
+    // 0x1d120
+    EventPatroller* mPatroller = nullptr;
+    // 0x1d128
+    bool _1d128 = false;
+    // 0x1d129
+    bool mEventEnded = false;
+    bool _1d12a = false;
+    bool _1d12b = false;
+    // 0x1d12c
+    bool _1d12c = false;
+    u8 _1d12d[3];
+    // 0x1d130
+    sead::CriticalSection mContextLock;
+    // 0x1d170
+    void* _1d170 = nullptr;
+    // 0x1d178
+    bool _1d178 = false;
+    u8 _1d179[7];
+    // 0x1d180
+    sead::Heap* mEventHeap = nullptr;
+    // 0x1d188
+    ManagerResource mResource;
+    // 0x1d190
+    sead::Vector3f _1d190;
+    u8 _1d19c = 0;
+    s32 _1d1a0 = 0;
+    sead::Vector3f _1d1a4;
+    u32 mResidentFlags = 0;
+    u32 _1d1b4 = 0;
+    // 0x1d1b8
+    Context* mContexts[0x20];
+    Context* mActiveContext = nullptr;
+    Context* mActiveContext2 = nullptr;
+    // 0x1d2c8
+    ActorFactory* mActorFactory = nullptr;
+    // 0x1d2d0
+    EventTimelineClipTable* mEventTimelineClipTable = nullptr;
+    // 0x1d2d8
+    ActionContext* mActionContexts = nullptr;
+    // 0x1d2e0
+    EventFlowMgr* mEventFlowMgr = nullptr;
+    // 0x1d2e8
+    void* _1d2e8 = nullptr;
+    // 0x1d2f0
+    u32 _1d2f0 = 0;
+    // 0x1d2f4
+    u32 mFlags = 0;
+    // 0x1d2f8
+    s32 mNoActiveEventFrameCount = 0;
+    // 0x1d2fc
+    u32 _1d2fc = 0;
+    // 0x1d300
+    sead::FixedSafeString<96> _1d300;
+    // 0x1d378
+    u8 _1d378[8];
+    // 0x1d380
+    sead::FixedSafeString<64> mActiveEventFlowName;
+    // 0x1d3d8
+    s32 _1d3d8;
+    // 0x1d3dc
+    u32 _1d3dc;
+    // 0x1d3e0
+    void* _1d3e0 = nullptr;
+    // 0x1d3e8
+    void* _1d3e8 = nullptr;
+    // 0x1d3f0
+    f32 _1d3f0;
+    // 0x1d3f4
+    u32 _1d3f4;
+    // 0x1d3f8
+    f32 _1d3f8;
+    // 0x1d400
+    sead::FixedSafeString<32> _1d400;
 };
+KSYS_CHECK_SIZE_NX150(Manager, 0x1d438);
+
+/// Unloads the event flows that were loaded by the manager.
+void unloadEventFlows(Manager* manager);
 
 }  // namespace ksys::evt

@@ -33,14 +33,14 @@ public:
     s32 mTerrorLevel;  // 0xc74
 
 private:
-    u8 _c78[0x372];  // 0xc78
+    u8 _c78[0x370];  // 0xc78
 
 public:
-    /// Bit 4 marks the NPC as awakened.
-    u8 _fea;  // 0xfea
+    /// NPC state flags. Bit 19 marks the NPC as asleep, bit 20 as awakened.
+    u32 mFlags;  // 0xfe8
 
 private:
-    u8 _feb[0x215];  // 0xfeb
+    u8 _fec[0x214];  // 0xfec
 };
 KSYS_CHECK_SIZE_NX150(NPC, 0x1200);
 
