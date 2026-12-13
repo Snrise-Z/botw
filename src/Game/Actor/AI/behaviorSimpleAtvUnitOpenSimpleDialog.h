@@ -19,6 +19,7 @@ public:
     void calc() override;
     void leave() override;
     void loadParams() override;
+    bool updateForPreDelete() override;
 
     virtual const sead::SafeString& getLabelName();
     virtual bool shouldSuppressDialog();
