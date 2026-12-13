@@ -13,6 +13,8 @@ namespace uking::event {
 class Action : public ksys::evt::ActionBase {
     SEAD_RTTI_OVERRIDE(Action, ksys::evt::ActionBase)
 public:
+    // NOTE: the constructor and destructor are only declared here (part 1); they are defined
+    // as part of part 2, so the class currently has no complete vtable.
     Action(const evfl::ResAction* action, ksys::evt::ActorBase* parent);
     ~Action() override;
 

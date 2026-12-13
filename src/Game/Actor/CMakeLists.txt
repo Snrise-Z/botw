@@ -20,14 +20,17 @@ target_sources(uking PRIVATE
   actActorObserverBase.h
   actActorTimer.cpp
   actActorTimer.h
+  actAITreeVariableBase.h
   actCollisionBodyIterator.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
+  actEnemy.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
   actMessageSenderDetonateSwallowedBomb.h
   actMessageSenderEnemyNotice.h
+  actNpcShopData.h
   actObserverContactLayer.h
   actPriestBossMetaAIUnit.cpp
   actPriestBossMetaAIUnit.h
@@ -44,16 +47,13 @@ target_sources(uking PRIVATE
   aiAiFactories.h
   aiQueryFactories.cpp
   aiQueryFactories.h
-  actAITreeVariableBase.h
   actActorFactory.cpp
   actActorFactory.h
   actActorUtil.h
   actDragon.cpp
   actDragon.h
-  actEnemy.h
   actLastBossMgr.cpp
   actLastBossMgr.h
-  actNpcShopData.h
   actPlayerCreateMgr.cpp
   actPlayerCreateMgr.h
   actPlayerCreateTrace.cpp

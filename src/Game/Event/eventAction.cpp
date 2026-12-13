@@ -21,10 +21,11 @@
 namespace uking::event {
 
 // NON_MATCHING: register allocation, instruction scheduling and a few equivalent addressing
-// forms differ (the outlined function is 4224 bytes vs 4204 in the original); control flow,
+// forms differ (the outlined function is 4228 bytes vs 4204 in the original); control flow,
 // calls and logic are identical.
 void Action::setupParams(ksys::evt::ActionContext& context, const evfl::ParamAccessor& params) {
     auto* parent = getParent();
+    // The original performs (and discards) this cast; keep it for faithful codegen.
     auto* proc = parent->getProcLink().getProc(nullptr);
     sead::DynamicCast<ksys::act::Actor>(proc);
 
@@ -132,8 +133,10 @@ void Action::setupParams(ksys::evt::ActionContext& context, const evfl::ParamAcc
             if (root_ai) {
                 void* value = nullptr;
                 if (root_ai->getAITreeVariable(&value, "SharpWeaponAddParam")) {
-                    auto* param = sead::DynamicCast<SharpWeaponAddParam>(
-                        static_cast<uking::AITreeVariableBase*>(value));
+                    // getAITreeVariable(void**) hands back the address of the stored void* cell,
+                    // so dereference it once to get the AI tree variable object.
+                    auto* var = *static_cast<uking::AITreeVariableBase**>(value);
+                    auto* param = sead::DynamicCast<SharpWeaponAddParam>(var);
                     modifier = param ? &param->mModifierInfo : nullptr;
                 }
             }
