@@ -172,6 +172,9 @@ bool isAirOctaWoodPlatformDlc(const sead::SafeString& name);
 
 const sead::SafeString& getDefaultDropActor();
 
+/// Returns the "Tgt" physics body group name.
+const sead::SafeString& getStr_Tgt();
+
 void getRevivalGridPosition(const sead::Vector3f& pos, int* col1, int* row1, int* col2, int* row2);
 
 bool getSameGroupActorName(sead::SafeString* name, BaseProcLink* link);
