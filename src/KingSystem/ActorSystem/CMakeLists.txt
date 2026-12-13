@@ -2,6 +2,9 @@ target_sources(uking PRIVATE
     actFarActorMerge.h
     actHorseOptions.h
     actLODMgr.h
+    actPlayerArmors.cpp
+    actPlayerArmors.h
+    actPlayerArmorsBase.h
     actPlayerLink.h
     actPreActorPool.cpp
     actPreActorPool.h
@@ -10,8 +13,13 @@ target_sources(uking PRIVATE
     actVillagerMgr.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
+    AS/asElement.h
+    AS/asIntSelector.cpp
+    AS/asIntSelector.h
     AS/ASList.h
     AS/ASList.cpp
+    AS/asSelector.h
+    AS/asSelectorBase.h
     AS/asSequence.h
     Attention/actAttCheck.h
     Attention/actAttClient.cpp
@@ -152,6 +160,8 @@ target_sources(uking PRIVATE
     actLifeRecoveryInfo.h
     actLodState.cpp
     actLodState.h
+    actNearestActorSearch.cpp
+    actNearestActorSearch.h
     actPhysicsConstraints.cpp
     actPhysicsConstraints.h
     actPhysicsUserTag.cpp

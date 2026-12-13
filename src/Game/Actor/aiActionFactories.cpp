@@ -909,6 +909,7 @@
 #include "Game/Actor/Action/actionMultiVacuumRotScaleTimeByDist.h"
 #include "Game/Actor/Action/actionNPCAnchorWait.h"
 #include "Game/Actor/Action/actionNPCArmorProcessing.h"
+#include "Game/Actor/Action/actionNPCArtistAnchorWait.h"
 #include "Game/Actor/Action/actionNPCBuyHorse.h"
 #include "Game/Actor/Action/actionNPCBuyItem.h"
 #include "Game/Actor/Action/actionNPCCalculateMaterialValue.h"
@@ -2335,7 +2336,7 @@ static Factory sActionFactories[] = {
     {0x54b2e245, Factory::make<action::GuardianStopWait>},
     {0x54dd0b3f, Factory::make<action::AscendingCurrent>},
     {0x54fab927, Factory::make<action::PlayerWaterFallJump>},
-    {0x5505dd87, Factory::make<ksys::act::ai::DummyAction>},
+    {0x5505dd87, Factory::make<action::NPCArtistAnchorWait>},
     {0x55186276, Factory::make<action::EnemyFortressChatSpeak>},
     {0x551d52c3, Factory::make<action::AirWallHorse>},
     {0x556d99a6, Factory::make<action::EventUnregisterFromDeathCounter>},

@@ -344,6 +344,7 @@ public:
 
     void removeCookResult(const sead::SafeString& name = {}, s32 effect_type = 0x11,
                           bool check_effect = false);
+    void removeSoldItemCount(PouchItem* item, int count);
 
     bool switchEquipment(const sead::SafeString& name, int* value = nullptr,
                          act::WeaponModifierInfo* modifier = nullptr);
@@ -362,6 +363,8 @@ public:
 
     int countArmorDye() const;
     int countAlreadyDyedArmor() const;
+    /// Apply the currently selected dye colour to every equipped piece of armour.
+    void dyeEquippedArmor();
 
     int getNextGrabbedItemIndex() const;
     bool canGrabAnotherItem() const;
@@ -395,6 +398,8 @@ public:
     PouchCategory getTabCategory(s32 tab) const;
     /// Count the number of tabs that contain items of the given category.
     s32 countTabsInCategory(PouchCategory category) const;
+    /// Return the index of the first tab that holds items of the given category.
+    s32 getFirstTabIndexOfCategory(PouchCategory category) const;
 
     bool hasItemDye() const;
     bool hasItemDye(int color) const;
