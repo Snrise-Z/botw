@@ -36,7 +36,7 @@ bool System::init(const InitArg& arg) {
         return false;
 
     nullsub_4162();
-    ksys::frm::Controller::instance()->__auto0(0, true);
+    ksys::frm::Controller::instance()->setInputFlag(0, true);
     MotionSensor::setInstance(&mMotionSensor);
     ksys::util::adjustHeapOrCurrentHeap(mHeap);
     return true;

@@ -52,6 +52,7 @@ public:
         _100000 = 0x100000,
         StaticCompoundInstanceEnabled = 0x200000,
         _400000 = 0x400000,
+        _1000000 = 0x1000000,
         _2000000 = 0x2000000,
         _10000000 = 0x10000000,
         _20000000 = 0x20000000,
@@ -100,6 +101,7 @@ public:
     ~Object();
 
     void initData(MubinIter* iter, u8 idx, u32 actor_data_idx, ActorData* data);
+    void initTraverseDist(ActorData* data);
     void free();
 
     void registerBaseProc(act::BaseProc* proc);
@@ -201,6 +203,7 @@ public:
     const auto& getActorFlags8() const { return mActorFlags8; }
     auto& getActorFlags8() { return mActorFlags8; }
     const auto& getHardModeFlags() const { return mHardModeFlags; }
+    auto& getHardModeFlags() { return mHardModeFlags; }
 
     auto getActorDataIdx() const { return mActorDataIdx; }
     auto getIdx() const { return mIdx; }

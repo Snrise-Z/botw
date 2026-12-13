@@ -19,6 +19,8 @@ class PlayerCarryBoxMgr : public ksys::ActorMessageTransceiver::IHandler {
 public:
     virtual ~PlayerCarryBoxMgr();
 
+    void init(sead::Heap* heap);
+
     void handleCarryBoxEventMaybe(s32 event, ksys::act::BaseProc* actor);
 
 private:

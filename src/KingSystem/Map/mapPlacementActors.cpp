@@ -1,8 +1,11 @@
 #include "KingSystem/Map/mapPlacementActors.h"
 
 #include <basis/seadNew.h>
+#include <codec/seadHashCRC32.h>
 #include <cstring>
+#include <gsys/gsysParticleMgr.h>
 #include <new>
+#include <nn/os.h>
 #include <prim/seadScopedLock.h>
 #include <time/seadTickTime.h>
 #include "Game/AOC/aocHardModeManager.h"
@@ -10,15 +13,25 @@
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorTemplate.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/ActorSystem/actDebug.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/Ecosystem/ecoSystem.h"
+#include "KingSystem/Effect/eftEffectModelData.h"
+#include "KingSystem/Effect/eftEffectModelMgr.h"
+#include "KingSystem/Effect/eftSystem.h"
+#include "KingSystem/Effect/eftVfxSystemLayout.h"
+#include "KingSystem/Graphics/gfxForestRenderer.h"
 #include "KingSystem/Map/mapDebug.h"
 #include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Map/mapObjectGenGroup.h"
 #include "KingSystem/Map/mapObjectLink.h"
 #include "KingSystem/Map/mapPlacement18.h"
 #include "KingSystem/Map/mapPlacementAreaMgr.h"
+#include "KingSystem/Map/mapPlacementMapMgr.h"
 #include "KingSystem/Map/mapPlacementMgr.h"
+#include "KingSystem/Map/mapPlacementTree.h"
+#include "KingSystem/Resource/resModelResource.h"
+#include "KingSystem/System/StagePreActorCache.h"
 
 namespace ksys::map {
 
@@ -330,6 +343,34 @@ void PlacementActors::checkResLoadStartedAndFailed() {
     }
 }
 
+// NON_MATCHING: codegen only: the compiler writes each ActorData's flag bytes and state as one
+// merged word store instead of the original's separate halfword/byte stores and schedules the
+// zero-initialisation of the object in a different order; all fields are initialised and every
+// call is identical.
+PlacementActors::PlacementActors(sead::Heap* heap, act::ActorCreator* actor_creator, s32 num_objs,
+                                 sead::Heap* debug_heap)
+    : mHeap(heap), mDebugHeap(nullptr), mActorCreator(actor_creator), mP18(nullptr),
+      mPreActorPool(nullptr), mActorModels() {
+    static_cast<void>(debug_heap);
+
+    mActorModels.initOffset(-1);
+    memset(mX_f8, 0, sizeof(mX_f8));
+    mActorDataMapSize = 0;
+
+    // The pool block is cleared before its constructor runs: the constructor does not initialise
+    // all of its memory when num_objs is non-positive.
+    void* pool_mem = operator new(sizeof(act::PreActorPool), heap, 8);
+    memset(pool_mem, 0, sizeof(act::PreActorPool));
+    mPreActorPool = new (pool_mem) act::PreActorPool(heap, num_objs);
+    mAreaMgr = new (heap, 8) PlacementAreaMgr();
+    mDragonFire = nullptr;
+    mDragonIce = nullptr;
+    mDragonElectric = nullptr;
+
+    mActorModels.initOffset(0);
+    mInnerDataIdx = 0;
+}
+
 PlacementActors::~PlacementActors() {
     for (s32 i = 0; i < mActorData.size(); ++i)
         deleteActorData(&mActorData[i]);
@@ -618,6 +659,216 @@ Object* PlacementActors::getObj(int group_idx, int object_idx) {
 void PlacementActors::freeObjects() {
     if (mPreActorPool != nullptr)
         mPreActorPool->freeObjects();
+}
+
+Object* PlacementActors::getStaticObj_0(int object_idx) {
+    auto& group = mPreActorPool->getGroup(0);
+    if (static_cast<u32>(object_idx) < static_cast<u32>(group.mCapacity))
+        return &group.mObjects[object_idx];
+    return group.mObjects;
+}
+
+Object* PlacementActors::getStaticObj_1(int object_idx) {
+    auto& group = mPreActorPool->getGroup(0);
+    if (static_cast<u32>(object_idx) < static_cast<u32>(group.mCapacity))
+        return &group.mObjects[object_idx];
+    return group.mObjects;
+}
+
+Object* PlacementActors::getStaticObj(int object_idx) {
+    auto& group = mPreActorPool->getGroup(0);
+    if (static_cast<u32>(object_idx) < static_cast<u32>(group.mCapacity))
+        return &group.mObjects[object_idx];
+    return group.mObjects;
+}
+
+Object* PlacementActors::getStaticObj_2(s32 idx) const {
+    auto& group = mPreActorPool->getGroup(0);
+    if (static_cast<u32>(idx) < static_cast<u32>(group.mCapacity))
+        return &group.mObjects[idx];
+    return group.mObjects;
+}
+
+int PlacementActors::getNumObjs(int group_idx) const {
+    return mPreActorPool->getGroup(group_idx).mNumInUse;
+}
+
+int PlacementActors::getStaticNumInUse() {
+    return mPreActorPool->getGroup(0).mNumInUse;
+}
+
+u32 PlacementActors::getNumStaticObjs() const {
+    return mPreActorPool->getGroup(0).mNumInUse;
+}
+
+void PlacementActors::setNumInUseForStaticGroup(int num) {
+    mPreActorPool->getGroup(0).mNumInUse = num;
+}
+
+PlacementMap* PlacementActors::getMapNextGroup(int group_idx) {
+    return mPreActorPool->getGroup(group_idx).mMap;
+}
+
+s32 PlacementActors::allocGroupForDynamicMap(PlacementMap* pmap) {
+    return mPreActorPool->allocGroupForDynamicMap(pmap);
+}
+
+void PlacementActors::resetGroup(int group_idx) {
+    mPreActorPool->resetGroup(group_idx);
+}
+
+s32 PlacementActors::getNumGroups() const {
+    return 10;
+}
+
+void PlacementActors::reinitActorDataEntryForTreeBuild() {
+    for (s32 i = 0; i < mActorDataMapSize; ++i) {
+        ActorData& data = mActorData[i];
+        initActorDataEntry(&data, data.mActorName.cstr());
+    }
+}
+
+// NON_MATCHING: the compiler materialises the zero used to clear the new entry's flags as a
+// temporary on the stack and copies it into both flag words, instead of storing zero directly;
+// the control flow, the map insertion and every call are identical.
+s32 PlacementActors::findOrInsertActorData(const char* name) {
+    const u32 hash = sead::HashCRC32::calcStringHash(name);
+
+    if (auto* node = mActorDataMap.find(hash))
+        return node->value();
+
+    const s32 idx = mActorDataMapSize++;
+    ActorData& data = mActorData[idx];
+    data.mResDerived.requestedLoad();
+    data.mFlags.makeAllZero();
+    data.mState = 0;
+    initActorDataEntry(&data, name);
+    mActorDataMap.insert(hash, s16(idx));
+    return idx;
+}
+
+// NON_MATCHING: register allocation, stack slot assignment and instruction scheduling differ (the
+// parameters and the actor data pointer are assigned different callee-saved registers, the string
+// temporaries use different stack slots and the float operands are ordered differently); the
+// control flow, every call and every flag update are identical, and the emitted code is within 4%
+// of the original's size.
+Object* PlacementActors::allocAndInitObj(int group, PlacementMapMgr* mgr,
+                                         const char* unit_config_name, MubinIter* iter, u8 idx,
+                                         bool x) {
+    const char* profile = nullptr;
+    if (act::ActorDebug::instance() != nullptr) {
+        if (act::InfoData::instance()->getActorProfile(&profile, unit_config_name) && !x) {
+            if (!act::ActorDebug::instance()->isProfileEnabled(profile))
+                return nullptr;
+        }
+    }
+
+    Object* obj = mPreActorPool->allocObj(group);
+    if (obj == nullptr)
+        return nullptr;
+
+    const s32 actor_data_idx = findOrInsertActorData(unit_config_name);
+    ActorData& data = mActorData[actor_data_idx];
+    obj->initData(iter, idx, actor_data_idx, &data);
+
+    bool value = false;
+    if (iter->tryGetParamBoolByKey(&value, "IsLazyTraverse"))
+        obj->getFlags0().set(Object::Flag0::_1000000);
+
+    if (iter->tryGetParamBoolByKey(&value, "IsHardModeActor"))
+        obj->getHardModeFlags().change(Object::HardModeFlag::IsHardModeActor, value);
+
+    if (iter->tryGetParamBoolByKey(&value, "DisableRankUpForHardMode"))
+        obj->getHardModeFlags().change(Object::HardModeFlag::DisableRankup, value);
+
+    if (iter->tryGetParamBoolByKey(&value, "IsIchigekiActor"))
+        obj->getHardModeFlags().change(Object::HardModeFlag::IsOneHitChallengeActor, value);
+
+    if (profile != nullptr) {
+        const sead::SafeString profile_str(profile);
+        // The original evaluates both of these but discards the results.
+        if (profile_str.findIndex("Area") == -1)
+            obj->getScale();
+        profile_str.findIndex("Dynamic");
+    }
+
+    s32 field_body_group = -1;
+    if (iter->tryGetParamIntByKey(&field_body_group, "FieldBodyGroup") && field_body_group >= 0 &&
+        !obj->isFlags8Cleared())
+        obj->setFieldATrue();
+
+    if (iter->tryGetParamBoolByKey(&value, "TurnActorNearEnemy") && value) {
+        const sead::Vector3f& pos = obj->getTranslate();
+        const f32 x_plus_240 = pos.x + 240.0f;
+        const f32 z_plus_950 = pos.z + 950.0f;
+        if (x_plus_240 * x_plus_240 + z_plus_950 * z_plus_950 >= 108900.0f) {
+            const f32 x_plus_995 = pos.x + 995.0f;
+            const f32 z_minus_1915 = pos.z - 1915.0f;
+            if (x_plus_995 * x_plus_995 + z_minus_1915 * z_minus_1915 >= 372100.0f)
+                obj->setFieldATrue();
+        }
+    }
+
+    const s32 map_type = mgr->getMapProperties()->getType();
+    if (idx != 0 && map_type == 2)
+        obj->setFieldATrue();
+
+    if (!data.mFlags.isOnBit(ActorData::Flag::MessageDialogViewBoard)) {
+        const char* unique_name = nullptr;
+        if (iter->tryGetParamStringByKey(&unique_name, "UniqueName") && unique_name != nullptr &&
+            unique_name[0] != '\0') {
+            obj->setFieldATrue();
+            obj->getFlags().set(Object::Flag::HasUniqueName);
+        }
+    }
+
+    s32 init_motion_status = 0;
+    if (iter->tryGetParamIntByKey(&init_motion_status, "InitMotionStatus") &&
+        init_motion_status != 0)
+        obj->setFieldATrue();
+
+    if (data.mActorFlags8.isOn(ActorFlag8::CanGetPouch)) {
+        bool is_create_sharp_weapon = false;
+        if (iter->tryGetParamBoolByKey(&is_create_sharp_weapon, "IsCreateSharpWeapon") &&
+            is_create_sharp_weapon)
+            obj->getFlags().set(Object::Flag::IsCreateSharpWeapon);
+    }
+
+    gfx::ForestRenderer* forest_renderer = StagePreActorCache::instance()->getForestRenderer();
+    if (forest_renderer != nullptr) {
+        const s32 index = forest_renderer->x_7(obj->getTranslate());
+        if (index != -1) {
+            obj->getFlags0().set(Object::Flag0::_40000);
+            obj->getFlags0().reset(Object::Flag0::_8);
+            obj->getFlags0().set(Object::Flag0::_80000);
+            forest_renderer->x_8(index, true, true);
+        }
+    }
+
+    sead::Vector3f traverse_pos;
+    if (iter->tryGetFloatArrayByKey(&traverse_pos.x, "TraversePos"))
+        obj->getFlags().set(Object::Flag::HasTraversePos);
+
+    if (iter->tryGetParamBoolByKey(&value, "OnlyOne")) {
+        data.mFlags.setBit(ActorData::Flag::_48);
+        data.mSavedTranslate = obj->getTranslate();
+        data.mSavedRotate = obj->getRotate();
+        data.mSavedScale = obj->getScale();
+    }
+
+    if (data.mFlags.isOnBit(ActorData::Flag::Dragon)) {
+        if (data.mActorName == "Enemy_Dragon_Fire")
+            mDragonFire = obj;
+        if (data.mActorName == "Enemy_Dragon_Ice")
+            mDragonIce = obj;
+        if (data.mActorName == "Enemy_Dragon_Electric")
+            mDragonElectric = obj;
+    }
+
+    obj->getFlags0().set(Object::Flag0::_1);
+    obj->initTraverseDist(&data);
+
+    return obj;
 }
 
 // NON_MATCHING: the compiler keeps the `this` pointer in a callee-saved register instead of
@@ -964,13 +1215,13 @@ bool PlacementActors::spawnActor(Object* obj) {
             const char* new_name;
             if (hm->rankUpEnemy(scaled_name, *obj, &new_name))
                 created = mActorCreator->requestCreateMapActor(
-                    new_name, mHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
+                    new_name, mDebugHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
             else
                 created = mActorCreator->requestCreateMapActor(
-                    scaled_name, mHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
+                    scaled_name, mDebugHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
         } else {
-            created = mActorCreator->requestCreateMapActor(scaled_name, mHeap, &obj->getMubinIter(),
-                                                           obj, nullptr, 1, &pack);
+            created = mActorCreator->requestCreateMapActor(
+                scaled_name, mDebugHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
         }
     } else {
         auto* hm = uking::aoc::HardModeManager::instance();
@@ -980,13 +1231,14 @@ bool PlacementActors::spawnActor(Object* obj) {
             const char* new_name;
             if (hm->rankUpEnemy(data.mActorName, *obj, &new_name))
                 created = mActorCreator->requestCreateMapActor(
-                    new_name, mHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
+                    new_name, mDebugHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
             else
-                created = mActorCreator->requestCreateMapActor(
-                    data.mActorName.cstr(), mHeap, &obj->getMubinIter(), obj, nullptr, 1, nullptr);
+                created = mActorCreator->requestCreateMapActor(data.mActorName.cstr(), mDebugHeap,
+                                                               &obj->getMubinIter(), obj, nullptr,
+                                                               1, nullptr);
         } else {
             created = mActorCreator->requestCreateMapActor(
-                data.mActorName.cstr(), mHeap, &obj->getMubinIter(), obj, nullptr, 1, nullptr);
+                data.mActorName.cstr(), mDebugHeap, &obj->getMubinIter(), obj, nullptr, 1, nullptr);
         }
     }
 
@@ -1088,6 +1340,80 @@ void PlacementActors::threadSpawnGenGroupActors(const sead::Vector3f& pos,
         }
 
         obj->getFlags0().reset(Object::Flag0::_10000);
+    }
+}
+
+void PlacementActors::rebuildTree(PlacementTree* tree) {
+    // The tick readings only bracket the rebuild for timing purposes; their values are discarded.
+    nn::os::GetSystemTick();
+
+    tree->mLock.writeLock();
+    tree->resetPlacementObjPtrs();
+    mPreActorPool->x_0(tree);
+    tree->mLock.writeUnlock();
+
+    nn::os::GetSystemTick();
+
+    PlacementMgr::instance()->mFlags.reset(PlacementMgr::MgrFlag::_20000);
+    PlacementMgr::instance()->mFlags.set(PlacementMgr::MgrFlag::_1);
+}
+
+void PlacementActors::createActorModel(ActorData* data) {
+    if (!data->mActorFlags8.isOn(ActorFlag8::_8))
+        return;
+
+    data->mPlacementActor = new (mDebugHeap, 8) PlacementActor(data, mDebugHeap);
+
+    const auto lock = sead::makeScopedLock(mEffectModelMutex);
+    mActorModels.pushBack(data->mPlacementActor);
+}
+
+void PlacementActors::updateActorModels() {
+    const auto lock = sead::makeScopedLock(mEffectModelMutex);
+
+    for (PlacementActor& actor : mActorModels)
+        actor.update();
+}
+
+// NON_MATCHING: codegen only: the compiler materialises the default colour components of the
+// model info as immediates instead of loading them from the shared constant pool and assigns
+// different registers to the effect and particle managers; the control flow and every call are
+// identical.
+void PlacementActors::createEffectModel(ActorData* data) {
+    if (data->mEffectModel != nullptr)
+        return;
+
+    act::InfoData::ModelInfo info;
+    act::InfoData::instance()->getModelInfo(data->mActorName.cstr(), info);
+    if (info.bfres == nullptr)
+        return;
+
+    auto* model_res = sead::DynamicCast<res::ModelResource>(data->mResDerived.getResource());
+    if (model_res == nullptr)
+        return;
+
+    auto* layout =
+        reinterpret_cast<eft::VfxSystemLayout*>(gsys::ParticleMgr::instance()->getNnVfxSystem());
+    data->mEffectModel = eft::System::instance()->getEffectModelMgr().entry(
+        layout->mEffectModelHeap, nullptr, model_res, info.bfres);
+}
+
+void PlacementActors::releaseEffectModel(ActorData* data) {
+    if (data->mEffectModel != nullptr) {
+        eft::System::instance()->getEffectModelMgr().requestDeleteModel(nullptr,
+                                                                        data->mEffectModel);
+        eft::System::instance()->getEffectModelMgr().release(nullptr, data->mEffectModel);
+        data->mEffectModel = nullptr;
+    }
+
+    if (data->mPlacementActor != nullptr) {
+        {
+            const auto lock = sead::makeScopedLock(mEffectModelMutex);
+            mActorModels.erase(data->mPlacementActor);
+        }
+
+        delete data->mPlacementActor;
+        data->mPlacementActor = nullptr;
     }
 }
 
