@@ -30,6 +30,9 @@ protected:
     const float* mThroughDist_s{};
     // dynamic_param at offset 0x48
     sead::Vector3f* mTargetPos_d{};
+    // 0x50: runtime state used by the base class (not modelled yet)
+    u8 _50[0x88];
 };
+KSYS_CHECK_SIZE_NX150(LinearFlyAttackBase, 0xd8);
 
 }  // namespace uking::action

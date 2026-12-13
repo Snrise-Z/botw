@@ -26,7 +26,8 @@ protected:
     /// Whether the move impulse has already been applied while the player is on the actor.
     // 0x30
     bool mIsImpulseApplied = false;
-    // 0x31 (written but not read by any decompiled function)
+    // 0x31: zero-initialised together with mIsImpulseApplied but never read by any decompiled
+    // function; needed to keep the class size at its original value.
     u8 _31 = 0;
 };
 KSYS_CHECK_SIZE_NX150(ApplyMoveImpulse, 0x38);
