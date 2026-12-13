@@ -107,7 +107,7 @@ void ForkSwapPartsItemFromDropTable::calc_() {
             auto* proc = handle.releaseAndWakeProc();
             if (sead::IsDerivedFrom<ksys::act::Actor>(proc)) {
                 if (mPartsKey_s[i].isEmpty()) {
-                    proc->deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+                    proc->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
                 } else {
                     proc->sleep(ksys::act::BaseProc::SleepWakeReason::_0);
 
@@ -115,7 +115,7 @@ void ForkSwapPartsItemFromDropTable::calc_() {
                         ksys::act::getActorPartsActor(&enemy->getPartsActorList(), mPartsKey_s[i]);
                     ksys::act::ActorLinkConstDataAccess accessor;
                     ksys::act::acquireActor(&link, &accessor);
-                    accessor.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+                    accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
 
                     ksys::act::resetActorPartsActor(&enemy->getPartsActorList(), mPartsKey_s[i]);
                     ksys::act::setActorPartsActor(&enemy->getPartsActorList(), mPartsKey_s[i],
