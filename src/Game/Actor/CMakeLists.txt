@@ -22,6 +22,9 @@ target_sources(uking PRIVATE
   actCollisionBodyIterator.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
+  actDropData.h
+  actDropTable.h
+  actDropTableEntry.h
   actEquipDisplayChild.h
   actMessageSender.cpp
   actMessageSender.h
@@ -42,13 +45,13 @@ target_sources(uking PRIVATE
   actWildHorseMgr.h
   actWolfLink.cpp
   actWolfLink.h
+  aiBehaviorFactories.cpp
   IceMakerMgr.cpp
   IceMakerMgr.h
   aiActionFactories.cpp
   aiActionFactories.h
   aiAiFactories.cpp
   aiAiFactories.h
-  aiBehaviorFactories.cpp
   aiQueryFactories.cpp
   aiQueryFactories.h
   actAITreeVariableBase.h
