@@ -179,6 +179,7 @@ target_sources(uking PRIVATE
   actionAscendingCurrentFixedSize.h
   actionAscendingCurrentShieldable.cpp
   actionAscendingCurrentShieldable.h
+  actionASController.h
   actionASPlayRotateTurnToTarget.cpp
   actionASPlayRotateTurnToTarget.h
   actionASPlaySimpleAnmDriven.cpp
@@ -1987,6 +1988,7 @@ target_sources(uking PRIVATE
   actionMessageSenderPlayerAreaInOut.cpp
   actionMessageSenderPlayerAreaInOut.h
   actionMessageSenderPriestBossCloneCtrl.h
+  actionMessageSenderTeachPlayerInArea.h
   actionMimic.cpp
   actionMimic.h
   actionMimicFreeze.cpp
@@ -2997,6 +2999,7 @@ target_sources(uking PRIVATE
   actionTestAction.h
   actionThrow.cpp
   actionThrow.h
+  actionThrowASController.h
   actionThrowLeft.cpp
   actionThrowLeft.h
   actionThrown.cpp
