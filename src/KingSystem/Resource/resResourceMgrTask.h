@@ -22,6 +22,7 @@
 #include "KingSystem/Resource/resCounter.h"
 #include "KingSystem/Resource/resInfoContainer.h"
 #include "KingSystem/Resource/resTempResourceLoader.h"
+#include "KingSystem/Resource/resTextureHandleMgr.h"
 #include "KingSystem/Resource/resUnit.h"
 #include "KingSystem/Resource/resUnitPool.h"
 #include "KingSystem/System/OverlayArena.h"
@@ -211,6 +212,11 @@ public:
     void pauseThreads();
     void resumeThreads();
 
+    void jamThreadMessageQueuesAndWait();
+    void jamThreadMessageQueuesAndWait2();
+
+    void defragAllMemoryMgr();
+
     sead::SZSDecompressor* getSzsDecompressor();
     void unlockSzsDecompressorCS();
     bool getUncompressedSize(u32* size, const sead::SafeString& path,
@@ -371,7 +377,7 @@ private:
     ResourceUnitPool mUnitPool;
     sead::CriticalSection mUnitsCS;
     sead::OffsetList<ResourceUnit> mUnits;
-    sead::OffsetList<bool> mSomeList;  // TODO: fix the type and rename
+    sead::OffsetList<TextureHandleMgr::Unit> mTexUnits;
 
     sead::FileDevice* mSeadMainFileDevice = nullptr;
     OffsetReadFileDevice* mOffsetReadFileDevice = nullptr;
@@ -418,8 +424,7 @@ private:
     u32 _9c0d8c = 0;
     u32 mArenaIdx = 0;
     u32 _9c0d94;
-    u8 _9c0d98 = 1;
-    size_t _9c0da0 = 500;
+    OverlayArena::HeapSizeArg mHeapSizeArg{1, 500};
 
     Task mTask;                           // TODO: rename
     sead::CriticalSection mCritSection4;  // TODO: rename
