@@ -2,6 +2,8 @@
 
 namespace uking::action {
 
+// NON_MATCHING: the fields of this class beyond 0x70 are not modelled yet, so this constructor
+// initialises fewer fields than the original (the same fields it does initialise match).
 BattleCloseLevelFlyMoveBase::BattleCloseLevelFlyMoveBase(const InitArg& arg)
     : ksys::act::ai::Action(arg) {}
 

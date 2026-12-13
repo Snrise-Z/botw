@@ -38,6 +38,10 @@ protected:
     const float* mDownSpeed_s{};
     // dynamic_param at offset 0x68
     sead::Vector3f* mTargetPos_d{};
+
+    // VFRValue state, the character controller accessor and the movement controller owned by
+    // this base class are not modelled yet.
+    /* 0x70 */ u8 _70[0x80];
 };
 
 }  // namespace uking::action
