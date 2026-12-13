@@ -39,7 +39,9 @@ PriestBossAttackSelector::~PriestBossAttackSelector() {
         node = next;
     }
 
-    operator delete[](mEntryPool);
+    if (mEntryPool)
+        operator delete[](mEntryPool);
+
     mEntryPoolCount = 0;
     mFreeList = nullptr;
     mEntryPool = nullptr;
