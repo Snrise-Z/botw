@@ -2,8 +2,8 @@
 
 namespace aal {
 
-void NamedObj::setObjName(const sead::SafeString& name) {
-    mName = name;
+void NamedObj::setObjName(const sead::SafeStringBase<char>& name) {
+    mObjName = name;
 }
 
 }  // namespace aal

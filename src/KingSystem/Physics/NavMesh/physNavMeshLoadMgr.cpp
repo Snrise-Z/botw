@@ -40,7 +40,7 @@ void NavMeshLoadMgr::load(sead::Heap* heap, const sead::SafeString& path) {
 
     res::LoadRequest request(0x10, 0, false);
     request.mRequester = "NavMeshLoadMgr";
-    request._22 = true;
+    request.mIsOnDemandLoad = true;
 
     if (auto* mgr = aoc::Manager::instance())
         request.mAocFileDevice = mgr->getFileDeviceForNavMesh(mPath);

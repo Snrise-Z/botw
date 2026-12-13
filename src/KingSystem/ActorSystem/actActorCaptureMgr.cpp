@@ -26,7 +26,7 @@ void ActorCaptureMgr::init(const InitArg& arg) {
 
     res::LoadRequest req;
     req.mRequester = "ActorCaptureMgr";
-    req._26 = false;
+    req.mDeferUnload = false;
     mDummyFile.load("Actor/ActorCapture/Dummy.bactcapt", &req);
 }
 

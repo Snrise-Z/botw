@@ -23,6 +23,9 @@ add_library(aal OBJECT
   include/aal/IAudioFrameProcess.h
   include/aal/ISpatialCalculatorFactory.h
   include/aal/ISpeakerBalanceSupplier.h
+  include/aal/Listener.h
+  include/aal/ListenerMgr.h
+  include/aal/ListenerPoser.h
   include/aal/NamedObj.h
   include/aal/Shape.h
   include/aal/SimpleTimedFader.h
@@ -40,6 +43,7 @@ add_library(aal OBJECT
   src/aal/AuxBusMgr.cpp
   src/aal/BiquadFilterPreset.cpp
   src/aal/NamedObj.cpp
+  src/ListenerMgr.cpp
   src/dummy.cpp
 )
 

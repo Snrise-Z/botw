@@ -7,13 +7,15 @@ namespace aal {
 /// Base class for objects that have a name.
 class NamedObj {
 public:
-    NamedObj() : mName("") {}
+    NamedObj() : mObjName("") {}
     virtual ~NamedObj() = default;
 
-    virtual void setObjName(const sead::SafeString& name);
+    virtual void setObjName(const sead::SafeStringBase<char>& name);
+
+    const sead::SafeStringBase<char>& getObjName() const { return mObjName; }
 
 protected:
-    sead::SafeString mName;  // 0x08
+    sead::SafeStringBase<char> mObjName;  // 0x08
 };
 static_assert(sizeof(NamedObj) == 0x18, "aal::NamedObj size mismatch");
 
