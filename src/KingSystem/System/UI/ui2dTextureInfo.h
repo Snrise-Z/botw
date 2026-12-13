@@ -12,10 +12,11 @@ class ResourceTextureInfo;
 /// Describes the texture that a UI material uses.
 class TextureInfo {
 public:
-    virtual ~TextureInfo();
+    virtual ~TextureInfo() = default;
 
-    ResourceTextureInfo* mTexture = nullptr;  // 0x08
-    u32 _10 = 0;                              // 0x10
+    // -1 is the "no texture" sentinel used by the original constructor.
+    ResourceTextureInfo* mTexture = reinterpret_cast<ResourceTextureInfo*>(-1);  // 0x08
+    u32 _10 = 0;                                                                 // 0x10
 };
 KSYS_CHECK_SIZE_NX150(TextureInfo, 0x18);
 

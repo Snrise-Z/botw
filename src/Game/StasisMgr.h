@@ -1,0 +1,44 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include <heap/seadDisposer.h>
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace uking {
+
+/// Manages the Stasis rune.
+class StasisMgr {
+    SEAD_SINGLETON_DISPOSER(StasisMgr)
+
+public:
+    virtual ~StasisMgr();
+
+    /// Fraction of the cooldown that has elapsed (0 to 1).
+    f32 getCooldownRatio() const;
+
+    /// Whether stasis is currently freezing a target.
+    bool isActive() const { return mIsActive != 0; }
+    /// Whether stasis was freezing a target on the previous frame.
+    bool wasActive() const { return mWasActive != 0; }
+    const ksys::act::BaseProcLink& getStasisTargetLink() const { return mStasisTargetLink; }
+
+private:
+    // Additional polymorphic base subobjects that have not been decompiled yet.
+    u8 _28[0x18];  // 0x28
+
+    u8 _40;  // 0x40
+    u8 _41;  // 0x41
+    /// Whether stasis is currently freezing a target.
+    u8 mIsActive;  // 0x42
+    /// The previous value of mIsActive, used to detect when stasis is first applied.
+    u8 mWasActive;  // 0x43
+
+    // The cooldown timer, the target array and the manager's other fields; not decompiled yet.
+    u8 _44[0x32e0 - 0x44];  // 0x44
+
+    /// Link to the actor stasis is currently affecting.
+    ksys::act::BaseProcLink mStasisTargetLink;  // 0x32e0
+};
+
+}  // namespace uking

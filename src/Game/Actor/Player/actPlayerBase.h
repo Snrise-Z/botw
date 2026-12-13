@@ -284,7 +284,12 @@ public:
     // bit 0x20 is set once the equipment change request was handed off to the game.
     u32 mFlags;  // 0xc98
 
-    u8 _c9c[0x7c];  // 0xc9c
+    u8 _c9c[0x56];  // 0xc9c
+
+    /// Player state flags. Bit 6 is set while the Magnesis rune is holding an object.
+    u8 mStateFlags;  // 0xcf2
+
+    u8 _cf3[0x25];  // 0xcf3
 
     /// The player's current hell (trial) type; -1 when unset.
     s32 mHellType;  // 0xd18

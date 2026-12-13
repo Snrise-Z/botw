@@ -15,6 +15,10 @@ namespace ksys::act {
 class BaseProc;
 }
 
+namespace uking::act {
+class Player;
+}
+
 namespace uking {
 
 class RuneMgr : public ksys::ActorMessageTransceiver::IHandler {
@@ -28,6 +32,9 @@ public:
 
     /// Marks the currently selected rune as handled.
     void setHandled();
+
+    /// Returns whether the selected rune is @a rune and can currently be used.
+    bool checkIsSelectedRuneAndCanUse(s32 rune, uking::act::Player* player);
 
     class RemoteBombSlotsMaybe : public ksys::MessageTransceiverTxOnly::IHandler {
     public:
