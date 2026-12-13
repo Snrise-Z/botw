@@ -86,11 +86,13 @@ target_sources(uking PRIVATE
   SafeDelete.h
   TypeTraits.h
   Types.h
+  seadAsyncPatternRumbleThread.h
   seadCapsule.h
   seadControllerRumbleAddon.h
   seadDebugMenuSkinBase.h
   seadDebugMenuSkinDefault.h
-  seadNinController.h
+  seadNinJoyNpadController.h
+  seadNinSixAxisSensorAddon.h
   seadRendering.h
   seadVectorUtil.h
 )

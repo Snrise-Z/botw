@@ -10,11 +10,13 @@
 
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/Framework/frmControllerRumbleAddon.h"
+#include "KingSystem/Framework/frmRumbleAddon.h"
 #include "KingSystem/Framework/frmRumbleThread.h"
 #include "KingSystem/Sound/sndSound.h"
 #include "KingSystem/System/AutoDim.h"
 #include "KingSystem/Utils/Types.h"
-#include "KingSystem/Utils/seadNinController.h"
+#include "KingSystem/Utils/seadNinJoyNpadController.h"
+#include "KingSystem/Utils/seadNinSixAxisSensorAddon.h"
 
 namespace nn::hid {
 // Missing from the pinned nnsdk headers.
