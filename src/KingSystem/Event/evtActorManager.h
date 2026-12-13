@@ -35,7 +35,12 @@ public:
     static int queryHandler(const evfl::QueryArg& arg);
 
     void allocActors(ActorBindings* bindings, sead::Heap* heap, void* arg);
+    void initActors(ActorBindings* bindings);
+    void reset();
+    void startActors();
     void playActors();
+
+    void setEventResource(EventResource* resource) { mEventResource = resource; }
 
     Actor* getActorByName(const sead::SafeString& name, const sead::SafeString& sub_name) const;
     Actor* getActorByName(const sead::SafeString& name, const sead::SafeString& sub_name);

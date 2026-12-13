@@ -70,6 +70,7 @@ public:
     bool oneShot(InlineParamPack* params);
 
     bool sendMessage(const MesTransceiverId& dest, const MessageType& type, void* user_data);
+    bool sendMessageMaybe(const MesTransceiverId& dest, const MessageType& type, void* user_data);
 
     Action* getCurrentAction();
     bool handleMessage(const Message& message);

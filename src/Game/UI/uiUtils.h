@@ -84,6 +84,21 @@ int getGameOverScreenResult();
 /// @return whether the player can place a map pin.
 bool canPlaceMapPin();
 
+/// @return the state of the master sword held by the player (1 if not obtained, 2 if in its true
+/// form, 0 otherwise).
+int getMasterSwordState(const PouchItem* item);
+
+/// @return the picture book category that the given photo actor name belongs to.
+int getPictureBookCategoryFromPhotoName(const sead::SafeString& photo_name);
+
+/// @return the number of vacant slots that the picture book has for the given category,
+/// or 0 if the category is invalid.
+int getPictureBookVacancy(int category);
+
+/// @return the number of picture book entries of the given category that are registered but
+/// have not been saved yet.
+int countUnregisteredPictureBookEntries(int category);
+
 /// @return whether there is room to add (or remove) the given number of the item.
 bool checkWeaponFreeSlotImpl(const sead::SafeString& name, int count);
 
