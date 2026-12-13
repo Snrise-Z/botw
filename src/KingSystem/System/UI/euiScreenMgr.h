@@ -11,6 +11,10 @@ class Heap;
 
 namespace eui {
 
+class ConstantBuffer;
+class FontMgr;
+class MessageMgr;
+
 /// Holds every loaded UI screen, indexed by screen id.
 class ScreenMgr {
 public:
@@ -34,6 +38,21 @@ private:
 public:
     u8 _38[0xb18 - 0x38];
     BoxCursorMgr* mBoxCursorMgr;  // 0xb18
+    f32 mAnimationStep;           // 0xb20
+
+private:
+    u8 _b24[0xc];
+
+public:
+    MessageMgr* mMessageMgr;  // 0xb30
+    FontMgr* mFontMgr;        // 0xb38
+
+private:
+    u16 _b40;
+    u8 _b42[6];
+
+public:
+    ConstantBuffer* mConstantBuffer;  // 0xb48
 
 private:
     static ScreenMgr* sInstance;

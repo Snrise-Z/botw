@@ -24,7 +24,10 @@ target_sources(uking PRIVATE
     UI/euiMessageMgr.h
     UI/euiMessageSet.h
     UI/euiMessageString.h
+    UI/euiMultiArcResourceAccessor.h
+    UI/euiPartsEx.h
     UI/euiTagProcessor.h
+    UI/euiUIController.h
     UI/nnFontTagProcessorBase.h
     UI/ui2dAnimTransform.h
     UI/ui2dDynamicCastMaybe.cpp
@@ -122,6 +125,7 @@ target_sources(uking PRIVATE
     UI/uiFade.h
     UI/uiMessageTipsControl.cpp
     UI/uiMessageTipsControl.h
+    UI/uiScreenBase.cpp
     UI/uiScreenBase.h
     UI/uiScreenBaseEx.cpp
     UI/uiScreenBaseEx.h

@@ -9,9 +9,10 @@ class Element;
 
 /// Tag that links a chemical element to a physics rigid body.
 class ElementUserTag : public phys::UserTag {
+    SEAD_RTTI_OVERRIDE(ElementUserTag, phys::UserTag)
 public:
     ElementUserTag();
-    ~ElementUserTag() override;
+    ~ElementUserTag() override = default;
 
 private:
     Element* mElement;  // 0x08

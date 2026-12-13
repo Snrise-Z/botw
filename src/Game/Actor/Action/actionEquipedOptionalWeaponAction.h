@@ -11,6 +11,8 @@ public:
     explicit EquipedOptionalWeaponAction(const InitArg& arg);
 
 protected:
+    void playBindAS() override {}
+    ksys::act::Actor* getBindParentActor() override { return nullptr; }
 };
 
 }  // namespace uking::action
