@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/Action/actionMessageSenderLaunchUp.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -18,6 +19,9 @@ public:
 protected:
     void calc_() override;
 
+    /// Returns whether the player is inside the barrier volume.
+    bool isPlayerInBarrier();
+
     // static_param at offset 0x20
     const float* mBarrierRad_s{};
     // static_param at offset 0x28
@@ -28,6 +32,9 @@ protected:
     const float* mBarrierHeight_s{};
     // static_param at offset 0x40
     const float* mBarrierHeightMax_s{};
+    // 0x48: sends a launch-up message to the player when it enters the barrier.
+    MessageSenderLaunchUp mSender;
 };
+KSYS_CHECK_SIZE_NX150(ForkGanonBeastHeadBarrier, 0x80);
 
 }  // namespace uking::action
