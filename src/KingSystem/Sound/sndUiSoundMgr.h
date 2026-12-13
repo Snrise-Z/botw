@@ -24,6 +24,9 @@ public:
     /// Emits the sound for the given sound name and stores the resulting handle in @p out.
     bool playSound(const sead::SafeString& name, xlink2::HandleSLink* out);
 
+    /// Emits the "get item" sound for the given sound name.
+    bool emitGetItemSound(const sead::SafeString& name);
+
 private:
     act::BaseProcHandle mProcHandle;                          // 0x08
     act::BaseProc* mProc = nullptr;                           // 0x18

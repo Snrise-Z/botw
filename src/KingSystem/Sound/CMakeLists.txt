@@ -6,6 +6,8 @@ target_sources(uking PRIVATE
   sndBgm.cpp
   sndBgm.h
   sndBgmArg.h
+  sndBgmEntryList.h
+  sndBgmMgr.h
   sndBossBgmState.h
   sndEnvSeEmitPoint.h
   sndEnvSePointMgr.h
@@ -19,14 +21,18 @@ target_sources(uking PRIVATE
   sndMusicDefinition.h
   sndMusicInfo.cpp
   sndMusicInfo.h
+  sndMusicMgr.h
   sndOcclusionMgr.h
   sndResourceList.h
   sndResourceManager.h
+  sndSceneBgmEmitter.h
   sndSceneSoundCtrl.h
   sndSound.cpp
   sndSound.h
   sndSoundCalcThread2.cpp
   sndSoundCalcThread2.h
+  sndSoundDebug.cpp
+  sndSoundDebug.h
   sndSoundDuckingGroup.cpp
   sndSoundDuckingGroup.h
   sndSoundReverbArea.cpp

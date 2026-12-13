@@ -26,6 +26,6 @@ enum class SearchType {
 /// `type` selects which links to search.
 /// If `effect` is non-null, the resulting handles are stored in it.
 void xlinkSearchAndEmit(ksys::act::Actor* actor, const char* asset_key_name, SearchType type,
-                        eft::Effect* effect);
+                        ::eft::Effect* effect);
 
 }  // namespace ksys::xlink
