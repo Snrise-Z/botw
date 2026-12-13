@@ -11,6 +11,10 @@ class PauseCtrl {
     PauseCtrl() = default;
     virtual ~PauseCtrl();
 
+public:
+    /// Returns whether the scene must not be frozen even when a pause is requested.
+    bool doNotFreezeScene();
+
 private:
     s32 _28 = 0;  // 0x28
     u8 _2c = 0;   // 0x2c

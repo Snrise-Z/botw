@@ -360,6 +360,7 @@ public:
 
     void onEnterDelete_() override;
 
+    sead::Atomic<bool>& get68c() { return _68c; }
     sead::Atomic<bool>& get68f() { return _68f; }
     float get6f0() const { return _6f0; }
 
