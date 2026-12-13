@@ -16,6 +16,9 @@ namespace uking::ai {
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();
 
+/// Resets the actor's enemy target.
+void resetEnemyTarget(ksys::act::Actor* actor);
+
 /// Makes the actor look at the given world-space position.
 void setBoneControlLookAtPos(ksys::act::Actor* actor, const sead::Vector3f& pos);
 
