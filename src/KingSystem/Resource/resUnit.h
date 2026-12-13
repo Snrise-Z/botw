@@ -154,6 +154,9 @@ private:
     friend class Cache;
     friend class Handle;
     friend class ResourceMgrTask;
+    friend bool callHeapAdjust(void* unit);
+    friend void triggerPrepareLoadInvokerOnLoadingThread(TaskPostRunResult* result,
+                                                         const TaskPostRunContext& ctx);
 
     enum class CacheFlag : u8 {
         IsLinkedToCache = 0x1,
@@ -189,6 +192,10 @@ private:
     };
 
     void adjustHeapAndArena();
+
+    /// Registers the unit's heap size with its arena; invoked on the memory thread after the heap
+    /// has been created. The argument is currently unused.
+    bool adjustHeapAndArena_(void* arg);
 
     void load();
     void retryLoadingResource30Times();
