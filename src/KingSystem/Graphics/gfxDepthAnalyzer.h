@@ -2,7 +2,6 @@
 
 #include <common/aglGPUMemBlock.h>
 #include <common/aglRenderBuffer.h>
-#include <common/aglRenderTarget.h>
 #include <container/seadBuffer.h>
 #include <driver/aglNVNtexture.h>
 #include <hostio/seadHostIONode.h>
@@ -59,10 +58,20 @@ struct DepthAnalyzer::Unit {
     };
     KSYS_CHECK_SIZE_NX150(Texture, 0x160);
 
+    /// A colour render target. Its texture is modelled directly because lib/agl stores the
+    /// agl::TextureData NVNtexture_ in untyped padding and treats the class as trivially
+    /// destructible.
+    struct ColorTarget {
+        u8 _0[0x58];                        // 0x000
+        agl::driver::NVNtexture_ mTexture;  // 0x058
+        u8 _120[0x178 - 0x120];             // 0x120
+    };
+    KSYS_CHECK_SIZE_NX150(ColorTarget, 0x178);
+
     agl::UniformBlock mUniformBlock;  // 0x000
     agl::RenderBuffer mRenderBuffer;  // 0x078
-    agl::RenderTargetColor mColor0;   // 0x0e0
-    agl::RenderTargetColor mColor1;   // 0x258
+    ColorTarget mColor0;              // 0x0e0
+    ColorTarget mColor1;              // 0x258
     agl::TextureSampler mSampler0;    // 0x3d0
     agl::TextureSampler mSampler1;    // 0x540
 

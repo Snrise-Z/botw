@@ -6,10 +6,10 @@ DepthAnalyzer::DepthAnalyzer() = default;
 
 DepthAnalyzer::Unit::TextureSet::~TextureSet() = default;
 
-// NON_MATCHING: lib/agl stores agl::RenderTargetColor's agl::TextureData NVNtexture_ in untyped
-// padding and treats the class as trivially destructible, so the two RenderTargetColor destructor
-// calls the original makes are not emitted here. The remaining differences are register allocation
-// and instruction scheduling only.
+// NON_MATCHING: the original reaches the colour targets' textures through the 8-byte
+// agl::RenderTargetColor destructor thunk; the explicitly modelled agl::driver::NVNtexture_
+// members are released directly by ~Unit instead. The effect is the same; the remaining
+// differences are register allocation and instruction scheduling only.
 DepthAnalyzer::~DepthAnalyzer() {
     mBuffer.freeBuffer();
 
