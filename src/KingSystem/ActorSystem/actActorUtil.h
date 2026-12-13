@@ -180,6 +180,11 @@ bool getSameGroupActorName(sead::SafeString* name, const sead::SafeString& defau
                            al::ByamlIter* actor_info);
 bool getSameGroupActorName(sead::SafeString* name, const sead::SafeString& actor_name);
 
+/// Returns the "IsGet_" flag for the actor's same-group name.
+bool checkIsGet(Actor* actor, bool debug);
+/// Returns the "IsGet_" flag for the given same-group name.
+bool checkIsGet_0(const sead::SafeString& name, bool debug);
+
 s32 getSelectedChoiceIdx(s32 max, const char* query_name);
 
 bool getRandomAreaItem(sead::SafeString* item, const eco::AreaItemType& type,

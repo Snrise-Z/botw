@@ -2,6 +2,7 @@
 
 #include <prim/seadRuntimeTypeInfo.h>
 
+#include "KingSystem/Sound/sndBattleTensionState.h"
 #include "KingSystem/Sound/sndBossBgmState.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -15,12 +16,14 @@ public:
 
     SEAD_RTTI_BASE(BattleBgmGroup)
 
-    // TODO: the virtuals in slots 4-8 have not been decompiled yet.
+    // TODO: the virtuals in slots 4-7 have not been decompiled yet.
     virtual void m4();
     virtual void m5();
     virtual void m6();
     virtual void m7();
-    virtual void m8();
+
+    /// Updates the battle tension state used to select the battle BGM.
+    virtual void setBattleTensionState(const BattleTensionState& state);
 
     /// Updates the state of the boss battle BGM.
     virtual void setBossBgmState(const BossBgmState& state);

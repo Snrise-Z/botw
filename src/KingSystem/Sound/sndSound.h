@@ -18,6 +18,7 @@ class ExpressionSoundCtrl;
 class FxMgr;
 class OcclusionMgr;
 class ResourceManager;
+class SceneSoundCtrl;
 class SoundShieldingAreaMgr;
 class UiSoundMgr;
 
@@ -77,7 +78,9 @@ public:
     // 0x90
     ExpressionSoundCtrl* mExpressionSoundCtrl{};
     // 0x98
-    u8 _98[0x10];
+    SceneSoundCtrl* mSceneSoundCtrl{};
+    // 0xa0
+    u8 _a0[8];
     // 0xa8
     SoundShieldingAreaMgr* mSoundShieldingAreaMgr{};
     // 0xb0

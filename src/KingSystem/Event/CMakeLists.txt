@@ -1,14 +1,13 @@
 target_sources(uking PRIVATE
   evtActionBase.h
+  evtActor.h
   evtActorBase.cpp
   evtActorBase.h
   evtActorBinding.cpp
   evtActorBinding.h
   evtActorBindings.cpp
   evtActorBindings.h
-  evtActorBase.h
   evtActorFactory.h
-  evtActor.h
   evtActorManager.cpp
   evtActorManager.h
   evtBaseProcLinkForEvent.cpp
@@ -20,10 +19,11 @@ target_sources(uking PRIVATE
   evtDemoInfo.h
   evtEvent.cpp
   evtEvent.h
+  evtEventFlow.cpp
   evtEventFlow.h
   evtEventFlowBase.h
-  evtEventFlowControl.h
   evtEventFlowchart.h
+  evtEventFlowControl.h
   evtEventFlowMgr.h
   evtEventMovie.h
   evtEventPatroller.cpp
@@ -33,6 +33,8 @@ target_sources(uking PRIVATE
   evtEventSysActors.cpp
   evtEventSysActors.h
   evtEventTimeline.h
+  evtEventTimelineClipTable.cpp
+  evtEventTimelineClipTable.h
   evtEventXlinkInfo.cpp
   evtEventXlinkInfo.h
   evtInfoData.cpp
@@ -44,6 +46,10 @@ target_sources(uking PRIVATE
   evtOrder.h
   evtOrderParam.cpp
   evtOrderParam.h
+  evtQuery.cpp
+  evtQuery.h
+  evtResidentEvent.cpp
+  evtResidentEvent.h
   evtResourceFlowchart.cpp
   evtResourceFlowchart.h
   evtResourceTimeline.cpp

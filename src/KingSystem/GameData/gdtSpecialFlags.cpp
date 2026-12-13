@@ -1,7 +1,9 @@
 #include "KingSystem/GameData/gdtSpecialFlags.h"
 #include <prim/seadStringUtil.h>
+#include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/GameData/gdtFlagUtils.h"
+#include "KingSystem/Map/mapObject.h"
 
 namespace ksys::gdt {
 
@@ -157,6 +159,18 @@ void setDungeonEntered(const sead::SafeString& map, bool cleared, bool debug) {
     sead::FixedSafeString<32> flag{sDungeonEnterFlagPrefix};
     flag.append(map, 32 - sizeof("Enter_"));
     setBoolByKey(cleared, flag, debug);
+}
+
+bool isGetSameGroupActorName(const sead::SafeString& name, bool debug) {
+    return map::checkIsGetSameGroupActorName(name, debug);
+}
+
+bool isGetSameGroupActorName_actor(act::Actor* actor, bool debug) {
+    return act::checkIsGet(actor, debug);
+}
+
+bool isGetSameGroupActorName2(const sead::SafeString& name, bool debug) {
+    return act::checkIsGet_0(name, debug);
 }
 
 f32 getF32ByKey(const sead::SafeString& flag, bool debug) {
