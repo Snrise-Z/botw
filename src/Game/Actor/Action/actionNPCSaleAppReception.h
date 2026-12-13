@@ -1,5 +1,6 @@
 #pragma once
 
+#include <heap/seadHeap.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -15,6 +16,9 @@ public:
 
 protected:
     void calc_() override;
+
+    sead::Heap* mHeap{};  // 0x20
+    s32 mCounter{};       // 0x28
 };
 
 }  // namespace uking::action

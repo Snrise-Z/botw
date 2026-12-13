@@ -442,7 +442,7 @@ SEAD_SINGLETON_DISPOSER_IMPL(ASSettingMgr)
 void ASSettingMgr::init(const sead::SafeString& config_path, sead::Heap* heap) {
     LoadRequest req;
     req.mRequester = "ASSetting";
-    req._22 = true;
+    req.mIsOnDemandLoad = true;
     mHandle.load(config_path, &req);
 }
 
