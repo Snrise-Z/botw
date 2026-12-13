@@ -24,6 +24,8 @@ public:
     void sleepOrChangeToExit();
 
 protected:
+    bool handleMessage_(const ksys::Message& message) override;
+    void storePlayerMtx();
     // static_param at offset 0x38
     const bool* mUseInitMtxForBasePos_s{};
     // static_param at offset 0x40
@@ -37,5 +39,6 @@ protected:
     // 0x88
     bool mShouldChangeToExit = false;
 };
+KSYS_CHECK_SIZE_NX150(HeroSoulGiftRoot, 0x90);
 
 }  // namespace uking::ai

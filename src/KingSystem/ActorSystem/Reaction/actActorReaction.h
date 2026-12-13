@@ -10,7 +10,7 @@ class ActorReaction : public act::Actor {
     SEAD_RTTI_OVERRIDE(ActorReaction, act::Actor)
 public:
     explicit ActorReaction(const CreateArg& arg) : act::Actor(arg) {
-        _1c0 = 2;
+        mJobPriority = 2;
         getJobHandler(act::JobType::PreCalc) = nullptr;
         getJobHandler(act::JobType::Calc1) = nullptr;
         getJobHandler(act::JobType::Calc2) = nullptr;
@@ -27,5 +27,6 @@ public:
 
     static ActorReaction* construct(const CreateArg& arg, sead::Heap* heap);
 };
+KSYS_CHECK_SIZE_NX150(ActorReaction, 0x840);
 
 }  // namespace ksys::reaction
