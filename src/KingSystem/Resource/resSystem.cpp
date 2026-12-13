@@ -40,6 +40,49 @@ void registerPackExtension(bool has_extension, const sead::SafeString& extension
 
 void stubbedBool(bool) {}
 
+bool return_0__() {
+    return false;
+}
+
+void writeResourceListToCsv() {}
+
+void clearAllCaches() {
+    ResourceMgrTask::instance()->requestClearAllCachesAndTexHandleCache();
+}
+
+void clearAllCaches2() {
+    ResourceMgrTask::instance()->requestClearAllCaches();
+}
+
+void clearAllCaches3() {
+    ResourceMgrTask::instance()->requestClearAllCachesForSync();
+}
+
+bool isCompactionStopped() {
+    ResourceMgrTask* const task = ResourceMgrTask::instance();
+    if (task->isCompactionStopped())
+        return true;
+    if (task->_9c0d3c != 0)
+        return true;
+    return task->_9c0d40 != 0;
+}
+
+void setCompactionStopped(bool stopped) {
+    ResourceMgrTask::instance()->setCompactionStopped(stopped);
+}
+
+void texHandleMgrSetSomeFlags(bool flag) {
+    ResourceMgrTask::instance()->texHandleMgrSetSomeFlags(flag);
+}
+
+bool isResourceMgrOom() {
+    return ResourceMgrTask::instance()->isOutOfMemory();
+}
+
+bool return1() {
+    return ResourceMgrTask::instance()->return1();
+}
+
 void setResourceMgrPack(Handle* pack) {
     ResourceMgrTask::instance()->setPack(pack);
 }
