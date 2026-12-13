@@ -17,6 +17,7 @@ class OverlayArena;
 namespace ksys::res {
 
 class Handle;
+class FilePathContainer;
 
 class EntryFactoryBase;
 
@@ -44,6 +45,8 @@ public:
     LoadRequest& operator=(const LoadRequest&) = default;
     ~LoadRequest() override = default;
 
+    /// Set from the flag argument of LoadRequest(int, unsigned int, bool); no decompiled function
+    /// reads it, and every call site passes false.
     bool _20 = false;
     /// Whether the request is issued while the game is still booting up.
     bool mIsBootUpResource = false;
@@ -70,7 +73,9 @@ public:
     sead::FileDevice* mAocFileDevice = nullptr;
     OverlayArena* mArena = nullptr;
     Handle* mPackHandle = nullptr;
-    void* _60 = nullptr;
+    /// Container used to check whether the request's path is a known file before loading it from
+    /// the pack; requests built by the game never set it.
+    FilePathContainer* mFilePathContainer = nullptr;
     /// Context passed to Resource::parse/finishParsing and to Handle::parseResource.
     void* mContext = nullptr;
     sead::SafeString mPath;
