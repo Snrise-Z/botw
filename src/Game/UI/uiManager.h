@@ -12,6 +12,9 @@ class Manager {
 public:
     virtual ~Manager();
 
+    /// Refreshes the state of the menu and of the camera mode.
+    void updateMenuStateAndCameraMode();
+
     // The singleton disposer buffer is the first member, so fields start at 0x28.
     u8 _28[0x64c24 - 0x28];
     u32 _64c24;  // 0x64c24
