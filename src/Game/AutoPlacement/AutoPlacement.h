@@ -134,6 +134,7 @@ public:
                                              const sead::Vector3f& distance);
 
     void setSpawnInfo(const sead::SafeString& name, s32 count);
+    void buildSpawnInfoList(u8 a, u8 b, bool c);
     void sub_710064DA54();
 
     bool sub_710064E178(const sead::SafeString& name, u32 placement_type,
@@ -179,6 +180,8 @@ private:
     PlacementThing mThing3{true};
     void* mX;
     sead::Buffer<ObjectRef> mObjectRefs;
+    u32 _8b00 = 0;
 };
+KSYS_CHECK_SIZE_NX150(AutoPlacement, 0x8b08);
 
 }  // namespace uking
