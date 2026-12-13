@@ -38,6 +38,13 @@ void modifyEnemyNoticeDurationForHardMode(f32* value) {
     hard_mode->modifyEnemyNoticeDuration(value);
 }
 
+/// Reads the notice state returned by `Actor::m94`. Actor.h (owned by another task) currently
+/// declares the virtual as returning void, so the call is made through a correctly typed pointer.
+s32 getActorNoticeState(ksys::act::Actor* actor) {
+    using M94 = s32 (ksys::act::Actor::*)();
+    return (actor->*reinterpret_cast<M94>(&ksys::act::Actor::m94))();
+}
+
 }  // namespace
 
 // NON_MATCHING: the compiler merges the zero initializations of the tail members (0x128 onwards)
@@ -252,7 +259,7 @@ void EnemyWarnNoticeSelect::changeToDiscover(bool force) {
     mCounter = 0;
 
     if (isPlayerProfile(mTargetActor_d)) {
-        const s32 state = getActor()->m94();
+        const s32 state = getActorNoticeState(getActor());
         if (state == 2 || state == 3 || force || mIsWarned) {
             getActor()->m93(4, 0.0f);
             f32 notice_time = 20.0f;
