@@ -13,6 +13,9 @@ public:
     /// Returns the name of the sequence at the given indices.
     const sead::SafeString& x_1(s32 a, s32 b) const;
 
+    /// Returns the value of the sequence at the given indices.
+    bool x_4(s32 a, s32 b);
+
     /// Returns the value the given callback computes for the sequence at the given indices.
     f32 x_5(s32 a, s32 b, f32 (*callback)(void*), s64 offset);
     /// Stores @a value on the sequence at the given indices. Returns whether it was stored.
