@@ -40,7 +40,7 @@ public:
     bool calc();
     void updateEventsStatus();
     void setFlag4();
-    void setActorBeingDeleted() { mActorBeingDeleted = true; }
+    void setActorBeingDeleted();
     Actor* getActorByPointer(act::BaseProc* proc) const;
     Actor* getActorByName(const sead::SafeString& name, const sead::SafeString& sub_name) const;
     void callDemoFromEventFlow(const sead::SafeString& flow_name,

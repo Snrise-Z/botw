@@ -21,7 +21,7 @@ Context::Context(sead::Heap* heap, const BaseProcLinkForEvent& base) : mHeap(hea
     mBaseProcLinkForEvent.assign(base);
     _1d8 = 0;
 
-    const u32 flags = base.getMetadata().getFlags().getDirect();
+    const s32 flags = base.getMetadata().getFlags().getDirect();
     if (flags <= 0x1f3) {
         act::ActorSystem::instance()->getEventFlags() |= 1;
         mIsNotEachFrame = true;
@@ -138,6 +138,10 @@ void Context::setFlag4() {
     getCurrentEvent()->setFlag4();
 }
 
+void Context::setActorBeingDeleted() {
+    mActorBeingDeleted = true;
+}
+
 Actor* Context::getActorByPointer(act::BaseProc* proc) const {
     ActorManager* manager = getCurrentEventUnchecked()->getActorManager();
     if (!manager)
@@ -169,8 +173,8 @@ void Context::setNoDeleteCurrentActor(bool no_delete) {
 }
 
 // NON_MATCHING: the inlined EventFlow library moves the intrusive list node with insert-front
-// instead of the splice used by our copy of the library, and the compiler allocates registers
-// differently; the logic is identical.
+// instead of the splice used by our copy of the library; the remaining difference is register
+// allocation. The logic is identical.
 void Context::callDemoFromEventFlow(const sead::SafeString& flow_name,
                                     const sead::SafeString& entry_point, s32 mode,
                                     evfl::ActionDoneHandler* handler) {
@@ -178,7 +182,6 @@ void Context::callDemoFromEventFlow(const sead::SafeString& flow_name,
         getCurrentEvent()->x(true);
         mEventActive = true;
         handler->Reset();
-        mEventEnded = true;
         return;
     }
 
