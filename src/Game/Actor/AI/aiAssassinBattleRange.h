@@ -14,9 +14,14 @@ public:
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
+    void calc_() override;
     void loadParams_() override;
 
+    bool isChangeable() const override;
+
 protected:
+    bool changeToSubstitutionChild();
+
     // static_param at offset 0x90
     const int* mScapeGoatCheckInterval_s{};
     // static_param at offset 0x98
@@ -27,6 +32,13 @@ protected:
     const float* mScapeGoatPer_s{};
     // static_param at offset 0xb0
     const float* mServiceDist_s{};
+    // 0xb8
+    f32 mScapeGoatTimer{};
+    // 0xbc
+    f32 mServiceTimer{};
+    // 0xc0
+    bool _c0{};
 };
+KSYS_CHECK_SIZE_NX150(AssassinBattleRange, 0xc8);
 
 }  // namespace uking::ai
