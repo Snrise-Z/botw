@@ -15,7 +15,7 @@ ResourceInfoContainer::~ResourceInfoContainer() = default;
 bool ResourceInfoContainer::loadResourceSizeTable(const InitArg& arg) {
     const auto load_res = [&] {
         LoadRequest req;
-        req._68 = nullptr;
+        req.mContext = nullptr;
         req.mArena = nullptr;
         req.mPackHandle = nullptr;
         req.mIsOnDemandLoad = false;
@@ -24,13 +24,13 @@ bool ResourceInfoContainer::loadResourceSizeTable(const InitArg& arg) {
         req.mDeferUnload = false;
         req.mFileDevice = nullptr;
         req.mLoadCompressed = true;
-        req._24 = false;
-        req._8 = true;
+        req.mUseInstanceHeap = false;
+        req.mHasHandle = true;
         req.mLoadDataAlignment = 8;
         req.mBufferSize = 0;
         req.mEntryFactory = nullptr;
         req.mAocFileDevice = nullptr;
-        req._34 = 0;
+        req.mDataOffset = 0;
         req.mRequester = "ResourceInfoContainer";
         req.mPath = "System/Resource/ResourceSizeTable.product.rsizetable";
         req.mLaneId = 1;
