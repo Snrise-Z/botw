@@ -268,7 +268,7 @@ public:
     virtual void killWithDropsAndEffects(int emit_type);
     virtual void m55();
     virtual void m56();
-    virtual void m57();
+    virtual bool m57();
     virtual void onPreFadeOutDelete();
     virtual void onFadeOutSleep();
     virtual void m60();

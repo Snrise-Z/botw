@@ -1,0 +1,200 @@
+#include "Game/Actor/System/actActorAtk.h"
+
+#include <math/seadVector.h>
+#include "Game/Actor/System/actAtkSensor.h"
+#include "Game/Actor/System/actTgtSensor.h"
+#include "KingSystem/ActorSystem/Profiles/actWeaponBase.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actActorParam.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/Physics/System/physCollisionInfo.h"
+#include "KingSystem/Physics/System/physContactMgr.h"
+#include "KingSystem/Physics/System/physContactPointInfo.h"
+#include "KingSystem/Resource/Actor/resResourceGParamList.h"
+#include "KingSystem/Resource/GeneralParamList/resGParamListObjectWeaponCommon.h"
+
+namespace uking::act {
+
+ActorAtk::AttackHitListMaybe::~AttackHitListMaybe() = default;
+
+void ActorAtk::AttackHitListMaybe::reset() {
+    for (s32 i = 0; i < mNumAttackInfos; ++i) {
+        attackInfoAt(i).resetFlags();
+        attackInfoAt(i).mProcLink.reset();
+    }
+
+    mNumAttackInfos = 0;
+    mHasSensorContactHit = false;
+}
+
+// NON_MATCHING: the destination and source object pointers are assigned to different callee-saved
+// registers; the logic, the helper calls and the size are the same.
+void ActorAtk::AttackHitListMaybe::assign(const AttackHitListMaybe& other) {
+    mNumAttackInfos = other.mNumAttackInfos;
+
+    for (s32 i = 0; i < mNumAttackInfos; ++i) {
+        AttackInfo& dst = attackInfoAt(i);
+        const AttackInfo& src = other.attackInfoAt(i);
+        dst.mProcLink = src.mProcLink;
+        static_cast<HitInfoBaseMaybe&>(dst) = src;
+    }
+}
+
+// NON_MATCHING: the loop bounds and emptiness checks are emitted in a different order and a few
+// values are kept in different registers; the logic and the helper calls are the same.
+void ActorAtk::AttackHitListMaybe::collectSensorContactHits(
+    const sead::Buffer<ksys::phys::CollisionInfo*>& collision_infos, ksys::act::Actor* actor) {
+    for (s32 i = 0; i < collision_infos.getSize(); ++i) {
+        ksys::phys::CollisionInfo* info = collision_infos.getBufferPtr()[i];
+        if (info->getCollidingBodies().isEmpty())
+            continue;
+
+        info->lock();
+
+        for (const auto& bodies : info->getCollidingBodies()) {
+            auto* sensor_a = sead::DynamicCast<AtkSensor>(bodies.bodies[0]->getUserTag());
+            if (!sensor_a)
+                continue;
+
+            auto* sensor_b = sead::DynamicCast<AtkSensor>(bodies.bodies[1]->getUserTag());
+            if (!sensor_b)
+                continue;
+
+            ksys::act::Actor* hit_actor = sensor_a->getActor(nullptr, actor);
+            if (!hit_actor)
+                continue;
+
+            ksys::act::ActorLinkConstDataAccess accessor;
+            sensor_b->acquireActor(&accessor);
+
+            if (accessor.hasProc(hit_actor))
+                continue;
+            if (hit_actor->m57() && !ksys::act::hasTag(hit_actor, 0xdfaad2df))
+                continue;
+
+            refreshHitHistory16Entry(&mHitHistory16, sensor_b, sensor_a->mField44);
+            mHasSensorContactHit = true;
+        }
+
+        info->unlock();
+    }
+}
+
+// NON_MATCHING: the loop bounds checks are emitted in a different order, the hit filter list is
+// walked with a slightly different register allocation and one vector store is split; the logic
+// and the helper calls are the same.
+void ActorAtk::AttackHitListMaybe::addAttackInfo(
+    const sead::Buffer<ksys::phys::ContactPointInfo*>& contact_infos, ksys::act::Actor* actor) {
+    for (s32 i = 0; i < contact_infos.getSize(); ++i) {
+        ksys::phys::ContactPointInfo* info = contact_infos.getBufferPtr()[i];
+        if (info->getNumContactPoints() == 0)
+            continue;
+
+        for (auto it = info->begin(); it != info->end(); ++it) {
+            const ksys::phys::ContactPoint* point = *it;
+
+            auto* target_sensor = sead::DynamicCast<TgtSensor>(point->body_b->getUserTag());
+            if (!target_sensor)
+                continue;
+
+            auto* attack_sensor = sead::DynamicCast<AtkSensor>(point->body_a->getUserTag());
+            if (!attack_sensor)
+                continue;
+
+            if (attack_sensor->mField48 != 0)
+                continue;
+            if ((attack_sensor->mAttackType & target_sensor->mAttackTypeMask) == 0)
+                continue;
+
+            ksys::act::Actor* hit_actor = attack_sensor->getActor(nullptr, actor);
+            if (!hit_actor)
+                continue;
+
+            ksys::act::ActorLinkConstDataAccess target_accessor;
+            target_sensor->acquireActor(&target_accessor);
+
+            if (target_accessor.hasProc(hit_actor))
+                continue;
+            if (hit_actor->m57() && !ksys::act::hasTag(hit_actor, 0xdfaad2df))
+                continue;
+
+            ksys::act::ActorLinkConstDataAccess attack_accessor;
+            attack_accessor.acquireActor(target_accessor);
+
+            if (checkActorDamageMgrFlagBit(attack_accessor, attack_sensor->mDirType))
+                continue;
+
+            if (auto* weapon = sead::DynamicCast<ksys::act::WeaponBase>(hit_actor)) {
+                const auto* gparam = weapon->getParam()->getRes().mGParamList;
+                const auto* weapon_common =
+                    gparam->get<ksys::res::GParamListObjType::WeaponCommon>();
+                if (ksys::act::hasOneTagAtLeast(target_accessor,
+                                                weapon_common->mThroughActor.ref()))
+                    continue;
+
+                ksys::act::ActorLinkConstDataAccess parent_accessor;
+                if (ksys::act::acquireActor(&weapon->mParentLink, &parent_accessor) &&
+                    ksys::act::acc::isActorFlag2Bit6Set(parent_accessor))
+                    continue;
+            }
+
+            if (hasNoDamageReactionForAttack(attack_accessor, attack_sensor->mAttackType,
+                                             attack_sensor->mAttackAttr))
+                continue;
+            if (isAttackBlockedByObstacle(point->body_a, point->body_b, attack_sensor,
+                                          target_sensor, &attack_sensor->mAttackType))
+                continue;
+            if (refreshHitHistory16Entry(&mHitHistory16, target_sensor, attack_sensor->mField44))
+                continue;
+
+            if (mNumAttackInfos >= 8) {
+                updateHitHistory16Timers(&mHitHistory16);
+                return;
+            }
+
+            sead::Vector3f direction = point->separating_normal;
+            if (attack_sensor->mDirType == 4) {
+                direction = -point->body_a->getLinearVelocity();
+                direction.normalize();
+            }
+
+            const sead::Vector3f position =
+                it.getPointPosition(ksys::phys::ContactPointInfo::Iterator::Point::BodyB);
+
+            bool blocked_by_filter = false;
+            for (sead::ListNode* node = target_sensor->mHitFilters.next();
+                 node != &target_sensor->mHitFilters; node = node->next()) {
+                auto* filter = static_cast<TgtHitFilter*>(node);
+                if (filter->mCallback->invoke(position, direction, point->material_mask_a,
+                                              point->material_mask_b, point->body_a, point->body_b,
+                                              attack_sensor, target_sensor)) {
+                    blocked_by_filter = true;
+                    break;
+                }
+            }
+            if (blocked_by_filter)
+                continue;
+
+            AttackInfo& attack_info = attackInfoAt(mNumAttackInfos);
+            attack_info.initHitWithGuard(
+                it.getPointPosition(ksys::phys::ContactPointInfo::Iterator::Point::BodyB),
+                -point->separating_normal, point->material_mask_b, point->material_mask_a,
+                target_sensor, attack_sensor);
+            attack_info.mContactLayer = point->body_b->getContactLayer();
+            attack_info.mBodyName = point->body_b->getHkBodyName();
+
+            ksys::act::ActorLinkConstDataAccess link_accessor;
+            target_sensor->acquireActor(&link_accessor);
+            link_accessor.linkAcquireImmediately(&attack_info.mProcLink);
+
+            ++mNumAttackInfos;
+            addHitHistory16Entry(&mHitHistory16, target_sensor, attack_sensor->mField44);
+        }
+    }
+
+    updateHitHistory16Timers(&mHitHistory16);
+}
+
+}  // namespace uking::act
