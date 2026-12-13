@@ -15,13 +15,17 @@ public:
     ControllerRumbleAddon(sead::Controller* controller, u16 value);
     ~ControllerRumbleAddon() override = default;
 
+    bool calc() override;
+    void startRumbleImpl_() override;
+    void stopRumbleImpl_() override;
+
 private:
-    u32 _40;              // 0x40
-    u8 _44[0x4d - 0x44];  // 0x44
-    u8 _4d;               // 0x4d
+    f32 mAmplitude;       // 0x40: current vibration amplitude
+    u8 _44[0x4d - 0x44];  // 0x44: untouched by the code seen so far
+    bool mIsActive;       // 0x4d
     u8 _4e[0x50 - 0x4e];  // 0x4e
-    u32 _50;              // 0x50
-    u32 _54;              // 0x54
+    f32 mAmplitudeStep;   // 0x50: scaled per-frame amplitude increment
+    u8 _54[0x58 - 0x54];  // 0x54: tail padding
 };
 KSYS_CHECK_SIZE_NX150(ControllerRumbleAddon, 0x58);
 

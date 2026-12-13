@@ -11,6 +11,8 @@ add_library(aal OBJECT
   include/aal/AuxBusDataCtrl.h
   include/aal/AuxBusDataSerialCtrl.h
   include/aal/AuxBusMgr.h
+  include/aal/Cone.h
+  include/aal/ConeFactory.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
   include/aal/FxDelayInitializeArg.h
@@ -35,6 +37,7 @@ add_library(aal OBJECT
   include/aal/StreamingViewer.h
   include/aal/TimedFader.h
   src/AudioMetaReader.cpp
+  src/ConeFactory.cpp
   src/ListenerMgr.cpp
   src/dummy.cpp
 )
