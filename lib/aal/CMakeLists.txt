@@ -16,8 +16,10 @@ add_library(aal OBJECT
   include/aal/AuxBusMgr.h
   include/aal/AuxBusRootFx.h
   include/aal/BiquadFilterPreset.h
+  include/aal/BusType.h
   include/aal/Cone.h
   include/aal/ConeFactory.h
+  include/aal/DeviceType.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
   include/aal/FxDelayInitializeArg.h
@@ -37,6 +39,8 @@ add_library(aal OBJECT
   include/aal/ListenerPoser.h
   include/aal/NamedObj.h
   include/aal/Shape.h
+  include/aal/ShapeMgr.h
+  include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
   include/aal/SoundSource.h
   include/aal/SpatialCalcResult.h
@@ -49,14 +53,15 @@ add_library(aal OBJECT
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/SoundThread.h
   src/AudioMetaReader.cpp
+  src/AuxBusMgr.cpp
   src/ConeFactory.cpp
   src/ListenerMgr.cpp
+  src/ShapeMgr.cpp
   src/SpatialPlayingParam.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AuxBusCtrl.cpp
   src/aal/AuxBusDataCtrl.cpp
-  src/aal/AuxBusMgr.cpp
   src/aal/BiquadFilterPreset.cpp
   src/aal/NamedObj.cpp
   src/dummy.cpp
@@ -73,4 +78,4 @@ target_include_directories(aal PUBLIC ../xlink2/include)
 if(NOT TARGET sead)
   add_subdirectory(../sead)
 endif()
-target_link_libraries(aal PUBLIC sead)
+target_link_libraries(aal PUBLIC sead xlink2)

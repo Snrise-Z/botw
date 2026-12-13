@@ -383,7 +383,7 @@ bool HorseMgr::isGenerating() {
                 ksys::gdt::Manager::instance()->getBool(mHorseIsLastRiddenOwnedFlag,
                                                         &last_ridden_owned);
                 if (!is_ride || !last_ridden_owned)
-                    proc->sleep(ksys::act::BaseProc::SleepWakeReason::_0);
+                    proc->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
 
                 if (auto* placement_mgr = ksys::map::PlacementMgr::instance();
                     placement_mgr && placement_mgr->mPlacementActors) {
@@ -420,7 +420,7 @@ bool HorseMgr::isGenerating() {
                 bool is_ride = false;
                 ksys::gdt::Manager::instance()->getParam().get().getBool(&is_ride, "Horse_IsRide");
                 if (!is_ride)
-                    proc->sleep(ksys::act::BaseProc::SleepWakeReason::_0);
+                    proc->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
 
                 if (auto* placement_mgr = ksys::map::PlacementMgr::instance();
                     placement_mgr && placement_mgr->mPlacementActors) {

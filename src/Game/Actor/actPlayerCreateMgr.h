@@ -59,6 +59,7 @@ private:
     sead::Vector2f mOffset{0, 0};                    // 0x40
     sead::Vector2f mSize{1, 1};                      // 0x48
     sead::Color4f mColor50 = sead::Color4f::cBlue;   // 0x50
+    // Reserved for the stubbed-out debug board: only zero-initialised, never read.
     u64 _60 = 0;                                     // 0x60
     u64 _68 = 0;                                     // 0x68
     u64 _70 = 0;                                     // 0x70

@@ -6,8 +6,8 @@
 
 namespace aal {
 
-AuxBusCtrl::AuxBusCtrl() : mBusType(0), mManager(nullptr), mRootFx(nullptr) {
-    mArray.setBuffer(4, mArrayBuffer);
+AuxBusCtrl::AuxBusCtrl() : mBusType(BusType::Main), mOwner(nullptr), mRootFx(nullptr) {
+    mDataCtrlArray.setBuffer(4, mDataCtrlBuffer);
     mIsActive = false;
     _69 = false;
 }
@@ -22,11 +22,11 @@ AuxBusCtrl::~AuxBusCtrl() {
 }
 
 void AuxBusCtrl::initialize(const CreateArg& arg, sead::Heap* heap) {
-    mBusType = static_cast<s32>(arg.mBusType);
+    mBusType = arg.mBusType;
     mRootFx = new (heap, 8) AuxBusRootFx(arg.mBusType, arg.mDeviceType);
-    mManager = arg.mManager;
+    mOwner = arg.mOwner;
     setObjName(arg.mName);
-    mRootFx->initialize(arg.mRootFxArg, this, heap);
+    mRootFx->initialize(arg.mFxArg, this, heap);
 }
 
 void AuxBusCtrl::setAuxBusDataCtrl(AuxBusDataCtrl* ctrl) {

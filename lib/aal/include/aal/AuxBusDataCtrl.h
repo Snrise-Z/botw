@@ -4,6 +4,8 @@
 #include <hostio/seadHostIONode.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
+#include "aal/DeviceType.h"
+
 namespace sead {
 class DrawContext;
 class TextWriter;
@@ -12,7 +14,6 @@ class TextWriter;
 namespace aal {
 
 enum class SampleFormat : s32;
-enum class DeviceType : s32;
 
 /// Common base for classes that send FX data to an aux bus.
 class AuxBusDataCtrl : public sead::hostio::Node {

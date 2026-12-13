@@ -1,6 +1,8 @@
 #pragma once
 
 #include "aal/AuxBusDataCtrl.h"
+#include "aal/BusType.h"
+#include "aal/DeviceType.h"
 
 namespace sead {
 class Heap;
@@ -8,19 +10,17 @@ class Heap;
 
 namespace aal {
 
-enum class BusType : s32;
-
 class AuxBusCtrl;
 
 /// Effect chain that is attached to an auxiliary bus.
 class AuxBusRootFx {
 public:
     struct CreateArg {
-        u32 _00;   // 0x00
-        bool _04;  // 0x04
-        bool _05;  // 0x05
-        u32 _08;   // 0x08
-        u32 _0c;   // 0x0c
+        u32 mOutputMode = 0;       // 0x00
+        u8 mEnabled = 0;           // 0x04
+        bool mIsFinalMix = false;  // 0x05
+        u32 mChannelCount = 8;     // 0x08
+        u32 mSampleFormat = 4;     // 0x0c
     };
 
     AuxBusRootFx(BusType bus_type, DeviceType device_type);
