@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
@@ -27,9 +28,13 @@ public:
     /// How aware the owning actor is of this source (higher means more aware).
     s32 getNoticeLevel() const { return mNoticeLevel; }
 
+    const sead::Matrix34f& getMtx() const { return mMtx; }
+
 private:
     /* 0x08 */ BaseProcLink mTargetLink;
-    /* 0x18 */ u8 _18[0xa0 - 0x18];
+    /* 0x18 */ u8 _18[0x58 - 0x18];
+    /* 0x58 */ sead::Matrix34f mMtx;
+    /* 0x88 */ u8 _88[0xa0 - 0x88];
     /* 0xa0 */ s32 mNoticeLevel{};
     /* 0xa4 */ f32 mTerrorLevel{};
     /* 0xa8 */ f32 mDistance{};
