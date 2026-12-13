@@ -29,8 +29,8 @@ bool ActorWeapons::equipWeapon(s32 index, WeaponBase* weapon, bool a, bool b) {
     if (!weapon)
         return false;
 
-    if (!weapon->m173(index, mOwner, mOwner->getGrabSlotNode(index).cstr(),
-                      mOwner->getGrabSlotPodNode(index).cstr(), a, b))
+    if (!weapon->equip(index, mOwner, mOwner->getGrabSlotNode(index).cstr(),
+                       mOwner->getGrabSlotPodNode(index).cstr(), a, b))
         return false;
 
     const s32 slot = static_cast<u32>(index) < 6 ? index : 0;
