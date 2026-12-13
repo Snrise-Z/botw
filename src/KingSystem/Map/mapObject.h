@@ -130,6 +130,7 @@ public:
     sead::Vector3f getScale() const;
     sead::Vector3f getRotate() const;
     void setTranslate(const sead::Vector3f& translate);
+    void setTraverseDist(f32 dist);
 
     f32 getDispDistanceMultiplier() const {
         f32 mult = 1.0;

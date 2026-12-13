@@ -26,6 +26,7 @@ namespace ksys {
 
 namespace as {
 class ASList;
+class IntSelector;
 }  // namespace as
 
 namespace map {
@@ -53,6 +54,10 @@ class Handle;
 namespace xlink {
 class ActorEffects;
 }  // namespace xlink
+
+namespace evt {
+class Event;
+}  // namespace evt
 
 namespace act {
 
@@ -187,6 +192,9 @@ public:
 
     const sead::BitFlag32& getSignals() const { return mSignals; }
     sead::BitFlag32& getSignals() { return mSignals; }
+
+    /// Attaches the event that this actor belongs to.
+    void setEvent(evt::Event* event, void* arg);
     bool isAlive() const;
     void setFlag(ActorFlag flag);
     void setFlag(ActorFlag flag, bool on);
@@ -356,9 +364,13 @@ public:
         return offsetof(Actor, mVillagerListNode);
     }
 
+    /// Returns the Mii's colour index, or -1 if the actor has no Mii data.
+    s32 getMiiColorIndex() const;
+
 protected:
     friend class ActorCreator;
     friend class ai::RootAi;
+    friend class as::IntSelector;
 
     struct Unk1 {
         Actor* actor;
