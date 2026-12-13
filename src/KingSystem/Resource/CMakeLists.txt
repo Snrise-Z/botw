@@ -90,6 +90,7 @@ target_sources(uking PRIVATE
   resCacheCriticalSection.h
   resCompactedHeap.cpp
   resCompactedHeap.h
+  resCompactionMgr.h
   resControlTask.cpp
   resControlTask.h
   resCounter.cpp
@@ -109,6 +110,7 @@ target_sources(uking PRIVATE
   resModelResource.h
   resModelResourceDivide.cpp
   resModelResourceDivide.h
+  resModelResourceEntryPool.cpp
   resModelResourceEntryPool.h
   resModelResourceTextureCache.h
   resModelTextureBinding.cpp
