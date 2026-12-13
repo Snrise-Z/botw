@@ -2,6 +2,7 @@
 
 #include "Game/UI/uiMapMarkerDungeon.h"
 #include "Game/UI/uiMapMarkerLabo.h"
+#include "Game/UI/uiMapMarkerStartPoint.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/GameData/gdtSpecialFlags.h"
 
@@ -39,6 +40,13 @@ MapMarkerWithLocation::~MapMarkerWithLocation() {
 // NON_MATCHING: same resets as the original, but the default positions are copied element-wise
 // and the inlined base destructor is scheduled differently.
 MapMarkerLabo::~MapMarkerLabo() {
+    mName = sead::SafeString();
+    mFlagHandle = ksys::gdt::InvalidHandle;
+}
+
+// NON_MATCHING: same resets as the original, but the default positions are loaded through the
+// GOT and the inlined base destructor is scheduled differently.
+MapMarkerStartPoint::~MapMarkerStartPoint() {
     mName = sead::SafeString();
     mFlagHandle = ksys::gdt::InvalidHandle;
 }

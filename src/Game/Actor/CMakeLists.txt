@@ -25,6 +25,7 @@ target_sources(uking PRIVATE
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
   actMessageSenderDetonateSwallowedBomb.h
+  actMessageSenderEnemyNotice.h
   actObserverContactLayer.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
@@ -41,6 +42,8 @@ target_sources(uking PRIVATE
   actAITreeVariableBase.h
   actActorFactory.cpp
   actActorFactory.h
+  actActorInstParams.cpp
+  actActorInstParams.h
   actActorUtil.h
   actDragon.cpp
   actDragon.h
@@ -56,6 +59,8 @@ target_sources(uking PRIVATE
   actPlayerCreateUtils.h
   actPlayerTrashCreateMgr.cpp
   actPlayerTrashCreateMgr.h
+  actPriestBossMetaAIUnit.cpp
+  actPriestBossMetaAIUnit.h
   actWeapon.cpp
   actWeapon.h
 )

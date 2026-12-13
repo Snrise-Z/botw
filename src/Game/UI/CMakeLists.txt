@@ -12,6 +12,8 @@ target_sources(uking PRIVATE
   uiMapMarkerDungeon.h
   uiMapMarkerLabo.cpp
   uiMapMarkerLabo.h
+  uiMapMarkerStartPoint.cpp
+  uiMapMarkerStartPoint.h
   uiMapMarkerWithLocation.h
   uiMapTileTextureHandle.h
   uiMapTileTextureMaterial.h

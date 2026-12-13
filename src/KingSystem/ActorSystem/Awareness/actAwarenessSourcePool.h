@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadPtrArray.h>
+#include "KingSystem/ActorSystem/Awareness/actAwarenessFilter.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessSource.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -15,6 +16,9 @@ public:
 
     /// Returns the source at the given index, or null if the index is out of range.
     AwarenessSource* getSource(s32 index) const;
+
+    /// Returns the next source that satisfies the filter, or null if there is none.
+    AwarenessSource* getNextSource(AwarenessFilter* filter);
 
 private:
     /* 0x00 */ sead::PtrArray<AwarenessSource> mSources;
