@@ -1,10 +1,10 @@
 #include "KingSystem/System/UI/euiScalableFontMgr.h"
 
+#include <gfx/nin/seadGraphicsNvn.h>
 #include <thread/seadThreadUtil.h>
 
 #include "KingSystem/System/UI/euiFontMgr.h"
 #include "KingSystem/System/UI/euiNwAllocator.h"
-#include "KingSystem/System/UI/seadGraphicsAccessor.h"
 
 namespace eui {
 
@@ -33,7 +33,7 @@ void ScalableFontMgr::initialize(const InitializeArg& arg) {
     texture_cache_arg.mHeap = arg.mHeap;
 
     mTextureCache = new (arg.mHeap) nn::font::TextureCache();
-    mTextureCache->Initialize(static_cast<sead::GraphicsAccessor*>(graphics)->getDevice(),
+    mTextureCache->Initialize(static_cast<sead::GraphicsNvn*>(graphics)->getDevice(),
                               texture_cache_arg, nullptr, 0, 0);
     mTextureCache->RegisterTextureViewToDescriptorPool(RegisterSlotForTexture, nullptr);
 
