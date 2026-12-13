@@ -8,8 +8,9 @@ namespace ksys::tera {
 
 class ImageResource;
 class ResourceHolder;
+class Scene;
 
-// A request to unload an image resource.
+// A request to unload the image resources of a scene.
 class ImageResourceRequest {
 public:
     sead::ListNode mListNode;          // 0x00
@@ -17,7 +18,7 @@ public:
     s32 mState;                        // 0x20
     u8 mIndex;                         // 0x24
     u8 _25[3];                         // 0x25
-    void* mResource;                   // 0x28
+    Scene* mResource;                  // 0x28
     ResourceHolder* mHolder;           // 0x30
     u16 mType;                         // 0x38
     u16 mId;                           // 0x3a
