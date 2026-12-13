@@ -23,6 +23,9 @@ target_sources(uking PRIVATE
   uiMapTileTextureSlot.cpp
   uiMapTileTextureSlot.h
   uiMaterialTextureMap.h
+  uiPartBase.h
+  uiPaShopMaterialPart.cpp
+  uiPaShopMaterialPart.h
   uiPauseMenuDataMgr.cpp
   uiPauseMenuDataMgr.h
   uiPickUpWinIconResource.h
