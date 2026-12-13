@@ -1,5 +1,7 @@
 target_sources(uking PRIVATE
   AlbumInfo.h
+  AlbumPictureIndexTable.cpp
+  AlbumPictureIndexTable.h
   uiDurationTimer.h
   uiFadeProgress.cpp
   uiFadeProgress.h
