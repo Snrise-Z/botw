@@ -1,5 +1,7 @@
 #include "Game/Actor/Query/queryIsEquippedWithLowerBody.h"
 #include <evfl/Query.h>
+#include "Game/Actor/Player/actPlayerBase.h"
+#include "Game/Actor/Player/actPlayerInfo.h"
 
 namespace uking::query {
 
@@ -7,9 +9,19 @@ IsEquippedWithLowerBody::IsEquippedWithLowerBody(const InitArg& arg) : ksys::act
 
 IsEquippedWithLowerBody::~IsEquippedWithLowerBody() = default;
 
-// FIXME: implement
+// NON_MATCHING: codegen only; the flag bit is extracted into the result instead of branched.
 int IsEquippedWithLowerBody::doQuery() {
-    return -1;
+    auto* info = act::PlayerInfo::instance();
+    if (!info)
+        return 1;
+
+    auto* player = info->getPlayer();
+    if (!player)
+        return 1;
+
+    if (player->mPlayerFlags & 0x80)
+        return 1;
+    return 0;
 }
 
 void IsEquippedWithLowerBody::loadParams(const evfl::QueryArg& arg) {}
