@@ -104,6 +104,7 @@ target_sources(uking PRIVATE
     Terminal.h
     Timer.cpp
     Timer.h
+    UI/uiControl.h
     UI/uiFade.h
     UI/uiScreenBase.h
     UI/uiScreenBaseEx.cpp

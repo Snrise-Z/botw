@@ -35,7 +35,10 @@ target_sources(uking PRIVATE
   actObserverContactLayer.h
   actPriestBossMetaAIUnit.cpp
   actPriestBossMetaAIUnit.h
+  actRideable.h
+  actRideableBase.h
   actRoot7.h
+  actSharpWeaponAddParam.h
   actSineEaseTimer.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
