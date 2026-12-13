@@ -48,6 +48,8 @@ target_sources(uking PRIVATE
   uiSlideObject.h
   uiSlideObjectContent.h
   uiSlideObjectList.h
+  uiSlideObjectListParams.cpp
+  uiSlideObjectListParams.h
   uiSlideObjectPage.h
   uiSlideObjectParams.h
   uiTipsMgr.cpp
