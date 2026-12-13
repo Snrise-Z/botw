@@ -275,6 +275,16 @@ s32 countTabsInCategoryImpl(PouchItem** head, const sead::SafeArray<PouchItem*, 
     return 0;
 }
 
+template <typename IsInCategory>
+s32 findFirstTabInCategoryImpl(const sead::SafeArray<PouchItemType, NumTabMax>& tabs,
+                               const IsInCategory& is_in_category) {
+    for (s32 tab = 0; tab < NumTabMax; ++tab) {
+        if (is_in_category(tabs[tab]))
+            return tab;
+    }
+    return 0;
+}
+
 }  // namespace
 
 // NOLINTNEXTLINE(misc-use-internal-linkage)
@@ -2397,6 +2407,32 @@ void PauseMenuDataMgr::removeCookResult(const sead::SafeString& name, s32 effect
     updateListHeads();
 }
 
+void PauseMenuDataMgr::removeSoldItemCount(PouchItem* item, int count) {
+    if (!item)
+        return;
+
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    for (auto& cur : getItems()) {
+        if (&cur != item)
+            continue;
+
+        if (ksys::act::InfoData::instance()->hasTag(item->getName().cstr(),
+                                                    ksys::act::tags::CanStack)) {
+            const s32 value = item->getValue() - count;
+            if (value <= 0) {
+                item->mValue = 0;
+                item->mInInventory = false;
+            } else {
+                item->mValue = value;
+            }
+        } else {
+            item->mInInventory = false;
+        }
+        break;
+    }
+}
+
 bool PauseMenuDataMgr::switchEquipment(const sead::SafeString& name, int* value,
                                        act::WeaponModifierInfo* modifier) {
     const auto lock = sead::makeScopedLock(mCritSection);
@@ -3019,6 +3055,33 @@ int PauseMenuDataMgr::countAlreadyDyedArmor() const {
         }
     }
     return count;
+}
+
+void PauseMenuDataMgr::dyeEquippedArmor() {
+    const auto lock = sead::makeScopedLock(mCritSection);
+
+    const s32 color = ksys::gdt::getFlag_ColorChange_MaterialIndex(false);
+    if (static_cast<u32>(color) > u32(LastDyeColorIndex))
+        return;
+
+    auto& items = getItems();
+    auto* create_mgr = act::CreatePlayerEquipActorMgr::instance();
+    if (create_mgr) {
+        for (auto& item : items) {
+            if (!item.isEquipped())
+                continue;
+            if (!ksys::act::InfoData::instance()->hasTag(item.getName().cstr(),
+                                                         ksys::act::tags::ArmorDye))
+                continue;
+
+            item.mValue = color;
+            create_mgr->requestCreateArmor(item.getName(), color, sead::SafeString::cEmptyString);
+        }
+    }
+
+    updateInventoryInfo(items);
+    updateListHeads();
+    saveToGameData(items);
 }
 
 int PauseMenuDataMgr::getNextGrabbedItemIndex() const {
@@ -4196,6 +4259,38 @@ s32 PauseMenuDataMgr::countTabsInCategory(PouchCategory category) const {
             return type == PouchItemType::KeyItem;
         });
     case PouchCategory::Invalid:
+        break;
+    }
+    return 0;
+}
+
+// NON_MATCHING: the compiler folded the per-case not-found paths into one shared return and
+// strength-reduced the tab scans to a single running pointer, so the function is smaller than the
+// original, which keeps a separate scan and jump-table tail for every case. The logic is identical.
+s32 PauseMenuDataMgr::getFirstTabIndexOfCategory(PouchCategory category) const {
+    switch (category) {
+    case PouchCategory::Sword:
+        return findFirstTabInCategoryImpl(
+            mTabsType, [](PouchItemType type) { return type == PouchItemType::Sword; });
+    case PouchCategory::Bow:
+        return findFirstTabInCategoryImpl(
+            mTabsType, [](PouchItemType type) { return type == PouchItemType::Bow; });
+    case PouchCategory::Shield:
+        return findFirstTabInCategoryImpl(
+            mTabsType, [](PouchItemType type) { return type == PouchItemType::Shield; });
+    case PouchCategory::Armor:
+        return findFirstTabInCategoryImpl(
+            mTabsType, [](PouchItemType type) { return type == PouchItemType::ArmorHead; });
+    case PouchCategory::Material:
+        return findFirstTabInCategoryImpl(
+            mTabsType, [](PouchItemType type) { return type == PouchItemType::Material; });
+    case PouchCategory::Food:
+        return findFirstTabInCategoryImpl(
+            mTabsType, [](PouchItemType type) { return type == PouchItemType::Food; });
+    case PouchCategory::KeyItem:
+        return findFirstTabInCategoryImpl(
+            mTabsType, [](PouchItemType type) { return type == PouchItemType::KeyItem; });
+    default:
         break;
     }
     return 0;
