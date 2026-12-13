@@ -1075,6 +1075,7 @@ target_sources(uking PRIVATE
   aiIsEnemyOrAwarenessSearchTargetFilter.h
   aiIsPlacementAreaEnemy.cpp
   aiIsPlacementAreaEnemy.h
+  aiIsPlayerActorFilter.h
   aiIsSameActorLinkAsFilterTargetFilter.cpp
   aiIsSameActorLinkAsFilterTargetFilter.h
   aiItemAmiiboRoot.cpp
@@ -2513,6 +2514,7 @@ target_sources(uking PRIVATE
   behaviorEnemyNeckRotateToOffsetAng.h
   behaviorEnemyNoticeMasqueradeFlagSetter.h
   behaviorEyeBlink.h
+  behaviorFadeLeaf.cpp
   behaviorFadeLeaf.h
   behaviorFootstepChanger.h
   behaviorFootstepReactionChanger.h

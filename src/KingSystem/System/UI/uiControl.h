@@ -40,12 +40,12 @@ public:
         MessageReceiverAdapter mAdapter;                           // 0x90
     };
 
-private:
+protected:
     sead::ListNode mListNode;                // 0x28
     MessageTransceiver mMessageTransceiver;  // 0x38
 
     u8 _100;     // 0x100
-    s32 _104;    // 0x104
+    s32 mState;  // 0x104
     u16 _108;    // 0x108
     u8 _10a[6];  // 0x10a
     void* _110;  // 0x110

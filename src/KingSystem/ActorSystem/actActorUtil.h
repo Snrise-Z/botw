@@ -143,6 +143,9 @@ bool isGrabAttClientEnabled(void* x, BaseProcLink* link);
 
 bool isStalfosParts(BaseProcLink* link);
 
+/// Returns whether the actor morphs into another actor when it burns out.
+bool isMetamorBurnout(Actor* actor);
+
 bool isDoor(const ActorLinkConstDataAccess& accessor);
 bool isDoor(BaseProcLink* link);
 
@@ -167,6 +170,9 @@ bool callCheckWeaponFreeSlotHandler(const sead::SafeString& weapon_name, s32 cou
 bool isTreeOrScaffoldOrSignboard(Actor* actor);
 
 bool isAlive(BaseProcLink* link);
+
+/// Returns whether the actor referenced by `link` currently has more than zero life.
+bool actorIsAlive(BaseProcLink* link);
 
 bool isAirOctaPlatform(const sead::SafeString& name);
 bool isAirOctaWoodPlatformDlc(const sead::SafeString& name);
@@ -197,11 +203,9 @@ void disableAllAttClients(Actor* actor);
 
 bool getRandomAreaItem(sead::SafeString* item, const eco::AreaItemType& type,
                        const sead::Vector3f& pos);
-bool isInSatoriMountainArea(const sead::Vector3f& pos);
 
-/// Returns the link to the parts actor with the given @a name in @a parts, or a dummy link when
-/// no such parts actor exists.
-/// The body (0x7100d3d330) has not been decompiled yet; only its signature is known.
-BaseProcLink* getActorPartsActor(ActorParts& parts, const sead::SafeString& name);
+/// Returns whether the actor's placement object has a "ForSale" link.
+bool itemIsForSale(Actor* actor);
+bool isInSatoriMountainArea(const sead::Vector3f& pos);
 
 }  // namespace ksys::act
