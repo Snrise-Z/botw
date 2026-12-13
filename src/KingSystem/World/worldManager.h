@@ -216,6 +216,10 @@ public:
     DofMgr* getDofMgr() const { return static_cast<DofMgr*>(mMgrs[7]); }
     ChemicalMgr* getChemicalMgr() const { return static_cast<ChemicalMgr*>(mMgrs[8]); }
 
+    /// Returns the chemical world the element manager lives in, if it has been created.
+    /// (Out-of-line; the original is at 0x71010f7930.)
+    chm::World* getElementHolderMaybe() const;
+
     bool worldInfoHasBeenLoaded() const {
         return mWorldInfoLoadStatus != WorldInfoLoadStatus::NotLoaded;
     }
@@ -320,5 +324,8 @@ private:
     bool mInFinalTrialBossBattleArea = false;
 };
 KSYS_CHECK_SIZE_NX150(Manager, 0x7e0);
+
+/// Returns the weather manager, or nullptr if it has not been created yet.
+WeatherMgr* getWeatherMgr();
 
 }  // namespace ksys::world

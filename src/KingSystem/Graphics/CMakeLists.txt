@@ -2,10 +2,15 @@ target_sources(uking PRIVATE
   aglDebugTexturePage.h
   aglDrawMethod.h
   aglGPUMemAddrBase.h
+  aglIndexStream.h
+  aglIndexStreamBlock.h
   aglLayer.h
   aglLightPrePass.h
   aglRenderer.h
+  aglTextureSampler.h
   aglUniformBlock.h
+  aglVertexAttribute.h
+  aglVertexBuffer.h
   DrawMethodList.cpp
   DrawMethodList.h
   FixedDrawMethodList.cpp
@@ -17,10 +22,19 @@ target_sources(uking PRIVATE
   gfxForestRendererFileEntry.h
   gfxForestRendererFileHeader.h
   gfxForestRendererFileItem.h
+  gfxLightAnalyzer.cpp
+  gfxLightAnalyzer.h
   gfxLocationalLightRig.cpp
   gfxLocationalLightRig.h
+  gfxMassRenderer.cpp
+  gfxMassRenderer.h
   gfxPrePassLightMgr.cpp
   gfxPrePassLightMgr.h
   gfxSystem.cpp
   gfxSystem.h
+  gfxUkingModelRenderOptionsMgr.cpp
+  gfxUkingModelRenderOptionsMgr.h
+  gfxVisitMarkRenderer.cpp
+  gfxVisitMarkRenderer.h
+  seadGraphicsContext.h
 )

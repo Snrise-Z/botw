@@ -1,15 +1,18 @@
 add_subdirectory(Actor)
 
 target_sources(uking PRIVATE
+  sndBattleBgmGroup.h
+  sndBattleTensionState.h
   sndBgm.cpp
   sndBgm.h
-  sndBattleBgmGroup.h
   sndBgmArg.h
   sndBossBgmState.h
   sndEnvSeEmitPoint.h
   sndEnvSePointMgr.h
   sndExpressionSoundCtrl.h
+  sndFxMgr.cpp
   sndFxMgr.h
+  sndFxMgrResourceLoadTmp.h
   sndInfoData.cpp
   sndInfoData.h
   sndMusicDefinition.cpp
@@ -19,12 +22,13 @@ target_sources(uking PRIVATE
   sndOcclusionMgr.h
   sndResourceList.h
   sndResourceManager.h
+  sndSceneSoundCtrl.h
   sndSound.cpp
   sndSound.h
-  sndSoundCalcThread.cpp
-  sndSoundCalcThread.h
-  sndSoundDucking.cpp
-  sndSoundDucking.h
+  sndSoundCalcThread2.cpp
+  sndSoundCalcThread2.h
+  sndSoundDuckingGroup.cpp
+  sndSoundDuckingGroup.h
   sndSoundReverbArea.cpp
   sndSoundReverbArea.h
   sndSoundReverbAreaMgr.h

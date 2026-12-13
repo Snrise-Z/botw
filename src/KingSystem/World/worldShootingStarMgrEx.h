@@ -15,6 +15,8 @@ public:
 
     void spawnStar() override;
 
+    friend void calcShootingStarDLC(ShootingStar* star);
+
 protected:
     void init_(sead::Heap* heap) override;
     void calc_() override;
