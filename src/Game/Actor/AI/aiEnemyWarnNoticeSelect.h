@@ -74,10 +74,10 @@ protected:
     s32 mBlinkTimerMax{};
     // 0xb8
     uking::act::MessageReceiverEnemyNotice mNoticeReceiver;
-    // 0x128
+    // 0x128 (unused: only zero-initialized)
     u32 _128{};
-    // 0x12c
-    u32 _12c{};
+    // 0x12c (unused: layout only; no decompiled code accesses it)
+    u32 _12c;
     // 0x130
     f32 mWarnTimer{};
     // 0x134
