@@ -109,6 +109,7 @@ public:
     s32 getAttackPower() const;
 
     bool checkLinkTagActivated(bool a, bool b);
+    void triggerLink();
     map::ObjectLinkData* getMapObjectLinkData() const;
     map::Object* getMapObject() const;
 
@@ -131,6 +132,9 @@ public:
 
     bool isFlyingBalloon() const;
     u32 getBalloonHungActorBaseProcID() const;
+
+    /// Notifies `actor` that the accessed proc has been linked to it, if it accepts such a link.
+    void notifyParentActorMaybe(Actor* actor);
 
     bool checkFlag25() const;
 
@@ -161,6 +165,9 @@ inline bool acquireActor(BaseProcLink* link, ActorLinkConstDataAccess* accessor)
 bool isRidingActor(const ActorLinkConstDataAccess* accessor);
 
 namespace acc {
+/// Returns the accessed actor's velocity, or the zero vector if there is no actor.
+const sead::Vector3f& getVelocity(const ActorLinkConstDataAccess& accessor);
+
 /// Returns the accessed actor's position from two frames ago.
 const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
 

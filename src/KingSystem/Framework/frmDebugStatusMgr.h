@@ -14,6 +14,9 @@ class DebugStatusMgr {
 public:
     DebugStatusMgr() : mArray30(0x10, mArrayBuf) {}
 
+    bool isField20() const { return mField20; }
+    bool isField22() const { return mField22; }
+
 private:
     bool mField20 = true;         // 0x20
     bool mField21 = false;        // 0x21

@@ -1,6 +1,8 @@
 #pragma once
 
+#include <gsys/gsysModelAccessKey.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -18,6 +20,10 @@ public:
 protected:
     void calc_() override;
 
+    /// Returns the offset point in world space, using the position of the bound bone if one was
+    /// found.
+    sead::Vector3f calcEmitterWorldPos(const sead::Vector3f& offset);
+
     // static_param at offset 0x20
     const int* mEffectType_s{};
     // static_param at offset 0x28
@@ -32,6 +38,11 @@ protected:
     const sead::Vector3f* mOffset_s{};
     // static_param at offset 0x58
     const sead::Vector3f* mVelocityDir_s{};
+    // 0x60
+    ksys::Timer mTimer;
+    // 0x70
+    gsys::BoneAccessKeyEx mBoneHandle;
 };
+KSYS_CHECK_SIZE_NX150(WaterEmitter, 0xa8);
 
 }  // namespace uking::action

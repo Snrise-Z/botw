@@ -16,8 +16,8 @@ public:
     void resetPayload() override;
 
     struct Payload {
-        /* 0x00 */ ksys::act::BaseProcLink senderLink;
-        /* 0x10 */ ksys::act::BaseProcLink targetLink;
+        /* 0x00 */ ksys::act::BaseProcLink targetLink;
+        /* 0x10 */ ksys::act::BaseProcLink senderLink;
         /* 0x20 */ u32 value;
         /* 0x24 */ u32 command;
         /* 0x28 */ sead::Vector3f targetPos;
@@ -25,8 +25,8 @@ public:
         /* 0x38 */ SpinLock lock;
     };
 
-    /* 0x38 */ ksys::act::BaseProcLink mSenderLink;
-    /* 0x48 */ ksys::act::BaseProcLink mTargetLink;
+    /* 0x38 */ ksys::act::BaseProcLink mTargetLink;
+    /* 0x48 */ ksys::act::BaseProcLink mSenderLink;
     /* 0x58 */ u32 mValue{0x7fffffff};
     /* 0x5c */ u32 mCommand{};
     /* 0x60 */ sead::Vector3f mTargetPos{sead::Vector3f::zero};

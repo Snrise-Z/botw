@@ -1,12 +1,22 @@
 #include "Game/Actor/Horse/actHorseMgr.h"
 
+#include <math/seadVector.h>
 #include <prim/seadScopedLock.h>
+#include "Game/Actor/Horse/actHorseBase.h"
+#include "KingSystem/AOC/aocManager.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actInfoCommon.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
+#include "KingSystem/ActorSystem/actInstParamPack.h"
+#include "KingSystem/Map/mapPlacementMgr.h"
 
 namespace uking::act {
 
 SEAD_SINGLETON_DISPOSER_IMPL(HorseMgr)
+
+sead::SafeString HorseMgr::sHorseReinsName;
+sead::SafeString HorseMgr::sHorseSaddleName;
 
 // NON_MATCHING: the original value-initialises the registered-horse link array before constructing
 // its elements, which makes it emit a zero-fill memset that clang omits because the constructors
@@ -175,6 +185,213 @@ bool HorseMgr::hasDeadHorseOfRiddenAnimalType(s32 animal_type, bool use_game_dat
                 if (ksys::act::getHorseUnitRiddenAnimalType(ksys::act::InfoData::instance(),
                                                             entry.actor_name) == animal_type)
                     return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+// NON_MATCHING: register allocation only; the object pointer and the accumulated result use the
+// opposite registers, and the last AND is sunk past the branch. Calls, operands and results match.
+bool HorseMgr::readHorseEntryFromParam(HorseEntry* entry, s32 index) const {
+    bool ok =
+        ksys::gdt::Manager::instance()->getStr64(mHorseActorNameFlag, &entry->actor_name, index);
+    ok &= ksys::gdt::Manager::instance()->getF32(mHorseFamiliarityFlag, &entry->familiarity, index);
+    ok &= ksys::gdt::Manager::instance()->getParam().get().getStr64(&entry->user_name,
+                                                                    "Horse_UserName", index);
+    ok &= ksys::gdt::Manager::instance()->getParam().get().getStr64(&entry->reins_name,
+                                                                    "Horse_ReinsName", index);
+    ok &= ksys::gdt::Manager::instance()->getParam().get().getStr64(&entry->saddle_name,
+                                                                    "Horse_SaddleName", index);
+    ok &= ksys::gdt::Manager::instance()->getParam().get().getStr64(&entry->mane_name,
+                                                                    "Horse_ManeName", index);
+    ok &= ksys::gdt::Manager::instance()->getParam().get().getStr64(&entry->amiibo_uid_hash,
+                                                                    "Horse_AmiiboUidHash", index);
+    ok &= ksys::gdt::Manager::instance()->getParam().get().getS32(&entry->collar_type,
+                                                                  "Horse_CollarType", index);
+    ok &= ksys::gdt::Manager::instance()->getParam().get().getS32(&entry->foot_type,
+                                                                  "Horse_FootType", index);
+    ok &= ksys::gdt::Manager::instance()->getParam().get().getS32(&entry->ride_time_sec,
+                                                                  "Horse_RideTimeSec", index);
+    ok &= ksys::gdt::Manager::instance()->getParam().get().getBool(
+        &entry->is_familiarity_checked, "Horse_IsFamiliarityChecked", index);
+    return ok;
+}
+
+// NON_MATCHING: clang emits one fewer virtual cstr() call when default-constructing HorseEntry
+// (it reuses the empty-string getStringTop() value for mane_name), checks the two familiarity
+// bounds in the opposite order, and spills the callee-saved registers differently; every call and
+// written value is identical.
+void HorseMgr::createActiveHorseFromGameData(sead::Heap* heap) {
+    s32 active_index;
+    if (!ksys::gdt::Manager::instance()->getS32(mHorseActiveIndexFlag, &active_index) ||
+        static_cast<u32>(active_index) > 4)
+        return;
+
+    HorseEntry entry;
+    if (!readHorseEntryFromParam(&entry, active_index))
+        return;
+
+    const bool valid = entry.actor_name[0] != sead::SafeString::cNullChar &&
+                       entry.user_name[0] != sead::SafeString::cNullChar &&
+                       entry.reins_name[0] != sead::SafeString::cNullChar &&
+                       entry.saddle_name[0] != sead::SafeString::cNullChar &&
+                       entry.mane_name[0] != sead::SafeString::cNullChar &&
+                       entry.familiarity <= 1.0f && entry.familiarity >= 0.0f &&
+                       entry.collar_type >= 0 && entry.foot_type >= 0;
+    if (!valid)
+        return;
+
+    sead::Vector3f pos;
+    if (!ksys::gdt::Manager::instance()->getVec3f(mHorsePosFlag, &pos))
+        return;
+
+    f32 rot_y;
+    if (!ksys::gdt::Manager::instance()->getF32(mHorseRotYFlag, &rot_y))
+        rot_y = 0.0f;
+
+    ksys::aoc::Manager::instance()->getSomePos(&pos, nullptr, nullptr);
+
+    ksys::act::InstParamPack params;
+    params->addPosition(pos);
+    params->addRotation(sead::Vector3f(0.0f, -rot_y, 0.0f));
+    params->add(sead::SafeString(entry.mane_name), "HorseManeName");
+    params->add(sead::SafeString(entry.reins_name), "HorseReinsName");
+    params->add(sead::SafeString(entry.saddle_name), "HorseSaddleName");
+    params->add(true, "IsIncreaseSkeletalSlotNumLimit");
+
+    if (ksys::act::ActorCreator::instance()->requestCreateActor(
+            entry.actor_name, heap, &mActiveHorseHandle, &params, nullptr, 1)) {
+        const auto lock = sead::makeScopedLock(mCriticalSection);
+        mOwnedHorseIndex = active_index;
+    }
+}
+
+// NON_MATCHING: the HorseEntry default string initialisation emits a different number of virtual
+// cstr() calls and the callee-saved registers and temporary strings are allocated differently;
+// logic and results match.
+void HorseMgr::createHorse(sead::Heap* heap, bool flag) {
+    HorseEntry entry;
+    if (!readHorseEntryFromParam(&entry, 5) || entry.actor_name[0] == sead::SafeString::cNullChar)
+        return;
+
+    if (!flag && ksys::act::getHorseUnitRiddenAnimalType(ksys::act::InfoData::instance(),
+                                                         entry.actor_name) == 9) {
+        ksys::gdt::Manager::instance()->setStr64("", mHorseActorNameFlag, 5);
+        return;
+    }
+
+    sead::Vector3f pos;
+    if (!ksys::gdt::Manager::instance()->getVec3f(mLastRiddenHorsePosFlag, &pos))
+        return;
+
+    f32 rot_y;
+    if (!ksys::gdt::Manager::instance()->getF32(mLastRiddenHorseRotYFlag, &rot_y))
+        rot_y = 0.0f;
+
+    bool is_played_demo146;
+    if (!ksys::gdt::Manager::instance()->getParam().get().getBool(&is_played_demo146,
+                                                                  "IsPlayed_Demo146_0"))
+        is_played_demo146 = false;
+
+    ksys::aoc::Manager::instance()->getSomePos(&pos, nullptr, nullptr);
+
+    ksys::act::InstParamPack params;
+    params->addPosition(pos);
+    params->addRotation(sead::Vector3f(0.0f, -rot_y, 0.0f));
+    if (is_played_demo146) {
+        params->add(sHorseReinsName, "HorseReinsName");
+        params->add(sHorseSaddleName, "HorseSaddleName");
+    }
+
+    ksys::act::ActorCreator::instance()->requestCreateActor(
+        entry.actor_name, heap, &mCreateHorseHandle, &params, nullptr, 1);
+}
+
+// NON_MATCHING: same HorseEntry cstr() folding and familiarity-check ordering as
+// createActiveHorseFromGameData, plus register and stack-slot allocation differences; the control
+// flow, calls and written values match.
+bool HorseMgr::isGenerating() {
+    if (mActiveHorseHandle.isAllocatedOrFailed() && !mActiveHorseHandle.hasProcCreationFailed()) {
+        if (!mActiveHorseHandle.isProcReady())
+            return true;
+
+        HorseEntry entry;
+        const bool valid = readHorseEntryFromParam(&entry, mOwnedHorseIndex) &&
+                           entry.actor_name[0] != sead::SafeString::cNullChar &&
+                           entry.user_name[0] != sead::SafeString::cNullChar &&
+                           entry.reins_name[0] != sead::SafeString::cNullChar &&
+                           entry.saddle_name[0] != sead::SafeString::cNullChar &&
+                           entry.mane_name[0] != sead::SafeString::cNullChar &&
+                           entry.familiarity <= 1.0f && entry.familiarity >= 0.0f &&
+                           entry.collar_type >= 0 && entry.foot_type >= 0;
+        if (!valid) {
+            const auto lock = sead::makeScopedLock(mCriticalSection);
+            mOwnedHorseIndex = -1;
+            mActiveHorseHandle.deleteProc();
+        } else {
+            auto* proc = mActiveHorseHandle.releaseAndWakeProc();
+            auto* horse = sead::DynamicCast<HorseBase>(proc);
+            if (!horse) {
+                const auto lock = sead::makeScopedLock(mCriticalSection);
+                mOwnedHorseIndex = -1;
+                proc->deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+            } else {
+                mOwnedHorseLink.acquire(proc, false);
+                applyHorseEntryToHorse(horse, horse->getRideable(), &entry, true);
+
+                bool is_ride = false;
+                ksys::gdt::Manager::instance()->getParam().get().getBool(&is_ride, "Horse_IsRide");
+                bool last_ridden_owned = false;
+                ksys::gdt::Manager::instance()->getBool(mHorseIsLastRiddenOwnedFlag,
+                                                        &last_ridden_owned);
+                if (!is_ride || !last_ridden_owned)
+                    proc->sleep(ksys::act::BaseProc::SleepWakeReason::_0);
+
+                if (auto* placement_mgr = ksys::map::PlacementMgr::instance();
+                    placement_mgr && placement_mgr->mPlacementActors) {
+                    const f32 dist =
+                        ksys::map::getActorTraverseDist(sead::SafeString(entry.actor_name), 1.0f);
+                    mActiveHorseTraverseDistSq = dist * dist;
+                }
+
+                if (last_ridden_owned)
+                    mRiddenHorseLink.acquire(proc, false);
+            }
+        }
+    }
+
+    if (mCreateHorseHandle.isAllocatedOrFailed() && !mCreateHorseHandle.hasProcCreationFailed()) {
+        if (!mCreateHorseHandle.isProcReady())
+            return true;
+
+        HorseEntry entry;
+        if (!readHorseEntryFromParam(&entry, 5) ||
+            entry.actor_name[0] == sead::SafeString::cNullChar) {
+            mCreateHorseHandle.deleteProc();
+        } else {
+            auto* proc = mCreateHorseHandle.releaseAndWakeProc();
+            auto* actor = sead::DynamicCast<ksys::act::Actor>(proc);
+            if (!actor) {
+                proc->deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+            } else {
+                mRiddenHorseLink.acquire(proc, false);
+
+                auto* horse = sead::DynamicCast<HorseBase>(proc);
+                applyHorseEntryToHorse(horse, actor->getRideable(), &entry, false);
+
+                bool is_ride = false;
+                ksys::gdt::Manager::instance()->getParam().get().getBool(&is_ride, "Horse_IsRide");
+                if (!is_ride)
+                    proc->sleep(ksys::act::BaseProc::SleepWakeReason::_0);
+
+                if (auto* placement_mgr = ksys::map::PlacementMgr::instance();
+                    placement_mgr && placement_mgr->mPlacementActors) {
+                    const f32 dist =
+                        ksys::map::getActorTraverseDist(sead::SafeString(entry.actor_name), 1.0f);
+                    mCreateHorseTraverseDistSq = dist * dist;
+                }
             }
         }
     }
