@@ -58,7 +58,7 @@ class PlacementMgr {
 public:
     void releaseTree();
     void x_3();
-    void reset7F0();
+    void resetRemovalState();
     void initClusteredRenderer();
     void auto0();
     bool auto1();
@@ -101,6 +101,17 @@ public:
                                      act::ActorCreator* actor_creator, MapProperties* map_props,
                                      const sead::Vector3f* pos, sead::Heap* debug_heap);
 
+    /// Overall status of the placement manager's map streaming pipeline, as reported by
+    /// uking::event::getPlacementMgrStatusStr.
+    enum class Status : u32 {
+        Idle = 0,
+        WaitingForTraverseLockRelease = 1,
+        WaitingForFirstTraverse = 2,
+        WaitingForSecondTraverse = 3,
+        WaitingForUnload = 4,
+        WaitingForDirectActorGen = 5,
+    };
+
     enum class MgrFlag {
         _1 = 0x1,
         _2 = 0x2,
@@ -131,8 +142,9 @@ public:
     static sead::TypedBitFlag<MgrStaticFlags, u16> sFlags;
 
     u32 _28;
-    u32 _2c = 0;
-    u32 _30 = 0;
+    Status mStatus = Status::Idle;
+    /// Step of the dynamic map load/unload check that runs alongside mStatus.
+    u32 mLoadState = 0;
 
     u32 _34;                         // 0x34
     Object* mRegisteredObjects[32];  // 0x38
@@ -176,7 +188,8 @@ public:
     void* _250;                         // 0x250
     u8 _258[0x20];                      // 0x258
 
-    u32 _278;
+    /// Incremented by incrementCounter while a stage is unloaded.
+    u32 mCounter;
     sead::Vector3f _27c;
     u32 _288;
 
@@ -211,8 +224,8 @@ public:
 
     sead::Delegate1R<PlacementMgr, void*, bool> mInvoker;  // 0x7d0
 
-    s32 _7f0 = -1;  // 0x7f0
-    u32 _7f4;       // 0x7f4
+    s32 mRemovalState = -1;  // 0x7f0
+    u32 _7f4;                // 0x7f4
 
     sead::Delegate1R<PlacementMgr, void*, bool> mInvoker2;  // 0x7f8
 };
