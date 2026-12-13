@@ -2456,6 +2456,8 @@ target_sources(uking PRIVATE
   behaviorSendControlFireMessage.h
   behaviorSetLocalBoneOffsetRandom.cpp
   behaviorSetLocalBoneOffsetRandom.h
+  behaviorTargetFindSpreadToTag.cpp
+  behaviorTargetFindSpreadToTag.h
   behaviorXLinkCreateForSandworm.cpp
   behaviorXLinkCreateForSandworm.h
 )
