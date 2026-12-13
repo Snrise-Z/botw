@@ -9,7 +9,7 @@ CookSetLocationalLight::CookSetLocationalLight() = default;
 CookSetLocationalLight::~CookSetLocationalLight() {
     _128 = 0;
     if (mListNode) {
-        unregisterLocationalLight(reinterpret_cast<u8*>(mMgr) + 0x538, mListNode);
+        unregisterLocationalLight(reinterpret_cast<u8*>(_50) + 0x538, mListNode);
         mListNode = nullptr;
     }
     mBuffer.freeBuffer();
