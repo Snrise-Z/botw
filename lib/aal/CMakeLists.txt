@@ -1,9 +1,14 @@
 project(aal CXX ASM)
 
 add_library(aal OBJECT
+  include/aal/AudioFrameProcessMgr.h
+  include/aal/AttenuatorReader.h
+  include/aal/AuxBusCtrl.h
   include/aal/AuxBusDataCtrl.h
   include/aal/AuxBusDataSerialCtrl.h
   include/aal/AuxBusMgr.h
+  include/aal/AuxBusRootFx.h
+  include/aal/BiquadFilterPreset.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
   include/aal/FxDelayInitializeArg.h
@@ -15,13 +20,25 @@ add_library(aal OBJECT
   include/aal/FxReverbI3DL2InitializeArg.h
   include/aal/Handle.h
   include/aal/IAssetInfoReadable.h
+  include/aal/IAudioFrameProcess.h
   include/aal/ISpeakerBalanceSupplier.h
+  include/aal/NamedObj.h
   include/aal/Shape.h
   include/aal/SimpleTimedFader.h
   include/aal/SoundSource.h
   include/aal/SpatialCalculator.h
   include/aal/StreamingViewer.h
   include/aal/TimedFader.h
+  include/nn/atk/BiquadFilterCallback.h
+  include/nn/atk/BiquadFilterCoefficients.h
+  include/nn/atk/detail/SoundThread.h
+  src/aal/AttenuatorReader.cpp
+  src/aal/AudioFrameProcessMgr.cpp
+  src/aal/AuxBusCtrl.cpp
+  src/aal/AuxBusDataCtrl.cpp
+  src/aal/AuxBusMgr.cpp
+  src/aal/BiquadFilterPreset.cpp
+  src/aal/NamedObj.cpp
   src/dummy.cpp
 )
 

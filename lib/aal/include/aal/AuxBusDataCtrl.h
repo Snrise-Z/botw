@@ -27,7 +27,8 @@ public:
     virtual void execOnBusDisconnect();
     virtual void updateBusData(s32 channel, void** buffers, void* out, SampleFormat format,
                                f32 gain, DeviceType device);
-    virtual void drawInformation(sead::DrawContext* draw_context, sead::TextWriter* text_writer);
+    virtual void drawInformation(sead::DrawContext* draw_context,
+                                 sead::TextWriter* text_writer) const;
 };
 
 }  // namespace aal
