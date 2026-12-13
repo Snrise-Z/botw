@@ -51,14 +51,6 @@ SlideObjectListParams::SlideObjectListParams()
 // NON_MATCHING: same field resets as the constructor; only register allocation and the width of the
 // merged scalar stores (and loading the FLT_MAX sentinel from a global instead of inline) differ.
 SlideObjectListParams::~SlideObjectListParams() {
-    mName.clear();
-    mStr1.clear();
-    mStr2.clear();
-    mStr3.clear();
-    mStr4.clear();
-    mStr5.clear();
-    mStr6.clear();
-
     mIconFrame = 0;
     _270 = 0;
     mItemCount = -1;
@@ -82,6 +74,14 @@ SlideObjectListParams::~SlideObjectListParams() {
     _2a5 = false;
 
     _2a8 = 0;
+
+    mName.clear();
+    mStr1.clear();
+    mStr2.clear();
+    mStr3.clear();
+    mStr4.clear();
+    mStr5.clear();
+    mStr6.clear();
 }
 
 // NON_MATCHING: every field is copied faithfully; clang emits the two-component mPartsSize copy as
