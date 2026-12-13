@@ -3,6 +3,7 @@
 #include <prim/seadBitFlag.h>
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actActorParts.h"
 
 namespace uking::act {
 
@@ -11,8 +12,13 @@ class Enemy : public ksys::act::Actor {
 public:
     static bool testEnemyFlagsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor, int flags);
 
+    /// Returns the enemy's parts actor list.
+    ksys::act::ActorParts& getPartsActorList() { return mPartsActorList; }
+
 private:
-    /* 0x83c */ u8 _83c[0xe50];
+    /* 0x840 */ u8 _840[0x8e8];
+    /* 0x1128 */ ksys::act::ActorParts mPartsActorList;
+    /* 0x1140 */ u8 _1140[0x168c - 0x1140];
 
 public:
     /* 0x168c */ s32 mLife = 0;

@@ -15,6 +15,9 @@ public:
     /// Returns whether the scene must not be frozen even when a pause is requested.
     bool doNotFreezeScene();
 
+    /// Sets or clears pause flag @a flag.
+    void setFlag(s32 flag, bool value);
+
 private:
     s32 _28 = 0;  // 0x28
     u8 _2c = 0;   // 0x2c

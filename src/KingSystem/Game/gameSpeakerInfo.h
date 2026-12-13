@@ -2,8 +2,14 @@
 
 #include <math/seadVector.h>
 #include <thread/seadCriticalSection.h>
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
+
+namespace ksys::act {
+class Actor;
+class BaseProc;
+}  // namespace ksys::act
 
 namespace ksys::game {
 
@@ -15,6 +21,17 @@ public:
 
     /// Updates the cached speaker position from the currently assigned speaker actor.
     void updateActorPosition();
+
+    /// Makes @a actor the current speaker and refreshes the cached position.
+    bool setSpeaker(ksys::act::BaseProc* actor);
+
+    /// Clears the current speaker.
+    void reset();
+
+    /// Acquires the current speaker actor into @a accessor.
+    void acquireActor(ksys::act::ActorLinkConstDataAccess* accessor) {
+        ksys::act::acquireActor(&mProcLink, accessor);
+    }
 
 private:
     ksys::act::BaseProcLink mProcLink;  // 0x08

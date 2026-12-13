@@ -23,6 +23,7 @@ namespace ksys::act {
 
 class Actor;
 class ActorLinkConstDataAccess;
+class ActorParts;
 class BaseProcLink;
 
 enum class ArrowType {
@@ -190,8 +191,17 @@ bool checkIsGet_0(const sead::SafeString& name, bool debug);
 
 s32 getSelectedChoiceIdx(s32 max, const char* query_name);
 
+/// Disables every attention client of @a actor.
+/// The body (0x7100ee3d10) has not been decompiled yet; only its signature is known.
+void disableAllAttClients(Actor* actor);
+
 bool getRandomAreaItem(sead::SafeString* item, const eco::AreaItemType& type,
                        const sead::Vector3f& pos);
 bool isInSatoriMountainArea(const sead::Vector3f& pos);
+
+/// Returns the link to the parts actor with the given @a name in @a parts, or a dummy link when
+/// no such parts actor exists.
+/// The body (0x7100d3d330) has not been decompiled yet; only its signature is known.
+BaseProcLink* getActorPartsActor(ActorParts& parts, const sead::SafeString& name);
 
 }  // namespace ksys::act

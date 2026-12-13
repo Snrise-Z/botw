@@ -12,8 +12,7 @@ class ResourceTextureInfo;
 /// Describes the texture that a UI material uses.
 class TextureInfo {
 public:
-    virtual ~TextureInfo();
-
+    u64 _0 = 0;                               // 0x00
     ResourceTextureInfo* mTexture = nullptr;  // 0x08
     u32 _10 = 0;                              // 0x10
 };

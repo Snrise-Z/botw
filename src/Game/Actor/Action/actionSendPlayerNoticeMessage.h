@@ -18,6 +18,7 @@ public:
 
 protected:
     void calc_() override;
+    void setNoticeTarget() override;
 };
 
 }  // namespace uking::action

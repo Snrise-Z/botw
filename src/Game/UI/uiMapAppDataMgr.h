@@ -4,6 +4,7 @@
 #include <container/seadSafeArray.h>
 #include <heap/seadDisposer.h>
 #include <math/seadBoundBox.h>
+#include <math/seadVector.h>
 #include <thread/seadCriticalSection.h>
 #include "Game/UI/uiMapMarkerPlayer.h"
 #include "KingSystem/Utils/Types.h"
@@ -36,6 +37,9 @@ public:
 
     /// Adds @a marker to the focused actor icon list.
     void addActorIconFocusNode(MapMarkerGuardian* marker);
+
+    /// Records @a position as the position the player was at when the game over happened.
+    void recordGameOverPosToHeroPath(const sead::Vector3f& position);
 
     /// Returns the node for @a marker in the visible actor icon list, or null if not present.
     MapMarkerGuardian** findActorIcon(MapMarkerGuardian* marker) {
