@@ -14,6 +14,9 @@
 
 namespace ksys::gfx {
 
+// NON_MATCHING (see uking::action::EventChangeShadowNearAndFar::calc_): the mismatch-comment
+// checker resolves that function to this header because its first instruction is the inlined
+// System::instance() below.
 class System : public gsys::IResourceEditorCallback,
                public gsys::IModelScenePassCallback,
                public gsys::IModelProcedural,

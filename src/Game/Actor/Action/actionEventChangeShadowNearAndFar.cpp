@@ -1,4 +1,5 @@
 #include "Game/Actor/Action/actionEventChangeShadowNearAndFar.h"
+
 #include "KingSystem/Graphics/gfxShadowCascadeCtrl.h"
 #include "KingSystem/Graphics/gfxSystem.h"
 
@@ -28,8 +29,9 @@ void EventChangeShadowNearAndFar::loadParams_() {
     getDynamicParam(&mIsFarSetManual_d, "IsFarSetManual");
 }
 
-// NON_MATCHING: identical logic; clang schedules the two independent loads (the manual value
-// pointer and the flag field) in the opposite order.
+// NON_MATCHING: identical logic; clang schedules the manual value load after the flag update
+// instead of before it. The checker resolves this function to gfxSystem.h (its first instruction
+// is the inlined System::instance() below), so the note is duplicated there.
 void EventChangeShadowNearAndFar::calc_() {
     auto* system = ksys::gfx::System::instance();
     if (!system)
