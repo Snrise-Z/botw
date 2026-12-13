@@ -13,8 +13,12 @@ class ActorParam;
 
 namespace ksys::map {
 
+class ActorPreLoadMgr;
+
 class ActorPreLoadTask : public ksys::TaskData {
     SEAD_RTTI_OVERRIDE(ActorPreLoadTask, TaskData)
+    friend class ActorPreLoadMgr;
+
 public:
     enum class State : u16 {
         Uninitialized = 0,
@@ -31,6 +35,8 @@ public:
     virtual ~ActorPreLoadTask() = default;
 
     bool run();
+    bool init(const sead::SafeString& name);
+    void unload();
 
 private:
     bool loadModelResources();
