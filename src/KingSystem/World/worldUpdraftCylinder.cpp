@@ -1,6 +1,6 @@
 #include "KingSystem/World/worldUpdraftCylinder.h"
 
-#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodyCylinder.h"
 
 namespace ksys::world {
 

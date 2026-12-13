@@ -44,12 +44,15 @@ public:
     ~LoadRequest() override = default;
 
     bool _20 = false;
-    bool _21 = false;
-    bool _22 = false;
+    /// Whether the request is issued while the game is still booting up.
+    bool mIsBootUpResource = false;
+    /// Whether the resource is loaded on demand by game code rather than as a permanent table.
+    bool mIsOnDemandLoad = false;
     bool mCanFallBackToNonArchiveLoad = true;
     bool _24 = false;
     bool mLoadCompressed = true;
-    bool _26 = true;
+    /// Whether the resource unit's unload is deferred until its loading tasks have finished.
+    bool mDeferUnload = true;
     bool _27 = true;
     bool _28 = true;
     s32 mLoadDataAlignment = 0;

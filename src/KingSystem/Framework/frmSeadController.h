@@ -23,6 +23,9 @@ public:
     virtual void calcInput();
     virtual bool isEnabled() const;
 
+    /// Clears the first bit of the controller's flags.
+    void resetFlag0();
+
     void clearUpdateFlag_();
 
     static s32 getListNodeOffset() { return offsetof(SeadController, mListNode); }
@@ -36,6 +39,8 @@ private:
         virtual ~SubObject1() = default;
     };
 
+    /// A helper object that only has a virtual destructor. Its members are currently only
+    /// zero-initialised; no decompiled code reads them yet.
     class SubObject2 {
     public:
         virtual ~SubObject2() = default;
@@ -45,15 +50,15 @@ private:
         u32 _10 = 0;
     };
 
-    sead::ListNode mListNode;  // 0x178
-    u32 mFlags = 0;
-    u32 _18c = 0xffffffff;
-    u32 _190 = 0xffffffff;
-    u32 _194 = 0;
-    u32 _198 = 0;
-    s32 mPort;
-    u32 _1a0 = 0;
-    u32 _1a4 = 0;
+    sead::ListNode mListNode;          // 0x178 (node in Controller's OffsetList<SeadController>)
+    u32 mFlags = 0;                    // 0x188
+    u32 mPadReleaseMask = 0xffffffff;  // 0x18c: pad bits to release when the controller is gone
+    u32 mPadEnableMask = 0xffffffff;   // 0x190: limits which pad bits are tracked
+    u32 mPadForceReleaseMask = 0;      // 0x194: temporary release mask set by MaskController
+    u32 mPadActiveMask = 0;            // 0x198: pad bits currently active
+    s32 mPort;                         // 0x19c
+    u32 mPadDetectState = 0;           // 0x1a0
+    u32 mPadState = 0;                 // 0x1a4
     sead::TTreeNode<SeadController*> mTreeNode;
     SubObject1 mSubObject1;
     SubObject2 mSubObject2;
