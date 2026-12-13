@@ -57,6 +57,7 @@ add_library(gsys OBJECT
 
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysEffectModelDrawMgr.cpp
+  src/gsys/gsysEffectModelDrawUnit.cpp
   src/gsys/gsysLightResMgr.cpp
   src/gsys/gsysMemAllocator.cpp
   src/gsys/gsysMemBuffer.cpp

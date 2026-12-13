@@ -50,6 +50,8 @@ public:
     sead::Buffer<EffectModelDrawUnit>& getUnits() { return mUnits; }
 
 private:
+    friend class EffectModelDrawUnit;
+
     u32 mNumUnits;                             // 0x00
     s32 mNumDrawObjs;                          // 0x04
     u16 mFlags;                                // 0x08
