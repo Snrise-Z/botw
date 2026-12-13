@@ -358,7 +358,9 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbWallContacts(const sead::Mat
 
 // NON_MATCHING: the original keeps many more values live across the contact probe loop, so its
 // stack frame is larger and a couple of the normalized-vector computations are duplicated. The
-// call sequence, control flow, constants and field updates are otherwise identical.
+// call sequence, control flow, constants and field updates are otherwise identical; note that the
+// non-climbable scan pass deliberately advances contact_index too, sharing the sWallContacts
+// budget with the recording pass exactly like the original.
 ksys::phys::RigidBody*
 PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
                                               const sead::Matrix34f& ground_mtx,
@@ -438,7 +440,8 @@ PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
         cast.executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::No);
 
         // If the cast still hits a wall that cannot be climbed, retry with a smaller sphere so
-        // that the contact is found closer to the surface.
+        // that the contact is found closer to the surface. This pass consumes entries of the
+        // shared contact pool just like the recording pass below.
         if (!radius_reduced && cast.hasHit()) {
             bool found = false;
             auto info = cast.getContactPointInfo();
@@ -452,6 +455,7 @@ PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
                     ++it;
                 } while (it != end &&
                          it.getPoint()->flags.isOn(ksys::phys::ContactPoint::Flag::Invalid));
+                ++contact_index;
             }
 
             if (found) {
