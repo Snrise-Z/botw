@@ -1,4 +1,5 @@
 target_sources(uking PRIVATE
+    actAllNoDamageDamageCallback.h
     actDamageInfoMgr.cpp
     actDamageInfoMgr.h
     actDamageManagerBase.cpp
@@ -6,5 +7,6 @@ target_sources(uking PRIVATE
     actDamageMgr.cpp
     actDamageReactionTable.cpp
     actDamageReactionTable.h
+    actRegisteredEnemyList.h
     actStruct20.h
 )

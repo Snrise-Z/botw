@@ -40,6 +40,9 @@ inline sead::Vector3f lerp(const sead::Vector3f& a, const sead::Vector3f& b, flo
     return result;
 }
 
+/// Projects `v` onto the plane whose normal is `normal` (which must be unit length).
+void projectOnPlane(sead::Vector3f* out, const sead::Vector3f& v, const sead::Vector3f& normal);
+
 inline bool isVectorInvalid(const sead::Vector3f& vec) {
     for (int i = 0; i < 3; ++i) {
         if (std::isnan(vec.e[i]))

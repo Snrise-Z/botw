@@ -325,4 +325,7 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(Manager, 0x7e0);
 
+/// Returns the weather manager, or nullptr if it has not been created yet.
+WeatherMgr* getWeatherMgr();
+
 }  // namespace ksys::world

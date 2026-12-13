@@ -255,6 +255,7 @@ public:
     KSYS_CHECK_SIZE_NX150(GetResourceSizeInfoArg, 0x48);
 
     void getResourceSizeInfo(ResourceSizeInfo* info, const GetResourceSizeInfoArg& arg);
+    void getHeapSizeForResLoad(ResourceSizeInfo* info, const GetResourceSizeInfoArg& arg);
 
     void removeOverlayArena(OverlayArena* arena);
 
