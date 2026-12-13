@@ -4,12 +4,18 @@ target_sources(uking PRIVATE
   worldDefines.h
   worldDofMgr.cpp
   worldDofMgr.h
-  worldElement.cpp
-  worldElement.h
+  worldElementSpark.cpp
+  worldElementSpark.h
+  worldElementUpdraft.cpp
+  worldElementUpdraft.h
   worldElementWater.cpp
   worldElementWater.h
+  worldElementWindBox.cpp
+  worldElementWindBox.h
   worldEnvMgr.cpp
   worldEnvMgr.h
+  worldFirePillar.cpp
+  worldFirePillar.h
   worldJob.cpp
   worldJob.h
   worldManager.cpp
@@ -25,6 +31,10 @@ target_sources(uking PRIVATE
   worldTempMgr.h
   worldTimeMgr.cpp
   worldTimeMgr.h
+  worldTornado.cpp
+  worldTornado.h
+  worldUpdraftCylinder.cpp
+  worldUpdraftCylinder.h
   worldWeatherMgr.cpp
   worldWeatherMgr.h
   worldWind.h
