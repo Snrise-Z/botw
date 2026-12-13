@@ -12,6 +12,15 @@ class GameSceneStatus {
 public:
     virtual ~GameSceneStatus();
 
+    void setIsTitleMonitoringOrDemo(bool value);
+    void setIsGameplayStage(bool value);
+    bool getField2B() const;
+    bool isPanicBloodMoon() const;
+    void setIsPanicBloodMoon(bool value);
+
+    // TODO: name.
+    bool isTitleMonitoring() const;
+
 private:
     bool mIsTitleMonitoringOrDemo = false;  // 0x28
     bool mIsGameplayStage = false;          // 0x29
