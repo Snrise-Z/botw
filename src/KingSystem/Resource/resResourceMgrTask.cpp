@@ -52,9 +52,10 @@ public:
 KSYS_CHECK_SIZE_NX150(ClearCachesTaskData, 0x20);
 }  // namespace
 
-/// Extracts the file name from a path into `out` and returns whether an extension was found.
-/// Not decompiled yet; the symbol is known (stringPathManipulationStuff).
-bool stringPathManipulationStuff(sead::BufferedSafeString& out, const sead::StringBuilder& path);
+// Not decompiled yet. The original uses an unmangled (C linkage) symbol, so keep the declaration
+// extern "C" to avoid inventing a mangled name.
+extern "C" bool stringPathManipulationStuff(sead::BufferedSafeString& out,
+                                            const sead::StringBuilder& path);
 
 void ResourceMgrTask::setInstance(ResourceMgrTask* task) {
     if (!sInstance) {
@@ -766,30 +767,29 @@ ResourceMgrTask::getFactoryForExtensionAndFallBackToResBase(const sead::SafeStri
     return factory;
 }
 
-// NON_MATCHING: codegen only. The register allocator arranges the archive pack fallback check as
-// nested branches instead of a single combined test, and the current-initializer-thread search is
-// a different (equivalent) pointer loop; every call and the control flow are identical.
+// NON_MATCHING: codegen only. The archive pack fallback test is emitted as nested branches rather
+// than a single combined test, and the current-initializer-thread search is a different but
+// equivalent pointer loop; every call and the control flow are identical.
 void ResourceMgrTask::setSomePropertiesOnArgForLoad(LoadRequest* out, const sead::SafeString& path,
                                                     const ILoadRequest& request) {
-    bool is_simple_request = false;
+    bool is_not_load_request = true;
     if (const auto* load_req = sead::DynamicCast<const LoadRequest>(&request)) {
         static_cast<ILoadRequest&>(*out) = *load_req;
         memcpy(&out->_20, &load_req->_20, 0x50);
         out->mPath = load_req->mPath;
+        is_not_load_request = false;
     } else if (const auto* simple = sead::DynamicCast<const SimpleLoadRequest>(&request)) {
         out->_8 = simple->_8;
         out->_68 = simple->_30;
         out->mRequester = simple->mRequester;
         out->mPath = simple->mPath;
         out->mLaneId = simple->mLaneId;
-        is_simple_request = true;
     } else if (const auto* packed = sead::DynamicCast<const SimplePackedLoadRequest>(&request)) {
         out->_8 = packed->_8;
         out->_68 = packed->_30;
         out->mRequester = packed->mRequester;
         out->mLaneId = 2;
         out->mEntryFactory = mEntryFactoryBase;
-        is_simple_request = true;
     }
 
     out->mPath = out->mPath.isEmpty() ? path : out->mPath;
@@ -797,7 +797,7 @@ void ResourceMgrTask::setSomePropertiesOnArgForLoad(LoadRequest* out, const sead
     if (!out->mEntryFactory)
         out->mEntryFactory = getFactoryForExtensionAndFallBackToResBase(out->mPath);
 
-    if (!is_simple_request && mPackHandle) {
+    if (!is_not_load_request && mPackHandle) {
         if (!out->mPackHandle) {
             if (!out->mAocFileDevice) {
                 if (!mFlags.isOn(Flag::_4))
