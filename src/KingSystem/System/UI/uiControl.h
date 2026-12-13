@@ -19,6 +19,9 @@ public:
     explicit Control(eui::LayoutEx* owner);
     ~Control() override = default;
 
+    /// Offset of the node that links this control into a screen's control list.
+    static constexpr auto getListNodeOffset() { return offsetof(Control, mListNode); }
+
     class MessageTransceiver : public MessageTransceiverBase {
     public:
         explicit MessageTransceiver(Control* owner)

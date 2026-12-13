@@ -2020,6 +2020,7 @@ target_sources(uking PRIVATE
   actionMessageSenderSeqNext.h
   actionMessageSenderSetActorFlag13Maybe.cpp
   actionMessageSenderSetActorFlag13Maybe.h
+  actionMessageSenderTargetNotice.h
   actionMessageSenderTeachPlayerInArea.h
   actionMimic.cpp
   actionMimic.h
