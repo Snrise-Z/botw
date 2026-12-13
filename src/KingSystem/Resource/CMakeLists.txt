@@ -139,6 +139,7 @@ target_sources(uking PRIVATE
   resTextureHandleMgr.h
   resTextureHandleMgrTask.h
   resTextureHandleMgrTaskData.h
+  resTextureHandleSet.h
   resTextureResource.cpp
   resTextureResource.h
   resUnit.cpp
