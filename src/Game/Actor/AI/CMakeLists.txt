@@ -2029,6 +2029,7 @@ target_sources(uking PRIVATE
   aiStalEnemyRoot.h
   aiStalEnemySleep.cpp
   aiStalEnemySleep.h
+  aiStalEnemyUnit.h
   aiStalGiantEnemyReaction.cpp
   aiStalGiantEnemyReaction.h
   aiStalGiantEnemyRoot.cpp
@@ -2472,6 +2473,8 @@ target_sources(uking PRIVATE
   behaviorFootstepSilencer.h
   behaviorForceConfront.h
   behaviorForceSealSilentKill.h
+  behaviorGiantDownReaction.cpp
+  behaviorGiantDownReaction.h
   behaviorGuardFrontBarrier.cpp
   behaviorGuardFrontBarrier.h
   behaviorGuardFrontBarrierBase.h

@@ -34,8 +34,20 @@ target_sources(uking PRIVATE
   MagneMgr.h
   NXArgs.cpp
   NXArgs.h
+  PadInputDevice.h
+  PlayerControllerHookMaybe.cpp
+  PlayerControllerHookMaybe.h
   PosTrackerUploader.cpp
   PosTrackerUploader.h
+  RayCastHelper.cpp
+  RayCastHelper.h
+  ReplayDeviceHolder.cpp
+  ReplayDeviceHolder.h
+  ReplayFileDevice.h
+  ReplayFilePadInputDevice.cpp
+  ReplayFilePadInputDevice.h
+  ReplayXmlWriter.cpp
+  ReplayXmlWriter.h
   Root2.cpp
   Root2.h
   RadarMgr.cpp
@@ -50,6 +62,7 @@ target_sources(uking PRIVATE
   PlayerResetPosMgr.h
   Screen.cpp
   Screen.h
+  seadXmlDocument.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )
