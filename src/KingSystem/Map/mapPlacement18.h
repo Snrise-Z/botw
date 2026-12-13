@@ -25,7 +25,7 @@ using RailMapPtr = RailMap*;
 /// Holds the rails that were parsed from the stage mubin files.
 class Placement18 {
 public:
-    Placement18(sead::Heap* heap);
+    Placement18(sead::Heap* heap, sead::Heap* heap2);
     ~Placement18();
 
     Rail* parseRail(PlacementActors* pa, u32 idx, const sead::SafeString& unit_config_name,

@@ -1303,6 +1303,8 @@ target_sources(uking PRIVATE
   aiMessageReceiverBroadCast.h
   aiMessageReceiverHorseRideMoveToFail.h
   aiMessageReceiverHorseRideMoveToFinish.h
+  aiMessageReceiverPullOutTreeReady.h
+  aiMessageSenderPullOutTreeRequest.h
   aiMetalObjectBuried.cpp
   aiMetalObjectBuried.h
   aiMetalObjectFixed.cpp
@@ -1967,6 +1969,7 @@ target_sources(uking PRIVATE
   aiSiteBossSpearRoot.h
   aiSiteBossSpearThrow.cpp
   aiSiteBossSpearThrow.h
+  aiSiteBossSwordAfterImageUnit.h
   aiSiteBossSwordApproachRoot.cpp
   aiSiteBossSwordApproachRoot.h
   aiSiteBossSwordAttackRoot.cpp
@@ -2428,6 +2431,8 @@ target_sources(uking PRIVATE
   behaviorCreateEaselBase.h
   behaviorNeckRotateToPlayerAndNPC.cpp
   behaviorNeckRotateToPlayerAndNPC.h
+  behaviorOnStateXLinkCreate.cpp
+  behaviorOnStateXLinkCreate.h
   behaviorPlayerParasailAltitude.cpp
   behaviorPlayerParasailAltitude.h
   behaviorSendControlFireMessage.cpp

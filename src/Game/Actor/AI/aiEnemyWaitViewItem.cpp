@@ -63,9 +63,7 @@ void EnemyWaitViewItem::calc_() {
     ksys::act::acquireActor(mTargetActor_d, &accessor);
     sead::Vector3f target_pos;
     accessor.getActorMtx().getTranslation(target_pos);
-    child->getDynamicParamImpl<sead::Vector3f>(
-        &target_pos, "TargetPos",
-        &ksys::act::ai::ParamPack::setAITreeVariable<sead::Vector3f, ksys::AIDefParamType::Vec3>);
+    child->setDynamicParam(target_pos, "TargetPos");
 }
 
 void EnemyWaitViewItem::changeToGathering() {

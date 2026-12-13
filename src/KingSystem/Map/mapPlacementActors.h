@@ -21,6 +21,7 @@ namespace ksys::map {
 
 class MubinIter;
 class Object;
+class Placement18;
 class PlacementAreaMgr;
 class PlacementMap;
 class PlacementMapMgr;
@@ -133,7 +134,7 @@ KSYS_CHECK_SIZE_NX150(ActorData, 0x1A0);
 
 class PlacementActors {
 public:
-    PlacementActors(sead::Heap* heap, void* x, s32 num_objs);
+    PlacementActors(sead::Heap* heap, void* x, s32 num_objs, sead::Heap* heap2);
 
     u32 getNumStaticObjs() const;
     Object* getStaticObj_2(s32 idx) const;
@@ -164,7 +165,8 @@ public:
 
     virtual ~PlacementActors();
 
-    u8 _0[0x28 - sizeof(void*)];
+    u8 _0[0x20 - sizeof(void*)];  // 0x08
+    Placement18* mP18;            // 0x20
     sead::ReadWriteLock mLock;
     PlacementAreaMgr* mAreaMgr;                   // 0xe0
     s32 mInnerDataIdx;                            // 0xe8
