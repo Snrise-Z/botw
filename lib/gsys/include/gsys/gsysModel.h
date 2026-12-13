@@ -10,11 +10,19 @@
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 
+#include <gsys/gsysModelAccessKey.h>
+
+namespace sead {
+class Heap;
+}
+
 namespace gsys {
 
 class IModelAccesssHandle;
 class ModelBone;
+class ModelResource;
 class ModelUnit;
+struct BoneAccessKey;
 
 class ModelInfo {
 public:
@@ -33,14 +41,43 @@ public:
 // TODO
 class Model : public sead::IDisposer, public sead::hostio::Node {
 public:
+    struct CreateArg {
+        CreateArg();
+
+        u32 _0;   // 0x0
+        u32 _4;   // 0x4
+        u32 _8;   // 0x8
+        u32 _c;   // 0xc
+        u64 _10;  // 0x10
+    };
+    static_assert(sizeof(CreateArg) == 0x18, "CreateArg size mismatch");
+
     Model();
     ~Model() override;
+
+    static Model* create_(const sead::SafeString& name, const CreateArg& arg, sead::Heap* heap);
+    static Model* postCreateModel_(Model* model, ModelResource* resource, sead::Heap* heap,
+                                   bool flag);
+    static ModelUnit* createModelUnit_(Model* model, ModelResource* resource,
+                                       const sead::SafeString& shading_model_name, sead::Heap* heap,
+                                       void* arg);
+    static void destroy(Model* model);
+
+    void bindModelToBone(ModelUnit* unit, const int* bone_index, bool flag);
+    int searchBone(const sead::SafeString& bone_name) const;
 
     sead::PtrArray<ModelInfo>& getUnits() { return mUnitAccess; }
     const sead::PtrArray<ModelInfo>& getUnits() const { return mUnitAccess; }
 
     const sead::Matrix34f& getMatrix() const { return mMatrix; }
     const sead::Vector3f& getScale() const { return _88; }
+
+    void setMtx(const sead::Matrix34f& mtx) {
+        _a0 |= 1;
+        mMatrix = mtx;
+        safeUpdateWorldMatrix();
+    }
+    void safeUpdateWorldMatrix();
 
     void setBoneLocalMatrix(const BoneAccessKey& key, const sead::Matrix34f& matrix,
                             const sead::Vector3f& scale);
@@ -50,6 +87,8 @@ public:
     void remove_(IModelAccesssHandle* handle) const;
     sead::CriticalSection& getCS() const { return mCS; }
 
+    void requestDraw();
+
 private:
     sead::Buffer<ModelInfo> mUnitPool;
     /// Indices into this array are called "model unit access indices".
@@ -58,7 +97,7 @@ private:
     sead::Matrix34f mMatrix = sead::Matrix34f::ident;
     sead::Vector3f _88 = sead::Vector3f::ones;
     sead::Vector3f _94 = sead::Vector3f::ones;
-    bool _a0 = true;
+    u8 _a0 = true;
     bool _a1 = false;
     bool _a2 = true;
     bool _a3 = false;

@@ -22,6 +22,10 @@ class Framework;
 class MethodTreeMgr;
 }  // namespace sead
 
+namespace uking {
+class SaveSystem;
+}
+
 namespace ksys::map {
 class MubinIter;
 class Object;
@@ -531,6 +535,7 @@ public:
     }
 
 private:
+    friend class uking::SaveSystem;
     friend bool map::isFlagSet(bool*, bool, const map::Object*);
 
     enum class BitFlag {
@@ -560,6 +565,7 @@ private:
 
     enum class ResetFlag {
         AnimalMaster = 0x10,
+        _8 = 0x8,
     };
 
     enum class SyncFlag {

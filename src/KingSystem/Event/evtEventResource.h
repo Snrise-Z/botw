@@ -8,13 +8,18 @@
 namespace sead {
 class Heap;
 }
+
 namespace ksys::evt {
+
+class ActorBindings;
 
 // TODO
 class EventResource {
 public:
     explicit EventResource(sead::Heap* heap);
     virtual ~EventResource();
+
+    ActorBindings* getBindings() const { return mBindings; }
 
     /// Initializes a timeline resource for the event flow with the given name.
     void initTimeline(const sead::SafeString& name);
@@ -29,7 +34,11 @@ public:
     bool areCameraAndModelAndXlinkReady();
 
 private:
-    u8 _8[0x1e0 - 0x8];  // 0x08
+    friend class Event;
+
+    u8 _08[0x18 - 0x08];                 // 0x08
+    ActorBindings* mBindings = nullptr;  // 0x18
+    u8 _20[0x1e0 - 0x20];                // 0x20
 
 public:
     u32 mFlags;  // 0x1e0

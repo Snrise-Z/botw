@@ -119,6 +119,9 @@ public:
     bool checkFlag18() const;
     bool isPlayerTheConnectedParent() const;
 
+    /// 0x7100d10e6c: returns whether bit `bit` is set in the accessed actor's flags2.
+    bool checkFlag2(u32 bit) const;
+
     const sead::Vector3f& getPreviousPos() const;
 
     void setThisActorAsParent(BaseProc* child, bool delete_parent_on_delete);
@@ -160,6 +163,9 @@ bool isRidingActor(const ActorLinkConstDataAccess* accessor);
 namespace acc {
 /// Returns the accessed actor's position from two frames ago.
 const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
+
+/// Writes the accessed actor's home matrix to `out`.
+void getHomeMtx(const ActorLinkConstDataAccess& accessor, sead::Matrix34f* out);
 }  // namespace acc
 
 }  // namespace ksys::act

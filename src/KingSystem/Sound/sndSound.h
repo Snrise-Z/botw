@@ -14,9 +14,11 @@ class Actor;
 
 namespace ksys::snd {
 
+class ExpressionSoundCtrl;
 class FxMgr;
 class OcclusionMgr;
 class ResourceManager;
+class SoundShieldingAreaMgr;
 
 class SoundResource {
     SEAD_SINGLETON_DISPOSER(SoundResource)
@@ -66,7 +68,15 @@ public:
     // 0x78
     OcclusionMgr* mOcclusionMgr{};
     // 0x80
-    u8 _80[0x1f0];
+    u8 _80[0x10];
+    // 0x90
+    ExpressionSoundCtrl* mExpressionSoundCtrl{};
+    // 0x98
+    u8 _98[0x10];
+    // 0xa8
+    SoundShieldingAreaMgr* mSoundShieldingAreaMgr{};
+    // 0xb0
+    u8 _b0[0x1c0];
     // 0x270
     AudioChannelType mAudioChannelType;
 };

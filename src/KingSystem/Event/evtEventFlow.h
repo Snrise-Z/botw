@@ -26,6 +26,8 @@ class EventFlow {
 public:
     EventFlow();
 
+    EventResource* getResource() const { return mResource; }
+
     /// Initializes the event flow and starts loading its resources.
     void init(bool arg);
 
