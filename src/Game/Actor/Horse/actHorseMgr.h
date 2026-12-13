@@ -81,6 +81,12 @@ public:
     bool registerNpcHorse(ksys::act::BaseProcLink* link, const sead::SafeString& user_name,
                           bool flag);
 
+    /// Deletes the horse the player currently owns.
+    void deleteActiveHorse();
+
+    /// Clears the registration slot; used when no horse could be registered.
+    void unregisterHorseSlot(s32 slot, bool flag, bool flag2, s32 value);
+
     /// Returns whether @a proc is the horse the player currently owns.
     bool isActiveHorse(ksys::act::BaseProc* proc) const;
 
@@ -103,8 +109,6 @@ private:
                        const sead::SafeString& user_name, bool flag);
     /// Finalises the registration started by registerHorse() for @a horse.
     void finishHorseRegistration(HorseBase* horse);
-    /// Clears the registration slot; used when no horse could be registered.
-    void unregisterHorseSlot(s32 slot, bool flag, bool flag2, s32 value);
 
     void applyHorseEntryToHorse(HorseBase* horse, Rideable* rideable, const HorseEntry* entry,
                                 bool flag);
