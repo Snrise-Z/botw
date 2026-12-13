@@ -30,8 +30,8 @@ public:
     // The singleton disposer buffer is the first member, so fields start at 0x28.
     u8 _28[0x64c24 - 0x28];
 
-    /// Which menu (if any) is currently open: 0 means none, while already decompiled code uses
-    /// 1 (pouch), 2, 3 and 4 (camera).
+    /// Which UI menu mode is active: 0 means none, while already decompiled code treats 1..4 as
+    /// a UI menu being open.
     u32 mMenuType;  // 0x64c24
     u32 _64c28;     // 0x64c28
 
