@@ -1302,6 +1302,8 @@ target_sources(uking PRIVATE
   aiMessageReceiverBroadCast.h
   aiMessageReceiverHorseRideMoveToFail.h
   aiMessageReceiverHorseRideMoveToFinish.h
+  aiMessageReceiverPullOutTreeReady.h
+  aiMessageSenderPullOutTreeRequest.h
   aiMetalObjectBuried.cpp
   aiMetalObjectBuried.h
   aiMetalObjectFixed.cpp
