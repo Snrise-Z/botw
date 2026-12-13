@@ -47,8 +47,9 @@ public:
     void init();
     void init_(ksys::gdt::Manager::ReinitEvent* event);
 
-    /// Creates a Wolf Link actor at @a pos facing the player.
-    bool requestCreateWolfLink(const sead::Vector3f& pos, bool flag);
+    /// Creates a Wolf Link actor at @a pos facing the player. @a flags selects how Wolf Link's
+    /// life is initialised once the actor is created.
+    bool requestCreateWolfLink(const sead::Vector3f& pos, u8 flags);
     bool requestCreateWolfLinkFromGameData();
     bool recreateWolfLinkAtCurrentPos(bool flag);
     void respawnStoredWolfLink();

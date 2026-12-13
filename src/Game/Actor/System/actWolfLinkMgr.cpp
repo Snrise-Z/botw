@@ -106,7 +106,7 @@ bool WolfLinkMgr::isRegisteredWolfLinkMissing() {
 
 // NON_MATCHING: instruction scheduling and register allocation around the rotation matrix and
 // the inst-param pack; the calls, operands and written values match.
-bool WolfLinkMgr::requestCreateWolfLink(const sead::Vector3f& pos, bool flag) {
+bool WolfLinkMgr::requestCreateWolfLink(const sead::Vector3f& pos, u8 flags) {
     if (mState == State::Creating)
         return false;
 
@@ -144,7 +144,7 @@ bool WolfLinkMgr::requestCreateWolfLink(const sead::Vector3f& pos, bool flag) {
         nullptr, 2);
 
     mState = State::Creating;
-    mFlags = flag;
+    mFlags = flags;
     return true;
 }
 
@@ -213,9 +213,9 @@ void WolfLinkMgr::respawnStoredWolfLink() {
     requestCreateWolfLinkFromGameData();
 }
 
-// NON_MATCHING: the original materialises the recreate flag with a shift by a stack-resident bit
-// index and a byte truncation; clang folds it into a left shift. The flag byte written to the
-// manager is identical.
+// NON_MATCHING: clang drops the byte truncation of the shifted flag and zeroes the false-path
+// argument with a 32-bit move instead of a 64-bit one; the flag byte passed, all checks and the
+// call match.
 bool WolfLinkMgr::recreateWolfLinkAtCurrentPos(bool flag) {
     if (mState != State::Active)
         return false;
@@ -226,9 +226,16 @@ bool WolfLinkMgr::recreateWolfLinkAtCurrentPos(bool flag) {
     if (!mProcLink.hasProc())
         return false;
 
-    const u8 bits = flag ? (1 << 1) : 0;
+    u8 flags = 0;
+    if (flag) {
+        // The bit index is kept on the stack in the original; recreate Wolf Link with the flag
+        // bit that lets initWolfLinkLife restore his life to the maximum.
+        volatile s32 bit = 1;
+        flags = static_cast<u8>(1 << bit);
+    }
+
     const sead::Vector3f pos = mProc->getMtx().getTranslation();
-    return requestCreateWolfLink(pos, bits);
+    return requestCreateWolfLink(pos, flags);
 }
 
 // NON_MATCHING: clang initialises the position/life locals after loading the game data manager
@@ -251,7 +258,7 @@ bool WolfLinkMgr::requestCreateWolfLinkFromGameData() {
     if (std::isnan(pos.x) || std::isnan(pos.y) || std::isnan(pos.z) || life < 1)
         return false;
 
-    return requestCreateWolfLink(pos, false);
+    return requestCreateWolfLink(pos, 0);
 }
 
 // NON_MATCHING: clang reuses the message send's result instead of keeping the success flag
