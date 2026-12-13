@@ -43,7 +43,7 @@ protected:
     // dynamic_param at offset 0x70
     sead::Vector3f* mTargetPos_d{};
     // 0x78
-    ksys::VFRValue mSpeedVFR;
+    ksys::VFRValue mSpeedVFR{0.0f};
     // 0x84
     ksys::VFRVec3f mGravityVFR;
     // 0xa8

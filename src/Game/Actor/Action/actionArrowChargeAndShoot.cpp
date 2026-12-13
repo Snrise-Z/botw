@@ -6,9 +6,6 @@ namespace uking::action {
 
 ArrowChargeAndShoot::ArrowChargeAndShoot(const InitArg& arg) : ShootArrow(arg) {}
 
-// NON_MATCHING: clang folds the complete-object destructor into a tail call to the base destructor
-// and drops the redundant vtable store that the original keeps, so the function is smaller; the
-// base destructor installs the table and destroys every base subobject.
 ArrowChargeAndShoot::~ArrowChargeAndShoot() = default;
 
 bool ArrowChargeAndShoot::init_(sead::Heap* heap) {
