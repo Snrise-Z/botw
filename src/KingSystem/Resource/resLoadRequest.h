@@ -28,7 +28,8 @@ public:
     ILoadRequest& operator=(const ILoadRequest&) = default;
     virtual ~ILoadRequest();
 
-    bool _8 = false;
+    /// Whether the load should attach the handle to the resulting resource unit.
+    bool mHasHandle = false;
     u32 mLaneId = 1;
     sead::SafeString mRequester;
 };
@@ -49,22 +50,29 @@ public:
     /// Whether the resource is loaded on demand by game code rather than as a permanent table.
     bool mIsOnDemandLoad = false;
     bool mCanFallBackToNonArchiveLoad = true;
-    bool _24 = false;
+    /// Whether a resource loaded through an archive device is allocated on the unit's instance
+    /// heap instead of a separate load data heap.
+    bool mUseInstanceHeap = false;
     bool mLoadCompressed = true;
     /// Whether the resource unit's unload is deferred until its loading tasks have finished.
     bool mDeferUnload = true;
-    bool _27 = true;
-    bool _28 = true;
+    /// Whether the unit's heap accounting is deferred to the resource memory thread.
+    bool mDeferHeapAdjust = true;
+    /// Whether the unit takes an extra reference to keep the resource alive while it is loaded.
+    bool mReserveRefCount = true;
     s32 mLoadDataAlignment = 0;
     u32 mBufferSize = 0;
-    u32 _34 = 0;
+    /// Offset of the resource data inside the load buffer; it is reserved in front of the data by
+    /// the offset read file device and stored in Resource::mAllocSize.
+    u32 mDataOffset = 0;
     sead::FileDevice* mFileDevice = nullptr;
     EntryFactoryBase* mEntryFactory = nullptr;
     sead::FileDevice* mAocFileDevice = nullptr;
     OverlayArena* mArena = nullptr;
     Handle* mPackHandle = nullptr;
     void* _60 = nullptr;
-    void* _68 = nullptr;
+    /// Context passed to Resource::parse/finishParsing and to Handle::parseResource.
+    void* mContext = nullptr;
     sead::SafeString mPath;
 };
 KSYS_CHECK_SIZE_NX150(LoadRequest, 0x80);
@@ -78,7 +86,7 @@ public:
     SimpleLoadRequest& operator=(const SimpleLoadRequest&) = default;
 
     sead::SafeString mPath;
-    void* _30 = nullptr;
+    void* mContext = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(SimpleLoadRequest, 0x38);
 
@@ -91,7 +99,7 @@ public:
     SimplePackedLoadRequest& operator=(const SimplePackedLoadRequest&) = default;
 
     Handle* mPack = nullptr;
-    void* _30 = nullptr;
+    void* mContext = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(SimplePackedLoadRequest, 0x30);
 

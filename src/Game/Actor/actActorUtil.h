@@ -4,6 +4,7 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "Game/Actor/System/actBodyHit.h"
+#include "Game/Actor/actNoticedActorLinks.h"
 
 namespace ksys::act {
 class Actor;
@@ -98,6 +99,13 @@ bool checkNavMeshLineOfSightFromPosToTargetSimple(ksys::act::Actor* actor,
                                                   const sead::Vector3f& to,
                                                   sead::Vector3f* out_pos);
 
+/// Checks whether there is a clear line of sight from @a actor to its target position.
+/// The hit position is written to @a hit_pos when it is not null.
+/// The body (0x710072e154) has not been decompiled yet; only its signature is known.
+bool checkNavMeshLineOfSightToTargetSimpleMaybe(ksys::act::Actor* actor,
+                                                const sead::Vector3f* target_pos,
+                                                sead::Vector3f* hit_pos, s32 flag);
+
 /// Checks whether there is a clear line of sight from @a actor to @a pos on the nav mesh.
 /// The hit position is written to @a hit_pos when it is not null.
 /// The body (0x710072fab0) has not been decompiled yet; only its signature is known.
@@ -117,6 +125,9 @@ bool getTerrainHeight(f32* height, const sead::Vector3f& pos);
 /// Returns whether the current weather is rain, snow or a thunderstorm.
 /// @param include_snow whether snowing should count as bad weather too.
 bool callIsRainingOrSnowingOrThunderStorm(bool include_snow);
+
+/// Removes the given @a flags from all of the noticed actor links in @a links.
+void removeNoticedActorLinkFlagsFromAll(NoticedActorLinks* links, int flags);
 
 /// Returns the index of a random Stal grab part that the actor currently has
 /// (1 = left arm, 2 = chin, 3-6 = ribs), or 7 if it has none.

@@ -126,7 +126,7 @@ void Manager::loadAocMainFieldPack(OverlayArena* arena) {
 
     res::LoadRequest req;
     req.mRequester = "aocManager";
-    req._8 = true;
+    req.mHasHandle = true;
     req.mDeferUnload = false;
     req.mAocFileDevice = device;
     req.mArena = arena;
