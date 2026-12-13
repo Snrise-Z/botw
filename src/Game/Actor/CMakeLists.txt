@@ -30,6 +30,7 @@ target_sources(uking PRIVATE
   actEquipDisplayChild.h
   actEventBindUnit.cpp
   actEventBindUnit.h
+  actFootRotationRideInfo.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
@@ -79,6 +80,8 @@ target_sources(uking PRIVATE
   actPlayerCreateUtils.h
   actPlayerTrashCreateMgr.cpp
   actPlayerTrashCreateMgr.h
+  actPriestBossAttackSelector.cpp
+  actPriestBossAttackSelector.h
   actPriestBossMetaAIUnit.cpp
   actPriestBossMetaAIUnit.h
   actWeapon.cpp
