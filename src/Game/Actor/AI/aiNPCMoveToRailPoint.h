@@ -1,5 +1,8 @@
 #pragma once
 
+#include <math/seadVector.h>
+#include <prim/seadSafeString.h>
+
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -16,6 +19,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // dynamic_param at offset 0x38
     int* mRailPointIndex_d{};
     // dynamic_param at offset 0x40
@@ -23,9 +28,14 @@ protected:
     // dynamic_param at offset 0x48
     bool* mIsAlignmentAnchor_d{};
     // dynamic_param at offset 0x50
-    sead::SafeString* mRailUniqueName_d{};
+    sead::SafeString mRailUniqueName_d{};
     // dynamic_param at offset 0x60
-    sead::SafeString* mASName_d{};
+    sead::SafeString mASName_d{};
+    // 0x70
+    sead::Vector3f mTargetPos{};
+    // 0x7c
+    sead::Vector3f mRotate{};
 };
+KSYS_CHECK_SIZE_NX150(NPCMoveToRailPoint, 0x88);
 
 }  // namespace uking::ai
