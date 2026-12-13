@@ -76,6 +76,7 @@ target_sources(uking PRIVATE
   actEnemy.h
   actLastBossMgr.cpp
   actLastBossMgr.h
+  actNoticedActorLinks.h
   actNpcShopData.h
   actPlayerCreateMgr.cpp
   actPlayerCreateMgr.h

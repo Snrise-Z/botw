@@ -40,6 +40,7 @@ target_sources(uking PRIVATE
     NavMesh/physNavMeshQueryRequestPath.h
     NavMesh/physNavMeshQueryRequestPool.cpp
     NavMesh/physNavMeshQueryRequestPool.h
+    NavMesh/physNavMeshQueryResult.h
     NavMesh/physNavMeshResource.cpp
     NavMesh/physNavMeshResource.h
     NavMesh/physNavMeshSystem.cpp

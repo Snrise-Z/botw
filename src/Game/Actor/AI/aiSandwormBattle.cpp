@@ -29,8 +29,8 @@ bool SandwormBattle::init_(sead::Heap* heap) {
 
 void SandwormBattle::enter_(ksys::act::ai::InlineParamPack* params) {
     auto& flags = mActor->getActorFlags2();
-    flags.reset(ksys::act::Actor::ActorFlag2::_1000000);
-    flags.set(ksys::act::Actor::ActorFlag2::_2000000);
+    flags.reset(ksys::act::Actor::ActorFlag2::IsAlert);
+    flags.set(ksys::act::Actor::ActorFlag2::IsAware);
 
     changeToBattleAttackOrPrepare();
 }

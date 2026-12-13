@@ -11,8 +11,8 @@ namespace uking::ai {
 EnemyRoam::EnemyRoam(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
 void EnemyRoam::enter_(ksys::act::ai::InlineParamPack* params) {
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_2000000);
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAware);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
     mWalkFailed = false;
     changeChild("徘徊待機");
 }
