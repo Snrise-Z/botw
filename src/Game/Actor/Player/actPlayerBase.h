@@ -208,7 +208,7 @@ public:
     virtual void getRagdollPhysics();                    // 0x838
     virtual void getRagdollPhysicsConst();               // 0x840
     virtual sead::Vector3f& m265();                      // 0x848
-    virtual void switchEquipmentForEvent();              // 0x850
+    virtual void switchEquipmentForEvent(const sead::SafeString& slot, int frames);  // 0x850
     virtual void equipWeapon();                          // 0x858
     virtual bool isWeaponEquipped();                     // 0x860
     virtual bool isShieldEquipped();                     // 0x868

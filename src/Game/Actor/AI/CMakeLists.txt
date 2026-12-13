@@ -2455,6 +2455,7 @@ target_sources(uking PRIVATE
   behaviorAwarenessScaleByASEvent.h
   behaviorBattleTensionUp.h
   behaviorBeastGanonBgmCtrl.h
+  behaviorBeastGanonLastBlowOffMes.cpp
   behaviorBeastGanonLastBlowOffMes.h
   behaviorBeastGanonWPPrincessShout.h
   behaviorBossBgm.h
@@ -2504,6 +2505,8 @@ target_sources(uking PRIVATE
   behaviorForceFixed.h
   behaviorForceSealSilentKill.h
   behaviorGanonBeastFirstMessage.h
+  behaviorGiantDownReaction.cpp
+  behaviorGiantDownReaction.h
   behaviorGiantGuardWeakPoint.h
   behaviorGiantWeaponGrabAS.h
   behaviorGreatGoddesStatueLightEffect.h
@@ -2609,6 +2612,7 @@ target_sources(uking PRIVATE
   behaviorShowMessage3D.h
   behaviorShowRandomMessage3D.h
   behaviorSignalControl.h
+  behaviorSimpleAtvUnitOpenDlgBase.h
   behaviorSimpleAtvUnitOpenDlgRnd3.h
   behaviorSimpleAtvUnitOpenSimpleDialog.h
   behaviorSiteBossSetFlinchFlag.h

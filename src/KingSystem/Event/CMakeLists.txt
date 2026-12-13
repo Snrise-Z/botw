@@ -29,6 +29,7 @@ target_sources(uking PRIVATE
   evtEventFlowBase.h
   evtEventFlowchart.h
   evtEventFlowControl.h
+  evtEventFlowMgr.cpp
   evtEventFlowMgr.h
   evtEventMgrDebug.h
   evtEventMovie.h
@@ -43,9 +44,9 @@ target_sources(uking PRIVATE
   evtEventTimelineClipTable.h
   evtEventXlinkInfo.cpp
   evtEventXlinkInfo.h
+  evtIEventCallback.h
   evtInfoData.cpp
   evtInfoData.h
-  evtIEventCallback.h
   evtManager.cpp
   evtManager.h
   evtManagerResource.h
