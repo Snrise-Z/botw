@@ -36,6 +36,7 @@ class PlacementActors;
 
 class PlacementMap {
     friend class PlacementMapMgr;
+    friend class PlacementMgr;
     friend class uking::behavior::OnChangeXLinkCreateForLocator;
     friend class ksys::act::ActorCreator;
 

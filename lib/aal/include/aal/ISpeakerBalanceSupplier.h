@@ -15,8 +15,13 @@ class ISpeakerBalanceSupplier {
 public:
     virtual ~ISpeakerBalanceSupplier() = default;
 
-    void calcSpeakerBalance(SpeakerChannelVolume* out, DeviceType device, int numChannels,
-                            int channelIndex, f32 volume);
+    /// Writes the balance of a single output channel to @p out.
+    virtual void calcSpeakerBalance(SpeakerChannelVolume* out, DeviceType device, int channelIndex,
+                                    f32 volume) = 0;
+
+    /// Selects the output channel from @p channelIndex and forwards to the single-channel overload.
+    virtual void calcSpeakerBalance(SpeakerChannelVolume* out, DeviceType device, int numChannels,
+                                    int channelIndex, f32 volume);
 
     virtual f32 getEnvFxReduction() const { return -1.0f; }
     virtual f32 getFilterReduction() const { return 0.0f; }
