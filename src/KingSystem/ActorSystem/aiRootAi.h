@@ -12,6 +12,7 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::ai {
+class InvincibleNearTargetBase;
 class StoneOctarockWait;
 }  // namespace uking::ai
 
@@ -101,6 +102,7 @@ public:
 private:
     friend class ActionBase;
     friend class DemoRootAI;
+    friend class uking::ai::InvincibleNearTargetBase;
     friend class uking::ai::StoneOctarockWait;
 
     // TODO: rename and put this in a different translation unit

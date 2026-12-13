@@ -14,7 +14,7 @@ int IsAwakened::doQuery() {
     if (!npc)
         return 0;
 
-    if (npc->_fea & 0x10)
+    if (npc->mFlags & 0x100000)
         return 1;
     return 0;
 }
