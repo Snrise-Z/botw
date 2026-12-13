@@ -42,6 +42,7 @@ private:
     sead::Matrix34f mTransform;  // 0x18c
     u8 _1bc;                     // 0x1bc
 
+    friend class Manager;
     friend class ResidentEvent;
 };
 KSYS_CHECK_SIZE_NX150(BaseProcLinkForEvent, 0x1c0);

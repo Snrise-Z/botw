@@ -13,6 +13,7 @@ class ActionContext {
 public:
     /// Clears the inline parameter pack before Action::setupParams fills it in.
     void resetParams();
+    void reset();
 
     u8 _00[0x40];                            // 0x00
     s32 mClipIndex;                          // 0x40
