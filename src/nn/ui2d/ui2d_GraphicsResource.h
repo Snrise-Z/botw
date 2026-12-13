@@ -26,8 +26,8 @@ public:
                                      void* arg);
 
 private:
-    u8 _0[0xac0];
+    u8 _0[0xab8];
 };
-KSYS_CHECK_SIZE_NX150(GraphicsResource, 0xac0);
+KSYS_CHECK_SIZE_NX150(GraphicsResource, 0xab8);
 
 }  // namespace nn::ui2d

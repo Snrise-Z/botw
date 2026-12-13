@@ -99,6 +99,8 @@ private:
 
     nn::ui2d::GraphicsResource mGraphicsResource;  // 0x50
 
+    sead::hostio::Node mHostioNode;  // 0xb08
+
     ksys::ui::ArcResourceMgr* mArcResourceMgr;  // 0xb10
     BoxCursorMgr* mBoxCursorMgr;                // 0xb18
 

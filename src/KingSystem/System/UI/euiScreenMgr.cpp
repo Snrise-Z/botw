@@ -2,31 +2,22 @@
 
 #include <heap/seadFrameHeap.h>
 #include <heap/seadHeap.h>
-#include <heap/seadHeapMgr.h>
 #include <prim/seadSafeString.h>
 #include <resource/seadArchiveRes.h>
 
 #include "Game/UI/uiScreenFactory.h"
-#include "KingSystem/System/UI/ArcResourceMgr.h"
 #include "KingSystem/System/UI/euiFontMgr.h"
-#include "KingSystem/System/UI/euiMessageMgr.h"
-#include "KingSystem/System/UI/euiNwAllocator.h"
 
 namespace eui {
 
-bool RegisterSlotForSampler(nn::gfx::DescriptorSlot* slot, const nn::gfx::Sampler& sampler,
-                            void* arg);
-void UnregisterSlotForSampler(nn::gfx::DescriptorSlot* slot, const nn::gfx::Sampler& sampler,
-                              void* arg);
-
-// NON_MATCHING: this repository's nn::ui2d::GraphicsResource model does not carry the resource's
-// internal hostio vtable, so the compiler does not emit the single vtable store the original does
-// right after the constructor call. The initialisation order and values are otherwise identical.
+// NON_MATCHING: the compiler emits the last member initialisers in a different order than the
+// original (the trailing pointers are zeroed before the flag bytes); every stored value is the
+// same.
 SEAD_SINGLETON_DISPOSER_IMPL(ScreenMgr)
 
 ScreenMgr::ScreenMgr()
     : mNumScreens(0), mScreens(nullptr), mNumRenderTypes(0), mRenderTypes(nullptr),
-      mScreenFactory(nullptr), mGraphicsResource(), mArcResourceMgr(nullptr),
+      mScreenFactory(nullptr), mGraphicsResource(), mHostioNode(), mArcResourceMgr(nullptr),
       mBoxCursorMgr(nullptr), mAnimationStep(1.0f), mSharcArchive(), mMessageMgr(nullptr),
       mFontMgr(nullptr), mIsUpdateEnabled(true), mIsDrawEnabled(true), mRenderTypeBase(0),
       mConstantBuffer(nullptr) {}
@@ -48,11 +39,11 @@ void ScreenMgr::update() {
     mConstantBuffer->mBufferIndex = 1 - mConstantBuffer->mBufferIndex;
 }
 
-// NON_MATCHING: the compiler loads the render type as signed and keeps the loop counter in a
-// 32-bit register; the comparison, screen lookup and draw call are identical.
+// NON_MATCHING: the compiler keeps the loop counter in a 32-bit register; the byte comparison,
+// screen lookup and draw call are identical.
 void ScreenMgr::draw(s8 type, const DrawInfoEx::RenderBufferInfo* info) {
     for (u32 i = 0; i < static_cast<u32>(mNumRenderTypes); ++i) {
-        if (mRenderTypes[i] != static_cast<u8>(type))
+        if (static_cast<u8>(mRenderTypes[i]) != static_cast<u8>(type))
             continue;
 
         getScreen(static_cast<s32>(i))->draw(info);
@@ -66,7 +57,7 @@ void ScreenMgr::loadScreenImpl_(sead::Heap* heap, s32 id, s8 arg, bool arg2,
     const char* name = mScreenFactory->getName(id);
 
     if (!frame_heap) {
-        if (heap && sead::IsDerivedFrom<sead::FrameHeap>(heap)) {
+        if (sead::IsDerivedFrom<sead::FrameHeap>(heap)) {
             frame_heap = static_cast<sead::FrameHeap*>(heap);
         } else {
             frame_heap = sead::FrameHeap::create(0, sead::SafeString(name), heap, 8,
