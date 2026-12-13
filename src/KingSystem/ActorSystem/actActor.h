@@ -86,6 +86,7 @@ class ActorParam;
 class Attention;
 class ActorAttention;
 class AwarenessInstance;
+class AwarenessSourceHolder;
 class ActorWeapons;
 class BaseProcLink;
 class BoneControl;
@@ -150,6 +151,7 @@ public:
         _1000000 = 0x1000000,
         _2000000 = 0x2000000,
         Alive = 0x4000000,
+        _8000000 = 0x8000000,
     };
 
     enum class DeleteType {
@@ -399,6 +401,9 @@ public:
     /// The actor's LOD state, or null if the actor has no LOD state.
     LodState* getLodState() const { return mLodState; }
 
+    /// The awareness source holder that carries the actor's own awareness state.
+    AwarenessSourceHolder* getAwarenessSourceHolder() const { return mAwarenessSourceHolder; }
+
     void emitBasicSigOn();
     void emitBasicSigOff();
     bool checkBasicSig() const;
@@ -525,7 +530,7 @@ protected:
     /* 0x528 */ PhysicsUserTag mPhysicsUserTag{this};
     /* 0x540 */ sead::Atomic<bool> _540 = false;
 
-    /* 0x548 */ void* _548 = nullptr;
+    /* 0x548 */ AwarenessSourceHolder* mAwarenessSourceHolder = nullptr;
     /* 0x550 */ AwarenessInstance* mAwareness = nullptr;
     /* 0x558 */ ai::RootAi* mRootAi = nullptr;
     /* 0x560 */ as::ASList* mASList = nullptr;

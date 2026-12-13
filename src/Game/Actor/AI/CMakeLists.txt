@@ -1321,7 +1321,9 @@ target_sources(uking PRIVATE
   aiMessageReceiverHorseRideTurnFail.h
   aiMessageReceiverHorseRideTurnFinish.h
   aiMessageReceiverPullOutTreeReady.h
+  aiMessageReceiverTargetNotice.h
   aiMessageSenderFortressChatEnd.h
+  aiMessageSenderPreyDead.h
   aiMessageSenderPullOutTreeRequest.h
   aiMetalObjectBuried.cpp
   aiMetalObjectBuried.h
