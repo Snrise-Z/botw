@@ -14,7 +14,7 @@
 #include "Game/Actor/aiActionFactories.h"
 #include "Game/Actor/aiAiFactories.h"
 #include "Game/Actor/aiQueryFactories.h"
-#include "Game/EventMgr.h"
+#include "Game/Event/EventMgr.h"
 #include "Game/Framework/frmCaptureGate.h"
 #include "Game/Framework/frmErrorViewerTask.h"
 #include "Game/Framework/frmLayerFactory.h"
