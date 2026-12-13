@@ -19,9 +19,6 @@ public:
     /// Checks @a proc and records it if it is closer than the current nearest candidate.
     void search(BaseProc* proc);
 
-    /// Considers @a proc as a candidate and keeps the closest one seen so far.
-    void operator()(BaseProc* proc);
-
 private:
     /* 0x08 */ sead::Vector3f mPosition{};
     /* 0x14 */ f32 mDistance = 0.0f;

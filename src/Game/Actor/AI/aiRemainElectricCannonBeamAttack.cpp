@@ -74,7 +74,7 @@ void RemainElectricCannonBeamAttack::acquireNearestNamedActorLinks() {
         ksys::act::BaseProc* result = nullptr;
         ksys::act::NearestActorSearch search("", mActor, &result, sead::Vector3f::zero);
         sead::Delegate1<ksys::act::NearestActorSearch, ksys::act::BaseProc*> delegate(
-            &search, &ksys::act::NearestActorSearch::operator());
+            &search, &ksys::act::NearestActorSearch::search);
         mgr->forEachProc(cNearestNpcActorName, delegate,
                          ksys::act::BaseProcMgr::ProcFilter::SkipAccessCheck);
         if (result)
@@ -85,7 +85,7 @@ void RemainElectricCannonBeamAttack::acquireNearestNamedActorLinks() {
         ksys::act::BaseProc* result = nullptr;
         ksys::act::NearestActorSearch search("", mActor, &result, sead::Vector3f::zero);
         sead::Delegate1<ksys::act::NearestActorSearch, ksys::act::BaseProc*> delegate(
-            &search, &ksys::act::NearestActorSearch::operator());
+            &search, &ksys::act::NearestActorSearch::search);
         mgr->forEachProc(cNearestSandSealActorName, delegate,
                          ksys::act::BaseProcMgr::ProcFilter::SkipAccessCheck);
         if (result)
