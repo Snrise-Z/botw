@@ -23,8 +23,8 @@ void InfoData::doInit(sead::Heap* heap, OverlayArena* arena) {
     load_request.mIsOnDemandLoad = true;
     load_request.mArena = arena;
 
-    mHandle.load("Event/EventInfo.product.byml", &load_request, nullptr);
-    auto* resource = sead::DynamicCast<sead::DirectResource>(mHandle.getResource());
+    mResHandle.load("Event/EventInfo.product.byml", &load_request, nullptr);
+    auto* resource = sead::DynamicCast<sead::DirectResource>(mResHandle.getResource());
 
     if (mRootIter)
         delete mRootIter;
@@ -36,8 +36,8 @@ InfoData::~InfoData() {
     if (mRootIter)
         delete mRootIter;
 
-    if (_80) {
-        delete _80;
+    if (mUnknownType) {
+        delete mUnknownType;
     }
 }
 
