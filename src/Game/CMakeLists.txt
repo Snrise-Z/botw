@@ -10,6 +10,8 @@ add_subdirectory(Sound)
 add_subdirectory(UI)
 
 target_sources(uking PRIVATE
+  EnemyHideMgr.cpp
+  EnemyHideMgr.h
   EventMgrMiniGame.h
   gameItemUtils.cpp
   gameItemUtils.h
@@ -25,8 +27,10 @@ target_sources(uking PRIVATE
   InputReplayRecorderMgrMaybe.h
   GearMgr.cpp
   GearMgr.h
-  EnemyHideMgr.cpp
-  EnemyHideMgr.h
+  MagneMgr.cpp
+  MagneMgr.h
+  Screen.cpp
+  Screen.h
   GameConfig.cpp
   GameConfig.h
   NXArgs.cpp
