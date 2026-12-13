@@ -24,24 +24,28 @@ public:
     u32 getFlags() const { return mFlags; }
 
 private:
-    agl::utl::DebugTexturePage* mDebugTexturePageAperture = nullptr;   // 0x00
-    agl::utl::DebugTexturePage* mDebugTexturePageEdit = nullptr;       // 0x08
-    agl::utl::DebugTexturePage* mDebugTexturePageResource = nullptr;   // 0x10
-    u32 mFlags = 0;                                                    // 0x18
-    sead::Buffer<sead::Vector2f> mGrid;                                // 0x20
-    u32 _30 = 0;                                                       // 0x30
-    u32 _34 = 3;                                                       // 0x34
-    u32 _38 = 0;                                                       // 0x38
-    u32 _3c = 0x10;                                                    // 0x3c
-    u32 _40 = 0;                                                       // 0x40
-    f32 _44 = 10.0f;                                                   // 0x44
-    s32 _48 = -1;                                                      // 0x48
-    s32 _4c = -1;                                                      // 0x4c
-    s32 _50 = -1;                                                      // 0x50
-    s32 _54 = -1;                                                      // 0x54
-    s32 _58 = -1;                                                      // 0x58
-    s32 _5c = -1;                                                      // 0x5c
-    s32 _60 = -1;                                                      // 0x60
+    agl::utl::DebugTexturePage* mDebugTexturePageAperture = nullptr;  // 0x00
+    agl::utl::DebugTexturePage* mDebugTexturePageEdit = nullptr;      // 0x08
+    agl::utl::DebugTexturePage* mDebugTexturePageResource = nullptr;  // 0x10
+    u32 mFlags = 0;                                                   // 0x18
+    // Secondary flag word; the terrain code tests individual bits as boolean options.
+    u32 mStateFlags = 0;                 // 0x1c
+    sead::Buffer<sead::Vector2f> mGrid;  // 0x20
+    /// Cursor into mGrid; the grid is used as a ring buffer.
+    u32 mGridWriteIndex = 0;  // 0x30
+    u32 _34 = 3;              // 0x34
+    u32 _38 = 0;              // 0x38
+    u32 _3c = 0x10;           // 0x3c
+    u32 _40 = 0;              // 0x40
+    f32 _44 = 10.0f;          // 0x44
+    // Per-level clamp values read by the terrain renderers; -1 disables the clamp.
+    s32 mLevelLimit0 = -1;                                             // 0x48
+    s32 mLevelLimit1 = -1;                                             // 0x4c
+    s32 mLevelLimit2 = -1;                                             // 0x50
+    s32 mLevelLimit3 = -1;                                             // 0x54
+    s32 mLevelLimit4 = -1;                                             // 0x58
+    s32 mLevelLimit5 = -1;                                             // 0x5c
+    s32 mLevelLimit6 = -1;                                             // 0x60
     s32 _64 = 0;                                                       // 0x64
     s32 _68 = 0;                                                       // 0x68
     ksys::DebugMessage mDebugMessage{"tera"};                          // 0x70
@@ -50,10 +54,9 @@ private:
     ksys::DebugMessage mFileAccessDebugMessage{"tera - file access"};  // 0x110
     u64 _1a0 = 0;                                                      // 0x1a0
     u64 _1a8 = 0;                                                      // 0x1a8
-    f32 _1b0 = -0.57735026f;                                           // 0x1b0
-    f32 _1b4 = -0.57735026f;                                           // 0x1b4
-    f32 _1b8 = -0.57735026f;                                           // 0x1b8
-    u32 _1bc = 0xfe;                                                   // 0x1bc
+    /// Direction copied from the render manager and passed to the terrain node group shaders.
+    sead::Vector3f mLightDirection{-0.57735026f, -0.57735026f, -0.57735026f};  // 0x1b0
+    u32 mRenderFlags = 0xfe;                                                   // 0x1bc
 };
 
 KSYS_CHECK_SIZE_NX150(Tera, 0x1c0);
