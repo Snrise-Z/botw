@@ -1,6 +1,7 @@
 #include "Game/UI/uiMapMarker.h"
 
 #include "Game/UI/uiMapMarkerDungeon.h"
+#include "Game/UI/uiMapMarkerHeroDungeon.h"
 #include "Game/UI/uiMapMarkerStartPoint.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/GameData/gdtSpecialFlags.h"
@@ -46,6 +47,16 @@ MapMarkerStartPoint::~MapMarkerStartPoint() {
 // NON_MATCHING: same resets as the original, but the empty-string reset and the inlined base
 // destructors produce a different instruction schedule.
 MapMarkerDungeon::~MapMarkerDungeon() {
+    mName = sead::SafeString();
+    mDungeonNum = -1;
+    mOpenFlag = ksys::gdt::InvalidHandle;
+    mClearFlag = ksys::gdt::InvalidHandle;
+    mTreasureFlag = ksys::gdt::InvalidHandle;
+}
+
+// NON_MATCHING: same resets as the original, but the empty-string reset and the inlined base
+// destructors produce a different instruction schedule.
+MapMarkerHeroDungeon::~MapMarkerHeroDungeon() {
     mName = sead::SafeString();
     mDungeonNum = -1;
     mOpenFlag = ksys::gdt::InvalidHandle;
