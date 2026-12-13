@@ -158,8 +158,12 @@ public:
 protected:
     // Virtual functions implemented by the concrete event flow classes.
     virtual void m4();
+
+public:
     virtual f32 getFrameCount();
     virtual s32 getEventFlowType();
+
+protected:
     virtual void m7();
     virtual void m8();
     virtual void printStatus(sead::BufferedSafeString* out);
