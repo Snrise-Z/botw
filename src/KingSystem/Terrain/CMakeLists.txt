@@ -6,8 +6,14 @@ target_sources(uking PRIVATE
   teraImageResource.h
   teraImageResourceHandle.h
   teraImageResourceRequest.h
+  teraMapPatcher.cpp
+  teraMapPatcher.h
+  teraMapPatcherParam.h
   teraNodeGroup.h
   teraNodeGroupData.h
+  teraObjPool.h
+  teraObjPoolNode.h
+  teraPatchTarget.h
   teraResourceHolder.h
   teraSystem.cpp
   teraSystem.h

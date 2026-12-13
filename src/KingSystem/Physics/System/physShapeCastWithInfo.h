@@ -21,17 +21,19 @@ public:
     bool executeQuery(WeldClosestPoints weld_closest_points) override;
 
 protected:
+    /// Which resources this cast owns and must free on destruction: the contact
+    /// point info (bit 0) and/or the sphere body (bit 1).
     enum class Status {
-        _0 = 0,
-        _1 = 1,
-        _2 = 2,
-        _3 = 3,
+        None = 0,
+        Info = 1,
+        Sphere = 2,
+        InfoAndSphere = 3,
     };
 
     void doCast(const hkpLinearCastInput& input, hkpCdPointCollector& cast_collector,
                 hkpCdPointCollector* start_collector) override;
 
-    Status mStatus = Status::_0;
+    Status mStatus = Status::None;
 };
 
 class SphereCast : public ShapeCastWithInfo {

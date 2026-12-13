@@ -18,8 +18,8 @@ protected:
     // static_param at offset 0xd8
     const bool* mIsChangeScale_s{};
 
-    void playBindAS() override {}
-    ksys::act::Actor* getBindParentActor() override { return nullptr; }
+    void playBindAS() override;
+    ksys::act::Actor* getBindParentActor() override;
 };
 
 }  // namespace uking::action

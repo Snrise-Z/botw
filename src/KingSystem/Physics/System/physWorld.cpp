@@ -9,9 +9,9 @@ World::World() = default;
 // register across the critical section construction while we reload it from the argument.
 World* World::create(const CreateArg& arg, sead::Heap* heap) {
     auto* world = new (heap) World;
-    world->_78 = static_cast<u32>(arg.layer_type);
-    world->_10 = arg._00;
-    world->_18 = arg._08;
+    world->mLayerType = arg.layer_type;
+    world->mContactListener = arg.contact_listener;
+    world->mGroupFilter = arg.group_filter;
 
     havokThreadsStuff_0(world, heap);
     createHkpWorldStuff(world, arg, heap);

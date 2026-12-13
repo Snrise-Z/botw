@@ -3,14 +3,26 @@
 #include <heap/seadDisposer.h>
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class Heap;
+}
+
 namespace uking::ui {
+
+/// Creates the heap that UI resources are allocated from.
+sead::Heap* createUiHeap(sead::Heap* parent);
+/// Returns the heap UI resources are allocated from.
+sead::Heap* getHeap();
 
 /// The game's UI manager (pause menu, HUD, map app, ...).
 /// Not decompiled yet; only the layout needed by already decompiled code is declared here.
 class Manager {
     SEAD_SINGLETON_DISPOSER(Manager)
+
 public:
     virtual ~Manager();
+
+    void init(sead::Heap* heap);
 
     /// Refreshes the state of the menu and of the camera mode.
     void updateMenuStateAndCameraMode();

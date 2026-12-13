@@ -7,6 +7,7 @@
 namespace ksys::map {
 class Object;
 class PlacementMap;
+class PlacementTree;
 }  // namespace ksys::map
 
 namespace ksys::act {
@@ -20,9 +21,15 @@ public:
     // TODO: this is the original PlacementObjs::freeObjects (0x7101256cc4); PreActorPool is
     // presumably derived from a PlacementObjs base class that does not exist in the repo yet.
     // Remove this declaration once that base class is introduced.
+    // TODO: the last three are only declared, not decompiled yet; their function-list rows are
+    // still unnamed, so calls to them are checked as wildcards.
     void freeObjects();
+    map::Object* allocObj(s32 group_idx);
+    void x_0(map::PlacementTree* tree);
     map::Object* findObjByHash(u32* hash, int group_idx, int start_idx, int end_idx);
     map::Object* findObjByHashInAllGroups(u32* hash, int start_idx, int end_idx, int* out_group);
+    s32 allocGroupForDynamicMap(map::PlacementMap* pmap);
+    void resetGroup(s32 group_idx);
 
     struct Group {
         s32 mCapacity;            // 0x00

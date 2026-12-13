@@ -125,7 +125,7 @@ CylinderWaterShape::CylinderWaterShape(const CylinderShapeParam& param,
                                        HavokCylinderWaterShape* shape)
     : mMaterialMask(param.common.getMaterialMask()), mHavokShape(shape) {
     if (param.common.item_code_disable_stick)
-        mMaterialMask.getData().setCustomFlag(MaterialMaskData::CustomFlag::_0);
+        mMaterialMask.getData().setCustomFlag(MaterialMaskData::CustomFlag::ItemCodeDisableStick);
 
     setMaterialMask(mMaterialMask);
     mHavokShape->setRadius(param.radius);
