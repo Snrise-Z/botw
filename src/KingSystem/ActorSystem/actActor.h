@@ -36,6 +36,7 @@ class IntSelector;
 
 namespace map {
 class Object;
+class Rail;
 }  // namespace map
 
 namespace mii {
@@ -166,6 +167,8 @@ public:
     ai::RootAi* getRootAi() const { return mRootAi; }
     const ActorParam* getParam() const { return mActorParam; }
     map::Object* getMapObject() const { return mMapObject; }
+    map::Rail* getRail(s32 index) const;
+    map::Rail* getRail(const sead::SafeString& name) const;
     const map::MubinIter& getMapObjIter() const { return mMapObjIter; }
     as::ASList* getASList() const { return mASList; }
     AwarenessInstance* getAwareness() const { return mAwareness; }
