@@ -320,10 +320,12 @@ void RootTask::calc() {
         }
 
         {
-            sead::MethodTreeMgr* method_tree_mgr = _ZNK4sead8TaskBase16getMethodTreeMgrEv(this);
-            method_tree_mgr->attachMethod(5, nodeAt(DebugBoardMgr::instance(), 0x43f0));
-            method_tree_mgr->attachMethod(5, nodeAt(uking::sLayerMethodTreeOwner, 0xe0));
-            method_tree_mgr->attachMethod(8, nodeAt(uking::sLayerMethodTreeOwner, 0x178));
+            _ZNK4sead8TaskBase16getMethodTreeMgrEv(this)->attachMethod(
+                5, nodeAt(DebugBoardMgr::instance(), 0x43f0));
+            _ZNK4sead8TaskBase16getMethodTreeMgrEv(this)->attachMethod(
+                5, nodeAt(uking::sLayerMethodTreeOwner, 0xe0));
+            _ZNK4sead8TaskBase16getMethodTreeMgrEv(this)->attachMethod(
+                8, nodeAt(uking::sLayerMethodTreeOwner, 0x178));
             if (uking::sUIMethodTreeOwner) {
                 auto* ui_method_tree_mgr = *reinterpret_cast<sead::MethodTreeMgr**>(
                     reinterpret_cast<uintptr_t>(uking::sUIMethodTreeOwner) + 0xd10);
