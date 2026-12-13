@@ -55,6 +55,8 @@ target_sources(uking PRIVATE
   uiScreenFactory.h
   uiScreenPickUp.cpp
   uiScreenPickUp.h
+  uiSheikSensorGaugeState.cpp
+  uiSheikSensorGaugeState.h
   uiSlideObject.cpp
   uiSlideObject.h
   uiSlideObjectContent.h
