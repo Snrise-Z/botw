@@ -149,7 +149,7 @@ void ActorAtk::AttackHitListMaybe::addAttackInfo(
                     continue;
             }
 
-            if (hasNoDamageReactionForAttack(attack_accessor, attack_sensor->mAttackType,
+            if (hasNoDamageReactionForAttack(target_accessor, attack_sensor->mAttackType,
                                              attack_sensor->mAttackAttr))
                 continue;
             if (isAttackBlockedByObstacle(point->body_a, point->body_b, attack_sensor,
