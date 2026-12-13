@@ -1,9 +1,24 @@
 target_sources(uking PRIVATE
     CharacterController/physCharacterController.h
+    CharacterController/physCharacterControllerContactListener.cpp
+    CharacterController/physCharacterControllerContactListener.h
+    CharacterController/physCharacterControllerRigidBody.cpp
+    CharacterController/physCharacterControllerRigidBody.h
+    CharacterController/physCharacterFormSet.cpp
+    CharacterController/physCharacterFormSet.h
+    CharacterController/physCharacterFormSetCapsule.cpp
+    CharacterController/physCharacterFormSetCapsule.h
+    CharacterController/physCharacterRigidBody.cpp
+    CharacterController/physCharacterRigidBody.h
+    CharacterController/physCharacterStateClimbing.cpp
+    CharacterController/physCharacterStateClimbing.h
+    CharacterController/physCharacterStateFlying.cpp
+    CharacterController/physCharacterStateFlying.h
     Cloth/physClothParam.cpp
     Cloth/physClothParam.h
     Cloth/physClothResource.cpp
     Cloth/physClothResource.h
+    Cloth/physClothSet.h
     Constraint/physConstraint.cpp
     Constraint/physConstraint.h
     Constraint/physPulleyCsBreakChecker.cpp
@@ -15,9 +30,14 @@ target_sources(uking PRIVATE
     NavMesh/physNavMeshBody.h
     NavMesh/physNavMeshBodyRigidBody.h
     NavMesh/physNavMeshCharacter.h
+    NavMesh/physNavMeshCharacterParam.cpp
+    NavMesh/physNavMeshCharacterParam.h
     NavMesh/physNavMeshEdge.h
     NavMesh/physNavMeshLoadMgr.cpp
     NavMesh/physNavMeshLoadMgr.h
+    NavMesh/physNavMeshQueryRequest.h
+    NavMesh/physNavMeshQueryRequestBase.h
+    NavMesh/physNavMeshQueryRequestPath.h
     NavMesh/physNavMeshQueryRequestPool.cpp
     NavMesh/physNavMeshQueryRequestPool.h
     NavMesh/physNavMeshResource.cpp
