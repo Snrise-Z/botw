@@ -163,6 +163,7 @@ target_sources(uking PRIVATE
     actPhysicsUserTag.h
     actPlayerArmors.cpp
     actPlayerArmors.h
+    actPlayerArmorsBase.h
     actTag.h
     actionDummyAction.cpp
     actionDummyAction.h

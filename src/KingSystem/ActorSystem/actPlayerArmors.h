@@ -4,6 +4,7 @@
 #include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/ActorSystem/actPlayerArmorsBase.h"
 #include "KingSystem/Utils/Thread/MessageTransceiverTxOnly.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -14,12 +15,6 @@ class MessageAck;
 namespace ksys::act {
 
 class Actor;
-
-/// Second, not yet identified polymorphic base (an empty interface).
-class PlayerArmorsBase {
-public:
-    virtual ~PlayerArmorsBase();
-};
 
 /// Manages the armor actors worn by the player.
 class PlayerArmors : public MessageTransceiverTxOnly::IHandler, public PlayerArmorsBase {
