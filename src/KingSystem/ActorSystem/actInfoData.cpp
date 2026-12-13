@@ -163,7 +163,7 @@ bool InfoData::logFailure(const sead::SafeString& actor_name) const {
     if (!ActorCreator::instance()->get5a())
         return false;
 
-    if (ActorDebug::instance() && ActorDebug::instance()->hasFlag(ActorDebug::Flag::_10000000))
+    if (ActorDebug::instance() && ActorDebug::instance()->hasFlag(ActorDebug::Flag::UsePastWorld))
         return false;
 
     if (actor_name.startsWith("MergedGrudge"))

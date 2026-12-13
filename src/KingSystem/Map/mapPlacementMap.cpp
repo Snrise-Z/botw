@@ -391,7 +391,7 @@ bool PlacementMap::loadDynamicMap() {
     int path_len = mMubinPath.findIndex(".");
     path.copy(mMubinPath, path_len);
     if (act::ActorDebug::instance() &&
-        (act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::_10000000))) {
+        (act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::UsePastWorld))) {
         path.append("_DynamicPast.mubin");
     } else if (Patrol::instance() && Patrol::instance()->mLoadStaticPhysUnstableMapUnit) {
         path.append("_Dynamic_PhysUnstable.mubin");
@@ -560,7 +560,7 @@ void PlacementMap::doLoadStaticMap_(bool load) {
         path.copy(mMubinPath, mMubinPath.findIndex("."));
 
         if (act::ActorDebug::instance() &&
-            (act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::_10000000))) {
+            (act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::UsePastWorld))) {
             path.append("_StaticPast.mubin");
         } else if (Patrol::instance() && Patrol::instance()->mLoadStaticPhysUnstableMapUnit) {
             path.append("_Static_PhysUnstable.mubin");
