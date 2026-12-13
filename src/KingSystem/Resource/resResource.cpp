@@ -2,9 +2,12 @@
 
 namespace ksys::res {
 
+// These three helpers are declared in resSystem.h but defined here on purpose: in the original
+// they sit in the same translation unit as Resource (their addresses are interleaved with the
+// Resource methods), and the backing pointer needs external linkage to reproduce the original's
+// GOT-based access.
 /// While a resource is being loaded, ResourceUnit remembers the pointer that the resource manager
 /// reads to determine the allocation size. It is null when no load is in flight.
-/// Kept at namespace scope (external linkage) so accesses go through the GOT, like the original.
 void* sResLoadArgAllocSize = nullptr;
 
 void* getResLoadArgAllocSize() {

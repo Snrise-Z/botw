@@ -1090,16 +1090,17 @@ void ResourceMgrTask::compactionThreadFunc(sead::Thread* thread, sead::MessageQu
 }
 
 // NON_MATCHING: the compiler folds the trailing 0x750 header size into the factory's size
-// constant and reloads the factory pointer once more; register allocation differs accordingly.
-// The computation order and the result are the same.
+// constant, so the final addition is scheduled differently and the register allocation follows;
+// the emission order of the computation and the result are the same.
 u32 getRequiredBufferSizeForFile(const sead::SafeString& str, const GetRequiredBufferSizeArg& arg) {
     f32 size_multiplier = 1.0f;
     u32 size_constant = 0;
     u32 factory_size = sizeof(Resource);
 
-    if (sead::DynamicCast<EntryFactoryBase>(arg.factory) ||
-        sead::DynamicCast<sead::DirectResourceFactoryBase>(arg.factory)) {
-        auto* factory = static_cast<EntryFactoryBase*>(arg.factory);
+    auto* f = arg.factory;
+    if (sead::DynamicCast<EntryFactoryBase>(f) ||
+        sead::DynamicCast<sead::DirectResourceFactoryBase>(f)) {
+        auto* factory = static_cast<EntryFactoryBase*>(f);
         size_multiplier = factory->getSizeMultiplier();
         size_constant = factory->getSizeConstant();
         factory_size = factory->getResourceSize();

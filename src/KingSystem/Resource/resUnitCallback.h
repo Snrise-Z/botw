@@ -8,7 +8,6 @@ class ResourceUnit;
 
 /// Task entry points for ResourceUnit operations. They are the free-function counterparts of the
 /// unit's task delegates: the unit is passed through the task's user data.
-/// These symbols come from the function list; they are still undecompiled.
 
 /// Adjusts the heap and arena of the unit passed as user data.
 bool callHeapAdjust(void* unit);
