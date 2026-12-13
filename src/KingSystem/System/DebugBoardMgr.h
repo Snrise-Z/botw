@@ -22,8 +22,8 @@ class DebugBoardMgr : public ksys::IMessageBroker {
 
 public:
     struct InitArg {
-        sead::Heap* heap;                // 0x00
-        sead::GameFramework* framework;  // 0x08
+        sead::Heap* heap;                          // 0x00
+        sead::GameFramework* framework = nullptr;  // 0x08
     };
 
     void init(const InitArg& arg);

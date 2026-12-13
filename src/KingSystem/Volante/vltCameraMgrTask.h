@@ -23,6 +23,8 @@ public:
         s32 _8;  // 0x08
     };
 
+    ~CameraMgrTask() override;
+
     static void setInstance_(sead::TaskBase* task);
 };
 KSYS_CHECK_SIZE_NX150(CameraMgrTask::Parameter, 0x10);
