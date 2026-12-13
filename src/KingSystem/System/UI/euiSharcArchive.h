@@ -5,7 +5,6 @@
 #include <filedevice/seadFileDevice.h>
 #include <prim/seadSafeString.h>
 #include <resource/seadArchiveRes.h>
-#include <resource/seadSharcArchiveRes.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -49,14 +48,3 @@ public:
 KSYS_CHECK_SIZE_NX150(SharcArchive, 0x8);
 
 }  // namespace eui
-
-namespace sead {
-
-/// sead exposes the file count of a Sharc archive resource only through a protected member, so it
-/// is made accessible here without changing the library.
-class SharcArchiveResAccessor : public SharcArchiveRes {
-public:
-    s32 getFileCount() const { return mFATEntrys.size(); }
-};
-
-}  // namespace sead

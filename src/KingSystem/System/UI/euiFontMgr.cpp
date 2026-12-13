@@ -1,6 +1,8 @@
 #include "KingSystem/System/UI/euiFontMgr.h"
 
 #include "KingSystem/System/UI/euiScalableFontMgr.h"
+#include "KingSystem/System/UI/seadGraphicsAccessor.h"
+#include "KingSystem/System/UI/seadSharcArchiveResAccessor.h"
 
 namespace eui {
 

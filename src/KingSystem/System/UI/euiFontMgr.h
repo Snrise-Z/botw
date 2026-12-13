@@ -2,10 +2,8 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
-#include <gfx/seadGraphics.h>
 #include <heap/seadDisposer.h>
 #include <nn/gfx/gfx_Common.h>
-#include <nn/gfx/gfx_Device.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/System/UI/euiSharcArchive.h"
 #include "KingSystem/Utils/Types.h"
@@ -20,18 +18,7 @@ class TTextureView;
 
 namespace sead {
 class Heap;
-
-/// sead::GraphicsNvn keeps the graphics device at 0x48, past the modelled part of sead::Graphics,
-/// so it is made accessible here without changing the library.
-class GraphicsAccessor : public Graphics {
-public:
-    nn::gfx::Device* getDevice() const { return mDevice; }
-
-private:
-    u8 _30[0x48 - 0x30];       // 0x30
-    nn::gfx::Device* mDevice;  // 0x48
-};
-}  // namespace sead
+}
 
 namespace eui {
 
