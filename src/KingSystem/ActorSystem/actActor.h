@@ -184,6 +184,9 @@ public:
 
     void clearFlag(ActorFlag flag);
     bool checkFlag(ActorFlag flag) const;
+
+    const sead::BitFlag32& getSignals() const { return mSignals; }
+    sead::BitFlag32& getSignals() { return mSignals; }
     bool isAlive() const;
     void setFlag(ActorFlag flag);
     void setFlag(ActorFlag flag, bool on);
