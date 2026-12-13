@@ -9,17 +9,6 @@ System::~System() {
     SystemConfig::deleteInstance();
 }
 
-System::SingletonDisposer_::~SingletonDisposer_() {
-    if (this == sStaticDisposer) {
-        sStaticDisposer = nullptr;
-        sInstance->~System();
-        sInstance = nullptr;
-    }
-}
-
-SEAD_CREATE_SINGLETON_INSTANCE(System)
-
-System* System::sInstance = nullptr;
-System::SingletonDisposer_* System::SingletonDisposer_::sStaticDisposer = nullptr;
+SEAD_SINGLETON_DISPOSER_IMPL(System)
 
 }  // namespace ksys::chm
