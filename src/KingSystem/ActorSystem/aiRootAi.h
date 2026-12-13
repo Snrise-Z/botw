@@ -18,6 +18,8 @@ class StoneOctarockWait;
 
 namespace ksys::act::ai {
 
+class DemoRootAI;
+
 class IRootAi {
 public:
     virtual ~IRootAi() = default;
@@ -60,9 +62,9 @@ public:
     /// @returns whether the current child is the first one.
     bool isChildIdx0() const;
 
-    /// Returns the first child cast to an AI, or nullptr if it is not an AI.
+    /// Returns the first child cast to a demo root AI, or nullptr if it is not one.
     /// The body (at 0x7100d65cbc) has not been decompiled yet; only its signature is known.
-    Ai* getFirstAiChild();
+    DemoRootAI* getFirstAiChild();
 
     void onActorPreDelete1();
     bool cleanUp();

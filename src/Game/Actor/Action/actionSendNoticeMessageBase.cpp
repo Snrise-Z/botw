@@ -8,8 +8,9 @@ namespace uking::action {
 SendNoticeMessageBase::SendNoticeMessageBase(const InitArg& arg)
     : OnetimeStopASPlay(arg), mSender(*getActor()) {}
 
-// NON_MATCHING: the compiler omits the base class's vtable store at the end of the destructor
-// chain; the other vtable stores and the link resets are identical. Codegen only.
+// NON_MATCHING: the compiler recomputes the second payload-link address before resetting it
+// instead of keeping it in a callee-saved register; the vtable stores and link resets are
+// identical. Codegen only.
 SendNoticeMessageBase::~SendNoticeMessageBase() = default;
 
 bool SendNoticeMessageBase::init_(sead::Heap* heap) {

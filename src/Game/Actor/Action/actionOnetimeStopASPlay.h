@@ -9,7 +9,7 @@ class OnetimeStopASPlay : public ActionWithAS {
     SEAD_RTTI_OVERRIDE(OnetimeStopASPlay, ActionWithAS)
 public:
     explicit OnetimeStopASPlay(const InitArg& arg);
-    ~OnetimeStopASPlay() override;
+    ~OnetimeStopASPlay() override = default;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;

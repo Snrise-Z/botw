@@ -3,6 +3,7 @@
 #include <math/seadMathCalcCommon.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/aiDemoRootAI.h"
 #include "KingSystem/ActorSystem/aiRootAi.h"
 #include "KingSystem/System/Timer.h"
 
@@ -70,10 +71,7 @@ void SendSignalAction::calc_() {
         const s32 signal = *mSignalType_d * 2;
         const auto signal_is_set = [&](s32 bit) {
             auto* child_ai = getActor()->getRootAi()->getFirstAiChild();
-            // The signal bitfield lives just past the Ai subobject.
-            const u16 signals =
-                *reinterpret_cast<const u16*>(reinterpret_cast<const u8*>(child_ai) + 0x4a);
-            return (signals & (1 << bit)) != 0;
+            return (child_ai->getPrevFlags() & (1 << bit)) != 0;
         };
         if (signal_is_set(signal) || signal_is_set(signal | 1)) {
             setFinished();
