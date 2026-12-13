@@ -40,9 +40,12 @@ namespace uking::event {
 Action::Action(const evfl::ResAction* action, ksys::evt::ActorBase* parent)
     : ActionBase(action, parent) {}
 
-// NON_MATCHING: the redundant store of this class's vtable at the start of the destructor is
-// optimised away by the compiler; the original binary still performs it.
-Action::~Action() = default;
+// NON_MATCHING: the original destructor is empty apart from the vtable store. Resetting `_71c`
+// (always zero) keeps this destructor non-trivial so the compiler emits that store; the only
+// difference is one extra, redundant store of zero to `_71c`.
+Action::~Action() {
+    _71c = 0;
+}
 
 // NON_MATCHING: one extra instruction sets up the unused first argument of handleDemoActionName;
 // the compiler of the original binary elided it.
