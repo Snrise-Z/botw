@@ -43,6 +43,9 @@ public:
     const act::BaseProcLink& getProcLink() const { return mProcLink; }
     ActorManager* getManager() const { return mManager; }
 
+    /// Flags that control demo-specific behaviour for this actor.
+    u32 getDemoFlags() const { return mDemoFlags; }
+    u32& demoFlags() { return mDemoFlags; }
     const char* getMessageId() const { return mMessageId; }
     void setMessageId(const char* message_id) { mMessageId = message_id; }
     const char* getASKeyName() const { return mASKeyName; }
@@ -79,6 +82,7 @@ private:
     const char* mMessageId = nullptr;           // 0x1b8
     const char* mASKeyName = nullptr;           // 0x1c0
     u32 mFlags = 0;                             // 0x1c8
+    u32 mDemoFlags;                             // 0x1cc
 };
 KSYS_CHECK_SIZE_NX150(ActorBase, 0x1d0);
 

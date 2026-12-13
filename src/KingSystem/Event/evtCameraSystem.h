@@ -28,6 +28,9 @@ public:
 
     void init(const char* name, const al::ByamlIter& iter, ksys::res::Handle* packHandle);
 
+    /// Updates the scene name used by the active demo camera.
+    void setSceneName(const sead::SafeString& scene_name, void* arg);
+
     bool invoked(void*);
     bool finishLoad();
 
@@ -71,5 +74,11 @@ private:
     sead::Delegate1R<CameraSystem, void*, bool> mDelegate;  // 0x2c8
 };
 KSYS_CHECK_SIZE_NX150(CameraSystem, 0x2e8);
+
+/// @return whether @a action_name is the name of one of the camera animation demo actions.
+bool isCameraAnimAction(const sead::SafeString& action_name);
+
+/// @return whether @a actor_name is the name of a camera actor.
+bool isCameraActor(const sead::SafeString& actor_name);
 
 }  // namespace ksys::evt

@@ -117,6 +117,11 @@ public:
 
     ActorManager* getActorManager() const { return mActorManager; }
 
+    EventResource* getResource() const { return mResource; }
+
+    /// Scratch data that the camera system uses while a demo plays.
+    void* getSceneData() { return _1d8; }
+
     void setFlag4();
     void updateStatus();
 
