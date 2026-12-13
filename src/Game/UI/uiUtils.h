@@ -2,7 +2,7 @@
 
 #include <prim/seadSafeString.h>
 #include "Game/Actor/actWeapon.h"
-#include "KingSystem/System/UI/euiMessageString.h"
+#include "Game/UI/uiRuneAppDisplayInfo.h"
 
 namespace uking::act {
 enum class CreateEquipmentSlot : u8;
@@ -126,14 +126,6 @@ u32 getMainScreenGaugeActorIdMaybe();
 
 /// Finds the pane with the given name inside the layout.
 nn::ui2d::Pane* findPaneByName(eui::LayoutEx* layout, const char* name);
-
-/// The icon path and localized name/description of a rune app entry.
-struct RuneAppDisplayInfo {
-    bool _0 = false;                       // 0x00
-    sead::FixedSafeString<128> mIconPath;  // 0x08
-    eui::MessageString mName;              // 0xa0
-    eui::MessageString mDescription;       // 0xb0
-};
 
 /// Fills in the display info for the rune app with the given index.
 void getRuneAppDisplayInfo(s32 index, RuneAppDisplayInfo* info, s32 flag);

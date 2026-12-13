@@ -52,6 +52,7 @@ target_sources(uking PRIVATE
   uiPickUpWinMaterial.h
   uiPictureLoader.cpp
   uiPictureLoader.h
+  uiRuneAppDisplayInfo.h
   uiScreenAppMap.h
   uiScreenEx.h
   uiScreenFactory.h
