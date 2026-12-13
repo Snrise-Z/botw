@@ -17,6 +17,9 @@ namespace uking::act {
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
+/// @return whether the actor acquired by @a accessor is currently touching ground.
+bool isBgGroundHitFromAccess(const ksys::act::ActorLinkConstDataAccess& accessor);
+
 /// Reactions the target actor of an enemy's "view" AI can currently be showing.
 bool isEnemyShownNoise(const ksys::act::ActorLinkConstDataAccess& accessor);
 bool isEnemyShownHappy(const ksys::act::ActorLinkConstDataAccess& accessor);
