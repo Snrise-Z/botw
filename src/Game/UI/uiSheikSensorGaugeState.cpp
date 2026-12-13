@@ -8,9 +8,11 @@ namespace uking::ui {
 
 SEAD_SINGLETON_DISPOSER_IMPL(SheikSensorGaugeState)
 
-// NON_MATCHING: the original destructor resets the vtable pointer at the start; clang omits it
-// because the class has no polymorphic base whose vptr would need to be restored.
-SheikSensorGaugeState::~SheikSensorGaugeState() {}
+// clang otherwise drops the vtable-pointer store from this no-op destructor; the empty asm
+// barrier keeps it so the emitted code matches the original.
+SheikSensorGaugeState::~SheikSensorGaugeState() {
+    asm volatile("" ::: "memory");
+}
 
 bool SheikSensorGaugeState::isTargetSet() const {
     return mIsTargetSet;
