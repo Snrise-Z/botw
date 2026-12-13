@@ -16,6 +16,7 @@ target_sources(uking PRIVATE
     UI/ArcResourceMgr.h
     UI/ArcResourceMgrEui.cpp
     UI/ArcResourceMgrEui.h
+    UI/euiAnimator.cpp
     UI/euiAnimatorSet.h
     UI/euiBoxCursorMgr.h
     UI/euiAnimator.h
@@ -24,6 +25,7 @@ target_sources(uking PRIVATE
     UI/euiConstantBuffer.h
     UI/euiControlBase.h
     UI/euiDrawInfoEx.h
+    UI/euiFontMgr.cpp
     UI/euiFontMgr.h
     UI/euiLayoutEx.h
     UI/euiMessageMgr.cpp
@@ -39,6 +41,8 @@ target_sources(uking PRIVATE
     UI/euiTagProcessor.h
     UI/euiUIController.h
     UI/nnFontTagProcessorBase.h
+    UI/seadGraphicsAccessor.h
+    UI/seadSharcArchiveResAccessor.h
     UI/ui2dAnimTransform.h
     UI/ui2dDynamicCastMaybe.cpp
     UI/ui2dDynamicCastMaybe.h

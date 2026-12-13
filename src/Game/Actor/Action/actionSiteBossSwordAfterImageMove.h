@@ -25,9 +25,9 @@ protected:
 
     /// Payload of the "move to position" message sent to the sword after-images.
     struct Payload {
-        /* 0x00 */ u8 _0[8];
+        /* 0x00 */ ksys::act::Actor* mOwnerActor;
         /* 0x08 */ sead::Vector3f mPos;
-        /* 0x14 */ u32 _14;
+        /* 0x14 */ f32 mFrame;
         /* 0x18 */ bool mIsFlagSet;
         /* 0x19 */ bool mIsShieldRepair;
         /* 0x1a */ bool mIsElecSword;
