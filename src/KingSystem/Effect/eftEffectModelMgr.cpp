@@ -97,7 +97,7 @@ EffectModelData* EffectModelMgr::entry(sead::Heap* heap, act::Actor* actor,
             --data.mRefCount;
             success = false;
         }
-        data.mField01 = 0;
+        data.mDeleteRequested = false;
         data.mIsUsed = success;
         mMutex.unlock();
 
