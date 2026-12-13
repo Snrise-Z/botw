@@ -11,6 +11,7 @@ target_sources(uking PRIVATE
   uiFadeProgress.h
   uiItemIconPart.cpp
   uiItemIconPart.h
+  uiItemSpIconPart.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
   uiMainScreenAppGaugePart.cpp
@@ -44,6 +45,8 @@ target_sources(uking PRIVATE
   uiMapTileTextureSlot.cpp
   uiMapTileTextureSlot.h
   uiMaterialTextureMap.h
+  uiPaPauseSpIconNewPart.cpp
+  uiPaPauseSpIconNewPart.h
   uiPaShopMaterialPart.cpp
   uiPaShopMaterialPart.h
   uiPauseMenuDataMgr.cpp

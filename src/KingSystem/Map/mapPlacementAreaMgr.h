@@ -21,15 +21,14 @@ class MubinIter;
 class Object;
 
 class PlacementAreaMgr {
-    // not "Axis" and probably not in this class but I dunno what it does
-    // contains + and - of each x, y, z as a vector
-    class Axis {
+    // Six face vectors of a box: the + and - of each x, y, z as a vector
+    class FaceVectors {
     public:
-        Axis() = default;
-        explicit Axis(const sead::Vector3f& v) : Axis(v, v) {}
+        FaceVectors() = default;
+        explicit FaceVectors(const sead::Vector3f& v) : FaceVectors(v, v) {}
 
         // parameter names only based on default values
-        Axis(const sead::Vector3f& plus, const sead::Vector3f& minus) {
+        FaceVectors(const sead::Vector3f& plus, const sead::Vector3f& minus) {
             data[0] = {0.0f - minus.x, 0.0f, 0.0f};
             data[1] = {0.0f + plus.x, 0.0f, 0.0f};
             data[2] = {0.0f, 0.0f, 0.0f - minus.z};
@@ -47,9 +46,25 @@ class PlacementAreaMgr {
         sead::Vector3f data[6]{};
     };
 
-    struct Unknown1 {  // only params appears in PlacementAreaMgr's ctor
-        // unsure about these culling enums and the params bitfield
-        enum class CullingOption : s32 { _0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _A, _B, _C };
+    // Box faces and related data of a hide area ("AreaCulling_InnerHide" or
+    // "AreaCulling_TwinsHide").
+    struct HideArea {
+        // Value of the "CullingOption" parameter; names give the culling type it selects.
+        enum class CullingOption : s32 {
+            None = 0,
+            Culling_1 = 1,
+            Culling_3 = 2,
+            Culling_F = 3,
+            Culling_1F = 4,
+            Culling_33 = 5,
+            Culling_3B = 6,
+            Culling_1B = 7,
+            Culling_18 = 8,
+            Culling_10 = 9,
+            Culling_13 = 10,
+            Culling_43 = 11,
+            Culling_9B = 12,
+        };
 
         enum class CullingType : u8 {
             None,
@@ -76,13 +91,14 @@ class PlacementAreaMgr {
             Culling_9B = Culling_80 | Culling_1B,
         };
 
-        Axis base{}, calc{}, load{}, _d8{};
+        FaceVectors base{}, calc{}, load{}, normals{};
         sead::Vector3f translate{};
-        s8 _12c;  // something to do with _29C54/mActiveNpc
+        s8 npc_idx;  // index into mNpc of the NPC area this hide area is attached to
         u8 hide_room_num;
-        u8 _130_count;
-        sead::SafeArray<int, 6> _130{};  // used to index mInnerHide, parent idx?
-        struct Params {                  // _148 : u16
+        u8 num_linked_areas;
+        sead::SafeArray<int, 6> linked_areas{};  // indices into mInnerHide of linked areas
+        // unsure about the params bitfield
+        struct Params {  // _148 : u16
             bool hide_out_side : 1;
             bool is_connect_neighbor_area : 1;
             bool _4 : 1;
@@ -94,11 +110,11 @@ class PlacementAreaMgr {
         KSYS_CHECK_SIZE_NX150(Params, 0x2);
 
         // helpers
-        Unknown1() { memset(&params, 0, sizeof(params)); }
+        HideArea() { memset(&params, 0, sizeof(params)); }
 
         void addLink(const int& idx);  // unsure about name
     };
-    KSYS_CHECK_SIZE_NX150(Unknown1, 0x14C);
+    KSYS_CHECK_SIZE_NX150(HideArea, 0x14C);
 
     struct OuterNPCMementary {
         sead::Vector3f translate;
@@ -149,7 +165,7 @@ public:
         AocField = 1 << 1,
         FireOrWindRemains = 1 << 2,
         _8 = 1 << 3,
-        _10 = 1 << 4,
+        SkipBoundsCheck = 1 << 4,
         WindRelicFlag = 1 << 5,
         FirstInCastleBossRoom = 1 << 6,
         LastBoss = 1 << 7,
@@ -159,7 +175,7 @@ public:
         _800 = 1 << 11,
         _1000 = 1 << 12,
         _2000 = 1 << 13,
-        _4000 = 1 << 14,
+        SkipInnerHideCheck = 1 << 14,
         FinalTrial = 1 << 15
     };
 
@@ -217,9 +233,9 @@ public:
     bool mIsOneHitChallengeActive = false;
     bool mNotAocField = false;
     bool _4 = false;
-    sead::SafeArray<Unknown1, 512> mInnerHide{};  // parseObj
+    sead::SafeArray<HideArea, 512> mInnerHide{};  // parseObj
     s32 mInnerHideCount;
-    Unknown1 mAlpha{}, mOmega{};  // parseObj
+    HideArea mAlpha{}, mOmega{};  // parseObj
     sead::SafeArray<OuterNPCMementary, 26> mNpc{};
     sead::Vector3f mPlayerPos;
     f32 mCameraAngleMaybe = 50.0f;  // fov?
@@ -227,8 +243,8 @@ public:
     LazyTraverseList* mObjects = StagePreActorCache::instance()->getObjects();
     sead::SafeArray<JudgeArea, 16> mJudgeArea{};
     s32 mJudgeAreaCount;
-    sead::SafeArray<char, 128> _2a468{};  // probably not char
-    s32 _2a468Count;
+    sead::SafeArray<char, 128> mUnusedAreaBuffer{};  // probably not char, not read anywhere
+    s32 mUnusedAreaCount;
     sead::SafeArray<GeneralArea, 64> mGeneralAreas{};
     s32 mGeneralAreasCount;
     sead::SafeArray<OptArea, 4> mOptAreas{};
@@ -236,8 +252,8 @@ public:
     OptArea* mIntroArea;
     sead::SafeArray<FarModel, 128> mFarModels{};
     s32 mFarModelsCount;
-    f32 _2d5c4;     // distance?
-    u8 _2d5c8 = 0;  // enum potentially
+    f32 mMinDispDistance;    // objects with a lower display distance are skipped
+    u8 mActiveNpcFlags = 0;  // flags derived from mActiveNpc
 };
 KSYS_CHECK_SIZE_NX150(PlacementAreaMgr, 0x2D5D0);
 

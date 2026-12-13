@@ -4,6 +4,10 @@
 #include "KingSystem/System/UI/uiControl.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys::ui {
+class ScreenBaseEx;
+}
+
 namespace uking::ui {
 
 /// Base class of the individual UI parts that make up a screen.
@@ -30,7 +34,8 @@ public:
     virtual void onSlideContentButtonCancelEnd() {}
 
 private:
-    u64 _128;  // 0x128
+    /// The screen that owns this part's layout.
+    ksys::ui::ScreenBaseEx* mOwnerScreen = nullptr;  // 0x128
 };
 KSYS_CHECK_SIZE_NX150(PartBase, 0x130);
 
