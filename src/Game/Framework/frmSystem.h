@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <hostio/seadHostIONode.h>
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/Utils/Types.h"
@@ -39,11 +40,13 @@ public:
     private:
         friend class System;
 
-        sead::Vector3f _8;    // 0x08
-        sead::Vector3f _14;   // 0x14
-        sead::Vector3f _20;   // 0x20
-        sead::Vector3f _2c;   // 0x2c
-        u8 _38[0x98 - 0x38];  // 0x38
+        sead::Vector3f _8;               // 0x08
+        sead::Vector3f _14;              // 0x14
+        sead::Vector3f _20;              // 0x20
+        sead::Vector3f _2c;              // 0x2c
+        sead::Matrix33f mMotionMtx;      // 0x38
+        sead::Matrix33f mPrevMotionMtx;  // 0x5c
+        u8 _80[0x98 - 0x80];             // 0x80
     };
 
     System();

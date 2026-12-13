@@ -20,8 +20,9 @@ public:
 
 private:
     gsys::Layer3D* mLayer3D = nullptr;  // 0x08
-    bool _10 = true;                    // 0x10
-    LayerRequest* mRequest = nullptr;   // 0x18
+    /// Set by the constructor, but not read by any decompiled code.
+    bool mIsValid = true;              // 0x10
+    LayerRequest* mRequest = nullptr;  // 0x18
 };
 KSYS_CHECK_SIZE_NX150(LayerHandle, 0x20);
 

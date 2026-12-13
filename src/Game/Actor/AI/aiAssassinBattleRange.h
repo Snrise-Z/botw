@@ -36,6 +36,7 @@ protected:
     f32 mScapeGoatTimer{};
     // 0xbc
     f32 mServiceTimer{};
+    // Not read by any decompiled function; only default-initialised.
     // 0xc0
     bool _c0{};
 };
