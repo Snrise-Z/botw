@@ -45,13 +45,18 @@ public:
     Actor* getActorByName(const sead::SafeString& name, const sead::SafeString& sub_name) const;
     Actor* getActorByName(const sead::SafeString& name, const sead::SafeString& sub_name);
     Actor* getActorByPointer(act::BaseProc* proc) const;
+    Actor* getActorByPointer(act::BaseProc* proc);
+
+    void setNoDeleteCurrentActor(bool no_delete) { mNoDeleteCurrentActor = no_delete; }
+
+    Event* getEvent() const { return mEvent; }
 
 private:
     sead::PtrArray<Actor> mActors;            // 0x08
     s32 mState = 0;                           // 0x18
     Event* mEvent = nullptr;                  // 0x20
     EventResource* mEventResource = nullptr;  // 0x28
-    u8 _30 = 0;                               // 0x30
+    bool mNoDeleteCurrentActor = false;       // 0x30
     void* _38 = nullptr;                      // 0x38
     s32 _40 = 0;                              // 0x40
     s32 _44 = 0;                              // 0x44

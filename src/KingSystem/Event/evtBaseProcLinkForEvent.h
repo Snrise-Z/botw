@@ -27,6 +27,7 @@ public:
     act::Actor* acquireActor() const;
 
     const act::BaseProcLink& getLink() const { return mLink; }
+    const Metadata& getMetadata() const { return mMetadata; }
 
     void reset();
 

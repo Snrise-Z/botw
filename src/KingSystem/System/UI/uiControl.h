@@ -1,0 +1,54 @@
+#pragma once
+
+#include <container/seadListImpl.h>
+#include <nn/font/font_Util.h>
+#include "KingSystem/Framework/frmMessageReceivingStateMachine.h"
+#include "KingSystem/System/UI/euiControlBase.h"
+#include "KingSystem/Utils/Thread/MessageReceiverAdapter.h"
+#include "KingSystem/Utils/Thread/MessageTransceiverBase.h"
+#include "KingSystem/Utils/Thread/MessageTransceiverCommon.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys::ui {
+
+/// Base class of the interactive UI controls ("parts") used by screens.
+class Control : public eui::ControlBase {
+public:
+    NN_RUNTIME_TYPEINFO(eui::ControlBase)
+
+    explicit Control(eui::LayoutEx* owner);
+    ~Control() override = default;
+
+    class MessageTransceiver : public MessageTransceiverBase {
+    public:
+        explicit MessageTransceiver(Control* owner)
+            : mStateMachine(owner), mAdapter(static_cast<MessageReceiver*>(&mStateMachine)) {
+            registerReceiver(mAdapter);
+        }
+
+        MessageReceiverEx* getReceiver() override { return &mAdapter; }
+
+        // Written out rather than using deregisterReceiver() so that the compiler schedules the
+        // dispatcher call exactly like the original.
+        ~MessageTransceiver() override { getDispatcher()->deregisterTransceiver(mAdapter); }
+
+    private:
+        frm::MessageReceivingStateMachine<Control> mStateMachine;  // 0x18
+        MessageReceiverAdapter mAdapter;                           // 0x90
+    };
+
+private:
+    sead::ListNode mListNode;                // 0x28
+    MessageTransceiver mMessageTransceiver;  // 0x38
+
+    u8 _100;     // 0x100
+    s32 _104;    // 0x104
+    u16 _108;    // 0x108
+    u8 _10a[6];  // 0x10a
+    void* _110;  // 0x110
+    u64 _118;    // 0x118
+    u64 _120;    // 0x120
+};
+KSYS_CHECK_SIZE_NX150(Control, 0x128);
+
+}  // namespace ksys::ui

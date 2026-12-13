@@ -74,6 +74,11 @@ struct BehaviorFactory {
     using CreateFn = Behavior* (*)(const Behavior::InitArg& arg, sead::Heap* heap);
     u32 hash;
     CreateFn create_fn;
+
+    template <typename T>
+    static Behavior* make(const Behavior::InitArg& arg, sead::Heap* heap) {
+        return new (heap) T(arg);
+    }
 };
 
 class Behaviors {
