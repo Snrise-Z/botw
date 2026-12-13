@@ -9,15 +9,31 @@
 #include <thread/seadDelegateThread.h>
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys {
+class GameToolBase;
+}
+
+namespace gsys {
+class ModelScene;
+}
+
 namespace ksys::act {
 class Actor;
+class ActorCreator;
 class ClusteredRenderer;
 class InstParamPack;
+class VillagerMgr;
 }  // namespace ksys::act
+
+namespace ksys::gfx {
+class MassRenderer;
+}
 
 namespace ksys::map {
 
+class MapProperties;
 class Object;
+class Placement18;
 class PlacementMapMgr;
 class PlacementTree;
 class PlacementActors;
@@ -28,8 +44,8 @@ class PlacementMgr {
     virtual ~PlacementMgr();
 
     struct TraverseResults {
-        sead::PtrArray<act::Actor> pre_actors;
-        sead::PtrArray<act::Actor> actors;
+        sead::PtrArray<Object> pre_actors;
+        sead::PtrArray<Object> actors;
         sead::PtrArray<u32> _20;
         sead::PtrArray<u32> _30;
         sead::PtrArray<u32> _40;
@@ -63,13 +79,38 @@ public:
     // 0x00000071011eb4dc
     bool auto17(Object* obj);
 
+    void threadLoadUnloadCheck(s32 x, s32 y);
+    void threadTraverse(s32 idx);
+    void threadHandleChecksAndDirectActorGen(s32 idx);
+
+    bool invoked1(void* arg);
+    bool invoked2(void* arg);
+    void invoked2_(void* arg);
+
+    bool calcRemoveInnerData();
+    void initBeforeStageGenB();
+    void stopThreads();
+    void stopThread();
+    void createMapsAndInitAndStartPlacementThread(sead::Heap* heap, gsys::ModelScene* scene,
+                                                  act::ActorCreator* actor_creator,
+                                                  MapProperties* map_props,
+                                                  const sead::Vector3f* pos, sead::Heap* debug_heap,
+                                                  s32 num_objs);
+    void initAndStartPlacementThread(PlacementActors* pa, PlacementMapMgr* mgr, Placement18* p18,
+                                     sead::Heap* heap, gsys::ModelScene* scene,
+                                     act::ActorCreator* actor_creator, MapProperties* map_props,
+                                     const sead::Vector3f* pos, sead::Heap* debug_heap);
+
     enum class MgrFlag {
         _1 = 0x1,
         _2 = 0x2,
         _20 = 0x20,
+        _200 = 0x200,
         _1000 = 0x1000,
         _10000 = 0x10000,
         _20000 = 0x20000,
+        _400 = 0x400,
+        _800 = 0x800,
         _40000 = 0x40000,
         _80000 = 0x80000,
         _100000 = 0x100000,
@@ -81,6 +122,7 @@ public:
     enum class MgrStaticFlags {
         debug = 0x1,
         DemoMode = 0x4,
+        _8 = 0x8,
         GrudgeMerge = 0x20,
     };
 
@@ -92,7 +134,10 @@ public:
     u32 _2c = 0;
     u32 _30 = 0;
 
-    u8 TEMP[0x108];
+    u32 _34;                         // 0x34
+    Object* mRegisteredObjects[32];  // 0x38
+    s32 mNumRegisteredObjects;       // 0x138
+    u32 _13c;                        // 0x13c
     sead::Delegate2<PlacementMgr, sead::Thread*, sead::MessageQueue::Element> mThreadParams;
     sead::DelegateThread* mThread;
     int mTraverseResultIdx;
@@ -114,15 +159,22 @@ public:
 
     s32 mMassMemoryUsage;
     s32 mClusteredMemoryUsage;
+    u16 mNextObjectId;  // 0x1e4
+    u16 _1e6;           // 0x1e6
     void* mDebugHeap;
     PlacementActors* mPlacementActors;
 
     void* mVillagerManager;
 
     PlacementMapMgr* mPlacementMapMgr;  // 0x200
-    u8 _208[0x24];                      // 0x208
+    Placement18* mPlacement18;          // 0x208
+    sead::IDisposer* mPlacementObjs;    // 0x210
+    act::VillagerMgr* mVillagerMgr;     // 0x218
+    u8 _220[0xc];                       // 0x220
     s32 mNumStaticObjs;                 // 0x22c
-    u8 _230[0x48];                      // 0x230
+    u8 _230[0x20];                      // 0x230
+    void* _250;                         // 0x250
+    u8 _258[0x20];                      // 0x258
 
     u32 _278;
     sead::Vector3f _27c;
@@ -151,20 +203,18 @@ public:
     TraverseResults mTraverseResults[2];
     PlacementTree* mPlacementTree = nullptr;
     u32 _7a8;
-    void* mMassRenderer = nullptr;
+    gfx::MassRenderer* mMassRenderer = nullptr;
     act::ClusteredRenderer* mClusteredRenderer = nullptr;
-    void* mPlacementNavi = nullptr;
+    ksys::GameToolBase* mPlacementNavi = nullptr;
     u32 mMassRendererReqCount = 0;
     u32 mMassRendererStatus = 0;
 
-    // fix these
-    sead::DelegateFunc mInvoker{};
-    u8 TEMP4[0x10];
+    sead::Delegate1R<PlacementMgr, void*, bool> mInvoker;  // 0x7d0
 
-    s32 _7f0 = -1;
+    s32 _7f0 = -1;  // 0x7f0
+    u32 _7f4;       // 0x7f4
 
-    sead::DelegateFunc mInvoker2{};
-    u8 TEMP5[0x10];
+    sead::Delegate1R<PlacementMgr, void*, bool> mInvoker2;  // 0x7f8
 };
 KSYS_CHECK_SIZE_NX150(PlacementMgr, 0x818);
 static_assert(offsetof(PlacementMgr, mThreadStarted) == 0x688);

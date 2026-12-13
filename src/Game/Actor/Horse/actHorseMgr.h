@@ -21,8 +21,9 @@ class Heap;
 }
 
 namespace ksys::act {
+class Actor;
 class InfoData;
-}
+}  // namespace ksys::act
 
 namespace uking::act {
 
@@ -72,6 +73,14 @@ public:
 
     /// Returns whether a horse is still being created for the current stage generation.
     bool isGenerating();
+
+    /// Returns whether the amiibo with the given uid hash has already been used to register a
+    /// horse.
+    bool isAmiiboUsed(const sead::SafeString& name) const;
+    /// Returns whether the amiibo with the given uid hash still has to be registered as a horse.
+    bool isUnregisteredHorseAmiibo(const sead::SafeString& name) const;
+    /// Associates the given (newly created) horse actor with the amiibo uid hash.
+    void registerAmiiboMaybe(ksys::act::Actor* actor, const sead::SafeString& name);
 
 private:
     bool readHorseEntry(HorseEntry* entry, s32 index) const;

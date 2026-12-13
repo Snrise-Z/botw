@@ -4,7 +4,7 @@
 
 namespace ksys::act {
 
-PlayerArmors::PlayerArmors(bool is_ui_player) : mTransceiver(*this), mIsUiPlayer(is_ui_player) {}
+PlayerArmors::PlayerArmors(bool is_ui_player) : mTransceiver(this), mIsUiPlayer(is_ui_player) {}
 
 PlayerArmors::~PlayerArmors() {
     reset();

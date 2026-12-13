@@ -15,7 +15,7 @@ public:
         virtual void handleAck(const MessageAck& ack) {}
     };
 
-    explicit MessageTransceiverTxOnly(IHandler& handler);
+    explicit MessageTransceiverTxOnly(IHandler* handler);
     ~MessageTransceiverTxOnly() override;
     bool sendMessage(const MesTransceiverId& dest, const MessageType& type, void* user_data,
                      bool ack) override;
@@ -31,12 +31,12 @@ private:
     class Receiver : public MessageReceiverEx {
         SEAD_RTTI_OVERRIDE(Receiver, MessageReceiverEx)
     public:
-        explicit Receiver(IHandler& handler) : mHandler(handler) {}
+        explicit Receiver(IHandler* handler) : mHandler(handler) {}
         ~Receiver() override;
         void handleAck(const MessageAck& ack) override;
 
     private:
-        IHandler& mHandler;
+        IHandler* mHandler;
     };
 
     Receiver mReceiver;

@@ -8,8 +8,8 @@
 	branch = master
 [submodule "lib/sead"]
 	path = lib/sead
-	url = https://github.com/open-ead/sead
-	branch = master
+	url = https://github.com/Snrise-Z/sead
+	branch = botw
 [submodule "lib/NintendoSDK"]
 	path = lib/NintendoSDK
 	url = https://github.com/open-ead/nnheaders

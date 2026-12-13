@@ -9,11 +9,16 @@ add_library(gsys OBJECT
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedSpotLight.h
+  include/gsys/gsysMaterialAccessKey.h
+  include/gsys/gsysMaterialAccessKeyEx.h
   include/gsys/gsysMemBuffer.h
   include/gsys/gsysModel.h
   include/gsys/gsysModelAccessKey.h
   include/gsys/gsysModelDrawObj.h
   include/gsys/gsysModelNW.h
+  include/gsys/gsysModelRenderContext.h
+  include/gsys/gsysModelRenderQueue.h
+  include/gsys/gsysModelRenderUnitNodeArray.h
   include/gsys/gsysModelResource.h
   include/gsys/gsysModelRig.h
   include/gsys/gsysModelScene.h

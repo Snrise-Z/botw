@@ -2,11 +2,15 @@ target_sources(uking PRIVATE
   AlbumInfo.h
   AlbumPictureIndexTable.cpp
   AlbumPictureIndexTable.h
+  uiAppMapIconPart.cpp
+  uiAppMapIconPart.h
   uiDurationTimer.h
   uiFadeProgress.cpp
   uiFadeProgress.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
+  uiMainScreenAppGaugePart.cpp
+  uiMainScreenAppGaugePart.h
   uiManager.h
   uiMapAppDataMgr.h
   uiMapArea.h
@@ -34,20 +38,21 @@ target_sources(uking PRIVATE
   uiMapTileTextureSlot.cpp
   uiMapTileTextureSlot.h
   uiMaterialTextureMap.h
-  uiPartBase.cpp
-  uiPartBase.h
   uiPaShopMaterialPart.cpp
   uiPaShopMaterialPart.h
-  uiPatternAnimPart.cpp
-  uiPatternAnimPart.h
   uiPauseMenuDataMgr.cpp
   uiPauseMenuDataMgr.h
+  uiPartBase.cpp
+  uiPartBase.h
+  uiPatternAnimPart.cpp
+  uiPatternAnimPart.h
   uiPerCoreTextureData.cpp
   uiPerCoreTextureData.h
   uiPickUpWinIconResource.h
   uiPickUpWinMaterial.h
   uiPictureLoader.cpp
   uiPictureLoader.h
+  uiRuneAppDisplayInfo.h
   uiScreenAppMap.h
   uiScreenEx.h
   uiScreenFactory.h
@@ -59,6 +64,8 @@ target_sources(uking PRIVATE
   uiSlideObject.h
   uiSlideObjectContent.h
   uiSlideObjectList.h
+  uiSlideObjectListParams.cpp
+  uiSlideObjectListParams.h
   uiSlideObjectPage.h
   uiSlideObjectParams.h
   uiTipsMgr.cpp

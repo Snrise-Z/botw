@@ -52,6 +52,7 @@ target_sources(uking PRIVATE
     AS/asIntSelector.h
     AS/ASList.h
     AS/ASList.cpp
+    AS/asPoseBuffer.h
     AS/asSelector.h
     AS/asSelectorBase.h
     AS/asSequence.h
@@ -226,6 +227,16 @@ target_sources(uking PRIVATE
     Reaction/actContactReactionUnit.h
     Reaction/actContactReactionUnitBaseMaybe.cpp
     Reaction/actContactReactionUnitBaseMaybe.h
+    Reaction/actReactionContactHandler.h
     Reaction/actReactionEmitSlotTable.cpp
     Reaction/actReactionEmitSlotTable.h
+    Reaction/actReactionMgr.cpp
+    Reaction/actReactionMgr.h
+    Reaction/actReactionPhysPtrArray.cpp
+    Reaction/actReactionPhysPtrArray.h
+    Reaction/actReactionPhysPtrArrayBase.h
+    Reaction/actReactionSLinkEmitter.cpp
+    Reaction/actReactionSLinkEmitter.h
+    Reaction/actSLinkEmitter.cpp
+    Reaction/actSLinkEmitter.h
     )

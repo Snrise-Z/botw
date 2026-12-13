@@ -12,11 +12,18 @@ class ActorLinkConstDataAccess;
 
 namespace ksys::phys {
 class NavMeshCharacter;
-}
+class SystemGroupHandler;
+enum class ContactLayerType;
+}  // namespace ksys::phys
 
 namespace uking::act {
 
 class Guardian;
+
+/// @return the physics system group handler for @a actor of the given layer type.
+/// The body (0x710072e804) has not been decompiled yet; only its signature is known.
+ksys::phys::SystemGroupHandler*
+getActorPhysicsSystemGroupHandler(ksys::act::Actor* actor, ksys::phys::ContactLayerType type);
 
 /// @return whether @a actor is currently aiming with a rune.
 /// The body (0x710084cdd4) has not been decompiled yet; only its signature is known.
@@ -75,6 +82,13 @@ bool checkNavMeshLineOfSightForCharacterMaybe(sead::Vector3f* hit_pos,
                                               ksys::phys::NavMeshCharacter* nav_mesh,
                                               const sead::Vector3f& pos, f32 length);
 
+/// Checks whether there is a clear line of sight from @a from to @a to on @a actor's nav mesh.
+/// @a out_pos is written when it is not null.
+bool checkNavMeshLineOfSightFromPosToTargetSimple(ksys::act::Actor* actor,
+                                                  const sead::Vector3f& from,
+                                                  const sead::Vector3f& to,
+                                                  sead::Vector3f* out_pos);
+
 /// Checks whether there is a clear line of sight from @a actor to @a pos on the nav mesh.
 /// The hit position is written to @a hit_pos when it is not null.
 /// The body (0x710072fab0) has not been decompiled yet; only its signature is known.
@@ -120,6 +134,9 @@ void dampHorizontalLinearVelocity(ksys::act::Actor* actor, const sead::Vector3f&
 
 /// Reduces @a actor's angular velocity by @a ratio.
 void reduceAngularVelocityByRatio(ksys::act::Actor* actor, f32 ratio);
+
+/// Sets whether the actor's targeting (Tg) should ignore obstacles.
+void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
 
 /// @return the vector at offset 0x418 of the actor acquired by @a accessor, or
 /// `sead::Vector3f::ones` if the accessor does not hold an actor.
