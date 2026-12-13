@@ -10,6 +10,7 @@
 #include <thread/seadAtomic.h>
 #include <xlink2/xlink2Handle.h>
 #include "KingSystem/ActorSystem/actActorEditorNode.h"
+#include "KingSystem/ActorSystem/actActorInitArg.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actPhysicsConstraints.h"
@@ -18,13 +19,13 @@
 #include "KingSystem/Utils/AtomicLongBitFlag.h"
 #include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
 
+namespace uking::act {
+class Rideable;
+}  // namespace uking::act
+
 namespace gsys {
 class Model;
 }  // namespace gsys
-
-namespace uking::act {
-class Rideable;
-}
 
 namespace ksys {
 
@@ -122,6 +123,7 @@ public:
         _29 = 0x29,
         _2b = 0x2b,
         _2e = 0x2e,
+        _33 = 0x33,
         _39 = 0x39,
     };
 
@@ -227,6 +229,10 @@ public:
     void setProperties(int x, const sead::Matrix34f& mtx, const sead::Vector3f* vel,
                        const sead::Vector3f* ang_vel, const sead::Vector3f* scale,
                        bool is_life_infinite, int i, int life) const;
+
+    void setMtxAndScale(const u32& hash_id, const sead::Matrix34f& mtx, const sead::Vector3f& scale,
+                        phys::StaticCompoundRigidBodyGroup* const& field_body_group);
+    bool postCreateInit(const ActorInitArg& arg, sead::Heap* heap, s32 reason);
 
     // FIXME: figure out return types, parameters and names
     virtual s32 getMaxLife();

@@ -12,6 +12,8 @@ class Effect;
 
 namespace ksys::xlink {
 
+class ActorEffects;
+
 /// Selects which of an actor's xlink user instances should be searched.
 enum class SearchType {
     /// Only the ELink user instance.
@@ -26,6 +28,10 @@ enum class SearchType {
 /// `type` selects which links to search.
 /// If `effect` is non-null, the resulting handles are stored in it.
 void xlinkSearchAndEmit(ksys::act::Actor* actor, const char* asset_key_name, SearchType type,
-                        eft::Effect* effect);
+                        ::eft::Effect* effect);
+
+/// Searches the link asset `asset_key_name` directly on an actor's effect instance.
+void xlinkSearchAndEmit(ActorEffects* effects, const char* asset_key_name, SearchType type,
+                        ::eft::Effect* effect);
 
 }  // namespace ksys::xlink

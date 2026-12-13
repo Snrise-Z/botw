@@ -120,6 +120,8 @@ public:
     f32 getClipElapsedTime(s32 clip_index) const;
 
 private:
+    friend class Context;
+
     void handleAck(const ksys::MessageAck& ack) override;
     int handleMessage(const ksys::Message& message) override;
 
@@ -141,7 +143,8 @@ private:
     EventPatroller* mPatroller = nullptr;
     // 0x1d128
     bool _1d128 = false;
-    bool _1d129 = false;
+    // 0x1d129
+    bool mEventEnded = false;
     bool _1d12a = false;
     bool _1d12b = false;
     // 0x1d12c
@@ -192,7 +195,7 @@ private:
     // 0x1d378
     u8 _1d378[8];
     // 0x1d380
-    sead::FixedSafeString<64> _1d380;
+    sead::FixedSafeString<64> mActiveEventFlowName;
     // 0x1d3d8
     s32 _1d3d8;
     // 0x1d3dc
@@ -211,5 +214,8 @@ private:
     sead::FixedSafeString<32> _1d400;
 };
 KSYS_CHECK_SIZE_NX150(Manager, 0x1d438);
+
+/// Unloads the event flows that were loaded by the manager.
+void unloadEventFlows(Manager* manager);
 
 }  // namespace ksys::evt
