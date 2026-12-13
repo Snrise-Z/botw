@@ -1,6 +1,7 @@
 #include "Game/Actor/Query/queryIsNeedEquipWeapon.h"
 #include <evfl/Query.h>
 #include "Game/Actor/NPC/actNpc.h"
+#include "Game/Actor/Query/queryASListEntryInfo.h"
 #include "Game/Actor/actActorUtil.h"
 #include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/actActor.h"
