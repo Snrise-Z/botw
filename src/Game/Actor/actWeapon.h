@@ -147,6 +147,21 @@ struct WeaponModifierRanges {
 class Weapon : public ksys::act::WeaponBase {
     SEAD_RTTI_OVERRIDE(Weapon, ksys::act::WeaponBase)
 public:
+    /// Describes an action that an equipped weapon should perform.
+    struct ActionRequest {
+        s32 action = -1;               // 0x00
+        s32 action_arg = 0;            // 0x04
+        sead::Vector3f pos{0, 0, 0};   // 0x08
+        sead::Vector3f dir{0, 0, 0};   // 0x14
+        ksys::act::BaseProcLink link;  // 0x20
+        f32 value = 1.0f;              // 0x30
+        f32 rate = 1.0f;               // 0x34
+        s32 index = -1;                // 0x38
+        u8 flag = 0;                   // 0x3c
+        u64 user_data = 0;             // 0x40
+    };
+    KSYS_CHECK_SIZE_NX150(ActionRequest, 0x48);
+
     /// Fields in [0xab8, 0xcf0) have not been decompiled yet.
     alignas(8) u8 _ab8[0x238];
     /// The kind of weapon (see EquipDisplayCreate::calc_); -1 if unknown.

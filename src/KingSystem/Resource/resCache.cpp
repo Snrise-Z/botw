@@ -22,7 +22,7 @@ Handle::Status Cache::loadResource(const ControlTaskData& data) {
     auto* handle = data.mResHandle;
     if (handle->isLinked()) {
         stubbedLogFunction();
-        return Handle::Status::_8;
+        return Handle::Status::NoExecute;
     }
 
     {
@@ -72,7 +72,7 @@ Handle::Status Cache::loadResource(const ControlTaskData& data) {
     }
 
     if (data.mHasResLoadReq)
-        return Handle::Status::_8;
+        return Handle::Status::NoExecute;
 
     ResourceUnit* result;
 
@@ -84,7 +84,7 @@ Handle::Status Cache::loadResource(const ControlTaskData& data) {
         if (data.mResLoadReq.mLoadCompressed) {
             auto it = data.mResLoadReq.mPath.rfindIterator(".");
             if (it.getIndex() == -1)
-                return Handle::Status::_1;
+                return Handle::Status::LoadFailed;
 
             ++it;
             sead::SafeString extension;
@@ -109,7 +109,7 @@ Handle::Status Cache::loadResource(const ControlTaskData& data) {
     }
 
     if (!result)
-        return Handle::Status::_3;
+        return Handle::Status::NoMemory;
 
     {
         auto lock = sead::makeScopedLock(gCacheCriticalSection);

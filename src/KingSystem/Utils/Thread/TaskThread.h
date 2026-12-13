@@ -74,9 +74,11 @@ protected:
     friend class TaskQueueBase;
 
     enum class Flag {
-        _1 = 0x1,
-        _2 = 0x2,
-        _4 = 0x4,
+        /// The thread starts out initialized and ready to process tasks; these flags
+        /// are only written when the thread object is constructed.
+        IsCreated = 0x1,
+        IsInitialized = 0x2,
+        IsReady = 0x4,
         Paused = 0x8,
         /// The task queue is *not* owned by this TaskThread.
         DoesNotOwnTaskQueue = 0x10,
@@ -92,8 +94,8 @@ protected:
 
     sead::TypedBitFlag<Flag, u8> mFlags = [] {
         decltype(mFlags) flags;
-        flags.set(Flag::_2);
-        flags.set(Flag::_4);
+        flags.set(Flag::IsInitialized);
+        flags.set(Flag::IsReady);
         return flags;
     }();
     Task* mTask = nullptr;

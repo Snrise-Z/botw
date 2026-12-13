@@ -15,6 +15,8 @@ class BaseProcLink;
 namespace ksys::phys {
 class NavMeshCharacter;
 class SystemGroupHandler;
+class CharacterController;
+class RigidBody;
 enum class ContactLayerType;
 }  // namespace ksys::phys
 
@@ -167,6 +169,18 @@ void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
 /// `sead::Vector3f::ones` if the accessor does not hold an actor.
 sead::Vector3f& getField418(ksys::act::ActorLinkConstDataAccess* accessor);
 
+/// Damps the linear velocity of @a cc by @a ratio.
+void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, f32 ratio);
+
+/// Damps the angular velocity of @a cc by @a ratio.
+void dampCharacterControllerAngularVelocity(ksys::phys::CharacterController* cc, f32 ratio);
+
+/// Damps the linear velocity of @a body by @a ratio.
+void dampRigidBodyLinearVelocity(ksys::phys::RigidBody* body, f32 ratio);
+
+/// Damps the angular velocity of @a body by @a ratio.
+void dampRigidBodyAngularVelocity(ksys::phys::RigidBody* body, f32 ratio);
+
 /// Returns the "Atk" physics body group name.
 /// The body (0x71007a24bc) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_Atk();
@@ -176,6 +190,21 @@ const sead::SafeString& getStr_Atk();
 /// The body (0x7100738c18) has not been decompiled yet; only its signature is known.
 ksys::phys::SystemGroupHandler*
 getSystemGroupHandlerFromProcLink(ksys::act::BaseProcLink* link, ksys::phys::ContactLayerType type);
+
+/// @return the drop table index registered on the parts actor that @a link refers to, or -1 if
+/// there is no such parts actor or it has no drop table entry.
+/// The body (0x710073cdfc) has not been decompiled yet; only its signature is known.
+s32 getPartsActorDropTableIndex(ksys::act::Actor* actor, ksys::act::BaseProcLink& link);
+
+/// Selects the actor name and the weapon to equip for a Yiga assassin.
+/// @param name written with the actor name to create.
+/// @param weapon written with the weapon to equip (may be empty).
+/// @param is_junior whether the Junior assassin variant should be forced.
+/// @param npc_name the name of the NPC the assassin replaces, used to pick a name variant.
+/// @return whether a weapon was selected.
+/// The body (0x710073d7fc) has not been decompiled yet; only its signature is known.
+bool selectYigaAssassinNameAndWeapon(sead::SafeString* name, sead::SafeString* weapon,
+                                     bool is_junior, const char* npc_name);
 
 }  // namespace uking::act
 

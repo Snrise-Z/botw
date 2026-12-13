@@ -23,15 +23,18 @@ public:
     enum class Status {
         /// "No File" (2)
         NoFile = 0,
-        _1 = 1,
+        /// The resource could not be found or loaded.
+        LoadFailed = 1,
         /// "Size Zero" (8)
         SizeZero = 2,
-        _3 = 3,
+        /// "No Memory" (6)
+        NoMemory = 3,
         _4 = 4,
         _5 = 5,
         _6 = 6,
         _7 = 7,
-        _8 = 8,
+        /// "No Execute" (7)
+        NoExecute = 8,
         /// "Compose NG" (9)
         ParseFailed = 9,
         /// "AllocSizeNG" (10)

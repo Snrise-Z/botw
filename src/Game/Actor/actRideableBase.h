@@ -25,17 +25,23 @@ public:
         ksys::as::ASList* mASList;
         // 0x08
         u8 _8;
+        /// The gear the horse is currently in.
         // 0x09
-        bool mGearSlotIsSet;
+        u8 mCurrentGear;
         // 0x0a
-        u8 _a[0x24];
+        u8 _a;
+        /// The gear that has been requested but not applied yet.
+        // 0x0b
+        u8 mRequestedGear;
+        // 0x0c
+        u8 _c[0x2e - 0x0c];
         // 0x2e
         s8 mGearSlot;
     };
 
     /// Returns the gear slot to use for the current animation.
     s32 getGearSlotMaybe() {
-        if (mASController.mGearSlotIsSet)
+        if (mASController.mCurrentGear != 0)
             return mASController.mGearSlot;
         return mASController.getPlayingGearSlotMaybe();
     }
@@ -64,9 +70,8 @@ public:
     ASController mASController;
 
     // 0x48: fields that have not been decompiled yet.
-    u8 _48[0x188 - 0x48];
-    // 0x188: the current ride state (low byte) and ride state flags (upper bytes).
-    u32 mRideState;
+    u8 _48[0x180 - 0x48];
 };
+KSYS_CHECK_SIZE_NX150(RideableBase, 0x180);
 
 }  // namespace uking::act

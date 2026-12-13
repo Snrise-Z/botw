@@ -1,8 +1,7 @@
 #pragma once
 
+#include "Game/Actor/System/actLockedProcLink.h"
 #include "Game/Actor/System/actMessageReceiverLink.h"
-#include "Game/Actor/System/actSpinLock.h"
-#include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Thread/Message.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -24,18 +23,11 @@ public:
 
     bool isReceived() const { return mReceived; }
 
-    /// The actor the chat partner's message refers to.
-    /* 0x38 */ ksys::act::BaseProcLink mTargetLink;
+    /// The actor the chat partner's message refers to, together with the lock that protects it.
+    /* 0x38 */ uking::act::LockedProcLink mTargetLink;
 
 private:
     static constexpr u32 cMessageType = 0x0800009f;
-
-    struct Payload {
-        /* 0x00 */ ksys::act::BaseProcLink link;
-        /* 0x10 */ uking::act::SpinLock lock;
-    };
-
-    /* 0x48 */ u32 _48{};
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverFortressChatReply, 0x50);
 
@@ -43,14 +35,14 @@ inline int MessageReceiverFortressChatReply::receive(const ksys::Message& messag
     if (message.getType().value != cMessageType)
         return false;
 
-    auto* payload = static_cast<Payload*>(message.getUserData());
+    auto* payload = static_cast<uking::act::LockedProcLink*>(message.getUserData());
     if (!payload)
         return false;
 
-    auto& link = mTargetLink;
-    payload->lock.lock();
-    link = payload->link;
-    payload->lock.unlock();
+    auto& link = mTargetLink.mLink;
+    payload->mLock.lock();
+    link = payload->mLink;
+    payload->mLock.unlock();
 
     mReceived = true;
     mSource = message.getSource();
