@@ -8,6 +8,7 @@ add_library(aal OBJECT
   include/aal/AudioMetaParam.h
   include/aal/AudioMetaParamTable.h
   include/aal/AudioMetaReader.h
+  include/aal/AssetInfo.h
   include/aal/AuxBusCtrl.h
   include/aal/AuxBusDataCtrl.h
   include/aal/AuxBusDataSerialCtrl.h
@@ -16,6 +17,7 @@ add_library(aal OBJECT
   include/aal/Cone.h
   include/aal/ConeFactory.h
   include/aal/DeviceType.h
+  include/aal/Emitter.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
   include/aal/FxDelayInitializeArg.h
@@ -39,12 +41,14 @@ add_library(aal OBJECT
   include/aal/Listener.h
   include/aal/ListenerMgr.h
   include/aal/ListenerPoser.h
+  include/aal/LoopAssetListReader.h
   include/aal/Meter.h
   include/aal/NamedObj.h
   include/aal/Shape.h
   include/aal/ShapeMgr.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
+  include/aal/SoundParam.h
   include/aal/SoundSource.h
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
@@ -53,11 +57,14 @@ add_library(aal OBJECT
   include/aal/SpatialPlayingParam.h
   include/aal/SpatialPlayingParamPool.h
   include/aal/StreamingViewer.h
+  include/aal/System.h
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
+  include/aal/VirtualizeMode.h
   src/AudioMetaReader.cpp
   src/AuxBusMgr.cpp
   src/ConeFactory.cpp
+  src/Handle.cpp
   src/Interior.cpp
   src/ListenerMgr.cpp
   src/ShapeMgr.cpp
