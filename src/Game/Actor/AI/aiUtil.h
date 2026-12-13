@@ -7,6 +7,7 @@
 namespace ksys::act {
 class Actor;
 class BaseProcLink;
+class DamageCallback;
 }  // namespace ksys::act
 
 namespace uking::act {
@@ -17,6 +18,9 @@ namespace uking::ai {
 
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();
+
+/// Returns the horse that @a actor is riding, or nullptr.
+ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
 
 /// Returns the link to the actor's current enemy target, or nullptr if there is none.
 ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
@@ -47,5 +51,9 @@ bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor,
 /// Registers the actor linked to `link` as the actor's enemy target, using the given transform.
 void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
                     const sead::Matrix34f* mtx, const sead::Vector3f* pos);
+
+/// Deregisters @a callback from @a actor's damage manager if it is still registered.
+/// @return whether the callback was registered and got removed.
+bool removeDamageCallbackTiming(ksys::act::Actor* actor, ksys::act::DamageCallback* callback);
 
 }  // namespace uking::ai

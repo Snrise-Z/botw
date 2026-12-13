@@ -1,23 +1,92 @@
 #pragma once
 
-#include <basis/seadTypes.h>
+#include <container/seadObjList.h>
 #include <heap/seadDisposer.h>
+#include <math/seadBoundBox.h>
+#include <thread/seadCriticalSection.h>
+#include "Game/UI/uiMapMarkerPlayer.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::ui {
 
-/// Manages the map app's data (map markers, actor icons and map state).
-/// Not decompiled yet; only the members used by other decompiled code are modeled here.
+class MapMarkerGuardian;
+
+/// Manages the map app's data: markers, actor icons and the state of the map itself.
+/// Not decompiled yet; only the members used by other decompiled code are declared here.
 class MapAppDataMgr {
     SEAD_SINGLETON_DISPOSER(MapAppDataMgr)
 public:
     virtual ~MapAppDataMgr();
 
+    /// Returns the node for @a marker in the focused actor icon list, or null if not present.
+    MapMarkerGuardian** findActorIconFocusNodeMaybe(MapMarkerGuardian* marker) {
+        for (auto& icon : mFocusedActorIcons) {
+            if (icon == marker)
+                return &icon;
+        }
+        return nullptr;
+    }
+
+    /// Removes @a node from the focused actor icon list.
+    void removeActorIconFocusNodeMaybe(MapMarkerGuardian** node) {
+        if (node)
+            mFocusedActorIcons.erase(node);
+    }
+
+    /// Adds @a marker to the focused actor icon list.
+    void addActorIconFocusNode(MapMarkerGuardian* marker);
+
+    /// Returns the node for @a marker in the visible actor icon list, or null if not present.
+    MapMarkerGuardian** findActorIcon(MapMarkerGuardian* marker) {
+        for (auto& icon : mVisibleActorIcons) {
+            if (icon == marker)
+                return &icon;
+        }
+        return nullptr;
+    }
+
+    /// Which icon kinds are visible for each map area.
+    static const u8 sIconKindVisibleByArea[29][26];
+
     /// The Sheikah Sensor's current search mode.
     s32 getSheikSensorSearchMode() const { return mSheikSensorSearchMode; }
 
-private:
-    u8 _28[0x38a8 - 0x28];
+public:
+    // The singleton disposer buffer is the first member, so fields start at 0x28.
+    u8 _28[0x120 - 0x28];
+
+    u32 mTowerMask;  // 0x120
+
+    u8 _124[0x478 - 0x124];
+
+    /// The player's icon, used as the reference for area-based visibility.
+    MapMarkerPlayer* mPlayerIcon;  // 0x478
+
+    u8 _480[0x5a8 - 0x480];
+
+    /// Actor icons that are currently visible on the map.
+    sead::ObjList<MapMarkerGuardian*> mVisibleActorIcons;  // 0x5a8
+
+    /// Actor icons that currently have focus.
+    sead::ObjList<MapMarkerGuardian*> mFocusedActorIcons;  // 0x5d8
+
+    u8 _608[0x6d4 - 0x608];
+
+    /// The bounds of the currently displayed map area.
+    sead::BoundBox2f mMapBounds;  // 0x6d4
+
+    s32 mCurrentMapArea;      // 0x6e4
+    s32 mMapAreaChangeTimer;  // 0x6e8
+
+    u8 _6ec[0x800 - 0x6ec];
+
+    s32 mMapMode;  // 0x800
+
+    sead::CriticalSection mCriticalSection;  // 0x808
+
+    s32 mMapScrollEnabled;  // 0x848
+
+    u8 _84c[0x38a8 - 0x84c];
 
     s32 mSheikSensorSearchMode;  // 0x38a8
 

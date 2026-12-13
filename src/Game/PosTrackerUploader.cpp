@@ -5,9 +5,21 @@
 #include <heap/seadHeap.h>
 #include <nn/diag.h>
 #include <nn/nifm.h>
+#include <nn/socket.h>
 #include <prim/seadScopedLock.h>
 #include "KingSystem/Utils/SafeDelete.h"
 #include "KingSystem/Utils/Thread/LowPrioThreadMgr.h"
+
+extern "C" {
+void curl_global_cleanup();
+int curl_global_init_mem(long flags, void* (*malloc)(size_t), void (*free)(void*),
+                         void* (*realloc)(void*, size_t), char* (*strdup)(const char*),
+                         void* (*calloc)(size_t, size_t));
+}
+
+namespace nn::nex {
+const char* g_LoginServiceName = "9ca481ef";
+}
 
 namespace uking {
 
@@ -238,6 +250,218 @@ bool PosTrackerUploader::doCleanUp(void*) {
     }
 
     return false;
+}
+
+bool PosTrackerUploader::doUpload1() {
+    nn::nifm::SubmitNetworkRequest();
+
+    if (nn::nifm::IsNetworkRequestOnHold()) {
+        s32 i = 0;
+        while (true) {
+            if (i++ > 0x31)
+                return false;
+            sead::Thread::sleep(sead::TickSpan::makeFromMilliSeconds(100));
+            if (!nn::nifm::IsNetworkRequestOnHold())
+                break;
+        }
+    }
+
+    if (!nn::nifm::IsNetworkAvailable())
+        return false;
+
+    {
+        const auto lock = sead::makeScopedLock(mNexCS);
+        NexThread* thread = mNexThread;
+        _f4 = 1;
+        {
+            const auto lock = sead::makeScopedLock(thread->mCS);
+            thread->mIsNetworkAvailable = true;
+        }
+    }
+
+    return true;
+}
+
+bool PosTrackerUploader::finalizeNex() {
+    {
+        const auto lock = sead::makeScopedLock(mNexCS);
+        if (mNexThread) {
+            mNexThread->quitAndDestroySingleThread(false);
+            delete mNexThread;
+            mNexThread = nullptr;
+        }
+
+        delete mProtocolCallContext;
+        mProtocolCallContext = nullptr;
+
+        delete mNgsFacade;
+        mNgsFacade = nullptr;
+    }
+
+    nn::nex::GlobalVariables::ReleaseInstance();
+    curl_global_cleanup();
+    nn::socket::Finalize();
+
+    return true;
+}
+
+void* PosTrackerUploader::nexMalloc(size_t size) {
+    return sInstance->mNexHeap->alloc(size, 8);
+}
+
+void PosTrackerUploader::nexFree(void* ptr) {
+    sInstance->mNexHeap->free(ptr);
+}
+
+// NON_MATCHING: the return-value register and the SafeString temporary are allocated/scheduled
+// differently (the two temporary stores are merged), so the function is a few bytes shorter.
+bool PosTrackerUploader::initNexThread() {
+    const nn::Result nifmResult = nn::nifm::Initialize();
+    const nn::Result socketResult = nn::socket::Initialize(mNexMemory, 0x600000, 0x20000, 0xe);
+    const s32 curlResult =
+        curl_global_init_mem(3, curlMalloc, curlFree, curlRealloc, curlStrdup, curlCalloc);
+
+    if (!nifmResult.IsSuccess() || !socketResult.IsSuccess() || curlResult != 0) {
+        const auto lock = sead::makeScopedLock(mCallbackCS);
+        mStatus = 2;
+        mCallback = nullptr;
+        return false;
+    }
+
+    nn::nex::GlobalVariables::s_Allocate = nexMalloc;
+    nn::nex::GlobalVariables::s_Free = nexFree;
+    nn::nex::GlobalVariables::AcquireInstance();
+    nn::nex::GlobalVariables::s_IsInitialized = 1;
+
+    {
+        const auto lock = sead::makeScopedLock(mNexCS);
+
+        void* mem = nn::nex::RootObject::operator new(sizeof(nn::nex::NgsFacade));
+        if (mem)
+            ::new (mem) nn::nex::NgsFacade();
+        mNgsFacade = static_cast<nn::nex::NgsFacade*>(mem);
+
+        mem = nn::nex::RootObject::operator new(sizeof(nn::nex::ProtocolCallContext));
+        if (mem)
+            ::new (mem) nn::nex::ProtocolCallContext(nullptr);
+        mProtocolCallContext = static_cast<nn::nex::ProtocolCallContext*>(mem);
+
+        mNexThread = new (mNexHeap, 8) NexThread("NexThread", mNexHeap);
+        mNexThread->start();
+    }
+
+    return true;
+}
+
+// NON_MATCHING: the two qResult success checks are emitted as a sign test instead of a compare
+// against the success marker function, and the final return value is masked to a bool.
+bool PosTrackerUploader::doUpload2(const nn::account::NetworkServiceAccountId& id,
+                                   const char* token) {
+    mProtocolCallContext->Reset();
+
+    if (token[0] == sead::SafeString::cNullChar)
+        return false;
+
+    const nn::nex::qResult result = mNgsFacade->Login(
+        mProtocolCallContext, 0x216d2800, nn::nex::g_LoginServiceName, id, token, 10000);
+    if (!result.IsSuccess())
+        return false;
+
+    while (mProtocolCallContext->mState == 1)
+        sead::Thread::sleep(sead::TickSpan::makeFromMilliSeconds(100));
+
+    if (!mProtocolCallContext->mResult.IsSuccess())
+        return mNgsFacade->GetLastLoginNnResult();
+
+    return true;
+}
+
+// NON_MATCHING: the lookup and iteration code of the std::map-based qMap stand-in is scheduled
+// differently and its empty test reads the size instead of the tree root, leaving the frame 16
+// bytes smaller; the node allocation and insertion calls match the original.
+bool PosTrackerUploader::doUpload3() {
+    nn::nex::qMap<unsigned short, int> settings;
+    nn::nex::qMap<unsigned short, int> intervals;
+    nn::nex::UtilityClient utilityClient;
+
+    if (!utilityClient.Bind(mNgsFacade->getCredentials()))
+        return false;
+
+    mProtocolCallContext->Reset();
+    if (!utilityClient.GetIntegerSettings(mProtocolCallContext, 1, &settings))
+        return false;
+
+    while (mProtocolCallContext->mState == 1)
+        sead::Thread::sleep(sead::TickSpan::makeFromMilliSeconds(100));
+    if (mProtocolCallContext->GetResult().IsError())
+        return false;
+
+    mProtocolCallContext->Reset();
+    if (!utilityClient.GetIntegerSettings(mProtocolCallContext, 2, &intervals))
+        return false;
+
+    while (mProtocolCallContext->mState == 1)
+        sead::Thread::sleep(sead::TickSpan::makeFromMilliSeconds(100));
+    if (mProtocolCallContext->GetResult().IsError())
+        return false;
+
+    utilityClient.Unbind();
+
+    if (mUploadIntervalHours < 0) {
+        mUploadEnabled = 1;
+    } else {
+        mUploadEnabled = 0;
+        for (const auto& entry : intervals) {
+            if (entry.second == mUploadIntervalHours) {
+                mUploadEnabled = 1;
+                break;
+            }
+        }
+    }
+
+    mIsPosTrackUploadAvailable = false;
+    mIsSaveDataUploadAvailable = false;
+    _112 = 0xffff;
+    _114 = -1;
+    _116 = 0;
+
+    if (settings.empty())
+        return true;
+
+    mIsPosTrackUploadAvailable = settings[0] == 1;
+    _112 = settings[2];
+    _116 = settings[3];
+    mIsSaveDataUploadAvailable = settings[4] == 1;
+    _114 = settings[5];
+
+    return true;
+}
+
+// NON_MATCHING: the stored qResult copy uses a larger stack frame and the success check is
+// emitted as a sign test instead of a compare against the success marker function.
+bool PosTrackerUploader::cleanUpNex() {
+    if (mDataStoreClient) {
+        if (mDataStoreClient->mCredentials)
+            mDataStoreClient->Unbind();
+        delete mDataStoreClient;
+        mDataStoreClient = nullptr;
+    }
+
+    if (!mNgsFacade)
+        return true;
+
+    mProtocolCallContext->Reset();
+
+    const nn::nex::qResult result = mNgsFacade->Logout(mProtocolCallContext);
+    if (!result.IsSuccess())
+        return false;
+
+    while (mProtocolCallContext->mState == 1)
+        sead::Thread::sleep(sead::TickSpan::makeFromMilliSeconds(100));
+
+    nn::nex::qResult ctxResult;
+    ctxResult = mProtocolCallContext->GetResult();
+    return ctxResult.IsSuccess();
 }
 
 }  // namespace uking
