@@ -27,15 +27,7 @@ public:
     Animator();
     ~Animator() override;
 
-    static const nn::font::detail::RuntimeTypeInfo* GetRuntimeTypeInfoStatic() {
-        static const nn::font::detail::RuntimeTypeInfo s_TypeInfo(
-            nn::ui2d::AnimTransform::GetRuntimeTypeInfoStatic());
-        return &s_TypeInfo;
-    }
-
-    const nn::font::detail::RuntimeTypeInfo* GetRuntimeTypeInfo() const override {
-        return GetRuntimeTypeInfoStatic();
-    }
+    NN_RUNTIME_TYPEINFO(nn::ui2d::AnimTransform)
 
     void UpdateFrame(f32 frame) override;
     void SetEnabled(bool enabled) override;
@@ -79,8 +71,8 @@ private:
 
 public:
     ActiveListNode mActiveListNode;  // 0x40
-    f32 mRate = 0;                   // 0x50
-    u16 _54 = 0;                     // 0x54
+    f32 mRate;                       // 0x50
+    u16 _54;                         // 0x54
     u8 mPlayType;                    // 0x56
     u8 mFlags;                       // 0x57
     LayoutEx* mLayout;               // 0x58

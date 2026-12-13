@@ -7,12 +7,11 @@
 
 namespace eui {
 
-// NON_MATCHING: the compiler stores the two zero-initialised fields in a different order; the
-// logic is identical.
 Animator::Animator() {
+    mRate = 0;
     mActiveListNode.mPrev = &mActiveListNode;
     mActiveListNode.mNext = &mActiveListNode;
-    mRate = 0;
+    _54 = 0;
     mPlayType = PlayType::Once;
     mFlags = Flag_SoundLink;
     mLayout = nullptr;
