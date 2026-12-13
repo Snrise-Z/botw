@@ -4,6 +4,7 @@
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/System/UI/euiDrawInfoEx.h"
 
 namespace eui {
 
@@ -24,6 +25,7 @@ public:
     virtual bool isEnableControl() const;
     virtual void open(OpenOption option);
     virtual void close(CloseOption option);
+    virtual void doDraw_(const DrawInfoEx::RenderBufferInfo* info);
 
 public:
     bool isOpened() const;

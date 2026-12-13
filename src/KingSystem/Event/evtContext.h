@@ -36,6 +36,8 @@ public:
 
     BaseProcLinkForEvent* getBaseProcLinkForEvent() { return &mBaseProcLinkForEvent; }
 
+    void startEventFlow(bool start);
+
     void loadChildrenEvents();
     bool calc();
     void updateEventsStatus();

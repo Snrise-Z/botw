@@ -582,6 +582,9 @@ public:
     RigidBodyContactCallback* getContactCallback() const { return mContactCallback; }
     void setContactCallback(RigidBodyContactCallback* cb) { mContactCallback = cb; }
 
+    RigidBodyAccessor& getRigidBodyAccessor() { return mRigidBodyAccessor; }
+    const RigidBodyAccessor& getRigidBodyAccessor() const { return mRigidBodyAccessor; }
+
     // Internal.
     void setUseSystemTimeFactor(bool use) { mFlags.change(Flag::UseSystemTimeFactor, use); }
     // Internal.

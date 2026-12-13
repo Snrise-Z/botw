@@ -7,12 +7,19 @@ namespace uking::act {
 enum class CreateEquipmentSlot : u8;
 }
 
+namespace sead {
+class Heap;
+}
+
 namespace eui {
 class LayoutEx;
 class MessageString;
 }  // namespace eui
 
 namespace uking::ui {
+
+/// Returns the heap used for temporary UI allocations.
+sead::Heap* getHeap();
 
 enum class EquipmentSlot;
 enum class PouchItemType;
