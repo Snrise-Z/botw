@@ -44,7 +44,7 @@ class PlacementMapMgr {
     KSYS_CHECK_SIZE_NX150(PlacementMapArray, 0x98);
 
 public:
-    PlacementMapMgr(MapProperties* mapProps, sead::Heap* heap, PlacementActors* pa,
+    PlacementMapMgr(sead::Heap* heap, MapProperties* mapProps, PlacementActors* pa,
                     Placement18* p18);
     ~PlacementMapMgr();
 
