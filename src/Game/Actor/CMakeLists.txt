@@ -33,6 +33,7 @@ target_sources(uking PRIVATE
   actRideable.h
   actRideableBase.h
   actRoot7.h
+  actSharpWeaponAddParam.h
   actSineEaseTimer.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
@@ -44,6 +45,7 @@ target_sources(uking PRIVATE
   aiActionFactories.h
   aiAiFactories.cpp
   aiAiFactories.h
+  aiBehaviorFactories.cpp
   aiQueryFactories.cpp
   aiQueryFactories.h
   actAITreeVariableBase.h

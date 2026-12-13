@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <prim/seadSafeString.h>
+#include "KingSystem/Sound/sndMusicMgr.h"
 
 namespace sead {
 class Heap;
@@ -13,6 +14,7 @@ class Handle;
 
 namespace ksys::snd {
 
+class MusicMgr;
 class ResourceList;
 
 /// Manages the sound module's audio resources.
@@ -20,6 +22,12 @@ class ResourceManager {
 public:
     bool loadBars(const sead::SafeString& name, ResourceList* list, sead::Heap* heap, bool arg4,
                   bool arg5, res::Handle* pack);
+
+private:
+    u8 _00[0x828];
+
+public:
+    MusicMgr mMusicMgr;  // 0x828
 };
 
 }  // namespace ksys::snd
