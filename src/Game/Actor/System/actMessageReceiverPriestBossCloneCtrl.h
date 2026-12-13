@@ -21,9 +21,9 @@ private:
 
     // Unused by decompiled code; preserved so that the fields below keep their offsets.
     /* 0x34 */ u32 _34;
-    /* 0x38 */ u32 mCommand = 0;
+    /* 0x38 */ u32 mCommand;
     /* 0x40 */ ksys::act::BaseProcLink mTargetLink;
-    /* 0x50 */ u8 mIsDone = 0;
+    /* 0x50 */ u8 mIsDone;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverPriestBossCloneCtrl, 0x58);
 

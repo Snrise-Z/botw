@@ -25,10 +25,10 @@ private:
 
     // Unused by decompiled code; preserved so that the fields below keep their offsets.
     /* 0x34 */ u32 _34;
-    /* 0x38 */ u32 mCommand = 0;
+    /* 0x38 */ u32 mCommand;
     /* 0x3c */ sead::Vector3f mPos;
     /* 0x48 */ SpinLock mLock;
-    /* 0x4c */ s32 mWaitThunderTime = 0;
+    /* 0x4c */ s32 mWaitThunderTime;
     /* 0x50 */ ksys::act::BaseProcLink mTargetLink;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverPriestBossIronBallCtrl, 0x60);

@@ -13,7 +13,7 @@ public:
 
 private:
     struct Payload {
-        /* 0x00 */ s32 entryIndex;
+        /* 0x00 */ s32 phaseIndex;
         /* 0x04 */ u32 command;
         /* 0x08 */ ksys::act::BaseProcLink link;
         /* 0x18 */ SpinLock lock;
@@ -21,7 +21,7 @@ private:
 
     // Unused by decompiled code; preserved so that the fields below keep their offsets.
     /* 0x34 */ u32 _34;
-    /* 0x38 */ s32 mEntryIndex = 0;
+    /* 0x38 */ s32 mPhaseIndex;
     /* 0x3c */ u32 mCommand;
     /* 0x40 */ ksys::act::BaseProcLink mTargetLink;
 };
