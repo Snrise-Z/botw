@@ -11,6 +11,8 @@ target_sources(uking PRIVATE
   uiLowPrioThreadMgr.h
   uiMainScreenAppGaugePart.cpp
   uiMainScreenAppGaugePart.h
+  uiMainScreenArrowPart.cpp
+  uiMainScreenArrowPart.h
   uiManager.h
   uiMapAppDataMgr.h
   uiMapArea.h

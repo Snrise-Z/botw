@@ -26,6 +26,10 @@ bool isRuneAiming(const ksys::act::Actor* actor);
 /// The body (0x710084cdec) has not been decompiled yet; only its signature is known.
 bool isRuneUseTriggered(const ksys::act::Actor* actor);
 
+/// Always returns true. The body (0x71008529e8) has not been decompiled yet; only its signature
+/// is known.
+bool return1_0();
+
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 

@@ -41,8 +41,13 @@ private:
     sead::ListNode mListNode;                // 0x28
     MessageTransceiver mMessageTransceiver;  // 0x38
 
-    u8 _100;     // 0x100
-    s32 _104;    // 0x104
+    u8 _100;  // 0x100
+
+protected:
+    /// The state assigned to the control by the screen that owns it.
+    u32 mState;  // 0x104
+
+private:
     u16 _108;    // 0x108
     u8 _10a[6];  // 0x10a
     void* _110;  // 0x110

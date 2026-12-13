@@ -150,4 +150,17 @@ void setDungeonRotationAngle(f32 x, f32 y, f32 z);
 /// The body (0x7100a9bcd4) has not been decompiled yet; only its signature is known.
 bool isRuneCurrentItem(s32 rune_type);
 
+/// @return whether the player has an arrow equipped; when @a name is not null, the arrow's name
+/// is written to it.
+/// The body (0x7100aa7bac) has not been decompiled yet; only its signature is known.
+bool getEquippedBowArrowName(sead::BufferedSafeString* name);
+
+/// @return the number of arrows the player has equipped.
+/// The body (0x7100a95214) has not been decompiled yet; only its signature is known.
+s32 getEquippedArrowCount();
+
+/// @return the player's current bow charge ratio.
+/// The body (0x7100a9b94c) has not been decompiled yet; only its signature is known.
+f32 getBowChargeRatio();
+
 }  // namespace uking::ui
