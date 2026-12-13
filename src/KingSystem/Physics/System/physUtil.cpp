@@ -1,4 +1,6 @@
 #include "KingSystem/Physics/System/physUtil.h"
+#include <Havok/Physics2012/Collide/Agent/Collidable/hkpCollidable.h>
+#include <Havok/Physics2012/Collide/Shape/hkpShape.h>
 #include "KingSystem/Physics/physDefines.h"
 
 namespace ksys::phys {
@@ -20,6 +22,14 @@ MotionType motionTypeFromText(const sead::SafeString& text) {
         ++type;
     }
     return MotionType::Unknown;
+}
+
+u32 getCollisionFilterInfoFromCollidable(RigidBodyCollisionMasks* p_masks,
+                                         u32* p_collision_filter_info,
+                                         const hkpCollidable& collidable, const u32* shape_key) {
+    *p_collision_filter_info = collidable.getCollisionFilterInfo();
+    return getMaterialMaskFromCollidable(p_masks, p_collision_filter_info, *collidable.getShape(),
+                                         shape_key);
 }
 
 }  // namespace ksys::phys
