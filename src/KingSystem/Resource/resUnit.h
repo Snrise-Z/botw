@@ -211,11 +211,13 @@ private:
     void initLoad(void* x = nullptr);
     bool prepareLoad();
     void requestPrepareLoad(TaskPostRunResult* result, const TaskPostRunContext& ctx);
+    bool readFilePathAndMakeHeapAndPrepareLoadIfArchive(void* x = nullptr);
 
-    void unloadForSync();
-    void clearCacheForSync(bool x);
+    bool unloadForSync();
+    bool clearCacheForSync(bool x);
 
-    void unload();
+    bool unload();
+    bool clearCacheUnloadDestroyDev();
     void clearCache(void* x);
     void requestClearCache(TaskPostRunResult* result, const TaskPostRunContext& ctx);
 
