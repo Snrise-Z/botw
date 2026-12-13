@@ -2,9 +2,9 @@
 
 #include <prim/seadScopedLock.h>
 
+#include "gsys/gsysIModelRigObj.h"
 #include "gsys/gsysLightRigObj.h"
 #include "gsys/gsysModel.h"
-#include "gsys/gsysModelRigObj.h"
 #include "gsys/gsysSpotLight.h"
 
 namespace gsys {

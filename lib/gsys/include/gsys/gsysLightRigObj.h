@@ -2,7 +2,7 @@
 
 #include <environment/aglEnvObj.h>
 
-#include "gsys/gsysModelRigObj.h"
+#include "gsys/gsysIModelRigObj.h"
 
 namespace gsys {
 

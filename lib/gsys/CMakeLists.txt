@@ -28,8 +28,8 @@ add_library(gsys OBJECT
   include/gsys/gsysModelRenderQueue.h
   include/gsys/gsysModelRenderUnitNodeArray.h
   include/gsys/gsysModelResource.h
+  include/gsys/gsysIModelRigObj.h
   include/gsys/gsysModelRig.h
-  include/gsys/gsysModelRigObj.h
   include/gsys/gsysModelScene.h
   include/gsys/gsysModelSceneConfig.h
   include/gsys/gsysModelShaderProgram.h
