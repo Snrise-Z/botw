@@ -2106,6 +2106,8 @@ target_sources(uking PRIVATE
   actionNPCAnchorWait.h
   actionNPCArmorProcessing.cpp
   actionNPCArmorProcessing.h
+  actionNPCArtistAnchorWait.cpp
+  actionNPCArtistAnchorWait.h
   actionNPCBuyHorse.cpp
   actionNPCBuyHorse.h
   actionNPCBuyItem.cpp
