@@ -5,6 +5,7 @@
 #include "KingSystem/System/UI/ui2dAnimTransform.h"
 #include "KingSystem/Utils/Types.h"
 #include "nn/ui2d/ui2d_AnimResource.h"
+#include "nn/ui2d/ui2d_GroupContainer.h"
 
 namespace eui {
 
