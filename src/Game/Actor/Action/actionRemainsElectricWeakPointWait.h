@@ -1,6 +1,12 @@
 #pragma once
 
+#include <basis/seadTypes.h>
+
+#include "Game/Actor/Action/actionRemainsElectricWeakPointWaitDamageCallback.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Thread/MessageTransceiverTxOnly.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -17,6 +23,19 @@ public:
 
 protected:
     void calc_() override;
+
+    // 0x20
+    RemainsElectricWeakPointWaitDamageCallback mDamageCallback;
+    // 0x48
+    ksys::act::BaseProcLink mProcLink;
+    // 0x58
+    ksys::MessageTransceiverTxOnly mMessageTransceiver;
+    // 0xa8: index of the weak point (FL/FR/BL/BR), or -1 if it was not recognised
+    s32 mIndex = -1;
 };
+KSYS_CHECK_SIZE_NX150(RemainsElectricWeakPointWait, 0xb0);
+
+/// Keeps the weak point life stored in game data in sync with the actor's life.
+void syncElectricRelicWeakPointLifeWithGameData(RemainsElectricWeakPointWait* self);
 
 }  // namespace uking::action

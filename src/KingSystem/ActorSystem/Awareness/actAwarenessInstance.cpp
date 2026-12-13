@@ -81,4 +81,13 @@ bool AwarenessInstance::enable() {
     return true;
 }
 
+bool AwarenessInstance::hasAnySensorEnabled() const {
+    for (s32 i = 0; i < 4; ++i) {
+        auto* sensor = getSensor(i);
+        if (sensor && sensor->isEnabled())
+            return true;
+    }
+    return mEnabled;
+}
+
 }  // namespace ksys::act
