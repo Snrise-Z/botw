@@ -19,11 +19,26 @@ LightProbeMgr::SHIndexBuffer::SHIndexBuffer()
     mIndexBuffer.init(nullptr, "index_buffer", this);
 }
 
-// NON_MATCHING: lib/agl's ParameterBuffer::freeBuffer reads mBufferAllocated directly, while the
-// original frees the buffer through the virtual buffer accessor, changing the instruction sequence.
-LightProbeMgr::SHDataBuffer::~SHDataBuffer() {}
+// NON_MATCHING: the original frees the buffer through the parameter buffer's virtual buffer
+// accessor; going through the base reference reproduces that call, but lib/agl's freeBuffer then
+// re-checks the flag, adding one extra store/branch.
+LightProbeMgr::SHDataBuffer::~SHDataBuffer() {
+    mUsedDataNum = 0;
+
+    agl::utl::ParameterBase& buffer = mDataBuffer;
+    if (buffer.isBinaryInternalBuffer())
+        mDataBuffer.freeBuffer();
+}
 
 // NON_MATCHING: see SHDataBuffer::~SHDataBuffer.
-LightProbeMgr::SHIndexBuffer::~SHIndexBuffer() {}
+LightProbeMgr::SHIndexBuffer::~SHIndexBuffer() {
+    mType = 0;
+    mUsedIndexNum = 0;
+    mMaxIndexNum = 0;
+
+    agl::utl::ParameterBase& buffer = mIndexBuffer;
+    if (buffer.isBinaryInternalBuffer())
+        mIndexBuffer.freeBuffer();
+}
 
 }  // namespace gsys
