@@ -12,6 +12,10 @@ namespace ksys::res {
 /// checkDerivedRuntimeTypeInfo() (0x7101200990) walks that base's type info. As the base is not
 /// identified yet, this model only declares the class's own RTTI; that function is therefore left
 /// undecompiled in data/uking_functions.csv.
+///
+/// The four flags below are only written (by the constructors and by ModelCreator::init, which
+/// clears _9); no decompiled function reads them, so their individual meaning is unknown and they
+/// keep their offset-based names.
 class ResourcePath {
     SEAD_RTTI_BASE(ResourcePath)
 public:

@@ -50,6 +50,7 @@ add_library(gsys OBJECT
   include/gsys/gsysPointLight.h
   include/gsys/gsysSpotLight.h
   include/gsys/gsysSystemTask.h
+  include/gsys/gsysViewer.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
   include/nn/g3d/ResModelData.h
@@ -75,9 +76,12 @@ add_library(gsys OBJECT
   src/gsys/gsysModelResource.cpp
   src/gsys/gsysModelScene.cpp
   src/gsys/gsysModelSceneConfig.cpp
+  src/gsys/gsysORUtil.cpp
   src/gsys/gsysParticleConfig.cpp
   src/gsys/gsysPointLight.cpp
   src/gsys/gsysSpotLight.cpp
+  src/gsys/gsysSystemTask.cpp
+  src/gsys/gsysViewer.cpp
 )
 
 target_compile_options(gsys PRIVATE -fno-exceptions)
