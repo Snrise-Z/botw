@@ -33,7 +33,8 @@ public:
         _5 = 5,
         _6 = 6,
         _7 = 7,
-        _8 = 8,
+        /// "No Execute" (7)
+        NoExecute = 8,
         /// "Compose NG" (9)
         ParseFailed = 9,
         /// "AllocSizeNG" (10)

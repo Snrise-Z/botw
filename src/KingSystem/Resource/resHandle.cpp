@@ -145,7 +145,7 @@ sead::DirectResource* Handle::load(const sead::SafeString& path, const ILoadRequ
             *out_status = mStatus;
     } else {
         if (out_status)
-            *out_status = Status::_8;
+            *out_status = Status::NoExecute;
     }
 
     return getResource();
@@ -177,7 +177,7 @@ bool Handle::requestLoad(const sead::SafeString& path, const ILoadRequest* reque
     }
 
     if (out_status)
-        *out_status = Status::_8;
+        *out_status = Status::NoExecute;
 
     return false;
 }
@@ -220,10 +220,10 @@ bool Handle::parseResource(Context* context) {
     }
 
     if (mStatus == Status::LoadFailed || mStatus == Status::SizeZero ||
-        mStatus == Status::NoMemory || mStatus == Status::_8 || mStatus == Status::ParseFailed ||
-        mStatus == Status::BadAllocSize || mStatus == Status::Edited ||
-        mStatus == Status::BadHeapSize || mStatus == Status::FileDeviceError ||
-        mStatus == Status::Cancelled) {
+        mStatus == Status::NoMemory || mStatus == Status::NoExecute ||
+        mStatus == Status::ParseFailed || mStatus == Status::BadAllocSize ||
+        mStatus == Status::Edited || mStatus == Status::BadHeapSize ||
+        mStatus == Status::FileDeviceError || mStatus == Status::Cancelled) {
         updateResourceMgrFlag_();
         requestUnload();
         mFlags.set(Flag::Parsed);
@@ -296,7 +296,7 @@ void Handle::updateResourceMgrFlag_() {
         break;
     case Status::_5:
     case Status::_6:
-    case Status::_8:
+    case Status::NoExecute:
         if (!returnFalse())
             warn = false;
         break;
@@ -453,10 +453,10 @@ bool Handle::checkLoadStatus() const {
         ok = mUnit->isStatus9_12_15();
 
     ok |= mStatus == Status::LoadFailed || mStatus == Status::SizeZero ||
-          mStatus == Status::NoMemory || mStatus == Status::_8 || mStatus == Status::ParseFailed ||
-          mStatus == Status::BadAllocSize || mStatus == Status::Edited ||
-          mStatus == Status::BadHeapSize || mStatus == Status::FileDeviceError ||
-          mStatus == Status::Cancelled;
+          mStatus == Status::NoMemory || mStatus == Status::NoExecute ||
+          mStatus == Status::ParseFailed || mStatus == Status::BadAllocSize ||
+          mStatus == Status::Edited || mStatus == Status::BadHeapSize ||
+          mStatus == Status::FileDeviceError || mStatus == Status::Cancelled;
 
     return ok;
 }

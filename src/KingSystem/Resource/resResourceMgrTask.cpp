@@ -1013,9 +1013,9 @@ Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::S
         for (s32 i = 0; i < mThreadIds.size(); ++i) {
             if (*mThreadIds[i] == id) {
                 if (mResourceLoadingThread->isPaused() || mMovableMemoryThread->isPaused()) {
-                    handle->setStatusForResourceMgr_(Handle::Status::_8);
+                    handle->setStatusForResourceMgr_(Handle::Status::NoExecute);
                     handle->parseResource(static_cast<Context*>(load_req._68));
-                    return Handle::Status::_8;
+                    return Handle::Status::NoExecute;
                 }
 
                 is_initializer_thread = true;
@@ -1099,7 +1099,7 @@ Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::S
             handle->getStatus() == Handle::Status::_6) {
             stubbedLogFunction();
             handle->requestUnload();
-            handle->setStatusForResourceMgr_(Handle::Status::_8);
+            handle->setStatusForResourceMgr_(Handle::Status::NoExecute);
         } else {
             // The original reads the status once more here even though the result is unused.
             handle->getStatus();
