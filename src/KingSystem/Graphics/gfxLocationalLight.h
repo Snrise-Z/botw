@@ -31,4 +31,10 @@ KSYS_CHECK_SIZE_NX150(LocationalLight, 0x60);
 // other translation units can inline it, as the original does.
 inline LocationalLight::~LocationalLight() = default;
 
+/// Removes a light from the manager's registration list.
+///
+/// The manager and its list are not decompiled yet, so this is declared as a free function that
+/// receives the list directly; the generated code is identical.
+bool unregisterLocationalLight(void* list, void* light);
+
 }  // namespace ksys::gfx
