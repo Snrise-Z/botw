@@ -1,5 +1,6 @@
 #pragma once
 
+#include <basis/seadTypes.h>
 #include <math/seadVectorFwd.h>
 
 namespace ksys::act {
@@ -15,6 +16,9 @@ namespace uking::ai {
 
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();
+
+/// Makes the actor emit a noise of the given level, optionally making it audible to others.
+void emitNoise(f32 noise_level, ksys::act::Actor* actor, bool emit_immediately, bool force);
 
 /// Makes the actor look at the given world-space position.
 void setBoneControlLookAtPos(ksys::act::Actor* actor, const sead::Vector3f& pos);
