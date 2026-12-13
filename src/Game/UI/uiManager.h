@@ -29,12 +29,18 @@ public:
 
     // The singleton disposer buffer is the first member, so fields start at 0x28.
     u8 _28[0x64c24 - 0x28];
-    u32 _64c24;  // 0x64c24
-    u32 _64c28;  // 0x64c28
-    u32 _64c2c;  // 0x64c2c
 
-    /// Bit flags. Only the bits used by already decompiled code are named so far.
-    u16 _64c30;
+    /// Which UI menu mode is active: 0 means none, while already decompiled code treats 1..4 as
+    /// a UI menu being open.
+    u32 mMenuType;  // 0x64c24
+    u32 _64c28;     // 0x64c28
+
+    /// State of the menu open/close transition. 0 is closed, 1 means a menu open was requested.
+    u32 mMenuState;  // 0x64c2c
+
+    /// Bit flags. Only the bits used by already decompiled code are named so far; 0x18 hides the
+    /// main screen gauges.
+    u16 mStateFlags;  // 0x64c30
 
     u8 mMapAppStateFlags;  // 0x64c32
     u8 _64c33;
@@ -47,8 +53,8 @@ public:
     s32 mState;  // 0x64c38
 };
 
-/// 0x7100aa948c: returns the byte of the UI manager's state that gates the HUD gauges.
-bool x_11();
+/// 0x7100aa948c: returns whether the main screen's HUD and gauges should be shown.
+bool isMainScreenHudVisible();
 
 /// 0x7100aa8f10: returns whether the main screen gauges should stay hidden.
 bool isMainScreenGaugeHidden();
