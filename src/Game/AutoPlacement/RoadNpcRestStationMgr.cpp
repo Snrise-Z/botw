@@ -40,13 +40,6 @@ RoadNpcRestStationMgr::RoadNpcRestStationMgr()
 
 RoadNpcRestStationMgr::~RoadNpcRestStationMgr() = default;
 
-namespace {
-// Forces the emission of SafeArray<Npc, 45>::~SafeArray(), which the original destructor calls.
-[[maybe_unused]] void forceSafeArrayInstantiation() {
-    sead::SafeArray<RoadNpcRestStationMgr::Npc, 45> npcs;
-}
-}  // namespace
-
 bool RoadNpcRestStationMgr::initPlacementInfo(sead::Heap* heap) {
     mPlacementInfo.init(heap, 1);
     return true;

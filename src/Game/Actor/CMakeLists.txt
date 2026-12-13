@@ -42,7 +42,6 @@ target_sources(uking PRIVATE
   actMessageSenderEnemyNotice.h
   actMotorcycle.cpp
   actMotorcycle.h
-  actNoticedActorLinks.h
   actNpcShopData.cpp
   actObserverContactLayer.h
   actPriestBossAttackSelector.cpp
@@ -77,6 +76,7 @@ target_sources(uking PRIVATE
   actEnemy.h
   actLastBossMgr.cpp
   actLastBossMgr.h
+  actNoticedActorLinks.h
   actNpcShopData.h
   actPlayerCreateMgr.cpp
   actPlayerCreateMgr.h
