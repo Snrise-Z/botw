@@ -1314,6 +1314,7 @@ target_sources(uking PRIVATE
   aiMessageReceiverBallOperateMaybe.h
   aiMessageReceiverCallCancelMaybe.h
   aiMessageReceiverBroadCast.h
+  aiMessageReceiverDetonateBomb.h
   aiMessageReceiverHorseRideMoveToFail.h
   aiMessageReceiverHorseRideMoveToFinish.h
   aiMessageReceiverHorseRideTurnFail.h
