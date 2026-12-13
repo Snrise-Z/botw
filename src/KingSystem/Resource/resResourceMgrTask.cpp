@@ -3,6 +3,7 @@
 #include <framework/seadHeapPolicies.h>
 #include <framework/seadTaskID.h>
 #include <heap/seadExpHeap.h>
+#include <math/seadMathCalcCommon.h>
 #include <mc/seadCoreInfo.h>
 #include <resource/seadResourceMgr.h>
 #include <resource/seadSZSDecompressor.h>
@@ -1049,6 +1050,70 @@ void ResourceMgrTask::removeOverlayArena(OverlayArena* arena) {
 void ResourceMgrTask::setPack(Handle* pack) {
     mPackHandle = pack;
     res::stubbedLogFunction();
+}
+
+namespace {
+/// Whether the compacted heaps should be rebuilt after a successful compaction step.
+/// Set by the code that requests compaction. Marked volatile because that writer
+/// (ResourceMgrTask::updateCompaction) is not decompiled yet, so the compiler cannot see it and
+/// would otherwise fold the flag to false.
+volatile bool sRebuildHeapsAfterCompaction = false;
+}  // namespace
+
+void ResourceMgrTask::compactionThreadFunc(sead::Thread* thread, sead::MessageQueue::Element msg) {
+    if (msg != 1)
+        return;
+
+    bool success;
+    if (_9c0d3c != 0) {
+        success = mCompactedHeapMain->compact();
+        if (mCompactedHeapMain->mState == 3)
+            _9c0d3c.exchange(0);
+    } else {
+        success = false;
+    }
+
+    if (mCounter.isFlagSet()) {
+        if (_9c0d40 != 0) {
+            success |= mCompactedHeapMip0->compact();
+            if (mCompactedHeapMip0->mState == 3)
+                _9c0d40.exchange(0);
+        }
+    }
+
+    if (sRebuildHeapsAfterCompaction && success) {
+        mCompactedHeapMain->rebuildFreeLists("Main", true);
+        if (mCounter.isFlagSet())
+            mCompactedHeapMip0->rebuildFreeLists("Mip0", true);
+    }
+}
+
+// NON_MATCHING: the compiler folds the trailing 0x750 header size into the factory's size
+// constant and reloads the factory pointer once more; register allocation differs accordingly.
+// The computation order and the result are the same.
+u32 getRequiredBufferSizeForFile(const sead::SafeString& str, const GetRequiredBufferSizeArg& arg) {
+    f32 size_multiplier = 1.0f;
+    u32 size_constant = 0;
+    u32 factory_size = sizeof(Resource);
+
+    if (sead::DynamicCast<EntryFactoryBase>(arg.factory) ||
+        sead::DynamicCast<sead::DirectResourceFactoryBase>(arg.factory)) {
+        auto* factory = static_cast<EntryFactoryBase*>(arg.factory);
+        size_multiplier = factory->getSizeMultiplier();
+        size_constant = factory->getSizeConstant();
+        factory_size = factory->getResourceSize();
+    }
+
+    u32 file_size = arg.file_size_or_alloc_size;
+    if (file_size == 0 && !arg.file_device->tryGetFileSize(&file_size, arg.str))
+        return 0;
+
+    if (arg.out_file_size)
+        *arg.out_file_size = file_size;
+
+    const u32 aligned_size = sead::Mathu::roundUpPow2(file_size, 32);
+    return factory_size + size_constant + arg.load_data_alignment +
+           u32(sead::Mathf::ceil(size_multiplier * f32(aligned_size))) + 0x750;
 }
 
 }  // namespace ksys::res

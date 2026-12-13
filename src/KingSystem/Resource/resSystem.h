@@ -40,6 +40,28 @@ void stubbedBool(bool);
 bool return_0__();
 void nullsub_4709(sead::SafeString& path, bool flag);
 
+/// Clears the ResourceUnit caches. Requests are submitted to the resource manager's task queues.
+void clearAllCaches();
+void clearAllCaches2();
+void clearAllCaches3();
+
+/// Whether resource compaction is currently stopped.
+bool isCompactionStopped();
+void setCompactionStopped(bool stopped);
+
+void texHandleMgrSetSomeFlags(bool flag);
+
+/// Whether the resource manager has run out of memory.
+bool isResourceMgrOom();
+
+bool return1();
+
+/// Does nothing in release builds.
+void writeResourceListToCsv();
+
+/// The pointer that a resource load in flight registered with setResLoadArgAllocSize.
+void* getResLoadArgAllocSize();
+
 // These two helpers are only referenced by ResourceUnit::prepareLoad. They remember/clear a
 // pointer that the resource manager reads while a load is in flight.
 void setResLoadArgAllocSize(void* x);

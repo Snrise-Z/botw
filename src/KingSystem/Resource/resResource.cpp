@@ -2,6 +2,23 @@
 
 namespace ksys::res {
 
+/// While a resource is being loaded, ResourceUnit remembers the pointer that the resource manager
+/// reads to determine the allocation size. It is null when no load is in flight.
+/// Kept at namespace scope (external linkage) so accesses go through the GOT, like the original.
+void* sResLoadArgAllocSize = nullptr;
+
+void* getResLoadArgAllocSize() {
+    return sResLoadArgAllocSize;
+}
+
+void setResLoadArgAllocSize(void* x) {
+    sResLoadArgAllocSize = x;
+}
+
+void clearResLoadArgAllocSize() {
+    sResLoadArgAllocSize = nullptr;
+}
+
 Resource::Resource() = default;
 
 Resource::~Resource() = default;

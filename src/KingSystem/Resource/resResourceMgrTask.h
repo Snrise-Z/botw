@@ -30,6 +30,9 @@ namespace sead {
 class Heap;
 class Resource;
 class SZSDecompressor;
+class FileDevice;
+class ResourceFactory;
+class DirectResourceFactoryBase;
 }  // namespace sead
 
 namespace ksys {
@@ -114,6 +117,12 @@ public:
     TaskThread* makeResourceLoadingThread(sead::Heap* heap, bool use_game_task_thread);
 
     void clearAllCaches(OverlayArena* arena);
+    void requestClearAllCachesAndTexHandleCache();
+    void requestClearAllCaches();
+    void requestClearAllCachesForSync();
+    void texHandleMgrSetSomeFlags(bool flag);
+    bool isOutOfMemory() const;
+    bool return1();
     OverlayArena* getTexHandleMgrArena() const;
 
     void requestDefragAllMemoryMgr();
@@ -239,7 +248,6 @@ public:
         sead::FileDevice* file_device;
     };
     KSYS_CHECK_SIZE_NX150(ResourceSizeInfo, 0x18);
-
     struct GetResourceSizeInfoArg {
         bool flag1;
         bool flag4_try_decomp;
@@ -266,8 +274,11 @@ public:
 
     ResourceUnitDelegatePair& getUnitInitLoadFn() { return mUnitInitLoadFn; }
     auto& getUnitAdjustHeapFn() { return mUnitAdjustHeapFn; }
+    ResourceUnitDelegatePair& getUnitClearCacheFn() { return mUnitClearCacheFn; }
 
     OverlayArena* getArenaForResourceL() { return &mArenaForResourceL; }
+
+    friend bool isCompactionStopped();
 
     void setPack(Handle* pack);
 
@@ -432,6 +443,20 @@ KSYS_CHECK_SIZE_NX150(sead::MethodTreeNode, 0x98);
 KSYS_CHECK_SIZE_NX150(ResourceMgrTask, 0x9c0eb8);
 
 void clearAllCaches();
+
+struct GetRequiredBufferSizeArg {
+    u32* out_file_size;              // 0x00
+    u32 file_size_or_alloc_size;     // 0x08
+    sead::FileDevice* file_device;   // 0x10
+    sead::ResourceFactory* factory;  // 0x18
+    u32 load_data_alignment;         // 0x20
+    sead::SafeString str;            // 0x28
+};
+KSYS_CHECK_SIZE_NX150(GetRequiredBufferSizeArg, 0x38);
+
+/// Computes the buffer size required to load the file described by arg, taking the resource
+/// factory's size multiplier and constant into account. Returns 0 if the file size is unknown.
+u32 getRequiredBufferSizeForFile(const sead::SafeString& str, const GetRequiredBufferSizeArg& arg);
 
 inline void FileDevicePrefix::registerPrefix(const sead::SafeString& prefix, void* userdata,
                                              bool set28) {
