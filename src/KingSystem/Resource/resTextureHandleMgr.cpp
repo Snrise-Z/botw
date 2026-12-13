@@ -301,6 +301,10 @@ void TextureHandleMgr::clearAllCache() {
     mTaskMgr->submitRequest(mgr_req);
 }
 
+bool TextureHandleMgr::isFlag2Set() const {
+    return mFlags2.isOn(Flag2::_2);
+}
+
 ArchiveWork* TextureHandleMgr::getArchiveWork() const {
     return mArchiveWork;
 }

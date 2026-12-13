@@ -106,14 +106,22 @@ class Scene {
 public:
     void releaseAllNodeGroups();
 
+    /// Counter bumped whenever the scene's image resources change.
+    u32 getVersion() const { return mVersion; }
+
 private:
     u8 _0[0xd8];
     sead::Buffer<NodeGroup> mNodeGroups;  // 0xd8
+    u8 _e8[0x1330 - 0xe8];                // 0xe8
+    u32 mVersion;                         // 0x1330
 };
 
 class System {
 public:
     static System* instance();
+    // System::instance() is declared out-of-line here even though the original inlines it;
+    // reading the singleton pointer directly keeps the call sites' code identical.
+    static System* sInstance;
     void allocateApertureMapsCollectorImage(sead::Heap* heap);
     void loadScene();
 
