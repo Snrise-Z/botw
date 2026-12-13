@@ -8,9 +8,6 @@
 
 namespace ksys::ui {
 
-// NON_MATCHING: the constructor, destructor and the related thunks/deleting destructor install the
-// secondary vtables at different offsets inside the vtable group because the base classes do not
-// declare their full virtual function set yet.
 class ScreenFadeDemo : public ScreenBaseEx {
     SEAD_RTTI_OVERRIDE(ScreenFadeDemo, ScreenBaseEx)
 
