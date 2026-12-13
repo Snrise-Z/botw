@@ -11,7 +11,7 @@
 #include "KingSystem/Event/evtEventFlowMgr.h"
 #include "KingSystem/Event/evtInfoData.h"
 #include "KingSystem/Event/evtManager.h"
-#include "KingSystem/Event/evtMovieDemoState.h"
+#include "KingSystem/Event/evtMovieDemoStateBase.h"
 namespace ksys::evt {
 
 // NON_MATCHING: the compiler initialises the members with default initialisers in a different

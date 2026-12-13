@@ -39,26 +39,4 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(EventPlayer, 0x20);
 
-/// Plays a movie as part of an event.
-class EventPlayerMovie : public EventPlayer {
-public:
-    EventPlayerMovie(sead::Heap* heap, ksys::evt::Event* event);
-    ~EventPlayerMovie() override;
-
-private:
-    u8 _20[0x1c8 - 0x20];
-};
-KSYS_CHECK_SIZE_NX150(EventPlayerMovie, 0x1c8);
-
-/// Runs an event flow chart.
-class EventPlayerFlowchart : public EventPlayer {
-public:
-    EventPlayerFlowchart(sead::Heap* heap, ksys::evt::Event* event);
-    ~EventPlayerFlowchart() override;
-
-private:
-    u8 _20[0x3e0 - 0x20];
-};
-KSYS_CHECK_SIZE_NX150(EventPlayerFlowchart, 0x3e0);
-
 }  // namespace uking::event

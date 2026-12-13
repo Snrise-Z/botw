@@ -54,7 +54,7 @@ target_sources(uking PRIVATE
   evtManagerResource.h
   evtMetadata.cpp
   evtMetadata.h
-  evtMovieDemoState.h
+  evtMovieDemoStateBase.h
   evtOrder.h
   evtOrderParam.cpp
   evtOrderParam.h

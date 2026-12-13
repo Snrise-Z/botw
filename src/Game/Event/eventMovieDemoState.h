@@ -2,7 +2,7 @@
 
 #include <basis/seadTypes.h>
 
-#include "KingSystem/Event/evtMovieDemoState.h"
+#include "KingSystem/Event/evtMovieDemoStateBase.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::event {
