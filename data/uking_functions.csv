@@ -76170,9 +76170,9 @@ Address,Quality,Size,Name
 0x0000007100dbb424,U,000004,j__ZdlPv_886
 0x0000007100dbb428,U,000004,j__ZdlPv_887
 0x0000007100dbb42c,U,000004,j__ZdlPv_888
-0x0000007100dbb430,U,000908,ksys::evt::EventMovie::ctor
-0x0000007100dbb7bc,U,000260,ksys::evt::EventMovie::dtor
-0x0000007100dbb8c0,U,000036,ksys::evt::EventMovie::dtorDelete
+0x0000007100dbb430,W,000908,_ZN4ksys3evt10EventMovieC1ERKNS0_5Event7InitArgE
+0x0000007100dbb7bc,O,000260,_ZN4ksys3evt10EventMovieD1Ev
+0x0000007100dbb8c0,O,000036,_ZN4ksys3evt10EventMovieD0Ev
 0x0000007100dbb8e4,U,000456,evt::EventFlowMovie::m13
 0x0000007100dbbaac,U,000568,evt::EventFlowMovie::m4
 0x0000007100dbbce4,U,000060,evt::EventFlowMovie::m14
@@ -76180,8 +76180,8 @@ Address,Quality,Size,Name
 0x0000007100dbc07c,U,001184,evt::EventFlowMovie::handleMovieEvent
 0x0000007100dbc51c,U,000060,evt::EventFlowMovie::m5
 0x0000007100dbc558,U,000108,evt::EventFlowMovie::printStatus
-0x0000007100dbc5c4,U,000204,ksys::evt::EventMovie::checkDerivedRuntimeTypeInfo
-0x0000007100dbc690,U,000092,ksys::evt::EventMovie::getRuntimeTypeInfo
+0x0000007100dbc5c4,O,000204,_ZNK4ksys3evt10EventMovie27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
+0x0000007100dbc690,O,000092,_ZNK4ksys3evt10EventMovie18getRuntimeTypeInfoEv
 0x0000007100dbc6ec,U,000036,evt::EventFlowMovie::getEventFlowType
 0x0000007100dbc710,U,000004,evt::EventFlowMovie::m11_null
 0x0000007100dbc714,U,000004,evt::EventFlowMovie::m15_null
