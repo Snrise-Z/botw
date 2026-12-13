@@ -1,5 +1,6 @@
 #include "KingSystem/Resource/resEntryFactory.h"
 #include "Game/UI/uiPictureResource.h"
+#include "Game/UI/uiPictureTextureResourceMaybe.h"
 
 namespace ksys::res {
 

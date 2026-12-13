@@ -57,6 +57,7 @@ target_sources(uking PRIVATE
   uiPictureLoader.cpp
   uiPictureLoader.h
   uiPictureResource.h
+  uiPictureTextureResourceMaybe.h
   uiRuneAppDisplayInfo.h
   uiScreenAppMap.h
   uiScreenEx.h
