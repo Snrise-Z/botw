@@ -53,19 +53,19 @@ public:
 
     struct InitArg {
         InitArg() = default;
-        InitArg(bool set_flag_1, bool set_flag_2, bool set_flag_4, bool load_req_field_26,
+        InitArg(bool set_flag_1, bool set_flag_2, bool set_flag_4, bool defer_unload,
                 bool load_req_field_28, Handle* handle, Cache* cache, void* _18, sead::Heap* heap,
                 const LoadRequest* load_req, OverlayArena* arena, u32 alloc_size,
                 sead::SafeString path)
             : set_flag_1(set_flag_1), set_flag_2(set_flag_2), set_flag_4(set_flag_4),
-              load_req_field_26(load_req_field_26), load_req_field_28(load_req_field_28),
-              handle(handle), cache(cache), _18(_18), heap(heap), load_req(load_req), arena(arena),
+              defer_unload(defer_unload), load_req_field_28(load_req_field_28), handle(handle),
+              cache(cache), _18(_18), heap(heap), load_req(load_req), arena(arena),
               alloc_size(alloc_size), path(path) {}
 
         bool set_flag_1 = false;
         bool set_flag_2 = false;
         bool set_flag_4 = false;
-        bool load_req_field_26 = false;
+        bool defer_unload = false;
         bool load_req_field_28 = false;
         Handle* handle = nullptr;
         Cache* cache = nullptr;

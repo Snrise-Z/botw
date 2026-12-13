@@ -107,7 +107,7 @@ void Manager::resetAndLoadQuestInfo() {
         mHandle.unloadAndResetUnitFlag20000();
 
         res::LoadRequest req;
-        req._22 = true;
+        req.mIsOnDemandLoad = true;
         req.mRequester = "qst::Manager";
         mHandle.requestLoad(sQuestProductPath, &req, nullptr);
         mFlags |= 2;

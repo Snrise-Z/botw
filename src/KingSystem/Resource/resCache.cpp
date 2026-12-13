@@ -96,7 +96,7 @@ Handle::Status Cache::loadResource(const ControlTaskData& data) {
         if (!new_path.isEmpty())
             path = new_path;
 
-        ResourceUnit::InitArg init_arg(false, false, set_flag_4, data.mResLoadReq._26,
+        ResourceUnit::InitArg init_arg(false, false, set_flag_4, data.mResLoadReq.mDeferUnload,
                                        data.mResLoadReq._28, handle, this, nullptr, nullptr,
                                        &data.mResLoadReq, data.mResLoadReq.mArena,
                                        data.mResLoadReq.mBufferSize, path);

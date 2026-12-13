@@ -41,10 +41,10 @@ u8* LayoutResourceMgr::loadMsgPack(u32* size) {
 
     res::LoadRequest req;
     req.mRequester = "LayoutResourceMgr";
-    req._22 = true;
-    req._21 = true;
+    req.mIsOnDemandLoad = true;
+    req.mIsBootUpResource = true;
     req.mLoadDataAlignment = 0x80;
-    req._26 = false;
+    req.mDeferUnload = false;
     req.mPackHandle = StarterPackMgr::instance()->getBootupLangPack();
 
     sead::FixedSafeString<0x20> path;
@@ -65,9 +65,9 @@ void LayoutResourceMgr::loadLangFont(sead::Heap* heap) {
 
     res::LoadRequest req;
     req.mRequester = "LayoutResourceMgr";
-    req._22 = true;
+    req.mIsOnDemandLoad = true;
     req.mLoadDataAlignment = 0x1000;
-    req._26 = false;
+    req.mDeferUnload = false;
 
     sead::FixedSafeString<0x20> path;
     path.format("Font/Font_%s.bfarc", sead::EnvUtil::getRegion().text());
@@ -95,7 +95,7 @@ void LayoutResourceMgr::loadExtraLangFonts(sead::Heap* heap) {
 
     res::LoadRequest req;
     req.mRequester = "ui::LayoutResourceMgr";
-    req._26 = false;
+    req.mDeferUnload = false;
 
     res::Handle::Status status = res::Handle::Status::NoFile;
     for (int i = 0; i < cExtraLangFontCount; ++i) {
@@ -147,7 +147,7 @@ bool LayoutResourceMgr::checkExtraLangFontsReady() const {
 void LayoutResourceMgr::loadVersion() {
     res::LoadRequest req;
     req.mRequester = "LayoutResourceMgr";
-    req._26 = false;
+    req.mDeferUnload = false;
 
     mVersionHandle->requestLoad("System/Version.txt", &req, nullptr);
 }
@@ -177,8 +177,8 @@ void LayoutResourceMgr::loadTitleLayout(sead::Heap* heap) {
     res::LoadRequest req;
     req.mRequester = "ui::LayoutResourceMgr";
     req.mLoadDataAlignment = 0x1000;
-    req._22 = false;
-    req._26 = false;
+    req.mIsOnDemandLoad = false;
+    req.mDeferUnload = false;
     req.mLaneId = 2;
 
     res::Handle::Status status = res::Handle::Status::NoFile;
@@ -205,8 +205,8 @@ bool LayoutResourceMgr::loadHorseLayout(sead::Heap* heap) {
     res::LoadRequest req;
     req.mRequester = "ui::LayoutResourceMgr";
     req.mLoadDataAlignment = 0x1000;
-    req._22 = false;
-    req._26 = true;
+    req.mIsOnDemandLoad = false;
+    req.mDeferUnload = true;
     req.mLaneId = 2;
 
     res::Handle::Status status = res::Handle::Status::NoFile;
@@ -261,8 +261,8 @@ bool LayoutResourceMgr::loadArcResource(Archive& archive, const char* name) {
     return true;
 }
 
-void LayoutResourceMgr::unloadA8() {
-    _a8.deallocate();
+void LayoutResourceMgr::unloadBootUpLayout() {
+    mBootUpLayout.deallocate();
 }
 
 }  // namespace ksys::ui
