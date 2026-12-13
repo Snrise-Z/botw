@@ -21,6 +21,22 @@ SEAD_ENUM(NavMeshCharacterType, Player, Horse, Enemy, Guardian, NPC, NPCGoron, N
 
 bool navMeshCharacterTypeFromText(NavMeshCharacterType& value, const sead::SafeString& text);
 
+/// The asynchronous result of a nav mesh query. The query itself is still undecompiled, so only
+/// the interface used by callers is modelled.
+class NavMeshQueryResult {
+public:
+    /// Returns whether the query completed and produced a result.
+    bool isValid() const;
+    ~NavMeshQueryResult();
+
+private:
+    void* _0{};   // 0x0
+    s32 _8;       // 0x8
+    u8 _c[0x4];   // 0xc
+    void* _10{};  // 0x10
+};
+KSYS_CHECK_SIZE_NX150(NavMeshQueryResult, 0x18);
+
 /// Partial definition. Only the members used by decompiled code so far are modelled; the class
 /// itself and its remaining fields are still undecompiled.
 class NavMeshCharacter {
@@ -28,6 +44,11 @@ public:
     // The second parameter's type is inferred; the (still undecompiled) constructor ignores it.
     NavMeshCharacter(const sead::SafeString& name, hkaiWorld* world);
     void init(const NavMeshCharacterParam& param, sead::Heap* heap, HavokAI* havokAI);
+
+    /// Asynchronously queries the nav mesh for the position closest to @a pos within @a radius,
+    /// writing it to @a out when the query succeeds.
+    NavMeshQueryResult queryNearestPosition(sead::Vector3f* out, const sead::Vector3f& pos,
+                                            f32 radius);
 
     sead::Vector3f& getPosition() { return mPosition; }
 
