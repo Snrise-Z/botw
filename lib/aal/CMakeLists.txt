@@ -34,11 +34,15 @@ add_library(aal OBJECT
   include/aal/SimpleTimedFader.h
   include/aal/SoundSource.h
   include/aal/SpatialCalculator.h
+  include/aal/SpatialCalcResult.h
+  include/aal/SpatialPlayingParam.h
   include/aal/StreamingViewer.h
+  include/aal/SystemAccessor.h
   include/aal/TimedFader.h
   src/AudioMetaReader.cpp
   src/ConeFactory.cpp
   src/ListenerMgr.cpp
+  src/SpatialPlayingParam.cpp
   src/dummy.cpp
 )
 
