@@ -183,44 +183,52 @@ void Arbiter::calc() {
     mCalcCount++;
 }
 
-// NON_MATCHING: the compiler duplicates the shared allocation block for the two search ranges and
-// allocates registers differently. The instructions and results are otherwise identical.
 SoundSource* Arbiter::allocSoundSource() {
     mSoundSourcePoolCriticalSection.lock();
 
     const s32 num = mSoundSourceArray.size();
     const s32 start = mSoundSourceSearchHint;
 
-    for (s32 i = start; i < num; i++) {
-        if (mSoundSourceArray.unsafeAt(i)->mSoundSourceId == 0) {
-            mSoundSourceSearchHint = start + 1;
-
-            SoundSource* source = mSoundSourceArray.at(i);
-            source->mSoundSourceId = mSoundSourceIdCounter;
-            mSoundSourceIdCounter = (mSoundSourceIdCounter == -1) ? 1 : mSoundSourceIdCounter + 1;
-            mActiveSoundSourceList.pushBack(source);
-
-            mSoundSourcePoolCriticalSection.unlock();
-            return source;
-        }
+    s32 index = start;
+    for (; index < num; index++) {
+        if (mSoundSourceArray.unsafeAt(index)->mSoundSourceId == 0)
+            break;
     }
 
-    for (s32 i = 0; i < start; i++) {
-        if (mSoundSourceArray.unsafeAt(i)->mSoundSourceId == 0) {
-            mSoundSourceSearchHint = (start >= num) ? 0 : start + 1;
-
-            SoundSource* source = mSoundSourceArray.at(i);
-            source->mSoundSourceId = mSoundSourceIdCounter;
-            mSoundSourceIdCounter = (mSoundSourceIdCounter == -1) ? 1 : mSoundSourceIdCounter + 1;
-            mActiveSoundSourceList.pushBack(source);
-
+    if (index >= num) {
+        if (start < 1) {
             mSoundSourcePoolCriticalSection.unlock();
-            return source;
+            return nullptr;
         }
+
+        index = 0;
+        for (; index < start; index++) {
+            if (mSoundSourceArray.unsafeAt(index)->mSoundSourceId == 0)
+                break;
+        }
+
+        if (index >= start) {
+            mSoundSourcePoolCriticalSection.unlock();
+            return nullptr;
+        }
+
+        mSoundSourceSearchHint = (start >= num) ? 0 : start + 1;
+    } else {
+        mSoundSourceSearchHint = start + 1;
     }
+
+    SoundSource* source = mSoundSourceArray.at(index);
+    if (source == nullptr) {
+        mSoundSourcePoolCriticalSection.unlock();
+        return nullptr;
+    }
+
+    source->mSoundSourceId = mSoundSourceIdCounter;
+    mSoundSourceIdCounter = (mSoundSourceIdCounter == -1) ? 1 : mSoundSourceIdCounter + 1;
+    mActiveSoundSourceList.pushBack(source);
 
     mSoundSourcePoolCriticalSection.unlock();
-    return nullptr;
+    return source;
 }
 
 void Arbiter::freeSoundSource(SoundSource* source) {
