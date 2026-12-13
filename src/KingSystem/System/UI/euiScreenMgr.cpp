@@ -1,5 +1,6 @@
 #include "KingSystem/System/UI/euiScreenMgr.h"
 
+#include <gfx/nin/seadGraphicsNvn.h>
 #include <gfx/seadGraphics.h>
 #include <heap/seadFrameHeap.h>
 #include <heap/seadHeap.h>
@@ -12,7 +13,6 @@
 #include "KingSystem/System/UI/euiFontMgr.h"
 #include "KingSystem/System/UI/euiMessageMgr.h"
 #include "KingSystem/System/UI/euiNwAllocator.h"
-#include "KingSystem/System/UI/seadGraphicsAccessor.h"
 
 namespace eui {
 
@@ -34,7 +34,7 @@ ScreenMgr::~ScreenMgr() {
 
         mGraphicsResource.UnregisterCommonSamplerSlot(UnregisterSlotForSampler, nullptr);
         mGraphicsResource.Finalize(
-            static_cast<sead::GraphicsAccessor*>(sead::Graphics::instance())->getDevice());
+            static_cast<sead::GraphicsNvn*>(sead::Graphics::instance())->getDevice());
 
         NwAllocator::finalize();
     }
@@ -81,7 +81,7 @@ void ScreenMgr::init(InitConfig& config) {
     sead::Graphics* graphics = sead::Graphics::instance();
     graphics->lockDrawContext();
 
-    mGraphicsResource.Setup(static_cast<sead::GraphicsAccessor*>(graphics)->getDevice(),
+    mGraphicsResource.Setup(static_cast<sead::GraphicsNvn*>(graphics)->getDevice(),
                             config.graphics_resource_arg);
     mGraphicsResource.RegisterCommonSamplerSlot(RegisterSlotForSampler, nullptr);
 
