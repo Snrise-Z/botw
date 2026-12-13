@@ -7,6 +7,10 @@
 
 namespace ksys {
 
+namespace act {
+class PlayerLink;
+}
+
 class KingEditorComponent {
 public:
     virtual const char* getName() const = 0;
@@ -31,20 +35,22 @@ public:
     void registerComponent(KingEditorComponent* component);
     void log(const char* system, const char* message, void* = {}, int = {});
 
-    u32 get88() const { return _88; }
+    /// 0 while the editor is inactive; non-zero once debug features such as syncing game data
+    /// (gdt::Manager::syncStart) and actor creation failure logging are enabled.
+    u32 getState() const { return mState; }
 
 private:
-    sead::OffsetList<KingEditorComponent> mComponents;
-    sead::ListNode mListNode;
-    sead::CriticalSection mCS;
-    u32 _88 = 0;
-    u32 _8c = 0;
-    void* _90 = nullptr;
-    u32 _98 = 0;
-    void* _a0 = nullptr;
-    void* _a8 = nullptr;
-    void* mPlayerLink = nullptr;
-    bool _b8 = false;
+    sead::OffsetList<KingEditorComponent> mComponents;  // 0x20
+    sead::ListNode mListNode;                           // 0x38
+    sead::CriticalSection mCS;                          // 0x48
+    u32 mState = 0;                                     // 0x88
+    u32 _8c = 0;                                        // 0x8c
+    void* _90 = nullptr;                                // 0x90
+    u32 _98 = 0;                                        // 0x98
+    void* _a0 = nullptr;                                // 0xa0
+    void* _a8 = nullptr;                                // 0xa8
+    act::PlayerLink* mPlayerLink = nullptr;             // 0xb0
+    bool _b8 = false;                                   // 0xb8
 };
 KSYS_CHECK_SIZE_NX150(KingEditor, 0xc0);
 

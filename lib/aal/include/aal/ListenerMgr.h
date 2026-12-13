@@ -33,6 +33,8 @@ public:
     Listener* getListener(int index);
     const Listener* getListener(int index) const;
 
+    s32 getListenerNumMax() const { return mMaxNum; }
+
     ListenerPoser* findListenerPoser(const sead::SafeStringBase<char>& name);
     void addListenerPoser(ListenerPoser* poser);
     void removeListenerPoser(ListenerPoser* poser);

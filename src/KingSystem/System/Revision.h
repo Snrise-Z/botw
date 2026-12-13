@@ -20,16 +20,17 @@ public:
     const sead::SafeString* getBuilderName() const { return mBuilderName; }
     const sead::SafeString* getStageSelectName() const { return mStageSelectName; }
     int get48() const { return _48; }
-    int get4C() const { return _4c; }
+    /// Returned as an int because it is passed to sead::RegionLanguageID::text_.
+    int getRegionLanguageID() const { return mRegionLanguageID; }
 
 private:
-    void* _28{};
-    int mResourceVer = -1;
-    int mProgramVer = -1;
-    const sead::SafeString* mBuilderName{};
-    const sead::SafeString* mStageSelectName{};
-    int _48 = -1;
-    int _4c = 0;
+    void* _28{};                                 // 0x28
+    int mResourceVer = -1;                       // 0x30
+    int mProgramVer = -1;                        // 0x34
+    const sead::SafeString* mBuilderName{};      // 0x38
+    const sead::SafeString* mStageSelectName{};  // 0x40
+    int _48 = -1;                                // 0x48
+    int mRegionLanguageID = 0;                   // 0x4c
 };
 KSYS_CHECK_SIZE_NX150(Revision, 0x50);
 
