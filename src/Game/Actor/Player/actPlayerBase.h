@@ -135,7 +135,7 @@ public:
     virtual void isDiveMoveActive();                     // 0x5f0
     virtual void isWaterFallActive();                    // 0x5f8
     virtual void m192();                                 // 0x600
-    virtual void isShieldRide_();                        // 0x608
+    virtual bool isShieldRide_();                        // 0x608
     virtual void isParagliderOut();                      // 0x610
     virtual void isParagliderLanding();                  // 0x618
     virtual void isKokkoGlideActive();                   // 0x620
@@ -276,7 +276,9 @@ public:
 
     u32 mPlayerFlags;  // 0xc44
 
-    u8 _c48[0x10];  // 0xc48
+    // Bit 0x01000000 is cleared while the player is climbing a waterfall.
+    u32 mPlayerFlags2;  // 0xc48
+    u8 _c4c[0x0c];      // 0xc4c
 
     // Guards mFlags while equipment actors are being (re)created.
     sead::CriticalSection mEquipChangeLock;  // 0xc58
@@ -294,7 +296,12 @@ public:
     // Name of the actor that last dealt damage to the player.
     sead::SafeString mLastDamageAttackerName;  // 0xda0
 
-    u8 _db0[0x108];  // 0xdb0
+    u8 _db0[0xe58 - 0xdb0];  // 0xdb0
+
+    /// Target height the player climbs to while swimming up a waterfall.
+    f32 mWaterFallTargetY;  // 0xe58
+
+    u8 _e5c[0xeb8 - 0xe5c];  // 0xe5c
 
     // Guards the pending equipment change requests below.
     sead::CriticalSection mPendingEquipChangeLock;  // 0xeb8
@@ -314,7 +321,12 @@ public:
     u64 mPendingWeaponChangeValueShield __attribute__((packed));  // 0x112c
     u64 mPendingWeaponChangeValueBow __attribute__((packed));     // 0x1134
 
-    u8 _113c[0x17d0 - 0x113c];  // 0x113c
+    u8 _113c[0x1770 - 0x113c];  // 0x113c
+
+    /// Position the player last used for a waterfall climb.
+    sead::Vector3f mWaterFallBasePos;  // 0x1770
+
+    u8 _177c[0x17d0 - 0x177c];  // 0x177c
 
     /// The controller the player is currently using.
     sead::Controller* mController;  // 0x17d0

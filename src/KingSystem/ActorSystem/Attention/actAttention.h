@@ -9,6 +9,8 @@ class Controller;
 
 namespace ksys::act {
 
+class ActorLinkConstDataAccess;
+
 enum class AttType {
     Action = 0,
     Lock = 1,
@@ -89,6 +91,9 @@ private:
 public:
     void setSomeFn(bool (*fn)(void*));
     void setController(sead::Controller* controller);
+
+    /// Acquires the actor the attention system currently points at.
+    bool getAttentionTargetActor(ActorLinkConstDataAccess* accessor);
 
     SEAD_SINGLETON_DISPOSER(Attention)
 };

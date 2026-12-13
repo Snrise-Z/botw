@@ -4,6 +4,7 @@ target_sources(uking PRIVATE
     actDamageInfoMgr.h
     actDamageManagerBase.cpp
     actDamageManagerBase.h
+    actDamageStatus.h
     actDamageMgr.cpp
     actDamageReactionTable.cpp
     actDamageReactionTable.h

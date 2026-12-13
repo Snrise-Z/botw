@@ -1,6 +1,8 @@
 #pragma once
 
+#include "Game/Actor/Damage/actDamageStatus.h"
 #include "Game/Actor/Player/actPlayerBase.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::act {
 
@@ -8,6 +10,28 @@ namespace uking::act {
 class Player : public PlayerBase {
 public:
     void initResidentActors();
+
+    /// Puts away the equipment the player is currently holding.
+    void putAwayCurrentEquipment(bool x, bool y);
+
+    u8 _1870[0x207f - 0x1870];  // 0x1870
+
+    /// Set while the player is swimming up a waterfall.
+    bool mWaterFallActive;  // 0x207f
+
+    u8 _2080[0x20bc - 0x2080];  // 0x2080
+
+    /// Speed the player climbs a waterfall at.
+    ksys::VFRValue mWaterFallClimbSpeed;  // 0x20bc
+
+    u8 _20c8[0x20f0 - 0x20c8];  // 0x20c8
+
+    /// Distance to the end of the waterfall at which the climb ends.
+    f32 mWaterFallEndDistance;  // 0x20f0
+
+    u8 _20f4[0x2550 - 0x20f4];  // 0x20f4
+
+    PlayerDamageStatus mDamageStatus;  // 0x2550
 };
 
 }  // namespace uking::act
