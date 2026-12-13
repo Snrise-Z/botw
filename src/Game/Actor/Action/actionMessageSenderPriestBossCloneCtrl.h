@@ -30,10 +30,10 @@ private:
     /// The data that is attached to outgoing messages. The receiver copies it into its own
     /// state while holding the lock.
     struct Payload {
-        /* 0x00 */ u32 _0 = 0;
-        /* 0x08 */ ksys::act::BaseProcLink link;
-        /* 0x18 */ u8 _18 = 0;
-        /* 0x1c */ act::SpinLock lock;
+        /* 0x00 */ u32 mCommand = 0;
+        /* 0x08 */ ksys::act::BaseProcLink mLink;
+        /* 0x18 */ u8 mIsDone = 0;
+        /* 0x1c */ act::SpinLock mLock;
     };
 
     // 0x18

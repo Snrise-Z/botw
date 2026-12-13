@@ -28,6 +28,7 @@ class Rideable;
 
 namespace uking {
 class AutoPlacementMgr;
+class MagneComponent;
 }  // namespace uking
 
 namespace gsys {
@@ -166,6 +167,8 @@ public:
         Normal = 1,
         _2 = 2,
         _3 = 3,
+        /// Fades the actor out before deleting it.
+        FadeOut = 4,
     };
 
     explicit Actor(const CreateArg& arg);
@@ -379,7 +382,7 @@ public:
     virtual void getAtk();
     virtual void m126();
     virtual IDamageManager* getDamageMgr();
-    virtual void m128();
+    virtual uking::MagneComponent* getMagneComponent();
     virtual void m129();
     virtual uking::act::FootRotationRideInfo* getRideInfo();
     virtual uking::act::Rideable* getRideable();
