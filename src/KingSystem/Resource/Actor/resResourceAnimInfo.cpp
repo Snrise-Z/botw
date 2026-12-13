@@ -26,9 +26,9 @@ void AnimInfo::SwordBlurInfo::finalize() {
             h->free(entry.frames);
             entry.frames = nullptr;
         }
-        if (entry._18) {
-            h->free(entry._18);
-            entry._18 = nullptr;
+        if (entry.matrices) {
+            h->free(entry.matrices);
+            entry.matrices = nullptr;
         }
     }
 

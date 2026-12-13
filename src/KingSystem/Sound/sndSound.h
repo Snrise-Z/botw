@@ -54,6 +54,7 @@ enum class AudioChannelType {
 struct SoundMgr {
     SEAD_SINGLETON_DISPOSER(SoundMgr)
 
+    SoundMgr() = default;
     virtual ~SoundMgr();
 
 public:
@@ -61,6 +62,9 @@ public:
 
     /// Returns the sound effects manager, stored at offset 0x50.
     FxMgr* getFxMgr() const { return mFxMgr; }
+
+    /// Returns the sound resource manager, stored at offset 0x60.
+    ResourceManager* getResourceManager() const { return mResourceManager; }
 
     // 0x28
     u8 _28[0x8];

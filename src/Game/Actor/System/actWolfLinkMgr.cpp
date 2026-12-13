@@ -29,9 +29,9 @@ ksys::MesTransceiverId sDefaultMesTransceiverId;
 
 WolfLinkMgr::WolfLinkMgr() : mReinitSlot(this, &WolfLinkMgr::init_) {}
 
-// NON_MATCHING: register allocation differs and the reinit-callback removal is guarded on the
-// game data manager instead of the slot's connected state; addReinitCallback never connects the
-// slot in release builds, so both are equivalent. The teardown order and final state match.
+// NON_MATCHING: the address of the default transceiver id is formed differently: the original
+// keeps the symbol's page address and reads the fields through displacements, clang adds the whole
+// offset to the address. The same fields are copied and the rest of the teardown matches.
 WolfLinkMgr::~WolfLinkMgr() {
     mProcLink.reset();
     mMesTransceiverId = sDefaultMesTransceiverId;
@@ -41,8 +41,8 @@ WolfLinkMgr::~WolfLinkMgr() {
 
     mProc = nullptr;
 
-    if (auto* mgr = ksys::gdt::Manager::instance())
-        mgr->removeReinitCallback(mReinitSlot);
+    if (mReinitSlot.isConnected())
+        ksys::gdt::Manager::instance()->removeReinitCallback(mReinitSlot);
 }
 
 // NON_MATCHING: clang emits a normal call to addReinitCallback followed by a return.
