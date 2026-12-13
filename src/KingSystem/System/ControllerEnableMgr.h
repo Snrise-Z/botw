@@ -5,6 +5,10 @@
 
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class Heap;
+}
+
 namespace uking {
 
 // TODO: incomplete.
@@ -15,6 +19,7 @@ class ControllerEnableMgr : public sead::hostio::Node {
 public:
     virtual ~ControllerEnableMgr();
 
+    void init(sead::Heap* heap);
     bool isEnabled(s32 index);
 
     /// Enables or disables the controller at @a index.

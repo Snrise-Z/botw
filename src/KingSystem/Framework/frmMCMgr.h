@@ -48,13 +48,19 @@ private:
     DelegateJob mMessageDispatcherJob;                 // 0xba0
     sead::Delegate<MCMgr> mMessageDispatcherDelegate;  // 0xbb8
 
+public:
     u32 mFlags;  // 0xbd8
+
+private:
     u8 _bdc[0xbe0 - 0xbdc];
 
     sead::SafeArray<ActorPhysicsJob, 64> mJobs;  // 0xbe0
     s32 mNumJobs;                                // 0x1be0
     u32 _1be4;                                   // 0x1be4
     u8 _1be8[0x1c50 - 0x1be8];
+
+public:
+    u32 getUnk1be4() const { return _1be4; }
 };
 KSYS_CHECK_SIZE_NX150(MCMgr, 0x1c50);
 

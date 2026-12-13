@@ -4,6 +4,9 @@ target_sources(uking PRIVATE
   frmErrorViewerTask.cpp
   frmErrorViewerTask.h
   frmErrorViewerTaskEntry.cpp
+  frmLayerFactory.h
+  frmRootTask.cpp
+  frmRootTask.h
   frmSoundCalcThread.cpp
   frmSoundCalcThread.h
   frmSystem.cpp

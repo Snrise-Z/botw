@@ -11,6 +11,7 @@ add_subdirectory(Sound)
 add_subdirectory(UI)
 
 target_sources(uking PRIVATE
+  EventMgr.h
   EventMgrMiniGame.h
   gameItemUtils.cpp
   gameItemUtils.h
@@ -30,6 +31,8 @@ target_sources(uking PRIVATE
   EnemyHideMgr.h
   GameConfig.cpp
   GameConfig.h
+  MagneMgr.cpp
+  MagneMgr.h
   NXArgs.cpp
   NXArgs.h
   PosTrackerUploader.cpp
@@ -46,6 +49,8 @@ target_sources(uking PRIVATE
   OnUiActorMgr.h
   PlayerResetPosMgr.cpp
   PlayerResetPosMgr.h
+  Screen.cpp
+  Screen.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h
 )

@@ -20,6 +20,7 @@ namespace ksys::map {
 class Object;
 class PlacementTree;
 class PlacementActors;
+class PlacementMapMgr;
 
 class PlacementMgr {
     SEAD_SINGLETON_DISPOSER(PlacementMgr)
@@ -45,6 +46,10 @@ public:
     void initClusteredRenderer();
     void auto0();
     bool auto1();
+    void auto4(Object* obj, bool x);
+    void disableObjStaticCompound(Object* obj);
+    void disableObjStaticCompound_0(Object* obj);
+    f32 getDispDistanceComplex(Object* obj);
     void x_0(sead::Vector3f* pos, act::InstParamPack* pack);
     void printDebugInfo();
     void loadModel(Object* obj);
@@ -63,6 +68,7 @@ public:
         _2 = 0x2,
         _20 = 0x20,
         _1000 = 0x1000,
+        _10000 = 0x10000,
         _20000 = 0x20000,
         _40000 = 0x40000,
         _80000 = 0x80000,
@@ -113,9 +119,10 @@ public:
 
     void* mVillagerManager;
 
-    u32 mNumStaticObjs;
-    u32 mActorDataMapSize;
-    u8 TEMP2[0x70];
+    PlacementMapMgr* mPlacementMapMgr;  // 0x200
+    u8 _208[0x24];                      // 0x208
+    s32 mNumStaticObjs;                 // 0x22c
+    u8 _230[0x48];                      // 0x230
 
     u32 _278;
     sead::Vector3f _27c;

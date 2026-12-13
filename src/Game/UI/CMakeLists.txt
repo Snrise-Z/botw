@@ -11,6 +11,10 @@ target_sources(uking PRIVATE
   uiMapMarker.h
   uiMapMarkerData.h
   uiMapMarkerDungeon.h
+  uiMapMarkerHeroDungeon.cpp
+  uiMapMarkerHeroDungeon.h
+  uiMapMarkerPointGuide.cpp
+  uiMapMarkerPointGuide.h
   uiMapMarkerStartPoint.cpp
   uiMapMarkerStartPoint.h
   uiMapMarkerWithLocation.h
@@ -25,6 +29,7 @@ target_sources(uking PRIVATE
   uiPickUpWinIconResource.h
   uiPickUpWinMaterial.h
   uiScreenEx.h
+  uiScreenFactory.h
   uiScreenPickUp.cpp
   uiScreenPickUp.h
   uiSlideObject.cpp
