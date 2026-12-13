@@ -9,7 +9,6 @@ class NamedObj {
 public:
     NamedObj() : mObjName("") {}
     virtual ~NamedObj() = default;
-
     virtual void setObjName(const sead::SafeStringBase<char>& name);
 
     const sead::SafeStringBase<char>& getObjName() const { return mObjName; }

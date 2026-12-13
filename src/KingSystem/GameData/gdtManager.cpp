@@ -275,7 +275,7 @@ void Manager::calc() {
         mFlagBuffer->copyChangedFlags(*mFlagBuffer1, false, false, false);
 
     if (!mBitFlags.isAnyOn({BitFlag::_1, BitFlag::_40000, BitFlag::_100000})) {
-        mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::_4);
+        mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::SaveBufferHasCopyRecords);
         auto* save_mgr = SaveMgr::instance();
         if (save_mgr && save_mgr->someCheck())
             save_mgr->x_7();
@@ -291,7 +291,7 @@ void Manager::calc() {
 
     mBitFlags.reset(BitFlag::_2);
     mBitFlags.set(BitFlag::_100000);
-    mFlagBuffer->mBitFlags.set(TriggerParam::BitFlag::_4);
+    mFlagBuffer->mBitFlags.set(TriggerParam::BitFlag::SaveBufferHasCopyRecords);
     mBitFlags.reset(BitFlag::_800);
     mBitFlags.reset(BitFlag::RequestResetAllFlagsToInitial);
 }
@@ -350,25 +350,25 @@ void Manager::calc1() {
     const int state = mDelegate1->invoke();
     if (state == 2) {
         if (mSyncFlags.isOff(SyncFlag::_4)) {
-            mFlagBuffer->mBitFlags.set(TriggerParam::BitFlag::_2);
+            mFlagBuffer->mBitFlags.set(TriggerParam::BitFlag::MergeCopyRecordsState2);
             mSyncFlags.set(SyncFlag::_4);
         }
     } else if (state == 1) {
         if (mSyncFlags.isOff(SyncFlag::_2)) {
-            mFlagBuffer->mBitFlags.set(TriggerParam::BitFlag::_1);
+            mFlagBuffer->mBitFlags.set(TriggerParam::BitFlag::MergeCopyRecordsState1);
             mSyncFlags.set(SyncFlag::_2);
         }
         if (mSyncFlags.isOn(SyncFlag::_4)) {
-            mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::_2);
+            mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::MergeCopyRecordsState2);
             mSyncFlags.reset(SyncFlag::_4);
         }
     } else {
         if (mSyncFlags.isOn(SyncFlag::_4)) {
-            mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::_2);
+            mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::MergeCopyRecordsState2);
             mSyncFlags.reset(SyncFlag::_4);
         }
         if (mSyncFlags.isOn(SyncFlag::_2)) {
-            mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::_1);
+            mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::MergeCopyRecordsState1);
             mSyncFlags.reset(SyncFlag::_2);
         }
     }
