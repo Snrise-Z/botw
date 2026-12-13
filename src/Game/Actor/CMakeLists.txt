@@ -56,6 +56,7 @@ target_sources(uking PRIVATE
   actPlayerCreateUtils.h
   actPlayerTrashCreateMgr.cpp
   actPlayerTrashCreateMgr.h
+  actSharpWeaponAddParam.h
   actWeapon.cpp
   actWeapon.h
 )

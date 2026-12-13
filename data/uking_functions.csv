@@ -53315,7 +53315,7 @@ Address,Quality,Size,Name
 0x00000071008a72a4,U,001204,uking::event::Action::handleDemoActionName
 0x00000071008a7758,U,000044,uking::event::Action::onClipEnter
 0x00000071008a7784,U,000004,uking::event::Action::onClipLeave
-0x00000071008a7788,U,004204,uking::event::Action::setupParams
+0x00000071008a7788,M,004204,_ZN5uking5event6Action11setupParamsERN4ksys3evt13ActionContextERKN4evfl13ParamAccessorE
 0x00000071008a87f4,U,000204,uking::event::Action::checkDerivedRuntimeTypeInfo
 0x00000071008a88c0,U,000092,uking::event::Action::getRuntimeTypeInfo
 0x00000071008a891c,U,000140,_ZNK4sead15RuntimeTypeInfo6DeriveIN4ksys3evt10ActionBaseEE9isDerivedEPKNS0_9InterfaceE
