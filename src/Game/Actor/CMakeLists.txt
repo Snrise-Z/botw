@@ -59,6 +59,7 @@ target_sources(uking PRIVATE
   aiBehaviorFactories.cpp
   IceMakerMgr.cpp
   IceMakerMgr.h
+  MagneComponent.h
   aiActionFactories.cpp
   aiActionFactories.h
   aiAiFactories.cpp
