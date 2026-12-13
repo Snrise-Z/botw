@@ -168,9 +168,9 @@ void CreateActorWithTarget::updateCreateActor() {
     }
 }
 
-// NON_MATCHING: the compiler drops the redundant multiplications by zero that the original
-// performs while converting the rotation quaternion to a matrix, and loads the degenerate case's
-// sine constant from .rodata instead of materialising it; the resulting matrix is identical.
+// NON_MATCHING: identical matrix and calls; only register allocation and instruction scheduling in
+// the quaternion-to-matrix product differ (the degenerate case's sine constant is loaded from
+// .rodata rather than materialised as an immediate).
 void CreateActorWithTarget::addTargetPosCreateParams(ksys::act::InstParamPack* params,
                                                      const sead::Vector3f& pos) {
     if (!params)
@@ -187,16 +187,18 @@ void CreateActorWithTarget::addTargetPosCreateParams(ksys::act::InstParamPack* p
         params->getBuffer().addPosition(pos);
         return;
     }
-    dir.normalize();
+    dir.multScalar(1.0f / dist);
 
     sead::Quatf q;
-    sead::Matrix34f mtx;
+    sead::Matrix33f rot;
     if (q.makeVectorRotation(sead::Vector3f::ez, dir))
-        mtx.fromQuat(q);
+        rot.fromQuat(q);
     else
-        mtx.makeR(sead::Vector3f(0.0f, sead::Mathf::pi(), 0.0f));
+        rot.makeR(sead::Vector3f(0.0f, sead::Mathf::pi(), 0.0f));
 
-    mtx.setTranslation(pos);
+    sead::Matrix34f mtx;
+    mtx.makeT(pos);
+    mtx.setMul(mtx, rot);
     params->getBuffer().addMatrix(mtx);
 }
 
