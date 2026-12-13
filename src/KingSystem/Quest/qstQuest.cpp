@@ -5,6 +5,7 @@
 #include "KingSystem/Quest/qstActorData.h"
 #include "KingSystem/Quest/qstManager.h"
 #include "KingSystem/Quest/qstStep.h"
+#include "KingSystem/System/UI/euiMessageMgr.h"
 #include "KingSystem/System/UI/euiMessageSet.h"
 
 namespace ksys::qst {
@@ -266,7 +267,7 @@ bool Quest::x_10(sead::BufferedSafeString* out) {
     if (set != nullptr) {
         msg = set->tryFindMessage(key.cstr());
         if (msg.mString != nullptr) {
-            if (eui::getMessage(out, msg) > 0)
+            if (eui::MessageString::getMessage(out, msg) > 0)
                 return true;
             out->copy(mName);
             return false;
