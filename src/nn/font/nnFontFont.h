@@ -11,6 +11,8 @@ namespace nn::font {
 /// Base class of the concrete fonts (resource fonts, scalable fonts).
 class Font : public FontBase {
 public:
+    NN_RUNTIME_TYPEINFO(FontBase)
+
     Font();
     ~Font() override;
 

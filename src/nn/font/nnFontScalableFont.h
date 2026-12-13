@@ -10,6 +10,8 @@ class TextureCache;
 /// A font that can be rasterised at runtime by a TextureCache.
 class ScalableFont : public Font {
 public:
+    NN_RUNTIME_TYPEINFO(Font)
+
     struct InitializeArg {
         nn::font::TextureCache* mTextureCache;  // 0x00
         u32 mSize;                              // 0x08

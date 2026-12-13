@@ -61,14 +61,16 @@ public:
     void initialize(const InitializeArg& arg);
     void update();
 
+    /// Returns the scalable font called @a name, or nullptr if there is none.
+    /// The original returns nn::font::ScalableFont*, which derives from nn::font::FontBase.
     nn::font::FontBase* getFont(const sead::SafeString& name);
     const char* findFontName(const nn::font::ScalableFont* font) const;
 
 private:
     /// One registered font together with the name it is looked up by.
     struct FontEntry {
-        sead::SafeStringBase<char> name;  // 0x00
-        nn::font::ScalableFont font;      // 0x10
+        sead::SafeStringBase<char> mName;  // 0x00
+        nn::font::ScalableFont mFont;      // 0x10
     };
     KSYS_CHECK_SIZE_NX150(FontEntry, 0x48);
 

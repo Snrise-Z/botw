@@ -1,6 +1,7 @@
 #include "KingSystem/System/UI/euiScalableFontMgr.h"
 
 #include <gfx/nin/seadGraphicsNvn.h>
+#include <new>
 #include <thread/seadThreadUtil.h>
 
 #include "KingSystem/System/UI/euiFontMgr.h"
@@ -39,14 +40,14 @@ void ScalableFontMgr::initialize(const InitializeArg& arg) {
 
     const s32 count = arg.mFontCount;
     if (count >= 1) {
-        if (FontEntry* fonts = new (arg.mHeap) FontEntry[count]) {
+        if (FontEntry* fonts = new (arg.mHeap, 8, std::nothrow) FontEntry[count]) {
             mFontCount = count;
             mFonts = fonts;
         }
     }
 
     for (u32 i = 0; i < mFontCount; ++i) {
-        mFonts[i].name = arg.mFontInfo[i].mName;
+        mFonts[i].mName = arg.mFontInfo[i].mName;
 
         nn::font::ScalableFont::InitializeArg font_arg;
         font_arg.SetDefault();
@@ -54,7 +55,7 @@ void ScalableFontMgr::initialize(const InitializeArg& arg) {
         font_arg.mSize = arg.mFontInfo[i].mSize;
         font_arg.mIndex = arg.mFontInfo[i].mIndex;
         font_arg.mStyle = 1;
-        mFonts[i].font.Initialize(font_arg);
+        mFonts[i].mFont.Initialize(font_arg);
     }
 
     mUpdateTextureCacheThread = new (arg.mHeap) UpdateTextureCacheThread(
@@ -80,13 +81,10 @@ void ScalableFontMgr::update() {
 
     if (mRequestTextureCacheReset) {
         mTextureCache->ResetTextureCache();
-        u32 count = mFontCount;
-        if (count != 0) {
-            FontEntry* entry = mFonts;
-            do {
-                entry->font.RegisterAlternateCharGlyph();
-                ++entry;
-            } while (--count != 0);
+        FontEntry* entry = mFonts;
+        for (u64 count = mFontCount; count != 0; --count) {
+            entry->mFont.RegisterAlternateCharGlyph();
+            ++entry;
         }
         ++mTextureCacheVersion;
         mRequestTextureCacheReset = false;
@@ -108,10 +106,11 @@ void ScalableFontMgr::update() {
 // different variables, so most instructions differ; the loop, string comparison and control flow
 // are identical.
 nn::font::FontBase* ScalableFontMgr::getFont(const sead::SafeString& name) {
+    FontEntry* fonts = mFonts;
     const u32 count = mFontCount;
     for (u32 i = 0; i != count; ++i) {
-        if (name == mFonts[i].name)
-            return &mFonts[i].font;
+        if (name == fonts[i].mName)
+            return &fonts[i].mFont;
     }
 
     return nullptr;
@@ -124,8 +123,8 @@ const char* ScalableFontMgr::findFontName(const nn::font::ScalableFont* font) co
     FontEntry* entry = mFonts;
     u32 count = mFontCount;
     do {
-        if (&entry->font == font)
-            return entry->name.cstr();
+        if (&entry->mFont == font)
+            return entry->mName.cstr();
         ++entry;
     } while (--count != 0);
 
