@@ -7,11 +7,14 @@
 
 namespace ksys::game {
 
-// TODO: incomplete. Only construction/destruction are decompiled so far.
+// TODO: incomplete.
 class SpeakerInfo {
 public:
     SpeakerInfo();
     virtual ~SpeakerInfo();
+
+    /// Updates the cached speaker position from the currently assigned speaker actor.
+    void updateActorPosition();
 
 private:
     ksys::act::BaseProcLink mProcLink;  // 0x08

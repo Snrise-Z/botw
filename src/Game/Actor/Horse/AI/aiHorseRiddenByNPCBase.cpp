@@ -64,7 +64,7 @@ void HorseRiddenByNPCBase::calc_() {
                 if (shouldIgnoreAwarenessSource(source, sensor_idx))
                     continue;
 
-                u32 source_state = source->getState();
+                u32 source_state = source->getNoticeLevel();
                 if (sensor_idx == 2 && source->getTerrorLevel() >= 2.0f)
                     source_state = 2;
 
