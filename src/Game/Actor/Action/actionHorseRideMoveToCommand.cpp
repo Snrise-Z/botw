@@ -9,6 +9,10 @@ HorseRideMoveToCommand::HorseRideMoveToCommand(const InitArg& arg)
 
 HorseRideMoveToCommand::~HorseRideMoveToCommand() = default;
 
+// The destructor is defined here so that clang can inline it into ~HorseRideMoveToCommand, like in
+// the original.
+MessageSenderHorseRideMoveTo::~MessageSenderHorseRideMoveTo() = default;
+
 bool HorseRideMoveToCommand::init_(sead::Heap* heap) {
     return HorseRideSetGearCommand::init_(heap);
 }
