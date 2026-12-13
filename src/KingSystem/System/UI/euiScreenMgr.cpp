@@ -21,13 +21,6 @@ namespace eui {
 // same.
 SEAD_SINGLETON_DISPOSER_IMPL(ScreenMgr)
 
-ScreenMgr::ScreenMgr()
-    : mNumScreens(0), mScreens(nullptr), mNumRenderTypes(0), mRenderTypes(nullptr),
-      mScreenFactory(nullptr), mGraphicsResource(), mHostioNode(), mArcResourceMgr(nullptr),
-      mBoxCursorMgr(nullptr), mAnimationStep(1.0f), mSharcArchive(), mMessageMgr(nullptr),
-      mFontMgr(nullptr), mIsUpdateEnabled(true), mIsDrawEnabled(true), mRenderTypeBase(0),
-      mConstantBuffer(nullptr) {}
-
 ScreenMgr::~ScreenMgr() {
     if (sead::Heap* heap = sead::HeapMgr::instance()->findContainHeap(mScreens)) {
         NwAllocator::initialize(heap);
@@ -110,9 +103,9 @@ void ScreenMgr::update() {
     mConstantBuffer->mBufferIndex = 1 - mConstantBuffer->mBufferIndex;
 }
 
-// NON_MATCHING: the compiler does not split the screen loop into two versions based on the
-// deferred screen count; the flag test, the deferred screen array and the update calls are the
-// same.
+// NON_MATCHING: the compiler keeps the loop index and the render type pointer in different
+// registers and reloads the pointer on every iteration, using a smaller stack frame; the split on
+// the deferred screen count, the flag test, the deferred array and the update calls are the same.
 void ScreenMgr::updateScreenAll() {
     // Screens flagged for a deferred update are updated after every other screen.
     Screen* deferred[2];
@@ -147,9 +140,10 @@ void ScreenMgr::draw(s8 type, const DrawInfoEx::RenderBufferInfo* info) {
 }
 
 // NON_MATCHING: the compiler schedules the heap null check before the frame heap type guard; the
-// frame heap creation, screen creation/initialisation and the final store are identical.
-void ScreenMgr::loadScreenImpl_(sead::Heap* heap, s32 id, s8 arg, bool arg2,
-                                sead::FrameHeap* frame_heap) {
+// frame heap creation, screen creation/initialisation, the returned screen and the final store are
+// identical.
+Screen* ScreenMgr::loadScreenImpl_(sead::Heap* heap, s32 id, s8 arg, bool arg2,
+                                   sead::FrameHeap* frame_heap) {
     const char* name = mScreenFactory->getName(id);
 
     if (!frame_heap) {
@@ -173,6 +167,8 @@ void ScreenMgr::loadScreenImpl_(sead::Heap* heap, s32 id, s8 arg, bool arg2,
     }
 
     getScreenSlot(id) = screen;
+
+    return screen;
 }
 
 void ScreenMgr::unloadScreen(s32 id) {

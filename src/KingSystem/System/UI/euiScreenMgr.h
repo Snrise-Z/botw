@@ -58,7 +58,13 @@ public:
         ConstantBuffer::InitConfig constant_buffer;  // 0x48
     };
 
-    ScreenMgr();
+    ScreenMgr()
+        : mNumScreens(0), mScreens(nullptr), mNumRenderTypes(0), mRenderTypes(nullptr),
+          mScreenFactory(nullptr), mGraphicsResource(), mHostioNode(), mArcResourceMgr(nullptr),
+          mBoxCursorMgr(nullptr), mAnimationStep(1.0f), mSharcArchive(), mMessageMgr(nullptr),
+          mFontMgr(nullptr), mIsUpdateEnabled(true), mIsDrawEnabled(true), mRenderTypeBase(0),
+          mConstantBuffer(nullptr) {}
+
     virtual ~ScreenMgr();
 
     void init(InitConfig& config);
@@ -67,7 +73,8 @@ public:
     void updateScreenAll();
     void draw(s8 type, const DrawInfoEx::RenderBufferInfo* info);
 
-    void loadScreenImpl_(sead::Heap* heap, s32 id, s8 arg, bool arg2, sead::FrameHeap* frame_heap);
+    Screen* loadScreenImpl_(sead::Heap* heap, s32 id, s8 arg, bool arg2,
+                            sead::FrameHeap* frame_heap);
     void unloadScreen(s32 id);
     void resetScreenId(s32 id);
     void inactivateScreen(s32 id);
