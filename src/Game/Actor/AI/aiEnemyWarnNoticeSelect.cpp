@@ -47,8 +47,6 @@ s32 getActorNoticeState(ksys::act::Actor* actor) {
 
 }  // namespace
 
-// NON_MATCHING: the compiler merges the zero initializations of the tail members (0x128 onwards)
-// into one wider store instead of separate stores (pure store merging difference).
 EnemyWarnNoticeSelect::EnemyWarnNoticeSelect(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
 // NON_MATCHING: the inlined MessageReceiverEnemyNotice destructor recomputes the target link's
