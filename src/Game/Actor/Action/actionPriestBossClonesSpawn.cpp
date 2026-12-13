@@ -24,7 +24,7 @@ void PriestBossClonesSpawn::enter_(ksys::act::ai::InlineParamPack* params) {
 
     const bool zeroDelay = *mDelayFrame_d == 0;
     mPendingActorFlagReset = zeroDelay;
-    getActor()->getActorFlags2().change(ksys::act::Actor::ActorFlag2::_20, zeroDelay);
+    getActor()->getActorFlags2().change(ksys::act::Actor::ActorFlag2::Invisible, zeroDelay);
     setDelayFrame(*mDelayFrame_d);
     mRegisteredWithMetaAIUnit = false;
 }
@@ -42,7 +42,7 @@ void PriestBossClonesSpawn::loadParams_() {
 
 void PriestBossClonesSpawn::calc_() {
     if (mPendingActorFlagReset && mElapsedFrames >= 1.0f) {
-        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_20);
+        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::Invisible);
         mPendingActorFlagReset = false;
     }
 

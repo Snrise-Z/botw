@@ -44,7 +44,7 @@ void WillBallOperated::enter_(ksys::act::ai::InlineParamPack* params) {
         changeToLoseConsciousness();
         break;
     case 7:
-        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
         changeChild("消滅");
         break;
     case 8:
@@ -56,7 +56,7 @@ void WillBallOperated::enter_(ksys::act::ai::InlineParamPack* params) {
         const float dist = (*mBasePos_d - actor_pos).length();
         const bool should_warp = dist > *mWarpDist_s;
 
-        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
 
         if (should_warp) {
             ksys::act::ai::InlineParamPack pack;
@@ -71,12 +71,12 @@ void WillBallOperated::enter_(ksys::act::ai::InlineParamPack* params) {
     }
     }
 
-    getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_2000000);
+    getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsAware);
 }
 
 void WillBallOperated::leave_() {
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_2000000);
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAware);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
 }
 
 // NON_MATCHING: the temporary for the parameter key is given a different stack slot and the
@@ -97,7 +97,7 @@ void WillBallOperated::loadParams_() {
 // same.
 bool WillBallOperated::handleMessage_(const ksys::Message& message) {
     if (!mMessageReceiver.mReceived && mMessageReceiver.receive(message)) {
-        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
         mWaitTime = static_cast<float>(mMessageReceiver.mWaitTime);
         return true;
     }
@@ -107,7 +107,7 @@ bool WillBallOperated::handleMessage_(const ksys::Message& message) {
 
 void WillBallOperated::calc_() {
     if (mMessageReceiver.mReceived && mMessageReceiver.mCommand == 7) {
-        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
         changeChild("消滅");
         return;
     }
@@ -116,7 +116,7 @@ void WillBallOperated::calc_() {
     if (current->isFinished() || current->isFailed()) {
         if (isCurrentChild("持ち上げ")) {
             if (current->isFailed()) {
-                getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+                getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
                 ksys::act::ai::InlineParamPack pack;
                 pack.addVec3(*mBasePos_d, "TargetPos", -1);
                 changeChild("ワープ", &pack);
@@ -144,7 +144,7 @@ void WillBallOperated::calc_() {
                 switch (mMessageReceiver.mCommand) {
                 case 0:
                     if (!isCurrentChild("待機")) {
-                        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+                        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
                         ksys::act::ai::InlineParamPack pack;
                         pack.addVec3(*mBasePos_d, "TargetPos", -1);
                         changeChild("持ち上げ", &pack);
@@ -163,7 +163,7 @@ void WillBallOperated::calc_() {
                     changeToLoseConsciousness();
                     break;
                 case 7:
-                    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+                    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
                     changeChild("消滅");
                     break;
                 case 8:
@@ -171,7 +171,7 @@ void WillBallOperated::calc_() {
                         changeToOmen();
                     break;
                 default:
-                    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+                    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
                     ksys::act::ai::InlineParamPack pack;
                     pack.addVec3(*mBasePos_d, "TargetPos", -1);
                     changeChild("持ち上げ", &pack);
@@ -256,13 +256,13 @@ void WillBallOperated::calc_() {
                 }
                 break;
             case 7:
-                getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+                getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
                 changeChild("消滅");
                 break;
             default:
                 ksys::xlink::xlinkSearchAndEmit(getActor(), "DisAppear",
                                                 ksys::xlink::SearchType::Both, nullptr);
-                getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+                getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
                 ksys::act::ai::InlineParamPack pack;
                 pack.addVec3(*mBasePos_d, "TargetPos", -1);
                 changeChild("持ち上げ", &pack);
@@ -283,7 +283,7 @@ void WillBallOperated::calc_() {
 // NON_MATCHING: the stack slots for the position temporary and the actor accessor are assigned
 // in the opposite order.
 void WillBallOperated::changeToStandby() {
-    getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_1000000);
+    getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsAlert);
 
     sead::Vector3f target_pos;
     ksys::act::ai::InlineParamPack pack;
@@ -300,7 +300,7 @@ void WillBallOperated::changeToStandby() {
 // NON_MATCHING: the stack slots for the position temporary and the actor accessor are assigned
 // in the opposite order.
 void WillBallOperated::changeToAttack() {
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
 
     sead::Vector3f target_pos;
     ksys::act::ai::InlineParamPack pack;
@@ -318,7 +318,7 @@ void WillBallOperated::changeToAttack() {
 // NON_MATCHING: the stack slots for the position temporary and the actor accessor are assigned
 // in the opposite order.
 void WillBallOperated::changeToParabolicAttack() {
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
 
     sead::Vector3f target_pos;
     ksys::act::ai::InlineParamPack pack;
@@ -337,7 +337,7 @@ void WillBallOperated::changeToParabolicAttack() {
 // NON_MATCHING: the stack slots for the position temporary and the actor accessor are assigned
 // in the opposite order.
 void WillBallOperated::changeToFallAttack() {
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
 
     sead::Vector3f target_pos;
     ksys::act::ai::InlineParamPack pack;
@@ -354,7 +354,7 @@ void WillBallOperated::changeToFallAttack() {
 // NON_MATCHING: the stack slots for the position temporary and the actor accessor are assigned
 // in the opposite order.
 void WillBallOperated::changeToLoseConsciousness() {
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
 
     sead::Vector3f target_pos;
     ksys::act::ai::InlineParamPack pack;
@@ -371,7 +371,7 @@ void WillBallOperated::changeToLoseConsciousness() {
 // NON_MATCHING: the stack slots for the position temporary and the actor accessor are assigned
 // in the opposite order.
 void WillBallOperated::changeToOmen() {
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_1000000);
+    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
 
     sead::Vector3f target_pos;
     ksys::act::ai::InlineParamPack pack;
