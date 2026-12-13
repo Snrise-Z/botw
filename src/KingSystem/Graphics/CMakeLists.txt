@@ -7,6 +7,7 @@ target_sources(uking PRIVATE
   aglLayer.h
   aglLightPrePass.h
   aglRenderer.h
+  aglTextureSampler.h
   aglUniformBlock.h
   aglVertexAttribute.h
   aglVertexBuffer.h
@@ -21,6 +22,8 @@ target_sources(uking PRIVATE
   gfxForestRendererFileEntry.h
   gfxForestRendererFileHeader.h
   gfxForestRendererFileItem.h
+  gfxLightAnalyzer.cpp
+  gfxLightAnalyzer.h
   gfxLocationalLightRig.cpp
   gfxLocationalLightRig.h
   gfxPrePassLightMgr.cpp
