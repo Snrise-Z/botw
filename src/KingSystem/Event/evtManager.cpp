@@ -805,7 +805,7 @@ bool Manager::someWeirdHardcodedCheck_KorokOrGanonOrBowling(act::Actor* actor) {
         return false;
 
     if (uking::act::Rideable* rideable = actor->getRideable()) {
-        if ((rideable->mRideState & 0xff) == 1)
+        if ((rideable->getProcLink().mRideState & 0xff) == 1)
             return false;
     }
 

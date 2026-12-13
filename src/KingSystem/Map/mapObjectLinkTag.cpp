@@ -347,8 +347,9 @@ void LinkTag::requestJobPush() {
 
     s32 count = 0;
     auto* mcmgr = ksys::frm::MCMgr::instance();
-    if (mgr->getJobType() == act::JobType::Calc3 && mcmgr != nullptr && mcmgr->getUnk1be4() > 0) {
-        count = mcmgr->getUnk1be4();
+    if (mgr->getJobType() == act::JobType::Calc3 && mcmgr != nullptr &&
+        mcmgr->getNumPushedJobQueues() > 0) {
+        count = mcmgr->getNumPushedJobQueues();
         mgr->setPushActorJobType3(true);
     }
 

@@ -15,8 +15,10 @@ public:
     void loadParams(const evfl::QueryArg& arg) override;
 
 protected:
-    // Unused
+    // Zero-initialised by the constructor but never read by any decompiled code, so its
+    // concrete type is unknown. Kept because it is part of the original layout.
     void* _20{};
 };
+KSYS_CHECK_SIZE_NX150(CheckPlayerDeadCause, 0x28);
 
 }  // namespace uking::query
