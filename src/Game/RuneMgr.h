@@ -26,6 +26,9 @@ class RuneMgr : public ksys::ActorMessageTransceiver::IHandler {
 public:
     virtual ~RuneMgr();
 
+    /// Marks the currently selected rune as handled.
+    void setHandled();
+
     class RemoteBombSlotsMaybe : public ksys::MessageTransceiverTxOnly::IHandler {
     public:
         RemoteBombSlotsMaybe();

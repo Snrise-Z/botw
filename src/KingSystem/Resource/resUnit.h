@@ -154,6 +154,9 @@ private:
     friend class Cache;
     friend class Handle;
     friend class ResourceMgrTask;
+    friend bool callHeapAdjust(void* unit);
+    friend void triggerPrepareLoadInvokerOnLoadingThread(TaskPostRunResult* result,
+                                                         const TaskPostRunContext& ctx);
 
     enum class CacheFlag : u8 {
         IsLinkedToCache = 0x1,
@@ -190,6 +193,10 @@ private:
 
     void adjustHeapAndArena();
 
+    /// Registers the unit's heap size with its arena; invoked on the memory thread after the heap
+    /// has been created. The argument is currently unused.
+    bool adjustHeapAndArena_(void* arg);
+
     void load();
     void retryLoadingResource30Times();
     bool destroyResource();
@@ -204,11 +211,13 @@ private:
     void initLoad(void* x = nullptr);
     bool prepareLoad();
     void requestPrepareLoad(TaskPostRunResult* result, const TaskPostRunContext& ctx);
+    bool readFilePathAndMakeHeapAndPrepareLoadIfArchive(void* x = nullptr);
 
-    void unloadForSync();
-    void clearCacheForSync(bool x);
+    bool unloadForSync();
+    bool clearCacheForSync(bool x);
 
-    void unload();
+    bool unload();
+    bool clearCacheUnloadDestroyDev();
     void clearCache(void* x);
     void requestClearCache(TaskPostRunResult* result, const TaskPostRunContext& ctx);
 

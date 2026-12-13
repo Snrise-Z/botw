@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/actActorTimer.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -16,6 +17,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    void changeToSurvivorPresent();
+    void updateSurvivorPresentChild();
+
     // static_param at offset 0x38
     const float* mRebootDistance_s{};
     // static_param at offset 0x40
@@ -26,6 +32,9 @@ protected:
     bool* mIsExistActiveActor_d{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
+    // 0x60
+    ActorTimer mTimer;
 };
+KSYS_CHECK_SIZE_NX150(StalEnemyNoHeadWait, 0x78);
 
 }  // namespace uking::ai

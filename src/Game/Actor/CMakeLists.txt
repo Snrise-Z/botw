@@ -20,8 +20,13 @@ target_sources(uking PRIVATE
   actActorTimer.h
   actCameraActorHolder.h
   actCollisionBodyIterator.h
+  actCookResult.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
+  actDropData.h
+  actDropTable.h
+  actDropTableEntry.h
+  actDynamicActor.h
   actEquipDisplayChild.h
   actMessageSender.cpp
   actMessageSender.h
@@ -33,6 +38,7 @@ target_sources(uking PRIVATE
   actMotorcycle.h
   actNpcShopData.cpp
   actObserverContactLayer.h
+  actRagdollHelper.h
   actRideable.h
   actRideableBase.h
   actRoot7.h
@@ -42,13 +48,13 @@ target_sources(uking PRIVATE
   actWildHorseMgr.h
   actWolfLink.cpp
   actWolfLink.h
+  aiBehaviorFactories.cpp
   IceMakerMgr.cpp
   IceMakerMgr.h
   aiActionFactories.cpp
   aiActionFactories.h
   aiAiFactories.cpp
   aiAiFactories.h
-  aiBehaviorFactories.cpp
   aiQueryFactories.cpp
   aiQueryFactories.h
   actAITreeVariableBase.h
@@ -75,4 +81,5 @@ target_sources(uking PRIVATE
   actPriestBossMetaAIUnit.h
   actWeapon.cpp
   actWeapon.h
+  IceMakerMgr_UnknownBase2.h
 )
