@@ -7,13 +7,13 @@
 namespace nn::nex {
 
 template <typename T>
-class NexAllocator {
+class MemAllocator {
 public:
     using value_type = T;
 
-    NexAllocator() = default;
+    MemAllocator() = default;
     template <typename U>
-    NexAllocator(const NexAllocator<U>&) {}
+    MemAllocator(const MemAllocator<U>&) {}
 
     T* allocate(std::size_t n) { return static_cast<T*>(MemoryManager::Allocate(n * sizeof(T))); }
     void deallocate(T* ptr, std::size_t) { MemoryManager::Free(ptr); }

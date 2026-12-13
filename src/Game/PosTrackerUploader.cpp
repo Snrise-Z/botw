@@ -376,32 +376,33 @@ bool PosTrackerUploader::doUpload2(const nn::account::NetworkServiceAccountId& i
     return true;
 }
 
-// NON_MATCHING: qMap is modelled as a std::map with a NEX allocator, so the inlined red-black
-// tree operations and the stack layout of the two maps differ from the original qMap.
+// NON_MATCHING: the lookup and iteration code of the std::map-based qMap stand-in is scheduled
+// differently and its empty test reads the size instead of the tree root, leaving the frame 16
+// bytes smaller; the node allocation and insertion calls match the original.
 bool PosTrackerUploader::doUpload3() {
+    nn::nex::qMap<unsigned short, int> settings;
+    nn::nex::qMap<unsigned short, int> intervals;
     nn::nex::UtilityClient utilityClient;
 
     if (!utilityClient.Bind(mNgsFacade->getCredentials()))
         return false;
 
-    nn::nex::qMap<unsigned short, int> settings;
     mProtocolCallContext->Reset();
     if (!utilityClient.GetIntegerSettings(mProtocolCallContext, 1, &settings))
         return false;
 
     while (mProtocolCallContext->mState == 1)
         sead::Thread::sleep(sead::TickSpan::makeFromMilliSeconds(100));
-    if (!mProtocolCallContext->GetResult().IsSuccess())
+    if (mProtocolCallContext->GetResult().IsError())
         return false;
 
-    nn::nex::qMap<unsigned short, int> intervals;
     mProtocolCallContext->Reset();
     if (!utilityClient.GetIntegerSettings(mProtocolCallContext, 2, &intervals))
         return false;
 
     while (mProtocolCallContext->mState == 1)
         sead::Thread::sleep(sead::TickSpan::makeFromMilliSeconds(100));
-    if (!mProtocolCallContext->GetResult().IsSuccess())
+    if (mProtocolCallContext->GetResult().IsError())
         return false;
 
     utilityClient.Unbind();
@@ -418,7 +419,16 @@ bool PosTrackerUploader::doUpload3() {
         }
     }
 
-    mIsPosTrackUploadAvailable = settings[1] == 1;
+    mIsPosTrackUploadAvailable = false;
+    mIsSaveDataUploadAvailable = false;
+    _112 = 0xffff;
+    _114 = -1;
+    _116 = 0;
+
+    if (settings.empty())
+        return true;
+
+    mIsPosTrackUploadAvailable = settings[0] == 1;
     _112 = settings[2];
     _116 = settings[3];
     mIsSaveDataUploadAvailable = settings[4] == 1;

@@ -7,8 +7,8 @@
 #include <nn/nex/CallContext.h>
 #include <nn/nex/DataStoreClient.h>
 #include <nn/nex/GlobalVariables.h>
+#include <nn/nex/MemAllocator.h>
 #include <nn/nex/MemoryManager.h>
-#include <nn/nex/NexAllocator.h>
 #include <nn/nex/NgsFacade.h>
 #include <nn/nex/ProtocolCallContext.h>
 #include <nn/nex/RootObject.h>
