@@ -14,6 +14,7 @@ add_library(gsys OBJECT
   include/gsys/gsysMemBuffer.h
   include/gsys/gsysModel.h
   include/gsys/gsysModelAccessKey.h
+  include/gsys/gsysModelAutoAnimation.h
   include/gsys/gsysModelDrawObj.h
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelRenderContext.h
@@ -40,6 +41,7 @@ add_library(gsys OBJECT
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysMemBuffer.cpp
   src/gsys/gsysModelAccessKey.cpp
+  src/gsys/gsysModelAutoAnimation.cpp
   src/gsys/gsysModelSceneConfig.cpp
   src/gsys/gsysParticleConfig.cpp
 )
@@ -47,7 +49,7 @@ add_library(gsys OBJECT
 target_compile_options(gsys PRIVATE -fno-exceptions)
 target_compile_options(gsys PRIVATE -fno-strict-aliasing)
 target_compile_options(gsys PRIVATE -Wno-invalid-offsetof)
-target_include_directories(gsys PUBLIC include/)
+target_include_directories(gsys PUBLIC include/ PRIVATE ../../src)
 
 if(NOT TARGET sead)
   add_subdirectory(../sead)
