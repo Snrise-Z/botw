@@ -97,6 +97,8 @@ public:
 
     // 0x0000007101216a20
     void removeRigidBodyFromContactSystem(RigidBody* body);
+    // 0x0000007101216ac0
+    void removePhysPtrArray(void* array);
 
     // 0x000000710121686c
     SystemGroupHandler* addSystemGroupHandler(ContactLayerType layer_type, int free_list_idx = 0);
