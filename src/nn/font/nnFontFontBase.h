@@ -13,8 +13,8 @@ class FontBase {
 public:
     NN_RUNTIME_TYPEINFO_BASE()
 
-    FontBase();
-    virtual ~FontBase();
+    FontBase() = default;
+    virtual ~FontBase() = default;
 };
 
 }  // namespace nn::font

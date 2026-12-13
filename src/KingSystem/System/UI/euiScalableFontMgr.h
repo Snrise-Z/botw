@@ -13,7 +13,7 @@ class ScalableFontMgr {
 public:
     /// Returns the scalable font called @a name, or nullptr if there is none.
     /// The original returns nn::font::ScalableFont*, which derives from nn::font::FontBase.
-    nn::font::FontBase* getFont(const sead::SafeString& name) const;
+    nn::font::FontBase* getFont(const sead::SafeString& name);
 };
 
 }  // namespace eui
