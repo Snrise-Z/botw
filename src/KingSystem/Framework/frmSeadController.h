@@ -23,6 +23,10 @@ public:
     virtual void calcInput();
     virtual bool isEnabled() const;
 
+    void clearUpdateFlag_();
+
+    static s32 getListNodeOffset() { return offsetof(SeadController, mListNode); }
+
     static SeadController* getInstance();
     static void setInstance(SeadController* instance);
 
