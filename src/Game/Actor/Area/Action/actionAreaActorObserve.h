@@ -26,6 +26,8 @@ public:
     virtual bool isObserveTarget(ksys::act::ActorLinkConstDataAccess* accessor);
 
 protected:
+    // 0x34
+    s32 mObservedCount = 0;
     // map_unit_param at offset 0x38
     const int* mCount_m{};
     // map_unit_param at offset 0x40
