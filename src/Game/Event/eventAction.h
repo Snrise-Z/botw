@@ -4,7 +4,13 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace evfl {
+class ActionDoneHandler;
+struct ActionArg;
 class ParamAccessor;
+}  // namespace evfl
+
+namespace ksys::evt {
+class ActionContext;
 }
 
 namespace uking::event {
@@ -13,14 +19,19 @@ namespace uking::event {
 class Action : public ksys::evt::ActionBase {
     SEAD_RTTI_OVERRIDE(Action, ksys::evt::ActionBase)
 public:
-    // NOTE: the constructor and destructor are only declared here (part 1); they are defined
-    // as part of part 2, so the class currently has no complete vtable.
     Action(const evfl::ResAction* action, ksys::evt::ActorBase* parent);
     ~Action() override;
+
+    void invokeFlowchart(evfl::ActionDoneHandler& handler, const evfl::ActionArg& arg,
+                         evfl::ActionDoneHandler& source) override;
+    void onClipEnter(ksys::evt::ActionContext* context, const evfl::ActionArg& arg) override;
+    void onClipLeave(ksys::evt::ActionContext* context, const evfl::ActionArg& arg) override;
 
     void setupParams(ksys::evt::ActionContext& context, const evfl::ParamAccessor& params) override;
 
 private:
+    void handleDemoActionName(ksys::evt::ActionContext* context, const evfl::ActionArg& arg);
+
     u32 _71c = 0;
 };
 KSYS_CHECK_SIZE_NX150(Action, 0x720);

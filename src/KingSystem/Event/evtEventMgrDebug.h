@@ -6,6 +6,7 @@ namespace ksys::evt {
 class EventMgrDebug {
 public:
     EventMgrDebug();
+    virtual ~EventMgrDebug() = default;
 };
 
 }  // namespace ksys::evt

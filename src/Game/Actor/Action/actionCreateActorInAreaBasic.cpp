@@ -8,6 +8,7 @@
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorHeapUtil.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
+#include "KingSystem/ActorSystem/actLodState.h"
 
 namespace uking::action {
 
@@ -36,10 +37,8 @@ void CreateActorInAreaBasic::enter_(ksys::act::ai::InlineParamPack* params) {
     mCreateInterval = (*mCreateContinueTime_s + 2.0f) / create_count;
     mCreateTimer.reset(mCreateInterval);
 
-    if (auto* area_management = actor->getField598()) {
-        auto* flags = reinterpret_cast<u32*>(static_cast<u8*>(area_management) + 0x10);
-        *flags |= 0x40;
-    }
+    if (auto* lod_state = actor->getLodState())
+        lod_state->getFlags10().set(0x40);
 }
 
 void CreateActorInAreaBasic::leave_() {
@@ -48,10 +47,8 @@ void CreateActorInAreaBasic::leave_() {
     mHandle2.deleteProc();
     mHandle3.deleteProc();
 
-    if (auto* area_management = actor->getField598()) {
-        auto* flags = reinterpret_cast<u32*>(static_cast<u8*>(area_management) + 0x10);
-        *flags &= ~0x40;
-    }
+    if (auto* lod_state = actor->getLodState())
+        lod_state->getFlags10().reset(0x40);
 }
 
 void CreateActorInAreaBasic::loadParams_() {
