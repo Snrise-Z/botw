@@ -2,9 +2,9 @@
 
 namespace uking::ui {
 
-void SlideObject::onSetupLayout() {}
+void SlideObject::onSetupLayout(bool immediate) {}
 
-void SlideObject::onSetupLayout2() {}
+void SlideObject::onSetupLayout2(bool immediate) {}
 
 void SlideObject::onRefreshContents() {}
 
