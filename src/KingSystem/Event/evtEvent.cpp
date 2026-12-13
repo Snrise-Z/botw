@@ -19,8 +19,6 @@ namespace ksys::evt {
 
 Event* sCurrentEvent = nullptr;
 
-Event::Event(const InitArg&) {}
-
 // NON_MATCHING: the compiler orders the member destructor and the intrusive list updates
 // differently from the original; the logic is otherwise identical.
 Event::~Event() {

@@ -2,7 +2,16 @@
 
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace ksys::act {
+class InfoData;
+}
+
 namespace uking::action {
+
+/// Returns the equipment type of the given actor profile: 0 for swords, 1 for shields, 2 for
+/// bows and 3 for profiles that are not equippable.
+/// The body (0x7100116c38) has not been decompiled yet; only its signature is known.
+s32 getEquipTypeFromProfile(ksys::act::InfoData* info_data, const sead::SafeString& profile);
 
 class EventCheckAndCreateEquip : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(EventCheckAndCreateEquip, ksys::act::ai::Action)

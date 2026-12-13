@@ -2,13 +2,19 @@
 
 #include <prim/seadSafeString.h>
 #include "Game/Actor/actWeapon.h"
+#include "Game/UI/uiRuneAppDisplayInfo.h"
 
 namespace uking::act {
 enum class CreateEquipmentSlot : u8;
-}
+class Player;
+}  // namespace uking::act
 
 namespace sead {
 class Heap;
+}
+
+namespace nn::ui2d {
+class Pane;
 }
 
 namespace eui {
@@ -20,6 +26,9 @@ namespace uking::ui {
 
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
+
+/// Returns @a player if it is non-null, or the current player actor otherwise.
+act::Player* getPlayerActor(act::Player* player);
 
 enum class EquipmentSlot;
 enum class PouchItemType;
@@ -119,6 +128,16 @@ void startHeartGaugeLifeUpDemo();
 /// 0x7100a96310: returns the actor ID currently shown by the main screen gauge, if any.
 u32 getMainScreenGaugeActorIdMaybe();
 
+/// Finds the pane with the given name inside the layout.
+nn::ui2d::Pane* findPaneByName(eui::LayoutEx* layout, const char* name);
+
+/// Fills in the display info for the rune app with the given index.
+void getRuneAppDisplayInfo(s32 index, RuneAppDisplayInfo* info, s32 flag);
+
+/// Fills in the display info for the rune app in the given slot.
+/// @return false if the slot is invalid.
+bool getRuneAppDisplayInfoBySlot(s32 slot, RuneAppDisplayInfo* info, s32 flag);
+
 /// @return whether the UI state with the given ID is active.
 bool isUiStateIdActive(s32 id);
 
@@ -134,5 +153,13 @@ void setDungeonRotationAngle(f32 x, f32 y, f32 z);
 /// @return whether the given rune type is the one currently selected in the rune manager.
 /// The body (0x7100a9bcd4) has not been decompiled yet; only its signature is known.
 bool isRuneCurrentItem(s32 rune_type);
+
+/// Shows the rupee screen in count mode.
+/// The body (0x7100a9a0a4) has not been decompiled yet; only its signature is known.
+bool rupeeScreenAppear(s32 count);
+
+/// Hides the rupee screen.
+/// The body (0x7100a9a160) has not been decompiled yet; only its signature is known.
+void rupeeScreenDisappear();
 
 }  // namespace uking::ui

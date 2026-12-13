@@ -1,17 +1,27 @@
 #include "Game/Actor/Action/actionBindPlayerNodeBase.h"
+#include "Game/Actor/Player/actPlayerInfo.h"
+#include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::action {
 
 BindPlayerNodeBase::BindPlayerNodeBase(const InitArg& arg) : ActionEx(arg) {}
 
-BindPlayerNodeBase::~BindPlayerNodeBase() = default;
-
 void BindPlayerNodeBase::enter_(ksys::act::ai::InlineParamPack* params) {
-    ActionEx::enter_(params);
+    playOpenAS();
+    mFlags.set(Flag::Changeable);
+
+    mModelBindInfo.getLink() = act::PlayerInfo::getSomeProcLink();
+    ksys::act::ActorBind& bind = mModelBindInfo;
+    bind.resetKey(&bind.getLink());
+    mModelBindInfo.mBoneName = mBoneName_s;
+    mModelBindInfo.mKey.getKey().reset();
+    const sead::Vector3f rot = *mRotOffsetXyz_s;
+    mModelBindInfo.mMtx.makeRT(rot, *mPosOffset_s);
+    mActor->setModelBindInfo(&mModelBindInfo);
 }
 
 void BindPlayerNodeBase::leave_() {
-    ActionEx::leave_();
+    mActor->clearModelBindInfo(&mModelBindInfo);
 }
 
 void BindPlayerNodeBase::loadParams_() {

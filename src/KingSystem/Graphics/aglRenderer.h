@@ -16,6 +16,8 @@ public:
 
     Layer* getLayer(u32 index) const { return mLayers[index < mNumLayers ? index : 0]; }
 
+    bool removeLayer(Layer* layer);
+
 private:
     u8 _0[0x40];
     u32 mNumLayers;  // 0x40

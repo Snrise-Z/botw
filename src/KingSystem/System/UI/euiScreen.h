@@ -1,17 +1,49 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadPtrArray.h>
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
+#include <math/seadBoundBox.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/System/UI/euiDrawInfoEx.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+template <typename T>
+class SafeStringBase;
+}  // namespace sead
+
+namespace nn::ui2d {
+class DrawInfo;
+class Layout;
+class Pane;
+class ResourceAccessor;
+}  // namespace nn::ui2d
+
+namespace xlink2 {
+class UserInstanceSLink;
+}  // namespace xlink2
 
 namespace eui {
 
-/// Base class of every UI screen.
+class Animator;
 class AnimButton;
 class BoxCursorNode;
+class ButtonGroup;
+class ConstantBuffer;
+class ElinkSystem;
+class FontMgr;
+class LayoutEx;
+class MessageMgr;
+class MultiArcResourceAccessor;
+class PartsEx;
+class ScreenMgr;
+class TagProcessor;
+class UIController;
 
+/// Base class of every UI screen.
 class Screen : public sead::IDisposer, public sead::hostio::Node {
 public:
     enum class OpenOption : s32;
@@ -25,16 +57,96 @@ public:
     virtual bool isEnableControl() const;
     virtual void open(OpenOption option);
     virtual void close(CloseOption option);
+    virtual void adjstBoxCursor(sead::BoundBox2f* box, const BoxCursorNode* node) const;
+    virtual BoxCursorNode* createBoxCursorNode(sead::Heap* heap);
+    virtual void initialize(ScreenMgr* mgr, sead::Heap* heap, const char* name, s32 screen_id,
+                            s8 arg5, bool arg6);
+    virtual void update();
+    virtual void draw(const DrawInfoEx::RenderBufferInfo* info);
+    virtual const char* replacePartsLayoutName(const char* name, PartsEx* parts, LayoutEx* layout);
+    virtual void m13(nn::ui2d::Pane* pane);
+    virtual void m14(nn::ui2d::Pane* pane);
+    virtual const char* getLayoutName_() const;
+    virtual const char* getMessageName_() const;
+    virtual const char* getArchiveName_() const;
+    virtual bool isPlayPartsInOut_() const;
+    virtual bool isDisallowHitLowerScreenOnButtonHit_() const;
+    virtual LayoutEx* doCreateLayout_(sead::Heap* heap);
+    virtual nn::ui2d::DrawInfo* doCreateDrawInfoEx_(sead::Heap* heap);
+    virtual ButtonGroup* doCreateButtonGroup_(sead::Heap* heap);
+    virtual void doAfterBuildLayout_(sead::Heap* heap);
+    virtual void doSetupDrawInfo_();
+    virtual UIController* doCreateUIController_(sead::Heap* heap);
+    virtual MultiArcResourceAccessor* doCreateResourceAccessor_(sead::Heap* heap);
+    virtual TagProcessor* doCreateTagProcessor_(sead::Heap* heap);
+    virtual bool doBuildLayout_(const sead::SafeStringBase<char>& name,
+                                nn::ui2d::ResourceAccessor* accessor);
+    virtual void doLoadResource_(sead::Heap* heap);
+    virtual void doInitialize_(sead::Heap* heap);
+    virtual void doUpdate_();
+    virtual f32 getAnimationStep_() const;
     virtual void doDraw_(const DrawInfoEx::RenderBufferInfo* info);
+    virtual void doOpenStart_();
+    virtual void doOpenEnd_();
+    virtual void doCloseStart_();
+    virtual void doCloseEnd_();
+    virtual void doButtonOnStart_(AnimButton* button);
+    virtual void doButtonOnEnd_(AnimButton* button);
+    virtual void doButtonOffStart_(AnimButton* button);
+    virtual void doButtonOffEnd_(AnimButton* button);
+    virtual void doButtonDownStart_(AnimButton* button);
+    virtual void doButtonDownEnd_(AnimButton* button);
+    virtual void doButtonCancelStart_(AnimButton* button);
+    virtual void doButtonCancelEnd_(AnimButton* button);
+    virtual ElinkSystem* getElinkSystem_() const;
+    virtual const sead::PtrArray<xlink2::UserInstanceSLink>*
+    getSlink2ResourceList_(xlink2::UserInstanceSLink* instance) const;
+    virtual s32 getSlink2LocalPropertyNum_() const;
+    virtual void setSlink2PropertyDefinition_(xlink2::UserInstanceSLink* instance);
+    virtual void updateButton_();
+    virtual void updateControl_();
+    virtual void openStart_(OpenOption option);
+    virtual bool isOpenEnd_() const;
+    virtual void openEnd_();
+    virtual void closeStart_(CloseOption option);
+    virtual bool isCloseEnd_() const;
+    virtual void closeEnd_();
+    virtual bool isForceGlbMtxDirty_() const;
+    virtual void updateAnimator_();
+    virtual void registerController_();
+    virtual void unregisterController_();
+    virtual void setupPaneAfterBuild_(nn::ui2d::Pane* pane, LayoutEx* layout, u32* arg);
+    virtual void countEffectLinkPane_(nn::ui2d::Pane* pane, u32* arg);
+    virtual void createEffectLinkUser_(sead::Heap* heap, u32 arg);
+    virtual void createSoundLink2User_(sead::Heap* heap);
+    virtual void invokeSoundLink2Event_(const char* name);
+    virtual void invokeSoundLink2ButtonEvent_(AnimButton* button, const char* name);
+    virtual void invokeSoundLink2AnimPlayEvent_(Animator* animator, const char* name);
 
 public:
     bool isOpened() const;
     bool isClosed() const;
     bool isOpening() const;
     bool isClosing() const;
+    bool isAllowedHit_() const;
 
-private:
-    u8 _28[0x108 - 0x28];  // not yet decompiled
+    ScreenMgr* getScreenMgr() const { return mScreenMgr; }
+
+protected:
+    ScreenMgr* mScreenMgr;          // 0x28
+    LayoutEx* mLayout;              // 0x30
+    ButtonGroup* mButtonGroup;      // 0x38
+    u8 _40[0x20];                   // 0x40
+    UIController* mUIController;    // 0x60
+    nn::ui2d::DrawInfo* mDrawInfo;  // 0x68
+    TagProcessor* mTagProcessor;    // 0x70
+    u8 _78[0x48];                   // 0x78
+    s32 mScreenId;                  // 0xc0
+    u8 _c4[0x40];                   // 0xc4
+    u8 mIsButtonUpdateEnabled;      // 0x104
+    u8 _105[0x108 - 0x105];         // 0x105
 };
+
+KSYS_CHECK_SIZE_NX150(Screen, 0x108);
 
 }  // namespace eui
