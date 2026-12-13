@@ -14,6 +14,7 @@
 #include <Havok/Physics2012/Dynamics/World/hkpWorldOperationUtil.h>
 #include <cmath>
 #include "KingSystem/Physics/RigidBody/physMotionAccessor.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodyBatch.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodyMotionEntity.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodyMotionSensor.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodyParam.h"
