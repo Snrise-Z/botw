@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "Game/Actor/Action/actionTeleportBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
@@ -16,6 +17,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    sead::Vector3f* getTargetPos() override;
+    sead::Vector3f* getTeleportPos() override;
+    s32 getWaitTimeRand() override;
+    bool isFinished() const override;
+
 protected:
     void calc_() override;
 
@@ -29,6 +35,10 @@ protected:
     sead::SafeString mHideEffectName_s{};
     // dynamic_param at offset 0xa0
     sead::Vector3f* mAppearPosition_d{};
+    // 0xa8: counts down the time left to reach the target position.
+    ksys::Timer mTimer{0.0f, 0.0f, -1.0f};
+    // 0xb4: whether the actor was moved to the target this frame.
+    bool mIsTeleporting{};
 };
 
 }  // namespace uking::action

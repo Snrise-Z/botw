@@ -1,7 +1,24 @@
 target_sources(uking PRIVATE
+    actBoneControlEyeball.cpp
+    actBoneControlEyeball.h
+    actBoneControlSpine.cpp
+    actBoneControlSpine.h
+    actBoneCopyActorBind.cpp
+    actBoneCopyActorBind.h
+    actBoneHandle.cpp
+    actBoneHandle.h
+    actBoneHandleBase.cpp
+    actBoneHandleBase.h
+    actCCAccessor.cpp
+    actDropHandleList.cpp
+    actDropHandleList.h
+    actDropMgr.cpp
+    actDropMgr.h
     actFarActorMerge.h
     actHorseOptions.h
     actLODMgr.h
+    actNearestActorSearch.cpp
+    actNearestActorSearch.h
     actPlayerArmors.cpp
     actPlayerArmors.h
     actPlayerArmorsBase.h
@@ -13,11 +30,11 @@ target_sources(uking PRIVATE
     actVillagerMgr.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
+    AS/ASList.h
+    AS/ASList.cpp
     AS/asElement.h
     AS/asIntSelector.cpp
     AS/asIntSelector.h
-    AS/ASList.h
-    AS/ASList.cpp
     AS/asSelector.h
     AS/asSelectorBase.h
     AS/asSequence.h
@@ -82,6 +99,12 @@ target_sources(uking PRIVATE
     actWeaponGlobalSub.h
     actModelBindInfo.cpp
     actModelBindInfo.h
+    actMultiBoneActorBind.cpp
+    actMultiBoneActorBind.h
+    actMultiBoneActorBind12.cpp
+    actMultiBoneActorBind16.cpp
+    actMultiBoneActorBind20.cpp
+    actMultiBoneActorBind36.cpp
     actAiAction.cpp
     actAiAction.h
     actAiActionBase.cpp
@@ -125,17 +148,6 @@ target_sources(uking PRIVATE
     actBaseProcMap.h
     actBaseProcMgr.cpp
     actBaseProcMgr.h
-    actBoneControlEyeball.cpp
-    actBoneControlEyeball.h
-    actBoneControlSpine.cpp
-    actBoneControlSpine.h
-    actBoneCopyActorBind.cpp
-    actBoneCopyActorBind.h
-    actBoneHandle.cpp
-    actBoneHandle.h
-    actBoneHandleBase.cpp
-    actBoneHandleBase.h
-    actCCAccessor.cpp
     actCCAccessor.h
     actClusteredRenderer.cpp
     actClusteredRenderer.h
@@ -143,10 +155,6 @@ target_sources(uking PRIVATE
     actDebug.h
     actDebugFinder.cpp
     actDebugFinder.h
-    actDropHandleList.cpp
-    actDropHandleList.h
-    actDropMgr.cpp
-    actDropMgr.h
     actGlobalParameter.cpp
     actGlobalParameter.h
     actIDamageManager.cpp
@@ -160,8 +168,6 @@ target_sources(uking PRIVATE
     actLifeRecoveryInfo.h
     actLodState.cpp
     actLodState.h
-    actNearestActorSearch.cpp
-    actNearestActorSearch.h
     actPhysicsConstraints.cpp
     actPhysicsConstraints.h
     actPhysicsUserTag.cpp
