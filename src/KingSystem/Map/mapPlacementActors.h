@@ -1,5 +1,6 @@
 #pragma once
 
+#include <container/seadOffsetList.h>
 #include <container/seadPtrArray.h>
 #include <container/seadSafeArray.h>
 #include <container/seadTreeMap.h>
@@ -29,6 +30,7 @@ class ActorEffects;
 
 namespace ksys::map {
 
+class ActorData;
 class MubinIter;
 class Object;
 class Placement18;
@@ -63,8 +65,13 @@ enum class ActorFlag8 {
 
 class PlacementActor {
 public:
-    /* 0x00 */ void* _0{};
-    /* 0x08 */ void* _8{};
+    PlacementActor(ActorData* data, sead::Heap* heap);
+    ~PlacementActor();
+
+    /// Rebuilds the placement actor's matrix from the object's transform.
+    void update();
+
+    /* 0x00 */ sead::ListNode mListNode;  // 0x00
     /* 0x10 */ ksys::xlink::ActorEffects* mActorEffects{};
     /* 0x18 */ gsys::Model* mModel{};
     /* 0x20 */ sead::Matrix34f mMtx;
@@ -160,7 +167,7 @@ public:
     sead::Vector3f _dc;                                          // 0xdc
     f32 _e8;                                                     // 0xe8
     u8 _ec[4];                                                   // 0xec
-    PlacementActor* mX_f0 = nullptr;                             // 0xf0
+    PlacementActor* mPlacementActor = nullptr;                   // 0xf0
     ksys::eft::EffectModelData* mEffectModel = nullptr;          // 0xf8
     f32 _100;                                                    // 0x100
     f32 mLookAtOffsetY;                                          // 0x104
@@ -179,7 +186,8 @@ KSYS_CHECK_SIZE_NX150(ActorData, 0x1A0);
 
 class PlacementActors {
 public:
-    PlacementActors(sead::Heap* heap, void* x, s32 num_objs, sead::Heap* heap2);
+    PlacementActors(sead::Heap* heap, act::ActorCreator* actor_creator, s32 num_objs,
+                    sead::Heap* debug_heap);
 
     u32 getNumStaticObjs() const;
     Object* getStaticObj_2(s32 idx) const;
@@ -193,6 +201,8 @@ public:
     bool spawnGenGroupActor(Object* obj, Object* group_obj);
     void threadSpawnGenGroupActors(const sead::Vector3f& pos, sead::PtrArray<Object>* objects);
     void threadFn_x2_a(const sead::Vector3f& pos, sead::PtrArray<Object>* objects);
+    void createActorModel(ActorData* data);
+    void updateActorModels();
     void freeObjects();
     void resetGroup(int group_idx);
     s32 getNumGroups() const;
@@ -220,7 +230,6 @@ public:
 
     void removeInnerData1();
     bool removeInnerData2();
-    void reinitActorDataEntryForTreeBuild();
     void setNumInUseForStaticGroup(u32 num);
     void clearActorDataAndObjects();
     void checkResLoadStartedAndFailed();
@@ -228,8 +237,8 @@ public:
 
     virtual ~PlacementActors();
 
-    u8 _8[0x8];                                        // 0x08
-    sead::Heap* mHeap;                                 // 0x10
+    sead::Heap* mHeap;                                 // 0x08
+    sead::Heap* mDebugHeap;                            // 0x10
     act::ActorCreator* mActorCreator;                  // 0x18
     Placement18* mP18;                                 // 0x20
     sead::ReadWriteLock mLock;                         // 0x28
@@ -242,9 +251,8 @@ public:
     sead::SafeArray<ActorData, 6000> mActorData;       // 0x538
     sead::FixedTreeMap<u32, s16, 6000> mActorDataMap;  // 0x261b38
     s32 mActorDataMapSize;                             // 0x2a8058
-    u8 _2a805c[0x2a8070 - 0x2a805c];                   // 0x2a805c
-    s32 mNumEffectModels;                              // 0x2a8070
-    s32 mEffectModelListOffset;                        // 0x2a8074
+    u8 _2a805c[4];                                     // 0x2a805c
+    sead::OffsetList<PlacementActor> mActorModels;     // 0x2a8060
     sead::Mutex mEffectModelMutex;                     // 0x2a8078
     Object* mDragonFire;                               // 0x2a80b8
     Object* mDragonIce;                                // 0x2a80c0

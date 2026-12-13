@@ -15,6 +15,9 @@
 #include "KingSystem/ActorSystem/actDebug.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/Ecosystem/ecoSystem.h"
+#include "KingSystem/Effect/eftEffectModelData.h"
+#include "KingSystem/Effect/eftEffectModelMgr.h"
+#include "KingSystem/Effect/eftSystem.h"
 #include "KingSystem/Graphics/gfxForestRenderer.h"
 #include "KingSystem/Map/mapDebug.h"
 #include "KingSystem/Map/mapObject.h"
@@ -335,6 +338,23 @@ void PlacementActors::checkResLoadStartedAndFailed() {
         if (mActorData[i].mResDerived.requestedLoad())
             return;
     }
+}
+
+PlacementActors::PlacementActors(sead::Heap* heap, act::ActorCreator* actor_creator, s32 num_objs,
+                                 sead::Heap* debug_heap)
+    : mHeap(heap), mDebugHeap(nullptr), mActorCreator(actor_creator), mP18(nullptr),
+      mAreaMgr(nullptr), mInnerDataIdx(0), mPreActorPool(nullptr), mActorModels(),
+      mDragonFire(nullptr), mDragonIce(nullptr), mDragonElectric(nullptr) {
+    static_cast<void>(debug_heap);
+
+    mActorModels.initOffset(-1);
+    memset(mX_f8, 0, sizeof(mX_f8));
+
+    mPreActorPool = new (heap, 8) act::PreActorPool(heap, num_objs);
+    mAreaMgr = new (heap, 8) PlacementAreaMgr();
+
+    mActorModels.initOffset(0);
+    mInnerDataIdx = 0;
 }
 
 PlacementActors::~PlacementActors() {
@@ -1180,13 +1200,13 @@ bool PlacementActors::spawnActor(Object* obj) {
             const char* new_name;
             if (hm->rankUpEnemy(scaled_name, *obj, &new_name))
                 created = mActorCreator->requestCreateMapActor(
-                    new_name, mHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
+                    new_name, mDebugHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
             else
                 created = mActorCreator->requestCreateMapActor(
-                    scaled_name, mHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
+                    scaled_name, mDebugHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
         } else {
-            created = mActorCreator->requestCreateMapActor(scaled_name, mHeap, &obj->getMubinIter(),
-                                                           obj, nullptr, 1, &pack);
+            created = mActorCreator->requestCreateMapActor(
+                scaled_name, mDebugHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
         }
     } else {
         auto* hm = uking::aoc::HardModeManager::instance();
@@ -1196,13 +1216,14 @@ bool PlacementActors::spawnActor(Object* obj) {
             const char* new_name;
             if (hm->rankUpEnemy(data.mActorName, *obj, &new_name))
                 created = mActorCreator->requestCreateMapActor(
-                    new_name, mHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
+                    new_name, mDebugHeap, &obj->getMubinIter(), obj, nullptr, 1, &pack);
             else
-                created = mActorCreator->requestCreateMapActor(
-                    data.mActorName.cstr(), mHeap, &obj->getMubinIter(), obj, nullptr, 1, nullptr);
+                created = mActorCreator->requestCreateMapActor(data.mActorName.cstr(), mDebugHeap,
+                                                               &obj->getMubinIter(), obj, nullptr,
+                                                               1, nullptr);
         } else {
             created = mActorCreator->requestCreateMapActor(
-                data.mActorName.cstr(), mHeap, &obj->getMubinIter(), obj, nullptr, 1, nullptr);
+                data.mActorName.cstr(), mDebugHeap, &obj->getMubinIter(), obj, nullptr, 1, nullptr);
         }
     }
 
@@ -1319,6 +1340,42 @@ void PlacementActors::rebuildTree(PlacementTree* tree) {
 
     PlacementMgr::instance()->mFlags.reset(PlacementMgr::MgrFlag::_20000);
     PlacementMgr::instance()->mFlags.set(PlacementMgr::MgrFlag::_1);
+}
+
+void PlacementActors::createActorModel(ActorData* data) {
+    if (!data->mActorFlags8.isOn(ActorFlag8::_8))
+        return;
+
+    data->mPlacementActor = new (mDebugHeap, 8) PlacementActor(data, mDebugHeap);
+
+    const auto lock = sead::makeScopedLock(mEffectModelMutex);
+    mActorModels.pushBack(data->mPlacementActor);
+}
+
+void PlacementActors::updateActorModels() {
+    const auto lock = sead::makeScopedLock(mEffectModelMutex);
+
+    for (PlacementActor& actor : mActorModels)
+        actor.update();
+}
+
+void PlacementActors::releaseEffectModel(ActorData* data) {
+    if (data->mEffectModel != nullptr) {
+        eft::System::instance()->getEffectModelMgr().requestDeleteModel(nullptr,
+                                                                        data->mEffectModel);
+        eft::System::instance()->getEffectModelMgr().release(nullptr, data->mEffectModel);
+        data->mEffectModel = nullptr;
+    }
+
+    if (data->mPlacementActor != nullptr) {
+        {
+            const auto lock = sead::makeScopedLock(mEffectModelMutex);
+            mActorModels.erase(data->mPlacementActor);
+        }
+
+        delete data->mPlacementActor;
+        data->mPlacementActor = nullptr;
+    }
 }
 
 }  // namespace ksys::map
