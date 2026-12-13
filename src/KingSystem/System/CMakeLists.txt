@@ -14,18 +14,31 @@ target_sources(uking PRIVATE
     UI/euiBoxCursorMgr.h
     UI/euiAnimator.h
     UI/euiControlBase.h
+    UI/euiDrawInfoEx.h
     UI/euiLayoutEx.h
     UI/euiMessageString.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
+    UI/euiTagProcessor.h
+    UI/nnFontTagProcessorBase.h
     UI/UI.cpp
     UI/UI.h
     UI/ui2dAnimTransformBasic.h
+    UI/ui2dDynamicCastMaybe.cpp
+    UI/ui2dDynamicCastMaybe.h
     UI/uiControl.h
     UI/ui2dTexMap.h
     UI/ui2dTextureInfo.h
     UI/LayoutResourceMgr.cpp
     UI/LayoutResourceMgr.h
+    UI/uiMessageTipsControl.cpp
+    UI/uiMessageTipsControl.h
+    UI/uiScreenMessage3D.cpp
+    UI/uiScreenMessage3D.h
+    UI/uiScreenMessageTips.cpp
+    UI/uiScreenMessageTips.h
+    UI/uiTagProcessor.cpp
+    UI/uiTagProcessor.h
     Account.cpp
     Account.h
     AutoDim.cpp
@@ -117,6 +130,7 @@ target_sources(uking PRIVATE
     UI/uiScreenLoadSaveIcon.h
     UI/uiScreenMainDungeon.cpp
     UI/uiScreenMainDungeon.h
+    UI/uiScreenMessageDialog.cpp
     UI/uiScreenMessageDialog.h
     UIGlue.cpp
     UIGlue.h
