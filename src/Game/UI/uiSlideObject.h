@@ -20,8 +20,8 @@ public:
     virtual ~SlideObject();
 
     virtual void update();
-    virtual void onSetupLayout() override;
-    virtual void onSetupLayout2() override;
+    virtual void onSetupLayout(bool immediate) override;
+    virtual void onSetupLayout2(bool immediate) override;
     virtual void onPostUpdate() override;
     virtual void onRefreshContents() override;
     virtual void onReleaseContents() override;

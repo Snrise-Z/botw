@@ -15,7 +15,7 @@
 namespace ksys::act {
 
 WeaponBase::WeaponBase(const BaseProc::CreateArg& arg) : Actor(arg) {
-    _1c0 = 3;
+    mJobPriority = 3;
 }
 
 // NON_MATCHING: the destruction sequence is identical, but the compiler keeps the member
@@ -109,7 +109,7 @@ void WeaponBase::spawnExtraActor1() {
     sead::Heap* heap = sead::HeapMgr::instance()->findContainHeap(this);
 
     InstParamPack params;
-    if (mActorFlags2.isOn(ActorFlag2::_200))
+    if (mActorFlags2.isOn(ActorFlag2::PlayerControl))
         params->addPlayerControl();
     params->addResourceLane(2);
 
@@ -125,7 +125,7 @@ void WeaponBase::spawnExtraActor2() {
     sead::Heap* heap = sead::HeapMgr::instance()->findContainHeap(this);
 
     InstParamPack params;
-    if (mActorFlags2.isOn(ActorFlag2::_200))
+    if (mActorFlags2.isOn(ActorFlag2::PlayerControl))
         params->addPlayerControl();
 
     ActorCreator::instance()->requestCreateActor(name.cstr(), heap, &mExtraActorHandle, &params,
