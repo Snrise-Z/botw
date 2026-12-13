@@ -37,6 +37,7 @@ target_sources(uking PRIVATE
     UI/euiMultiArcResourceAccessor.h
     UI/euiNwAllocator.h
     UI/euiPartsEx.h
+    UI/euiScalableFontMgr.cpp
     UI/euiScalableFontMgr.h
     UI/euiScreenMgr.cpp
     UI/euiSharcArchive.h
