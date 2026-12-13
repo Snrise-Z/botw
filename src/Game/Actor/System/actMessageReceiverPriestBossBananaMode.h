@@ -13,13 +13,13 @@ public:
 
 private:
     struct Payload {
-        /* 0x00 */ u8 value;
-        /* 0x04 */ u32 _4;
+        /* 0x00 */ u8 flag;
+        /* 0x04 */ u32 command;
         /* 0x08 */ SpinLock lock;
     };
 
-    /* 0x34 */ u8 mPayload;
-    /* 0x38 */ u32 _38;
+    /* 0x34 */ u8 mFlag;
+    /* 0x38 */ u32 mCommand;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverPriestBossBananaMode, 0x40);
 

@@ -247,8 +247,8 @@ bool ActorParamMgr::requestLoadActorPack(res::Handle* handle, const sead::SafeSt
     path.format("Actor/Pack/%s.bactorpack", actor_name.cstr());
     req.mRequester = actor_name;
     req.mLaneId = lane_id;
-    req._8 = true;
-    req._28 = false;
+    req.mHasHandle = true;
+    req.mReserveRefCount = false;
     return handle->requestLoad(path, &req);
 }
 
@@ -759,12 +759,12 @@ bool ActorParamMgr::prepareLoadFromActorPack(sead::BufferedSafeString* path, res
     const bool ret = res::returnFalse3(*path);
     if (!ret && pack_handle && pack_handle->isSuccess()) {
         req->mPackHandle = pack_handle;
-        req->_24 = false;
+        req->mUseInstanceHeap = false;
     }
 
     req->mLaneId = lane_id;
     req->mRequester = requester;
-    req->_8 = true;
+    req->mHasHandle = true;
     return ret;
 }
 
@@ -781,8 +781,8 @@ res::Archive* ActorParamMgr::loadActorPack(res::Handle* handle, const sead::Safe
     path.format("Actor/Pack/%s.bactorpack", actor_name.cstr());
     arg.load_req.mRequester = actor_name;
     arg.load_req.mLaneId = lane_id;
-    arg.load_req._8 = true;
-    arg.load_req._28 = false;
+    arg.load_req.mHasHandle = true;
+    arg.load_req.mReserveRefCount = false;
     arg.load_req.mPath = path;
 
     res::TempResourceLoader loader;
@@ -815,7 +815,7 @@ T* ActorParamMgr::loadFile(ActorParam* param, ActorParam::ResourceType type, con
         path.format("%s/%s.b%s", dir_name_c, name_c, extension_c);
         {
             res::SimpleLoadRequest req;
-            req._8 = true;
+            req.mHasHandle = true;
             actor_name = &param->getActorName();
             req.mRequester = *actor_name;
             req.mPath = path;
@@ -838,7 +838,7 @@ T* ActorParamMgr::loadFile(ActorParam* param, ActorParam::ResourceType type, con
                 // Try again without the pack.
                 if (req.mPackHandle) {
                     req.mPackHandle = nullptr;
-                    req._24 = false;
+                    req.mUseInstanceHeap = false;
                     res = sead::DynamicCast<T>(temp_handle->load(path, &req));
                     if (!res)
                         static_cast<void>(temp_handle->isSuccess());
