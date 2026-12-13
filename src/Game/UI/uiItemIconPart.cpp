@@ -200,7 +200,7 @@ void ItemIconPart::update() {
                                 y = viewport->getHalfSizeY() * screen_pos.y;
                             }
                         }
-                        mLayout->GetPane()->SetPosition(nn::util::Float3{x, y, 0.0f});
+                        mLayout->GetPane()->SetPosition(nn::util::Float3{{{x, y, 0.0f}}});
                     }
                 } else if (marker_state == 3) {
                     if (mItemCancelAnim->mFrame != 0.0f)
@@ -229,7 +229,7 @@ void ItemIconPart::update() {
                                 y = viewport->getHalfSizeY() * screen_pos.y;
                             }
                         }
-                        mLayout->GetPane()->SetPosition(nn::util::Float3{x, y, 0.0f});
+                        mLayout->GetPane()->SetPosition(nn::util::Float3{{{x, y, 0.0f}}});
                     }
                 } else {
                     if (mItemCancelAnim->mFrame != 0.0f)
@@ -284,7 +284,7 @@ void ItemIconPart::update() {
         mIconLoadRequested = true;
 
         if (mAnimState != 4)
-            mLayout->GetPane()->SetPosition(nn::util::Float3{0.0f, 0.0f, 0.0f});
+            mLayout->GetPane()->SetPosition(nn::util::Float3{{{0.0f, 0.0f, 0.0f}}});
 
         mPrevAnimState = mAnimState;
     }
