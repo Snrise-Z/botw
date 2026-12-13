@@ -523,7 +523,7 @@ bool PlacementMapMgr::isDynamicLoadedAtPosition(const sead::Vector3f& pos, bool 
 // NON_MATCHING: the same per-map cleanup/load state machine as the original, but this build
 // folds the two "mInitStatus is 4 or 5" comparisons into one masked test and reorders several
 // blocks, so registers and basic block order differ.
-void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, sead::Heap* heap) {
+void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree) {
     bool loaded = false;
 
     for (s32 pass = 0; pass < 2; ++pass) {
@@ -671,7 +671,7 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, sead::Heap* heap) {
     }
 
     if (loaded)
-        mMapArray.mPa->rebuildTree(heap);
+        mMapArray.mPa->rebuildTree(tree);
     _ca = false;
 }
 
