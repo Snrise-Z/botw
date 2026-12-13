@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadDelegate.h>
 #include <prim/seadSafeString.h>
@@ -161,6 +162,9 @@ public:
     bool sub_7100650144(PlacementGroup* grp, bool check_exposure);
     s32 placeGroup(AutoPlacementFlowRes* res);
     s32 sub_7100650908();
+    bool getActorToSpawn(sead::SafeString& name, sead::Matrix34f& mtx, sead::SafeString& unit_name,
+                         s32& locator_type, s32& equip_limit, bool& near_create, s32& spawn_count,
+                         bool& is_mimicry, s32& equip_index);
     void stepAllRaycasts();
     void sub_7100650C28(ksys::phys::RigidBody* rb);
 
@@ -184,8 +188,9 @@ private:
     /// Whether the flow matched a spawn entry for the current group.
     u8 mbEntryMatched = 2;
     sead::BitFlag<u8> mNearFlag{};
-    /// Raycast result flags (bit 0: the raycast hit AirWallHorse).
-    sead::BitFlag<u8> mHitFlags{};
+    /// Item-use code passed to uking::pickRandomWeightedEntryByItemUse; bit 0 is set when the
+    /// raycast hit an AirWallHorse.
+    /* 0xb */ sead::BitFlag<s8> mItemUse{};
     u8 _c = 0;
     /// Number of ActorSpawnInfo entries in mSpawnInfo.
     u8 mNumSpawnInfo = 0;

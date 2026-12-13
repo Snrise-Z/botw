@@ -235,7 +235,7 @@ void ItemIconPart::update() {
         }
         mIconLoadRequested = false;
     } else if (mIconHandle->checkLoadStatus() &&
-               mIconHandle->getStatus() == ksys::res::Handle::Status::_1) {
+               mIconHandle->getStatus() == ksys::res::Handle::Status::LoadFailed) {
         mIconHandle->requestUnload2();
         if (mIconMaterial)
             materialTexMap(mIconMaterial)->mTexture = &mIconTexture;

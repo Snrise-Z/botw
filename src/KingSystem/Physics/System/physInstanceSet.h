@@ -40,20 +40,26 @@ class UserTag;
 class InstanceSet : public sead::hostio::Node {
 public:
     enum class Flag : u32 {
-        _1 = 1 << 0,
-        _2 = 1 << 1,
-        _8 = 1 << 3,
+        /// The instance's physics is active; all transform updates are gated on this flag.
+        Active = 1 << 0,
+        /// The actor's transform was changed and the instance's bodies must be re-synced to it.
+        MtxDirty = 1 << 1,
+        /// Set once the transform has been applied by setMtxAndScale.
+        MtxApplied = 1 << 3,
         DisableDraw = 1 << 2,
-        _80 = 1 << 7,
-        _100 = 1 << 8,
-        _200 = 1 << 9,
-        _400 = 1 << 10,
+        /// The actor is a MapConst actor (either active or passive).
+        MapConst = 1 << 7,
+        MapConstPassive = 1 << 8,
+        MapConstActive = 1 << 9,
+        /// The actor name contains "Viewer_ConstPassive".
+        ViewerConstPassive = 1 << 10,
         _200000 = 1 << 21,
         Cloth1 = 1 << 22,
         Cloth2 = 1 << 23,
         Cloth3 = 1 << 24,
         InDemo = 1 << 25,
-        _80000000 = 1u << 31,
+        /// A full re-derivation of the instance's transforms was requested.
+        ResetTransform = 1u << 31,
     };
 
     InstanceSet(const sead::SafeString& actor_name, const sead::SafeString& actor_profile,
@@ -65,7 +71,7 @@ public:
     CharacterController* getCharacterController() const { return mCharacterController; }
     ClothSet* getClothSet() const { return mClothSet; }
 
-    void setFlag2();
+    void setMtxDirty();
     void clothVisibleStuff();
     void setInDemo();
     void resetInDemo();
@@ -151,8 +157,11 @@ private:
     sead::Buffer<void*> _138;
     sead::TList<RigidBody*> mList;
     sead::ListImpl _160;
-    SystemGroupHandler* _178[2];
-    SystemGroupHandler* _188[2];
+    /// System group handlers created for this instance (Entity and Sensor).
+    SystemGroupHandler* mSystemGroupHandlers[2];
+    /// Handlers currently assigned to the instance's rigid bodies; may differ from the ones
+    /// created above when the actor swaps in a shared handler.
+    SystemGroupHandler* mAssignedSystemGroupHandlers[2];
 };
 KSYS_CHECK_SIZE_NX150(InstanceSet, 0x198);
 
