@@ -213,9 +213,9 @@ void WolfLinkMgr::respawnStoredWolfLink() {
     requestCreateWolfLinkFromGameData();
 }
 
-// NON_MATCHING: clang drops the byte truncation of the shifted flag and zeroes the false-path
-// argument with a 32-bit move instead of a 64-bit one; the flag byte passed, all checks and the
-// call match.
+// NON_MATCHING: instruction selection for the flag argument differs: the original materialises it
+// with a byte mask and a 64-bit move for zero, clang with a 32-bit move. The flag value, every
+// comparison and the call are identical.
 bool WolfLinkMgr::recreateWolfLinkAtCurrentPos(bool flag) {
     if (mState != State::Active)
         return false;
