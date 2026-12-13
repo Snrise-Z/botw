@@ -77,6 +77,7 @@ target_sources(uking PRIVATE
     actActorUtil.cpp
     actActorUtil.h
     actChemical.h
+    actActorWeapons.cpp
     actActorWeapons.h
     actWeaponGlobal.h
     actWeaponGlobalSub.h

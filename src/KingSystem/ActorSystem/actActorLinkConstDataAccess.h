@@ -132,6 +132,9 @@ public:
     bool isFlyingBalloon() const;
     u32 getBalloonHungActorBaseProcID() const;
 
+    /// Notifies `actor` that the accessed proc has been linked to it, if it accepts such a link.
+    void notifyParentActorMaybe(Actor* actor);
+
     bool checkFlag25() const;
 
     f32 getHorseMoveRadius() const;
