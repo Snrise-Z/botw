@@ -20,16 +20,9 @@ namespace uking::action {
 
 namespace {
 
-// File-local data for the electric relic weak points. The original keeps these strings in a
-// larger object together with other fields that are not modelled yet.
-struct WeakPointData {
-    /* 0x000 */ u8 _0[0x158];
-    /* 0x158 */ sead::SafeString lifeName = "Electric_Relic_WeakPointLife";
-    /* 0x168 */ sead::SafeArray<sead::SafeString, 4> names = {{"FL", "FR", "BL", "BR"}};
-};
-KSYS_CHECK_SIZE_NX150(WeakPointData, 0x1a8);
-
-WeakPointData sWeakPointData;
+// Game data prefix and the suffixes that identify the four weak points of the relic.
+sead::SafeString sWeakPointLifeName("Electric_Relic_WeakPointLife");
+sead::SafeArray<sead::SafeString, 4> sWeakPointNames = {{"FL", "FR", "BL", "BR"}};
 
 // The weak points are actors with this name.
 sead::FixedSafeString<64> sWeakPointActorName("Npc_oasis033");
@@ -38,19 +31,21 @@ sead::FixedSafeString<64> sWeakPointActorName("Npc_oasis033");
 
 RemainsElectricWeakPointWait::RemainsElectricWeakPointWait(const InitArg& arg)
     : Action(arg),
-      mMessageTransceiver(mActor ?
-                              static_cast<ksys::MessageTransceiverTxOnly::IHandler&>(*mActor) :
-                              *static_cast<ksys::MessageTransceiverTxOnly::IHandler*>(nullptr)) {}
+      mMessageTransceiver(mActor ? static_cast<ksys::MessageTransceiverTxOnly::IHandler*>(mActor) :
+                                   nullptr) {}
 
 RemainsElectricWeakPointWait::~RemainsElectricWeakPointWait() = default;
 
+// NON_MATCHING: the original keeps the weak point name strings in a larger file-local object, so
+// it addresses them through that object's base; this build has them as separate globals and the
+// register allocation differs. The operations are the same.
 bool RemainsElectricWeakPointWait::init_(sead::Heap* heap) {
     const char* unique_name = mActor->getUniqueName();
     if (unique_name) {
         const sead::SafeString name(unique_name);
         // The unique name ends with the weak point suffix (e.g. "..._FL").
         for (s32 i = 0; i < 4; ++i) {
-            if (name.endsWith(sWeakPointData.names[i])) {
+            if (name.endsWith(sWeakPointNames[i])) {
                 mIndex = i;
                 break;
             }
@@ -80,8 +75,8 @@ void RemainsElectricWeakPointWait::enter_(ksys::act::ai::InlineParamPack* params
     }
 
     if (mIndex >= 0 && ksys::gdt::Manager::instance()) {
-        sead::FormatFixedSafeString<32> name("%s_%s", sWeakPointData.lifeName.cstr(),
-                                             sWeakPointData.names[mIndex].cstr());
+        sead::FormatFixedSafeString<32> name("%s_%s", sWeakPointLifeName.cstr(),
+                                             sWeakPointNames[mIndex].cstr());
         s32 life = 0;
         ksys::gdt::Manager::instance()->getParam().get().getS32(&life, name);
         if (s32* life_ptr = mActor->getLife())
