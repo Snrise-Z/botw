@@ -1,20 +1,38 @@
 #include "KingSystem/Map/mapPlacementMgr.h"
+#include <cmath>
 #include <thread/seadThreadUtil.h>
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorCreator.h"
+#include "KingSystem/ActorSystem/actBaseProcCreateTask.h"
 #include "KingSystem/ActorSystem/actClusteredRenderer.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
+#include "KingSystem/ActorSystem/actVillagerMgr.h"
+#include "KingSystem/Graphics/gfxMassRenderer.h"
 #include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Map/mapObjectLink.h"
+#include "KingSystem/Map/mapPlacement18.h"
 #include "KingSystem/Map/mapPlacementActors.h"
+#include "KingSystem/Map/mapPlacementMap.h"
+#include "KingSystem/Map/mapPlacementMapMgr.h"
 #include "KingSystem/Map/mapPlacementTree.h"
+#include "KingSystem/Physics/System/physPhysicsMemSys.h"
+#include "KingSystem/System/GameToolBase.h"
 #include "KingSystem/System/VFR.h"
 
 namespace ksys::map {
 
+/// No-op debug validation hook.
+void nullsub_3745(void* mgr, MapProperties* map_props);
+
+/// Set by the stage code; only used to inform the debug manager about the new map properties.
+extern void* sSomeStageGlobal;
+
 SEAD_SINGLETON_DISPOSER_IMPL(PlacementMgr)
 
-PlacementMgr::PlacementMgr() : mThreadParams(this, &PlacementMgr::threadFn) {}
+PlacementMgr::PlacementMgr()
+    : mThreadParams(this, &PlacementMgr::threadFn), mInvoker(this, &PlacementMgr::invoked1),
+      mInvoker2(this, &PlacementMgr::invoked2) {}
 
 PlacementMgr::~PlacementMgr() {
     mThreadHeap->destroy();
@@ -129,6 +147,294 @@ bool PlacementMgr::someFlagCheck() const {
     if (mFlags.isOn(MgrFlag::_80000))
         return true;
     return mFlags.isOn(MgrFlag::_100000);
+}
+
+// NON_MATCHING: instruction scheduling and basic-block layout differ throughout; the same
+// messages are dispatched, the same traversals are run and the same flags are set.
+void PlacementMgr::threadFn(sead::Thread* thread, sead::MessageQueue::Element msg) {
+    if (sFlags.isOn(MgrStaticFlags::_8)) {
+        mRequestedMsg &= ~(1 << msg);
+        return;
+    }
+
+    mMessage = msg;
+    mJobType = 0;
+
+    if (mFlags.isOn(MgrFlag::_2)) {
+        mRequestedMsg &= ~(1 << msg);
+        return;
+    }
+
+    if (mFlags.isOff(MgrFlag::_40000)) {
+        phys::PhysicsMemSys::instance()->runJobsMaybe("placement_mgr");
+        mFlags.set(MgrFlag::_40000);
+    }
+
+    mFlags.set(MgrFlag::_20);
+
+    bool did_traverse = false;
+    switch (msg) {
+    case 1:
+        mJobType = 1;
+        threadTraverse(mTraverseResultIdx);
+        mFlags.set(MgrFlag::_200000);
+        mFlags.set(MgrFlag::_400000);
+        _690 |= 1;
+        did_traverse = true;
+        break;
+    case 2:
+        threadLoadUnloadCheck(0, 0);
+        break;
+    case 3:
+    case 4: {
+        const s32 column = (static_cast<s32>(mCameraPos.x) + 5000) / 1000;
+        const s32 row = (static_cast<s32>(mCameraPos.z) + 4000) / 1000;
+        mPlacementMapMgr->updateMapArrayPtrsForPosition(column, row);
+        mPlacementMapMgr->unloadMapsThatAreTooFar();
+        threadLoadUnloadCheck(0, 1);
+        mPlacementMapMgr->updateHkscLoadStatusesMaybe();
+        threadTraverse(mTraverseResultIdx);
+
+        const s32 old_idx = mTraverseResultIdx;
+        mTraverseResultIdx = 1 - old_idx;
+        if (msg == 3) {
+            mPlacementActors->threadSpawnGenGroupActors(mCameraPos,
+                                                        &mTraverseResults[old_idx].actors);
+            _30 = 4;
+            threadLoadUnloadCheck(1, 0);
+        }
+        mFlags.reset(MgrFlag::_200);
+        break;
+    }
+    case 5:
+        mPlacementActors->reinitActorDataEntryForTreeBuild();
+        mPlacementActors->rebuildTree(mPlacementTree);
+        break;
+    default:
+        break;
+    }
+
+    const s32 idx = did_traverse ? mTraverseResultIdx : 1 - mTraverseResultIdx;
+    const f32 dx = mPrevPlayerPos.x - mPlayerPos.x;
+    const f32 dy = mPrevPlayerPos.y - mPlayerPos.y;
+    const f32 dz = mPrevPlayerPos.z - mPlayerPos.z;
+    const f32 dist = std::sqrt(dx * dx + dy * dy + dz * dz);
+
+    bool should_check;
+    if (_2c == 5) {
+        should_check = true;
+    } else {
+        should_check = dist > 2.0f && _2c == 0;
+        if (_2c == 4) {
+            mFlags.set(MgrFlag::_200000);
+            mFlags.set(MgrFlag::_400000);
+        }
+    }
+
+    if (mFlags.isOff(MgrFlag::_80000) && mFlags.isOff(MgrFlag::_100000)) {
+        if (!(mNumRegisteredObjects < 1 && !(did_traverse || should_check || _30 == 3)))
+            threadHandleChecksAndDirectActorGen(idx);
+    }
+
+    if (mFlags.isOn(MgrFlag::_200000)) {
+        mJobType = 2;
+        if ((_690 & 8) == 0)
+            mMassRenderer->setup(mTraverseResults[idx].pre_actors, mCameraPos, 1000.0f);
+        mFlags.reset(MgrFlag::_200000);
+    }
+
+    if (mFlags.isOn(MgrFlag::_400000)) {
+        mJobType = 3;
+        if ((_690 & 8) == 0)
+            mMassRenderer->update(this);
+        mFlags.reset(MgrFlag::_400000);
+    }
+
+    if (did_traverse)
+        mFlags.set(MgrFlag::_400);
+
+    if (mFlags.isOn(MgrFlag::_100000)) {
+        mFlags.set(MgrFlag::_80000);
+        mFlags.reset(MgrFlag::_100000);
+    }
+
+    mRequestedMsg &= ~(1 << msg);
+    mMessage = 0;
+    mJobType = 0;
+    mFlags.reset(MgrFlag::_20);
+}
+
+bool PlacementMgr::invoked1(void* arg) {
+    auto* task = static_cast<act::BaseProcCreateTask*>(arg);
+    if (!sead::IsDerivedFrom<act::BaseProcCreateTask>(task))
+        return false;
+
+    Object* obj = task->getMapObject();
+    if (obj == nullptr)
+        return false;
+
+    if (obj->getId() == mNextObjectId)
+        return false;
+
+    ObjectLinkData* link_data = obj->getLinkData();
+    if (link_data != nullptr) {
+        if (!link_data->x_0())
+            return false;
+    }
+
+    return true;
+}
+
+bool PlacementMgr::invoked2(void* arg) {
+    invoked2_(arg);
+    return true;
+}
+
+// NON_MATCHING: the state machine is identical, but this build lays out the shared "return
+// false" block and the case-2 branch with the opposite polarity, which shifts a few branch
+// targets (the code size is the same).
+bool PlacementMgr::calcRemoveInnerData() {
+    switch (_7f0) {
+    case 0:
+        for (s32 i = 0; i < mNumRegisteredObjects; ++i)
+            mRegisteredObjects[i]->resetFlags0(Object::Flag0::_20000);
+        mNumRegisteredObjects = 0;
+
+        mPlacementMapMgr->routeStuff(mTeraSystem);
+
+        delete mVillagerMgr;
+        mVillagerMgr = nullptr;
+
+        delete mPlacementObjs;
+
+        for (auto& r : mTraverseResults)
+            r.pre_actors.freeBuffer();
+        for (auto& r : mTraverseResults)
+            r.actors.freeBuffer();
+        for (auto& r : mTraverseResults)
+            r._20.freeBuffer();
+        for (auto& r : mTraverseResults)
+            r._30.freeBuffer();
+        for (auto& r : mTraverseResults)
+            r._40.freeBuffer();
+        for (auto& r : mTraverseResults)
+            r._50.freeBuffer();
+        for (auto& r : mTraverseResults)
+            r.dragon_item_drop_targets.freeBuffer();
+        for (auto& r : mTraverseResults)
+            r._70.freeBuffer();
+
+        if (mClusteredRenderer != nullptr) {
+            mClusteredRenderer->destroy();
+            mClusteredRenderer = nullptr;
+        }
+
+        delete mPlacementTree;
+        mPlacementTree = nullptr;
+
+        mMassRenderer->x_3();
+
+        _7f0++;
+        return false;
+    case 1:
+        if (!mMassRenderer->x_4())
+            return false;
+
+        delete mMassRenderer;
+        mMassRenderer = nullptr;
+
+        if (mFlags.isOff(MgrFlag::_800)) {
+            mPlacementMapMgr->removeInnerData();
+            mPlacementActors->removeInnerData1();
+        }
+
+        _7f0++;
+        return false;
+    case 2:
+        if (mFlags.isOn(MgrFlag::_800)) {
+            _7f0 = 3;
+            return false;
+        }
+
+        if (mPlacementActors->removeInnerData2())
+            _7f0++;
+        return false;
+    case 3:
+        delete mPlacementNavi;
+        mPlacementNavi = nullptr;
+        if (_250 != nullptr)
+            operator delete(_250);
+
+        if (mFlags.isOff(MgrFlag::_800)) {
+            x_3();
+            for (s32 i = 0; i < 0x40; ++i)
+                mPlacementMapMgr->mMaps[i + mPlacementMapMgr->_1c].unloadStaticMubin();
+            mPlacementActors->setNumInUseForStaticGroup(mNumStaticObjs);
+        } else {
+            delete mPlacementMapMgr;
+            delete mPlacementActors;
+            delete mPlacement18;
+            mPlacementActors = nullptr;
+            mPlacementMapMgr = nullptr;
+            mPlacement18 = nullptr;
+        }
+
+        _7f0++;
+        return true;
+    default:
+        return true;
+    }
+}
+
+void PlacementMgr::initBeforeStageGenB() {
+    mPlacementMapMgr->updateHkscLoadStatusesMaybe();
+
+    mMassRenderer->setup(mTraverseResults[1 - mTraverseResultIdx].pre_actors, mCameraPos, 1000.0f);
+    mMassRenderer->update(this);
+}
+
+void PlacementMgr::stopThreads() {
+    if (mThread != nullptr) {
+        mFlags.set(MgrFlag::_2);
+        _278 = 0;
+    }
+
+    stopThread();
+}
+
+void PlacementMgr::stopThread() {
+    if (mThread != nullptr) {
+        mThread->quitAndDestroySingleThread(false);
+        phys::PhysicsMemSys::instance()->destroyThread(mThread, false);
+        delete mThread;
+        mThread = nullptr;
+    }
+
+    if (mClusteredRenderer != nullptr)
+        mClusteredRenderer->stopThread();
+}
+
+void PlacementMgr::createMapsAndInitAndStartPlacementThread(
+    sead::Heap* heap, gsys::ModelScene* scene, act::ActorCreator* actor_creator,
+    MapProperties* map_props, const sead::Vector3f* pos, sead::Heap* debug_heap, s32 num_objs) {
+    mFlags.set(MgrFlag::_800);
+
+    mPlacementActors = new (heap) PlacementActors(heap, actor_creator, num_objs, debug_heap);
+
+    mPlacement18 = new (heap) Placement18(heap, debug_heap);
+    mPlacementActors->mP18 = mPlacement18;
+
+    mPlacementMapMgr = new (heap) PlacementMapMgr(heap, map_props, mPlacementActors, mPlacement18);
+
+    if (sSomeStageGlobal != nullptr) {
+        nullsub_3745(sSomeStageGlobal, map_props);
+    }
+
+    sPlacementMapMgr = mPlacementMapMgr;
+    mPlacementMapMgr->initStaticMaps(heap);
+
+    initAndStartPlacementThread(mPlacementActors, mPlacementMapMgr, mPlacement18, heap, scene,
+                                actor_creator, map_props, pos, debug_heap);
 }
 
 }  // namespace ksys::map
