@@ -1,5 +1,4 @@
 #include "KingSystem/Physics/CharacterController/physCharacterControllerRigidBody.h"
-#include "KingSystem/Physics/CharacterController/physCharacterController.h"
 
 namespace ksys::phys {
 

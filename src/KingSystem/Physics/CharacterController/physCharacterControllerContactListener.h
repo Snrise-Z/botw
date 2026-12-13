@@ -25,10 +25,9 @@ private:
     u64 _68{};                                  // 0x68
     bool _70{};                                 // 0x70
     sead::Vector3f _74 = sead::Vector3f::zero;  // 0x74
-    sead::Vector3f _80 = sead::Vector3f::zero;  // 0x80
-    sead::Vector3f _8c = sead::Vector3f::zero;  // 0x8c
+    sead::Vector3f _80 = sead::Vector3f::ey;    // 0x80
+    sead::Vector3f _8c = sead::Vector3f::ez;    // 0x8c
     sead::Vector3f _98 = sead::Vector3f::zero;  // 0x98
-    u8 _a4[0x4];                                // 0xa4
 };
 KSYS_CHECK_SIZE_NX150(CharacterControllerContactListener, 0xa8);
 

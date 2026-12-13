@@ -9,7 +9,6 @@ namespace ksys::phys {
 class CharacterFormSetCapsule : public CharacterFormSet {
     SEAD_RTTI_OVERRIDE(CharacterFormSetCapsule, CharacterFormSet)
 public:
-    explicit CharacterFormSetCapsule(f32 scale);
     ~CharacterFormSetCapsule() override;
 
 private:

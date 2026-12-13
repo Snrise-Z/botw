@@ -1,6 +1,5 @@
 #include "KingSystem/Physics/CharacterController/physCharacterFormSet.h"
 #include "KingSystem/Physics/RigidBody/Shape/physShape.h"
-#include "KingSystem/Utils/SafeDelete.h"
 
 namespace ksys::phys {
 
