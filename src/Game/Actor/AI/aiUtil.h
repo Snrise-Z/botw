@@ -46,6 +46,6 @@ bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor,
 
 /// Registers the actor linked to `link` as the actor's enemy target, using the given transform.
 void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
-                    const sead::Matrix34f& mtx, const sead::Vector3f* pos);
+                    const sead::Matrix34f* mtx, const sead::Vector3f* pos);
 
 }  // namespace uking::ai
