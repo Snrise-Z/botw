@@ -35,6 +35,7 @@ bool DestPlayerWarpBase::init_(sead::Heap* heap) {
 // dereferences the null result right after anyway, so behaviour is identical). Codegen only.
 void DestPlayerWarpBase::enter_(ksys::act::ai::InlineParamPack* params) {
     mWarpDestMtx = sead::Matrix34f::ident;
+    // A raw copy reproduces the original's bulk copy of the three components.
     memcpy(&mPlayerScale, &sead::Vector3f::ones, sizeof(mPlayerScale));
     mWaitOneFrame = false;
     mIsRestartPosSet = false;
@@ -81,8 +82,9 @@ void DestPlayerWarpBase::leave_() {
 
 void DestPlayerWarpBase::loadParams_() {}
 
-// NON_MATCHING: values are kept in different registers and the floating point operations and
-// stores are scheduled in a different order. Codegen only.
+// NON_MATCHING: only register allocation (the operands of the position difference end up in
+// different registers) and basic block ordering (the restart-position block is emitted inline
+// instead of out of line) differ. Codegen only.
 void DestPlayerWarpBase::calc_() {
     if (isFinished() || isFailed())
         return;
@@ -97,7 +99,8 @@ void DestPlayerWarpBase::calc_() {
         return;
     }
 
-    sead::Vector3f pos = mWarpDestMtx.getTranslation();
+    sead::Vector3f pos;
+    mWarpDestMtx.getTranslation(pos);
     if (canUpdateSavePos(pos) && act::PlayerInfo::instance()) {
         ksys::act::ActorLinkConstDataAccess accessor;
         ksys::act::acquireActor(&act::PlayerInfo::instance()->getPlayerLink(), &accessor);
@@ -107,21 +110,20 @@ void DestPlayerWarpBase::calc_() {
         const f32 dz = pos.z - mtx.m[2][3];
         if (dx * dx + dz * dz >= 1.0f) {
             ksys::Timer::update(&mTimer, -1.0f);
-            if (mTimer <= 0.0f)
-                setFinished();
-            return;
-        }
+            if (mTimer > 0.0f)
+                return;
+        } else {
+            sead::Vector3f rot;
+            mWarpDestMtx.getRotation(rot);
+            const f32 angle = rot.y;
 
-        sead::Vector3f rot;
-        mWarpDestMtx.getRotation(rot);
-        const f32 angle = rot.y;
-
-        if (!mIsRestartPosSet) {
-            setRestartPos(pos, angle);
-            mIsRestartPosSet = true;
-            return;
+            if (!mIsRestartPosSet) {
+                setRestartPos(pos, angle);
+                mIsRestartPosSet = true;
+                return;
+            }
+            setPlayerSavePos(pos, angle);
         }
-        setPlayerSavePos(pos, angle);
     }
     setFinished();
 }
