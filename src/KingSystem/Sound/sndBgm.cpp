@@ -1,6 +1,7 @@
 #include "KingSystem/Sound/sndBgm.h"
 
 #include "KingSystem/GameData/gdtManager.h"
+#include "KingSystem/Sound/sndSilenceBgm.h"
 
 namespace ksys::snd {
 

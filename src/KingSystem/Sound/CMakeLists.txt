@@ -19,12 +19,13 @@ target_sources(uking PRIVATE
   sndOcclusionMgr.h
   sndResourceList.h
   sndResourceManager.h
+  sndSilenceBgm.h
   sndSound.cpp
   sndSound.h
-  sndSoundCalcThread.cpp
-  sndSoundCalcThread.h
-  sndSoundDucking.cpp
-  sndSoundDucking.h
+  sndSoundCalcThread2.cpp
+  sndSoundCalcThread2.h
+  sndSoundDuckingGroup.cpp
+  sndSoundDuckingGroup.h
   sndSoundReverbArea.cpp
   sndSoundReverbArea.h
   sndSoundReverbAreaMgr.h

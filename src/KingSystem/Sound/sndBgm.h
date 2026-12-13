@@ -30,17 +30,6 @@ public:
     bool mOccluded;
 };
 
-/// Bgm that silences other music while special (e.g. "animal master") music plays.
-class SilenceBgm : public Bgm {
-public:
-    SEAD_RTTI_OVERRIDE(SilenceBgm, Bgm)
-
-    explicit SilenceBgm(const BgmArg& arg);
-
-private:
-    void init(const BgmArg& arg);
-};
-
 /// 0x7100ffdc80: returns the currently playing Bgm, if any.
 Bgm* getBgm();
 
