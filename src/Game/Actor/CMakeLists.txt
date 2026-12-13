@@ -33,6 +33,7 @@ target_sources(uking PRIVATE
   actRideable.h
   actRideableBase.h
   actRoot7.h
+  actSharpWeaponAddParam.h
   actSineEaseTimer.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
