@@ -59,6 +59,8 @@ public:
     virtual ~ScalableFontMgr();
 
     void initialize(const InitializeArg& arg);
+
+    /// Advances the scalable font manager.
     void update();
 
     /// Returns the scalable font called @a name, or nullptr if there is none.

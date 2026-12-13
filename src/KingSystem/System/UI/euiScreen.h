@@ -49,6 +49,13 @@ public:
     enum class OpenOption : s32;
     enum class CloseOption : s32;
 
+    /// Per-screen flags. Bit 0 is the only one whose exact meaning is known; bit 2 makes
+    /// ScreenMgr::updateScreenAll postpone the screen's update until the other screens are done.
+    enum Flags : u8 {
+        Flag_OwnInitializeHeap = 1 << 0,
+        Flag_DeferredUpdate = 1 << 2,
+    };
+
     Screen();
     virtual ~Screen();
 
@@ -142,6 +149,13 @@ public:
     /// @return the box cursor node that is currently active, if any.
     BoxCursorNode* getBoxCursorNode_() const;
 
+    /// Removes the given node from every route node of this screen.
+    void eraseBoxCursorNodeFromRouteNodes(const BoxCursorNode* node);
+    /// Records whether this screen must destroy its own initialization heap when unloaded.
+    void setOwnInitializeHeap(bool own);
+
+    friend class ScreenMgr;
+
 protected:
     ScreenMgr* mScreenMgr;          // 0x28
     LayoutEx* mLayout;              // 0x30
@@ -150,11 +164,15 @@ protected:
     UIController* mUIController;    // 0x60
     nn::ui2d::DrawInfo* mDrawInfo;  // 0x68
     TagProcessor* mTagProcessor;    // 0x70
-    u8 _78[0x48];                   // 0x78
+    u8 _78[0xb8 - 0x78];            // 0x78
+    sead::Heap* mInitializeHeap;    // 0xb8
     s32 mScreenId;                  // 0xc0
-    u8 _c4[0x40];                   // 0xc4
+    u8 _c4[0xfc - 0xc4];            // 0xc4
+    s8 mRenderType;                 // 0xfc
+    u8 _fd[0x104 - 0xfd];           // 0xfd
     u8 mIsButtonUpdateEnabled;      // 0x104
-    u8 _105[0x108 - 0x105];         // 0x105
+    u8 _105[0x107 - 0x105];         // 0x105
+    u8 mFlags;                      // 0x107
 };
 
 KSYS_CHECK_SIZE_NX150(Screen, 0x108);

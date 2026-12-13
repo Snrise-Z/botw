@@ -18,7 +18,7 @@ struct NavMeshCharacterParam {
           max_acceleration(cDefaultLimit), max_deceleration(cDefaultLimit),
           max_angular_velocity(cDefaultLimit), avoidance_radius(1.0f), avoidance_turning_rate(1.0f),
           avoidance_acceleration(100.0f), avoidance_quality(1.0f), avoidance_speed(0.01f),
-          _4c(0.0f), type(NavMeshCharacterType::NPC), avoidance_num_obstacles(0),
+          avoidance_max_speed(0.0f), type(NavMeshCharacterType::NPC), avoidance_num_obstacles(0),
           avoidance_avoid_others(false), avoidance_enabled(false) {}
 
     /// Default limit for the movement speeds, effectively unlimited.
@@ -42,7 +42,7 @@ struct NavMeshCharacterParam {
     f32 avoidance_acceleration;   // 0x40
     f32 avoidance_quality;        // 0x44
     f32 avoidance_speed;          // 0x48
-    f32 _4c;                      // 0x4c
+    f32 avoidance_max_speed;      // 0x4c
     NavMeshCharacterType type;    // 0x50
     s32 avoidance_num_obstacles;  // 0x54
     bool avoidance_avoid_others;  // 0x58

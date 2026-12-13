@@ -256,7 +256,7 @@ bool AutoPlacementMgr::init(sead::Heap* heap) {
     for (u32 i = 0; i < mNumValues; ++i)
         mValues[i] = 0;
 
-    if (!mNonAutoPlacementInfo.init())
+    if (!mNonAutoPlacementInfo.init(heap, 0))
         return false;
 
     if (!mRoadNpcRestStationMgr.initPlacementInfo(heap))
