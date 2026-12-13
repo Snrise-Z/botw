@@ -203,7 +203,8 @@ void LinkTag::triggerLinkedActors() {
     mFlags.reset(Flag::_80);
 }
 
-// NON_MATCHING: register allocation, instruction scheduling and loop strength reduction differ.
+// NON_MATCHING: register allocation and instruction scheduling differ; the original rematerialises
+// the link limit inside each switch case while ours hoists it before the switch.
 void LinkTag::calcOther(bool changed) {
     if (changed)
         _1e3 = 0;
@@ -274,27 +275,26 @@ void LinkTag::calcOther(bool changed) {
     }
 
     if (compute_flags) {
-        new_flags = triggered ? (old_flags | 0x10) : (old_flags & ~0x10);
+        new_flags = triggered ? (old_flags | u16(Flag::_10)) : (old_flags & u16(~u16(Flag::_10)));
         mFlags.setDirect(new_flags);
     }
 
     const gdt::FlagHandle handle = obj->getRevivalGameDataFlagHash();
     const bool increment_save = obj->getFlags().isOn(Object::Flag::IncrementSave);
 
-    if (triggered != ((new_flags & 0x8) != 0)) {
+    const u16 is_flag_set_bit = u16(Flag::IsFlagSet);
+    if (triggered != ((new_flags & is_flag_set_bit) != 0)) {
         if (_1e3 == 0) {
             if (increment_save) {
-                const bool was_off = (old_flags & 0x8) == 0;
                 triggered = true;
-                if (was_off)
+            } else if ((new_flags & u16(Flag::SaveFlagOnOffType1)) != 0) {
+                triggered = true;
+                if ((new_flags & is_flag_set_bit) == 0)
                     _1e3 = 1;
-            } else if ((new_flags & 0x100) != 0) {
-                triggered = true;
             } else {
-                const bool bit9_off = (new_flags & 0x200) == 0;
-                const bool was_off = (old_flags & 0x8) == 0;
-                triggered = triggered && bit9_off;
-                if ((new_flags & 0x200) != 0 && was_off) {
+                triggered = triggered && (new_flags & u16(Flag::SaveFlagOnOffType2)) == 0;
+                if ((new_flags & u16(Flag::SaveFlagOnOffType2)) != 0 &&
+                    (new_flags & is_flag_set_bit) != 0) {
                     triggered = false;
                     _1e3 = 1;
                 }
@@ -305,13 +305,13 @@ void LinkTag::calcOther(bool changed) {
     }
 
     if (obj->getFlags().isOn(Object::Flag::_8)) {
-        mFlags.reset(Flag::_80);
+        if ((new_flags & u16(Flag::_80)) != 0)
+            triggerLinkedActors();
         return;
     }
 
     bool trigger_links = false;
-    bool reset_flag = false;
-    if (triggered != ((new_flags & 0x8) != 0)) {
+    if (triggered != ((new_flags & is_flag_set_bit) != 0)) {
         updateIsFlagSetFlag(triggered, false, changed);
 
         if (handle == gdt::InvalidHandle) {
@@ -326,21 +326,20 @@ void LinkTag::calcOther(bool changed) {
             gdt::Manager::instance()->setS32ByIdxForLinkTag(1, handle);
             trigger_links = true;
         }
-    } else if (!increment_save || (old_flags & 0x10) != 0 || (new_flags & 0x10) == 0) {
-        reset_flag = true;
+    } else if (!increment_save || (old_flags & u16(Flag::_10)) != 0 ||
+               (new_flags & u16(Flag::_10)) == 0) {
+        trigger_links = (new_flags & u16(Flag::_80)) != 0;
     } else {
         auto* mgr = gdt::Manager::instance();
         s32 value = 0;
         mgr->getS32(handle, &value, true);
         ++value;
         mgr->setS32ByIdxForLinkTag(value, handle);
-        trigger_links = (new_flags & 0x80) != 0;
+        trigger_links = (new_flags & u16(Flag::_80)) != 0;
     }
 
     if (trigger_links)
         triggerLinkedActors();
-    else if (reset_flag)
-        mFlags.reset(Flag::_80);
 }
 
 void LinkTag::requestJobPush() {
@@ -353,7 +352,7 @@ void LinkTag::requestJobPush() {
         mgr->setPushActorJobType3(true);
     }
 
-    if (mState == State::Calc && mFlags.isOff(Flag::_1)) {
+    if (mState == State::Calc && !isDeleteRequested()) {
         const s32 idx = mgr->getCurrentExtraJobArrayIdx();
         const u32 mask = 1u << idx;
         if ((mJobTypeMask.fetchOr(mask) & mask) == 0)
@@ -372,17 +371,23 @@ bool LinkTag::isTriggered(ObjectLink* link, s32 index) {
     enum { None, Set, Clear } action = None;
 
     act::BaseProc* proc = obj->getProc();
-    if (proc != nullptr && proc->getState() == State::Calc) {
+    if (proc != nullptr && (proc->getState() == State::Calc || proc->getState() == State::Delete)) {
         if (sead::IsDerivedFrom<LinkTag>(proc)) {
             const u16 proc_flags = static_cast<LinkTag*>(proc)->mFlags.getDirect();
-            if ((proc_flags & 0x40) == 0) {
+            if ((proc_flags & u16(Flag::NoChangeSignal)) == 0) {
                 if (link->type == MapLinkDefType::BasicSigOnOnly) {
-                    action = (proc_flags & 0x400) != 0 ? Set : Clear;
+                    action = (proc_flags & u16(Flag::_400)) != 0 ? Set : Clear;
                 } else {
-                    action = (((proc_flags >> 3) & 1) != ((proc_flags & 0x4) >> 2)) ? Set : Clear;
+                    action = ((proc_flags & u16(Flag::IsFlagSet)) != 0) !=
+                                     ((proc_flags & u16(Flag::IsNegated)) != 0) ?
+                                 Set :
+                                 Clear;
                 }
             } else {
-                action = (((proc_flags >> 5) & 1) != ((proc_flags & 0x4) >> 2)) ? Set : Clear;
+                action = ((proc_flags & u16(Flag::_20)) != 0) !=
+                                 ((proc_flags & u16(Flag::IsNegated)) != 0) ?
+                             Set :
+                             Clear;
             }
         } else if (sead::IsDerivedFrom<act::Actor>(proc)) {
             action =
@@ -391,7 +396,7 @@ bool LinkTag::isTriggered(ObjectLink* link, s32 index) {
             action = Clear;
         }
     } else if (u32(link->type) - u32(MapLinkDefType::DeadUp) < 2) {
-        if ((obj->getFlags0().getDirect() & 0x100000) != 0 ||
+        if (obj->getFlags0().isOn(Object::Flag0::_100000) ||
             obj->checkRevivalFlag(ActorData::Flag::RevivalEnable))
             action = Set;
     }
@@ -431,7 +436,7 @@ void LinkTag::updateIsFlagSetFlag(bool is_flag_set, bool skip_link_update, bool 
                     ObjectLink* links = data->mLinksOther.links.getBufferPtr();
                     const bool same_polarity =
                         is_flag_set == mObject->getFlags().isOn(Object::Flag::IsLinkTagNAndOrNOr);
-                    for (s32 i = 0; i < s32(num); ++i) {
+                    for (u32 i = 0; i < num; ++i) {
                         ObjectLink& link = links[i];
                         if (link.other_obj == nullptr)
                             continue;
@@ -476,20 +481,20 @@ void LinkTag::updateIsFlagSetFlag(bool is_flag_set, bool skip_link_update, bool 
     }
 
     u16 flags = mFlags.getDirect();
-    const bool different = is_flag_set != ((flags & 0x4) != 0);
+    const bool different = is_flag_set != ((flags & u16(Flag::IsNegated)) != 0);
     if (changed) {
-        flags &= ~0x800;
+        flags &= u16(~u16(Flag::_800));
         mFlags.setDirect(flags);
     }
     if (different) {
-        if ((flags & 0x400) == 0) {
-            flags |= 0x800;
+        if ((flags & u16(Flag::_400)) == 0) {
+            flags |= u16(Flag::_800);
             mFlags.setDirect(flags);
         }
-        flags |= 0x400;
+        flags |= u16(Flag::_400);
         mFlags.setDirect(flags);
-    } else if ((flags & 0x800) != 0) {
-        flags &= 0xf3ff;
+    } else if ((flags & u16(Flag::_800)) != 0) {
+        flags &= u16(~(u16(Flag::_400) | u16(Flag::_800)));
         mFlags.setDirect(flags);
     }
 
