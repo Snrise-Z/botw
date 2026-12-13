@@ -23,6 +23,12 @@ target_sources(uking PRIVATE
     actLODMgr.h
     actModelBindInfo.cpp
     actModelBindInfo.h
+    actMultiBoneActorBind.cpp
+    actMultiBoneActorBind.h
+    actMultiBoneActorBind12.cpp
+    actMultiBoneActorBind16.cpp
+    actMultiBoneActorBind20.cpp
+    actMultiBoneActorBind36.cpp
     actNearestActorSearch.cpp
     actNearestActorSearch.h
     actPlayerArmors.cpp
@@ -52,6 +58,7 @@ target_sources(uking PRIVATE
     Awareness/actAwareness.h
     Awareness/actAwarenessDefs.cpp
     Awareness/actAwarenessDefs.h
+    Awareness/actAwarenessFilter.h
     Awareness/actAwarenessHearingSensor.h
     Awareness/actAwarenessHearingSensorParam.h
     Awareness/actAwarenessInstance.cpp

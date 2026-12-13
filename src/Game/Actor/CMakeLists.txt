@@ -11,6 +11,8 @@ add_subdirectory(Query)
 add_subdirectory(System)
 
 target_sources(uking PRIVATE
+  actActorInstParams.cpp
+  actActorInstParams.h
   actActorLink.h
   actActorLinkEx.h
   actActorObserver.h
@@ -27,8 +29,11 @@ target_sources(uking PRIVATE
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
   actMessageSenderDetonateSwallowedBomb.h
+  actMessageSenderEnemyNotice.h
   actNpcShopData.h
   actObserverContactLayer.h
+  actPriestBossMetaAIUnit.cpp
+  actPriestBossMetaAIUnit.h
   actSineEaseTimer.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
