@@ -20,13 +20,7 @@ namespace uking::ai {
 // identical.
 StoneOctarockWait::StoneOctarockWait(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
-// NON_MATCHING: the original inlines the base DamageCallback destructor into this destructor;
-// this build unregisters the callback here and then still calls the base destructor, whose
-// removal check is a no-op because the callback was already unregistered. Behaviour is identical.
-StoneOctarockWait::~StoneOctarockWait() {
-    if (mDamageCallback.mDamageManager)
-        mDamageCallback.mDamageManager->removeDamageCallback(&mDamageCallback);
-}
+StoneOctarockWait::~StoneOctarockWait() = default;
 
 bool StoneOctarockWait::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
