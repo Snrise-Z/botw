@@ -28,6 +28,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelSceneConfig.h
   include/gsys/gsysIModelProcedural.h
   include/gsys/gsysIModelScenePassCallback.h
+  include/gsys/gsysIModelShaderCallback.h
   include/gsys/gsysIResourceEditor.h
   include/gsys/gsysIResourceEditorCallback.h
   include/gsys/gsysModelUnit.h

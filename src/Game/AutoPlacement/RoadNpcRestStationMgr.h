@@ -1,5 +1,6 @@
 #pragma once
 
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -19,6 +20,14 @@ public:
 
     /// The delegate that looks up a rest station's position by name.
     void* getGetPosByNameDelegate() { return &mGetPosByNameDelegate; }
+
+    /// An NPC that is assigned to a rest station.
+    class Npc {
+    public:
+        ksys::act::BaseProcLink mProcLink;  // 0x0
+        u8 _10[0x840 - sizeof(mProcLink)];
+    };
+    KSYS_CHECK_SIZE_NX150(Npc, 0x840);
 
 private:
     // The class has not been decompiled yet; only the size and the getPosByName delegate are known.
