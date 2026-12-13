@@ -19,6 +19,10 @@ class StaticCompound;
 class StaticCompoundRigidBodyGroup;
 }  // namespace ksys::phys
 
+namespace uking::behavior {
+class OnChangeXLinkCreateForLocator;
+}
+
 namespace ksys::act {
 class ActorCreator;
 }  // namespace ksys::act
@@ -32,6 +36,7 @@ class PlacementActors;
 
 class PlacementMap {
     friend class PlacementMapMgr;
+    friend class uking::behavior::OnChangeXLinkCreateForLocator;
     friend class ksys::act::ActorCreator;
 
     struct HkscRes {

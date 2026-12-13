@@ -1,8 +1,11 @@
 #include "Game/Actor/Action/actionHorseRideStopCommand.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
-HorseRideStopCommand::HorseRideStopCommand(const InitArg& arg) : HorseRideCommand(arg) {}
+HorseRideStopCommand::HorseRideStopCommand(const InitArg& arg)
+    : HorseRideCommand(arg), mSender(*mActor) {}
 
 HorseRideStopCommand::~HorseRideStopCommand() = default;
 
@@ -24,6 +27,10 @@ void HorseRideStopCommand::loadParams_() {
 
 void HorseRideStopCommand::calc_() {
     HorseRideCommand::calc_();
+}
+
+bool HorseRideStopCommand::sendCommand(ksys::act::Actor& actor) {
+    return mSender.sendMessageToActor(actor, true);
 }
 
 }  // namespace uking::action
