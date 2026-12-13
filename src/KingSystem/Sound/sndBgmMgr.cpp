@@ -3,7 +3,6 @@
 #include <basis/seadNew.h>
 
 #include "KingSystem/Sound/sndBgmEntryList.h"
-#include "KingSystem/Sound/sndBgmGroup.h"
 #include "KingSystem/Sound/sndBgmPriorityList.h"
 #include "KingSystem/Sound/sndBgmSLinkMgr.h"
 #include "KingSystem/Sound/sndMusicDefinition.h"
@@ -15,7 +14,7 @@ BgmMgr::BgmMgr() : mFader(0.0f) {
     mFreeList.setWork(mNodePool, 0x18, 16);
     mMaxNum = 16;
     mBgmSLinkMgr = nullptr;
-    _248 = 0;
+    mFlags2 = 0;
 }
 
 BgmMgr::~BgmMgr() {

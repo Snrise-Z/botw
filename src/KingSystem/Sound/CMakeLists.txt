@@ -7,7 +7,6 @@ target_sources(uking PRIVATE
   sndBattleBgmGroup.h
   sndBgmArg.h
   sndBgmEntryList.h
-  sndBgmGroup.h
   sndBgmMgr.cpp
   sndBgmMgr.h
   sndBgmPriorityList.h

@@ -109,7 +109,7 @@ private:
     // Free-list storage for 16 entries ({ BgmSLinkUser* mKey; sead::ListNode mListNode; }).
     u8 mNodePool[16 * 0x18];    // 0xbc
     BgmSLinkMgr* mBgmSLinkMgr;  // 0x240
-    u16 _248;                   // 0x248
+    u16 mFlags2;                // 0x248
 };
 KSYS_CHECK_SIZE_NX150(BgmMgr, 0x250);
 

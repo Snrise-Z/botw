@@ -17,7 +17,7 @@ public:
 
     /// Writes the balance of a single output channel to @p out.
     virtual void calcSpeakerBalance(SpeakerChannelVolume* out, DeviceType device, int channelIndex,
-                                    f32 volume);
+                                    f32 volume) = 0;
 
     /// Selects the output channel from @p channelIndex and forwards to the single-channel overload.
     virtual void calcSpeakerBalance(SpeakerChannelVolume* out, DeviceType device, int numChannels,
