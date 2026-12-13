@@ -62,6 +62,7 @@ public:
     static bool x_42(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isOnLadderMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isInAirMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static bool isSuperJumping(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isParagliderOut(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isSquattingStillMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isWaterDivingJumpActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
