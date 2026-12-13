@@ -197,6 +197,7 @@ public:
 
     const MesTransceiverId* getMesTransceiverId() const { return mMsgTransceiver.getId(); }
     ActorMessageTransceiver& getMessageTransceiver() { return mMsgTransceiver; }
+    BaseProcLink& getCreateArgBaseProcLink() { return mCreateArgBaseProcLink; }
     void sendMessage(const MesTransceiverId& dest, const MessageType& type, void* user_data,
                      bool ack);
     bool sendMessageMaybe(const MesTransceiverId& dest, const MessageType& type, void* user_data,
@@ -374,6 +375,7 @@ public:
     void emitBasicSigOn();
     void emitBasicSigOff();
     bool checkBasicSig() const;
+    bool checkLinkBasicSig();
 
     /// Emits the "dead up" signal, drops the actor's life to zero and requests revival.
     void emitDeadUpLifeZeroAndSetRevival();

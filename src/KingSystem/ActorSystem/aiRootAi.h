@@ -58,6 +58,11 @@ public:
     bool createAiClass(InstParamPack::Buffer* params, sead::Heap* heap);
     /// @returns whether the current child is the first one.
     bool isChildIdx0() const;
+
+    /// Returns the first child cast to an AI, or nullptr if it is not an AI.
+    /// The body (at 0x7100d65cbc) has not been decompiled yet; only its signature is known.
+    Ai* getFirstAiChild();
+
     void onActorPreDelete1();
     bool cleanUp();
 

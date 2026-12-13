@@ -164,6 +164,10 @@ inline bool acquireActor(BaseProcLink* link, ActorLinkConstDataAccess* accessor)
 /// The body (at 0x7100d12e64) has not been decompiled yet; only its signature is known.
 bool isRidingActor(const ActorLinkConstDataAccess* accessor);
 
+/// Acquires the actor that the given actor links to under the link name `key` into `accessor`.
+/// The body (at 0x7100ee2260) has not been decompiled yet; only its signature is known.
+void findLinkedActor(BaseProcAccessor* accessor, Actor* actor, const sead::SafeString& key);
+
 /// Finds the map object referenced by an actor's link data, matching @a name and
 /// @a unique_name. If @a out_index is not null, the index of the matching reference is
 /// written to it.
