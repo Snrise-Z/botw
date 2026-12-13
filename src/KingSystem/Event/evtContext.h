@@ -3,17 +3,28 @@
 #include "KingSystem/Event/evtBaseProcLinkForEvent.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class Heap;
+}
+
 namespace ksys::evt {
 
-/// Manages the event flow objects that are currently active.
+/// An active event context: owns the event's BaseProcLink and manages the event flow
+/// objects that are currently running.
 ///
-/// Only the parts that are needed by Event are modelled so far.
+/// Only the parts used by Manager and Event are modelled so far.
 class Context {
 public:
-    Context();
+    Context(sead::Heap* heap, BaseProcLinkForEvent& link);
     virtual ~Context();
 
     BaseProcLinkForEvent* getBaseProcLinkForEvent() { return &mBaseProcLinkForEvent; }
+
+    bool calc();
+    void updateEventsStatus();
+    void setFlag4();
+    void setNoDeleteCurrentActor(bool no_delete);
+    void startEventFlow(bool start);
 
 private:
     u8 _08[0x10];                                // 0x08
