@@ -8,33 +8,33 @@
 	branch = master
 [submodule "lib/sead"]
 	path = lib/sead
-	url = https://github.com/open-ead/sead
-	branch = master
+	url = https://github.com/Snrise-Z/sead
+	branch = botw
 [submodule "lib/NintendoSDK"]
 	path = lib/NintendoSDK
-	url = https://github.com/open-ead/nnheaders
-	branch = master
+	url = https://github.com/Snrise-Z/nnheaders
+	branch = botw
 [submodule "lib/nnsdk"]
 	path = lib/nnsdk
-	url = https://github.com/open-ead/nnsdk
-	branch = main
+	url = https://github.com/Snrise-Z/nnsdk
+	branch = botw
 [submodule "lib/nnware"]
 	path = lib/nnware
-	url = https://github.com/open-ead/nnware
-	branch = main
+	url = https://github.com/Snrise-Z/nnware
+	branch = botw
 [submodule "lib/agl"]
 	path = lib/agl
-	url = https://github.com/open-ead/agl
-	branch = master
+	url = https://github.com/Snrise-Z/agl
+	branch = botw
 [submodule "lib/EventFlow"]
 	path = lib/EventFlow
-	url = https://github.com/open-ead/EventFlow
-	branch = master
+	url = https://github.com/Snrise-Z/EventFlow
+	branch = botw
 [submodule "toolchain/nx-decomp-tools-binaries"]
 	path = toolchain/nx-decomp-tools-binaries
 	url = https://github.com/open-ead/nx-decomp-tools-binaries
 	branch = master
 [submodule "lib/xlink2"]
 	path = lib/xlink2
-	url = https://github.com/Nitr4m12/xlink2
-	branch = main
+	url = https://github.com/Snrise-Z/xlink2
+	branch = botw

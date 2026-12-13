@@ -12,6 +12,9 @@ class PauseCtrl {
     virtual ~PauseCtrl();
 
 public:
+    /// Returns whether the scene must not be frozen even when a pause is requested.
+    bool doNotFreezeScene();
+
     /// Sets or clears pause flag @a flag.
     void setFlag(s32 flag, bool value);
 
