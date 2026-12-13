@@ -200,6 +200,16 @@ getSystemGroupHandlerFromProcLink(ksys::act::BaseProcLink* link, ksys::phys::Con
 /// The body (0x710073cdfc) has not been decompiled yet; only its signature is known.
 s32 getPartsActorDropTableIndex(ksys::act::Actor* actor, ksys::act::BaseProcLink& link);
 
+/// Selects the actor name and the weapon to equip for a Yiga assassin.
+/// @param name written with the actor name to create.
+/// @param weapon written with the weapon to equip (may be empty).
+/// @param is_junior whether the Junior assassin variant should be forced.
+/// @param npc_name the name of the NPC the assassin replaces, used to pick a name variant.
+/// @return whether a weapon was selected.
+/// The body (0x710073d7fc) has not been decompiled yet; only its signature is known.
+bool selectYigaAssassinNameAndWeapon(sead::SafeString* name, sead::SafeString* weapon,
+                                     bool is_junior, const char* npc_name);
+
 }  // namespace uking::act
 
 namespace ksys::act {
