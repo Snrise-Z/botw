@@ -2,6 +2,10 @@
 
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace ksys::act {
+class AwarenessSource;
+}
+
 namespace uking::action {
 
 class AvoidingCloseMoveBase : public ksys::act::ai::Action {
@@ -18,6 +22,10 @@ public:
 protected:
     void calc_() override;
 
+    virtual void calcAvoidNearbyActorsOffset(sead::Vector3f* offset);
+    virtual ksys::act::AwarenessSource* getNearbyActor(s32 index) const;
+    virtual bool isIgnoredNearbyActor(ksys::act::AwarenessSource* source) const;
+
     // static_param at offset 0x20
     const int* mWeaponIdx_s{};
     // static_param at offset 0x28
@@ -32,6 +40,11 @@ protected:
     const float* mBaseRotRatio_s{};
     // dynamic_param at offset 0x50
     sead::Vector3f* mTargetPos_d{};
+
+    /* 0x58 */ u8 _58[0x30];
+    /* 0x88 */ sead::Vector3f _88{0.0f, 0.0f, 0.0f};
+    /* 0x94 */ f32 _94{-1.0f};
 };
+KSYS_CHECK_SIZE_NX150(AvoidingCloseMoveBase, 0x98);
 
 }  // namespace uking::action

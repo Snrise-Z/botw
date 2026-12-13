@@ -1,5 +1,7 @@
 #include "KingSystem/Graphics/gfxCookSetLocationalLight.h"
 
+#include "KingSystem/Graphics/gfxLocationalLightMgr.h"
+
 namespace ksys::gfx {
 
 // NON_MATCHING: the original stores the adjacent light parameter constants as unaligned 64-bit
@@ -9,7 +11,7 @@ CookSetLocationalLight::CookSetLocationalLight() = default;
 CookSetLocationalLight::~CookSetLocationalLight() {
     _128 = 0;
     if (mListNode) {
-        unregisterLocationalLight(reinterpret_cast<u8*>(_50) + 0x538, mListNode);
+        unregisterLocationalLight(&mMgr->getList(), mListNode);
         mListNode = nullptr;
     }
     mBuffer.freeBuffer();
