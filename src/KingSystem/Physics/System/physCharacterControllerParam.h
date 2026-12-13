@@ -1,24 +1,17 @@
 #pragma once
 
 #include <container/seadBuffer.h>
-#include <prim/seadEnum.h>
 #include <utility/aglParameter.h>
 #include <utility/aglParameterList.h>
 #include <utility/aglParameterObj.h>
+#include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
 
 namespace ksys::phys {
 
 class CharacterFormSet;
 class CharacterController;
-class NavMeshCharacter;
 class Shape;
 struct ShapeParamObj;
-
-SEAD_ENUM(NavMeshCharacterType, Player, Horse, Enemy, Guardian, NPC, NPCGoron, NPCSwimmer,
-          NPCGerudoPassable, Fish, Animal, SmallAnimal, DomesticAnimal, PoorSwimmer, GoodSwimmer,
-          IceSwimmer, FireEnemy, WolfLink, GiantEnemy, GiantSwimmer, TallEnemy, Lynel)
-
-bool navMeshCharacterTypeFromText(NavMeshCharacterType& value, const sead::SafeString& text);
 
 struct ICharacterControllerParam {
     virtual int getNumForms() = 0;
@@ -55,7 +48,7 @@ struct CharacterControllerParam : agl::utl::ParameterList, ICharacterControllerP
     CharacterController* createController(const sead::SafeString& name, void* ctrl, void* x, bool y,
                                           sead::Heap* heap);
     NavMeshCharacter* createNavMeshCharacter(const sead::SafeString& name, sead::Heap* heap,
-                                             const sead::Vector3f& scale);
+                                             f32 scale);
 
     int findFormIdx(const sead::SafeString& form_type) const;
     bool parse(agl::utl::ResParameterList res_list, sead::Heap* heap);

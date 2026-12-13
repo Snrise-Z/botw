@@ -28,6 +28,7 @@ target_sources(uking PRIVATE
     NavMesh/physHavokAINavMeshChangeTracker.h
     NavMesh/physNavMeshBody.h
     NavMesh/physNavMeshBodyRigidBody.h
+    NavMesh/physNavMeshCharacter.cpp
     NavMesh/physNavMeshCharacter.h
     NavMesh/physNavMeshEdge.h
     NavMesh/physNavMeshLoadMgr.cpp
