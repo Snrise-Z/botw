@@ -67,6 +67,12 @@ public:
         mLayerMask2[int(type)].set(mask);
     }
 
+    /// Clear all subscribed contact layers.
+    void clearLayers() {
+        mSubscribedLayers[0].makeAllZero();
+        mSubscribedLayers[1].makeAllZero();
+    }
+
     void setLayerMasks(const LayerMaskBuilder& builder) {
         for (int i = 0; i < NumContactLayerTypes; ++i) {
             mSubscribedLayers[i] = builder.getMasks()[i].layers;
