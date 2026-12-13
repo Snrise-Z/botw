@@ -26,20 +26,18 @@ public:
 
     sead::FixedSafeString<64> mStr6;  // 0x218
 
-    s32 _270;        // 0x270
-    s32 mItemCount;  // 0x274
-    s32 _278;        // 0x278
-    s32 _27c;        // 0x27c
+    s32 mPageCount;       // 0x270
+    s32 mItemCount;       // 0x274
+    s32 mGroupItemCount;  // 0x278
+    s32 mGroupsPerRow;    // 0x27c
 
     sead::Vector2f mPartsSize;  // 0x280
 
-    f32 _288;  // 0x288
-    f32 _28c;  // 0x28c
-    f32 _290;  // 0x290
-    f32 _294;  // 0x294
-    f32 _298;  // 0x298
-    f32 _29c;  // 0x29c
+    sead::Vector2f mScrollRangeMargin;  // 0x288
+    sead::Vector2f mOuterMargin;        // 0x290
+    sead::Vector2f mInnerMargin;        // 0x298
 
+    // Layout flags configured by individual screens; their exact meaning is not yet known.
     bool _2a0;  // 0x2a0
     bool _2a1;  // 0x2a1
     bool _2a2;  // 0x2a2
@@ -47,7 +45,8 @@ public:
     bool _2a4;  // 0x2a4
     bool _2a5;  // 0x2a5
 
-    u64 _2a8;  // 0x2a8
+    // Optional factory used by SlideObjectList::bindPageLayouts to create page layouts.
+    void* mPageLayoutFactory;  // 0x2a8
 };
 KSYS_CHECK_SIZE_NX150(SlideObjectListParams, 0x2b0);
 
