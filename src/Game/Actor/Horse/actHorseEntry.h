@@ -19,7 +19,7 @@ struct HorseEntry {
     // 0x20
     const char* mane_name = sead::SafeString::cEmptyString.cstr();
     // 0x28
-    const char* amiibo_uid_hash = sead::SafeString::cEmptyString.getStringTop();
+    const char* amiibo_uid_hash = sead::SafeString::cEmptyString.cstr();
     // 0x30
     f32 familiarity = -1.0f;
     // 0x34
@@ -28,8 +28,8 @@ struct HorseEntry {
     s32 foot_type = -1;
     // 0x3c
     s32 ride_time_sec = 0;
-    // 0x40
-    s32 _40 = -1;
+    // 0x40: how the horse died, if it is a dead horse record.
+    s32 dead_cause = -1;
     // 0x44
     bool is_familiarity_checked = false;
 };

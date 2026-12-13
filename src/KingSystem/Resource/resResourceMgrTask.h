@@ -164,6 +164,10 @@ public:
     void requestUnload(Handle* handle);
     void requestUnloadForSync(Handle* handle);
 
+    void repairAllHandlesForSync();
+    bool isTexHandleMgrFlag2Set() const;
+    void registerTexUnit(TextureHandleMgr::Unit* unit);
+
     void registerUnit(ResourceUnit* unit);
     void deregisterUnit(ResourceUnit* unit);
 
