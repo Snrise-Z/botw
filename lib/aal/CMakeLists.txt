@@ -1,14 +1,23 @@
 project(aal CXX ASM)
 
 add_library(aal OBJECT
-  include/aal/AudioFrameProcessMgr.h
   include/aal/AttenuatorReader.h
+  include/aal/AudioFrameProcessMgr.h
+  include/aal/AudioMetaEntry.h
+  include/aal/AudioMetaEntryTable.h
+  include/aal/AudioMetaHeader.h
+  include/aal/AudioMetaInfo.h
+  include/aal/AudioMetaParam.h
+  include/aal/AudioMetaParamTable.h
+  include/aal/AudioMetaReader.h
   include/aal/AuxBusCtrl.h
   include/aal/AuxBusDataCtrl.h
   include/aal/AuxBusDataSerialCtrl.h
   include/aal/AuxBusMgr.h
   include/aal/AuxBusRootFx.h
   include/aal/BiquadFilterPreset.h
+  include/aal/Cone.h
+  include/aal/ConeFactory.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
   include/aal/FxDelayInitializeArg.h
@@ -30,12 +39,19 @@ add_library(aal OBJECT
   include/aal/Shape.h
   include/aal/SimpleTimedFader.h
   include/aal/SoundSource.h
+  include/aal/SpatialCalcResult.h
   include/aal/SpatialCalculator.h
+  include/aal/SpatialPlayingParam.h
   include/aal/StreamingViewer.h
+  include/aal/SystemAccessor.h
   include/aal/TimedFader.h
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/SoundThread.h
+  src/AudioMetaReader.cpp
+  src/ConeFactory.cpp
+  src/ListenerMgr.cpp
+  src/SpatialPlayingParam.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AuxBusCtrl.cpp
@@ -43,7 +59,6 @@ add_library(aal OBJECT
   src/aal/AuxBusMgr.cpp
   src/aal/BiquadFilterPreset.cpp
   src/aal/NamedObj.cpp
-  src/ListenerMgr.cpp
   src/dummy.cpp
 )
 
@@ -51,6 +66,7 @@ target_compile_options(aal PRIVATE -fno-exceptions)
 target_compile_options(aal PRIVATE -fno-strict-aliasing)
 target_compile_options(aal PRIVATE -Wno-invalid-offsetof)
 target_include_directories(aal PUBLIC include/)
+target_include_directories(aal PRIVATE ${CMAKE_SOURCE_DIR}/src)
 # Several aal headers (TimedFader/SimpleTimedFader) need xlink2's aal::FadeCurveType declaration.
 target_include_directories(aal PUBLIC ../xlink2/include)
 

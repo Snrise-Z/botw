@@ -12,6 +12,7 @@
 #include <utility>
 #include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Physics/physMaterialMask.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace ksys::phys {
 
@@ -141,5 +142,6 @@ protected:
     bool mDisablePlayerNPCContacts = false;
     bool mDisableContactPointInfoNotifications = false;
 };
+KSYS_CHECK_SIZE_NX150(ContactListener, 0x98);
 
 }  // namespace ksys::phys
