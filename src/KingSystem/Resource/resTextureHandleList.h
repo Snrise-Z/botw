@@ -24,6 +24,9 @@ public:
 
     bool init(const InitArg& arg);
 
+    /// Releases all texture handles tracked by this list.
+    void clearAllCache();
+
 private:
     sead::CriticalSection mCriticalSection;             // 0x08
     sead::OffsetList<TextureHandleListEntry> mEntries;  // 0x48
