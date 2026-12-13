@@ -15,6 +15,8 @@ public:
     explicit SeadController(s32 port);
     ~SeadController() override;
 
+    void calcImpl_() override;
+
     static SeadController* getInstance();
     static void setInstance(SeadController* instance);
 

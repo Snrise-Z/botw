@@ -1,5 +1,10 @@
 #include "KingSystem/Sound/sndMusicDefinition.h"
 
+#include <resource/seadResourceMgr.h>
+
+#include "KingSystem/Resource/resEntryFactory.h"
+#include "KingSystem/Resource/resSystem.h"
+
 namespace ksys::snd {
 
 static sead::SafeString str_EventBgm = "EventBgm";
@@ -89,6 +94,17 @@ int MusicDefinition::getPriorityValueByCategoryName(const sead::SafeString& name
         }
     }
     return 0;
+}
+
+void registerBmscdefEntryFactory(sead::Heap* heap) {
+    auto* resource_mgr = sead::ResourceMgr::instance();
+    if (!resource_mgr)
+        return;
+
+    if (resource_mgr->getDefaultFactory() != resource_mgr->findFactory("bmscdef"))
+        return;
+
+    res::registerEntryFactory(new (heap) res::EntryFactory<MusicDefinition>(), "bmscdef");
 }
 
 }  // namespace ksys::snd
