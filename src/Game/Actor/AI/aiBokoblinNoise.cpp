@@ -50,9 +50,7 @@ void BokoblinNoise::calc_() {
         }
     }
 
-    child->getDynamicParamImpl<sead::Vector3f>(
-        mTargetPos_d, "TargetPos",
-        &ksys::act::ai::ParamPack::setAITreeVariable<sead::Vector3f, ksys::AIDefParamType::Vec3>);
+    child->setDynamicParam(*mTargetPos_d, "TargetPos");
 }
 
 bool BokoblinNoise::isChangeable() const {

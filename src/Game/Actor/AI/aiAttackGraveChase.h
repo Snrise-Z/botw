@@ -12,6 +12,7 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
@@ -26,6 +27,10 @@ protected:
     const float* mEndNear_s{};
     // dynamic_param at offset 0x58
     ksys::act::BaseProcLink* mTargetActor_d{};
+
+    /* 0x60 */ f32 mTimer{};
+    /* 0x64 */ bool mIsNearTarget{};
 };
+KSYS_CHECK_SIZE_NX150(AttackGraveChase, 0x68);
 
 }  // namespace uking::ai
