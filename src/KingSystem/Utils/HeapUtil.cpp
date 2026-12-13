@@ -1,10 +1,13 @@
 #include "KingSystem/Utils/HeapUtil.h"
 #include <heap/seadExpHeap.h>
 #include <heap/seadHeap.h>
+#include <math/seadMathCalcCommon.h>
 #include <new>
 #include <prim/seadScopedLock.h>
 #include <prim/seadStringBuilder.h>
 #include <stream/seadStream.h>
+#include "KingSystem/System/PlayReportMgr.h"
+#include "KingSystem/ksys.h"
 
 namespace ksys::util {
 
@@ -156,6 +159,152 @@ sead::Heap* tryCreateDualHeap(size_t size, const sead::SafeString& name, sead::H
 sead::Heap* createDualHeap(size_t size, const sead::SafeString& name, sead::Heap* heap1,
                            sead::Heap* heap2, sead::Heap::HeapDirection direction, bool b) {
     return tryCreateDualHeap(size, name, heap1, heap2, direction, b);
+}
+
+void* DualFrameHeap::tryAllocFromFrameHeapOrEmergency(size_t size, s32 alignment, bool* ok) {
+    void* ptr = sead::FrameHeap::tryAlloc(size, alignment);
+    if (!ptr && mHeap2) {
+        if (mHeap2AllocatedSize == 0 && mHeap2->getName() == "EmergencyHeap") {
+            if (ksys::PlayReportMgr::instance() && ksys::PlayReportMgr::instance()->getReporter())
+                ksys::reportEmergencyHeapUse(this);
+        }
+
+        mHeap2AllocatedSize += size;
+        ptr = mHeap2->tryAlloc(size, alignment);
+        *ok = ptr != nullptr;
+    } else {
+        *ok = false;
+    }
+    return ptr;
+}
+
+// NON_MATCHING: codegen only: this sead version does not declare FrameHeap::adjustBack_, so the
+// short body of that helper is inlined instead of being called. The reverse direction already
+// uses the same inline form as the original.
+size_t DualFrameHeap::adjust() {
+    sead::Heap* parent = mParent;
+    if (!parent)
+        return mSize;
+
+    const sead::ConditionalScopedLock<sead::CriticalSection> lock(&mCS, isLockEnabled());
+    const sead::ConditionalScopedLock<sead::CriticalSection> parent_lock(&parent->mCS,
+                                                                         parent->isLockEnabled());
+
+    if (mDirection == sead::Heap::cHeapDirection_Forward) {
+        if (mState.mTailPtr != static_cast<u8*>(mStart) + mSize)
+            return mSize;
+
+        size_t size = reinterpret_cast<uintptr_t>(mState.mHeadPtr) - getStartAddress();
+        if (parent->resizeBack(mStart, size)) {
+            mState.mTailPtr = mState.mHeadPtr;
+            mSize = size;
+        } else {
+            size = mSize;
+        }
+        return size;
+    }
+
+    if (mState.mHeadPtr == mStart) {
+        const size_t size = getEndAddress() - reinterpret_cast<uintptr_t>(mState.mTailPtr);
+        if (parent->resizeFront(mStart, size)) {
+            mSize = size;
+            mState.mHeadPtr = mState.mTailPtr;
+            mStart = mState.mTailPtr;
+        }
+    }
+    return mSize;
+}
+
+void* DualFrameHeap::tryAlloc(size_t size, s32 alignment) {
+    if (isLockEnabled())
+        mCS.lock();
+
+    void* ptr = sead::FrameHeap::tryAlloc(size, alignment);
+    if (!ptr && mHeap2) {
+        if (mHeap2AllocatedSize == 0 && mHeap2->getName() == "EmergencyHeap") {
+            if (ksys::PlayReportMgr::instance() && ksys::PlayReportMgr::instance()->getReporter())
+                ksys::reportEmergencyHeapUse(this);
+        }
+
+        mHeap2AllocatedSize += size;
+        ptr = mHeap2->tryAlloc(size, alignment);
+    }
+
+    if (isLockEnabled())
+        mCS.unlock();
+    return ptr;
+}
+
+void DualFrameHeap::free(void* ptr) {
+    if (sead::FrameHeap::isInclude(ptr)) {
+        sead::FrameHeap::free(ptr);
+        return;
+    }
+
+    if (mHeap2 && mHeap2->isInclude(ptr))
+        mHeap2->free(ptr);
+}
+
+// NON_MATCHING: codegen only: the vtable load for the virtual getSize() call is scheduled after
+// the addition of the two free sizes instead of before it. The operations are the same.
+size_t DualFrameHeap::getFreeSize() const {
+    size_t free_size = sead::FrameHeap::getFreeSize();
+    if (mHeap2)
+        free_size += mHeap2->getFreeSize();
+
+    return sead::MathSizeT::min(free_size, getSize());
+}
+
+// NON_MATCHING: codegen only: the vtable load for the virtual getSize() call is scheduled after
+// choosing the maximum instead of before it. The operations are the same.
+size_t DualFrameHeap::getMaxAllocatableSize(int alignment) const {
+    size_t size = sead::FrameHeap::getMaxAllocatableSize(alignment);
+    if (mHeap2)
+        size = sead::MathSizeT::max(size, mHeap2->getMaxAllocatableSize(alignment));
+
+    return sead::MathSizeT::min(size, getSize());
+}
+
+bool DualFrameHeap::isInclude(const void* ptr) const {
+    const bool forward = mDirection == sead::Heap::cHeapDirection_Forward;
+    const auto start = forward ? reinterpret_cast<uintptr_t>(mStart) + sizeof(DualFrameHeap) :
+                                 reinterpret_cast<uintptr_t>(mStart);
+    const auto end =
+        (forward ? mSize : mSize - sizeof(DualFrameHeap)) + reinterpret_cast<uintptr_t>(mStart);
+    const auto address = reinterpret_cast<uintptr_t>(ptr);
+
+    return (end > address) & (start <= address);
+}
+
+// NON_MATCHING: codegen only: the registers used for the two pointers and the direction flag are
+// swapped, so the same comparisons use different registers.
+bool DualFrameHeap::isEmpty() const {
+    const bool forward = mDirection == sead::Heap::cHeapDirection_Forward;
+
+    if (mState.mHeadPtr !=
+        (forward ? static_cast<u8*>(mStart) + sizeof(DualFrameHeap) : static_cast<u8*>(mStart)))
+        return false;
+
+    return mState.mTailPtr ==
+           static_cast<u8*>(mStart) + (forward ? mSize : mSize - sizeof(DualFrameHeap));
+}
+
+bool DualFrameHeap::isAdjustable() const {
+    return false;
+}
+
+void DualFrameHeap::genInformation_(sead::hostio::Context* context) {
+    if (isLockEnabled())
+        sead::Heap::genInformation_(context);
+}
+
+void DualFrameHeap::makeMetaString_(sead::BufferedSafeString* string) {
+    if (isLockEnabled()) {
+        sead::Heap::makeMetaString_(string);
+        return;
+    }
+
+    string->copy("Icon=CIRCLE_BLACK");
 }
 
 }  // namespace ksys::util

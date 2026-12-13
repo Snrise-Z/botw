@@ -37,6 +37,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelShaderProgram.h
   include/gsys/gsysIModelProcedural.h
   include/gsys/gsysIModelScenePassCallback.h
+  include/gsys/gsysIModelShaderCallback.h
   include/gsys/gsysIResourceEditor.h
   include/gsys/gsysIResourceEditorCallback.h
   include/gsys/gsysModelUnit.h
@@ -55,6 +56,7 @@ add_library(gsys OBJECT
   include/nn/g3d/ResSkeletalAnimData.h
 
   src/gsys/gsysApplicationPackageInfo.cpp
+  src/gsys/gsysEffectModelDrawMgr.cpp
   src/gsys/gsysLightResMgr.cpp
   src/gsys/gsysMemAllocator.cpp
   src/gsys/gsysMemBuffer.cpp

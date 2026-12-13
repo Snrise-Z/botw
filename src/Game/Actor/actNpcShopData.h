@@ -35,6 +35,8 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(Item, 0x48);
 
+    virtual ~NpcShopData() = default;
+
     /// Fills the item list from the given shop table, as well as the additional shop tables.
     /// @param key_prefix Prefix used to build the game data flag key of every item.
     /// @param monster_shop Whether the shop is a monster shop (affects the buying price).
@@ -62,9 +64,9 @@ public:
                                           bool include_porch_main_mat, bool include_porch_sub_mat);
 
 private:
-    /* 0x00 */ u8 _0[8];
     /* 0x08 */ sead::Buffer<Item> mItems;
-    /* 0x18 */ s32 mNumItems;
+    /* 0x18 */ s32 mNumItems{};
 };
+KSYS_CHECK_SIZE_NX150(NpcShopData, 0x20);
 
 }  // namespace uking::act

@@ -68,7 +68,7 @@ inline AutoPlacementFlowRes::~AutoPlacementFlowRes() {
     }
     mNamePool.mNames.clear();
 
-    handle.unloadAndResetUnitFlag20000();
+    handle.unloadAndResetUnitDeferredUnload();
 }
 
 class AutoPlacementFlowMgr {

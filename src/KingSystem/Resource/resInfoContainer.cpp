@@ -18,10 +18,10 @@ bool ResourceInfoContainer::loadResourceSizeTable(const InitArg& arg) {
         req._68 = nullptr;
         req.mArena = nullptr;
         req.mPackHandle = nullptr;
-        req._22 = false;
+        req.mIsOnDemandLoad = false;
         req._20 = false;
-        req._21 = false;
-        req._26 = false;
+        req.mIsBootUpResource = false;
+        req.mDeferUnload = false;
         req.mFileDevice = nullptr;
         req.mLoadCompressed = true;
         req._24 = false;
