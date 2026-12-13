@@ -36,6 +36,10 @@ void setIsGetItem(const sead::SafeString& actor, bool value, bool debug = false)
 bool isGetItem2(const sead::SafeString& actor, bool debug = false);
 void setIsGetItem2(const sead::SafeString& actor, bool value, bool debug = false);
 
+bool isGetSameGroupActorName(const sead::SafeString& name, bool debug);
+bool isGetSameGroupActorName_actor(act::Actor* actor, bool debug);
+bool isGetSameGroupActorName2(const sead::SafeString& name, bool debug);
+
 f32 getF32ByKey(const sead::SafeString& flag, bool debug = false);
 void getStr64ByKey(const char** value, const sead::SafeString& flag, bool debug = false);
 void getVec3fByKey(sead::Vector3f* value, const sead::SafeString& flag, bool debug = false);

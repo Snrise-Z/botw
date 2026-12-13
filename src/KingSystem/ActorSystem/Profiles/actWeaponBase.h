@@ -58,9 +58,10 @@ public:
     virtual void m170();
     virtual void m171();
     virtual void m172();
-    virtual void m173(s32 id, Actor* actor, const char* node, const char* context, bool x, bool y);
+    virtual bool m173(s32 index, BaseProc* actor, const char* node_name, const char* pod_node_name,
+                      bool a, bool b);
     virtual void m174();
-    virtual void m175();
+    virtual bool m175(const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
     virtual void m176();
     virtual void m177();
     virtual void m178();

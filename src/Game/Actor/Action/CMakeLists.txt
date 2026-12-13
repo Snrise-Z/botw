@@ -1985,9 +1985,22 @@ target_sources(uking PRIVATE
   actionMessageSenderFortressChatTurn.h
   actionMessageSenderFortressChatViewTarget.cpp
   actionMessageSenderFortressChatViewTarget.h
+  actionMessageSenderLaunchUp.h
+  actionMessageSenderOnBoardMaybe.cpp
+  actionMessageSenderOnBoardMaybe.h
   actionMessageSenderPlayerAreaInOut.cpp
   actionMessageSenderPlayerAreaInOut.h
   actionMessageSenderPriestBossCloneCtrl.h
+  actionMessageSenderPullOut.cpp
+  actionMessageSenderPullOut.h
+  actionMessageSenderRepairParts.cpp
+  actionMessageSenderRepairParts.h
+  actionMessageSenderRequestShareAwn.cpp
+  actionMessageSenderRequestShareAwn.h
+  actionMessageSenderSeqNext.cpp
+  actionMessageSenderSeqNext.h
+  actionMessageSenderSetActorFlag13Maybe.cpp
+  actionMessageSenderSetActorFlag13Maybe.h
   actionMessageSenderTeachPlayerInArea.h
   actionMimic.cpp
   actionMimic.h
