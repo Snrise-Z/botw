@@ -6,6 +6,9 @@ namespace ksys::ui {
 
 class ScreenBase : public eui::Screen {
     SEAD_RTTI_OVERRIDE(ScreenBase, eui::Screen)
+
+public:
+    ScreenBase();
 };
 
 }  // namespace ksys::ui

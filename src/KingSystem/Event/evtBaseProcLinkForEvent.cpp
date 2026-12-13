@@ -44,8 +44,6 @@ BaseProcLinkForEvent::BaseProcLinkForEvent(const Manager::CallArg& arg) {
     init(arg);
 }
 
-BaseProcLinkForEvent::~BaseProcLinkForEvent() = default;
-
 void BaseProcLinkForEvent::init(const Manager::CallArg& arg) {
     mTransform = arg.mTransform;
     _1bc = arg._30;
