@@ -57,6 +57,7 @@ add_library(gsys OBJECT
 
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysEffectModelDrawMgr.cpp
+  src/gsys/gsysEffectModelDrawUnit.cpp
   src/gsys/gsysLightResMgr.cpp
   src/gsys/gsysMemAllocator.cpp
   src/gsys/gsysMemBuffer.cpp
@@ -70,6 +71,8 @@ add_library(gsys OBJECT
   src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelSceneConfig.cpp
   src/gsys/gsysParticleConfig.cpp
+  src/gsys/gsysPointLight.cpp
+  src/gsys/gsysSpotLight.cpp
 )
 
 target_compile_options(gsys PRIVATE -fno-exceptions)

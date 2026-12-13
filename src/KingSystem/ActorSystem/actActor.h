@@ -5,6 +5,7 @@
 #include <math/seadBoundBox.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadDelegate.h>
 #include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
 #include <thread/seadAtomic.h>
@@ -192,6 +193,8 @@ public:
     map::Rail* getRail(s32 index) const;
     map::Rail* getRail(const sead::SafeString& name) const;
     const map::MubinIter& getMapObjIter() const { return mMapObjIter; }
+    /// Returns the actor's "FieldBodyGroup" parameter, or -1 if it is not set.
+    s32 getFieldBodyGroupId() const;
     as::ASList* getASList() const { return mASList; }
     AwarenessInstance* getAwareness() const { return mAwareness; }
     Schedule* getSchedule() const { return mSchedule; }
@@ -607,7 +610,7 @@ protected:
     /* 0x732 */ sead::BitFlag16 mDrawDistanceFlags;
     /* 0x738 */ BaseProcLink _738;
     /* 0x748 */ BaseProcLink mCreateArgBaseProcLink;
-    /* 0x758 */ void* _758 = nullptr;
+    /* 0x758 */ sead::IDelegate2<Actor*, s32>* mActorEventDelegate = nullptr;
     /* 0x760 */ xlink2::Handle _760;
     /* 0x770 */ xlink2::Handle _770;
     /* 0x780 */ xlink2::Handle mSwordBlurHandle;

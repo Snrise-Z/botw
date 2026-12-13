@@ -23,6 +23,10 @@ void RegistedActorAllDeadCheckBase::loadParams_() {
     RegistedActorSetActionBase::loadParams_();
 }
 
+bool RegistedActorAllDeadCheckBase::isRegisteredActorAlive(ksys::act::BaseProcLink* link) {
+    return true;
+}
+
 void RegistedActorAllDeadCheckBase::calc_() {
     RegistedActorSetActionBase::calc_();
 }

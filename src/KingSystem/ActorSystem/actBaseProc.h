@@ -53,7 +53,8 @@ public:
     };
 
     enum class SleepWakeReason : u32 {
-        _0 = 0,
+        /// An ordinary sleep or wake-up request.
+        Normal = 0,
     };
 
     struct ClassInfo {
