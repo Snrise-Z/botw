@@ -18,6 +18,8 @@ target_sources(uking PRIVATE
   worldEffectWind.h
   worldElementChemiFire.cpp
   worldElementChemiFire.h
+  worldElementChemiFirePlant.cpp
+  worldElementChemiFirePlant.h
   worldElementSpark.cpp
   worldElementSpark.h
   worldElementUpdraft.cpp

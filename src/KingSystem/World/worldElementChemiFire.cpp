@@ -71,9 +71,4 @@ ElementChemiFire* ElementChemiFire::create(chm::World* world, const InitArg& arg
     return nullptr;
 }
 
-ElementChemiFirePlant::ElementChemiFirePlant(const InitArg& arg, sead::Heap* heap)
-    : Element(reinterpret_cast<const chm::ElementName&>(arg), heap, true), mUser(arg.mUser) {}
-
-ElementChemiFirePlant::~ElementChemiFirePlant() = default;
-
 }  // namespace ksys::world
