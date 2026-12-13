@@ -152,7 +152,6 @@ bool GameScene::initialize(const InitArg& arg) {
     _120 = 0;
     _121 = 0;
     sIsOpenWorldDemoRequested = false;
-    sIsOpenWorldDemoForced = false;
     _948 |= 2;
 
     act::resetRemainsBGCameraStatics();
@@ -160,6 +159,8 @@ bool GameScene::initialize(const InitArg& arg) {
     GameScene::setInstance2();
     GameScene::setInstance3();
     setSomePosition(sead::Vector3f::zero);
+
+    sIsOpenWorldDemoForced = false;
 
     {
         ksys::res::LoadRequest request(0x2000, 1, false);
