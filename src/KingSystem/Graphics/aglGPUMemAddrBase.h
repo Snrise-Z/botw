@@ -30,6 +30,8 @@ public:
     void flushCPUCache(u64) const;
     void invalidateCPUCache(u64) const;
 
+    bool isValid() const { return mMemoryPool != nullptr; }
+
 private:
     detail::MemoryPool* mMemoryPool = nullptr;
     int mAlignmentAddr = 0;
