@@ -137,6 +137,8 @@ target_sources(uking PRIVATE
     actAiQuery.h
     actAiQueries.cpp
     actAiQueries.h
+    actArmorStrings.cpp
+    actArmorStrings.h
     actBaseProc.cpp
     actBaseProc.h
     actBaseProcAccessor.cpp
