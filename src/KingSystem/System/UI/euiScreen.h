@@ -10,7 +10,9 @@ namespace eui {
 
 /// Base class of every UI screen.
 class AnimButton;
+class BoxCursorMgr;
 class BoxCursorNode;
+class LayoutEx;
 
 class Screen : public sead::IDisposer, public sead::hostio::Node {
 public:
@@ -33,8 +35,27 @@ public:
     bool isOpening() const;
     bool isClosing() const;
 
+    /// Looks up a parts layout by name in this screen's layout.
+    LayoutEx* findPartsLayout_(const char* name);
+    /// @return the box cursor node that is currently active, if any.
+    BoxCursorNode* getBoxCursorNode_() const;
+    /// @return the box cursor manager, which is null until the screen creates one.
+    BoxCursorMgr* getBoxCursorMgr_() const { return mBoxCursorMgr; }
+
 private:
-    u8 _28[0x108 - 0x28];  // not yet decompiled
+    u8 _28[0x30 - 0x28];
+
+protected:
+    LayoutEx* mLayout;  // 0x30
+
+private:
+    u8 _38[0x60 - 0x38];
+
+protected:
+    BoxCursorMgr* mBoxCursorMgr;  // 0x60
+
+private:
+    u8 _68[0x108 - 0x68];  // not yet decompiled
 };
 
 }  // namespace eui
