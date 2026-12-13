@@ -8,9 +8,9 @@ namespace uking::action {
 
 SpinFlyAttack::SpinFlyAttack(const InitArg& arg) : LinearFlyAttack(arg) {}
 
-// NON_MATCHING: the compiler inlines the base destructor, folding its `this` adjustment into the
-// vtable store (write-back addressing) and dropping the redundant store of the derived vtable; the
-// destructor calls and their order are otherwise identical.
+// NON_MATCHING: the compiler omits the store of the derived vtable in the destructor (the base
+// destructor sets the vtable it needs itself); the destructor call and its order are otherwise
+// identical. Codegen only.
 SpinFlyAttack::~SpinFlyAttack() = default;
 
 bool SpinFlyAttack::init_(sead::Heap* heap) {

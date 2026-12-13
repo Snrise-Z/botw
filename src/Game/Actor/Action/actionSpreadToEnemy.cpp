@@ -6,7 +6,7 @@ SpreadToEnemy::SpreadToEnemy(const InitArg& arg) : OnetimeStopASPlay(arg), mSend
 
 // NON_MATCHING: this destructor inherits the MessageSenderEnemyNotice codegen difference (see that
 // header): the compiler recomputes the second payload-link address instead of keeping it in a
-// callee-saved register, so a few instructions differ and the frame is slightly smaller.
+// callee-saved register, so a few instructions differ. Codegen only.
 SpreadToEnemy::~SpreadToEnemy() = default;
 
 bool SpreadToEnemy::init_(sead::Heap* heap) {
