@@ -4,6 +4,7 @@
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/ActorSystem/actLifeRecoverParams.h"
+#include "KingSystem/System/Timer.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
@@ -23,12 +24,8 @@ public:
 
     void printLifeRecoverInfo(u32 life, const char** output);
 
-    /* 0x00 */ f32 mCounter;
-    /* 0x04 */ f32 mCounter2;
-    /* 0x08 */ f32 _8;
-    /* 0x0c */ f32 _c;
-    /* 0x10 */ f32 _10;
-    /* 0x14 */ f32 _14;
+    /* 0x00 */ ksys::Timer mCounterTimer;
+    /* 0x0c */ ksys::Timer mRecoverTimer;
     /* 0x18 */ s32 mExtraHp;
     /* 0x1c */ s32 mExtraHpMax;
     /* 0x20 */ s32 mMaxLife;

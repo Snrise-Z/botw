@@ -128,7 +128,7 @@ public:
     Priority getPriority() const { return mPriority; }
     const Resources& getRes() const { return mRes; }
 
-    bool isA() const { return _a; }
+    bool isDummy() const { return mIsDummy; }
 
     bool isDummyParam(res::ActorLink::User user) const;
 
@@ -167,9 +167,12 @@ private:
 
     void onLoadFinished(ActorParamMgr* mgr);
 
-    u8 _8 = 0;
-    u8 _9 = 0;
-    bool _a = false;
+    /// Set once the actor's resources have finished loading (asynchronously or synchronously).
+    bool mIsLoaded = false;
+    /// Set while the actor's resources are being loaded asynchronously.
+    bool mIsLoading = false;
+    /// Set when a resource could not be loaded and a dummy resource was used instead.
+    bool mIsDummy = false;
     sead::FixedSafeString<64> mActorName;
     sead::SafeString mProfile;
     const char* mClassName{};

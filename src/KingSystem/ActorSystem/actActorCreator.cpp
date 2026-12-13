@@ -28,7 +28,7 @@ ActorCreator::ActorCreator() {
     mActorFactory = nullptr;
     mEnableDistanceChecks = false;
     mBlockSpawns = false;
-    _5a = true;
+    mEnableActorLookupFailureLog = true;
     mForBaseProcDualHeap = nullptr;
     mPlacementMgrHeap = nullptr;
 }

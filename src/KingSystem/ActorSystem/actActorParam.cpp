@@ -45,7 +45,7 @@ void ActorParam::deleteData() {
 
     mActorName = "";
     mRefCount = 0;
-    _a = 0;
+    mIsDummy = false;
     mRes = {};
     mEvent.resetSignal();
 }
