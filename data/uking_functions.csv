@@ -39955,7 +39955,7 @@ Address,Quality,Size,Name
 0x0000007100656bc0,U,000356,uking::AutoPlacementMgr::cmd2_c
 0x0000007100656d24,U,000332,uking::AutoPlacementMgr::hasNearbyPlacedActorWithName
 0x0000007100656e70,U,000732,uking::spawnDragon
-0x000000710065714c,U,003040,uking::AutoPlacementMgr::doSpawn
+0x000000710065714c,M,003040,_ZN5uking16AutoPlacementMgr7doSpawnEPNS_13AutoPlacementEti
 0x0000007100657d2c,U,000408,uking::findEcoAreaItemAtPos
 0x0000007100657ec4,U,001828,uking::pickRandomWeightedEntryByItemUse
 0x00000071006585e8,U,000716,uking::splitCommaSeparatedNames
