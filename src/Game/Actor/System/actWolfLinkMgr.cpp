@@ -293,7 +293,7 @@ void WolfLinkMgr::postCalc() {
         if (mProc) {
             if (isEventBlockingWolfLink())
                 return;
-            mProc->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_20);
+            mProc->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::Invisible);
             mProc->get68c().store(false);
             mState = State::Active;
         } else {
