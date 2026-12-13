@@ -73686,9 +73686,9 @@ Address,Quality,Size,Name
 0x0000007100d2c024,U,000240,DropMgr::__auto2
 0x0000007100d2c114,U,000240,DropMgr::x
 0x0000007100d2c204,m,000872,_ZN4ksys3act7DropMgr20createDropsWithTableEPNS0_5ActorEPNS0_14DropHandleListEPN5uking3act9DropTableE
-0x0000007100d2c56c,U,000392,ksys::act::getDropVel
-0x0000007100d2c6f4,U,000456,ksys::act::getDropAngVel
-0x0000007100d2c8bc,U,000728,ksys::act::calculateDropPosition
+0x0000007100d2c56c,M,000392,_ZN4ksys3act10getDropVelERKN4sead14SafeStringBaseIcEEPNS1_7Vector3IfEEPNS0_5ActorEi
+0x0000007100d2c6f4,M,000456,_ZN4ksys3act13getDropAngVelEPN4sead7Vector3IfEEPNS0_5ActorEiiPKS3_
+0x0000007100d2c8bc,m,000728,_ZN4ksys3act21calculateDropPositionEPN4sead8Matrix34IfEEPNS0_5ActorEi
 0x0000007100d2cb94,U,000068,ksys::act::EventTag::construct
 0x0000007100d2cbd8,U,000444,ksys::act::EventTag::ctor
 0x0000007100d2cd94,U,000060,ksys::act::EventTag::calcAi
