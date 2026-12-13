@@ -18,6 +18,10 @@
 #include "KingSystem/Utils/AtomicLongBitFlag.h"
 #include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
 
+namespace uking::act {
+class Rideable;
+}  // namespace uking::act
+
 namespace gsys {
 class Model;
 }  // namespace gsys
@@ -309,7 +313,7 @@ public:
     virtual void m128();
     virtual void m129();
     virtual void getPlayerRideInfo();
-    virtual void getHorseOptionsMaybe();
+    virtual uking::act::Rideable* getRideable();
     virtual void m132();
     virtual void getMotorcyclePriorityStuffMaybe();
     virtual void getDropData();
