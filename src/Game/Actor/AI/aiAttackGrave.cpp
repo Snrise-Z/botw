@@ -86,17 +86,18 @@ void AttackGrave::leave_() {
 
 void AttackGrave::loadParams_() {}
 
-// NON_MATCHING: the compiler places the early `return false` block before the flag-reset block
-// instead of after the `return true` block; the instruction sequence and size match otherwise.
+// NON_MATCHING: the compiler places the `return false` block before the flag-reset block instead
+// of after it; the instructions and the function size are otherwise identical.
 bool AttackGrave::handleMessage_(const ksys::Message& message) {
     if (mDetonateBombReceiver.receive(message) & 1)
         return true;
 
-    if (!(mCallCancelReceiver.receive(message) & 1))
-        return false;
+    if (mCallCancelReceiver.receive(message) & 1) {
+        getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_2000000);
+        return true;
+    }
 
-    getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::_2000000);
-    return true;
+    return false;
 }
 
 }  // namespace uking::ai
