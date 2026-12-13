@@ -178,9 +178,9 @@ void* DualFrameHeap::tryAllocFromFrameHeapOrEmergency(size_t size, s32 alignment
     return ptr;
 }
 
-// NON_MATCHING: codegen only: the two scoped locks expand with different (equivalent) null-pointer
-// checks, one pointer addition has its operands exchanged, and two adjacent state stores are merged
-// into a single pair store. The operations and their order are the same.
+// NON_MATCHING: codegen only: this sead version does not declare FrameHeap::adjustBack_, so the
+// short body of that helper is inlined instead of being called. The reverse direction already
+// uses the same inline form as the original.
 size_t DualFrameHeap::adjust() {
     sead::Heap* parent = mParent;
     if (!parent)
@@ -191,10 +191,17 @@ size_t DualFrameHeap::adjust() {
                                                                          parent->isLockEnabled());
 
     if (mDirection == sead::Heap::cHeapDirection_Forward) {
-        if (mState.mTailPtr == static_cast<u8*>(mStart) + mSize)
-            return adjustBack_();
+        if (mState.mTailPtr != static_cast<u8*>(mStart) + mSize)
+            return mSize;
 
-        return mSize;
+        size_t size = reinterpret_cast<uintptr_t>(mState.mHeadPtr) - getStartAddress();
+        if (parent->resizeBack(mStart, size)) {
+            mState.mTailPtr = mState.mHeadPtr;
+            mSize = size;
+        } else {
+            size = mSize;
+        }
+        return size;
     }
 
     if (mState.mHeadPtr == mStart) {
@@ -236,19 +243,6 @@ void DualFrameHeap::free(void* ptr) {
 
     if (mHeap2 && mHeap2->isInclude(ptr))
         mHeap2->free(ptr);
-}
-
-void DualFrameHeap::freeAll() {
-    const sead::ConditionalScopedLock<sead::CriticalSection> lock(&mCS, isLockEnabled());
-
-    dispose_(nullptr, nullptr);
-
-    // Reset the free areas to their initial state.
-    const bool forward = mDirection == sead::Heap::cHeapDirection_Forward;
-    mState.mHeadPtr =
-        forward ? static_cast<u8*>(mStart) + sizeof(DualFrameHeap) : static_cast<u8*>(mStart);
-    mState.mTailPtr = reinterpret_cast<void*>((forward ? mSize : mSize - sizeof(DualFrameHeap)) +
-                                              reinterpret_cast<uintptr_t>(mStart));
 }
 
 // NON_MATCHING: codegen only: the vtable load for the virtual getSize() call is scheduled after
@@ -311,10 +305,6 @@ void DualFrameHeap::makeMetaString_(sead::BufferedSafeString* string) {
     }
 
     string->copy("Icon=CIRCLE_BLACK");
-}
-
-DualFrameHeap::~DualFrameHeap() {
-    dispose_(nullptr, nullptr);
 }
 
 }  // namespace ksys::util
