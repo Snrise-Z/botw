@@ -1,5 +1,6 @@
 #pragma once
 
+#include "KingSystem/Framework/frmState.h"
 #include "KingSystem/Framework/frmStateFactoryBase.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -17,6 +18,16 @@ public:
     void run();
     void changeState(StateBase* state);
     StateBase* getState();
+
+    /// Creates the state that a queued state change asked for, if there is one.
+    void replaceState() {
+        if (!mRequestedState)
+            return;
+
+        mState = mFactory->getState(mRequestedState);
+        mState->getName();
+        mRequestedState = nullptr;
+    }
 
     void releaseStates() {
         releaseState(mNextState);

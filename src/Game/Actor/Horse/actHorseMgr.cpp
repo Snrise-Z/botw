@@ -259,9 +259,9 @@ bool HorseMgr::readHorseEntryFromParam(HorseEntry* entry, s32 index) const {
 }
 
 // NON_MATCHING: clang emits one fewer virtual cstr() call when default-constructing HorseEntry
-// (it reuses the empty-string getStringTop() value for mane_name), checks the two familiarity
-// bounds in the opposite order, and spills the callee-saved registers differently; every call and
-// written value is identical.
+// (it reuses an already computed empty-string pointer), checks the two familiarity bounds in the
+// opposite order, and spills the callee-saved registers differently; every call and written value
+// is identical.
 void HorseMgr::createActiveHorseFromGameData(sead::Heap* heap) {
     s32 active_index;
     if (!ksys::gdt::Manager::instance()->getS32(mHorseActiveIndexFlag, &active_index) ||
@@ -307,9 +307,6 @@ void HorseMgr::createActiveHorseFromGameData(sead::Heap* heap) {
     }
 }
 
-// NON_MATCHING: the HorseEntry default string initialisation emits a different number of virtual
-// cstr() calls and the callee-saved registers and temporary strings are allocated differently;
-// logic and results match.
 void HorseMgr::createHorse(sead::Heap* heap, bool flag) {
     HorseEntry entry;
     if (!readHorseEntryFromParam(&entry, 5) || entry.actor_name[0] == sead::SafeString::cNullChar)
@@ -509,6 +506,334 @@ bool HorseMgr::isActiveHorse(ksys::act::BaseProc* proc) const {
 
 bool HorseMgr::isActiveHorseLink(const ksys::act::BaseProcLink& link) const {
     return mOwnedHorseLink == link;
+}
+
+// NON_MATCHING: the bit-index spill slots and stack frame layout differ, and the flag update is
+// duplicated into the two hasRegistered branches; every call, operand and result matches.
+void HorseMgr::unregisterHorseSlot(s32 slot, bool flag, bool flag2, s32 value) {
+    if (static_cast<u32>(slot) > 4)
+        return;
+
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 0;
+    if (!mFlags.isOnBit(bit))
+        return;
+
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    bool dead_overflow = false;
+    if (flag2) {
+        s32 dead_index = compactAndCountDeadHorseEntries();
+        if (dead_index >= 5) {
+            removeDeadHorseEntry(0);
+            dead_index = 4;
+            dead_overflow = true;
+        }
+
+        HorseEntry entry;
+        readHorseEntryFromParam(&entry, slot);
+        entry.dead_cause = value;
+        writeDeadHorseEntry(&entry, dead_index);
+    }
+
+    // Shift the remaining entries down to fill the freed slot.
+    for (s32 i = slot; i < 5; ++i) {
+        HorseEntry entry;
+        if (i + 1 < 5)
+            readHorseEntry(&entry, i + 1);
+        writeHorseEntry(&entry, i);
+    }
+
+    if (mOwnedHorseIndex == slot) {
+        mOwnedHorseIndex = -1;
+        mActiveHorseHandle.deleteProc();
+
+        ksys::act::ActorLinkConstDataAccess accessor;
+        if (ksys::act::acquireActor(&mOwnedHorseLink, &accessor)) {
+            if (flag2)
+                mMesTransceiverId = *accessor.getMessageTransceiverId();
+            else if (flag)
+                accessor.deleteEx(ksys::act::BaseProc::DeleteReason::_0);
+        }
+        mOwnedHorseLink.reset();
+    } else if (mOwnedHorseIndex > slot) {
+        --mOwnedHorseIndex;
+    }
+
+    ksys::gdt::Manager::instance()->setS32(mOwnedHorseIndex, mHorseActiveIndexFlag);
+
+    bool has_large_horse = true;
+    if (!hasRegisteredHorseOfRiddenAnimalType(6, true))
+        has_large_horse = hasDeadHorseOfRiddenAnimalType(6, dead_overflow || flag2);
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit_5 = 5;
+    mFlags.changeBit(bit_5, has_large_horse);
+
+    bool has_zelda_horse = true;
+    if (!hasRegisteredHorseOfRiddenAnimalType(3, true))
+        has_zelda_horse = hasDeadHorseOfRiddenAnimalType(3, dead_overflow || flag2);
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit_6 = 6;
+    mFlags.changeBit(bit_6, has_zelda_horse);
+}
+
+// NON_MATCHING: the operands of the final bit-test AND are swapped (a commutative operation).
+void HorseMgr::deleteActiveHorse() {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    if (ksys::act::acquireActor(&mOwnedHorseLink, &accessor)) {
+        accessor.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+        mOwnedHorseLink.reset();
+        mActiveHorseHandle.deleteProc();
+    } else if (mActiveHorseHandle.isAllocatedOrFailed()) {
+        mActiveHorseHandle.deleteProc();
+    } else if (mOwnedHorseIndex == -1) {
+        return;
+    }
+
+    mOwnedHorseIndex = -1;
+
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 0;
+    if (mFlags.isOnBit(bit))
+        ksys::gdt::Manager::instance()->setS32(-1, mHorseActiveIndexFlag);
+}
+
+// NON_MATCHING: the stack frame layout, instruction scheduling and the condition codes chosen for
+// the familiarity bounds checks differ; every call, operand and result matches.
+void HorseMgr::spawnRegisteredHorse(sead::Heap* heap, s32 index, const sead::Vector3f& pos,
+                                    ksys::act::BaseProc* actor, bool flag) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (ksys::act::acquireActor(&mOwnedHorseLink, &accessor)) {
+        accessor.deleteLater(ksys::act::BaseProc::DeleteReason::_0);
+        mOwnedHorseLink.reset();
+    }
+
+    HorseEntry entry;
+    if (!readHorseEntryFromParam(&entry, index))
+        return;
+
+    if (entry.actor_name[0] == sead::SafeString::cNullChar ||
+        entry.user_name[0] == sead::SafeString::cNullChar ||
+        entry.reins_name[0] == sead::SafeString::cNullChar ||
+        entry.saddle_name[0] == sead::SafeString::cNullChar ||
+        entry.mane_name[0] == sead::SafeString::cNullChar)
+        return;
+
+    if (entry.familiarity > 1.0f || entry.familiarity < 0.0f || entry.collar_type < 0 ||
+        entry.foot_type < 0)
+        return;
+
+    ksys::act::InstParamPack params;
+    params->addPosition(pos);
+    params->add(sead::SafeString(entry.mane_name), "HorseManeName");
+    params->add(sead::SafeString(entry.reins_name), "HorseReinsName");
+    params->add(sead::SafeString(entry.saddle_name), "HorseSaddleName");
+    params->add(true, "IsIncreaseSkeletalSlotNumLimit");
+
+    ksys::act::ActorCreator::instance()->requestCreateActor(
+        entry.actor_name, heap, &mActiveHorseHandle, &params, nullptr, 1);
+
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 8;
+    mFlags.changeBit(bit, flag);
+
+    if (actor)
+        mSpawnedHorseLink.acquire(actor, false);
+    else
+        mSpawnedHorseLink.reset();
+
+    mOwnedHorseIndex = index;
+
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit_0 = 0;
+    if (mFlags.isOnBit(bit_0))
+        ksys::gdt::Manager::instance()->setS32(index, mHorseActiveIndexFlag);
+}
+
+// NON_MATCHING: the register and stack-slot allocation differ, the operands of two commutative
+// bit-test instructions are swapped, and the animal-type store is scheduled differently; every
+// call and result matches.
+s32 HorseMgr::getOwnedHorseRiddenAnimalType(s32* animal_type) {
+    mFlags.resetBit(9);
+    mFlags.resetBit(10);
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (ksys::act::acquireActor(&mOwnedHorseLink, &accessor) && mOwnedHorseIndex >= 0) {
+        *animal_type = HorseBase::getRiddenAnimalType(accessor);
+        return mOwnedHorseIndex;
+    }
+
+    sead::SafeArray<HorseEntry, 5> entries;
+    s32 index;
+    if (findBestRegisteredHorseIndex(entries, &index)) {
+        mOwnedHorseIndex = index;
+
+        // Kept volatile so the bit index stays on the stack, as in the original.
+        volatile s32 bit = 0;
+        if (mFlags.isOnBit(bit))
+            ksys::gdt::Manager::instance()->setS32(index, mHorseActiveIndexFlag);
+
+        volatile s32 bit_9 = 9;
+        mFlags.setBit(bit_9);
+
+        *animal_type = ksys::act::getHorseUnitRiddenAnimalType(ksys::act::InfoData::instance(),
+                                                               entries[index].actor_name);
+        return mOwnedHorseIndex;
+    }
+
+    if (mOwnedHorseIndex >= 0)
+        mOwnedHorseIndex = -1;
+
+    volatile s32 bit_10 = 10;
+    mFlags.setBit(bit_10);
+    *animal_type = 1;
+    return -1;
+}
+
+// NON_MATCHING: the loop's register allocation and initialisation order differ, some float-compare
+// condition codes are the ordered variant, and the two tie-break updates are emitted in the
+// opposite order; every call, operand and result matches.
+bool HorseMgr::findBestRegisteredHorseIndex(sead::SafeArray<HorseEntry, 5>& entries,
+                                            s32* out_index) {
+    s32 best_index = -1;
+    s32 best_charge = -1;
+
+    for (s32 i = 0; i < 5; ++i) {
+        if (!readHorseEntryFromParam(&entries[i], i))
+            continue;
+
+        const HorseEntry& entry = entries[i];
+        if (entry.actor_name[0] == sead::SafeString::cNullChar ||
+            entry.user_name[0] == sead::SafeString::cNullChar ||
+            entry.reins_name[0] == sead::SafeString::cNullChar ||
+            entry.saddle_name[0] == sead::SafeString::cNullChar ||
+            entry.mane_name[0] == sead::SafeString::cNullChar)
+            continue;
+
+        if (entry.familiarity < 0.0f || entry.familiarity > 1.0f || entry.collar_type < 0 ||
+            entry.foot_type < 0)
+            continue;
+
+        if (best_index < 0) {
+            best_index = i;
+            continue;
+        }
+
+        if (entry.familiarity == entries[best_index].familiarity) {
+            if (best_charge < 0)
+                best_charge = ksys::act::getHorseGearTopChargeNum(ksys::act::InfoData::instance(),
+                                                                  entries[best_index].actor_name);
+
+            const s32 charge = ksys::act::getHorseGearTopChargeNum(ksys::act::InfoData::instance(),
+                                                                   entries[best_index].actor_name);
+            if (charge > best_charge) {
+                best_index = i;
+                best_charge = charge;
+            }
+        } else if (entry.familiarity > entries[best_index].familiarity) {
+            best_index = i;
+            best_charge = -1;
+        }
+    }
+
+    if (best_index < 0)
+        return false;
+
+    *out_index = best_index;
+    return true;
+}
+
+// NON_MATCHING: the bit-index spill slot, some float-compare condition codes and the scheduling of
+// one string address computation differ; every call, operand and result matches.
+const char* HorseMgr::getActiveHorseCreateParams(ksys::act::InstParamPack& params) {
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 10;
+    if (mFlags.isOnBit(bit))
+        return nullptr;
+    bit = 9;
+    if (!mFlags.isOnBit(bit))
+        return nullptr;
+
+    HorseEntry entry;
+    if (!readHorseEntryFromParam(&entry, mOwnedHorseIndex))
+        return nullptr;
+
+    if (entry.actor_name[0] == sead::SafeString::cNullChar ||
+        entry.user_name[0] == sead::SafeString::cNullChar ||
+        entry.reins_name[0] == sead::SafeString::cNullChar ||
+        entry.saddle_name[0] == sead::SafeString::cNullChar ||
+        entry.mane_name[0] == sead::SafeString::cNullChar)
+        return nullptr;
+
+    if (entry.familiarity > 1.0f || entry.familiarity < 0.0f || entry.collar_type < 0 ||
+        entry.foot_type < 0)
+        return nullptr;
+
+    params->add(sead::SafeString(entry.mane_name), "HorseManeName");
+    params->add(true, "IsIncreaseSkeletalSlotNumLimit");
+    return entry.actor_name;
+}
+
+// NON_MATCHING: the collar/foot range check is emitted as a separate branch instead of being
+// folded into the familiarity comparison chain, and the bit-index spill slot differs; the returned
+// pointer and every call match.
+const char* HorseMgr::getActiveHorseReinsName() {
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 10;
+    if (mFlags.isOnBit(bit))
+        return nullptr;
+    bit = 9;
+    if (!mFlags.isOnBit(bit))
+        return nullptr;
+
+    HorseEntry entry;
+    if (!readHorseEntryFromParam(&entry, mOwnedHorseIndex))
+        return nullptr;
+
+    if (entry.actor_name[0] == sead::SafeString::cNullChar ||
+        entry.user_name[0] == sead::SafeString::cNullChar ||
+        entry.reins_name[0] == sead::SafeString::cNullChar ||
+        entry.saddle_name[0] == sead::SafeString::cNullChar ||
+        entry.mane_name[0] == sead::SafeString::cNullChar)
+        return nullptr;
+
+    return (entry.collar_type >= 0 && entry.foot_type >= 0 && entry.familiarity >= 0.0f &&
+            entry.familiarity <= 1.0f) ?
+               entry.reins_name :
+               nullptr;
+}
+
+// NON_MATCHING: the collar/foot range check is emitted as a separate branch instead of being
+// folded into the familiarity comparison chain, and the bit-index spill slot differs; the returned
+// pointer and every call match.
+const char* HorseMgr::getActiveHorseSaddleName() {
+    // Kept volatile so the bit index stays on the stack, as in the original.
+    volatile s32 bit = 10;
+    if (mFlags.isOnBit(bit))
+        return nullptr;
+    bit = 9;
+    if (!mFlags.isOnBit(bit))
+        return nullptr;
+
+    HorseEntry entry;
+    if (!readHorseEntryFromParam(&entry, mOwnedHorseIndex))
+        return nullptr;
+
+    if (entry.actor_name[0] == sead::SafeString::cNullChar ||
+        entry.user_name[0] == sead::SafeString::cNullChar ||
+        entry.reins_name[0] == sead::SafeString::cNullChar ||
+        entry.saddle_name[0] == sead::SafeString::cNullChar ||
+        entry.mane_name[0] == sead::SafeString::cNullChar)
+        return nullptr;
+
+    return (entry.collar_type >= 0 && entry.foot_type >= 0 && entry.familiarity >= 0.0f &&
+            entry.familiarity <= 1.0f) ?
+               entry.saddle_name :
+               nullptr;
 }
 
 }  // namespace uking::act

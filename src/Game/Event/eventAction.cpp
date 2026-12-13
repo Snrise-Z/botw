@@ -1,24 +1,113 @@
 #include "Game/Event/eventAction.h"
 
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
+#include "Game/Actor/Player/actPlayerBase.h"
+#include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/actSharpWeaponAddParam.h"
 #include "Game/Actor/actWeapon.h"
+#include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/ActorSystem/actAiParam.h"
+#include "KingSystem/ActorSystem/actBaseProc.h"
+#include "KingSystem/ActorSystem/actBaseProcAccessor.h"
 #include "KingSystem/ActorSystem/aiRootAi.h"
 #include "KingSystem/Event/evtActionContext.h"
 #include "KingSystem/Event/evtActor.h"
 #include "KingSystem/Event/evtActorManager.h"
 #include "KingSystem/Event/evtBaseProcLinkForEvent.h"
+#include "KingSystem/Event/evtCameraSystem.h"
 #include "KingSystem/Event/evtEvent.h"
+#include "KingSystem/Event/evtEventResource.h"
+#include "evfl/Action.h"
 #include "evfl/Param.h"
 #include "evfl/ResActor.h"
 
+namespace uking::ui {
+
+/// Writes the name of the location at @a pos (a demo camera helper).
+void findLocationType3NameForPosition(f32 distance, sead::FixedSafeString<16>* out,
+                                      const sead::Vector3f* pos);
+
+}  // namespace uking::ui
+
 namespace uking::event {
+
+Action::Action(const evfl::ResAction* action, ksys::evt::ActorBase* parent)
+    : ActionBase(action, parent) {}
+
+// NON_MATCHING: the original destructor is empty apart from the vtable store. Resetting `_71c`
+// (always zero) keeps this destructor non-trivial so the compiler emits that store; the only
+// difference is one extra, redundant store of zero to `_71c`.
+Action::~Action() {
+    _71c = 0;
+}
+
+void Action::invokeFlowchart(evfl::ActionDoneHandler& handler, const evfl::ActionArg& arg,
+                             evfl::ActionDoneHandler& source) {
+    ActionBase::invokeFlowchart(handler, arg, source);
+    handleDemoActionName(nullptr, arg);
+}
+
+void Action::onClipEnter(ksys::evt::ActionContext* context, const evfl::ActionArg& arg) {
+    ActionBase::onClipEnter(context, arg);
+    handleDemoActionName(nullptr, arg);
+}
+
+void Action::onClipLeave(ksys::evt::ActionContext* context, const evfl::ActionArg& arg) {
+    ActionBase::onClipLeave(context, arg);
+}
+
+// NON_MATCHING: register allocation and instruction scheduling differ (1296 vs 1204 bytes); the
+// sead::SafeString/FixedSafeString comparisons also emit extra no-op assureTermination virtual
+// calls. The control flow and logic are identical.
+void Action::handleDemoActionName(ksys::evt::ActionContext* context, const evfl::ActionArg& arg) {
+    auto* parent = getParent();
+    auto* actor = sead::DynamicCast<ksys::evt::ActorBase>(parent);
+    auto* proc = sead::DynamicCast<ksys::act::Actor>(parent->getProcLink().getProc(nullptr));
+    auto* event = parent->getManager()->getEvent();
+    auto* camera_system = event->getResource()->getCameraSystem();
+    sead::SafeString action_name(getResAction()->name.Get()->data());
+
+    if (ksys::evt::isCameraAnimAction(action_name) && camera_system != nullptr) {
+        ksys::act::BaseProcAccessor accessor;
+        if (ksys::evt::isCameraActor(proc->getName())) {
+            ore::StringView scene_name;
+            if (arg.param_accessor.FindString(&scene_name, "SceneName") && !scene_name.empty()) {
+                sead::FixedSafeString<64> str(scene_name.data());
+                if (action_name == "Demo_AnimFlowForMapTower") {
+                    if (auto* player_info = uking::act::PlayerInfo::instance()) {
+                        if (auto* player = player_info->getPlayer()) {
+                            sead::Vector3f pos = player->getMtx().getTranslation();
+                            sead::FixedSafeString<16> location;
+                            uking::ui::findLocationType3NameForPosition(10.0f, &location, &pos);
+                            str.appendWithFormat("-%s", location.cstr());
+                        }
+                    }
+                }
+                camera_system->setSceneName(str, event->getSceneMtx());
+            }
+            return;
+        }
+    }
+
+    if (action_name == "Demo_ForbidSettingInstEventFlag")
+        actor->demoFlags() |= 4;
+
+    if (action_name == "Demo_Talk") {
+        if ((actor->demoFlags() & 2) == 0) {
+            proc->getASList()->x_2(0x42, 9, false, 0);
+            proc->getASList()->x_2(0x42, 0xb, false, 0);
+        }
+        actor->demoFlags() |= 2;
+    } else {
+        actor->demoFlags() &= ~2;
+    }
+}
 
 // NON_MATCHING: register allocation, instruction scheduling and a few equivalent addressing
 // forms differ (the outlined function is 4228 bytes vs 4204 in the original); control flow,
