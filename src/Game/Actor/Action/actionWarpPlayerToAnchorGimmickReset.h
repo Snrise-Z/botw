@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -24,6 +25,13 @@ protected:
     sead::SafeString mAnchorName_m{};
     // map_unit_param at offset 0x38
     sead::SafeString mAnchorUniqueName_m{};
+    // 0x48
+    sead::Vector3f mScale = sead::Vector3f::zero;
+    // 0x54
+    bool mResetFinished = false;
+    // 0x58
+    float mFrameCount = 0;
 };
+KSYS_CHECK_SIZE_NX150(WarpPlayerToAnchorGimmickReset, 0x60);
 
 }  // namespace uking::action

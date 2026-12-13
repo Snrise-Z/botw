@@ -26,6 +26,9 @@ class RuneMgr : public ksys::ActorMessageTransceiver::IHandler {
 public:
     virtual ~RuneMgr();
 
+    /// Marks the currently selected rune as handled.
+    void setHandled();
+
     s32 getCurrentItem();
     bool isBombCooldownActive(s32 index);
     f32 getBombCooldownProgress(s32 index);

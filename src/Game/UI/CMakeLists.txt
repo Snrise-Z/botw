@@ -1,5 +1,9 @@
 target_sources(uking PRIVATE
   AlbumInfo.h
+  AlbumPictureIndexTable.cpp
+  AlbumPictureIndexTable.h
+  uiAppMapIconPart.cpp
+  uiAppMapIconPart.h
   uiDurationTimer.h
   uiFadeProgress.cpp
   uiFadeProgress.h
@@ -53,6 +57,8 @@ target_sources(uking PRIVATE
   uiScreenFactory.h
   uiScreenPickUp.cpp
   uiScreenPickUp.h
+  uiSheikSensorGaugeState.cpp
+  uiSheikSensorGaugeState.h
   uiSlideObject.cpp
   uiSlideObject.h
   uiSlideObjectContent.h
