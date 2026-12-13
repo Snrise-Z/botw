@@ -9,16 +9,6 @@
 
 namespace uking::behavior {
 
-namespace {
-
-/// The enemy's parts actor list lives at offset 0x1128. Enemy belongs to another task and does
-/// not model that member yet, so the accessor is kept local to this file.
-ksys::act::ActorParts& getPartsActorList(uking::act::Enemy& enemy) {
-    return *reinterpret_cast<ksys::act::ActorParts*>(reinterpret_cast<u8*>(&enemy) + 0x1128);
-}
-
-}  // namespace
-
 PartsMagneFollowRatioChanger::PartsMagneFollowRatioChanger(const InitArg& arg)
     : Behavior(arg), mSender(*mActor) {}
 
@@ -34,7 +24,7 @@ void PartsMagneFollowRatioChanger::calc() {
         return;
 
     const sead::SafeString& partsName = mPartsName;
-    auto* parts = ksys::act::getActorPartsActor(getPartsActorList(*enemy), partsName);
+    auto* parts = ksys::act::getActorPartsActor(enemy->getPartsActorList(), partsName);
     if (!parts->hasProcInCalcState())
         return;
 
@@ -52,7 +42,7 @@ void PartsMagneFollowRatioChanger::leave() {
         return;
 
     const sead::SafeString& partsName = mPartsName;
-    auto* parts = ksys::act::getActorPartsActor(getPartsActorList(*enemy), partsName);
+    auto* parts = ksys::act::getActorPartsActor(enemy->getPartsActorList(), partsName);
     if (!parts->hasProcInCalcState())
         return;
 
