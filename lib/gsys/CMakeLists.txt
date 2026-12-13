@@ -31,6 +31,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelRenderQueue.h
   include/gsys/gsysModelRenderUnit.h
   include/gsys/gsysModelRenderUnitNodeArray.h
+  include/gsys/gsysModelRenderUnitProcedural.h
   include/gsys/gsysModelRenderUnitSortNode.h
   include/gsys/gsysModelResource.h
   include/gsys/gsysIModelRigObj.h
@@ -74,6 +75,10 @@ add_library(gsys OBJECT
   src/gsys/gsysModelAutoAnimation.cpp
   src/gsys/gsysModelCubeMapDrawer.cpp
   src/gsys/gsysModelRenderQueue.cpp
+  src/gsys/gsysModelRenderUnitNodeArray.cpp
+  src/gsys/gsysModelRenderUnitProcedural.cpp
+  src/gsys/gsysModelResource.cpp
+  src/gsys/gsysModelScene.cpp
   src/gsys/gsysModelSceneConfig.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysParticleConfig.cpp
