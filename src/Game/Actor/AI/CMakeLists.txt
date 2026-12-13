@@ -2431,6 +2431,9 @@ target_sources(uking PRIVATE
   behaviorCreateEaselBase.h
   behaviorNeckRotateToPlayerAndNPC.cpp
   behaviorNeckRotateToPlayerAndNPC.h
+  behaviorOnChangeXLinkCreate.h
+  behaviorOnChangeXLinkCreateAtTarget.cpp
+  behaviorOnChangeXLinkCreateAtTarget.h
   behaviorOnStateXLinkCreate.cpp
   behaviorOnStateXLinkCreate.h
   behaviorPlayerParasailAltitude.cpp
