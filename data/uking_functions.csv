@@ -52969,7 +52969,7 @@ Address,Quality,Size,Name
 0x0000007100894d2c,U,000056,uking::BgmCtrl::isNakedIslandChallengeInProgress
 0x0000007100894d64,U,000124,uking::BgmCtrl::getMakeVillageInviteProgress
 0x0000007100894de0,U,000008,
-0x0000007100894de8,U,000140,_ZNK4sead15RuntimeTypeInfo6DeriveIN4ksys3snd3BgmEE9isDerivedEPKNS0_9InterfaceE
+0x0000007100894de8,O,000140,_ZNK4sead15RuntimeTypeInfo6DeriveIN4ksys3snd3BgmEE9isDerivedEPKNS0_9InterfaceE
 0x0000007100894e74,U,000140,_ZNK4sead15RuntimeTypeInfo6DeriveIN4ksys3snd14PrioritizedBgmEE9isDerivedEPKNS0_9InterfaceE
 0x0000007100894f00,U,000140,_ZNK4sead15RuntimeTypeInfo6DeriveIN4ksys3snd25EventBgmRemainsBattleBaseEE9isDerivedEPKNS0_9InterfaceE
 0x0000007100894f8c,U,000140,_ZNK4sead15RuntimeTypeInfo6DeriveIN4ksys3snd8EventBgmEE9isDerivedEPKNS0_9InterfaceE
@@ -85973,7 +85973,7 @@ Address,Quality,Size,Name
 0x0000007100ffcc10,U,000092,ksys::snd::TutorialDungeonBgmGroup::getRuntimeTypeInfo
 0x0000007100ffcc6c,U,000048,
 0x0000007100ffcc9c,U,000092,
-0x0000007100ffccf8,U,000144,ksys::snd::SilenceBgm::ctor
+0x0000007100ffccf8,m,000144,_ZN4ksys3snd10SilenceBgmC1ERKNS0_6BgmArgE
 0x0000007100ffcd88,U,000700,
 0x0000007100ffd044,U,000108,ksys::snd::SilenceBgm::dtor
 0x0000007100ffd0b0,U,000108,ksys::snd::SilenceBgm::dtorDelete
@@ -85982,8 +85982,8 @@ Address,Quality,Size,Name
 0x0000007100ffd1a0,U,000276,
 0x0000007100ffd2b4,U,000288,animalMasterBgmStuff
 0x0000007100ffd3d4,U,000004,nullsub_4326
-0x0000007100ffd3d8,U,000204,ksys::snd::SilenceBgm::checkDerivedRuntimeTypeInfo
-0x0000007100ffd4a4,U,000092,ksys::snd::SilenceBgm::getRuntimeTypeInfo
+0x0000007100ffd3d8,O,000204,_ZNK4ksys3snd10SilenceBgm27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
+0x0000007100ffd4a4,O,000092,_ZNK4ksys3snd10SilenceBgm18getRuntimeTypeInfoEv
 0x0000007100ffd500,U,000008,
 0x0000007100ffd508,U,000204,ksys::snd::BgmFadeSLinkUser::checkDerivedRuntimeTypeInfo
 0x0000007100ffd5d4,U,000092,ksys::snd::BgmFadeSLinkUser::getRuntimeTypeInfo
@@ -96324,8 +96324,8 @@ Address,Quality,Size,Name
 0x00000071012c2054,U,000620,
 0x00000071012c22c0,U,000660,ksys::snd::SoundDuckingGroupSet::ctor
 0x00000071012c2554,U,000256,
-0x00000071012c2654,U,000024,ksys::snd::SoundDuckingGroup::dtor
-0x00000071012c266c,U,000056,ksys::snd::SoundDuckingGroup::dtorDelete
+0x00000071012c2654,O,000024,_ZN4ksys3snd17SoundDuckingGroupD1Ev
+0x00000071012c266c,O,000056,_ZN4ksys3snd17SoundDuckingGroupD0Ev
 0x00000071012c26a4,U,000020,ksys::snd::SoundDuckingGroupSet::dtor
 0x00000071012c26b8,U,000216,ksys::snd::SoundDuckingGroupSet::dtorDelete
 0x00000071012c2790,U,000192,
@@ -96414,9 +96414,9 @@ Address,Quality,Size,Name
 0x00000071012c7f8c,U,001484,
 0x00000071012c8558,U,000220,
 0x00000071012c8634,U,000460,
-0x00000071012c8800,U,000156,ksys::snd::SoundCalcThread2::calc_
-0x00000071012c889c,U,000136,ksys::snd::SoundCalcThread2::ctor
-0x00000071012c8924,U,000036,ksys::snd::SoundCalcThread2::dtorDelete
+0x00000071012c8800,O,000156,_ZN4ksys3snd16SoundCalcThread25calc_El
+0x00000071012c889c,O,000136,_ZN4ksys3snd16SoundCalcThread2C1EPN4sead4HeapE
+0x00000071012c8924,O,000036,_ZN4ksys3snd16SoundCalcThread2D0Ev
 0x00000071012c8948,U,000032,
 0x00000071012c8968,U,000128,
 0x00000071012c89e8,U,000020,
