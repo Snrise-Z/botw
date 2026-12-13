@@ -1987,6 +1987,7 @@ target_sources(uking PRIVATE
   actionMessageSenderLaunchUp.h
   actionMessageSenderPlayerAreaInOut.cpp
   actionMessageSenderPlayerAreaInOut.h
+  actionMessageSenderPriestBossCloneCtrl.h
   actionMimic.cpp
   actionMimic.h
   actionMimicFreeze.cpp
