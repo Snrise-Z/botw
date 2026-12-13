@@ -11,6 +11,10 @@
 #include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace uking::ai {
+class StoneOctarockWait;
+}  // namespace uking::ai
+
 namespace ksys::act::ai {
 
 class IRootAi {
@@ -92,6 +96,7 @@ public:
 private:
     friend class ActionBase;
     friend class DemoRootAI;
+    friend class uking::ai::StoneOctarockWait;
 
     // TODO: rename and put this in a different translation unit
     struct SomeStruct {
@@ -129,13 +134,8 @@ private:
     sead::Atomic<f32> _168 = 1.0;
     // RootAiFlag
     sead::BitFlag16 _16c;
-
-public:
-    // Public so that AIs can test individual RootAiFlag2 bits inline.
     // RootAiFlag2
     sead::BitFlag16 _16e;
-
-private:
     ParamPack mMapUnitParams;
     ParamPack mAiTreeParams;
 };

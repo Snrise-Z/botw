@@ -19,6 +19,8 @@ namespace uking::ai {
 // identical.
 StoneOctarockWait::StoneOctarockWait(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
+// NON_MATCHING: this build calls the base DamageCallback destructor out-of-line, while the
+// original inlines it into this destructor. The behaviour is identical.
 StoneOctarockWait::~StoneOctarockWait() = default;
 
 bool StoneOctarockWait::init_(sead::Heap* heap) {
@@ -40,6 +42,8 @@ bool StoneOctarockWait::isTerrorOverNoticeLevel() const {
     if (!awareness || !awareness->mSenseSensor)
         return false;
 
+    // AwarenessSenseSensor is only modelled as a standalone interface, but the actual sensor
+    // derives from AwarenessSensor, which owns the source pool we need here.
     auto* sensor = reinterpret_cast<ksys::act::AwarenessSensor*>(awareness->mSenseSensor);
     auto& pool = sensor->getSourcePool();
     if (pool.getNumSources() < 1)

@@ -62,9 +62,4 @@ public:
     s8 mField_34 = 0;
 };
 
-inline DamageCallback::~DamageCallback() {
-    if (mDamageManager)
-        mDamageManager->removeDamageCallback(this);
-}
-
 }  // namespace ksys::act
