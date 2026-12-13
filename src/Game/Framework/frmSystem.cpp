@@ -15,14 +15,14 @@ extern "C" void nullsub_4162();
 
 namespace uking::act {
 
-void setFrmSystemPointerToField38(void* field);
+void setMotionSensorOrientation(void* orientation);
 
 }  // namespace uking::act
 
 namespace uking::frm {
 
 System::System() {
-    act::setFrmSystemPointerToField38(&mMotionSensor._38);
+    act::setMotionSensorOrientation(&mMotionSensor.mMotionMtx);
 }
 
 System::~System() {}
