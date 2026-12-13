@@ -1,4 +1,4 @@
-#include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshCharacterParam.h"
 
 namespace ksys::phys {
 

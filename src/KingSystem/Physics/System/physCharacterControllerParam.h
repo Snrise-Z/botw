@@ -4,12 +4,12 @@
 #include <utility/aglParameter.h>
 #include <utility/aglParameterList.h>
 #include <utility/aglParameterObj.h>
-#include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
 
 namespace ksys::phys {
 
 class CharacterFormSet;
 class CharacterController;
+class NavMeshCharacter;
 class Shape;
 struct ShapeParamObj;
 

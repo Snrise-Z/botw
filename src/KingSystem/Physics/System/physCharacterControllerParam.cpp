@@ -1,6 +1,8 @@
 #include "KingSystem/Physics/System/physCharacterControllerParam.h"
 #include <basis/seadRawPrint.h>
 #include "KingSystem/Physics/NavMesh/physHavokAI.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshCharacterParam.h"
 #include "KingSystem/Physics/RigidBody/Shape/physBoxShape.h"
 #include "KingSystem/Physics/RigidBody/Shape/physCapsuleShape.h"
 #include "KingSystem/Physics/RigidBody/Shape/physCharacterPrismShape.h"
