@@ -1,6 +1,7 @@
 #include "KingSystem/Utils/HeapUtil.h"
 #include <heap/seadExpHeap.h>
 #include <heap/seadHeap.h>
+#include <new>
 #include <prim/seadScopedLock.h>
 #include <prim/seadStringBuilder.h>
 #include <stream/seadStream.h>
@@ -101,6 +102,60 @@ void DualHeap::dumpYAML(sead::WriteStream& stream, int level) const {
     sb.append(' ', level);
     sb.appendWithFormat("  free_list_size: %d\n", mFreeList.size());
     stream.writeDecorationText(sb);
+}
+
+// NON_MATCHING: codegen only: the zero-size case is laid out in the opposite order, the two
+// allocation results share one stack slot instead of using two separate ones, and two pointer
+// additions have their operands exchanged. The same operations are performed in the same order.
+sead::Heap* tryCreateDualHeap(size_t size, const sead::SafeString& name, sead::Heap* heap1,
+                              sead::Heap* heap2, sead::Heap::HeapDirection direction, bool b) {
+    constexpr s32 alignment = sizeof(void*);
+
+    if (size == 0)
+        size = heap1->getMaxAllocatableSize(alignment);
+
+    size = (size + 7) & ~size_t(7);
+    if (size < sizeof(DualFrameHeap))
+        return nullptr;
+
+    void* mem;
+    if (auto* dual = sead::DynamicCast<DualHeap>(heap1)) {
+        bool ok = false;
+        mem = dual->tryAlloc(size, direction * alignment, &ok);
+        if (ok)
+            heap1 = dual->getHeap2();
+    } else if (auto* dual_frame = sead::DynamicCast<DualFrameHeap>(heap1)) {
+        bool ok = false;
+        mem = dual_frame->tryAllocFromFrameHeapOrEmergency(size, direction * alignment, &ok);
+        if (ok)
+            heap1 = dual_frame->getHeap2();
+    } else {
+        mem = heap1->tryAlloc(size, direction * alignment);
+    }
+
+    if (!mem)
+        return nullptr;
+
+    auto dir = direction;
+    if (heap1->mDirection == sead::Heap::cHeapDirection_Reverse)
+        dir = static_cast<sead::Heap::HeapDirection>(-static_cast<int>(direction));
+
+    DualFrameHeap* heap;
+    if (dir == sead::Heap::cHeapDirection_Forward) {
+        heap = new (mem) DualFrameHeap(name, heap1, mem, size, dir, b, heap2);
+    } else {
+        void* address = static_cast<u8*>(mem) + size - sizeof(DualFrameHeap);
+        heap = new (address) DualFrameHeap(name, heap1, mem, size, dir, b, heap2);
+    }
+
+    heap->initialize_();
+    heap1->pushBackChild_(heap);
+    return heap;
+}
+
+sead::Heap* createDualHeap(size_t size, const sead::SafeString& name, sead::Heap* heap1,
+                           sead::Heap* heap2, sead::Heap::HeapDirection direction, bool b) {
+    return tryCreateDualHeap(size, name, heap1, heap2, direction, b);
 }
 
 }  // namespace ksys::util

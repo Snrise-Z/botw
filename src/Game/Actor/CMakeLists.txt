@@ -21,11 +21,14 @@ target_sources(uking PRIVATE
   actCollisionBodyIterator.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
+  actEquipDisplayChild.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
   actMessageSenderDetonateSwallowedBomb.h
+  actMessageSenderEnemyNotice.h
   actObserverContactLayer.h
+  actSineEaseTimer.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
   actWolfLink.cpp

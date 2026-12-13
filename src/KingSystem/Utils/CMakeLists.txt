@@ -1,4 +1,8 @@
 target_sources(uking PRIVATE
+  MathUtil.cpp
+  MathUtil.h
+  seadGeometry.h
+  seadSegment.h
   Thread/ActorMessageTransceiver.cpp
   Thread/ActorMessageTransceiver.h
   Thread/Event.cpp
@@ -51,7 +55,6 @@ target_sources(uking PRIVATE
   Thread/TaskQueueLock.h
   Thread/TaskThread.cpp
   Thread/TaskThread.h
-
   Byaml/Byaml.cpp
   Byaml/Byaml.h
   Byaml/ByamlArrayIter.cpp
@@ -65,11 +68,9 @@ target_sources(uking PRIVATE
   Byaml/ByamlLocal.cpp
   Byaml/ByamlLocal.h
   Byaml/ByamlUtil.cpp
-
   Container/LockFreeQueue.h
   Container/StrTreeMap.h
   Container/UniqueArrayPtr.h
-
   AtomicLongBitFlag.h
   BitField.h
   Debug.h
@@ -89,7 +90,6 @@ target_sources(uking PRIVATE
   seadControllerRumbleAddon.h
   seadDebugMenuSkinBase.h
   seadDebugMenuSkinDefault.h
-  seadGeometry.h
   seadRendering.h
-  seadSegment.h
+  seadVectorUtil.h
 )

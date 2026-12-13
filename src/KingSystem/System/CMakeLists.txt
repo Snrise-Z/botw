@@ -12,6 +12,7 @@ target_sources(uking PRIVATE
     UI/ArcResourceMgrEui.h
     UI/euiBoxCursorMgr.h
     UI/euiAnimator.h
+    UI/euiAnimatorSet.h
     UI/euiControlBase.h
     UI/euiLayoutEx.h
     UI/euiMessageString.h
@@ -105,7 +106,16 @@ target_sources(uking PRIVATE
     UI/uiScreenBase.h
     UI/uiScreenBaseEx.cpp
     UI/uiScreenBaseEx.h
+    UI/uiScreenErrorViewer.cpp
+    UI/uiScreenErrorViewer.h
+    UI/uiScreenFadeDemo.cpp
     UI/uiScreenFadeDemo.h
+    UI/uiScreenHomeNixSign.cpp
+    UI/uiScreenHomeNixSign.h
+    UI/uiScreenLoadSaveIcon.cpp
+    UI/uiScreenLoadSaveIcon.h
+    UI/uiScreenMainDungeon.cpp
+    UI/uiScreenMainDungeon.h
     UI/uiScreenMessageDialog.h
     UIGlue.cpp
     UIGlue.h

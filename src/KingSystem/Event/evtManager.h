@@ -61,8 +61,6 @@ public:
     /// Writes the name of the active event flow and its entry point, if any.
     bool getActiveEventName(const char** name, const char** entry_point, act::Actor* actor);
 
-    u8 getFlags() const { return mFlags; }
-
     /// Returns the message transceiver of the event manager, used to send event messages.
     MesTransceiverId* getMsgTransceiverId() const { return mMsgTransceiverId; }
 
@@ -74,6 +72,8 @@ public:
 
     void incrementAliveEventFlowCount();
     void decrementAliveEventFlowCount();
+
+    u32 getFlags() const { return mFlags; }
 
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
     bool callEvent(CallArg* arg);
@@ -88,6 +88,8 @@ public:
 
     uking::act::ICamera* getCamera() const { return mCamera; }
     bool isCameraSuspended() const { return mCameraSuspended; }
+
+    f32 getClipElapsedTime(s32 clip_index) const;
 
 private:
     friend class Context;
@@ -107,8 +109,8 @@ private:
     u8 _1d2d0[0x1d2e0 - 0x1d2d0];                    // 0x1d2d0
     EventFlowMgr* mEventFlowMgr = nullptr;           // 0x1d2e0
     u8 _1d2e8[0x1d2f4 - 0x1d2e8];                    // 0x1d2e8
-    u8 mFlags;                                       // 0x1d2f4
-    u8 _1d2f5[0x1d380 - 0x1d2f5];                    // 0x1d2f5
+    u32 mFlags = 0;                                  // 0x1d2f4
+    u8 _1d2f8[0x1d380 - 0x1d2f8];                    // 0x1d2f8
     sead::FixedSafeString<64> mActiveEventFlowName;  // 0x1d380
 };
 
