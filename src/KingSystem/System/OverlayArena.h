@@ -47,6 +47,7 @@ public:
     void updateFlag8(bool on);
 
     void clearUnits();
+    void addUnit(res::ResourceUnit* unit);
     s32 clearCaches(s32 count, bool delete_immediately);
     bool isFlag1Set() const;
     bool hasNoUnits() const;

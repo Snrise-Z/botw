@@ -85,7 +85,7 @@ bool needToFreezeSceneForActorCreate(BaseProcCreateTask* task, sead::Vector3f* p
             return fail();
 
         sead::Vector3f obj_pos = obj->getTranslate();
-        f32 scale = data._10c * obj->getScale().x;
+        f32 scale = data.mBoundingForTraverse * obj->getScale().x;
         if (actors->mAreaMgr->boundsChecking(&obj_pos, &scale, obj, false))
             return fail();
     }

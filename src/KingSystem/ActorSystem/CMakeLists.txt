@@ -84,6 +84,7 @@ target_sources(uking PRIVATE
     Awareness/actAwarenessWorrySensorParam.h
     Awareness/actIsActorAwarenessSourceFilter.cpp
     Awareness/actIsActorAwarenessSourceFilter.h
+    behaviorShowConstStringBoard.h
     Profiles/actOptionalWeapon.cpp
     Profiles/actOptionalWeapon.h
     Profiles/actRopeBase.cpp
