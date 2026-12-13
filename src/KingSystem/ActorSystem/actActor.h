@@ -131,6 +131,7 @@ public:
         _5 = 0x5,
         _a = 0xa,
         _18 = 0x18,
+        ForceCalcInEvent = 0x1c,
         _25 = 0x25,
         _29 = 0x29,
         _2a = 0x2a,
