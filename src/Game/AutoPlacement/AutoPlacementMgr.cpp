@@ -58,11 +58,12 @@ void AutoPlacementMgr::HeldActor::onActorEvent(ksys::act::Actor* actor, s32 even
                 name.format("保持 なし    ");
         }
 
-        if (mPlacement && mPlacement->mNearFlag != 0xFF && mPlacement->_14 == mPlacementId) {
+        if (mPlacement && mPlacement->mNearFlag != 0xFF &&
+            mPlacement->mPlacementId == mPlacementId) {
             if (actor && actor->isAlive())
-                mPlacement->mGroups[mGroupIdx].mNumActors.fetchSub(1);
+                mPlacement->mGroups[mGroupIdx].mNumSpawned.fetchSub(1);
             else
-                mPlacement->mGroups[mGroupIdx]._24++;
+                mPlacement->mGroups[mGroupIdx].mNumDead++;
         }
 
         mActor = nullptr;
@@ -75,7 +76,7 @@ void AutoPlacementMgr::HeldActor::onActorEvent(ksys::act::Actor* actor, s32 even
     if (mPlacement->mNearFlag == 0xFF)
         return;
 
-    if (mPlacement->_14 == mPlacementId) {
+    if (mPlacement->mPlacementId == mPlacementId) {
         if (!mPlacement->sub_7100650144(&mPlacement->mGroups[mGroupIdx], false))
             return;
     }
@@ -100,11 +101,11 @@ void AutoPlacementMgr::threadFn(sead::Thread* thread, s64 message) {
             mJobsQueued |= 1;
     }
 
-    if (_1e45 != 0) {
-        _1e45 = 0;
-        mAutoPlacements[9].buildSpawnInfoList(_1e42, _1e43, true);
+    if (mbNeedsSpawnInfoRebuild != 0) {
+        mbNeedsSpawnInfoRebuild = 0;
+        mAutoPlacements[9].buildSpawnInfoList(mPlacementCellX, mPlacementCellY, true);
         mJobsQueued |= 0x10;
-        mAutoPlacements[9]._8 = 0;
+        mAutoPlacements[9].mState = 0;
 
         for (u32 i = 0; i < mNumValues; ++i)
             mValues[i] = 0x7FFF;
@@ -117,7 +118,7 @@ void AutoPlacementMgr::threadFn(sead::Thread* thread, s64 message) {
     case 2:
         cmd2_a();
         cmd2_b();
-        if (GameConfig::instance()->_80c != 0)
+        if (GameConfig::instance()->mAutoPlacementEnabled != 0)
             cmd2_c();
         break;
     case 4:
@@ -149,8 +150,8 @@ void AutoPlacementMgr::actorCreateCallback(ksys::act::Actor* actor) {
     held->mGroupIdx = mHeldActorGroupIdx;
     held->mActor = actor;
     held->mPlacement = mCurrentPlacement;
-    held->mPlacementId = mCurrentPlacement->_14;
-    actor->_758 = &held->mDelegate;
+    held->mPlacementId = mCurrentPlacement->mPlacementId;
+    actor->mActorEventDelegate = &held->mDelegate;
     actor->setFlag(ksys::act::Actor::ActorFlag::_29);
 }
 
@@ -390,7 +391,7 @@ bool AutoPlacementMgr::doSpawn(AutoPlacement* placement, u16 group_idx, s32 plac
         if (is_mimicry)
             pack->add(true, "IsMimicry");
 
-        mCurrentPlacement->mGroups[mHeldActorGroupIdx].mNumActors.fetchAdd(1);
+        mCurrentPlacement->mGroups[mHeldActorGroupIdx].mNumSpawned.fetchAdd(1);
 
         ksys::act::ActorCreator::instance()->requestCreateActor(
             actor_name.cstr(), ksys::act::BaseProcHeapMgr::instance()->getHeap(), &mHandles[i],
