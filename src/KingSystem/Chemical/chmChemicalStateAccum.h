@@ -21,8 +21,8 @@ public:
         }
 
     private:
-        s32 mSize = 0;         // 0x08
-        void* mPtr = nullptr;  // 0x10
+        s32 mSize = 0;       // 0x08
+        u8* mPtr = nullptr;  // 0x10
     };
 
     virtual ~ChemicalStateAccum() = default;

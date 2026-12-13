@@ -2,10 +2,9 @@
 
 namespace ksys::chm {
 
-// NON_MATCHING: the original destructor calls a virtual hook that is inlined away, so the only
-// remaining code is the store of the class vtable pointer. Calling an empty virtual here produces
-// the same code; clang 4.0.1 elides the store entirely if the destructor does not perform a
-// (devirtualised) virtual call.
+// The original destructor calls a virtual hook that is inlined away, leaving only the store of the
+// class vtable pointer. Calling an empty virtual here makes clang emit that store too; without a
+// (devirtualised) virtual call clang elides the store entirely.
 ObjectHolder::~ObjectHolder() {
     m4();
 }

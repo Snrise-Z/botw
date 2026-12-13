@@ -29,7 +29,6 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(InitArg, 0x20);
 
-    World();
     virtual ~World();
 
     static World* create(const InitArg& arg, sead::Heap* heap);
@@ -37,8 +36,8 @@ public:
 
     bool isInWorld(Object* object) const;
 
-    u8 getLightningStrikeFlag() const { return _198; }
-    Object* getLightningStrikeTarget() const { return _1b0; }
+    u8 getLightningStrikeFlag() const { return mLightningStrikeFlag; }
+    Object* getLightningStrikeTarget() const { return mLightningStrikeTarget; }
 
 private:
     sead::CriticalSection mCriticalSection;   // 0x08
@@ -58,10 +57,10 @@ private:
     sead::Buffer<void*> mBuffer0x148;         // 0x148
     u8 _158[0x18];                            // 0x158
     u8 _170[0x28];                            // 0x170
-    u8 _198;                                  // 0x198
+    u8 mLightningStrikeFlag;                  // 0x198
     u8 _199[7];                               // 0x199
     u8 _1a0[0x10];                            // 0x1a0
-    Object* _1b0;                             // 0x1b0
+    Object* mLightningStrikeTarget;           // 0x1b0
 };
 
 }  // namespace ksys::chm
