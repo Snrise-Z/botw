@@ -15,6 +15,7 @@
 #include <thread/seadThreadUtil.h>
 #include "KingSystem/Framework/frmRootTaskParam.h"
 #include "KingSystem/Framework/frmWorkerSupportThreadMgr.h"
+#include "KingSystem/Resource/resArchiveFileDevice.h"
 #include "KingSystem/Resource/resArchiveWork.h"
 #include "KingSystem/Resource/resCache.h"
 #include "KingSystem/Resource/resCompactedHeap.h"
@@ -28,7 +29,9 @@
 #include "KingSystem/Resource/resTextureHandleList.h"
 #include "KingSystem/Resource/resTextureHandleMgr.h"
 #include "KingSystem/Resource/resUnitCallback.h"
+#include "KingSystem/System/GameConfig.h"
 #include "KingSystem/System/OverlayArenaSystem.h"
+#include "KingSystem/System/PlayReportMgr.h"
 #include "KingSystem/Utils/HeapUtil.h"
 #include "KingSystem/Utils/SafeDelete.h"
 #include "KingSystem/Utils/Thread/GameTaskThread.h"
@@ -134,12 +137,12 @@ void ResourceMgrTask::prepare() {
     }
 
     mFlags.change(Flag::_800, param->_9);
-    mMip0HeapSize = param->constant_d;
+    mMip0HeapSize = param->mip0_heap_size;
 
     {
         OverlayArena::InitArg arg;
         arg.set_flag_8 = true;
-        arg.size = param->constant_b;
+        arg.size = param->resource_arena_size_s;
         arg.min_free_percentage = 5.0f;
         arg.heap = mHeapArray.getPrimaryHeap();
         arg.name = "ForResourceS";
@@ -149,7 +152,7 @@ void ResourceMgrTask::prepare() {
     {
         OverlayArena::InitArg arg;
         arg.set_flag_8 = true;
-        arg.size = param->constant_a;
+        arg.size = param->resource_arena_size_l;
         arg.min_free_percentage = 5.0f;
         arg.heap = mHeapArray.getPrimaryHeap();
         arg.name = "ForResourceL";
@@ -190,7 +193,7 @@ void ResourceMgrTask::prepare() {
         mExtensions2.pushBack(param->res_extensions1[i]);
     mExtensions2.sort();
 
-    mResourceLoadingThread = makeResourceLoadingThread(mResSystemHeap, param->_c0);
+    mResourceLoadingThread = makeResourceLoadingThread(mResSystemHeap, param->use_game_task_thread);
     mResourceLoadingThread->setAffinity(sead::CoreIdMask(sead::CoreId::cSub2));
     {
         TaskThread::InitArg arg{};
@@ -310,9 +313,10 @@ void ResourceMgrTask::prepare() {
     mCompactedHeapMainSeadHeap =
         sead::ExpHeap::create(0, "CompactedHeap(Main)", mHeapArray.getPrimaryHeap(), 8,
                               sead::Heap::HeapDirection::cHeapDirection_Forward, false);
-    mCompactedHeapMainBuffer = new (mCompactedHeapMainSeadHeap, 8) u8[0x5dd0 + param->constant_c];
-    mCompactedHeapMain =
-        CompactedHeap::create("Main", mCompactedHeapMainBuffer, 0x5dd0 + param->constant_c, 0x1e);
+    mCompactedHeapMainBuffer =
+        new (mCompactedHeapMainSeadHeap, 8) u8[0x5dd0 + param->main_heap_size_extra];
+    mCompactedHeapMain = CompactedHeap::create("Main", mCompactedHeapMainBuffer,
+                                               0x5dd0 + param->main_heap_size_extra, 0x1e);
     mCompactedHeapMainBuffer2 = new (mCompactedHeapMainSeadHeap, 8) u8[0x1e01000];
     mCompactedHeapMain->setBuffer(mCompactedHeapMainBuffer2, 0x1e00000);
     mCompactedHeapMainSeadHeap->adjust();
@@ -346,8 +350,8 @@ void ResourceMgrTask::prepare() {
         arg.counter = &mCounter;
         arg.movable_memory_thread = mMovableMemoryThread;
         arg.capacity = 5000;
-        arg.root_data1 = param->_10;
-        arg.root_data2 = param->_18;
+        arg.root_data1 = param->root_data1;
+        arg.root_data2 = param->root_data2;
         arg.instance_ptr_clearer = &mInstancePtrClearer;
         if (!mTexHandleMgr->init(arg))
             stubbedLogFunction();
@@ -1258,6 +1262,35 @@ void ResourceMgrTask::addSExtensionPrefix(sead::StringBuilder& builder) const {
     builder.copyAtWithTerminate(pos + 1, extension.cstr(), extension.getLength());
 }
 
+// NON_MATCHING: codegen only. The length check performed by the substring lookup is folded into
+// the string scan, so the empty branch is duplicated for each unrolled step instead of being
+// evaluated once after the scan; the calls, control flow and result are identical.
+void ResourceMgrTask::dropSFromExtension(sead::StringBuilder& builder) const {
+    const s32 len = builder.getLength();
+    if (len < 1)
+        return;
+
+    const char* const buffer = builder.cstr();
+
+    s32 dot = len - 1;
+    while (dot >= 0 && buffer[dot] != '.')
+        --dot;
+
+    const s32 pos = dot + 1;
+    if (pos == 0)
+        return;
+
+    sead::FixedStringBuilder<16> extension;
+    extension.append(
+        sead::SafeStringBase<char>(len > pos ? buffer + pos : buffer).getPart(1).cstr(), -1);
+
+    const sead::SafeStringBase<char> ext = extension;
+    if (mExtensions2.binarySearch(&ext) < 0)
+        return;
+
+    builder.copyAtWithTerminate(pos, extension.cstr(), extension.getLength());
+}
+
 bool ResourceMgrTask::dropSFromExtensionIfNeeded(const sead::SafeString& path,
                                                  sead::BufferedSafeString& new_path, s32 dot_idx,
                                                  const sead::SafeString& extension) const {
@@ -1543,6 +1576,31 @@ bool ResourceMgrTask::initTempResourceLoader(TempResourceLoader* loader,
     return loader->init(arg);
 }
 
+bool ResourceMgrTask::isOutOfMemory() const {
+    if (mFlags.isOn(Flag::_1000)) {
+        mFlags.reset(Flag::_1000);
+        return true;
+    }
+
+    {
+        auto lock = sead::makeScopedLock(mArenasCS);
+        for (const auto& arena : mArenas) {
+            if (arena.checkIsOom())
+                return true;
+        }
+    }
+
+    if (mTexHandleMgr && mTexHandleMgr->isTooSlow(60)) {
+        if (auto* play_report_mgr = PlayReportMgr::instance()) {
+            if (auto* reporter = play_report_mgr->getReporter())
+                reporter->addPanicReason(PanicReason::TextureHandleMgrSlow);
+        }
+        return true;
+    }
+
+    return false;
+}
+
 bool ResourceMgrTask::returnTrue1() {
     return true;
 }
@@ -1576,6 +1634,10 @@ void ResourceMgrTask::clearAllCachesSynchronously(OverlayArena* arena) {
 }
 
 bool ResourceMgrTask::returnTrue() {
+    return true;
+}
+
+bool ResourceMgrTask::return1() {
     return true;
 }
 
@@ -1670,6 +1732,120 @@ u32 getRequiredBufferSizeForFile(const sead::SafeString& str, const GetRequiredB
     const u32 aligned_size = sead::Mathu::roundUpPow2(file_size, 32);
     return factory_size + size_constant + arg.load_data_alignment +
            u32(sead::Mathf::ceil(size_multiplier * f32(aligned_size))) + 0x750;
+}
+
+// NON_MATCHING: codegen only. The compiler lays the local buffers out in a different order, so
+// this stack frame is 0x40 bytes larger and the same locals are addressed at shifted offsets; the
+// alignment computation is also scheduled slightly differently and the branch selects the opposite
+// operands for the same result. Every call, branch and stored value is identical.
+void ResourceMgrTask::getHeapSizeForResLoad(ResourceSizeInfo* info,
+                                            const GetResourceSizeInfoArg* arg) {
+    if (!info || !arg)
+        return;
+
+    const s32 alignment = arg->load_data_alignment;
+    const s32 min_alignment = 32;
+    const s32 signed_alignment = sead::Mathi::fitSign(
+        sead::Mathi::max(sead::Mathi::abs(alignment), min_alignment), alignment);
+    const s32 positive_alignment = sead::Mathi::max(alignment, min_alignment);
+    const s32 load_data_alignment = arg->flag4_try_decomp ? positive_alignment : signed_alignment;
+
+    sead::FileDevice* file_device = arg->file_device;
+    if (!file_device)
+        file_device = arg->archive_res ? &mArchiveFileDev2 : mSeadMainFileDevice;
+
+    if (arg->flag1)
+        return;
+
+    if (auto* archive_device = sead::DynamicCast<sead::ArchiveFileDevice>(file_device)) {
+        if (arg->archive_res)
+            static_cast<ArchiveFileDevice*>(archive_device)->setArchive(arg->archive_res);
+    }
+
+    info->is_archive_file_dev2 =
+        sead::DynamicCast<sead::ArchiveFileDevice>(file_device) == &mArchiveFileDev2;
+    info->file_device = file_device;
+
+    const sead::SafeString str = arg->str;
+
+    if (arg->alloc_size) {
+        GetRequiredBufferSizeArg buf;
+        buf.out_file_size = nullptr;
+        buf.file_size_or_alloc_size = arg->alloc_size;
+        buf.file_device = nullptr;
+        buf.factory = arg->factory;
+        buf.load_data_alignment = load_data_alignment;
+        buf.str = "";
+
+        const u32 size = getRequiredBufferSizeForFile(buf.str, buf);
+        info->buffer_size = size;
+        info->alloc_size = arg->alloc_size;
+        if (arg->path.findIndex("Player_Animation") == -1)
+            return;
+
+        info->alloc_size = arg->alloc_size;
+        info->buffer_size = arg->alloc_size;
+        return;
+    }
+
+    void* userdata = arg->file_device;
+    if (!userdata)
+        userdata = arg->archive_res;
+    const u32 resource_size = getResourceSize(arg->path, userdata);
+    if (resource_size == 0) {
+        sead::FixedSafeString<256> filename;
+        sead::FixedStringBuilder<256> builder;
+        builder.copy(arg->path.cstr());
+        getResourceExtension(filename, builder);
+
+        u32 out_file_size = 0;
+        GetRequiredBufferSizeArg buf;
+        buf.out_file_size = &out_file_size;
+        buf.file_size_or_alloc_size = arg->alloc_size;
+        buf.file_device = file_device;
+        buf.factory = arg->factory;
+        buf.load_data_alignment = load_data_alignment;
+        buf.str = str;
+        if (arg->flag4_try_decomp) {
+            u32 uncompressed_size = 0;
+            getUncompressedSize(&uncompressed_size, str, file_device);
+            buf.file_size_or_alloc_size = uncompressed_size;
+        }
+
+        const u32 size = getRequiredBufferSizeForFile(buf.str, buf);
+        if (size == 0)
+            return;
+
+        info->buffer_size = size;
+        info->alloc_size = out_file_size;
+        return;
+    }
+
+    if (arg->alloc_size)
+        info->alloc_size = arg->alloc_size;
+    else if (!GameConfig::getInstance()->_3d9 && (str.endsWith("byml") || str.endsWith("sarc"))) {
+        u32 file_size = 0;
+        if (!file_device->tryGetFileSize(&file_size, str)) {
+            info->buffer_size = 0;
+            info->alloc_size = 0;
+            return;
+        }
+    }
+
+    u32 factory_size;
+    if (auto* factory = sead::DynamicCast<EntryFactoryBase>(arg->factory))
+        factory_size = factory->getResourceSize() + 0x128;
+    else
+        factory_size = 0x148;
+
+    const u32 total_size = info->alloc_size + factory_size;
+    if (total_size + 0x40 > resource_size) {
+        stubbedLogFunction();
+        info->buffer_size =
+            static_cast<u32>(static_cast<f32>(load_data_alignment + total_size + 0x48));
+    } else {
+        info->buffer_size = load_data_alignment + resource_size + 8;
+    }
 }
 
 OverlayArena* ResourceMgrTask::getTexHandleMgrArena() const {
