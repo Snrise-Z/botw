@@ -32,10 +32,10 @@ RigidBodyDividedMeshShapeMgr::RigidBodyDividedMeshShapeMgr(
 
     mCurrentGridX = -1;
     mCurrentGridY = -1;
-    mHeightFieldGridXMax = -1;
-    mHeightFieldGridYMax = -1;
-    mHeightFieldGridXMin = -1;
-    mHeightFieldGridYMin = -1;
+    mHeightFieldGridX0 = -1;
+    mHeightFieldGridY0 = -1;
+    mHeightFieldGridX1 = -1;
+    mHeightFieldGridY1 = -1;
     mTeraMeshLoaded = 0;
 
     if (auto* handles = new (heap, 8, std::nothrow) TeraMeshRigidBodyHandle[9]) {

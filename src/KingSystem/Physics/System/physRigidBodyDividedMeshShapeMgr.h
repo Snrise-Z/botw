@@ -16,6 +16,8 @@ namespace ksys::phys {
 class TerrainHeightFieldBodyHolder;
 
 /// Manages the rigid bodies of the terrain, divided into a grid of cells.
+/// The anchor grid corners of the currently loaded height field tiles are cached in the
+/// mHeightFieldGridX0/Y0 and mHeightFieldGridX1/Y1 fields.
 class RigidBodyDividedMeshShapeMgr {
 public:
     RigidBodyDividedMeshShapeMgr(const RigidBodyDividedMeshShapeParam& param, sead::Heap* heap);
@@ -39,13 +41,11 @@ private:
     s32 mGridCountY;                                  // 0x170
     s32 mCurrentGridX;                                // 0x174
     s32 mCurrentGridY;                                // 0x178
-    /// Grid coordinates of the 2x2 block of height field tiles that are currently loaded.
-    s32 mHeightFieldGridXMax;  // 0x17c
-    s32 mHeightFieldGridYMax;  // 0x180
-    s32 mHeightFieldGridXMin;  // 0x184
-    s32 mHeightFieldGridYMin;  // 0x188
-    /// Whether every TeraMesh rigid body of the current grid has been loaded into the world.
-    u8 mTeraMeshLoaded;  // 0x18c
+    s32 mHeightFieldGridX0;                           // 0x17c
+    s32 mHeightFieldGridY0;                           // 0x180
+    s32 mHeightFieldGridX1;                           // 0x184
+    s32 mHeightFieldGridY1;                           // 0x188
+    u8 mTeraMeshLoaded;                               // 0x18c
 };
 KSYS_CHECK_SIZE_NX150(RigidBodyDividedMeshShapeMgr, 0x190);
 
