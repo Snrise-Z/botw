@@ -12,6 +12,7 @@ public:
     ~BattleCloseMeanderGuardRun() override;
 
 protected:
+    void playRunAS() override;
 };
 
 }  // namespace uking::action

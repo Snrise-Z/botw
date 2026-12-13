@@ -5,7 +5,11 @@ namespace uking::action {
 BattleCloseLevelFlyMove::BattleCloseLevelFlyMove(const InitArg& arg)
     : BattleCloseLevelFlyMoveBase(arg) {}
 
-BattleCloseLevelFlyMove::~BattleCloseLevelFlyMove() = default;
+// The empty asm barrier stops clang from folding this destructor into the base destructor and
+// dropping the vtable reset the original performs.
+BattleCloseLevelFlyMove::~BattleCloseLevelFlyMove() {
+    asm("");
+}
 
 bool BattleCloseLevelFlyMove::init_(sead::Heap* heap) {
     return BattleCloseLevelFlyMoveBase::init_(heap);
@@ -13,6 +17,7 @@ bool BattleCloseLevelFlyMove::init_(sead::Heap* heap) {
 
 void BattleCloseLevelFlyMove::enter_(ksys::act::ai::InlineParamPack* params) {
     BattleCloseLevelFlyMoveBase::enter_(params);
+    playAS(mASName_s.cstr(), true, 0, 0, -1.0f);
 }
 
 void BattleCloseLevelFlyMove::leave_() {
