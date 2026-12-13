@@ -1,8 +1,11 @@
 #include "Game/Actor/Action/actionHorseRideSetGearCommand.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
-HorseRideSetGearCommand::HorseRideSetGearCommand(const InitArg& arg) : HorseRideCommand(arg) {}
+HorseRideSetGearCommand::HorseRideSetGearCommand(const InitArg& arg)
+    : HorseRideCommand(arg), mSetGearSender(*mActor), mGearZeroSender(*mActor) {}
 
 HorseRideSetGearCommand::~HorseRideSetGearCommand() = default;
 
@@ -25,6 +28,22 @@ void HorseRideSetGearCommand::loadParams_() {
 
 void HorseRideSetGearCommand::calc_() {
     HorseRideCommand::calc_();
+}
+
+bool HorseRideSetGearCommand::sendCommand(ksys::act::Actor& actor) {
+    const s32 gear = *mGear_s;
+
+    act::MessageSender* sender;
+    if (gear >= 1) {
+        mSetGearSender.mGear = gear;
+        sender = &mSetGearSender;
+    } else if (gear == 0) {
+        sender = &mGearZeroSender;
+    } else {
+        return true;
+    }
+
+    return sender->sendMessageToActor(actor, true);
 }
 
 }  // namespace uking::action

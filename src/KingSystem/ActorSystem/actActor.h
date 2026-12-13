@@ -19,13 +19,13 @@
 #include "KingSystem/Utils/AtomicLongBitFlag.h"
 #include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
 
+namespace uking::act {
+class Rideable;
+}  // namespace uking::act
+
 namespace gsys {
 class Model;
 }  // namespace gsys
-
-namespace uking::act {
-class Rideable;
-}
 
 namespace ksys {
 
@@ -123,6 +123,7 @@ public:
         _29 = 0x29,
         _2b = 0x2b,
         _2e = 0x2e,
+        _33 = 0x33,
         _39 = 0x39,
     };
 
