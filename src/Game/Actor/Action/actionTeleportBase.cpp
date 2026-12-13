@@ -31,4 +31,8 @@ void TeleportBase::calc_() {
     ksys::act::ai::Action::calc_();
 }
 
+sead::Vector3f* TeleportBase::getTargetPosParam() const {
+    return mTargetPos_d;
+}
+
 }  // namespace uking::action
