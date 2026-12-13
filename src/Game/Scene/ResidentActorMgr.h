@@ -30,12 +30,15 @@ public:
     ksys::act::BaseProc* getActorByName(const sead::SafeString& name) const;
 
 private:
-    /// A preallocated slot for a BaseProcHandle. While a slot is free it is threaded into the
-    /// pool's free list through its first word; while it is in use it holds a BaseProcHandle.
+    /// A preallocated slot for a BaseProcHandle. While the slot is unused it is threaded into the
+    /// pool's free list through its first word; while it is in use a BaseProcHandle is constructed
+    /// in it, overwriting that word with the handle's first member.
     struct HandleNode {
         HandleNode* mNext;  // 0x00
-        u64 _08;            // 0x08 (unused; pads the slot to the size of a BaseProcHandle)
+        // The rest of the slot is only ever touched by the BaseProcHandle constructed in it.
+        u8 _08[sizeof(ksys::act::BaseProcHandle) - sizeof(HandleNode*)];  // 0x08
     };
+    KSYS_CHECK_SIZE_NX150(HandleNode, sizeof(ksys::act::BaseProcHandle));
 
     struct HandlePool {
         sead::PtrArray<ksys::act::BaseProcHandle> mHandles;  // 0x00
