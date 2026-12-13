@@ -12,9 +12,7 @@ EnemyNotice::EnemyNotice(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 void EnemyNotice::enter_(ksys::act::ai::InlineParamPack* params) {
     if (uking::act::isPosInMtxFrontConeHorizontal(*mTargetPos_d, getActor()->getMtx(),
                                                   *mTurnStartAngle_s)) {
-        ksys::act::ai::InlineParamPack pack;
-        pack.addVec3(*mTargetPos_d, "TargetPos", -1);
-        changeChild("気づき", &pack);
+        changeToChaseChild();
     } else {
         ksys::act::ai::InlineParamPack pack;
         pack.addVec3(*mTargetPos_d, "TargetPos", -1);
