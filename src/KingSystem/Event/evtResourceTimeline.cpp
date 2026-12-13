@@ -32,7 +32,7 @@ void ResourceTimeline::loadEventFlow(sead::Heap* heap, const al::ByamlIter& even
     res::LoadRequest request;
     request.mRequester = "ResourceTimeline";
     request.mPackHandle = pack_handle;
-    request._22 = true;
+    request.mIsOnDemandLoad = true;
 
     mTimelines.allocBufferAssert(1 + num_sub_timelines, heap);
 

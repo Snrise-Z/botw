@@ -4,12 +4,10 @@
 
 namespace ksys::gfx {
 
-// NON_MATCHING: the original stores the adjacent light parameter constants as unaligned 64-bit
-// pairs (e.g. 0xf4/0xf8 together); the compiler emits the same constants as 32-bit stores instead.
 CookSetLocationalLight::CookSetLocationalLight() = default;
 
 CookSetLocationalLight::~CookSetLocationalLight() {
-    _128 = 0;
+    mFade = 0.0f;
     if (mListNode) {
         unregisterLocationalLight(&mMgr->getList(), mListNode);
         mListNode = nullptr;

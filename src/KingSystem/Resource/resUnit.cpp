@@ -96,11 +96,11 @@ bool ResourceUnit::init(const ResourceUnit::InitArg& arg) {
     mFlags.change(Flag::_4, arg.set_flag_4);
 
 #ifdef MATCHING_HACK_NX_CLANG
-    mStatusFlags.change(StatusFlag::_20000,
-                        arg.load_req_field_26 &&
+    mStatusFlags.change(StatusFlag::DeferredUnload,
+                        arg.defer_unload &&
                             !*static_cast<const volatile bool*>(&arg.load_req_field_28));
 #else
-    mStatusFlags.change(StatusFlag::_20000, arg.load_req_field_26 && !arg.load_req_field_28);
+    mStatusFlags.change(StatusFlag::DeferredUnload, arg.defer_unload && !arg.load_req_field_28);
 #endif
     mStatusFlags.change(StatusFlag::_40000, arg.load_req->_27);
     mStatusFlags.change(StatusFlag::HasHeap, arg.heap != nullptr);
@@ -641,7 +641,7 @@ u32 ResourceUnit::readFilePathInternalAndGetBufSize(sead::SafeStringBase<char>& 
     arg.flag4_try_decomp = flag4_try_decomp;
     arg.flag2 = flag2;
 
-    ResourceMgrTask::instance()->getHeapSizeForResLoad(&info, arg);
+    ResourceMgrTask::instance()->getHeapSizeForResLoad(&info, &arg);
     mInfoAllocSize = info.alloc_size;
 
     if (info.buffer_size != 0) {
@@ -1113,13 +1113,13 @@ bool ResourceUnit::unload() {
     if (returnFalse())
         stubbedLogFunction();
 
-    if (mStatusFlags.isOn(StatusFlag::_20000)) {
+    if (mStatusFlags.isOn(StatusFlag::DeferredUnload)) {
         switch (mStatus) {
         case Status::_0:
             if (mTask1.getStatus() != Task::Status::RemovedFromQueue)
                 break;
             stubbedLogFunction();
-            mStatusFlags.reset(StatusFlag::_20000);
+            mStatusFlags.reset(StatusFlag::DeferredUnload);
             mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
             if (returnFalse())
                 stubbedLogFunction();
@@ -1135,7 +1135,7 @@ bool ResourceUnit::unload() {
             return false;
 
         case Status::_9:
-            mStatusFlags.reset(StatusFlag::_20000);
+            mStatusFlags.reset(StatusFlag::DeferredUnload);
             if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
                 mStatus = Status::_2;
                 resource->onDestroy();
@@ -1155,7 +1155,7 @@ bool ResourceUnit::unload() {
                     stubbedLogFunction();
                 return false;
             }
-            mStatusFlags.reset(StatusFlag::_20000);
+            mStatusFlags.reset(StatusFlag::DeferredUnload);
             if (mStatus != Status::_15) {
                 mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
                 if (returnFalse())
@@ -1165,7 +1165,7 @@ bool ResourceUnit::unload() {
             [[fallthrough]];
 
         case Status::_15:
-            mStatusFlags.reset(StatusFlag::_20000);
+            mStatusFlags.reset(StatusFlag::DeferredUnload);
             if (!destroyResource()) {
                 if (returnFalse())
                     stubbedLogFunction();
@@ -1174,7 +1174,7 @@ bool ResourceUnit::unload() {
             [[fallthrough]];
 
         case Status::_12:
-            mStatusFlags.reset(StatusFlag::_20000);
+            mStatusFlags.reset(StatusFlag::DeferredUnload);
             if (mStatus == Status::_11 || mStatus == Status::_12) {
                 if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
                     mStatus = Status::_4;
@@ -1198,7 +1198,7 @@ bool ResourceUnit::unload() {
         case Status::_13:
             mEvent.wait();
             if (mStatus == Status::_15) {
-                mStatusFlags.reset(StatusFlag::_20000);
+                mStatusFlags.reset(StatusFlag::DeferredUnload);
                 if (!destroyResource()) {
                     if (returnFalse())
                         stubbedLogFunction();
@@ -1314,7 +1314,7 @@ bool ResourceUnit::unload() {
 
     if (mCacheFlags.isOn(CacheFlag::IsLinkedToCache)) {
         mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
-        if (mStatusFlags.isOn(StatusFlag::_20000) && mArena2)
+        if (mStatusFlags.isOn(StatusFlag::DeferredUnload) && mArena2)
             mArena2->addUnit(this);
     } else {
         mStatusFlags.set(StatusFlag::_10000);
@@ -1351,10 +1351,10 @@ bool ResourceUnit::unloadForSync() {
                 mCache->eraseUnit(this);
             else
                 stubbedLogFunction();
-            mStatusFlags.reset(StatusFlag::_20000);
+            mStatusFlags.reset(StatusFlag::DeferredUnload);
         };
 
-        if (mStatusFlags.isOff(StatusFlag::_20000)) {
+        if (mStatusFlags.isOff(StatusFlag::DeferredUnload)) {
             erase_cache();
         } else {
             switch (mStatus) {
