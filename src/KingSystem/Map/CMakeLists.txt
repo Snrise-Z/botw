@@ -1,6 +1,9 @@
 target_sources(uking PRIVATE
+  mapActorPreLoadMgr.cpp
+  mapActorPreLoadMgr.h
   mapActorPreLoadTask.cpp
   mapActorPreLoadTask.h
+  mapActorPreLoadTaskMgr.h
   mapPlacement18.cpp
   mapPlacement18.h
   mapPlacement18a.h
@@ -19,6 +22,8 @@ target_sources(uking PRIVATE
   mapObjectGenGroup.h
   mapObjectLink.cpp
   mapObjectLink.h
+  mapObjectLinkTag.cpp
+  mapObjectLinkTag.h
   mapPlacementActors.cpp
   mapPlacementActors.h
   mapPlacementAreaMgr.cpp
