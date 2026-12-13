@@ -45,13 +45,13 @@ bool PolytopeShape::setVertex(int vertex_idx, const sead::Vector3f& vertex) {
     if (mFlags.isOn(Flag::HasCustomScale)) {
         mScale = 1.0;
         mFlags.reset(Flag::HasCustomScale);
-        mFlags.set(Flag::_4);
-        mFlags.set(Flag::_10);
+        mFlags.set(Flag::DirtyTransform);
+        mFlags.set(Flag::ShapeChanged);
     }
 
     if (vertex != mVertices[vertex_idx]) {
         mVertices[vertex_idx] = vertex;
-        mFlags.set(Flag::_1 | Flag::InvalidVolume);
+        mFlags.set(Flag::Dirty | Flag::InvalidVolume);
         mVolume = -1.0;
         return true;
     }
@@ -65,7 +65,7 @@ void PolytopeShape::setNumVertices(u16 num) {
 
     mNumVertices = num;
     mVolume = -1.0;
-    mFlags.set(Flag::_1 | Flag::InvalidVolume);
+    mFlags.set(Flag::Dirty | Flag::InvalidVolume);
 }
 
 PolytopeShape::PolytopeShape(const PolytopeShapeParam& param)
@@ -101,7 +101,7 @@ const hkpShape* PolytopeShape::getHavokShape() const {
 const hkpShape* PolytopeShape::updateHavokShape() {
     bool return_new_shape = false;
 
-    if (mFlags.isOn(Flag::_1)) {
+    if (mFlags.isOn(Flag::Dirty)) {
         auto lock = sead::makeScopedLock(mCS);
 
         hkStridedVertices vertices;
@@ -142,10 +142,10 @@ const hkpShape* PolytopeShape::updateHavokShape() {
             mFlags.reset(Flag::InvalidVolume);
         }
 
-        mFlags.reset(Flag::_1);
+        mFlags.reset(Flag::Dirty);
     }
 
-    if (mFlags.isOn(Flag::_4)) {
+    if (mFlags.isOn(Flag::DirtyTransform)) {
         auto lock = sead::makeScopedLock(mCS);
 
         hkQsTransform transform;
@@ -156,13 +156,13 @@ const hkpShape* PolytopeShape::updateHavokShape() {
             mHavokShape, transform, hkpShapeContainer::REFERENCE_POLICY_IGNORE);
         mTransformShape->setReferenceCount(ref_count);
 
-        mFlags.reset(Flag::_4);
+        mFlags.reset(Flag::DirtyTransform);
     }
 
     setMaterialMask(mMaterialMask);
 
-    if (mFlags.isOn(Flag::_10)) {
-        mFlags.reset(Flag::_10);
+    if (mFlags.isOn(Flag::ShapeChanged)) {
+        mFlags.reset(Flag::ShapeChanged);
     } else if (!return_new_shape) {
         return nullptr;
     }
@@ -175,7 +175,7 @@ void PolytopeShape::setScale(float scale) {
     const float volume = mVolume;
 
     mScale *= scale;
-    mFlags.set(Flag::_4);
+    mFlags.set(Flag::DirtyTransform);
     if (sead::Mathf::equalsEpsilon(mScale, 1.0)) {
         mScale = 1.0;
     }
@@ -188,7 +188,7 @@ void PolytopeShape::setScale(float scale) {
     const bool had_custom_scale = mFlags.isOn(Flag::HasCustomScale);
     const bool has_custom_scale = mScale != 1.0;
     mFlags.change(Flag::HasCustomScale, has_custom_scale);
-    mFlags.change(Flag::_10, had_custom_scale != has_custom_scale);
+    mFlags.change(Flag::ShapeChanged, had_custom_scale != has_custom_scale);
 
     if (!invalid_volume) {
         setVolume(scale * scale * scale * volume);
