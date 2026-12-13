@@ -15,5 +15,6 @@ public:
 protected:
     sead::SafeStringBase<char> mObjName;  // 0x08
 };
+static_assert(sizeof(NamedObj) == 0x18, "aal::NamedObj size mismatch");
 
 }  // namespace aal

@@ -1,6 +1,12 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys::act {
+class BoneHandle;
+class ModelBindInfo;
+}  // namespace ksys::act
 
 namespace uking::action {
 
@@ -17,6 +23,12 @@ public:
 
 protected:
     void calc_() override;
+
+    // 0x20: model bind info of the actor this action is bound to.
+    ksys::act::ModelBindInfo* mModelBindInfo{};
+    // 0x28: handle of the bone this action is bound to.
+    ksys::act::BoneHandle* mBoneHandle{};
 };
+KSYS_CHECK_SIZE_NX150(ArmorBindAction, 0x30);
 
 }  // namespace uking::action

@@ -16,6 +16,7 @@ target_sources(uking PRIVATE
     UI/ArcResourceMgr.h
     UI/ArcResourceMgrEui.cpp
     UI/ArcResourceMgrEui.h
+    UI/euiAnimator.cpp
     UI/euiAnimatorSet.h
     UI/euiBoxCursorMgr.h
     UI/euiAnimator.h

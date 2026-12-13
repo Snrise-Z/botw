@@ -94,7 +94,7 @@ void Balloon::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 
     BalloonBase::attachRope(hungActor, hungBody, mRopeHungActOffset_m, mRopeActor);
-    mRopeActor->wakeUp(ksys::act::BaseProc::SleepWakeReason::_0);
+    mRopeActor->wakeUp(ksys::act::BaseProc::SleepWakeReason::Normal);
     mRopeActor = nullptr;
     mRopeLink.reset();
 }
