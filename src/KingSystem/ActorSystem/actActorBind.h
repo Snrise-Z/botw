@@ -11,6 +11,7 @@ class ActorBind {
     SEAD_RTTI_BASE(ActorBind)
 public:
     ActorBind();
+    virtual ~ActorBind() = default;
 
     BaseProcLink& getLink() { return mLink; }
     const BaseProcLink& getLink() const { return mLink; }

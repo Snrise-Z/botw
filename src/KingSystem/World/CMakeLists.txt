@@ -4,6 +4,7 @@ target_sources(uking PRIVATE
   worldDefines.h
   worldDofMgr.cpp
   worldDofMgr.h
+  worldElementWater.cpp
   worldElementWater.h
   worldEnvMgr.cpp
   worldEnvMgr.h
