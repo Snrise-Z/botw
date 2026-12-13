@@ -80,8 +80,6 @@ public:
     /// Writes the name of the active event flow and its entry point, if any.
     bool getActiveEventName(const char** name, const char** entry_point, act::Actor* actor);
 
-    u8 getFlags() const { return mFlags; }
-
     /// Returns the message transceiver of the event manager, used to send event messages.
     MesTransceiverId* getMsgTransceiverId() const { return mTransceiver.getId(); }
 
@@ -103,6 +101,8 @@ public:
     void incrementAliveEventFlowCount();
     void decrementAliveEventFlowCount();
 
+    u32 getFlags() const { return mFlags; }
+
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
     bool callEvent(CallArg* arg);
 
@@ -116,6 +116,8 @@ public:
 
     uking::act::ICamera* getCamera() const { return mCamera; }
     bool isCameraSuspended() const { return mCameraSuspended; }
+
+    f32 getClipElapsedTime(s32 clip_index) const;
 
 private:
     void handleAck(const ksys::MessageAck& ack) override;
