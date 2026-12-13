@@ -80235,7 +80235,7 @@ Address,Quality,Size,Name
 0x0000007100eb6394,U,000068,uking::ShieldSurfingPhysics::free
 0x0000007100eb63d8,U,000632,uking::ShieldSurfingPhysics::start
 0x0000007100eb6650,U,001684,uking::ShieldSurfingPhysics::calc
-0x0000007100eb6ce4,U,004420,uking::ShieldSurfingPhysics::analyzeGroundContacts
+0x0000007100eb6ce4,M,004420,_ZN5uking3act20ShieldSurfingPhysics21analyzeGroundContactsEPNS1_17GroundContactInfoEPN4ksys3act10PlayerLinkE
 0x0000007100eb7e28,U,000376,uking::ShieldSurfingPhysics::splitVelocityByGroundNormal
 0x0000007100eb7fa0,U,002084,uking::ShieldSurfingPhysics::calcGroundedMaybe
 0x0000007100eb87c4,U,000400,uking::ShieldSurfingPhysics::calcAirborneMaybe
