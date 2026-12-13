@@ -1,6 +1,7 @@
 target_sources(uking PRIVATE
     actActorBind.cpp
     actActorBind.h
+    actActorWeapons.cpp
     actActorWeapons.h
     actBoneControlEyeball.cpp
     actBoneControlEyeball.h
@@ -80,6 +81,8 @@ target_sources(uking PRIVATE
     Awareness/actAwarenessWorrySensorParam.h
     Awareness/actIsActorAwarenessSourceFilter.cpp
     Awareness/actIsActorAwarenessSourceFilter.h
+    Profiles/actOptionalWeapon.cpp
+    Profiles/actOptionalWeapon.h
     Profiles/actRopeBase.cpp
     Profiles/actRopeBase.h
     Profiles/actWeaponBase.cpp

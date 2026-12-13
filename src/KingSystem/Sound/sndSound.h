@@ -12,6 +12,10 @@ class Actor;
 }  // namespace act
 }  // namespace ksys
 
+namespace uking {
+class BgmCtrl;
+}
+
 namespace ksys::snd {
 
 class ExpressionSoundCtrl;
@@ -20,6 +24,7 @@ class OcclusionMgr;
 class ResourceManager;
 class SceneSoundCtrl;
 class SoundShieldingAreaMgr;
+class UiSoundMgr;
 
 class SoundResource {
     SEAD_SINGLETON_DISPOSER(SoundResource)
@@ -54,14 +59,20 @@ public:
     void calc();
 
     /// Returns the sound effects manager, stored at offset 0x50.
-    FxMgr* getFxMgr() const { return *reinterpret_cast<FxMgr* const*>(&_40[0x10]); }
+    FxMgr* getFxMgr() const { return mFxMgr; }
 
     // 0x28
     u8 _28[0x10];
     // 0x38
     EnvSePointMgr* mEnvSePointMgr{};
     // 0x40
-    u8 _40[0x20];
+    UiSoundMgr* mUiSoundMgr{};
+    // 0x48
+    u8 _48[0x8];
+    // 0x50
+    FxMgr* mFxMgr{};
+    // 0x58
+    u8 _58[0x8];
     // 0x60
     ResourceManager* mResourceManager{};
     // 0x68
@@ -79,7 +90,11 @@ public:
     // 0xa8
     SoundShieldingAreaMgr* mSoundShieldingAreaMgr{};
     // 0xb0
-    u8 _b0[0x1c0];
+    u8 _b0[0x18];
+    // 0xc8
+    uking::BgmCtrl* mBgmCtrl{};
+    // 0xd0
+    u8 _d0[0x1a0];
     // 0x270
     AudioChannelType mAudioChannelType;
 };
@@ -93,6 +108,14 @@ xlink2::HandleSLink searchAndEmitSLink(ksys::act::Actor* actor, const char* asse
 /// event in `handle`.
 /// 0x710105ddb8
 void emitSLink(ksys::act::Actor* actor, const char* asset_key_name, xlink2::HandleSLink* handle);
+
+/// Emits the demo sound for the given sound name using the UI sound manager.
+/// 0x710105df50
+void emitActorGetDemoSound(const sead::SafeString& name);
+
+/// Returns the environment type used to select the xlink sound environment.
+/// 0x710105da8c
+s64 getEnvTypeForXlink();
 
 /// Returns whether battle music is currently playing.
 /// 0x7100ffed80 (unnamed in the function list).
