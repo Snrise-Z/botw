@@ -83,8 +83,8 @@ private:
     /* 0x60 */ ksys::phys::ContactPointInfo* mActorContactPointInfo = nullptr;
     /* 0x68 */ s32 mIndex = -1;
     /* 0x6c */ s32 _6c = -1;
-    /* 0x70 */ f32 _70 = 1.0f;
-    /* 0x74 */ f32 _74 = 10.0f;
+    /* 0x70 */ f32 _70 = 10.0f;
+    /* 0x74 */ f32 _74 = 1.0f;
     /* 0x78 */ sead::Quatf _78{1.0f, 0.0f, 0.0f, 0.0f};
     /* 0x88 */ u64 _88 = 0;
     /* 0x90 */ u32 _90 = 0;

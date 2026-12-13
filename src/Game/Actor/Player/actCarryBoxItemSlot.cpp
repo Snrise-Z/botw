@@ -2,7 +2,6 @@
 
 #include <basis/seadNew.h>
 #include <random/seadGlobalRandom.h>
-#include "Game/Actor/Player/actCarriedItemSlots.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
@@ -15,8 +14,9 @@
 namespace uking {
 
 // NON_MATCHING: pure codegen difference. The stores that initialise the members are emitted in a
-// different order and the identity quaternion is materialised from immediates instead of being
-// copied from the constant pool; the same fields and values are written.
+// different order, the pair of floats at 0x70 is written with two paired stores instead of one
+// doubleword store, and the identity quaternion is built from immediates instead of being read
+// from the constant pool. The same fields receive the same values.
 CarryBoxItemSlot::CarryBoxItemSlot() = default;
 
 CarryBoxItemSlot::~CarryBoxItemSlot() {
