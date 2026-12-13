@@ -25,6 +25,9 @@ target_sources(uking PRIVATE
   worldTimeMgr.h
   worldWeatherMgr.cpp
   worldWeatherMgr.h
+  worldWind.h
+  worldWindCapsule.h
   worldWindMgr.cpp
   worldWindMgr.h
+  worldWindState.h
 )

@@ -18,9 +18,11 @@ class Heap;
 
 namespace gsys {
 
+class FFLResource;
 class IModelAccesssHandle;
 class ModelBone;
 class ModelResource;
+class ModelScene;
 class ModelUnit;
 struct BoneAccessKey;
 
@@ -56,6 +58,9 @@ public:
     ~Model() override;
 
     static Model* create_(const sead::SafeString& name, const CreateArg& arg, sead::Heap* heap);
+    static Model* create(ModelResource* resource, const char** names, u32 num_names,
+                         const sead::SafeString& name, const CreateArg& arg, sead::Heap* heap,
+                         const FFLResource* ffl);
     static Model* postCreateModel_(Model* model, ModelResource* resource, sead::Heap* heap,
                                    bool flag);
     static ModelUnit* createModelUnit_(Model* model, ModelResource* resource,
@@ -64,6 +69,7 @@ public:
     static void destroy(Model* model);
 
     void bindModelToBone(ModelUnit* unit, const int* bone_index, bool flag);
+    void bind(ModelScene* scene);
     int searchBone(const sead::SafeString& bone_name) const;
 
     void clear();
@@ -82,6 +88,12 @@ public:
         safeUpdateWorldMatrix();
     }
     void safeUpdateWorldMatrix();
+    void updateWorldMatrix();
+    /// Assigns the local matrix and marks it dirty, without recomputing the world matrix.
+    void setMtxNoUpdate(const sead::Matrix34f& mtx) {
+        _a0 |= 1;
+        mMatrix = mtx;
+    }
 
     void setBoneLocalMatrix(const BoneAccessKey& key, const sead::Matrix34f& matrix,
                             const sead::Vector3f& scale);
