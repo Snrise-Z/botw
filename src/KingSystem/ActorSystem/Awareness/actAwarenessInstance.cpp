@@ -81,4 +81,13 @@ bool AwarenessInstance::enable() {
     return true;
 }
 
+// NON_MATCHING: this build materialises "return true" inline at every sensor check while the
+// original branches to a single shared epilogue; the checks and the returned value are identical.
+bool AwarenessInstance::hasAnySensorEnabled() const {
+    return (mSightSensor && mSightSensor->isEnabled()) ||
+           (mHearingSensor && mHearingSensor->isEnabled()) ||
+           (mSenseSensor && mSenseSensor->isEnabled()) ||
+           (mWorrySensor && mWorrySensor->isEnabled()) || mEnabled;
+}
+
 }  // namespace ksys::act
