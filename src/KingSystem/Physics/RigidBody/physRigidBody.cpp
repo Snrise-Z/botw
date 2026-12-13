@@ -1038,11 +1038,11 @@ void RigidBody::updateShape() {
     if (shape) {
         mHkBody->setShape(shape);
         if (isEntity() && mMotionAccessor)
-            mMotionAccessor->increment14();
+            mMotionAccessor->incrementShapeSetCount();
     } else {
         mHkBody->updateShape();
         if (isEntity() && mMotionAccessor)
-            mMotionAccessor->increment10();
+            mMotionAccessor->incrementShapeUpdateCount();
     }
 
     if (mUserTag)
@@ -1188,11 +1188,11 @@ void RigidBody::processUpdateFlags() {
         if (shape) {
             mHkBody->setShape(shape);
             if (isEntity() && mMotionAccessor)
-                mMotionAccessor->increment14();
+                mMotionAccessor->incrementShapeSetCount();
         } else {
             mHkBody->updateShape();
             if (isEntity() && mMotionAccessor)
-                mMotionAccessor->increment10();
+                mMotionAccessor->incrementShapeUpdateCount();
         }
 
         if (mUserTag)
@@ -1538,7 +1538,7 @@ void RigidBody::computeVelocities(sead::Vector3f* linear_velocity, sead::Vector3
 
 float RigidBody::getInvDeltaTime() const {
     const float time_factor = getTimeFactor();
-    return time_factor == 0 ? 0 : (1.f / (time_factor * System::instance()->get64()));
+    return time_factor == 0 ? 0 : (1.f / (time_factor * System::instance()->getDeltaTime()));
 }
 
 void RigidBody::setCenterOfMassInLocal(const sead::Vector3f& center) {

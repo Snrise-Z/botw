@@ -296,7 +296,7 @@ bool ContactMgr::registerContactPoint(ContactPointInfo* info, const ContactPoint
         auto& point_in_pool = mContactPointPool[pool_index];
         point_in_pool = point;
 
-        if (info->mNumContactPoints < info->mPoints.size() || info->_2c >= 2) {
+        if (info->mNumContactPoints < info->mPoints.size() || info->mContactPointMode >= 2) {
             int index = info->mNumContactPoints.increment();
             info->mPoints[index] = &point_in_pool;
             info->mPoints[index]->flags.makeAllZero();
@@ -316,7 +316,7 @@ bool ContactMgr::registerContactPoint(QueryContactPointInfo* info, const Contact
     auto& point_in_pool = mContactPointPool[pool_index];
     point_in_pool = point;
 
-    if (info->mNumContactPoints >= info->mPoints.size() && info->_2c < 2)
+    if (info->mNumContactPoints >= info->mPoints.size() && info->mContactPointMode < 2)
         return false;
 
     int index = info->mNumContactPoints.increment();

@@ -299,7 +299,7 @@ RigidBodyT* RigidBodyFromShape::make(ShapeT* shape, bool set_flag_10,
         hk_body->setMaxAngularVelocity(cinfo.m_maxAngularVelocity);
     }
 
-    if (param._90) {
+    if (param.no_motion_accessor) {
         body->setFlag20();
     } else if (!body->initMotionAccessor(param, heap, false)) {
         delete body;

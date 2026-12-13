@@ -30,18 +30,17 @@ public:
     friend class EffectModelMgr;
 
 private:
-    u8 mIsUsed;                                // 0x00
-    u8 mField01;                               // 0x01
-    u8 _02[0x6];                               // 0x02
+    bool mIsUsed = false;  // 0x00
+    // Set when the reference count reaches zero and the model has been queued for deletion.
+    bool mDeleteRequested = false;             // 0x01
     sead::FixedSafeString<64> mName;           // 0x08
-    s32 mRefCount;                             // 0x60
-    s32 mNumModels;                            // 0x64
+    s32 mRefCount = 0;                         // 0x60
+    s32 mNumModels = 0;                        // 0x64
     sead::FixedSafeString<64> mModelNames[8];  // 0x68
     const char* mModelPaths[8];                // 0x328
-    s32 mModelId;                              // 0x368
-    u8 _36c[0x4];                              // 0x36c
+    s32 mModelId = 0;                          // 0x368
     res::ModelTextureBinding mTextureBinding;  // 0x370
-    res::ModelResource* mModelRes;             // 0x3a8
+    res::ModelResource* mModelRes = nullptr;   // 0x3a8
 };
 
 KSYS_CHECK_SIZE_NX150(EffectModelData, 0x3b0);
