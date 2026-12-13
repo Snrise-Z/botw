@@ -31,7 +31,7 @@ AIClassDef::~AIClassDef() {
 void AIClassDef::init(const sead::SafeString& aidef_file_name, sead::Heap* heap) {
     res::LoadRequest req;
     req.mRequester = "AIClassDef";
-    req._22 = true;
+    req.mIsOnDemandLoad = true;
     sead::FixedSafeString<128> path;
     path.format("Actor/AIDef/%s", aidef_file_name.cstr());
 

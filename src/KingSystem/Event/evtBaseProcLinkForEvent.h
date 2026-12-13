@@ -35,12 +35,12 @@ private:
     bool mIsValid;               // 0x08
     act::BaseProcLink mLink;     // 0x10
     Metadata mMetadata;          // 0x20
-    u8 _178;                     // 0x178
-    u8 _179;                     // 0x179
-    void* _180;                  // 0x180
-    u8 _188;                     // 0x188
+    bool mIsSkipStartInterval;   // 0x178
+    bool mIsDemoEvent;           // 0x179
+    void* mUserData;             // 0x180
+    bool mIsAsync;               // 0x188
     sead::Matrix34f mTransform;  // 0x18c
-    u8 _1bc;                     // 0x1bc
+    bool mIsForceStart;          // 0x1bc
 
     friend class Manager;
     friend class ResidentEvent;

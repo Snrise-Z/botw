@@ -13,13 +13,13 @@ constexpr int cEachFrameFlags = 0x1f4;
 }  // namespace
 
 void BaseProcLinkForEvent::reset() {
-    _188 = 0;
-    _178 = 0;
-    _179 = 0;
-    _1bc = 0;
+    mIsAsync = false;
+    mIsSkipStartInterval = false;
+    mIsDemoEvent = false;
+    mIsForceStart = false;
     mTransform.makeZero();
     mMetadata.reset();
-    _180 = nullptr;
+    mUserData = nullptr;
     mLink.reset();
     mIsValid = false;
 }
@@ -30,12 +30,12 @@ BaseProcLinkForEvent::BaseProcLinkForEvent() {
 
 BaseProcLinkForEvent::BaseProcLinkForEvent(const Metadata& metadata, act::Actor* actor) {
     CallArg arg;
-    arg._30 = 0;
-    arg._31 = 0;
-    arg._32 = 0;
-    arg._33 = 0;
+    arg.mIsForceStart = false;
+    arg.mIsAsync = false;
+    arg.mIsSkipStartInterval = false;
+    arg.mIsDemoEvent = false;
     arg.mMetadata = &metadata;
-    arg._40 = nullptr;
+    arg.mUserData = nullptr;
     arg.mActor = actor;
     init(arg);
 }
@@ -46,12 +46,12 @@ BaseProcLinkForEvent::BaseProcLinkForEvent(const CallArg& arg) {
 
 void BaseProcLinkForEvent::init(const CallArg& arg) {
     mTransform = arg.mTransform;
-    _1bc = arg._30;
-    _188 = arg._31;
-    _178 = arg._32;
-    _179 = arg._33;
+    mIsForceStart = arg.mIsForceStart;
+    mIsAsync = arg.mIsAsync;
+    mIsSkipStartInterval = arg.mIsSkipStartInterval;
+    mIsDemoEvent = arg.mIsDemoEvent;
     mMetadata = *arg.mMetadata;
-    _180 = arg._40;
+    mUserData = arg.mUserData;
     if (arg.mActor)
         mIsValid = mLink.acquire(arg.mActor, false);
     else
@@ -95,12 +95,12 @@ void BaseProcLinkForEvent::assign(const BaseProcLinkForEvent& other) {
     CallArg arg;
     arg.mActor = nullptr;
     arg.mTransform = other.mTransform;
-    arg._30 = other._1bc;
-    arg._31 = other._188;
-    arg._32 = other._178;
-    arg._33 = other._179;
+    arg.mIsForceStart = other.mIsForceStart;
+    arg.mIsAsync = other.mIsAsync;
+    arg.mIsSkipStartInterval = other.mIsSkipStartInterval;
+    arg.mIsDemoEvent = other.mIsDemoEvent;
     arg.mMetadata = &other.mMetadata;
-    arg._40 = other._180;
+    arg.mUserData = other.mUserData;
     arg.mActor = sead::DynamicCast<act::Actor>(
         sead::DynamicCast<act::Actor>(other.mLink.getProc(nullptr, nullptr)));
     init(arg);
