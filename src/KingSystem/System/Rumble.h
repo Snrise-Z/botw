@@ -2,8 +2,13 @@
 
 #include <heap/seadDisposer.h>
 #include <nn/os.h>
+#include <prim/seadSafeString.h>
 #include <thread/seadMutex.h>
 #include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+}
 
 namespace ksys {
 
@@ -13,19 +18,33 @@ class Rumble {
     virtual ~Rumble();
 
 public:
-    void init();
+    void init(sead::Heap* heap);
     void calc();
+    void stop();
 
 private:
-    u16 _28{};
-    u64 _30{};
-    u64 _38{};
-    nn::os::Tick _40 = nn::os::GetSystemTick();
-    u32 _48{};
-    u32 _4c;
-    u32 _50{};
-    sead::Mutex mMutex;
-    u32 _98{};
+    // Playback state of the controller vibration pattern currently being used.
+    class Pattern {
+    public:
+        void calc();
+        void stop();
+
+    private:
+        bool mIsPlaying = false;                            // 0x28
+        bool mShouldStart = false;                          // 0x29
+        const char* mName = nullptr;                        // 0x30
+        u64 mLength = 0;                                    // 0x38 (only the low 32 bits are used)
+        nn::os::Tick mStartTick = nn::os::GetSystemTick();  // 0x40
+        u32 mDuration = 0;                                  // 0x48
+        u32 _4c;                                            // 0x4c
+        s32 mIndex = 0;                                     // 0x50
+    };
+
+    void printVibrationInfo();
+
+    Pattern mPattern;    // 0x28
+    sead::Mutex mMutex;  // 0x58
+    u32 _98{};           // 0x98
 };
 KSYS_CHECK_SIZE_NX150(Rumble, 0xA0);
 

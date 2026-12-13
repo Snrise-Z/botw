@@ -3,6 +3,7 @@ add_subdirectory(Amiibo)
 add_subdirectory(AOC)
 add_subdirectory(AutoPlacement)
 add_subdirectory(Cooking)
+add_subdirectory(Event)
 add_subdirectory(Framework)
 add_subdirectory(Save)
 add_subdirectory(Scene)
@@ -12,6 +13,7 @@ add_subdirectory(UI)
 target_sources(uking PRIVATE
   EnemyHideMgr.cpp
   EnemyHideMgr.h
+  EventMgr.h
   EventMgrMiniGame.h
   gameItemUtils.cpp
   gameItemUtils.h

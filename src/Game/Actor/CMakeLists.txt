@@ -18,6 +18,7 @@ target_sources(uking PRIVATE
   actActorObserverBase.h
   actActorTimer.cpp
   actActorTimer.h
+  actCameraActorHolder.h
   actCollisionBodyIterator.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
@@ -26,14 +27,22 @@ target_sources(uking PRIVATE
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
   actMessageSenderDetonateSwallowedBomb.h
+  actMessageSenderEnemyNotice.cpp
   actMessageSenderEnemyNotice.h
+  actMotorcycle.cpp
+  actMotorcycle.h
   actNpcShopData.cpp
   actObserverContactLayer.h
+  actRideable.h
+  actRideableBase.h
+  actRoot7.h
+  actSharpWeaponAddParam.h
   actSineEaseTimer.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
   actWolfLink.cpp
   actWolfLink.h
+  aiBehaviorFactories.cpp
   IceMakerMgr.cpp
   IceMakerMgr.h
   aiActionFactories.cpp
