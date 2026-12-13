@@ -29,19 +29,20 @@ bool Controller::Input::initialize(const InitArg&) {
     return true;
 }
 
-// NON_MATCHING: the two dynamic casts are scheduled differently and each inlined copy of the
-// static type information check produces its own guard variable.
+// NON_MATCHING: the loops that look up the connected sead controllers are laid out in a different
+// order than in the original, so the stick comparisons and the trailing state stores are
+// scheduled differently.
 void Controller::Input::calc(bool&) {
     auto* mgr = sead::ControllerMgr::instance();
 
     SeadController* controller = mgr->getControllerByOrderAs<SeadController*>(0);
     u32 state = 0;
     if (controller) {
-        if (controller->isEnabled()) {
+        if (controller->isConnected()) {
             state = 1;
         } else {
             controller = mgr->getControllerByOrderAs<SeadController*>(1);
-            if (controller && controller->isEnabled())
+            if (controller && controller->isConnected())
                 state = 2;
         }
     }
