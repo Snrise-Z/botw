@@ -5,7 +5,7 @@ namespace ksys::snd {
 SoundReverbArea::SoundReverbArea()
     : mReverbSendAdd(0.0f), mReverbTimeAdd(0.0f), mEarlyReflectionFeedbackAdd(0.0f),
       mRoomHfAdd(0.0f), mReverbAdd(0.0f), mMerginDistance(0.0f), mFadeLevel(0.0f), mEnabled(0),
-      _28{}, _30{} {}
+      mListNode{} {}
 
 void SoundReverbArea::setReverbSendAdd(f32 value) {
     mReverbSendAdd = value;
