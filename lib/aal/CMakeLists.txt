@@ -8,7 +8,10 @@ add_library(aal OBJECT
   include/aal/ActiveSoundLimiterPriorityLater.h
   include/aal/Arbiter.h
   include/aal/ATKAccessor.h
+  include/aal/AttenuationCulling.h
+  include/aal/AttenuationMgr.h
   include/aal/AttenuationXml.h
+  include/aal/Attenuator.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h
   include/aal/AudioMetaEntry.h
@@ -79,6 +82,7 @@ add_library(aal OBJECT
   include/aal/IUnifiable.h
   include/aal/LimiterUtil.h
   include/aal/Listener.h
+  include/aal/ListenerDirectivity.h
   include/aal/ListenerMgr.h
   include/aal/ListenerPoser.h
   include/aal/LoopAssetListReader.h
@@ -125,6 +129,7 @@ add_library(aal OBJECT
   include/aal/SpeakerBalanceMode.h
   include/aal/SpeakerBalanceUnifier.h
   include/aal/SpeakerBalanceUnifierArea.h
+  include/aal/SpeakerBalanceUnifierAreaSegment.h
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
   include/aal/SpatialCalculator.h
@@ -205,6 +210,7 @@ add_library(aal OBJECT
   src/aal/SoundGroup.cpp
   src/aal/SoundSourceSortFuncs.cpp
   src/aal/SpeakerBalanceUnifier.cpp
+  src/aal/SpeakerBalanceUnifierArea.cpp
   src/aal/SpeakerBalanceUnifierMgr.cpp
   src/aal/StreamingViewer.cpp
   src/aal/SystemAccessor.cpp
