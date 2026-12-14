@@ -23,6 +23,7 @@ target_sources(uking PRIVATE
   uiItemSpIconPart.h
   uiItemSpIconListPart.cpp
   uiItemSpIconListPart.h
+  uiItemUtil.cpp
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
   uiMainScreenAppGaugePart.cpp
@@ -81,6 +82,8 @@ target_sources(uking PRIVATE
   uiPaneSlideGroupMaybe.cpp
   uiPaneSlideGroupMaybe.h
   uiPaneSlideItemMaybe.h
+  uiPaneTouchChecker.cpp
+  uiPaneTouchChecker.h
   uiPaAppMapSensorPart.cpp
   uiPaAppMapSensorPart.h
   uiPaPauseSpIconNewPart.cpp
