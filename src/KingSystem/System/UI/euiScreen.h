@@ -161,6 +161,8 @@ public:
     /// Marks the screen's panes for capture by the album.
     void requestCapture_();
 
+    /// Looks up a pane by name in this screen's layout.
+    nn::ui2d::Pane* findPane_(const char* name);
     /// Looks up a parts layout by name in this screen's layout.
     LayoutEx* findPartsLayout_(const char* name);
     /// @return the box cursor node that is currently active, if any.
