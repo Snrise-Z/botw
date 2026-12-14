@@ -52,6 +52,10 @@ public:
     void requestReload();
     bool isFirstLaunch();
 
+    /// Returns whether the save system is idle and no other system is busy with save data.
+    /// Still undecompiled.
+    bool isIdle_0();
+
     State getState() const { return mState; }
 
     struct SaveSlotInfo {
