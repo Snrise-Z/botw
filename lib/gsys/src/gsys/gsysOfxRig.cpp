@@ -1,5 +1,7 @@
 #include "gsys/gsysOfxRig.h"
 
+#include <cstddef>
+
 #include <gsys/gsysModel.h>
 #include <gsys/gsysModelUnit.h>
 
@@ -68,5 +70,6 @@ template <typename Impl>
 void OfxRig<Impl>::release_(Model* model, int index) {}
 
 template class OfxRig<OfxLensFlareImpl>;
+template class OfxRig<OfxLargeLensFlareImpl>;
 
 }  // namespace gsys
