@@ -8,6 +8,22 @@ namespace eui {
 
 MessageMgr::~MessageMgr() = default;
 
+void MessageMgr::Archive::unload() {
+    for (MessageSet& set : mMessageSets) {
+        if (set.mMessage)
+            set.finalize();
+    }
+
+    mMessageSets.freeBuffer();
+    mSharcArchive.finalize();
+}
+
+MessageMgr::Archive::~Archive() {
+    MessageMgr* const messageMgr = mMessageMgr;
+    if (mListNode.isLinked())
+        messageMgr->mArchives.erase(this);
+}
+
 // NON_MATCHING: the compiler reloads the white color between two of the stores and hoists the
 // gradation buffer assignment above the fill loop; the fill itself is identical.
 void MessageMgr::initialize(sead::Heap* heap, u32 num_gradation_colors) {

@@ -60,6 +60,10 @@ public:
     s32 getWolfLinkLife();
     s32 getWolfLinkMaxLife();
     sead::Vector3f getWolfLinkPos();
+
+    /// The target position the next wolf-link warp uses (stored in mRotation).
+    sead::Vector3f& getWarpPos() { return mRotation; }
+    const ksys::MesTransceiverId& getMsgTransceiverId() const { return mMesTransceiverId; }
     bool isWolfLinkActorFlagSetMaybe();
     bool isRegisteredWolfLinkSpawned();
     bool isRegisteredWolfLinkMissing();
