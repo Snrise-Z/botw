@@ -113,8 +113,8 @@ bool ModelDrawObj::initialize(ModelDrawObj* objects, int count, const CreateArg&
     return true;
 }
 
-// NON_MATCHING: the compiler vectorises the scaling of the object's matrix while the original does
-// it scalar; the resulting matrix and sphere are identical.
+// NON_MATCHING: the compiler uses wider loads and stores for the scratch matrix and allocates the
+// temporaries differently; the values written are identical.
 void ModelDrawObj::updateMtx(const sead::Vector3f& position, float radius_scale,
                              const sead::Matrix34f& matrix) {
     sead::Matrix34f scaled = mMatrix;
@@ -131,7 +131,10 @@ void ModelDrawObj::updateMtx(const sead::Vector3f& position, float radius_scale,
     sead::Matrix34f result;
     result.setMul(scaled, matrix);
 
-    u32 slot = mNumRenderViews * mIndex + mViewIndex;
+    // The uniform data below belongs to the next render view of this frame.
+    mViewIndex = (mViewIndex + 1) % mNumRenderViews;
+
+    const u32 slot = mNumRenderViews * mIndex + mViewIndex;
     u8* dst = mUniformBlock->mGpuAddr + slot * mUniformBlock->mStride;
     mUniformBlock->setData_(dst, 0, &result, 0, 3);
 
@@ -139,8 +142,6 @@ void ModelDrawObj::updateMtx(const sead::Vector3f& position, float radius_scale,
                                    (mUniformBlock->mViewStride * mUniformBlock->mViewIndex + slot) *
                                        mUniformBlock->mStride);
     addr.flushCPUCache(mUniformBlock->mSize);
-
-    mViewIndex = (mViewIndex + 1) % mNumRenderViews;
 
     mWorldMatrix = result;
     mFlags &= ~2;

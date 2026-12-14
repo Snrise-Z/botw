@@ -25,9 +25,8 @@ namespace gsys {
 
 /// One draw object that is bound to a gsys::Model.
 ///
-/// Note: the virtual destructor is intentionally left out of this declaration. The draw objects are
-/// never destroyed through a `delete[]`; ModelDrawObj::freeBuffer does that explicitly, and
-/// omitting the destructor keeps `new ModelDrawObj[n]` from emitting an array cookie.
+/// A group of draw objects is allocated as one block by ModelDrawObj::initialize and destroyed
+/// through ModelDrawObj::freeBuffer, so a draw object is never released on its own with `delete`.
 class ModelDrawObj {
 public:
     /// Describes how a group of draw objects should be created.

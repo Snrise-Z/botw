@@ -8,8 +8,8 @@ add_library(gsys OBJECT
   include/gsys/gsysG3dResShapeEx.h
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGPUStressChecker.h
-  include/gsys/gsysINamedObj.h
   include/gsys/gsysIModelMgrCallback.h
+  include/gsys/gsysINamedObj.h
   include/gsys/gsysIProcessMeter.h
   include/gsys/gsysLightProbeMgr.h
   include/gsys/gsysLightResMgr.h
@@ -89,12 +89,12 @@ add_library(gsys OBJECT
   src/gsys/gsysMemBuffer.cpp
   src/gsys/gsysModel.cpp
   src/gsys/gsysModelAccessKey.cpp
-  src/gsys/gsysModelDrawObj.cpp
   src/gsys/gsysModelAnimation.cpp
   src/gsys/gsysModelAnimationDebugInfo.cpp
   src/gsys/gsysModelAssignRenderInfo.cpp
   src/gsys/gsysModelAutoAnimation.cpp
   src/gsys/gsysModelCubeMapDrawer.cpp
+  src/gsys/gsysModelDrawObj.cpp
   src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelRenderUnitNodeArray.cpp
   src/gsys/gsysModelRenderUnitProcedural.cpp

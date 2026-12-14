@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <hostio/seadHostIONode.h>
+#include "KingSystem/Utils/Types.h"
 
 namespace agl::lght {
 class LocalLightMapObj;
@@ -28,5 +29,7 @@ private:
     const agl::lght::LocalLightMapObj* mReferenceLocalLightMapObj;  // 0x10
     u16 mFlags;                                                     // 0x18
 };
+
+KSYS_CHECK_SIZE_NX150(ModelDynamicEnvInfo, 0x20);
 
 }  // namespace gsys
