@@ -1,5 +1,7 @@
 #pragma once
 
+#include <gfx/seadColor.h>
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "Game/Actor/actWeapon.h"
 #include "Game/UI/uiRuneAppDisplayInfo.h"
@@ -20,9 +22,19 @@ class Pane;
 namespace eui {
 class LayoutEx;
 class MessageString;
+class Screen;
 }  // namespace eui
 
 namespace uking::ui {
+
+/// Draws the outline of a rectangle in the given screen.
+void drawDebugRectLines(const sead::Vector4f& rect, eui::Screen* screen, const sead::Color4f& color,
+                        bool a, bool b, bool c);
+
+/// Draws a point marker at the given position in the given screen.
+void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
+                          const sead::Color4f& color, bool a, bool b, const sead::Vector2f& size,
+                          f32 x, f32 y);
 
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
