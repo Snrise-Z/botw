@@ -16,6 +16,10 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    f32 getDistanceKept() override;
+    ksys::act::BaseProcLink* getLeaderLink() override;
+    void onRequestGear(const s32* gear) override;
+
 protected:
     void calc_() override;
 

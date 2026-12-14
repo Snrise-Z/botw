@@ -5,7 +5,7 @@
 #include <prim/seadDelegate.h>
 #include <prim/seadSafeString.h>
 
-#include "Game/Actor/Damage/actDamageManager.h"
+#include "Game/Actor/Damage/actDamageMgr.h"
 #include "Game/Actor/actActorUtil.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
@@ -55,12 +55,12 @@ bool RemainsElectricWeakPointWait::init_(sead::Heap* heap) {
     return true;
 }
 
-// NON_MATCHING: the lazy initialisation of the DamageManager RTTI object is hoisted ahead of the
+// NON_MATCHING: the lazy initialisation of the DamageMgr RTTI object is hoisted ahead of the
 // null check on the damage manager (the original checks for null first), and the
 // nearest-actor-search local, its result and the delegate are given different stack slots; the
 // register allocation follows. The operations are the same.
 void RemainsElectricWeakPointWait::enter_(ksys::act::ai::InlineParamPack* params) {
-    if (auto* damage_mgr = sead::DynamicCast<uking::act::DamageManager>(mActor->getDamageMgr()))
+    if (auto* damage_mgr = sead::DynamicCast<uking::act::DamageMgr>(mActor->getDamageMgr()))
         damage_mgr->addDamageCallback(0, &mDamageCallback);
 
     if (auto* proc_mgr = ksys::act::BaseProcMgr::instance()) {
