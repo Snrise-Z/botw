@@ -3,7 +3,7 @@
 namespace uking::action {
 
 SendTargetActorRequestShareAwn::SendTargetActorRequestShareAwn(const InitArg& arg)
-    : SendTargetActorMessageBase(arg) {}
+    : SendTargetActorMessageBase(arg), mSender(*getActor()) {}
 
 SendTargetActorRequestShareAwn::~SendTargetActorRequestShareAwn() = default;
 
@@ -25,6 +25,17 @@ void SendTargetActorRequestShareAwn::loadParams_() {
 
 void SendTargetActorRequestShareAwn::calc_() {
     SendTargetActorMessageBase::calc_();
+}
+
+void SendTargetActorRequestShareAwn::prepareMessageUserData() {
+    auto* actor = getActor();
+    mSender.mProcLink.mLock.lock();
+    mSender.mProcLink.mLink.acquire(actor, false);
+    mSender.mProcLink.mLock.unlock();
+}
+
+uking::act::MessageSender* SendTargetActorRequestShareAwn::getMessageSender() {
+    return &mSender;
 }
 
 }  // namespace uking::action

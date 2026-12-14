@@ -38,6 +38,9 @@ uking::act::NoticedActorLinks* getEnemyOrNpcNoticedActorLinks(ksys::act::Actor* 
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
 
+/// Returns whether @a actor is a dungeon enemy that should be annihilated.
+bool isAnnihilateDungeonEnemy(ksys::act::Actor* actor);
+
 /// Fills @a pos with the world position of the actor referenced by @a link.
 void getActorPos(sead::Vector3f* pos, ksys::act::BaseProcLink* link);
 

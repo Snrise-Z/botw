@@ -15,6 +15,27 @@ LightResMgr<T>::~LightResMgr() {
     mUsedList.freeBuffer();
 }
 
+// NON_MATCHING: the inlined indexOf scan is strength-reduced differently (the original counts
+// down over the array) and its not-found check is kept as a redundant branch; the logic is
+// identical.
+template <typename T>
+bool LightResMgr<T>::free(LightRigObj<Light>* rig) {
+    auto lock = sead::makeScopedLock(mCS);
+    rig->setEnable(false);
+    const s32 index = mUsedList.indexOf(rig);
+    if (index < 0)
+        return false;
+    mUsedList.erase(index);
+    if (!rig)
+        return false;
+    rig->mRigObj.mModelUnitIndex = -1;
+    rig->mRigObj.mDrawFlags2 = 0;
+    rig->mRigObj.mDrawFlags = -1;
+    rig->mRigObj.mFrame = 0;
+    mFreeList.pushBack(rig);
+    return true;
+}
+
 template <typename T>
 void LightResMgr<T>::free(T* rig, Model* model, int index) {
     auto lock = sead::makeScopedLock(mCS);

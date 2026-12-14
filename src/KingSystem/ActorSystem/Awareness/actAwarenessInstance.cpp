@@ -16,8 +16,8 @@ AwarenessInstance::~AwarenessInstance() {
 }
 
 void AwarenessInstance::calcForEvent() {
-    _300 = 0;
-    _304 = -1;
+    mMaxNoticeLevel = 0;
+    mMaxNoticeSensor = -1;
 
     mSourcePool.clear();
 

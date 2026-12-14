@@ -104,4 +104,6 @@ public:
     using Light = PointLight;
 };
 
+extern template class LightRigObj<PointLight>;
+
 }  // namespace gsys
