@@ -9,7 +9,7 @@
 #include <nn/gfx/gfx_ResShader.h>
 #include <nn/gfx/gfx_ResShaderData-api.nvn.h>
 #include <nn/gfx/gfx_ResTexture.h>
-#include <nn/ui2d/ui2d_ArcExtractor.h>
+#include <nn/ui2d/ArcExtractor.h>
 #include <prim/seadSafeString.h>
 #include <resource/seadResource.h>
 #include <resource/seadResourceMgr.h>

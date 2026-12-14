@@ -61,3 +61,10 @@ add_subdirectory(lib/hkStubs)
 target_link_libraries(uking PRIVATE hkStubs)
 
 add_subdirectory(src)
+
+# Some UI headers used by the decompiled code (nn/ui2d/ArcExtractor.h and its dependencies) only
+# exist in the legacy nnheaders repository. Link it last so that its headers do not shadow the
+# nnsdk/nnware ones.
+add_library(nnheaders_compat INTERFACE)
+target_include_directories(nnheaders_compat INTERFACE lib/NintendoSDK/include)
+target_link_libraries(uking PRIVATE nnheaders_compat)
