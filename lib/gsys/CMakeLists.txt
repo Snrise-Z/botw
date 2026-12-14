@@ -90,9 +90,14 @@ add_library(gsys OBJECT
   include/gsys/gsysOfxLensFlareRig.h
   include/gsys/gsysOfxRig.h
   include/gsys/gsysORUtil.h
+  include/gsys/gsysOutline.h
+  include/gsys/gsysParticleCS.h
   include/gsys/gsysParticleConfig.h
+  include/gsys/gsysParticleDrawArg.h
   include/gsys/gsysParticleMgr.h
   include/gsys/gsysParticleScene.h
+  include/gsys/gsysPartialSkeletalAnmBase.h
+  include/gsys/gsysPartialSkeletalAnmEx.h
   include/gsys/gsysPointLight.h
   include/gsys/gsysProcessMeter.h
   include/gsys/gsysRenderBufferContext.h
@@ -174,8 +179,12 @@ add_library(gsys OBJECT
   src/gsys/gsysModelUnit.cpp
   src/gsys/gsysOfxRig.cpp
   src/gsys/gsysORUtil.cpp
+  src/gsys/gsysOutline.cpp
+  src/gsys/gsysParticleCS.cpp
   src/gsys/gsysParticleConfig.cpp
+  src/gsys/gsysParticleMgr.cpp
   src/gsys/gsysParticleScene.cpp
+  src/gsys/gsysPartialSkeletalAnmEx.cpp
   src/gsys/gsysPointLight.cpp
   src/gsys/gsysProcessMeter.cpp
   src/gsys/gsysRenderBufferContext.cpp
