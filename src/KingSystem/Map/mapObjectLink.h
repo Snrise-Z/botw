@@ -142,7 +142,8 @@ public:
     bool _54 = false;
     bool mAppearFade = false;
     bool mNoAutoDemoMember = false;
-    bool _57 = false;
+    /// Reset when the owning object is freed so the link data can be reused.
+    bool mReleased = false;
 
     GenGroup* mGenGroup = nullptr;
     Rail* mRails = nullptr;
