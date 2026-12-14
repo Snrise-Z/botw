@@ -1,17 +1,27 @@
 #pragma once
 
 #include <container/seadSafeArray.h>
+#include <container/seadTList.h>
 #include <heap/seadDisposer.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadTypedBitFlag.h>
+#include <thread/seadAtomic.h>
+#include <thread/seadCriticalSection.h>
+#include "Game/Actor/Player/actCarriedItemSlots.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
 #include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
+class Actor;
 class BaseProc;
 }  // namespace ksys::act
+
+namespace sead {
+class Heap;
+}  // namespace sead
 
 namespace uking {
 
@@ -29,6 +39,10 @@ public:
         IsInactive = 1 << 0,
         IsReturningItems = 1 << 1,
         IsDemoActive = 1 << 2,
+        IsPutMarkerEnabled = 1 << 3,
+        IsCreatingItemActor = 1 << 4,
+        IsReturningItemsToBox = 1 << 5,
+        IsPutMarkerEffectVisible = 1 << 6,
         /// Set by calcPutMarkerMtx while the put marker is within range of the carried box.
         IsPutMarkerInRange = 1 << 7,
     };
@@ -36,10 +50,23 @@ public:
     virtual ~PlayerCarryBoxMgr();
 
     void init(sead::Heap* heap);
+    bool isInactive() const;
 
-    void handleCarryBoxEventMaybe(s32 event, CarriedItemSlots* slots);
+    void requestCreatePutItemActor(const char* name, sead::Heap* heap);
+    void requestPlayerPutItem(const char* name, sead::Heap* heap);
+    ksys::act::Actor* createPlayerPutCarryBox();
+    void attachCarryBoxToPlayer(ksys::act::Actor* actor);
+    CarryBoxItemSlot* putActorInCarryBox(ksys::act::Actor* actor);
 
     void setCarriedItemSlots(ksys::act::BaseProc* proc, CarriedItemSlots* slots);
+    bool getCarryBoxMtx(sead::Matrix34f* out);
+    s32 calcPutMarkerMtx();
+    void updateCarryBoxContainer();
+    s32 getNumCarryBoxItems() const;
+    void updatePutMarkerEffects();
+
+    // Implemented in other batches.
+    void handleCarryBoxEventMaybe(s32 event, CarriedItemSlots* slots);
     void getItemPutOffset(sead::Vector3f* out, s32 num_items, s32 index);
     sead::Vector3f& getItemPutRotate(s32 index) { return mItemPutRotate[index]; }
     void getItemUiOffset(sead::Vector3f* out, s32 a, s32 b) const;
@@ -48,26 +75,42 @@ public:
     f32 getRandomItemLaunchGravity(const CarryBoxItemSlot* slot);
     f32 getItemLaunchHorizontalScale(const CarryBoxItemSlot* slot);
 
-    /* 0x038 */ u8 _38[0xd0 - 0x38];
-    /* 0x0d0 */ f32 mDemoAngle;
-    /* 0x0d4 */ u32 mDemoItemFlags;
-    /* 0x0d8 */ sead::Matrix34f mDemoBaseMtx;
-    /* 0x108 */ sead::Matrix34f mDemoLocAnimRootMtx;
-    /* 0x138 */ sead::Matrix34f mDemoFairyAnimRootMtx;
-    /* 0x168 */ sead::SafeArray<sead::Matrix34f, 5> mItemMtxs;
-    /* 0x258 */ u8 _258[0x300 - 0x258];
-    /* 0x300 */ ksys::act::BaseProcLink mPlayerLink;
-    /* 0x310 */ CarriedItemSlots* mCarriedItemSlots{};
-    /* 0x318 */ u8 _318[0xa78 - 0x318];
-    /* 0xa78 */ sead::TypedBitFlag<Flag> mFlags{};
-
 private:
     int handleMessage(const ksys::Message& message) override;
     void handleAck(const ksys::MessageAck& ack) override;
 
-    /* 0xa7c */ u8 _a7c[0xbc4 - 0xa7c];
+public:
+    /* 0x038 */ mutable sead::CriticalSection mCriticalSection;
+    /* 0x078 */ ksys::ActorMessageTransceiver mTransceiver;
+    /* 0x0d0 */ f32 mDemoAngle = 0;
+    /* 0x0d4 */ u32 mDemoItemFlags = 0;
+    /* 0x0d8 */ sead::Matrix34f mDemoBaseMtx = sead::Matrix34f::ident;
+    /* 0x108 */ sead::Matrix34f mDemoLocAnimRootMtx = sead::Matrix34f::ident;
+    /* 0x138 */ sead::Matrix34f mDemoFairyAnimRootMtx = sead::Matrix34f::ident;
+    /* 0x168 */ sead::SafeArray<sead::Matrix34f, 5> mItemMtxs;
+    /* 0x258 */ u8 _258[0x260 - 0x258];
+    /* 0x260 */ sead::Vector2f mPutMarkerScale{0.1f, 1.0f};
+    /* 0x268 */ sead::Vector2f mPutMarkerAlpha{0.1f, 0.32f};
+    /* 0x270 */ f32 mDemoProgress = 0;
+    /* 0x274 */ sead::Vector3f mLaunchTargetPos{0.0f, 0.0f, 2.0f};
+    /* 0x280 */ eft::Effect mPutMarkerOkEffect;
+    /* 0x2a0 */ eft::Effect mPutMarkerNgEffect;
+    /* 0x2c0 */ eft::Effect mPutMarkerAirEffect;
+    /* 0x2e0 */ sead::Vector3f mPutMarkerPos = sead::Vector3f::ey;
+    /* 0x2ec */ f32 mPutMarkerProgress = 0;
+    /* 0x2f0 */ sead::Vector3f mPutDir = sead::Vector3f::ez;
+    /* 0x300 */ ksys::act::BaseProcLink mPlayerLink;
+    /* 0x310 */ CarriedItemSlots* mCarriedItemSlots = nullptr;
+    /* 0x318 */ CarriedItemSlots mSlots{nullptr};
+    /* 0xa78 */ sead::TypedBitFlag<Flag, sead::Atomic<u32>> mFlags{};
+    /* 0xa80 */ sead::TList<CarriedItemSlots*> mInactiveSlots;
+    /* 0xa98 */ sead::Vector3f mItemPutOffsets[5][5];
     /* 0xbc4 */ sead::SafeArray<sead::Vector3f, 5> mItemPutRotate;
 };
 KSYS_CHECK_SIZE_NX150(PlayerCarryBoxMgr, 0xc00);
+
+/// Computes the matrix used to place a freshly created carry box in front of the player.
+void calcPlayerPutCarryBoxMtx(sead::Matrix34f* out, const sead::Matrix34f& mtx,
+                              ksys::act::Actor* actor);
 
 }  // namespace uking

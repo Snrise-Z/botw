@@ -33,7 +33,7 @@ inline const T* getRecord(const void* base, u32 offset) {
 inline void swapInfoFields(AudioMetaInfo* info) {
     info->mNameHash = sead::Endian::swapU32(info->mNameHash);
     info->mVolume = sead::Endian::swapU32(info->mVolume);
-    info->mPitch = sead::Endian::swapU32(info->mPitch);
+    info->mSampleRate = sead::Endian::swapU32(info->mSampleRate);
     info->mLoopStart = sead::Endian::swapU32(info->mLoopStart);
     info->mLoopEnd = sead::Endian::swapU32(info->mLoopEnd);
 }
