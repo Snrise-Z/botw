@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -17,6 +18,7 @@ public:
 
 protected:
     void calc_() override;
+    virtual void setBeamAttackParams();
 
     // static_param at offset 0x20
     const int* mType_s{};
@@ -26,6 +28,8 @@ protected:
     const bool* mIsGuardPierces_s{};
     // static_param at offset 0x38
     const bool* mIsSetAtIgnoreObstacle_s{};
+    // 0x40
+    ksys::Timer mTimer;
 };
 
 }  // namespace uking::action
