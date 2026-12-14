@@ -444,4 +444,18 @@ bool findLinkedActor(ActorLinkConstDataAccess* accessor, Actor* actor,
     return accessor->acquire(nullptr);
 }
 
+bool acquireSensorBindActor(ActorLinkConstDataAccess* accessor, Actor* actor) {
+    map::Object* obj = actor->getMapObject();
+    if (obj) {
+        map::ObjectLinkData* link_data = obj->getLinkData();
+        if (link_data) {
+            map::ObjectLink* link = link_data->findLinkWithType(map::MapLinkDefType::SensorBlind);
+            if (link)
+                return link->getObjectProcWithAccessor(*accessor);
+        }
+    }
+
+    return accessor->acquire(nullptr);
+}
+
 }  // namespace ksys::act

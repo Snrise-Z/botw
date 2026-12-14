@@ -50,7 +50,7 @@ void Object::free() {
         mFlags0.set(Flag0::MassRendererEnabled);
 
     if (mLinkData)
-        mLinkData->mReleased = false;
+        mLinkData->mSpawnRequested = false;
 }
 
 // NON_MATCHING
