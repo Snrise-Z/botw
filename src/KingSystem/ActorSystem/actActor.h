@@ -88,6 +88,7 @@ class RootAi;
 class LifeRecoverInfo;
 class Actor;
 class ActorCreator;
+class ActorParts;
 class ActorLinkConstDataAccess;
 class ActorParam;
 class Attention;
@@ -410,7 +411,8 @@ public:
     chm::Object* getChemicalObject(s32 index);
     virtual PlayerArmors* getArmors();
     virtual void m100();
-    virtual void m101();
+    /// Returns the actor's "parts" actor list, or null for actors that have no parts.
+    virtual ActorParts* getPartsActorList() { return nullptr; }
     virtual int getExtraHeapSize();
     virtual void m103();
     int handleMessage(const Message& message) override;
@@ -465,6 +467,7 @@ public:
     bool shouldUnloadBecauseOfDistance(u32* out_reason);
 
     void onEnterDelete_() override;
+    void onEnterSleep_() override;
 
     sead::Atomic<bool>& getEventBlocked() { return mIsEventBlocked; }
     sead::Atomic<bool>& getInWater() { return mIsInWater; }
@@ -493,6 +496,8 @@ public:
     /// Emits the "dead up" signal, drops the actor's life to zero and requests revival.
     void emitDeadUpLifeZeroAndSetRevival();
 
+    /// Returns whether the actor is waiting for its "used" revival.
+    bool isWaitRevivalForUsed() const;
     /// Returns whether the actor is waiting for its drops to revive.
     bool isWaitRevivalForDrop() const;
     /// Sets the flag that marks the actor as waiting for its drops to revive.
