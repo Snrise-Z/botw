@@ -19,8 +19,8 @@ target_sources(uking PRIVATE
   actActorPool.h
   actActorTimer.cpp
   actActorTimer.h
-  actASEvent.cpp
-  actASEvent.h
+  actASEvents.cpp
+  actASEvents.h
   actBullet.h
   actCameraActorHolder.h
   actCollisionBodyIterator.h
@@ -95,4 +95,5 @@ target_sources(uking PRIVATE
   actWeapon.cpp
   actWeapon.h
   IceMakerMgr_UnknownBase2.h
+  TravelerRoute.h
 )

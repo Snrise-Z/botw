@@ -312,7 +312,7 @@ T* ActorParamMgr::handleAsyncFileLoad(ActorParam* param, s32* idx, ActorParam::R
     handle.parseResource(nullptr);
 
     if (handle.checkLoadStatus() && type != Type::EventFlow)
-        param->_a = true;
+        param->mIsDummy = true;
 
     auto* res = sead::DynamicCast<T>(handle.getResource());
     if (res) {
@@ -332,7 +332,7 @@ T* ActorParamMgr::handleAsyncFileLoad(ActorParam* param, s32* idx, ActorParam::R
 bool ActorParamMgr::finishLoadingActorLink(ActorParam* param, void* x) {
     s32 idx = 0;
     if (!handleAsyncFileLoad<res::ActorLink>(param, &idx, Type::ActorLink, x))
-        return param->_a != 0;
+        return param->mIsDummy;
 
     const auto* link = param->getRes().mActorLink;
     if (!link)
@@ -599,7 +599,7 @@ bool ActorParamMgr::finishLoadingExtraRes(ActorParam* param, void* x) {
         }
     }
 
-    param->_9 = 0;
+    param->mIsLoading = false;
     param->onLoadFinished(this);
     param->setEventSignal();
     return true;
@@ -726,7 +726,7 @@ void ActorParamMgr::loadFilesStep2(ActorParam* param, sead::Heap* heap, res::Han
     loadFile<res::AnimInfo>(param, Type::AnimationInfo, "Actor/AnimationInfo", "animinfo",
                             link->getUsers().getAnimationInfo(), pack_handle, x, lane_id);
 
-    param->_9 = 0;
+    param->mIsLoading = false;
     param->onLoadFinished(this);
 }
 
@@ -866,7 +866,7 @@ T* ActorParamMgr::loadFile(ActorParam* param, ActorParam::ResourceType type, con
     }
 
     if (extension != "fevfl")
-        param->_a = true;
+        param->mIsDummy = true;
 
     // Fall back to using the dummy resource.
     res = sead::DynamicCast<T>(mDummyResources[s32(type)].getResource());

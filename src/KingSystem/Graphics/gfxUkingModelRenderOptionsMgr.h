@@ -4,6 +4,7 @@
 #include <heap/seadDisposer.h>
 
 namespace gsys {
+class Model;
 class ModelUnit;
 }  // namespace gsys
 
@@ -16,6 +17,9 @@ public:
     virtual void destroyModelRenderData(gsys::ModelUnit* model_unit);
 
     void setXluAlpha(gsys::ModelUnit* model_unit, s32 material_index, u32 flag, float alpha);
+
+    /// Sets up the wind vertex transform render parameters for every unit of @a model.
+    void registerModel(gsys::Model* model);
 };
 
 }  // namespace ksys::gfx

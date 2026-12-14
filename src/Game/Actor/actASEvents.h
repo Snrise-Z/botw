@@ -2,11 +2,8 @@
 
 #include <prim/seadSafeString.h>
 
+#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Utils/Types.h"
-
-namespace ksys::act {
-class Actor;
-}
 
 namespace uking::act {
 
