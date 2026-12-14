@@ -45,6 +45,8 @@ public:
     void freeSpeakerBalanceUnifier(SpeakerBalanceUnifier* unifier);
 
 private:
+    friend class SpeakerBalanceUnifierArea;
+
     bool mInitialized;                                     // 0x08
     sead::PtrArray<SpeakerBalanceUnifier> mUnifiers;       // 0x10
     sead::OffsetList<SpeakerBalanceUnifier> mUnifierList;  // 0x20

@@ -1,6 +1,16 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
+
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
+#include "KingSystem/System/Timer.h"
+
+namespace ksys {
+class Message;
+}
 
 namespace uking::ai {
 
@@ -16,6 +26,16 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool handleMessage_(const ksys::Message& message) override;
+
+    /// Places the linked actor at this actor's transform.
+    void placeLinkedActorAtSelf();
+    /// Integrates the falling body's pose towards the rough terrain.
+    void updateRigidBodyPose();
+    /// Writes the contact point closest to this actor to @a out.
+    bool getNearestContactPoint(sead::Vector3f* out);
+
     // static_param at offset 0x38
     const float* mFallWaitCount_s{};
     // static_param at offset 0x40
@@ -32,6 +52,18 @@ protected:
     const int* mAtMinDamage_m{};
     // map_unit_param at offset 0x70
     sead::SafeString mActorName_m{};
+
+    /* 0x80 */ bool mDisappearRequested{};
+    /* 0x81 */ bool mPlaceRequested{};
+    /* 0x82 */ bool mIsPlaced{};
+    /* 0x84 */ f32 mFallSpeed{};
+    /* 0x88 */ f32 mFallAngle{};
+    /* 0x8c */ ksys::Timer mWaitTimer;
+    /* 0x98 */ ksys::Timer _98;
+    /* 0xa4 */ ksys::Timer mMagneGrabTimer;
+    /* 0xb0 */ ksys::act::BaseProcLink mLinkedActorLink;
+    /* 0xc0 */ eft::Effect mEffect{};
 };
+KSYS_CHECK_SIZE_NX150(SiteBossSwordIronPileRoot, 0xe0);
 
 }  // namespace uking::ai

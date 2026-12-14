@@ -6,8 +6,6 @@
 #include "KingSystem/System/UI/ui2dTexMap.h"
 #include "KingSystem/System/UI/ui2dTextureInfo.h"
 
-// Declaration for the (not yet decompiled) eui layout type used by the UI code.
-
 namespace nn::ui2d {
 class BuildResultInformation;
 class Pane;
@@ -30,11 +28,26 @@ class Screen;
 /// Extended layout, with animation and message helpers.
 class LayoutEx : public nn::ui2d::Layout {
 public:
+    NN_RUNTIME_TYPEINFO(nn::ui2d::Layout)
+
     enum class OpenAnim : s32;
 
     LayoutEx(Screen* screen);
 
     virtual ~LayoutEx();
+
+    // Pane and parts building overrides.
+    bool BuildImpl(nn::ui2d::BuildResultInformation* info, nn::gfx::Device* device, const void* res,
+                   nn::ui2d::ResourceAccessor* accessor, const nn::ui2d::BuildArgSet& args,
+                   const nn::ui2d::Layout::PartsBuildDataSet* data_set) override;
+    nn::ui2d::Pane* BuildPaneObj(nn::ui2d::BuildResultInformation* info, nn::gfx::Device* device,
+                                 u32 type, const void* res, const void* res2,
+                                 const nn::ui2d::BuildArgSet& args) override;
+    LayoutEx* BuildPartsLayout(nn::ui2d::BuildResultInformation* info, nn::gfx::Device* device,
+                               const char* name,
+                               const nn::ui2d::Layout::PartsBuildDataSet& data_set,
+                               const nn::ui2d::BuildArgSet& args) override;
+    void CalculateImpl(nn::ui2d::DrawInfo& draw_info, bool arg) override;
 
     Animator* createAnimatorAuto(const char* name, bool make_active);
     Animator* tryCreateAnimatorAuto(const char* name, bool make_active);
@@ -53,6 +66,9 @@ public:
         Flag_LoopRandom = 1 << 1,
     };
 
+    /// The library model of nn::ui2d::Layout stops at 0x58, but the original layout has one more
+    /// unmodelled word there. Declaring it here keeps the derived members at their real offsets.
+    u64 _58;                   // 0x58
     Animator* mAnimatorIn;     // 0x60
     Animator* mAnimatorOut;    // 0x68
     Animator* mAnimatorLoop;   // 0x70
@@ -64,9 +80,19 @@ public:
     s8 mAnimState;            // 0x91
 
 protected:
-    virtual void doInitializeDefalutAnimator_();                                    // 0x17
-    virtual void afterBuildPane_(nn::ui2d::Pane*, const nn::ui2d::BuildArgSet&) {}  // 0x19
+    virtual void animatorDisableCallback(Animator* animator);  // 0x14
+    virtual LayoutEx* doCreatePartsLayout_(const char* name,
+                                           const nn::ui2d::Layout::PartsBuildDataSet& data_set,
+                                           const nn::ui2d::BuildArgSet& args);       // 0x15
+    virtual bool attachPartsLayoutArchive_(const sead::SafeStringBase<char>& name);  // 0x16
+    virtual void doInitializeDefalutAnimator_();                                     // 0x17
+    virtual nn::ui2d::Pane* buildPaneObjImpl_(nn::ui2d::BuildResultInformation* info, u32 type,
+                                              const void* res, const void* res2,
+                                              const nn::ui2d::BuildArgSet& args);  // 0x18
+    virtual void afterBuildPane_(nn::ui2d::Pane* pane, const nn::ui2d::BuildArgSet& args) {
+    }  // 0x19
 };
+KSYS_CHECK_SIZE_NX150(LayoutEx, 0x98);
 
 /// Sets the texture of the given texture info from a material's texture map.
 void SetTextureInfoFromTexMap(nn::ui2d::TextureInfo* info, const nn::ui2d::TexMap& tex_map);
