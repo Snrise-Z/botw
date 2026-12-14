@@ -1,6 +1,7 @@
 #pragma once
 
 #include <prim/seadBitFlag.h>
+#include "Game/Actor/actEnemyAttackInterval.h"
 #include "Game/Actor/actTargetInfo.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
@@ -48,7 +49,15 @@ public:
     /* 0xe84 */ sead::BitFlag8 mInterestTargetFlags;
 
 private:
-    /* 0xe85 */ u8 _e85[0x1128 - 0xe85];
+    /* 0xe85 */ u8 _e85[0xf28 - 0xe85];
+
+public:
+    /// The attack interval category the enemy last picked, used to keep consecutive attacks
+    /// varied.
+    /* 0xf28 */ EnemyAttackInterval mAttackInterval;
+
+private:
+    /* 0xf38 */ u8 _f38[0x1128 - 0xf38];
     /* 0x1128 */ ksys::act::ActorParts mPartsActorList;
     /* 0x1140 */ u8 _1140[0x14e8 - 0x1140];
 

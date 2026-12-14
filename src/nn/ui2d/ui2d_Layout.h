@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <nn/font/font_Util.h>
 #include <nn/gfx/gfx_Device.h>
+#include <nn/ui2d/ui2d_LayoutSizeView.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace nn::font {

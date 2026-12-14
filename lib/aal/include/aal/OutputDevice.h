@@ -28,12 +28,14 @@ public:
     virtual void drawInformation(sead::DrawContext* draw_context,
                                  sead::TextWriter* text_writer) const;
 
-    u8 _08[8];         // 0x08
-    InteriorSet* _10;  // 0x10
-    InteriorSet* _18;  // 0x18
-    f32 mVolumeScale;  // 0x20
-    void* _28;         // 0x28
-    void* _30;         // 0x30
+    s32 getNumOfInteriorMax() const;
+
+    InteriorSet* mInteriorSet;  // 0x08
+    InteriorSet* _10;           // 0x10
+    InteriorSet* _18;           // 0x18
+    f32 mVolumeScale;           // 0x20
+    void* _28;                  // 0x28
+    void* _30;                  // 0x30
 };
 
 }  // namespace aal

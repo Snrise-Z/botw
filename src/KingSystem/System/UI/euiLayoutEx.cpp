@@ -28,9 +28,9 @@ void LayoutEx::CalculateImpl(nn::ui2d::DrawInfo& draw_info, bool arg) {
 
     nn::ui2d::Pane::CalculateContext context;
     context.Set(draw_info, this);
-    draw_info.mCurrentLayout = this;
+    draw_info.mLayout = this;
     mPane->Calculate(draw_info, context, arg);
-    draw_info.mCurrentLayout = nullptr;
+    draw_info.mLayout = nullptr;
 }
 
 bool LayoutEx::BuildImpl(nn::ui2d::BuildResultInformation* info, nn::gfx::Device* device,

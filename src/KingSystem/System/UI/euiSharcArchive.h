@@ -19,7 +19,7 @@ public:
     SharcArchive();
     ~SharcArchive();
 
-    bool initialize(sead::Heap* heap, void* data, u32 size);
+    void initialize(sead::Heap* heap, void* data, u32 size);
     void finalize();
 
     /// Iterates over the entries of the archive that a SharcArchive loaded.
@@ -36,13 +36,15 @@ public:
         const sead::FixedSafeString<256>& getName() const { return mEntry.name; }
 
     private:
+        friend class SharcArchive;
+
         s32 mIndex = -1;                // 0x88
         sead::DirectoryHandle mHandle;  // 0x90
         sead::DirectoryEntry mEntry;    // 0xc8
     };
     KSYS_CHECK_SIZE_NX150(FileReader, 0x1e8);
 
-    bool startFileReader(FileReader* reader) const;
+    void startFileReader(FileReader* reader) const;
 
     sead::ArchiveRes* mArchiveRes;  // 0x00
 };

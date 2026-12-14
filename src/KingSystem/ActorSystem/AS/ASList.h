@@ -46,6 +46,9 @@ bool collectSequenceEvents(void* slot, const void* list, s32 id, bool only_activ
 /// Callback used by ASList::x to start the animation on the first slot.
 bool startASCallback1(void* entry, const void* arg, s32 id, bool only_active);
 
+/// Callback used by ASList::x to start the animation on the second slot.
+bool startASCallback2(void* entry, const void* arg, s32 id, bool only_active);
+
 /// Callback used by ASList::x to start the animation on the eighth slot.
 bool startASCallback8(void* entry, const void* arg, s32 id, bool only_active);
 

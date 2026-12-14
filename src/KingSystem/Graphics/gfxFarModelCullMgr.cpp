@@ -106,7 +106,7 @@ static s32 calcDistanceState(f32 dist, f32 min_dist, f32 max_dist) {
 }
 
 FarModelCullMgr::FarModelCullMgr()
-    : _98(0), mLoadedAreaGrid(-1), mLoadedAreaKey(-1), mLoadedObbIndex(-1), mRoot(nullptr),
+    : mReserved(0), mLoadedAreaGrid(-1), mLoadedAreaKey(-1), mLoadedObbIndex(-1), mRoot(nullptr),
       mFlags(0), mSortedCount(0), mAreaCount(0), mAreaIndex(-1), mGridCell(0xffffffff),
       mAreaState(-1), mObbIndex(-1), mObbSubIndex(-1), mParsedAreaIndex(-1), mPrevGridCell(-1),
       mPrevAreaState(-1), mPrevObbIndex(-1), mPrevObbSubIndex(-1), mDistance(0.0f),

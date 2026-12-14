@@ -247,9 +247,9 @@ bool ResourceFlowchart::buildFlowchart(evfl::FlowchartContext* context, sead::He
         if (!mMissingFlowcharts.isBufferReady())
             mMissingFlowcharts.allocBufferAssert(NumFallbackRes, util::getDebugHeap());
 
-        res::ResourceMgrTask::instance()->controlField9c0d88(false);
+        res::ResourceMgrTask::instance()->updateSyncLoadCount(false);
         mMissingFlowcharts[i].handle.load(path, nullptr);
-        res::ResourceMgrTask::instance()->controlField9c0d88(true);
+        res::ResourceMgrTask::instance()->updateSyncLoadCount(true);
 
         /// @bug Bug? This causes all flowcharts in mFlowcharts to be added more than once...
         add_flowcharts();

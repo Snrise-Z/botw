@@ -27,8 +27,9 @@ public:
 
     u8 _8[0xc0 - 0x08];  // 0x08
 
-    /// The layout whose panes are currently being calculated, if any.
-    Layout* mCurrentLayout;  // 0xc0
+    /// The layout that is currently being calculated or drawn; set for the duration of
+    /// nn::ui2d::Layout::CalculateImpl() and nn::ui2d::Layout::Draw().
+    Layout* mLayout;  // 0xc0
 
     /// GPU buffers holding the vertex and pixel shader constants of the drawn screens; set up by
     /// the screen's constant buffer.
