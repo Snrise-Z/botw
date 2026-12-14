@@ -22,6 +22,14 @@ public:
     RigidBody* getRigidBody() const;
     ContactPointInfo* getContactPointInfo() const;
 
+    /// Sets the movement speed forwarded to the controller's character states.
+    /// The body (0x7100f5e7f0) has not been decompiled yet; only its signature is known.
+    void setSpeed(f32 speed);
+
+    /// Sets the angular velocity of the controller's rigid bodies.
+    /// The body (0x7100f5fb24) has not been decompiled yet; only its signature is known.
+    void setAngularVelocity(const sead::Vector3f& velocity);
+
     /// Mass of the controller's rigid body.
     float getMass() const;
 

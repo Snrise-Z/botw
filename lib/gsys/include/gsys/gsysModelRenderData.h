@@ -8,18 +8,19 @@ namespace gsys {
 /// The per-unit data that ties a model unit to the render options manager.
 class ModelRenderData {
 public:
-    void* _00;        // 0x00
-    void* _08;        // 0x08
-    void* _10;        // 0x10
-    void* _18;        // 0x18
-    s32 _20;          // 0x20
-    u32 _24;          // 0x24
-    u32 mIndexCount;  // 0x28
-    u32 _2c;          // 0x2c
-    u32* mIndices;    // 0x30
-    u8* _38;          // 0x38
-    u32 _40;          // 0x40
-    u32 _44;          // 0x44
+    void* _00;  // 0x00
+    void* _08;  // 0x08
+    void* _10;  // 0x10
+    void* _18;  // 0x18
+    /// Index of the MassRenderer instance data for this unit; bit 31 marks the index as inactive.
+    s32 mRenderIndex;  // 0x20
+    u32 _24;           // 0x24
+    u32 mIndexCount;   // 0x28
+    u32 _2c;           // 0x2c
+    u32* mIndices;     // 0x30
+    u8* _38;           // 0x38
+    u32 _40;           // 0x40
+    u32 _44;           // 0x44
 };
 KSYS_CHECK_SIZE_NX150(ModelRenderData, 0x48);
 

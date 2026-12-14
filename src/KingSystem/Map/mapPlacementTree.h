@@ -31,7 +31,9 @@ public:
     sead::Buffer<TreeObject> mBuffer{};
     sead::Buffer<u32*> mObjects{};
     void* _20{};
-    Object** _28{};
+    /// Heap array of placement object pointers released by the destructor; resetPlacementObjPtrs
+    /// turns it into a free list threaded through the slots.
+    Object** mPlacementObjPtrs{};
     u32 _30{};
     f32 _34 = F32Limits::max();
     f32 _38 = F32Limits::max();
