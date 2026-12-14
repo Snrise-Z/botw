@@ -7,8 +7,6 @@ namespace eui {
 CheckKeepButton::CheckKeepButton(const CheckKeepButton& other, LayoutEx* layout, sead::Heap* heap)
     : CheckButton(other, layout, heap) {}
 
-CheckKeepButton::~CheckKeepButton() = default;
-
 const char* CheckKeepButton::getClassName() const {
     return "CheckKeepButton";
 }

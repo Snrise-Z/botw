@@ -77,6 +77,8 @@ target_sources(uking PRIVATE
     UI/euiSelectButton.h
     UI/euiSharcArchive.h
     UI/euiTagProcessor.h
+    UI/euiTwoTouchCheckKeepButton.cpp
+    UI/euiTwoTouchCheckKeepButton.h
     UI/euiUIController.h
     UI/euiUniteButton.cpp
     UI/euiWindowEx.h

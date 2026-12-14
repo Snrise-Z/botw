@@ -9,8 +9,9 @@ namespace eui {
 /// A check button whose checked state is kept until Uncheck() is called.
 class CheckKeepButton : public CheckButton {
 public:
+    CheckKeepButton() = default;
     CheckKeepButton(const CheckKeepButton& other, LayoutEx* layout, sead::Heap* heap);
-    ~CheckKeepButton() override;
+    ~CheckKeepButton() override = default;
 
     const char* getClassName() const override;
     NN_RUNTIME_TYPEINFO(CheckButton)
