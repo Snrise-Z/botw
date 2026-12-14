@@ -28,7 +28,13 @@ class Pane : public detail::PaneBase {
 public:
     NN_RUNTIME_TYPEINFO_BASE();
 
-    struct CalculateContext;
+    struct CalculateContext {
+        u8 _0[0x18];            // 0x00
+        f32 mGlobalAlpha;       // 0x18
+        u8 _1c[0x03];           // 0x1c
+        bool mInfluencedAlpha;  // 0x1f
+        u8 _20[0x10];           // 0x20
+    };
 
     typedef util::IntrusiveList<Pane, util::IntrusiveListMemberNodeTraits<
                                           detail::PaneBase, &detail::PaneBase::m_Link, Pane>>
@@ -152,6 +158,7 @@ private:
     void AllocateAndCopyAnimatedExtUserData(const ResExtUserDataList*);
     void CalculateGlobalMatrixSelf(CalculateContext&);
 
+protected:
     Pane* mParent;
     PaneList mChildList;
     util::Float3 mPosition;
