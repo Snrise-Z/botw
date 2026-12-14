@@ -92,6 +92,7 @@ class ActorLinkConstDataAccess;
 class ActorParam;
 class Attention;
 class ActorAttention;
+class ActorContactCollector;
 class AwarenessInstance;
 class AwarenessSourceHolder;
 class ActorWeapons;
@@ -318,7 +319,8 @@ public:
 
     // FIXME: figure out return types, parameters and names
     virtual s32 getMaxLife();
-    virtual void m31();
+    /// Returns the actor this actor is attached to, or null if there is none.
+    virtual Actor* m31();
     virtual void m32();
     virtual void m33();
     virtual void m34();
@@ -335,7 +337,8 @@ public:
     virtual phys::NavMeshCharacter* m45();
     virtual void m46();
     virtual void m47();
-    virtual void m48();
+    /// Returns the actor that last attacked this actor, or null if there is none.
+    virtual Actor* getAttackerActor();
     virtual void m49();
     virtual void m50();
     virtual void m51();
@@ -349,7 +352,7 @@ public:
     virtual void onFadeOutSleep();
     virtual void m60();
     virtual void m61();
-    virtual bool shouldUnload();
+    virtual bool shouldUnload(u32* out_reason);
     virtual void m63();
     virtual void initMaybe();
     virtual void updateLodStuff();
@@ -416,7 +419,7 @@ public:
     virtual void m123();
     virtual void onPlacementObjReset();
     virtual void getAtk();
-    virtual void m126();
+    virtual ActorContactCollector* getContactCollector();
     virtual IDamageManager* getDamageMgr();
     virtual uking::MagneComponent* getMagneComponent();
     virtual void m129();
@@ -438,6 +441,10 @@ public:
     virtual void m145();
     virtual void m146();
     virtual void m147();
+
+    /// Checks whether the actor is far enough away from the player to be unloaded; the unload
+    /// reason is written to @a out_reason.
+    bool shouldUnloadBecauseOfDistance(u32* out_reason);
 
     void onEnterDelete_() override;
 

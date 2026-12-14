@@ -22,6 +22,10 @@ int checkVacancyItem();
 /// Shows or hides the loading/saving icon.
 void showLoadSaveIcon(bool visible);
 
+/// Returns whether the pause menu is currently open, in which case gameplay actors must not be
+/// updated. The original symbol is unnamed; only the behaviour is known.
+bool isPauseMenuOpen();
+
 /// Returns whether a fade demo screen or a fade screen is currently open.
 bool isFadeDemoOrFadeScreenOpened();
 
