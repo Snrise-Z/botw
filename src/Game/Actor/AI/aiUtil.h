@@ -51,6 +51,9 @@ bool createAttackBulletActor(LandingChemicalBall* ai);
 /// Returns the horse that @a actor is riding, or nullptr.
 ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
 
+/// Returns whether @a actor has a current enemy target.
+bool hasEnemyTarget(ksys::act::Actor* actor);
+
 /// Returns the link to the actor's current enemy target, or nullptr if there is none.
 ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
 
