@@ -16,6 +16,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// @return whether the actor is still tracking a source that matches the target actor.
+    bool isTargetKnown() const;
+
     // static_param at offset 0x38
     const float* mTurnStartAngle_s{};
     // dynamic_param at offset 0x40
@@ -23,5 +28,6 @@ protected:
     // dynamic_param at offset 0x48
     ksys::act::BaseProcLink* mTargetActor_d{};
 };
+KSYS_CHECK_SIZE_NX150(GolemNoticeWorry, 0x50);
 
 }  // namespace uking::ai
