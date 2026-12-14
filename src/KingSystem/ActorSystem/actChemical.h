@@ -22,6 +22,9 @@ public:
     u32 mElementType;     // 0x68
     u8 _6c[0xc0 - 0x6c];  // 0x6c
     u8 mElementState;     // 0xc0
+    // Not touched by any other decompiled function yet; reset by the WillBall AI when it enters.
+    u8 _c1[0x14c - 0xc1];       // 0xc1
+    f32 mLightningStrikeTimer;  // 0x14c
 };
 
 }  // namespace ksys::act

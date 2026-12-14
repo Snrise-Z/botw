@@ -67,6 +67,7 @@ add_library(aal OBJECT
   include/aal/MarkerInfo.h
   include/aal/Meter.h
   include/aal/NamedObj.h
+  include/aal/PlayingStateController.h
   include/aal/RequestSoundLimiter.h
   include/aal/RollOffCurveXmlReader.h
   include/aal/RollOffCurveXmlWriter.h
@@ -77,6 +78,7 @@ add_library(aal OBJECT
   include/aal/ShapeParam.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
+  include/aal/SoundController.h
   include/aal/SoundGroup.h
   include/aal/SoundParam.h
   include/aal/SoundSource.h
@@ -120,6 +122,7 @@ add_library(aal OBJECT
   src/aal/FxBase.cpp
   src/aal/Group.cpp
   src/aal/NamedObj.cpp
+  src/aal/PlayingStateController.cpp
   src/aal/RequestSoundLimiter.cpp
   src/aal/RollOffCurveXmlReader.cpp
   src/aal/RollOffCurveXmlWriter.cpp

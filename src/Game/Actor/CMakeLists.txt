@@ -17,6 +17,8 @@ target_sources(uking PRIVATE
   actActorObserver.h
   actActorObserverBase.cpp
   actActorObserverBase.h
+  actActorOption.cpp
+  actActorOption.h
   actActorPool.h
   actActorTimer.cpp
   actActorTimer.h
