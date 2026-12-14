@@ -45,6 +45,10 @@ bool acquireRideActor(ksys::act::Actor* actor, ksys::act::ActorLinkConstDataAcce
 /// The body (0x7100ee5b84) has not been decompiled yet; only its signature is known.
 void getActorGravity(sead::Vector3f* out, ksys::act::Actor* actor);
 
+/// @return the main rigid body of @a actor, or nullptr if @a actor has no physics.
+/// The body (0x71007394dc) has not been decompiled yet; only its signature is known.
+ksys::phys::RigidBody* getPhysicsMainBodyNullSafe(ksys::act::Actor* actor);
+
 /// @return the physics system group handler for @a actor of the given layer type.
 /// The body (0x710072e804) has not been decompiled yet; only its signature is known.
 ksys::phys::SystemGroupHandler*
@@ -72,6 +76,9 @@ bool return1_0();
 
 /// Adds the actor's "Tgt" rigid bodies to the physics world.
 void addTgtRigidBodiesToWorld(ksys::act::Actor* actor);
+
+/// Removes the actor's "Tgt" rigid bodies from the physics world.
+void removeTgtRigidBodiesFromWorld(ksys::act::Actor* actor);
 
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);

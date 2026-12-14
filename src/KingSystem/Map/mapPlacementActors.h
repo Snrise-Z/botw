@@ -256,26 +256,28 @@ public:
 
     virtual ~PlacementActors();
 
-    sead::Heap* mHeap;                                 // 0x08
-    sead::Heap* mDebugHeap;                            // 0x10
-    act::ActorCreator* mActorCreator;                  // 0x18
-    Placement18* mP18;                                 // 0x20
-    sead::ReadWriteLock mLock;                         // 0x28
-    PlacementAreaMgr* mAreaMgr;                        // 0xe0
-    s32 mInnerDataIdx;                                 // 0xe8
-    u8 _ec[4];                                         // 0xec
-    act::PreActorPool* mPreActorPool;                  // 0xf0
-    Object* mX_f8[0x400 / sizeof(Object*)];            // 0xf8
-    sead::Mutex mMutex;                                // 0x4f8
-    sead::SafeArray<ActorData, 6000> mActorData;       // 0x538
-    sead::FixedTreeMap<u32, s16, 6000> mActorDataMap;  // 0x261b38
-    s32 mActorDataMapSize;                             // 0x2a8058
-    u8 _2a805c[4];                                     // 0x2a805c
-    sead::OffsetList<PlacementActor> mActorModels;     // 0x2a8060
-    sead::Mutex mEffectModelMutex;                     // 0x2a8078
-    Object* mDragonFire;                               // 0x2a80b8
-    Object* mDragonIce;                                // 0x2a80c0
-    Object* mDragonElectric;                           // 0x2a80c8
+    sead::Heap* mHeap;                 // 0x08
+    sead::Heap* mDebugHeap;            // 0x10
+    act::ActorCreator* mActorCreator;  // 0x18
+    Placement18* mP18;                 // 0x20
+    sead::ReadWriteLock mLock;         // 0x28
+    PlacementAreaMgr* mAreaMgr;        // 0xe0
+    s32 mInnerDataIdx;                 // 0xe8
+    u8 _ec[4];                         // 0xec
+    act::PreActorPool* mPreActorPool;  // 0xf0
+    /// Placement objects whose actor has been removed (deleted or converted into a pre-actor),
+    /// consumed by the per-frame update to restore their static compound instance.
+    Object* mDeletedActorObjs[0x400 / sizeof(Object*)];  // 0xf8
+    sead::Mutex mMutex;                                  // 0x4f8
+    sead::SafeArray<ActorData, 6000> mActorData;         // 0x538
+    sead::FixedTreeMap<u32, s16, 6000> mActorDataMap;    // 0x261b38
+    s32 mActorDataMapSize;                               // 0x2a8058
+    u8 _2a805c[4];                                       // 0x2a805c
+    sead::OffsetList<PlacementActor> mActorModels;       // 0x2a8060
+    sead::Mutex mEffectModelMutex;                       // 0x2a8078
+    Object* mDragonFire;                                 // 0x2a80b8
+    Object* mDragonIce;                                  // 0x2a80c0
+    Object* mDragonElectric;                             // 0x2a80c8
 };
 KSYS_CHECK_SIZE_NX150(PlacementActors, 0x2A80D0);
 
