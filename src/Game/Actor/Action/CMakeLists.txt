@@ -2023,6 +2023,7 @@ target_sources(uking PRIVATE
   actionMessageSenderSetActorFlag13Maybe.h
   actionMessageSenderTargetNotice.h
   actionMessageSenderTeachPlayerInArea.h
+  actionMessageSenderWolfLinkWarp.h
   actionMimic.cpp
   actionMimic.h
   actionMimicFreeze.cpp
