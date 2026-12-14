@@ -7,6 +7,10 @@
 #include <thread/seadEvent.h>
 #include <thread/seadThread.h>
 
+#include "nn/atk/SoundSystem.h"
+#include "nn/atk/detail/HardwareManager.h"
+#include "nn/atk/detail/Util.h"
+
 #include "aal/AudioFrameProcessMgr.h"
 #include "aal/Settings.h"
 #include "aal/System.h"
@@ -14,6 +18,15 @@
 #include "aal/WorkerThread.h"
 
 namespace aal {
+
+namespace {
+
+// Mono frames kept in the sample window that the per-channel analysis runs over.
+constexpr s32 cNumSampleFrames = 0x39a80;
+// Entries kept in the per-cell measurement history.
+constexpr s32 cNumHistoryEntries = 30;
+
+}  // namespace
 
 // Reference the enum's text table here to keep its text_ function emitted in this translation unit.
 const char* getVUMeterModeEnumText(s32 idx) {
@@ -138,6 +151,62 @@ void FinalOutputMeasure::initialize(const InitializeArg& arg, sead::Heap* heap) 
     initialize(arg, heap, nullptr, nullptr);
 }
 
+void FinalOutputMeasure::initialize(const InitializeArg& arg, sead::Heap* heap,
+                                    WorkerThread* worker_thread,
+                                    AudioFrameProcessMgr* process_mgr) {
+    if (mInitialized)
+        return;
+
+    // mInterval is given in seconds; the measurement window is made of 100 ms cells.
+    mNumCells = sead::Mathi::max(static_cast<s32>(arg.mInterval * 1000.0f) / 100, 1);
+    mArg = arg;
+
+    s16* sample_buffer = new (heap, 0x40, std::nothrow) s16[cNumSampleFrames];
+    if (sample_buffer != nullptr) {
+        mNumSampleFrames = cNumSampleFrames;
+        mSampleBuffer = sample_buffer;
+    }
+
+    f32* history = new (heap, 0x8, std::nothrow) f32[cNumHistoryEntries];
+    if (history != nullptr) {
+        mNumHistory = cNumHistoryEntries;
+        mHistory = history;
+    }
+
+    if (mNumCells >= 1) {
+        const s32 num_cells = mNumCells;
+        BandData* band_data = new (heap, 0x8, std::nothrow) BandData[num_cells];
+        if (band_data != nullptr) {
+            mNumBands = num_cells;
+            mBandData = band_data;
+        }
+    }
+
+    if (worker_thread == nullptr)
+        worker_thread = System::instance()->getWorkerThread();
+    mWorkerThread = worker_thread;
+
+    if (process_mgr == nullptr)
+        process_mgr = System::instance()->getAudioFrameProcessMgr();
+    mProcessMgr = process_mgr;
+
+    mEvent = new (heap, 0x8) sead::Event();
+    mEvent->initialize(true);
+    mEvent->setSignal();
+
+    mSinkBufferSize = nn::atk::SoundSystem::GetRendererSampleCount() *
+                      nn::atk::SoundSystem::GetRendererChannelCountMax();
+    mSinkBuffer = new (heap, 0x8) s16[mSinkBufferSize];
+
+    mChannelMaskA |= 0x7;
+    mChannelMaskB |= 0x3f;
+    mChannelMaskC |= 0x3f;
+
+    reset();
+    mInitialized = true;
+    updateActivation();
+}
+
 // NON_MATCHING: the compiler coalesces adjacent zero and -100 stores into wider stores in a
 // different grouping than the original and allocates registers differently. The code is otherwise
 // identical.
@@ -214,6 +283,43 @@ void FinalOutputMeasure::calc() {
 void FinalOutputMeasure::activate() {
     mEnabled = true;
     updateActivation();
+}
+
+void FinalOutputMeasure::updateActivation() {
+    const bool hardware_supports_48khz =
+        nn::atk::detail::Util::Singleton<nn::atk::detail::driver::HardwareManager>::GetInstance()
+                ->getSampleRate() == 48000 &&
+        mIs48kHz != 0;
+
+    if (hardware_supports_48khz || mAlwaysEnabled) {
+        if (!mRegistered && nn::atk::SoundSystem::GetCircularBufferSinkBufferSize() != 0) {
+            if (mProcessMgr == nullptr) {
+                mProcessMgr = System::instance()->getAudioFrameProcessMgr();
+                if (mProcessMgr == nullptr) {
+                    mPendingActivate = true;
+                    return;
+                }
+            }
+            reset();
+            mRegistered = mProcessMgr->addProcess(this);
+        }
+    } else if (mEnabled) {
+        if (!mRegistered && nn::atk::SoundSystem::GetCircularBufferSinkBufferSize() != 0) {
+            if (mProcessMgr == nullptr) {
+                mProcessMgr = System::instance()->getAudioFrameProcessMgr();
+                if (mProcessMgr == nullptr) {
+                    mPendingActivate = true;
+                    return;
+                }
+            }
+            reset();
+            mRegistered = mProcessMgr->addProcess(this);
+        }
+    } else if (mRegistered) {
+        if (mProcessMgr)
+            mProcessMgr->removeProcess(this);
+        mRegistered = false;
+    }
 }
 
 inline s32 FinalOutputMeasure::getChannelIndex_(SpeakerChannel channel) {
