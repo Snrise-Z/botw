@@ -13,7 +13,6 @@ class InstParamPack;
 
 namespace ksys::evt {
 class ActorBinding;
-struct ActorCreateArg;
 class ActorManager;
 class OrderParam;
 }  // namespace ksys::evt
