@@ -6,7 +6,7 @@
 
 #include <gsys/gsysModelDynamicEnvInfo.h>
 #include <gsys/gsysModelViewInfo.h>
-#include "KingSystem/Graphics/aglOcclusionQuery.h"
+#include "KingSystem/Graphics/aglOcclusionQuerySphere3f.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace agl {

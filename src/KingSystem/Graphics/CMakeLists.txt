@@ -8,6 +8,8 @@ target_sources(uking PRIVATE
   aglLayer.h
   aglLightPrePass.h
   aglOcclusionQuery.h
+  aglOcclusionQueryBoundBox3f.h
+  aglOcclusionQuerySphere3f.h
   aglRenderer.h
   aglTextureSampler.h
   aglUniformBlock.h

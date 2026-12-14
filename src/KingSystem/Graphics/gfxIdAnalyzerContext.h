@@ -4,7 +4,7 @@
 #include <driver/aglNVNtexture.h>
 #include <math/seadVector.h>
 #include "KingSystem/Graphics/aglGPUMemAddrBase.h"
-#include "KingSystem/Graphics/aglOcclusionQuery.h"
+#include "KingSystem/Graphics/aglOcclusionQueryBoundBox3f.h"
 #include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Graphics/aglUniformBlock.h"
 #include "KingSystem/Utils/Types.h"
