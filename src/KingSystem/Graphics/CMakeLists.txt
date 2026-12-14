@@ -6,6 +6,7 @@ target_sources(uking PRIVATE
   aglIndexStream.h
   aglIndexStreamBlock.h
   aglLayer.h
+  aglLightMapMgr.h
   aglLightPrePass.h
   aglOcclusionQuery.h
   aglRenderer.h

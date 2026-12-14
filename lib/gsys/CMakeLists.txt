@@ -40,7 +40,13 @@ add_library(gsys OBJECT
   include/gsys/gsysIModelRigObj.h
   include/gsys/gsysModelRig.h
   include/gsys/gsysModelScene.h
+  include/gsys/gsysModelSceneBuffer.h
+  include/gsys/gsysModelSceneComponent.h
   include/gsys/gsysModelSceneConfig.h
+  include/gsys/gsysModelSceneEnv.h
+  include/gsys/gsysModelSceneFx.h
+  include/gsys/gsysModelSceneGI.h
+  include/gsys/gsysModelScenePfx.h
   include/gsys/gsysModelShaderProgram.h
   include/gsys/gsysIModelProcedural.h
   include/gsys/gsysIModelScenePassCallback.h
@@ -96,7 +102,12 @@ add_library(gsys OBJECT
   src/gsys/gsysModelRenderUnitProcedural.cpp
   src/gsys/gsysModelResource.cpp
   src/gsys/gsysModelScene.cpp
+  src/gsys/gsysModelSceneBuffer.cpp
+  src/gsys/gsysModelSceneComponent.cpp
+  src/gsys/gsysModelSceneEnv.cpp
+  src/gsys/gsysModelSceneFx.cpp
   src/gsys/gsysModelSceneConfig.cpp
+  src/gsys/gsysModelSceneGI.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysParticleConfig.cpp
   src/gsys/gsysPointLight.cpp
