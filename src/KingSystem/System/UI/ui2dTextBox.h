@@ -11,6 +11,7 @@
 #include <nn/ui2d/ui2d_Types.h>
 #include <nn/util.h>
 #include "KingSystem/System/UI/nnFontWordWrapCallback.h"
+#include "KingSystem/System/UI/ui2dRect.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace nn::font {
@@ -32,14 +33,6 @@ class Layout;
 class ResTextBox;
 class TextBox;
 struct BuildArgSet;
-
-/// A rectangle measured in pane coordinates.
-struct Rect {
-    f32 left;    // 0x00
-    f32 top;     // 0x04
-    f32 right;   // 0x08
-    f32 bottom;  // 0x0c
-};
 
 /// A pane that draws a string of text.
 class TextBox : public Pane {

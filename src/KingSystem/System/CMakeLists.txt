@@ -97,6 +97,7 @@ target_sources(uking PRIVATE
     UI/euiSharcArchive.h
     UI/euiSoundLink2User.cpp
     UI/euiSoundLink2User.h
+    UI/euiSoundUser.h
     UI/euiTagProcessor.h
     UI/euiTapButton.cpp
     UI/euiTapButton.h
@@ -124,6 +125,7 @@ target_sources(uking PRIVATE
     UI/ui2dDynamicCastMaybe.cpp
     UI/ui2dDynamicCastMaybe.h
     UI/ui2dResourceTextureInfo.h
+    UI/ui2dRect.h
     UI/uiControl.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
