@@ -27,6 +27,8 @@ target_sources(uking PRIVATE
     UI/euiDrawInfoEx.h
     UI/euiFontMgr.cpp
     UI/euiFontMgr.h
+    UI/euiGrammar.cpp
+    UI/euiGrammar.h
     UI/euiLayoutEx.h
     UI/euiMessageMgr.cpp
     UI/euiMessageMgr.h
@@ -35,6 +37,7 @@ target_sources(uking PRIVATE
     UI/euiMultiArcResourceAccessor.h
     UI/euiNwAllocator.h
     UI/euiPartsEx.h
+    UI/euiScalableFontMgr.cpp
     UI/euiScalableFontMgr.h
     UI/euiScreenMgr.cpp
     UI/euiSharcArchive.h
