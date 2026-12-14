@@ -5,11 +5,13 @@ target_sources(uking PRIVATE
     actActorAtk.h
     actAttackInfo.h
     actAtkSensor.h
+    actAtkSensor.cpp
     actHitHistory16.h
     actHitHistory16Entry.h
     actTgtHitFilter.h
     actTgtHitFilterCallback.h
     actTgtSensor.h
+    actAttentionBinder.cpp
     actAttentionBinder.h
     actBodyHit.h
     actHitInfoBaseMaybe.h
