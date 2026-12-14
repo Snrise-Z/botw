@@ -3,12 +3,7 @@
 #include <devenv/seadEnvUtil.h>
 #include <new>
 
-#include <nn/ui2d/ui2d_LayoutResourceAccessorView.h>
-
-#include "KingSystem/System/UI/ArcResourceMgrEui.h"
-#include "KingSystem/System/UI/euiMultiArcResourceAccessor.h"
 #include "KingSystem/System/UI/euiScreen.h"
-#include "KingSystem/System/UI/ui2dDynamicCastMaybe.h"
 
 namespace eui {
 
@@ -60,27 +55,6 @@ LayoutEx* LayoutEx::doCreatePartsLayout_(const char* name,
     if (layout != nullptr)
         new (layout) LayoutEx(screen);
     return layout;
-}
-
-// NON_MATCHING: the compiler materialises the defaulted second argument of
-// ArcResourceMgr::findArcResource before the virtual call; the calls and the logic are identical.
-bool LayoutEx::attachPartsLayoutArchive_(const sead::SafeStringBase<char>& name) {
-    auto* view = reinterpret_cast<nn::ui2d::LayoutResourceAccessorView*>(this);
-    MultiArcResourceAccessor* accessor =
-        nn::ui2d::DynamicCastMaybe<MultiArcResourceAccessor*, nn::ui2d::ResourceAccessor>(
-            view->mResourceAccessor);
-    if (accessor == nullptr)
-        return true;
-
-    const ArcResourceMgr::ArcResource* res = accessor->mArcResourceMgr->findArcResource(name);
-    if (res == nullptr)
-        return false;
-
-    if (accessor->isArchiveAttached(res->mData))
-        return true;
-
-    accessor->attachArchive(res->mData, static_cast<nn::gfx::ResTextureFile*>(res->mFile));
-    return true;
 }
 
 // NON_MATCHING: purely codegen differences; the logic is identical. The compiler spills the region
