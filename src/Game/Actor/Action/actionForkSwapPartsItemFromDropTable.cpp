@@ -56,7 +56,7 @@ void ForkSwapPartsItemFromDropTable::enter_(ksys::act::ai::InlineParamPack* para
             continue;
 
         ksys::act::BaseProcLink& link =
-            ksys::act::getActorPartsActor(&enemy->getPartsActorList(), mPartsKey_s[i]);
+            ksys::act::getActorPartsActor(enemy->getPartsActorList(), mPartsKey_s[i]);
         const s32 index = uking::act::getPartsActorDropTableIndex(enemy, link);
         if (index < 0)
             continue;
@@ -112,14 +112,13 @@ void ForkSwapPartsItemFromDropTable::calc_() {
                     proc->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
 
                     ksys::act::BaseProcLink& link =
-                        ksys::act::getActorPartsActor(&enemy->getPartsActorList(), mPartsKey_s[i]);
+                        ksys::act::getActorPartsActor(enemy->getPartsActorList(), mPartsKey_s[i]);
                     ksys::act::ActorLinkConstDataAccess accessor;
                     ksys::act::acquireActor(&link, &accessor);
                     accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
 
-                    ksys::act::resetActorPartsActor(&enemy->getPartsActorList(), mPartsKey_s[i]);
-                    ksys::act::setActorPartsActor(&enemy->getPartsActorList(), mPartsKey_s[i],
-                                                  proc);
+                    ksys::act::resetActorPartsActor(enemy->getPartsActorList(), mPartsKey_s[i]);
+                    ksys::act::setActorPartsActor(enemy->getPartsActorList(), mPartsKey_s[i], proc);
                 }
             }
             continue;

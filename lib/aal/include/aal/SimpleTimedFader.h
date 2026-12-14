@@ -18,6 +18,7 @@ public:
     static f32 toCurvedValue(FadeCurveType curve_type, f32 value);
 
     f32 getValue() const { return mValue; }
+    f32 getTargetValue() const { return mTargetValue; }
 
 private:
     f32 mValue;        // 0x08

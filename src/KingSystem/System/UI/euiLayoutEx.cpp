@@ -1,6 +1,7 @@
 #include "KingSystem/System/UI/euiLayoutEx.h"
 
 #include <devenv/seadEnvUtil.h>
+#include <new>
 
 #include "KingSystem/System/UI/euiScreen.h"
 
@@ -19,6 +20,42 @@ LayoutEx::LayoutEx(Screen* screen)
       mAnimatorTvDrc(nullptr), mScreen(screen), mParentLayout(nullptr), mFlags(0), mAnimState(2) {}
 
 LayoutEx::~LayoutEx() {}
+
+// NON_MATCHING: the library model of nn::ui2d::Pane::CalculateContext is eight bytes shorter than
+// the original's (a trailing byte at 0x28 is not modelled), so the value-initialised context sits
+// eight bytes further into the frame and fewer bytes are zeroed; the calls and the logic match.
+void LayoutEx::CalculateImpl(nn::ui2d::DrawInfo& draw_info, bool arg) {
+    if (GetPane() == nullptr)
+        return;
+
+    nn::ui2d::Pane::CalculateContext context = {};
+    context.Set(draw_info, this);
+
+    draw_info.mLayout = this;
+    GetPane()->Calculate(draw_info, context, arg);
+    draw_info.mLayout = nullptr;
+}
+
+bool LayoutEx::BuildImpl(nn::ui2d::BuildResultInformation* info, nn::gfx::Device* device,
+                         const void* res, nn::ui2d::ResourceAccessor* accessor,
+                         const nn::ui2d::BuildArgSet& args,
+                         const nn::ui2d::Layout::PartsBuildDataSet* data_set) {
+    const bool built = nn::ui2d::Layout::BuildImpl(info, device, res, accessor, args, data_set);
+    if (built)
+        doInitializeDefalutAnimator_();
+    return built;
+}
+
+LayoutEx* LayoutEx::doCreatePartsLayout_(const char* name,
+                                         const nn::ui2d::Layout::PartsBuildDataSet& data_set,
+                                         const nn::ui2d::BuildArgSet& args) {
+    Screen* screen = mScreen;
+    LayoutEx* layout =
+        static_cast<LayoutEx*>(nn::ui2d::Layout::AllocateMemory(sizeof(LayoutEx), 4));
+    if (layout != nullptr)
+        new (layout) LayoutEx(screen);
+    return layout;
+}
 
 // NON_MATCHING: purely codegen differences; the logic is identical. The compiler spills the region
 // value to the stack in a different branch and allocates a few registers differently.
