@@ -1,6 +1,7 @@
 project(aal CXX ASM)
 
 add_library(aal OBJECT
+  include/aal/ActiveSoundLimiter.h
   include/aal/Arbiter.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h
@@ -56,6 +57,7 @@ add_library(aal OBJECT
   include/aal/InteriorWide.h
   include/aal/ISpatialCalculatorFactory.h
   include/aal/ISpeakerBalanceSupplier.h
+  include/aal/LimiterUtil.h
   include/aal/Listener.h
   include/aal/ListenerMgr.h
   include/aal/ListenerPoser.h
@@ -76,12 +78,14 @@ add_library(aal OBJECT
   include/aal/SoundSourceUnifierSource.h
   include/aal/SoundSourceUnifierTarget.h
   include/aal/SpatialCalculatorPool.h
+  include/aal/SpatialSetting.h
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
   include/aal/SpatialCalculator.h
   include/aal/SpatialCalcResult.h
   include/aal/SpatialPlayingParam.h
   include/aal/SpatialPlayingParamPool.h
+  include/aal/StartResult.h
   include/aal/StreamingViewer.h
   include/aal/System.h
   include/aal/SystemAccessor.h
@@ -97,6 +101,7 @@ add_library(aal OBJECT
   src/aal/BiquadFilterPreset.cpp
   src/aal/DevAssetServer.cpp
   src/aal/DeviceType.cpp
+  src/aal/Emitter.cpp
   src/aal/FinalFxCtrl.cpp
   src/aal/FinalFxMgr.cpp
   src/aal/FinalOutputMeasure.cpp
