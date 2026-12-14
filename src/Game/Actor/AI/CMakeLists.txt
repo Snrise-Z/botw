@@ -2334,6 +2334,7 @@ target_sources(uking PRIVATE
   aiUnderWaterDepthSelect.h
   aiUrbosasFuryDamageSelector.cpp
   aiUrbosasFuryDamageSelector.h
+  aiUtil.cpp
   aiUtil.h
   aiVacuumedBombDamageSelect.cpp
   aiVacuumedBombDamageSelect.h

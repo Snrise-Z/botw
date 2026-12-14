@@ -2,7 +2,7 @@
 
 #include <math/seadMathCalcCommon.h>
 
-#include "Game/Actor/Damage/actDamageManagerBase.h"
+#include "Game/Actor/Damage/actDamageMgr.h"
 #include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::action {
@@ -49,9 +49,10 @@ void WizzrobeChanceTime::calc_() {
     if (isFinished() || isFailed())
         return;
 
-    auto* mgr2 = static_cast<act::DamageManagerBase*>(nullptr);
-    auto* mgr = act::getDamageMgrDerived(mActor);
-    if (mgr && mgr->isCounterState() && (mgr2 = act::getDamageMgrDerived(mActor)) &&
+    auto* mgr2 = static_cast<act::DamageMgr*>(nullptr);
+    auto* mgr = static_cast<act::DamageMgr*>(act::getDamageMgrDerived(mActor));
+    if (mgr && mgr->isCounterState() &&
+        (mgr2 = static_cast<act::DamageMgr*>(act::getDamageMgrDerived(mActor))) &&
         mgr2->isCounterState()) {
         if (static_cast<u32>(mgr2->getField50()) <= 2)
             mTimer.reset(*mDamageCounter_s);
