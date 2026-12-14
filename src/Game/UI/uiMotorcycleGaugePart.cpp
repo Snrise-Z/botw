@@ -130,9 +130,10 @@ void MotorcycleGaugePart::update() {
     }
 }
 
-// NON_MATCHING: instruction scheduling only: the displayed value is not reloaded after the
-// animation stop because it is already available, and one animator frame value is hoisted out of
-// the branch. The computed values are identical.
+// NON_MATCHING: instruction scheduling only: the store of the updated displayed value and the
+// flag update are ordered differently from the original (the value is reloaded after the animation
+// stop here as well), and one animator frame value is hoisted out of the branch. The computed
+// values are identical.
 void MotorcycleGaugePart::updateEnergy() {
     mFlags &= 0xf8;
 

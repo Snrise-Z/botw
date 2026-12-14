@@ -17,7 +17,6 @@ namespace uking::ui {
 /// The Master Cycle Zero energy gauge shown while the motorcycle is active.
 class MotorcycleGaugePart {
 public:
-    MotorcycleGaugePart();
     virtual ~MotorcycleGaugePart();
 
     void init(eui::LayoutEx* layout);
@@ -62,11 +61,11 @@ private:
 
     KSYS_VISIBILITY_HIDDEN static Names sNames;
 
-    eui::LayoutEx* mLayout = nullptr;               // 0x08
-    sead::SafeArray<eui::Animator*, 9> mAnimators;  // 0x10
-    f32 mDisplayedValue = 0;                        // 0x58
-    u8 mFlags = 0;                                  // 0x5c
-    sead::FixedSafeString<64> mName;                // 0x60
+    eui::LayoutEx* mLayout = nullptr;                 // 0x08
+    sead::SafeArray<eui::Animator*, 9> mAnimators{};  // 0x10
+    f32 mDisplayedValue = 0;                          // 0x58
+    u8 mFlags = 0;                                    // 0x5c
+    sead::FixedSafeString<64> mName;                  // 0x60
 };
 KSYS_CHECK_SIZE_NX150(MotorcycleGaugePart, 0xb8);
 
