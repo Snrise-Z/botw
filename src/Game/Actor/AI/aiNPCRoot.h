@@ -15,6 +15,9 @@ public:
     void calc_() override;
     void leave_() override;
     void loadParams_() override;
+    bool handleMessage_(const ksys::Message& message) override;
+    void onPreDelete() override;
+    bool hasPreDeleteCb() override;
 
 protected:
     // static_param at offset 0x38
@@ -25,6 +28,10 @@ protected:
     sead::SafeString mStaggerUpperASName_s{};
     // static_param at offset 0x58
     sead::SafeString mStaggerUpperRunASName_s{};
+    // The remaining NPCRoot members are not decompiled yet. This region only keeps the layout of
+    // derived classes correct.
+    u8 _68[0x1d0];
 };
+KSYS_CHECK_SIZE_NX150(NPCRoot, 0x238);
 
 }  // namespace uking::ai
