@@ -32,16 +32,18 @@ public:
     virtual ~VisitMarkRenderer();
 
 private:
-    sead::Heap* mHeap;                          // 0x28
-    sead::GraphicsContext mGraphicsContext;     // 0x30
-    sead::Viewport mViewport;                   // 0xa8
-    sead::OrthoProjection mProjection;          // 0xd0
-    s32 mMaxCount;                              // 0x180
-    s32 mElementCount;                          // 0x184
-    f32 mLineWidth;                             // 0x188
-    u8 _18c[4];                                 // 0x18c
-    u64 _190;                                   // 0x190
-    u8 _198[0x10];                              // 0x198
+    sead::Heap* mHeap;                       // 0x28
+    sead::GraphicsContext mGraphicsContext;  // 0x30
+    sead::Viewport mViewport;                // 0xa8
+    sead::OrthoProjection mProjection;       // 0xd0
+    s32 mMaxCount;                           // 0x180
+    s32 mElementCount;                       // 0x184
+    f32 mLineWidth;                          // 0x188
+    u32 _18c;                                // 0x18c (padding for the 64-bit field below)
+    u64 _190;                                // 0x190
+    // Shader parameters uploaded to the "uParamater" uniform; the draw pass stores the element
+    // count in the first component.
+    s32 mMarkParam[4];                          // 0x198
     agl::ShaderProgram* mShaderProgram;         // 0x1a8
     agl::ShaderProgramArchive* mShaderArchive;  // 0x1b0
     agl::VertexAttribute* mVertexAttribute;     // 0x1b8

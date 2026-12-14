@@ -16,7 +16,7 @@ class DrawInfo;
 
 namespace eui {
 
-/// GPU buffer that holds the shader parameters shared by the UI screens.
+/// Memory pool that owns the GPU buffers holding the shader parameters shared by the UI screens.
 class ConstantBuffer : public nn::gfx::detail::MemoryPoolImpl<nn::gfx::ApiVariationNvn8> {
 public:
     /// Configuration used to allocate the buffer.
@@ -37,8 +37,8 @@ public:
     void setToDrawInfo(nn::ui2d::DrawInfo* draw_info);
 
 private:
-    nn::font::GpuBuffer mGpuBuffer0;  // 0x120
-    nn::font::GpuBuffer mGpuBuffer1;  // 0x160
+    nn::font::GpuBuffer mGpuBuffer0;  // 0x120, bound as the vertex shader constant buffer
+    nn::font::GpuBuffer mGpuBuffer1;  // 0x160, bound as the pixel shader constant buffer
     void* mMemory;                    // 0x1a0
 
 public:
@@ -46,8 +46,9 @@ public:
     s8 mBufferIndex;  // 0x1a8
 
 private:
-    bool mGpuBuffer0Valid;   // 0x1a9
-    bool mGpuBuffer1Valid;   // 0x1aa
+    bool mGpuBuffer0Valid;  // 0x1a9
+    bool mGpuBuffer1Valid;  // 0x1aa
+    // Tail alignment padding; no code accesses this region.
     u8 _1ab[0x1b0 - 0x1ab];  // 0x1ab
 };
 KSYS_CHECK_SIZE_NX150(ConstantBuffer, 0x1b0);

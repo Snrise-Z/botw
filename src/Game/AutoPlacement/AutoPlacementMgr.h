@@ -3,6 +3,7 @@
 #include <container/seadPtrArray.h>
 #include <container/seadSafeArray.h>
 #include <heap/seadDisposer.h>
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <new>
 #include <prim/seadDelegate.h>
@@ -79,6 +80,11 @@ public:
     void preCalc();
     void stopThread();
 
+    void calc();
+    void updatePendingActorHandles();
+    bool hasNearbyPlacedActorWithName(const sead::SafeString& name, const sead::Vector3f& pos);
+    bool prepareSpawn(AutoPlacement* placement);
+
     void cmd1();
     void cmd2_a();
     void cmd2_b();
@@ -97,12 +103,19 @@ private:
 
         AutoPlacement& placement() { return *reinterpret_cast<AutoPlacement*>(mPlacementStorage); }
 
-        /* 0x00 */ u64 mFlag{};
+        /// The actor that created this nearby placement, or null if the slot is free.
+        /* 0x00 */ ksys::act::Actor* mActor{};
         /* 0x08 */ sead::SafeString mName;
-        /* 0x18 */ u8 _18[0x40];
+        /* 0x18 */ sead::Matrix34f mMtx;
+        /* 0x48 */ sead::Vector3f mScale{};
+        /* 0x54 */ s32 mIsBox{};
         /* 0x58 */ alignas(8) u8 mPlacementStorage[0x8b08];
-        /* 0x8b60 */ u16 _8b60{};
-        /* 0x8b62 */ u16 mIndex{};
+        /// Number of actors to spawn through the nearby placement flow.
+        /* 0x8b60 */ s16 mSpawnCount{};
+        /// Set while the nearby placement is in use.
+        /* 0x8b62 */ u8 mbActive{};
+        /// Set once the nearby placement's spawn info has been built.
+        /* 0x8b63 */ u8 mbSpawnInfoSet{};
         /* 0x8b64 */ u8 _8b64[4];
     };
     KSYS_CHECK_SIZE_NX150(NearbyPlacement, 0x8b68);
@@ -113,11 +126,11 @@ private:
     /* 0x00030 */ sead::Delegate2<AutoPlacementMgr, sead::Thread*, s64> mThreadDelegate{
         this, &AutoPlacementMgr::threadFn};
     /* 0x00050 */ sead::Atomic<u32> mState{};
-    /* 0x00054 */ u8 mJobsQueued{};
+    /* 0x00054 */ u32 mJobsQueued{};
     /* 0x00058 */ HeldActor mHeldActors[300];
     /* 0x041f8 */ AutoPlacement mAutoPlacements[10];
     /* 0x05b048 */ u32 mNumValues = 7;
-    /* 0x05b050 */ u16* mValues{};
+    /* 0x05b050 */ s16* mValues{};
     /* 0x05b058 */ sead::SafeArray<ksys::act::BaseProcHandle, 8> mHandles;
     /* 0x05b0d8 */ sead::CriticalSection mCS;
     /* 0x05b118 */ NearbyPlacement mNearbyPlacements[32];
@@ -125,24 +138,21 @@ private:
     /* 0x171e24 */ sead::Vector3f mPrevCell;
     /* 0x171e30 */ AutoPlacement* mCurrentPlacement{};
     /* 0x171e38 */ HeldActor* mHeldActor{};
-    /* 0x171e40 */ u16 mHeldActorGroupIdx{};
+    /* 0x171e40 */ s16 mHeldActorGroupIdx{};
     /* 0x171e42 */ u8 mPlacementCellX = 0xFF;
     /* 0x171e43 */ u8 mPlacementCellY = 0xFF;
-    /* 0x171e44 */ u8 _1e44 = 1;
+    /// Counts down while spawning is throttled; refreshed when the frame rate is low.
+    /* 0x171e44 */ u8 mSpawnCooldown = 1;
     /* 0x171e45 */ u8 mbNeedsSpawnInfoRebuild = 0;
-    /* 0x171e46 */ u8 _1e46 = 0;
-    /* 0x171e47 */ u8 _1e47 = 0;
+    /// Set when the nearby placement slots need to be rebuilt.
+    /* 0x171e46 */ u8 mbNeedsNearbyPlacementRebuild = 0;
+    /// Set while pending actor creation handles are being updated.
+    /* 0x171e47 */ u8 mbUpdatingPendingActorHandles = 0;
     /* 0x171e48 */ sead::Atomic<s32> mRefCount{};
-    /* 0x171e4c */ u32 _1e4c = 0;
-    /* 0x171e50 */ u32 _1e50 = 0;
-    /* 0x171e54 */ u32 _1e54 = 0;
-    /* 0x171e58 */ u32 _1e58 = 0;
-    /* 0x171e5c */ u32 _1e5c = 0;
-    /* 0x171e60 */ u32 _1e60 = 0;
-    /* 0x171e64 */ u32 _1e64 = 0;
-    /* 0x171e68 */ u32 _1e68 = 0;
-    /* 0x171e6c */ u16 _1e6c = 0;
-    /* 0x171e6e */ u8 _1e6e = 0;
+    /// Reference counts that hold off the per-type spawn suppression timer.
+    /* 0x171e4c */ sead::Atomic<u32> mStopCount[7]{};
+    /// Frames for which the corresponding auto placement type stays suppressed.
+    /* 0x171e68 */ s8 mStopTimer[7]{};
     /* 0x171e70 */ sead::PtrArrayImpl mPtrArrays[8];
     /* 0x171ef0 */ AutoPlacementInfo mNonAutoPlacementInfo{"NonAutoPlacement", 7,
                                                            sNonAutoPlacementAreaNames};

@@ -64,6 +64,9 @@ KSYS_CHECK_SIZE_NX150(SensorAttackInfo, 0x100);
 /// (defined in another translation unit)
 void calcAttackHitSpinDir(SensorAttackInfo* info, ksys::phys::RigidBody* body);
 
+/// Returns whether @a actor has any sensor attack information recorded.
+bool hasSensorAttackInfo(ksys::act::Actor* actor);
+
 /// Returns @a actor's sensor attack info for the given @a index, or null if unavailable.
 SensorAttackInfo* getSensorAttackInfo(ksys::act::Actor* actor, s32 index);
 

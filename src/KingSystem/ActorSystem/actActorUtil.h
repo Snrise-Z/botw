@@ -25,6 +25,7 @@ namespace ksys::act {
 class Actor;
 class ActorLinkConstDataAccess;
 class ActorParts;
+class BaseProcAccessor;
 class BaseProcLink;
 
 enum class ArrowType {
@@ -215,6 +216,16 @@ bool getRandomAreaItem(sead::SafeString* item, const eco::AreaItemType& type,
 
 /// Returns whether the actor's placement object has a "ForSale" link.
 bool itemIsForSale(Actor* actor);
+
+/// Counts the placed item actors that belong to @a actor's placement group.
+/// The body (0x7100ee3368) has not been decompiled yet; only its signature is known.
+s32 getPlacedItemStockNum(Actor* actor, ActorLinkConstDataAccess* accessor, s32* out, bool x);
+
+/// Refreshes the grouping display flags of the actors that are placed together with @a actor.
+/// The body (0x7100ee2850) has not been decompiled yet; only its signature is known.
+bool updateGroupingDisplayItem(Actor* actor, ActorLinkConstDataAccess* accessor, bool x,
+                               BaseProcAccessor* out, void* mask);
+
 bool isInSatoriMountainArea(const sead::Vector3f& pos);
 
 /// Computes the world matrix of a placement object, including its field body group transform.

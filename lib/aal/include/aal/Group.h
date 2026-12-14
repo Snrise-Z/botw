@@ -75,6 +75,8 @@ public:
     void setDuckingVolumeFloor(f32 floor);
 
 private:
+    friend class GroupDucker;
+
     void pushDescendantGroupArrayChild_(sead::PtrArray<Group>* array);
     void calcInit_();
     void calcParam_();

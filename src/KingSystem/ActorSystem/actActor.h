@@ -181,6 +181,8 @@ public:
         IsInSandstorm = 0x8000000,
         /// Set on actors that are attached to a parent actor through the connected calc parent.
         HasConnectedCalcParent = 0x40000000,
+        /// Set on actors that are managed by the gear (cog wheel) system.
+        IsGearMgrTarget = 0x40,
     };
 
     enum class DeleteType {
@@ -423,7 +425,7 @@ public:
     virtual void m129();
     virtual uking::act::FootRotationRideInfo* getRideInfo();
     virtual uking::act::Rideable* getRideable();
-    virtual void m132();
+    virtual uking::act::Rideable* getRideableUnchecked();
     virtual uking::act::Rideable::ProcLink* getRiderLink();
     virtual uking::act::DropData* getDropData();
     virtual void m135();
@@ -460,6 +462,7 @@ public:
 
     void emitBasicSigOn();
     void emitBasicSigOff();
+    bool hasPlacementLinkForBasicSig() const;
     bool checkBasicSig() const;
     bool checkLinkBasicSig();
 
@@ -470,6 +473,9 @@ public:
     bool isWaitRevivalForDrop() const;
     /// Sets the flag that marks the actor as waiting for its drops to revive.
     void setRevivalFlagForDrop(bool set);
+
+    /// Asks the drop manager to create this actor's drops.
+    void createDrops(bool x, bool y);
 
     void xlinkEventOn(s32 event, bool x, bool y);
 

@@ -29,6 +29,7 @@ class BaseProc;
 }  // namespace ksys::act
 
 namespace ksys::phys {
+class RigidBody;
 class SystemGroupHandler;
 }  // namespace ksys::phys
 
@@ -38,6 +39,8 @@ namespace uking {
 class CarriedItemSlots : public sead::TListNode<CarriedItemSlots*> {
 public:
     enum class Flag : u32 {
+        /// The item bodies of the slots have been launched.
+        IsLaunched = 1 << 0,
         /// The slots are laid out for the UI (menu) instead of the game world.
         IsMenu = 1 << 1,
     };
@@ -76,6 +79,8 @@ public:
 
     void startItemsDemo();
     f32 getItemDemoProgress(ksys::act::BaseProc* actor, f32 time);
+
+    void launchItemBodiesTowardTarget(ksys::phys::RigidBody* box_body, bool is_menu);
 
     // Not part of this batch (declared for completeness).
     bool calcItemMtxForGame(sead::Matrix34f* out, s32 index);
