@@ -50,7 +50,6 @@ public:
     void Synchronize(const Animator& other);
     void DisableAndEraseFromActiveList();
 
-private:
     /// State bits stored in mFlags. The low nibble is cleared whenever a state transition happens.
     enum Flag : u8 {
         Flag_Finished = 1 << 0,
@@ -62,6 +61,7 @@ private:
         Flag_StateMask = 0xf0,
     };
 
+private:
     /// Node used by the owning screen's active-animator list. An animator that is not part of the
     /// list links the node to itself.
     struct ActiveListNode {
