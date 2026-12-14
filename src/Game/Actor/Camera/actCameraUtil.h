@@ -9,6 +9,10 @@ class PerspectiveProjection;
 class Viewport;
 }  // namespace sead
 
+namespace ksys::act {
+class Actor;
+}  // namespace ksys::act
+
 namespace uking::act {
 
 /// Scales @a pos (a position in the [-1, 1] screen space) by the half size of the viewport and
@@ -37,6 +41,10 @@ bool isInvalidMtx(const sead::Matrix34f& mtx);
 
 /// Returns whether any component of @a vec is NaN or out of range, i.e. the vector is unusable.
 bool isInvalidVec(const sead::Vector3f& vec);
+
+/// Writes the world matrix of @a actor for the camera and returns whether it could be computed.
+/// The body (at 0x71009258b0) has not been decompiled yet; only its signature is known.
+bool tryGetActorMtxForCamera(ksys::act::Actor* actor, sead::Matrix34f* mtx);
 
 }  // namespace uking::act
 
