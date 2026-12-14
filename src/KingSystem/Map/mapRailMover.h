@@ -16,6 +16,10 @@ public:
     /// Sets the rail to follow and the progress along it to start from.
     void setRail(Rail* rail, f32 progress);
 
+    /// Sets whether the rail position is currently valid.
+    /// The body (0x7100eebe9c) has not been decompiled yet; only its signature is known.
+    void setIsValid(bool value);
+
     /// @return whether a rail is currently being followed.
     bool hasRail() const { return mCurrentRail != nullptr; }
 

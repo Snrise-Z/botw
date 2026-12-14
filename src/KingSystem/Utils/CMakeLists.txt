@@ -89,7 +89,6 @@ target_sources(uking PRIVATE
   seadAsyncPatternRumbleThread.h
   seadCapsule.h
   seadControllerRumbleAddon.h
-  seadDebugMenu.h
   seadDebugMenuItem.h
   seadDebugMenuItemBase.h
   seadDebugMenuItemList.h

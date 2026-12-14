@@ -11,6 +11,7 @@ public:
     ~ActiveSoundLimiterPriorityEarlier() override;
 
     u32 getDebuggerResultWhenLimit_() const override;
+    void sortSoundSourceList_(sead::OffsetList<SoundSource>* list) const override;
     void sortSoundSourceArray_(sead::PtrArray<SoundSource>* array) const override;
 };
 

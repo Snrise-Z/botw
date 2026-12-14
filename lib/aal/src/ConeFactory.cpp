@@ -38,8 +38,8 @@ void ConeFactory::initialize(s32 num, sead::Heap* heap) {
     if (num - 1 < 0)
         return;
 
-    const s32 block_size = static_cast<s32>(sizeof(Cone));
-    u8* pool = sead::AllocBuffer(num * block_size, heap, alignof(Cone));
+    const s32 block_size = static_cast<s32>(sizeof(ConeEntry));
+    u8* pool = sead::AllocBuffer(num * block_size, heap, alignof(ConeEntry));
     if (!pool)
         return;
 
@@ -72,7 +72,6 @@ Cone* ConeFactory::create() {
         mFreeList = *reinterpret_cast<Cone**>(cone);
 
     new (cone) Cone;
-    cone->mListNode = {};
     mList.pushBack(cone);
 
     mCriticalSection.unlock();

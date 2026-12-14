@@ -11,6 +11,7 @@
 #include "gsys/gsysModelSceneFx.h"
 #include "gsys/gsysModelSceneGI.h"
 #include "gsys/gsysModelScenePfx.h"
+#include "gsys/gsysModelSceneShadow.h"
 
 namespace sead {
 class Heap;
@@ -61,6 +62,11 @@ public:
     bool isPrepared() const { return (mFlags & 1) != 0; }
     f32 getFadeValue() const { return mFadeValue; }
 
+    ModelSceneGI& getGI() { return mGI; }
+    const ModelSceneGI& getGI() const { return mGI; }
+    ModelSceneShadow& getShadow() { return mShadow; }
+    const ModelSceneShadow& getShadow() const { return mShadow; }
+
 private:
     void invokeCalcWorld_(s32 index);
     void invokeCalcRenderView_(s32 index, s32 view);
@@ -71,7 +77,8 @@ private:
     u8 _10c[4];                               // 0x10c
     void* mViews;                             // 0x110
     ModelSceneConfig* mConfig;                // 0x118
-    u8 _120[0x3190 - 0x120];                  // 0x120
+    u8 _120[0x19c8 - 0x120];                  // 0x120
+    ModelSceneShadow mShadow;                 // 0x19c8
     ModelScenePfx mPfx;                       // 0x3190
     ModelSceneFx mFx;                         // 0x3478
     EffectModelDrawMgr* mEffectModelDrawMgr;  // 0x3758
