@@ -59,6 +59,7 @@ class InstanceSet;
 class Reaction;
 class RagdollInstance;
 class RigidBody;
+class RigidBodySet;
 class CharacterController;
 class NavMeshCharacter;
 }  // namespace phys
@@ -252,6 +253,8 @@ public:
     sead::Vector3f& getScale() { return mScale; }
     const sead::BoundBox3f& getAabb() const { return mAabb; }
     phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
+    /// Returns the rigid body set with the given name, or nullptr if there is none.
+    phys::RigidBodySet* getRigidBodyByName(const char* name);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     /// Moves the actor to @a pos.
     void setPosition(const sead::Vector3f& pos);
