@@ -20,6 +20,9 @@ protected:
 
     // static_param at offset 0x20
     const int* mTimer_s{};
+    // 0x28
+    f32 mTimer{};
 };
+KSYS_CHECK_SIZE_NX150(ForkAlwaysSetModelEffect, 0x30);
 
 }  // namespace uking::action

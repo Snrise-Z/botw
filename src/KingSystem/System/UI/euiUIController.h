@@ -1,19 +1,15 @@
 #pragma once
 
-#include <controller/seadControllerWrapperBase.h>
+#include "KingSystem/System/UI/seadMaskControllerWrapper.h"
 
-// Declaration for the (not yet decompiled) eui UI controller that drives the on-screen cursor and
-// buttons.
-//
-// The real class derives from sead::MaskControllerWrapper, which the sead headers in this
-// repository do not declare; deriving from ControllerWrapperBase is enough for the code that
-// registers the controller with the input system.
-
+// The eui UI controller that drives the on-screen cursor and buttons.
 namespace eui {
 
-class UIController : public sead::ControllerWrapperBase {
+class UIController : public sead::MaskControllerWrapper {
 public:
     ~UIController() override;
+
+    SEAD_RTTI_OVERRIDE(UIController, sead::MaskControllerWrapper)
 
     /// @return whether the box cursor is currently active. The original keeps this flag in the
     /// first byte of the controller wrapper's state; the sead base models the same word as a bit

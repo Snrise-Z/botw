@@ -18,6 +18,11 @@ public:
 protected:
     void calc_() override;
 
+    // The base class's trailing padding is reused, so this member starts at 0x1c.
+    // Set after entering (or while the actor is not ready) so the weather manager is asked to
+    // perform a full weather reset the next time the weather is applied.
+    bool mForceWeatherReset = true;  // 0x1c
+
     // map_unit_param at offset 0x20
     const int* mWeather_m{};
     // map_unit_param at offset 0x28

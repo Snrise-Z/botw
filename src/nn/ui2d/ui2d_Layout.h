@@ -4,3 +4,4 @@
 // that the decompiled UI code includes keeps working without redefining the class.
 
 #include <nn/ui2d/Layout.h>
+#include <nn/ui2d/ui2d_LayoutSizeView.h>

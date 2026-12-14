@@ -12,6 +12,7 @@ struct TextureDataAccessor : TextureData {
     using TextureData::mImageByteSize;
     using TextureData::mSurface;
     using TextureData::mTexture;
+    using TextureData::mTextureFormat;
 };
 
 }  // namespace agl

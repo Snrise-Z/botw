@@ -40,6 +40,7 @@ target_sources(uking PRIVATE
   actDropTable.h
   actDropTableEntry.h
   actDynamicActor.h
+  actEnemyAttackInterval.h
   actEquipDisplayChild.h
   actEventBindUnit.cpp
   actEventBindUnit.h
@@ -47,6 +48,7 @@ target_sources(uking PRIVATE
   actGanonBeastGrudgeMarkMgr.h
   actGuardianAimBeamState.cpp
   actGuardianAimBeamState.h
+  actHeroRelicBattleMessage.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
@@ -71,6 +73,7 @@ target_sources(uking PRIVATE
   actWildHorseMgr.h
   actWolfLink.cpp
   actWolfLink.h
+  actZoraHeroShowMsgUnit.h
   aiBehaviorFactories.cpp
   IceMakerMgr.cpp
   IceMakerMgr.h
