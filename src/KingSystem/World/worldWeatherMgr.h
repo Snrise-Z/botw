@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/Utils/Types.h"
 #include "KingSystem/World/worldDefines.h"
 #include "KingSystem/World/worldJob.h"
@@ -59,9 +60,9 @@ protected:
     void init_(sead::Heap* heap) override {}
 
 public:
-    u8 _20;                  // 0x20
-    u8 _21[0x24 - 0x21];     // 0x21
-    float mWeatherStrength;  // 0x24
+    u8 mIsWeatherEffectEnabled;  // 0x20
+    u8 _21[0x24 - 0x21];         // 0x21
+    float mWeatherStrength;      // 0x24
 
     WeatherType mWeather;   // 0x28
     WeatherType mWeather2;  // 0x29
@@ -76,23 +77,22 @@ public:
     WeatherType mCurrentWeathers[6];  // 0x284
     u8 _28a[0x28c - 0x28a];           // 0x28a
 
-    float _28c;                   // 0x28c
-    float _290;                   // 0x290
-    float _294;                   // 0x294
-    u32 _298;                     // 0x298
-    u32 _29c;                     // 0x29c
-    u32 _2a0;                     // 0x2a0
-    u32 _2a4;                     // 0x2a4
-    u32 _2a8;                     // 0x2a8
-    u32 _2ac;                     // 0x2ac
-    float _2b0;                   // 0x2b0
-    u32 _2b4;                     // 0x2b4
-    u32 _2b8;                     // 0x2b8
-    u32 _2bc;                     // 0x2bc
-    u32 _2c0;                     // 0x2c0
-    u32 _2c4;                     // 0x2c4
-    u32 _2c8;                     // 0x2c8
-    u32 _2cc;                     // 0x2cc
+    // Weather blending parameters. They are reset by loadInfo; no decompiled function reads them
+    // yet.
+    float mWeatherBlendRate0;  // 0x28c
+    float mWeatherBlendRate1;  // 0x290
+    float mWeatherBlendRate2;  // 0x294
+    u32 mWeatherBlendRate3;    // 0x298
+    u32 mWeatherBlendTimer0;   // 0x29c
+    u32 mWeatherBlendTimer1;   // 0x2a0
+    u32 mWeatherBlendTimer2;   // 0x2a4
+    u32 mWeatherBlendTimer3;   // 0x2a8
+
+    // Far-lightning effect state (the "thunder" part of the sky/weather system).
+    sead::Vector3f mLightningDir;   // 0x2ac
+    sead::Vector3f mLightningPos;   // 0x2b8
+    sead::Vector3f mLightningPos2;  // 0x2c4
+
     float mRainRatio;             // 0x2d0
     float mRainIntensity;         // 0x2d4
     float mSnowIntensity;         // 0x2d8
@@ -105,17 +105,17 @@ public:
     float mEffectValue6;          // 0x2f4
     float mEffectValue7;          // 0x2f8
     float mEffectValue8;          // 0x2fc
-    u32 _300;                     // 0x300
-    float _304;                   // 0x304
-    u32 _308;                     // 0x308
-    float _30c;                   // 0x30c
+    float mLightningFade;         // 0x300
+    float mLightningFadeMax;      // 0x304
+    u32 mLightningFadeMin;        // 0x308
+    float mLightningTimeout;      // 0x30c
     float mWeatherBlendMaxDelta;  // 0x310
     s32 mDebugRainIntensity;      // 0x314
     s32 mTimeDivision;            // 0x318
     u32 mWeekDay;                 // 0x31c
-    u32 _320;                     // 0x320
-    u32 _324;                     // 0x324
-    u32 _328;                     // 0x328
+    u32 mLightningMode;           // 0x320
+    u32 mLightningTimer;          // 0x324
+    u32 mLightningTimerMax;       // 0x328
     u32 mEffectTimer0;            // 0x32c
     u32 mEffectTimer1;            // 0x330
     u32 mEffectTimer2;            // 0x334
@@ -126,27 +126,27 @@ public:
     u32 mEffectTimer7;            // 0x348
     u32 mEffectTimer8;            // 0x34c
     u32 mEffectTimer9;            // 0x350
-    s32 _354;                     // 0x354
-    s32 _358;                     // 0x358
-    u32 _35c;                     // 0x35c
-    u32 _360;                     // 0x360
-    u32 _364;                     // 0x364
-    u32 _368;                     // 0x368
+    s32 mLightningDuration0;      // 0x354
+    s32 mLightningDuration1;      // 0x358
+    u32 mLightningState;          // 0x35c
+    u32 mLightningStateTimer;     // 0x360
+    u32 mLightningPosTimer;       // 0x364
+    u32 mLightningTimerDone;      // 0x368
     u32 mBluffThunderOffTimer;    // 0x36c
-    u32 _370;                     // 0x370
-    u32 _374;                     // 0x374
+    u32 mLightningCooldown0;      // 0x370
+    u32 mLightningCooldown1;      // 0x374
     u32 mLastHour;                // 0x378
     u32 mBlueskyRainRate;         // 0x37c
     u32 mUseDebugRainIntensity;   // 0x380
-    u32 _384;                     // 0x384
-    s32 _388;                     // 0x388
-    s32 _38c;                     // 0x38c
+    u32 mLightningWeatherType;    // 0x384
+    s32 mLightningChance0;        // 0x388
+    s32 mLightningChance1;        // 0x38c
     u8 mWeatherState;             // 0x390
-    u8 _391;                      // 0x391
-    u8 _392;                      // 0x392
+    u8 mLightningActive;          // 0x391
+    u8 mLightningPrevWeather;     // 0x392
     u8 mBlueskyRainFlag;          // 0x393
-    u8 _394;                      // 0x394
-    u8 _395;                      // 0x395
+    u8 mLightningInEvent;         // 0x394
+    u8 mLightningToggle;          // 0x395
     u8 _396[0x398 - 0x396];       // 0x396
 };
 KSYS_CHECK_SIZE_NX150(WeatherMgr, 0x398);
