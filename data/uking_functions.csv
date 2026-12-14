@@ -77963,10 +77963,10 @@ Address,Quality,Size,Name
 0x0000007100e26620,U,000348,uking::act::AreaActor::getShape
 0x0000007100e2677c,O,000008,_ZN5uking3act9AreaActor19resetCollisionSetUpEv
 0x0000007100e26784,U,000068,uking::act::AreaActor::applyMaterialMask
-0x0000007100e267c8,U,000152,uking::act::setAreaSphereBodyMaterialMask
-0x0000007100e26860,U,000152,uking::act::setAreaCapsuleBodyMaterialMask
-0x0000007100e268f8,U,000152,uking::act::setAreaCylinderBodyMaterialMask
-0x0000007100e26990,U,000152,uking::act::setAreaPolytopeBodyMaterialMask
+0x0000007100e267c8,U,000152,uking::act::AreaActor::setAreaSphereBodyMaterialMask
+0x0000007100e26860,U,000152,uking::act::AreaActor::setAreaCapsuleBodyMaterialMask
+0x0000007100e268f8,U,000152,uking::act::AreaActor::setAreaCylinderBodyMaterialMask
+0x0000007100e26990,U,000152,uking::act::AreaActor::setAreaPolytopeBodyMaterialMask
 0x0000007100e26a28,U,000088,uking::act::AreaActor::setCharacterStandingOnEnabled
 0x0000007100e26a80,U,000036,uking::act::AreaActor::isCharacterStandingOnEnabled
 0x0000007100e26aa4,U,000404,_ZNK5uking3act9AreaActor10getColBodyEv
@@ -80851,7 +80851,7 @@ Address,Quality,Size,Name
 0x0000007100ee2f2c,U,001084,
 0x0000007100ee3368,U,001156,ksys::act::getPlacedItemStockNum
 0x0000007100ee37ec,U,000668,
-0x0000007100ee3a88,U,000080,
+0x0000007100ee3a88,O,000080,_ZN4ksys3act22acquireSensorBindActorEPNS0_24ActorLinkConstDataAccessEPNS0_5ActorE
 0x0000007100ee3ad8,U,000368,
 0x0000007100ee3c48,U,000020,
 0x0000007100ee3c5c,U,000080,Actor::getPlacementLODActor

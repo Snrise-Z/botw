@@ -1,15 +1,10 @@
 #include "Game/Actor/Area/actAreaActor.h"
 
-#include "Game/Actor/actObserverContactLayer.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
-#include "KingSystem/ActorSystem/actBaseProcAccessor.h"
 #include "KingSystem/Map/mapObject.h"
-#include "KingSystem/Map/mapObjectLink.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Physics/System/physCollisionInfo.h"
 #include "KingSystem/Physics/System/physContactPointInfo.h"
-#include "KingSystem/Physics/physMaterialMask.h"
-#include "KingSystem/Utils/SafeDelete.h"
 
 namespace uking::act {
 
@@ -78,7 +73,7 @@ void AreaActor::preDelete2_(const PreDeleteArg& arg) {
 bool AreaActor::prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) {
     mCollisionInfo = ksys::phys::CollisionInfo::make(heap, sead::SafeString::cEmptyString);
     mContactPointInfo =
-        ksys::phys::ContactPointInfo::make(heap, 0x80, sead::SafeString::cEmptyString, 0, 0, 0);
+        ksys::phys::ContactPointInfo::make(heap, 128, sead::SafeString::cEmptyString, 0, 0, 0);
     mContactPointInfo->set30(1);
 
     setUpContactLayers();
