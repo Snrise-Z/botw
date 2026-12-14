@@ -57,7 +57,7 @@ WeatherType WeatherMgr::getWeather() const {
 // mWeather/mWeather2/mWeatherTable zeroing into a single 0x28/0x16a memset where the original emits
 // a 2-byte store plus a 0x2a/0x168 memset, and schedules the remaining stores differently.
 WeatherMgr::WeatherMgr() {
-    _20 = false;
+    mIsWeatherEffectEnabled = false;
     mWeatherStrength = 1.0f;
 
     mWeather = WeatherType::Bluesky;
@@ -77,20 +77,16 @@ WeatherMgr::WeatherMgr() {
     for (int i = 0; i < 6; ++i)
         mCurrentWeathers[i] = WeatherType::Bluesky;
 
-    _28c = 0.0f;
-    _290 = 0.0f;
-    _294 = 0.0f;
-    _298 = 0;
-    _29c = 0;
-    _2a0 = 0;
-    _2a4 = 0;
-    _2a8 = 0;
-    _2ac = 0;
-    _2b0 = 1.0f;
-    _2b4 = 0;
-    _2c4 = 0;
-    _2c8 = 0;
-    _2cc = 0;
+    mWeatherBlendRate0 = 0.0f;
+    mWeatherBlendRate1 = 0.0f;
+    mWeatherBlendRate2 = 0.0f;
+    mWeatherBlendRate3 = 0;
+    mWeatherBlendTimer0 = 0;
+    mWeatherBlendTimer1 = 0;
+    mWeatherBlendTimer2 = 0;
+    mWeatherBlendTimer3 = 0;
+    mLightningDir = {0, 1, 0};
+    mLightningPos2 = {0, 0, 0};
     mRainRatio = 0;
     mRainIntensity = 0;
     mSnowIntensity = 0;
@@ -103,17 +99,17 @@ WeatherMgr::WeatherMgr() {
     mEffectValue6 = 0;
     mEffectValue7 = 0;
     mEffectValue8 = 0;
-    _300 = 0;
-    _304 = 0.0f;
-    _308 = 0;
-    _30c = 600.0f;
+    mLightningFade = 0.0f;
+    mLightningFadeMax = 0.0f;
+    mLightningFadeMin = 0;
+    mLightningTimeout = 600.0f;
     mWeatherBlendMaxDelta = 0.02f;
     mDebugRainIntensity = 1;
     mTimeDivision = 0;
     mWeekDay = 0;
-    _320 = 0;
-    _324 = 0;
-    _328 = 0;
+    mLightningMode = 0;
+    mLightningTimer = 0;
+    mLightningTimerMax = 0;
     mEffectTimer0 = 0;
     mEffectTimer1 = 0;
     mEffectTimer2 = 0;
@@ -124,27 +120,27 @@ WeatherMgr::WeatherMgr() {
     mEffectTimer7 = 0;
     mEffectTimer8 = 0;
     mEffectTimer9 = 0;
-    _354 = 10;
-    _358 = 8;
-    _35c = 0;
-    _360 = 0;
-    _364 = 0;
-    _368 = 0;
-    _36c = 0;
-    _370 = 0;
-    _374 = 0;
+    mLightningDuration0 = 10;
+    mLightningDuration1 = 8;
+    mLightningState = 0;
+    mLightningStateTimer = 0;
+    mLightningPosTimer = 0;
+    mLightningTimerDone = 0;
+    mLightningCooldown0 = 0;
+    mLightningCooldown1 = 0;
+    mLightningCooldown2 = 0;
     mLastHour = 0xff;
     mBlueskyRainRate = 5;
     mUseDebugRainIntensity = 0;
-    _384 = 0;
-    _388 = 100;
-    _38c = 75;
+    mLightningWeatherType = 0;
+    mLightningChance0 = 100;
+    mLightningChance1 = 75;
     mWeatherState = 0;
-    _391 = 0;
-    _392 = 0xff;
+    mLightningActive = 0;
+    mLightningPrevWeather = 0xff;
     mBlueskyRainFlag = 0;
-    _394 = 0;
-    _395 = 0;
+    mLightningInEvent = 0;
+    mLightningToggle = 0;
 }
 
 WeatherMgr::~WeatherMgr() = default;
@@ -417,7 +413,7 @@ void WeatherMgr::calc_() {
 
     bool force_full = timer_active;
     if (mgr->getWeatherType() != WeatherType::Invalid)
-        force_full = timer_active || !mgr->_7d5;
+        force_full = timer_active || !mgr->mWeatherBlending;
 
     bool strong = force_full;
     if (mgr->isAocField())
