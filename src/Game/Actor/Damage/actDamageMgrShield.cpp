@@ -176,12 +176,12 @@ void DamageMgrShield::calcDamage() {
 
     if (mIsOwnedByPlayer && shieldSurfDamageLogic(&damage, &df48, &minDmg, &f50, &f54, &f40) &&
         addDamage(2, damage, df48, minDmg, f50, f54, f40)) {
-        mDamageType = 2;
+        mDamageCause = 2;
     }
 
     if (shieldDamageLogic(&damage, &df48, &minDmg, &f50, &f54, &f40) &&
         addDamage(3, damage, df48, minDmg, f50, f54, f40)) {
-        mDamageType = 3;
+        mDamageCause = 3;
     }
 
     auto* chemical = mActor->getChemicalStuff();
@@ -194,17 +194,17 @@ void DamageMgrShield::calcDamage() {
         f54 = 0x1e;
         f40 = 1;
         if (addDamage(1, damage, df48, minDmg, f50, f54, f40))
-            mDamageType = 1;
+            mDamageCause = 1;
     }
 
     if (addDamage(4, player_damage, player_df48, player_minDmg, player_f50, player_f54, 1)) {
         mShieldDamageApplied = true;
-        mDamageType = 4;
+        mDamageCause = 4;
     }
 
-    callDamageCallbacks(0, reinterpret_cast<u32*>(&mDamage), &mField_48,
-                        reinterpret_cast<u32*>(&mMinDmg), reinterpret_cast<u32*>(&mField_50),
-                        reinterpret_cast<u32*>(&mField_54), 0);
+    callDamageCallbacks(0, reinterpret_cast<u32*>(&mDamage), &mImpulse,
+                        reinterpret_cast<u32*>(&mMinDmg), reinterpret_cast<u32*>(&mReactionType),
+                        reinterpret_cast<u32*>(&mDamageType), 0);
 }
 
 }  // namespace uking::act
