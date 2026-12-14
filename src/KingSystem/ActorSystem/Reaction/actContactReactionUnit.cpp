@@ -25,7 +25,7 @@ ContactReactionUnit::ContactReactionUnit(const CreateArg& arg) : ContactReaction
     if (mActor->getName().findIndex("_Trunk") != -1)
         mFlags.setBit(9);
 
-    _8a |= 3;
+    mReactionFlags |= 3;
 }
 
 ContactReactionUnit::~ContactReactionUnit() = default;
