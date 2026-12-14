@@ -6,6 +6,7 @@ class Arbiter;
 class FinalFxMgr;
 class GroupMgr;
 class ListenerMgr;
+class Settings;
 class SoundSourceUnifier;
 class SpeakerBalanceUnifierMgr;
 class System;
@@ -15,6 +16,7 @@ class SystemAccessor {
 public:
     static Arbiter* getArbiter();
     static FinalFxMgr* getFinalFxMgr();
+    static Settings* getSettings();
     static GroupMgr* getGroupMgr();
     static SoundSourceUnifier* getSoundSourceUnifier();
     static ListenerMgr* getListenerMgr();

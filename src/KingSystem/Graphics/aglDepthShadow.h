@@ -1,16 +1,182 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
+#include <container/seadSafeArray.h>
+#include <math/seadBoundBox.h>
+#include <math/seadSphere.h>
+#include <prim/seadBitFlag.h>
+#include <type_traits>
+
+#include "KingSystem/Graphics/aglDepthShadowUnit.h"
 
 namespace agl::sdw {
 
 /// A depth shadow manager.
-///
-/// The real class lives in Nintendo's agl library, which is not part of this repository, so it is
-/// declared here with just the interface and argument type the decompiled callers need.
 class DepthShadow {
 public:
     struct CallbackArg;
+
+    template <typename T>
+    sead::BitFlag<u32> checkAndUpdateLightSpaceDirectional_(const T& bounding, int cascadeIdx,
+                                                            sead::BitFlag<u32> flag);
+
+    template <typename T>
+    sead::BitFlag<u32> checkAndUpdateLightSpace_(const T& bounding, int cascadeIdx,
+                                                 sead::BitFlag<u32> flag);
+
+    template <typename T>
+    sead::BitFlag<u32> checkOnly_(const T& bounding, int cascadeIdx, sead::BitFlag<u32> flag);
+
+    template <typename T>
+    sead::BitFlag<u32> noCheck_(const T& bounding, int cascadeIdx, sead::BitFlag<u32> flag);
+
+private:
+    u8 _00[0x240];
+    // 0x240
+    s32 mCascadeNum = 0;
+    u8 _244[0x378 - 0x244];
+    // 0x378
+    sead::Buffer<DepthShadowUnit> mUnits;
 };
+
+// NON_MATCHING: register allocation and instruction scheduling differ; the original recomputes the
+// cascade unit address for every bound update. The logic is identical.
+template <typename T>
+sead::BitFlag<u32> DepthShadow::checkAndUpdateLightSpaceDirectional_(const T& bounding,
+                                                                     int cascadeIdx,
+                                                                     sead::BitFlag<u32> flag) {
+    sead::BitFlag<u32> result;
+    sead::BoundBox3f converted;
+    bool hasConverted = false;
+
+    for (s32 i = 0; i < mCascadeNum; i++) {
+        if (flag.isOnBit(i))
+            continue;
+
+        DepthShadowUnit& unit = mUnits[i];
+
+        if constexpr (std::is_same<T, sead::Sphere<sead::Vector3f>>::value) {
+            if (bounding.getRadius() <= 0.0f)
+                continue;
+        }
+
+        if (!unit.isInsideClipPlanes_(bounding))
+            continue;
+
+        if (!hasConverted) {
+            if constexpr (std::is_same<T, sead::Sphere<sead::Vector3f>>::value)
+                (unit.*unit.mpConvBoundingSphere)(&converted, bounding);
+            else
+                (unit.*unit.mpConvBoundingBox)(&converted, bounding);
+            hasConverted = true;
+        }
+
+        sead::BoundBox3f& bound = unit.mLightSpaceBounding[cascadeIdx];
+        if (bound.mMin.x > converted.mMin.x)
+            bound.mMin.x = converted.mMin.x;
+        if (bound.mMin.y > converted.mMin.y)
+            bound.mMin.y = converted.mMin.y;
+        if (bound.mMin.z > converted.mMin.z)
+            bound.mMin.z = converted.mMin.z;
+        if (bound.mMax.x < converted.mMax.x)
+            bound.mMax.x = converted.mMax.x;
+        if (bound.mMax.y < converted.mMax.y)
+            bound.mMax.y = converted.mMax.y;
+        if (bound.mMax.z < converted.mMax.z)
+            bound.mMax.z = converted.mMax.z;
+
+        result.setBit(i);
+    }
+
+    return result;
+}
+
+// NON_MATCHING: register allocation and instruction scheduling differ; the original recomputes the
+// cascade unit address for every bound update. The logic is identical.
+template <typename T>
+sead::BitFlag<u32> DepthShadow::checkAndUpdateLightSpace_(const T& bounding, int cascadeIdx,
+                                                          sead::BitFlag<u32> flag) {
+    sead::BitFlag<u32> result;
+    sead::BoundBox3f converted;
+    bool hasConverted = false;
+
+    for (s32 i = 0; i < mCascadeNum; i++) {
+        if (flag.isOnBit(i))
+            continue;
+
+        DepthShadowUnit& unit = mUnits[i];
+
+        if constexpr (std::is_same<T, sead::Sphere<sead::Vector3f>>::value) {
+            if (bounding.getRadius() <= 0.0f)
+                continue;
+        }
+
+        if (!unit.isInsideClipPlanes_(bounding))
+            continue;
+
+        if (!hasConverted) {
+            if constexpr (std::is_same<T, sead::Sphere<sead::Vector3f>>::value)
+                (unit.*unit.mpConvBoundingSphere)(&converted, bounding);
+            else
+                (unit.*unit.mpConvBoundingBox)(&converted, bounding);
+            hasConverted = true;
+        }
+
+        sead::BoundBox3f& bound = unit.mLightSpaceBounding[cascadeIdx];
+        if (bound.mMin.x > converted.mMin.x)
+            bound.mMin.x = converted.mMin.x;
+        if (bound.mMin.y > converted.mMin.y)
+            bound.mMin.y = converted.mMin.y;
+        if (bound.mMin.z > converted.mMin.z)
+            bound.mMin.z = converted.mMin.z;
+        if (bound.mMax.x < converted.mMax.x)
+            bound.mMax.x = converted.mMax.x;
+        if (bound.mMax.y < converted.mMax.y)
+            bound.mMax.y = converted.mMax.y;
+        if (bound.mMax.z < converted.mMax.z)
+            bound.mMax.z = converted.mMax.z;
+
+        result.setBit(i);
+    }
+
+    return result;
+}
+
+template <typename T>
+sead::BitFlag<u32> DepthShadow::checkOnly_(const T& bounding, int cascadeIdx,
+                                           sead::BitFlag<u32> flag) {
+    if constexpr (std::is_same<T, sead::Sphere<sead::Vector3f>>::value) {
+        if (mCascadeNum < 1)
+            return {};
+        if (bounding.getRadius() <= 0.0f)
+            return {};
+    }
+
+    sead::BitFlag<u32> result;
+    for (s32 i = 0; i < mCascadeNum; i++) {
+        if (flag.isOnBit(i))
+            continue;
+
+        DepthShadowUnit& unit = mUnits[i];
+        if (unit.isInsideClipPlanes_(bounding))
+            result.setBit(i);
+    }
+
+    return result;
+}
+
+template <typename T>
+sead::BitFlag<u32> DepthShadow::noCheck_(const T& bounding, int cascadeIdx,
+                                         sead::BitFlag<u32> flag) {
+    sead::BitFlag<u32> result;
+    for (s32 i = 0; i < mCascadeNum; i++) {
+        u32 bit = sead::BitFlag<u32>::makeMask(i);
+        if (flag.isOnBit(i))
+            bit = 0;
+        result.set(bit);
+    }
+    return result;
+}
 
 }  // namespace agl::sdw

@@ -6,6 +6,8 @@ namespace aal {
 
 Handle::Handle() : mSoundSource(nullptr), mSoundSourceId(0) {}
 
+const Handle Handle::cEmptyHandle;
+
 bool Handle::isEnabled() const {
     return getSoundSource() != nullptr;
 }

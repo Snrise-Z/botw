@@ -104,6 +104,10 @@ int getGameOverScreenResult();
 /// @return whether the player can place a map pin.
 bool canPlaceMapPin();
 
+/// Looks up the map marker id that matches @p name and stores it in @p id.
+/// @return whether a marker with that name exists.
+bool findMapMarkerIdByName(const sead::SafeString& name, s32* id);
+
 /// @return the state of the master sword held by the player (1 if not obtained, 2 if in its true
 /// form, 0 otherwise).
 int getMasterSwordState(const PouchItem* item);
