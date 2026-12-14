@@ -13,8 +13,9 @@
 
 namespace ksys::map {
 
-// NON_MATCHING: the compiler merges the adjacent byte stores for mPushedJobQueueCount/mSkipCalc
-// into a single halfword store; register allocation also differs.
+// NON_MATCHING: purely a codegen difference, the code is semantically identical. Register
+// allocation differs, and the compiler emits the two adjacent mPushedJobQueueCount/mSkipCalc
+// byte initialisers as a single halfword store.
 LinkTag* LinkTag::construct(const CreateArg& arg, sead::Heap* heap) {
     return new (heap, std::nothrow) LinkTag(arg);
 }
