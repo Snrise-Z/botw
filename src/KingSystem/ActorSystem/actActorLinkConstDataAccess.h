@@ -38,6 +38,9 @@ public:
 
     bool hasProc() const { return BaseProcAccessor::hasProc(); }
 
+    /// Checks whether the acquired actor is the same as the one accessed by `other`.
+    bool hasProc(const ActorLinkConstDataAccess& other) const { return mProc == other.mProc; }
+
     /// Checks whether the acquired BaseProc is `proc`.
     bool hasProc(BaseProc* proc) const;
 

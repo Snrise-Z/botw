@@ -13,6 +13,7 @@ add_subdirectory(System)
 target_sources(uking PRIVATE
   actActorLink.h
   actActorLinkEx.h
+  actActorObserver.cpp
   actActorObserver.h
   actActorObserverBase.cpp
   actActorObserverBase.h
