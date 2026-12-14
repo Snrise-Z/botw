@@ -60,7 +60,8 @@ u32 ClusteredRenderer::load(Cluster* cluster, res::Handle* handle, u32 id) {
     const f32 offsetX = cluster->offsetX;
     const f32 offsetY = cluster->offsetY;
     const s32 numClusters = *reinterpret_cast<s32*>(data + 0x14);
-    cluster->_80 = nullptr;
+    cluster->mAppliedMaskVersion = 0;
+    cluster->mMaskVersion = 0;
     cluster->mask = nullptr;
 
     if (numClusters == 0) {
@@ -78,10 +79,10 @@ u32 ClusteredRenderer::load(Cluster* cluster, res::Handle* handle, u32 id) {
         if (cluster->actors.tryAllocBuffer(numClusters, cluster->heap)) {
             for (s32 i = 0; i < numClusters; ++i) {
                 Actor& actor = cluster->actors(i);
-                actor._00 = nullptr;
+                actor.mModelResource = nullptr;
                 actor.effect = nullptr;
                 actor.bounds.setUndef();
-                actor._28 = false;
+                actor.mIsVisible = false;
                 actor.model = nullptr;
             }
         }
@@ -274,8 +275,10 @@ ClusteredRenderer::ClusteredRenderer() {
     mDelegate = sead::Delegate1<ClusteredRenderer, ksys::act::Actor*>(
         this, &ClusteredRenderer::onActorUpdate);
 
-    _c68 = 0x48000000180000;
-    _c70 = 0x41f0000000000002;
+    mMaxAllocatableSizeThreshold = 0x180000;
+    mFreeSizeThreshold = 0x480000;
+    mMaxLodLevel = 2;
+    mLodDistanceScale = 30.0f;
     mFlags = 0x100000;
 }
 
@@ -346,7 +349,7 @@ void ClusteredRenderer::loadX(ClusterData* container, u32 id) {
     sead::FixedSafeString<256> path;
 
     const char* cluster_type = "Clustering";
-    if (ActorDebug::instance() && ActorDebug::instance()->hasFlag(ActorDebug::Flag::_10000000))
+    if (ActorDebug::instance() && ActorDebug::instance()->hasFlag(ActorDebug::Flag::LoadPastAssets))
         cluster_type = "ClusteringPast";
 
     path.format("%s/%s/%s/%s_%s.%s", "Map", mName.cstr(), name1.cstr(), name2.cstr(), cluster_type,
@@ -370,7 +373,7 @@ void ClusteredRenderer::loadX(ClusterData* container, u32 id) {
         entry->next = nullptr;
         entry->handle = nullptr;
         entry->status = 0;
-        entry->_14 = 0;
+        entry->mFlags = 0;
         entry->node = {};
         mLoadList.pushBack(&entry->node);
     }
@@ -383,8 +386,8 @@ void ClusteredRenderer::loadX(ClusterData* container, u32 id) {
     cluster->cellY = y;
     cluster->offsetX = (x - 10) * 500.0f;
     cluster->offsetY = (y - 8) * 500.0f;
-    cluster->_7c = 1;
-    cluster->_94 = 0;
+    cluster->mLoadRequested = 1;
+    cluster->mFlags = 0;
     cluster->status = 2;
 }
 
