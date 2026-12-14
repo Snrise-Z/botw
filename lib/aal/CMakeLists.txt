@@ -23,6 +23,7 @@ add_library(aal OBJECT
   include/aal/comm/Command.h
   include/aal/Cone.h
   include/aal/ConeFactory.h
+  include/aal/Decibel.h
   include/aal/DevAssetServer.h
   include/aal/DeviceType.h
   include/aal/DevAssetManager.h
@@ -64,6 +65,7 @@ add_library(aal OBJECT
   include/aal/LoopAssetListReader.h
   include/aal/Meter.h
   include/aal/NamedObj.h
+  include/aal/OutputDevice.h
   include/aal/PlayingStateController.h
   include/aal/RequestSoundLimiter.h
   include/aal/RollOffCurveXmlReader.h
@@ -98,6 +100,7 @@ add_library(aal OBJECT
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
   include/aal/VirtualizeMode.h
+  include/aal/VolumeViewer.h
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/SoundThread.h
@@ -114,6 +117,7 @@ add_library(aal OBJECT
   src/aal/RollOffCurveXmlReader.cpp
   src/aal/RollOffCurveXmlWriter.cpp
   src/aal/SDKFoundation.cpp
+  src/aal/VolumeViewer.cpp
   src/Arbiter.cpp
   src/AudioMetaReader.cpp
   src/AuxBusMgr.cpp
