@@ -10,6 +10,7 @@
 #include <prim/seadTypedBitFlag.h>
 #include <thread/seadAtomic.h>
 #include <xlink2/xlink2Handle.h>
+#include "Game/Actor/actRideable.h"
 #include "KingSystem/ActorSystem/actActorEditorNode.h"
 #include "KingSystem/ActorSystem/actActorInitArg.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
@@ -62,6 +63,10 @@ class CharacterController;
 class NavMeshCharacter;
 }  // namespace phys
 
+namespace chm {
+class Object;
+}  // namespace chm
+
 namespace res {
 class Handle;
 }  // namespace res
@@ -88,6 +93,7 @@ class ActorParam;
 class Attention;
 class ActorAttention;
 class AwarenessInstance;
+class AwarenessSourceHolder;
 class ActorWeapons;
 class BaseProcLink;
 class BoneControl;
@@ -160,6 +166,8 @@ public:
         /// Set once the actor has fully noticed the target.
         IsAware = 0x2000000,
         Alive = 0x4000000,
+        /// Set on actors while a sandstorm makes them emit the force-escape signal to nearby prey.
+        IsInSandstorm = 0x8000000,
         /// Set on actors that are attached to a parent actor through the connected calc parent.
         HasConnectedCalcParent = 0x40000000,
     };
@@ -356,6 +364,8 @@ public:
     virtual Chemical* getChemicalStuff();
     virtual ActorWeapons* getWeapons();
     Chemical* getChemical() const { return mChemical; }
+    /// Returns the chemical object with the given index, or null if there is no such object.
+    chm::Object* getChemicalObject(s32 index);
     virtual PlayerArmors* getArmors();
     virtual void m100();
     virtual void m101();
@@ -390,7 +400,7 @@ public:
     virtual uking::act::FootRotationRideInfo* getRideInfo();
     virtual uking::act::Rideable* getRideable();
     virtual void m132();
-    virtual void getMotorcyclePriorityStuffMaybe();
+    virtual uking::act::Rideable::ProcLink* getRiderLink();
     virtual uking::act::DropData* getDropData();
     virtual void m135();
     virtual LifeRecoverInfo* getLifeRecoverInfo();
@@ -416,6 +426,9 @@ public:
 
     /// The actor's LOD state, or null if the actor has no LOD state.
     LodState* getLodState() const { return mLodState; }
+
+    /// The awareness source holder that carries the actor's own awareness state.
+    AwarenessSourceHolder* getAwarenessSourceHolder() const { return mAwarenessSourceHolder; }
 
     void emitBasicSigOn();
     void emitBasicSigOff();
@@ -480,7 +493,8 @@ protected:
     /* 0x1a0 */ void* _1a0 = nullptr;
     /* 0x1a8 */ void* _1a8 = nullptr;
     /* 0x1b0 */ Unk1 mUnk1;
-    /* 0x1c0 */ u32 _1c0 = 3;
+    /// Scheduling priority used for this actor's calc jobs; set by the actor class itself.
+    /* 0x1c0 */ u32 mJobPriority = 3;
 
     /* 0x1c8 */ BaseProcJobHandlerDualT<Actor> mJob0{this, &Actor::job0_1, &Actor::job0_2};
     /* 0x238 */ BaseProcJobHandlerDualT<Actor> mJob1{this, &Actor::job1_1, &Actor::job1_2};
@@ -543,7 +557,7 @@ protected:
     /* 0x528 */ PhysicsUserTag mPhysicsUserTag{this};
     /* 0x540 */ sead::Atomic<bool> _540 = false;
 
-    /* 0x548 */ void* _548 = nullptr;
+    /* 0x548 */ AwarenessSourceHolder* mAwarenessSourceHolder = nullptr;
     /* 0x550 */ AwarenessInstance* mAwareness = nullptr;
     /* 0x558 */ ai::RootAi* mRootAi = nullptr;
     /* 0x560 */ as::ASList* mASList = nullptr;

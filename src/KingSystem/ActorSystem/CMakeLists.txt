@@ -23,7 +23,6 @@ target_sources(uking PRIVATE
     actDropMgr.h
     actFarActorMerge.cpp
     actFarActorMerge.h
-    actHorseOptions.h
     actLifeRecoverParams.h
     actLifeRecoveryInfo.cpp
     actLODMgr.cpp
@@ -48,6 +47,22 @@ target_sources(uking PRIVATE
     actWeaponGlobalSub.h
     AS/asAnimSequence.cpp
     AS/asAnimSequence.h
+    AS/asAsset.h
+    AS/asBoolSelector.cpp
+    AS/asBoolSelector.h
+    AS/asClearMatAnmAsset.cpp
+    AS/asClearMatAnmAsset.h
+    AS/asComboSelector.cpp
+    AS/asComboSelector.h
+    AS/asDungeonClearSelector.cpp
+    AS/asDungeonClearSelector.h
+    AS/asElement.cpp
+    AS/asEventFlagSelector.cpp
+    AS/asEventFlagSelector.h
+    AS/asFloatSelector.cpp
+    AS/asFloatSelector.h
+    AS/asFrameCtrl.cpp
+    AS/asFrameCtrl.h
     AS/asPoseBuffer.h
     AS/asElement.h
     AS/ASEvent.h
@@ -59,6 +74,7 @@ target_sources(uking PRIVATE
     AS/asSelector.h
     AS/asSelectorBase.h
     AS/asSequence.h
+    AS/asStringSelector.h
     Attention/actActorAttention.h
     Attention/actAttCheck.h
     Attention/actAttCheckArg.h
@@ -83,6 +99,7 @@ target_sources(uking PRIVATE
     Awareness/actAwarenessSightSensor.h
     Awareness/actAwarenessSightSensorParam.h
     Awareness/actAwarenessSource.h
+    Awareness/actAwarenessSourceHolder.h
     Awareness/actAwarenessSourcePool.cpp
     Awareness/actAwarenessSourcePool.h
     Awareness/actAwarenessWorrySensor.h

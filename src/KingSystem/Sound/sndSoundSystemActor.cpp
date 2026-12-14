@@ -13,7 +13,7 @@ SoundSystemActor* SoundSystemActor::construct(const CreateArg& arg, sead::Heap* 
     if (actor) {
         actor->mJobHandlers[int(act::JobType::Calc1)] = nullptr;
         actor->mJobHandlers[int(act::JobType::Calc2)] = nullptr;
-        actor->_1c0 = 0xf;
+        actor->mJobPriority = 0xf;
     }
 
     return actor;

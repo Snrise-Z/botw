@@ -43,16 +43,23 @@ public:
 
     struct FlagCopyRecord {
         enum class BitFlag : u8 {
-            _1 = 1,
-            _2 = 2,
-            _4 = 4,
-            _7 = _1 | _2 | _4,
-            _8 = 8,
+            /// The record only matches when the first condition is true.
+            ValidIfFirstCondition = 1,
+            /// The record only matches when the second condition is true.
+            ValidIfSecondCondition = 2,
+            /// The record never matches.
+            NeverMatches = 4,
+            /// Union of the bits that restrict whether a record matches.
+            MatchConditions = ValidIfFirstCondition | ValidIfSecondCondition | NeverMatches,
+            /// The record always matches.
+            AlwaysMatches = 8,
         };
 
-        bool checkBitFlags(bool x, bool y) const {
-            return bf.isOn(BitFlag::_8) || !(bf.isOn(BitFlag::_4) || (bf.isOn(BitFlag::_1) && !x) ||
-                                             (bf.isOn(BitFlag::_2) && !y));
+        bool checkBitFlags(bool first_condition, bool second_condition) const {
+            return bf.isOn(BitFlag::AlwaysMatches) ||
+                   !(bf.isOn(BitFlag::NeverMatches) ||
+                     (bf.isOn(BitFlag::ValidIfFirstCondition) && !first_condition) ||
+                     (bf.isOn(BitFlag::ValidIfSecondCondition) && !second_condition));
         }
 
         sead::TypedBitFlag<BitFlag> bf;
@@ -450,9 +457,12 @@ public:
     FlagS32* getS32FlagByHash(u32 name_hash) const;
     void onResetBoolFlagForRadarMgr(FlagBase* flag, s32 sub_idx = -1);
 
-    bool getBoolIfCopied(bool* value, const sead::SafeString& name, bool x, bool y) const;
-    bool getS32IfCopied(s32* value, const sead::SafeString& name, bool x, bool y) const;
-    bool getF32IfCopied(f32* value, const sead::SafeString& name, bool x, bool y) const;
+    bool getBoolIfCopied(bool* value, const sead::SafeString& name, bool first_condition,
+                         bool second_condition) const;
+    bool getS32IfCopied(s32* value, const sead::SafeString& name, bool first_condition,
+                        bool second_condition) const;
+    bool getF32IfCopied(f32* value, const sead::SafeString& name, bool first_condition,
+                        bool second_condition) const;
 
     void copyChangedFlags(TriggerParam& other, bool set_all_flags, bool record_copies,
                           bool ignore_temp_flags);
@@ -483,11 +493,18 @@ private:
     friend class SaveMgr;
 
     enum class BitFlag : u8 {
-        _1 = 1,
-        _2 = 2,
-        _4 = 4,
-        _7 = _1 | _2 | _4,
-        _8 = 8,
+        /// Set while the state delegate reports state 1. While any of the merge states is on, a
+        /// flag copy reuses an existing copy record instead of adding a new one.
+        MergeCopyRecordsState1 = 1,
+        /// Set while the state delegate reports state 2.
+        MergeCopyRecordsState2 = 2,
+        /// The save buffer holds copy records that new copies have to be merged into.
+        SaveBufferHasCopyRecords = 4,
+        /// Any of the merge states above.
+        MergeCopyRecords =
+            MergeCopyRecordsState1 | MergeCopyRecordsState2 | SaveBufferHasCopyRecords,
+        /// A bool flag was changed (set by recordFlagChange).
+        BoolFlagChanged = 8,
         EventAssociatedFlagModified = 0x10,
     };
 
@@ -498,7 +515,7 @@ private:
 
     void recordFlagChange(const FlagBase* flag, s32 idx, s32 sub_idx = -1);
 
-    bool shouldFindExistingCopyRecord() const { return mBitFlags.isOn(BitFlag::_7); }
+    bool shouldFindExistingCopyRecord() const { return mBitFlags.isOn(BitFlag::MergeCopyRecords); }
 
     bool shouldSkipRevivingShopItem(bool* is_shop_item, u32 flag_hash, bool is_main_field,
                                     const sead::Buffer<s32>& arrow_counts, s32 col1, s32 row1,

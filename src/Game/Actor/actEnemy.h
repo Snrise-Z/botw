@@ -1,6 +1,7 @@
 #pragma once
 
 #include <prim/seadBitFlag.h>
+#include "Game/Actor/actTargetInfo.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParts.h"
@@ -15,8 +16,13 @@ public:
     /// Returns the enemy's parts actor list.
     ksys::act::ActorParts& getPartsActorList() { return mPartsActorList; }
 
+    TargetInfo& getTargetInfo() { return mTargetInfo; }
+    const TargetInfo& getTargetInfo() const { return mTargetInfo; }
+
 private:
-    /* 0x840 */ u8 _840[0x8e8];
+    /* 0x840 */ u8 _840[0x408];
+    /* 0xc48 */ TargetInfo mTargetInfo;
+    /* 0xce8 */ u8 _ce8[0x1128 - 0xce8];
     /* 0x1128 */ ksys::act::ActorParts mPartsActorList;
     /* 0x1140 */ u8 _1140[0x14e8 - 0x1140];
 

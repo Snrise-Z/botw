@@ -12,6 +12,10 @@ class ActorLinkConstDataAccess;
 class BaseProcLink;
 }  // namespace ksys::act
 
+namespace uking::ai {
+class MessageSenderPreyDead;
+}  // namespace uking::ai
+
 namespace ksys::phys {
 class NavMeshCharacter;
 class SystemGroupHandler;
@@ -23,6 +27,15 @@ enum class ContactLayerType;
 namespace uking::act {
 
 class Guardian;
+
+/// @return the actor that is currently riding @a actor, or nullptr if there is none.
+/// The body (0x7100e81140) has not been decompiled yet; only its signature is known.
+ksys::act::Actor* getRideActor(ksys::act::Actor* actor);
+
+/// Acquires the actor that is currently riding @a actor into @a accessor.
+/// @return whether the actor was acquired.
+/// The body (0x7100e81220) has not been decompiled yet; only its signature is known.
+bool acquireRideActor(ksys::act::Actor* actor, ksys::act::ActorLinkConstDataAccess* accessor);
 
 /// Writes the actor's gravity (scaled by its gravity factor) to @a out.
 /// The body (0x7100ee5b84) has not been decompiled yet; only its signature is known.
@@ -169,6 +182,17 @@ void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
 /// `sead::Vector3f::ones` if the accessor does not hold an actor.
 sead::Vector3f& getField418(ksys::act::ActorLinkConstDataAccess* accessor);
 
+struct TargetInfo;
+
+/// Stores @a link (and optionally the position/rotation) as @a target's current target info.
+void setTargetInfoMaybe(TargetInfo* target, ksys::act::BaseProcLink* link,
+                        const sead::Vector3f* position, const sead::Vector3f* rotation);
+
+/// Sends the prey-dead message to all prey in range of @a actor.
+void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
+                            uking::ai::MessageSenderPreyDead* sender, const sead::Vector3f* pos,
+                            s32 type);
+
 /// Damps the linear velocity of @a cc by @a ratio.
 void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, f32 ratio);
 
@@ -184,6 +208,10 @@ void dampRigidBodyAngularVelocity(ksys::phys::RigidBody* body, f32 ratio);
 /// Returns the "Atk" physics body group name.
 /// The body (0x71007a24bc) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_Atk();
+
+/// Returns the comma-separated list of item tags that an actor can be given.
+/// The body (0x710073bb1c) has not been decompiled yet; only its signature is known.
+const char* getCanGetItemTags();
 
 /// @return the physics system group handler of the actor referenced by @a link for the given
 /// layer type, or null if the proc does not hold an actor.

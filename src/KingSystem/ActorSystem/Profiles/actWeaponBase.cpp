@@ -15,7 +15,7 @@
 namespace ksys::act {
 
 WeaponBase::WeaponBase(const BaseProc::CreateArg& arg) : Actor(arg) {
-    _1c0 = 3;
+    mJobPriority = 3;
 }
 
 // NON_MATCHING: the destruction sequence is identical, but the compiler keeps the member

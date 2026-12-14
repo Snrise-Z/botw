@@ -12,7 +12,8 @@ public:
     ~AwarenessSightSensorParam() override = default;
 
     /* 0x08 */ f32 mRadius{};
-    /* 0x0c */ s32 _c{};
+    /// Cosine of the sight cone's half-angle; the target must be within the cone.
+    /* 0x0c */ f32 mConeCos{};
     /* 0x10 */ f32 _10{};
     /* 0x14 */ f32 _14{};
     /* 0x18 */ f32 _18{};

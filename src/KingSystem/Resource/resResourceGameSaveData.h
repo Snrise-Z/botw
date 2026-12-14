@@ -56,7 +56,7 @@ public:
         Flag() = default;
         Flag(const Flag& other) { *this = other; }
         Flag& operator=(const Flag& other) {
-            _8 = other._8;
+            buffer_offset = other.buffer_offset;
             kv = other.kv;
             type = other.type;
             return *this;
@@ -67,7 +67,8 @@ public:
             s32 value = std::numeric_limits<int>::min();
         };
         KeyValue kv;
-        u32 _8 = 0;
+        /// Offset of the flag's entry in the save data buffer.
+        u32 buffer_offset = 0;
         gdt::FlagType type = gdt::FlagType::Invalid;
     };
     KSYS_CHECK_SIZE_NX150(Flag, 0x10);

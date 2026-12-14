@@ -249,9 +249,9 @@ void Awareness::Instances::calc() {
     }
 }
 
-void Awareness::Instances::calcForEvent(bool check_334) {
+void Awareness::Instances::calcForEvent(bool checkEventFlags) {
     for (int i = 0; i < count; ++i) {
-        if (!check_334 || get(i)->_334 < 0)
+        if (!checkEventFlags || get(i)->mEventFlags < 0)
             get(i)->calcForEvent();
     }
 }

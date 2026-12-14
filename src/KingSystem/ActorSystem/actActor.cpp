@@ -2,6 +2,7 @@
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
+#include "KingSystem/ActorSystem/actChemical.h"
 #include "KingSystem/ActorSystem/aiRootAi.h"
 #include "KingSystem/Mii/miiHylianInfo.h"
 #include "KingSystem/Physics/System/physInstanceSet.h"
@@ -34,6 +35,10 @@ s32 Actor::getMiiColorIndex() const {
     if (!mUMiiHylianInfo)
         return -1;
     return mUMiiHylianInfo->getColorIndex();
+}
+
+chm::Object* Actor::getChemicalObject(s32 index) {
+    return mChemical ? mChemical->getStuff(index) : nullptr;
 }
 
 void Actor::clearFlag(Actor::ActorFlag flag) {

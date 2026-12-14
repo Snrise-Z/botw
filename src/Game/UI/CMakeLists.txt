@@ -38,6 +38,8 @@ target_sources(uking PRIVATE
   uiMapMarkerRemains.h
   uiMapMarkerStartPoint.cpp
   uiMapMarkerStartPoint.h
+  uiMapMarkerTower.cpp
+  uiMapMarkerTower.h
   uiMapMarkerWithLocation.h
   uiMapTileTextureHandle.h
   uiMapTileTextureMaterial.h

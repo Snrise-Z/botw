@@ -1352,6 +1352,7 @@ target_sources(uking PRIVATE
   aiMessageSender8000000.cpp
   aiMessageSender8000000.h
   aiMessageSenderFortressChatEnd.h
+  aiMessageSenderPreyDead.h
   aiMessageSenderPullOutTreeRequest.h
   aiMetalObjectBuried.cpp
   aiMetalObjectBuried.h

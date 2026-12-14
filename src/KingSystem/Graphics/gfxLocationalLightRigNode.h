@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadListImpl.h>
+#include <math/seadVector.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::gfx {
@@ -16,7 +17,7 @@ public:
 
     /// Offset of the node in the rig's node list.
     static constexpr size_t getListNodeOffset() {
-        return offsetof(LocationalLightRigNode, mListNode);
+        return offsetof(LocationalLightRigNode, mRigListNode);
     }
 
     // The two class-specific virtuals are not decompiled yet; they are only declared so that the
@@ -27,21 +28,22 @@ public:
     virtual void notify(const void* a, const void* b, const void* c, u32 flag);
 
 private:
-    void* _08;                 // 0x08
-    void* _10;                 // 0x10
-    sead::ListNode mListNode;  // 0x18
-    void* _28;                 // 0x28
-    void* _30;                 // 0x30
-    bool _38;                  // 0x38
+    sead::ListNode mListNode;        // 0x08 (list not yet identified)
+    sead::ListNode mRigListNode;     // 0x18
+    sead::ListNode mUpdateListNode;  // 0x28
+
+    bool mEnabled;             // 0x38
     LocationalLightRig* mRig;  // 0x40
-    void* _48;                 // 0x48
-    u16 _50;                   // 0x50
-    u16 _52;                   // 0x52
-    u16 _54;                   // 0x54
-    u8 _56[0x1a];              // 0x56
-    s32 _70;                   // 0x70
+    void* mNodeData;           // 0x48 (never read by decompiled code)
+    s16 mNodeIndex;            // 0x50
+    s16 mEndNodeIndex;         // 0x52
+    u16 mFlags;                // 0x54
+    sead::Vector3f mStartPos;  // 0x58
+    sead::Vector3f mEndPos;    // 0x64
+    s32 mLightType;            // 0x70
     LocationalLight* mLight;   // 0x78
-    void* _80;                 // 0x80
+    f32 mFlickerPhase;         // 0x80
+    f32 mFlickerAmount;        // 0x84
 };
 KSYS_CHECK_SIZE_NX150(LocationalLightRigNode, 0x88);
 

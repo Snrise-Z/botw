@@ -4,7 +4,6 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorSystem.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
-#include "KingSystem/Event/evtActorBindings.h"
 #include "KingSystem/Event/evtActorFactory.h"
 #include "KingSystem/Event/evtActorManager.h"
 #include "KingSystem/Event/evtEvent.h"
@@ -12,6 +11,7 @@
 #include "KingSystem/Event/evtEventFlowMgr.h"
 #include "KingSystem/Event/evtInfoData.h"
 #include "KingSystem/Event/evtManager.h"
+#include "KingSystem/Event/evtMovieDemoStateBase.h"
 namespace ksys::evt {
 
 // NON_MATCHING: the compiler initialises the members with default initialisers in a different
@@ -37,7 +37,7 @@ Context::Context(sead::Heap* heap, const BaseProcLinkForEvent& base) : mHeap(hea
         mHasActor = false;
     }
 
-    mActorBindings = Manager::instance()->getActorFactory()->createActorBindings(heap);
+    mMovieDemoState = Manager::instance()->getActorFactory()->makeMovieDemoState(heap);
 
     Event::InitArg arg;
     arg.mHeap = heap;
@@ -228,8 +228,8 @@ Context::~Context() {
     }
     mEvents.freeBuffer();
 
-    if (mActorBindings)
-        delete mActorBindings;
+    if (mMovieDemoState)
+        delete mMovieDemoState;
 
     if (mChildEventFlows.isBufferReady()) {
         for (s32 i = 0; i < mChildEventFlows.size(); ++i) {
