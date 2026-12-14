@@ -4,6 +4,7 @@
 #include <heap/seadHeap.h>
 #include <heap/seadHeapMgr.h>
 #include <math/seadMathCalcCommon.h>
+#include <nn/util/util_ResDic.h>
 
 #include <common/aglGPUMemBlock.h>
 #include <detail/aglPrivateResource.h>
@@ -16,6 +17,7 @@
 #include "gsys/gsysG3dResMaterialEx.h"
 #include "gsys/gsysModelMgr.h"
 #include "gsys/gsysModelShaderArchive.h"
+#include "gsys/gsysORUtil.h"
 
 namespace gsys {
 
@@ -23,6 +25,12 @@ namespace {
 /// The memory attribute of the display list block. agl leaves this flag unnamed, so name the raw
 /// value here.
 constexpr agl::MemoryAttribute cDisplayListMemoryAttribute = static_cast<agl::MemoryAttribute>(1);
+
+/// The extension of a shader archive that is embedded in a .bfres file.
+const char* const cShaderArchiveExtension = "bfsha";
+
+/// Suffix that marks a shader archive that is specific to a platform and must be skipped.
+const char* const cPlatformShaderArchiveSuffix = "_pc";
 }  // namespace
 
 ModelResource::CreateArg::CreateArg(void* res) : mRes(res), mShaderArchives() {
@@ -37,6 +45,99 @@ ModelResource::CreateArg::CreateArg(void* res) : mRes(res), mShaderArchives() {
 
 void ModelResource::CreateArg::pushBack(ModelShaderArchive* shader) {
     mShaderArchives.pushBack(shader);
+}
+
+ModelResource::CreateResult ModelResource::create_(const CreateArg& arg, sead::Heap* heap) {
+    ModelResourceMgr::instance()->mCS.lock();
+
+    ModelResourceMgr::SearchResult result;
+    if (ModelResourceMgr::instance()->search_(arg.mRes, &result)) {
+        ModelResourceMgr::instance()->mCS.unlock();
+
+        while (!result.mResource->isValid())
+            ;
+
+        return {result.mResource, false};
+    }
+
+    sead::Heap* heap2 = agl::detail::PrivateResource::instance()->getDebugHeap();
+    auto* resource = new (heap, 8) ModelResource(arg, heap, heap2);
+    ModelResourceMgr::instance()->add_(resource);
+    ModelResourceMgr::instance()->mCS.unlock();
+
+    resource->initialize_(heap, heap2);
+    return {resource, true};
+}
+
+bool ModelResource::isValid() const {
+    mCS.lock();
+    const bool valid = mFlags & Flag_Initialized;
+    mCS.unlock();
+    return valid;
+}
+
+void ModelResource::destroy(ModelResource* resource) {
+    if (resource)
+        delete resource;
+}
+
+nn::g3d::ResShaderProgram*
+ModelResource::searchModelShader(const nn::g3d::ResModel* model,
+                                 const G3dResMaterialEx* material) const {
+    const nn::g3d::ResMaterial* const res_material = material->getResMaterial();
+    for (ModelShaderArchive& archive : mShaderArchives) {
+        nn::g3d::ResShaderProgram* program = archive.searchModelShader(model, res_material);
+        if (program)
+            return program;
+    }
+    return nullptr;
+}
+
+size_t ModelResource::getResFileSize() const {
+    return mResFile->GetFileSize();
+}
+
+G3dResModelEx* ModelResource::getG3dResModelEx(int index) {
+    return &mModels[index];
+}
+
+G3dResAnimationEx* ModelResource::getG3dResSkeletalAnmEx(int index) {
+    return &mSkeletalAnimations[index];
+}
+
+G3dResAnimationEx* ModelResource::getG3dResMaterialAnmEx(MaterialAnmType type, int index) {
+    return &mMaterialAnimations[static_cast<s32>(type)][index];
+}
+
+s32 ModelResource::searchG3dResSkeletalAnmExIndex(const sead::SafeStringBase<char>& name) const {
+    const nn::g3d::ResFile* const res_file = mResFile;
+    const char* const str = name.cstr();
+    const auto* dict = reinterpret_cast<const nn::util::ResDic*>(res_file->mSkeleAnimDictOffset);
+    if (!dict)
+        return -1;
+    return dict->FindIndex(str);
+}
+
+s32 ModelResource::searchG3dResMaterialAnmExIndex(MaterialAnmType type,
+                                                  const sead::SafeStringBase<char>& name) const {
+    const s32 type_index = static_cast<s32>(type);
+    for (s32 i = 0; i < mMaterialAnimationCounts[type_index]; ++i) {
+        if (name == mMaterialAnimations[type_index][i].getName())
+            return i;
+    }
+    return -1;
+}
+
+void ModelResource::countUpAnimationReferenceCounter() {
+    mAnimationReferenceCounter.increment();
+}
+
+void ModelResource::countDownAnimationReferenceCounter() {
+    mAnimationReferenceCounter.decrement();
+}
+
+u32 ModelResource::getAnimationReferenceCounter() const {
+    return mAnimationReferenceCounter.load();
 }
 
 // NON_MATCHING: clang allocates registers and schedules instructions differently throughout this
@@ -265,6 +366,120 @@ void ModelResource::initialize_(sead::Heap* heap, sead::Heap* heap2) {
     mFlags |= Flag_Initialized;
 
     mCS.unlock();
+}
+
+// NON_MATCHING: clang keeps a few more values live across the large embedded-file scan loop and
+// the heap/callback calls, so registers are allocated differently and some stores are scheduled
+// earlier than in the original. Every allocation, loop bound and field access is identical (the
+// stack frame size matches exactly).
+ModelResource::ModelResource(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2)
+    : mListNode(), mResFile(nullptr), mModels(nullptr), mTextures(nullptr),
+      mSkeletalAnimations(nullptr), mShaderArchiveCount(0), mShaderArchiveArray(nullptr),
+      mShaderArchives(), mNameNodes(), mMaterialBuffer(), mBuffer(), mMaterialObjBlock(),
+      mDisplayListBlock(), mUsedSize(0), mFlags(0), mCallback(nullptr),
+      mAnimationReferenceCounter(0), mCS(), mIndex(0),
+      // The texture type doubles as the buffer count; -1 selects the default of two textures.
+      mBufferNum(static_cast<u8>(arg.mTextureType == -1 ? 2 : arg.mTextureType)),
+      mMaterialObjPool() {
+    for (s32 i = 0; i < 6; ++i)
+        mMaterialAnimations[i] = nullptr;
+    for (s32 i = 0; i < 6; ++i)
+        mMaterialAnimationCounts[i] = 0;
+
+    if (!heap)
+        heap = sead::HeapMgr::instance()->getCurrentHeap();
+
+    const size_t free_size = heap->getFreeSize();
+
+    ORUtil::setNodeMeta(&mNameNodes[0], ORUtil::Category::Resource, ORUtil::Attribute::Folder,
+                        heap2);
+    ORUtil::setNodeMeta(&mNameNodes[1], ORUtil::Category::Resource, ORUtil::Attribute::Folder,
+                        heap2);
+
+    mCallback = arg.mCallback;
+    mResFile = nn::g3d::ResFile::ResCast(arg.mRes);
+    agl::g3d::ResFile::Setup(mResFile);
+
+    if (mCallback) {
+        const ModelResourceSetupArg setup_arg{mResFile, this};
+        mCallback->onCreate(setup_arg, heap);
+    }
+
+    if (mResFile->mExternalFileCount != 0) {
+        void* archive_infos[0xff];
+        s32 archive_num = 0;
+
+        for (s32 i = 0; i < mResFile->mExternalFileCount; ++i) {
+            const auto* dict =
+                reinterpret_cast<const nn::util::ResDic*>(mResFile->mEmbeddedFilesDictOffset);
+            // The dictionary keys are the embedded file names.
+            sead::SafeString name(dict->GetKey(i).data());
+
+            sead::FixedSafeString<1024> prefix(sead::SafeString::cEmptyString);
+            sead::SafeString extension;
+            const char* name_str = name.cstr();
+            const s32 name_len = name.calcLength();
+            for (s32 j = 0; j < name_len; ++j) {
+                if (name_str[j] == '.') {
+                    extension = name_str + j + 1;
+                    break;
+                }
+                prefix.append(name_str[j]);
+            }
+
+            if (extension == cShaderArchiveExtension &&
+                !prefix.endsWith(cPlatformShaderArchiveSuffix)) {
+                archive_infos[archive_num++] =
+                    reinterpret_cast<void*>(mResFile->mEmbeddedFilesOffset + i * 0x10);
+            }
+        }
+
+        if (archive_num > 0) {
+            auto* archives = new (heap, 8, std::nothrow) ModelShaderArchive[archive_num];
+            if (archives) {
+                mShaderArchiveCount = archive_num;
+                mShaderArchiveArray = archives;
+            }
+        }
+
+        const s32 total = mShaderArchiveCount + arg.mShaderArchives.size();
+        if (total >= 1)
+            mShaderArchives.allocBuffer(total, heap, 8);
+
+        for (s32 i = 0; i < mShaderArchiveCount; ++i) {
+            mShaderArchives.pushBack(&mShaderArchiveArray[i]);
+            mShaderArchiveArray[i].setBinary(*reinterpret_cast<void**>(archive_infos[i]));
+        }
+        for (s32 i = 0; i < arg.mShaderArchives.size(); ++i)
+            mShaderArchives.pushBack(arg.mShaderArchives[i]);
+    }
+
+    if (arg.mBindTexture)
+        mFlags |= Flag_BindTexture;
+    else
+        mFlags &= ~Flag_BindTexture;
+    if (arg.mCreateShapeInfo)
+        mFlags |= Flag_CreateShapeInfo;
+    else
+        mFlags &= ~Flag_CreateShapeInfo;
+    if (arg.mCreateMaterialInfo)
+        mFlags |= Flag_CreateMaterialInfo;
+    else
+        mFlags &= ~Flag_CreateMaterialInfo;
+    if (arg.mCreateTextureInfo)
+        mFlags |= Flag_CreateTextureInfo;
+    else
+        mFlags &= ~Flag_CreateTextureInfo;
+
+    if (heap2) {
+        // The file name is the resource's human-readable display name; only the node meta uses it.
+        sead::FormatFixedSafeString<1024> name(
+            // ResFile+0x20 holds the file name; skip its 2-byte length prefix.
+            "%s", reinterpret_cast<const char*>(mResFile->mFileNameLength) + 2);
+        ORUtil::setNodeMetaIcon(this, ORUtil::Icon::Nw3DEditor1, heap2);
+    }
+
+    mUsedSize += free_size - heap->getFreeSize();
 }
 
 // The member's destructor is elided by the optimiser, so it is called explicitly to keep the

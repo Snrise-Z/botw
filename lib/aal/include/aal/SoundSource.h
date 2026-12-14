@@ -22,6 +22,7 @@ class Arbiter;
 class AssetInfo;
 class Emitter;
 class Handle;
+class ISpeakerBalanceSupplier;
 class MarkerController;
 class SoundGroup;
 class SoundSourceUnifier;
@@ -40,6 +41,7 @@ public:
         None = 0,
         StartDelay = 1,
         Playing = 2,
+        Stopping = 6,
         Stopped = 7,
     };
 
@@ -71,10 +73,14 @@ public:
     bool setFadeInTime(f32 time);
     bool setReleaseCurveType(FadeCurveType curve_type);
     bool setVirtualizeMode(VirtualizeMode mode);
+    bool setSpeakerBalanceSupplier(ISpeakerBalanceSupplier* supplier);
     bool isVirtualized() const;
     bool isVirtualized(VirtualizedBy by) const;
+    void setPriority(f32 priority);
+    f32 getFadeInTimeIfBeforePlaying() const;
     s32 getChannelNum(s32 channel_index) const;
     s32 getPlaySamplePosition() const;
+    f32 getAggregatedPriority() const;
     const AssetInfo* getAssetInfo() const;
     const char* getAssetName() const;
     const sead::SafeString& getSoundGroupName() const;
@@ -92,43 +98,48 @@ public:
     friend class GroupLimiter;
     friend class Handle;
     friend class SoundSourceUnifier;
-
-private:
+    friend class SpeakerBalanceUnifier;
     friend class Arbiter;
     friend class Emitter;
     friend class RequestSoundLimiter;
     friend class SoundGroup;
+    friend class SoundSourceSortFuncs;
+    friend class SoundSourceUnifierTarget;
 
-    u8 _8[0x4];                             // 0x008
-    volatile State mState;                  // 0x00c (read without caching)
-    u32 mId;                                // 0x010
-    u16 mFlags;                             // 0x014
-    u8 mPauseFlags;                         // 0x016
-    u8 _17[0x1];                            // 0x017
-    f32 mPlayingTime;                       // 0x018
-    u8 _1c[0xc];                            // 0x01c
-    f32 mStartDelayTime;                    // 0x028
-    f32 mFadeInTime;                        // 0x02c
-    FadeCurveType mFadeCurveType;           // 0x030
-    u8 _34[0x4];                            // 0x034
-    SoundParam mDefaultParam;               // 0x038
-    SoundParam mParam;                      // 0x078
-    u8 _b8[0x12];                           // 0x0b8
-    u16 mNumChannels;                       // 0x0ca
-    u8 _cc[0xc];                            // 0x0cc
-    f32 mVolumeScale;                       // 0x0d8
-    f32 mPriorityScale;                     // 0x0dc
-    u8 _e0[0x8];                            // 0x0e0
-    SoundGroup* mSoundGroup;                // 0x0e8
-    Emitter* mEmitter;                      // 0x0f0
-    u8 _f8[0x28];                           // 0x0f8
-    SpatialSetting mSpatialSetting;         // 0x120
-    SpatialCalculator* mSpatialCalculator;  // 0x1a0
-    u8 _1a8[0x10];                          // 0x1a8
-    MarkerController* mMarkerController;    // 0x1b8
-    u8 _1c0[0x10];                          // 0x1c0
-    sead::ListNode mSoundGroupListNode;     // 0x1d0
-    sead::ListNode mListNode;               // 0x1e0
+private:
+    u8 _8[0x4];                                        // 0x008
+    volatile State mState;                             // 0x00c (read without caching)
+    u32 mId;                                           // 0x010
+    u16 mFlags;                                        // 0x014
+    u8 mPauseFlags;                                    // 0x016
+    u8 _17[0x1];                                       // 0x017
+    f32 mPlayingTime;                                  // 0x018
+    u8 _1c[0xc];                                       // 0x01c
+    f32 mStartDelayTime;                               // 0x028
+    f32 mFadeInTime;                                   // 0x02c
+    FadeCurveType mFadeCurveType;                      // 0x030
+    u8 _34[0x4];                                       // 0x034
+    SoundParam mDefaultParam;                          // 0x038
+    SoundParam mParam;                                 // 0x078
+    u8 _b8[0x10];                                      // 0x0b8
+    u16 mInteriorNum;                                  // 0x0c8
+    u16 mNumChannels;                                  // 0x0ca
+    u8 _cc[0x8];                                       // 0x0cc
+    f32 mPriority;                                     // 0x0d4
+    f32 mVolumeScale;                                  // 0x0d8
+    f32 mPriorityScale;                                // 0x0dc
+    u8 _e0[0x8];                                       // 0x0e0
+    SoundGroup* mSoundGroup;                           // 0x0e8
+    Emitter* mEmitter;                                 // 0x0f0
+    ISpeakerBalanceSupplier* mSpeakerBalanceSupplier;  // 0x0f8
+    u8 _100[0x20];                                     // 0x100
+    SpatialSetting mSpatialSetting;                    // 0x120
+    SpatialCalculator* mSpatialCalculator;             // 0x1a0
+    u8 _1a8[0x10];                                     // 0x1a8
+    MarkerController* mMarkerController;               // 0x1b8
+    u8 _1c0[0x10];                                     // 0x1c0
+    sead::ListNode mSoundGroupListNode;                // 0x1d0
+    sead::ListNode mListNode;                          // 0x1e0
 };
 
 KSYS_CHECK_SIZE_NX150(SoundSource, 0x1f0);

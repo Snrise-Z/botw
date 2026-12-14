@@ -77,6 +77,7 @@ public:
 
     bool isFairy() const { return mFlags.isOn(Flag::IsFairy); }
     bool isTypeInsect() const { return mFlags.isOn(Flag::IsTypeInsect); }
+    bool isPutScatter() const { return mFlags.isOn(Flag::PutScatter); }
 
     ksys::phys::RigidBody* getActorBody() const { return mActorBody; }
     const sead::Matrix34f& getMtx() const { return mMtx; }
@@ -88,7 +89,10 @@ public:
     f32 getDemoDuration() const { return mDemoDuration; }
 
     s32 getDemoIndex() const { return mDemoIndex; }
+    void setDemoIndex(s32 index) { mDemoIndex = index; }
+    sead::Quatf& getDemoQuat() { return mDemoQuat; }
     const sead::Quatf& getDemoQuat() const { return mDemoQuat; }
+    sead::Vector3f& getDemoOffset() { return mDemoOffset; }
     const sead::Vector3f& getDemoOffset() const { return mDemoOffset; }
 
     s32 getIndex() const { return mIndex; }
@@ -101,6 +105,7 @@ public:
     void wakeActor();
 
     void getBodyTransform(sead::Matrix34f* out);
+    void getBodyPosAndRot(sead::Vector3f* out_pos, sead::Quatf* out_rot);
 
     ksys::phys::RigidBody* getBody() const { return mBody; }
 

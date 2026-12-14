@@ -71,7 +71,11 @@ target_sources(uking PRIVATE
   uiMapTileTextureSlot.h
   uiMaterialTextureMap.h
   uiMessageGetGearPart.h
+  uiMotorcycleGaugePart.cpp
+  uiMotorcycleGaugePart.h
   uiNumberPart.h
+  uiPaAppMapSensorPart.cpp
+  uiPaAppMapSensorPart.h
   uiPaneSlideGroupMaybe.cpp
   uiPaneSlideGroupMaybe.h
   uiPaneSlideItemMaybe.h

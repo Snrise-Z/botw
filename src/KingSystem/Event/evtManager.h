@@ -29,6 +29,10 @@ namespace uking::act {
 class ICamera;
 }
 
+namespace uking {
+class SaveSystem;
+}
+
 namespace ksys {
 struct MesTransceiverId;
 }  // namespace ksys
@@ -83,6 +87,9 @@ public:
     /// Returns the XLink user information of the event that is currently selected, if any.
     EventXlinkInfo* __auto8() const;
     bool hasActiveEvent() const;
+
+    /// Returns the proc link of the active event's "Argument" (or "Current") actor, if any.
+    act::BaseProcLink* __auto5();
 
     /// Returns whether the active event flow's name and entry point match the given names.
     /// An empty entry point matches any entry point.
@@ -184,6 +191,7 @@ public:
 
 private:
     friend class Context;
+    friend class uking::SaveSystem;
 
     void handleAck(const ksys::MessageAck& ack) override;
     int handleMessage(const ksys::Message& message) override;
