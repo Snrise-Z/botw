@@ -41,6 +41,8 @@ public:
     f32 getFontWidth() override;
 
 private:
+    friend class DebugMenu;
+
     f32 mLineHeight;  // 0x08
     f32 mFontWidth;   // 0x0c
 };

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <container/seadListImpl.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
 #include "KingSystem/Utils/Types.h"
@@ -10,6 +11,10 @@
 
 namespace sead {
 
+class DebugMenu;
+class DebugMenuSkinBase;
+class DrawContext;
+
 /// A page of a debug menu.
 class DebugMenuPageBase {
 public:
@@ -17,14 +22,44 @@ public:
 
     virtual ~DebugMenuPageBase();
 
+    virtual s32 calc();
+    virtual void draw(DrawContext* context);
+    virtual void dump();
+
+    /// Pauses or resumes updates of this page.
+    virtual void setPause(bool pause);
+
+    /// Size in bytes of one entry on this page.
+    virtual s32 getItemSize_() const;
+
     /// Makes the entry at `index` the selected one.
     void setCurrentItemIndex(s32 index);
 
     DebugMenuItemList& getItems() { return mItems; }
 
 protected:
+    friend class DebugMenu;
+
     // 0x08: not decompiled yet.
-    u8 _8[0xf8];
+    u8 _8[0x18];
+
+    /// Node in the menu's list of pages.
+    sead::ListNode mListNode;  // 0x20
+
+    /// Node in the menu's navigation stack.
+    sead::ListNode mActiveListNode;  // 0x30
+
+    /// Menu this page belongs to; null while the page is not appended to a menu.
+    DebugMenu* mDebugMenu;  // 0x40
+
+    // 0x48: not decompiled yet.
+    u8 _48[0x18];
+
+    /// Skin that the page is drawn with.
+    DebugMenuSkinBase* mSkin;  // 0x60
+
+    // 0x68: not decompiled yet.
+    u8 _68[0x98];
 
     /// The entries on this page, in the order they are displayed.
     DebugMenuItemList mItems;  // 0x100

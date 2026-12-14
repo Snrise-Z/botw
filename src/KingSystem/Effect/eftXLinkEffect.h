@@ -19,6 +19,8 @@ class Effect {
 public:
     void fadeXLink();
     bool isValid() const;
+    /// Returns whether the effect's ELink (0), SLink (1) or both (2) handles are valid.
+    bool isValid(s32 link_type) const;
     void setMtx(const sead::Matrix34f& mtx);
     void setPos(const sead::Vector3f& pos);
 

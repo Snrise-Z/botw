@@ -1340,6 +1340,7 @@ target_sources(uking PRIVATE
   aiMessageReceiverOpenDoor.h
   aiMessageReceiverPreyDead.h
   aiMessageReceiverPullOutTreeReady.h
+  aiMessageReceiverRepairParts.h
   aiMessageReceiverSeqNext.h
   aiMessageReceiverStopOrderMaybe.cpp
   aiMessageReceiverStopOrderMaybe.h
