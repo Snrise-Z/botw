@@ -9,8 +9,6 @@ class IkControllerBase;
 
 namespace uking::act {
 
-class PartsActorList;
-
 /// Base class shared by the NPC actors.
 /// TODO: only the parts needed by the decompiled NPC code are modelled so far. The members
 /// belonging to NPCBase itself are still opaque.
@@ -25,7 +23,6 @@ public:
     void preDelete2_(const ksys::act::BaseProc::PreDeleteArg& arg) override;
 
     virtual ksys::phys::IkControllerBase* getIkController();
-    virtual PartsActorList& getPartsActorList();
 
 private:
     // NPCBase's own members are not decompiled yet.

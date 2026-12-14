@@ -10,6 +10,7 @@
 #include "Game/Actor/actHorseRideInfo.h"
 #include "Game/Actor/actNpcShopData.h"
 #include "KingSystem/ActorSystem/actActorContactCollector.h"
+#include "KingSystem/ActorSystem/actActorParts.h"
 #include "KingSystem/ActorSystem/actActorWeapons.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Physics/physMaterialMask.h"
@@ -33,6 +34,9 @@ public:
     ~NPC() override;
 
     static NPC* construct(const ksys::act::BaseProc::CreateArg& arg, sead::Heap* heap);
+
+    /// Returns the NPC's parts actor list.
+    ksys::act::ActorParts* getPartsActorList() final override { return &mPartsActorList; }
 
     /// The NPC's ride information.
     class RideInfo : public HorseRideInfo {
