@@ -283,6 +283,10 @@ s32 getPartsActorDropTableIndex(ksys::act::Actor* actor, ksys::act::BaseProcLink
 bool selectYigaAssassinNameAndWeapon(sead::SafeString* name, sead::SafeString* weapon,
                                      bool is_junior, const char* npc_name);
 
+/// @return the range within which an attack from the weapon in slot @a weapon_idx counts as a
+/// just-avoid for @a actor.
+f32 getWeaponJustAvoidAcceptRange(ksys::act::Actor* actor, s32 weapon_idx);
+
 }  // namespace uking::act
 
 namespace ksys::act {

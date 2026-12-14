@@ -25,6 +25,22 @@ public:
     bool areExtraActorsReady() const;
     bool hasCanPullGiantObjectTag();
 
+    /// Describes an action that an equipped weapon should perform on a later frame.
+    /// The fields after @a dir_type have not been identified yet.
+    struct PendingData {
+        s32 action;      // 0x00
+        s32 action_arg;  // 0x04
+        f32 value;       // 0x08
+        f32 rate;        // 0x0c
+        s32 dir_type;    // 0x10
+        u8 flag;         // 0x14
+        s32 _18;         // 0x18
+        s32 _1c;         // 0x1c
+        s32 _20;         // 0x20
+        s32 _24;         // 0x24
+        u8 _28;          // 0x28
+    };
+
     void spawnExtraActor1();
     void spawnExtraActor2();
 
