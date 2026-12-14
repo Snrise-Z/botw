@@ -28,12 +28,11 @@ public:
     void initHitWithGuard(const sead::Vector3f& position, const sead::Vector3f& normal,
                           const ksys::phys::MaterialMask& attacker_material_mask,
                           const ksys::phys::MaterialMask& target_material_mask,
-                          ksys::act::PhysicsUserTag* target_sensor,
-                          ksys::act::PhysicsUserTag* attacker_sensor);
+                          ksys::act::PhysicsUserTag* target_sensor, AtkSensor* attacker_sensor);
 
-    HitInfoBaseMaybe& operator=(const HitInfoBaseMaybe& other);
+    HitInfoBaseMaybe& operator=(HitInfoBaseMaybe& other);
 
-    /* 0x00 */ sead::Vector3f mPosition;
+    /* 0x00 */ sead::Vector3f mPosition{0, 0, 0};
     /* 0x0c */ sead::Vector3f mNormal{0, 0, 1};
     /// Guard related flags (set by initHitWithGuard).
     /* 0x18 */ u32 mFlags = 0;
