@@ -1,6 +1,9 @@
 #include "Game/Actor/Player/actCarriedItemSlots.h"
 
 #include <gsys/gsysModel.h>
+#include <math/seadMathCalcCommon.h>
+#include <math/seadMatrixCalcCommon.h>
+#include <math/seadQuatCalcCommon.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadScopedLock.h>
 #include "Game/Actor/Player/actPlayerCarryBoxMgr.h"
@@ -215,6 +218,268 @@ bool CarriedItemSlots::isInActiveCarryBoxDemo() const {
         return mgr->isDemoActive();
 
     return false;
+}
+
+// NON_MATCHING: pure codegen difference. Register allocation, instruction scheduling and one saved
+// floating-point register differ in the matrix and quaternion code, so the stack frame is slightly
+// larger; the computations and the calls are identical.
+bool CarriedItemSlots::calcItemMtxForDemo(sead::Matrix34f* out, s32 index) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    if (index >= mUsedSlots.size())
+        return false;
+
+    auto* slot = mUsedSlots[index];
+    if (!slot)
+        return false;
+
+    auto* mgr = PlayerCarryBoxMgr::instance();
+    if (!mgr)
+        return false;
+
+    const s32 num_items = getNumItems();
+    // The original reads the item count a second time here; its value is not used.
+    getNumItems();
+
+    s32 demo_index;
+    if (!slot->isFairy()) {
+        demo_index = slot->getDemoIndex();
+        for (s32 i = 0; i < slot->getDemoIndex(); ++i) {
+            if (mUsedSlots[i]->isFairy())
+                --demo_index;
+        }
+    } else {
+        demo_index = slot->getDemoIndex();
+        for (s32 i = 0; i < slot->getDemoIndex(); ++i) {
+            if (!mUsedSlots[i]->isFairy())
+                --demo_index;
+        }
+        demo_index = num_items - 1 - demo_index;
+    }
+
+    if (demo_index == -1 || !((mgr->mDemoItemFlags >> demo_index) & 1)) {
+        slot->getBodyTransform(out);
+        return true;
+    }
+
+    const sead::Matrix34f& anim_root =
+        slot->isFairy() ? mgr->mDemoFairyAnimRootMtx : mgr->mDemoLocAnimRootMtx;
+    out->setMul(anim_root, mgr->mItemMtxs[demo_index]);
+    out->setMul(mgr->mDemoBaseMtx, *out);
+
+    const sead::Vector3f translation = out->getTranslation();
+    const f32 rate = sead::Mathf::sin(mgr->mDemoAngle * 1.5707964f);
+    const f32 inv_rate = 1.0f - rate;
+
+    sead::Quatf slerped;
+    slerped.slerpTo(slot->getDemoQuat(), sead::Quatf::unit, rate);
+
+    sead::Quatf base_quat;
+    out->toQuat(base_quat);
+
+    out->fromQuat(base_quat * slerped);
+    out->m[0][3] = translation.x - inv_rate * slot->getDemoOffset().x;
+    out->m[1][3] = translation.y - inv_rate * slot->getDemoOffset().y;
+    out->m[2][3] = translation.z - inv_rate * slot->getDemoOffset().z;
+
+    return true;
+}
+
+s32 CarriedItemSlots::getNumItems() {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    return mUsedSlots.size();
+}
+
+s32 CarriedItemSlots::getNumFairyItems() {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    s32 count = 0;
+    for (s32 i = 0, n = mUsedSlots.size(); i < n; ++i) {
+        if (mUsedSlots[i]->isFairy())
+            ++count;
+    }
+
+    return count;
+}
+
+// NON_MATCHING: pure codegen difference. The 12-byte vector copy is emitted as three separate
+// 32-bit load/store pairs instead of a 64-bit pair followed by a 32-bit store; the values copied
+// are identical.
+void CarriedItemSlots::getItemPutRotate(sead::Vector3f* out, s32 index) {
+    if (!out)
+        return;
+
+    auto* mgr = PlayerCarryBoxMgr::instance();
+    if (!mgr)
+        return;
+
+    const auto& rot = mgr->getItemPutRotate(index);
+    out->x = rot.x;
+    out->y = rot.y;
+    out->z = rot.z;
+}
+
+// NON_MATCHING: pure codegen difference. The compiler assigns `this` and the manager pointer to
+// the opposite registers from the original; the instruction sequence and the tail call are
+// identical.
+void CarriedItemSlots::getItemPutOffset(sead::Vector3f* out, s32 index) {
+    if (!out)
+        return;
+
+    auto* mgr = PlayerCarryBoxMgr::instance();
+    if (!mgr)
+        return;
+
+    mgr->getItemPutOffset(out, getNumItems(), index);
+}
+
+ksys::act::BaseProcLink* CarriedItemSlots::getItemActorLink(s32 index) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    if (index < 0)
+        return nullptr;
+
+    if (getNumItems() <= index)
+        return nullptr;
+
+    return mUsedSlots[index]->getActorLink();
+}
+
+s32 CarriedItemSlots::getItemActorNames(ksys::act::Actor*,
+                                        sead::Buffer<sead::FixedSafeString<64>>* names) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    s32 count = 0;
+    for (s32 i = 0, n = mUsedSlots.size(); i < n; ++i) {
+        if (count >= names->size())
+            break;
+
+        if (mUsedSlots[i]->getActorName(&(*names)[count]))
+            ++count;
+    }
+
+    return count;
+}
+
+void CarriedItemSlots::startItemsDemo() {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    for (s32 i = 0, n = mUsedSlots.size(); i < n; ++i)
+        mUsedSlots[i]->startDemo();
+}
+
+f32 CarriedItemSlots::getItemDemoProgress(ksys::act::BaseProc* actor, f32 time) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    f32 progress = 0.0f;
+    for (s32 i = 0, n = mUsedSlots.size(); i < n; ++i) {
+        if (!mUsedSlots[i]->isActor(actor))
+            continue;
+
+        const s32 index = mUsedSlots[i]->getIndex();
+        {
+            const auto lock2 = sead::makeScopedLock(mCriticalSection);
+
+            if (u32(index) < 5) {
+                const auto& slot = mSlots[index];
+                if (slot.getDemoDuration() <= 0.0f)
+                    progress = slot.getDemoStartTime() > time ? 0.0f : 1.0f;
+                else
+                    progress = sead::Mathf::clamp(
+                        (time - slot.getDemoStartTime()) / slot.getDemoDuration(), 0.0f, 1.0f);
+            }
+        }
+        break;
+    }
+
+    return progress;
+}
+
+// NON_MATCHING: pure codegen difference. The compiler keeps the slot index in a different form
+// (shifted 64-bit counter) and allocates registers differently, so the post-removal block is not
+// laid out exactly like the original; the calls and control flow are identical.
+bool CarriedItemSlots::removeItemByLink(ksys::act::BaseProcLink* link, bool delete_immediately) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    CarryBoxItemSlot* slot = nullptr;
+    for (s32 i = 0, n = mUsedSlots.size(); i < n; ++i) {
+        if (mUsedSlots[i]->isActorLink(*link)) {
+            slot = mUsedSlots[i];
+            mUsedSlots.erase(i);
+            break;
+        }
+    }
+
+    if (!slot) {
+        for (s32 i = 0, n = mUsedSlots.size(); i < n; ++i) {
+            if (mUsedSlots[i]->hasSameActorNameAsLink(*link)) {
+                slot = mUsedSlots[i];
+                mUsedSlots.erase(i);
+                break;
+            }
+        }
+    }
+
+    if (!slot)
+        return false;
+
+    slot->releaseAndDeleteActor(delete_immediately);
+    mFreeSlots.pushBack(slot);
+
+    for (s32 i = 0, n = getNumItems(); i < n; ++i)
+        mUsedSlots[i]->setIndex(i);
+
+    if (getNumItems() < 1) {
+        auto* mgr = PlayerCarryBoxMgr::instance();
+        if (mgr)
+            mgr->handleCarryBoxEventMaybe(6, this);
+    }
+
+    --mPendingCount;
+    return true;
+}
+
+// NON_MATCHING: pure codegen difference. As in removeItemByLink, the slot index representation and
+// register allocation differ; the calls and control flow are identical.
+bool CarriedItemSlots::removeItemActor(ksys::act::Actor* actor) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    CarryBoxItemSlot* slot = nullptr;
+    for (s32 i = 0, n = mUsedSlots.size(); i < n; ++i) {
+        if (mUsedSlots[i]->isActor(actor)) {
+            slot = mUsedSlots[i];
+            mUsedSlots.erase(i);
+            break;
+        }
+    }
+
+    if (!slot) {
+        for (s32 i = 0, n = mUsedSlots.size(); i < n; ++i) {
+            if (mUsedSlots[i]->hasSameActorName(actor)) {
+                slot = mUsedSlots[i];
+                mUsedSlots.erase(i);
+                break;
+            }
+        }
+    }
+
+    if (!slot)
+        return false;
+
+    mFreeSlots.pushBack(slot);
+
+    for (s32 i = 0, n = getNumItems(); i < n; ++i)
+        mUsedSlots[i]->setIndex(i);
+
+    if (getNumItems() < 1) {
+        auto* mgr = PlayerCarryBoxMgr::instance();
+        if (mgr)
+            mgr->handleCarryBoxEventMaybe(6, this);
+    }
+
+    --mPendingCount;
+    return true;
 }
 
 }  // namespace uking
