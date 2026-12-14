@@ -736,8 +736,9 @@ bool IceMakerMgr::isPlaceableWaterHit(const ksys::phys::MaterialMask& mask,
 }
 
 // NON_MATCHING: the compiler copies sead::Matrix34f::ident with a memcpy call instead of
-// materialising it inline, and duplicates/interleaves the actor tag checks while allocating the
-// loop result differently. Only codegen; the same bodies reject the same actors.
+// materialising it inline, duplicates the swim-mode/tag check between the two motion-type
+// branches, and allocates the loop result differently. Only codegen; the same bodies reject the
+// same actors.
 bool IceMakerMgr::canPlaceBlockAt(const sead::Vector3f& pos, const sead::Vector3f& normal) {
     namespace phys = ksys::phys;
 
@@ -768,8 +769,11 @@ bool IceMakerMgr::canPlaceBlockAt(const sead::Vector3f& pos, const sead::Vector3
 
         if (body->getMotionType() == phys::MotionType::Dynamic &&
             !body->hasFlag(phys::RigidBody::Flag::Fixed)) {
-            if (auto* tag = sead::DynamicCast<ksys::act::PhysicsUserTag>(body->getUserTag()))
-                tag->acquireActor(&acc);
+            auto* tag = sead::DynamicCast<ksys::act::PhysicsUserTag>(body->getUserTag());
+            if (!tag)
+                continue;
+
+            tag->acquireActor(&acc);
 
             if (!acc.hasProc())
                 continue;
@@ -789,8 +793,11 @@ bool IceMakerMgr::canPlaceBlockAt(const sead::Vector3f& pos, const sead::Vector3
         if (body->hasFlag(phys::RigidBody::Flag::Fixed))
             return false;
 
-        if (auto* tag = sead::DynamicCast<ksys::act::PhysicsUserTag>(body->getUserTag()))
-            tag->acquireActor(&acc);
+        auto* tag = sead::DynamicCast<ksys::act::PhysicsUserTag>(body->getUserTag());
+        if (!tag)
+            return false;
+
+        tag->acquireActor(&acc);
 
         if (!acc.hasTag(ksys::act::tags::IgnoreIceMakerLiftCheck))
             return false;
