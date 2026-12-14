@@ -34,9 +34,11 @@ enum class RenderViewOption;
 class MemBuffer;
 class ModelRenderData;
 class ModelRenderUnit;
+class ModelQueueResult;
 class ModelScene;
 class ModelUnitCallbackArg;
 class ModelViewData;
+class ModelViewLodData;
 
 using ModelUnitCallback = sead::IDelegate1<const ModelUnitCallbackArg&>;
 using ModelUnitCallbackStorage = sead::AnyDelegate1<const ModelUnitCallbackArg&>;
@@ -45,6 +47,17 @@ class ModelUnit {
     SEAD_RTTI_BASE(ModelUnit)
 public:
     enum class BoolType;
+
+    /// Extra arguments passed down from the caller that is branching into a model unit.
+    struct BranchArg;
+
+    /// Scratch data that the model scene keeps for a unit while the unit's render units are being
+    /// queued.
+    struct QueueData {
+        u8 _0[0x0a];
+        /// Views in which an occluded shape still has to be registered for drawing.
+        u16 mOcclusionViewMask;  // 0x0a
+    };
 
     enum class Flag {
         Dirty = 1,
@@ -249,10 +262,18 @@ public:
     }
 
 protected:
+    /// Culls the render units that belong to one view of this model unit.
+    template <bool B0, bool B1, bool B2, bool B3>
+    u32 calcCulling_(ModelViewData* view_data, int num, ModelQueueResult* result, ModelScene* scene,
+                     u32 visibility_mask, u32 opt, int lod, const BranchArg& arg);
+
+    template <bool B0, bool B1, bool B2, bool B3>
+    bool calcDrawArray_(ModelQueueResult* result, ModelScene* scene, u32 opt, int lod);
+
     void updateQueueInfo_();
     void updateQueueInfo_(int material_idx);
     sead::TypedBitFlag<Flag, u8> mFlags;                 // 0x08
-    s8 mUnkIndex;                                        // 0x09
+    u8 mUnkIndex;                                        // 0x09
     u8 mNumLods;                                         // 0x0a
     sead::BitFlag16 mVisibilityMask;                     // 0x0c
     u8 mDepthShadowCascade;                              // 0x0e
@@ -266,12 +287,12 @@ protected:
     u16 mQueueFlags;                                     // 0x1e
     ModelRenderUnit** mVisibleRenderUnits;               // 0x20
     ModelUnitDrawArray* mDrawArray;                      // 0x28
-    void* mQueueData;                                    // 0x30
+    QueueData* mQueueData;                               // 0x30
     void* mQueueData2;                                   // 0x38
     sead::Vector4f mUnitBound;                           // 0x40
     sead::Vector4f* mUnitBoundPtr;                       // 0x50
     ViewMaterialInfo* mViewMaterialInfo;                 // 0x58
-    ModelViewData* mViewData;                            // 0x60
+    ModelViewLodData* mViewData;                         // 0x60
     MaterialInfo* mMaterialInfo;                         // 0x68
     agl::UniformBlock* mUserUniformBlocks[3];            // 0x70
     ModelRenderData* mRenderData;                        // 0x88
