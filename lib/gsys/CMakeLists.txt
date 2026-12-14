@@ -8,6 +8,7 @@ add_library(gsys OBJECT
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGPUStressChecker.h
   include/gsys/gsysINamedObj.h
+  include/gsys/gsysIProcessMeter.h
   include/gsys/gsysLightProbeMgr.h
   include/gsys/gsysLightResMgr.h
   include/gsys/gsysLightRigObj.h
@@ -56,6 +57,7 @@ add_library(gsys OBJECT
   include/gsys/gsysResourceEditor.h
   include/gsys/gsysShaderHolder.h
   include/gsys/gsysSnapshotTexture.h
+  include/gsys/gsysSnapshotTextureList.h
   include/gsys/gsysSpotLight.h
   include/gsys/gsysSystemJob.h
   include/gsys/gsysSystemTask.h

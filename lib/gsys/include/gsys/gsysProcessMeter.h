@@ -7,19 +7,11 @@
 #include <mc/seadCoreInfo.h>
 #include <prim/seadSafeString.h>
 
-namespace gsys {
+#include <gsys/gsysIProcessMeter.h>
 
-/// Interface used by the game to report per-core process timings to the process meter.
-class IProcessMeter {
-public:
-    virtual void measureProcessBegin(sead::CoreId core_id, const sead::SafeString& name,
-                                     const sead::Color4f& color) = 0;
-    virtual void measureProcessEnd(sead::CoreId core_id) = 0;
-    virtual void measureProcessBeginSystem(const sead::SafeString& name,
-                                           const sead::Color4f& color) = 0;
-    virtual void measureProcessEndSystem() = 0;
-    virtual ~IProcessMeter() = default;
-};
+#include "KingSystem/Utils/Types.h"
+
+namespace gsys {
 
 /// Collects the process timing bars shown by the game's process meter.
 class ProcessMeter : public IProcessMeter, public sead::hostio::Node {
@@ -43,6 +35,23 @@ public:
     void measureEnd();
     void measureBeginSystem(const sead::SafeString& name, Type type);
     void measureEndSystem();
+
+private:
+    u8 _30[0x20];           // 0x30
+    s32 mSectionsCapacity;  // 0x50
+    void** mSections;       // 0x58
+    s32 mEntriesCapacity;   // 0x60
+    void** mEntries;        // 0x68
+    s32 mCount;             // 0x70
+    s32 mActiveCount;       // 0x74
+    void** mBarArray;       // 0x78
+    u32 mCoreEnableMask;    // 0x80
+    sead::Color4f mColor;   // 0x84
+    bool mEnabled;          // 0x94
+    bool mVisible;          // 0x95
+    bool mSystemEnabled;    // 0x96
+    ProcessMeter* mSelf;    // 0x98
 };
+KSYS_CHECK_SIZE_NX150(ProcessMeter, 0xa0);
 
 }  // namespace gsys

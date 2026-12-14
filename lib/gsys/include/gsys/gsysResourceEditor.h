@@ -19,6 +19,7 @@ class DrawContext;
 namespace gsys {
 
 class IResourceEditorCallback;
+class Model;
 class ModelResource;
 class ModelScene;
 
@@ -52,10 +53,20 @@ public:
     void setCallback(IResourceEditorCallback* callback);
 
 private:
-    ModelScene* mCurrentModelScene = nullptr;  // 0x28
-    u8 _30[0x2468 - 0x30];                     // 0x30
-    sead::CriticalSection mCS;                 // 0x2468
-    u8 _24a8[0x24b8 - 0x24a8];                 // 0x24a8
+    ModelScene* mCurrentModelScene = nullptr;      // 0x28
+    u8 _30[0x20];                                  // 0x30
+    sead::FixedSafeString<1024> mModelName;        // 0x50
+    bool mModelNameValid = false;                  // 0x468
+    u8 _469[0x1c58 - 0x469];                       // 0x469
+    const char* mOffText;                          // 0x1c58
+    const char* mOnText;                           // 0x1c60
+    u8 _1c68[0x2450 - 0x1c68];                     // 0x1c68
+    s32 mModelIndex = 0;                           // 0x2450
+    IResourceEditorCallback* mCallback = nullptr;  // 0x2458
+    void* mModelIter = nullptr;                    // 0x2460
+    sead::CriticalSection mCS;                     // 0x2468
+    ModelResource* mModelResource = nullptr;       // 0x24a8
+    Model* mModel = nullptr;                       // 0x24b0
 };
 KSYS_CHECK_SIZE_NX150(ResourceEditor, 0x24b8);
 

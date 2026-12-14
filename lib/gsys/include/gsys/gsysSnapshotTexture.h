@@ -4,17 +4,11 @@
 #include <container/seadListImpl.h>
 #include <container/seadPtrArray.h>
 
+#include <gsys/gsysSnapshotTextureList.h>
+
 namespace gsys {
 
 class Model;
-class SnapshotTexture;
-
-/// The intrusive list a SnapshotTexture is linked into while it is registered with a
-/// SnapshotTextureMgr.
-class SnapshotTextureList : public sead::ListImpl {
-public:
-    using sead::ListImpl::erase;
-};
 
 /// A snapshot texture that can be drawn by the snapshot texture manager.
 class SnapshotTexture {
