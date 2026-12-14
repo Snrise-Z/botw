@@ -10,9 +10,12 @@ namespace uking::action {
 ForkDisableContactByPreAS::ForkDisableContactByPreAS(const InitArg& arg)
     : ForkDisableContact(arg) {}
 
-// NON_MATCHING: the derived destructor does not reset the vtable pointer because the compiler
-// tail-calls the base destructor instead; the observable behaviour is identical.
-ForkDisableContactByPreAS::~ForkDisableContactByPreAS() = default;
+// The parameter names are destroyed explicitly so that the compiler emits the vtable reset that
+// the original destructor performs as well. The strings themselves require no cleanup.
+ForkDisableContactByPreAS::~ForkDisableContactByPreAS() {
+    for (s32 i = 0; i < 5; ++i)
+        mPreASName[i].sead::SafeStringBase<char>::~SafeStringBase();
+}
 
 bool ForkDisableContactByPreAS::init_(sead::Heap* heap) {
     return ForkDisableContact::init_(heap);
