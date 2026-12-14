@@ -34,6 +34,7 @@ public:
 
     map::LazyTraverseList* getObjects() const { return mObjects; }
     gfx::ForestRenderer* getForestRenderer() { return mForestRenderer; }
+    map::Placement18* getPlacement18() const { return mP18; }
 
     void getMapType(sead::BufferedSafeString& map_type) const override;
     bool getMapFileNameForPlayerPos(sead::BufferedSafeString& out) const override;

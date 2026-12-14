@@ -23,6 +23,12 @@ public:
 
     ksys::act::ActorContactCollector* getContactCollector() override;
 
+    void onEnterCalcInit() override;
+    void preCalcBegin() override;
+    void preCalc() override;
+    void postCalc() override;
+    void postSensorCalc() override;
+
     // Virtuals added by DynamicActor (not present in Actor).
     virtual f32 getFallHighestPosY();
     virtual void clearElementState(u32 state);
@@ -45,7 +51,11 @@ public:
     /* 0x858 */ ksys::act::ActorContactCollector* mContactCollector{};
     /* 0x860 */ u8 _860[0x8];
     /* 0x868 */ RagdollHelper* mRagdollHelper{};
-    /* 0x870 */ u8 _870[0xb90 - 0x870];
+    /* 0x870 */ u8 _870[0xa69 - 0x870];
+    /// Number of actors that are currently attached to this actor; incremented and decremented
+    /// by the corresponding messages.
+    /* 0xa69 */ u8 mAttachedActorCount{};
+    /* 0xa6a */ u8 _a6a[0xb90 - 0xa6a];
 };
 KSYS_CHECK_SIZE_NX150(DynamicActor, 0xb90);
 
