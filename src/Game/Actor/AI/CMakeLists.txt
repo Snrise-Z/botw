@@ -1073,6 +1073,7 @@ target_sources(uking PRIVATE
   aiInWaterSelect.cpp
   aiInWaterSelect.h
   aiIsAliveEnemyOrWolfOrBearActorFilter.h
+  aiIsDroppedEatSearchTargetFilter.h
   aiIsEnemyOrAwarenessSearchTargetFilter.h
   aiIsPlacementAreaEnemy.cpp
   aiIsPlacementAreaEnemy.h
