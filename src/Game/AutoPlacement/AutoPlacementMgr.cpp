@@ -4,8 +4,13 @@
 #include <thread/seadDelegateThread.h>
 #include <thread/seadThreadUtil.h>
 
+#include <math/seadMathCalcCommon.h>
+#include <prim/seadRuntimeTypeInfo.h>
 #include <random/seadGlobalRandom.h>
+#include "Game/Actor/Player/actPlayerBase.h"
+#include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/AutoPlacement/AutoPlacement.h"
+#include "Game/AutoPlacement/AutoPlacementFlowMgr.h"
 #include "Game/AutoPlacement/AutoPlacementUtil.h"
 #include "Game/GameConfig.h"
 #include "KingSystem/ActorSystem/actActor.h"
@@ -13,8 +18,10 @@
 #include "KingSystem/ActorSystem/actActorSystem.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actBaseProcHeapMgr.h"
+#include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/ActorSystem/actDebug.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
+#include "KingSystem/Framework/frmFramework.h"
 #include "KingSystem/Physics/System/physSystem.h"
 
 namespace uking {
@@ -242,13 +249,14 @@ bool AutoPlacementMgr::init(sead::Heap* heap) {
         return false;
 
     for (s32 i = 0; i < 32; ++i) {
-        mNearbyPlacements[i].mFlag = 0;
-        mNearbyPlacements[i].mIndex = 0;
+        mNearbyPlacements[i].mActor = nullptr;
+        mNearbyPlacements[i].mbActive = 0;
+        mNearbyPlacements[i].mbSpawnInfoSet = 0;
         if (!mNearbyPlacements[i].placement().sub_710064CBFC(heap, 0xFE, 1, 0))
             return false;
     }
 
-    mValues = new (heap, 8, std::nothrow) u16[7];
+    mValues = new (heap, 8, std::nothrow) s16[7];
     if (!mValues)
         return false;
 
@@ -399,6 +407,358 @@ bool AutoPlacementMgr::doSpawn(AutoPlacement* placement, u16 group_idx, s32 plac
     }
 
     return true;
+}
+
+bool AutoPlacementMgr::auto9() {
+    return mRefCount.load() > 0;
+}
+
+// NON_MATCHING: the handle array accesses are strength-reduced to a running pointer instead of
+// being recomputed from the index, and register allocation and instruction scheduling differ.
+void AutoPlacementMgr::updatePendingActorHandles() {
+#pragma clang loop unroll(disable)
+    for (s32 i = 0; i < 8; ++i) {
+        if (!mHandles[i].isAllocatedOrFailed())
+            break;
+        if (mHandles[i].isProcReady())
+            continue;
+        if (!mHandles[i].hasProcCreationFailed())
+            return;
+    }
+
+    for (s32 i = 0; i < 8; ++i) {
+        if (!mHandles[i].isAllocatedOrFailed())
+            return;
+
+        if (mHandles[i].isProcReady()) {
+            auto* proc = mHandles[i].getProc();
+            if (sead::IsDerivedFrom<ksys::act::Actor>(proc)) {
+                mHandles[i].releaseAndWakeProc();
+                continue;
+            }
+        }
+
+        if (mHandles[i].hasProcCreationFailed())
+            mHandles[i].deleteProcIfFailed();
+        else
+            mHandles[i].deleteProc();
+
+        if (mCurrentPlacement)
+            mCurrentPlacement->mGroups[mHeldActorGroupIdx].mNumSpawned.fetchSub(1);
+    }
+}
+
+bool AutoPlacementMgr::hasNearbyPlacedActorWithName(const sead::SafeString& name,
+                                                    const sead::Vector3f& pos) {
+    f32 distance = -1.0f;
+    for (s32 i = 0; i < 9; ++i) {
+        if (mAutoPlacements[i].hasNearbyPlacedActorWithNameInGroup(name, pos, distance))
+            return true;
+    }
+    return false;
+}
+
+// NON_MATCHING: register allocation and instruction scheduling differ, and the mValues bounds
+// clamp is lowered to an index select instead of a pointer select.
+bool AutoPlacementMgr::prepareSpawn(AutoPlacement* placement) {
+    const u8 near_flag = placement->mNearFlag;
+
+    if (!placement->stepSpawnState())
+        return false;
+
+    const s32 idx = placement->sub_7100650908();
+    if (idx < 0) {
+        if (near_flag != 0xFF)
+            return false;
+
+        mValues[static_cast<u32>(idx) < mNumValues ? static_cast<u32>(idx) : 0] = 0;
+        return false;
+    }
+
+    AutoPlacementFlowRes* res;
+    s8 placement_type;
+    if (near_flag == 0xFF) {
+        placement_type = AutoPlacementFlowMgr::instance()->getResource2(idx)->placement_type;
+        res = AutoPlacementFlowMgr::instance()->getResource2(idx);
+    } else {
+        placement_type = AutoPlacementFlowMgr::instance()->getResource1(idx)->placement_type;
+        res = AutoPlacementFlowMgr::instance()->getResource1(idx);
+    }
+
+    const s32 group_idx = placement->placeGroup(res);
+    if (group_idx < 0) {
+        placement->incrementGroup();
+        return false;
+    }
+
+    if (near_flag == 0xFF) {
+        s16& value = mValues[static_cast<u32>(idx) < mNumValues ? static_cast<u32>(idx) : 0];
+        if (value < placement->mWaitFrames) {
+            ++value;
+            return false;
+        }
+    }
+
+    if (!doSpawn(placement, static_cast<u16>(group_idx), placement_type))
+        placement->incrementGroup();
+
+    return true;
+}
+
+// NON_MATCHING: the value-clearing loop is not unrolled, the auto placement array accesses are
+// strength-reduced, and register allocation and instruction scheduling differ.
+void AutoPlacementMgr::cmd1() {
+    mJobsQueued |= (mJobsQueued & 8) ? 0x10 : 8;
+
+    mAutoPlacements[9].buildSpawnInfoList(mPlacementCellX, mPlacementCellY, false);
+
+    for (u32 i = 0; i < mNumValues; ++i)
+        mValues[i] = 0;
+
+    s32 y = mPlacementCellY - 1;
+    do {
+        if (y >= 0 && y < 40) {
+            s32 x = mPlacementCellX - 1;
+            do {
+                if (x >= 0 && x < 50) {
+                    AutoPlacement* found = nullptr;
+                    for (s32 i = 0; i < 9; ++i) {
+                        AutoPlacement& p = mAutoPlacements[i];
+                        if (p.mCellX == x && p.mCellY == y) {
+                            // An exact cell match skips the rebuild entirely.
+                            found = nullptr;
+                            break;
+                        }
+                        if (!p.sub_710064CD80(mPlacementCellX, mPlacementCellY))
+                            found = &p;
+                    }
+                    if (found) {
+                        found->buildSpawnInfoList(x, y, false);
+                        mJobsQueued |= 4;
+                    }
+                }
+            } while (x++ <= mPlacementCellX);
+        }
+    } while (y++ <= mPlacementCellY);
+}
+
+// NON_MATCHING: the nearby placement accesses are strength-reduced to a running pointer, the two
+// clears of the state bytes are split into two stores instead of one, and register allocation and
+// instruction scheduling differ.
+void AutoPlacementMgr::cmd2_a() {
+    mCS.lock();
+
+    if (mbNeedsNearbyPlacementRebuild) {
+        bool completed = true;
+        for (s32 i = 0; i < 32; ++i) {
+            if (mRefCount.load() > 0) {
+                completed = false;
+                break;
+            }
+
+            NearbyPlacement& np = mNearbyPlacements[i];
+            if (!np.mActor) {
+                np.placement().sub_710064DA54();
+                np.mbActive = 0;
+                np.mbSpawnInfoSet = 0;
+            } else if (!np.mbSpawnInfoSet) {
+                np.placement().setSpawnInfo(np.mName, np.mSpawnCount);
+                np.mbSpawnInfoSet = 1;
+            }
+        }
+
+        if (completed)
+            mbNeedsNearbyPlacementRebuild = 0;
+    }
+
+    mCS.unlock();
+}
+
+// NON_MATCHING: the random offset is kept in different registers and loop strength reduction
+// replaces the indexed nearby placement accesses with running pointers; register allocation and
+// instruction scheduling differ.
+void AutoPlacementMgr::cmd2_b() {
+    for (s32 i = 0; i < 9; ++i) {
+        if (mRefCount.load() > 0)
+            return;
+
+        AutoPlacement& p = mAutoPlacements[i];
+        if (p.mState == 0) {
+            if (p.stepRandomPosRaycast(nullptr))
+                p.startFlowForNextEntry();
+        }
+
+        if (mRefCount.load() > 0)
+            return;
+        sead::Thread::yield();
+    }
+
+    if (mAutoPlacements[9].mState == 0) {
+        if (mAutoPlacements[9].stepRandomPosRaycast(nullptr))
+            mAutoPlacements[9].startFlowForNextEntry();
+    }
+
+    for (s32 i = 0; i < 32; ++i) {
+        if (mRefCount.load() > 0)
+            return;
+
+        NearbyPlacement& np = mNearbyPlacements[i];
+        if (np.mbSpawnInfoSet && np.placement().mState == 0) {
+            sead::GlobalRandom* rng = sead::GlobalRandom::instance();
+
+            sead::Vector3f offset;
+            offset.x = np.mScale.x * rng->getF32() *
+                       static_cast<f32>(static_cast<s32>(rng->getU32() & 2) - 1);
+            offset.z = np.mScale.z * rng->getF32() *
+                       static_cast<f32>(static_cast<s32>(rng->getU32() & 2) - 1);
+            offset.y = 0.0f;
+
+            if (np.mIsBox == 0) {
+                const f32 radius = np.mScale.x;
+                const f32 dist2 = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
+                if (dist2 > radius * radius) {
+                    const f32 factor = radius * rng->getF32();
+                    const f32 length = offset.length();
+                    if (length > 0.0f)
+                        offset.multScalar(factor / length);
+                }
+            }
+
+            offset.mul(np.mMtx);
+            if (np.placement().stepRandomPosRaycast(&offset))
+                np.placement().startFlowForNextEntry();
+        }
+
+        if (mRefCount.load() > 0)
+            return;
+        sead::Thread::yield();
+    }
+}
+
+// NON_MATCHING: loop strength reduction replaces the indexed nearby placement accesses with
+// running pointers, the loop counter form differs, and register allocation and instruction
+// scheduling differ.
+void AutoPlacementMgr::cmd2_c() {
+    if (mHandles[0].isAllocatedOrFailed() || mbUpdatingPendingActorHandles)
+        return;
+
+    if (mSpawnCooldown == 0)
+        return;
+
+    if (ksys::act::ActorSystem::instance()->getEventFlags() & 1)
+        return;
+
+    if ((mJobsQueued & 0x10) && prepareSpawn(&mAutoPlacements[9]))
+        return;
+
+#pragma clang loop unroll(disable)
+    for (s32 i = 0; i < 32; ++i) {
+        if (mRefCount.load() > 0)
+            return;
+
+        NearbyPlacement& np = mNearbyPlacements[i];
+        if (np.mbActive && prepareSpawn(&np.placement()))
+            return;
+
+        if (mRefCount.load() > 0)
+            return;
+        sead::Thread::yield();
+    }
+
+#pragma clang loop unroll(disable)
+    for (s32 i = 0; i < 9; ++i) {
+        if (mRefCount.load() > 0)
+            return;
+
+        if (prepareSpawn(&mAutoPlacements[i]))
+            return;
+
+        if (mRefCount.load() > 0)
+            return;
+        sead::Thread::yield();
+    }
+}
+
+// NON_MATCHING: the player position components are kept in floating-point registers instead of
+// being spilled as raw words, the message value is computed with a different bit expression, and
+// register allocation and instruction scheduling differ.
+void AutoPlacementMgr::calc() {
+    auto* actor_debug = ksys::act::ActorDebug::instance();
+    if (actor_debug && !actor_debug->hasFlag(ksys::act::ActorDebug::Flag::EnableAutoPlacement))
+        return;
+
+    if (mRefCount.load() > 0)
+        return;
+
+    if (!mThread)
+        return;
+
+    auto* player_info = uking::act::PlayerInfo::instance();
+    if (!player_info)
+        return;
+
+    auto* player = player_info->getPlayer();
+    if (!player)
+        return;
+
+    const sead::Vector3f pos = player->getMtx().getTranslation();
+
+    auto* framework = ksys::frm::Framework::instance();
+    if (framework) {
+        if (framework->m42() >= 101.8f) {
+            if (mSpawnCooldown != 0)
+                --mSpawnCooldown;
+        } else {
+            mSpawnCooldown = 30;
+        }
+    }
+
+    if (ksys::act::BaseProcMgr::instance()->getMode() == ksys::act::BaseProcMgr::Mode::Unpause)
+        return;
+
+    for (u32 i = 0; i < 7; ++i) {
+        if (mStopCount[i].load() == 0 && mStopTimer[i] > 0)
+            --mStopTimer[i];
+    }
+
+    if (mState.load() & 1) {
+        const bool updated = mHandles[0].isAllocatedOrFailed();
+        if (updated)
+            updatePendingActorHandles();
+        mbUpdatingPendingActorHandles = updated;
+
+        const s32 cell_x_raw = static_cast<s32>((pos.x + 5000.0f) / 200.0f);
+        const s32 cell_y_raw = static_cast<s32>((pos.z + 4000.0f) / 200.0f);
+        mCell = pos;
+        const s32 cell_x = sead::Mathi::clamp(cell_x_raw, 0, 49);
+        const s32 cell_y = sead::Mathi::clamp(cell_y_raw, 0, 39);
+
+        mState.fetchAnd(~1u);
+
+        if (cell_x == mPlacementCellX && cell_y == mPlacementCellY) {
+            if (!mThread->sendMessage((mJobsQueued & 4) ? 4 : 2,
+                                      sead::MessageQueue::BlockType::NonBlocking))
+                mState.fetchOr(1);
+        } else {
+            mPlacementCellX = static_cast<u8>(cell_x);
+            mPlacementCellY = static_cast<u8>(cell_y);
+            if (!mThread->sendMessage(1, sead::MessageQueue::BlockType::NonBlocking))
+                mState.fetchOr(1);
+        }
+    }
+
+    mRoadNpcRestStationMgr.calc();
+    if (mState.load() & 2) {
+        if (mRoadNpcRestStationMgr.isCreating()) {
+            mRoadNpcRestStationMgr.updateCreate();
+            return;
+        }
+
+        mPrevCell = pos;
+        mState.fetchAnd(~2u);
+        if (!mThread->sendMessage(5, sead::MessageQueue::BlockType::NonBlocking))
+            mState.fetchOr(2);
+    }
 }
 
 }  // namespace uking
