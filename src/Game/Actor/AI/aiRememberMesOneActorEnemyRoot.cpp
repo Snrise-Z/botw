@@ -1,10 +1,22 @@
 #include "Game/Actor/AI/aiRememberMesOneActorEnemyRoot.h"
 
+#include <prim/seadRuntimeTypeInfo.h>
+
+#include "Game/Actor/actEnemy.h"
+#include "KingSystem/ActorSystem/actActorParts.h"
+
 namespace uking::ai {
 
 RememberMesOneActorEnemyRoot::RememberMesOneActorEnemyRoot(const InitArg& arg) : EnemyRoot(arg) {}
 
-RememberMesOneActorEnemyRoot::~RememberMesOneActorEnemyRoot() = default;
+RememberMesOneActorEnemyRoot::~RememberMesOneActorEnemyRoot() {
+    if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor)) {
+        // The key is materialised before the parts list, as in the original.
+        const sead::SafeString& key = mRememberKey_s;
+        auto* parts = enemy->getPartsActorList();
+        ksys::act::removeActorPartsActorRef(parts, key);
+    }
+}
 
 bool RememberMesOneActorEnemyRoot::init_(sead::Heap* heap) {
     return EnemyRoot::init_(heap);
