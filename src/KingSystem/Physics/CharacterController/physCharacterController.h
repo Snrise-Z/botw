@@ -104,7 +104,14 @@ public:
     /* 0x18c */ s32 mState;
 
 private:
-    u8 _190[0x240 - 0x190];  // 0x190
+    u8 _190[0x210 - 0x190];  // 0x190
+
+public:
+    /// Depth of the water surrounding the character controller.
+    /* 0x210 */ f32 mWaterDepth;
+
+private:
+    u8 _214[0x240 - 0x214];  // 0x214
 
 public:
     /// Movement velocity requested through setCharacterControllerFrameVelocity.

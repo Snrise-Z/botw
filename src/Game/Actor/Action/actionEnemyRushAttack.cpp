@@ -36,7 +36,7 @@ void EnemyRushAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     RandomMoveAction::enter_(params);
 
     ksys::phys::CharacterController* cc = mActor->getCharacterController();
-    ksys::phys::NavMeshCharacter* nav_mesh = mActor->m45();
+    ksys::phys::NavMeshCharacter* nav_mesh = mActor->getNavMeshCharacter();
 
     if (!cc) {
         setFailed();
@@ -100,7 +100,7 @@ void EnemyRushAttack::leave_() {
 
     uking::ai::removeDamageCallbackTiming(mActor, &mDamageCallback);
 
-    if (ksys::phys::NavMeshCharacter* nav_mesh = mActor->m45()) {
+    if (ksys::phys::NavMeshCharacter* nav_mesh = mActor->getNavMeshCharacter()) {
         f32 speed = mSavedSpeed;
         if (sead::Mathf::abs(speed) > sead::Mathf::maxNumber())
             speed = ksys::phys::NavMeshCharacterParam::cDefaultLimit;
@@ -124,7 +124,7 @@ void EnemyRushAttack::loadParams_() {
 // NON_MATCHING: register allocation of the positions and the select used for the distance check.
 void EnemyRushAttack::calc_() {
     ksys::phys::CharacterController* cc = mActor->getCharacterController();
-    ksys::phys::NavMeshCharacter* nav_mesh = mActor->m45();
+    ksys::phys::NavMeshCharacter* nav_mesh = mActor->getNavMeshCharacter();
 
     if (!cc) {
         setFailed();
@@ -163,7 +163,7 @@ void EnemyRushAttack::calc_() {
         return;
     }
 
-    const sead::Vector3f& goal = nav_mesh->mSearchGoalPos;
+    const sead::Vector3f& goal = nav_mesh->getSearchGoalPos();
     if (sead::Mathf::isNan(goal.x) || sead::Mathf::isNan(goal.y) || sead::Mathf::isNan(goal.z))
         return;
 

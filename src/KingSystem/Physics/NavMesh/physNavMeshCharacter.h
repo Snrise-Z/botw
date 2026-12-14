@@ -2,6 +2,8 @@
 
 #include <basis/seadTypes.h>
 #include <heap/seadHeap.h>
+#include <limits>
+#include <math/seadMathCalcCommon.h>
 #include <math/seadVector.h>
 #include <prim/seadEnum.h>
 #include <prim/seadSafeString.h>
@@ -39,6 +41,9 @@ public:
 
     sead::Vector3f& getPosition() { return mPosition; }
 
+    /// Goal position of the last nav mesh search.
+    const sead::Vector3f& getSearchGoalPos() const { return mSearchGoalPos; }
+
     /// Returns the character's state while holding the lock.
     /// The meaning of the state values has not been decompiled yet.
     u8 getState() const {
@@ -57,30 +62,46 @@ public:
     /// Sets the distance within which the character considers it has reached its goal.
     void setGoalDistanceTolerance(f32 tolerance);
 
+    /// Clears the result of the last nav mesh query and resets the search state.
+    void resetSearchResult() {
+        mCS.lock();
+        mFlags.fetchOr(0x10000);
+        mFlags.fetchAnd(0xffdfefff);
+        mState = 0;
+        mSearchGoalPos.set(std::numeric_limits<f32>::quiet_NaN(),
+                           std::numeric_limits<f32>::quiet_NaN(),
+                           std::numeric_limits<f32>::quiet_NaN());
+        mSearchResultPos.set(std::numeric_limits<f32>::quiet_NaN(),
+                             std::numeric_limits<f32>::quiet_NaN(),
+                             std::numeric_limits<f32>::quiet_NaN());
+        mSearchDirection.set(0.0f, 0.0f, 0.0f);
+        mSearchResultValue = 0.0f;
+        mSearchResultValid = false;
+        mCS.unlock();
+    }
+
 private:
     // TODO: name the remaining fields once NavMeshCharacter is decompiled.
-    u8 _0[0x8];  // 0x000
+    u8 _0[0x8];  // 0x0
 
 public:
     /// The Havok AI character that drives the actual movement.
-    hkaiCharacter* mCharacter;  // 0x008
+    hkaiCharacter* mCharacter;  // 0x8
 
 private:
-    u8 _10[0x8];  // 0x010
+    u8 _10[0x8];  // 0x10
 
 public:
     /// Handler of the pending nav mesh path query, if any.
-    void* mPathQueryHandler;  // 0x018
+    void* mPathQueryHandler;  // 0x18
 
 private:
-    u8 _20[0x174];  // 0x020
-
-public:
-    /// Goal position of the last nav mesh search.
-    sead::Vector3f mSearchGoalPos;  // 0x194
-
-private:
-    u8 _1a0[0x40];  // 0x1a0
+    u8 _20[0x194 - 0x20];             // 0x20
+    sead::Vector3f mSearchGoalPos;    // 0x194
+    sead::Vector3f mSearchResultPos;  // 0x1a0
+    u8 _1ac[0x1db - 0x1ac];           // 0x1ac
+    bool mSearchResultValid;          // 0x1db
+    u8 _1dc[0x1e0 - 0x1dc];           // 0x1dc
 
 public:
     /// Must be held while the character's state or position is read or written.
@@ -90,15 +111,16 @@ public:
     sead::Atomic<u32> mFlags;  // 0x220
 
 private:
-    u8 _224[0x24];              // 0x224
-    sead::Vector3f mPosition;   // 0x248
-    u8 _254[0x40];              // 0x254
-    u8 mState;                  // 0x294
-    u8 _295[0xf];               // 0x295
-    volatile u32 mNavMeshInfo;  // 0x2a4
-    f32 mSearchRadius;          // 0x2a8
-    f32 mSearchRadiusScale;     // 0x2ac
-    u8 _2b0[0xc];               // 0x2b0
+    u8 _224[0x23c - 0x224];           // 0x224
+    sead::Vector3f mSearchDirection;  // 0x23c
+    sead::Vector3f mPosition;         // 0x248
+    u8 _254[0x40];                    // 0x254
+    u8 mState;                        // 0x294
+    u8 _295[0xf];                     // 0x295
+    volatile u32 mNavMeshInfo;        // 0x2a4
+    f32 mSearchRadius;                // 0x2a8
+    f32 mSearchRadiusScale;           // 0x2ac
+    u8 _2b0[0xc];                     // 0x2b0
 
 public:
     /// Desired movement speed, applied when bit 10 of mFlags is processed.
@@ -107,7 +129,9 @@ public:
     f32 mMaxSpeed;  // 0x2c0
 
 private:
-    u8 _2c4[0x24];  // 0x2c4
+    u8 _2c4[0x2cc - 0x2c4];  // 0x2c4
+    f32 mSearchResultValue;  // 0x2cc
+    u8 _2d0[0x2e8 - 0x2d0];  // 0x2d0
 };
 KSYS_CHECK_SIZE_NX150(NavMeshCharacter, 0x2e8);
 

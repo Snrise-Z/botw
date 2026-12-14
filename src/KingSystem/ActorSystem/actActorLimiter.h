@@ -24,7 +24,7 @@ public:
         SandSeal = 4,
         Bullets = 5,
         AmiiboDrops = 6,
-        _7 = 7,
+        ElectricWaterBall = 7,
     };
     static constexpr int NumCategories = 8;
 
