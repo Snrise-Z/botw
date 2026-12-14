@@ -116,15 +116,19 @@ KSYS_CHECK_SIZE_NX150(LightProbeMgr::SHDataBuffer, 0xd8);
 class LightProbeMgr::BoxProbeVolume : public agl::utl::IParameterList {
 public:
     BoxProbeVolume();
-    ~BoxProbeVolume();
+    ~BoxProbeVolume() override;
 
-    agl::utl::IParameterObj mParamObj;  // 0x48
-    agl::utl::Parameter<u32> mIndex;    // 0x78
-    sead::FixedSafeString<8> mName;     // 0x98
-    agl::utl::Parameter<u32> mType;     // 0xb8
-    Grid mGrid;                         // 0xd8
-    SHIndexBuffer mShIndexBuffer;       // 0x1a8
-    SHDataBuffer mShDataBuffer;         // 0x260
+    /// Returns the state of the voxel at \a index: 0 when all of its corner probes are usable,
+    /// -3 when one is unset and -2 when one is disabled.
+    s32 getVoxelState(u32 index) const;
+
+    agl::utl::ParameterObj mParamObj;  // 0x48
+    agl::utl::Parameter<u32> mIndex;   // 0x78
+    sead::FixedSafeString<8> mName;    // 0x98
+    agl::utl::Parameter<u32> mType;    // 0xb8
+    Grid mGrid;                        // 0xd8
+    SHIndexBuffer mShIndexBuffer;      // 0x1a8
+    SHDataBuffer mShDataBuffer;        // 0x260
 };
 KSYS_CHECK_SIZE_NX150(LightProbeMgr::BoxProbeVolume, 0x338);
 

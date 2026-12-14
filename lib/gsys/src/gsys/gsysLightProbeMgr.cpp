@@ -66,6 +66,63 @@ void LightProbeMgr::Grid::setup() {
     mBoundBox.addPoint(max);
 }
 
+// Each voxel owns eight corner probe indices. Unset corners are stored as -10 and disabled
+// corners as -11 so that the baking tool can flag half-finished volumes.
+static constexpr s32 cVoxelStateUnset = -10;
+static constexpr s32 cVoxelStateDisabled = -11;
+static constexpr u32 cVoxelIndexMask = 0x1fffffff;
+
+LightProbeMgr::BoxProbeVolume::BoxProbeVolume()
+    : mIndex(0, "index", &mParamObj), mName("null"), mType(0, "type", &mParamObj) {
+    addObj(&mParamObj, "param_obj");
+    addObj(&mGrid, "grid");
+    addObj(&mShIndexBuffer, "sh_index_buffer");
+    addObj(&mShDataBuffer, "sh_data_buffer");
+}
+
+// NON_MATCHING: the destruction of the member parameter objects is scheduled in a different order
+// and the non-matching bodies of the SHIndexBuffer/SHDataBuffer destructors are inlined as they are
+// compiled here, so a few instructions are encoded differently; the same buffers are freed and the
+// same fields cleared.
+LightProbeMgr::BoxProbeVolume::~BoxProbeVolume() = default;
+
+// NON_MATCHING: the original rematerialises each corner address from the voxel index while this
+// build keeps one base pointer and reaches the later corners with fixed offsets, and it selects
+// both sentinel thresholds before branching while here the comparisons are folded into immediate
+// forms; the loads performed and the states returned are identical.
+s32 LightProbeMgr::BoxProbeVolume::getVoxelState(u32 index) const {
+    const u32* indexBuffer = mShIndexBuffer.mIndexBuffer.ref();
+
+    if (mShIndexBuffer.mType.ref() == 1) {
+        // The 16-bit format packs each pair of corner indices into one 32-bit word.
+        const u32* words = indexBuffer + (index & cVoxelIndexMask) * 4;
+        const u16* halves = reinterpret_cast<const u16*>(words);
+        for (u32 i = 0; i < 4; ++i) {
+            const u16 low = halves[i * 2];
+            if (low == static_cast<u16>(cVoxelStateUnset))
+                return -3;
+            if (low == static_cast<u16>(cVoxelStateDisabled))
+                return -2;
+            const u16 high = static_cast<u16>(words[i] >> 16);
+            if (high == static_cast<u16>(cVoxelStateUnset))
+                return -3;
+            if (high == static_cast<u16>(cVoxelStateDisabled))
+                return -2;
+        }
+        return 0;
+    }
+
+    const u32* corners = indexBuffer + index * 8;
+    for (u32 i = 0; i < 8; ++i) {
+        const u32 corner = corners[i];
+        if (corner == static_cast<u32>(cVoxelStateUnset))
+            return -3;
+        if (corner == static_cast<u32>(cVoxelStateDisabled))
+            return -2;
+    }
+    return 0;
+}
+
 LightProbeMgr::DebugProbeInterp::~DebugProbeInterp() = default;
 
 void LightProbeMgr::DebugProbeInterp::initialize(sead::Heap* heap) {
