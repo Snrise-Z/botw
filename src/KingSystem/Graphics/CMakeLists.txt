@@ -13,6 +13,7 @@ target_sources(uking PRIVATE
   aglUniformBlock.h
   aglVertexAttribute.h
   aglVertexBuffer.h
+  aglViewFrustumCulling.h
   DrawMethodList.cpp
   DrawMethodList.h
   FixedDrawMethodList.cpp

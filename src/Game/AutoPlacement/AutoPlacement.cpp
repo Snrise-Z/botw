@@ -167,7 +167,8 @@ bool AutoPlacement::sub_7100650144(PlacementGroup* grp, bool check_exposure) {
         return true;
     }
 
-    if (object->getProc() == nullptr && object->getFlags0().isOn(ksys::map::Object::Flag0::_80))
+    if (object->getProc() == nullptr &&
+        object->getFlags0().isOn(ksys::map::Object::Flag0::ActorSpawned))
         return true;
 
     if (grp->mSpawnType != 2)
