@@ -215,9 +215,14 @@ add_library(aal OBJECT
   src/aal/GroupDucker.cpp
   src/aal/GroupLimiter.cpp
   src/aal/LimiterUtil.cpp
+  src/aal/ListenerPoser.cpp
+  src/aal/LoopAssetListReader.cpp
   src/aal/MarkerController.cpp
+  src/aal/MarkerInfo.cpp
   src/aal/MemoryPoolManager.cpp
+  src/aal/Meter.cpp
   src/aal/NamedObj.cpp
+  src/aal/OutputDevice.cpp
   src/aal/OutputMode.cpp
   src/aal/PlayingStateController.cpp
   src/aal/RequestIntervalLimiter.cpp
