@@ -16,6 +16,10 @@ public:
 protected:
     void calc_() override;
 
+    /// Checks whether the current animation sequence has finished or reached an AS hold event,
+    /// handling the state transition in the latter case.
+    virtual bool checkASFinishedOrHoldEvent();
+
 private:
     /// Set once the current animation sequence reaches an AS hold event.
     bool mIsASHoldEvent = false;  // 0x1c
