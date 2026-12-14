@@ -52,6 +52,9 @@ bool isLinkedNpcFlagBit2000Set(ksys::act::BaseProcLink* link);
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
 
+/// Returns the link to an aware player actor near @a actor, or the dummy link if there is none.
+ksys::act::BaseProcLink* findAwarePlayerInNearRange(ksys::act::Actor* actor);
+
 /// Returns the position of the actor's current enemy target that the actor should pay attention
 /// to, or the zero vector if there is no target.
 const sead::Vector3f* getEnemyTargetAttentionPos(ksys::act::Actor* actor);
