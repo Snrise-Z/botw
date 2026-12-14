@@ -1,4 +1,8 @@
 #include "Game/Actor/Action/actionForkAlwaysRotDownGr.h"
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/Profiles/actWeaponBase.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
 
 namespace uking::action {
 
@@ -11,19 +15,57 @@ bool ForkAlwaysRotDownGr::init_(sead::Heap* heap) {
 }
 
 void ForkAlwaysRotDownGr::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* cc = getActor()->getCharacterController();
+
+    const f32 sign = getActor()->getMtx().m[1][2] < 0.0f ? 1.0f : -1.0f;
+    mRotAxis.set(sign, 0.0f, 0.0f);
+
+    if (cc) {
+        cc->mFlags2.setBit(1);
+        cc->mFrameVelocity = mRotAxis;
+    }
+
+    mSkipFirstCalc = true;
+    mVFRValue.value = 0.0f;
+    mVFRValue.prev_value = 0.0f;
+    mFlags.set(Flag::Changeable);
 }
 
 void ForkAlwaysRotDownGr::leave_() {
-    ksys::act::ai::Action::leave_();
+    if (auto* cc = getActor()->getCharacterController())
+        cc->mFlags2.resetBit(1);
 }
 
 void ForkAlwaysRotDownGr::loadParams_() {
     getStaticParam(&mGroundRotAngle_s, "GroundRotAngle");
 }
 
+// NON_MATCHING: the actor pointer is evaluated after the velocity components are stored
+// instead of before. The computation is identical.
 void ForkAlwaysRotDownGr::calc_() {
-    ksys::act::ai::Action::calc_();
+    auto* cc = getActor()->getCharacterController();
+    if (!cc)
+        return;
+
+    if (cc->isTouchingGround()) {
+        uking::act::reduceAngularVelocityByRatio(getActor(), 0.01f);
+        return;
+    }
+
+    if (mSkipFirstCalc) {
+        mSkipFirstCalc = false;
+        return;
+    }
+
+    mVFRValue.lerp(*mGroundRotAngle_s, 0.06f);
+    mVFRValue.setToMin(*mGroundRotAngle_s);
+
+    sead::Vector3f axis = mRotAxis;
+    axis.rotate(getActor()->getMtx());
+    mVFRValue.updateStats();
+
+    sead::Vector3f ang = axis * mVFRValue.value;
+    static_cast<ksys::act::WeaponBase*>(getActor())->setAngularVelocity(ang);
 }
 
 }  // namespace uking::action
