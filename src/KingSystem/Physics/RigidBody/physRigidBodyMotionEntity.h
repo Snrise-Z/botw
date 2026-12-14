@@ -25,13 +25,23 @@ public:
         /// manager (RigidBodyRequestMgr::registerMotionAccessor). Only accessors that have at
         /// least one linked sensor accessor are tracked by the manager.
         RegisteredWithRequestMgr = 1 << 1,
-        _4 = 1 << 2,
-        _8 = 1 << 3,
-        _10 = 1 << 4,
-        _20 = 1 << 5,
-        _40 = 1 << 6,
-        _80 = 1 << 7,
-        _100 = 1 << 8,
+        /// Bodies that do not take part in automatic impulse entries; set while a body is being
+        /// picked up (see RigidBody::clearEntityMotionFlag4).
+        ImpulsesDisabled = 1 << 2,
+        /// Set while the body belongs to an actor that was thrown (see startThrownPhysics).
+        /// Thrown bodies always get an impulse entry on contact.
+        ThrownPhysics = 1 << 3,
+        /// When set, the impulses of both bodies are not summed when an impulse is applied
+        /// (see ContactMgr's impulse handling).
+        NoImpulseSum = 1 << 4,
+        /// Set when the impulse normal should be ignored for the body's contacts.
+        IgnoreNormalForImpulse = 1 << 5,
+        /// Set when the body requires an impulse entry to be created for its next contact.
+        ImpulseEntryRequested = 1 << 6,
+        /// Set on bodies that take part in magne mass scaling (see physEntityContactListener).
+        MagneMassScaling = 1 << 7,
+        /// Set on giant bodies and child bodies that are configured as loose dynamic bodies.
+        LooseDynamic = 1 << 8,
         /// Set on rigid bodies that belong to actors carrying the StopTimerSmallMass tag.
         /// Freezing a body with this flag uses a much smaller mass scaling factor (see freeze).
         SmallMass = 1 << 9,
