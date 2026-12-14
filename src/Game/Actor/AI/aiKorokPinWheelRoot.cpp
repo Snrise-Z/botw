@@ -9,8 +9,9 @@ namespace uking::ai {
 
 KorokPinWheelRoot::KorokPinWheelRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
-// The VFR member is destroyed explicitly so the complete-object destructor performs the same
-// vtable update the original does before chaining to the base destructor.
+// Calling the trivial member destructor explicitly keeps the compiler from folding this into a
+// bare tail-call to the base destructor, so the complete-object destructor updates the vtable
+// first, exactly like the original.
 KorokPinWheelRoot::~KorokPinWheelRoot() {
     mRotSpd.~VFRValue();
 }
@@ -47,7 +48,7 @@ void KorokPinWheelRoot::calc_() {
 
     dir.normalize();
 
-    uking::act::rotateMatrixTowardsDir(&mRotationMtx, dir, up, true, 0.16f, 10.0f,
+    uking::act::rotateMatrixTowardsDir(&mRotationMtx, dir, up, true, 0.16f, mRotSpd.value,
                                        mRotSpd.value / 10.0f);
     uking::act::setRigidBodyRotationFromMtx33(&mRotationMtx, body);
 }
