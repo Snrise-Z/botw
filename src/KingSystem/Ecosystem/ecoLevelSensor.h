@@ -53,10 +53,10 @@ private:
     bool isScalingAllowed(const sead::Vector3f& position) const;
     bool isScalingAllowed(const act::Actor& actor) const;
 
-    f32 mPoints{};
-    f32 mWeaponPoints{};
-    f32 mEnemyPoints{};
-    bool _14{};
+    f32 mPoints{};          // 0x08
+    f32 mWeaponPoints{};    // 0x0c
+    f32 mEnemyPoints{};     // 0x10
+    bool mIsInitialized{};  // 0x14
     f32 mDefaultPoints = -1;
     al::ByamlIter* mRootIter = nullptr;
     res::Handle mResHandle;

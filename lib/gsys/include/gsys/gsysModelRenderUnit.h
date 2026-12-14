@@ -51,6 +51,8 @@ public:
                                         const nn::g3d::ViewVolume& view_volume, float* out) const;
     virtual void draw(ModelRenderCache* cache, int mesh_index, u32 pass) const = 0;
 
+    u16 getMaterialIndex() const { return mMaterialIndex; }
+
 protected:
     /// The unit that owns this render unit.
     const ModelUnit* mModelUnit;  // 0x08
