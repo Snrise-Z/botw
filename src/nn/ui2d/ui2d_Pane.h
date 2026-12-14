@@ -28,7 +28,11 @@ class Pane : public detail::PaneBase {
 public:
     NN_RUNTIME_TYPEINFO_BASE();
 
-    struct CalculateContext;
+    /// State shared by a pane tree while it is being calculated.
+    struct CalculateContext {
+        uint8_t _0[0x20];  // 0x00
+        Layout* mLayout;   // 0x20
+    };
 
     typedef util::IntrusiveList<Pane, util::IntrusiveListMemberNodeTraits<
                                           detail::PaneBase, &detail::PaneBase::m_Link, Pane>>

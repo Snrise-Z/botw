@@ -31,6 +31,8 @@ public:
         Flag_DecisionButton = 0x0020,
         Flag_OnOffState = 0x0040,
         Flag_DragButton = 0x0400,
+        /// Set by AnimButton.
+        Flag_AnimButton = 0x2000,
     };
 
     ButtonBase();
