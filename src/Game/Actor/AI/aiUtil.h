@@ -18,6 +18,7 @@ class RigidBody;
 }  // namespace ksys::phys
 
 namespace uking::act {
+class MessageSender;
 class MessageSenderBroadCast;
 class NavSearchControl;
 }  // namespace uking::act
@@ -52,6 +53,9 @@ bool isLinkedNpcFlagBit2000Set(ksys::act::BaseProcLink* link);
 
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
+
+/// Returns whether the actor's enemy target is riding (e.g. a horse).
+bool isEnemyTargetRiding(ksys::act::Actor* actor);
 
 /// Returns the link to an aware player actor near @a actor, or the dummy link if there is none.
 ksys::act::BaseProcLink* findAwarePlayerInNearRange(ksys::act::Actor* actor);
@@ -97,8 +101,7 @@ void setBoneControlLookAtPosWithOffset(ksys::act::Actor* actor, const sead::Vect
 void clearBoneControlLookAt(ksys::act::Actor* actor);
 
 /// Sends a broadcast message to the actor linked to the given tracked link.
-bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor,
-                                       uking::act::MessageSenderBroadCast* sender,
+bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor, uking::act::MessageSender* sender,
                                        ksys::act::BaseProcLink* link);
 
 /// Registers the actor linked to `link` as the actor's enemy target, using the given transform.

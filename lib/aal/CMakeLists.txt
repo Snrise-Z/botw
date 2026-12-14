@@ -2,6 +2,8 @@ project(aal CXX ASM)
 
 add_library(aal OBJECT
   include/aal/ActiveSoundLimiter.h
+  include/aal/ActiveSoundLimiterEarlier.h
+  include/aal/ActiveSoundLimiterLater.h
   include/aal/ActiveSoundLimiterPriorityEarlier.h
   include/aal/ActiveSoundLimiterPriorityLater.h
   include/aal/Arbiter.h
@@ -76,6 +78,7 @@ add_library(aal OBJECT
   include/aal/Meter.h
   include/aal/NamedObj.h
   include/aal/OutputDevice.h
+  include/aal/OutputDeviceMultiSpeaker.h
   include/aal/OutputMode.h
   include/aal/PlayingStateController.h
   include/aal/RequestIntervalLimiter.h
@@ -89,8 +92,11 @@ add_library(aal OBJECT
   include/aal/SDKFoundation.h
   include/aal/Settings.h
   include/aal/Shape.h
+  include/aal/ShapeCylinder.h
   include/aal/ShapeMgr.h
   include/aal/ShapeParam.h
+  include/aal/ShapeSetupper.h
+  include/aal/ShapeSphere.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
   include/aal/SoundController.h
@@ -105,6 +111,7 @@ add_library(aal OBJECT
   include/aal/SpatialCalculatorFactory.h
   include/aal/SpatialCalculatorPool.h
   include/aal/SpatialSetting.h
+  include/aal/SpeakerBalanceMode.h
   include/aal/SpeakerBalanceUnifier.h
   include/aal/SpeakerBalanceUnifierArea.h
   include/aal/SpeakerBalanceUnifierMgr.h
@@ -127,6 +134,7 @@ add_library(aal OBJECT
   include/aal/UnitDistanceCurveXmlReader.h
   include/aal/UnitDistanceCurveXmlWriter.h
   include/aal/VirtualizeMode.h
+  include/aal/VirtualSpeakerPlacement.h
   include/aal/VolumeViewer.h
   include/aal/WorkerTask.h
   include/aal/WorkerThread.h
@@ -136,6 +144,9 @@ add_library(aal OBJECT
   include/nn/atk/detail/HardwareManager.h
   include/nn/atk/detail/SoundThread.h
   include/nn/atk/detail/Util.h
+  src/aal/ActiveSoundLimiter.cpp
+  src/aal/ActiveSoundLimiterEarlier.cpp
+  src/aal/ActiveSoundLimiterLater.cpp
   src/aal/ActiveSoundLimiterPriorityEarlier.cpp
   src/aal/ActiveSoundLimiterPriorityLater.cpp
   src/aal/AssetInfo.cpp
@@ -166,6 +177,7 @@ add_library(aal OBJECT
   src/aal/RollOffCurveXmlReader.cpp
   src/aal/RollOffCurveXmlWriter.cpp
   src/aal/SDKFoundation.cpp
+  src/aal/Settings.cpp
   src/aal/SoundGroup.cpp
   src/aal/SoundSourceSortFuncs.cpp
   src/aal/SpeakerBalanceUnifier.cpp
@@ -189,6 +201,7 @@ add_library(aal OBJECT
   src/Interior.cpp
   src/ListenerMgr.cpp
   src/ShapeMgr.cpp
+  src/ShapeSetupper.cpp
   src/ShapeTemplate.cpp
   src/SimpleTimedFader.cpp
   src/SoundSourceUnifier.cpp
