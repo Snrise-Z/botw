@@ -35,8 +35,9 @@ protected:
 
 private:
     CylinderWaterShape* mShape{};
-    /// Only initialised by the constructor; no decompiled function reads it.
-    float mVolumeScale = 1.0;
+    /// Water flow speed factor. Set from the unit parameter of the same name by the owning AI;
+    /// defaults to 1.0 when no AI controls the body.
+    float mFlowSpeedFactor = 1.0;
 };
 KSYS_CHECK_SIZE_NX150(CylinderWaterRigidBody, 0xE0);
 
