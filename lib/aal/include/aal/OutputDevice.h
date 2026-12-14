@@ -8,6 +8,7 @@
 
 #include "aal/InteriorType.h"
 #include "aal/OutputMode.h"
+#include "aal/SpeakerChannel.h"
 
 namespace sead {
 class DrawContext;
@@ -19,6 +20,7 @@ namespace aal {
 
 class FinalFxCtrl;
 class FinalOutputMeasure;
+class Interior;
 class InteriorSet;
 class VirtualSurroundCtrl;
 
@@ -41,6 +43,11 @@ public:
     void initializeInterior(const sead::Buffer<InteriorType>& stereo_interiors,
                             const sead::Buffer<InteriorType>& surround_interiors, sead::Heap* heap);
     void changeInterior(OutputMode mode);
+
+    /// Returns the interior selected by @a interior_num, or null when it is not available.
+    Interior* getCurrentInterior(int interior_num) const;
+    /// Returns the angle index of @a channel for @a interior_num, or zero when it is not available.
+    s32 getSpeakerChannelAngleIdx(SpeakerChannel channel, int interior_num) const;
 
     InteriorSet* mInteriorSet;  // 0x08
     InteriorSet* _10;           // 0x10

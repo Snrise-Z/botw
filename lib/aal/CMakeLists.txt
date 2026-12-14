@@ -137,6 +137,7 @@ add_library(aal OBJECT
   include/aal/SpatialCalculatorFactory.h
   include/aal/SpatialCalculatorPool.h
   include/aal/SpatialSetting.h
+  include/aal/SpeakerBalanceCalculator.h
   include/aal/SpeakerBalanceMode.h
   include/aal/SpeakerBalanceUnifier.h
   include/aal/SpeakerBalanceUnifierArea.h
