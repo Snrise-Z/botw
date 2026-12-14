@@ -124,9 +124,9 @@ add_library(gsys OBJECT
   include/nn/g3d/AnimFrameCtrl.h
   include/nn/g3d/AnimObj.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
-  include/nn/g3d/ResMaterial.h
   include/nn/g3d/ResMaterialAnimData.h
   include/nn/g3d/ResMaterialData.h
+  include/nn/g3d/ResMaterialShaderKey.h
   include/nn/g3d/ResModelData.h
   include/nn/g3d/ResShaderArchive.h
   include/nn/g3d/ResShaderFile.h

@@ -6,13 +6,14 @@
 
 #include <detail/aglPrivateResource.h>
 #include <driver/aglGraphicsDriverMgr.h>
+#include <nn/g3d/ResShaderFile.h>
+#include <nn/g3d/ResShaderProgram.h>
+#include <nn/g3d/ResShadingModel.h>
+#include <nn/g3d/g3d_ResMaterial.h>
 
 #include "gsys/gsysG3dResShaderProgramEx.h"
 #include "gsys/gsysORUtil.h"
-#include "nn/g3d/ResMaterial.h"
-#include "nn/g3d/ResShaderFile.h"
-#include "nn/g3d/ResShaderProgram.h"
-#include "nn/g3d/ResShadingModel.h"
+#include "nn/g3d/ResMaterialData.h"
 
 namespace gsys {
 
@@ -143,7 +144,8 @@ nn::g3d::ResShaderProgram* ModelShaderArchive::getModelShader(int index) const {
 nn::g3d::ResShaderProgram*
 ModelShaderArchive::searchModelShader(const nn::g3d::ResModel* model,
                                       const nn::g3d::ResMaterial* material) const {
-    const nn::g3d::ResMaterialShaderKey* key = material->mShaderKey;
+    const nn::g3d::ResMaterialShaderKey* key =
+        reinterpret_cast<const nn::g3d::ResMaterialData*>(material)->mShaderKey;
     if (key == nullptr)
         return nullptr;
 
