@@ -11,6 +11,9 @@ namespace uking::act {
 ///
 /// Only the parts used by already decompiled code are modelled; the remainder of the layout
 /// has not been decompiled yet.
+///
+/// TODO: its first 0x38 bytes duplicate HorseRideInfo, from which this class should derive once
+/// the two models are reconciled.
 class FootRotationRideInfo {
     SEAD_RTTI_BASE(FootRotationRideInfo)
 public:

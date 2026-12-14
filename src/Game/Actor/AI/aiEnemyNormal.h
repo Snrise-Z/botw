@@ -2,6 +2,11 @@
 
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+namespace ksys::act {
+class AwarenessInstance;
+class AwarenessSource;
+}  // namespace ksys::act
+
 namespace uking::ai {
 
 class EnemyNormal : public ksys::act::ai::Ai {
@@ -10,16 +15,50 @@ public:
     explicit EnemyNormal(const InitArg& arg);
     ~EnemyNormal() override;
 
+    /// Describes the state the enemy should switch to when its current child action ends.
+    struct NextState {
+        /* 0x00 */ s32 state;
+        /* 0x04 */ u32 flags;
+        /* 0x08 */ u16 noticeFlags;
+    };
+
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    bool handleMessage_(const ksys::Message& message) override;
+    void calc_() override;
+
+    // The remaining virtuals are not decompiled yet. They are declared after calc_() to keep
+    // getNoticeType() and the notice response virtuals at the same vtable slots as the original.
+    virtual void changeToInitialState();
+    virtual void resetTargetAndChangeToWait();
+    virtual void changeToWaitOrGiveUpByHomeDist();
+    virtual void changeToWait();
+    virtual void changeToGiveUp();
+    virtual void changeToLost();
+    virtual void changeToAnger();
+    virtual void resetAwarenessRange();
+    virtual void enlargeAwarenessRange();
+    virtual void updateNoticedSoundSource();
+    virtual bool isValidSoundPos(const sead::Vector3f& pos);
+    virtual bool isOutsideTerritory();
+    virtual bool isInTerritory(const sead::Vector3f& pos, const ksys::act::BaseProcLink& link);
+    virtual ksys::act::AwarenessSource*
+    findAwarenessEntryInTerritory(ksys::act::AwarenessInstance* awareness, sead::Vector3f* pos);
+    virtual void getTerritoryCenterPos(sead::Vector3f* pos);
+    virtual void getNoticeResponse(NextState& out, s32 notice_type);
+    virtual void getNoticeResponseOnChildEnd(NextState& out, s32 notice_type);
+    virtual bool isInNoticeState();
+    virtual s32 getNoticeType(s32 index);
 
 protected:
     // aitree_variable at offset 0x38
     int* mPlayerSoundSealRefCount_a{};
     // aitree_variable at offset 0x40
     int* mSealNoPlayerAwnRequestCount_a{};
+    // Members between the aitree_variables and the static params are not modelled yet.
+    u8 _48[0x28];  // 0x48
     // static_param at offset 0x70
     const int* mWeaponIdx_s{};
     // static_param at offset 0x78
@@ -62,6 +101,11 @@ protected:
     sead::SafeString mFortressTag_s{};
     // map_unit_param at offset 0x118
     const float* mTerritoryArea_m{};
+    // The remaining members (notice senders/receivers, target info, ...) are not modelled yet.
+    u8 _120[0x3ac - 0x120];  // 0x120
+    /// State bits cleared on entering the wait and anger states.
+    u32 mStateFlags{};       // 0x3ac
+    u8 _3b0[0x3d0 - 0x3b0];  // 0x3b0
 };
 
 }  // namespace uking::ai
