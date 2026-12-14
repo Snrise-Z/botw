@@ -70,6 +70,8 @@ target_sources(uking PRIVATE
     UI/euiMessageString.h
     UI/euiMultiArcResourceAccessor.h
     UI/euiMultiFilterMaterial.h
+    UI/euiMultiFilterTexMatrix.h
+    UI/euiMultiFilterTexPattern.h
     UI/euiNormalButton.h
     UI/euiNwAllocator.h
     UI/euiPartsEx.h
