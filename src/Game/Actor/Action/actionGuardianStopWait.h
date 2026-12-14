@@ -16,6 +16,8 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void calcMoveDir(uking::act::Guardian::MoveCtl* move, uking::act::Guardian* guardian) override;
+
 protected:
     void calc_() override;
 

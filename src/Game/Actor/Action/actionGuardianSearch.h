@@ -19,6 +19,7 @@ public:
 protected:
     void calc_() override;
 
+    f32 mWaitTimer{};  // 0x28
     // static_param at offset 0x30
     const int* mWaitFrame_s{};
     // static_param at offset 0x38
