@@ -45,8 +45,11 @@ public:
         /// The actor was deleted because its BaseProcUnit/BaseProcHandle is no longer usable.
         ProcUnitFailed = 2,
         BaseProcMgrDeleteAll = 4,
-        _f = 0xf,
-        _11 = 0x11,
+        /// The actor limiter evicted the actor to make room in one of its lists.
+        ActorLimitExceeded = 0xf,
+        /// The actor factory failed to create the actor (e.g. no link data could be acquired,
+        /// or its post-create initialization failed).
+        CreateFailed = 0x11,
         _15 = 0x15,
         /// Deleting the actor because its connected calc child/parent is being deleted.
         ConnectedCalcChild = 0x16,
@@ -67,11 +70,11 @@ public:
     KSYS_CHECK_SIZE_NX150(ClassInfo, 0x18);
 
     struct CreateArg {
-        const ClassInfo* class_info;
-        void* _10;
-        u32 _14;
-        u32 _18;
-        sead::SafeString actor_name;
+        const ClassInfo* class_info;  // 0x00
+        void* _8;                     // 0x08
+        u32 _10;                      // 0x10
+        u32 _14;                      // 0x14
+        sead::SafeString actor_name;  // 0x18
     };
     KSYS_CHECK_SIZE_NX150(CreateArg, 0x28);
 
