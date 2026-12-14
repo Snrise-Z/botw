@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <nn/font/font_Util.h>
+#include <nn/ui2d/ui2d_ControlBase.h>
 #include <nn/util/util_IntrusiveList.h>
 #include "KingSystem/Utils/Types.h"
 
@@ -12,7 +13,7 @@ namespace eui {
 class LayoutEx;
 
 /// Base class of every UI control.
-class ControlBase {
+class ControlBase : public nn::ui2d::ControlBase {
 public:
     ControlBase();
 
