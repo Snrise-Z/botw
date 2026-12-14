@@ -147,27 +147,30 @@ private:
     s32 mNexPosTrackUploadIntervalHoursCache = -1;   // 0x19f8
     s32 mNexSaveDataUploadIntervalHoursCache = -1;   // 0x19fc
 
-    u64 _1a00 = 0;                       // 0x1a00
-    u64 _1a08 = 0;                       // 0x1a08
-    u32 _1a10 = 0;                       // 0x1a10
-    u32 _1a14 = 0;                       // 0x1a14
-    u64 _1a18 = 0;                       // 0x1a18
-    f32 mPlayTime = 0;                   // 0x1a20
-    u32 _1a24 = 0;                       // 0x1a24
-    f32 _1a28 = 0;                       // 0x1a28
-    s32 mPlayTimeSeconds = 0x708;        // 0x1a2c
-    u64 _1a30 = 0;                       // 0x1a30
-    u32 _1a38 = 0;                       // 0x1a38
-    u32 _1a3c = 0;                       // 0x1a3c
-    u8 _1a40 = 0;                        // 0x1a40
-    bool _1a41 = false;                  // 0x1a41
-    u8 _1a42 = 0;                        // 0x1a42
-    bool mIsAutoSave = false;            // 0x1a43
-    bool mIsSaveDisabled = false;        // 0x1a44
-    bool _1a45 = true;                   // 0x1a45
-    u8 _1a46[2];                         // 0x1a46
-    sead::DateTime mDateTime1a48;        // 0x1a48
-    u16 mFlags1a50 = 0;                  // 0x1a50
+    u64 _1a00 = 0;                 // 0x1a00
+    u64 _1a08 = 0;                 // 0x1a08
+    u32 _1a10 = 0;                 // 0x1a10
+    u32 _1a14 = 0;                 // 0x1a14
+    u64 _1a18 = 0;                 // 0x1a18
+    f32 mPlayTime = 0;             // 0x1a20
+    u32 _1a24 = 0;                 // 0x1a24
+    f32 _1a28 = 0;                 // 0x1a28
+    s32 mPlayTimeSeconds = 0x708;  // 0x1a2c
+    u64 _1a30 = 0;                 // 0x1a30
+    u32 _1a38 = 0;                 // 0x1a38
+    u32 _1a3c = 0;                 // 0x1a3c
+    u8 _1a40 = 0;                  // 0x1a40
+    bool _1a41 = false;            // 0x1a41
+    u8 _1a42 = 0;                  // 0x1a42
+    bool mIsAutoSave = false;      // 0x1a43
+    bool mIsSaveDisabled = false;  // 0x1a44
+    bool _1a45 = true;             // 0x1a45
+    u8 _1a46[2];                   // 0x1a46
+    sead::DateTime mDateTime1a48;  // 0x1a48
+public:
+    /// Auto-save control flags. Bit 2 is set while auto-saving is paused.
+    u16 mFlags1a50 = 0;  // 0x1a50
+private:
     u8 _1a52[2];                         // 0x1a52
     u32 _1a54 = 0;                       // 0x1a54
     u8 _1a58[8];                         // 0x1a58

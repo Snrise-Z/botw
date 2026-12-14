@@ -52,6 +52,12 @@ protected:
     const sead::Vector3f* mDownBackCtrlOffset_s{};
     // static_param at offset 0xb8
     const sead::Vector3f* mDownFrontCtrlOffset_s{};
+    // 0xc0: ragdoll runtime state (timers), not modelled yet
+    u8 _c0[0x2c];
+    // 0xec: ragdoll state written by subclasses (0 = falling, 1 = down, 2 = finished)
+    s32 mState = -1;
+    // 0xf0: ragdoll runtime state, not modelled yet
+    u8 _f0[0x20];
     // aitree_variable at offset 0x110
     void* mCRBOffsetUnit_a{};
 };

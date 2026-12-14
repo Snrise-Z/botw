@@ -156,6 +156,11 @@ bool hasPlacementRails(ksys::act::Actor* actor);
 /// The body (0x71005e2128) has not been decompiled yet; only its signature is known.
 bool isEnemyForceWarpReturnLOD(ksys::act::Actor* actor);
 
+/// Drops every weapon held by @a actor, giving each one the velocity @a velocity.
+/// The body (0x71005d8748) has not been decompiled yet; only its signature is known.
+void dropAllWeapons(ksys::act::Actor* actor, const sead::Vector3f* velocity, bool a, bool b,
+                    void* c, bool d);
+
 }  // namespace uking::ai
 
 /// Returns whether the point @a pos is visible from the current look-at camera within @a radius.

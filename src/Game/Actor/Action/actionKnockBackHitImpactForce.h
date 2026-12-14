@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionActionEx.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -16,6 +17,9 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Whether the impact should be cancelled while time is slowed down.
+    virtual bool isCancelledBySlowTime() { return true; }
 
     // static_param at offset 0x20
     const float* mVelReduce_s{};
@@ -35,6 +39,9 @@ protected:
     const float* mHitImpactForceSpearS_s{};
     // static_param at offset 0x60
     const float* mHitImpactForceSpearL_s{};
+    // 0x68: impact velocity, kept in sync with prev_value so the first frame has no delta
+    ksys::VFRVec3f mVelocity;
+    u32 _8c{};  // 0x8c
 };
 
 }  // namespace uking::action
