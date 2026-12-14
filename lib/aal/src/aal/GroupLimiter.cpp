@@ -16,8 +16,11 @@ GroupLimiter::GroupLimiter()
       mRequestSoundLimiter(nullptr), mRequestIntervalLimiter(nullptr),
       mActiveSoundLimitList(nullptr), mRequestSoundLimitList(nullptr),
       mUpperActiveSoundLimitList(nullptr), mUpperRequestSoundLimitList(nullptr),
-      mUsingRequestIntervalLimiter(nullptr), _58{}, _60(-1), _64(0), _68(-1), _6c(0), _70(0.0f),
-      _74(1.0f), _78(1.0f), _7c(false), _80(0) {}
+      mUsingRequestIntervalLimiter(nullptr), mActiveSoundLimiterType(0),
+      mHasRequestSoundLimiter(false), mHasRequestIntervalLimiter(false), mActiveSoundLimit(-1),
+      mActiveStopInsteadOfVirtualize(0), mActiveIgnoreStopOrVirtual(0), mRequestSoundLimit(-1),
+      mRequestStartDelayCount(0), mRequestStartDelayTime(0.0f), mRequestVolumeRatio(1.0f),
+      mRequestPriorityRatio(1.0f), mRequestIgnoreStopOrVirtual(0), mRequestInterval(0.0f) {}
 
 GroupLimiter::~GroupLimiter() {
     finalize();

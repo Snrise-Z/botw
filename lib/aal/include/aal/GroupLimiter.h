@@ -53,17 +53,22 @@ private:
     sead::OffsetList<SoundSource>* mUpperActiveSoundLimitList;   // 0x40
     sead::OffsetList<SoundSource>* mUpperRequestSoundLimitList;  // 0x48
     RequestIntervalLimiter* mUsingRequestIntervalLimiter;        // 0x50
-    // State that no decompiled function reads yet; only the constructor initialises it.
-    u8 _58[0x6];  // 0x58
-    s32 _60;      // 0x60
-    u16 _64;      // 0x64
-    s32 _68;      // 0x68
-    s32 _6c;      // 0x6c
-    f32 _70;      // 0x70
-    f32 _74;      // 0x74
-    f32 _78;      // 0x78
-    bool _7c;     // 0x7c
-    s32 _80;      // 0x80
+
+    /// The limiter configuration read from the group resource parameters. It is only initialised
+    /// to its defaults so far; no decompiled function reads it back yet.
+    s32 mActiveSoundLimiterType;        // 0x58
+    bool mHasRequestSoundLimiter;       // 0x5c
+    bool mHasRequestIntervalLimiter;    // 0x5d
+    s32 mActiveSoundLimit;              // 0x60
+    u8 mActiveStopInsteadOfVirtualize;  // 0x64
+    u8 mActiveIgnoreStopOrVirtual;      // 0x65
+    s32 mRequestSoundLimit;             // 0x68
+    s32 mRequestStartDelayCount;        // 0x6c
+    f32 mRequestStartDelayTime;         // 0x70
+    f32 mRequestVolumeRatio;            // 0x74
+    f32 mRequestPriorityRatio;          // 0x78
+    u8 mRequestIgnoreStopOrVirtual;     // 0x7c
+    f32 mRequestInterval;               // 0x80
 };
 KSYS_CHECK_SIZE_NX150(GroupLimiter, 0x88);
 
