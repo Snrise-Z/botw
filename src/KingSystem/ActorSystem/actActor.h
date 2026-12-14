@@ -474,6 +474,9 @@ public:
     /// Sets the flag that marks the actor as waiting for its drops to revive.
     void setRevivalFlagForDrop(bool set);
 
+    /// Asks the drop manager to create this actor's drops.
+    void createDrops(bool x, bool y);
+
     void xlinkEventOn(s32 event, bool x, bool y);
 
     void nullsub_4648();
