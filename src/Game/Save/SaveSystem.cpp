@@ -1,14 +1,30 @@
 #include "Game/Save/SaveSystem.h"
 
+#include <codec/seadHashCRC32.h>
+
 #include "Game/AOC/aocHardModeManager.h"
 #include "Game/E3Mgr.h"
+#include "Game/PauseCtrl.h"
+#include "Game/Scene/gameStageInfo.h"
+#include "KingSystem/Event/evtManager.h"
+#include "KingSystem/GameData/gdtCommonFlags.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/GameData/gdtSaveMgr.h"
 #include "KingSystem/GameData/gdtSpecialFlagNames.h"
+#include "KingSystem/GameData/gdtSpecialFlags.h"
 #include "KingSystem/GameData/gdtTriggerParam.h"
+#include "KingSystem/System/PlayReportMgr.h"
+#include "KingSystem/System/Timer.h"
+#include "KingSystem/System/VFR.h"
+#include "KingSystem/World/worldManager.h"
 
 namespace uking::ui {
 void resetSaveState();
+s32 getSaveState();
+const u8* getCaptureJpegBuffer();
+s32 getCaptureJpegSize();
+bool isSelectedRuneEqualToItemType(s32 type, const void* arg = nullptr);
+bool return0();
 }  // namespace uking::ui
 
 namespace ksys::ui {
@@ -16,6 +32,16 @@ void showLoadSaveIcon_0(bool enabled);
 }  // namespace ksys::ui
 
 namespace uking {
+bool gameSceneHasStageBinder();
+bool isStageSelectState();
+bool gameSceneStartedBgProcessingAndNotFinished();
+}  // namespace uking
+
+namespace uking {
+
+// Map name returned while the map is the title screen or is still being loaded.
+static sead::FixedSafeString<32> sDefaultMapName("MainField");
+static sead::FixedSafeString<32> sTitleMenu("TitleMenu");
 
 SEAD_SINGLETON_DISPOSER_IMPL(SaveSystem)
 
@@ -266,6 +292,468 @@ void SaveSystem::gdmResetCallback(ksys::gdt::Manager::ResetEvent* event) {
     }
 
     mResetSlot.release();
+}
+
+void SaveSystem::startAutoSaveTimer(f32 value) {
+    if (isBusy())
+        return;
+
+    mFlags1a50 |= 0x8;
+    mAutoSaveTimer = value;
+}
+
+bool SaveSystem::isBusy() {
+    switch (mState) {
+    case State::LoadSaveSlot:
+    case State::LoadSaveSlotCaptions:
+    case State::LoadSaveSlotDone:
+    case State::LoadOptionSave:
+    case State::WaitForOptionSaveLoad:
+    case State::LoadTrackBlock:
+    case State::WaitForTrackBlockLoad:
+    case State::GameClearSaveBegin:
+    case State::FinishGameClearSave:
+    case State::LoadTrackBlockFile:
+    case State::WaitForTrackBlockFileLoad:
+        return true;
+    default:
+        return false;
+    }
+}
+
+// NON_MATCHING: codegen only, equivalent expression form. The original leaves the final
+// doNotFreezeScene() query as a branch returning 0 or 1; the compiler here folds the two constant
+// returns into a single value zero-extending the boolean. The result is identical.
+s32 SaveSystem::getPauseState() {
+    if (!PauseCtrl::instance())
+        return 0;
+
+    s32 state = 0;
+    if (PauseCtrl::instance()->testFlag(6))
+        state = 2;
+    else if (PauseCtrl::instance()->doNotFreezeScene())
+        state = 1;
+    return state;
+}
+
+const sead::SafeString& SaveSystem::getSaveMapName() {
+    const sead::SafeString& map_type = StageInfo::getCurrentMapType();
+    if (map_type.isEqual(sTitleMenu))
+        return sDefaultMapName;
+    if (gameSceneStartedBgProcessingAndNotFinished())
+        return sDefaultMapName;
+    if (mStr1e68.isEmpty())
+        return map_type;
+    return mStr1e68;
+}
+
+bool SaveSystem::tryAutoSave(bool request, bool check_event) {
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr)
+        return false;
+
+    auto* gdt_mgr = ksys::gdt::Manager::instance();
+    if (!gdt_mgr)
+        return false;
+
+    if (save_mgr->mMode != 0)
+        return false;
+    if (mState != State::Idle)
+        return false;
+
+    if (StageInfo::getCurrentMapType().isEqual(sTitleMenu))
+        return false;
+
+    if (!ksys::gdt::getFlag_AutoSaveOnOff(false))
+        return false;
+
+    if (mFlags1a50 & 0x4)
+        return false;
+
+    if (!ksys::gdt::getFlag_IsPlayed_Demo102_0(false) || ksys::gdt::isSaveProhibited() ||
+        mIsSaveBlocked || (mFlags1a50 & 0x1008) != 0 || ui::isSelectedRuneEqualToItemType(3) ||
+        ui::return0() || StageInfo::getCurrentMapType().isEmpty()) {
+        if (!ksys::gdt::getFlag_IsPlayed_Demo102_0(false) || (mFlags1a50 & 0x1008) == 0x8) {
+            mIsAutoSavePending = true;
+            mIsSaveDisabled = true;
+        }
+        return false;
+    }
+
+    s32 current_hart = 0;
+    gdt_mgr->getParam().get().getS32(&current_hart, "CurrentHart");
+    if (current_hart == 0)
+        return false;
+    gdt_mgr->getParam().get1().getS32(&current_hart, "CurrentHart");
+    if (current_hart == 0)
+        return false;
+
+    if (check_event) {
+        if (ksys::evt::Manager::instance() &&
+            (ksys::evt::Manager::instance()->hasActiveEvent() ||
+             ksys::evt::Manager::instance()->mNoActiveEventFrameCount <= 0x13)) {
+            if (!request)
+                return false;
+            mIsAutoSavePending = true;
+            return false;
+        }
+    }
+
+    mState = State::AutoSaveCountdown;
+    mAutoSaveCountdown = 0x10;
+    return true;
+}
+
+void SaveSystem::stateWriteCaptionJpeg() {
+    State next_state;
+    if (ui::getSaveState() == 7 || ui::getSaveState() == 0) {
+        sead::FormatFixedSafeString<32> path("%d/caption.jpg", mSaveSlotNumber);
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            const u8* buffer = ui::getCaptureJpegBuffer();
+            const s32 size = ui::getCaptureJpegSize();
+            if ((mFlags1a50 & 0x180) == 0) {
+                const s32 idx = static_cast<u32>(mSaveSlotNumber) < 8 ? mSaveSlotNumber : 0;
+                mSaveSlotInfo[idx].mInfoNumber = size;
+            }
+            if ((mFlags1a50 & 0x180) == 0)
+                save_mgr->saveJpegToFile(path, buffer, size, 0x2800);
+        }
+        next_state = State::WriteCaptionJpegDone;
+    } else {
+        if (ui::getSaveState() != -1)
+            return;
+        if (auto* gdt_mgr = ksys::gdt::Manager::instance())
+            gdt_mgr->mBitFlags.reset(ksys::gdt::Manager::BitFlag::SavingSaveData);
+        next_state = State::Idle;
+    }
+    mState = next_state;
+}
+
+// NON_MATCHING: codegen only. The original fetches the singleton pointers separately in every
+// switch arm; the compiler here hoists some of those loads, folds the signed countdown comparison
+// into the equivalent decrement-and-test form and places the cold branches differently. The logic
+// and every call are the same.
+void SaveSystem::calc() {
+    if (mFlags1a50 & 0x800)
+        return;
+
+    if (!ksys::gdt::SaveMgr::instance())
+        return;
+
+    if (auto* gdt_mgr = ksys::gdt::Manager::instance()) {
+        s32 value = 0;
+        if (gdt_mgr->getParam().get().getBuffer()->getS32IfCopied(&value, "CurrentRupee", false,
+                                                                  true)) {
+            gdt_mgr->setBool(true, "IsGet_Rupee");
+        }
+    }
+
+    switch (mState) {
+    case State::StartWriteSaveSlot:
+        stateStartWriteSaveSlot();
+        break;
+    case State::WriteCaptionJpeg:
+        stateWriteCaptionJpeg();
+        break;
+    case State::WriteCaptionJpegDone:
+        mState = State::Idle;
+        break;
+    case State::LoadSaveSlotCaptions:
+        stateLoadSaveSlotCaptions();
+        break;
+    case State::AutoSaveCountdown:
+        if (mAutoSaveCountdown < 1) {
+            mState = State::AutoSaveRequest;
+            return;
+        }
+        --mAutoSaveCountdown;
+        break;
+    case State::AutoSaveRequest:
+        stateStartAutoSave();
+        break;
+    case State::AutoSaveStart:
+        initA();
+        break;
+    case State::AutoSaveFinish:
+        initC();
+        break;
+    case State::StartSave:
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            if (save_mgr->mMode == 0) {
+                initE(mSaveRetryCount);
+                mState = State::StartSaveRetry;
+                return;
+            }
+        }
+        break;
+    case State::StartSaveRetry:
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            if (save_mgr->mMode == 0) {
+                ++mSaveRetryCount;
+                mState = mSaveRetryCount == 8 ? State::Idle : State::StartSave;
+                if (mState != State::Idle)
+                    return;
+            }
+        }
+        break;
+    case State::SavePictureBookImage:
+        if (mHandle.hasParsedResource()) {
+            if (mHandle.isSuccess()) {
+                if (mHandle.isReadyOrNeedsParse())
+                    mHandle.parseResource(nullptr);
+                if (savePictureBookImage())
+                    break;
+            }
+            mState = State::Idle;
+            mHandle.requestUnload();
+        }
+        break;
+    case State::WaitForPictureBookImageSave:
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            if (save_mgr->mMode == 0) {
+                mState = State::Idle;
+                mHandle.requestUnload();
+            }
+        }
+        break;
+    case State::LoadOptionSave:
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            if (save_mgr->mMode == 0) {
+                save_mgr->__auto1(false, "option.sav");
+                mState = State::WaitForOptionSaveLoad;
+                return;
+            }
+        }
+        break;
+    case State::WaitForOptionSaveLoad:
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            if (save_mgr->mMode == 0 && ksys::gdt::Manager::instance()) {
+                const s32 slot = mSaveSlotNumber;
+                clearAllCbsAndResetFlagsToInitial(true);
+                mState = State::Idle;
+                mSaveSlotNumber = slot;
+                mFlags38 |= 0x20;
+                loadOptions(false);
+            }
+        }
+        break;
+    case State::LoadOptionSaveDone:
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            if (save_mgr->mMode == 0) {
+                save_mgr->__auto2(false, "option.sav");
+                mState = State::LoadOptionSaveFinish;
+                return;
+            }
+        }
+        break;
+    case State::LoadOptionSaveFinish:
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            if (save_mgr->mMode == 0)
+                mState = State::Idle;
+        }
+        break;
+    case State::LoadTrackBlock:
+        init1A();
+        break;
+    case State::WaitForTrackBlockLoad:
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            if (save_mgr->mMode == 0 && ksys::gdt::Manager::instance()) {
+                if (save_mgr->mNumTrackBlocks != 0 ||
+                    (ksys::PlayReportMgr::instance() &&
+                     ksys::PlayReportMgr::instance()->getPlayerTrackReporter())) {
+                    ksys::PlayReportMgr::instance()->getPlayerTrackReporter()->mState = 1;
+                }
+                const s32 slot = mSaveSlotNumber;
+                clearAllCbsAndResetFlagsToInitial(true);
+                mState = State::Idle;
+                mSaveSlotNumber = slot;
+            }
+        }
+        break;
+    case State::SaveTrackBlock:
+        init1C();
+        break;
+    case State::SaveTrackBlockNext:
+        init1D();
+        break;
+    case State::GameClearSaveStart:
+        init1E();
+        break;
+    case State::GameClearSaveBegin:
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            if (save_mgr->mMode == 0) {
+                save_mgr->enableGdtMgrChangeOnlyMode(mSaveSlotNumber);
+                mState = State::FinishGameClearSave;
+                return;
+            }
+        }
+        break;
+    case State::FinishGameClearSave:
+        stateFinishGameClearSave();
+        break;
+    case State::CalculateTrackBlockSaveNumberFlagHash:
+        calculateTrackBlockSaveNumberFlagHash();
+        break;
+    case State::SaveTrackBlockDone:
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            if (save_mgr->mMode == 0) {
+                mFlags1a50 &= ~0x4000;
+                mState = State::Idle;
+            }
+        }
+        break;
+    case State::ResetGameData:
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            if (ksys::gdt::Manager::instance()) {
+                save_mgr->__auto4();
+                save_mgr->__auto5();
+                mState = State::WaitForGameDataReset;
+                return;
+            }
+        }
+        break;
+    case State::WaitForGameDataReset:
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            if (ksys::gdt::Manager::instance()) {
+                save_mgr->__auto5();
+                if (save_mgr->someCheck())
+                    mState = State::Idle;
+            }
+        }
+        break;
+    case State::GameClearSaveDone:
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            if (ksys::gdt::Manager::instance()) {
+                save_mgr->__auto4();
+                save_mgr->__auto5();
+                mState = State::CalculateTrackBlockSaveNumberFlagHash;
+                return;
+            }
+        }
+        break;
+    case State::GameClearSave:
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            if (auto* gdt_mgr = ksys::gdt::Manager::instance()) {
+                if (gdt_mgr->mBitFlags.isOff(ksys::gdt::Manager::BitFlag::RequestSave)) {
+                    save_mgr->__auto6(mSaveSlotNumber);
+                    mState = State::SaveTrackBlockDone;
+                    return;
+                }
+            }
+        }
+        break;
+    case State::LoadTrackBlockFile:
+        stateLoadTrackBlockFile();
+        break;
+    case State::WaitForTrackBlockFileLoad:
+        if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+            if (save_mgr->mMode == 0 && ksys::gdt::Manager::instance()) {
+                if (save_mgr->mNumTrackBlocks != 0 ||
+                    (ksys::PlayReportMgr::instance() &&
+                     ksys::PlayReportMgr::instance()->getPlayerTrackReporter())) {
+                    ksys::PlayReportMgr::instance()->getPlayerTrackReporter()->mState = 1;
+                }
+                mState = State::Idle;
+            }
+        }
+        break;
+    default:
+        break;
+    }
+
+    if (mState != State::Idle)
+        return;
+
+    if (mIsAutoSavePending) {
+        if ((!ksys::evt::Manager::instance() ||
+             (!ksys::evt::Manager::instance()->hasActiveEvent() &&
+              ksys::evt::Manager::instance()->mNoActiveEventFrameCount >= 0x14)) &&
+            ksys::gdt::getFlag_IsPlayed_Demo102_0(false) && !ksys::gdt::isSaveProhibited() &&
+            !mIsSaveBlocked && (mFlags1a50 & 0x1008) == 0 &&
+            !StageInfo::getCurrentMapType().isEmpty()) {
+            if (auto* pause = PauseCtrl::instance()) {
+                if (!pause->doNotFreezeScene() && !(mFlags1a50 & 0x8))
+                    tryAutoSave(true, true);
+            }
+        }
+    }
+
+    if (!(PauseCtrl::instance() && PauseCtrl::instance()->doNotFreezeScene()) &&
+        !ksys::evt::Manager::instance()->hasActiveEvent() && !gameSceneHasStageBinder() &&
+        !isStageSelectState() && !StageInfo::getCurrentMapType().isEmpty()) {
+        if ((mFlags1a50 & 0x4) && mPlayTime > 0.0f)
+            ksys::Timer::update(&mPlayTime, -1.0f);
+        if (mPlayTime <= 0.0f)
+            mFlags1a50 &= ~0x4;
+
+        if (mFlags1a50 & 0x8) {
+            if (mAutoSaveTimer > 0.0f)
+                ksys::Timer::update(&mAutoSaveTimer, -1.0f);
+            if (mAutoSaveTimer <= 0.0f)
+                mFlags1a50 &= ~0x8;
+        }
+    }
+
+    if (mAutoSaveIntervalTimer > 0.0f)
+        ksys::Timer::update(&mAutoSaveIntervalTimer, -1.0f);
+}
+
+void SaveSystem::init() {
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (save_mgr) {
+        save_mgr->mBeforeSaveSignal.connect(mUpdateSaveSlotInfoSlot);
+        save_mgr->mAfterSaveSignal.connect(mCallbackSlot);
+        save_mgr->mAfterLoadSignal.connect(mFinishLoadSlot);
+
+        mDelegate1c98.bind(this, &SaveSystem::tryAutoSave);
+        save_mgr->mRequestAutoSaveDelegate = &mDelegate1c98;
+        mDelegate1cb8.bind(this, &SaveSystem::startAutoSaveTimer);
+        save_mgr->mStartAutoSaveTimerDelegate = &mDelegate1cb8;
+        save_mgr->mCaptionPictSizeFlagHash =
+            sead::HashCRC32::calcStringHash(ksys::gdt::flagname::CaptionPictSize());
+        mDelegate1e48.bind(this, &SaveSystem::isBusy);
+        save_mgr->mIsBusyDelegate = &mDelegate1e48;
+    }
+
+    if (auto* gdt_mgr = ksys::gdt::Manager::instance()) {
+        mDelegate1c78.bind(this, &SaveSystem::getPauseState);
+        mDelegate1cd8.bind(this, &SaveSystem::getSaveMapName);
+        gdt_mgr->setCurrentRupeeFlagName(ksys::gdt::flagname::CurrentRupee());
+        gdt_mgr->mDelegate1 = &mDelegate1c78;
+        gdt_mgr->mGetMapNameDelegate = &mDelegate1cd8;
+    }
+
+    mFlags38 = 0;
+    mFlags1a50 = 0;
+    mPlayTimeSeconds = ksys::VFR::instance()->getFrameRate() * 30;
+    ksys::gdt::initCommonFlags();
+
+    if (auto* world_mgr = ksys::world::Manager::instance()) {
+        if (auto* time_mgr = world_mgr->getTimeMgr())
+            time_mgr->getNewDaySignal().connect(mNewDaySlot);
+    }
+
+    mGanonBeastNumFlag = ksys::gdt::FlagHandle(0);
+    mGanonBeastNumS32Flag = ksys::gdt::FlagHandle(0);
+    mIsAutoSavePending = false;
+    mIsSaveBlocked = false;
+    mState = State::ResetGameData;
+}
+
+// NON_MATCHING: codegen only, register allocation. The same release/unregister sequence and the
+// same destructor calls are emitted, but the compiler allocates temporaries differently and lays
+// out the shared per-slot teardown blocks slightly differently.
+SaveSystem::~SaveSystem() {
+    if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+        mUpdateSaveSlotInfoSlot.release();
+        mCallbackSlot.release();
+        mFinishLoadSlot.release();
+    }
+
+    if (auto* world_mgr = ksys::world::Manager::instance()) {
+        if (world_mgr->getTimeMgr())
+            mNewDaySlot.release();
+    }
 }
 
 }  // namespace uking

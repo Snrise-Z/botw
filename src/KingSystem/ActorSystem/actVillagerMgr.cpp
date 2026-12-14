@@ -121,7 +121,7 @@ bool VillagerMgr::registerActor(Actor* actor) {
     if (!actor->getLodState())
         return false;
 
-    if (!actor->m45())
+    if (!actor->getNavMeshCharacter())
         return false;
 
     if (!actor->getSchedule())
