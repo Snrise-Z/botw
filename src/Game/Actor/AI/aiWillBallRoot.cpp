@@ -17,15 +17,15 @@
 
 namespace uking::ai {
 
-// Sent to the ball actor when it is no longer operated and should go back to sleep.
-static constexpr u32 cSleepMessageType = 0x07030000;
+// Message 0x03000007: received when the ball is no longer operated and should go back to sleep.
+static constexpr u32 cSleepMessageType = 0x03000007;
 
 // NON_MATCHING: clang merges the receiver's and the AI's adjacent zero-initialisation stores into
-// different 8-byte groups than the original did; the code and the function size are unchanged.
+// different 8-byte groups than the original did.
 WillBallRoot::WillBallRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
 // NON_MATCHING: the two receiver link reset addresses are recomputed instead of being kept in a
-// saved register.
+// saved register, so one fewer callee-saved register is used.
 WillBallRoot::~WillBallRoot() = default;
 
 bool WillBallRoot::init_(sead::Heap* heap) {
@@ -224,9 +224,9 @@ void WillBallRoot::loadParams_() {
     getMapUnitParam(&mCount_m, "Count");
 }
 
-// NON_MATCHING: the message type constant is materialised in one instruction instead of two and
-// the value returned by receive() is treated as a bit instead of being compared with zero; codegen
-// differences only.
+// NON_MATCHING: the mask of the call-cancel receive result is emitted on its own return path
+// instead of once in the shared function epilogue, which shifts the epilogue and the branches to
+// it; the logic is identical.
 bool WillBallRoot::handleMessage_(const ksys::Message& message) {
     if (message.getType().value == cSleepMessageType) {
         getActor()->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
@@ -234,7 +234,7 @@ bool WillBallRoot::handleMessage_(const ksys::Message& message) {
     }
 
     if (!isCurrentChild("待機"))
-        return mCallCancelMaybe.receive(message);
+        return mCallCancelMaybe.receive(message) & 1;
 
     if (mBallOperateMaybe.mReceived)
         return false;
@@ -243,7 +243,7 @@ bool WillBallRoot::handleMessage_(const ksys::Message& message) {
     if (magne && magne->isMagneGrabbed())
         return false;
 
-    if (!mBallOperateMaybe.receive(message))
+    if (!(mBallOperateMaybe.receive(message) & 1))
         return false;
 
     if (mBallOperateMaybe.mCommand == 2 || mBallOperateMaybe.mCommand == 3) {
