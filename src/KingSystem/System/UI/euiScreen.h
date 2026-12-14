@@ -172,9 +172,17 @@ protected:
     s32 mScreenId;                  // 0xc0
     u8 _c4[0xfc - 0xc4];            // 0xc4
     s8 mRenderType;                 // 0xfc
-    u8 _fd[0x104 - 0xfd];           // 0xfd
-    u8 mIsButtonUpdateEnabled;      // 0x104
-    u8 _105;                        // 0x105
+    /// The open/close option requested by open()/close(); the target of the transition.
+    s8 mOpenOption;  // 0xfd
+    /// The state of the open/close transition (0 = closed, 1 = opening, 2 = opened,
+    /// 3 = closing).
+    u8 mOpenState;  // 0xfe
+    u8 _ff;         // 0xff
+    /// Set once the screen has been initialised.
+    u8 mIsInitialized;          // 0x100
+    u8 _101[0x104 - 0x101];     // 0x101
+    u8 mIsButtonUpdateEnabled;  // 0x104
+    u8 _105;                    // 0x105
     /// Set when a button of this screen changed its state.
     u8 mButtonStateChanged;  // 0x106
     u8 mFlags;               // 0x107

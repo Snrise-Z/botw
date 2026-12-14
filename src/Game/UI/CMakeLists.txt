@@ -103,6 +103,8 @@ target_sources(uking PRIVATE
   uiScreenFadeStatus.cpp
   uiScreenFadeStatus.h
   uiScreenFactory.h
+  uiScreenMainHorse.cpp
+  uiScreenMainHorse.h
   uiScreenPauseMenuRecipe.cpp
   uiScreenPauseMenuRecipe.h
   uiScreenPickUp.cpp
