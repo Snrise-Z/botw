@@ -130,7 +130,7 @@ WeatherMgr::WeatherMgr() {
     _360 = 0;
     _364 = 0;
     _368 = 0;
-    _36c = 0;
+    mBluffThunderOffTimer = 0;
     _370 = 0;
     _374 = 0;
     mLastHour = 0xff;
