@@ -178,9 +178,9 @@ void reduceAngularVelocityByRatio(ksys::act::Actor* actor, f32 ratio);
 /// Sets whether the actor's targeting (Tg) should ignore obstacles.
 void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
 
-/// @return the vector at offset 0x418 of the actor acquired by @a accessor, or
-/// `sead::Vector3f::ones` if the accessor does not hold an actor.
-sead::Vector3f& getField418(ksys::act::ActorLinkConstDataAccess* accessor);
+/// @return the scale of the actor acquired by @a accessor, or `sead::Vector3f::ones` if the
+/// accessor does not hold an actor.
+sead::Vector3f& getActorScale(ksys::act::ActorLinkConstDataAccess* accessor);
 
 struct TargetInfo;
 

@@ -199,7 +199,7 @@ void Event::initNoPauseActors() {
         act::Actor* actor = sead::DynamicCast<act::Actor>(proc);
         if (!actor)
             continue;
-        if (actor->checkFlag(act::Actor::ActorFlag::_25))
+        if (actor->checkFlag(act::Actor::ActorFlag::IsDeleted))
             continue;
 
         const sead::SafeString actor_name = actor->getName();
