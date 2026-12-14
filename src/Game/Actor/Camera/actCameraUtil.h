@@ -38,4 +38,8 @@ namespace cam {
 /// Writes the current camera position to @a out. Returns whether a camera was found.
 bool getCameraPositionMaybe(sead::Vector3f* out);
 
+/// Writes the direction the current camera is looking in to @a out. Returns whether a camera was
+/// found.
+bool getCameraLookVectorMaybe(sead::Vector3f* out);
+
 }  // namespace cam
