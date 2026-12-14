@@ -7,6 +7,7 @@
 
 #include <basis/seadTypes.h>
 #include <nn/atk.h>
+
 #include <nn/atk/detail/SoundArchiveFile.h>
 
 namespace nn {
@@ -15,7 +16,7 @@ namespace atk {
 class FsSoundArchive : public SoundArchive {
 public:
     FsSoundArchive();
-    ~FsSoundArchive() override;
+    ~FsSoundArchive();
 
     bool Open(const char* path);
     bool LoadHeader(void* buffer, u64 size);
@@ -25,7 +26,7 @@ public:
     detail::SoundArchiveFile::FileHeader& getFileHeader() { return mFileHeader; }
 
 private:
-    u8 _08[0x298];                                     // 0x08
+    u8 _pad[0x2a0];                                    // up to the sound archive file header
     detail::SoundArchiveFile::FileHeader mFileHeader;  // 0x2a0
     u8 _rest[0x618 - 0x2a0 - sizeof(detail::SoundArchiveFile::FileHeader)];
 };

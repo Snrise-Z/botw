@@ -136,20 +136,15 @@ add_library(aal OBJECT
   include/aal/WorkerTask.h
   include/aal/WorkerThread.h
   include/aal/XmlUtil.h
-  include/nn/atk.h
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/FsSoundArchive.h
-  include/nn/atk/SoundArchivePlayer.h
-  include/nn/atk/SoundDataManager.h
   include/nn/atk/SoundHeap.h
   include/nn/atk/SoundMemoryAllocatable.h
-  include/nn/atk/SoundSystem.h
   include/nn/atk/detail/HardwareManager.h
   include/nn/atk/detail/SoundArchiveFile.h
   include/nn/atk/detail/SoundArchiveLoader.h
   include/nn/atk/detail/SoundThread.h
-  include/nn/atk/detail/StreamSoundRuntime.h
   include/nn/atk/detail/Util.h
   src/aal/ActiveSoundLimiterPriorityEarlier.cpp
   src/aal/ActiveSoundLimiterPriorityLater.cpp

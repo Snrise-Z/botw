@@ -2,10 +2,23 @@
 
 #include <basis/seadTypes.h>
 #include <nn/atk/BiquadFilterCallback.h>
-#include <nn/atk/SoundSystem.h>
 
 namespace nn {
 namespace atk {
+
+/// Output channel configuration requested from the sound system.
+enum OutputMode {
+    OutputMode_Mono = 0,
+    OutputMode_Stereo = 1,
+    OutputMode_Surround = 2,
+};
+
+/// Physical output the sound system renders to.
+enum OutputDevice {
+    OutputDevice_TV = 0,
+    OutputDevice_Controller = 1,
+};
+
 namespace detail {
 namespace driver {
 
