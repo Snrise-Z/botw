@@ -43,6 +43,8 @@ target_sources(uking PRIVATE
     UI/euiDynamicCaptureUseWindowEx.h
     UI/euiFontMgr.cpp
     UI/euiFontMgr.h
+    UI/euiFrameBufferMultiFilter.cpp
+    UI/euiFrameBufferMultiFilter.h
     UI/euiGrammar.cpp
     UI/euiGrammar.h
     UI/euiLayoutEx.h
