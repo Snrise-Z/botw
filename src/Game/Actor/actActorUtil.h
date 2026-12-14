@@ -58,6 +58,10 @@ bool isRuneAiming(const ksys::act::Actor* actor);
 /// The body (0x710084cdec) has not been decompiled yet; only its signature is known.
 bool isRuneUseTriggered(const ksys::act::Actor* actor);
 
+/// @return whether the player is currently dead.
+/// The body (0x710072b660) has not been decompiled yet; only its signature is known.
+bool isPlayerDead();
+
 /// Always returns true. The body (0x71008529e8) has not been decompiled yet; only its signature
 /// is known.
 bool return1_0();
@@ -158,6 +162,19 @@ bool checkNavMeshLineOfSightFromActorToPosMaybe(f32 length, f32 angle, ksys::act
 /// half-angle.
 bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix34f& mtx,
                                    f32 angle);
+
+/// @return whether @a pos is inside the cone with its origin at @a cone_origin, facing
+/// @a cone_dir, and within the given vertical range, and whether there is nothing between the two
+/// positions blocking the view.
+/// The body (0x710072def0) has not been decompiled yet; only its signature is known.
+bool isPosInConeAndUnobstructed(const sead::Vector3f& pos, const sead::Vector3f& cone_origin,
+                                const sead::Vector3f& cone_dir, f32 range, f32 min_height,
+                                f32 max_height, f32 angle, f32 max_distance, f32 y_offset);
+
+/// @return whether @a actor is a non-Stal Bokoblin, or another actor that has one of the Bokoblin
+/// parts.
+/// The body (0x7100726f28) has not been decompiled yet; only its signature is known.
+bool isNonStalBokoblinOrPart1Present(ksys::act::Actor* actor);
 
 /// Writes the terrain height at @a pos to @a height.
 /// @return whether a terrain height could be determined for @a pos.
@@ -297,6 +314,9 @@ f32 getWeaponJustAvoidAcceptRange(ksys::act::Actor* actor, s32 weapon_idx);
 
 /// Dampens the two-float state at @a state towards @a target.
 void dampValueTowardsTarget(f32* state, f32 target);
+
+/// @return whether the One-Hit Obliterator trial is currently in progress.
+bool isPlayingOneHitObliteratorQuest();
 
 }  // namespace uking::act
 
