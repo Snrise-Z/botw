@@ -1,5 +1,7 @@
 #pragma once
 
+#include <xlink2/xlink2HandleELink.h>
+
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -17,6 +19,8 @@ public:
 
 protected:
     void calc_() override;
+
+    void emitLoopEffectOnEventActor();
 
     // dynamic_param at offset 0x20
     float* mScale_d{};
@@ -54,6 +58,10 @@ protected:
     sead::SafeString mELinkKey_d{};
     // dynamic_param at offset 0xc0
     sead::SafeString mOption_d{};
+
+    /// The ELink handle for the effect emitted by this action.
+    xlink2::HandleELink mELinkHandle;  // 0xd0
 };
+KSYS_CHECK_SIZE_NX150(UKingEmitEffectLoopAction, 0xe0);
 
 }  // namespace uking::action

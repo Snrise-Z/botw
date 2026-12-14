@@ -23,9 +23,11 @@ public:
     struct Flags1c {
         u8 mHasEnemyOrNpc;  // 0x1c
         u8 _1d;             // 0x1d
-        u8 mX1e;            // 0x1e
-        u8 _1f;             // 0x1f
-        u32 _20;            // 0x20
+        /// Set when every non-link-tag object in the group shares a single create-link source
+        /// or a single delete-link source (read by PlacementLinkData::hasCreateOrDeleteLinks).
+        u8 mHasCreateOrDeleteLinks;  // 0x1e
+        u8 _1f;                      // 0x1f
+        u32 _20;                     // 0x20
     };
     struct Flags24 {
         u32 _24;  // 0x24

@@ -282,7 +282,7 @@ bool PlacementActors::buildGenGroup(Object* obj, sead::Heap* heap) {
                     if (delete_count == 0 || delete_count == remaining)
                         value = create_count > 0 || delete_count > 0;
                 }
-                gen->mFlags1c.mX1e = value;
+                gen->mFlags1c.mHasCreateOrDeleteLinks = value;
             }
         }
     }
@@ -303,7 +303,7 @@ bool PlacementActors::removeInnerData2() {
     if (mInnerDataIdx < 0) {
         if (mPreActorPool != nullptr)
             mPreActorPool->freeObjects();
-        memset(mX_f8, 0, sizeof(mX_f8));
+        memset(mDeletedActorObjs, 0, sizeof(mDeletedActorObjs));
         result = true;
     } else {
         deleteActorData(&mActorData[mInnerDataIdx]);
@@ -333,7 +333,7 @@ void PlacementActors::clearActorDataAndObjects() {
     if (mPreActorPool != nullptr)
         mPreActorPool->freeObjects();
 
-    memset(mX_f8, 0, sizeof(mX_f8));
+    memset(mDeletedActorObjs, 0, sizeof(mDeletedActorObjs));
 }
 
 void PlacementActors::checkResLoadStartedAndFailed() {
@@ -354,7 +354,7 @@ PlacementActors::PlacementActors(sead::Heap* heap, act::ActorCreator* actor_crea
     static_cast<void>(debug_heap);
 
     mActorModels.initOffset(-1);
-    memset(mX_f8, 0, sizeof(mX_f8));
+    memset(mDeletedActorObjs, 0, sizeof(mDeletedActorObjs));
     mActorDataMapSize = 0;
 
     // The pool block is cleared before its constructor runs: the constructor does not initialise
@@ -1150,8 +1150,8 @@ s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
 void PlacementActors::x_9() {
     const auto lock = sead::makeScopedLock(mMutex);
 
-    for (s32 i = 0; i < s32(std::size(mX_f8)); ++i) {
-        Object* obj = mX_f8[i];
+    for (s32 i = 0; i < s32(std::size(mDeletedActorObjs)); ++i) {
+        Object* obj = mDeletedActorObjs[i];
         if (obj == nullptr)
             continue;
 
@@ -1161,7 +1161,7 @@ void PlacementActors::x_9() {
             PlacementMgr::instance()->auto4(obj, true);
         }
 
-        mX_f8[i] = nullptr;
+        mDeletedActorObjs[i] = nullptr;
     }
 }
 
@@ -1320,7 +1320,7 @@ void PlacementActors::threadSpawnGenGroupActors(const sead::Vector3f& pos,
 
     for (s32 i = 0; i < objects->size(); ++i) {
         if (mgr->mFlags.isOn(PlacementMgr::MgrFlag::Paused) ||
-            mgr->mFlags.isOn(PlacementMgr::MgrFlag::_10000))
+            mgr->mFlags.isOn(PlacementMgr::MgrFlag::StageResetInProgress))
             return;
 
         Object* obj = (*objects)[i];
