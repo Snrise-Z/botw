@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionAvoidingCloseMoveBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -18,6 +19,9 @@ public:
 
 protected:
     void calc_() override;
+
+    // 0x98
+    ksys::VFRValue mMoveSpeed{};
 };
 
 }  // namespace uking::action

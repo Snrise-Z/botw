@@ -7,6 +7,7 @@ namespace aal {
 /// Base class for objects that have a name.
 class NamedObj {
 public:
+    NamedObj() : mObjName("") {}
     virtual ~NamedObj() = default;
     virtual void setObjName(const sead::SafeStringBase<char>& name);
 

@@ -7,13 +7,14 @@ namespace ksys::gfx {
 // agl::TextureData constructors; in addition the trailing pointer/counter members are cleared in a
 // different order (instruction scheduling).
 MapRenderer::MapRenderer()
-    : _08(0), mCS(), _50(0x28000000280), mCamera0(), mCamera1(), mProjection(), _1e8(45.0f),
-      _1ec(10.0f), _1f0(1500.0f), _1f4(false), _1f8(nullptr), _200(0), mDebugTexturePage(),
-      mModelRenderContext(), mUnitNodeArray(), mRenderQueue(), _828(0), mRenderBuffer(),
-      mViewport(), _8c0(nullptr), mTextureSampler0(), mRenderTargetColorTexture(),
-      mRenderTargetDepthTexture(), mTextureDataTexture(), mTextureSampler1(), _fc0(nullptr),
-      _fc8(nullptr), mDrawObjCount(0), mDrawObjs(nullptr), _fe0(0), _fe8(0), _ff0(nullptr), _ff8(0),
-      _1000(nullptr), _1008(0) {}
+    : mFlags(0), mCS(), mWidth(0x280), mHeight(0x280), mCamera0(), mCamera1(), mProjection(),
+      mFovy(45.0f), mNear(10.0f), mFar(1500.0f), mShaderBufferIndex(0),
+      mTargetPos(0.0f, 0.0f, 0.0f), mDebugTexturePage(), mModelRenderContext(), mUnitNodeArray(),
+      mRenderQueue(), mRenderUnitNodeNum(0), mRenderBuffer(), mViewport(),
+      mColorTargetTexture(nullptr), mColorTargetSampler(), mLutTextureSampler(),
+      mModelScene(nullptr), mModelUnit(nullptr), mDrawObjCount(0), mDrawObjs(nullptr),
+      mNextDrawObjIndex(0), mDrawObjSlots{{0, nullptr}, {0, nullptr}}, mDrawObjBufferIndex(0),
+      mDefaultDrawObjIndex(0) {}
 
 // NON_MATCHING: the render target and texture members are modelled with their NVNtexture_
 // directly, so their destructors are the NVNtexture_ ones rather than the out-of-line
@@ -26,18 +27,18 @@ MapRenderer::~MapRenderer() {
             continue;
 
         DrawEntry* entry = obj->mEntries;
-        for (u32 n = obj->mCount; n != 0; --n, ++entry) {
-            if (entry->mData != nullptr) {
-                operator delete[](entry->mData);
-                entry->mData = nullptr;
-                entry->_00 = 0;
+        for (u32 n = obj->mEntryNum; n != 0; --n, ++entry) {
+            if (entry->mUnits != nullptr) {
+                operator delete[](entry->mUnits);
+                entry->mUnits = nullptr;
+                entry->mUnitNum = 0;
             }
         }
 
         if (obj->mEntries != nullptr) {
             operator delete[](static_cast<void*>(reinterpret_cast<u8*>(obj->mEntries) - 8));
             obj->mEntries = nullptr;
-            obj->mCount = 0;
+            obj->mEntryNum = 0;
         }
 
         const u8 index = obj->mIndex;
