@@ -31,8 +31,8 @@ void nxargs::init(sead::Heap* heap) {
                 continue;
         }
         using sead::BitUtil::bitCastPtr;
-        mResField4 = bitCastPtr<u16>(data, 4);
-        mResField6 = bitCastPtr<u8>(data, 6);
+        mVersion = bitCastPtr<u16>(data, 4);
+        mRevision = bitCastPtr<u8>(data, 6);
         mType = bitCastPtr<ArgsType>(data, 7);
         if (mType == ArgsType::CreateActors) {
             mNumEntries = bitCastPtr<u8>(data, 0xC);

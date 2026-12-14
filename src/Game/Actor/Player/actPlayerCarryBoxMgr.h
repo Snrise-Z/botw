@@ -66,8 +66,14 @@ public:
     s32 getNumItems();
     void updatePutMarkerEffects();
 
-    // Implemented in other batches.
     void handleCarryBoxEventMaybe(s32 event, CarriedItemSlots* slots);
+    void requestReturnHeldItems();
+    bool removeCarriedItem(ksys::act::BaseProcLink* link);
+    bool removeItemByLink(ksys::act::BaseProcLink* link, bool delete_immediately);
+    f32 getItemDemoProgress(ksys::act::BaseProc* actor);
+    ksys::act::BaseProcLink* getBoxItemActorLink(s32 index);
+
+    // Implemented in other batches.
     void getItemPutOffset(sead::Vector3f* out, s32 num_items, s32 index);
     sead::Vector3f& getItemPutRotate(s32 index) { return mItemPutRotate[index]; }
     void getItemUiOffset(sead::Vector3f* out, s32 a, s32 b) const;

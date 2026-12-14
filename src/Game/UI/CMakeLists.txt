@@ -28,6 +28,8 @@ target_sources(uking PRIVATE
   uiMainScreenAppGaugePart.h
   uiMainScreenArrowPart.cpp
   uiMainScreenArrowPart.h
+  uiMainScreenWeatherPart.cpp
+  uiMainScreenWeatherPart.h
   uiManager.h
   uiMapAppDataMgr.h
   uiMapArea.h
@@ -88,6 +90,7 @@ target_sources(uking PRIVATE
   uiPickUpWinMaterial.h
   uiPictureLoader.cpp
   uiPictureLoader.h
+  uiPictureResource.cpp
   uiPictureResource.h
   uiPictureTextureResourceMaybe.h
   uiRuneAppDisplayInfo.h
@@ -118,4 +121,6 @@ target_sources(uking PRIVATE
   uiTrackBlock.h
   uiUtils.cpp
   uiUtils.h
+  uiWeatherForecastTable.h
+  uiWeatherForecastValue.h
 )
