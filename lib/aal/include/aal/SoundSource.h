@@ -40,6 +40,7 @@ public:
         None = 0,
         StartDelay = 1,
         Playing = 2,
+        Stopping = 6,
         Stopped = 7,
     };
 
@@ -75,6 +76,7 @@ public:
     bool isVirtualized(VirtualizedBy by) const;
     s32 getChannelNum(s32 channel_index) const;
     s32 getPlaySamplePosition() const;
+    f32 getAggregatedPriority() const;
     const AssetInfo* getAssetInfo() const;
     const char* getAssetName() const;
     const sead::SafeString& getSoundGroupName() const;
@@ -98,6 +100,7 @@ private:
     friend class Emitter;
     friend class RequestSoundLimiter;
     friend class SoundGroup;
+    friend class SoundSourceSortFuncs;
 
     u8 _8[0x4];                             // 0x008
     volatile State mState;                  // 0x00c (read without caching)
