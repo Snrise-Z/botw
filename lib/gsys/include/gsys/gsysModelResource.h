@@ -54,6 +54,8 @@ public:
 
     nn::g3d::ResFile* getResFile() const { return mResFile; }
 
+    static ModelResource* create_(const CreateArg& arg, sead::Heap* heap);
+
     /// Shading model dictionary of the wrapped file.
     nn::g3d::ResShaderArchive* getShaderArchive() const {
         return reinterpret_cast<nn::g3d::ResShaderArchive*>(mResFile);

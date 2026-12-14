@@ -5,8 +5,6 @@
 #include <nn/util/util_IntrusiveList.h>
 #include "KingSystem/Utils/Types.h"
 
-// Declarations for the (not yet decompiled) eui UI library base class that
-// uking::ui::SlideObject derives from.
 namespace eui {
 
 class LayoutEx;

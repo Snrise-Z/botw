@@ -2,6 +2,8 @@
 
 #include <basis/seadTypes.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadSafeString.h>
+#include <thread/seadAtomic.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -21,6 +23,9 @@ public:
     public:
         /// Returns the gear slot whose animation is currently playing, or 0 if none is.
         s32 getPlayingGearSlotMaybe();
+
+        /// Requests the animation @a name on the controller's AS list.
+        void requestAS(const sead::SafeString& name, bool flag);
 
         // 0x00
         ksys::as::ASList* mASList;
@@ -64,7 +69,7 @@ public:
     virtual void setAirTimeThreshold();
 
     // 0x08
-    u32 mFlags;
+    sead::Atomic<u32> mFlags;
     // 0x10
     void* _10;
     // 0x18
@@ -74,5 +79,8 @@ public:
     u8 _48[0x180 - 0x48];
 };
 KSYS_CHECK_SIZE_NX150(RideableBase, 0x180);
+
+/// AS name requested when a rideable is falling.
+extern const sead::SafeString cASNameRideableFall;
 
 }  // namespace uking::act
