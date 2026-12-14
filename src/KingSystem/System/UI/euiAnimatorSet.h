@@ -13,6 +13,7 @@ class Heap;
 namespace eui {
 
 class Animator;
+class LayoutEx;
 
 /// A group of animators that can be selected and played as one unit.
 class AnimatorSet {
@@ -20,6 +21,7 @@ class AnimatorSet {
 
 public:
     AnimatorSet();
+    AnimatorSet(const AnimatorSet& other, LayoutEx* layout, sead::Heap* heap);
     virtual ~AnimatorSet();
 
     void allocBuffer(u32 count, sead::Heap* heap);

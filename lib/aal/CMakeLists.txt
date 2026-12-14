@@ -5,7 +5,7 @@ add_library(aal OBJECT
   include/aal/ActiveSoundLimiterPriorityEarlier.h
   include/aal/ActiveSoundLimiterPriorityLater.h
   include/aal/Arbiter.h
-  include/aal/AssetInfo.h
+  include/aal/ATKAccessor.h
   include/aal/AttenuationXml.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h
@@ -16,6 +16,7 @@ add_library(aal OBJECT
   include/aal/AudioMetaParam.h
   include/aal/AudioMetaParamTable.h
   include/aal/AudioMetaReader.h
+  include/aal/AssetInfo.h
   include/aal/AuxBusCtrl.h
   include/aal/AuxBusDataCtrl.h
   include/aal/AuxBusDataSerialCtrl.h
@@ -23,14 +24,15 @@ add_library(aal OBJECT
   include/aal/AuxBusRootFx.h
   include/aal/BiquadFilterPreset.h
   include/aal/BusType.h
-  include/aal/comm/Command.h
   include/aal/Cone.h
   include/aal/ConeFactory.h
   include/aal/Curve.h
+  include/aal/comm/Command.h
   include/aal/DebugFileIOMgr.h
+  include/aal/Decibel.h
+  include/aal/DevAssetManager.h
   include/aal/DevAssetServer.h
   include/aal/DeviceType.h
-  include/aal/DevAssetManager.h
   include/aal/Emitter.h
   include/aal/FinalFxCtrl.h
   include/aal/FinalFxMgr.h
@@ -60,8 +62,10 @@ add_library(aal OBJECT
   include/aal/InteriorStereo.h
   include/aal/InteriorType.h
   include/aal/InteriorWide.h
+  include/aal/IRollOffCurveStrategy.h
   include/aal/ISpatialCalculatorFactory.h
   include/aal/ISpeakerBalanceSupplier.h
+  include/aal/IUnifiable.h
   include/aal/LimiterUtil.h
   include/aal/Listener.h
   include/aal/ListenerMgr.h
@@ -70,17 +74,24 @@ add_library(aal OBJECT
   include/aal/MarkerInfo.h
   include/aal/Meter.h
   include/aal/NamedObj.h
+  include/aal/OutputDevice.h
+  include/aal/OutputMode.h
   include/aal/PlayingStateController.h
+  include/aal/RequestIntervalLimiter.h
   include/aal/RequestSoundLimiter.h
+  include/aal/RollOffCurveReader.h
+  include/aal/RollOffCurveStrategyExp.h
+  include/aal/RollOffCurveStrategyInv.h
+  include/aal/RollOffCurveStrategyLinear.h
   include/aal/RollOffCurveXmlReader.h
   include/aal/RollOffCurveXmlWriter.h
   include/aal/SDKFoundation.h
+  include/aal/Settings.h
   include/aal/Shape.h
   include/aal/ShapeMgr.h
   include/aal/ShapeParam.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
-  include/aal/Settings.h
   include/aal/SoundController.h
   include/aal/SoundGroup.h
   include/aal/SoundParam.h
@@ -90,32 +101,44 @@ add_library(aal OBJECT
   include/aal/SoundSourceUnifierCondition.h
   include/aal/SoundSourceUnifierSource.h
   include/aal/SoundSourceUnifierTarget.h
-  include/aal/SpatialCalcResult.h
-  include/aal/SpatialCalculator.h
+  include/aal/SpatialCalculatorFactory.h
   include/aal/SpatialCalculatorPool.h
-  include/aal/SpatialPlayingParam.h
-  include/aal/SpatialPlayingParamPool.h
   include/aal/SpatialSetting.h
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
+  include/aal/SpatialCalculator.h
+  include/aal/SpatialCalcResult.h
+  include/aal/SpatialPlayingParam.h
+  include/aal/SpatialPlayingParamPool.h
   include/aal/StartResult.h
+  include/aal/StopWatch.h
   include/aal/StreamingViewer.h
   include/aal/System.h
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
+  include/aal/UnifiablePosition.h
   include/aal/UnitDistanceCurve.h
+  include/aal/UnitDistanceCurveReader.h
   include/aal/UnitDistanceCurveXmlReader.h
   include/aal/UnitDistanceCurveXmlWriter.h
   include/aal/VirtualizeMode.h
+  include/aal/VolumeViewer.h
   include/aal/WorkerTask.h
   include/aal/WorkerThread.h
   include/aal/XmlUtil.h
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
+  include/nn/atk/detail/HardwareManager.h
   include/nn/atk/detail/SoundThread.h
+  include/nn/atk/detail/Util.h
   src/aal/ActiveSoundLimiterPriorityEarlier.cpp
   src/aal/ActiveSoundLimiterPriorityLater.cpp
   src/aal/AssetInfo.cpp
+  src/aal/AttenuatorReader.cpp
+  src/aal/AudioFrameProcessMgr.cpp
+  src/aal/AuxBusCtrl.cpp
+  src/aal/AuxBusDataCtrl.cpp
+  src/aal/BiquadFilterPreset.cpp
   src/aal/DevAssetServer.cpp
   src/aal/DeviceType.cpp
   src/aal/Emitter.cpp
@@ -126,13 +149,25 @@ add_library(aal OBJECT
   src/aal/FxBase.cpp
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
+  src/aal/GroupLimiter.cpp
+  src/aal/NamedObj.cpp
+  src/aal/OutputMode.cpp
+  src/aal/PlayingStateController.cpp
+  src/aal/RequestIntervalLimiter.cpp
   src/aal/RequestSoundLimiter.cpp
+  src/aal/RollOffCurveReader.cpp
+  src/aal/RollOffCurveStrategy.cpp
   src/aal/RollOffCurveXmlReader.cpp
   src/aal/RollOffCurveXmlWriter.cpp
   src/aal/SDKFoundation.cpp
+  src/aal/StreamingViewer.cpp
+  src/aal/SystemAccessor.cpp
+  src/aal/UnifiablePosition.cpp
+  src/aal/UnitDistanceCurveReader.cpp
   src/aal/UnitDistanceCurveXmlReader.cpp
   src/aal/UnitDistanceCurveXmlReaderLoad.cpp
   src/aal/UnitDistanceCurveXmlWriter.cpp
+  src/aal/VolumeViewer.cpp
   src/aal/WorkerThread.cpp
   src/aal/XmlUtil.cpp
   src/Arbiter.cpp
@@ -146,17 +181,12 @@ add_library(aal OBJECT
   src/ShapeTemplate.cpp
   src/SimpleTimedFader.cpp
   src/SoundSourceUnifier.cpp
+  src/SpatialCalculatorFactory.cpp
+  src/SpatialCalculatorPool.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
-  src/System.cpp
-  src/aal/AttenuatorReader.cpp
-  src/aal/AudioFrameProcessMgr.cpp
-  src/aal/AuxBusCtrl.cpp
-  src/aal/AuxBusDataCtrl.cpp
-  src/aal/BiquadFilterPreset.cpp
-  src/aal/NamedObj.cpp
-  src/aal/PlayingStateController.cpp
   src/dummy.cpp
+  src/System.cpp
 )
 
 target_compile_options(aal PRIVATE -fno-exceptions)
@@ -164,6 +194,7 @@ target_compile_options(aal PRIVATE -fno-strict-aliasing)
 target_compile_options(aal PRIVATE -Wno-invalid-offsetof)
 target_include_directories(aal PUBLIC include/)
 target_include_directories(aal PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_include_directories(aal PRIVATE ../NintendoSDK/include)
 # Several aal headers (TimedFader/SimpleTimedFader) need xlink2's aal::FadeCurveType declaration.
 target_include_directories(aal PUBLIC ../xlink2/include)
 

@@ -20,7 +20,6 @@ protected:
     /// handling the state transition in the latter case.
     virtual bool checkASFinishedOrHoldEvent();
 
-private:
     /// Set once the current animation sequence reaches an AS hold event.
     bool mIsASHoldEvent = false;  // 0x1c
 };

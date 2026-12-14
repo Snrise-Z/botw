@@ -9,6 +9,7 @@ namespace eui {
 /// A button that transitions between its on and off states as soon as the state is processed.
 class DecisionButton : public AnimButton {
 public:
+    DecisionButton() { mFlags |= Flag_DecisionButton; }
     DecisionButton(const DecisionButton& other, LayoutEx* layout, sead::Heap* heap);
     ~DecisionButton() override;
 

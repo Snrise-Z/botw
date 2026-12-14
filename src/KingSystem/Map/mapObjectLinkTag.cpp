@@ -13,8 +13,9 @@
 
 namespace ksys::map {
 
-// NON_MATCHING: the compiler merges the adjacent byte stores for _1dd/_1de into a single
-// halfword store; register allocation also differs.
+// NON_MATCHING: purely a codegen difference, the code is semantically identical. Register
+// allocation differs, and the compiler emits the two adjacent mPushedJobQueueCount/mSkipCalc
+// byte initialisers as a single halfword store.
 LinkTag* LinkTag::construct(const CreateArg& arg, sead::Heap* heap) {
     return new (heap, std::nothrow) LinkTag(arg);
 }
@@ -33,7 +34,7 @@ LinkTag::~LinkTag() {
 void LinkTag::calc() {
     if (mState == State::Delete)
         return;
-    if (_1de)
+    if (mSkipCalc)
         return;
 
     const s32 idx = act::BaseProcMgr::instance()->getCurrentExtraJobArrayIdx();
@@ -58,20 +59,20 @@ void LinkTag::calc() {
         break;
     }
 
-    if (mFlags.isOff(Flag::_1)) {
-        mFlags.set(Flag::_1);
+    if (mFlags.isOff(Flag::IsActivated)) {
+        mFlags.set(Flag::IsActivated);
         if (mObject != nullptr && mObject->getLinkData() != nullptr)
             mObject->getLinkData()->setNumExecLinkTagTo1();
     }
 
-    mFlags.reset(Flag::_1000);
+    mFlags.reset(Flag::NeedsJobPush);
     mJobTypeMask &= ~(1u << (idx ^ 1));
 }
 
 // NON_MATCHING: register allocation and stack frame size differ, and the count accumulation is
 // expressed as and/add instead of tst/csinc.
 void LinkTag::calcCount(bool changed) {
-    if (mFlags.isOff(Flag::_1) || mObject == nullptr)
+    if (mFlags.isOff(Flag::IsActivated) || mObject == nullptr)
         return;
 
     ObjectLinkData* data = mObject->getLinkData();
@@ -88,7 +89,7 @@ void LinkTag::calcCount(bool changed) {
         }
     }
 
-    mFlags.reset(Flag::_10);
+    mFlags.reset(Flag::Triggered);
     if (count != mCount) {
         mCount = count;
         gdt::Manager::instance()->setS32ByIdxForLinkTag(mCount,
@@ -99,7 +100,7 @@ void LinkTag::calcCount(bool changed) {
 
 // NON_MATCHING: register allocation and loop strength reduction differ.
 void LinkTag::calcPulse(bool changed) {
-    if (mFlags.isOff(Flag::_1)) {
+    if (mFlags.isOff(Flag::IsActivated)) {
         ObjectLinkData* data = nullptr;
         if (mObject != nullptr)
             data = mObject->getLinkData();
@@ -116,11 +117,11 @@ void LinkTag::calcPulse(bool changed) {
             }
         }
 
-        mFlags.reset(Flag::_10);
+        mFlags.reset(Flag::Triggered);
         return;
     }
 
-    const bool pulse_flag = mFlags.isOn(Flag::_80);
+    const bool pulse_flag = mFlags.isOn(Flag::Pulse);
     ObjectLinkData* data = nullptr;
     if (mObject != nullptr)
         data = mObject->getLinkData();
@@ -139,23 +140,23 @@ void LinkTag::calcPulse(bool changed) {
     }
 
     const s8 old_count = mCount;
-    mFlags.reset(Flag::_10);
+    mFlags.reset(Flag::Triggered);
     mCount = count;
 
     bool pulse = pulse_flag;
     if (changed) {
         const bool count_changed = count != old_count;
         if (count_changed == mFlags.isOn(Flag::IsFlagSet)) {
-            pulse = mFlags.isOn(Flag::_80);
+            pulse = mFlags.isOn(Flag::Pulse);
         } else {
             pulse = true;
             updateIsFlagSetFlag(count_changed, false, true);
         }
 
         if (count == old_count) {
-            mFlags.reset(Flag::_2000);
+            mFlags.reset(Flag::CountChanged);
         } else {
-            mFlags.set(Flag::_2000);
+            mFlags.set(Flag::CountChanged);
             pulse = pulse != 0;
 
             if (mObject != nullptr) {
@@ -200,14 +201,14 @@ void LinkTag::triggerLinkedActors() {
         if (handle != gdt::InvalidHandle)
             act::BaseProcMgr::instance()->setPushActorJobType3(true);
     }
-    mFlags.reset(Flag::_80);
+    mFlags.reset(Flag::Pulse);
 }
 
 // NON_MATCHING: register allocation and instruction scheduling differ; the original rematerialises
 // the link limit inside each switch case while ours hoists it before the switch.
 void LinkTag::calcOther(bool changed) {
     if (changed)
-        _1e3 = 0;
+        mSaveFlagLatch = 0;
 
     bool flag_set = false;
     if (isFlagSet(&flag_set, true, mObject) && flag_set != mFlags.isOn(Flag::IsFlagSet)) {
@@ -275,7 +276,8 @@ void LinkTag::calcOther(bool changed) {
     }
 
     if (compute_flags) {
-        new_flags = triggered ? (old_flags | u16(Flag::_10)) : (old_flags & u16(~u16(Flag::_10)));
+        new_flags = triggered ? (old_flags | u16(Flag::Triggered)) :
+                                (old_flags & u16(~u16(Flag::Triggered)));
         mFlags.setDirect(new_flags);
     }
 
@@ -284,28 +286,28 @@ void LinkTag::calcOther(bool changed) {
 
     const u16 is_flag_set_bit = u16(Flag::IsFlagSet);
     if (triggered != ((new_flags & is_flag_set_bit) != 0)) {
-        if (_1e3 == 0) {
+        if (mSaveFlagLatch == 0) {
             if (increment_save) {
                 triggered = true;
             } else if ((new_flags & u16(Flag::SaveFlagOnOffType1)) != 0) {
                 triggered = true;
                 if ((new_flags & is_flag_set_bit) == 0)
-                    _1e3 = 1;
+                    mSaveFlagLatch = 1;
             } else {
                 triggered = triggered && (new_flags & u16(Flag::SaveFlagOnOffType2)) == 0;
                 if ((new_flags & u16(Flag::SaveFlagOnOffType2)) != 0 &&
                     (new_flags & is_flag_set_bit) != 0) {
                     triggered = false;
-                    _1e3 = 1;
+                    mSaveFlagLatch = 1;
                 }
             }
         } else {
-            _1e3 = 0;
+            mSaveFlagLatch = 0;
         }
     }
 
     if (obj->getFlags().isOn(Object::Flag::IsRevivalFlagInherited)) {
-        if ((new_flags & u16(Flag::_80)) != 0)
+        if ((new_flags & u16(Flag::Pulse)) != 0)
             triggerLinkedActors();
         return;
     }
@@ -326,41 +328,45 @@ void LinkTag::calcOther(bool changed) {
             gdt::Manager::instance()->setS32ByIdxForLinkTag(1, handle);
             trigger_links = true;
         }
-    } else if (!increment_save || (old_flags & u16(Flag::_10)) != 0 ||
-               (new_flags & u16(Flag::_10)) == 0) {
-        trigger_links = (new_flags & u16(Flag::_80)) != 0;
+    } else if (!increment_save || (old_flags & u16(Flag::Triggered)) != 0 ||
+               (new_flags & u16(Flag::Triggered)) == 0) {
+        trigger_links = (new_flags & u16(Flag::Pulse)) != 0;
     } else {
         auto* mgr = gdt::Manager::instance();
         s32 value = 0;
         mgr->getS32(handle, &value, true);
         ++value;
         mgr->setS32ByIdxForLinkTag(value, handle);
-        trigger_links = (new_flags & u16(Flag::_80)) != 0;
+        trigger_links = (new_flags & u16(Flag::Pulse)) != 0;
     }
 
     if (trigger_links)
         triggerLinkedActors();
 }
 
+// NON_MATCHING: register allocation and instruction scheduling differ; in the compare-exchange
+// loop that updates mJobTypeMask, the shifting of the job bit is scheduled at a different point.
 void LinkTag::requestJobPush() {
-    auto* mgr = act::BaseProcMgr::instance();
-
     s32 count = 0;
-    auto* mcmgr = ksys::frm::MCMgr::instance();
-    if (mgr->getJobType() == act::JobType::Calc3 && mcmgr != nullptr &&
-        mcmgr->getNumPushedJobQueues() > 0) {
-        count = mcmgr->getNumPushedJobQueues();
-        mgr->setPushActorJobType3(true);
+    if (act::BaseProcMgr::instance()->getJobType() == act::JobType::Calc3) {
+        auto* mcmgr = ksys::frm::MCMgr::instance();
+        if (mcmgr != nullptr) {
+            count = mcmgr->getNumPushedJobQueues();
+            if (count > 0)
+                act::BaseProcMgr::instance()->setPushActorJobType3(true);
+        }
     }
 
-    if (mState == State::Calc && !isDeleteRequested()) {
-        const s32 idx = mgr->getCurrentExtraJobArrayIdx();
-        const u32 mask = 1u << idx;
-        if ((mJobTypeMask.fetchOr(mask) & mask) == 0)
-            mgr->queueExtraJobPush(&mJobHandler.getLink());
+    if (mState == State::Calc) {
+        const s32 idx = act::BaseProcMgr::instance()->getCurrentExtraJobArrayIdx();
+        if (!isDeleteRequested()) {
+            const u32 mask = 1u << idx;
+            if ((mJobTypeMask.fetchOr(mask) & mask) == 0)
+                act::BaseProcMgr::instance()->queueExtraJobPush(&mJobHandler.getLink());
+        }
     }
 
-    _1dd = count;
+    mPushedJobQueueCount = count;
 }
 
 // NON_MATCHING: register allocation and basic block layout differ.
@@ -377,7 +383,7 @@ bool LinkTag::isTriggered(ObjectLink* link, s32 index) {
             const u16 proc_flags = static_cast<LinkTag*>(proc)->mFlags.getDirect();
             if ((proc_flags & u16(Flag::NoChangeSignal)) == 0) {
                 if (link->type == MapLinkDefType::BasicSigOnOnly) {
-                    action = (proc_flags & u16(Flag::_400)) != 0 ? Set : Clear;
+                    action = (proc_flags & u16(Flag::IsOn)) != 0 ? Set : Clear;
                 } else {
                     action = ((proc_flags & u16(Flag::IsFlagSet)) != 0) !=
                                      ((proc_flags & u16(Flag::IsNegated)) != 0) ?
@@ -385,7 +391,7 @@ bool LinkTag::isTriggered(ObjectLink* link, s32 index) {
                                  Clear;
                 }
             } else {
-                action = ((proc_flags & u16(Flag::_20)) != 0) !=
+                action = ((proc_flags & u16(Flag::IsFlagSetSaved)) != 0) !=
                                  ((proc_flags & u16(Flag::IsNegated)) != 0) ?
                              Set :
                              Clear;
@@ -409,8 +415,8 @@ bool LinkTag::isTriggered(ObjectLink* link, s32 index) {
             mTriggeredBits[u32(index) >> 5] &= ~(1u << (u32(index) & 0x1f));
     }
 
-    if (mFlags.isOn(Flag::_2) && obj->getFlags().isOff(Object::Flag::IsLinkTag))
-        _1df = u8(index);
+    if (mFlags.isOn(Flag::TrackMtxCopyLink) && obj->getFlags().isOff(Object::Flag::IsLinkTag))
+        mTriggeredLinkIndex = u8(index);
 
     return (mTriggeredBits[u32(index) >> 5] & (1u << (u32(index) & 0x1f))) != 0;
 }
@@ -486,18 +492,18 @@ void LinkTag::updateIsFlagSetFlag(bool is_flag_set, bool skip_link_update, bool 
     u16 flags = mFlags.getDirect();
     const bool different = is_flag_set != ((flags & u16(Flag::IsNegated)) != 0);
     if (changed) {
-        flags &= u16(~u16(Flag::_800));
+        flags &= u16(~u16(Flag::IsOnEdge));
         mFlags.setDirect(flags);
     }
     if (different) {
-        if ((flags & u16(Flag::_400)) == 0) {
-            flags |= u16(Flag::_800);
+        if ((flags & u16(Flag::IsOn)) == 0) {
+            flags |= u16(Flag::IsOnEdge);
             mFlags.setDirect(flags);
         }
-        flags |= u16(Flag::_400);
+        flags |= u16(Flag::IsOn);
         mFlags.setDirect(flags);
-    } else if ((flags & u16(Flag::_800)) != 0) {
-        flags &= u16(~(u16(Flag::_400) | u16(Flag::_800)));
+    } else if ((flags & u16(Flag::IsOnEdge)) != 0) {
+        flags &= u16(~(u16(Flag::IsOn) | u16(Flag::IsOnEdge)));
         mFlags.setDirect(flags);
     }
 
@@ -518,7 +524,7 @@ bool LinkTag::shouldSkipJobPush_(act::JobType type) {
     if (mJobTypeMask.load() & (1u << idx))
         return true;
 
-    return mFlags.isOff(Flag::_1000) && mFlags.isOff(Flag::_2000);
+    return mFlags.isOff(Flag::NeedsJobPush) && mFlags.isOff(Flag::CountChanged);
 }
 
 }  // namespace ksys::map

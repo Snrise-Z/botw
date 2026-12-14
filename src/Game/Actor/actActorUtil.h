@@ -50,6 +50,10 @@ void getActorGravity(sead::Vector3f* out, ksys::act::Actor* actor);
 ksys::phys::SystemGroupHandler*
 getActorPhysicsSystemGroupHandler(ksys::act::Actor* actor, ksys::phys::ContactLayerType type);
 
+/// Points @a cc's front direction at @a dir.
+/// The body (0x710072c1b4) has not been decompiled yet; only its signature is known.
+void setCharacterControllerFrontDir(ksys::phys::CharacterController* cc, const sead::Vector3f& dir);
+
 /// @return whether @a actor is currently aiming with a rune.
 /// The body (0x710084cdd4) has not been decompiled yet; only its signature is known.
 bool isRuneAiming(const ksys::act::Actor* actor);
@@ -57,6 +61,10 @@ bool isRuneAiming(const ksys::act::Actor* actor);
 /// @return whether @a actor has triggered the use of a rune.
 /// The body (0x710084cdec) has not been decompiled yet; only its signature is known.
 bool isRuneUseTriggered(const ksys::act::Actor* actor);
+
+/// @return whether the player is currently dead.
+/// The body (0x710072b660) has not been decompiled yet; only its signature is known.
+bool isPlayerDead();
 
 /// Always returns true. The body (0x71008529e8) has not been decompiled yet; only its signature
 /// is known.
@@ -158,6 +166,19 @@ bool checkNavMeshLineOfSightFromActorToPosMaybe(f32 length, f32 angle, ksys::act
 /// half-angle.
 bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix34f& mtx,
                                    f32 angle);
+
+/// @return whether @a pos is inside the cone with its origin at @a cone_origin, facing
+/// @a cone_dir, and within the given vertical range, and whether there is nothing between the two
+/// positions blocking the view.
+/// The body (0x710072def0) has not been decompiled yet; only its signature is known.
+bool isPosInConeAndUnobstructed(const sead::Vector3f& pos, const sead::Vector3f& cone_origin,
+                                const sead::Vector3f& cone_dir, f32 range, f32 min_height,
+                                f32 max_height, f32 angle, f32 max_distance, f32 y_offset);
+
+/// @return whether @a actor is a non-Stal Bokoblin, or another actor that has one of the Bokoblin
+/// parts.
+/// The body (0x7100726f28) has not been decompiled yet; only its signature is known.
+bool isNonStalBokoblinOrPart1Present(ksys::act::Actor* actor);
 
 /// Writes the terrain height at @a pos to @a height.
 /// @return whether a terrain height could be determined for @a pos.
@@ -291,8 +312,20 @@ s32 getPartsActorDropTableIndex(ksys::act::Actor* actor, ksys::act::BaseProcLink
 bool selectYigaAssassinNameAndWeapon(sead::SafeString* name, sead::SafeString* weapon,
                                      bool is_junior, const char* npc_name);
 
+/// @return the range within which an attack from the weapon in slot @a weapon_idx counts as a
+/// just-avoid for @a actor.
+f32 getWeaponJustAvoidAcceptRange(ksys::act::Actor* actor, s32 weapon_idx);
+
 /// Dampens the two-float state at @a state towards @a target.
 void dampValueTowardsTarget(f32* state, f32 target);
+
+/// @return whether the One-Hit Obliterator trial is currently in progress.
+bool isPlayingOneHitObliteratorQuest();
+
+/// Fills @a pos with the rail point nearest to @a actor's placement rail.
+/// @return whether the actor is at or past the end of its rail.
+/// The body (0x710072c7a0) has not been decompiled yet; only its signature is known.
+bool findNearestRailPointMaybe(sead::Vector3f* pos, ksys::act::Actor* actor);
 
 }  // namespace uking::act
 

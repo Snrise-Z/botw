@@ -143,7 +143,7 @@ void EventOffWaitRevivalAction::calc_() {
         if (!placement_mgr)
             return;
 
-        placement_mgr->mFlags.set(ksys::map::PlacementMgr::MgrFlag::TraverseRequested);
+        placement_mgr->mFlags.set(ksys::map::PlacementMgr::MgrFlag::TreeReady);
         mFlags.set(Flag::ResetDone);
     } else {
         if (!mgr->mResetFlags.isZero())

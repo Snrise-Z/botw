@@ -6,11 +6,17 @@ add_library(gsys OBJECT
   include/gsys/gsysDebugCtrl.h
   include/gsys/gsysEffectLensFlareData.h
   include/gsys/gsysEffectLensFlareMgr.h
+  include/gsys/gsysEffectLightData.h
+  include/gsys/gsysEffectLightMgr.h
   include/gsys/gsysEffectModelDrawMgr.h
   include/gsys/gsysEffectModelDrawUnit.h
   include/gsys/gsysEffectPlaceMentCallbackMgr.h
+  include/gsys/gsysEffectRadialBlurData.h
+  include/gsys/gsysEffectRadialBlurMgr.h
+  include/gsys/gsysG3dResAnimationEx.h
   include/gsys/gsysG3dResMaterialEx.h
   include/gsys/gsysG3dResModelEx.h
+  include/gsys/gsysG3dResShaderProgramEx.h
   include/gsys/gsysG3dResShapeEx.h
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGPUStressChecker.h
@@ -41,12 +47,16 @@ add_library(gsys OBJECT
   include/gsys/gsysModelRenderStatistics.h
   include/gsys/gsysModelSceneBuffer.h
   include/gsys/gsysModelSceneComponent.h
+  include/gsys/gsysModelSceneContext.h
   include/gsys/gsysModelSceneEnv.h
   include/gsys/gsysModelSceneFx.h
   include/gsys/gsysModelSceneGI.h
   include/gsys/gsysModelScenePfx.h
+  include/gsys/gsysModelSceneShadow.h
+  include/gsys/gsysModelSceneStatistics.h
   include/gsys/gsysModelShaderArchive.h
   include/gsys/gsysModelShaderHolder.h
+  include/gsys/gsysModelShaderVariationKey.h
   include/gsys/gsysModelSharedResource.h
   include/gsys/gsysModelViewData.h
   include/gsys/gsysModelViewInfo.h
@@ -71,9 +81,11 @@ add_library(gsys OBJECT
   include/gsys/gsysModelUnit.h
   include/gsys/gsysModelUnitDrawArray.h
   include/gsys/gsysOfxLensFlareRig.h
+  include/gsys/gsysOfxRig.h
   include/gsys/gsysORUtil.h
   include/gsys/gsysParticleConfig.h
   include/gsys/gsysParticleMgr.h
+  include/gsys/gsysParticleScene.h
   include/gsys/gsysPointLight.h
   include/gsys/gsysProcessMeter.h
   include/gsys/gsysRenderBufferContext.h
@@ -87,12 +99,15 @@ add_library(gsys OBJECT
   include/gsys/gsysSystemJob.h
   include/gsys/gsysSystemTask.h
   include/gsys/gsysViewer.h
+  include/gsys/gsysXluZPrePass.h
   include/nn/g3d/AnimFrameCtrl.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
   include/nn/g3d/ResMaterialData.h
   include/nn/g3d/ResModelData.h
   include/nn/g3d/ResShaderArchive.h
+  include/nn/g3d/ResShaderProgram.h
+  include/nn/g3d/ResShadingModel.h
   include/nn/g3d/ResShape.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
@@ -100,9 +115,12 @@ add_library(gsys OBJECT
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysDebugCtrl.cpp
   src/gsys/gsysEffectLensFlareMgr.cpp
+  src/gsys/gsysEffectLightMgr.cpp
   src/gsys/gsysEffectModelDrawMgr.cpp
   src/gsys/gsysEffectModelDrawUnit.cpp
+  src/gsys/gsysEffectRadialBlurMgr.cpp
   src/gsys/gsysG3dResModelEx.cpp
+  src/gsys/gsysG3dResShaderProgramEx.cpp
   src/gsys/gsysG3dResShapeEx.cpp
   src/gsys/gsysGPUStressAnalyzer.cpp
   src/gsys/gsysGraphics.cpp
@@ -134,6 +152,13 @@ add_library(gsys OBJECT
   src/gsys/gsysModelSceneEnv.cpp
   src/gsys/gsysModelSceneFx.cpp
   src/gsys/gsysModelSceneGI.cpp
+  src/gsys/gsysModelScenePfx.cpp
+  src/gsys/gsysModelSceneShadow.cpp
+  src/gsys/gsysModelSceneStatistics.cpp
+  src/gsys/gsysModelShaderHolder.cpp
+  src/gsys/gsysModelShaderProgram.cpp
+  src/gsys/gsysModelShaderVariationKey.cpp
+  src/gsys/gsysModelSharedResource.cpp
   src/gsys/gsysModelUnit.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysParticleConfig.cpp
@@ -147,6 +172,7 @@ add_library(gsys OBJECT
   src/gsys/gsysSystemJob.cpp
   src/gsys/gsysSystemTask.cpp
   src/gsys/gsysViewer.cpp
+  src/gsys/gsysXluZPrePass.cpp
 )
 
 target_compile_options(gsys PRIVATE -fno-exceptions)

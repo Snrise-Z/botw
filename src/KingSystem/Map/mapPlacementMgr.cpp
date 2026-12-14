@@ -72,7 +72,7 @@ void PlacementMgr::initClusteredRenderer() {
     if (mThreadHeap == nullptr)
         return;
 
-    mFlags.reset(MgrFlag::_40000);
+    mFlags.reset(MgrFlag::PhysicsJobsRan);
     mThread = new (mThreadHeap)
         sead::DelegateThread("PlacementMgr", &mThreadParams, mThreadHeap,
                              sead::ThreadUtil::ConvertPrioritySeadToPlatform(0x14),
@@ -81,7 +81,7 @@ void PlacementMgr::initClusteredRenderer() {
     sead::CoreIdMask mask{sead::CoreId::cSub4};
     mThread->setAffinity(mask);
     mThread->start();
-    mFlags.reset(MgrFlag::_2);
+    mFlags.reset(MgrFlag::Paused);
 
     if (mClusteredRenderer != nullptr) {
         mClusteredRenderer->startThread();
@@ -91,7 +91,7 @@ void PlacementMgr::initClusteredRenderer() {
 void PlacementMgr::auto0() {
     if (mThread == nullptr)
         return;
-    mFlags.set(MgrFlag::_2);
+    mFlags.set(MgrFlag::Paused);
     mCounter = 0;
 }
 
@@ -121,7 +121,7 @@ void PlacementMgr::incrementCounter() {
 }
 
 void PlacementMgr::x() {
-    if (mFlags.isOn(MgrFlag::_2))
+    if (mFlags.isOn(MgrFlag::Paused))
         return;
 
     mPlacementActors->x_9();
@@ -134,25 +134,25 @@ void PlacementMgr::x() {
 }
 
 void PlacementMgr::auto5() {
-    mFlags.set(MgrFlag::TraverseRequested);
+    mFlags.set(MgrFlag::TreeReady);
 }
 
 void PlacementMgr::auto16() {
-    mFlags.set(MgrFlag::_100000);
-    mFlags.set(MgrFlag::_200000);
-    mFlags.set(MgrFlag::_400000);
+    mFlags.set(MgrFlag::DynamicMapLoaded);
+    mFlags.set(MgrFlag::RequestMassRendererSetup);
+    mFlags.set(MgrFlag::RequestMassRendererUpdate);
 }
 
 bool PlacementMgr::someFlagCheck() const {
-    if (mFlags.isOn(MgrFlag::_80000))
+    if (mFlags.isOn(MgrFlag::DynamicMapRenderPending))
         return true;
-    return mFlags.isOn(MgrFlag::_100000);
+    return mFlags.isOn(MgrFlag::DynamicMapLoaded);
 }
 
 // NON_MATCHING: instruction scheduling and basic-block layout differ throughout; the same
 // messages are dispatched, the same traversals are run and the same flags are set.
 void PlacementMgr::threadFn(sead::Thread* thread, sead::MessageQueue::Element msg) {
-    if (sFlags.isOn(MgrStaticFlags::_8)) {
+    if (sFlags.isOn(MgrStaticFlags::ThreadSuspended)) {
         mRequestedMsg &= ~(1 << msg);
         return;
     }
@@ -160,26 +160,26 @@ void PlacementMgr::threadFn(sead::Thread* thread, sead::MessageQueue::Element ms
     mMessage = msg;
     mJobType = 0;
 
-    if (mFlags.isOn(MgrFlag::_2)) {
+    if (mFlags.isOn(MgrFlag::Paused)) {
         mRequestedMsg &= ~(1 << msg);
         return;
     }
 
-    if (mFlags.isOff(MgrFlag::_40000)) {
+    if (mFlags.isOff(MgrFlag::PhysicsJobsRan)) {
         phys::PhysicsMemSys::instance()->runJobsMaybe("placement_mgr");
-        mFlags.set(MgrFlag::_40000);
+        mFlags.set(MgrFlag::PhysicsJobsRan);
     }
 
-    mFlags.set(MgrFlag::_20);
+    mFlags.set(MgrFlag::ThreadBusy);
 
     bool did_traverse = false;
     switch (msg) {
     case 1:
         mJobType = 1;
         threadTraverse(mTraverseResultIdx);
-        mFlags.set(MgrFlag::_200000);
-        mFlags.set(MgrFlag::_400000);
-        _690 |= 1;
+        mFlags.set(MgrFlag::RequestMassRendererSetup);
+        mFlags.set(MgrFlag::RequestMassRendererUpdate);
+        mStateFlags.set(StateFlag::TraverseDone);
         did_traverse = true;
         break;
     case 2:
@@ -203,7 +203,7 @@ void PlacementMgr::threadFn(sead::Thread* thread, sead::MessageQueue::Element ms
             mLoadState = 4;
             threadLoadUnloadCheck(1, 0);
         }
-        mFlags.reset(MgrFlag::_200);
+        mFlags.reset(MgrFlag::LoadingMaps);
         break;
     }
     case 5:
@@ -226,42 +226,42 @@ void PlacementMgr::threadFn(sead::Thread* thread, sead::MessageQueue::Element ms
     } else {
         should_check = dist > 2.0f && mStatus == Status::Idle;
         if (mStatus == Status::WaitingForUnload) {
-            mFlags.set(MgrFlag::_200000);
-            mFlags.set(MgrFlag::_400000);
+            mFlags.set(MgrFlag::RequestMassRendererSetup);
+            mFlags.set(MgrFlag::RequestMassRendererUpdate);
         }
     }
 
-    if (mFlags.isOff(MgrFlag::_80000) && mFlags.isOff(MgrFlag::_100000)) {
+    if (mFlags.isOff(MgrFlag::DynamicMapRenderPending) && mFlags.isOff(MgrFlag::DynamicMapLoaded)) {
         if (!(mNumRegisteredObjects < 1 && !(did_traverse || should_check || mLoadState == 3)))
             threadHandleChecksAndDirectActorGen(idx);
     }
 
-    if (mFlags.isOn(MgrFlag::_200000)) {
+    if (mFlags.isOn(MgrFlag::RequestMassRendererSetup)) {
         mJobType = 2;
-        if ((_690 & 8) == 0)
+        if (mStateFlags.isOff(StateFlag::MassRendererDisabled))
             mMassRenderer->setup(mTraverseResults[idx].pre_actors, mCameraPos, 1000.0f);
-        mFlags.reset(MgrFlag::_200000);
+        mFlags.reset(MgrFlag::RequestMassRendererSetup);
     }
 
-    if (mFlags.isOn(MgrFlag::_400000)) {
+    if (mFlags.isOn(MgrFlag::RequestMassRendererUpdate)) {
         mJobType = 3;
-        if ((_690 & 8) == 0)
+        if (mStateFlags.isOff(StateFlag::MassRendererDisabled))
             mMassRenderer->update(this);
-        mFlags.reset(MgrFlag::_400000);
+        mFlags.reset(MgrFlag::RequestMassRendererUpdate);
     }
 
     if (did_traverse)
-        mFlags.set(MgrFlag::_400);
+        mFlags.set(MgrFlag::DidTraverse);
 
-    if (mFlags.isOn(MgrFlag::_100000)) {
-        mFlags.set(MgrFlag::_80000);
-        mFlags.reset(MgrFlag::_100000);
+    if (mFlags.isOn(MgrFlag::DynamicMapLoaded)) {
+        mFlags.set(MgrFlag::DynamicMapRenderPending);
+        mFlags.reset(MgrFlag::DynamicMapLoaded);
     }
 
     mRequestedMsg &= ~(1 << msg);
     mMessage = 0;
     mJobType = 0;
-    mFlags.reset(MgrFlag::_20);
+    mFlags.reset(MgrFlag::ThreadBusy);
 }
 
 bool PlacementMgr::invoked1(void* arg) {
@@ -312,17 +312,17 @@ bool PlacementMgr::calcRemoveInnerData() {
         for (auto& r : mTraverseResults)
             r.actors.freeBuffer();
         for (auto& r : mTraverseResults)
-            r._20.freeBuffer();
+            r.undispCutOrPreActorXLinkOrChemicalObjects.freeBuffer();
         for (auto& r : mTraverseResults)
-            r._30.freeBuffer();
+            r.flag1Objects.freeBuffer();
         for (auto& r : mTraverseResults)
-            r._40.freeBuffer();
+            r.canGetPouchObjects.freeBuffer();
         for (auto& r : mTraverseResults)
-            r._50.freeBuffer();
+            r.hasCreateOrDeleteLinkObjects.freeBuffer();
         for (auto& r : mTraverseResults)
             r.dragon_item_drop_targets.freeBuffer();
         for (auto& r : mTraverseResults)
-            r._70.freeBuffer();
+            r.treeOrBushObjects.freeBuffer();
 
         if (mClusteredRenderer != nullptr) {
             mClusteredRenderer->destroy();
@@ -343,7 +343,7 @@ bool PlacementMgr::calcRemoveInnerData() {
         delete mMassRenderer;
         mMassRenderer = nullptr;
 
-        if (mFlags.isOff(MgrFlag::_800)) {
+        if (mFlags.isOff(MgrFlag::DestroyManagers)) {
             mPlacementMapMgr->removeInnerData();
             mPlacementActors->removeInnerData1();
         }
@@ -351,7 +351,7 @@ bool PlacementMgr::calcRemoveInnerData() {
         mRemovalState++;
         return false;
     case 2:
-        if (mFlags.isOn(MgrFlag::_800)) {
+        if (mFlags.isOn(MgrFlag::DestroyManagers)) {
             mRemovalState = 3;
             return false;
         }
@@ -362,13 +362,13 @@ bool PlacementMgr::calcRemoveInnerData() {
     case 3:
         delete mPlacementNavi;
         mPlacementNavi = nullptr;
-        if (_250 != nullptr)
-            operator delete(_250);
+        if (mDebugHeapMarker != nullptr)
+            operator delete(mDebugHeapMarker);
 
-        if (mFlags.isOff(MgrFlag::_800)) {
+        if (mFlags.isOff(MgrFlag::DestroyManagers)) {
             x_3();
             for (s32 i = 0; i < 0x40; ++i)
-                mPlacementMapMgr->mMaps[i + mPlacementMapMgr->_1c].unloadStaticMubin();
+                mPlacementMapMgr->mMaps[i + mPlacementMapMgr->mNumMaps].unloadStaticMubin();
             mPlacementActors->setNumInUseForStaticGroup(mNumStaticObjs);
         } else {
             delete mPlacementMapMgr;
@@ -395,7 +395,7 @@ void PlacementMgr::initBeforeStageGenB() {
 
 void PlacementMgr::stopThreads() {
     if (mThread != nullptr) {
-        mFlags.set(MgrFlag::_2);
+        mFlags.set(MgrFlag::Paused);
         mCounter = 0;
     }
 
@@ -417,7 +417,7 @@ void PlacementMgr::stopThread() {
 void PlacementMgr::createMapsAndInitAndStartPlacementThread(
     sead::Heap* heap, gsys::ModelScene* scene, act::ActorCreator* actor_creator,
     MapProperties* map_props, const sead::Vector3f* pos, sead::Heap* debug_heap, s32 num_objs) {
-    mFlags.set(MgrFlag::_800);
+    mFlags.set(MgrFlag::DestroyManagers);
 
     mPlacementActors = new (heap) PlacementActors(heap, actor_creator, num_objs, debug_heap);
 

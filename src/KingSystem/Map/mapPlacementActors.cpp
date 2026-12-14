@@ -124,7 +124,7 @@ void PlacementActors::addAllLinkedActorsToGenGroupRecursively(Object* obj,
         if (!obj->checkActorDataFlag(this, ActorData::Flag::MapConstPassive))
             return;
 
-        if (obj->checkActorDataFlag(this, ActorData::Flag::_47))
+        if (obj->checkActorDataFlag(this, ActorData::Flag::SkipTraverse))
             return;
 
         obj->setTraverseDist(max_dist);
@@ -850,7 +850,7 @@ Object* PlacementActors::allocAndInitObj(int group, PlacementMapMgr* mgr,
         obj->getFlags().set(Object::Flag::HasTraversePos);
 
     if (iter->tryGetParamBoolByKey(&value, "OnlyOne")) {
-        data.mFlags.setBit(ActorData::Flag::_48);
+        data.mFlags.setBit(ActorData::Flag::OnlyOne);
         data.mSavedTranslate = obj->getTranslate();
         data.mSavedRotate = obj->getRotate();
         data.mSavedScale = obj->getScale();
@@ -881,9 +881,9 @@ s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
 
     data->mFlags.setBit(ActorData::Flag::MapPassive);
     data->mActorFlags8 = ActorFlag8(0);
-    data->_dc = sead::Vector3f::ones;
-    data->_e8 = 0.0f;
-    data->_100 = 0.0f;
+    data->mScale = sead::Vector3f::ones;
+    data->mTraverseDistOffset = 0.0f;
+    data->mDispDistance = 0.0f;
     data->mFlags.setBit(ActorData::Flag::MapActive);
 
     act::InfoData* info = act::InfoData::instance();
@@ -916,31 +916,31 @@ s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
         data->mFlags.resetBit(ActorData::Flag::MapActive);
         data->mFlags.setBit(ActorData::Flag::MapConstPassive);
         if (profile_str == "EffectLocater")
-            data->mFlags.setBit(ActorData::Flag::_15);
+            data->mFlags.setBit(ActorData::Flag::IsDynamicMapActor);
     } else if (actor_class_str == "MapDynamicPassive" || actor_class_str == "Item") {
         data->mActorFlags8.set(ActorFlag8::MapPassive);
-        data->mFlags.setBit(ActorData::Flag::_15);
+        data->mFlags.setBit(ActorData::Flag::IsDynamicMapActor);
         if (actor_class_str == "MapDynamicPassive")
             data->mFlags.setBit(ActorData::Flag::MapConstPassive);
 
         if (iter.isValid() && info->hasTag(iter, 0xf5b585f7)) {
-            data->_100 = 50.0f;
+            data->mDispDistance = 50.0f;
         } else if (data->mFlags.isOnBit(ActorData::Flag::TreeOrBush)) {
-            data->_100 = 10.0f;
+            data->mDispDistance = 10.0f;
         } else if (name_str.startsWith("Obj_Tree")) {
-            data->_100 = 5.0f;
+            data->mDispDistance = 5.0f;
         } else if (actor_class_str == "MapDynamicPassive") {
-            data->_100 = 30.0f;
+            data->mDispDistance = 30.0f;
         } else {
-            data->_100 = 10.0f;
+            data->mDispDistance = 10.0f;
         }
     } else if (actor_class_str.findIndex("MapConstActive") != -1) {
         if (!iter.isValid() || !info->hasTag(iter, 0xf74a09d6)) {
             data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
         } else {
             data->mActorFlags8.set(ActorFlag8::MapPassive);
-            data->mFlags.setBit(ActorData::Flag::_15);
-            data->_100 = 30.0f;
+            data->mFlags.setBit(ActorData::Flag::IsDynamicMapActor);
+            data->mDispDistance = 30.0f;
         }
     } else if (actor_class_str == "Enemy" || actor_class_str == "GiantEnemy" ||
                actor_class_str == "Sandworm" || actor_class_str == "Dragon" ||
@@ -968,7 +968,7 @@ s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
     } else if (actor_class_str == "NoWork" || actor_class_str == "Anchor") {
         data->mActorFlags8 = ActorFlag8(0);
     } else if (actor_class_str == "Area" || actor_class_str == "AirWall") {
-        data->_e8 = 20.0f;
+        data->mTraverseDistOffset = 20.0f;
         data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
         data->mFlags.setBit(ActorData::Flag::TraverseDist400);
         dist = 1.0f;
@@ -978,7 +978,7 @@ s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
         data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
         data->mFlags.setBit(ActorData::Flag::TraverseDistReset);
     } else if (actor_class_str == "EventArea" || actor_class_str == "CameraTag") {
-        data->_e8 = 10.0f;
+        data->mTraverseDistOffset = 10.0f;
         data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
         dist = 1.0f;
     } else if (profile_str == "SoleTag" || profile_str == "NoCalcActor") {
@@ -1017,7 +1017,7 @@ s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
     if (dist < 0.0f)
         dist = getActorTraverseDist(name_str, value);
     data->mTraverseDist = dist;
-    data->mFlags.setBit(ActorData::Flag::_37);
+    data->mFlags.setBit(ActorData::Flag::EnableAreaCulling);
 
     if (iter.isValid()) {
         if (info->hasTag(iter, 0xe91ea5f6))
@@ -1064,25 +1064,25 @@ s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
         if (info->hasTag(iter, 0xa1c9da5d))
             data->mFlags.setBit(ActorData::Flag::EnemyOrNpc_DisableFlashback);
         if (info->hasTag(iter, 0x7c96f3df))
-            data->mFlags.setBit(ActorData::Flag::_24);
+            data->mFlags.setBit(ActorData::Flag::EnableFlashback);
         if (info->hasTag(iter, 0x6308f367))
             data->mFlags.setBit(ActorData::Flag::IsGrassCut);
         if (info->hasTag(iter, 0x2f0b1b66)) {
             data->mActorFlags8.reset(ActorFlag8::MapPassive);
-            data->mFlags.resetBit(ActorData::Flag::_15);
+            data->mFlags.resetBit(ActorData::Flag::IsDynamicMapActor);
             data->mActorFlags8.reset(ActorFlag8::Flag1);
             data->mActorFlags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
         }
         if (info->hasTag(iter, 0x3a9eeaa6))
-            data->mFlags.setBit(ActorData::Flag::_35);
+            data->mFlags.setBit(ActorData::Flag::HasTag3A9EEAA6);
         if (info->hasTag(iter, 0xef748738))
             data->mFlags.setBit(ActorData::Flag::MessageDialogViewBoard);
         if (info->hasTag(iter, 0x8fda6cdd))
             data->mFlags.setBit(ActorData::Flag::IgnoreBoundingAtAreaCulling);
         if (info->hasTag(iter, 0x3528579))
-            data->mFlags.resetBit(ActorData::Flag::_37);
+            data->mFlags.resetBit(ActorData::Flag::EnableAreaCulling);
         if (info->hasTag(iter, 0x67353d1e))
-            data->mFlags.setBit(ActorData::Flag::_43);
+            data->mFlags.setBit(ActorData::Flag::IgnoreIsHide);
         if (info->hasTag(iter, 0x4186e30f))
             data->mFlags.setBit(ActorData::Flag::SheikSensorTargetDeadOrAlive);
         if (info->hasTag(iter, 0x35b5afc9))
@@ -1097,7 +1097,7 @@ s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
     if (profile_str == "EffectLocater")
         data->mActorFlags8.reset(ActorFlag8::MapPassive);
     if (name_str.startsWith("Obj_Tree"))
-        data->mFlags.setBit(ActorData::Flag::_26);
+        data->mFlags.setBit(ActorData::Flag::IsObjTree);
 
     const char* y_limit_algorithm;
     if (info->getYLimitAlgorithm(&y_limit_algorithm, name) &&
@@ -1122,7 +1122,7 @@ s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
         data->mFlags.setBit(ActorData::Flag::EnemyLookOrGrassCutTagOrFirePillarOrDgnWater);
     if (profile_str == "SpotBgmTag" || profile_str == "SoundProxy" || profile_str == "Area" ||
         profile_str == "AirWall")
-        data->mFlags.resetBit(ActorData::Flag::_37);
+        data->mFlags.resetBit(ActorData::Flag::EnableAreaCulling);
 
     data->mLookAtOffsetY = info->getAdjustedLookAtOffsetY(name);
     data->mCursorOffsetY = info->getCursorOffsetY(name);
@@ -1319,7 +1319,7 @@ void PlacementActors::threadSpawnGenGroupActors(const sead::Vector3f& pos,
     PlacementMgr* mgr = PlacementMgr::instance();
 
     for (s32 i = 0; i < objects->size(); ++i) {
-        if (mgr->mFlags.isOn(PlacementMgr::MgrFlag::_2) ||
+        if (mgr->mFlags.isOn(PlacementMgr::MgrFlag::Paused) ||
             mgr->mFlags.isOn(PlacementMgr::MgrFlag::_10000))
             return;
 
@@ -1357,8 +1357,8 @@ void PlacementActors::rebuildTree(PlacementTree* tree) {
 
     nn::os::GetSystemTick();
 
-    PlacementMgr::instance()->mFlags.reset(PlacementMgr::MgrFlag::_20000);
-    PlacementMgr::instance()->mFlags.set(PlacementMgr::MgrFlag::TraverseRequested);
+    PlacementMgr::instance()->mFlags.reset(PlacementMgr::MgrFlag::NeedsTreeRebuild);
+    PlacementMgr::instance()->mFlags.set(PlacementMgr::MgrFlag::TreeReady);
 }
 
 void PlacementActors::createActorModel(ActorData* data) {
