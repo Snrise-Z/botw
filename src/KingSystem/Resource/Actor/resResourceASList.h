@@ -91,10 +91,14 @@ protected:
     bool m7_() override;
 
 private:
-    u8 _2b0 = 0;
-    u8 _2b1 = 0;
-    u8 _2b2 = 0;
-    u8 _2b3 = 0;
+    // Highest priority among the loaded AS resources (from AS::mPriority).
+    u8 mMaxPriority = 0;  // 0x2b0
+    // Estimate of the number of asset resources needed by all loaded AS resources.
+    u8 mAssetCount = 0;  // 0x2b1
+    // Whether any loaded AS resource contains a sequence with a playback rate below 1.0.
+    u8 mHasPartialPlayback = 0;  // 0x2b2
+    // Bitmask of the asset resource types used by the loaded AS resources.
+    u8 mAssetTypeFlags = 0;  // 0x2b3
     sead::Buffer<ASDefine> mASDefines;
     sead::Buffer<CFDefine> mCFDefines;
     sead::Buffer<AddRes> mAddReses;
