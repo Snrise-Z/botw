@@ -1,6 +1,7 @@
 project(gsys CXX ASM)
 
 add_library(gsys OBJECT
+  include/gsys/gsysAnimationAccessKey.h
   include/gsys/gsysApplicationPackage.h
   include/gsys/gsysApplicationPackageInfo.h
   include/gsys/gsysDebugCtrl.h
@@ -32,6 +33,7 @@ add_library(gsys OBJECT
   include/gsys/gsysMaskedSpotLight.h
   include/gsys/gsysMaterialAccessKey.h
   include/gsys/gsysMaterialAccessKeyEx.h
+  include/gsys/gsysMaterialAnmSlot.h
   include/gsys/gsysMemAllocator.h
   include/gsys/gsysMemBuffer.h
   include/gsys/gsysModel.h
@@ -92,6 +94,9 @@ add_library(gsys OBJECT
   include/gsys/gsysResourceEditor.h
   include/gsys/gsysShaderContext.h
   include/gsys/gsysShaderHolder.h
+  include/gsys/gsysSkeletalAnm.h
+  include/gsys/gsysSkeletalAnmSlot.h
+  include/gsys/gsysSkeletalAnmType.h
   include/gsys/gsysSnapshotTexture.h
   include/gsys/gsysSnapshotTextureList.h
   include/gsys/gsysSnapshotTextureMgr.h
