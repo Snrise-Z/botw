@@ -64,7 +64,9 @@ public:
 private:
     /// The animation names and other settings used by the part.
     struct Names {
-        /// Animation defaults written by the original constructor; no decompiled code reads it.
+        /// A shared animation-defaults block that the original static initializer fills with f32
+        /// values and FLT_MAX sentinels (identical across the UI parts using this layout). No
+        /// decompiled code reads it, so it stays opaque.
         u8 _0[0x148];
 
         u32 mAnimNameCount;              // 0x148
