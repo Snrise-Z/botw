@@ -65,4 +65,9 @@ inline sead::Vector3f getCol(const sead::Matrix34f& mtx, int col) {
     return result;
 }
 
+/// Builds a matrix whose Z axis points along `dir` and whose translation is `pos`, resolving the
+/// other axes from the `up` reference vector. `flag` is unused by the original code.
+void makeDirMtx(sead::Matrix34f& mtx, const sead::Vector3f& dir, const sead::Vector3f& up,
+                const sead::Vector3f& pos, bool flag);
+
 }  // namespace ksys::util

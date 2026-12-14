@@ -41,9 +41,17 @@ target_sources(uking PRIVATE
   uiMapMarkerTower.cpp
   uiMapMarkerTower.h
   uiMapMarkerWithLocation.h
+  uiMapPlayerPartBase.cpp
+  uiMapPlayerPartBase.h
+  uiMapStampButtonEntry.cpp
+  uiMapStampButtonEntry.h
+  uiMapStampMaxNum.cpp
+  uiMapStampMaxNum.h
   uiMapTileTextureHandle.h
   uiMapTileTextureMaterial.h
   uiMapTileTexturePane.h
+  uiMapTileTextureResource.cpp
+  uiMapTileTextureResource.h
   uiMapTileTextureSlot.cpp
   uiMapTileTextureSlot.h
   uiMaterialTextureMap.h
@@ -68,6 +76,8 @@ target_sources(uking PRIVATE
   uiRuneAppDisplayInfo.h
   uiScreenAppMap.h
   uiScreenEx.h
+  uiScreenFadeStatus.cpp
+  uiScreenFadeStatus.h
   uiScreenFactory.h
   uiScreenPauseMenuRecipe.cpp
   uiScreenPauseMenuRecipe.h
