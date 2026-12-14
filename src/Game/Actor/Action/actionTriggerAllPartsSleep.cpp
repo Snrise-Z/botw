@@ -25,7 +25,7 @@ bool TriggerAllPartsSleep::oneShot_() {
     if (!enemy)
         return true;
 
-    for (auto& entry : enemy->getPartsActorList()) {
+    for (auto& entry : *enemy->getPartsActorList()) {
         ksys::act::ActorLinkConstDataAccess accessor;
         ksys::act::acquireActor(&entry->mLink, &accessor);
         accessor.sleep(ksys::act::BaseProc::SleepWakeReason::Normal);

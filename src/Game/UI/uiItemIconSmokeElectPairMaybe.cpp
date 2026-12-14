@@ -81,6 +81,7 @@ void ItemIconSmokeElectPairMaybe::reparentLayoutRootPane(s32 index, nn::ui2d::Pa
     pane->AppendChild(layout->GetPane());
 }
 
+// The two layouts are independent, so each is closed only when it is not already closed.
 void ItemIconSmokeElectPairMaybe::closeBoth() {
     if (mSmokeLayout && mSmokeLayout->mAnimState != 0)
         mSmokeLayout->startAnimCloseImpl_(false, true);

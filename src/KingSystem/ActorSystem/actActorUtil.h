@@ -207,6 +207,10 @@ s32 getSelectedChoiceIdx(s32 max, const char* query_name);
 /// The body (0x7100ee3d10) has not been decompiled yet; only its signature is known.
 void disableAllAttClients(Actor* actor);
 
+/// Enables the attention client named @a client on @a actor.
+/// The body (0x7100ee3ccc) has not been decompiled yet; only its signature is known.
+bool enableAttClient(Actor* actor, const sead::SafeString& client);
+
 /// Disables the attention client named @a client on @a actor.
 /// The body (0x7100ee3ce4) has not been decompiled yet; only its signature is known.
 bool disableAttClient(Actor* actor, const sead::SafeString& client);
@@ -236,5 +240,12 @@ bool isInSatoriMountainArea(const sead::Vector3f& pos);
 /// Computes the world matrix of a placement object, including its field body group transform.
 /// The body (at 0x7100ee7168) has not been decompiled yet; only its signature is known.
 bool getMapObjectMtx(map::Object* object, sead::Matrix34f* out);
+
+/// Writes the placement name and unique name of the map object accessed by @a accessor to
+/// @a name and @a unique_name. The body (at 0x7100ee7854) has not been decompiled yet; only its
+/// signature is known.
+void getPlacementNameAndUniqueName(const ActorLinkConstDataAccess& accessor,
+                                   sead::BufferedSafeString* name,
+                                   sead::BufferedSafeString* unique_name);
 
 }  // namespace ksys::act

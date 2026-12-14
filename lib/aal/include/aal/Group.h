@@ -78,6 +78,7 @@ private:
     friend class GroupDucker;
     friend class GroupLimiter;
     friend class SoundGroup;
+    friend class SoundSource;
     friend class SoundSourceUnifierTarget;
 
     void pushDescendantGroupArrayChild_(sead::PtrArray<Group>* array);

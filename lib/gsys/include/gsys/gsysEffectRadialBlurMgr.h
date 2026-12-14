@@ -2,8 +2,8 @@
 
 #include <basis/seadTypes.h>
 
-#include "KingSystem/Graphics/aglFxRadialBlur.h"
 #include "KingSystem/Utils/Types.h"
+#include "effect/aglFxRadialBlur.h"
 #include "gsys/gsysEffectPlaceMentCallbackMgr.h"
 #include "gsys/gsysEffectRadialBlurData.h"
 

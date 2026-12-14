@@ -74,6 +74,7 @@ target_sources(uking PRIVATE
   uiMessageTipsGuideEntry.h
   uiMotorcycleGaugePart.cpp
   uiMotorcycleGaugePart.h
+  uiNumberPart.cpp
   uiNumberPart.h
   uiPaneSlideGroupMaybe.cpp
   uiPaneSlideGroupMaybe.h
@@ -107,6 +108,8 @@ target_sources(uking PRIVATE
   uiScreenFadeStatus.cpp
   uiScreenFadeStatus.h
   uiScreenFactory.h
+  uiScreenMainHorse.cpp
+  uiScreenMainHorse.h
   uiScreenMessageGet.cpp
   uiScreenMessageGet.h
   uiScreenMessageTipsRunTime.cpp

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadBitFlag.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
@@ -47,7 +48,9 @@ public:
     // 0xb48
     ksys::IMessageBroker* mMessageBroker;
     // 0xb50
-    u8 _b50[0x24];
+    u8 _b50[0x20];  // 0xb50
+    /// Horse upgrade flags; bit 9 is set once the extra charge (spur) upgrade is unlocked.
+    sead::BitFlag32 mUpgradeFlags;  // 0xb70
     // 0xb74
     u16 mFlags;
 };
