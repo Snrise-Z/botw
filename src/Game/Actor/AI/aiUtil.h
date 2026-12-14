@@ -9,8 +9,13 @@
 
 namespace ksys::act {
 class Actor;
+class BaseProc;
 class BaseProcLink;
 class DamageCallback;
+
+namespace ai {
+class ActionBase;
+}  // namespace ai
 }  // namespace ksys::act
 
 namespace ksys::phys {
@@ -26,6 +31,19 @@ class NavSearchControl;
 namespace uking::ai {
 
 class LandingChemicalBall;
+
+/// Attaches @a actor to @a carrier as a grabbed/carried actor. @a x is forwarded to the
+/// carried-state setup and its exact meaning is not known yet.
+void attachGrabbedActor(ksys::act::Actor* carrier, ksys::act::BaseProc* actor, bool x);
+
+/// Puts the actor referenced by @a actor into the "held" carried state.
+void setCarriedStateHeldMaybe(ksys::act::BaseProc* actor);
+
+/// Returns whether the actor referenced by @a actor is currently being carried.
+bool isCarried(ksys::act::BaseProc* actor);
+
+/// Returns whether the ray from @a action's bone to the actor above it is clear of the ground.
+bool isGroundRayFromBoneToAboveActorClear(ksys::act::ai::ActionBase* action);
 
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();
@@ -113,8 +131,7 @@ void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
 bool removeDamageCallbackTiming(ksys::act::Actor* actor, ksys::act::DamageCallback* callback);
 
 /// Registers @a callback for the damage event @a event_id on @a actor.
-void addDamageCallback(ksys::act::Actor* actor, s32 event_id,
-                       ksys::act::DamageCallback* callback);
+void addDamageCallback(ksys::act::Actor* actor, s32 event_id, ksys::act::DamageCallback* callback);
 
 /// Returns whether the actor referenced by @a link cannot be caught (grabbed) by @a actor.
 bool isCatchTargetUncatchable(ksys::act::BaseProcLink* link, f32 dist, f32 speed, f32 angle,
