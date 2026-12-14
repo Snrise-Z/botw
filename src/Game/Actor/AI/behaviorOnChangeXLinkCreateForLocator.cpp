@@ -95,19 +95,19 @@ bool OnChangeXLinkCreateForLocator::init_(sead::Heap* heap) {
             continue;
 
         Locator& loc = mLocators[idx];
-        loc.actor_data_idx = obj->getActorDataIdx();
-        loc.matrix.makeRT(obj->getRotate(), obj->getTranslate());
+        loc.mActorDataIdx = obj->getActorDataIdx();
+        loc.mMtx.makeRT(obj->getRotate(), obj->getTranslate());
 
         if (obj->getMubinIter().isValid()) {
-            s32 field_group = -1;
-            obj->getMubinIter().tryGetParamIntByKey(&field_group, "FieldBodyGroup");
-            ++field_group;
+            s32 fieldBodyGroupIdx = -1;
+            obj->getMubinIter().tryGetParamIntByKey(&fieldBodyGroupIdx, "FieldBodyGroup");
+            ++fieldBodyGroupIdx;
 
-            if (field_group >= 0) {
+            if (fieldBodyGroupIdx >= 0) {
                 auto* map_mgr = ksys::map::PlacementMgr::instance()->mPlacementMapMgr;
                 auto* pmap = &map_mgr->getMap(obj->getIdx());
-                if (pmap != nullptr && (pmap->mMapKind == 1 || field_group > 0))
-                    loc.field_body_group = pmap->getFieldBodyGroup(field_group);
+                if (pmap != nullptr && (pmap->mMapKind == 1 || fieldBodyGroupIdx > 0))
+                    loc.mBodyGroup = pmap->getFieldBodyGroup(fieldBodyGroupIdx);
             }
         }
 
@@ -136,23 +136,23 @@ void OnChangeXLinkCreateForLocator::emitXLink() {
 
             Locator& loc = mLocators[i];
             key.format(mKey.cstr());
-            key.append(pa->mActorData[loc.actor_data_idx].mActorName);
+            key.append(pa->mActorData[loc.mActorDataIdx].mActorName);
 
             eft::Effect effect{};
             ksys::xlink::xlinkSearchAndEmit(effects, key.cstr(), ksys::xlink::SearchType::Both,
                                             &effect);
 
-            sead::Matrix34f mtx = loc.matrix;
-            if (loc.field_body_group) {
+            sead::Matrix34f mtx = loc.mMtx;
+            if (loc.mBodyGroup) {
                 if (auto* sc_mgr = ksys::phys::System::instance()->getStaticCompoundMgr())
-                    mtx = sc_mgr->getTransformedMatrix(loc.field_body_group, mtx);
+                    mtx = sc_mgr->getTransformedMatrix(loc.mBodyGroup, mtx);
             }
             effect.setMtx(mtx);
         }
     } else if (source_type == 0) {
         for (s32 i = 0; i < mLocators.size(); ++i) {
             Locator& loc = mLocators[i];
-            auto* holder = pa->mActorData[loc.actor_data_idx].mPlacementActor;
+            auto* holder = pa->mActorData[loc.mActorDataIdx].mPlacementActor;
             if (!holder || !holder->mActorEffects)
                 continue;
 
@@ -160,10 +160,10 @@ void OnChangeXLinkCreateForLocator::emitXLink() {
             ksys::xlink::xlinkSearchAndEmit(holder->mActorEffects, mKey.cstr(),
                                             ksys::xlink::SearchType::Both, &effect);
 
-            sead::Matrix34f mtx = loc.matrix;
-            if (loc.field_body_group) {
+            sead::Matrix34f mtx = loc.mMtx;
+            if (loc.mBodyGroup) {
                 if (auto* sc_mgr = ksys::phys::System::instance()->getStaticCompoundMgr())
-                    mtx = sc_mgr->getTransformedMatrix(loc.field_body_group, mtx);
+                    mtx = sc_mgr->getTransformedMatrix(loc.mBodyGroup, mtx);
             }
             effect.setMtx(mtx);
         }
