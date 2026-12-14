@@ -10,9 +10,10 @@ namespace uking::action {
 CameraEventPolarCoordPlayerRel::CameraEventPolarCoordPlayerRel(const InitArg& arg)
     : CameraEventPolarCoordPlayer(arg) {}
 
-// NON_MATCHING: codegen only. The secondary (CameraAccessor) destructor the compiler emits for
-// this class keeps the address of the last linked actor in a callee-saved register, whereas the
-// original recomputes it right before use; the destruction order and vtable updates are the same.
+// NON_MATCHING: codegen only, for the secondary (CameraAccessor) destructor the compiler emits
+// for this class: the original keeps the address of the last linked actor in a callee-saved
+// register, whereas this build recomputes it right before use; the destruction order and vtable
+// updates are the same.
 CameraEventPolarCoordPlayerRel::~CameraEventPolarCoordPlayerRel() = default;
 
 void CameraEventPolarCoordPlayerRel::loadEventParamsImpl_() {
@@ -143,24 +144,21 @@ f32 CameraEventPolarCoordPlayerRel::getRemainingRate() {
     return 1.0f - mEaseTimer.mValue;
 }
 
-// NON_MATCHING: codegen only. The original lays the `index == 0` result blocks out the other way
-// round, so it branches out to the `return 1` case instead of falling through to it; the
-// comparisons, results and instruction selection are otherwise identical.
 s32 CameraEventPolarCoordPlayerRel::getTargetActorIdx(s32 index) {
     if (index == 0) {
         if (!*mReverseOrder_d)
             return 1;
         return mOtherActorIdx;
     } else if (index == 1) {
+        if (*mReverseOrder_d != 1)
+            return mOtherActorIdx;
+        return 1;
+    } else if (index == 2) {
         if (mAtCalcMode == 0)
             return 1;
         if (mAtCalcMode == 1)
             return mOtherActorIdx;
         return -1;
-    } else if (index == 2) {
-        if (*mReverseOrder_d == 1)
-            return 1;
-        return mOtherActorIdx;
     }
 
     return -1;
