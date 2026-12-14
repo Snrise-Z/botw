@@ -49,8 +49,8 @@ ILoadRequest::~ILoadRequest() {
 
 LoadRequest::LoadRequest() = default;
 
-LoadRequest::LoadRequest(s32 load_data_alignment, u32 lane_id, bool arg_20)
-    : _20(arg_20), mLoadDataAlignment(load_data_alignment) {
+LoadRequest::LoadRequest(s32 load_data_alignment, u32 lane_id, bool reserved)
+    : mReserved(reserved), mLoadDataAlignment(load_data_alignment) {
     mLaneId = lane_id;
 }
 
@@ -320,7 +320,7 @@ void Handle::updateResourceMgrFlag_() {
 
     const s32 type =
         (heap->getName().startsWith("Sound") || heap->getName().startsWith("Audio")) ? 0 : 1;
-    res::ResourceMgrTask::instance()->setFlag2000Or5000(type);
+    res::ResourceMgrTask::instance()->setOutOfMemoryFlag(type);
 }
 
 void Handle::updateStatusAndUnload_() {

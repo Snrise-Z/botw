@@ -270,7 +270,7 @@ bool GameScene::initialize(const InitArg& arg) {
     weaponShortcutDisabledBoard = "武器切り替えショートカット無効板";
 
     _840 = 0;
-    ksys::act::BaseProcMgr::instance()->setUnk4(1);
+    ksys::act::BaseProcMgr::instance()->setActorJobPushDisabled(1);
 
     DebugBoardMgr::instance()->calc();
     if (MaskController::instance())
@@ -313,7 +313,7 @@ bool GameScene::initialize(const InitArg& arg) {
     if (E3Mgr::instance())
         E3Mgr::instance()->_auto3();
 
-    ksys::res::ResourceMgrTask::instance()->controlField9c0d88(true);
+    ksys::res::ResourceMgrTask::instance()->updateSyncLoadCount(true);
 
     ksys::BasicProfiler::pop("GameScene::initialize");
 

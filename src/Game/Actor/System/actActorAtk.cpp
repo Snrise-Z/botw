@@ -89,7 +89,7 @@ void ActorAtk::AttackHitListMaybe::collectSensorContactHits(
             if (actorM57(hit_actor) && !ksys::act::hasTag(hit_actor, 0xdfaad2df))
                 continue;
 
-            refreshHitHistory16Entry(&mHitHistory16, sensor_b, sensor_a->mField44);
+            refreshHitHistory16Entry(&mHitHistory16, sensor_b, sensor_a->mAtkBodyAddCount);
             mHasSensorContactHit = true;
         }
 
@@ -118,7 +118,7 @@ void ActorAtk::AttackHitListMaybe::addAttackInfo(
             if (!attack_sensor)
                 continue;
 
-            if (attack_sensor->mField48 != 0)
+            if (attack_sensor->mDisableDirectHit != 0)
                 continue;
             if ((attack_sensor->mAttackType & target_sensor->mAttackTypeMask) == 0)
                 continue;
@@ -161,7 +161,8 @@ void ActorAtk::AttackHitListMaybe::addAttackInfo(
             if (isAttackBlockedByObstacle(point->body_a, point->body_b, attack_sensor,
                                           target_sensor, &attack_sensor->mAttackType))
                 continue;
-            if (refreshHitHistory16Entry(&mHitHistory16, target_sensor, attack_sensor->mField44))
+            if (refreshHitHistory16Entry(&mHitHistory16, target_sensor,
+                                         attack_sensor->mAtkBodyAddCount))
                 continue;
 
             if (mNumAttackInfos >= 8) {
@@ -205,7 +206,7 @@ void ActorAtk::AttackHitListMaybe::addAttackInfo(
             link_accessor.linkAcquireImmediately(&attack_info.mProcLink);
 
             ++mNumAttackInfos;
-            addHitHistory16Entry(&mHitHistory16, target_sensor, attack_sensor->mField44);
+            addHitHistory16Entry(&mHitHistory16, target_sensor, attack_sensor->mAtkBodyAddCount);
         }
     }
 

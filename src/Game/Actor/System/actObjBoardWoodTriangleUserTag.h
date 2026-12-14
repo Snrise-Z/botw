@@ -1,0 +1,26 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include "KingSystem/ActorSystem/actPhysicsUserTag.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys::act {
+class Actor;
+}
+
+namespace uking::act {
+
+/// The physics user tag attached to an ObjBoardWoodTriangle board's "LodArea" rigid body. It
+/// keeps track of the contact positions of everything that touches the board.
+class ObjBoardWoodTriangleUserTag : public ksys::act::PhysicsUserTag {
+    SEAD_RTTI_OVERRIDE(ObjBoardWoodTriangleUserTag, ksys::act::PhysicsUserTag)
+public:
+    explicit ObjBoardWoodTriangleUserTag(ksys::act::Actor* actor);
+    ~ObjBoardWoodTriangleUserTag() override;
+
+    // 0x18
+    u8 _18[0x48];
+};
+KSYS_CHECK_SIZE_NX150(ObjBoardWoodTriangleUserTag, 0x60);
+
+}  // namespace uking::act

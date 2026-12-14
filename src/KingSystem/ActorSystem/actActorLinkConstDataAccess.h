@@ -59,6 +59,10 @@ public:
 
     const MesTransceiverId* getMessageTransceiverId() const;
     const sead::Matrix34f& getActorMtx();
+
+    /// Writes the transform of the accessed actor's main rigid body to @a out, or the actor's
+    /// matrix if it has no main body, and returns whether a rigid body transform was used.
+    bool getRigidBodyMtx(sead::Matrix34f* out) const;
     const sead::BoundBox3f& getAabb();
 
     bool linkAcquire(BaseProcLink* link) const;
@@ -74,6 +78,10 @@ public:
     /// Returns whether the accessed actor's magnet component is currently grabbing something.
     /// The body (0x7100d13bb8) has not been decompiled yet; only its signature is known.
     bool isMagneGrabbed() const;
+
+    /// Returns whether the accessed actor's character controller is in its "Swimming" form.
+    /// The body (0x7100d13dbc) has not been decompiled yet; only its signature is known.
+    bool isSwimming() const;
 
     /// Returns whether the accessed actor's water flag (0x68f) is set.
     /// The body (0x7100d0ff48) has not been decompiled yet; only its signature is known.
@@ -256,6 +264,9 @@ bool getGravity(const ActorLinkConstDataAccess& accessor, sead::Vector3f* out);
 
 /// Returns the accessed actor's field at 0x454, or the zero vector if there is no actor.
 const sead::Vector3f& getField44C_Vec3(const ActorLinkConstDataAccess& accessor);
+
+/// Returns the accessed actor's field at 0x460, or the zero vector if there is no actor.
+const sead::Vector3f& getField458_Vec3(const ActorLinkConstDataAccess& accessor);
 
 /// Returns the accessed actor's position from two frames ago.
 const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
