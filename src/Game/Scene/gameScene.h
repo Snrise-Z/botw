@@ -18,6 +18,7 @@
 #include "KingSystem/Framework/frmDebugStatus.h"
 #include "KingSystem/Framework/frmMessageReceivingStateMachine.h"
 #include "KingSystem/Graphics/DrawMethodList.h"
+#include "KingSystem/Graphics/aglLayer.h"
 #include "KingSystem/Graphics/FixedDrawMethodList.h"
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Resource/resTextureHandleSet.h"
@@ -155,6 +156,15 @@ public:
 
     static bool isOpenWorldDemo() { return sIsOpenWorldDemo; }
 
+public:
+    struct sb {
+        static void init(ksys::DrawMethodList* list, s32 count, agl::lyr::DrawMethod* buffer);
+
+        /// Registers the draw method at `index` of `list` with `layer`.
+        static void x(ksys::DrawMethodList* list, s32 index, agl::lyr::Layer* layer,
+                      u32 render_step);
+    };
+
 private:
     void initializeGraphicsLayer_();
     void initGlobalParamE3TipsActorAndPlacement();
@@ -163,10 +173,6 @@ private:
     using ThreadDelegate = sead::Delegate2<GameScene, sead::Thread*, s64>;
     // Callback bound to each draw method in the fixed draw method list.
     using DrawMethodFunction = sead::Delegate1<GameSceneDrawMethod, s32>;
-
-    struct sb {
-        static void init(ksys::DrawMethodList* list, s32 count, agl::lyr::DrawMethod* buffer);
-    };
 
     sead::FixedSafeString<256> _8;   // 0x008
     u8 _120 = 0;                     // 0x120

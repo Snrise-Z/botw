@@ -9,6 +9,9 @@ target_sources(uking PRIVATE
   SceneMgr.h
   GameSceneStatus.cpp
   GameSceneStatus.h
+  StageSelect.cpp
+  StageSelect.h
+  StageSelectData.h
   gameScene.cpp
   gameScene.h
   gameSceneDrawMethod.h
