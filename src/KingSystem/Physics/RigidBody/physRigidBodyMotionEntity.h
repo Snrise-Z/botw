@@ -37,8 +37,9 @@ public:
         /// ContactMgr uses only the body's own impulse instead of summing the two bodies'
         /// impulses (see ContactMgr::processImpulseEntry).
         ImpulseAccumulationDisabled = 1 << 4,
-        /// Set from RigidBodyInstanceParam::ignore_normal_for_impulse; makes ContactMgr project
-        /// the relative velocity onto the contact normal instead of using its length.
+        /// Set from RigidBodyInstanceParam::ignore_normal_for_impulse. When set, ContactMgr
+        /// uses the length of the relative velocity for the impulse instead of projecting it onto
+        /// the contact normal; only while it is unset does it project onto the contact normal.
         IgnoreNormalForImpulse = 1 << 5,
         /// Set when the actor sends the impulse message (Actor::doHandleMessage_) and cleared by
         /// ContactMgr::processImpulseEntry once the impulse has been handled. EntityContactListener
