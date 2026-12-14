@@ -32,7 +32,7 @@ public:
     /* 0x28 */ s32 mAttackPower = 0;
     /* 0x2c */ f32 mPowerReduce = 0;
     /* 0x30 */ u32 mImpact = 0;
-    /* 0x34 */ u32 mShieldBreakPower = 0;
+    /* 0x34 */ u32 mShieldBreakPower = 1;
     /* 0x38 */ u32 mDirType = 0xffffffff;
     /* 0x3c */ u32 mField3c = 1;
     /* 0x40 */ s32 mField40 = -1;

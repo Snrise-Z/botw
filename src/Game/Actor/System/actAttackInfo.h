@@ -12,11 +12,12 @@ namespace uking::act {
 class AttackInfo : public HitInfoBaseMaybe {
 public:
     AttackInfo();
+    ~AttackInfo();
 
     /* 0x50 */ ksys::act::BaseProcLink mProcLink;
     /* 0x60 */ ksys::phys::ContactLayer mContactLayer = ksys::phys::ContactLayer::SensorEnd;
     /// Name of the body that was hit.
-    /* 0x68 */ sead::SafeString mBodyName;
+    /* 0x68 */ sead::SafeString mBodyName = sead::SafeString::cEmptyString;
 };
 KSYS_CHECK_SIZE_NX150(AttackInfo, 0x78);
 
