@@ -21,6 +21,10 @@ namespace ksys::act {
 class ActorLinkConstDataAccess;
 }  // namespace ksys::act
 
+namespace uking::action {
+class SweepCollision;
+}
+
 namespace uking::act {
 
 /// Base class for actors whose collision is modelled by an area shape.
@@ -78,6 +82,8 @@ public:
 
     /// Re-reads the "Shape" and scale map unit parameters. Used by the debug UI.
     void reloadPlacementParamsForDebug();
+
+    friend class uking::action::SweepCollision;
 
     /// Returns the area shape configured by the "Shape" map unit parameter.
     Shape getShape() const;
