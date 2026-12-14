@@ -33,7 +33,7 @@ namespace ksys::phys {
 constexpr float MinInertia = 0.001;
 
 RigidBody::RigidBody(Type type, ContactLayerType layer_type, hkpRigidBody* hk_body,
-                     const sead::SafeString& name, sead::Heap* heap, bool set_flag_10)
+                     const sead::SafeString& name, sead::Heap* heap, bool owns_shape)
     : mCS(heap), mHkBody(hk_body), mRigidBodyAccessor(hk_body), mType(type) {
     if (!name.isEmpty()) {
         mHkBody->setName(name.cstr());
@@ -49,7 +49,7 @@ RigidBody::RigidBody(Type type, ContactLayerType layer_type, hkpRigidBody* hk_bo
 
     mFlags.change(Flag::HighQualityCollidable, isCharacterControllerType());
     mFlags.change(Flag::IsSensor, layer_type == ContactLayerType::Sensor);
-    mFlags.change(Flag::_10, set_flag_10);
+    mFlags.change(Flag::OwnsShape, owns_shape);
     mFlags.set(Flag::UseSystemTimeFactor);
 }
 
@@ -464,7 +464,7 @@ void RigidBody::removeFromWorldImmediately(void* arg) {
                                         (mMotionFlags.isOn(MotionFlag::Fixed) ||
                                          mRigidBodyAccessor.getMotionType() == MotionType::Fixed) &&
                                         mMotionAccessor != nullptr &&
-                                        (mType == Type::FromShape || mType == Type::_2);
+                                        (mType == Type::FromShape || mType == Type::FromResource);
 
                 if (fixed_like) {
                     if (arg == nullptr) {
@@ -1050,7 +1050,7 @@ void RigidBody::updateShape() {
 }
 
 void RigidBody::setScale(float scale) {
-    if (!hasFlag(Flag::_10))
+    if (!hasFlag(Flag::OwnsShape))
         return;
 
     if (scale <= 0.0)

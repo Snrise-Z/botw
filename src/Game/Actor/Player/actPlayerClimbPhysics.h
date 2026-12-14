@@ -75,27 +75,35 @@ private:
     float _d4;                                        // 0xd4
     sead::Vector3f _d8;                               // 0xd8
     sead::Vector3f _e4;                               // 0xe4
-    sead::Vector3f _f0;                               // 0xf0
-    sead::Vector3f _fc;                               // 0xfc
-    sead::Vector3f _108;                              // 0x108
-    sead::Vector3f _114;                              // 0x114
-    sead::Vector3f _120;                              // 0x120
-    sead::Vector3f _12c;                              // 0x12c
-    int mState;                                       // 0x138
-    float mRadiusScale;                               // 0x13c
-    sead::Vector3f _140;                              // 0x140
-    sead::Vector3f _14c;                              // 0x14c
-    ksys::act::BaseProcLink mLink;                    // 0x158
-    void* _168;                                       // 0x168
-    float mMaxFallAngle;                              // 0x170
-    u8 _174;                                          // 0x174
-    bool mTouchingWater;                              // 0x175
-    u16 _176;                                         // 0x176
-    u32 _178;                                         // 0x178
-    u8 _17c;                                          // 0x17c
-    u8 _17d[3];                                       // 0x17d
-    sead::Vector3f mCastPoint;                        // 0x180
-    u8 _18c[4];                                       // 0x18c
+    /// Reference contact position used by the down-to-wall probes.
+    sead::Vector3f mGroundDownContactPos;  // 0xf0
+    /// Normal of the reference plane used to derive the down-to-wall search direction.
+    sead::Vector3f mGroundDownBaseNormal;  // 0xfc
+    /// Point on the reference plane used to derive the down-to-wall search direction.
+    sead::Vector3f mGroundDownBasePos;  // 0x108
+    /// Outward wall normal used for the down-to-wall search direction.
+    sead::Vector3f mGroundDownWallNormal;  // 0x114
+    /// Direction in which the down-to-wall probes are cast.
+    sead::Vector3f mGroundDownProbeDir;  // 0x120
+    /// Horizontal wall direction used to reconstruct the down-to-wall normal.
+    sead::Vector3f mGroundDownWallDir;  // 0x12c
+    int mState;                         // 0x138
+    float mRadiusScale;                 // 0x13c
+    /// Position of the ledge top found by the previous ledge probe.
+    sead::Vector3f mLedgeTopPos;    // 0x140
+    sead::Vector3f _14c;            // 0x14c
+    ksys::act::BaseProcLink mLink;  // 0x158
+    void* _168;                     // 0x168
+    float mMaxFallAngle;            // 0x170
+    u8 _174;                        // 0x174
+    bool mTouchingWater;            // 0x175
+    u16 _176;                       // 0x176
+    /// Whether the down-to-wall search direction has been derived from the wall normal.
+    u32 mGroundDownRefInitialized;  // 0x178
+    u8 _17c;                        // 0x17c
+    u8 _17d[3];                     // 0x17d
+    sead::Vector3f mCastPoint;      // 0x180
+    u8 _18c[4];                     // 0x18c
 };
 KSYS_CHECK_SIZE_NX150(PlayerClimbPhysics, 0x190);
 
