@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionChangeEmotion.h"
 
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 ChangeEmotion::ChangeEmotion(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -13,6 +16,13 @@ bool ChangeEmotion::init_(sead::Heap* heap) {
 void ChangeEmotion::loadParams_() {
     getDynamicParam(&mIsOnlyFace_d, "IsOnlyFace");
     getDynamicParam(&mEmotionType_d, "EmotionType");
+}
+
+bool ChangeEmotion::oneShot_() {
+    if (!*mIsOnlyFace_d)
+        mActor->getASList()->goLimpFromHeadShotMaybe(55, mEmotionType_d, 0);
+    mActor->getASList()->goLimpFromHeadShotMaybe(56, mEmotionType_d, 0);
+    return true;
 }
 
 }  // namespace uking::action
