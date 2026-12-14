@@ -11,4 +11,8 @@ void RandomSelectTwoAction::loadParams_() {
     getStaticParam(&mTransitionRateToA_s, "TransitionRateToA");
 }
 
+s32 RandomSelectTwoAction::getActionARate() const {
+    return *mTransitionRateToA_s;
+}
+
 }  // namespace uking::ai

@@ -18,10 +18,10 @@ public:
     friend class GroupLimiter;
 
     struct Settings {
-        s32 mLimit;                   // 0x00
-        u8 mStopInsteadOfVirtualize;  // 0x04
-        u8 mIgnoreStopOrVirtual;      // 0x05
-        u8 _06[2];                    // 0x06
+        s32 mLimit;                     // 0x00
+        bool mStopInsteadOfVirtualize;  // 0x04
+        bool mIgnoreStopOrVirtual;      // 0x05
+        u8 _06[2];                      // 0x06
     };
 
     ActiveSoundLimiter();
@@ -95,15 +95,33 @@ protected:
         }
     }
 
-    s32 mLimit;                   // 0x08
-    u8 mStopInsteadOfVirtualize;  // 0x0c
-    u8 mIgnoreStopOrVirtual;      // 0x0d
-    u8 _0e[2];                    // 0x0e
-    u32 mVirtualizedBy;           // 0x10
-    u8 _14;                       // 0x14
-    u8 _15;                       // 0x15
-    u8 _16;                       // 0x16
-    u8 _17;                       // 0x17
+    /// Sorts a sound-source offset list into the order the limiter keeps. The concrete limiter
+    /// flavours only differ in the comparison predicate, so the insertion sort is shared instead
+    /// of being copied into every .cpp. A source that outranks its predecessors is bubbled left
+    /// one neighbour at a time.
+    template <typename Compare>
+    static void sortSoundSourceList(sead::OffsetList<SoundSource>* list, Compare compare) {
+        SoundSource* source = list->nth(1);
+        while (source != nullptr) {
+            SoundSource* next = list->next(source);
+            SoundSource* prev = list->prev(source);
+            while (prev != nullptr && compare(prev, source) > 0) {
+                list->swap(prev, source);
+                prev = list->prev(source);
+            }
+            source = next;
+        }
+    }
+
+    s32 mLimit;                     // 0x08
+    bool mStopInsteadOfVirtualize;  // 0x0c
+    bool mIgnoreStopOrVirtual;      // 0x0d
+    u8 _0e[2];                      // 0x0e
+    u32 mVirtualizedBy;             // 0x10
+    bool mIgnoreUnified;            // 0x14
+    u8 _15;                         // 0x15
+    bool mCheckVirtualized;         // 0x16
+    u8 _17;                         // 0x17
 };
 
 KSYS_CHECK_SIZE_NX150(ActiveSoundLimiter, 0x18);
