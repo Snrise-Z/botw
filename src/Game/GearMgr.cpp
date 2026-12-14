@@ -38,6 +38,7 @@ GearMgr::GearMgr() : mDelegate(this, &GearMgr::updateCogWheelState) {
 // otherwise identical.
 GearMgr::~GearMgr() {
     mDirection = 0;
+    mRequestedDirection = 0;
 
     for (u32 i = 0; i < cEntryCount; ++i)
         mEntries[i].reset();
@@ -69,20 +70,15 @@ void GearMgr::init() {
     mDirection = 0;
     mRequestedDirection = 0;
 
-    for (u32 i = 0; i < cEntryCount; ++i) {
+    for (u32 i = 0; i < cEntryCount; ++i)
         mEntries[i].reset();
-        mEntries[i].mUseSystemGroupHandler = true;
-        mEntries[i].mUserData = nullptr;
-    }
 
     mCurrentEntry.reset();
-    mCurrentEntry.mUseSystemGroupHandler = true;
 
     mGlobalFlags = 0;
     mCogWheelState = 0.0f;
     mRotationSpeed = 0.0f;
     mSystemGroupHandler = nullptr;
-    mCurrentEntry.mUserData = nullptr;
 
     mMaxRotationRate = 1.0f;
     mRotationDelta = 0.0f;
@@ -369,10 +365,10 @@ void GearMgr::updateCogWheelState() {
 
     const f32 epsilon = 1.1920929e-07f;
     bool cog_wheel_stopped;
-    if (mCogWheelState + mRotationRates[mRequestedDirection ^ 1] > epsilon)
-        cog_wheel_stopped = (mFlags[mDirection ^ 1] & 4) != 0;
-    else
+    if (mCogWheelState + mRotationRates[mRequestedDirection ^ 1] <= epsilon)
         cog_wheel_stopped = true;
+    else
+        cog_wheel_stopped = (mFlags[mDirection ^ 1] & 4) != 0;
     ksys::gdt::setFlag_FinalTrial_CogWheelStop(cog_wheel_stopped);
 
     if ((mFlags[0] ^ mFlags[1]) & 1u)
@@ -486,6 +482,8 @@ void GearMgr::updateRotation() {
     mPrevAngle = old_angle;
     mRotationDelta = rotation;
     mAngle = old_angle + rotation;
+    // The original always advances the physics angle with the physics time step, even when the
+    // branch above selected the frame delta for mAngle.
     mNextAngle = old_angle + sign * (mRotationSpeed * mCogWheelState) *
                                  ksys::phys::System::instance()->getDeltaTime();
 
