@@ -113,19 +113,19 @@ void TipsMgr::loadResourcesAndSpawnActor() {
             entry_iter.tryGetStringByKey(&value, "MessageId");
             tip->mMessageId = value;
 
-            tip->mPriority = Priority::_2;
+            tip->mPriority = Priority::Normal;
             value = "";
             entry_iter.tryGetStringByKey(&value, "Priority");
             if (sead::SafeString(value) == "Priority_4")
-                tip->mPriority = Priority::_4;
+                tip->mPriority = Priority::Lowest;
             else if (sead::SafeString(value) == "Priority_3")
-                tip->mPriority = Priority::_3;
+                tip->mPriority = Priority::Low;
             else if (sead::SafeString(value) == "Priority_2")
-                tip->mPriority = Priority::_2;
+                tip->mPriority = Priority::Normal;
             else if (sead::SafeString(value) == "Priority_1")
-                tip->mPriority = Priority::_1;
+                tip->mPriority = Priority::High;
             else if (sead::SafeString(value) == "Priority_0")
-                tip->mPriority = Priority::_0;
+                tip->mPriority = Priority::Highest;
 
             tip->mIndex = i;
             tip->mShownCount = 0;

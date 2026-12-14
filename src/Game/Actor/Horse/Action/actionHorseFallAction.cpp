@@ -1,5 +1,10 @@
 #include "Game/Actor/Horse/Action/actionHorseFallAction.h"
 
+#include "Game/Actor/actRideable.h"
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+
 namespace uking::action {
 
 HorseFallAction::HorseFallAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,17 +16,37 @@ bool HorseFallAction::init_(sead::Heap* heap) {
 }
 
 void HorseFallAction::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* rideable = mActor->getRideableUnchecked();
+    if (!rideable) {
+        setFailed();
+        return;
+    }
+
+    rideable->mASController.requestAS(uking::act::cASNameRideableFall, false);
+
+    if (sead::IsDerivedFrom<uking::act::Rideable>(rideable)) {
+        disableRideAttentionClients(&rideable->mProcLink);
+        rideable->mProcLink.mRideState = 0x200;
+    }
 }
 
 void HorseFallAction::leave_() {
-    ksys::act::ai::Action::leave_();
+    mActor->getASList()->resetSequence(0, 0, true);
+
+    auto* rideable = mActor->getRideable();
+    if (rideable) {
+        enableRideAttentionClients(&rideable->mProcLink);
+        rideable->mProcLink.mRideState &= ~0x200u;
+    }
 }
 
 void HorseFallAction::loadParams_() {}
 
 void HorseFallAction::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (auto* controller = mActor->getCharacterController()) {
+        if (controller->isOnGround())
+            setFinished();
+    }
 }
 
 }  // namespace uking::action
