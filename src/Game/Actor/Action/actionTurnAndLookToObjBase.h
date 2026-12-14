@@ -25,6 +25,9 @@ protected:
                                   const sead::SafeString& actor_name,
                                   const sead::SafeString& unique_name);
 
+    /// Returns the position the actor should turn towards.
+    virtual sead::Vector3f* getTurnTargetPos();
+
     // Look-at state owned by the base class; its own functions are not decompiled yet.
     /* 0x20 */ u8 _20[0x58];
 
