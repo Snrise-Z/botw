@@ -19,6 +19,7 @@ public:
 
     void addRef() { mRefCount.fetchAdd(1); }
     void release() { mRefCount.fetchSub(1); }
+    s32 getRefCount() const { return mRefCount; }
 
 private:
     sead::Atomic<s32> mRefCount = 0;  // 0x08

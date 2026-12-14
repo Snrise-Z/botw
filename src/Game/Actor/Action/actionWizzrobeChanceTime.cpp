@@ -54,7 +54,7 @@ void WizzrobeChanceTime::calc_() {
     if (mgr && mgr->isCounterState() &&
         (mgr2 = static_cast<act::DamageMgr*>(act::getDamageMgrDerived(mActor))) &&
         mgr2->isCounterState()) {
-        if (static_cast<u32>(mgr2->getField50()) <= 2)
+        if (static_cast<u32>(mgr2->getReactionType()) <= 2)
             mTimer.reset(*mDamageCounter_s);
         else
             setFinished();
