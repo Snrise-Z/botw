@@ -9,8 +9,14 @@
 namespace nn::font {
 
 /// Returns true if the object's runtime type information derives from DerivedType.
+///
+/// The original helper is an out-of-line function; keeping it out of line stops the compiler
+/// from inlining the runtime type information lookup at every call site.
+///
+// NON_MATCHING: the compiler schedules the null check before the type information guard
+// instead of after it; the lookup itself is identical.
 template <typename DerivedType, typename Type>
-inline bool IsDerivedFrom(const Type* obj) {
+__attribute__((noinline)) bool IsDerivedFrom(const Type* obj) {
     if (obj == nullptr)
         return false;
 
