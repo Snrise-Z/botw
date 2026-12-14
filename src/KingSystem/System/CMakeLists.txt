@@ -32,7 +32,15 @@ target_sources(uking PRIVATE
     UI/euiControlBase.h
     UI/euiDecisionButton.cpp
     UI/euiDecisionButton.h
+    UI/euiDragButton.cpp
+    UI/euiDragButton.h
+    UI/euiDrawInfoEx.cpp
     UI/euiDrawInfoEx.h
+    UI/euiDynamicCapturePane.h
+    UI/euiDynamicCaptureUsePictureEx.cpp
+    UI/euiDynamicCaptureUsePictureEx.h
+    UI/euiDynamicCaptureUseWindowEx.cpp
+    UI/euiDynamicCaptureUseWindowEx.h
     UI/euiFontMgr.cpp
     UI/euiFontMgr.h
     UI/euiGrammar.cpp
@@ -45,13 +53,16 @@ target_sources(uking PRIVATE
     UI/euiMultiArcResourceAccessor.h
     UI/euiNwAllocator.h
     UI/euiPartsEx.h
+    UI/euiPictureEx.h
     UI/euiScalableFontMgr.cpp
     UI/euiScalableFontMgr.h
     UI/euiScreenMgr.cpp
+    UI/euiSelectButton.h
     UI/euiSharcArchive.h
     UI/euiTagProcessor.h
     UI/euiUIController.h
     UI/euiUniteButton.cpp
+    UI/euiWindowEx.h
     UI/nnFontTagProcessorBase.h
     UI/seadSharcArchiveResAccessor.h
     UI/ui2dAnimTransform.h
