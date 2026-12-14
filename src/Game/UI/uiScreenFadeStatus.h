@@ -48,11 +48,15 @@ public:
     };
 
     struct Config {
+        // The original constructor initialises ~30 fields in this region (f32 defaults,
+        // 0x7f7fffff sentinels and more). None of them is read by the decompiled code yet, so
+        // the values are not reproduced and the blob stays zero-initialised here.
         u8 _0[0x158];                                            // 0x000
         sead::SafeString mLayoutName{"FadeStatus_00"};           // 0x158
         sead::Buffer<AncientInfo> mAncients{mAncientInfoArray};  // 0x168
-        // Space occupied by the block-scope "TexPattern" animation-name strings of
-        // initializeImpl; the entries themselves are laid out at 0x198.
+        // In the original layout this hole is where the block-scope "TexPattern"
+        // animation-name strings (and their initialisation guards) used by initializeImpl sit;
+        // the ancients array proper starts at 0x198.
         u8 _178[0x20];  // 0x178
         AncientInfo mAncientInfoArray[4]{
             // 0x198
