@@ -46,6 +46,9 @@ bool collectSequenceEvents(void* slot, const void* list, s32 id, bool only_activ
 /// Callback used by ASList::x to start the animation on the first slot.
 bool startASCallback1(void* entry, const void* arg, s32 id, bool only_active);
 
+/// Callback used by ASList::x to start the animation on the second slot.
+bool startASCallback2(void* entry, const void* arg, s32 id, bool only_active);
+
 /// Callback used by ASList::x to start the animation on the eighth slot.
 bool startASCallback8(void* entry, const void* arg, s32 id, bool only_active);
 
@@ -65,6 +68,8 @@ public:
     /// Returns the name of the sequence at the given indices.
     const sead::SafeString& x_1(s32 a, s32 b) const;
 
+    /// Invokes @a func on the sequence at the given indices with @a value as its argument.
+    void x_3(s32 a, s32 b, void (Sequence::*func)(f32), f32 value);
     /// Returns the name of the animation stored on the sequence at the given indices, or nullptr
     /// if the sequence does not exist.
     const sead::SafeString* getCurrentASName(s32 a, s32 b) const {

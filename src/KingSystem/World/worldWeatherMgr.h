@@ -38,7 +38,10 @@ public:
     void calcNewWeathers();
     void calc_x();
     void calc_x_0();
-    void setWeatherEffect(s32 effect);
+
+    /// Applies the weather effect of the given type.
+    /// The body (0x71010ec8b8) has not been decompiled yet; only its signature is known.
+    void setWeatherEffect(s32 type);
 
     WeatherType getWeather() const;
     WeatherType getWeather2() const { return mWeather2; }

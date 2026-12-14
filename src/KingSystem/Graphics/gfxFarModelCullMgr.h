@@ -63,7 +63,7 @@ private:
     sead::Buffer<u8> _28;        // 0x28
     sead::Buffer<u8> _38;        // 0x38
     res::Handle mAreaHandle;     // 0x48
-    u64 _98;                     // 0x98 (never written after the constructor)
+    u64 mReserved;               // 0x98 (zero-initialised, not read by any decompiled function)
     sead::Buffer<u8> mAreaData;  // 0xa0
     s32 mLoadedAreaGrid;         // 0xb0
     s32 mLoadedAreaKey;          // 0xb4

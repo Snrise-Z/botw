@@ -191,6 +191,7 @@ public:
     bool isInSandstorm() const;
     bool isInYigaClanHideoutArea() const;
     float getConcentrationDarkness() const;
+
     bool isPaletteSetTransitionDone() const {
         if (mPaletteSetTransition >= 1.0f)
             return true;
