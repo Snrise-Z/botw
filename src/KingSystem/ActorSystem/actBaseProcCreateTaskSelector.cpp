@@ -20,7 +20,8 @@ Task* BaseProcCreateTaskSelector::selectTask(const TaskSelectionContext& context
         if (task->getLaneId() == u8(BaseProcCreateTask::LaneId::Lane2))
             return &it;
 
-        if (task->mMapObject && task->mMapObject->getFlags0().isOff(map::Object::Flag0::_4))
+        if (task->mMapObject &&
+            task->mMapObject->getFlags0().isOff(map::Object::Flag0::ActorSpawnRequested))
             return &it;
 
         if (task->mDistanceToLoadSphere >= 0.0 && min > task->mDistanceToLoadSphere)

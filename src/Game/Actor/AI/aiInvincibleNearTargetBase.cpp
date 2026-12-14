@@ -25,7 +25,8 @@ f32 InvincibleNearTargetBase::getDistanceToTarget() {
 void InvincibleNearTargetBase::enter_(ksys::act::ai::InlineParamPack* params) {
     const f32 distance = getDistanceToTarget();
 
-    if (!getActor()->getRootAi()->_16e.isOnBit(int(ksys::act::ai::RootAiFlag2::_1))) {
+    if (!getActor()->getRootAi()->mPrevRootAiFlags.isOnBit(
+            int(ksys::act::ai::RootAiFlag2::Guarding))) {
         if (shouldStartGuard(distance)) {
             changeToGuardStart();
             return;
