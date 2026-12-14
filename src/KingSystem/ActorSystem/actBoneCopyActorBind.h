@@ -25,8 +25,8 @@ private:
     /// Number of entries that have a resolved bone key and are used for copying.
     /* 0x38 */ s32 mNumEntries = 0;
     /* 0x3c */ u32 mIsAllocated = 0;
-    /// When set, the destination actor's scale and transform are left untouched instead of
-    /// being copied from the parent actor.
+    /// When set, the destination actor's scale (mScale) is kept instead of being copied from
+    /// the parent actor; its matrix is copied either way.
     /* 0x40 */ bool mKeepScale = false;
 };
 KSYS_CHECK_SIZE_NX150(BoneCopyActorBind, 0x48);
