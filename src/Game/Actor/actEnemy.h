@@ -5,6 +5,7 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParts.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::act {
 
@@ -22,7 +23,14 @@ public:
 private:
     /* 0x840 */ u8 _840[0x408];
     /* 0xc48 */ TargetInfo mTargetInfo;
-    /* 0xce8 */ u8 _ce8[0x1128 - 0xce8];
+    /* 0xce8 */ u8 _ce8[0xe68 - 0xce8];
+
+public:
+    /// Time during which the enemy is not allowed to start an attack.
+    /* 0xe68 */ ksys::Timer mGlobalNoAtkTimer;
+
+private:
+    /* 0xe74 */ u8 _e74[0x1128 - 0xe74];
     /* 0x1128 */ ksys::act::ActorParts mPartsActorList;
     /* 0x1140 */ u8 _1140[0x168c - 0x1140];
 
