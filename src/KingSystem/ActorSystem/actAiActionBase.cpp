@@ -152,7 +152,7 @@ bool ActionBase::takeOver(ActionBase* src, const sead::SafeString& context) {
 
 void ActionBase::copyParams(InlineParamPack* dest, bool x) const {
     auto* action = this;
-    while (action->mFlags.isOff(Flag::_80)) {
+    while (action->mFlags.isOff(Flag::IsFork)) {
         action->mParams.copy(dest, x);
         if (action->mFlags.isOff(Flag::DynamicParamChild))
             return;
@@ -183,7 +183,7 @@ bool ActionBase::reenter_(ActionBase* other, bool x) {
     if (x)
         return true;
     enter_(nullptr);
-    mFlags.set(Flag::_40);
+    mFlags.set(Flag::Reentered);
     return true;
 }
 
