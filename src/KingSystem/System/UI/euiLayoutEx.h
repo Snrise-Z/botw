@@ -30,26 +30,9 @@ class Screen;
 /// Extended layout, with animation and message helpers.
 class LayoutEx : public nn::ui2d::Layout {
 public:
-    NN_RUNTIME_TYPEINFO(nn::ui2d::Layout)
-
     enum class OpenAnim : s32;
 
-    LayoutEx(Screen* screen);
-
     virtual ~LayoutEx();
-
-    // Pane/parts building overrides.
-    bool BuildImpl(nn::ui2d::BuildResultInformation* info, nn::gfx::Device* device, const void* res,
-                   nn::ui2d::ResourceAccessor* accessor, const nn::ui2d::BuildArgSet& args,
-                   const nn::ui2d::Layout::PartsBuildDataSet* data_set) override;
-    nn::ui2d::Pane* BuildPaneObj(nn::ui2d::BuildResultInformation* info, nn::gfx::Device* device,
-                                 u32 type, const void* res, const void* res2,
-                                 const nn::ui2d::BuildArgSet& args) override;
-    LayoutEx* BuildPartsLayout(nn::ui2d::BuildResultInformation* info, nn::gfx::Device* device,
-                               const char* name,
-                               const nn::ui2d::Layout::PartsBuildDataSet& data_set,
-                               const nn::ui2d::BuildArgSet& args) override;
-    void CalculateImpl(nn::ui2d::DrawInfo& draw_info, bool arg) override;
 
     Animator* createAnimatorAuto(const char* name, bool make_active);
     Animator* tryCreateAnimatorAuto(const char* name, bool make_active);
@@ -80,15 +63,6 @@ public:
 
 protected:
     virtual void animatorDisableCallback(Animator* animator);  // 0x14
-    virtual LayoutEx* doCreatePartsLayout_(const char* name,
-                                           const nn::ui2d::Layout::PartsBuildDataSet& data_set,
-                                           const nn::ui2d::BuildArgSet& args);       // 0x15
-    virtual bool attachPartsLayoutArchive_(const sead::SafeStringBase<char>& name);  // 0x16
-    virtual void doInitializeDefalutAnimator_();                                     // 0x17
-    virtual nn::ui2d::Pane* buildPaneObjImpl_(nn::ui2d::BuildResultInformation* info, u32 type,
-                                              const void* res, const void* res2,
-                                              const nn::ui2d::BuildArgSet& args);           // 0x18
-    virtual void afterBuildPane_(nn::ui2d::Pane* pane, const nn::ui2d::BuildArgSet& args);  // 0x19
 };
 
 /// Sets the texture of the given texture info from a material's texture map.
