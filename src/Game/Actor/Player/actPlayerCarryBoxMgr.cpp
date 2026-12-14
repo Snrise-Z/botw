@@ -46,7 +46,7 @@ SEAD_SINGLETON_DISPOSER_IMPL(PlayerCarryBoxMgr)
 // sead::Matrix34f::ident global with memcpy instead of the original's register stores, and the
 // item put offset stores are scheduled in a different order; every stored value is identical.
 PlayerCarryBoxMgr::PlayerCarryBoxMgr() : mTransceiver(*this) {
-    for (auto& mtx : mDemoItemMtx)
+    for (auto& mtx : mItemMtxs)
         mtx = sead::Matrix34f::ident;
 
     mItemPutOffsets[0][0].set(0.0f, 0.056f, 0.29f);
@@ -79,7 +79,7 @@ PlayerCarryBoxMgr::PlayerCarryBoxMgr() : mTransceiver(*this) {
 
     auto* random = sead::GlobalRandom::instance();
 #pragma clang loop unroll(disable)
-    for (auto& dir : mScatterDirs) {
+    for (auto& dir : mItemPutRotate) {
         dir.set(random->getF32() * 2.0f - 1.0f, random->getF32() * 2.0f - 1.0f,
                 random->getF32() * 2.0f - 1.0f);
     }

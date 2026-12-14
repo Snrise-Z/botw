@@ -1,5 +1,6 @@
 #pragma once
 
+#include <container/seadSafeArray.h>
 #include <container/seadTList.h>
 #include <heap/seadDisposer.h>
 #include <math/seadMatrix.h>
@@ -60,7 +61,9 @@ public:
     void updatePutMarkerEffects();
 
     // Implemented in other batches.
-    void handleCarryBoxEventMaybe(s32 event, ksys::act::BaseProc* actor);
+    void handleCarryBoxEventMaybe(s32 event, CarriedItemSlots* slots);
+    void getItemPutOffset(sead::Vector3f* out, s32 num_items, s32 index);
+    sead::Vector3f& getItemPutRotate(s32 index) { return mItemPutRotate[index]; }
     void getItemUiOffset(sead::Vector3f* out, s32 a, s32 b) const;
     bool isDemoActive() const;
 
@@ -71,12 +74,12 @@ private:
 public:
     /* 0x038 */ mutable sead::CriticalSection mCriticalSection;
     /* 0x078 */ ksys::ActorMessageTransceiver mTransceiver;
-    /* 0x0d0 */ f32 mMotorcyclePutProgress = 0;
+    /* 0x0d0 */ f32 mDemoAngle = 0;
     /* 0x0d4 */ u32 mDemoItemFlags = 0;
     /* 0x0d8 */ sead::Matrix34f mDemoBaseMtx = sead::Matrix34f::ident;
     /* 0x108 */ sead::Matrix34f mDemoLocAnimRootMtx = sead::Matrix34f::ident;
     /* 0x138 */ sead::Matrix34f mDemoFairyAnimRootMtx = sead::Matrix34f::ident;
-    /* 0x168 */ sead::Matrix34f mDemoItemMtx[5];
+    /* 0x168 */ sead::SafeArray<sead::Matrix34f, 5> mItemMtxs;
     /* 0x258 */ u8 _258[0x260 - 0x258];
     /* 0x260 */ sead::Vector2f mPutMarkerScale{0.1f, 1.0f};
     /* 0x268 */ sead::Vector2f mPutMarkerAlpha{0.1f, 0.32f};
@@ -94,7 +97,7 @@ public:
     /* 0xa78 */ sead::TypedBitFlag<Flag, sead::Atomic<u32>> mFlags{};
     /* 0xa80 */ sead::TList<CarriedItemSlots*> mInactiveSlots;
     /* 0xa98 */ sead::Vector3f mItemPutOffsets[5][5];
-    /* 0xbc4 */ sead::Vector3f mScatterDirs[5];
+    /* 0xbc4 */ sead::SafeArray<sead::Vector3f, 5> mItemPutRotate;
 };
 KSYS_CHECK_SIZE_NX150(PlayerCarryBoxMgr, 0xc00);
 

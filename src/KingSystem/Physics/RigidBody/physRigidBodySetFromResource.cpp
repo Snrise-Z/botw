@@ -38,8 +38,8 @@ bool RigidBodySetFromResource::init(const RigidBodySetParamAccessor& accessor, s
         accessor.makeInstanceParam(i, &param);
 
         const auto layer_type = getContactLayerType(param.contact_layer);
-        auto* body = new (heap) RigidBodyFromResource(hk_bodies[i], accessor.getVolume(i),
-                                                      layer_type, heap, RigidBody::Type::_2);
+        auto* body = new (heap) RigidBodyFromResource(
+            hk_bodies[i], accessor.getVolume(i), layer_type, heap, RigidBody::Type::FromResource);
         mRigidBodies.pushBack(body);
         body->setUpdateRequestedFlag();
 
