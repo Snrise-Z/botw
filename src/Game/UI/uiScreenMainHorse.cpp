@@ -150,9 +150,9 @@ void ScreenMainHorse::onUpdate() {
                                        (static_cast<f32>(mExUseAnimator->GetFrameSize()) / 3.0f));
 }
 
-// NON_MATCHING: the loop that resets the extra-charge spurs is unrolled instead of kept as a
-// counted loop, the upgrade flag is read from a single byte rather than the whole word, and the
-// register allocation differs; the operations and values are identical.
+// NON_MATCHING: the upgrade flag is read from a single byte rather than the whole word, the
+// charge-count bounds are tested with equivalent but differently encoded integer branches, and the
+// final stop frame is rematerialised; the operations and values are identical.
 void ScreenMainHorse::onOpenStart() {
     auto* actor = uking::act::PlayerInfo::instance()->getRiddenHorse();
     if (!actor)
@@ -179,7 +179,7 @@ void ScreenMainHorse::onOpenStart() {
     if (horse->mUpgradeFlags.isOnBit(9)) {
         for (s32 i = mSpurMax - 1; i >= mSpurMax - 2; --i) {
             mSpeedUpTypeAnimators[i]->Stop(2.0f);
-            mSpeedUpLoopDLCAnimators[i]->nn::ui2d::AnimTransform::SetEnabled(true);
+            mSpeedUpLoopDLCAnimators[i]->SetEnabled(true);
             mSpeedUpLoopDLCAnimators[i]->PlayRandom(eui::Animator::PlayType::Loop, 1.0f);
         }
     }
@@ -191,7 +191,7 @@ void ScreenMainHorse::onOpenStart() {
 
     for (s32 i = 0; i < NumSpeedUp; ++i) {
         mSpeedUpGoAnimators[i]->StopAtMax();
-        mSpeedUpTypeAnimators[i]->Stop(0.0f);
+        mSpeedUpFlashAnimators[i]->Stop(0.0f);
         mSpeedUpReAnimators[i]->StopAtMax();
     }
 
