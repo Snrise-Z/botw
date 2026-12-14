@@ -1,5 +1,6 @@
 #include "gsys/gsysLightRig.h"
 
+#include "gsys/gsysMaskedSpotLight.h"
 #include "gsys/gsysModel.h"
 #include "gsys/gsysModelUnit.h"
 #include "gsys/gsysSpotLight.h"
@@ -65,5 +66,6 @@ void LightRig<T>::release_(Model* model, int index) {
 }
 
 template class LightRig<SpotLight>;
+template class LightRig<MaskedSpotLight>;
 
 }  // namespace gsys

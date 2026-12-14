@@ -40,11 +40,16 @@ target_sources(uking PRIVATE
   actDropTable.h
   actDropTableEntry.h
   actDynamicActor.h
+  actEnemyAttackInterval.h
   actEquipDisplayChild.h
   actEventBindUnit.cpp
   actEventBindUnit.h
   actFootRotationRideInfo.h
   actGanonBeastGrudgeMarkMgr.h
+  actGiantArmor.cpp
+  actGiantArmor.h
+  actGiantArmorChemicalState.h
+  actGiantArmorDamageRateProvider.h
   actGuardian.h
   actGuardianAimBeamState.cpp
   actGuardianAimBeamState.h
@@ -95,7 +100,6 @@ target_sources(uking PRIVATE
   actDragon.cpp
   actDragon.h
   actEnemy.h
-  actEnemyAttackInterval.h
   actLastBoss.h
   actLastBossMgr.cpp
   actLastBossMgr.h

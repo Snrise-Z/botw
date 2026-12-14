@@ -17,6 +17,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x48
     const float* mRange_s{};
     // static_param at offset 0x50
