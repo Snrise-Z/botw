@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/System/actMessageSenderCatchWeapon.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -14,6 +15,11 @@ public:
     void loadParams_() override;
 
 protected:
+    bool oneShot_() override;
+
+    // 0x20
+    uking::act::MessageSenderCatchWeapon mMsgSender;
 };
+KSYS_CHECK_SIZE_NX150(EventSendCatchWeaponMsgToPlayer, 0x50);
 
 }  // namespace uking::action

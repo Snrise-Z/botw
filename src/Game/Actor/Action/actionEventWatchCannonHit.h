@@ -22,6 +22,8 @@ protected:
     float* mWatchFrame_d{};
     // dynamic_param at offset 0x28
     sead::SafeString mXLinkKey_d{};
+    // 0x38
+    f32 mWatchFrameCount = 0.0f;
 };
 
 }  // namespace uking::action
