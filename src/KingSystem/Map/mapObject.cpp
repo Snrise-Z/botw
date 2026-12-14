@@ -50,7 +50,7 @@ void Object::free() {
         mFlags0.set(Flag0::_8);
 
     if (mLinkData)
-        mLinkData->_57 = 0;
+        mLinkData->mSpawnRequested = false;
 }
 
 // NON_MATCHING

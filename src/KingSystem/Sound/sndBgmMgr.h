@@ -104,11 +104,18 @@ public:
 
 private:
     sead::ExpHeap* mWorkHeap = nullptr;  // 0x80
-    u16 mFlags = 0;                      // 0x88
-    u8 _8a[6];                           // 0x8a
-    sead::ListImpl mActiveList;          // 0x90
-    sead::FreeList mFreeList;            // 0xa8
-    u32 mMaxNum = 0;                     // 0xb8
+    /// BGM playback state. Bit 0 is set once the BGM has started fading in; bits 1 and 2 are
+    /// pending start/stop requests that the per-frame update processes before it touches the
+    /// BGM group, the fader or the priority list.
+    u8 mFlags = 0;  // 0x88
+    /// While set, calc() does not update the BGM group, the fader or the priority list.
+    /// Bit 0x08 is set while the sound is paused for pause type 4 and bit 0x10 for pause
+    /// type 5 (see setSoundPausedByType).
+    u8 mPauseFlags = 0;          // 0x89
+    u8 _8a[6];                   // 0x8a
+    sead::ListImpl mActiveList;  // 0x90
+    sead::FreeList mFreeList;    // 0xa8
+    u32 mMaxNum = 0;             // 0xb8
     // Free-list storage for 16 entries ({ BgmSLinkUser* mKey; sead::ListNode mListNode; }).
     u8 mNodePool[16 * 0x18];    // 0xbc
     BgmSLinkMgr* mBgmSLinkMgr;  // 0x240
