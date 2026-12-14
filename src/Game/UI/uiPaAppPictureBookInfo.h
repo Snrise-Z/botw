@@ -49,7 +49,7 @@ KSYS_VISIBILITY_HIDDEN extern sead::SafeString sWeaponBowType;
 KSYS_VISIBILITY_HIDDEN extern sead::SafeString sBulletType;
 
 KSYS_VISIBILITY_HIDDEN extern nn::ui2d::TextureInfo sDefaultTextureInfo;
-extern sead::PtrArray<PictureLoader> sPictureLoaders;
+KSYS_VISIBILITY_HIDDEN extern sead::PtrArray<PictureLoader> sPictureLoaders;
 
 /// The number of entries in the picture book; entries are indexed by the actor name array.
 KSYS_VISIBILITY_HIDDEN extern s32 sNumEntries;
@@ -74,7 +74,7 @@ public:
     void releaseContent() override;
 
     void onEnterView() override;
-    void onLeaveViewMaybe() override;
+    void onLeaveView() override;
     void onButtonOnStart() override;
 
     /// Selects the sub-text and sub-title messages for the given entry display mode.

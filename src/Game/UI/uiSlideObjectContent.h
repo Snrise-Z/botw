@@ -35,7 +35,7 @@ public:
     virtual void onCloseStart() {}
     virtual void onCloseEnd() {}
     virtual void onEnterView() {}
-    virtual void onLeaveViewMaybe() {}
+    virtual void onLeaveView() {}
     virtual void onButtonOnStart() {}
     virtual void onButtonOnEndMaybe() {}
     virtual void onButtonOffStartMaybe() {}

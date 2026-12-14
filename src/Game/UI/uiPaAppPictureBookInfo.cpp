@@ -61,6 +61,9 @@ sead::PtrArray<PictureLoader> sPictureLoaders(75, sPictureLoaderBuffer);
 
 PaAppPictureBookInfo::~PaAppPictureBookInfo() = default;
 
+// NON_MATCHING: sPictureLoaders is hidden (the original symbol is not exported), so the compiler
+// computes its address directly, whereas the original loads it through the GOT; the rest of init is
+// identical.
 void PaAppPictureBookInfo::init(sead::Heap* heap) {
     mPictureLoader.initPane(heap, mLayout, sead::SafeString("P_Capture_00"));
     mPictureLoader.initAnimator(mLayout, sead::SafeString("PicLoad"));
@@ -298,7 +301,7 @@ void PaAppPictureBookInfo::setWeaponPowerInfo(const char* actor_name) {
         setPictureBookEntrySubText(5);
         mParam0Layout->GetPane()->Hide();
 
-        sead::FormatFixedSafeString<64> message_set("ActorType/%s", category);
+        sead::FormatFixedSafeString<64> message_set("ActorType/%s", sBulletType.cstr());
         sead::FormatFixedSafeString<128> id("%s_Spec", actor_name);
 
         eui::MessageString message;

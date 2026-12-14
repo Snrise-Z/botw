@@ -58688,7 +58688,7 @@ Address,Quality,Size,Name
 0x00000071009f4654,U,000420,uking::ui::PaAppPictureBookPhotoBtn::onButtonDownStart
 0x00000071009f47f8,O,000052,_ZN5uking2ui20PaAppPictureBookInfoD1Ev
 0x00000071009f482c,O,000060,_ZN5uking2ui20PaAppPictureBookInfoD0Ev
-0x00000071009f4868,O,000640,_ZN5uking2ui20PaAppPictureBookInfo4initEPN4sead4HeapE
+0x00000071009f4868,m,000640,_ZN5uking2ui20PaAppPictureBookInfo4initEPN4sead4HeapE
 0x00000071009f4ae8,U,000208,uking::ui::findControlByLayoutTyped
 0x00000071009f4bb8,O,000080,_ZN5uking2ui20PaAppPictureBookInfo8finalizeEv
 0x00000071009f4c08,m,000432,_ZN5uking2ui20PaAppPictureBookInfo6updateEv

@@ -101,6 +101,7 @@ bool createEquipmentFromItem(const ui::PouchItem* item, const sead::SafeString& 
 
 /// Fills in the localized name of the given item.
 /// @return whether a localized name was found.
+/// The body (0x7100aa2bdc) has not been decompiled yet; only its signature is known.
 bool getItemNameMessage(const sead::SafeString& name, eui::MessageString& out);
 
 /// Looks up the message with id @a id in @a message_set and stores it in @a out.
