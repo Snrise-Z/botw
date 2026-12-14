@@ -503,6 +503,8 @@ public:
     /// Emits the "dead up" signal, drops the actor's life to zero and requests revival.
     void emitDeadUpLifeZeroAndSetRevival();
 
+    /// Returns whether the actor is waiting for its "used" revival.
+    bool isWaitRevivalForUsed() const;
     /// Returns whether the actor is waiting for its drops to revive.
     bool isWaitRevivalForDrop() const;
     /// Sets the flag that marks the actor as waiting for its drops to revive.

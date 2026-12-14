@@ -229,7 +229,7 @@ void BeamBase::emitTailEffects() {
         }
     }
 
-    nullsub_30();
+    resetLength();
 }
 
 void BeamBase::fadeLinks() {
@@ -364,7 +364,7 @@ void BeamBase::updateTailEffect(const sead::Vector3f& start, const sead::Vector3
     }
 }
 
-void BeamBase::nullsub_30() {}
+void BeamBase::resetLength() {}
 
 void BeamBase::getStartPos(sead::Vector3f* out) {
     *out = mMtx.getTranslation();
