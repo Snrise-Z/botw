@@ -2,8 +2,8 @@
 
 #include <basis/seadTypes.h>
 #include <framework/seadMethodTree.h>
+#include <framework/seadSingleScreenMethodTreeMgr.h>
 #include <hostio/seadHostIONode.h>
-#include "Game/Framework/seadSingleScreenMethodTreeMgr.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking {
