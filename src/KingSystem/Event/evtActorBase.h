@@ -17,11 +17,27 @@ struct ResActor;
 struct ResQuery;
 }  // namespace evfl
 
+namespace ksys::act {
+class Actor;
+class BaseProcHandle;
+class InstParamPack;
+}  // namespace ksys::act
+
 namespace ksys::map {
 class Object;
 }
 
 namespace ksys::evt {
+
+/// Describes the actor that an event actor requests from the actor creator, and receives the
+/// handle and the actor that were produced.
+struct ActorCreateArg {
+    /// The kind of actor that requestCreateActor resolved the request to.
+    s32 create_type;                        // 0x00
+    act::BaseProcHandle* handle = nullptr;  // 0x08
+    act::Actor* actor = nullptr;            // 0x10
+};
+KSYS_CHECK_SIZE_NX150(ActorCreateArg, 0x18);
 
 class ActionBase;
 class ActorBinding;
@@ -51,15 +67,23 @@ public:
     const char* getASKeyName() const { return mASKeyName; }
     void setASKeyName(const char* askey_name) { mASKeyName = askey_name; }
 
+    const evfl::ResActor* getResActor() const { return mResActor; }
+
     /// Returns the event action that was created from `action`, if there is one.
     ActionBase* getActionByName(const evfl::ResAction* action);
 
-    virtual bool m4();
+    virtual bool updateSetup();
     virtual void m5(bool, bool);
     virtual bool m6();
-    virtual void m7(bool, bool);
-    virtual void m8();
+    virtual void restoreActorAfterEvent(bool reset_physics, bool on_load);
+    virtual void prepareActorForEvent();
     virtual void play();
+    /// Requests an actor with the given name, either reusing an owned horse/equipment or asking
+    /// the actor creator to spawn it.
+    virtual void requestCreateActor(const sead::SafeString& name, sead::Heap* heap,
+                                    ActorCreateArg* arg, act::InstParamPack* params);
+    virtual void m11();
+    virtual void wakeUpActor();
 
 private:
     act::BaseProcLink mProcLink;                // 0x08
