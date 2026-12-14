@@ -694,6 +694,7 @@ target_sources(uking PRIVATE
   actionElectricDie.h
   actionElectricParalysis.cpp
   actionElectricParalysis.h
+  actionELinkDelayEmitTarget.h
   actionEmitAttackBase.cpp
   actionEmitAttackBase.h
   actionEmitElectricWaterBall.cpp
@@ -806,6 +807,7 @@ target_sources(uking PRIVATE
   actionEventDisappearRaceResult.h
   actionEventDoorOpenAndClose.cpp
   actionEventDoorOpenAndClose.h
+  actionEventELinkDelayEmitTail.h
   actionEventEnableModelDraw.cpp
   actionEventEnableModelDraw.h
   actionEventEquipLastSetItem.cpp
