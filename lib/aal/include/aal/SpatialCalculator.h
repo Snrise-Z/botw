@@ -21,8 +21,13 @@ public:
     public:
         void initialize();
 
+        /// Whether the owning sound source is unified with another one.
+        bool isUnified() const { return (mFlags & 0x2) != 0; }
+
     private:
-        u8 _00[0x38];
+        u8 _00[0x28];
+        u8 mFlags;  // 0x28
+        u8 _29[0xf];
     };
     static_assert(sizeof(Setting) == 0x38, "aal::SpatialCalculator::Setting size mismatch");
 

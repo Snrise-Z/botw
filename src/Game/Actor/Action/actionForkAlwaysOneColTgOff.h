@@ -21,5 +21,6 @@ protected:
     // static_param at offset 0x20
     sead::SafeString mRigidBodyName_s{};
 };
+KSYS_CHECK_SIZE_NX150(ForkAlwaysOneColTgOff, 0x30);
 
 }  // namespace uking::action
