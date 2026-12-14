@@ -398,6 +398,7 @@ target_sources(uking PRIVATE
   actionCatch.h
   actionChallengeChainRing.cpp
   actionChallengeChainRing.h
+  actionChildActorLink.h
   actionChanegToLog.cpp
   actionChanegToLog.h
   actionChangeChoiceNumMsgFor3DShop.cpp
@@ -2031,8 +2032,10 @@ target_sources(uking PRIVATE
   actionMessageSenderSeqNext.h
   actionMessageSenderSetActorFlag13Maybe.cpp
   actionMessageSenderSetActorFlag13Maybe.h
+  actionMessageSenderSetParentActor.h
   actionMessageSenderTargetNotice.h
   actionMessageSenderTeachPlayerInArea.h
+  actionMessageSenderUnsetParentActor.h
   actionMessageSenderWolfLinkWarp.h
   actionMimic.cpp
   actionMimic.h

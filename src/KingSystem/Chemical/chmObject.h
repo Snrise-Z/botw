@@ -29,6 +29,10 @@ public:
     /// Sets the scale of the chemical object.
     void setScale(f32 scale) { mScale = scale; }
 
+    /// The scale applied to the chemical object's buoyancy. 1.0 means normal buoyancy.
+    f32 getBuoyancy() const { return mBuoyancy; }
+    void setBuoyancy(f32 buoyancy) { mBuoyancy = buoyancy; }
+
 private:
     void clear();
 
@@ -65,7 +69,7 @@ private:
     sead::Vector3f _12c = sead::Vector3f::zero;  // 0x12c
     void* _138 = nullptr;                        // 0x138
     sead::Vector3f _140 = sead::Vector3f::zero;  // 0x140
-    f32 _14c = 1.0f;                             // 0x14c
+    f32 mBuoyancy = 1.0f;                        // 0x14c
     f32 _150 = 1.0f;                             // 0x150
     u32 _154 = 0;                                // 0x154
     sead::Vector3f _158 = sead::Vector3f::zero;  // 0x158

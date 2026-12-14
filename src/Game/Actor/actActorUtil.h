@@ -266,6 +266,10 @@ const sead::SafeString& getStr_Atk();
 /// The body (0x71007a24d0) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_Tgt();
 
+/// Returns the "GeneralSensor" physics body group name.
+/// The body (0x71007a2548) has not been decompiled yet; only its signature is known.
+const sead::SafeString& getStr_GeneralSensor();
+
 /// Returns the comma-separated list of item tags that an actor can be given.
 /// The body (0x710073bb1c) has not been decompiled yet; only its signature is known.
 const char* getCanGetItemTags();
