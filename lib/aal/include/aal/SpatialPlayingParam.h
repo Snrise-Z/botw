@@ -32,6 +32,7 @@ public:
     f32 getSpread(s32 index) const;
 
 private:
+    friend class SoundSource;
     friend class SpatialPlayingParamPool;
 
     /// Playback values computed for one listener.

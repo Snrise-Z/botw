@@ -8,7 +8,7 @@ namespace aal {
 /// decompiled code are named; the rest (positioning matrices, distance, rates) is still
 /// unmodelled.
 struct SpatialCalcResult {
-    u8 _00;              // 0x00
+    bool mIsValid;       // 0x00
     f32 volume;          // 0x04
     f32 lowPassFilter;   // 0x08
     f32 pitch;           // 0x0c
