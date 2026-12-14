@@ -20,16 +20,16 @@ public:
     virtual ~SlideObject();
 
     virtual void update();
-    virtual void onSetupLayout(bool immediate) override;
-    virtual void onSetupLayout2(bool immediate) override;
-    virtual void onPostUpdate() override;
-    virtual void onRefreshContents() override;
-    virtual void onReleaseContents() override;
-    virtual void onCursorSettled() override;
-    virtual void onOpenStart() override;
-    virtual void onOpenEnd() override;
-    virtual void onCloseStart() override;
-    virtual void onCloseEnd() override;
+    virtual void onSetupLayout(bool immediate);
+    virtual void onSetupLayout2(bool immediate);
+    virtual void onPostUpdate();
+    virtual void onRefreshContents();
+    virtual void onReleaseContents();
+    virtual void onCursorSettled();
+    virtual void onOpenStart();
+    virtual void onOpenEnd();
+    virtual void onCloseStart();
+    virtual void onCloseEnd();
 
     bool isOpened() const;
 

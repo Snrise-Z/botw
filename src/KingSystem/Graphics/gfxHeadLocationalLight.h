@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+#include <gfx/seadColor.h>
 #include <math/seadVector.h>
 #include "KingSystem/Graphics/aglUniformBlock.h"
 #include "KingSystem/Graphics/gfxLocationalLight.h"
@@ -16,20 +17,27 @@ public:
     ~HeadLocationalLight() override;
 
 private:
-    u32 _5c = 0;                      // 0x5c
-    agl::UniformBlock mUniformBlock;  // 0x60
-    // Pairs of f32 parameters; the original stores each pair as one 64-bit word.
-    u64 _d8 = 0;                       // 0xd8
-    u64 _e0 = 0x3f80000000000000ull;   // 0xe0
-    u64 _e8 = 0;                       // 0xe8
-    u64 _f0 = 0x0000000040a00000ull;   // 0xf0
-    u64 _f8 = 0x3f80000000000000ull;   // 0xf8
-    u64 _100 = 0x3f80000041200000ull;  // 0x100
-    u64 _108 = 0x3ee666663dcccccdull;  // 0x108
-    u64 _110 = 0x3f8000003f000000ull;  // 0x110
-    u64 _118 = 0x3dcccccd00000000ull;  // 0x118
-    u64 _120 = 0x40a0000040a00000ull;  // 0x120
-    u64 _128 = 0x3f8000003f800000ull;  // 0x128
+    u32 mFlags = 0;                                          // 0x5c
+    agl::UniformBlock mUniformBlock;                         // 0x60
+    sead::Vector3f mPos = sead::Vector3f(0.0f, 0.0f, 0.0f);  // 0xd8
+    sead::Vector3f mDir = sead::Vector3f(1.0f, 0.0f, 0.0f);  // 0xe4
+
+    // Parameters supplied by the light rig.
+    sead::Color4f mColor = sead::Color4f(5.0f, 0.0f, 0.0f, 1.0f);  // 0xf0
+    f32 mLength = 10.0f;                                           // 0x100
+    f32 mIntensity = 1.0f;                                         // 0x104
+    f32 mRadius = 0.1f;                                            // 0x108
+    f32 mAngle = 0.45f;                                            // 0x10c
+    f32 mFalloffRadius = 0.5f;                                     // 0x110
+    f32 mPackedFalloffRadius = 1.0f;                               // 0x114
+
+    // Derived by the per-frame light calculation and uploaded to the light block.
+    f32 mDepth = 0.0f;               // 0x118
+    f32 mAlpha = 0.1f;               // 0x11c
+    f32 mRange = 5.0f;               // 0x120
+    f32 mPackedRange = 5.0f;         // 0x124
+    f32 mScaledIntensity = 1.0f;     // 0x128
+    f32 mEffectiveIntensity = 1.0f;  // 0x12c
 };
 KSYS_CHECK_SIZE_NX150(HeadLocationalLight, 0x130);
 

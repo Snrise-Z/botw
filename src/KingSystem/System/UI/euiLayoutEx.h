@@ -10,6 +10,7 @@
 
 namespace eui {
 
+class AnimatorSet;
 class Screen;
 
 /// Extended layout, with animation and message helpers.
@@ -19,6 +20,8 @@ public:
 
     Animator* createAnimatorAuto(const char* name, bool make_active);
     Animator* tryCreateAnimatorAuto(const char* name, bool make_active);
+    Animator* tryCreateAnimatorAutoWithWarning(const char* name, bool make_active);
+    AnimatorSet* createAnimatorSet(const char* const* names, u32 count, bool make_active);
     LayoutEx* findPartsLayout(const char* name);
     void startAnimOpenImpl_(bool child_also, OpenAnim anim, bool force);
 

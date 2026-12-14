@@ -72,6 +72,9 @@ public:
 
     void startDemo();
     void sleepActor();
+    void wakeActor();
+
+    ksys::phys::RigidBody* getBody() const { return mBody; }
 
 private:
     /* 0x28 */ sead::TypedBitFlag<Flag> mFlags;
