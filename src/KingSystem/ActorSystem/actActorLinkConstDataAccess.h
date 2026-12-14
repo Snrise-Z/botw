@@ -71,6 +71,10 @@ public:
     /// The body (0x7100d13bb8) has not been decompiled yet; only its signature is known.
     bool isMagneGrabbed() const;
 
+    /// Returns whether the accessed actor's water flag (0x68f) is set.
+    /// The body (0x7100d0ff48) has not been decompiled yet; only its signature is known.
+    bool isInWater() const;
+
     /// Returns whether the accessed actor's "stop from stop timer" flag is set.
     /// The body (0x7100d10fb8) has not been decompiled yet; only its signature is known.
     bool isStopFromStopTimer() const;
@@ -212,6 +216,10 @@ BaseProcLink* getBaseProcLinkForActorOrDummy(Actor* actor);
 /// `name`. If no such actor exists, `accessor` is reset.
 bool findLinkedActor(ActorLinkConstDataAccess* accessor, Actor* actor,
                      const sead::SafeString& name);
+
+/// Acquires the actor that `actor` is linked to through its sensor-bind placement link into
+/// `accessor`. If there is no such link the accessor is reset.
+bool acquireSensorBindActor(ActorLinkConstDataAccess* accessor, Actor* actor);
 
 namespace acc {
 /// Finds the map object referenced by the accessed actor's placement links, matching @a name
