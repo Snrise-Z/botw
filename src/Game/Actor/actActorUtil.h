@@ -32,6 +32,10 @@ class Guardian;
 /// The body (0x7100e81140) has not been decompiled yet; only its signature is known.
 ksys::act::Actor* getRideActor(ksys::act::Actor* actor);
 
+/// @return the actor referenced by @a actor's ride info, or nullptr if there is none.
+/// The body (0x710073d318) has not been decompiled yet; only its signature is known.
+ksys::act::Actor* getRideInfoActor(ksys::act::Actor* actor);
+
 /// Acquires the actor that is currently riding @a actor into @a accessor.
 /// @return whether the actor was acquired.
 /// The body (0x7100e81220) has not been decompiled yet; only its signature is known.
@@ -58,6 +62,9 @@ bool isRuneUseTriggered(const ksys::act::Actor* actor);
 /// is known.
 bool return1_0();
 
+/// Adds the actor's "Tgt" rigid bodies to the physics world.
+void addTgtRigidBodiesToWorld(ksys::act::Actor* actor);
+
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
@@ -77,6 +84,9 @@ Guardian* getGuardianFromAccessorMaybe(const ksys::act::ActorLinkConstDataAccess
 
 /// @return the state of the Guardian accessed by @a accessor.
 s32 getGuardianStateFromAccessor(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// @return whether the horse accessed by @a accessor should be shown on the map.
+bool isHorseMapIconEnabled(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 /// @return the position of the actor's ground contact with the given index, or nullptr.
 sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
@@ -113,6 +123,14 @@ bool checkNavMeshLineOfSightFromPosToTargetSimple(ksys::act::Actor* actor,
                                                   const sead::Vector3f& from,
                                                   const sead::Vector3f& to,
                                                   sead::Vector3f* out_pos);
+
+/// Checks whether @a actor can reach @a to from @a from on its nav mesh within its agent radius.
+/// @a out_pos is written when it is not null.
+/// The body (0x710072f7d0) has not been decompiled yet; only its signature is known.
+bool navMeshCanReachTargetWithinAgentRadiusMaybe(ksys::act::Actor* actor,
+                                                 const sead::Vector3f& from,
+                                                 const sead::Vector3f& to, sead::Vector3f* out_pos,
+                                                 s32 flag);
 
 /// Checks whether there is a clear line of sight from @a actor to its target position.
 /// The hit position is written to @a hit_pos when it is not null.
@@ -232,6 +250,10 @@ void dampRigidBodyAngularVelocity(ksys::phys::RigidBody* body, f32 ratio);
 /// Returns the "Atk" physics body group name.
 /// The body (0x71007a24bc) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_Atk();
+
+/// Returns the "Tgt" physics body group name.
+/// The body (0x71007a24d0) has not been decompiled yet; only its signature is known.
+const sead::SafeString& getStr_Tgt();
 
 /// Returns the comma-separated list of item tags that an actor can be given.
 /// The body (0x710073bb1c) has not been decompiled yet; only its signature is known.

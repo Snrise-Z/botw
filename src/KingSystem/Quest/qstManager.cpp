@@ -54,7 +54,7 @@ void Manager::auto0(act::Actor* actor) {
 
     for (int i = 0; i < mQuests.size(); ++i) {
         Quest* quest = mQuests[i];
-        if (quest->_c != 2 && quest->flagStuff())
+        if (quest->mState != 2 && quest->flagStuff())
             quest->x_9(actor);
     }
 }
@@ -62,7 +62,7 @@ void Manager::auto0(act::Actor* actor) {
 bool Manager::auto4(act::Actor* actor) const {
     auto end = mQuests.end();
     for (auto it = mQuests.begin(); it != end; ++it) {
-        if (it->_c != 2 && it->flagStuff() && !it->x_8(actor))
+        if (it->mState != 2 && it->flagStuff() && !it->x_8(actor))
             return false;
     }
     return true;
@@ -138,20 +138,20 @@ bool Manager::setQuestStep(const sead::SafeString& quest_name, const sead::SafeS
                            bool copy_name, bool force_run_telop, bool setAocVersionFlag1) {
     u32 hash = sead::HashCRC32::calcStringHash(quest_name);
     for (auto it = mQuests.begin(), end = mQuests.end(); it != end; ++it) {
-        if ((it->_c != 1 && it->_c != 2) || it->mNameHash != hash)
+        if ((it->mState != 1 && it->mState != 2) || it->mNameHash != hash)
             continue;
 
-        it->setField31();
+        it->setStepChangePending();
 
-        it->_e8.copy(step_name);
+        it->mRequestedStepName.copy(step_name);
 
-        it->_e0 = false;
+        it->mAllowStepForward = false;
         it->mForceRunTelop = false;
 
         if (copy_name) {
-            it->_e0 = true;
+            it->mAllowStepForward = true;
             if (step_name.isEmpty())
-                it->_e8.copy(it->x_11());
+                it->mRequestedStepName.copy(it->x_11());
         }
         if (force_run_telop)
             it->mForceRunTelop = true;
