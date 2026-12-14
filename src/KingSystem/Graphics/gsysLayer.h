@@ -1,8 +1,10 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadRuntimeTypeInfo.h>
 
 #include "KingSystem/Graphics/aglLayer.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace gsys {
 
@@ -15,9 +17,10 @@ public:
     Layer();
     virtual ~Layer();
 
-private:
-    /// The rest of the class layout has not been decompiled yet.
-    u8 _8[0xe80];
+    SEAD_RTTI_OVERRIDE(Layer, agl::lyr::Layer)
+
+    // The rest of the class layout has not been decompiled yet.
 };
+KSYS_CHECK_SIZE_NX150(Layer, 0xe88);
 
 }  // namespace gsys
