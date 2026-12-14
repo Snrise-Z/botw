@@ -15,6 +15,8 @@ class TextWriter;
 
 namespace aal {
 
+class FinalFxCtrl;
+
 /// The multi-speaker output device used for the TV (surround) output.
 class OutputDeviceMultiSpeaker : public OutputDevice {
 public:
@@ -30,6 +32,10 @@ public:
     void calc() override;
     void drawInformation(sead::DrawContext* draw_context,
                          sead::TextWriter* text_writer) const override;
+
+private:
+    FinalFxCtrl* mFinalFxCtrl;                // 0x28
+    FinalOutputMeasure* mFinalOutputMeasure;  // 0x30
 };
 KSYS_CHECK_SIZE_NX150(OutputDeviceMultiSpeaker, 0x38);
 

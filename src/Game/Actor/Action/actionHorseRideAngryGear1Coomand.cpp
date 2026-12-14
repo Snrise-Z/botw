@@ -3,7 +3,7 @@
 namespace uking::action {
 
 HorseRideAngryGear1Coomand::HorseRideAngryGear1Coomand(const InitArg& arg)
-    : HorseRideCommand(arg) {}
+    : HorseRideCommand(arg), mMessageSender(*mActor) {}
 
 HorseRideAngryGear1Coomand::~HorseRideAngryGear1Coomand() = default;
 
@@ -25,6 +25,10 @@ void HorseRideAngryGear1Coomand::loadParams_() {
 
 void HorseRideAngryGear1Coomand::calc_() {
     HorseRideCommand::calc_();
+}
+
+bool HorseRideAngryGear1Coomand::sendCommand(ksys::act::Actor& actor) {
+    return mMessageSender.sendMessageToActor(actor, true);
 }
 
 }  // namespace uking::action

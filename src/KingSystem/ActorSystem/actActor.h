@@ -258,6 +258,8 @@ public:
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     /// Moves the actor to @a pos.
     void setPosition(const sead::Vector3f& pos);
+    /// Sets the actor's model matrix (without resetting it through the physics system).
+    void setMtx(const sead::Matrix34f& mtx);
     /// Sets the actor's velocity.
     void setVelocity(const sead::Vector3f& velocity);
     /// Resets the actor's position and rotation (either argument may be null).
@@ -292,6 +294,8 @@ public:
     void setDeleteDistance(f32 distance) { mDeleteDistanceSq = sead::Mathf::square(distance); }
 
     phys::CharacterController* getCharacterController();
+    /// Enables or disables drawing of this actor's model.
+    void setModelDrawEnabled(bool enabled);
 
     /// Sets the amount of the actor's model effect (used by warp effects).
     void x_3(f32 value);
@@ -494,6 +498,12 @@ public:
 
     void emitBasicSigOn();
     void emitBasicSigOff();
+    /// Broadcasts the "basic signal on" message to the actor's linked actors.
+    /// The body (0x7100ee2050) has not been decompiled yet; only its signature is known.
+    bool emitBasicSigOnMessage();
+    /// Broadcasts the "basic signal off" message to the actor's linked actors.
+    /// The body (0x7100ee20a4) has not been decompiled yet; only its signature is known.
+    bool emitBasicSigOffMessage();
     bool hasPlacementLinkForBasicSig() const;
     bool checkBasicSig() const;
     bool checkLinkBasicSig();
