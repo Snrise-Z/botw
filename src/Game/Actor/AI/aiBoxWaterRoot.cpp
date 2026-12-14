@@ -60,8 +60,9 @@ void BoxWaterRoot::loadParams_() {
 }
 
 // NON_MATCHING: our compiler fully unrolls and reassociates the eight-corner buoyancy loop
-// (the original keeps it rolled) and lays the stack frame out differently, so the register
-// allocation, scheduling and stack offsets differ. The operations and callees are identical.
+// (the original keeps it rolled and re-reads each body's extents on every iteration), and it
+// picks a different stack frame and register allocation. The same bodies, extents, transforms
+// and static callees are used.
 void BoxWaterRoot::updateWaterBodies() {
     auto* actor = getActor();
 
@@ -145,7 +146,7 @@ void BoxWaterRoot::updateWaterBodies() {
             mWaterfallBox->setTransform(mtx, ksys::phys::PropagateToLinkedMotions{true});
             mWaterfallBox->addToWorld();
 
-            buoyancy = sead::Mathf::max(buoyancy, calcMaxY(mtx, extents));
+            buoyancy = sead::Mathf::max(buoyancy, calcMaxY(mtx, mWaterfallBox->getExtents()));
 
             if (mWaterfallShape) {
                 mWaterfallShape->setActorMatrix(mtx);
@@ -182,7 +183,7 @@ void BoxWaterRoot::updateWaterBodies() {
             mWaterfallBoxSub->setTransform(mtx, ksys::phys::PropagateToLinkedMotions{true});
             mWaterfallBoxSub->addToWorld();
 
-            buoyancy = sead::Mathf::max(buoyancy, calcMaxY(mtx, extents));
+            buoyancy = sead::Mathf::max(buoyancy, calcMaxY(mtx, mWaterfallBoxSub->getExtents()));
         }
 
         box->setWaterFlowEffectiveRate(*mFlowSpeedFactor_m);

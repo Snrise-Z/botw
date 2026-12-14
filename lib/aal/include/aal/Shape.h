@@ -23,7 +23,7 @@ public:
     virtual void setShapeParam(const sead::Vector3f& vec1, const sead::Vector3f& vec2, bool flag) {}
     virtual void calcPosition(const sead::Vector3f& position, sead::Vector3f* out) const = 0;
     virtual void setRadius(f32 radius) {}
-    virtual f32 getRadius() const { return 0; }
+    virtual f32 getRadius() const { return 0.0f; }
     virtual void setVector(const sead::Vector3f& vector) {}
 
 protected:
