@@ -197,6 +197,24 @@ void openShopPurchaseEnemyMaterial();
 /// The body (0x7100a9826c) has not been decompiled yet; only its signature is known.
 void resumeShopScreen();
 
+/// Toggles the display of the heart gauge and its extra-heart/demo variants.
+/// The body (0x7100a94b40) has not been decompiled yet; only its signature is known.
+void setDispHeartGauge(bool display, bool display_ex, bool get_demo);
+
+/// Resets the heart gauge state.
+/// The body (0x7100a94af0) has not been decompiled yet; only its signature is known.
+void resetHeartGaugeState();
+
+/// Toggles the display of the stamina gauge and its extra-stamina variant.
+/// The bodies (0x71009452a4, 0x71009452b4) have not been decompiled yet; only their signatures are
+/// known.
+void setStaminaGaugeDisplayFlag(bool display);
+void setStaminaGaugeDisplayExFlag(bool display_ex);
+
+/// Sets the extra energy that will be displayed on the next gauge update.
+/// The body (0x7100947444) has not been decompiled yet; only its signature is known.
+void setPendingExtraEnergy(f32 energy);
+
 /// @return the level (0-3) of the given weapon/armor bonus, or -1 if the bonus is unknown.
 /// The body (0x7100aa6dd4) has not been decompiled yet; only its signature is known.
 s32 getBonusLevel(s32 bonus_id);

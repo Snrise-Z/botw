@@ -29,6 +29,8 @@ target_sources(uking PRIVATE
   uiMapMarkerGuardian.h
   uiMapMarkerHeroDungeon.cpp
   uiMapMarkerHeroDungeon.h
+  uiMapMarkerHorse.cpp
+  uiMapMarkerHorse.h
   uiMapMarkerLabo.cpp
   uiMapMarkerLabo.h
   uiMapMarkerPlayer.h
