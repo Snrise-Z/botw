@@ -17,8 +17,8 @@ void ShapeTemplate::initialize(const sead::SafeStringBase<char>& name, const Sha
     mVec1 = param.mVec1;
     mVec2 = param.mVec2;
     mVec3 = param.mVec3;
-    _8e = param._2e;
-    _8c = param._2c;
+    _8e = param.mFlag3;
+    _8c = param.mFlagBits;
     mFlags = param.mFlags;
 }
 

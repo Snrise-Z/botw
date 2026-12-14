@@ -71,6 +71,7 @@ target_sources(uking PRIVATE
   uiMapTileTextureSlot.h
   uiMaterialTextureMap.h
   uiMessageGetGearPart.h
+  uiMessageTipsGuideEntry.h
   uiMotorcycleGaugePart.cpp
   uiMotorcycleGaugePart.h
   uiNumberPart.h
@@ -108,6 +109,8 @@ target_sources(uking PRIVATE
   uiScreenFactory.h
   uiScreenMessageGet.cpp
   uiScreenMessageGet.h
+  uiScreenMessageTipsRunTime.cpp
+  uiScreenMessageTipsRunTime.h
   uiScreenPauseMenuRecipe.cpp
   uiScreenPauseMenuRecipe.h
   uiScreenPickUp.cpp

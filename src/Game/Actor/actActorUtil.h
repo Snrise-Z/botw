@@ -202,6 +202,11 @@ bool isNonStalBokoblinOrPart1Present(ksys::act::Actor* actor);
 /// @return whether a terrain height could be determined for @a pos.
 bool getTerrainHeight(f32* height, const sead::Vector3f& pos);
 
+/// Writes the height of the water surface at @a pos to @a out.
+/// @return whether a water height could be determined for @a pos.
+/// The body (0x710072c494) has not been decompiled yet; only its signature is known.
+bool getWaterHeight(f32* out, const sead::Vector3f& pos);
+
 /// Returns whether the current weather is rain, snow or a thunderstorm.
 /// @param include_snow whether snowing should count as bad weather too.
 bool callIsRainingOrSnowingOrThunderStorm(bool include_snow);

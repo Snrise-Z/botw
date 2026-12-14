@@ -22,6 +22,8 @@ public:
     bool hasBody() const;
     /// Detach the rigid body at the given index (0 or 1) and reset its state.
     void detachBody(int body_idx);
+    /// Disable the constraint and request the corresponding physics update.
+    void disable();
 
     RigidBody* getBody(int body_idx) const { return mBodies[body_idx]; }
 
