@@ -14,6 +14,11 @@ class GraphicsContext;
 class Viewport;
 }  // namespace sead
 
+namespace agl {
+class DrawContext;
+class RenderBuffer;
+}  // namespace agl
+
 namespace nn::ui2d {
 struct Size;
 }
@@ -25,11 +30,11 @@ class DrawInfoEx : public nn::ui2d::DrawInfo {
 public:
     /// The render targets and context to apply before drawing a capture.
     struct RenderBufferInfo {
-        sead::FrameBuffer* mFrameBuffer;          // 0x00
+        agl::RenderBuffer* mFrameBuffer;          // 0x00
         sead::GraphicsContext* mGraphicsContext;  // 0x08
         sead::Viewport* mViewport;                // 0x10
         sead::Viewport* mScissorViewport;         // 0x18
-        sead::DrawContext* mDrawContext;          // 0x20
+        agl::DrawContext* mDrawContext;           // 0x20
     };
 
     ~DrawInfoEx() override;

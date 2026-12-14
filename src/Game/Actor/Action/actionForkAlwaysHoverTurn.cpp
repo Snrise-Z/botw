@@ -1,4 +1,6 @@
 #include "Game/Actor/Action/actionForkAlwaysHoverTurn.h"
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::action {
 
@@ -12,10 +14,15 @@ bool ForkAlwaysHoverTurn::init_(sead::Heap* heap) {
 
 void ForkAlwaysHoverTurn::enter_(ksys::act::ai::InlineParamPack* params) {
     ForkAlwaysTurn::enter_(params);
+    mCCAccessor.changeMotionType(mCCAccessor.getCharacterController(getActor()),
+                                 ksys::act::MotionType::Hover);
 }
 
 void ForkAlwaysHoverTurn::leave_() {
     ForkAlwaysTurn::leave_();
+    auto* actor = getActor();
+    mCCAccessor.resetRigidBodyMotion(actor);
+    mCCAccessor.resetMotionType(mCCAccessor.getCharacterController(actor));
 }
 
 void ForkAlwaysHoverTurn::loadParams_() {
@@ -24,6 +31,10 @@ void ForkAlwaysHoverTurn::loadParams_() {
 
 void ForkAlwaysHoverTurn::calc_() {
     ForkAlwaysTurn::calc_();
+}
+
+void ForkAlwaysHoverTurn::applyPosReduceRatio(f32 ratio) {
+    uking::act::dampLinearVelocity(getActor(), ratio);
 }
 
 }  // namespace uking::action

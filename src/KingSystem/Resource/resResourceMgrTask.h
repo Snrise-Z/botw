@@ -65,11 +65,12 @@ public:
     const sead::SafeString& getPrefix() const { return mPrefix; }
     void setPrefix(const sead::SafeString& prefix) { mPrefix = prefix; }
 
-    bool getField28() const { return _28; }
-    void setField28(bool value) { _28 = value; }
+    /// Whether a prefix mismatch should fall back to the unprefixed resource name.
+    bool isFallbackToUnprefixed() const { return mFallbackToUnprefixed; }
+    void setFallbackToUnprefixed(bool value) { mFallbackToUnprefixed = value; }
 
-    void registerPrefix(const sead::SafeString& prefix, void* userdata, bool set28);
-    void registerPrefix(const char* prefix, void* userdata, bool set28);
+    void registerPrefix(const sead::SafeString& prefix, void* userdata, bool fallback);
+    void registerPrefix(const char* prefix, void* userdata, bool fallback);
     void deregister();
 
     static constexpr size_t getListNodeOffset() { return offsetof(FileDevicePrefix, mListNode); }
@@ -78,7 +79,7 @@ private:
     sead::ListNode mListNode;
     void* mUserData = nullptr;
     sead::SafeString mPrefix;
-    bool _28 = false;
+    bool mFallbackToUnprefixed = false;
 };
 KSYS_CHECK_SIZE_NX150(FileDevicePrefix, 0x30);
 
@@ -143,9 +144,13 @@ public:
     OffsetReadFileDevice* getOffsetReadFileDevice() const;
     sead::ArchiveFileDevice* getArchiveFileDev1();
 
-    void controlField9c0d88(bool off);
-    void setFlag2000Or5000(s32 type);
-    void resetFlag20000();
+    /// Adds or removes one in-progress synchronous load from mSyncLoadCount; the count gates
+    /// Flag::NoSyncLoadInProgress.
+    void updateSyncLoadCount(bool decrement);
+    /// Records a resource load failure caused by running out of memory on the given heap.
+    void setOutOfMemoryFlag(s32 heap_type);
+    /// Clears the Flag::StarterPacksLoaded state once the starter packs have been unloaded.
+    void resetStarterPacksLoaded();
 
     void copyLoadRequest(ILoadRequest* request, const sead::SafeString& path,
                          const ILoadRequest& source_request);
@@ -155,7 +160,7 @@ public:
     void setSomePropertiesOnArgForLoad(LoadRequest* out, const sead::SafeString& path,
                                        const ILoadRequest& request);
 
-    bool isFlag4Set() const;
+    bool isFinalizing() const;
 
     Handle::Status requestLoad(Handle* handle, const sead::SafeString& path,
                                const ILoadRequest& request);
@@ -305,14 +310,23 @@ private:
     enum class Flag {
         _1 = 1,
         _2 = 2,
-        _4 = 4,
-        _8 = 8,
-        _400 = 0x400,
-        _800 = 0x800,
-        _1000 = 0x1000,
-        _2000 = 0x2000,
-        _4000 = 0x4000,
-        _20000 = 0x20000,
+        // Set by undecompiled code: disables loading from the resource pack and suppresses the
+        // unload diagnostics.
+        IsFinalizing = 4,
+        // Whether the actor-create initializer thread list is currently set.
+        HasActorCreateInitializerThreads = 8,
+        // Set while no synchronous load is in progress.
+        NoSyncLoadInProgress = 0x400,
+        // Copied from RootTaskParam::boot_flag during prepare; no decompiled code reads it.
+        BootFlag = 0x800,
+        // A resource load reported out-of-memory on the main heap.
+        OutOfMemory = 0x1000,
+        // A resource load reported out-of-memory on a sound/audio heap.
+        OutOfMemorySound = 0x2000,
+        // A resource load reported out-of-memory on another heap.
+        OutOfMemoryOther = 0x4000,
+        // Whether the starter/title packs are loaded; cleared once they have been unloaded.
+        StarterPacksLoaded = 0x20000,
     };
 
     enum class CacheControlFlag : u8 {
@@ -396,8 +410,11 @@ private:
     ResourceUnitDelegate mUnitDelegate17;  // TODO: rename
     ResourceUnitDelegate mUnitDeleteFn;
 
-    s32 _4c8 = -1;
-    s32 _4cc = 0;
+    /// Number of units across all non-overlay arenas that take part in the current memory
+    /// defragmentation pass; -1 when no pass is running.
+    s32 mDefragTotalUnitCount = -1;
+    /// Number of units the defragmentation pass has processed so far.
+    s32 mDefragDoneUnitCount = 0;
 
     ResourceUnitPool mUnitPool;
     sead::CriticalSection mUnitsCS;
@@ -412,8 +429,8 @@ private:
     sead::ArchiveFileDevice mArchiveFileDev3{nullptr};  // TODO: rename
     sead::CriticalSection mCritSection2;                // TODO: rename
 
-    // TODO: only written, from RootTaskParam::_dc in prepare(); no decompiled code reads it yet.
-    u32 _9c08d0 = 0;
+    /// Cache index used by getCacheIdx() when a path's extension is not in mExtensions1.
+    u32 mDefaultCacheIdx = 0;
     sead::ObjArray<sead::SafeString> mExtensions1;  // TODO: rename
     sead::ObjArray<sead::SafeString> mExtensions2;  // TODO: rename
 
@@ -448,7 +465,9 @@ private:
     sead::DelegateThread* mCompactionThread = nullptr;
     Counter mCounter;
 
-    sead::Atomic<s32> _9c0d88 = 1;
+    /// Number of synchronous loads that are currently in progress; when it drops to zero,
+    /// Flag::NoSyncLoadInProgress is set.
+    sead::Atomic<s32> mSyncLoadCount = 1;
     u32 _9c0d8c = 0;
     u32 mArenaIdx = 0;
     u32 _9c0d94;
@@ -480,16 +499,16 @@ KSYS_CHECK_SIZE_NX150(GetRequiredBufferSizeArg, 0x38);
 u32 getRequiredBufferSizeForFile(const sead::SafeString& str, const GetRequiredBufferSizeArg& arg);
 
 inline void FileDevicePrefix::registerPrefix(const sead::SafeString& prefix, void* userdata,
-                                             bool set28) {
+                                             bool fallback) {
     setUserData(userdata);
     setPrefix(prefix);
-    if (set28)
-        setField28(true);
+    if (fallback)
+        setFallbackToUnprefixed(true);
     ResourceMgrTask::instance()->registerFileDevicePrefix(*this);
 }
 
-inline void FileDevicePrefix::registerPrefix(const char* prefix, void* userdata, bool set28) {
-    registerPrefix(sead::SafeString(prefix), userdata, set28);
+inline void FileDevicePrefix::registerPrefix(const char* prefix, void* userdata, bool fallback) {
+    registerPrefix(sead::SafeString(prefix), userdata, fallback);
 }
 
 inline void FileDevicePrefix::deregister() {

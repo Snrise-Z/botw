@@ -36,8 +36,12 @@ public:
         Creating = 1,
         Active = 2,
         CreateFailed = 3,
-        _4 = 4,
-        _5 = 5,
+        /// Not referenced by any decompiled code; kept so that Stored keeps its value.
+        Unused = 4,
+        /// Wolf Link is registered but suppressed because a scripted event is running: the actor
+        /// is marked event-blocked and hidden until the event ends (saveWolfLinkStateToGameData /
+        /// postCalc).
+        EventBlocked = 5,
         Stored = 6,
         WaitingToRecreate = 7,
     };
