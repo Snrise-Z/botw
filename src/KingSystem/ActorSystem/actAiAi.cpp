@@ -73,21 +73,21 @@ bool Ai::initChildren_(s32 num_children, const char** names, sead::Buffer<u16>& 
 }
 
 bool Ai::gatherParamsFromChildren(sead::Heap* heap) {
-    if (mFlags.isOff(Flag::DynamicParamChild) || mFlags.isOn(Flag::_20))
+    if (mFlags.isOff(Flag::DynamicParamChild) || mFlags.isOn(Flag::ParamsGathered))
         return true;
 
     ParamNameTypePairs pairs;
     for (auto* child : mChildren) {
         if (auto* ai = sead::DynamicCast<Ai>(child)) {
-            if (ai->mFlags.isOn(Flag::DynamicParamChild) && ai->mFlags.isOff(Flag::_20) &&
-                !ai->gatherParamsFromChildren(heap)) {
+            if (ai->mFlags.isOn(Flag::DynamicParamChild) &&
+                ai->mFlags.isOff(Flag::ParamsGathered) && !ai->gatherParamsFromChildren(heap)) {
                 return false;
             }
         }
         child->getParams(&pairs, true);
     }
 
-    mFlags.set(Flag::_20);
+    mFlags.set(Flag::ParamsGathered);
     return mParams.load(*mActor, pairs, mChildren.size(), heap);
 }
 
@@ -168,10 +168,10 @@ bool Ai::reenter(ActionBase* other, const sead::SafeString& context) {
 
     const bool reenter_ret = reenter_(ai, false);
 
-    if (mFlags.isOn(Flag::_40)) {
+    if (mFlags.isOn(Flag::Reentered)) {
         if (auto* child = getCurrentChild())
             child->leave();
-        mFlags.reset(Flag::_40);
+        mFlags.reset(Flag::Reentered);
     }
 
     mPrevChildIdx = ai->mPrevChildIdx;

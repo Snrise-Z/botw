@@ -2,6 +2,7 @@ project(aal CXX ASM)
 
 add_library(aal OBJECT
   include/aal/Arbiter.h
+  include/aal/AssetInfo.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h
   include/aal/AudioMetaEntry.h
@@ -11,7 +12,6 @@ add_library(aal OBJECT
   include/aal/AudioMetaParam.h
   include/aal/AudioMetaParamTable.h
   include/aal/AudioMetaReader.h
-  include/aal/AssetInfo.h
   include/aal/AuxBusCtrl.h
   include/aal/AuxBusDataCtrl.h
   include/aal/AuxBusDataSerialCtrl.h
@@ -22,6 +22,7 @@ add_library(aal OBJECT
   include/aal/Cone.h
   include/aal/ConeFactory.h
   include/aal/DeviceType.h
+  include/aal/DevAssetManager.h
   include/aal/Emitter.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
@@ -61,13 +62,13 @@ add_library(aal OBJECT
   include/aal/SoundSourceUnifierCondition.h
   include/aal/SoundSourceUnifierSource.h
   include/aal/SoundSourceUnifierTarget.h
-  include/aal/SpatialCalculatorPool.h
-  include/aal/SpeakerBalanceUnifierMgr.h
-  include/aal/SpeakerChannel.h
-  include/aal/SpatialCalculator.h
   include/aal/SpatialCalcResult.h
+  include/aal/SpatialCalculator.h
+  include/aal/SpatialCalculatorPool.h
   include/aal/SpatialPlayingParam.h
   include/aal/SpatialPlayingParamPool.h
+  include/aal/SpeakerBalanceUnifierMgr.h
+  include/aal/SpeakerChannel.h
   include/aal/StreamingViewer.h
   include/aal/System.h
   include/aal/SystemAccessor.h
@@ -76,12 +77,6 @@ add_library(aal OBJECT
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/SoundThread.h
-  src/aal/AttenuatorReader.cpp
-  src/aal/AudioFrameProcessMgr.cpp
-  src/aal/AuxBusCtrl.cpp
-  src/aal/AuxBusDataCtrl.cpp
-  src/aal/BiquadFilterPreset.cpp
-  src/aal/NamedObj.cpp
   src/Arbiter.cpp
   src/AudioMetaReader.cpp
   src/AuxBusMgr.cpp
@@ -93,6 +88,13 @@ add_library(aal OBJECT
   src/SoundSourceUnifier.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
+  src/System.cpp
+  src/aal/AttenuatorReader.cpp
+  src/aal/AudioFrameProcessMgr.cpp
+  src/aal/AuxBusCtrl.cpp
+  src/aal/AuxBusDataCtrl.cpp
+  src/aal/BiquadFilterPreset.cpp
+  src/aal/NamedObj.cpp
   src/dummy.cpp
 )
 

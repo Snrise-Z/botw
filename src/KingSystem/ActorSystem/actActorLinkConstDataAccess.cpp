@@ -160,11 +160,11 @@ bool ActorLinkConstDataAccess::hasConnectedCalcParent() const {
     return proc && sead::DynamicCast<Actor>(proc->getConnectedCalcParent()) != nullptr;
 }
 
-bool ActorLinkConstDataAccess::checkFlag2B() const {
+bool ActorLinkConstDataAccess::isHiddenByDemo() const {
     auto* actor = getActor();
     if (!actor)
         return false;
-    return actor->checkFlag(Actor::ActorFlag::_2b);
+    return actor->checkFlag(Actor::ActorFlag::IsSheathed);
 }
 
 bool ActorLinkConstDataAccess::deleteLater(BaseProc::DeleteReason reason) const {
@@ -334,9 +334,9 @@ bool ActorLinkConstDataAccess::getSameGroupActorName(sead::SafeString* name) con
     return true;
 }
 
-bool ActorLinkConstDataAccess::checkFlag18() const {
+bool ActorLinkConstDataAccess::isStasisTarget() const {
     auto* actor = getActor();
-    return actor && actor->checkFlag(Actor::ActorFlag::_18);
+    return actor && actor->checkFlag(Actor::ActorFlag::IsStasised);
 }
 
 bool ActorLinkConstDataAccess::isPlayerTheConnectedParent() const {
@@ -383,9 +383,9 @@ u32 ActorLinkConstDataAccess::getBalloonHungActorBaseProcID() const {
     return *value;
 }
 
-bool ActorLinkConstDataAccess::checkFlag25() const {
+bool ActorLinkConstDataAccess::isInCarryBox() const {
     auto* actor = getActor();
-    return actor && actor->checkFlag(Actor::ActorFlag::_25);
+    return actor && actor->checkFlag(Actor::ActorFlag::IsDeleted);
 }
 
 f32 ActorLinkConstDataAccess::getHorseMoveRadius() const {
@@ -435,9 +435,23 @@ bool findLinkedActor(ActorLinkConstDataAccess* accessor, Actor* actor,
     if (obj) {
         map::ObjectLinkData* link_data = obj->getLinkData();
         if (link_data) {
-            map::Object* linked_obj = link_data->x_2(name);
+            map::Object* linked_obj = link_data->findObjectByName(name);
             if (linked_obj)
                 return linked_obj->getActorWithAccessor(*accessor);
+        }
+    }
+
+    return accessor->acquire(nullptr);
+}
+
+bool acquireSensorBindActor(ActorLinkConstDataAccess* accessor, Actor* actor) {
+    map::Object* obj = actor->getMapObject();
+    if (obj) {
+        map::ObjectLinkData* link_data = obj->getLinkData();
+        if (link_data) {
+            map::ObjectLink* link = link_data->findLinkWithType(map::MapLinkDefType::SensorBlind);
+            if (link)
+                return link->getObjectProcWithAccessor(*accessor);
         }
     }
 

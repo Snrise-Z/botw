@@ -8,7 +8,7 @@ ForkAI::ForkAI(const InitArg& arg) : Ai(arg) {}
 ForkAI::~ForkAI() = default;
 
 bool ForkAI::init_(sead::Heap* heap) {
-    mFlags.set(Flag::_80);
+    mFlags.set(Flag::IsFork);
     return true;
 }
 
