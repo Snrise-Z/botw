@@ -26,6 +26,13 @@ public:
     /// Puts away the equipment the player is currently holding.
     void putAwayCurrentEquipment(bool x, bool y);
 
+    /// Rotates the player towards the yaw index @a yaw_idx, blending in over @a blend.
+    /// Returns whether the player is now facing the target yaw.
+    bool setYawMtx(const s32* yaw_idx, f32 blend, s32 min_step, s32 max_step);
+
+    /// Applies the ordinary per-frame player movement/state updates.
+    void actionCommon();
+
     u8 _1870[0x207f - 0x1870];  // 0x1870
 
     /// Set while the player is swimming up a waterfall.

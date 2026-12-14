@@ -5,6 +5,7 @@
 #include <math/seadQuat.h>
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
 #include "KingSystem/ActorSystem/actActorBind.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
@@ -71,9 +72,28 @@ public:
     bool hasSameActorName(const ksys::act::Actor* actor);
     bool hasSameActorNameAsLink(const ksys::act::BaseProcLink& link);
 
+    /// Writes the name of the actor attached to this slot to @p out, truncated to fit.
+    bool getActorName(sead::FixedSafeString<64>* out);
+
+    bool isFairy() const { return mFlags.isOn(Flag::IsFairy); }
+
+    f32 getDemoStartTime() const { return mDemoStartTime; }
+    f32 getDemoDuration() const { return mDemoDuration; }
+
+    s32 getDemoIndex() const { return mDemoIndex; }
+    const sead::Quatf& getDemoQuat() const { return mDemoQuat; }
+    const sead::Vector3f& getDemoOffset() const { return mDemoOffset; }
+
+    s32 getIndex() const { return mIndex; }
+    void setIndex(s32 index) { mIndex = index; }
+
+    ksys::act::BaseProcLink* getActorLink() { return &mLink; }
+
     void startDemo();
     void sleepActor();
     void wakeActor();
+
+    void getBodyTransform(sead::Matrix34f* out);
 
     ksys::phys::RigidBody* getBody() const { return mBody; }
 
