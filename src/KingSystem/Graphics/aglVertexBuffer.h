@@ -2,7 +2,6 @@
 
 #include <basis/seadTypes.h>
 #include <common/aglGPUMemAddr.h>
-#include <g3d/aglVertexFormatInfo.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace agl {
@@ -11,9 +10,6 @@ class VertexBuffer {
 public:
     VertexBuffer();
     virtual ~VertexBuffer();
-
-    void setUpBuffer(ConstGPUMemVoidAddr addr, u64 size, u64 stride);
-    void setUpStream(int stream, VertexStreamFormat format, u64 offset, bool normalized);
 
     const GPUMemAddrBase& getMemAddr() const { return mMemAddr; }
     u32 getSize() const { return mSize; }
