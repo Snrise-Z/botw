@@ -15,8 +15,13 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void updateChargeASForPower(float power);
+
 protected:
     void calc_() override;
+
+    // 0x1c: -1 before the charge AS has been selected, 0 while charging, 1 when fully charged.
+    s32 mChargeState = -1;
 };
 
 }  // namespace uking::action

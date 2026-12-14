@@ -78,7 +78,7 @@ void DemoRootAI::leave_() {
         }
     }
 
-    mActor->getRootAi()->_140->clear(mActor);
+    mActor->getRootAi()->mActionContextMgr->clear(mActor);
 }
 
 bool DemoRootAI::handleMessage_(const Message& message) {
@@ -106,10 +106,10 @@ bool DemoRootAI::handleMessage_(const Message& message) {
             mFlags.set(Flag::Idling);
             break;
         case 0x800012:
-            mFlags.set(Flag::_1);
+            mFlags.set(Flag::BasicSigOn);
             break;
         case 0x800013:
-            mFlags.set(Flag::_2);
+            mFlags.set(Flag::BasicSigOff);
             break;
         default:
             break;
