@@ -12,28 +12,28 @@ MessageReceiverMagneFollowRatio::~MessageReceiverMagneFollowRatio() = default;
 // combined constant, so the stores for the last slot are merged; all values are identical.
 MagneMgr::GrabState::GrabState()
     : mEntries{{0, 0.0f}, {0, 0.0f}, {0, 0.0f}, {0, 0.0f}}, mVec1(sead::Vector3f::zero),
-      _184{0.0f, 0.0f}, mVec2(sead::Vector3f::zero), _1c0(1.0f) {
+      mRotationXY{0.0f, 0.0f}, mVec2(sead::Vector3f::zero), mRotationScale(1.0f) {
     for (s32 i = 0; i < 16; ++i) {
-        mSlots[i]._0 = 0.0f;
-        mSlots[i]._4 = 1.0f;
-        mSlots[i]._8 = 1.0f;
+        mSlots[i].mTimer = 0.0f;
+        mSlots[i].mScaleX = 1.0f;
+        mSlots[i].mScaleY = 1.0f;
     }
-    _1bc = 0.0f;
+    mRotationZ = 0.0f;
 }
 
 MagneMgr::MagneMgr() {
-    _d8 = 0;
-    _fc = 0.0f;
-    _dc = 0.0f;
-    _e0 = 0.0f;
-    _e4 = 0.0f;
-    _e8 = 0.0f;
-    _ec = 0.0f;
-    _f0 = 0.0f;
-    _f4 = 0.0f;
-    _f8 = 0.0f;
-    _124 = 0.1f;
-    _128 = 0.7f;
+    mIsGrabbing[0] = false;
+    mIsGrabbing[1] = false;
+    mGrabCancelRequested[0] = false;
+    mGrabCancelRequested[1] = false;
+    mGrabForceOffRequested[0] = false;
+    mGrabForceOffRequested[1] = false;
+    mMagneForcePos[0] = sead::Vector3f::zero;
+    mMagneForcePos[1] = sead::Vector3f::zero;
+    mMagneForceRadius[0] = 0.0f;
+    mMagneForceRadius[1] = 0.0f;
+    mMagneForceDamp = 0.1f;
+    mMagneForceVelRate = 0.7f;
 }
 MagneMgr::~MagneMgr() = default;
 

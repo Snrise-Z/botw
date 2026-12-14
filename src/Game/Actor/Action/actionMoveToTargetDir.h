@@ -19,6 +19,9 @@ public:
 protected:
     void calc_() override;
 
+    bool advancePosTowardTarget(sead::Vector3f& pos, const sead::Vector3f& target) override;
+    f32 getMoveSpeed() override;
+
     // dynamic_param at offset 0x40
     sead::Vector3f* mFrontDir_d{};
     // dynamic_param at offset 0x48
@@ -27,6 +30,9 @@ protected:
     sead::Vector3f* mDynStartPos_d{};
     // map_unit_param at offset 0x58
     const float* mRailMoveSpeed_m{};
+    // 0x60
+    sead::Vector3f mPrevTargetPos = sead::Vector3f::zero;
 };
+KSYS_CHECK_SIZE_NX150(MoveToTargetDir, 0x70);
 
 }  // namespace uking::action
