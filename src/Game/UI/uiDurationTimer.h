@@ -24,6 +24,9 @@ void initDurationTimerSeconds(DurationTimer* timer, f32 seconds);
 /// Advances the timer.
 void updateDurationTimer(DurationTimer* timer);
 
+/// Restarts the timer from the beginning without changing its duration.
+void resetDurationTimer(DurationTimer* timer);
+
 /// Returns whether the timer has run to the end of its duration.
 bool isDurationTimerFinished(DurationTimer* timer);
 
