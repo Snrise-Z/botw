@@ -36,6 +36,9 @@ protected:
     const bool* mIsCliffCheck_s{};
     // dynamic_param at offset 0x60
     sead::Vector3f* mTargetPos_d{};
+
+    // 0x68: walk/turn state that has not been decompiled yet
+    u8 _68[0x58];
 };
 
 }  // namespace uking::action

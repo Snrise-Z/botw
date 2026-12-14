@@ -105,7 +105,9 @@ public:
         TraverseDistReset = 12,
         TraverseDist2000 = 13,
         TraverseDist4000 = 14,
-        _15 = 15,
+        /// Set for dynamically placed map actors: MapDynamicPassive/Item profiles, EffectLocater
+        /// under MapConstPassive and MapConstActive actors carrying the relevant tag.
+        IsDynamicMapActor = 15,
         /// Set for every actor by default; cleared for MapConstPassive actors.
         MapActive = 16,
         RevivalEnable = 17,
@@ -115,9 +117,11 @@ public:
         RevivalBloodyMoon = 21,
         RevivalUnderGodTimeOrNoneForUsed = 22,
         EnableRemainsScene = 23,
-        _24 = 24,
+        /// Set when the actor has the EnableFlashback tag.
+        EnableFlashback = 24,
         EnemyOrNpc_DisableFlashback = 25,
-        _26 = 26,
+        /// Set for actors whose name starts with "Obj_Tree".
+        IsObjTree = 26,
         LimitYDiff = 27,
         IsGrassCut = 28,
         HasFar = 29,
@@ -127,20 +131,25 @@ public:
         EnemyOrNpc = 32,
         MapConstPassive = 33,
         RandomCreateNotRain = 34,
-        _35 = 35,
+        /// Set when the actor has tag 0x3a9eeaa6 (read by Actor::actorHpStuff).
+        HasTag3A9EEAA6 = 35,
         MessageDialogViewBoard = 36,
-        _37 = 37,
+        /// Area culling is enabled for the actor; cleared by the DisableAreaCulling tag.
+        EnableAreaCulling = 37,
         NpcOrNonGanonAndNonGuardianEnemy = 38,
         IgnoreBoundingAtAreaCulling = 39,
         _40 = 40,
         EnemyHuge = 41,
         Enemy = 42,
-        _43 = 43,
+        /// Set when the actor has the IgnoreIsHide tag.
+        IgnoreIsHide = 43,
         EnemyLookOrGrassCutTagOrFirePillarOrDgnWater = 44,
         _45 = 45,
         MapPassiveOrFlag1 = 46,
-        _47 = 47,
-        _48 = 48,
+        /// Skip the actor when updating traverse/load distances.
+        SkipTraverse = 47,
+        /// Set when the object's "OnlyOne" parameter is true; its transform is saved instead.
+        OnlyOne = 48,
         SheikSensorTargetDeadOrAlive = 49,
         Dragon = 50,
         TreeOrBush = 51,
@@ -170,23 +179,26 @@ public:
     ksys::res::ModelResourceTextureCache mTextureCache;          // 0x58
     ksys::res::ResDerived mResDerived;                           // 0x88
     f32 mTraverseDist = 0.0f;                                    // 0xd8
-    sead::Vector3f _dc;                                          // 0xdc
-    f32 _e8;                                                     // 0xe8
-    u8 _ec[4];                                                   // 0xec
-    PlacementActor* mPlacementActor = nullptr;                   // 0xf0
-    ksys::eft::EffectModelData* mEffectModel = nullptr;          // 0xf8
-    f32 _100;                                                    // 0x100
-    f32 mLookAtOffsetY;                                          // 0x104
-    f32 mCursorOffsetY;                                          // 0x108
-    f32 mBoundingForTraverse;                                    // 0x10c
-    f32 mAabbNorm;                                               // 0x110
-    f32 mAabbMaxY;                                               // 0x114
-    sead::Vector3f mSavedTranslate;                              // 0x118
-    sead::Vector3f mSavedRotate;                                 // 0x124
-    sead::Vector3f mSavedScale;                                  // 0x130
-    u8 _13c[4];                                                  // 0x13c
-    void* mX_140 = nullptr;                                      // 0x140
-    sead::FixedSafeString<64> mActorName;                        // 0x148
+    /// Model scale, initialised to (1, 1, 1).
+    sead::Vector3f mScale;  // 0xdc
+    /// Extra distance added to the actor's traverse distance.
+    f32 mTraverseDistOffset;                             // 0xe8
+    u8 _ec[4];                                           // 0xec
+    PlacementActor* mPlacementActor = nullptr;           // 0xf0
+    ksys::eft::EffectModelData* mEffectModel = nullptr;  // 0xf8
+    /// Display distance used by PlacementObj::getDispDistanceComplex.
+    f32 mDispDistance;                     // 0x100
+    f32 mLookAtOffsetY;                    // 0x104
+    f32 mCursorOffsetY;                    // 0x108
+    f32 mBoundingForTraverse;              // 0x10c
+    f32 mAabbNorm;                         // 0x110
+    f32 mAabbMaxY;                         // 0x114
+    sead::Vector3f mSavedTranslate;        // 0x118
+    sead::Vector3f mSavedRotate;           // 0x124
+    sead::Vector3f mSavedScale;            // 0x130
+    u8 _13c[4];                            // 0x13c
+    void* mX_140 = nullptr;                // 0x140
+    sead::FixedSafeString<64> mActorName;  // 0x148
 };
 KSYS_CHECK_SIZE_NX150(ActorData, 0x1A0);
 
