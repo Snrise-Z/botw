@@ -144,8 +144,6 @@ public:
 
     /// The render target that the screen currently draws to.
     s32 getDrawTarget() const;
-    /// The viewer (TV/Handheld) that the screen currently draws to.
-    s32 getViewerType() const;
 
     /// Adds the animator to the list of animators that the screen updates.
     void setAnimatorActive(Animator* animator);

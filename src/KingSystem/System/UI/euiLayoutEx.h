@@ -1,7 +1,6 @@
 #pragma once
 
 #include <nn/ui2d/ui2d_Layout.h>
-#include <prim/seadSafeString.h>
 #include "KingSystem/System/UI/euiAnimator.h"
 #include "KingSystem/System/UI/euiMessageString.h"
 #include "KingSystem/System/UI/ui2dTexMap.h"
@@ -12,6 +11,7 @@
 namespace nn::ui2d {
 class BuildResultInformation;
 class Pane;
+struct BuildArgSet;
 }  // namespace nn::ui2d
 
 namespace sead {
@@ -62,7 +62,8 @@ public:
     s8 mAnimState;            // 0x91
 
 protected:
-    virtual void animatorDisableCallback(Animator* animator);  // 0x14
+    virtual void doInitializeDefalutAnimator_();                                    // 0x17
+    virtual void afterBuildPane_(nn::ui2d::Pane*, const nn::ui2d::BuildArgSet&) {}  // 0x19
 };
 
 /// Sets the texture of the given texture info from a material's texture map.

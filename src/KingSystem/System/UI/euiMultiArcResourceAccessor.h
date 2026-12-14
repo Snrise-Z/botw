@@ -18,7 +18,6 @@ class MultiArcResourceAccessor : public nn::ui2d::ResourceAccessor {
 public:
     NN_RUNTIME_TYPEINFO(nn::ui2d::ResourceAccessor)
 
-    bool isArchiveAttached(void* data);
     void attachArchive(void* data, nn::gfx::ResTextureFile* file);
 
     ArcResourceMgr* mArcResourceMgr;  // 0x08
