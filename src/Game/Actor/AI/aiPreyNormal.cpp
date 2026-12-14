@@ -137,7 +137,7 @@ void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
 
             mTargetAttentionTimer.reset(30.0f);
             mTargetPos = uking::act::getPlayerPosition();
-            if (testRootAiFlag2(ksys::act::ai::RootAiFlag2::_0))
+            if (testRootAiFlag2(ksys::act::ai::RootAiFlag2::InBattle))
                 changeToDamageEscapeIfNeeded();
             else
                 tryChangeToBattleOrEscape();
@@ -161,7 +161,7 @@ void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
         return;
     }
 
-    if (!testRootAiFlag2(ksys::act::ai::RootAiFlag2::_0)) {
+    if (!testRootAiFlag2(ksys::act::ai::RootAiFlag2::InBattle)) {
         tryChangeToRoamImpl();
         return;
     }
@@ -258,7 +258,7 @@ bool PreyNormal::tryChangeToEscape() {
     mActor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsAware);
     mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
     mTimer334.reset(900.0f);
-    mActor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_8000);
+    mActor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsDead);
 
     ksys::act::ai::InlineParamPack pack;
     pack.addVec3(mTargetPos, "TargetPos", -1);
