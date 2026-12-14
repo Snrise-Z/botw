@@ -38,7 +38,8 @@ public:
     enum class Flag : u32 {
         /// The slot has been released and cannot be used again.
         Released = 1 << 0,
-        _2 = 1 << 1,
+        /// The slot is laid out for the UI (menu) instead of the game world.
+        IsMenu = 1 << 1,
         /// The slot's body was removed from the physics world.
         BodyRemovedFromWorld = 1 << 2,
         IsFairy = 1 << 3,

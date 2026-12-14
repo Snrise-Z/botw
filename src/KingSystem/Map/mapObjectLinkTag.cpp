@@ -304,7 +304,7 @@ void LinkTag::calcOther(bool changed) {
         }
     }
 
-    if (obj->getFlags().isOn(Object::Flag::_8)) {
+    if (obj->getFlags().isOn(Object::Flag::IsRevivalFlagInherited)) {
         if ((new_flags & u16(Flag::_80)) != 0)
             triggerLinkedActors();
         return;
@@ -446,14 +446,15 @@ void LinkTag::updateIsFlagSetFlag(bool is_flag_set, bool skip_link_update, bool 
                             switch (link.type) {
                             case MapLinkDefType::Create:
                             case MapLinkDefType::MtxCopyCreate:
-                                if (link.other_obj->getFlags0().isOff(Object::Flag0::_10000000)) {
-                                    link.other_obj->setFlags0(Object::Flag0::_10000000);
+                                if (link.other_obj->getFlags0().isOff(
+                                        Object::Flag0::CreateLinkRequested)) {
+                                    link.other_obj->setFlags0(Object::Flag0::CreateLinkRequested);
                                     mFlagFrame = frame;
                                 }
                                 break;
                             case MapLinkDefType::Delete:
                                 if (mFlagFrame == frame)
-                                    link.other_obj->resetFlags0(Object::Flag0::_20000000);
+                                    link.other_obj->resetFlags0(Object::Flag0::DeleteLinkRequested);
                                 break;
                             default:
                                 break;
@@ -463,11 +464,12 @@ void LinkTag::updateIsFlagSetFlag(bool is_flag_set, bool skip_link_update, bool 
                             case MapLinkDefType::Create:
                             case MapLinkDefType::MtxCopyCreate:
                                 if (mFlagFrame == frame)
-                                    link.other_obj->resetFlags0(Object::Flag0::_10000000);
+                                    link.other_obj->resetFlags0(Object::Flag0::CreateLinkRequested);
                                 break;
                             case MapLinkDefType::Delete:
-                                if (link.other_obj->getFlags0().isOff(Object::Flag0::_20000000)) {
-                                    link.other_obj->setFlags0(Object::Flag0::_20000000);
+                                if (link.other_obj->getFlags0().isOff(
+                                        Object::Flag0::DeleteLinkRequested)) {
+                                    link.other_obj->setFlags0(Object::Flag0::DeleteLinkRequested);
                                     mFlagFrame = frame;
                                 }
                                 break;
