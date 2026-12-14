@@ -21,11 +21,18 @@ class AssetInfo;
 class Handle;
 class MarkerController;
 class SoundGroup;
+class SoundSourceUnifier;
 class SpatialCalculator;
 
 /// A sound source. Only the members and methods used by decompiled code are modelled.
 class SoundSource {
 public:
+    struct SetupInfo {
+        /* 0x00 */ SoundGroup* mSoundGroup;
+        /* 0x08 */ void* mOverride;
+        /* 0x10 */ u16 mFlags;
+    };
+
     enum class State : u32 {
         None = 0,
         Stopped = 7,
@@ -57,6 +64,8 @@ public:
     const AssetInfo* getAssetInfo() const;
     const char* getAssetName() const;
     const sead::SafeString& getSoundGroupName() const;
+    bool isLooped() const;
+    void execOnFianlizeSoundSourceUnifierSource();
 
     bool isActive() const {
         if (mState == State::None)
@@ -67,6 +76,7 @@ public:
     SpatialCalculator* getSpatialCalculator() const { return mSpatialCalculator; }
 
     friend class Handle;
+    friend class SoundSourceUnifier;
 
 private:
     friend class Arbiter;
