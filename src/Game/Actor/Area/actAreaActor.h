@@ -60,9 +60,9 @@ public:
     bool prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) override;
     void preDelete2_(const PreDeleteArg& arg) override;
     void onJobPush2_(ksys::act::JobType type) override;
-    void initMaybe() override;
-    void calcMaybe() override;
-    void updatePositionMaybe() override;
+    void onEnterCalcInit() override;
+    void preCalc() override;
+    void postCalc() override;
     int getCalcTiming() override;
 
     /// Returns the rigid body that is used for the area's collision.
@@ -100,6 +100,11 @@ public:
     /// is none. Used by the area observers.
     static ksys::phys::ContactPointInfo*
     getContactPointInfoMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+    /// Returns whether the actor acquired by @a accessor is an AreaActor whose contact layers
+    /// have already been configured. The body (0x7100e26eec) has not been decompiled yet; only
+    /// its signature is known.
+    static bool isContactLayersEnabled(const ksys::act::ActorLinkConstDataAccess& accessor);
 
     /// Enables or disables characters standing on the area collision.
     void setCharacterStandingOnEnabled(bool enabled);

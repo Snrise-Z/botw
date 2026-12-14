@@ -44,6 +44,8 @@ struct InitParams {
 bool isGameOver();
 // 0x0000007100f3a4f0
 void setIsGameOver(bool is_game_over);
+// 0x0000007100f3a500
+bool isGenStage();
 
 // 0x0000007100f3d304
 s32 getSceneStatus();

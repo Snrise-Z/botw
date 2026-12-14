@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/Map/mapRailMover.h"
 
 namespace uking::ai {
 
@@ -15,9 +16,16 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void changeToNextRailMove();
+
 protected:
+    virtual void onReachRailPoint();
+
     // static_param at offset 0x38
     const bool* mIsIgnoreNoWaitStopPoint_s{};
+    // 0x40
+    ksys::map::RailMover mRailMover{};
 };
+KSYS_CHECK_SIZE_NX150(BezierRailMove, 0xa0);
 
 }  // namespace uking::ai

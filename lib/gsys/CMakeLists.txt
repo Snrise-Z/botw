@@ -49,6 +49,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelDrawObj.h
   include/gsys/gsysModelDrawObjStream.h
   include/gsys/gsysModelDynamicEnvInfo.h
+  include/gsys/gsysModelEnum.h
   include/gsys/gsysModelEnvInfo.h
   include/gsys/gsysModelJobQueue.h
   include/gsys/gsysModelMgr.h
