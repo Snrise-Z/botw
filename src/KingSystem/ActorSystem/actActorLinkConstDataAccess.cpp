@@ -164,7 +164,7 @@ bool ActorLinkConstDataAccess::isHiddenByDemo() const {
     auto* actor = getActor();
     if (!actor)
         return false;
-    return actor->checkFlag(Actor::ActorFlag::_2b);
+    return actor->checkFlag(Actor::ActorFlag::IsSheathed);
 }
 
 bool ActorLinkConstDataAccess::deleteLater(BaseProc::DeleteReason reason) const {
@@ -336,7 +336,7 @@ bool ActorLinkConstDataAccess::getSameGroupActorName(sead::SafeString* name) con
 
 bool ActorLinkConstDataAccess::isStasisTarget() const {
     auto* actor = getActor();
-    return actor && actor->checkFlag(Actor::ActorFlag::_18);
+    return actor && actor->checkFlag(Actor::ActorFlag::IsStasised);
 }
 
 bool ActorLinkConstDataAccess::isPlayerTheConnectedParent() const {
@@ -385,7 +385,7 @@ u32 ActorLinkConstDataAccess::getBalloonHungActorBaseProcID() const {
 
 bool ActorLinkConstDataAccess::isInCarryBox() const {
     auto* actor = getActor();
-    return actor && actor->checkFlag(Actor::ActorFlag::_25);
+    return actor && actor->checkFlag(Actor::ActorFlag::IsDeleted);
 }
 
 f32 ActorLinkConstDataAccess::getHorseMoveRadius() const {
