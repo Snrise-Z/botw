@@ -33,6 +33,7 @@ public:
     void declare_(Type type, s32 count, u64 offset, u64 stride);
     void declare(const UniformBlock& other);
     void create(sead::Heap* heap, s32 type, s32 count);
+    void setData_(void* dst, s32 index, const void* data, s32 offset, s32 count) const;
     void destroy();
 
     void* mBuffer;                 // 0x08

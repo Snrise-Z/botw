@@ -4,6 +4,15 @@
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 
+#include <gsys/gsysModelDynamicEnvInfo.h>
+#include <gsys/gsysModelViewInfo.h>
+#include "KingSystem/Graphics/aglOcclusionQuery.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace agl {
+class UniformBlock;
+}
+
 namespace agl::lght {
 class LocalLightMapObj;
 }
@@ -31,36 +40,43 @@ public:
     };
 
     ModelDrawObj();
+    virtual ~ModelDrawObj();
 
-    static void initialize(ModelDrawObj* objects, int count, const CreateArg& arg,
+    static bool initialize(ModelDrawObj* objects, int count, const CreateArg& arg,
                            sead::Heap* heap);
+
+    /// Updates the world matrix of the draw object and its occlusion query sphere.
+    void updateMtx(const sead::Vector3f& position, float radius_scale,
+                   const sead::Matrix34f& matrix);
 
     /// Releases the per-object buffers that were allocated for the draw object.
     static void freeBuffer(ModelDrawObj* object, int buffer_size);
 
+    void setInstanceValue(float value);
+    void setXluAlpha(float alpha);
+
     /// Sets the local light map object used for dynamic environment lighting.
     void setReferenceLocalLightMapObj(const agl::lght::LocalLightMapObj* obj);
+    const agl::lght::LocalLightMapObj* getReferenceLocalLightMapObj() const;
 
-    void* mVtable;             // 0x00
-    u16 _08;                   // 0x08
-    u8 mFlags;                 // 0x0a
-    u8 _0b;                    // 0x0b
-    u8 _0c;                    // 0x0c
-    u8 _0d[0x10 - 0x0d];       // 0x0d
-    u16 _10;                   // 0x10
-    u16 mShapeIndex;           // 0x12
-    u8 _14[0x18 - 0x14];       // 0x14
-    void* _18;                 // 0x18
-    u8 _20[0x28 - 0x20];       // 0x20
-    u8 _28[0xa0 - 0x28];       // 0x28
-    sead::Vector3f mPosition;  // 0xa0
-    f32 _ac;                   // 0xac
-    sead::Matrix34f mMatrix;   // 0xb0
-    sead::Vector3f mScale;     // 0xe0
-    sead::Matrix34f _ec;       // 0xec
-    u8 _120[0x130 - 0x120];    // 0x120
+    u16 mIndex;                                         // 0x08
+    u8 mFlags;                                          // 0x0a
+    u8 mViewIndex;                                      // 0x0b
+    u8 mNumRenderViews;                                 // 0x0c
+    u8 _0d[0x10 - 0x0d];                                // 0x0d
+    u16 mRenderFlags;                                   // 0x10
+    u16 mShapeIndex;                                    // 0x12
+    u8 _14[0x18 - 0x14];                                // 0x14
+    ModelViewInfo* mViewInfos;                          // 0x18
+    agl::UniformBlock* mUniformBlock;                   // 0x20
+    agl::cull::OcclusionQuerySphere3f mOcclusionQuery;  // 0x28
+    sead::Matrix34f mMatrix;                            // 0xb0
+    sead::Vector3f mScale;                              // 0xe0
+    sead::Matrix34f mWorldMatrix;                       // 0xec
+    u8 _11c[0x120 - 0x11c];                             // 0x11c
+    void* mUserParam;                                   // 0x120
+    ModelDynamicEnvInfo* mDynamicEnvInfo;               // 0x128
 };
-
-static_assert(sizeof(ModelDrawObj) == 0x130, "ModelDrawObj size mismatch");
+KSYS_CHECK_SIZE_NX150(ModelDrawObj, 0x130);
 
 }  // namespace gsys

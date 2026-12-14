@@ -27,6 +27,9 @@ add_library(gsys OBJECT
   include/gsys/gsysModelAutoAnimation.h
   include/gsys/gsysModelCubeMapDrawer.h
   include/gsys/gsysModelDrawObj.h
+  include/gsys/gsysModelDynamicEnvInfo.h
+  include/gsys/gsysModelSharedResource.h
+  include/gsys/gsysModelViewInfo.h
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelRenderContext.h
   include/gsys/gsysModelRenderQueue.h
@@ -74,6 +77,7 @@ add_library(gsys OBJECT
   src/gsys/gsysMemBuffer.cpp
   src/gsys/gsysModel.cpp
   src/gsys/gsysModelAccessKey.cpp
+  src/gsys/gsysModelDrawObj.cpp
   src/gsys/gsysModelAnimation.cpp
   src/gsys/gsysModelAnimationDebugInfo.cpp
   src/gsys/gsysModelAssignRenderInfo.cpp

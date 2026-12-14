@@ -77,20 +77,20 @@ struct IdAnalyzerContext {
     u8 _1f40[0x50];                    // 0x1f40 (not touched by any decompiled function)
     // Analysis/query state. The four flags and the five vectors are only written by
     // IdAnalyzer::createContexts (the vectors are initialised to +-FLT_MAX patterns).
-    u8 mFlags;                                  // 0x1f90
-    u8 mPrevFlags;                              // 0x1f91
-    u8 mAnalyzeFlags;                           // 0x1f92
-    u8 mRenderFlags;                            // 0x1f93
-    u8 _1f94[0x4];                              // 0x1f94
-    void* _1f98;                                // 0x1f98
-    sead::Vector4f mBounds0;                    // 0x1fa0
-    sead::Vector4f mBounds1;                    // 0x1fb0
-    sead::Vector4f mBounds2;                    // 0x1fc0
-    sead::Vector4f mBounds3;                    // 0x1fd0
-    sead::Vector4f mBounds4;                    // 0x1fe0
-    u32 mOption;                                // 0x1ff0
-    u8 _1ff4;                                   // 0x1ff4
-    agl::cull::OcclusionQuery mOcclusionQuery;  // 0x1ff8
+    u8 mFlags;                                            // 0x1f90
+    u8 mPrevFlags;                                        // 0x1f91
+    u8 mAnalyzeFlags;                                     // 0x1f92
+    u8 mRenderFlags;                                      // 0x1f93
+    u8 _1f94[0x4];                                        // 0x1f94
+    void* _1f98;                                          // 0x1f98
+    sead::Vector4f mBounds0;                              // 0x1fa0
+    sead::Vector4f mBounds1;                              // 0x1fb0
+    sead::Vector4f mBounds2;                              // 0x1fc0
+    sead::Vector4f mBounds3;                              // 0x1fd0
+    sead::Vector4f mBounds4;                              // 0x1fe0
+    u32 mOption;                                          // 0x1ff0
+    u8 _1ff4;                                             // 0x1ff4
+    agl::cull::OcclusionQueryBoundBox3f mOcclusionQuery;  // 0x1ff8
 };
 KSYS_CHECK_SIZE_NX150(IdAnalyzerContext, 0x2088);
 
