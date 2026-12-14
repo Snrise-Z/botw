@@ -9,18 +9,12 @@ namespace ksys::tera {
 // stores in a different order and merges two adjacent boolean writes; only codegen differs.
 Tera::Tera(sead::Heap* heap, u32 size) {
     mDebugMessage.color = sead::Color4f(0.6f, 1.0f, 0.8f, 1.0f);
-    mDebugMessage._78 = 0.0f;
-    mDebugMessage._7c = 0.1f;
-    mDebugMessage._80 = 0.3f;
-    mDebugMessage._84 = 0.8f;
+    mDebugMessage.mBackgroundColor = sead::Color4f(0.0f, 0.1f, 0.3f, 0.8f);
 
     mFileAccessDebugMessage.color = sead::Color4f(0.7f, 0.9f, 1.0f, 1.0f);
-    mFileAccessDebugMessage._78 = 0.0f;
-    mFileAccessDebugMessage._7c = 0.1f;
-    mFileAccessDebugMessage._80 = 0.2f;
-    mFileAccessDebugMessage._84 = 0.8f;
+    mFileAccessDebugMessage.mBackgroundColor = sead::Color4f(0.0f, 0.1f, 0.2f, 0.8f);
     mFileAccessDebugMessage.mIsEnabled = false;
-    mFileAccessDebugMessage._89 = true;
+    mFileAccessDebugMessage.mIsVisible = true;
 
     if (heap && size) {
         mDebugTexturePageAperture = new (heap, 8) agl::utl::DebugTexturePage();

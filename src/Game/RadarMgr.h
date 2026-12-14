@@ -22,6 +22,12 @@ public:
     bool invoked2(s32 cmd);
     void invoked3(s32 a, s32 b);
 
+    /// Returns whether the radar search is currently paused.
+    bool isPaused() const;
+
+    /// Returns whether a radar search target name is currently set.
+    bool hasSearchTarget() const { return mHasSearchTarget; }
+
 private:
     // TODO: most members have not been named yet.
     u64 _28 = 0;
@@ -33,7 +39,8 @@ private:
     u8 _54 = 0xff;
     bool _55 = true;
     u16 _56[2] = {};
-    u8 _5a = 0;
+    /// Set once a radar search target name has been assigned; cleared when it is consumed.
+    bool mHasSearchTarget = false;
     u8 _5b;
     u32 _5c = 0;
     u64 _60 = 0;

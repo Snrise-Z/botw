@@ -3,7 +3,7 @@
 namespace ksys::gfx {
 
 VisitMarkRenderer::VisitMarkRenderer()
-    : mHeap(nullptr), mMaxCount(0), mElementCount(0), mLineWidth(5.0f), _190(0),
+    : mHeap(nullptr), mMaxCount(0), mElementCount(0), mLineWidth(5.0f), mReserved(0),
       mShaderProgram(nullptr), mShaderArchive(nullptr), mVertexAttribute(nullptr),
       mVertexBufferA(nullptr), mVertexBufferB(nullptr), mFlag(false) {
     mIndexBuffer[0] = nullptr;
