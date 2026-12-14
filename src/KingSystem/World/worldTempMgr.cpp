@@ -83,7 +83,7 @@ void TempMgr::reset() {
     mPlayerElevation = 0.0f;
     mTempExtreme = 0.0f;
     mSpeedupTimer = 0;
-    _80 = 0.2f;
+    mFogMinusCorrection = 0.2f;
     mBloomThreshold = 1.0f;
     mBloomIntensity = 1.0f;
 }
@@ -92,7 +92,7 @@ TempMgr::~TempMgr() {
     // Explicitly destroy the VFRValue members: the original destructor also stores the vtable
     // pointer before destroying the base class.
     mVFRTemperature.~VFRValue();
-    _48.~VFRValue();
+    mVFRTemperatureForUI.~VFRValue();
 }
 
 void TempMgr::init_(sead::Heap* heap) {}
@@ -132,7 +132,7 @@ float TempMgr::calcRandomMoisture() {
     float t = random;
 
     // On average higher moisture between 5-9am if the fogtype isn't 1
-    if (Manager::instance()->getFogType() != FogType::_1 && hour >= 5 && hour <= 9) {
+    if (Manager::instance()->getFogType() != FogType::WindDriven && hour >= 5 && hour <= 9) {
         t = random * 0.5f + 0.5f;
     }
 
@@ -243,7 +243,7 @@ void TempMgr::calcType2_() {
     }
 
     float moisture_target = moisture;
-    if (manager->getFogType() != FogType::_0) {
+    if (manager->getFogType() != FogType::Normal) {
         moisture_target = sead::Mathf::min(1.0f, manager->getWindSpeed() / 10.0f) * 60.0f;
         if (mWeatherMoistureTimer > 0.0f)
             moisture_target += mWeatherMoisture;
@@ -333,7 +333,7 @@ void TempMgr::setInstantTemperature() {
 
 void TempMgr::x() {
     mMoistureTimer = 2;
-    _80 = 0.2f;
+    mFogMinusCorrection = 0.2f;
 }
 
 void TempMgr::m8_null() {

@@ -14,26 +14,27 @@ namespace uking {
 class AirOctaDataMgr : public AITreeVariableBase {
     SEAD_RTTI_OVERRIDE(AirOctaDataMgr, AITreeVariableBase)
 public:
-    struct MessageData {
-        sead::Vector3f vec;
+    /// A point where an octa touched the board, in board-local coordinates.
+    struct ContactPoint {
+        sead::Vector3f pos;
     };
 
     /// Data shared between the actor and its AI tree nodes.
     struct AirOctaData {
         AirOctaData& operator=(const AirOctaData& other);
 
-        /* 0x00 */ u32 _00{};
-        /* 0x04 */ u32 _04{};
-        /* 0x08 */ u32 _08{};
-        /* 0x0C */ sead::Vector3f vec_0C{sead::Vector3f::zero};
-        /* 0x18 */ u32 _18{};
-        /* 0x1C */ u32 _1c{};
-        /* 0x20 */ u32 _20{};
-        /* 0x24 */ sead::Vector3f vec_24{sead::Vector3f::zero};
-        /* 0x30 */ sead::FixedObjArray<MessageData, 4> obj_arr;
-        /* 0xB0 */ u8 _b0{};
-        /* 0xB1 */ u8 _b1{};
-        /* 0xB2 */ u8 _b2{};
+        /* 0x00 */ s32 mOctaCount{};       // attached octas remaining
+        /* 0x04 */ s32 mTotalOctaCount{};  // octas the board started with
+        /* 0x08 */ float mMaxOctaY{};      // highest attached octa
+        /* 0x0C */ sead::Vector3f mContactImpulse{sead::Vector3f::zero};
+        /* 0x18 */ float mHungActorY{};
+        /* 0x1C */ float mHungActorYDelta{};
+        /* 0x20 */ float mHungActorYOffset{};
+        /* 0x24 */ sead::Vector3f mBoardVelocity{sead::Vector3f::zero};
+        /* 0x30 */ sead::FixedObjArray<ContactPoint, 4> mContactPoints;
+        /* 0xB0 */ bool mHasHungActor{};
+        /* 0xB1 */ bool mIsInWater{};
+        /* 0xB2 */ bool mIsUnderwater{};
     };
 
     ~AirOctaDataMgr() override;
@@ -51,15 +52,15 @@ public:
     /* 0x08 */ ksys::act::BaseProcLink mBaseProcLink;
     /* 0x18 */ ksys::act::BaseProcLink mBaseProcLink2;
     /* 0x28 */ AirOctaData mData;
-    /* 0xE0 */ sead::Vector3f vec_E0{sead::Vector3f::zero};
-    /* 0xEC */ sead::Vector3f vec_EC{sead::Vector3f::zero};
-    /* 0xF8 */ sead::Vector3f vec_F8{sead::Vector3f::zero};
-    /*0x104 */ sead::Vector3f vec_104{sead::Vector3f::zero};
-    /*0x110 */ float unk_110;
-    /*0x114 */ float unk_114;
-    /*0x118 */ float unk_118;
-    /*0x11c */ float unk_11c;
-    /*0x120 */ u32 mFlags;
+    /* 0xE0 */ sead::Vector3f mBoardLocalPos{sead::Vector3f::zero};
+    /* 0xEC */ sead::Vector3f mBasePos{sead::Vector3f::zero};
+    /* 0xF8 */ sead::Vector3f mGoalPos{sead::Vector3f::zero};
+    /*0x104 */ u8 _104[0xc];  // never referenced by decompiled code
+    /*0x110 */ float mBoardYOffset{};
+    /*0x114 */ float mFlyUpOffset{};
+    /*0x118 */ float mHeightOffset{};
+    /*0x11c */ float mContactHeightOffset{};
+    /*0x120 */ u32 mFlags{};
 };
 KSYS_CHECK_SIZE_NX150(AirOctaDataMgr, 0x128);
 

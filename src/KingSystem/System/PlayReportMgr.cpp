@@ -11,7 +11,7 @@ PlayReportMgr::~PlayReportMgr() {
 }
 
 void PlayReportMgr::calc() {
-    if (!_30 && mReporter)
+    if (!mIsPaused && mReporter)
         mReporter->updateTimers();
 }
 
@@ -19,7 +19,7 @@ void PlayReportMgr::reportDebug(const sead::SafeString& message, const sead::Saf
     // Stubbed in release builds
 }
 
-bool PlayReportMgr::auto0() const {
+bool PlayReportMgr::isEnabled() const {
     return true;
 }
 
@@ -29,17 +29,17 @@ PlayerTrackReporter* PlayReportMgr::getPlayerTrackReporter() const {
     return mReporter->getPlayerTrackReporter();
 }
 
-void PlayReportMgr::setPlayerTrackReporter28() {
+void PlayReportMgr::requestWarpEnd() {
     if (auto* reporter = getPlayerTrackReporter())
         reporter->requestWarpEnd();
 }
 
-void PlayReportMgr::setPlayerTrackReporter29() {
+void PlayReportMgr::requestLoadEnd() {
     if (auto* reporter = getPlayerTrackReporter())
         reporter->requestLoadEnd();
 }
 
-void PlayReportMgr::setPlayerTrackReporter30() {
+void PlayReportMgr::requestGameOverEnd() {
     if (auto* reporter = getPlayerTrackReporter())
         reporter->requestGameOverEnd();
 }

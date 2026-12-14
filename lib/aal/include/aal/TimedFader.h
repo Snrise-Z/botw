@@ -11,6 +11,14 @@ public:
     TimedFader(f32 value, FadeCurveType curve_type, f32 fade_time);
     virtual ~TimedFader() = default;
 
+    void setValueImmediate(f32 value);
+    void calc();
+    void moveTo(f32 target, f32 fade_time);
+
+    f32 getValue() const { return mValue; }
+    f32 getTargetValue() const { return mTargetValue; }
+    void setCurveType(FadeCurveType curve_type) { mCurveType = curve_type; }
+
 private:
     f32 mValue;                // 0x08
     f32 mTargetValue;          // 0x0c

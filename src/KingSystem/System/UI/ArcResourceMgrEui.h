@@ -39,6 +39,8 @@ public:
     // a virtual with a non-covariant return type).
     virtual const ArcResource* findArcResource(const sead::SafeString& name, s32 = 0) const;
 
+    static void finalizeInitializedShaderResource(void* archiveData);
+
 protected:
     ArcResource* listNodeToObj(const sead::ListNode* node) const {
         return static_cast<ArcResource*>(sead::PtrUtil::addOffset(node, -mNodeOffset));
