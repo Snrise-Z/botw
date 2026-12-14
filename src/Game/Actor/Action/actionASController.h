@@ -4,6 +4,10 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys {
+class Message;
+}
+
 namespace ksys::act {
 class Actor;
 }
@@ -34,6 +38,8 @@ public:
     virtual void calc();
     virtual void leave();
     virtual void loadParams();
+    /// Handles a message forwarded by the owning action. Returns whether it was handled.
+    virtual bool handleMessage(const ksys::Message& message) { return true; }
 
     void resetFlags() { mFlags = 0; }
 
