@@ -183,7 +183,10 @@ void PaAppMapSensorPart::playDemoAnim(s32 step, f32 frame) {
 }
 
 // NON_MATCHING: the compiler places the temporary widget name string lower in the stack frame,
-// which shifts every other local by 16 bytes; the code and the frame size are identical.
+// which shifts every other local by 16 bytes, and schedules the unused leading argument of
+// getSheikSensorItemMessageIds closer to the call; the call passes the mode in the second
+// argument register and the ids array in the third, as the original does, and the instruction
+// sequence and frame size are otherwise identical.
 void PaAppMapSensorPart::setSensorItemTexts(s32 mode) {
     eui::MessageString message;
 
@@ -202,7 +205,7 @@ void PaAppMapSensorPart::setSensorItemTexts(s32 mode) {
     setWidgetString_0(mLayout, sead::SafeString("T_ItemName_00"), message);
 
     sead::FixedSafeString<256> ids[3];
-    getSheikSensorItemMessageIds(mMode, ids);
+    getSheikSensorItemMessageIds(&ids[2], mMode, ids);
 
     getMessage(sMessageSetName, ids[0], message);
     setWidgetString_0(mLayout, sead::SafeString("T_ItemSubTitle_00"), message);

@@ -58,8 +58,8 @@ public:
     void updateDemoClose(s32 step);
 
     void onOpenStart() override;
-    virtual void onScreenOpenStart();
-    virtual void onScreenCloseEnd();
+    void onScreenOpenStart() override;
+    void onScreenCloseEnd() override;
 
 private:
     /// The animation names and other settings used by the part.
