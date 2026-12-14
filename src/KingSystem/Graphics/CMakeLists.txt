@@ -1,5 +1,7 @@
 target_sources(uking PRIVATE
   aglDebugTexturePage.h
+  aglFxOccludedEffectMgr.h
+  aglFxOfxBase.h
   aglDepthShadow.cpp
   aglDepthShadow.h
   aglDepthShadowUnit.h
