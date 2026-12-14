@@ -230,71 +230,92 @@ bool VolumeViewer::filtering_(const sead::SafeStringBase<char>& name) const {
 // count is unchanged); the resulting order is identical.
 void VolumeViewer::sortVolumeInfos_() {
     if (mSortMode == SortMode::Distance) {
-        sortVolumeInfosBy_(
-            [](const VolumeInfo& a, const VolumeInfo& b) { return a.mSortValue < b.mSortValue; });
+        auto pred = [](const VolumeInfo& a, const VolumeInfo& b) {
+            return a.mSortValue < b.mSortValue;
+        };
+        sortVolumeInfosBy_(pred, pred);
         return;
     }
 
     switch (mSortMode) {
     case SortMode::Value:
-        if (mSortOrder)
-            sortVolumeInfosBy_([](const VolumeInfo& a, const VolumeInfo& b) {
+        if (mSortOrder) {
+            auto pred = [](const VolumeInfo& a, const VolumeInfo& b) {
                 return a.mSortValue > b.mSortValue;
-            });
-        else
-            sortVolumeInfosBy_([](const VolumeInfo& a, const VolumeInfo& b) {
+            };
+            sortVolumeInfosBy_(pred, pred);
+        } else {
+            auto pred = [](const VolumeInfo& a, const VolumeInfo& b) {
                 return a.mSortValue < b.mSortValue;
-            });
+            };
+            sortVolumeInfosBy_(pred, pred);
+        }
         break;
     case SortMode::Name:
         if (mSortOrder)
-            sortVolumeInfosBy_([](const VolumeInfo& a, const VolumeInfo& b) {
-                return a.mName.compare(b.mName) < 0;
-            });
+            sortVolumeInfosBy_([](const VolumeInfo& a,
+                                  const VolumeInfo& b) { return a.mName.compare(b.mName) < 0; },
+                               [](const VolumeInfo& a, const VolumeInfo& b) {
+                                   return a.mName.compare(b.mName) <= 0;
+                               });
         else
-            sortVolumeInfosBy_([](const VolumeInfo& a, const VolumeInfo& b) {
-                return a.mName.compare(b.mName) > 0;
-            });
+            sortVolumeInfosBy_([](const VolumeInfo& a,
+                                  const VolumeInfo& b) { return a.mName.compare(b.mName) > 0; },
+                               [](const VolumeInfo& a, const VolumeInfo& b) {
+                                   return a.mName.compare(b.mName) >= 0;
+                               });
         break;
     case SortMode::Channel0:
-        if (mSortOrder)
-            sortVolumeInfosBy_([](const VolumeInfo& a, const VolumeInfo& b) {
+        if (mSortOrder) {
+            auto pred = [](const VolumeInfo& a, const VolumeInfo& b) {
                 return a.mVolume[0] < b.mVolume[0];
-            });
-        else
-            sortVolumeInfosBy_([](const VolumeInfo& a, const VolumeInfo& b) {
+            };
+            sortVolumeInfosBy_(pred, pred);
+        } else {
+            auto pred = [](const VolumeInfo& a, const VolumeInfo& b) {
                 return a.mVolume[0] > b.mVolume[0];
-            });
+            };
+            sortVolumeInfosBy_(pred, pred);
+        }
         break;
     case SortMode::Channel1:
-        if (mSortOrder)
-            sortVolumeInfosBy_([](const VolumeInfo& a, const VolumeInfo& b) {
+        if (mSortOrder) {
+            auto pred = [](const VolumeInfo& a, const VolumeInfo& b) {
                 return a.mVolume[1] < b.mVolume[1];
-            });
-        else
-            sortVolumeInfosBy_([](const VolumeInfo& a, const VolumeInfo& b) {
+            };
+            sortVolumeInfosBy_(pred, pred);
+        } else {
+            auto pred = [](const VolumeInfo& a, const VolumeInfo& b) {
                 return a.mVolume[1] > b.mVolume[1];
-            });
+            };
+            sortVolumeInfosBy_(pred, pred);
+        }
         break;
     case SortMode::Channel2:
-        if (mSortOrder)
-            sortVolumeInfosBy_([](const VolumeInfo& a, const VolumeInfo& b) {
+        if (mSortOrder) {
+            auto pred = [](const VolumeInfo& a, const VolumeInfo& b) {
                 return a.mVolume[2] < b.mVolume[2];
-            });
-        else
-            sortVolumeInfosBy_([](const VolumeInfo& a, const VolumeInfo& b) {
+            };
+            sortVolumeInfosBy_(pred, pred);
+        } else {
+            auto pred = [](const VolumeInfo& a, const VolumeInfo& b) {
                 return a.mVolume[2] > b.mVolume[2];
-            });
+            };
+            sortVolumeInfosBy_(pred, pred);
+        }
         break;
     case SortMode::Channel3:
-        if (mSortOrder)
-            sortVolumeInfosBy_([](const VolumeInfo& a, const VolumeInfo& b) {
+        if (mSortOrder) {
+            auto pred = [](const VolumeInfo& a, const VolumeInfo& b) {
                 return a.mVolume[3] < b.mVolume[3];
-            });
-        else
-            sortVolumeInfosBy_([](const VolumeInfo& a, const VolumeInfo& b) {
+            };
+            sortVolumeInfosBy_(pred, pred);
+        } else {
+            auto pred = [](const VolumeInfo& a, const VolumeInfo& b) {
                 return a.mVolume[3] > b.mVolume[3];
-            });
+            };
+            sortVolumeInfosBy_(pred, pred);
+        }
         break;
     default:
         break;

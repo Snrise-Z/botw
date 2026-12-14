@@ -102,8 +102,8 @@ public:
                             const sead::SafeStringBase<char>&) const;
 
 private:
-    template <typename Compare>
-    void sortVolumeInfosBy_(const Compare& compare);
+    template <typename ShouldMove, typename ContinueWalk>
+    void sortVolumeInfosBy_(const ShouldMove& should_move, const ContinueWalk& continue_walk);
 
     sead::Heap* mHeap;                        // 0x08
     VolumeInfoList mDeferredList;             // 0x10
@@ -133,8 +133,9 @@ private:
     s32 mSortOrder;                           // 0x15c
 };
 
-template <typename Compare>
-void VolumeViewer::sortVolumeInfosBy_(const Compare& compare) {
+template <typename ShouldMove, typename ContinueWalk>
+void VolumeViewer::sortVolumeInfosBy_(const ShouldMove& should_move,
+                                      const ContinueWalk& continue_walk) {
     if (mVolumeList.size() < 2)
         return;
 
@@ -146,10 +147,11 @@ void VolumeViewer::sortVolumeInfosBy_(const Compare& compare) {
     do {
         sead::ListNode* next = node->next();
         sead::ListNode* prev = node->prev();
-        if (compare(*mVolumeList.infoOf(prev), *mVolumeList.infoOf(node))) {
+        if (should_move(*mVolumeList.infoOf(prev), *mVolumeList.infoOf(node))) {
             do {
                 prev = prev->prev();
-            } while (prev != end && compare(*mVolumeList.infoOf(prev), *mVolumeList.infoOf(node)));
+            } while (prev != end &&
+                     continue_walk(*mVolumeList.infoOf(prev), *mVolumeList.infoOf(node)));
             mVolumeList.moveNodeAfter(prev, node);
         }
         node = next;
