@@ -31,6 +31,20 @@ public:
 
         static const char* text_(s32 type);
     };
+
+    struct RollOffCurveElmType {
+        enum Type : s32 {
+            RollOffModel = 0,
+            RefDistance = 1,
+            MaxDistance = 2,
+            RollOffFactor = 3,
+            StartValue = 4,
+            IsIncreaseMode = 5,
+            CullingStartDistance = 6,
+        };
+
+        static const char* text_(s32 type);
+    };
 };
 
 }  // namespace aal
