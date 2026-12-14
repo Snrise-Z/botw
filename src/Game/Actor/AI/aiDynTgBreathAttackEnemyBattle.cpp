@@ -28,8 +28,8 @@ void DynTgBreathAttackEnemyBattle::loadParams_() {
     getDynamicParam(&mTargetActor_d, "TargetActor");
 }
 
-ksys::act::BaseProcLink* DynTgBreathAttackEnemyBattle::getTargetLink() {
-    return mTargetActor_d;
+ksys::act::BaseProcLink& DynTgBreathAttackEnemyBattle::getTargetLink() {
+    return *mTargetActor_d;
 }
 
 }  // namespace uking::ai
