@@ -179,9 +179,9 @@ void BaseProcInitializer::restartThreads() {
 }
 
 void BaseProcInitializer::blockPendingTasks() {
-    mTaskQueue->blockTasks(u8(BaseProcCreateTask::LaneId::_0));
-    mTaskQueue->blockTasks(u8(BaseProcCreateTask::LaneId::_1));
-    mTaskQueue->blockTasks(u8(BaseProcCreateTask::LaneId::_2));
+    mTaskQueue->blockTasks(u8(BaseProcCreateTask::LaneId::Lane0));
+    mTaskQueue->blockTasks(u8(BaseProcCreateTask::LaneId::Lane1));
+    mTaskQueue->blockTasks(u8(BaseProcCreateTask::LaneId::Lane2));
 }
 
 void BaseProcInitializer::pauseThreads() {
@@ -199,9 +199,9 @@ void BaseProcInitializer::resumeThreads() {
 }
 
 void BaseProcInitializer::unblockPendingTasks() {
-    mTaskQueue->unblockTasks(u8(BaseProcCreateTask::LaneId::_2));
-    mTaskQueue->unblockTasks(u8(BaseProcCreateTask::LaneId::_1));
-    mTaskQueue->unblockTasks(u8(BaseProcCreateTask::LaneId::_0));
+    mTaskQueue->unblockTasks(u8(BaseProcCreateTask::LaneId::Lane2));
+    mTaskQueue->unblockTasks(u8(BaseProcCreateTask::LaneId::Lane1));
+    mTaskQueue->unblockTasks(u8(BaseProcCreateTask::LaneId::Lane0));
 }
 
 void BaseProcInitializer::pauseMainThread() {
@@ -240,24 +240,27 @@ bool BaseProcInitializer::isAnyThreadActive() const {
 }
 
 void BaseProcInitializer::waitForTaskQueuesToEmpty() {
-    mTaskQueue->waitForLaneToEmpty(u8(BaseProcCreateTask::LaneId::_2));
-    mTaskQueue->waitForLaneToEmpty(u8(BaseProcCreateTask::LaneId::_1));
-    mTaskQueue->waitForLaneToEmpty(u8(BaseProcCreateTask::LaneId::_0));
+    mTaskQueue->waitForLaneToEmpty(u8(BaseProcCreateTask::LaneId::Lane2));
+    mTaskQueue->waitForLaneToEmpty(u8(BaseProcCreateTask::LaneId::Lane1));
+    mTaskQueue->waitForLaneToEmpty(u8(BaseProcCreateTask::LaneId::Lane0));
 }
 
 void BaseProcInitializer::cancelTasks() {
     int n = 0;
-    n += mThreads[1].thread->getTaskQueue()->countTasksInLane(u8(BaseProcCreateTask::LaneId::_0));
-    n += mThreads[1].thread->getTaskQueue()->countTasksInLane(u8(BaseProcCreateTask::LaneId::_1));
-    n += mThreads[1].thread->getTaskQueue()->countTasksInLane(u8(BaseProcCreateTask::LaneId::_2));
+    n +=
+        mThreads[1].thread->getTaskQueue()->countTasksInLane(u8(BaseProcCreateTask::LaneId::Lane0));
+    n +=
+        mThreads[1].thread->getTaskQueue()->countTasksInLane(u8(BaseProcCreateTask::LaneId::Lane1));
+    n +=
+        mThreads[1].thread->getTaskQueue()->countTasksInLane(u8(BaseProcCreateTask::LaneId::Lane2));
     util::PrintDebugFmt("Cancelling %d tasks", n);
 
     for (int i = 0; i < mThreads.size(); ++i) {
         if (!mThreads[i].thread)
             continue;
-        mThreads[i].thread->cancelTasks(u8(BaseProcCreateTask::LaneId::_0));
-        mThreads[i].thread->cancelTasks(u8(BaseProcCreateTask::LaneId::_1));
-        mThreads[i].thread->cancelTasks(u8(BaseProcCreateTask::LaneId::_2));
+        mThreads[i].thread->cancelTasks(u8(BaseProcCreateTask::LaneId::Lane0));
+        mThreads[i].thread->cancelTasks(u8(BaseProcCreateTask::LaneId::Lane1));
+        mThreads[i].thread->cancelTasks(u8(BaseProcCreateTask::LaneId::Lane2));
     }
 }
 
@@ -266,9 +269,9 @@ int BaseProcInitializer::getQueueSize(int x) const {
         return -1;
 
     int count = 0;
-    count += mTaskQueue->countTasksInLane(u8(BaseProcCreateTask::LaneId::_2));
-    count += mTaskQueue->countTasksInLane(u8(BaseProcCreateTask::LaneId::_1));
-    count += mTaskQueue->countTasksInLane(u8(BaseProcCreateTask::LaneId::_0));
+    count += mTaskQueue->countTasksInLane(u8(BaseProcCreateTask::LaneId::Lane2));
+    count += mTaskQueue->countTasksInLane(u8(BaseProcCreateTask::LaneId::Lane1));
+    count += mTaskQueue->countTasksInLane(u8(BaseProcCreateTask::LaneId::Lane0));
     return count;
 }
 

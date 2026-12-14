@@ -28,6 +28,15 @@ namespace uking::act {
 
 class Guardian;
 
+/// @return the actor that is currently riding @a actor, or nullptr if there is none.
+/// The body (0x7100e81140) has not been decompiled yet; only its signature is known.
+ksys::act::Actor* getRideActor(ksys::act::Actor* actor);
+
+/// Acquires the actor that is currently riding @a actor into @a accessor.
+/// @return whether the actor was acquired.
+/// The body (0x7100e81220) has not been decompiled yet; only its signature is known.
+bool acquireRideActor(ksys::act::Actor* actor, ksys::act::ActorLinkConstDataAccess* accessor);
+
 /// Writes the actor's gravity (scaled by its gravity factor) to @a out.
 /// The body (0x7100ee5b84) has not been decompiled yet; only its signature is known.
 void getActorGravity(sead::Vector3f* out, ksys::act::Actor* actor);

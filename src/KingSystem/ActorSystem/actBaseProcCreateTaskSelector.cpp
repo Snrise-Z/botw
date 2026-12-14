@@ -17,7 +17,7 @@ Task* BaseProcCreateTaskSelector::selectTask(const TaskSelectionContext& context
         if (!task)
             return &it;
 
-        if (task->getLaneId() == u8(BaseProcCreateTask::LaneId::_2))
+        if (task->getLaneId() == u8(BaseProcCreateTask::LaneId::Lane2))
             return &it;
 
         if (task->mMapObject && task->mMapObject->getFlags0().isOff(map::Object::Flag0::_4))
@@ -29,7 +29,7 @@ Task* BaseProcCreateTaskSelector::selectTask(const TaskSelectionContext& context
         if (task->mDistanceToLoadSphere >= 0.0 && min > task->mDistanceToLoadSphere)
             min = task->mDistanceToLoadSphere;
 
-        if (task->getLaneId() == u8(BaseProcCreateTask::LaneId::_1))
+        if (task->getLaneId() == u8(BaseProcCreateTask::LaneId::Lane1))
             lane1_task = &it;
     }
 
