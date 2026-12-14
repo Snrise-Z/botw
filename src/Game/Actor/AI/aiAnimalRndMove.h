@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -16,6 +17,13 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// Requests a move in the given direction. The direction may be null, in which case the
+    /// implementation chooses one itself.
+    virtual bool requestMoveInDir(const sead::Vector3f* dir);
+    virtual bool hasPathToGoal();
+
     // static_param at offset 0x38
     const float* mSearchNextPathRadius_s{};
     // static_param at offset 0x40
@@ -42,6 +50,13 @@ protected:
     float* mFramesStuckOnTerrain_a{};
     // aitree_variable at offset 0x98
     bool* mIsStuckOnTerrain_a{};
+
+    // 0xa0
+    s32 mSearchRetryCount{};
+    // 0xa4
+    bool _a4{true};
 };
+
+KSYS_CHECK_SIZE_NX150(AnimalRndMove, 0xa8);
 
 }  // namespace uking::ai

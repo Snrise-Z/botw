@@ -29,10 +29,13 @@ public:
     }
 
 private:
+    friend class SoundSource;
+
     u8 _08[0x3c];                                          // 0x08
     bool mPositioned;                                      // 0x44
     bool mPositionFollow;                                  // 0x45
-    u8 _46[2];                                             // 0x46
+    bool mForceNew;                                        // 0x46
+    u8 _47;                                                // 0x47
     SpatialCalculator::Setting mSpatialCalculatorSetting;  // 0x48
 };
 KSYS_CHECK_SIZE_NX150(SpatialSetting, 0x80);

@@ -5,9 +5,14 @@
 #include <hostio/seadHostIONode.h>
 #include <nn/g3d/ResShaderArchive.h>
 #include <prim/seadSafeString.h>
+#include <thread/seadCriticalSection.h>
 
 namespace sead {
 class Heap;
+}
+
+namespace gsys {
+class G3dResShaderProgramEx;
 }
 
 namespace nn::g3d {
@@ -37,11 +42,20 @@ public:
     const sead::SafeString& getName() const { return mName; }
 
 private:
+    /// The extended shader programs of a single shading model of the archive.
+    struct ShaderProgramCache {
+        /* 0x00 */ sead::CriticalSection mCS;
+        /* 0x40 */ G3dResShaderProgramEx** mPrograms;
+        /* 0x48 */ u32 mFlags;
+    };
+    static_assert(sizeof(ShaderProgramCache) == 0x50, "ShaderProgramCache size mismatch");
+
     /* 0x28 */ void* mBinary;
     /* 0x30 */ nn::g3d::ResShaderArchive* mShaderArchive;
-    /* 0x38 */ s32 _38;
+    /* 0x38 */ s32 mFlags;
     /* 0x40 */ sead::SafeString mName;
-    /* 0x50 */ void* _50;
+    /* 0x50 */ u32 mProgramCount;
+    /* 0x54 */ u32 mProgramSize;
 };
 static_assert(sizeof(ModelShaderArchive) == 0x58, "ModelShaderArchive size mismatch");
 
