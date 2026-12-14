@@ -109,6 +109,10 @@ void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
 /// @return whether the callback was registered and got removed.
 bool removeDamageCallbackTiming(ksys::act::Actor* actor, ksys::act::DamageCallback* callback);
 
+/// Registers @a callback for the damage event @a event_id on @a actor.
+void addDamageCallback(ksys::act::Actor* actor, s32 event_id,
+                       ksys::act::DamageCallback* callback);
+
 /// Returns whether the actor referenced by @a link cannot be caught (grabbed) by @a actor.
 bool isCatchTargetUncatchable(ksys::act::BaseProcLink* link, f32 dist, f32 speed, f32 angle,
                               ksys::act::Actor* actor);
