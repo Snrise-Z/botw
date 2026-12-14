@@ -81,8 +81,9 @@ public:
 
     void setUserTag(UserTag* tag);
     void setSystemGroupHandler(SystemGroupHandler* handler);
+    /// Sets the ragdoll/model pose blend weight of a bone (or of every bone if index < 0).
     // 0x0000007101221424
-    void x_22(int index, float value);
+    void setBonePoseWeight(int index, float value);
     void setContactPointInfo(ContactPointInfo* info);
     void enableContactLayer(ContactLayer layer);
     void disableContactLayer(ContactLayer layer);
@@ -122,8 +123,9 @@ public:
     /// Sets whether a bone is keyframed.
     /// @param sync_to_this_bone Only used if keyframed = true.
     void setKeyframed(int bone_index, bool keyframed, SyncToThisBone sync_to_this_bone);
-    void setUnk1(u8 value);
-    static void setMaximumUnk1(u8 value);
+    /// Sets the number of frames contacts stay disabled after being added to the world.
+    void setContactNoneDuration(u8 value);
+    static void setMaximumContactNoneDuration(u8 value);
     void stopForcingKeyframing();
 
     void update();
@@ -144,23 +146,31 @@ private:
     };
 
     enum class Flag {
-        _2 = 0x2,
-        _4 = 0x4,
-        _8 = 0x8,
+        /// Whether every rigid body was moving fast enough on the previous update.
+        WasMoving = 0x2,
+        /// Whether every rigid body is moving fast enough.
+        IsMoving = 0x4,
+        /// Whether a ground contact was found by the contact raycasts.
+        GroundContactFound = 0x8,
         AddedToWorld = 0x10,
-        _20 = 0x20,
-        _40 = 0x40,
-        _80 = 0x80,
+        /// Whether the ragdoll controller has to be reinitialised.
+        ControllerNeedsReinit = 0x20,
+        /// Whether the Havok pose has been initialised from the model pose.
+        PhysicsPoseActive = 0x40,
+        /// Whether every ragdoll/model pose blend weight is zero.
+        PoseWeightsZero = 0x80,
         /// Whether this instance has been registered with the RagdollInstanceMgr.
         IsRegistered = 0x100,
-        _200 = 0x200,
+        /// Whether the gravity factor override should be applied.
+        GravityFactorOverrideEnabled = 0x200,
     };
 
-    struct BoneVectors {
-        sead::Vector3f _0 = sead::Vector3f::zero;
-        sead::Vector3f _c = sead::Vector3f::zero;
-        u16 _18 = -1;
-        u16 _1a = -1;
+    /// Ground contact information found by the contact raycasts for a single bone.
+    struct BoneContact {
+        sead::Vector3f position = sead::Vector3f::zero;
+        sead::Vector3f normal = sead::Vector3f::zero;
+        u16 bone_index = -1;
+        u16 parent_bone_index = -1;
     };
 
     bool doInit(const RagdollParam* param, sead::DirectResource* res, gsys::Model* model,
@@ -183,17 +193,17 @@ private:
     SystemGroupHandler* mGroupHandler = nullptr;
     /// The rigid bodies of bones.
     sead::Buffer<RagdollRigidBody*> mBoneRigidBodies;
-    // TODO: rename
-    sead::Buffer<BoneVectors> mBoneVectors;
-    // TODO: rename
-    sead::Buffer<u32> mBoneStuff;
+    /// The ground contacts found for the bones.
+    sead::Buffer<BoneContact> mBoneContacts;
+    /// The contact state of each bone (0 = disabled, 1 = hit, 2 = adjacent to a hit).
+    sead::Buffer<u32> mBoneContactStates;
     hkRootLevelContainer* mRootLevelContainer = nullptr;
     sead::SafeString mName;
     u8* mRagdollData = nullptr;
     u32 mRagdollDataSize = 0;
     hkQsTransformf* mTransform = nullptr;
-    // TODO: rename
-    sead::Buffer<float> mBoneStuff2;
+    /// The weight used to blend each bone between the ragdoll pose and the model pose.
+    sead::Buffer<float> mBonePoseWeights;
     float _98 = 0.1;
     float mGravityFactorOverride = 1.0;
     sead::Buffer<hkQsTransformf> mBoneTransforms;
@@ -205,10 +215,13 @@ private:
     sead::BitFlag32 mKeyframedBonesToSyncTo;
     gsys::Model* mModel = nullptr;
     RigidBody* mExtraRigidBody = nullptr;
-    void* _e0 = nullptr;
-    u8 _e8;
-    u8 _e9;
-    u8 _ea = 0;
+    /// Used instead of the first bone's rigid body when the ground contacts are scanned.
+    RigidBody* mGroundContactBody = nullptr;
+    /// How many frames contacts must stay disabled after being added to the world.
+    u8 mContactNoneTimer;
+    u8 mContactNoneDuration;
+    /// Number of valid entries in mBoneContacts.
+    u8 mNumBoneContacts = 0;
     u8 mBoneIndexForExtraRigidBody = 0;
     ContactLayer mContactLayer = ContactLayer::EntityRagdoll;
 };

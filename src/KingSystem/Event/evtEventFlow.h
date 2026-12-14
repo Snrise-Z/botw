@@ -77,8 +77,8 @@ private:
     u32 : 32;                                    // 0x124 (padding)
     s32 mNumProcs;                               // 0x128
     ProcLink* mProcs;                            // 0x130
-    sead::Vector2f _138;                         // 0x138
-    sead::Vector2f _140;                         // 0x140
+    sead::Vector2f mLastPlayerPos;               // 0x138
+    sead::Vector2f mLastPlayerDir;               // 0x140
 };
 KSYS_CHECK_SIZE_NX150(EventFlow, 0x148);
 
