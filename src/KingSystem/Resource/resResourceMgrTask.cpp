@@ -1749,13 +1749,13 @@ void ResourceMgrTask::getHeapSizeForResLoad(ResourceSizeInfo* info,
     const s32 signed_alignment = sead::Mathi::fitSign(
         sead::Mathi::max(sead::Mathi::abs(alignment), min_alignment), alignment);
     const s32 positive_alignment = sead::Mathi::max(alignment, min_alignment);
-    const s32 load_data_alignment = arg->flag4_try_decomp ? positive_alignment : signed_alignment;
+    const s32 load_data_alignment = arg->compressed ? positive_alignment : signed_alignment;
 
     sead::FileDevice* file_device = arg->file_device;
     if (!file_device)
         file_device = arg->archive_res ? &mArchiveFileDev2 : mSeadMainFileDevice;
 
-    if (arg->flag1)
+    if (arg->path_variant1)
         return;
 
     if (auto* archive_device = sead::DynamicCast<sead::ArchiveFileDevice>(file_device)) {
@@ -1807,7 +1807,7 @@ void ResourceMgrTask::getHeapSizeForResLoad(ResourceSizeInfo* info,
         buf.factory = arg->factory;
         buf.load_data_alignment = load_data_alignment;
         buf.str = str;
-        if (arg->flag4_try_decomp) {
+        if (arg->compressed) {
             u32 uncompressed_size = 0;
             getUncompressedSize(&uncompressed_size, str, file_device);
             buf.file_size_or_alloc_size = uncompressed_size;

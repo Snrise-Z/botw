@@ -32,9 +32,9 @@ void RigidBodySet::clearNotStasised(bool clear) {
         body.clearNotStasised(clear);
 }
 
-void RigidBodySet::setEntityMotionFlag200(bool set) {
+void RigidBodySet::setSmallMass(bool set) {
     for (auto& body : mRigidBodies)
-        body.setEntityMotionFlag200(set);
+        body.setSmallMass(set);
 }
 
 void RigidBodySet::setFixed(Fixed fixed, PreserveVelocities preserve_velocities) {
