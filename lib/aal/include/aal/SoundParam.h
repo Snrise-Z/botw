@@ -34,6 +34,8 @@ public:
     void setAngle(f32 angle);
     void setAngleIdx(u32 angle_idx);
     void setSpread(f32 spread);
+    f32 getPitch() const { return mPitch; }
+    f32 getLpf() const { return mLpf; }
 
 private:
     f32 mVolume;        // 0x08

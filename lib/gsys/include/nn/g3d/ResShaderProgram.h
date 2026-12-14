@@ -17,6 +17,7 @@ public:
 private:
     u8 _00[0x10];
     const nn::gfx::ResShaderVariation* mResShaderVariation;  // 0x10
+    u8 _18[0x30 - 0x18];                                     // 0x18
 };
 
 }  // namespace nn::g3d

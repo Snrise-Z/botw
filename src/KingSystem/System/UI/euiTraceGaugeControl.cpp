@@ -1,6 +1,9 @@
 #include "KingSystem/System/UI/euiTraceGaugeControl.h"
 
 #include <math/seadMathCalcCommon.h>
+#include <nn/ui2d/ui2d_LayoutNameView.h>
+#include <nn/ui2d/ui2d_Pane.h>
+#include <nn/ui2d/ui2d_ResExtUserData.h>
 #include "KingSystem/System/UI/euiLayoutEx.h"
 
 namespace eui {
@@ -44,6 +47,52 @@ TraceGaugeControl::TraceGaugeControl(const TraceGaugeControl& other, LayoutEx* l
 }
 
 TraceGaugeControl::~TraceGaugeControl() = default;
+
+void TraceGaugeControl::initialize(const nn::ui2d::ControlSrc& src, LayoutEx* layout) {
+    mLayout = layout;
+
+    if (layout->GetPane()->GetParent() != nullptr)
+        mName = layout->GetPane()->GetName();
+    else
+        mName = reinterpret_cast<const nn::ui2d::LayoutNameView*>(layout)->mName;
+
+    mAnimatorGauge = layout->createAnimatorAuto(src.FindFunctionalAnimName("GaugeRatio"), true);
+    mAnimatorTrace = layout->createAnimatorAuto(src.FindFunctionalAnimName("TraceRatio"), true);
+    mAnimatorGauge->mFlags &= ~Animator::Flag_SoundLink;
+    mAnimatorTrace->mFlags &= ~Animator::Flag_SoundLink;
+
+    const char* trace_color = src.FindFunctionalAnimName("TraceColor");
+    if (trace_color != nullptr && trace_color[0] != '\0') {
+        mAnimatorTraceColor = layout->tryCreateAnimatorAutoWithWarning(trace_color, true);
+        if (mAnimatorTraceColor != nullptr)
+            mAnimatorTraceColor->mFlags &= ~Animator::Flag_SoundLink;
+    }
+
+    const char* shortage = src.FindFunctionalAnimName("Shortage");
+    if (shortage != nullptr && shortage[0] != '\0') {
+        mAnimatorShortage = layout->tryCreateAnimatorAutoWithWarning(shortage, true);
+        if (mAnimatorShortage != nullptr)
+            mAnimatorShortage->mFlags &= ~Animator::Flag_SoundLink;
+    }
+
+    const nn::ui2d::ResExtUserData* data = layout->GetPane()->FindExtUserDataByName("TracingSpeed");
+    if (data == nullptr)
+        data = src.FindExtUserDataByName("TracingSpeed");
+    if (data != nullptr && data->dataLength != 0)
+        mTracingSpeed = *reinterpret_cast<const f32*>(data->getData());
+
+    data = layout->GetPane()->FindExtUserDataByName("TracingFraction");
+    if (data == nullptr)
+        data = src.FindExtUserDataByName("TracingFraction");
+    if (data != nullptr && data->dataLength != 0)
+        mTracingFraction = *reinterpret_cast<const f32*>(data->getData());
+
+    data = layout->GetPane()->FindExtUserDataByName("TracingWait");
+    if (data == nullptr)
+        data = src.FindExtUserDataByName("TracingWait");
+    if (data != nullptr && data->dataLength != 0)
+        mTracingWait = *reinterpret_cast<const f32*>(data->getData());
+}
 
 // NON_MATCHING: only register allocation differs: the gauge value and the previous gauge value are
 // held in the opposite floating-point registers, so the gauge value reloaded after the shortage

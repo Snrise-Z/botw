@@ -49,6 +49,9 @@ void calcRotationAxisAndAngle(sead::Vector3f* out_axis, f32* out_angle, const se
 /// Projects `v` onto the plane whose normal is `normal` (which must be unit length).
 void projectOnPlane(sead::Vector3f* out, const sead::Vector3f& v, const sead::Vector3f& normal);
 
+/// Projects `v` onto the direction of `normal` (which must be unit length).
+void projectOnNormal(sead::Vector3f* out, const sead::Vector3f& v, const sead::Vector3f& normal);
+
 /// Builds a rotation matrix whose Y axis is `up` and whose X axis is perpendicular to both
 /// `up` and `forward`, with `pos` as its translation.
 void makeMtxFromForwardAndUp(sead::Matrix34f* mtx, const sead::Vector3f& forward,
