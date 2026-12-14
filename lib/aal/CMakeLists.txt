@@ -61,6 +61,7 @@ add_library(aal OBJECT
   include/aal/InteriorStereo.h
   include/aal/InteriorType.h
   include/aal/InteriorWide.h
+  include/aal/IRollOffCurveStrategy.h
   include/aal/ISpatialCalculatorFactory.h
   include/aal/ISpeakerBalanceSupplier.h
   include/aal/LimiterUtil.h
@@ -72,8 +73,14 @@ add_library(aal OBJECT
   include/aal/Meter.h
   include/aal/NamedObj.h
   include/aal/OutputDevice.h
+  include/aal/OutputMode.h
   include/aal/PlayingStateController.h
+  include/aal/RequestIntervalLimiter.h
   include/aal/RequestSoundLimiter.h
+  include/aal/RollOffCurveReader.h
+  include/aal/RollOffCurveStrategyExp.h
+  include/aal/RollOffCurveStrategyInv.h
+  include/aal/RollOffCurveStrategyLinear.h
   include/aal/RollOffCurveXmlReader.h
   include/aal/RollOffCurveXmlWriter.h
   include/aal/SDKFoundation.h
@@ -101,6 +108,7 @@ add_library(aal OBJECT
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
   include/aal/StartResult.h
+  include/aal/StopWatch.h
   include/aal/StreamingViewer.h
   include/aal/System.h
   include/aal/SystemAccessor.h
@@ -129,7 +137,11 @@ add_library(aal OBJECT
   src/aal/FxBase.cpp
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
+  src/aal/OutputMode.cpp
+  src/aal/RequestIntervalLimiter.cpp
   src/aal/RequestSoundLimiter.cpp
+  src/aal/RollOffCurveReader.cpp
+  src/aal/RollOffCurveStrategy.cpp
   src/aal/RollOffCurveXmlReader.cpp
   src/aal/RollOffCurveXmlWriter.cpp
   src/aal/SDKFoundation.cpp
