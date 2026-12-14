@@ -22,7 +22,7 @@ public:
         /// Enables enqueuing the actor physics jobs.
         EnableActorPhysicsJobs = 0x40000,
         /// Loads the "Past" variants of the world's map and cluster renderer assets.
-        _10000000 = 0x10000000,
+        LoadPastAssets = 0x10000000,
         /// Enables the model resource divide table (ModelResourceDivide::getModelResource).
         EnableModelResourceDivide = 0x20000000,
         /// Runs CalcQuestAndEventAndActorDeleteOrPreload / CalcWorldMgr in the frame calc jobs.

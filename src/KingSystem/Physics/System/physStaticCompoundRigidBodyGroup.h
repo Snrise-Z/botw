@@ -22,10 +22,13 @@ class StaticCompound;
 class StaticCompoundRigidBodyGroup {
 public:
     struct Config {
-        float unk1 = 1;
+        /// Velocity multiplier at the start of a move; it decreases to zero over
+        /// move_duration_ticks.
+        float max_velocity_multiplier = 1;
         int move_duration_ticks = 30;
-        float unk2 = 1;
-        float unk3 = 1;
+        /// Interpolation factors between the previous and the newly computed velocity.
+        float linear_velocity_lerp = 1;
+        float angular_velocity_lerp = 1;
     };
 
     struct Epsilons {
@@ -98,10 +101,10 @@ private:
     struct Unk1 {
         virtual ~Unk1();
 
-        Unk2* _8;
-        hkReferencedObject* _10;
-        hkReferencedObject* _18;
-        hkReferencedObject* _20;
+        Unk2* mOwnedObject;                      // 0x8
+        hkReferencedObject* mReferencedObject0;  // 0x10
+        hkReferencedObject* mReferencedObject1;  // 0x18
+        hkReferencedObject* mReferencedObject2;  // 0x20
         u8 _28[0xc8 - 0x28];
     };
 
@@ -123,7 +126,7 @@ private:
     sead::Vector3f mLinearVelocity = sead::Vector3f::zero;
     sead::Vector3f mAngularVelocity = sead::Vector3f::zero;
     int mUpdateTimer{};
-    sead::Buffer<Unk1> _e8;
+    sead::Buffer<Unk1> mExtraData;
 };
 KSYS_CHECK_SIZE_NX150(StaticCompoundRigidBodyGroup, 0xf8);
 

@@ -4,9 +4,11 @@
 #include "KingSystem/Quest/qstStep.h"
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Utils/Byaml/Byaml.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace ksys::qst {
 
+struct Indicator;
 struct Step;
 
 struct Quest {
@@ -16,14 +18,16 @@ public:
 
     bool init(al::ByamlIter* iter);
 
-    bool isStepUnderCapacity() const { return (_140 >= 0 && _140 < mSteps.capacity()); }
-    bool isStepUnderSize() const { return (_140 >= 0 && _140 < mSteps.size()); }
-    bool isNextStepUnderSize() const { return (_140 + 1 >= 0 && _140 + 1 < mSteps.size()); }
+    bool isStepUnderCapacity() const { return (mStepIndex >= 0 && mStepIndex < mSteps.capacity()); }
+    bool isStepUnderSize() const { return (mStepIndex >= 0 && mStepIndex < mSteps.size()); }
+    bool isNextStepUnderSize() const {
+        return (mStepIndex + 1 >= 0 && mStepIndex + 1 < mSteps.size());
+    }
 
     bool x_6(act::Actor* actor) const;
     void initFlags(gdt::Manager* gdm);
     bool flagStuff() const;
-    void setField31();
+    void setStepChangePending();
     ActorData* sub_7100FDA5F8(int idx);
 
     void x_0();
@@ -40,45 +44,39 @@ public:
     void formatMessageFileName(sead::BufferedSafeString* out) const;
     void formatQLNameKey(sead::BufferedSafeString* out) const;
 
-    u32 _8 = 0;
-    u32 _c = 0;
-    u32 _10;
+    u32 mPrevState = 0;  // 0x08 - state before the current one
+    u32 mState = 0;      // 0x0c - 0 idle, 1 active, 2 completed, 3 failed
+    u32 mStateFlags;     // 0x10 - reset whenever the state changes
 
-    gdt::FlagHandle mReady = gdt::InvalidHandle;
-    gdt::FlagHandle mCancelled = gdt::InvalidHandle;
-    gdt::FlagHandle mDependencyFlag = gdt::InvalidHandle;
-    const char* mQuestDependencyFlag = &sead::SafeString::cNullChar;
-
-    u32 mQuestDependencyFlagType = 3;
-
-    u32 mNameHash = 0;
-    u8 mNotPostNote = 0;
-    u8 _31 = 0;
-    u8 _32 = 0;
-    u8 _33 = 0;
-    const char* mLocation = &sead::SafeString::cNullChar;
-    sead::FixedSafeString<64> mName;
-    const char* mOrderer = &sead::SafeString::cNullChar;
-    sead::ObjArray<Step> mSteps;
-    const char* mType = &sead::SafeString::cNullChar;
-    sead::Heap* mHeap;
-    al::ByamlIter* mDataIter = nullptr;
-    u32 mAocVersionFlags = 0;
-    u8 _dc = 0;
-    u8 _dd = 0;
-    u8 mHasTerminalStep = 0;
-    u8 _df = 0;
-    u8 _e0 = 0;
-    u8 mForceRunTelop = 0;
-    u8 _e2 = 0;
-    u8 _e3 = 0;
-    u32 _e4 = 0;
-    sead::FixedSafeString<64> _e8;
-    s32 _140 = -1;  // current or next step?
-    u8 _144 = 0;
-    u32 mNumPhotoTargets = 0;
-    u32 _14c;
-    void* _150 = nullptr;
+    gdt::FlagHandle mReady = gdt::InvalidHandle;                      // 0x14
+    gdt::FlagHandle mCancelled = gdt::InvalidHandle;                  // 0x18
+    gdt::FlagHandle mDependencyFlag = gdt::InvalidHandle;             // 0x1c
+    const char* mQuestDependencyFlag = &sead::SafeString::cNullChar;  // 0x20
+    u32 mQuestDependencyFlagType = 3;                                 // 0x28
+    u32 mNameHash = 0;                                                // 0x2c
+    u8 mNotPostNote = 0;                                              // 0x30
+    u8 mStepChangePending = 0;                             // 0x31 - set by setStepChangePending
+    const char* mLocation = &sead::SafeString::cNullChar;  // 0x38
+    sead::FixedSafeString<64> mName;                       // 0x40
+    const char* mOrderer = &sead::SafeString::cNullChar;   // 0x98
+    sead::ObjArray<Step> mSteps;                           // 0xa0
+    const char* mType = &sead::SafeString::cNullChar;      // 0xc0
+    sead::Heap* mHeap;                                     // 0xc8
+    al::ByamlIter* mDataIter = nullptr;                    // 0xd0
+    u32 mAocVersionFlags = 0;                              // 0xd8
+    u8 _dc = 0;                                            // 0xdc
+    u8 mIsFinished = 0;                                    // 0xdd
+    u8 mHasTerminalStep = 0;                               // 0xde
+    u8 _df = 0;                                            // 0xdf
+    u8 mAllowStepForward = 0;                              // 0xe0
+    u8 mForceRunTelop = 0;                                 // 0xe1
+    u32 mFlags = 0;                                        // 0xe4 - bit 0 forces the "Ready" step
+    sead::FixedSafeString<64> mRequestedStepName;          // 0xe8
+    s32 mStepIndex = -1;                                   // 0x140
+    u8 mStepUpdated = 0;                                   // 0x144
+    u32 mNumPhotoTargets = 0;                              // 0x148
+    Indicator* mIndicator = nullptr;                       // 0x150
 };
+KSYS_CHECK_SIZE_NX150(Quest, 0x158);
 
 }  // namespace ksys::qst

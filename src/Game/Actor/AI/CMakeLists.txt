@@ -1072,6 +1072,7 @@ target_sources(uking PRIVATE
   aiInWaterKeepSelect.h
   aiInWaterSelect.cpp
   aiInWaterSelect.h
+  aiIsAliveEnemyOrWolfOrBearActorFilter.h
   aiIsEnemyOrAwarenessSearchTargetFilter.h
   aiIsPlacementAreaEnemy.cpp
   aiIsPlacementAreaEnemy.h
@@ -1330,6 +1331,7 @@ target_sources(uking PRIVATE
   aiMessageReceiverFortressChatTurn.h
   aiMessageReceiverFortressChatViewTarget.cpp
   aiMessageReceiverFortressChatViewTarget.h
+  aiMessageReceiverHorseRideChaseFail.h
   aiMessageReceiverHorseRideMoveToFail.h
   aiMessageReceiverHorseRideMoveToFinish.h
   aiMessageReceiverHorseRideTurnFail.h

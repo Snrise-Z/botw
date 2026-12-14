@@ -30,7 +30,10 @@ add_library(gsys OBJECT
   include/gsys/gsysModelCubeMapDrawer.h
   include/gsys/gsysModelDrawObj.h
   include/gsys/gsysModelDynamicEnvInfo.h
+  include/gsys/gsysModelMgr.h
+  include/gsys/gsysModelRenderStatistics.h
   include/gsys/gsysModelSharedResource.h
+  include/gsys/gsysModelViewData.h
   include/gsys/gsysModelViewInfo.h
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelRenderContext.h
@@ -60,6 +63,7 @@ add_library(gsys OBJECT
   include/gsys/gsysProcessMeter.h
   include/gsys/gsysRenderBufferContext.h
   include/gsys/gsysResourceEditor.h
+  include/gsys/gsysShaderContext.h
   include/gsys/gsysShaderHolder.h
   include/gsys/gsysSnapshotTexture.h
   include/gsys/gsysSnapshotTextureList.h
@@ -95,12 +99,14 @@ add_library(gsys OBJECT
   src/gsys/gsysModelAutoAnimation.cpp
   src/gsys/gsysModelCubeMapDrawer.cpp
   src/gsys/gsysModelDrawObj.cpp
+  src/gsys/gsysModelRenderContext.cpp
   src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelRenderUnitNodeArray.cpp
   src/gsys/gsysModelRenderUnitProcedural.cpp
   src/gsys/gsysModelResource.cpp
   src/gsys/gsysModelScene.cpp
   src/gsys/gsysModelSceneConfig.cpp
+  src/gsys/gsysModelUnit.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysParticleConfig.cpp
   src/gsys/gsysPointLight.cpp
