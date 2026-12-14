@@ -9,7 +9,7 @@ namespace ksys::gfx {
 class UIModelSceneDrawCb : public gsys::IModelScenePassCallback {
 public:
     UIModelSceneDrawCb();
-    ~UIModelSceneDrawCb();
+    virtual ~UIModelSceneDrawCb();
 
     void drawModelSceneOpa(u32 view_index) override;
 };
