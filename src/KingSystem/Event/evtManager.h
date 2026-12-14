@@ -88,6 +88,9 @@ public:
     EventXlinkInfo* __auto8() const;
     bool hasActiveEvent() const;
 
+    /// Returns the proc link of the active event's "Argument" (or "Current") actor, if any.
+    act::BaseProcLink* __auto5();
+
     /// Returns whether the active event flow's name and entry point match the given names.
     /// An empty entry point matches any entry point.
     bool isActiveEventNameEqualTo(const sead::SafeString& event_name,

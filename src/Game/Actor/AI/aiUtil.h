@@ -18,6 +18,7 @@ class RigidBody;
 }  // namespace ksys::phys
 
 namespace uking::act {
+class MessageSender;
 class MessageSenderBroadCast;
 class NavSearchControl;
 }  // namespace uking::act
@@ -52,6 +53,9 @@ bool isLinkedNpcFlagBit2000Set(ksys::act::BaseProcLink* link);
 
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
+
+/// Returns whether the actor's enemy target is riding (e.g. a horse).
+bool isEnemyTargetRiding(ksys::act::Actor* actor);
 
 /// Returns the link to an aware player actor near @a actor, or the dummy link if there is none.
 ksys::act::BaseProcLink* findAwarePlayerInNearRange(ksys::act::Actor* actor);
@@ -97,8 +101,7 @@ void setBoneControlLookAtPosWithOffset(ksys::act::Actor* actor, const sead::Vect
 void clearBoneControlLookAt(ksys::act::Actor* actor);
 
 /// Sends a broadcast message to the actor linked to the given tracked link.
-bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor,
-                                       uking::act::MessageSenderBroadCast* sender,
+bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor, uking::act::MessageSender* sender,
                                        ksys::act::BaseProcLink* link);
 
 /// Registers the actor linked to `link` as the actor's enemy target, using the given transform.
@@ -108,6 +111,10 @@ void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
 /// Deregisters @a callback from @a actor's damage manager if it is still registered.
 /// @return whether the callback was registered and got removed.
 bool removeDamageCallbackTiming(ksys::act::Actor* actor, ksys::act::DamageCallback* callback);
+
+/// Registers @a callback for the damage event @a event_id on @a actor.
+void addDamageCallback(ksys::act::Actor* actor, s32 event_id,
+                       ksys::act::DamageCallback* callback);
 
 /// Returns whether the actor referenced by @a link cannot be caught (grabbed) by @a actor.
 bool isCatchTargetUncatchable(ksys::act::BaseProcLink* link, f32 dist, f32 speed, f32 angle,
