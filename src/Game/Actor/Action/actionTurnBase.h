@@ -9,7 +9,7 @@ class TurnBase : public ActionEx {
     SEAD_RTTI_OVERRIDE(TurnBase, ActionEx)
 public:
     explicit TurnBase(const InitArg& arg);
-    ~TurnBase() override;
+    ~TurnBase() override = default;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
