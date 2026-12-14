@@ -941,7 +941,7 @@ Handle::Status ResourceMgrTask::requestLoad(Handle* handle, const sead::SafeStri
     if (res::returnFalse())
         stubbedLogFunction();
 
-    return Handle::Status::_7;
+    return Handle::Status::RequestAccepted;
 }
 
 void ResourceMgrTask::requestUnload(Handle* handle) {
@@ -1096,8 +1096,8 @@ Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::S
     handle->waitForReady();
     sead::FixedSafeString<32> empty_string2 = handle->makeEmptyString();
     if (!handle->parseResource(static_cast<Context*>(load_req.mContext))) {
-        if (handle->getStatus() == Handle::Status::_5 ||
-            handle->getStatus() == Handle::Status::_6) {
+        if (handle->getStatus() == Handle::Status::AlreadyLoaded ||
+            handle->getStatus() == Handle::Status::LoadedFromCache) {
             stubbedLogFunction();
             handle->requestUnload();
             handle->setStatusForResourceMgr_(Handle::Status::NoExecute);
@@ -1109,7 +1109,7 @@ Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::S
 
     if (mFlags.isOn(Flag::_400)) {
         const auto& load_arg = handle->getUnit()->getLoadArg();
-        if (is_initializer_thread && handle->getStatus() == Handle::Status::_4 &&
+        if (is_initializer_thread && handle->getStatus() == Handle::Status::LoadSucceeded &&
             load_arg.device == mSeadMainFileDevice && !isFlag4Set()) {
             if (load_req.mPath.findIndex(".bactorpack") == -1) {
                 sead::FormatFixedSafeString<256> message(
