@@ -76,6 +76,7 @@ public:
 
     ksys::act::BaseProcLink* getItemActorLink(s32 index);
     s32 getItemActorNames(ksys::act::Actor* actor, sead::Buffer<sead::FixedSafeString<64>>* names);
+    CarryBoxItemSlot* getUsedSlot(s32 index) { return mUsedSlots[index]; }
 
     void startItemsDemo();
     f32 getItemDemoProgress(ksys::act::BaseProc* actor, f32 time);

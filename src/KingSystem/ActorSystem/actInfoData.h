@@ -178,7 +178,8 @@ private:
 
     s32 mNumActors = 0;
     DebugEntry* mDebugEntries{};
-    u32 _88 = 0;
+    /// Number of debug entries currently in use.
+    u32 mNumDebugEntriesUsed = 0;
     sead::Heap* mDebugHeap{};
 
     static constexpr s32 NumDebugEntries = 512;
