@@ -1,70 +1,75 @@
-#include <gsys/gsysOfxRig.h>
+#include "gsys/gsysOfxRig.h"
 
 #include <cstddef>
-#include <heap/seadHeap.h>
+
+#include <gsys/gsysModel.h>
+#include <gsys/gsysModelUnit.h>
 
 #include "KingSystem/Graphics/aglFxOfxBase.h"
-#include "gsys/gsysModel.h"
-#include "gsys/gsysModelUnit.h"
 #include "gsys/gsysOfxLensFlareRig.h"
 
 namespace gsys {
 
 template <typename Impl>
 OfxRig<Impl>::OfxRig()
-    : ModelRig(), mPresetIndex(-1, "PresetIdx", "プリセット番号", this),
+    : mPresetIndex(-1, "PresetIdx", "プリセット番号", this),
       mOffset(sead::Vector3f::zero, "Offset", "オフセット", this),
-      mDirection(sead::Vector3f::ez, "Direction", "向き", this), _2e8(nullptr) {}
+      mDirection(sead::Vector3f::ez, "Direction", "向き", this) {}
 
 template <typename Impl>
-OfxRig<Impl>::~OfxRig() {}
+OfxRig<Impl>::~OfxRig() = default;
 
 template <typename Impl>
-void OfxRig<Impl>::initialize(int index, sead::Heap* heap) {
-    ModelRig::initialize(index, heap);
-    mHookList.initOffset(offsetof(OfxHook, mBindNode));
+void OfxRig<Impl>::initialize(int x, sead::Heap* heap) {
+    ModelRig::initialize(x, heap);
+    mHooks.initOffset(offsetof(OfxHook, mBindNode));
 }
 
 template <typename Impl>
 void OfxRig<Impl>::update() {
-    for (OfxHook& hook : mHookList) {
-        if (hook.mObj == nullptr)
+    for (auto it = mHooks.begin(), end = mHooks.end(); it != end; ++it) {
+        OfxHook* hook = &*it;
+        if (!hook->mObj)
             continue;
 
-        ModelUnit* unit = hook.mModel->getUnits()[hook.mModelUnitIndex]->mModelUnit;
         sead::Matrix34f mtx;
-        unit->safeGetBoneWorldMatrix(&mtx, hook.mBoneIndex);
+        ModelUnit* unit = hook->mModel->getUnits()[hook->mKey.model_unit_index]->mModelUnit;
+        unit->safeGetBoneWorldMatrix(&mtx, hook->mKey.bone_index);
 
-        sead::Vector3f offset;
-        offset.setMul(mtx, mOffset.ref());
+        sead::Vector3f position;
+        position.setMul(mtx, mOffset.ref());
         sead::Vector3f direction = mDirection.ref();
         direction.rotate(mtx);
 
-        updateObj_(hook.mObj, mtx, offset, direction);
+        updateObj_(hook->mObj, mtx, position, direction);
     }
 }
 
 template <typename Impl>
 void OfxRig<Impl>::drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
-                             const sead::Matrix44f& mtx2, int index) const {
-    for (OfxHook& hook : mHookList) {
-        if (hook.mObj == nullptr)
+                             const sead::Matrix44f& mtx2, s32 index) const {
+    for (auto it = mHooks.begin(), end = mHooks.end(); it != end; ++it) {
+        OfxHook* hook = &*it;
+        if (!hook->mObj)
             continue;
 
-        reinterpret_cast<agl::fx::OfxBase*>(hook.mObj->mOfx)->requestDebugDraw();
-        reinterpret_cast<agl::fx::OfxBase*>(hook.mObj->mOfx)->drawDebugOfx(context, index);
+        reinterpret_cast<agl::fx::OfxBase*>(hook->mObj->mOfx)->mDrawFlags |= 0x80;
+        reinterpret_cast<agl::fx::OfxBase*>(hook->mObj->mOfx)->drawDebugOfx(context, index);
     }
 }
 
 template <typename Impl>
-void OfxRig<Impl>::bindBone_(Model*, const BoneAccessKey&, const sead::SafeString&) {}
+void OfxRig<Impl>::bindBone_(Model* model, const BoneAccessKey& key, const sead::SafeString& name) {
+}
 
 template <typename Impl>
-void OfxRig<Impl>::bindMaterial_(Model*, const MaterialAccessKey&, const sead::SafeString&) {}
+void OfxRig<Impl>::bindMaterial_(Model* model, const MaterialAccessKey& key,
+                                 const sead::SafeString& name) {}
 
 template <typename Impl>
-void OfxRig<Impl>::release_(Model*, int) {}
+void OfxRig<Impl>::release_(Model* model, int index) {}
 
+template class OfxRig<OfxLensFlareImpl>;
 template class OfxRig<OfxLargeLensFlareImpl>;
 
 }  // namespace gsys

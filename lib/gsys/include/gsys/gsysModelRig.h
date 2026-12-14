@@ -8,6 +8,7 @@
 #include <utility/aglParameterObj.h>
 #include "gsys/gsysINamedObj.h"
 #include "gsys/gsysModelAccessKey.h"
+#include "gsys/gsysModelRigRttiBase.h"
 
 namespace agl {
 class DrawContext;
@@ -22,39 +23,30 @@ namespace gsys {
 class Model;
 class MaterialAccessKey;
 
-/// The RTTI root that ModelRig's base class (agl::env::EnvObj) contributes. EnvObj's RTTI
-/// helpers are not modelled in the agl stub yet, so the root is reproduced here.
-class ModelRigBaseRtti {
-public:
-    static const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfoStatic() {
-        static const sead::RuntimeTypeInfo::Root typeInfo;
-        return &typeInfo;
-    }
-
-    static bool
-    checkDerivedRuntimeTypeInfoStatic(const sead::RuntimeTypeInfo::Interface* typeInfo) {
-        return typeInfo == getRuntimeTypeInfoStatic();
-    }
-};
-
 // TODO: this class has not been decompiled yet.
 class ModelRig : public agl::utl::IParameterObj, public agl::utl::INamedObj {
 public:
+    // sead RTTI. Hand-written instead of SEAD_RTTI_OVERRIDE(ModelRig, ModelRigRttiBase) because
+    // ModelRig's declared bases (agl::utl::IParameterObj/INamedObj) do not expose
+    // getRuntimeTypeInfo, so the generated `override` markers would not compile.
     static const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfoStatic() {
-        static const sead::RuntimeTypeInfo::Derive<ModelRigBaseRtti> typeInfo;
+        static const sead::RuntimeTypeInfo::Derive<ModelRigRttiBase> typeInfo;
         return &typeInfo;
     }
 
     static bool
     checkDerivedRuntimeTypeInfoStatic(const sead::RuntimeTypeInfo::Interface* typeInfo) {
-        return typeInfo == getRuntimeTypeInfoStatic();
+        // ModelRig's own type info is not part of the chain that derived rigs walk (their RTTI only
+        // checks the base root in the original); checkDerivedRuntimeTypeInfo below adds it.
+        return ModelRigRttiBase::checkDerivedRuntimeTypeInfoStatic(typeInfo);
     }
 
     virtual bool
     checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* typeInfo) const {
-        if (checkDerivedRuntimeTypeInfoStatic(typeInfo))
+        if (typeInfo == getRuntimeTypeInfoStatic())
             return true;
-        return ModelRigBaseRtti::checkDerivedRuntimeTypeInfoStatic(typeInfo);
+
+        return checkDerivedRuntimeTypeInfoStatic(typeInfo);
     }
 
     virtual const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfo() const {

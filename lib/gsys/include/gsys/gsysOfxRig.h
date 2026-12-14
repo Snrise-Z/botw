@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadListImpl.h>
 #include <container/seadOffsetList.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
@@ -19,6 +20,7 @@ class Heap;
 
 namespace gsys {
 
+class MaterialAccessKey;
 class Model;
 class ModelUnit;
 
@@ -34,9 +36,9 @@ public:
         OfxObj() : mIndex(-1), mOfx(nullptr), mPresetIndex(-1), mHook(nullptr) {}
         virtual ~OfxObj() {}
 
-        int mIndex;        // 0x08
+        s32 mIndex;        // 0x08
         Impl* mOfx;        // 0x10
-        int mPresetIndex;  // 0x18
+        s32 mPresetIndex;  // 0x18
         OfxHook* mHook;    // 0x20
     };
 
@@ -44,16 +46,15 @@ public:
     class OfxHook {
     public:
         OfxHook()
-            : mListNode(), mObj(nullptr), mModel(nullptr), mModelUnitIndex(-1), mBoneIndex(-1),
-              mBindNode(), mRig(nullptr), mState(-1), mPrevState(0) {}
+            : mListNode(), mObj(nullptr), mModel(nullptr), mKey(), mBindNode(), mRig(nullptr),
+              mState(-1), mPrevState(0) {}
         virtual ~OfxHook() {}
         virtual void updateFromModel(ModelUnit* unit, u32 flags, f32);
 
         sead::ListNode mListNode;  // 0x08
         OfxObj* mObj;              // 0x18
         Model* mModel;             // 0x20
-        s16 mModelUnitIndex;       // 0x28
-        s16 mBoneIndex;            // 0x2a
+        BoneAccessKey mKey;        // 0x28
         sead::ListNode mBindNode;  // 0x30
         OfxRig* mRig;              // 0x40
         s16 mState;                // 0x48
@@ -63,28 +64,31 @@ public:
     OfxRig();
     ~OfxRig() override;
 
-    void initialize(int index, sead::Heap* heap) override;
+    void initialize(int x, sead::Heap* heap) override;
     void update() override;
     void drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
-                   const sead::Matrix44f& mtx2, int index) const override;
+                   const sead::Matrix44f& mtx2, s32 index) const override;
     void bindBone_(Model* model, const BoneAccessKey& key, const sead::SafeString& name) override;
     void bindMaterial_(Model* model, const MaterialAccessKey& key,
                        const sead::SafeString& name) override;
     void release_(Model* model, int index) override;
 
-    /// Applies the final transform of a bound Ofx to its effect instance.
-    virtual void updateObj_(OfxObj* obj, const sead::Matrix34f& mtx, const sead::Vector3f& offset,
+    /// The preset index selected by the rig's "PresetIdx" parameter.
+    s32 getPresetIndex() const { return mPresetIndex.ref(); }
+
+protected:
+    /// Applies the computed position and direction to one occluded effect. Implemented by the
+    /// concrete rig class, which knows the effect type.
+    virtual void updateObj_(OfxObj* obj, const sead::Matrix34f& mtx, const sead::Vector3f& position,
                             const sead::Vector3f& direction) const = 0;
 
-    /// The preset index selected by the rig's "PresetIdx" parameter.
-    int getPresetIndex() const { return mPresetIndex.ref(); }
-
 private:
-    sead::OffsetList<OfxHook> mHookList;             // 0x260
-    agl::utl::Parameter<int> mPresetIndex;           // 0x278
+    /// The hooks currently bound to this rig.
+    sead::OffsetList<OfxHook> mHooks;                // 0x260
+    agl::utl::Parameter<s32> mPresetIndex;           // 0x278
     agl::utl::Parameter<sead::Vector3f> mOffset;     // 0x298
     agl::utl::Parameter<sead::Vector3f> mDirection;  // 0x2c0
-    void* _2e8 = nullptr;                            // 0x2e8
+    u8 _2e8[0x2f0 - 0x2e8] = {};                     // 0x2e8
 };
 
 }  // namespace gsys
