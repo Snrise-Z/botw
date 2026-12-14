@@ -2,6 +2,7 @@
 
 #include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorParts.h"
 
 namespace ksys::act {
 class ActorLinkConstDataAccess;
@@ -14,6 +15,10 @@ namespace uking::act {
 /// NPCBase base class is not decompiled yet.
 class NPC : public ksys::act::Actor {
     SEAD_RTTI_OVERRIDE(NPC, ksys::act::Actor)
+public:
+    /// Returns the NPC's parts actor list.
+    ksys::act::ActorParts* getPartsActorList() final override { return &mPartsActorList; }
+
 private:
     // Actor's trailing padding is reused by the derived class, so this region starts at 0x83c.
     u8 _83c[0x7d];  // 0x83c
@@ -37,7 +42,14 @@ public:
     s32 mTerrorLevel;  // 0xc74
 
 private:
-    u8 _c78[0x370];  // 0xc78
+    u8 _c78[0x330];  // 0xc78
+
+public:
+    /// The NPC's parts actor list.
+    ksys::act::ActorParts mPartsActorList;  // 0xfa8
+
+private:
+    u8 _fc0[0x28];  // 0xfc0
 
 public:
     /// NPC state flags. Bit 19 marks the NPC as asleep, bit 20 as awakened.

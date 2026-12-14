@@ -208,14 +208,14 @@ bool GanonFarAttackRootOnWall::isAnyIronPileMagneGrabbed() {
     if (max < 0)
         return false;
 
-    auto& parts = enemy->getPartsActorList();
+    auto* parts = enemy->getPartsActorList();
     for (s32 i = 0; i <= max; ++i) {
         const sead::FormatFixedSafeString<64> name("IronPile%d", i);
-        if (!ksys::act::getActorPartsActor(&parts, name).hasProc())
+        if (!ksys::act::getActorPartsActor(parts, name).hasProc())
             continue;
 
         ksys::act::ActorLinkConstDataAccess accessor;
-        ksys::act::acquireActor(&ksys::act::getActorPartsActor(&parts, name), &accessor);
+        ksys::act::acquireActor(&ksys::act::getActorPartsActor(parts, name), &accessor);
         if (accessor.isMagneGrabbed())
             return true;
     }
@@ -234,14 +234,14 @@ void GanonFarAttackRootOnWall::notifyIronPileParts() {
     if (max < 0)
         return;
 
-    auto& parts = enemy->getPartsActorList();
+    auto* parts = enemy->getPartsActorList();
     for (s32 i = 0; i <= max; ++i) {
         const sead::FormatFixedSafeString<64> name("IronPile%d", i);
-        if (!ksys::act::getActorPartsActor(&parts, name).hasProc())
+        if (!ksys::act::getActorPartsActor(parts, name).hasProc())
             continue;
 
         ksys::act::ActorLinkConstDataAccess accessor;
-        ksys::act::acquireActor(&ksys::act::getActorPartsActor(&parts, name), &accessor);
+        ksys::act::acquireActor(&ksys::act::getActorPartsActor(parts, name), &accessor);
         mActor->sendMessageMaybe(*accessor.getMessageTransceiverId(), ksys::MessageType(0x08000004),
                                  nullptr, true);
     }
