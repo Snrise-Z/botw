@@ -150,6 +150,9 @@ public:
     /// Removes the animator from the list of animators that the screen updates.
     void eraseAnimatorFromActiveList(Animator* animator);
 
+    /// Marks the screen's panes for capture by the album.
+    void requestCapture_();
+
     /// Looks up a parts layout by name in this screen's layout.
     LayoutEx* findPartsLayout_(const char* name);
     /// @return the box cursor node that is currently active, if any.

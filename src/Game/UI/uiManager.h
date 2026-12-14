@@ -95,6 +95,9 @@ bool isEventPlaying();
 /// 0x7100aa8e5c: returns whether an overlay screen is being opened or is already open.
 bool isOverlayScreenOpeningOrOpenMaybe();
 
+/// 0x7100a9ba78: returns whether the given equipment-changed flag is set.
+bool isEquipChangedFlagSet(s32 flag);
+
 /// 0x7100aa94c4: shows or hides the pane of the given layout.
 /// @return whether the pane's visibility changed.
 bool setWidgetPaneVisible(eui::LayoutEx* layout, bool visible);

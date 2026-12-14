@@ -31,6 +31,11 @@ public:
     virtual void onCloseStart();
     virtual void onCloseEnd();
 
+    /// Requests that the control be opened. @return whether the request was accepted.
+    bool requestOpen(bool param);
+    /// Requests that the control be closed. @return whether the request was accepted.
+    bool requestClose(bool param);
+
     /// Offset of the node that links this control into a screen's control list.
     static constexpr auto getListNodeOffset() { return offsetof(Control, mListNode); }
 

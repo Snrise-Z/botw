@@ -29,6 +29,8 @@ target_sources(uking PRIVATE
   uiMainScreenAppGaugePart.h
   uiMainScreenArrowPart.cpp
   uiMainScreenArrowPart.h
+  uiMainScreenMsgPart.cpp
+  uiMainScreenMsgPart.h
   uiMainScreenWeatherPart.cpp
   uiMainScreenWeatherPart.h
   uiManager.h
