@@ -4,11 +4,14 @@
 #include <common/aglGPUMemAddr.h>
 #include <common/aglGPUMemBlock.h>
 #include <common/aglTextureData.h>
-#include <nn/image.h>
 #include <utility/aglTextureDataInitializerRAW.h>
+#include <utility/aglTextureTileConverter.h>
+
+// nnsdk ships an older nn/image.h that comes first in the include path and shadows the game's
+// header, so pull the game's header in by path.
+#include "../../../lib/NintendoSDK/include/nn/image.h"
 
 #include "KingSystem/Graphics/aglGPUMemAddrBase.h"
-#include "KingSystem/Graphics/aglTextureTileConverter.h"
 #include "KingSystem/System/OverlayArenaSystem.h"
 #include "KingSystem/System/UI/euiDynamicCapturePane.h"
 
@@ -65,11 +68,13 @@ void PictureResource::releaseTextureSlot1() {
     mTextureData1 = nullptr;
 }
 
-// NON_MATCHING: register allocation and instruction scheduling only; the work-buffer size, the
+// NON_MATCHING: register allocation and instruction scheduling differ (the work-buffer size, the
 // decoded texture size and the GPU memory alignment end up in different registers, and the
-// allocatable-size check is ordered differently. The original also zeroes the (not yet constructed)
-// GPU memory address on the tryAllocBuffer failure path, which this build's optimiser drops because
-// the value is never read there. All calls, checks and results are identical.
+// allocatable-size check is ordered differently), and the original also keeps the dead
+// default-value stores of the not-yet-constructed GPU address on the tryAllocBuffer failure path.
+// The stack frame is 0xe0 instead of 0x100 because the pinned nn::image header only declares the
+// first 0x38 bytes of nn::image::JpegDecoder (the 0x50-byte EXIF tail is missing). All calls,
+// checks and results are identical.
 bool PictureResource::decodeJpegIntoSlot(s32 decode_param, bool slot1) {
     if (slot1)
         releaseTextureSlot1();
@@ -89,7 +94,7 @@ bool PictureResource::decodeJpegIntoSlot(s32 decode_param, bool slot1) {
     const nn::image::Dimension dimension = decoder.GetAnalyzedDimension();
     const u32 byte_size = agl::TextureTileConverter::calcByteSize(
         agl::TextureType::cTextureType_2D, agl::TextureFormat::cTextureFormat_R8_G8_B8_A8_SRGB,
-        dimension.width, dimension.height, 1, 1, agl::TextureTileConverter::Mode::cMode_2);
+        dimension.width, dimension.height, 1, 1, agl::TextureTileConverter::cMode_Tiled);
 
     sead::Heap* heap = ksys::OverlayArenaSystem::instance()->getJpegHeap();
     if (!heap)
