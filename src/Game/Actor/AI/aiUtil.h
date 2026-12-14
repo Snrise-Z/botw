@@ -42,6 +42,10 @@ ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
 /// Returns the noticed actor links of @a actor if it is an enemy or an NPC, or nullptr.
 uking::act::NoticedActorLinks* getEnemyOrNpcNoticedActorLinks(ksys::act::Actor* actor);
 
+/// Returns whether the NPC referenced by @a link has the NPC flag bit 2000 set.
+/// The body (0x71005d777c) has not been decompiled yet; only its signature is known.
+bool isLinkedNpcFlagBit2000Set(ksys::act::BaseProcLink* link);
+
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
 

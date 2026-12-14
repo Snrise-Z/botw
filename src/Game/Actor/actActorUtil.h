@@ -58,6 +58,10 @@ bool isRuneAiming(const ksys::act::Actor* actor);
 /// The body (0x710084cdec) has not been decompiled yet; only its signature is known.
 bool isRuneUseTriggered(const ksys::act::Actor* actor);
 
+/// @return whether the player is currently dead.
+/// The body (0x710072b660) has not been decompiled yet; only its signature is known.
+bool isPlayerDead();
+
 /// Always returns true. The body (0x71008529e8) has not been decompiled yet; only its signature
 /// is known.
 bool return1_0();
