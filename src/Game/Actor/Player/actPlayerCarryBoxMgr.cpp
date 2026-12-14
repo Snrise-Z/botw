@@ -22,10 +22,15 @@
 
 namespace uking {
 
-namespace {
+/// Debug flag stored in the game's .data section; it selects between deriving the put direction
+/// from the screen centre ray and from the player's forward vector.
+bool sUseScreenRayForPutDir = true;
 
-/// Whether attaching a carry box to the player should send the grab messages.
+/// Debug flag stored in the game's .data section; whether attaching a carry box to the player
+/// should send the grab messages.
 bool sSendCarryBoxMessages = true;
+
+namespace {
 
 bool isEffectActive(eft::Effect& effect) {
     auto* event = static_cast<xlink2::EventELink*>(effect.mELink.getEvent());
@@ -37,8 +42,9 @@ bool isEffectActive(eft::Effect& effect) {
 
 SEAD_SINGLETON_DISPOSER_IMPL(PlayerCarryBoxMgr)
 
-// NON_MATCHING: pure codegen difference. The item put offset table is initialised with more and
-// differently scheduled stores than the original; all stored values are identical.
+// NON_MATCHING: pure codegen difference. The demo matrices are copied from the
+// sead::Matrix34f::ident global with memcpy instead of the original's register stores, and the
+// item put offset stores are scheduled in a different order; every stored value is identical.
 PlayerCarryBoxMgr::PlayerCarryBoxMgr() : mTransceiver(*this) {
     for (auto& mtx : mDemoItemMtx)
         mtx = sead::Matrix34f::ident;
@@ -59,7 +65,20 @@ PlayerCarryBoxMgr::PlayerCarryBoxMgr() : mTransceiver(*this) {
     mItemPutOffsets[4][3].set(0.0f, 0.14f, 0.35f);
     mItemPutOffsets[4][4].set(0.08f, 0.048f, 0.29f);
 
+    // The entries that no supported number of items uses are cleared as well.
+    mItemPutOffsets[0][1].set(0, 0, 0);
+    mItemPutOffsets[0][2].set(0, 0, 0);
+    mItemPutOffsets[0][3].set(0, 0, 0);
+    mItemPutOffsets[0][4].set(0, 0, 0);
+    mItemPutOffsets[1][2].set(0, 0, 0);
+    mItemPutOffsets[1][3].set(0, 0, 0);
+    mItemPutOffsets[1][4].set(0, 0, 0);
+    mItemPutOffsets[2][3].set(0, 0, 0);
+    mItemPutOffsets[2][4].set(0, 0, 0);
+    mItemPutOffsets[3][4].set(0, 0, 0);
+
     auto* random = sead::GlobalRandom::instance();
+#pragma clang loop unroll(disable)
     for (auto& dir : mScatterDirs) {
         dir.set(random->getF32() * 2.0f - 1.0f, random->getF32() * 2.0f - 1.0f,
                 random->getF32() * 2.0f - 1.0f);
@@ -105,6 +124,51 @@ bool PlayerCarryBoxMgr::getCarryBoxMtx(sead::Matrix34f* out) {
     ksys::act::acquireActor(&mPlayerLink, &accessor);
     *out = accessor.getActorMtx();
     return true;
+}
+
+// NON_MATCHING: pure codegen difference. A few temporaries are placed in different stack slots,
+// so the frame layout and the store scheduling around the calls differ; the calls and the logic
+// are identical.
+ksys::act::Actor* PlayerCarryBoxMgr::createPlayerPutCarryBox() {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    mFlags.reset(Flag::IsReturningItems);
+
+    uking::act::ActorInstParams params;
+    params->add(true, "IsPlayerPut");
+
+    ksys::res::ResourceMgrTask::instance()->controlField9c0d88(false);
+    auto* actor = ksys::act::ActorCreator::instance()->createActor(
+        "CarryBox", ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), &params, false, false);
+    ksys::res::ResourceMgrTask::instance()->controlField9c0d88(true);
+
+    if (!actor)
+        return nullptr;
+
+    sead::Matrix34f mtx = sead::Matrix34f::ident;
+    uking::calcPlayerPutCarryBoxMtx(&mtx, mtx, actor);
+    actor->setMatrix(mtx, nullptr);
+
+    if (auto* body = actor->getMainBody())
+        body->setGravityFactor(0.0f);
+
+    if (sUseScreenRayForPutDir) {
+        sead::Vector2f screen_pos;
+        uking::act::scaleByViewportHalfSize(&screen_pos, sead::Vector2f::zero);
+        sead::Vector3f dir;
+        if (!uking::act::calcScreenPosToWorldRayDir(screen_pos, &dir))
+            return actor;
+        mPutDir = dir;
+    } else {
+        ksys::act::ActorLinkConstDataAccess player;
+        uking::act::PlayerInfo::getPlayerMaybe(&player);
+        const sead::Matrix34f& player_mtx = player.getActorMtx();
+        mPutDir.set(player_mtx.m[0][2], player_mtx.m[1][2], player_mtx.m[2][2]);
+    }
+
+    mPutDir.y = 0.0f;
+    mPutDir.normalize();
+    return actor;
 }
 
 // NON_MATCHING: only instruction selection and scheduling differ; the logic is identical.

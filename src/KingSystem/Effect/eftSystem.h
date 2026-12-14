@@ -47,6 +47,7 @@ public:
 
     /// Searches for the ELink asset @p asset_key_name on the system's ELink user and stores the
     /// emitted handle in @p handle.
+    /// The original symbol is unnamed (Effect::__auto3); only the behaviour is known.
     void searchAndEmitELink(const sead::SafeString& asset_key_name, xlink2::HandleELink* handle);
 
 private:

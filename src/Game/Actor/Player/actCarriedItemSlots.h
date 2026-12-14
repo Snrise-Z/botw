@@ -58,7 +58,6 @@ public:
     bool isInActiveCarryBoxDemo() const;
 
     s32 getNumItems() const;
-    s32 getNumFairyItems() const;
     void setLaunchTargetPos(const sead::Vector3f& pos) { mLaunchTargetPos = pos; }
 
     // Not part of this batch (declared for completeness).

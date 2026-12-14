@@ -81,13 +81,13 @@ public:
     /* 0x260 */ sead::Vector2f mPutMarkerScale{0.1f, 1.0f};
     /* 0x268 */ sead::Vector2f mPutMarkerAlpha{0.1f, 0.32f};
     /* 0x270 */ f32 mDemoProgress = 0;
-    /* 0x274 */ sead::Vector3f mLaunchTargetPos{0.0f, 0.0f, 0.1f};
+    /* 0x274 */ sead::Vector3f mLaunchTargetPos{0.0f, 0.0f, 2.0f};
     /* 0x280 */ eft::Effect mPutMarkerOkEffect;
     /* 0x2a0 */ eft::Effect mPutMarkerNgEffect;
     /* 0x2c0 */ eft::Effect mPutMarkerAirEffect;
-    /* 0x2e0 */ sead::Vector3f mPutMarkerPos = sead::Vector3f::zero;
+    /* 0x2e0 */ sead::Vector3f mPutMarkerPos = sead::Vector3f::ey;
     /* 0x2ec */ f32 mPutMarkerProgress = 0;
-    /* 0x2f0 */ sead::Vector3f mPutDir = sead::Vector3f::zero;
+    /* 0x2f0 */ sead::Vector3f mPutDir = sead::Vector3f::ez;
     /* 0x300 */ ksys::act::BaseProcLink mPlayerLink;
     /* 0x310 */ CarriedItemSlots* mCarriedItemSlots = nullptr;
     /* 0x318 */ CarriedItemSlots mSlots{nullptr};
