@@ -9,6 +9,10 @@ class PerspectiveProjection;
 class Viewport;
 }  // namespace sead
 
+namespace ksys::act {
+class Actor;
+}  // namespace ksys::act
+
 namespace uking::act {
 
 /// Scales @a pos (a position in the [-1, 1] screen space) by the half size of the viewport and
@@ -49,6 +53,10 @@ f32 clampMinDistanceMaybe(f32 distance);
 
 /// Clamps @a fovy (in radians) to the range the polar coordinate camera allows.
 f32 clampFovyRad(f32 fovy);
+
+/// Writes the world matrix of @a actor for the camera and returns whether it could be computed.
+/// The body (at 0x71009258b0) has not been decompiled yet; only its signature is known.
+bool tryGetActorMtxForCamera(ksys::act::Actor* actor, sead::Matrix34f* mtx);
 
 }  // namespace uking::act
 
