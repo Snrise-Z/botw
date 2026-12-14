@@ -52,6 +52,8 @@ public:
     void AddButton(ControlBase& button) { mButtons.push_back(button); }
 
 protected:
+    friend class ControlCreator;
+
     typedef nn::util::IntrusiveList<
         ControlBase,
         nn::util::IntrusiveListMemberNodeTraits<ControlBase, &ControlBase::m_Link, ControlBase>>

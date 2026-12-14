@@ -50,10 +50,10 @@ public:
     SEAD_RTTI_OVERRIDE(DamageManagerBase, ksys::act::IDamageManager)
 
     u32 getDamage() override;
-    s32 getField48() override { return mField_48; }
+    s32 getImpulse() override { return mImpulse; }
     s32 getMinDmg() override { return mMinDmg; }
-    s32 getField50() override { return mField_50; }
-    s32 getField54() override { return mField_54; }
+    s32 getReactionType() override { return mReactionType; }
+    s32 getDamageType() override { return mDamageType; }
     bool checkDamageFlags(s32 damage_flag) override { return false; }
     s32 getFlags2() override { return mFlags2; }
     virtual f32 getStasisBlowPowerRatio() { return 0.0f; }
@@ -126,17 +126,28 @@ public:
     inline void tryApplyDamageRecovery(s32& damage);
 
 protected:
-    /* 0x40 */ s32 mField_40 = 0;
+    /// Damage cause flags of the strongest attack received. Written by addDamage() but not read
+    /// by any decompiled function yet.
+    /* 0x40 */ s32 mDamageCauseFlags = 0;
+    /// Damage accumulated from all received attacks.
     /* 0x44 */ s32 mDamage = 0;
-    /* 0x48 */ s32 mField_48 = 0;
+    /// Impulse accumulated from all received attacks.
+    /* 0x48 */ s32 mImpulse = 0;
     /* 0x4c */ s32 mMinDmg = 0;
-    /* 0x50 */ s32 mField_50 = -1;
-    /* 0x54 */ s32 mField_54 = -1;
+    /// Reaction type of the strongest attack received (-1 when none).
+    /* 0x50 */ s32 mReactionType = -1;
+    /// Damage type of the strongest attack received (-1 when none).
+    /* 0x54 */ s32 mDamageType = -1;
     /* 0x58 */ s32 mFlags2 = 0;
-    /* 0x5c */ s32 mDamageType = 0;
+    /// How the damage was applied: 0 for a sensor attack, 2 for shield surfing, 3 for shield
+    /// damage received, etc. Controls which data the derived damage managers use.
+    /* 0x5c */ s32 mDamageCause = 0;
     /* 0x60 */ s32 mReactionIndex = -1;
-    /* 0x64 */ u8 mField_64 = 0;
+    /// Forces the result of the reaction flag checks: bit 0 forces a reaction, bit 1 suppresses
+    /// it, bit 2 forces a secondary reaction and bit 3 suppresses that one.
+    /* 0x64 */ u8 mDamageFlagOverride = 0;
     /* 0x65 */ bool mIsOwnedByPlayer = false;
+    // Reserved padding: never written or read by any function in the binary.
     /* 0x66 */ u8 _66[0x2];
 };
 KSYS_CHECK_SIZE_NX150(DamageManagerBase, 0x68);
