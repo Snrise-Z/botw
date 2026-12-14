@@ -63,6 +63,8 @@ public:
     s32 getNumItems();
     s32 getNumFairyItems();
 
+    void setLaunchTargetPos(const sead::Vector3f& pos) { mLaunchTargetPos = pos; }
+
     void getItemPutRotate(sead::Vector3f* out, s32 index);
     void getItemPutOffset(sead::Vector3f* out, s32 index);
 
