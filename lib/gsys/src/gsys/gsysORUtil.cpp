@@ -46,6 +46,11 @@ static const char* const sIconName[] = {
     "被写界深度",
     "ブルーム",
     "NW_3DEditor1",
+    "NW_3DEditor2",
+    "NW_3DEditor3",
+    "NW_3DEditor4",
+    "NW_3DEditor5",
+    "NW_3DEditor6",
 };
 
 static const char* const sCategoryNameShort[] = {

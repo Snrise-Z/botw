@@ -123,13 +123,13 @@ PlacementMapMgr::PlacementMapMgr(sead::Heap* heap, MapProperties* map_props, Pla
 
         sead::FixedSafeString<128> mubin_path;
         if (!placement::getMubinPath(map_props, &mubin_path, column, row)) {
-            map._388 = 0;
+            map.mMapKind = 0;
             map.mIdx = i;
             map.mCol = column;
             map.mRow = row;
             map.mMubinPath = sead::SafeString::cEmptyString;
             map.mFolderAndFile = sead::SafeString::cEmptyString;
-            map._38c = -1;
+            map.mOpenWorldMapIdx = -1;
             map.mSkipLoadStaticMap = false;
         } else {
             sead::FixedSafeString<32> map_type;
@@ -140,13 +140,13 @@ PlacementMapMgr::PlacementMapMgr(sead::Heap* heap, MapProperties* map_props, Pla
             map_props->getMapFileName(file_name, column, row);
             sead::Path::getFileName(&base_name, file_name);
             folder.format("%s/%s", map_type.cstr(), base_name.cstr());
-            map._388 = 0;
+            map.mMapKind = 0;
             map.mIdx = i;
             map.mCol = column;
             map.mRow = row;
             map.mMubinPath = mubin_path;
             map.mFolderAndFile = folder;
-            map._38c = -1;
+            map.mOpenWorldMapIdx = -1;
             map.mSkipLoadStaticMap = false;
         }
     }
@@ -180,13 +180,13 @@ PlacementMapMgr::PlacementMapMgr(sead::Heap* heap, MapProperties* map_props, Pla
 
     for (s32 i = 0; i < 0x40; ++i, ++idx) {
         auto& map = mMaps[idx];
-        map._388 = 3;
+        map.mMapKind = 3;
         map.mIdx = idx;
         map.mCol = -1;
         map.mRow = -1;
         map.mMubinPath = "";
         map.mFolderAndFile = "";
-        map._38c = i;
+        map.mOpenWorldMapIdx = i;
         map.mSkipLoadStaticMap = true;
     }
 
@@ -490,7 +490,7 @@ void PlacementMapMgr::updateNeedLoadDynMapCounts(s32 x, s32 z) {
 
         for (s32 j = 0; j < 4; ++j) {
             if (map->x_1(j, fx, fz)) {
-                if (map->mRes[j].mStatus < PlacementMap::HkscRes::Status::_2)
+                if (map->mRes[j].mStatus < PlacementMap::HkscRes::Status::Parsed)
                     ++need_load_physics;
             }
         }
@@ -542,21 +542,21 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree
                 for (s32 j = 0; j < 4; ++j) {
                     PlacementMap::HkscRes::Status status;
                     switch (map->mRes[j].mStatus) {
-                    case PlacementMap::HkscRes::Status::_1:
+                    case PlacementMap::HkscRes::Status::Loading:
                         map->unloadHksc(j);
-                        status = PlacementMap::HkscRes::Status::_0;
+                        status = PlacementMap::HkscRes::Status::Unloaded;
                         break;
-                    case PlacementMap::HkscRes::Status::_2:
-                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_5;
+                    case PlacementMap::HkscRes::Status::Parsed:
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::Removed;
                         map->clearStaticCompoundActorId(j);
-                        status = PlacementMap::HkscRes::Status::_0;
+                        status = PlacementMap::HkscRes::Status::Unloaded;
                         break;
-                    case PlacementMap::HkscRes::Status::_3:
-                        status = PlacementMap::HkscRes::Status::_4;
+                    case PlacementMap::HkscRes::Status::InWorld:
+                        status = PlacementMap::HkscRes::Status::Unloading;
                         break;
-                    case PlacementMap::HkscRes::Status::_5:
+                    case PlacementMap::HkscRes::Status::Removed:
                         map->clearStaticCompoundActorId(j);
-                        status = PlacementMap::HkscRes::Status::_0;
+                        status = PlacementMap::HkscRes::Status::Unloaded;
                         break;
                     default:
                         continue;
@@ -621,33 +621,33 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree
                 auto status = map->mRes[j].mStatus;
 
                 if (map->x_1(j, x, z)) {
-                    if (status == PlacementMap::HkscRes::Status::_0) {
+                    if (status == PlacementMap::HkscRes::Status::Unloaded) {
                         const bool flag = (PlacementMgr::instance()->_68c & 1) != 0;
                         if (map->loadStaticCompound(j, flag, false)) {
-                            map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_1;
+                            map->mRes[j].mStatus = PlacementMap::HkscRes::Status::Loading;
                             do_x2 = true;
                         } else {
                             status = map->mRes[j].mStatus;
-                            if (status == PlacementMap::HkscRes::Status::_1)
+                            if (status == PlacementMap::HkscRes::Status::Loading)
                                 do_x2 = true;
-                            else if (status == PlacementMap::HkscRes::Status::_5)
+                            else if (status == PlacementMap::HkscRes::Status::Removed)
                                 do_clear = true;
                         }
-                    } else if (status == PlacementMap::HkscRes::Status::_1) {
+                    } else if (status == PlacementMap::HkscRes::Status::Loading) {
                         do_x2 = true;
-                    } else if (status == PlacementMap::HkscRes::Status::_5) {
+                    } else if (status == PlacementMap::HkscRes::Status::Removed) {
                         do_clear = true;
                     }
                 } else {
-                    if (status == PlacementMap::HkscRes::Status::_3) {
-                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_4;
-                    } else if (status == PlacementMap::HkscRes::Status::_2) {
-                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_5;
+                    if (status == PlacementMap::HkscRes::Status::InWorld) {
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::Unloading;
+                    } else if (status == PlacementMap::HkscRes::Status::Parsed) {
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::Removed;
                         do_clear = true;
-                    } else if (status == PlacementMap::HkscRes::Status::_1) {
+                    } else if (status == PlacementMap::HkscRes::Status::Loading) {
                         map->unloadHksc(j);
-                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_0;
-                    } else if (status == PlacementMap::HkscRes::Status::_5) {
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::Unloaded;
+                    } else if (status == PlacementMap::HkscRes::Status::Removed) {
                         do_clear = true;
                     }
                 }
@@ -655,16 +655,16 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree
                 if (do_x2) {
                     const auto result = map->x_2(j);
                     if (result == PlacementMap::MapObjStatus::Loading)
-                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_2;
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::Parsed;
                     else if (result == PlacementMap::MapObjStatus::Ready)
-                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_0;
-                    else if (map->mRes[j].mStatus == PlacementMap::HkscRes::Status::_5)
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::Unloaded;
+                    else if (map->mRes[j].mStatus == PlacementMap::HkscRes::Status::Removed)
                         do_clear = true;
                 }
 
                 if (do_clear) {
                     if (map->clearStaticCompoundActorId(j))
-                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::_0;
+                        map->mRes[j].mStatus = PlacementMap::HkscRes::Status::Unloaded;
                 }
             }
         }

@@ -101,6 +101,9 @@ public:
     /// Clears the registration slot; used when no horse could be registered.
     void unregisterHorseSlot(s32 slot, bool flag, bool flag2, s32 value);
 
+    /// Handles the horse actor of the player's active horse having been created.
+    void onActiveHorseCreated(ksys::act::Actor* actor);
+
     /// Returns whether @a proc is the horse the player currently owns.
     bool isActiveHorse(ksys::act::BaseProc* proc) const;
 

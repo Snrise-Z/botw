@@ -462,9 +462,9 @@ bool ModelUnit::setUpModelUnit(MemBuffer* buffer, sead::Heap* heap) {
 
     for (int v = 0; v < getViewNum(); ++v) {
         ModelViewData& data = mViewData[v];
-        data.mLodA = 0.25f;
-        data.mLodB = 0.125f;
-        data.mLodC = 0.0625f;
+        data.mLodThresholds[0] = 0.25f;
+        data.mLodThresholds[1] = 0.125f;
+        data.mLodThresholds[2] = 0.0625f;
         data.mWorkData0 = nullptr;
         data.mWorkData1 = nullptr;
         data.mWorkFlags = 0;
@@ -566,6 +566,230 @@ bool ModelUnit::setUpModelUnit(MemBuffer* buffer, sead::Heap* heap) {
     mUnitBoundPtr->w = 1.0f;
     mShapeNum = getShapeNum();
     return true;
+}
+
+void ModelUnit::setShaderAssignVariation(ModelEnum::ShaderAssignType assign_type, int value) {
+    const int material_num = getMaterialNum();
+    for (int i = 0; i < material_num; ++i)
+        setMaterialShaderAssignVariation(i, assign_type, value);
+}
+
+void ModelUnit::copyBoneLocalMatrixTo(ModelUnit* target) const {
+    const int bone_num = getBoneNum();
+    for (int i = 0; i < bone_num; ++i) {
+        sead::Matrix34f matrix;
+        sead::Vector3f scale;
+        getBoneLocalMatrix(&matrix, &scale, i);
+        target->setBoneLocalMatrix(matrix, scale, i);
+    }
+}
+
+void ModelUnit::copyBoneWorldMatrixTo(ModelUnit* target) const {
+    const int bone_num = getBoneNum();
+    for (int i = 0; i < bone_num; ++i) {
+        sead::Matrix34f matrix;
+        getBoneWorldMatrix(&matrix, i);
+        target->setBoneWorldMatrix(matrix, i);
+    }
+}
+
+void ModelUnit::setXluZPrePassID(int id) {
+    const int material_num = getMaterialNum();
+    for (int i = 0; i < material_num; ++i)
+        mMaterialInfo[i].mXluZPrePassID = id;
+}
+
+void ModelUnit::enableReverseCulling(bool enable) {
+    const int material_num = getMaterialNum();
+    for (int i = 0; i < material_num; ++i)
+        enableReverseCulling(i, enable);
+}
+
+// NON_MATCHING: the bitwise complement of the flag mask is emitted as a 16-bit xor instead of a
+// full-width not before the and; the computed mask is identical.
+void ModelUnit::enableUserQueueFlag(int flag_index, bool enable) {
+    const int material_num = getMaterialNum();
+    const u32 bit = 1u << flag_index;
+    for (int i = 0; i < material_num; ++i) {
+        if (enable)
+            mMaterialInfo[i].mUserQueueMask |= bit;
+        else
+            mMaterialInfo[i].mUserQueueMask &= ~bit;
+
+        mFlags.set(Flag::Dirty);
+        mMaterialInfo[i].mFlags |= 2;
+    }
+}
+
+void ModelUnit::calcBoundAABB(sead::BoundBox3f* aabb, bool) const {
+    const float w = mUnitBoundPtr->w;
+    aabb->setMin(sead::Vector3f(mUnitBoundPtr->x - w, mUnitBoundPtr->y - w, mUnitBoundPtr->z - w));
+    aabb->setMax(sead::Vector3f(w + mUnitBoundPtr->x, w + mUnitBoundPtr->y, w + mUnitBoundPtr->z));
+}
+
+void ModelUnit::enableRenderOption(ModelEnum::RenderOption option, bool enable) {
+    const int material_num = getMaterialNum();
+    const u32 bit = 1u << static_cast<int>(option);
+    for (int i = 0; i < material_num; ++i) {
+        if (enable)
+            mMaterialInfo[i].mRenderOptionMask |= bit;
+        else
+            mMaterialInfo[i].mRenderOptionMask &= ~bit;
+
+        mFlags.set(Flag::Dirty);
+        mMaterialInfo[i].mFlags |= 2;
+    }
+}
+
+// NON_MATCHING: the option mask update is emitted as an and/or pair in a different operand order
+// (the original computes the OR first); the logic is identical.
+void ModelUnit::resetRenderOption(ModelEnum::RenderOption option) {
+    const int material_num = getMaterialNum();
+    const u32 bit = 1u << static_cast<int>(option);
+    for (int i = 0; i < material_num; ++i) {
+        if (isDefaultRenderOptionEnabled(i, option))
+            mMaterialInfo[i].mRenderOptionMask |= bit;
+        else
+            mMaterialInfo[i].mRenderOptionMask &= ~bit;
+
+        mFlags.set(Flag::Dirty);
+        mMaterialInfo[i].mFlags |= 2;
+    }
+}
+
+void ModelUnit::enableRenderViewOption(ModelEnum::RenderViewOption option, bool enable,
+                                       int view_index) {
+    const int material_num = getMaterialNum();
+    for (int i = 0; i < material_num; ++i)
+        enableRenderViewOption(i, option, enable, view_index);
+}
+
+void ModelUnit::resetRenderViewOption(ModelEnum::RenderViewOption option, int view_index) {
+    const int material_num = getMaterialNum();
+    if (view_index != -1) {
+        for (int i = 0; i < material_num; ++i) {
+            const bool enabled = isDefaultRenderViewOptionEnabled(i, option, view_index);
+            enableRenderViewOption(i, option, enabled, view_index);
+        }
+    } else {
+        for (int i = 0; i < material_num; ++i) {
+            for (int v = 0; v < getViewNum(); ++v) {
+                const bool enabled = isDefaultRenderViewOptionEnabled(i, option, v);
+                enableRenderViewOption(i, option, enabled, v);
+            }
+        }
+    }
+}
+
+// NON_MATCHING: the bitwise complement of the pass mask is emitted as a 16-bit xor instead of a
+// full-width not before the and; the computed mask is identical.
+void ModelUnit::enableUserPass(int pass_index, bool enable) {
+    const int material_num = getMaterialNum();
+    const u32 bit = 1u << (pass_index + 5);
+    for (int i = 0; i < material_num; ++i) {
+        if (enable)
+            mMaterialInfo[i].mFlags |= bit;
+        else
+            mMaterialInfo[i].mFlags &= ~bit;
+
+        mFlags.set(Flag::Dirty);
+        mMaterialInfo[i].mFlags |= 2;
+    }
+}
+
+void ModelUnit::setRenderStateBit(int material_idx, u32 bit) {
+    mMaterialInfo[material_idx].mRenderStateBit = bit;
+    mFlags.set(Flag::Dirty);
+    mMaterialInfo[material_idx].mFlags |= 2;
+
+    for (int i = 0; i < getShapeNum(); ++i) {
+        if (getModelRenderUnit(i)->getMaterialIndex() == material_idx)
+            getModelRenderUnit(i)->setRenderStateBit(bit);
+    }
+}
+
+void ModelUnit::setDepthShadowCascadeMask(u32 mask) {
+    mDepthShadowCascade = mask;
+
+    const int material_num = getMaterialNum();
+    for (int i = 0; i < material_num; ++i) {
+        mFlags.set(Flag::Dirty);
+        mMaterialInfo[i].mFlags |= 2;
+    }
+}
+
+void ModelUnit::updateQueueInfo() {
+    if (mFlags.isOn(Flag::Dirty)) {
+        updateQueueInfo_();
+        mFlags.reset(Flag::Dirty);
+    }
+}
+
+// NON_MATCHING: register allocation and one extra reload of the material info base pointer (the
+// original keeps the post-incremented pointer across the flag test); the logic is identical.
+void ModelUnit::updateQueueInfo_() {
+    mCullingId = 0;
+    mQueueFlags = 0;
+    mRenderOptionFlags = 0;
+
+    const int material_num = getMaterialNum();
+    for (int m = 0; m < material_num; ++m) {
+        if (mMaterialInfo[m].mFlags & 2) {
+            updateQueueInfo_(m);
+            mMaterialInfo[m].mFlags &= ~static_cast<u16>(2);
+        }
+
+        if ((mMaterialInfo[m].mRenderOptionMask & 0x40) == 0) {
+            if (mMaterialInfo[m].mFlags & 1)
+                mQueueFlags |= 4;
+            if (mMaterialInfo[m].mFlags & 0x10)
+                mQueueFlags |= 8;
+            if (mMaterialInfo[m].mRenderOptionMask & 0xc)
+                mQueueFlags |= 0x10;
+            if (mMaterialInfo[m].mRenderOptionMask & 0x10)
+                mQueueFlags |= 1;
+            if (mMaterialInfo[m].mFlags & 0x20)
+                mQueueFlags |= 0x20;
+            if (mMaterialInfo[m].mFlags & 0x40)
+                mQueueFlags |= 0x40;
+            if (mMaterialInfo[m].mFlags & 0x80)
+                mQueueFlags |= 0x80;
+            if (mMaterialInfo[m].mFlags & 0x100)
+                mQueueFlags |= 0x100;
+        }
+
+        for (int v = 0; v < getViewNum(); ++v) {
+            ViewMaterialInfo& view_info = mViewMaterialInfo[m * getViewNum() + v];
+            mRenderOptionFlags |= view_info.mVisibleFlags;
+            if (view_info.mShapeMask & 2)
+                mQueueFlags |= 2;
+        }
+
+        for (int i = 0; i < 16; ++i) {
+            if (mMaterialInfo[m].mUserQueueMask & (1 << i))
+                mCullingId |= 1 << i;
+        }
+    }
+}
+
+void ModelUnit::setLodThreshold(float threshold, int view_index, int lod_index) {
+    if (view_index == -1) {
+        for (int v = 0; v < getViewNum(); ++v)
+            mViewData[v].mLodThresholds[lod_index] = threshold;
+    } else {
+        mViewData[view_index].mLodThresholds[lod_index] = threshold;
+    }
+}
+
+// NON_MATCHING: the two view data pointers are assigned to different registers and the address
+// computation is scheduled differently; the logic is identical.
+void ModelUnit::setReferenceLod(const ModelUnit& ref) {
+    for (int v = 0; v < getViewNum(); ++v)
+        mViewData[v].mViewInfo.mData = &ref.mViewData[v].mViewInfo.mFlag0;
+}
+
+int ModelUnit::getShapeSubMeshNum(int shape_idx) const {
+    return getModelRenderUnit(shape_idx)->getSubMeshNum(0);
 }
 
 }  // namespace gsys

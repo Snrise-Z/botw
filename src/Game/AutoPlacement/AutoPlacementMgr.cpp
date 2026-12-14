@@ -177,7 +177,7 @@ s32 AutoPlacementMgr::invoked3(s32 event) {
 
 // NON_MATCHING: the two zero returns are merged into one conditional select.
 f32 AutoPlacementMgr::invoked4(const AutoPlacementInfo::Area* area) {
-    if (area->mUnk14 || (0x41 & ~area->mFlags))
+    if (area->mShape || (0x41 & ~area->mFlags))
         return 0.0f;
     return 50.0f;
 }
