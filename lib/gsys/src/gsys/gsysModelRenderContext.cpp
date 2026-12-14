@@ -22,18 +22,20 @@ constexpr s32 cPassTextureSamplerIndexBase = 5;
 
 }  // namespace
 
-extern const agl::TextureSampler* sDefaultPassTextureSamplers[];
+// The default samplers used when no texture has been pushed for a pass. The game looks this up
+// through a global pointer; the first five entries of the table are reserved, hence the offset.
+extern const agl::TextureSampler* const* sDefaultPassTextureSamplers;
 
 ModelRenderContext::CreateArg::CreateArg() : mNumContexts(8), mNumViews(1) {}
 
 ModelRenderContext::CallbackArg::CallbackArg(Timing timing)
     : mTiming(timing), mCache(nullptr), _10(0) {}
 
-// NON_MATCHING: the default pass texture arrays are cleared with a memset instead of the
-// original per-element loop, and the remaining member initialisation is scheduled differently.
+// NON_MATCHING: the previous pass texture array is cleared with a memset instead of the original
+// per-element loop, and the remaining member initialisation is scheduled differently.
 ModelRenderContext::ModelRenderContext()
     : mViewIndex(0), mShaderAssignVariation(0), mFlags(0), _0b(0), mDefaultPassTextureType(0xff),
-      mNumViews(0), _14(0), mViews(nullptr), mShaderContext(nullptr), mRenderBuffer(nullptr),
+      mNumViews(0), mViews(nullptr), mShaderContext(nullptr), mRenderBuffer(nullptr),
       mFrameBuffer(nullptr), mViewport(nullptr), mForceBlendColor(1.0f, 1.0f, 1.0f, 1.0f),
       mLineWidth(1.0f), mPointSize(1.0f) {
     for (s32 i = 0; i < cNumPassTextureTypes; ++i)

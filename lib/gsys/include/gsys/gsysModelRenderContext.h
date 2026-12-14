@@ -78,7 +78,8 @@ public:
 
     /// The argument passed to the model draw callback.
     struct CallbackArg {
-        enum class Timing { BeforeDraw = 0, AfterDraw = 2 };
+        /// When the callback is invoked during a pass.
+        enum class Timing { BeforeDraw = 0, RenderStateChange = 1, AfterDraw = 2 };
 
         CallbackArg(Timing timing);
 
