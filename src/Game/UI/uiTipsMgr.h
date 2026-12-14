@@ -42,12 +42,14 @@ private:
         UntilReadOtherTips = 4,
     };
 
+    // Priority of a tip. The values match the "Priority_0".."Priority_4" resource strings;
+    // 0 is the highest priority (such tips are offered first).
     enum class Priority {
-        _0 = 0,
-        _1 = 1,
-        _2 = 2,
-        _3 = 3,
-        _4 = 4,
+        Highest = 0,
+        High = 1,
+        Normal = 2,
+        Low = 3,
+        Lowest = 4,
     };
 
     struct Tip {
@@ -56,7 +58,7 @@ private:
         sead::SafeString mMessageId;
         Interval mInterval = Interval::UntilPowerOff;
         s32 mIntervalOption;
-        Priority mPriority = Priority::_0;
+        Priority mPriority = Priority::Highest;
         u32 _3c;
         s32 mLastShownReadCount;
         s32 mLastShownHour;

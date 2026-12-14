@@ -364,7 +364,7 @@ void PauseMenuDataMgr::initForNewSave() {
     ksys::gdt::setFlag_KorokNutsNum(0);
     ksys::gdt::setFlag_DungeonClearSealNum(0);
     ksys::gdt::setFlag_FairyCountCheck(false);
-    _444fc = {};
+    mFocusItemTab = {};
     resetItemAndPointers();
     mIsPouchForQuest = false;
     for (auto& x : mGrabbedItems)
@@ -398,7 +398,7 @@ void PauseMenuDataMgr::loadFromGameData() {
     for (auto& x : mGrabbedItems)
         x = {};
     resetItemAndPointers();
-    _444fc = 0;
+    mFocusItemTab = 0;
     mIsPouchForQuest = false;
     resetEquippedItemArray();
 
@@ -1212,7 +1212,7 @@ void PauseMenuDataMgr::doAddToPouch(PouchItemType type, const sead::SafeString& 
 
                 mLastAddedItem = &item;
                 resetItem();
-                _444fc = 0;
+                mFocusItemTab = 0;
                 return;
             }
         }
@@ -1287,7 +1287,7 @@ void PauseMenuDataMgr::doAddToPouch(PouchItemType type, const sead::SafeString& 
 
         mLastAddedItem = added_item;
         resetItem();
-        _444fc = 0;
+        mFocusItemTab = 0;
         return;
     }
 
@@ -1354,7 +1354,7 @@ void PauseMenuDataMgr::doAddToPouch(PouchItemType type, const sead::SafeString& 
     added_item->mValue = value;
     mLastAddedItem = added_item;
     resetItem();
-    _444fc = 0;
+    mFocusItemTab = 0;
 }
 
 void PauseMenuDataMgr::saveToGameData(const sead::OffsetList<PouchItem>& list) const {
@@ -1834,7 +1834,7 @@ void PauseMenuDataMgr::removeGrabbedItems() {
     for (s32 i = 0, n = mGrabbedItems.size(); i < n; ++i) {
         auto& entry = mGrabbedItems[i];
         auto* item = entry.item;
-        if (item && item->getValue() == 0 && !entry._9)
+        if (item && item->getValue() == 0 && !entry.mIsStacked)
             destroyAndRecycleItem(mItemLists, item);
         entry = {};
     }
@@ -1859,15 +1859,15 @@ bool PauseMenuDataMgr::removeGrabbedItem(ksys::act::BaseProcLink* link) {
             auto& entry = mGrabbedItems[i];
             if (found) {
                 mGrabbedItems[i - 1].item = entry.item;
-                mGrabbedItems[i - 1]._8 = entry._8;
-                mGrabbedItems[i - 1]._9 = entry._9;
+                mGrabbedItems[i - 1].mActorSpawned = entry.mActorSpawned;
+                mGrabbedItems[i - 1].mIsStacked = entry.mIsStacked;
                 continue;
             }
 
             if (!entry.item || name != entry.item->getName())
                 continue;
 
-            if (entry.item->getValue() == 0 && !entry._9) {
+            if (entry.item->getValue() == 0 && !entry.mIsStacked) {
                 const auto lock = sead::makeScopedLock(cs);
                 auto* item = entry.item;
                 destroyAndRecycleItem(mItemLists, item);
@@ -3879,13 +3879,13 @@ bool PauseMenuDataMgr::useRecipeMaterialsOfItem(const sead::SafeString& name, in
 void PauseMenuDataMgr::spawnActorsForHeldItems() {
     for (s32 i = 0; i < NumGrabbableItems; ++i) {
         auto& info = mGrabbedItems[i];
-        if (!info.item || info._8)
+        if (!info.item || info.mActorSpawned)
             continue;
 
         spawnDroppedInventoryItem(info.item->getName().cstr(),
                                   ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), -1,
                                   SleepAfterInit::No, nullptr, SpawnViaCarryBox::Yes, 0.8, -0.8);
-        info._8 = true;
+        info.mActorSpawned = true;
     }
 }
 
@@ -3899,8 +3899,8 @@ void PauseMenuDataMgr::unholdGrabbedItems() {
             info.item->mValue += 1;
 
         info.item = nullptr;
-        info._8 = false;
-        info._9 = false;
+        info.mActorSpawned = false;
+        info.mIsStacked = false;
     }
 
     if (PlayerCarryBoxMgr::instance())
@@ -4318,12 +4318,12 @@ void PauseMenuDataMgr::grabbedItemStuff(PouchItem* item) {
             for (auto& info : mGrabbedItems) {
                 if (info.item) {
                     if (info.item == item) {
-                        info._9 = true;
+                        info.mIsStacked = true;
                     }
                 } else {
                     info.item = item;
-                    info._8 = true;
-                    info._9 = false;
+                    info.mActorSpawned = true;
+                    info.mIsStacked = false;
                     spawnDroppedInventoryItem(
                         item->getName().cstr(),
                         ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), -1,

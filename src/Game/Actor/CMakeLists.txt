@@ -24,11 +24,13 @@ target_sources(uking PRIVATE
   actActorTimer.h
   actASEvents.cpp
   actASEvents.h
+  actBeamBase.h
   actBoneRotationHandle.cpp
   actBoneRotationHandle.h
   actBullet.h
   actCameraActorHolder.h
   actCollisionBodyIterator.h
+  actCombatActor.h
   actCookResult.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h

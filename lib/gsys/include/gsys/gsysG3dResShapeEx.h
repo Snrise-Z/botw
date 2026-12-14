@@ -9,6 +9,7 @@
 #include <common/aglDisplayList.h>
 #include <common/aglDrawContext.h>
 #include <common/aglGPUMemAddr.h>
+#include <g3d/aglModelShaderAttribute.h>
 
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysG3dResModelEx.h"
@@ -24,7 +25,6 @@ class ResShadingModel;
 }  // namespace nn::g3d
 
 namespace agl::g3d {
-class ModelShaderAttribute;
 class ModelShaderSampler;
 }  // namespace agl::g3d
 
@@ -108,21 +108,20 @@ public:
 private:
     friend class G3dResModelEx;
 
-    nn::g3d::ResShape* mResShape;                    // 0x08
-    sead::UnsafeArray<AssignInfo, 60> mAssignInfos;  // 0x10
-    agl::DisplayList* mDisplayLists;                 // 0x0f10
-    u16 mKey;                                        // 0x0f18
-    u16 mNameHash;                                   // 0x0f1a
-    u8 mFlags;                                       // 0x0f1c
-    u8 mBufferNum;                                   // 0x0f1d
-    u16 mInstanceCount;                              // 0x0f1e
-    agl::GPUMemAddr<u8> mDisplayListMemAddr;         // 0x0f20
-    u32 mDisplayListSize;                            // 0x0f38
-    u32 mRequiredDisplayListSize;                    // 0x0f3c
-    u32 mShaderOptionFlags;                          // 0x0f40
-    sead::FixedSafeString<128> mName;                // 0x0f48
-    // 0x0fe0: agl::g3d::ModelShaderAttribute; the type is not declared by the agl headers yet.
-    u8 _fe0[0x1b0];  // 0x0fe0
+    nn::g3d::ResShape* mResShape;                     // 0x08
+    sead::UnsafeArray<AssignInfo, 60> mAssignInfos;   // 0x10
+    agl::DisplayList* mDisplayLists;                  // 0x0f10
+    u16 mKey;                                         // 0x0f18
+    u16 mNameHash;                                    // 0x0f1a
+    u8 mFlags;                                        // 0x0f1c
+    u8 mBufferNum;                                    // 0x0f1d
+    u16 mInstanceCount;                               // 0x0f1e
+    agl::GPUMemAddr<u8> mDisplayListMemAddr;          // 0x0f20
+    u32 mDisplayListSize;                             // 0x0f38
+    u32 mRequiredDisplayListSize;                     // 0x0f3c
+    u32 mShaderOptionFlags;                           // 0x0f40
+    sead::FixedSafeString<128> mName;                 // 0x0f48
+    agl::g3d::ModelShaderAttribute mShaderAttribute;  // 0x0fe0
 };
 KSYS_CHECK_SIZE_NX150(G3dResShapeEx, 0x1190);
 
