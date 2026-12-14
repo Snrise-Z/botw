@@ -11,9 +11,14 @@ namespace aal {
 class SoundParam {
 public:
     SoundParam();
-    virtual ~SoundParam();
+    virtual ~SoundParam() = default;
 
     void reset();
+
+    static void copy(SoundParam* dst, const SoundParam& src);
+    static void aggregate(SoundParam* dst, const SoundParam& src);
+    static void aggregate(SoundParam* dst, const SoundParam& src1, const SoundParam& src2);
+    static bool isInitial(const SoundParam& param);
 
     void setVolume(f32 volume);
     void setDeviceVolume(DeviceType device, f32 volume);

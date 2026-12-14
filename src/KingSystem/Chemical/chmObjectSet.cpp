@@ -11,7 +11,7 @@ ObjectSet::~ObjectSet() {
     update(false);
     mBodies.freeBuffer();
     mBodies2.freeBuffer();
-    _80 = 0;
+    mNumBodies2 = 0;
 }
 
 }  // namespace ksys::chm

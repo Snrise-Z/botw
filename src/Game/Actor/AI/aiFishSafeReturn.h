@@ -10,10 +10,16 @@ public:
     explicit FishSafeReturn(const InitArg& arg);
     ~FishSafeReturn() override;
 
+    bool isChangeable() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
+    void calc_() override;
     void loadParams_() override;
+
+private:
+    void changeToMove();
+    void changeToFleeChild();
 
 protected:
     // static_param at offset 0x38
@@ -26,6 +32,9 @@ protected:
     bool* mIsEscape_d{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
+    // 0x60
+    sead::Vector3f mTargetPos{0.0f, 0.0f, 0.0f};
 };
+KSYS_CHECK_SIZE_NX150(FishSafeReturn, 0x70);
 
 }  // namespace uking::ai
