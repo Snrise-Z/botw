@@ -547,8 +547,9 @@ s32 SoundSource::getChannelNum(s32 channel_index) const {
     return mChannelSpeakerNum[channel_index];
 }
 
-// NON_MATCHING: the virtualisation-bit index is spilled to the stack and reloaded instead of
-// being kept in a register; only register allocation differs.
+// NON_MATCHING: the Enable-path and the bit-path basic blocks are laid out in the opposite order
+// and the final state comparison is emitted in its dual form; only block layout and instruction
+// scheduling differ.
 bool SoundSource::virtualize(VirtualizedBy by, DebuggerResult result) {
     if (mState >= State::Stopping && mState <= State::Stopped)
         return false;
@@ -584,15 +585,12 @@ bool SoundSource::virtualize(VirtualizedBy by, DebuggerResult result) {
     return true;
 }
 
-// NON_MATCHING: the virtualisation-bit index is spilled to the stack and reloaded, and the mask
-// is cleared with a bit-clear instead of an inverted-and; only register allocation and
-// instruction selection differ.
 void SoundSource::unvirtualize(VirtualizedBy by) {
     if (mState >= State::Stopping && mState <= State::Stopped)
         return;
 
     const u8 oldMask = mVirtualizedBy;
-    mVirtualizedBy &= ~(1 << static_cast<u32>(by));
+    mVirtualizedBy = oldMask & ~(1 << static_cast<s32>(by));
     if (oldMask != 0 && mVirtualizedBy == 0)
         mPlayingStateController->unvirtualize();
 }

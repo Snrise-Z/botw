@@ -60,10 +60,7 @@ public:
 
     /// Identifies which subsystem virtualised a sound source. The value is the index of the bit
     /// set in the virtualisation mask.
-    enum class VirtualizedBy : u32 {
-        Spatial = 0,
-        ActiveSoundLimit = 2,
-    };
+    SEAD_ENUM(VirtualizedBy, Spatial, ActiveSoundLimit, GroupSoundLimit)
 
     SoundSource();
     virtual ~SoundSource();
