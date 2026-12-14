@@ -18,6 +18,9 @@ public:
 
     void __auto0(s32 value);
 
+    /// Runs the per-frame calculation step of the system task.
+    void invokeCalcFrame_();
+
     /// The description used to create the system task. The agl renderer and the various gsys
     /// managers are configured from these settings. A copy of this is kept inside SystemTask.
     struct CreateArg {
