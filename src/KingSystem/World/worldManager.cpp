@@ -307,12 +307,12 @@ int Manager::getPaletteSetSelect() const {
 
 FogType Manager::getFogType() const {
     if (!worldInfoHasBeenLoaded() || mStageType != StageType::OpenWorld)
-        return FogType::_0;
+        return FogType::Normal;
 
     const auto climate = mCurrentClimate;
 
     if (isAocField())
-        return FogType::_0;
+        return FogType::Normal;
 
     return static_cast<FogType>(mWorldInfo.mClimates[int(climate)].FogType.ref());
 }

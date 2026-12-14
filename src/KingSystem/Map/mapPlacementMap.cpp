@@ -25,9 +25,9 @@ PlacementMap::PlacementMap() {
     mDistanceToCurrentMapUnit = 0;
     _0 = 0;
     mSkipLoadStaticMap = 0;
-    _38c = 0xFFFFFFFF;
+    mOpenWorldMapIdx = 0xFFFFFFFF;
     mIdx = 0;
-    _388 = 0;
+    mMapKind = 0;
     mCol = 0;
     mRow = 0;
     mNumRoutes = 0;
@@ -35,10 +35,10 @@ PlacementMap::PlacementMap() {
     mMgr = nullptr;
     mPa = nullptr;
     mDynamicGroupIdx = 0xFFFFFFFF;
-    mRes[0].mStatus = HkscRes::Status::_0;
-    mRes[1].mStatus = HkscRes::Status::_0;
-    mRes[2].mStatus = HkscRes::Status::_0;
-    mRes[3].mStatus = HkscRes::Status::_0;
+    mRes[0].mStatus = HkscRes::Status::Unloaded;
+    mRes[1].mStatus = HkscRes::Status::Unloaded;
+    mRes[2].mStatus = HkscRes::Status::Unloaded;
+    mRes[3].mStatus = HkscRes::Status::Unloaded;
 }
 
 PlacementMap::~PlacementMap() {
@@ -175,7 +175,7 @@ void PlacementMap::parseMap_(sead::Heap* heap, u8* data, int group, u32 idx) {
             if (cDungeonIdx == -1) {
                 should_init = !sead::SafeString(unit_config_name).startsWith("DgnMrgPrt_");
             } else if (PlacementMgr::instance() &&
-                       !PlacementMgr::instance()->mFlags.isOn(PlacementMgr::MgrFlag::_1000)) {
+                       !PlacementMgr::instance()->mFlags.isOn(PlacementMgr::MgrFlag::mDgnMerge)) {
                 should_init = !sead::SafeString(unit_config_name).startsWith("DgnMrgPrt_");
             } else {
                 should_init = !act::InfoData::instance()->hasTag(unit_config_name, 0x638d69dd);
@@ -331,7 +331,7 @@ int PlacementMap::getStaticCompoundIdFromPosition(const sead::Vector3f& pos) con
 
 bool PlacementMap::isDynamicLoaded(const sead::Vector3f& pos) {
     int idx = getStaticCompoundIdFromPosition(pos);
-    return mRes[idx].mStatus == HkscRes::Status::_3;  // Likely InitStatus::DynamicLoaded
+    return mRes[idx].mStatus == HkscRes::Status::InWorld;
 }
 
 void PlacementMap::x_5() {
@@ -506,7 +506,7 @@ void PlacementMap::cleanupPhysics() {
             sc->removeFromWorldImmediately();
         }
         mRes[i].mRes.requestUnload2();
-        mRes[i].mStatus = HkscRes::Status::_0;
+        mRes[i].mStatus = HkscRes::Status::Unloaded;
     }
     mInitStatus = InitStatus::StaticLoaded;
 }
@@ -621,16 +621,16 @@ phys::StaticCompoundRigidBodyGroup* PlacementMap::getFieldBodyGroup(int field_gr
     return nullptr;
 }
 
-void PlacementMap::x_7(int idx, int unknown, s8 column, s8 row, const sead::SafeString& mubin_path,
-                       const sead::SafeString& folder_and_file, int map_id_maybe,
+void PlacementMap::x_7(int idx, int map_kind, s8 column, s8 row, const sead::SafeString& mubin_path,
+                       const sead::SafeString& folder_and_file, int open_world_map_idx,
                        bool skip_load_static_map) {
-    _388 = unknown;
+    mMapKind = map_kind;
     mIdx = idx;
     mCol = column;
     mRow = row;
     mMubinPath.copy(mubin_path);
     mFolderAndFile.copy(folder_and_file);
-    _38c = map_id_maybe;  // Index in open world map
+    mOpenWorldMapIdx = open_world_map_idx;
     mSkipLoadStaticMap = skip_load_static_map;
 }
 

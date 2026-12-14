@@ -208,7 +208,7 @@ void OverlayArenaSystem::createArena() {
     arg.name = "ForOverlayArena";
     arg.heap = mFixedHeap;
     arg.heap2 = nullptr;
-    arg._6 = false;
+    arg.mReserved = false;
     arg.set_flag_10 = false;
     if (mArena->init(arg))
         res::stubbedLogFunction();
@@ -237,7 +237,7 @@ void OverlayArenaSystem::createTeraSzsWorkArena() {
     arg.name = "TeraSZSWork";
     arg.heap = mFixedHeap;
     arg.heap2 = nullptr;
-    arg._6 = false;
+    arg.mReserved = false;
     arg.set_flag_10 = false;
     if (mTeraSzsWorkArena->init(arg))
         res::stubbedLogFunction();

@@ -10,6 +10,8 @@
 
 namespace ksys::as {
 
+class ASList;
+
 // Manages the fixed-size sequence pool used by actors. Singleton.
 class AnimSequence : public sead::hostio::Node, public sead::IDisposer, public KingEditorComponent {
     SEAD_SINGLETON_DISPOSER(AnimSequence)
@@ -37,9 +39,12 @@ public:
     void drawScene(void* scene);
 
 private:
-    Sequence* mSequences = nullptr;                  // 0x60
-    u8* _68 = nullptr;                               // 0x68
-    void* _70 = nullptr;                             // 0x70
+    Sequence* mSequences = nullptr;  // 0x60
+    /// The model whose animation sequences drawScene() updates; init() allocates a one-byte
+    /// placeholder for it. Set together with mASList.
+    void* mModel = nullptr;  // 0x68
+    /// The AS list whose sequences drawScene() updates.
+    ASList* mASList = nullptr;                       // 0x70
     DebugMessage mDebugMessage{"アニメシーケンス"};  // 0x78
     void* _108 = nullptr;                            // 0x108
     void* _110 = nullptr;                            // 0x110

@@ -43,16 +43,17 @@ public:
 private:
     friend struct Quest;
 
-    u32 _28;
-    u32 _2c;
-    u32 _30;
+    u32 mPrevState;   // 0x28 - state the manager was in before the current one
+    u32 mState;       // 0x2c - manager setup state (6 = initial, 0 idle, 1 start setup,
+                      //        2 setUpQuests, 3 update)
+    u32 mStateTimer;  // 0x30 - frames spent in the current state
     void* temp;
     u32 temp2;
-    u32 _44;
-    sead::PtrArray<ActorData> _48;
+    u32 mFrameCount;                          // 0x44
+    sead::PtrArray<ActorData> mPhotoTargets;  // 0x48
     u8 _58;
     u8 _59;
-    u8 _5a;
+    u8 mStepUpdated;  // 0x5a - a quest step was changed and must be reported
     u8 _5b;
     u8 _5c;
     u8 _5d;
@@ -63,7 +64,7 @@ private:
     sead::ObjArray<Quest> mQuests;
     sead::Heap* mHeap = nullptr;
     u16 mFlags;
-    u32 _e4;
+    u32 mStatusFlags;  // 0xe4 - bit 6 gates the automatic Ready-step selection
     s32 _e8 = -1;
     u32 _d0 = 0;
 

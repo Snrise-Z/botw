@@ -30,23 +30,23 @@ public:
 
     void reportDebug(const sead::SafeString& message, const sead::SafeString& data);
 
-    bool auto0() const;
+    bool isEnabled() const;
     PlayerTrackReporter* getPlayerTrackReporter() const;
 
-    void setPlayerTrackReporter28();
-    void setPlayerTrackReporter29();
-    void setPlayerTrackReporter30();
+    void requestWarpEnd();
+    void requestLoadEnd();
+    void requestGameOverEnd();
 
     ProductReporter* getReporter() const { return mReporter; }
 
     act::PlayerLink* getPlayerLink() const { return mPlayerLink; }
 
-    bool get30() const { return _30; }
-    void set30(bool arg_30) { _30 = arg_30; }
+    bool isPaused() const { return mIsPaused; }
+    void setPaused(bool paused) { mIsPaused = paused; }
 
 private:
     ProductReporter* mReporter = nullptr;
-    bool _30 = false;
+    bool mIsPaused = false;
     act::PlayerLink* mPlayerLink = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(PlayReportMgr, 0x40);

@@ -22,6 +22,10 @@ public:
     /// Sets the element type of the chemical object.
     void setElementType(u32 type);
 
+    /// Enables or disables the chemical object's element state.
+    /// The body (0x7100d91098) has not been decompiled yet; only its signature is known.
+    void setElementEnabled(bool enabled);
+
     /// Sets the scale of the chemical object.
     void setScale(f32 scale) { mScale = scale; }
 
