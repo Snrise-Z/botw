@@ -29,6 +29,8 @@ public:
     void requestDrawAll();
 
 private:
+    friend class SnapshotTextureMgr;
+
     u8 _0[0x28];                           // 0x000
     bool mIsLinked = false;                // 0x028
     u8 _29[0x40 - 0x29];                   // 0x029
