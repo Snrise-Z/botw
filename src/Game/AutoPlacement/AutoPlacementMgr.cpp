@@ -524,8 +524,11 @@ void AutoPlacementMgr::cmd1() {
                     AutoPlacement* found = nullptr;
                     for (s32 i = 0; i < 9; ++i) {
                         AutoPlacement& p = mAutoPlacements[i];
-                        if (p.mCellX == x && p.mCellY == y)
+                        if (p.mCellX == x && p.mCellY == y) {
+                            // An exact cell match skips the rebuild entirely.
+                            found = nullptr;
                             break;
+                        }
                         if (!p.sub_710064CD80(mPlacementCellX, mPlacementCellY))
                             found = &p;
                     }
@@ -546,9 +549,12 @@ void AutoPlacementMgr::cmd2_a() {
     mCS.lock();
 
     if (mbNeedsNearbyPlacementRebuild) {
+        bool completed = true;
         for (s32 i = 0; i < 32; ++i) {
-            if (mRefCount.load() > 0)
+            if (mRefCount.load() > 0) {
+                completed = false;
                 break;
+            }
 
             NearbyPlacement& np = mNearbyPlacements[i];
             if (!np.mActor) {
@@ -561,7 +567,8 @@ void AutoPlacementMgr::cmd2_a() {
             }
         }
 
-        mbNeedsNearbyPlacementRebuild = 0;
+        if (completed)
+            mbNeedsNearbyPlacementRebuild = 0;
     }
 
     mCS.unlock();
