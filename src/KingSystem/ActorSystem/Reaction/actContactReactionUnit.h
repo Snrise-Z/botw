@@ -2,6 +2,7 @@
 
 #include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
+#include <xlink2/xlink2HandleSLink.h>
 #include "KingSystem/ActorSystem/Reaction/actContactReactionUnitBaseMaybe.h"
 #include "KingSystem/Physics/physMaterialMask.h"
 #include "KingSystem/Utils/Types.h"
@@ -17,36 +18,37 @@ public:
     ~ContactReactionUnit() override;
 
 private:
-    /* 0x14 */ u32 _14 = 0;
-    /* 0x18 */ u32 _18 = 0;
-    /* 0x20 */ void* _20 = nullptr;
-    /* 0x28 */ u32 _28 = 0;
-    /* 0x30 */ void* _30 = nullptr;
-    /* 0x38 */ u32 _38 = 0;
-    /* 0x3c */ u32 _3c;
-    /* 0x40 */ sead::Vector3f _40 = sead::Vector3f::zero;
-    /* 0x4c */ sead::Vector3f _4c = sead::Vector3f::zero;
+    /* 0x14 */ f32 mLastReactionTime = 0.0f;
+    /* 0x18 */ f32 mLastContactTime = 0.0f;
+    /// Sound link handles for the reactions this unit can emit.
+    /* 0x20 */ xlink2::HandleSLink mSLinkHandles[2];
+    /// Linear velocity of the actor's main rigid body, refreshed every calc.
+    /* 0x40 */ sead::Vector3f mLinearVelocity = sead::Vector3f::zero;
+    /// Saved before mLinearVelocity is refreshed, so it holds the previous frame's velocity.
+    /* 0x4c */ sead::Vector3f mLastLinearVelocity = sead::Vector3f::zero;
     /* 0x58 */ phys::MaterialMask mMaterialMask;
-    /* 0x70 */ u32 _70 = 0;
-    /* 0x74 */ f32 _74 = 0.0f;
-    /* 0x78 */ u16 _78 = 0;
-    /* 0x7a */ s16 _7a = 0;
-    /* 0x7c */ u32 _7c = 0;
-    /* 0x80 */ u32 _80 = 0;
-    /* 0x84 */ u32 _84 = 0;
+    /* 0x70 */ f32 mReactionSpeed = 0.0f;
+    /* 0x74 */ f32 mLastImpulse = 0.0f;
+    /* 0x78 */ u16 mReactionLevel = 0;
+    /// Incremented on every calc(); never read.
+    /* 0x7a */ u16 mCalcCount = 0;
+    /// Contact layers this unit has reacted to. The low bits are internal state.
+    /* 0x7c */ u32 mContactLayers[3] = {};
     /* 0x88 */ sead::BitFlag16 mFlags;
-    /* 0x8a */ u8 _8a = 0;
-    /* 0x8b */ s8 _8b = 0;
-    /* 0x8c */ s8 _8c = 0;
-    /* 0x8d */ s8 _8d = 0;
-    /* 0x8e */ s8 _8e = 0;
-    /* 0x8f */ s8 _8f = 0;
-    /* 0x90 */ s8 _90 = 0;
-    /* 0x94 */ u32 _94 = 0;
-    /* 0x98 */ u32 _98 = 0;
-    /* 0x9c */ u32 _9c = 0;
-    /* 0xa0 */ f32 _a0 = 0.0f;
-    /* 0xa4 */ f32 _a4 = 0.0f;
+    /// Per-actor reaction state that actors such as the motorcycle toggle directly.
+    /* 0x8a */ u8 mReactionFlags = 0;
+    /* 0x8b */ s8 mDamageReactionTimer = 0;
+    /* 0x8c */ s8 mDamageReactionResult = 0;
+    /* 0x8d */ s8 mReactionResult = 0;
+    /* 0x8e */ s8 mHitReactionState = 0;
+    /* 0x8f */ s8 mFieldReactionState = 0;
+    /* 0x90 */ s8 mFieldReactionTimer = 0;
+    /// Bitmask of the contact layers that have been contacted at least once.
+    /* 0x94 */ u32 mContactLayerBits = 0;
+    /* 0x98 */ f32 mLastLinearSpeed = 0.0f;
+    /* 0x9c */ f32 mLastAngularSpeed = 0.0f;
+    /* 0xa0 */ f32 mMaxLinearSpeed = 0.0f;
+    /* 0xa4 */ f32 mMaxAngularSpeed = 0.0f;
 };
 KSYS_CHECK_SIZE_NX150(ContactReactionUnit, 0xa8);
 

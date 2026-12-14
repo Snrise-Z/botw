@@ -124,8 +124,8 @@ bool DamageManagerBase::initCallbacks(sead::Heap*) {
     return true;
 }
 
-// NON_MATCHING: resetDamageInfo() is inlined and its zero-fill stores to mField_40..mMinDmg are
-// scheduled before the mActor->getParam() load instead of after it.
+// NON_MATCHING: resetDamageInfo() is inlined and its zero-fill stores to mDamageCauseFlags..mMinDmg
+// are scheduled before the mActor->getParam() load instead of after it.
 void DamageManagerBase::resetDamage() {
     resetDamageInfo();
 
@@ -145,14 +145,14 @@ void DamageManagerBase::resetDamage() {
 }
 
 void DamageManagerBase::resetDamageInfo() {
-    mField_40 = 0;
+    mDamageCauseFlags = 0;
     mDamage = 0;
-    mField_48 = 0;
+    mImpulse = 0;
     mMinDmg = 0;
-    mField_50 = -1;
+    mReactionType = -1;
     asm("");  // Stop combining the two -1 stores into one 64-bit store
-    mField_54 = -1;
-    mDamageType = 0;
+    mDamageType = -1;
+    mDamageCause = 0;
 }
 
 bool DamageManagerBase::checkDamageFlag32AtLevel(s32 level) {
@@ -193,7 +193,7 @@ bool DamageManagerBase::checkDamageFlag2AtCurrentLevel() {
     if (!DamageInfoMgr::instance()->getDamagesArray().isBufferReady())
         return false;
 
-    const s32 type = getDamageFromTypeIndex(getField50());
+    const s32 type = getDamageFromTypeIndex(getReactionType());
 
     if (!DamageInfoMgr::instance())
         return false;
@@ -226,18 +226,18 @@ bool DamageManagerBase::checkDamageFlag8AtCurrentLevel() {
         return false;
 
     const DamageReactionTable::Reaction& reaction = array[idx];
-    const s32 type = getDamageFromTypeIndex(getField50());
+    const s32 type = getDamageFromTypeIndex(getReactionType());
 
     return reaction.mReactions[type] & 0x8 && !isDamageItemFlagCheckDisabled();
 }
 
 bool DamageManagerBase::checkDamageFlag4AtCurrentLevel() {
-    const s32 type = getDamageFromTypeIndex(getField50());
+    const s32 type = getDamageFromTypeIndex(getReactionType());
 
-    if (mField_64 & 1)
+    if (mDamageFlagOverride & 1)
         return true;
 
-    if (mField_64 & 2)
+    if (mDamageFlagOverride & 2)
         return false;
 
     if (!DamageInfoMgr::instance())
@@ -254,10 +254,10 @@ bool DamageManagerBase::checkDamageFlag4AtCurrentLevel() {
 }
 
 bool DamageManagerBase::checkDamageFlag16AtLevel(s32 level) {
-    if (mField_64 & 4)
+    if (mDamageFlagOverride & 4)
         return true;
 
-    if (mField_64 & 8)
+    if (mDamageFlagOverride & 8)
         return false;
 
     if (!DamageInfoMgr::instance())
@@ -346,7 +346,7 @@ void DamageManagerBase::preDelete1() {
 }
 
 bool DamageManagerBase::canTakeDamage() {
-    u32 damageTypeMaybe = getDamageFromTypeIndex(getField50());
+    u32 damageTypeMaybe = getDamageFromTypeIndex(getReactionType());
     if (!DamageInfoMgr::instance()) {
         return false;
     }
@@ -380,16 +380,16 @@ void DamageManagerBase::handleDamageForPlayer(u32* a2, u32* a3, u32* a4, u32* a5
 bool DamageManagerBase::addDamage(s64, s32 damage, s32 df48, s32 minDmg, s32 f50, s32 f54,
                                   s32 f40) {
     mDamage += damage;
-    mField_48 += df48;
+    mImpulse += df48;
     mMinDmg += minDmg;
 
-    if (mField_54 >= f54) {
+    if (mDamageType >= f54) {
         return false;
     }
 
-    mField_50 = f50;
-    mField_54 = f54;
-    mField_40 = f40;
+    mReactionType = f50;
+    mDamageType = f54;
+    mDamageCauseFlags = f40;
 
     return true;
 }
@@ -526,7 +526,7 @@ bool DamageManagerBase::getDamageDirection(sead::Vector3f* dir) {
         return true;
     }
 
-    if (getField50() == 2 && attack_dir_type == 4) {
+    if (getReactionType() == 2 && attack_dir_type == 4) {
         if (!accessor.isPlayerProfile() || !ksys::act::isRidingActor(&accessor)) {
             const sead::Matrix34f& mtx = accessor.getActorMtx();
             sead::Vector3f v(mtx.m[0][2], 0.0f, mtx.m[2][2]);

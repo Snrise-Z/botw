@@ -3,6 +3,10 @@
 #include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actActor.h"
 
+namespace ksys::act {
+class ActorLinkConstDataAccess;
+}
+
 namespace uking::act {
 
 /// NPC actor.
@@ -57,5 +61,8 @@ private:
     u8 _1064[0x19c];  // 0x1064
 };
 KSYS_CHECK_SIZE_NX150(NPC, 0x1200);
+
+/// Returns whether the NPC accessed by @a accessor can guard with its shield.
+bool accNpcCanGuardWithShield(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 }  // namespace uking::act

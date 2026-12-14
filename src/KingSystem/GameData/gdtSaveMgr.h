@@ -92,6 +92,10 @@ public:
     /// Registers the game save data resource factory and loads the save data format definition.
     void registerGameSavedataFactoryAndLoad();
 
+    /// The name of the file device that holds the save data (used as a path prefix and as the
+    /// device name for FileDeviceMgr lookups).
+    const sead::SafeString& getSavePath() const { return mSavePath; }
+
 private:
     void SaveMgrThread(sead::Thread* thread, sead::MessageQueue::Element msg);
     bool c(s32 file_idx, s32 directory_num, s32 something);
