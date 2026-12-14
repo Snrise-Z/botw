@@ -25,10 +25,6 @@ bool ItemIconTexture::m2_() {
     return mIsLoaded;
 }
 
-// NON_MATCHING: the library models agl::TextureData::getMinHeight_ as returning a 16-bit value,
-// so the compiler widens its result before taking the maximum and picks an unsigned comparison;
-// the original compares the wider value directly and compares it signed. The calls, the values and
-// the logic are identical, and the code matches exactly once getMinHeight_ returns s32.
 void ItemIconTexture::doCreate_(u8* buffer, u32, sead::Heap*) {
     mResFile = nn::g3d::ResFile::ResCast(buffer);
 

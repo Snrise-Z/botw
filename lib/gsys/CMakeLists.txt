@@ -49,6 +49,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelMgr.h
   include/gsys/gsysModelProceduralShape.h
   include/gsys/gsysModelRenderStatistics.h
+  include/gsys/gsysModelRigRttiBase.h
   include/gsys/gsysModelSceneBuffer.h
   include/gsys/gsysModelSceneComponent.h
   include/gsys/gsysModelSceneContext.h
@@ -169,6 +170,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelShaderVariationKey.cpp
   src/gsys/gsysModelSharedResource.cpp
   src/gsys/gsysModelUnit.cpp
+  src/gsys/gsysOfxRig.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysParticleConfig.cpp
   src/gsys/gsysParticleScene.cpp
