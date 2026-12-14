@@ -245,6 +245,12 @@ public:
     bool x_18(sead::Vector3f* pos) const;
     /// Returns whether `body` belongs to the actor's physics instance set.
     bool x_20(phys::RigidBody* body) const;
+    /// Returns whether the current time of day or weather is in one of the actor's LifeCondition
+    /// lists (0x7100ee1d48).
+    bool x_40() const;
+    /// Returns whether the current time of day or weather is in another of the actor's
+    /// LifeCondition lists (0x7100ee1e94).
+    bool isInTimeAndWeather() const;
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
@@ -252,6 +258,9 @@ public:
     const sead::BoundBox3f& getAabb() const { return mAabb; }
     phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
+    /// Copies @a mtx to the actor's physics matrix and raises the flag that marks the actor's
+    /// transform as updated (0x71011c88c0).
+    void setMtxAndFlag(const sead::Matrix34f& mtx);
     /// Moves the actor to @a pos.
     void setPosition(const sead::Vector3f& pos);
     /// Sets the actor's velocity.

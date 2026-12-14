@@ -10,13 +10,16 @@ class KnockBackHitImpactForce : public ActionEx {
     SEAD_RTTI_OVERRIDE(KnockBackHitImpactForce, ActionEx)
 public:
     explicit KnockBackHitImpactForce(const InitArg& arg);
-    ~KnockBackHitImpactForce() override;
+    ~KnockBackHitImpactForce() override = default;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void loadParams_() override;
 
 protected:
     void calc_() override;
+
+    /// Called when the impact direction is updated by the damage manager.
+    virtual void onImpactUpdated() {}
 
     /// Whether the impact should be cancelled while time is slowed down.
     virtual bool isCancelledBySlowTime() { return true; }

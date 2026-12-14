@@ -4,8 +4,6 @@ namespace uking::action {
 
 KnockBackHitImpactForce::KnockBackHitImpactForce(const InitArg& arg) : ActionEx(arg) {}
 
-KnockBackHitImpactForce::~KnockBackHitImpactForce() = default;
-
 void KnockBackHitImpactForce::enter_(ksys::act::ai::InlineParamPack* params) {
     ActionEx::enter_(params);
 }

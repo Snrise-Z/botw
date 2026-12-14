@@ -12,10 +12,17 @@ bool SubAnmSmallDamage::init_(sead::Heap* heap) {
 
 void SubAnmSmallDamage::enter_(ksys::act::ai::InlineParamPack* params) {
     SmallDamage::enter_(params);
+    playAS(mSubAS_s.cstr(), false, 0, *mSubASSlot_s, -1.0f);
 }
 
 void SubAnmSmallDamage::leave_() {
+    if (!mLeaveSubAS_s.isEmpty())
+        playAS(mLeaveSubAS_s.cstr(), false, 0, *mSubASSlot_s, -1.0f);
     SmallDamage::leave_();
+}
+
+void SubAnmSmallDamage::onImpactUpdated() {
+    playAS(mSubAS_s.cstr(), false, 0, *mSubASSlot_s, -1.0f);
 }
 
 void SubAnmSmallDamage::loadParams_() {

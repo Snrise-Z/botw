@@ -4,7 +4,9 @@ namespace uking::action {
 
 SubAnmKnockBackShock::SubAnmKnockBackShock(const InitArg& arg) : AnmKnockBackShock(arg) {}
 
-SubAnmKnockBackShock::~SubAnmKnockBackShock() = default;
+SubAnmKnockBackShock::~SubAnmKnockBackShock() {
+    asm("");
+}
 
 bool SubAnmKnockBackShock::init_(sead::Heap* heap) {
     return AnmKnockBackShock::init_(heap);
@@ -12,9 +14,12 @@ bool SubAnmKnockBackShock::init_(sead::Heap* heap) {
 
 void SubAnmKnockBackShock::enter_(ksys::act::ai::InlineParamPack* params) {
     AnmKnockBackShock::enter_(params);
+    playAS(mSubAS_s.cstr(), false, 0, *mSubASSlot_s, -1.0f);
 }
 
 void SubAnmKnockBackShock::leave_() {
+    if (!mLeaveSubAS_s.isEmpty())
+        playAS(mLeaveSubAS_s.cstr(), false, 0, *mSubASSlot_s, -1.0f);
     AnmKnockBackShock::leave_();
 }
 
