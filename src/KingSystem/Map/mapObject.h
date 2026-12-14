@@ -30,10 +30,13 @@ class Object {
 public:
     // TODO: rename
     enum class Flag0 : u32 {
-        _1 = 0x1,
+        /// Set while the object should have its static compound instance enabled; consumed by
+        /// PlacementActors once the object has been placed.
+        StaticCompoundInstanceEnableRequested = 0x1,
         MapPassiveSpawnRequested = 0x2,
         ActorSpawnRequested = 0x4,
-        _8 = 0x8,
+        /// Set while the object is registered with the mass renderer (MassRenderer).
+        MassRendererEnabled = 0x8,
         /// Set when the object lies inside a ForestRenderer group (the Lost Woods region);
         /// such objects are rendered by the forest renderer instead of the mass renderer.
         UnderGodForest = 0x10,
@@ -43,22 +46,30 @@ public:
         LinkFlagSet = 0x100,
         ActorCreated = 0x200,
         Revival = 0x400,
-        _800 = 0x800,
+        /// Set on map-const-passive objects that must be excluded from their static compound.
+        IgnoreStaticCompound = 0x800,
         SpawnDisabled = 0x2000,
         DynamicGroupActor = 0x4000,
         _8000 = 0x8000,
         GenGroupSpawnInProgress = 0x10000,
         /// Set on objects that PlacementMgr has registered for removal.
         IsRegistered = 0x20000,
-        _40000 = 0x40000,
-        _80000 = 0x80000,
+        /// Set while the object is registered with the forest renderer (ForestRenderer).
+        ForestRendererEnabled = 0x40000,
+        /// Set on objects that belong to a ForestRenderer group and are therefore registered
+        /// with the forest renderer rather than the mass renderer.
+        IsForestRendererObject = 0x80000,
         RevivalLink = 0x100000,
         StaticCompoundInstanceEnabled = 0x200000,
         LinkRevival = 0x400000,
-        _1000000 = 0x1000000,
+        /// Set from the "IsLazyTraverse" placement parameter.
+        IsLazyTraverse = 0x1000000,
         PendingDelete = 0x2000000,
-        _10000000 = 0x10000000,
-        _20000000 = 0x20000000,
+        /// Set on an object linked by a Create/MtxCopyCreate link while the link tag requests
+        /// its creation.
+        CreateLinkRequested = 0x10000000,
+        /// Set on an object linked by a Delete link while the link tag requests its deletion.
+        DeleteLinkRequested = 0x20000000,
         PendingRelease = 0x4000000,
         SpawnSkipped = 0x40000000,
         ActorSpawnPending = 0x80000000,
@@ -78,7 +89,9 @@ public:
         IsLinkTag = 0x1,
         IncrementSave = 0x2,
         IsLinkTagNAndOrNOr = 0x4,
-        _8 = 0x8,
+        /// Set on a link tag whose revival game data flag is inherited from the object linked
+        /// to it with a CopyWaitRevival link; such an object must not write its own flag.
+        IsRevivalFlagInherited = 0x8,
         ShapeCapsuleOrCylinder = 0x10,
         SheikSensorTargetDeadOrAlive = 0x20,
         UnderGodForest = 0x40,
@@ -88,7 +101,8 @@ public:
         HasTraversePos = 0x400,
         HasUniqueName = 0x800,
         IsCreateSharpWeapon = 0x1000,
-        _4000 = 0x4000,
+        /// Set when a map-passive object is kept active because of a Freeze or SyncLink link.
+        HasFreezeOrSyncLink = 0x4000,
         // TODO: rename this. This name is too long...
         IsTurnActorBowChargeAndHasBasicSigLink = 0x8000,
     };
@@ -244,17 +258,19 @@ private:
     u8 mIdx = 0;
     u8 mNumLinksPointingToMe = 0;
     sead::TypedBitFlag<ActorFlag8, u8> mActorFlags8;
-    u8 _b = 0xff;
+    /// Per-frame appear fade progress used by the mass renderer; 0xff means the object is
+    /// fully faded in.
+    u8 mFadeCounter = 0xff;
     u16 mId = 0;
     s16 mStaticCompoundActorId = -1;
-    void* _10 = nullptr;
-    void* _18 = nullptr;
-    void* _20 = nullptr;
+    void* mSrcLODLinkObject = nullptr;        // 0x10
+    void* mDstLODLinkObject = nullptr;        // 0x18
+    void* mPlacementLODLinkObject = nullptr;  // 0x20
     MubinIter mMubinIter;
     act::BaseProc* mProc = nullptr;
     ObjectLinkData* mLinkData = nullptr;
     gdt::FlagHandle mRevivalGameDataFlagHash = gdt::InvalidHandle;
-    void* _50 = nullptr;
+    void* mForSaleLinkObject = nullptr;  // 0x50
     u32 mHashId = 0;
     sead::Vector3f mTranslate;
     f32 mTraverseDist = 0.0;
