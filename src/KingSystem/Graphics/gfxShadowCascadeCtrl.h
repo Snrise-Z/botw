@@ -4,6 +4,7 @@
 #include <gsys/gsysModelScene.h>
 #include <hostio/seadHostIONode.h>
 #include <limits>
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadTypedBitFlag.h>
 #include "KingSystem/Utils/Types.h"
@@ -35,8 +36,11 @@ public:
 
         sead::Vector3f mMin;  // 0x00
         sead::Vector3f mMax;  // 0x0c
-        u8 _18[0x30];         // 0x18
+        /// Light-space matrix for this cascade; its inverse is used to convert the bounds into
+        /// clip space.
+        sead::Matrix34f mMatrix;  // 0x18
     };
+    KSYS_CHECK_SIZE_NX150(Cascade, 0x48);
 
     gsys::ModelScene* mModelScene = nullptr;  // 0x08 (set by initialize())
 
@@ -44,18 +48,33 @@ public:
     u8 mCascadeCount = 2;                  // 0x11
     sead::TypedBitFlag<Flag, u16> mFlags;  // 0x12
 
-    u8 _14[0x50 - 0x14];  // 0x14
+    // Fixed tuning constants for the dynamic near/far calculation and cascade selection.
+    // 0x14/0x24/0x34 are bound-extent thresholds used to derive the cascade shadow mask.
+    f32 mCascadeExtentThreshold0;  // 0x14
+    u8 _18[0x20 - 0x18];           // 0x18 (untouched)
+    f32 mMinNearDist;              // 0x20
+    f32 mCascadeExtentThreshold1;  // 0x24
+    u8 _28[0x30 - 0x28];           // 0x28 (untouched)
+    f32 mFarDistOffset;            // 0x30
+    f32 mCascadeExtentThreshold2;  // 0x34
+    u8 _38[0x40 - 0x38];           // 0x38 (untouched)
+    f32 mFarExtendScale;           // 0x40
+    // Shadow map resolutions indexed by the cascade count.
+    u16 mShadowMapSizes[5];  // 0x44
+    u16 _4e;                 // 0x4e (untouched)
 
     // Near/far plane distances used as a starting point for the dynamic near/far calculation.
     f32 mDistanceParams[6];  // 0x50
 
-    u8 _68[0x70 - 0x68];  // 0x68 (written by the per-frame calculation)
-
-    sead::Vector2i mShadowMapSize;  // 0x70
-    f32 mFocusDist;                 // 0x78
-    f32 mFocusDistExtra;            // 0x7c
-    s32 mCascadeLimit;              // 0x80
-    s32 mMaxCascadeLimit;           // 0x84
+    // Shadow map resolution computed by the per-frame calculation.
+    sead::Vector2i mShadowMapSize;  // 0x68
+    // Default shadow map resolution set by the constructor.
+    sead::Vector2i mShadowMapSizeDefault;  // 0x70
+    f32 mFocusDist;                        // 0x78
+    // Non-zero while the far-plane extension is growing; cleared once it has been applied.
+    s32 mFarExtendRequest;  // 0x7c
+    f32 mFarExtend;         // 0x80
+    s32 mMaxCascadeLimit;   // 0x84
 
     Cascade mCascades[16];  // 0x88
 

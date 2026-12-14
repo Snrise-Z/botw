@@ -40,6 +40,12 @@ inline sead::Vector3f lerp(const sead::Vector3f& a, const sead::Vector3f& b, flo
     return result;
 }
 
+/// Computes the axis and the magnitude of the angle of the rotation that turns `from` into `to`.
+/// If the two vectors are parallel, `fallback_axis` is used as the rotation axis.
+/// The body (0x71011eeb08) has not been decompiled yet; only its signature is known.
+void calcRotationAxisAndAngle(sead::Vector3f* out_axis, f32* out_angle, const sead::Vector3f& from,
+                              const sead::Vector3f& to, const sead::Vector3f& fallback_axis);
+
 /// Projects `v` onto the plane whose normal is `normal` (which must be unit length).
 void projectOnPlane(sead::Vector3f* out, const sead::Vector3f& v, const sead::Vector3f& normal);
 
