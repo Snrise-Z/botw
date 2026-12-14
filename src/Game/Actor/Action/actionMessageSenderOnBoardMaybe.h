@@ -15,9 +15,6 @@ public:
 
     void* getUserData() override;
 
-private:
-    static constexpr u32 cMessageType = 0x080000cf;
-
     struct Payload {
         /* 0x00 */ u8 value;
         /* 0x04 */ uking::act::SpinLock lock;
@@ -25,6 +22,9 @@ private:
 
     // 0x18
     Payload mPayload;
+
+private:
+    static constexpr u32 cMessageType = 0x080000cf;
 };
 KSYS_CHECK_SIZE_NX150(MessageSenderOnBoardMaybe, 0x20);
 

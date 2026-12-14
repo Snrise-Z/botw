@@ -25,10 +25,10 @@ target_sources(uking PRIVATE
   actASEvents.cpp
   actASEvents.h
   actBeamBase.h
-  actBoneRotationHandle.cpp
-  actBoneRotationHandle.h
   actBoneHandleWithAccessKey.cpp
   actBoneHandleWithAccessKey.h
+  actBoneRotationHandle.cpp
+  actBoneRotationHandle.h
   actBullet.h
   actCameraActorHolder.h
   actCollisionBodyIterator.h
@@ -65,6 +65,7 @@ target_sources(uking PRIVATE
   actRoot7.h
   actSharpWeaponAddParam.h
   actSineEaseTimer.h
+  actSiteBoss.h
   actTargetInfo.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
@@ -89,6 +90,7 @@ target_sources(uking PRIVATE
   actDragon.cpp
   actDragon.h
   actEnemy.h
+  actEnemyAttackInterval.h
   actLastBoss.h
   actLastBossMgr.cpp
   actLastBossMgr.h

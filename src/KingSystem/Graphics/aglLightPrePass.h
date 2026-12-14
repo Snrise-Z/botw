@@ -2,7 +2,17 @@
 
 #include <basis/seadTypes.h>
 #include <gfx/seadColor.h>
+#include <hostio/seadHostIONode.h>
 #include <math/seadVector.h>
+#include <prim/seadRuntimeTypeInfo.h>
+
+namespace sead {
+class Heap;
+}
+
+namespace agl {
+class DrawContext;
+}
 
 namespace agl::lght {
 
@@ -10,13 +20,56 @@ class LightPrePass {
 public:
     class Context;
     class CallbackArg;
+    class LightInfo;
+    class PointLight;
+    class SpotLight;
+    class ProjLight;
+
+    /// Base class of the managers that store the lights of one light type.
+    class LightPrePassLightMgrBase : public sead::hostio::Node {
+        SEAD_RTTI_BASE(LightPrePassLightMgrBase)
+    public:
+        virtual void initialize(LightPrePass* lightPrePass, s32 lightMax, s32 viewNum,
+                                sead::Heap* heap);
+        virtual void destroy();
+        virtual void calc();
+        virtual void calcView(s32 viewIndex, const Context& context, s32 bufferIndex);
+        virtual void updateGPU() const;
+        virtual void updateViewGPU(s32 viewIndex, const Context& context) const;
+        virtual void draw(agl::DrawContext* drawContext, s32 viewIndex, const Context& context,
+                          CallbackArg& callbackArg) const;
+        virtual void drawDebug(agl::DrawContext* drawContext, s32 viewIndex,
+                               const Context& context) const;
+        virtual void drawDebugTest(agl::DrawContext* drawContext, s32 viewIndex,
+                                   const Context& context) const;
+        virtual s32 getLightType() const;
+        virtual const char* getLabel() const;
+        virtual void setValidNum(s32 num);
+        virtual s32 getValidNum() const;
+        virtual s32 getLightMax() const;
+        virtual s32 getDrawLightNum(s32 viewIndex) const;
+        virtual void enableLight(s32 index, bool enabled);
+        virtual bool isLightEnabled(s32 index) const;
+        virtual void setVisible(s32 index, s32 viewIndex, bool visible);
+        virtual void setVisibleDirect(s32 index, u32 visible);
+        virtual void setVisibleAll(s32 index, bool visible);
+        virtual bool isVisible(s32 index, s32 viewIndex) const;
+        virtual void genMessage(sead::hostio::Context* context);
+        virtual void listenPropertyEvent(const sead::hostio::PropertyEvent* event);
+    };
 
     void setSpotLight(s32 index, const sead::Vector3f& position, const sead::Vector3f& direction,
-                      f32 angle, f32 length, const sead::Color4f& diffuse, f32 dist_damp,
-                      f32 angle_damp, bool enable, const sead::Color4f& specular);
+                      f32 angle, f32 length, const sead::Color4f& diffuse, f32 distDamp,
+                      f32 angleDamp, bool enable, const sead::Color4f& specular);
     void setPointLight(s32 index, const sead::Vector3f& position, f32 radius,
                        const sead::Color4f& diffuse, f32 damp, bool enable,
-                       const sead::Color4f& specular, f32 specular_size);
+                       const sead::Color4f& specular, f32 specularSize);
+
+    /// Internal light managers; mPointLightMgr stores the point lights and mSpotLightMgr the
+    /// spot lights.
+    /* 0x00 */ u8 _00[0x28];
+    /* 0x28 */ LightPrePassLightMgrBase* mPointLightMgr;
+    /* 0x30 */ LightPrePassLightMgrBase* mSpotLightMgr;
 };
 
 }  // namespace agl::lght

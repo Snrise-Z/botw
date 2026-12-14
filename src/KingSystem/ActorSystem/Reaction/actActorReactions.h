@@ -22,7 +22,8 @@ public:
 
 private:
     sead::Buffer<ContactReactionUnit*> mUnits;
-    bool _10 = false;
+    /// Set once the units have received their one-time pre-delete callback.
+    bool mPreDeleteDone = false;
 };
 KSYS_CHECK_SIZE_NX150(ActorReactions, 0x18);
 

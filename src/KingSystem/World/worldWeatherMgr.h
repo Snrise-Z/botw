@@ -39,8 +39,20 @@ public:
     void calc_x();
     void calc_x_0();
 
+    /// Applies the weather effect of the given type.
+    /// The body (0x71010ec8b8) has not been decompiled yet; only its signature is known.
+    void setWeatherEffect(s32 type);
+
     WeatherType getWeather() const;
     WeatherType getWeather2() const { return mWeather2; }
+
+    // TODO names: useful accessors used by the main screen weather part. Only getTime already
+    // matches its function-list row; getForecastWeather, isBelowFreezing and getWeatherState are
+    // still listed there under the placeholder names x_6, x_7 and x_8.
+    WeatherType getForecastWeather(s32 index) const;  // 0x71010eb400
+    bool isBelowFreezing() const;                     // 0x71010ec850
+    WeatherType getWeatherState() const;              // 0x71010ebbf8
+    f32 getTime() const;                              // 0x71010ebae0
 
 protected:
     void calc_() override;

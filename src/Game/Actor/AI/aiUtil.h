@@ -115,6 +115,9 @@ void requestEquippedWeaponAction(ksys::act::Actor* actor, s32 weapon_idx,
 /// Returns whether @a actor's equipped weapon in slot @a weapon_idx has an arrow nocked.
 bool isEquippedWeaponArrowNocked(ksys::act::Actor* actor, s32 weapon_idx);
 
+/// Returns whether @a actor's equipped weapon in slot @a weapon_idx is prepared to fire.
+bool isEquippedWeaponPreparedMaybe(ksys::act::Actor* actor, s32 weapon_idx);
+
 /// Returns whether @a actor can perform a backwards swift attack against a target that is within
 /// @a dist and @a angle (in radians) of it.
 bool canBackSwiftAttack(f32 dist, f32 angle, ksys::act::Actor* actor);
@@ -155,6 +158,10 @@ bool hasPlacementRails(ksys::act::Actor* actor);
 /// Returns whether @a actor should warp back to its placement rail because of its LOD.
 /// The body (0x71005e2128) has not been decompiled yet; only its signature is known.
 bool isEnemyForceWarpReturnLOD(ksys::act::Actor* actor);
+
+/// Makes the model unit at @a visible_idx visible and the model unit at @a hidden_idx invisible.
+/// The body (0x71005e01cc) has not been decompiled yet; only its signature is known.
+void switchModelUnitVisibility(ksys::act::Actor* actor, s32 visible_idx, s32 hidden_idx);
 
 }  // namespace uking::ai
 
