@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <nn/atk/BiquadFilterCallback.h>
+#include <nn/atk/SoundSystem.h>
 
 namespace nn {
 namespace atk {
@@ -14,6 +15,9 @@ public:
     /// Registers or clears the callback used to compute the coefficients of the filter with the
     /// given hardware register index.
     void SetBiquadFilterCallback(s32 index, const nn::atk::BiquadFilterCallback* callback);
+
+    /// Changes the output mode and device of the hardware renderer.
+    void SetOutputMode(nn::atk::OutputMode mode, nn::atk::OutputDevice device);
 
     /// Sample rate (in Hz) the audio renderer is currently configured for.
     s32 getSampleRate() const { return mSampleRate; }
