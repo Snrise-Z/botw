@@ -9,6 +9,7 @@ class SmallDamageBase : public KnockBackHitImpactForce {
     SEAD_RTTI_OVERRIDE(SmallDamageBase, KnockBackHitImpactForce)
 public:
     explicit SmallDamageBase(const InitArg& arg);
+    ~SmallDamageBase() override;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
 
