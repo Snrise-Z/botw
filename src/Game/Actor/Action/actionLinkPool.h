@@ -21,12 +21,12 @@ public:
     KSYS_CHECK_SIZE_NX150(Slot, sizeof(T));
 
     LinkPool() {
-        mLinks.setBuffer(N, mBuffer);
         for (s32 i = 0; i < N - 1; ++i)
             mSlots[i].mNext = &mSlots[i + 1];
-        mSlots[N - 1].mNext = nullptr;
         mFreeList = &mSlots[0];
         mNodes = &mSlots[0];
+        mSlots[N - 1].mNext = nullptr;
+        mLinks.setBuffer(N, mBuffer);
     }
 
     sead::PtrArray<T>& links() { return mLinks; }

@@ -95,6 +95,7 @@ add_library(aal OBJECT
   include/aal/ShapeCylinder.h
   include/aal/ShapeMgr.h
   include/aal/ShapeParam.h
+  include/aal/ShapeSetupper.h
   include/aal/ShapeSphere.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
@@ -200,6 +201,7 @@ add_library(aal OBJECT
   src/Interior.cpp
   src/ListenerMgr.cpp
   src/ShapeMgr.cpp
+  src/ShapeSetupper.cpp
   src/ShapeTemplate.cpp
   src/SimpleTimedFader.cpp
   src/SoundSourceUnifier.cpp
