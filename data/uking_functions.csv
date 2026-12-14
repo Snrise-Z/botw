@@ -20255,7 +20255,7 @@ Address,Quality,Size,Name
 0x00000071002f9fa0,O,000092,_ZNK5uking2ai16AddViewTargetPos18getRuntimeTypeInfoEv
 0x00000071002f9ffc,O,000372,_ZN5uking2ai16AddViewTargetPos33checkDerivedRuntimeTypeInfoStaticEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071002fa170,O,000140,_ZNK4sead15RuntimeTypeInfo6DeriveIN5uking2ai13AddViewTargetEE9isDerivedEPKNS0_9InterfaceE
-0x00000071002fa1fc,U,000008,uking::ai::PreyNormal::shouldEscapeByOwnReason
+0x00000071002fa1fc,O,000008,_ZN5uking2ai10PreyNormal23shouldEscapeByOwnReasonEv
 0x00000071002fa204,O,000140,_ZNK4sead15RuntimeTypeInfo6DeriveIN5uking2ai10PreyNormalEE9isDerivedEPKNS0_9InterfaceE
 0x00000071002fa290,O,000052,_ZN5uking2ai16AirOctaBoardBurnC1ERKN4ksys3act2ai10ActionBase7InitArgE
 0x00000071002fa2c4,O,000004,_ZN5uking2ai16AirOctaBoardBurnD1Ev
@@ -30989,14 +30989,14 @@ Address,Quality,Size,Name
 0x00000071004fba7c,O,000288,_ZNK5uking2ai16PreyLookAtTarget27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071004fbb9c,O,000092,_ZNK5uking2ai16PreyLookAtTarget18getRuntimeTypeInfoEv
 0x00000071004fbbf8,M,000432,_ZN5uking2ai10PreyNormalC2ERKN4ksys3act2ai10ActionBase7InitArgE
-0x00000071004fbda8,W,000252,_ZN5uking2ai10PreyNormalD1Ev
-0x00000071004fbea4,W,000260,_ZN5uking2ai10PreyNormalD0Ev
-0x00000071004fbfa8,W,000032,_ZN5uking2ai10PreyNormal5init_EPN4sead4HeapE
-0x00000071004fbfc8,W,001680,_ZN5uking2ai10PreyNormal6enter_EPN4ksys3act2ai15InlineParamPackE
-0x00000071004fc658,U,000304,uking::ai::PreyNormal::changeToDamageEscapeIfNeeded
+0x00000071004fbda8,O,000252,_ZN5uking2ai10PreyNormalD1Ev
+0x00000071004fbea4,O,000260,_ZN5uking2ai10PreyNormalD0Ev
+0x00000071004fbfa8,O,000032,_ZN5uking2ai10PreyNormal5init_EPN4sead4HeapE
+0x00000071004fbfc8,M,001680,_ZN5uking2ai10PreyNormal6enter_EPN4ksys3act2ai15InlineParamPackE
+0x00000071004fc658,O,000304,_ZN5uking2ai10PreyNormal28changeToDamageEscapeIfNeededEv
 0x00000071004fc788,U,000264,uking::ai::PreyNormal::tryChangeToBattleOrEscape
-0x00000071004fc890,U,000464,uking::ai::PreyNormal::tryChangeToEscape
-0x00000071004fca60,U,000684,uking::ai::PreyNormal::tryChangeToRoamImpl
+0x00000071004fc890,m,000464,_ZN5uking2ai10PreyNormal17tryChangeToEscapeEv
+0x00000071004fca60,m,000684,_ZN5uking2ai10PreyNormal19tryChangeToRoamImplEv
 0x00000071004fcd0c,M,003260,_ZN5uking2ai10PreyNormal5calc_Ev
 0x00000071004fd9c8,U,002284,uking::ai::PreyNormal::updateAwarenessTarget
 0x00000071004fe2b4,U,000260,uking::ai::PreyNormal::tryChangeToNotice
@@ -31032,7 +31032,7 @@ Address,Quality,Size,Name
 0x0000007100500cd8,U,000464,uking::ai::PreyNormal::changeToDamageEscape
 0x0000007100500ea8,U,000796,uking::ai::PreyNormal::changeToTargetNotify
 0x00000071005011c4,U,000380,uking::ai::PreyNormal::tryChangeToBattle
-0x0000007100501340,U,000004,uking::ai::PreyNormal::tryChangeToRoam
+0x0000007100501340,O,000004,_ZN5uking2ai10PreyNormal15tryChangeToRoamEv
 0x0000007100501344,U,000148,uking::ai::IsPlayerActorFilter_0::isMatch
 0x00000071005013d8,U,000472,uking::ai::IsNotPreyOrCapturedActorFilter::isMatch
 0x00000071005015b0,U,000232,uking::ai::IsPlayerOrExplosivesEnemyAIActorFilter::isMatch
@@ -46880,7 +46880,7 @@ Address,Quality,Size,Name
 0x0000007100736604,U,000208,uking::act::isOneHitObliteratorActorAccessor
 0x00000071007366d4,U,000164,_ZN5uking2ui28isOneHitObliteratorActorNameERKN4sead14SafeStringBaseIcEE
 0x0000007100736778,U,000164,uking::act::isOneHitObliteratorActorActive
-0x000000710073681c,U,000136,uking::act::isSameAnimalTypeWolfOrBear
+0x000000710073681c,U,000136,_ZN5uking3act26isSameAnimalTypeWolfOrBearEPN4ksys3act5ActorEPNS2_12BaseProcLinkE
 0x00000071007368a4,U,000216,uking::act::isKokkoLink
 0x000000710073697c,U,000084,uking::act::getLinkActorAIBool
 0x00000071007369d0,U,000084,uking::act::getLinkActorBoolParam
@@ -84425,7 +84425,7 @@ Address,Quality,Size,Name
 0x0000007100fbaa3c,U,000140,
 0x0000007100fbaac8,U,000160,
 0x0000007100fbab68,U,000228,
-0x0000007100fbac4c,U,000148,
+0x0000007100fbac4c,U,000148,_ZN4ksys4phys11InstanceSet18enableContactLayerENS0_12ContactLayerE
 0x0000007100fbace0,O,000148,_ZN4ksys4phys11InstanceSet14sub_7100FBACE0ENS0_12ContactLayerE
 0x0000007100fbad74,O,000104,_ZN4ksys4phys11InstanceSet14sub_7100FBAD74Ev
 0x0000007100fbaddc,U,000256,
