@@ -15,6 +15,10 @@ void RandomSelectThreeAction::enter_(ksys::act::ai::InlineParamPack* params) {
     RandomSelectThreeActionBase::enter_(params);
 }
 
+void RandomSelectThreeAction::calc_() {
+    RandomSelectThreeActionBase::calc_();
+}
+
 void RandomSelectThreeAction::leave_() {
     RandomSelectThreeActionBase::leave_();
 }
@@ -24,6 +28,18 @@ void RandomSelectThreeAction::loadParams_() {
     getStaticParam(&mRateActionA_s, "RateActionA");
     getStaticParam(&mRateActionB_s, "RateActionB");
     getStaticParam(&mRateActionC_s, "RateActionC");
+}
+
+f32 RandomSelectThreeAction::getRateActionA() const {
+    return *mRateActionA_s;
+}
+
+f32 RandomSelectThreeAction::getRateActionB() const {
+    return *mRateActionB_s;
+}
+
+f32 RandomSelectThreeAction::getRateActionC() const {
+    return *mRateActionC_s;
 }
 
 }  // namespace uking::ai
