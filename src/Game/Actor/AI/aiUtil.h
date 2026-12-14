@@ -122,4 +122,16 @@ bool canBackSwiftAttack(f32 dist, f32 angle, ksys::act::Actor* actor);
 /// Makes @a actor hold its weapon of the given kind (used to put weapons back after an event).
 void requestHoldWeapon(ksys::act::Actor* actor, s32 type);
 
+/// Returns whether @a actor is placed on a rail that has at least one point.
+/// The body (0x71005d9f04) has not been decompiled yet; only its signature is known.
+bool hasPlacementRails(ksys::act::Actor* actor);
+
+/// Returns whether @a actor should warp back to its placement rail because of its LOD.
+/// The body (0x71005e2128) has not been decompiled yet; only its signature is known.
+bool isEnemyForceWarpReturnLOD(ksys::act::Actor* actor);
+
 }  // namespace uking::ai
+
+/// Returns whether the point @a pos is visible from the current look-at camera within @a radius.
+/// The body (0x7100d8c594) has not been decompiled yet; only its signature is known.
+bool visibilityCheckMaybe(const sead::Vector3f& pos, f32 radius);
