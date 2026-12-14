@@ -24,9 +24,6 @@ namespace uking {
 
 namespace {
 
-/// Whether the direction used to put an item should be derived from the screen centre ray instead
-/// of the player's forward vector.
-bool sUseScreenRayForPutDir = true;
 /// Whether attaching a carry box to the player should send the grab messages.
 bool sSendCarryBoxMessages = true;
 
@@ -108,50 +105,6 @@ bool PlayerCarryBoxMgr::getCarryBoxMtx(sead::Matrix34f* out) {
     ksys::act::acquireActor(&mPlayerLink, &accessor);
     *out = accessor.getActorMtx();
     return true;
-}
-
-// NON_MATCHING: pure codegen difference. The horizontal normalisation of the put direction is
-// emitted as a call to the normalise helper instead of being inlined; the logic is identical.
-ksys::act::Actor* PlayerCarryBoxMgr::createPlayerPutCarryBox() {
-    const auto lock = sead::makeScopedLock(mCriticalSection);
-
-    mFlags.reset(Flag::IsReturningItems);
-
-    uking::act::ActorInstParams params;
-    params->add(true, "IsPlayerPut");
-
-    ksys::res::ResourceMgrTask::instance()->controlField9c0d88(false);
-    auto* actor = ksys::act::ActorCreator::instance()->createActor(
-        "CarryBox", ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), &params, false, false);
-    ksys::res::ResourceMgrTask::instance()->controlField9c0d88(true);
-
-    if (!actor)
-        return nullptr;
-
-    sead::Matrix34f mtx = sead::Matrix34f::ident;
-    uking::calcPlayerPutCarryBoxMtx(&mtx, mtx, actor);
-    actor->setMatrix(mtx, nullptr);
-
-    if (auto* body = actor->getMainBody())
-        body->setGravityFactor(0.0f);
-
-    if (sUseScreenRayForPutDir) {
-        sead::Vector2f screen_pos;
-        uking::act::scaleByViewportHalfSize(&screen_pos, sead::Vector2f(0.0f, 0.0f));
-        sead::Vector3f dir;
-        if (!uking::act::calcScreenPosToWorldRayDir(screen_pos, &dir))
-            return actor;
-        mPutDir = dir;
-    } else {
-        ksys::act::ActorLinkConstDataAccess player;
-        uking::act::PlayerInfo::getPlayerMaybe(&player);
-        const sead::Matrix34f& player_mtx = player.getActorMtx();
-        mPutDir.set(player_mtx.m[0][2], player_mtx.m[1][2], player_mtx.m[2][2]);
-    }
-
-    mPutDir.y = 0.0f;
-    mPutDir.normalize();
-    return actor;
 }
 
 // NON_MATCHING: only instruction selection and scheduling differ; the logic is identical.
