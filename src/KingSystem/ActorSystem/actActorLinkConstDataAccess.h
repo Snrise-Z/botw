@@ -75,6 +75,10 @@ public:
     /// The body (0x7100d13bb8) has not been decompiled yet; only its signature is known.
     bool isMagneGrabbed() const;
 
+    /// Returns whether the accessed actor's character controller is in its "Swimming" form.
+    /// The body (0x7100d13dbc) has not been decompiled yet; only its signature is known.
+    bool isSwimming() const;
+
     /// Returns whether the accessed actor's water flag (0x68f) is set.
     /// The body (0x7100d0ff48) has not been decompiled yet; only its signature is known.
     bool isInWater() const;
