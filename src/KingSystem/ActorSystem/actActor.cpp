@@ -23,8 +23,8 @@ Actor::Actor(const CreateArg& arg) : BaseProc(arg) {
     mJobHandlers[BaseProcMgr::getConstant2()] = &mJob2;
     mJobHandlers[BaseProcMgr::getConstant4()] = &mJob4;
 
-    mUnk1.actor = this;
-    mUnk1._4 = 0;
+    mSelfRef.actor = this;
+    mSelfRef.flags = 0;
 }
 
 Actor::~Actor() {
@@ -50,9 +50,9 @@ bool Actor::checkFlag(Actor::ActorFlag flag) const {
 }
 
 bool Actor::isAlive() const {
-    if (!mActorFlags.isOnBit(ActorFlag::_a))
+    if (!mActorFlags.isOnBit(ActorFlag::IsAlive))
         return false;
-    return !mActorFlags2.isOn(ActorFlag2::_8000);
+    return !mActorFlags2.isOn(ActorFlag2::IsDead);
 }
 
 void Actor::setFlag(Actor::ActorFlag flag) {
@@ -64,12 +64,12 @@ void Actor::setFlag(Actor::ActorFlag flag, bool on) {
 }
 
 void Actor::setModelBindInfo(ModelBindInfo* info) {
-    if (mActorFlags.isOffBit(ActorFlag::_5))
+    if (mActorFlags.isOffBit(ActorFlag::IsModelBindInfoLocked))
         mModelBindInfo = info;
 }
 
 void Actor::clearModelBindInfo(ModelBindInfo*) {
-    if (mActorFlags.isOffBit(ActorFlag::_5))
+    if (mActorFlags.isOffBit(ActorFlag::IsModelBindInfoLocked))
         mModelBindInfo = nullptr;
 }
 
@@ -102,9 +102,9 @@ int Actor::handleMessage(const Message& message) {
     switch (result) {
     default:
         return 0;
-    case HandleMessageResult::_1:
+    case HandleMessageResult::Handled:
         return 1;
-    case HandleMessageResult::_2:
+    case HandleMessageResult::HandledAndRefreshState:
         m107();
         return 1;
     }
