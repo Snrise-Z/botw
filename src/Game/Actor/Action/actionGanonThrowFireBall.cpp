@@ -71,12 +71,12 @@ void GanonThrowFireBall::placePartsActorAtWeaponL(s32 index) {
     if (!enemy)
         return;
 
-    auto& parts = enemy->getPartsActorList();
-    if (!ksys::act::getActorPartsActor(&parts, getBallActorName(index)).hasProc())
+    auto* parts = enemy->getPartsActorList();
+    if (!ksys::act::getActorPartsActor(parts, getBallActorName(index)).hasProc())
         return;
 
     ksys::act::ActorLinkConstDataAccess accessor;
-    ksys::act::acquireActor(&ksys::act::getActorPartsActor(&parts, getBallActorName(index)),
+    ksys::act::acquireActor(&ksys::act::getActorPartsActor(parts, getBallActorName(index)),
                             &accessor);
     accessor.setThisActorAsChild(mActor, false);
 
@@ -102,7 +102,7 @@ void GanonThrowFireBall::throwBall(s32 index) {
         return;
 
     const sead::SafeString& name = getBallActorName(index);
-    auto& link = ksys::act::getActorPartsActor(&enemy->getPartsActorList(), name);
+    auto& link = ksys::act::getActorPartsActor(enemy->getPartsActorList(), name);
     if (!link.hasProc())
         return;
 
