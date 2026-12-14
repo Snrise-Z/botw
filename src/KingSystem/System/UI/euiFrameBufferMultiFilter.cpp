@@ -1,9 +1,17 @@
 #include "KingSystem/System/UI/euiFrameBufferMultiFilter.h"
 
+#include <common/aglRenderBuffer.h>
+#include <common/aglTextureData.h>
+#include <math/seadMathCalcCommon.h>
 #include <nn/ui2d/ui2d_Window.h>
+#include <utility/aglDynamicTextureAllocator.h>
+#include <utility/aglMultiFilter.h>
 
+#include "KingSystem/Graphics/aglTextureDataAccessor.h"
+#include "KingSystem/System/UI/euiDrawInfoEx.h"
 #include "KingSystem/System/UI/euiDynamicCapturePane.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
+#include "KingSystem/System/UI/euiPictureEx.h"
 #include "KingSystem/System/UI/euiWindowEx.h"
 #include "KingSystem/System/UI/ui2dTexMap.h"
 
@@ -67,6 +75,40 @@ void FrameBufferMultiFilter::initialize(sead::Heap* heap, const nn::ui2d::Pane& 
     }
 }
 
+// NON_MATCHING: the library models agl::TextureData::getMinHeight_ as returning a 16-bit value,
+// so the compiler widens it before taking the maximum and compares it unsigned; the original
+// compares the wider value directly and compares it signed. The values, calls and logic are the
+// same; the instruction schedule around the texture coordinate matrix stores also differs
+// slightly.
+void FrameBufferMultiFilter::applyTextureDataToPictureMaterial(PictureEx* picture,
+                                                               nn::ui2d::TextureInfo* info,
+                                                               const agl::TextureData* texture,
+                                                               const DrawInfoEx& draw_info) {
+    SetupTextureInfoByAglTextureData(info, *texture, nullptr);
+
+    auto* material = reinterpret_cast<MultiFilterMaterial*>(picture->GetMaterial(0));
+    material->mTexMap[mMaterialIndex].mTexture = info;
+
+    // Only a picture whose texture coordinate pattern samples texture coordinate set 4 is scaled.
+    if (material->getTexPattern()[mMaterialIndex].mTexCoordIndex != 4)
+        return;
+
+    const auto* render_target = draw_info.mRenderBufferInfo->mFrameBuffer->getRenderTargetColor(0);
+    const auto* view = static_cast<const agl::TextureDataAccessor*>(
+        static_cast<const agl::TextureData*>(render_target));
+
+    const u32 width = sead::Mathu::max(static_cast<u32>(view->mSurface.mWidth), 1u);
+    const u32 height = static_cast<u32>(sead::Mathi::max(static_cast<s32>(view->getMinHeight_()),
+                                                         static_cast<s32>(view->mSurface.mHeight)));
+
+    const auto* layout = reinterpret_cast<const nn::ui2d::LayoutSizeView*>(draw_info.mLayout);
+    if (static_cast<u32>(layout->mWidth) == width && static_cast<u32>(layout->mHeight) == height)
+        return;
+
+    material->getTexMatrix()[mMaterialIndex].mScaleX = static_cast<f32>(width) / layout->mWidth;
+    material->getTexMatrix()[mMaterialIndex].mScaleY = static_cast<f32>(height) / layout->mHeight;
+}
+
 void FrameBufferMultiFilter::applyTextureDataToWindowMaterial(WindowEx* window,
                                                               nn::ui2d::TextureInfo* info,
                                                               const agl::TextureData* texture,
@@ -78,6 +120,14 @@ void FrameBufferMultiFilter::applyTextureDataToWindowMaterial(WindowEx* window,
         auto* material = reinterpret_cast<MultiFilterMaterial*>(window->GetMaterial(i));
         if (mMaterialIndex < static_cast<s32>(material->mTexMapCounts & 3))
             material->mTexMap[mMaterialIndex].mTexture = info;
+    }
+}
+
+void FrameBufferMultiFilter::freeResultTexture(const agl::TextureData* texture) {
+    if (mMultiFilter != nullptr && mMultiFilter->mResultTexture != nullptr) {
+        mMultiFilter->freeResultTexture();
+    } else {
+        agl::utl::DynamicTextureAllocator::instance()->free(texture);
     }
 }
 
