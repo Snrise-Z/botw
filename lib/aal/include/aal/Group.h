@@ -61,10 +61,10 @@ public:
 
     virtual void initialize(const sead::SafeStringBase<char>& name, sead::Heap* heap);
     virtual void finalize();
-    virtual void pushFrontChild_(Group*) = 0;
-    virtual void pushBackChild_(Group*) = 0;
-    virtual void insertBeforeChild_(Group*, Group*) = 0;
-    virtual void insertAfterChild_(Group*, Group*) = 0;
+    virtual bool pushFrontChild_(Group*) = 0;
+    virtual bool pushBackChild_(Group*) = 0;
+    virtual bool insertBeforeChild_(Group*, Group*) = 0;
+    virtual bool insertAfterChild_(Group*, Group*) = 0;
     virtual void removeChild_(Group*) = 0;
     virtual void calcSilence_();
 
@@ -77,6 +77,7 @@ public:
 private:
     friend class GroupDucker;
     friend class GroupLimiter;
+    friend class SoundGroup;
 
     void pushDescendantGroupArrayChild_(sead::PtrArray<Group>* array);
     void calcInit_();
