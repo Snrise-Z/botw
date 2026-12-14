@@ -21,8 +21,14 @@ add_library(aal OBJECT
   include/aal/BusType.h
   include/aal/Cone.h
   include/aal/ConeFactory.h
+  include/aal/comm/Command.h
+  include/aal/DevAssetServer.h
   include/aal/DeviceType.h
   include/aal/Emitter.h
+  include/aal/FinalFxCtrl.h
+  include/aal/FinalFxMgr.h
+  include/aal/FinalOutputMeasure.h
+  include/aal/FixedNamedObj.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
   include/aal/FxDelayInitializeArg.h
@@ -81,6 +87,13 @@ add_library(aal OBJECT
   src/aal/AuxBusCtrl.cpp
   src/aal/AuxBusDataCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
+  src/aal/DevAssetServer.cpp
+  src/aal/DeviceType.cpp
+  src/aal/FinalFxCtrl.cpp
+  src/aal/FinalFxMgr.cpp
+  src/aal/FinalOutputMeasure.cpp
+  src/aal/FixedNamedObj.cpp
+  src/aal/FxBase.cpp
   src/aal/NamedObj.cpp
   src/Arbiter.cpp
   src/AudioMetaReader.cpp
