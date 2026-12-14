@@ -92,6 +92,7 @@ target_sources(uking PRIVATE
     UI/euiScalableFontMgr.cpp
     UI/euiScalableFontMgr.h
     UI/euiScreenMgr.cpp
+    UI/euiSelectButton.cpp
     UI/euiSelectButton.h
     UI/euiSharcArchive.cpp
     UI/euiSharcArchive.h
