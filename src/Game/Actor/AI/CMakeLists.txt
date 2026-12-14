@@ -1331,10 +1331,12 @@ target_sources(uking PRIVATE
   aiMessageReceiverFortressChatTurn.h
   aiMessageReceiverFortressChatViewTarget.cpp
   aiMessageReceiverFortressChatViewTarget.h
+  aiMessageReceiverHorseRideChaseFail.h
   aiMessageReceiverHorseRideMoveToFail.h
   aiMessageReceiverHorseRideMoveToFinish.h
   aiMessageReceiverHorseRideTurnFail.h
   aiMessageReceiverHorseRideTurnFinish.h
+  aiMessageReceiverPreyDead.h
   aiMessageReceiverPullOutTreeReady.h
   aiMessageReceiverStopOrderMaybe.cpp
   aiMessageReceiverStopOrderMaybe.h

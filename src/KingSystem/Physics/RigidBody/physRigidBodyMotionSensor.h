@@ -14,7 +14,10 @@ public:
         _40000 = 1 << 18,
         HasExtraTranslateForLinkedRigidBody = 1 << 19,
         HasExtraRotateForLinkedRigidBody = 1 << 20,
-        HasLinkedRigidBodyWithoutFlag10 = 1 << 21,
+        /// Set when this body has a linked rigid body but does not own its own shape. In that
+        /// case the shape is shared with the linked body, so this body has to mirror the linked
+        /// body's shape changes (see copyMotionFromLinkedRigidBody).
+        HasLinkedRigidBodyWithoutOwnShape = 1 << 21,
         _400000 = 1 << 22,
     };
 

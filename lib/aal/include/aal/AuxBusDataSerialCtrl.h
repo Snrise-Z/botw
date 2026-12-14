@@ -11,6 +11,13 @@ public:
 
     virtual ~AuxBusDataSerialCtrl() = default;
 
+    void calc() override;
+    void stop(f32 fade_time) override;
+    bool execOnBusConnect() override;
+    void execOnBusDisconnect() override;
+    void updateBusData(s32 channel, void** buffers, s32 size, SampleFormat format, f32 gain,
+                       DeviceType device) override;
+
 private:
     u8 _08[0x80];  // 0x08
 };
