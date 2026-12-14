@@ -213,7 +213,7 @@ void StarterPackMgr::unloadTitleBGAndAocMainFieldPacksAndStuff() {
         for (int x = 0; x < 5; x++)
             res::ResourceMgrTask::instance()->waitForTaskQueuesToEmpty();
 
-        res::ResourceMgrTask::instance()->resetFlag20000();
+        res::ResourceMgrTask::instance()->resetStarterPacksLoaded();
     }
 }
 
