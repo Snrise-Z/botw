@@ -166,7 +166,12 @@ private:
     uint8_t mFlagEx;
     uint32_t mSystemDataFlags;
     Layout* mLayout;
+
+protected:
+    /// The pane's local matrix. Derived panes set it directly when they build their own transform.
     util::MatrixT4x3fType mMtx;
+
+private:
     const util::MatrixT4x3fType* mUserMtx;
     const ResExtUserDataList* mExtUserDataList;
     void* mAnimExtUserData;

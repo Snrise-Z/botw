@@ -150,6 +150,9 @@ public:
     /// Adds a control to the list of controls that this screen updates.
     void addControl(ControlBase* control) { mControlList.push_back(*control); }
 
+    /// The render target that the screen currently draws to.
+    s32 getDrawTarget() const;
+
     /// Adds the animator to the list of animators that the screen updates.
     void setAnimatorActive(Animator* animator);
     /// Removes the animator from the list of animators that the screen updates.

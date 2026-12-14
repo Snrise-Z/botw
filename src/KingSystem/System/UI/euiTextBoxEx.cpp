@@ -37,19 +37,20 @@ void* allocateLayoutMemory(size_t size, size_t alignment) {
 
 }  // namespace
 
-// NON_MATCHING: the compiler loads the tag processor member earlier and lowers the conditional
-// text flag update with a conditional select instead of the original's bitfield insert, but the
-// resulting flag and pointer values are identical.
+// NON_MATCHING: the compiler produces a slightly shorter sequence when folding the changed flag
+// into the text flags byte, but the resulting flags and tag processor pointer are identical.
 TextBoxEx::TextBoxEx(const nn::ui2d::ResTextBox* res, const nn::ui2d::ResTextBox* res2,
                      const nn::ui2d::BuildArgSet& args,
                      nn::ui2d::TextBox::InitializeStringParam* param)
     : nn::ui2d::TextBox(nullptr,
                         static_cast<sead::GraphicsNvn*>(sead::Graphics::instance())->getDevice(),
                         param, res, res2, args) {
+    mTextFlags = static_cast<u8>(mTextFlags & ~0x40);
+
     const eui::TextSearcher* searcher = static_cast<const eui::TextSearcher*>(args.mTextSearcher);
     nn::font::TagProcessorBase<u16>* tag_processor = searcher->getTagProcessor();
     const bool changed = mTagProcessor != tag_processor;
-    mTextFlags = static_cast<u8>((mTextFlags & 0xbf) | (changed ? 0x04 : 0));
+    mTextFlags = static_cast<u8>((mTextFlags & ~0x04) | (changed ? 0x04 : 0));
     if (changed)
         mTagProcessor = tag_processor;
 

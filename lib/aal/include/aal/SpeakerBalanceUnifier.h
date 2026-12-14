@@ -91,6 +91,7 @@ public:
 
 private:
     friend class SpeakerBalanceUnifierMgr;
+    friend class SoundSourceUnifierTarget;
 
     // ListImpl's node-based mutators are protected, so expose the few operations we need.
     class List : public sead::ListImpl {
