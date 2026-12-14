@@ -38,20 +38,20 @@ public:
     PointLight();
     ~PointLight() override;
 
-    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* info) const override;
-    const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfo() const override;
-    void initialize(int, sead::Heap*) override;
-    void update() override;
-    void updateView(const EnvObj::ViewData& view, int index) override;
-    void drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
-                   const sead::Matrix44f& mtx2, int index) const override;
-    void callbackLoadData() override;
-    sead::SafeString getEnvObjName() const override;
-    sead::SafeString getGroupName() const override;
-    sead::SafeString getObjName() const override;
-    bool isHostIOEnabled() const override;
-    s32 getObjType() const override;
-    void copyFromImpl_(const EnvObj& other) override;
+    virtual bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* info) const;
+    virtual const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfo() const;
+    virtual void initialize(int, sead::Heap*);
+    virtual void update();
+    virtual void updateView(const ViewData& view, int index);
+    virtual void drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
+                           const sead::Matrix44f& mtx2, int index) const;
+    virtual void callbackLoadData();
+    virtual const sead::SafeString& getEnvObjName() const;
+    virtual const sead::SafeString& getGroupName() const;
+    virtual const sead::SafeString& getObjName() const;
+    virtual bool isHostIOEnabled() const;
+    virtual s32 getObjType() const;
+    virtual void copyFromImpl_(const EnvObj& other);
     virtual s16 getTypeID() const;
 
 protected:
