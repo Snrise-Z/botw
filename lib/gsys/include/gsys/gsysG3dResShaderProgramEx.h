@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <common/aglDrawContext.h>
+#include <common/aglShaderLocation.h>
 #include <nn/g3d/ResShaderProgram.h>
 #include <nn/gfx/gfx_ResShaderData-api.nvn.h>
 #include <nn/util/util_BinTypes.h>
@@ -17,6 +18,8 @@ class ResShadingModel;
 }
 
 namespace gsys {
+
+class ModelShaderArchive;
 
 /// Extended shader program that keeps track of the shader locations and the shader code of a
 /// shading model so that identical programs can be merged.
@@ -47,22 +50,25 @@ public:
                 sead::Heap* heap, bool flag);
     void updateLocation_(const nn::g3d::ResShadingModel* model,
                          const nn::g3d::ResShaderProgram* res);
-    void merge(const nn::g3d::ResShadingModel* model, nn::g3d::ResShaderProgram* dst,
+    /// Merges the shader code and locations of \a src into \a dst. Returns true on success.
+    bool merge(const nn::g3d::ResShadingModel* model, nn::g3d::ResShaderProgram* dst,
                nn::g3d::ResShaderProgram* src);
     bool isSameUniformBlockLocation(const G3dResShaderProgramEx& other) const;
     void load(agl::DrawContext* drawContext, const nn::g3d::ResShaderProgram* res,
               agl::ShaderOptimizeType optimizeType, bool flag) const;
 
 private:
+    friend class ModelShaderArchive;
+
     /* 0x00 */ u64 _00;
-    /* 0x08 */ u16 _08;
+    /* 0x08 */ u16 mShaderSize;
     /* 0x0a */ u16 _0a;
     /* 0x0c */ u32 _0c;
     /* 0x10 */ s32 mUniformBlockHash;
     /* 0x14 */ s32 mSamplerHash;
     /* 0x18 */ u32 mSamplerBitmask;
     /* 0x1c */ s32 mSamplerLocations[0x20];
-    /* 0x9c */ s32 mUniformBlockLocations[0xf];
+    /* 0x9c */ agl::ShaderLocation mUniformBlockLocations[0xf];
     /* 0xd8 */ u32 mShaderPtrHash;
 };
 KSYS_CHECK_SIZE_NX150(G3dResShaderProgramEx, 0xe0);

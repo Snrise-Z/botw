@@ -8,6 +8,14 @@ add_library(aal OBJECT
   include/aal/ActiveSoundLimiterPriorityLater.h
   include/aal/Arbiter.h
   include/aal/ATKAccessor.h
+  include/aal/AttenuationCulling.h
+  include/aal/AttenuationCullingListReflexer.h
+  include/aal/AttenuationCullingReader.h
+  include/aal/AttenuationComponentListReflexer.h
+  include/aal/AttenuationCurveListReflexer.h
+  include/aal/AttenuationDirectivity.h
+  include/aal/AttenuationDirectivityReader.h
+  include/aal/AttenuationMgr.h
   include/aal/AttenuationXml.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h
@@ -30,7 +38,16 @@ add_library(aal OBJECT
   include/aal/ConeFactory.h
   include/aal/Curve.h
   include/aal/comm/Command.h
+  include/aal/CustomCurve.h
+  include/aal/CustomCurveSegment.h
+  include/aal/CustomCurveType.h
+  include/aal/CustomCurveXmlReader.h
+  include/aal/CustomCurveXmlWriter.h
+  include/aal/DebugDrawer.h
+  include/aal/DebugDrawUtil.h
   include/aal/DebugFileIOMgr.h
+  include/aal/DebuggerResult.h
+  include/aal/DebugMessageMgr.h
   include/aal/Decibel.h
   include/aal/DevAssetManager.h
   include/aal/DevAssetServer.h
@@ -74,6 +91,7 @@ add_library(aal OBJECT
   include/aal/ListenerMgr.h
   include/aal/ListenerPoser.h
   include/aal/LoopAssetListReader.h
+  include/aal/MarkerController.h
   include/aal/MarkerInfo.h
   include/aal/MemoryPool.h
   include/aal/MemoryPoolManager.h
@@ -97,6 +115,7 @@ add_library(aal OBJECT
   include/aal/ShapeCylinder.h
   include/aal/ShapeMgr.h
   include/aal/ShapeParam.h
+  include/aal/ShapeSegment.h
   include/aal/ShapeSetupper.h
   include/aal/ShapeSphere.h
   include/aal/ShapeTemplate.h
@@ -157,12 +176,25 @@ add_library(aal OBJECT
   src/aal/ActiveSoundLimiterPriorityEarlier.cpp
   src/aal/ActiveSoundLimiterPriorityLater.cpp
   src/aal/AssetInfo.cpp
+  src/aal/AttenuationCullingListReflexer.cpp
+  src/aal/AttenuationCullingReader.cpp
+  src/aal/AttenuationCurveListReflexer.cpp
+  src/aal/AttenuationDirectivity.cpp
+  src/aal/AttenuationDirectivityReader.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AuxBusCtrl.cpp
   src/aal/AuxBusDataCtrl.cpp
   src/aal/AuxBusDataSerialCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
+  src/aal/CustomCurveXmlReader.cpp
+  src/aal/CustomCurveXmlReaderLoad.cpp
+  src/aal/CustomCurveXmlWriter.cpp
+  src/aal/DebugDrawer.cpp
+  src/aal/DebugDrawUtil.cpp
+  src/aal/DebugFileIOMgr.cpp
+  src/aal/DebugMessageMgr.cpp
+  src/aal/Decibel.cpp
   src/aal/DevAssetServer.cpp
   src/aal/DeviceType.cpp
   src/aal/Emitter.cpp
@@ -174,6 +206,7 @@ add_library(aal OBJECT
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
   src/aal/GroupLimiter.cpp
+  src/aal/MarkerController.cpp
   src/aal/NamedObj.cpp
   src/aal/OutputMode.cpp
   src/aal/PlayingStateController.cpp
@@ -211,6 +244,7 @@ add_library(aal OBJECT
   src/ShapeSetupper.cpp
   src/ShapeTemplate.cpp
   src/SimpleTimedFader.cpp
+  src/SoundSource.cpp
   src/SoundSourceUnifier.cpp
   src/SoundSourceUnifierTarget.cpp
   src/SpatialCalculatorFactory.cpp

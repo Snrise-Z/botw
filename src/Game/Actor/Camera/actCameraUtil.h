@@ -9,6 +9,10 @@ class PerspectiveProjection;
 class Viewport;
 }  // namespace sead
 
+namespace ksys::act {
+class Actor;
+}  // namespace ksys::act
+
 namespace uking::act {
 
 /// Scales @a pos (a position in the [-1, 1] screen space) by the half size of the viewport and
@@ -37,6 +41,22 @@ bool isInvalidMtx(const sead::Matrix34f& mtx);
 
 /// Returns whether any component of @a vec is NaN or out of range, i.e. the vector is unusable.
 bool isInvalidVec(const sead::Vector3f& vec);
+
+/// Wraps @a angle (in degrees) into the [-180, 180] range.
+f32 normalizeAngleDeg(f32 angle);
+
+/// Clamps a latitude (in degrees) to the range the polar coordinate camera allows.
+f32 clampLatitudeDeg(f32 latitude);
+
+/// Clamps @a distance to the minimum the polar coordinate camera allows.
+f32 clampMinDistanceMaybe(f32 distance);
+
+/// Clamps @a fovy (in radians) to the range the polar coordinate camera allows.
+f32 clampFovyRad(f32 fovy);
+
+/// Writes the world matrix of @a actor for the camera and returns whether it could be computed.
+/// The body (at 0x71009258b0) has not been decompiled yet; only its signature is known.
+bool tryGetActorMtxForCamera(ksys::act::Actor* actor, sead::Matrix34f* mtx);
 
 }  // namespace uking::act
 

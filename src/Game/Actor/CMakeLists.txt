@@ -24,6 +24,7 @@ target_sources(uking PRIVATE
   actActorTimer.h
   actASEvents.cpp
   actASEvents.h
+  actBeamBase.cpp
   actBeamBase.h
   actBoneHandleWithAccessKey.cpp
   actBoneHandleWithAccessKey.h
@@ -55,6 +56,8 @@ target_sources(uking PRIVATE
   actGuardianAimBeamState.h
   actGuardianMoveDirCalc.h
   actHeroRelicBattleMessage.h
+  actLineBeam.cpp
+  actLineBeam.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
