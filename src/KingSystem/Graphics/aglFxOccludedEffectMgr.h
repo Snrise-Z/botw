@@ -1,18 +1,16 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <common/aglTextureData.h>
+#include <container/seadBuffer.h>
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Utils/Types.h"
+#include "common/aglTextureData.h"
 
 namespace agl::fx {
 
 /// The manager that owns the occluded effects.
-///
-/// The real class lives in Nintendo's agl library, which is not part of this repository, so it is
-/// declared here with just the interface the decompiled callers need.
 class OccludedEffectMgr {
 public:
     /// The resource data shared by the occluded effects.
@@ -26,7 +24,20 @@ public:
             /* 0x298 */ sead::FixedSafeString<256> mName;
         };
         KSYS_CHECK_SIZE_NX150(ResTexInfo, 0x3b0);
+
+        /// Sets up the resource from the given binary and stores the given name.
+        bool setupWithBinary(void* binary, const sead::SafeString& name);
+
+    private:
+        /* 0x000 */ sead::FixedSafeString<512> mName;
+        /* 0x218 */ void* mBinary = nullptr;
+        /* 0x220 */ s32 mNumTexInfo = 0;
+        /* 0x228 */ sead::Buffer<ResTexInfo> mTexInfo;
+        /* 0x238 */ void* mEmbeddedFile = nullptr;
+        /* 0x240 */ sead::FixedSafeString<256> mAglofxName;
+        /* 0x358 */ bool mHasEmbeddedAglofx = false;
     };
+    KSYS_CHECK_SIZE_NX150(Resource, 0x360);
 
     /// Returns the Ofx instance with the given index, or nullptr if there is none.
     template <typename T>

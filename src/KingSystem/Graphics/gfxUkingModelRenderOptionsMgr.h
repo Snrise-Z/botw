@@ -20,6 +20,9 @@ public:
 
     /// Sets up the wind vertex transform render parameters for every unit of @a model.
     void registerModel(gsys::Model* model);
+
+    /// Applies the default render options to every unit of @a model.
+    void setUpModel(gsys::Model* model, bool flag);
 };
 
 }  // namespace ksys::gfx
