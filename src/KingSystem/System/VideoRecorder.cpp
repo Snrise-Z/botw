@@ -11,7 +11,7 @@ void VideoRecorder::postCalc() {
     sead::FixedSafeString<0x100> output;
     output.format("%s/%04d.tga", mFilename.cstr(), framenum);
     agl::utl::ScreenShotMgr::instance()->reserveCaptureWithDebugHeap(
-        true, agl::TextureDataSerializerTGA::TGAFormat::RGB8, output, false);
+        true, agl::TextureDataSerializerTGA::TGAFormat::_1, output, false);
     mFrameNumber++;
 }
 
