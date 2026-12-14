@@ -149,6 +149,7 @@ add_library(aal OBJECT
   src/aal/FxBase.cpp
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
+  src/aal/GroupLimiter.cpp
   src/aal/NamedObj.cpp
   src/aal/OutputMode.cpp
   src/aal/PlayingStateController.cpp

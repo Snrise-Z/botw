@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadVector.h>
+#include "Game/Actor/System/actSpinLock.h"
 #include "Game/Actor/actMessageSender.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
@@ -27,7 +29,11 @@ private:
     /// Payload: the link to the prey actor, followed by the sender-specific data.
     struct Payload {
         /* 0x00 */ ksys::act::BaseProcLink mLink;
-        /* 0x10 */ u8 _10[0x20];
+        /// World position of the prey the message is about.
+        /* 0x10 */ sead::Vector3f mPreyPos;
+        /// Position passed by the sender's caller, i.e. the prey's current target.
+        /* 0x1c */ sead::Vector3f mTargetPos;
+        /* 0x28 */ uking::act::SpinLock mLock;
     };
 
     /* 0x18 */ Payload mPayload;
