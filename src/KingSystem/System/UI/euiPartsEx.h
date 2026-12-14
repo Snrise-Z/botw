@@ -7,6 +7,18 @@
 
 namespace eui {
 
-class PartsEx : public nn::ui2d::Pane {};
+class LayoutEx;
+
+class PartsEx : public nn::ui2d::Pane {
+public:
+    NN_RUNTIME_TYPEINFO(nn::ui2d::Pane)
+
+    /// The layout that this parts pane belongs to. Set when the parts are built.
+    LayoutEx* mLayout;  // 0xf0
+
+private:
+    // Fields used by code that has not been decompiled yet.
+    u8 _e0[0x10];  // 0xe0
+};
 
 }  // namespace eui
