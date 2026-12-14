@@ -191,9 +191,12 @@ void Emitter::removeSoundSource(SoundSource* source) {
         SystemAccessor::getArbiter()->removeFromActiveEmitterList(this);
 }
 
-// NON_MATCHING: clang folds the conditional result into a sibling call to readAssetInfo, so the
-// stack frame and the branch that normalises the result are elided; the returned value is
-// identical.
+#ifdef MATCHING_HACK_NX_CLANG
+// The original keeps a frame around the readAssetInfo call; clang folds it into a sibling call.
+__attribute__((disable_tail_calls))
+#endif
+// NON_MATCHING: the result normalisation is branchless instead of the original's conditional
+// 0/1 returns; the returned value is identical.
 bool Emitter::searchAssetInfo(AssetInfo* info, IAssetInfoReadable* reader,
                               const sead::SafeStringBase<char>& name, bool flag) {
     if (name.getStringTop()[0] == sead::SafeStringBase<char>::cNullChar)
