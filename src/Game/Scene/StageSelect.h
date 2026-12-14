@@ -5,6 +5,7 @@
 #include <gfx/seadViewport.h>
 #include <heap/seadHeap.h>
 #include <math/seadBoundBox.h>
+#include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 
 #include "Game/Scene/StageSelectData.h"
@@ -58,6 +59,10 @@ public:
 
     StageSelect();
 
+    SEAD_RTTI_BASE(StageSelect)
+
+    virtual ~StageSelect() = default;
+
     /// Sets up the debug menu with the entries of `arg.name`.
     bool init(const InitArg& arg);
 
@@ -69,17 +74,17 @@ public:
     void drawObj(s32 context);
 
 private:
-    u8 _8 = 0;                        // 0x008
-    sead::SafeString _10;             // 0x010
-    void* _20 = nullptr;              // 0x020
-    void* _28 = nullptr;              // 0x028
-    sead::Viewport mViewport;         // 0x030
+    u8 _8 = 0;                                                      // 0x008
+    sead::SafeString _10;                                           // 0x010
+    void* _20 = nullptr;                                            // 0x020
+    void* _28 = nullptr;                                            // 0x028
+    sead::Viewport mViewport;                                       // 0x030
     ksys::frm::StateMachine<StageSelect>* mStateMachine = nullptr;  // 0x058
     ksys::frm::StageSelectMenu mMenu;                               // 0x060
     ksys::frm::DebugMenuSkin mSkin;                                 // 0x318
     sead::FixedPtrArray<sead::DebugMenuPageBase, 32> mPages;        // 0x330
     ksys::FixedDrawMethodList<1> mDrawMethods;                      // 0x440
-    u8 _4c8[0x8];                     // 0x4c8 (agl::lyr::DrawMethod is 8 bytes larger in the original)
+    u8 _4c8[0x8];  // 0x4c8 (agl::lyr::DrawMethod is 8 bytes larger in the original)
     sead::StrTreeMap<256, sead::DebugMenuPageBase*> mPageTree;  // 0x4d0
     sead::FixedSafeString<256> mStageName;                      // 0x4f0
     ksys::res::Handle _608;                                     // 0x608
@@ -91,33 +96,7 @@ private:
     sead::FormatFixedSafeString<32> mStageSelectName;           // 0x7d8
     sead::FormatFixedSafeString<32> mLanguageText;              // 0x810
     sead::FormatFixedSafeString<32> mToolFrontEnd;              // 0x848
-
-public:
-    static constexpr int o1 = __builtin_offsetof(StageSelect, mDrawMethods);
-    static constexpr int o2 = __builtin_offsetof(StageSelect, mPageTree);
-    static constexpr int o3 = __builtin_offsetof(StageSelect, mStringBoards);
-    static constexpr int o4 = __builtin_offsetof(StageSelect, mResourceVerInfo);
-    static constexpr int o5 = __builtin_offsetof(StageSelect, mStageName);
 };
 KSYS_CHECK_SIZE_NX150(StageSelect, 0x880);
-
-template <int N> struct ShowSize;   // TEMPORARY
-ShowSize<sizeof(StageSelect)> p0;
-ShowSize<sizeof(sead::FixedSafeString<256>)> p1;
-ShowSize<sizeof(sead::StrTreeMap<256, sead::DebugMenuPageBase*>)> p2;
-ShowSize<sizeof(sead::FixedPtrArray<sead::DebugMenuPageBase, 32>)> p3;
-ShowSize<sizeof(ksys::FixedDrawMethodList<1>)> p4;
-ShowSize<sizeof(ksys::res::Handle)> p5;
-ShowSize<sizeof(sead::Viewport)> p6;
-ShowSize<sizeof(ksys::frm::StageSelectMenu)> p7;
-ShowSize<sizeof(ksys::frm::DebugMenuSkin)> p8;
-ShowSize<sizeof(sead::FormatFixedSafeString<128>)> p9;
-ShowSize<sizeof(sead::FormatFixedSafeString<32>)> p10;
-ShowSize<sizeof(sead::SafeString)> p11;
-ShowSize<StageSelect::o1> q1;
-ShowSize<StageSelect::o2> q2;
-ShowSize<StageSelect::o3> q3;
-ShowSize<StageSelect::o4> q4;
-ShowSize<StageSelect::o5> q5;
 
 }  // namespace uking

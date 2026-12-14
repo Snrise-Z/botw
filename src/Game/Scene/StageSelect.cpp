@@ -14,6 +14,9 @@
 
 namespace uking {
 
+// NON_MATCHING: the same operations are performed in the same order, but the compiler holds the
+// heap argument in a different place and schedules the allocations, the string temporaries and
+// the state-machine stores differently, so a few instructions are ordered differently.
 bool StageSelect::init(const InitArg& arg) {
     sead::FixedSafeString<32> stage_name("STAGESELECT");
     genStageUpdateMapTypeFlags(stage_name, sead::SafeStringBase<char>::cEmptyString,
@@ -32,18 +35,17 @@ bool StageSelect::init(const InitArg& arg) {
     if (num_entries > 0)
         mPageTree.allocBuffer(num_entries, arg.heap);
 
-    auto* page = addDebugMenuPage(&mMenu.getDebugMenu(), 1, data->mNumNodes,
-                                  sead::FixedSafeString<32>("Stage_select"), arg.heap);
+    auto* page =
+        addDebugMenuPage(&mMenu.getDebugMenu(), 1, data->mNumNodes, "Stage_select", arg.heap);
     if (!mPages.isFull())
         mPages.pushBack(page);
 
     s32 index = 4;
-    addPagesRecursively(&index, page, data, arg.heap, sead::FixedSafeString<32>(""));
+    addPagesRecursively(&index, page, data, arg.heap, "");
     mMenu.getDebugMenu().changePage(page, true);
 
-    auto* top_page = addDebugMenuPage(&mMenu.getDebugMenu(), 0, 5, sead::FixedSafeString<32>("top_page"),
-                                      arg.heap);
-    top_page->addItem(0, 1, sead::FixedSafeString<32>("stage_select"), 0);
+    auto* top_page = addDebugMenuPage(&mMenu.getDebugMenu(), 0, 5, "top_page", arg.heap);
+    top_page->addItem(0, 1, "stage_select", 0);
     if (!mPages.isFull())
         mPages.pushBack(top_page);
 
@@ -102,12 +104,15 @@ bool StageSelect::init(const InitArg& arg) {
     mResourceVerInfo.format("Resource: %d", revision->getResourceVer());
 
     const sead::SafeString* builder = revision->getBuilderName();
-    mBuildInfo.format("build from %s", builder ? builder->cstr() : "");
-    sead::FormatFixedSafeString<32> language(sead::RegionLanguageID::text(revision->getRegionLanguageID()));
+    mBuildInfo.format("build from %s",
+                      (builder ? *builder : sead::SafeStringBase<char>::cEmptyString).cstr());
+    sead::FormatFixedSafeString<32> language(
+        sead::RegionLanguageID::text(revision->getRegionLanguageID()));
     mLanguageText = language;
 
     const sead::SafeString* stage_select_name = revision->getStageSelectName();
-    mStageSelectName.copy(stage_select_name ? *stage_select_name : sead::SafeString(""));
+    mStageSelectName.copy(stage_select_name ? *stage_select_name :
+                                              sead::SafeStringBase<char>::cEmptyString);
 
     if (ksys::vlt::LayerMgrTask::instance() != nullptr) {
         if (auto* layer = renderer->getLayer(22)) {

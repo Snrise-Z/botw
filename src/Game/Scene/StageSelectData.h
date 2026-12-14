@@ -28,8 +28,8 @@ public:
     /// Number of entries in the pool.
     virtual s32 getNumNodes() const { return mNumNodes; }
 
-    s32 mNumNodes = 0;                    // 0x020
-    StageSelectNode** mNodes = nullptr;   // 0x028
+    s32 mNumNodes = 0;                   // 0x020
+    StageSelectNode** mNodes = nullptr;  // 0x028
 };
 
 /// Owns the pool of stage-select entries.

@@ -29,7 +29,7 @@ private:
     // 0x00: not decompiled yet.
     u8 _0[0x30];
 
-    u32 mNumRenderLayers;   // 0x30
+    u32 mNumRenderLayers;  // 0x30
     u8 _34[0x4];
     Layer** mRenderLayers;  // 0x38
 
