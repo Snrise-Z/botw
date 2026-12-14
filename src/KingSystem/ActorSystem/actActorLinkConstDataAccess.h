@@ -261,6 +261,9 @@ bool getGravity(const ActorLinkConstDataAccess& accessor, sead::Vector3f* out);
 /// Returns the accessed actor's field at 0x454, or the zero vector if there is no actor.
 const sead::Vector3f& getField44C_Vec3(const ActorLinkConstDataAccess& accessor);
 
+/// Returns the accessed actor's field at 0x460, or the zero vector if there is no actor.
+const sead::Vector3f& getField458_Vec3(const ActorLinkConstDataAccess& accessor);
+
 /// Returns the accessed actor's position from two frames ago.
 const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
 
