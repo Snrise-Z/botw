@@ -165,7 +165,8 @@ public:
         NoDistanceCheck = 0x80,
         /// Set on actors whose transformation is driven by the player (e.g. held equipment).
         PlayerControl = 0x200,
-        /// Set on actors that were created by another actor and are not unloaded by the system.
+        /// Set on actors that the actor system must not delete on its own (for example because an
+        /// AI action keeps a link to them; "IsNoSystemDelete" on the creating actor).
         IsNoSystemDelete = 0x2000,
         /// Set once the actor is dead (life reached zero).
         IsDead = 0x8000,
@@ -231,12 +232,18 @@ public:
     void getHomePos(sead::Vector3f* pos) const;
     /// Fills @a pos with the actor's world position (offset by its local drop offset).
     bool x_18(sead::Vector3f* pos) const;
+    /// Returns whether `body` belongs to the actor's physics instance set.
+    bool x_20(phys::RigidBody* body) const;
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
     const sead::BoundBox3f& getAabb() const { return mAabb; }
     phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
+    /// Moves the actor to @a pos.
+    void setPosition(const sead::Vector3f& pos);
+    /// Sets the actor's velocity.
+    void setVelocity(const sead::Vector3f& velocity);
     /// Resets the actor's position and rotation (either argument may be null).
     void x_15(const sead::Vector3f* pos, const sead::Vector3f* rot);
     phys::RigidBody* getMainBody() const { return mMainBody; }
