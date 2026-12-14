@@ -22,8 +22,8 @@ HitInfoBaseMaybe& HitInfoBaseMaybe::operator=(HitInfoBaseMaybe& other) {
     mFlags = other.mFlags;
     mPosition = other.mPosition;
     mNormal = other.mNormal;
-    mMaterialMask1 = other.mMaterialMask1;
-    mMaterialMask2 = other.mMaterialMask2;
+    mAttackerMaterialMask = other.mAttackerMaterialMask;
+    mTargetMaterialMask = other.mTargetMaterialMask;
     return *this;
 }
 
@@ -38,8 +38,8 @@ void HitInfoBaseMaybe::initHitWithGuard(const sead::Vector3f& position,
                                         AtkSensor* attacker_sensor) {
     mPosition = position;
     mNormal = normal;
-    mMaterialMask1 = attacker_material_mask;
-    mMaterialMask2 = target_material_mask;
+    mAttackerMaterialMask = attacker_material_mask;
+    mTargetMaterialMask = target_material_mask;
 
     if (!target_sensor)
         return;
