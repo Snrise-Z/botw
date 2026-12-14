@@ -91,10 +91,11 @@ private:
     u32 mBgmGroupType = 0;          // 0x40
     u32 _44;                        // 0x44
     BgmGroup* mBgmGroup = nullptr;  // 0x48
-    /// Fade times passed to the BgmGroup and the BGM fader.
-    f32 mFadeOutTime = 2.0f;       // 0x50
-    f32 mFadeInTime = 2.2f;        // 0x54
-    f32 mFadeInTimeShort = 1.0f;   // 0x58
+    /// Fade times passed to the BgmGroup and the BGM fader. 0x50 is used when starting
+    /// (BgmGroup slot 0x30 = start), 0x54/0x58 when stopping (BgmGroup slot 0x38 = stop).
+    f32 mFadeInTime = 2.0f;        // 0x50
+    f32 mFadeOutTime = 2.2f;       // 0x54
+    f32 mFadeOutTimeShort = 1.0f;  // 0x58
     u32 _5c;                       // 0x5c
     aal::SimpleTimedFader mFader;  // 0x60
 

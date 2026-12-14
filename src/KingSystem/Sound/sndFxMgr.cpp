@@ -13,8 +13,8 @@ namespace ksys::snd {
 FxMgr::FxMgr()
     : mReverb0(nullptr), mReverb1(nullptr), mReverbParamSetter(nullptr), mReverbAreaMgr(nullptr),
       mEnvFxSend(0.5f), mEnvFxReturn(1.0f), mDungeonEnvFxSend(0.32f), mIsDungeon(false),
-      mDelay0(nullptr), mDelay1(nullptr), mInitialized(0), mEnableAuxBus(0), mState(0), mGain(0.0f),
-      mReverbAreaType(0), mIsAocField(0) {
+      mDelay0(nullptr), mDelay1(nullptr), mInitialized(0), mEnableAuxBus(0), mState(0),
+      mStopFadeTime(0.0f), mReverbAreaType(0), mIsAocField(0) {
     mAocFieldEnvFxSend = 0.0f;
     mFinalTrialFlags = 0;
     mIsCDungeon = 0;
@@ -110,7 +110,7 @@ void FxMgr::init(sead::Heap* heap) {
         mEnableAuxBus = 1;
         mFadeEnabled = 1;
         mState = 1;
-        mGain = 0.0f;
+        mStopFadeTime = 0.0f;
     }
 
     mReverbAreaMgr = new (heap, 8) SoundReverbAreaMgr;

@@ -40,8 +40,8 @@ public:
     s32 mEnableAuxBus;  // 0x9c
     /// State of the aux bus/reverb transition (0 idle, 1 fade, 2 wait, 3 connect).
     s32 mState;  // 0xa0
-    /// Gain applied to the reverb/delay objects when entering the fade state.
-    f32 mGain;  // 0xa4
+    /// Fade time passed to the FX objects' stop() when the aux bus transition is active.
+    f32 mStopFadeTime;  // 0xa4
     /// Index into the per-area reverb adjustment table (see FxMgr::calc).
     s32 mReverbAreaType;  // 0xa8
     /// Set while the current map type is "AocField".
