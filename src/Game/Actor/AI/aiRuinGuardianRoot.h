@@ -16,10 +16,16 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mSweepFrame_s{};
     // static_param at offset 0x40
     const float* mDropThreshold_s{};
+    // 0x48
+    s8 mCounter{};
 };
+
+KSYS_CHECK_SIZE_NX150(RuinGuardianRoot, 0x50);
 
 }  // namespace uking::ai

@@ -439,8 +439,11 @@ private:
     CompactedHeap* mCompactedHeapMip0 = nullptr;
     u8* mCompactedHeapMainBuffer2 = nullptr;
     sead::Atomic<u32> mCompactionCounter = 0;
-    sead::Atomic<u32> _9c0d3c = 0;
-    sead::Atomic<u32> _9c0d40 = 0;
+    /// Set while the compaction thread still has to compact the main compacted heap; cleared
+    /// once the heap reports that its compaction step is finished.
+    sead::Atomic<u32> mCompactionRequestedMain = 0;
+    /// Same as mCompactionRequestedMain, for the mip 0 compacted heap.
+    sead::Atomic<u32> mCompactionRequestedMip0 = 0;
     sead::AnyDelegate2<sead::Thread*, sead::MessageQueue::Element> mCompactionThreadFn;
     sead::DelegateThread* mCompactionThread = nullptr;
     Counter mCounter;
