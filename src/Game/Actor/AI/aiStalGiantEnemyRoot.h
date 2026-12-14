@@ -20,11 +20,13 @@ public:
         s32 _18 = -1;                          // 0x18
         sead::FixedSafeString<64> mBoneName0;  // 0x20
         sead::FixedSafeString<64> mBoneName1;  // 0x78
-        // The bone pair link; its type has not been decompiled yet.
-        u8 _d0[0xb0];  // 0xd0
+        // The link between the two bones. BonePairLink has not been decompiled yet, so it is stored
+        // as raw storage here and initialised by initBonePairLink.
+        u8 mBonePairLink[0xb0];  // 0xd0
 
         HookBoneLink() {
-            uking::act::initBonePairLink(reinterpret_cast<uking::act::BonePairLink*>(_d0));
+            uking::act::initBonePairLink(
+                reinterpret_cast<uking::act::BonePairLink*>(mBonePairLink));
         }
     };
 
