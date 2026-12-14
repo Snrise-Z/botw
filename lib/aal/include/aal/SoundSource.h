@@ -73,6 +73,8 @@ public:
     bool setVirtualizeMode(VirtualizeMode mode);
     bool isVirtualized() const;
     bool isVirtualized(VirtualizedBy by) const;
+    void setPriority(f32 priority);
+    f32 getFadeInTimeIfBeforePlaying() const;
     s32 getChannelNum(s32 channel_index) const;
     s32 getPlaySamplePosition() const;
     const AssetInfo* getAssetInfo() const;
@@ -98,6 +100,7 @@ private:
     friend class Emitter;
     friend class RequestSoundLimiter;
     friend class SoundGroup;
+    friend class SoundSourceUnifierTarget;
 
     u8 _8[0x4];                             // 0x008
     volatile State mState;                  // 0x00c (read without caching)
@@ -113,9 +116,11 @@ private:
     u8 _34[0x4];                            // 0x034
     SoundParam mDefaultParam;               // 0x038
     SoundParam mParam;                      // 0x078
-    u8 _b8[0x12];                           // 0x0b8
+    u8 _b8[0x10];                           // 0x0b8
+    u16 mInteriorNum;                       // 0x0c8
     u16 mNumChannels;                       // 0x0ca
-    u8 _cc[0xc];                            // 0x0cc
+    u8 _cc[0x8];                            // 0x0cc
+    f32 mPriority;                          // 0x0d4
     f32 mVolumeScale;                       // 0x0d8
     f32 mPriorityScale;                     // 0x0dc
     u8 _e0[0x8];                            // 0x0e0

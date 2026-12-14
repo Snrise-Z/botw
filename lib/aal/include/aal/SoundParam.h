@@ -22,6 +22,7 @@ public:
 
     void setVolume(f32 volume);
     f32 getVolume() const { return mVolume; }
+    f32 getSpread() const { return mSpread; }
     void setDeviceVolume(DeviceType device, f32 volume);
     void setBusVolume(BusType bus, f32 volume);
     void setPitch(f32 pitch);

@@ -8,6 +8,8 @@
 
 #include "aal/FixedNamedObj.h"
 #include "aal/ISpeakerBalanceSupplier.h"
+#include "aal/SoundSource.h"
+#include "aal/StartResult.h"
 
 namespace sead {
 class Heap;
@@ -15,6 +17,10 @@ class Heap;
 
 namespace aal {
 
+class AssetInfo;
+class Attenuator;
+class Handle;
+class IUnifiable;
 class SpeakerChannelVolume;
 class SpeakerBalanceUnifierMgr;
 
@@ -38,13 +44,24 @@ public:
     void calcSpeakerBalance(SpeakerChannelVolume* out, DeviceType device, int channelIndex,
                             f32 volume) override;
 
+    void setAttenuator(Attenuator* attenuator);
+    void setInteriorNum(s32 interiorNum);
+    void setSpread(f32 spread);
+    void setListenerDirectivityEnabled(bool enabled);
+    Handle emit(const AssetInfo& info, SoundSource::SetupInfo* setupInfo, StartResult* result);
+    void addUnifiable(IUnifiable* unifiable);
+    void removeUnifiable(IUnifiable* unifiable);
+
 private:
     friend class SpeakerBalanceUnifierMgr;
+    friend class SoundSourceUnifierTarget;
 
     /* 0x58 */ sead::ListNode mListNode;
     /* 0x68 */ bool mInitialized;
     /* 0x69 */ bool mIsAllocated;
-    /* 0x6a */ u8 _6a[0xe6];
+    /* 0x6a */ u8 _6a[0xae];
+    /* 0x118 */ u16 mListenerMask;
+    /* 0x11a */ u8 _11a[0x36];
     /* 0x150 */ sead::CriticalSection mCriticalSection;
     /* 0x190 */ u64 _190;
 };
