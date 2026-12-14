@@ -8,7 +8,9 @@ namespace eui {
 /// A button that highlights and selects an entry.
 class SelectButton : public AnimButton {
 public:
-    ~SelectButton() override;
+    SelectButton() = default;
+    SelectButton(const SelectButton& other, LayoutEx* layout, sead::Heap* heap);
+    ~SelectButton() override = default;
 
     NN_RUNTIME_TYPEINFO(AnimButton)
 

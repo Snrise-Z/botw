@@ -12,6 +12,9 @@ class ScreenAppMap : public ScreenEx {
     SEAD_RTTI_OVERRIDE(ScreenAppMap, ScreenEx)
 public:
     bool isPosWithinMapRadius(const sead::Vector3f& pos) const;
+
+    /// @return whether the map's dynamic picture texture has finished loading.
+    bool isPictureReleased() const;
 };
 
 }  // namespace uking::ui
