@@ -24,6 +24,7 @@ class PlayerRagdollPhysics;
 
 // TODO
 class PlayerBase : public ksys::act::Actor {
+    SEAD_RTTI_OVERRIDE(PlayerBase, ksys::act::Actor)
 public:
     // FIXME: name for x and name+type for y
     void switchEquipment(const sead::SafeString& slot, int frames, int x = -1,
@@ -32,6 +33,17 @@ public:
     /// Extra energy/life of the player referenced by the accessor (0 if there is no player).
     static s32 getExtraEnergy(const ksys::act::ActorLinkConstDataAccess& accessor);
     static s32 getExtraLife(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+    /// Sets the extra energy/life of the player referenced by the accessor.
+    static void setExtraEnergy(const ksys::act::ActorLinkConstDataAccess& accessor, f32 energy);
+    static void setExtraLife(const ksys::act::ActorLinkConstDataAccess& accessor, f32 life);
+
+    /// Clears the player's status effects and refills their stamina/life if the corresponding
+    /// event is active.
+    static void clearStatusEffectsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static void
+    refillStaminaIfEventActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static void refillLifeIfEventActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
     /// The actor for the equipment (weapon, bow or shield) the player is currently holding,
     /// or null if there is none.
@@ -303,9 +315,16 @@ public:
     // active; other bits mark squatting, being in the air, climbing, hanging on a wall, ...
     u32 mStateFlags;  // 0xcec
 
-    /// Additional player state flags. Bit 22 is set while the Magnesis rune is holding an object;
-    /// bit 23 is set while the player is on the wake board.
-    u32 mPlayerFlags3;  // 0xcf0
+    union {
+        /// Additional player state flags. Bit 23 is set while the player is on the wake board.
+        u32 mPlayerFlags3;  // 0xcf0
+        struct {
+            u8 _cf0[2];
+            /// Player state flags. Bit 6 is set while the Magnesis rune is holding an object.
+            u8 mPlayerStateFlags;  // 0xcf2
+            u8 _cf3;
+        };
+    };
 
     u8 _cf4[0xcfc - 0xcf4];  // 0xcf4
     /// Bit 0 is set while the player is in the air.

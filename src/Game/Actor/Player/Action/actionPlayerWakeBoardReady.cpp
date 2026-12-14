@@ -31,6 +31,9 @@ bool PlayerWakeBoardReady::isChangeable() const {
     return false;
 }
 
+// NON_MATCHING: the operations and their order are identical; this build additionally reloads
+// the actor pointer before the second of the two adjacent waterfall-climb-speed resets instead of
+// reusing the register, which makes the function a few bytes larger. Codegen only.
 void PlayerWakeBoardReady::enter_(ksys::act::ai::InlineParamPack* params) {
     PlayerAction::enter_(params);
 
@@ -58,6 +61,9 @@ void PlayerWakeBoardReady::loadParams_() {
     getDynamicParam(&mUniqueName_d, "UniqueName");
 }
 
+// NON_MATCHING: the operations, calls and their order are identical; only the stack frame layout
+// (locals are addressed from the frame pointer instead of the stack pointer) and the register
+// allocation differ. Codegen only.
 bool PlayerWakeBoardReady::acquireOrSpawnSandSeal() {
     if (*mCreateSelf_d) {
         if (!mProcHandle.isAllocatedOrFailed()) {

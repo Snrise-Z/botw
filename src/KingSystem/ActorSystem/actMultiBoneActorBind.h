@@ -3,6 +3,7 @@
 #include <gsys/gsysModelAccessKey.h>
 #include <math/seadMatrix.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadTypedBitFlag.h>
 #include "KingSystem/ActorSystem/actActorBind.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
@@ -14,11 +15,20 @@ class MultiBoneActorBindEntry {
 public:
     MultiBoneActorBindEntry();
 
+    enum class Flag : u8 {
+        /// Set once the two bone keys have been searched for and the link acquired.
+        IsBound = 1 << 0,
+        /// No bone name was given for the first key, so the actor's own matrix is used.
+        BoneAUnspecified = 1 << 1,
+        /// No bone name was given for the second key.
+        BoneBUnspecified = 1 << 2,
+    };
+
     /* 0x00 */ BaseProcLink mLink;
     /* 0x10 */ gsys::BoneAccessKeyEx mKeyA;
     /* 0x48 */ gsys::BoneAccessKeyEx mKeyB;
     /* 0x80 */ sead::Matrix34f mMtx;
-    /* 0xb0 */ bool _b0;
+    /* 0xb0 */ sead::TypedBitFlag<Flag, u8> mFlags;
 };
 KSYS_CHECK_SIZE_NX150(MultiBoneActorBindEntry, 0xb8);
 

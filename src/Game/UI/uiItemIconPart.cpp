@@ -88,7 +88,7 @@ void ItemIconPart::update() {
 
                 auto* player = getPlayerActor(nullptr);
                 const bool player_flag =
-                    player != nullptr && ((player->mPlayerFlags3 >> 22) & 1) != 0;
+                    player != nullptr && ((player->mPlayerStateFlags >> 6) & 1) != 0;
 
                 if (magne_target_in_range) {
                     if (mChangeTypeAnim->mFrame != 1.0f)
