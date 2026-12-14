@@ -64,7 +64,7 @@ void StalEnemyNoHeadWait::updateSurvivorPresentChild() {
 
         if (mTimer.getValue() <= sead::Mathf::epsilon()) {
             if (auto* unit = uking::act::getStalEnemyUnitAITreeVar_0(getActor()))
-                unit->mFlags |= 0x40;
+                unit->mFlags |= static_cast<u8>(StalEnemyUnit::Flag::Reboot);
         }
     } else {
         mTimer.reset(*mRebootTimer_s);

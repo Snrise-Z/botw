@@ -27,6 +27,8 @@ target_sources(uking PRIVATE
   actBeamBase.h
   actBoneRotationHandle.cpp
   actBoneRotationHandle.h
+  actBoneHandleWithAccessKey.cpp
+  actBoneHandleWithAccessKey.h
   actBullet.h
   actCameraActorHolder.h
   actCollisionBodyIterator.h
