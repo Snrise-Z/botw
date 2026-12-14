@@ -5,19 +5,6 @@
 #include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/actActor.h"
 
-namespace sead {
-
-// The decompiled sead library only declares PrintFormatter::operator, but the game inlines it.
-// Provide the definition so that the original code generation can be reproduced.
-inline PrintFormatter &PrintFormatter::operator,(u32 value) {
-    char buf[0x40];
-    if (proceedToFormatMark_(buf))
-        out(value, buf[0] == 0 ? nullptr : buf, mPrintOutput);
-    return *this;
-}
-
-}  // namespace sead
-
 namespace uking::ai {
 
 PrevSomeASSelect::PrevSomeASSelect(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -60,9 +47,8 @@ void PrevSomeASSelect::leave_() {
     ksys::act::ai::Ai::leave_();
 }
 
-// NON_MATCHING: sead models PrintFormatter::out as a non-static member function, so the formatted
-// value is passed in a different argument register, and the inlined formatting buffer changes the
-// stack layout and register allocation. The logic is identical.
+// NON_MATCHING: the inlined formatting buffer changes the stack layout and register allocation;
+// the call into PrintFormatter::out itself matches the original. The logic is identical.
 void PrevSomeASSelect::loadParams_() {
     getStaticParam(&mSeqBank_s, "SeqBank");
     getStaticParam(&mTargetBone_s, "TargetBone");
