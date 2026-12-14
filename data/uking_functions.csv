@@ -58269,8 +58269,8 @@ Address,Quality,Size,Name
 0x00000071009d7390,U,000004,nullsub_5462
 0x00000071009d7394,U,000796,sinitAppCameraStrings
 0x00000071009d76b0,U,001232,uking::ui::ScreenAppCamera::ctor
-0x00000071009d7b80,U,000192,uking::ui::ScreenAppCamera::invoked1
-0x00000071009d7c40,U,000080,uking::ui::ScreenAppCamera::invoked2
+0x00000071009d7b80,O,000192,_ZN5uking2ui15ScreenAppCamera8invoked1Ev
+0x00000071009d7c40,O,000080,_ZN5uking2ui15ScreenAppCamera8invoked2Ev
 0x00000071009d7c90,U,000408,uking::ui::ScreenAppCamera::dtor
 0x00000071009d7e28,U,000008,uking::ui::ScreenAppCamera::dtor_thunk108
 0x00000071009d7e30,U,000008,uking::ui::ScreenAppCamera::dtor_thunk110
