@@ -48,6 +48,9 @@ public:
     virtual void ForceOn();
     virtual void ForceDown();
     virtual void SetActive(bool active);
+
+    /// Whether the button is currently active.
+    bool IsActive() const { return (mFlags & Flag_Active) != 0; }
     virtual bool ProcessOn();
     virtual bool ProcessOff();
     virtual bool ProcessDown();
