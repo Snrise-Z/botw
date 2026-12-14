@@ -14,8 +14,12 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool isFinished() const override;
+    bool isFailed() const override;
     // static_param at offset 0x90
     const bool* mIsAttackEnd_s{};
 };
+KSYS_CHECK_SIZE_NX150(EnemyFeintBattle, 0x98);
 
 }  // namespace uking::ai
