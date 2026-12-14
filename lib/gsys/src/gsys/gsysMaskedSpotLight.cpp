@@ -1,0 +1,81 @@
+#include "gsys/gsysMaskedSpotLight.h"
+
+#include "KingSystem/Graphics/aglLightPrePass.h"
+
+namespace gsys {
+
+MaskedSpotLight::MaskedSpotLight()
+    : mLightIndex(-1), mPosition(sead::Vector3f::zero, "Position", "位置", this),
+      mDirection(sead::Vector3f::ex, "Direction", "向き", this),
+      mAngle(0.45, "Angle", "開き(rad)", this), mLength(40.0, "Length", "長さ", this),
+      mDiffuseColor(sead::Color4f::cWhite, "Color", "ディフューズ", this),
+      mSpecularColor(sead::Color4f::cBlack, "SpecularColor", "スペキュラカラー", this),
+      mIntensity(1.0, "Intensity", "Intensity", this), mDistDamp(1.0, "DistDamp", "距離減衰", this),
+      mAngleDamp(0.5, "AngleDamp", "角度減衰", this),
+      mIsEnableSpecular(true, "IsEnableSpecular", "スペキュラ", this),
+      mIsSpecColIsDiffCol(true, "IsSpecColIsDiffCol",
+                          "スペキュラカラーをディフーズカラーと同じにする", this) {}
+
+MaskedSpotLight::~MaskedSpotLight() = default;
+
+// NON_MATCHING: semantically identical; the compiler assigns the colour temporaries to different
+// stack slots than the original, so only the instructions addressing those slots differ.
+void MaskedSpotLight::setToLightPrePassImpl_(agl::lght::LightPrePass* pre_pass, s32 index,
+                                             f32 diffuse_scale, f32 specular_scale) {
+    mLightIndex = index;
+
+    sead::Color4f specular;
+    const f32 diffuse_power = mIntensity.ref() * mDiffuseColor.ref().a;
+    sead::Color4f diffuse =
+        mDiffuseColor.ref() *
+        sead::Color4f(diffuse_power, diffuse_power, diffuse_power, diffuse_power) * diffuse_scale;
+
+    bool enable_specular;
+    if (mIsEnableSpecular.ref()) {
+        if (mIsSpecColIsDiffCol.ref()) {
+            const f32 specular_power = mIntensity.ref() * mSpecularColor.ref().a * specular_scale;
+            specular = mSpecularColor.ref() * sead::Color4f(specular_power, specular_power,
+                                                            specular_power, specular_power);
+            enable_specular = mIsEnableSpecular.ref();
+        } else {
+            specular = diffuse;
+            enable_specular = true;
+        }
+    } else {
+        specular = sead::Color4f::cBlack;
+        enable_specular = false;
+    }
+
+    pre_pass->setSpotLight(mLightIndex, mPosition.ref(), mDirection.ref(), mAngle.ref(),
+                           mLength.ref(), diffuse, mDistDamp.ref(), mAngleDamp.ref(),
+                           enable_specular, specular);
+
+    pre_pass->setSpotLightShadowType(mLightIndex,
+                                     mIsEnablePCF.ref() ?
+                                         agl::lght::LightPrePass::ShadowType::PCF :
+                                         agl::lght::LightPrePass::ShadowType::Normal,
+                                     0.5f);
+}
+
+void MaskedSpotLight::getLightInfo_(agl::lght::LightPrePass* pre_pass,
+                                    agl::lght::LightPrePass::LightInfo* info) const {
+    pre_pass->getSpotLightInfo(mLightIndex, info);
+}
+
+void MaskedSpotLight::setShadowMapImpl_(s32 index, agl::lght::LightPrePass* pre_pass,
+                                        const agl::TextureSampler* sampler,
+                                        const sead::Matrix44f& mtx) const {
+    pre_pass->setSpotLightShadowMap(mLightIndex, index, sampler, mtx, false);
+}
+
+void MaskedSpotLight::drawDebugImpl_(agl::DrawContext*, const sead::Matrix34f&,
+                                     const sead::Matrix44f&, s32) const {}
+
+s32 MaskedSpotLight::getTypeID() const {
+    return sTypeInfo->id;
+}
+
+void MaskedSpotLight::listenPropertyEventMaskedLight(sead::hostio::Reflexible*,
+                                                     const sead::hostio::PropertyEvent*) {}
+
+}  // namespace gsys
