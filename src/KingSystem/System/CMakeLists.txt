@@ -43,6 +43,7 @@ target_sources(uking PRIVATE
     UI/euiSharcArchive.h
     UI/euiTagProcessor.h
     UI/euiUIController.h
+    UI/euiUniteButton.cpp
     UI/nnFontTagProcessorBase.h
     UI/seadSharcArchiveResAccessor.h
     UI/ui2dAnimTransform.h
