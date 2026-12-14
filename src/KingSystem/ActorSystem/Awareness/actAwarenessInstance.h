@@ -33,6 +33,9 @@ public:
     void disable();
     void sleep();
 
+    /// Removes @a filter from the list of filters that are active for this instance.
+    void removeFilter(AwarenessFilter* filter);
+
     AwarenessSourcePool& getSourcePool() { return mSourcePool; }
     const AwarenessSourcePool& getSourcePool() const { return mSourcePool; }
 

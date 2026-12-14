@@ -8,6 +8,7 @@ target_sources(uking PRIVATE
   aglIndexStream.h
   aglIndexStreamBlock.h
   aglLayer.h
+  aglLightMapMgr.h
   aglLightPrePass.h
   aglOcclusionQuery.h
   aglOcclusionQueryBoundBox3f.h
