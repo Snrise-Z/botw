@@ -2,6 +2,9 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadListImpl.h>
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
+#include <prim/seadRuntimeTypeInfo.h>
 
 #include "aal/NamedObj.h"
 
@@ -9,15 +12,28 @@ namespace aal {
 
 /// A sound shape. Only the members used by decompiled code are modelled for now.
 class Shape : public NamedObj {
-private:
-    // The intermediate bases of the shape are not modelled yet.
-    u8 _18[0x30];  // 0x18
-
+    SEAD_RTTI_BASE(Shape)
 public:
     /// Releases the resources owned by this shape.
     void destroy();
 
-    sead::ListNode mListNode;  // 0x48
+    /// Updates the shape's transform from the given actor matrix.
+    void setActorMatrix(const sead::Matrix34f& matrix);
+
+    virtual void setShapeParam(const sead::Vector3f& vec1, const sead::Vector3f& vec2, bool flag) {}
+    virtual void calcPosition(const sead::Vector3f& position, sead::Vector3f* out) const = 0;
+    virtual void setRadius(f32 radius) {}
+    virtual f32 getRadius() const { return 0; }
+    virtual void setVector(const sead::Vector3f& vector) {}
+
+protected:
+    // The intermediate bases of the shape are not modelled yet.
+    u8 _18[0x30];  // 0x18
+
+public:
+    sead::ListNode mListNode;        // 0x48
+    sead::Matrix34f mMatrix;         // 0x58
+    sead::Vector3f mPositionOffset;  // 0x88
 };
 
 }  // namespace aal

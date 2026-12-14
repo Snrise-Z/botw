@@ -2,6 +2,15 @@
 
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+namespace aal {
+class Shape;
+}
+
+namespace ksys::phys {
+class BoxRigidBody;
+class CylinderWaterRigidBody;
+}  // namespace ksys::phys
+
 namespace uking::ai {
 
 class BoxWaterRoot : public ksys::act::ai::Ai {
@@ -16,8 +25,17 @@ public:
     void loadParams_() override;
 
 protected:
-    // FIXME: remove this
-    u8 pad_0x38[0x38];
+    void updateWaterBodies();
+
+    // Bodies and shapes created in init_().
+    ksys::phys::CylinderWaterRigidBody* mWaterfallCylinder = nullptr;  // 0x38
+    ksys::phys::BoxRigidBody* mWaterfallBox = nullptr;                 // 0x40
+    ksys::phys::BoxRigidBody* mWaterfallBoxSub = nullptr;              // 0x48
+    aal::Shape* mWaterShape = nullptr;                                 // 0x50
+    aal::Shape* mWaterfallShape = nullptr;                             // 0x58
+    void* _60 = nullptr;                                               // 0x60
+    u32 _68 = 0;                                                       // 0x68
+    u32 _6c = 0;                                                       // 0x6c
     // map_unit_param at offset 0x70
     const int* mWaterMaterial_m{};
     // map_unit_param at offset 0x78
