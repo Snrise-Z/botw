@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionSetEnableWaterHit.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+
 namespace uking::action {
 
 SetEnableWaterHit::SetEnableWaterHit(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +14,9 @@ bool SetEnableWaterHit::init_(sead::Heap* heap) {
 }
 
 void SetEnableWaterHit::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* body = mActor->getMainBody();
+    if (body)
+        body->enableWaterCollision(*mWaterHit_s);
 }
 
 void SetEnableWaterHit::leave_() {

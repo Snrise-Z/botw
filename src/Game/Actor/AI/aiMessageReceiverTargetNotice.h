@@ -15,7 +15,7 @@ namespace uking::ai {
 /// The payload is the target's proc link, protected by a spin lock.
 class MessageReceiverTargetNotice : public uking::act::MessageReceiverLink {
 public:
-    ~MessageReceiverTargetNotice() override;
+    ~MessageReceiverTargetNotice() override = default;
 
     int receive(const ksys::Message& message) override;
 

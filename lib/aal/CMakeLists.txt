@@ -1,6 +1,7 @@
 project(aal CXX ASM)
 
 add_library(aal OBJECT
+  include/aal/ActiveSoundLimiter.h
   include/aal/Arbiter.h
   include/aal/AssetInfo.h
   include/aal/AttenuatorReader.h
@@ -19,11 +20,16 @@ add_library(aal OBJECT
   include/aal/AuxBusRootFx.h
   include/aal/BiquadFilterPreset.h
   include/aal/BusType.h
+  include/aal/comm/Command.h
   include/aal/Cone.h
   include/aal/ConeFactory.h
+  include/aal/DevAssetServer.h
   include/aal/DeviceType.h
   include/aal/DevAssetManager.h
   include/aal/Emitter.h
+  include/aal/FinalFxCtrl.h
+  include/aal/FinalFxMgr.h
+  include/aal/FinalOutputMeasure.h
   include/aal/FixedNamedObj.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
@@ -51,17 +57,25 @@ add_library(aal OBJECT
   include/aal/InteriorWide.h
   include/aal/ISpatialCalculatorFactory.h
   include/aal/ISpeakerBalanceSupplier.h
+  include/aal/LimiterUtil.h
   include/aal/Listener.h
   include/aal/ListenerMgr.h
   include/aal/ListenerPoser.h
   include/aal/LoopAssetListReader.h
   include/aal/Meter.h
   include/aal/NamedObj.h
+  include/aal/PlayingStateController.h
   include/aal/RequestSoundLimiter.h
+  include/aal/RollOffCurveXmlReader.h
+  include/aal/RollOffCurveXmlWriter.h
+  include/aal/SDKFoundation.h
   include/aal/Shape.h
   include/aal/ShapeMgr.h
+  include/aal/ShapeParam.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
+  include/aal/Settings.h
+  include/aal/SoundController.h
   include/aal/SoundGroup.h
   include/aal/SoundParam.h
   include/aal/SoundSource.h
@@ -75,8 +89,10 @@ add_library(aal OBJECT
   include/aal/SpatialCalculatorPool.h
   include/aal/SpatialPlayingParam.h
   include/aal/SpatialPlayingParamPool.h
+  include/aal/SpatialSetting.h
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
+  include/aal/StartResult.h
   include/aal/StreamingViewer.h
   include/aal/System.h
   include/aal/SystemAccessor.h
@@ -85,8 +101,19 @@ add_library(aal OBJECT
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/SoundThread.h
+  src/aal/DevAssetServer.cpp
+  src/aal/DeviceType.cpp
+  src/aal/Emitter.cpp
+  src/aal/FinalFxCtrl.cpp
+  src/aal/FinalFxMgr.cpp
+  src/aal/FinalOutputMeasure.cpp
+  src/aal/FixedNamedObj.cpp
+  src/aal/FxBase.cpp
   src/aal/Group.cpp
   src/aal/RequestSoundLimiter.cpp
+  src/aal/RollOffCurveXmlReader.cpp
+  src/aal/RollOffCurveXmlWriter.cpp
+  src/aal/SDKFoundation.cpp
   src/Arbiter.cpp
   src/AudioMetaReader.cpp
   src/AuxBusMgr.cpp
@@ -95,6 +122,8 @@ add_library(aal OBJECT
   src/Interior.cpp
   src/ListenerMgr.cpp
   src/ShapeMgr.cpp
+  src/ShapeTemplate.cpp
+  src/SimpleTimedFader.cpp
   src/SoundSourceUnifier.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
@@ -105,6 +134,7 @@ add_library(aal OBJECT
   src/aal/AuxBusDataCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
   src/aal/NamedObj.cpp
+  src/aal/PlayingStateController.cpp
   src/dummy.cpp
 )
 

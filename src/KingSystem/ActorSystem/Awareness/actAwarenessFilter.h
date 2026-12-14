@@ -16,6 +16,8 @@ public:
     virtual ~AwarenessFilter();
     virtual bool isMatch(AwarenessSource* source) = 0;
 
+    friend class AwarenessInstance;
+
 protected:
     /// Index of the last source that was returned; -1 before the first search.
     /* 0x08 */ s32 mIndex = -1;
