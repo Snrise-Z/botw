@@ -370,14 +370,17 @@ void ModelResource::initialize_(sead::Heap* heap, sead::Heap* heap2) {
 
 // NON_MATCHING: clang keeps a few more values live across the large embedded-file scan loop and
 // the heap/callback calls, so registers are allocated differently and some stores are scheduled
-// earlier than in the original. Every member initialization, allocation, loop bound and field
-// access is identical (the stack frame size matches exactly).
+// earlier than in the original. Every allocation, loop bound and field access is identical (the
+// stack frame size matches exactly).
 ModelResource::ModelResource(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2)
     : mListNode(), mResFile(nullptr), mModels(nullptr), mTextures(nullptr),
       mSkeletalAnimations(nullptr), mShaderArchiveCount(0), mShaderArchiveArray(nullptr),
       mShaderArchives(), mNameNodes(), mMaterialBuffer(), mBuffer(), mMaterialObjBlock(),
       mDisplayListBlock(), mUsedSize(0), mFlags(0), mCallback(nullptr),
-      mAnimationReferenceCounter(0), mCS(), mIndex(0), mBufferNum(0), mMaterialObjPool() {
+      mAnimationReferenceCounter(0), mCS(), mIndex(0),
+      // The texture type doubles as the buffer count; -1 selects the default of two textures.
+      mBufferNum(static_cast<u8>(arg.mTextureType == -1 ? 2 : arg.mTextureType)),
+      mMaterialObjPool() {
     for (s32 i = 0; i < 6; ++i)
         mMaterialAnimations[i] = nullptr;
     for (s32 i = 0; i < 6; ++i)
@@ -409,6 +412,7 @@ ModelResource::ModelResource(const CreateArg& arg, sead::Heap* heap, sead::Heap*
         for (s32 i = 0; i < mResFile->mExternalFileCount; ++i) {
             const auto* dict =
                 reinterpret_cast<const nn::util::ResDic*>(mResFile->mEmbeddedFilesDictOffset);
+            // The dictionary keys are the embedded file names.
             sead::SafeString name(dict->GetKey(i).data());
 
             sead::FixedSafeString<1024> prefix(sead::SafeString::cEmptyString);
@@ -468,7 +472,9 @@ ModelResource::ModelResource(const CreateArg& arg, sead::Heap* heap, sead::Heap*
         mFlags &= ~Flag_CreateTextureInfo;
 
     if (heap2) {
+        // The file name is the resource's human-readable display name; only the node meta uses it.
         sead::FormatFixedSafeString<1024> name(
+            // ResFile+0x20 holds the file name; skip its 2-byte length prefix.
             "%s", reinterpret_cast<const char*>(mResFile->mFileNameLength) + 2);
         ORUtil::setNodeMetaIcon(this, ORUtil::Icon::Nw3DEditor1, heap2);
     }

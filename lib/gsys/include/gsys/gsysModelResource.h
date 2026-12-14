@@ -150,21 +150,23 @@ private:
     u8 _9c[4];                                           // 0x9c
     ModelShaderArchive* mShaderArchiveArray;             // 0xa0
     sead::PtrArray<ModelShaderArchive> mShaderArchives;  // 0xa8
-    sead::hostio::Node mNameNodes[2];                    // 0xb8
-    MemBuffer mMaterialBuffer;                           // 0xc8
-    MemBuffer mBuffer;                                   // 0xe8
-    agl::GPUMemBlock<u8> mMaterialObjBlock;              // 0x108
-    agl::GPUMemBlock<u8> mDisplayListBlock;              // 0x140
-    u32 mUsedSize;                                       // 0x178
-    u32 mFlags;                                          // 0x17c
-    IModelResourceCallback* mCallback;                   // 0x180
-    sead::Atomic<u32> mAnimationReferenceCounter;        // 0x188
-    u8 _18c[4];                                          // 0x18c
-    mutable sead::CriticalSection mCS;                   // 0x190
-    s32 mIndex;                                          // 0x1d0
-    u8 mBufferNum;                                       // 0x1d4
-    u8 _1d5[3];                                          // 0x1d5
-    nn::gfx::MemoryPool mMaterialObjPool;                // 0x1d8
+    // The original stores NameNode vtables here; NameNode itself is bigger than the two 8-byte
+    // subobjects that fit before mMaterialBuffer, so they are modelled as plain hostio nodes.
+    sead::hostio::Node mNameNodes[2];              // 0xb8
+    MemBuffer mMaterialBuffer;                     // 0xc8
+    MemBuffer mBuffer;                             // 0xe8
+    agl::GPUMemBlock<u8> mMaterialObjBlock;        // 0x108
+    agl::GPUMemBlock<u8> mDisplayListBlock;        // 0x140
+    u32 mUsedSize;                                 // 0x178
+    u32 mFlags;                                    // 0x17c
+    IModelResourceCallback* mCallback;             // 0x180
+    sead::Atomic<u32> mAnimationReferenceCounter;  // 0x188
+    u8 _18c[4];                                    // 0x18c
+    mutable sead::CriticalSection mCS;             // 0x190
+    s32 mIndex;                                    // 0x1d0
+    u8 mBufferNum;                                 // 0x1d4
+    u8 _1d5[3];                                    // 0x1d5
+    nn::gfx::MemoryPool mMaterialObjPool;          // 0x1d8
 };
 KSYS_CHECK_SIZE_NX150(ModelResource, 0x2f8);
 
