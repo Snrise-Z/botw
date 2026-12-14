@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionSetBloodyMoonEnv.h"
 
+#include "KingSystem/World/worldManager.h"
+#include "KingSystem/World/worldTimeMgr.h"
+
 namespace uking::action {
 
 SetBloodyMoonEnv::SetBloodyMoonEnv(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +14,15 @@ bool SetBloodyMoonEnv::init_(sead::Heap* heap) {
 }
 
 void SetBloodyMoonEnv::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* mgr = ksys::world::Manager::instance();
+    auto* time_mgr = mgr ? mgr->getTimeMgr() : nullptr;
+    if (!time_mgr) {
+        setFailed();
+    } else {
+        time_mgr->setBloodMoonForceMode(ksys::world::TimeMgr::BloodMoonForceMode::Immediate);
+        setFinished();
+    }
+    mFlags.set(Flag::Changeable);
 }
 
 void SetBloodyMoonEnv::leave_() {
@@ -21,7 +32,8 @@ void SetBloodyMoonEnv::leave_() {
 void SetBloodyMoonEnv::loadParams_() {}
 
 void SetBloodyMoonEnv::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (isFinished() || isFailed())
+        return;
 }
 
 }  // namespace uking::action

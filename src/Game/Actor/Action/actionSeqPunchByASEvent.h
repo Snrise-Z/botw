@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionActionWithAS.h"
+#include "Game/Actor/actASEvent.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -19,12 +20,18 @@ public:
 protected:
     void calc_() override;
 
+    virtual int getAttackAttr();
+    virtual int getAttackPower();
+
     // static_param at offset 0x30
     const int* mAttackIntensity_s{};
     // static_param at offset 0x38
     const bool* mIsHammer_s{};
     // static_param at offset 0x40
     sead::SafeString mASName_s{};
+    // 0x50
+    uking::act::ASEvents mASEvents;
 };
+KSYS_CHECK_SIZE_NX150(SeqPunchByASEvent, 0xa0);
 
 }  // namespace uking::action
