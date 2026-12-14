@@ -33,33 +33,44 @@ public:
 private:
     void initFlags();
 
-    sead::BitFlag64 mFlags8;
-    sead::BitFlag32 mFlags10;
-    sead::BitFlag32 mFlags14;
-    sead::BitFlag32 mFlags18;
-    u32 _1c = 4;
-    u32 mActorType = 9;
-    u8 mIsNpcLike = 0xff;
-    u8 mSavedIsNpcLike;
-    sead::BitFlag16 mFlags26;
-    float mCalcRate = 1.0;
-    Actor* mActor = nullptr;
-    OcclusionQueryCylinder* mOcclusionQueryCylinder = nullptr;
-    float mTimeScale = 0.0;
-    float mDrawDistance = 0.0;
-    float _48 = 0.0;
-    float mDistanceScale = 1.0;
-    float mDrawDistanceScale = 1.0;
-    float mDispDistance = 0.0;
-    float _58 = -1.0;
-    int mDisableCalcSkipFrame = 0;
-    u32 mUnloadTimer = 0;
-    int mUpdateCounter = -3;
-    float mUpdateRate;
-    float mUpdateDistanceSq;
-    u32 mUpdateInterval;
-    float mSpecialDistance;
-    float mPlatformDistance = 0.0;
+    /// LOD levels; used for the debug level name and to tweak the update rate.
+    enum class LodLevel : u32 {
+        Near,
+        Front,
+        Outside,
+        Far,
+        Hide,
+        OutSideFar,
+    };
+
+    /* 0x08 */ sead::BitFlag64 mFlags8;
+    /* 0x10 */ sead::BitFlag32 mFlags10;
+    /* 0x14 */ sead::BitFlag32 mFlags14;
+    /* 0x18 */ sead::BitFlag32 mFlags18;
+    /* 0x1c */ LodLevel mLodLevel = LodLevel::Hide;
+    /* 0x20 */ u32 mActorType = 9;
+    /* 0x24 */ u8 mIsNpcLike = 0xff;
+    /* 0x25 */ u8 mSavedIsNpcLike;
+    /* 0x26 */ sead::BitFlag16 mFlags26;
+    /* 0x28 */ float mCalcRate = 1.0;
+    /* 0x30 */ Actor* mActor = nullptr;
+    /* 0x38 */ OcclusionQueryCylinder* mOcclusionQueryCylinder = nullptr;
+    /* 0x40 */ float mTimeScale = 0.0;
+    /* 0x44 */ float mDrawDistance = 0.0;
+    /* 0x48 */ float mMaxDistance = 0.0;
+    /* 0x4c */ float mDistanceScale = 1.0;
+    /* 0x50 */ float mDrawDistanceScale = 1.0;
+    /* 0x54 */ float mDispDistance = 0.0;
+    /// If non-negative, used instead of the normal calc rate.
+    /* 0x58 */ float mCalcRateOverride = -1.0;
+    /* 0x5c */ int mDisableCalcSkipFrame = 0;
+    /* 0x60 */ u32 mUnloadTimer = 0;
+    /* 0x64 */ int mUpdateCounter = -3;
+    /* 0x68 */ float mUpdateRate;
+    /* 0x6c */ float mUpdateDistanceSq;
+    /* 0x70 */ u32 mUpdateInterval;
+    /* 0x74 */ float mSpecialDistance;
+    /* 0x78 */ float mPlatformDistance = 0.0;
 };
 KSYS_CHECK_SIZE_NX150(LodState, 0x80);
 

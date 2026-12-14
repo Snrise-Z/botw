@@ -1,10 +1,12 @@
 #pragma once
 
+#include <container/seadBuffer.h>
 #include <container/seadPtrArray.h>
 #include <container/seadSafeArray.h>
 #include <container/seadTList.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
 #include <thread/seadCriticalSection.h>
 #include "Game/Actor/Player/actCarryBoxItemSlot.h"
@@ -55,10 +57,25 @@ public:
     bool deleteBoxActorIfAllSlotsFree();
     bool areAllSlotsFree();
     bool calcItemMtx(sead::Matrix34f* out, s32 index);
+    bool calcItemMtxForDemo(sead::Matrix34f* out, s32 index);
     bool isInActiveCarryBoxDemo() const;
 
+    s32 getNumItems();
+    s32 getNumFairyItems();
+
+    void getItemPutRotate(sead::Vector3f* out, s32 index);
+    void getItemPutOffset(sead::Vector3f* out, s32 index);
+
+    bool removeItemByLink(ksys::act::BaseProcLink* link, bool delete_immediately);
+    bool removeItemActor(ksys::act::Actor* actor);
+
+    ksys::act::BaseProcLink* getItemActorLink(s32 index);
+    s32 getItemActorNames(ksys::act::Actor* actor, sead::Buffer<sead::FixedSafeString<64>>* names);
+
+    void startItemsDemo();
+    f32 getItemDemoProgress(ksys::act::BaseProc* actor, f32 time);
+
     // Not part of this batch (declared for completeness).
-    bool calcItemMtxForDemo(sead::Matrix34f* out, s32 index);
     bool calcItemMtxForGame(sead::Matrix34f* out, s32 index);
 
 private:
