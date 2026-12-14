@@ -22,6 +22,7 @@ add_library(aal OBJECT
   include/aal/Cone.h
   include/aal/ConeFactory.h
   include/aal/DeviceType.h
+  include/aal/DevAssetManager.h
   include/aal/Emitter.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
@@ -58,6 +59,9 @@ add_library(aal OBJECT
   include/aal/SoundParam.h
   include/aal/SoundSource.h
   include/aal/SoundSourceUnifier.h
+  include/aal/SoundSourceUnifierCondition.h
+  include/aal/SoundSourceUnifierSource.h
+  include/aal/SoundSourceUnifierTarget.h
   include/aal/SpatialCalcResult.h
   include/aal/SpatialCalculator.h
   include/aal/SpatialCalculatorPool.h
@@ -81,8 +85,10 @@ add_library(aal OBJECT
   src/Interior.cpp
   src/ListenerMgr.cpp
   src/ShapeMgr.cpp
+  src/SoundSourceUnifier.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
+  src/System.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AuxBusCtrl.cpp

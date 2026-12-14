@@ -8,7 +8,7 @@ ForkAI::ForkAI(const InitArg& arg) : Ai(arg) {}
 ForkAI::~ForkAI() = default;
 
 bool ForkAI::init_(sead::Heap* heap) {
-    mFlags.set(Flag::_80);
+    mFlags.set(Flag::IsFork);
     return true;
 }
 
@@ -22,7 +22,7 @@ void ForkAI::enter_(InlineParamPack* params) {
         SEAD_WARN("ForkAI::enter_: no children");
         changeChildIdx(num_children - 1);
     }
-    setRootAiFlag(RootAiFlag::_8);
+    setRootAiFlag(RootAiFlag::ChildChanged);
 }
 
 bool ForkAI::reenter(ActionBase* other, const sead::SafeString& context) {
