@@ -26,10 +26,6 @@ void NPC::onPreDeleteStart_(ksys::act::BaseProc::PrepareArg& arg) {
     NPCBase::onPreDeleteStart_(arg);
 }
 
-ksys::phys::IkControllerBase* NPC::getIkController() {
-    return mIkController;
-}
-
 // NON_MATCHING: the pre-delete callbacks are devirtualised and the pre-delete2 dispatch is
 // elided because DamageMgrNPC does not override it; the rest is identical.
 void NPC::preDelete2_(const ksys::act::BaseProc::PreDeleteArg& arg) {

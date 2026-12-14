@@ -51,7 +51,6 @@ public:
     bool prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) override;
     void onPreDeleteStart_(ksys::act::BaseProc::PrepareArg& arg) override;
     void preDelete2_(const ksys::act::BaseProc::PreDeleteArg& arg) override;
-    ksys::phys::IkControllerBase* getIkController() override;
 
     /// Loads the NPC's curve speed parameters from the NPC's curve speed resource.
     void loadCurveSpeedParams(sead::Heap* heap);

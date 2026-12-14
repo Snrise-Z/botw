@@ -62,7 +62,6 @@ class RigidBody;
 class RigidBodySet;
 class CharacterController;
 class NavMeshCharacter;
-class IkControllerBase;
 }  // namespace phys
 
 namespace chm {
@@ -436,8 +435,7 @@ public:
     virtual void m116();
     virtual void m117();
     virtual void m118();
-    /// Returns the actor's inverse kinematics controller, or null if it has none.
-    virtual phys::IkControllerBase* getIkController() { return nullptr; }
+    virtual void m119();
     virtual void m120();
     virtual void m121();
     virtual void m122();
