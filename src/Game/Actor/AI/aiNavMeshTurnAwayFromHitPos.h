@@ -16,6 +16,12 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// Sweeps turn directions around the actor and stores the first one from which the nav mesh has
+    /// a clear line of sight in mClearTurnDir.
+    void findClearTurnDir();
+
     // static_param at offset 0x38
     const int* mNumLOSCheckMax_s{};
     // static_param at offset 0x40
@@ -26,6 +32,9 @@ protected:
     sead::Vector3f* mHitPos_d{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
+    // 0x60
+    sead::Vector3f mClearTurnDir{0.0f, 0.0f, 0.0f};
 };
+KSYS_CHECK_SIZE_NX150(NavMeshTurnAwayFromHitPos, 0x70);
 
 }  // namespace uking::ai
