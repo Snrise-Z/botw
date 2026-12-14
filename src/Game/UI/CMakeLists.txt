@@ -74,6 +74,7 @@ target_sources(uking PRIVATE
   uiMessageTipsGuideEntry.h
   uiMotorcycleGaugePart.cpp
   uiMotorcycleGaugePart.h
+  uiNumberPart.cpp
   uiNumberPart.h
   uiPaneSlideGroupMaybe.cpp
   uiPaneSlideGroupMaybe.h
