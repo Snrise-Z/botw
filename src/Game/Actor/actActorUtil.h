@@ -300,6 +300,10 @@ const sead::SafeString& getStr_Atk();
 /// The body (0x71007a24d0) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_Tgt();
 
+/// Returns the "Body" physics body group name.
+/// The body (0x71007a24e4) has not been decompiled yet; only its signature is known.
+const sead::SafeString& getStr_Body();
+
 /// Returns the "GeneralSensor" physics body group name.
 /// The body (0x71007a2548) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_GeneralSensor();

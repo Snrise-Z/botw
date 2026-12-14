@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/Damage/actIgnoreSmallHitDamageCallback.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -15,6 +16,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    virtual s32 getAtAttr();
+    virtual s32 getAtAttrNoWeapon();
+
 protected:
     void calc_() override;
 
@@ -28,6 +32,10 @@ protected:
     sead::SafeString mASName_s{};
     // static_param at offset 0x48
     sead::SafeString mAtkBodyName_s{};
+    // 0x58
+    f32 mSpeed = 0.0f;
+    // 0x60
+    uking::act::IgnoreSmallHitDamageCallback mIgnoreSmallHitDamageCallback;
 };
 
 }  // namespace uking::action

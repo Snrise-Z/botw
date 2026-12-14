@@ -88,6 +88,13 @@ private:
 public:
     /// State used by the prey AI to detect a special motion state.
     /* 0x18c */ s32 mState;
+
+private:
+    u8 _190[0x210 - 0x190];  // 0x190
+
+public:
+    /// Depth of the water surrounding the character controller.
+    /* 0x210 */ f32 mWaterDepth;
 };
 
 }  // namespace ksys::phys
