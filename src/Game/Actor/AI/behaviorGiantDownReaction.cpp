@@ -10,19 +10,6 @@
 #include "KingSystem/System/Timer.h"
 #include "KingSystem/XLink/xlinkSearchAndEmit.h"
 
-namespace sead {
-
-// The decompiled sead library only declares PrintFormatter::operator, but the game inlines it.
-// Provide the definition so that the original code generation can be reproduced.
-inline PrintFormatter &PrintFormatter::operator,(u32 value) {
-    char buf[0x40];
-    if (proceedToFormatMark_(buf))
-        out(value, buf[0] == 0 ? nullptr : buf, mPrintOutput);
-    return *this;
-}
-
-}  // namespace sead
-
 namespace uking::behavior {
 
 namespace {
@@ -99,9 +86,8 @@ void GiantDownReaction::calc() {
 
 void GiantDownReaction::leave() {}
 
-// NON_MATCHING: sead only declares sead::PrintFormatter::operator, (the game inlines it), so the
-// definition is provided above; the inlined formatting buffer makes our stack frame a little
-// larger, but the logic is identical.
+// NON_MATCHING: the inlined formatting buffer changes the stack layout and register allocation;
+// the call into PrintFormatter::out itself matches the original. The logic is identical.
 void GiantDownReaction::loadParams() {
     getS32(&mIntervalTime, "IntervalTime");
     getString(&mDownCheckRagdollRbName, "DownCheckRagdollRbName");
