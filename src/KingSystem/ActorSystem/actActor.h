@@ -128,13 +128,8 @@ struct ActorUniqueName {
 };
 KSYS_CHECK_SIZE_NX150(ActorUniqueName, 0x30);
 
-/// Per-actor death/disappear state. getDieInfo() returns the instance embedded in the actor.
-struct DieInfo {
-    /* 0x0 */ u32 _0;
-    /// Set to 1 while the actor's death/disappear sequence is running.
-    /* 0x4 */ u32 mState;
-};
-KSYS_CHECK_SIZE_NX150(DieInfo, 0x8);
+/// Per-actor death/disappear state, defined in actDieInfo.h.
+struct DieInfo;
 
 class Actor : public BaseProc, public ActorMessageTransceiver::IHandler {
 public:
