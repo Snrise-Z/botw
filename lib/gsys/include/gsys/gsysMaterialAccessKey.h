@@ -29,4 +29,10 @@ public:
     s16 material_index{};
 };
 
+/// A material access key together with the index of the parameter that was looked up.
+struct MaterialParamAccessKey {
+    MaterialAccessKey key;
+    s16 param_index;
+};
+
 }  // namespace gsys

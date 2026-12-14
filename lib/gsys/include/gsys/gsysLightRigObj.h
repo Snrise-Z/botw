@@ -15,7 +15,12 @@ class LightRigObj : public T {
 public:
     static const agl::env::TypeInfo* sTypeInfo;
 
-    IModelRigObj mRigObj;  // 0x330
+    /// Offset of the node used to link the object into a light rig's instance list.
+    static constexpr size_t getListNodeOffset() {
+        return offsetof(LightRigObj, mRigObj) + IModelRigObj::getListNodeOffset();
+    }
+
+    IModelRigObj mRigObj;  // sizeof(T)
 };
 
 }  // namespace gsys

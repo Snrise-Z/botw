@@ -84,8 +84,11 @@ public:
     void bind(ModelScene* scene);
     int searchBone(const sead::SafeString& bone_name) const;
     MaterialAccessKey searchMaterial(const sead::SafeString& material_name) const;
+    MaterialParamAccessKey searchMaterialParam(const MaterialAccessKey& key,
+                                               const sead::SafeString& param_name) const;
 
     bool isBounded(int model_unit_index, IModelRigObj* rig) const;
+    void pushBack(int model_unit_index, IModelRigObj* rig);
     void erase(int model_unit_index, IModelRigObj* rig);
 
     void clear();
