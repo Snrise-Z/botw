@@ -9,6 +9,7 @@ target_sources(uking PRIVATE
   aglLightPrePass.h
   aglOcclusionQuery.h
   aglRenderer.h
+  aglTextureDataAccessor.h
   aglTextureSampler.h
   aglUniformBlock.h
   aglVertexAttribute.h
