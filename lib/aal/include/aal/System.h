@@ -145,6 +145,9 @@ public:
     AudioFrameProcessMgr* getAudioFrameProcessMgr() const { return mAudioFrameProcessMgr; }
     bool isEnabled() const { return mEnabled; }
 
+    /// Heap used as the parent for temporary audio heaps.
+    sead::Heap* getHeap() const { return static_cast<sead::Heap*>(_e8); }
+
     void drawInformation3D(sead::DrawContext* context, const sead::Camera& camera,
                            const sead::Projection& projection,
                            const sead::Viewport& viewport) const;
