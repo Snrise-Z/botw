@@ -20,6 +20,7 @@ public:
 
     f32 getTempExtreme() const { return mTempExtreme; }
     float calcTemperature();
+    void x();
 
 protected:
     JobType getType() const override { return JobType::Temp; }

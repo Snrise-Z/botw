@@ -78,6 +78,9 @@ bool return1_0();
 /// Adds the actor's "Tgt" rigid bodies to the physics world.
 void addTgtRigidBodiesToWorld(ksys::act::Actor* actor);
 
+/// Removes the actor's "Tgt" rigid bodies from the physics world.
+void removeTgtRigidBodiesFromWorld(ksys::act::Actor* actor);
+
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
@@ -233,8 +236,27 @@ void dampHorizontalLinearVelocity(ksys::act::Actor* actor, const sead::Vector3f&
 /// Reduces @a actor's angular velocity by @a ratio.
 void reduceAngularVelocityByRatio(ksys::act::Actor* actor, f32 ratio);
 
+/// Damps @a actor's linear velocity by @a ratio.
+void dampLinearVelocity(ksys::act::Actor* actor, f32 ratio);
+
+/// Makes the target (Tg) rigid body of @a actor with the name @a name query-only.
+void setTgtRigidBodyQueryOnlyByName(ksys::act::Actor* actor, const sead::SafeString& name);
+
+/// Restores the target (Tg) rigid body of @a actor that was changed by
+/// setTgtRigidBodyQueryOnlyByName.
+void resetTgtBodyFromParamByName(ksys::act::Actor* actor, const sead::SafeString& name);
+
 /// Sets whether the actor's targeting (Tg) should ignore obstacles.
 void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
+
+/// Disables all of @a actor's attention clients and makes its target body contact layer
+/// query-only.
+/// The body (0x710072bb28) has not been decompiled yet; only its signature is known.
+void disableAttClientsAndTgtBodyContact(ksys::act::Actor* actor);
+
+/// Restores @a actor's target body contact layer.
+/// The body (0x71007a3800) has not been decompiled yet; only its signature is known.
+void restoreTgtBodyContactLayer(ksys::act::Actor* actor);
 
 /// @return the scale of the actor acquired by @a accessor, or `sead::Vector3f::ones` if the
 /// accessor does not hold an actor.
@@ -256,6 +278,10 @@ void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
 
 /// Damps the linear velocity of @a cc by @a ratio.
 void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, f32 ratio);
+
+/// Sets the movement velocity @a cc should reach during this frame.
+void setCharacterControllerFrameVelocity(ksys::phys::CharacterController* cc,
+                                         const sead::Vector3f& velocity);
 
 /// Returns whether the accessed actor's LOD state has its flag bit 7 set.
 /// The body (0x7100d13f38) has not been decompiled yet; only its signature is known.

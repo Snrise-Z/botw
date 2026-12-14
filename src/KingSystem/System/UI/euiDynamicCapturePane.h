@@ -1,10 +1,14 @@
 #pragma once
 
+#include <common/aglRenderBuffer.h>
+#include <common/aglRenderTarget.h>
+#include <gfx/seadColor.h>
 #include <nn/ui2d/ui2d_Pane.h>
 #include <nn/util/util_IntrusiveList.h>
+#include <prim/seadBitFlag.h>
+#include <utility/aglMultiFilter.h>
 #include "KingSystem/System/UI/ui2dTextureInfo.h"
 #include "KingSystem/Utils/Types.h"
-#include "common/aglTextureEnum.h"
 
 namespace agl {
 class TextureData;
@@ -35,17 +39,25 @@ public:
                    bool arg) override;
     void Draw(nn::ui2d::DrawInfo& draw_info, nn::gfx::CommandBuffer& command_buffer) override;
 
+    /// Releases the texture produced by the last capture.
     void freeDynamicTexture();
+    /// Scales the capture texture to the given size and applies it to the pane's material.
     void applyTextureInfoToMaterialForCalculate(nn::ui2d::Pane* pane, const nn::ui2d::Size& size,
                                                 s32 material_index);
 
-    nn::util::IntrusiveListNode m_Link;  // 0xe0
-    u8 _f0;                              // 0xf0
-    u8 _f1[7];                           // 0xf1
-    u8 _f8[8];                           // 0xf8
-    u8 _100[8];                          // 0x100
-    nn::ui2d::TextureInfo mTextureInfo;  // 0x108
-    agl::TextureData* mTextureData;      // 0x120
+    nn::util::IntrusiveListNode m_Link;         // 0xe0
+    sead::BitFlag<u8> mCaptureFlags;            // 0xf0
+    u8 _f1[7];                                  // 0xf1
+    sead::Color4f* mClearColor;                 // 0xf8
+    agl::utl::MultiFilter* mMultiFilter;        // 0x100
+    nn::ui2d::TextureInfo mTextureInfo;         // 0x108
+    agl::TextureData* mTextureData;             // 0x120
+    agl::RenderBuffer mRenderBuffer;            // 0x128
+    agl::RenderTargetColor mRenderTargetColor;  // 0x190
+
+private:
+    void initialize_(LayoutEx* layout);
 };
+KSYS_CHECK_SIZE_NX150(DynamicCapturePane, 0x308);
 
 }  // namespace eui

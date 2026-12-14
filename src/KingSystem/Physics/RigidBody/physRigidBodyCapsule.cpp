@@ -50,7 +50,7 @@ void CapsuleRigidBody::setMaterialMask(const MaterialMask& mask) {
 }
 
 const MaterialMask& CapsuleRigidBody::getMaterialMask() const {
-    return mShape->material_mask;
+    return mShape->mMaterialMask;
 }
 
 float CapsuleRigidBody::getVolume() {

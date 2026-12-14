@@ -159,6 +159,18 @@ bool hasPlacementRails(ksys::act::Actor* actor);
 /// The body (0x71005e2128) has not been decompiled yet; only its signature is known.
 bool isEnemyForceWarpReturnLOD(ksys::act::Actor* actor);
 
+/// Drops every weapon held by @a actor, giving each one the velocity @a drop_velocity.
+/// @a a, @a b, @a c and @a d are forwarded verbatim to the weapon-specific drop routine (they
+/// control the extra drop behaviour); their exact meaning is not known yet.
+/// @return whether the actor was a CombatActor or NPC that the weapons could be dropped from.
+/// The body (0x71005d8748) has not been decompiled yet; only its signature is known.
+bool dropAllWeapons(ksys::act::Actor* actor, const sead::Vector3f* drop_velocity, bool a, bool b,
+                    void* c, bool d);
+
+/// Makes the model unit at @a visible_idx visible and the model unit at @a hidden_idx invisible.
+/// The body (0x71005e01cc) has not been decompiled yet; only its signature is known.
+void switchModelUnitVisibility(ksys::act::Actor* actor, s32 visible_idx, s32 hidden_idx);
+
 }  // namespace uking::ai
 
 /// Returns whether the point @a pos is visible from the current look-at camera within @a radius.
