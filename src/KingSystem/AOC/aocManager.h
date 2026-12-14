@@ -72,7 +72,10 @@ public:
 
     void parseAocMainFieldStaticInfo(const al::ByamlIter& iter);
     void parseMainFieldStaticForDlc(const al::ByamlIter* iter);
-    // TODO: figure out what this does
+    /// Search the unlocked DLC positions for one whose bounds contain the point in @a translate and
+    /// that is not excluded by @a mask.
+    /// @return Whether such a position was found. If so, @a translate is set to the position's
+    ///         translation and the position's bit is set in @a p_mask.
     bool getSomePos(sead::Vector3f* translate, u32* p_mask, u32* mask);
 
     bool parseVersion();
