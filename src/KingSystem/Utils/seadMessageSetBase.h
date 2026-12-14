@@ -10,6 +10,11 @@ namespace sead {
 
 class Heap;
 
+/// Looks up a message's index in a loaded message set. Returns a negative value if not found.
+extern "C" s32 LMS_GetTextIndexByLabel(const void* message, const char* label);
+/// Returns the message at the given index, as a UTF-16 string.
+extern "C" const char16_t* LMS_GetText(const void* message, s32 index);
+
 /// Base class of a localized message set.
 class MessageSetBase {
 public:
@@ -18,8 +23,10 @@ public:
     bool initialize(void* data, sead::Heap* heap);
     void finalize();
 
-    void* mMessage;  // 0x08
-    s32 mTextNum;    // 0x10
+    s32 calcTextSizeByIndex(s32 index) const;
+
+    void* mMessage = nullptr;  // 0x08
+    s32 mTextNum = 0;          // 0x10
 };
 KSYS_CHECK_SIZE_NX150(MessageSetBase, 0x18);
 

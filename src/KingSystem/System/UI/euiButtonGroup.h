@@ -48,6 +48,9 @@ public:
     /// Forces every button of the group off.
     void ForceOffAll();
 
+    /// Links a button into the group. The button is linked through ControlBase::m_Link.
+    void AddButton(ControlBase& button) { mButtons.push_back(button); }
+
 protected:
     typedef nn::util::IntrusiveList<
         ControlBase,
