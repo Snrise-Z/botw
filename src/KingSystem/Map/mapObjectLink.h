@@ -138,11 +138,12 @@ public:
     ObjectLinkArray mLinksCs{};
     ObjectLinkArray mLinksToSelf{};
 
+    // Never read by the game; only zero-initialised by the constructor.
     u32 _50 = 0;
-    bool _54 = false;
+    bool mWaitFrameStarted = false;
     bool mAppearFade = false;
     bool mNoAutoDemoMember = false;
-    bool _57 = false;
+    bool mSpawnRequested = false;
 
     GenGroup* mGenGroup = nullptr;
     Rail* mRails = nullptr;
