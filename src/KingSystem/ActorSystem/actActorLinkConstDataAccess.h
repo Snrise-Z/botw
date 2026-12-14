@@ -171,6 +171,9 @@ public:
     /// Finds the accessed actor's "connect rope" rigid body and stores it on `physics`.
     void acquireConnectRopeBodyMaybe(uking::act::WakeBoardPhysics* physics) const;
 
+    /// Returns the accessed actor, or nullptr if the accessed proc is not an actor.
+    Actor* getActor() const { return static_cast<Actor*>(getProcIfActor(mProc)); }
+
     /// Returns whether the accessed actor is currently inside a carry box.
     bool isInCarryBox() const;
 
@@ -179,7 +182,11 @@ public:
     bool horseTargetedIsCircularMoveAlways() const;
 
 private:
-    Actor* getActor() const;
+    static BaseProc* getProcIfActor(BaseProc* proc) {
+        if (proc && sead::IsDerivedFrom<Actor>(proc))
+            return proc;
+        return nullptr;
+    }
 
     u8 _10 = 0;
 };

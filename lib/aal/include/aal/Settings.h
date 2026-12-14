@@ -3,14 +3,20 @@
 #include <basis/seadTypes.h>
 #include <hostio/seadHostIONode.h>
 
+#include "KingSystem/Utils/Types.h"
+
 namespace aal {
 
 /// Global audio tuning parameters (frame rate, distance scaling, ...).
-// Only the members needed by the faders are modelled in full yet.
+// Only the members needed by decompiled code are modelled in full yet.
 class Settings : public sead::hostio::Node {
 public:
     Settings();
     virtual ~Settings();
+
+    /// Time step of one audio frame in seconds (the wait interval step divided by the base frame
+    /// rate); used to advance time based values by one frame.
+    f32 getFrameDelta() const { return mFrameWaitIntervalStepRate; }
 
     s32 mOutputMode;                 // 0x08
     u32 _0c;                         // 0x0c
@@ -35,6 +41,7 @@ public:
     u32 _58;                         // 0x58
     u32 _5c;                         // 0x5c
 };
-static_assert(sizeof(Settings) == 0x60, "aal::Settings size mismatch");
+
+KSYS_CHECK_SIZE_NX150(Settings, 0x60);
 
 }  // namespace aal
