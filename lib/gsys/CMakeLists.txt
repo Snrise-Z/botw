@@ -32,6 +32,12 @@ add_library(gsys OBJECT
   include/gsys/gsysModelDynamicEnvInfo.h
   include/gsys/gsysModelMgr.h
   include/gsys/gsysModelRenderStatistics.h
+  include/gsys/gsysModelSceneBuffer.h
+  include/gsys/gsysModelSceneComponent.h
+  include/gsys/gsysModelSceneEnv.h
+  include/gsys/gsysModelSceneFx.h
+  include/gsys/gsysModelSceneGI.h
+  include/gsys/gsysModelScenePfx.h
   include/gsys/gsysModelSharedResource.h
   include/gsys/gsysModelViewData.h
   include/gsys/gsysModelViewInfo.h
@@ -67,6 +73,7 @@ add_library(gsys OBJECT
   include/gsys/gsysShaderHolder.h
   include/gsys/gsysSnapshotTexture.h
   include/gsys/gsysSnapshotTextureList.h
+  include/gsys/gsysSnapshotTextureMgr.h
   include/gsys/gsysSpotLight.h
   include/gsys/gsysSystemJob.h
   include/gsys/gsysSystemTask.h
@@ -105,7 +112,12 @@ add_library(gsys OBJECT
   src/gsys/gsysModelRenderUnitProcedural.cpp
   src/gsys/gsysModelResource.cpp
   src/gsys/gsysModelScene.cpp
+  src/gsys/gsysModelSceneBuffer.cpp
+  src/gsys/gsysModelSceneComponent.cpp
   src/gsys/gsysModelSceneConfig.cpp
+  src/gsys/gsysModelSceneEnv.cpp
+  src/gsys/gsysModelSceneFx.cpp
+  src/gsys/gsysModelSceneGI.cpp
   src/gsys/gsysModelUnit.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysParticleConfig.cpp
