@@ -1,6 +1,7 @@
 project(gsys CXX ASM)
 
 add_library(gsys OBJECT
+  include/gsys/gsysApplicationPackage.h
   include/gsys/gsysApplicationPackageInfo.h
   include/gsys/gsysEffectModelDrawMgr.h
   include/gsys/gsysEffectModelDrawUnit.h
@@ -38,6 +39,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelSceneFx.h
   include/gsys/gsysModelSceneGI.h
   include/gsys/gsysModelScenePfx.h
+  include/gsys/gsysModelShaderHolder.h
   include/gsys/gsysModelSharedResource.h
   include/gsys/gsysModelViewData.h
   include/gsys/gsysModelViewInfo.h
@@ -85,6 +87,7 @@ add_library(gsys OBJECT
   include/nn/g3d/ResShaderArchive.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
+  src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysEffectModelDrawMgr.cpp
   src/gsys/gsysEffectModelDrawUnit.cpp
