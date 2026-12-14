@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <prim/seadBitFlag.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::act {
 
@@ -14,7 +15,12 @@ class FootRotationRideInfo {
     SEAD_RTTI_BASE(FootRotationRideInfo)
 public:
     // TODO: name and split up the remaining members.
-    u8 _8[0x2e8];           // 0x8
+    u8 _8[0x10];                               // 0x08
+    ksys::act::BaseProcLink mRiddenActorLink;  // 0x18
+    u8 _28[0x8];                               // 0x28
+    /// Ride state; the low two bits are both set while the actor is being ridden.
+    u16 mRideState;         // 0x30
+    u8 _32[0x2f0 - 0x32];   // 0x32
     sead::BitFlag8 mFlags;  // 0x2f0
 };
 
