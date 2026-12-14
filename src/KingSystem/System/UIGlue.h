@@ -26,4 +26,7 @@ void showLoadSaveIcon(bool visible);
 /// updated. The original symbol is unnamed; only the behaviour is known.
 bool isPauseMenuOpen();
 
+/// Returns whether a fade demo screen or a fade screen is currently open.
+bool isFadeDemoOrFadeScreenOpened();
+
 }  // namespace ksys::ui

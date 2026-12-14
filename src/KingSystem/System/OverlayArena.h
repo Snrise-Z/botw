@@ -29,7 +29,8 @@ public:
         u8 _3 = false;
         bool set_flag_10 = true;
         bool set_flag_20 = false;
-        u8 _6 = 1;
+        // Written by callers but never read back; kept for layout compatibility.
+        u8 mReserved = 1;
         u32 alignment = 8;
         u32 size = 0;
         f32 min_free_percentage = 0.0;
