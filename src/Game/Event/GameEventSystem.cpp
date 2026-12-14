@@ -8,6 +8,7 @@
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Event/EventMgr.h"
 #include "Game/Event/eventAction.h"
+#include "Game/Event/eventActor.h"
 #include "Game/Event/eventEventPlayerFlowchart.h"
 #include "Game/Event/eventEventPlayerMovie.h"
 #include "Game/Event/eventMovieDemoState.h"
@@ -42,7 +43,7 @@ ksys::evt::EventFlowControl* GameEventSystem::makeEventPlayer(const ksys::evt::E
 
 ksys::evt::Actor* GameEventSystem::makeActor(const ksys::evt::ActorBinding* binding,
                                              ksys::evt::ActorManager* manager, sead::Heap* heap) {
-    return new (heap, alignof(ksys::evt::Actor)) ksys::evt::Actor(binding, manager, heap);
+    return new (heap, alignof(Actor)) Actor(binding, manager, heap);
 }
 
 ksys::evt::ActionBase* GameEventSystem::makeAction(const evfl::ResAction* action,
