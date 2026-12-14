@@ -102,14 +102,16 @@ ModelSceneConfig::ModelSceneConfig() {
     for (int i = 0; i < NumFeatures; ++i) {
         const FeatureDescription& info = sModelSceneFeatures[i];
 
-        if (info._11)
-            mEnabledFeatures[i].init(true, info.parameter_name, info.description, &_c0);
-        else if (!info._10)
-            mEnabledFeatures[i].init(false, info.parameter_name, info.description, &_c0);
+        if (info.is_always_enabled)
+            mEnabledFeatures[i].init(true, info.parameter_name, info.description,
+                                     &mInitOnlyParamObj);
+        else if (!info.is_always_created)
+            mEnabledFeatures[i].init(false, info.parameter_name, info.description,
+                                     &mInitOnlyParamObj);
         else
             mEnabledFeatures[i].init(false, info.parameter_name, info.description, this);
 
-        if (info._10) {
+        if (info.is_always_created) {
             *mShouldCreateFeatures[i] = true;
         } else {
             mShouldCreateFeatures[i].init(
@@ -225,7 +227,8 @@ ModelSceneConfig::ModelSceneConfig() {
             "UniformMtx", this);
 
         param.cascade_num.init(1, sead::FormatFixedSafeString<32>("depth_shadow_cascade_num_%d", i),
-                               "（初期化のみ使用）カスケード数", i == 0 ? this : &_c0);
+                               "（初期化のみ使用）カスケード数",
+                               i == 0 ? this : &mInitOnlyParamObj);
 
         for (int j = 0; j < param.near.size(); ++j) {
             param.near[j].init(float(20 << j),
@@ -430,7 +433,7 @@ int ModelSceneConfig::getStaticDepthShadowDepthShadowMapFormat() const {
 }
 
 bool ModelSceneConfig::preRead_() {
-    return !_1798 && !_1799;
+    return !mIsReadSuppressed && !mIsLoaded;
 }
 
 bool ModelSceneConfig::preWrite_() const {
@@ -446,10 +449,10 @@ static T convertToEnum(const sead::SafeString& str_value, T default_value) {
 }
 
 void ModelSceneConfig::postRead_() {
-    _1799 = true;
+    mIsLoaded = true;
 
     for (int i = 0; i < NumFeatures; ++i) {
-        if (!sModelSceneFeatures[i]._10)
+        if (!sModelSceneFeatures[i].is_always_created)
             *mEnabledFeatures[i] = *mShouldCreateFeatures[i];
     }
 
@@ -573,7 +576,7 @@ const ModelSceneConfig& ModelSceneConfigList::setup(const sead::SafeString& conf
 void ModelSceneConfigList::reload(const sead::SafeString& config_name) {
     for (int i = 0; i < mConfigs.size(); ++i) {
         if (*mConfigNames[i] != "" && *mConfigNames[i] == config_name) {
-            mConfigs[i]._1799 = false;
+            mConfigs[i].mIsLoaded = false;
         }
     }
 
@@ -598,7 +601,7 @@ bool ModelSceneConfigList::preWrite_() const {
 }
 
 bool ModelSceneConfigList::preRead_() {
-    if (_821e4) {
+    if (mIsTopLevelApply) {
         clearObj();
         addObj(&mNameArrayObj, "name_array");
     }
@@ -607,8 +610,8 @@ bool ModelSceneConfigList::preRead_() {
 
 // NON_MATCHING: reordering fest
 void ModelSceneConfigList::postRead_() {
-    if (!_821e4) {
-        _821e4 = true;
+    if (!mIsTopLevelApply) {
+        mIsTopLevelApply = true;
         // TODO: debug stuff
         // sead::hostio::InvalidateNode(this, true);
         return;
@@ -625,14 +628,14 @@ void ModelSceneConfigList::postRead_() {
         mConfigs[i].mConfigName = &name;
     }
 
-    _821e4 = false;
+    mIsTopLevelApply = false;
     applyResouce(mResource);
 }
 
 ModelSceneConfigList::EnvObjSetTemplateList::EnvObjSetTemplateList() = default;
 
 bool ModelSceneConfigList::EnvObjSetTemplateList::preRead_() {
-    return !unk;
+    return !mIsApplySkipped;
 }
 
 }  // namespace gsys
