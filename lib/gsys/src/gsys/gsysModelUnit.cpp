@@ -1,0 +1,571 @@
+#include "gsys/gsysModelUnit.h"
+
+#include <basis/seadNew.h>
+#include <detail/aglPrivateResource.h>
+#include <gfx/seadColor.h>
+#include <math/seadVector.h>
+#include <new>
+#include <prim/seadSafeString.h>
+
+#include "gsys/gsysMemBuffer.h"
+#include "gsys/gsysModelMgr.h"
+#include "gsys/gsysModelRenderUnit.h"
+#include "gsys/gsysModelRenderUnitSortNode.h"
+#include "gsys/gsysModelUnitDrawArray.h"
+#include "gsys/gsysModelViewData.h"
+#include "gsys/gsysModelViewInfo.h"
+
+namespace gsys {
+
+// NON_MATCHING: the member initialization is scheduled in a different order and the unit bound
+// vector is materialized differently; the logic is identical.
+ModelUnit::ModelUnit() : mName("モデル") {
+    mUnkIndex = 0;
+    mNumLods = 1;
+    mVisibilityMask = 0xffff;
+    mDepthShadowCascade = 0xff;
+    mRenderOptionFlags = 0;
+    mShapeNum = 0;
+    mAttributeFlags = Attribute::BufferSwap;
+    mCullResult = 0xffff;
+    mNumVisibleRenderUnits = 0;
+    mFrame = 0;
+    mCullingId = 0;
+    mQueueFlags = 0;
+    mVisibleRenderUnits = nullptr;
+    mDrawArray = nullptr;
+    mQueueData = nullptr;
+    mQueueData2 = nullptr;
+    mUnitBound = sead::Vector4f::zero;
+    mUnitBoundPtr = &mUnitBound;
+    mViewMaterialInfo = nullptr;
+    mViewData = nullptr;
+    mMaterialInfo = nullptr;
+    mUserUniformBlocks[0] = nullptr;
+    mUserUniformBlocks[1] = nullptr;
+    mUserUniformBlocks[2] = nullptr;
+    mRenderData = nullptr;
+    mCullCallback = nullptr;
+}
+
+ModelUnit::~ModelUnit() {
+    if (mFlags.isOn(Flag::HasViewData) && mViewData) {
+        delete mViewData;
+        mViewData = nullptr;
+    }
+
+    if (mDrawArray) {
+        delete mDrawArray;
+        mDrawArray = nullptr;
+    }
+}
+
+int ModelUnit::getBoneNum() const {
+    return 1;
+}
+
+int ModelUnit::searchBoneIndex(const sead::SafeString&) const {
+    return -1;
+}
+
+sead::SafeString ModelUnit::getBoneName(int) const {
+    return sead::SafeString::cEmptyString;
+}
+
+void ModelUnit::setBoneLocalMatrix(const sead::Matrix34f&, const sead::Vector3f&, int) {}
+
+void ModelUnit::setBoneLocalRTMatrix(const sead::Matrix34f&, int) {}
+
+void ModelUnit::setBoneLocalScale(const sead::Vector3f&, int) {}
+
+void ModelUnit::getBoneLocalMatrix(sead::Matrix34f*, sead::Vector3f*, int) const {}
+
+void ModelUnit::setBoneWorldMatrix(const sead::Matrix34f&, int) {}
+
+void ModelUnit::getBoneWorldMatrix(sead::Matrix34f*, int) const {}
+
+sead::Matrix34f* ModelUnit::getBoneWorldMatrixPtr(int) const {
+    return nullptr;
+}
+
+void ModelUnit::safeGetBoneWorldMatrix(sead::Matrix34f*, int) const {}
+
+void ModelUnit::setBoneVisible(int, bool) {}
+
+bool ModelUnit::isBoneVisible(int) const {
+    return true;
+}
+
+int ModelUnit::getBoneParentIndex(int) const {
+    return -1;
+}
+
+void ModelUnit::clearBoneLocalMatrix() {}
+
+int ModelUnit::searchMaterialIndex(const sead::SafeString&) const {
+    return -1;
+}
+
+sead::SafeString ModelUnit::getMaterialName(int) const {
+    return sead::SafeString::cEmptyString;
+}
+
+int ModelUnit::searchMaterialParamIndex(int, const sead::SafeString&) const {
+    return -1;
+}
+
+sead::SafeString ModelUnit::getMaterialParamName(int, int) const {
+    return sead::SafeString::cEmptyString;
+}
+
+bool ModelUnit::getMaterialParamBool(int, int) const {
+    return false;
+}
+
+void ModelUnit::setMaterialParamBool(int, int, bool) {}
+
+int ModelUnit::getMaterialParamInt(int, int) const {
+    return 0;
+}
+
+void ModelUnit::setMaterialParamInt(int, int, int) {}
+
+u32 ModelUnit::getMaterialParamU32(int, int) const {
+    return 0;
+}
+
+void ModelUnit::setMaterialParamU32(int, int, u32) {}
+
+float ModelUnit::getMaterialParamF32(int, int) const {
+    return 0.0f;
+}
+
+void ModelUnit::setMaterialParamF32(int, int, float) {}
+
+const sead::Vector2f& ModelUnit::getMaterialParamVector2f(int, int) const {
+    return sead::Vector2f::zero;
+}
+
+void ModelUnit::setMaterialParamVector2f(int, int, const sead::Vector2f&) {}
+
+const sead::Vector3f& ModelUnit::getMaterialParamVector3f(int, int) const {
+    return sead::Vector3f::zero;
+}
+
+void ModelUnit::setMaterialParamVector3f(int, int, const sead::Vector3f&) {}
+
+const sead::Vector4f& ModelUnit::getMaterialParamVector4f(int, int) const {
+    return sead::Vector4f::ones;
+}
+
+void ModelUnit::setMaterialParamVector4f(int, int, const sead::Vector4f&) {}
+
+const sead::Color4f& ModelUnit::getMaterialParamColor4f(int, int) const {
+    return sead::Color4f::cBlack;
+}
+
+void ModelUnit::setMaterialParamColor4f(int, int, const sead::Color4f&) {}
+
+sead::Color4f ModelUnit::getMaterialParamColor3f(int, int) const {
+    return sead::Color4f(0.0f, 0.0f, 0.0f, 1.0f);
+}
+
+void ModelUnit::setMaterialParamColor3f(int, int, const sead::Color4f&) {}
+
+void ModelUnit::getMaterialParamTexSRT(int, int, sead::Vector2f*, float*, sead::Vector2f*) const {}
+
+void ModelUnit::setMaterialParamTexSRT(int, int, const sead::Vector2f&, float,
+                                       const sead::Vector2f&) {}
+
+sead::Matrix34f* ModelUnit::getMaterialParamEffectMatrixPtr(int, int) const {
+    return nullptr;
+}
+
+void ModelUnit::setMaterialParamEffectMatrixPtr(int, int, sead::Matrix34f*) {}
+
+float ModelUnit::getMaterialParamXluAlpha(int, int) const {
+    return 1.0f;
+}
+
+bool ModelUnit::setMaterialParamXluAlpha(int, int, float) {
+    return false;
+}
+
+void ModelUnit::clearMaterialParameter(int) {}
+
+void ModelUnit::clearTexture(int) {}
+
+void ModelUnit::setMaterialShaderAssignVariation(int, ModelEnum::ShaderAssignType, int) {}
+
+void* ModelUnit::createSubMeshRangeBuffer(sead::Heap*) const {
+    return nullptr;
+}
+
+void ModelUnit::setSubMeshRangeBuffer(int, void*) {}
+
+void ModelUnit::setSubMeshRangeBufferVisible(int, int, const bool*) {}
+
+int ModelUnit::countPolygonNum() const {
+    return 1;
+}
+
+bool ModelUnit::isDefaultRenderOptionEnabled(int, ModelEnum::RenderOption) const {
+    return false;
+}
+
+bool ModelUnit::isDefaultRenderViewOptionEnabled(int, ModelEnum::RenderViewOption, int) const {
+    return false;
+}
+
+void ModelUnit::setUserUniformBlock(int index, agl::UniformBlock* block) {
+    mUserUniformBlocks[index] = block;
+}
+
+void ModelUnit::enableReverseCulling(int, bool) {}
+
+bool ModelUnit::isReverseCullingEnabled(int) const {
+    return false;
+}
+
+void ModelUnit::setLodLevelNum(int lod_level_num) {
+    mNumLods = lod_level_num;
+}
+
+bool ModelUnit::check(BoolType) const {
+    return false;
+}
+
+void ModelUnit::calcBounding() {}
+
+void ModelUnit::bind(const ModelScene*) {}
+
+void ModelUnit::bindResource() {}
+
+void ModelUnit::syncResource() {}
+
+void ModelUnit::unbindResource() {}
+
+void ModelUnit::calcWorld(const sead::Matrix34f&, const sead::Vector3f&) {}
+
+void ModelUnit::postCalcWorld(const ModelScene*, u32, u32, const ModelViewData*, int) {}
+
+void ModelUnit::calcBeforeDraw(ModelScene*, const gsys::ModelViewData*, int) {}
+
+void ModelUnit::forceCalcDrawSetup() {}
+
+bool ModelUnit::setUpMaterialImpl(int, sead::Heap*) {
+    return true;
+}
+
+ModelUnitDrawArray* ModelUnit::createDrawArray(const ModelUnitDrawArray::CreateArg& arg,
+                                               sead::Heap* heap) {
+    sead::Heap* debug_heap = agl::detail::PrivateResource::instance()->getDebugHeap();
+    mDrawArray = new (heap, 8) ModelUnitDrawArray();
+    mDrawArray->initialize_(this, arg, heap, debug_heap);
+    return mDrawArray;
+}
+
+void ModelUnit::gatherVisibleModelRenderUnit() {
+    mNumVisibleRenderUnits = 0;
+    for (int i = 0; i < getShapeNum(); ++i) {
+        if (getModelRenderUnit(i)->isVisible())
+            mVisibleRenderUnits[mNumVisibleRenderUnits++] = getModelRenderUnit(i);
+    }
+}
+
+void ModelUnit::setMaterialVisibleAll(bool visible) {
+    const int material_num = getMaterialNum();
+    for (int i = 0; i < material_num; ++i)
+        setMaterialVisible(i, visible);
+}
+
+void ModelUnit::setLodParameter(float lod0, float lod1, int view_index) {
+    float scale;
+    if (lod0 == lod1)
+        scale = 1.0f;
+    else
+        scale = 1.0f / (lod0 - lod1);
+
+    if (view_index == -1) {
+        for (int i = 0; i < getViewNum(); ++i) {
+            mViewData[i].mLodScale = scale;
+            mViewData[i].mLodDistance0 = lod0;
+            mViewData[i].mLodDistance1 = lod1;
+        }
+    } else {
+        mViewData[view_index].mLodScale = scale;
+        mViewData[view_index].mLodDistance0 = lod0;
+        mViewData[view_index].mLodDistance1 = lod1;
+    }
+}
+
+void ModelUnit::setXluAlpha(float alpha, int material_idx, int view_index) {
+    if (view_index == -1) {
+        if (material_idx == -1) {
+            const int material_num = getMaterialNum();
+            for (int m = 0; m < material_num; ++m) {
+                const int view_num = getViewNum();
+                for (int v = 0; v < view_num; ++v)
+                    if (setMaterialParamXluAlpha(m, v, alpha)) {
+                        mFlags.set(Flag::Dirty);
+                        mMaterialInfo[m].mFlags |= 2;
+                    }
+            }
+        } else {
+            const int view_num = getViewNum();
+            for (int v = 0; v < view_num; ++v)
+                if (setMaterialParamXluAlpha(material_idx, v, alpha)) {
+                    mFlags.set(Flag::Dirty);
+                    mMaterialInfo[material_idx].mFlags |= 2;
+                }
+        }
+    } else {
+        if (material_idx == -1) {
+            const int material_num = getMaterialNum();
+            for (int m = 0; m < material_num; ++m)
+                if (setMaterialParamXluAlpha(m, view_index, alpha)) {
+                    mFlags.set(Flag::Dirty);
+                    mMaterialInfo[m].mFlags |= 2;
+                }
+        } else {
+            if (setMaterialParamXluAlpha(material_idx, view_index, alpha)) {
+                mFlags.set(Flag::Dirty);
+                mMaterialInfo[material_idx].mFlags |= 2;
+            }
+        }
+    }
+}
+
+// NON_MATCHING: the loop counter and status flag use different registers and the option mask
+// complement is materialized differently; the logic is identical.
+void ModelUnit::enableRenderViewOption(int material_idx, ModelEnum::RenderViewOption option,
+                                       bool enabled, int view_index) {
+    const int bit = 1 << static_cast<int>(option);
+    if (view_index == -1) {
+        bool changed = false;
+        if (enabled) {
+            for (int v = 0; v < getViewNum(); ++v) {
+                ViewMaterialInfo& info = mViewMaterialInfo[material_idx * getViewNum() + v];
+                int mask = info.mRenderViewOptionMask;
+                if (!(mask & bit)) {
+                    mask |= bit;
+                    info.mRenderViewOptionMask = mask;
+                    changed = true;
+                }
+            }
+        } else {
+            const int not_bit = ~bit;
+            for (int v = 0; v < getViewNum(); ++v) {
+                ViewMaterialInfo& info = mViewMaterialInfo[material_idx * getViewNum() + v];
+                int mask = info.mRenderViewOptionMask;
+                if (mask & bit) {
+                    mask &= not_bit;
+                    info.mRenderViewOptionMask = mask;
+                    changed = true;
+                }
+            }
+        }
+
+        if (changed) {
+            mFlags.set(Flag::Dirty);
+            mMaterialInfo[material_idx].mFlags |= 2;
+        }
+        return;
+    }
+
+    ViewMaterialInfo& info = mViewMaterialInfo[material_idx * getViewNum() + view_index];
+    const int mask = info.mRenderViewOptionMask;
+    if (static_cast<bool>(mask & bit) == enabled)
+        return;
+
+    info.mRenderViewOptionMask = enabled ? (mask | bit) : (mask & ~bit);
+    mFlags.set(Flag::Dirty);
+    mMaterialInfo[material_idx].mFlags |= 2;
+}
+
+// NON_MATCHING: register allocation differs and the material info base pointer is kept in a
+// register instead of being reloaded each iteration; the logic is identical.
+bool ModelUnit::setUpMaterialAndShape(int material_idx, sead::Heap* heap) {
+    for (int option = 0; option < 23; ++option) {
+        MaterialInfo& info = mMaterialInfo[material_idx];
+        if (isDefaultRenderOptionEnabled(material_idx,
+                                         static_cast<ModelEnum::RenderOption>(option)))
+            info.mRenderOptionMask |= 1 << option;
+        else
+            info.mRenderOptionMask &= ~(1 << option);
+
+        mFlags.set(Flag::Dirty);
+        info.mFlags |= 2;
+    }
+
+    for (int v = 0; v < getViewNum(); ++v) {
+        for (int option = 0; option < 9; ++option) {
+            const auto view_option = static_cast<ModelEnum::RenderViewOption>(option);
+            enableRenderViewOption(material_idx, view_option,
+                                   isDefaultRenderViewOptionEnabled(material_idx, view_option, v),
+                                   v);
+        }
+    }
+
+    if (!setUpMaterialImpl(material_idx, heap))
+        return false;
+
+    for (int i = 0; i < getShapeNum(); ++i) {
+        ModelRenderUnit* unit = getModelRenderUnit(i);
+        if (unit->getMaterialIndex() == material_idx) {
+            if (!unit->resetShader(heap))
+                return false;
+        }
+    }
+
+    IModelMgrCallback* callback = ModelMgr::instance()->getCallback();
+    if (callback)
+        callback->onSetUpModelUnitMaterialAndShape(this, material_idx, heap);
+
+    return true;
+}
+
+// NON_MATCHING: the buffer size arithmetic uses signed multiplications where the original uses
+// unsigned ones; the computed sizes are identical.
+bool ModelUnit::setUpModelUnit(sead::Heap* heap) {
+    const int view_num = getViewNum();
+    const int material_num = getMaterialNum();
+    const int shape_num = getShapeNum();
+
+    size_t size = sead::MathSizeT::roundUp(material_num * sizeof(MaterialInfo), 8);
+    size += view_num * material_num * sizeof(ViewMaterialInfo);
+    size = sead::MathSizeT::roundUp(size, 8);
+    size += view_num * (shape_num * 3 * sizeof(ModelRenderUnitSortNode) + sizeof(ModelViewData));
+    size = sead::MathSizeT::roundUp(size, 8);
+    size += shape_num * sizeof(ModelRenderUnit*);
+    size = sead::MathSizeT::roundUp(size, 8);
+
+    MemBuffer buffer;
+    if (!buffer.tryAlloc(heap, size, 8))
+        return false;
+
+    mFlags.set(Flag::HasViewData);
+    return setUpModelUnit(&buffer, heap);
+}
+
+// NON_MATCHING: register allocation and the order of the per-view and per-material
+// initialization differ; the logic is identical.
+bool ModelUnit::setUpModelUnit(MemBuffer* buffer, sead::Heap* heap) {
+    const int view_num = getViewNum();
+    if (view_num >= 1) {
+        mViewData = static_cast<ModelViewData*>(buffer->alloc(view_num * sizeof(ModelViewData), 8));
+        for (int v = 0; v < view_num; ++v)
+            new (&mViewData[v].mViewInfo) ModelViewInfo();
+    } else {
+        mViewData = nullptr;
+    }
+
+    for (int v = 0; v < getViewNum(); ++v) {
+        ModelViewData& data = mViewData[v];
+        data.mLodA = 0.25f;
+        data.mLodB = 0.125f;
+        data.mLodC = 0.0625f;
+        data.mWorkData0 = nullptr;
+        data.mWorkData1 = nullptr;
+        data.mWorkFlags = 0;
+
+        setLodParameter(0.25f, 0.0625f, -1);
+
+        const int shape_num = getShapeNum();
+        if (shape_num >= 1) {
+            auto* nodes = static_cast<ModelRenderUnitSortNode*>(
+                buffer->alloc(shape_num * 3 * sizeof(ModelRenderUnitSortNode), 8));
+            for (int s = 0; s < shape_num; ++s) {
+                new (&nodes[s * 3 + 0]) ModelRenderUnitSortNode();
+                new (&nodes[s * 3 + 1]) ModelRenderUnitSortNode();
+                new (&nodes[s * 3 + 2]) ModelRenderUnitSortNode();
+            }
+            data.mSortNodes = nodes;
+        } else {
+            data.mSortNodes = nullptr;
+        }
+    }
+
+    const int material_num = getMaterialNum();
+    if (material_num >= 1) {
+        mMaterialInfo =
+            static_cast<MaterialInfo*>(buffer->alloc(material_num * sizeof(MaterialInfo), 8));
+        for (int m = 0; m < material_num; ++m) {
+            MaterialInfo& info = mMaterialInfo[m];
+            info.mRenderOptionMask = 0;
+            info.mXluZPrePassID = 0;
+            info.mFlags = 0;
+            info.mUserQueueMask = 0;
+            info.mRenderStateBit = 0;
+        }
+    } else {
+        mMaterialInfo = nullptr;
+    }
+
+    const int view_material_num = getViewNum() * getMaterialNum();
+    if (view_material_num >= 1) {
+        mViewMaterialInfo = static_cast<ViewMaterialInfo*>(
+            buffer->alloc(view_material_num * sizeof(ViewMaterialInfo), 8));
+        for (int i = 0; i < view_material_num; ++i) {
+            ViewMaterialInfo& info = mViewMaterialInfo[i];
+            info.mShapeMask = 0;
+            info.mRenderViewOptionMask = 0;
+            info.mVisibleFlags = 0;
+            info.mShapeCullingMask = 0;
+        }
+    } else {
+        mViewMaterialInfo = nullptr;
+    }
+
+    const int shape_num = getShapeNum();
+    if (shape_num >= 1) {
+        mVisibleRenderUnits =
+            static_cast<ModelRenderUnit**>(buffer->alloc(shape_num * sizeof(ModelRenderUnit*), 8));
+    } else {
+        mVisibleRenderUnits = nullptr;
+    }
+
+    for (int m = 0; m < getMaterialNum(); ++m) {
+        {
+            MaterialInfo& info = mMaterialInfo[m];
+            info.mRenderOptionMask = 0;
+            info.mXluZPrePassID = 0;
+            info.mFlags = 0;
+            info.mRenderStateBit = 0;
+        }
+
+        for (int v = 0; v < getViewNum(); ++v) {
+            ViewMaterialInfo& info = mViewMaterialInfo[m * getViewNum() + v];
+            info.mShapeMask = 0;
+            info.mRenderViewOptionMask = 0;
+            info.mVisibleFlags = 0;
+            info.mShapeCullingMask = 0;
+
+            setXluAlpha(1.0f, m, v);
+        }
+
+        if (!setUpMaterialAndShape(m, heap))
+            return false;
+
+        bool changed = false;
+        for (int v = 0; v < getViewNum(); ++v) {
+            ViewMaterialInfo& info = mViewMaterialInfo[m * getViewNum() + v];
+            if (!(info.mRenderViewOptionMask & 0x10)) {
+                info.mRenderViewOptionMask |= 0x10;
+                changed = true;
+            }
+        }
+
+        if (changed) {
+            mFlags.set(Flag::Dirty);
+            mMaterialInfo[m].mFlags |= 2;
+        }
+    }
+
+    gatherVisibleModelRenderUnit();
+    mUnitBoundPtr->w = 1.0f;
+    mShapeNum = getShapeNum();
+    return true;
+}
+
+}  // namespace gsys
