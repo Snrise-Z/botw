@@ -12,6 +12,7 @@ class Actor;
 
 // todo: move?
 enum class MotionType {
+    InAir = 1,
     Hover = 3,
 };
 

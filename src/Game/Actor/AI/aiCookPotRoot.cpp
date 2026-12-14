@@ -53,8 +53,8 @@ bool CookPotRoot::handleMessage_(const ksys::Message& message) {
             // PlayerCarryBoxMgr handles carried items.
             // This needs to check if the player is targeting the pot.
             if (true /* TODO */) {
-                if (!_48 /* TODO */) {
-                    _48 = true;
+                if (!mIsCooking) {
+                    mIsCooking = true;
 
                     const int num_ingredients = 5;  // TODO
                     auto* cooking_mgr = CookingMgr::instance();
@@ -85,11 +85,11 @@ bool CookPotRoot::handleMessage_(const ksys::Message& message) {
                             mHasFinishedCookItem = true;
                             return true;
                         }
-                        _48 = false;
+                        mIsCooking = false;
                         mHasFinishedCookItem = false;
                         // TODO
                     } else {
-                        _48 = false;
+                        mIsCooking = false;
                         mHasFinishedCookItem = false;
                         // TODO
                     }

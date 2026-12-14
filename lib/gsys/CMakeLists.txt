@@ -9,6 +9,7 @@ add_library(gsys OBJECT
   include/gsys/gsysEffectModelDrawMgr.h
   include/gsys/gsysEffectModelDrawUnit.h
   include/gsys/gsysEffectPlaceMentCallbackMgr.h
+  include/gsys/gsysG3dResAnimationEx.h
   include/gsys/gsysG3dResMaterialEx.h
   include/gsys/gsysG3dResModelEx.h
   include/gsys/gsysG3dResShapeEx.h
@@ -41,6 +42,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelRenderStatistics.h
   include/gsys/gsysModelSceneBuffer.h
   include/gsys/gsysModelSceneComponent.h
+  include/gsys/gsysModelSceneContext.h
   include/gsys/gsysModelSceneEnv.h
   include/gsys/gsysModelSceneFx.h
   include/gsys/gsysModelSceneGI.h
@@ -91,6 +93,7 @@ add_library(gsys OBJECT
   include/gsys/gsysSystemJob.h
   include/gsys/gsysSystemTask.h
   include/gsys/gsysViewer.h
+  include/gsys/gsysXluZPrePass.h
   include/nn/g3d/AnimFrameCtrl.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
@@ -159,6 +162,7 @@ add_library(gsys OBJECT
   src/gsys/gsysSystemJob.cpp
   src/gsys/gsysSystemTask.cpp
   src/gsys/gsysViewer.cpp
+  src/gsys/gsysXluZPrePass.cpp
 )
 
 target_compile_options(gsys PRIVATE -fno-exceptions)

@@ -29,6 +29,7 @@ add_library(aal OBJECT
   include/aal/Curve.h
   include/aal/comm/Command.h
   include/aal/DebugFileIOMgr.h
+  include/aal/Decibel.h
   include/aal/DevAssetManager.h
   include/aal/DevAssetServer.h
   include/aal/DeviceType.h
@@ -73,6 +74,7 @@ add_library(aal OBJECT
   include/aal/MarkerInfo.h
   include/aal/Meter.h
   include/aal/NamedObj.h
+  include/aal/OutputDevice.h
   include/aal/OutputMode.h
   include/aal/PlayingStateController.h
   include/aal/RequestIntervalLimiter.h
@@ -99,6 +101,7 @@ add_library(aal OBJECT
   include/aal/SoundSourceUnifierCondition.h
   include/aal/SoundSourceUnifierSource.h
   include/aal/SoundSourceUnifierTarget.h
+  include/aal/SpatialCalculatorFactory.h
   include/aal/SpatialCalculatorPool.h
   include/aal/SpatialSetting.h
   include/aal/SpeakerBalanceUnifierMgr.h
@@ -119,12 +122,15 @@ add_library(aal OBJECT
   include/aal/UnitDistanceCurveXmlReader.h
   include/aal/UnitDistanceCurveXmlWriter.h
   include/aal/VirtualizeMode.h
+  include/aal/VolumeViewer.h
   include/aal/WorkerTask.h
   include/aal/WorkerThread.h
   include/aal/XmlUtil.h
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
+  include/nn/atk/detail/HardwareManager.h
   include/nn/atk/detail/SoundThread.h
+  include/nn/atk/detail/Util.h
   src/aal/ActiveSoundLimiterPriorityEarlier.cpp
   src/aal/ActiveSoundLimiterPriorityLater.cpp
   src/aal/AssetInfo.cpp
@@ -160,6 +166,7 @@ add_library(aal OBJECT
   src/aal/UnitDistanceCurveXmlReader.cpp
   src/aal/UnitDistanceCurveXmlReaderLoad.cpp
   src/aal/UnitDistanceCurveXmlWriter.cpp
+  src/aal/VolumeViewer.cpp
   src/aal/WorkerThread.cpp
   src/aal/XmlUtil.cpp
   src/Arbiter.cpp
@@ -173,6 +180,8 @@ add_library(aal OBJECT
   src/ShapeTemplate.cpp
   src/SimpleTimedFader.cpp
   src/SoundSourceUnifier.cpp
+  src/SpatialCalculatorFactory.cpp
+  src/SpatialCalculatorPool.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
   src/dummy.cpp
