@@ -114,6 +114,14 @@ bool checkNavMeshLineOfSightFromPosToTargetSimple(ksys::act::Actor* actor,
                                                   const sead::Vector3f& to,
                                                   sead::Vector3f* out_pos);
 
+/// Checks whether @a actor can reach @a to from @a from on its nav mesh within its agent radius.
+/// @a out_pos is written when it is not null.
+/// The body (0x710072f7d0) has not been decompiled yet; only its signature is known.
+bool navMeshCanReachTargetWithinAgentRadiusMaybe(ksys::act::Actor* actor,
+                                                 const sead::Vector3f& from,
+                                                 const sead::Vector3f& to, sead::Vector3f* out_pos,
+                                                 s32 flag);
+
 /// Checks whether there is a clear line of sight from @a actor to its target position.
 /// The hit position is written to @a hit_pos when it is not null.
 /// The body (0x710072e154) has not been decompiled yet; only its signature is known.
