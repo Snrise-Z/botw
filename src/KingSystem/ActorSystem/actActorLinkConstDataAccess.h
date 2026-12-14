@@ -259,6 +259,9 @@ ksys::map::Object* findLinkReferenceObj(const ActorLinkConstDataAccess& accessor
 /// Returns the accessed actor's velocity, or the zero vector if there is no actor.
 const sead::Vector3f& getVelocity(const ActorLinkConstDataAccess& accessor);
 
+/// Returns the accessed actor's angular velocity, or the zero vector if there is no actor.
+const sead::Vector3f& getAngularVelocity(const ActorLinkConstDataAccess& accessor);
+
 /// Writes the accessed actor's gravity to @a out. Returns whether the actor was available.
 bool getGravity(const ActorLinkConstDataAccess& accessor, sead::Vector3f* out);
 
