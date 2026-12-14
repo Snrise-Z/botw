@@ -81,6 +81,8 @@ target_sources(uking PRIVATE
   uiPaneSlideItemMaybe.h
   uiPaAppMapSensorPart.cpp
   uiPaAppMapSensorPart.h
+  uiPaAppPictureBookInfo.cpp
+  uiPaAppPictureBookInfo.h
   uiPaPauseSpIconNewPart.cpp
   uiPaPauseSpIconNewPart.h
   uiPaShopMaterialPart.cpp
