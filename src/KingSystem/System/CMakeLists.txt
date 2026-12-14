@@ -62,6 +62,7 @@ target_sources(uking PRIVATE
     UI/euiHoverButton.h
     UI/euiLayoutEx.cpp
     UI/euiLayoutEx.h
+    UI/euiLetterAnimControl.h
     UI/euiMessageMgr.cpp
     UI/euiMessageMgr.h
     UI/euiMessageSet.cpp
@@ -82,6 +83,8 @@ target_sources(uking PRIVATE
     UI/euiSelectButton.h
     UI/euiSharcArchive.h
     UI/euiTagProcessor.h
+    UI/euiTextBoxEx.cpp
+    UI/euiTextBoxEx.h
     UI/euiTraceGaugeControl.h
     UI/euiTwoTouchCheckKeepButton.cpp
     UI/euiTwoTouchCheckKeepButton.h

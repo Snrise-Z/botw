@@ -15,6 +15,10 @@ public:
 
     FontBase() = default;
     virtual ~FontBase() = default;
+
+    virtual s32 GetFontType() const;
+    virtual s32 GetFontWidth() const;
+    virtual s32 GetFontHeight() const;
 };
 
 }  // namespace nn::font

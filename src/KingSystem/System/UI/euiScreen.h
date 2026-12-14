@@ -6,6 +6,7 @@
 #include <hostio/seadHostIONode.h>
 #include <math/seadBoundBox.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/System/UI/euiControlBase.h"
 #include "KingSystem/System/UI/euiDrawInfoEx.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -46,6 +47,10 @@ class UIController;
 /// Base class of every UI screen.
 class Screen : public sead::IDisposer, public sead::hostio::Node {
 public:
+    using ControlList = nn::util::IntrusiveList<
+        ControlBase,
+        nn::util::IntrusiveListMemberNodeTraits<ControlBase, &ControlBase::m_Link, ControlBase>>;
+
     enum class OpenOption : s32;
     enum class CloseOption : s32;
 
@@ -142,6 +147,9 @@ public:
 
     ScreenMgr* getScreenMgr() const { return mScreenMgr; }
 
+    /// Adds a control to the list of controls that this screen updates.
+    void addControl(ControlBase* control) { mControlList.push_back(*control); }
+
     /// Adds the animator to the list of animators that the screen updates.
     void setAnimatorActive(Animator* animator);
     /// Removes the animator from the list of animators that the screen updates.
@@ -163,7 +171,8 @@ protected:
     ScreenMgr* mScreenMgr;          // 0x28
     LayoutEx* mLayout;              // 0x30
     ButtonGroup* mButtonGroup;      // 0x38
-    u8 _40[0x20];                   // 0x40
+    ControlList mControlList;       // 0x40
+    u8 _50[0x10];                   // 0x50
     UIController* mUIController;    // 0x60
     nn::ui2d::DrawInfo* mDrawInfo;  // 0x68
     TagProcessor* mTagProcessor;    // 0x70
