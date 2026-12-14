@@ -26,4 +26,6 @@ int MessageReceiverTargetNotice::receive(const ksys::Message& message) {
     return true;
 }
 
+void MessageReceiverTargetNotice::resetPayload() {}
+
 }  // namespace uking::ai
