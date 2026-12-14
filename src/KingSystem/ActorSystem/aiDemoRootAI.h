@@ -25,8 +25,8 @@ public:
 
 private:
     enum class Flag : u16 {
-        _1 = 0x1,
-        _2 = 0x2,
+        BasicSigOn = 0x1,
+        BasicSigOff = 0x2,
         VisibleOff = 0x4,
         Idling = 0x8,
     };

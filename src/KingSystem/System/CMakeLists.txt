@@ -22,8 +22,16 @@ target_sources(uking PRIVATE
     UI/euiAnimator.h
     UI/euiAnimButton.h
     UI/euiButtonBase.h
+    UI/euiCheckButton.cpp
+    UI/euiCheckButton.h
+    UI/euiCheckKeepButton.cpp
+    UI/euiCheckKeepButton.h
+    UI/euiConstantBuffer.cpp
     UI/euiConstantBuffer.h
+    UI/euiControlBase.cpp
     UI/euiControlBase.h
+    UI/euiDecisionButton.cpp
+    UI/euiDecisionButton.h
     UI/euiDrawInfoEx.h
     UI/euiEffectLinkUser.cpp
     UI/euiEffectLinkUser.h

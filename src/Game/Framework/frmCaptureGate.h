@@ -18,7 +18,7 @@ public:
 
 private:
     bool mEnabled = true;                    // 0x20
-    bool _21 = true;                         // 0x21
+    bool mIsInitialized = true;              // 0x21
     sead::CriticalSection mCriticalSection;  // 0x28
 };
 KSYS_CHECK_SIZE_NX150(CaptureGate, 0x68);
