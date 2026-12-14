@@ -37,6 +37,11 @@ protected:
     const bool* mHasToDecelerateNearGoal_s{};
     // static_param at offset 0x68
     const bool* mWaitUntilPathSucceeded_s{};
+    // 0x70: the gear the animal is currently in.
+    s32 mGear = 1;
+    // 0x74: movement flags; the individual bits have not been named yet.
+    u8 mMoveFlags = 0;
 };
+KSYS_CHECK_SIZE_NX150(AnimalMoveGuidedBase, 0x78);
 
 }  // namespace uking::action

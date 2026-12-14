@@ -16,6 +16,9 @@ public:
     void loadParams_() override;
 
 protected:
+    friend bool areAssassinBossPartsActorsReadyMaybe(AssassinBossIronBallAttack* ai);
+    friend bool isAnyAssassinBossPartsActorMagneGrabbed(AssassinBossIronBallAttack* ai);
+
     // static_param at offset 0x38
     const int* mIronBallNum_s{};
     // static_param at offset 0x40
