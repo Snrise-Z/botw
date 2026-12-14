@@ -21,7 +21,10 @@ class RigidBodyMotionEntity : public MotionAccessor {
 public:
     enum class Flag {
         AlwaysCharacterMassScaling = 1 << 0,
-        _2 = 1 << 1,
+        /// Set while this body's motion accessor is registered with the rigid body request
+        /// manager (RigidBodyRequestMgr::registerMotionAccessor). Only accessors that have at
+        /// least one linked sensor accessor are tracked by the manager.
+        RegisteredWithRequestMgr = 1 << 1,
         _4 = 1 << 2,
         _8 = 1 << 3,
         _10 = 1 << 4,
@@ -29,7 +32,9 @@ public:
         _40 = 1 << 6,
         _80 = 1 << 7,
         _100 = 1 << 8,
-        _200 = 1 << 9,
+        /// Set on rigid bodies that belong to actors carrying the StopTimerSmallMass tag.
+        /// Freezing a body with this flag uses a much smaller mass scaling factor (see freeze).
+        SmallMass = 1 << 9,
     };
 
     /// Tracks the state of the magne mass scaling (see physEntityContactListener) applied to the
