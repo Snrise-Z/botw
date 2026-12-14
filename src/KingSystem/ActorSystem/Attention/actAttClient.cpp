@@ -143,6 +143,10 @@ const sead::SafeString& AttClient::getName() const {
     return mClient->name.ref();
 }
 
+AttActionCode AttClient::getActionCode() const {
+    return mClient->client->getActionCode();
+}
+
 void AttClient::setCallback(void* callback) {
     mCallback = callback;
 }

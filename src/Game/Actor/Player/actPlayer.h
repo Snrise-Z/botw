@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+
 #include "Game/Actor/Damage/actPlayerDamageStatus.h"
 #include "Game/Actor/Player/actPlayerBase.h"
 #include "Game/Actor/actFootRotationRideInfo.h"
@@ -19,6 +21,9 @@ public:
     };
 
     void initResidentActors();
+
+    /// Applies the given per-frame velocity to the player's character controller.
+    void applyAnimDrivenVelocityToCharController(const sead::Vector3f& velocity);
 
     /// Plays the animation sequence @a name, blending in over @a blend.
     /// When @a force is false the sequence is only played if it is not already the current one.
@@ -45,7 +50,12 @@ public:
     /// The player's ragdoll and board physics container.
     PlayerRagdollPhysics* mRagdoll = nullptr;  // 0x1870
 
-    u8 _1878[0x207f - 0x1878];  // 0x1878
+    u8 _1878[0x1b18 - 0x1878];  // 0x1878
+
+    /// The player's orientation basis matrix; its third column is the direction the player faces.
+    sead::Matrix34f mBasis;  // 0x1b18
+
+    u8 _1b48[0x207f - 0x1b48];  // 0x1b48
 
     /// Set while the player is swimming up a waterfall.
     bool mWaterFallActive;  // 0x207f

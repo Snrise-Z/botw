@@ -285,8 +285,8 @@ RigidBody* RigidBodyMotionSensor::getLinkedRigidBody() const {
     return mLinkedRigidBody;
 }
 
-bool RigidBodyMotionSensor::isFlag40000Set() const {
-    return mFlags.isOn(Flag::_40000);
+bool RigidBodyMotionSensor::isLinkedBodyVelocitySyncDisabled() const {
+    return mFlags.isOn(Flag::LinkedBodyVelocitySyncDisabled);
 }
 
 void RigidBodyMotionSensor::copyMotionFromLinkedRigidBody() {
@@ -311,7 +311,7 @@ void RigidBodyMotionSensor::copyMotionFromLinkedRigidBody() {
         }
     }
 
-    if (mFlags.isOff(Flag::_40000)) {
+    if (mFlags.isOff(Flag::LinkedBodyVelocitySyncDisabled)) {
         hkVector4f position;
         if (mFlags.isOn(Flag::HasExtraTranslateForLinkedRigidBody)) {
             position.setTransformedPos(linked_hk_body->getTransform(),

@@ -15,9 +15,16 @@ class Listener : public NamedObj {
     friend class UnifiablePosition;
 
 private:
-    u8 _18[0xf0 - 0x18];         // 0x018 (members not modelled yet)
+    u8 _18[0x40];  // 0x018 (members not modelled yet)
+
+public:
+    f32 mVolume;            // 0x58
+    f32 mChannelVolume[6];  // 0x5c
+
+private:
+    u8 _74[0xf0 - 0x74];         // 0x074 (members not modelled yet)
     bool mIsDirectivityEnabled;  // 0x0f0
-    u8 _f1[0x1b0 - 0xf1];        // 0x0f1
+    u8 _f1[0x1b0 - 0xf1];        // 0x0f1 (members not modelled yet)
 
 public:
     Listener();
