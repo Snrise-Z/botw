@@ -4,10 +4,12 @@ namespace uking::action {
 
 HorseRideLookWait::HorseRideLookWait(const InitArg& arg) : HorseRideBase(arg) {}
 
-// NON_MATCHING: the compiler does not emit the vtable store in the complete-object destructor
-// because the destructor has no side effect other than calling the base destructor; the base
-// destructor call, the flags and the stack frame are unchanged.
-HorseRideLookWait::~HorseRideLookWait() = default;
+// Destroying the member explicitly keeps the class non-trivially destructible; sead models
+// SafeStringBase's destructor as trivial, so the compiler would otherwise drop the vtable
+// pointer store from the destructor.
+HorseRideLookWait::~HorseRideLookWait() {
+    mASName_s.~SafeStringBase();
+}
 
 bool HorseRideLookWait::init_(sead::Heap* heap) {
     return HorseRideBase::init_(heap);

@@ -30,11 +30,11 @@ void HorseRideAttack::leave_() {
     data.rate = 1.0f;
     data.dir_type = -1;
     data.flag = false;
-    data._18 = 1;
-    data._1c = 1;
-    data._20 = 0;
-    data._24 = 1;
-    data._28 = false;
+    data.attack_flag0 = 1;
+    data.attack_flag1 = 1;
+    data.attack_flag2 = 0;
+    data.attack_flag3 = 1;
+    data.attack_flag4 = false;
 
     uking::ai::setEquippedWeaponPendingData(mActor, *mWeaponIdx_s, &data);
     HorseRideLookWait::leave_();
@@ -77,11 +77,11 @@ void HorseRideAttack::calc_() {
         data.rate = 1.0f;
         data.dir_type = -1;
         data.flag = false;
-        data._18 = 1;
-        data._1c = 1;
-        data._20 = 0;
-        data._24 = 1;
-        data._28 = false;
+        data.attack_flag0 = 1;
+        data.attack_flag1 = 1;
+        data.attack_flag2 = 0;
+        data.attack_flag3 = 1;
+        data.attack_flag4 = false;
 
         uking::ai::setEquippedWeaponPendingData(mActor, *mWeaponIdx_s, &data);
     }
