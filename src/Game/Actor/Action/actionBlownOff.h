@@ -25,6 +25,9 @@ protected:
     const float* mLifeReflexRatio_s{};
     // static_param at offset 0x128
     const float* mImpulseRatio_s{};
+    // 0x130: DefenselessDamageCallback and other still-unnamed runtime state; kept as one opaque
+    // block because no decompiled code reads individual fields yet.
+    u8 _130[0x30];
 };
 
 }  // namespace uking::action

@@ -29,8 +29,8 @@ public:
     virtual void update();
 
     void onOpenStart() override;
-    virtual void onScreenOpenStart();
-    virtual void onScreenCloseStart();
+    void onScreenOpenStart() override;
+    void onScreenCloseStart() override;
 
     /// Resets the part to the weather state and starts the matching animations.
     void applyWeatherStateAndAnims();

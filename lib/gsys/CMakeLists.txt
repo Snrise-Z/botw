@@ -46,6 +46,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelDrawObj.h
   include/gsys/gsysModelDynamicEnvInfo.h
   include/gsys/gsysModelMgr.h
+  include/gsys/gsysModelProceduralShape.h
   include/gsys/gsysModelRenderStatistics.h
   include/gsys/gsysModelSceneBuffer.h
   include/gsys/gsysModelSceneComponent.h
@@ -72,6 +73,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelResource.h
   include/gsys/gsysIModelRigObj.h
   include/gsys/gsysModelRig.h
+  include/gsys/gsysModelRigRttiBase.h
   include/gsys/gsysModelScene.h
   include/gsys/gsysModelSceneConfig.h
   include/gsys/gsysModelShaderProgram.h
@@ -167,6 +169,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelSharedResource.cpp
   src/gsys/gsysModelUnit.cpp
   src/gsys/gsysORUtil.cpp
+  src/gsys/gsysOfxRig.cpp
   src/gsys/gsysParticleConfig.cpp
   src/gsys/gsysParticleScene.cpp
   src/gsys/gsysPointLight.cpp

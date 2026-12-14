@@ -49,6 +49,7 @@ target_sources(uking PRIVATE
   actGuardianAimBeamState.cpp
   actGuardianAimBeamState.h
   actGuardianMoveDirCalc.h
+  actHeroRelicBattleMessage.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
@@ -57,6 +58,7 @@ target_sources(uking PRIVATE
   actMessageSenderEnemyNotice.h
   actMotorcycle.cpp
   actMotorcycle.h
+  actNavSearchControl.h
   actNpcShopData.cpp
   actObserverContactLayer.h
   actPriestBossAttackSelector.cpp
@@ -73,6 +75,7 @@ target_sources(uking PRIVATE
   actWildHorseMgr.h
   actWolfLink.cpp
   actWolfLink.h
+  actZoraHeroShowMsgUnit.h
   aiBehaviorFactories.cpp
   IceMakerMgr.cpp
   IceMakerMgr.h

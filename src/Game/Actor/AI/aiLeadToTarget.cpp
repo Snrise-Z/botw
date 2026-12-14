@@ -60,7 +60,7 @@ void LeadToTarget::changeToStandbyChild() {
 // for the timer comparison); those two forms only differ for NaN inputs.
 void LeadToTarget::calc_() {
     if (isCurrentChild("待機")) {
-        if (ksys::phys::NavMeshCharacter* navmesh = getActor()->m45()) {
+        if (ksys::phys::NavMeshCharacter* navmesh = getActor()->getNavMeshCharacter()) {
             // 3 = the navmesh path failed.
             if (navmesh->getState() == 3) {
                 const sead::Vector3f actor_pos = getActor()->getMtx().getTranslation();

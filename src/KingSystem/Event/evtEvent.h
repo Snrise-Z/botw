@@ -110,7 +110,9 @@ public:
         _2000 = 0x2000,
         _400 = 0x400,
         _80000 = 0x80000,
-        _200000 = 0x200000,
+        /// Set from InitArg::mExistGimmickReset (the event's "exist_gimmick_reset" flag); it
+        /// makes the demo fader display the logo.
+        ExistGimmickReset = 0x200000,
         /// Set from Event::InitArg::mIsPauseNonDemoMember; tells the event system to
         /// suspend non-demo actors while this event runs.
         PauseNonDemoMembers = 0x1000000,

@@ -8,6 +8,7 @@
 #include <utility/aglParameterObj.h>
 #include "gsys/gsysINamedObj.h"
 #include "gsys/gsysModelAccessKey.h"
+#include "gsys/gsysModelRigRttiBase.h"
 
 namespace agl {
 class DrawContext;
@@ -24,8 +25,34 @@ class MaterialAccessKey;
 
 // TODO: this class has not been decompiled yet.
 class ModelRig : public agl::utl::IParameterObj, public agl::utl::INamedObj {
-    SEAD_RTTI_BASE(ModelRig)
 public:
+    // sead RTTI. Hand-written instead of SEAD_RTTI_OVERRIDE(ModelRig, ModelRigRttiBase) because
+    // ModelRig's declared bases (agl::utl::IParameterObj/INamedObj) do not expose
+    // getRuntimeTypeInfo, so the generated `override` markers would not compile.
+    static const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfoStatic() {
+        static const sead::RuntimeTypeInfo::Derive<ModelRigRttiBase> typeInfo;
+        return &typeInfo;
+    }
+
+    static bool
+    checkDerivedRuntimeTypeInfoStatic(const sead::RuntimeTypeInfo::Interface* typeInfo) {
+        // ModelRig's own type info is not part of the chain that derived rigs walk (their RTTI only
+        // checks the base root in the original); checkDerivedRuntimeTypeInfo below adds it.
+        return ModelRigRttiBase::checkDerivedRuntimeTypeInfoStatic(typeInfo);
+    }
+
+    virtual bool
+    checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* typeInfo) const {
+        if (typeInfo == getRuntimeTypeInfoStatic())
+            return true;
+
+        return checkDerivedRuntimeTypeInfoStatic(typeInfo);
+    }
+
+    virtual const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfo() const {
+        return getRuntimeTypeInfoStatic();
+    }
+
     ModelRig();
     ~ModelRig() override;
 
