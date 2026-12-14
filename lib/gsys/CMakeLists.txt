@@ -70,6 +70,7 @@ add_library(gsys OBJECT
   include/gsys/gsysShaderContext.h
   include/gsys/gsysShaderHolder.h
   include/gsys/gsysSnapshotTexture.h
+  include/gsys/gsysSnapshotTextureMgr.h
   include/gsys/gsysSnapshotTextureList.h
   include/gsys/gsysSpotLight.h
   include/gsys/gsysSystemJob.h

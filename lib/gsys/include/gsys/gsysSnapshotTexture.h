@@ -3,15 +3,10 @@
 #include <basis/seadTypes.h>
 #include <container/seadListImpl.h>
 #include <container/seadPtrArray.h>
-#include <hostio/seadHostIONode.h>
 
 #include <gsys/gsysSnapshotTextureList.h>
 
 #include "KingSystem/Utils/Types.h"
-
-namespace sead {
-class Heap;
-}
 
 namespace gsys {
 
@@ -50,19 +45,5 @@ private:
     u8 _1a0[0x200 - 0x1a0];                // 0x1a0
 };
 KSYS_CHECK_SIZE_NX150(SnapshotTexture, 0x200);
-
-/// The manager that owns the scene's snapshot textures.
-class SnapshotTextureMgr : public sead::hostio::Node {
-public:
-    SnapshotTextureMgr();
-    ~SnapshotTextureMgr();
-
-    void initialize(s32 num_textures, sead::Heap* heap);
-    void updateGPU();
-
-private:
-    u8 _08[0x4138 - 0x08];  // 0x08
-};
-KSYS_CHECK_SIZE_NX150(SnapshotTextureMgr, 0x4138);
 
 }  // namespace gsys

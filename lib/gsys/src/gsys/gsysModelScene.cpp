@@ -3,7 +3,7 @@
 #include "gsys/gsysGPUStressAnalyzer.h"
 #include "gsys/gsysModelSceneConfig.h"
 #include "gsys/gsysModelSceneDebug.h"
-#include "gsys/gsysSnapshotTexture.h"
+#include "gsys/gsysSnapshotTextureMgr.h"
 
 namespace gsys {
 
