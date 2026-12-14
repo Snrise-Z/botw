@@ -47,9 +47,14 @@ public:
     /// The amount of memory the bound material object needs.
     u32 getMemorySize() const { return mMemorySize; }
 
+    /// The material of the wrapped file.
+    nn::g3d::ResMaterial* getResMaterial() const { return mResMaterial; }
+
 private:
     // The rest of the material is not modelled yet.
-    u8 _08[0x434 - 0x08];
+    u8 _08[0x10 - 0x08];
+    nn::g3d::ResMaterial* mResMaterial;  // 0x10
+    u8 _18[0x434 - 0x18];
     u32 mMemorySize;  // 0x434
     u8 _438[0x440 - 0x438];
 };

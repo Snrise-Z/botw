@@ -15,6 +15,10 @@ namespace uking::ui {
 class HeroPathTrackLoader;
 }
 
+namespace uking {
+class SaveSystem;
+}
+
 namespace ksys {
 
 class PlayReport;
@@ -31,6 +35,7 @@ struct WorkTimes {
 // buffer that is uploaded by the NEX play report system.
 class PlayerTrackReporter {
     friend class uking::ui::HeroPathTrackLoader;
+    friend class uking::SaveSystem;
 
 public:
     PlayerTrackReporter();
