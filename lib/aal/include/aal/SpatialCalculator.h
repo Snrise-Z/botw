@@ -35,8 +35,8 @@ public:
         u8 _00[0x10];
         Attenuator* mAttenuator;  // 0x10
         u8 _18[0x10];
-        u16 mFlags;         // 0x28
-        u16 mListenerMask;  // 0x2a
+        u16 mFlags;            // 0x28
+        u16 mAreaActiveFlags;  // 0x2a
         u8 _2c[0xc];
     };
     static_assert(sizeof(Setting) == 0x38, "aal::SpatialCalculator::Setting size mismatch");

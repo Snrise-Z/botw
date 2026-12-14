@@ -10,7 +10,7 @@
 namespace ksys::qst {
 
 Step::ActLink::ActLink(const InitArg& arg, sead::Heap* heap)
-    : link(), display_distance_mode(arg.display_distance_mode), disable_clipping(), _1d(),
+    : link(), display_distance_mode(arg.display_distance_mode), disable_clipping(), is_aoc(),
       name(arg.name), name_hash(), conditional_timelines(), heap(heap), default_timeline(),
       unique_name(arg.unique_name) {
     name_hash = sead::HashCRC32::calcStringHash(name);
@@ -26,7 +26,7 @@ Step::ActLink::ActLink(const InitArg& arg, sead::Heap* heap)
                                 new (this->heap) al::ByamlIter();
 
     disable_clipping = arg.disable_clipping;
-    _1d = arg._2d;
+    is_aoc = arg.is_aoc;
 }
 
 Step::ActLink::~ActLink() {
@@ -79,7 +79,7 @@ bool Step::sub_7100FDB89C(act::Actor* actor) const {
 bool Step::sub_7100FDB538(act::Actor* actor, const sead::SafeString& name) const {
     if (actor == nullptr)
         return false;
-    if (!_28)
+    if (!state)
         return true;
 
     for (int i = 0; i < links.size(); ++i) {

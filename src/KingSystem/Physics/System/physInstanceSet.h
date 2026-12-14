@@ -103,6 +103,15 @@ public:
     RigidBody* findRigidBody(const sead::SafeString& name) const;
     RigidBodySet* findBodyGroupByName(const sead::SafeString& name) const;
     RigidBodySet* findBodyGroupByName(const sead::SafeString& name);
+    /// Returns the index of the rigid body set with the given name, or -1 if there is none.
+    /// The body (0x7100fbb668) has not been decompiled yet; only its signature is known.
+    s32 findBodyGroupIndexByName(const sead::SafeString& name) const;
+    /// Returns the rigid body set at @a idx, or nullptr if the index is out of range.
+    RigidBodySet* getRigidBodySet(s32 idx) const {
+        if (static_cast<u32>(idx) >= static_cast<u32>(mRigidBodySets.size()))
+            return nullptr;
+        return mRigidBodySets[idx];
+    }
     bool initContactInfo(sead::Heap* heap);
     s32 findContactPointInfo(const sead::SafeString& name) const;
     s32 findCollisionInfo(const sead::SafeString& name) const;

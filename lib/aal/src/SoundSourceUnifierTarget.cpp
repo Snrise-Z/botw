@@ -128,7 +128,7 @@ void SoundSourceUnifierTarget::setParamsFromSoundSourceFirst(SoundSource* soundS
         SpatialCalculator* spatialCalculator = soundSource->mSpatialCalculator;
         if (spatialCalculator != nullptr) {
             mSpeakerBalanceUnifier->setAttenuator(spatialCalculator->mSetting.mAttenuator);
-            mSpeakerBalanceUnifier->mListenerMask = spatialCalculator->mSetting.mListenerMask;
+            mSpeakerBalanceUnifier->mAreaActiveFlags = spatialCalculator->mSetting.mAreaActiveFlags;
             mSpeakerBalanceUnifier->setInteriorNum(soundSource->mInteriorNum);
             mSpeakerBalanceUnifier->setListenerDirectivityEnabled(
                 spatialCalculator->mSetting.isListenerDirectivityEnabled());
