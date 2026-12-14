@@ -12,6 +12,11 @@
 
 namespace uking::ai {
 
+namespace {
+/// Bits of NavMeshCharacter::mFlags that are set while a nav mesh query is pending.
+constexpr u32 cNavMeshQueryPendingFlags = 0x1000 | 0x40000;
+}  // namespace
+
 // NON_MATCHING: the compiler initialises the wait timer's rate before its value and previous value.
 AnimalRoam::AnimalRoam(const InitArg& arg) : AnimalRndMove(arg) {}
 
@@ -77,18 +82,18 @@ void AnimalRoam::calc_() {
     }
 }
 
-// NON_MATCHING: the compiler orders the nav mesh info comparison and its select differently and
-// negates the conditional branch; the behaviour is identical.
+// NON_MATCHING: the compiler reorders the nav mesh info comparison and select and inverts the
+// branch layout; the condition is the same.
 void AnimalRoam::changeToWait() {
     auto* nav_mesh = mActor->getNavMeshCharacter();
     auto* nav_mesh_info = mActor->getNavMeshCharacter();
-    f32 search_radius = 230.0f;
+    f32 search_radius = 150.0f;
     if (nav_mesh_info && (nav_mesh_info->getNavMeshInfo() & 0xffff) != 0x17)
         search_radius = 10.0f;
 
     mWaitTimer.reset(search_radius);
 
-    if (!hasPathToGoal() || !*mIsSendGoalPos_s)
+    if (!hasPathToGoal() || *mIsSendGoalPos_s)
         nav_mesh->resetSearchResult();
 
     changeChild("待機");
@@ -112,7 +117,7 @@ bool AnimalRoam::shouldRequestMove() {
     if (!nav_mesh || !(mWaitTimer.value <= sead::Mathf::epsilon()))
         return false;
 
-    if (!hasPathToGoal() && (nav_mesh->mFlags.load() & 0x41000) == 0) {
+    if (!hasPathToGoal() && (nav_mesh->mFlags.load() & cNavMeshQueryPendingFlags) == 0) {
         if (isCurrentChild("待機"))
             return true;
     }
@@ -220,7 +225,7 @@ bool AnimalRoam::requestMoveInDir(const sead::Vector3f*) {
         rideable->mMoveDir = dir;
 
     auto* nav_mesh = mActor->getNavMeshCharacter();
-    f32 search_radius = 230.0f;
+    f32 search_radius = 150.0f;
     if (nav_mesh && (nav_mesh->getNavMeshInfo() & 0xffff) != 0x17)
         search_radius = 10.0f;
     mWaitTimer.reset(search_radius);

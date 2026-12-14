@@ -57,4 +57,6 @@ protected:
     bool _a4{true};
 };
 
+KSYS_CHECK_SIZE_NX150(AnimalRndMove, 0xa8);
+
 }  // namespace uking::ai
