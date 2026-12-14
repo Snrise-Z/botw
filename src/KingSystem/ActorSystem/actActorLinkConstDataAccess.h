@@ -59,6 +59,10 @@ public:
 
     const MesTransceiverId* getMessageTransceiverId() const;
     const sead::Matrix34f& getActorMtx();
+
+    /// Writes the transform of the accessed actor's main rigid body to @a out, or the actor's
+    /// matrix if it has no main body, and returns whether a rigid body transform was used.
+    bool getRigidBodyMtx(sead::Matrix34f* out) const;
     const sead::BoundBox3f& getAabb();
 
     bool linkAcquire(BaseProcLink* link) const;
