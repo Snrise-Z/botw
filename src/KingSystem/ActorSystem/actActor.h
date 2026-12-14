@@ -238,6 +238,7 @@ public:
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
+    sead::Vector3f& getScale() { return mScale; }
     const sead::BoundBox3f& getAabb() const { return mAabb; }
     phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
