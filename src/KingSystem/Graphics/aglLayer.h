@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <gfx/seadFrameBuffer.h>
 #include <gfx/seadViewport.h>
 #include <math/seadBoundBox.h>
 #include <prim/seadRuntimeTypeInfo.h>
@@ -26,7 +27,11 @@ public:
     DrawMethod* pushBackDrawMethod(DrawMethod* method);
 
     // 0x08: not decompiled yet.
-    u8 _8[0x28];
+    u8 _8[0x8];  // 0x08
+    /// The frame buffer that this layer is rendered into.
+    sead::LogicalFrameBuffer* mFrameBuffer;  // 0x10
+    // 0x18: not decompiled yet.
+    u8 _18[0x18];  // 0x18
 
     /// The viewport that this layer is rendered into.
     sead::Viewport mViewport;  // 0x30

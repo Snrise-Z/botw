@@ -19,6 +19,8 @@ public:
 protected:
     void calc_() override;
 
+    void limitTurnDir(sead::Vector3f* dir) override;
+
     // static_param at offset 0xc8
     const float* mLimitUD_s{};
 };
