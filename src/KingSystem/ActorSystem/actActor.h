@@ -165,7 +165,8 @@ public:
         NoDistanceCheck = 0x80,
         /// Set on actors whose transformation is driven by the player (e.g. held equipment).
         PlayerControl = 0x200,
-        /// Set on actors that were created by another actor and are not unloaded by the system.
+        /// Set on actors that the actor system must not delete on its own (for example because an
+        /// AI action keeps a link to them; "IsNoSystemDelete" on the creating actor).
         IsNoSystemDelete = 0x2000,
         /// Set once the actor is dead (life reached zero).
         IsDead = 0x8000,
@@ -237,6 +238,10 @@ public:
     const sead::BoundBox3f& getAabb() const { return mAabb; }
     phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
+    /// Moves the actor to @a pos.
+    void setPosition(const sead::Vector3f& pos);
+    /// Sets the actor's velocity.
+    void setVelocity(const sead::Vector3f& velocity);
     /// Resets the actor's position and rotation (either argument may be null).
     void x_15(const sead::Vector3f* pos, const sead::Vector3f* rot);
     phys::RigidBody* getMainBody() const { return mMainBody; }

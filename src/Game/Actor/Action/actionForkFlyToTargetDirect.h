@@ -1,7 +1,10 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "Game/Actor/Action/actionFreeMovingAction.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -29,6 +32,11 @@ protected:
     const bool* mOnGround_s{};
     // dynamic_param at offset 0x50
     sead::Vector3f* mTargetPos_d{};
+
+    // 0x58
+    ksys::VFRValue mSpeedVFR{};
 };
+
+KSYS_CHECK_SIZE_NX150(ForkFlyToTargetDirect, 0x68);
 
 }  // namespace uking::action

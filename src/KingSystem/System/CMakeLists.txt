@@ -22,6 +22,8 @@ target_sources(uking PRIVATE
     UI/euiAnimator.h
     UI/euiAnimButton.h
     UI/euiButtonBase.h
+    UI/euiButtonGroup.cpp
+    UI/euiButtonGroup.h
     UI/euiCheckButton.cpp
     UI/euiCheckButton.h
     UI/euiCheckKeepButton.cpp
