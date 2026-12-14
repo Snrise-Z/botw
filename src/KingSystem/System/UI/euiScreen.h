@@ -41,6 +41,7 @@ class MessageMgr;
 class MultiArcResourceAccessor;
 class PartsEx;
 class ScreenMgr;
+class SoundUser;
 class TagProcessor;
 class UIController;
 
@@ -182,8 +183,14 @@ protected:
     u8 _78[0xb8 - 0x78];            // 0x78
     sead::Heap* mInitializeHeap;    // 0xb8
     s32 mScreenId;                  // 0xc0
-    u8 _c4[0xfc - 0xc4];            // 0xc4
-    s8 mRenderType;                 // 0xfc
+    u8 _c4[0xe0 - 0xc4];            // 0xc4
+    /// The pane whose capture request is currently pending, if any.
+    nn::ui2d::Pane* mCapturePane;  // 0xe0
+    u8 _e8[0xf0 - 0xe8];           // 0xe8
+    /// The screen's SLink wrapper user, if any.
+    SoundUser* mSoundLink2User = nullptr;  // 0xf0
+    u8 _f8[0xfc - 0xf8];                   // 0xf8
+    s8 mRenderType;                        // 0xfc
     /// The open/close option requested by open()/close(); the target of the transition.
     s8 mOpenOption;  // 0xfd
     /// The state of the open/close transition (0 = closed, 1 = opening, 2 = opened,

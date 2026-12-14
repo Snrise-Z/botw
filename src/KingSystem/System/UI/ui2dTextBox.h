@@ -33,6 +33,14 @@ class ResTextBox;
 class TextBox;
 struct BuildArgSet;
 
+/// A rectangle measured in pane coordinates.
+struct Rect {
+    f32 left;    // 0x00
+    f32 top;     // 0x04
+    f32 right;   // 0x08
+    f32 bottom;  // 0x0c
+};
+
 /// A pane that draws a string of text.
 class TextBox : public Pane {
 public:
@@ -93,6 +101,9 @@ public:
     nn::font::FontBase* GetFont() const;
     s32 GetStringBufferLength() const;
     void SetFontSize(const Size& size);
+
+    /// @return the rectangle the text is currently drawn in, relative to the pane.
+    Rect GetTextDrawRect() const;
 
 protected:
     const char16_t* mString;                         // 0xe0

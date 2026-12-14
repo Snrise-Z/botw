@@ -104,6 +104,7 @@ target_sources(uking PRIVATE
   uiScreenAppCamera.cpp
   uiScreenAppCamera.h
   uiScreenAppMap.h
+  uiScreenAppMapDungeon.h
   uiScreenEx.h
   uiScreenFadeStatus.cpp
   uiScreenFadeStatus.h

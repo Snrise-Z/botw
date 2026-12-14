@@ -58282,11 +58282,11 @@ Address,Quality,Size,Name
 0x00000071009d824c,O,000224,_ZN4sead21FormatFixedSafeStringILi8EEC2EPKcz
 0x00000071009d832c,U,000376,uking::ui::ScreenAppCamera::waitEnter
 0x00000071009d84a4,U,001892,uking::ui::ScreenAppCamera::updateTargetDetectFrame
-0x00000071009d8c08,U,001056,uking::ui::ScreenAppCamera::waitRun
-0x00000071009d9028,U,000700,uking::ui::ScreenAppCamera::updateZoom
-0x00000071009d92e4,U,000004,uking::ui::ScreenAppCamera::waitLeave
-0x00000071009d92e8,U,000280,uking::ui::ScreenAppCamera::shootingEnter
-0x00000071009d9400,U,000232,uking::ui::ScreenAppCamera::shootingRun
+0x00000071009d8c08,M,001056,_ZN5uking2ui15ScreenAppCamera7waitRunEv
+0x00000071009d9028,M,000700,_ZN5uking2ui15ScreenAppCamera10updateZoomEv
+0x00000071009d92e4,O,000004,_ZN5uking2ui15ScreenAppCamera9waitLeaveEv
+0x00000071009d92e8,O,000280,_ZN5uking2ui15ScreenAppCamera13shootingEnterEv
+0x00000071009d9400,M,000232,_ZN5uking2ui15ScreenAppCamera11shootingRunEv
 0x00000071009d94e8,U,000972,uking::ui::ScreenAppCamera::calledFromM159
 0x00000071009d98b4,U,000004,uking::ui::ScreenAppCamera::shootingLeave
 0x00000071009d98b8,U,000368,uking::ui::ScreenAppCamera::checkPictureEnter
