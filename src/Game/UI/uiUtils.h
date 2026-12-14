@@ -179,6 +179,12 @@ bool getRuneAppDisplayInfoBySlot(s32 slot, RuneAppDisplayInfo* info, s32 flag);
 /// @return whether the UI state with the given ID is active.
 bool isUiStateIdActive(s32 id);
 
+/// @return whether the rune selected in the rune manager matches the given item (rune) type.
+bool isSelectedRuneEqualToItemType(s32 type, const void* arg = nullptr);
+
+/// @return whether the rune with the given type can currently be activated by @a player.
+bool canActivateRune(s32 rune, uking::act::Player* player);
+
 /// @return whether the dungeon rotation input is set to rotate left.
 bool isDungeonRotationLeft();
 /// @return whether the dungeon rotation input is set to rotate right.

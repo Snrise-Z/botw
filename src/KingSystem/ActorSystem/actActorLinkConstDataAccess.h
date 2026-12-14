@@ -79,6 +79,10 @@ public:
     /// The body (0x7100d13bb8) has not been decompiled yet; only its signature is known.
     bool isMagneGrabbed() const;
 
+    /// Returns whether the accessed actor's magnet component reports the player standing on it.
+    /// The body (0x7100d13d10) has not been decompiled yet; only its signature is known.
+    bool isPlayerStandingOnActorMaybe() const;
+
     /// Returns whether the accessed actor's character controller is in its "Swimming" form.
     /// The body (0x7100d13dbc) has not been decompiled yet; only its signature is known.
     bool isSwimming() const;

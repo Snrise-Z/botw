@@ -12,8 +12,9 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
+class Actor;
 class BaseProc;
-}
+}  // namespace ksys::act
 
 namespace uking::act {
 class Player;
@@ -39,6 +40,18 @@ public:
 
     /// Returns whether the selected rune is @a rune and can currently be used.
     bool checkIsSelectedRuneAndCanUse(s32 rune, uking::act::Player* player);
+
+    /// Returns whether @a rune is the rune currently selected in the rune manager.
+    bool isSelectedRune(s32 rune);
+
+    /// Returns the actor currently targeted by the active rune, or null if there is none.
+    ksys::act::Actor* getRuneTargetActor();
+
+    /// Returns whether the rune manager is in a state that allows the selected rune to be used.
+    bool isRuneReady();
+
+    /// Whether the rune scope/aim is currently active; bit 4 of the rune flags.
+    bool isScopeActive() const { return (mRuneFlags & 0x10) != 0; }
 
     class RemoteBombSlotsMaybe : public ksys::MessageTransceiverTxOnly::IHandler {
     public:
@@ -96,7 +109,10 @@ private:
     void handleAck(const ksys::MessageAck& ack) override;
 
     // TODO: model the rest of the class.
-    u8 _38[0x2a8 - 0x38];                   // 0x38
+    u8 _38[0x90 - 0x38];  // 0x38
+    /// Rune-related state flags. Bit 3 and bit 4 are checked by the rune selection helpers.
+    u8 mRuneFlags = 0;                      // 0x90
+    u8 _91[0x2a8 - 0x91];                   // 0x91
     RemoteBombSlotsMaybe mRemoteBombSlots;  // 0x2a8
     u8 _3c8[0x428 - 0x3c8];                 // 0x3c8
 };
