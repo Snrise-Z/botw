@@ -50,14 +50,14 @@ public:
     bool setVertices(const sead::Vector3f& va, const sead::Vector3f& vb);
     void transformVertices(sead::Vector3f* veca, sead::Vector3f* vecb, const hkTransformf& rb_vec);
     void setMaterialMask(const MaterialMask& mask);
-    const MaterialMask& getMaterialMask() const { return material_mask; }
+    const MaterialMask& getMaterialMask() const { return mMaterialMask; }
 
-    sead::Vector3f vertex_a;
-    sead::TypedBitFlag<Flag, sead::Atomic<u32>> flags{};
-    sead::Vector3f vertex_b;
-    f32 radius;
-    MaterialMask material_mask;
-    hkpShape* shape;
+    sead::Vector3f mVertexA;
+    sead::TypedBitFlag<Flag, sead::Atomic<u32>> mFlags{};
+    sead::Vector3f mVertexB;
+    f32 mRadius;
+    MaterialMask mMaterialMask;
+    hkpShape* mHavokShape;
 };
 
 class CapsuleParam : public RigidBodyInstanceParam, public CapsuleShapeParam {
