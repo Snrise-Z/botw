@@ -88,7 +88,7 @@ void AutoPlacementMgr::HeldActor::onActorEvent(ksys::act::Actor* actor, s32 even
 // as branches instead of a jump table.
 void AutoPlacementMgr::threadFn(sead::Thread* thread, s64 message) {
     auto* actor_debug = ksys::act::ActorDebug::instance();
-    if (actor_debug && !actor_debug->hasFlag(ksys::act::ActorDebug::Flag::_10000)) {
+    if (actor_debug && !actor_debug->hasFlag(ksys::act::ActorDebug::Flag::EnableAutoPlacement)) {
         if (message == 5)
             mState.fetchOr(2);
         else
@@ -142,7 +142,7 @@ void AutoPlacementMgr::actorCreateCallback(ksys::act::Actor* actor) {
     if (!held) {
         if (mCurrentPlacement->mNearFlag != 0xFF) {
             actor->setFlag(ksys::act::Actor::ActorFlag::_2a);
-            actor->setFlag(ksys::act::Actor::ActorFlag::_29);
+            actor->setFlag(ksys::act::Actor::ActorFlag::IsAutoPlaced);
         }
         return;
     }
@@ -152,7 +152,7 @@ void AutoPlacementMgr::actorCreateCallback(ksys::act::Actor* actor) {
     held->mPlacement = mCurrentPlacement;
     held->mPlacementId = mCurrentPlacement->mPlacementId;
     actor->mActorEventDelegate = &held->mDelegate;
-    actor->setFlag(ksys::act::Actor::ActorFlag::_29);
+    actor->setFlag(ksys::act::Actor::ActorFlag::IsAutoPlaced);
 }
 
 // NON_MATCHING: the event==0 block is placed before the event==2 block.
@@ -256,7 +256,7 @@ bool AutoPlacementMgr::init(sead::Heap* heap) {
     for (u32 i = 0; i < mNumValues; ++i)
         mValues[i] = 0;
 
-    if (!mNonAutoPlacementInfo.init())
+    if (!mNonAutoPlacementInfo.init(heap, 0))
         return false;
 
     if (!mRoadNpcRestStationMgr.initPlacementInfo(heap))

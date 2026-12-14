@@ -13,8 +13,13 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    void requestCreateShootActor(ksys::act::BaseProcHandle* handle,
+                                 ksys::act::InstParamPack* pack) override;
+    bool isReadyToAttack() override;
 
 protected:
     // static_param at offset 0xb0
@@ -24,5 +29,6 @@ protected:
     // static_param at offset 0xc0
     sead::SafeString mShootItemName2_s{};
 };
+KSYS_CHECK_SIZE_NX150(ForestGiantStoneShootBattle, 0xd0);
 
 }  // namespace uking::ai

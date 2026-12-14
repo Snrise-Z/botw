@@ -397,7 +397,7 @@ bool LinkTag::isTriggered(ObjectLink* link, s32 index) {
             action = Clear;
         }
     } else if (u32(link->type) - u32(MapLinkDefType::DeadUp) < 2) {
-        if (obj->getFlags0().isOn(Object::Flag0::_100000) ||
+        if (obj->getFlags0().isOn(Object::Flag0::RevivalLink) ||
             obj->checkRevivalFlag(ActorData::Flag::RevivalEnable))
             action = Set;
     }
@@ -423,9 +423,9 @@ void LinkTag::updateIsFlagSetFlag(bool is_flag_set, bool skip_link_update, bool 
     mFlags.change(Flag::IsFlagSet, is_flag_set);
     if (mFlags.isOff(Flag::NoChangeSignal) || skip_link_update) {
         if (is_flag_set)
-            mObject->setFlags0(Object::Flag0::_100);
+            mObject->setFlags0(Object::Flag0::LinkFlagSet);
         else
-            mObject->resetFlags0(Object::Flag0::_100);
+            mObject->resetFlags0(Object::Flag0::LinkFlagSet);
 
         if (mFlags.isOff(Flag::NoChangeSignal)) {
             const u32 frame =

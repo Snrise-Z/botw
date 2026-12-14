@@ -166,7 +166,7 @@ bool DamageManagerBase::checkDamageFlag32AtLevel(s32 level) {
     if (!DamageInfoMgr::instance()->getDamagesArray().isBufferReady())
         return false;
 
-    return DamageInfoMgr::instance()->getDamagesArray()[idx].reactions[level] & 0x20;
+    return DamageInfoMgr::instance()->getDamagesArray()[idx].mReactions[level] & 0x20;
 }
 
 bool DamageManagerBase::checkDamageFlag1AtLevel(s32 level) {
@@ -180,7 +180,7 @@ bool DamageManagerBase::checkDamageFlag1AtLevel(s32 level) {
     if (!DamageInfoMgr::instance()->getDamagesArray().isBufferReady())
         return false;
 
-    return DamageInfoMgr::instance()->getDamagesArray()[idx].reactions[level] & 0x1;
+    return DamageInfoMgr::instance()->getDamagesArray()[idx].mReactions[level] & 0x1;
 }
 
 bool DamageManagerBase::checkDamageFlag2AtCurrentLevel() {
@@ -204,7 +204,7 @@ bool DamageManagerBase::checkDamageFlag2AtCurrentLevel() {
     if (!DamageInfoMgr::instance()->getDamagesArray().isBufferReady())
         return false;
 
-    if (!(DamageInfoMgr::instance()->getDamagesArray()[mReactionIndex].reactions[type] & 0x2))
+    if (!(DamageInfoMgr::instance()->getDamagesArray()[mReactionIndex].mReactions[type] & 0x2))
         return false;
 
     return !isDamageItemFlagCheckDisabled();
@@ -228,7 +228,7 @@ bool DamageManagerBase::checkDamageFlag8AtCurrentLevel() {
     const DamageReactionTable::Reaction& reaction = array[idx];
     const s32 type = getDamageFromTypeIndex(getField50());
 
-    return reaction.reactions[type] & 0x8 && !isDamageItemFlagCheckDisabled();
+    return reaction.mReactions[type] & 0x8 && !isDamageItemFlagCheckDisabled();
 }
 
 bool DamageManagerBase::checkDamageFlag4AtCurrentLevel() {
@@ -250,7 +250,7 @@ bool DamageManagerBase::checkDamageFlag4AtCurrentLevel() {
     if (!DamageInfoMgr::instance()->getDamagesArray().isBufferReady())
         return false;
 
-    return DamageInfoMgr::instance()->getDamagesArray()[idx].reactions[type] & 0x4;
+    return DamageInfoMgr::instance()->getDamagesArray()[idx].mReactions[type] & 0x4;
 }
 
 bool DamageManagerBase::checkDamageFlag16AtLevel(s32 level) {
@@ -270,7 +270,7 @@ bool DamageManagerBase::checkDamageFlag16AtLevel(s32 level) {
     if (!DamageInfoMgr::instance()->getDamagesArray().isBufferReady())
         return false;
 
-    return DamageInfoMgr::instance()->getDamagesArray()[idx].reactions[level] & 0x10;
+    return DamageInfoMgr::instance()->getDamagesArray()[idx].mReactions[level] & 0x10;
 }
 
 ksys::act::BaseProcLink* DamageManagerBase::getAttacker() {
@@ -361,7 +361,7 @@ bool DamageManagerBase::canTakeDamage() {
     }
 
     DamageReactionTable::Reaction& item = DamageInfoMgr::instance()->getDamagesArray()[idx];
-    return item.reactions[damageTypeMaybe] & 0x1;
+    return item.mReactions[damageTypeMaybe] & 0x1;
 }
 
 void DamageManagerBase::handleDamageForPlayer(u32* a2, u32* a3, u32* a4, u32* a5, u32* a6) {

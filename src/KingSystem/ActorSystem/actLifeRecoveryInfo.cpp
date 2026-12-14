@@ -55,7 +55,7 @@ void getLifeRecoverParams(LifeRecoverParams* params, Actor* actor) {
 }
 
 LifeRecoverInfo::LifeRecoverInfo()
-    : mCounter(0.0f), mCounter2(0.0f), _8(-1.0f), _c(0.0f), _10(0.0f), _14(-1.0f), mExtraHp(0),
+    : mCounterTimer(0.0f, 0.0f, -1.0f), mRecoverTimer(0.0f, 0.0f, -1.0f), mExtraHp(0),
       mExtraHpMax(0), mMaxLife(0), mRecoverFactor(0.0f), mInitialCounter(0.0f), mCounterReset(0.0f),
       mFlags(0) {}
 
@@ -78,16 +78,16 @@ bool LifeRecoverInfo::init(const LifeRecoverParams& params) {
     else
         mFlags &= ~enabled_mask;
 
-    mCounter = mInitialCounter;
-    mCounter2 = mInitialCounter;
+    mCounterTimer.value = mInitialCounter;
+    mCounterTimer.previous_value = mInitialCounter;
     const volatile s32 bit_recovering = FlagBit_Recovering;
     mFlags &= ~(1 << bit_recovering);
     return true;
 }
 
 void LifeRecoverInfo::onApplyDamage_0() {
-    mCounter = mCounterReset;
-    mCounter2 = mCounterReset;
+    mCounterTimer.value = mCounterReset;
+    mCounterTimer.previous_value = mCounterReset;
     const volatile s32 bit = FlagBit_Recovering;
     mFlags &= u8(~(1 << bit));
 }
@@ -112,7 +112,7 @@ void LifeRecoverInfo::printLifeRecoverInfo(u32 life, const char** output) {
     sead::FormatFixedSafeString<128> str(
         "ExtraHP: %d/%d\nLife: %d/%d\nRecoverable: %d\nRecover: %d\nCounter: %d\nForceShow: %d",
         mExtraHp, mExtraHpMax, life, mMaxLife, mMaxLife - life,
-        sead::Mathf::ceil(f32(mExtraHpMax) * mRecoverFactor), s32(mCounter),
+        sead::Mathf::ceil(f32(mExtraHpMax) * mRecoverFactor), s32(mCounterTimer.value),
         (mFlags & (1 << bit_force_show)) != 0);
     *output = str.cstr();
 }

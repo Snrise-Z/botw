@@ -1,8 +1,7 @@
 #pragma once
 
+#include "Game/Actor/System/actLockedProcLink.h"
 #include "Game/Actor/System/actMessageReceiverLink.h"
-#include "Game/Actor/System/actSpinLock.h"
-#include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Thread/Message.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -24,18 +23,11 @@ public:
 
     bool isReceived() const { return mReceived; }
 
-    /// The actor the message referred to.
-    /* 0x38 */ ksys::act::BaseProcLink mTargetLink;
+    /// The actor the message referred to, together with the lock that protects it.
+    /* 0x38 */ uking::act::LockedProcLink mTargetLink;
 
 private:
     static constexpr u32 cMessageType = 0x0800009e;
-
-    struct Payload {
-        /* 0x00 */ ksys::act::BaseProcLink link;
-        /* 0x10 */ uking::act::SpinLock lock;
-    };
-
-    /* 0x48 */ u32 _48{};
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverFortressChatSpeak, 0x50);
 

@@ -14,6 +14,10 @@ public:
     void loadParams_() override;
 
 protected:
+    void playGuardBreakAS() override;
+    s32 getDropWeaponIdx() const override;
+    void onBeforeDropWeapon() override;
+
     // static_param at offset 0x60
     const int* mASSlot_s{};
     // static_param at offset 0x68
@@ -21,5 +25,6 @@ protected:
     // static_param at offset 0x78
     sead::SafeString mOtherASName_s{};
 };
+KSYS_CHECK_SIZE_NX150(GuardianMiniGuardBreak, 0x88);
 
 }  // namespace uking::action

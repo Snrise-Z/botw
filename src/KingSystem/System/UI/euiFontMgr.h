@@ -5,6 +5,7 @@
 #include <heap/seadDisposer.h>
 #include <nn/gfx/gfx_Common.h>
 #include <prim/seadSafeString.h>
+#include "KingSystem/System/UI/euiScalableFontMgr.h"
 #include "KingSystem/System/UI/euiSharcArchive.h"
 #include "KingSystem/Utils/Types.h"
 #include "nn/font/nnFontFontBase.h"
@@ -22,8 +23,6 @@ class Heap;
 
 namespace eui {
 
-class ScalableFontMgr;
-
 /// Registers a texture view with a descriptor slot; used when binding a resource font.
 bool RegisterSlotForTexture(nn::gfx::DescriptorSlot* slot,
                             const nn::gfx::TTextureView<nn::gfx::ApiVariationNvn8>& view,
@@ -32,6 +31,9 @@ bool RegisterSlotForTexture(nn::gfx::DescriptorSlot* slot,
 /// Loads the UI fonts from the shared font archive and hands them out by name.
 class FontMgr {
     SEAD_SINGLETON_DISPOSER(FontMgr)
+
+    friend class ScreenMgr;
+
 public:
     FontMgr() = default;
     virtual ~FontMgr();
