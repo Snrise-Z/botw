@@ -9,6 +9,7 @@
 namespace ksys::act {
 class Actor;
 class ActorLinkConstDataAccess;
+class BaseProc;
 class BaseProcLink;
 }  // namespace ksys::act
 
@@ -387,6 +388,10 @@ void setCharacterControllerRotationMatrix(sead::Matrix33f* mtx,
 /// @return whether the player is currently free to act.
 /// The body (0x71002d2a80) has not been decompiled yet; only its signature is known.
 bool isPlayerFreeToActMaybe();
+
+/// Acquires @a proc into @a link under the link's spin lock.
+/// The body (0x710070e1f8) has not been decompiled yet; only its signature is known.
+void acquireProcLinkLocked(ksys::act::BaseProcLink* link, ksys::act::BaseProc* proc);
 
 /// Fills @a pos with the rail point nearest to @a actor's placement rail.
 /// @return whether the actor is at or past the end of its rail.
