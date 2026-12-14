@@ -208,6 +208,7 @@ add_library(gsys OBJECT
   src/gsys/gsysResourceEditor.cpp
   src/gsys/gsysShaderHolder.cpp
   src/gsys/gsysSnapshotTexture.cpp
+  src/gsys/gsysSnapshotTextureMgr.cpp
   src/gsys/gsysSpotLight.cpp
   src/gsys/gsysSystemJob.cpp
   src/gsys/gsysSystemTask.cpp
