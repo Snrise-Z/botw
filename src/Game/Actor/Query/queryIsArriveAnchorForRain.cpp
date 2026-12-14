@@ -24,7 +24,7 @@ int IsArriveAnchorForRain::doQuery() {
         action_path = npc->mCurrentActionPath;
     }
 
-    if (!npc->_8b9) {
+    if (!npc->mIsAtRainAnchor) {
         if (action_path.findIndex("雨宿り中") == -1)
             return 0;
     }

@@ -47,12 +47,12 @@ bool E3Mgr::isRidDemo() const {
     return sead::EnvUtil::getRomType() == "RID_Demo";
 }
 
-void E3Mgr::clear28() {
-    _28 = 0;
+void E3Mgr::clearDemoStartSelected() {
+    mIsDemoStartSelected = 0;
 }
 
-void E3Mgr::set28() {
-    _28 = 1;
+void E3Mgr::setDemoStartSelected() {
+    mIsDemoStartSelected = 1;
 }
 
 bool E3Mgr::isDemoMode0AndNotStageSelect() const {
@@ -67,26 +67,26 @@ bool E3Mgr::isDemoMode2AndNotStageSelect() const {
     return E3Mgr::isDemoMode() && mDemoMode == 2 && !isStageSelectState();
 }
 
-bool E3Mgr::is28One() const {
-    return _28 == 1;
+bool E3Mgr::isDemoStartSelected() const {
+    return mIsDemoStartSelected == 1;
 }
 
-bool E3Mgr::isRidDemoAnd28IsOne() const {
-    if (isRidDemo() && is28One()) {
+bool E3Mgr::isRidDemoAndDemoStartSelected() const {
+    if (isRidDemo() && isDemoStartSelected()) {
         return true;
     }
     return false;
 }
 
-bool E3Mgr::isRidDemoAnd28IsOne_() const {
-    if ((isRidDemo() && is28One())) {
+bool E3Mgr::isRidDemoAndDemoStartSelected_() const {
+    if ((isRidDemo() && isDemoStartSelected())) {
         return true;
     }
     return false;
 }
 
-bool E3Mgr::isRidDemoAnd6fIsNonzero() const {
-    return isRidDemo() && _6f != 0;
+bool E3Mgr::isRidDemoAndDemoStarted() const {
+    return isRidDemo() && mIsDemoStarted != 0;
 }
 
 s32 E3Mgr::getDemoStage() const {
@@ -104,12 +104,12 @@ void E3Mgr::setDemoMode(s32 demoMode) {
     mDemoMode = demoMode;
 }
 
-void E3Mgr::setTimerMaybe(s32 a2) {
-    _2C = a2;
+void E3Mgr::setDemoTimeLimit(s32 timeLimit) {
+    mDemoTimeLimit = timeLimit;
 }
 
-s32 E3Mgr::get2C() const {
-    return _2C;
+s32 E3Mgr::getDemoTimeLimit() const {
+    return mDemoTimeLimit;
 }
 
 void E3Mgr::loadBuildTimeStubbed() {
@@ -136,13 +136,13 @@ void E3Mgr::setIsRidDemo(bool a2) {
     }
 }
 
-void E3Mgr::set6C(bool a2) {
-    _6c = a2;
+void E3Mgr::setDemoEndEnabled(bool enabled) {
+    mIsDemoEndEnabled = enabled;
 }
 
 void E3Mgr::_auto2() {
     E3Mgr::_auto3();
-    _6d = 0;
+    mIsDemoActive = 0;
 }
 
 //! TODO : this should be a real struct
@@ -156,21 +156,21 @@ extern Dummy* test;
 void E3Mgr::_auto3() {
     bool isDemo;
 
-    _6a = 0;
-    _68 = 0;
-    _69 = 0;
-    _6e = 0;
-    _6f = 0;
+    mIsDemoTimeExceeded = 0;
+    mIsNonRidDemo = 0;
+    mIsPlayTimeExceeded = 0;
+    mIsDemoTransitionActive = 0;
+    mIsDemoStarted = 0;
     mIsRidDemo = false;
     mIsRidDemo2 = false;
 
-    if (!isRidDemo() || !_6c) {
+    if (!isRidDemo() || !mIsDemoEndEnabled) {
         mTick1.setNow();
     }
     mTick2.setNow();
     mTick3.setNow();
     mTick4.setNow();
-    _30 = -2;
+    mDemoTimeLimitOverride = -2;
     isDemo = E3Mgr::isDemoMode();
     if (isDemo) {
         if (test)

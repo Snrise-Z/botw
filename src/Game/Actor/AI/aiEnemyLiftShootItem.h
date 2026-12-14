@@ -13,8 +13,16 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void calc_() override;
 
 protected:
+    void changeToLiftChild();
+    void selectLiftedItemActionChild();
+
+    /// Returns the current position of the item to lift, or a point in front of the actor if the
+    /// item is not available.
+    sead::Vector3f getShootItemPos() const;
+
     // static_param at offset 0x38
     const float* mShootAngle_s{};
     // static_param at offset 0x40

@@ -214,7 +214,7 @@ void RigidBody::setMotionFlag(MotionFlag flag) {
 
     mMotionFlags.set(flag);
 
-    if (mFlags.isOff(Flag::_20) && mFlags.isOff(Flag::UpdateRequested)) {
+    if (mFlags.isOff(Flag::NoUpdateRequest) && mFlags.isOff(Flag::UpdateRequested)) {
         mFlags.set(Flag::UpdateRequested);
         System::instance()->getRigidBodyRequestMgr()->pushRigidBody(getLayerType(), this);
     }
@@ -259,7 +259,7 @@ bool RigidBody::removeFromWorldAndResetLinks() {
     bool result = true;
 
     if (isAddedToWorld()) {
-        mFlags.reset(Flag::_20);
+        mFlags.reset(Flag::NoUpdateRequest);
 
         if (mMotionFlags.isOn(MotionFlag::BodyAddRequested)) {
             mMotionFlags.reset(MotionFlag::BodyAddRequested);
@@ -276,19 +276,19 @@ bool RigidBody::removeFromWorldAndResetLinks() {
     if (isSensor()) {
         auto* accessor = getSensorMotionAccessor();
         if (accessor && accessor->getLinkedRigidBody() != nullptr) {
-            mFlags.reset(Flag::_20);
+            mFlags.reset(Flag::NoUpdateRequest);
             resetLinkedRigidBody();
             result = false;
         }
     } else if (mMotionAccessor && getEntityMotionAccessor()->hasFlag(
                                       RigidBodyMotionEntity::Flag::RegisteredWithRequestMgr)) {
-        mFlags.reset(Flag::_20);
+        mFlags.reset(Flag::NoUpdateRequest);
         getEntityMotionAccessor()->deregisterAllAccessors();
         result = false;
     }
 
-    mFlags.set(Flag::_20);
-    mFlags.set(Flag::_4);
+    mFlags.set(Flag::NoUpdateRequest);
+    mFlags.set(Flag::LinksReset);
     return result;
 }
 
@@ -326,7 +326,7 @@ bool RigidBody::setLinkedRigidBody(RigidBody* body) {
     if (!isSensor())
         return false;
 
-    if (body != nullptr && hasFlag(Flag::_20))
+    if (body != nullptr && hasFlag(Flag::NoUpdateRequest))
         return false;
 
     if (!mMotionAccessor)
@@ -540,7 +540,7 @@ void RigidBody::removeFromWorldImmediately(void* arg) {
         System::instance()->getRigidBodyRequestMgr()->removeRigidBody(getLayerType(), this);
         mFlags.reset(Flag::IsAddedToWorld);
         mFlags.reset(Flag::UpdateRequested);
-        mFlags.reset(Flag::_400);
+        mFlags.reset(Flag::GravitySuspended);
         mMotionFlags.setDirect(0);
     }
 
@@ -554,19 +554,19 @@ void RigidBody::removeFromWorldImmediatelyAndResetLinks() {
     if (isEntity()) {
         if (mMotionAccessor && getEntityMotionAccessor()->hasFlag(
                                    RigidBodyMotionEntity::Flag::RegisteredWithRequestMgr)) {
-            mFlags.reset(Flag::_20);
+            mFlags.reset(Flag::NoUpdateRequest);
             getEntityMotionAccessor()->deregisterAllAccessors();
         }
     } else {  // isSensor()
         auto* accessor = getSensorMotionAccessor();
         if (accessor && accessor->getLinkedRigidBody() != nullptr) {
-            mFlags.reset(Flag::_20);
+            mFlags.reset(Flag::NoUpdateRequest);
             resetLinkedRigidBody();
         }
     }
 
-    mFlags.set(Flag::_20);
-    mFlags.set(Flag::_4);
+    mFlags.set(Flag::NoUpdateRequest);
+    mFlags.set(Flag::LinksReset);
 
     removeFromWorldImmediately();
 }
@@ -647,7 +647,7 @@ void RigidBody::setFixed(Fixed fixed, PreserveVelocities preserve_velocities) {
         mFlags.change(Flag::Fixed, bool(fixed));
         if (!bool(fixed)) {
             setMotionFlag(MotionFlag::DirtyLinearVelocity);
-            setMotionFlag(MotionFlag::_40000);
+            setMotionFlag(MotionFlag::DirtySweptTransform);
         }
     }
 
@@ -836,7 +836,7 @@ void RigidBody::setCollisionFilterInfo(u32 info) {
             resetCollisionFilterInfoForListShapes(shape);
 
         if (isAddedToWorld())
-            setMotionFlag(MotionFlag::_8000);
+            setMotionFlag(MotionFlag::DirtyCollisionFilter);
     }
 }
 
@@ -1121,45 +1121,46 @@ void RigidBody::changeMotionType(MotionType motion_type) {
 }
 
 void RigidBody::updateMotionTypeRelatedFlags() {
-    if (hasFlag(Flag::_20000000) || hasFlag(Flag::_80000000) || hasFlag(Flag::_40000000))
+    if (hasFlag(Flag::ScheduledKeyframedMotion) || hasFlag(Flag::ScheduledDynamicMotion) ||
+        hasFlag(Flag::ScheduledFixedMotion))
         return;
 
     switch (getMotionType()) {
     case MotionType::Dynamic:
-        mFlags.set(Flag::_80000000);
-        mFlags.reset(Flag::_20000000);
-        mFlags.reset(Flag::_40000000);
+        mFlags.set(Flag::ScheduledDynamicMotion);
+        mFlags.reset(Flag::ScheduledKeyframedMotion);
+        mFlags.reset(Flag::ScheduledFixedMotion);
         return;
     case MotionType::Fixed:
-        mFlags.set(Flag::_40000000);
-        mFlags.reset(Flag::_20000000);
-        mFlags.reset(Flag::_80000000);
+        mFlags.set(Flag::ScheduledFixedMotion);
+        mFlags.reset(Flag::ScheduledKeyframedMotion);
+        mFlags.reset(Flag::ScheduledDynamicMotion);
         return;
     case MotionType::Keyframed:
-        mFlags.set(Flag::_20000000);
-        mFlags.reset(Flag::_40000000);
-        mFlags.reset(Flag::_80000000);
+        mFlags.set(Flag::ScheduledKeyframedMotion);
+        mFlags.reset(Flag::ScheduledFixedMotion);
+        mFlags.reset(Flag::ScheduledDynamicMotion);
         return;
     case MotionType::Unknown:
     case MotionType::Invalid:
         break;
     }
 
-    mFlags.reset(Flag::_20000000);
-    mFlags.reset(Flag::_40000000);
-    mFlags.reset(Flag::_80000000);
+    mFlags.reset(Flag::ScheduledKeyframedMotion);
+    mFlags.reset(Flag::ScheduledFixedMotion);
+    mFlags.reset(Flag::ScheduledDynamicMotion);
 }
 
 void RigidBody::triggerScheduledMotionTypeChange() {
-    if (hasFlag(Flag::_20000000)) {
+    if (hasFlag(Flag::ScheduledKeyframedMotion)) {
         changeMotionType(MotionType::Keyframed);
-        mFlags.reset(Flag::_20000000);
-    } else if (hasFlag(Flag::_40000000)) {
+        mFlags.reset(Flag::ScheduledKeyframedMotion);
+    } else if (hasFlag(Flag::ScheduledFixedMotion)) {
         changeMotionType(MotionType::Fixed);
-        mFlags.reset(Flag::_40000000);
-    } else if (hasFlag(Flag::_80000000)) {
+        mFlags.reset(Flag::ScheduledFixedMotion);
+    } else if (hasFlag(Flag::ScheduledDynamicMotion)) {
         changeMotionType(MotionType::Dynamic);
-        mFlags.reset(Flag::_80000000);
+        mFlags.reset(Flag::ScheduledDynamicMotion);
     }
 }
 
@@ -1203,16 +1204,16 @@ void RigidBody::processUpdateFlags() {
         updated = true;
     }
 
-    if (mMotionFlags.isOn(MotionFlag::_8000)) {
+    if (mMotionFlags.isOn(MotionFlag::DirtyCollisionFilter)) {
         if (auto* world = mHkBody->getWorld()) {
             world->updateCollisionFilterOnEntity(
                 mHkBody, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK,
                 HK_UPDATE_COLLECTION_FILTER_PROCESS_SHAPE_COLLECTIONS);
         }
-        mMotionFlags.reset(MotionFlag::_8000);
+        mMotionFlags.reset(MotionFlag::DirtyCollisionFilter);
     }
 
-    if (mMotionFlags.isOn(MotionFlag::_10000)) {
+    if (mMotionFlags.isOn(MotionFlag::DirtyDeactivation)) {
         if (mFlags.isOff(Flag::DeactivationDisabled) && mFlags.isOff(Flag::HasCollision) &&
             mFlags.isOff(Flag::KeepActive)) {
             if (!mHkBody->isDeactivationEnabled())
@@ -1221,7 +1222,7 @@ void RigidBody::processUpdateFlags() {
             mHkBody->enableDeactivation(false);
             mHkBody->activate();
         }
-        mMotionFlags.reset(MotionFlag::_10000);
+        mMotionFlags.reset(MotionFlag::DirtyDeactivation);
     }
 
     if (updated)
@@ -1601,7 +1602,7 @@ void RigidBody::applyLinearImpulse(const sead::Vector3f& impulse) {
     if (System::instance()->isPaused())
         return;
 
-    if (hasFlag(Flag::_400) || hasFlag(Flag::_40))
+    if (hasFlag(Flag::GravitySuspended) || hasFlag(Flag::ImpulsesDisabled))
         return;
 
     if (util::isVectorInvalid(impulse)) {
@@ -1617,7 +1618,7 @@ void RigidBody::applyAngularImpulse(const sead::Vector3f& impulse) {
     if (System::instance()->isPaused())
         return;
 
-    if (hasFlag(Flag::_400) || hasFlag(Flag::_40))
+    if (hasFlag(Flag::GravitySuspended) || hasFlag(Flag::ImpulsesDisabled))
         return;
 
     if (util::isVectorInvalid(impulse)) {
@@ -1633,7 +1634,7 @@ void RigidBody::applyPointImpulse(const sead::Vector3f& impulse, const sead::Vec
     if (System::instance()->isPaused())
         return;
 
-    if (hasFlag(Flag::_400) || hasFlag(Flag::_40))
+    if (hasFlag(Flag::GravitySuspended) || hasFlag(Flag::ImpulsesDisabled))
         return;
 
     if (util::isVectorInvalid(impulse)) {
@@ -1819,8 +1820,8 @@ float RigidBody::getRestitutionScale() const {
 }
 
 float RigidBody::getEffectiveRestitutionScale() const {
-    if (hasFlag(Flag::_2000) || hasFlag(Flag::_4000) || hasFlag(Flag::_8000) ||
-        hasFlag(Flag::_10000)) {
+    if (hasFlag(Flag::HasWaterTerrainContact) || hasFlag(Flag::HasWaterVolumeContact) ||
+        hasFlag(Flag::HasWaterfallContact) || hasFlag(Flag::HasWaterContact)) {
         return getRestitutionScale() * 0.5f;
     }
 
@@ -1972,9 +1973,9 @@ void RigidBody::computeShapeVolumeMassProperties(float* volume, sead::Vector3f* 
 void RigidBody::processUpdateRequests(void* data, void* data2) {
     auto lock = sead::makeScopedLock(mCS);
 
-    if (mMotionFlags.isOn(MotionFlag::_20000)) {
+    if (mMotionFlags.isOn(MotionFlag::ActivateRequested)) {
         mHkBody->activate();
-        mMotionFlags.reset(MotionFlag::_20000);
+        mMotionFlags.reset(MotionFlag::ActivateRequested);
     }
 
     MotionType requested_type;
@@ -1989,8 +1990,9 @@ void RigidBody::processUpdateRequests(void* data, void* data2) {
 
     const auto current_type = mRigidBodyAccessor.getMotionType();
 
-    if (mMotionFlags.isOn(MotionFlag::DirtyTransform) || mMotionFlags.isOn(MotionFlag::_40000))
-        mMotionFlags.reset(MotionFlag::_40000);
+    if (mMotionFlags.isOn(MotionFlag::DirtyTransform) ||
+        mMotionFlags.isOn(MotionFlag::DirtySweptTransform))
+        mMotionFlags.reset(MotionFlag::DirtySweptTransform);
 
     processUpdateFlags();
 
@@ -2046,7 +2048,7 @@ void RigidBody::clearDeactivationDisabled(bool clear) {
     mFlags.change(Flag::DeactivationDisabled, !clear);
 
     if (isAddedToWorld())
-        setMotionFlag(MotionFlag::_10000);
+        setMotionFlag(MotionFlag::DirtyDeactivation);
     else
         updateDeactivation();
 }
@@ -2058,7 +2060,7 @@ void RigidBody::clearHasCollision(bool clear) {
     mFlags.change(Flag::HasCollision, !clear);
 
     if (isAddedToWorld())
-        setMotionFlag(MotionFlag::_10000);
+        setMotionFlag(MotionFlag::DirtyDeactivation);
     else
         updateDeactivation();
 }
@@ -2070,7 +2072,7 @@ void RigidBody::clearKeepActive(bool clear) {
     mFlags.change(Flag::KeepActive, !clear);
 
     if (isAddedToWorld())
-        setMotionFlag(MotionFlag::_10000);
+        setMotionFlag(MotionFlag::DirtyDeactivation);
     else
         updateDeactivation();
 }

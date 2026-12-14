@@ -115,6 +115,9 @@ void requestEquippedWeaponAction(ksys::act::Actor* actor, s32 weapon_idx,
 /// Returns whether @a actor's equipped weapon in slot @a weapon_idx has an arrow nocked.
 bool isEquippedWeaponArrowNocked(ksys::act::Actor* actor, s32 weapon_idx);
 
+/// Returns whether @a actor's equipped weapon in slot @a weapon_idx is prepared to fire.
+bool isEquippedWeaponPreparedMaybe(ksys::act::Actor* actor, s32 weapon_idx);
+
 /// Returns whether @a actor can perform a backwards swift attack against a target that is within
 /// @a dist and @a angle (in radians) of it.
 bool canBackSwiftAttack(f32 dist, f32 angle, ksys::act::Actor* actor);
