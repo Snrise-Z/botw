@@ -33,6 +33,7 @@ public:
     SoundController();
     virtual ~SoundController();
 
+    static void initPlayer();
     void initialize(sead::Heap* heap);
     void finalize();
     void reset();
@@ -42,6 +43,9 @@ public:
     void calc();
     s32 getPlayingSamplePos() const;
     void setStartSampleOffset(u32 offset);
+    void setChannelPriority(f32 priority);
+    void setPitch(f32 pitch);
+    void setLpf(f32 lpf);
 
     State getState() const { return mState; }
     AssetInfo* getAssetInfo() const { return mAssetInfo; }

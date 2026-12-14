@@ -81,7 +81,7 @@ void LastBossDemoWarpRoot::restoreAfterWarp() {
     if (!enemy)
         return;
 
-    for (auto& entry : enemy->getPartsActorList()) {
+    for (auto& entry : *enemy->getPartsActorList()) {
         auto& link = entry->mLink;
         if (!link.hasProc())
             continue;
