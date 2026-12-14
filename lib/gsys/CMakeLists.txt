@@ -101,6 +101,7 @@ add_library(gsys OBJECT
   include/gsys/gsysViewer.h
   include/gsys/gsysXluZPrePass.h
   include/nn/g3d/AnimFrameCtrl.h
+  include/nn/g3d/AnimObj.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
   include/nn/g3d/ResMaterialData.h
