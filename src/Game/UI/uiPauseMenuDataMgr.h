@@ -440,8 +440,10 @@ private:
     // TODO: rename
     struct GrabbedItemInfo {
         PouchItem* item{};
-        bool _8{};
-        bool _9{};
+        /// Whether the dropped actor for this held item has already been spawned.
+        bool mActorSpawned{};
+        /// Whether another copy of the item was grabbed while it was already being held.
+        bool mIsStacked{};
     };
     KSYS_CHECK_SIZE_NX150(GrabbedItemInfo, 0x10);
 
@@ -565,8 +567,9 @@ private:
     PouchItem* mFocusItem{};
     /// The category of the focused item. The pause menu also uses the value 8 to mean the bow tab.
     PouchCategory mFocusItemCategory = PouchCategory::Invalid;
-    s32 _444fc{};
-    s32 _44500 = -1;
+    /// Tab and slot the pause menu should focus; reset when the inventory is rebuilt.
+    s32 mFocusItemTab{};      // 0x444fc
+    s32 mFocusItemSlot = -1;  // 0x44500
     s32 mNumSmallSwords{};
     s32 mNumLargeSwords{};
     s32 mNumSpears{};

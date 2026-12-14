@@ -68,6 +68,14 @@ void addTgtRigidBodiesToWorld(ksys::act::Actor* actor);
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
+/// @return whether @a actor is currently in contact with a steep surface.
+/// The body (0x71007a4638) has not been decompiled yet; only its signature is known.
+bool hasSteepContact(ksys::act::Actor* actor, bool ignore);
+
+/// @return whether @a actor has the type of the enemy the target of @a link escaped from.
+/// The body (0x7100739930) has not been decompiled yet; only its signature is known.
+bool isInEnemyRaceEscapeAttackedActorType(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
+
 /// @return whether @a actor is in a combat state.
 bool isEnemyInCombatStateMaybe(ksys::act::Actor* actor, bool include_alerted);
 
@@ -287,6 +295,9 @@ bool selectYigaAssassinNameAndWeapon(sead::SafeString* name, sead::SafeString* w
 /// just-avoid for @a actor.
 f32 getWeaponJustAvoidAcceptRange(ksys::act::Actor* actor, s32 weapon_idx);
 
+/// Dampens the two-float state at @a state towards @a target.
+void dampValueTowardsTarget(f32* state, f32 target);
+
 }  // namespace uking::act
 
 namespace ksys::act {
@@ -296,3 +307,11 @@ namespace ksys::act {
 bool getActorPosition(Actor* actor, sead::Vector3f* pos);
 
 }  // namespace ksys::act
+
+namespace uking::action {
+
+/// Writes @a actor's front direction projected onto the gravity plane to @a out.
+/// The body (0x71000891c8) has not been decompiled yet; only its signature is known.
+void getActorFrontOnGravityPlane(sead::Vector3f* out, ksys::act::Actor* actor);
+
+}  // namespace uking::action
