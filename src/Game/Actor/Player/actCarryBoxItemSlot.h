@@ -75,6 +75,13 @@ public:
     bool getActorName(sead::FixedSafeString<64>* out);
 
     bool isFairy() const { return mFlags.isOn(Flag::IsFairy); }
+    bool isTypeInsect() const { return mFlags.isOn(Flag::IsTypeInsect); }
+
+    ksys::phys::RigidBody* getActorBody() const { return mActorBody; }
+    const sead::Matrix34f& getMtx() const { return mMtx; }
+    ksys::phys::ContactPointInfo* getBodyContactPointInfo() const { return mBodyContactPointInfo; }
+
+    void resetLaunchState() { mLaunchState = 0; }
 
     f32 getDemoStartTime() const { return mDemoStartTime; }
     f32 getDemoDuration() const { return mDemoDuration; }
@@ -124,7 +131,8 @@ private:
     /* 0xd8 */ ksys::act::BaseProcLink mLink2;
     /* 0xe8 */ sead::Matrix34f mMtx = sead::Matrix34f::ident;
     /* 0x118 */ CarriedItemSlots* mCarriedItemSlots = nullptr;
-    /* 0x120 */ u32 _120 = 0;
+    /* 0x120 */ u32 mLaunchState = 0;
+    /* 0x124 */ u32 _124 = 0;
 };
 KSYS_CHECK_SIZE_NX150(CarryBoxItemSlot, 0x128);
 

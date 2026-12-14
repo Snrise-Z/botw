@@ -16,6 +16,7 @@ class BaseProc;
 namespace uking {
 
 class CarriedItemSlots;
+class CarryBoxItemSlot;
 
 class PlayerCarryBoxMgr : public ksys::ActorMessageTransceiver::IHandler {
     // Second, not yet identified polymorphic base (an empty interface).
@@ -28,6 +29,7 @@ public:
         IsInactive = 1 << 0,
         IsReturningItems = 1 << 1,
         IsDemoActive = 1 << 2,
+        _80 = 1 << 7,
     };
 
     virtual ~PlayerCarryBoxMgr();
@@ -41,6 +43,9 @@ public:
     sead::Vector3f& getItemPutRotate(s32 index) { return mItemPutRotate[index]; }
     void getItemUiOffset(sead::Vector3f* out, s32 a, s32 b) const;
     bool isDemoActive() const;
+    f32 getRandomItemLaunchHeight(const CarryBoxItemSlot* slot);
+    f32 getRandomItemLaunchGravity(const CarryBoxItemSlot* slot);
+    f32 getItemLaunchHorizontalScale(const CarryBoxItemSlot* slot);
 
     /* 0x038 */ u8 _38[0xd0 - 0x38];
     /* 0x0d0 */ f32 mDemoAngle;

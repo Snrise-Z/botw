@@ -6,7 +6,9 @@
 #include <math/seadQuatCalcCommon.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadScopedLock.h>
+#include <random/seadGlobalRandom.h>
 #include "Game/Actor/Player/actPlayerCarryBoxMgr.h"
+#include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/actActorInstParams.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorCreator.h"
@@ -16,6 +18,8 @@
 #include "KingSystem/Graphics/gfxSystem.h"
 #include "KingSystem/Graphics/gfxUkingModelRenderOptionsMgr.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodySphere.h"
+#include "KingSystem/Physics/System/physContactPointInfo.h"
 #include "KingSystem/Physics/System/physSystem.h"
 
 namespace uking {
@@ -503,6 +507,179 @@ bool CarriedItemSlots::removeItemActor(ksys::act::Actor* actor) {
     }
 
     return false;
+}
+
+// NON_MATCHING: pure codegen difference. The direction vectors' zero vertical component is folded
+// out of the normalisation and a couple of negated products are fused, so the instruction
+// selection, register allocation and stack layout differ slightly; the computations, branches and
+// calls are identical.
+void CarriedItemSlots::launchItemBodiesTowardTarget(ksys::phys::RigidBody* box_body, bool is_menu) {
+    auto* mgr = PlayerCarryBoxMgr::instance();
+    if (!mgr)
+        return;
+
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    box_body->setLinearDamping(0.0f);
+
+    if (is_menu) {
+        sead::Matrix34f box_mtx;
+        box_body->getTransform(&box_mtx);
+
+        ksys::act::ActorLinkConstDataAccess accessor;
+        uking::act::PlayerInfo::getPlayerMaybe(&accessor);
+        const sead::Matrix34f& player_mtx = accessor.getActorMtx();
+
+        sead::Vector3f pos;
+        pos.x = player_mtx.m[0][3];
+        pos.y = box_mtx.m[1][3];
+        pos.z = player_mtx.m[2][3];
+        box_body->setPosition(pos);
+
+        box_body->setLinearVelocity(sead::Vector3f::zero);
+        box_body->setAngularVelocity(sead::Vector3f::zero);
+        box_body->setGravityFactor(0.1f);
+
+        for (s32 i = 0, n = mUsedSlots.size(); i < n; ++i) {
+            auto* item_body = mUsedSlots[i]->getBody();
+            sead::Vector3f item_pos;
+            item_pos.x = player_mtx.m[0][3];
+            item_pos.y = item_body->getPosition().y;
+            item_pos.z = player_mtx.m[2][3];
+            item_body->setPosition(item_pos);
+        }
+    } else {
+        sead::Matrix34f box_mtx;
+        box_body->getTransform(&box_mtx);
+
+        const f32 dx = mLaunchTargetPos.x - box_mtx.m[0][3];
+        const f32 dy = mLaunchTargetPos.y - box_mtx.m[1][3];
+        const f32 dz = mLaunchTargetPos.z - box_mtx.m[2][3];
+        const f32 dy_abs = sead::Mathf::abs(dy);
+
+        sead::Vector3f dir(dx, 0.0f, dz);
+        const f32 horiz = dir.normalize();
+
+        const f32 height = mgr->getRandomItemLaunchHeight(nullptr);
+        const f32 gravity = mgr->getRandomItemLaunchGravity(nullptr);
+        const f32 gravity_factor = gravity * 0.3f;
+
+        f32 t = sead::Mathf::sqrt(sead::Mathf::max(dy_abs + height * 2.0f - 0.05f, 0.0f) /
+                                  gravity_factor);
+        t = sead::Mathf::max(t, 1.0f);
+        const f32 speed = horiz * 4.0f / t;
+
+        sead::Vector3f velocity;
+        velocity.x = dir.x * speed;
+        velocity.y = 0.0f;
+        velocity.z = dir.z * speed;
+        velocity += sead::Vector3f::ey * height * (1.0f / t) * 8.0f;
+
+        box_body->setGravityFactor(gravity_factor);
+        box_body->setLinearVelocity(velocity);
+
+        const s32 num_items = mUsedSlots.size();
+        const f32 angle_step = 2.0f * sead::Mathf::pi() / static_cast<f32>(num_items);
+
+        for (s32 i = 0; i < num_items; ++i) {
+            auto* slot = mUsedSlots[i];
+
+            f32 item_x = dx;
+            f32 item_z = dz;
+            if (num_items != 1) {
+                const f32 angle = (static_cast<f32>(i) + 0.5f) * angle_step;
+                const f32 sin_angle = sead::Mathf::sin(angle);
+                const f32 cos_angle = sead::Mathf::cos(angle);
+                const f32 scale_a = mgr->getItemLaunchHorizontalScale(nullptr);
+                item_x = dx + scale_a * (dir.z * sin_angle - dir.x * cos_angle);
+                const f32 scale_b = mgr->getItemLaunchHorizontalScale(nullptr);
+                item_z = dz + scale_b * (dir.z * cos_angle + dir.x * sin_angle);
+            }
+
+            sead::Vector3f item_dir(item_x, 0.0f, item_z);
+            const f32 item_horiz = item_dir.normalize();
+
+            const f32 item_height = mgr->getRandomItemLaunchHeight(nullptr);
+            const f32 item_gravity = mgr->getRandomItemLaunchGravity(nullptr);
+            f32 t2 = sead::Mathf::sqrt(sead::Mathf::max(dy_abs + item_height * 2.0f - 0.05f, 0.0f) /
+                                       item_gravity);
+            t2 = sead::Mathf::max(t2, 1.0f);
+            const f32 item_speed = item_horiz * 4.0f / t2;
+
+            slot->resetLaunchState();
+
+            auto* item_body = static_cast<ksys::phys::SphereRigidBody*>(slot->getBody());
+            item_body->setRadius(0.3f);
+
+            if (slot->getActorBody()) {
+                slot->getBody()->removeFromWorld();
+                slot->getActorBody()->setTransform(slot->getMtx());
+                slot->getActorBody()->addToWorld();
+                slot->getActorBody()->setContactPointInfo(slot->getBodyContactPointInfo());
+            }
+
+            item_body->disableContactLayer(ksys::phys::ContactLayer::EntityGround);
+            item_body->disableContactLayer(ksys::phys::ContactLayer::EntityGroundRough);
+            item_body->disableContactLayer(ksys::phys::ContactLayer::EntityGroundSmooth);
+            item_body->setGravityFactor(item_gravity);
+            item_body->setContactLayer(mgr->mFlags.isOn(PlayerCarryBoxMgr::Flag::_80) ?
+                                           ksys::phys::ContactLayer::EntitySmallObject :
+                                           ksys::phys::ContactLayer::EntityNoHit);
+            item_body->setSystemGroupHandler(mSystemGroupHandler2);
+            item_body->setContactNone();
+
+            sead::Vector3f item_velocity;
+            item_velocity.x = item_dir.x * item_speed;
+            item_velocity.y = 0.0f;
+            item_velocity.z = item_dir.z * item_speed;
+            item_velocity += sead::Vector3f::ey * item_height * (1.0f / t2) * 8.0f;
+            item_body->setLinearVelocity(item_velocity);
+            item_body->enableGroundCollision(true);
+            item_body->enableWaterCollision(true);
+            item_body->setLinearDamping(0.0f);
+            item_body->setAngularDamping(0.0f);
+            item_body->addToWorld();
+
+            if (slot->isFairy() || slot->isTypeInsect()) {
+                const f32 spin =
+                    sead::GlobalRandom::instance()->getF32() * 2.0f * sead::Mathf::pi();
+
+                sead::Matrix34f spin_mtx;
+                spin_mtx.makeR(sead::Vector3f::ey * spin);
+                sead::Quatf spin_quat;
+                spin_mtx.toQuat(spin_quat);
+
+                sead::Quatf body_quat;
+                item_body->getRotation(&body_quat);
+                body_quat.inverse();
+                body_quat.normalize();
+
+                sead::Quatf delta = spin_quat * body_quat;
+                delta.normalize();
+
+                sead::Vector3f axis;
+                axis.x = delta.x;
+                axis.y = delta.y;
+                axis.z = delta.z;
+                axis.normalize();
+                if (delta.w < 0.0f)
+                    axis = -axis;
+
+                const f32 angle = 2.0f * sead::Mathf::acos(sead::Mathf::abs(delta.w));
+                item_body->setAngularVelocity(axis * (angle * 4.0f / t2));
+            } else {
+                sead::Vector3f angular_velocity;
+                angular_velocity.x = sead::GlobalRandom::instance()->getF32() * 4.0f - 2.0f;
+                angular_velocity.y = sead::GlobalRandom::instance()->getF32() * 4.0f - 2.0f;
+                angular_velocity.z = sead::GlobalRandom::instance()->getF32() * 4.0f - 2.0f;
+                item_body->setAngularVelocity(angular_velocity);
+            }
+
+            slot->getBodyContactPointInfo()->subscribeAllLayers();
+        }
+    }
+
+    mFlags.set(Flag::IsLaunched);
 }
 
 }  // namespace uking
