@@ -36,13 +36,15 @@ void PriestBossCloneCtrl::calc() {
 
     if (mState == 1) {
         s32 sleepCount = 0;
-        for (s32 i = 1; i < 9; ++i) {
+        for (s32 i = 0; i < 8; ++i) {
             ksys::act::ActorLinkConstDataAccess accessor;
-            if (mUnit->acquireEntryActor(i + 2, &accessor) && accessor.isStateSleep()) {
-                if (++sleepCount >= mSleepCount) {
-                    mState = 2;
-                    break;
-                }
+            if (!mUnit->acquireEntryActor(i + 3, &accessor))
+                continue;
+            if (!accessor.isStateSleep())
+                continue;
+            if (++sleepCount >= mSleepCount) {
+                mState = 2;
+                break;
             }
         }
     }
