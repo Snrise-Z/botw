@@ -91,12 +91,12 @@ s32 Group::calcTreeDepth() const {
     return depth;
 }
 
-s32 Group::calcActiveSoundLimit() {
-    return mLimiter->calcActiveSoundLimit();
+void Group::calcActiveSoundLimit() {
+    mLimiter->calcActiveSoundLimit();
 }
 
-s32 Group::calcRequestSoundLimit() {
-    return mLimiter->calcRequestSoundLimit();
+void Group::calcRequestSoundLimit() {
+    mLimiter->calcRequestSoundLimit();
 }
 
 void Group::calcNumSounds() {
