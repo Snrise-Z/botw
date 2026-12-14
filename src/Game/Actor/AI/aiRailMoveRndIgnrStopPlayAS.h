@@ -17,6 +17,9 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void onReachRailPoint() override;
 };
+KSYS_CHECK_SIZE_NX150(RailMoveRndIgnrStopPlayAS, 0xc0);
 
 }  // namespace uking::ai

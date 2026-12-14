@@ -13,6 +13,10 @@ class BaseProc;
 class BaseProcLink;
 }  // namespace ksys::act
 
+namespace ksys::map {
+class Rail;
+}  // namespace ksys::map
+
 namespace uking::ai {
 class MessageSenderPreyDead;
 }  // namespace uking::ai
@@ -393,6 +397,22 @@ void acquireProcLinkLocked(ksys::act::BaseProcLink* link, ksys::act::BaseProc* p
 /// @return whether the actor is at or past the end of its rail.
 /// The body (0x710072c7a0) has not been decompiled yet; only its signature is known.
 bool findNearestRailPointMaybe(sead::Vector3f* pos, ksys::act::Actor* actor);
+
+/// @return which divine beast @a map_name is the remains of.
+/// The body (0x71002ca850) has not been decompiled yet; only its signature is known.
+s32 getMainFieldDungeonType(const sead::SafeString& map_name);
+
+/// @return the BGCamera rail for the divine beast of type @a dungeon_type, or nullptr if no
+/// such rail exists.
+/// The body (0x71002ca808) has not been decompiled yet; only its signature is known.
+ksys::map::Rail* findBGCameraRailForDivineBeast(s32 dungeon_type);
+
+/// Places @a actor at the start of @a rail, the BGCamera rail of the divine beast of type
+/// @a dungeon_type. @a is_allow_rot_axis_x controls whether the actor may rotate around X while
+/// moving on the rail.
+/// The body (0x71002ca954) has not been decompiled yet; only its signature is known.
+void placeActorAtRemainsBGCameraRailStart(ksys::act::Actor* actor, s32 dungeon_type,
+                                          ksys::map::Rail* rail, bool is_allow_rot_axis_x);
 
 }  // namespace uking::act
 
