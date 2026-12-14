@@ -51,9 +51,9 @@ void EffectLightMgr::setLight(s32* pointLightIndex, s32* spotLightIndex,
                 maskedSpotLight->mAngle = data->mAngle;
                 maskedSpotLight->mLength = data->mRadius;
                 maskedSpotLight->mDiffuseColor = data->mDiffuseColor;
-                maskedSpotLight->mIntensity = data->mDamp;
-                maskedSpotLight->mDistDamp = data->mAngleDamp;
-                maskedSpotLight->mEnable = enable;
+                maskedSpotLight->mDistDamp = data->mDamp;
+                maskedSpotLight->mAngleDamp = data->mAngleDamp;
+                maskedSpotLight->mIsEnableSpecular = enable;
                 maskedSpotLight->mSpecularColor = data->mSpecularColor;
             }
         }

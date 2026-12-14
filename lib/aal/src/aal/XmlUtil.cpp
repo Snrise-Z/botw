@@ -9,9 +9,10 @@
 
 namespace aal {
 
-void XmlUtil::addChild(sead::XmlElement* element, const sead::SafeString& name, sead::Heap* heap) {
-    sead::XmlUtil::createBackChildAndSetupElement(element, name, sead::SafeString::cEmptyString,
-                                                  heap);
+sead::XmlElement* XmlUtil::addChild(sead::XmlElement* element, const sead::SafeString& name,
+                                    sead::Heap* heap) {
+    return sead::XmlUtil::createBackChildAndSetupElement(element, name,
+                                                         sead::SafeString::cEmptyString, heap);
 }
 
 void XmlUtil::addString(sead::XmlElement* element, const sead::SafeString& name,

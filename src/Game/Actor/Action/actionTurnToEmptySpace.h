@@ -16,8 +16,14 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    sead::Vector3f* getTurnTargetPos() override;
+
 protected:
     void calc_() override;
+
+    /// Looks for a direction the actor can move in without hitting anything, storing the result in
+    /// mTurnTargetPos.
+    void findEmptyDirection();
 
     // static_param at offset 0x128
     const float* mCheckDistance_s{};
@@ -29,6 +35,10 @@ protected:
     const float* mCastOffset_s{};
     // static_param at offset 0x148
     const float* mCheckAngOffsetX_s{};
+
+    /* 0x150 */ sead::Vector3f mTurnTargetPos;
 };
+
+KSYS_CHECK_SIZE_NX150(TurnToEmptySpace, 0x160);
 
 }  // namespace uking::action

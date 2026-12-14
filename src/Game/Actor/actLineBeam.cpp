@@ -117,11 +117,11 @@ void LineBeam::updateFromSource() {
 // NON_MATCHING: the inlined sead::Mathf::chase and the direction scaling are scheduled differently
 // and use different registers; the computation and the values stored are identical.
 void LineBeam::updateLengthAndRaycast() {
-    f32 length = mBeamLength;
+    f32 length = mTargetLength;
     if (mLengthFrames >= 0) {
         const f32 frames = mLengthFrames == 0 ? 1.0f : static_cast<f32>(mLengthFrames);
-        sead::Mathf::chase(&mLengthCurrent, mBeamLength,
-                           (mBeamLength / frames) * ksys::VFR::instance()->getDeltaFrame());
+        sead::Mathf::chase(&mLengthCurrent, mTargetLength,
+                           (mTargetLength / frames) * ksys::VFR::instance()->getDeltaFrame());
         length = mLengthCurrent;
     }
 
@@ -150,8 +150,9 @@ void LineBeam::updateHitEffect() {
         return;
     }
 
-    auto* tail_event = mTailEffect.getEvent();
-    if (tail_event == nullptr || tail_event->getCreateId() != u32(mTailEffect.getCreateId()) ||
+    auto* tail_event = mTailEffectHandle.getEvent();
+    if (tail_event == nullptr ||
+        tail_event->getCreateId() != u32(mTailEffectHandle.getCreateId()) ||
         tail_event->getBitFlag().isOnBit(4)) {
         changeHitEffect(-1);
         return;
@@ -220,7 +221,7 @@ bool LineBeam::raycastEntityLayersWithHitActor(const sead::Vector3f& start,
     ksys::phys::RayCastBodyQuery query(group_handler, ksys::phys::GroundHit::HitAll);
 
     auto* ignored =
-        getSystemGroupHandlerFromProcLink(&mOwnerActorLink, ksys::phys::ContactLayerType::Entity);
+        getSystemGroupHandlerFromProcLink(&mOwnerLink, ksys::phys::ContactLayerType::Entity);
     if (ignored != nullptr)
         query.addIgnoredGroup(ignored);
 

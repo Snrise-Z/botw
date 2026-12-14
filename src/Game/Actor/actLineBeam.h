@@ -56,7 +56,7 @@ public:
     /* 0xce8 */ xlink2::HandleSLink mHitEffectSLink;
     /* 0xcf8 */ ksys::phys::MaterialMask mHitMaterialMask;
     /* 0xd10 */ f32 mLengthCurrent = 0.0f;
-    /* 0xd14 */ f32 mBeamLength = 50.0f;
+    /* 0xd14 */ f32 mTargetLength = 50.0f;
     /* 0xd18 */ s32 mLengthFrames = -1;
     /* 0xd1c */ sead::Vector3f mStartPos;
     /* 0xd28 */ ksys::phys::CapsuleRigidBody* mBeamBody = nullptr;
