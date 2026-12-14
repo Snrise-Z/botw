@@ -44,6 +44,10 @@ KSYS_CHECK_SIZE_NX150(Effect, 0x20);
 
 }  // namespace eft
 
+/// Emits the effect `name` on `effect` and plays its associated sound.
+/// The body (0x7101241168) has not been decompiled yet; only its signature is known.
+void playEffectMaybe(const char* name, eft::Effect* effect);
+
 namespace ksys::eft {
 
 /// Searches for the ELink asset `asset_key_name` on `actor`'s ELink user instance and emits it.
