@@ -87,8 +87,8 @@ BaseProc* ActorCreator::doCreateProc(BaseProcCreateArg& arg) {
     sead::Vector3f scale;
     if (!arg.mubin_iter) {
         scale.set(info_scale, info_scale, info_scale);
-        phys::StaticCompoundRigidBodyGroup* field_body_group = nullptr;
-        actor->setMtxAndScale(cNoHashId, sead::Matrix34f::ident, scale, field_body_group);
+        phys::StaticCompoundRigidBodyGroup* body_group = nullptr;
+        actor->setMtxAndScale(cNoHashId, sead::Matrix34f::ident, scale, body_group);
     } else {
         sead::Matrix34f mtx;
         if (arg.map_object) {
@@ -101,8 +101,8 @@ BaseProc* ActorCreator::doCreateProc(BaseProcCreateArg& arg) {
             scale = srt.scale;
         }
 
-        phys::StaticCompoundRigidBodyGroup* field_body_group = getFieldBodyGroup(arg.map_object);
-        actor->setMtxAndScale(hash_id, mtx, scale * info_scale, field_body_group);
+        phys::StaticCompoundRigidBodyGroup* body_group = getFieldBodyGroup(arg.map_object);
+        actor->setMtxAndScale(hash_id, mtx, scale * info_scale, body_group);
         actor->mMapObjIter = *arg.mubin_iter;
     }
 
@@ -272,16 +272,16 @@ phys::StaticCompoundRigidBodyGroup* ActorCreator::getFieldBodyGroup(map::Object*
     if (!iter.isValid())
         return nullptr;
 
-    s32 field_body_group_idx = -1;
-    iter.tryGetParamIntByKey(&field_body_group_idx, "FieldBodyGroup");
-    ++field_body_group_idx;
+    s32 body_group_idx = -1;
+    iter.tryGetParamIntByKey(&body_group_idx, "FieldBodyGroup");
+    ++body_group_idx;
 
     const s32 idx = object->getIdx();
     map::PlacementMap& map = map::PlacementMgr::instance()->mPlacementMapMgr->getMap(idx);
-    if (map.mMapKind != 1 && field_body_group_idx < 1)
+    if (map.mMapKind != 1 && body_group_idx < 1)
         return nullptr;
 
-    return map.getFieldBodyGroup(field_body_group_idx);
+    return map.getFieldBodyGroup(body_group_idx);
 }
 
 // NON_MATCHING: OffsetList iteration
