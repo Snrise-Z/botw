@@ -47,6 +47,9 @@ public:
     void setAttackInterval(s32 seconds);
 
 protected:
+    friend void addExplosionInstParams(BreathAttackEnemyBattle* ai,
+                                       uking::act::ActorInstParams* params);
+
     // static_param at offset 0x38
     const int* mEnlargeTime_s{};
     // static_param at offset 0x40

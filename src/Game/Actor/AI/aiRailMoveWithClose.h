@@ -17,6 +17,8 @@ public:
     void loadParams_() override;
 
 protected:
+    f32 calcRailMoveSpeed() override;
+
     // static_param at offset 0xa0
     const float* mOnRailDistance_s{};
     // static_param at offset 0xa8
