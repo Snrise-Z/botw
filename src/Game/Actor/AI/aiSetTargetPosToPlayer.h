@@ -1,6 +1,9 @@
 #pragma once
 
+#include <math/seadVector.h>
+
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -15,7 +18,16 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+
 protected:
+    void calc_() override;
+
+    /// Computes a random position near the player. Returns false once the maximum number of
+    /// updates has been reached.
+    bool calcNextTargetPosNearPlayer(sead::Vector3f* out);
+
     // static_param at offset 0x38
     const int* mUpdateTargetInterval_s{};
     // static_param at offset 0x40
@@ -28,6 +40,12 @@ protected:
     const float* mRandRange_s{};
     // static_param at offset 0x60
     const float* mRandRate_s{};
+
+    // 0x68
+    ksys::Timer mTimer;
+    // 0x74
+    s32 mUpdateCount{};
 };
+KSYS_CHECK_SIZE_NX150(SetTargetPosToPlayer, 0x78);
 
 }  // namespace uking::ai

@@ -7,6 +7,8 @@
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
 #include <math/seadMatrix.h>
+#include <math/seadSphere.h>
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 
@@ -105,6 +107,8 @@ public:
 
     const sead::Matrix34f& getMatrix() const { return mMatrix; }
     const sead::Vector3f& getScale() const { return mScale; }
+
+    bool getBoundSphere(sead::Sphere<sead::Vector3f>* sphere) const;
 
     void setMtx(const sead::Matrix34f& mtx) {
         mFlags |= 1;
