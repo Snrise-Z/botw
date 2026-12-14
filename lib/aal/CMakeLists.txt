@@ -72,6 +72,7 @@ add_library(aal OBJECT
   include/aal/FxReverbI3DL2InitializeArg.h
   include/aal/Group.h
   include/aal/GroupDucker.h
+  include/aal/GroupFolder.h
   include/aal/GroupLimiter.h
   include/aal/GroupMgr.h
   include/aal/Handle.h
@@ -216,6 +217,7 @@ add_library(aal OBJECT
   src/aal/FxBase.cpp
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
+  src/aal/GroupFolder.cpp
   src/aal/GroupLimiter.cpp
   src/aal/LimiterUtil.cpp
   src/aal/ListenerPoser.cpp
