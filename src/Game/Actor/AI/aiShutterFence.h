@@ -16,6 +16,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     sead::SafeString mASKeyName_On_s{};
     // static_param at offset 0x48
