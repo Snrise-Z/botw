@@ -47,6 +47,9 @@ public:
     /// Returns whether any of the awareness sensors is enabled.
     bool hasAnySensorEnabled() const;
 
+    /// Sets the range scale applied to every awareness sensor.
+    void setSensorScale(f32 scale);
+
     // FIXME: name
     struct Bone {
         /* 0x00 */ sead::Matrix34f mMtx = sead::Matrix34f::ident;
