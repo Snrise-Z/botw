@@ -2,6 +2,7 @@
 
 #include <basis/seadNew.h>
 #include <nn/gfx/gfx_ResTexture.h>
+#include <nn/ui2d/ui2d_ResExtUserData.h>
 
 #include "KingSystem/Framework/frmSeadController.h"
 #include "KingSystem/System/UI/ArcResourceMgrEui.h"
