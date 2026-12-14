@@ -89,6 +89,9 @@ public:
     void initialize(sead::Heap* heap);
     void calc(sead::PtrArray<ModelScene>* scenes);
 
+    /// Bit flags describing the analyzer's state; bit 0 is set while it is running.
+    u32 getStatusFlags() const { return mStatusFlags; }
+
 private:
     enum class State {
         Idle = 0,
