@@ -39,8 +39,9 @@ protected:
 
     // 0x38: the contact layers that are reported to actors in the area.
     sead::Buffer<uking::act::ObserverContactLayer> mContactLayers;
-    // 0x48: reset to 0xff by the constructor and preObserve; not read anywhere else yet.
-    u8 _48[0x100];
+    // 0x48: per-slot observation table, reset to 0xff at the start of every observation pass
+    // (constructor and preObserve) before actors are observed. No decompiled function reads it yet.
+    u8 mObservedActorFlags[0x100];
     // 0x148: set while an actor matching the detection conditions is inside the area.
     bool mTargetInArea;
     // 0x149: value of mTargetInArea on the previous frame, for edge detection.

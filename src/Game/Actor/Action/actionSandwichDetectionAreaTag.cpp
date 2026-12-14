@@ -10,7 +10,7 @@
 namespace uking::action {
 
 SandwichDetectionAreaTag::SandwichDetectionAreaTag(const InitArg& arg) : AreaActionBase(arg) {
-    std::memset(_48, 0xff, sizeof(_48));
+    std::memset(mObservedActorFlags, 0xff, sizeof(mObservedActorFlags));
     mTargetInArea = false;
     mTargetInAreaPrev = false;
 }
@@ -54,7 +54,7 @@ bool SandwichDetectionAreaTag::observeActor(ksys::act::ActorLinkConstDataAccess*
 }
 
 void SandwichDetectionAreaTag::preObserve() {
-    std::memset(_48, 0xff, sizeof(_48));
+    std::memset(mObservedActorFlags, 0xff, sizeof(mObservedActorFlags));
     mTargetInArea = false;
 }
 
