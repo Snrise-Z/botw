@@ -34,10 +34,13 @@ public:
     void setIndex(s32 index);
 
     /// The static names used by the stamp button entries.
+    ///
+    /// The leading region is filled by the original constructor with animation defaults (f32
+    /// values and FLT_MAX sentinels); no decompiled code reads it, so it stays an opaque block.
     struct Names {
         u8 _0[0x148];                    // 0x000
         sead::SafeString mAnimName;      // 0x148
-        s32 _158;                        // 0x158
+        s32 mAnimNameCount;              // 0x158
         sead::SafeString* mAnimNamePtr;  // 0x160
     };
 

@@ -61,6 +61,9 @@ public:
     /// Acquires the current event speaker actor into @a accessor.
     void acquireSpeakerActor(ksys::act::ActorLinkConstDataAccess* accessor);
 
+    /// Flags that control how event actors behave while an event is active.
+    u16 getControlFlags() const { return mControlFlags; }
+
     /// Marks whether an event resource is currently loading.
     void setEventResourceLoading(s32 loading);
 
@@ -111,7 +114,7 @@ private:
     u32 _138 = 0;                                                // 0x138
     u32 _13c = 0;                                                // 0x13c
     u32 mEventResourceLoading = 0;                               // 0x140
-    u16 _144 = 0;                                                // 0x144
+    u16 mControlFlags = 0;                                       // 0x144
 };
 KSYS_CHECK_SIZE_NX150(EventMgr, 0x148);
 

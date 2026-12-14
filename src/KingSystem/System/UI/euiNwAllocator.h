@@ -6,7 +6,13 @@ namespace sead {
 class Heap;
 }
 
+namespace nn::ui2d {
+class Pane;
+}
+
 namespace eui {
+/// Returns the heap through which nn::ui2d routes its allocations.
+sead::Heap* GetNwAllocatorHeap();
 
 /// Allocator that the nn::ui2d library routes its allocations through while the UI is being
 /// set up. The allocation hooks are handed to nn::ui2d, which allocates the UI resources
