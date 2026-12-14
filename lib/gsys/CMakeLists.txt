@@ -79,6 +79,7 @@ add_library(gsys OBJECT
   include/gsys/gsysORUtil.h
   include/gsys/gsysParticleConfig.h
   include/gsys/gsysParticleMgr.h
+  include/gsys/gsysParticleScene.h
   include/gsys/gsysPointLight.h
   include/gsys/gsysProcessMeter.h
   include/gsys/gsysRenderBufferContext.h

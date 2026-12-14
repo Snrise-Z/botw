@@ -2,15 +2,14 @@
 
 #include <basis/seadTypes.h>
 
+#include "KingSystem/Graphics/aglRadialBlur.h"
+
 namespace gsys {
 
-/// One radial blur placement. The first 0x74 bytes are copied verbatim into the radial blur
-/// object; mEnabled selects whether the placement is used at all.
+/// One radial blur placement: the blur parameters plus the view visibility mask used to decide
+/// which views the blur is enabled in.
 struct EffectRadialBlurData {
-    /* 0x00 */ u32 mType;
-    /* 0x04 */ u32 mGroup;
-    /* 0x08 */ u32 mPriority;
-    /* 0x0c */ u8 mParams[0x68];
+    /* 0x00 */ agl::fx::RadialBlur::Element mElement;
     /* 0x74 */ u32 mVisibility;
     /* 0x78 */ bool mEnabled;
 };
