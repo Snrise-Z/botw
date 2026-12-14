@@ -100,7 +100,10 @@ target_sources(uking PRIVATE
   gfxUkingModelRenderOptionsMgr.h
   gfxVisitMarkRenderer.cpp
   gfxVisitMarkRenderer.h
+  gsysCopyLayerTexture.cpp
+  gsysCopyLayerTexture.h
   gsysLayer.h
   gsysLayer3D.h
+  gsysLayerTexture.h
   gsysSystemTask.h
 )
