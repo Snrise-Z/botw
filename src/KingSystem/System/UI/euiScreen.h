@@ -60,6 +60,8 @@ public:
     enum Flags : u8 {
         Flag_OwnInitializeHeap = 1 << 0,
         Flag_DeferredUpdate = 1 << 2,
+        /// Set when the screen's layout contains a capture pane.
+        Flag_CaptureEnabled = 1 << 4,
     };
 
     Screen();
@@ -173,6 +175,7 @@ public:
     void setOwnInitializeHeap(bool own);
 
     friend class ScreenMgr;
+    friend class CapturePane;
 
 protected:
     ScreenMgr* mScreenMgr;          // 0x28
