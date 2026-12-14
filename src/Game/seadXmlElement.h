@@ -11,22 +11,28 @@ class Heap;
 ///
 /// The full class is not part of the decompiled sead sources yet; only the parts used by
 /// agl::utl are modelled here.
-class XmlElement {
+class XmlElement : public TreeNode {
 public:
     XmlElement();
     virtual ~XmlElement();
 
     void setName(const SafeString& name) { mName.copy(name); }
 
+    XmlElement* getChild() const { return static_cast<XmlElement*>(mChild); }
+    XmlElement* getNext() const { return static_cast<XmlElement*>(mNext); }
+
     void addAttribute(const SafeString& name, const SafeString& value, Heap* heap);
     void expandAttributeList(s32 count, Heap* heap);
 
     XmlElement* findElementByAbsolutePath_(const SafeString& path) const;
+    SafeString findAttributeValue(const SafeString& name) const;
+
     SafeString getContentString() const;
+    void setContentString(const SafeString& content, Heap* heap);
 
 private:
-    TreeNode mNode;             // 0x8
     FixedSafeString<64> mName;  // 0x28
+    const char* mContent;       // 0x80
 };
 
 }  // namespace sead

@@ -3,7 +3,7 @@
 
 namespace ksys::reaction {
 
-ActorReactions::ActorReactions() : mUnits(), _10(false) {}
+ActorReactions::ActorReactions() : mUnits(), mPreDeleteDone(false) {}
 
 void ActorReactions::calc() {
     for (s32 i = 0; i < mUnits.size(); ++i)

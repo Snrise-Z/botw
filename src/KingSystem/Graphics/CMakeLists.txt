@@ -6,6 +6,7 @@ target_sources(uking PRIVATE
   aglDrawMethod.h
   aglFxOccludedEffectMgr.h
   aglFxOfxBase.h
+  aglFxRadialBlur.h
   aglGPUMemAddrBase.h
   aglIndexStream.h
   aglIndexStreamBlock.h
