@@ -29,7 +29,7 @@ void GameOverPosMgr::setGameOverPosition(sead::Vector3f position) {
     ui::MapAppDataMgr::instance()->recordGameOverPosToHeroPath(position);
 
     if (ksys::PlayReportMgr* mgr = ksys::PlayReportMgr::instance())
-        mgr->setPlayerTrackReporter30();
+        mgr->requestGameOverEnd();
 }
 
 }  // namespace uking

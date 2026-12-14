@@ -21,6 +21,9 @@ public:
     void addAttribute(const SafeString& name, const SafeString& value, Heap* heap);
     void expandAttributeList(s32 count, Heap* heap);
 
+    XmlElement* findElementByAbsolutePath_(const SafeString& path) const;
+    SafeString getContentString() const;
+
 private:
     TreeNode mNode;             // 0x8
     FixedSafeString<64> mName;  // 0x28

@@ -9,6 +9,7 @@ target_sources(uking PRIVATE
   actCarryBoxItemSlot.h
   actPlayerBase.cpp
   actPlayerBase.h
+  actPlayerRagdollPhysics.h
   actIPlayer.h
   actPlayer.h
   actPlayerCarryBoxMgr.cpp
@@ -21,4 +22,5 @@ target_sources(uking PRIVATE
   actPlayerInfoStub.cpp
   actShieldSurfingPhysics.cpp
   actShieldSurfingPhysics.h
+  actWakeBoardPhysics.h
 )
