@@ -28,13 +28,12 @@ public:
     static const void* getGapkgInfoFile(sead::ArchiveRes* res);
     static const void* getGapkgListFile(sead::ArchiveRes* res);
 
-private:
+protected:
     class ShaderFileNameInfo : public agl::utl::IParameterObj {
     public:
         ShaderFileNameInfo();
         ~ShaderFileNameInfo() override;
 
-    private:
         agl::utl::Parameter<sead::FixedSafeString<64>> mShaderBinary;
         agl::utl::Parameter<sead::FixedSafeString<64>> mShaderText;
     };
@@ -44,7 +43,6 @@ private:
         BfresInfo();
         ~BfresInfo() override;
 
-    private:
         agl::utl::Parameter<sead::FixedSafeString<64>> mFile;
     };
 
@@ -53,7 +51,6 @@ private:
         AglShaderInfo();
         ~AglShaderInfo() override;
 
-    private:
         agl::utl::Parameter<sead::FixedSafeString<64>> mSharc;
         agl::utl::Parameter<sead::FixedSafeString<64>> mSharcb;
     };
