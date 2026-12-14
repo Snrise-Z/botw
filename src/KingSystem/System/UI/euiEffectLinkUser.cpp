@@ -13,6 +13,21 @@
 
 namespace eui {
 
+namespace {
+
+// Fixed-length name comparison used to locate a bone by its pane name.
+bool isBoneNameMatch(const char* name_a, const char* name_b) {
+    for (s32 i = 0; i < 128; ++i) {
+        if (name_a[i] != name_b[i])
+            return false;
+        if (name_a[i] == '\0')
+            return true;
+    }
+    return true;
+}
+
+}  // namespace
+
 // NON_MATCHING: only the register allocation and the assignment of the local collector to stack
 // slots differ; the function size is almost identical.
 void EffectLinkUser::initialize(sead::Heap* heap, s32 count, LayoutEx* layout, const char* name) {
@@ -56,13 +71,13 @@ void EffectLinkUser::initialize(sead::Heap* heap, s32 count, LayoutEx* layout, c
     mUserInstance->setIsActive(false);
 }
 
-// NON_MATCHING: the inlined string comparison is emitted with the terminator checks in a
-// different order and with different register allocation.
+// NON_MATCHING: only the register allocation and the width of the loop-index comparison differ; the
+// instruction sequence and size are otherwise identical.
 sead::Matrix34f* EffectLinkUser::getBoneWorldMtxPtr(const char* bone_name) const {
-    const s32 count = mBones.mCount;
+    const u32 count = mBones.mCount;
     Bone* bones = mBones.mData;
-    for (s32 i = 0; i < count; ++i) {
-        if (sead::SafeStringBase<char>(bones[i].mName).comparen(bone_name, 128) == 0)
+    for (u32 i = 0; i != count; ++i) {
+        if (isBoneNameMatch(bone_name, bones[i].mName))
             return reinterpret_cast<sead::Matrix34f*>(&bones[i].mWorldMtx);
     }
     return nullptr;
