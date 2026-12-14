@@ -40,6 +40,8 @@ public:
     void removeListenerPoser(ListenerPoser* poser);
 
 private:
+    friend class SpeakerBalanceUnifier;
+
     /// Intrusive list of listeners. The list node is embedded in Listener, so
     /// nodes and objects are converted using a fixed offset.
     class ListenerList : public sead::ListImpl {

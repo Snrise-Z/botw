@@ -70,11 +70,18 @@ target_sources(uking PRIVATE
     UI/euiMessageSet.h
     UI/euiMessageString.cpp
     UI/euiMessageString.h
+    UI/euiMultiArcResourceAccessor.cpp
     UI/euiMultiArcResourceAccessor.h
     UI/euiMultiFilterMaterial.h
+    UI/euiMultiFilterPictureEx.cpp
+    UI/euiMultiFilterPictureEx.h
     UI/euiMultiFilterTexMatrix.h
     UI/euiMultiFilterTexPattern.h
+    UI/euiMultiFilterWindowEx.cpp
+    UI/euiMultiFilterWindowEx.h
+    UI/euiNormalButton.cpp
     UI/euiNormalButton.h
+    UI/euiNwAllocator.cpp
     UI/euiNwAllocator.h
     UI/euiPartsEx.h
     UI/euiPictureEx.h
@@ -105,8 +112,10 @@ target_sources(uking PRIVATE
     UI/seadMaskControllerWrapper.h
     UI/seadSharcArchiveResAccessor.h
     UI/ui2dAnimTransform.h
+    UI/ui2dBuildArgSet.h
     UI/ui2dDynamicCastMaybe.cpp
     UI/ui2dDynamicCastMaybe.h
+    UI/ui2dResourceTextureInfo.h
     UI/uiControl.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
