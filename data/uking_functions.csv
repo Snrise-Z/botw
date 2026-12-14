@@ -73388,7 +73388,7 @@ Address,Quality,Size,Name
 0x0000007100d11e54,U,000188,
 0x0000007100d11f10,U,000160,
 0x0000007100d11fb0,U,000180,
-0x0000007100d12064,U,000156,act::actor::getField418
+0x0000007100d12064,U,000156,uking::act::getActorScale
 0x0000007100d12100,U,000148,ksys::act::ActorLinkConstDataAccess::getScaleX
 0x0000007100d12194,O,000172,_ZN4ksys3act24ActorLinkConstDataAccess20setThisActorAsParentEPNS0_8BaseProcEb
 0x0000007100d12240,O,000172,_ZN4ksys3act24ActorLinkConstDataAccess19setThisActorAsChildEPNS0_8BaseProcEb
