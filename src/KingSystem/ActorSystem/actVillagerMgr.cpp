@@ -87,7 +87,7 @@ void VillagerMgr::init(sead::Heap* heap) {
     }
 
     mFlags = 0;
-    if (GameConfig::getInstance()->_3dc)
+    if (GameConfig::getInstance()->mDisableVillagers)
         mFlags.setBit(5);
 
     mLayerMaskBuilder.addLayer(phys::ContactLayer::EntityAirWall);
