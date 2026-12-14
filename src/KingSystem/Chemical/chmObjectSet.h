@@ -9,6 +9,8 @@
 
 namespace ksys::chm {
 
+class IRoot;
+
 /// A set of chemical bodies belonging to one object.
 class ObjectSet : public sead::hostio::Node {
 public:
@@ -20,12 +22,13 @@ public:
 
 private:
     sead::CriticalSection mCriticalSection;  // 0x08
-    bool _48 = false;                        // 0x48
-    void* _50 = nullptr;                     // 0x50
+    u8 mFlags = 0;                           // 0x48
+    IRoot* mRoot = nullptr;                  // 0x50
     sead::Buffer<Body> mBodies;              // 0x58
-    void* _68 = nullptr;                     // 0x68
+    u32 mElementType = 0;                    // 0x68
+    u32 mDefaultElementType = 0;             // 0x6c
     sead::Buffer<Body> mBodies2;             // 0x70
-    u32 _80 = 0;                             // 0x80
+    s32 mNumBodies2 = 0;                     // 0x80
 };
 KSYS_CHECK_SIZE_NX150(ObjectSet, 0x88);
 

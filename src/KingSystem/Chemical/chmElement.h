@@ -69,8 +69,6 @@ private:
     u16 _1a;                  // 0x1a
     void* _20;                // 0x20
     ElementUserTag mUserTag;  // 0x28
-    u32 _40;                  // 0x40
-    f32 _44;                  // 0x44
 };
 KSYS_CHECK_SIZE_NX150(Element, 0x48);
 

@@ -41,7 +41,7 @@ void RemainsWaterNormal::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void RemainsWaterNormal::calc_() {
-    if (mIsFar || mActor->getUnk1a0())
+    if (mIsFar || mActor->getAiInhibitor())
         return;
 
     if (mActor->getMapObject() &&

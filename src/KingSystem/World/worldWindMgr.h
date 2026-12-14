@@ -25,19 +25,19 @@ public:
 private:
     Wind* mWind;                              // 0x20
     u8 mFlags;                                // 0x28
-    f32 _2c;                                  // 0x2c
-    f32 _30;                                  // 0x30
-    sead::Vector3f _34;                       // 0x34
-    sead::Vector3f _40;                       // 0x40
-    f32 _4c;                                  // 0x4c
-    f32 _50;                                  // 0x50
-    f32 _54;                                  // 0x54
-    f32 _58;                                  // 0x58
-    f32 _5c;                                  // 0x5c
-    f32 _60;                                  // 0x60
-    s32 _64;                                  // 0x64
-    f32 _68;                                  // 0x68
-    f32 _6c;                                  // 0x6c
+    f32 mWindSpeed;                           // 0x2c
+    f32 mWindTime;                            // 0x30
+    sead::Vector3f mWindDirection;            // 0x34
+    sead::Vector3f mManualWindDirection;      // 0x40
+    f32 mManualWindSpeed;                     // 0x4c
+    f32 mWindDirX;                            // 0x50
+    f32 mWindDirZ;                            // 0x54
+    f32 mPrevWindDirX;                        // 0x58
+    f32 mPrevWindDirZ;                        // 0x5c
+    f32 mGustStrength;                        // 0x60
+    f32 mGustTimer;                           // 0x64
+    f32 mSmoothedGust;                        // 0x68
+    f32 mGustAccumulated;                     // 0x6c
     WindState mWindState;                     // 0x70
     nn::gfx::ResTextureData mDefaultTexture;  // 0x98
 };
