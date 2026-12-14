@@ -17,6 +17,8 @@ public:
     void loadParams_() override;
 
 protected:
+    f32 calcRailMoveSpeed() override;
+
     // map_unit_param at offset 0xa0
     const float* mRailMoveSpeed_m{};
     // map_unit_param at offset 0xa8

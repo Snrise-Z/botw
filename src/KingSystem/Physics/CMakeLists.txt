@@ -66,6 +66,7 @@ target_sources(uking PRIVATE
     Rig/physBoneAccessor.cpp
     Rig/physBoneAccessor.h
     Rig/physFootIk.h
+    Rig/physIkController.h
     Rig/physModelBoneAccessor.cpp
     Rig/physModelBoneAccessor.h
     Rig/physSkeletonMapper.cpp
