@@ -78,8 +78,6 @@ public:
     void kill();
     void stop(f32 fade_out_time, f32 rate);
     void stopForce();
-    bool virtualize(VirtualizedBy by, DebuggerResult result);
-    void unvirtualize(VirtualizedBy by);
     void execOnDestroyWaveAsset(u64 assetId, u64 waveId, bool unknown1, bool unknown2);
     void detachSoundGroup();
     void execOnFinalizeEmitter();
