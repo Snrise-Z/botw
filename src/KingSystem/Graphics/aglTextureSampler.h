@@ -16,6 +16,7 @@ class TextureData;
 class TextureSampler {
 public:
     TextureSampler();
+    TextureSampler(const TextureData& texture_data);
     ~TextureSampler() = default;
 
     void applyTextureData(const TextureData& texture_data);
