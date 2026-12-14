@@ -9,7 +9,7 @@ class MoveBase : public ActionEx {
     SEAD_RTTI_OVERRIDE(MoveBase, ActionEx)
 public:
     explicit MoveBase(const InitArg& arg);
-    ~MoveBase() override;
+    ~MoveBase() override = default;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
@@ -17,6 +17,9 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Returns the distance at which the actor starts checking for obstacles.
+    virtual f32 getObstacleCheckDist();
 
     // static_param at offset 0x20
     const int* mWeaponIdx_s{};
@@ -48,6 +51,9 @@ protected:
     const bool* mIgnoreMoveDirCoHit_s{};
     // dynamic_param at offset 0x90
     sead::Vector3f* mTargetPos_d{};
+
+    // 0x98: movement state that has not been decompiled yet
+    u8 _98[0x48];
 };
 
 }  // namespace uking::action

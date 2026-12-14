@@ -18,13 +18,13 @@ static_assert(timeToFloat(12, 0) == 180);
 static_assert(timeToFloat(24, 0) == 360);
 
 TimeMgr::TimeMgr() {
-    _20 = true;
-    _21 = true;
-    _22 = 0;
-    _24 = false;
+    mIsTimeFlowEnabled = true;
+    mIsTimeUpdateEnabled = true;
+    mTimeFlags = 0;
+    mIsTimePaused = false;
     mBloodMoonForceMode = {};
-    _14b = false;
-    _cc = {};
+    mIsBloodMoon = false;
+    mBloodMoonForceProgress = {};
     mMoonType = MoonType::Auto;
 }
 
@@ -42,12 +42,12 @@ void TimeMgr::resetForStageUnload() {
     mNeedToHandleNewDay = false;
     mWasBloodyDay = false;
 
-    for (auto& entry : _30) {
-        entry._0 = {};
-        entry._4 = -1;
+    for (auto& entry : mTimeDivisionCaches) {
+        entry.mFlags = {};
+        entry.mDivision = -1;
     }
-    _30[9] = {};
-    _30[9]._4 = -1;
+    mTimeDivisionCaches[9] = {};
+    mTimeDivisionCaches[9].mDivision = -1;
 
     gdt::Manager::instance()->setBool(false, mAnimalMasterCtrl.appearance_flag);
     mAnimalMasterCtrl.resetState();
@@ -57,8 +57,8 @@ void TimeMgr::reset() {
     mTimeStep = DefaultTimeStep;
     mTimeUpdateMode = TimeUpdateMode::Normal;
     mBloodMoonForceMode = {};
-    _14b = false;
-    _cc = 0.0;
+    mIsBloodMoon = false;
+    mBloodMoonForceProgress = 0.0;
     mMoonType = MoonType::Auto;
 
     loadFlags();
@@ -296,13 +296,13 @@ void TimeMgr::calc_() {
     case BloodMoonForceMode::Immediate:
         mTimeUpdateMode = TimeUpdateMode::Forced;
         mTime = 0.0;
-        _cc = 1.0;
+        mBloodMoonForceProgress = 1.0;
         gdm->setBool(true, mBloodyDayFlag);
         mWasBloodyDay = true;
         if (!evt::Manager::instance()->hasActiveEvent()) {
             mBloodMoonForceMode = {};
             mTimeUpdateMode = TimeUpdateMode::Normal;
-            _cc = 0.0;
+            mBloodMoonForceProgress = 0.0;
         }
         break;
     }
