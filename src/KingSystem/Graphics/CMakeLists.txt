@@ -69,9 +69,20 @@ target_sources(uking PRIVATE
   gfxPointLocationalLight.h
   gfxPrePassLightMgr.cpp
   gfxPrePassLightMgr.h
+  gfxRingLocationalLight.cpp
+  gfxRingLocationalLight.h
+  gfxSearchLocationalLight.cpp
+  gfxSearchLocationalLight.h
+  gfxShadowCascadeCtrl.cpp
   gfxShadowCascadeCtrl.h
+  gfxSkyOcclusion.cpp
+  gfxSkyOcclusion.h
+  gfxStar.cpp
+  gfxStar.h
   gfxSystem.cpp
   gfxSystem.h
+  gfxUIModelSceneDrawCb.cpp
+  gfxUIModelSceneDrawCb.h
   gfxUkingModelRenderOptionsMgr.cpp
   gfxUkingModelRenderOptionsMgr.h
   gfxVisitMarkRenderer.cpp
