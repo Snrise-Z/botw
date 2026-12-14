@@ -47,7 +47,7 @@ public:
         SpawnDisabled = 0x2000,
         DynamicGroupActor = 0x4000,
         _8000 = 0x8000,
-        _10000 = 0x10000,
+        GenGroupSpawnInProgress = 0x10000,
         /// Set on objects that PlacementMgr has registered for removal.
         IsRegistered = 0x20000,
         _40000 = 0x40000,

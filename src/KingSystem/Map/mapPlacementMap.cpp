@@ -361,7 +361,8 @@ bool PlacementMap::x_6() {
             flags.isOn(Object::Flag0::ActorSpawnRequested)) {
             ret &= flags.isOn(Object::Flag0::ActorSpawned);
         }
-        if (flags.isOn(Object::Flag0::_10000) || flags.isOn(Object::Flag0::ActorSpawnPending)) {
+        if (flags.isOn(Object::Flag0::GenGroupSpawnInProgress) ||
+            flags.isOn(Object::Flag0::ActorSpawnPending)) {
             ret = false;
         }
     }

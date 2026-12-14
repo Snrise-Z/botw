@@ -1286,11 +1286,11 @@ bool PlacementActors::doSpawn(Object* obj, bool x, bool y) {
 
 bool PlacementActors::spawnGenGroupActor(Object* obj, Object* group_obj) {
     const bool unset_flag = group_obj != obj;
-    if (unset_flag && !obj->getFlags0().set(Object::Flag0::_10000))
+    if (unset_flag && !obj->getFlags0().set(Object::Flag0::GenGroupSpawnInProgress))
         return false;
 
     // The original emits a discarded read of the flag word right after setting it; keep it.
-    static_cast<void>(obj->getFlags0().isOn(Object::Flag0::_10000));
+    static_cast<void>(obj->getFlags0().isOn(Object::Flag0::GenGroupSpawnInProgress));
 
     bool result = false;
     if (obj->shouldSpawn()) {
@@ -1309,7 +1309,7 @@ bool PlacementActors::spawnGenGroupActor(Object* obj, Object* group_obj) {
     }
 
     if (unset_flag)
-        obj->getFlags0().reset(Object::Flag0::_10000);
+        obj->getFlags0().reset(Object::Flag0::GenGroupSpawnInProgress);
 
     return result;
 }
@@ -1324,7 +1324,7 @@ void PlacementActors::threadSpawnGenGroupActors(const sead::Vector3f& pos,
             return;
 
         Object* obj = (*objects)[i];
-        if (!obj->getFlags0().set(Object::Flag0::_10000))
+        if (!obj->getFlags0().set(Object::Flag0::GenGroupSpawnInProgress))
             continue;
 
         if (obj->shouldSpawn()) {
@@ -1342,7 +1342,7 @@ void PlacementActors::threadSpawnGenGroupActors(const sead::Vector3f& pos,
                 obj->spawnGenGroupActorsIfNeeded(obj);
         }
 
-        obj->getFlags0().reset(Object::Flag0::_10000);
+        obj->getFlags0().reset(Object::Flag0::GenGroupSpawnInProgress);
     }
 }
 
