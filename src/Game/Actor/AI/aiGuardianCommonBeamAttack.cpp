@@ -18,6 +18,8 @@ void GuardianCommonBeamAttack::leave_() {
     ksys::act::ai::Ai::leave_();
 }
 
+void GuardianCommonBeamAttack::calc_() {}
+
 void GuardianCommonBeamAttack::loadParams_() {}
 
 }  // namespace uking::ai
