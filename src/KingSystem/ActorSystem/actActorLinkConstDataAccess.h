@@ -134,6 +134,9 @@ public:
     /// 0x7100d10e6c: returns whether bit `bit` is set in the accessed actor's flags2.
     bool checkFlag2(u32 bit) const;
 
+    /// 0x7100d10f0c: returns whether the accessed actor is registered with the map.
+    bool isRegistered() const;
+
     const sead::Vector3f& getPreviousPos() const;
 
     void setThisActorAsParent(BaseProc* child, bool delete_parent_on_delete);
