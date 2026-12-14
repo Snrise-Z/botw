@@ -3,6 +3,7 @@ project(aal CXX ASM)
 add_library(aal OBJECT
   include/aal/Arbiter.h
   include/aal/AssetInfo.h
+  include/aal/AttenuationXml.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h
   include/aal/AudioMetaEntry.h
@@ -21,6 +22,8 @@ add_library(aal OBJECT
   include/aal/BusType.h
   include/aal/Cone.h
   include/aal/ConeFactory.h
+  include/aal/Curve.h
+  include/aal/DebugFileIOMgr.h
   include/aal/DeviceType.h
   include/aal/DevAssetManager.h
   include/aal/Emitter.h
@@ -81,7 +84,13 @@ add_library(aal OBJECT
   include/aal/System.h
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
+  include/aal/UnitDistanceCurve.h
+  include/aal/UnitDistanceCurveXmlReader.h
+  include/aal/UnitDistanceCurveXmlWriter.h
   include/aal/VirtualizeMode.h
+  include/aal/WorkerTask.h
+  include/aal/WorkerThread.h
+  include/aal/XmlUtil.h
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/SoundThread.h
@@ -105,6 +114,11 @@ add_library(aal OBJECT
   src/aal/AuxBusDataCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
   src/aal/NamedObj.cpp
+  src/aal/UnitDistanceCurveXmlReader.cpp
+  src/aal/UnitDistanceCurveXmlReaderLoad.cpp
+  src/aal/UnitDistanceCurveXmlWriter.cpp
+  src/aal/WorkerThread.cpp
+  src/aal/XmlUtil.cpp
   src/dummy.cpp
 )
 
