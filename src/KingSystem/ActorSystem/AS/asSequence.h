@@ -6,9 +6,14 @@ namespace ksys::as {
 
 // One entry in AnimSequence's sequence pool.
 class Sequence {
+    friend class ASList;
+
 public:
     Sequence();
     ~Sequence();
+
+    /// Whether the animation on this sequence is currently being played.
+    bool isPlaying() const;
 
 private:
     void* mSkeletalAnm = nullptr;  // 0x00

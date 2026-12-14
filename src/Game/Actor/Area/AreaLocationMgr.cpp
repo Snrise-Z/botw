@@ -188,7 +188,7 @@ bool AreaLocationMgr::removeDeadAreas() {
 
         entry->mType = -1;
         entry->mLink.reset();
-        mFreeAreas.pushBack(mActiveAreas[i]);
+        mFreeAreas.pushBack(entry);
         mActiveAreas.erase(i, 1);
         removed = true;
         --i;
@@ -238,6 +238,117 @@ void AreaLocationMgr::updateCurrentLocationName() {
     mLocationTypeFlags = flags;
     mIsInMaronSpring = is_maron_spring;
     mLocationsChanged = false;
+}
+
+// NON_MATCHING: the destination and source addresses for the current location link are computed
+// in the opposite order; the logic is identical.
+void AreaLocationMgr::addLocation(const AreaLocationInfo& info) {
+    if (info.mName.isEmpty())
+        return;
+
+    const s32 count = mActiveLocations.size();
+    for (s32 i = 0; i < count; ++i) {
+        if (mActiveLocations[i]->mLink == info.mLink)
+            return;
+    }
+
+    AreaLocationInfo* entry = mFreeLocations.popBack();
+    if (!entry)
+        return;
+
+    entry->mName.copy(info.mName);
+    entry->mPriority = info.mPriority;
+    entry->mType = info.mType;
+    entry->mLink = info.mLink;
+    // Divine Beast interiors are reported as dungeons.
+    if (entry->mType == 43)
+        entry->mType = 17;
+    mActiveLocations.pushBack(entry);
+    mLocationsChanged = true;
+}
+
+void AreaLocationMgr::removeLocation(const AreaLocationInfo& info) {
+    const s32 count = mActiveLocations.size();
+    for (s32 i = 0; i < count; ++i) {
+        if (mActiveLocations[i]->mLink != info.mLink)
+            continue;
+
+        AreaLocationInfo* entry = mActiveLocations[i];
+        entry->mName.clear();
+        entry->mPriority = -1;
+        entry->mType = -1;
+        entry->mLink.reset();
+        mFreeLocations.pushBack(mActiveLocations[i]);
+        mActiveLocations.erase(i, 1);
+        mLocationsChanged = true;
+        break;
+    }
+}
+
+// NON_MATCHING: the bounds check of the active area lookup is repeated after the link comparison
+// instead of being reused, and the surrounding stores are scheduled slightly differently; the
+// logic is identical.
+void AreaLocationMgr::removeArea(const action::MessageSenderPlayerAreaInOut::MessageData& data) {
+    const s32 count = mActiveAreas.size();
+    for (s32 i = 0; i < count; ++i) {
+        if (mActiveAreas[i]->mType != data.messageSet)
+            continue;
+        if (mActiveAreas[i]->mLink != data.link)
+            continue;
+
+        mActiveAreas[i]->mType = -1;
+        mActiveAreas[i]->mLink.reset();
+        mFreeAreas.pushBack(mActiveAreas[i]);
+        mActiveAreas.erase(i, 1);
+        mAreasChanged = true;
+        break;
+    }
+}
+
+bool AreaLocationMgr::isInField() const {
+    return mLocationTypeFlags & 1;
+}
+
+bool AreaLocationMgr::isInDungeon() const {
+    return mLocationTypeFlags & ((1 << 2) | (1 << 17));
+}
+
+bool AreaLocationMgr::isInBattleArea() const {
+    return mAreaTypeFlags & 1;
+}
+
+bool AreaLocationMgr::isInClimbableArea() const {
+    return mAreaTypeFlags & (1 << 1);
+}
+
+bool AreaLocationMgr::isInLimitedSpeedArea() const {
+    return mAreaTypeFlags & (1 << 2);
+}
+
+bool AreaLocationMgr::isInWaterArea() const {
+    return mAreaTypeFlags & (1 << 3);
+}
+
+bool AreaLocationMgr::isInCookPotArea() const {
+    return mAreaTypeFlags & (1 << 4);
+}
+
+bool AreaLocationMgr::isInParagliderArea() const {
+    return mAreaTypeFlags & (1 << 5);
+}
+
+bool AreaLocationMgr::isInASKeyOverrideArea() const {
+    return mAreaTypeFlags & (1 << 6);
+}
+
+bool AreaLocationMgr::isAmiiboProhibited() const {
+    if (mAreaTypeFlags & (1 << 7))
+        return true;
+    return mLocationTypeFlags & 1;
+}
+
+bool AreaLocationMgr::isInItemCommandArea() const {
+    return mAreaTypeFlags & (1 << 8);
 }
 
 }  // namespace uking
