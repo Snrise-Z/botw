@@ -137,7 +137,7 @@ void ScreenMessageTipsRunTime::updatePendingTip() {
     } else {
         showTipAndMarkGuideSeen(mCurrentTip);
 
-        if (mState == 1 || mState == 2)
+        if (mOpenState == 1 || mOpenState == 2)
             open(static_cast<eui::Screen::OpenOption>(2));
         else
             open(static_cast<eui::Screen::OpenOption>(1));
