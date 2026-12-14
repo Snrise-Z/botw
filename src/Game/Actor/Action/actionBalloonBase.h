@@ -1,8 +1,10 @@
 #pragma once
 
 #include <math/seadVector.h>
+#include "Game/Actor/actActorTimer.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace ksys {
 namespace act {
@@ -82,16 +84,11 @@ protected:
     u16 mFlags{};
     // 0xb8: the actor this balloon is hanging from
     ksys::act::BaseProcLink mHungActorLink;
-    // 0xc8
-    ksys::act::Actor* _c8;
-    // 0xd0
-    sead::Vector2f _d0{0.0f, 0.0f};
-    // 0xd8
-    f32 _d8{-1.0f};
-    // 0xdc
-    f32 _dc;
+    // 0xc8: counts down to when the balloon should break.
+    ActorTimer mBreakTimer;
     // 0xe0
     sead::Vector3f _e0 = sead::Vector3f::zero;
 };
+KSYS_CHECK_SIZE_NX150(BalloonBase, 0xf0);
 
 }  // namespace uking::action

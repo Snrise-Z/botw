@@ -225,7 +225,7 @@ void UMii::doLoad(const u32& load_req_c) {
 
         if (mActorParam) {
             res::UMii* umii = nullptr;
-            if (!mActorParam->isA()) {
+            if (!mActorParam->isDummy()) {
                 umii = act::ActorParam::sDummyResources.mUMii;
                 if (!umii)
                     umii = mActorParam->getRes().mUMii;

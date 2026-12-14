@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "Game/Actor/System/actMessageReceiverLink.h"
 #include "Game/Actor/System/actSpinLock.h"
 #include "KingSystem/Utils/Types.h"
@@ -13,22 +14,21 @@ public:
 
 private:
     struct Payload {
-        /* 0x00 */ u32 _0;
-        /* 0x04 */ u32 _4;
-        /* 0x08 */ u32 _8;
-        /* 0x0c */ u32 _c;
+        /* 0x00 */ u32 command;
+        /* 0x04 */ sead::Vector3f pos;
         /* 0x10 */ SpinLock lock;
-        /* 0x14 */ u32 _14;
+        // The iron ball's "wait thunder" time, copied from the sender's IronBallWaitThunderTime
+        // param.
+        /* 0x14 */ s32 waitThunderTime;
         /* 0x18 */ ksys::act::BaseProcLink link;
     };
 
+    // Unused by decompiled code; preserved so that the fields below keep their offsets.
     /* 0x34 */ u32 _34;
-    /* 0x38 */ u32 _38;
-    /* 0x3c */ u32 _3c;
-    /* 0x40 */ u32 _40;
-    /* 0x44 */ u32 _44;
+    /* 0x38 */ u32 mCommand;
+    /* 0x3c */ sead::Vector3f mPos;
     /* 0x48 */ SpinLock mLock;
-    /* 0x4c */ u32 _4c;
+    /* 0x4c */ s32 mWaitThunderTime;
     /* 0x50 */ ksys::act::BaseProcLink mTargetLink;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverPriestBossIronBallCtrl, 0x60);

@@ -19,7 +19,7 @@ namespace ksys::evt {
 // registers differently; the logic is identical.
 Context::Context(sead::Heap* heap, const BaseProcLinkForEvent& base) : mHeap(heap) {
     mBaseProcLinkForEvent.assign(base);
-    _1d8 = 0;
+    mState = 0;
 
     const s32 flags = base.getMetadata().getFlags().getDirect();
     if (flags <= 0x1f3) {
@@ -42,8 +42,8 @@ Context::Context(sead::Heap* heap, const BaseProcLinkForEvent& base) : mHeap(hea
     Event::InitArg arg;
     arg.mHeap = heap;
     arg.mContext = this;
-    arg._10 = base.getMetadata().getEventName().cstr();
-    arg._18 = base.getMetadata().getEntryPointName().cstr();
+    arg.mEventName = base.getMetadata().getEventName().cstr();
+    arg.mEntryPointName = base.getMetadata().getEntryPointName().cstr();
     arg.mMode = 0;
     arg.mModeOverride = flags != 0x1f4 ? 4 : 3;
 
@@ -92,14 +92,14 @@ Context::Context(sead::Heap* heap, const BaseProcLinkForEvent& base) : mHeap(hea
     mEventIndices[0] = 0;
     mEvents[0]->initEventAndReport(true);
 
-    _1f8 = false;
+    mPausesNonDemoMembers = false;
     for (s32 i = 0; i < mEvents.size(); ++i) {
         if (mEvents[i]->byte3FlagIsSet())
-            _1f8 = true;
+            mPausesNonDemoMembers = true;
     }
 
-    _258 = sead::Vector2f::zero;
-    _250 = sead::Vector2f::zero;
+    mLastPlayerDir = sead::Vector2f::zero;
+    mLastPlayerPos = sead::Vector2f::zero;
 }
 
 // NON_MATCHING: the compiler allocates the child event flow pointer and the current event index to
@@ -122,7 +122,7 @@ void Context::loadChildrenEvents() {
             continue;
 
         Event* event = mEvents.at(i);
-        if (event->hasFlag(Event::Flag::_80000000000))
+        if (event->hasFlag(Event::Flag::HasMovie))
             continue;
 
         child.flow = Manager::instance()->getEventFlowMgr()->loadSimple(event->getEventName(),
