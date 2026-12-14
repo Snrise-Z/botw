@@ -3,6 +3,7 @@
 #include "gsys/gsysMaskedSpotLight.h"
 #include "gsys/gsysModel.h"
 #include "gsys/gsysModelUnit.h"
+#include "gsys/gsysPointLight.h"
 #include "gsys/gsysSpotLight.h"
 
 namespace gsys {
@@ -65,6 +66,7 @@ void LightRig<T>::release_(Model* model, int index) {
     mMaterialColor = nullptr;
 }
 
+template class LightRig<PointLight>;
 template class LightRig<SpotLight>;
 template class LightRig<MaskedSpotLight>;
 
