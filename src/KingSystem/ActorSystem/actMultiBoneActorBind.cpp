@@ -6,7 +6,7 @@ namespace ksys::act {
 
 MultiBoneActorBindEntry::MultiBoneActorBindEntry() {
     memcpy(&mMtx, &sead::Matrix34f::ident, sizeof(mMtx));
-    _b0 = false;
+    mFlags.makeAllZero();
 }
 
 // NON_MATCHING: the vtable is stored before the member writes instead of at the end.

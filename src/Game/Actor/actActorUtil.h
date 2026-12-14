@@ -58,6 +58,9 @@ bool isRuneUseTriggered(const ksys::act::Actor* actor);
 /// is known.
 bool return1_0();
 
+/// Adds the actor's "Tgt" rigid bodies to the physics world.
+void addTgtRigidBodiesToWorld(ksys::act::Actor* actor);
+
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
@@ -77,6 +80,9 @@ Guardian* getGuardianFromAccessorMaybe(const ksys::act::ActorLinkConstDataAccess
 
 /// @return the state of the Guardian accessed by @a accessor.
 s32 getGuardianStateFromAccessor(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// @return whether the horse accessed by @a accessor should be shown on the map.
+bool isHorseMapIconEnabled(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 /// @return the position of the actor's ground contact with the given index, or nullptr.
 sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
@@ -184,9 +190,9 @@ sead::Vector3f& getActorScale(ksys::act::ActorLinkConstDataAccess* accessor);
 
 struct TargetInfo;
 
-/// Stores @a link (and optionally the position/rotation) as @a target's current target info.
+/// Stores @a link (and optionally the matrix/position) as @a target's current target info.
 void setTargetInfoMaybe(TargetInfo* target, ksys::act::BaseProcLink* link,
-                        const sead::Vector3f* position, const sead::Vector3f* rotation);
+                        const sead::Matrix34f* mtx, const sead::Vector3f* position);
 
 /// @return whether @a actor and the actor linked by @a link are of the same wolf/bear type.
 bool isSameAnimalTypeWolfOrBear(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
@@ -198,6 +204,30 @@ void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
 
 /// Damps the linear velocity of @a cc by @a ratio.
 void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, f32 ratio);
+
+/// Returns whether the accessed actor's LOD state has its flag bit 7 set.
+/// The body (0x7100d13f38) has not been decompiled yet; only its signature is known.
+bool isActorLodFar(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// Returns the state used to decide whether the accessed enemy is a battle target, or -1 if the
+/// accessor does not hold one.
+/// The body (0x71006e3ec0) has not been decompiled yet; only its signature is known.
+s32 getEnemyStateForTargetMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// Checks whether the nav mesh face at the given position can be traversed within @a dist.
+/// Writes the face position to @a out when it is not null.
+/// The body (0x7100742278) has not been decompiled yet; only its signature is known.
+bool isNavMeshFaceTraversableAtPos(f32 dist, s32 flag, ksys::phys::NavMeshCharacter* nav_mesh,
+                                   sead::Vector3f* out);
+
+/// Writes the point on the ellipsoid around @a mtx that faces @a target towards @a out.
+/// The body (0x7100742c7c) has not been decompiled yet; only its signature is known.
+void calcEllipsoidPointTowardsPos(sead::Vector3f* out, const sead::Matrix34f& mtx,
+                                  const sead::Vector3f& a, const sead::Vector3f& b);
+
+/// Returns whether there is nav mesh ground below @a pos within @a radius.
+/// The body (0x7100742334) has not been decompiled yet; only its signature is known.
+bool hasNavMeshGroundBelowPos(const sead::Vector3f& pos, f32 radius);
 
 /// Damps the angular velocity of @a cc by @a ratio.
 void dampCharacterControllerAngularVelocity(ksys::phys::CharacterController* cc, f32 ratio);
@@ -211,6 +241,10 @@ void dampRigidBodyAngularVelocity(ksys::phys::RigidBody* body, f32 ratio);
 /// Returns the "Atk" physics body group name.
 /// The body (0x71007a24bc) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_Atk();
+
+/// Returns the "Tgt" physics body group name.
+/// The body (0x71007a24d0) has not been decompiled yet; only its signature is known.
+const sead::SafeString& getStr_Tgt();
 
 /// Returns the comma-separated list of item tags that an actor can be given.
 /// The body (0x710073bb1c) has not been decompiled yet; only its signature is known.

@@ -287,6 +287,8 @@ void Ecosystem::getEnvSoundNameByNum(s32 areaNum, const char** out) const {
         iter.tryGetStringByKey(out, "EnvSound");
 }
 
+// NON_MATCHING: the group index clamp is folded into an unsigned comparison instead of a
+// signed one, and the four trait stores are scheduled into different pairs.
 void Ecosystem::getEcoTraitsByNum(s32 areaNum, EcosystemTraits* out) const {
     out->idx = 0;
 
@@ -306,19 +308,26 @@ void Ecosystem::getEcoTraitsByNum(s32 areaNum, EcosystemTraits* out) const {
         return;
 
     for (s32 i = 0; i != size; ++i) {
-        if (++out->idx > 3)
-            out->idx = 0;
+        al::ByamlIter item;
+        if (!iter.tryGetIterByIndex(&item, i))
+            continue;
 
-        EcoTraitGrp* grp = &out->grps[i];
-        grp->terrain_material._int = -1;
-        grp->vegetation._int = -1;
-        grp->geology._int = -1;
-        grp->defoliation._int = -1;
+        // Traits are cycled into one of the three groups.
+        s32 idx = out->idx;
+        if (idx >= 3)
+            idx = 0;
+        EcoTraitGrp* grp = &out->grps[idx];
+        ++out->idx;
 
-        iter.tryGetIntByKey(&grp->terrain_material._int, "terrain_material");
-        iter.tryGetIntByKey(&grp->vegetation._int, "vegetation");
-        iter.tryGetIntByKey(&grp->geology._int, "geology");
-        iter.tryGetIntByKey(&grp->defoliation._int, "defoliation");
+        grp->terrain_material.value = -1;
+        grp->vegetation.value = -1;
+        grp->geology.value = -1;
+        grp->defoliation.value = -1;
+
+        item.tryGetIntByKey(&grp->terrain_material.value, "terrain_material");
+        item.tryGetIntByKey(&grp->vegetation.value, "vegetation");
+        item.tryGetIntByKey(&grp->geology.value, "geology");
+        item.tryGetIntByKey(&grp->defoliation.value, "defoliation");
     }
 }
 

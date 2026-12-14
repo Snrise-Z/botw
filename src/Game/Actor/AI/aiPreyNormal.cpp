@@ -103,7 +103,7 @@ void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
     mFlag183 = false;
 
     auto* rideable = mActor->getRideable();
-    if (rideable && rideable->getProcLink().mRideStateType == 2) {
+    if (rideable && rideable->getProcLink().mAppliedRideState == 2) {
         if (auto* physics = mActor->getPhysics())
             physics->enableContactLayer(ksys::phys::ContactLayer::SensorAttackEnemy);
         mFlag182 = false;

@@ -65,7 +65,12 @@ target_sources(uking PRIVATE
   PosTrackerUploadScheduler.h
   Screen.cpp
   Screen.h
+  seadHostIOEventDispatcher.h
+  seadHostIOEventListener.h
+  seadHostIOPropertyEvent.h
   seadXmlDocument.h
+  seadXmlElement.h
+  seadXmlUtil.h
   StasisMgr.h
   SystemPauseMgr.cpp
   SystemPauseMgr.h

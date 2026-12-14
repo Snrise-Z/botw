@@ -27,8 +27,10 @@ public:
         /// The current ride state (low byte) and ride state flags (upper bytes).
         // 0x08
         u32 mRideState;
+        /// The ride state stored by `setRideState` once a mount transition from the idle state
+        /// has been applied; it is left untouched when the rideable is dismounted again.
         // 0x0c
-        u32 mRideStateType;
+        u32 mAppliedRideState;
         // 0x10
         u32 mFlags;
         // 0x14
