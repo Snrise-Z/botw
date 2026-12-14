@@ -9,6 +9,7 @@
 #include <type_traits>
 
 #include "KingSystem/Graphics/aglDepthShadowUnit.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace agl::sdw {
 
@@ -45,8 +46,9 @@ private:
     u8 _2a4[0x378 - 0x2a4];
     // 0x378
     sead::Buffer<DepthShadowUnit> mUnits;
-    u8 _380[0x1520 - 0x380];
+    u8 _388[0x1520 - 0x388];
 };
+KSYS_CHECK_SIZE_NX150(DepthShadow, 0x1520);
 
 // NON_MATCHING: register allocation and instruction scheduling differ; the original recomputes the
 // cascade unit address for every bound update. The logic is identical.

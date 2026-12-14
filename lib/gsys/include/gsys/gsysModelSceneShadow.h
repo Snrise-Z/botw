@@ -45,7 +45,8 @@ public:
     /// Maximum number of masked light shadows the scene can hold.
     static constexpr s32 cMaskedLightShadowNum = 14;
 
-    /// One entry of the per-cascade work table.
+    /// One entry of the per-cascade work table. The payload is set up by DepthShadowInfo's
+    /// initialization; the pointers are unnamed until that function is decompiled.
     struct CascadeParam {
         u32 mType = 3;          // 0x00
         void* mPtr0 = nullptr;  // 0x08
@@ -96,12 +97,14 @@ public:
         ~MaskedLightShadow();
 
     private:
-        s32 mDepthShadowCount = 0;                               // 0x00
-        agl::sdw::DepthShadow* mDepthShadows = nullptr;          // 0x08
-        s32 mCameraCount = 0;                                    // 0x10
-        sead::DirectCamera* mCameras = nullptr;                  // 0x18
-        s32 mProjectionCount = 0;                                // 0x20
-        sead::DirectProjection* mProjections = nullptr;          // 0x28
+        s32 mDepthShadowCount = 0;                       // 0x00
+        agl::sdw::DepthShadow* mDepthShadows = nullptr;  // 0x08
+        s32 mCameraCount = 0;                            // 0x10
+        sead::DirectCamera* mCameras = nullptr;          // 0x18
+        s32 mProjectionCount = 0;                        // 0x20
+        sead::DirectProjection* mProjections = nullptr;  // 0x28
+        // The fields below are placeholders derived from the constructor's default values until
+        // MaskedLightShadow's own functions are decompiled.
         void* mDepthShadowParam = nullptr;                       // 0x30
         bool mDepthShadowEnabled = false;                        // 0x38
         sead::Vector2f mVec0 = sead::Vector2f::zero;             // 0x3c
@@ -133,7 +136,7 @@ public:
         f32 mNormalDensityScale = 1.0f;                              // 0x634
         f32 mProjectionDensityScale = 1.0f;                          // 0x638
         f32 mDrcDensityScale = 1.0f;                                 // 0x63c
-        u16 mFlags = 0x100;                                          // 0x640
+        u16 mFlags = 0x100;                                          // 0x640, default options
         u8 _642[0x648 - 0x642];                                      // 0x642
         agl::utl::DebugTexturePage mDebugTexturePage;                // 0x648
     };
@@ -148,11 +151,12 @@ public:
     void depthShadowCallback_(const agl::sdw::DepthShadow::CallbackArg& arg) const;
 
 private:
-    agl::env::EnvObjMgr* mEnvObjMgr;                           // 0x420
-    agl::sdw::SSAO* mSSAO;                                     // 0x428
-    agl::sdw::ShadowMask* mShadowMask;                         // 0x430
-    agl::sdw::ShadowPrePass* mShadowPrePass;                   // 0x438
-    u32 _440;                                                  // 0x440
+    agl::env::EnvObjMgr* mEnvObjMgr;          // 0x420
+    agl::sdw::SSAO* mSSAO;                    // 0x428
+    agl::sdw::ShadowMask* mShadowMask;        // 0x430
+    agl::sdw::ShadowPrePass* mShadowPrePass;  // 0x438
+    u32 _440;                                 // 0x440
+    /// Layout flags; bit 0 marks the static depth shadow as set up.
     u16 mFlags;                                                // 0x444
     u16 _446;                                                  // 0x446
     const ModelSceneEnv* mEnv;                                 // 0x448
