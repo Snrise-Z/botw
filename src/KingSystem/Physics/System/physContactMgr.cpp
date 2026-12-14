@@ -26,7 +26,7 @@ struct ContactMgr::ImpulseEntry {
     float magnitude;
     float impulses[2];
     sead::Vector3f contact_point_pos;
-    bool is_entity_motion_flag_20_off;
+    bool ignore_normal_for_impulse_off;
     bool valid;
     sead::ListNode list_node;
 };
@@ -494,7 +494,7 @@ void ContactMgr::addImpulseEntry(RigidBody* body_a, RigidBody* body_b) {
     entry->magnitude = 0;
     entry->impulses[0] = 0;
     entry->impulses[1] = 0;
-    entry->is_entity_motion_flag_20_off = true;
+    entry->ignore_normal_for_impulse_off = true;
     entry->valid = false;
     mImpulseEntries.pushBack(entry);
 }
@@ -544,20 +544,20 @@ void ContactMgr::setImpulseEntryContactInfo(RigidBody* body_a, RigidBody* body_b
     const auto linvel_b =
         computeLinearVelocity(*entry->bodies[1], entry->linear_vels[1], contact_point_pos);
 
-    const bool is_flag_off =
+    const bool ignore_normal_off =
         entry->bodies[0]->isEntityMotionFlag20Off() && entry->bodies[1]->isEntityMotionFlag20Off();
 
     /// The pre-collision relative velocity.
     const auto relative_vel = linvel_a - linvel_b;
     const auto dot_neg = [&](const auto& vec) { return vec.dot(-contact_point_normal); };
 
-    float magnitude = is_flag_off ?
+    float magnitude = ignore_normal_off ?
                           sead::Mathf::clampMin(0.0, relative_vel.dot(-contact_point_normal)) :
                           sead::Mathf::clampMin(0.0, relative_vel.length());
 
     if (magnitude >= entry->magnitude) {
         float i1, i2;
-        if (is_flag_off) {
+        if (ignore_normal_off) {
             i1 = sead::Mathf::min(sead::Mathf::clampMin(0.0, dot_neg(linvel_a)), magnitude);
             i2 = sead::Mathf::min(sead::Mathf::clampMin(0.0, linvel_b.dot(contact_point_normal)),
                                   sead::Mathf::clampMin(0.0, dot_neg(relative_vel)));
@@ -571,7 +571,7 @@ void ContactMgr::setImpulseEntryContactInfo(RigidBody* body_a, RigidBody* body_b
         entry->impulses[0] = i1;
         entry->impulses[1] = i2;
         entry->contact_point_pos = contact_point_pos;
-        entry->is_entity_motion_flag_20_off = is_flag_off;
+        entry->ignore_normal_for_impulse_off = ignore_normal_off;
         entry->valid = true;
     }
 }
@@ -597,7 +597,7 @@ inline void ContactMgr::processImpulseEntry(const ImpulseEntry& entry) {
             return 0.0f;
 
         const auto impulse = entry.impulses[index];
-        if (!(impulse > 5.0f || !entry.is_entity_motion_flag_20_off))
+        if (!(impulse > 5.0f || !entry.ignore_normal_for_impulse_off))
             return 0.0f;
 
         const float scaled_impulse = impulse * body->getMass() * body->getColImpulseScale();
