@@ -8,6 +8,10 @@ namespace sead {
 class Heap;
 }
 
+namespace eui {
+class LayoutEx;
+}
+
 namespace ksys::res {
 class EntryFactoryBase;
 }
@@ -84,5 +88,15 @@ bool isMainScreenHudVisible();
 
 /// 0x7100aa8f10: returns whether the main screen gauges should stay hidden.
 bool isMainScreenGaugeHidden();
+
+/// 0x7100aa8f30: returns whether an event is currently playing on the main screen.
+bool isEventPlaying();
+
+/// 0x7100aa8e5c: returns whether an overlay screen is being opened or is already open.
+bool isOverlayScreenOpeningOrOpenMaybe();
+
+/// 0x7100aa94c4: shows or hides the pane of the given layout.
+/// @return whether the pane's visibility changed.
+bool setWidgetPaneVisible(eui::LayoutEx* layout, bool visible);
 
 }  // namespace uking::ui
