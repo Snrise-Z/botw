@@ -55,7 +55,6 @@ add_library(gsys OBJECT
   include/gsys/gsysModelJobQueue.h
   include/gsys/gsysModelMgr.h
   include/gsys/gsysModelProceduralShape.h
-  include/gsys/gsysModelQueueResult.h
   include/gsys/gsysModelRenderStatistics.h
   include/gsys/gsysModelRigRttiBase.h
   include/gsys/gsysModelSceneBuffer.h
@@ -65,6 +64,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelSceneFx.h
   include/gsys/gsysModelSceneGI.h
   include/gsys/gsysModelScenePfx.h
+  include/gsys/gsysModelQueueResult.h
   include/gsys/gsysModelSceneShadow.h
   include/gsys/gsysModelSceneStatistics.h
   include/gsys/gsysModelShaderArchive.h
@@ -73,6 +73,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelSharedResource.h
   include/gsys/gsysModelViewData.h
   include/gsys/gsysModelViewInfo.h
+  include/gsys/gsysModelViewLodData.h
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelRenderContext.h
   include/gsys/gsysModelRenderQueue.h
@@ -93,7 +94,6 @@ add_library(gsys OBJECT
   include/gsys/gsysIResourceEditorCallback.h
   include/gsys/gsysModelUnit.h
   include/gsys/gsysModelUnitDrawArray.h
-  include/gsys/gsysModelViewLodData.h
   include/gsys/gsysModelWorkBuffer.h
   include/gsys/gsysOfxLensFlareRig.h
   include/gsys/gsysOfxRig.h

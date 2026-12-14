@@ -14,6 +14,8 @@ public:
     virtual ~SoundParam() = default;
 
     void reset();
+    void clampExceptVolume();
+    void clampMinBusVolume();
 
     static void copy(SoundParam* dst, const SoundParam& src);
     static void aggregate(SoundParam* dst, const SoundParam& src);
@@ -38,6 +40,8 @@ public:
     f32 getLpf() const { return mLpf; }
 
 private:
+    friend class SoundSource;
+
     f32 mVolume;        // 0x08
     f32 mDeviceVolume;  // 0x0c
     f32 mBusVolume[4];  // 0x10

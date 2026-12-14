@@ -15,8 +15,8 @@ struct AudioMetaInfo {
     u32 mStringOffset;   // 0x08
     u32 _0c;             // 0x0c
     u8 mCategory;        // 0x10
-    u8 _11;              // 0x11
-    u8 _12;              // 0x12
+    u8 mChannelNum;      // 0x11
+    u8 mTrackNum;        // 0x12
     u8 mFlags;           // 0x13
     u32 mVolume;         // 0x14
     u32 mSampleRate;     // 0x18

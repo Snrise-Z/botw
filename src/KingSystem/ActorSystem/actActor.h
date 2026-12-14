@@ -294,6 +294,8 @@ public:
     void setDeleteDistance(f32 distance) { mDeleteDistanceSq = sead::Mathf::square(distance); }
 
     phys::CharacterController* getCharacterController();
+    /// Enables or disables drawing of this actor's model.
+    void setModelDrawEnabled(bool enabled);
 
     /// Sets the amount of the actor's model effect (used by warp effects).
     void x_3(f32 value);
