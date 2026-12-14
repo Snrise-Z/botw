@@ -56,6 +56,8 @@ public:
         ConnectedCalcParent = 0x17,
         ConnectedCalcChildNew = 0x18,
         ConnectedCalcParentNew = 0x19,
+        /// The actor is deleted because it is no longer going to be revived.
+        Revival = 0x1d,
     };
 
     enum class SleepWakeReason : u32 {
