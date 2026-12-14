@@ -16,6 +16,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Removes all of the actor's "Atk" bodies (and the chemical attack) from the world.
+    void deactivateAttack();
+
 protected:
     void calc_() override;
 
@@ -27,6 +30,12 @@ protected:
     const bool* mIsImpulseLarge_s{};
     // static_param at offset 0x68
     const bool* mIsUseAttackParam_s{};
+    // static_param at offset 0x70
+    sead::SafeString mAtkBodyName1_s{};
+    // static_param at offset 0x80
+    sead::SafeString mAtkBodyName2_s{};
+    // static_param at offset 0x90
+    sead::SafeString mAtkBodyName3_s{};
     // static_param at offset 0xa0
     sead::SafeString mChmName1_s{};
 };

@@ -19,6 +19,9 @@ public:
 
     Group* findGroup(const sead::SafeStringBase<char>& name) const;
 
+    /// Name of the placeholder group that a group is temporarily attached to.
+    static const sead::SafeStringBase<char>& getDummyGroupName();
+
     /// Group used when a sound source is not explicitly assigned to one.
     SoundGroup* getDefaultGroup() const { return mDefaultGroup; }
 

@@ -13,7 +13,7 @@ public:
         u32 mMagic;          // 0x00
         u16 mBom;            // 0x04
         u16 mVersion;        // 0x06
-        u32 mNum;            // 0x08
+        s32 mNum;            // 0x08
         u32 mNameHashes[1];  // 0x0c
     };
 

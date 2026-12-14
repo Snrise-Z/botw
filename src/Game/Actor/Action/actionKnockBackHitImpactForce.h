@@ -18,6 +18,9 @@ public:
 protected:
     void calc_() override;
 
+    /// Called when the impact direction is updated by the damage manager.
+    virtual void onImpactUpdated() {}
+
     /// Whether the impact should be cancelled while time is slowed down.
     virtual bool isCancelledBySlowTime() { return true; }
 
