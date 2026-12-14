@@ -89,8 +89,10 @@ add_library(aal OBJECT
   include/aal/SDKFoundation.h
   include/aal/Settings.h
   include/aal/Shape.h
+  include/aal/ShapeCylinder.h
   include/aal/ShapeMgr.h
   include/aal/ShapeParam.h
+  include/aal/ShapeSphere.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
   include/aal/SoundController.h

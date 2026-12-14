@@ -91,6 +91,10 @@ public:
         return mState != State::Stopped;
     }
 
+    State getState() const { return mState; }
+
+    SpatialSetting& getSpatialSetting() { return mSpatialSetting; }
+
     SpatialCalculator* getSpatialCalculator() const { return mSpatialCalculator; }
 
     friend class GroupLimiter;
