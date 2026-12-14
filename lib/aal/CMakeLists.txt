@@ -210,6 +210,7 @@ add_library(aal OBJECT
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
   src/aal/GroupLimiter.cpp
+  src/aal/LimiterUtil.cpp
   src/aal/MarkerController.cpp
   src/aal/NamedObj.cpp
   src/aal/OutputMode.cpp
@@ -244,6 +245,8 @@ add_library(aal OBJECT
   src/ConeFactory.cpp
   src/Handle.cpp
   src/Interior.cpp
+  src/InteriorSet.cpp
+  src/ListenerDirectivity.cpp
   src/ListenerMgr.cpp
   src/ShapeMgr.cpp
   src/ShapeSetupper.cpp
