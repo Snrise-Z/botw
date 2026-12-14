@@ -101,6 +101,9 @@ public:
 
     virtual s32 getDamageFromTypeIndex(s32 damageTypeMaybe);
 
+    /// Whether the actor currently has a counter-attack window open.
+    bool isCounterState() const { return mCounterFlags & 2; }
+
     void clearCallbacks();
     void resetDamageInfo();
     bool checkDamageFlag32AtLevel(s32 level);
@@ -127,7 +130,14 @@ private:
     /* 0x60 */ s32 mReactionIndex = -1;
     /* 0x64 */ u8 mField_64 = 0;
     /* 0x65 */ bool mIsOwnedByPlayer;
+    /// 0x66: fields not modelled yet.
+    u8 _66[0x1b0];
+    /// 0x216: bit flags that gate the actor's counter-attack window.
+    u8 mCounterFlags{};
 };
-KSYS_CHECK_SIZE_NX150(DamageManagerBase, 0x68);
+KSYS_CHECK_SIZE_NX150(DamageManagerBase, 0x218);
+
+/// Returns the actor's damage manager if it is a uking::act::DamageManagerBase.
+DamageManagerBase* getDamageMgrDerived(ksys::act::Actor* actor);
 
 }  // namespace uking::act

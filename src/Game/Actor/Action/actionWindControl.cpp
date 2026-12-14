@@ -4,8 +4,6 @@ namespace uking::action {
 
 WindControl::WindControl(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
-WindControl::~WindControl() = default;
-
 bool WindControl::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
@@ -31,6 +29,10 @@ void WindControl::loadParams_() {
 
 void WindControl::calc_() {
     ksys::act::ai::Action::calc_();
+}
+
+f32 WindControl::limitWindLength(f32 length) const {
+    return length;
 }
 
 }  // namespace uking::action

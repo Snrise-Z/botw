@@ -19,10 +19,14 @@ public:
 protected:
     void calc_() override;
 
+    void applyPosReduceRatio(f32 ratio) override;
+
     // static_param at offset 0x90
     const bool* mIsIgnoreSameAS_s{};
     // static_param at offset 0x98
     sead::SafeString mASKeyName_s{};
+    // 0xa8
+    u8 _a8[8];
 };
 
 }  // namespace uking::action
