@@ -23,7 +23,7 @@ public:
     void loadEventSystemActors(sead::Heap* heap);
     bool finishedLoading();
 
-    /// Returns the event system actor for the current thread, or nullptr if there is none.
+    /// Returns the event system actor for the current core, or nullptr if there is none.
     act::Actor* getActor();
 
     // Mirrors the virtual functions of ksys::GameConfig, whose polymorphic interface is not

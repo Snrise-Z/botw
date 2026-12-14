@@ -39,14 +39,16 @@ SignalFlowchartRootAI::~SignalFlowchartRootAI() {
     sHandle = nullptr;
 }
 
-// NON_MATCHING: the compiler lays out the stack frame and schedules the independent stores of
-// the load arguments differently; the sequence of calls and arguments is identical.
+// NON_MATCHING: the compiler places the loader's local state in a smaller stack frame and
+// schedules the independent stores differently; the same calls are made with the same arguments.
 void SignalFlowchartRootAI::loadResource(sead::Heap* heap) {
     ksys::res::TempResourceLoader::LoadArg arg;
     arg.retry_on_failure = true;
     arg.use_handle = true;
     arg.load_req.mRequester = "SignalFlowchartRootAI";
     arg.load_req.mPath = "Event/SignalFlowchart.beventpack";
+    arg.load_req.mReserveRefCount = false;
+    arg.load_req.mLoadDataAlignment = 0x100;
 
     ksys::res::TempResourceLoader loader;
     {
@@ -150,7 +152,7 @@ void SignalFlowchartRootAI::loadParams_() {
 // differently; the moved handler is the same.
 void SignalFlowchartRootAI::onEventAction(const evfl::ActionArg& arg,
                                           evfl::ActionDoneHandler done) {
-    auto* handler = static_cast<ActionHandler*>(arg.action_user_data);
+    auto* handler = static_cast<ActionEntry*>(arg.action_user_data);
     handler->mAI->handleEventAction(arg, std::move(done));
 }
 
@@ -158,7 +160,7 @@ void SignalFlowchartRootAI::onEventAction(const evfl::ActionArg& arg,
 // of reusing one, so the frame is larger; the logic is identical.
 void SignalFlowchartRootAI::handleEventAction(const evfl::ActionArg& arg,
                                               evfl::ActionDoneHandler done) {
-    auto* handler = static_cast<ActionHandler*>(arg.action_user_data);
+    auto* handler = static_cast<ActionEntry*>(arg.action_user_data);
     const char* name = handler->mResAction->name.Get()->data();
 
     if (sead::SafeString(name) == "Demo_SendSignal") {
@@ -207,7 +209,7 @@ void SignalFlowchartRootAI::handleEventAction(const evfl::ActionArg& arg,
 }
 
 s32 SignalFlowchartRootAI::onEventQuery(const evfl::QueryArg& arg) {
-    auto* handler = static_cast<QueryHandler*>(arg.query_user_data);
+    auto* handler = static_cast<QueryEntry*>(arg.query_user_data);
     auto* actor = ksys::evt::Manager::instance()->getEventSysActors()->getActor();
     if (!actor)
         return 0;

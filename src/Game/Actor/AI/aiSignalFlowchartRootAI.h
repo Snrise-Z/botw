@@ -18,12 +18,12 @@ public:
     ~SignalFlowchartRootAI() override;
 
 private:
-    struct ActionHandler {
+    struct ActionEntry {
         SignalFlowchartRootAI* mAI;         // 0x00
         const evfl::ResAction* mResAction;  // 0x08
     };
 
-    struct QueryHandler {
+    struct QueryEntry {
         SignalFlowchartRootAI* mAI;       // 0x00
         const evfl::ResQuery* mResQuery;  // 0x08
     };
@@ -40,6 +40,7 @@ private:
     static s32 onEventQuery(const evfl::QueryArg& arg);
     void handleEventAction(const evfl::ActionArg& arg, evfl::ActionDoneHandler done);
 
+    // The binder callbacks return a 64-bit packed (failure << 8) | success result.
     static long bindActions(evfl::ActBinder& binder, SignalFlowchartRootAI& self);
     static long bindQueries(evfl::ActBinder& binder, SignalFlowchartRootAI& self);
 
@@ -53,11 +54,11 @@ private:
 
     evfl::FlowchartContext mFlowchartContext;  // 0x68
 
-    sead::SafeArray<ActionHandler, 8> mActionHandlers;  // 0xf8
-    s32 mNumActionHandlers = 0;                         // 0x178
+    sead::SafeArray<ActionEntry, 8> mActionHandlers;  // 0xf8
+    s32 mNumActionHandlers = 0;                       // 0x178
 
-    sead::SafeArray<QueryHandler, 32> mQueryHandlers;  // 0x180
-    s32 mNumQueryHandlers = 0;                         // 0x380
+    sead::SafeArray<QueryEntry, 32> mQueryHandlers;  // 0x180
+    s32 mNumQueryHandlers = 0;                       // 0x380
 
     evfl::ActionDoneHandler mDoneHandler;  // 0x388
 
