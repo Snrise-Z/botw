@@ -2,7 +2,16 @@
 
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace ksys::ui {
+class ScreenFadeDemo;
+}
+
 namespace uking::action {
+
+/// Returns whether the fade-out should be skipped entirely (e.g. no screen is available).
+bool shouldSkipEventFadeOut();
+/// Returns the fade demo screen, or null if it is not available.
+ksys::ui::ScreenFadeDemo* getFadeDemoScreen();
 
 class EventFade : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(EventFade, ksys::act::ai::Action)

@@ -41,11 +41,20 @@ public:
 
     const sead::Matrix34f& getMtx() const { return mMtx; }
 
+    /// The position at which the tracked actor was last seen.
+    const sead::Vector3f& getLastPos() const { return mLastPos; }
+
+    /// @return whether the flag with the given index is set.
+    bool isFlagSet(s32 index) const;
+
 private:
     /* 0x08 */ BaseProcLink mTargetLink;
-    /* 0x18 */ u8 _18[0x58 - 0x18];
+    /* 0x18 */ u8 _18[0x38 - 0x18];
+    /* 0x38 */ u16 mFlags{};
+    /* 0x3a */ u8 _3a[0x58 - 0x3a];
     /* 0x58 */ sead::Matrix34f mMtx;
-    /* 0x88 */ u8 _88[0xa0 - 0x88];
+    /* 0x88 */ sead::Vector3f mLastPos;
+    /* 0x94 */ u8 _94[0xa0 - 0x94];
     /* 0xa0 */ s32 mNoticeLevel{};
     /* 0xa4 */ f32 mTerrorLevel{};
     /* 0xa8 */ f32 mDistance{};
