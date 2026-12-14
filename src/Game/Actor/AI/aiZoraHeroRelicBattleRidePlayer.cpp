@@ -143,9 +143,9 @@ void ZoraHeroRelicBattleRidePlayer::calc_() {
     enterZoraHeroRelicCirclingState(this);
 }
 
-// NON_MATCHING: pure codegen difference. The compiler devirtualises and drops the empty
-// resetPayload call and lays the message-type check out as the fall-through block; the logic is
-// identical.
+// NON_MATCHING: clang devirtualises the resetPayload call to a direct call instead of dispatching
+// through the vtable, and lays the message-type check out as the fall-through block instead of the
+// receive block. Both are pure codegen differences.
 bool ZoraHeroRelicBattleRidePlayer::handleMessage_(const ksys::Message& message) {
     if (!mTargetNotice.mReceived) {
         if (mTargetNotice.receive(message)) {
