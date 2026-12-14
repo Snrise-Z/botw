@@ -4,7 +4,9 @@
 #include <heap/seadDisposer.h>
 #include <prim/seadSafeString.h>
 
+#include "Game/Actor/Area/AreaEntryArray.h"
 #include "Game/Actor/Area/AreaLocationInfo.h"
+#include "Game/Actor/Area/AreaLocationMgr_UnknownBase2.h"
 #include "Game/Actor/Area/MessageReceiverAreaInOut.h"
 #include "Game/Actor/Area/MessageReceiverAreaLocation.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
@@ -21,12 +23,6 @@ struct MesTransceiverId;
 }  // namespace ksys
 
 namespace uking {
-
-/// FIXME: Unknown base 2. An empty interface that AreaLocationMgr is derived from.
-class AreaLocationMgr_UnknownBase2 {
-public:
-    virtual ~AreaLocationMgr_UnknownBase2() = default;
-};
 
 /// Manages the named locations and areas the player is currently in.
 class AreaLocationMgr : public ksys::ActorMessageTransceiver::IHandler,

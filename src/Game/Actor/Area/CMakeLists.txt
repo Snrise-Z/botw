@@ -1,9 +1,12 @@
 add_subdirectory(Action)
 
 target_sources(uking PRIVATE
+  AreaEntry.h
+  AreaEntryArray.h
   AreaLocationInfo.h
   AreaLocationMgr.cpp
   AreaLocationMgr.h
+  AreaLocationMgr_UnknownBase2.h
   MessageReceiverAreaInOut.h
   MessageReceiverAreaLocation.h
   actAirWall.cpp

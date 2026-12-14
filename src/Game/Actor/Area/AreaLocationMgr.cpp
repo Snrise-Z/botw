@@ -82,18 +82,20 @@ void AreaLocationMgr::initCurrentLocation() {
     }
 }
 
-// NON_MATCHING: clang emits the location flag loop once, while the original tail-duplicates it
-// into the add and remove branches; only the control flow shape differs.
+// NON_MATCHING: the two location flag loops and the inlined area receiver handling are scheduled
+// slightly differently; the logic is identical.
 int AreaLocationMgr::handleMessage(const ksys::Message& message) {
     if (!mUsingStageInfo && mLocationReceiver.receive(message)) {
-        if (mLocationReceiver.mIsEnter)
-            addLocation(mLocationReceiver.mInfo);
-        else
-            removeLocation(mLocationReceiver.mInfo);
-
         s32 flags = 0;
-        for (AreaLocationInfo& info : mActiveLocations)
-            flags |= 1 << info.mType;
+        if (mLocationReceiver.mIsEnter) {
+            addLocation(mLocationReceiver.mInfo);
+            for (AreaLocationInfo& info : mActiveLocations)
+                flags |= 1 << info.mType;
+        } else {
+            removeLocation(mLocationReceiver.mInfo);
+            for (AreaLocationInfo& info : mActiveLocations)
+                flags |= 1 << info.mType;
+        }
         mLocationTypeFlags = flags;
         return true;
     }
