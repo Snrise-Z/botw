@@ -25,6 +25,7 @@ class ModelUnit;
 /// A model rig that binds occluded effects (Ofx) to a model unit.
 template <typename Impl>
 class OfxRig : public ModelRig {
+    SEAD_RTTI_OVERRIDE(OfxRig, ModelRig)
 public:
     class OfxHook;
 
