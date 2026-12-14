@@ -327,41 +327,40 @@ void ScreenPickUp::setItemAndOpen(const sead::SafeString& item, bool show_item) 
         showItemInFreeSlot(item, 5.0f);
 }
 
-// NON_MATCHING: the original unrolls the loop that advances the other windows' state, while this
-// build keeps it rolled and therefore allocates registers differently; the loop and its effects
-// are identical.
 void ScreenPickUp::showItemInFreeSlot(const sead::SafeString& item, f32 duration) {
     mWinLock.lock();
 
-    PickUpWin** wins = mWins.data();
-    const s32 count = mWins.size();
-    for (s32 i = 0; i < count; ++i) {
-        PickUpWin* win = wins[i];
+    PickUpWin** begin = mWins.data();
+    PickUpWin** end = begin + mWins.size();
+    for (PickUpWin** it = begin; it != end; ++it) {
+        PickUpWin* win = *it;
         if (win->mState < 0) {
-            for (s32 j = 0; j < count; ++j) {
-                PickUpWin* other = wins[j];
-                if (other->mState >= 0)
-                    ++other->mState;
-            }
+            if (win) {
+                for (PickUpWin** jt = begin; jt != end; ++jt) {
+                    PickUpWin* other = *jt;
+                    if (other->mState >= 0)
+                        ++other->mState;
+                }
 
-            initDurationTimerSeconds(win, duration);
-            win->setItem(item);
+                initDurationTimerSeconds(win, duration);
+                win->setItem(item);
 
-            if (win->mLayout) {
-                nn::ui2d::Pane* pane = win->mLayout->GetPane();
-                nn::ui2d::Pane* parent = pane->GetParent();
-                parent->RemoveChild(pane);
-                parent->AppendChild(pane);
-                pane->SetAlpha(0xff);
+                if (win->mLayout) {
+                    nn::ui2d::Pane* pane = win->mLayout->GetPane();
+                    nn::ui2d::Pane* parent = pane->GetParent();
+                    parent->RemoveChild(pane);
+                    parent->AppendChild(pane);
+                    win->mLayout->GetPane()->SetAlpha(0xff);
 
-                win->mLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(0),
-                                                 true);
+                    win->mLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(0),
+                                                     true);
 
-                if (win->mFlashAnimator)
-                    win->mFlashAnimator->PlayAuto(1.0f);
+                    if (win->mFlashAnimator)
+                        win->mFlashAnimator->PlayAuto(1.0f);
 
-                win->mState = 0;
-                win->mNeedsReset = false;
+                    win->mState = 0;
+                    win->mNeedsReset = false;
+                }
             }
 
             break;
@@ -378,9 +377,18 @@ const char* ScreenPickUp::getLayoutName_() const {
     return sLayoutName.cstr();
 }
 
-// NON_MATCHING: this build inlines nn::ui2d::DynamicCast where the original calls an out-of-line
-// copy of it, and it allocates registers differently (so a few values are spilled and the loop
-// counter is materialised differently); the layout setup is identical.
+namespace {
+
+/// The original calls an out-of-line copy of the nn::ui2d::DynamicCast template. Keep this cast
+/// out of line so that initializeImpl has the same code shape.
+__attribute__((noinline)) eui::PartsEx* dynamicCastToPartsEx(nn::ui2d::Pane* pane) {
+    return nn::ui2d::DynamicCast<eui::PartsEx*>(pane);
+}
+
+}  // namespace
+
+// NON_MATCHING: only the assignment of the two temporary strings to stack slots and registers,
+// and the scheduling of one store, differ; the layout setup is identical.
 void ScreenPickUp::initializeImpl(sead::Heap* heap) {
     sead::SafeString prefix("Pa_PickUpWin_");
     sead::SafeString path("Pa_PickUpWin_00");
@@ -408,7 +416,7 @@ void ScreenPickUp::initializeImpl(sead::Heap* heap) {
 
                 win->mParent = this;
                 nn::ui2d::Pane* pane = findPartsPaneByPath(path, nullptr);
-                eui::PartsEx* parts = nn::ui2d::DynamicCast<eui::PartsEx*>(pane);
+                eui::PartsEx* parts = dynamicCastToPartsEx(pane);
                 win->mLayout = createPartsLayout(heap, 1, parts ? parts->mLayout : nullptr, name,
                                                  parts, true, true);
                 win->initLayout(heap);
