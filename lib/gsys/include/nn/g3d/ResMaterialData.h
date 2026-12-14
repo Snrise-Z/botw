@@ -5,6 +5,7 @@
 #include <nn/util/util_BinTypes.h>
 
 #include "KingSystem/Utils/Types.h"
+#include "nn/g3d/ResMaterialShaderKey.h"
 
 namespace nn::g3d {
 
@@ -12,7 +13,9 @@ namespace nn::g3d {
 /// object stores a back reference to its gsys extension at 0x88. Only the texture slot tables and
 /// the extension pointer are declared, the remaining fields are unnamed.
 struct ResMaterialData {
-    u8 _00[0x30];
+    u8 _00[0x28];
+    /// The shading model and static shader option the material selects.
+    ResMaterialShaderKey* mShaderKey;  // 0x28
     /// The texture views of the material's texture slots.
     const nn::gfx::detail::TextureViewImpl<nn::gfx::ApiVariationNvn8>** mTextureViewArray;  // 0x30
     /// The length-prefixed names of the material's texture slots.
