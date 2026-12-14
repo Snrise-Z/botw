@@ -11,7 +11,7 @@ class CheckKeepButton : public CheckButton {
 public:
     CheckKeepButton() = default;
     CheckKeepButton(const CheckKeepButton& other, LayoutEx* layout, sead::Heap* heap);
-    ~CheckKeepButton() override = default;
+    ~CheckKeepButton() override;
 
     const char* getClassName() const override;
     NN_RUNTIME_TYPEINFO(CheckButton)

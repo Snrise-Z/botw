@@ -27,6 +27,8 @@ TwoTouchCheckKeepButton::TwoTouchCheckKeepButton(const TwoTouchCheckKeepButton& 
     mAnimatorSetDefault = mAnimatorSet;
 }
 
+// NON_MATCHING: the empty base destructor is defined out of line, so this destructor calls it
+// instead of reaching the shared ControlBase destructor directly; the behaviour is identical.
 TwoTouchCheckKeepButton::~TwoTouchCheckKeepButton() = default;
 
 bool TwoTouchCheckKeepButton::HitTest(const sead::Vector2f& pos) const {
