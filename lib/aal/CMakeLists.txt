@@ -7,7 +7,6 @@ add_library(aal OBJECT
   include/aal/ActiveSoundLimiterPriorityEarlier.h
   include/aal/ActiveSoundLimiterPriorityLater.h
   include/aal/Arbiter.h
-  include/aal/AssetType.h
   include/aal/ATKAccessor.h
   include/aal/AttenuationCulling.h
   include/aal/AttenuationCullingListReflexer.h
@@ -29,6 +28,7 @@ add_library(aal OBJECT
   include/aal/AudioMetaParamTable.h
   include/aal/AudioMetaReader.h
   include/aal/AssetInfo.h
+  include/aal/AssetType.h
   include/aal/AudioResource.h
   include/aal/AuxBusCtrl.h
   include/aal/AuxBusDataCtrl.h
@@ -215,8 +215,14 @@ add_library(aal OBJECT
   src/aal/GroupDucker.cpp
   src/aal/GroupLimiter.cpp
   src/aal/LimiterUtil.cpp
+  src/aal/ListenerPoser.cpp
+  src/aal/LoopAssetListReader.cpp
   src/aal/MarkerController.cpp
+  src/aal/MarkerInfo.cpp
+  src/aal/MemoryPoolManager.cpp
+  src/aal/Meter.cpp
   src/aal/NamedObj.cpp
+  src/aal/OutputDevice.cpp
   src/aal/OutputMode.cpp
   src/aal/PlayingStateController.cpp
   src/aal/RequestIntervalLimiter.cpp
