@@ -65,8 +65,8 @@ bool MapPatcher::create(const MapPatcherParam& param) {
     return true;
 }
 
-bool MapPatcher::update(s32 index, const sead::BoundBox2f& bounds, void* data, u64 value,
-                        u64 value2, void* owner) {
+bool MapPatcher::update(s32 index, const sead::BoundBox2f& bounds, void* data, u64 weight,
+                        u64 height, void* owner) {
     Patch* patch = mCurrentPatches->get(index);
 
     Job* job = patch->allocJob();
@@ -85,10 +85,10 @@ bool MapPatcher::update(s32 index, const sead::BoundBox2f& bounds, void* data, u
     }
 
     job->mBounds = bounds;
-    job->_10 = data;
-    job->_18 = value;
-    job->_20 = value2;
-    job->_28 = owner;
+    job->mData = data;
+    job->mWeight = weight;
+    job->mHeight = height;
+    job->mOwner = owner;
     return true;
 }
 

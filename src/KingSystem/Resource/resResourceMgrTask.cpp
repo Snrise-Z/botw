@@ -48,8 +48,8 @@ class ClearCachesTaskData : public TaskData {
 public:
     virtual ~ClearCachesTaskData() = default;
 
-    bool _8;
-    s32 _c;
+    bool mDeleteImmediately;
+    s32 mCount;
     sead::SafeString mStr;
 };
 KSYS_CHECK_SIZE_NX150(ClearCachesTaskData, 0x20);
@@ -136,7 +136,7 @@ void ResourceMgrTask::prepare() {
         return;
     }
 
-    mFlags.change(Flag::_800, param->_9);
+    mFlags.change(Flag::BootFlag, param->boot_flag);
     mMip0HeapSize = param->mip0_heap_size;
 
     {
@@ -186,7 +186,7 @@ void ResourceMgrTask::prepare() {
         mExtensions1.pushBack(param->res_extensions2[i]);
     mExtensions1.sort();
 
-    _9c08d0 = param->_dc;
+    mDefaultCacheIdx = param->default_cache_idx;
 
     mExtensions2.allocBuffer(param->res_extensions1.size(), mResSystemHeap);
     for (s32 i = 0; i < param->res_extensions1.size(); ++i)
@@ -488,9 +488,9 @@ bool ResourceMgrTask::isDefragDone() const {
 
 f32 ResourceMgrTask::getDefragProgress() const {
     auto lock = sead::makeScopedLock(mArenasCS);
-    if (_4c8 == -1)
+    if (mDefragTotalUnitCount == -1)
         return 0;
-    return f32(_4cc) / f32(_4c8);
+    return f32(mDefragDoneUnitCount) / f32(mDefragTotalUnitCount);
 }
 
 void ResourceMgrTask::registerFactory(sead::ResourceFactory* factory,
@@ -560,33 +560,36 @@ sead::ArchiveFileDevice* ResourceMgrTask::getArchiveFileDev1() {
     return &mArchiveFileDev1;
 }
 
-void ResourceMgrTask::controlField9c0d88(bool off) {
-    if (off) {
-        _9c0d88.decrement();
-        static_cast<void>(_9c0d88.load());
+// NON_MATCHING: the original compares the counter against zero and this code compares it against
+// one, which arranges the branchless selection between the set and cleared flag values the other
+// way around.
+void ResourceMgrTask::updateSyncLoadCount(bool decrement) {
+    if (decrement) {
+        mSyncLoadCount.decrement();
+        static_cast<void>(mSyncLoadCount.load());
     } else {
-        _9c0d88.increment();
+        mSyncLoadCount.increment();
     }
 
-    mFlags.change(Flag::_400, _9c0d88 <= 0);
+    mFlags.change(Flag::NoSyncLoadInProgress, mSyncLoadCount <= 0);
 }
 
-void ResourceMgrTask::setFlag2000Or5000(s32 type) {
-    if (type != 0) {
-        mFlags.set(Flag::_1000);
-        mFlags.set(Flag::_4000);
+void ResourceMgrTask::setOutOfMemoryFlag(s32 heap_type) {
+    if (heap_type != 0) {
+        mFlags.set(Flag::OutOfMemory);
+        mFlags.set(Flag::OutOfMemoryOther);
         stubbedLogFunction();
     } else {
-        mFlags.set(Flag::_2000);
+        mFlags.set(Flag::OutOfMemorySound);
     }
 }
 
-void ResourceMgrTask::resetFlag20000() {
-    mFlags.reset(Flag::_20000);
+void ResourceMgrTask::resetStarterPacksLoaded() {
+    mFlags.reset(Flag::StarterPacksLoaded);
 }
 
-bool ResourceMgrTask::isFlag4Set() const {
-    return mFlags.isOn(Flag::_4);
+bool ResourceMgrTask::isFinalizing() const {
+    return mFlags.isOn(Flag::IsFinalizing);
 }
 
 void ResourceMgrTask::registerUnit(ResourceUnit* unit) {
@@ -812,7 +815,7 @@ void ResourceMgrTask::setSomePropertiesOnArgForLoad(LoadRequest* out, const sead
     bool is_not_load_request = true;
     if (const auto* load_req = sead::DynamicCast<const LoadRequest>(&request)) {
         static_cast<ILoadRequest&>(*out) = *load_req;
-        memcpy(&out->_20, &load_req->_20, 0x50);
+        memcpy(&out->mReserved, &load_req->mReserved, 0x50);
         out->mPath = load_req->mPath;
         is_not_load_request = false;
     } else if (const auto* simple = sead::DynamicCast<const SimpleLoadRequest>(&request)) {
@@ -837,7 +840,7 @@ void ResourceMgrTask::setSomePropertiesOnArgForLoad(LoadRequest* out, const sead
     if (!is_not_load_request && mPackHandle) {
         if (!out->mPackHandle) {
             if (!out->mAocFileDevice) {
-                if (!mFlags.isOn(Flag::_4))
+                if (!mFlags.isOn(Flag::IsFinalizing))
                     out->mPackHandle = mPackHandle;
                 else
                     stubbedLogFunction();
@@ -869,7 +872,7 @@ void ResourceMgrTask::setSomePropertiesOnArgForLoad(LoadRequest* out, const sead
     if (mActorCreateInitializerThreads) {
         const auto* thread = sead::ThreadMgr::instance()->getCurrentThread();
         if (mActorCreateInitializerThreads->indexOf(static_cast<const TaskThread*>(thread)) >= 0)
-            is_init_thread = mFlags.isOn(Flag::_8);
+            is_init_thread = mFlags.isOn(Flag::HasActorCreateInitializerThreads);
     }
     out->mReserveRefCount = out->mReserveRefCount && is_init_thread;
 }
@@ -971,7 +974,7 @@ void ResourceMgrTask::requestUnloadForSync(Handle* handle) {
     if (!unit)
         return;
 
-    if (!isFlag4Set()) {
+    if (!isFinalizing()) {
         sead::FormatFixedSafeString<256> message(
             "\u2193\u2193\u2193\n\u30d5\u30a1\u30a4\u30eb\u540d : %s\n\u2191\u2191\u2191\n",
             unit->getPath().cstr());
@@ -1107,10 +1110,10 @@ Handle::Status ResourceMgrTask::requestLoadForSync(Handle* handle, const sead::S
         }
     }
 
-    if (mFlags.isOn(Flag::_400)) {
+    if (mFlags.isOn(Flag::NoSyncLoadInProgress)) {
         const auto& load_arg = handle->getUnit()->getLoadArg();
         if (is_initializer_thread && handle->getStatus() == Handle::Status::LoadSucceeded &&
-            load_arg.device == mSeadMainFileDevice && !isFlag4Set()) {
+            load_arg.device == mSeadMainFileDevice && !isFinalizing()) {
             if (load_req.mPath.findIndex(".bactorpack") == -1) {
                 sead::FormatFixedSafeString<256> message(
                     "\n\u2193\u2193\u2193\n\u8981\u6c42\u5b9f\u884c\u8005 : "
@@ -1323,7 +1326,7 @@ u32 ResourceMgrTask::getResourceSize(const sead::SafeString& name, void* userdat
     for (const auto& entry : mFileDevicePrefixes) {
         if (entry.getUserData() == userdata) {
             const u32 size = mResourceInfoContainer.getResourceSize(entry.getPrefix(), name);
-            if (size == 0 && entry.getField28())
+            if (size == 0 && entry.isFallbackToUnprefixed())
                 break;
 
             mFileDevicePrefixesLock.readUnlock();
@@ -1411,8 +1414,8 @@ ResourceUnit* ResourceMgrTask::clearCachesAndGetUnit(const GetUnitArg& arg) {
 
     if (!unit) {
         ClearCachesTaskData data;
-        data._8 = true;
-        data._c = 100;
+        data.mDeleteImmediately = true;
+        data.mCount = 100;
         TaskRequest req;
         req.mLaneId = u8(LaneId::Lane8);
         req.mHasHandle = true;
@@ -1450,13 +1453,13 @@ ResourceUnit* ResourceMgrTask::clearCachesAndGetUnit(const GetUnitArg& arg) {
 
 void ResourceMgrTask::setActorCreateInitializerThreads(
     const SetActorCreateInitializerThreadsArg& arg) {
-    mFlags.set(Flag::_8);
+    mFlags.set(Flag::HasActorCreateInitializerThreads);
     mActorCreateInitializerThreads = arg.threads;
     stubbedLogFunction();
 }
 
 void ResourceMgrTask::clearActorCreateInitializerThreads() {
-    mFlags.reset(Flag::_8);
+    mFlags.reset(Flag::HasActorCreateInitializerThreads);
     mActorCreateInitializerThreads = nullptr;
     stubbedLogFunction();
 }
@@ -1578,8 +1581,8 @@ bool ResourceMgrTask::initTempResourceLoader(TempResourceLoader* loader,
 }
 
 bool ResourceMgrTask::isOutOfMemory() const {
-    if (mFlags.isOn(Flag::_1000)) {
-        mFlags.reset(Flag::_1000);
+    if (mFlags.isOn(Flag::OutOfMemory)) {
+        mFlags.reset(Flag::OutOfMemory);
         return true;
     }
 
@@ -1824,7 +1827,8 @@ void ResourceMgrTask::getHeapSizeForResLoad(ResourceSizeInfo* info,
 
     if (arg->alloc_size)
         info->alloc_size = arg->alloc_size;
-    else if (!GameConfig::getInstance()->_3d9 && (str.endsWith("byml") || str.endsWith("sarc"))) {
+    else if (!GameConfig::getInstance()->mSkipBymlSarcSizeCheck &&
+             (str.endsWith("byml") || str.endsWith("sarc"))) {
         u32 file_size = 0;
         if (!file_device->tryGetFileSize(&file_size, str)) {
             info->buffer_size = 0;
@@ -1897,8 +1901,8 @@ void ResourceMgrTask::defragAllMemoryMgr() {
         return;
     }
 
-    _4c8 = -1;
-    _4cc = 0;
+    mDefragTotalUnitCount = -1;
+    mDefragDoneUnitCount = 0;
 
     mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::Lane0));
     mMovableMemoryThread->getTaskQueue()->blockTasksAndReloadThreads(u8(LaneId::Lane1));
@@ -2019,10 +2023,10 @@ bool ResourceMgrTask::defragMemory_readResDataInLargeBuf(void* userdata) {
 
     {
         auto lock = sead::makeScopedLock(mArenasCS);
-        _4c8 = 0;
+        mDefragTotalUnitCount = 0;
         for (OverlayArena& a : mArenas.robustRange()) {
             if (!a.isFlag1Set())
-                _4c8 += a.getNumUnits();
+                mDefragTotalUnitCount += a.getNumUnits();
         }
     }
 
@@ -2030,7 +2034,7 @@ bool ResourceMgrTask::defragMemory_readResDataInLargeBuf(void* userdata) {
         if (a.isFlag1Set())
             stubbedLogFunction();
         else
-            a.defragMemoryStuff(buffer, 0x1e00000, &_4cc);
+            a.defragMemoryStuff(buffer, 0x1e00000, &mDefragDoneUnitCount);
     }
 
     {

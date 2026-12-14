@@ -28,10 +28,14 @@ public:
     /// A single patch job. Jobs are queued by update() and consumed by the terrain renderer.
     struct Job {
         sead::BoundBox2f mBounds;  // 0x00
-        void* _10;                 // 0x10
-        u64 _18;                   // 0x18
-        u64 _20;                   // 0x20
-        void* _28;                 // 0x28
+        /// Data the patch is painted from.
+        void* mData;  // 0x10
+        /// Blend weight; callers queue a single-precision fade factor here.
+        u64 mWeight;  // 0x18
+        /// Height/amplitude scale; callers queue a single-precision value here.
+        u64 mHeight;  // 0x20
+        /// Object that requested the patch.
+        void* mOwner;  // 0x28
     };
     KSYS_CHECK_SIZE_NX150(Job, 0x30);
 
@@ -47,7 +51,7 @@ public:
     };
 
     bool create(const MapPatcherParam& param);
-    bool update(s32 index, const sead::BoundBox2f& bounds, void* data, u64 value, u64 value2,
+    bool update(s32 index, const sead::BoundBox2f& bounds, void* data, u64 weight, u64 height,
                 void* owner);
 
 private:

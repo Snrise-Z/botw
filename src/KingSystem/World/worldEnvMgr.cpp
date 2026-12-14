@@ -478,15 +478,6 @@ float EnvMgr::getConcentrationDarkness() const {
     return 0.0f;
 }
 
-bool EnvMgr::isPaletteSetTransitionDone() const {
-    if (mPaletteSetTransition >= 1.0f)
-        return true;
-#ifdef MATCHING_HACK_NX_CLANG
-    asm("");
-#endif
-    return false;
-}
-
 void EnvMgr::worldMgrCalc2() {}
 
 int EnvMgr::getPaletteSet() const {

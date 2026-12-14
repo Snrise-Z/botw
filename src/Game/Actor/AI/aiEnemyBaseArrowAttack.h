@@ -11,8 +11,19 @@ public:
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void loadParams_() override;
+    bool isChangeable() const override;
+    bool isFinished() const override;
 
 protected:
+    void calc_() override;
+
+    virtual void changeToReloadChild();
+    virtual void changeToAttackChild();
+    virtual void updateChildTargetPos();
+    virtual void updateExtraMaybe();
+
+    void changeToPrepare();
+
     // static_param at offset 0x38
     const int* mWeaponIdx_s{};
     // static_param at offset 0x40
