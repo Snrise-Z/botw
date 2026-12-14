@@ -18,7 +18,8 @@ public:
     /* 0xb90 */ ksys::act::BaseProcLink mAttackerLink;
     /* 0xba0 */ ksys::act::BaseProcLink mOwnerLink;
     /* 0xbb0 */ u8 _bb0[0x20];
-    /// Link to the actor this bullet is associated with; used by uking::act::getBulletLinkedToActor.
+    /// Link to the actor this bullet is associated with; used by
+    /// uking::act::getBulletLinkedToActor.
     /* 0xbd0 */ ksys::act::BaseProcLink mLinkedActorLink;
 };
 
