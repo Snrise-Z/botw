@@ -211,6 +211,7 @@ public:
     const sead::Matrix34f& getMtx() const { return mMtx; }
     gsys::Model* getModel() const { return mModel; }
     const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
+    void getHomeMtx(sead::Matrix34f* out) const;
     void getHomePos(sead::Vector3f* pos) const;
     /// Fills @a pos with the actor's world position (offset by its local drop offset).
     bool x_18(sead::Vector3f* pos) const;
@@ -438,7 +439,19 @@ public:
 
     void xlinkEventOn(s32 event, bool x, bool y);
 
+    void nullsub_4648();
     void nullsub_4649();  // Some kind of logging which has been excluded from the build?
+
+    /// Deletes the actor if its placement object has been unlinked.
+    void deleteIfPlacementStuff();
+    /// Decrements the timer that delays job pushes.
+    void decrementSkipJobPushTimer();
+    /// Finalises pre-delete preparation; always reports that it is done.
+    PreDeletePrepareResult isDonePreparingForPreDelete();
+    /// Updates the velocity-related state. Called by the job push handling.
+    void x_14(bool arg);
+    /// Handles model fade in/out and delete distance checks.
+    void x_16();
 
     sead::TypedBitFlag<ActorFlag2>& getActorFlags2() { return mActorFlags2; }
     const sead::TypedBitFlag<ActorFlag2>& getActorFlags2() const { return mActorFlags2; }

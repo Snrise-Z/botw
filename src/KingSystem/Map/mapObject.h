@@ -135,6 +135,8 @@ public:
 
     sead::Vector3f getScale() const;
     sead::Vector3f getRotate() const;
+    /// Stubbed out in release builds; the implementation returns a null pointer.
+    void* stubbed(bool);
     void setTranslate(const sead::Vector3f& translate);
     void setTraverseDist(f32 dist);
 
