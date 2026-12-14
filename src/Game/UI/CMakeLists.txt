@@ -9,6 +9,8 @@ target_sources(uking PRIVATE
   uiDurationTimer.h
   uiFadeProgress.cpp
   uiFadeProgress.h
+  uiHeroPathTrackLoader.cpp
+  uiHeroPathTrackLoader.h
   uiItemIconPart.cpp
   uiItemIconPart.h
   uiItemSpIconPart.h

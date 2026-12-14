@@ -61420,7 +61420,7 @@ Address,Quality,Size,Name
 0x0000007100a842e4,U,000112,uking::ui::HeroPathTrackLoader::dtor
 0x0000007100a84354,U,000108,uking::ui::HeroPathTrackLoader::dtorDelete
 0x0000007100a843c0,U,000052,uking::ui::HeroPathTrackLoader::calcLoad
-0x0000007100a843f4,U,003184,uking::ui::HeroPathTrackLoader::buildFromTrackBlocks
+0x0000007100a843f4,M,003184,_ZN5uking2ui19HeroPathTrackLoader20buildFromTrackBlocksEv
 0x0000007100a85064,U,000344,uking::ui::HeroPathTrackLoader::loadTrackBlockFiles
 0x0000007100a851bc,U,001932,uking::ui::HeroPathTrackLoader::findTrackPointNearestSavePos
 0x0000007100a85948,U,001148,
