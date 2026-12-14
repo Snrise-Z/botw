@@ -13,6 +13,8 @@ public:
 
 protected:
     void loadEventParamsImpl_() override;
+    f32 getPatternFovy(const Pattern& pattern) const override;
+    bool isAccept1FrameDelay() const override;
 
     // dynamic_param at offset 0x360
     bool* mAccept1FrameDelay_d{};
