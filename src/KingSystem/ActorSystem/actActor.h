@@ -491,6 +491,8 @@ public:
 
     PhysicsUserTag& getPhysicsUserTag() { return mPhysicsUserTag; }
 
+    PhysicsConstraints& getConstraints() { return mConstraints; }
+
     /// The awareness source holder that carries the actor's own awareness state.
     AwarenessSourceHolder* getAwarenessSourceHolder() const { return mAwarenessSourceHolder; }
 

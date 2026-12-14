@@ -7,6 +7,7 @@
 #include "gsys/gsysAnimationAccessKey.h"
 #include "gsys/gsysG3dResAnimationEx.h"
 #include "gsys/gsysMaterialAnmSlot.h"
+#include "gsys/gsysModelAnimationDebugInfo.h"
 #include "gsys/gsysSkeletalAnm.h"
 #include "gsys/gsysSkeletalAnmSlot.h"
 
@@ -36,6 +37,8 @@ public:
     sead::Buffer<SkeletalAnmSlot>& getSkeletalAnmSlots() { return mSkeletalAnmSlots; }
     sead::Buffer<MaterialAnmSlot>& getMaterialAnmSlots() { return mMaterialAnmSlots; }
 
+    void setAnimationDebugInfo(ModelAnimationDebugInfo* info) { mAnimationDebugInfo = info; }
+
 private:
     u8 _00[0x10];                                     // 0x00
     sead::Buffer<void*> _10;                          // 0x10
@@ -44,7 +47,8 @@ private:
     sead::Buffer<MaterialAnmSlot> mMaterialAnmSlots;  // 0x50
     sead::Buffer<SkeletalAnm> mSkeletalAnms;          // 0x60
     sead::Buffer<void*> _70;                          // 0x70
-    u8 _80[0xc8 - 0x80];                              // 0x80
+    u8 _80[0xc0 - 0x80];                              // 0x80
+    ModelAnimationDebugInfo* mAnimationDebugInfo;     // 0xc0
 };
 KSYS_CHECK_SIZE_NX150(ModelAnimation, 0xc8);
 

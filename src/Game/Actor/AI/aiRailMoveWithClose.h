@@ -24,5 +24,6 @@ protected:
     // static_param at offset 0xb0
     const float* mSpeed_s{};
 };
+KSYS_CHECK_SIZE_NX150(RailMoveWithClose, 0xb8);
 
 }  // namespace uking::ai

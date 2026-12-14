@@ -2,6 +2,10 @@
 
 #include "KingSystem/Resource/resHandle.h"
 
+namespace gsys {
+class ModelResource;
+}
+
 namespace ksys::res {
 
 class ModelResource;
@@ -14,6 +18,7 @@ public:
     ~ResDerived() override;
 
     ModelResource* getModelRes();
+    gsys::ModelResource* getGsysModelResource();
 };
 
 }  // namespace ksys::res
