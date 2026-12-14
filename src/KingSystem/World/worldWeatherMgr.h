@@ -132,9 +132,9 @@ public:
     u32 mLightningStateTimer;     // 0x360
     u32 mLightningPosTimer;       // 0x364
     u32 mLightningTimerDone;      // 0x368
-    u32 mLightningCooldown0;      // 0x36c
-    u32 mLightningCooldown1;      // 0x370
-    u32 mLightningCooldown2;      // 0x374
+    u32 mBluffThunderOffTimer;    // 0x36c
+    u32 mLightningCooldown0;      // 0x370
+    u32 mLightningCooldown1;      // 0x374
     u32 mLastHour;                // 0x378
     u32 mBlueskyRainRate;         // 0x37c
     u32 mUseDebugRainIntensity;   // 0x380

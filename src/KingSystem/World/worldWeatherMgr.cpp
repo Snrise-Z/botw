@@ -126,9 +126,9 @@ WeatherMgr::WeatherMgr() {
     mLightningStateTimer = 0;
     mLightningPosTimer = 0;
     mLightningTimerDone = 0;
+    mBluffThunderOffTimer = 0;
     mLightningCooldown0 = 0;
     mLightningCooldown1 = 0;
-    mLightningCooldown2 = 0;
     mLastHour = 0xff;
     mBlueskyRainRate = 5;
     mUseDebugRainIntensity = 0;

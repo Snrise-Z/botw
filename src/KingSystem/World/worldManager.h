@@ -292,8 +292,13 @@ private:
     float mClimateTransitionProgress = 1.0;
     float mMapEdgeWindSpeed = 1.0;
     float mManualWindSpeed = 5.0;
+
+public:
+    // Written by the weather tag AI.
     float mTempDirectDayExtra = InvalidTemperature;
     float mTempDirectNightExtra = InvalidTemperature;
+
+private:
     float mTempDirectDay = InvalidTemperature;
     float mTempDirectNight = InvalidTemperature;
     /// Camera distance stored by setCameraDistForRemainsElectric.
@@ -310,7 +315,12 @@ private:
     TemperatureExtreme mTempExtreme = TemperatureExtreme::None;
     /// Countdown after which mTempExtreme is reset to None.
     int mTempExtremeTimer = 0;
+
+public:
+    // Written by the weather tag AI to mark the temperature override as pending.
     int mTempDirectTimer = 0;
+
+private:
     int mTempDirectDayTimer = 0;
     int mTempDirectNightTimer = 0;
     /// Countdown for the camera distance override set by setCameraDistForRemainsElectric.
