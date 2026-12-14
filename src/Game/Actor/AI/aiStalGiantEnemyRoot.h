@@ -3,11 +3,31 @@
 #include "Game/Actor/AI/aiStalEnemyRoot.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+namespace uking::act {
+class BonePairLink;
+void initBonePairLink(BonePairLink* link);
+}  // namespace uking::act
+
 namespace uking::ai {
 
 class StalGiantEnemyRoot : public StalEnemyRoot {
     SEAD_RTTI_OVERRIDE(StalGiantEnemyRoot, StalEnemyRoot)
 public:
+    /// Links a pair of bones of the giant stal.
+    struct HookBoneLink {
+        sead::SafeString mName;                // 0x00
+        u64 _10 = 0;                           // 0x10
+        s32 _18 = -1;                          // 0x18
+        sead::FixedSafeString<64> mBoneName0;  // 0x20
+        sead::FixedSafeString<64> mBoneName1;  // 0x78
+        // The bone pair link; its type has not been decompiled yet.
+        u8 _d0[0xb0];  // 0xd0
+
+        HookBoneLink() {
+            uking::act::initBonePairLink(reinterpret_cast<uking::act::BonePairLink*>(_d0));
+        }
+    };
+
     explicit StalGiantEnemyRoot(const InitArg& arg);
     ~StalGiantEnemyRoot() override;
 
