@@ -1,0 +1,93 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include <gfx/seadViewport.h>
+#include <hostio/seadHostIONode.h>
+
+#include <common/aglRenderBuffer.h>
+#include <common/aglRenderTarget.h>
+#include <common/aglTextureData.h>
+
+#include "KingSystem/Graphics/aglTextureSampler.h"
+#include "KingSystem/Graphics/aglUniformBlock.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace gsys {
+
+/// Holds the render buffers and textures that are used to render one scene.
+class RenderBufferContext : public sead::hostio::Node {
+public:
+    /// The render targets and texture samplers for one screen buffer.
+    class BufferData {
+    public:
+        BufferData();
+        ~BufferData();
+
+        /// Enables or disables the hierarchical Z buffer for this screen buffer.
+        void enableHiZ(bool enable);
+
+    private:
+        agl::RenderBuffer mRenderBuffer;  // 0x000
+        agl::RenderTargetColor mColor0;   // 0x068
+        agl::RenderTargetColor mColor1;   // 0x1e0
+        agl::RenderTargetColor mColor2;   // 0x358
+        agl::RenderTargetDepth mDepth;    // 0x4d0
+        agl::TextureData* mTexture0;      // 0x648
+        agl::TextureData* mTexture1;      // 0x650
+        agl::TextureData* mTexture2;      // 0x658
+        agl::TextureSampler mSampler0;    // 0x660
+        agl::TextureSampler mSampler1;    // 0x7d0
+        agl::TextureSampler mSampler2;    // 0x940
+        agl::TextureSampler mSampler3;    // 0xab0
+        u64 _c20;                         // 0xc20
+        u32 _c28;                         // 0xc28
+        u64 _c30;                         // 0xc30
+        sead::Viewport mViewport;         // 0xc38
+    };
+    KSYS_CHECK_SIZE_NX150(BufferData, 0xc60);
+
+    /// The full set of buffers, textures and viewports for one screen buffer and its layers.
+    class Context {
+    public:
+        Context();
+        ~Context();
+
+    private:
+        void* _0 = nullptr;                // 0x0000
+        u32 _8 = 0;                        // 0x0008
+        sead::Viewport mViewport0;         // 0x0010
+        agl::RenderBuffer mRenderBuffer0;  // 0x0038
+        agl::RenderTargetColor mColor0;    // 0x00a0
+        agl::TextureData mTexture0;        // 0x0218
+        agl::TextureSampler mSampler0;     // 0x0340
+        u64 _4b0;                          // 0x04b0
+        BufferData mBufferData0;           // 0x04b8
+        BufferData mBufferData1;           // 0x1118
+        BufferData mBufferData2;           // 0x1d78
+        agl::RenderBuffer mRenderBuffer1;  // 0x29d8
+        agl::RenderTargetColor mColor1;    // 0x2a40
+        u64 _2bb8;                         // 0x2bb8
+        agl::TextureSampler mSampler1;     // 0x2bc0
+        sead::Viewport mViewport1;         // 0x2d30
+        agl::RenderBuffer mRenderBuffer2;  // 0x2d58
+        agl::RenderTargetColor mColor2;    // 0x2dc0
+        u64 _2f38;                         // 0x2f38
+        agl::TextureSampler mSampler2;     // 0x2f40
+        sead::Viewport mViewport2;         // 0x30b0
+        u64 _30d8;                         // 0x30d8
+        agl::TextureData mTexture1;        // 0x30e0
+        u64 _3208;                         // 0x3208
+        u64 _3210;                         // 0x3210
+        agl::UniformBlock mUniformBlock;   // 0x3218
+        u64 _3290;                         // 0x3290
+        agl::RenderTargetColor mColor3;    // 0x3298
+        agl::TextureSampler mSampler3;     // 0x3410
+        u64 _3580;                         // 0x3580
+        agl::RenderTargetColor mColor4;    // 0x3588
+        agl::TextureSampler mSampler4;     // 0x3700
+        u64 _3870;                         // 0x3870
+    };
+    KSYS_CHECK_SIZE_NX150(Context, 0x3878);
+};
+
+}  // namespace gsys

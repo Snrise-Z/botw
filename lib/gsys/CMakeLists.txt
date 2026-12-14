@@ -49,7 +49,13 @@ add_library(gsys OBJECT
   include/gsys/gsysParticleConfig.h
   include/gsys/gsysParticleMgr.h
   include/gsys/gsysPointLight.h
+  include/gsys/gsysProcessMeter.h
+  include/gsys/gsysRenderBufferContext.h
+  include/gsys/gsysResourceEditor.h
+  include/gsys/gsysShaderHolder.h
+  include/gsys/gsysSnapshotTexture.h
   include/gsys/gsysSpotLight.h
+  include/gsys/gsysSystemJob.h
   include/gsys/gsysSystemTask.h
   include/gsys/gsysViewer.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
@@ -77,7 +83,13 @@ add_library(gsys OBJECT
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysParticleConfig.cpp
   src/gsys/gsysPointLight.cpp
+  src/gsys/gsysProcessMeter.cpp
+  src/gsys/gsysRenderBufferContext.cpp
+  src/gsys/gsysResourceEditor.cpp
+  src/gsys/gsysShaderHolder.cpp
+  src/gsys/gsysSnapshotTexture.cpp
   src/gsys/gsysSpotLight.cpp
+  src/gsys/gsysSystemJob.cpp
   src/gsys/gsysSystemTask.cpp
   src/gsys/gsysViewer.cpp
 )
