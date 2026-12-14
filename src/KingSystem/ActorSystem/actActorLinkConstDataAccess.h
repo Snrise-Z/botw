@@ -199,6 +199,12 @@ ksys::map::Object* findLinkReferenceObj(BaseProc* proc, const sead::SafeString& 
 ksys::map::Object* findLinkReferenceObj(Actor* actor, const sead::SafeString& name,
                                         const sead::SafeString& unique_name);
 
+/// Acquires the proc referenced by @a link and finds the map object in its link data that
+/// matches @a name and @a unique_name. The body (at 0x7100ee25f0) has not been decompiled yet;
+/// only its signature is known.
+ksys::map::Object* findLinkReferenceObj(BaseProcLink* link, const sead::SafeString& name,
+                                        const sead::SafeString& unique_name, s32* out_index);
+
 /// Returns @a actor's proc link in the active event, or the dummy proc link if there is none.
 BaseProcLink* getBaseProcLinkForActorOrDummy(Actor* actor);
 
