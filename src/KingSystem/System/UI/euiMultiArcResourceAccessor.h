@@ -1,9 +1,11 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <nn/ui2d/ui2d_ResourceAccessor.h>
+#include <nn/util/util_IntrusiveList.h>
 
+#include "KingSystem/System/UI/ui2dResourceTextureInfo.h"
 #include "KingSystem/Utils/Types.h"
-#include "nn/ui2d/ui2d_ResourceAccessor.h"
 
 namespace nn::gfx {
 class ResTextureFile;
@@ -17,6 +19,17 @@ class ArcResourceMgr;
 class MultiArcResourceAccessor : public nn::ui2d::ResourceAccessor {
 public:
     NN_RUNTIME_TYPEINFO(nn::ui2d::ResourceAccessor)
+
+    /// A named texture that has been loaded through the accessor.
+    class TextureLink : public nn::util::IntrusiveListNode {
+    public:
+        explicit TextureLink(const char* name);
+
+    private:
+        nn::ui2d::ResourceTextureInfo mTextureInfo;  // 0x10
+        char* mName;                                 // 0x28
+    };
+    KSYS_CHECK_SIZE_NX150(TextureLink, 0x30);
 
     void attachArchive(void* data, nn::gfx::ResTextureFile* file);
 

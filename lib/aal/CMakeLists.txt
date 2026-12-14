@@ -169,6 +169,7 @@ add_library(aal OBJECT
   src/aal/StreamingViewer.cpp
   src/aal/SystemAccessor.cpp
   src/aal/UnifiablePosition.cpp
+  src/aal/UnitDistanceCurve.cpp
   src/aal/UnitDistanceCurveReader.cpp
   src/aal/UnitDistanceCurveXmlReader.cpp
   src/aal/UnitDistanceCurveXmlReaderLoad.cpp
