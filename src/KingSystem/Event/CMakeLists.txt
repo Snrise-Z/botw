@@ -9,6 +9,7 @@ target_sources(uking PRIVATE
   evtActorBinding.h
   evtActorBindings.cpp
   evtActorBindings.h
+  evtActorCreateArg.h
   evtActorFactory.h
   evtActorManager.cpp
   evtActorManager.h
