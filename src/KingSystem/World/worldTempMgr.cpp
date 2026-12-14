@@ -65,8 +65,8 @@ TempMgr::TempMgr() {
 void TempMgr::reset() {
     mHumidity = 0.0f;
     mTemperature = 23.0f;
-    _40 = 23.0f;
-    _44 = 23.0f;
+    mTemperatureForUI = 23.0f;
+    mPlayerTemperature = 23.0f;
     mTemperature2 = 23.0f;
     mVFRTemperature.value = 23.0f;
     mVFRTemperature.prev_value = 23.0f;
@@ -76,9 +76,9 @@ void TempMgr::reset() {
     mCurrentHour = -1;
     mCurrentClimate = Climate(-1);
     mMoisture = 0.0f;
-    _74 = 0.0f;
-    _78 = 0.0f;
-    _7c = 0;
+    mWeatherMoistureTimer = 0.0f;
+    mWeatherMoisture = 0.0f;
+    mMoistureTimer = 0;
     mWeatherOffset = 0.0f;
     mPlayerElevation = 0.0f;
     mTempExtreme = 0.0f;
@@ -173,13 +173,13 @@ void TempMgr::calcType2_() {
             moisture += manager->getEnvMgr()->mWeatherInfluences[0].AddMoisture.ref();
             bloom_threshold = manager->getEnvMgr()->mWeatherInfluences[0].BloomThreshhold.ref();
             bloom_intensity = manager->getEnvMgr()->mWeatherInfluences[0].BloomIntencity.ref();
-            _74 = 0.5f;
+            mWeatherMoistureTimer = 0.5f;
             weather_influence_active = true;
             break;
         case WeatherType::Rain:
             moisture += manager->getEnvMgr()->mWeatherInfluences[2].AddMoisture.ref();
-            _74 = 15.0f;
-            _78 = manager->getEnvMgr()->mWeatherInfluences[2].AddMoisture.ref();
+            mWeatherMoistureTimer = 15.0f;
+            mWeatherMoisture = manager->getEnvMgr()->mWeatherInfluences[2].AddMoisture.ref();
             bloom_threshold = manager->getEnvMgr()->mWeatherInfluences[2].BloomThreshhold.ref();
             bloom_intensity = manager->getEnvMgr()->mWeatherInfluences[2].BloomIntencity.ref();
             weather_influence_active = true;
@@ -187,32 +187,32 @@ void TempMgr::calcType2_() {
         case WeatherType::HeavyRain:
         case WeatherType::ThunderRain:
             moisture += manager->getEnvMgr()->mWeatherInfluences[3].AddMoisture.ref();
-            _74 = 15.0f;
-            _78 = manager->getEnvMgr()->mWeatherInfluences[3].AddMoisture.ref();
+            mWeatherMoistureTimer = 15.0f;
+            mWeatherMoisture = manager->getEnvMgr()->mWeatherInfluences[3].AddMoisture.ref();
             bloom_threshold = manager->getEnvMgr()->mWeatherInfluences[3].BloomThreshhold.ref();
             bloom_intensity = manager->getEnvMgr()->mWeatherInfluences[3].BloomIntencity.ref();
             weather_influence_active = true;
             break;
         case WeatherType::Snow:
             moisture += manager->getEnvMgr()->mWeatherInfluences[2].AddMoisture.ref();
-            _74 = 0.5f;
-            _78 = manager->getEnvMgr()->mWeatherInfluences[2].AddMoisture.ref();
+            mWeatherMoistureTimer = 0.5f;
+            mWeatherMoisture = manager->getEnvMgr()->mWeatherInfluences[2].AddMoisture.ref();
             bloom_threshold = manager->getEnvMgr()->mWeatherInfluences[2].BloomThreshhold.ref();
             bloom_intensity = manager->getEnvMgr()->mWeatherInfluences[2].BloomIntencity.ref();
             weather_influence_active = true;
             break;
         case WeatherType::HeavySnow:
             moisture += manager->getEnvMgr()->mWeatherInfluences[3].AddMoisture.ref();
-            _74 = 0.5f;
-            _78 = manager->getEnvMgr()->mWeatherInfluences[3].AddMoisture.ref();
+            mWeatherMoistureTimer = 0.5f;
+            mWeatherMoisture = manager->getEnvMgr()->mWeatherInfluences[3].AddMoisture.ref();
             bloom_threshold = manager->getEnvMgr()->mWeatherInfluences[3].BloomThreshhold.ref();
             bloom_intensity = manager->getEnvMgr()->mWeatherInfluences[3].BloomIntencity.ref();
             weather_influence_active = true;
             break;
         case WeatherType::BlueskyRain:
             moisture += manager->getEnvMgr()->mWeatherInfluences[1].AddMoisture.ref();
-            _74 = 15.0f;
-            _78 = manager->getEnvMgr()->mWeatherInfluences[1].AddMoisture.ref();
+            mWeatherMoistureTimer = 15.0f;
+            mWeatherMoisture = manager->getEnvMgr()->mWeatherInfluences[1].AddMoisture.ref();
             bloom_threshold = manager->getEnvMgr()->mWeatherInfluences[1].BloomThreshhold.ref();
             bloom_intensity = manager->getEnvMgr()->mWeatherInfluences[1].BloomIntencity.ref();
             weather_influence_active = true;
@@ -226,27 +226,27 @@ void TempMgr::calcType2_() {
         moisture = sead::Mathf::min(100.0f, moisture);
     } else {
         moisture = sead::Mathf::min(100.0f, moisture);
-        if (_74 > 0.0f)
-            moisture += _78;
+        if (mWeatherMoistureTimer > 0.0f)
+            moisture += mWeatherMoisture;
 
         if (manager->getTimeMgr()->isTimeFlowingNormally()) {
             const float delta =
                 manager->getTimeMgr()->getTimeStep() * VFR::instance()->getDeltaFrame();
-            _74 = sead::Mathf::clampMin(_74 - delta, 0.0f);
+            mWeatherMoistureTimer = sead::Mathf::clampMin(mWeatherMoistureTimer - delta, 0.0f);
         }
     }
 
     bool decremented_timer = false;
-    if (_7c != 0) {
-        _7c--;
+    if (mMoistureTimer != 0) {
+        mMoistureTimer--;
         decremented_timer = true;
     }
 
     float moisture_target = moisture;
     if (manager->getFogType() != FogType::_0) {
         moisture_target = sead::Mathf::min(1.0f, manager->getWindSpeed() / 10.0f) * 60.0f;
-        if (_74 > 0.0f)
-            moisture_target += _78;
+        if (mWeatherMoistureTimer > 0.0f)
+            moisture_target += mWeatherMoisture;
     }
 
     float max_delta = 0.1f;
@@ -261,7 +261,7 @@ void TempMgr::calcType2_() {
 
     VFR::lerp(&mHumidity, moisture_target, 0.1f, max_delta, 0.01f);
 
-    const bool moisture_influence_finished = _74 <= 0.0f;
+    const bool moisture_influence_finished = mWeatherMoistureTimer <= 0.0f;
     const bool lerp_bloom = weather_influence_active || moisture_influence_finished;
     if (lerp_bloom) {
         VFR::lerp(&mBloomThreshold, bloom_threshold, 0.01f, 0.01f, 0.005f);
@@ -296,7 +296,7 @@ void TempMgr::calcType1_() {
         break;
     }
 
-    _40 = _44;
+    mTemperatureForUI = mPlayerTemperature;
     mTemperature2 = offset + vfr.value;
     mTemperature = offset + vfr.value;
 }
@@ -332,7 +332,7 @@ void TempMgr::setInstantTemperature() {
 }
 
 void TempMgr::x() {
-    _7c = 2;
+    mMoistureTimer = 2;
     _80 = 0.2f;
 }
 
