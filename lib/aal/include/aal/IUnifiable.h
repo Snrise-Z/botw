@@ -11,6 +11,8 @@ class Listener;
 /// Interface for objects whose position takes part in unified-audio placement.
 class IUnifiable {
 public:
+    virtual ~IUnifiable() = default;
+
     /// Computes the object position relative to @p listener. Returns whether a position was
     /// produced.
     virtual bool calcUnifiablePositions(const Listener& listener, sead::Vector3f* localPos,
@@ -19,8 +21,10 @@ public:
     }
 
 protected:
+    friend class SpeakerBalanceUnifier;
+
     sead::ListNode mListNode;  // 0x08
-    u8 _18[8];                 // 0x18
+    IUnifiable* mSelf;         // 0x18 (points back to this object's IUnifiable interface)
     sead::ListImpl* mList;     // 0x20
 };
 

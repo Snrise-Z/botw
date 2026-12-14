@@ -104,8 +104,11 @@ add_library(aal OBJECT
   include/aal/SpatialCalculatorFactory.h
   include/aal/SpatialCalculatorPool.h
   include/aal/SpatialSetting.h
+  include/aal/SpeakerBalanceUnifier.h
+  include/aal/SpeakerBalanceUnifierArea.h
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
+  include/aal/SpeakerChannelVolume.h
   include/aal/SpatialCalculator.h
   include/aal/SpatialCalcResult.h
   include/aal/SpatialPlayingParam.h
@@ -159,6 +162,7 @@ add_library(aal OBJECT
   src/aal/RollOffCurveXmlReader.cpp
   src/aal/RollOffCurveXmlWriter.cpp
   src/aal/SDKFoundation.cpp
+  src/aal/SpeakerBalanceUnifier.cpp
   src/aal/StreamingViewer.cpp
   src/aal/SystemAccessor.cpp
   src/aal/UnifiablePosition.cpp
