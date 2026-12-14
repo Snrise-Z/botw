@@ -12,6 +12,14 @@ class StasisMgr {
     SEAD_SINGLETON_DISPOSER(StasisMgr)
 
 public:
+    /// A single object the stasis rune is tracking.
+    struct TargetEntry {
+        ksys::act::BaseProcLink mLink;  // 0x00
+        // The damage record and the effect link; not decompiled yet.
+        u8 _10[0x2c8];              // 0x10
+        sead::CriticalSection mCs;  // 0x2d8
+    };
+
     virtual ~StasisMgr();
 
     /// @return the remaining stasis cooldown as a ratio in [0, 1].

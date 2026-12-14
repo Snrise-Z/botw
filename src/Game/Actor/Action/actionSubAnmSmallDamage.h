@@ -19,6 +19,8 @@ public:
 protected:
     void calc_() override;
 
+    void onImpactUpdated() override;
+
     // static_param at offset 0x90
     const int* mSubASSlot_s{};
     // static_param at offset 0x98
