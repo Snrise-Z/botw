@@ -50,9 +50,13 @@ public:
                                const sead::SafeString& name);
     virtual void release_(Model* model, int index);
 
+    bool isEnable() const { return mEnable.ref(); }
+
 private:
     // Data inherited from agl::env::EnvObj, which has not been decompiled yet.
-    u8 _38[0xd8];  // 0x38
+    u8 _38[0x8];                        // 0x38
+    agl::utl::Parameter<bool> mEnable;  // 0x40
+    u8 _60[0x110 - 0x60];               // 0x60
 
     agl::utl::Parameter<sead::FixedSafeString<64>> mModelName;       // 0x110
     agl::utl::Parameter<sead::FixedSafeString<64>> mBonePrefix;      // 0x180
