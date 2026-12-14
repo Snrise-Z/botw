@@ -16,8 +16,6 @@ NavMeshLoadMgr::~NavMeshLoadMgr() {
     unload();
 }
 
-// NON_MATCHING: the compiler guards the load call by testing the entry pointer, while the original
-// tests the state flag and performs the call with a null handle in the (never taken) failure case.
 void NavMeshLoadMgr::load(sead::Heap* heap, const sead::SafeString& path) {
     const auto lock = sead::makeScopedLock(mCS);
 
@@ -26,15 +24,18 @@ void NavMeshLoadMgr::load(sead::Heap* heap, const sead::SafeString& path) {
 
     mPath = path;
 
-    _170 = 0;
-    _178 = 0;
-    _180 = 0;
-    _188 = 0;
-    _18c = 0;
+    mOriginX = 0;
+    mOriginZ = 0;
+    mCellSizeX = 0;
+    mCellSizeZ = 0;
+    mGridSizeX = 0;
+    mGridSizeZ = 0;
+    mGridIndexX = 0;
+    mGridIndexZ = 0;
 
     auto* entries = new (heap, 8, std::nothrow) Entry[1];
     if (entries) {
-        mState = 1;
+        mNumEntries = 1;
         mEntries = entries;
     }
 
@@ -45,8 +46,9 @@ void NavMeshLoadMgr::load(sead::Heap* heap, const sead::SafeString& path) {
     if (auto* mgr = aoc::Manager::instance())
         request.mAocFileDevice = mgr->getFileDeviceForNavMesh(mPath);
 
-    if (mEntries)
-        mEntries->mHandle.load(mPath, &request, nullptr);
+    // mNumEntries is only set together with mEntries, so the fallback is never used.
+    auto* entry = mNumEntries ? mEntries : nullptr;
+    entry->mHandle.load(mPath, &request, nullptr);
 }
 
 }  // namespace ksys::phys

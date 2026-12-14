@@ -148,11 +148,16 @@ public:
     void reset(bool force);
 
     bool hasNearbyPlacedActorWithNameInGroup(const sead::SafeString& name,
-                                             const sead::Vector3f& distance);
+                                             const sead::Vector3f& pos, f32& distance);
 
     void setSpawnInfo(const sead::SafeString& name, s32 count);
     void buildSpawnInfoList(u8 a, u8 b, bool c);
     void sub_710064DA54();
+    void collectNearbyPlacementLocators(sead::PtrArrayImpl* arrays, const sead::Vector3f& pos);
+
+    bool stepSpawnState();
+    bool stepRandomPosRaycast(const sead::Vector3f* pos);
+    void startFlowForNextEntry();
 
     bool sub_710064E178(const sead::SafeString& name, u32 placement_type,
                         const sead::Vector3f& pos);
@@ -182,7 +187,7 @@ private:
     u8 mCellX = 0xFF;
     u8 mCellY = 0xFF;
     /// Number of frames to wait before stepping the spawn state again.
-    s16 mWaitFrames = 0;
+    u16 mWaitFrames = 0;
     /// Spawn setup state (0 = single entry, 1 = list built, 2 = done).
     u8 mState = 0;
     /// Whether the flow matched a spawn entry for the current group.

@@ -42,7 +42,8 @@ private:
     float mTemperatureForUI;
     /// Body temperature reported by the player; source of `mTemperatureForUI`.
     float mPlayerTemperature;
-    VFRValue _48;
+    /// Second VFR value; never read or written by any decompiled function.
+    VFRValue mVFRTemperatureForUI;
     float mStepValue;
     float mTempMax;
     float mTempMin;
@@ -57,7 +58,8 @@ private:
     float mWeatherMoisture;
     /// Countdown that enables faster moisture changes while it is running.
     int mMoistureTimer;
-    float _80;
+    /// Amount the fog is reduced by when the `FogMinusCorrection` parameter is set.
+    float mFogMinusCorrection;
     float mBloomThreshold;
     float mBloomIntensity;
 };
