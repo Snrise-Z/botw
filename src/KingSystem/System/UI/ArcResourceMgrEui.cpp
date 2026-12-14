@@ -1,7 +1,15 @@
 #include <filedevice/seadFileDevice.h>
 #include <filedevice/seadFileDeviceMgr.h>
 #include <filedevice/seadPath.h>
+#include <gfx/nin/seadGraphicsNvn.h>
 #include <new>
+#include <nn/gfx/detail/gfx_MemoryPool-api.nvn.8.h>
+#include <nn/gfx/detail/gfx_ResShaderImpl.h>
+#include <nn/gfx/detail/gfx_Shader-api.nvn.8.h>
+#include <nn/gfx/gfx_ResShader.h>
+#include <nn/gfx/gfx_ResShaderData-api.nvn.h>
+#include <nn/gfx/gfx_ResTexture.h>
+#include <nn/ui2d/ArcExtractor.h>
 #include <prim/seadSafeString.h>
 #include <resource/seadResource.h>
 #include <resource/seadResourceMgr.h>
@@ -9,6 +17,17 @@
 #include "KingSystem/System/UI/ArcResourceMgrEui.h"
 
 namespace eui {
+
+namespace {
+
+// Equivalent to nn::gfx::ResShaderFile::GetShaderContainer(), which the nnware headers declare
+// but do not define.
+nn::gfx::ResShaderContainer* getShaderContainer(nn::gfx::ResShaderFile* file) {
+    return reinterpret_cast<nn::gfx::ResShaderContainer*>(
+        file->GetBinaryFileHeader()->GetFirstBlock());
+}
+
+}  // namespace
 
 ArcResourceMgr::ArcResourceMgr() = default;
 
@@ -119,6 +138,45 @@ void ArcResourceMgr::eraseArchiveFromList(ArcResource* archive) {
 sead::DirectResource* ArcResourceMgr::OneTimeBinaryResourceFactory::newResource_(sead::Heap*, s32) {
     mResourceCreated = true;
     return new (mResourceStorage) sead::DirectResource;
+}
+
+void ArcResourceMgr::finalizeInitializedShaderResource(void* archiveData) {
+    nn::ui2d::ArcExtractor extractor(archiveData);
+    nn::gfx::Device* device = sead::GraphicsNvn::instance()->getDevice();
+
+    for (s32 i = 0, fileCount = extractor.GetFileCount(); i < fileCount; ++i) {
+        void* fileData = extractor.GetFileFast(nullptr, i);
+        if (static_cast<u32*>(fileData)[0] != nn::gfx::ResShaderFile::Signature)
+            continue;
+
+        // The original uses the texture-file variant of ResCast here; the two functions are
+        // identical, and the shader file layout is the same as the texture file layout.
+        nn::gfx::ResShaderFile* shaderFile =
+            reinterpret_cast<nn::gfx::ResShaderFile*>(nn::gfx::ResTextureFile::ResCast(fileData));
+        nn::gfx::ResShaderContainer* container = getShaderContainer(shaderFile);
+        for (s32 j = 0, variationCount = container->GetShaderVariationCount(); j < variationCount;
+             ++j) {
+            nn::gfx::ResShaderVariation* variation =
+                getShaderContainer(shaderFile)->GetResShaderVariation(j);
+            nn::gfx::detail::ShaderImpl<nn::gfx::ApiVariationNvn8>* shader =
+                static_cast<nn::gfx::detail::ShaderImpl<nn::gfx::ApiVariationNvn8>*>(
+                    variation->GetResShaderProgram(nn::gfx::ShaderCodeType_Binary)
+                        ->ToData()
+                        .pObj.Get());
+            if (shader->ToData()->state !=
+                nn::gfx::ShaderImplData<nn::gfx::ApiVariationNvn8>::State_NotInitialized)
+                shader->Finalize(device);
+        }
+
+        nn::gfx::ResShaderContainer* finalized = getShaderContainer(shaderFile);
+        nn::gfx::NvnShaderPool* pool =
+            static_cast<nn::gfx::NvnShaderPool*>(finalized->ToData().pShaderBinaryPool.Get());
+        auto* memoryPool = static_cast<nn::gfx::detail::MemoryPoolImpl<nn::gfx::ApiVariationNvn8>*>(
+            pool->pMemoryPool.Get());
+        if (memoryPool->ToData()->state ==
+            nn::gfx::MemoryPoolImplData<nn::gfx::ApiVariationNvn8>::State_Initialized)
+            nn::gfx::detail::ResShaderContainerImpl::Finalize(finalized, device);
+    }
 }
 
 }  // namespace eui

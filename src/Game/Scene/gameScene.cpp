@@ -90,15 +90,17 @@ GameScene::GameScene()
     auto& methods = mDrawMethods.getDrawMethods();
     methods[0]->mName = "GameScene_Layout";
     methods[0]->mType = 2;
-    new (methods[0]->_3c) DrawMethodFunction(&sDrawMethod, &GameSceneDrawMethod::drawLayoutScene);
+    new (&methods[0]->mCallback)
+        DrawMethodFunction(&sDrawMethod, &GameSceneDrawMethod::drawLayoutScene);
 
     methods[1]->mName = "Ksys_DrawScene";
     methods[1]->mType = 2;
-    new (methods[1]->_3c) DrawMethodFunction(&sDrawMethod, &GameSceneDrawMethod::drawKsysScene);
+    new (&methods[1]->mCallback)
+        DrawMethodFunction(&sDrawMethod, &GameSceneDrawMethod::drawKsysScene);
 
     methods[2]->mName = "GameScene_Debug";
     methods[2]->mType = 2;
-    new (methods[2]->_3c)
+    new (&methods[2]->mCallback)
         DrawMethodFunction(&sDrawMethod, &GameSceneDrawMethod::drawDebugSceneStubbed);
 
     mEvent.resetSignal();

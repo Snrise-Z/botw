@@ -349,9 +349,9 @@ void RagdollInstance::setUseSystemTimeFactor(bool use) {
         body->setUseSystemTimeFactor(use);
 }
 
-void RagdollInstance::clearFlag400000(bool clear) {
+void RagdollInstance::clearNotStasised(bool clear) {
     for (auto* body : mBoneRigidBodies)
-        body->clearFlag400000(clear);
+        body->clearNotStasised(clear);
 }
 
 void RagdollInstance::setEntityMotionFlag200(bool set) {
