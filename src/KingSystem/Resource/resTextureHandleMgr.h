@@ -150,7 +150,7 @@ public:
     ArchiveWork* getArchiveWork() const;
     void clearAllCache();
 
-    /// Whether the manager is currently in its initial (Flag2::_2) state.
+    /// Whether the manager is currently in its initial (Flag2::Initial) state.
     bool isFlag2Set() const;
 
     static void setInstance(TextureHandleMgr* instance);
@@ -159,14 +159,20 @@ public:
 private:
     friend class ResourceMgrTask;
     enum class Flag : u8 {
-        _1 = 0x1,
-        _2 = 0x2,
-        _4 = 0x4,
+        // Set by undecompiled code; doCalc only runs the periodic repair pass while this is set,
+        // and the texture processing paths require it together with ArchiveReady.
+        RepairEnabled = 0x1,
+        // Set by undecompiled code once the texture archive is usable.
+        ArchiveReady = 0x2,
+        // Set by x_2 while the texture archive work is being recreated.
+        ArchiveRebuilding = 0x4,
     };
 
     enum class Flag2 : u8 {
-        _2 = 0x2,
-        _4 = 0x4,
+        // Set at construction; the manager's initial state, queried by isFlag2Set.
+        Initial = 0x2,
+        // Set by x_1 when a repair pass detected a slow operation; consumed by isTooSlow.
+        TooSlow = 0x4,
     };
 
     bool doCalc(void* arg);

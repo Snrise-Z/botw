@@ -1827,7 +1827,8 @@ void ResourceMgrTask::getHeapSizeForResLoad(ResourceSizeInfo* info,
 
     if (arg->alloc_size)
         info->alloc_size = arg->alloc_size;
-    else if (!GameConfig::getInstance()->_3d9 && (str.endsWith("byml") || str.endsWith("sarc"))) {
+    else if (!GameConfig::getInstance()->mSkipBymlSarcSizeCheck &&
+             (str.endsWith("byml") || str.endsWith("sarc"))) {
         u32 file_size = 0;
         if (!file_device->tryGetFileSize(&file_size, str)) {
             info->buffer_size = 0;

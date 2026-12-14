@@ -284,6 +284,9 @@ public:
     void setDeleteDistance(f32 distance) { mDeleteDistanceSq = sead::Mathf::square(distance); }
 
     phys::CharacterController* getCharacterController();
+
+    /// Sets the amount of the actor's model effect (used by warp effects).
+    void x_3(f32 value);
     phys::InstanceSet* getPhysics() const { return mPhysics; }
 
     void clearFlag(ActorFlag flag);
