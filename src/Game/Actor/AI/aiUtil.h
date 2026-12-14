@@ -122,6 +122,32 @@ bool canBackSwiftAttack(f32 dist, f32 angle, ksys::act::Actor* actor);
 /// Makes @a actor hold its weapon of the given kind (used to put weapons back after an event).
 void requestHoldWeapon(ksys::act::Actor* actor, s32 type);
 
+/// Returns whether @a actor has a damage hit from an enemy that is still pending.
+bool hasEnemyPendingDamageHitMaybe(ksys::act::Actor* actor);
+
+/// Tells @a actor's attack action that the player just avoided one of its attacks, using the
+/// given side and back bounds and the angle of the attack.
+void notifyPlayerJustAvoidOnAttackAS(ksys::act::Actor* actor, s32 event_type, f32 side_dist,
+                                     f32 back_dist, f32 angle);
+
+/// Returns whether the attack AS event identified by @a as_name has started for @a actor.
+bool checkASAttackEventStart(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
+                             s32 a4);
+
+/// Returns whether the attack AS event identified by @a as_name has ended for @a actor.
+bool checkASAttackEventEnd(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
+                           s32 a4);
+
+/// Makes @a actor's equipped weapon in slot @a weapon_idx start the attack described by the
+/// direction type parsed from @a as_name.
+void attackWithDirTypeString(ksys::act::Actor* actor, s32 weapon_idx, s32 type,
+                             const sead::SafeString* as_name, const bool* flag, s32 a6, s32 a7,
+                             s32 a8, s32 a9, f32 value, f32 rate);
+
+/// Queues the attack described by @a data on @a actor's equipped weapon in slot @a weapon_idx.
+void setEquippedWeaponPendingData(ksys::act::Actor* actor, s32 weapon_idx,
+                                  const ksys::act::WeaponBase::PendingData* data);
+
 /// Returns whether @a actor is placed on a rail that has at least one point.
 /// The body (0x71005d9f04) has not been decompiled yet; only its signature is known.
 bool hasPlacementRails(ksys::act::Actor* actor);
