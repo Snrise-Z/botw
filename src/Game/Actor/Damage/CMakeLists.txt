@@ -5,10 +5,10 @@ target_sources(uking PRIVATE
     actCommonDamageStatus.h
     actDamageInfoMgr.cpp
     actDamageInfoMgr.h
-    actDamageManager.h
     actDamageManagerBase.cpp
     actDamageManagerBase.h
     actDamageMgr.cpp
+    actDamageMgr.h
     actDamageReactionTable.cpp
     actDamageReactionTable.h
     actDamageStatus.h
