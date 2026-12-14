@@ -21,8 +21,8 @@ void UnitDistanceCurveXmlWriter::write(const UnitDistanceCurve& curve, sead::Hea
         const char* name = AttenuationXml::UnitDistanceCurveElmType::text_(i);
         switch (i) {
         case AttenuationXml::UnitDistanceCurveElmType::CurveType:
-            XmlUtil::addString(root, name,
-                               UnitDistanceCurve::CurveType::text_(curve.getCurveType()), heap);
+            XmlUtil::addString(root, name, UnitDistanceCurve::CurveType::text(curve.getCurveType()),
+                               heap);
             break;
         case AttenuationXml::UnitDistanceCurveElmType::StartValue:
             XmlUtil::addF32(root, name, curve.getStartValue(), heap);

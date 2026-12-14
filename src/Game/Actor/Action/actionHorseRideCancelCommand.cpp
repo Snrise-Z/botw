@@ -2,7 +2,8 @@
 
 namespace uking::action {
 
-HorseRideCancelCommand::HorseRideCancelCommand(const InitArg& arg) : HorseRideCommand(arg) {}
+HorseRideCancelCommand::HorseRideCancelCommand(const InitArg& arg)
+    : HorseRideCommand(arg), mCancelSender(*mActor) {}
 
 HorseRideCancelCommand::~HorseRideCancelCommand() = default;
 
@@ -24,6 +25,10 @@ void HorseRideCancelCommand::loadParams_() {
 
 void HorseRideCancelCommand::calc_() {
     HorseRideCommand::calc_();
+}
+
+bool HorseRideCancelCommand::sendCommand(ksys::act::Actor& actor) {
+    return mCancelSender.sendMessageToActor(actor, true);
 }
 
 }  // namespace uking::action

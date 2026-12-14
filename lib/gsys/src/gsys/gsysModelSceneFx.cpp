@@ -10,6 +10,11 @@ namespace gsys {
 
 ModelSceneFx::CreateArg::CreateArg() : mNumViews(1) {}
 
+static_assert(sizeof(OfxRig<OfxLensFlareImpl>::OfxObj) == 0x28, "OfxObj size mismatch");
+static_assert(sizeof(OfxRig<OfxLensFlareImpl>::OfxHook) == 0x50, "OfxHook size mismatch");
+static_assert(sizeof(ModelSceneFx::OfxResMgr<OfxLensFlareRig, OfxLensFlareImpl>) == 0x68,
+              "OfxResMgr size mismatch");
+
 template <typename Rig, typename Impl>
 ModelSceneFx::OfxResMgr<Rig, Impl>::~OfxResMgr() {
     mFreeObjs.freeBuffer();
@@ -100,6 +105,7 @@ void ModelSceneFx::OfxResMgr<Rig, Impl>::update() {
     }
 }
 
+template class ModelSceneFx::OfxResMgr<OfxLensFlareRig, OfxLensFlareImpl>;
 template class ModelSceneFx::OfxResMgr<OfxLargeLensFlareRig, OfxLargeLensFlareImpl>;
 
 }  // namespace gsys
