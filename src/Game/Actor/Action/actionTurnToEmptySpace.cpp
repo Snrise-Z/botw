@@ -44,9 +44,9 @@ sead::Vector3f* TurnToEmptySpace::getTurnTargetPos() {
     return &mTurnTargetPos;
 }
 
-// NON_MATCHING: the original compiler keeps the evaluated direction and both rotation matrices live
-// in registers (and uses two more callee-saved registers), scheduling the quaternion/matrix
-// arithmetic differently; the control flow and the computed directions are the same.
+// NON_MATCHING: the original compiler keeps the evaluated direction and the rotation matrix live
+// across the whole loop in registers and uses more callee-saved registers, scheduling the inlined
+// quaternion/matrix arithmetic differently; the computed directions and trip count are the same.
 void TurnToEmptySpace::findEmptyDirection() {
     mTurnTargetPos = *mTurnPosition_d;
 
@@ -79,11 +79,11 @@ void TurnToEmptySpace::findEmptyDirection() {
     sead::Quatf quat;
     sead::Matrix33f rot;
 
-    quat.setAxisAngle(sead::Vector3f::ey, *mCheckAngOffset_s);
+    quat.setAxisRadian(sead::Vector3f::ey, *mCheckAngOffset_s);
     rot.fromQuat(quat);
     dir.rotate(rot);
 
-    quat.setAxisAngle(side, *mCheckAngOffsetX_s);
+    quat.setAxisRadian(side, *mCheckAngOffsetX_s);
     rot.fromQuat(quat);
     dir.rotate(rot);
 
@@ -95,7 +95,7 @@ void TurnToEmptySpace::findEmptyDirection() {
     sead::Vector3f out_dir = forward;
     f32 angle = 10.0f;
     f32 sign = 1.0f;
-    for (int i = 0; i < 10; ++i) {
+    for (int i = 0; i < 11; ++i) {
         const sead::Vector3f start = from - dir * cast_offset;
         cast.setStartAndDisplacementScaled(start, dir, displacement);
 
