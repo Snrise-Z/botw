@@ -62,6 +62,15 @@ public:
     /// Sets the distance within which the character considers it has reached its goal.
     void setGoalDistanceTolerance(f32 tolerance);
 
+    /// Sets the goal direction the character should steer towards. NaN values are ignored.
+    void setGoalDir(const sead::Vector3f& dir) {
+        if (dir.isNan())
+            return;
+        mCS.lock();
+        mGoalDir = dir;
+        mCS.unlock();
+    }
+
     /// Clears the result of the last nav mesh query and resets the search state.
     void resetSearchResult() {
         mCS.lock();
@@ -114,7 +123,9 @@ private:
     u8 _224[0x23c - 0x224];           // 0x224
     sead::Vector3f mSearchDirection;  // 0x23c
     sead::Vector3f mPosition;         // 0x248
-    u8 _254[0x40];                    // 0x254
+    u8 _254[0x284 - 0x254];           // 0x254
+    sead::Vector3f mGoalDir;          // 0x284
+    u8 _290[0x294 - 0x290];           // 0x290
     u8 mState;                        // 0x294
     u8 _295[0xf];                     // 0x295
     volatile u32 mNavMeshInfo;        // 0x2a4

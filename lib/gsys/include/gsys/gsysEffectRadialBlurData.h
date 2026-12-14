@@ -2,7 +2,7 @@
 
 #include <basis/seadTypes.h>
 
-#include "KingSystem/Graphics/aglFxRadialBlur.h"
+#include "effect/aglFxRadialBlur.h"
 
 namespace gsys {
 
