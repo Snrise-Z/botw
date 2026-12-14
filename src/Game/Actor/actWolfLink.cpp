@@ -146,7 +146,7 @@ bool WolfLink::searchWolfLinkTarget(f32 search_range, s32 sensor_type, s32 searc
 
             if (auto* rideable = ksys::act::acc::getHorseOptions(accessor)) {
                 if ((rideable->getProcLink().mRideState & 0xff) == 1 ||
-                    rideable->getProcLink()._c == 1) {
+                    rideable->getProcLink().mAppliedRideState == 1) {
                     can_target = false;
                 }
             }
@@ -219,7 +219,7 @@ bool WolfLink::searchWolfLinkTarget(f32 search_range, s32 sensor_type, s32 searc
             bool can_target = true;
             if (auto* rideable = ksys::act::acc::getHorseOptions(accessor)) {
                 if ((rideable->getProcLink().mRideState & 0xff) == 1 ||
-                    rideable->getProcLink()._c == 1) {
+                    rideable->getProcLink().mAppliedRideState == 1) {
                     can_target = false;
                 }
             }
