@@ -16,6 +16,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool shouldEnableContacts() const override;
+    bool shouldKeepContactsEnabled() const override;
+
 protected:
     void calc_() override;
 };

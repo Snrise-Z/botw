@@ -15,19 +15,33 @@ public:
     ~CharacterControllerContactListener() override;
 
 private:
-    CharacterController* mController;           // 0x08
-    u64 _10{};                                  // 0x10
-    MaterialMask mMaterialMask0{0u};            // 0x18
-    MaterialMask mMaterialMask1{0u};            // 0x30
-    sead::Vector3f _48 = sead::Vector3f::zero;  // 0x48
-    sead::Vector3f _54 = sead::Vector3f::zero;  // 0x54
-    u64 _60{0x1f00000000};                      // 0x60
-    u64 _68{};                                  // 0x68
-    bool _70{};                                 // 0x70
-    sead::Vector3f _74 = sead::Vector3f::zero;  // 0x74
-    sead::Vector3f _80 = sead::Vector3f::ey;    // 0x80
-    sead::Vector3f _8c = sead::Vector3f::ez;    // 0x8c
-    sead::Vector3f _98 = sead::Vector3f::zero;  // 0x98
+    CharacterController* mController;  // 0x08
+    /// Whether to apply the vertical velocity bias; set by the character controller together with
+    /// mBiasDirectionEnabled.
+    u32 mBiasEnabled{};                                      // 0x10
+    u32 mContactPointCount{};                                // 0x14
+    MaterialMask mMaterialMask0{0u};                         // 0x18
+    MaterialMask mMaterialMask1{0u};                         // 0x30
+    sead::Vector3f mContactNormal = sead::Vector3f::zero;    // 0x48
+    sead::Vector3f mContactPosition = sead::Vector3f::zero;  // 0x54
+    f32 mMinDistance{};                                      // 0x60
+    /// Contact layer of the rigid body the current contact point was found on.
+    u32 mContactLayer{0x1f};   // 0x64
+    bool mIsNearestContact{};  // 0x68
+    bool mContactProcessed{};  // 0x69
+    /// Whether the bias also adjusts the contact direction; set by the controller.
+    bool mBiasDirectionEnabled{};                           // 0x6a
+    bool mHasContactDirection{};                            // 0x6b
+    bool mNormalizedDirection{};                            // 0x6c
+    bool mHasGroundNormal{};                                // 0x6d
+    bool mSensorContact{};                                  // 0x6e
+    bool mNearGround{};                                     // 0x6f
+    bool mOnGround{};                                       // 0x70
+    u8 _71[0x74 - 0x71];                                    // 0x71
+    sead::Vector3f mAccumDirection = sead::Vector3f::zero;  // 0x74
+    sead::Vector3f mUp = sead::Vector3f::ey;                // 0x80
+    sead::Vector3f mForward = sead::Vector3f::ez;           // 0x8c
+    sead::Vector3f mAccumNormal = sead::Vector3f::zero;     // 0x98
 };
 KSYS_CHECK_SIZE_NX150(CharacterControllerContactListener, 0xa8);
 

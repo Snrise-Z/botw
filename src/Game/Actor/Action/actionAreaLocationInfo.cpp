@@ -2,10 +2,8 @@
 
 namespace uking::action {
 
-AreaLocationInfo::~AreaLocationInfo() = default;
-
 void* AreaLocationInfo::getUserData() {
-    return mPayload;
+    return &mPayload;
 }
 
 }  // namespace uking::action

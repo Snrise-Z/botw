@@ -74,7 +74,7 @@ bool PriestBossClonesSpawn::canFinish() {
         return true;
 
     using Flag = uking::act::PriestBossMetaAIUnit::Flag;
-    return !getPriestBossMetaAIUnit()->mFlags.isOnBit(Flag(Flag::_4));
+    return !getPriestBossMetaAIUnit()->mFlags.isOnBit(Flag(Flag::IsClonesSpawned));
 }
 
 }  // namespace uking::action
