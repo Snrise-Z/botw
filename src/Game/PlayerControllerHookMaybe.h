@@ -15,8 +15,10 @@ public:
     virtual ~PlayerControllerHookMaybe();
 
 private:
-    /* 0x08 */ u32 _8{};
-    /* 0x10 */ void* _10{};
+    /// Flags describing the state of the hook (zero-initialized by the constructor).
+    u32 mFlags{};  // 0x08
+    /// The controller the hook is attached to; no decompiled code reads it yet.
+    void* mController{};  // 0x10
 };
 KSYS_CHECK_SIZE_NX150(PlayerControllerHookMaybe, 0x18);
 

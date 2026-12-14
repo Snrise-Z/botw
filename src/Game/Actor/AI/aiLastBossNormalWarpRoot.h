@@ -15,6 +15,17 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Changes to the "ワープ前" (pre-warp) child.
+    virtual void changeToPreWarpAction();
+    /// Changes to the "ワープ" (warp) child.
+    virtual void changeToWarp();
+    /// Changes to the "ワープ後" (post-warp) child.
+    virtual void changeToPostWarpAction();
+    /// Restores the actor's state after the warp.
+    virtual void restoreAfterWarp();
+    /// Adds the warp parameters to the pack passed to a warp child.
+    virtual void addWarpParams(ksys::act::ai::InlineParamPack* pack);
+
 protected:
     // static_param at offset 0x38
     const bool* mIsKeepDisableDraw_s{};
@@ -30,6 +41,9 @@ protected:
     bool* mIsPartsWarpEffectSync_d{};
     // dynamic_param at offset 0x70
     sead::Vector3f* mTargetPos_d{};
+    // 0x78
+    bool _78 = false;
 };
+KSYS_CHECK_SIZE_NX150(LastBossNormalWarpRoot, 0x80);
 
 }  // namespace uking::ai

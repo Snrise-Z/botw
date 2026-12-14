@@ -4,6 +4,7 @@
 #include <prim/seadScopedLock.h>
 #include "gsys/gsysMaterialAccessKeyEx.h"
 #include "gsys/gsysModel.h"
+#include "gsys/gsysModelUnit.h"
 
 namespace gsys {
 
@@ -69,6 +70,17 @@ BoneAccessKeyEx::BoneAccessKeyEx() = default;
 
 BoneAccessKeyEx::~BoneAccessKeyEx() {
     remove();
+}
+
+bool BoneAccessKeyEx::search(const Model* p_model, const BoneAccessKey& key) {
+    return IModelAccesssHandle::search(
+        p_model,
+        p_model->getUnits()[key.model_unit_index]->mModelUnit->getBoneName(key.bone_index));
+}
+
+bool BoneAccessKeyEx::searchImpl_() {
+    mKey = sead::BitUtil::bitCast<BoneAccessKey>(mModel->searchBone(mName));
+    return mKey.isValid();
 }
 
 void BoneAccessKeyEx::removeImpl_() {
