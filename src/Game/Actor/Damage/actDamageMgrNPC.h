@@ -12,9 +12,11 @@ namespace uking::act {
 class DamageMgrNPC : public DamageManagerBase, public MessageSenderWeaponHitNoDamage {
     SEAD_RTTI_OVERRIDE(DamageMgrNPC, DamageManagerBase)
 public:
+    /// The body (0x71002c9024) has not been decompiled yet; only its signature is known.
     explicit DamageMgrNPC(ksys::act::Actor* actor);
     ~DamageMgrNPC() override = default;
 
+    /// The body (0x71002c9f84) has not been decompiled yet; only its signature is known.
     s32 getNumCallbacks() override;
 
 private:

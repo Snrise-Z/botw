@@ -51,6 +51,7 @@ public:
     bool prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) override;
     void onPreDeleteStart_(ksys::act::BaseProc::PrepareArg& arg) override;
     void preDelete2_(const ksys::act::BaseProc::PreDeleteArg& arg) override;
+    ksys::phys::IkControllerBase* getIkController() override;
 
     /// Loads the NPC's curve speed parameters from the NPC's curve speed resource.
     void loadCurveSpeedParams(sead::Heap* heap);
@@ -104,13 +105,9 @@ private:
     /* 0xfec */ u32 _fec;
     /* 0xff0 */ sead::FixedSafeString<32> mField_ff0;
 
-    /// The vtable of a member that is not decompiled yet; only its size is known.
-    /* 0x1028 */ u8 _1028[0x8];
-
 public:
-    /// Pointer to a flag that the AI sets while the NPC must keep its scheduled node.
-    /* 0x1030 */ bool* mKeepScheduleNodeFlag =
-        reinterpret_cast<bool*>(const_cast<char*>(&sead::SafeStringBase<char>::cNullChar));
+    /// A string owned by the NPC. While it is non-empty the AI keeps its scheduled node.
+    /* 0x1028 */ sead::SafeString mField_1028;
 
 private:
     /* 0x1038 */ u32 _1038 = 0;

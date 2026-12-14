@@ -7,16 +7,15 @@
 
 namespace uking::act {
 
-// NON_MATCHING: the compiler merges some redundant stores that the original keeps (zeroing part
-// of the callback-slot region, reloading the zero vector) and orders a few stores differently;
-// the not-yet-modelled polymorphic member at 0x1028 also has no vtable pointer store.
+// NON_MATCHING: the compiler merges some redundant stores that the original keeps (the
+// mProcLinkSlots array zeroing, reloading the zero vector) and orders a few stores differently.
 NPC::NPC(const ksys::act::BaseProc::CreateArg& arg)
     : NPCBase(arg), mActorAtk(this), mWeapons(this), mDamageMgr(this), mRideInfo(this),
       mPartsActorList(this) {}
 
-// NON_MATCHING: the compiler coalesces the damage manager's primary and secondary vtable pointer
-// stores because its base destructors are trivial; the destruction sequence is otherwise
-// identical.
+// NON_MATCHING: the compiler eliminates the damage manager's primary and secondary base vtable
+// pointer stores as dead stores after inlining ~DamageMgrNPC; the destruction sequence is
+// otherwise identical.
 NPC::~NPC() = default;
 
 NPC* NPC::construct(const ksys::act::BaseProc::CreateArg& arg, sead::Heap* heap) {
@@ -25,6 +24,10 @@ NPC* NPC::construct(const ksys::act::BaseProc::CreateArg& arg, sead::Heap* heap)
 
 void NPC::onPreDeleteStart_(ksys::act::BaseProc::PrepareArg& arg) {
     NPCBase::onPreDeleteStart_(arg);
+}
+
+ksys::phys::IkControllerBase* NPC::getIkController() {
+    return mIkController;
 }
 
 // NON_MATCHING: the pre-delete callbacks are devirtualised and the pre-delete2 dispatch is

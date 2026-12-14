@@ -8,6 +8,11 @@
 namespace uking::act {
 
 /// Ride information owned by actors that can be ridden (horses, and NPCs with a horse).
+/// Only the members used by already decompiled code are modelled; the class's methods
+/// (0x7100e7bec0, ...) have not been decompiled yet.
+/// TODO: the layout duplicates the first 0x38 bytes of FootRotationRideInfo (the base of
+/// Player::RideInfo), which should eventually derive from this class. Until then, keep the two
+/// models in sync.
 class HorseRideInfo {
     SEAD_RTTI_BASE(HorseRideInfo)
 public:

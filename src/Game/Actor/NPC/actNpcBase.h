@@ -3,10 +3,6 @@
 #include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actActor.h"
 
-namespace ksys::phys {
-class IkControllerBase;
-}
-
 namespace uking::act {
 
 /// Base class shared by the NPC actors.
@@ -21,8 +17,6 @@ public:
     bool prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) override;
     void onPreDeleteStart_(ksys::act::BaseProc::PrepareArg& arg) override;
     void preDelete2_(const ksys::act::BaseProc::PreDeleteArg& arg) override;
-
-    virtual ksys::phys::IkControllerBase* getIkController();
 
 private:
     // NPCBase's own members are not decompiled yet.
