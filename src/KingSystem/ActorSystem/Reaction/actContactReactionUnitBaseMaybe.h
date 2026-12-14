@@ -16,7 +16,7 @@ class ContactReactionUnitBaseMaybe {
 public:
     struct CreateArg {
         act::Actor* actor;
-        u32 _8;
+        u32 id;
     };
 
     explicit ContactReactionUnitBaseMaybe(const CreateArg& arg);
@@ -32,7 +32,8 @@ public:
 
 protected:
     /* 0x08 */ act::Actor* mActor;
-    /* 0x10 */ u16 _10;
+    /// Identifier of this unit within the owning actor's reaction units.
+    /* 0x10 */ u16 mId;
 };
 
 }  // namespace ksys::reaction
