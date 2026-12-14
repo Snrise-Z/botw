@@ -1,7 +1,6 @@
 #include "Game/Actor/Action/actionAreaBottomTag.h"
 
 #include "Game/Actor/actActorObserver.h"
-#include "Game/Actor/actActorUtil.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
@@ -62,16 +61,18 @@ bool AreaBottomTag::observeActor(ksys::act::ActorLinkConstDataAccess* accessor) 
 // NON_MATCHING: the base observer's result is negated rather than tested directly, and the contact
 // layer temporary stays in a register instead of being spilled to the stack; the logic is
 // identical.
-bool AreaBottomTag::shouldIgnoreBody(const ksys::phys::RigidBody* body) {
+bool AreaBottomTag::shouldIgnoreBody(const void* body) {
     bool ignore = true;
 
     if (!ActorObserver::shouldIgnoreBody(body) && body) {
-        const ksys::phys::ContactLayer layer = body->getContactLayer();
+        const auto* rigid_body = static_cast<const ksys::phys::RigidBody*>(body);
+        const ksys::phys::ContactLayer layer = rigid_body->getContactLayer();
         if (layer != ksys::phys::ContactLayer::SensorQueryOnly) {
             ignore = false;
         } else {
             ksys::act::ActorLinkConstDataAccess accessor;
-            uking::act::getCollidedActorMaybe(&accessor, body);
+            uking::act::getCollidedActorMaybe(&accessor,
+                                              const_cast<ksys::phys::RigidBody*>(rigid_body));
             if (accessor.hasProc())
                 ignore = !accessor.isWeaponProfile();
         }

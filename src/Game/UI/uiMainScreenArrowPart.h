@@ -26,7 +26,7 @@ public:
     virtual void init();
     virtual void update();
     void updateBowChargeAndArrowCountAnims();
-    void onOpenStart() override;
+    virtual void onOpenStart() override;
 
     /// Sets the number of arrows shown by the part.
     void setArrowCount(s32 count);

@@ -10,10 +10,6 @@ namespace ksys::act {
 class ActorLinkConstDataAccess;
 }
 
-namespace ksys::phys {
-class RigidBody;
-}
-
 namespace uking::action {
 
 class AreaBottomTag : public AreaActionBase {
@@ -28,7 +24,7 @@ public:
     void loadParams_() override;
 
     bool observeActor(ksys::act::ActorLinkConstDataAccess* accessor) override;
-    bool shouldIgnoreBody(const ksys::phys::RigidBody* body) override;
+    bool shouldIgnoreBody(const void* body) override;
     const sead::Buffer<uking::act::ObserverContactLayer>* getContactLayers() const override;
 
 protected:
