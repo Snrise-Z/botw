@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
 #include <gsys/gsysModelAccessKey.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
@@ -14,6 +15,8 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
+
+class Actor;
 
 class AwarenessInstance {
 public:
@@ -53,47 +56,56 @@ public:
     /* 0x38 */ Bone mBones[4];
     /* 0x1f8 */ gsys::BoneAccessKeyEx mBodyKey;
     /* 0x230 */ sead::Matrix34f mBodyMtx;
+    /// A source the instance has noticed, identified by its sensor and the index of the source
+    /// in that sensor's pool.
+    struct NoticedSource {
+        /* 0x00 */ u32 mSensor;
+        /* 0x04 */ u32 mSourceIndex;
+    };
+
     /* 0x260 */ AwarenessSightSensor* mSightSensor{};
     /* 0x268 */ AwarenessHearingSensor* mHearingSensor{};
     /* 0x270 */ AwarenessSenseSensor* mSenseSensor{};
     /* 0x278 */ AwarenessWorrySensor* mWorrySensor{};
-    /* 0x280 */ u32 mLinkCount{};
-    /* 0x288 */ void* mLinks{};
+    /* 0x280 */ sead::Buffer<NoticedSource> mNoticedSources;
     /* 0x290 */ sead::FixedSafeString<32> mName;
     /* 0x2c8 */ sead::Vector3f mSightPosition = sead::Vector3f::zero;
     /* 0x2d4 */ sead::Vector3f mHearingPosition = sead::Vector3f::zero;
-    /* 0x2e0 */ void* _2e0{};
-    /* 0x2e8 */ void* _2e8{};
-    /* 0x2f0 */ f32 _2f0{5.0f};
-    /* 0x2f4 */ f32 _2f4{};
-    /* 0x2f8 */ f32 _2f8{};
-    /* 0x2fc */ u32 _2fc{};
-    /* 0x300 */ u32 _300{};
-    /* 0x304 */ s32 _304{-1};
-    /* 0x308 */ s32 _308{};
-    /* 0x30c */ s32 _30c{};
-    /* 0x310 */ s32 _310{6};
-    /* 0x314 */ s32 _314{};
-    /* 0x318 */ u32 _318{};
-    /* 0x31c */ u32 _31c{};
-    /* 0x320 */ u32 _320{};
-    /* 0x324 */ u32 _324{};
-    /* 0x328 */ s32 _328{-1};
-    /* 0x32c */ s32 _32c{};
-    /* 0x330 */ u8 _330{};
-    /* 0x331 */ u8 _331{};
-    /* 0x332 */ u8 _332{};
-    /* 0x333 */ u8 _333{};
+    /// The actor this awareness instance belongs to.
+    /* 0x2e0 */ Actor* mOwner{};
+    /// Filters that decide which sources may be registered with this instance.
+    /* 0x2e8 */ AwarenessFilter* mFilters{};
+    /* 0x2f0 */ f32 mInterestLv1Radius{5.0f};
+    /* 0x2f4 */ f32 mSystemRadius{};
+    /* 0x2f8 */ f32 mDetectionRange{};
+    /* 0x2fc */ f32 mRotateAngle{};
+    /// Highest notice level of any of the noticed sources; -1 when there is none.
+    /* 0x300 */ u32 mMaxNoticeLevel{};
+    /* 0x304 */ s32 mMaxNoticeSensor{-1};
+    /* 0x308 */ s32 mNumNoticedSources;
+    /* 0x30c */ s32 mBaseDir{};
+    /* 0x310 */ s32 mUpDir{6};
+    /* 0x314 */ s32 mContactPointNum{};
+    /// Filter flags looked up from the awareness target tables. Both members of each pair are
+    /// initialised from the same lookup.
+    /* 0x318 */ u32 mTerrorFilterMask{};
+    /* 0x31c */ u32 mTerrorFilterMaskCopy{};
+    /* 0x320 */ u32 mSensorFilterMask{};
+    /* 0x324 */ u32 mSensorFilterMaskCopy{};
+    /* 0x328 */ s32 mSightFilterMask{-1};
+    /* 0x32c */ u32 mInvalidateWeatherMask{};
+    /* 0x330 */ u32 mSourceFilterFlags{};
     /* 0x334 */ s8 mEventFlags{};
-    /* 0x335 */ u8 _335{};
-    /* 0x336 */ u8 _336{};
+    /* 0x335 */ u8 mIsBindPos{};
+    /* 0x336 */ u8 mIsBindRot{};
     /* 0x337 */ bool mEnabled{};
-    /* 0x338 */ u32 _338{};
+    /* 0x338 */ u8 _338{};
 
 private:
     /// Releases all resources owned by the instance. Called by the destructor.
     bool finalize();
 };
 KSYS_CHECK_SIZE_NX150(AwarenessInstance, 0x340);
+KSYS_CHECK_SIZE_NX150(AwarenessInstance::NoticedSource, 0x8);
 
 }  // namespace ksys::act

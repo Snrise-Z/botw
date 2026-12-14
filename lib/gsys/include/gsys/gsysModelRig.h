@@ -37,9 +37,9 @@ public:
     virtual void drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
                            const sead::Matrix44f& mtx2, s32 index) const;
     virtual void callbackLoadData();
-    virtual sead::SafeString getEnvObjName() const;
-    virtual sead::SafeString getGroupName() const;
-    virtual sead::SafeString getObjName() const;
+    virtual const sead::SafeString& getEnvObjName() const;
+    virtual const sead::SafeString& getGroupName() const;
+    virtual const sead::SafeString& getObjName() const;
     virtual bool isHostIOEnabled() const;
     virtual s32 getObjType() const;
     virtual void copyFromImpl_(const ModelRig& other);
