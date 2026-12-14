@@ -173,7 +173,7 @@ bool Handle::requestLoad(const sead::SafeString& path, const ILoadRequest* reque
         if (out_status)
             *out_status = ret;
 
-        return ret == Status::_7;
+        return ret == Status::RequestAccepted;
     }
 
     if (out_status)
@@ -259,8 +259,8 @@ bool Handle::parseResource(Context* context) {
         mFlags.set(Flag::Parsed);
         return true;
     case ResourceUnit::Status::ParseFinished:
-        if (mStatus == Status::_7)
-            mStatus = Status::_4;
+        if (mStatus == Status::RequestAccepted)
+            mStatus = Status::LoadSucceeded;
         updateResourceMgrFlag_();
         break;
     default:
@@ -289,13 +289,13 @@ void Handle::updateResourceMgrFlag_() {
         if (!returnFalse())
             warn = false;
         break;
-    case Status::_4:
+    case Status::LoadSucceeded:
         static_cast<void>(static_cast<volatile ResourceUnit*>(mUnit)->mStatusFlags);
         if (!returnFalse())
             warn = false;
         break;
-    case Status::_5:
-    case Status::_6:
+    case Status::AlreadyLoaded:
+    case Status::LoadedFromCache:
     case Status::NoExecute:
         if (!returnFalse())
             warn = false;
@@ -472,8 +472,8 @@ void Handle::waitForResourceAndParse_(Context* context) {
     }
 
     if (mUnit->waitForResourceAndParse(context)) {
-        if (mStatus == Status::_7)
-            mStatus = Status::_4;
+        if (mStatus == Status::RequestAccepted)
+            mStatus = Status::LoadSucceeded;
         updateResourceMgrFlag_();
         return;
     }

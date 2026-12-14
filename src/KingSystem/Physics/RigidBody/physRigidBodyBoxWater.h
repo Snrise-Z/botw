@@ -35,7 +35,9 @@ protected:
                           const sead::Vector3f& contact_point) override;
 
     BoxWaterShape* mShape;
-    u32 _d8{};
+    /// Water flow speed factor. Set from the unit parameter of the same name by the owning AI.
+    float mFlowSpeedFactor{};
 };
+KSYS_CHECK_SIZE_NX150(BoxWaterRigidBody, 0xE0);
 
 }  // namespace ksys::phys
