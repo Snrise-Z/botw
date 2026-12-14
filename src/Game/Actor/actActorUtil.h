@@ -77,6 +77,9 @@ bool return1_0();
 /// Adds the actor's "Tgt" rigid bodies to the physics world.
 void addTgtRigidBodiesToWorld(ksys::act::Actor* actor);
 
+/// Removes the actor's "Tgt" rigid bodies from the physics world.
+void removeTgtRigidBodiesFromWorld(ksys::act::Actor* actor);
+
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
