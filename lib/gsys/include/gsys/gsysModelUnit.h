@@ -253,7 +253,7 @@ protected:
     void updateQueueInfo_(int material_idx);
     sead::TypedBitFlag<Flag, u8> mFlags;                 // 0x08
     s8 mUnkIndex;                                        // 0x09
-    s8 mNumLods;                                         // 0x0a
+    u8 mNumLods;                                         // 0x0a
     sead::BitFlag16 mVisibilityMask;                     // 0x0c
     u8 mDepthShadowCascade;                              // 0x0e
     u8 mRenderOptionFlags;                               // 0x0f
