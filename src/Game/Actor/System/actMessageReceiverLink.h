@@ -23,14 +23,17 @@ public:
     /// @return true if the message was handled.
     virtual int receive(const ksys::Message& message) = 0;
 
+    /// Clears the payload that receive() copied into this receiver. The default implementation
+    /// does nothing; receivers that store a payload override it.
     virtual void resetPayload() {}
 
 public:
     /* 0x08 */ ksys::act::BaseProcLink mLink;
     /* 0x18 */ ksys::MesTransceiverId mSource;
     /* 0x30 */ bool mReceived{};
-    // Padding that makes subclass fields start at 0x34 rather than at the byte right after
-    // mReceived. Subclasses store their payload there, sometimes as a value wider than a byte.
+    // No code accesses these three bytes: they only reserve the space up to 0x34 so that a
+    // derived receiver can store its payload at 0x34 with a type wider than a byte without
+    // overlapping mReceived.
     /* 0x31 */ u8 _31[3];
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverLink, 0x38);
