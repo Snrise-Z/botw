@@ -19,8 +19,8 @@ public:
 
 private:
     /* 0x14 */ f32 mLastReactionTime = 0.0f;
-    /* 0x18 */ f32 mLastImpactSpeed = 0.0f;
-    /// Sound link handles for the reactions this unit can emit. 0x3c is tail padding.
+    /* 0x18 */ f32 mLastContactTime = 0.0f;
+    /// Sound link handles for the reactions this unit can emit.
     /* 0x20 */ xlink2::HandleSLink mSLinkHandles[2];
     /// Linear velocity of the actor's main rigid body, refreshed every calc.
     /* 0x40 */ sead::Vector3f mLinearVelocity = sead::Vector3f::zero;
@@ -30,8 +30,8 @@ private:
     /* 0x70 */ f32 mReactionSpeed = 0.0f;
     /* 0x74 */ f32 mLastImpulse = 0.0f;
     /* 0x78 */ u16 mReactionLevel = 0;
-    /// Incremented every time a reaction finishes.
-    /* 0x7a */ u16 mReactionCount = 0;
+    /// Incremented on every calc(); never read.
+    /* 0x7a */ u16 mCalcCount = 0;
     /// Contact layers this unit has reacted to. The low bits are internal state.
     /* 0x7c */ u32 mContactLayers[3] = {};
     /* 0x88 */ sead::BitFlag16 mFlags;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <math/seadVector.h>
+#include <xlink2/xlink2HandleSLink.h>
 #include "KingSystem/ActorSystem/Reaction/actSLinkEmitter.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -23,8 +24,8 @@ private:
     /* 0x08 */ act::Actor* mFieldProc = nullptr;
     /* 0x10 */ act::Actor* mHitProc = nullptr;
     /* 0x18 */ act::Actor* mPlayerFootStepProc = nullptr;
-    /* 0x20 */ void* _20 = nullptr;
-    /* 0x28 */ u32 _28 = 0;
+    /// Sound link handle for the "GrassCut" emission, cached between updates.
+    /* 0x20 */ xlink2::HandleSLink mGrassCutHandle;
     /* 0x30 */ SLinkEmitter mEmitter;
     /* 0xe8 */ ReactionEmitSlotTable* mEmitSlotTable = nullptr;
     /* 0xf0 */ sead::Vector3f mEmitPos = sead::Vector3f::zero;
