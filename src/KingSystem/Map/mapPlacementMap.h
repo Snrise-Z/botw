@@ -66,8 +66,11 @@ class PlacementMap {
         StaticLoaded = 1,
         DynamicLoadStarted = 2,
         DynamicLoaded = 3,
-        _4 = 4,
-        _5 = 5,  // x_9 takes initStatus from 4 to 5 in pmm->updateHkscLoadStatuesMaybe()
+        // The dynamic map got too far away: the static compounds of its objects are disabled,
+        // but the actors still have to be reset by x_9.
+        DynamicUnloadActorsPending = 4,
+        // The actors were reset; the dynamic mubin has yet to be unloaded.
+        DynamicUnloadMubinPending = 5,
     };
     KSYS_CHECK_SIZE_NX150(InitStatus, 4);
 
