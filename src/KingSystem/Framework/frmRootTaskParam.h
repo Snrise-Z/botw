@@ -35,7 +35,8 @@ public:
     u32 heap_size = 0;
     u32 main_heap_size_extra = 0;
     u32 mip0_heap_size = 0;
-    u32 _dc = 0;
+    /// Cache index the resource manager falls back to for paths whose extension is unknown.
+    u32 default_cache_idx = 0;
 };
 KSYS_CHECK_SIZE_NX150(RootTaskParam::ThreadIdArray, 0x60);
 KSYS_CHECK_SIZE_NX150(RootTaskParam, 0xe0);
