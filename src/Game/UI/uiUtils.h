@@ -103,6 +103,10 @@ void setWidgetString_0(eui::LayoutEx* layout, const sead::SafeString& widget_nam
 void setWidgetString(eui::LayoutEx* layout, const sead::SafeString& widget_name,
                      const sead::SafeString& text);
 
+/// Formats @p value as the special attack power marker into @p out.
+/// @return whether @p value is a special attack power value.
+bool formatSpecialAttackPower(s32 value, sead::BufferedSafeString* out);
+
 /// Moves @p value towards @p target, limited by the frame delta of @p screen.
 f32 approachFloatByFrameRate(ScreenEx* screen, f32* value, f32 target, f32 speed, f32 max_step,
                              f32 tolerance);
@@ -226,5 +230,13 @@ s32 getBonusLevel(s32 bonus_id);
 /// Writes the icon frame for the given weapon/armor bonus to @a frame.
 /// The body (0x7100aa4acc) has not been decompiled yet; only its signature is known.
 bool getBonusIconFrame_0(s32 bonus_id, f32* frame);
+
+/// Rebuilds the state of the memory-photo flags for the given number of obtained photos.
+/// The body (0x71009d3aa0) has not been decompiled yet; only its signature is known.
+void countObtainedMemoryPhotos(s32 count);
+
+/// Selects the picture book entry with the given name.
+/// The body (0x71009f70b0) has not been decompiled yet; only its signature is known.
+void selectPictureBookEntryByName(const sead::SafeString& name);
 
 }  // namespace uking::ui
