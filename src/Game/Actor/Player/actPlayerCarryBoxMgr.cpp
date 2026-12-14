@@ -21,6 +21,7 @@
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/Resource/resResourceMgrTask.h"
+#include "KingSystem/System/Timer.h"
 #include "KingSystem/System/UIGlue.h"
 #include "KingSystem/System/VFR.h"
 #include "KingSystem/Utils/Thread/Message.h"
@@ -34,6 +35,44 @@ bool sUseScreenRayForPutDir = true;
 /// Debug flag stored in the game's .data section; whether attaching a carry box to the player
 /// should send the grab messages.
 bool sSendCarryBoxMessages = true;
+
+// Tuning values used by the manager. The first entries belong to the put marker implementation of
+// the other batches and are not named yet.
+struct CarryBoxLaunchParams {
+    f32 _00[9];                           // 0x00
+    f32 put_launch_height_min;            // 0x24
+    f32 put_launch_height_max;            // 0x28
+    f32 put_launch_gravity_min;           // 0x2c
+    f32 launch_gravity;                   // 0x30
+    f32 launch_horizontal_scale;          // 0x34
+    f32 scatter_launch_horizontal_scale;  // 0x38
+    f32 put_offset_scale;                 // 0x3c
+    f32 put_offset_x;                     // 0x40
+    f32 put_offset_y;                     // 0x44
+    f32 put_offset_z;                     // 0x48
+};
+KSYS_CHECK_SIZE_NX150(CarryBoxLaunchParams, 0x4c);
+
+[[gnu::visibility("hidden")]] CarryBoxLaunchParams sLaunchParams = {
+    {2.0f, 0.1f, 7.0f, 1.0f, 1.3f, 7.0f, 0.2f, 0.73f, 1.25f},
+    1.4f,
+    2.8f,
+    0.3f,
+    0.5f,
+    0.2f,
+    0.6f,
+    1.0f,
+    0.0f,
+    0.15f,
+    0.3f,
+};
+
+// Launch height limits loaded from game data at runtime; they stay zero until then.
+[[gnu::visibility("hidden")]] f32 sItemLaunchHeightRange[2] = {0.0f, 0.0f};
+
+// Identity matrix that the demo matrices are reset to.
+static const sead::Matrix34f sIdentityMtx(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+                                          0.0f, 1.0f, 0.0f);
 
 namespace {
 
@@ -405,6 +444,194 @@ ksys::act::BaseProcLink* PlayerCarryBoxMgr::getBoxItemActorLink(s32 index) {
         return mCarriedItemSlots->getItemActorLink(index);
 
     return nullptr;
+}
+
+ksys::act::BaseProcLink* PlayerCarryBoxMgr::getItemActorLink(s32 index) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    return mSlots.getItemActorLink(index);
+}
+
+s32 PlayerCarryBoxMgr::getNumItems() {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    return mSlots.getNumItems();
+}
+
+s32 PlayerCarryBoxMgr::getNumFairyMaterials() {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    if (mPlayerLink.hasProc() && mCarriedItemSlots)
+        return mCarriedItemSlots->getNumFairyItems();
+
+    return 0;
+}
+
+s32 PlayerCarryBoxMgr::consumeCarriedBoxContents(ksys::act::Actor* actor,
+                                                 sead::Buffer<sead::FixedSafeString<64>>* names) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    s32 num_items = 0;
+    if (mPlayerLink.hasProc() && mCarriedItemSlots)
+        num_items = mCarriedItemSlots->getItemActorNames(actor, names);
+
+    mFlags.set(Flag::IsInactive);
+    mFlags.reset(Flag::IsDemoActive);
+
+    mDemoAngle = 0;
+    mDemoBaseMtx = sIdentityMtx;
+    mDemoLocAnimRootMtx = sIdentityMtx;
+    mDemoFairyAnimRootMtx = sIdentityMtx;
+    mDemoProgress = 0;
+
+    return num_items;
+}
+
+void PlayerCarryBoxMgr::setDemoBaseMtx(const sead::Matrix34f& mtx) {
+    mDemoBaseMtx = mtx;
+
+    if (isDemoActive())
+        ksys::Timer::update(&mDemoProgress, 1.0f);
+}
+
+void PlayerCarryBoxMgr::setDemoLocAnimRootMtx(const sead::Matrix34f& mtx) {
+    mDemoLocAnimRootMtx = mtx;
+}
+
+void PlayerCarryBoxMgr::setDemoFairyAnimRootMtx(const sead::Matrix34f& mtx) {
+    mDemoFairyAnimRootMtx = mtx;
+}
+
+// NON_MATCHING: pure codegen difference. The inlined matrix and quaternion products are
+// vectorised with different registers and instruction scheduling, so the frame layout and the
+// vector register usage differ; the calls, operands and results are identical.
+void PlayerCarryBoxMgr::setDemoItemMtx(s32 index, const sead::Matrix34f& mtx) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+    mItemMtxs[index] = mtx;
+
+    const s32 num_items = getNumCarryBoxItems();
+    if (num_items <= index)
+        return;
+
+    const u32 mask = 1u << index;
+    if (mDemoItemFlags & mask)
+        return;
+
+    if (!mPlayerLink.hasProc() || !mCarriedItemSlots)
+        return;
+
+    auto* slot = mCarriedItemSlots->getUsedSlot(index);
+    if (!slot)
+        return;
+
+    const sead::Matrix34f& anim_root =
+        slot->isFairy() ? mDemoFairyAnimRootMtx : mDemoLocAnimRootMtx;
+
+    sead::Matrix34f demo_mtx;
+    demo_mtx.setMul(anim_root, mItemMtxs[index]);
+    demo_mtx.setMul(mDemoBaseMtx, demo_mtx);
+
+    sead::Quatf quat;
+    demo_mtx.toQuat(quat);
+
+    sead::Vector3f body_pos;
+    sead::Quatf body_rot;
+    slot->getBodyPosAndRot(&body_pos, &body_rot);
+
+    slot->setDemoIndex(index);
+    slot->getDemoOffset() = demo_mtx.getTranslation() - body_pos;
+
+    quat.inverse();
+    slot->getDemoQuat().setMul(quat, body_rot);
+
+    mDemoItemFlags |= mask;
+}
+
+bool PlayerCarryBoxMgr::isDemoActive() const {
+    return mFlags.isOn(Flag::IsDemoActive);
+}
+
+void PlayerCarryBoxMgr::startCarryBoxDemo() {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    mDemoProgress = 0;
+    mFlags.set(Flag::IsDemoActive);
+
+    if (mPlayerLink.hasProc() && mCarriedItemSlots)
+        mCarriedItemSlots->startItemsDemo();
+}
+
+void PlayerCarryBoxMgr::finishCarryBoxDemo() {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    mDemoItemFlags = 0;
+    mFlags.reset(Flag::IsInactive);
+    mFlags.reset(Flag::IsDemoActive);
+    mDemoProgress = 0;
+
+    handleCarryBoxEventMaybe(4, mCarriedItemSlots);
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (ksys::act::acquireActor(&mPlayerLink, &accessor))
+        accessor.deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
+}
+
+bool PlayerCarryBoxMgr::hasActiveCarryBox() const {
+    return mPlayerLink.hasProc() && mFlags.isOff(Flag::IsInactive);
+}
+
+f32 PlayerCarryBoxMgr::getRandomItemLaunchHeight(const CarryBoxItemSlot* slot) {
+    const bool put = mFlags.isOn(Flag::IsPutMarkerEnabled);
+    const f32 min = put ? sLaunchParams.put_launch_height_min : sItemLaunchHeightRange[0];
+    const f32 max = put ? sLaunchParams.put_launch_height_max : sItemLaunchHeightRange[1];
+
+    return sead::GlobalRandom::instance()->getF32Range(min, max);
+}
+
+// NON_MATCHING: pure codegen difference. The random instance pointer is loaded into a different
+// register and scheduled one instruction earlier; the calls and values are identical.
+f32 PlayerCarryBoxMgr::getRandomItemLaunchGravity(const CarryBoxItemSlot* slot) {
+    if (mFlags.isOff(Flag::IsPutMarkerEnabled))
+        return sLaunchParams.launch_gravity;
+
+    return sead::GlobalRandom::instance()->getF32Range(sLaunchParams.put_launch_gravity_min,
+                                                       sLaunchParams.launch_gravity);
+}
+
+f32 PlayerCarryBoxMgr::getItemLaunchHorizontalScale(const CarryBoxItemSlot* slot) {
+    if (slot && slot->isPutScatter())
+        return sLaunchParams.scatter_launch_horizontal_scale;
+
+    return sLaunchParams.launch_horizontal_scale;
+}
+
+// NON_MATCHING: pure codegen difference. The offset parameters are loaded into registers in a
+// different order and the three computed components are stored as one pair plus one scalar in the
+// opposite order; the loaded values and the arithmetic are identical.
+void PlayerCarryBoxMgr::getItemPutOffset(sead::Vector3f* out, s32 num_items, s32 index) {
+    if (!out)
+        return;
+
+    const s32 n = static_cast<s32>(sead::Mathf::clamp(static_cast<f32>(num_items - 1), 0.0f, 4.0f));
+    const sead::Vector3f& offset = mItemPutOffsets[n][index];
+
+    sead::Vector3f result;
+    result.x = sLaunchParams.put_offset_scale * offset.x - sLaunchParams.put_offset_x;
+    result.y = sLaunchParams.put_offset_scale * offset.y - sLaunchParams.put_offset_y;
+    result.z = sLaunchParams.put_offset_scale * offset.z - sLaunchParams.put_offset_z;
+    *out = result;
+}
+
+// NON_MATCHING: pure codegen difference. The three floats are copied as an 8-byte pair and a
+// 4-byte scalar in a different order and through different registers; the bytes copied are
+// identical.
+void PlayerCarryBoxMgr::getItemUiOffset(sead::Vector3f* out, s32 num_items, s32 index) const {
+    if (!out)
+        return;
+
+    const s32 n = static_cast<s32>(sead::Mathf::clamp(static_cast<f32>(num_items - 1), 0.0f, 4.0f));
+    const sead::Vector3f offset = mItemPutOffsets[n][index];
+    memcpy(out, &offset, sizeof(offset));
 }
 
 // NON_MATCHING: codegen difference, not a behavioural one. The compiler materialises the selected
