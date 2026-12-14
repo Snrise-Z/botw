@@ -164,6 +164,9 @@ public:
     /// Notifies `actor` that the accessed proc has been linked to it, if it accepts such a link.
     void notifyParentActorMaybe(Actor* actor);
 
+    /// Returns the accessed actor, or nullptr if the accessed proc is not an actor.
+    Actor* getActor() const { return static_cast<Actor*>(getProcIfActor(mProc)); }
+
     /// Returns whether the accessed actor is currently inside a carry box.
     bool isInCarryBox() const;
 
@@ -172,7 +175,11 @@ public:
     bool horseTargetedIsCircularMoveAlways() const;
 
 private:
-    Actor* getActor() const;
+    static BaseProc* getProcIfActor(BaseProc* proc) {
+        if (proc && sead::IsDerivedFrom<Actor>(proc))
+            return proc;
+        return nullptr;
+    }
 
     u8 _10 = 0;
 };
@@ -209,6 +216,12 @@ ksys::map::Object* findLinkReferenceObj(BaseProc* proc, const sead::SafeString& 
 ksys::map::Object* findLinkReferenceObj(Actor* actor, const sead::SafeString& name,
                                         const sead::SafeString& unique_name);
 
+/// Acquires the proc referenced by @a link and finds the map object in its link data that
+/// matches @a name and @a unique_name. The body (at 0x7100ee25f0) has not been decompiled yet;
+/// only its signature is known.
+ksys::map::Object* findLinkReferenceObj(BaseProcLink* link, const sead::SafeString& name,
+                                        const sead::SafeString& unique_name, s32* out_index);
+
 /// Returns @a actor's proc link in the active event, or the dummy proc link if there is none.
 BaseProcLink* getBaseProcLinkForActorOrDummy(Actor* actor);
 
@@ -231,6 +244,9 @@ ksys::map::Object* findLinkReferenceObj(const ActorLinkConstDataAccess& accessor
 /// Returns the accessed actor's velocity, or the zero vector if there is no actor.
 const sead::Vector3f& getVelocity(const ActorLinkConstDataAccess& accessor);
 
+/// Returns the accessed actor's field at 0x454, or the zero vector if there is no actor.
+const sead::Vector3f& getField44C_Vec3(const ActorLinkConstDataAccess& accessor);
+
 /// Returns the accessed actor's position from two frames ago.
 const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
 
@@ -244,6 +260,17 @@ bool acquireParentActor(ActorLinkConstDataAccess& accessor, ActorLinkConstDataAc
 /// Returns the chemical element index that corresponds to the rigid body named `name`,
 /// or -1 if there is none.
 s32 getChemicalElementIndex(const ActorLinkConstDataAccess& accessor, const sead::SafeString& name);
+
+/// Writes the two corners of the accessed actor's AABB to @a out_a and @a out_b.
+/// Returns whether a bounding box could be read.
+bool getAabb(const ActorLinkConstDataAccess& accessor, sead::Vector3f* out_a,
+             sead::Vector3f* out_b);
+
+/// Returns the rideable actor (e.g. a horse) accessed by @a accessor, or null if there is none.
+uking::act::Rideable* getHorseOptions(const ActorLinkConstDataAccess& accessor);
+
+/// Returns the accessed actor's position two frames ago.
+const sead::Vector3f* getPosition2(const ActorLinkConstDataAccess& accessor);
 }  // namespace acc
 
 }  // namespace ksys::act

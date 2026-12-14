@@ -165,7 +165,8 @@ public:
         NoDistanceCheck = 0x80,
         /// Set on actors whose transformation is driven by the player (e.g. held equipment).
         PlayerControl = 0x200,
-        /// Set on actors that were created by another actor and are not unloaded by the system.
+        /// Set on actors that the actor system must not delete on its own (for example because an
+        /// AI action keeps a link to them; "IsNoSystemDelete" on the creating actor).
         IsNoSystemDelete = 0x2000,
         /// Set once the actor is dead (life reached zero).
         IsDead = 0x8000,
@@ -229,6 +230,8 @@ public:
     void getHomePos(sead::Vector3f* pos) const;
     /// Fills @a pos with the actor's world position (offset by its local drop offset).
     bool x_18(sead::Vector3f* pos) const;
+    /// Returns whether `body` belongs to the actor's physics instance set.
+    bool x_20(phys::RigidBody* body) const;
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
