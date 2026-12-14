@@ -20,6 +20,7 @@ add_library(aal OBJECT
   include/aal/AttenuationMgr.h
   include/aal/AttenuationXml.h
   include/aal/Attenuator.h
+  include/aal/AttenuatorHashEntry.h
   include/aal/AttenuatorListReflexer.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h

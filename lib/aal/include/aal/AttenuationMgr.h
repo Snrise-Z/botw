@@ -10,6 +10,7 @@
 
 #include "KingSystem/Utils/Types.h"
 
+#include "aal/AttenuatorHashEntry.h"
 #include "aal/Handle.h"
 
 namespace sead {
@@ -28,12 +29,6 @@ class AttenuationDirectivityListReflexer;
 class AttenuationCurveListReflexer;
 class Curve;
 class Emitter;
-
-/// A sorted lookup entry used by the manager's attenuator hash table.
-struct AttenuatorHashEntry {
-    u32 nameHash;            // 0x00
-    Attenuator* attenuator;  // 0x08
-};
 
 /// Owns all attenuation components and provides name based lookup for them.
 class AttenuationMgr : public sead::hostio::Node {
