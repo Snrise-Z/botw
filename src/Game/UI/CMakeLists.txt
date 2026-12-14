@@ -99,6 +99,7 @@ target_sources(uking PRIVATE
   uiSlideObjectParams.h
   uiTipsMgr.cpp
   uiTipsMgr.h
+  uiTrackBlock.h
   uiUtils.cpp
   uiUtils.h
 )
