@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/actGuardianMoveBase.h"
 #include "Game/Actor/actGuardianMoveDirCalc.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
@@ -17,6 +18,7 @@ public:
     void loadParams_() override;
 
     uking::act::Guardian* getGuardianActor();
+    uking::act::GuardianMoveBase* getGuardianMoveController();
 
 protected:
     void calc_() override;

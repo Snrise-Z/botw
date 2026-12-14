@@ -54,6 +54,8 @@ public:
     void removeSound(SoundSource* source);
 
 private:
+    friend class SoundSource;
+
     f32 mReleaseTime;                          // 0x178
     sead::BitFlag<u8> mAllowEmitFlags;         // 0x17c
     SimpleTimedFader* mSilenceFader;           // 0x180
