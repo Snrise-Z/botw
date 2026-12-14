@@ -539,9 +539,10 @@ void PlayerCarryBoxMgr::handleCarryBoxEventMaybe(s32 event, CarriedItemSlots* sl
 }
 
 // NON_MATCHING: pure codegen difference. Only the player matrix elements that are read are copied
-// instead of the whole matrix (which shifts the frame layout), the carry box distance computation
-// is dropped as its result is never read, and the identity matrix and effect transform stores are
-// scheduled differently. Every stored value and every call is identical to the original.
+// instead of the whole matrix (which shifts the frame layout), the carry box distance result is
+// computed in the source but discarded (the original binary keeps the computation), and the
+// identity matrix and effect transform stores are scheduled differently. Every stored value and
+// every call is identical to the original.
 s32 PlayerCarryBoxMgr::calcPutMarkerMtx() {
     sead::Matrix34f box_mtx;
     {
@@ -618,7 +619,7 @@ s32 PlayerCarryBoxMgr::calcPutMarkerMtx() {
     const sead::Vector3f ray_start = player_pos + sead::Vector3f::ey * 1.3f;
     ray.setStartAndEnd(ray_start, mLaunchTargetPos);
     if (!ray.worldRayCast(ksys::phys::ContactLayerType::Entity)) {
-        ray.setStartAndDisplacementScaled(mLaunchTargetPos, -sead::Vector3f::ey, 0.73f);
+        ray.setStartAndDisplacementScaled(mLaunchTargetPos, -sead::Vector3f::ey, 7.0f);
         if (ray.worldRayCast(ksys::phys::ContactLayerType::Entity))
             ray.getHitPosition(&mLaunchTargetPos);
     } else {
