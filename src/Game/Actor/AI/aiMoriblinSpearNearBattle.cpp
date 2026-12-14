@@ -44,6 +44,18 @@ void MoriblinSpearNearBattle::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
+void MoriblinSpearNearBattle::leave_() {
+    ksys::act::ai::Ai::leave_();
+}
+
+void MoriblinSpearNearBattle::loadParams_() {
+    getStaticParam(&mBackWalkPer_s, "BackWalkPer");
+    getStaticParam(&mBackStepPer_s, "BackStepPer");
+    getStaticParam(&mNearDist_s, "NearDist");
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
 void MoriblinSpearNearBattle::changeToBackStepChild() {
     const sead::Vector3f target_pos = *mTargetPos_d;
     ksys::act::ai::InlineParamPack pack;
