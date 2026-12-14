@@ -118,10 +118,12 @@ add_library(gsys OBJECT
   include/nn/g3d/AnimFrameCtrl.h
   include/nn/g3d/AnimObj.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
+  include/nn/g3d/ResMaterial.h
   include/nn/g3d/ResMaterialAnimData.h
   include/nn/g3d/ResMaterialData.h
   include/nn/g3d/ResModelData.h
   include/nn/g3d/ResShaderArchive.h
+  include/nn/g3d/ResShaderFile.h
   include/nn/g3d/ResShaderProgram.h
   include/nn/g3d/ResShadingModel.h
   include/nn/g3d/ResShape.h
@@ -172,6 +174,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelScenePfx.cpp
   src/gsys/gsysModelSceneShadow.cpp
   src/gsys/gsysModelSceneStatistics.cpp
+  src/gsys/gsysModelShaderArchive.cpp
   src/gsys/gsysModelShaderHolder.cpp
   src/gsys/gsysModelShaderProgram.cpp
   src/gsys/gsysModelShaderVariationKey.cpp
