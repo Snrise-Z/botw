@@ -225,6 +225,34 @@ bool VolumeViewer::filtering_(const sead::SafeStringBase<char>& name) const {
     }
 }
 
+bool VolumeViewer::isIncludeAnyWords_(const sead::SafeStringBase<char>& name,
+                                      const sead::SafeStringBase<char>& filter) const {
+    const sead::SafeString delimiter = " ";
+    sead::FixedSafeString<128> word;
+    auto it = filter.tokenBegin(delimiter);
+    const auto end = filter.tokenEnd(delimiter);
+    while (end != it) {
+        it.getAndForward(&word);
+        if (name.findIndex(word) != -1)
+            return true;
+    }
+    return false;
+}
+
+bool VolumeViewer::isIncludeAllWords_(const sead::SafeStringBase<char>& name,
+                                      const sead::SafeStringBase<char>& filter) const {
+    const sead::SafeString delimiter = " ";
+    sead::FixedSafeString<128> word;
+    auto it = filter.tokenBegin(delimiter);
+    const auto end = filter.tokenEnd(delimiter);
+    while (end != it) {
+        it.getAndForward(&word);
+        if (name.findIndex(word) == -1)
+            return false;
+    }
+    return true;
+}
+
 // NON_MATCHING: the move is performed through the protected list helpers instead of the raw node
 // operations, so the element count is decremented and incremented around each relink (the net
 // count is unchanged); the resulting order is identical.
