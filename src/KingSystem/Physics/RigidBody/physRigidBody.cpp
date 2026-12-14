@@ -163,7 +163,7 @@ bool RigidBody::createMotion(hkpMaxSizeMotion* motion, MotionType motion_type,
         break;
     }
 
-    if (mFlags.isOff(Flag::_2000000) && mFlags.isOff(Flag::_4000000) &&
+    if (mFlags.isOff(Flag::DeactivationDisabled) && mFlags.isOff(Flag::_4000000) &&
         mFlags.isOff(Flag::_8000000)) {
         mHkBody->enableDeactivation(false);
         mHkBody->enableDeactivation(true);
@@ -280,8 +280,8 @@ bool RigidBody::removeFromWorldAndResetLinks() {
             resetLinkedRigidBody();
             result = false;
         }
-    } else if (mMotionAccessor &&
-               getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::_2)) {
+    } else if (mMotionAccessor && getEntityMotionAccessor()->hasFlag(
+                                      RigidBodyMotionEntity::Flag::RegisteredWithRequestMgr)) {
         mFlags.reset(Flag::_20);
         getEntityMotionAccessor()->deregisterAllAccessors();
         result = false;
@@ -340,11 +340,11 @@ bool RigidBody::setLinkedRigidBody(RigidBody* body) {
     return true;
 }
 
-bool RigidBody::isSensorMotionFlag40000Set() const {
+bool RigidBody::isSensorLinkedBodyVelocitySyncDisabled() const {
     auto* accessor = getSensorMotionAccessor();
     if (!accessor)
         return false;
-    return accessor->isFlag40000Set();
+    return accessor->isLinkedBodyVelocitySyncDisabled();
 }
 
 MotionType RigidBody::getMotionType() const {
@@ -527,10 +527,11 @@ void RigidBody::removeFromWorldImmediately(void* arg) {
 
             if (isEntity() && mMotionAccessor) {
                 auto* accessor = sead::DynamicCast<RigidBodyMotionEntity>(mMotionAccessor);
-                if (accessor && accessor->hasFlag(RigidBodyMotionEntity::Flag::_2)) {
+                if (accessor &&
+                    accessor->hasFlag(RigidBodyMotionEntity::Flag::RegisteredWithRequestMgr)) {
                     System::instance()->getRigidBodyRequestMgr()->deregisterMotionAccessor(
                         accessor);
-                    accessor->resetFlag(RigidBodyMotionEntity::Flag::_2);
+                    accessor->resetFlag(RigidBodyMotionEntity::Flag::RegisteredWithRequestMgr);
                 }
             }
         }
@@ -551,8 +552,8 @@ void RigidBody::removeFromWorldImmediatelyAndResetLinks() {
     auto lock = makeScopedLock();
 
     if (isEntity()) {
-        if (mMotionAccessor &&
-            getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::_2)) {
+        if (mMotionAccessor && getEntityMotionAccessor()->hasFlag(
+                                   RigidBodyMotionEntity::Flag::RegisteredWithRequestMgr)) {
             mFlags.reset(Flag::_20);
             getEntityMotionAccessor()->deregisterAllAccessors();
         }
@@ -1212,7 +1213,7 @@ void RigidBody::processUpdateFlags() {
     }
 
     if (mMotionFlags.isOn(MotionFlag::_10000)) {
-        if (mFlags.isOff(Flag::_2000000) && mFlags.isOff(Flag::_4000000) &&
+        if (mFlags.isOff(Flag::DeactivationDisabled) && mFlags.isOff(Flag::_4000000) &&
             mFlags.isOff(Flag::_8000000)) {
             if (!mHkBody->isDeactivationEnabled())
                 mHkBody->enableDeactivation(true);
@@ -1275,7 +1276,7 @@ void RigidBody::processUpdateFlags() {
         mHkBody->activate();
 
         if (mMotionAccessor->getTimeFactor() == 1.0f) {
-            if (mFlags.isOff(Flag::_2000000) && mFlags.isOff(Flag::_4000000) &&
+            if (mFlags.isOff(Flag::DeactivationDisabled) && mFlags.isOff(Flag::_4000000) &&
                 mFlags.isOff(Flag::_8000000) && !mHkBody->isDeactivationEnabled()) {
                 mHkBody->enableDeactivation(true);
             }
@@ -2014,34 +2015,35 @@ void RigidBody::processUpdateRequests(void* data, void* data2) {
         mMotionFlags.reset(MotionFlag::BodyAddRequested);
     }
 
-    if (mMotionFlags.isOn(MotionFlag::_80000)) {
+    if (mMotionFlags.isOn(MotionFlag::MotionAccessorRegistrationDirty)) {
         if (isEntity() && mMotionAccessor) {
             auto* accessor = sead::DynamicCast<RigidBodyMotionEntity>(mMotionAccessor);
             if (accessor) {
                 if (accessor->mLinkedAccessors.size() >= 1) {
-                    if (!accessor->hasFlag(RigidBodyMotionEntity::Flag::_2)) {
+                    if (!accessor->hasFlag(RigidBodyMotionEntity::Flag::RegisteredWithRequestMgr)) {
                         System::instance()->getRigidBodyRequestMgr()->registerMotionAccessor(
                             accessor);
-                        accessor->setFlag(RigidBodyMotionEntity::Flag::_2);
+                        accessor->setFlag(RigidBodyMotionEntity::Flag::RegisteredWithRequestMgr);
                     }
-                } else if (accessor->hasFlag(RigidBodyMotionEntity::Flag::_2)) {
+                } else if (accessor->hasFlag(
+                               RigidBodyMotionEntity::Flag::RegisteredWithRequestMgr)) {
                     System::instance()->getRigidBodyRequestMgr()->deregisterMotionAccessor(
                         accessor);
-                    accessor->resetFlag(RigidBodyMotionEntity::Flag::_2);
+                    accessor->resetFlag(RigidBodyMotionEntity::Flag::RegisteredWithRequestMgr);
                 }
             }
         }
-        mMotionFlags.reset(MotionFlag::_80000);
+        mMotionFlags.reset(MotionFlag::MotionAccessorRegistrationDirty);
     }
 
     mFlags.reset(Flag::UpdateRequested);
 }
 
-void RigidBody::clearFlag2000000(bool clear) {
-    if (mFlags.isOff(Flag::_2000000) == clear)
+void RigidBody::clearDeactivationDisabled(bool clear) {
+    if (mFlags.isOff(Flag::DeactivationDisabled) == clear)
         return;
 
-    mFlags.change(Flag::_2000000, !clear);
+    mFlags.change(Flag::DeactivationDisabled, !clear);
 
     if (isAddedToWorld())
         setMotionFlag(MotionFlag::_10000);
@@ -2174,16 +2176,16 @@ bool RigidBody::isEntityMotionFlag100On() const {
     return getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::_100);
 }
 
-void RigidBody::setEntityMotionFlag200(bool set) {
+void RigidBody::setSmallMass(bool set) {
     if (!isEntity() || !mMotionAccessor)
         return;
-    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::_200, set);
+    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::SmallMass, set);
 }
 
-bool RigidBody::isEntityMotionFlag200On() const {
+bool RigidBody::isSmallMass() const {
     if (!isEntity() || !mMotionAccessor)
         return false;
-    return getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::_200);
+    return getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::SmallMass);
 }
 
 void RigidBody::assertLayerType(ContactLayer layer) const {
@@ -2207,7 +2209,8 @@ void RigidBody::notifyUserTag(int code) {
 }
 
 void RigidBody::updateDeactivation() {
-    if (mFlags.isOn(Flag::_2000000) || mFlags.isOn(Flag::_4000000) || mFlags.isOn(Flag::_8000000)) {
+    if (mFlags.isOn(Flag::DeactivationDisabled) || mFlags.isOn(Flag::_4000000) ||
+        mFlags.isOn(Flag::_8000000)) {
         if (getHkBody()->isDeactivationEnabled())
             mHkBody->enableDeactivation(false);
     } else if (!getHkBody()->isDeactivationEnabled()) {

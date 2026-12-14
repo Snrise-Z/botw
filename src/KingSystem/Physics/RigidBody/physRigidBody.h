@@ -108,7 +108,9 @@ public:
         IsNotStasised = 1 << 22,
         _800000 = 1 << 23,
         _1000000 = 1 << 24,
-        _2000000 = 1 << 25,
+        /// Whether the Havok body is prevented from being deactivated (put to sleep).
+        /// `_4000000` and `_8000000` block deactivation for other reasons too.
+        DeactivationDisabled = 1 << 25,
         _4000000 = 1 << 26,
         _8000000 = 1 << 27,
         NoCharStandingOn = 1 << 28,
@@ -139,7 +141,9 @@ public:
         _10000 = 1 << 16,
         _20000 = 1 << 17,
         _40000 = 1 << 18,
-        _80000 = 1 << 19,
+        /// Whether the request manager's registration of this body's motion accessor has to be
+        /// updated (see RigidBody::processUpdateRequests).
+        MotionAccessorRegistrationDirty = 1 << 19,
     };
 
     enum class AlsoLockWorld : bool { Yes = true, No = false };
@@ -199,7 +203,7 @@ public:
     void resetLinkedRigidBody() const;
     /// Set the linked rigid body. This can only be done for sensor rigid bodies.
     bool setLinkedRigidBody(RigidBody* body);
-    bool isSensorMotionFlag40000Set() const;
+    bool isSensorLinkedBodyVelocitySyncDisabled() const;
 
     // 0x0000007100f8d840
     void removeFromWorldImmediately(void* arg = nullptr);
@@ -534,7 +538,7 @@ public:
     // 0x0000007100f955c0 - FIXME: types
     void processUpdateRequests(void* data = nullptr, void* data2 = nullptr);
 
-    void clearFlag2000000(bool clear);
+    void clearDeactivationDisabled(bool clear);
     void clearFlag4000000(bool clear);
     void clearFlag8000000(bool clear);
     // 0x0000007100f95f8c
@@ -560,8 +564,8 @@ public:
     void setEntityMotionFlag100(bool set);
     bool isEntityMotionFlag100On() const;
 
-    void setEntityMotionFlag200(bool set);
-    bool isEntityMotionFlag200On() const;
+    void setSmallMass(bool set);
+    bool isSmallMass() const;
 
     // FIXME: return type
     virtual u32 getCollisionMasks(RigidBody::CollisionMasks* masks, const u32* shape_key,
