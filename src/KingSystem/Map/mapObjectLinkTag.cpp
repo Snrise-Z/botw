@@ -344,22 +344,26 @@ void LinkTag::calcOther(bool changed) {
         triggerLinkedActors();
 }
 
+// NON_MATCHING: register allocation and instruction scheduling differ; in the compare-exchange
+// loop that updates mJobTypeMask, the shifting of the job bit is scheduled at a different point.
 void LinkTag::requestJobPush() {
-    auto* mgr = act::BaseProcMgr::instance();
-
     s32 count = 0;
-    auto* mcmgr = ksys::frm::MCMgr::instance();
-    if (mgr->getJobType() == act::JobType::Calc3 && mcmgr != nullptr &&
-        mcmgr->getNumPushedJobQueues() > 0) {
-        count = mcmgr->getNumPushedJobQueues();
-        mgr->setPushActorJobType3(true);
+    if (act::BaseProcMgr::instance()->getJobType() == act::JobType::Calc3) {
+        auto* mcmgr = ksys::frm::MCMgr::instance();
+        if (mcmgr != nullptr) {
+            count = mcmgr->getNumPushedJobQueues();
+            if (count > 0)
+                act::BaseProcMgr::instance()->setPushActorJobType3(true);
+        }
     }
 
-    if (mState == State::Calc && !isDeleteRequested()) {
-        const s32 idx = mgr->getCurrentExtraJobArrayIdx();
-        const u32 mask = 1u << idx;
-        if ((mJobTypeMask.fetchOr(mask) & mask) == 0)
-            mgr->queueExtraJobPush(&mJobHandler.getLink());
+    if (mState == State::Calc) {
+        const s32 idx = act::BaseProcMgr::instance()->getCurrentExtraJobArrayIdx();
+        if (!isDeleteRequested()) {
+            const u32 mask = 1u << idx;
+            if ((mJobTypeMask.fetchOr(mask) & mask) == 0)
+                act::BaseProcMgr::instance()->queueExtraJobPush(&mJobHandler.getLink());
+        }
     }
 
     mPushedJobQueueCount = count;
