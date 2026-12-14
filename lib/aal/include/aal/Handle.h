@@ -61,6 +61,9 @@ public:
     SoundParam* getDefaultParamPtr();
     void attachSoundSource(SoundSource* source);
 
+    /// Handle that does not refer to any sound source.
+    static const Handle cEmptyHandle;
+
 private:
     SoundSource* mSoundSource;  // 0x00
     u32 mSoundSourceId;         // 0x08

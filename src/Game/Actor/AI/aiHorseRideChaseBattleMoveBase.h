@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/AI/aiMessageReceiverHorseRideChaseFail.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -16,6 +17,16 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool handleMessage_(const ksys::Message& message) override;
+
+    /// Returns the distance zone to the enemy target, from 0 (far) to 3 (close).
+    s32 getTargetDistanceZone();
+
+    virtual void changeGear(s32 gear);
+    virtual void changeToDefaultAction();
+    virtual bool isInDefaultAction() const;
+
     // static_param at offset 0x38
     const float* mSlowDownDist_s{};
     // static_param at offset 0x40
@@ -24,6 +35,9 @@ protected:
     const float* mBaseDist_s{};
     // static_param at offset 0x50
     const float* mOutDist_s{};
+    // 0x58: receives the message telling the rider that the chase failed.
+    MessageReceiverHorseRideChaseFail mFailReceiver;
 };
+KSYS_CHECK_SIZE_NX150(HorseRideChaseBattleMoveBase, 0x90);
 
 }  // namespace uking::ai

@@ -100,7 +100,6 @@ target_sources(uking PRIVATE
     Awareness/actAwarenessMiscUtils.h
     Awareness/actAwarenessSenseSensor.cpp
     Awareness/actAwarenessSenseSensor.h
-    Awareness/actAwarenessSensor.cpp
     Awareness/actAwarenessSensor.h
     Awareness/actAwarenessSensorParam.h
     Awareness/actAwarenessSightSensor.h
