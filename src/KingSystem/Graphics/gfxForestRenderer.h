@@ -217,20 +217,20 @@ private:
 
     private:
         s32 mState = 0;                 // 0x08
-        u16 _0c = 0;                    // 0x0c
-        u16 _0e = 0;                    // 0x0e
-        u32 _10 = 0;                    // 0x10
+        u16 mStateFlags = 0;            // 0x0c
+        u16 mFlags = 0;                 // 0x0e
+        u32 mNumVertices = 0;           // 0x10
         u32 _14 = 0;                    // 0x14
-        u64 _18 = 0;                    // 0x18
+        u64 mVertexBuffer = 0;          // 0x18
         sead::PtrArrayImpl mDrawUnits;  // 0x20
-        u64 _30 = 0;                    // 0x30
-        u16 _38 = 0;                    // 0x38
+        u64 mModelResource = 0;         // 0x30
+        u16 mVertexIndex = 0;           // 0x38
         u8 _3a[0x01];                   // 0x3a
-        u8 _3b = 0xff;                  // 0x3b
-        u8 _3c = 0xff;                  // 0x3c
-        u8 _3d = 0xff;                  // 0x3d
+        u8 mRenderViewOption = 0xff;    // 0x3b
+        u8 mRenderOption = 0xff;        // 0x3c
+        u8 mCalcViewOption = 0xff;      // 0x3d
         u8 _3e[0x02];                   // 0x3e
-        u64 _40 = 0;                    // 0x40
+        u64 mVertexRange = 0;           // 0x40
         u8 _48[0x50];                   // 0x48
     };
     KSYS_CHECK_SIZE_NX150(Unit, 0x98);
@@ -248,16 +248,21 @@ private:
         u8 _0c[0x04];                        // 0x0c
         gsys::ModelScene* mScene = nullptr;  // 0x10
         sead::PtrArray<u8> mArray;           // 0x18
-        u32 _28 = 0;                         // 0x28
-        u32 _2c = 0;                         // 0x2c
-        u32 _30 = 0;                         // 0x30
-        u32 _34 = 0;                         // 0x34
-        gsys::ModelUnit* mUnit = nullptr;    // 0x38
-        u64 _40 = 0;                         // 0x40
-        s32 _48 = -1;                        // 0x48
-        s32 _4c = -1;                        // 0x4c
-        u64 _50 = 0;                         // 0x50
-        u8 mVisible = 0;                     // 0x58
+        /// Selects which half of the draw command buffer is being built.
+        u32 mBufferIndex = 0;  // 0x28
+        /// Number of draw units registered for the half selected by mBufferIndex.
+        u32 mNumDrawUnits = 0;  // 0x2c
+        /// Number of draw units that were handed to the draw array for the previous frame.
+        u32 mSubmittedNumDrawUnits = 0;    // 0x30
+        u32 _34 = 0;                       // 0x34
+        gsys::ModelUnit* mUnit = nullptr;  // 0x38
+        u64 mTree = 0;                     // 0x40
+        /// Bit index of this item in the visibility mask used when drawing.
+        s32 mViewIndex = -1;  // 0x48
+        /// Index of the item's tree data in the placement array.
+        s32 mTreeIndex = -1;               // 0x4c
+        const char* mModelName = nullptr;  // 0x50
+        u8 mVisible = 0;                   // 0x58
     };
     KSYS_CHECK_SIZE_NX150(Item, 0x60);
 
@@ -338,7 +343,7 @@ private:
     s32 mState = 0;                   // 0x54
     u32 mPhase = 0;                   // 0x58
     s32 _5c = -1;                     // 0x5c
-    s32 _60 = 0;                      // 0x60
+    s32 mStopCount = 0;               // 0x60
     u8 _64[0x04];                     // 0x64
 
     ModelDrawObjMgr mDrawObjMgr;  // 0x68
@@ -358,10 +363,10 @@ private:
     ksys::TaskDelegateT<ForestRenderer> mRunCallback;        // 0x1e0
     ksys::TaskDelegateT<ForestRenderer> mRunCallback2;       // 0x200
 
-    u32 _220 = 0;  // 0x220
-    u32 _224;      // 0x224
-    u64 _228 = 0;  // 0x228
-    u64 _230 = 0;  // 0x230
+    u32 mNumVertices = 0;  // 0x220
+    u32 _224;              // 0x224
+    u64 _228 = 0;          // 0x228
+    u64 _230 = 0;          // 0x230
 };
 KSYS_CHECK_SIZE_NX150(ForestRenderer, 0x238);
 
