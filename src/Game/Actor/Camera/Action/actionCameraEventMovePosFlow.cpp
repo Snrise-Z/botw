@@ -1,10 +1,19 @@
 #include "Game/Actor/Camera/Action/actionCameraEventMovePosFlow.h"
 
+#include <math/seadMathCalcCommon.h>
 #include <prim/seadSafeString.h>
 
 namespace uking::action {
 
 CameraEventMovePosFlow::CameraEventMovePosFlow(const InitArg& arg) : CameraEventMovePosBase(arg) {}
+
+f32 CameraEventMovePosFlow::getPatternFovy(const Pattern& pattern) const {
+    return sead::Mathf::deg2rad(*pattern.mFovy_s);
+}
+
+bool CameraEventMovePosFlow::isAccept1FrameDelay() const {
+    return *mAccept1FrameDelay_d;
+}
 
 // NON_MATCHING: instruction scheduling / stack frame only. The original keeps the address of
 // every pattern-based parameter live across the whole string building block and spills several
