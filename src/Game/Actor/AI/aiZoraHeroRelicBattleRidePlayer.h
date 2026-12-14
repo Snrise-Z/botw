@@ -44,9 +44,9 @@ protected:
     ksys::act::BaseProcLink mPendingTargetLink;
     // 0x70
     MessageReceiverTargetNotice mTargetNotice;
-    // 0xb8
+    // 0xb8 (unused: only zero-initialized by the constructor)
     u32 _b8{};
-    // 0xbc
+    // 0xbc (unused: layout only; no code in the binary accesses it)
     u32 _bc;
     // 0xc0: set when a jump was requested; consumed by calc_()
     bool mJumpRequested{};
