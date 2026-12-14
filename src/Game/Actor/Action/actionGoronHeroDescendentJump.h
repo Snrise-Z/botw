@@ -19,6 +19,11 @@ public:
 protected:
     void calc_() override;
 
+    void onStartMove() override;
+    void updateMovePos(sead::Vector3f& pos, f32 dist) override;
+    void getTargetPos(sead::Vector3f* pos) const override;
+    f32 getJumpHeight(const sead::Vector3f& from, const sead::Vector3f& to) const override;
+
     // dynamic_param at offset 0x68
     bool* mIsIntoCannon_d{};
     // dynamic_param at offset 0x70

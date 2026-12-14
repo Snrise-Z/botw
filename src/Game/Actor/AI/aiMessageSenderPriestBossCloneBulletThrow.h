@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "Game/Actor/System/actSpinLock.h"
 #include "Game/Actor/actMessageSender.h"
 #include "KingSystem/ActorSystem/actActor.h"
@@ -25,14 +26,13 @@ private:
 
     struct Payload {
         /* 0x00 */ u32 mCommand = 0;
-        /* 0x04 */ u32 _4;
         /* 0x08 */ ksys::act::BaseProcLink mCloneLink;
         /* 0x18 */ ksys::act::BaseProcLink mBulletLink;
-        /* 0x28 */ u32 _28;
-        /* 0x2c */ u32 _2c;
-        /* 0x30 */ u32 _30;
+        /// Target position for the command; zero when the command does not carry one.
+        /* 0x28 */ sead::Vector3f mPos;
         /* 0x34 */ uking::act::SpinLock mLock;
-        /* 0x38 */ u32 _38 = 0;
+        /// Always zero: only the sender construction writes it.
+        /* 0x38 */ u32 mReserved = 0;
     };
 
     /* 0x18 */ Payload mPayload;
