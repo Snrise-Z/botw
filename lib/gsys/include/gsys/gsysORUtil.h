@@ -53,7 +53,12 @@ enum class Icon {
     ProjectionPoint,
     DepthOfField,
     Bloom2,
-    Nw3DEditor,
+    Nw3DEditor1,
+    Nw3DEditor2,
+    Nw3DEditor3,
+    Nw3DEditor4,
+    Nw3DEditor5,
+    Nw3DEditor6,
 };
 
 enum class Category {
