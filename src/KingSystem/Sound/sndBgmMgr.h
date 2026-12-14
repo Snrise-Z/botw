@@ -109,7 +109,9 @@ private:
     /// BGM group, the fader or the priority list.
     u8 mFlags = 0;  // 0x88
     /// While set, calc() does not update the BGM group, the fader or the priority list.
-    bool mIsPaused = false;      // 0x89
+    /// Bit 0x08 is set while the sound is paused for pause type 4 and bit 0x10 for pause
+    /// type 5 (see setSoundPausedByType).
+    u8 mPauseFlags = 0;          // 0x89
     u8 _8a[6];                   // 0x8a
     sead::ListImpl mActiveList;  // 0x90
     sead::FreeList mFreeList;    // 0xa8
