@@ -52,7 +52,7 @@ void AssassinShooterJuniorAzitoRoot::calc_() {
     if (!enemy)
         return;
 
-    auto& parts = ksys::act::getActorPartsActor(&enemy->getPartsActorList(), mRememberKey_s);
+    auto& parts = ksys::act::getActorPartsActor(enemy->getPartsActorList(), mRememberKey_s);
     if (!parts.hasProc())
         return;
 
