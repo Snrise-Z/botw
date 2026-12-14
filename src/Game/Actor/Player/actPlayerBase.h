@@ -97,6 +97,10 @@ public:
     static bool isWaterFallActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isLargeDamageActive(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isShieldSurfing(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player is shield riding on the ground.
+    static bool isShieldRideOnGround(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the ground the player is standing on does not damage the shield.
+    static bool isNoShieldDamageFloor(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isOnIceMakerBlock(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool runeMgrCheckCanUseStasis(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool runeMgrCheckCanUseSquareBomb(const ksys::act::ActorLinkConstDataAccess& accessor);

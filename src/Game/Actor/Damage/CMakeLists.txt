@@ -9,6 +9,9 @@ target_sources(uking PRIVATE
     actDamageManagerBase.h
     actDamageMgr.cpp
     actDamageMgr.h
+    actDamageMgrShield.cpp
+    actDamageMgrShield.h
+    actDamageMgrWeapon.h
     actDamageReactionTable.cpp
     actDamageReactionTable.h
     actDamageStatus.h

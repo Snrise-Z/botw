@@ -17,6 +17,7 @@ class Message;
 
 namespace ksys::act {
 class Actor;
+class ActorLinkConstDataAccess;
 class ActorParam;
 }  // namespace ksys::act
 
@@ -142,5 +143,8 @@ KSYS_CHECK_SIZE_NX150(DamageManagerBase, 0x68);
 
 /// Returns the actor's damage manager if it is a uking::act::DamageManagerBase.
 DamageManagerBase* getDamageMgrDerived(ksys::act::Actor* actor);
+
+/// Returns whether the actor accessed by @a accessor has damage flag 16 set at @a level.
+bool checkActorDamageFlag16AtLevel(const ksys::act::ActorLinkConstDataAccess& accessor, s32 level);
 
 }  // namespace uking::act
