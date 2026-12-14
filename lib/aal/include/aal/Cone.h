@@ -1,7 +1,6 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <container/seadListImpl.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 
@@ -12,7 +11,7 @@ namespace aal {
 class Cone {
 public:
     Cone();
-    virtual ~Cone();
+    virtual ~Cone() {}
 
     /// Copies the actor matrix and derives the cone's central axis from it.
     void setActorMatrix(const sead::Matrix34f& matrix);
@@ -37,9 +36,7 @@ public:
     /* 0x44 */ f32 mInnerAngle;
     /* 0x48 */ f32 mOuterAngle;
     /* 0x4c */ f32 mAngleRange;
-    /* 0x50 */ sead::ListNode mListNode;
 };
-static_assert(sizeof(Cone) == 0x60, "aal::Cone size mismatch");
-static_assert(offsetof(Cone, mListNode) == 0x50, "aal::Cone::mListNode offset mismatch");
+static_assert(sizeof(Cone) == 0x50, "aal::Cone size mismatch");
 
 }  // namespace aal
