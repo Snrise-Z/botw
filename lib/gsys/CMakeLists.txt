@@ -8,8 +8,8 @@ add_library(gsys OBJECT
   include/gsys/gsysG3dResShapeEx.h
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGPUStressChecker.h
-  include/gsys/gsysIModelMgrCallback.h
   include/gsys/gsysINamedObj.h
+  include/gsys/gsysIModelMgrCallback.h
   include/gsys/gsysIProcessMeter.h
   include/gsys/gsysLightProbeMgr.h
   include/gsys/gsysLightResMgr.h
@@ -29,9 +29,11 @@ add_library(gsys OBJECT
   include/gsys/gsysModelAutoAnimation.h
   include/gsys/gsysModelCubeMapDrawer.h
   include/gsys/gsysModelDrawObj.h
+  include/gsys/gsysModelMgr.h
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelRenderContext.h
   include/gsys/gsysModelRenderQueue.h
+  include/gsys/gsysModelRenderStatistics.h
   include/gsys/gsysModelRenderUnit.h
   include/gsys/gsysModelRenderUnitNodeArray.h
   include/gsys/gsysModelRenderUnitProcedural.h
@@ -49,6 +51,8 @@ add_library(gsys OBJECT
   include/gsys/gsysIResourceEditorCallback.h
   include/gsys/gsysModelUnit.h
   include/gsys/gsysModelUnitDrawArray.h
+  include/gsys/gsysModelViewData.h
+  include/gsys/gsysModelViewInfo.h
   include/gsys/gsysOfxLensFlareRig.h
   include/gsys/gsysORUtil.h
   include/gsys/gsysParticleConfig.h
@@ -57,6 +61,7 @@ add_library(gsys OBJECT
   include/gsys/gsysProcessMeter.h
   include/gsys/gsysRenderBufferContext.h
   include/gsys/gsysResourceEditor.h
+  include/gsys/gsysShaderContext.h
   include/gsys/gsysShaderHolder.h
   include/gsys/gsysSnapshotTexture.h
   include/gsys/gsysSnapshotTextureList.h
@@ -91,12 +96,14 @@ add_library(gsys OBJECT
   src/gsys/gsysModelAssignRenderInfo.cpp
   src/gsys/gsysModelAutoAnimation.cpp
   src/gsys/gsysModelCubeMapDrawer.cpp
+  src/gsys/gsysModelRenderContext.cpp
   src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelRenderUnitNodeArray.cpp
   src/gsys/gsysModelRenderUnitProcedural.cpp
   src/gsys/gsysModelResource.cpp
   src/gsys/gsysModelScene.cpp
   src/gsys/gsysModelSceneConfig.cpp
+  src/gsys/gsysModelUnit.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysParticleConfig.cpp
   src/gsys/gsysPointLight.cpp

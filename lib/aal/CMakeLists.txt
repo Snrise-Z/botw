@@ -19,11 +19,16 @@ add_library(aal OBJECT
   include/aal/AuxBusRootFx.h
   include/aal/BiquadFilterPreset.h
   include/aal/BusType.h
+  include/aal/comm/Command.h
   include/aal/Cone.h
   include/aal/ConeFactory.h
+  include/aal/DevAssetServer.h
   include/aal/DeviceType.h
   include/aal/DevAssetManager.h
   include/aal/Emitter.h
+  include/aal/FinalFxCtrl.h
+  include/aal/FinalFxMgr.h
+  include/aal/FinalOutputMeasure.h
   include/aal/FixedNamedObj.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
@@ -88,6 +93,13 @@ add_library(aal OBJECT
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/SoundThread.h
+  src/aal/DevAssetServer.cpp
+  src/aal/DeviceType.cpp
+  src/aal/FinalFxCtrl.cpp
+  src/aal/FinalFxMgr.cpp
+  src/aal/FinalOutputMeasure.cpp
+  src/aal/FixedNamedObj.cpp
+  src/aal/FxBase.cpp
   src/aal/Group.cpp
   src/aal/RequestSoundLimiter.cpp
   src/Arbiter.cpp

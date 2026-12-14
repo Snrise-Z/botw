@@ -3,6 +3,7 @@
 namespace aal {
 
 class Arbiter;
+class FinalFxMgr;
 class GroupMgr;
 class ListenerMgr;
 class Settings;
@@ -15,6 +16,7 @@ class SystemAccessor {
 public:
     static Settings* getSettings();
     static Arbiter* getArbiter();
+    static FinalFxMgr* getFinalFxMgr();
     static GroupMgr* getGroupMgr();
     static SoundSourceUnifier* getSoundSourceUnifier();
     static ListenerMgr* getListenerMgr();
