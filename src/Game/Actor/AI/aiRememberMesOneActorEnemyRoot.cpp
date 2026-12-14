@@ -18,6 +18,10 @@ void RememberMesOneActorEnemyRoot::leave_() {
     EnemyRoot::leave_();
 }
 
+void RememberMesOneActorEnemyRoot::calc_() {
+    EnemyRoot::calc_();
+}
+
 void RememberMesOneActorEnemyRoot::loadParams_() {
     EnemyRoot::loadParams_();
     getStaticParam(&mRememberKey_s, "RememberKey");
