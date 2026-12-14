@@ -99,6 +99,10 @@ public:
     /// Acquires the actor the attention system currently points at.
     bool getAttentionTargetActor(ActorLinkConstDataAccess* accessor);
 
+    /// Returns whether the attention system is currently pointing at an actor whose action code
+    /// is @p action_code.
+    bool isCurrentAttActionCode(AttActionCode action_code);
+
     SEAD_SINGLETON_DISPOSER(Attention)
 };
 

@@ -56,6 +56,8 @@ public:
     enum class Mode : u8 {
         /// The default mode; no special processing restriction is active.
         Normal = 0,
+        /// Actors are kept awake while this mode is active (e.g. while the pause menu is open).
+        Paused = 1,
     };
 
     enum class ProcFilter {
