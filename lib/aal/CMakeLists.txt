@@ -22,6 +22,7 @@ add_library(aal OBJECT
   include/aal/Cone.h
   include/aal/ConeFactory.h
   include/aal/DeviceType.h
+  include/aal/DevAssetManager.h
   include/aal/Emitter.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
@@ -83,6 +84,7 @@ add_library(aal OBJECT
   src/ShapeMgr.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
+  src/System.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AuxBusCtrl.cpp
