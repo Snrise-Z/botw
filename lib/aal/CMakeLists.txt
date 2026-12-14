@@ -65,10 +65,10 @@ add_library(aal OBJECT
   include/aal/SoundSourceUnifierTarget.h
   include/aal/SpatialCalcResult.h
   include/aal/SpatialCalculator.h
-  include/aal/SpatialCalculator.h
   include/aal/SpatialCalculatorPool.h
   include/aal/SpatialPlayingParam.h
   include/aal/SpatialPlayingParamPool.h
+  include/aal/SpatialSetting.h
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
   include/aal/StartResult.h

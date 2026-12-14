@@ -191,19 +191,20 @@ void Emitter::removeSoundSource(SoundSource* source) {
         SystemAccessor::getArbiter()->removeFromActiveEmitterList(this);
 }
 
-// NON_MATCHING: the boolean result is normalised with a bit-and instead of a conditional branch;
-// the value returned is identical.
-s32 Emitter::searchAssetInfo(AssetInfo* info, IAssetInfoReadable* reader,
-                             const sead::SafeStringBase<char>& name, bool flag) {
+// NON_MATCHING: clang folds the conditional result into a sibling call to readAssetInfo, so the
+// stack frame and the branch that normalises the result are elided; the returned value is
+// identical.
+bool Emitter::searchAssetInfo(AssetInfo* info, IAssetInfoReadable* reader,
+                              const sead::SafeStringBase<char>& name, bool flag) {
     if (name.getStringTop()[0] == sead::SafeStringBase<char>::cNullChar)
-        return 0;
+        return false;
 
     if (reader == nullptr)
-        return 0;
+        return false;
 
-    if (!reader->readAssetInfo(info, name))
-        return 0;
-    return 1;
+    if (reader->readAssetInfo(info, name))
+        return true;
+    return false;
 }
 
 void Emitter::setDebugSolo(bool enabled) {

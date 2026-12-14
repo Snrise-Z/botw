@@ -40,8 +40,8 @@ public:
     bool isActive() const;
     void removeSoundSource(SoundSource* source);
 
-    static s32 searchAssetInfo(AssetInfo* info, IAssetInfoReadable* reader,
-                               const sead::SafeStringBase<char>& name, bool flag);
+    static bool searchAssetInfo(AssetInfo* info, IAssetInfoReadable* reader,
+                                const sead::SafeStringBase<char>& name, bool flag);
 
     void setDebugSolo(bool enabled);
     void setDebugMute(bool enabled);
