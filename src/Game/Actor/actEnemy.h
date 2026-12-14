@@ -40,17 +40,7 @@ public:
     /* 0x14e8 */ sead::BitFlag32 mStateFlags;
 
 private:
-    /* 0x14ec */ u8 _14ec[0x168c - 0x14ec];
-
-public:
-    /* 0x168c */ s32 mLife = 0;
-    /* 0x1690 */ s32 mMaxLife = 0;
-
-private:
-    /* 0x1694 */ u8 _1694[0x1699 - 0x1694];
-
-public:
-    /* 0x1699 */ sead::BitFlag8 mFlags;
+    /* 0x14ec */ u8 _14ec[0x14f8 - 0x14ec];
 };
 
 }  // namespace uking::act

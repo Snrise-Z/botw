@@ -221,6 +221,17 @@ bool acquireParentActor(ActorLinkConstDataAccess& accessor, ActorLinkConstDataAc
 /// Returns the chemical element index that corresponds to the rigid body named `name`,
 /// or -1 if there is none.
 s32 getChemicalElementIndex(const ActorLinkConstDataAccess& accessor, const sead::SafeString& name);
+
+/// Writes the two corners of the accessed actor's AABB to @a out_a and @a out_b.
+/// Returns whether a bounding box could be read.
+bool getAabb(const ActorLinkConstDataAccess& accessor, sead::Vector3f* out_a,
+             sead::Vector3f* out_b);
+
+/// Returns the rideable actor (e.g. a horse) accessed by @a accessor, or null if there is none.
+uking::act::Rideable* getHorseOptions(const ActorLinkConstDataAccess& accessor);
+
+/// Returns the accessed actor's position two frames ago.
+const sead::Vector3f* getPosition2(const ActorLinkConstDataAccess& accessor);
 }  // namespace acc
 
 }  // namespace ksys::act

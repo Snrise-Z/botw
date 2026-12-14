@@ -174,6 +174,10 @@ bool isAlive(BaseProcLink* link);
 /// Returns whether the actor referenced by `link` currently has more than zero life.
 bool actorIsAlive(BaseProcLink* link);
 
+/// Returns whether the accessed actor's LOD state has its flag bit 7 set.
+/// The body (0x7100d13f38) has not been decompiled yet; only its signature is known.
+bool isActorLodFar(const ActorLinkConstDataAccess& accessor);
+
 bool isAirOctaPlatform(const sead::SafeString& name);
 bool isAirOctaWoodPlatformDlc(const sead::SafeString& name);
 

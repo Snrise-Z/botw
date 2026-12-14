@@ -184,9 +184,9 @@ sead::Vector3f& getField418(ksys::act::ActorLinkConstDataAccess* accessor);
 
 struct TargetInfo;
 
-/// Stores @a link (and optionally the position/rotation) as @a target's current target info.
+/// Stores @a link (and optionally the matrix/position) as @a target's current target info.
 void setTargetInfoMaybe(TargetInfo* target, ksys::act::BaseProcLink* link,
-                        const sead::Vector3f* position, const sead::Vector3f* rotation);
+                        const sead::Matrix34f* mtx, const sead::Vector3f* position);
 
 /// Sends the prey-dead message to all prey in range of @a actor.
 void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
@@ -195,6 +195,30 @@ void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
 
 /// Damps the linear velocity of @a cc by @a ratio.
 void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, f32 ratio);
+
+/// Returns whether the accessed actor's LOD state has its flag bit 7 set.
+/// The body (0x7100d13f38) has not been decompiled yet; only its signature is known.
+bool isActorLodFar(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// Returns the state used to decide whether the accessed enemy is a battle target, or -1 if the
+/// accessor does not hold one.
+/// The body (0x71006e3ec0) has not been decompiled yet; only its signature is known.
+s32 getEnemyStateForTargetMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// Checks whether the nav mesh face at the given position can be traversed within @a dist.
+/// Writes the face position to @a out when it is not null.
+/// The body (0x7100742278) has not been decompiled yet; only its signature is known.
+bool isNavMeshFaceTraversableAtPos(f32 dist, s32 flag, ksys::phys::NavMeshCharacter* nav_mesh,
+                                   sead::Vector3f* out);
+
+/// Writes the point on the ellipsoid around @a mtx that faces @a target towards @a out.
+/// The body (0x7100742c7c) has not been decompiled yet; only its signature is known.
+void calcEllipsoidPointTowardsPos(sead::Vector3f* out, const sead::Matrix34f& mtx,
+                                  const sead::Vector3f& a, const sead::Vector3f& b);
+
+/// Returns whether there is nav mesh ground below @a pos within @a radius.
+/// The body (0x7100742334) has not been decompiled yet; only its signature is known.
+bool hasNavMeshGroundBelowPos(const sead::Vector3f& pos, f32 radius);
 
 /// Damps the angular velocity of @a cc by @a ratio.
 void dampCharacterControllerAngularVelocity(ksys::phys::CharacterController* cc, f32 ratio);
