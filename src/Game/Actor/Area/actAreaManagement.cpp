@@ -37,7 +37,7 @@ void AreaManagement::onEnterCalcInit() {
 }
 
 // NON_MATCHING: the spawn check and the contact point begin/end iterator are laid out in a
-// different order, so the loop bound and the temporary iterator are materialised differently;
+// different order, so the wait flag and the iterator temporary are materialised differently;
 // the logic and all calls are identical.
 void AreaManagement::onJobPush2_(ksys::act::JobType type) {
     if (type == ksys::act::JobType::Calc2) {
@@ -100,7 +100,8 @@ void AreaManagement::onJobPush2_(ksys::act::JobType type) {
                     }
                 }
 
-                if (any_deleted || !mSpecialJobTypesMaskOverride.isOnBit(1)) {
+                if (any_deleted ||
+                    !mSpecialJobTypesMaskOverride.isOnBit(int(ksys::act::JobType::Calc2))) {
                     m107();
                 } else if (has_contact_layers) {
                     if (mHasContact) {
