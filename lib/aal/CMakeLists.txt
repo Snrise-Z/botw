@@ -112,7 +112,9 @@ add_library(aal OBJECT
   include/aal/XmlUtil.h
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
+  include/nn/atk/detail/HardwareManager.h
   include/nn/atk/detail/SoundThread.h
+  include/nn/atk/detail/Util.h
   src/aal/ActiveSoundLimiterPriorityEarlier.cpp
   src/aal/ActiveSoundLimiterPriorityLater.cpp
   src/aal/AssetInfo.cpp
