@@ -56,6 +56,8 @@ public:
     enum class Mode : u8 {
         /// The default mode; no special processing restriction is active.
         Normal = 0,
+        /// Unknown mode that stops AutoPlacementMgr::calc from running.
+        _5 = 5,
     };
 
     enum class ProcFilter {
