@@ -111,7 +111,7 @@ void Emitter::calc() {
 // identical.
 Handle Emitter::emit(const AssetInfo& info, SoundSource::SetupInfo* setupInfo,
                      StartResult* result) {
-    if (!System::sInstance->isReady()) {
+    if (!System::instance()->isEnabled()) {
         if (result != nullptr)
             *result = StartResult::NotInitialized;
         return Handle::cEmptyHandle;
@@ -120,7 +120,7 @@ Handle Emitter::emit(const AssetInfo& info, SoundSource::SetupInfo* setupInfo,
     if (!info.isValid())
         return Handle::cEmptyHandle;
 
-    SoundSource* source = System::sInstance->getArbiter()->allocSoundSource();
+    SoundSource* source = System::instance()->getArbiter()->allocSoundSource();
     if (source == nullptr) {
         if (result != nullptr)
             *result = StartResult::NoFreeSoundSource;
@@ -129,7 +129,7 @@ Handle Emitter::emit(const AssetInfo& info, SoundSource::SetupInfo* setupInfo,
 
     s32 setupResult = source->setup(info, setupInfo);
     if (setupResult >= 1) {
-        System::sInstance->getArbiter()->freeSoundSource(source);
+        System::instance()->getArbiter()->freeSoundSource(source);
         if (result != nullptr)
             *result = static_cast<StartResult>(setupResult);
         return Handle::cEmptyHandle;

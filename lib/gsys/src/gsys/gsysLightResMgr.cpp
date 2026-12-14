@@ -4,7 +4,9 @@
 
 #include "gsys/gsysIModelRigObj.h"
 #include "gsys/gsysLightRigObj.h"
+#include "gsys/gsysMaskedSpotLight.h"
 #include "gsys/gsysModel.h"
+#include "gsys/gsysPointLight.h"
 #include "gsys/gsysSpotLight.h"
 
 namespace gsys {
@@ -56,6 +58,8 @@ void LightResMgr<T>::free(T* rig, Model* model, int index) {
     }
 }
 
+template class LightResMgr<PointLightRig>;
 template class LightResMgr<SpotLightRig>;
+template class LightResMgr<MaskedSpotLightRig>;
 
 }  // namespace gsys
