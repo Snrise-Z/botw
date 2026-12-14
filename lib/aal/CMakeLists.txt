@@ -15,9 +15,12 @@ add_library(aal OBJECT
   include/aal/AttenuationComponentListReflexer.h
   include/aal/AttenuationCurveListReflexer.h
   include/aal/AttenuationDirectivity.h
+  include/aal/AttenuationDirectivityListReflexer.h
   include/aal/AttenuationDirectivityReader.h
   include/aal/AttenuationMgr.h
   include/aal/AttenuationXml.h
+  include/aal/Attenuator.h
+  include/aal/AttenuatorListReflexer.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h
   include/aal/AudioMetaEntry.h
@@ -186,6 +189,7 @@ add_library(aal OBJECT
   src/aal/AttenuationCurveListReflexer.cpp
   src/aal/AttenuationDirectivity.cpp
   src/aal/AttenuationDirectivityReader.cpp
+  src/aal/AttenuationMgr.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AudioResource.cpp
