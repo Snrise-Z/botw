@@ -33,34 +33,31 @@ namespace agl::env {
 // TODO: this type is nested inside agl::env::EnvObj, which has not been decompiled yet.
 struct ViewData;
 
-// TODO: this class has not been decompiled yet. The interface of agl::env::EnvObj is
-// declared here so that gsys::SpotLight has the correct vtable layout; the members that
-// gsys::SpotLight uses are declared as well.
-class SpotLight : public agl::utl::IParameterObj, public agl::utl::INamedObj {
+// TODO: this class has not been decompiled yet. Only the interface and members that
+// gsys::SpotLight uses are declared here.
+class SpotLight : public EnvObj {
 public:
     SpotLight();
-    virtual ~SpotLight();
+    ~SpotLight() override;
 
-    virtual bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* info) const;
-    virtual const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfo() const;
-    virtual void initialize(int, sead::Heap*);
-    virtual void update();
-    virtual void updateView(const ViewData& view, int index);
+    virtual bool
+    checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* info) const override;
+    virtual const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfo() const override;
+    virtual void initialize(int, sead::Heap*) override;
+    virtual void update() override;
+    virtual void updateView(const ViewData& view, int index) override;
     virtual void drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
-                           const sead::Matrix44f& mtx2, int index) const;
-    virtual void callbackLoadData();
-    virtual sead::SafeString getEnvObjName() const;
-    virtual sead::SafeString getGroupName() const;
-    virtual sead::SafeString getObjName() const;
-    virtual bool isHostIOEnabled() const;
-    virtual s32 getObjType() const;
-    virtual void copyFromImpl_(const EnvObj& other);
+                           const sead::Matrix44f& mtx2, int index) const override;
+    virtual void callbackLoadData() override;
+    virtual const sead::SafeString& getEnvObjName() const override;
+    virtual const sead::SafeString& getGroupName() const override;
+    virtual const sead::SafeString& getObjName() const override;
+    virtual bool isHostIOEnabled() const override;
+    virtual s32 getObjType() const override;
+    virtual void copyFromImpl_(const EnvObj& other) override;
     virtual s16 getTypeID() const;
 
 protected:
-    // Data inherited from agl::env::EnvObj, which has not been decompiled yet.
-    u8 _38[0xd8];  // 0x38
-
     agl::utl::Parameter<sead::Color4f> mDiffuseColor;   // 0x110
     agl::utl::Parameter<sead::Color4f> mSpecularColor;  // 0x138
     agl::utl::Parameter<f32> mIntensity;                // 0x160
@@ -108,5 +105,7 @@ public:
     u8 _00[0x260];                                        // 0x000
     sead::OffsetList<LightRigObj<SpotLight>> mInstances;  // 0x260
 };
+
+extern template class LightRigObj<SpotLight>;
 
 }  // namespace gsys

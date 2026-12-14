@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/Action/actionMessageSenderRequestShareAwn.h"
 #include "Game/Actor/Action/actionSendTargetActorMessageBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
@@ -18,6 +19,12 @@ public:
 
 protected:
     void calc_() override;
+    void prepareMessageUserData() override;
+    uking::act::MessageSender* getMessageSender() override;
+
+    // 0x30
+    MessageSenderRequestShareAwn mSender;
 };
+KSYS_CHECK_SIZE_NX150(SendTargetActorRequestShareAwn, 0x60);
 
 }  // namespace uking::action

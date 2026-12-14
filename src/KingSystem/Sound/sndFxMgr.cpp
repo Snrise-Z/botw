@@ -12,18 +12,19 @@ namespace ksys::snd {
 // NON_MATCHING: clang schedules the zero stores for the parameter block in a different order.
 FxMgr::FxMgr()
     : mReverb0(nullptr), mReverb1(nullptr), mReverbParamSetter(nullptr), mReverbAreaMgr(nullptr),
-      mEnvFxSend(0.5f), mEnvFxReturn(1.0f), _60(0.32f), mIsDungeon(false), mDelay0(nullptr),
-      mDelay1(nullptr), _98(0), _9c(0), _a0(0), _a4(0), _a8(0), _ac(0) {
-    _b0 = 0;
-    _b4 = 0;
-    _b6 = 0;
-    _b8 = 0;
-    _bc = 1.0f;
-    _c0 = 1.0f;
-    _c4 = 0;
-    _c8 = 50.0f;
-    _cc = 500.0f;
-    _d0 = 0;
+      mEnvFxSend(0.5f), mEnvFxReturn(1.0f), mDungeonEnvFxSend(0.32f), mIsDungeon(false),
+      mDelay0(nullptr), mDelay1(nullptr), mInitialized(0), mEnableAuxBus(0), mState(0),
+      mStopFadeTime(0.0f), mReverbAreaType(0), mIsAocField(0) {
+    mAocFieldEnvFxSend = 0.0f;
+    mFinalTrialFlags = 0;
+    mIsCDungeon = 0;
+    mReverbPresetIndex = 0;
+    mFadeInRate = 1.0f;
+    mFadeOutRate = 1.0f;
+    mFadeEnabled = 0;
+    mFadeInTime = 50.0f;
+    mFadeOutTime = 500.0f;
+    mFadeState = 0;
 }
 
 FxMgr::~FxMgr() {
@@ -77,9 +78,9 @@ void FxMgr::init(sead::Heap* heap) {
 
     aal::FxReverbI3DL2InitializeArg reverb_arg;
     reverb_arg.mValue = 0.05f;
-    reverb_arg._0c = 0.01f;
-    reverb_arg._10 = 70.0f;
-    reverb_arg._14 = 0.11f;
+    reverb_arg.mReflectionsDelay = 0.01f;
+    reverb_arg.mDiffusionPercent = 70.0f;
+    reverb_arg.mDecayTime = 0.11f;
 
     sead::SafeString name("MainField");
     auto* tmp = findResourceLoadTmp(name);
@@ -104,21 +105,21 @@ void FxMgr::init(sead::Heap* heap) {
     mDelay0->initialize(delay_arg, mDelayParamSetter, heap);
     mDelay1->initialize(delay_arg, mDelayParamSetter, heap);
 
-    if (_98 != 1) {
-        _98 = 1;
-        _9c = 1;
-        _c4 = 1;
-        _a0 = 1;
-        _a4 = 0;
+    if (mInitialized != 1) {
+        mInitialized = 1;
+        mEnableAuxBus = 1;
+        mFadeEnabled = 1;
+        mState = 1;
+        mStopFadeTime = 0.0f;
     }
 
     mReverbAreaMgr = new (heap, 8) SoundReverbAreaMgr;
     mReverbAreaMgr->init(heap);
 
-    _a8 = 0;
-    _ac = 0;
-    _b4 = 0;
-    _b6 = 0;
+    mReverbAreaType = 0;
+    mIsAocField = 0;
+    mFinalTrialFlags = 0;
+    mIsCDungeon = 0;
 }
 
 }  // namespace ksys::snd

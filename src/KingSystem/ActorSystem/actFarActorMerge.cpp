@@ -67,7 +67,7 @@ void FarActorMerge::loadModels() {
             continue;
 
         gsys::Model::CreateArg create_arg;
-        create_arg._0 = 0x10;
+        create_arg.mModelUnitNum = 0x10;
         create_arg.mNumViews = 0x3;
 
         res::ModelResource* model_res = entry.mRes.getModelRes();
