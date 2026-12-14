@@ -25,10 +25,12 @@ public:
 
     LayoutEx* getLayout() const { return mLayout; }
 
-protected:
+public:
     nn::util::IntrusiveListNode m_Link;  // 0x08
-    void* _18;                           // 0x18
-    LayoutEx* mLayout;                   // 0x20
+
+protected:
+    void* mPaneData;    // 0x18
+    LayoutEx* mLayout;  // 0x20
 };
 KSYS_CHECK_SIZE_NX150(ControlBase, 0x28);
 

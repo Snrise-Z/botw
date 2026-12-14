@@ -137,6 +137,9 @@ public:
     bool isClosing() const;
     bool isAllowedHit_() const;
 
+    /// Whether the screen's buttons should process touches.
+    bool isButtonUpdateEnabled() const { return mIsButtonUpdateEnabled != 0; }
+
     ScreenMgr* getScreenMgr() const { return mScreenMgr; }
 
     /// Adds the animator to the list of animators that the screen updates.

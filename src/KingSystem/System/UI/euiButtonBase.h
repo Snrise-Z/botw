@@ -30,7 +30,12 @@ public:
         Flag_Active = 0x0010,
         Flag_DecisionButton = 0x0020,
         Flag_OnOffState = 0x0040,
+        Flag_RepeatOn = 0x0080,
+        Flag_NoTrigTouchOn = 0x0100,
+        Flag_DownWithTouchOn = 0x0200,
         Flag_DragButton = 0x0400,
+        /// Set by AnimButton's constructor; HoverButton clears it during initialisation.
+        Flag_AnimButton = 0x2000,
     };
 
     ButtonBase();
