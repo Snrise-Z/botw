@@ -86,8 +86,12 @@ private:
     /* 0x80 */ f32 _80 = 1.0f;
     /* 0x84 */ s32 _84 = 0;
     /* 0x88 */ s32 _88 = -1;
+
+public:
     /// Attack/damage flags. See DamageMgr::checkDamageFlags.
     /* 0x8c */ u32 mDamageFlags = 0;
+
+private:
     /* 0x90 */ u8 _90[0x98];
     /* 0x128 */ GuardMessageSender mGuardMessageSender;
     /* 0x140 */ u8 _140[0x38];

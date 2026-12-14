@@ -27,4 +27,8 @@ void MoveToTarget::calc_() {
     MoveToTargetBase::calc_();
 }
 
+f32 MoveToTarget::getMoveSpeed() {
+    return *mRailMoveSpeed_m;
+}
+
 }  // namespace uking::action

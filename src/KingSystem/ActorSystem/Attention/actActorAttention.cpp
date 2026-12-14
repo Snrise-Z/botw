@@ -17,6 +17,16 @@ ActorAttention::~ActorAttention() {
     }
 }
 
+s32 ActorAttention::getNumClients() {
+    return mNumClients;
+}
+
+AttClient* ActorAttention::getClientByIdx(s32 idx) const {
+    if (static_cast<u32>(idx) >= static_cast<u32>(mNumClients))
+        return nullptr;
+    return &mClients[idx];
+}
+
 // NON_MATCHING: instruction scheduling, register allocation and the order of the client count/
 // buffer stores differ; the checks, allocations and calls are the same.
 ActorAttention* ActorAttention::make(const InitArg& arg) {

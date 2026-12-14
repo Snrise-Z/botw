@@ -137,10 +137,10 @@ ksys::act::Actor* PlayerCarryBoxMgr::createPlayerPutCarryBox() {
     uking::act::ActorInstParams params;
     params->add(true, "IsPlayerPut");
 
-    ksys::res::ResourceMgrTask::instance()->controlField9c0d88(false);
+    ksys::res::ResourceMgrTask::instance()->updateSyncLoadCount(false);
     auto* actor = ksys::act::ActorCreator::instance()->createActor(
         "CarryBox", ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), &params, false, false);
-    ksys::res::ResourceMgrTask::instance()->controlField9c0d88(true);
+    ksys::res::ResourceMgrTask::instance()->updateSyncLoadCount(true);
 
     if (!actor)
         return nullptr;
