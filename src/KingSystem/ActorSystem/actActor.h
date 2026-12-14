@@ -369,7 +369,8 @@ public:
     virtual void m60();
     virtual void m61();
     virtual bool shouldUnload(u32* out_reason);
-    virtual void m63();
+    /// Prepares the actor for the calc phase after it has been initialised.
+    virtual void enterCalcSetup();
     virtual void onEnterCalcInit();
     virtual void updateLodStuff();
     virtual void m66();

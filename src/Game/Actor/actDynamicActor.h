@@ -23,7 +23,9 @@ public:
 
     ksys::act::ActorContactCollector* getContactCollector() override;
 
+    void enterCalcSetup() override;
     void onEnterCalcInit() override;
+    bool handleActorMessage(const ksys::Message* message) override;
     void preCalcBegin() override;
     void preCalc() override;
     void postCalc() override;
