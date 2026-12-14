@@ -32,6 +32,10 @@ class Guardian;
 /// The body (0x7100e81140) has not been decompiled yet; only its signature is known.
 ksys::act::Actor* getRideActor(ksys::act::Actor* actor);
 
+/// @return the actor referenced by @a actor's ride info, or nullptr if there is none.
+/// The body (0x710073d318) has not been decompiled yet; only its signature is known.
+ksys::act::Actor* getRideInfoActor(ksys::act::Actor* actor);
+
 /// Acquires the actor that is currently riding @a actor into @a accessor.
 /// @return whether the actor was acquired.
 /// The body (0x7100e81220) has not been decompiled yet; only its signature is known.

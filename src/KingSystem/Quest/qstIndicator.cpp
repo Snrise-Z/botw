@@ -106,6 +106,7 @@ bool Indicator::init(al::ByamlIter* iter, sead::BufferedSafeString* out_message)
                 param_iter.tryGetBoolByKey(&is_remains, param_key.cstr());
 
                 IndicatorActor* actor = actors.emplaceBack();
+                actor->is_actor = 1;
                 actor->has_far = has_far;
                 actor->instance_name = instance_name;
                 actor->location = location;
@@ -142,7 +143,7 @@ bool Indicator::init(al::ByamlIter* iter, sead::BufferedSafeString* out_message)
 
 void Indicator::finalize() {
     actors.freeBuffer();
-    _28.freeBuffer();
+    locations.freeBuffer();
 }
 
 void Indicator::acquireActors() {
@@ -155,7 +156,7 @@ void Indicator::acquireActors() {
 
         act::BaseProc* proc = Manager::sub_7100FD5848(actor->name, actor->instance_name);
         if (proc != nullptr) {
-            if (actor->is_remains == 1) {
+            if (actor->is_actor == 1) {
                 actor->link.acquire(proc, false);
             }
             continue;
@@ -166,7 +167,7 @@ void Indicator::acquireActors() {
             s.append("_Far");
             proc = Manager::sub_7100FD5848(s, actor->instance_name);
             if (proc != nullptr) {
-                if (actor->is_remains == 1) {
+                if (actor->is_actor == 1) {
                     actor->link.acquire(proc, false);
                 }
             }
@@ -181,9 +182,9 @@ const IndicatorActor* Indicator::sub_7100FD54E4(int idx) const {
 }
 
 const IndicatorActor* Indicator::sub_7100FD5518(int idx) const {
-    if (_28.size() < 1 || idx < 0 || idx >= _28.size())
+    if (locations.size() < 1 || idx < 0 || idx >= locations.size())
         return nullptr;
-    return _28[idx];
+    return locations[idx];
 }
 
 IndicatorActor::~IndicatorActor() = default;
