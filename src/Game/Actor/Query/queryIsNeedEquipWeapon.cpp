@@ -31,7 +31,7 @@ int IsNeedEquipWeapon::doQuery() {
     if (!need_equip || !npc)
         return 0;
 
-    if (npc->_1060 != 0)
+    if (npc->mWeaponEquipState != 0)
         return 0;
 
     sead::FixedSafeString<64> action_path;
@@ -47,16 +47,16 @@ int IsNeedEquipWeapon::doQuery() {
     sead::SafeString timeline;
     if (auto* schedule = mActor->getSchedule()) {
         bool is_rain_shelter = false;
-        if (*npc->_1030 != 0) {
-            timeline = schedule->_228;
+        if (*npc->mKeepScheduleNodeFlag != 0) {
+            timeline = schedule->mNodeTimelineName;
         } else if (act::actionPathHasTimelineNode(action_path, schedule->mTimelineName,
                                                   &is_rain_shelter)) {
             if (is_rain_shelter)
-                timeline = schedule->_238;
+                timeline = schedule->mRainShelterTimelineName;
             else
-                timeline = schedule->_228;
+                timeline = schedule->mNodeTimelineName;
         } else {
-            timeline = schedule->_218;
+            timeline = schedule->mDefaultTimelineName;
         }
     }
 

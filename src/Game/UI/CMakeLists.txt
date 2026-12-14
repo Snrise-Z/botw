@@ -88,6 +88,7 @@ target_sources(uking PRIVATE
   uiPickUpWinMaterial.h
   uiPictureLoader.cpp
   uiPictureLoader.h
+  uiPictureResource.cpp
   uiPictureResource.h
   uiPictureTextureResourceMaybe.h
   uiRuneAppDisplayInfo.h

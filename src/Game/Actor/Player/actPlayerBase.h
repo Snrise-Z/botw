@@ -106,6 +106,10 @@ public:
     static bool runeMgrCheckCanUseSquareBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool runeMgrCheckCanUseRoundBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Returns whether the player referenced by the accessor is pressing the X button to call the
+    /// horse. The body (0x710084ef78) has not been decompiled yet; only its signature is known.
+    static bool checkControllerX(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// Sets the matrix that the player will be placed at on the next frame (used for warps).
     void setNewPlayerMtx(const sead::Matrix34f& mtx);
 
