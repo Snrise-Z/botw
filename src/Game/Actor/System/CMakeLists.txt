@@ -9,6 +9,7 @@ target_sources(uking PRIVATE
     actHitHistory16.h
     actHitHistory16Entry.h
     actHitInfoBaseMaybe.cpp
+    actObjBoardWoodTriangleUserTag.h
     actTgtHitFilter.h
     actTgtHitFilterCallback.h
     actTgtSensor.h

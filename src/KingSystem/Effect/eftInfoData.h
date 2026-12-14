@@ -21,8 +21,9 @@ public:
 private:
     void loadEffectInfo(sead::Heap* heap);
 
-    al::ByamlIter* mRootIter{};
-    res::Handle mResHandle{};
+    al::ByamlIter* mRootIter{};  // 0x28
+    res::Handle mResHandle{};    // 0x30
 };
+KSYS_CHECK_SIZE_NX150(InfoData, 0x80);
 
 }  // namespace ksys::eft

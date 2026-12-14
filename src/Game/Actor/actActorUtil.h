@@ -45,6 +45,10 @@ bool acquireRideActor(ksys::act::Actor* actor, ksys::act::ActorLinkConstDataAcce
 /// The body (0x7100ee5b84) has not been decompiled yet; only its signature is known.
 void getActorGravity(sead::Vector3f* out, ksys::act::Actor* actor);
 
+/// @return the main rigid body of @a actor, or nullptr if @a actor has no physics.
+/// The body (0x71007394dc) has not been decompiled yet; only its signature is known.
+ksys::phys::RigidBody* getPhysicsMainBodyNullSafe(ksys::act::Actor* actor);
+
 /// @return the physics system group handler for @a actor of the given layer type.
 /// The body (0x710072e804) has not been decompiled yet; only its signature is known.
 ksys::phys::SystemGroupHandler*
@@ -154,6 +158,12 @@ bool navMeshCanReachTargetWithinAgentRadiusMaybe(ksys::act::Actor* actor,
 bool checkNavMeshLineOfSightToTargetSimpleMaybe(ksys::act::Actor* actor,
                                                 const sead::Vector3f* target_pos,
                                                 sead::Vector3f* hit_pos, s32 flag);
+
+/// Checks whether there is a clear line of sight from @a actor to @a target_pos within @a radius.
+/// The hit position is written to @a hit_pos when it is not null.
+/// The body (0x710072cb78) has not been decompiled yet; only its signature is known.
+bool checkNavMeshLineOfSightToTarget(ksys::act::Actor* actor, const sead::Vector3f* target_pos,
+                                     sead::Vector3f* hit_pos, s32 flag, f32 radius);
 
 /// Checks whether there is a clear line of sight from @a actor to @a pos on the nav mesh.
 /// The hit position is written to @a hit_pos when it is not null.
@@ -287,6 +297,10 @@ const sead::SafeString& getStr_Atk();
 /// The body (0x71007a24d0) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_Tgt();
 
+/// Returns the "GeneralSensor" physics body group name.
+/// The body (0x71007a2548) has not been decompiled yet; only its signature is known.
+const sead::SafeString& getStr_GeneralSensor();
+
 /// Returns the comma-separated list of item tags that an actor can be given.
 /// The body (0x710073bb1c) has not been decompiled yet; only its signature is known.
 const char* getCanGetItemTags();
@@ -321,6 +335,29 @@ void dampValueTowardsTarget(f32* state, f32 target);
 
 /// @return whether the One-Hit Obliterator trial is currently in progress.
 bool isPlayingOneHitObliteratorQuest();
+
+/// Writes the rotation part of @a actor's transform to @a mtx.
+void getActorRotationMatrix(sead::Matrix33f* mtx, ksys::act::Actor* actor);
+
+/// Rotates @a mtx towards @a dir, using @a up as the up direction and easing the rotation by
+/// @a random. @a max_angle and @a min_angle bound the resulting rotation.
+/// @return whether @a mtx was rotated.
+bool rotateMatrixTowardsDir(sead::Matrix33f* mtx, const sead::Vector3f& dir,
+                            const sead::Vector3f& up, bool flag, f32 random, f32 max_angle,
+                            f32 min_angle);
+
+/// Applies the rotation matrix @a mtx to @a cc.
+void setCharacterControllerRotationMatrix(sead::Matrix33f* mtx,
+                                          ksys::phys::CharacterController* cc);
+
+/// @return whether the player is currently free to act.
+/// The body (0x71002d2a80) has not been decompiled yet; only its signature is known.
+bool isPlayerFreeToActMaybe();
+
+/// Fills @a pos with the rail point nearest to @a actor's placement rail.
+/// @return whether the actor is at or past the end of its rail.
+/// The body (0x710072c7a0) has not been decompiled yet; only its signature is known.
+bool findNearestRailPointMaybe(sead::Vector3f* pos, ksys::act::Actor* actor);
 
 }  // namespace uking::act
 

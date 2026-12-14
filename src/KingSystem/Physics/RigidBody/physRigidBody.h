@@ -78,25 +78,37 @@ public:
     enum class Flag {
         IsSensor = 1 << 0,
         UpdateRequested = 1 << 1,
-        _4 = 1 << 2,
+        /// Set after the body's linked motions and motion accessor registration have been reset
+        /// (see RigidBody::removeFromWorld...AndResetLinks).
+        LinksReset = 1 << 2,
         IsAddedToWorld = 1 << 3,
         /// Whether this body owns its shape. A body that owns its shape scales it when the body
         /// is rescaled and deletes it when the body is destroyed; a body whose shape is shared
         /// with another body does neither.
         OwnsShape = 1 << 4,
-        _20 = 1 << 5,
-        _40 = 1 << 6,
+        /// Bodies that must not be pushed to the rigid body request manager (for example bodies
+        /// created without a motion accessor). Cleared temporarily when a removal request has to
+        /// be forced through.
+        NoUpdateRequest = 1 << 5,
+        /// Bodies that ignore all impulses.
+        ImpulsesDisabled = 1 << 6,
         /// Indicates whether the Havok collidable has been configured to use a higher quality type.
         HighQualityCollidable = 1 << 7,
         UseSystemTimeFactor = 1 << 8,
         ExcludeFromRayCasts = 1 << 9,
-        _400 = 1 << 10,
+        /// Set while gravity has been suspended for this body through the request manager
+        /// (see RigidBody::requestSuspendGravity).
+        GravitySuspended = 1 << 10,
         _800 = 1 << 11,
         _1000 = 1 << 12,
-        _2000 = 1 << 13,
-        _4000 = 1 << 14,
-        _8000 = 1 << 15,
-        _10000 = 1 << 16,
+        /// Set once when the body touches water while standing on a terrain body.
+        HasWaterTerrainContact = 1 << 13,
+        /// Set once when the body touches a water volume.
+        HasWaterVolumeContact = 1 << 14,
+        /// Set once when the body touches a waterfall.
+        HasWaterfallContact = 1 << 15,
+        /// Set once when the body touches a water body.
+        HasWaterContact = 1 << 16,
         FixedWithImpulsePreserved = 1 << 17,
         Fixed = 1 << 18,
         Frozen = 1 << 19,
@@ -106,15 +118,26 @@ public:
         /// bodies. Bodies with this flag set are excluded from EntityContactListener's ordinary
         /// object layers and therefore keep their contacts with the player and NPCs.
         IsNotStasised = 1 << 22,
-        _800000 = 1 << 23,
+        /// Whether the Havok body has constraints that have to be detached when it is removed
+        /// from the world.
+        HasConstraints = 1 << 23,
         _1000000 = 1 << 24,
-        _2000000 = 1 << 25,
-        _4000000 = 1 << 26,
-        _8000000 = 1 << 27,
+        /// Whether the Havok body is prevented from being deactivated (put to sleep).
+        /// HasCollision and KeepActive also block deactivation, for other reasons.
+        DeactivationDisabled = 1 << 25,
+        /// Set while the body has at least one contact, so it is kept awake while it collides
+        /// with something (see onCollisionAdded/onCollisionRemoved).
+        HasCollision = 1 << 26,
+        /// Set while the character controller driving this body requires the Havok body to stay
+        /// active, so it is not deactivated (put to sleep).
+        KeepActive = 1 << 27,
         NoCharStandingOn = 1 << 28,
-        _20000000 = 1 << 29,
-        _40000000 = 1 << 30,
-        _80000000 = 1 << 31,
+        /// Motion type the body is scheduled to switch to (see
+        /// RigidBody::updateMotionTypeRelatedFlags and
+        /// RigidBody::triggerScheduledMotionTypeChange).
+        ScheduledKeyframedMotion = 1 << 29,
+        ScheduledFixedMotion = 1 << 30,
+        ScheduledDynamicMotion = 1 << 31,
     };
 
     enum class MotionFlag {
@@ -135,11 +158,18 @@ public:
         DirtyInertiaLocal = 1 << 12,
         DirtyDampingOrGravityFactor = 1 << 13,
         DirtyShape = 1 << 14,
-        _8000 = 1 << 15,
-        _10000 = 1 << 16,
-        _20000 = 1 << 17,
-        _40000 = 1 << 18,
-        _80000 = 1 << 19,
+        /// The Havok collision filter has to be updated (see RigidBody::setCollisionFilterInfo).
+        DirtyCollisionFilter = 1 << 15,
+        /// Whether Havok deactivation has to be enabled or disabled based on the body's state
+        /// (see RigidBody::updateDeactivation).
+        DirtyDeactivation = 1 << 16,
+        /// The Havok body has to be woken up before its updates are processed.
+        ActivateRequested = 1 << 17,
+        /// The position has to be re-synced after the motion object was replaced.
+        DirtySweptTransform = 1 << 18,
+        /// Whether the request manager's registration of this body's motion accessor has to be
+        /// updated (see RigidBody::processUpdateRequests).
+        MotionAccessorRegistrationDirty = 1 << 19,
     };
 
     enum class AlsoLockWorld : bool { Yes = true, No = false };
@@ -199,7 +229,7 @@ public:
     void resetLinkedRigidBody() const;
     /// Set the linked rigid body. This can only be done for sensor rigid bodies.
     bool setLinkedRigidBody(RigidBody* body);
-    bool isSensorMotionFlag40000Set() const;
+    bool isSensorLinkedBodyVelocitySyncDisabled() const;
 
     // 0x0000007100f8d840
     void removeFromWorldImmediately(void* arg = nullptr);
@@ -534,9 +564,9 @@ public:
     // 0x0000007100f955c0 - FIXME: types
     void processUpdateRequests(void* data = nullptr, void* data2 = nullptr);
 
-    void clearFlag2000000(bool clear);
-    void clearFlag4000000(bool clear);
-    void clearFlag8000000(bool clear);
+    void clearDeactivationDisabled(bool clear);
+    void clearHasCollision(bool clear);
+    void clearKeepActive(bool clear);
     // 0x0000007100f95f8c
     void x_114(bool unk);
 
@@ -560,8 +590,8 @@ public:
     void setEntityMotionFlag100(bool set);
     bool isEntityMotionFlag100On() const;
 
-    void setEntityMotionFlag200(bool set);
-    bool isEntityMotionFlag200On() const;
+    void setSmallMass(bool set);
+    bool isSmallMass() const;
 
     // FIXME: return type
     virtual u32 getCollisionMasks(RigidBody::CollisionMasks* masks, const u32* shape_key,
@@ -602,20 +632,20 @@ public:
     // Internal.
     void setUpdateRequestedFlag() { mFlags.set(Flag::UpdateRequested); }
     // Internal.
-    void setFlag20() { mFlags.set(Flag::_20); }
+    void setNoUpdateRequest() { mFlags.set(Flag::NoUpdateRequest); }
     // Internal.
     void setNoCharStandingOn(bool set) { mFlags.change(Flag::NoCharStandingOn, set); }
 
     // Internal.
     void onCollisionAdded() {
         if (mCollisionCount.increment() == 0)
-            clearFlag4000000(false);
+            clearHasCollision(false);
     }
 
     // Internal.
     void onCollisionRemoved() {
         if (mCollisionCount.decrement() == 1)
-            clearFlag4000000(true);
+            clearHasCollision(true);
     }
 
 protected:

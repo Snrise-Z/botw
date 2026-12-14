@@ -70,6 +70,8 @@ target_sources(uking PRIVATE
     UI/euiMessageString.h
     UI/euiMultiArcResourceAccessor.h
     UI/euiMultiFilterMaterial.h
+    UI/euiMultiFilterTexMatrix.h
+    UI/euiMultiFilterTexPattern.h
     UI/euiNormalButton.h
     UI/euiNwAllocator.h
     UI/euiPartsEx.h
@@ -78,15 +80,26 @@ target_sources(uking PRIVATE
     UI/euiScalableFontMgr.h
     UI/euiScreenMgr.cpp
     UI/euiSelectButton.h
+    UI/euiSharcArchive.cpp
     UI/euiSharcArchive.h
+    UI/euiSoundLink2User.cpp
+    UI/euiSoundLink2User.h
     UI/euiTagProcessor.h
+    UI/euiTapButton.cpp
+    UI/euiTapButton.h
+    UI/euiTextBoxEx.cpp
+    UI/euiTextBoxEx.h
+    UI/euiTextSearcher.cpp
+    UI/euiTextSearcher.h
     UI/euiTraceGaugeControl.h
     UI/euiTwoTouchCheckKeepButton.cpp
     UI/euiTwoTouchCheckKeepButton.h
+    UI/euiUIController.cpp
     UI/euiUIController.h
     UI/euiUniteButton.cpp
     UI/euiWindowEx.h
     UI/nnFontTagProcessorBase.h
+    UI/seadMaskControllerWrapper.h
     UI/seadSharcArchiveResAccessor.h
     UI/ui2dAnimTransform.h
     UI/ui2dDynamicCastMaybe.cpp

@@ -43,15 +43,18 @@ class PlacementMgr {
     PlacementMgr();
     virtual ~PlacementMgr();
 
+    /// Objects collected by a traverse, grouped by the ActorFlag8 bit that is set on them (the
+    /// first two groups are the pre-actors consumed by the mass renderer and the actors that are
+    /// spawned directly).
     struct TraverseResults {
         sead::PtrArray<Object> pre_actors;
         sead::PtrArray<Object> actors;
-        sead::PtrArray<u32> _20;
-        sead::PtrArray<u32> _30;
-        sead::PtrArray<u32> _40;
-        sead::PtrArray<u32> _50;
+        sead::PtrArray<Object> undispCutOrPreActorXLinkOrChemicalObjects;
+        sead::PtrArray<Object> flag1Objects;
+        sead::PtrArray<Object> canGetPouchObjects;
+        sead::PtrArray<Object> hasCreateOrDeleteLinkObjects;
         sead::PtrArray<map::Object> dragon_item_drop_targets;
-        sead::PtrArray<u32> _70;
+        sead::PtrArray<Object> treeOrBushObjects;
     };
     KSYS_CHECK_SIZE_NX150(TraverseResults, 0x80);
 
@@ -113,28 +116,54 @@ public:
     };
 
     enum class MgrFlag {
-        _1 = 0x1,
-        _2 = 0x2,
-        _20 = 0x20,
-        _200 = 0x200,
+        /// The placement tree is ready to be traversed.
+        TreeReady = 0x1,
+        /// Set while the placement thread is paused (e.g. while a stage is being unloaded).
+        Paused = 0x2,
+        /// Set while the placement thread is running a traverse job.
+        TraverseInProgress = 0x4,
+        /// Set while the placement thread is processing a message.
+        ThreadBusy = 0x20,
+        /// Set while maps are being streamed in; actor generation is held back until it clears.
+        LoadingMaps = 0x200,
         mDgnMerge = 0x1000,
-        _10000 = 0x10000,
+        /// Set while the stage is being reset or torn down (stage unload, game over, player
+        /// reset); placement actor generation is suppressed until it clears.
+        StageResetInProgress = 0x10000,
         NeedsTreeRebuild = 0x20000,
-        _400 = 0x400,
-        _800 = 0x800,
-        _40000 = 0x40000,
-        _80000 = 0x80000,
-        _100000 = 0x100000,
-        _200000 = 0x200000,
-        _400000 = 0x400000,
+        /// Set once a traverse has produced traversal results.
+        DidTraverse = 0x400,
+        /// Set when the placement sub-managers were created for the current stage; they are
+        /// destroyed instead of being cleaned out when the stage is unloaded.
+        DestroyManagers = 0x800,
+        /// Set once the placement physics jobs have been run.
+        PhysicsJobsRan = 0x40000,
+        /// Set after a dynamic map has finished loading so that actor generation is deferred
+        /// until the mass renderer has caught up.
+        DynamicMapRenderPending = 0x80000,
+        /// Set when a dynamic map has finished loading and the mass renderer must be refreshed.
+        DynamicMapLoaded = 0x100000,
+        /// Requests a mass renderer setup with the current traversal results.
+        RequestMassRendererSetup = 0x200000,
+        /// Requests a mass renderer update.
+        RequestMassRendererUpdate = 0x400000,
         _1000000 = 0x1000000,
     };
 
     enum class MgrStaticFlags {
         debug = 0x1,
         DemoMode = 0x4,
-        _8 = 0x8,
+        /// Set to make the placement thread ignore its queued messages.
+        ThreadSuspended = 0x8,
         GrudgeMerge = 0x20,
+    };
+
+    /// Placement-manager state bits stored in mStateFlags.
+    enum class StateFlag {
+        /// Set once a traverse has produced traversal results.
+        TraverseDone = 0x1,
+        /// Set to suppress the mass renderer setup/update.
+        MassRendererDisabled = 0x8,
     };
 
     bool isGrudgeMerge() const { return sFlags.isOn(MgrStaticFlags::GrudgeMerge); }
@@ -185,8 +214,9 @@ public:
     u8 _220[0xc];                       // 0x220
     s32 mNumStaticObjs;                 // 0x22c
     u8 _230[0x20];                      // 0x230
-    void* _250;                         // 0x250
-    u8 _258[0x20];                      // 0x258
+    /// One-byte marker allocated from the debug heap and only freed on teardown.
+    void* mDebugHeapMarker;  // 0x250
+    u8 _258[0x20];           // 0x258
 
     /// Incremented by incrementCounter while a stage is unloaded.
     u32 mCounter;
@@ -213,7 +243,7 @@ public:
     bool _68a = false;
     /// Bit 0: load StaticCompoundForAutoGenMU resources for dynamically loaded maps.
     u32 mAutoGenMUFlags;
-    u32 _690;
+    sead::TypedBitFlag<StateFlag, u32> mStateFlags;  // 0x690
     u32 mMessage = 0;
     u32 mJobType = 0;
     TraverseResults mTraverseResults[2];

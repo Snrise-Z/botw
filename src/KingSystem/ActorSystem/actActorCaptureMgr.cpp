@@ -49,9 +49,9 @@ void ActorCaptureMgr::loadCaptureParam() {
         res::LoadRequest req;
         req.mRequester = "ActorCaptureMgr";
         sead::FormatFixedSafeString<128> path("Actor/ActorCapture/%s.bactcapt", name);
-        res::ResourceMgrTask::instance()->controlField9c0d88(false);
+        res::ResourceMgrTask::instance()->updateSyncLoadCount(false);
         auto* file = sead::DynamicCast<res::ActorCapture>(mCaptureParamFile.load(path, &req));
-        res::ResourceMgrTask::instance()->controlField9c0d88(true);
+        res::ResourceMgrTask::instance()->updateSyncLoadCount(true);
         if (file)
             param = file;
         if (!param)

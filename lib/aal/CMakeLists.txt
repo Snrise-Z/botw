@@ -29,6 +29,7 @@ add_library(aal OBJECT
   include/aal/Curve.h
   include/aal/comm/Command.h
   include/aal/DebugFileIOMgr.h
+  include/aal/Decibel.h
   include/aal/DevAssetManager.h
   include/aal/DevAssetServer.h
   include/aal/DeviceType.h
@@ -57,6 +58,7 @@ add_library(aal OBJECT
   include/aal/Interior.h
   include/aal/Interior4point1ch.h
   include/aal/Interior5point1ch.h
+  include/aal/InteriorSet.h
   include/aal/InteriorSquare.h
   include/aal/InteriorStereo.h
   include/aal/InteriorType.h
@@ -73,6 +75,7 @@ add_library(aal OBJECT
   include/aal/MarkerInfo.h
   include/aal/Meter.h
   include/aal/NamedObj.h
+  include/aal/OutputDevice.h
   include/aal/OutputMode.h
   include/aal/PlayingStateController.h
   include/aal/RequestIntervalLimiter.h
@@ -102,6 +105,7 @@ add_library(aal OBJECT
   include/aal/SpatialCalculatorFactory.h
   include/aal/SpatialCalculatorPool.h
   include/aal/SpatialSetting.h
+  include/aal/SpeakerBalanceUnifier.h
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
   include/aal/SpatialCalculator.h
@@ -115,11 +119,13 @@ add_library(aal OBJECT
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
   include/aal/UnifiablePosition.h
+  include/aal/UnifierSpeakerBalanceTable.h
   include/aal/UnitDistanceCurve.h
   include/aal/UnitDistanceCurveReader.h
   include/aal/UnitDistanceCurveXmlReader.h
   include/aal/UnitDistanceCurveXmlWriter.h
   include/aal/VirtualizeMode.h
+  include/aal/VolumeViewer.h
   include/aal/WorkerTask.h
   include/aal/WorkerThread.h
   include/aal/XmlUtil.h
@@ -135,6 +141,7 @@ add_library(aal OBJECT
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AuxBusCtrl.cpp
   src/aal/AuxBusDataCtrl.cpp
+  src/aal/AuxBusDataSerialCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
   src/aal/DevAssetServer.cpp
   src/aal/DeviceType.cpp
@@ -146,6 +153,7 @@ add_library(aal OBJECT
   src/aal/FxBase.cpp
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
+  src/aal/GroupLimiter.cpp
   src/aal/NamedObj.cpp
   src/aal/OutputMode.cpp
   src/aal/PlayingStateController.cpp
@@ -156,6 +164,7 @@ add_library(aal OBJECT
   src/aal/RollOffCurveXmlReader.cpp
   src/aal/RollOffCurveXmlWriter.cpp
   src/aal/SDKFoundation.cpp
+  src/aal/SpeakerBalanceUnifierMgr.cpp
   src/aal/StreamingViewer.cpp
   src/aal/SystemAccessor.cpp
   src/aal/UnifiablePosition.cpp
@@ -163,6 +172,7 @@ add_library(aal OBJECT
   src/aal/UnitDistanceCurveXmlReader.cpp
   src/aal/UnitDistanceCurveXmlReaderLoad.cpp
   src/aal/UnitDistanceCurveXmlWriter.cpp
+  src/aal/VolumeViewer.cpp
   src/aal/WorkerThread.cpp
   src/aal/XmlUtil.cpp
   src/Arbiter.cpp

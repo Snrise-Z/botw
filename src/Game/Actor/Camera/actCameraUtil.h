@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 
 namespace sead {
@@ -31,11 +32,21 @@ bool getCurrentCameraProjection(sead::PerspectiveProjection* projection);
 /// Returns the viewport used to project world positions onto the screen, or null if there is none.
 sead::Viewport* getViewport();
 
+/// Returns whether any element of @a mtx is NaN, i.e. the matrix is unusable.
+bool isInvalidMtx(const sead::Matrix34f& mtx);
+
+/// Returns whether any component of @a vec is NaN or out of range, i.e. the vector is unusable.
+bool isInvalidVec(const sead::Vector3f& vec);
+
 }  // namespace uking::act
 
 namespace cam {
 
 /// Writes the current camera position to @a out. Returns whether a camera was found.
 bool getCameraPositionMaybe(sead::Vector3f* out);
+
+/// Writes the direction the current camera is looking in to @a out. Returns whether a camera was
+/// found.
+bool getCameraLookVectorMaybe(sead::Vector3f* out);
 
 }  // namespace cam
