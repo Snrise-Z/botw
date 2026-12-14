@@ -241,4 +241,11 @@ bool isInSatoriMountainArea(const sead::Vector3f& pos);
 /// The body (at 0x7100ee7168) has not been decompiled yet; only its signature is known.
 bool getMapObjectMtx(map::Object* object, sead::Matrix34f* out);
 
+/// Writes the placement name and unique name of the map object accessed by @a accessor to
+/// @a name and @a unique_name. The body (at 0x7100ee7854) has not been decompiled yet; only its
+/// signature is known.
+void getPlacementNameAndUniqueName(const ActorLinkConstDataAccess& accessor,
+                                   sead::BufferedSafeString* name,
+                                   sead::BufferedSafeString* unique_name);
+
 }  // namespace ksys::act

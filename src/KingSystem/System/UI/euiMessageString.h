@@ -1,12 +1,16 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadDelegate.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/Utils/Types.h"
+#include "KingSystem/Utils/seadMessageSetBase.h"
 
 // Declaration for the (not yet decompiled) eui text string type used by the UI code.
 
 namespace eui {
+
+class MessageString;
 
 /// A localized string that can be displayed by a UI widget.
 class MessageString {
@@ -24,5 +28,9 @@ public:
     s32 mLength;              // 0x08
 };
 KSYS_CHECK_SIZE_NX150(MessageString, 0x10);
+
+/// Processes the application-specific tags of a message string.
+void ProcessMessageAppTag(const MessageString& message,
+                          sead::IDelegate1<const sead::MessageSet<char16_t>::TagInfo*>* delegate);
 
 }  // namespace eui
