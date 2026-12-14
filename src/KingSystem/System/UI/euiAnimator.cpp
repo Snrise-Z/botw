@@ -11,7 +11,7 @@ Animator::Animator() {
     mRate = 0;
     mActiveListNode.mPrev = &mActiveListNode;
     mActiveListNode.mNext = &mActiveListNode;
-    _54 = 0;
+    mReserved = 0;
     mPlayType = PlayType::Once;
     mFlags = Flag_SoundLink;
     mLayout = nullptr;
