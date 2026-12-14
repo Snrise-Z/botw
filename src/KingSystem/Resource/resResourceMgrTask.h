@@ -317,7 +317,7 @@ private:
         HasActorCreateInitializerThreads = 8,
         // Set while no synchronous load is in progress.
         NoSyncLoadInProgress = 0x400,
-        // Copied from RootTaskParam::_9 during prepare; no decompiled code reads it.
+        // Copied from RootTaskParam::boot_flag during prepare; no decompiled code reads it.
         BootFlag = 0x800,
         // A resource load reported out-of-memory on the main heap.
         OutOfMemory = 0x1000,

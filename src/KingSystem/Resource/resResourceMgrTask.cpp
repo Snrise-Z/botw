@@ -136,7 +136,7 @@ void ResourceMgrTask::prepare() {
         return;
     }
 
-    mFlags.change(Flag::BootFlag, param->_9);
+    mFlags.change(Flag::BootFlag, param->boot_flag);
     mMip0HeapSize = param->mip0_heap_size;
 
     {

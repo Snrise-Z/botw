@@ -17,7 +17,8 @@ public:
     RootTaskParam();
 
     bool _8 = true;
-    bool _9 = false;
+    /// Copies into ResourceMgrTask::Flag::BootFlag in ResourceMgrTask::prepare().
+    bool boot_flag = false;
     bool _a = true;
     void* root_data1 = nullptr;
     void* root_data2 = nullptr;
