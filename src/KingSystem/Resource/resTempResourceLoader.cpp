@@ -156,7 +156,7 @@ sead::DirectResource* TempResourceLoader::load(TempResourceLoader::LoadArg& arg)
             load_arg.req.mAocFileDevice = arg.load_req.mAocFileDevice;
             load_arg.req.mLoadDataAlignment = arg.load_req.mLoadDataAlignment;
             load_arg.req.mEntryFactory = arg.load_req.mEntryFactory;
-            load_arg.req._20 = false;
+            load_arg.req.mReserved = false;
             load_arg.req.mRequester = "TempResourceLoader";
 
             if (arena->getHeap()->isLockEnabled())

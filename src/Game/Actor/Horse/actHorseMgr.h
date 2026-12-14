@@ -166,8 +166,8 @@ private:
     ksys::act::BaseProcHandle mCreateHorseHandle;  // 0x90
     ksys::act::BaseProcLink mSpawnedHorseLink;     // 0xa0
     ksys::MesTransceiverId mMesTransceiverId;      // 0xb0
-    u32 _c8 = 0;                                   // 0xc8
-    u32 _cc = 0;                                   // 0xcc
+    /// Heap used when creating the horse's equipment (mane, reins and saddle) actors.
+    sead::Heap* mEquipmentHeap = nullptr;  // 0xc8
     // Index of the player's owned horse in the registered horse records, and the slot of the
     // horse that is currently being registered.
     s32 mOwnedHorseIndex = -1;                                   // 0xd0
