@@ -19,26 +19,28 @@ namespace gsys {
 
 class Model;
 class MaterialAccessKey;
+struct BoneAccessKey;
 
-/// Binds a set of environment light objects (of type T) to the bones and materials of a model.
 template <typename T>
 class LightRig : public ModelRig {
 public:
-    LightRig();
-    ~LightRig() override;
+    using Light = T;
 
-    void initialize(int x, sead::Heap* heap) override;
+    LightRig();
+    ~LightRig() override = default;
+
+    void initialize(int index, sead::Heap* heap) override;
     void bindBone_(Model* model, const BoneAccessKey& key, const sead::SafeString& name) override;
     void bindMaterial_(Model* model, const MaterialAccessKey& key,
                        const sead::SafeString& name) override;
     void release_(Model* model, int index) override;
 
-    /// Allocates a light object and binds it to the given model. Implemented by the concrete rig.
+    /// Creates the rig object that is bound to a model unit. Implemented by derived rigs.
     virtual LightRigObj<T>* alloc_(Model* model) = 0;
-    /// Writes the computed light parameters to the light object.
+    /// Applies this rig's parameters to a light. Derived rigs override this.
     virtual void updateObj_(T* obj, const sead::Matrix34f& mtx, const sead::Color4f& diffuse,
-                            const sead::Color4f& specular, const sead::Vector3f& dir, f32 param1,
-                            f32 param2) const;
+                            const sead::Color4f& specular, const sead::Vector3f& dir, f32 a,
+                            f32 b) const {}
 
 private:
     sead::OffsetList<LightRigObj<T>> mInstances;        // 0x260
@@ -58,8 +60,8 @@ private:
     agl::utl::Parameter<f32> mDampParam;                // 0x430
     agl::utl::Parameter<sead::Vector3f> mOffset;        // 0x450
     agl::utl::Parameter<bool> mIsOffsetWorld;           // 0x478
-    const sead::Vector3f* mPointLightColor;             // 0x498
-    s32 _4a0;                                           // 0x4a0
+    const sead::Vector3f* mMaterialColor = nullptr;     // 0x498
+    u32 mFlags = 0;                                     // 0x4a0
 };
 
 }  // namespace gsys

@@ -14,11 +14,14 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void loadParams_() override;
 
+    void changeASOnAllSlots();
+
 protected:
     // static_param at offset 0x80
     const int* mASSlot_s{};
     // static_param at offset 0x88
     sead::SafeString mASName_s{};
 };
+KSYS_CHECK_SIZE_NX150(GuardianMiniGuardSideWalk, 0x98);
 
 }  // namespace uking::action

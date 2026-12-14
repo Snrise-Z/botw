@@ -11,6 +11,7 @@
 #include <thread/seadCriticalSection.h>
 
 #include <gsys/gsysMaterialAccessKey.h>
+#include <gsys/gsysMaterialParamAccessKey.h>
 #include <gsys/gsysModelAccessKey.h>
 #include <gsys/gsysModelAnimation.h>
 

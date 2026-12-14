@@ -30,7 +30,7 @@ bool LightResMgr<T>::free(LightRigObj<Light>* rig) {
     mUsedList.erase(index);
     if (!rig)
         return false;
-    rig->mRigObj.mBoneIndex = -1;
+    rig->mRigObj.mModelUnitIndex = -1;
     rig->mRigObj.mDrawFlags2 = 0;
     rig->mRigObj.mDrawFlags = -1;
     rig->mRigObj.mFrame = 0;

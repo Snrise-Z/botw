@@ -9,9 +9,13 @@ class Heap;
 class Projection;
 }  // namespace sead
 
-namespace agl::cull {
+namespace agl {
+class UniformBlock;
+
+namespace cull {
 class ViewFrustumCulling;
 }
+}  // namespace agl
 
 namespace gsys {
 
@@ -29,6 +33,11 @@ public:
     ~ShaderContext();
 
     void initialize(int a, int b, sead::Heap* heap);
+
+    /// Declares and creates the context uniform block that \a block holds.
+    static void createContextUBO(agl::UniformBlock* block, sead::Heap* heap);
+    /// Declares and creates the environment uniform block that \a block holds.
+    static void createEnvUBO(agl::UniformBlock* block, sead::Heap* heap);
 
     void calcGpuViewFlush(int view_index, const sead::Matrix34f& view_matrix,
                           const sead::Matrix44f& proj_matrix,
