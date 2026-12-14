@@ -4,6 +4,7 @@
 #include <container/seadListImpl.h>
 #include <math/seadVectorFwd.h>
 
+#include "aal/ListenerDirectivity.h"
 #include "aal/NamedObj.h"
 
 namespace aal {
@@ -18,11 +19,12 @@ private:
     u8 _18[0x40];  // 0x018 (members not modelled yet)
 
 public:
-    f32 mVolume;            // 0x58
-    f32 mChannelVolume[6];  // 0x5c
+    f32 mVolume;                       // 0x58
+    f32 mChannelVolume[3];             // 0x5c
+    ListenerDirectivity mDirectivity;  // 0x68
 
 private:
-    u8 _74[0xf0 - 0x74];         // 0x074 (members not modelled yet)
+    u8 _e8[0xf0 - 0xe8];         // 0x0e8 (members not modelled yet)
     bool mIsDirectivityEnabled;  // 0x0f0
     u8 _f1[0x1b0 - 0xf1];        // 0x0f1 (members not modelled yet)
 
