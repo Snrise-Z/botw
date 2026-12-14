@@ -37,9 +37,9 @@ AssetInfo::AssetInfo()
 void AssetInfo::setup(const void* data, AudioMetaReader* reader) {
     mData = data;
     mReader = *reader;
-    if (mReader.mData != nullptr) {
-        mCategory = getInfo(mReader.mData)->mCategory;
-        if ((getInfo(mReader.mData)->mFlags & 0x4) != 0) {
+    if (mReader.getData() != nullptr) {
+        mCategory = getInfo(mReader.getData())->mCategory;
+        if ((getInfo(mReader.getData())->mFlags & 0x4) != 0) {
             mIsLoop = true;
             return;
         }
@@ -50,7 +50,7 @@ void AssetInfo::setup(const void* data, AudioMetaReader* reader) {
 }
 
 bool AssetInfo::isValid() const {
-    return mReader.mData != nullptr && mCategory != 0xff;
+    return mReader.getData() != nullptr && mCategory != 0xff;
 }
 
 bool AssetInfo::getStreamFilePath(sead::BufferedSafeStringBase<char>* out) const {
@@ -61,8 +61,8 @@ bool AssetInfo::getStreamFilePath(sead::BufferedSafeStringBase<char>* out) const
 
     const char* path = System::instance()->getAssetPath();
     const char* name = nullptr;
-    if (mReader.mData != nullptr) {
-        const u32 string_offset = getInfo(mReader.mData)->mStringOffset;
+    if (mReader.getData() != nullptr) {
+        const u32 string_offset = getInfo(mReader.getData())->mStringOffset;
         const char* string_table = mReader.getStringTable();
         name = string_table == nullptr ? nullptr : string_table + string_offset;
     }
@@ -76,10 +76,10 @@ bool AssetInfo::getStreamFilePath(sead::BufferedSafeStringBase<char>* out) const
 bool AssetInfo::getTrackParam(StreamTrack* track, int index) const {
     if (track == nullptr || static_cast<u32>(index) > 7)
         return false;
-    if (mReader.mData == nullptr)
+    if (mReader.getData() == nullptr)
         return false;
 
-    const AudioMetaInfo* info = getInfo(mReader.mData);
+    const AudioMetaInfo* info = getInfo(mReader.getData());
     *track = reinterpret_cast<const StreamTrack*>(info->mTrackData)[index];
     return true;
 }
@@ -88,9 +88,9 @@ bool AssetInfo::getLoopInfo(LoopInfo* info) const {
     if (info == nullptr)
         return false;
 
-    info->isLoop = mReader.mData != nullptr && (getInfo(mReader.mData)->mFlags & 0x4) != 0;
-    info->loopStart = mReader.mData != nullptr ? getInfo(mReader.mData)->mLoopStart : 0;
-    info->loopEnd = mReader.mData != nullptr ? getInfo(mReader.mData)->mLoopEnd : 0;
+    info->isLoop = mReader.getData() != nullptr && (getInfo(mReader.getData())->mFlags & 0x4) != 0;
+    info->loopStart = mReader.getData() != nullptr ? getInfo(mReader.getData())->mLoopStart : 0;
+    info->loopEnd = mReader.getData() != nullptr ? getInfo(mReader.getData())->mLoopEnd : 0;
     return true;
 }
 
@@ -98,37 +98,36 @@ bool AssetInfo::getMarkerInfo(MarkerInfo* info) const {
     if (info == nullptr)
         return false;
 
-    info->mCount = mReader.mData != nullptr ? getEntryTable(mReader.mData)->mCount : 0;
-    info->mEntries = mReader.mData != nullptr ?
-                         const_cast<AudioMetaEntry*>(getEntryTable(mReader.mData)->mEntries) :
+    info->mCount = mReader.getData() != nullptr ? getEntryTable(mReader.getData())->mCount : 0;
+    info->mEntries = mReader.getData() != nullptr ?
+                         const_cast<AudioMetaEntry*>(getEntryTable(mReader.getData())->mEntries) :
                          nullptr;
     info->mStringTable = mReader.getStringTable();
     return true;
 }
 
-// NON_MATCHING: different register allocation and condition-code selection; the computed
-// positions are identical.
+// NON_MATCHING: different register allocation and condition-code selection.
 s32 AssetInfo::addOffsetToPosition(int offset, int start, int end) const {
     s32 pos = start + offset;
-    if (mReader.mData == nullptr || (getInfo(mReader.mData)->mFlags & 0x4) == 0)
+    if (mReader.getData() == nullptr || (getInfo(mReader.getData())->mFlags & 0x4) == 0)
         return sead::Mathi::max(pos, 0);
 
-    const AudioMetaInfo* info = getInfo(mReader.mData);
+    const AudioMetaInfo* info = getInfo(mReader.getData());
     const s32 loop_start = static_cast<s32>(info->mLoopStart);
     const s32 loop_end = static_cast<s32>(info->mLoopEnd);
     if (start >= 1) {
         const s32 wrapped = pos - loop_end;
         if (wrapped < 0)
-            return sead::Mathi::max(pos, 0);
+            return pos;
         return wrapped + loop_start;
     }
 
     if (start >= 0)
-        return sead::Mathi::max(pos, 0);
+        return pos;
     if (end < 1)
         return sead::Mathi::max(pos, 0);
     if (pos >= loop_start)
-        return sead::Mathi::max(pos, 0);
+        return pos;
     return loop_end + pos - loop_start;
 }
 

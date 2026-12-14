@@ -14,10 +14,9 @@ public:
 
     f32 getAmplitudePeakValue() const;
     const char* getStringTable() const;
+    const void* getData() const { return mData; }
 
 private:
-    friend class AssetInfo;
-
     const void* mData;  // 0x00
 };
 

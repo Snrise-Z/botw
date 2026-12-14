@@ -25,9 +25,9 @@ add_library(aal OBJECT
   include/aal/comm/Command.h
   include/aal/Cone.h
   include/aal/ConeFactory.h
+  include/aal/DevAssetManager.h
   include/aal/DevAssetServer.h
   include/aal/DeviceType.h
-  include/aal/DevAssetManager.h
   include/aal/Emitter.h
   include/aal/FinalFxCtrl.h
   include/aal/FinalFxMgr.h
@@ -65,7 +65,8 @@ add_library(aal OBJECT
   include/aal/LoopAssetListReader.h
   include/aal/MarkerInfo.h
   include/aal/Meter.h
-  include/aal/NamedObj.h  include/aal/RequestSoundLimiter.h
+  include/aal/NamedObj.h
+  include/aal/RequestSoundLimiter.h
   include/aal/Shape.h
   include/aal/ShapeMgr.h
   include/aal/ShapeTemplate.h
@@ -93,6 +94,14 @@ add_library(aal OBJECT
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/SoundThread.h
+  src/aal/ActiveSoundLimiterPriorityEarlier.cpp
+  src/aal/ActiveSoundLimiterPriorityLater.cpp
+  src/aal/AssetInfo.cpp
+  src/aal/AttenuatorReader.cpp
+  src/aal/AudioFrameProcessMgr.cpp
+  src/aal/AuxBusCtrl.cpp
+  src/aal/AuxBusDataCtrl.cpp
+  src/aal/BiquadFilterPreset.cpp
   src/aal/DevAssetServer.cpp
   src/aal/DeviceType.cpp
   src/aal/FinalFxCtrl.cpp
@@ -101,6 +110,7 @@ add_library(aal OBJECT
   src/aal/FixedNamedObj.cpp
   src/aal/FxBase.cpp
   src/aal/Group.cpp
+  src/aal/NamedObj.cpp
   src/aal/RequestSoundLimiter.cpp
   src/Arbiter.cpp
   src/AudioMetaReader.cpp
@@ -114,15 +124,6 @@ add_library(aal OBJECT
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
   src/System.cpp
-  src/aal/ActiveSoundLimiterPriorityEarlier.cpp
-  src/aal/ActiveSoundLimiterPriorityLater.cpp
-  src/aal/AssetInfo.cpp
-  src/aal/AttenuatorReader.cpp
-  src/aal/AudioFrameProcessMgr.cpp
-  src/aal/AuxBusCtrl.cpp
-  src/aal/AuxBusDataCtrl.cpp
-  src/aal/BiquadFilterPreset.cpp
-  src/aal/NamedObj.cpp
   src/dummy.cpp
 )
 
