@@ -215,9 +215,9 @@ void MagneMgr::acquireMagneForceActor(ksys::act::ActorLinkConstDataAccess* acces
         ksys::act::acquireActor(&mMagneForceActorLink, accessor);
 }
 
-// NON_MATCHING: register allocation only; the compiler keeps extra floating-point temporaries
-// while subtracting the player position from the force position, and assigns the result
-// registers differently. The computation and all calls are identical.
+// NON_MATCHING: only the instruction scheduling differs; the compiler moves the clamped slot
+// index computation across the independent getPosCopyMagnesis call. The values computed and
+// every call made are identical.
 sead::Vector3f MagneMgr::getDirFromPlayerToMagneForcePos() const {
     sead::Vector3f dir;
 
@@ -234,8 +234,6 @@ sead::Vector3f MagneMgr::getDirFromPlayerToMagneForcePos() const {
         const f32 length = dir.length();
         if (length > 0.0f)
             dir *= 1.0f / length;
-        else
-            dir = sead::Vector3f(0.0f, 0.0f, 1.0f);
     }
 
     return dir;
