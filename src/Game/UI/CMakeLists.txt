@@ -2,6 +2,14 @@ target_sources(uking PRIVATE
   AlbumInfo.h
   AlbumPictureIndexTable.cpp
   AlbumPictureIndexTable.h
+  uiItemIconSmokeElectPairMaybe.cpp
+  uiItemIconSmokeElectPairMaybe.h
+  uiItemIconTexture.cpp
+  uiItemIconTexture.h
+  uiItemParamPart.cpp
+  uiItemParamPart.h
+  uiItemSpIconListPart.cpp
+  uiItemSpIconListPart.h
   uiPaneSlideGroupMaybe.cpp
   uiPaneSlideGroupMaybe.h
   uiPaneSlideItemMaybe.h
