@@ -14,8 +14,9 @@ NPC::NPC(const ksys::act::BaseProc::CreateArg& arg)
     : NPCBase(arg), mActorAtk(this), mWeapons(this), mDamageMgr(this), mRideInfo(this),
       mPartsActorList(this) {}
 
-// NON_MATCHING: the compiler emits the damage manager's destruction as a call instead of
-// inlining its vtable pointer stores; the destruction sequence is otherwise identical.
+// NON_MATCHING: the compiler coalesces the damage manager's primary and secondary vtable pointer
+// stores because its base destructors are trivial; the destruction sequence is otherwise
+// identical.
 NPC::~NPC() = default;
 
 NPC* NPC::construct(const ksys::act::BaseProc::CreateArg& arg, sead::Heap* heap) {

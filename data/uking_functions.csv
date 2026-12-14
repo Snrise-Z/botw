@@ -19298,7 +19298,7 @@ Address,Quality,Size,Name
 0x00000071002c9ccc,U,000268,uking::act::attackTypeFlagsToDamageType
 0x00000071002c9dd8,U,000288,uking::act::DamageMgrNPC::checkDerivedRuntimeTypeInfo
 0x00000071002c9ef8,U,000092,uking::act::DamageMgrNPC::getRuntimeTypeInfo
-0x00000071002c9f54,M,000044,_ZN5uking3act12DamageMgrNPCD1Ev
+0x00000071002c9f54,U,000044,uking::act::DamageMgrNPC::dtor
 0x00000071002c9f80,U,000004,uking::act::DamageMgrNPC::dtorDelete
 0x00000071002c9f84,U,000008,uking::act::DamageMgrNPC::getNumCallbacks
 0x00000071002c9f8c,U,000048,uking::act::DamageMgrNPC::resetDamage
