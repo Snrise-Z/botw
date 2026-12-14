@@ -14,8 +14,8 @@ namespace eui {
 class LayoutEx;
 class Animator;
 
-/// A keep check button that swaps to a second animation set while it is held through the box
-/// cursor's on/off state.
+/// A check-keep button that keeps a second animation set for the second touch and swaps to it
+/// while it is held through the box cursor's on/off state.
 class TwoTouchCheckKeepButton : public CheckKeepButton {
 public:
     TwoTouchCheckKeepButton();
@@ -27,6 +27,8 @@ public:
     NN_RUNTIME_TYPEINFO(CheckKeepButton)
 
     bool HitTest(const sead::Vector2f& pos) const override;
+    void ActivateByBoxCursor() override;
+    void InactivateByBoxCursor() override;
     void BuildStateAnim(const nn::ui2d::ControlSrc& src, LayoutEx* layout) override;
     bool ProcessCancel() override;
     void StartDown() override;
@@ -35,8 +37,6 @@ public:
     void StartCancel() override;
     bool UpdateCancel() override;
     void FinishCancel() override;
-    void ActivateByBoxCursor() override;
-    void InactivateByBoxCursor() override;
 
 private:
     AnimatorSet* mAnimatorSetDefault = nullptr;   // 0x78

@@ -13,11 +13,8 @@ namespace eui {
 /// A button that toggles its checked state every time it is pressed.
 class CheckButton : public AnimButton {
 public:
-    CheckButton() : AnimButton() {
-        mChecked = false;
-        mCheckEnabled = true;
-        mAnimatorCheck = nullptr;
-    }
+    CheckButton() : mChecked(false), mCheckEnabled(true), mAnimatorCheck(nullptr) {}
+
     CheckButton(const CheckButton& other, LayoutEx* layout, sead::Heap* heap);
     ~CheckButton() override = default;
 
