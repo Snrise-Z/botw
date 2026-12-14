@@ -96,6 +96,16 @@ bool createEquipmentFromItem(const ui::PouchItem* item, const sead::SafeString& 
 /// Fills in the localized name of the given item.
 void getItemNameMessage(const sead::SafeString& name, eui::MessageString& out);
 
+/// Looks up the message with id @a id in @a message_set and stores it in @a out.
+/// The body (0x7100aa248c) has not been decompiled yet; only its signature is known.
+s32 getMessage(const sead::SafeString& message_set, const sead::SafeString& id,
+               eui::MessageString& out);
+
+/// Writes the Sheikah Sensor's item message ids for @a mode to @a out.
+/// The original function ignores its leading argument.
+/// The body (0x71009c1a9c) has not been decompiled yet; only its signature is known.
+void getSheikSensorItemMessageIds(void*, s32 mode, sead::FixedSafeString<256>* out);
+
 /// Builds the icon path ("...bitemico") for the given item.
 void makeItemIconPath(const sead::SafeString& name, sead::BufferedSafeString* path, s32 index);
 
