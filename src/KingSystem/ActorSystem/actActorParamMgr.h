@@ -58,11 +58,8 @@ public:
 
 private:
     enum class Flag : u8 {
-        _1 = 1,
-        _2 = 2,
-        _4 = 4,
         /// Set while actor pack loading is disabled (e.g. when files are loaded from the host).
-        IsActorPackLoadingDisabled = _1 | _4,
+        IsActorPackLoadingDisabled = 0x5,
     };
 
     void loadFiles(ActorParam* param, sead::Heap* heap, res::Handle* pack_handle, void* x,
