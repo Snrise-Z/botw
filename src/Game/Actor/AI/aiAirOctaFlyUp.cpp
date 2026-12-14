@@ -31,7 +31,7 @@ void AirOctaFlyUp::calc_() {
     auto fly_up_multiplier = fly_up_turning_pts < 1.f ?
                                  sead::Mathf::exp((fly_up_turning_pts * 2.f) - 1.f * 10.f) :
                                  2.f - sead::Mathf::exp((fly_up_turning_pts * 2.f) - 1.f * -10.f);
-    data_mgr->unk_114 = fly_up_multiplier * 0.5f * *mTargetDistance_d;
+    data_mgr->mFlyUpOffset = fly_up_multiplier * 0.5f * *mTargetDistance_d;
     data_mgr->changeOctasYheightMaybe();
     auto y = getActor()->getMtx().m[1][3];
     if (isCurrentChild("終了")) {  // "End"
@@ -47,7 +47,7 @@ void AirOctaFlyUp::calc_() {
                 return;
             }
         }
-        if ((fly_up_multiplier * 0.5f >= 1.f && y >= getDataMgr()->vec_F8.y) ||
+        if ((fly_up_multiplier * 0.5f >= 1.f && y >= getDataMgr()->mGoalPos.y) ||
             mElapsedTime >= (*mFlyUpDuration_s * 3.0f)) {
             ksys::act::ActorLinkConstDataAccess linkData;
             if (ksys::act::acquireActor(&getDataMgr()->mBaseProcLink, &linkData)) {
@@ -89,7 +89,7 @@ bool AirOctaFlyUp::handleMessage_(const ksys::Message& message) {
 
 void AirOctaFlyUp::enter_(ksys::act::ai::InlineParamPack* params) {
     if (auto* data_mgr = getDataMgr()) {
-        data_mgr->unk_114 = 0;
+        data_mgr->mFlyUpOffset = 0;
         data_mgr->changeOctasYheightMaybe();
     }
     auto& mtx = mActor->getMtx();
@@ -99,8 +99,8 @@ void AirOctaFlyUp::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void AirOctaFlyUp::leave_() {
     if (auto* data_mgr = getDataMgr()) {
-        data_mgr->unk_118 += *mTargetDistance_d;
-        data_mgr->unk_114 = 0;
+        data_mgr->mHeightOffset += *mTargetDistance_d;
+        data_mgr->mFlyUpOffset = 0;
         data_mgr->changeOctasYheightMaybe();
     }
 }

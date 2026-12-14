@@ -75,4 +75,10 @@ inline sead::Vector3f getCol(const sead::Matrix34f& mtx, int col) {
 void makeDirMtx(sead::Matrix34f& mtx, const sead::Vector3f& dir, const sead::Vector3f& up,
                 const sead::Vector3f& pos, bool flag);
 
+/// Computes the rotation that turns `from` into `to` as a rotation vector (a unit axis scaled by
+/// the rotation angle in radians). If the rotation is (nearly) the identity, `fallback_axis` is
+/// used as the axis.
+void getMtxRotationVec(sead::Vector3f* out, const sead::Matrix33f& from, const sead::Matrix33f& to,
+                       const sead::Vector3f& fallback_axis);
+
 }  // namespace ksys::util

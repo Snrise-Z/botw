@@ -102,7 +102,10 @@ public:
         Frozen = 1 << 19,
         _100000 = 1 << 20,
         _200000 = 1 << 21,
-        _400000 = 1 << 22,
+        /// Inverse of the actor's "frozen by the stasis rune" state, propagated to its rigid
+        /// bodies. Bodies with this flag set are excluded from EntityContactListener's ordinary
+        /// object layers and therefore keep their contacts with the player and NPCs.
+        IsNotStasised = 1 << 22,
         _800000 = 1 << 23,
         _1000000 = 1 << 24,
         _2000000 = 1 << 25,
@@ -595,7 +598,7 @@ public:
     // Internal.
     void setUseSystemTimeFactor(bool use) { mFlags.change(Flag::UseSystemTimeFactor, use); }
     // Internal.
-    void clearFlag400000(bool clear) { mFlags.change(Flag::_400000, !clear); }
+    void clearNotStasised(bool clear) { mFlags.change(Flag::IsNotStasised, !clear); }
     // Internal.
     void setUpdateRequestedFlag() { mFlags.set(Flag::UpdateRequested); }
     // Internal.
