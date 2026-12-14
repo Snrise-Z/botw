@@ -11,7 +11,7 @@ class AwarenessSensor {
     SEAD_RTTI_BASE(AwarenessSensor)
 
 public:
-    virtual ~AwarenessSensor() = default;
+    virtual ~AwarenessSensor();
 
     AwarenessSourcePool& getSourcePool() { return mSourcePool; }
     const AwarenessSourcePool& getSourcePool() const { return mSourcePool; }
