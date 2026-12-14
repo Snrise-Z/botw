@@ -19237,7 +19237,7 @@ Address,Quality,Size,Name
 0x00000071002c7030,O,000096,_ZThn392_N5uking3act8LineBeamD0Ev
 0x00000071002c7090,O,000004,_ZN5uking3act8LineBeam12prepareInit_EPN4sead4HeapERN4ksys3act8BaseProc10PrepareArgE
 0x00000071002c7094,O,000004,_ZN5uking3act8LineBeam18handleActorMessageEPKN4ksys7MessageE
-0x00000071002c7098,O,000044,_ZN5uking3act8LineBeam14enterCalcSetupEv
+0x00000071002c7098,O,000044,_ZN5uking3act8LineBeam3m63Ev
 0x00000071002c70c4,O,000184,_ZN5uking3act8LineBeam15onEnterCalcInitEv
 0x00000071002c717c,O,000004,_ZN5uking3act8LineBeam7preCalcEv
 0x00000071002c7180,O,000004,_ZN5uking3act8LineBeam8postCalcEv
@@ -45281,7 +45281,7 @@ Address,Quality,Size,Name
 0x00000071006dc8c8,U,000040,uking::act::DynamicActor::getExtraHeapSize
 0x00000071006dc8f0,U,000072,uking::act::DynamicActor::createDamageMgr
 0x00000071006dc938,U,000100,uking::act::DynamicActor::destroyDamageMgr
-0x00000071006dc99c,U,001364,uking::act::DynamicActor::enterCalcSetup
+0x00000071006dc99c,U,001364,_ZN5uking3act12DynamicActor3m63Ev
 0x00000071006dcef0,U,000144,uking::act::DynamicActor::onEnterCalcInit
 0x00000071006dcf80,U,000452,uking::act::DynamicActor::preCalcBegin
 0x00000071006dd144,U,000216,uking::act::DynamicActor::preCalc
