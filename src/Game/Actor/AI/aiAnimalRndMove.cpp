@@ -18,6 +18,8 @@ void AnimalRndMove::leave_() {
     ksys::act::ai::Ai::leave_();
 }
 
+void AnimalRndMove::calc_() {}
+
 void AnimalRndMove::loadParams_() {
     getStaticParam(&mSearchNextPathRadius_s, "SearchNextPathRadius");
     getStaticParam(&mRadiusLimit_s, "RadiusLimit");
