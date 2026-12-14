@@ -1,14 +1,23 @@
 #include "Game/UI/uiScreenPickUp.h"
 
 #include <gfx/seadGraphics.h>
+#include <new>
+#include <thread/seadCriticalSection.h>
 
+#include "Game/UI/uiManager.h"
 #include "Game/UI/uiPauseMenuDataMgr.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/Event/evtEvent.h"
+#include "KingSystem/Event/evtManager.h"
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/Resource/resResource.h"
+#include "KingSystem/System/UI/euiPartsEx.h"
+#include "nn/ui2d/ui2d_DynamicCast.h"
 
 namespace uking::ui {
+
+ScreenPickUp::PickUpWin::PickUpWin() : DurationTimer(1.0f) {}
 
 void ScreenPickUp::PickUpWin::setItem(const sead::SafeString& item) {
     mItemName.copy(item);
@@ -282,6 +291,192 @@ void ScreenPickUp::PickUpWin::requestLoadItemIcon(const sead::SafeString& path) 
     }
 
     mIconLoadRequested = true;
+}
+
+static const sead::SafeString sLayoutName("PickUpWin_00");
+
+// NON_MATCHING: the original and this build schedule the pool free-list stores and the pointer
+// array buffer setup in a different order; the stores and their values are identical.
+ScreenPickUp::ScreenPickUp() {
+    PickUpWin* first = winAt(0);
+
+    for (s32 i = 0; i < NumWins - 1; ++i)
+        *reinterpret_cast<PickUpWin**>(winAt(i)) = winAt(i + 1);
+    *reinterpret_cast<PickUpWin**>(winAt(NumWins - 1)) = nullptr;
+
+    mWinPool = first;
+    mFreeWin = first;
+
+    mWins.setBuffer(NumWins, mWinPtrBuffer);
+}
+
+ScreenPickUp::~ScreenPickUp() {
+    for (s32 i = 0; i < mWins.size(); ++i) {
+        PickUpWin* win = mWins[i];
+        delete win->mIconHandle;
+        freeWin(win);
+    }
+
+    mWins.clear();
+}
+
+void ScreenPickUp::setItemAndOpen(const sead::SafeString& item, bool show_item) {
+    open(static_cast<eui::Screen::OpenOption>(3));
+
+    if (show_item)
+        showItemInFreeSlot(item, 5.0f);
+}
+
+void ScreenPickUp::showItemInFreeSlot(const sead::SafeString& item, f32 duration) {
+    mWinLock.lock();
+
+    PickUpWin** begin = mWins.data();
+    PickUpWin** end = begin + mWins.size();
+    for (PickUpWin** it = begin; it != end; ++it) {
+        PickUpWin* win = *it;
+        if (win->mState < 0) {
+            if (win) {
+                for (PickUpWin** jt = begin; jt != end; ++jt) {
+                    PickUpWin* other = *jt;
+                    if (other->mState >= 0)
+                        ++other->mState;
+                }
+
+                initDurationTimerSeconds(win, duration);
+                win->setItem(item);
+
+                if (win->mLayout) {
+                    nn::ui2d::Pane* pane = win->mLayout->GetPane();
+                    nn::ui2d::Pane* parent = pane->GetParent();
+                    parent->RemoveChild(pane);
+                    parent->AppendChild(pane);
+                    win->mLayout->GetPane()->SetAlpha(0xff);
+
+                    win->mLayout->startAnimOpenImpl_(false, static_cast<eui::LayoutEx::OpenAnim>(0),
+                                                     true);
+
+                    if (win->mFlashAnimator)
+                        win->mFlashAnimator->PlayAuto(1.0f);
+
+                    win->mState = 0;
+                    win->mNeedsReset = false;
+                }
+            }
+
+            break;
+        }
+    }
+
+    mWinLock.unlock();
+}
+
+// NON_MATCHING: the layout name string's address is anchored to a neighbouring static object that
+// this translation unit does not define yet, so the compiler materialises the address with a
+// different base offset; the string that is returned is the same.
+const char* ScreenPickUp::getLayoutName_() const {
+    return sLayoutName.cstr();
+}
+
+namespace {
+
+/// The original calls an out-of-line copy of the nn::ui2d::DynamicCast template. Keep this cast
+/// out of line so that initializeImpl has the same code shape.
+__attribute__((noinline)) eui::PartsEx* dynamicCastToPartsEx(nn::ui2d::Pane* pane) {
+    return nn::ui2d::DynamicCast<eui::PartsEx*>(pane);
+}
+
+}  // namespace
+
+// NON_MATCHING: only the assignment of the two temporary strings to stack slots and registers,
+// and the scheduling of one store, differ; the layout setup is identical.
+void ScreenPickUp::initializeImpl(sead::Heap* heap) {
+    sead::SafeString prefix("Pa_PickUpWin_");
+    sead::SafeString path("Pa_PickUpWin_00");
+
+    if (mWins.size() < mWins.capacity()) {
+        PickUpWin* win = allocWin();
+        new (win) PickUpWin;
+        mWins.pushBack(win);
+
+        if (win) {
+            win->mParent = this;
+            win->mLayout = findPartsLayout_("Pa_PickUpWin_00");
+            win->initLayout(heap);
+        }
+    }
+
+    for (s32 i = NumWins - 1; i > 0; --i) {
+        if (mWins.size() < mWins.capacity()) {
+            PickUpWin* win = allocWin();
+            new (win) PickUpWin;
+            mWins.pushBack(win);
+
+            if (win) {
+                sead::FormatFixedSafeString<32> name("%s%02d", prefix.cstr(), i);
+
+                win->mParent = this;
+                nn::ui2d::Pane* pane = findPartsPaneByPath(path, nullptr);
+                eui::PartsEx* parts = dynamicCastToPartsEx(pane);
+                win->mLayout = createPartsLayout(heap, 1, parts ? parts->mLayout : nullptr, name,
+                                                 parts, true, true);
+                win->initLayout(heap);
+            }
+        }
+    }
+}
+
+void ScreenPickUp::onUpdate() {
+    bool visible = isMainScreenHudVisible();
+    if (visible && isMainScreenGaugeHidden()) {
+        ksys::evt::Manager* evt_mgr = ksys::evt::Manager::instance();
+        if (evt_mgr) {
+            ksys::evt::Event* event = evt_mgr->getActiveEvent();
+            if (event && event->getEventName() == "Demo049_0")
+                visible = false;
+        }
+    }
+
+    setWidgetPaneVisible(mLayout, visible);
+
+    if (isOverlayScreenOpeningOrOpenMaybe() || isEventPlaying())
+        return;
+
+    mWinLock.lock();
+    for (PickUpWin& win : mWins) {
+        if (win.mState >= 0)
+            win.update();
+    }
+    mWinLock.unlock();
+}
+
+void ScreenPickUp::onReloadFromGameData() {
+    mWinLock.lock();
+    for (PickUpWin& win : mWins)
+        win.resetAndRestoreCaptureTexture();
+    close(static_cast<eui::Screen::CloseOption>(-4));
+    mWinLock.unlock();
+}
+
+void ScreenPickUp::onInitBeforeStageGen() {
+    mWinLock.lock();
+    for (PickUpWin& win : mWins)
+        win.resetAndRestoreCaptureTexture();
+    close(static_cast<eui::Screen::CloseOption>(-4));
+    mWinLock.unlock();
+}
+
+void ScreenPickUp::onPlayerReset() {
+    mWinLock.lock();
+    for (PickUpWin& win : mWins)
+        win.resetAndRestoreCaptureTexture();
+    close(static_cast<eui::Screen::CloseOption>(-4));
+    mWinLock.unlock();
+}
+
+// NON_MATCHING: the block layout of the conditional differs only; the visibility condition and
+// the calls that are made are identical.
+void ScreenPickUp::setLayoutVisible(bool visible) {
+    setWidgetPaneVisible(mLayout, visible ? isMainScreenHudVisible() : false);
 }
 
 }  // namespace uking::ui

@@ -17,8 +17,12 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void onReachRailPoint() override;
+
     // static_param at offset 0xb8
     const int* mStopRate_s{};
 };
+KSYS_CHECK_SIZE_NX150(RailMoveRandomIgnoreStop, 0xc0);
 
 }  // namespace uking::ai

@@ -33,4 +33,8 @@ void TurnAndLookToObjBase::calc_() {
     PlayerAction::calc_();
 }
 
+sead::Vector3f* TurnAndLookToObjBase::getTurnTargetPos() {
+    return mTurnPosition_d;
+}
+
 }  // namespace uking::action
