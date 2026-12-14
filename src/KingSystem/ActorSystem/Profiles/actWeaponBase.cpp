@@ -44,8 +44,8 @@ bool WeaponBase::m182() {
     if (m188())
         return false;
 
-    _920 = 0;
-    _925 = 0;
+    mState = 0;
+    mDropPending = false;
     return true;
 }
 
@@ -58,11 +58,11 @@ bool WeaponBase::m184() {
 }
 
 bool WeaponBase::m186() {
-    return _921;
+    return mDamageCalcDelegatedToParent;
 }
 
 bool WeaponBase::m187() {
-    return _925;
+    return mDropPending;
 }
 
 bool WeaponBase::m196() {
@@ -70,11 +70,11 @@ bool WeaponBase::m196() {
 }
 
 void WeaponBase::m202(bool on) {
-    _9f4.changeBit(0, on);
+    mFlags.changeBit(0, on);
 }
 
 bool WeaponBase::m203() {
-    return _9f4.isOnBit(0);
+    return mFlags.isOnBit(0);
 }
 
 bool WeaponBase::m205() {
@@ -157,10 +157,10 @@ bool WeaponBase::m199_drop() {
 
     sead::Vector3f pos = mMtx.getTranslation();
 
-    if (_936) {
+    if (mDropAtPos) {
         if (phys::RigidBody* body = mMainBody) {
             sead::Matrix34f mtx = body->getTransform();
-            mtx.setTranslation(_928);
+            mtx.setTranslation(mDropPos);
             body->setTransform(mtx);
             setMtx(mtx, false, true);
             pos = mtx.getTranslation();
@@ -169,17 +169,17 @@ bool WeaponBase::m199_drop() {
             body->setLinearVelocity(sead::Vector3f::zero);
             body->setAngularVelocity(sead::Vector3f::zero);
         }
-        _936 = false;
+        mDropAtPos = false;
     }
 
     bool result;
-    if (_934) {
+    if (mPorchDrop) {
         if (phys::RigidBody* body = mMainBody) {
             ActorLinkConstDataAccess accessor;
             acquireActor(&mParentLink, &accessor);
             sead::Matrix34f mtx;
             memcpy(&mtx, &accessor.getActorMtx(), 0x2c);
-            mtx.setTranslation(_928);
+            mtx.setTranslation(mDropPos);
             m249(mtx, this);
             body->setTransform(mtx);
             setMtx(mtx, false, true);
@@ -189,29 +189,29 @@ bool WeaponBase::m199_drop() {
             body->setLinearVelocity(sead::Vector3f::zero);
             body->setAngularVelocity(sead::Vector3f::zero);
         }
-        _934 = false;
+        mPorchDrop = false;
 
         if (m219())
             m220();
 
-        setVelocity(_910);
+        setVelocity(mDropVelocity);
         x_0();
         result = false;
-    } else if (_922) {
-        if (_935)
-            setVelocity(_910);
+    } else if (mDropFromHand) {
+        if (mThrowWithRawVelocity)
+            setVelocity(mDropVelocity);
         else
-            m209(_910);
+            m209(mDropVelocity);
 
         m207();
-        _922 = false;
-        _935 = false;
+        mDropFromHand = false;
+        mThrowWithRawVelocity = false;
         x_0();
 
         if (!m157()) {
             result = false;
         } else {
-            sead::Vector3f vel = _910;
+            sead::Vector3f vel = mDropVelocity;
             if (phys::RigidBody* body = m221()) {
                 body->getLinearVelocity(&vel);
                 vel = vel * 0.033333335f;
@@ -219,19 +219,19 @@ bool WeaponBase::m199_drop() {
             result = drop_(pos, vel, true);
         }
     } else {
-        if (_924) {
+        if (mDropSpins) {
             sead::Vector3f ang = sead::Vector3f::ey;
             f32 angle = 0.5235988f;
             if (gWeaponGlobal && gWeaponGlobal->mSub)
-                angle = gWeaponGlobal->mSub->_290 * 0.017453292f;
+                angle = gWeaponGlobal->mSub->mDropSpinAngle * 0.017453292f;
 
             ang = ang * -angle;
             setAngularVelocity(ang);
         }
 
-        setVelocity(_910);
+        setVelocity(mDropVelocity);
         x_0();
-        sead::Vector3f vel = _910;
+        sead::Vector3f vel = mDropVelocity;
         result = drop_(pos, vel, false);
     }
 
@@ -242,12 +242,12 @@ bool WeaponBase::m199_drop() {
     }
 
     mParentLink.reset();
-    _958.reset();
+    mExtraActorLink.reset();
 
     if (mExtraActorHandle.isAllocatedOrFailed())
         mExtraActorHandle.deleteProc();
 
-    _920 = 0xff;
+    mState = 0xff;
     return result;
 }
 

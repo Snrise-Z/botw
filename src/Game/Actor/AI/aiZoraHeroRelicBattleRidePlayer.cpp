@@ -9,6 +9,7 @@
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+#include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/Utils/Thread/Message.h"
 
 namespace uking::ai {
@@ -203,6 +204,52 @@ void ZoraHeroRelicBattleRidePlayer::updateCandidateTargetIfCloser(ksys::act::Bas
 
     if (isGroundLineToPosClear(this, targetPos))
         mCandidateTargetLink = *target;
+}
+
+// NON_MATCHING: pure codegen difference. The load of the pending target position's z component
+// is scheduled one instruction earlier than in the original; the values and logic are identical.
+void adoptPendingTargetIfGroundLineClear(ZoraHeroRelicBattleRidePlayer* ai) {
+    if (ai->mPendingTargetLink.hasProc()) {
+        ksys::act::ActorLinkConstDataAccess access;
+        if (ksys::act::acquireActor(&ai->mPendingTargetLink, &access)) {
+            sead::Vector3f pos = access.getActorMtx().getTranslation();
+            pos.y = ai->getActor()->getMtx().getTranslation().y;
+            if (isGroundLineToPosClear(ai, pos)) {
+                ai->mTargetLink = ai->mPendingTargetLink;
+                ai->mPendingTargetLink.reset();
+                return;
+            }
+        }
+    }
+
+    ai->mTargetLink.reset();
+    ai->mPendingTargetLink.reset();
+}
+
+void enterZoraHeroRelicCirclingState(ZoraHeroRelicBattleRidePlayer* ai) {
+    if (!ksys::gdt::getFlag_Water_Relic_ChanceTime()) {
+        if (ai->mZoraHeroShowMsgUnit_a) {
+            auto* base = *static_cast<uking::AITreeVariableBase**>(ai->mZoraHeroShowMsgUnit_a);
+            auto* unit = sead::DynamicCast<uking::ZoraHeroShowMsgUnit>(base);
+            if (unit)
+                uking::act::requestHeroRelicBattleMessage(&unit->mMessage, 1, false);
+        }
+    }
+
+    ai->changeChild("周回", nullptr);
+}
+
+bool isGroundLineToPosClear(ZoraHeroRelicBattleRidePlayer* ai, const sead::Vector3f& pos) {
+    ksys::phys::RayCastBodyQuery query(nullptr, ksys::phys::GroundHit::HitAll);
+    query.enableLayer(ksys::phys::ContactLayer::EntityGroundObject);
+    query.enableLayer(ksys::phys::ContactLayer::EntityGround);
+    query.enableLayer(ksys::phys::ContactLayer::EntityGroundSmooth);
+    query.enableLayer(ksys::phys::ContactLayer::EntityGroundRough);
+    query.setGroundHit(ksys::phys::GroundHit::HitAll);
+
+    query.setStartAndEnd(ai->getActor()->getMtx().getTranslation(), pos);
+    query.setNormalCheckingMode(ksys::phys::RayCast::NormalCheckingMode::FrontFace);
+    return !query.worldRayCast(ksys::phys::ContactLayerType::Entity);
 }
 
 }  // namespace uking::ai

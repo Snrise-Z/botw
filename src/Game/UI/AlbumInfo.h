@@ -11,7 +11,6 @@ namespace uking::ui {
 class AlbumInfo {
 public:
     AlbumInfo();
-    ~AlbumInfo();
 
 private:
     u8 _00;                    // 0x00
