@@ -153,7 +153,7 @@ bool ShapeCast::registerContactPoint(const hkpRootCdPoint& point, RigidBody* bod
     if (!hit_entity)
         return false;
 
-    if (!mContactPointInfo->testContactPointDistance(point.getContact().getDistance()))
+    if (!mContactPointInfo->isContactPointDistanceAcceptable(point.getContact().getDistance()))
         return false;
 
     auto* hit_body = getRigidBody(*hit_entity);
