@@ -39,6 +39,10 @@ void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
 
+/// Returns whether the given active event name belongs to an NPC or horse god that must keep its
+/// models loaded.
+bool isStableNpcOrHorseGodActor(const sead::SafeString& event_name);
+
 /// Shows the info overlay with the given message id.
 /// The body (0x7100a95918) has not been decompiled yet; only its signature is known.
 void showInfoOverlay(s32 id);
