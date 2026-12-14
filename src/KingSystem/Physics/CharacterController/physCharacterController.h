@@ -38,6 +38,10 @@ public:
     /// The body (0x7100f5e7f0) has not been decompiled yet; only its signature is known.
     void setSpeed(f32 speed);
 
+    /// Computes the controller's velocity from @a velocity and applies it to the rigid body.
+    /// The body (0x7100f5fdf0) has not been decompiled yet; only its signature is known.
+    void updateVelocity(const sead::Vector3f& velocity);
+
     /// Sets the angular velocity of the controller's rigid bodies.
     /// The body (0x7100f5fb24) has not been decompiled yet; only its signature is known.
     void setAngularVelocity(const sead::Vector3f& velocity);
@@ -59,7 +63,11 @@ public:
 
 private:
     // TODO: model/name the rest of the layout.
-    u8 _0[0x70];  // 0x000
+    u8 _0[0x64];  // 0x000
+
+public:
+    /// Requested velocity, in the controller's local space.
+    /* 0x64 */ sead::Vector3f mVelocity{};
 
 public:
     /// Gravity that is applied to the controller. Copied from ksys::phys::System.

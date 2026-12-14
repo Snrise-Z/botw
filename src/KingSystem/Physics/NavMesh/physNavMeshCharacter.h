@@ -5,7 +5,9 @@
 #include <math/seadVector.h>
 #include <prim/seadEnum.h>
 #include <prim/seadSafeString.h>
+#include <thread/seadAtomic.h>
 #include <thread/seadCriticalSection.h>
+#include "Havok/AI/Character/hkaiCharacter.h"
 #include "KingSystem/Physics/NavMesh/physNavMeshQueryResult.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -52,16 +54,43 @@ public:
     f32 getSearchRadius() const { return mSearchRadius; }
     f32 getSearchRadiusScale() const { return mSearchRadiusScale; }
 
+    /// Sets the distance within which the character considers it has reached its goal.
+    void setGoalDistanceTolerance(f32 tolerance);
+
 private:
     // TODO: name the remaining fields once NavMeshCharacter is decompiled.
-    u8 _0[0x1e0];  // 0x0
+    u8 _0[0x8];  // 0x000
+
+public:
+    /// The Havok AI character that drives the actual movement.
+    hkaiCharacter* mCharacter;  // 0x008
+
+private:
+    u8 _10[0x8];  // 0x010
+
+public:
+    /// Handler of the pending nav mesh path query, if any.
+    void* mPathQueryHandler;  // 0x018
+
+private:
+    u8 _20[0x174];  // 0x020
+
+public:
+    /// Goal position of the last nav mesh search.
+    sead::Vector3f mSearchGoalPos;  // 0x194
+
+private:
+    u8 _1a0[0x40];  // 0x1a0
 
 public:
     /// Must be held while the character's state or position is read or written.
     mutable sead::CriticalSection mCS;  // 0x1e0
 
+    /// Pending movement requests; each bit corresponds to one of the speed fields below.
+    sead::Atomic<u32> mFlags;  // 0x220
+
 private:
-    u8 _220[0x28];              // 0x220
+    u8 _224[0x24];              // 0x224
     sead::Vector3f mPosition;   // 0x248
     u8 _254[0x40];              // 0x254
     u8 mState;                  // 0x294
@@ -69,7 +98,16 @@ private:
     volatile u32 mNavMeshInfo;  // 0x2a4
     f32 mSearchRadius;          // 0x2a8
     f32 mSearchRadiusScale;     // 0x2ac
-    u8 _2b0[0x38];              // 0x2b0
+    u8 _2b0[0xc];               // 0x2b0
+
+public:
+    /// Desired movement speed, applied when bit 10 of mFlags is processed.
+    f32 mDesiredSpeed;  // 0x2bc
+    /// Maximum movement speed, applied when bit 11 of mFlags is processed.
+    f32 mMaxSpeed;  // 0x2c0
+
+private:
+    u8 _2c4[0x24];  // 0x2c4
 };
 KSYS_CHECK_SIZE_NX150(NavMeshCharacter, 0x2e8);
 
