@@ -58,7 +58,7 @@ void MoveToTargetDir::calc_() {
 
     sead::Vector3f axis;
     f32 angle;
-    ksys::util::getRotationVec(&axis, &angle, forward, dir, sead::Vector3f::ey);
+    ksys::util::calcRotationAxisAndAngle(&axis, &angle, forward, dir, sead::Vector3f::ey);
     body->setAngularVelocity(axis * angle * 30.0f);
 
     mPrevTargetPos = *mDynTargetPos_d;
