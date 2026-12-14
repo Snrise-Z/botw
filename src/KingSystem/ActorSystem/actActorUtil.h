@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
@@ -201,11 +202,19 @@ s32 getSelectedChoiceIdx(s32 max, const char* query_name);
 /// The body (0x7100ee3d10) has not been decompiled yet; only its signature is known.
 void disableAllAttClients(Actor* actor);
 
+/// Disables the attention client named @a client on @a actor.
+/// The body (0x7100ee3ce4) has not been decompiled yet; only its signature is known.
+bool disableAttClient(Actor* actor, const sead::SafeString& client);
+
 bool getRandomAreaItem(sead::SafeString* item, const eco::AreaItemType& type,
                        const sead::Vector3f& pos);
 
 /// Returns whether the actor's placement object has a "ForSale" link.
 bool itemIsForSale(Actor* actor);
 bool isInSatoriMountainArea(const sead::Vector3f& pos);
+
+/// Computes the world matrix of a placement object, including its field body group transform.
+/// The body (at 0x7100ee7168) has not been decompiled yet; only its signature is known.
+bool getMapObjectMtx(map::Object* object, sead::Matrix34f* out);
 
 }  // namespace ksys::act

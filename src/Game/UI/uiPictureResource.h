@@ -24,6 +24,8 @@ public:
     bool decodeJpegToTextureSlot1(s32 decode_param);
     void releaseTextureSlot0();
     void releaseTextureSlot1();
+    /// Clears the texture binding references held by both texture slots.
+    void clearTextureRefs();
 
     bool hasTextureSlot0() const { return mHasTextureSlot0; }
     bool hasTextureSlot1() const { return mHasTextureSlot1; }
