@@ -45,11 +45,10 @@ protected:
     sead::Heap* mHeap2;
     /// Total number of bytes allocated from mHeap2.
     size_t mHeap2AllocatedSize;
-    u8 _120;
-    void* _128;
+    u8 mHeap2InUse;  // 0x120
 };
 KSYS_CHECK_SIZE_NX150(sead::ExpHeap, 0x110);
-KSYS_CHECK_SIZE_NX150(DualHeap, 0x130);
+KSYS_CHECK_SIZE_NX150(DualHeap, 0x128);
 
 /// Not marked final: this keeps the virtual getSize() call in getFreeSize()/getMaxAllocatableSize()
 /// dispatched through the vtable as in the original, instead of being devirtualised.
@@ -88,7 +87,7 @@ public:
     DualFrameHeap(const sead::SafeString& name, sead::Heap* parent, void* address, size_t size,
                   HeapDirection direction, bool b, sead::Heap* parent2)
         : sead::FrameHeap(name, parent, address, size, direction, b), mHeap2(parent2),
-          mHeap2AllocatedSize(0), _100(0) {}
+          mHeap2AllocatedSize(0), mHeap2InUse(0) {}
 
 protected:
     ~DualFrameHeap() override;
@@ -96,7 +95,7 @@ protected:
     sead::Heap* mHeap2;
     /// Total number of bytes allocated from mHeap2.
     size_t mHeap2AllocatedSize;
-    u8 _100;
+    u8 mHeap2InUse;  // 0x100
 };
 KSYS_CHECK_SIZE_NX150(sead::FrameHeap, 0xf0);
 KSYS_CHECK_SIZE_NX150(DualFrameHeap, 0x108);
