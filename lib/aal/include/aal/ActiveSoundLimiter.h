@@ -15,6 +15,8 @@ class SoundSource;
 /// kept are the ones that survive the cap.
 class ActiveSoundLimiter {
 public:
+    friend class GroupLimiter;
+
     struct Settings {
         s32 mLimit;                   // 0x00
         u8 mStopInsteadOfVirtualize;  // 0x04
