@@ -25,8 +25,8 @@ public:
 private:
     void removeUnitAndClearCache_(ResourceUnit* unit);
 
-    // This seems to be unused.
-    [[maybe_unused]] u8 _8 = 2;
+    /// Always 2; no decompiled function reads this field.
+    [[maybe_unused]] u8 mType = 2;
     util::StrTreeMap<ResourceUnitMapNode> mMap;
 };
 KSYS_CHECK_SIZE_NX150(Cache, 0x18);
