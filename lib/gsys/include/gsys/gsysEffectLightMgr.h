@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 
 #include "KingSystem/Graphics/aglLightPrePass.h"
+#include "KingSystem/Utils/Types.h"
 #include "gsys/gsysEffectLightData.h"
 #include "gsys/gsysEffectPlaceMentCallbackMgr.h"
 
@@ -20,8 +21,9 @@ public:
     EffectLightMgr(sead::Heap* heap) : EffectPlaceMentCallbackMgr<EffectLightData>(3, 0x80, heap) {}
     virtual ~EffectLightMgr();
 
-    void setLight(int* numPointLights, int* numSpotLights, agl::lght::LightPrePass* light_pre_pass,
-                  MaskedSpotLight* masked_spot_light);
+    void setLight(s32* pointLightIndex, s32* spotLightIndex, agl::lght::LightPrePass* lightPrePass,
+                  MaskedSpotLight* maskedSpotLight);
 };
+KSYS_CHECK_SIZE_NX150(EffectLightMgr, 0x28);
 
 }  // namespace gsys

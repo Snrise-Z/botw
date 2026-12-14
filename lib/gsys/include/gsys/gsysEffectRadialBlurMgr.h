@@ -15,14 +15,15 @@ namespace gsys {
 
 class ParticleScene;
 
-/// Sets up the radial blur effect from the registered placements.
+/// Sets the radial blurs of a particle scene from the registered placements.
 class EffectRadialBlurMgr : public EffectPlaceMentCallbackMgr<EffectRadialBlurData> {
 public:
     KSYS_ALWAYS_INLINE EffectRadialBlurMgr(sead::Heap* heap)
         : EffectPlaceMentCallbackMgr<EffectRadialBlurData>(3, 8, heap) {}
     virtual ~EffectRadialBlurMgr();
 
-    void setRadialBlur(ParticleScene* scene, agl::fx::RadialBlur& blur);
+    void setRadialBlur(ParticleScene* scene, agl::fx::RadialBlur& radialBlur);
 };
+KSYS_CHECK_SIZE_NX150(EffectRadialBlurMgr, 0x28);
 
 }  // namespace gsys

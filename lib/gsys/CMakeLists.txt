@@ -16,6 +16,7 @@ add_library(gsys OBJECT
   include/gsys/gsysG3dResAnimationEx.h
   include/gsys/gsysG3dResMaterialEx.h
   include/gsys/gsysG3dResModelEx.h
+  include/gsys/gsysG3dResShaderProgramEx.h
   include/gsys/gsysG3dResShapeEx.h
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGPUStressChecker.h
@@ -105,6 +106,7 @@ add_library(gsys OBJECT
   include/nn/g3d/ResMaterialData.h
   include/nn/g3d/ResModelData.h
   include/nn/g3d/ResShaderArchive.h
+  include/nn/g3d/ResShaderProgram.h
   include/nn/g3d/ResShadingModel.h
   include/nn/g3d/ResShape.h
   include/nn/g3d/ResSkeletalAnimData.h
@@ -118,6 +120,7 @@ add_library(gsys OBJECT
   src/gsys/gsysEffectModelDrawUnit.cpp
   src/gsys/gsysEffectRadialBlurMgr.cpp
   src/gsys/gsysG3dResModelEx.cpp
+  src/gsys/gsysG3dResShaderProgramEx.cpp
   src/gsys/gsysG3dResShapeEx.cpp
   src/gsys/gsysGPUStressAnalyzer.cpp
   src/gsys/gsysGraphics.cpp

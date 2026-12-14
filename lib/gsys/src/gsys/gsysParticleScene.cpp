@@ -27,7 +27,7 @@ void ParticleScene::initialize(sead::Heap* heap, sead::Heap* hio_heap) {
     mEffectRadialBlurMgr = new (heap, 8) EffectRadialBlurMgr(heap);
 
     sead::SafeString name = "ParticleScene";
-    mDebugTexturePage.setUp(mDebugTextureSize, name, hio_heap);
+    mDebugTexturePage.setUp(mViewNum, name, hio_heap);
 }
 
 void ParticleScene::clearPlacementData() {

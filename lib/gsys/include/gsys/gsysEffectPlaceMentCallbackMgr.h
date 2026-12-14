@@ -22,7 +22,7 @@ public:
             mCapacity = capacity;
             mData = data;
         }
-        mNumPlacements0 = mNumPlacements1 = mNumPlacements2 = 0;
+        mNumPlacements[0] = mNumPlacements[1] = mNumPlacements[2] = 0;
     }
 
     virtual ~EffectPlaceMentCallbackMgr() {
@@ -35,15 +35,14 @@ public:
     }
 
     /// Forgets every placement that was registered so far.
-    void clearPlacementData() { mNumPlacements0 = mNumPlacements1 = mNumPlacements2 = 0; }
+    void clearPlacementData() { mNumPlacements[0] = mNumPlacements[1] = mNumPlacements[2] = 0; }
 
-private:
+protected:
     /* 0x08 */ s32 mNumCategories;
     /* 0x0c */ s32 mCapacity;
     /* 0x10 */ T* mData;
-    /* 0x18 */ s32 mNumPlacements0;
-    /* 0x1c */ s32 mNumPlacements1;
-    /* 0x20 */ s32 mNumPlacements2;
+    /// Number of placements registered for each effect category.
+    /* 0x18 */ s32 mNumPlacements[3];
     /* 0x24 */ s32 mMaxNum;
 };
 

@@ -19,10 +19,13 @@ class ModelScene;
 /// A particle scene: the placement data of every effect category that belongs to one scene.
 class ParticleScene {
 public:
-    explicit ParticleScene(u32 debug_texture_size) : mDebugTextureSize(debug_texture_size) {}
+    explicit ParticleScene(u32 view_num) : mViewNum(view_num) {}
     ~ParticleScene();
 
     void initialize(sead::Heap* heap, sead::Heap* hio_heap);
+
+    /// Number of views this scene is drawn for.
+    u32 getViewNum() const { return mViewNum; }
 
     /// Forgets every placement that was registered so far.
     void clearPlacementData();
@@ -32,7 +35,7 @@ public:
 
 private:
     /* 0x000 */ agl::utl::DebugTexturePage mDebugTexturePage;
-    /* 0x240 */ u32 mDebugTextureSize;
+    /* 0x240 */ u32 mViewNum;
     /* 0x244 */ u8 _244[0x348 - 0x244];
     /* 0x348 */ EffectLightMgr* mEffectLightMgr;
     /* 0x350 */ EffectLensFlareMgr* mEffectLensFlareMgr;
