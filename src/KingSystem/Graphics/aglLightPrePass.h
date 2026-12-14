@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <gfx/seadColor.h>
 #include <hostio/seadHostIONode.h>
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
@@ -12,7 +13,8 @@ class Heap;
 
 namespace agl {
 class DrawContext;
-}
+class TextureSampler;
+}  // namespace agl
 
 namespace agl::lght {
 
@@ -24,6 +26,12 @@ public:
     class PointLight;
     class SpotLight;
     class ProjLight;
+
+    /// How the shadow of a spot light is filtered.
+    enum class ShadowType {
+        Normal = 1,
+        PCF = 2,
+    };
 
     /// Base class of the managers that store the lights of one light type.
     class LightPrePassLightMgrBase : public sead::hostio::Node {
@@ -64,6 +72,11 @@ public:
     void setPointLight(s32 index, const sead::Vector3f& position, f32 radius,
                        const sead::Color4f& diffuse, f32 damp, bool enable,
                        const sead::Color4f& specular, f32 specularSize);
+
+    void setSpotLightShadowType(s32 index, ShadowType type, f32 param);
+    void setSpotLightShadowMap(s32 index, s32 shadowIndex, const agl::TextureSampler* sampler,
+                               const sead::Matrix44f& mtx, bool enable);
+    void getSpotLightInfo(s32 index, LightInfo* info) const;
 
     /// Internal light managers; mPointLightMgr stores the point lights and mSpotLightMgr the
     /// spot lights.
