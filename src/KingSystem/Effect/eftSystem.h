@@ -10,6 +10,10 @@
 #include "KingSystem/XLink/xlinkErrorCallback.h"
 #include "xlink2/xlink2IEventCallbackELink.h"
 
+namespace xlink2 {
+class HandleELink;
+}
+
 namespace ksys::eft {
 
 class System : public Effect, public xlink2::IEventCallbackELink, public xlink2::ErrorCallback {
@@ -40,6 +44,11 @@ public:
     EffectModelMgr mEffectModelMgr;  // 0xa628
 
     EffectModelMgr& getEffectModelMgr() { return mEffectModelMgr; }
+
+    /// Searches for the ELink asset @p asset_key_name on the system's ELink user and stores the
+    /// emitted handle in @p handle.
+    /// The original symbol is unnamed (Effect::__auto3); only the behaviour is known.
+    void searchAndEmitELink(const sead::SafeString& asset_key_name, xlink2::HandleELink* handle);
 
 private:
     u8 _192b0[0x193e0 - 0x192b0];

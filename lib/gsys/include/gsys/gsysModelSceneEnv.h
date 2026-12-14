@@ -1,0 +1,65 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include <prim/seadSafeString.h>
+
+#include "gsys/gsysModelSceneComponent.h"
+
+namespace sead {
+class Heap;
+}
+
+namespace gsys {
+
+/// The component that owns the scene's environment.
+class ModelSceneEnv : public ModelSceneComponent {
+public:
+    class Parts;
+    struct InitializeArg;
+
+    /// A set of environment parts. Parts sets that hold binary or string data are created as
+    /// derived classes which override the processing steps below.
+    class PartsSet {
+    public:
+        virtual void interpolate(const Parts* a, const Parts* b, f32 t) const;
+        virtual void preprocess() const;
+        virtual void postprocess() const;
+        virtual void prepareBinary() const;
+        virtual void releaseBinary() const;
+        virtual void setup(const Parts* parts, const sead::SafeString& name) const;
+        virtual bool save(sead::BufferedSafeString* dst, const Parts* parts,
+                          const sead::SafeString& name) const;
+        virtual ~PartsSet();
+
+    protected:
+        u8 _08[0x98 - 0x08];  // 0x08
+    };
+
+    /// A parts set that is loaded from a binary file.
+    class PartsSetUserBin : public PartsSet {
+    public:
+        ~PartsSetUserBin();
+
+        void setExtension(const sead::SafeString& extension);
+
+    private:
+        sead::FixedSafeString<64> mExtension;  // 0x98
+        u32 mExtensionHash;                    // 0xf0
+        sead::FixedSafeString<64> mBinName;    // 0xf8
+        u32 mBinNameHash;                      // 0x150
+    };
+
+    /// A parts set that is loaded from a string.
+    class PartsSetUserStr : public PartsSet {
+    public:
+        ~PartsSetUserStr();
+    };
+
+    ModelSceneEnv();
+    ~ModelSceneEnv();
+
+private:
+    u8 _250[0x0];  // 0x250
+};
+
+}  // namespace gsys
