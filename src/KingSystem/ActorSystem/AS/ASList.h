@@ -127,7 +127,10 @@ public:
 
     /// Resets the animation sequence at the given indices. Returns whether it existed.
     bool resetSequence(s32 seq_set_idx, s32 seq_idx, bool flag);
-    s64 x_2(u32 a1, int a2, bool m, u32 a4);
+
+    /// Turns the state flag @a flag on or off on the object registered for the actor's AS state.
+    /// Returns whether the object exists. The original implementation ignores @a state and @a a4.
+    bool setObjectStateFlag(s32 state, s32 flag, bool on, s32 a4);
     u8 sub_710115D3B8();
 
 private:
