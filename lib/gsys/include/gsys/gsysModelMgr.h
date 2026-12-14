@@ -6,6 +6,8 @@
 
 namespace gsys {
 
+class G3dResModelEx;
+
 /// Manages the models and model scenes that are registered for rendering.
 ///
 /// Only the members that are needed by ModelUnit have been modelled so far; the head of the
@@ -14,6 +16,8 @@ class ModelMgr {
     SEAD_SINGLETON_DISPOSER(ModelMgr)
 public:
     IModelMgrCallback* getCallback() const { return mCallback; }
+
+    void editAll(const G3dResModelEx* model);
 
 private:
     // The singleton disposer buffer is laid out at the start of the class by
