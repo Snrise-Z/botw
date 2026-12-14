@@ -2,8 +2,8 @@
 
 namespace uking::action {
 
-RandomMoveAction::RandomMoveAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
-
+RandomMoveAction::RandomMoveAction(const InitArg& arg)
+    : ksys::act::ai::Action(arg), mTargetPos(sead::Vector3f::zero) {}
 
 void RandomMoveAction::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Action::enter_(params);
