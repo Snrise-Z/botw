@@ -64,6 +64,7 @@ target_sources(uking PRIVATE
     UI/euiHoverButton.h
     UI/euiLayoutEx.cpp
     UI/euiLayoutEx.h
+    UI/euiLetterAnimControl.h
     UI/euiMessageMgr.cpp
     UI/euiMessageMgr.h
     UI/euiMessageSet.cpp
@@ -109,10 +110,14 @@ target_sources(uking PRIVATE
     UI/euiUniteButton.cpp
     UI/euiWindowEx.h
     UI/nnFontTagProcessorBase.h
+    UI/nnFontWordWrapCallback.h
+    UI/nnFontWordWrapConfig.h
+    UI/nnFontWordWrapping.h
     UI/seadMaskControllerWrapper.h
     UI/seadSharcArchiveResAccessor.h
     UI/ui2dAnimTransform.h
     UI/ui2dBuildArgSet.h
+    UI/ui2dTextBox.h
     UI/ui2dDynamicCastMaybe.cpp
     UI/ui2dDynamicCastMaybe.h
     UI/ui2dResourceTextureInfo.h

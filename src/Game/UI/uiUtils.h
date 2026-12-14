@@ -39,6 +39,11 @@ void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
 
+/// Returns whether the given active event name belongs to an NPC or horse god that must keep its
+/// models loaded.
+/// The body (0x7100aa8350) has not been decompiled yet; only its signature is known.
+bool isStableNpcOrHorseGodActor(const sead::SafeString& event_name);
+
 /// Shows the info overlay with the given message id.
 /// The body (0x7100a95918) has not been decompiled yet; only its signature is known.
 void showInfoOverlay(s32 id);
@@ -179,6 +184,12 @@ bool getRuneAppDisplayInfoBySlot(s32 slot, RuneAppDisplayInfo* info, s32 flag);
 /// @return whether the UI state with the given ID is active.
 bool isUiStateIdActive(s32 id);
 
+/// @return whether the rune selected in the rune manager matches the given item (rune) type.
+bool isSelectedRuneEqualToItemType(s32 type, const void* arg = nullptr);
+
+/// @return whether the rune with the given type can currently be activated by @a player.
+bool canActivateRune(s32 rune, uking::act::Player* player);
+
 /// @return whether the dungeon rotation input is set to rotate left.
 bool isDungeonRotationLeft();
 /// @return whether the dungeon rotation input is set to rotate right.
@@ -256,5 +267,10 @@ void countObtainedMemoryPhotos(s32 count);
 /// Selects the picture book entry with the given name.
 /// The body (0x71009f70b0) has not been decompiled yet; only its signature is known.
 void selectPictureBookEntryByName(const sead::SafeString& name);
+
+/// Records that the guide with the given flag name has been seen and requests the pause menu to
+/// focus the guide tab.
+/// The body (0x7100a99188) has not been decompiled yet; only its signature is known.
+void markGuideSeen();
 
 }  // namespace uking::ui

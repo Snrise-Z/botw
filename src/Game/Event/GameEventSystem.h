@@ -33,6 +33,10 @@ namespace uking::event {
 /// Handles the custom queries that the event system makes through the event flow runtime.
 int gameEventSystemQueryHandler(const evfl::QueryArg& arg);
 
+/// Returns the name of the currently active event, or an empty string if no event is running.
+/// The body (0x71008bb878) has not been decompiled yet; only its signature is known.
+const sead::SafeString& getActiveEventName();
+
 /// The actor factory used by the event system. It creates the actors, actions and queries that
 /// belong to an event flow.
 class GameEventSystem : public ksys::evt::ActorFactory {

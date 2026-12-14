@@ -4,6 +4,7 @@ target_sources(uking PRIVATE
   AlbumPictureIndexTable.h
   uiAppMapIconPart.cpp
   uiAppMapIconPart.h
+  uiCheckAnimPart.h
   uiDungeonMapState.cpp
   uiDungeonMapState.h
   uiDurationTimer.h
@@ -69,8 +70,12 @@ target_sources(uking PRIVATE
   uiMapTileTextureSlot.cpp
   uiMapTileTextureSlot.h
   uiMaterialTextureMap.h
+  uiMessageGetGearPart.h
+  uiMessageTipsGuideEntry.h
   uiMotorcycleGaugePart.cpp
   uiMotorcycleGaugePart.h
+  uiNumberPart.cpp
+  uiNumberPart.h
   uiPaneSlideGroupMaybe.cpp
   uiPaneSlideGroupMaybe.h
   uiPaneSlideItemMaybe.h
@@ -103,6 +108,12 @@ target_sources(uking PRIVATE
   uiScreenFadeStatus.cpp
   uiScreenFadeStatus.h
   uiScreenFactory.h
+  uiScreenMainHorse.cpp
+  uiScreenMainHorse.h
+  uiScreenMessageGet.cpp
+  uiScreenMessageGet.h
+  uiScreenMessageTipsRunTime.cpp
+  uiScreenMessageTipsRunTime.h
   uiScreenPauseMenuRecipe.cpp
   uiScreenPauseMenuRecipe.h
   uiScreenPickUp.cpp

@@ -10,6 +10,8 @@ namespace uking::act {
 /// parameters. Used both for the camera's control state and for the saved camera states of
 /// the event camera actions.
 struct CameraState {
+    CameraState();
+
     // 0x00
     sead::Vector3f mPos;
     // 0x0c
