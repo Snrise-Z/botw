@@ -24,16 +24,16 @@ void Manager::init(sead::Heap* heap) {
                                       sead::Heap::cHeapDirection_Forward, true);
     cleanUp();
 
-    _e4 = -0x51;
+    mStatusFlags = -0x51;
     mFlags = 0;
-    _28 = _2c;
-    _2c = 0;
-    _30 = 0;
+    mPrevState = mState;
+    mState = 0;
+    mStateTimer = 0;
 }
 
 void Manager::cleanUp() {
-    _44 = 0;
-    _48.freeBuffer();
+    mFrameCount = 0;
+    mPhotoTargets.freeBuffer();
     mQuests.freeBuffer();
     mHandle.unloadAndResetUnitDeferredUnload();
 }
@@ -79,7 +79,7 @@ bool Manager::sub_7100FD78F8() {
 
     if (data_count == 0)
         return true;
-    if (!_48.tryAllocBuffer(data_count, mHeap, 8))
+    if (!mPhotoTargets.tryAllocBuffer(data_count, mHeap, 8))
         return false;
 
     for (int i = 0; i < size; ++i) {
@@ -87,7 +87,7 @@ bool Manager::sub_7100FD78F8() {
         for (int j = 0; j < num2; ++j) {
             ActorData* data = mQuests[i]->sub_7100FDA5F8(j);
             if (data != nullptr) {
-                _48.pushBack(data);
+                mPhotoTargets.pushBack(data);
             }
         }
     }
@@ -99,8 +99,8 @@ void Manager::finishQuests() {
 }
 
 void Manager::resetAndLoadQuestInfo() {
-    _44 = 0;
-    _48.freeBuffer();
+    mFrameCount = 0;
+    mPhotoTargets.freeBuffer();
     mQuests.freeBuffer();
 
     if (!mHandle.isSuccess()) {
@@ -115,11 +115,11 @@ void Manager::resetAndLoadQuestInfo() {
 }
 
 void Manager::prepareFirstTimeGenStage() {
-    // NON_MATCHING: only the store order differs: the original writes mFlags and the _2c/_30 pair
-    // in the opposite order.
-    _28 = _2c;
-    _2c = 1;
-    _30 = 0;
+    // NON_MATCHING: only the store order differs: the original writes mFlags and the
+    // mState/mStateTimer pair in the opposite order.
+    mPrevState = mState;
+    mState = 1;
+    mStateTimer = 0;
     mFlags = 0;
 }
 

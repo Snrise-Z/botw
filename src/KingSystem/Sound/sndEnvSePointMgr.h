@@ -5,6 +5,8 @@
 
 namespace ksys::snd {
 
+class EnvSeEmitPointList;
+
 /// Manages the environment sound points used by the EnvSeEmitPoint actors.
 ///
 /// FIXME: incomplete. Only the fields read by the EnvSeEmitPoint actions are named;
@@ -14,8 +16,16 @@ public:
     virtual ~EnvSePointMgr() = default;
 
 private:
-    // 0x08 .. 0xa0
-    u8 _8[0x98]{};
+    // 0x08 .. 0x20
+    u8 _8[0x18]{};
+
+public:
+    // 0x20: the lists of emit points that are currently playing a sound.
+    EnvSeEmitPointList* mEmitPointList{};
+
+private:
+    // 0x28 .. 0xa0
+    u8 _28[0x78]{};
 
 public:
     // 0xa0: blocks (re)starting playback while set.

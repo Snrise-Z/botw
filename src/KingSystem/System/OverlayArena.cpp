@@ -82,7 +82,7 @@ bool OverlayArena::init(const OverlayArena::InitArg& arg) {
 
     struct UnusedTemp {
         sead::SafeString str;
-        void* _10 = nullptr;
+        void* mReserved = nullptr;
     };
     [[maybe_unused]] UnusedTemp temp;
     temp.str = arg.name;

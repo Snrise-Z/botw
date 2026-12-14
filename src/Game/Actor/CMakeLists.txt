@@ -24,6 +24,8 @@ target_sources(uking PRIVATE
   actActorTimer.h
   actASEvents.cpp
   actASEvents.h
+  actBoneRotationHandle.cpp
+  actBoneRotationHandle.h
   actBullet.h
   actCameraActorHolder.h
   actCollisionBodyIterator.h

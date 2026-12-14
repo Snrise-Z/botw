@@ -106,7 +106,7 @@ void ResidentActorMgr::generateResidentActors(sead::Heap* res_heap) {
 
 // NON_MATCHING: identical control flow and calls; only register allocation differs.
 void ResidentActorMgr::finishLoadingResidentActors() {
-    if (ksys::GameConfig::getInstance()->_419)
+    if (ksys::GameConfig::getInstance()->mIsBootupPatrol)
         ksys::act::BaseProcMgr::instance()->writeResidentActorsCsv(
             "%PROJECT_ROOT%/Log/BootupPatrol/resident_actors.csv");
 
