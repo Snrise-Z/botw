@@ -40,7 +40,7 @@ public:
     bool _3d1 = true;                            // 0x3d1
     s32 _3d4 = -1;                               // 0x3d4
     bool _3d8 = false;                           // 0x3d8
-    bool _3d9 = false;                           // 0x3d9
+    bool mSkipBymlSarcSizeCheck = false;         // 0x3d9
     bool _3da = false;                           // 0x3da
     bool _3db = false;                           // 0x3db
     bool _3dc = false;                           // 0x3dc
