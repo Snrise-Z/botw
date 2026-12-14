@@ -238,8 +238,8 @@ public:
     void x_15(const sead::Vector3f* pos, const sead::Vector3f* rot);
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
-    /// An unknown pointer that, when set, inhibits the actor's AI.
-    void* getUnk1a0() const { return _1a0; }
+    /// A pointer that, when set, inhibits the actor's AI and distance-based unloading.
+    void* getAiInhibitor() const { return mAiInhibitor; }
     phys::RagdollInstance* getPhysicsField70() const;
 
     /// Adds the bone handle to this actor's list of bound bone handles.
@@ -431,9 +431,9 @@ public:
 
     void onEnterDelete_() override;
 
-    sead::Atomic<bool>& get68c() { return _68c; }
-    sead::Atomic<bool>& get68f() { return _68f; }
-    float get6f0() const { return _6f0; }
+    sead::Atomic<bool>& getEventBlocked() { return mIsEventBlocked; }
+    sead::Atomic<bool>& getInWater() { return mIsInWater; }
+    float getWaterSurfaceY() const { return mWaterSurfaceY; }
 
     xlink::ActorEffects* getXLink() const { return mXLink; }
 
@@ -503,7 +503,7 @@ protected:
 
     /* 0x190 */ sead::Atomic<phys::RigidBody*> mMainBody = nullptr;
     /* 0x198 */ sead::Atomic<phys::RigidBody*> mTgtBody = nullptr;
-    /* 0x1a0 */ void* _1a0 = nullptr;
+    /* 0x1a0 */ void* mAiInhibitor = nullptr;
     /* 0x1a8 */ void* _1a8 = nullptr;
     /* 0x1b0 */ ActorRef mSelfRef;
     /// Scheduling priority used for this actor's calc jobs; set by the actor class itself.
@@ -608,10 +608,10 @@ protected:
     /* 0x689 */ sead::Atomic<bool> _689 = false;
     /* 0x68a */ sead::Atomic<bool> _68a = false;
     /* 0x68b */ sead::Atomic<bool> mNoFadeInCreate = false;
-    /* 0x68c */ sead::Atomic<bool> _68c = false;
+    /* 0x68c */ sead::Atomic<bool> mIsEventBlocked = false;
     /* 0x68d */ sead::Atomic<bool> _68d = false;
     /* 0x68e */ sead::Atomic<bool> _68e = false;
-    /* 0x68f */ sead::Atomic<bool> _68f = false;
+    /* 0x68f */ sead::Atomic<bool> mIsInWater = false;
     /* 0x690 */ bool _690 = false;
     /* 0x691 */ bool _691 = false;
     /* 0x694 */ sead::Atomic<int> mFadeOutDeleteType = 0;
@@ -627,7 +627,7 @@ protected:
     /* 0x6e4 */ float _6e4 = 0.0;
     /* 0x6e8 */ float _6e8 = -1.0;
     /* 0x6ec */ int _6ec = 0;
-    /* 0x6f0 */ float _6f0 = -1.0;
+    /* 0x6f0 */ float mWaterSurfaceY = -1.0;
     /* 0x6f4 */ float _6f4 = 0.0;
     /* 0x6f8 */ float _6f8 = 0.0;
     /* 0x6fc */ int _6fc = 0;
@@ -663,8 +663,8 @@ protected:
     /* 0x828 */ mii::HylianInfo* mUMiiHylianInfo = nullptr;
 
     /* 0x830 */ float _830 = 1.0;
-    /* 0x834 */ int _834 = 0;
-    /* 0x838 */ int _838 = 0;
+    /* 0x834 */ int mMiiMouthType = 0;
+    /* 0x838 */ int mMiiEyebrowType = 0;
 
 private:
     enum class HandleMessageResult {
