@@ -1,6 +1,7 @@
 project(aal CXX ASM)
 
 add_library(aal OBJECT
+  include/aal/ActiveSoundLimiter.h
   include/aal/Arbiter.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h
@@ -21,8 +22,15 @@ add_library(aal OBJECT
   include/aal/BusType.h
   include/aal/Cone.h
   include/aal/ConeFactory.h
+  include/aal/comm/Command.h
+  include/aal/DevAssetManager.h
+  include/aal/DevAssetServer.h
   include/aal/DeviceType.h
   include/aal/Emitter.h
+  include/aal/FinalFxCtrl.h
+  include/aal/FinalFxMgr.h
+  include/aal/FinalOutputMeasure.h
+  include/aal/FixedNamedObj.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
   include/aal/FxDelayInitializeArg.h
@@ -32,10 +40,14 @@ add_library(aal OBJECT
   include/aal/FxReverbI3DL2.h
   include/aal/FxReverbI3DL2ExpParamSetter.h
   include/aal/FxReverbI3DL2InitializeArg.h
+  include/aal/Group.h
+  include/aal/GroupDucker.h
+  include/aal/GroupLimiter.h
   include/aal/GroupMgr.h
   include/aal/Handle.h
   include/aal/IAssetInfoReadable.h
   include/aal/IAudioFrameProcess.h
+  include/aal/IDuckingSource.h
   include/aal/Interior.h
   include/aal/Interior4point1ch.h
   include/aal/Interior5point1ch.h
@@ -45,29 +57,40 @@ add_library(aal OBJECT
   include/aal/InteriorWide.h
   include/aal/ISpatialCalculatorFactory.h
   include/aal/ISpeakerBalanceSupplier.h
+  include/aal/LimiterUtil.h
   include/aal/Listener.h
   include/aal/ListenerMgr.h
   include/aal/ListenerPoser.h
   include/aal/LoopAssetListReader.h
   include/aal/Meter.h
   include/aal/NamedObj.h
+  include/aal/RequestSoundLimiter.h
+  include/aal/RollOffCurveXmlReader.h
+  include/aal/RollOffCurveXmlWriter.h
+  include/aal/SDKFoundation.h
+  include/aal/Settings.h
   include/aal/Shape.h
   include/aal/ShapeMgr.h
+  include/aal/ShapeParam.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
+  include/aal/SoundGroup.h
   include/aal/SoundParam.h
   include/aal/SoundSource.h
+  include/aal/SoundSourceSortFuncs.h
   include/aal/SoundSourceUnifier.h
   include/aal/SoundSourceUnifierCondition.h
   include/aal/SoundSourceUnifierSource.h
   include/aal/SoundSourceUnifierTarget.h
   include/aal/SpatialCalculatorPool.h
+  include/aal/SpatialSetting.h
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
   include/aal/SpatialCalculator.h
   include/aal/SpatialCalcResult.h
   include/aal/SpatialPlayingParam.h
   include/aal/SpatialPlayingParamPool.h
+  include/aal/StartResult.h
   include/aal/StreamingViewer.h
   include/aal/System.h
   include/aal/SystemAccessor.h
@@ -81,7 +104,20 @@ add_library(aal OBJECT
   src/aal/AuxBusCtrl.cpp
   src/aal/AuxBusDataCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
+  src/aal/DevAssetServer.cpp
+  src/aal/DeviceType.cpp
+  src/aal/Emitter.cpp
+  src/aal/FinalFxCtrl.cpp
+  src/aal/FinalFxMgr.cpp
+  src/aal/FinalOutputMeasure.cpp
+  src/aal/FixedNamedObj.cpp
+  src/aal/FxBase.cpp
+  src/aal/Group.cpp
   src/aal/NamedObj.cpp
+  src/aal/RequestSoundLimiter.cpp
+  src/aal/RollOffCurveXmlReader.cpp
+  src/aal/RollOffCurveXmlWriter.cpp
+  src/aal/SDKFoundation.cpp
   src/Arbiter.cpp
   src/AudioMetaReader.cpp
   src/AuxBusMgr.cpp
@@ -90,10 +126,13 @@ add_library(aal OBJECT
   src/Interior.cpp
   src/ListenerMgr.cpp
   src/ShapeMgr.cpp
+  src/ShapeTemplate.cpp
+  src/SimpleTimedFader.cpp
   src/SoundSourceUnifier.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
   src/dummy.cpp
+  src/System.cpp
 )
 
 target_compile_options(aal PRIVATE -fno-exceptions)

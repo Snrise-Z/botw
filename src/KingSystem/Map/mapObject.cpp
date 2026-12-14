@@ -18,9 +18,9 @@ namespace ksys::map {
 // NON_MATCHING
 Object::Object() {
     mHardModeFlags.makeAllZero();
-    _b = 0xFF;
-    _18 = nullptr;
-    _20 = nullptr;
+    mFadeCounter = 0xFF;
+    mDstLODLinkObject = nullptr;
+    mPlacementLODLinkObject = nullptr;
     mProc = nullptr;
     mLinkData = nullptr;
 }
@@ -34,9 +34,9 @@ Object::~Object() {
 
 void Object::free() {
     mId = 0;
-    _10 = nullptr;
-    _18 = nullptr;
-    _20 = nullptr;
+    mSrcLODLinkObject = nullptr;
+    mDstLODLinkObject = nullptr;
+    mPlacementLODLinkObject = nullptr;
 
     if (mProc)
         mProc = nullptr;
@@ -44,13 +44,13 @@ void Object::free() {
     mFlags0.reset(Flag0::ResetOnFreed);
     mHardModeFlags.reset(HardModeFlag::ActorCreated);
 
-    if (mFlags0.isOn(Flag0::_80000))
-        mFlags0.set(Flag0::_40000);
+    if (mFlags0.isOn(Flag0::IsForestRendererObject))
+        mFlags0.set(Flag0::ForestRendererEnabled);
     else
-        mFlags0.set(Flag0::_8);
+        mFlags0.set(Flag0::MassRendererEnabled);
 
     if (mLinkData)
-        mLinkData->_57 = 0;
+        mLinkData->mSpawnRequested = false;
 }
 
 // NON_MATCHING
@@ -64,15 +64,15 @@ void Object::initData(MubinIter* iter, u8 idx, u32 actor_data_idx, ActorData* da
     mIdx = 0;
     mNumLinksPointingToMe = 0;
     mStaticCompoundActorId = -1;
-    _18 = nullptr;
-    _20 = nullptr;
-    _10 = nullptr;
-    _50 = nullptr;
+    mDstLODLinkObject = nullptr;
+    mPlacementLODLinkObject = nullptr;
+    mSrcLODLinkObject = nullptr;
+    mForSaleLinkObject = nullptr;
     mTraverseDist = 0.0f;
     mTraverseDistInt = 0;
     mHashId = 0;
     mHardModeFlags.makeAllZero();
-    _b = 0xFF;
+    mFadeCounter = 0xFF;
     mProc = nullptr;
     mLinkData = nullptr;
     iter->tryGetFloatArrayByKey(&mTranslate.x, "Translate");
@@ -85,11 +85,11 @@ void Object::initData(MubinIter* iter, u8 idx, u32 actor_data_idx, ActorData* da
     mHashId = hash;
 
     mIdx = idx;
-    mFlags0.setDirect(Flag0::_8);
+    mFlags0.setDirect(Flag0::MassRendererEnabled);
     mNumLinksPointingToMe = 0;
-    _10 = nullptr;
-    _18 = nullptr;
-    _20 = nullptr;
+    mSrcLODLinkObject = nullptr;
+    mDstLODLinkObject = nullptr;
+    mPlacementLODLinkObject = nullptr;
     mStaticCompoundActorId = -1;
     mActorDataIdx = actor_data_idx;
     mProc = nullptr;

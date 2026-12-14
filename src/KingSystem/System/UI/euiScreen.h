@@ -174,8 +174,13 @@ protected:
     s8 mRenderType;                 // 0xfc
     u8 _fd[0x104 - 0xfd];           // 0xfd
     u8 mIsButtonUpdateEnabled;      // 0x104
-    u8 _105[0x107 - 0x105];         // 0x105
-    u8 mFlags;                      // 0x107
+    u8 _105;                        // 0x105
+    /// Set when a button of this screen changed its state.
+    u8 mButtonStateChanged;  // 0x106
+    u8 mFlags;               // 0x107
+
+public:
+    void setButtonStateChanged() { mButtonStateChanged = 1; }
 };
 
 KSYS_CHECK_SIZE_NX150(Screen, 0x108);

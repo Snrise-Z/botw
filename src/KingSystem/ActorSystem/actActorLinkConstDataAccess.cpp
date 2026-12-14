@@ -16,16 +16,6 @@
 
 namespace ksys::act {
 
-static BaseProc* getProcIfActor(BaseProc* proc) {
-    if (proc && sead::IsDerivedFrom<Actor>(proc))
-        return proc;
-    return nullptr;
-}
-
-inline Actor* ActorLinkConstDataAccess::getActor() const {
-    return static_cast<Actor*>(getProcIfActor(mProc));
-}
-
 bool ActorLinkConstDataAccess::acquireActor(const BaseProcAccessor& other) {
     return acquire(getProcIfActor(other.mProc));
 }
@@ -438,6 +428,20 @@ bool findLinkedActor(ActorLinkConstDataAccess* accessor, Actor* actor,
             map::Object* linked_obj = link_data->findObjectByName(name);
             if (linked_obj)
                 return linked_obj->getActorWithAccessor(*accessor);
+        }
+    }
+
+    return accessor->acquire(nullptr);
+}
+
+bool acquireSensorBindActor(ActorLinkConstDataAccess* accessor, Actor* actor) {
+    map::Object* obj = actor->getMapObject();
+    if (obj) {
+        map::ObjectLinkData* link_data = obj->getLinkData();
+        if (link_data) {
+            map::ObjectLink* link = link_data->findLinkWithType(map::MapLinkDefType::SensorBlind);
+            if (link)
+                return link->getObjectProcWithAccessor(*accessor);
         }
     }
 

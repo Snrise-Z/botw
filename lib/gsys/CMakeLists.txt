@@ -5,6 +5,7 @@ add_library(gsys OBJECT
   include/gsys/gsysEffectModelDrawMgr.h
   include/gsys/gsysEffectModelDrawUnit.h
   include/gsys/gsysG3dResModelEx.h
+  include/gsys/gsysG3dResShapeEx.h
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGPUStressChecker.h
   include/gsys/gsysIModelMgrCallback.h
@@ -28,6 +29,12 @@ add_library(gsys OBJECT
   include/gsys/gsysModelAutoAnimation.h
   include/gsys/gsysModelCubeMapDrawer.h
   include/gsys/gsysModelDrawObj.h
+  include/gsys/gsysModelDynamicEnvInfo.h
+  include/gsys/gsysModelMgr.h
+  include/gsys/gsysModelRenderStatistics.h
+  include/gsys/gsysModelSharedResource.h
+  include/gsys/gsysModelViewData.h
+  include/gsys/gsysModelViewInfo.h
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelRenderContext.h
   include/gsys/gsysModelRenderQueue.h
@@ -56,6 +63,7 @@ add_library(gsys OBJECT
   include/gsys/gsysProcessMeter.h
   include/gsys/gsysRenderBufferContext.h
   include/gsys/gsysResourceEditor.h
+  include/gsys/gsysShaderContext.h
   include/gsys/gsysShaderHolder.h
   include/gsys/gsysSnapshotTexture.h
   include/gsys/gsysSnapshotTextureList.h
@@ -73,6 +81,7 @@ add_library(gsys OBJECT
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysEffectModelDrawMgr.cpp
   src/gsys/gsysEffectModelDrawUnit.cpp
+  src/gsys/gsysG3dResShapeEx.cpp
   src/gsys/gsysGPUStressAnalyzer.cpp
   src/gsys/gsysIModelMgrCallback.cpp
   src/gsys/gsysIModelScenePassCallback.cpp
@@ -89,12 +98,15 @@ add_library(gsys OBJECT
   src/gsys/gsysModelAssignRenderInfo.cpp
   src/gsys/gsysModelAutoAnimation.cpp
   src/gsys/gsysModelCubeMapDrawer.cpp
+  src/gsys/gsysModelDrawObj.cpp
+  src/gsys/gsysModelRenderContext.cpp
   src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelRenderUnitNodeArray.cpp
   src/gsys/gsysModelRenderUnitProcedural.cpp
   src/gsys/gsysModelResource.cpp
   src/gsys/gsysModelScene.cpp
   src/gsys/gsysModelSceneConfig.cpp
+  src/gsys/gsysModelUnit.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysParticleConfig.cpp
   src/gsys/gsysPointLight.cpp

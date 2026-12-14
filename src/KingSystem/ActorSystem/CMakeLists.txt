@@ -1,6 +1,7 @@
 target_sources(uking PRIVATE
     actActorBind.cpp
     actActorBind.h
+    actActorContactCollector.h
     actActorInitArg.h
     actActorParts.cpp
     actActorWeapons.cpp
@@ -136,6 +137,7 @@ target_sources(uking PRIVATE
     actActorSystem.h
     actActorTemplate.cpp
     actActorTemplate.h
+    actActorUniqueNameSearch.h
     actActorUtil.cpp
     actActorUtil.h
     actAiAction.cpp

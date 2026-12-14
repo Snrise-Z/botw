@@ -25,11 +25,12 @@ public:
 
     LayoutEx* getLayout() const { return mLayout; }
 
-public:
+    // Public so that the control lists owned by other classes can be declared.
     nn::util::IntrusiveListNode m_Link;  // 0x08
+    /// Name of the pane that this control was built from.
+    const char* mName;  // 0x18
 
 protected:
-    void* mPaneData;    // 0x18
     LayoutEx* mLayout;  // 0x20
 };
 KSYS_CHECK_SIZE_NX150(ControlBase, 0x28);

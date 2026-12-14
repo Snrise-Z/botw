@@ -40,7 +40,7 @@ void HoverButton::Initialize(sead::Heap* heap, nn::ui2d::Pane* pane, Animator* a
 
     mAnimatorSet->setAnimator(0, animator);
 
-    mPaneData = reinterpret_cast<void*>(reinterpret_cast<u8*>(pane) + 0xb8);
+    mName = reinterpret_cast<const char*>(reinterpret_cast<u8*>(pane) + 0xb8);
     mFlags |= Flag_NoTrigTouchOn;
 }
 
@@ -59,7 +59,7 @@ void HoverButton::CreateHoverButton(nn::ui2d::Pane* pane, LayoutEx* layout, Butt
     sead::Heap* heap = GetNwAllocatorHeap();
     HoverButton* button = new (heap) HoverButton;
     button->Initialize(heap, pane, animator, layout);
-    group->mButtons.push_back(*button);
+    group->AddButton(*button);
 }
 
 }  // namespace eui

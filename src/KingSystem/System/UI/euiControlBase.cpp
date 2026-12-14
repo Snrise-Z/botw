@@ -4,7 +4,7 @@
 
 namespace eui {
 
-ControlBase::ControlBase() : m_Link(), mPaneData(nullptr), mLayout(nullptr) {}
+ControlBase::ControlBase() : m_Link(), mName(nullptr), mLayout(nullptr) {}
 
 ControlBase::~ControlBase() {}
 
