@@ -15,6 +15,9 @@ public:
     void reset();
     void setInstantTemperature();
 
+    /// Resets the fog correction and starts the moisture-change timer.
+    void x();
+
     f32 getTempExtreme() const { return mTempExtreme; }
     float calcTemperature();
 
@@ -26,7 +29,6 @@ protected:
     void init_(sead::Heap* heap) override;
 
     void m8_null();
-    void x();
 
     float getStepValue() const;
     static float calcRandomMoisture();
