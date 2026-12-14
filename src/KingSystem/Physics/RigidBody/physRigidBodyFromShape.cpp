@@ -300,7 +300,7 @@ RigidBodyT* RigidBodyFromShape::make(ShapeT* shape, bool owns_shape,
     }
 
     if (param.no_motion_accessor) {
-        body->setFlag20();
+        body->setNoUpdateRequest();
     } else if (!body->initMotionAccessor(param, heap, false)) {
         delete body;
         return nullptr;
