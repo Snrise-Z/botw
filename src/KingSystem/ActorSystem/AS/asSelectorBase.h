@@ -12,7 +12,7 @@ public:
     ~SelectorBase() override;
 
     bool m8(const InitArg& arg) override;
-    void m10(const InitArg& arg, res::ASResource* resource, f32 value) override;
+    bool m10(const InitArg& arg, res::ASResource* resource, f32 value) override;
     void m11(const InitArg& arg, res::ASResource* resource, f32 value) override;
     void m12(const InitArg& arg, res::ASResource* resource, f32 value) override;
     void m13(const InitArg& arg, res::ASResource* resource, f32 value) override;

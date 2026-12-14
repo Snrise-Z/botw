@@ -8,12 +8,16 @@
 namespace ksys::phys {
 
 class HavokAI;
+class NavMeshBody;
+class NavMeshBodyObstacleGenerator;
+class NavMeshCharacter;
 class NavMeshQueryRequest;
 
-/// Pool of nav-mesh query requests that are pending processing by the Havok AI system.
+/// Pool of Havok AI work items that are pending processing by the nav-mesh system thread.
 ///
-/// Requests are handed over through several lock-free queues, each protected by a critical
-/// section. The pool owns the heap that query request objects are allocated from.
+/// Items are handed over through several lock-free queues; the queues that have to be scanned
+/// as a whole are additionally protected by a critical section. The pool owns the heap that the
+/// queued objects are allocated from.
 class NavMeshQueryRequestPool {
 public:
     NavMeshQueryRequestPool(HavokAI* havokAI, sead::Heap* heap);
@@ -26,19 +30,19 @@ public:
     sead::Heap* getHeap() const { return mHeap; }
 
 private:
-    HavokAI* mHavokAI;                               // 0x000
-    sead::CriticalSection mCS1;                      // 0x008
-    sead::CriticalSection mCS2;                      // 0x048
-    sead::CriticalSection mCS3;                      // 0x088
-    sead::CriticalSection mCS4;                      // 0x0c8
-    util::LockFreeQueue<NavMeshQueryRequest> _108;   // 0x108
-    util::LockFreeQueue<NavMeshQueryRequest> _120;   // 0x120
-    util::LockFreeQueue<NavMeshQueryRequest> _138;   // 0x138
-    util::LockFreeQueue<NavMeshQueryRequest> _150;   // 0x150
-    util::LockFreeQueue<NavMeshQueryRequest> _168;   // 0x168
-    util::LockFreeQueue<NavMeshQueryRequest> _180;   // 0x180
-    NavMeshQueryRequest* mCurrentRequest = nullptr;  // 0x198
-    sead::ExpHeap* mHeap;                            // 0x1a0
+    HavokAI* mHavokAI;                                              // 0x000
+    sead::CriticalSection mCharactersCS;                            // 0x008
+    sead::CriticalSection mCharacterRegistrationsCS;                // 0x048
+    sead::CriticalSection mBodiesCS;                                // 0x088
+    sead::CriticalSection mGeneratorsCS;                            // 0x0c8
+    util::LockFreeQueue<NavMeshCharacter> mCharacters;              // 0x108
+    util::LockFreeQueue<NavMeshCharacter> mCharacterTransforms;     // 0x120
+    util::LockFreeQueue<NavMeshCharacter> mCharacterRegistrations;  // 0x138
+    util::LockFreeQueue<NavMeshBody> mBodies;                       // 0x150
+    util::LockFreeQueue<NavMeshBodyObstacleGenerator> mGenerators;  // 0x168
+    util::LockFreeQueue<NavMeshQueryRequest> mQueryRequests;        // 0x180
+    NavMeshQueryRequest* mCurrentRequest = nullptr;                 // 0x198
+    sead::ExpHeap* mHeap;                                           // 0x1a0
 };
 
 KSYS_CHECK_SIZE_NX150(NavMeshQueryRequestPool, 0x1a8);

@@ -8,6 +8,8 @@
 #include <utility/aglParameterIO.h>
 #include <utility/aglParameterObj.h>
 
+#include "KingSystem/Utils/Types.h"
+
 namespace ksys::phys {
 
 class RagdollConfig : public agl::utl::IParameterIO, public sead::hostio::Node {
@@ -29,8 +31,11 @@ public:
             agl::utl::Parameter<bool> mDivideFlag;
             agl::utl::Parameter<float> mImpulseRate;
             agl::utl::Parameter<float> mDivideRate;
+            // Always initialised to true by the constructor. No decompiled caller reads it, so its
+            // purpose could not be recovered.
             bool _100 = true;
         };
+        KSYS_CHECK_SIZE_NX150(ReceiveObj, 0x108);
 
         class ImpulseObj : public agl::utl::ParameterObj {
         public:
@@ -49,8 +54,11 @@ public:
             agl::utl::Parameter<sead::Vector3f> mAttackVector;
             agl::utl::Parameter<sead::Vector3f> mAttackPoint;
             agl::utl::Parameter<float> mImpulsePower;
+            // Always initialised to false by the constructor. No decompiled caller reads it, so its
+            // purpose could not be recovered.
             bool _130 = false;
         };
+        KSYS_CHECK_SIZE_NX150(ImpulseObj, 0x138);
 
         PartImpulseInfo();
 
@@ -66,6 +74,7 @@ public:
         agl::utl::Parameter<bool> mIsUseReceiveImpulse;
         agl::utl::Parameter<bool> mIsUseFixedImpulse;
     };
+    KSYS_CHECK_SIZE_NX150(PartImpulseInfo, 0x9f0);
 
     class ImpactImpulseInfo : public agl::utl::ParameterList, public sead::hostio::Node {
     public:
@@ -81,6 +90,7 @@ public:
         agl::utl::IParameterObj mObj;
         sead::SafeArray<agl::utl::Parameter<bool>, NumParts> mUseFlags;
     };
+    KSYS_CHECK_SIZE_NX150(ImpactImpulseInfo, 0x1eb0);
 
     RagdollConfig();
     ~RagdollConfig() override;
@@ -106,5 +116,6 @@ private:
     agl::utl::Parameter<float> mBlastOffAttackRateLarge;
     agl::utl::Parameter<float> mSpecialAttackRate;
 };
+KSYS_CHECK_SIZE_NX150(RagdollConfig, 0x4028);
 
 }  // namespace ksys::phys
