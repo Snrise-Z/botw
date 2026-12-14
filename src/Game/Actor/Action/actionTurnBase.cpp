@@ -4,8 +4,6 @@ namespace uking::action {
 
 TurnBase::TurnBase(const InitArg& arg) : ActionEx(arg) {}
 
-TurnBase::~TurnBase() = default;
-
 void TurnBase::enter_(ksys::act::ai::InlineParamPack* params) {
     ActionEx::enter_(params);
 }

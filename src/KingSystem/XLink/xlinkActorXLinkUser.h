@@ -29,7 +29,7 @@ public:
     char* getActionName(s32 action_slot_idx, s32 action_idx) const override;
     void captureScreen(const char* name) override;
     f32 getSortKey(const sead::Vector3f& pos) const override;
-    sead::Matrix34f* getAutoInputMtxSource() const override;
+    sead::Matrix34f getAutoInputMtxSource() const override;
 
 private:
     /* 0x08 */ ActorEffects* mEffects;

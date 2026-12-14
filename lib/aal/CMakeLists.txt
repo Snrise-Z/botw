@@ -125,6 +125,7 @@ add_library(aal OBJECT
   src/aal/FixedNamedObj.cpp
   src/aal/FxBase.cpp
   src/aal/Group.cpp
+  src/aal/GroupDucker.cpp
   src/aal/RequestSoundLimiter.cpp
   src/aal/RollOffCurveXmlReader.cpp
   src/aal/RollOffCurveXmlWriter.cpp
