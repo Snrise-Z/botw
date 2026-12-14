@@ -28,15 +28,15 @@ public:
     /// Marks that a streaming read from @p handle has finished.
     void EndRead(void* handle);
 
-    u8 _08;                   // 0x08
-    bool mEnabled;            // 0x09
-    u8 _0a[2];                // 0x0a
-    s32 mInstanceNum;         // 0x0c
-    s32 mStreamSoundCount;    // 0x10
-    s32 mTrackNum;            // 0x14
-    s32 mStreamTrackCount;    // 0x18
-    s32 mChannelNum;          // 0x1c
-    s32 mStreamChannelCount;  // 0x20
+    bool mIsPlayReportEnabled;  // 0x08 (set from PlayReportMgr::isEnabled())
+    bool mEnabled;              // 0x09
+    u8 _0a[2];                  // 0x0a
+    s32 mInstanceNum;           // 0x0c
+    s32 mStreamSoundCount;      // 0x10
+    s32 mTrackNum;              // 0x14
+    s32 mStreamTrackCount;      // 0x18
+    s32 mChannelNum;            // 0x1c
+    s32 mStreamChannelCount;    // 0x20
 
 private:
     /// The state of a single streaming sound that is being tracked.
@@ -67,8 +67,8 @@ private:
     sead::ObjList<Track>* mTrackList;  // 0x28
     ReadEntry mReadEntries[32];        // 0x30
     sead::Atomic<s32> mReadCount;      // 0x230
-    u32 _234;                          // 0x234
-    u32 _238;                          // 0x238
+    u32 mReadCountPeak;                // 0x234
+    u32 mReadCountTotal;               // 0x238
 };
 KSYS_CHECK_SIZE_NX150(StreamingViewer, 0x240);
 

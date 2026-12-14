@@ -10,9 +10,9 @@
 namespace aal {
 
 StreamingViewer::StreamingViewer()
-    : _08(0), mEnabled(false), mInstanceNum(0), mStreamSoundCount(0), mTrackNum(0),
-      mStreamTrackCount(0), mChannelNum(0), mStreamChannelCount(0), mTrackList(nullptr),
-      mReadCount(0), _234(0), _238(0) {}
+    : mIsPlayReportEnabled(false), mEnabled(false), mInstanceNum(0), mStreamSoundCount(0),
+      mTrackNum(0), mStreamTrackCount(0), mChannelNum(0), mStreamChannelCount(0),
+      mTrackList(nullptr), mReadCount(0), mReadCountPeak(0), mReadCountTotal(0) {}
 
 StreamingViewer::~StreamingViewer() {}
 
@@ -43,7 +43,7 @@ void StreamingViewer::initialize(sead::Heap* heap) {
 // NON_MATCHING: register allocation and instruction scheduling only; the emitted function has the
 // same size as the original.
 void StreamingViewer::calc() {
-    if (!_08 && !mEnabled)
+    if (!mIsPlayReportEnabled && !mEnabled)
         return;
 
     if (ATKAccessor::getSoundArchivePlayer() == nullptr)
