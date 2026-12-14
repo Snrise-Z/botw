@@ -1,5 +1,10 @@
 #include "Game/Actor/Action/actionDgnObj_DLC_CogWheel_Reject.h"
 
+#include <math/seadVector.h>
+
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+
 namespace uking::action {
 
 DgnObj_DLC_CogWheel_Reject::DgnObj_DLC_CogWheel_Reject(const InitArg& arg)
@@ -12,7 +17,15 @@ bool DgnObj_DLC_CogWheel_Reject::init_(sead::Heap* heap) {
 }
 
 void DgnObj_DLC_CogWheel_Reject::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    if (auto* actor = getActor()) {
+        if (auto* body = actor->getMainBody()) {
+            body->changeMotionType(ksys::phys::MotionType::Keyframed);
+            body->setAngularVelocity(sead::Vector3f::zero);
+            body->setLinearVelocity(sead::Vector3f::zero);
+        }
+    }
+
+    playAS("Neutral", false, 0, 0, -1.0f);
 }
 
 void DgnObj_DLC_CogWheel_Reject::leave_() {
