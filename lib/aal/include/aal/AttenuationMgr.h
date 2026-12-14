@@ -46,7 +46,8 @@ public:
     AttenuationDirectivityListReflexer* mDirectivityListReflexer;  // 0x68
     sead::OffsetList<AttenuationCulling> mCullingList;             // 0x70
     AttenuationCullingListReflexer* mCullingListReflexer;          // 0x88
-    u8 _90[0xf0];                                                  // 0x90
+    /* 0x90 */ Attenuator* mDefaultAttenuator;
+    /* 0x98 */ u8 _98[0xe8];
 };
 KSYS_CHECK_SIZE_NX150(AttenuationMgr, 0x180);
 

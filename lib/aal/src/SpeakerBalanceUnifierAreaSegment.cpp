@@ -7,20 +7,20 @@
 namespace aal {
 
 SpeakerBalanceUnifierAreaSegment::SpeakerBalanceUnifierAreaSegment()
-    : mPosition(sead::Vector3f::zero), mSquaredDistance(FLT_MAX), mSquaredDistance2(FLT_MAX),
-      mIsNear(false) {}
+    : mPosition(sead::Vector3f::zero), mSquaredDistance(FLT_MAX),
+      mSquaredHorizontalDistance(FLT_MAX), mSet(false) {}
 
 void SpeakerBalanceUnifierAreaSegment::reset() {
     mPosition = sead::Vector3f::zero;
     mSquaredDistance = FLT_MAX;
-    mSquaredDistance2 = FLT_MAX;
-    mIsNear = false;
+    mSquaredHorizontalDistance = FLT_MAX;
+    mSet = false;
 }
 
 bool SpeakerBalanceUnifierAreaSegment::setSquaredDistanceIfNear(f32 squaredDistance) {
     if (mSquaredDistance > squaredDistance) {
         mSquaredDistance = squaredDistance;
-        mIsNear = true;
+        mSet = true;
         return true;
     }
 

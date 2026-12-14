@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <nn/atk/BiquadFilterCallback.h>
+#include <nn/audio.h>
 
 namespace nn {
 namespace atk {
@@ -35,9 +36,19 @@ public:
     /// Sample rate (in Hz) the audio renderer is currently configured for.
     s32 getSampleRate() const { return mSampleRate; }
 
+    /// Whether the audio renderer has been set up.
+    bool isInitialized() const { return mInitialized; }
+
+    /// Configuration of the audio renderer owned by this manager.
+    nn::audio::AudioRendererConfig& getAudioRendererConfig() { return mAudioRendererConfig; }
+
 private:
-    u8 _00[0x648];    // 0x00
-    s32 mSampleRate;  // 0x648
+    bool mInitialized = false;  // 0x00
+    u8 _01[0x17];               // 0x01
+
+    nn::audio::AudioRendererConfig mAudioRendererConfig;  // 0x18
+    u8 _70[0x5d8];                                        // 0x70
+    s32 mSampleRate;                                      // 0x648
 };
 
 }  // namespace driver

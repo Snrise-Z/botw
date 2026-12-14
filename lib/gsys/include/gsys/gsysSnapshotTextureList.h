@@ -10,6 +10,7 @@ namespace gsys {
 class SnapshotTextureList : public sead::ListImpl {
 public:
     using sead::ListImpl::erase;
+    using sead::ListImpl::pushBack;
 };
 
 }  // namespace gsys

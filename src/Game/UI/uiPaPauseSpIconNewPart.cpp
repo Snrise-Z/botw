@@ -89,7 +89,7 @@ void PaPauseSpIconNewPart::stepGaugeLevelAnim(bool param) {
 }
 
 void PaPauseSpIconNewPart::clearBonusAndClose() {
-    onSetupLayout2(true);
+    requestClose(true);
     mBonusId = -1;
     mGaugeLevel = 0;
 }

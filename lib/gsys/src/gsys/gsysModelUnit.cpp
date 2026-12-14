@@ -7,13 +7,19 @@
 #include <new>
 #include <prim/seadSafeString.h>
 
+#include "KingSystem/Graphics/aglViewFrustumCulling.h"
 #include "gsys/gsysMemBuffer.h"
 #include "gsys/gsysModelMgr.h"
+#include "gsys/gsysModelQueueResult.h"
 #include "gsys/gsysModelRenderUnit.h"
 #include "gsys/gsysModelRenderUnitSortNode.h"
+#include "gsys/gsysModelScene.h"
+#include "gsys/gsysModelSceneGI.h"
+#include "gsys/gsysModelSceneShadow.h"
 #include "gsys/gsysModelUnitDrawArray.h"
 #include "gsys/gsysModelViewData.h"
 #include "gsys/gsysModelViewInfo.h"
+#include "gsys/gsysModelViewLodData.h"
 
 namespace gsys {
 
@@ -288,14 +294,14 @@ void ModelUnit::setLodParameter(float lod0, float lod1, int view_index) {
 
     if (view_index == -1) {
         for (int i = 0; i < getViewNum(); ++i) {
-            mViewData[i].mLodScale = scale;
-            mViewData[i].mLodDistance0 = lod0;
-            mViewData[i].mLodDistance1 = lod1;
+            mViewData[i].mLod.mLodScale = scale;
+            mViewData[i].mLod.mLodDistance0 = lod0;
+            mViewData[i].mLod.mLodDistance1 = lod1;
         }
     } else {
-        mViewData[view_index].mLodScale = scale;
-        mViewData[view_index].mLodDistance0 = lod0;
-        mViewData[view_index].mLodDistance1 = lod1;
+        mViewData[view_index].mLod.mLodScale = scale;
+        mViewData[view_index].mLod.mLodDistance0 = lod0;
+        mViewData[view_index].mLod.mLodDistance1 = lod1;
     }
 }
 
@@ -435,7 +441,7 @@ bool ModelUnit::setUpModelUnit(sead::Heap* heap) {
     size_t size = sead::MathSizeT::roundUp(material_num * sizeof(MaterialInfo), 8);
     size += view_num * material_num * sizeof(ViewMaterialInfo);
     size = sead::MathSizeT::roundUp(size, 8);
-    size += view_num * (shape_num * 3 * sizeof(ModelRenderUnitSortNode) + sizeof(ModelViewData));
+    size += view_num * (shape_num * 3 * sizeof(ModelRenderUnitSortNode) + sizeof(ModelViewLodData));
     size = sead::MathSizeT::roundUp(size, 8);
     size += shape_num * sizeof(ModelRenderUnit*);
     size = sead::MathSizeT::roundUp(size, 8);
@@ -453,7 +459,8 @@ bool ModelUnit::setUpModelUnit(sead::Heap* heap) {
 bool ModelUnit::setUpModelUnit(MemBuffer* buffer, sead::Heap* heap) {
     const int view_num = getViewNum();
     if (view_num >= 1) {
-        mViewData = static_cast<ModelViewData*>(buffer->alloc(view_num * sizeof(ModelViewData), 8));
+        mViewData =
+            static_cast<ModelViewLodData*>(buffer->alloc(view_num * sizeof(ModelViewLodData), 8));
         for (int v = 0; v < view_num; ++v)
             new (&mViewData[v].mViewInfo) ModelViewInfo();
     } else {
@@ -461,10 +468,10 @@ bool ModelUnit::setUpModelUnit(MemBuffer* buffer, sead::Heap* heap) {
     }
 
     for (int v = 0; v < getViewNum(); ++v) {
-        ModelViewData& data = mViewData[v];
-        data.mLodThresholds[0] = 0.25f;
-        data.mLodThresholds[1] = 0.125f;
-        data.mLodThresholds[2] = 0.0625f;
+        ModelViewLodData& data = mViewData[v];
+        data.mLod.mLodThresholds[0] = 0.25f;
+        data.mLod.mLodThresholds[1] = 0.125f;
+        data.mLod.mLodThresholds[2] = 0.0625f;
         data.mWorkData0 = nullptr;
         data.mWorkData1 = nullptr;
         data.mWorkFlags = 0;
@@ -775,9 +782,9 @@ void ModelUnit::updateQueueInfo_() {
 void ModelUnit::setLodThreshold(float threshold, int view_index, int lod_index) {
     if (view_index == -1) {
         for (int v = 0; v < getViewNum(); ++v)
-            mViewData[v].mLodThresholds[lod_index] = threshold;
+            mViewData[v].mLod.mLodThresholds[lod_index] = threshold;
     } else {
-        mViewData[view_index].mLodThresholds[lod_index] = threshold;
+        mViewData[view_index].mLod.mLodThresholds[lod_index] = threshold;
     }
 }
 
@@ -791,5 +798,170 @@ void ModelUnit::setReferenceLod(const ModelUnit& ref) {
 int ModelUnit::getShapeSubMeshNum(int shape_idx) const {
     return getModelRenderUnit(shape_idx)->getSubMeshNum(0);
 }
+
+// NON_MATCHING: the queue index, the per-iteration loop bookkeeping and the flag registers are
+// allocated differently in every instantiation, and a few address computations are scheduled
+// differently.
+template <bool B0, bool B1, bool B2, bool B3>
+u32 ModelUnit::calcCulling_(ModelViewData* view_data, int num, ModelQueueResult* result,
+                            ModelScene* scene, u32 visibility_mask, u32 opt, int lod,
+                            const BranchArg& arg) {
+    sead::Vector4f* bound = mUnitBoundPtr;
+
+    u32 planar = 0;
+    if (mQueueFlags & 1) {
+        if (scene->getGI().isPlanarReflectionEnabled())
+            planar = 2;
+    }
+
+    const int lod_num = (opt & 4) ? mNumLods : 1;
+
+    int queue_index = 0;
+    if (num >= 1) {
+        bool first = true;
+        for (int i = 0; i < num; ++i) {
+            ModelViewData& data = view_data[i];
+            if ((data.mVisibilityMask & visibility_mask) == 0)
+                continue;
+
+            ModelQueueResult* entry = &result[queue_index];
+            const u32 render_flags = mRenderOptionFlags & data.mRenderOptionMask;
+            agl::cull::ViewFrustumCulling* culling = data.mFrustumCulling[mUnkIndex];
+            entry->mUnit = &data;
+            entry->mRenderFlags = render_flags;
+            entry->mMinDepth = -culling->mNearDistance;
+            entry->mMaxDepth = 0.0f;
+            entry->mOcclusionFlags = 0;
+            entry->mLodLevel = 0;
+            entry->mSortFlags = 0xffffffff;
+            entry->mHasDrawObj = 0;
+            entry->mCullingFlags = (1 << mUnkIndex) | planar | ((render_flags << 3) & 0x80) |
+                                   ((render_flags & 0x20) ? 0x78 : 0);
+
+            ModelViewLodData& lod_data = mViewData[data.mShapeIndex];
+            ModelViewInfo* view_info = &lod_data.mViewInfo;
+            bool culled = false;
+
+            if (mDrawArray) {
+                bool ok;
+                if (first)
+                    ok = calcDrawArray_<true, B1, B2, B3>(entry, scene, opt, lod);
+                else
+                    ok = calcDrawArray_<false, B1, B2, B3>(entry, scene, opt, lod);
+                first = false;
+                if (!ok)
+                    culled = true;
+            } else {
+                f32 lod_distance = sead::Mathf::maxNumber();
+                f32 z = culling->mViewMatrix.m[2][0] * bound->x +
+                        culling->mViewMatrix.m[2][1] * bound->y +
+                        culling->mViewMatrix.m[2][2] * bound->z + culling->mViewMatrix.m[2][3];
+                view_info->mValue2 = z;
+                if (z < 0.0f)
+                    lod_distance = -(bound->w * culling->mLodDistanceScale) / z;
+                view_info->mValue = lod_distance;
+
+                if (B1) {
+                    if (!culling->isInsideExceptFar(reinterpret_cast<const sead::Vector3f&>(*bound),
+                                                    bound->w, z)) {
+                        entry->mCullingFlags &= ~(1u << mUnkIndex);
+                    }
+                    if (planar) {
+                        agl::cull::ViewFrustumCulling* extra = data.mFrustumCulling[1];
+                        f32 extra_z = extra->mViewMatrix.m[2][0] * bound->x +
+                                      extra->mViewMatrix.m[2][1] * bound->y +
+                                      extra->mViewMatrix.m[2][2] * bound->z +
+                                      extra->mViewMatrix.m[2][3];
+                        if (!extra->isInsideExceptFar(
+                                reinterpret_cast<const sead::Vector3f&>(*bound), bound->w,
+                                extra_z)) {
+                            entry->mCullingFlags &= ~2u;
+                        }
+                    }
+                }
+
+                if (entry->mRenderFlags & 0x20) {
+                    if (B2 && !B0) {
+                        const int cascade = scene->getShadow().checkInsideAndUpdateBounding(
+                            data.mShapeIndex,
+                            reinterpret_cast<const sead::Sphere<sead::Vector3f>&>(*bound), lod,
+                            view_info->mValue, mDepthShadowCascade);
+                        entry->mCullingFlags =
+                            (entry->mCullingFlags & ~0x78u) | (static_cast<u32>(cascade) << 3);
+                        entry->mRenderFlags |= static_cast<u32>(cascade) & 0xf;
+                    } else {
+                        entry->mRenderFlags |= (entry->mCullingFlags >> 3) & 0xf;
+                    }
+                }
+
+                if (entry->mCullingFlags == 0 && !(mQueueFlags & 2)) {
+                    entry->mCullingFlags = 0;
+                    culled = true;
+                } else {
+                    view_info->calcLodLevel(
+                        lod_num, lod_data.mLod, *culling,
+                        reinterpret_cast<const sead::Sphere<sead::Vector3f>&>(*bound),
+                        data.mDistance);
+                    entry->mMinDepth = view_info->mValue2 + bound->w;
+                    entry->mMaxDepth = view_info->mValue;
+                    if (B3 && entry->mMinDepth < data.mDepthThreshold)
+                        entry->mOcclusionFlags = 0x80000000;
+
+                    if (B1) {
+                        if (B3 && mQueueData != nullptr && entry->mOcclusionFlags == 0x80000000) {
+                            mQueueData->mOcclusionViewMask |= data.mVisibilityMask;
+                        }
+                        if (entry->mMinDepth < data.mMinDepth ||
+                            entry->mMaxDepth < data.mMaxDepth) {
+                            entry->mSortFlags &= ~0x400000u;
+                        }
+                    }
+                }
+            }
+
+            if (culled) {
+                visibility_mask &= ~data.mVisibilityMask;
+            } else {
+                entry->mLodLevel = lod_data.mViewInfo.mFlag0;
+                entry->mSortFlags = ((entry->mCullingFlags << 26) | 0xf7ffffff) &
+                                    entry->mSortFlags &
+                                    (((1u << mUnkIndex) & entry->mCullingFlags) ? ~0u : 0x8000000u);
+                ++queue_index;
+            }
+            view_info->mLevel = entry->mCullingFlags;
+        }
+    }
+
+    result[queue_index].mUnit = nullptr;
+    return visibility_mask;
+}
+
+template u32 ModelUnit::calcCulling_<false, false, false, false>(ModelViewData*, int,
+                                                                 ModelQueueResult*, ModelScene*,
+                                                                 u32, u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<false, false, false, true>(ModelViewData*, int,
+                                                                ModelQueueResult*, ModelScene*, u32,
+                                                                u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<false, false, true, false>(ModelViewData*, int,
+                                                                ModelQueueResult*, ModelScene*, u32,
+                                                                u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<false, false, true, true>(ModelViewData*, int,
+                                                               ModelQueueResult*, ModelScene*, u32,
+                                                               u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<false, true, false, false>(ModelViewData*, int,
+                                                                ModelQueueResult*, ModelScene*, u32,
+                                                                u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<false, true, false, true>(ModelViewData*, int,
+                                                               ModelQueueResult*, ModelScene*, u32,
+                                                               u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<false, true, true, false>(ModelViewData*, int,
+                                                               ModelQueueResult*, ModelScene*, u32,
+                                                               u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<false, true, true, true>(ModelViewData*, int,
+                                                              ModelQueueResult*, ModelScene*, u32,
+                                                              u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<true, false, false, false>(ModelViewData*, int,
+                                                                ModelQueueResult*, ModelScene*, u32,
+                                                                u32, int, const BranchArg&);
 
 }  // namespace gsys

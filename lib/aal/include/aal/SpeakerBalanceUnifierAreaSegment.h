@@ -7,20 +7,22 @@
 
 namespace aal {
 
-/// One cell of a speaker balance unifier area. Tracks the position registered nearest to the
-/// listener so that the area can derive the speaker balance from it.
+/// One angular sector of a speaker balance unifier area. Each sector keeps the registered
+/// position with the smallest distance so that the balance can be derived from it.
 class SpeakerBalanceUnifierAreaSegment {
 public:
     SpeakerBalanceUnifierAreaSegment();
 
     void reset();
+
+    /// Records @p squaredDistance if it is smaller than the previously recorded one. Returns
+    /// whether the distance was recorded.
     bool setSquaredDistanceIfNear(f32 squaredDistance);
 
-private:
     /* 0x00 */ sead::Vector3f mPosition;
     /* 0x0c */ f32 mSquaredDistance;
-    /* 0x10 */ f32 mSquaredDistance2;  // only reset by the code decompiled so far
-    /* 0x14 */ bool mIsNear;
+    /* 0x10 */ f32 mSquaredHorizontalDistance;
+    /* 0x14 */ bool mSet;
 };
 KSYS_CHECK_SIZE_NX150(SpeakerBalanceUnifierAreaSegment, 0x18);
 

@@ -47,7 +47,7 @@ int IsNeedEquipWeapon::doQuery() {
     sead::SafeString timeline;
     if (auto* schedule = mActor->getSchedule()) {
         bool is_rain_shelter = false;
-        if (*npc->mKeepScheduleNodeFlag != 0) {
+        if (!npc->mField_1028.isEmpty()) {
             timeline = schedule->mNodeTimelineName;
         } else if (act::actionPathHasTimelineNode(action_path, schedule->mTimelineName,
                                                   &is_rain_shelter)) {
