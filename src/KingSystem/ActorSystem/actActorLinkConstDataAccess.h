@@ -191,6 +191,15 @@ void findLinkedActor(BaseProcAccessor* accessor, Actor* actor, const sead::SafeS
 ksys::map::Object* findLinkReferenceObj(BaseProc* proc, const sead::SafeString& name,
                                         const sead::SafeString& unique_name, s32* out_index);
 
+/// Finds the map object referenced by an actor's link data, matching @a name and
+/// @a unique_name. The actor's proc link is resolved through the event system, and the dummy
+/// proc link is used if the actor is not part of an event.
+ksys::map::Object* findLinkReferenceObj(Actor* actor, const sead::SafeString& name,
+                                        const sead::SafeString& unique_name);
+
+/// Returns @a actor's proc link in the active event, or the dummy proc link if there is none.
+BaseProcLink* getBaseProcLinkForActorOrDummy(Actor* actor);
+
 /// Acquires the actor that `actor` is linked to through the placement link with the given
 /// `name`. If no such actor exists, `accessor` is reset.
 bool findLinkedActor(ActorLinkConstDataAccess* accessor, Actor* actor,
