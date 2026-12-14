@@ -176,7 +176,7 @@ bool WolfLinkMgr::saveAndUnregisterWolfLink(uking::act::Enemy* actor, bool flag)
 }
 
 void WolfLinkMgr::storeWolfLink() {
-    if (mState != State::_5 && mState != State::Active)
+    if (mState != State::EventBlocked && mState != State::Active)
         return;
 
     if (mProc) {
@@ -290,7 +290,7 @@ void WolfLinkMgr::postCalc() {
     case State::Active:
         saveWolfLinkStateToGameData();
         break;
-    case State::_5:
+    case State::EventBlocked:
         if (mProc) {
             if (isEventBlockingWolfLink())
                 return;
@@ -351,7 +351,7 @@ void WolfLinkMgr::saveWolfLinkStateToGameData() {
     }
 
     if (isEventBlockingWolfLink()) {
-        mState = State::_5;
+        mState = State::EventBlocked;
         mProc->getEventBlocked().store(true);
     }
 }
