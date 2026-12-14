@@ -13,6 +13,7 @@ target_sources(uking PRIVATE
     actAttentionBinder.h
     actBodyHit.h
     actHitInfoBaseMaybe.h
+    actHitInfoBaseMaybe.cpp
     actLockedProcLink.h
     actMessageReceiverAttackGuarded.cpp
     actMessageReceiverAttackGuarded.h
