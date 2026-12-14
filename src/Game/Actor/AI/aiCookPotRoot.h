@@ -23,7 +23,7 @@ protected:
     const bool* mInitBurnState_m{};
     // aitree_variable at offset 0x40
     void* mCurrentCookResultHolder_a{};
-    bool _48;
+    bool mIsCooking;  // 0x48
     bool mHasFinishedCookItem;
     u8 _4A[6];
     CookArg mCookArg;
