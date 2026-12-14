@@ -1,8 +1,7 @@
 #pragma once
 
-#include "Game/Actor/System/actSpinLock.h"
+#include "Game/Actor/System/actLockedProcLink.h"
 #include "Game/Actor/actMessageSender.h"
-#include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -20,13 +19,8 @@ public:
 
     void* getUserData() override { return &mPayload; }
 
-    /// The actor reference and the lock that protects it, sent along with the message.
-    struct Payload {
-        /* 0x00 */ ksys::act::BaseProcLink link;
-        /* 0x10 */ act::SpinLock lock;
-    };
-
-    /* 0x18 */ Payload mPayload;
+    // 0x18
+    act::LockedProcLink mPayload;
 
 private:
     static constexpr u32 cMessageType = 0x08000044;

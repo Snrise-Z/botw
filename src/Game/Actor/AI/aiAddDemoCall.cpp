@@ -18,36 +18,44 @@ bool AddDemoCall::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
 
-// NON_MATCHING: the compiler schedules the actor reload and the boolean conversion of the event
-// result slightly differently; the calls and the control flow are identical.
+// NON_MATCHING: the compiler converts the event result to a boolean at a different point
+// relative to the metadata destructor; the calls and the control flow are identical.
 void AddDemoCall::enter_(ksys::act::ai::InlineParamPack* params) {
     if (!*mOnlyOne_s) {
-        ksys::evt::Metadata metadata(mDemoName_s.cstr(), mEntryPoint_s.cstr());
-        ksys::evt::CallArg arg;
-        arg.mUserData = nullptr;
-        arg.mActor = getActor();
-        arg.mMetadata = &metadata;
-        mIsEventCalled = ksys::evt::Manager::instance()->callEvent(&arg);
+        bool called;
+        {
+            ksys::evt::Metadata metadata(mDemoName_s.cstr(), mEntryPoint_s.cstr());
+            ksys::evt::CallArg arg;
+            arg.mUserData = nullptr;
+            arg.mActor = getActor();
+            arg.mMetadata = &metadata;
+            called = ksys::evt::Manager::instance()->callEvent(&arg);
+        }
+        mIsEventCalled = called;
     } else {
         ksys::act::Actor* actor = getActor();
-        if (!actor || !sead::IsDerivedFrom<uking::act::Enemy>(actor)) {
+        if (!sead::IsDerivedFrom<uking::act::Enemy>(actor)) {
             mIsEventCalled = true;
         } else {
             auto* enemy = static_cast<uking::act::Enemy*>(actor);
             if (!enemy->mInterestTargetFlags.isOnBit(9)) {
                 enemy->mInterestTargetFlags.setBit(9);
 
-                ksys::evt::Metadata metadata(mDemoName_s.cstr(), mEntryPoint_s.cstr());
-                ksys::evt::CallArg arg;
-                arg.mUserData = nullptr;
-                arg.mActor = getActor();
-                arg.mMetadata = &metadata;
-                mIsEventCalled = ksys::evt::Manager::instance()->callEvent(&arg);
+                bool called;
+                {
+                    ksys::evt::Metadata metadata(mDemoName_s.cstr(), mEntryPoint_s.cstr());
+                    ksys::evt::CallArg arg;
+                    arg.mUserData = nullptr;
+                    arg.mActor = getActor();
+                    arg.mMetadata = &metadata;
+                    called = ksys::evt::Manager::instance()->callEvent(&arg);
+                }
+                mIsEventCalled = called;
 
                 if (*mIsBroadCastOnlyOne_s) {
-                    mSender.mPayload.lock.lock();
-                    mSender.mPayload.link.acquire(getActor(), false);
-                    mSender.mPayload.lock.unlock();
+                    mSender.mPayload.mLock.lock();
+                    mSender.mPayload.mLink.acquire(getActor(), false);
+                    mSender.mPayload.mLock.unlock();
                     sendMessageToRegistedBroadCastTag(getActor(), &mSender, nullptr);
                 }
 
