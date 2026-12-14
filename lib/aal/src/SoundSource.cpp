@@ -876,17 +876,22 @@ bool SoundSource::setReleaseCurveType(FadeCurveType curve_type) {
     return false;
 }
 
-// NON_MATCHING: the mode argument is kept in a register instead of being spilled to the stack,
-// which also shifts the branch layout; only register allocation differs.
+// NON_MATCHING: the result is kept in a callee-saved register and the Enable/Disable checks are
+// emitted in the opposite order; only register allocation and instruction scheduling differ.
 bool SoundSource::setVirtualizeMode(VirtualizeMode mode) {
     if (mState > State::Playing)
         return false;
 
     if ((mFlags & 1) == 0) {
-        if (mode != VirtualizeMode::Enable) {
-            if (mode != VirtualizeMode::Disable)
-                return false;
+        if (mode == VirtualizeMode::Enable) {
+            mPlayingStateController->setVirtualizeMode(VirtualizeMode::Enable);
+            return true;
         }
+        if (mode == VirtualizeMode::Disable) {
+            mPlayingStateController->setVirtualizeMode(VirtualizeMode::Disable);
+            return true;
+        }
+        return false;
     }
 
     mPlayingStateController->setVirtualizeMode(mode);
@@ -906,12 +911,13 @@ bool SoundSource::setReleaseTime(f32 time) {
     return false;
 }
 
-// NON_MATCHING: the compiler omits the array-index clamps that the original emits for the
-// speaker type table; only instruction selection differs.
 void SoundSource::setChannelSpeakerType(s32 channel_index, s32 speaker_index,
                                         SpeakerChannel speaker) {
-    if (channel_index < mNumChannels && speaker_index < getChannelNum(channel_index))
-        mChannelSpeakerType[channel_index][speaker_index] = static_cast<u8>(speaker);
+    if (channel_index < mNumChannels && speaker_index < getChannelNum(channel_index)) {
+        const s32 ci = static_cast<u32>(channel_index) < 8 ? channel_index : 0;
+        const s32 si = static_cast<u32>(speaker_index) < 2 ? speaker_index : 0;
+        mChannelSpeakerType[ci][si] = static_cast<u8>(speaker);
+    }
 }
 
 // NON_MATCHING: the false-return block is laid out inline and the playing controller is reloaded
@@ -1043,9 +1049,8 @@ bool SoundSource::canVirtualize() const {
     return !mSpatialSetting.isUnified();
 }
 
-// NON_MATCHING: the two index checks are merged into a single sign test, the array-index clamps
-// are omitted and the false path is laid out inline; only instruction selection and block layout
-// differ.
+// NON_MATCHING: the two negative index checks are merged into a single sign test and the
+// false-return blocks are laid out inline; only instruction selection and block layout differ.
 s32 SoundSource::getChannelSpeakerType(s32 channel_index, s32 speaker_index) const {
     if (channel_index < 0)
         return 4;
@@ -1053,7 +1058,9 @@ s32 SoundSource::getChannelSpeakerType(s32 channel_index, s32 speaker_index) con
         return 4;
     if (speaker_index >= getChannelNum(channel_index))
         return 4;
-    return mChannelSpeakerType[channel_index][speaker_index];
+    const s32 ci = static_cast<u32>(channel_index) < 8 ? channel_index : 0;
+    const s32 si = static_cast<u32>(speaker_index) < 2 ? speaker_index : 0;
+    return mChannelSpeakerType[ci][si];
 }
 
 f32 SoundSource::getFadeInTimeIfBeforePlaying() const {
