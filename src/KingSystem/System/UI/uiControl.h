@@ -19,6 +19,11 @@ public:
     explicit Control(eui::LayoutEx* owner);
     ~Control() override = default;
 
+    /// Requests that the control be opened. @return whether the request was accepted.
+    virtual bool requestOpen(bool param);
+    /// Requests that the control be closed. @return whether the request was accepted.
+    virtual bool requestClose(bool param);
+
     /// Callbacks invoked by the control's owning screen. The base class does nothing.
     virtual void onSetupLayout(bool immediate);
     virtual void onSetupLayout2(bool immediate);

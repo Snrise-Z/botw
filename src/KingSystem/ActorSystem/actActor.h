@@ -59,6 +59,7 @@ class InstanceSet;
 class Reaction;
 class RagdollInstance;
 class RigidBody;
+class RigidBodySet;
 class CharacterController;
 class NavMeshCharacter;
 }  // namespace phys
@@ -252,9 +253,13 @@ public:
     sead::Vector3f& getScale() { return mScale; }
     const sead::BoundBox3f& getAabb() const { return mAabb; }
     phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
+    /// Returns the rigid body set with the given name, or nullptr if there is none.
+    phys::RigidBodySet* getRigidBodyByName(const char* name);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     /// Moves the actor to @a pos.
     void setPosition(const sead::Vector3f& pos);
+    /// Sets the actor's model matrix (without resetting it through the physics system).
+    void setMtx(const sead::Matrix34f& mtx);
     /// Sets the actor's velocity.
     void setVelocity(const sead::Vector3f& velocity);
     /// Resets the actor's position and rotation (either argument may be null).
@@ -292,6 +297,8 @@ public:
 
     /// Sets the amount of the actor's model effect (used by warp effects).
     void x_3(f32 value);
+    /// Sets the actor's model scale ratio (used by the Korok pot launch animation).
+    void x_9(f32 value);
     phys::InstanceSet* getPhysics() const { return mPhysics; }
 
     void clearFlag(ActorFlag flag);

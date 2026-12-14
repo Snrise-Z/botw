@@ -12,6 +12,7 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
@@ -48,6 +49,10 @@ protected:
     int* mForceSealSilentKillCount_a{};
     // aitree_variable at offset 0xe0
     bool* mIsTrgChangeUnderWaterState_a{};
+    // The remaining EnemyRoot members are not decompiled yet. This region only keeps the layout
+    // of derived classes correct.
+    /* 0xe8 */ u8 _e8[0xf0];
 };
+KSYS_CHECK_SIZE_NX150(EnemyRoot, 0x1d8);
 
 }  // namespace uking::ai

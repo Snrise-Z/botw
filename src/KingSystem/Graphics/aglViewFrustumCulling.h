@@ -22,11 +22,18 @@ public:
 
     void update(const sead::Matrix34f& view, const sead::Projection& projection);
 
+    /// True if the given sphere is inside the frustum, ignoring the far plane.
+    bool isInsideExceptFar(const sead::Vector3f& pos, float radius, float far) const;
+
     sead::Matrix34f mViewMatrix;           // 0x000
     sead::Matrix34f mInvViewMatrix;        // 0x030
     sead::Matrix44f mProjectionMatrix;     // 0x060
     sead::Matrix44f mInvProjectionMatrix;  // 0x0a0
-    u8 _e0[0x0c4];                         // 0x0e0
+    u8 _e0[0xe4 - 0xe0];                   // 0x0e0
+    f32 mNearDistance;                     // 0x0e4
+    u8 _e8[0xf8 - 0xe8];                   // 0x0e8
+    f32 mLodDistanceScale;                 // 0x0f8
+    u8 _fc[0x1a4 - 0xfc];                  // 0x0fc
     sead::Vector4f mPlanes[6];             // 0x1a4
     u8 _204[0x18];                         // 0x204
     sead::Vector3f mMin;                   // 0x21c

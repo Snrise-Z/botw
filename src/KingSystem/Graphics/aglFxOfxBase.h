@@ -1,13 +1,24 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <environment/aglEnvObj.h>
+#include <math/seadVector.h>
+#include <prim/seadSafeString.h>
+
+#include "KingSystem/Utils/Types.h"
+#include "environment/aglEnvObj.h"
+#include "utility/aglParameter.h"
 
 namespace agl {
 class DrawContext;
 }
 
+namespace sead {
+class Heap;
+}
+
 namespace agl::fx {
+
+class OccludedEffectMgr;
 
 /// Base class of the occluded effects (Ofx) managed by OccludedEffectMgr.
 ///
@@ -16,11 +27,53 @@ namespace agl::fx {
 /// listed in the same order as the original so that virtual calls land on the right slots.
 class OfxBase : public agl::env::EnvObj {
 public:
+    struct CreateArg;
+
+    /// Base class of the effect presets.
+    class PresetBase : public agl::env::EnvObj {
+    public:
+        /// The arguments used to create a preset.
+        struct CreateArg {
+            s32 mNumViews;  // 0x00
+        };
+
+        PresetBase();
+
+        SEAD_RTTI_BASE(OfxBase::PresetBase)
+
+        void initialize(s32 index, sead::Heap* heap) override;
+
+        /// Returns the EnvObj type id of the preset.
+        virtual s32 getTypeID() const = 0;
+        /// Creates the preset's elements from the given arguments.
+        virtual void initializeOfxImpl_(const CreateArg& arg, sead::Heap* heap) = 0;
+
+    protected:
+        agl::utl::Parameter<sead::Vector3f> mPosition;               // 0x110
+        agl::utl::Parameter<f32> mRadius;                            // 0x138
+        agl::utl::Parameter<f32> mCoreRadius;                        // 0x158
+        agl::utl::Parameter<f32> mVerticesBias;                      // 0x178
+        agl::utl::Parameter<f32> mDepthOffset;                       // 0x198
+        agl::utl::Parameter<sead::Vector2f> mScrEdgeSize;            // 0x1b8
+        agl::utl::Parameter<sead::Vector3f> mDirection;              // 0x1d8
+        agl::utl::Parameter<bool> mPseudoOccl;                       // 0x200
+        agl::utl::Parameter<sead::FixedSafeString<32>> mPresetName;  // 0x220
+        agl::utl::Parameter<bool> mIsFixPosX;                        // 0x270
+        agl::utl::Parameter<bool> mIsFixPosY;                        // 0x290
+        agl::utl::Parameter<bool> mIsFixPosZ;                        // 0x2b0
+        OccludedEffectMgr* mpMgr;                                    // 0x2d0
+        u8 _2d8;                                                     // 0x2d8
+        s32 _2dc;                                                    // 0x2dc
+        u8 _2e0;                                                     // 0x2e0
+        s32 _2e4;                                                    // 0x2e4
+    };
+    KSYS_CHECK_SIZE_NX150(PresetBase, 0x2e8);
+
     void setEnable(bool enable);
     void loadPresetByIndex(int index, bool force);
 
     /// Returns the EnvObj type id of the effect.
-    virtual s16 getTypeID() const = 0;
+    virtual s32 getTypeID() const = 0;
     /// Draws the debug representation of the effect, consuming mDrawFlags bit 0x80.
     virtual void drawDebugOfx(agl::DrawContext* context, s32 index) const = 0;
 

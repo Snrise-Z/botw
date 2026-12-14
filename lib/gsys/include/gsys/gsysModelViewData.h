@@ -1,27 +1,29 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <gsys/gsysModelViewInfo.h>
 #include "KingSystem/Utils/Types.h"
+
+namespace agl::cull {
+class ViewFrustumCulling;
+}
 
 namespace gsys {
 
-class ModelRenderUnitSortNode;
-
-/// Per-view data used to calculate level of detail and to sort a model unit's render units.
+/// Per-view, per-shape data used to cull a model unit's render units.
 class ModelViewData {
 public:
-    ModelRenderUnitSortNode* mSortNodes;  // 0x00
-    f32 mLodDistance0;                    // 0x08
-    f32 mLodDistance1;                    // 0x0c
-    f32 mLodScale;                        // 0x10
-    f32 mLodThresholds[3];                // 0x14
-    void* mWorkData0;                     // 0x20
-    void* mWorkData1;                     // 0x28
-    u32 mWorkFlags;                       // 0x30
-    u32 _34;                              // 0x34
-    ModelViewInfo mViewInfo;              // 0x38
+    u16 mShapeIndex;        // 0x00
+    u16 mVisibilityMask;    // 0x02
+    f32 mDepthThreshold;    // 0x04
+    f32 mDistance;          // 0x08
+    f32 mMinDepth;          // 0x0c
+    f32 mMaxDepth;          // 0x10
+    u32 mRenderOptionMask;  // 0x14
+    /// The frustum culling data of the shape for each view; indexed by the owning unit's view
+    /// index.
+    agl::cull::ViewFrustumCulling* mFrustumCulling[2];  // 0x18
+    u8 _28[0x3b8 - 0x28];                               // 0x28
 };
-KSYS_CHECK_SIZE_NX150(ModelViewData, 0x58);
+KSYS_CHECK_SIZE_NX150(ModelViewData, 0x3b8);
 
 }  // namespace gsys
