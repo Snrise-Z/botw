@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Camera/actCameraPose.h"
+#include "Game/Actor/Camera/actCameraState.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -24,9 +25,15 @@ public:
     CameraPose& getPose() { return mPose; }
     const CameraPose& getPose() const { return mPose; }
 
+    /// The camera state (position, look-at, projection) the camera is currently at.
+    CameraState& getState() { return mState; }
+    const CameraState& getState() const { return mState; }
+
 private:
     // 0x000
-    u8 _0[0x230];
+    CameraState mState;
+    // 0x038
+    u8 _38[0x1f8];
     // 0x230
     ksys::act::BaseProcLink mLinkedActorTarget;
     // 0x240
