@@ -48,16 +48,17 @@ public:
     u8 mCascadeCount = 2;                  // 0x11
     sead::TypedBitFlag<Flag, u16> mFlags;  // 0x12
 
-    // Tuning parameters for the dynamic near/far calculation. They are set per quality mode.
-    f32 mNearBias;        // 0x14
-    u8 _18[0x20 - 0x18];  // 0x18 (untouched)
-    f32 mMinNearDist;     // 0x20
-    f32 mFarBias;         // 0x24
-    u8 _28[0x30 - 0x28];  // 0x28 (untouched)
-    f32 mFarDistOffset;   // 0x30
-    f32 mFocusDistScale;  // 0x34
-    u8 _38[0x40 - 0x38];  // 0x38 (untouched)
-    f32 mFarExtendScale;  // 0x40
+    // Fixed tuning constants for the dynamic near/far calculation and cascade selection.
+    // 0x14/0x24/0x34 are bound-extent thresholds used to derive the cascade shadow mask.
+    f32 mCascadeExtentThreshold0;  // 0x14
+    u8 _18[0x20 - 0x18];           // 0x18 (untouched)
+    f32 mMinNearDist;              // 0x20
+    f32 mCascadeExtentThreshold1;  // 0x24
+    u8 _28[0x30 - 0x28];           // 0x28 (untouched)
+    f32 mFarDistOffset;            // 0x30
+    f32 mCascadeExtentThreshold2;  // 0x34
+    u8 _38[0x40 - 0x38];           // 0x38 (untouched)
+    f32 mFarExtendScale;           // 0x40
     // Shadow map resolutions indexed by the cascade count.
     u16 mShadowMapSizes[5];  // 0x44
     u16 _4e;                 // 0x4e (untouched)
@@ -67,9 +68,9 @@ public:
 
     // Shadow map resolution computed by the per-frame calculation.
     sead::Vector2i mShadowMapSize;  // 0x68
-    // Shadow map resolution used instead when the override flag is set.
-    sead::Vector2i mShadowMapSizeOverride;  // 0x70
-    f32 mFocusDist;                         // 0x78
+    // Default shadow map resolution set by the constructor.
+    sead::Vector2i mShadowMapSizeDefault;  // 0x70
+    f32 mFocusDist;                        // 0x78
     // Non-zero while the far-plane extension is growing; cleared once it has been applied.
     s32 mFarExtendRequest;  // 0x7c
     f32 mFarExtend;         // 0x80
