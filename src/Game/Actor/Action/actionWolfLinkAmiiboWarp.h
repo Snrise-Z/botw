@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/Action/actionMessageSenderWolfLinkWarp.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -17,9 +18,13 @@ public:
 
 protected:
     void calc_() override;
+    bool handleAck_(const ksys::MessageAck& ack) override;
 
     // dynamic_param at offset 0x20
     sead::Vector3f* mTargetPos_d{};
+    // 0x28: sends the warp message to the WolfLinkMgr
+    MessageSenderWolfLinkWarp mMsgSender;
 };
+KSYS_CHECK_SIZE_NX150(WolfLinkAmiiboWarp, 0x48);
 
 }  // namespace uking::action

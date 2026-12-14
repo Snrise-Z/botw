@@ -32,6 +32,11 @@ public:
     /// Returns the animal type of the horse referenced by the accessor (1 if there is no horse).
     static s32 getRiddenAnimalType(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Attaches the reins actor that belongs to this horse.
+    void attachReinsActor(ksys::act::Actor* actor);
+    /// Attaches the saddle actor that belongs to this horse.
+    void attachSaddleActor(ksys::act::Actor* actor);
+
 public:
     // 0x840: fields that have not been decompiled yet.
     u8 _840[0x2f0];
