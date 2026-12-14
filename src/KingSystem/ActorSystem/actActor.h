@@ -10,6 +10,7 @@
 #include <prim/seadTypedBitFlag.h>
 #include <thread/seadAtomic.h>
 #include <xlink2/xlink2Handle.h>
+#include "Game/Actor/actRideable.h"
 #include "KingSystem/ActorSystem/actActorEditorNode.h"
 #include "KingSystem/ActorSystem/actActorInitArg.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
@@ -61,6 +62,10 @@ class RigidBody;
 class CharacterController;
 class NavMeshCharacter;
 }  // namespace phys
+
+namespace chm {
+class Object;
+}  // namespace chm
 
 namespace res {
 class Handle;
@@ -359,6 +364,8 @@ public:
     virtual Chemical* getChemicalStuff();
     virtual ActorWeapons* getWeapons();
     Chemical* getChemical() const { return mChemical; }
+    /// Returns the chemical object with the given index, or null if there is no such object.
+    chm::Object* getChemicalObject(s32 index);
     virtual PlayerArmors* getArmors();
     virtual void m100();
     virtual void m101();
@@ -393,7 +400,7 @@ public:
     virtual uking::act::FootRotationRideInfo* getRideInfo();
     virtual uking::act::Rideable* getRideable();
     virtual void m132();
-    virtual void getMotorcyclePriorityStuffMaybe();
+    virtual uking::act::Rideable::ProcLink* getRiderLink();
     virtual uking::act::DropData* getDropData();
     virtual void m135();
     virtual LifeRecoverInfo* getLifeRecoverInfo();

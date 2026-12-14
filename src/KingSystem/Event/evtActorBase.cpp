@@ -18,7 +18,7 @@ ActorBase::ActorBase(const ActorBinding* binding, ActorManager* manager, sead::H
         for (s32 i = 0; i < binding->getActions().size(); ++i) {
             const evfl::ResAction* action = binding->getActions()[i];
             mActions.pushBack(
-                Manager::instance()->getActorFactory()->createAction(action, this, heap));
+                Manager::instance()->getActorFactory()->makeAction(action, this, heap));
         }
     }
 
@@ -26,8 +26,7 @@ ActorBase::ActorBase(const ActorBinding* binding, ActorManager* manager, sead::H
         mQueries.allocBuffer(binding->getQueries().size(), heap);
         for (s32 i = 0; i < binding->getQueries().size(); ++i) {
             const evfl::ResQuery* query = binding->getQueries()[i];
-            mQueries.pushBack(
-                Manager::instance()->getActorFactory()->createQuery(query, this, heap));
+            mQueries.pushBack(Manager::instance()->getActorFactory()->makeQuery(query, this, heap));
         }
     }
 }

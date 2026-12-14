@@ -28,7 +28,7 @@ ActorCreator::ActorCreator() {
     mActorFactory = nullptr;
     mEnableDistanceChecks = false;
     mBlockSpawns = false;
-    _5a = true;
+    mEnableActorLookupFailureLog = true;
     mForBaseProcDualHeap = nullptr;
     mPlacementMgrHeap = nullptr;
 }
@@ -172,7 +172,7 @@ BaseProc* ActorCreator::createActor_(const char* actor_class, const char* name, 
 
     BaseProcCreateRequest req;
     req.task_remove_callback = nullptr;
-    req.task_lane_id = static_cast<u32>(BaseProcCreateTask::LaneId::_1);
+    req.task_lane_id = static_cast<u32>(BaseProcCreateTask::LaneId::Lane1);
     req.task_data = &data;
     auto* actor = BaseProcMgr::instance()->createProc(req);
     if (has_debug_heap)

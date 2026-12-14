@@ -20,27 +20,27 @@ class SaveSystem {
 public:
     enum class State : u32 {
         Idle = 0,
-        _2 = 2,
-        _a = 0xa,
-        _b = 0xb,
-        _d = 0xd,
-        _e = 0xe,
-        _f = 0xf,
-        _14 = 0x14,
-        _15 = 0x15,
-        _16 = 0x16,
-        _17 = 0x17,
-        _1a = 0x1a,
-        _1b = 0x1b,
-        _1c = 0x1c,
-        _1d = 0x1d,
-        _1e = 0x1e,
-        _23 = 0x23,
-        _24 = 0x24,
-        _26 = 0x26,
-        _28 = 0x28,
-        _6 = 6,
+        WriteSaveSlot = 2,
+        LoadSaveSlotCaptions = 6,
         _7 = 7,
+        AutoSaveStart = 0xa,
+        AutoSaveWrite = 0xb,
+        AutoSaveDone = 0xd,
+        StartSave = 0xe,
+        StartSaveRetry = 0xf,
+        SavePictureBookImage = 0x14,
+        WaitForPictureBookImageSave = 0x15,
+        LoadOptionSave = 0x16,
+        WaitForOptionSaveLoad = 0x17,
+        LoadTrackBlock = 0x1a,
+        WaitForTrackBlockLoad = 0x1b,
+        SaveTrackBlock = 0x1c,
+        SaveTrackBlockNext = 0x1d,
+        GameClearSaveStart = 0x1e,
+        ResetGameData = 0x23,
+        WaitForGameDataReset = 0x24,
+        GameClearSave = 0x26,
+        WaitForTrackBlockFileLoad = 0x28,
     };
 
     SaveSystem();
@@ -153,8 +153,8 @@ private:
     u8 _1a40 = 0;                        // 0x1a40
     bool _1a41 = false;                  // 0x1a41
     u8 _1a42 = 0;                        // 0x1a42
-    bool _1a43 = false;                  // 0x1a43
-    bool _1a44 = false;                  // 0x1a44
+    bool mIsAutoSave = false;            // 0x1a43
+    bool mIsSaveDisabled = false;        // 0x1a44
     bool _1a45 = true;                   // 0x1a45
     u8 _1a46[2];                         // 0x1a46
     sead::DateTime mDateTime1a48;        // 0x1a48

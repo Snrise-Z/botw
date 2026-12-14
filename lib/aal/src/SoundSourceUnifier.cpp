@@ -186,7 +186,7 @@ SoundSourceUnifierSource* SoundSourceUnifier::allocSource(SoundSource* soundSour
     SoundSourceUnifierCondition condition;
     if (soundSource->getAssetName() != nullptr)
         condition.mName.copy(soundSource->getAssetName());
-    condition.mGroup = soundSource->getGroup();
+    condition.mSoundGroup = soundSource->mSoundGroup;
     if (soundSource->isLooped())
         condition.mArbiterFrame = 0;
     else
@@ -201,7 +201,7 @@ SoundSourceUnifierSource* SoundSourceUnifier::allocSource(SoundSource* soundSour
 
         if (candidate->mCondition.mName == condition.mName &&
             candidate->mCondition.mArbiterFrame == condition.mArbiterFrame &&
-            candidate->mCondition.mGroup == condition.mGroup) {
+            candidate->mCondition.mSoundGroup == condition.mSoundGroup) {
             if (candidate->mSourceList.size() != 0) {
                 target = candidate;
                 break;
@@ -227,9 +227,9 @@ SoundSourceUnifierSource* SoundSourceUnifier::allocSource(SoundSource* soundSour
         target->initialize(condition);
 
         SoundSource::SetupInfo setupInfo;
-        setupInfo.mGroup = soundSource->getGroup();
+        setupInfo.mSoundGroup = soundSource->mSoundGroup;
         setupInfo.mOverride = nullptr;
-        setupInfo.mFlags = soundSource->getFlags();
+        setupInfo.mFlags = soundSource->mFlags;
 
         const s32 result = target->startSound(*soundSource->getAssetInfo(), &setupInfo);
         if (result < 1) {

@@ -23,10 +23,10 @@ class ActionDoneHandler;
 namespace ksys::evt {
 
 class Actor;
-class ActorBindings;
 class ActorManager;
 class Event;
 class EventFlow;
+class MovieDemoStateBase;
 
 /// Manages the event flow objects that are currently active.
 class Context {
@@ -95,7 +95,7 @@ private:
     bool _1f8 = false;                              // 0x1f8
     bool mActorBeingDeleted = false;                // 0x1f9
     u8 _1fa[0x200 - 0x1fa];                         // 0x1fa
-    ActorBindings* mActorBindings = nullptr;        // 0x200
+    MovieDemoStateBase* mMovieDemoState = nullptr;  // 0x200
     sead::Matrix34f mTransform;                     // 0x208
     u32 mFrame = 0;                                 // 0x238
     u8 _23c[0x240 - 0x23c];                         // 0x23c

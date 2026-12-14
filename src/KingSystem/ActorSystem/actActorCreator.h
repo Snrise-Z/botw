@@ -52,7 +52,8 @@ public:
     void eraseActor(Actor* actor);
 
     void setActorFactory(IActorFactory* factory) { mActorFactory = factory; }
-    bool get5a() const { return _5a; }
+    /// Returns whether failing to find an actor parameter should be logged.
+    bool isActorLookupFailureLogEnabled() const { return mEnableActorLookupFailureLog; }
     bool isBlockingSpawns() const { return mBlockSpawns; }
 
     sead::OffsetList<Actor>& getActorList() { return mActorList; }
@@ -90,7 +91,7 @@ private:
     void* _50{};
     bool mEnableDistanceChecks;
     bool mBlockSpawns;
-    bool _5a;
+    bool mEnableActorLookupFailureLog;
     void* _60{};
     sead::Delegate1R<ActorCreator, BaseProcCreateArg&, BaseProc*> mCreateProcDelegate{
         this, &ActorCreator::doCreateProc};
