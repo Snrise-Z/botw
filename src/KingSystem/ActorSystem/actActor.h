@@ -498,6 +498,12 @@ public:
 
     void emitBasicSigOn();
     void emitBasicSigOff();
+    /// Broadcasts the "basic signal on" message to the actor's linked actors.
+    /// The body (0x7100ee2050) has not been decompiled yet; only its signature is known.
+    bool emitBasicSigOnMessage();
+    /// Broadcasts the "basic signal off" message to the actor's linked actors.
+    /// The body (0x7100ee20a4) has not been decompiled yet; only its signature is known.
+    bool emitBasicSigOffMessage();
     bool hasPlacementLinkForBasicSig() const;
     bool checkBasicSig() const;
     bool checkLinkBasicSig();
