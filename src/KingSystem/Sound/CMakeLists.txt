@@ -14,6 +14,7 @@ target_sources(uking PRIVATE
   sndBgmSLinkMgr.h
   sndBossBgmState.h
   sndEnvSeEmitPoint.h
+  sndEnvSeEmitPointList.h
   sndEnvSePointMgr.h
   sndExpressionSoundCtrl.h
   sndFxMgr.cpp
