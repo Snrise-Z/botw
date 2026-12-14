@@ -42,8 +42,10 @@ public:
     Animator* mAnimator;  // 0x68
     u8 _70[0x80 - 0x70];  // 0x70
     Screen* mScreen;      // 0x80
-    u8 _88[0x91 - 0x88];  // 0x88
-    s8 mAnimState;        // 0x91
+    /// Layout that contains this one as a parts layout, if any.
+    LayoutEx* mParentLayout;  // 0x88
+    u8 _90;                   // 0x90
+    s8 mAnimState;            // 0x91
 };
 
 /// Sets the texture of the given texture info from a material's texture map.
