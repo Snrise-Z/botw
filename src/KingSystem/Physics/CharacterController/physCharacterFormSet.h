@@ -17,13 +17,18 @@ public:
     struct Form {
         hkpShape* havok_shape;  // 0x00
         Shape* shape;           // 0x08
-        u16 _10;                // 0x10
-        u8 _12;                 // 0x12
-        u8 _13;                 // 0x13
-        f32 _14;                // 0x14
-        f32 _18;                // 0x18
-        f32 mScale;             // 0x1c
-        sead::Vector3f _20;     // 0x20
+        /// Whether the underlying shape is not a capsule (i.e. its vertex pair is not used).
+        bool mIsNotCapsule;  // 0x10
+        /// Whether both of the shape's vertices are zero.
+        bool mHasZeroVertices;  // 0x11
+        /// Whether mVertexOffset was set up from the shape.
+        bool mVertexOffsetValid;  // 0x12
+        u8 _13;                   // 0x13
+        /// Shape dimensions used when (re)building the Havok shape.
+        f32 mRadius;                   // 0x14
+        f32 mSize;                     // 0x18
+        f32 mScale;                    // 0x1c
+        sead::Vector3f mVertexOffset;  // 0x20
     };
     KSYS_CHECK_SIZE_NX150(Form, 0x30);
 
