@@ -86,7 +86,7 @@ bool StageSelect::init(const InitArg& arg) {
     auto* method = mDrawMethods.getDrawMethods()[0];
     method->mName = "uking::StageSelect::drawObj";
     method->mType = 2;
-    new (method->_3c) DrawMethodFunction(this, &StageSelect::drawObj);
+    new (&method->mCallback) DrawMethodFunction(this, &StageSelect::drawObj);
 
     gsys::SystemTask::instance()->mFlags |= 0x40000;
     mStateMachine->replaceState();

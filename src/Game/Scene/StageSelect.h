@@ -9,6 +9,7 @@
 #include <prim/seadSafeString.h>
 
 #include "Game/Scene/StageSelectData.h"
+#include "Game/Scene/StageSelectDataMgr.h"
 #include "KingSystem/Framework/frmDebugMenuSkin.h"
 #include "KingSystem/Framework/frmStageSelectMenu.h"
 #include "KingSystem/Framework/frmStateMachine.h"
@@ -18,7 +19,9 @@
 #include "KingSystem/System/StringBoard.h"
 #include "KingSystem/Utils/Types.h"
 #include "KingSystem/Utils/seadDebugMenu.h"
+#include "KingSystem/Utils/seadDebugMenuItem.h"
 #include "KingSystem/Utils/seadDebugMenuPage.h"
+#include "KingSystem/Utils/seadDebugMenuPageBase.h"
 
 namespace sead {
 class Heap;

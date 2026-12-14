@@ -90,7 +90,11 @@ target_sources(uking PRIVATE
   seadCapsule.h
   seadControllerRumbleAddon.h
   seadDebugMenu.h
+  seadDebugMenuItem.h
+  seadDebugMenuItemBase.h
+  seadDebugMenuItemList.h
   seadDebugMenuPage.h
+  seadDebugMenuPageBase.h
   seadDebugMenuSkinBase.h
   seadDebugMenuSkinDefault.h
   seadMessageSetBase.h

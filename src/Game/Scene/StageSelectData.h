@@ -1,7 +1,5 @@
 #pragma once
 
-#include <heap/seadDisposer.h>
-#include <heap/seadHeap.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
 #include "KingSystem/Utils/Types.h"
@@ -30,19 +28,6 @@ public:
 
     s32 mNumNodes = 0;                   // 0x020
     StageSelectNode** mNodes = nullptr;  // 0x028
-};
-
-/// Owns the pool of stage-select entries.
-class StageSelectDataMgr {
-    SEAD_SINGLETON_DISPOSER(StageSelectDataMgr)
-
-public:
-    StageSelectData* getData() const { return mData; }
-
-private:
-    virtual ~StageSelectDataMgr();
-
-    StageSelectData* mData = nullptr;  // 0x028
 };
 
 }  // namespace uking
