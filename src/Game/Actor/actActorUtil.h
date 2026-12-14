@@ -318,6 +318,24 @@ void dampValueTowardsTarget(f32* state, f32 target);
 /// @return whether the One-Hit Obliterator trial is currently in progress.
 bool isPlayingOneHitObliteratorQuest();
 
+/// Writes the rotation part of @a actor's transform to @a mtx.
+void getActorRotationMatrix(sead::Matrix33f* mtx, ksys::act::Actor* actor);
+
+/// Rotates @a mtx towards @a dir, using @a up as the up direction and easing the rotation by
+/// @a random. @a max_angle and @a min_angle bound the resulting rotation.
+/// @return whether @a mtx was rotated.
+bool rotateMatrixTowardsDir(sead::Matrix33f* mtx, const sead::Vector3f& dir,
+                            const sead::Vector3f& up, bool flag, f32 random, f32 max_angle,
+                            f32 min_angle);
+
+/// Applies the rotation matrix @a mtx to @a cc.
+void setCharacterControllerRotationMatrix(sead::Matrix33f* mtx,
+                                          ksys::phys::CharacterController* cc);
+
+/// @return whether the player is currently free to act.
+/// The body (0x71002d2a80) has not been decompiled yet; only its signature is known.
+bool isPlayerFreeToActMaybe();
+
 }  // namespace uking::act
 
 namespace ksys::act {
