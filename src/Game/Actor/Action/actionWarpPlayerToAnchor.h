@@ -18,6 +18,8 @@ public:
 
 protected:
     void calc_() override;
+    void calcWarpDestMtx() override;
+    bool isWarpDestValid() override;
 
     // dynamic_param at offset 0x60
     sead::SafeString mUniqueName_d{};

@@ -39,7 +39,8 @@ public:
 
 private:
     sead::Heap* mSoundResourceHeap = nullptr;
-    sead::Heap* _30 = nullptr;  // TODO find out what this does
+    /// Secondary sound resource heap; freed unconditionally in the destructor.
+    sead::Heap* mSoundResourceListHeap = nullptr;
     sead::Heap* mSoundDebugHeap = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(SoundResource, 0x40);

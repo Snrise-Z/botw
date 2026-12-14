@@ -20,7 +20,7 @@ bool AnimalTimelineAI::init_(sead::Heap* heap) {
         return false;
 
     mRailName.clear();
-    mActor->setFlag(ksys::act::Actor::ActorFlag::_33, true);
+    mActor->setFlag(ksys::act::Actor::ActorFlag::UsesAnimalTimeline, true);
     return true;
 }
 
