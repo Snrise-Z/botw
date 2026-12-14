@@ -10,7 +10,7 @@ void ScreenAppCamera::invoked1() {
     if (mPhotoDataSize == 0)
         return;
 
-    const bool is_picture_book = m4179 && m417c;
+    const bool is_picture_book = mFocusRegistered && mFocusPictureBookPhoto;
     const sead::SafeString& name = is_picture_book ?
                                        static_cast<const sead::SafeString&>(mPhotoName) :
                                        sead::SafeString::cEmptyString;
@@ -18,10 +18,10 @@ void ScreenAppCamera::invoked1() {
     SaveSystem::instance()->saveAlbumPicture(mPhotoData, name, mPhotoDataSize);
 
     if (is_picture_book) {
-        mCaptureLayout->startAnimCloseImpl_(false, true);
-        m4102 = false;
-        m408a = false;
-        m41f0 = true;
+        mFocusLayout->startAnimCloseImpl_(false, true);
+        mPrevAlbumPictureNotFound = false;
+        mAlbumPictureNotFound = false;
+        mRequestAlbumRegistration = true;
     }
 
     countObtainedMemoryPhotos(mPhotoNum++);
