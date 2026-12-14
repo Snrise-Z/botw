@@ -47,7 +47,7 @@ public:
     bool _3dd = false;                           // 0x3dd
     sead::FixedSafeString<32> _3e0;              // 0x3e0
     bool _418 = false;                           // 0x418
-    bool _419 = false;                           // 0x419
+    bool mIsBootupPatrol = false;                // 0x419
     sead::FixedSafeString<256> mPatrolFeatures;  // 0x420
     sead::FixedSafeString<256> _538;             // 0x538
     sead::FixedSafeString<16> _650;              // 0x650
