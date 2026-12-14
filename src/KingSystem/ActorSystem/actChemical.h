@@ -15,6 +15,11 @@ public:
     /// Returns the chemical object with the given index, or null if there is no such object.
     chm::Object* getStuff(s32 index);
 
+    /// Turns the element on with the given state; the remaining arguments configure the change.
+    void setElementState(s32 state, s32 a1, bool a2, bool a3, bool a4);
+    /// Turns the element off again.
+    void resetElementState();
+
     u8 _0[0xc];  // 0x0
     u32 mFlags;  // 0xc
 
