@@ -25,7 +25,10 @@ public:
     s32 mType;               // 0x30
     s32 mPriority;           // 0x34
     s32 mFlags;              // 0x38
-    u8 _3c[0x20];            // 0x3c callback slot
+
+    /// The callback that is run when this draw method is executed: a sead::Delegate1<Owner, s32>
+    /// that the owner of the method creates here. It is only four-byte aligned in the original.
+    u8 mCallback[0x20];  // 0x3c
 };
 
 }  // namespace agl::lyr

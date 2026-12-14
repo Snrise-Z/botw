@@ -30,6 +30,9 @@ namespace placement {
 
 bool getMubinPath(MapProperties* props, sead::BufferedSafeString* out, s32 column, s32 row);
 
+/// Formats the mubin path of the map unit that contains @a pos into @a out.
+bool getMubinPath(sead::BufferedSafeString& out, const sead::Vector3f& pos);
+
 }  // namespace placement
 
 }  // namespace ksys::map

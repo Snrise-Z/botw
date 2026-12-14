@@ -8,11 +8,13 @@ target_sources(uking PRIVATE
   aglIndexStream.h
   aglIndexStreamBlock.h
   aglLayer.h
+  aglLightMapMgr.h
   aglLightPrePass.h
   aglOcclusionQuery.h
   aglOcclusionQueryBoundBox3f.h
   aglOcclusionQuerySphere3f.h
   aglRenderer.h
+  aglTextureDataAccessor.h
   aglTextureSampler.h
   aglUniformBlock.h
   aglVertexAttribute.h
@@ -68,9 +70,20 @@ target_sources(uking PRIVATE
   gfxPointLocationalLight.h
   gfxPrePassLightMgr.cpp
   gfxPrePassLightMgr.h
+  gfxRingLocationalLight.cpp
+  gfxRingLocationalLight.h
+  gfxSearchLocationalLight.cpp
+  gfxSearchLocationalLight.h
+  gfxShadowCascadeCtrl.cpp
   gfxShadowCascadeCtrl.h
+  gfxSkyOcclusion.cpp
+  gfxSkyOcclusion.h
+  gfxStar.cpp
+  gfxStar.h
   gfxSystem.cpp
   gfxSystem.h
+  gfxUIModelSceneDrawCb.cpp
+  gfxUIModelSceneDrawCb.h
   gfxUkingModelRenderOptionsMgr.cpp
   gfxUkingModelRenderOptionsMgr.h
   gfxVisitMarkRenderer.cpp
