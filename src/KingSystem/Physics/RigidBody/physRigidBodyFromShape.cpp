@@ -317,7 +317,7 @@ RigidBodyT* RigidBodyFromShape::make(ShapeT* shape, bool owns_shape,
 
     body->updateCollidableQualityType(param.toi);
     body->updateShape();
-    body->clearEntityMotionFlag20(!param.ignore_normal_for_impulse);
+    body->clearIgnoreNormalForImpulse(!param.ignore_normal_for_impulse);
     body->enableGroundCollision(!param.no_hit_ground);
     body->enableWaterCollision(!param.no_hit_water);
     body->mFlags.change(Flag::NoCharStandingOn, param.no_char_standing_on);

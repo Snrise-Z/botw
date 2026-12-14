@@ -19,7 +19,7 @@ bool AnimalRushAttack::init_(sead::Heap* heap) {
 
 void AnimalRushAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* cc = mActor->getCharacterController();
-    mActor->m45();
+    mActor->getNavMeshCharacter();
     if (!cc) {
         setFailed();
         return;

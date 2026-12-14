@@ -236,7 +236,12 @@ private:
     int mSkyPaletteType;       // 0x3fa4
     int mSkyPaletteTypeTimer;  // 0x3fa8
     bool _3fac;
-    bool _3fad;
+
+public:
+    /// Countdown that keeps the cloud shadow disabled; written by the weather tag AI.
+    u8 mCloudShadowOffTimer;  // 0x3fad
+
+private:
     bool _3fae;
     bool _3faf;
     bool _3fb0;
