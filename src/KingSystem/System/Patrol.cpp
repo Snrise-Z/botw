@@ -7,7 +7,7 @@ namespace ksys {
 SEAD_SINGLETON_DISPOSER_IMPL(Patrol)
 
 Patrol::Patrol() {
-    mField0 = GameConfig::getInstance()->_3dd;
+    mIsPatrol = GameConfig::getInstance()->mIsPatrol;
 
     mHasAutoPlay = GameConfig::getInstance()->mPatrolFeatures.include("オートプレイ");
     mHasAutoGenPatroller = GameConfig::getInstance()->mPatrolFeatures.include("AutoGenPatroller");
