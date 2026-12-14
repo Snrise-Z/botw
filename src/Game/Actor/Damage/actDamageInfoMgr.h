@@ -67,4 +67,7 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(DamageInfoMgr, 0x12F0);
 
+/// Returns the number of frames between shield surf hits.
+s32 get10();
+
 }  // namespace uking::act
