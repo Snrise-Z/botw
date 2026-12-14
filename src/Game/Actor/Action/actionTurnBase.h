@@ -18,6 +18,13 @@ public:
 protected:
     void calc_() override;
 
+    virtual void applyPosReduceRatio(f32 ratio);
+    virtual void getUpDir(sead::Vector3f* out);
+    virtual void getFrontDir(sead::Vector3f* out);
+    virtual void adjustTargetDir(sead::Vector3f* target);
+    /// Returns whether this action is allowed to finish.
+    virtual bool canFinish() const;
+
     // static_param at offset 0x20
     const float* mRotSpd_s{};
     // static_param at offset 0x28
@@ -34,6 +41,8 @@ protected:
     const bool* mIsChangeable_s{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
+    // 0x60: turn state not modelled yet
+    u8 _60[0x30];
 };
 
 }  // namespace uking::action

@@ -5,6 +5,11 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 
+namespace uking {
+class AreaLocationMgr;
+class MessageReceiverAreaInOut;
+}  // namespace uking
+
 namespace uking::action {
 
 /// Sends messages that tell the area system whether a player has entered or left an area.
@@ -18,6 +23,9 @@ public:
 
 private:
     friend class PlayerAreaInOutSendMessage;
+    friend class uking::AreaLocationMgr;
+    friend class uking::MessageReceiverAreaInOut;
+
     static constexpr u32 cMessageType = 0x08000083;
 
     /// The actor and the message set the sender was configured with, resolved to the value used

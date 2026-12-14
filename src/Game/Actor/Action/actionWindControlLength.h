@@ -19,6 +19,8 @@ public:
 protected:
     void calc_() override;
 
+    f32 limitWindLength(f32 length) const override;
+
     // map_unit_param at offset 0x1a8
     const float* mWindLength_m{};
 };

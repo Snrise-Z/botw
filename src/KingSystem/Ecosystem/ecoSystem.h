@@ -113,13 +113,8 @@ enum StatusEffect {
 };
 
 union EcoTrait {
-    s32 _int;
-    struct {
-        u8 _b0;
-        u8 _b1;
-        u8 _b2;
-        u8 _b3;
-    };
+    s32 value;
+    u8 bytes[4];
 };
 
 struct EcoTraitGrp {
@@ -130,8 +125,8 @@ struct EcoTraitGrp {
 };
 
 struct EcosystemTraits {
-    u32 idx;
     EcoTraitGrp grps[3];
+    s32 idx;
 };
 KSYS_CHECK_SIZE_NX150(EcosystemTraits, 0x34);
 
@@ -178,5 +173,6 @@ private:
     u32 mFlags{};
     u32 mLast;
 };
+KSYS_CHECK_SIZE_NX150(Ecosystem, 0x228);
 
 }  // namespace ksys::eco
