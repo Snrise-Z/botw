@@ -25,6 +25,13 @@ protected:
     const float* mOutScrnAtkOffset_s{};
     // static_param at offset 0xa8
     const float* mOutScrnAtkOffsetY_s{};
+    // 0xb0
+    s32 _b0{};
+    // 0xb4
+    bool _b4{};
+    // 0xb8
+    sead::Vector3f _b8;
 };
+KSYS_CHECK_SIZE_NX150(ShootingEnemyBattle, 0xc8);
 
 }  // namespace uking::ai
