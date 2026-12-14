@@ -20,9 +20,9 @@ public:
         }
     }
 
-private:
-    /* 0x08 */ s32 mNum;
-    /* 0x0c */ s32 mCapacity;
+protected:
+    /* 0x08 */ u32 mNum;
+    /* 0x0c */ u32 mCapacity;
     /* 0x10 */ T* mData;
 };
 
