@@ -1,6 +1,6 @@
 #include "Game/Actor/Horse/HorseColorInfoMgr.h"
 
-#include "Game/Event/eventUtils.h"
+#include "Game/Event/GameEventSystem.h"
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/Utils/Thread/LowPrioThreadMgr.h"
@@ -63,40 +63,10 @@ bool HorseColorInfoMgr::loadResources(void*) {
 
 // NON_MATCHING: the fields of the low priority request are materialised in a different order and
 // with different store widths, and the SafeString vtable is reached through a different GOT slot;
-// the values that are stored are identical.
+// the values that are stored are identical. The compiler also lays the two state bodies out in a
+// different order than the original (it branches to the loading body instead of falling into it).
 void HorseColorInfoMgr::calc() {
-    if (mState == State::Loaded) {
-        if (ui::isStableNpcOrHorseGodActor(event::getActiveEventName()))
-            return;
-
-        if (mState == State::Idle) {
-            mFlags.reset(Flag::DeleteRequested);
-            return;
-        }
-        if (!mFlags.isOn(Flag::DeleteRequested))
-            return;
-
-        mFlags.reset(Flag::DeleteRequested);
-
-        if (mBodyModel) {
-            gsys::Model::destroy(mBodyModel);
-            mBodyModel = nullptr;
-        }
-        if (mManeModel) {
-            gsys::Model::destroy(mManeModel);
-            mManeModel = nullptr;
-        }
-        if (mModelHeap) {
-            mModelHeap->destroy();
-            mModelHeap = nullptr;
-        }
-        if (mBodyRes.requestedLoad())
-            mBodyRes.requestUnload();
-        if (mManeRes.requestedLoad())
-            mManeRes.requestUnload();
-        if (mManeAnimRes.requestedLoad())
-            mManeAnimRes.requestUnload();
-    } else {
+    if (mState != State::Loaded) {
         if (mState != State::Loading)
             return;
         if (mTask.getStatus() != ksys::Task::Status::PostFinishCallback)
@@ -130,7 +100,40 @@ void HorseColorInfoMgr::calc() {
         }
 
         mFlags.set(Flag::LoadFailed);
+        mState = State::Idle;
+        return;
     }
+
+    if (ui::isStableNpcOrHorseGodActor(event::getActiveEventName()))
+        return;
+
+    if (mState == State::Idle) {
+        mFlags.reset(Flag::DeleteRequested);
+        return;
+    }
+    if (!mFlags.isOn(Flag::DeleteRequested))
+        return;
+
+    mFlags.reset(Flag::DeleteRequested);
+
+    if (mBodyModel) {
+        gsys::Model::destroy(mBodyModel);
+        mBodyModel = nullptr;
+    }
+    if (mManeModel) {
+        gsys::Model::destroy(mManeModel);
+        mManeModel = nullptr;
+    }
+    if (mModelHeap) {
+        mModelHeap->destroy();
+        mModelHeap = nullptr;
+    }
+    if (mBodyRes.requestedLoad())
+        mBodyRes.requestUnload();
+    if (mManeRes.requestedLoad())
+        mManeRes.requestUnload();
+    if (mManeAnimRes.requestedLoad())
+        mManeAnimRes.requestUnload();
 
     mState = State::Idle;
 }

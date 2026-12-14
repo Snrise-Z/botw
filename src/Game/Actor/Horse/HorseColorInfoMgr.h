@@ -53,7 +53,8 @@ public:
     /// Writes the horse's colors and texture names to `info`.
     void getHorseColorInfo(HorseColorInfo* info);
     /// Applies the collar material animation selected by `collarType`/`collarIndex` at `frame`.
-    void applyColorMaterialAnim(const s32& collarType, const s32& collarIndex, const f32& frame);
+    /// The body (0x710094cdcc) has not been decompiled yet; only its signature is known.
+    void applyColorMaterialAnim(const s32& collarType, const s32& collarIndex, const s32& frame);
     /// Releases the models and resources. Always leaves the manager in the idle state.
     void unloadModels();
 

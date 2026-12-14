@@ -41,6 +41,7 @@ sead::Heap* getHeap();
 
 /// Returns whether the given active event name belongs to an NPC or horse god that must keep its
 /// models loaded.
+/// The body (0x7100aa8350) has not been decompiled yet; only its signature is known.
 bool isStableNpcOrHorseGodActor(const sead::SafeString& event_name);
 
 /// Shows the info overlay with the given message id.
