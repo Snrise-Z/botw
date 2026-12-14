@@ -237,6 +237,9 @@ ksys::map::Object* findLinkReferenceObj(const ActorLinkConstDataAccess& accessor
 /// Returns the accessed actor's velocity, or the zero vector if there is no actor.
 const sead::Vector3f& getVelocity(const ActorLinkConstDataAccess& accessor);
 
+/// Returns the accessed actor's field at 0x454, or the zero vector if there is no actor.
+const sead::Vector3f& getField44C_Vec3(const ActorLinkConstDataAccess& accessor);
+
 /// Returns the accessed actor's position from two frames ago.
 const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
 

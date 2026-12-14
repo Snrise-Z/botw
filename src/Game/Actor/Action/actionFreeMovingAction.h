@@ -17,6 +17,9 @@ public:
 
 protected:
     void calc_() override;
+
+    // 0x20: movement state not modelled yet
+    u8 _20[0x10];
 };
 
 }  // namespace uking::action
