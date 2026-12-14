@@ -7,6 +7,7 @@
 #include <container/seadListImpl.h>
 #include <gfx/seadColor.h>
 #include <hostio/seadHostIONode.h>
+#include <math/seadBoundBox.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadReadWriteLock.h>
@@ -14,6 +15,7 @@
 #include <utility/aglParameterIO.h>
 #include <utility/aglParameterObj.h>
 
+#include "KingSystem/Graphics/aglUniformBlock.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -55,14 +57,33 @@ private:
 class LightProbeMgr::Grid : public agl::utl::IParameterObj {
 public:
     Grid();
+    ~Grid() override;
+
+    /// Recomputes the voxel counts and the (clamped) bounds from the parameters.
     void setup();
 
     agl::utl::Parameter<sead::Vector3f> mAabbMinPos;    // 0x30
     agl::utl::Parameter<sead::Vector3f> mAabbMaxPos;    // 0x58
     agl::utl::Parameter<sead::Vector3f> mVoxelStepPos;  // 0x80
-    u8 _a8[0x28];                                       // 0xa8
+    sead::Vector3f mNumVoxels;                          // 0xa8
+    sead::BoundBox3f mBoundBox;                         // 0xb4
 };
 KSYS_CHECK_SIZE_NX150(LightProbeMgr::Grid, 0xd0);
+
+/// Interpolates between two probe volumes. It is debug-only, so its uniform buffers are declared
+/// directly instead of going through a dedicated resource holder.
+class LightProbeMgr::DebugProbeInterp : public sead::hostio::Node {
+public:
+    virtual ~DebugProbeInterp();
+
+    void initialize(sead::Heap* heap);
+
+private:
+    u8 _8[0x18];                // 0x08
+    agl::UniformBlock mBlock0;  // 0x20
+    agl::UniformBlock mBlock1;  // 0x98
+};
+KSYS_CHECK_SIZE_NX150(LightProbeMgr::DebugProbeInterp, 0x110);
 
 /// Buffer of SH indices used by a box probe volume.
 class LightProbeMgr::SHIndexBuffer : public agl::utl::IParameterObj {
@@ -127,10 +148,10 @@ public:
     struct InitArg {
         virtual ~InitArg();
 
-        sead::Vector3f mAabbMin;    // 0x08
-        sead::Vector3f mAabbMax;    // 0x14
-        sead::Vector3f mVoxelStep;  // 0x20
-        u32 mNumBoxes;              // 0x2c
+        sead::Vector3f mAabbMin{-500.0f, -500.0f, -500.0f};  // 0x08
+        sead::Vector3f mAabbMax{500.0f, 500.0f, 500.0f};     // 0x14
+        sead::Vector3f mVoxelStep{100.0f, 100.0f, 100.0f};   // 0x20
+        u32 mNumBoxes = 16;                                  // 0x2c
     };
     KSYS_CHECK_SIZE_NX150(InitArg, 0x30);
 

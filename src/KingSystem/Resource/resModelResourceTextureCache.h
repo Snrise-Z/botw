@@ -11,16 +11,16 @@ class ModelResource;
 /// Caches the texture resources that are referenced by a model's texture bindings.
 class ModelResourceTextureCache {
 public:
-    /// One cached texture entry. The first word doubles as the free list link while the entry is
-    /// unused.
+    /// One cached texture entry. The entry is a single word that doubles as the free list link
+    /// while the entry is unused. The backing allocation is split in two halves: the entries and,
+    /// right after them, the pointer buffer of mArray.
     struct Entry {
         union {
             u32 mKey;
             Entry* mNext;
         };
-        u64 _08;  // 0x08
     };
-    KSYS_CHECK_SIZE_NX150(Entry, 0x10);
+    KSYS_CHECK_SIZE_NX150(Entry, 0x8);
 
     ModelResourceTextureCache();
     virtual ~ModelResourceTextureCache();
