@@ -21,7 +21,7 @@ void TextureHandleMgr::setInstance(TextureHandleMgr* instance) {
 
 // NON_MATCHING: the order of the four independent node capacity/count stores differs.
 TextureHandleMgr::TextureHandleMgr()
-    : mFlags{}, mFlags2{Flag2::_2}, mFrameHeap(nullptr), mArchiveSystemHeap(nullptr),
+    : mFlags{}, mFlags2{Flag2::Initial}, mFrameHeap(nullptr), mArchiveSystemHeap(nullptr),
       mCompactedHeap(nullptr), mCounter(nullptr), mTask(nullptr), mNumTasks(0), mTasks(nullptr),
       mTaskMgr(nullptr), mMovableMemoryThread(nullptr), mNumUnits(0), mUnits(nullptr),
       mFreeNode(nullptr), mNodePool(nullptr), mNodeCapacity(0), mFreeNode2(nullptr),
@@ -65,7 +65,7 @@ TextureHandleMgr::~TextureHandleMgr() {
 
 void TextureHandleMgr::preCalc() {}
 bool TextureHandleMgr::isTooSlow(s32 seconds) {
-    if (mFlags2.isOff(Flag2::_4))
+    if (mFlags2.isOff(Flag2::TooSlow))
         return false;
 
     sead::TickTime now;
@@ -74,7 +74,7 @@ bool TextureHandleMgr::isTooSlow(s32 seconds) {
         return false;
 
     mLastTooSlowTick.setNow();
-    mFlags2.reset(Flag2::_4);
+    mFlags2.reset(Flag2::TooSlow);
     stubbedLogFunction();
     return true;
 }
@@ -126,8 +126,8 @@ bool TextureHandleMgr::doCalc(void* arg) {
 
     mCS.unlock();
 
-    if (!mFlags.isOn(Flag::_1)) {
-        mFlags2.reset(Flag2::_4);
+    if (!mFlags.isOn(Flag::RepairEnabled)) {
+        mFlags2.reset(Flag2::TooSlow);
     } else {
         sead::TickTime now;
         const sead::TickSpan span = now.diff(mLastCalcTick);
@@ -302,7 +302,7 @@ void TextureHandleMgr::clearAllCache() {
 }
 
 bool TextureHandleMgr::isFlag2Set() const {
-    return mFlags2.isOn(Flag2::_2);
+    return mFlags2.isOn(Flag2::Initial);
 }
 
 ArchiveWork* TextureHandleMgr::getArchiveWork() const {

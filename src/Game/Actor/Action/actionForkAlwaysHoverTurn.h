@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionForkAlwaysTurn.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actCCAccessor.h"
 
 namespace uking::action {
 
@@ -18,6 +19,12 @@ public:
 
 protected:
     void calc_() override;
+
+    void applyPosReduceRatio(f32 ratio) override;
+
+    // 0xc8
+    ksys::act::CCAccessor mCCAccessor;
 };
+KSYS_CHECK_SIZE_NX150(ForkAlwaysHoverTurn, 0xd0);
 
 }  // namespace uking::action
