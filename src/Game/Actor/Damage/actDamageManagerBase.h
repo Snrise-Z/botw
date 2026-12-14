@@ -53,7 +53,7 @@ public:
     s32 getMinDmg() override { return mMinDmg; }
     s32 getField50() override { return mField_50; }
     s32 getField54() override { return mField_54; }
-    bool checkDamageFlags() override { return false; }
+    bool checkDamageFlags(s32 damage_flag) override { return false; }
     s32 getFlags2() override { return mFlags2; }
     virtual f32 getStasisBlowPowerRatio() { return 0.0f; }
     virtual bool getStasisBlowVelocity(sead::Vector3f* velocity) { return false; }

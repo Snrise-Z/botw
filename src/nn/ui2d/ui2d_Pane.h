@@ -60,6 +60,7 @@ public:
     virtual void DrawSelf(DrawInfo&, gfx::CommandBuffer&);
 
     void SetName(const char*);
+    const char* GetName() const { return mPanelName; }
     void SetUserData(const char*);
     Material* GetMaterial() const;
     const ResExtUserData* FindExtUserDataByName(const char*) const;
