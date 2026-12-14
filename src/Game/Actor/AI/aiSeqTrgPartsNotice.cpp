@@ -42,7 +42,7 @@ void SeqTrgPartsNotice::calc_() {
         auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor);
         if (enemy) {
             const sead::SafeString& parts_name = mPartsName_s;
-            auto& parts = ksys::act::getActorPartsActor(&enemy->getPartsActorList(), parts_name);
+            auto& parts = ksys::act::getActorPartsActor(enemy->getPartsActorList(), parts_name);
             if (!parts.hasProcInCalcState()) {
                 changeChild("後行動");
                 return;
