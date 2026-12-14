@@ -25,7 +25,7 @@ bool WarpPlayerToAnchorGimmickReset::init_(sead::Heap* heap) {
     act::PlayerInfo::getPlayerMaybe(&accessor);
 
     if (accessor.hasProc())
-        mScale.set(act::getField418(&accessor));
+        mScale.set(act::getActorScale(&accessor));
     else
         mScale = sead::Vector3f(1, 1, 1);
 
@@ -95,8 +95,8 @@ void WarpPlayerToAnchorGimmickReset::enter_(ksys::act::ai::InlineParamPack* para
         return setFailed();
 
     ksys::map::PlacementMgr* placement_mgr = ksys::map::PlacementMgr::instance();
-    placement_mgr->_288 = 1;
-    placement_mgr->_27c = translate;
+    placement_mgr->mWarpPlayerPosFrames = 1;
+    placement_mgr->mWarpPlayerPos = translate;
 }
 
 void WarpPlayerToAnchorGimmickReset::leave_() {
