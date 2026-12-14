@@ -10,8 +10,8 @@
 #include <nn/font/nnFontFontBase.h>
 #include <nn/font/nnFontWordWrapConfig.h>
 #include <nn/font/nnFontWordWrapping.h>
-#include <nn/ui2d/ui2d_BuildArgSet.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
+#include "KingSystem/System/UI/ui2dBuildArgSet.h"
 
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/System/UI/euiLetterAnimControl.h"

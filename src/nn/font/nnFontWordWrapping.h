@@ -1,17 +1,6 @@
 #pragma once
 
-#include <basis/seadTypes.h>
-#include <nn/font/nnFontWordWrapCallback.h>
-#include <nn/font/nnFontWordWrapConfig.h>
+// nn::font::WordWrapping is modelled in the game tree (the SDK fork does not declare it yet); this
+// shim keeps the nnware-style spelling that the decompiled UI code includes working.
 
-namespace nn::font {
-
-/// Wraps a string of text onto multiple lines.
-class WordWrapping {
-public:
-    static void CalculateWordWrapping(u32* outLength, u16* out, u32 outCapacity, const u16* text,
-                                      u32 textLength, WordWrapCallback& callback,
-                                      const WordWrapConfig& config);
-};
-
-}  // namespace nn::font
+#include "KingSystem/System/UI/nnFontWordWrapping.h"

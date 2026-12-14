@@ -1,12 +1,6 @@
 #pragma once
 
-#include <basis/seadTypes.h>
+// nn::font::WordWrapConfig is modelled in the game tree (the SDK fork does not declare it yet);
+// this shim keeps the nnware-style spelling that the decompiled UI code includes working.
 
-namespace nn::font {
-
-/// Parameters for the word wrapping algorithm.
-struct WordWrapConfig {
-    s32 lineCount;  // 0x00
-};
-
-}  // namespace nn::font
+#include "KingSystem/System/UI/nnFontWordWrapConfig.h"
