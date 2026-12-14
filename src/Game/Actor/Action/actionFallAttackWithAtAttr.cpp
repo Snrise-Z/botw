@@ -28,4 +28,12 @@ void FallAttackWithAtAttr::calc_() {
     FallAttack::calc_();
 }
 
+s32 FallAttackWithAtAttr::getAtAttr() {
+    return *mAtAttr_s;
+}
+
+s32 FallAttackWithAtAttr::getAtAttrNoWeapon() {
+    return *mAtAttrNoWeapon_s;
+}
+
 }  // namespace uking::action
