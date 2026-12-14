@@ -10,7 +10,6 @@ GuardianMiniPracticeFlagSet::GuardianMiniPracticeFlagSet(const InitArg& arg)
 GuardianMiniPracticeFlagSet::~GuardianMiniPracticeFlagSet() = default;
 
 bool GuardianMiniPracticeFlagSet::init_(sead::Heap* heap) {
-    // 4 = no practice has been observed yet.
     *mGuardianMiniPracticeState_a = 4;
     return true;
 }
@@ -19,18 +18,18 @@ void GuardianMiniPracticeFlagSet::leave_() {
     switch (*mGuardianMiniPracticeState_a) {
     case 0:
         ksys::gdt::setFlag_ClearTutorial_SpinAttack(true, false);
-        break;
+        return;
     case 1:
         ksys::gdt::setFlag_ClearTutorial_GuardJust(true, false);
-        break;
+        return;
     case 2:
         ksys::gdt::setFlag_ClearTutorial_BackStep(true, false);
-        break;
+        return;
     case 3:
         ksys::gdt::setFlag_ClearTutorial_SideStep(true, false);
-        break;
+        return;
     default:
-        break;
+        return;
     }
 }
 
