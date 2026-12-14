@@ -78,6 +78,9 @@ Guardian* getGuardianFromAccessorMaybe(const ksys::act::ActorLinkConstDataAccess
 /// @return the state of the Guardian accessed by @a accessor.
 s32 getGuardianStateFromAccessor(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+/// @return whether the horse accessed by @a accessor should be shown on the map.
+bool isHorseMapIconEnabled(const ksys::act::ActorLinkConstDataAccess& accessor);
+
 /// @return the position of the actor's ground contact with the given index, or nullptr.
 sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
 
