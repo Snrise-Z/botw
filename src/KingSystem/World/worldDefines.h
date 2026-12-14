@@ -9,9 +9,12 @@ SEAD_ENUM(DungeonSize, S,M,L,XL)
 SEAD_ENUM(DungeonType, Gimmick,Enemy,Treasure)
 
 enum class CalcType {
-    _0 = 0,
-    _1 = 1,
-    _2 = 2,
+    /// Run the full world job calc (Job::calc_).
+    Normal = 0,
+    /// Run only the job's first partial calc (Job::calcType1_).
+    Type1 = 1,
+    /// Run only the job's second partial calc (Job::calcType2_).
+    Type2 = 2,
     Invalid = 3,
 };
 
@@ -73,8 +76,10 @@ enum class Climate {
 constexpr u32 NumClimates = 20;
 
 enum class FogType {
-    _0,
-    _1,
+    /// Default climate: moisture follows the weather influences and gets a morning bonus.
+    Normal = 0,
+    /// Wind-driven climate: moisture follows the wind, with no morning bonus.
+    WindDriven = 1,
 };
 
 }  // namespace ksys::world
