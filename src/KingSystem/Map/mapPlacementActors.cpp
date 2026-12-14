@@ -1357,7 +1357,7 @@ void PlacementActors::rebuildTree(PlacementTree* tree) {
 
     nn::os::GetSystemTick();
 
-    PlacementMgr::instance()->mFlags.reset(PlacementMgr::MgrFlag::_20000);
+    PlacementMgr::instance()->mFlags.reset(PlacementMgr::MgrFlag::NeedsTreeRebuild);
     PlacementMgr::instance()->mFlags.set(PlacementMgr::MgrFlag::_1);
 }
 

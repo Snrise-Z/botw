@@ -119,7 +119,7 @@ public:
         _200 = 0x200,
         mDgnMerge = 0x1000,
         _10000 = 0x10000,
-        _20000 = 0x20000,
+        NeedsTreeRebuild = 0x20000,
         _400 = 0x400,
         _800 = 0x800,
         _40000 = 0x40000,
@@ -211,7 +211,8 @@ public:
     bool mThreadStarted = false;
     bool _689 = false;
     bool _68a = false;
-    u32 _68c;
+    /// Bit 0: load StaticCompoundForAutoGenMU resources for dynamically loaded maps.
+    u32 mAutoGenMUFlags;
     u32 _690;
     u32 mMessage = 0;
     u32 mJobType = 0;
