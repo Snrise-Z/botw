@@ -73,7 +73,7 @@ struct Step {
     u32 dep_flag_type = 3;
     bool has_step_start_event = false;
     bool _3d = false;
-    bool _3e = false;
+    bool mRunTelop = false;  // 0x3e - a telop must be run when this step becomes active
     bool update_step = false;
     bool attention_off = false;
     const char* message_name = &sead::SafeString::cNullChar;
