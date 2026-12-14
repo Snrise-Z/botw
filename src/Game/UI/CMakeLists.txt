@@ -86,6 +86,8 @@ target_sources(uking PRIVATE
   uiPaneSlideItemMaybe.h
   uiPaneTouchChecker.cpp
   uiPaneTouchChecker.h
+  uiPaneTouchCheckerTable.cpp
+  uiPaneTouchCheckerTable.h
   uiPaAppMapSensorPart.cpp
   uiPaAppMapSensorPart.h
   uiPaPauseSpIconNewPart.cpp
