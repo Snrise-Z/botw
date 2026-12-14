@@ -20,6 +20,8 @@ public:
 
     void setMotorcycleEnergyIter(ksys::gdt::Manager::ReinitEvent* event);
 
+    f32 getPendingEnergy() const { return mPendingEnergy; }
+
 private:
     ksys::act::BaseProcLink mProcLink;  // 0x28
     f32 mEnergy = 1000.0f;              // 0x38
@@ -28,10 +30,10 @@ private:
     ksys::gdt::Manager::ReinitSignal::Slot mReinitSlot{
         this, &MotorcycleMgr::setMotorcycleEnergyIter};  // 0x40
 
-    u64 _b0 = 0;  // 0xb0
-    u64 _b8 = 0;  // 0xb8
-    u64 _c0 = 0;  // 0xc0
-    u32 _c8 = 0;  // 0xc8
+    u64 _b0 = 0;             // 0xb0
+    u64 _b8 = 0;             // 0xb8
+    u64 _c0 = 0;             // 0xc0
+    f32 mPendingEnergy = 0;  // 0xc8
 
     u64 _d0 = 0;  // 0xd0
     u64 _d8 = 0;  // 0xd8

@@ -7,8 +7,6 @@ namespace uking::ai {
 // Target notice message type.
 static constexpr u32 cMessageType = 0x08000007;
 
-MessageReceiverTargetNotice::~MessageReceiverTargetNotice() = default;
-
 // NON_MATCHING: the destination address for the link copy is materialised after the spin lock's
 // acquire loop instead of before it (pure instruction scheduling difference).
 int MessageReceiverTargetNotice::receive(const ksys::Message& message) {

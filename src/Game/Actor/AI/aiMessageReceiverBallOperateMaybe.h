@@ -26,8 +26,8 @@ public:
     }
 
     /* 0x38 */ ksys::act::BaseProcLink _38;
-    /* 0x48 */ ksys::act::BaseProcLink _48;
-    /* 0x58 */ sead::Vector3f _58 = sead::Vector3f::zero;
+    /* 0x48 */ ksys::act::BaseProcLink mOwnerLink;
+    /* 0x58 */ sead::Vector3f mBallPos = sead::Vector3f::zero;
     /* 0x64 */ sead::Vector3f mAngle;
     /* 0x70 */ sead::Vector3f mCenterPos;
     /* 0x7c */ s32 mWaitTime = 0;
