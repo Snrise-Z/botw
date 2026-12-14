@@ -29,6 +29,7 @@ add_library(aal OBJECT
   include/aal/Curve.h
   include/aal/comm/Command.h
   include/aal/DebugFileIOMgr.h
+  include/aal/DebuggerResult.h
   include/aal/Decibel.h
   include/aal/DevAssetManager.h
   include/aal/DevAssetServer.h
@@ -72,6 +73,7 @@ add_library(aal OBJECT
   include/aal/ListenerMgr.h
   include/aal/ListenerPoser.h
   include/aal/LoopAssetListReader.h
+  include/aal/MarkerController.h
   include/aal/MarkerInfo.h
   include/aal/Meter.h
   include/aal/NamedObj.h
@@ -195,6 +197,7 @@ add_library(aal OBJECT
   src/ShapeMgr.cpp
   src/ShapeTemplate.cpp
   src/SimpleTimedFader.cpp
+  src/SoundSource.cpp
   src/SoundSourceUnifier.cpp
   src/SoundSourceUnifierTarget.cpp
   src/SpatialCalculatorFactory.cpp
