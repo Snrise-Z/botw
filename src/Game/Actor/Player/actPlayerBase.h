@@ -21,6 +21,7 @@ namespace uking::act {
 
 // TODO
 class PlayerBase : public ksys::act::Actor {
+    SEAD_RTTI_OVERRIDE(PlayerBase, ksys::act::Actor)
 public:
     // FIXME: name for x and name+type for y
     void switchEquipment(const sead::SafeString& slot, int frames, int x = -1,

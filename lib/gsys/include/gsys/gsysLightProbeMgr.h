@@ -88,6 +88,9 @@ KSYS_CHECK_SIZE_NX150(LightProbeMgr::DebugProbeInterp, 0x110);
 /// Buffer of SH indices used by a box probe volume.
 class LightProbeMgr::SHIndexBuffer : public agl::utl::IParameterObj {
 public:
+    SHIndexBuffer();
+    ~SHIndexBuffer() override;
+
     agl::utl::Parameter<u32> mType;               // 0x30
     agl::utl::Parameter<u32> mUsedIndexNum;       // 0x50
     agl::utl::Parameter<u32> mMaxIndexNum;        // 0x70
@@ -98,6 +101,9 @@ KSYS_CHECK_SIZE_NX150(LightProbeMgr::SHIndexBuffer, 0xb8);
 /// Buffer of SH coefficients used by a box probe volume.
 class LightProbeMgr::SHDataBuffer : public agl::utl::IParameterObj {
 public:
+    SHDataBuffer();
+    ~SHDataBuffer() override;
+
     agl::utl::Parameter<u32> mType;              // 0x30
     agl::utl::Parameter<u32> mMaxShDataNum;      // 0x50
     agl::utl::Parameter<u32> mUsedDataNum;       // 0x70
