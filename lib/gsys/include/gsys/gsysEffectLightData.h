@@ -14,14 +14,14 @@ struct EffectLightData {
         Flag_Masked = 1 << 2,
     };
 
-    /* 0x00 */ sead::Color4f mDiffuseColor;
-    /* 0x10 */ sead::Color4f mSpecularColor;
+    /* 0x00 */ sead::Color4f mDiffuseColor = sead::Color4f(0.0f, 0.0f, 0.0f, 1.0f);
+    /* 0x10 */ sead::Color4f mSpecularColor = sead::Color4f(0.0f, 0.0f, 0.0f, 1.0f);
     /* 0x20 */ sead::Vector3f mPosition;
     /* 0x2c */ f32 mRadius;
     /* 0x30 */ f32 mDamp;
     /* 0x34 */ f32 mSpecularSize;
     /* 0x38 */ f32 _38;
-    /* 0x3c */ u32 mFlags;
+    /* 0x3c */ u32 mFlags = 0;
     /* 0x40 */ u32 mVisibility;
     /* 0x44 */ sead::Vector3f mDirection;
     /* 0x50 */ f32 mAngle;
