@@ -7,7 +7,6 @@
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/ActorSystem/actBaseProcAccessor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
-#include "KingSystem/ActorSystem/actHorseOptions.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -112,7 +111,7 @@ public:
 
     res::GParamList* getGParamList() const;
     res::Shop* getShopData() const;
-    const HorseOptions* getHorseOptions() const;
+    uking::act::Rideable* getRideable() const;
 
     const sead::SafeString& getAttackSpHitActor() const;
     const sead::SafeString& getAttackSpHitTag() const;
@@ -134,6 +133,9 @@ public:
 
     /// 0x7100d10e6c: returns whether bit `bit` is set in the accessed actor's flags2.
     bool checkFlag2(u32 bit) const;
+
+    /// 0x7100d10f0c: returns whether the accessed actor is registered with the map.
+    bool isRegistered() const;
 
     const sead::Vector3f& getPreviousPos() const;
 

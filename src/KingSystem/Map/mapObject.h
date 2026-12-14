@@ -31,44 +31,47 @@ public:
     // TODO: rename
     enum class Flag0 : u32 {
         _1 = 0x1,
-        _2 = 0x2,
-        _4 = 0x4,
+        MapPassiveSpawnRequested = 0x2,
+        ActorSpawnRequested = 0x4,
         _8 = 0x8,
         /// Set when the object lies inside a ForestRenderer group (the Lost Woods region);
         /// such objects are rendered by the forest renderer instead of the mass renderer.
         UnderGodForest = 0x10,
-        _20 = 0x20,
-        _40 = 0x40,
-        _80 = 0x80,
-        _100 = 0x100,
+        HasLinkTag = 0x20,
+        LinkTagResolved = 0x40,
+        ActorSpawned = 0x80,
+        LinkFlagSet = 0x100,
         ActorCreated = 0x200,
-        _400 = 0x400,
+        Revival = 0x400,
         _800 = 0x800,
-        _2000 = 0x2000,
-        _4000 = 0x4000,
+        SpawnDisabled = 0x2000,
+        DynamicGroupActor = 0x4000,
         _8000 = 0x8000,
-        _10000 = 0x10000,
+        GenGroupSpawnInProgress = 0x10000,
         /// Set on objects that PlacementMgr has registered for removal.
         IsRegistered = 0x20000,
         _40000 = 0x40000,
         _80000 = 0x80000,
-        _100000 = 0x100000,
+        RevivalLink = 0x100000,
         StaticCompoundInstanceEnabled = 0x200000,
-        _400000 = 0x400000,
+        LinkRevival = 0x400000,
         _1000000 = 0x1000000,
-        _2000000 = 0x2000000,
+        PendingDelete = 0x2000000,
         _10000000 = 0x10000000,
         _20000000 = 0x20000000,
-        _4000000 = 0x4000000,
-        _40000000 = 0x40000000,
-        _80000000 = 0x80000000,
-        ResetOnUnlinkFailed = _100 | _2000,
-        ResetOnUnlink = _2 | _4 | _80 | _100 | ActorCreated | _400 | _2000,
-        _400400 = _400 | _400000,
-        _500400 = _400400 | _100000,
-        _80002106 = _2 | _4 | _100 | _2000 | _80000000,
-        ResetOnFreed = ResetOnUnlink | _500400 | _20 | _40 | _4000 | _2000000 | _4000000 |
-                       _40000000 | _80000000,
+        PendingRelease = 0x4000000,
+        SpawnSkipped = 0x40000000,
+        ActorSpawnPending = 0x80000000,
+        ResetOnUnlinkFailed = LinkFlagSet | SpawnDisabled,
+        ResetOnUnlink = MapPassiveSpawnRequested | ActorSpawnRequested | ActorSpawned |
+                        LinkFlagSet | ActorCreated | Revival | SpawnDisabled,
+        RevivalFlags = Revival | LinkRevival,
+        TraverseFlags = RevivalFlags | RevivalLink,
+        ResetOnSpawnFailed = MapPassiveSpawnRequested | ActorSpawnRequested | LinkFlagSet |
+                             SpawnDisabled | ActorSpawnPending,
+        ResetOnFreed = ResetOnUnlink | TraverseFlags | HasLinkTag | LinkTagResolved |
+                       DynamicGroupActor | PendingDelete | PendingRelease | SpawnSkipped |
+                       ActorSpawnPending,
     };
 
     enum class Flag {

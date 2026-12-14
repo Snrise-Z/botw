@@ -10,10 +10,11 @@ namespace uking::act {
 
 namespace {
 
-// Attack materials, in the order they are stored in a Reaction.
+// Attack materials, indexed by the byte they use in Reaction::mReactions.
 const char* const cMaterialNames[] = {"Edge", "Blunt", "Arrow"};
 
-// Reactions, in the order of the bits stored in a Reaction.
+// Reaction parameters to look up; the parameter's own index in the material object selects the
+// bit in Reaction::mReactions.
 const char* const cReactionNames[] = {"Damage",      "Effect",      "Vibrate",
                                       "SoundEffect", "EquipDamage", "InvincibleDodge"};
 
@@ -43,7 +44,7 @@ bool DamageReactionTable::load(sead::Heap* heap) {
     for (auto it = root.listBegin(); it != root.listEnd(); ++it) {
         const auto list = *it;
         const s32 i = it.getIndex();
-        mBuffer[i].name_hash = list.getParameterListNameHash();
+        mBuffer[i].mNameHash = list.getParameterListNameHash();
 
         for (s32 j = 0; j < 3; ++j) {
             const auto obj = agl::utl::getResParameterObj(list, cMaterialNames[j]);
@@ -53,9 +54,8 @@ bool DamageReactionTable::load(sead::Heap* heap) {
                 if (idx < 0)
                     continue;
 
-                const auto param = obj.getResParameter(idx);
-                const u32 value = *param.getData<u32>();
-                u8& flags = mBuffer[i].reactions[j];
+                const u32 value = *obj.getParameterData<u32>(idx);
+                u8& flags = mBuffer[i].mReactions[j];
                 if (value != 0)
                     flags |= 1u << idx;
                 else
