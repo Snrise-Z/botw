@@ -46,9 +46,13 @@ add_library(gsys OBJECT
   include/gsys/gsysModelAssignRenderInfo.h
   include/gsys/gsysModelAutoAnimation.h
   include/gsys/gsysModelCubeMapDrawer.h
+  include/gsys/gsysModelDebugInfo.h
   include/gsys/gsysModelDrawObj.h
+  include/gsys/gsysModelDrawObjStream.h
   include/gsys/gsysModelDynamicEnvInfo.h
   include/gsys/gsysModelEnum.h
+  include/gsys/gsysModelEnvInfo.h
+  include/gsys/gsysModelJobQueue.h
   include/gsys/gsysModelMgr.h
   include/gsys/gsysModelProceduralShape.h
   include/gsys/gsysModelRenderStatistics.h
@@ -88,6 +92,7 @@ add_library(gsys OBJECT
   include/gsys/gsysIResourceEditorCallback.h
   include/gsys/gsysModelUnit.h
   include/gsys/gsysModelUnitDrawArray.h
+  include/gsys/gsysModelWorkBuffer.h
   include/gsys/gsysOfxLensFlareRig.h
   include/gsys/gsysOfxRig.h
   include/gsys/gsysORUtil.h
@@ -158,7 +163,12 @@ add_library(gsys OBJECT
   src/gsys/gsysModelAssignRenderInfo.cpp
   src/gsys/gsysModelAutoAnimation.cpp
   src/gsys/gsysModelCubeMapDrawer.cpp
+  src/gsys/gsysModelDebugInfo.cpp
   src/gsys/gsysModelDrawObj.cpp
+  src/gsys/gsysModelDrawObjStream.cpp
+  src/gsys/gsysModelEnvInfo.cpp
+  src/gsys/gsysModelJobQueue.cpp
+  src/gsys/gsysModelMgr.cpp
   src/gsys/gsysModelRenderContext.cpp
   src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelRenderUnitNodeArray.cpp
