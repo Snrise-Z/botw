@@ -57,6 +57,7 @@ public:
     bool deleteBoxActorIfAllSlotsFree();
     bool areAllSlotsFree();
     bool calcItemMtx(sead::Matrix34f* out, s32 index);
+    bool calcItemMtxForDemo(sead::Matrix34f* out, s32 index);
     bool isInActiveCarryBoxDemo() const;
 
     s32 getNumItems();
@@ -75,7 +76,6 @@ public:
     f32 getItemDemoProgress(ksys::act::BaseProc* actor, f32 time);
 
     // Not part of this batch (declared for completeness).
-    bool calcItemMtxForDemo(sead::Matrix34f* out, s32 index);
     bool calcItemMtxForGame(sead::Matrix34f* out, s32 index);
 
 private:
