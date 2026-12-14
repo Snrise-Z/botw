@@ -36,6 +36,9 @@ public:
     /// Refreshes the state of the menu and of the camera mode.
     void updateMenuStateAndCameraMode();
 
+    /// Opens the camera rune's menu (the picture-mode controls).
+    void requestCameraMenuOpen();
+
     // The singleton disposer buffer is the first member, so fields start at 0x28.
     u8 _28[0x64b20 - 0x28];  // 0x28
 
@@ -97,6 +100,9 @@ bool isEventPlaying();
 
 /// 0x7100aa8e5c: returns whether an overlay screen is being opened or is already open.
 bool isOverlayScreenOpeningOrOpenMaybe();
+
+/// 0x7100a9ba78: returns whether the given equipment-changed flag is set.
+bool isEquipChangedFlagSet(s32 flag);
 
 /// 0x7100aa94c4: shows or hides the pane of the given layout.
 /// @return whether the pane's visibility changed.
