@@ -47,6 +47,9 @@ target_sources(uking PRIVATE
     UI/euiEffectUser.h
     UI/euiFontMgr.cpp
     UI/euiFontMgr.h
+    UI/euiFrameBufferMultiFilter.cpp
+    UI/euiFrameBufferMultiFilter.h
+    UI/euiFrameBufferUseData.h
     UI/euiGrammar.cpp
     UI/euiGrammar.h
     UI/euiLayoutEx.h
@@ -55,6 +58,8 @@ target_sources(uking PRIVATE
     UI/euiMessageSet.h
     UI/euiMessageString.h
     UI/euiMultiArcResourceAccessor.h
+    UI/euiMultiFilterMaterial.h
+    UI/euiMultiFilterRenderBuffer.h
     UI/euiNwAllocator.h
     UI/euiPartsEx.h
     UI/euiPictureEx.h
