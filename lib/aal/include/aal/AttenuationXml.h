@@ -20,6 +20,17 @@ public:
 
         static const char* text_(s32 type);
     };
+
+    struct CustomCurveSegmentElmType {
+        enum Type : s32 {
+            Pos = 0,
+            Value = 1,
+            Type = 2,
+            Coef = 3,
+        };
+
+        static const char* text_(s32 type);
+    };
 };
 
 }  // namespace aal

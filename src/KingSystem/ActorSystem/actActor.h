@@ -467,6 +467,7 @@ public:
     bool shouldUnloadBecauseOfDistance(u32* out_reason);
 
     void onEnterDelete_() override;
+    void onEnterSleep_() override;
 
     sead::Atomic<bool>& getEventBlocked() { return mIsEventBlocked; }
     sead::Atomic<bool>& getInWater() { return mIsInWater; }
@@ -480,6 +481,8 @@ public:
     sead::BitFlag16& getDrawDistanceFlags() { return mDrawDistanceFlags; }
 
     PhysicsUserTag& getPhysicsUserTag() { return mPhysicsUserTag; }
+
+    PhysicsConstraints& getConstraints() { return mConstraints; }
 
     /// The awareness source holder that carries the actor's own awareness state.
     AwarenessSourceHolder* getAwarenessSourceHolder() const { return mAwarenessSourceHolder; }

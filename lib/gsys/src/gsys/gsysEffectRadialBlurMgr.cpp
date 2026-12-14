@@ -1,8 +1,6 @@
 #include <gsys/gsysEffectRadialBlurMgr.h>
 
-#include <cstring>
-
-#include "KingSystem/Graphics/aglFxRadialBlur.h"
+#include "effect/aglFxRadialBlur.h"
 #include "gsys/gsysParticleScene.h"
 
 namespace gsys {
@@ -11,10 +9,7 @@ namespace {
 
 void copyBlurParameter(agl::fx::RadialBlur::BlurParameter& dst,
                        const agl::fx::RadialBlur::BlurParameter& src) {
-    dst.mType = src.mType;
-    dst.mGroup = src.mGroup;
-    dst.mPriority = src.mPriority;
-    std::memcpy(dst.mParams, src.mParams, sizeof(dst.mParams));
+    dst = src;
 }
 
 }  // namespace
