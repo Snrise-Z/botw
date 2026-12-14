@@ -141,7 +141,8 @@ public:
         IsModelBindInfoLocked = 0x5,
         /// Set while the actor is alive (see isAlive()).
         IsAlive = 0xa,
-        /// Set on actors that other actors can stand on (e.g. the wooden board).
+        /// Set on actors that other actors can stand on (provisional: inferred from
+        /// ObjBoardWoodTriangle01::enter_; no other code reads this bit yet).
         IsStandable = 0x13,
         /// Set while the actor is frozen by the stasis rune.
         IsStasised = 0x18,

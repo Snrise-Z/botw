@@ -70,12 +70,13 @@ private:
     MessageSenderAlwaysResetAtSystemReset mAlwaysResetAtSystemResetSender;
 
     // 0x3f8: buoyancy that was saved from the board's chemical object when the action started.
-    f32 mSavedBuoyancy = 0;
+    f32 mSavedBuoyancy = 1.0f;
     // 0x400
     uking::act::ObjBoardWoodTriangleUserTag mUserTag;
     // 0x460: whether the chemical object's buoyancy has been restored.
     bool mBuoyancyRestored = false;
 };
+KSYS_CHECK_SIZE_NX150(ObjBoardWoodTriangle01, 0x468);
 
 /// Collects the actors that are detected in @a self's board's "LodArea" body into @a out.
 void collectLodAreaChildActors(ObjBoardWoodTriangle01* self, LinkPool<ChildActorLink, 16>& out);

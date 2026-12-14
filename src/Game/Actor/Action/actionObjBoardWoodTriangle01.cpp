@@ -2,7 +2,6 @@
 
 #include "Game/Actor/actActorUtil.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
-#include "KingSystem/ActorSystem/actChemical.h"
 #include "KingSystem/ActorSystem/actLodState.h"
 #include "KingSystem/Chemical/chmObject.h"
 #include "KingSystem/Map/mapObject.h"
@@ -12,11 +11,12 @@
 namespace uking::action {
 
 /// Applies the wind impulses of the actor's chemical elements to its rigid bodies.
-/// The body (0x71002ff594) has not been decompiled yet; only its signature is known.
+/// The body (0x71002ff594) has not been decompiled yet; only its signature is known. Its address
+/// sits in the uking::ai code range, so the namespace may have to move once the body is known.
 void applyWindImpulse(ksys::act::Actor* actor);
 
-// NON_MATCHING: the compiler schedules the initial member stores in a different order; codegen
-// only, the logic and member offsets are identical.
+// NON_MATCHING: the 1.0f member store and the ordering of the member stores differ (the compiler
+// emits one extra instruction); codegen only, the logic and member offsets are identical.
 ObjBoardWoodTriangle01::ObjBoardWoodTriangle01(const InitArg& arg)
     : ksys::act::ai::Action(arg), mSetParentActor(*getActor()), mUnsetParentActor(*getActor()),
       mSetActorFlag13Maybe(*getActor()), mOnBoardSender(*getActor()), mOnBoardSender2(*getActor()),
@@ -126,8 +126,9 @@ bool ObjBoardWoodTriangle01::handleMessage_(const ksys::Message& message) {
     return true;
 }
 
-// NON_MATCHING: the loop index is strength-reduced to a running byte offset instead of being
-// multiplied by the element stride, and the register allocation differs; codegen only.
+// NON_MATCHING: the index/null-check loop form makes the compiler strength-reduce the loop index
+// to a running byte offset instead of multiplying it by the element stride, and the register
+// allocation differs; codegen only. The guard and the comparison operand order are equivalent.
 void ObjBoardWoodTriangle01::updateChildActorLinks() {
     LinkPool<ChildActorLink, 16> collected;
     collectLodAreaChildActors(this, collected);
@@ -173,7 +174,7 @@ void ObjBoardWoodTriangle01::updateChildActorLinks() {
 
         bool found = false;
         for (s32 j = 0; j < collected_links.size(); ++j) {
-            if (link->mProcLink == collected_links[j]->mProcLink) {
+            if (collected_links[j]->mProcLink == link->mProcLink) {
                 found = true;
                 break;
             }
