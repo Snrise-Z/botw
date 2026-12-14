@@ -1,8 +1,8 @@
 #pragma once
 
-#include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 #include "Game/UI/uiDurationTimer.h"
+#include "Game/UI/uiMessageTipsGuideEntry.h"
 #include "Game/UI/uiScreenEx.h"
 #include "KingSystem/System/UI/uiTagProcessor.h"
 
@@ -15,13 +15,6 @@ class Animator;
 }
 
 namespace uking::ui {
-
-/// One entry of the message-tips guide table: the id of the message to display and the name of the
-/// game-data flag that records whether the guide has been seen.
-struct MessageTipsGuideEntry {
-    sead::SafeString message_id;  // 0x00
-    sead::SafeString flag_name;   // 0x10
-};
 
 /// The runtime screen that displays the tips explaining the game's controls.
 class ScreenMessageTipsRunTime : public ScreenEx {

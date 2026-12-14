@@ -71,6 +71,7 @@ target_sources(uking PRIVATE
   uiMapTileTextureSlot.h
   uiMaterialTextureMap.h
   uiMessageGetGearPart.h
+  uiMessageTipsGuideEntry.h
   uiMotorcycleGaugePart.cpp
   uiMotorcycleGaugePart.h
   uiNumberPart.h
