@@ -17,7 +17,8 @@ public:
     static bool testEnemyFlagsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor, int flags);
 
     /// Returns the enemy's parts actor list.
-    ksys::act::ActorParts& getPartsActorList() { return mPartsActorList; }
+    /// final so that accesses through a concrete Enemy are devirtualized, as in the original.
+    ksys::act::ActorParts* getPartsActorList() final override { return &mPartsActorList; }
 
     TargetInfo& getTargetInfo() { return mTargetInfo; }
     const TargetInfo& getTargetInfo() const { return mTargetInfo; }
