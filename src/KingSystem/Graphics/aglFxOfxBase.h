@@ -13,6 +13,19 @@ class OfxBase : public agl::env::EnvObj {
 public:
     void setEnable(bool enable);
     void loadPresetByIndex(int index, bool force);
+
+    virtual s16 getTypeID() const = 0;
+
+    /// Draws the debug representation of the effect.
+    virtual void drawDebugOfx(agl::DrawContext* context, s32 index) const;
+
+    /// Requests that the effect include itself in the next debug draw.
+    void requestDebugDraw() { mDrawDebugFlags |= 0x80; }
+
+protected:
+    // The members of agl::env::EnvObj end at 0x10a; its tail padding is reused here.
+    u8 _10a[0xcc8 - 0x10a];  // 0x10a
+    u16 mDrawDebugFlags;     // 0xcc8
 };
 
 }  // namespace agl::fx
