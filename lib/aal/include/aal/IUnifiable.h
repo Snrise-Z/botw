@@ -11,7 +11,7 @@ class Listener;
 /// Interface for objects whose position takes part in unified-audio placement.
 class IUnifiable {
 public:
-    virtual ~IUnifiable() = default;
+    virtual ~IUnifiable() { ; }
 
     /// Computes the object position relative to @p listener. Returns whether a position was
     /// produced.
