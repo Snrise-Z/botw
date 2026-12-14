@@ -2,8 +2,8 @@
 
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/System/UI/euiMessageSet.h"
-#include "nn/ui2d/ui2d_Layout.h"
 #include "KingSystem/System/UI/ui2dTextBox.h"
+#include "nn/ui2d/ui2d_Layout.h"
 
 namespace eui {
 

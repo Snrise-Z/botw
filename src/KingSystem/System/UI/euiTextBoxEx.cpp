@@ -25,14 +25,14 @@ namespace eui {
 
 namespace {
 
-/// Allocates memory in the layout's pool.
+/// Allocates memory in the layout's pool. The SDK header declares
+/// nn::ui2d::Layout::AllocateMemory as returning void, but it returns the allocated memory.
 void* allocateLayoutMemory(size_t size, size_t alignment) {
-    typedef void (*AllocateDeclared)(size_t);
-    typedef void* (*AllocateFunction)(size_t);
+    typedef void (*AllocateDeclared)(size_t, size_t);
+    typedef void* (*AllocateFunction)(size_t, size_t);
     AllocateFunction allocate = reinterpret_cast<AllocateFunction>(
         static_cast<AllocateDeclared>(&nn::ui2d::Layout::AllocateMemory));
-    (void)alignment;
-    return allocate(size);
+    return allocate(size, alignment);
 }
 
 }  // namespace
