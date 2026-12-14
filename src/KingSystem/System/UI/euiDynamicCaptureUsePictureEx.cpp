@@ -1,7 +1,5 @@
 #include "KingSystem/System/UI/euiDynamicCaptureUsePictureEx.h"
 
-#include <nn/ui2d/ui2d_Layout.h>
-
 namespace eui {
 
 DynamicCaptureUsePictureEx::DynamicCaptureUsePictureEx(const nn::ui2d::ResPicture* res,
@@ -18,15 +16,6 @@ DynamicCaptureUsePictureEx::~DynamicCaptureUsePictureEx() = default;
 void DynamicCaptureUsePictureEx::setupDynamicCapture(DynamicCapturePane* pane, u8 material_index) {
     mDynamicCapturePane = pane;
     mMaterialIndex = material_index;
-}
-
-void DynamicCaptureUsePictureEx::Calculate(nn::ui2d::DrawInfo& draw_info,
-                                           nn::ui2d::Pane::CalculateContext& context, bool arg) {
-    if (mDynamicCapturePane)
-        mDynamicCapturePane->applyTextureInfoToMaterialForCalculate(
-            this, context.mLayout->GetSize(), mMaterialIndex);
-
-    nn::ui2d::Picture::Calculate(draw_info, context, arg);
 }
 
 void DynamicCaptureUsePictureEx::DrawSelf(nn::ui2d::DrawInfo& draw_info,
