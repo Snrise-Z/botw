@@ -51,7 +51,7 @@ public:
     struct RenderUnitInitData {
         u8 mValid;                  // 0x00
         u8 _01[0x3];                // 0x01
-        u32 mSubMeshRangeNum;       // 0x04
+        u32 mPassPriority;          // 0x04
         u8 mSubMeshPriorities[15];  // 0x08
     };
 

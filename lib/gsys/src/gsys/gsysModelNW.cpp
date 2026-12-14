@@ -95,7 +95,7 @@ ModelRenderUnitNW* ModelNW::createRenderUnit_(int shape_index, RenderUnitInitDat
     ModelRenderUnitNW* unit = mRenderUnits[shape_index];
     if (unit) {
         init_data->mValid = 1;
-        init_data->mSubMeshRangeNum = unit->mSubMeshRangeNum;
+        init_data->mPassPriority = unit->getPassPriority();
         for (int i = 0; i < 15; ++i) {
             init_data->mSubMeshPriorities[i] =
                 static_cast<u8>((unit->mSubMeshPriorities[i >> 3] >> ((i & 7) * 2)) & 0x3);
@@ -116,7 +116,7 @@ bool ModelNW::initRenderUnit_(ModelRenderUnitNW* unit, int shape_index,
         return false;
 
     if (init_data.mValid) {
-        unit->mSubMeshRangeNum = init_data.mSubMeshRangeNum;
+        unit->setPassPriority(init_data.mPassPriority);
         for (int i = 0; i < 15; ++i) {
             const int word = i >> 3;
             const int shift = (i & 7) * 2;

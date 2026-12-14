@@ -29,8 +29,6 @@ class ModelUnit;
 /// One renderable unit of a model.
 class ModelRenderUnit {
 public:
-    friend class ModelNW;
-
     virtual ~ModelRenderUnit();
 
     virtual bool initialize(const ModelUnit* unit, int unit_idx, sead::Heap* heap);
@@ -57,14 +55,19 @@ public:
     const ModelUnit* getModelUnit() const { return mModelUnit; }
     void setRenderStateBit(u8 bit) { mRenderStateBit = bit; }
 
+    u32 getPassPriority() const { return mPassPriority; }
+    void setPassPriority(u32 priority) { mPassPriority = priority; }
+
 protected:
     /// The unit that owns this render unit.
     const ModelUnit* mModelUnit;  // 0x08
-    u32 mSubMeshRangeNum;         // 0x10
-    u16 mShapeIndex;              // 0x14
-    u16 mMaterialIndex;           // 0x16
-    u8 mRenderStateBit;           // 0x18
-    u8 _19[0x20 - 0x19];          // 0x19
+    /// Packed render pass priorities; the high bits hold the main pass priority, the low bits the
+    /// secondary one. Used to sort procedural render units in the render queue.
+    u32 mPassPriority;    // 0x10
+    u16 mShapeIndex;      // 0x14
+    u16 mMaterialIndex;   // 0x16
+    u8 mRenderStateBit;   // 0x18
+    u8 _19[0x20 - 0x19];  // 0x19
 };
 KSYS_CHECK_SIZE_NX150(ModelRenderUnit, 0x20);
 
