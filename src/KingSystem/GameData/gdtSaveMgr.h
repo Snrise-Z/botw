@@ -38,19 +38,23 @@ class SaveMgr {
 public:
     struct InitArg {
         sead::Heap* heap;
-        u32 _8;
+        /// Size of the dual heap that is created for the save manager.
+        u32 heap_size;
         u32 buf_size;
         u32 buf_alignment;
         u32 size2;
         u32 thread_priority;
-        u32 _1c;
+        /// Stack size of the save manager thread.
+        u32 thread_stack_size;
         sead::CoreIdMask thread_affinity;
         sead::SafeString save_common_str = "save_common";
         sead::SafeString save_act_str = "save_act";
         bool is_demo = false;
         sead::SafeString save_rid_demo_dir;
-        sead::Heap* _60 = nullptr;
-        u32 _68 = 0;
+        /// Secondary heap of the save manager's dual heap.
+        sead::Heap* heap2 = nullptr;
+        /// Extra capacity added to the save data buffer when a debug heap is available.
+        u32 extra_buffer_size = 0;
         u32 _6c;
     };
     KSYS_CHECK_SIZE_NX150(InitArg, 0x70);

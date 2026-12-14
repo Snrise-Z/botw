@@ -15,16 +15,16 @@ public:
 private:
     /* 0x00 */ Actor* mActor;
     /* 0x08 */ sead::Vector3f mVec = sead::Vector3f::zero;
-    /* 0x14 */ f32 _14 = 0;
-    /* 0x18 */ f32 _18 = 0;
-    /* 0x1c */ f32 _1c = 0;
-    /* 0x20 */ f32 _20 = 0;
-    /* 0x24 */ f32 _24 = 0;
-    /* 0x28 */ f32 _28 = 1.0f;
+    /* 0x14 */ f32 mEyeRotRateLR = 0;
+    /* 0x18 */ f32 mEyeRotRateUD = 0;
+    /* 0x1c */ f32 mMinRotPerFrame = 0;
+    /* 0x20 */ f32 mMaxRotPerFrame = 0;
+    /* 0x24 */ u32 mFlags = 0;
+    /* 0x28 */ f32 mRotRate = 1.0f;
     /* 0x2c */ f32 _2c;
-    /* 0x30 */ f32 _30 = 0;
-    /* 0x38 */ u64 _38 = 0;
-    /* 0x40 */ f32 _40 = 0;
+    /* 0x30 */ s32 mBoneBufferSize = 0;
+    /* 0x38 */ void* mBoneBuffer = nullptr;
+    /* 0x40 */ s32 mNumBones = 0;
 };
 KSYS_CHECK_SIZE_NX150(BoneControlEyeball, 0x48);
 

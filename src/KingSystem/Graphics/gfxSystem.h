@@ -31,13 +31,13 @@ class System : public gsys::IResourceEditorCallback,
 public:
     ~System() override;
 
-    void calcScene(float dt) override;
-    void calcSceneRenderFlags(u32 view_index) override;
-    void drawTerrainAndSkyOcclusionPass(u32 view_index) override;
+    void calcModelSceneFrame(float dt) override;
+    void calcModelSceneCalcRenderView(u32 view_index) override;
+    void drawModelSceneBG(u32 view_index) override;
     void drawModelSceneOpa(u32 view_index) override;
-    void drawDeferredShadingAndAnalyzePasses(u32 view_index) override;
-    void drawSplitViewportAndDepthDownsample(u32 view_index) override;
-    void drawDebugOverlays(u32 view_index) override;
+    void drawModelSceneXlu(u32 view_index) override;
+    void drawModelScenePfx(u32 view_index) override;
+    void drawModelSceneFinalImage(u32 view_index) override;
 
     void setupRenderPassViewProj(int view_index, void* view_proj) override;
 
