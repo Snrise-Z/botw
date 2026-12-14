@@ -13,7 +13,8 @@ namespace uking::act {
 class ActorOption : public DynamicActor {
     SEAD_RTTI_OVERRIDE(ActorOption, DynamicActor)
 public:
-    /// Records another actor together with its transform and velocity.
+    /// Records where and how another actor attacked this actor, together with that actor's
+    /// transform and velocity. The same record is used by other attacker-tracking actors.
     class AttackerInfo {
     public:
         AttackerInfo() {}
@@ -23,9 +24,14 @@ public:
         /* 0x40 */ sead::Vector3f mPosition = sead::Vector3f::zero;
         /* 0x4c */ sead::Vector3f mVelocity = sead::Vector3f::zero;
         /* 0x58 */ u32 mFlags = 0;
-        /* 0x5c */ bool _5c = false;
-        /* 0x5d */ bool _5d = false;
+        /// Cleared by the attacker-info setters and set once the caller has finished storing
+        /// the record.
+        /* 0x5c */ bool mIsValid = false;
+        /// Set when the attacker is an arrow: its velocity was subtracted from the stored
+        /// transform so that the hit position can be reconstructed.
+        /* 0x5d */ bool mIsArrow = false;
     };
+    KSYS_CHECK_SIZE_NX150(AttackerInfo, 0x60);
 
     explicit ActorOption(const CreateArg& arg) : DynamicActor(arg) { mJobPriority = 1; }
     ~ActorOption() override;
