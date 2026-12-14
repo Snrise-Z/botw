@@ -1,10 +1,12 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadListImpl.h>
 #include <prim/seadBitFlag.h>
 #include <prim/seadSafeString.h>
 
 #include "aal/SoundParam.h"
+#include "aal/SpatialSetting.h"
 #include "aal/VirtualizeMode.h"
 #include "xlink2/xlink2ResourceAccessorSLink.h"
 
@@ -18,6 +20,7 @@ namespace aal {
 
 class Arbiter;
 class AssetInfo;
+class Emitter;
 class Handle;
 class MarkerController;
 class SoundGroup;
@@ -31,10 +34,13 @@ public:
         Stopped = 7,
     };
 
+    struct SetupInfo;
+
     SoundSource();
     virtual ~SoundSource();
 
     void initialize(sead::Heap* heap);
+    s32 setup(const AssetInfo& info, const SetupInfo* setupInfo);
     void finalize();
     void reset();
     void spatialCalc();
@@ -43,6 +49,7 @@ public:
     void stop(f32 fade_out_time, f32 rate);
     void execOnDestroyWaveAsset(u64 assetId, u64 waveId, bool unknown1, bool unknown2);
     void detachSoundGroup();
+    void execOnFinalizeEmitter();
     bool isAttachedSound() const;
 
     void pause(bool paused, f32 fade_time);
@@ -70,6 +77,7 @@ public:
 
 private:
     friend class Arbiter;
+    friend class Emitter;
 
     u8 _8[0x4];                             // 0x008
     volatile State mState;                  // 0x00c (read without caching)
@@ -87,11 +95,14 @@ private:
     SoundParam mParam;                      // 0x078
     u8 _b8[0x30];                           // 0x0b8
     SoundGroup* mSoundGroup;                // 0x0e8
-    u8 _f0[0xb0];                           // 0x0f0
+    Emitter* mEmitter;                      // 0x0f0
+    u8 _f8[0x28];                           // 0x0f8
+    SpatialSetting mSpatialSetting;         // 0x120
     SpatialCalculator* mSpatialCalculator;  // 0x1a0
     u8 _1a8[0x10];                          // 0x1a8
     MarkerController* mMarkerController;    // 0x1b8
-    u8 _1c0[0x30];                          // 0x1c0
+    u8 _1c0[0x20];                          // 0x1c0
+    sead::ListNode mListNode;               // 0x1e0
 };
 
 KSYS_CHECK_SIZE_NX150(SoundSource, 0x1f0);

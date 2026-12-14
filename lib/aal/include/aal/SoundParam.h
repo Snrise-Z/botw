@@ -11,7 +11,7 @@ namespace aal {
 class SoundParam {
 public:
     SoundParam();
-    virtual ~SoundParam();
+    virtual ~SoundParam() = default;
 
     void reset();
 
