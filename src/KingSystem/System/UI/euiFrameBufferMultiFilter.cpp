@@ -55,8 +55,7 @@ void FrameBufferMultiFilter::initialize(sead::Heap* heap, const nn::ui2d::Pane& 
         mMultiFilter = InitializeMultiFilter(heap, pane, layout);
     }
 
-    reinterpret_cast<MultiFilterRenderBuffer*>(&mRenderBuffer)->mRenderTargetColor[0] =
-        &mRenderTargetColor;
+    mRenderBuffer.setRenderTargetColor(0, &mRenderTargetColor);
 
     const nn::ui2d::ResExtUserData* alpha_data = pane.FindExtUserDataByName("FrameBufferAlpha");
     if (alpha_data) {

@@ -4,6 +4,7 @@
 #include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
 
+#include "KingSystem/ActorSystem/actCCAccessor.h"
 #include "KingSystem/Physics/physDefines.h"
 
 namespace ksys::phys {
@@ -21,11 +22,25 @@ public:
     RigidBody* getRigidBody() const;
     ContactPointInfo* getContactPointInfo() const;
 
+    /// Sets the movement speed forwarded to the controller's character states.
+    /// The body (0x7100f5e7f0) has not been decompiled yet; only its signature is known.
+    void setSpeed(f32 speed);
+
+    /// Sets the angular velocity of the controller's rigid bodies.
+    /// The body (0x7100f5fb24) has not been decompiled yet; only its signature is known.
+    void setAngularVelocity(const sead::Vector3f& velocity);
+
     /// Mass of the controller's rigid body.
     float getMass() const;
 
     /// Whether the character controller allows climbing on water surfaces.
     bool isWaterClimbEnabled() const { return mFlags1.isOnBit(2); }
+
+    /// Changes the controller's character state (motion type).
+    void setMotionType(ksys::act::MotionType motion_type);
+
+    /// Enables or disables stepping up onto ledges.
+    void setEnableStepUp(bool enabled);
 
     /// Whether the character controller is resting on the ground.
     bool isOnGround();

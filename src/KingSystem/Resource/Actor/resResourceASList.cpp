@@ -147,44 +147,44 @@ bool ASList::m7_() {
     for (auto& as : mASDefines)
         as.as = nullptr;
 
-    _2b0 = 0;
-    _2b1 = 0;
-    _2b2 = 0;
-    _2b3 = 0;
+    mMaxPriority = 0;
+    mAssetCount = 0;
+    mHasPartialPlayback = 0;
+    mAssetTypeFlags = 0;
     return true;
 }
 
 void ASList::addAS_(s32 index, AS* as) {
     mASDefines[index].as = as;
 
-    _2b0 = _2b0 > as->mPriority ? _2b0 : as->mPriority;
+    mMaxPriority = mMaxPriority > as->mPriority ? mMaxPriority : as->mPriority;
 
     const auto as_counter = as->mAssetCount;
-    if (_2b1 == 0) {
-        _2b1 = as_counter;
-        _2b3 = as->mAssetTypeFlags;
+    if (mAssetCount == 0) {
+        mAssetCount = as_counter;
+        mAssetTypeFlags = as->mAssetTypeFlags;
     } else {
         u8* flags1;
         u8* flags2;
-        if (as_counter > _2b1) {
-            _2b1 = as_counter;
+        if (as_counter > mAssetCount) {
+            mAssetCount = as_counter;
             flags1 = &as->mAssetTypeFlags;
-            flags2 = &_2b3;
+            flags2 = &mAssetTypeFlags;
         } else {
-            flags1 = &_2b3;
+            flags1 = &mAssetTypeFlags;
             flags2 = &as->mAssetTypeFlags;
         }
 
         for (int i = 0; i < 6; ++i) {
             const auto mask = 1u << i;
             if ((*flags1 & mask) == 0 && (*flags2 & mask) != 0) {
-                _2b3 |= mask;
-                _2b1++;
+                mAssetTypeFlags |= mask;
+                mAssetCount++;
             }
         }
     }
 
-    _2b2 |= as->mHasPartialPlayback;
+    mHasPartialPlayback |= as->mHasPartialPlayback;
 }
 
 const char* ASList::getASFileName(const sead::SafeString& name) const {
