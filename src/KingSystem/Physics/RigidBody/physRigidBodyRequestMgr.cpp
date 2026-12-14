@@ -160,13 +160,13 @@ void RigidBodyRequestMgr::removeRigidBody(ContactLayerType type, RigidBody* body
 
     _b0.eraseIf([body](Unk6* entry) { return entry->body == body; });
 
-    if (body->mFlags.isOn(RigidBody::Flag::_400))
+    if (body->mFlags.isOn(RigidBody::Flag::GravitySuspended))
         _c8.eraseIf([body](Unk4* entry) { return entry->body == body; });
 
     mImpulseEntries.eraseIf(
         [body](ImpulseEntry* entry) { return entry->body_a == body || entry->body_b == body; });
 
-    if (body->mFlags.isOn(RigidBody::Flag::_800000)) {
+    if (body->mFlags.isOn(RigidBody::Flag::HasConstraints)) {
         mConstraints.eraseIf([body](Constraint* constraint) {
             if (!constraint->hasBody())
                 return false;
@@ -184,7 +184,7 @@ void RigidBodyRequestMgr::removeRigidBody(ContactLayerType type, RigidBody* body
         });
     }
 
-    body->mFlags.reset(RigidBody::Flag::_400);
+    body->mFlags.reset(RigidBody::Flag::GravitySuspended);
 }
 
 bool RigidBodyRequestMgr::onMaxPositionExceeded(ContactLayerType layer_type, RigidBody* body) {
@@ -236,34 +236,34 @@ bool RigidBodyRequestMgr::onWaterContact(const LayerContactPointInfo::ContactEve
         if (MaterialMask(event.material_a.raw).getMaterial() != Material::Water)
             return false;
 
-        if (event.body_b->mFlags.isOn(RigidBody::Flag::_10000))
+        if (event.body_b->mFlags.isOn(RigidBody::Flag::HasWaterContact))
             return false;
 
-        event.body_b->mFlags.change(RigidBody::Flag::_10000, true);
+        event.body_b->mFlags.change(RigidBody::Flag::HasWaterContact, true);
         return true;
     }
 
     if (event.body_a->getType() != RigidBody::Type::TerrainHeightField) {
         MaterialMask mask(event.material_a.raw);
         if (mask.getFloorCode() == FloorCode::Fall) {
-            if (event.body_b->mFlags.isOn(RigidBody::Flag::_8000))
+            if (event.body_b->mFlags.isOn(RigidBody::Flag::HasWaterfallContact))
                 return false;
 
-            event.body_b->mFlags.change(RigidBody::Flag::_8000, true);
+            event.body_b->mFlags.change(RigidBody::Flag::HasWaterfallContact, true);
         } else {
-            if (event.body_b->mFlags.isOn(RigidBody::Flag::_4000))
+            if (event.body_b->mFlags.isOn(RigidBody::Flag::HasWaterVolumeContact))
                 return false;
 
-            event.body_b->mFlags.change(RigidBody::Flag::_4000, true);
+            event.body_b->mFlags.change(RigidBody::Flag::HasWaterVolumeContact, true);
         }
 
         return true;
     }
 
-    if (event.body_b->mFlags.isOn(RigidBody::Flag::_2000))
+    if (event.body_b->mFlags.isOn(RigidBody::Flag::HasWaterTerrainContact))
         return false;
 
-    event.body_b->mFlags.change(RigidBody::Flag::_2000, true);
+    event.body_b->mFlags.change(RigidBody::Flag::HasWaterTerrainContact, true);
     return true;
 }
 
