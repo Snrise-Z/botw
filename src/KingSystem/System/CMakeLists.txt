@@ -67,7 +67,6 @@ target_sources(uking PRIVATE
     UI/euiMessageString.h
     UI/euiMultiArcResourceAccessor.h
     UI/euiMultiFilterMaterial.h
-    UI/euiMultiFilterRenderBuffer.h
     UI/euiNwAllocator.h
     UI/euiPartsEx.h
     UI/euiPictureEx.h

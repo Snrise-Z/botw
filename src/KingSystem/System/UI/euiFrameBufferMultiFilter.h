@@ -6,7 +6,6 @@
 
 #include "KingSystem/System/UI/euiFrameBufferUseData.h"
 #include "KingSystem/System/UI/euiMultiFilterMaterial.h"
-#include "KingSystem/System/UI/euiMultiFilterRenderBuffer.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
