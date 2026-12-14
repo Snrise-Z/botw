@@ -16,6 +16,7 @@ class ModelSceneEnv : public ModelSceneComponent {
 public:
     class Parts;
     struct InitializeArg;
+    struct ApplyCallbackArg;
 
     /// A set of environment parts. Parts sets that hold binary or string data are created as
     /// derived classes which override the processing steps below.
