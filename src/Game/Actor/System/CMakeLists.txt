@@ -62,6 +62,8 @@ target_sources(uking PRIVATE
     actMessageSenderNestSwarmMaybe.h
     actMessageSenderWeaponHitNoDamage.cpp
     actMessageSenderWeaponHitNoDamage.h
+    actPriestBossCloneCtrl.cpp
+    actPriestBossCloneCtrl.h
     actPriestBossMetaAIUnit.h
     actRegistedActorEntry.h
     actRegistedActorLinks.cpp
