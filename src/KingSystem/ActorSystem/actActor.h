@@ -128,6 +128,14 @@ struct ActorUniqueName {
 };
 KSYS_CHECK_SIZE_NX150(ActorUniqueName, 0x30);
 
+/// Per-actor death/disappear state. getDieInfo() returns the instance embedded in the actor.
+struct DieInfo {
+    /* 0x0 */ u32 _0;
+    /// Set to 1 while the actor's death/disappear sequence is running.
+    /* 0x4 */ u32 mState;
+};
+KSYS_CHECK_SIZE_NX150(DieInfo, 0x8);
+
 class Actor : public BaseProc, public ActorMessageTransceiver::IHandler {
 public:
     enum class StasisFlag {
@@ -436,6 +444,9 @@ public:
     virtual void onPlacementObjReset();
     virtual void getAtk();
     virtual ActorContactCollector* getContactCollector();
+
+    /// Emits the effect that plays while the actor disappears.
+    void emitDisappearEffect();
     virtual IDamageManager* getDamageMgr();
     virtual uking::MagneComponent* getMagneComponent();
     virtual void m129();
@@ -444,7 +455,8 @@ public:
     virtual uking::act::Rideable* getRideableUnchecked();
     virtual uking::act::Rideable::ProcLink* getRiderLink();
     virtual uking::act::DropData* getDropData();
-    virtual void m135();
+    /// Returns the actor's death/disappear state, or null if the actor has none.
+    virtual DieInfo* getDieInfo();
     virtual LifeRecoverInfo* getLifeRecoverInfo();
     virtual void m137();
     virtual void m138();
