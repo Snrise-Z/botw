@@ -18,6 +18,10 @@ public:
     /// Queues a state change.
     void changeState(StateBase* state) { mImpl.changeState(state); }
 
+    /// Creates the state that was requested through the state factory and makes it the current
+    /// one.
+    virtual void replaceState() { mImpl.replaceState(); }
+
 protected:
     StateFactory<T> mFactory;   // 0x08
     BoundState<T> mBoundState;  // 0x10

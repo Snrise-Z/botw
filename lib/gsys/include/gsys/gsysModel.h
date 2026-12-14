@@ -108,6 +108,7 @@ public:
 
     void setBoneLocalMatrix(const BoneAccessKey& key, const sead::Matrix34f& matrix,
                             const sead::Vector3f& scale);
+    void setBoneWorldMatrix(const BoneAccessKey& key, const sead::Matrix34f& matrix);
 
     // For internal use.
     void add_(IModelAccesssHandle* handle) const;
