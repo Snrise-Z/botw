@@ -24,7 +24,7 @@ public:
             const auto& getDivideFlag() const { return *mDivideFlag; }
             const auto& getImpulseRate() const { return *mImpulseRate; }
             const auto& getDivideRate() const { return *mDivideRate; }
-            bool is100() const { return _100; }
+            bool isEnabled() const { return mIsEnabled; }
 
         private:
             agl::utl::Parameter<sead::FixedSafeString<64>> mTypeName;
@@ -33,7 +33,7 @@ public:
             agl::utl::Parameter<float> mDivideRate;
             // Always initialised to true by the constructor. No decompiled caller reads it, so its
             // purpose could not be recovered.
-            bool _100 = true;
+            bool mIsEnabled = true;
         };
         KSYS_CHECK_SIZE_NX150(ReceiveObj, 0x108);
 
@@ -46,7 +46,7 @@ public:
             const auto& getAttackVector() const { return *mAttackVector; }
             const auto& getAttackPoint() const { return *mAttackPoint; }
             const auto& getImpulsePower() const { return *mImpulsePower; }
-            bool is130() const { return _130; }
+            bool isEnabled() const { return mIsEnabled; }
 
         private:
             agl::utl::Parameter<sead::FixedSafeString<64>> mTypeName;
@@ -56,7 +56,7 @@ public:
             agl::utl::Parameter<float> mImpulsePower;
             // Always initialised to false by the constructor. No decompiled caller reads it, so its
             // purpose could not be recovered.
-            bool _130 = false;
+            bool mIsEnabled = false;
         };
         KSYS_CHECK_SIZE_NX150(ImpulseObj, 0x138);
 
