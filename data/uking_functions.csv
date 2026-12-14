@@ -75150,7 +75150,7 @@ Address,Quality,Size,Name
 0x0000007100d797c8,U,000132,
 0x0000007100d7984c,O,000100,_ZN4ksys3act9AwarenessD1Ev
 0x0000007100d798b0,O,000300,_ZN4ksys3act9Awareness8finalizeEv
-0x0000007100d799dc,O,000020,_ZN4ksys3act9Awareness4Unk1D2Ev
+0x0000007100d799dc,O,000020,_ZN4ksys3act9Awareness16DeferredJobQueueD2Ev
 0x0000007100d799f0,O,000108,_ZN4ksys3act9AwarenessD0Ev
 0x0000007100d79a5c,O,000468,_ZN4ksys3act9Awareness4initERKNS1_7InitArgEPN4sead4HeapE
 0x0000007100d79c30,m,002528,_ZN4ksys3act9Awareness14loadSystemDataEv
@@ -75167,7 +75167,7 @@ Address,Quality,Size,Name
 0x0000007100d7aac0,U,000128,
 0x0000007100d7ab40,U,000128,
 0x0000007100d7abc0,U,000128,
-0x0000007100d7ac40,O,000052,_ZN4ksys3act9Awareness4Unk1D0Ev
+0x0000007100d7ac40,O,000052,_ZN4ksys3act9Awareness16DeferredJobQueueD0Ev
 0x0000007100d7ac74,O,000004,_ZN4sead11TreeMapNodeINS_18OrderedSetItemImplIN4ksys3act9Awareness12TerrorFilterEEEED2Ev
 0x0000007100d7ac78,O,000004,_ZN4sead10OrderedSetIN4ksys3act9Awareness12TerrorFilterEE4NodeD0Ev
 0x0000007100d7ac7c,O,000032,_ZN4sead10OrderedSetIN4ksys3act9Awareness12TerrorFilterEE4Node6erase_Ev
@@ -75239,7 +75239,7 @@ Address,Quality,Size,Name
 0x0000007100d7eee8,U,000128,
 0x0000007100d7ef68,O,000004,_ZN4ksys3act17calcAwarenessHashERKN4sead14SafeStringBaseIcEE
 0x0000007100d7ef6c,U,000116,
-0x0000007100d7efe0,O,000036,_ZN4ksys3act9Awareness4Unk18finalizeEv
+0x0000007100d7efe0,O,000036,_ZN4ksys3act9Awareness16DeferredJobQueue8finalizeEv
 0x0000007100d7f004,U,000040,
 0x0000007100d7f02c,U,000132,
 0x0000007100d7f0b0,U,000044,sinit_actAwarenessMiscUtils
