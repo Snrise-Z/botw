@@ -20,8 +20,8 @@ void EnemyEscapeRoot::loadParams_() {
 
 void EnemyEscapeRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     if (uking::act::isBlownOffDamageType(mActor) ||
-        testRootAiFlag2(ksys::act::ai::RootAiFlag2::_0) ||
-        testRootAiFlag2(ksys::act::ai::RootAiFlag2::_4)) {
+        testRootAiFlag2(ksys::act::ai::RootAiFlag2::InBattle) ||
+        testRootAiFlag2(ksys::act::ai::RootAiFlag2::Reacting)) {
         const sead::Vector3f forward = mActor->getMtx().getBase(2);
         sead::Vector3f dir = *mTargetPos_d;
         dir -= mActor->getMtx().getTranslation();

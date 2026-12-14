@@ -62,7 +62,7 @@ SEAD_SINGLETON_DISPOSER_IMPL(ModelCreator)
 void ModelCreator::init(sead::Heap* heap) {
     loadUMiiConstructionInfo(heap);
     loadUmiiBnetfp(heap);
-    mPath._9 = false;
+    mPath.mIsEnabled = false;
 }
 
 void ModelCreator::stubbed() {}
