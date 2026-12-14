@@ -43,7 +43,7 @@ public:
     bool mSkipBymlSarcSizeCheck = false;         // 0x3d9
     bool _3da = false;                           // 0x3da
     bool _3db = false;                           // 0x3db
-    bool _3dc = false;                           // 0x3dc
+    bool mDisableVillagers = false;              // 0x3dc
     bool mIsPatrol = false;                      // 0x3dd
     sead::FixedSafeString<32> _3e0;              // 0x3e0
     bool _418 = false;                           // 0x418

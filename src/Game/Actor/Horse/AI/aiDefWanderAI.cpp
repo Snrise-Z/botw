@@ -86,7 +86,7 @@ void DefWanderAI::calc_() {
     if (!child->isFinished() && !child->isFailed())
         return;
 
-    auto* nav_mesh = getActor()->m45();
+    auto* nav_mesh = getActor()->getNavMeshCharacter();
     const s32 is_prey_or_swarm = ksys::act::isPreyOrSwarm(getActor());
     if (nav_mesh && is_prey_or_swarm && (nav_mesh->getNavMeshInfo() & 0xffff) == 0x17) {
         resetWaitTimer();
