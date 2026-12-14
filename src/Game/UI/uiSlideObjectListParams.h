@@ -37,13 +37,14 @@ public:
     sead::Vector2f mOuterMargin;        // 0x290
     sead::Vector2f mInnerMargin;        // 0x298
 
-    // Layout flags configured by individual screens; their exact meaning is not yet known.
-    bool _2a0;  // 0x2a0
-    bool _2a1;  // 0x2a1
-    bool _2a2;  // 0x2a2
-    bool _2a3;  // 0x2a3
-    bool _2a4;  // 0x2a4
-    bool _2a5;  // 0x2a5
+    // Layout toggles configured by the individual screens. Their exact effect is not fully
+    // known yet; the names describe the aspect of the layout they are expected to control.
+    bool mIsVertical;         // 0x2a0
+    bool mIsInfiniteScroll;   // 0x2a1
+    bool mHasContentButtons;  // 0x2a2
+    bool mHasPageNavi;        // 0x2a3
+    bool mHasDebugDraw;       // 0x2a4
+    bool mHasGuideParts;      // 0x2a5
 
     // Optional factory used by SlideObjectList::bindPageLayouts to create page layouts.
     void* mPageLayoutFactory;  // 0x2a8

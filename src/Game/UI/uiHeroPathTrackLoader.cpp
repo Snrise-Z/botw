@@ -1,6 +1,17 @@
 #include "Game/UI/uiHeroPathTrackLoader.h"
 
+#include <cstring>
+#include <filedevice/seadFileDeviceMgr.h>
+#include <heap/seadExpHeap.h>
+#include <math/seadMathCalcCommon.h>
+#include <prim/seadSafeString.h>
+#include "Game/AOC/aocHardModeManager.h"
+#include "Game/UI/uiUtils.h"
+#include "KingSystem/AOC/aocManager.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+#include "KingSystem/GameData/gdtSaveMgr.h"
+#include "KingSystem/System/PlayReportMgr.h"
+#include "KingSystem/System/ProductReporter.h"
 
 namespace uking::ui {
 
@@ -37,6 +48,64 @@ void wrapTrackIndex(s32& block, s32& record, s32& pos) {
         record = 0;
         pos = 0;
     }
+}
+
+/// The number of points a track block can hold.
+constexpr s32 cPointsPerBlock = 0x38400;
+
+/// The number of points that are discarded when the work buffers are compacted.
+constexpr s32 cPointCompactionShift = 7200;
+
+/// Number of points per map grid cell, used when encoding a point.
+constexpr s32 cPointsPerMapCell = 150;
+
+/// Encodes a hero path point. @return whether the point is within the encodable range.
+bool encodeHeroPathPoint(f32 x, f32 y, bool flag, u32* out_value, u8* out_flags) {
+    const s32 ix = static_cast<s32>(x);
+    const s32 iy = static_cast<s32>(y);
+
+    const s32 ax = sead::Mathi::abs(ix);
+    const s32 ay = sead::Mathi::abs(iy);
+
+    s32 x_field = ax & 0x1fff;
+    if (x < 0.0f)
+        x_field |= 0x2000;
+
+    s32 y_field = ay & 0xfff;
+    if (y < 0.0f)
+        y_field |= 0x1000;
+
+    const s32 map_index = (iy + 4000) / cPointsPerMapCell + ((ix + 5000) / cPointsPerMapCell) * 54;
+    if (map_index & 0xf000)
+        return false;
+
+    u32 value = static_cast<u32>(y_field) | (static_cast<u32>(x_field) << 13);
+    if (flag)
+        value |= 0x8000000;
+    value |= static_cast<u32>(map_index) << 28;
+
+    *out_value = value;
+    *out_flags = static_cast<u8>(map_index >> 4);
+    return true;
+}
+
+/// Reads the (block, record, position) of the last recorded point.
+/// @return whether the point was recorded and could be decoded.
+bool decodeLastPoint(const sead::Buffer<u32>& points, s32 count, s32* out_x, s32* out_y) {
+    if (count <= 0)
+        return false;
+
+    const u32 point = points[count - 1];
+    s32 x = static_cast<s32>(point >> 13 & 0x1fff);
+    if (point & 0x4000000)
+        x = -x;
+    s32 y = static_cast<s32>(point & 0xfff);
+    if (point & 0x1000)
+        y = -y;
+
+    *out_x = x;
+    *out_y = y;
+    return true;
 }
 
 }  // namespace
@@ -161,6 +230,368 @@ void HeroPathTrackLoader::buildFromTrackBlocks() {
     }
 
     unloadTrackBlocksAndSyncPlayReportTrack();
+}
+
+HeroPathTrackLoader::~HeroPathTrackLoader() {
+    mPoints.freeBuffer();
+    mPointFlags.freeBuffer();
+
+    if (mWorkHeap) {
+        mWorkHeap->destroy();
+        mWorkHeap = nullptr;
+    }
+
+    mPointCount = 0;
+}
+
+void HeroPathTrackLoader::calcLoad() {
+    if (mState == 1) {
+        mState = 2;
+    } else if (mState == 2) {
+        buildFromTrackBlocks();
+    } else if (mState == 3) {
+        mState = 0;
+    }
+}
+
+bool HeroPathTrackLoader::isIdle() const {
+    return mState == 0;
+}
+
+void HeroPathTrackLoader::createWorkHeap(sead::Heap* heap) {
+    if (mState != 0)
+        return;
+
+    if (mWorkHeap) {
+        mPoints.freeBuffer();
+        mPointFlags.freeBuffer();
+        mWorkHeap->destroy();
+        mWorkHeap = nullptr;
+        mPointCount = 0;
+    }
+
+    mPoints.tryAllocBuffer(cPointsPerBlock, heap, 4);
+    mPointFlags.tryAllocBuffer(cPointsPerBlock, heap, 4);
+
+    mWorkHeap = sead::ExpHeap::create(0x227100, "FootPrintWorkHeap", heap, 8,
+                                      sead::Heap::cHeapDirection_Reverse, false);
+    mState = 1;
+}
+
+void HeroPathTrackLoader::recreateWorkHeap() {
+    if (mState != 0)
+        return;
+
+    if (mWorkHeap) {
+        mWorkHeap->destroy();
+        mWorkHeap = nullptr;
+        mPointCount = 0;
+    }
+
+    if (!mPoints.isBufferReady() || !mPointFlags.isBufferReady())
+        return;
+
+    mWorkHeap = sead::ExpHeap::create(0x227100, "FootPrintWorkHeap", getHeap(), 8,
+                                      sead::Heap::cHeapDirection_Reverse, false);
+    mState = 1;
+}
+
+// NON_MATCHING: the compiler merges the identical track block release of both branches into a
+// single call that is scheduled before the branch; the same files are loaded either way.
+bool HeroPathTrackLoader::loadTrackBlockFiles() {
+    const bool hard_mode =
+        aoc::HardModeManager::instance() &&
+        aoc::HardModeManager::instance()->checkFlag(aoc::HardModeManager::Flag::EnableHardMode);
+    const s32 block_count = hard_mode ? ksys::gdt::getFlag_TrackBlockFileNumber_Hard() :
+                                        ksys::gdt::getFlag_TrackBlockFileNumber();
+
+    TrackBlock* block = loadTrackBlockFile(block_count);
+    if (!block)
+        return false;
+
+    const u8 block_number = block->mBlockNumber;
+    s32 first;
+    if (block_number >= 32) {
+        sead::FileDeviceMgr::instance()->unload(reinterpret_cast<u8*>(block));
+        if (block_count >= 31) {
+            for (s32 i = 0; i < block_count; ++i) {
+                block = loadTrackBlockFile(i);
+                if (!block)
+                    return false;
+                mTrackBlocks[i] = block;
+            }
+            return true;
+        }
+        first = block_count + 1;
+    } else {
+        sead::FileDeviceMgr::instance()->unload(reinterpret_cast<u8*>(block));
+        if (block_count < 0) {
+            first = 0;
+        } else {
+            for (s32 i = 0; i < block_count; ++i) {
+                block = loadTrackBlockFile(i);
+                if (!block)
+                    return false;
+                mTrackBlocks[i] = block;
+            }
+            return true;
+        }
+    }
+
+    for (s32 i = 0; i < 32; ++i) {
+        s32 index = first + i;
+        if (index > 31)
+            index -= 32;
+        block = loadTrackBlockFile(index);
+        if (!block)
+            return false;
+        mTrackBlocks[i] = block;
+    }
+    return true;
+}
+
+// NON_MATCHING: register allocation differs, and the repeated player track reporter lookups are
+// cached in a local instead of being reloaded; the resulting reporter state is identical.
+void HeroPathTrackLoader::unloadTrackBlocksAndSyncPlayReportTrack() {
+    for (s32 i = 0; i < 32; ++i) {
+        if (mTrackBlocks[i]) {
+            sead::FileDeviceMgr::instance()->unload(reinterpret_cast<u8*>(mTrackBlocks[i]));
+            mTrackBlocks[i] = nullptr;
+        }
+    }
+
+    const bool hard_mode =
+        aoc::HardModeManager::instance() &&
+        aoc::HardModeManager::instance()->checkFlag(aoc::HardModeManager::Flag::EnableHardMode);
+    const s32 block_count = hard_mode ? ksys::gdt::getFlag_TrackBlockFileNumber_Hard() :
+                                        ksys::gdt::getFlag_TrackBlockFileNumber();
+    TrackBlock* block = loadTrackBlockFile(block_count);
+
+    auto* reporter = ksys::PlayReportMgr::instance() ?
+                         ksys::PlayReportMgr::instance()->getPlayerTrackReporter() :
+                         nullptr;
+
+    if (block) {
+        if (reporter && reporter->mLength == 0) {
+            ksys::PlayerTrackReporter::Block* dest = nullptr;
+            if (reporter->mLength == 0) {
+                if (reporter->mCapacity >= 1) {
+                    reporter->mLength = 1;
+                    s32 index = reporter->mStart;
+                    if (index >= reporter->mCapacity)
+                        index -= reporter->mCapacity;
+                    dest = &reporter->mBuffer[index];
+                }
+            } else {
+                s32 index = reporter->mStart + reporter->mLength - 1;
+                if (index >= reporter->mCapacity)
+                    index -= reporter->mCapacity;
+                dest = &reporter->mBuffer[index];
+            }
+            if (dest) {
+                memcpy(dest, block, sizeof(TrackBlock));
+                reporter->mState = 1;
+            }
+        }
+    } else {
+        if (reporter) {
+            reporter->mStart = reporter->mCapacity - 1;
+            reporter->mLength = 1;
+            auto* new_block = &reporter->mBuffer[reporter->mStart];
+            new_block->mSeq = 0;
+            new_block->mBlockNumber = 0;
+            new_block->mRecordIndex = 0;
+            new_block->mPosCount = 0;
+            new_block->mFlags = 1;
+            reporter->mState = 1;
+        }
+    }
+
+    if (block)
+        sead::FileDeviceMgr::instance()->unload(reinterpret_cast<u8*>(block));
+
+    if (mWorkHeap) {
+        mWorkHeap->destroy();
+        mWorkHeap = nullptr;
+    }
+    mState = 3;
+}
+
+// NON_MATCHING: only register allocation and instruction selection differ (the absolute value and
+// the point bit packing are computed with equivalent expressions); the values are identical.
+void HeroPathTrackLoader::recordPoint(f32 x, f32 y, bool flag) {
+    if (!ksys::aoc::Manager::instance()->hasAoc2())
+        return;
+
+    if (mPointCount > 0) {
+        s32 last_x;
+        s32 last_y;
+        decodeLastPoint(mPoints, mPointCount, &last_x, &last_y);
+        if (static_cast<s32>(x) == last_x && static_cast<s32>(y) == last_y) {
+            if (!flag)
+                return;
+            --mPointCount;
+        }
+    }
+
+    if (static_cast<s32>(x) == 0 && static_cast<s32>(y) == 0 && !flag)
+        return;
+    if (static_cast<s32>(x) == -0x60 && static_cast<s32>(y) == 0x140 && !flag)
+        return;
+
+    u32 value;
+    u8 flags;
+    if (!encodeHeroPathPoint(x, y, flag, &value, &flags))
+        return;
+
+    if (mPointCount >> 10 > 0xe0) {
+        const s32 count = mPoints.size() - cPointCompactionShift;
+        for (s32 i = 0; i < count; ++i) {
+            mPoints[i] = mPoints[i + cPointCompactionShift];
+            mPointFlags[i] = mPointFlags[i + cPointCompactionShift];
+        }
+        mPointCount -= cPointCompactionShift;
+    }
+
+    mPointFlags[mPointCount] = flags;
+    mPoints[mPointCount] = value;
+    ++mPointCount;
+
+    if (mDirty)
+        mDirty = false;
+}
+
+// NON_MATCHING: only register allocation and instruction selection differ (the absolute value and
+// the point bit packing are computed with equivalent expressions); the values are identical.
+void HeroPathTrackLoader::appendPoint(f32 x, f32 y, bool flag) {
+    if (!ksys::aoc::Manager::instance()->hasAoc2())
+        return;
+
+    if (mPointCount > 0) {
+        s32 last_x;
+        s32 last_y;
+        decodeLastPoint(mPoints, mPointCount, &last_x, &last_y);
+        if (static_cast<s32>(x) == last_x && static_cast<s32>(y) == last_y)
+            return;
+    }
+
+    if (static_cast<s32>(x) == 0 && static_cast<s32>(y) == 0)
+        return;
+    if (static_cast<s32>(x) == -0x60 && static_cast<s32>(y) == 0x140)
+        return;
+
+    u32 value;
+    u8 flags;
+    if (!encodeHeroPathPoint(x, y, flag, &value, &flags))
+        return;
+
+    if (mPointCount >> 10 > 0xe0) {
+        const s32 count = mPoints.size() - cPointCompactionShift;
+        for (s32 i = 0; i < count; ++i) {
+            mPoints[i] = mPoints[i + cPointCompactionShift];
+            mPointFlags[i] = mPointFlags[i + cPointCompactionShift];
+        }
+        mPointCount -= cPointCompactionShift;
+        mPointFlags[mPointCount] = flags;
+        mPoints[mPointCount] = value;
+        ++mPointCount;
+        if (mDirty)
+            mDirty = false;
+        return;
+    }
+
+    mPointFlags[mPointCount] = flags;
+    mPoints[mPointCount] = value;
+    if (!mDirty)
+        mDirty = true;
+}
+
+// NON_MATCHING: only scheduling and stack layout differ: the compiler hoists part of the buffer
+// index wrap into the non-empty branch instead of sharing one wrap for both branches, and writes
+// the empty block's header fields in a different order; the values written are identical.
+void HeroPathTrackLoader::initPlayerTrackReporterFromTrackBlock(sead::Heap* heap) {
+    mWorkHeap = sead::ExpHeap::create(0x11170, "FootPrintWorkHeap", heap, 8,
+                                      sead::Heap::cHeapDirection_Reverse, false);
+
+    const bool hard_mode =
+        aoc::HardModeManager::instance() &&
+        aoc::HardModeManager::instance()->checkFlag(aoc::HardModeManager::Flag::EnableHardMode);
+    const s32 block_count = hard_mode ? ksys::gdt::getFlag_TrackBlockFileNumber_Hard() :
+                                        ksys::gdt::getFlag_TrackBlockFileNumber();
+
+    TrackBlock* block = loadTrackBlockFile(block_count);
+    if (block) {
+        if (ksys::PlayReportMgr::instance() &&
+            ksys::PlayReportMgr::instance()->getPlayerTrackReporter() &&
+            ksys::PlayReportMgr::instance()->getPlayerTrackReporter()->mLength == 0) {
+            ksys::PlayerTrackReporter* reporter =
+                ksys::PlayReportMgr::instance()->getPlayerTrackReporter();
+            ksys::PlayerTrackReporter::Block* dest = nullptr;
+            if (reporter->mLength == 0) {
+                if (reporter->mCapacity >= 1) {
+                    reporter->mLength = 1;
+                    s32 index = reporter->mStart;
+                    if (index >= reporter->mCapacity)
+                        index -= reporter->mCapacity;
+                    dest = &reporter->mBuffer[index];
+                }
+            } else {
+                s32 index = reporter->mStart + reporter->mLength - 1;
+                if (index >= reporter->mCapacity)
+                    index -= reporter->mCapacity;
+                dest = &reporter->mBuffer[index];
+            }
+            if (dest) {
+                memcpy(dest, block, sizeof(TrackBlock));
+                ksys::PlayReportMgr::instance()->getPlayerTrackReporter()->mState = 1;
+            }
+        }
+
+        sead::FileDeviceMgr::instance()->unload(reinterpret_cast<u8*>(block));
+    } else {
+        if (ksys::PlayReportMgr::instance() &&
+            ksys::PlayReportMgr::instance()->getPlayerTrackReporter()) {
+            ksys::PlayerTrackReporter* reporter =
+                ksys::PlayReportMgr::instance()->getPlayerTrackReporter();
+            reporter->mStart = reporter->mCapacity - 1;
+            reporter->mLength = 1;
+            ksys::PlayerTrackReporter::Block* new_block = &reporter->mBuffer[reporter->mStart];
+            new_block->mSeq = 0;
+            new_block->mBlockNumber = 0;
+            new_block->mPosCount = 0;
+            new_block->mRecordIndex = 0;
+            new_block->mFlags = 1;
+            reporter->mState = 1;
+        }
+    }
+
+    if (mWorkHeap) {
+        mWorkHeap->destroy();
+        mWorkHeap = nullptr;
+    }
+}
+
+// NON_MATCHING: the compiler places the temporary path string and the load argument at different
+// stack offsets (which shifts the offsets visible throughout the function) and merges the
+// initialisation of two adjacent load argument fields into one write; the path and the load
+// argument contents are identical.
+TrackBlock* HeroPathTrackLoader::loadTrackBlockFile(s32 index) {
+    sead::FormatFixedSafeString<64> path("%s://tracker/trackblock%02d.sav",
+                                         ksys::gdt::SaveMgr::instance()->getSavePath().cstr(),
+                                         index);
+
+    const bool hard_mode =
+        aoc::HardModeManager::instance() &&
+        aoc::HardModeManager::instance()->checkFlag(aoc::HardModeManager::Flag::EnableHardMode);
+    if (hard_mode) {
+        path.format("%s://tracker/trackblock_hard%02d.sav",
+                    ksys::gdt::SaveMgr::instance()->getSavePath().cstr(), index);
+    }
+
+    sead::FileDevice::LoadArg arg;
+    arg.path = path;
+    arg.heap = mWorkHeap;
+    return reinterpret_cast<TrackBlock*>(sead::FileDeviceMgr::instance()->tryLoad(arg));
 }
 
 }  // namespace uking::ui

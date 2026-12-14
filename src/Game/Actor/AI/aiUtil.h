@@ -39,11 +39,22 @@ ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
 /// Returns the link to the actor's current enemy target, or nullptr if there is none.
 ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
 
+/// Returns the link to the actor's current enemy target, or an empty link if there is none.
+ksys::act::BaseProcLink* getEnemyTargetLinkOrEmpty(ksys::act::Actor* actor);
+
 /// Returns the noticed actor links of @a actor if it is an enemy or an NPC, or nullptr.
 uking::act::NoticedActorLinks* getEnemyOrNpcNoticedActorLinks(ksys::act::Actor* actor);
 
+/// Returns whether the NPC referenced by @a link has the NPC flag bit 2000 set.
+/// The body (0x71005d777c) has not been decompiled yet; only its signature is known.
+bool isLinkedNpcFlagBit2000Set(ksys::act::BaseProcLink* link);
+
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
+
+/// Returns the position of the actor's current enemy target that the actor should pay attention
+/// to, or the zero vector if there is no target.
+const sead::Vector3f* getEnemyTargetAttentionPos(ksys::act::Actor* actor);
 
 /// Returns the enemy target position read from the actor's field at 0x454, or the zero vector.
 const sead::Vector3f* getEnemyTargetField454(ksys::act::Actor* actor);
@@ -110,5 +121,31 @@ bool canBackSwiftAttack(f32 dist, f32 angle, ksys::act::Actor* actor);
 
 /// Makes @a actor hold its weapon of the given kind (used to put weapons back after an event).
 void requestHoldWeapon(ksys::act::Actor* actor, s32 type);
+
+/// Returns whether @a actor has a damage hit from an enemy that is still pending.
+bool hasEnemyPendingDamageHitMaybe(ksys::act::Actor* actor);
+
+/// Tells @a actor's attack action that the player just avoided one of its attacks, using the
+/// given side and back bounds and the angle of the attack.
+void notifyPlayerJustAvoidOnAttackAS(ksys::act::Actor* actor, s32 event_type, f32 side_dist,
+                                     f32 back_dist, f32 angle);
+
+/// Returns whether the attack AS event identified by @a as_name has started for @a actor.
+bool checkASAttackEventStart(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
+                             s32 a4);
+
+/// Returns whether the attack AS event identified by @a as_name has ended for @a actor.
+bool checkASAttackEventEnd(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
+                           s32 a4);
+
+/// Makes @a actor's equipped weapon in slot @a weapon_idx start the attack described by the
+/// direction type parsed from @a as_name.
+void attackWithDirTypeString(ksys::act::Actor* actor, s32 weapon_idx, s32 type,
+                             const sead::SafeString* as_name, const bool* flag, s32 a6, s32 a7,
+                             s32 a8, s32 a9, f32 value, f32 rate);
+
+/// Queues the attack described by @a data on @a actor's equipped weapon in slot @a weapon_idx.
+void setEquippedWeaponPendingData(ksys::act::Actor* actor, s32 weapon_idx,
+                                  const ksys::act::WeaponBase::PendingData* data);
 
 }  // namespace uking::ai

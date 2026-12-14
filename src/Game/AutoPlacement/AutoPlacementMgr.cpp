@@ -9,10 +9,12 @@
 #include <random/seadGlobalRandom.h>
 #include "Game/Actor/Player/actPlayerBase.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/Actor/actActorUtil.h"
 #include "Game/AutoPlacement/AutoPlacement.h"
 #include "Game/AutoPlacement/AutoPlacementFlowMgr.h"
 #include "Game/AutoPlacement/AutoPlacementUtil.h"
 #include "Game/GameConfig.h"
+#include "Game/RadarMgr.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorSystem.h"
@@ -456,6 +458,185 @@ bool AutoPlacementMgr::hasNearbyPlacedActorWithName(const sead::SafeString& name
             return true;
     }
     return false;
+}
+
+s32 AutoPlacementMgr::getFlowResourcePlacementType(s32 idx, bool is_near) {
+    AutoPlacementFlowRes* res;
+    if (is_near)
+        res = AutoPlacementFlowMgr::instance()->getResource2(idx);
+    else
+        res = AutoPlacementFlowMgr::instance()->getResource1(idx);
+
+    return res->placement_type;
+}
+
+// NON_MATCHING: the negated quest check is lowered to an invert-and-test pair instead of a single
+// bit test.
+bool AutoPlacementMgr::isSpawnTypeSuppressed(s32 idx, bool is_near) {
+    const s8 placement_type = getFlowResourcePlacementType(idx, is_near);
+
+    const bool quest_playing = act::isPlayingOneHitObliteratorQuest();
+    if (placement_type == 0) {
+        if (quest_playing)
+            return true;
+    }
+
+    const s32 index = static_cast<u8>(placement_type) < 7 ? placement_type : 0;
+    return mStopTimer[index] > 0;
+}
+
+bool AutoPlacementMgr::isPosInNonAutoPlacementArea(const sead::Vector3f& pos, s32 placement_type) {
+    return mNonAutoPlacementInfo.isPosInAnyArea(pos, true, static_cast<u16>(1 << placement_type),
+                                                placement_type == 0 ? &mInvoker4 : nullptr);
+}
+
+f32 AutoPlacementMgr::queryWaterDepth(const sead::Vector3f& pos) {
+    f32 depth = 0.0f;
+    if (!ksys::StatisticsMgr::instance()->query(&depth, 1, mWaterDepthStats, &pos))
+        return 0.0f;
+
+    return depth * 50.0f;
+}
+
+f32 AutoPlacementMgr::queryWaterDistance(const sead::Vector3f& pos) {
+    f32 distance = 0.0f;
+    if (!ksys::StatisticsMgr::instance()->query(&distance, 1, mWaterDistanceStats, &pos))
+        return 0.0f;
+
+    return distance * 200.0f;
+}
+
+bool AutoPlacementMgr::isGridCellBitSetAtPos(const sead::Vector3f& pos) {
+    u32 mask;
+    if (!ksys::StatisticsMgr::instance()->queryImpl(reinterpret_cast<f32*>(&mask), 1,
+                                                    mAutoPlacementForbidStats, &pos))
+        return false;
+
+    f32 x = 0.0f;
+    if (sead::Mathf::abs(pos.x) > 1.1920929e-06f)
+        x = pos.x / 5.0f;
+
+    f32 z = 0.0f;
+    if (sead::Mathf::abs(pos.z) > 1.1920929e-06f)
+        z = pos.z / 5.0f;
+
+    const u32 cell_x = static_cast<u32>((x - static_cast<f32>(sead::Mathf::floor(x))) * 5.0f);
+    const u32 cell_z = static_cast<u32>((z - static_cast<f32>(sead::Mathf::floor(z))) * 5.0f);
+
+    return (mask & (1u << (cell_z * 5 + cell_x))) != 0;
+}
+
+bool AutoPlacementMgr::isNonAutoPlacement(const sead::Vector3f& pos,
+                                          bool check_one_hit_obliterator) {
+    if (check_one_hit_obliterator) {
+        // The original invokes the quest check unconditionally; its result is not used here.
+        act::isPlayingOneHitObliteratorQuest();
+        if (mStopTimer[6] > 0)
+            return true;
+    }
+
+    return mNonAutoPlacementInfo.isPosInAnyArea(pos, true, 0x40, nullptr);
+}
+
+// NON_MATCHING: the compiler strength-reduces the placement array index into a running pointer,
+// reloads the radar manager for the target check instead of reusing the loaded pointer, and lays
+// out the loops differently; the values and control flow are identical.
+ActorSpawnInfo* AutoPlacementMgr::findNearestSpawnableEntry(sead::Vector3f* out_pos,
+                                                            f32* out_distance,
+                                                            const sead::SafeString& name,
+                                                            const sead::Vector3f& pos) {
+    ActorSpawnInfo* result = nullptr;
+
+#pragma clang loop unroll(disable)
+    for (s32 i = 0; i < 9; ++i) {
+        if (RadarMgr::instance()->isPaused() || RadarMgr::instance()->hasSearchTarget())
+            return nullptr;
+
+        if (ActorSpawnInfo* entry =
+                mAutoPlacements[i].findNearestSpawnableEntry(out_pos, out_distance, name, pos))
+            result = entry;
+    }
+
+#pragma clang loop unroll(disable)
+    for (s32 i = 0; i < 32; ++i) {
+        if (RadarMgr::instance()->isPaused() || RadarMgr::instance()->hasSearchTarget())
+            return nullptr;
+
+        if (ActorSpawnInfo* entry = mNearbyPlacements[i].placement().findNearestSpawnableEntry(
+                out_pos, out_distance, name, pos))
+            result = entry;
+    }
+
+    return result;
+}
+
+void AutoPlacementMgr::changeStopCount(s32 idx, bool increment) {
+    const s32 index = static_cast<u32>(idx) < 7 ? idx : 0;
+
+    if (increment) {
+        mStopCount[index].fetchAdd(1);
+        mStopTimer[index] = 5;
+    } else {
+        mStopCount[index].fetchSub(1);
+        static_cast<void>(mStopCount[index].load());
+    }
+}
+
+// NON_MATCHING: the compiler strength-reduces the nearby placement index into a running pointer,
+// canonicalises the is_box flag with an extra mask and lays out the free-slot select differently.
+bool AutoPlacementMgr::addCreator(ksys::act::Actor* actor, const sead::SafeString& actor_name,
+                                  s32 count, bool is_box) {
+    if (static_cast<u32>(count - 1) > 0x7FFE)
+        return false;
+
+    mCS.lock();
+
+    NearbyPlacement* slot = nullptr;
+    bool already_present = false;
+    for (s32 i = 0; i < 32; ++i) {
+        NearbyPlacement& np = mNearbyPlacements[i];
+        if (np.mActor == actor) {
+            already_present = true;
+            break;
+        }
+
+        if (!np.mActor && !np.mbActive && !slot)
+            slot = &np;
+    }
+
+    bool success = false;
+    if (!already_present && slot) {
+        slot->mActor = actor;
+        slot->mMtx = actor->getMtx();
+        slot->mScale = actor->getScale();
+        slot->mName = actor_name;
+        slot->mIsBox = is_box;
+        slot->mSpawnCount = static_cast<s16>(count);
+        slot->mbActive = 1;
+        mbNeedsNearbyPlacementRebuild = 1;
+        success = true;
+    }
+
+    mCS.unlock();
+    return success;
+}
+
+// NON_MATCHING: the compiler strength-reduces the nearby placement index into a running pointer and
+// lays out the loop counter differently.
+void AutoPlacementMgr::removeCreator(ksys::act::Actor* actor) {
+    mCS.lock();
+
+#pragma clang loop unroll(disable)
+    for (s32 i = 0; i < 32; ++i) {
+        NearbyPlacement& np = mNearbyPlacements[i];
+        if (np.mActor == actor) {
+            np.mActor = nullptr;
+            mbNeedsNearbyPlacementRebuild = 1;
+            break;
+        }
+    }
+
+    mCS.unlock();
 }
 
 // NON_MATCHING: register allocation and instruction scheduling differ, and the mValues bounds
