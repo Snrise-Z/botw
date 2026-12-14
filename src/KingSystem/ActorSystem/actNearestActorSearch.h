@@ -22,7 +22,9 @@ public:
 private:
     /* 0x08 */ sead::Vector3f mPosition{};
     /* 0x14 */ f32 mDistance = 0.0f;
-    /* 0x18 */ u32 _18 = 0;
+    /// How many times search() has recorded a candidate (the nearest actor or an actor with the
+    /// same unique name).
+    /* 0x18 */ u32 mNumFound = 0;
     /* 0x20 */ sead::SafeString mSameGroupActorName{};
     /* 0x30 */ sead::SafeString mName{};
     /* 0x40 */ Actor* mSelf = nullptr;
