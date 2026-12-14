@@ -20,6 +20,7 @@ class Pane;
 }
 
 namespace eui {
+class ControlBase;
 class LayoutEx;
 class MessageString;
 class Screen;
@@ -38,6 +39,11 @@ void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
 
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
+
+/// @return the given screen's active control, if it is of the kind that handles the on-screen
+/// cursor, or null otherwise.
+/// The body (0x71010aa9d0) has not been decompiled yet; only its signature is known.
+eui::ControlBase* getActiveControlIfAny(eui::Screen* screen);
 
 /// Returns whether the given active event name belongs to an NPC or horse god that must keep its
 /// models loaded.
@@ -241,6 +247,10 @@ void setDispHeartGauge(bool display, bool display_ex, bool get_demo);
 /// Resets the heart gauge state.
 /// The body (0x7100a94af0) has not been decompiled yet; only its signature is known.
 void resetHeartGaugeState();
+
+/// Fades out the slow-motion screen effect.
+/// The body (0x7100a94f2c) has not been decompiled yet; only its signature is known.
+void fadeSlowEffect();
 
 /// Toggles the display of the stamina gauge and its extra-stamina variant.
 /// The bodies (0x71009452a4, 0x71009452b4) have not been decompiled yet; only their signatures are
