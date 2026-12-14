@@ -27,4 +27,11 @@ public:
 
 KSYS_CHECK_SIZE_NX150(SineEaseTimer, 0x20);
 
+/// (Re)starts @a timer with @a duration seconds and the given starting progress (clamped to
+/// the 0..1 range).
+void initSineEaseTimer(SineEaseTimer* timer, f32 duration, f32 progress);
+
+/// Advances @a timer by one frame.
+void updateSineEaseTimer(SineEaseTimer* timer);
+
 }  // namespace uking::act

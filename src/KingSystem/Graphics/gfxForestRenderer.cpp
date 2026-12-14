@@ -92,7 +92,12 @@ void ForestRenderer::init(sead::Heap* heap, gsys::ModelScene* scene) {
     mState = 1;
 }
 
+// NON_MATCHING: the same operations in the same order; the packed attribute's 16-bit value is
+// initialised with an unaligned halfword store instead of two byte stores.
 void ForestRenderer::InstanceArray::initialize(s32 count, sead::Heap* heap, s32 alignment) {
+    if (count < 1)
+        return;
+
     Instance* instances = new (heap, alignment, std::nothrow) Instance[count];
     if (!instances)
         return;

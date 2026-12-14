@@ -56,6 +56,8 @@ target_sources(uking PRIVATE
   actGuardianAimBeamState.h
   actGuardianMoveDirCalc.h
   actHeroRelicBattleMessage.h
+  actLineBeam.cpp
+  actLineBeam.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
