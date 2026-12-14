@@ -16,7 +16,8 @@ public:
     /// The bits of the unit's state flag word that are named so far, in bit order. The word also
     /// uses bits 11 and 15, which PriestBossMetaAIRoot::notifyUnitAndEntriesOnPlayerValueChange
     /// sets from the player value and from a player vtable call; those are not modelled as
-    /// enumerators yet. Bit 2 is not referenced by any decompiled code.
+    /// enumerators yet. Bit 2 is not referenced by any decompiled code, so it is kept as Unused
+    /// to keep the following enumerators on their original bit numbers.
     ///
     /// The names are derived from the code that touches the word: the sync/normal-mode switch
     /// (IsSyncMode), the entry actor damage handling (IsCloneDamaged), the clone attack selection
@@ -29,7 +30,7 @@ public:
     /// PriestBossCloneBananaMode::calc_ changes to "解除" while it is clear). IsClonesSpawned is
     /// tested by the clone spawn action's canFinish(), which may not finish while the boss's
     /// clones are spawned.
-    SEAD_ENUM(Flag, IsSyncMode, IsCloneDamaged, _2, IsCloneAttackEnabled, IsClonesSpawned,
+    SEAD_ENUM(Flag, IsSyncMode, IsCloneDamaged, Unused, IsCloneAttackEnabled, IsClonesSpawned,
               HasBattleArea, IsBossBattleRoomRotating, HasBaitItem, IsBananaMode,
               IsBananaModeStarted, IsBananaModeRequested)
     static_assert(Flag::IsClonesSpawned == 4);
