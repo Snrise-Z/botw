@@ -128,6 +128,8 @@ target_sources(uking PRIVATE
   uiScreenPauseMenuRecipe.h
   uiScreenPickUp.cpp
   uiScreenPickUp.h
+  uiScreenSystemWindow00.cpp
+  uiScreenSystemWindow00.h
   uiSheikSensorGaugeState.cpp
   uiSheikSensorGaugeState.h
   UiShopMgr.h
