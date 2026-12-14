@@ -2,6 +2,7 @@ target_sources(uking PRIVATE
   AlbumInfo.h
   AlbumPictureIndexTable.cpp
   AlbumPictureIndexTable.h
+  UiShopMgr.h
   uiAppMapIconPart.cpp
   uiAppMapIconPart.h
   uiDungeonMapState.cpp
