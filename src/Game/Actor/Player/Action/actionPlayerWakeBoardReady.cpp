@@ -31,9 +31,6 @@ bool PlayerWakeBoardReady::isChangeable() const {
     return false;
 }
 
-// NON_MATCHING: the operations and their order are identical; this build additionally reloads
-// the actor pointer before the second of the two adjacent waterfall-climb-speed resets instead of
-// reusing the register, which makes the function a few bytes larger. Codegen only.
 void PlayerWakeBoardReady::enter_(ksys::act::ai::InlineParamPack* params) {
     PlayerAction::enter_(params);
 
@@ -50,8 +47,9 @@ void PlayerWakeBoardReady::enter_(ksys::act::ai::InlineParamPack* params) {
 
     static_cast<uking::act::Player*>(mActor)->mIsWakeBoardReady = acquireOrSpawnSandSeal();
     static_cast<uking::act::Player*>(mActor)->mIsWakeBoardStarted = false;
-    static_cast<uking::act::Player*>(mActor)->mWaterFallClimbSpeed.value = 0.0f;
-    static_cast<uking::act::Player*>(mActor)->mWaterFallClimbSpeed.prev_value = 0.0f;
+    auto* player = static_cast<uking::act::Player*>(mActor);
+    player->mWaterFallClimbSpeed.value = 0.0f;
+    player->mWaterFallClimbSpeed.prev_value = 0.0f;
 }
 
 void PlayerWakeBoardReady::leave_() {}
@@ -78,6 +76,8 @@ bool PlayerWakeBoardReady::acquireOrSpawnSandSeal() {
             query.setStartAndDisplacementScaled(pos, -sead::Vector3f::ey, 15.0f);
             if (query.worldRayCast(ksys::phys::ContactLayerType::Entity))
                 query.getHitPosition(&pos);
+
+            mtx.setTranslation(pos);
 
             ksys::act::InstParamPack pack;
             pack->addMatrix(mtx);

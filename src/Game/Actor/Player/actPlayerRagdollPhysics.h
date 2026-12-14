@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Game/Actor/Player/actWakeBoardPhysics.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::act {
@@ -8,6 +7,7 @@ namespace uking::act {
 class PlayerClimbPhysics;
 class PlayerSurfaceProbe;
 class ShieldSurfingPhysics;
+class WakeBoardPhysics;
 
 /// Container for the player's ragdoll and board physics.
 ///
