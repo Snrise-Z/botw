@@ -10,6 +10,10 @@
 #include "KingSystem/ActorSystem/actPhysicsUserTag.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class Heap;
+}
+
 namespace ksys::act {
 class Actor;
 class ActorLinkConstDataAccess;
@@ -29,6 +33,13 @@ class ActorAtk {
     SEAD_RTTI_BASE(ActorAtk)
 
 public:
+    explicit ActorAtk(ksys::act::Actor* actor);
+
+    /// Initialises the attack component.
+    bool init(sead::Heap* heap);
+    /// Destroys the attack component's sensor data.
+    void free();
+
     /// Records the hits collected by the attack sensors and the sensor contact hits.
     class AttackHitListMaybe {
     public:
