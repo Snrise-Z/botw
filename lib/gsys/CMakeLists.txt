@@ -44,6 +44,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelDrawObj.h
   include/gsys/gsysModelDynamicEnvInfo.h
   include/gsys/gsysModelMgr.h
+  include/gsys/gsysModelProceduralShape.h
   include/gsys/gsysModelRenderStatistics.h
   include/gsys/gsysModelSceneBuffer.h
   include/gsys/gsysModelSceneComponent.h
