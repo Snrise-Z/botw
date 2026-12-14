@@ -12,10 +12,12 @@ public:
     ~LastBossRailWarpRoot() override;
 
     void loadParams_() override;
+    void addWarpParams(ksys::act::ai::InlineParamPack* pack) override;
 
 protected:
     // dynamic_param at offset 0x80
     int* mRailIndex_d{};
 };
+KSYS_CHECK_SIZE_NX150(LastBossRailWarpRoot, 0x88);
 
 }  // namespace uking::ai

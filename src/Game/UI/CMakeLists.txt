@@ -89,6 +89,8 @@ target_sources(uking PRIVATE
   uiPictureResource.h
   uiPictureTextureResourceMaybe.h
   uiRuneAppDisplayInfo.h
+  uiScreenAppCamera.cpp
+  uiScreenAppCamera.h
   uiScreenAppMap.h
   uiScreenEx.h
   uiScreenFadeStatus.cpp
@@ -100,6 +102,7 @@ target_sources(uking PRIVATE
   uiScreenPickUp.h
   uiSheikSensorGaugeState.cpp
   uiSheikSensorGaugeState.h
+  UiShopMgr.h
   uiSlideObject.cpp
   uiSlideObject.h
   uiSlideObjectContent.h

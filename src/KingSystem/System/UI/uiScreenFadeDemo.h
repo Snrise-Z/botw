@@ -18,6 +18,11 @@ public:
     /// Returns whether the colour animation has reached its last frame.
     s32 isColorAnimatorFinished() const;
 
+    /// Sets the fade state and applies the matching animation setup.
+    void setState(s32 state);
+    /// Starts or rewinds the colour animator.
+    void playColorAnimator(bool forward);
+
 private:
     eui::Animator* mColorAnimator = nullptr;  // 0x300
     eui::AnimatorSet mInAnimatorSet;          // 0x308

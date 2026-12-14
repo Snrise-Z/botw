@@ -16,6 +16,9 @@ public:
 
 protected:
     void calc_() override;
+
+    // static_param at offset 0x90
+    const int* mWeaponIdx_s{};
 };
 
 }  // namespace uking::action
