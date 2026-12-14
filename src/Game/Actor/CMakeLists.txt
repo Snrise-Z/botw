@@ -13,6 +13,7 @@ add_subdirectory(System)
 target_sources(uking PRIVATE
   actActorLink.h
   actActorLinkEx.h
+  actActorObserver.cpp
   actActorObserver.h
   actActorObserverBase.cpp
   actActorObserverBase.h
@@ -36,7 +37,8 @@ target_sources(uking PRIVATE
   actEventBindUnit.h
   actFootRotationRideInfo.h
   actGanonBeastGrudgeMarkMgr.h
-  actLastBoss.h
+  actGuardianAimBeamState.cpp
+  actGuardianAimBeamState.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
@@ -79,6 +81,7 @@ target_sources(uking PRIVATE
   actDragon.cpp
   actDragon.h
   actEnemy.h
+  actLastBoss.h
   actLastBossMgr.cpp
   actLastBossMgr.h
   actNoticedActorLinks.h

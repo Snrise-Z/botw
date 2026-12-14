@@ -49,9 +49,9 @@ public:
     virtual void drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
                            const sead::Matrix44f& mtx2, int index) const override;
     virtual void callbackLoadData() override;
-    virtual sead::SafeString getEnvObjName() const override;
-    virtual sead::SafeString getGroupName() const override;
-    virtual sead::SafeString getObjName() const override;
+    virtual const sead::SafeString& getEnvObjName() const override;
+    virtual const sead::SafeString& getGroupName() const override;
+    virtual const sead::SafeString& getObjName() const override;
     virtual bool isHostIOEnabled() const override;
     virtual s32 getObjType() const override;
     virtual void copyFromImpl_(const EnvObj& other) override;
