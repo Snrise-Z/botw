@@ -1,7 +1,11 @@
 #pragma once
 
+#include <container/seadRingBuffer.h>
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
 #include <prim/seadEnum.h>
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace ksys::act {
 class ActorLinkConstDataAccess;
@@ -38,14 +42,55 @@ public:
     /// Acquires the unit's main actor into the given accessor.
     bool acquireActor(ksys::act::ActorLinkConstDataAccess* accessor);
 
+    /// Acquires the entry actor with the given index into the given accessor.
+    bool acquireEntryActor(s32 index, ksys::act::ActorLinkConstDataAccess* accessor);
+
+    /// Warps the entry actor with the given index to `pos`.
+    void warpSleepingEntryActorToPos(s32 index, const sead::Vector3f& pos);
+
+    /// Warps the entry actor with the given index to `mtx`.
+    void warpSleepingEntryActorToMtx(s32 index, const sead::Matrix34f& mtx);
+
+    /// Returns the index of the entry actor that `link` refers to, or -1 if there is none.
+    s32 findEntryIndexByLink(const ksys::act::BaseProcLink& link) const;
+
+    /// Records a pair of entry actor indices for the current attack.
+    void pushEntryIndexPair(s32 index_a, s32 index_b);
+
+    /// Resets the entry actors' state.
+    void resetEntryState();
+
 private:
     // 0x00
-    u8 _0[0x78];
+    u8 _0[0x3c];
+
+public:
+    /// Index of the Priest Boss phase that is currently active (0 = first, 3 = fourth).
+    // 0x3c
+    s32 mPhase = 0;
+
+private:
+    // 0x40
+    u8 _40[0x78 - 0x40];
 
 public:
     /// Flags controlling the unit's state.
     // 0x78
     sead::BitFlag<u32> mFlags{};
+
+private:
+    // 0x7c
+    u8 _7c[0x3f0 - 0x7c];
+
+public:
+    /// Ring buffer of packed pairs of entry actor indices (see pushEntryIndexPair).
+    // 0x3f0
+    sead::RingBuffer<u64> mEntryIndexPairs;
+
+private:
+    // 0x408
+    u8 _408[0x448 - 0x408];
 };
+KSYS_CHECK_SIZE_NX150(PriestBossMetaAIUnit, 0x448);
 
 }  // namespace uking::act

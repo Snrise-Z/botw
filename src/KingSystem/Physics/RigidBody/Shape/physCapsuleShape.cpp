@@ -8,17 +8,17 @@
 namespace ksys::phys {
 
 CapsuleShape::CapsuleShape(const CapsuleShapeParam& shape_, hkpShape* hkp_shape_)
-    : vertex_a(shape_.vertex_a), vertex_b(shape_.vertex_b), radius(shape_.radius),
-      material_mask(shape_.common.getMaterialMask()), shape(hkp_shape_) {
+    : mVertexA(shape_.vertex_a), mVertexB(shape_.vertex_b), mRadius(shape_.radius),
+      mMaterialMask(shape_.common.getMaterialMask()), mHavokShape(hkp_shape_) {
     if (shape_.common.item_code_disable_stick)
-        material_mask.getData().setCustomFlag(MaterialMaskData::CustomFlag::ItemCodeDisableStick);
-    setMaterialMask(material_mask);
+        mMaterialMask.getData().setCustomFlag(MaterialMaskData::CustomFlag::ItemCodeDisableStick);
+    setMaterialMask(mMaterialMask);
 }
 
 void CapsuleShape::setMaterialMask(const MaterialMask& mask) {
-    material_mask = mask;
-    if (shape)
-        shape->setUserData(mask.getRawData());
+    mMaterialMask = mask;
+    if (mHavokShape)
+        mHavokShape->setUserData(mask.getRawData());
 }
 
 CapsuleShape* CapsuleShape::make(const CapsuleShapeParam& param, sead::Heap* heap) {
@@ -33,81 +33,82 @@ CapsuleShape* CapsuleShape::make(const CapsuleShapeParam& param, sead::Heap* hea
 
 CapsuleShape* CapsuleShape::clone(sead::Heap* heap) const {
     CapsuleShapeParam param_clone;
-    param_clone.radius = radius;
-    param_clone.vertex_a = vertex_a;
-    param_clone.vertex_b = vertex_b;
+    param_clone.radius = mRadius;
+    param_clone.vertex_a = mVertexA;
+    param_clone.vertex_b = mVertexB;
 
     CapsuleShape* cloned = make(param_clone, heap);
-    cloned->setMaterialMask(material_mask);
+    cloned->setMaterialMask(mMaterialMask);
     return cloned;
 }
 
 f32 CapsuleShape::getRadius() const {
-    return radius;
+    return mRadius;
 }
 
 void CapsuleShape::getVertices(sead::Vector3f* va, sead::Vector3f* vb) const {
     if (va != nullptr)
-        *va = vertex_a;
+        *va = mVertexA;
     if (vb != nullptr)
-        *vb = vertex_b;
+        *vb = mVertexB;
 }
 
 CapsuleShape::~CapsuleShape() {
-    if (shape != nullptr) {
-        ::operator delete(shape);
-        shape = nullptr;
+    if (mHavokShape != nullptr) {
+        ::operator delete(mHavokShape);
+        mHavokShape = nullptr;
     }
 }
 
 bool CapsuleShape::setRadius(f32 r) {
-    if (r == radius || r <= 0.0f) {
+    if (r == mRadius || r <= 0.0f) {
         return false;
     }
-    radius = r;
-    flags.set(Flag::Modified);
+    mRadius = r;
+    mFlags.set(Flag::Modified);
     return true;
 }
 
 bool CapsuleShape::setVertices(const sead::Vector3f& va, const sead::Vector3f& vb) {
-    if (vertex_a == va && vertex_b == vb) {
+    if (mVertexA == va && mVertexB == vb) {
         return false;
     }
-    vertex_a = va;
-    vertex_b = vb;
-    flags.set(Flag::Modified);
+    mVertexA = va;
+    mVertexB = vb;
+    mFlags.set(Flag::Modified);
     return true;
 }
 
 f32 CapsuleShape::getVolume() const {
-    f32 dist = (vertex_a - vertex_b).length();
-    return sead::Mathf::pi() * radius * radius * (dist + radius * 4.0f / 3.0f);
+    f32 dist = (mVertexA - mVertexB).length();
+    return sead::Mathf::pi() * mRadius * mRadius * (dist + mRadius * 4.0f / 3.0f);
 }
 
 hkpShape* CapsuleShape::getHavokShape() {
-    return shape;
+    return mHavokShape;
 }
 
 const hkpShape* CapsuleShape::getHavokShape() const {
-    return shape;
+    return mHavokShape;
 }
 
 hkpShape* CapsuleShape::updateHavokShape() {
-    if (!flags.isOn(Flag::Modified))
+    if (!mFlags.isOn(Flag::Modified))
         return nullptr;
 
-    const auto ref_count = shape->getReferenceCount();
-    shape = new (shape) hkpCapsuleShape(toHkVec4(vertex_a), toHkVec4(vertex_b), radius);
-    shape->setReferenceCount(ref_count);
+    const auto ref_count = mHavokShape->getReferenceCount();
+    mHavokShape =
+        new (mHavokShape) hkpCapsuleShape(toHkVec4(mVertexA), toHkVec4(mVertexB), mRadius);
+    mHavokShape->setReferenceCount(ref_count);
 
-    setMaterialMask(material_mask);
+    setMaterialMask(mMaterialMask);
 
-    flags.reset(Flag::Modified);
+    mFlags.reset(Flag::Modified);
     return nullptr;
 }
 
 void CapsuleShape::setScale(float scale) {
-    setRadius(radius * scale);
+    setRadius(mRadius * scale);
 
     sead::Vector3f va, vb;
     getVertices(&va, &vb);
@@ -118,12 +119,12 @@ void CapsuleShape::transformVertices(sead::Vector3f* veca, sead::Vector3f* vecb,
                                      const hkTransformf& rb_vec) {
     if (veca != nullptr) {
         hkVector4 tmp;
-        tmp.setTransformedPos(rb_vec, toHkVec4(vertex_a));
+        tmp.setTransformedPos(rb_vec, toHkVec4(mVertexA));
         tmp.store<3>(veca->e.data());
     }
     if (vecb != nullptr) {
         hkVector4 tmp;
-        tmp.setTransformedPos(rb_vec, toHkVec4(vertex_b));
+        tmp.setTransformedPos(rb_vec, toHkVec4(mVertexB));
         tmp.store<3>(vecb->e.data());
     }
 }
