@@ -24,7 +24,7 @@ namespace gsys {
 
 /// The application package that provides the model scene configuration, shaders and the
 /// particle configuration.
-class ApplicationPackage {
+class ApplicationPackage : public sead::hostio::Node {
     SEAD_SINGLETON_DISPOSER(ApplicationPackage)
 public:
     ApplicationPackage();
@@ -37,7 +37,7 @@ public:
     nn::g3d::ResShadingModel* searchModelShader(const sead::SafeString& model,
                                                 const sead::SafeString& material) const;
     nn::g3d::ResShadingModel* getInvalidModelShader() const;
-    const ParticleConfig* getParticleConfig() const;
+    ParticleConfig* getParticleConfig() const;
     void searchAglShaderFile(void** sharcb, void** sharc, const sead::SafeString& name);
     void setupModelSceneConfig(const sead::SafeString& name);
 

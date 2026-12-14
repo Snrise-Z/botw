@@ -10,6 +10,7 @@ namespace gsys {
 void ApplicationPackage::Package::initialize(sead::ArchiveRes* res, sead::ArchiveRes* minimum_res,
                                              sead::Heap* heap, sead::Heap* hio_heap) {
     initializeFromArchive_(res, heap);
+    // Called to force the package name string to be terminated before reading the rest.
     mPackageName->cstr();
 
     {
