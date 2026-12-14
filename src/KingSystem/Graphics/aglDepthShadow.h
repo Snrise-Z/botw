@@ -35,9 +35,17 @@ private:
     u8 _00[0x240];
     // 0x240
     s32 mCascadeNum = 0;
-    u8 _244[0x378 - 0x244];
+    u8 _244[0x2a0 - 0x244];
+
+public:
+    /// The bounding calculation type of the shadow, cached from the parameter of the same name.
+    u32 mBoundingCalcType;  // 0x2a0
+
+private:
+    u8 _2a4[0x378 - 0x2a4];
     // 0x378
     sead::Buffer<DepthShadowUnit> mUnits;
+    u8 _380[0x1520 - 0x380];
 };
 
 // NON_MATCHING: register allocation and instruction scheduling differ; the original recomputes the

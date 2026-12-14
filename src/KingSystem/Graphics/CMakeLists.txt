@@ -15,7 +15,12 @@ target_sources(uking PRIVATE
   aglOcclusionQuery.h
   aglOcclusionQueryBoundBox3f.h
   aglOcclusionQuerySphere3f.h
+  aglProjectionShadow.h
   aglRenderer.h
+  aglSSAO.h
+  aglShadowMask.h
+  aglShadowPrePass.h
+  aglStaticDepthShadow.h
   aglTextureDataAccessor.h
   aglTextureSampler.h
   aglUniformBlock.h

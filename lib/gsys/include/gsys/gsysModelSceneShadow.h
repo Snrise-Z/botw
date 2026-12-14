@@ -3,16 +3,89 @@
 #include <basis/seadTypes.h>
 #include <gfx/seadCamera.h>
 #include <gfx/seadProjection.h>
+#include <math/seadMatrix.h>
+#include <math/seadPlane3.h>
+#include <math/seadQuat.h>
+#include <math/seadVector.h>
+#include <prim/seadSafeString.h>
+#include <utility/aglParameter.h>
+#include <utility/aglParameterIO.h>
+#include <utility/aglParameterObj.h>
 
+#include "KingSystem/Graphics/aglDebugTexturePage.h"
 #include "KingSystem/Graphics/aglDepthShadow.h"
+#include "KingSystem/Graphics/aglProjectionShadow.h"
+#include "KingSystem/Graphics/aglSSAO.h"
+#include "KingSystem/Graphics/aglShadowMask.h"
+#include "KingSystem/Graphics/aglShadowPrePass.h"
+#include "KingSystem/Graphics/aglStaticDepthShadow.h"
+#include "KingSystem/Utils/Types.h"
 #include "gsys/gsysModelSceneComponent.h"
+
+namespace sead {
+class Heap;
+}
+
+namespace agl::env {
+class EnvObjMgr;
+}
 
 namespace gsys {
 
+class ModelSceneConfig;
+class ModelSceneEnv;
+
+/// Number of cascade parameters shared by every model scene shadow. Defined by the model scene
+/// system.
+extern s32 sModelSceneShadowCascadeParamNum;
+
 /// The component that owns the scene's shadows.
-class ModelSceneShadow : public ModelSceneComponent {
+class ModelSceneShadow : public ModelSceneComponent, public agl::utl::IParameterIO {
 public:
-    /// The depth shadow, camera and projection data of one masked light.
+    /// Maximum number of masked light shadows the scene can hold.
+    static constexpr s32 cMaskedLightShadowNum = 14;
+
+    /// One entry of the per-cascade work table.
+    struct CascadeParam {
+        u32 mType = 3;          // 0x00
+        void* mPtr0 = nullptr;  // 0x08
+        void* mPtr1 = nullptr;  // 0x10
+        void* mPtr2 = nullptr;  // 0x18
+        bool mEnabled = false;  // 0x20
+    };
+    KSYS_CHECK_SIZE_NX150(CascadeParam, 0x28);
+
+    /// One depth shadow clip plane.
+    struct ClipPlane {
+        sead::Plane3f mPlane = sead::Plane3f(sead::Vector3f::ey, 0.0f);  // 0x00
+        bool mEnabled = false;                                           // 0x10
+    };
+    KSYS_CHECK_SIZE_NX150(ClipPlane, 0x14);
+
+    /// The dynamic depth shadows of the scene and the cameras and projections they need.
+    class DepthShadowInfo : public agl::utl::IParameterObj {
+    public:
+        void
+        initialize(int cascade_num, const ModelSceneConfig* config, ModelSceneShadow* shadow,
+                   void (ModelSceneShadow::*callback)(const agl::sdw::DepthShadow::CallbackArg&)
+                       const,
+                   sead::Heap* heap);
+
+        s32 getCascadeNum() const { return mCascadeNum; }
+        agl::sdw::DepthShadow* getDepthShadows() const { return mDepthShadows; }
+
+    private:
+        s32 mCascadeNum;                       // 0x30
+        agl::sdw::DepthShadow* mDepthShadows;  // 0x38
+        s32 mCameraNum;                        // 0x40
+        sead::DirectCamera* mCameras;          // 0x48
+        s32 mProjectionNum;                    // 0x50
+        sead::DirectProjection* mProjections;  // 0x58
+        u8 _60[0x108 - 0x60];                  // 0x60
+    };
+    KSYS_CHECK_SIZE_NX150(DepthShadowInfo, 0x108);
+
+    /// The depth shadows, cameras and projections of one masked light.
     class MaskedLightShadow {
     public:
         void
@@ -23,37 +96,79 @@ public:
         ~MaskedLightShadow();
 
     private:
-        s32 mDepthShadowCount;                 // 0x00
-        agl::sdw::DepthShadow* mDepthShadows;  // 0x08
-        s32 mCameraCount;                      // 0x10
-        sead::DirectCamera* mCameras;          // 0x18
-        s32 mProjectionCount;                  // 0x20
-        sead::DirectProjection* mProjections;  // 0x28
-        u8 _30[0x68 - 0x30];                   // 0x30
+        s32 mDepthShadowCount = 0;                               // 0x00
+        agl::sdw::DepthShadow* mDepthShadows = nullptr;          // 0x08
+        s32 mCameraCount = 0;                                    // 0x10
+        sead::DirectCamera* mCameras = nullptr;                  // 0x18
+        s32 mProjectionCount = 0;                                // 0x20
+        sead::DirectProjection* mProjections = nullptr;          // 0x28
+        void* mDepthShadowParam = nullptr;                       // 0x30
+        bool mDepthShadowEnabled = false;                        // 0x38
+        sead::Vector2f mVec0 = sead::Vector2f::zero;             // 0x3c
+        sead::Vector2f mVec1 = sead::Vector2f::zero;             // 0x44
+        sead::Vector2f mVec2 = sead::Vector2f::zero;             // 0x4c
+        bool mEnabled = false;                                   // 0x54
+        sead::Vector2f mNearFar = sead::Vector2f(1.0f, 100.0f);  // 0x58
+        sead::Vector2f mDensity = sead::Vector2f(1.0f, 0.7f);    // 0x60
     };
+    KSYS_CHECK_SIZE_NX150(MaskedLightShadow, 0x68);
 
-    /// The shadow density settings of one kind of shadow.
-    class ProjectionShadowInfo {
+    /// The shadow density settings of one projection shadow.
+    class ProjectionShadowInfo : public agl::sdw::ProjectionShadow {
     public:
         f32 getDensity(s32 type) const;
 
     private:
-        /// One projection's parameters.
-        struct Projection {
-            u8 _00[0x18];  // 0x00
-            f32 mDensity;  // 0x18
-            u32 _1c;       // 0x1c
-        };
+        friend class ModelSceneShadow;
 
-        u8 _000[0x558];                // 0x000
-        Projection mNormalProjection;  // 0x558
-        Projection mProjectionShadow;  // 0x578
-        u8 _598[0x5b0 - 0x598];        // 0x598
-        bool mProjectionShadowValid;   // 0x5b0
-        u8 _5b1[0x634 - 0x5b1];        // 0x5b1
-        f32 mNormalDensityScale;       // 0x634
-        f32 mProjectionDensityScale;   // 0x638
+        void* mpUserData = nullptr;                                  // 0x500
+        agl::utl::Parameter<sead::FixedSafeString<32>> mProjName;    // 0x508
+        agl::utl::Parameter<float> mDensity;                         // 0x558
+        agl::utl::Parameter<float> mDensityDrc;                      // 0x578
+        agl::utl::Parameter<bool> mUseDensityDrc;                    // 0x598
+        sead::Matrix34f mMatrix = sead::Matrix34f::ident;            // 0x5b8
+        sead::Matrix34f mProjectionMatrix = sead::Matrix34f::ident;  // 0x5e8
+        sead::Quatf mRotation = sead::Quatf::unit;                   // 0x618
+        sead::Vector3f mDirection = sead::Vector3f::ez;              // 0x628
+        f32 mNormalDensityScale = 1.0f;                              // 0x634
+        f32 mProjectionDensityScale = 1.0f;                          // 0x638
+        f32 mDrcDensityScale = 1.0f;                                 // 0x63c
+        u16 mFlags = 0x100;                                          // 0x640
+        u8 _642[0x648 - 0x642];                                      // 0x642
+        agl::utl::DebugTexturePage mDebugTexturePage;                // 0x648
     };
+    KSYS_CHECK_SIZE_NX150(ProjectionShadowInfo, 0x888);
+
+    ModelSceneShadow();
+
+    void initialize(int cascade_num, agl::env::EnvObjMgr* env_obj_mgr, const ModelSceneEnv* env,
+                    sead::Heap* heap, sead::Heap* heap2);
+    void reset();
+
+    void depthShadowCallback_(const agl::sdw::DepthShadow::CallbackArg& arg) const;
+
+private:
+    agl::env::EnvObjMgr* mEnvObjMgr;                           // 0x420
+    agl::sdw::SSAO* mSSAO;                                     // 0x428
+    agl::sdw::ShadowMask* mShadowMask;                         // 0x430
+    agl::sdw::ShadowPrePass* mShadowPrePass;                   // 0x438
+    u32 _440;                                                  // 0x440
+    u16 mFlags;                                                // 0x444
+    u16 _446;                                                  // 0x446
+    const ModelSceneEnv* mEnv;                                 // 0x448
+    DepthShadowInfo mDepthShadowInfo;                          // 0x450
+    u32 mDepthShadowCascadeMask;                               // 0x558
+    u32 _55c;                                                  // 0x55c
+    s32 mCascadeParamNum;                                      // 0x560
+    CascadeParam* mCascadeParams;                              // 0x568
+    agl::sdw::StaticDepthShadow mStaticDepthShadow;            // 0x570
+    agl::utl::DebugTexturePage mStaticDepthShadowTexturePage;  // 0x1558
+    s32 mProjectionShadowNum;                                  // 0x1798
+    ProjectionShadowInfo* mProjectionShadows;                  // 0x17a0
+    s32 mMaskedLightShadowNum;                                 // 0x17a8
+    MaskedLightShadow* mMaskedLightShadows;                    // 0x17b0
+    s32 mClipPlaneNum;                                         // 0x17b8
+    ClipPlane* mClipPlanes;                                    // 0x17c0
 };
 
 }  // namespace gsys
