@@ -29,6 +29,8 @@ target_sources(uking PRIVATE
   uiMapMarkerGuardian.h
   uiMapMarkerHeroDungeon.cpp
   uiMapMarkerHeroDungeon.h
+  uiMapMarkerHorse.cpp
+  uiMapMarkerHorse.h
   uiMapMarkerLabo.cpp
   uiMapMarkerLabo.h
   uiMapMarkerPlayer.h
@@ -76,6 +78,8 @@ target_sources(uking PRIVATE
   uiRuneAppDisplayInfo.h
   uiScreenAppMap.h
   uiScreenEx.h
+  uiScreenFadeStatus.cpp
+  uiScreenFadeStatus.h
   uiScreenFactory.h
   uiScreenPauseMenuRecipe.cpp
   uiScreenPauseMenuRecipe.h

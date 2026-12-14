@@ -104,7 +104,7 @@ void PlacementMap::updateObjectCollisionAndId(int index, Object* obj) {
     bool enabled = false;
     if (obj->shouldSkipSpawn() ||
         (obj->checkActorDataFlag(mPa, map::ActorData::Flag::MapConstPassive) &&
-         obj->getFlags0().isOn(Object::Flag0::_800))) {
+         obj->getFlags0().isOn(Object::Flag0::IgnoreStaticCompound))) {
         obj->resetFlags0(Object::Flag0::StaticCompoundInstanceEnabled);
         enabled = false;
     } else {
@@ -293,7 +293,7 @@ void PlacementMap::parseMap_(sead::Heap* heap, u8* data, int group, u32 idx) {
                     flags8.reset(ActorFlag8::MapPassive);
                     flags8.reset(ActorFlag8::Flag1);
                     flags8.set(ActorFlag8::EnemyOrNpcOrActiveOrAreaOrAirWall);
-                    obj->getFlags().set(Object::Flag::_4000);
+                    obj->getFlags().set(Object::Flag::HasFreezeOrSyncLink);
                 }
             }
 
@@ -341,7 +341,7 @@ void PlacementMap::x_5() {
     const int num_objs = mPa->getNumObjs(mDynamicGroupIdx);
     for (int i = 0; i < num_objs; i++) {
         Object* obj = mPa->getObj(mDynamicGroupIdx, i);
-        obj->resetFlags0(Object::Flag0::_1);
+        obj->resetFlags0(Object::Flag0::StaticCompoundInstanceEnableRequested);
     }
 }
 
@@ -393,7 +393,7 @@ bool PlacementMap::loadDynamicMap() {
     int path_len = mMubinPath.findIndex(".");
     path.copy(mMubinPath, path_len);
     if (act::ActorDebug::instance() &&
-        (act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::_10000000))) {
+        (act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::LoadPastAssets))) {
         path.append("_DynamicPast.mubin");
     } else if (Patrol::instance() && Patrol::instance()->mLoadStaticPhysUnstableMapUnit) {
         path.append("_Dynamic_PhysUnstable.mubin");
@@ -562,7 +562,7 @@ void PlacementMap::doLoadStaticMap_(bool load) {
         path.copy(mMubinPath, mMubinPath.findIndex("."));
 
         if (act::ActorDebug::instance() &&
-            (act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::_10000000))) {
+            (act::ActorDebug::instance()->hasFlag(act::ActorDebug::Flag::LoadPastAssets))) {
             path.append("_StaticPast.mubin");
         } else if (Patrol::instance() && Patrol::instance()->mLoadStaticPhysUnstableMapUnit) {
             path.append("_Static_PhysUnstable.mubin");

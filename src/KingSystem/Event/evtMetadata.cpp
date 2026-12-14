@@ -29,12 +29,12 @@ void Metadata::doAssign_(const Metadata& other) {
     mCurrentActor = other.mCurrentActor;
     if (other.mSetNoDeleteCurrentActor)
         mSetNoDeleteCurrentActor = true;
-    _18 = other._18;
-    _20 = other._20;
+    mUserData = other.mUserData;
+    mUserDataId = other.mUserDataId;
     mIsAsync = other.mIsAsync;
     mSkipIsStartableAirCheck = other.mSkipIsStartableAirCheck;
     mForceNoChild = other.mForceNoChild;
-    _13 = other._13;
+    mIsForceStart = other.mIsForceStart;
     mEventStartWaitFrame = other.mEventStartWaitFrame;
     if (mOrderParam && other.mOrderParam)
         *mOrderParam = *other.mOrderParam;
@@ -58,14 +58,14 @@ void Metadata::reset() {
     mEntryPointName.clear();
     mType.clear();
     mFlags = Flag::DefaultFlags;
-    _18 = {};
+    mUserData = nullptr;
     mIsAsync = false;
     mSetNoDeleteCurrentActor = false;
     mSkipIsStartableAirCheck = false;
     mForceNoChild = false;
-    _13 = false;
+    mIsForceStart = false;
     mCurrentActor = nullptr;
-    _20 = 0;
+    mUserDataId = 0;
     mEventStartWaitFrame = -1;
 }
 
@@ -87,28 +87,29 @@ void Metadata::initOrderParam_() {
 
 void Metadata::initFlags_() {
     if (mEventName == "Demo006_0") {
-        mFlags = Flag::_4;
+        mFlags = Flag::Timeline;
     } else if (mEventName == "Demo017_0") {
-        mFlags = Flag::_4 | Flag::_1;
+        mFlags = Flag::Timeline | Flag::Demo;
     } else if (mEventName == "ClearRemains" || mEventName.comparen("Demo", 4) == 0) {
-        mFlags = Flag::_8 | Flag::_4 | Flag::_2 | Flag::_1;
+        mFlags = Flag::Near | Flag::Timeline | Flag::StepStart | Flag::Demo;
     } else if (mEventName.comparen("OpenDoor", 8) == 0) {
-        mFlags = Flag::_8 | Flag::_4 | Flag::_2 | Flag::_1;
+        mFlags = Flag::Near | Flag::Timeline | Flag::StepStart | Flag::Demo;
     } else if (mType == "Timeline") {
-        mFlags = Flag::_4;
+        mFlags = Flag::Timeline;
     } else if (mType == "Talk") {
-        mFlags = Flag::_100 | Flag::_80 | Flag::_10;
+        mFlags = Flag::Talk | Flag::TalkNear | Flag::TalkBackground;
     } else if (mType == "EachFrame") {
-        mFlags = Flag::_100 | Flag::_80 | Flag::_40 | Flag::_20 | Flag::_10 | Flag::_4;
+        mFlags = Flag::TalkBackground | Flag::TalkNear | Flag::Background | Flag::EachFrame |
+                 Flag::Talk | Flag::Timeline;
     } else if (mType == "Near" || mType == "NearActors") {
-        mFlags = Flag::_100 | Flag::_80 | Flag::_10 | Flag::_8 | Flag::_2;
+        mFlags = Flag::TalkBackground | Flag::TalkNear | Flag::Talk | Flag::Near | Flag::StepStart;
     } else if (mType == "StepStart") {
-        mFlags = Flag::_8 | Flag::_2;
+        mFlags = Flag::StepStart | Flag::Near;
     } else if (mType == "Background") {
-        mFlags = Flag::_100 | Flag::_80 | Flag::_40 | Flag::_20 | Flag::_10 | Flag::_8 | Flag::_4 |
-                 Flag::_2;
+        mFlags = Flag::TalkBackground | Flag::TalkNear | Flag::Background | Flag::EachFrame |
+                 Flag::Talk | Flag::Near | Flag::Timeline | Flag::StepStart;
     } else {
-        mFlags = Flag::_40 | Flag::_20 | Flag::_4;
+        mFlags = Flag::Background | Flag::EachFrame | Flag::Timeline;
     }
 }
 
