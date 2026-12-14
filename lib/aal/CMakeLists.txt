@@ -2,8 +2,11 @@ project(aal CXX ASM)
 
 add_library(aal OBJECT
   include/aal/ActiveSoundLimiter.h
+  include/aal/ActiveSoundLimiterPriorityEarlier.h
+  include/aal/ActiveSoundLimiterPriorityLater.h
   include/aal/Arbiter.h
   include/aal/ATKAccessor.h
+  include/aal/AttenuationXml.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h
   include/aal/AudioMetaEntry.h
@@ -25,6 +28,7 @@ add_library(aal OBJECT
   include/aal/ConeFactory.h
   include/aal/Curve.h
   include/aal/comm/Command.h
+  include/aal/DebugFileIOMgr.h
   include/aal/DevAssetManager.h
   include/aal/DevAssetServer.h
   include/aal/DeviceType.h
@@ -65,8 +69,10 @@ add_library(aal OBJECT
   include/aal/ListenerMgr.h
   include/aal/ListenerPoser.h
   include/aal/LoopAssetListReader.h
+  include/aal/MarkerInfo.h
   include/aal/Meter.h
   include/aal/NamedObj.h
+  include/aal/PlayingStateController.h
   include/aal/RequestSoundLimiter.h
   include/aal/RollOffCurveXmlReader.h
   include/aal/RollOffCurveXmlWriter.h
@@ -77,6 +83,7 @@ add_library(aal OBJECT
   include/aal/ShapeParam.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
+  include/aal/SoundController.h
   include/aal/SoundGroup.h
   include/aal/SoundParam.h
   include/aal/SoundSource.h
@@ -101,10 +108,18 @@ add_library(aal OBJECT
   include/aal/UnifiablePosition.h
   include/aal/UnitDistanceCurve.h
   include/aal/UnitDistanceCurveReader.h
+  include/aal/UnitDistanceCurveXmlReader.h
+  include/aal/UnitDistanceCurveXmlWriter.h
   include/aal/VirtualizeMode.h
+  include/aal/WorkerTask.h
+  include/aal/WorkerThread.h
+  include/aal/XmlUtil.h
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/SoundThread.h
+  src/aal/ActiveSoundLimiterPriorityEarlier.cpp
+  src/aal/ActiveSoundLimiterPriorityLater.cpp
+  src/aal/AssetInfo.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AuxBusCtrl.cpp
@@ -119,7 +134,9 @@ add_library(aal OBJECT
   src/aal/FixedNamedObj.cpp
   src/aal/FxBase.cpp
   src/aal/Group.cpp
+  src/aal/GroupDucker.cpp
   src/aal/NamedObj.cpp
+  src/aal/PlayingStateController.cpp
   src/aal/RequestSoundLimiter.cpp
   src/aal/RollOffCurveXmlReader.cpp
   src/aal/RollOffCurveXmlWriter.cpp
@@ -127,8 +144,12 @@ add_library(aal OBJECT
   src/aal/StreamingViewer.cpp
   src/aal/SystemAccessor.cpp
   src/aal/UnifiablePosition.cpp
-  src/aal/UnitDistanceCurve.cpp
   src/aal/UnitDistanceCurveReader.cpp
+  src/aal/UnitDistanceCurveXmlReader.cpp
+  src/aal/UnitDistanceCurveXmlReaderLoad.cpp
+  src/aal/UnitDistanceCurveXmlWriter.cpp
+  src/aal/WorkerThread.cpp
+  src/aal/XmlUtil.cpp
   src/Arbiter.cpp
   src/AudioMetaReader.cpp
   src/AuxBusMgr.cpp

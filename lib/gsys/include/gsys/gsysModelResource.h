@@ -54,10 +54,16 @@ public:
 
     nn::g3d::ResFile* getResFile() const { return mResFile; }
 
+    static ModelResource* create_(const CreateArg& arg, sead::Heap* heap);
+
     /// Shading model dictionary of the wrapped file.
     nn::g3d::ResShaderArchive* getShaderArchive() const {
         return reinterpret_cast<nn::g3d::ResShaderArchive*>(mResFile);
     }
+
+    u32 getFlags() const { return mFlags; }
+    IModelResourceCallback* getCallback() const { return mCallback; }
+    u8 getBufferNum() const { return mBufferNum; }
 
     G3dResModelEx* getG3dResModelEx(int index) const;
 
@@ -65,8 +71,13 @@ public:
 
 private:
     u8 _0[0x38];
-    nn::g3d::ResFile* mResFile;  // 0x38
-    G3dResModelEx* mModels;      // 0x40
+    nn::g3d::ResFile* mResFile;         // 0x38
+    G3dResModelEx* mModels;             // 0x40
+    u8 _48[0x17c - 0x48];               // 0x48
+    u32 mFlags;                         // 0x17c
+    IModelResourceCallback* mCallback;  // 0x180
+    u8 _188[0x1d4 - 0x188];             // 0x188
+    u8 mBufferNum;                      // 0x1d4
 };
 
 /// Manages the model resources that are currently loaded.

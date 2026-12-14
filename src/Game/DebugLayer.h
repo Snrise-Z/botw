@@ -1,5 +1,6 @@
 #pragma once
 
+#include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/Graphics/aglDrawMethod.h"
@@ -10,6 +11,8 @@ namespace uking {
 /// The layer that is used for debug rendering.
 class DebugLayer : public gsys::Layer {
 public:
+    SEAD_RTTI_OVERRIDE(DebugLayer, gsys::Layer)
+
     void doInitialize();
     s32 getRenderStepNum() const;
     sead::SafeString getRenderStepName(s32 index) const;

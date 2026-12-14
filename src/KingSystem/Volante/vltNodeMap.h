@@ -15,6 +15,10 @@ public:
 
     void clear() override;
 
+    /// The type of the map that holds the entries, re-exported so it can be named by the
+    /// out-of-line delegate instantiations.
+    using Map = typename NodeMapBase<T>::Map;
+
 private:
     sead::FreeList mFreeList;  // 0x60
 

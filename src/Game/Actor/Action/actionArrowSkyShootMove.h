@@ -37,11 +37,13 @@ protected:
 
     // 0x170: -1 until enter_, 0 while moving, 1 while falling, 3 when the base behaviour runs
     s8 mState{-1};
+    // 0x171: alignment padding to the timer below.
     u8 _171[3];
     // 0x174
     ksys::Timer mTimer{0.0f, 0.0f};
     // 0x180: the position the arrow last raycast or fell towards
     sead::Vector3f mGroundPos{0.0f, 0.0f, 0.0f};
+    // 0x18c: alignment padding to the class size.
     u8 _18c[4];
 };
 KSYS_CHECK_SIZE_NX150(ArrowSkyShootMove, 0x190);

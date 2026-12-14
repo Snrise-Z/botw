@@ -16,6 +16,9 @@ public:
 
     virtual ~ActorXLinkUser();
 
+    /// Sets the reserved asset name table (and its entry count) reported to the XLink tool.
+    void setReservedAssetNames(const char** names, s32 num);
+
     sead::Matrix34f* getBoneWorldMtxPtr(const char* bone_name) const override;
     char* getDebugUserName() const override;
     const char* getUserInformation() const override;
@@ -26,7 +29,7 @@ public:
     char* getActionName(s32 action_slot_idx, s32 action_idx) const override;
     void captureScreen(const char* name) override;
     f32 getSortKey(const sead::Vector3f& pos) const override;
-    sead::Matrix34f* getAutoInputMtxSource() const override;
+    sead::Matrix34f getAutoInputMtxSource() const override;
 
 private:
     /* 0x08 */ ActorEffects* mEffects;

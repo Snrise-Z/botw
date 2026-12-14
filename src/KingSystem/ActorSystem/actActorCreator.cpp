@@ -70,7 +70,7 @@ BaseProc* ActorCreator::doCreateProc(BaseProcCreateArg& arg) {
         }
 
         if (!proc->getBaseProcLinkData())
-            proc->deleteLater(BaseProc::DeleteReason::_11);
+            proc->deleteLater(BaseProc::DeleteReason::CreateFailed);
         return proc;
     }
 
@@ -78,7 +78,7 @@ BaseProc* ActorCreator::doCreateProc(BaseProcCreateArg& arg) {
     actor->mMapObject = arg.map_object;
     actor->mCreateArgBaseProcLink = arg.proc_link;
     if (!proc->getBaseProcLinkData()) {
-        proc->deleteLater(BaseProc::DeleteReason::_11);
+        proc->deleteLater(BaseProc::DeleteReason::CreateFailed);
         return proc;
     }
 
@@ -119,7 +119,7 @@ BaseProc* ActorCreator::doCreateProc(BaseProcCreateArg& arg) {
     // The dual heap must be an ExpHeap; the cast is only used to check the runtime type.
     sead::DynamicCast<sead::ExpHeap>(actor->mDualHeap);
     if (!ok) {
-        actor->deleteLater(BaseProc::DeleteReason::_11);
+        actor->deleteLater(BaseProc::DeleteReason::CreateFailed);
         return proc;
     }
 
@@ -278,7 +278,7 @@ phys::StaticCompoundRigidBodyGroup* ActorCreator::getFieldBodyGroup(map::Object*
 
     const s32 idx = object->getIdx();
     map::PlacementMap& map = map::PlacementMgr::instance()->mPlacementMapMgr->getMap(idx);
-    if (map._388 != 1 && field_body_group_idx < 1)
+    if (map.mMapKind != 1 && field_body_group_idx < 1)
         return nullptr;
 
     return map.getFieldBodyGroup(field_body_group_idx);

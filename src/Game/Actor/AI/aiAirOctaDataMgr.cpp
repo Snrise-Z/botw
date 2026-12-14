@@ -12,29 +12,30 @@ AirOctaDataMgr::~AirOctaDataMgr() = default;
 // NON_MATCHING: the compiler schedules the fixed-array allocation check and the element copy in a
 // different order; the generated code is otherwise the same.
 AirOctaDataMgr::AirOctaData& AirOctaDataMgr::AirOctaData::operator=(const AirOctaData& other) {
-    _00 = other._00;
-    _04 = other._04;
-    _08 = other._08;
-    vec_0C = other.vec_0C;
-    _18 = other._18;
-    _1c = other._1c;
-    _20 = other._20;
-    vec_24 = other.vec_24;
-    _b0 = other._b0;
-    _b1 = other._b1;
-    _b2 = other._b2;
+    mOctaCount = other.mOctaCount;
+    mTotalOctaCount = other.mTotalOctaCount;
+    mMaxOctaY = other.mMaxOctaY;
+    mContactImpulse = other.mContactImpulse;
+    mHungActorY = other.mHungActorY;
+    mHungActorYDelta = other.mHungActorYDelta;
+    mHungActorYOffset = other.mHungActorYOffset;
+    mBoardVelocity = other.mBoardVelocity;
+    mHasHungActor = other.mHasHungActor;
+    mIsInWater = other.mIsInWater;
+    mIsUnderwater = other.mIsUnderwater;
 
-    obj_arr.clear();
-    for (s32 i = 0; i < other.obj_arr.size(); ++i) {
-        MessageData* data = obj_arr.emplaceBack();
-        *data = *other.obj_arr.unsafeAt(i);
+    mContactPoints.clear();
+    for (s32 i = 0; i < other.mContactPoints.size(); ++i) {
+        ContactPoint* point = mContactPoints.emplaceBack();
+        *point = *other.mContactPoints.unsafeAt(i);
     }
 
     return *this;
 }
 
-// NON_MATCHING: the compiler eliminates the redundant first write to vec_F8.y and merges the
-// stores to the adjacent vec_EC.z and vec_F8.x fields; the remaining differences are scheduling.
+// NON_MATCHING: the compiler eliminates the redundant first write to mGoalPos.y and merges the
+// stores to the adjacent mBasePos.z and mGoalPos.x fields; the remaining differences are
+// scheduling.
 void AirOctaDataMgr::initFromLinks(ksys::act::Actor* actor) {
     if (mFlags & 1)
         return;
@@ -52,17 +53,17 @@ void AirOctaDataMgr::initFromLinks(ksys::act::Actor* actor) {
             const sead::Vector3f local_pos = actor->getMtx().getTranslation();
             sead::Matrix34f inv;
             sead::Matrix34CalcCommon<float>::inverse(inv, accessor.getActorMtx());
-            vec_E0 = inv * local_pos;
-            unk_110 = vec_E0.y;
-            vec_E0.y = 0;
+            mBoardLocalPos = inv * local_pos;
+            mBoardYOffset = mBoardLocalPos.y;
+            mBoardLocalPos.y = 0;
         }
     }
 
     const sead::Vector3f pos = actor->getMtx().getTranslation();
-    vec_F8 = pos;
-    vec_EC.x = pos.x;
-    vec_EC.y = pos.y - unk_110;
-    vec_EC.z = pos.z;
+    mGoalPos = pos;
+    mBasePos.x = pos.x;
+    mBasePos.y = pos.y - mBoardYOffset;
+    mBasePos.z = pos.z;
     changeOctasYheightMaybe();
     mFlags |= 1;
 }
@@ -77,13 +78,13 @@ AirOctaDataMgr::AirOctaData* AirOctaDataMgr::getAirOctaDataIfEnabled() {
 }
 
 void AirOctaDataMgr::setPosXZ(float x, float z) {
-    vec_F8.x = x;
-    vec_F8.z = z;
+    mGoalPos.x = x;
+    mGoalPos.z = z;
 }
 
 void AirOctaDataMgr::changeOctasYheightMaybe() {
-    float result = vec_EC.y + unk_110 + unk_114 + unk_118 + unk_11c;
-    vec_F8.y = result;
+    float result = mBasePos.y + mBoardYOffset + mFlyUpOffset + mHeightOffset + mContactHeightOffset;
+    mGoalPos.y = result;
 }
 
 }  // namespace uking

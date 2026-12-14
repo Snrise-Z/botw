@@ -1,5 +1,7 @@
 #pragma once
 
+#include <gfx/seadColor.h>
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "Game/Actor/actWeapon.h"
 #include "Game/UI/uiRuneAppDisplayInfo.h"
@@ -20,9 +22,19 @@ class Pane;
 namespace eui {
 class LayoutEx;
 class MessageString;
+class Screen;
 }  // namespace eui
 
 namespace uking::ui {
+
+/// Draws the outline of a rectangle in the given screen.
+void drawDebugRectLines(const sead::Vector4f& rect, eui::Screen* screen, const sead::Color4f& color,
+                        bool a, bool b, bool c);
+
+/// Draws a point marker at the given position in the given screen.
+void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
+                          const sead::Color4f& color, bool a, bool b, const sead::Vector2f& size,
+                          f32 x, f32 y);
 
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
@@ -214,5 +226,13 @@ s32 getBonusLevel(s32 bonus_id);
 /// Writes the icon frame for the given weapon/armor bonus to @a frame.
 /// The body (0x7100aa4acc) has not been decompiled yet; only its signature is known.
 bool getBonusIconFrame_0(s32 bonus_id, f32* frame);
+
+/// Rebuilds the state of the memory-photo flags for the given number of obtained photos.
+/// The body (0x71009d3aa0) has not been decompiled yet; only its signature is known.
+void countObtainedMemoryPhotos(s32 count);
+
+/// Selects the picture book entry with the given name.
+/// The body (0x71009f70b0) has not been decompiled yet; only its signature is known.
+void selectPictureBookEntryByName(const sead::SafeString& name);
 
 }  // namespace uking::ui
