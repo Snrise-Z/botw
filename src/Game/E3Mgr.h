@@ -22,30 +22,30 @@ public:
     bool isRidDemo() const;
     bool is2017Demo() const;
 
-    void clear28();
-    void set28();
+    void clearDemoStartSelected();
+    void setDemoStartSelected();
     bool isDemoMode0AndNotStageSelect() const;
     bool isDemoMode1AndNotStageSelect() const;
     bool isDemoMode2AndNotStageSelect() const;
     void _auto2();
     void _auto3();
 
-    void set6C(bool a2);
+    void setDemoEndEnabled(bool enabled);
 
-    bool isRidDemoAnd28IsOne() const;
-    bool isRidDemoAnd28IsOne_() const;
-    bool isRidDemoAnd6fIsNonzero() const;
+    bool isRidDemoAndDemoStartSelected() const;
+    bool isRidDemoAndDemoStartSelected_() const;
+    bool isRidDemoAndDemoStarted() const;
 
     void setDemoStage(s32 demoStage);
     void setDemoMode(s32 demoMode);
 
-    void setTimerMaybe(s32 a2);
+    void setDemoTimeLimit(s32 timeLimit);
     s32 resIsReady();
 
-    s32 get2C() const;
+    s32 getDemoTimeLimit() const;
     s32 getDemoStage() const;
 
-    bool is28One() const;
+    bool isDemoStartSelected() const;
 
     void loadBuildTimeStubbed();
 
@@ -58,23 +58,23 @@ public:
 private:
     bool mForceDemoMode = false;
     u32 mDemoMode = 0;
-    u32 _28 = 0;
-    s32 _2C = 1200;
-    s32 _30 = -2;
+    u32 mIsDemoStartSelected = 0;
+    s32 mDemoTimeLimit = 1200;
+    s32 mDemoTimeLimitOverride = -2;
     sead::TickTime mTick1;
     sead::TickTime mTick2;
     sead::TickTime mTick3;
     sead::TickTime mTick4;
     sead::TickTime mTick5;
     sead::TickTime mTick6;
-    u8 _68 = 0;
-    u8 _69 = 0;
-    u8 _6a = 0;
+    u8 mIsNonRidDemo = 0;
+    u8 mIsPlayTimeExceeded = 0;
+    u8 mIsDemoTimeExceeded = 0;
     bool mIsRidDemo = false;
-    u8 _6c = 0;
-    u8 _6d = 1;
-    u8 _6e = 0;
-    u8 _6f = 0;
+    u8 mIsDemoEndEnabled = 0;
+    u8 mIsDemoActive = 1;
+    u8 mIsDemoTransitionActive = 0;
+    u8 mIsDemoStarted = 0;
     bool mIsRidDemo2 = false;
 
     sead::FixedSafeString<32> mStr;
