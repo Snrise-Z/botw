@@ -223,6 +223,8 @@ public:
     const map::MubinIter& getMapObjIter() const { return mMapObjIter; }
     /// Returns the actor's "FieldBodyGroup" parameter, or -1 if it is not set.
     s32 getFieldBodyGroupId() const;
+    /// Returns the actor's static compound rigid body group, or nullptr if there is none.
+    phys::StaticCompoundRigidBodyGroup* const& getFieldBodyGroup() const { return mFieldBodyGroup; }
     as::ASList* getASList() const { return mASList; }
     AwarenessInstance* getAwareness() const { return mAwareness; }
     Schedule* getSchedule() const { return mSchedule; }
@@ -239,6 +241,7 @@ public:
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
+    sead::Vector3f& getScale() { return mScale; }
     const sead::BoundBox3f& getAabb() const { return mAabb; }
     phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
