@@ -148,6 +148,8 @@ public:
         IsStasised = 0x18,
         /// Set on actors that the event manager ignores when deciding which actors to keep alive.
         IsExcludedFromEvents = 0x1c,
+        /// Set while the actor is reserved (e.g. by the ExplodeReserved action).
+        IsReserved = 0x20,
         /// Set on actors that have been deleted and may no longer be used as a target.
         IsDeleted = 0x25,
         IsAutoPlaced = 0x29,
