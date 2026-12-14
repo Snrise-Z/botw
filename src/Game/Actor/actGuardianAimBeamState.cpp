@@ -79,11 +79,11 @@ void fadeSLink(xlink2::HandleSLink& handle, s32 fade) {
     handle.getEvent()->fade(fade);
 }
 
-/// Writes the two floats that `setDelayParam` reads for flag bit 10.
-void setEmissionInterval(xlink2::EventELink::DelayEmitParam* param, f32 interval, f32 range) {
-    auto* values = reinterpret_cast<f32*>(&param->_0x68[12]);
-    values[0] = interval;
-    values[1] = range;
+/// Writes the two components of the laser emitter's emission scale that DelayEmitParam flag bit 10
+/// applies (the third component is left as-is).
+void setEmissionScale(xlink2::EventELink::DelayEmitParam* param, f32 x, f32 y) {
+    param->emissionScale.x = x;
+    param->emissionScale.y = y;
     param->flag1.setBit(10);
 }
 
@@ -221,7 +221,7 @@ void GuardianAimBeamState::update(const sead::Vector3f& pos) {
     setEffectMtx(mLaserEffect, mtx);
     if (auto* event = mLaserEffect.getEvent()) {
         if (event->getCreateId() == u32(mLaserEffect.getCreateId()))
-            setEmissionInterval(getDelayEmitParam(event), 1.0f, dist);
+            setEmissionScale(getDelayEmitParam(event), 1.0f, dist);
     }
 
     sead::Vector3f effectPos = sead::Vector3f::ez;
