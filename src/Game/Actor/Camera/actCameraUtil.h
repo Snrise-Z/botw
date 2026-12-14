@@ -21,6 +21,9 @@ bool calcScreenPosToWorldRayDir(const sead::Vector2f& screen_pos, sead::Vector3f
 /// Returns the game's default camera, or null if it does not exist yet.
 sead::Camera* getDefaultCamera();
 
+/// Writes the left/right camera stick input to @a out, or zero if there is none.
+void getCameraStickInput(sead::Vector2f* out);
+
 /// Fills @a projection with the projection of the current camera.
 /// @return whether the default camera exists.
 bool getCurrentCameraProjection(sead::PerspectiveProjection* projection);
