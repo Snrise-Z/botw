@@ -11,7 +11,7 @@ namespace ksys::act {
 class AwarenessSenseSensor : public AwarenessSensor {
     SEAD_RTTI_OVERRIDE(AwarenessSenseSensor, AwarenessSensor)
 public:
-    ~AwarenessSenseSensor() override = default;
+    ~AwarenessSenseSensor() override;
 
     virtual bool getParam(AwarenessSensorParam* param) = 0;
 };

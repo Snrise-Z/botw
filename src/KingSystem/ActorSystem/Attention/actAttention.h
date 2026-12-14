@@ -82,12 +82,13 @@ SEAD_ENUM(AttPriorityType, Default,Enemy,Npc,Obj,ObjLow,ObjMiddle,ObjHigh,Bullet
 class Attention {
 public:
     Attention() = default;
+    virtual ~Attention();
 
     f32 getDistanceCenter() const { return mDistanceCenter; }
     f32 getDistanceWidth() const { return mDistanceWidth; }
 
 private:
-    u8 _0[0xd88];
+    u8 _0[0xd80];
     /* 0xd88 */ f32 mDistanceCenter;
     /* 0xd8c */ f32 mDistanceWidth;
 
