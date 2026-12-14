@@ -25,7 +25,7 @@ public:
     virtual void run(void* owner = nullptr) {}
     virtual void leave(void* owner = nullptr) {}
 
-    virtual bool shouldProcessMessage(void* owner, const Message& message) { return false; }
+    virtual bool shouldProcessMessage(const Message& message) { return false; }
     virtual s32 processMessage(const Message& message) { return 0; }
     virtual void processMessageAck(const MessageAck& ack) {}
 
@@ -65,10 +65,6 @@ public:
     void enter(void* owner) override { (static_cast<T*>(owner)->*mEnter)(); }
     void run(void* owner) override { (static_cast<T*>(owner)->*mRun)(); }
     void leave(void* owner) override { (static_cast<T*>(owner)->*mLeave)(); }
-
-    bool shouldProcessMessage(void* owner, const Message& message) override {
-        return (static_cast<T*>(owner)->*mMessage)(message);
-    }
 
 private:
     Callback mEnter;           // 0x18

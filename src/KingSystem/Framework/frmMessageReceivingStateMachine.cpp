@@ -12,9 +12,6 @@ class ScreenBaseEx;
 
 namespace ksys::frm {
 
-// NON_MATCHING: codegen only: receive passes the owner to StateBase::shouldProcessMessage so the
-// state's message callback is dispatched; the original passes only the message, which the callbacks
-// ignore, so the extra argument only shifts the register setup.
 template <typename T>
 int MessageReceivingStateMachine<T>::receive(const Message& message) {
     if (this->mImpl.mState == nullptr) {
@@ -29,7 +26,7 @@ int MessageReceivingStateMachine<T>::receive(const Message& message) {
     }
 
     if (this->mImpl.mState != nullptr) {
-        if (this->mImpl.mState->shouldProcessMessage(this->mBoundState.getOwner(), message))
+        if (this->mImpl.mState->shouldProcessMessage(message))
             return 1;
     }
 
