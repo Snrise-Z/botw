@@ -5,6 +5,7 @@
 #include <math/seadVector.h>
 #include <prim/seadDelegate.h>
 #include <prim/seadSafeString.h>
+#include "Game/AutoPlacement/AutoPlacementInfoBase.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace al {
@@ -20,13 +21,6 @@ class Handle;
 }
 
 namespace uking {
-
-/// Base class that provides the Byaml parsing hook used by AutoPlacementInfo.
-class AutoPlacementInfoBase {
-public:
-    virtual ~AutoPlacementInfoBase() = default;
-    virtual bool parseByaml(const al::ByamlIter& iter, sead::Heap* heap) { return true; }
-};
 
 /// Describes the areas that may be used for auto placement.
 class AutoPlacementInfo : public AutoPlacementInfoBase {
