@@ -68,7 +68,7 @@ public:
     enum class Type {
         FromShape = 0,
         Ragdoll = 1,
-        _2 = 2,
+        FromResource = 2,
         TerrainHeightField = 3,
         StaticCompoundBody = 4,
         CharacterController = 5,
@@ -80,7 +80,10 @@ public:
         UpdateRequested = 1 << 1,
         _4 = 1 << 2,
         IsAddedToWorld = 1 << 3,
-        _10 = 1 << 4,
+        /// Whether this body owns its shape. A body that owns its shape scales it when the body
+        /// is rescaled and deletes it when the body is destroyed; a body whose shape is shared
+        /// with another body does neither.
+        OwnsShape = 1 << 4,
         _20 = 1 << 5,
         _40 = 1 << 6,
         /// Indicates whether the Havok collidable has been configured to use a higher quality type.
@@ -154,7 +157,7 @@ public:
     };
 
     RigidBody(Type type, ContactLayerType layer_type, hkpRigidBody* hk_body,
-              const sead::SafeString& name, sead::Heap* heap, bool set_flag_10);
+              const sead::SafeString& name, sead::Heap* heap, bool owns_shape);
     ~RigidBody() override;
 
     virtual float getVolume();

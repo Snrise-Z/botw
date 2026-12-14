@@ -62,6 +62,9 @@ bool isRuneUseTriggered(const ksys::act::Actor* actor);
 /// is known.
 bool return1_0();
 
+/// Adds the actor's "Tgt" rigid bodies to the physics world.
+void addTgtRigidBodiesToWorld(ksys::act::Actor* actor);
+
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
@@ -81,6 +84,9 @@ Guardian* getGuardianFromAccessorMaybe(const ksys::act::ActorLinkConstDataAccess
 
 /// @return the state of the Guardian accessed by @a accessor.
 s32 getGuardianStateFromAccessor(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// @return whether the horse accessed by @a accessor should be shown on the map.
+bool isHorseMapIconEnabled(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 /// @return the position of the actor's ground contact with the given index, or nullptr.
 sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
@@ -236,6 +242,10 @@ void dampRigidBodyAngularVelocity(ksys::phys::RigidBody* body, f32 ratio);
 /// Returns the "Atk" physics body group name.
 /// The body (0x71007a24bc) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_Atk();
+
+/// Returns the "Tgt" physics body group name.
+/// The body (0x71007a24d0) has not been decompiled yet; only its signature is known.
+const sead::SafeString& getStr_Tgt();
 
 /// Returns the comma-separated list of item tags that an actor can be given.
 /// The body (0x710073bb1c) has not been decompiled yet; only its signature is known.

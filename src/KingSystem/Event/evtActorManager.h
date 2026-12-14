@@ -58,8 +58,8 @@ private:
     EventResource* mEventResource = nullptr;  // 0x28
     bool mNoDeleteCurrentActor = false;       // 0x30
     void* _38 = nullptr;                      // 0x38
-    s32 _40 = 0;                              // 0x40
-    s32 _44 = 0;                              // 0x44
+    s32 mNumActorsInited = 0;                 // 0x40
+    s32 mNumActorsStarted = 0;                // 0x44
     sead::Vector2f _48;                       // 0x48
     sead::Vector2f _50;                       // 0x50
 };

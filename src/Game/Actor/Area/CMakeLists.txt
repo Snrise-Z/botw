@@ -15,6 +15,7 @@ target_sources(uking PRIVATE
   actArea.h
   actAreaActor.cpp
   actAreaActor.h
+  actAreaManagement.h
   actSweepCollision.cpp
   actSweepCollision.h
 )
