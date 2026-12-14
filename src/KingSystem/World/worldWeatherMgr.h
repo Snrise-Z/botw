@@ -38,6 +38,7 @@ public:
     void calcNewWeathers();
     void calc_x();
     void calc_x_0();
+    void setWeatherEffect(s32 effect);
 
     WeatherType getWeather() const;
     WeatherType getWeather2() const { return mWeather2; }
@@ -128,7 +129,7 @@ public:
     u32 _360;                     // 0x360
     u32 _364;                     // 0x364
     u32 _368;                     // 0x368
-    u32 _36c;                     // 0x36c
+    u32 mBluffThunderOffTimer;    // 0x36c
     u32 _370;                     // 0x370
     u32 _374;                     // 0x374
     u32 mLastHour;                // 0x378
