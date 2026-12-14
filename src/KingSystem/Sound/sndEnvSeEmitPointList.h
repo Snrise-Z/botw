@@ -19,8 +19,10 @@ public:
     virtual ~EnvSeEmitPointList() = default;
 
     /// Adds the emit point to the list matching its kind. Returns whether the point was added.
+    /// 0x7101029bb0
     bool add(EnvSeEmitPoint* point);
     /// Removes the emit point from whichever list currently holds it.
+    /// 0x7101029c98
     void remove(EnvSeEmitPoint* point);
 
 private:

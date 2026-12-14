@@ -38,10 +38,9 @@ bool EnvSeEmitPointRootAI::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
 
-// NON_MATCHING: pure codegen difference. The zero for the ignored height component is
-// materialised one instruction earlier than in the original; the arithmetic, the result and
-// the register allocation are otherwise identical, so the difference is only the instruction
-// schedule.
+// NON_MATCHING: pure codegen difference. The x/z distance computation is scheduled with a
+// different register allocation and instruction order; the arithmetic, the result and the
+// control flow are identical.
 void EnvSeEmitPointRootAI::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Ai::enter_(params);
 
@@ -60,17 +59,18 @@ void EnvSeEmitPointRootAI::enter_(ksys::act::ai::InlineParamPack* params) {
         }
     }
 
-    if (*mInvalidatePlayDistance_s > distance || distance > *mPlayDistance_s) {
-        changeChild("待機");
-        notifyEmitPointChanged(mActor, false);
-    } else {
+    if (*mInvalidatePlayDistance_s <= distance && distance <= *mPlayDistance_s) {
         changeChild("再生");
         notifyEmitPointChanged(mActor, true);
+    } else {
+        changeChild("待機");
+        notifyEmitPointChanged(mActor, false);
     }
 }
 
-// NON_MATCHING: pure codegen difference. See enter_: the zero for the ignored height component
-// is materialised one instruction earlier than in the original; the result is identical.
+// NON_MATCHING: pure codegen difference. See enter_: the x/z distance computation is scheduled
+// with a different register allocation and instruction order; the arithmetic, the result and
+// the control flow are identical.
 void EnvSeEmitPointRootAI::calc_() {
     f32 distance = sead::Mathf::maxNumber();
     {
@@ -88,11 +88,10 @@ void EnvSeEmitPointRootAI::calc_() {
     }
 
     if (isCurrentChild("待機")) {
-        if (*mInvalidatePlayDistance_s + 3.0f > distance || distance > *mPlayDistance_s - 3.0f)
-            return;
-
-        changeChild("再生");
-        notifyEmitPointChanged(mActor, true);
+        if (*mInvalidatePlayDistance_s + 3.0f <= distance && distance <= *mPlayDistance_s - 3.0f) {
+            changeChild("再生");
+            notifyEmitPointChanged(mActor, true);
+        }
     } else if (isCurrentChild("再生")) {
         if (distance < *mInvalidatePlayDistance_s || *mPlayDistance_s < distance) {
             changeChild("待機");
