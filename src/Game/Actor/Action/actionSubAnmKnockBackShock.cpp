@@ -4,6 +4,8 @@ namespace uking::action {
 
 SubAnmKnockBackShock::SubAnmKnockBackShock(const InitArg& arg) : AnmKnockBackShock(arg) {}
 
+// Empty asm barrier: it stops the compiler from proving the destructor trivial and folding it
+// away, keeping the vtable pointer store that the original destructor performs.
 SubAnmKnockBackShock::~SubAnmKnockBackShock() {
     asm("");
 }

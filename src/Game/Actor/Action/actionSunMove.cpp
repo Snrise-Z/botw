@@ -30,9 +30,12 @@ void SunMove::leave_() {
 
 void SunMove::loadParams_() {}
 
-// NON_MATCHING: only instruction scheduling, register allocation and the folding of the zero
-// components of the rotated sun/moon direction differ; the computed displacement, the matrix and
-// flag update and the scale assignment are identical.
+// NON_MATCHING: the code is semantically identical but the emitted instructions differ. The
+// shared inline accessors and math helpers produce artefacts the original does not have: the
+// bounds check of Manager::getSkyMgr() (PtrArray::operator[]) around every sky access, a full
+// Matrix33f construction plus rotate() instead of only the folded matrix column, and a different
+// instruction schedule/register allocation. The computed displacement, the matrix and flag
+// update and the scale assignment are identical.
 void SunMove::calc_() {
     auto* camera = ksys::gfx::System::instance()->getCamera();
     auto* world = ksys::world::Manager::instance();

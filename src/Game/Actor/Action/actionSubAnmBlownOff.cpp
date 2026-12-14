@@ -4,6 +4,8 @@ namespace uking::action {
 
 SubAnmBlownOff::SubAnmBlownOff(const InitArg& arg) : AnmBlownOff(arg) {}
 
+// Empty asm barrier: it stops the compiler from proving the destructor trivial and folding it
+// away, keeping the vtable pointer store that the original destructor performs.
 SubAnmBlownOff::~SubAnmBlownOff() {
     asm("");
 }

@@ -4,6 +4,9 @@ namespace uking::action {
 
 CapturedActKnockBack::CapturedActKnockBack(const InitArg& arg) : SmallDamageBase(arg) {}
 
+// NON_MATCHING: KnockBackHitImpactForce's destructor is out-of-line, so the compiler emits a
+// tail call to it instead of inlining the vtable-pointer store into this destructor; the
+// destruction sequence is otherwise identical.
 CapturedActKnockBack::~CapturedActKnockBack() = default;
 
 bool CapturedActKnockBack::init_(sead::Heap* heap) {
