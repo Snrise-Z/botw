@@ -1,6 +1,7 @@
 #pragma once
 
 #include <container/seadBuffer.h>
+#include "KingSystem/Physics/Constraint/physConstraint.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::phys {
@@ -19,6 +20,15 @@ public:
     bool initialize(Actor* actor, sead::Heap* heap);
     void finalize();
     void calc();
+
+    /// Disables all of the actor's constraints.
+    void disable() {
+        for (s32 i = 0; i < mConstraints.size(); ++i) {
+            auto* cs = mConstraints[i];
+            if (cs)
+                cs->disable();
+        }
+    }
 
 private:
     sead::Buffer<phys::Constraint*> mConstraints;
