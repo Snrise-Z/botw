@@ -31,6 +31,9 @@ public:
     void setTracingFraction(f32 fraction);
     void setTracingValue(f32 value);
 
+    /// Enables or disables the tracing animation.
+    void setTracingEnabled(bool enabled) { mTracingEnabled = enabled; }
+
 private:
     /// Drives the gauge and trace animators to match the current gauge and tracing values.
     void applyAnimation_();

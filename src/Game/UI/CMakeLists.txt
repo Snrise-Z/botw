@@ -79,6 +79,8 @@ target_sources(uking PRIVATE
   uiMotorcycleGaugePart.h
   uiNumberPart.cpp
   uiNumberPart.h
+  uiPaAppPictureBookInfo.cpp
+  uiPaAppPictureBookInfo.h
   uiPaneSlideGroupMaybe.cpp
   uiPaneSlideGroupMaybe.h
   uiPaneSlideItemMaybe.h
@@ -109,6 +111,7 @@ target_sources(uking PRIVATE
   uiScreenAppCamera.cpp
   uiScreenAppCamera.h
   uiScreenAppMap.h
+  uiScreenAppMapDungeon.h
   uiScreenEx.h
   uiScreenFadeStatus.cpp
   uiScreenFadeStatus.h

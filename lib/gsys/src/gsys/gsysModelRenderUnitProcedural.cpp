@@ -6,12 +6,6 @@
 
 namespace gsys {
 
-// The member's destructor is elided by the optimiser, so it is called explicitly to keep the
-// virtual pointer update the original destructor performs.
-ModelRenderUnitProcedural::~ModelRenderUnitProcedural() {
-    mName.~SafeStringBase();
-}
-
 int ModelRenderUnitProcedural::getType() const {
     return 2;
 }
