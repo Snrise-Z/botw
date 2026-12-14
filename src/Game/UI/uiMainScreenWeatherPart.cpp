@@ -9,8 +9,9 @@
 
 namespace uking::ui {
 
-/// The forecast icon frames, indexed by weather type. This is mutable data, matching the original
-/// where the table lives in .data, so the scan in isForecastIconsUpToDate is not constant folded.
+/// The forecast icon frames, indexed by weather type. The array and the table below are writable
+/// globals, yet the compiler still constant-folds their contents, whereas the original reloads
+/// them from memory; that is why the forecast-icon scans below are NON_MATCHING.
 WeatherForecastValue sWeatherForecastValues[] = {
     {0, 0.0f}, {1, 1.0f}, {2, 2.0f}, {8, 2.0f}, {3, 2.0f},
     {6, 3.0f}, {7, 3.0f}, {4, 4.0f}, {5, 4.0f},
@@ -144,6 +145,7 @@ void MainScreenWeatherPart::applyWeatherStateAndAnims() {
 
         f32 value = 0.0f;
         bool found = false;
+        // Keep the scan as a plain loop; the original does not unroll it.
 #pragma clang loop unroll(disable)
         for (s32 j = 0; j < sWeatherForecastTable.mCount; ++j) {
             if (sWeatherForecastTable.mValues[j].weather_type == weather) {
@@ -213,6 +215,7 @@ void MainScreenWeatherPart::applyWeatherStateAndAnims() {
         }
 
         if (use_default) {
+            // The original calls this for the lookup but discards the returned text.
             if (weather < 8)
                 getWeatherTypeEnumText(weather);
             frame = sWeatherForecastTable.mValues[0].frame;

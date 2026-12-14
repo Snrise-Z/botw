@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include "Game/UI/uiWeatherForecastValue.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::ui {
 
@@ -13,5 +14,6 @@ struct WeatherForecastTable {
     u32 _c;                               // 0x0c
     const WeatherForecastValue* mValues;  // 0x10
 };
+KSYS_CHECK_SIZE_NX150(WeatherForecastTable, 0x18);
 
 }  // namespace uking::ui

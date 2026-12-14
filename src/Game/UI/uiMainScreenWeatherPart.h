@@ -17,9 +17,6 @@ class LayoutEx;
 
 namespace uking::ui {
 
-/// Returns the display text for the given weather type.
-const char* getWeatherTypeEnumText(u32 weather_type);
-
 /// The weather (current conditions and five-day forecast) part of the main screen.
 class MainScreenWeatherPart : public PartBase {
 public:

@@ -11,6 +11,9 @@ public:
     explicit BoundState(T* owner) : mOwner(owner), mState(nullptr), mCount(0) {}
     virtual ~BoundState() = default;
 
+    /// Returns the object this state is bound to.
+    T* getOwner() const { return mOwner; }
+
     virtual StateBase* getState();
     virtual void changeState(StateBase* state);
     virtual void update();
