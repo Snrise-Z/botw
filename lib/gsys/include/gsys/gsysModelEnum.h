@@ -1,0 +1,96 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+
+namespace gsys {
+
+/// Enumerations naming the render-info parameters and render state values that are stored in a
+/// .bfres material.
+namespace ModelEnum {
+
+/// The kind of light data a render info light parameter refers to.
+enum class LightMapType {
+    Diffuse,
+    Specular,
+};
+
+/// The render info booleans that can be enabled for a material. Each one corresponds to a bit of
+/// the render info flag word.
+enum class RenderInfoBool {
+    DynamicDepthShadow,
+    DynamicDepthShadowOnly,
+    StaticDepthShadow,
+    StaticDepthShadowOnly,
+    CubeMap,
+    CubeMapOnly,
+    Bake,
+    DynamicProjection,
+    DynamicReflection,
+};
+
+/// The render info parameters that select a render state.
+enum class RenderInfoState {
+    RenderStateMode,
+    RenderStateDisplayFace,
+    RenderStateBlendMode,
+    DepthTestEnable,
+    DepthTestWrite,
+    DepthTestFunc,
+    AlphaTestEnable,
+    AlphaTestFunc,
+    AlphaTestValue,
+    ColorBlendRgbSrcFunc,
+    ColorBlendRgbDstFunc,
+    ColorBlendRgbOp,
+    ColorBlendAlphaSrcFunc,
+    ColorBlendAlphaDstFunc,
+    ColorBlendAlphaOp,
+    ColorBlendConstColor,
+};
+
+/// The render mode a material is drawn with.
+enum class RenderStateMode {
+    Opaque,
+    Mask,
+    Translucent,
+    Custom,
+};
+
+/// The faces a material is drawn for.
+enum class DisplayFaceType {
+    Both,
+    Front,
+    Back,
+    None,
+};
+
+/// The blend mode of a material.
+enum class BlendMode {
+    None,
+    Color,
+    Logic,
+};
+
+/// The render pass a material belongs to.
+enum class PassType {
+    NoSetting,
+    Seal,
+    XluWater,
+    ReducedBuffer,
+};
+
+/// The priority hint used to sort a model within a render queue.
+enum class PriorityHintType {
+    None,
+    FieldGround,
+    FieldWall,
+    Vr,
+    Player,
+    Npc,
+    Object,
+    Effect,
+};
+
+}  // namespace ModelEnum
+
+}  // namespace gsys

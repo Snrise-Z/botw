@@ -1,10 +1,12 @@
 #pragma once
 
+#include <container/seadBuffer.h>
 #include <container/seadSafeArray.h>
 #include <container/seadTList.h>
 #include <heap/seadDisposer.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
 #include <thread/seadAtomic.h>
 #include <thread/seadCriticalSection.h>
@@ -63,7 +65,6 @@ public:
     s32 calcPutMarkerMtx();
     void updateCarryBoxContainer();
     s32 getNumCarryBoxItems() const;
-    s32 getNumItems();
     void updatePutMarkerEffects();
 
     void handleCarryBoxEventMaybe(s32 event, CarriedItemSlots* slots);
@@ -72,12 +73,26 @@ public:
     bool removeItemByLink(ksys::act::BaseProcLink* link, bool delete_immediately);
     f32 getItemDemoProgress(ksys::act::BaseProc* actor);
     ksys::act::BaseProcLink* getBoxItemActorLink(s32 index);
+    ksys::act::BaseProcLink* getItemActorLink(s32 index);
 
-    // Implemented in other batches.
+    s32 getNumItems();
+    s32 getNumFairyMaterials();
+    s32 consumeCarriedBoxContents(ksys::act::Actor* actor,
+                                  sead::Buffer<sead::FixedSafeString<64>>* names);
+
     void getItemPutOffset(sead::Vector3f* out, s32 num_items, s32 index);
     sead::Vector3f& getItemPutRotate(s32 index) { return mItemPutRotate[index]; }
-    void getItemUiOffset(sead::Vector3f* out, s32 a, s32 b) const;
+    void getItemUiOffset(sead::Vector3f* out, s32 num_items, s32 index) const;
+
+    void setDemoBaseMtx(const sead::Matrix34f& mtx);
+    void setDemoLocAnimRootMtx(const sead::Matrix34f& mtx);
+    void setDemoFairyAnimRootMtx(const sead::Matrix34f& mtx);
+    void setDemoItemMtx(s32 index, const sead::Matrix34f& mtx);
     bool isDemoActive() const;
+    void startCarryBoxDemo();
+    void finishCarryBoxDemo();
+    bool hasActiveCarryBox() const;
+
     f32 getRandomItemLaunchHeight(const CarryBoxItemSlot* slot);
     f32 getRandomItemLaunchGravity(const CarryBoxItemSlot* slot);
     f32 getItemLaunchHorizontalScale(const CarryBoxItemSlot* slot);
@@ -111,7 +126,7 @@ public:
     /* 0x318 */ CarriedItemSlots mSlots{nullptr};
     /* 0xa78 */ sead::TypedBitFlag<Flag, sead::Atomic<u32>> mFlags{};
     /* 0xa80 */ sead::TList<CarriedItemSlots*> mInactiveSlots;
-    /* 0xa98 */ sead::Vector3f mItemPutOffsets[5][5];
+    /* 0xa98 */ sead::SafeArray<sead::SafeArray<sead::Vector3f, 5>, 5> mItemPutOffsets;
     /* 0xbc4 */ sead::SafeArray<sead::Vector3f, 5> mItemPutRotate;
 };
 KSYS_CHECK_SIZE_NX150(PlayerCarryBoxMgr, 0xc00);

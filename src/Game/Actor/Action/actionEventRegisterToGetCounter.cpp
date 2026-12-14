@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionEventRegisterToGetCounter.h"
 
+#include "KingSystem/Game/gameEventCounters.h"
+
 namespace uking::action {
 
 EventRegisterToGetCounter::EventRegisterToGetCounter(const InitArg& arg)
@@ -15,6 +17,12 @@ void EventRegisterToGetCounter::loadParams_() {
     getDynamicParam(&mIsInitializeData_d, "IsInitializeData");
     getDynamicParam(&mActorName_d, "ActorName");
     getDynamicParam(&mGameDataName_d, "GameDataName");
+}
+
+bool EventRegisterToGetCounter::oneShot_() {
+    ksys::game::EventCounters::instance()->registerToGetCounter(mActorName_d, mGameDataName_d,
+                                                                *mIsInitializeData_d);
+    return true;
 }
 
 }  // namespace uking::action

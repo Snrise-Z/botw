@@ -148,6 +148,8 @@ public:
         IsStasised = 0x18,
         /// Set on actors that the event manager ignores when deciding which actors to keep alive.
         IsExcludedFromEvents = 0x1c,
+        /// Set while the actor is reserved (e.g. by the ExplodeReserved action).
+        IsReserved = 0x20,
         /// Set on actors that have been deleted and may no longer be used as a target.
         IsDeleted = 0x25,
         IsAutoPlaced = 0x29,
@@ -163,7 +165,7 @@ public:
         UseOcclusionQuery = 0x39,
     };
 
-    enum class ActorFlag2 {
+    enum class ActorFlag2 : u32 {
         InstEvent = 0x8,
         Invisible = 0x20,
         NoDistanceCheck = 0x80,
@@ -186,6 +188,8 @@ public:
         HasConnectedCalcParent = 0x40000000,
         /// Set on actors that are managed by the gear (cog wheel) system.
         IsGearMgrTarget = 0x40,
+        /// Set on Octarocks while their wig is reacting (e.g. after being cut).
+        IsWigReaction = 0x80000000,
     };
 
     enum class DeleteType {
@@ -328,6 +332,7 @@ public:
     bool postCreateInit(const ActorInitArg& arg, sead::Heap* heap, s32 reason);
 
     // FIXME: figure out return types, parameters and names
+    virtual bool canWakeUp_() override;
     virtual s32 getMaxLife();
     /// Returns the actor this actor is attached to, or null if there is none.
     virtual Actor* m31();
@@ -365,19 +370,19 @@ public:
     virtual void m61();
     virtual bool shouldUnload(u32* out_reason);
     virtual void m63();
-    virtual void initMaybe();
+    virtual void onEnterCalcInit();
     virtual void updateLodStuff();
     virtual void m66();
     virtual void m67();
     virtual void m68();
-    virtual void calcMaybe();
+    virtual void preCalc();
     virtual void m70();
-    virtual void updatePositionMaybe();
+    virtual void postCalc();
     virtual void actorHpStuff();
-    virtual void m73();
+    virtual void postSensorCalc();
     virtual void m74();
     virtual void m75();
-    virtual void m76();
+    virtual void preCalcBegin();
     virtual void m77();
     virtual void afterModelMatrixUpdate();
     virtual void m79();
@@ -443,7 +448,9 @@ public:
     virtual LifeRecoverInfo* getLifeRecoverInfo();
     virtual void m137();
     virtual void m138();
-    virtual void m139();
+    virtual f32 getModelOpacity();
+    /// Sets the model opacity scale; marks the model as dirty when it changes.
+    void setModelOpacity(f32 opacity);
     virtual void m140();
     virtual void m141();
     virtual void m142();

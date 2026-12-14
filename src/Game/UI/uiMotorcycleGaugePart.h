@@ -44,9 +44,12 @@ private:
     };
 
     /// The animation names and the buffer that indexes them.
+    ///
+    /// The leading region is filled by the original static initializer with animation defaults (f32
+    /// values and FLT_MAX sentinels); no decompiled code reads it, so the values are not reproduced
+    /// and it stays zero-initialised here.
     struct Names {
-        /// Animation defaults filled in by the original static initializer; not read by this code.
-        u8 _0[0x148];
+        u8 _0[0x148];                                   // 0x000
         sead::Buffer<sead::SafeString> mAnimNames;      // 0x148
         sead::SafeString mAnimNameIn;                   // 0x158
         sead::SafeString mAnimNameMeter;                // 0x168
@@ -58,6 +61,7 @@ private:
         sead::SafeString mAnimNameRecoverEndCursor;     // 0x1c8
         sead::SafeString mAnimNameDemoOut;              // 0x1d8
     };
+    KSYS_CHECK_SIZE_NX150(Names, 0x1e8);
 
     KSYS_VISIBILITY_HIDDEN static Names sNames;
 

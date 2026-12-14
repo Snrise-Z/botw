@@ -221,6 +221,11 @@ bool itemIsForSale(Actor* actor);
 /// The body (0x7100ee3368) has not been decompiled yet; only its signature is known.
 s32 getPlacedItemStockNum(Actor* actor, ActorLinkConstDataAccess* accessor, s32* out, bool x);
 
+/// Returns the placed item count state of @a actor's placement group.
+/// @param mask an optional bit mask of the placed item actors that were already counted.
+/// The body (0x7100ee2f2c) has not been decompiled yet; only its signature is known.
+s32 getPlacedItemCountState(Actor* actor, ActorLinkConstDataAccess* accessor, u32* mask);
+
 /// Refreshes the grouping display flags of the actors that are placed together with @a actor.
 /// The body (0x7100ee2850) has not been decompiled yet; only its signature is known.
 bool updateGroupingDisplayItem(Actor* actor, ActorLinkConstDataAccess* accessor, bool x,

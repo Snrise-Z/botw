@@ -18,8 +18,8 @@ public:
     ~ActorReaction() override;
 
     // ActorReaction overrides these two Actor virtuals with empty functions.
-    void calcMaybe() override;
-    void updatePositionMaybe() override;
+    void preCalc() override;
+    void postCalc() override;
 
     /// Extra virtual slot that ActorReaction has after all of Actor's virtuals. It is only
     /// reachable through its vtable entry and its implementation does nothing.
