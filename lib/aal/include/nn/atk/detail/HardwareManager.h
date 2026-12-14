@@ -14,6 +14,13 @@ public:
     /// Registers or clears the callback used to compute the coefficients of the filter with the
     /// given hardware register index.
     void SetBiquadFilterCallback(s32 index, const nn::atk::BiquadFilterCallback* callback);
+
+    /// Sample rate (in Hz) the audio renderer is currently configured for.
+    s32 getSampleRate() const { return mSampleRate; }
+
+private:
+    u8 _00[0x648];    // 0x00
+    s32 mSampleRate;  // 0x648
 };
 
 }  // namespace driver
