@@ -4,6 +4,7 @@
 #include <container/seadListImpl.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadBitFlag.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
 #include "aal/NamedObj.h"
@@ -16,6 +17,9 @@ class Shape : public NamedObj {
 public:
     /// Releases the resources owned by this shape.
     void destroy();
+
+    /// Updates the shape's position unless the shape's position is locked.
+    void setPosition(const sead::Vector3f& position);
 
     /// Updates the shape's transform from the given actor matrix.
     void setActorMatrix(const sead::Matrix34f& matrix);
@@ -34,6 +38,8 @@ public:
     sead::ListNode mListNode;        // 0x48
     sead::Matrix34f mMatrix;         // 0x58
     sead::Vector3f mPositionOffset;  // 0x88
+    /// Bit 0 keeps setPosition() from updating the shape's matrix.
+    sead::BitFlag8 mFlags;  // 0x94
 };
 
 }  // namespace aal

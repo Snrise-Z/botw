@@ -18,6 +18,7 @@ class RigidBody;
 }  // namespace ksys::phys
 
 namespace uking::act {
+class MessageSender;
 class MessageSenderBroadCast;
 class NavSearchControl;
 }  // namespace uking::act
@@ -100,8 +101,7 @@ void setBoneControlLookAtPosWithOffset(ksys::act::Actor* actor, const sead::Vect
 void clearBoneControlLookAt(ksys::act::Actor* actor);
 
 /// Sends a broadcast message to the actor linked to the given tracked link.
-bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor,
-                                       uking::act::MessageSenderBroadCast* sender,
+bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor, uking::act::MessageSender* sender,
                                        ksys::act::BaseProcLink* link);
 
 /// Registers the actor linked to `link` as the actor's enemy target, using the given transform.
