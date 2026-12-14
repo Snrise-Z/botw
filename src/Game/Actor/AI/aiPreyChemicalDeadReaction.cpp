@@ -39,8 +39,8 @@ void PreyChemicalDeadReaction::enter_(ksys::act::ai::InlineParamPack* params) {
     };
 
     // Pick the death reaction from the damage that killed the actor. Generic damage kinds fall
-    // through to the reaction value (getField50).
-    switch (damage_mgr->getField54()) {
+    // through to the reaction value (getReactionType).
+    switch (damage_mgr->getDamageType()) {
     case 3:
         change_to_reaction("凍死");
         break;
@@ -58,7 +58,7 @@ void PreyChemicalDeadReaction::enter_(ksys::act::ai::InlineParamPack* params) {
     case 0x1d:
     case 0x1e:
     case 0x1f:
-        switch (damage_mgr->getField50()) {
+        switch (damage_mgr->getReactionType()) {
         case 9:
             changeChild("焼死");
             break;
