@@ -378,7 +378,7 @@ RigidBodyT* RigidBodyFromShape::cloneImpl(sead::Heap* heap,
     param.max_linear_velocity = getMaxLinearVelocity();
     param.max_angular_velocity_rad = getMaxAngularVelocity();
     param.magne_mass_scaling_factor = getMagneMassScalingFactor();
-    param.enable_deactivation = !hasFlag(RigidBody::Flag::_2000000);
+    param.enable_deactivation = !hasFlag(RigidBody::Flag::DeactivationDisabled);
     param.toi = hasFlag(RigidBody::Flag::HighQualityCollidable);
     param.system_group_handler = group_handler;
     param.contact_layer = getContactLayer();

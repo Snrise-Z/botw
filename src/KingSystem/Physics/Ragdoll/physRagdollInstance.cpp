@@ -354,9 +354,9 @@ void RagdollInstance::clearNotStasised(bool clear) {
         body->clearNotStasised(clear);
 }
 
-void RagdollInstance::setEntityMotionFlag200(bool set) {
+void RagdollInstance::setSmallMass(bool set) {
     for (auto* body : mBoneRigidBodies)
-        body->setEntityMotionFlag200(set);
+        body->setSmallMass(set);
 }
 
 void RagdollInstance::setFixed(Fixed fixed, PreserveVelocities preserve_velocities) {

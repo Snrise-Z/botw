@@ -18,7 +18,7 @@ public:
     virtual s32 getObjType() const;
     virtual bool isHostIOEnabled() const;
 
-    const sead::SafeString& getDefaultGroupName();
+    static const sead::SafeString& getDefaultGroupName();
 };
 
 }  // namespace agl::utl
