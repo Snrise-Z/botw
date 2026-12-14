@@ -9,6 +9,8 @@
 
 namespace gsys {
 
+ModelDrawObj::CreateArg::CreateArg() : mNumViews(1), mNumRenderViews(1), mUseDynamicEnv(true) {}
+
 // NON_MATCHING: the compiler merges two adjacent halfword stores and schedules the independent
 // stores in a different order; the values written are identical.
 ModelDrawObj::ModelDrawObj() {
