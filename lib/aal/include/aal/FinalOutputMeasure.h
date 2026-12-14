@@ -130,7 +130,7 @@ private:
     WorkerThread* mWorkerThread;        // 0x128
     AudioFrameProcessMgr* mProcessMgr;  // 0x130
     sead::Event* mEvent;                // 0x138
-    u8* mSinkBuffer;                    // 0x140
+    s16* mSinkBuffer;                   // 0x140
     u64 mSinkBufferSize;                // 0x148
     u64 mReserved;                      // 0x150
     bool mAlwaysEnabled;                // 0x158

@@ -300,7 +300,7 @@ RigidBodyT* RigidBodyFromShape::make(ShapeT* shape, bool owns_shape,
     }
 
     if (param.no_motion_accessor) {
-        body->setFlag20();
+        body->setNoUpdateRequest();
     } else if (!body->initMotionAccessor(param, heap, false)) {
         delete body;
         return nullptr;
@@ -378,7 +378,7 @@ RigidBodyT* RigidBodyFromShape::cloneImpl(sead::Heap* heap,
     param.max_linear_velocity = getMaxLinearVelocity();
     param.max_angular_velocity_rad = getMaxAngularVelocity();
     param.magne_mass_scaling_factor = getMagneMassScalingFactor();
-    param.enable_deactivation = !hasFlag(RigidBody::Flag::_2000000);
+    param.enable_deactivation = !hasFlag(RigidBody::Flag::DeactivationDisabled);
     param.toi = hasFlag(RigidBody::Flag::HighQualityCollidable);
     param.system_group_handler = group_handler;
     param.contact_layer = getContactLayer();

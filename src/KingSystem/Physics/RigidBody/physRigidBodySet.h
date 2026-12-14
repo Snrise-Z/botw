@@ -33,7 +33,7 @@ public:
     void resetFrozenState();
     void setUseSystemTimeFactor(bool use);
     void clearNotStasised(bool clear);
-    void setEntityMotionFlag200(bool set);
+    void setSmallMass(bool set);
     void setFixed(Fixed fixed, PreserveVelocities preserve_velocities);
 
     void updateMotionTypeRelatedFlags();
