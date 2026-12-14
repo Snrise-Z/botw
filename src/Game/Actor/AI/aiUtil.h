@@ -13,11 +13,13 @@ class Heap;
 
 namespace ksys::act {
 class Actor;
+class BaseProc;
 class BaseProcLink;
 class DamageCallback;
 namespace ai {
+class ActionBase;
 class Ai;
-}
+}  // namespace ai
 }  // namespace ksys::act
 
 namespace ksys::phys {
@@ -39,6 +41,19 @@ class BokoblinRestraint;
 class BowShoot;
 class BreathAttackEnemyBattle;
 class LandingChemicalBall;
+
+/// Attaches @a actor to @a carrier as a grabbed/carried actor. @a x is forwarded to the
+/// carried-state setup and its exact meaning is not known yet.
+void attachGrabbedActor(ksys::act::Actor* carrier, ksys::act::BaseProc* actor, bool x);
+
+/// Puts the actor referenced by @a actor into the "held" carried state.
+void setCarriedStateHeldMaybe(ksys::act::BaseProc* actor);
+
+/// Returns whether the actor referenced by @a actor is currently being carried.
+bool isCarried(ksys::act::BaseProc* actor);
+
+/// Returns whether the ray from @a action's bone to the actor above it is clear of the ground.
+bool isGroundRayFromBoneToAboveActorClear(ksys::act::ai::ActionBase* action);
 
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();

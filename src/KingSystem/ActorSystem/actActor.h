@@ -267,6 +267,8 @@ public:
     void setMtxAndFlag(const sead::Matrix34f& mtx);
     /// Moves the actor to @a pos.
     void setPosition(const sead::Vector3f& pos);
+    /// Sets the actor's model matrix (without resetting it through the physics system).
+    void setMtx(const sead::Matrix34f& mtx);
     /// Sets the actor's velocity.
     void setVelocity(const sead::Vector3f& velocity);
     /// Resets the actor's position and rotation (either argument may be null).
@@ -301,6 +303,8 @@ public:
     void setDeleteDistance(f32 distance) { mDeleteDistanceSq = sead::Mathf::square(distance); }
 
     phys::CharacterController* getCharacterController();
+    /// Enables or disables drawing of this actor's model.
+    void setModelDrawEnabled(bool enabled);
 
     /// Sets the amount of the actor's model effect (used by warp effects).
     void x_3(f32 value);
