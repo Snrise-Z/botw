@@ -76,6 +76,7 @@ target_sources(uking PRIVATE
   actDragon.cpp
   actDragon.h
   actEnemy.h
+  actLastBoss.h
   actLastBossMgr.cpp
   actLastBossMgr.h
   actNoticedActorLinks.h
@@ -93,4 +94,5 @@ target_sources(uking PRIVATE
   actWeapon.cpp
   actWeapon.h
   IceMakerMgr_UnknownBase2.h
+  TravelerRoute.h
 )

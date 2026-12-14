@@ -305,7 +305,12 @@ public:
     /// Player state flags. Bit 6 is set while the Magnesis rune is holding an object.
     u8 mPlayerStateFlags;  // 0xcf2
 
-    u8 _cf3[0x25];  // 0xcf3
+    u8 _cf3[9];  // 0xcf3
+
+    /// Bit 0 is set while the player is in the air.
+    u8 mIsInAir;  // 0xcfc
+
+    u8 _cfd[0x1b];  // 0xcfd
 
     /// The player's current hell (trial) type; -1 when unset.
     s32 mHellType;  // 0xd18

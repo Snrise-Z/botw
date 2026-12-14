@@ -1,0 +1,247 @@
+#include "gsys/gsysLightProbeMgr.h"
+
+#include <basis/seadNew.h>
+#include <math/seadMathCalcCommon.h>
+
+namespace gsys {
+
+LightProbeMgr::Grid::Grid()
+    : mAabbMinPos(sead::Vector3f::zero, "aabb_min_pos", this),
+      mAabbMaxPos(sead::Vector3f::zero, "aabb_max_pos", this),
+      mVoxelStepPos(sead::Vector3f(100.0f, 100.0f, 100.0f), "voxel_step_pos", this),
+      mNumVoxels(sead::Vector3f::zero) {}
+
+LightProbeMgr::Grid::~Grid() = default;
+
+void LightProbeMgr::Grid::setup() {
+    const sead::Vector3f& min = mAabbMinPos.ref();
+    const sead::Vector3f& max = mAabbMaxPos.ref();
+    const sead::Vector3f& step = mVoxelStepPos.ref();
+
+    mNumVoxels = sead::Vector3f(sead::Mathf::ceil((max.x - min.x) / step.x),
+                                sead::Mathf::ceil((max.y - min.y) / step.y),
+                                sead::Mathf::ceil((max.z - min.z) / step.z));
+
+    mBoundBox.setUndef();
+    mBoundBox.addPoint(min);
+    mBoundBox.addPoint(max);
+}
+
+LightProbeMgr::DebugProbeInterp::~DebugProbeInterp() = default;
+
+void LightProbeMgr::DebugProbeInterp::initialize(sead::Heap* heap) {
+    if (!heap)
+        return;
+
+    mBlock0.startDeclare(1, heap);
+    mBlock0.declare_(agl::UniformBlock::Type_Mat44, 1, 0, 1);
+
+    mBlock1.startDeclare(1, heap);
+    mBlock1.declare_(agl::UniformBlock::Type_Mat44, 7, 0, 1);
+
+    mBlock0.create(heap, 1, 1);
+    mBlock1.create(heap, 1, 1);
+}
+
+LightProbeMgr::ProbeVolumeMgr::InitArg::~InitArg() = default;
+
+LightProbeMgr::ProbeVolumeMgr::ProbeVolumeMgr()
+    : IParameterIO("glpbd", 0), mVersion(1, "version", &mParamObj),
+      mDirLightIndirect(1.0f, "dir_light_indirect", &mParamObj),
+      mPointLightIndirect(1.0f, "point_light_indirect", &mParamObj),
+      mSpotLightIndirect(1.0f, "spot_light_indirect", &mParamObj),
+      mEmissionScale(1.0f, "emission_scale", &mParamObj),
+      mUsedBoxNum(0, "used_box_num", &mParamObj) {}
+
+LightProbeMgr::ProbeVolumeMgr::~ProbeVolumeMgr() {
+    finalize();
+}
+
+bool LightProbeMgr::ProbeVolumeMgr::preWrite_() const {
+    return true;
+}
+
+void LightProbeMgr::ProbeVolumeMgr::postWrite_() const {}
+
+bool LightProbeMgr::ProbeVolumeMgr::preRead_() {
+    clearList();
+    clearObj();
+    addParameters(0x10, false, nullptr);
+
+    if (mDebugProbeDrawer) {
+        mDebugProbeDrawer->mSavedProbeNum = mDebugProbeDrawer->mProbeNum;
+        mDebugProbeDrawer->mProbeNum = 0;
+    }
+
+    mReadWriteLock.writeLock();
+    return true;
+}
+
+// NON_MATCHING: the allocation flag is read directly instead of dispatching through the virtual
+// isBinaryInternalBuffer(), and the box cursor is rematerialised instead of being kept in a
+// register; the buffers freed and the fields cleared are identical.
+void LightProbeMgr::ProbeVolumeMgr::finalize() {
+    for (u32 i = 0; i < u32(mBoxes.size()); ++i) {
+        BoxProbeVolume& box = mBoxes[i];
+        box.mShIndexBuffer.mType = 0;
+        if (box.mShIndexBuffer.mIndexBuffer.isBinaryInternalBuffer())
+            box.mShIndexBuffer.mIndexBuffer.freeBuffer();
+        box.mShIndexBuffer.mUsedIndexNum = 0;
+        box.mShIndexBuffer.mMaxIndexNum = 0;
+        if (box.mShDataBuffer.mDataBuffer.isBinaryInternalBuffer())
+            box.mShDataBuffer.mDataBuffer.freeBuffer();
+        box.mShDataBuffer.mUsedDataNum = 0;
+    }
+
+    mBoxes.freeBuffer();
+}
+
+// NON_MATCHING: the entry-pool size and the free-list cursors are rematerialised instead of being
+// kept live across the loop, and the ascending-order float comparison uses a different branch form,
+// so a few instructions are scheduled differently; the parameters and objects registered are
+// otherwise identical.
+void LightProbeMgr::ProbeVolumeMgr::addParameters(u32 num, bool enabled, sead::Heap* heap) {
+    addObj(&mRootGrid, "root_grid");
+    addObj(&mParamObj, "param_obj");
+
+    EntryList list;
+    Entry* free = nullptr;
+    Entry* pool = nullptr;
+    u32 poolCount = 0;
+    if (heap && enabled) {
+        if (num >= 1) {
+            pool = reinterpret_cast<Entry*>(sead::AllocBuffer(num * sizeof(Entry), heap, 8));
+            if (pool) {
+                free = pool;
+                for (u32 i = 0; i < num - 1; ++i)
+                    pool[i].nextFree() = &pool[i + 1];
+                pool[num - 1].nextFree() = nullptr;
+                poolCount = num;
+            }
+        }
+
+        s32 count = 0;
+        for (u32 i = 0; i < num; ++i) {
+            if (count < static_cast<s32>(poolCount)) {
+                Entry* entry = free;
+                free = free->nextFree();
+                entry->mBox = &mBoxes[i];
+                entry->mListNode = sead::ListNode();
+                list.pushBack(&entry->mListNode);
+                ++count;
+            }
+        }
+
+        auto* const sentinel = reinterpret_cast<sead::ListNode*>(&list);
+        if (count > 1) {
+            for (sead::ListNode* node = list.nth(1); node != sentinel;) {
+                sead::ListNode* next = node->next();
+                sead::ListNode* prev = node->prev();
+
+                if (Entry::fromNode(prev)->mBox->mGrid.mVoxelStepPos->x >
+                    Entry::fromNode(node)->mBox->mGrid.mVoxelStepPos->x) {
+                    sead::ListNode* pos = prev->prev();
+                    while (pos != sentinel &&
+                           Entry::fromNode(pos)->mBox->mGrid.mVoxelStepPos->x >
+                               Entry::fromNode(node)->mBox->mGrid.mVoxelStepPos->x)
+                        pos = pos->prev();
+
+                    list.erase(node);
+                    list.insertAfter(pos, node);
+                }
+
+                node = next;
+            }
+        }
+
+        u32 index = 0;
+        for (sead::ListNode* node = sentinel->next(); node != sentinel;) {
+            Entry* entry = Entry::fromNode(node);
+            entry->mBox->mIndex = index;
+            entry->mBox->mName.format("b_%d", index);
+            node = node->next();
+            ++index;
+        }
+
+        while (count > 0) {
+            sead::ListNode* node = sentinel->next();
+            list.erase(node);
+            Entry* entry = Entry::fromNode(node);
+            entry->nextFree() = free;
+            free = entry;
+            --count;
+        }
+
+        if (pool)
+            operator delete[](pool);
+
+        poolCount = 0;
+        free = nullptr;
+        pool = nullptr;
+    }
+
+    for (u32 i = 0; i < num; ++i) {
+        for (u32 j = 0; j < num; ++j) {
+            BoxProbeVolume& box = mBoxes[j];
+            if (box.mIndex.ref() != i)
+                continue;
+
+            addList(&box, box.mName.cstr());
+            box.clearObj();
+            box.clearList();
+            box.addObj(&box.mParamObj, "param_obj");
+            box.addObj(&box.mGrid, "grid");
+            box.addObj(&box.mShIndexBuffer, "sh_index_buffer");
+            box.addObj(&box.mShDataBuffer, "sh_data_buffer");
+            break;
+        }
+    }
+}
+
+bool LightProbeMgr::ProbeVolumeMgr::initialize(const InitArg& arg, sead::Heap* heap, sead::Heap*,
+                                               LightProbeMgr* mgr) {
+    const u32 num = arg.mNumBoxes;
+
+    if (num >= 1)
+        mBoxes.tryAllocBuffer(num, heap);
+
+    for (u32 i = 0; i < arg.mNumBoxes; ++i) {
+        BoxProbeVolume& box = mBoxes[i];
+        box.mIndex = i;
+        box.mName.format("b_%d", i);
+    }
+
+    mUsedBoxNum = arg.mNumBoxes;
+
+    mRootGrid.mAabbMinPos->x = arg.mAabbMin.x;
+    mRootGrid.mAabbMinPos->y = arg.mAabbMin.y;
+    mRootGrid.mAabbMinPos->z = arg.mAabbMin.z;
+    mRootGrid.mAabbMaxPos->x = arg.mAabbMax.x;
+    mRootGrid.mAabbMaxPos->y = arg.mAabbMax.y;
+    mRootGrid.mAabbMaxPos->z = arg.mAabbMax.z;
+    mRootGrid.mVoxelStepPos->x = arg.mVoxelStep.x;
+    mRootGrid.mVoxelStepPos->y = arg.mVoxelStep.y;
+    mRootGrid.mVoxelStepPos->z = arg.mVoxelStep.z;
+
+    bool valid = false;
+    if (mRootGrid.mAabbMinPos->x < mRootGrid.mAabbMaxPos->x) {
+        if (mRootGrid.mAabbMinPos->y < mRootGrid.mAabbMaxPos->y) {
+            if (mRootGrid.mAabbMinPos->z < mRootGrid.mAabbMaxPos->z) {
+                mRootGrid.setup();
+                valid = true;
+            }
+        }
+    }
+
+    if (mgr) {
+        mLightProbeMgr = mgr;
+        mDebugProbeDrawer = mgr->mDebugProbeDrawer;
+    } else {
+        mLightProbeMgr = nullptr;
+        mDebugProbeDrawer = nullptr;
+    }
+
+    return valid;
+}
+
+}  // namespace gsys
