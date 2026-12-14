@@ -20,6 +20,7 @@ public:
 
     bool isPositioned() const { return mPositioned; }
     bool isPositionFollow() const { return mPositionFollow; }
+    bool isUnified() const { return mSpatialCalculatorSetting.isUnified(); }
     const SpatialCalculator::Setting& getSpatialCalculatorSetting() const {
         return mSpatialCalculatorSetting;
     }

@@ -12,6 +12,7 @@
 
 #include <gsys/gsysMaterialAccessKey.h>
 #include <gsys/gsysModelAccessKey.h>
+#include <gsys/gsysModelAnimation.h>
 
 namespace sead {
 class Heap;
@@ -22,6 +23,7 @@ namespace gsys {
 class FFLResource;
 class IModelAccesssHandle;
 class IModelRigObj;
+class ModelAnimation;
 class ModelBone;
 class ModelResource;
 class ModelScene;
@@ -70,6 +72,9 @@ public:
                          const FFLResource* ffl);
     static Model* postCreateModel_(Model* model, ModelResource* resource, sead::Heap* heap,
                                    bool flag);
+
+    ModelAnimation* createAnimation(ModelResource** resource, s32 num,
+                                    const ModelAnimation::CreateArg& arg, sead::Heap* heap);
     static ModelUnit* createModelUnit_(Model* model, ModelResource* resource,
                                        const sead::SafeString& shading_model_name, sead::Heap* heap,
                                        void* arg);
@@ -85,10 +90,14 @@ public:
 
     void clear();
     void requestDraw();
+    void requestUpdate(u32 flag);
     void bindToModelScene();
 
     sead::PtrArray<ModelInfo>& getUnits() { return mUnitAccess; }
     const sead::PtrArray<ModelInfo>& getUnits() const { return mUnitAccess; }
+
+    ModelAnimation* getAnimation() const { return mAnimation; }
+    ModelScene* getScene() const { return mScene; }
 
     const sead::Matrix34f& getMatrix() const { return mMatrix; }
     const sead::Vector3f& getScale() const { return mScale; }
@@ -129,7 +138,11 @@ private:
     bool _a2 = true;
     bool _a3 = false;
     u16 mNumModels = 0;
-    u8 _a6[0x140 - 0xa6];
+    u8 _a6[0xd0 - 0xa6];         // 0xa6
+    ModelAnimation* mAnimation;  // 0xd0
+    u8 _d8[0xf0 - 0xd8];         // 0xd8
+    ModelScene* mScene;          // 0xf0
+    u8 _f8[0x140 - 0xf8];        // 0xf8
     mutable sead::CriticalSection mCS;
     sead::OffsetList<IModelAccesssHandle> mHandleList;
     sead::FixedSafeString<256> mName{"名称未設定"};

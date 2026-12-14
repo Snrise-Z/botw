@@ -11,6 +11,9 @@ class UnitDistanceCurveReader {
 public:
     UnitDistanceCurveReader(const void* data);
 
+    /// Returns whether the reader holds a valid data blob.
+    bool isValid() const { return mData != nullptr; }
+
     UnitDistanceCurve::CurveType getCurveType() const;
     f32 getStartValue() const;
     f32 getEndValue() const;

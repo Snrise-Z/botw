@@ -3,21 +3,21 @@ add_subdirectory(Action)
 target_sources(uking PRIVATE
     actActorAtk.cpp
     actActorAtk.h
-    actAtkSensor.cpp
     actAttackInfo.h
     actAtkSensor.h
-    actAttentionBinder.cpp
+    actAtkSensor.cpp
     actHitHistory16.h
     actHitHistory16Entry.h
     actHitInfoBaseMaybe.cpp
+    actObjBoardWoodTriangleUserTag.h
     actTgtHitFilter.h
     actTgtHitFilterCallback.h
     actTgtSensor.h
+    actAttentionBinder.cpp
     actAttentionBinder.h
     actBodyHit.h
     actHitInfoBaseMaybe.h
     actLockedProcLink.h
-    actObjBoardWoodTriangleUserTag.h
     actMessageReceiverAttackGuarded.cpp
     actMessageReceiverAttackGuarded.h
     actMessageReceiverAttackHadNoEffect.cpp
@@ -63,6 +63,8 @@ target_sources(uking PRIVATE
     actMessageSenderNestSwarmMaybe.h
     actMessageSenderWeaponHitNoDamage.cpp
     actMessageSenderWeaponHitNoDamage.h
+    actPriestBossCloneCtrl.cpp
+    actPriestBossCloneCtrl.h
     actPriestBossMetaAIUnit.h
     actRegistedActorEntry.h
     actRegistedActorLinks.cpp
