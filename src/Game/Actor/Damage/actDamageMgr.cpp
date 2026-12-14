@@ -48,8 +48,9 @@ void Struct20_2::combineMaybe(ksys::act::Struct20Base* other) {
     }
 }
 
-// NON_MATCHING: only codegen differs (stack frame size, value numbering and instruction
-// scheduling); the logic and the sequence of calls are the same as the original.
+// NON_MATCHING: only codegen differs (stack frame layout, register allocation and instruction
+// scheduling, and the compiler tail-merges the checkDamageFlag1AtLevel call paths); the logic and
+// the sequence of calls are the same as the original.
 bool DamageMgr::calcAttackDamage(s32* damage, s32* impulse, s32* shieldBreakPower,
                                  s32* reactionType, s32* damageType, s32* attackReactionType) {
     ksys::act::Actor* const actor = mActor;
@@ -130,14 +131,14 @@ bool DamageMgr::calcAttackDamage(s32* damage, s32* impulse, s32* shieldBreakPowe
     }
 
     if (isReactionOnlyAttack(info)) {
-        if (info->hasAttackType(0x1000) && (info->mFlags & 0x8))
+        if (info->hasAttackType(0x1000) && (info->HitInfoBaseMaybe::mFlags & 0x8))
             mDamageFlags |= 0x40;
 
         *reactionType = getDamageReactionTypeFromAttack(info);
         *damage = 0;
         *impulse = 0;
 
-        if (info->mFlags & 0x2) {
+        if (info->HitInfoBaseMaybe::mFlags & 0x2) {
             *damageType = 0xd;
             *shieldBreakPower = 0;
             if (static_cast<s32>(info->mDamage) <= mGuardPower)
@@ -192,7 +193,7 @@ bool DamageMgr::calcAttackDamage(s32* damage, s32* impulse, s32* shieldBreakPowe
             *damageType = 0x1e;
             *impulse = info->mImpact;
             *damage = getLifeOrDefault(actor);
-        } else if (info->mFlags & 0x4) {
+        } else if (info->HitInfoBaseMaybe::mFlags & 0x4) {
             *reactionType = getDamageReactionTypeFromAttack(info);
             if (*damageType != 0x1e)
                 *damageType = 0x16;
@@ -203,11 +204,11 @@ bool DamageMgr::calcAttackDamage(s32* damage, s32* impulse, s32* shieldBreakPowe
             if ((ksys::act::isAttClientEnabled(actor, "SleepSilentKill") ||
                  ksys::act::isAttClientEnabled(actor, "AwakeSilentKill")) &&
                 info->hasAttackAttr(0x80000)) {
-                if (isSilentKillableLink(&info->mDamageSourceLink, actor)) {
+                if (isSilentKillableLink(&info->mAttackerLink, actor)) {
                     *reactionType = getDamageReactionTypeFromAttack(info);
                     silent_kill = true;
                 } else {
-                    silent_kill = canSilentKillFromLink(&info->mDamageSourceLink, actor);
+                    silent_kill = canSilentKillFromLink(&info->mAttackerLink, actor);
                     *reactionType = getDamageReactionTypeFromAttack(info);
                 }
             } else {
@@ -402,9 +403,10 @@ bool DamageMgr::calcAttackDamage(s32* damage, s32* impulse, s32* shieldBreakPowe
 
         {
             ksys::act::ActorLinkConstDataAccess accessor;
-            ksys::act::acquireActor(&info->mDamageSourceLink, &accessor);
-            if (isMotorcycleFromAccess(&accessor))
-                mDamageFlags |= 0x800000;
+            if (ksys::act::acquireActor(&info->mDamageSourceLink, &accessor)) {
+                if (isMotorcycleFromAccess(&accessor))
+                    mDamageFlags |= 0x800000;
+            }
         }
 
         if (info->hasAttackAttr(0x8000))

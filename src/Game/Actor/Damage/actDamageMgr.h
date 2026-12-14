@@ -41,7 +41,7 @@ public:
         void* getUserData() override { return nullptr; }
 
     private:
-        static constexpr u32 cMessageType = 0x083e0001;
+        static constexpr u32 cMessageType = 0x0800003f;
     };
 
     explicit DamageMgr(ksys::act::Actor* actor)
