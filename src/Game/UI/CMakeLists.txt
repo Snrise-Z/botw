@@ -74,6 +74,8 @@ target_sources(uking PRIVATE
   uiPaneSlideGroupMaybe.cpp
   uiPaneSlideGroupMaybe.h
   uiPaneSlideItemMaybe.h
+  uiPaAppMapSensorPart.cpp
+  uiPaAppMapSensorPart.h
   uiPaPauseSpIconNewPart.cpp
   uiPaPauseSpIconNewPart.h
   uiPaShopMaterialPart.cpp

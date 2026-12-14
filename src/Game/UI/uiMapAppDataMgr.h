@@ -57,6 +57,15 @@ public:
     /// The Sheikah Sensor's current search mode.
     s32 getSheikSensorSearchMode() const { return mSheikSensorSearchMode; }
 
+    /// The Sheikah Sensor's current search level.
+    s32 getSheikSensorLevel() const;
+
+    /// The actor name of the Sheikah Sensor's slot 0 target.
+    void getSheikSensorSlot0ActorName(sead::FixedSafeString<64>* out) const;
+
+    /// @return whether the given map demo type is active.
+    bool isMapDemoType(s32 type) const;
+
     /// Returns whether @a index belongs to the first or third group of stamp places.
     bool isPlaceIndexInGroup0(s32 index) const;
 

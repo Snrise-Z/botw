@@ -46,10 +46,10 @@ private:
 
 public:
     /// State flags describing how the interest target was acquired.
-    /* 0xe84 */ sead::BitFlag8 mInterestTargetFlags;
+    /* 0xe84 */ sead::BitFlag32 mInterestTargetFlags;
 
 private:
-    /* 0xe85 */ u8 _e85[0xf28 - 0xe85];
+    /* 0xe88 */ u8 _e88[0xf28 - 0xe88];
 
 public:
     /// The attack interval category the enemy last picked, used to keep consecutive attacks
