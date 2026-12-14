@@ -126,9 +126,19 @@ void setWidgetString(eui::LayoutEx* layout, const sead::SafeString& widget_name,
 /// @return whether @p value is a special attack power value.
 bool formatSpecialAttackPower(s32 value, sead::BufferedSafeString* out);
 
+/// @return how much heat (in degrees) the currently equipped armour can resist.
+f32 getResistHotVal(s32 level);
+
+/// @return how much cold (in degrees) the currently equipped armour can resist.
+f32 getResistColdVal(s32 level);
+
+/// Stores @p value / @p range, scaled to a percentage and clamped to [0, 100], into @p out.
+/// @return whether the resulting ratio was inside [0, 1].
+bool calcGaugePercent(f32 value, f32 range, f32* out);
+
 /// Moves @p value towards @p target, limited by the frame delta of @p screen.
-f32 approachFloatByFrameRate(ScreenEx* screen, f32* value, f32 target, f32 speed, f32 max_step,
-                             f32 tolerance);
+bool approachFloatByFrameRate(ScreenEx* screen, f32* value, f32 target, f32 speed, f32 max_step,
+                              f32 tolerance);
 
 /// Returns the effective attack power of the given weapon (including any bonuses).
 s32 getWeaponEffectiveAttackPower(const PouchItem* item);
