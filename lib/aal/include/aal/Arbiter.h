@@ -48,6 +48,9 @@ public:
     void finalize();
     void calc();
 
+    /// Frame counter that is advanced once per calc.
+    u32 getFrame() const { return mCalcCount; }
+
     SoundSource* allocSoundSource();
     void freeSoundSource(SoundSource* source);
 
