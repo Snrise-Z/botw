@@ -241,7 +241,7 @@ bool ActorParamMgr::requestLoadActorPack(res::Handle* handle, const sead::SafeSt
     sead::FixedSafeString<128> path;
     res::LoadRequest req;
 
-    if (mFlags.isOn(Flag::_5))
+    if (mFlags.isOn(Flag::IsActorPackLoadingDisabled))
         return false;
 
     path.format("Actor/Pack/%s.bactorpack", actor_name.cstr());
@@ -775,7 +775,7 @@ res::Archive* ActorParamMgr::loadActorPack(res::Handle* handle, const sead::Safe
     arg.retry_on_failure = true;
     arg.use_handle = true;
 
-    if (mFlags.isOn(Flag::_5))
+    if (mFlags.isOn(Flag::IsActorPackLoadingDisabled))
         return nullptr;
 
     path.format("Actor/Pack/%s.bactorpack", actor_name.cstr());

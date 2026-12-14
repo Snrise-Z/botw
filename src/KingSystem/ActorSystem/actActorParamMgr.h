@@ -61,7 +61,8 @@ private:
         _1 = 1,
         _2 = 2,
         _4 = 4,
-        _5 = _1 | _4,
+        /// Set while actor pack loading is disabled (e.g. when files are loaded from the host).
+        IsActorPackLoadingDisabled = _1 | _4,
     };
 
     void loadFiles(ActorParam* param, sead::Heap* heap, res::Handle* pack_handle, void* x,

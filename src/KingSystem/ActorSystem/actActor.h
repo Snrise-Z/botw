@@ -136,19 +136,26 @@ public:
     };
 
     enum class ActorFlag {
-        _5 = 0x5,
-        _a = 0xa,
-        _18 = 0x18,
+        /// Set while the actor's model bind info is locked and may no longer be changed.
+        IsModelBindInfoLocked = 0x5,
+        /// Set while the actor is alive (see isAlive()).
+        IsAlive = 0xa,
+        /// Set while the actor is frozen by the stasis rune.
+        IsStasised = 0x18,
         /// Set on actors that the event manager ignores when deciding which actors to keep alive.
         IsExcludedFromEvents = 0x1c,
-        _25 = 0x25,
+        /// Set on actors that have been deleted and may no longer be used as a target.
+        IsDeleted = 0x25,
         IsAutoPlaced = 0x29,
-        _2a = 0x2a,
-        _2b = 0x2b,
+        /// Set on actors that were spawned as part of a nearby auto-placement.
+        IsAutoPlacementNear = 0x2a,
+        /// Set on weapons that are sheathed (not held in hand).
+        IsSheathed = 0x2b,
         /// Set on actors whose own message transceiver must not be used;
         /// ActorLinkConstDataAccess::getMessageTransceiverId returns a default id instead.
         IsMessageTransceiverDisabled = 0x2e,
-        _33 = 0x33,
+        /// Set on actors whose behaviour is driven by an animal timeline.
+        UsesAnimalTimeline = 0x33,
         UseOcclusionQuery = 0x39,
     };
 
@@ -158,8 +165,10 @@ public:
         NoDistanceCheck = 0x80,
         /// Set on actors whose transformation is driven by the player (e.g. held equipment).
         PlayerControl = 0x200,
-        _2000 = 0x2000,
-        _8000 = 0x8000,
+        /// Set on actors that were created by another actor and are not unloaded by the system.
+        IsNoSystemDelete = 0x2000,
+        /// Set once the actor is dead (life reached zero).
+        IsDead = 0x8000,
         /// Set while the actor is on guard (e.g. an enemy investigating a sound) but has not
         /// fully noticed the target yet.
         IsAlert = 0x1000000,
@@ -271,9 +280,11 @@ public:
     void setFlag(ActorFlag flag);
     void setFlag(ActorFlag flag, bool on);
 
-    /// Binds `info` to this actor, unless binding has already been locked with ActorFlag::_5.
+    /// Binds `info` to this actor, unless binding has already been locked with
+    /// ActorFlag::IsModelBindInfoLocked.
     void setModelBindInfo(ModelBindInfo* info);
-    /// Clears the model bind info, unless binding has already been locked with ActorFlag::_5.
+    /// Clears the model bind info, unless binding has already been locked with
+    /// ActorFlag::IsModelBindInfoLocked.
     void clearModelBindInfo(ModelBindInfo* info);
 
     bool deleteEx(DeleteType type, DeleteReason reason, bool* ok = nullptr);
@@ -471,9 +482,9 @@ protected:
     friend class as::IntSelector;
     friend class uking::AutoPlacementMgr;
 
-    struct Unk1 {
+    struct ActorRef {
         Actor* actor;
-        u32 _4;
+        u32 flags;
     };
 
     struct Unk2 {
@@ -494,7 +505,7 @@ protected:
     /* 0x198 */ sead::Atomic<phys::RigidBody*> mTgtBody = nullptr;
     /* 0x1a0 */ void* _1a0 = nullptr;
     /* 0x1a8 */ void* _1a8 = nullptr;
-    /* 0x1b0 */ Unk1 mUnk1;
+    /* 0x1b0 */ ActorRef mSelfRef;
     /// Scheduling priority used for this actor's calc jobs; set by the actor class itself.
     /* 0x1c0 */ u32 mJobPriority = 3;
 
@@ -657,9 +668,9 @@ protected:
 
 private:
     enum class HandleMessageResult {
-        _0,
-        _1,
-        _2,
+        NotHandled,
+        Handled,
+        HandledAndRefreshState,
     };
 
     HandleMessageResult doHandleMessage_(const Message& message);
