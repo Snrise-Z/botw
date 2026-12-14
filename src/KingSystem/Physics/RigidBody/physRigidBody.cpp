@@ -581,9 +581,10 @@ void RigidBody::requestSuspendGravity(u8 type) {
 void RigidBody::setRequestMgrContactCallbackEnabled(bool enabled) {
     if (enabled) {
         mContactCallback = reinterpret_cast<RigidBodyContactCallback*>(
-            &System::instance()->getRigidBodyRequestMgr()->_250);
-    } else if (mContactCallback == reinterpret_cast<RigidBodyContactCallback*>(
-                                       &System::instance()->getRigidBodyRequestMgr()->_250)) {
+            &System::instance()->getRigidBodyRequestMgr()->mContactCallback);
+    } else if (mContactCallback ==
+               reinterpret_cast<RigidBodyContactCallback*>(
+                   &System::instance()->getRigidBodyRequestMgr()->mContactCallback)) {
         mContactCallback = nullptr;
     }
 }
@@ -1843,61 +1844,62 @@ float RigidBody::getMaxImpulse() const {
 void RigidBody::clearEntityMotionFlag4(bool clear) {
     if (!isEntity() || !mMotionAccessor)
         return;
-    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::_4, !clear);
+    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::ImpulsesDisabled, !clear);
 }
 
 bool RigidBody::isEntityMotionFlag4Off() const {
     if (!isEntity() || !mMotionAccessor)
         return false;
-    return !getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::_4);
+    return !getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::ImpulsesDisabled);
 }
 
 void RigidBody::setEntityMotionFlag8(bool set) {
     if (!isEntity() || !mMotionAccessor)
         return;
-    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::_8, set);
+    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::ThrownPhysics, set);
 }
 
 bool RigidBody::isEntityMotionFlag8On() const {
     if (!isEntity() || !mMotionAccessor)
         return false;
-    return getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::_8);
+    return getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::ThrownPhysics);
 }
 
 void RigidBody::clearEntityMotionFlag10(bool clear) {
     if (!isEntity() || !mMotionAccessor)
         return;
-    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::_10, !clear);
+    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::NoImpulseSum, !clear);
 }
 
 bool RigidBody::isEntityMotionFlag10Off() const {
     if (!isEntity() || !mMotionAccessor)
         return false;
-    return !getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::_10);
+    return !getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::NoImpulseSum);
 }
 
 void RigidBody::clearEntityMotionFlag20(bool clear) {
     if (!isEntity() || !mMotionAccessor)
         return;
-    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::_20, !clear);
+    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::IgnoreNormalForImpulse,
+                                          !clear);
 }
 
 bool RigidBody::isEntityMotionFlag20Off() const {
     if (!isEntity() || !mMotionAccessor)
         return false;
-    return !getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::_20);
+    return !getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::IgnoreNormalForImpulse);
 }
 
 void RigidBody::setEntityMotionFlag80(bool set) {
     if (!isEntity() || !mMotionAccessor)
         return;
-    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::_80, set);
+    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::MagneMassScaling, set);
 }
 
 bool RigidBody::isEntityMotionFlag80On() const {
     if (!isEntity() || !mMotionAccessor)
         return false;
-    return getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::_80);
+    return getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::MagneMassScaling);
 }
 
 void RigidBody::setColImpulseScale(float scale) {
@@ -1930,13 +1932,13 @@ bool RigidBody::hasConstraintWithUserData() {
 void RigidBody::setEntityMotionFlag40(bool set) {
     if (!isEntity() || isCharacterControllerType())
         return;
-    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::_40, set);
+    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::ImpulseEntryRequested, set);
 }
 
 bool RigidBody::isEntityMotionFlag40On() const {
     if (!isEntity() || !mMotionAccessor || isCharacterControllerType())
         return false;
-    return getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::_40);
+    return getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::ImpulseEntryRequested);
 }
 
 void RigidBody::resetInertiaAndCenterOfMass() {
@@ -2169,13 +2171,13 @@ bool RigidBody::isAlwaysCharacterMassScaling() const {
 void RigidBody::setEntityMotionFlag100(bool set) {
     if (!isEntity() || !mMotionAccessor)
         return;
-    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::_100, set);
+    getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::LooseDynamic, set);
 }
 
 bool RigidBody::isEntityMotionFlag100On() const {
     if (!isEntity() || !mMotionAccessor)
         return false;
-    return getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::_100);
+    return getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::LooseDynamic);
 }
 
 void RigidBody::setSmallMass(bool set) {
