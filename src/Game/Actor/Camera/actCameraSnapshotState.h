@@ -2,6 +2,8 @@
 
 #include <basis/seadTypes.h>
 
+#include "KingSystem/Utils/Types.h"
+
 namespace uking::act {
 
 /// A snapshot of the camera control state that can be saved and restored.
@@ -10,6 +12,14 @@ struct CameraSnapshotState {
     u8 _0[0x38];
     // 0x38
     s32 mState;
+    // 0x3c
+    u8 _3c[0xac];
+    // 0xe8
+    // Camera behaviour flags, e.g. which parts of the collision revision are enabled.
+    u8 mFlags;
+    // 0xe9
+    u8 _e9[0x47];
 };
+KSYS_CHECK_SIZE_NX150(CameraSnapshotState, 0x130);
 
 }  // namespace uking::act

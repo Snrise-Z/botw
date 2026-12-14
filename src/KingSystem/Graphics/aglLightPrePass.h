@@ -1,11 +1,16 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <common/aglTextureData.h>
 #include <gfx/seadColor.h>
 #include <hostio/seadHostIONode.h>
+#include <math/seadBoundBox.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
+
+#include "KingSystem/Graphics/aglTextureSampler.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace sead {
 class Heap;
@@ -84,5 +89,28 @@ public:
     /* 0x28 */ LightPrePassLightMgrBase* mPointLightMgr;
     /* 0x30 */ LightPrePassLightMgrBase* mSpotLightMgr;
 };
+
+/// The state of one projected light.
+class LightPrePass::ProjLight {
+public:
+    /* 0x000 */ bool mEnable = false;
+    /* 0x001 */ u8 _001[0x03];
+    /* 0x004 */ s32 mType = 0;
+    /* 0x008 */ u8 _008[0x2c];
+    /* 0x034 */ sead::Color4f mDiffuse = {0, 0, 0, 1};
+    /* 0x044 */ sead::Color4f mSpecular = {0, 0, 0, 1};
+    /* 0x054 */ u8 _054[0x44];
+    /* 0x098 */ TextureSampler mTextureSampler;
+    /* 0x208 */ u8 _208[0x18];
+    /* 0x220 */ s32 mUsedNum = 0;
+    /* 0x224 */ u8 _224[0x04];
+    /* 0x228 */ void* mData = nullptr;
+    /* 0x230 */ u8 _230[0x18];
+    /* 0x248 */ sead::BoundBox3f mBounds;
+    /* 0x260 */ u8 _260[0x10];
+    /* 0x270 */ TextureData mTextureData;
+    /* 0x398 */ TextureSampler mShadowMapSampler;
+};
+KSYS_CHECK_SIZE_NX150(LightPrePass::ProjLight, 0x508);
 
 }  // namespace agl::lght

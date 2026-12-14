@@ -69,6 +69,8 @@ public:
     void removeFromActiveEmitterList(Emitter* emitter);
 
 private:
+    friend class SoundSource;
+
     u32 mCalcCount;                                         // 0x08
     sead::OffsetList<Emitter> mActiveEmitterList;           // 0x10
     sead::Heap* mEmitterHeap;                               // 0x28

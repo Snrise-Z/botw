@@ -195,8 +195,7 @@ private:
         s32 mNumUnits = 0;           // 0x60
         u8 _64[0x04];                // 0x64
         Unit* mUnits = nullptr;      // 0x68
-        u8 _70[0x04];                // 0x70
-        u32 _74 = 0;                 // 0x74
+        u64 _70 = 0;                 // 0x70
         s32 mNumPositions = 0;       // 0x78
         u8 _7c[0x04];                // 0x7c
         void* mPositions = nullptr;  // 0x80
