@@ -29,7 +29,7 @@ TriggerParam::TriggerParam() : mFlagChangeRecords(), mCriticalSections() {
 namespace {
 struct TriggerParamConfig {
     bool shouldLog(const sead::SafeString& flag_name, u8 event_type) const {
-        if (enabled_events.isOffBit(event_type))
+        if (enabled_event_types.isOffBit(event_type))
             return false;
 
         return flag_to_log.isEmpty() || flag_name.include(flag_to_log);
@@ -37,14 +37,15 @@ struct TriggerParamConfig {
 
     bool shouldPrintStackTrace(const sead::SafeString& flag_name) const {
         return !flag_to_log.isEmpty() && flag_name.include(flag_to_log) &&
-               enabled_events.isOnBit(5);
+               enabled_event_types.isOnBit(5);
     }
 
     sead::SafeString& getCurrentRupeeFlagName() { return current_rupee_flag_name; }
 
-    sead::BitFlag8 enabled_events;
-    s32 foo = 90;
-    s32 index = 32;
+    sead::BitFlag8 enabled_event_types;
+    /// Unused. Always initialised to 90.
+    s32 _4 = 90;
+    s32 debug_log_index = 32;
     sead::FixedSafeString<128> flag_to_log{""};
     s32 num_current_rupee_flag_name_changes = 0;
     sead::SafeString current_rupee_flag_name;
@@ -375,7 +376,7 @@ void reportFlagChange(const FlagBase* flag, s32 sub_idx = -1) {
     }
 
     static_cast<void>(getFlagColor(type));
-    sConfig.index = sConfig.index >= 32 ? 0 : sConfig.index + 1;
+    sConfig.debug_log_index = sConfig.debug_log_index >= 32 ? 0 : sConfig.debug_log_index + 1;
 }
 
 bool getFlagArraySize(const sead::PtrArray<sead::PtrArray<FlagBase>>& arrays, s32 index, s32* out) {

@@ -48,8 +48,8 @@ public:
     virtual void allowEmit(bool) = 0;
     virtual void allowEmit(sead::BitFlag<u8>, bool) = 0;
     virtual void silence(bool, f32) = 0;
-    virtual s32 calcActiveSoundLimit();
-    virtual s32 calcRequestSoundLimit();
+    virtual void calcActiveSoundLimit();
+    virtual void calcRequestSoundLimit();
     virtual void calcNumSounds();
     virtual bool isSoundGroup() const = 0;
     virtual bool isGroupFolder() const = 0;
@@ -76,6 +76,7 @@ public:
 
 private:
     friend class GroupDucker;
+    friend class GroupLimiter;
 
     void pushDescendantGroupArrayChild_(sead::PtrArray<Group>* array);
     void calcInit_();

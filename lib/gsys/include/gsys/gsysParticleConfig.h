@@ -18,7 +18,7 @@ private:
     [[maybe_unused]] agl::utl::IParameterObj _1d8;      // unused
     [[maybe_unused]] short _208 = 0;                    // unused
     [[maybe_unused]] sead::FixedSafeString<0x40> _210;  // unused
-    agl::utl::ParameterObj mData2;
+    agl::utl::ParameterObj mParamObj;
     agl::utl::Parameter<u32> mGpuParticleHeapSize;
     agl::utl::Parameter<u32> mEffectModelHeapSize;
     agl::utl::Parameter<u32> mPtclEmitCallbackHeapSize;

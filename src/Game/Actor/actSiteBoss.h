@@ -1,0 +1,22 @@
+#pragma once
+
+#include <prim/seadBitFlag.h>
+
+#include "Game/Actor/actEnemy.h"
+
+namespace uking::act {
+
+/// One of the four Divine Beast bosses or one of the bosses faced in the sword trials.
+class SiteBoss : public Enemy {
+    SEAD_RTTI_OVERRIDE(SiteBoss, Enemy)
+
+private:
+    /* 0x14f8 */ u8 _14f8[0x1558 - 0x14f8];
+
+public:
+    /// State flags used by the site boss AIs. Bits 0 and 4 control the weapon's chemical effect,
+    /// bit 5 the shield's. Bit 18 is cleared while the sword boss is in its tornado state.
+    /* 0x1558 */ sead::BitFlag32 mFlags;
+};
+
+}  // namespace uking::act
