@@ -119,6 +119,7 @@ public:
     friend class ActiveSoundLimiter;
     friend class GroupLimiter;
     friend class Handle;
+    friend class MarkerController;
     friend class SoundSourceUnifier;
     friend class SpeakerBalanceUnifier;
     friend class Arbiter;
