@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionEventEquipLastSetItem.h"
 
+#include "Game/UI/uiPauseMenuDataMgr.h"
+
 namespace uking::action {
 
 EventEquipLastSetItem::EventEquipLastSetItem(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,5 +13,10 @@ bool EventEquipLastSetItem::init_(sead::Heap* heap) {
 }
 
 void EventEquipLastSetItem::loadParams_() {}
+
+bool EventEquipLastSetItem::oneShot_() {
+    uking::ui::PauseMenuDataMgr::instance()->autoEquipLastAddedItem();
+    return true;
+}
 
 }  // namespace uking::action

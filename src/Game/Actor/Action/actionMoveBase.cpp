@@ -4,8 +4,6 @@ namespace uking::action {
 
 MoveBase::MoveBase(const InitArg& arg) : ActionEx(arg) {}
 
-MoveBase::~MoveBase() = default;
-
 void MoveBase::enter_(ksys::act::ai::InlineParamPack* params) {
     ActionEx::enter_(params);
 }
@@ -34,6 +32,10 @@ void MoveBase::loadParams_() {
 
 void MoveBase::calc_() {
     ActionEx::calc_();
+}
+
+f32 MoveBase::getObstacleCheckDist() {
+    return 2.0f;
 }
 
 }  // namespace uking::action
