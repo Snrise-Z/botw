@@ -12,17 +12,18 @@ public:
     ~CharacterFormSetCapsule() override;
 
 private:
-    f32 _1c;             // 0x1c
-    f32 _20;             // 0x20
-    f32 _24;             // 0x24
-    f32 _28;             // 0x28
-    sead::Vector3f _2c;  // 0x2c
-    sead::Vector3f _38;  // 0x38
-    sead::Vector3f _44;  // 0x44
-    sead::Vector3f _50;  // 0x50
-    f32 _5c;             // 0x5c
-    f32 _60;             // 0x60
-    f32 _64;             // 0x64
+    /// Capsule dimensions for each of the two forms.
+    f32 mRadius0;  // 0x1c
+    f32 mRadius1;  // 0x20
+    f32 mHeight0;  // 0x24
+    f32 mHeight1;  // 0x28
+    /// Capsule vertex offsets for form 0 and 1.
+    sead::Vector3f mForm0VertexA;  // 0x2c
+    sead::Vector3f mForm1VertexA;  // 0x38
+    sead::Vector3f mForm0VertexB;  // 0x44
+    sead::Vector3f mForm1VertexB;  // 0x50
+    /// Current position of the capsule; the vertex offsets are applied relative to it.
+    sead::Vector3f mPosition;  // 0x5c
 };
 KSYS_CHECK_SIZE_NX150(CharacterFormSetCapsule, 0x68);
 
