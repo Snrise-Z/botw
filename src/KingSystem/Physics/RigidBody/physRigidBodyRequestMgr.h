@@ -71,15 +71,15 @@ public:
     bool deregisterMotionAccessor(MotionAccessor* accessor);
 
 private:
-    struct Unk1;
-
-    struct Unk4 {
-        RigidBody* body;  // 0x0
-        u8 _8;
-        u8 _9;
-        u32 _c;
+    /// State used to gradually restore a rigid body's gravity factor after it was suspended
+    /// with RigidBody::requestSuspendGravity.
+    struct GravityRestoreEntry {
+        RigidBody* body;      // 0x0
+        u8 currentStep;       // 0x8
+        u8 totalSteps;        // 0x9
+        float gravityFactor;  // 0xc
     };
-    KSYS_CHECK_SIZE_NX150(Unk4, 0x10);
+    KSYS_CHECK_SIZE_NX150(GravityRestoreEntry, 0x10);
 
     struct ImpulseEntry {
         RigidBody* body_a;
@@ -88,17 +88,19 @@ private:
     };
     KSYS_CHECK_SIZE_NX150(ImpulseEntry, 0x18);
 
-    struct Unk6 {
-        sead::Vector3f _0 = sead::Vector3f::zero;
-        u32 _c = 0x1000000;
-        sead::Vector3f _10 = sead::Vector3f::zero;
-        RigidBody* body{};  // 0x20
-        sead::Vector3f _28 = sead::Vector3f::ey;
-        float _34{};
-        sead::Vector3f _38 = sead::Vector3f::zero;
-        float _44{};
+    /// A water flow request handed to a rigid body's motion accessor so that the flow can be
+    /// applied to it.
+    struct WaterFlowEntry {
+        sead::Vector3f flowDirection = sead::Vector3f::zero;  // 0x0
+        u32 flags = 0x1000000;                                // 0xc
+        sead::Vector3f pointPosition = sead::Vector3f::zero;  // 0x10
+        RigidBody* body{};                                    // 0x20
+        sead::Vector3f normal = sead::Vector3f::ey;           // 0x28
+        float radius{};                                       // 0x34
+        sead::Vector3f flowVelocity = sead::Vector3f::zero;   // 0x38
+        float flowScale{};                                    // 0x44
     };
-    KSYS_CHECK_SIZE_NX150(Unk6, 0x48);
+    KSYS_CHECK_SIZE_NX150(WaterFlowEntry, 0x48);
 
     struct PointCallback : LayerContactPointInfo::ContactCallback {
         explicit PointCallback(RigidBodyRequestMgr* mgr_) : mgr(mgr_) {}
@@ -120,20 +122,23 @@ private:
     static constexpr int MaxNumImpulseEntries = 0x100;
 
     sead::SafeArray<util::LockFreeQueue<RigidBody>, NumRigidBodyBuffers> mRigidBodies1;
+    /// Constraints to process. calc() moves them to mActiveConstraints after activating them.
     util::LockFreeQueue<Constraint> mConstraints;
-    util::LockFreeQueue<Unk1> _50;
+    /// Constraints that were activated during calc(), pending finalisation.
+    util::LockFreeQueue<Constraint> mActiveConstraints;
     /// Rigid bodies that are out of bounds.
     sead::SafeArray<util::LockFreeQueue<RigidBody>, NumRigidBodyBuffers> mOobRigidBodies;
     util::LockFreeQueue<ImpulseEntry> mImpulseEntries;
-    util::LockFreeQueue<Unk6> _b0;
-    util::LockFreeQueue<Unk4> _c8;
-    util::LockFreeQueue<Unk4> _e0;
+    util::LockFreeQueue<WaterFlowEntry> mWaterFlowEntries;
+    util::LockFreeQueue<GravityRestoreEntry> mGravityRestoreEntries;
+    /// Free gravity restore entries, backed by mGravityRestoreEntryPool.
+    util::LockFreeQueue<GravityRestoreEntry> mFreeGravityRestoreEntries;
     sead::PtrArray<MotionAccessor> mMotionAccessors;
     sead::Buffer<ImpulseEntry> mImpulseEntriesPool;
     sead::Atomic<int> mNumActiveImpulseEntries;
-    sead::Buffer<Unk6> _120;
-    sead::Atomic<u32> _130;
-    sead::Buffer<Unk4> _138;
+    sead::Buffer<WaterFlowEntry> mWaterFlowEntryPool;
+    sead::Atomic<u32> mNumAllocatedWaterFlowEntries;
+    sead::Buffer<GravityRestoreEntry> mGravityRestoreEntryPool;
     u32 mNumEntitiesInWorld{};
     LayerContactPointInfo* mContactPoints{};
     sead::SafeArray<sead::CriticalSection, NumRigidBodyBuffers> mCriticalSections;
@@ -148,7 +153,7 @@ private:
     u32 mWaterHotSubmatIdx{};
     u32 mWaterPoisonSubmatIdx{};
     PointCallback mCallback{this};
-    sead::Delegate1Func<void*> _250{&RigidBodyRequestMgr::someFunction};
+    sead::Delegate1Func<void*> mContactCallback{&RigidBodyRequestMgr::someFunction};
 };
 KSYS_CHECK_SIZE_NX150(RigidBodyRequestMgr, 0x260);
 
