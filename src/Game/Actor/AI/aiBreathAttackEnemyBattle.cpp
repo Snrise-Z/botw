@@ -4,6 +4,7 @@
 #include <prim/seadRuntimeTypeInfo.h>
 
 #include "Game/Actor/AI/aiUtil.h"
+#include "Game/Actor/actActorInstParams.h"
 #include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actEnemy.h"
 #include "Game/Actor/actEnemyAttackInterval.h"
@@ -175,10 +176,11 @@ bool BreathAttackEnemyBattle::isTargetInAttackAngle() {
     return uking::act::isPosInMtxFrontConeHorizontal(target_pos, mActor->getMtx(), *mAttackAngle_s);
 }
 
-// NON_MATCHING: register allocation and instruction scheduling differ (the original reloads the
-// actor pointer and interleaves the InstParamPack setup differently); the logic is identical.
+// NON_MATCHING: codegen only - the compiler writes the parameter object's vtable pointer twice
+// instead of coalescing it, and register allocation/instruction scheduling differ; the object and
+// logic are identical.
 void BreathAttackEnemyBattle::createBreathActor() {
-    ksys::act::InstParamPack params;
+    uking::act::ActorInstParams params;
     auto* actor = mActor;
     params->addPosition(actor->getMtx().getTranslation());
 
