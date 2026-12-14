@@ -34,6 +34,9 @@ public:
 
     ~ActorAttention();
 
+    /// Disables every attention client.
+    void disableAllClients();
+
     /// Returns whether the client with the given name exists and is enabled.
     bool isAttClientEnabled(const sead::SafeString& client) const;
 

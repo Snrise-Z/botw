@@ -76,11 +76,8 @@ void FrameBufferMultiFilter::initialize(sead::Heap* heap, const nn::ui2d::Pane& 
     }
 }
 
-// NON_MATCHING: the library models agl::TextureData::getMinHeight_ as returning a 16-bit value,
-// so the compiler widens it before taking the maximum and compares it unsigned; the original
-// compares the wider value directly and compares it signed. The values, calls and logic are the
-// same; the instruction schedule around the texture coordinate matrix stores also differs
-// slightly.
+// NON_MATCHING: only the instruction schedule around the texture coordinate matrix stores
+// differs; the values, calls and logic are the same.
 void FrameBufferMultiFilter::applyTextureDataToPictureMaterial(PictureEx* picture,
                                                                nn::ui2d::TextureInfo* info,
                                                                const agl::TextureData* texture,
