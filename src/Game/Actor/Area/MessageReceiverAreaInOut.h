@@ -22,7 +22,8 @@ public:
     /* 0x38 */ bool mIsEnter = true;
     /// The area data copied from the message.
     /* 0x40 */ action::MessageSenderPlayerAreaInOut::MessageData mData;
-    /* 0x58 */ s32 mField58 = 0;
+    // 0x58: padding/unknown, never written by the receiver.
+    /* 0x58 */ s32 _58 = 0;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverAreaInOut, 0x60);
 

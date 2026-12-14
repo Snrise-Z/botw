@@ -25,7 +25,8 @@ public:
     /* 0x38 */ bool mIsEnter = true;
     /// The location data copied from the message.
     /* 0x40 */ AreaLocationInfo mInfo;
-    /* 0x170 */ s32 mField170 = 0;
+    // 0x170: padding/unknown, never written by the receiver.
+    /* 0x170 */ s32 _170 = 0;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverAreaLocation, 0x178);
 

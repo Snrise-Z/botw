@@ -28,9 +28,8 @@ void finalizeAreaEntryArray(AreaEntry* entries) {
         entries[i].mLink.reset();
 }
 
-// NON_MATCHING: clang clears each location name with a single byte store and fully unrolls the
-// loop that initializes the ten location entries, while the original clears whole string buffers
-// and keeps that loop rolled. Only the instruction selection, unrolling and scheduling differ.
+// NON_MATCHING: clang fully unrolls the loop that initializes the ten location entries and
+// schedules the member setup slightly differently; the logic is identical.
 AreaLocationMgr::AreaLocationMgr() : mTransceiver(*this) {}
 
 AreaLocationMgr::~AreaLocationMgr() {}
@@ -44,6 +43,9 @@ void AreaLocationMgr::initCurrentLocation() {
     mActiveLocations.clear();
     mFreeLocations.clear();
     mLocationsChanged = false;
+    mAreasChanged = false;
+    mUsingStageInfo = false;
+    mIsInMaronSpring = false;
 
     for (AreaLocationInfo& info : mLocationEntries) {
         info.mName.clear();
@@ -89,12 +91,16 @@ int AreaLocationMgr::handleMessage(const ksys::Message& message) {
         s32 flags = 0;
         if (mLocationReceiver.mIsEnter) {
             addLocation(mLocationReceiver.mInfo);
-            for (AreaLocationInfo& info : mActiveLocations)
-                flags |= 1 << info.mType;
+            for (AreaLocationInfo& info : mActiveLocations) {
+                if (info.mType >= 0)
+                    flags |= 1 << info.mType;
+            }
         } else {
             removeLocation(mLocationReceiver.mInfo);
-            for (AreaLocationInfo& info : mActiveLocations)
-                flags |= 1 << info.mType;
+            for (AreaLocationInfo& info : mActiveLocations) {
+                if (info.mType >= 0)
+                    flags |= 1 << info.mType;
+            }
         }
         mLocationTypeFlags = flags;
         return true;
@@ -199,7 +205,7 @@ void AreaLocationMgr::updateCurrentLocationName() {
     const s32 count = mActiveLocations.size();
     if (count >= 1) {
         selected = mActiveLocations[0];
-        flags = 1 << selected->mType;
+        flags = selected->mType >= 0 ? 1 << selected->mType : 0;
         is_maron_spring = selected->mName == cMaronSpring;
 
         for (s32 i = 1; i < count; ++i) {
@@ -208,7 +214,8 @@ void AreaLocationMgr::updateCurrentLocationName() {
                 is_maron_spring = info->mName == cMaronSpring;
             if (selected->mPriority < info->mPriority)
                 selected = info;
-            flags |= 1 << info->mType;
+            if (info->mType >= 0)
+                flags |= 1 << info->mType;
         }
     }
 

@@ -60,11 +60,11 @@ public:
     /* 0x11c0 */ sead::FixedPtrArray<AreaEntry, 16> mActiveAreas;
     /* 0x1250 */ sead::FixedPtrArray<AreaEntry, 16> mFreeAreas;
     /* 0x12e0 */ bool mLocationsChanged = false;
-    /* 0x12e1 */ bool mAreasChanged;
+    /* 0x12e1 */ bool mAreasChanged = false;
     /// Whether the current location was taken from the stage info instead of the saved location.
-    /* 0x12e2 */ bool mUsingStageInfo;
+    /* 0x12e2 */ bool mUsingStageInfo = false;
     /// Whether one of the active locations is MaronSpring.
-    /* 0x12e3 */ bool mIsInMaronSpring;
+    /* 0x12e3 */ bool mIsInMaronSpring = false;
 
 private:
     int handleMessage(const ksys::Message& message) override;
