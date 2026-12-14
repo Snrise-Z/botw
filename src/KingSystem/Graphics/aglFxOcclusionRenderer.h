@@ -1,0 +1,38 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include <common/aglRenderBuffer.h>
+#include <detail/aglUniformBlock.h>
+#include <gfx/seadViewport.h>
+#include <math/seadMatrix.h>
+
+#include "KingSystem/Graphics/aglTextureSampler.h"
+#include "KingSystem/Graphics/aglViewFrustumCulling.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace agl::fx {
+
+/// The occlusion renderer. The real class lives in Nintendo's agl library, which is not part of
+/// this repository, so only the parts the decompiled callers need are declared here.
+class OcclusionRenderer {
+public:
+    /// The state of one occlusion render pass.
+    class Context {
+    public:
+        /* 0x000 */ UniformBlock mUniformBlock;
+        /* 0x078 */ u8 _078[0xa0];
+        /* 0x118 */ sead::Matrix44f mProjection = sead::Matrix44f::ident;
+        /* 0x158 */ u8 _158[0x1c] = {};
+        /* 0x174 */ u8 _174[0x18];
+        /* 0x18c */ cull::ViewFrustumCulling mFrustumCulling;
+        /* 0x3c8 */ TextureSampler mSampler;
+        /* 0x538 */ sead::Viewport mViewport;
+        /* 0x560 */ RenderBuffer mRenderBuffer;
+        /* 0x5c8 */ s32 mNum = 0;
+        /* 0x5cc */ u8 _5cc[0x04];
+        /* 0x5d0 */ void* mPtr = nullptr;
+    };
+    KSYS_CHECK_SIZE_NX150(Context, 0x5d8);
+};
+
+}  // namespace agl::fx

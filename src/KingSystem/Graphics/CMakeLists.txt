@@ -4,7 +4,9 @@ target_sources(uking PRIVATE
   aglDepthShadow.h
   aglDepthShadowUnit.h
   aglDrawMethod.h
+  aglFxDecalDrawer.h
   aglFxOccludedEffectMgr.h
+  aglFxOcclusionRenderer.h
   aglFxOfxBase.h
   aglFxRadialBlur.h
   aglGPUMemAddrBase.h
