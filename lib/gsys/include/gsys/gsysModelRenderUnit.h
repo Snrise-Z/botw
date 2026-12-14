@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <prim/seadSafeString.h>
+#include "KingSystem/Utils/Types.h"
 
 namespace sead {
 class Heap;
@@ -13,8 +14,16 @@ template <typename T>
 struct Vector3;
 }  // namespace sead
 
+namespace agl::cull {
+class ViewFrustumCulling;
+}
+namespace nn::g3d {
+class ViewVolume;
+}
+
 namespace gsys {
 
+class ModelRenderCache;
 class ModelUnit;
 
 /// One renderable unit of a model.
@@ -35,6 +44,22 @@ public:
     virtual bool getBoundSphereImpl(sead::Sphere<sead::Vector3<float>>* sphere) const;
 
     virtual u32 getPassTextureBit() const;
+
+    virtual bool resetShader(sead::Heap* heap) = 0;
+    virtual void calcViewFrustumCulling(int view_index, int mesh_index, int lod,
+                                        const agl::cull::ViewFrustumCulling& culling,
+                                        const nn::g3d::ViewVolume& view_volume, float* out) const;
+    virtual void draw(ModelRenderCache* cache, int mesh_index, u32 pass) const = 0;
+
+protected:
+    /// The unit that owns this render unit.
+    const ModelUnit* mModelUnit;  // 0x08
+    u32 _10;                      // 0x10
+    u16 mShapeIndex;              // 0x14
+    u16 mMaterialIndex;           // 0x16
+    u8 _18;                       // 0x18
+    u8 _19[0x20 - 0x19];          // 0x19
 };
+KSYS_CHECK_SIZE_NX150(ModelRenderUnit, 0x20);
 
 }  // namespace gsys

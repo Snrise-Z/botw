@@ -17,8 +17,8 @@ int MessageReceiverPriestBossPhaseEndState::receive(const ksys::Message& message
         return false;
 
     payload->lock.lock();
-    _38 = payload->_0;
-    _3c = payload->_4;
+    mPhaseIndex = payload->phaseIndex;
+    mCommand = payload->command;
     auto& link = mTargetLink;
     link = payload->link;
     payload->lock.unlock();

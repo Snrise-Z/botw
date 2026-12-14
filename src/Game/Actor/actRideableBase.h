@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/Utils/Types.h"
 
 namespace ksys {
 class Message;

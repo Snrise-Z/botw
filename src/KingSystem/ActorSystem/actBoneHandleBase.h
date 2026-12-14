@@ -12,7 +12,9 @@ public:
 
 protected:
     /* 0x08 */ bool mIsBound = false;
-    /* 0x09 */ bool _9 = false;
+    // Set from the is_dynamic argument of Actor::boneHandleStuff when the handle is bound; dynamic
+    // handles are inserted into the actor's handle list in key order instead of at the back.
+    /* 0x09 */ bool mIsDynamic = false;
     /* 0x10 */ BoneHandleBase* mPrev = nullptr;
     /* 0x18 */ BoneHandleBase* mNext = nullptr;
 };

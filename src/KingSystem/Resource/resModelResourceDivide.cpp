@@ -26,7 +26,7 @@ void ModelResourceDivide::init(sead::Heap* heap) {
 const char* ModelResourceDivide::getModelResource(const sead::SafeString& model_name,
                                                   const sead::SafeString& fmdb_name) const {
     auto* debug = act::ActorDebug::instance();
-    if (debug && !debug->hasFlag(act::ActorDebug::Flag::_20000000))
+    if (debug && !debug->hasFlag(act::ActorDebug::Flag::EnableModelResourceDivide))
         return nullptr;
 
     sead::FormatFixedSafeString<128> model_path("Model/%s.bfres", model_name.cstr());
