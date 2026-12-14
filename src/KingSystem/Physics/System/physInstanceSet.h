@@ -82,6 +82,10 @@ public:
     void sub_7100FBACE0(ContactLayer layer);
     void sub_7100FBAD74();
     void resetRigidBodyMotion();
+    void setSystemGroupHandler(SystemGroupHandler* handler);
+    SystemGroupHandler* getSystemGroupHandler(u32 layer) const {
+        return mSystemGroupHandlers[layer];
+    }
     void* sub_7100FBAEDC(s32 rigidbody_idx, s32 ragdoll_idx) const;
     void sub_7100FBB00C(RigidBody* body, RigidBodyParam* param);
     void setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f32 scale);

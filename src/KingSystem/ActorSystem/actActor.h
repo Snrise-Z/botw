@@ -179,6 +179,8 @@ public:
         IsInSandstorm = 0x8000000,
         /// Set on actors that are attached to a parent actor through the connected calc parent.
         HasConnectedCalcParent = 0x40000000,
+        /// Set on actors that are managed by the gear (cog wheel) system.
+        IsGearMgrTarget = 0x40,
     };
 
     enum class DeleteType {
@@ -446,6 +448,7 @@ public:
 
     void emitBasicSigOn();
     void emitBasicSigOff();
+    bool hasPlacementLinkForBasicSig() const;
     bool checkBasicSig() const;
     bool checkLinkBasicSig();
 

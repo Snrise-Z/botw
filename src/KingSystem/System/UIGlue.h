@@ -22,4 +22,7 @@ int checkVacancyItem();
 /// Shows or hides the loading/saving icon.
 void showLoadSaveIcon(bool visible);
 
+/// Returns whether a fade demo screen or a fade screen is currently open.
+bool isFadeDemoOrFadeScreenOpened();
+
 }  // namespace ksys::ui

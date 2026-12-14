@@ -258,6 +258,9 @@ s32 getPartsActorDropTableIndex(ksys::act::Actor* actor, ksys::act::BaseProcLink
 bool selectYigaAssassinNameAndWeapon(sead::SafeString* name, sead::SafeString* weapon,
                                      bool is_junior, const char* npc_name);
 
+/// Dampens the two-float state at @a state towards @a target.
+void dampValueTowardsTarget(f32* state, f32 target);
+
 }  // namespace uking::act
 
 namespace ksys::act {
