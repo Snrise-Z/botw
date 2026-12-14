@@ -7,10 +7,17 @@
 #include "Game/Actor/actNoticedActorLinks.h"
 #include "Game/Actor/actWeapon.h"
 
+namespace sead {
+class Heap;
+}
+
 namespace ksys::act {
 class Actor;
 class BaseProcLink;
 class DamageCallback;
+namespace ai {
+class Ai;
+}
 }  // namespace ksys::act
 
 namespace ksys::phys {
@@ -18,6 +25,7 @@ class RigidBody;
 }  // namespace ksys::phys
 
 namespace uking::act {
+class ActorInstParams;
 class MessageSender;
 class MessageSenderBroadCast;
 class NavSearchControl;
@@ -25,6 +33,11 @@ class NavSearchControl;
 
 namespace uking::ai {
 
+class AssassinBossIronBallAttack;
+class BezierRailMove;
+class BokoblinRestraint;
+class BowShoot;
+class BreathAttackEnemyBattle;
 class LandingChemicalBall;
 
 /// Returns whether actor spawning is currently blocked.
@@ -113,8 +126,7 @@ void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
 bool removeDamageCallbackTiming(ksys::act::Actor* actor, ksys::act::DamageCallback* callback);
 
 /// Registers @a callback for the damage event @a event_id on @a actor.
-void addDamageCallback(ksys::act::Actor* actor, s32 event_id,
-                       ksys::act::DamageCallback* callback);
+void addDamageCallback(ksys::act::Actor* actor, s32 event_id, ksys::act::DamageCallback* callback);
 
 /// Returns whether the actor referenced by @a link cannot be caught (grabbed) by @a actor.
 bool isCatchTargetUncatchable(ksys::act::BaseProcLink* link, f32 dist, f32 speed, f32 angle,
@@ -185,6 +197,42 @@ bool dropAllWeapons(ksys::act::Actor* actor, const sead::Vector3f* drop_velocity
 /// Makes the model unit at @a visible_idx visible and the model unit at @a hidden_idx invisible.
 /// The body (0x71005e01cc) has not been decompiled yet; only its signature is known.
 void switchModelUnitVisibility(ksys::act::Actor* actor, s32 visible_idx, s32 hidden_idx);
+
+/// Returns whether every iron ball parts actor of @a ai exists and none of them is in the
+/// "alert but not aware" state, and at least one of them is aware.
+bool areAssassinBossPartsActorsReadyMaybe(AssassinBossIronBallAttack* ai);
+
+/// Returns whether any of @a ai's iron ball parts actors is currently grabbed by the Magnesis
+/// rune.
+bool isAnyAssassinBossPartsActorMagneGrabbed(AssassinBossIronBallAttack* ai);
+
+/// Creates the parts bullet actor named @a bullet_name for the @a parts_name_prefix@a index
+/// parts actor of @a ai, unless that parts actor already exists.
+void createActorPartsBulletActor(ksys::act::ai::Ai* ai, const sead::SafeString& parts_name_prefix,
+                                 const sead::SafeString& bullet_name, s32 index, sead::Heap* heap);
+
+/// Returns whether the point @a pos is within @a angle radians of @a actor's forward direction,
+/// projected onto the plane perpendicular to the actor's gravity direction.
+bool isPosWithinActorFrontAngleOnGravityPlane(f32 angle, const sead::Vector3f* pos,
+                                              ksys::act::Actor* actor);
+
+/// Starts @a ai's rail mover at the given @a progress along the rail that @a ai is placed on.
+void startRailAtPosForward(BezierRailMove* ai, f32 progress);
+
+/// Creates the rock weapon that @a ai throws and switches it to the "威嚇" (intimidate) child.
+void createRockWeaponAndIntimidate(BokoblinRestraint* ai);
+
+/// Retries the creation of @a ai's rock weapon and switches to the "投石" (throw stone) child
+/// once it is ready.
+/// @return whether the actor switched to the throw stone child.
+bool updateRockWeaponCreation(BokoblinRestraint* ai);
+
+/// Creates the extra arrow actors for @a ai's bow (multi-shot or rapid-fire).
+/// @param delete_existing whether the existing arrow handles should be deleted first.
+void createBowExtraArrowActors(BowShoot* ai, bool delete_existing);
+
+/// Adds @a ai's explosion parameters (attack power, scale time, range and scale) to @a params.
+void addExplosionInstParams(BreathAttackEnemyBattle* ai, uking::act::ActorInstParams* params);
 
 }  // namespace uking::ai
 
