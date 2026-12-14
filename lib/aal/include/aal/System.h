@@ -136,6 +136,7 @@ public:
 
     LoopAssetListReader* getLoopAssetListReader() const;
     void setLoopAssetListReader(LoopAssetListReader& reader);
+    const char* getAssetPath() const { return mAssetPath; }
 
     void drawInformation3D(sead::DrawContext* context, const sead::Camera& camera,
                            const sead::Projection& projection,
@@ -159,7 +160,7 @@ private:
     SDKFoundation* mSDKFoundation = nullptr;                        // 0x88
     BiquadFilterPreset* mBiquadFilterPreset;                        // 0x90
     MemoryPoolManager* mMemoryPoolManager = nullptr;                // 0x98
-    void* _a0 = nullptr;                                            // 0xa0
+    const char* mAssetPath = nullptr;                               // 0xa0
     bool mIsDebugMode = true;                                       // 0xa8
     bool _a9 = false;                                               // 0xa9
     u8 _aa[2];                                                      // 0xaa

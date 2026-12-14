@@ -16,6 +16,8 @@ public:
     const char* getStringTable() const;
 
 private:
+    friend class AssetInfo;
+
     const void* mData;  // 0x00
 };
 

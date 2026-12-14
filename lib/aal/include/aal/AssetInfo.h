@@ -1,13 +1,15 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadSafeString.h>
+
+#include "KingSystem/Utils/Types.h"
 
 #include "aal/AudioMetaReader.h"
 
 namespace aal {
 
 class MarkerInfo;
-class StreamTrack;
 
 /// Resolved information for a single audio asset.
 class AssetInfo {
@@ -18,6 +20,12 @@ public:
         u32 loopEnd;    // 0x08
     };
 
+    /// Per-track data of a streamed asset; a track is a single channel group.
+    struct StreamTrack {
+        s32 channelCount;  // 0x00
+        f32 volume;        // 0x04
+    };
+
     AssetInfo();
 
     void setup(const void* data, AudioMetaReader* reader);
@@ -26,15 +34,18 @@ public:
     bool getTrackParam(StreamTrack* track, int index) const;
     bool getLoopInfo(LoopInfo* info) const;
     bool getMarkerInfo(MarkerInfo* info) const;
-    void addOffsetToPosition(int offset, int start, int end) const;
+    s32 addOffsetToPosition(int offset, int start, int end) const;
 
     const void* mData;        // 0x00
     AudioMetaReader mReader;  // 0x08
     u8 mCategory;             // 0x10
-    bool mIsLoop;             // 0x11
+    bool mIsLoop : 1;         // 0x11
+    bool mIsStream : 1;       // 0x11
+    u8 _11 : 6;               // 0x11
     u8 _12[6];                // 0x12
     const void* _18;          // 0x18
 };
-static_assert(sizeof(AssetInfo) == 0x20, "aal::AssetInfo size mismatch");
+
+KSYS_CHECK_SIZE_NX150(AssetInfo, 0x20);
 
 }  // namespace aal

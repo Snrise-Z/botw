@@ -1,6 +1,9 @@
 project(aal CXX ASM)
 
 add_library(aal OBJECT
+  include/aal/ActiveSoundLimiter.h
+  include/aal/ActiveSoundLimiterPriorityEarlier.h
+  include/aal/ActiveSoundLimiterPriorityLater.h
   include/aal/Arbiter.h
   include/aal/AssetInfo.h
   include/aal/AttenuatorReader.h
@@ -50,9 +53,9 @@ add_library(aal OBJECT
   include/aal/ListenerMgr.h
   include/aal/ListenerPoser.h
   include/aal/LoopAssetListReader.h
+  include/aal/MarkerInfo.h
   include/aal/Meter.h
-  include/aal/NamedObj.h
-  include/aal/RequestSoundLimiter.h
+  include/aal/NamedObj.h  include/aal/RequestSoundLimiter.h
   include/aal/Shape.h
   include/aal/ShapeMgr.h
   include/aal/ShapeTemplate.h
@@ -93,6 +96,9 @@ add_library(aal OBJECT
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
   src/System.cpp
+  src/aal/ActiveSoundLimiterPriorityEarlier.cpp
+  src/aal/ActiveSoundLimiterPriorityLater.cpp
+  src/aal/AssetInfo.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AuxBusCtrl.cpp
