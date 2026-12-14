@@ -2,9 +2,8 @@
 
 namespace uking {
 
-// NON_MATCHING: sead::MethodTreeNode's constructor from the sead headers calls setPauseFlag(),
-// which locks and unlocks the node's critical section; the original constructor only stores the
-// pause flag directly, so the four member nodes are built with extra lock/unlock work.
+// NON_MATCHING: the compiler schedules the member node construction and the string stores
+// differently from the original; the same nodes are constructed, named, linked and paused.
 MethodTreeMgr::MethodTreeMgr() {
     // Fetch the nodes that the base class set up; the base implementation is called explicitly
     // because this class overrides getRootMethodTreeNode().

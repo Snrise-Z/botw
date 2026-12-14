@@ -36,6 +36,9 @@ public:
     /// Refreshes the state of the menu and of the camera mode.
     void updateMenuStateAndCameraMode();
 
+    /// Opens the camera rune's menu (the picture-mode controls).
+    void requestCameraMenuOpen();
+
     // The singleton disposer buffer is the first member, so fields start at 0x28.
     u8 _28[0x64b20 - 0x28];  // 0x28
 

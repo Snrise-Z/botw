@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
@@ -11,6 +12,9 @@ class Message;
 }
 namespace ksys::as {
 class ASList;
+}
+namespace ksys::phys {
+class CharacterController;
 }
 
 namespace uking::act {
@@ -24,8 +28,9 @@ public:
         /// Returns the gear slot whose animation is currently playing, or 0 if none is.
         s32 getPlayingGearSlotMaybe();
 
-        /// Requests the animation @a name on the controller's AS list.
-        void requestAS(const sead::SafeString& name, bool flag);
+        /// Requests the animation @a name on the controller's AS list. Returns whether the AS
+        /// exists and could be requested.
+        bool requestAS(const sead::SafeString& name, bool flag);
 
         // 0x00
         ksys::as::ASList* mASList;
@@ -76,12 +81,23 @@ public:
     ASController mASController;
 
     // 0x48: fields that have not been decompiled yet.
-    u8 _48[0x120];  // 0x48
+    u8 _48[0x100];  // 0x48
+    /// Target position used by the animal move AI when following a nav mesh path.
+    sead::Vector3f mMoveTargetPos;  // 0x148
+    // 0x154: fields that have not been decompiled yet.
+    u8 _154[0x168 - 0x154];  // 0x154
     /// The horse's maximum number of gear-top charges (spurs).
     s32 mGearTopChargeNum;   // 0x168
     u8 _16c[0x180 - 0x16c];  // 0x16c
 };
 KSYS_CHECK_SIZE_NX150(RideableBase, 0x180);
+
+/// Sets the rideable's gear animation to @a gear, restricted to the gear @a gear_type.
+void setAnimalGear(RideableBase* rideable, u64 gear_type, s32 gear);
+
+/// Applies the animation-driven motion of @a as_list to @a cc using @a rideable's parameters.
+void updateAnimalMotionFromAS(RideableBase* rideable, ksys::as::ASList* as_list,
+                              ksys::phys::CharacterController* cc);
 
 /// AS name requested when a rideable is falling.
 extern const sead::SafeString cASNameRideableFall;

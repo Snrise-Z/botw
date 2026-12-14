@@ -18,6 +18,10 @@ void SimpleEnemyNormal::leave_() {
     EnemyNormal::leave_();
 }
 
+void SimpleEnemyNormal::calc_() {
+    EnemyNormal::calc_();
+}
+
 void SimpleEnemyNormal::loadParams_() {
     EnemyNormal::loadParams_();
 }
