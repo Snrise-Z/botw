@@ -465,6 +465,7 @@ public:
     bool shouldUnloadBecauseOfDistance(u32* out_reason);
 
     void onEnterDelete_() override;
+    void onEnterSleep_() override;
 
     sead::Atomic<bool>& getEventBlocked() { return mIsEventBlocked; }
     sead::Atomic<bool>& getInWater() { return mIsInWater; }
