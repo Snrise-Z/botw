@@ -62,9 +62,9 @@ bool isCompactionStopped() {
     ResourceMgrTask* const task = ResourceMgrTask::instance();
     if (task->isCompactionStopped())
         return true;
-    if (task->_9c0d3c != 0)
+    if (task->mCompactionRequestedMain != 0)
         return true;
-    return task->_9c0d40 != 0;
+    return task->mCompactionRequestedMip0 != 0;
 }
 
 void setCompactionStopped(bool stopped) {

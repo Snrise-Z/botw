@@ -20,8 +20,8 @@ public:
 
     static s32 getMessage(sead::BufferedSafeString* out, const MessageString& msg);
 
-    const char16_t* mString = nullptr;  // 0x00
-    s32 mLength = 0;                    // 0x08
+    const char16_t* mString;  // 0x00
+    s32 mLength;              // 0x08
 };
 KSYS_CHECK_SIZE_NX150(MessageString, 0x10);
 

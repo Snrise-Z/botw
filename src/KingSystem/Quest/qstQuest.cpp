@@ -398,10 +398,10 @@ bool Quest::x_5(s32 idx, bool check_events, bool allow_forward, bool force_run_t
     mSteps[result]->sub_7100FDACDC(mName, state, (mAocVersionFlags & 6) != 0);
 
     if (force_run_telop)
-        mSteps[result]->_3e = 1;
+        mSteps[result]->run_telop = 1;
 
     if (mIsFinished == 0 && mHasTerminalStep == 0)
-        Manager::instance()->_5a = 1;
+        Manager::instance()->mStepUpdated = 1;
 
     mPrevState = mState;
     mState = (result == mSteps.size() - 1) ? 2 : 1;

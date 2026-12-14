@@ -1683,19 +1683,19 @@ void ResourceMgrTask::compactionThreadFunc(sead::Thread* thread, sead::MessageQu
         return;
 
     bool success;
-    if (_9c0d3c != 0) {
+    if (mCompactionRequestedMain != 0) {
         success = mCompactedHeapMain->compact();
         if (mCompactedHeapMain->mState == 3)
-            _9c0d3c.exchange(0);
+            mCompactionRequestedMain.exchange(0);
     } else {
         success = false;
     }
 
     if (mCounter.isFlagSet()) {
-        if (_9c0d40 != 0) {
+        if (mCompactionRequestedMip0 != 0) {
             success |= mCompactedHeapMip0->compact();
             if (mCompactedHeapMip0->mState == 3)
-                _9c0d40.exchange(0);
+                mCompactionRequestedMip0.exchange(0);
         }
     }
 
@@ -1861,11 +1861,11 @@ void ResourceMgrTask::updateCompaction() {
 
     if (mCounter.isFlagSet()) {
         if (mCompactionCounter == 0) {
-            _9c0d3c.exchange(1);
-            _9c0d40.exchange(1);
+            mCompactionRequestedMain.exchange(1);
+            mCompactionRequestedMip0.exchange(1);
         }
 
-        if (_9c0d3c != 0 || _9c0d40 != 0) {
+        if (mCompactionRequestedMain != 0 || mCompactionRequestedMip0 != 0) {
             if (mCompactedHeapMain)
                 mCompactedHeapMain->incrementCompactionCount();
             if (mCompactedHeapMip0)

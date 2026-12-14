@@ -81,6 +81,8 @@ target_sources(uking PRIVATE
   uiPictureResource.h
   uiPictureTextureResourceMaybe.h
   uiRuneAppDisplayInfo.h
+  uiScreenAppCamera.cpp
+  uiScreenAppCamera.h
   uiScreenAppMap.h
   uiScreenEx.h
   uiScreenFadeStatus.cpp
