@@ -22,6 +22,7 @@ add_library(aal OBJECT
   include/aal/Cone.h
   include/aal/ConeFactory.h
   include/aal/DeviceType.h
+  include/aal/FixedNamedObj.h
   include/aal/DevAssetManager.h
   include/aal/Emitter.h
   include/aal/FxBase.h
@@ -53,10 +54,15 @@ add_library(aal OBJECT
   include/aal/Meter.h
   include/aal/NamedObj.h
   include/aal/RequestSoundLimiter.h
+  include/aal/RollOffCurveXmlReader.h
+  include/aal/RollOffCurveXmlWriter.h
+  include/aal/SDKFoundation.h
   include/aal/Shape.h
   include/aal/ShapeMgr.h
+  include/aal/ShapeParam.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
+  include/aal/Settings.h
   include/aal/SoundGroup.h
   include/aal/SoundParam.h
   include/aal/SoundSource.h
@@ -81,6 +87,9 @@ add_library(aal OBJECT
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/SoundThread.h
   src/aal/RequestSoundLimiter.cpp
+  src/aal/RollOffCurveXmlReader.cpp
+  src/aal/RollOffCurveXmlWriter.cpp
+  src/aal/SDKFoundation.cpp
   src/Arbiter.cpp
   src/AudioMetaReader.cpp
   src/AuxBusMgr.cpp
@@ -89,6 +98,8 @@ add_library(aal OBJECT
   src/Interior.cpp
   src/ListenerMgr.cpp
   src/ShapeMgr.cpp
+  src/ShapeTemplate.cpp
+  src/SimpleTimedFader.cpp
   src/SoundSourceUnifier.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
