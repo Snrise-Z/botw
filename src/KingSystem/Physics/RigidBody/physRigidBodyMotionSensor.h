@@ -20,7 +20,9 @@ public:
         /// case the shape is shared with the linked body, so this body has to mirror the linked
         /// body's shape changes (see copyMotionFromLinkedRigidBody).
         HasLinkedRigidBodyWithoutOwnShape = 1 << 21,
-        _400000 = 1 << 22,
+        /// When set, RigidBody::addToWorld skips queueing the sensor body for insertion into the
+        /// Havok world.
+        BodyAddDisabled = 1 << 22,
     };
 
     explicit RigidBodyMotionSensor(RigidBody* body);

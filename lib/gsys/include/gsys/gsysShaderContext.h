@@ -21,6 +21,10 @@ namespace gsys {
 /// remaining fields are not laid out yet.
 class ShaderContext {
 public:
+    /// The argument passed to a shader context callback.
+    /// The layout is not modelled yet; only the type is needed by the callbacks.
+    struct CallbackArg;
+
     ShaderContext();
     ~ShaderContext();
 

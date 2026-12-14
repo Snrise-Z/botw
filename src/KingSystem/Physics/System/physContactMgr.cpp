@@ -26,7 +26,7 @@ struct ContactMgr::ImpulseEntry {
     float magnitude;
     float impulses[2];
     sead::Vector3f contact_point_pos;
-    bool ignore_normal_for_impulse_off;
+    bool uses_normal_for_impulse;
     bool valid;
     sead::ListNode list_node;
 };
@@ -494,7 +494,7 @@ void ContactMgr::addImpulseEntry(RigidBody* body_a, RigidBody* body_b) {
     entry->magnitude = 0;
     entry->impulses[0] = 0;
     entry->impulses[1] = 0;
-    entry->ignore_normal_for_impulse_off = true;
+    entry->uses_normal_for_impulse = true;
     entry->valid = false;
     mImpulseEntries.pushBack(entry);
 }
@@ -544,20 +544,20 @@ void ContactMgr::setImpulseEntryContactInfo(RigidBody* body_a, RigidBody* body_b
     const auto linvel_b =
         computeLinearVelocity(*entry->bodies[1], entry->linear_vels[1], contact_point_pos);
 
-    const bool ignore_normal_off =
-        entry->bodies[0]->isEntityMotionFlag20Off() && entry->bodies[1]->isEntityMotionFlag20Off();
+    const bool uses_normal_for_impulse = entry->bodies[0]->isIgnoreNormalForImpulseOff() &&
+                                         entry->bodies[1]->isIgnoreNormalForImpulseOff();
 
     /// The pre-collision relative velocity.
     const auto relative_vel = linvel_a - linvel_b;
     const auto dot_neg = [&](const auto& vec) { return vec.dot(-contact_point_normal); };
 
-    float magnitude = ignore_normal_off ?
+    float magnitude = uses_normal_for_impulse ?
                           sead::Mathf::clampMin(0.0, relative_vel.dot(-contact_point_normal)) :
                           sead::Mathf::clampMin(0.0, relative_vel.length());
 
     if (magnitude >= entry->magnitude) {
         float i1, i2;
-        if (ignore_normal_off) {
+        if (uses_normal_for_impulse) {
             i1 = sead::Mathf::min(sead::Mathf::clampMin(0.0, dot_neg(linvel_a)), magnitude);
             i2 = sead::Mathf::min(sead::Mathf::clampMin(0.0, linvel_b.dot(contact_point_normal)),
                                   sead::Mathf::clampMin(0.0, dot_neg(relative_vel)));
@@ -571,7 +571,7 @@ void ContactMgr::setImpulseEntryContactInfo(RigidBody* body_a, RigidBody* body_b
         entry->impulses[0] = i1;
         entry->impulses[1] = i2;
         entry->contact_point_pos = contact_point_pos;
-        entry->ignore_normal_for_impulse_off = ignore_normal_off;
+        entry->uses_normal_for_impulse = uses_normal_for_impulse;
         entry->valid = true;
     }
 }
@@ -583,11 +583,11 @@ inline void ContactMgr::processImpulseEntry(const ImpulseEntry& entry) {
     RigidBody* body_a = entry.bodies[0];
     RigidBody* body_b = entry.bodies[1];
 
-    if (body_a->isEntityMotionFlag40On())
-        body_a->setEntityMotionFlag40(false);
+    if (body_a->isImpulseRequested())
+        body_a->setImpulseRequested(false);
 
-    if (body_b->isEntityMotionFlag40On())
-        body_b->setEntityMotionFlag40(false);
+    if (body_b->isImpulseRequested())
+        body_b->setImpulseRequested(false);
 
     float impulse_a = 0.0f;
     float impulse_b = 0.0f;
@@ -597,7 +597,7 @@ inline void ContactMgr::processImpulseEntry(const ImpulseEntry& entry) {
             return 0.0f;
 
         const auto impulse = entry.impulses[index];
-        if (!(impulse > 5.0f || !entry.ignore_normal_for_impulse_off))
+        if (!(impulse > 5.0f || !entry.uses_normal_for_impulse))
             return 0.0f;
 
         const float scaled_impulse = impulse * body->getMass() * body->getColImpulseScale();
@@ -613,10 +613,10 @@ inline void ContactMgr::processImpulseEntry(const ImpulseEntry& entry) {
 
     const auto add_impulse = [impulse_a, impulse_b](RigidBody* body1, RigidBody* body2,
                                                     float impulse) {
-        if (body1->isEntityMotionFlag10Off())
+        if (body1->isImpulseAccumulationDisabledOff())
             impulse = impulse_a + impulse_b;
 
-        if (body2->isEntityMotionFlag8On() ||
+        if (body2->isThrown() ||
             (body1->getMaxImpulse() >= 0 && impulse > body1->getMaxImpulse())) {
             System::instance()->getRigidBodyRequestMgr()->addImpulse(body1, body2, impulse);
         }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadListImpl.h>
 #include <container/seadOffsetList.h>
 #include <container/seadPtrArray.h>
 #include <container/seadSafeArray.h>
@@ -11,13 +12,22 @@
 #include <nn/g3d/g3d_ResFile.h>
 #include <nn/gfx/gfx_MemoryPool.h>
 #include <prim/seadSafeString.h>
+#include <thread/seadAtomic.h>
 #include <thread/seadCriticalSection.h>
 
 #include <common/aglGPUMemAddr.h>
 #include <gsys/gsysG3dResAnimationEx.h>
 #include <gsys/gsysG3dResModelEx.h>
+#include <gsys/gsysIModelResourceCallback.h>
 #include <gsys/gsysMemBuffer.h>
+#include <gsys/gsysModelResourceSetupArg.h>
 #include "KingSystem/Utils/Types.h"
+
+namespace nn::g3d {
+class ResMaterial;
+class ResModel;
+class ResShaderProgram;
+}  // namespace nn::g3d
 
 namespace nn::gfx {
 class ResTexture;
@@ -25,11 +35,11 @@ class ResTexture;
 
 namespace gsys {
 
-class IModelResourceCallback;
+class G3dResMaterialEx;
 class ModelShaderArchive;
 
 /// A container for the models loaded from a .bfres file.
-class ModelResource {
+class ModelResource : public sead::IDisposer, public sead::hostio::Node {
 public:
     /// One node of a name lookup tree.
     class NameNode : public sead::hostio::Node {
@@ -60,9 +70,24 @@ public:
         IModelResourceCallback* mCallback;                // 0x828
     };
 
+    /// The result of create_.
+    struct CreateResult {
+        ModelResource* mResource;  // 0x00
+        bool mCreated;             // 0x08
+    };
+
+    ModelResource(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2);
+    virtual ~ModelResource();
+
     nn::g3d::ResFile* getResFile() const { return mResFile; }
 
-    static ModelResource* create_(const CreateArg& arg, sead::Heap* heap);
+    static CreateResult create_(const CreateArg& arg, sead::Heap* heap);
+
+    /// Destroys a resource that was created with create_.
+    static void destroy(ModelResource* resource);
+
+    /// Whether the resource has finished initializing.
+    bool isValid() const;
 
     /// Shading model dictionary of the wrapped file.
     nn::g3d::ResShaderArchive* getShaderArchive() const {
@@ -73,9 +98,26 @@ public:
     IModelResourceCallback* getCallback() const { return mCallback; }
     u8 getBufferNum() const { return mBufferNum; }
 
-    G3dResModelEx* getG3dResModelEx(int index) const;
+    G3dResModelEx* getG3dResModelEx(int index);
+    G3dResAnimationEx* getG3dResSkeletalAnmEx(int index);
+    G3dResAnimationEx* getG3dResMaterialAnmEx(MaterialAnmType type, int index);
+
+    /// Looks up the shader program for `model` and `material` in the wrapped shader archives.
+    nn::g3d::ResShaderProgram* searchModelShader(const nn::g3d::ResModel* model,
+                                                 const G3dResMaterialEx* material) const;
+    /// Index of the skeletal animation with the given name, or -1.
+    s32 searchG3dResSkeletalAnmExIndex(const sead::SafeStringBase<char>& name) const;
+    /// Index of the material animation of the given type with the given name, or -1.
+    s32 searchG3dResMaterialAnmExIndex(MaterialAnmType type,
+                                       const sead::SafeStringBase<char>& name) const;
+
+    size_t getResFileSize() const;
 
     int getModelCount() const { return mResFile->mModelCount; }
+
+    void countUpAnimationReferenceCounter();
+    void countDownAnimationReferenceCounter();
+    u32 getAnimationReferenceCounter() const;
 
     /// Flags that control how the resource is initialized.
     enum Flag {
@@ -96,31 +138,35 @@ private:
 
     void initialize_(sead::Heap* heap, sead::Heap* heap2);
 
-    u8 _0[0x38];
-    nn::g3d::ResFile* mResFile;                 // 0x38
-    G3dResModelEx* mModels;                     // 0x40
-    nn::gfx::ResTexture** mTextures;            // 0x48
-    G3dResAnimationEx* mSkeletalAnimations;     // 0x50
-    G3dResAnimationEx* mMaterialAnimations[6];  // 0x58
-    u16 mMaterialAnimationCounts[6];            // 0x88
-    u8 _94[4];                                  // 0x94
-    u32 mShaderArchiveCount;                    // 0x98
-    u8 _9c[4];                                  // 0x9c
-    ModelShaderArchive* mShaderArchiveArray;    // 0xa0
-    u8 _a8[0x20];                               // 0xa8
-    MemBuffer mMaterialBuffer;                  // 0xc8
-    MemBuffer mBuffer;                          // 0xe8
-    agl::GPUMemBlock<u8> mMaterialObjBlock;     // 0x108
-    agl::GPUMemBlock<u8> mDisplayListBlock;     // 0x140
-    u32 mUsedSize;                              // 0x178
-    u32 mFlags;                                 // 0x17c
-    IModelResourceCallback* mCallback;          // 0x180
-    u8 _188[8];                                 // 0x188
-    sead::CriticalSection mCS;                  // 0x190
-    u8 _1d0[4];                                 // 0x1d0
-    u8 mBufferNum;                              // 0x1d4
-    u8 _1d5[3];                                 // 0x1d5
-    nn::gfx::MemoryPool mMaterialObjPool;       // 0x1d8
+    sead::ListNode mListNode;                            // 0x28
+    nn::g3d::ResFile* mResFile;                          // 0x38
+    G3dResModelEx* mModels;                              // 0x40
+    nn::gfx::ResTexture** mTextures;                     // 0x48
+    G3dResAnimationEx* mSkeletalAnimations;              // 0x50
+    G3dResAnimationEx* mMaterialAnimations[6];           // 0x58
+    u16 mMaterialAnimationCounts[6];                     // 0x88
+    u8 _94[4];                                           // 0x94
+    u32 mShaderArchiveCount;                             // 0x98
+    u8 _9c[4];                                           // 0x9c
+    ModelShaderArchive* mShaderArchiveArray;             // 0xa0
+    sead::PtrArray<ModelShaderArchive> mShaderArchives;  // 0xa8
+    // The original stores NameNode vtables here; NameNode itself is bigger than the two 8-byte
+    // subobjects that fit before mMaterialBuffer, so they are modelled as plain hostio nodes.
+    sead::hostio::Node mNameNodes[2];              // 0xb8
+    MemBuffer mMaterialBuffer;                     // 0xc8
+    MemBuffer mBuffer;                             // 0xe8
+    agl::GPUMemBlock<u8> mMaterialObjBlock;        // 0x108
+    agl::GPUMemBlock<u8> mDisplayListBlock;        // 0x140
+    u32 mUsedSize;                                 // 0x178
+    u32 mFlags;                                    // 0x17c
+    IModelResourceCallback* mCallback;             // 0x180
+    sead::Atomic<u32> mAnimationReferenceCounter;  // 0x188
+    u8 _18c[4];                                    // 0x18c
+    mutable sead::CriticalSection mCS;             // 0x190
+    s32 mIndex;                                    // 0x1d0
+    u8 mBufferNum;                                 // 0x1d4
+    u8 _1d5[3];                                    // 0x1d5
+    nn::gfx::MemoryPool mMaterialObjPool;          // 0x1d8
 };
 KSYS_CHECK_SIZE_NX150(ModelResource, 0x2f8);
 
@@ -132,7 +178,18 @@ public:
     ModelResourceMgr() { mResources.initOffset(0x28); }
     virtual ~ModelResourceMgr();
 
+    /// The resource found by search_.
+    struct SearchResult {
+        ModelResource* mResource;  // 0x00
+    };
+
 private:
+    friend class ModelResource;
+
+    bool search_(const void* key, SearchResult* result);
+    void add_(ModelResource* resource);
+    void remove_(ModelResource* resource);
+
     /// A user-defined sampler binding built from a resource name.
     struct SamplerFilter {
         u8 mEnabled;                      // 0x00

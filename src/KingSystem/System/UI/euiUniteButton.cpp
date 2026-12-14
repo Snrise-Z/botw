@@ -4,6 +4,7 @@
 #include <prim/seadSafeString.hpp>
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "nn/ui2d/ui2d_Pane.h"
+#include "nn/ui2d/ui2d_ResExtUserData.h"
 
 namespace eui {
 

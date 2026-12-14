@@ -23,6 +23,9 @@ public:
         u32 mNumViews;  // 0x00
     };
 
+    /// The argument passed to the HDR compose replacer callback.
+    struct HDRComposeReplacerArg;
+
     ModelScenePfx();
     ~ModelScenePfx();
 
