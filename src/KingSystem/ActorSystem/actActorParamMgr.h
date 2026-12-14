@@ -100,6 +100,8 @@ private:
     sead::TypedBitFlag<Flag> mFlags;
     ActorParam* mParams = nullptr;
     DebugMessage mDebugMessage{"アクタパラメータ"};
+    /// Zero-initialised by the constructor only: no other ActorParamMgr function (including the
+    /// destructor) ever reads or writes these, so their purpose is still unknown.
     void* _e0 = nullptr;
     void* _e8 = nullptr;
     sead::Heap* mDebugHeap = nullptr;

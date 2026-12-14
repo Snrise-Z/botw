@@ -31,6 +31,17 @@ public:
     static s32 getExtraEnergy(const ksys::act::ActorLinkConstDataAccess& accessor);
     static s32 getExtraLife(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Sets the extra energy/life of the player referenced by the accessor.
+    static void setExtraEnergy(const ksys::act::ActorLinkConstDataAccess& accessor, f32 energy);
+    static void setExtraLife(const ksys::act::ActorLinkConstDataAccess& accessor, f32 life);
+
+    /// Clears the player's status effects and refills their stamina/life if the corresponding
+    /// event is active.
+    static void clearStatusEffectsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static void
+    refillStaminaIfEventActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    static void refillLifeIfEventActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// The actor for the equipment (weapon, bow or shield) the player is currently holding,
     /// or null if there is none.
     static ksys::act::BaseProc*

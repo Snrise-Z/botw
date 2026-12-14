@@ -19,11 +19,15 @@ public:
     KSYS_CHECK_SIZE_NX150(Entry, 0x70);
 
 private:
-    /* 0x28 */ s32 mCount = 0;
+    /// Number of entries the array can hold; the size of the @a mEntries array.
+    /* 0x28 */ s32 mCapacity = 0;
     /* 0x30 */ Entry* mEntries = nullptr;
-    /* 0x38 */ s32 _38 = 0;
+    /// Number of entries that have a resolved bone key and are used for copying.
+    /* 0x38 */ s32 mNumEntries = 0;
     /* 0x3c */ u32 mIsAllocated = 0;
-    /* 0x40 */ bool _40 = false;
+    /// When set, the destination actor's scale (mScale) is kept instead of being copied from
+    /// the parent actor; its matrix is copied either way.
+    /* 0x40 */ bool mKeepScale = false;
 };
 KSYS_CHECK_SIZE_NX150(BoneCopyActorBind, 0x48);
 
