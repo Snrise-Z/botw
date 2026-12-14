@@ -9,7 +9,7 @@
 
 namespace gsys {
 
-ModelShaderHolder::ModelShaderHolder() : mShaders(), mInvalidShaderArchive(nullptr) {}
+ModelShaderHolder::ModelShaderHolder() : mShaders(), mInvalidModelShaderArchive(nullptr) {}
 
 ModelShaderHolder::~ModelShaderHolder() = default;
 
@@ -35,21 +35,21 @@ ModelShaderArchive* ModelShaderHolder::addModelShaderArchive(void* data, sead::H
 }
 
 void ModelShaderHolder::setInvalidModelShaderArchive(ModelShaderArchive* archive) {
-    mInvalidShaderArchive = archive;
+    mInvalidModelShaderArchive = archive;
 }
 
 // NON_MATCHING: the compiler keeps the shader archive pointer live across the name comparison and
 // addresses the name string through it, while the original reloads the archive pointer from the
 // list and addresses the string relative to the incremented pointer. The looked-up value is the
 // same; only the register allocation and the addressing mode differ.
-const nn::g3d::ResShaderProgram*
+nn::g3d::ResShaderProgram*
 ModelShaderHolder::searchModelShader(const sead::SafeStringBase<char>& name,
                                      const sead::SafeStringBase<char>& option) const {
     for (ModelShaderArchive& archive : mShaders) {
         if (name == archive.getName()) {
             // A model shader archive's resource data is laid out like a shading model.
             const auto& shading_model = reinterpret_cast<const nn::g3d::ResShadingModel&>(archive);
-            const nn::g3d::ResShaderProgram* program = shading_model.FindStaticOption(option);
+            nn::g3d::ResShaderProgram* program = shading_model.FindStaticOption(option);
             if (program != nullptr)
                 return program;
         }

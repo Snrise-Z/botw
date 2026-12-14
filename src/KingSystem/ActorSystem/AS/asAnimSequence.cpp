@@ -11,8 +11,8 @@ AnimSequence::~AnimSequence() {}
 void AnimSequence::init(sead::Heap* heap) {
     mSequences = new (heap) Sequence[0x100];
 
-    _68 = new (heap) u8;
-    _70 = nullptr;
+    mModel = new (heap) u8;
+    mASList = nullptr;
 
     mHolder = new (heap) SequenceHolder;
 
@@ -22,12 +22,12 @@ void AnimSequence::init(sead::Heap* heap) {
 void AnimSequence::drawScene(void* scene) {
     if ((mFlags & 1) == 0)
         return;
-    if (!_70)
+    if (!mASList)
         return;
-    if (!_68)
+    if (!mModel)
         return;
 
-    updateSequence(_68, _70, scene);
+    updateSequence(mModel, mASList, scene);
 }
 
 }  // namespace ksys::as

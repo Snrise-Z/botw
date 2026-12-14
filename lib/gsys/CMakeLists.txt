@@ -1,21 +1,32 @@
 project(gsys CXX ASM)
 
 add_library(gsys OBJECT
+  include/gsys/gsysApplicationPackage.h
   include/gsys/gsysApplicationPackageInfo.h
+  include/gsys/gsysDebugCtrl.h
+  include/gsys/gsysEffectLensFlareData.h
+  include/gsys/gsysEffectLensFlareMgr.h
   include/gsys/gsysEffectModelDrawMgr.h
   include/gsys/gsysEffectModelDrawUnit.h
+  include/gsys/gsysEffectPlaceMentCallbackMgr.h
   include/gsys/gsysG3dResMaterialEx.h
   include/gsys/gsysG3dResModelEx.h
   include/gsys/gsysG3dResShapeEx.h
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGPUStressChecker.h
+  include/gsys/gsysGraphics.h
   include/gsys/gsysIModelMgrCallback.h
+  include/gsys/gsysIModelProcedural.h
+  include/gsys/gsysIModelRigObj.h
+  include/gsys/gsysIModelScenePassCallback.h
+  include/gsys/gsysIModelShaderCallback.h
   include/gsys/gsysINamedObj.h
   include/gsys/gsysIProcessMeter.h
+  include/gsys/gsysIResourceEditor.h
+  include/gsys/gsysIResourceEditorCallback.h
   include/gsys/gsysLightProbeMgr.h
   include/gsys/gsysLightResMgr.h
   include/gsys/gsysLightRigObj.h
-  include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedSpotLight.h
   include/gsys/gsysMaterialAccessKey.h
@@ -32,43 +43,37 @@ add_library(gsys OBJECT
   include/gsys/gsysModelDrawObj.h
   include/gsys/gsysModelDynamicEnvInfo.h
   include/gsys/gsysModelMgr.h
+  include/gsys/gsysModelNW.h
+  include/gsys/gsysModelRenderContext.h
+  include/gsys/gsysModelRenderQueue.h
   include/gsys/gsysModelRenderStatistics.h
+  include/gsys/gsysModelRenderUnit.h
+  include/gsys/gsysModelRenderUnitNodeArray.h
+  include/gsys/gsysModelRenderUnitProcedural.h
+  include/gsys/gsysModelRenderUnitSortNode.h
+  include/gsys/gsysModelResource.h
+  include/gsys/gsysModelRig.h
+  include/gsys/gsysModelScene.h
   include/gsys/gsysModelSceneBuffer.h
   include/gsys/gsysModelSceneComponent.h
+  include/gsys/gsysModelSceneConfig.h
   include/gsys/gsysModelSceneEnv.h
   include/gsys/gsysModelSceneFx.h
   include/gsys/gsysModelSceneGI.h
   include/gsys/gsysModelScenePfx.h
   include/gsys/gsysModelSceneShadow.h
   include/gsys/gsysModelSceneStatistics.h
-  include/gsys/gsysModelSharedResource.h
-  include/gsys/gsysModelViewData.h
-  include/gsys/gsysModelViewInfo.h
-  include/gsys/gsysModelNW.h
-  include/gsys/gsysModelRenderContext.h
-  include/gsys/gsysModelRenderQueue.h
-  include/gsys/gsysModelRenderUnit.h
-  include/gsys/gsysModelRenderUnitNodeArray.h
-  include/gsys/gsysModelRenderUnitProcedural.h
-  include/gsys/gsysModelRenderUnitSortNode.h
-  include/gsys/gsysModelResource.h
-  include/gsys/gsysIModelRigObj.h
-  include/gsys/gsysModelRig.h
-  include/gsys/gsysModelScene.h
-  include/gsys/gsysModelSceneConfig.h
   include/gsys/gsysModelShaderArchive.h
   include/gsys/gsysModelShaderHolder.h
   include/gsys/gsysModelShaderProgram.h
   include/gsys/gsysModelShaderVariationKey.h
-  include/gsys/gsysIModelProcedural.h
-  include/gsys/gsysIModelScenePassCallback.h
-  include/gsys/gsysIModelShaderCallback.h
-  include/gsys/gsysIResourceEditor.h
-  include/gsys/gsysIResourceEditorCallback.h
+  include/gsys/gsysModelSharedResource.h
   include/gsys/gsysModelUnit.h
   include/gsys/gsysModelUnitDrawArray.h
-  include/gsys/gsysOfxLensFlareRig.h
+  include/gsys/gsysModelViewData.h
+  include/gsys/gsysModelViewInfo.h
   include/gsys/gsysORUtil.h
+  include/gsys/gsysOfxLensFlareRig.h
   include/gsys/gsysParticleConfig.h
   include/gsys/gsysParticleMgr.h
   include/gsys/gsysPointLight.h
@@ -94,12 +99,16 @@ add_library(gsys OBJECT
   include/nn/g3d/ResShape.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
+  src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp
+  src/gsys/gsysDebugCtrl.cpp
+  src/gsys/gsysEffectLensFlareMgr.cpp
   src/gsys/gsysEffectModelDrawMgr.cpp
   src/gsys/gsysEffectModelDrawUnit.cpp
   src/gsys/gsysG3dResModelEx.cpp
   src/gsys/gsysG3dResShapeEx.cpp
   src/gsys/gsysGPUStressAnalyzer.cpp
+  src/gsys/gsysGraphics.cpp
   src/gsys/gsysIModelMgrCallback.cpp
   src/gsys/gsysIModelScenePassCallback.cpp
   src/gsys/gsysIModelShaderCallback.cpp

@@ -20,8 +20,14 @@ public:
 
 private:
     sead::Vector3f mGameOverPosition;  // 0x28
-    s32 _34 = -1;                      // 0x34
-    s32 _38 = 0;                       // 0x38
+
+    /// Number of times setGameOverPosition has been called since the last reset. Starts at -1
+    /// and is clamped to 0, so it only ever holds -1 or 0.
+    s32 mGameOverPosSetCount = -1;  // 0x34
+
+    /// Incremented (up to 1) the first time a game over position is set after a reset; compared
+    /// against MapMarkerDeathPlace's marker index to decide whether its marker is up to date.
+    s32 mGameOverPosCount = 0;  // 0x38
 };
 KSYS_CHECK_SIZE_NX150(GameOverPosMgr, 0x40);
 

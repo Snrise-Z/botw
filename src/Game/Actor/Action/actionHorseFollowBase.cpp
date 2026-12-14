@@ -43,4 +43,10 @@ void HorseFollowBase::calc_() {
     ksys::act::ai::Action::calc_();
 }
 
+f32 HorseFollowBase::getDistanceKept() {
+    return 0.0f;
+}
+
+void HorseFollowBase::onRequestGear(const s32* gear) {}
+
 }  // namespace uking::action

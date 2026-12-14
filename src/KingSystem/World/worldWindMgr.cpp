@@ -47,9 +47,9 @@ WindMgr::WindMgr() {
     mGustTimer = 0.0f;
     mSmoothedGust = 0.0f;
     mGustAccumulated = 0.0f;
-    mWindState._8 = false;
-    mWindState._c = 0;
-    mWindState._10 = 1.0f;
+    mWindState.mShouldReroll = false;
+    mWindState.mState = 0;
+    mWindState.mTransition = 1.0f;
     memset(&mDefaultTexture, 0, sizeof(mDefaultTexture));
 }
 

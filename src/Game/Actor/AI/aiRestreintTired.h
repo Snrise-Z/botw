@@ -16,6 +16,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // dynamic_param at offset 0x38
     sead::Vector3f* mTargetPos_d{};
     // dynamic_param at offset 0x40
@@ -23,5 +25,7 @@ protected:
     // aitree_variable at offset 0x48
     bool* mIsTryingReturnRestreint_a{};
 };
+
+KSYS_CHECK_SIZE_NX150(RestreintTired, 0x50);
 
 }  // namespace uking::ai
