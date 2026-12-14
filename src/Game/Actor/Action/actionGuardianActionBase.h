@@ -1,10 +1,11 @@
 #pragma once
 
+#include "Game/Actor/actGuardianMoveDirCalc.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
 
-class GuardianActionBase : public ksys::act::ai::Action {
+class GuardianActionBase : public ksys::act::ai::Action, public uking::act::GuardianMoveDirCalc {
     SEAD_RTTI_OVERRIDE(GuardianActionBase, ksys::act::ai::Action)
 public:
     explicit GuardianActionBase(const InitArg& arg);
@@ -14,6 +15,8 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+
+    uking::act::Guardian* getGuardianActor();
 
 protected:
     void calc_() override;

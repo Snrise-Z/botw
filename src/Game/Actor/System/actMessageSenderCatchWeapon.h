@@ -16,6 +16,8 @@ public:
 
     void* getUserData() override;
 
+    ksys::act::BaseProcLink& getProcLink() { return mPayload.link; }
+
 private:
     static constexpr u32 cMessageType = 0x0800001e;
 
