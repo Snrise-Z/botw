@@ -7,7 +7,10 @@
 
 namespace agl {
 class TextureData;
-}
+
+/// The component selection of a texture; not declared by the (not yet decompiled) agl headers.
+enum class TextureCompSel;
+}  // namespace agl
 
 namespace eui {
 
@@ -16,6 +19,10 @@ class LayoutEx;
 /// Applies the given texture info to a pane material.
 void ApplyTextureInfoToMaterial(nn::ui2d::Pane* pane, const nn::ui2d::TextureInfo& info,
                                 s32 material_index);
+
+/// Fills the texture info with the given texture data. A null comp_sel keeps the default one.
+void SetupTextureInfoByAglTextureData(nn::ui2d::TextureInfo* info, const agl::TextureData& texture,
+                                      const agl::TextureCompSel* comp_sel);
 
 /// A pane that captures a dynamic texture and can apply it to another pane's material.
 class DynamicCapturePane : public nn::ui2d::Pane {

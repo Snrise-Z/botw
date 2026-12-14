@@ -138,6 +138,9 @@ public:
     void setLoopAssetListReader(LoopAssetListReader& reader);
     const char* getAssetPath() const { return mAssetPath; }
 
+    Arbiter* getArbiter() const { return mArbiter; }
+    bool isEnabled() const { return mEnabled; }
+
     void drawInformation3D(sead::DrawContext* context, const sead::Camera& camera,
                            const sead::Projection& projection,
                            const sead::Viewport& viewport) const;

@@ -10,8 +10,9 @@ namespace aal {
 
 class SoundSource;
 
-/// Caps the number of sound sources that may run at the same time and orders the request list so
-/// the sources that should be kept are the ones that survive the cap.
+/// Limits the number of active sound sources of a group or emitter. It caps the number of sound
+/// sources that may run at the same time and orders the request list so the sources that should be
+/// kept are the ones that survive the cap.
 class ActiveSoundLimiter {
 public:
     struct Settings {
@@ -89,6 +90,41 @@ protected:
                     p = sources + i;
                 }
             }
+        }
+    }
+
+    /// Sorts a sound-source offset list with the insertion sort the limiters use. It is shared by
+    /// all concrete limiter flavours instead of being copied into every .cpp.
+    template <typename Compare>
+    static void sortSoundSourceList(sead::OffsetList<SoundSource>* list, Compare compare) {
+        SoundSource* source = list->nth(1);
+
+        while (true) {
+            SoundSource* prev = list->prev(source);
+            SoundSource* next = list->next(source);
+            if (compare(prev, source) > 0) {
+                bool at_front = false;
+                while (true) {
+                    SoundSource* p = list->prev(prev);
+                    if (p == nullptr) {
+                        at_front = true;
+                        break;
+                    }
+                    prev = p;
+                    if (compare(prev, source) <= 0)
+                        break;
+                }
+
+                list->erase(source);
+                if (at_front)
+                    list->pushFront(source);
+                else
+                    list->insertAfter(prev, source);
+            }
+
+            if (next == nullptr)
+                break;
+            source = next;
         }
     }
 
