@@ -68,17 +68,16 @@ AnimButton* ButtonGroup::FindButtonByNameWithParentParts(const char* name,
                                                          const char* parent_parts_name) {
     for (auto it = mButtons.begin(); it != mButtons.end(); ++it) {
         auto& button = static_cast<AnimButton&>(*it);
-        const u16 flags = button.mFlags;
-        LayoutEx* parent = button.getLayout();
-        if ((flags & ButtonBase::Flag_AnimButton) != 0)
-            parent = parent->mParentLayout;
+        LayoutEx* parent;
+        if ((button.mFlags & ButtonBase::Flag_AnimButton) != 0)
+            parent = button.getLayout()->mParentLayout;
+        else
+            parent = button.getLayout();
 
-        if (!isNameEqual(name, button.mName))
-            continue;
-        if (parent == nullptr)
-            continue;
-        if (isNameEqual(parent_parts_name, parent->GetPane()->GetName()))
-            return &button;
+        if (isNameEqual(name, button.mName)) {
+            if (parent != nullptr && isNameEqual(parent_parts_name, parent->GetPane()->GetName()))
+                return &button;
+        }
     }
     return nullptr;
 }
@@ -88,10 +87,11 @@ AnimButton* ButtonGroup::FindButtonByNameWithParentLayout(const char* name,
                                                           const LayoutEx* layout) {
     for (auto it = mButtons.begin(); it != mButtons.end(); ++it) {
         auto& button = static_cast<AnimButton&>(*it);
-        const u16 flags = button.mFlags;
-        LayoutEx* parent = button.getLayout();
-        if ((flags & ButtonBase::Flag_AnimButton) != 0)
-            parent = parent->mParentLayout;
+        LayoutEx* parent;
+        if ((button.mFlags & ButtonBase::Flag_AnimButton) != 0)
+            parent = button.getLayout()->mParentLayout;
+        else
+            parent = button.getLayout();
 
         if (isNameEqual(name, button.mName) && parent == layout)
             return &button;
