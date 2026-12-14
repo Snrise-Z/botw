@@ -150,6 +150,11 @@ public:
     bool hasNearbyPlacedActorWithNameInGroup(const sead::SafeString& name,
                                              const sead::Vector3f& pos, f32& distance);
 
+    /// Finds the spawnable entry nearest to @a pos and writes it to @a out_pos.
+    ActorSpawnInfo* findNearestSpawnableEntry(sead::Vector3f* out_pos, f32* out_distance,
+                                              const sead::SafeString& name,
+                                              const sead::Vector3f& pos);
+
     void setSpawnInfo(const sead::SafeString& name, s32 count);
     void buildSpawnInfoList(u8 a, u8 b, bool c);
     void sub_710064DA54();

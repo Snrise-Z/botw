@@ -50,6 +50,10 @@ void getActorGravity(sead::Vector3f* out, ksys::act::Actor* actor);
 ksys::phys::SystemGroupHandler*
 getActorPhysicsSystemGroupHandler(ksys::act::Actor* actor, ksys::phys::ContactLayerType type);
 
+/// Points @a cc's front direction at @a dir.
+/// The body (0x710072c1b4) has not been decompiled yet; only its signature is known.
+void setCharacterControllerFrontDir(ksys::phys::CharacterController* cc, const sead::Vector3f& dir);
+
 /// @return whether @a actor is currently aiming with a rune.
 /// The body (0x710084cdd4) has not been decompiled yet; only its signature is known.
 bool isRuneAiming(const ksys::act::Actor* actor);
@@ -310,6 +314,9 @@ bool selectYigaAssassinNameAndWeapon(sead::SafeString* name, sead::SafeString* w
 
 /// Dampens the two-float state at @a state towards @a target.
 void dampValueTowardsTarget(f32* state, f32 target);
+
+/// @return whether the One-Hit Obliterator trial is currently in progress.
+bool isPlayingOneHitObliteratorQuest();
 
 }  // namespace uking::act
 
