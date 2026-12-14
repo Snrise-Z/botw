@@ -57923,11 +57923,11 @@ Address,Quality,Size,Name
 0x00000071009cbecc,O,000216,_ZN5uking2ui13PictureLoader21getLoadedResourceDataEv
 0x00000071009cbfa4,O,000032,_ZNK5uking2ui13PictureLoader10isReleasedEv
 0x00000071009cbfc4,M,000988,_ZN5uking2ui13PictureLoader11requestLoadERKNS1_7LoadArgE
-0x00000071009cc3a0,U,000680,uking::ui::PictureLoader::requestUnload
+0x00000071009cc3a0,M,000680,_ZN5uking2ui13PictureLoader13requestUnloadEv
 0x00000071009cc648,U,000380,uking::ui::PictureLoader::TaskData::ctor
 0x00000071009cc7c4,U,000392,uking::ui::PictureLoader::TaskData::dtor
 0x00000071009cc94c,U,000036,uking::ui::PictureLoader::TaskData::dtorDelete
-0x00000071009cc970,U,000344,uking::ui::PictureLoader::release
+0x00000071009cc970,O,000344,_ZN5uking2ui13PictureLoader7releaseEv
 0x00000071009ccac8,O,000204,_ZNK5uking2ui13PictureLoader7LoadArg27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071009ccb94,O,000092,_ZNK5uking2ui13PictureLoader7LoadArg18getRuntimeTypeInfoEv
 0x00000071009ccbf0,U,000204,uking::ui::PictureLoader::TaskData::checkDerivedRuntimeTypeInfo
