@@ -95,6 +95,7 @@ add_library(aal OBJECT
   include/aal/ShapeCylinder.h
   include/aal/ShapeMgr.h
   include/aal/ShapeParam.h
+  include/aal/ShapeSegment.h
   include/aal/ShapeSphere.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h

@@ -170,12 +170,12 @@ void BeamBase::onEnterCalcInit() {
         return;
 
     if (mOwnerLink.hasProc()) {
-        physics->x_5(
+        physics->assignSystemGroupHandler(
             getSystemGroupHandlerFromProcLink(&mOwnerLink, ksys::phys::ContactLayerType::Entity));
-        physics->x_5(
+        physics->assignSystemGroupHandler(
             getSystemGroupHandlerFromProcLink(&mOwnerLink, ksys::phys::ContactLayerType::Sensor));
     } else {
-        physics->x_5(nullptr);
+        physics->assignSystemGroupHandler(nullptr);
     }
 }
 
@@ -184,12 +184,12 @@ void BeamBase::preCalc() {
         auto* physics = mPhysics;
         if (physics) {
             if (mOwnerLink.hasProc()) {
-                physics->x_5(getSystemGroupHandlerFromProcLink(
+                physics->assignSystemGroupHandler(getSystemGroupHandlerFromProcLink(
                     &mOwnerLink, ksys::phys::ContactLayerType::Entity));
-                physics->x_5(getSystemGroupHandlerFromProcLink(
+                physics->assignSystemGroupHandler(getSystemGroupHandlerFromProcLink(
                     &mOwnerLink, ksys::phys::ContactLayerType::Sensor));
             } else {
-                physics->x_5(nullptr);
+                physics->assignSystemGroupHandler(nullptr);
             }
         }
         mFlags.setBitOff(sead::log2(u32(Flag::CollisionGroupSyncRequest)));
@@ -254,8 +254,8 @@ void BeamBase::setOwnerAndCollisionGroup(ksys::act::Actor* owner) {
     auto* physics = mPhysics;
     auto* owner_physics = owner->getPhysics();
     if (physics && owner_physics) {
-        physics->x_5(owner_physics->getAssignedSystemGroupHandler(0));
-        physics->x_5(owner_physics->getAssignedSystemGroupHandler(1));
+        physics->assignSystemGroupHandler(owner_physics->getAssignedSystemGroupHandler(0));
+        physics->assignSystemGroupHandler(owner_physics->getAssignedSystemGroupHandler(1));
     }
 
     mOwnerLink.acquire(owner, false);
@@ -314,14 +314,13 @@ void BeamBase::setTailPos(const sead::Vector3f& pos) {
     mSourceBoneHandle.getKey().reset();
 }
 
-// NON_MATCHING: register allocation, stack frame and instruction scheduling differ. The direction,
-// the up-vector selection, the effect transform and scale and the shape update are computed
-// identically.
+// NON_MATCHING: register allocation, stack frame and instruction scheduling differ; the values
+// written, the thresholds and the control flow match the original.
 void BeamBase::updateTailEffect(const sead::Vector3f& start, const sead::Vector3f& tail) {
     sead::Vector3f dir = tail - start;
     const f32 length = dir.normalize();
 
-    const f32 epsilon = sead::Mathf::epsilon();
+    const f32 epsilon = 1.1920929e-06f;
     sead::Matrix34f mtx;
     if (length > 0.01f) {
         // Pick an up vector that is not parallel to the beam direction.

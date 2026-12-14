@@ -92,7 +92,7 @@ public:
         return mSystemGroupHandlers[layer];
     }
     /// Assigns @a handler to all of the instance's rigid bodies.
-    void x_5(SystemGroupHandler* handler);
+    void assignSystemGroupHandler(SystemGroupHandler* handler);
     /// Removes the system group handlers created for this instance from the physics system.
     void removeSystemGroupHandlers();
     SystemGroupHandler* getAssignedSystemGroupHandler(u32 layer) const {
