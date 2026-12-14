@@ -26,8 +26,7 @@ void PriestBossCloneCtrl::start(const StartArg& arg) {
     calc();
 }
 
-// NON_MATCHING: the entry-scan loop keeps its own counter in the original, while here the index is
-// folded into the induction variable (the loop is rotated); the rest of the body is identical.
+// NON_MATCHING: the entry-scan loop is rotated and its index strength-reduced; logic is identical.
 void PriestBossCloneCtrl::calc() {
     if (!mUnit)
         return;
@@ -37,7 +36,6 @@ void PriestBossCloneCtrl::calc() {
 
     if (mState == 1) {
         s32 sleepCount = 0;
-#pragma clang loop unroll(disable)
         for (s32 i = 1; i < 9; ++i) {
             ksys::act::ActorLinkConstDataAccess accessor;
             if (mUnit->acquireEntryActor(i + 2, &accessor) && accessor.isStateSleep()) {
@@ -68,8 +66,7 @@ void PriestBossCloneCtrl::calc() {
     resetWhenAllDone();
 }
 
-// NON_MATCHING: like calc(), the entry-scan loop is rotated and uses a strength-reduced index
-// instead of a separate counter; the rest of the body is identical.
+// NON_MATCHING: the entry-scan loop is rotated and its index strength-reduced; logic is identical.
 void PriestBossCloneCtrl::reset() {
     if (!mUnit)
         return;
@@ -103,8 +100,7 @@ void PriestBossCloneCtrl::reset() {
     mUnit->resetEntryState();
 }
 
-// NON_MATCHING: after forcing the timer to the duration the original still compares the two values,
-// while here the redundant comparison is folded away.
+// NON_MATCHING: a redundant timer/duration comparison kept by the original is folded away here.
 void PriestBossCloneCtrl::updateTimer() {
     if (mState != 2)
         return;
@@ -125,8 +121,7 @@ void PriestBossCloneCtrl::updateTimer() {
     mState = 3;
 }
 
-// NON_MATCHING: the all-done scan merges the per-entry boolean accumulation and the early exit into
-// a select instead of an AND followed by a separate test.
+// NON_MATCHING: the all-done scan merges the per-entry AND and the early exit into a select.
 void PriestBossCloneCtrl::resetWhenAllDone() {
     if (mState != 5)
         return;
@@ -158,8 +153,7 @@ void PriestBossCloneCtrl::resetWhenAllDone() {
     mUnit->mEntryIndexPairs.clear();
 }
 
-// NON_MATCHING: the request temporary is built before the pending/capacity checks and the
-// ring-buffer push is not inlined; the original checks first and inlines the push.
+// NON_MATCHING: the request temporary is built before the checks and the push is not inlined.
 bool PriestBossCloneCtrl::handleMessage(const ksys::Message& message) {
     if (!mReceiver.receive(message))
         return false;
@@ -220,8 +214,7 @@ bool PriestBossCloneCtrl::handleMessage(const ksys::Message& message) {
     }
 }
 
-// NON_MATCHING: the entry-scan loop is rotated and uses a strength-reduced index; identical
-// otherwise.
+// NON_MATCHING: the entry-scan loop is rotated and its index strength-reduced; logic is identical.
 void PriestBossCloneCtrl::warpSleepingEntryActors(Request& request) {
     ksys::act::ActorLinkConstDataAccess mainActor;
     if (mUnit->mPhase == 3)
@@ -255,8 +248,7 @@ void PriestBossCloneCtrl::warpSleepingEntryActors(Request& request) {
     }
 }
 
-// NON_MATCHING: the entry-scan loop is rotated and uses a strength-reduced index; identical
-// otherwise.
+// NON_MATCHING: the entry-scan loop is rotated and its index strength-reduced; logic is identical.
 void PriestBossCloneCtrl::warpSleepingEntryActorToLinkedActor(Request& request) {
     for (s32 i = 1; i < 9; ++i) {
         ksys::act::ActorLinkConstDataAccess entryAccessor;

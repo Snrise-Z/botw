@@ -24,14 +24,13 @@ public:
     /// A request that is queued by a clone and processed by calc().
     struct Request {
         Request() {
-            type = 0;
             isDone = 0;
             link.reset();
         }
         ~Request() { link.reset(); }
 
         /// The kind of warp request (see the message commands handled by handleMessage()).
-        /* 0x00 */ s32 type;
+        /* 0x00 */ s32 type = 0;
         /// The actor that the warp refers to.
         /* 0x08 */ ksys::act::BaseProcLink link;
         /* 0x18 */ u8 isDone;
