@@ -11,6 +11,7 @@ target_sources(uking PRIVATE
   actionActorInfoToGameDataInt.h
   actionActorInfoToGameDataVec3.cpp
   actionActorInfoToGameDataVec3.h
+  actionActorOnBoardMessage.h
   actionAddAutoPlacementCreator.cpp
   actionAddAutoPlacementCreator.h
   actionAddNoUseTerritoryCounter.cpp
@@ -1923,6 +1924,7 @@ target_sources(uking PRIVATE
   actionLinearFlyAttack.h
   actionLinearFlyAttackBase.cpp
   actionLinearFlyAttackBase.h
+  actionLinkPool.h
   actionLoadSaveDataFromGameOver.cpp
   actionLoadSaveDataFromGameOver.h
   actionLookAtObject.cpp

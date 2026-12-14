@@ -1,6 +1,8 @@
 #pragma once
 
+#include "Game/Actor/Action/actionActorOnBoardMessage.h"
 #include "Game/Actor/Action/actionChildActorLink.h"
+#include "Game/Actor/Action/actionLinkPool.h"
 #include "Game/Actor/Action/actionMessageSenderAlwaysResetAtSystemReset.h"
 #include "Game/Actor/Action/actionMessageSenderGiveUpPosOnNavMesh.h"
 #include "Game/Actor/Action/actionMessageSenderNoAvoidDanger.h"
@@ -15,13 +17,6 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
-
-/// The user data of the message that reports whether an actor is standing on the board.
-struct ActorOnBoardMessage {
-    /* 0x00 */ u32 mMessageKind;  // 1 for this notification
-    /* 0x04 */ u32 _4;
-    /* 0x08 */ bool mOnBoard;
-};
 
 class ObjBoardWoodTriangle01 : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(ObjBoardWoodTriangle01, ksys::act::ai::Action)
