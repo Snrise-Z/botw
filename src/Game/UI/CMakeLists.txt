@@ -2,6 +2,11 @@ target_sources(uking PRIVATE
   AlbumInfo.h
   AlbumPictureIndexTable.cpp
   AlbumPictureIndexTable.h
+  uiPaneSlideGroupMaybe.cpp
+  uiPaneSlideGroupMaybe.h
+  uiPaneSlideItemMaybe.h
+  uiScreenAppCamera.cpp
+  uiScreenAppCamera.h
   UiShopMgr.h
   uiAppMapIconPart.cpp
   uiAppMapIconPart.h

@@ -50,7 +50,7 @@ void ActorBase::play() {
     for (s32 i = 0; i < mActions.size(); ++i) {
         ActionBase* action = mActions[i];
         if (mState == 6) {
-            m4();
+            updateSetup();
         } else if (_1b4 != 0 && !mProcLink.hasProc()) {
             mState = 6;
         }

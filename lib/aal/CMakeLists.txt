@@ -2,8 +2,11 @@ project(aal CXX ASM)
 
 add_library(aal OBJECT
   include/aal/ActiveSoundLimiter.h
+  include/aal/ActiveSoundLimiterPriorityEarlier.h
+  include/aal/ActiveSoundLimiterPriorityLater.h
   include/aal/Arbiter.h
   include/aal/AssetInfo.h
+  include/aal/AttenuationXml.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h
   include/aal/AudioMetaEntry.h
@@ -23,6 +26,8 @@ add_library(aal OBJECT
   include/aal/comm/Command.h
   include/aal/Cone.h
   include/aal/ConeFactory.h
+  include/aal/Curve.h
+  include/aal/DebugFileIOMgr.h
   include/aal/DevAssetServer.h
   include/aal/DeviceType.h
   include/aal/DevAssetManager.h
@@ -62,6 +67,7 @@ add_library(aal OBJECT
   include/aal/ListenerMgr.h
   include/aal/ListenerPoser.h
   include/aal/LoopAssetListReader.h
+  include/aal/MarkerInfo.h
   include/aal/Meter.h
   include/aal/NamedObj.h
   include/aal/PlayingStateController.h
@@ -97,10 +103,19 @@ add_library(aal OBJECT
   include/aal/System.h
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
+  include/aal/UnitDistanceCurve.h
+  include/aal/UnitDistanceCurveXmlReader.h
+  include/aal/UnitDistanceCurveXmlWriter.h
   include/aal/VirtualizeMode.h
+  include/aal/WorkerTask.h
+  include/aal/WorkerThread.h
+  include/aal/XmlUtil.h
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/SoundThread.h
+  src/aal/ActiveSoundLimiterPriorityEarlier.cpp
+  src/aal/ActiveSoundLimiterPriorityLater.cpp
+  src/aal/AssetInfo.cpp
   src/aal/DevAssetServer.cpp
   src/aal/DeviceType.cpp
   src/aal/Emitter.cpp
@@ -114,6 +129,11 @@ add_library(aal OBJECT
   src/aal/RollOffCurveXmlReader.cpp
   src/aal/RollOffCurveXmlWriter.cpp
   src/aal/SDKFoundation.cpp
+  src/aal/UnitDistanceCurveXmlReader.cpp
+  src/aal/UnitDistanceCurveXmlReaderLoad.cpp
+  src/aal/UnitDistanceCurveXmlWriter.cpp
+  src/aal/WorkerThread.cpp
+  src/aal/XmlUtil.cpp
   src/Arbiter.cpp
   src/AudioMetaReader.cpp
   src/AuxBusMgr.cpp

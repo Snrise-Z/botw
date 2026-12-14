@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionXLinkEventEnable.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 XLinkEventEnable::XLinkEventEnable(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -8,6 +10,11 @@ XLinkEventEnable::~XLinkEventEnable() = default;
 
 bool XLinkEventEnable::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
+}
+
+bool XLinkEventEnable::oneShot_() {
+    getActor()->xlinkEventOn(0x19, *mIsEnable_d, false);
+    return true;
 }
 
 void XLinkEventEnable::loadParams_() {

@@ -2,7 +2,14 @@ project(gsys CXX ASM)
 
 add_library(gsys OBJECT
   include/gsys/gsysApplicationPackageInfo.h
+  include/gsys/gsysApplicationPackage.h
   include/gsys/gsysEffectModelDrawMgr.h
+  include/gsys/gsysDebugCtrl.h
+  include/gsys/gsysEffectPlaceMentCallbackMgr.h
+  include/gsys/gsysEffectLensFlareData.h
+  include/gsys/gsysEffectLensFlareMgr.h
+  include/gsys/gsysG3dResMaterialEx.h
+  include/gsys/gsysGraphics.h
   include/gsys/gsysEffectModelDrawUnit.h
   include/gsys/gsysG3dResModelEx.h
   include/gsys/gsysG3dResShapeEx.h
@@ -54,6 +61,8 @@ add_library(gsys OBJECT
   include/gsys/gsysModelScene.h
   include/gsys/gsysModelSceneConfig.h
   include/gsys/gsysModelShaderProgram.h
+  include/gsys/gsysModelShaderArchive.h
+  include/gsys/gsysModelShaderHolder.h
   include/gsys/gsysIModelProcedural.h
   include/gsys/gsysIModelScenePassCallback.h
   include/gsys/gsysIModelShaderCallback.h
@@ -81,12 +90,19 @@ add_library(gsys OBJECT
   include/nn/g3d/AnimFrameCtrl.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
+  include/nn/g3d/ResMaterialData.h
   include/nn/g3d/ResModelData.h
   include/nn/g3d/ResShaderArchive.h
+  include/nn/g3d/ResShape.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
   src/gsys/gsysApplicationPackageInfo.cpp
+  src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysEffectModelDrawMgr.cpp
+  src/gsys/gsysDebugCtrl.cpp
+  src/gsys/gsysEffectLensFlareMgr.cpp
+  src/gsys/gsysG3dResModelEx.cpp
+  src/gsys/gsysGraphics.cpp
   src/gsys/gsysEffectModelDrawUnit.cpp
   src/gsys/gsysG3dResShapeEx.cpp
   src/gsys/gsysGPUStressAnalyzer.cpp

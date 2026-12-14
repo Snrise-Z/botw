@@ -58,6 +58,8 @@ public:
         Normal = 0,
         /// Actors are kept awake while this mode is active (e.g. while the pause menu is open).
         Paused = 1,
+        /// Set while the pause is being released (uking::PauseCtrl::updateSystemPause).
+        Unpause = 5,
     };
 
     enum class ProcFilter {
