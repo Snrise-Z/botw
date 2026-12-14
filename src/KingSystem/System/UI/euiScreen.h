@@ -172,9 +172,12 @@ protected:
     s32 mScreenId;                  // 0xc0
     u8 _c4[0xfc - 0xc4];            // 0xc4
     s8 mRenderType;                 // 0xfc
-    u8 _fd[0x104 - 0xfd];           // 0xfd
-    u8 mIsButtonUpdateEnabled;      // 0x104
-    u8 _105;                        // 0x105
+    s8 _fd;                         // 0xfd
+    /// Screen state: 0 is closed, 1 opening, 2 open and 3 closing.
+    u8 mState;                  // 0xfe
+    u8 _ff[0x104 - 0xff];       // 0xff
+    u8 mIsButtonUpdateEnabled;  // 0x104
+    u8 _105;                    // 0x105
     /// Set when a button of this screen changed its state.
     u8 mButtonStateChanged;  // 0x106
     u8 mFlags;               // 0x107

@@ -257,4 +257,9 @@ void countObtainedMemoryPhotos(s32 count);
 /// The body (0x71009f70b0) has not been decompiled yet; only its signature is known.
 void selectPictureBookEntryByName(const sead::SafeString& name);
 
+/// Records that the guide with the given flag name has been seen and requests the pause menu to
+/// focus the guide tab.
+/// The body (0x7100a99188) has not been decompiled yet; only its signature is known.
+void markGuideSeen();
+
 }  // namespace uking::ui
