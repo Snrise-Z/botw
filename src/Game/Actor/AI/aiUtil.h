@@ -39,11 +39,22 @@ ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
 /// Returns the link to the actor's current enemy target, or nullptr if there is none.
 ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
 
+/// Returns the link to the actor's current enemy target, or an empty link if there is none.
+ksys::act::BaseProcLink* getEnemyTargetLinkOrEmpty(ksys::act::Actor* actor);
+
 /// Returns the noticed actor links of @a actor if it is an enemy or an NPC, or nullptr.
 uking::act::NoticedActorLinks* getEnemyOrNpcNoticedActorLinks(ksys::act::Actor* actor);
 
+/// Returns whether the NPC referenced by @a link has the NPC flag bit 2000 set.
+/// The body (0x71005d777c) has not been decompiled yet; only its signature is known.
+bool isLinkedNpcFlagBit2000Set(ksys::act::BaseProcLink* link);
+
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
+
+/// Returns the position of the actor's current enemy target that the actor should pay attention
+/// to, or the zero vector if there is no target.
+const sead::Vector3f* getEnemyTargetAttentionPos(ksys::act::Actor* actor);
 
 /// Returns the enemy target position read from the actor's field at 0x454, or the zero vector.
 const sead::Vector3f* getEnemyTargetField454(ksys::act::Actor* actor);
