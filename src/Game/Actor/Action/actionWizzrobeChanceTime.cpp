@@ -10,10 +10,11 @@ namespace uking::action {
 WizzrobeChanceTime::WizzrobeChanceTime(const InitArg& arg)
     : HoverBase(arg), mTimer(mActor, 0.0f, 0.0f) {}
 
-// NON_MATCHING: our compiler elides the vtable pointer store in the derived destructor and
-// tail-calls the base destructor instead; the original stores the vtable pointer first. The
-// destruction sequence is otherwise identical.
-WizzrobeChanceTime::~WizzrobeChanceTime() = default;
+// Empty asm barrier: it stops the compiler from proving the destructor trivial and folding it
+// away, keeping the vtable pointer store that the original destructor performs.
+WizzrobeChanceTime::~WizzrobeChanceTime() {
+    asm("");
+}
 
 bool WizzrobeChanceTime::init_(sead::Heap* heap) {
     return HoverBase::init_(heap);

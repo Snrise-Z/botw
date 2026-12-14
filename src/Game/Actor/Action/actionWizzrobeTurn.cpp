@@ -38,7 +38,7 @@ bool WizzrobeTurn::isFinished() const {
 
 bool WizzrobeTurn::canFinish() const {
     if (*mIsWaitASFinish_s)
-        return isFinishedAS(0, 0);
+        return const_cast<WizzrobeTurn*>(this)->isFinishedAS(0, 0);
     return true;
 }
 

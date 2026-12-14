@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionTurnBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actCCAccessor.h"
 
 namespace uking::action {
 
@@ -26,7 +27,7 @@ protected:
     // static_param at offset 0x98
     sead::SafeString mASKeyName_s{};
     // 0xa8
-    u8 _a8[8];
+    ksys::act::CCAccessor mCCAccessor;
 };
 
 }  // namespace uking::action

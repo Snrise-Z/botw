@@ -82,7 +82,7 @@ public:
     const char* getName() const;
 
     void playAS(const char* name, bool repeat, u32 slot, u32 seq_bank, f32 t);
-    bool isFinishedAS(u32 slot, u32 seq_bank) const;
+    bool isFinishedAS(u32 slot, u32 seq_bank);
 
     virtual bool isFailed() const { return mFlags.isOn(Flag::Failed); }
     virtual bool isFinished() const { return mFlags.isOn(Flag::Finished); }
@@ -101,7 +101,7 @@ public:
                                  const) const {
         auto* action = this;
         bool success = false;
-        while (action->mFlags.isOff(Flag::_80)) {
+        while (action->mFlags.isOff(Flag::IsFork)) {
             success |= (action->mParams.*setter)(value, key);
             if (action->mFlags.isOff(Flag::DynamicParamChild))
                 return success;
@@ -121,7 +121,7 @@ public:
                                                          const sead::SafeString& key) const) const {
         auto* action = this;
         bool success = false;
-        while (action->mFlags.isOff(Flag::_80)) {
+        while (action->mFlags.isOff(Flag::IsFork)) {
             success |= (action->mParams.*setter)(value, key);
             if (action->mFlags.isOff(Flag::DynamicParamChild))
                 return success;
@@ -187,9 +187,12 @@ protected:
         Changeable = 4,
         TriggerAction = 8,
         DynamicParamChild = 0x10,
-        _20 = 0x20,
-        _40 = 0x40,
-        _80 = 0x80,
+        /// Set once the dynamic params have been gathered from the children.
+        ParamsGathered = 0x20,
+        /// Set when the action was re-entered and the stale child still has to be left.
+        Reentered = 0x40,
+        /// Set on fork AIs, which keep all of their children active and share params with them.
+        IsFork = 0x80,
     };
 
     bool isRootAiParamINot5() const;
@@ -228,7 +231,7 @@ protected:
                              bool (ParamPack::*getter)(T* value, const sead::SafeString& key) const,
                              T* default_value) const {
         auto* action = this;
-        while (action && action->mFlags.isOff(Flag::_80)) {
+        while (action && action->mFlags.isOff(Flag::IsFork)) {
             if ((action->mParams.*getter)(value, key))
                 return true;
             if (action->mFlags.isOff(Flag::DynamicParamChild))
@@ -257,7 +260,7 @@ protected:
                                    const,
                                T* default_value) const {
         auto* action = this;
-        while (action && action->mFlags.isOff(Flag::_80)) {
+        while (action && action->mFlags.isOff(Flag::IsFork)) {
             if ((action->mParams.*getter)(value, key))
                 return true;
             if (action->mFlags.isOff(Flag::DynamicParamChild))
