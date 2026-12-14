@@ -45,6 +45,10 @@ bool acquireRideActor(ksys::act::Actor* actor, ksys::act::ActorLinkConstDataAcce
 /// The body (0x7100ee5b84) has not been decompiled yet; only its signature is known.
 void getActorGravity(sead::Vector3f* out, ksys::act::Actor* actor);
 
+/// @return the main rigid body of @a actor, or nullptr if @a actor has no physics.
+/// The body (0x71007394dc) has not been decompiled yet; only its signature is known.
+ksys::phys::RigidBody* getPhysicsMainBodyNullSafe(ksys::act::Actor* actor);
+
 /// @return the physics system group handler for @a actor of the given layer type.
 /// The body (0x710072e804) has not been decompiled yet; only its signature is known.
 ksys::phys::SystemGroupHandler*
@@ -154,6 +158,12 @@ bool navMeshCanReachTargetWithinAgentRadiusMaybe(ksys::act::Actor* actor,
 bool checkNavMeshLineOfSightToTargetSimpleMaybe(ksys::act::Actor* actor,
                                                 const sead::Vector3f* target_pos,
                                                 sead::Vector3f* hit_pos, s32 flag);
+
+/// Checks whether there is a clear line of sight from @a actor to @a target_pos within @a radius.
+/// The hit position is written to @a hit_pos when it is not null.
+/// The body (0x710072cb78) has not been decompiled yet; only its signature is known.
+bool checkNavMeshLineOfSightToTarget(ksys::act::Actor* actor, const sead::Vector3f* target_pos,
+                                     sead::Vector3f* hit_pos, s32 flag, f32 radius);
 
 /// Checks whether there is a clear line of sight from @a actor to @a pos on the nav mesh.
 /// The hit position is written to @a hit_pos when it is not null.
@@ -300,6 +310,10 @@ const sead::SafeString& getStr_Atk();
 /// Returns the "Tgt" physics body group name.
 /// The body (0x71007a24d0) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_Tgt();
+
+/// Returns the "GeneralSensor" physics body group name.
+/// The body (0x71007a2548) has not been decompiled yet; only its signature is known.
+const sead::SafeString& getStr_GeneralSensor();
 
 /// Returns the comma-separated list of item tags that an actor can be given.
 /// The body (0x710073bb1c) has not been decompiled yet; only its signature is known.
