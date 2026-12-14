@@ -6,22 +6,16 @@
 
 namespace aal {
 
-/// A named object that stores its name in a fixed-size inline buffer.
-template <s32 L>
+/// A NamedObj that stores its name in an inline fixed-size buffer instead of an external string.
+template <s32 N>
 class FixedNamedObj : public NamedObj {
 public:
-    FixedNamedObj() = default;
+    FixedNamedObj() {}
 
     void setObjName(const sead::SafeStringBase<char>& name) override;
 
-protected:
-    sead::FixedSafeString<L> mName;  // 0x18
+private:
+    sead::FixedSafeString<N> mFixedName;  // 0x18
 };
-
-template <s32 L>
-void FixedNamedObj<L>::setObjName(const sead::SafeStringBase<char>& name) {
-    mName = name;
-    mObjName = mName;
-}
 
 }  // namespace aal
