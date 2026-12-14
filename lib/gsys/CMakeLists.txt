@@ -78,6 +78,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelRenderContext.h
   include/gsys/gsysModelRenderQueue.h
   include/gsys/gsysModelRenderUnit.h
+  include/gsys/gsysModelRenderUnitNW.h
   include/gsys/gsysModelRenderUnitNodeArray.h
   include/gsys/gsysModelRenderUnitProcedural.h
   include/gsys/gsysModelRenderUnitSortNode.h
@@ -173,6 +174,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelEnvInfo.cpp
   src/gsys/gsysModelJobQueue.cpp
   src/gsys/gsysModelMgr.cpp
+  src/gsys/gsysModelNW.cpp
   src/gsys/gsysModelRenderContext.cpp
   src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelRenderUnitNodeArray.cpp

@@ -29,9 +29,11 @@ class ModelUnit;
 /// One renderable unit of a model.
 class ModelRenderUnit {
 public:
+    friend class ModelNW;
+
     virtual ~ModelRenderUnit();
 
-    virtual void initialize(const ModelUnit* unit, int unit_idx, sead::Heap* heap);
+    virtual bool initialize(const ModelUnit* unit, int unit_idx, sead::Heap* heap);
 
     virtual int getType() const = 0;
     virtual sead::SafeString getName() const = 0;
@@ -58,7 +60,7 @@ public:
 protected:
     /// The unit that owns this render unit.
     const ModelUnit* mModelUnit;  // 0x08
-    u32 _10;                      // 0x10
+    u32 mSubMeshRangeNum;         // 0x10
     u16 mShapeIndex;              // 0x14
     u16 mMaterialIndex;           // 0x16
     u8 mRenderStateBit;           // 0x18
