@@ -3,7 +3,7 @@
 namespace uking::action {
 
 HorseRideDynSetGearCommand::HorseRideDynSetGearCommand(const InitArg& arg)
-    : HorseRideCommand(arg) {}
+    : HorseRideCommand(arg), mSetGearSender(*mActor), mGearZeroSender(*mActor) {}
 
 HorseRideDynSetGearCommand::~HorseRideDynSetGearCommand() = default;
 
@@ -26,6 +26,22 @@ void HorseRideDynSetGearCommand::loadParams_() {
 
 void HorseRideDynSetGearCommand::calc_() {
     HorseRideCommand::calc_();
+}
+
+bool HorseRideDynSetGearCommand::sendCommand(ksys::act::Actor& actor) {
+    const s32 gear = *mGear_d;
+
+    act::MessageSender* sender;
+    if (gear >= 1) {
+        mSetGearSender.mGear = gear;
+        sender = &mSetGearSender;
+    } else if (gear == 0) {
+        sender = &mGearZeroSender;
+    } else {
+        return true;
+    }
+
+    return sender->sendMessageToActor(actor, true);
 }
 
 }  // namespace uking::action
