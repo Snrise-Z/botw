@@ -34,6 +34,8 @@ public:
 
     enum class OpenAnim : s32;
 
+    LayoutEx(Screen* screen);
+
     virtual ~LayoutEx();
 
     // Pane/parts building overrides.

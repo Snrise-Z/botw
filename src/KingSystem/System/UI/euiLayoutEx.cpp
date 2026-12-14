@@ -20,6 +20,10 @@ Animator* LayoutEx::tryCreateAnimatorAutoWithWarning(const char* name, bool make
     return tryCreateAnimatorAuto(name, make_active);
 }
 
+LayoutEx::LayoutEx(Screen* screen)
+    : nn::ui2d::Layout(), mAnimatorIn(nullptr), mAnimatorOut(nullptr), mAnimatorLoop(nullptr),
+      mAnimatorTvDrc(nullptr), mScreen(screen), mParentLayout(nullptr), mFlags(0), mAnimState(2) {}
+
 LayoutEx::~LayoutEx() {}
 
 void LayoutEx::CalculateImpl(nn::ui2d::DrawInfo& draw_info, bool arg) {
@@ -81,6 +85,16 @@ LayoutEx* LayoutEx::BuildPartsLayout(nn::ui2d::BuildResultInformation* info,
     LayoutEx* layout = doCreatePartsLayout_(name, data_set, args);
     layout->mParentLayout = this;
     layout->BuildImpl(info, device, resource, mResourceAccessor, args, &data_set);
+    return layout;
+}
+
+LayoutEx* LayoutEx::doCreatePartsLayout_(const char* name,
+                                         const nn::ui2d::Layout::PartsBuildDataSet& data_set,
+                                         const nn::ui2d::BuildArgSet& args) {
+    Screen* screen = mScreen;
+    auto* layout = static_cast<LayoutEx*>(nn::ui2d::Layout::AllocateMemory(sizeof(LayoutEx), 4));
+    if (layout != nullptr)
+        new (layout) LayoutEx(screen);
     return layout;
 }
 

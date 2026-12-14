@@ -65,8 +65,8 @@ public:
     virtual void CalculateImpl(DrawInfo& draw_info, bool arg);
 
     static void SetAllocator(void* (*)(size_t, size_t, void*), void (*)(void*, void*), void*);
-    static void AllocateMemory(size_t, size_t);
-    static void AllocateMemory(size_t);
+    static void* AllocateMemory(size_t, size_t);
+    static void* AllocateMemory(size_t);
     static void FreeMemory(void* src);
 
     Pane* GetPane() const { return mPane; }
