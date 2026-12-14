@@ -50,6 +50,11 @@ public:
     void countUpReferenceCounter();
     void countDownReferenceCounter();
 
+    /// The material extensions of the wrapped model.
+    G3dResMaterialEx* getMaterials() const { return mMaterials; }
+    u32 getDisplayListSize() const { return mDisplayListSize; }
+    u32 getMaterialSize() const { return mMaterialSize; }
+
     /// Returns the name of the wrapped model. The name in the file is prefixed with a two byte
     /// length, so the prefix is skipped.
     const char* getName() const {
