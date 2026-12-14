@@ -25,7 +25,7 @@ public:
     ~OfxRig() override;
 
     virtual void updateObj_(OfxObj* obj, const sead::Matrix34f& mtx, const sead::Vector3f& position,
-                            const sead::Vector3f& direction) const = 0;
+                            const sead::Vector3f& direction) const;
 
 private:
     // TODO: the list of objects and the transform parameters are not modelled in detail yet.
