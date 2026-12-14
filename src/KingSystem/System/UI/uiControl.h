@@ -43,6 +43,12 @@ public:
 
         MessageReceiverEx* getReceiver() override { return &mAdapter; }
 
+        /// Runs the control's state machine.
+        void run() { mStateMachine.run(); }
+
+        /// Queues a state change on the control's state machine.
+        void changeState(frm::StateBase* state) { mStateMachine.changeState(state); }
+
         // Written out rather than using deregisterReceiver() so that the compiler schedules the
         // dispatcher call exactly like the original.
         ~MessageTransceiver() override { getDispatcher()->deregisterTransceiver(mAdapter); }

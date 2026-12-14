@@ -44,6 +44,10 @@ public:
         Stopped = 7,
     };
 
+    /// Identifies which subsystem virtualised a sound source. Only the value used by the group
+    /// limiter is known so far; the remaining enumerators are not modelled yet.
+    enum class VirtualizedBy : u32;
+
     SoundSource();
     virtual ~SoundSource();
 
@@ -70,6 +74,7 @@ public:
     bool setVirtualizeMode(VirtualizeMode mode);
     bool setSpeakerBalanceSupplier(ISpeakerBalanceSupplier* supplier);
     bool isVirtualized() const;
+    bool isVirtualized(VirtualizedBy by) const;
     s32 getPlaySamplePosition() const;
     const AssetInfo* getAssetInfo() const;
     const char* getAssetName() const;
@@ -85,6 +90,7 @@ public:
 
     SpatialCalculator* getSpatialCalculator() const { return mSpatialCalculator; }
 
+    friend class GroupLimiter;
     friend class Handle;
     friend class SoundSourceUnifier;
     friend class SpeakerBalanceUnifier;

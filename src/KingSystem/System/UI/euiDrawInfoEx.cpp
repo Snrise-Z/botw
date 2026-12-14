@@ -1,5 +1,7 @@
 #include "KingSystem/System/UI/euiDrawInfoEx.h"
 
+#include <common/aglDrawContext.h>
+#include <common/aglRenderBuffer.h>
 #include <gfx/seadDrawContext.h>
 #include <gfx/seadFrameBuffer.h>
 #include <gfx/seadGraphicsContext.h>

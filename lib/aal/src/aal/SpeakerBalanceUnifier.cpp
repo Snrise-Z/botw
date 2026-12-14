@@ -36,12 +36,12 @@ const sead::SafeString cDefaultName("NoName");
 }  // namespace
 
 SpeakerBalanceUnifier::SpeakerBalanceUnifier()
-    : _58(0), _60(0), mInitialized(false), mAllocated(false), mUnifiableEmpty(true),
-      mEmitter(nullptr), mEnvFxReduction(0.0f), mFilterReduction(0.0f), mPriorityReduction(1.0f),
-      mLpf(0.0f), mFilterReductionExtra(0.0f), mEnvFxFader(1.0f), mDistFilterFader(1.0f),
-      mAttenuator(nullptr), mAreaActiveFlags(0xffff), mInteriorNum(0),
-      mSpeakerBalanceMoveStep(0.0f), mEnvFxMoveStep(0.0f), mDistFilterMoveStep(0.0f),
-      mUnifierVolume{}, mActive(false), mUseUnifierVolume(false), mReductionVolumeMax(nullptr) {}
+    : mInitialized(false), mIsAllocated(false), mUnifiableEmpty(true), mEmitter(nullptr),
+      mEnvFxReduction(0.0f), mFilterReduction(0.0f), mPriorityReduction(1.0f), mLpf(0.0f),
+      mFilterReductionExtra(0.0f), mEnvFxFader(1.0f), mDistFilterFader(1.0f), mAttenuator(nullptr),
+      mAreaActiveFlags(0xffff), mInteriorNum(0), mSpeakerBalanceMoveStep(0.0f),
+      mEnvFxMoveStep(0.0f), mDistFilterMoveStep(0.0f), mUnifierVolume{}, mActive(false),
+      mUseUnifierVolume(false), mReductionVolumeMax(nullptr) {}
 
 SpeakerBalanceUnifier::~SpeakerBalanceUnifier() {
     finalize();

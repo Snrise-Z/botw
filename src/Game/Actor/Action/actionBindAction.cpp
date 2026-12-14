@@ -6,17 +6,26 @@ namespace uking::action {
 BindAction::BindAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 void BindAction::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mFlags.set(Flag::Changeable);
+    playBindAS();
+    bindToParent();
 }
 
 void BindAction::leave_() {
-    ksys::act::ai::Action::leave_();
+    clearModelBind();
 }
 
-void BindAction::loadParams_() {}
+void BindAction::loadParams_() {
+    if (!mActor->getParam())
+        return;
+
+    getDynamicParam(&mNodeName_d, "NodeName");
+    getDynamicParam(&mRotOffset_d, "RotOffset");
+    getDynamicParam(&mTransOffset_d, "TransOffset");
+}
 
 void BindAction::calc_() {
-    ksys::act::ai::Action::calc_();
+    mModelBindInfo.mMtx.makeRT(*mRotOffset_d * 0.017453292f, *mTransOffset_d);
 }
 
 void BindAction::bindToParent() {

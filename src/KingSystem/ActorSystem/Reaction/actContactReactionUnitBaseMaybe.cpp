@@ -3,6 +3,6 @@
 namespace ksys::reaction {
 
 ContactReactionUnitBaseMaybe::ContactReactionUnitBaseMaybe(const CreateArg& arg)
-    : mActor(arg.actor), _10(arg._8) {}
+    : mActor(arg.actor), mId(arg.id) {}
 
 }  // namespace ksys::reaction

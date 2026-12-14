@@ -20,7 +20,7 @@ private:
 
 public:
     /// Set while the NPC is at the rain anchor it walked to.
-    u8 _8b9;  // 0x8b9
+    u8 mIsAtRainAnchor;  // 0x8b9
 
 private:
     u8 _8ba[0x1b6];  // 0x8ba
@@ -48,14 +48,14 @@ private:
 
 public:
     /// Pointer to a flag that the AI sets while the NPC must keep its scheduled node.
-    bool* _1030;  // 0x1030
+    bool* mKeepScheduleNodeFlag;  // 0x1030
 
 private:
     u8 _1038[0x28];  // 0x1038
 
 public:
     /// Non-zero while the NPC must not equip a weapon.
-    s32 _1060;  // 0x1060
+    s32 mWeaponEquipState;  // 0x1060
 
 private:
     u8 _1064[0x19c];  // 0x1064

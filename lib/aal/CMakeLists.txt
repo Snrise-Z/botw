@@ -58,6 +58,7 @@ add_library(aal OBJECT
   include/aal/Interior.h
   include/aal/Interior4point1ch.h
   include/aal/Interior5point1ch.h
+  include/aal/InteriorSet.h
   include/aal/InteriorSquare.h
   include/aal/InteriorStereo.h
   include/aal/InteriorType.h
@@ -120,6 +121,7 @@ add_library(aal OBJECT
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
   include/aal/UnifiablePosition.h
+  include/aal/UnifierSpeakerBalanceTable.h
   include/aal/UnitDistanceCurve.h
   include/aal/UnitDistanceCurveReader.h
   include/aal/UnitDistanceCurveXmlReader.h
@@ -141,6 +143,7 @@ add_library(aal OBJECT
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AuxBusCtrl.cpp
   src/aal/AuxBusDataCtrl.cpp
+  src/aal/AuxBusDataSerialCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
   src/aal/DevAssetServer.cpp
   src/aal/DeviceType.cpp
@@ -152,6 +155,7 @@ add_library(aal OBJECT
   src/aal/FxBase.cpp
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
+  src/aal/GroupLimiter.cpp
   src/aal/NamedObj.cpp
   src/aal/OutputMode.cpp
   src/aal/PlayingStateController.cpp
@@ -163,6 +167,7 @@ add_library(aal OBJECT
   src/aal/RollOffCurveXmlWriter.cpp
   src/aal/SDKFoundation.cpp
   src/aal/SpeakerBalanceUnifier.cpp
+  src/aal/SpeakerBalanceUnifierMgr.cpp
   src/aal/StreamingViewer.cpp
   src/aal/SystemAccessor.cpp
   src/aal/UnifiablePosition.cpp

@@ -28,9 +28,10 @@ class Attenuator;
 class Emitter;
 class IUnifiable;
 class Listener;
+class SpeakerBalanceUnifierMgr;
 
 /// Combines the speaker balances of the sound sources and unifiables registered on a listener
-/// into a single balance.
+/// into a single balance. The balance unifiers are pooled and owned by SpeakerBalanceUnifierMgr.
 class SpeakerBalanceUnifier : public ISpeakerBalanceSupplier, public FixedNamedObj<32> {
     SEAD_RTTI_OVERRIDE(SpeakerBalanceUnifier, ISpeakerBalanceSupplier)
 
@@ -89,6 +90,8 @@ public:
     void initParams_();
 
 private:
+    friend class SpeakerBalanceUnifierMgr;
+
     // ListImpl's node-based mutators are protected, so expose the few operations we need.
     class List : public sead::ListImpl {
     public:
@@ -100,10 +103,9 @@ private:
 
     static IUnifiable* toUnifiable(sead::ListNode* node);
 
-    /* 0x058 */ u64 _58;
-    /* 0x060 */ u64 _60;
+    /* 0x058 */ sead::ListNode mListNode;
     /* 0x068 */ bool mInitialized;
-    /* 0x069 */ bool mAllocated;
+    /* 0x069 */ bool mIsAllocated;
     /* 0x070 */ sead::Buffer<SpeakerBalanceUnifierArea> mAreas;
     /* 0x080 */ List mUnifiableList;
     /* 0x098 */ bool mUnifiableEmpty;
