@@ -15,7 +15,7 @@ Object::Object() {
 }
 
 Object::~Object() {
-    if (_18) {
+    if (mHolder) {
         if (mWorld->isInWorld(this)) {
             System::checkDebugDestroy(this);
         }
