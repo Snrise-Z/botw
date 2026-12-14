@@ -248,6 +248,15 @@ void resetTgtBodyFromParamByName(ksys::act::Actor* actor, const sead::SafeString
 /// Sets whether the actor's targeting (Tg) should ignore obstacles.
 void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
 
+/// Disables all of @a actor's attention clients and makes its target body contact layer
+/// query-only.
+/// The body (0x710072bb28) has not been decompiled yet; only its signature is known.
+void disableAttClientsAndTgtBodyContact(ksys::act::Actor* actor);
+
+/// Restores @a actor's target body contact layer.
+/// The body (0x71007a3800) has not been decompiled yet; only its signature is known.
+void restoreTgtBodyContactLayer(ksys::act::Actor* actor);
+
 /// @return the scale of the actor acquired by @a accessor, or `sead::Vector3f::ones` if the
 /// accessor does not hold an actor.
 sead::Vector3f& getActorScale(ksys::act::ActorLinkConstDataAccess* accessor);
@@ -313,6 +322,10 @@ const sead::SafeString& getStr_Atk();
 /// Returns the "Tgt" physics body group name.
 /// The body (0x71007a24d0) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_Tgt();
+
+/// Returns the "Body" physics body group name.
+/// The body (0x71007a24e4) has not been decompiled yet; only its signature is known.
+const sead::SafeString& getStr_Body();
 
 /// Returns the "GeneralSensor" physics body group name.
 /// The body (0x71007a2548) has not been decompiled yet; only its signature is known.

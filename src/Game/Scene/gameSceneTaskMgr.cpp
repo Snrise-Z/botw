@@ -4,10 +4,11 @@
 
 namespace uking {
 
-// NON_MATCHING: clang pairs the _38 zero-store with the mSelf store and schedules mSelf earlier;
-// the original zeroes _30/_38 together and stores mSelf last. Identical stores, different schedule.
+// NON_MATCHING: clang pairs the last reserved zero-store with the mSelf store and schedules mSelf
+// earlier; the original clears the reserved block together and stores mSelf last. The stores are
+// identical, only their order differs.
 GameSceneTaskMgr::Invoker2::Invoker2(void* target)
-    : mTarget(target), mMethod(nullptr), _20(nullptr), _28(nullptr), _30(nullptr), _38(nullptr) {
+    : mTarget(target), mMethod(nullptr), mReserved{} {
     mSelf = this;
 }
 
