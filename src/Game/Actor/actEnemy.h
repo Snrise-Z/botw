@@ -7,6 +7,7 @@
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParts.h"
 #include "KingSystem/System/Timer.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::act {
 
@@ -59,7 +60,16 @@ public:
 private:
     /* 0xf38 */ u8 _f38[0x1128 - 0xf38];
     /* 0x1128 */ ksys::act::ActorParts mPartsActorList;
-    /* 0x1140 */ u8 _1140[0x14e8 - 0x1140];
+    /* 0x1140 */ u8 _1140[0x14d8 - 0x1140];
+
+public:
+    /// The mode the Guardian enemies are currently in. Switched by Guardian::setMode and read by
+    /// the Guardian actions. mModeTimer is reset whenever the mode changes.
+    s32 mMode;       // 0x14d8
+    f32 mModeTimer;  // 0x14dc
+
+private:
+    /* 0x14e0 */ u8 _14e0[0x14e8 - 0x14e0];
 
 public:
     /// State flags used by the `LastBoss` AI: bit 0 is set once the fight has moved on to its
@@ -69,5 +79,6 @@ public:
 private:
     /* 0x14ec */ u8 _14ec[0x14f8 - 0x14ec];
 };
+KSYS_CHECK_SIZE_NX150(Enemy, 0x14f8);
 
 }  // namespace uking::act

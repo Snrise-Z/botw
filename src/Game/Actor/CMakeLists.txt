@@ -45,8 +45,10 @@ target_sources(uking PRIVATE
   actEventBindUnit.h
   actFootRotationRideInfo.h
   actGanonBeastGrudgeMarkMgr.h
+  actGuardian.h
   actGuardianAimBeamState.cpp
   actGuardianAimBeamState.h
+  actGuardianMoveDirCalc.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
