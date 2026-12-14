@@ -28,7 +28,7 @@ struct Step {
             al::ByamlIter* conditional_timelines;  // 0x20
             u32 display_distance_mode;             // 0x28
             bool disable_clipping;                 // 0x2c
-            bool _2d;                              // 0x2d
+            bool is_aoc;                           // 0x2d - only linked when the DLC is present
         };
 
         ActLink(const InitArg& arg, sead::Heap* heap);
@@ -37,7 +37,7 @@ struct Step {
         act::BaseProcLink link;                // 0x08
         u32 display_distance_mode;             // 0x18
         bool disable_clipping;                 // 0x1c
-        bool _1d;                              // 0x1d
+        bool is_aoc;                           // 0x1d - only linked when the DLC is present
         const char* name;                      // 0x20
         u32 name_hash;                         // 0x28
         al::ByamlIter* conditional_timelines;  // 0x30
@@ -67,13 +67,13 @@ struct Step {
     bool sub_7100FDC2A4(al::ByamlIter* iter);
 
     sead::ObjArray<ActLink> links;
-    u32 _28 = 0;
+    u32 state = 0;  // 0x28
     gdt::FlagHandle dep_flag = gdt::InvalidHandle;
     const char* dep_flag_name = &sead::SafeString::cNullChar;
     u32 dep_flag_type = 3;
     bool has_step_start_event = false;
-    bool _3d = false;
-    bool run_telop = false;  // 0x3e - a telop must be run when this step becomes active
+    bool next_flag_set = false;  // 0x3d - set once the flag that advances to the next step is on
+    bool run_telop = false;      // 0x3e - a telop must be run when this step becomes active
     bool update_step = false;
     bool attention_off = false;
     const char* message_name = &sead::SafeString::cNullChar;

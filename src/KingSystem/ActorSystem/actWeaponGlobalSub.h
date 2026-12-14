@@ -8,7 +8,7 @@ namespace ksys::act {
 // WeaponBase is modelled.
 struct WeaponGlobalSub {
     /* 0x00 */ u8 _0[0x290];
-    /* 0x290 */ f32 _290;
+    /* 0x290 */ f32 mDropSpinAngle;
 };
 
 }  // namespace ksys::act

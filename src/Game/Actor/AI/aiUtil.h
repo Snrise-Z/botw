@@ -54,6 +54,9 @@ bool isLinkedNpcFlagBit2000Set(ksys::act::BaseProcLink* link);
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
 
+/// Returns the link to an aware player actor near @a actor, or the dummy link if there is none.
+ksys::act::BaseProcLink* findAwarePlayerInNearRange(ksys::act::Actor* actor);
+
 /// Returns the nav search control of @a actor if it is an enemy, or nullptr.
 /// The body (0x71005e2bcc) has not been decompiled yet; only its signature is known.
 uking::act::NavSearchControl* getEnemyNavSearchControl(ksys::act::Actor* actor);
