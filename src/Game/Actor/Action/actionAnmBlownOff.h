@@ -44,6 +44,11 @@ protected:
     const bool* mUseKnockbackDir_s{};
     // static_param at offset 0x80
     sead::SafeString mAS_s{};
+
+    // 0x90: runtime state not yet named by decompiled code
+    const void* _90{};
+    const void* _98{};
+    bool _a0{};
 };
 
 }  // namespace uking::action
