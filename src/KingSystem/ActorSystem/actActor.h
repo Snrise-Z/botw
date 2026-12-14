@@ -364,7 +364,7 @@ public:
     virtual void m61();
     virtual bool shouldUnload(u32* out_reason);
     virtual void m63();
-    virtual void initMaybe();
+    virtual void onEnterCalcInit();
     virtual void updateLodStuff();
     virtual void m66();
     virtual void m67();
@@ -373,7 +373,7 @@ public:
     virtual void m70();
     virtual void updatePositionMaybe();
     virtual void actorHpStuff();
-    virtual void m73();
+    virtual void postSensorCalc();
     virtual void m74();
     virtual void m75();
     virtual void m76();

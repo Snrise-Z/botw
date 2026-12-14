@@ -87,7 +87,7 @@ bool AreaActor::prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& 
     return true;
 }
 
-void AreaActor::initMaybe() {
+void AreaActor::onEnterCalcInit() {
     mHasContact = checkLinkBasicSig();
     init_m64();
     getMapObject()->stubbed(false);
