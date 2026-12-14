@@ -10,8 +10,17 @@ bool TreasureBoxOpenWait::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
+// NON_MATCHING: the compiler computes the address of the selected string object and schedules the
+// playAS argument loads differently; the logic is identical.
 void TreasureBoxOpenWait::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    const char* as_name;
+    if (!*mIsOpenTreasureBox_a && !mASName_PreOpen_s.isEmpty())
+        as_name = mASName_PreOpen_s.cstr();
+    else
+        as_name = mASName_s.cstr();
+
+    playAS(as_name, *mIsIgnoreSame_s, *mTargetIdx_s, *mSeqBankIdx_s, -1.0f);
+    mFlags.set(Flag::Changeable);
 }
 
 void TreasureBoxOpenWait::leave_() {

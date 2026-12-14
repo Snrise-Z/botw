@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionStopASPlay.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -9,7 +10,7 @@ class NeckSpin : public StopASPlay {
     SEAD_RTTI_OVERRIDE(NeckSpin, StopASPlay)
 public:
     explicit NeckSpin(const InitArg& arg);
-    ~NeckSpin() override;
+    ~NeckSpin() override = default;
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
@@ -23,6 +24,10 @@ protected:
     const float* mSpinSpeed_s{};
     // static_param at offset 0x50
     const float* mNeckUDAngle_s{};
+    // 0x58
+    ksys::VFRValue mSpinSpeedVFR;
+    // 0x64
+    f32 mNeckAngle{};
 };
 
 }  // namespace uking::action
