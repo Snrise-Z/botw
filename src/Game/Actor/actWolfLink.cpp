@@ -152,7 +152,7 @@ bool WolfLink::searchWolfLinkTarget(f32 search_range, s32 sensor_type, s32 searc
             }
 
             sead::Vector3f nav_mesh_pos;
-            if (!isNavMeshFaceTraversableAtPos(3.0f, 0, m45(), &nav_mesh_pos)) {
+            if (!isNavMeshFaceTraversableAtPos(3.0f, 0, getNavMeshCharacter(), &nav_mesh_pos)) {
                 if (accessor.getName().findIndex("_Guard_") != -1) {
                     addRestrictedTarget(link, 7);
                     is_restricted = true;
@@ -225,7 +225,7 @@ bool WolfLink::searchWolfLinkTarget(f32 search_range, s32 sensor_type, s32 searc
             }
 
             sead::Vector3f nav_mesh_pos;
-            if (!isNavMeshFaceTraversableAtPos(3.0f, 0, m45(), &nav_mesh_pos)) {
+            if (!isNavMeshFaceTraversableAtPos(3.0f, 0, getNavMeshCharacter(), &nav_mesh_pos)) {
                 addRestrictedTarget(link, 5);
                 break;
             }

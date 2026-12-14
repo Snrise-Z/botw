@@ -344,7 +344,8 @@ public:
     virtual void m42();
     virtual void m43();
     virtual void m44();
-    virtual phys::NavMeshCharacter* m45();
+    /// Returns the actor's nav mesh character, or null if the actor has no physics instance.
+    virtual phys::NavMeshCharacter* getNavMeshCharacter();
     virtual void m46();
     virtual void m47();
     /// Returns the actor that last attacked this actor, or null if there is none.
