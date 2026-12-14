@@ -1356,6 +1356,7 @@ target_sources(uking PRIVATE
   aiMessageReceiverWolfLinkWarp.h
   aiMessageSender8000000.cpp
   aiMessageSender8000000.h
+  aiMessageSenderDemoCall.h
   aiMessageSenderDropNecklacePart.cpp
   aiMessageSenderDropNecklacePart.h
   aiMessageSenderDropOre.cpp

@@ -61,8 +61,8 @@ public:
     void preDelete2_(const PreDeleteArg& arg) override;
     void onJobPush2_(ksys::act::JobType type) override;
     void onEnterCalcInit() override;
-    void calcMaybe() override;
-    void updatePositionMaybe() override;
+    void preCalc() override;
+    void postCalc() override;
     int getCalcTiming() override;
 
     /// Returns the rigid body that is used for the area's collision.
