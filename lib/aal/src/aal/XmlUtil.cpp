@@ -4,6 +4,8 @@
 #include <stream/seadRamStream.h>
 
 #include "Game/seadXmlDocument.h"
+#include "Game/seadXmlElement.h"
+#include "Game/seadXmlUtil.h"
 
 namespace aal {
 

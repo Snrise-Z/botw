@@ -19,8 +19,14 @@ public:
     virtual ~FxDelay() = default;
 
     virtual void initialize(const FxInitializeArg& arg, const FxParamSetter& setter,
-                            sead::Heap* heap);
-    virtual void updateParam(const FxParamSetter& setter);
+                            sead::Heap* heap) override;
+    virtual void updateParam(const FxParamSetter& setter) override;
+
+    void calcImpl_() override;
+    bool execOnBusConnectImpl_() override;
+    void execOnBusDisconnectImpl_() override;
+    void updateBusDataImpl_(s32 channel, void** buffers, s32 size, SampleFormat format, f32 gain,
+                            DeviceType device) override;
 
 private:
     u8 _88[0x78];  // 0x88

@@ -1,0 +1,38 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include <math/seadMatrix.h>
+#include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+class Projection;
+}  // namespace sead
+
+namespace agl::cull {
+class ViewFrustumCulling;
+}
+
+namespace gsys {
+
+/// Holds the shader-side state (uniform blocks, context buffers) used while a model is drawn.
+///
+/// Only the members and methods needed by gsys::ModelRenderContext are modelled so far; the
+/// remaining fields are not laid out yet.
+class ShaderContext {
+public:
+    ShaderContext();
+    ~ShaderContext();
+
+    void initialize(int a, int b, sead::Heap* heap);
+
+    void calcGpuViewFlush(int view_index, const sead::Matrix34f& view_matrix,
+                          const sead::Matrix44f& proj_matrix,
+                          const agl::cull::ViewFrustumCulling& culling, bool a, bool b);
+
+private:
+    u8 _00[0x58];
+};
+KSYS_CHECK_SIZE_NX150(ShaderContext, 0x58);
+
+}  // namespace gsys

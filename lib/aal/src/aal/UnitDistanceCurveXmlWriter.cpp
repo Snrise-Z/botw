@@ -1,6 +1,7 @@
 #include "aal/UnitDistanceCurveXmlWriter.h"
 
 #include "Game/seadXmlDocument.h"
+#include "Game/seadXmlElement.h"
 #include "aal/AttenuationXml.h"
 #include "aal/UnitDistanceCurve.h"
 #include "aal/XmlUtil.h"
@@ -14,7 +15,7 @@ UnitDistanceCurveXmlWriter::UnitDistanceCurveXmlWriter(sead::XmlDocument* docume
 // blocks differently (register allocation / block ordering); no semantic difference.
 void UnitDistanceCurveXmlWriter::write(const UnitDistanceCurve& curve, sead::Heap* heap) {
     sead::XmlElement* root = mDocument->getRootElement();
-    root->setTagName("UnitDistanceCurve");
+    root->setName("UnitDistanceCurve");
 
     for (s32 i = 0; i < 7; ++i) {
         const char* name = AttenuationXml::UnitDistanceCurveElmType::text_(i);
