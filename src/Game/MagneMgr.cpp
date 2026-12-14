@@ -129,6 +129,7 @@ bool MagneMgr::isInMagneForceRadius(const sead::Vector3f& pos) const {
     return (mMagneForcePos[slotIndex(mCurrentIndex)] - pos).length() <=
            mMagneForceRadius[slotIndex(mCurrentIndex)];
 }
+
 bool MagneMgr::isNotGrabbingOrFarMaybe() const {
     if (!mIsGrabbing[slotIndex(mCurrentIndex)])
         return true;

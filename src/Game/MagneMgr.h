@@ -187,7 +187,8 @@ private:
     /// Actor id of the actor currently targeted by the Magnesis rune; -1 when there is none.
     /* 0x140 */ u32 mTargetActorId = -1;
     /// Slot that requests are written to; swapped with mCurrentIndex every frame.
-    /* 0x144 */ s32 mPendingIndex = 0;
+    /// Starts at -1 so the pending slot is only ever written through slotIndex()'s clamp.
+    /* 0x144 */ s32 mPendingIndex = -1;
     /// Slot that reads use; swapped with mPendingIndex every frame.
     /* 0x148 */ s32 mCurrentIndex = 1;
     /* 0x150 */ GrabState mGrabState;

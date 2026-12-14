@@ -110,7 +110,7 @@ private:
 
     // TODO: model the rest of the class.
     u8 _38[0x90 - 0x38];  // 0x38
-    /// Rune-related state flags. Bit 3 and bit 4 are checked by the rune selection helpers.
+    /// Rune-related state flags. Bit 4 marks the scope as active (see isScopeActive()).
     u8 mRuneFlags = 0;                      // 0x90
     u8 _91[0x2a8 - 0x91];                   // 0x91
     RemoteBombSlotsMaybe mRemoteBombSlots;  // 0x2a8
