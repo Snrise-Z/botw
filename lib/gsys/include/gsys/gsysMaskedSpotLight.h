@@ -9,11 +9,11 @@
 namespace gsys {
 
 // TODO
-class MaskedSpotLight {
+class MaskedSpotLight : public agl::env::EnvObj {
 public:
     static const agl::env::TypeInfo* sTypeInfo;
 
-    u8 _00[0x448];  // 0x000
+    u8 _110[0x338];  // 0x110
 };
 KSYS_CHECK_SIZE_NX150(MaskedSpotLight, 0x448);
 
