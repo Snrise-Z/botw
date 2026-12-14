@@ -1,9 +1,12 @@
 #include "KingSystem/System/UI/euiEffectLinkUser.h"
 
+#include <basis/seadNew.h>
 #include <nn/ui2d/ui2d_Pane.h>
-#include <xlink2/xlink2UserInstance.h>
+#include <xlink2/xlink2SystemELink.h>
+#include <xlink2/xlink2UserInstanceELink.h>
 
 #include "KingSystem/System/UI/euiAnimator.h"
+#include "KingSystem/System/UI/euiLayoutEx.h"
 
 namespace eui {
 
@@ -21,6 +24,50 @@ bool isBoneNameMatch(const char* name_a, const char* name_b) {
 }
 
 }  // namespace
+
+// NON_MATCHING: the compiler emits a virtual call to getActionSlotName instead of devirtualising
+// and inlining it, and the bone/action-slot allocations and the collector setup are scheduled with
+// a different register allocation; the function size is within 1% of the original.
+void EffectLinkUser::initialize(sead::Heap* heap, s32 count, LayoutEx* layout, const char* name) {
+    if (count >= 1) {
+        mBones.mData = new (heap, 0x10, std::nothrow) Bone[count];
+        if (mBones.mData)
+            mBones.mCount = count;
+    }
+
+    {
+        BoneCollector collector;
+        initializeBoneCollector(&collector, layout, heap, &mBones);
+        const s32 num_action_slots = collectBones(layout->GetPane(), 0, &collector);
+        if (num_action_slots >= 1) {
+            mActionSlots.mData = new (heap, 8, std::nothrow) ActionSlot[num_action_slots];
+            if (mActionSlots.mData)
+                mActionSlots.mCount = num_action_slots;
+        }
+    }
+
+    mNumActiveActionSlots = buildActionSlots(&mActionSlots, &mBones, heap);
+
+    const s32 name_size = sead::SafeString(name).calcLength() + 5;
+    auto* buffer = static_cast<char*>(heap->alloc(name_size, 8));
+    sead::BufferedSafeString user_name(buffer, name_size);
+    user_name.format("[UI]%s", name);
+
+    xlink2::UserInstance::CreateArg arg(user_name.cstr(), this);
+    arg.rootMtx.reset();
+    arg.numActionSlot = mNumActiveActionSlots;
+    arg.actionSlotNames = new (heap, 8) const char*[mNumActiveActionSlots];
+    for (s32 i = 0; i < mNumActiveActionSlots; ++i)
+        arg.actionSlotNames[i] = getActionSlotName(i);
+
+    mUserInstance = xlink2::SystemELink::instance()->createUserInstance(arg, heap, 0);
+    mUserInstance->setupResource(heap);
+
+    static_cast<xlink2::UserInstanceELink*>(mUserInstance)
+        ->setDefaultGroup(getEffectLinkType(layout));
+
+    mUserInstance->setIsActive(false);
+}
 
 // NON_MATCHING: only the register allocation and the width of the loop-index comparison differ; the
 // instruction sequence and size are otherwise identical.

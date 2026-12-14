@@ -283,6 +283,9 @@ s32 getPartsActorDropTableIndex(ksys::act::Actor* actor, ksys::act::BaseProcLink
 bool selectYigaAssassinNameAndWeapon(sead::SafeString* name, sead::SafeString* weapon,
                                      bool is_junior, const char* npc_name);
 
+/// Dampens the two-float state at @a state towards @a target.
+void dampValueTowardsTarget(f32* state, f32 target);
+
 }  // namespace uking::act
 
 namespace ksys::act {
@@ -292,3 +295,11 @@ namespace ksys::act {
 bool getActorPosition(Actor* actor, sead::Vector3f* pos);
 
 }  // namespace ksys::act
+
+namespace uking::action {
+
+/// Writes @a actor's front direction projected onto the gravity plane to @a out.
+/// The body (0x71000891c8) has not been decompiled yet; only its signature is known.
+void getActorFrontOnGravityPlane(sead::Vector3f* out, ksys::act::Actor* actor);
+
+}  // namespace uking::action
