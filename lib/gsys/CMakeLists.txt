@@ -45,6 +45,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelCubeMapDrawer.h
   include/gsys/gsysModelDrawObj.h
   include/gsys/gsysModelDynamicEnvInfo.h
+  include/gsys/gsysModelEnum.h
   include/gsys/gsysModelMgr.h
   include/gsys/gsysModelProceduralShape.h
   include/gsys/gsysModelRenderStatistics.h
