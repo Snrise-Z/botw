@@ -9,6 +9,7 @@
 #include <prim/seadSafeString.h>
 
 #include <gsys/gsysModelRenderStatistics.h>
+#include "KingSystem/Graphics/aglViewFrustumCulling.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -34,41 +35,6 @@ namespace ModelEnum {
 enum class ShaderAssignType;
 enum class PolygonOffsetType;
 }  // namespace ModelEnum
-
-}  // namespace gsys
-
-namespace agl::cull {
-
-/// The view frustum computed for a camera.
-///
-/// This class is part of the agl library. It is declared here (instead of in lib/agl) because
-/// lib/agl is a read-only submodule and the class is embedded in ModelRenderContext::View. Only
-/// the members that the decompiled ModelRenderContext code touches are modelled.
-class ViewFrustumCulling {
-public:
-    ViewFrustumCulling();
-
-    void update(const sead::Matrix34f& view, const sead::Projection& projection);
-    void update(const sead::Matrix34f& view);
-
-    // The members are public because this is only a partial model of the agl type.
-    sead::Matrix34f mViewMatrix;           // 0x000
-    sead::Matrix34f mInvViewMatrix;        // 0x030
-    sead::Matrix44f mProjectionMatrix;     // 0x060 (stored by update)
-    sead::Matrix44f mInvProjectionMatrix;  // 0x0a0
-    u8 _e0[0x0c4];                         // 0x0e0
-    sead::Vector4f mPlanes[6];             // 0x1a4
-    u8 _204[0x18];                         // 0x204
-    sead::Vector3f mMin;                   // 0x21c
-    sead::Vector3f mMax;                   // 0x228
-    bool mIsOrthographic;                  // 0x234
-    u8 _235[0x0b];                         // 0x235
-};
-KSYS_CHECK_SIZE_NX150(ViewFrustumCulling, 0x240);
-
-}  // namespace agl::cull
-
-namespace gsys {
 
 /// A model rendering context shared by all models drawn for a camera.
 class ModelRenderContext {
@@ -164,6 +130,7 @@ private:
         sead::Matrix34f mViewMatrix;             // 0x000
         sead::Matrix34f mInvViewMatrix;          // 0x030
         agl::cull::ViewFrustumCulling mCulling;  // 0x060
+        u64 _298;                                // 0x298
         sead::Vector4f mFrustumMin;              // 0x2a0
         sead::Vector4f mFrustumMax;              // 0x2b0
         Plane mPlanes[6];                        // 0x2c0
