@@ -9,7 +9,7 @@ namespace ksys::map {
 // is re-materialized at every use site. Behaviour is identical.
 bool ActorPreLoadTask::run() {
     switch (mState) {
-    case State::_1:
+    case State::LoadingActorPack:
         if (!mPackHandle.isReadyOrNeedsParse())
             break;
 
@@ -20,18 +20,18 @@ bool ActorPreLoadTask::run() {
                 mActorName.cstr(), &mPackHandle, &allocated_new, &mLoadContext, 1);
 
             if (mParam == nullptr) {
-                mState = State::_7;
+                mState = State::Finished;
                 mPackHandle.requestUnload();
                 mLoaded = false;
                 mNeedsUpdate = false;
                 return true;
             }
 
-            mState = allocated_new ? State::_2 : State::_5;
+            mState = allocated_new ? State::WaitingForActorLink : State::WaitingForSharedActorParam;
         }
         break;
 
-    case State::_2:
+    case State::WaitingForActorLink:
         if (!act::ActorParamMgr::instance()->finishLoadingActorLink(mParam, &mLoadContext))
             break;
 
@@ -46,24 +46,24 @@ bool ActorPreLoadTask::run() {
 
             mPackHandle.requestUnload();
             mLoaded = false;
-            mState = State::_7;
+            mState = State::Finished;
             mNeedsUpdate = false;
             return true;
         }
 
         act::ActorParamMgr::instance()->loadParamAsyncStep2(mParam, &mPackHandle, &mLoadContext, 1);
-        mState = State::_3;
+        mState = State::WaitingForActorParamStep2;
         break;
 
-    case State::_3:
+    case State::WaitingForActorParamStep2:
         if (!act::ActorParamMgr::instance()->finishLoadingStep2(mParam, &mLoadContext))
             break;
 
         act::ActorParamMgr::instance()->loadExtraResAsync(mParam, &mPackHandle, &mLoadContext, 1);
-        mState = State::_4;
+        mState = State::WaitingForActorParamExtraRes;
         break;
 
-    case State::_4:
+    case State::WaitingForActorParamExtraRes:
         if (!act::ActorParamMgr::instance()->finishLoadingExtraRes(mParam, &mLoadContext))
             break;
         if (loadModelResources())
@@ -72,7 +72,7 @@ bool ActorPreLoadTask::run() {
         mNeedsUpdate = false;
         return true;
 
-    case State::_5:
+    case State::WaitingForSharedActorParam:
         if (!mParam->isSignalSet())
             break;
         if (loadModelResources())
@@ -81,7 +81,7 @@ bool ActorPreLoadTask::run() {
         mNeedsUpdate = false;
         return true;
 
-    case State::_6: {
+    case State::LoadingModelResources: {
         for (u32 i = 0; i < mNumExtraRes; ++i) {
             const u32 bit = 1u << i;
             if (mExtraResFlags & bit)
@@ -112,7 +112,7 @@ bool ActorPreLoadTask::run() {
             mParam = nullptr;
         }
 
-        mState = State::_7;
+        mState = State::Finished;
         mNeedsUpdate = false;
         return true;
     }

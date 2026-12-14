@@ -6,6 +6,7 @@ add_library(aal OBJECT
   include/aal/ActiveSoundLimiterPriorityLater.h
   include/aal/Arbiter.h
   include/aal/AssetInfo.h
+  include/aal/ATKAccessor.h
   include/aal/AttenuationXml.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h
@@ -63,6 +64,7 @@ add_library(aal OBJECT
   include/aal/IRollOffCurveStrategy.h
   include/aal/ISpatialCalculatorFactory.h
   include/aal/ISpeakerBalanceSupplier.h
+  include/aal/IUnifiable.h
   include/aal/LimiterUtil.h
   include/aal/Listener.h
   include/aal/ListenerMgr.h
@@ -112,7 +114,9 @@ add_library(aal OBJECT
   include/aal/System.h
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
+  include/aal/UnifiablePosition.h
   include/aal/UnitDistanceCurve.h
+  include/aal/UnitDistanceCurveReader.h
   include/aal/UnitDistanceCurveXmlReader.h
   include/aal/UnitDistanceCurveXmlWriter.h
   include/aal/VirtualizeMode.h
@@ -142,6 +146,10 @@ add_library(aal OBJECT
   src/aal/RollOffCurveXmlReader.cpp
   src/aal/RollOffCurveXmlWriter.cpp
   src/aal/SDKFoundation.cpp
+  src/aal/StreamingViewer.cpp
+  src/aal/SystemAccessor.cpp
+  src/aal/UnifiablePosition.cpp
+  src/aal/UnitDistanceCurveReader.cpp
   src/aal/UnitDistanceCurveXmlReader.cpp
   src/aal/UnitDistanceCurveXmlReaderLoad.cpp
   src/aal/UnitDistanceCurveXmlWriter.cpp
@@ -179,6 +187,7 @@ target_compile_options(aal PRIVATE -fno-strict-aliasing)
 target_compile_options(aal PRIVATE -Wno-invalid-offsetof)
 target_include_directories(aal PUBLIC include/)
 target_include_directories(aal PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_include_directories(aal PRIVATE ../NintendoSDK/include)
 # Several aal headers (TimedFader/SimpleTimedFader) need xlink2's aal::FadeCurveType declaration.
 target_include_directories(aal PUBLIC ../xlink2/include)
 

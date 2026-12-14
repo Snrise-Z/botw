@@ -26,5 +26,6 @@ protected:
     // dynamic_param at offset 0x48
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(HorseRideLookWait, 0x50);
 
 }  // namespace uking::action
