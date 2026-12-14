@@ -20,8 +20,8 @@ private:
 
     struct Payload {
         /* 0x00 */ uking::act::SpinLock mLock;
-        /* 0x04 */ u32 mCommand;
-        /* 0x08 */ s32 mState;
+        /* 0x04 */ u32 mCommand = 1;
+        /* 0x08 */ s32 mState = -1;
     };
 
     /* 0x18 */ Payload mPayload;

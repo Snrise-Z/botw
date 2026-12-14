@@ -24,7 +24,7 @@ private:
     static constexpr u32 cMessageType = 0x080000d4;
 
     struct Payload {
-        /* 0x00 */ u32 mCommand;
+        /* 0x00 */ u32 mCommand = 0;
         /* 0x04 */ u32 _4;
         /* 0x08 */ ksys::act::BaseProcLink mCloneLink;
         /* 0x18 */ ksys::act::BaseProcLink mBulletLink;
@@ -32,7 +32,7 @@ private:
         /* 0x2c */ u32 _2c;
         /* 0x30 */ u32 _30;
         /* 0x34 */ uking::act::SpinLock mLock;
-        /* 0x38 */ u32 _38;
+        /* 0x38 */ u32 _38 = 0;
     };
 
     /* 0x18 */ Payload mPayload;

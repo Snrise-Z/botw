@@ -25,10 +25,10 @@ private:
     static constexpr u32 cMessageType = 0x080000da;
 
     struct Payload {
-        /* 0x00 */ u32 mCommand;
+        /* 0x00 */ u32 mCommand = 0;
         /* 0x04 */ sead::Vector3f mPos;
         /* 0x10 */ uking::act::SpinLock mLock;
-        /* 0x14 */ s32 mWaitThunderTime;
+        /* 0x14 */ s32 mWaitThunderTime = 0;
         /* 0x18 */ ksys::act::BaseProcLink mTargetLink;
     };
 

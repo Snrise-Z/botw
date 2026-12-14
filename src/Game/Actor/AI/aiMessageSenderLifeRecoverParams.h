@@ -19,7 +19,7 @@ private:
     static constexpr u32 cMessageType = 0x080000dd;
 
     /// Payload: the computed life recovery parameters.
-    /* 0x18 */ ksys::act::LifeRecoverParams mParams;
+    /* 0x18 */ ksys::act::LifeRecoverParams mParams{};
 };
 KSYS_CHECK_SIZE_NX150(MessageSenderLifeRecoverParams, 0x30);
 

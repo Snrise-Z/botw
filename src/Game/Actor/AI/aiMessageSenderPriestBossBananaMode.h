@@ -19,8 +19,8 @@ private:
     static constexpr u32 cMessageType = 0x080000d8;
 
     struct Payload {
-        /* 0x00 */ bool mFlag;
-        /* 0x04 */ u32 mCommand;
+        /* 0x00 */ bool mFlag = true;
+        /* 0x04 */ u32 mCommand = 0;
         /* 0x08 */ uking::act::SpinLock mLock;
     };
 

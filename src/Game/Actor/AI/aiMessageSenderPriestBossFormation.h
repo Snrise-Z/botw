@@ -22,7 +22,7 @@ private:
     static constexpr u32 cMessageType = 0x080000d3;
 
     struct Slot {
-        /* 0x00 */ u32 mIndex;
+        /* 0x00 */ u32 mIndex = 0;
         /* 0x08 */ ksys::act::BaseProcLink mLink;
     };
 
