@@ -30,9 +30,17 @@ KSYS_CHECK_SIZE_NX150(ActorParts, 0x18);
 /// no such parts actor.
 BaseProcLink& getActorPartsActor(ActorParts* parts, const sead::SafeString& name);
 
-/// Ensures that there is an entry for `name` in @a parts, allocating one on @a heap if needed.
+/// Registers `name` in the parts actor list and increases its reference count,
+/// creating the entry if it does not exist yet.
+/// @return whether the entry could be created.
 /// The body (0x7100d3ced8) has not been decompiled yet; only its signature is known.
-bool addActorPartsActor(ActorParts* parts, const sead::SafeString& name, sead::Heap* heap);
+bool addActorPartsActorRef(ActorParts* parts, const sead::SafeString& name, sead::Heap* heap);
+
+/// Decreases the reference count of the parts actor registered under `name` and removes the entry
+/// once the count reaches zero.
+/// @return whether an entry with that name was found.
+/// The body (0x7100d3cfec) has not been decompiled yet; only its signature is known.
+bool removeActorPartsActorRef(ActorParts* parts, const sead::SafeString& name);
 
 /// Clears the link to the parts actor registered under `name`.
 /// @return whether an entry with that name was found.

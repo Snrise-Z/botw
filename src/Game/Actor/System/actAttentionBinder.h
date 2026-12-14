@@ -14,6 +14,12 @@ namespace uking::act {
 /// attention-related message from another actor.
 class AttentionBinder : public MessageReceiverLink {
 public:
+    AttentionBinder() = default;
+
+    /// Creates a binder that accepts the given action code instead of waiting for
+    /// selectActionCodeFromClients() to pick one.
+    explicit AttentionBinder(ksys::act::AttActionCode action_code) : mActionCode(action_code) {}
+
     ~AttentionBinder() override = default;
 
     int receive(const ksys::Message& message) override;

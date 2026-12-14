@@ -38,13 +38,13 @@ void SiteBossLswordTornadoRoot::leave_() {
     if (!enemy)
         return;
 
-    auto& parts = enemy->getPartsActorList();
-    auto& link = ksys::act::getActorPartsActor(&parts, "SiteBossBigFlameBall0");
+    auto* parts = enemy->getPartsActorList();
+    auto& link = ksys::act::getActorPartsActor(parts, "SiteBossBigFlameBall0");
     if (!link.hasProc())
         return;
 
     ksys::act::ActorLinkConstDataAccess accessor;
-    ksys::act::acquireActor(&ksys::act::getActorPartsActor(&parts, "SiteBossBigFlameBall0"),
+    ksys::act::acquireActor(&ksys::act::getActorPartsActor(parts, "SiteBossBigFlameBall0"),
                             &accessor);
     if (!accessor.isStateSleep()) {
         mActor->sendMessageMaybe(*accessor.getMessageTransceiverId(), ksys::MessageType(0x08000004),
@@ -122,12 +122,12 @@ void SiteBossLswordTornadoRoot::calc_() {
 
     if (isCurrentChild("待機")) {
         if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor)) {
-            auto& parts = enemy->getPartsActorList();
-            auto& link = ksys::act::getActorPartsActor(&parts, "SiteBossBigFlameBall0");
+            auto* parts = enemy->getPartsActorList();
+            auto& link = ksys::act::getActorPartsActor(parts, "SiteBossBigFlameBall0");
             if (link.hasProc()) {
                 ksys::act::ActorLinkConstDataAccess accessor;
                 ksys::act::acquireActor(
-                    &ksys::act::getActorPartsActor(&parts, "SiteBossBigFlameBall0"), &accessor);
+                    &ksys::act::getActorPartsActor(parts, "SiteBossBigFlameBall0"), &accessor);
                 if (accessor.isStateSleep() && uking::act::isPlayerFreeToActMaybe())
                     setFinished();
             }

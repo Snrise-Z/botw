@@ -1,6 +1,8 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 
 namespace uking::action {
 
@@ -17,6 +19,11 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Returns the link to the actor that emitFieldActor should configure and emit.
+    virtual ksys::act::BaseProcLink& getEmitterActorLink();
+    /// Emits and configures the field actor at the given transform.
+    void emitFieldActor(const sead::Matrix34f& mtx);
 
     // static_param at offset 0x20
     const int* mAttackPower_s{};

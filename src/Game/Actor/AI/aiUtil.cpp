@@ -62,7 +62,7 @@ bool areAssassinBossPartsActorsReadyMaybe(AssassinBossIronBallAttack* ai) {
     bool any_aware = false;
     for (s32 i = 0; i < *ai->mIronBallNum_s; ++i) {
         name.format("%s%d", ai->mIronBallPartsName_s.cstr(), i);
-        auto& link = ksys::act::getActorPartsActor(&enemy->getPartsActorList(), name);
+        auto& link = ksys::act::getActorPartsActor(enemy->getPartsActorList(), name);
         ksys::act::acquireActor(&link, &accessor);
 
         if (accessor.checkFlag2(25)) {
@@ -92,7 +92,7 @@ bool isAnyAssassinBossPartsActorMagneGrabbed(AssassinBossIronBallAttack* ai) {
 
     for (s32 i = 0; i < *ai->mIronBallNum_s; ++i) {
         name.format("%s%d", ai->mIronBallPartsName_s.cstr(), i);
-        auto& link = ksys::act::getActorPartsActor(&enemy->getPartsActorList(), name);
+        auto& link = ksys::act::getActorPartsActor(enemy->getPartsActorList(), name);
         ksys::act::acquireActor(&link, &accessor);
         if (accessor.isMagneGrabbed())
             return true;
@@ -112,9 +112,9 @@ void createActorPartsBulletActor(ksys::act::ai::Ai* ai, const sead::SafeString& 
 
     sead::FixedSafeString<32> name;
     name.format("%s%d", parts_name_prefix.cstr(), index);
-    ksys::act::addActorPartsActor(&enemy->getPartsActorList(), name, heap);
+    ksys::act::addActorPartsActorRef(enemy->getPartsActorList(), name, heap);
 
-    auto& link = ksys::act::getActorPartsActor(&enemy->getPartsActorList(), name);
+    auto& link = ksys::act::getActorPartsActor(enemy->getPartsActorList(), name);
     if (link.hasProc()) {
         ksys::act::ActorLinkConstDataAccess accessor;
         ksys::act::acquireActor(&link, &accessor);
@@ -144,7 +144,7 @@ void createActorPartsBulletActor(ksys::act::ai::Ai* ai, const sead::SafeString& 
     if (auto* bullet = sead::DynamicCast<uking::act::Bullet>(bullet_actor))
         bullet->setOwner(enemy);
 
-    ksys::act::setActorPartsActor(&enemy->getPartsActorList(), name, bullet_actor);
+    ksys::act::setActorPartsActor(enemy->getPartsActorList(), name, bullet_actor);
 }
 
 // NON_MATCHING: pure codegen difference. The compiler negates the gravity vector after computing
