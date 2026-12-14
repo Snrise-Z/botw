@@ -101,4 +101,7 @@ bool isEquippedWeaponArrowNocked(ksys::act::Actor* actor, s32 weapon_idx);
 /// @a dist and @a angle (in radians) of it.
 bool canBackSwiftAttack(f32 dist, f32 angle, ksys::act::Actor* actor);
 
+/// Makes @a actor hold its weapon of the given kind (used to put weapons back after an event).
+void requestHoldWeapon(ksys::act::Actor* actor, s32 type);
+
 }  // namespace uking::ai
