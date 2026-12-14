@@ -1,5 +1,7 @@
 #include "Game/Actor/Player/actPlayerCarryBoxMgr.h"
 
+#include "Game/Actor/Player/actCarryBoxLaunchParams.h"
+
 #include <prim/seadScopedLock.h>
 #include <random/seadGlobalRandom.h>
 #include "Game/Actor/Camera/actCameraUtil.h"
