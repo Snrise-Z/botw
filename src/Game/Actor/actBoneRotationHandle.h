@@ -20,9 +20,10 @@ public:
     ~BoneRotationHandle() override;
 
     void setName(const sead::SafeString& name);
-    bool search(const gsys::Model* model);
 
     virtual void applyAxesFromSaved(gsys::Model* model);
+    virtual bool search(const gsys::Model* model);
+    virtual gsys::BoneAccessKey* getKey() { return &mKey.getKey(); }
 
 private:
     /* 0x20 */ bool mIsRotationSaved = false;
