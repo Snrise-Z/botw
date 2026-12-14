@@ -1,6 +1,9 @@
 project(aal CXX ASM)
 
 add_library(aal OBJECT
+  include/aal/AssetInfo.h
+  include/aal/AttenuatorReader.h
+  include/aal/AudioFrameProcessMgr.h
   include/aal/AudioMetaEntry.h
   include/aal/AudioMetaEntryTable.h
   include/aal/AudioMetaHeader.h
@@ -8,11 +11,12 @@ add_library(aal OBJECT
   include/aal/AudioMetaParam.h
   include/aal/AudioMetaParamTable.h
   include/aal/AudioMetaReader.h
-  include/aal/AssetInfo.h
   include/aal/AuxBusCtrl.h
   include/aal/AuxBusDataCtrl.h
   include/aal/AuxBusDataSerialCtrl.h
   include/aal/AuxBusMgr.h
+  include/aal/AuxBusRootFx.h
+  include/aal/BiquadFilterPreset.h
   include/aal/BusType.h
   include/aal/Cone.h
   include/aal/ConeFactory.h
@@ -29,6 +33,7 @@ add_library(aal OBJECT
   include/aal/FxReverbI3DL2InitializeArg.h
   include/aal/Handle.h
   include/aal/IAssetInfoReadable.h
+  include/aal/IAudioFrameProcess.h
   include/aal/Interior.h
   include/aal/Interior4point1ch.h
   include/aal/Interior5point1ch.h
@@ -50,17 +55,20 @@ add_library(aal OBJECT
   include/aal/SimpleTimedFader.h
   include/aal/SoundParam.h
   include/aal/SoundSource.h
-  include/aal/SpeakerBalanceUnifierMgr.h
-  include/aal/SpeakerChannel.h
-  include/aal/SpatialCalculator.h
   include/aal/SpatialCalcResult.h
+  include/aal/SpatialCalculator.h
   include/aal/SpatialPlayingParam.h
   include/aal/SpatialPlayingParamPool.h
+  include/aal/SpeakerBalanceUnifierMgr.h
+  include/aal/SpeakerChannel.h
   include/aal/StreamingViewer.h
   include/aal/System.h
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
   include/aal/VirtualizeMode.h
+  include/nn/atk/BiquadFilterCallback.h
+  include/nn/atk/BiquadFilterCoefficients.h
+  include/nn/atk/detail/SoundThread.h
   src/AudioMetaReader.cpp
   src/AuxBusMgr.cpp
   src/ConeFactory.cpp
@@ -70,6 +78,12 @@ add_library(aal OBJECT
   src/ShapeMgr.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
+  src/aal/AttenuatorReader.cpp
+  src/aal/AudioFrameProcessMgr.cpp
+  src/aal/AuxBusCtrl.cpp
+  src/aal/AuxBusDataCtrl.cpp
+  src/aal/BiquadFilterPreset.cpp
+  src/aal/NamedObj.cpp
   src/dummy.cpp
 )
 
@@ -78,6 +92,8 @@ target_compile_options(aal PRIVATE -fno-strict-aliasing)
 target_compile_options(aal PRIVATE -Wno-invalid-offsetof)
 target_include_directories(aal PUBLIC include/)
 target_include_directories(aal PRIVATE ${CMAKE_SOURCE_DIR}/src)
+# Several aal headers (TimedFader/SimpleTimedFader) need xlink2's aal::FadeCurveType declaration.
+target_include_directories(aal PUBLIC ../xlink2/include)
 
 if(NOT TARGET sead)
   add_subdirectory(../sead)

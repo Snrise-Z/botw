@@ -88,7 +88,7 @@ void AutoPlacementMgr::HeldActor::onActorEvent(ksys::act::Actor* actor, s32 even
 // as branches instead of a jump table.
 void AutoPlacementMgr::threadFn(sead::Thread* thread, s64 message) {
     auto* actor_debug = ksys::act::ActorDebug::instance();
-    if (actor_debug && !actor_debug->hasFlag(ksys::act::ActorDebug::Flag::_10000)) {
+    if (actor_debug && !actor_debug->hasFlag(ksys::act::ActorDebug::Flag::EnableAutoPlacement)) {
         if (message == 5)
             mState.fetchOr(2);
         else
