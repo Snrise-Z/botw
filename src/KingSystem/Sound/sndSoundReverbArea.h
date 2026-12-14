@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadListImpl.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -35,8 +36,8 @@ protected:
     f32 mMerginDistance;              // 0x1c
     f32 mFadeLevel;                   // 0x20
     u32 mEnabled;                     // 0x24
-    u8 _28[8];                        // 0x28
-    u8 _30[8];                        // 0x30
+    /// Node used by SoundReverbAreaMgr to link registered areas.
+    sead::ListNode mListNode;  // 0x28
 };
 KSYS_CHECK_SIZE_NX150(SoundReverbArea, 0x38);
 

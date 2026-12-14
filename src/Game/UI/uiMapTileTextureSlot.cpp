@@ -1,6 +1,7 @@
 #include "Game/UI/uiMapTileTextureSlot.h"
 
 #include <gfx/seadGraphics.h>
+#include "Game/UI/uiMapTileTextureResource.h"
 
 namespace uking::ui {
 
@@ -12,6 +13,30 @@ MapTileTextureHandle::~MapTileTextureHandle() {
         delete mResHandle;
         mResHandle = nullptr;
     }
+}
+
+// NON_MATCHING: register allocation and instruction scheduling differ; the calls and the values
+// written are identical.
+void MapTileTextureHandle::applyLoadedMapTileTexture() {
+    if (!mResHandle)
+        return;
+
+    mResHandle->parseResource(nullptr);
+    auto* resource = mResHandle->getResource();
+    if (!resource)
+        return;
+
+    auto* tile_resource = sead::DynamicCast<MapTileTextureResource>(resource);
+
+    if (!mMaterial)
+        return;
+
+    auto* graphics = sead::Graphics::instance();
+    graphics->lockDrawContext();
+    materialTexture(mMaterial) = tile_resource->getTextureInfo();
+    graphics->unlockDrawContext();
+
+    mLoadState = 4;
 }
 
 MapTileTextureSlot::~MapTileTextureSlot() {}

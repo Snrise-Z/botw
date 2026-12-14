@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadOffsetList.h>
 #include <environment/aglEnvObj.h>
 #include <gfx/seadColor.h>
 #include <math/seadMatrix.h>
@@ -29,16 +30,13 @@ class LightPrePass;
 
 namespace agl::env {
 
-// TODO: this type is nested inside agl::env::EnvObj, which has not been decompiled yet.
-struct ViewData;
-
-// TODO: this class has not been decompiled yet. The interface of agl::env::EnvObj is
-// declared here so that gsys::PointLight has the correct vtable layout; the members that
-// gsys::PointLight uses are declared as well.
-class PointLight : public agl::utl::IParameterObj, public agl::utl::INamedObj {
+// TODO: this class has not been decompiled yet. Its interface is declared here so that
+// gsys::PointLight has the correct vtable layout; the members that gsys::PointLight uses are
+// declared as well.
+class PointLight : public EnvObj {
 public:
     PointLight();
-    virtual ~PointLight();
+    ~PointLight() override;
 
     virtual bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* info) const;
     virtual const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfo() const;
@@ -48,18 +46,15 @@ public:
     virtual void drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
                            const sead::Matrix44f& mtx2, int index) const;
     virtual void callbackLoadData();
-    virtual sead::SafeString getEnvObjName() const;
-    virtual sead::SafeString getGroupName() const;
-    virtual sead::SafeString getObjName() const;
+    virtual const sead::SafeString& getEnvObjName() const;
+    virtual const sead::SafeString& getGroupName() const;
+    virtual const sead::SafeString& getObjName() const;
     virtual bool isHostIOEnabled() const;
     virtual s32 getObjType() const;
     virtual void copyFromImpl_(const EnvObj& other);
     virtual s16 getTypeID() const;
 
 protected:
-    // Data inherited from agl::env::EnvObj, which has not been decompiled yet.
-    u8 _38[0xd8];  // 0x38
-
     agl::utl::Parameter<sead::Color4f> mDiffuseColor;   // 0x110
     agl::utl::Parameter<sead::Color4f> mSpecularColor;  // 0x138
     agl::utl::Parameter<sead::Vector3f> mPosition;      // 0x160
@@ -102,6 +97,9 @@ public:
     static const agl::env::TypeInfo* sTypeInfo;
 
     using Light = PointLight;
+
+    u8 _00[0x260];                                         // 0x000
+    sead::OffsetList<LightRigObj<PointLight>> mInstances;  // 0x260
 };
 
 extern template class LightRigObj<PointLight>;
