@@ -117,33 +117,4 @@ Bgm* allocBgm(const BgmArg& arg);
 /// 0x7100ffdc80: returns the currently playing Bgm, if any.
 PrioritizedBgm* getBgm();
 
-/// Base class of event BGMs. FIXME: only the members needed by other decompiled code are
-/// modelled.
-class EventBgm : public Bgm {
-public:
-    SEAD_RTTI_OVERRIDE(EventBgm, Bgm)
-    explicit EventBgm(const BgmArg& arg);
-
-private:
-    u8 _28[0x1c0];  // 0x28
-};
-
-/// Base class of the "Remains" event battle BGMs.
-class EventBgmRemainsBattleBase : public EventBgm {
-public:
-    SEAD_RTTI_OVERRIDE(EventBgmRemainsBattleBase, EventBgm)
-
-    /// Set while the weather tag requests the RemainsElectric battle music.
-    bool mIsElecBattle;  // 0x1e8
-};
-
-class EventBgmRemainsElecBattle : public EventBgmRemainsBattleBase {
-public:
-    SEAD_RTTI_OVERRIDE(EventBgmRemainsElecBattle, EventBgmRemainsBattleBase)
-};
-
-/// Returns the currently playing "RemainsElecBattleBgm", if it is playing.
-/// 0x7100ffe2d0
-EventBgmRemainsElecBattle* getRemainsElecBattleBgmMaybe();
-
 }  // namespace ksys::snd

@@ -4,7 +4,7 @@
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/Event/evtEvent.h"
 #include "KingSystem/Event/evtManager.h"
-#include "KingSystem/Sound/sndBgm.h"
+#include "KingSystem/Sound/sndEventBgmRemainsElecBattle.h"
 #include "KingSystem/World/worldEnvMgr.h"
 #include "KingSystem/World/worldManager.h"
 #include "KingSystem/World/worldSkyMgr.h"
