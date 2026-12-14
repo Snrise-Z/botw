@@ -62,8 +62,9 @@ private:
 
     evfl::ActionDoneHandler mDoneHandler;  // 0x388
 
-    bool mStarted = false;          // 0x3b8
-    bool _3b9 = false;              // 0x3b9
+    bool mStarted = false;  // 0x3b8
+    // 0x3b9 (unused: the constructor and enter_ zero it, but nothing reads it)
+    bool _3b9 = false;
     bool mIsResourceOwner = false;  // 0x3ba
     s32 mSignalType = 0;            // 0x3bc
 };

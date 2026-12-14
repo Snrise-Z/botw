@@ -24,10 +24,10 @@ public:
 
     virtual void calc();
     virtual void stop(f32 fade_time);
-    virtual void execOnBusConnect();
+    virtual bool execOnBusConnect();
     virtual void execOnBusDisconnect();
-    virtual void updateBusData(s32 channel, void** buffers, void* out, SampleFormat format,
-                               f32 gain, DeviceType device);
+    virtual void updateBusData(s32 channel, void** buffers, s32 size, SampleFormat format, f32 gain,
+                               DeviceType device);
     virtual void drawInformation(sead::DrawContext* draw_context,
                                  sead::TextWriter* text_writer) const;
 };
