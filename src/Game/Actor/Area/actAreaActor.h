@@ -101,6 +101,11 @@ public:
     static ksys::phys::ContactPointInfo*
     getContactPointInfoMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Returns whether the actor acquired by @a accessor is an AreaActor whose contact layers
+    /// have already been configured. The body (0x7100e26eec) has not been decompiled yet; only
+    /// its signature is known.
+    static bool isContactLayersEnabled(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// Enables or disables characters standing on the area collision.
     void setCharacterStandingOnEnabled(bool enabled);
     bool isCharacterStandingOnEnabled() const;
