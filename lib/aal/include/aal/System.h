@@ -145,6 +145,9 @@ public:
     AudioFrameProcessMgr* getAudioFrameProcessMgr() const { return mAudioFrameProcessMgr; }
     bool isEnabled() const { return mEnabled; }
 
+    /// Heap used as the parent for temporary audio heaps.
+    sead::Heap* getHeap() const { return mHeap; }
+
     void drawInformation3D(sead::DrawContext* context, const sead::Camera& camera,
                            const sead::Projection& projection,
                            const sead::Viewport& viewport) const;
@@ -178,7 +181,7 @@ private:
     DevAssetManager* mDevAssetManager = nullptr;                    // 0xd0
     DebugMessageMgr* mDebugMessageMgr = nullptr;                    // 0xd8
     void* _e0 = nullptr;                                            // 0xe0
-    void* _e8 = nullptr;                                            // 0xe8
+    sead::Heap* mHeap = nullptr;                                    // 0xe8
     VolumeViewer* mVolumeViewer = nullptr;                          // 0xf0
     void* _f8 = nullptr;                                            // 0xf8
     LoopAssetListReader mLoopAssetListReader{nullptr};              // 0x100

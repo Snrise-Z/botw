@@ -12,7 +12,10 @@ class FixedNamedObj : public NamedObj {
 public:
     FixedNamedObj() {}
 
-    void setObjName(const sead::SafeStringBase<char>& name) override;
+    void setObjName(const sead::SafeStringBase<char>& name) override {
+        mFixedName = name;
+        mObjName = mFixedName;
+    }
 
 private:
     sead::FixedSafeString<N> mFixedName;  // 0x18

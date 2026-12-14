@@ -37,7 +37,7 @@ public:
     void initializeComponent(const ModelSceneConfig* config, sead::Heap* heap);
     void setUpComponent(s32 size, sead::Heap* heap, sead::Heap* heap2);
 
-private:
+protected:
     const ModelSceneConfig* mConfig = nullptr;     // 0x08
     agl::utl::DebugTexturePage mDebugTexturePage;  // 0x10
 };
