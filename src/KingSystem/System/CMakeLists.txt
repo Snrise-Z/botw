@@ -25,6 +25,10 @@ target_sources(uking PRIVATE
     UI/euiConstantBuffer.h
     UI/euiControlBase.h
     UI/euiDrawInfoEx.h
+    UI/euiEffectLinkUser.cpp
+    UI/euiEffectLinkUser.h
+    UI/euiEffectUser.cpp
+    UI/euiEffectUser.h
     UI/euiFontMgr.cpp
     UI/euiFontMgr.h
     UI/euiGrammar.cpp
