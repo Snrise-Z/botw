@@ -286,8 +286,13 @@ private:
     float mClimateTransitionProgress = 1.0;
     float mMapEdgeWindSpeed = 1.0;
     float mManualWindSpeed = 5.0;
+
+public:
+    // Written by the weather tag AI.
     float mTempDirectDayExtra = PlaceholderTemp;
     float mTempDirectNightExtra = PlaceholderTemp;
+
+private:
     float mTempDirectDay = PlaceholderTemp;
     float mTempDirectNight = PlaceholderTemp;
     float _770 = 0.0;
@@ -302,7 +307,12 @@ private:
     int mWeatherTypeTimer = 0;
     TemperatureExtreme mTempExtreme = TemperatureExtreme::None;
     int _79c = 0;
+
+public:
+    // Written by the weather tag AI to mark the temperature override as pending.
     int mTempDirectTimer = 0;
+
+private:
     int mTempDirectDayTimer = 0;
     int mTempDirectNightTimer = 0;
     u32 _7ac = 0;
