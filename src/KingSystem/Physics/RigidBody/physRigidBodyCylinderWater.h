@@ -13,7 +13,7 @@ public:
 
     CylinderWaterRigidBody(hkpRigidBody* hk_body, CylinderWaterShape* shape,
                            ContactLayerType layer_type, const sead::SafeString& name,
-                           bool set_flag_10, sead::Heap* heap);
+                           bool owns_shape, sead::Heap* heap);
     ~CylinderWaterRigidBody() override;
 
     void setRadius(float radius);
@@ -30,13 +30,14 @@ public:
 protected:
     Shape* getShape_() override;
     const Shape* getShape_() const override;
-    u32 getCollisionMasks(RigidBody::CollisionMasks* masks, const u32* unk,
+    u32 getCollisionMasks(RigidBody::CollisionMasks* masks, const u32* shape_key,
                           const sead::Vector3f& contact_point) override;
 
 private:
     CylinderWaterShape* mShape{};
-    /// Only initialised by the constructor; no decompiled function reads it.
-    float mVolumeScale = 1.0;
+    /// Water flow speed factor. Set from the unit parameter of the same name by the owning AI;
+    /// defaults to 1.0 when no AI controls the body.
+    float mFlowSpeedFactor = 1.0;
 };
 KSYS_CHECK_SIZE_NX150(CylinderWaterRigidBody, 0xE0);
 

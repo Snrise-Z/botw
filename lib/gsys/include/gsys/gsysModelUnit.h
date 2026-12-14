@@ -12,10 +12,15 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
+#include "KingSystem/Utils/Types.h"
 #include "gsys/gsysModelUnitDrawArray.h"
 
 namespace agl {
 class UniformBlock;
+}
+
+namespace sead {
+class Heap;
 }
 
 namespace gsys {
@@ -26,6 +31,7 @@ enum class RenderOption;
 enum class RenderViewOption;
 }  // namespace ModelEnum
 
+class MemBuffer;
 class ModelRenderData;
 class ModelRenderUnit;
 class ModelScene;
@@ -35,14 +41,14 @@ class ModelViewData;
 using ModelUnitCallback = sead::IDelegate1<const ModelUnitCallbackArg&>;
 using ModelUnitCallbackStorage = sead::AnyDelegate1<const ModelUnitCallbackArg&>;
 
-// TODO
 class ModelUnit {
     SEAD_RTTI_BASE(ModelUnit)
 public:
-    // TODO: is this an enum/enum class or a class?
     enum class BoolType;
 
     enum class Flag {
+        Dirty = 1,
+        HasViewData = 2,
         DebugWorldCallback = 4,
         DebugDrawCallback = 8,
     };
@@ -59,11 +65,31 @@ public:
         Force = 1,
     };
 
+    /// Per-material state used by the renderer.
+    struct MaterialInfo {
+        u32 mRenderOptionMask;  // 0x00
+        u16 mXluZPrePassID;     // 0x04
+        u16 mFlags;             // 0x06
+        u16 mUserQueueMask;     // 0x08
+        u8 mRenderStateBit;     // 0x0a
+    };
+    KSYS_CHECK_SIZE_NX150(MaterialInfo, 0xc);
+
+    /// Per-view, per-material state used by the renderer.
+    struct ViewMaterialInfo {
+        u16 mShapeMask;             // 0x00
+        u16 mRenderViewOptionMask;  // 0x02
+        u8 mVisibleFlags;           // 0x04
+        u8 _05[0x08 - 0x05];
+        u32 mShapeCullingMask;  // 0x08
+    };
+    KSYS_CHECK_SIZE_NX150(ViewMaterialInfo, 0xc);
+
     ModelUnit();
     virtual ~ModelUnit();
 
-    // FIXME
-    virtual void createDrawArray(const ModelUnitDrawArray::CreateArg& arg, sead::Heap* heap);
+    virtual ModelUnitDrawArray* createDrawArray(const ModelUnitDrawArray::CreateArg& arg,
+                                                sead::Heap* heap);
 
     virtual sead::SafeString getName() const;
 
@@ -123,7 +149,7 @@ public:
     virtual void setMaterialParamColor4f(int material_idx, int param_idx,
                                          const sead::Color4f& value);
 
-    virtual const sead::Color4f& getMaterialParamColor3f(int material_idx, int param_idx) const;
+    virtual sead::Color4f getMaterialParamColor3f(int material_idx, int param_idx) const;
     virtual void setMaterialParamColor3f(int material_idx, int param_idx,
                                          const sead::Color4f& value);
 
@@ -138,7 +164,7 @@ public:
                                                  sead::Matrix34f* matrix);
 
     virtual float getMaterialParamXluAlpha(int material_idx, int param_idx) const;
-    virtual void setMaterialParamXluAlpha(int material_idx, int param_idx, float xlu_alpha);
+    virtual bool setMaterialParamXluAlpha(int material_idx, int param_idx, float xlu_alpha);
 
     virtual void clearMaterialParameter(int material_idx);
     virtual void clearTexture(int unk);
@@ -151,7 +177,6 @@ public:
 
     virtual int getShapeNum() const = 0;
 
-    // TODO: reference or pointer?
     virtual ModelRenderUnit* getModelRenderUnit(int idx) = 0;
     virtual const ModelRenderUnit* getModelRenderUnit(int idx) const = 0;
 
@@ -174,7 +199,7 @@ public:
 
     virtual void setLodLevelNum(int lod_level_num);
 
-    virtual void check(BoolType) const;
+    virtual bool check(BoolType) const;
     virtual void calcBounding();
     virtual void bind(const ModelScene* scene);
     virtual void bindResource();
@@ -185,7 +210,18 @@ public:
                                const ModelViewData* model_view_data, int);
     virtual void calcBeforeDraw(ModelScene* scene, const gsys::ModelViewData* model_view_data, int);
     virtual void forceCalcDrawSetup();
-    virtual void setUpMaterialImpl(int, sead::Heap* heap);
+    virtual bool setUpMaterialImpl(int, sead::Heap* heap);
+
+    // Non-virtual methods.
+    bool setUpModelUnit(sead::Heap* heap);
+    bool setUpModelUnit(MemBuffer* buffer, sead::Heap* heap);
+    void setLodParameter(float lod0, float lod1, int view_index);
+    void setXluAlpha(float alpha, int material_idx, int view_index);
+    bool setUpMaterialAndShape(int material_idx, sead::Heap* heap);
+    void enableRenderViewOption(int material_idx, ModelEnum::RenderViewOption option, bool enabled,
+                                int view_index);
+    void gatherVisibleModelRenderUnit();
+    void setMaterialVisibleAll(bool visible);
 
     ModelRenderData* getRenderData() const { return mRenderData; }
     void setRenderData(ModelRenderData* data) { mRenderData = data; }
@@ -193,37 +229,38 @@ public:
     ModelUnitDrawArray* getDrawArray() const { return mDrawArray; }
 
 protected:
-    sead::TypedBitFlag<Flag, u8> mFlags;
-    s8 mUnkIndex;
-    s8 mNumLods;
-    sead::BitFlag16 mVisibilityMask;
-    u8 mDepthShadowCascade;
-    u16 mCalcWeight;
-    sead::TypedBitFlag<Attribute, u16> mAttributeFlags;
-    u16 _14;
-    u16 _16;
-    void* _18;
-    void* _20;
-    ModelUnitDrawArray* mDrawArray;
-    void* _30;
-    void* _38;
-    sead::Vector3f _40;
-    u32 _4c;
-    sead::Vector3f* _50;
-    void* _58;
-    void* _60;
-    void* mMaterialInfo;
-    void* _70;
-    void* _78;
-    void* _80;
-    ModelRenderData* mRenderData;
-    void* _90;
-    ModelUnitCallbackStorage mCallback;
-    sead::SafeString mName;
+    sead::TypedBitFlag<Flag, u8> mFlags;                 // 0x08
+    s8 mUnkIndex;                                        // 0x09
+    s8 mNumLods;                                         // 0x0a
+    sead::BitFlag16 mVisibilityMask;                     // 0x0c
+    u8 mDepthShadowCascade;                              // 0x0e
+    u8 mRenderOptionFlags;                               // 0x0f
+    u16 mShapeNum;                                       // 0x10
+    sead::TypedBitFlag<Attribute, u16> mAttributeFlags;  // 0x12
+    u16 mCullResult;                                     // 0x14
+    u16 mNumVisibleRenderUnits;                          // 0x16
+    u32 mFrame;                                          // 0x18
+    s16 mCullingId;                                      // 0x1c
+    u16 mQueueFlags;                                     // 0x1e
+    ModelRenderUnit** mVisibleRenderUnits;               // 0x20
+    ModelUnitDrawArray* mDrawArray;                      // 0x28
+    void* mQueueData;                                    // 0x30
+    void* mQueueData2;                                   // 0x38
+    sead::Vector4f mUnitBound;                           // 0x40
+    sead::Vector4f* mUnitBoundPtr;                       // 0x50
+    ViewMaterialInfo* mViewMaterialInfo;                 // 0x58
+    ModelViewData* mViewData;                            // 0x60
+    MaterialInfo* mMaterialInfo;                         // 0x68
+    agl::UniformBlock* mUserUniformBlocks[3];            // 0x70
+    ModelRenderData* mRenderData;                        // 0x88
+    void* mCullCallback;                                 // 0x90
+    ModelUnitCallbackStorage mCallback;                  // 0x98
+    sead::SafeString mName;                              // 0xb8
 
 #ifdef SEAD_DEBUG
     sead::TypedBitFlag<ORFlag, u8> mORFlags;
 #endif
 };
+KSYS_CHECK_SIZE_NX150(ModelUnit, 0xc8);
 
 }  // namespace gsys

@@ -43,6 +43,11 @@ inline sead::Vector3f lerp(const sead::Vector3f& a, const sead::Vector3f& b, flo
 /// Projects `v` onto the plane whose normal is `normal` (which must be unit length).
 void projectOnPlane(sead::Vector3f* out, const sead::Vector3f& v, const sead::Vector3f& normal);
 
+/// Builds a rotation matrix whose Y axis is `up` and whose X axis is perpendicular to both
+/// `up` and `forward`, with `pos` as its translation.
+void makeMtxFromForwardAndUp(sead::Matrix34f* mtx, const sead::Vector3f& forward,
+                             const sead::Vector3f& up, const sead::Vector3f& pos);
+
 inline bool isVectorInvalid(const sead::Vector3f& vec) {
     for (int i = 0; i < 3; ++i) {
         if (std::isnan(vec.e[i]))
@@ -64,5 +69,10 @@ inline sead::Vector3f getCol(const sead::Matrix34f& mtx, int col) {
     mtx.getBase(result, col);
     return result;
 }
+
+/// Builds a matrix whose Z axis points along `dir` and whose translation is `pos`, resolving the
+/// other axes from the `up` reference vector. `flag` is unused by the original code.
+void makeDirMtx(sead::Matrix34f& mtx, const sead::Vector3f& dir, const sead::Vector3f& up,
+                const sead::Vector3f& pos, bool flag);
 
 }  // namespace ksys::util

@@ -1,5 +1,9 @@
 #pragma once
 
+namespace sead {
+class Heap;
+}
+
 namespace gsys {
 
 class Model;
@@ -14,7 +18,8 @@ public:
     virtual void onAddModel(Model* model);
     virtual void onAddModelUnit(ModelUnit* unit);
     virtual void initMaterialShaderParamCallbacks(ModelUnit* unit);
-    virtual void onSetUpModelUnitMaterialAndShape(ModelUnit* unit);
+    virtual void onSetUpModelUnitMaterialAndShape(ModelUnit* unit, int material_idx,
+                                                  sead::Heap* heap);
     virtual void onAddModelScene(ModelScene* scene);
     virtual void onRemoveModel(Model* model);
     virtual void callback7();

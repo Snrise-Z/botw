@@ -223,6 +223,118 @@ void PictureLoader::requestLoad(const LoadArg& arg) {
     mCriticalSection.unlock();
 }
 
+// NON_MATCHING: the compiler emits the request-pool scan, the queue removal and the state range
+// test with a different loop shape and register allocation. The original keeps a one-iteration copy
+// loop for the removal and an unsigned range test for the state, while this build uses a straight-
+// line indexed load/store and a plain comparison. Every request-pool field update, queue edit and
+// state transition is identical.
+void PictureLoader::requestUnload() {
+    if (!mHandle)
+        return;
+
+    mCriticalSection.lock();
+
+    Request* pending_request = nullptr;
+    Request* free_slot = nullptr;
+    const s32 size = mData.mQueue.size();
+    for (s32 i = 0; i < size; i++) {
+        Request* node = mData.mQueue[i];
+        if (node->mType == cRequestTypeFree)
+            free_slot = node;
+        else if (node->mType == cRequestTypeQueued)
+            pending_request = node;
+    }
+
+    if (free_slot) {
+        mData.mRequestArg.mPath.clear();
+        mData.mRequestArg.mName.clear();
+        mData.mRequestArg.mSuffix = sead::SafeString();
+        mData.mRequestArg.mDecodeParam = 8;
+        mData.mRequestArg.mTextureSlot = 0;
+        mData.mRequestArg.mSlotAssigned = 0;
+        mData.mRequestArg.mRetryLimit = 100;
+
+        const s32 index = mData.mQueue.indexOf(free_slot);
+        if (index < mData.mQueue.size()) {
+            Request* node = mData.mQueue(index);
+            node->mNext = mData.mFreeList;
+            mData.mFreeList = node;
+        }
+        mData.mQueue.erase(index, 1);
+    }
+
+    if (mData.mState < State::ReleaseWaitStart) {
+        if (!pending_request) {
+            if (mData.mQueue.size() < mData.mQueue.capacity()) {
+                Request* node = mData.mFreeList;
+                mData.mFreeList = node->mNext;
+                node->mType = cRequestTypeFree;
+                mData.mQueue.insert(0, node);
+                node->mType = cRequestTypeQueued;
+            }
+
+            if (mMaterial)
+                materialTexMap(mMaterial)->mTexture = &mTextureInfo;
+            if (mAnimator)
+                mAnimator->Stop(0.0f);
+            mApplied = false;
+        }
+
+        if (!mData.mTaskHandle) {
+            LowPrioThreadMgr::Request request;
+            request.delegate = &mTaskDelegate;
+            request.user_data = nullptr;
+            request.remove_callback = &mRemoveCallback;
+            request.post_callback = &mPostRunCallback;
+            request.handle = mData.mTaskHandle;
+            request.task = nullptr;
+            mData.mTaskHandle = LowPrioThreadMgr::instance()->submitRequest(request);
+        }
+    }
+
+    mCriticalSection.unlock();
+}
+
+void PictureLoader::release() {
+    mCriticalSection.lock();
+
+    s32 i = 0;
+    while (i < mData.mQueue.size()) {
+        Request* node = mData.mQueue(i);
+        node->mNext = mData.mFreeList;
+        mData.mFreeList = node;
+        i++;
+    }
+    mData.mQueue.clear();
+
+    auto* handle = mData.mTaskHandle;
+    mData.mState = State::Released;
+    mCriticalSection.unlock();
+
+    if (handle && handle->hasTask())
+        handle->removeTaskFromQueue();
+
+    if (mMaterial)
+        materialTexMap(mMaterial)->mTexture = &mTextureInfo;
+    if (mAnimator)
+        mAnimator->Stop(0.0f);
+
+    mApplied = false;
+
+    if (!mHandle)
+        return;
+
+    auto* res = mHandle->getResource();
+    if (res) {
+        const sead::RuntimeTypeInfo::Interface* type_info =
+            PictureResource::getRuntimeTypeInfoStatic();
+        if (res->checkDerivedRuntimeTypeInfo(type_info))
+            static_cast<PictureResource*>(res)->clearTextureRefs();
+    }
+
+    mHandle->requestUnload();
+}
+
 // NON_MATCHING: basic block layout and register allocation differ only; the queue processing, the
 // texture teardown and the resubmit/finalize decisions are identical.
 void PictureLoader::processRequestQueue(ksys::TaskPostRunResult* result,
