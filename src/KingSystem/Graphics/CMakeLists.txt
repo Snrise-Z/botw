@@ -1,5 +1,6 @@
 target_sources(uking PRIVATE
   aglDebugTexturePage.h
+  aglDepthShadow.h
   aglDrawMethod.h
   aglGPUMemAddrBase.h
   aglIndexStream.h
@@ -12,6 +13,7 @@ target_sources(uking PRIVATE
   aglUniformBlock.h
   aglVertexAttribute.h
   aglVertexBuffer.h
+  aglViewFrustumCulling.h
   DrawMethodList.cpp
   DrawMethodList.h
   FixedDrawMethodList.cpp

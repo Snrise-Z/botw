@@ -9,7 +9,7 @@ class StopASPlay : public StopBase {
     SEAD_RTTI_OVERRIDE(StopASPlay, StopBase)
 public:
     explicit StopASPlay(const InitArg& arg);
-    ~StopASPlay() override;
+    ~StopASPlay() override = default;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;

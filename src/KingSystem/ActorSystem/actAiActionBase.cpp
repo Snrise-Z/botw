@@ -146,13 +146,13 @@ bool ActionBase::takeOver(ActionBase* src, const sead::SafeString& context) {
         ret = reenter(src, context);
     }
 
-    setRootAiFlag(RootAiFlag::_8);
+    setRootAiFlag(RootAiFlag::ChildChanged);
     return ret;
 }
 
 void ActionBase::copyParams(InlineParamPack* dest, bool x) const {
     auto* action = this;
-    while (action->mFlags.isOff(Flag::_80)) {
+    while (action->mFlags.isOff(Flag::IsFork)) {
         action->mParams.copy(dest, x);
         if (action->mFlags.isOff(Flag::DynamicParamChild))
             return;
@@ -176,14 +176,14 @@ void ActionBase::leave() {
 }
 
 void ActionBase::setRootAiFlag(RootAiFlag flag) const {
-    mActor->getRootAi()->_16c.setBit(int(flag));
+    mActor->getRootAi()->mRootAiFlags.setBit(int(flag));
 }
 
 bool ActionBase::reenter_(ActionBase* other, bool x) {
     if (x)
         return true;
     enter_(nullptr);
-    mFlags.set(Flag::_40);
+    mFlags.set(Flag::Reentered);
     return true;
 }
 
@@ -268,11 +268,11 @@ void ActionBase::getParams(ParamNameTypePairs* pairs, bool update_use_count) con
 }
 
 void ActionBase::resetRootAiFlag(RootAiFlag flag) const {
-    mActor->getRootAi()->_16c.resetBit(int(flag));
+    mActor->getRootAi()->mRootAiFlags.resetBit(int(flag));
 }
 
 bool ActionBase::testRootAiFlag2(RootAiFlag2 flag) const {
-    return mActor->getRootAi()->_16e.isOnBit(int(flag));
+    return mActor->getRootAi()->mPrevRootAiFlags.isOnBit(int(flag));
 }
 
 template <typename T>

@@ -4,8 +4,6 @@ namespace uking::action {
 
 StopASPlay::StopASPlay(const InitArg& arg) : StopBase(arg) {}
 
-StopASPlay::~StopASPlay() = default;
-
 void StopASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
     StopBase::enter_(params);
 }

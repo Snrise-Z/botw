@@ -50,7 +50,7 @@ void Object::free() {
         mFlags0.set(Flag0::_8);
 
     if (mLinkData)
-        mLinkData->_57 = 0;
+        mLinkData->mSpawnRequested = false;
 }
 
 // NON_MATCHING
@@ -157,8 +157,8 @@ void Object::registerBaseProc(act::BaseProc* proc) {
     }
     setBaseProcDirect(proc);
 
-    mFlags0.set(Flag0::_80);
-    mFlags0.reset(Flag0::_80000000);
+    mFlags0.set(Flag0::ActorSpawned);
+    mFlags0.reset(Flag0::ActorSpawnPending);
     mHardModeFlags.set(HardModeFlag::ActorCreated);
 }
 
@@ -455,7 +455,7 @@ bool Object::shouldSkipSpawn() const {
 }
 
 bool Object::checkTraverseFlags() const {
-    return mFlags0.isOn(Flag0::_500400);
+    return mFlags0.isOn(Flag0::TraverseFlags);
 }
 
 bool Object::shouldSkipSpawn_(bool x) const {
@@ -467,7 +467,7 @@ bool Object::shouldSkipSpawn_(bool x) const {
     }
 
     if (!x || getActorData().mFlags.isOnBit(ActorData::Flag::NoCreateForStackLink)) {
-        if (mFlags0.isOn(Flag0::_40000000))
+        if (mFlags0.isOn(Flag0::SpawnSkipped))
             return true;
     }
 
@@ -484,7 +484,7 @@ bool Object::x_20() const {
     if (getActorData().mFlags.isOffBit(ActorData::Flag::RevivalEnable))
         return false;
 
-    if (mFlags0.isOff(Flag0::_400400))
+    if (mFlags0.isOff(Flag0::RevivalFlags))
         return false;
 
     if (!shouldSkipSpawn_(false)) {
@@ -498,7 +498,7 @@ void Object::onBaseProcCreated(act::BaseProc* actor) {
         registerBaseProc(actor);
         mFlags0.set(Flag0::ActorCreated);
     } else {
-        mFlags0.reset(Flag0::_80002106);
+        mFlags0.reset(Flag0::ResetOnSpawnFailed);
     }
 }
 
