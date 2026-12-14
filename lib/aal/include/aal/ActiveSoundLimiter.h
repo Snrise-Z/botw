@@ -3,10 +3,14 @@
 #include <basis/seadTypes.h>
 #include <container/seadOffsetList.h>
 #include <container/seadPtrArray.h>
+#include <prim/seadEnum.h>
 
 #include "KingSystem/Utils/Types.h"
 
 namespace aal {
+
+/// The concrete active-sound limiter implementations selectable by group resources.
+SEAD_ENUM(ActiveSoundLimiterType, Invalid, PriorityEarlier, PriorityLater, Earlier, Later)
 
 class SoundSource;
 

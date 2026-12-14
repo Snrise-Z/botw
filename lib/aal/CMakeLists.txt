@@ -46,6 +46,7 @@ add_library(aal OBJECT
   include/aal/DebugDrawer.h
   include/aal/DebugDrawUtil.h
   include/aal/DebugFileIOMgr.h
+  include/aal/DebuggerResult.h
   include/aal/DebugMessageMgr.h
   include/aal/Decibel.h
   include/aal/DevAssetManager.h
@@ -87,6 +88,7 @@ add_library(aal OBJECT
   include/aal/IUnifiable.h
   include/aal/LimiterUtil.h
   include/aal/Listener.h
+  include/aal/ListenerDirectivity.h
   include/aal/ListenerMgr.h
   include/aal/ListenerPoser.h
   include/aal/LoopAssetListReader.h
@@ -111,6 +113,7 @@ add_library(aal OBJECT
   include/aal/SDKFoundation.h
   include/aal/Settings.h
   include/aal/Shape.h
+  include/aal/ShapeCapsule.h
   include/aal/ShapeCylinder.h
   include/aal/ShapeMgr.h
   include/aal/ShapeParam.h
@@ -205,6 +208,7 @@ add_library(aal OBJECT
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
   src/aal/GroupLimiter.cpp
+  src/aal/LimiterUtil.cpp
   src/aal/MarkerController.cpp
   src/aal/NamedObj.cpp
   src/aal/OutputMode.cpp
@@ -238,11 +242,14 @@ add_library(aal OBJECT
   src/ConeFactory.cpp
   src/Handle.cpp
   src/Interior.cpp
+  src/InteriorSet.cpp
+  src/ListenerDirectivity.cpp
   src/ListenerMgr.cpp
   src/ShapeMgr.cpp
   src/ShapeSetupper.cpp
   src/ShapeTemplate.cpp
   src/SimpleTimedFader.cpp
+  src/SoundSource.cpp
   src/SoundSourceUnifier.cpp
   src/SoundSourceUnifierTarget.cpp
   src/SpatialCalculatorFactory.cpp
