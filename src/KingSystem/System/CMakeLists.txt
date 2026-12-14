@@ -45,6 +45,7 @@ target_sources(uking PRIVATE
     UI/euiFontMgr.h
     UI/euiGrammar.cpp
     UI/euiGrammar.h
+    UI/euiLayoutEx.cpp
     UI/euiLayoutEx.h
     UI/euiMessageMgr.cpp
     UI/euiMessageMgr.h
