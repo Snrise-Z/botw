@@ -60,7 +60,7 @@ void InfoData::init(u8* data, sead::Heap* heap, sead::Heap* debug_heap) {
     }
 
     mNumActors = mActorsIter->getSize();
-    _88 = 0;
+    mNumDebugEntriesUsed = 0;
     mDebugHeap = debug_heap;
     mTagsIdx = mRootIter->getKeyIndex("tags");
     mProfileIdx = mRootIter->getKeyIndex("profile");
