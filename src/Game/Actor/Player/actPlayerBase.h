@@ -298,6 +298,11 @@ public:
     virtual s32 getExtraEnergy();                                                    // 0xa10
     virtual void clearStatusEffects();                                               // 0xa18
 
+    /// Returns the player position used as the origin for the Magnesis rune.
+    static sead::Vector3f& getPosCopyMagnesis(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the Magnesis rune may be used by this player.
+    bool runeMgrCheckCanUseMagnesis();
+
     // These player fields have not been decompiled yet.
     u8 _840[0x3fc];  // 0x83c
 

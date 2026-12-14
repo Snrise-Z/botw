@@ -2,6 +2,8 @@ project(aal CXX ASM)
 
 add_library(aal OBJECT
   include/aal/ActiveSoundLimiter.h
+  include/aal/ActiveSoundLimiterEarlier.h
+  include/aal/ActiveSoundLimiterLater.h
   include/aal/ActiveSoundLimiterPriorityEarlier.h
   include/aal/ActiveSoundLimiterPriorityLater.h
   include/aal/Arbiter.h
@@ -27,8 +29,16 @@ add_library(aal OBJECT
   include/aal/Cone.h
   include/aal/ConeFactory.h
   include/aal/Curve.h
+  include/aal/CustomCurve.h
+  include/aal/CustomCurveSegment.h
+  include/aal/CustomCurveType.h
+  include/aal/CustomCurveXmlReader.h
+  include/aal/CustomCurveXmlWriter.h
   include/aal/comm/Command.h
+  include/aal/DebugDrawUtil.h
+  include/aal/DebugDrawer.h
   include/aal/DebugFileIOMgr.h
+  include/aal/DebugMessageMgr.h
   include/aal/Decibel.h
   include/aal/DevAssetManager.h
   include/aal/DevAssetServer.h
@@ -73,6 +83,8 @@ add_library(aal OBJECT
   include/aal/ListenerPoser.h
   include/aal/LoopAssetListReader.h
   include/aal/MarkerInfo.h
+  include/aal/MemoryPool.h
+  include/aal/MemoryPoolManager.h
   include/aal/Meter.h
   include/aal/NamedObj.h
   include/aal/OutputDevice.h
@@ -90,8 +102,12 @@ add_library(aal OBJECT
   include/aal/SDKFoundation.h
   include/aal/Settings.h
   include/aal/Shape.h
+  include/aal/ShapeCylinder.h
   include/aal/ShapeMgr.h
   include/aal/ShapeParam.h
+  include/aal/ShapeSegment.h
+  include/aal/ShapeSetupper.h
+  include/aal/ShapeSphere.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
   include/aal/SoundController.h
@@ -124,12 +140,12 @@ add_library(aal OBJECT
   include/aal/TimedFader.h
   include/aal/UnifiablePosition.h
   include/aal/UnifierSpeakerBalanceTable.h
-  include/aal/VirtualSpeakerPlacement.h
   include/aal/UnitDistanceCurve.h
   include/aal/UnitDistanceCurveReader.h
   include/aal/UnitDistanceCurveXmlReader.h
   include/aal/UnitDistanceCurveXmlWriter.h
   include/aal/VirtualizeMode.h
+  include/aal/VirtualSpeakerPlacement.h
   include/aal/VolumeViewer.h
   include/aal/WorkerTask.h
   include/aal/WorkerThread.h
@@ -137,8 +153,16 @@ add_library(aal OBJECT
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/HardwareManager.h
+  include/nn/atk/detail/SoundArchiveFile.h
+  include/nn/atk/detail/SoundArchiveLoader.h
   include/nn/atk/detail/SoundThread.h
   include/nn/atk/detail/Util.h
+  include/nn/atk/FsSoundArchive.h
+  include/nn/atk/SoundHeap.h
+  include/nn/atk/SoundMemoryAllocatable.h
+  src/aal/ActiveSoundLimiter.cpp
+  src/aal/ActiveSoundLimiterEarlier.cpp
+  src/aal/ActiveSoundLimiterLater.cpp
   src/aal/ActiveSoundLimiterPriorityEarlier.cpp
   src/aal/ActiveSoundLimiterPriorityLater.cpp
   src/aal/AssetInfo.cpp
@@ -148,6 +172,14 @@ add_library(aal OBJECT
   src/aal/AuxBusDataCtrl.cpp
   src/aal/AuxBusDataSerialCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
+  src/aal/CustomCurveXmlReader.cpp
+  src/aal/CustomCurveXmlReaderLoad.cpp
+  src/aal/CustomCurveXmlWriter.cpp
+  src/aal/DebugDrawUtil.cpp
+  src/aal/DebugDrawer.cpp
+  src/aal/DebugFileIOMgr.cpp
+  src/aal/DebugMessageMgr.cpp
+  src/aal/Decibel.cpp
   src/aal/DevAssetServer.cpp
   src/aal/DeviceType.cpp
   src/aal/Emitter.cpp
@@ -193,6 +225,7 @@ add_library(aal OBJECT
   src/Interior.cpp
   src/ListenerMgr.cpp
   src/ShapeMgr.cpp
+  src/ShapeSetupper.cpp
   src/ShapeTemplate.cpp
   src/SimpleTimedFader.cpp
   src/SoundSourceUnifier.cpp
