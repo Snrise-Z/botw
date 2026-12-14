@@ -66,11 +66,11 @@ class PlacementMap {
         StaticLoaded = 1,
         DynamicLoadStarted = 2,
         DynamicLoaded = 3,
-        // The dynamic map got too far away: the static compounds of its objects are disabled,
-        // but the actors still have to be reset by x_9.
-        DynamicUnloadActorsPending = 4,
-        // The actors were reset; the dynamic mubin has yet to be unloaded.
-        DynamicUnloadMubinPending = 5,
+        /// Dynamic map objects have spawned; their static compound instances were disabled and
+        /// the static compound actors are being removed.
+        DynamicUnloadStarted = 4,
+        /// The static compound actors are gone; the dynamic group is released next.
+        DynamicUnloaded = 5,
     };
     KSYS_CHECK_SIZE_NX150(InitStatus, 4);
 

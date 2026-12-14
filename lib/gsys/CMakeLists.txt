@@ -41,12 +41,16 @@ add_library(gsys OBJECT
   include/gsys/gsysModelRenderStatistics.h
   include/gsys/gsysModelSceneBuffer.h
   include/gsys/gsysModelSceneComponent.h
+  include/gsys/gsysModelSceneContext.h
   include/gsys/gsysModelSceneEnv.h
   include/gsys/gsysModelSceneFx.h
   include/gsys/gsysModelSceneGI.h
   include/gsys/gsysModelScenePfx.h
+  include/gsys/gsysModelSceneShadow.h
+  include/gsys/gsysModelSceneStatistics.h
   include/gsys/gsysModelShaderArchive.h
   include/gsys/gsysModelShaderHolder.h
+  include/gsys/gsysModelShaderVariationKey.h
   include/gsys/gsysModelSharedResource.h
   include/gsys/gsysModelViewData.h
   include/gsys/gsysModelViewInfo.h
@@ -88,12 +92,14 @@ add_library(gsys OBJECT
   include/gsys/gsysSystemJob.h
   include/gsys/gsysSystemTask.h
   include/gsys/gsysViewer.h
+  include/gsys/gsysXluZPrePass.h
   include/nn/g3d/AnimFrameCtrl.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
   include/nn/g3d/ResMaterialData.h
   include/nn/g3d/ResModelData.h
   include/nn/g3d/ResShaderArchive.h
+  include/nn/g3d/ResShadingModel.h
   include/nn/g3d/ResShape.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
@@ -135,6 +141,13 @@ add_library(gsys OBJECT
   src/gsys/gsysModelSceneEnv.cpp
   src/gsys/gsysModelSceneFx.cpp
   src/gsys/gsysModelSceneGI.cpp
+  src/gsys/gsysModelScenePfx.cpp
+  src/gsys/gsysModelSceneShadow.cpp
+  src/gsys/gsysModelSceneStatistics.cpp
+  src/gsys/gsysModelShaderHolder.cpp
+  src/gsys/gsysModelShaderProgram.cpp
+  src/gsys/gsysModelShaderVariationKey.cpp
+  src/gsys/gsysModelSharedResource.cpp
   src/gsys/gsysModelUnit.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysParticleConfig.cpp
@@ -148,6 +161,7 @@ add_library(gsys OBJECT
   src/gsys/gsysSystemJob.cpp
   src/gsys/gsysSystemTask.cpp
   src/gsys/gsysViewer.cpp
+  src/gsys/gsysXluZPrePass.cpp
 )
 
 target_compile_options(gsys PRIVATE -fno-exceptions)

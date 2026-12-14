@@ -532,8 +532,8 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree
             if (map->mFolderAndFile.findIndex("_DistanceView") != -1)
                 continue;
 
-            if (map->mInitStatus == PlacementMap::InitStatus::DynamicUnloadActorsPending ||
-                map->mInitStatus == PlacementMap::InitStatus::DynamicUnloadMubinPending ||
+            if (map->mInitStatus == PlacementMap::InitStatus::DynamicUnloadStarted ||
+                map->mInitStatus == PlacementMap::InitStatus::DynamicUnloaded ||
                 map->mDistanceToCurrentMapUnit > 1) {
                 if (pass != 0)
                     continue;
@@ -570,8 +570,7 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree
                 if (map->mInitStatus == PlacementMap::InitStatus::DynamicLoadStarted) {
                     map->resetDynamic();
                     map->mInitStatus = PlacementMap::InitStatus::StaticLoaded;
-                } else if (map->mInitStatus ==
-                           PlacementMap::InitStatus::DynamicUnloadMubinPending) {
+                } else if (map->mInitStatus == PlacementMap::InitStatus::DynamicUnloaded) {
                     map->unload();
                     map->mInitStatus = PlacementMap::InitStatus::StaticLoaded;
                 } else if (map->mInitStatus == PlacementMap::InitStatus::DynamicLoaded) {
@@ -579,7 +578,7 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree
                         continue;
                     map->x_5();
                     PlacementMgr::instance()->auto16();
-                    map->mInitStatus = PlacementMap::InitStatus::DynamicUnloadActorsPending;
+                    map->mInitStatus = PlacementMap::InitStatus::DynamicUnloadStarted;
                 }
                 continue;
             }
