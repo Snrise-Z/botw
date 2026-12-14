@@ -198,16 +198,16 @@ private:
     void loadFlags();
     void handleNewDay(HandleNewDayMode mode);
 
-    bool _20;
-    bool _21;
-    u16 _22;
-    bool _24;
+    bool mIsTimeFlowEnabled;
+    bool mIsTimeUpdateEnabled;
+    u16 mTimeFlags;
+    bool mIsTimePaused;
     int mTimeDivision{};
     int mTimeType{};
     struct {
-        std::array<bool, 4> _0;
-        int _4;
-    } _30[10];
+        std::array<bool, 4> mFlags;
+        int mDivision;
+    } mTimeDivisionCaches[10];
     sead::DelegateEvent<const NewDayEvent&> mNewDaySignal;
     AnimalMasterController mAnimalMasterCtrl;
     float mTime = DefaultTime;
@@ -215,7 +215,7 @@ private:
     float mNewTime = -1.0;
     float mTimeStep = DefaultTimeStep;
     float mBloodMoonTimer = 0.0;
-    float _cc;
+    float mBloodMoonForceProgress;
     float mTimeScale = 1.0;
     gdt::FlagHandle mTimeFlag = gdt::InvalidHandle;
     gdt::FlagHandle mNumberOfDaysFlag = gdt::InvalidHandle;
@@ -249,7 +249,7 @@ private:
     bool mNeedToHandleNewDay{};
     sead::SizedEnum<TimeUpdateMode, u8> mTimeUpdateMode = TimeUpdateMode::Normal;
     sead::SizedEnum<BloodMoonForceMode, u8> mBloodMoonForceMode;
-    bool _14b;
+    bool mIsBloodMoon;
     MoonType mMoonType;
     bool mPlayedDemo103Or997{};
     bool mFindDungeonActivated{};
