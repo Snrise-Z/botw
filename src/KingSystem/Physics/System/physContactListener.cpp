@@ -227,7 +227,8 @@ int ContactListener::notifyContactPointInfo(RigidBody* body_a, RigidBody* body_b
     int result = 1;
 
     if (info_b && info_b->isLayerSubscribed(layer_a) &&
-        info_b->testContactPointDistance(distance) && (info_b->get34() == 0 || !contact_disabled)) {
+        info_b->isContactPointDistanceAcceptable(distance) &&
+        (info_b->getSkipDisabledContacts() == 0 || !contact_disabled)) {
         if (should_notify) {
             point.body_a = body_b;
             point.body_b = body_a;
@@ -251,7 +252,8 @@ int ContactListener::notifyContactPointInfo(RigidBody* body_a, RigidBody* body_b
     }
 
     if (info_a && info_a->isLayerSubscribed(layer_b) &&
-        info_a->testContactPointDistance(distance) && (info_a->get34() == 0 || !contact_disabled)) {
+        info_a->isContactPointDistanceAcceptable(distance) &&
+        (info_a->getSkipDisabledContacts() == 0 || !contact_disabled)) {
         if (should_notify) {
             point.body_a = body_a;
             point.body_b = body_b;
@@ -293,10 +295,10 @@ void ContactListener::notifyLayerContactPointInfo(const TrackedContactPointLayer
         return;
 
     const hkReal distance = event.m_contactPoint->getDistance();
-    if (!tracked_layer.info->testContactPointDistance(distance))
+    if (!tracked_layer.info->isContactPointDistanceAcceptable(distance))
         return;
 
-    if (tracked_layer.info->get34() != 0 && isContactDisabled(event))
+    if (tracked_layer.info->getSkipDisabledContacts() != 0 && isContactDisabled(event))
         return;
 
     ContactPoint point;
