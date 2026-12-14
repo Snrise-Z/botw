@@ -93,11 +93,13 @@ private:
     u8 _1b1 = 0;                                // 0x1b1
     u8 _1b2 = 0;                                // 0x1b2
     u8 _1b3 = 0;                                // 0x1b3
-    u8 _1b4 = 0;                                // 0x1b4
-    const char* mMessageId = nullptr;           // 0x1b8
-    const char* mASKeyName = nullptr;           // 0x1c0
-    u32 mFlags = 0;                             // 0x1c8
-    u32 mDemoFlags;                             // 0x1cc
+    /// Set for actors whose setup is deferred to play(); play() re-enters the setup state
+    /// while such an actor has no proc.
+    bool mNeedsSetup = false;          // 0x1b4
+    const char* mMessageId = nullptr;  // 0x1b8
+    const char* mASKeyName = nullptr;  // 0x1c0
+    u32 mFlags = 0;                    // 0x1c8
+    u32 mDemoFlags;                    // 0x1cc
 };
 KSYS_CHECK_SIZE_NX150(ActorBase, 0x1d0);
 

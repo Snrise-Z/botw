@@ -112,7 +112,7 @@ bool ForestRenderer::stopped(bool is_stopping) {
     if (mState < 5)
         return true;
 
-    if (_220 == 0)
+    if (mNumVertices == 0)
         return true;
 
     if (!StageInfo::sIsFinalTrial && !StageInfo::sIsNotDebugStageAndNotDungeon)
@@ -124,7 +124,7 @@ bool ForestRenderer::stopped(bool is_stopping) {
     if (!(mFlags & 1))
         return false;
 
-    return _60 > 3;
+    return mStopCount > 3;
 }
 
 // NON_MATCHING: register allocation and instruction scheduling differ, and the unchecked resource
@@ -186,11 +186,11 @@ void ForestRenderer::releaseResource(bool immediate) {
         item.mState = 4;
         delete item.mUnit;
         item.mUnit = nullptr;
-        item._48 = -1;
-        item._4c = -1;
-        item._50 = 0;
-        item._40 = 0;
-        item._2c = 0;
+        item.mViewIndex = -1;
+        item.mTreeIndex = -1;
+        item.mModelName = nullptr;
+        item.mTree = 0;
+        item.mNumDrawUnits = 0;
         item.mVisible = 0;
         item.mState = 1;
     }
@@ -245,10 +245,10 @@ void ForestRenderer::requestDraw() {
     if (mState < 5)
         return;
 
-    if (_220 == 0)
+    if (mNumVertices == 0)
         return;
 
-    if (mState == 6 && (mFlags & 1) && _60 > 3)
+    if (mState == 6 && (mFlags & 1) && mStopCount > 3)
         return;
 
     mFlags |= 8;
@@ -263,13 +263,13 @@ void ForestRenderer::requestDraw() {
                 continue;
 
             gsys::ModelUnitDrawArray* draw_array = item.mUnit->getDrawArray();
-            draw_array->mDrawData = item.mArray.data() + (item._28 << 10);
-            draw_array->mNumDrawUnits = item._2c;
-            draw_array->setSize(item._2c);
+            draw_array->mDrawData = item.mArray.data() + (item.mBufferIndex << 10);
+            draw_array->mNumDrawUnits = item.mNumDrawUnits;
+            draw_array->setSize(item.mNumDrawUnits);
 
-            item._30 = item._2c;
-            item._2c = 0;
-            item._28 = 1 - item._28;
+            item.mSubmittedNumDrawUnits = item.mNumDrawUnits;
+            item.mNumDrawUnits = 0;
+            item.mBufferIndex = 1 - item.mBufferIndex;
         }
 
         ++mState;
@@ -336,15 +336,15 @@ void ForestRenderer::Instance::release() {
 void ForestRenderer::Unit::release() {
     if (mState) {
         mDrawUnits.freeBuffer();
-        _0c = 0;
-        _10 = 0;
-        _18 = 0;
-        _30 = 0;
-        _38 = 0;
-        _3d = 0xff;
-        _3c = 0xff;
-        _3b = 0xff;
-        _40 = 0;
+        mStateFlags = 0;
+        mNumVertices = 0;
+        mVertexBuffer = 0;
+        mModelResource = 0;
+        mVertexIndex = 0;
+        mCalcViewOption = 0xff;
+        mRenderOption = 0xff;
+        mRenderViewOption = 0xff;
+        mVertexRange = 0;
         mState = 0;
     }
 }
@@ -364,10 +364,10 @@ ForestRenderer::ModelDrawObjMgr::~ModelDrawObjMgr() {
 ForestRenderer::Item::~Item() {
     delete mUnit;
     mUnit = nullptr;
-    _48 = -1;
-    _4c = -1;
-    _50 = 0;
-    _40 = 0;
+    mViewIndex = -1;
+    mTreeIndex = -1;
+    mModelName = nullptr;
+    mTree = 0;
     mArray.freeBuffer();
 }
 

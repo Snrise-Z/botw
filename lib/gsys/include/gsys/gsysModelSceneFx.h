@@ -1,10 +1,13 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
+#include <container/seadPtrArray.h>
 #include <utility/aglParameterObj.h>
 
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysModelSceneComponent.h"
+#include "gsys/gsysOfxRig.h"
 
 namespace sead {
 class Heap;
@@ -12,6 +15,10 @@ class Heap;
 
 namespace agl::env {
 class EnvObjMgr;
+}
+
+namespace agl::fx {
+class OccludedEffectMgr;
 }
 
 namespace gsys {
@@ -23,6 +30,29 @@ public:
         CreateArg();
 
         u32 mNumViews;  // 0x00
+    };
+
+    /// Owns the occluded effect instances and hooks belonging to a rig type.
+    template <typename Rig, typename Impl>
+    class OfxResMgr {
+    public:
+        OfxResMgr() = default;
+        virtual ~OfxResMgr();
+
+        void initialize(int num_objs, int num_hooks, agl::env::EnvObjMgr* env_obj_mgr,
+                        agl::fx::OccludedEffectMgr* ofx_mgr, sead::Heap* heap);
+        void update();
+
+    private:
+        using Obj = typename OfxRig<Impl>::OfxObj;
+        using Hook = typename OfxRig<Impl>::OfxHook;
+
+        sead::PtrArray<Hook> mFreeHooks;  // 0x08
+        sead::PtrArray<Hook> mUsedHooks;  // 0x18
+        sead::PtrArray<Obj> mFreeObjs;    // 0x28
+        sead::PtrArray<Obj> mUsedObjs;    // 0x38
+        sead::Buffer<Hook> mHookBuffer;   // 0x48
+        sead::Buffer<Obj> mObjBuffer;     // 0x58
     };
 
     ModelSceneFx();
