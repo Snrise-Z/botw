@@ -32,11 +32,12 @@ protected:
     // dynamic_param at offset 0x20
     sead::SafeString* mNodeName_d{};
     // dynamic_param at offset 0x28
-    const sead::Vector3f* mRotOffset_d{};
+    sead::Vector3f* mRotOffset_d{};
     // dynamic_param at offset 0x30
-    const sead::Vector3f* mTransOffset_d{};
+    sead::Vector3f* mTransOffset_d{};
     // offset 0x38
     ksys::act::ModelBindInfo mModelBindInfo;
 };
+KSYS_CHECK_SIZE_NX150(BindAction, 0xd8);
 
 }  // namespace uking::action
