@@ -61,9 +61,9 @@ bool PreyNormal::init_(sead::Heap* heap) {
 }
 
 // NON_MATCHING: pure codegen differences. The compiler keeps a different set of values in
-// callee-saved registers, commonly reuses the result of hasProc() instead of calling it again,
-// and merges adjacent stores when resetting the timers and clearing mTargetType/mTargetNoticeLevel.
-// The control flow, the calls and every stored value are identical.
+// callee-saved registers, reuses the result of hasProc() instead of calling it again, and merges
+// or orders the stores differently when resetting timers and clearing members. The control flow,
+// the calls and every stored value are identical.
 void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
     mTargetPos.set(0.0f, 0.0f, 0.0f);
     mAwarenessTarget = nullptr;
@@ -78,8 +78,8 @@ void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
     mTargetAttentionTimer.reset(-1.0f);
     mEnvWaitTimer.reset(1.0f, 0.0f);
     mTargetLink.reset();
-    mTimer258.reset(-1.0f);
-    mTargetReactionTimer.reset(-1.0f);
+    mTimer258.reset(-1.0f, 0.0f);
+    mTargetReactionTimer.reset(-1.0f, 0.0f);
     mTimer328.reset(5.0f);
     mTimer334.reset(900.0f);
 
@@ -135,7 +135,7 @@ void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
                 mTargetNoticeLevel = 0.0f;
             }
 
-            mTargetAttentionTimer.reset(30.0f);
+            mTargetAttentionTimer.reset(75.0f);
             mTargetPos = uking::act::getPlayerPosition();
             if (testRootAiFlag2(ksys::act::ai::RootAiFlag2::InBattle))
                 changeToDamageEscapeIfNeeded();
@@ -155,7 +155,7 @@ void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
             mTargetNoticeLevel = 0.0f;
         }
 
-        mTargetAttentionTimer.reset(30.0f);
+        mTargetAttentionTimer.reset(75.0f);
         mTargetPos = uking::act::getPlayerPosition();
         tryChangeToEscape();
         return;
@@ -208,7 +208,7 @@ void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
         mTargetPos = mEnemy->getTargetInfo().mPosition;
     }
 
-    mTargetAttentionTimer.reset(30.0f);
+    mTargetAttentionTimer.reset(75.0f);
     changeToDamageEscapeIfNeeded();
 }
 
