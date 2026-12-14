@@ -33,7 +33,7 @@ private:
 
     bool mEnabled;                   // 0x08
     sead::Vector4f mParams;          // 0x0c (unused by the decompiled functions; default zero)
-    u32 _1c;                         // 0x1c
+    u32 _1c;                         // 0x1c (padding)
     sead::Buffer<u32> mIndexBuffer;  // 0x20
     f32 mNear;                       // 0x30
     f32 mFar;                        // 0x34
