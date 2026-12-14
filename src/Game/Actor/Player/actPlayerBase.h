@@ -419,3 +419,10 @@ bool checkActorElementState(const ksys::act::ActorLinkConstDataAccess& accessor,
 bool isActorOnGroundContact(ksys::act::Actor* actor, bool check_ridden);
 
 }  // namespace uking::act
+
+namespace uking {
+
+/// @return whether @a controller's action button is triggering the given action.
+bool isPlayerActionButtonTrig(sead::Controller* controller, s32 action);
+
+}  // namespace uking

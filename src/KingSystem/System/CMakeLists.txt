@@ -65,6 +65,9 @@ target_sources(uking PRIVATE
     UI/euiLayoutEx.cpp
     UI/euiLayoutEx.h
     UI/euiLetterAnimControl.h
+    UI/euiMassDrawMaterial.h
+    UI/euiMassDrawPane.cpp
+    UI/euiMassDrawPane.h
     UI/euiMessageMgr.cpp
     UI/euiMessageMgr.h
     UI/euiMessageSet.cpp
@@ -89,11 +92,13 @@ target_sources(uking PRIVATE
     UI/euiScalableFontMgr.cpp
     UI/euiScalableFontMgr.h
     UI/euiScreenMgr.cpp
+    UI/euiSelectButton.cpp
     UI/euiSelectButton.h
     UI/euiSharcArchive.cpp
     UI/euiSharcArchive.h
     UI/euiSoundLink2User.cpp
     UI/euiSoundLink2User.h
+    UI/euiSoundUser.h
     UI/euiTagProcessor.h
     UI/euiTapButton.cpp
     UI/euiTapButton.h
@@ -121,6 +126,7 @@ target_sources(uking PRIVATE
     UI/ui2dDynamicCastMaybe.cpp
     UI/ui2dDynamicCastMaybe.h
     UI/ui2dResourceTextureInfo.h
+    UI/ui2dRect.h
     UI/uiControl.h
     UI/euiScreen.h
     UI/euiScreenMgr.h

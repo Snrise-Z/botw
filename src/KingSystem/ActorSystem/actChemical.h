@@ -20,6 +20,9 @@ public:
     /// Turns the element off again.
     void resetElementState();
 
+    /// Restores the chemical's default state and releases its sub-objects.
+    void reset();
+
     u8 _0[0xc];  // 0x0
     u32 mFlags;  // 0xc
 

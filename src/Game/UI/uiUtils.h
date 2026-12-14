@@ -20,6 +20,7 @@ class Pane;
 }
 
 namespace eui {
+class ControlBase;
 class LayoutEx;
 class MessageString;
 class Screen;
@@ -39,6 +40,11 @@ void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
 
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
+
+/// @return the given screen's active control, if it is of the kind that handles the on-screen
+/// cursor, or null otherwise.
+/// The body (0x71010aa9d0) has not been decompiled yet; only its signature is known.
+eui::ControlBase* getActiveControlIfAny(eui::Screen* screen);
 
 /// Returns whether the given active event name belongs to an NPC or horse god that must keep its
 /// models loaded.
