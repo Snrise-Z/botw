@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
@@ -174,6 +175,10 @@ bool isAlive(BaseProcLink* link);
 /// Returns whether the actor referenced by `link` currently has more than zero life.
 bool actorIsAlive(BaseProcLink* link);
 
+/// Returns whether the accessed actor's LOD state has its flag bit 7 set.
+/// The body (0x7100d13f38) has not been decompiled yet; only its signature is known.
+bool isActorLodFar(const ActorLinkConstDataAccess& accessor);
+
 bool isAirOctaPlatform(const sead::SafeString& name);
 bool isAirOctaWoodPlatformDlc(const sead::SafeString& name);
 
@@ -211,5 +216,9 @@ bool getRandomAreaItem(sead::SafeString* item, const eco::AreaItemType& type,
 /// Returns whether the actor's placement object has a "ForSale" link.
 bool itemIsForSale(Actor* actor);
 bool isInSatoriMountainArea(const sead::Vector3f& pos);
+
+/// Computes the world matrix of a placement object, including its field body group transform.
+/// The body (at 0x7100ee7168) has not been decompiled yet; only its signature is known.
+bool getMapObjectMtx(map::Object* object, sead::Matrix34f* out);
 
 }  // namespace ksys::act

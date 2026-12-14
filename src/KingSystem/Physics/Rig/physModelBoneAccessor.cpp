@@ -41,9 +41,11 @@ public:
 
     hkaSkeleton* mHavokSkeleton = nullptr;
     u8* mSkeletonStorage = nullptr;
+    /// Not referenced by any decompiled code; kept to preserve the original layout.
     void* _18;
     Allocator mHavokAllocator;
 };
+KSYS_CHECK_SIZE_NX150(ModelSkeleton, 0x40);
 
 void* ModelSkeleton::Allocator::blockAlloc(int numBytes) {
     return mHeap->alloc(numBytes, m_align);
