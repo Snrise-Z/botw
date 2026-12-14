@@ -80,8 +80,9 @@ public:
         if (!animation)
             return nullptr;
 
-        // The animation's AS name is stored right after the animation header.
-        return reinterpret_cast<const sead::SafeString*>(static_cast<const u8*>(animation) + 0x18);
+        // The animation's AS name follows the animation header.
+        const auto* animation_bytes = static_cast<const u8*>(animation);
+        return reinterpret_cast<const sead::SafeString*>(animation_bytes + 0x18);
     }
 
     /// Finds the sequence at the given indices and invokes @a func on it.
