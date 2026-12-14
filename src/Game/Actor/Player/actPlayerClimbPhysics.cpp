@@ -376,19 +376,20 @@ PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
 
     // Set up the horizontal reference direction used by the downward probes when the player is
     // climbing down from a slope towards a wall.
-    if (_178 == 0) {
-        const sead::Vector3f delta = mtx.getTranslation() - _108;
-        if (delta.dot(_fc) <= 0.0f) {
-            sead::Vector3f dir_xz{_108.x - mtx.m[0][3], 0.0f, _108.z - mtx.m[2][3]};
+    if (mGroundDownRefInitialized == 0) {
+        const sead::Vector3f delta = mtx.getTranslation() - mGroundDownBasePos;
+        if (delta.dot(mGroundDownBaseNormal) <= 0.0f) {
+            sead::Vector3f dir_xz{mGroundDownBasePos.x - mtx.m[0][3], 0.0f,
+                                  mGroundDownBasePos.z - mtx.m[2][3]};
             const f32 length = dir_xz.normalize();
-            if (length > sead::Mathf::epsilon() && dir_xz.dot(_12c) > 0.5f) {
-                _12c = dir_xz;
-                _120 = -dir_xz;
+            if (length > sead::Mathf::epsilon() && dir_xz.dot(mGroundDownWallDir) > 0.5f) {
+                mGroundDownWallDir = dir_xz;
+                mGroundDownProbeDir = -dir_xz;
             }
         } else {
-            _120 = -_114;
-            _178 = 1;
-            _12c = _114;
+            mGroundDownProbeDir = -mGroundDownWallNormal;
+            mGroundDownRefInitialized = 1;
+            mGroundDownWallDir = mGroundDownWallNormal;
         }
     }
 
@@ -399,7 +400,7 @@ PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
 
     // How far along the up axis the first probe is offset from the climb point.
     f32 up_offset = 1.0f;
-    if (_178 == 1 && ground_mtx.m[1][3] - _108.y < -0.1f)
+    if (mGroundDownRefInitialized == 1 && ground_mtx.m[1][3] - mGroundDownBasePos.y < -0.1f)
         up_offset = 0.5f;
 
     sead::FixedPtrArray<WallContact, 48> wall_contacts;
@@ -426,7 +427,7 @@ PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
             scale = 2.0f;
         } else if (i == 0) {
             start = base;
-            disp = _120 - sead::Vector3f::ey * up_offset;
+            disp = mGroundDownProbeDir - sead::Vector3f::ey * up_offset;
             disp.normalize();
             scale = 2.0f;
         } else {
@@ -434,8 +435,8 @@ PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
             if (dir.y > 0.0f)
                 continue;
             start = trans + col1 * cProbeOffsets[i - 1];
-            disp = _120;
-            scale = start.y < _108.y + 0.1f ? 1.0f : 0.5f;
+            disp = mGroundDownProbeDir;
+            scale = start.y < mGroundDownBasePos.y + 0.1f ? 1.0f : 0.5f;
         }
 
         ksys::phys::SphereCast cast(
@@ -503,12 +504,13 @@ PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
                                     ksys::phys::ContactPointInfo::Iterator::Point::BodyB);
                 normal = -point->separating_normal;
 
-                const f32 dy = _f0.y - position.y;
+                const f32 dy = mGroundDownContactPos.y - position.y;
                 if (i == 0) {
                     if (dy <= 0.5f || normal.dot(sead::Vector3f::ey) <= 0.7f) {
                         // When the surface is almost horizontal, treat the contact as ground.
-                        if (_178 == 0) {
-                            if ((position - _f0).dot(_114) >= 0.0f) {
+                        if (mGroundDownRefInitialized == 0) {
+                            if ((position - mGroundDownContactPos).dot(mGroundDownWallNormal) >=
+                                0.0f) {
                                 if (normal.dot(sead::Vector3f::ey) < 0.93f)
                                     normal = sead::Vector3f::ey;
                             } else {
@@ -560,7 +562,8 @@ PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
 
         const f32 normal_xz =
             sead::Mathf::sqrt(sum_normal.x * sum_normal.x + sum_normal.z * sum_normal.z);
-        sead::Vector3f wall_normal{normal_xz * _12c.x, sum_normal.y, normal_xz * _12c.z};
+        sead::Vector3f wall_normal{normal_xz * mGroundDownWallDir.x, sum_normal.y,
+                                   normal_xz * mGroundDownWallDir.z};
         wall_normal.normalize();
         mWallNormal = wall_normal;
         mClimbPoint = sum_position;
@@ -569,9 +572,9 @@ PlayerClimbPhysics::calcGroundDownToWallCheck(sead::Matrix34f& mtx,
             const f32 wall_normal_xz =
                 sead::Mathf::sqrt(mWallNormal.x * mWallNormal.x + mWallNormal.z * mWallNormal.z);
             if (wall_normal_xz >= sead::Mathf::epsilon()) {
-                _120.x = -mWallNormal.x;
-                _120.y = -0.0f;
-                _120.z = -mWallNormal.z;
+                mGroundDownProbeDir.x = -mWallNormal.x;
+                mGroundDownProbeDir.y = -0.0f;
+                mGroundDownProbeDir.z = -mWallNormal.z;
             }
         }
 
@@ -652,7 +655,7 @@ ksys::phys::RigidBody* PlayerClimbPhysics::calcClimbContactAndLedgeTop(sead::Mat
     // fidelity (the optimiser drops it again).
     dir.length();
 
-    const sead::Vector3f ref_delta{_140.x - trans.x, 0.0f, _140.z - trans.z};
+    const sead::Vector3f ref_delta{mLedgeTopPos.x - trans.x, 0.0f, mLedgeTopPos.z - trans.z};
     const f32 max_contact_distance = ref_delta.length() + cContactDistanceMargin;
 
     ksys::phys::RigidBody* climb_body = nullptr;
