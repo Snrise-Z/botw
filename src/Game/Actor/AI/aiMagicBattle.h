@@ -1,7 +1,13 @@
 #pragma once
 
+#include <prim/seadSafeString.h>
 #include "Game/Actor/AI/aiEnemyBattle.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
+
+namespace ksys::act {
+class InstParamPack;
+}
 
 namespace uking::ai {
 
@@ -13,8 +19,15 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    virtual void setupMagicCreateParams(sead::FixedSafeString<32>& name,
+                                        ksys::act::InstParamPack& pack);
+    virtual bool canChangeToMagicAttack();
+
+    void changeToMagicAttackChild();
 
 protected:
     // static_param at offset 0x90
@@ -29,6 +42,12 @@ protected:
     const float* mBreathSize_s{};
     // static_param at offset 0xb8
     sead::SafeString mMagicName_s{};
+
+    // 0xc8
+    ksys::act::BaseProcHandle mHandle;
+    // 0xd8
+    bool mIsMagicAttack{};
 };
+KSYS_CHECK_SIZE_NX150(MagicBattle, 0xe0);
 
 }  // namespace uking::ai

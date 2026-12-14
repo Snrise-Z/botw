@@ -142,14 +142,14 @@ public:
         /// Set on actors that the event manager ignores when deciding which actors to keep alive.
         IsExcludedFromEvents = 0x1c,
         _25 = 0x25,
-        _29 = 0x29,
+        IsAutoPlaced = 0x29,
         _2a = 0x2a,
         _2b = 0x2b,
         /// Set on actors whose own message transceiver must not be used;
         /// ActorLinkConstDataAccess::getMessageTransceiverId returns a default id instead.
         IsMessageTransceiverDisabled = 0x2e,
         _33 = 0x33,
-        _39 = 0x39,
+        UseOcclusionQuery = 0x39,
     };
 
     enum class ActorFlag2 {
@@ -225,6 +225,8 @@ public:
     const sead::BoundBox3f& getAabb() const { return mAabb; }
     phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
+    /// Resets the actor's position and rotation (either argument may be null).
+    void x_15(const sead::Vector3f* pos, const sead::Vector3f* rot);
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
     /// An unknown pointer that, when set, inhibits the actor's AI.

@@ -92,7 +92,7 @@ void SandwormBattle::changeToBattlePrepare() {
 }
 
 void SandwormBattle::changeToBattleAttackOrPrepare() {
-    if (!testRootAiFlag2(ksys::act::ai::RootAiFlag2::_0)) {
+    if (!testRootAiFlag2(ksys::act::ai::RootAiFlag2::InBattle)) {
         mAttackIntervalTimer.reset(
             *mAttackInterval_s + *mAttackIntervalRand_s * sead::GlobalRandom::instance()->getF32());
         mBattleFailTimer.reset(*mBattleFailTimer_s);
