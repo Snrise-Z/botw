@@ -8,6 +8,14 @@
 
 // Declaration for the (not yet decompiled) eui layout type used by the UI code.
 
+namespace sead {
+class Heap;
+}
+
+namespace agl::utl {
+class MultiFilter;
+}
+
 namespace eui {
 
 class AnimatorSet;
@@ -40,5 +48,9 @@ public:
 
 /// Sets the texture of the given texture info from a material's texture map.
 void SetTextureInfoFromTexMap(nn::ui2d::TextureInfo* info, const nn::ui2d::TexMap& tex_map);
+
+/// Creates the multi filter that the given pane's "FrameBufferUse" data describes.
+agl::utl::MultiFilter* InitializeMultiFilter(sead::Heap* heap, const nn::ui2d::Pane& pane,
+                                             LayoutEx* layout);
 
 }  // namespace eui
