@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/System/actSpinLock.h"
 #include "Game/Actor/actMessageSender.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Utils/Types.h"
@@ -20,10 +21,11 @@ private:
     struct Payload {
         /* 0x00 */ bool mFlag;
         /* 0x04 */ u32 mCommand;
+        /* 0x08 */ uking::act::SpinLock mLock;
     };
 
     /* 0x18 */ Payload mPayload;
 };
-KSYS_CHECK_SIZE_NX150(MessageSenderPriestBossBananaMode, 0x20);
+KSYS_CHECK_SIZE_NX150(MessageSenderPriestBossBananaMode, 0x28);
 
 }  // namespace uking::ai
