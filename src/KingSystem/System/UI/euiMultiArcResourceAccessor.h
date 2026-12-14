@@ -32,6 +32,7 @@ public:
     KSYS_CHECK_SIZE_NX150(TextureLink, 0x30);
 
     void attachArchive(void* data, nn::gfx::ResTextureFile* file);
+    bool isArchiveAttached(void* data);
 
     ArcResourceMgr* mArcResourceMgr;  // 0x08
 

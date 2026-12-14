@@ -207,6 +207,10 @@ s32 getSelectedChoiceIdx(s32 max, const char* query_name);
 /// The body (0x7100ee3d10) has not been decompiled yet; only its signature is known.
 void disableAllAttClients(Actor* actor);
 
+/// Enables the attention client named @a client on @a actor.
+/// The body (0x7100ee3ccc) has not been decompiled yet; only its signature is known.
+bool enableAttClient(Actor* actor, const sead::SafeString& client);
+
 /// Disables the attention client named @a client on @a actor.
 /// The body (0x7100ee3ce4) has not been decompiled yet; only its signature is known.
 bool disableAttClient(Actor* actor, const sead::SafeString& client);

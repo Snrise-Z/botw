@@ -134,6 +134,9 @@ KSYS_CHECK_SIZE_NX150(PlayerInfo, 0x3B0);
 /// Returns the player actor's position, or the zero vector if there is no player.
 sead::Vector3f& getPlayerPosition();
 
+/// Returns true if the player actor exists.
+bool hasPlayerProc();
+
 /// Acquires the player actor into `accessor`.
 void acquirePlayerActor_0(ksys::act::ActorLinkConstDataAccess* accessor);
 
