@@ -58,7 +58,7 @@ class OfxRig<Impl>::OfxHook {
 public:
     OfxHook()
         : _8(0), _10(0), mObj(nullptr), _20(0), _28(-1), _30(0), _38(0), mRig(nullptr),
-          mVisibilityRequest(0xffff), mPrevVisibilityRequest(0xffff) {}
+          mVisibilityRequest(0xffff), mPrevVisibilityRequest(0) {}
     virtual void updateFromModel(ModelUnit* unit, u32 mask, f32);
     virtual ~OfxHook() {}
 
