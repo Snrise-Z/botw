@@ -134,7 +134,7 @@ void PlacementMgr::x() {
 }
 
 void PlacementMgr::auto5() {
-    mFlags.set(MgrFlag::_1);
+    mFlags.set(MgrFlag::TraverseRequested);
 }
 
 void PlacementMgr::auto16() {

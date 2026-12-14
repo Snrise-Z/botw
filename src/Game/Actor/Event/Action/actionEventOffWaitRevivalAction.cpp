@@ -48,7 +48,7 @@ bool EventOffWaitRevivalAction::deleteMarkedActors() {
         auto* map_object = actor->getMapObject();
         if (map_object)
             map_object->getFlags0().set(ksys::map::Object::Flag0::ActorCreated);
-        actor->deleteLater(ksys::act::BaseProc::DeleteReason::_1d);
+        actor->deleteLater(ksys::act::BaseProc::DeleteReason::Revival);
         any_deleted = true;
     }
 
@@ -143,7 +143,7 @@ void EventOffWaitRevivalAction::calc_() {
         if (!placement_mgr)
             return;
 
-        placement_mgr->mFlags.set(ksys::map::PlacementMgr::MgrFlag::_1);
+        placement_mgr->mFlags.set(ksys::map::PlacementMgr::MgrFlag::TraverseRequested);
         mFlags.set(Flag::ResetDone);
     } else {
         if (!mgr->mResetFlags.isZero())

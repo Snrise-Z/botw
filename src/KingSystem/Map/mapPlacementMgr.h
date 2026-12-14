@@ -113,7 +113,8 @@ public:
     };
 
     enum class MgrFlag {
-        _1 = 0x1,
+        /// Set when the placement data was (re)built and a traverse should be run.
+        TraverseRequested = 0x1,
         _2 = 0x2,
         /// Set while the placement thread is running a traverse job.
         TraverseInProgress = 0x4,
