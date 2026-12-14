@@ -19,6 +19,7 @@ target_sources(uking PRIVATE
     actBoneHandleBase.h
     actCCAccessor.cpp
     actChemical.h
+    actDieInfo.h
     actDropHandleList.cpp
     actDropHandleList.h
     actDropMgr.cpp

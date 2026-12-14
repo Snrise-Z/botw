@@ -1,5 +1,10 @@
 #include "Game/Actor/Horse/Action/actionHorseKickBackAction.h"
 
+#include "Game/Actor/actRideableBase.h"
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+
 namespace uking::action {
 
 HorseKickBackAction::HorseKickBackAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -10,8 +15,25 @@ bool HorseKickBackAction::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
+// NON_MATCHING: the compiler keeps the flag bit index in a stack temporary and builds the mask
+// with a variable shift, where our build folds the constant mask directly; the bits set and the AS
+// request are identical.
 void HorseKickBackAction::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* rideable = mActor->getRideableUnchecked();
+    if (!rideable) {
+        setFailed();
+        return;
+    }
+
+    auto* as_list = mActor->getASList();
+    as_list->x_6(1, 0, 0.0f);
+    as_list->x_6(2, 0, 1.0f);
+
+    mFlags.set(Flag::GearChangePending);
+    if (rideable->mASController.requestAS(mASName_s, false))
+        mFlags.set(Flag::ASRequestSucceeded);
+    else
+        mFlags.reset(Flag::ASRequestSucceeded);
 }
 
 void HorseKickBackAction::leave_() {
@@ -23,8 +45,33 @@ void HorseKickBackAction::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+// NON_MATCHING: same flag-mask construction difference as enter_; the condition, the gear change
+// and the calls are identical.
 void HorseKickBackAction::calc_() {
-    ksys::act::ai::Action::calc_();
+    auto* as_list = mActor->getASList();
+    auto* rideable = mActor->getRideableUnchecked();
+
+    // Change the gear when the success animation could not be requested.
+    const auto pending_or_succeeded =
+        static_cast<u8>(Flag::GearChangePending) | static_cast<u8>(Flag::ASRequestSucceeded);
+    if ((~mFlags.getDirect() & pending_or_succeeded) != 0) {
+        if (as_list->x_4(0, 0)) {
+            if (rideable && *mSucceedGear_s >= 0) {
+                setAnimalGear(rideable, 0, *mSucceedGear_s);
+                as_list->x_6(10, 0, static_cast<f32>(*mSucceedGear_s));
+            }
+            as_list->resetSequence(0, 0, true);
+            setFinished();
+        }
+    }
+
+    if (as_list->x(0x47, nullptr, 0, 0, &ksys::as::startASCallback1, 0, true))
+        setFinished();
+
+    if (auto* cc = mActor->getCharacterController())
+        updateAnimalMotionFromAS(rideable, as_list, cc);
+
+    mFlags.reset(Flag::GearChangePending);
 }
 
 }  // namespace uking::action

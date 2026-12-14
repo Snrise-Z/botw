@@ -12,6 +12,10 @@
 
 #include "KingSystem/Utils/Types.h"
 
+namespace gsys {
+class CopyLayerTexture;
+}  // namespace gsys
+
 namespace agl::lyr {
 
 class DrawMethod;
@@ -113,7 +117,13 @@ public:
     DebugInfo* mDebugInfo;  // 0x200
 
     // 0x208: not decompiled yet.
-    u8 _208[0xa00 - 0x208];
+    u8 _208[0x1e0];  // 0x208
+
+    /// The copy layer texture that is currently attached to this layer, if any.
+    gsys::CopyLayerTexture* mCopyLayerTexture;  // 0x3e8
+
+    // 0x3f0: not decompiled yet.
+    u8 _3f0[0xa00 - 0x3f0];
 
     /// The bounds that this layer is rendered into.
     sead::BoundBox2f* mScreenArea = nullptr;  // 0xa00

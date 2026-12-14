@@ -15,6 +15,9 @@ public:
     /// Returns whether the scene must not be frozen even when a pause is requested.
     bool doNotFreezeScene();
 
+    /// Returns whether any pause flag is currently set.
+    bool hasAnyFlag() const;
+
     /// Returns whether pause flag @a flag is set.
     bool testFlag(s32 flag) const;
 
