@@ -52,17 +52,16 @@ private:
     sead::Buffer<f32> mBuffer;  // 0x270
     s32 mBufferIndex = 0;       // 0x280
 
-    /// Selects a different shader program variation for the analysis passes.
-    u8 mShaderVariation = 1;  // 0x284
+    u8 _284 = 1;  // 0x284 (written by the constructor; offsets a shader program index)
 
     // Tuning parameters for the depth analysis.
     f32 mFovChangeRate = 4.0f;     // 0x288
     f32 mMoveChangeRate = 1.5f;    // 0x28c
-    f32 _290 = 1.5f;               // 0x290 (not accessed by any known function)
+    f32 _290 = 1.5f;               // 0x290 (written by the constructor but never read)
     f32 mAngleChangeRate = 0.15f;  // 0x294
     f32 mDistanceBias = 1.0f;      // 0x298
     f32 mNearBias = 0.001f;        // 0x29c
-    f32 mAlphaBase = 0.4f;         // 0x2a0
+    f32 _2a0 = 0.4f;               // 0x2a0 (written by the constructor but never read)
     f32 mAlphaScale = 1.0f;        // 0x2a4
     f32 mAlphaLimit = 200.0f;      // 0x2a8
     f32 mAlphaRate = 1.5f;         // 0x2ac
@@ -92,15 +91,27 @@ struct DepthAnalyzer::Unit {
     };
     KSYS_CHECK_SIZE_NX150(ColorTarget, 0x178);
 
+    /// One cell of the depth analysis grid: the minimum and maximum depth sampled for the cell
+    /// and its per-cell depth/weight values.
+    struct Record {
+        sead::Vector3f mMin;  // 0x00
+        sead::Vector3f mMax;  // 0x0c
+        f32 mDepth;           // 0x18
+        f32 mWeight;          // 0x1c
+    };
+    KSYS_CHECK_SIZE_NX150(Record, 0x20);
+
     /// The textures and view/projection state for one analysis pass.
     struct TextureSet {
-        /// The view/projection state and tuning parameters for one analysis pass.
+        /// The view/projection state for one analysis pass. init() seeds mNear, mFar and mFovY
+        /// with 0.1, 1000 and 50 degrees (the FOV is in degrees); the values are later copied
+        /// from the unit's view frustum.
         struct Context {
             sead::Matrix34f mViewMatrix;         // 0x00
             sead::Matrix34f mInverseViewMatrix;  // 0x30
             f32 mNear;                           // 0x60
             f32 mFar;                            // 0x64
-            f32 mFocusDepth;                     // 0x68
+            f32 mFovY;                           // 0x68
             u8 mFlags;                           // 0x6c
         };
         KSYS_CHECK_SIZE_NX150(Context, 0x70);
@@ -126,15 +137,23 @@ struct DepthAnalyzer::Unit {
     sead::Vector3f mBoundsMin;  // 0x1290
     sead::Vector3f mBoundsMax;  // 0x129c
 
-    sead::Buffer<f32> mBuffer;  // 0x12a8
+    sead::Buffer<Record> mBuffer;  // 0x12a8
 
     agl::cull::ViewFrustumCulling mViewFrustumCulling;  // 0x12b8
 
     /// The depth analysis results.
-    f32 mMaxDistance;          // 0x14f0
-    f32 mDepthSum;             // 0x14f4
-    f32 mWeightSum;            // 0x14f8
-    f32 mFocusDepth;           // 0x14fc
+    f32 mMaxDistance;  // 0x14f0
+    f32 mAvgDepth;     // 0x14f4
+    f32 mAvgWeight;    // 0x14f8
+    f32 mFocusDepth;   // 0x14fc
+
+    /// Per-unit pass flags. The debug overlay reports the warp (0x4), touch (0x10) and clip
+    /// (0x40) passes from these bits.
+    enum UnitFlag : u8 {
+        UnitFlag_Warp = 1 << 2,
+        UnitFlag_Touch = 1 << 4,
+        UnitFlag_Clip = 1 << 6,
+    };
     u8 mFlags;                 // 0x1500
     u8 mTextureSetIndex;       // 0x1501
     u8 _1502[2];               // 0x1502 (padding)
