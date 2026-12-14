@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
@@ -76,7 +77,11 @@ public:
     ASController mASController;
 
     // 0x48: fields that have not been decompiled yet.
-    u8 _48[0x180 - 0x48];
+    u8 _48[0x148 - 0x48];
+    /// Direction the AI wants the rideable to move in. Written by roam AIs.
+    // 0x148
+    sead::Vector3f mMoveDir;
+    u8 _158[0x180 - 0x158];
 };
 KSYS_CHECK_SIZE_NX150(RideableBase, 0x180);
 
