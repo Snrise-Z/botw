@@ -2,6 +2,7 @@
 
 #include <container/seadPtrArray.h>
 #include <heap/seadDisposer.h>
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
@@ -24,7 +25,10 @@ class ActorLinkConstDataAccess;
 
 namespace phys {
 class BoxRigidBody;
+class MaterialMask;
 class QueryContactPointInfo;
+class RayCast;
+class RigidBody;
 }  // namespace phys
 }  // namespace ksys
 
@@ -66,7 +70,8 @@ public:
     void removeIceBlock(const ksys::MesTransceiverId& id, bool request_delete);
 
     /// Casts a ray from @a origin along @a dir to find the ice block to aim at.
-    void aimRayCast(f32 distance, const sead::Vector3f& origin, const sead::Vector3f& dir,
+    /// Returns whether an ice block can be placed at (or targeted on) the hit position.
+    bool aimRayCast(f32 distance, const sead::Vector3f& origin, const sead::Vector3f& dir,
                     bool use_trigger);
 
     s32 getMarkerState() const { return mMarkerState; }
@@ -76,6 +81,28 @@ public:
 private:
     s32 handleMessage(const ksys::Message& message) override;
     void handleAck(const ksys::MessageAck& ack) override;
+
+    /// Builds the transform of an ice block resting against @a normal, with @a pos as its
+    /// translation. @a rotate applies the player's block rotation to the result.
+    void calcBlockMtxFromNormal(sead::Matrix34f* mtx, const sead::Vector3f& pos,
+                                const sead::Vector3f& normal, bool rotate);
+    /// Spawns a block at @a pos. Returns whether the placement succeeded.
+    bool placeIceBlock(const sead::Vector3f& pos, const sead::Vector3f& normal);
+    /// Casts a ray from @a start along @a dir (scaled by @a distance) and writes the placement
+    /// position to @a out, keeping a small distance from the surface that was hit.
+    void calcPlacementPos(const sead::Vector3f& start, const sead::Vector3f& dir,
+                          sead::Vector3f* out, f32 distance);
+    /// Returns a block link that is not in use, or null if all of them are.
+    ksys::act::BaseProcLink* getFreeIceBlockLink();
+    /// Returns whether every corner of a block at @a pos has water or ground under it.
+    bool checkWaterUnderBlockCorners(const sead::Vector3f& pos, const sead::Vector3f& normal);
+    /// Returns whether the ray cast hit a surface that a block may be placed in water on.
+    bool isPlaceableWaterHit(const ksys::phys::MaterialMask& mask, ksys::phys::RigidBody* body,
+                             ksys::phys::RayCast* cast);
+    /// Returns whether a block of the given extents can be placed at @a pos.
+    bool canPlaceBlockAt(const sead::Vector3f& pos, const sead::Vector3f& normal);
+    void setAimMarkerState(s32 state, const sead::Vector3f& pos, const sead::Vector3f& normal,
+                           ksys::act::ActorLinkConstDataAccess* target);
 
     // 0x38: links of the ice blocks currently placed in the world (pointers into mIceBlockLinks).
     sead::FixedPtrArray<ksys::act::BaseProcLink, 3> mIceBlocks;

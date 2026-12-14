@@ -312,11 +312,20 @@ s32 getPartsActorDropTableIndex(ksys::act::Actor* actor, ksys::act::BaseProcLink
 bool selectYigaAssassinNameAndWeapon(sead::SafeString* name, sead::SafeString* weapon,
                                      bool is_junior, const char* npc_name);
 
+/// @return the range within which an attack from the weapon in slot @a weapon_idx counts as a
+/// just-avoid for @a actor.
+f32 getWeaponJustAvoidAcceptRange(ksys::act::Actor* actor, s32 weapon_idx);
+
 /// Dampens the two-float state at @a state towards @a target.
 void dampValueTowardsTarget(f32* state, f32 target);
 
 /// @return whether the One-Hit Obliterator trial is currently in progress.
 bool isPlayingOneHitObliteratorQuest();
+
+/// Fills @a pos with the rail point nearest to @a actor's placement rail.
+/// @return whether the actor is at or past the end of its rail.
+/// The body (0x710072c7a0) has not been decompiled yet; only its signature is known.
+bool findNearestRailPointMaybe(sead::Vector3f* pos, ksys::act::Actor* actor);
 
 }  // namespace uking::act
 
