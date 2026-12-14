@@ -81,4 +81,10 @@ void makeDirMtx(sead::Matrix34f& mtx, const sead::Vector3f& dir, const sead::Vec
 void getMtxRotationVec(sead::Vector3f* out, const sead::Matrix33f& from, const sead::Matrix33f& to,
                        const sead::Vector3f& fallback_axis);
 
+/// Computes the rotation that turns the direction `from` into the direction `to`: the unit
+/// rotation axis is written to `axis` and the rotation angle in radians to `angle`. If the two
+/// directions are (nearly) parallel, `fallback_axis` is used as the axis. (0x71011eeb08)
+void getRotationVec(sead::Vector3f* axis, f32* angle, const sead::Vector3f& from,
+                    const sead::Vector3f& to, const sead::Vector3f& fallback_axis);
+
 }  // namespace ksys::util

@@ -2,6 +2,10 @@
 
 #include <heap/seadDisposer.h>
 
+namespace ksys::act {
+class ActorLinkConstDataAccess;
+}  // namespace ksys::act
+
 namespace uking::act {
 
 /// Holds the camera actors. Only the singleton machinery is modelled so far.
@@ -10,5 +14,8 @@ class CameraActorHolder {
 public:
     virtual ~CameraActorHolder();
 };
+
+/// Acquires the camera actor into @p accessor. Does nothing if there is no camera actor.
+void acquireCameraActor_0(ksys::act::ActorLinkConstDataAccess& accessor);
 
 }  // namespace uking::act

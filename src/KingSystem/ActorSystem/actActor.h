@@ -222,6 +222,8 @@ public:
     const map::MubinIter& getMapObjIter() const { return mMapObjIter; }
     /// Returns the actor's "FieldBodyGroup" parameter, or -1 if it is not set.
     s32 getFieldBodyGroupId() const;
+    /// Returns the actor's static compound rigid body group, or nullptr if there is none.
+    phys::StaticCompoundRigidBodyGroup* const& getFieldBodyGroup() const { return mFieldBodyGroup; }
     as::ASList* getASList() const { return mASList; }
     AwarenessInstance* getAwareness() const { return mAwareness; }
     Schedule* getSchedule() const { return mSchedule; }
