@@ -6,11 +6,11 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <nn/font/nnFontWordWrapCallback.h>
 #include <nn/ui2d/ui2d_Pane.h>
 #include <nn/ui2d/ui2d_TextSearcher.h>
 #include <nn/ui2d/ui2d_Types.h>
 #include <nn/util.h>
+#include "KingSystem/System/UI/nnFontWordWrapCallback.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace nn::font {

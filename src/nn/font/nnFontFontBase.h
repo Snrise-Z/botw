@@ -1,6 +1,20 @@
 #pragma once
 
-// nn::font::FontBase is modelled in the game tree (the SDK fork does not declare it yet); this
-// shim keeps the nnware-style spelling that the decompiled UI code includes working.
+#include <basis/seadTypes.h>
+#include <nn/font/font_Util.h>
 
-#include "KingSystem/System/UI/nnFontFontBase.h"
+// The nnware font headers in this repository only declare nn::font::detail::RuntimeTypeInfo; the
+// font base class used by the decompiled eui UI code is modelled here.
+
+namespace nn::font {
+
+/// Base class of the fonts managed by eui::FontMgr.
+class FontBase {
+public:
+    NN_RUNTIME_TYPEINFO_BASE()
+
+    FontBase() = default;
+    virtual ~FontBase() = default;
+};
+
+}  // namespace nn::font

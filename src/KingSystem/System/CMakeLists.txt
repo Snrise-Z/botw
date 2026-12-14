@@ -109,9 +109,7 @@ target_sources(uking PRIVATE
     UI/euiUIController.h
     UI/euiUniteButton.cpp
     UI/euiWindowEx.h
-    UI/nnFontFontBase.h
     UI/nnFontTagProcessorBase.h
-    UI/nnFontTextWriterBase.h
     UI/nnFontWordWrapCallback.h
     UI/nnFontWordWrapConfig.h
     UI/nnFontWordWrapping.h
@@ -119,7 +117,6 @@ target_sources(uking PRIVATE
     UI/seadSharcArchiveResAccessor.h
     UI/ui2dAnimTransform.h
     UI/ui2dBuildArgSet.h
-    UI/ui2dPane.h
     UI/ui2dTextBox.h
     UI/ui2dDynamicCastMaybe.cpp
     UI/ui2dDynamicCastMaybe.h

@@ -1,12 +1,12 @@
 #pragma once
 
 #include <nn/font/nnFontTextWriterBase.h>
-#include <nn/font/nnFontWordWrapCallback.h>
-#include <nn/ui2d/ui2d_TextBox.h>
 #include <nn/util/util_IntrusiveList.h>
 #include <prim/seadDelegate.h>
 #include "KingSystem/System/UI/euiControlBase.h"
 #include "KingSystem/System/UI/euiMessageString.h"
+#include "KingSystem/System/UI/nnFontWordWrapCallback.h"
+#include "KingSystem/System/UI/ui2dTextBox.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {

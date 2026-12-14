@@ -8,9 +8,9 @@
 #include <nn/ui2d/ui2d_Layout.h>
 
 #include <nn/font/nnFontFontBase.h>
-#include <nn/font/nnFontWordWrapConfig.h>
-#include <nn/font/nnFontWordWrapping.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
+#include "KingSystem/System/UI/nnFontWordWrapConfig.h"
+#include "KingSystem/System/UI/nnFontWordWrapping.h"
 #include "KingSystem/System/UI/ui2dBuildArgSet.h"
 
 #include "KingSystem/System/UI/euiLayoutEx.h"
@@ -25,14 +25,14 @@ namespace eui {
 
 namespace {
 
-/// Allocates memory in the layout's pool. The SDK header declares
-/// nn::ui2d::Layout::AllocateMemory as returning void, but it returns the allocated memory.
+/// Allocates memory in the layout's pool.
 void* allocateLayoutMemory(size_t size, size_t alignment) {
-    typedef void (*AllocateDeclared)(size_t, size_t);
-    typedef void* (*AllocateFunction)(size_t, size_t);
+    typedef void (*AllocateDeclared)(size_t);
+    typedef void* (*AllocateFunction)(size_t);
     AllocateFunction allocate = reinterpret_cast<AllocateFunction>(
         static_cast<AllocateDeclared>(&nn::ui2d::Layout::AllocateMemory));
-    return allocate(size, alignment);
+    (void)alignment;
+    return allocate(size);
 }
 
 }  // namespace
@@ -236,92 +236,8 @@ s32 TextBoxEx::doSetString_(const char16_t* str, u16 length, bool* out, s32 arg,
     return result;
 }
 
-// NON_MATCHING: the compiler assigns the parameters to different callee-saved registers and lays
-// the stack frame out differently, and it lowers the float-to-int conversions with a
-// round-to-minus-infinity instruction instead of the original's truncate-and-correct sequence;
-// the control flow and computed line counts are identical.
-s32 TextBoxEx::doPreprocess_(sead::BufferedSafeStringBase<char16_t>* out, u32* out_length,
-                             u32* line_count, const char16_t* str, u32 length, s32 arg, bool flag,
-                             void* context) {
-    s32 max_line_count = 1;
-    const f32 excess = GetSize().height - mFontSize.height;
-    if (excess >= 0.0f)
-        max_line_count = static_cast<s32>(excess / (mFontSize.height + mLineSpacing)) + 1;
-
-    if (!isWordwrapOn_())
-        return mTagProcessor->Preprocess(reinterpret_cast<u16*>(out->getBuffer()), out_length,
-                                         line_count, static_cast<u32>(out->getBufferSize()),
-                                         reinterpret_cast<const u16*>(str), length, arg,
-                                         max_line_count, flag, context);
-
-    sead::WFixedSafeString<2048> buffer;
-    u32 buffer_length = 0;
-    const s32 result = mTagProcessor->Preprocess(
-        reinterpret_cast<u16*>(buffer.getBuffer()), &buffer_length, line_count, 2048,
-        reinterpret_cast<const u16*>(str), length, arg, max_line_count, flag, context);
-
-    nn::font::TextWriterBase<u16> writer;
-    SetupTextWriter(&writer);
-    writer.mWidthLimit = GetSize().width;
-    WordWrapCallback callback(&writer);
-    const nn::font::WordWrapConfig config{max_line_count};
-    nn::font::WordWrapping::CalculateWordWrapping(
-        out_length, reinterpret_cast<u16*>(out->getBuffer()),
-        static_cast<u32>(out->getBufferSize()), reinterpret_cast<const u16*>(buffer.getBuffer()),
-        buffer_length, callback, config);
-    return result;
-}
-
 const u16* TextBoxEx::WordWrapCallback::GetLineBreakLimit(const u16* str, const u16* str_end) {
     return mWriter->FindPosOfWidthLimit(str, static_cast<s32>(str_end - str));
-}
-
-// NON_MATCHING: the compiler assigns the locals to different callee-saved registers and lays the
-// stack frame out differently, but the computed sizes and flags are identical.
-void TextBoxEx::adjustText_(LayoutEx* layout) {
-    if (mStringLength == 0)
-        return;
-    if (GetFont() == nullptr)
-        return;
-
-    f32 min_scale = 0.0f;
-    if (!getTextAdjustMinScale_(&min_scale))
-        return;
-
-    if (layout == nullptr && IsLocationAdjust()) {
-        const nn::ui2d::ResExtUserData* data = FindExtUserDataByName("TextScaleOn");
-        nn::ui2d::Size size = mFontSize;
-        if (data != nullptr && data->dataLength == 2) {
-            const f32 scale =
-                *reinterpret_cast<const f32*>(reinterpret_cast<const u8*>(data->getData()) + 4);
-            size.width = static_cast<f32>(GetFont()->GetFontWidth()) * scale;
-        } else {
-            size.width = static_cast<f32>(GetFont()->GetFontWidth()) *
-                         (mFontSize.height / static_cast<f32>(GetFont()->GetFontHeight()));
-        }
-        SetFontSize(size);
-    }
-
-    f32 string_width = 0.0f;
-    if (mStringLength != 0 && GetFont() != nullptr) {
-        nn::font::TextWriterBase<u16> writer;
-        SetupTextWriter(&writer);
-        writer.mWidthLimit = std::numeric_limits<f32>::max();
-        string_width = writer.CalculateStringWidth(reinterpret_cast<const u16*>(mString),
-                                                   static_cast<s32>(mStringLength));
-    }
-
-    if (string_width <= GetSize().width)
-        return;
-
-    f32 scale = GetSize().width / string_width;
-    if (scale < min_scale)
-        scale = min_scale;
-    nn::ui2d::Size size = mFontSize;
-    size.width = scale * mFontSize.width;
-    SetFontSize(size);
-    SetLocationAdjust(true);
-    SetGlobalMatrixDirty(true);
 }
 
 bool TextBoxEx::getTextAdjustMinScale_(f32* scale) {

@@ -1,6 +1,19 @@
 #pragma once
 
-// nn::font::TextWriterBase is modelled in the game tree (the SDK fork does not declare it yet);
-// this shim keeps the nnware-style spelling that the decompiled UI code includes working.
+#include <basis/seadTypes.h>
 
-#include "KingSystem/System/UI/nnFontTextWriterBase.h"
+namespace nn::font {
+
+/// Base class of the font text writers. Only the functions used by the decompiled UI code are
+/// declared here.
+template <typename T>
+class TextWriterBase {
+public:
+    TextWriterBase();
+    ~TextWriterBase();
+
+    /// @return the position in str at which a line would exceed the writer's width limit.
+    const T* FindPosOfWidthLimit(const T* str, s32 length) const;
+};
+
+}  // namespace nn::font

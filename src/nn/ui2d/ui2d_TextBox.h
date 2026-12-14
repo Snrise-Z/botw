@@ -1,6 +1,24 @@
 #pragma once
 
-// nn::ui2d::TextBox is modelled in the game tree (the SDK fork does not declare it yet); this shim
-// keeps the nnware-style spelling that the decompiled UI code includes working.
+#include <nn/font/font_Util.h>
 
-#include "KingSystem/System/UI/ui2dTextBox.h"
+#include "nn/ui2d/ui2d_Pane.h"
+
+namespace nn::ui2d {
+
+/// A pane that renders a formatted text string.
+class TextBox : public Pane {
+public:
+    NN_RUNTIME_TYPEINFO(Pane)
+
+    TextBox();
+    ~TextBox() override;
+
+    /// Callback used by the text writer to find where a line has to be broken.
+    class WordWrapCallback {
+    public:
+        virtual const u16* GetLineBreakLimit(const u16* str, const u16* str_end) = 0;
+    };
+};
+
+}  // namespace nn::ui2d
