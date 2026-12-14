@@ -43,12 +43,12 @@ class PlacementMap {
     struct HkscRes {
     public:
         enum class Status : int {
-            _0 = 0,
-            _1 = 1,
-            _2 = 2,  // Call cleanupHkscMaybe(), if ok, set to 3
-            _3 = 3,
-            _4 = 4,  // Call staticCompoundStuff, if ok, set to 5
-            _5 = 5,
+            Unloaded = 0,   // No StaticCompound resource.
+            Loading = 1,    // Resource load requested.
+            Parsed = 2,     // Parsed and objects assigned, not added to the world yet.
+            InWorld = 3,    // StaticCompound added to the physics world.
+            Unloading = 4,  // Removal from the world requested.
+            Removed = 5,    // Removed from the world, actor ids not reset yet.
         };
 
         HkscRes() = default;
@@ -114,8 +114,9 @@ private:
     void setStaticCompoundInstanceEnabled(Object* obj, bool enabled);
     void x_9();
 
-    void x_7(int idx, int unknown, s8 column, s8 row, const sead::SafeString& mubin_path,
-             const sead::SafeString& folder_and_file, int map_id_maybe, bool skip_load_static_map);
+    void x_7(int idx, int map_kind, s8 column, s8 row, const sead::SafeString& mubin_path,
+             const sead::SafeString& folder_and_file, int open_world_map_idx,
+             bool skip_load_static_map);
 
     int getStaticCompoundIdFromPosition(const sead::Vector3f& pos) const;
     int getStaticCompoundIdFromPosition(float x, float z) const;
@@ -142,8 +143,11 @@ private:
     u16 _352;
     sead::Matrix34f mMat;
     int mDistanceToCurrentMapUnit;
-    u32 _388;  // 388 check x_7() called ....
-    u32 _38c;  // 38c ... from MapMgr::ctor (a8)
+    // Map kind returned by MapProperties (0 = static map square, 2 = distance view map,
+    // 3 = physics-only map). A value of 1 means field body group 0 can be addressed directly.
+    u32 mMapKind;  // 0x388
+    // Index of the map within its kind (dynamic maps or physics-only maps); -1 for static maps.
+    u32 mOpenWorldMapIdx;  // 0x38c
     PlacementActors* mPa;
     PlacementMapMgr* mMgr;
     Placement18* mP18;
