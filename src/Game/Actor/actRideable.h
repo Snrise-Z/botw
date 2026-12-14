@@ -26,7 +26,7 @@ public:
 
         /// The current ride state (low byte) and ride state flags (upper bytes).
         // 0x08
-        u32 mRideState;
+        sead::Atomic<u32> mRideState;
         /// The ride state stored by `setRideState` once a mount transition from the idle state
         /// has been applied; it is left untouched when the rideable is dismounted again.
         // 0x0c
@@ -68,5 +68,10 @@ public:
     // 0x180
     ProcLink mProcLink;
 };
+
+/// Disables the attention clients used while riding the given rideable.
+void disableRideAttentionClients(Rideable::ProcLink* link);
+/// Re-enables the attention clients used while riding the given rideable.
+void enableRideAttentionClients(Rideable::ProcLink* link);
 
 }  // namespace uking::act

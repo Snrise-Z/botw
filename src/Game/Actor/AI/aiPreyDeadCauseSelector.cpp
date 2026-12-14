@@ -19,8 +19,8 @@ void PreyDeadCauseSelector::enter_(ksys::act::ai::InlineParamPack* params) {
         return;
     }
 
-    const s32 damage_type = damage_mgr->getField54();
-    const s32 damage_reaction = damage_mgr->getField50();
+    const s32 damage_type = damage_mgr->getDamageType();
+    const s32 damage_reaction = damage_mgr->getReactionType();
     if (uking::act::isFallDamageType(damage_type) || damage_reaction == 0xf)
         changeChild("落下");
     else

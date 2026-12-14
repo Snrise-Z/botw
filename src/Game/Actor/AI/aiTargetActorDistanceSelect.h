@@ -20,5 +20,6 @@ public:
 protected:
     f32 getTargetDistanceSq() const override;
 };
+KSYS_CHECK_SIZE_NX150(TargetActorDistanceSelect, 0x58);
 
 }  // namespace uking::ai
