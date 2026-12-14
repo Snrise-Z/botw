@@ -26,6 +26,7 @@ target_sources(uking PRIVATE
   aglStaticDepthShadow.h
   aglTextureDataAccessor.h
   aglTextureSampler.h
+  aglTextureTileConverter.h
   aglUniformBlock.h
   aglVertexAttribute.h
   aglVertexBuffer.h
