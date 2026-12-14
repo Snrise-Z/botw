@@ -9,6 +9,21 @@
 
 namespace uking::act {
 
+class Enemy;
+
+/// Keeps track of the attack interval category (short, middle or long) an enemy last picked.
+/// The back-reference to the owning enemy lets getRandomAttackInterval look up the enemy's
+/// AttackInterval parameters.
+struct EnemyAttackInterval {
+    /* 0x00 */ Enemy* owner{};
+    /* 0x08 */ s32 intervalType{};
+    /* 0x0c */ u8 _c[4];
+};
+
+/// Picks a random attack interval for @a interval's owner, scaled by @a intensity.
+/// The body (0x7100001aa4) has not been decompiled yet; only its signature is known.
+s32 getRandomAttackInterval(f32 intensity, EnemyAttackInterval* interval);
+
 class Enemy : public ksys::act::Actor {
     SEAD_RTTI_OVERRIDE(Enemy, ksys::act::Actor)
 public:
@@ -48,7 +63,15 @@ public:
     /* 0xe84 */ sead::BitFlag8 mInterestTargetFlags;
 
 private:
-    /* 0xe85 */ u8 _e85[0x1128 - 0xe85];
+    /* 0xe85 */ u8 _e85[0xf28 - 0xe85];
+
+public:
+    /// The attack interval category the enemy last picked, used to keep consecutive attacks
+    /// varied.
+    /* 0xf28 */ EnemyAttackInterval mAttackInterval;
+
+private:
+    /* 0xf38 */ u8 _f38[0x1128 - 0xf38];
     /* 0x1128 */ ksys::act::ActorParts mPartsActorList;
     /* 0x1140 */ u8 _1140[0x14e8 - 0x1140];
 
