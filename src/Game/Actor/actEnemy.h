@@ -23,14 +23,32 @@ public:
 private:
     /* 0x840 */ u8 _840[0x408];
     /* 0xc48 */ TargetInfo mTargetInfo;
-    /* 0xce8 */ u8 _ce8[0xe68 - 0xce8];
+    /* 0xce8 */ u8 _ce8[0xe08 - 0xce8];
+
+public:
+    /// Link to the actor the enemy is currently interested in, used together with the target
+    /// info to pick which actor to react to.
+    /* 0xe08 */ ksys::act::BaseProcLink mInterestTargetLink;
+
+    /// Transform of the actor linked by mInterestTargetLink.
+    /* 0xe18 */ sead::Matrix34f mInterestTargetMtx;
+
+private:
+    /* 0xe48 */ u8 _e48[0xe68 - 0xe48];
 
 public:
     /// Time during which the enemy is not allowed to start an attack.
     /* 0xe68 */ ksys::Timer mGlobalNoAtkTimer;
 
 private:
-    /* 0xe74 */ u8 _e74[0x1128 - 0xe74];
+    /* 0xe74 */ u8 _e74[0xe84 - 0xe74];
+
+public:
+    /// State flags describing how the interest target was acquired.
+    /* 0xe84 */ sead::BitFlag8 mInterestTargetFlags;
+
+private:
+    /* 0xe85 */ u8 _e85[0x1128 - 0xe85];
     /* 0x1128 */ ksys::act::ActorParts mPartsActorList;
     /* 0x1140 */ u8 _1140[0x14e8 - 0x1140];
 

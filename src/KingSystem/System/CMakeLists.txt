@@ -18,10 +18,13 @@ target_sources(uking PRIVATE
     UI/ArcResourceMgrEui.h
     UI/euiAnimator.cpp
     UI/euiAnimatorSet.h
+    UI/euiBoundingEx.h
     UI/euiBoxCursorMgr.h
     UI/euiAnimator.h
     UI/euiAnimButton.h
     UI/euiButtonBase.h
+    UI/euiButtonGroup.cpp
+    UI/euiButtonGroup.h
     UI/euiCheckButton.cpp
     UI/euiCheckButton.h
     UI/euiCheckKeepButton.cpp
@@ -52,10 +55,15 @@ target_sources(uking PRIVATE
     UI/euiFrameBufferUseData.h
     UI/euiGrammar.cpp
     UI/euiGrammar.h
+    UI/euiHoverButton.cpp
+    UI/euiHoverButton.h
+    UI/euiLayoutEx.cpp
     UI/euiLayoutEx.h
     UI/euiMessageMgr.cpp
     UI/euiMessageMgr.h
+    UI/euiMessageSet.cpp
     UI/euiMessageSet.h
+    UI/euiMessageString.cpp
     UI/euiMessageString.h
     UI/euiMultiArcResourceAccessor.h
     UI/euiMultiFilterMaterial.h

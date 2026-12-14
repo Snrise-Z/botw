@@ -19,7 +19,7 @@ struct AudioMetaInfo {
     u8 _12;              // 0x12
     u8 mFlags;           // 0x13
     u32 mVolume;         // 0x14
-    u32 mPitch;          // 0x18
+    u32 mSampleRate;     // 0x18
     u32 mLoopStart;      // 0x1c
     u32 mLoopEnd;        // 0x20
     u32 _24;             // 0x24

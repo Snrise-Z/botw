@@ -10,7 +10,7 @@ namespace eui {
 class MessageSet : public sead::MessageSetBase {
 public:
     MessageSet();
-    ~MessageSet() override;
+    ~MessageSet() override = default;
 
     MessageString findMessage(const char* key) const;
     MessageString tryFindMessage(const char* key) const;
