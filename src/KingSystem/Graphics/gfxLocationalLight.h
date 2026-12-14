@@ -17,14 +17,16 @@ public:
 
 protected:
     sead::CriticalSection mCS;  // 0x08
-    u32 _48;                    // 0x48
-    LocationalLightMgr* mMgr;   // 0x50
-    u16 _58;                    // 0x58
-    u16 _5a;                    // 0x5a
+    // Bit 0 marks the light as active; it gates the per-light virtual callback.
+    u32 mFlags;                // 0x48
+    LocationalLightMgr* mMgr;  // 0x50
+    u16 mVisibleFlags;         // 0x58
+    u16 mVisibleFlagsApplied;  // 0x5a (per-view visibility bits used when drawing)
 };
 KSYS_CHECK_SIZE_NX150(LocationalLight, 0x60);
 
-inline LocationalLight::LocationalLight() : _48(0), mMgr(nullptr), _58(0xffff), _5a(0xffff) {}
+inline LocationalLight::LocationalLight()
+    : mFlags(0), mMgr(nullptr), mVisibleFlags(0xffff), mVisibleFlagsApplied(0xffff) {}
 
 inline LocationalLight::~LocationalLight() = default;
 
