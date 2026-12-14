@@ -61,6 +61,8 @@ public:
 
     void setLayerMasks(const LayerMaskBuilder& mask_builder);
 
+    void setMode(Mode mode) { mMode = mode; }
+
     void setColors(const sead::Color4f& color1, const sead::Color4f& color2,
                    const sead::Color4f& color3, bool enabled = true);
 

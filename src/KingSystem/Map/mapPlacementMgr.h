@@ -127,7 +127,9 @@ public:
         /// Set while maps are being streamed in; actor generation is held back until it clears.
         LoadingMaps = 0x200,
         mDgnMerge = 0x1000,
-        _10000 = 0x10000,
+        /// Set while the stage is being reset or torn down (stage unload, game over, player
+        /// reset); placement actor generation is suppressed until it clears.
+        StageResetInProgress = 0x10000,
         NeedsTreeRebuild = 0x20000,
         /// Set once a traverse has produced traversal results.
         DidTraverse = 0x400,
