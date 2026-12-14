@@ -24,6 +24,10 @@ protected:
     bool handleMessage_(const ksys::Message& message) override;
 
     /// Puts the actor to sleep if it can be reused, otherwise deletes it.
+    ///
+    /// Its body reads Actor::getDieInfo()/emitDisappearEffect(), which are not modelled in
+    /// actActor.h yet, so the definition is postponed; callers still reference it as an undefined
+    /// symbol.
     void disappearAndSleepOrDelete();
 
     /* 0x38 */ MessageReceiverRepairParts mRepairParts;

@@ -1,9 +1,6 @@
 #include "Game/Actor/AI/aiReuseBulletPartsRoot.h"
-#include "Game/Actor/actBullet.h"
 #include "KingSystem/ActorSystem/actActor.h"
-#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actChemical.h"
-#include "KingSystem/ActorSystem/actDieInfo.h"
 #include "KingSystem/ActorSystem/actLodState.h"
 #include "KingSystem/ActorSystem/aiRootAi.h"
 #include "KingSystem/Utils/Thread/Message.h"
@@ -52,37 +49,6 @@ void ReuseBulletPartsRoot::calc_() {
         auto* life = mActor->getLife();
         if (life && *life <= 0)
             disappearAndSleepOrDelete();
-    }
-}
-
-// NON_MATCHING: the compiler emits an out-of-line call to getDummyBaseProcLink() where the original
-// inlines it and folds the hasProc() result into a conditional select; the logic is identical.
-void ReuseBulletPartsRoot::disappearAndSleepOrDelete() {
-    if (auto* die_info = mActor->getDieInfo())
-        die_info->mState = 1;
-
-    mActor->emitDisappearEffect();
-
-    ksys::act::BaseProcLink* link = nullptr;
-    if (auto* bullet = sead::DynamicCast<uking::act::Bullet>(mActor)) {
-        if (bullet->mLinkedActorLink.hasProc())
-            link = &bullet->mLinkedActorLink;
-    }
-
-    if (!link) {
-        auto& create_arg_link = mActor->getCreateArgBaseProcLink();
-        link = create_arg_link.hasProc() ? &create_arg_link : &ksys::act::getDummyBaseProcLink();
-    }
-
-    if (link->hasProc()) {
-        ksys::act::ActorLinkConstDataAccess accessor;
-        ksys::act::acquireActor(link, &accessor);
-        if (accessor.isDeletedOrDeleting())
-            mActor->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
-        else
-            mActor->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
-    } else {
-        mActor->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
     }
 }
 

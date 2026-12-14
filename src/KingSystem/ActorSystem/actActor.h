@@ -59,6 +59,7 @@ class InstanceSet;
 class Reaction;
 class RagdollInstance;
 class RigidBody;
+class RigidBodySet;
 class CharacterController;
 class NavMeshCharacter;
 }  // namespace phys
@@ -128,9 +129,6 @@ struct ActorUniqueName {
     sead::FixedSafeString<16> change_attention_type;
 };
 KSYS_CHECK_SIZE_NX150(ActorUniqueName, 0x30);
-
-/// Per-actor death/disappear state, defined in actDieInfo.h.
-struct DieInfo;
 
 class Actor : public BaseProc, public ActorMessageTransceiver::IHandler {
 public:
@@ -255,6 +253,8 @@ public:
     sead::Vector3f& getScale() { return mScale; }
     const sead::BoundBox3f& getAabb() const { return mAabb; }
     phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
+    /// Returns the rigid body set with the given name, or nullptr if there is none.
+    phys::RigidBodySet* getRigidBodyByName(const char* name);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     /// Moves the actor to @a pos.
     void setPosition(const sead::Vector3f& pos);
@@ -295,6 +295,8 @@ public:
 
     /// Sets the amount of the actor's model effect (used by warp effects).
     void x_3(f32 value);
+    /// Sets the actor's model scale ratio (used by the Korok pot launch animation).
+    void x_9(f32 value);
     phys::InstanceSet* getPhysics() const { return mPhysics; }
 
     void clearFlag(ActorFlag flag);
@@ -441,9 +443,6 @@ public:
     virtual void onPlacementObjReset();
     virtual void getAtk();
     virtual ActorContactCollector* getContactCollector();
-
-    /// Emits the effect that plays while the actor disappears.
-    void emitDisappearEffect();
     virtual IDamageManager* getDamageMgr();
     virtual uking::MagneComponent* getMagneComponent();
     virtual void m129();
@@ -452,8 +451,7 @@ public:
     virtual uking::act::Rideable* getRideableUnchecked();
     virtual uking::act::Rideable::ProcLink* getRiderLink();
     virtual uking::act::DropData* getDropData();
-    /// Returns the actor's death/disappear state, or null if the actor has none.
-    virtual DieInfo* getDieInfo();
+    virtual void m135();
     virtual LifeRecoverInfo* getLifeRecoverInfo();
     virtual void m137();
     virtual void m138();
