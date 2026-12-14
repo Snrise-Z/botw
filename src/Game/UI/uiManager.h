@@ -7,6 +7,10 @@ namespace sead {
 class Heap;
 }
 
+namespace ksys::res {
+class EntryFactoryBase;
+}
+
 namespace uking::ui {
 
 /// Creates the heap that UI resources are allocated from.
@@ -51,6 +55,16 @@ public:
 
     /// Menu state. The map app is open when this is 5.
     s32 mState;  // 0x64c38
+
+    u8 _64c3c[0x24];  // 0x64c3c
+
+    /// Monotonically increasing game time used by UI code to schedule delayed actions.
+    u32 mGameTime;  // 0x64c60
+
+    u8 _64c64[0x65170 - 0x64c64];  // 0x64c64
+
+    /// Entry factory used to create picture (album/photo) resources.
+    ksys::res::EntryFactoryBase* mPictureEntryFactory;  // 0x65170
 };
 
 /// 0x7100aa948c: returns whether the main screen's HUD and gauges should be shown.
