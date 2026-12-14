@@ -20,11 +20,18 @@ class SaveSystem {
 public:
     enum class State : u32 {
         Idle = 0,
+        StartWriteSaveSlot = 1,
         WriteSaveSlot = 2,
+        WriteCaptionJpeg = 3,
+        WriteCaptionJpegDone = 4,
+        LoadSaveSlot = 5,
         LoadSaveSlotCaptions = 6,
-        _7 = 7,
+        LoadSaveSlotDone = 7,
+        AutoSaveCountdown = 8,
+        AutoSaveRequest = 9,
         AutoSaveStart = 0xa,
         AutoSaveWrite = 0xb,
+        AutoSaveFinish = 0xc,
         AutoSaveDone = 0xd,
         StartSave = 0xe,
         StartSaveRetry = 0xf,
@@ -32,14 +39,22 @@ public:
         WaitForPictureBookImageSave = 0x15,
         LoadOptionSave = 0x16,
         WaitForOptionSaveLoad = 0x17,
+        LoadOptionSaveDone = 0x18,
+        LoadOptionSaveFinish = 0x19,
         LoadTrackBlock = 0x1a,
         WaitForTrackBlockLoad = 0x1b,
         SaveTrackBlock = 0x1c,
         SaveTrackBlockNext = 0x1d,
         GameClearSaveStart = 0x1e,
+        GameClearSaveBegin = 0x1f,
+        FinishGameClearSave = 0x20,
+        CalculateTrackBlockSaveNumberFlagHash = 0x21,
+        SaveTrackBlockDone = 0x22,
         ResetGameData = 0x23,
         WaitForGameDataReset = 0x24,
+        GameClearSaveDone = 0x25,
         GameClearSave = 0x26,
+        LoadTrackBlockFile = 0x27,
         WaitForTrackBlockFileLoad = 0x28,
     };
 
@@ -92,9 +107,35 @@ private:
     void loadAlbumPictureIndicesForSlot(s32 slot);
     void loadOptions(bool x);
 
+    // Delegate targets that are handed to other managers so they can query or manipulate the
+    // save system.
+    bool tryAutoSave(bool request, bool check_event);
+    void startAutoSaveTimer(f32 value);
+    bool isBusy();
+    s32 getPauseState();
+    const sead::SafeString& getSaveMapName();
+
+    // State machine steps. Bodies are implemented in the other parts of this file.
+    void stateStartWriteSaveSlot();
+    void stateWriteCaptionJpeg();
+    void stateLoadSaveSlotCaptions();
+    void stateStartAutoSave();
+    void stateFinishGameClearSave();
+    void stateLoadTrackBlockFile();
+    void initA();
+    void initC();
+    void initE(s32 x);
+    void init1A();
+    void init1C();
+    void init1D();
+    void init1E();
+    void calculateTrackBlockSaveNumberFlagHash();
+    bool savePictureBookImage();
+    void clearAllCbsAndResetFlagsToInitial(bool x);
+
     u64 _28 = 0;                    // 0x028
     s32 mSaveSlotNumber = 8;        // 0x030
-    u32 _34;                        // 0x034
+    s32 mSaveRetryCount = 0;        // 0x034
     u8 mFlags38 = 0;                // 0x038
     u8 _39[3];                      // 0x039
     State mState = State::Idle;     // 0x03c
@@ -147,32 +188,33 @@ private:
     s32 mNexPosTrackUploadIntervalHoursCache = -1;   // 0x19f8
     s32 mNexSaveDataUploadIntervalHoursCache = -1;   // 0x19fc
 
-    u64 _1a00 = 0;                       // 0x1a00
-    u64 _1a08 = 0;                       // 0x1a08
-    u32 _1a10 = 0;                       // 0x1a10
-    u32 _1a14 = 0;                       // 0x1a14
-    u64 _1a18 = 0;                       // 0x1a18
-    f32 mPlayTime = 0;                   // 0x1a20
-    u32 _1a24 = 0;                       // 0x1a24
-    f32 _1a28 = 0;                       // 0x1a28
-    s32 mPlayTimeSeconds = 0x708;        // 0x1a2c
-    u64 _1a30 = 0;                       // 0x1a30
-    u32 _1a38 = 0;                       // 0x1a38
-    u32 _1a3c = 0;                       // 0x1a3c
-    u8 _1a40 = 0;                        // 0x1a40
-    bool _1a41 = false;                  // 0x1a41
-    u8 _1a42 = 0;                        // 0x1a42
-    bool mIsAutoSave = false;            // 0x1a43
-    bool mIsSaveDisabled = false;        // 0x1a44
-    bool _1a45 = true;                   // 0x1a45
-    u8 _1a46[2];                         // 0x1a46
-    sead::DateTime mDateTime1a48;        // 0x1a48
-    u16 mFlags1a50 = 0;                  // 0x1a50
-    u8 _1a52[2];                         // 0x1a52
-    u32 _1a54 = 0;                       // 0x1a54
-    u8 _1a58[8];                         // 0x1a58
-    ksys::res::Handle mHandle;           // 0x1a60
-    sead::FixedSafeString<64> mStr1ab0;  // 0x1ab0
+    u64 _1a00 = 0;                                     // 0x1a00
+    u64 _1a08 = 0;                                     // 0x1a08
+    u32 _1a10 = 0;                                     // 0x1a10
+    u32 _1a14 = 0;                                     // 0x1a14
+    u64 _1a18 = 0;                                     // 0x1a18
+    f32 mPlayTime = 0;                                 // 0x1a20
+    f32 mAutoSaveIntervalTimer = 0;                    // 0x1a24
+    f32 mAutoSaveTimer = 0;                            // 0x1a28
+    s32 mPlayTimeSeconds = 0x708;                      // 0x1a2c
+    u32 _1a30 = 0;                                     // 0x1a30
+    ksys::gdt::FlagHandle mGanonBeastNumFlag = {};     // 0x1a34
+    ksys::gdt::FlagHandle mGanonBeastNumS32Flag = {};  // 0x1a38
+    s32 mAutoSaveCountdown = 0;                        // 0x1a3c
+    u8 _1a40 = 0;                                      // 0x1a40
+    bool mIsAutoSavePending = false;                   // 0x1a41
+    bool mIsSaveBlocked = false;                       // 0x1a42
+    bool mIsAutoSave = false;                          // 0x1a43
+    bool mIsSaveDisabled = false;                      // 0x1a44
+    bool _1a45 = true;                                 // 0x1a45
+    u8 _1a46[2];                                       // 0x1a46
+    sead::DateTime mDateTime1a48;                      // 0x1a48
+    u16 mFlags1a50 = 0;                                // 0x1a50
+    u8 _1a52[2];                                       // 0x1a52
+    u32 _1a54 = 0;                                     // 0x1a54
+    u8 _1a58[8];                                       // 0x1a58
+    ksys::res::Handle mHandle;                         // 0x1a60
+    sead::FixedSafeString<64> mStr1ab0;                // 0x1ab0
 
     sead::DelegateEvent<ksys::gdt::Manager::ResetEvent*>::Slot mUpdateSaveSlotInfoSlot;  // 0x1b08
     sead::DelegateEvent<ksys::gdt::Manager::ResetEvent*>::Slot mCallbackSlot;            // 0x1b78

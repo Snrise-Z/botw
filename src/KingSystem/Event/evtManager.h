@@ -29,6 +29,10 @@ namespace uking::act {
 class ICamera;
 }
 
+namespace uking {
+class SaveSystem;
+}
+
 namespace ksys {
 struct MesTransceiverId;
 }  // namespace ksys
@@ -184,6 +188,7 @@ public:
 
 private:
     friend class Context;
+    friend class uking::SaveSystem;
 
     void handleAck(const ksys::MessageAck& ack) override;
     int handleMessage(const ksys::Message& message) override;

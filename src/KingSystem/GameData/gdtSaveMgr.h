@@ -10,6 +10,7 @@
 #include <prim/seadSafeString.h>
 #include <thread/seadMessageQueue.h>
 #include "KingSystem/GameData/gdtFlag.h"
+#include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/Resource/resArchiveFileDevice.h"
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Resource/resResourceGameSaveData.h"
@@ -19,6 +20,10 @@ namespace sead {
 class DelegateThread;
 class Thread;
 }  // namespace sead
+
+namespace uking {
+class SaveSystem;
+}
 
 namespace ksys {
 namespace res {
@@ -97,6 +102,8 @@ public:
     const sead::SafeString& getSavePath() const { return mSavePath; }
 
 private:
+    friend class uking::SaveSystem;
+
     void SaveMgrThread(sead::Thread* thread, sead::MessageQueue::Element msg);
     bool c(s32 file_idx, s32 directory_num, s32 something);
 
@@ -111,6 +118,13 @@ private:
     bool loadSaveFile(u32 file_idx);
     void loadSavedataformat(const sead::SafeString& path, sead::Heap* heap);
     void unloadResources();
+
+    /// Save manager states used by the save/load sequences. Names are guesses.
+    void __auto1(bool x, const sead::SafeString& path);
+    void __auto2(bool x, const sead::SafeString& path);
+    void __auto4();
+    void __auto5();
+    void __auto6(s32 save_slot);
 
     // Flag serialisation helpers for each supported flag type, dispatched by `invoked`.
     bool saveBoolFlag(const res::GameSaveData::Flag& flag, TriggerParam* param);
@@ -169,7 +183,7 @@ private:
     u32 _e44 = 0;                                // 0xe44
     u8 _e48[0x18]{};                             // 0xe48
     sead::FixedSafeString<256> mWorkPath;        // 0xe60
-    u32 _f78 = 0;                                // 0xf78
+    u32 mNumTrackBlocks = 0;                     // 0xf78
     u32 _f7c = 0;                                // 0xf7c
     u8* mDemoBuffer = nullptr;                   // 0xf80
     u32 _f88 = 0;                                // 0xf88
@@ -177,25 +191,33 @@ private:
     u8 _f8d[3]{};                                // 0xf8d
     u8* _f90 = nullptr;                          // 0xf90
     TriggerParam* mParam = nullptr;              // 0xf98
-    u8 _fa0[0x80]{};                             // 0xfa0
-    u8* _1020 = nullptr;                         // 0x1020
-    u8* _1028 = nullptr;                         // 0x1028
-    u8* _1030 = nullptr;                         // 0x1030
-    u32 _1038 = 0;                               // 0x1038
-    u32 _103c = 0;                               // 0x103c
-    sead::SafeString mEmptyString;               // 0x1040
-    u8* _1050 = nullptr;                         // 0x1050
-    bool _1058 = false;                          // 0x1058
-    u8 _1059 = 0;                                // 0x1059
-    bool _105a = false;                          // 0x105a
-    bool mIsDemo = false;                        // 0x105b
-    u8 _105c[4]{};                               // 0x105c
-    res::Handle mHandle2;                        // 0x1060
-    sead::FixedSafeString<256> mStr;             // 0x10b0
-    u8 _11c8[0x10]{};                            // 0x11c8
-    u8 _11d8[0x10]{};                            // 0x11d8
-    u8 _11e8[0x800]{};                           // 0x11e8
-    u8 _19e8[0x400]{};                           // 0x19e8
+
+    /// Signals used by the save system to run its callbacks at the relevant points of the
+    /// save/load sequence. Names are guesses.
+    sead::DelegateEvent<Manager::ResetEvent*> mBeforeSaveSignal;  // 0xfa0
+    sead::DelegateEvent<Manager::ResetEvent*> mAfterSaveSignal;   // 0xfc0
+    sead::DelegateEvent<Manager::ResetEvent*> mBeforeLoadSignal;  // 0xfe0
+    sead::DelegateEvent<Manager::ResetEvent*> mAfterLoadSignal;   // 0x1000
+
+    /// Delegates that SaveSystem registers so the save manager can query it.
+    sead::IDelegate2R<bool, bool, bool>* mRequestAutoSaveDelegate = nullptr;  // 0x1020
+    sead::IDelegate1<f32>* mStartAutoSaveTimerDelegate = nullptr;             // 0x1028
+    sead::IDelegateR<bool>* mIsBusyDelegate = nullptr;                        // 0x1030
+    u32 mCaptionPictSizeFlagHash = 0;                                         // 0x1038
+    u32 _103c = 0;                                                            // 0x103c
+    sead::SafeString mEmptyString;                                            // 0x1040
+    u8* _1050 = nullptr;                                                      // 0x1050
+    bool _1058 = false;                                                       // 0x1058
+    u8 _1059 = 0;                                                             // 0x1059
+    bool _105a = false;                                                       // 0x105a
+    bool mIsDemo = false;                                                     // 0x105b
+    u8 _105c[4]{};                                                            // 0x105c
+    res::Handle mHandle2;                                                     // 0x1060
+    sead::FixedSafeString<256> mStr;                                          // 0x10b0
+    u8 _11c8[0x10]{};                                                         // 0x11c8
+    u8 _11d8[0x10]{};                                                         // 0x11d8
+    u8 _11e8[0x800]{};                                                        // 0x11e8
+    u8 _19e8[0x400]{};                                                        // 0x19e8
 };
 KSYS_CHECK_SIZE_NX150(SaveMgr, 0x1de8);
 
