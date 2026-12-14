@@ -19,6 +19,18 @@ public:
     explicit Control(eui::LayoutEx* owner);
     ~Control() override = default;
 
+    /// Callbacks invoked by the control's owning screen. The base class does nothing.
+    virtual void onSetupLayout(bool immediate);
+    virtual void onSetupLayout2(bool immediate);
+    virtual void onPostUpdate();
+    virtual void onRefreshContents();
+    virtual void onReleaseContents();
+    virtual void onCursorSettled();
+    virtual void onOpenStart();
+    virtual void onOpenEnd();
+    virtual void onCloseStart();
+    virtual void onCloseEnd();
+
     /// Offset of the node that links this control into a screen's control list.
     static constexpr auto getListNodeOffset() { return offsetof(Control, mListNode); }
 

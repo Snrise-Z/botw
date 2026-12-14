@@ -30,7 +30,7 @@ void ActorManager::allocActors(ActorBindings* bindings, sead::Heap* heap, void* 
             ActorBinding* binding = actors[i];
 
             ActorFactory* factory = Manager::instance()->getActorFactory();
-            Actor* actor = factory->createActor(binding, this, heap);
+            Actor* actor = factory->makeActor(binding, this, heap);
             actor->init(binding, arg);
 
             mActors.pushBack(actor);

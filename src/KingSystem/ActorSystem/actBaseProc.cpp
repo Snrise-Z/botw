@@ -139,7 +139,7 @@ void BaseProc::finalizeInit_(InitContext* context) {
         return;
 
     if (context->result != InitResult::Ok) {
-        deleteLater(DeleteReason::_1);
+        deleteLater(DeleteReason::InitFailed);
         return;
     }
 
@@ -151,7 +151,7 @@ void BaseProc::finalizeInit_(InitContext* context) {
     } else {
         sleep(SleepWakeReason::Normal);
         if (!mProcUnit->setProc(this))
-            deleteLater(DeleteReason::_2);
+            deleteLater(DeleteReason::ProcUnitFailed);
     }
 }
 
@@ -222,7 +222,7 @@ bool BaseProc::isSpecialJobType(JobType type) {
         const auto result = proc->isSpecialJobType_(type);
         if (result == IsSpecialJobTypeResult::Yes)
             return true;
-        if (result == IsSpecialJobTypeResult::_2)
+        if (result == IsSpecialJobTypeResult::YesStopSearch)
             return false;
         return self(self, proc->mConnectedCalcParent);
     };
@@ -293,8 +293,8 @@ bool BaseProc::hasJobType_(JobType type) {
 }
 
 void BaseProc::afterUpdateState_() {
-    mFlags.reset(Flags::_80);
-    mFlags.reset(Flags::_100);
+    mFlags.reset(Flags::CanWakeUpChecked);
+    mFlags.reset(Flags::CanWakeUp);
 }
 
 bool BaseProc::shouldSkipJobPush_(JobType) {
@@ -377,11 +377,11 @@ bool BaseProc::processStateUpdate(u8 counter) {
         if (new_flags.isOn(StateFlags::RequestDeleteProcUnit))
             unlinkProcUnit_();
 
-        if (mStateFlags.isOn(StateFlags::_4000)) {
-            if (shouldClearStateFlag4000_())
+        if (mStateFlags.isOn(StateFlags::RequestResetState)) {
+            if (shouldClearResetStateRequest_())
                 new_flags.makeAllZero();
             else
-                new_flags = StateFlags::_4000;
+                new_flags = StateFlags::RequestResetState;
         } else {
             new_flags.makeAllZero();
         }
@@ -391,9 +391,10 @@ bool BaseProc::processStateUpdate(u8 counter) {
             const State state = mState;
             if (sleep_requested) {
                 handleSleepRequest_();
-                if (mStateFlags.isAnyOn({StateFlags::RequestWakeUp, StateFlags::_2})) {
-                    new_flags.setDirect(mStateFlags.getDirect() &
-                                        (u32(StateFlags::RequestWakeUp) | u32(StateFlags::_2)));
+                if (mStateFlags.isAnyOn({StateFlags::RequestWakeUp, StateFlags::RequestWakeUp2})) {
+                    new_flags.setDirect(
+                        mStateFlags.getDirect() &
+                        (u32(StateFlags::RequestWakeUp) | u32(StateFlags::RequestWakeUp2)));
                 }
                 return true;
             }
@@ -406,7 +407,7 @@ bool BaseProc::processStateUpdate(u8 counter) {
                 return true;
             }
 
-            if (!flags.isAnyOn({StateFlags::RequestWakeUp, StateFlags::_2}))
+            if (!flags.isAnyOn({StateFlags::RequestWakeUp, StateFlags::RequestWakeUp2}))
                 return true;
 
             if (canWakeUpOrFlagsSet_()) {
@@ -419,7 +420,7 @@ bool BaseProc::processStateUpdate(u8 counter) {
 
         if (!check_calc_sleep()) {
             new_flags.setDirect(mStateFlags.getDirect() &
-                                (u32(StateFlags::RequestWakeUp) | u32(StateFlags::_2)));
+                                (u32(StateFlags::RequestWakeUp) | u32(StateFlags::RequestWakeUp2)));
         }
 
         if (mStateFlags.isOn(StateFlags::RequestDelete)) {
@@ -573,22 +574,22 @@ void BaseProc::handleJobPriorityChangeRequest_() {
     }
 }
 
-bool BaseProc::x00000071011ba9fc() {
+bool BaseProc::canWakeUp() {
     if (BaseProcMgr::instance()->getStatus() != BaseProcMgr::Status::ProcessingUpdateStateList)
         return false;
 
-    if (mFlags.isOn(Flags::_80))
-        return mFlags.isOn(Flags::_100);
+    if (mFlags.isOn(Flags::CanWakeUpChecked))
+        return mFlags.isOn(Flags::CanWakeUp);
 
-    mFlags.set(Flags::_80);
+    mFlags.set(Flags::CanWakeUpChecked);
 
     if (mFlags.isOff(Flags::Initialized) || mStateFlags.isOn(StateFlags::RequestDelete) ||
-        mStateFlags.isOn(StateFlags::RequestSleep) || mStateFlags.isOff(StateFlags::_a) ||
-        !canWakeUp_()) {
+        mStateFlags.isOn(StateFlags::RequestSleep) ||
+        mStateFlags.isOff(StateFlags::RequestWakeUpAny) || !canWakeUp_()) {
         return false;
     }
 
-    mFlags.set(Flags::_100);
+    mFlags.set(Flags::CanWakeUp);
     return true;
 }
 
@@ -631,19 +632,19 @@ void BaseProc::startDelete_() {
 
     if (mConnectedCalcChildNew) {
         if (mFlags.isOn(Flags::DeleteChildOnDelete))
-            mConnectedCalcChildNew->deleteLater(DeleteReason::_18);
+            mConnectedCalcChildNew->deleteLater(DeleteReason::ConnectedCalcChildNew);
         mConnectedCalcChildNew = nullptr;
     }
 
     if (mConnectedCalcParentNew) {
         if (mFlags.isOn(Flags::DeleteParentOnDelete))
-            mConnectedCalcParentNew->deleteLater(DeleteReason::_19);
+            mConnectedCalcParentNew->deleteLater(DeleteReason::ConnectedCalcParentNew);
         mConnectedCalcParentNew = nullptr;
     }
 
     if (mConnectedCalcChild) {
         if (mFlags.isOn(Flags::DeleteChildOnDelete))
-            mConnectedCalcChild->deleteLater(DeleteReason::_16);
+            mConnectedCalcChild->deleteLater(DeleteReason::ConnectedCalcChild);
         if (mConnectedCalcChild) {
             mConnectedCalcChild->mConnectedCalcParent = nullptr;
             mConnectedCalcChild = nullptr;
@@ -652,7 +653,7 @@ void BaseProc::startDelete_() {
 
     if (mConnectedCalcParent) {
         if (mFlags.isOn(Flags::DeleteParentOnDelete))
-            mConnectedCalcParent->deleteLater(DeleteReason::_17);
+            mConnectedCalcParent->deleteLater(DeleteReason::ConnectedCalcParent);
         if (auto& child = mConnectedCalcParent->mConnectedCalcChild) {
             child->mConnectedCalcParent = nullptr;
             child = nullptr;

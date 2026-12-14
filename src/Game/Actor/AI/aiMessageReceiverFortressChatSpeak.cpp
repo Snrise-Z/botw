@@ -6,14 +6,14 @@ int MessageReceiverFortressChatSpeak::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 
-    auto* payload = static_cast<Payload*>(message.getUserData());
+    auto* payload = static_cast<uking::act::LockedProcLink*>(message.getUserData());
     if (!payload)
         return false;
 
-    auto& link = mTargetLink;
-    payload->lock.lock();
-    link = payload->link;
-    payload->lock.unlock();
+    auto& link = mTargetLink.mLink;
+    payload->mLock.lock();
+    link = payload->mLink;
+    payload->mLock.unlock();
 
     mReceived = true;
     mSource = message.getSource();
