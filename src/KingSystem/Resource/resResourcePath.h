@@ -13,18 +13,19 @@ namespace ksys::res {
 /// identified yet, this model only declares the class's own RTTI; that function is therefore left
 /// undecompiled in data/uking_functions.csv.
 ///
-/// The four flags below are only written (by the constructors and by ModelCreator::init, which
-/// clears _9); no decompiled function reads them, so their individual meaning is unknown and they
-/// keep their offset-based names.
+/// The flags below are only written (by the constructors and by ModelCreator::init); no decompiled
+/// function reads them, so their individual meaning is unknown. mIsEnabled is enabled by both
+/// constructors and cleared by ModelCreator::init right after it has loaded the UMii construction
+/// info and netfp; the remaining flags keep their offset-based names.
 class ResourcePath {
     SEAD_RTTI_BASE(ResourcePath)
 public:
     ResourcePath();
 
-    bool _8 = true;   // 0x8
-    bool _9 = true;   // 0x9
-    bool _a = false;  // 0xa
-    bool _b = true;   // 0xb
+    bool _8 = true;          // 0x8
+    bool mIsEnabled = true;  // 0x9
+    bool _a = false;         // 0xa
+    bool _b = true;          // 0xb
 
     sead::SafeString mPath;  // 0x10
 };

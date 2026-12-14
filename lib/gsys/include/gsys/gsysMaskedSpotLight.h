@@ -2,6 +2,8 @@
 
 #include <environment/aglEnvObj.h>
 
+#include "gsys/gsysLightRigObj.h"
+
 namespace gsys {
 
 // TODO
@@ -15,5 +17,7 @@ class MaskedSpotLightRig {
 public:
     static const agl::env::TypeInfo* sTypeInfo;
 };
+
+extern template class LightRigObj<MaskedSpotLight>;
 
 }  // namespace gsys

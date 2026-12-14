@@ -11,11 +11,14 @@ public:
 
     FxReverbI3DL2InitializeArg();
 
-    f32 _0c;  // 0x0c
-    f32 _10;  // 0x10
-    f32 _14;  // 0x14
-    u32 _18;  // 0x18
-    u32 _1c;  // 0x1c
+    /// Initial reflections delay in seconds.
+    f32 mReflectionsDelay;  // 0x0c
+    /// Initial diffusion, as a percentage.
+    f32 mDiffusionPercent;  // 0x10
+    /// Initial decay time in seconds.
+    f32 mDecayTime;  // 0x14
+    u32 _18;         // 0x18
+    u32 _1c;         // 0x1c
 };
 static_assert(sizeof(FxReverbI3DL2InitializeArg) == 0x20,
               "aal::FxReverbI3DL2InitializeArg size mismatch");
