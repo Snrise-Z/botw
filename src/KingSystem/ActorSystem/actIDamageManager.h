@@ -40,10 +40,10 @@ public:
     virtual ~IDamageManager() = default;
 
     virtual u32 getDamage() = 0;
-    virtual s32 getField48() = 0;
+    virtual s32 getImpulse() = 0;
     virtual s32 getMinDmg() = 0;
-    virtual s32 getField50() = 0;
-    virtual s32 getField54() = 0;
+    virtual s32 getReactionType() = 0;
+    virtual s32 getDamageType() = 0;
     virtual bool checkDamageFlags(s32 damage_flag) = 0;
     virtual s32 getFlags2() = 0;
     virtual void addDamageCallback(s32 eventId, DamageCallback* callback);

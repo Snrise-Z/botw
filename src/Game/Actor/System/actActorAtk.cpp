@@ -49,7 +49,8 @@ void ActorAtk::AttackHitListMaybe::assign(const AttackHitListMaybe& other) {
 
     for (s32 i = 0; i < mNumAttackInfos; ++i) {
         AttackInfo& dst = attackInfoAt(i);
-        const AttackInfo& src = other.attackInfoAt(i);
+        // The assignment operator takes a non-const reference, but it does not modify the source.
+        AttackInfo& src = const_cast<AttackInfo&>(other.attackInfoAt(i));
         dst.mProcLink = src.mProcLink;
         static_cast<HitInfoBaseMaybe&>(dst) = src;
     }

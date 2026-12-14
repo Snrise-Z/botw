@@ -59,12 +59,14 @@ public:
     void initStatsDir(const sead::SafeString& map_name);
     void updatePosition(const sead::Vector3f* pos);
     Stats* getStatsPointer(const sead::SafeString& name);
-    bool query(f32* out, s32 mode, Stats* stats, const sead::Vector3f* pos);
+    /// @return non-zero when the query succeeded.
+    s32 query(f32* out, s32 mode, Stats* stats, const sead::Vector3f* pos);
     void loadX(Stats* stats, s32 index);
 
-private:
     // Not decompiled yet.
-    bool queryImpl(f32* out, s32 mode, Stats* stats, const sead::Vector3f* pos);
+    s32 queryImpl(f32* out, s32 mode, Stats* stats, const sead::Vector3f* pos);
+
+private:
     void unloadStats();
     void deleteStats(Stats* stats);
     void changeGrid(s32 grid_x, s32 grid_z);

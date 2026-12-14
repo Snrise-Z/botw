@@ -8,6 +8,7 @@ target_sources(uking PRIVATE
     actAtkSensor.cpp
     actHitHistory16.h
     actHitHistory16Entry.h
+    actHitInfoBaseMaybe.cpp
     actTgtHitFilter.h
     actTgtHitFilterCallback.h
     actTgtSensor.h
