@@ -21,8 +21,8 @@ public:
 
         /* 0x00 */ ksys::act::BaseProcLink mLink;
         /* 0x10 */ sead::Matrix34f mMtx = sead::Matrix34f::ident;
-        /* 0x40 */ sead::Vector3f mPosition = sead::Vector3f::zero;
-        /* 0x4c */ sead::Vector3f mVelocity = sead::Vector3f::zero;
+        /* 0x40 */ sead::Vector3f mVelocity = sead::Vector3f::zero;
+        /* 0x4c */ sead::Vector3f mPreviousPosition = sead::Vector3f::zero;
         /* 0x58 */ u32 mFlags = 0;
         /// Cleared by the attacker-info setters and set once the caller has finished storing
         /// the record.
