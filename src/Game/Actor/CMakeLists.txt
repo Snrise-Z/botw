@@ -20,6 +20,8 @@ target_sources(uking PRIVATE
   actActorPool.h
   actActorTimer.cpp
   actActorTimer.h
+  actASEvents.cpp
+  actASEvents.h
   actBullet.h
   actCameraActorHolder.h
   actCollisionBodyIterator.h
