@@ -133,7 +133,7 @@ bool EntityContactListener::isObjectOrGroundOrNPCOrTree(const RigidBody& body) {
     case ContactLayer::EntityGroundObject:
     case ContactLayer::EntityNPC:
     case ContactLayer::EntityTree:
-        if (body.hasFlag(RigidBody::Flag::_400000))
+        if (body.hasFlag(RigidBody::Flag::IsNotStasised))
             break;
         return true;
     default:
@@ -150,16 +150,19 @@ bool EntityContactListener::isObjectOrGroundOrNPCOrTree(const hkpCdBody& cd_body
     return isObjectOrGroundOrNPCOrTree(*body);
 }
 
-// TODO: rename
-static bool unkLayerCheck(const RigidBody* body_a, const RigidBody* body_b, ContactLayer layer_a,
-                          ContactLayer layer_b) {
+/// Returns whether a contact between the given layers has to be disabled while player/NPC
+/// contacts are disabled. Contacts between two player/NPC bodies and between a player/NPC body
+/// and an ordinary object body are disabled unless the object has been marked as not stasised
+/// (see RigidBody::Flag::IsNotStasised).
+static bool shouldDisablePlayerNPCContact(const RigidBody* body_a, const RigidBody* body_b,
+                                          ContactLayer layer_a, ContactLayer layer_b) {
     if (layer_a.value() == ContactLayer::EntityPlayer ||
         layer_a.value() == ContactLayer::EntityNPC) {
         switch (layer_b.value()) {
         case ContactLayer::EntityObject:
         case ContactLayer::EntityGroundObject:
         case ContactLayer::EntityTree:
-            if (!body_b->hasFlag(RigidBody::Flag::_400000))
+            if (!body_b->hasFlag(RigidBody::Flag::IsNotStasised))
                 return true;
             break;
         case ContactLayer::EntityPlayer:
@@ -176,7 +179,7 @@ static bool unkLayerCheck(const RigidBody* body_a, const RigidBody* body_b, Cont
         case ContactLayer::EntityObject:
         case ContactLayer::EntityGroundObject:
         case ContactLayer::EntityTree:
-            if (!body_a->hasFlag(RigidBody::Flag::_400000))
+            if (!body_a->hasFlag(RigidBody::Flag::IsNotStasised))
                 return true;
             break;
         default:
@@ -192,7 +195,8 @@ bool EntityContactListener::contactPointCallbackImpl(u32 ignored_layers_a, u32 i
                                                      ContactLayer layer_a, ContactLayer layer_b,
                                                      const hkpContactPointEvent& event) {
     if (shouldProcessEntityContact(ignored_layers_a, ignored_layers_b, layer_a, layer_b) ||
-        (mDisablePlayerNPCContacts && unkLayerCheck(body_a, body_b, layer_a, layer_b))) {
+        (mDisablePlayerNPCContacts &&
+         shouldDisablePlayerNPCContact(body_a, body_b, layer_a, layer_b))) {
         disableContact(event);
 
         if (event.m_type == hkpContactPointEvent::TYPE_MANIFOLD &&
@@ -252,8 +256,10 @@ KSYS_ALWAYS_INLINE static bool needsMagneMassScaling(const hkpCollisionEvent& ev
         return false;
     }
 
-    if (body_a->getEntityMotionAccessor()->getContactFlags().isOff(ContactFlag::_1) &&
-        body_b->getEntityMotionAccessor()->getContactFlags().isOff(ContactFlag::_1)) {
+    if (body_a->getEntityMotionAccessor()->getContactFlags().isOff(
+            ContactFlag::MagneMassScalingActive) &&
+        body_b->getEntityMotionAccessor()->getContactFlags().isOff(
+            ContactFlag::MagneMassScalingActive)) {
         return false;
     }
 
@@ -264,12 +270,13 @@ KSYS_ALWAYS_INLINE static bool needsMagneMassScaling(const hkpCollisionEvent& ev
 }
 
 static void updateMotionAccessorFlagsForMagneMassScaling(RigidBody* body_a, RigidBody* body_b) {
-    // Set flag 1 and reset flag 2.
-    body_a->getEntityMotionAccessor()->getContactFlags().set(ContactFlag::_1);
-    body_b->getEntityMotionAccessor()->getContactFlags().set(ContactFlag::_1);
+    body_a->getEntityMotionAccessor()->getContactFlags().set(ContactFlag::MagneMassScalingActive);
+    body_b->getEntityMotionAccessor()->getContactFlags().set(ContactFlag::MagneMassScalingActive);
 
-    body_a->getEntityMotionAccessor()->getContactFlags().reset(ContactFlag::_2);
-    body_b->getEntityMotionAccessor()->getContactFlags().reset(ContactFlag::_2);
+    body_a->getEntityMotionAccessor()->getContactFlags().reset(
+        ContactFlag::MagneMassScalingRemoved);
+    body_b->getEntityMotionAccessor()->getContactFlags().reset(
+        ContactFlag::MagneMassScalingRemoved);
 }
 
 void EntityContactListener::setMagneMassScalingForContactIfNeeded(const hkpCollisionEvent& event,
@@ -336,16 +343,20 @@ inline void EntityContactListener::removeViscousSurfaceModifierAndCollision(
         return;
 
     const auto update_contact_flags = [](RigidBody* body) {
-        if (!body->getEntityMotionAccessor()->getContactFlags().isOn(ContactFlag::_1)) {
+        if (!body->getEntityMotionAccessor()->getContactFlags().isOn(
+                ContactFlag::MagneMassScalingActive)) {
             return;
         }
 
         if (body->isEntityMotionFlag80On())
             return;
 
-        body->getEntityMotionAccessor()->getContactFlags().reset(ContactFlag::_1);
-        body->getEntityMotionAccessor()->getContactFlags().set(ContactFlag::_2);
-        body->getEntityMotionAccessor()->getContactFlags().reset(ContactFlag::_4);
+        body->getEntityMotionAccessor()->getContactFlags().reset(
+            ContactFlag::MagneMassScalingActive);
+        body->getEntityMotionAccessor()->getContactFlags().set(
+            ContactFlag::MagneMassScalingRemoved);
+        body->getEntityMotionAccessor()->getContactFlags().reset(
+            ContactFlag::MagneMassScalingReactivated);
     };
 
     update_contact_flags(body_a);
@@ -412,50 +423,58 @@ inline void EntityContactListener::setMagneMassScalingForContact(const hkpCollis
 static void updateMotionFlagsAtEndOfStep(const hkpCollisionEvent& event, RigidBody* body_a,
                                          RigidBody* body_b) {
     const auto update_flags1 = [](RigidBody* a, RigidBody* b) {
-        if (!a->getEntityMotionAccessor()->getContactFlags().isOn(ContactFlag::_2))
+        if (!a->getEntityMotionAccessor()->getContactFlags().isOn(
+                ContactFlag::MagneMassScalingRemoved))
             return false;
-        if (!b->getEntityMotionAccessor()->getContactFlags().isOn(ContactFlag::_4))
+        if (!b->getEntityMotionAccessor()->getContactFlags().isOn(
+                ContactFlag::MagneMassScalingReactivated))
             return false;
 
-        a->getEntityMotionAccessor()->getContactFlags().set(ContactFlag::_1);
-        a->getEntityMotionAccessor()->getContactFlags().reset(ContactFlag::_2);
-        a->getEntityMotionAccessor()->getContactFlags().set(ContactFlag::_4);
+        a->getEntityMotionAccessor()->getContactFlags().set(ContactFlag::MagneMassScalingActive);
+        a->getEntityMotionAccessor()->getContactFlags().reset(ContactFlag::MagneMassScalingRemoved);
+        a->getEntityMotionAccessor()->getContactFlags().set(
+            ContactFlag::MagneMassScalingReactivated);
         return true;
     };
 
     const auto update_flags2 = [](RigidBody* a, RigidBody* b) {
-        if (!a->getEntityMotionAccessor()->getContactFlags().isOn(ContactFlag::_2))
+        if (!a->getEntityMotionAccessor()->getContactFlags().isOn(
+                ContactFlag::MagneMassScalingRemoved))
             return false;
         if (b->isEntityMotionFlag80On())
             return false;
-        if (!b->getEntityMotionAccessor()->getContactFlags().isOn(ContactFlag::_1))
+        if (!b->getEntityMotionAccessor()->getContactFlags().isOn(
+                ContactFlag::MagneMassScalingActive))
             return false;
 
-        b->getEntityMotionAccessor()->getContactFlags().reset(ContactFlag::_1);
-        b->getEntityMotionAccessor()->getContactFlags().set(ContactFlag::_2);
+        b->getEntityMotionAccessor()->getContactFlags().reset(ContactFlag::MagneMassScalingActive);
+        b->getEntityMotionAccessor()->getContactFlags().set(ContactFlag::MagneMassScalingRemoved);
         return true;
     };
 
     const auto update_flags3 = [](RigidBody* a, RigidBody* b) {
-        if (!a->getEntityMotionAccessor()->getContactFlags().isOn(ContactFlag::_1))
+        if (!a->getEntityMotionAccessor()->getContactFlags().isOn(
+                ContactFlag::MagneMassScalingActive))
             return false;
-        if (!b->getEntityMotionAccessor()->getContactFlags().isOff(ContactFlag::_1))
+        if (!b->getEntityMotionAccessor()->getContactFlags().isOff(
+                ContactFlag::MagneMassScalingActive))
             return false;
 
-        b->getEntityMotionAccessor()->getContactFlags().set(ContactFlag::_1);
-        b->getEntityMotionAccessor()->getContactFlags().reset(ContactFlag::_2);
+        b->getEntityMotionAccessor()->getContactFlags().set(ContactFlag::MagneMassScalingActive);
+        b->getEntityMotionAccessor()->getContactFlags().reset(ContactFlag::MagneMassScalingRemoved);
         return true;
     };
 
     const auto update_flags4 = [](RigidBody* body) {
-        if (!body->getEntityMotionAccessor()->getContactFlags().isOn(ContactFlag::_4))
+        if (!body->getEntityMotionAccessor()->getContactFlags().isOn(
+                ContactFlag::MagneMassScalingReactivated))
             return false;
         if (body->isEntityMotionFlag80On())
             return false;
         if (body->x_105())
             return false;
 
-        body->getEntityMotionAccessor()->getContactFlags() = ContactFlag::_1;
+        body->getEntityMotionAccessor()->getContactFlags() = ContactFlag::MagneMassScalingActive;
         return true;
     };
 
