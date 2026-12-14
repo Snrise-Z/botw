@@ -1,5 +1,7 @@
 #pragma once
 
+#include <gfx/seadColor.h>
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "Game/Actor/actWeapon.h"
 #include "Game/UI/uiRuneAppDisplayInfo.h"
@@ -20,9 +22,19 @@ class Pane;
 namespace eui {
 class LayoutEx;
 class MessageString;
+class Screen;
 }  // namespace eui
 
 namespace uking::ui {
+
+/// Draws the outline of a rectangle in the given screen.
+void drawDebugRectLines(const sead::Vector4f& rect, eui::Screen* screen, const sead::Color4f& color,
+                        bool a, bool b, bool c);
+
+/// Draws a point marker at the given position in the given screen.
+void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
+                          const sead::Color4f& color, bool a, bool b, const sead::Vector2f& size,
+                          f32 x, f32 y);
 
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
@@ -104,6 +116,10 @@ int getGameOverScreenResult();
 /// @return whether the player can place a map pin.
 bool canPlaceMapPin();
 
+/// Looks up the map marker id that matches @p name and stores it in @p id.
+/// @return whether a marker with that name exists.
+bool findMapMarkerIdByName(const sead::SafeString& name, s32* id);
+
 /// @return the state of the master sword held by the player (1 if not obtained, 2 if in its true
 /// form, 0 otherwise).
 int getMasterSwordState(const PouchItem* item);
@@ -184,6 +200,24 @@ void openShopPurchaseEnemyMaterial();
 /// Resumes the shop screen.
 /// The body (0x7100a9826c) has not been decompiled yet; only its signature is known.
 void resumeShopScreen();
+
+/// Toggles the display of the heart gauge and its extra-heart/demo variants.
+/// The body (0x7100a94b40) has not been decompiled yet; only its signature is known.
+void setDispHeartGauge(bool display, bool display_ex, bool get_demo);
+
+/// Resets the heart gauge state.
+/// The body (0x7100a94af0) has not been decompiled yet; only its signature is known.
+void resetHeartGaugeState();
+
+/// Toggles the display of the stamina gauge and its extra-stamina variant.
+/// The bodies (0x71009452a4, 0x71009452b4) have not been decompiled yet; only their signatures are
+/// known.
+void setStaminaGaugeDisplayFlag(bool display);
+void setStaminaGaugeDisplayExFlag(bool display_ex);
+
+/// Sets the extra energy that will be displayed on the next gauge update.
+/// The body (0x7100947444) has not been decompiled yet; only its signature is known.
+void setPendingExtraEnergy(f32 energy);
 
 /// @return the level (0-3) of the given weapon/armor bonus, or -1 if the bonus is unknown.
 /// The body (0x7100aa6dd4) has not been decompiled yet; only its signature is known.

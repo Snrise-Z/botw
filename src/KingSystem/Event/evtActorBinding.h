@@ -3,6 +3,7 @@
 #include <container/seadPtrArray.h>
 #include <prim/seadEnum.h>
 #include <prim/seadSafeString.h>
+#include "KingSystem/Utils/Types.h"
 
 namespace evfl {
 struct ResAction;
@@ -56,14 +57,15 @@ public:
     }
 
 private:
-    const evfl::ResActor* mResActor = nullptr;
-    sead::PtrArray<const evfl::ResAction> mActions;
-    sead::PtrArray<const evfl::ResQuery> mQueries;
-    ActorBindings* mParent = nullptr;
-    int _30 = 0;
-    int mNumActionsToAlloc = 0;
-    int mNumQueriesToAlloc = 0;
-    bool _3c = false;
+    const evfl::ResActor* mResActor = nullptr;       // 0x00
+    sead::PtrArray<const evfl::ResAction> mActions;  // 0x08
+    sead::PtrArray<const evfl::ResQuery> mQueries;   // 0x18
+    ActorBindings* mParent = nullptr;                // 0x28
+    int _30 = 0;                                     // 0x30
+    int mNumActionsToAlloc = 0;                      // 0x34
+    int mNumQueriesToAlloc = 0;                      // 0x38
+    bool _3c = false;                                // 0x3c
 };
+KSYS_CHECK_SIZE_NX150(ActorBinding, 0x40);
 
 }  // namespace ksys::evt

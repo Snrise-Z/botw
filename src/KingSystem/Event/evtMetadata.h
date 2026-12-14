@@ -74,22 +74,22 @@ private:
     void initFlags_();
     void doAssign_(const Metadata& other);
 
-    act::Actor* mCurrentActor;
-    bool mSetNoDeleteCurrentActor;
-    bool mSkipIsStartableAirCheck;
-    bool mForceNoChild;
+    act::Actor* mCurrentActor;      // 0x08
+    bool mSetNoDeleteCurrentActor;  // 0x10
+    bool mSkipIsStartableAirCheck;  // 0x11
+    bool mForceNoChild;             // 0x12
     /// Set together with mSkipIsStartableAirCheck by the generic event-call helpers.
     bool mIsForceStart;  // 0x13
     /// Caller-provided payload; only copied around in the decompiled code so far.
-    void* mUserData;  // 0x18
-    u32 mUserDataId;  // 0x20
-    int mEventStartWaitFrame;
-    sead::FixedSafeString<64> mEventName;
-    sead::FixedSafeString<128> mEntryPointName;
-    sead::FixedSafeString<16> mType;
-    sead::TypedBitFlag<Flag> mFlags = Flag::DefaultFlags;
-    OrderParam* mOrderParam{};
-    bool mIsAsync;
+    void* mUserData;                                       // 0x18
+    u32 mUserDataId;                                       // 0x20
+    int mEventStartWaitFrame;                              // 0x24
+    sead::FixedSafeString<64> mEventName;                  // 0x28
+    sead::FixedSafeString<128> mEntryPointName;            // 0x80
+    sead::FixedSafeString<16> mType;                       // 0x118
+    sead::TypedBitFlag<Flag> mFlags = Flag::DefaultFlags;  // 0x140
+    OrderParam* mOrderParam{};                             // 0x148
+    bool mIsAsync;                                         // 0x150
 };
 KSYS_CHECK_SIZE_NX150(Metadata, 0x158);
 

@@ -22,6 +22,8 @@ target_sources(uking PRIVATE
     UI/euiAnimator.h
     UI/euiAnimButton.h
     UI/euiButtonBase.h
+    UI/euiButtonGroup.cpp
+    UI/euiButtonGroup.h
     UI/euiCheckButton.cpp
     UI/euiCheckButton.h
     UI/euiCheckKeepButton.cpp
@@ -41,16 +43,26 @@ target_sources(uking PRIVATE
     UI/euiDynamicCaptureUsePictureEx.h
     UI/euiDynamicCaptureUseWindowEx.cpp
     UI/euiDynamicCaptureUseWindowEx.h
+    UI/euiEffectLinkUser.cpp
+    UI/euiEffectLinkUser.h
+    UI/euiEffectUser.cpp
+    UI/euiEffectUser.h
     UI/euiFontMgr.cpp
     UI/euiFontMgr.h
+    UI/euiFrameBufferMultiFilter.cpp
+    UI/euiFrameBufferMultiFilter.h
+    UI/euiFrameBufferUseData.h
     UI/euiGrammar.cpp
     UI/euiGrammar.h
+    UI/euiLayoutEx.cpp
     UI/euiLayoutEx.h
     UI/euiMessageMgr.cpp
     UI/euiMessageMgr.h
     UI/euiMessageSet.h
     UI/euiMessageString.h
     UI/euiMultiArcResourceAccessor.h
+    UI/euiMultiFilterMaterial.h
+    UI/euiMultiFilterRenderBuffer.h
     UI/euiNwAllocator.h
     UI/euiPartsEx.h
     UI/euiPictureEx.h
