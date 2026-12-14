@@ -135,7 +135,7 @@ KSYS_CHECK_SIZE_NX150(PlayerInfo, 0x3B0);
 sead::Vector3f& getPlayerPosition();
 
 /// Acquires the player actor into `accessor`.
-void acquirePlayerActor(ksys::act::ActorLinkConstDataAccess* accessor);
+void acquirePlayerActor_0(ksys::act::ActorLinkConstDataAccess* accessor);
 
 }  // namespace uking::act
 

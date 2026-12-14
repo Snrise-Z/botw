@@ -27,16 +27,16 @@ bool CameraEventTalkAI::isNoConnect() const {
     return *mNoConnect_d;
 }
 
-// NON_MATCHING: codegen only. The compiler materialises the fixed basis matrix with a different
-// sequence of moves and schedules the pose maths differently, so it keeps fewer values alive and
-// uses a smaller stack frame.
+// NON_MATCHING: codegen only. The compiler schedules the pose maths differently and keeps fewer
+// values alive across it, so the pose components are assigned to different registers and the
+// function uses a smaller stack frame.
 void CameraEventTalkAI::initCameraPose() {
     auto* camera = uking::act::getCamera(this);
     if (!camera)
         return;
 
     ksys::act::ActorLinkConstDataAccess accessor;
-    uking::act::acquirePlayerActor(&accessor);
+    uking::act::acquirePlayerActor_0(&accessor);
     if (!accessor.hasProc())
         return;
 
@@ -45,15 +45,15 @@ void CameraEventTalkAI::initCameraPose() {
     auto& pose = camera->getControlBlock().getPose();
 
     // Start from a fixed basis and rotate it into the actor's frame.
-    pose.mMatrix.m[0][0] = -1.00390625f;
+    pose.mMatrix.m[0][0] = -1.0f;
     pose.mMatrix.m[0][1] = -0.0f;
-    pose.mMatrix.m[0][2] = -0.042651873f;
+    pose.mMatrix.m[0][2] = -8.742277657347586e-08f;
     pose.mMatrix.m[0][3] = 0.0f;
     pose.mMatrix.m[1][0] = -0.0f;
     pose.mMatrix.m[1][1] = 1.0f;
     pose.mMatrix.m[1][2] = -0.0f;
     pose.mMatrix.m[1][3] = 0.0f;
-    pose.mMatrix.m[2][0] = -0.042529803f;
+    pose.mMatrix.m[2][0] = 8.742277657347586e-08f;
     pose.mMatrix.m[2][1] = -0.0f;
     pose.mMatrix.m[2][2] = -1.0f;
     pose.mMatrix.m[2][3] = 0.0f;
