@@ -34,11 +34,11 @@ WindCapsule::~WindCapsule() {
 WindMgr::WindMgr() {
     mWind = nullptr;
     mFlags = 0x18;
-    _2c = 15.0f;
-    _30 = 0.0f;
-    _34 = sead::Vector3f(1.0f, 0.0f, 0.0f);
-    _40 = sead::Vector3f(1.0f, 0.0f, 0.0f);
-    _4c = 15.0f;
+    mWindSpeed = 15.0f;
+    mWindTime = 0.0f;
+    mWindDirection = sead::Vector3f(1.0f, 0.0f, 0.0f);
+    mManualWindDirection = sead::Vector3f(1.0f, 0.0f, 0.0f);
+    mManualWindSpeed = 15.0f;
     _50 = 0.0f;
     _54 = 0.0f;
     _58 = 0.0f;

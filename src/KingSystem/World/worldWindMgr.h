@@ -25,11 +25,11 @@ public:
 private:
     Wind* mWind;                              // 0x20
     u8 mFlags;                                // 0x28
-    f32 _2c;                                  // 0x2c
-    f32 _30;                                  // 0x30
-    sead::Vector3f _34;                       // 0x34
-    sead::Vector3f _40;                       // 0x40
-    f32 _4c;                                  // 0x4c
+    f32 mWindSpeed;                           // 0x2c
+    f32 mWindTime;                            // 0x30
+    sead::Vector3f mWindDirection;            // 0x34
+    sead::Vector3f mManualWindDirection;      // 0x40
+    f32 mManualWindSpeed;                     // 0x4c
     f32 _50;                                  // 0x50
     f32 _54;                                  // 0x54
     f32 _58;                                  // 0x58
