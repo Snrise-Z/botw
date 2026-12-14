@@ -1,17 +1,55 @@
 #include "Game/Actor/AI/aiKorokPinWheelRoot.h"
 
+#include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+
 namespace uking::ai {
 
 KorokPinWheelRoot::KorokPinWheelRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
-KorokPinWheelRoot::~KorokPinWheelRoot() = default;
+// The VFR member is destroyed explicitly so the complete-object destructor performs the same
+// vtable update the original does before chaining to the base destructor.
+KorokPinWheelRoot::~KorokPinWheelRoot() {
+    mRotSpd.~VFRValue();
+}
 
 bool KorokPinWheelRoot::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
 
 void KorokPinWheelRoot::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    mRotSpd.value = *mRotSpd_s;
+    mRotSpd.prev_value = *mRotSpd_s;
+    uking::act::getActorRotationMatrix(&mRotationMtx, mActor);
+}
+
+// NON_MATCHING: the compiler hands the division operands out in different registers; the
+// computed values and every call are identical.
+void KorokPinWheelRoot::calc_() {
+    mRotSpd.updateStats();
+
+    sead::Vector3f dir = uking::act::getPlayerPosition() - mActor->getMtx().getTranslation();
+
+    auto* body = mActor->getMainBody();
+    if (!body)
+        return;
+
+    if (!(dir.x * dir.x + dir.z * dir.z > *mLength_s * *mLength_s)) {
+        body->setAngularVelocity(sead::Vector3f::zero);
+        return;
+    }
+
+    sead::Vector3f up;
+    body->getTransform().getBase(up, 1);
+    uking::act::getActorRotationMatrix(&mRotationMtx, mActor);
+
+    dir.normalize();
+
+    uking::act::rotateMatrixTowardsDir(&mRotationMtx, dir, up, true, 0.16f, 10.0f,
+                                       mRotSpd.value / 10.0f);
+    uking::act::setRigidBodyRotationFromMtx33(&mRotationMtx, body);
 }
 
 void KorokPinWheelRoot::leave_() {
