@@ -14,8 +14,12 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void calc_() override;
 
 protected:
+    /// Picks a random delay between the min and max delay and arms the countdown timer.
+    void resetTimer(s32 min, s32 max);
+
     // static_param at offset 0x38
     const int* mDemoRetDelayMax_s{};
     // static_param at offset 0x40
@@ -26,6 +30,15 @@ protected:
     sead::SafeString mDemoFile_s{};
     // static_param at offset 0x60
     sead::SafeString mDemoEntryPoint_s{};
+    // 0x70
+    f32 mTimer{};
+    // 0x74
+    s32 mRetDelayMin{};
+    // 0x78
+    s32 mRetDelayMax{};
+    // 0x7c
+    bool mTimerStarted{};
 };
+KSYS_CHECK_SIZE_NX150(InDemoSelect, 0x80);
 
 }  // namespace uking::ai

@@ -143,6 +143,7 @@ public:
     Arbiter* getArbiter() const { return mArbiter; }
     WorkerThread* getWorkerThread() const { return mWorkerThread; }
     AudioFrameProcessMgr* getAudioFrameProcessMgr() const { return mAudioFrameProcessMgr; }
+    MemoryPoolManager* getMemoryPoolManager() const { return mMemoryPoolManager; }
     bool isEnabled() const { return mEnabled; }
 
     /// Heap used as the parent for temporary audio heaps.
