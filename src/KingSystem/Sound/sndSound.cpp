@@ -16,7 +16,8 @@ SEAD_SINGLETON_DISPOSER_IMPL(SoundMgr)
 
 SoundResource::~SoundResource() {
     mSoundResourceHeap->destroy();
-    _30->destroy();
+    // Created outside init(); the destructor always frees it, so it is never null.
+    mSoundResourceListHeap->destroy();
     if (mSoundDebugHeap)
         mSoundDebugHeap->destroy();
 }

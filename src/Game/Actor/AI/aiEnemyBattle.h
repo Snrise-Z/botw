@@ -25,6 +25,7 @@ public:
     virtual bool shouldWaitBeforeAttack();
     virtual void setAttackParams(ksys::act::ai::InlineParamPack* params);
 
+    bool tryStartGlobalNoAtkTime();
     void resetAttackIntervalTimer();
 
 protected:

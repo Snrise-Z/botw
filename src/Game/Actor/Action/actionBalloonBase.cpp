@@ -2,7 +2,8 @@
 
 namespace uking::action {
 
-BalloonBase::BalloonBase(const InitArg& arg) : ksys::act::ai::Action(arg), _c8(mActor) {}
+BalloonBase::BalloonBase(const InitArg& arg)
+    : ksys::act::ai::Action(arg), mBreakTimer(mActor, 0.0f, -1.0f) {}
 
 BalloonBase::~BalloonBase() = default;
 

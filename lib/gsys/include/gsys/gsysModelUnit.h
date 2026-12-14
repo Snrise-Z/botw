@@ -187,8 +187,8 @@ public:
     virtual void forceCalcDrawSetup();
     virtual void setUpMaterialImpl(int, sead::Heap* heap);
 
-    ModelRenderData* getRenderData() const { return _88; }
-    void setRenderData(ModelRenderData* data) { _88 = data; }
+    ModelRenderData* getRenderData() const { return mRenderData; }
+    void setRenderData(ModelRenderData* data) { mRenderData = data; }
 
     ModelUnitDrawArray* getDrawArray() const { return mDrawArray; }
 
@@ -216,7 +216,7 @@ protected:
     void* _70;
     void* _78;
     void* _80;
-    ModelRenderData* _88;
+    ModelRenderData* mRenderData;
     void* _90;
     ModelUnitCallbackStorage mCallback;
     sead::SafeString mName;

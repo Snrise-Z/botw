@@ -1166,7 +1166,7 @@ void PlacementActors::x_9() {
 }
 
 void PlacementActors::placeObject(Object* obj) {
-    if (obj->getProc() != nullptr || obj->getFlags0().isOn(Object::Flag0::_4))
+    if (obj->getProc() != nullptr || obj->getFlags0().isOn(Object::Flag0::ActorSpawnRequested))
         obj->spawnGenGroupActorsIfNeeded(nullptr);
 
     if (obj->shouldSkipSpawn()) {
@@ -1198,11 +1198,11 @@ bool PlacementActors::spawnActor(Object* obj) {
     act::InstParamPack pack;
 
     ActorData& data = mActorData[obj->getActorDataIdx()];
-    obj->getFlags0().set(Object::Flag0::_80000000);
+    obj->getFlags0().set(Object::Flag0::ActorSpawnPending);
     if (obj->getActorFlags8().isOn(ActorFlag8::MapPassive))
-        obj->getFlags0().set(Object::Flag0::_2);
+        obj->getFlags0().set(Object::Flag0::MapPassiveSpawnRequested);
     else
-        obj->getFlags0().set(Object::Flag0::_4);
+        obj->getFlags0().set(Object::Flag0::ActorSpawnRequested);
 
     const sead::Vector3f position = obj->getTranslate();
     const char* scaled_name = nullptr;
@@ -1244,15 +1244,15 @@ bool PlacementActors::spawnActor(Object* obj) {
     }
 
     if (created) {
-        obj->getFlags0().reset(Object::Flag0::_80);
+        obj->getFlags0().reset(Object::Flag0::ActorSpawned);
         return true;
     }
 
     if (obj->getActorFlags8().isOn(ActorFlag8::MapPassive))
-        obj->getFlags0().reset(Object::Flag0::_2);
+        obj->getFlags0().reset(Object::Flag0::MapPassiveSpawnRequested);
     else
-        obj->getFlags0().reset(Object::Flag0::_4);
-    obj->getFlags0().reset(Object::Flag0::_80000000);
+        obj->getFlags0().reset(Object::Flag0::ActorSpawnRequested);
+    obj->getFlags0().reset(Object::Flag0::ActorSpawnPending);
     return false;
 }
 
@@ -1267,7 +1267,7 @@ bool PlacementActors::doSpawn(Object* obj, bool x, bool y) {
         !obj->isEnemyOrNpcOrActiveOrMapPassive())
         return false;
 
-    obj->getFlags0().change(Object::Flag0::_2000, x);
+    obj->getFlags0().change(Object::Flag0::SpawnDisabled, x);
 
     if (!y)
         return spawnActor(obj);
@@ -1278,18 +1278,19 @@ bool PlacementActors::doSpawn(Object* obj, bool x, bool y) {
         spawnActor(obj);
 
     const auto& flags = obj->getFlags0();
-    if (flags.isAnyOn({Object::Flag0::_2, Object::Flag0::_4}))
-        return !flags.isOn(Object::Flag0::_80);
+    if (flags.isAnyOn(
+            {Object::Flag0::MapPassiveSpawnRequested, Object::Flag0::ActorSpawnRequested}))
+        return !flags.isOn(Object::Flag0::ActorSpawned);
     return false;
 }
 
 bool PlacementActors::spawnGenGroupActor(Object* obj, Object* group_obj) {
     const bool unset_flag = group_obj != obj;
-    if (unset_flag && !obj->getFlags0().set(Object::Flag0::_10000))
+    if (unset_flag && !obj->getFlags0().set(Object::Flag0::GenGroupSpawnInProgress))
         return false;
 
     // The original emits a discarded read of the flag word right after setting it; keep it.
-    static_cast<void>(obj->getFlags0().isOn(Object::Flag0::_10000));
+    static_cast<void>(obj->getFlags0().isOn(Object::Flag0::GenGroupSpawnInProgress));
 
     bool result = false;
     if (obj->shouldSpawn()) {
@@ -1301,14 +1302,14 @@ bool PlacementActors::spawnGenGroupActor(Object* obj, Object* group_obj) {
             if (act::InfoData::instance()->getActorProfile(&profile, data.mActorName.cstr()) &&
                 (data.mFlags.isOnBit(ActorData::Flag::MapActive) ||
                  obj->isEnemyOrNpcOrActiveOrMapPassive())) {
-                obj->getFlags0().reset(Object::Flag0::_2000);
+                obj->getFlags0().reset(Object::Flag0::SpawnDisabled);
                 result = spawnActor(obj);
             }
         }
     }
 
     if (unset_flag)
-        obj->getFlags0().reset(Object::Flag0::_10000);
+        obj->getFlags0().reset(Object::Flag0::GenGroupSpawnInProgress);
 
     return result;
 }
@@ -1323,7 +1324,7 @@ void PlacementActors::threadSpawnGenGroupActors(const sead::Vector3f& pos,
             return;
 
         Object* obj = (*objects)[i];
-        if (!obj->getFlags0().set(Object::Flag0::_10000))
+        if (!obj->getFlags0().set(Object::Flag0::GenGroupSpawnInProgress))
             continue;
 
         if (obj->shouldSpawn()) {
@@ -1341,7 +1342,7 @@ void PlacementActors::threadSpawnGenGroupActors(const sead::Vector3f& pos,
                 obj->spawnGenGroupActorsIfNeeded(obj);
         }
 
-        obj->getFlags0().reset(Object::Flag0::_10000);
+        obj->getFlags0().reset(Object::Flag0::GenGroupSpawnInProgress);
     }
 }
 
