@@ -2,27 +2,8 @@
 
 #include <math/seadMathCalcCommon.h>
 #include "KingSystem/System/UI/euiLayoutEx.h"
-#include "nn/ui2d/ui2d_LayoutNameView.h"
-#include "nn/ui2d/ui2d_Pane.h"
 
 namespace eui {
-
-namespace {
-
-/// Reads the float stored in the named user data of the layout's pane, falling back to the
-/// control source. Leaves the value untouched when the data is missing or empty.
-void readExtUserDataValue(f32* value, LayoutEx* layout, const nn::ui2d::ControlSrc& src,
-                          const char* name) {
-    const nn::ui2d::ResExtUserData* data = layout->GetPane()->FindExtUserDataByName(name);
-    if (data == nullptr)
-        data = src.FindExtUserDataByName(name);
-    if (data == nullptr || data->dataLength == 0)
-        return;
-
-    *value = *reinterpret_cast<const f32*>(data->getData());
-}
-
-}  // namespace
 
 const char* TraceGaugeControl::getClassName() const {
     return "TraceGaugeControl";
@@ -63,39 +44,6 @@ TraceGaugeControl::TraceGaugeControl(const TraceGaugeControl& other, LayoutEx* l
 }
 
 TraceGaugeControl::~TraceGaugeControl() = default;
-
-void TraceGaugeControl::initialize(const nn::ui2d::ControlSrc& src, LayoutEx* layout) {
-    mLayout = layout;
-
-    const nn::ui2d::Pane* pane = layout->GetPane();
-    if (pane->GetParent() != nullptr)
-        mName = pane->GetName();
-    else
-        mName = reinterpret_cast<const nn::ui2d::LayoutNameView*>(layout)->mName;
-
-    mAnimatorGauge = layout->createAnimatorAuto(src.FindFunctionalAnimName("GaugeRatio"), true);
-    mAnimatorTrace = layout->createAnimatorAuto(src.FindFunctionalAnimName("TraceRatio"), true);
-    mAnimatorGauge->mFlags &= ~Animator::Flag_SoundLink;
-    mAnimatorTrace->mFlags &= ~Animator::Flag_SoundLink;
-
-    const char* trace_color_anim = src.FindFunctionalAnimName("TraceColor");
-    if (trace_color_anim != nullptr && trace_color_anim[0] != '\0') {
-        mAnimatorTraceColor = layout->tryCreateAnimatorAutoWithWarning(trace_color_anim, true);
-        if (mAnimatorTraceColor != nullptr)
-            mAnimatorTraceColor->mFlags &= ~Animator::Flag_SoundLink;
-    }
-
-    const char* shortage_anim = src.FindFunctionalAnimName("Shortage");
-    if (shortage_anim != nullptr && shortage_anim[0] != '\0') {
-        mAnimatorShortage = layout->tryCreateAnimatorAutoWithWarning(shortage_anim, true);
-        if (mAnimatorShortage != nullptr)
-            mAnimatorShortage->mFlags &= ~Animator::Flag_SoundLink;
-    }
-
-    readExtUserDataValue(&mTracingSpeed, layout, src, "TracingSpeed");
-    readExtUserDataValue(&mTracingFraction, layout, src, "TracingFraction");
-    readExtUserDataValue(&mTracingWait, layout, src, "TracingWait");
-}
 
 // NON_MATCHING: only register allocation differs: the gauge value and the previous gauge value are
 // held in the opposite floating-point registers, so the gauge value reloaded after the shortage
