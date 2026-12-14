@@ -77969,7 +77969,7 @@ Address,Quality,Size,Name
 0x0000007100e26990,U,000152,uking::act::setAreaPolytopeBodyMaterialMask
 0x0000007100e26a28,U,000088,uking::act::AreaActor::setCharacterStandingOnEnabled
 0x0000007100e26a80,U,000036,uking::act::AreaActor::isCharacterStandingOnEnabled
-0x0000007100e26aa4,U,000404,uking::act::AreaActor::getColBody
+0x0000007100e26aa4,U,000404,_ZNK5uking3act9AreaActor10getColBodyEv
 0x0000007100e26c38,U,000064,uking::act::AreaActor::setUpColBody
 0x0000007100e26c78,U,000124,uking::act::AreaActor::setUpMaterialMask
 0x0000007100e26cf4,U,000008,uking::act::AreaActor::getContactLayer
