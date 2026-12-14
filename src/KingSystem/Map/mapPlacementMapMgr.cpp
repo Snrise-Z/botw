@@ -153,7 +153,7 @@ PlacementMapMgr::PlacementMapMgr(sead::Heap* heap, MapProperties* map_props, Pla
 
     // 0x50 static map entries (one per map square), the stage's dynamic maps, and finally
     // 0x40 spare entries that are only used for dynamically loaded physics maps.
-    _18 = 0x50;
+    mNumStaticMaps = 0x50;
     s32 idx = 0x50;
     for (s32 i = 0; i < map_props->isOpenWorld(); ++i, ++idx) {
         auto& map = mMaps[idx];
@@ -176,7 +176,7 @@ PlacementMapMgr::PlacementMapMgr(sead::Heap* heap, MapProperties* map_props, Pla
         map_props->getSomeMatrix(matrix, i);
         map.mMat = matrix;
     }
-    _1c = idx;
+    mPhysicsMapStartIdx = idx;
 
     for (s32 i = 0; i < 0x40; ++i, ++idx) {
         auto& map = mMaps[idx];
@@ -384,7 +384,7 @@ void PlacementMapMgr::updateMapArrayPtrsForPosition(s32 column, s32 row) {
 
     const s32 num_dynamic_maps = mMapProps->isOpenWorld();
     for (s32 i = 0; i < num_dynamic_maps; ++i) {
-        auto& map = mMaps[_18 + i];
+        auto& map = mMaps[mNumStaticMaps + i];
         map.mDistanceToCurrentMapUnit = mMapProps->m9(i) == 1 ? 1 : -1;
         mMapArray.mMaps.pushBack(&map);
     }

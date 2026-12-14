@@ -75,10 +75,12 @@ private:
     void loadStaticMaps_();
     void parseStaticMaps_(sead::Heap* heap);
 
+    /// mMaps contains the static map squares, then the stage's dynamic maps, then the physics-only
+    /// maps; mNumStaticMaps and mPhysicsMapStartIdx delimit the three regions.
     sead::Buffer<PlacementMap> mMaps;    // 0x00
     MapProperties* mMapProps;            // 0x10
-    s32 _18;                             // 0x18
-    s32 _1c;                             // 0x1c
+    s32 mNumStaticMaps;                  // 0x18
+    s32 mPhysicsMapStartIdx;             // 0x1c
     PlacementMapArray mMapArray;         // 0x20
     act::FarActorMerge* mFarActorMerge;  // 0xb8
     s32 mNeedLoadDynMap;                 // 0xc0

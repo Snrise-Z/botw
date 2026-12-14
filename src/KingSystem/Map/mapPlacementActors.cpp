@@ -1319,7 +1319,7 @@ void PlacementActors::threadSpawnGenGroupActors(const sead::Vector3f& pos,
     PlacementMgr* mgr = PlacementMgr::instance();
 
     for (s32 i = 0; i < objects->size(); ++i) {
-        if (mgr->mFlags.isOn(PlacementMgr::MgrFlag::_2) ||
+        if (mgr->mFlags.isOn(PlacementMgr::MgrFlag::Paused) ||
             mgr->mFlags.isOn(PlacementMgr::MgrFlag::_10000))
             return;
 
@@ -1358,7 +1358,7 @@ void PlacementActors::rebuildTree(PlacementTree* tree) {
     nn::os::GetSystemTick();
 
     PlacementMgr::instance()->mFlags.reset(PlacementMgr::MgrFlag::_20000);
-    PlacementMgr::instance()->mFlags.set(PlacementMgr::MgrFlag::_1);
+    PlacementMgr::instance()->mFlags.set(PlacementMgr::MgrFlag::TreeReady);
 }
 
 void PlacementActors::createActorModel(ActorData* data) {
