@@ -126,6 +126,8 @@ public:
     };
 #pragma pack(pop)
 
+    friend class SystemAccessor;
+
     System() = default;
     ~System() { finalize(); }
 

@@ -32,7 +32,7 @@ void SoundDebug::debugReportStatus() {
     if (mStreamingViewer == nullptr)
         return;
 
-    auto result = mStreamingViewer->calc();
+    mStreamingViewer->calc();
     bool changed = false;
     if (mStreamingViewer->mInstanceNum > mMaxInstanceNum) {
         mMaxInstanceNum = mStreamingViewer->mInstanceNum;
@@ -48,7 +48,7 @@ void SoundDebug::debugReportStatus() {
     }
 
     if (changed) {
-        debugReportStatus2(result, 1, "InstanceNum;%d;TrackNum;%d;ChannelNum;%d", mMaxInstanceNum,
+        debugReportStatus2(changed, 1, "InstanceNum;%d;TrackNum;%d;ChannelNum;%d", mMaxInstanceNum,
                            mMaxTrackNum, mMaxChannelNum);
     }
 }
