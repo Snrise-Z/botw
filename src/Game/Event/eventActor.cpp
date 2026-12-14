@@ -83,7 +83,7 @@ void Actor::wakeUpActor() {
         return;
 
     ksys::act::ActorLinkConstDataAccess accessor;
-    if (ksys::act::acquireActor(&ride_info->mLink, &accessor))
+    if (ksys::act::acquireActor(&ride_info->mRiddenActorLink, &accessor))
         accessor.wakeUp(ksys::act::BaseProc::SleepWakeReason::Normal);
 }
 

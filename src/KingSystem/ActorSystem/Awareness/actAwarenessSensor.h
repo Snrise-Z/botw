@@ -29,7 +29,14 @@ private:
     /* 0x08 */ AwarenessSourcePool mSourcePool;
     /* 0x28 */ u8 _28[0x3c - 0x28];
     /* 0x3c */ u32 _3c{};
-    /* 0x40 */ u8 _40[0x50 - 0x40];
+    /* 0x40 */ u8 _40[0x48 - 0x40];
+
+public:
+    /// Reset by prey AI when entering the escape state.
+    /* 0x48 */ u32 mNoiseLevel{};
+
+private:
+    /* 0x4c */ u8 _4c[0x50 - 0x4c];
     /* 0x50 */ bool mEnabled{};
 };
 

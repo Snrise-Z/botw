@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
 
@@ -35,7 +36,15 @@ public:
     /* 0x70 */ sead::Vector3f mGravity;
 
 private:
-    u8 _7c[0x98];  // 0x07c
+    u8 _7c[0x24];  // 0x07c
+
+public:
+    /// Transform of the controller's rigid body.
+    /* 0xa0 */ sead::Matrix34f mMtx = sead::Matrix34f::ident;
+    const sead::Matrix34f& getMtx() const { return mMtx; }
+
+private:
+    u8 _d0[0x114 - 0xd0];  // 0x0d0
 
 public:
     sead::BitFlag16 mFlags0;  // 0x114
@@ -48,6 +57,13 @@ private:
 public:
     /// Motion type; saved and cleared while the player climbs a waterfall.
     /* 0x150 */ u32 mMotionType;
+
+private:
+    u8 _154[0x18c - 0x154];  // 0x154
+
+public:
+    /// State used by the prey AI to detect a special motion state.
+    /* 0x18c */ s32 mState;
 };
 
 }  // namespace ksys::phys

@@ -92,6 +92,7 @@ class ActorLinkConstDataAccess;
 class ActorParam;
 class Attention;
 class ActorAttention;
+class ActorContactCollector;
 class AwarenessInstance;
 class AwarenessSourceHolder;
 class ActorWeapons;
@@ -165,7 +166,8 @@ public:
         NoDistanceCheck = 0x80,
         /// Set on actors whose transformation is driven by the player (e.g. held equipment).
         PlayerControl = 0x200,
-        /// Set on actors that were created by another actor and are not unloaded by the system.
+        /// Set on actors that the actor system must not delete on its own (for example because an
+        /// AI action keeps a link to them; "IsNoSystemDelete" on the creating actor).
         IsNoSystemDelete = 0x2000,
         /// Set once the actor is dead (life reached zero).
         IsDead = 0x8000,
@@ -229,12 +231,18 @@ public:
     void getHomePos(sead::Vector3f* pos) const;
     /// Fills @a pos with the actor's world position (offset by its local drop offset).
     bool x_18(sead::Vector3f* pos) const;
+    /// Returns whether `body` belongs to the actor's physics instance set.
+    bool x_20(phys::RigidBody* body) const;
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
     const sead::BoundBox3f& getAabb() const { return mAabb; }
     phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
+    /// Moves the actor to @a pos.
+    void setPosition(const sead::Vector3f& pos);
+    /// Sets the actor's velocity.
+    void setVelocity(const sead::Vector3f& velocity);
     /// Resets the actor's position and rotation (either argument may be null).
     void x_15(const sead::Vector3f* pos, const sead::Vector3f* rot);
     phys::RigidBody* getMainBody() const { return mMainBody; }
@@ -309,7 +317,8 @@ public:
 
     // FIXME: figure out return types, parameters and names
     virtual s32 getMaxLife();
-    virtual void m31();
+    /// Returns the actor this actor is attached to, or null if there is none.
+    virtual Actor* m31();
     virtual void m32();
     virtual void m33();
     virtual void m34();
@@ -326,7 +335,8 @@ public:
     virtual phys::NavMeshCharacter* m45();
     virtual void m46();
     virtual void m47();
-    virtual void m48();
+    /// Returns the actor that last attacked this actor, or null if there is none.
+    virtual Actor* getAttackerActor();
     virtual void m49();
     virtual void m50();
     virtual void m51();
@@ -340,7 +350,7 @@ public:
     virtual void onFadeOutSleep();
     virtual void m60();
     virtual void m61();
-    virtual bool shouldUnload();
+    virtual bool shouldUnload(u32* out_reason);
     virtual void m63();
     virtual void initMaybe();
     virtual void updateLodStuff();
@@ -407,7 +417,7 @@ public:
     virtual void m123();
     virtual void onPlacementObjReset();
     virtual void getAtk();
-    virtual void m126();
+    virtual ActorContactCollector* getContactCollector();
     virtual IDamageManager* getDamageMgr();
     virtual uking::MagneComponent* getMagneComponent();
     virtual void m129();
@@ -429,6 +439,10 @@ public:
     virtual void m145();
     virtual void m146();
     virtual void m147();
+
+    /// Checks whether the actor is far enough away from the player to be unloaded; the unload
+    /// reason is written to @a out_reason.
+    bool shouldUnloadBecauseOfDistance(u32* out_reason);
 
     void onEnterDelete_() override;
 
