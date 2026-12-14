@@ -19,7 +19,7 @@ bool AnimalRangeKeepMove::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
 
-f32 AnimalRangeKeepMove::getTargetDistance() const {
+inline f32 AnimalRangeKeepMove::getTargetDistance() const {
     auto* actor = mActor;
     const sead::Vector3f* target_pos = getEnemyTargetPos(actor);
     const sead::Vector3f actor_pos = actor->getMtx().getTranslation();
@@ -28,19 +28,19 @@ f32 AnimalRangeKeepMove::getTargetDistance() const {
     return sead::Vector3f(dx, 0.0f, dz).length();
 }
 
-void AnimalRangeKeepMove::changeToApproach() {
+inline void AnimalRangeKeepMove::changeToApproach() {
     ksys::act::ai::InlineParamPack pack;
     pack.addVec3(mTargetPos, "TargetPos", -1);
     changeChild("接近", &pack);
 }
 
-void AnimalRangeKeepMove::changeToLeave() {
+inline void AnimalRangeKeepMove::changeToLeave() {
     ksys::act::ai::InlineParamPack pack;
     pack.addVec3(mTargetPos, "TargetPos", -1);
     changeChild("離脱", &pack);
 }
 
-void AnimalRangeKeepMove::changeToNormal() {
+inline void AnimalRangeKeepMove::changeToNormal() {
     ksys::act::ai::InlineParamPack pack;
     pack.addVec3(mTargetPos, "TargetPos", -1);
     changeChild("通常行動", &pack);
@@ -100,7 +100,7 @@ void AnimalRangeKeepMove::calc_() {
     }
 
     mTargetPos = *getEnemyTargetPos(mActor);
-    setDynamicParam(mTargetPos, "TargetPos");
+    child->setDynamicParam(mTargetPos, "TargetPos");
 
     if (child->isFinished() || child->isFailed()) {
         if (isCurrentChild("旋回")) {
