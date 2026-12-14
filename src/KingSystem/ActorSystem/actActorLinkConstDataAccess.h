@@ -18,6 +18,10 @@ class Object;
 class ObjectLinkData;
 }  // namespace ksys::map
 
+namespace uking::act {
+class WakeBoardPhysics;
+}  // namespace uking::act
+
 namespace ksys::res {
 class GParamList;
 class Shop;
@@ -159,6 +163,9 @@ public:
 
     /// Notifies `actor` that the accessed proc has been linked to it, if it accepts such a link.
     void notifyParentActorMaybe(Actor* actor);
+
+    /// Finds the accessed actor's "connect rope" rigid body and stores it on `physics`.
+    void acquireConnectRopeBodyMaybe(uking::act::WakeBoardPhysics* physics) const;
 
     /// Returns whether the accessed actor is currently inside a carry box.
     bool isInCarryBox() const;

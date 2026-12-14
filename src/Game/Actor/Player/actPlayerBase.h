@@ -5,6 +5,7 @@
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actPlayerLink.h"
 
 namespace sead {
@@ -18,6 +19,8 @@ class BaseProcAccessor;
 }  // namespace ksys::act
 
 namespace uking::act {
+
+class PlayerRagdollPhysics;
 
 // TODO
 class PlayerBase : public ksys::act::Actor {
@@ -213,8 +216,8 @@ public:
     virtual void m260();                                                             // 0x820
     virtual void getLadderMoveAngle();                                               // 0x828
     virtual void isGroundForEvent();                                                 // 0x830
-    virtual void getRagdollPhysics();                                                // 0x838
-    virtual void getRagdollPhysicsConst();                                           // 0x840
+    virtual PlayerRagdollPhysics* getRagdollPhysics();                               // 0x838
+    virtual PlayerRagdollPhysics* getRagdollPhysicsConst();                          // 0x840
     virtual sead::Vector3f& m265();                                                  // 0x848
     virtual void switchEquipmentForEvent(const sead::SafeString& slot, int frames);  // 0x850
     virtual void equipWeapon();                                                      // 0x858
@@ -280,9 +283,9 @@ public:
 
     // The PlayerLink interface that the player actor implements.
     ksys::act::PlayerLink mPlayerLink;  // 0xc38
-    u8 _c40[4];                         // 0xc40
-
-    u32 mPlayerFlags;  // 0xc44
+    /// Player flag word; bit 3 is cleared while the shield is being drawn.
+    u32 mPlayerFlags0;  // 0xc40
+    u32 mPlayerFlags;   // 0xc44
 
     // Bit 0x01000000 is cleared while the player is climbing a waterfall.
     u32 mPlayerFlags2;  // 0xc48
@@ -300,13 +303,11 @@ public:
     // active; other bits mark squatting, being in the air, climbing, hanging on a wall, ...
     u32 mStateFlags;  // 0xcec
 
-    u8 _cf0[2];  // 0xcf0
+    /// Additional player state flags. Bit 22 is set while the Magnesis rune is holding an object;
+    /// bit 23 is set while the player is on the wake board.
+    u32 mPlayerFlags3;  // 0xcf0
 
-    /// Player state flags. Bit 6 is set while the Magnesis rune is holding an object.
-    u8 mPlayerStateFlags;  // 0xcf2
-
-    u8 _cf3[9];  // 0xcf3
-
+    u8 _cf4[0xcfc - 0xcf4];  // 0xcf4
     /// Bit 0 is set while the player is in the air.
     u8 mIsInAir;  // 0xcfc
 
@@ -325,7 +326,12 @@ public:
     /// Target height the player climbs to while swimming up a waterfall.
     f32 mWaterFallTargetY;  // 0xe58
 
-    u8 _e5c[0xeb8 - 0xe5c];  // 0xe5c
+    u8 _e5c[0xe98 - 0xe5c];  // 0xe5c
+
+    /// Link to the sand seal the player rides while wakeboarding.
+    ksys::act::BaseProcLink mSandSealLink;  // 0xe98
+
+    u8 _ea8[0xeb8 - 0xea8];  // 0xea8
 
     // Guards the pending equipment change requests below.
     sead::CriticalSection mPendingEquipChangeLock;  // 0xeb8
@@ -355,7 +361,14 @@ public:
     /// The controller the player is currently using.
     sead::Controller* mController;  // 0x17d0
 
-    u8 _17d8[0x1868 - 0x17d8];  // 0x17d8
+    u8 _17d8[0x17f0 - 0x17d8];  // 0x17d8
+
+    /// Set once a sand seal has been found or spawned for the wake board action.
+    bool mIsWakeBoardReady;  // 0x17f0
+    /// Set once the wake board physics has been started.
+    bool mIsWakeBoardStarted;  // 0x17f1
+
+    u8 _17f2[0x1868 - 0x17f2];  // 0x17f2
 
     s32 mMaxLife;     // 0x1868
     f32 mMaxStamina;  // 0x186c

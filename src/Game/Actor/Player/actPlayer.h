@@ -3,6 +3,7 @@
 #include "Game/Actor/Damage/actPlayerDamageStatus.h"
 #include "Game/Actor/Player/actPlayerBase.h"
 #include "Game/Actor/actFootRotationRideInfo.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/System/VFRValue.h"
 
 namespace uking::act {
@@ -26,7 +27,21 @@ public:
     /// Puts away the equipment the player is currently holding.
     void putAwayCurrentEquipment(bool x, bool y);
 
-    u8 _1870[0x207f - 0x1870];  // 0x1870
+    /// Updates behaviour shared by all player actions.
+    void actionCommon();
+
+    /// Sets the player's facing direction from an angle index.
+    void setFacingYawIdx(const u32* yaw_idx);
+
+    /// @return whether the player currently has a shield equipped.
+    bool isShieldEquippedImpl();
+    /// Makes the equipped shield visible on the player's model.
+    void drawShield();
+
+    /// The player's ragdoll and board physics container.
+    PlayerRagdollPhysics* mRagdoll = nullptr;  // 0x1870
+
+    u8 _1878[0x207f - 0x1878];  // 0x1878
 
     /// Set while the player is swimming up a waterfall.
     bool mWaterFallActive;  // 0x207f
@@ -44,6 +59,11 @@ public:
     u8 _20f4[0x2550 - 0x20f4];  // 0x20f4
 
     PlayerDamageStatus mDamageStatus;  // 0x2550
+
+    u8 _2570[0x2c38 - 0x2570];  // 0x2570 (contains the un-modelled ride information)
+
+    /// Link to the sand seal board the player is standing on while wakeboarding.
+    ksys::act::BaseProcLink mWakeBoardLink;  // 0x2c38
 };
 
 }  // namespace uking::act
