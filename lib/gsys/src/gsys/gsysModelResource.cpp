@@ -19,6 +19,12 @@
 
 namespace gsys {
 
+namespace {
+/// The memory attribute of the display list block. agl leaves this flag unnamed, so name the raw
+/// value here.
+constexpr agl::MemoryAttribute cDisplayListMemoryAttribute = static_cast<agl::MemoryAttribute>(1);
+}  // namespace
+
 ModelResource::CreateArg::CreateArg(void* res) : mRes(res), mShaderArchives() {
     mShaderArchives.setBuffer(0x100, mShaderArchiveBuffer);
     mBindTexture = true;
@@ -230,7 +236,7 @@ void ModelResource::initialize_(sead::Heap* heap, sead::Heap* heap2) {
 
             if (total_display_list_size != 0) {
                 mDisplayListBlock.allocBuffer_((total_display_list_size + 0x203) & ~size_t(3), heap,
-                                               4, agl::MemoryAttribute::_00);
+                                               4, cDisplayListMemoryAttribute);
                 agl::GPUMemAddrBase base_addr(mDisplayListBlock, 0);
 
                 u64 offset = 0;
