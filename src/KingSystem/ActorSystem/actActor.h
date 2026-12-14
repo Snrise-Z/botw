@@ -141,6 +141,9 @@ public:
         IsModelBindInfoLocked = 0x5,
         /// Set while the actor is alive (see isAlive()).
         IsAlive = 0xa,
+        /// Set on actors that other actors can stand on (provisional: inferred from
+        /// ObjBoardWoodTriangle01::enter_; no other code reads this bit yet).
+        IsStandable = 0x13,
         /// Set while the actor is frozen by the stasis rune.
         IsStasised = 0x18,
         /// Set on actors that the event manager ignores when deciding which actors to keep alive.
@@ -216,12 +219,15 @@ public:
     ai::RootAi* getRootAi() const { return mRootAi; }
     const ActorParam* getParam() const { return mActorParam; }
     map::Object* getMapObject() const { return mMapObject; }
+    const sead::BitFlag16& getDrawDistanceFlags() const { return mDrawDistanceFlags; }
     ActorAttention* getAttention() const { return mAttention; }
     map::Rail* getRail(s32 index) const;
     map::Rail* getRail(const sead::SafeString& name) const;
     const map::MubinIter& getMapObjIter() const { return mMapObjIter; }
     /// Returns the actor's "FieldBodyGroup" parameter, or -1 if it is not set.
     s32 getFieldBodyGroupId() const;
+    /// Returns the actor's static compound rigid body group, or nullptr if there is none.
+    phys::StaticCompoundRigidBodyGroup* const& getFieldBodyGroup() const { return mFieldBodyGroup; }
     as::ASList* getASList() const { return mASList; }
     AwarenessInstance* getAwareness() const { return mAwareness; }
     Schedule* getSchedule() const { return mSchedule; }
@@ -238,6 +244,7 @@ public:
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
+    sead::Vector3f& getScale() { return mScale; }
     const sead::BoundBox3f& getAabb() const { return mAabb; }
     phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
@@ -456,6 +463,10 @@ public:
 
     /// The actor's LOD state, or null if the actor has no LOD state.
     LodState* getLodState() const { return mLodState; }
+
+    sead::BitFlag16& getDrawDistanceFlags() { return mDrawDistanceFlags; }
+
+    PhysicsUserTag& getPhysicsUserTag() { return mPhysicsUserTag; }
 
     /// The awareness source holder that carries the actor's own awareness state.
     AwarenessSourceHolder* getAwarenessSourceHolder() const { return mAwarenessSourceHolder; }

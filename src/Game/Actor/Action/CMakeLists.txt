@@ -11,6 +11,7 @@ target_sources(uking PRIVATE
   actionActorInfoToGameDataInt.h
   actionActorInfoToGameDataVec3.cpp
   actionActorInfoToGameDataVec3.h
+  actionActorOnBoardMessage.h
   actionAddAutoPlacementCreator.cpp
   actionAddAutoPlacementCreator.h
   actionAddNoUseTerritoryCounter.cpp
@@ -398,6 +399,7 @@ target_sources(uking PRIVATE
   actionCatch.h
   actionChallengeChainRing.cpp
   actionChallengeChainRing.h
+  actionChildActorLink.h
   actionChanegToLog.cpp
   actionChanegToLog.h
   actionChangeChoiceNumMsgFor3DShop.cpp
@@ -1922,6 +1924,7 @@ target_sources(uking PRIVATE
   actionLinearFlyAttack.h
   actionLinearFlyAttackBase.cpp
   actionLinearFlyAttackBase.h
+  actionLinkPool.h
   actionLoadSaveDataFromGameOver.cpp
   actionLoadSaveDataFromGameOver.h
   actionLookAtObject.cpp
@@ -2031,8 +2034,10 @@ target_sources(uking PRIVATE
   actionMessageSenderSeqNext.h
   actionMessageSenderSetActorFlag13Maybe.cpp
   actionMessageSenderSetActorFlag13Maybe.h
+  actionMessageSenderSetParentActor.h
   actionMessageSenderTargetNotice.h
   actionMessageSenderTeachPlayerInArea.h
+  actionMessageSenderUnsetParentActor.h
   actionMessageSenderWolfLinkWarp.h
   actionMimic.cpp
   actionMimic.h

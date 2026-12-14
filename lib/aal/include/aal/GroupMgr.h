@@ -12,6 +12,10 @@ public:
     void calc();
     void resetDuckingVolume();
 
+    void updateActiveSoundLimiterStructure();
+    void updateRequestSoundLimiterStructure();
+    void updateRequestIntervalLimiterStructure();
+
     Group* findGroup(const sead::SafeStringBase<char>& name) const;
 };
 

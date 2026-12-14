@@ -23,8 +23,8 @@ public:
     struct FeatureDescription {
         const char* description;
         const char* parameter_name;
-        bool _10;
-        bool _11;
+        bool is_always_created;
+        bool is_always_enabled;
         bool should_create_by_default;
         const char* jp_description;
     };
@@ -130,7 +130,7 @@ public:
 private:
     friend class ModelSceneConfigList;
 
-    agl::utl::IParameterObj _c0;
+    agl::utl::IParameterObj mInitOnlyParamObj;
     agl::env::EnvObjMgr::InitArg mEnvObjMgrInitArg;
     agl::env::EnvObjBuffer::AllocateArg mEnvObjBufferAllocateArg;
 
@@ -139,8 +139,8 @@ private:
     agl::env::EnvObjSetMgr::InitArg mEnvObjSetMgrInitArg;
     const sead::FixedSafeString<32>* mConfigName{};
     ModelSceneConfigList* mpConfigList{};
-    bool _1798 = false;
-    bool _1799 = false;
+    bool mIsReadSuppressed = false;
+    bool mIsLoaded = false;
     sead::FixedSafeString<64> _17A0;
     int mIndex1 = -1;
     int mIndex2 = -1;
@@ -264,7 +264,7 @@ public:
         EnvObjSetTemplateList();
         bool preRead_() override;
 
-        bool unk = false;
+        bool mIsApplySkipped = false;
     };
 
     ModelSceneConfigList();
@@ -298,7 +298,7 @@ private:
         mConfigNames;
     sead::SafeArray<ModelSceneConfig::EnvObjSetTemplate, 8> mEnvObjSetTemplates;
     int mCurrentConfigIndex = -1;
-    bool _821e4 = true;
+    bool mIsTopLevelApply = true;
     const void* mResource = nullptr;
 };
 
