@@ -93,6 +93,7 @@ target_sources(uking PRIVATE
     UI/euiTextBoxEx.h
     UI/euiTextSearcher.cpp
     UI/euiTextSearcher.h
+    UI/euiTraceGaugeControl.cpp
     UI/euiTraceGaugeControl.h
     UI/euiTwoTouchCheckKeepButton.cpp
     UI/euiTwoTouchCheckKeepButton.h
