@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionForbidComeback.h"
 
+#include "Game/Actor/Player/actPlayerBase.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+
 namespace uking::action {
 
 ForbidComeback::ForbidComeback(const InitArg& arg) : AreaActionBase(arg) {}
@@ -19,6 +22,18 @@ void ForbidComeback::leave_() {
 }
 
 void ForbidComeback::loadParams_() {}
+
+bool ForbidComeback::observeActor(ksys::act::ActorLinkConstDataAccess* accessor) {
+    ksys::act::ActorLinkConstDataAccess player;
+    player.acquireActor(*accessor);
+    if (!player.isPlayerProfile())
+        return false;
+
+    auto* actor = getActor();
+    uking::act::PlayerBase::forbidComebackMaybe(player);
+    actor->m107();
+    return true;
+}
 
 void ForbidComeback::calc_() {
     AreaActionBase::calc_();

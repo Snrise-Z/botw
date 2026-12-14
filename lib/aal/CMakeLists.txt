@@ -142,6 +142,7 @@ add_library(aal OBJECT
   include/aal/SpeakerBalanceMode.h
   include/aal/SpeakerBalanceUnifier.h
   include/aal/SpeakerBalanceUnifierArea.h
+  include/aal/SpeakerBalanceUnifierAreaSegment.h
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
   include/aal/SpatialCalculator.h
@@ -188,8 +189,10 @@ add_library(aal OBJECT
   src/aal/AttenuationCullingReader.cpp
   src/aal/AttenuationCurveListReflexer.cpp
   src/aal/AttenuationDirectivity.cpp
+  src/aal/AttenuationDirectivityListReflexer.cpp
   src/aal/AttenuationDirectivityReader.cpp
   src/aal/AttenuationMgr.cpp
+  src/aal/AttenuationXml.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AudioResource.cpp
@@ -217,8 +220,14 @@ add_library(aal OBJECT
   src/aal/GroupDucker.cpp
   src/aal/GroupLimiter.cpp
   src/aal/LimiterUtil.cpp
+  src/aal/ListenerPoser.cpp
+  src/aal/LoopAssetListReader.cpp
   src/aal/MarkerController.cpp
+  src/aal/MarkerInfo.cpp
+  src/aal/MemoryPoolManager.cpp
+  src/aal/Meter.cpp
   src/aal/NamedObj.cpp
+  src/aal/OutputDevice.cpp
   src/aal/OutputMode.cpp
   src/aal/PlayingStateController.cpp
   src/aal/RequestIntervalLimiter.cpp
@@ -232,6 +241,7 @@ add_library(aal OBJECT
   src/aal/SoundGroup.cpp
   src/aal/SoundSourceSortFuncs.cpp
   src/aal/SpeakerBalanceUnifier.cpp
+  src/aal/SpeakerBalanceUnifierArea.cpp
   src/aal/SpeakerBalanceUnifierMgr.cpp
   src/aal/StreamingViewer.cpp
   src/aal/SystemAccessor.cpp
