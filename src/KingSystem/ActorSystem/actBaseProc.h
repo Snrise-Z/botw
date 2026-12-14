@@ -53,6 +53,7 @@ public:
         ConnectedCalcParent = 0x17,
         ConnectedCalcChildNew = 0x18,
         ConnectedCalcParentNew = 0x19,
+        _1d = 0x1d,
     };
 
     enum class SleepWakeReason : u32 {

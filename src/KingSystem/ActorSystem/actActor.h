@@ -214,6 +214,7 @@ public:
     ai::RootAi* getRootAi() const { return mRootAi; }
     const ActorParam* getParam() const { return mActorParam; }
     map::Object* getMapObject() const { return mMapObject; }
+    const sead::BitFlag16& getDrawDistanceFlags() const { return mDrawDistanceFlags; }
     ActorAttention* getAttention() const { return mAttention; }
     map::Rail* getRail(s32 index) const;
     map::Rail* getRail(const sead::SafeString& name) const;

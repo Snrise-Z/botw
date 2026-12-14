@@ -115,6 +115,8 @@ public:
     enum class MgrFlag {
         _1 = 0x1,
         _2 = 0x2,
+        /// Set while the placement thread is running a traverse job.
+        TraverseInProgress = 0x4,
         _20 = 0x20,
         _200 = 0x200,
         mDgnMerge = 0x1000,
