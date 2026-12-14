@@ -50,6 +50,9 @@ public:
     /// The body (0x7100f5fb24) has not been decompiled yet; only its signature is known.
     void setAngularVelocity(const sead::Vector3f& velocity);
 
+    /// Writes the angular velocity of the controller's rigid body to @a out.
+    void getAngularVelocity(sead::Vector3f* out) const;
+
     /// Mass of the controller's rigid body.
     float getMass() const;
 

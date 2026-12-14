@@ -17,9 +17,9 @@ public:
     virtual ~NumberPart();
 
     void initAnimators(eui::LayoutEx* layout);
-    void setValue(s32 value, s32 number, s32 mode);
-    void setText(s32 number, u32 mode);
-    void setCompareValues();
+    void setValue(u32 value, s32 number, s32 mode);
+    void setText(s32 number, bool mode);
+    void setCompareValues(u32 value, s32 old_number, s32 new_number, s32 old_mode, s32 new_mode);
 
 private:
     eui::LayoutEx* mLayout = nullptr;          // 0x08
