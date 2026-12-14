@@ -55061,12 +55061,12 @@ Address,Quality,Size,Name
 0x0000007100923f0c,U,000056,uking::act::CameraTargetLink::setPreActor
 0x0000007100923f44,U,000380,uking::act::findNearestActorOrPreActorByName
 0x00000071009240c0,U,000236,uking::act::resolveTargetLink
-0x00000071009241ac,U,000140,uking::act::CameraEventMultiTalkTargetMaybe::ctor
-0x0000007100924238,U,000116,uking::act::CameraEventMultiTalkTargetMaybe::setup
-0x00000071009242ac,U,000336,uking::act::CameraEventMultiTalkTargetMaybe::findAndUpdate
+0x00000071009241ac,O,000140,_ZN5uking3act31CameraEventMultiTalkTargetMaybeC1Ev
+0x0000007100924238,O,000116,_ZN5uking3act31CameraEventMultiTalkTargetMaybe5setupERKNS0_30CameraEventMultiTalkTargetInfoE
+0x00000071009242ac,m,000336,_ZN5uking3act31CameraEventMultiTalkTargetMaybe13findAndUpdateEPNS0_6CameraE
 0x00000071009243fc,U,000592,uking::act::findEventCameraTargetByType
-0x000000710092464c,U,000336,uking::act::CameraEventMultiTalkTargetMaybe::update
-0x000000710092479c,U,000208,uking::act::CameraEventMultiTalkTargetMaybe::setFromActor
+0x000000710092464c,m,000336,_ZN5uking3act31CameraEventMultiTalkTargetMaybe6updateEv
+0x000000710092479c,O,000208,_ZN5uking3act31CameraEventMultiTalkTargetMaybe12setFromActorEPN4ksys3act24ActorLinkConstDataAccessE
 0x000000710092486c,U,000104,uking::act::acquireEventTargetActor
 0x00000071009248d4,U,000376,uking::act::findActorOrPreActorByNameNearCamera
 0x0000007100924a4c,U,000408,uking::act::findEventTargetByNameNearEventActor
