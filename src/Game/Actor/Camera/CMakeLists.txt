@@ -8,5 +8,6 @@ target_sources(uking PRIVATE
   actCameraAccessor.cpp
   actCameraAccessor.h
   actCameraControlBlock.h
+  actCameraPose.h
   actCameraSnapshotState.h
 )

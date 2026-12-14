@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionEventFireControl.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actChemical.h"
+
 namespace uking::action {
 
 EventFireControl::EventFireControl(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -12,6 +15,16 @@ bool EventFireControl::init_(sead::Heap* heap) {
 
 void EventFireControl::loadParams_() {
     getDynamicParam(&mReleaseFire_d, "ReleaseFire");
+}
+
+bool EventFireControl::oneShot_() {
+    if (auto* chemical = mActor->getChemicalStuff()) {
+        if (*mReleaseFire_d)
+            chemical->resetElementState();
+        else
+            chemical->setElementState(0, 2, false, true, false);
+    }
+    return true;
 }
 
 }  // namespace uking::action
