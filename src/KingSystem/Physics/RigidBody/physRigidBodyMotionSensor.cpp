@@ -253,19 +253,19 @@ void RigidBodyMotionSensor::setLinkedRigidBody(RigidBody* body) {
     }
 
     if (body) {
-        if (body->isEntity() && mFlags.isOff(Flag::HasLinkedRigidBodyWithoutFlag10)) {
+        if (body->isEntity() && mFlags.isOff(Flag::HasLinkedRigidBodyWithoutOwnShape)) {
             RigidBodyMotionEntity* accessor = body->getEntityMotionAccessorForSensor();
             if (accessor && accessor->registerAccessor(this)) {
                 mLinkedRigidBody = body;
-                if (mBody->hasFlag(RigidBody::Flag::_10))
-                    mFlags.reset(Flag::HasLinkedRigidBodyWithoutFlag10);
+                if (mBody->hasFlag(RigidBody::Flag::OwnsShape))
+                    mFlags.reset(Flag::HasLinkedRigidBodyWithoutOwnShape);
                 else
-                    mFlags.set(Flag::HasLinkedRigidBodyWithoutFlag10);
+                    mFlags.set(Flag::HasLinkedRigidBodyWithoutOwnShape);
             }
         }
     } else {
         mLinkedRigidBody = nullptr;
-        mFlags.reset(Flag::HasLinkedRigidBodyWithoutFlag10);
+        mFlags.reset(Flag::HasLinkedRigidBodyWithoutOwnShape);
     }
 }
 
@@ -277,7 +277,7 @@ void RigidBodyMotionSensor::resetLinkedRigidBody() {
     if (mLinkedRigidBody) {
         mLinkedRigidBody->getEntityMotionAccessorForSensor()->deregisterAccessor(this);
         mLinkedRigidBody = nullptr;
-        mFlags.reset(Flag::HasLinkedRigidBodyWithoutFlag10);
+        mFlags.reset(Flag::HasLinkedRigidBodyWithoutOwnShape);
     }
 }
 
@@ -297,7 +297,7 @@ void RigidBodyMotionSensor::copyMotionFromLinkedRigidBody() {
     auto* this_hk_body = mBody->getHkBody();
 
     bool reset_needed = false;
-    if (mFlags.isOn(Flag::HasLinkedRigidBodyWithoutFlag10)) {
+    if (mFlags.isOn(Flag::HasLinkedRigidBodyWithoutOwnShape)) {
         if (mShapeSetCount != accessor->getShapeSetCount()) {
             mShapeSetCount = accessor->getShapeSetCount();
             this_hk_body->setShape(linked_hk_body->getCollidable()->getShape());

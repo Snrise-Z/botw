@@ -773,7 +773,7 @@ Object* PlacementActors::allocAndInitObj(int group, PlacementMapMgr* mgr,
 
     bool value = false;
     if (iter->tryGetParamBoolByKey(&value, "IsLazyTraverse"))
-        obj->getFlags0().set(Object::Flag0::_1000000);
+        obj->getFlags0().set(Object::Flag0::IsLazyTraverse);
 
     if (iter->tryGetParamBoolByKey(&value, "IsHardModeActor"))
         obj->getHardModeFlags().change(Object::HardModeFlag::IsHardModeActor, value);
@@ -838,9 +838,9 @@ Object* PlacementActors::allocAndInitObj(int group, PlacementMapMgr* mgr,
     if (forest_renderer != nullptr) {
         const s32 index = forest_renderer->x_7(obj->getTranslate());
         if (index != -1) {
-            obj->getFlags0().set(Object::Flag0::_40000);
-            obj->getFlags0().reset(Object::Flag0::_8);
-            obj->getFlags0().set(Object::Flag0::_80000);
+            obj->getFlags0().set(Object::Flag0::ForestRendererEnabled);
+            obj->getFlags0().reset(Object::Flag0::MassRendererEnabled);
+            obj->getFlags0().set(Object::Flag0::IsForestRendererObject);
             forest_renderer->x_8(index, true, true);
         }
     }
@@ -865,7 +865,7 @@ Object* PlacementActors::allocAndInitObj(int group, PlacementMapMgr* mgr,
             mDragonElectric = obj;
     }
 
-    obj->getFlags0().set(Object::Flag0::_1);
+    obj->getFlags0().set(Object::Flag0::StaticCompoundInstanceEnableRequested);
     obj->initTraverseDist(&data);
 
     return obj;
@@ -1156,7 +1156,7 @@ void PlacementActors::x_9() {
             continue;
 
         if (!obj->shouldSkipSpawn()) {
-            if (obj->getFlags0().isOn(Object::Flag0::_1))
+            if (obj->getFlags0().isOn(Object::Flag0::StaticCompoundInstanceEnableRequested))
                 PlacementMgr::instance()->disableObjStaticCompound_0(obj);
             PlacementMgr::instance()->auto4(obj, true);
         }

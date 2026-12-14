@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/Action/actionAreaLocationInfo.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -22,6 +23,11 @@ protected:
     const int* mLocationPriority_m{};
     // map_unit_param at offset 0x28
     sead::SafeString mMessageID_m{};
+    // 0x38
+    bool mIsInArea = false;
+    // 0x40
+    AreaLocationInfo mInfo;
 };
+KSYS_CHECK_SIZE_NX150(AreaLocation, 0x198);
 
 }  // namespace uking::action
