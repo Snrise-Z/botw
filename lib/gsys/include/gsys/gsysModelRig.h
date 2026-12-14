@@ -8,6 +8,7 @@
 #include <utility/aglParameterObj.h>
 #include "gsys/gsysINamedObj.h"
 #include "gsys/gsysModelAccessKey.h"
+#include "gsys/gsysModelRigRttiBase.h"
 
 namespace agl {
 class DrawContext;
@@ -21,13 +22,6 @@ namespace gsys {
 
 class Model;
 class MaterialAccessKey;
-
-// Stand-in for the RTTI root of ModelRig's base class (agl::env::EnvObj): the agl stub only
-// declares EnvObj's virtual RTTI methods, not the static helpers that the sead RTTI macros need.
-class ModelRigRttiBase {
-public:
-    SEAD_RTTI_BASE(ModelRigRttiBase)
-};
 
 // TODO: this class has not been decompiled yet.
 class ModelRig : public agl::utl::IParameterObj, public agl::utl::INamedObj {
