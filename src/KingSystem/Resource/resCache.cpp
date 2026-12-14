@@ -66,7 +66,8 @@ Handle::Status Cache::loadResource(const ControlTaskData& data) {
             } else if (removed) {
                 unit->updateStatus();
                 unit->attachHandle(handle);
-                return unit->getRefCount() == 1 ? Handle::Status::_6 : Handle::Status::_5;
+                return unit->getRefCount() == 1 ? Handle::Status::LoadedFromCache :
+                                                  Handle::Status::AlreadyLoaded;
             }
         }
     }
@@ -134,7 +135,7 @@ Handle::Status Cache::loadResource(const ControlTaskData& data) {
     load_arg.lane_id = lane_id;
     load_arg.has_handle = data.mResLoadReq.mHasHandle;
     result->requestInitLoad(load_arg);
-    return Handle::Status::_7;
+    return Handle::Status::RequestAccepted;
 }
 
 void Cache::eraseUnit(ResourceUnit* unit) {

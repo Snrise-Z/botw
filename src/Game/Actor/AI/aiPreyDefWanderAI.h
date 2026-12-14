@@ -17,6 +17,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x80
     const int* mTimesStuckLimit_s{};
     // static_param at offset 0x88
@@ -25,6 +27,9 @@ protected:
     float* mFramesStuckOnTerrain_a{};
     // aitree_variable at offset 0x98
     bool* mIsStuckOnTerrain_a{};
+    // 0xa0
+    s32 mTimesStuck{};
 };
+KSYS_CHECK_SIZE_NX150(PreyDefWanderAI, 0xa8);
 
 }  // namespace uking::ai
