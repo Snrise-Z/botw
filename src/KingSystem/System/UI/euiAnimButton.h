@@ -11,6 +11,10 @@ namespace sead {
 class Heap;
 }
 
+namespace nn::ui2d {
+class Pane;
+}
+
 namespace eui {
 
 /// A button with animation support.
@@ -59,7 +63,7 @@ public:
 protected:
     AnimatorSet* mAnimatorSet;  // 0x48
     Animator* _50;              // 0x50
-    Animator* _58;              // 0x58
+    nn::ui2d::Pane* mPane;      // 0x58
     Animator* _60;              // 0x60
 };
 KSYS_CHECK_SIZE_NX150(AnimButton, 0x68);

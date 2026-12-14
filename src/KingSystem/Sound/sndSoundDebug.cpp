@@ -11,7 +11,7 @@ namespace ksys::snd {
 // differently.
 // NON_MATCHING: instruction scheduling/register allocation only.
 void SoundDebug::debugReportStatus() {
-    if (!PlayReportMgr::instance()->auto0())
+    if (!PlayReportMgr::instance()->isEnabled())
         return;
 
     for (auto it = PlayingState::begin(); it != PlayingState::end(); ++it) {
