@@ -192,7 +192,7 @@ void BreathAttackEnemyBattle::createBreathActor() {
     ksys::act::ActorCreator::setCreatePriorityState1(params, actor);
 
     ksys::act::ActorCreator::instance()->requestCreateActor(
-        getBreathName().cstr(), ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(),
+        getBreathName()->cstr(), ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(),
         &mBreathHandle, &params, nullptr, 1);
 }
 
@@ -219,8 +219,8 @@ const sead::Vector3f& BreathAttackEnemyBattle::getTargetPos() {
     return *uking::ai::getEnemyTargetPos(mActor);
 }
 
-sead::SafeString& BreathAttackEnemyBattle::getBreathName() {
-    return mBreathName_s;
+sead::SafeString* BreathAttackEnemyBattle::getBreathName() {
+    return &mBreathName_s;
 }
 
 void BreathAttackEnemyBattle::prepareAttack() {}

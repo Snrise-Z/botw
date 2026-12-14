@@ -1,5 +1,10 @@
 #include "Game/Actor/Action/actionFadeoutDelete.h"
 
+#include <math/seadMathCalcCommon.h>
+
+#include "KingSystem/ActorSystem/Attention/actActorAttention.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 FadeoutDelete::FadeoutDelete(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +16,10 @@ bool FadeoutDelete::init_(sead::Heap* heap) {
 }
 
 void FadeoutDelete::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mTimer.reset(static_cast<f32>(*mFadeoutTime_s));
+
+    if (auto* attention = mActor->getAttention())
+        attention->disableAllClients();
 }
 
 void FadeoutDelete::leave_() {
@@ -23,8 +31,19 @@ void FadeoutDelete::loadParams_() {
     getStaticParam(&mDeleteType_s, "DeleteType");
 }
 
+// NON_MATCHING: the actor pointer load is hoisted out of the if-else arms and the branch is
+// inverted.
 void FadeoutDelete::calc_() {
-    ksys::act::ai::Action::calc_();
+    mTimer.update();
+
+    if (mTimer.value <= sead::Mathf::epsilon()) {
+        if (*mDeleteType_s == 1)
+            mActor->deleteEx(ksys::act::Actor::DeleteType::FadeOut,
+                             ksys::act::BaseProc::DeleteReason::Normal, nullptr);
+        else
+            mActor->deleteEx(ksys::act::Actor::DeleteType::Normal,
+                             ksys::act::BaseProc::DeleteReason::Normal, nullptr);
+    }
 }
 
 }  // namespace uking::action

@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionEventSetAddFogOff.h"
 
+#include "KingSystem/World/worldManager.h"
+#include "KingSystem/World/worldTempMgr.h"
+
 namespace uking::action {
 
 EventSetAddFogOff::EventSetAddFogOff(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -21,7 +24,11 @@ void EventSetAddFogOff::leave_() {
 void EventSetAddFogOff::loadParams_() {}
 
 void EventSetAddFogOff::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (isFailed())
+        return;
+
+    ksys::world::Manager::instance()->getTempMgr()->x();
+    setFinished();
 }
 
 }  // namespace uking::action

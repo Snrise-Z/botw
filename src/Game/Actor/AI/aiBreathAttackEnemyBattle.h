@@ -6,7 +6,16 @@
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 
+namespace uking::act {
+class ActorInstParams;
+}
+
 namespace uking::ai {
+
+class BreathAttackEnemyBattle;
+
+/// Adds the explosion parameters (attack power, scale time, range, scale) of @a ai to @a params.
+void addExplosionInstParams(BreathAttackEnemyBattle* ai, uking::act::ActorInstParams* params);
 
 class BreathAttackEnemyBattle : public ksys::act::ai::Ai {
     SEAD_RTTI_OVERRIDE(BreathAttackEnemyBattle, ksys::act::ai::Ai)
@@ -22,7 +31,7 @@ public:
 
     virtual ksys::act::BaseProcLink& getTargetLink();
     virtual const sead::Vector3f& getTargetPos();
-    virtual sead::SafeString& getBreathName();
+    virtual sead::SafeString* getBreathName();
     virtual void changeToAttack();
     virtual bool isNoAttackTimeOverMaybe();
     virtual bool canStartAttack();

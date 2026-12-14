@@ -9,6 +9,7 @@
 
 namespace aal {
 
+class IUnifiable;
 class SoundSource;
 class SoundSourceUnifier;
 class SoundSourceUnifierTarget;
@@ -27,9 +28,11 @@ public:
 
 private:
     friend class SoundSourceUnifier;
+    friend class SoundSourceUnifierTarget;
 
     /* 0x00 */ SoundSource* mSoundSource;
-    /* 0x08 */ u8 _8[0x40];
+    /* 0x08 */ IUnifiable* mUnifiable;
+    /* 0x10 */ u8 _10[0x38];
     /* 0x48 */ SoundSourceUnifierTarget* mTarget;
     /* 0x50 */ sead::ListNode mTargetListNode;
     /* 0x60 */ sead::ListNode mListNode;

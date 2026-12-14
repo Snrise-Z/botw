@@ -76,6 +76,7 @@ add_library(aal OBJECT
   include/aal/Meter.h
   include/aal/NamedObj.h
   include/aal/OutputDevice.h
+  include/aal/OutputDeviceMultiSpeaker.h
   include/aal/OutputMode.h
   include/aal/PlayingStateController.h
   include/aal/RequestIntervalLimiter.h
@@ -105,6 +106,7 @@ add_library(aal OBJECT
   include/aal/SpatialCalculatorFactory.h
   include/aal/SpatialCalculatorPool.h
   include/aal/SpatialSetting.h
+  include/aal/SpeakerBalanceMode.h
   include/aal/SpeakerBalanceUnifier.h
   include/aal/SpeakerBalanceUnifierArea.h
   include/aal/SpeakerBalanceUnifierMgr.h
@@ -122,6 +124,7 @@ add_library(aal OBJECT
   include/aal/TimedFader.h
   include/aal/UnifiablePosition.h
   include/aal/UnifierSpeakerBalanceTable.h
+  include/aal/VirtualSpeakerPlacement.h
   include/aal/UnitDistanceCurve.h
   include/aal/UnitDistanceCurveReader.h
   include/aal/UnitDistanceCurveXmlReader.h
@@ -166,6 +169,7 @@ add_library(aal OBJECT
   src/aal/RollOffCurveXmlReader.cpp
   src/aal/RollOffCurveXmlWriter.cpp
   src/aal/SDKFoundation.cpp
+  src/aal/Settings.cpp
   src/aal/SoundGroup.cpp
   src/aal/SoundSourceSortFuncs.cpp
   src/aal/SpeakerBalanceUnifier.cpp
@@ -192,6 +196,7 @@ add_library(aal OBJECT
   src/ShapeTemplate.cpp
   src/SimpleTimedFader.cpp
   src/SoundSourceUnifier.cpp
+  src/SoundSourceUnifierTarget.cpp
   src/SpatialCalculatorFactory.cpp
   src/SpatialCalculatorPool.cpp
   src/SpatialPlayingParam.cpp

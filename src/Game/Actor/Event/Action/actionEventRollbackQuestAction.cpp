@@ -1,5 +1,7 @@
 #include "Game/Actor/Event/Action/actionEventRollbackQuestAction.h"
 
+#include "KingSystem/Quest/qstManager.h"
+
 namespace uking::action {
 
 EventRollbackQuestAction::EventRollbackQuestAction(const InitArg& arg)
@@ -14,6 +16,22 @@ bool EventRollbackQuestAction::init_(sead::Heap* heap) {
 void EventRollbackQuestAction::loadParams_() {
     getDynamicParam(&mQuestName_d, "QuestName");
     getDynamicParam(&mStepName_d, "StepName");
+}
+
+// NON_MATCHING: identical logic, call sequence and size; the compiler emits the two argument
+// addresses of sub_7100FD7B30 in the opposite order.
+bool EventRollbackQuestAction::oneShot_() {
+    auto* mgr = ksys::qst::Manager::instance();
+    if (!mgr)
+        return false;
+
+    const auto& quest_name = mQuestName_d;
+    const auto& step_name = mStepName_d;
+    if (step_name.isEmpty())
+        return false;
+
+    mgr->sub_7100FD7B30(quest_name, step_name, false);
+    return true;
 }
 
 }  // namespace uking::action

@@ -1,6 +1,8 @@
 project(hkStubs CXX ASM)
 
 add_library(hkStubs OBJECT
+  Havok/AI/Character/hkaiCharacter.h
+  Havok/AI/Character/hkaiCharacterController.h
   Havok/AI/World/hkaiWorld.h
   Havok/AI/World/hkaiWorldListener.h
 
