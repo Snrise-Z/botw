@@ -244,6 +244,10 @@ public:
 
     ModelUnitDrawArray* getDrawArray() const { return mDrawArray; }
 
+    const MaterialInfo& getMaterialInfo(int material_idx) const {
+        return mMaterialInfo[material_idx];
+    }
+
 protected:
     void updateQueueInfo_();
     void updateQueueInfo_(int material_idx);

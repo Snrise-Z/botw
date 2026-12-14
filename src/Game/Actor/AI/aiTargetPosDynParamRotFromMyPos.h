@@ -17,6 +17,7 @@ public:
     void loadParams_() override;
 
 protected:
+    void getTargetPos(sead::Vector3f* pos) const override;
     // static_param at offset 0x40
     const float* mMinDist_s{};
     // dynamic_param at offset 0x48

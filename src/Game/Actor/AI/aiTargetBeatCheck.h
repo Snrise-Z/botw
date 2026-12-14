@@ -16,6 +16,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+private:
+    /// Returns whether the current enemy target has been defeated (or there is no target).
+    bool isTargetBeaten();
 };
 
 }  // namespace uking::ai

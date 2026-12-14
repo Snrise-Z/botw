@@ -17,6 +17,12 @@ class ParticleScene;
 /// The component that owns the scene's particles.
 class ModelScenePfx : public ModelSceneComponent, public agl::utl::IParameterObj {
 public:
+    struct CreateArg {
+        CreateArg();
+
+        u32 mNumViews;  // 0x00
+    };
+
     ModelScenePfx();
     ~ModelScenePfx();
 
