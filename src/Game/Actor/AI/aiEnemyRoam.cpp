@@ -33,7 +33,7 @@ void EnemyRoam::calc_() {
             return;
         }
 
-        if (ksys::phys::NavMeshCharacter* nav_mesh = getActor()->m45()) {
+        if (ksys::phys::NavMeshCharacter* nav_mesh = getActor()->getNavMeshCharacter()) {
             if ((nav_mesh->getNavMeshInfo() & 0xffff) != 0x17) {
                 sead::Vector3f target_pos;
                 if (calcRoamPos(&target_pos)) {
@@ -45,7 +45,7 @@ void EnemyRoam::calc_() {
             }
         }
     } else {
-        if (ksys::phys::NavMeshCharacter* nav_mesh = getActor()->m45()) {
+        if (ksys::phys::NavMeshCharacter* nav_mesh = getActor()->getNavMeshCharacter()) {
             if ((nav_mesh->getNavMeshInfo() & 0xffff) != 0x17) {
                 sead::Vector3f target_pos;
                 if (calcRoamPos(&target_pos)) {

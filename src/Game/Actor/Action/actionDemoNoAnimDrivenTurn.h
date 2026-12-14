@@ -19,6 +19,8 @@ public:
 protected:
     void calc_() override;
 
+    void getTargetPos(sead::Vector3f* out) override;
+
     // dynamic_param at offset 0xc0
     int* mObjectId_d{};
     // dynamic_param at offset 0xc8

@@ -1,6 +1,8 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -17,6 +19,12 @@ public:
 
 protected:
     void calc_() override;
+
+    virtual bool isRotationApplied();
+    virtual void limitTurnDir(sead::Vector3f* dir);
+    virtual void applyPosReduceRatio(f32 ratio);
+    virtual void getUpDir(sead::Vector3f* out);
+    virtual void getTargetPos(sead::Vector3f* out);
 
     // static_param at offset 0x20
     const float* mRotSpd_s{};
@@ -42,6 +50,14 @@ protected:
     const bool* mIsChangeable_s{};
     // static_param at offset 0x78
     const bool* mIsUpFollow_s{};
+
+    // 0x80
+    ksys::VFRValue mVFRValue;
+    // 0x8c
+    sead::Matrix33f mRotMtx;
+    // 0xb0
+    sead::Vector3f mTargetPos;
 };
+KSYS_CHECK_SIZE_NX150(ForkTurn, 0xc0);
 
 }  // namespace uking::action

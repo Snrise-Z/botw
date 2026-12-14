@@ -8,7 +8,7 @@ u32 calcAwarenessHash(const sead::SafeString& key) {
     return agl::utl::ParameterBase::calcHash(key);
 }
 
-void Awareness::Unk1::finalize() {
+void Awareness::DeferredJobQueue::finalize() {
     while (mJobHead) {
         AwarenessDeferredJob* job = mJobHead;
         mJobHead = job->mNext;

@@ -11,8 +11,10 @@ class Heap;
 }
 
 namespace nn::g3d {
+class ResMaterial;
+class ResModel;
 class ResShaderProgram;
-}
+}  // namespace nn::g3d
 
 namespace gsys {
 
@@ -27,6 +29,10 @@ public:
     void setup(sead::Heap* heap, sead::Heap* heap2);
 
     nn::g3d::ResShaderProgram* getModelShader(int index) const;
+
+    /// Looks up the shader program for the given model and material.
+    nn::g3d::ResShaderProgram* searchModelShader(const nn::g3d::ResModel* model,
+                                                 const nn::g3d::ResMaterial* material) const;
 
     const sead::SafeString& getName() const { return mName; }
 

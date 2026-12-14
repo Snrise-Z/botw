@@ -32,7 +32,8 @@ public:
 private:
     void handleDemoActionName(ksys::evt::ActionContext* context, const evfl::ActionArg& arg);
 
-    u32 _71c = 0;
+    /// Initialised to zero by the constructor; never read by the decompiled code.
+    u32 mFlags = 0;  // 0x71c
 };
 KSYS_CHECK_SIZE_NX150(Action, 0x720);
 

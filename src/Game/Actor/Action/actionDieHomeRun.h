@@ -23,6 +23,10 @@ protected:
     const float* mToStarHeight_s{};
     // static_param at offset 0x168
     const float* mFallHeight_s{};
+    // 0x170: the position the actor started from
+    sead::Vector3f mStartPos = sead::Vector3f::zero;
+    // 0x17c: counts down until the actor is allowed to finish
+    f32 mTimer{};
 };
 
 }  // namespace uking::action

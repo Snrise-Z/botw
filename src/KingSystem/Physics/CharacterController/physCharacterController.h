@@ -28,6 +28,12 @@ public:
     RigidBody* getRigidBody() const;
     ContactPointInfo* getContactPointInfo() const;
 
+    /// Returns the state of the controller's character context.
+    s32 getState() const;
+
+    /// Whether the controller's character context reports ground contact.
+    bool isTouchingGround() const;
+
     /// Sets the movement speed forwarded to the controller's character states.
     /// The body (0x7100f5e7f0) has not been decompiled yet; only its signature is known.
     void setSpeed(f32 speed);
@@ -95,6 +101,13 @@ private:
 public:
     /// Depth of the water surrounding the character controller.
     /* 0x210 */ f32 mWaterDepth;
+
+private:
+    u8 _214[0x240 - 0x214];  // 0x214
+
+public:
+    /// Movement velocity requested through setCharacterControllerFrameVelocity.
+    /* 0x240 */ sead::Vector3f mFrameVelocity{};
 };
 
 }  // namespace ksys::phys

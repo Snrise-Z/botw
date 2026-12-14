@@ -286,6 +286,9 @@ public:
     void setDeleteDistance(f32 distance) { mDeleteDistanceSq = sead::Mathf::square(distance); }
 
     phys::CharacterController* getCharacterController();
+
+    /// Sets the amount of the actor's model effect (used by warp effects).
+    void x_3(f32 value);
     phys::InstanceSet* getPhysics() const { return mPhysics; }
 
     void clearFlag(ActorFlag flag);
@@ -343,7 +346,8 @@ public:
     virtual void m42();
     virtual void m43();
     virtual void m44();
-    virtual phys::NavMeshCharacter* m45();
+    /// Returns the actor's nav mesh character, or null if the actor has no physics instance.
+    virtual phys::NavMeshCharacter* getNavMeshCharacter();
     virtual void m46();
     virtual void m47();
     /// Returns the actor that last attacked this actor, or null if there is none.
