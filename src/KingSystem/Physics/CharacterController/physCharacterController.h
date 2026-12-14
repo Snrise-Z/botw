@@ -4,6 +4,7 @@
 #include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
 
+#include "KingSystem/ActorSystem/actCCAccessor.h"
 #include "KingSystem/Physics/physDefines.h"
 
 namespace ksys::phys {
@@ -34,6 +35,12 @@ public:
 
     /// Whether the character controller allows climbing on water surfaces.
     bool isWaterClimbEnabled() const { return mFlags1.isOnBit(2); }
+
+    /// Changes the controller's character state (motion type).
+    void setMotionType(ksys::act::MotionType motion_type);
+
+    /// Enables or disables stepping up onto ledges.
+    void setEnableStepUp(bool enabled);
 
     /// Whether the character controller is resting on the ground.
     bool isOnGround();

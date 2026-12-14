@@ -1,5 +1,7 @@
 target_sources(uking PRIVATE
     actAllNoDamageDamageCallback.h
+    actBlowOffDamageCallback.cpp
+    actBlowOffDamageCallback.h
     actClothStiffnessMgr.cpp
     actClothStiffnessMgr.h
     actCommonDamageStatus.h
@@ -9,6 +11,9 @@ target_sources(uking PRIVATE
     actDamageManagerBase.h
     actDamageMgr.cpp
     actDamageMgr.h
+    actDamageMgrShield.cpp
+    actDamageMgrShield.h
+    actDamageMgrWeapon.h
     actDamageReactionTable.cpp
     actDamageReactionTable.h
     actDamageStatus.h

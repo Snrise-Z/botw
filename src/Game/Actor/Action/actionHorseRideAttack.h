@@ -27,6 +27,9 @@ protected:
     const float* mJustAvoidBackDist_s{};
     // static_param at offset 0x68
     const float* mJustAvoidAngle_s{};
+    // 0x70: whether an attack has already been started for this action.
+    bool mIsAttackStarted{};
 };
+KSYS_CHECK_SIZE_NX150(HorseRideAttack, 0x78);
 
 }  // namespace uking::action

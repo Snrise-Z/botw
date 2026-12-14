@@ -11,6 +11,8 @@ class Heap;
 
 namespace gsys {
 
+class XluZPrePass;
+
 /// Queues the model render units that are drawn for a frame.
 class ModelRenderQueue : public sead::Job {
 public:
@@ -24,6 +26,8 @@ public:
     void invoke() override;
 
 private:
+    friend class XluZPrePass;
+
     s32 mSortType;                         // 0x18
     u32 mFlags;                            // 0x1c
     u32 mPassTextureBits;                  // 0x20

@@ -212,7 +212,7 @@ void Ecosystem::getStatusEffectInfo(StatusEffect statusEffectIdx, s32 idx,
     al::ByamlIter iter;
     if (!listIter.tryGetIterByKey(&iter, sStatusEffectNames[statusEffectIdx])) {
         out->ng = true;
-        out->val._s32 = 0;
+        out->val.int_value = 0;
         return;
     }
 
@@ -222,7 +222,7 @@ void Ecosystem::getStatusEffectInfo(StatusEffect statusEffectIdx, s32 idx,
         result.tryGetBoolByKey(&special, "special");
         if (special) {
             out->ng = true;
-            out->val._s32 = 0;
+            out->val.int_value = 0;
             return;
         }
     }
@@ -240,7 +240,7 @@ void Ecosystem::getStatusEffectInfo(StatusEffect statusEffectIdx, s32 idx,
         }
     } else {
         out->ng = true;
-        out->val._s32 = 0;
+        out->val.int_value = 0;
         return;
     }
 
@@ -253,13 +253,13 @@ void Ecosystem::getStatusEffectInfo(StatusEffect statusEffectIdx, s32 idx,
 
     if (dict.tryGetFloatByKey(&val, "val")) {
         out->ng = false;
-        out->val._f32 = val;
+        out->val.float_value = val;
         return;
     }
 
     if (dict.tryGetIntByKey(&val2, "val")) {
         out->ng = false;
-        out->val._f32 = val2;
+        out->val.float_value = val2;
     }
 }
 
