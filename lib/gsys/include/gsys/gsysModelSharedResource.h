@@ -2,7 +2,6 @@
 
 #include <basis/seadTypes.h>
 #include <heap/seadDisposer.h>
-#include <hostio/seadHostIONode.h>
 
 #include "KingSystem/Graphics/aglUniformBlock.h"
 #include "KingSystem/Utils/Types.h"
@@ -12,10 +11,11 @@ namespace gsys {
 /// The shared model resources (uniform block declarations, naming helpers, ...).
 ///
 /// Only the parts needed by the decompiled gsys::ModelDrawObj code are modelled so far.
-class ModelSharedResource : public sead::hostio::Node {
+class ModelSharedResource {
     SEAD_SINGLETON_DISPOSER(ModelSharedResource)
 
 public:
+    ModelSharedResource() = default;
     virtual ~ModelSharedResource();
 
     agl::UniformBlock mBlock0;  // 0x028
