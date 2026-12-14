@@ -272,7 +272,7 @@ void PlayerCarryBoxMgr::updateCarryBoxContainer() {
                 return;
 
             if (!ksys::ui::isPauseMenuOpen()) {
-                mInactiveSlots.pushFront(mCarriedItemSlots);
+                mInactiveSlots.pushBack(mCarriedItemSlots);
                 mPlayerLink.reset();
                 mCarriedItemSlots = nullptr;
             }
@@ -407,9 +407,10 @@ ksys::act::BaseProcLink* PlayerCarryBoxMgr::getBoxItemActorLink(s32 index) {
     return nullptr;
 }
 
-// NON_MATCHING: pure codegen difference. The compiler materialises the selected cleanup path in a
-// register and merges the shared tail blocks in a different order, which shifts register allocation
-// and the branch layout. The calls, stores and control flow are otherwise identical.
+// NON_MATCHING: codegen difference, not a behavioural one. The compiler materialises the selected
+// cleanup path in a register and merges the shared tail blocks in a different order, which shifts
+// register allocation and the branch layout. The calls, stores and control flow are otherwise
+// identical to the original.
 void PlayerCarryBoxMgr::handleCarryBoxEventMaybe(s32 event, CarriedItemSlots* slots) {
     const auto lock = sead::makeScopedLock(mCriticalSection);
 
@@ -438,27 +439,27 @@ void PlayerCarryBoxMgr::handleCarryBoxEventMaybe(s32 event, CarriedItemSlots* sl
         if (mPlayerLink.hasProc() && mCarriedItemSlots == slots) {
             if (ksys::evt::Manager::instance()->hasActiveEvent()) {
                 slots->clearItems(true);
-                mInactiveSlots.pushFront(slots);
+                mInactiveSlots.pushBack(slots);
                 mPlayerLink.reset();
                 mCarriedItemSlots = nullptr;
                 action = Action::ReturnItemsToPouch;
             } else {
                 slots->clearItems(false);
-                mInactiveSlots.pushFront(slots);
+                mInactiveSlots.pushBack(slots);
                 mPlayerLink.reset();
                 mCarriedItemSlots = nullptr;
                 action = Action::RemoveGrabbedItems;
             }
         } else if (slots) {
             slots->clearItems(false);
-            mInactiveSlots.pushFront(slots);
+            mInactiveSlots.pushBack(slots);
         }
         break;
     case 3:
         if (mPlayerLink.hasProc() && mCarriedItemSlots == slots) {
             ui::showInfoOverlay(35);
             slots->clearItems(true);
-            mInactiveSlots.pushFront(slots);
+            mInactiveSlots.pushBack(slots);
             mPlayerLink.reset();
             mCarriedItemSlots = nullptr;
             action = Action::ReturnItemsToPouch;
@@ -467,7 +468,7 @@ void PlayerCarryBoxMgr::handleCarryBoxEventMaybe(s32 event, CarriedItemSlots* sl
     case 4:
         if (mPlayerLink.hasProc() && mCarriedItemSlots) {
             mCarriedItemSlots->clearItems(true);
-            mInactiveSlots.pushFront(mCarriedItemSlots);
+            mInactiveSlots.pushBack(mCarriedItemSlots);
             mPlayerLink.reset();
             mCarriedItemSlots = nullptr;
             action = Action::RemoveGrabbedItems;
@@ -493,7 +494,7 @@ void PlayerCarryBoxMgr::handleCarryBoxEventMaybe(s32 event, CarriedItemSlots* sl
     case 6:
         if (mPlayerLink.hasProc() && mCarriedItemSlots == slots) {
             slots->clearItems(false);
-            mInactiveSlots.pushFront(slots);
+            mInactiveSlots.pushBack(slots);
             mPlayerLink.reset();
             mCarriedItemSlots = nullptr;
         }
