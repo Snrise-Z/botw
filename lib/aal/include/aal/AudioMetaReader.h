@@ -4,6 +4,7 @@
 
 #include "KingSystem/Utils/Types.h"
 #include "aal/AudioMetaHeader.h"
+#include "aal/AudioMetaInfo.h"
 
 namespace aal {
 
@@ -14,6 +15,17 @@ public:
 
     f32 getAmplitudePeakValue() const;
     const char* getStringTable() const;
+
+    /// Sample rate of the asset, read from the record's info table entry.
+    u32 getSampleRate() const {
+        const AudioMetaHeader* header = static_cast<const AudioMetaHeader*>(mData);
+        if (header == nullptr)
+            return 0;
+
+        const AudioMetaInfo* info = reinterpret_cast<const AudioMetaInfo*>(
+            header->mInfoOffset + reinterpret_cast<uintptr_t>(header));
+        return info->mSampleRate;
+    }
 
 private:
     const void* mData;  // 0x00
