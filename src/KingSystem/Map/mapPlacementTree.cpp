@@ -7,7 +7,7 @@ PlacementTree::PlacementTree() = default;
 PlacementTree::~PlacementTree() {
     mBuffer.freeBuffer();
     mObjects.freeBuffer();
-    delete[] _28;
+    delete[] mPlacementObjPtrs;
 }
 
 }  // namespace ksys::map

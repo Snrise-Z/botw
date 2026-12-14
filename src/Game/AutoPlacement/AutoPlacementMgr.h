@@ -48,10 +48,33 @@ public:
     bool isNonAutoPlacement(const sead::Vector3f& pos, bool check_one_hit_obliterator);
 
     /// Returns whether @a pos is inside one of the areas that auto placement must avoid.
-    bool isPosInNonAutoPlacementArea(const sead::Vector3f& pos, bool check_one_hit_obliterator);
+    /// @a placement_type selects the area type bit to test.
+    bool isPosInNonAutoPlacementArea(const sead::Vector3f& pos, s32 placement_type);
+
+    /// Returns the placement type of the flow resource at @a idx.
+    /// @param is_near whether the near (temporary) flow resources should be used.
+    s32 getFlowResourcePlacementType(s32 idx, bool is_near);
+
+    /// Returns whether the placement type of the flow resource at @a idx is currently suppressed.
+    bool isSpawnTypeSuppressed(s32 idx, bool is_near);
+
+    /// Adjusts the suppression hold count of the given placement type.
+    /// The suppression timer is reset to five frames when @a increment is true.
+    void changeStopCount(s32 idx, bool increment);
 
     /// Returns the depth of the water at @a pos.
     f32 queryWaterDepth(const sead::Vector3f& pos);
+
+    /// Returns the distance to the nearest water at @a pos.
+    f32 queryWaterDistance(const sead::Vector3f& pos);
+
+    /// Returns whether the auto placement forbid grid cell containing @a pos is set.
+    bool isGridCellBitSetAtPos(const sead::Vector3f& pos);
+
+    /// Finds the spawnable entry nearest to @a pos across all placements.
+    ActorSpawnInfo* findNearestSpawnableEntry(sead::Vector3f* out_pos, f32* out_distance,
+                                              const sead::SafeString& name,
+                                              const sead::Vector3f& pos);
 
     /// An actor that is held back by the manager so it is not unloaded while it is being placed.
     class HeldActor {
