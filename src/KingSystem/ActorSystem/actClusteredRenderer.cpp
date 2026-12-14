@@ -346,7 +346,7 @@ void ClusteredRenderer::loadX(ClusterData* container, u32 id) {
     sead::FixedSafeString<256> path;
 
     const char* cluster_type = "Clustering";
-    if (ActorDebug::instance() && ActorDebug::instance()->hasFlag(ActorDebug::Flag::UsePastWorld))
+    if (ActorDebug::instance() && ActorDebug::instance()->hasFlag(ActorDebug::Flag::_10000000))
         cluster_type = "ClusteringPast";
 
     path.format("%s/%s/%s/%s_%s.%s", "Map", mName.cstr(), name1.cstr(), name2.cstr(), cluster_type,
