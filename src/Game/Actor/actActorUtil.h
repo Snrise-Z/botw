@@ -294,6 +294,9 @@ bool selectYigaAssassinNameAndWeapon(sead::SafeString* name, sead::SafeString* w
 /// Dampens the two-float state at @a state towards @a target.
 void dampValueTowardsTarget(f32* state, f32 target);
 
+/// @return whether the One-Hit Obliterator trial is currently in progress.
+bool isPlayingOneHitObliteratorQuest();
+
 }  // namespace uking::act
 
 namespace ksys::act {
