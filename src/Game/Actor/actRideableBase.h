@@ -1,7 +1,6 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
@@ -63,7 +62,7 @@ public:
     virtual void updateAS();
     virtual void handleMessage(const ksys::Message& message);
     virtual void getMaxAllowedGear();
-    virtual s32 getRunnableFramesAtGearTop();
+    virtual f32 getRunnableFramesAtGearTop();
     virtual void getJumpCheckers();
     virtual void m14();
     virtual void m15_null();
@@ -77,11 +76,10 @@ public:
     ASController mASController;
 
     // 0x48: fields that have not been decompiled yet.
-    u8 _48[0x148 - 0x48];
-    /// Direction the AI wants the rideable to move in. Written by roam AIs.
-    // 0x148
-    sead::Vector3f mMoveDir;
-    u8 _158[0x180 - 0x158];
+    u8 _48[0x120];  // 0x48
+    /// The horse's maximum number of gear-top charges (spurs).
+    s32 mGearTopChargeNum;   // 0x168
+    u8 _16c[0x180 - 0x16c];  // 0x16c
 };
 KSYS_CHECK_SIZE_NX150(RideableBase, 0x180);
 

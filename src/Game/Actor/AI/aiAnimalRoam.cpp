@@ -1,11 +1,9 @@
 #include "Game/Actor/AI/aiAnimalRoam.h"
 
 #include <limits>
-#include <math/seadMatrix.h>
 #include <random/seadGlobalRandom.h>
 
 #include "Game/Actor/actActorUtil.h"
-#include "Game/Actor/actRideableBase.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
@@ -176,61 +174,6 @@ bool AnimalRoam::getMoveTargetPos(sead::Vector3f* out) {
     out->set(nav_mesh->getSearchGoalPos());
     nav_mesh->mCS.unlock();
     return true;
-}
-
-// NON_MATCHING: register allocation and operand order in the inlined vector rotation and
-// normalisation differ; the computed directions are identical.
-bool AnimalRoam::requestMoveInDir(const sead::Vector3f*) {
-    auto* rideable = mActor->getRideableUnchecked();
-    const sead::Vector3f actor_pos = mActor->getMtx().getTranslation();
-    const sead::Vector3f forward = mActor->getMtx().getBase(2);
-
-    const f32 dx = mStartPos.x - actor_pos.x;
-    const f32 dz = mStartPos.z - actor_pos.z;
-    const f32 dist = sead::Mathf::sqrt(dx * dx + dz * dz);
-
-    sead::Vector3f dir;
-    if (dist > *mLimitRadius_s * 0.9f) {
-        dir.set(mStartPos.x - actor_pos.x, 0.0f, mStartPos.z - actor_pos.z);
-        dir.normalize();
-    } else if (dist > *mLimitRadius_s * 0.55f) {
-        sead::Vector3f to_start(mStartPos.x - actor_pos.x, 0.0f, mStartPos.z - actor_pos.z);
-        to_start.normalize();
-
-        sead::Vector3f blended(to_start.x + forward.x, 0.0f, to_start.z + forward.z);
-        blended.normalize();
-
-        if (blended.isNan() || blended == sead::Vector3f(0.0f, 0.0f, 0.0f)) {
-            const f32 angle = sead::Mathf::deg2rad(mSearchRetryCount * 15.0f + 45.0f);
-            const f32 rand_angle = 2.0f * angle * sead::GlobalRandom::instance()->getF32() - angle;
-
-            sead::Matrix33f rot;
-            rot.makeR(sead::Vector3f(0.0f, rand_angle, 0.0f));
-            dir = rot * to_start;
-            dir.normalize();
-        } else {
-            dir = blended;
-        }
-    } else {
-        const f32 angle = sead::Mathf::deg2rad(mSearchRetryCount * 30.0f + 60.0f);
-        const f32 rand_angle = 2.0f * angle * sead::GlobalRandom::instance()->getF32() - angle;
-
-        sead::Matrix33f rot;
-        rot.makeR(sead::Vector3f(0.0f, rand_angle, 0.0f));
-        dir = rot * forward;
-        dir.normalize();
-    }
-
-    if (rideable)
-        rideable->mMoveDir = dir;
-
-    auto* nav_mesh = mActor->getNavMeshCharacter();
-    f32 search_radius = 150.0f;
-    if (nav_mesh && (nav_mesh->getNavMeshInfo() & 0xffff) != 0x17)
-        search_radius = 10.0f;
-    mWaitTimer.reset(search_radius);
-
-    return AnimalRndMove::requestMoveInDir(&dir);
 }
 
 }  // namespace uking::ai
