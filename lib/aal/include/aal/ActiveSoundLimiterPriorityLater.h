@@ -1,0 +1,17 @@
+#pragma once
+
+#include "aal/ActiveSoundLimiter.h"
+
+namespace aal {
+
+/// Keeps the sources with the highest request priority, resolving ties in favour of the sources
+/// that were requested later.
+class ActiveSoundLimiterPriorityLater : public ActiveSoundLimiter {
+public:
+    ~ActiveSoundLimiterPriorityLater() override;
+
+    u32 getDebuggerResultWhenLimit_() const override;
+    void sortSoundSourceArray_(sead::PtrArray<SoundSource>* array) const override;
+};
+
+}  // namespace aal

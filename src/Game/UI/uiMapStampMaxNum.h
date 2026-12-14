@@ -24,10 +24,13 @@ public:
     void update();
 
     /// The static names used by the stamp maximum number widget.
+    ///
+    /// The leading region is filled by the original constructor with animation defaults (f32
+    /// values and FLT_MAX sentinels); no decompiled code reads it, so it stays an opaque block.
     struct Names {
         u8 _0[0x148];                    // 0x000
         sead::SafeString mAnimName;      // 0x148
-        s32 _158;                        // 0x158
+        s32 mAnimNameCount;              // 0x158
         sead::SafeString* mAnimNamePtr;  // 0x160
         u32 mWidgetIndex;                // 0x168
         sead::SafeString* mWidgetNames;  // 0x170

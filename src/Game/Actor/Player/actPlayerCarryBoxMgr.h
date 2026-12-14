@@ -25,6 +25,9 @@ class Heap;
 
 namespace uking {
 
+class CarriedItemSlots;
+class CarryBoxItemSlot;
+
 class PlayerCarryBoxMgr : public ksys::ActorMessageTransceiver::IHandler {
     // Second, not yet identified polymorphic base (an empty interface).
     u8 _10[0x18 - 0x10];
@@ -40,6 +43,8 @@ public:
         IsCreatingItemActor = 1 << 4,
         IsReturningItemsToBox = 1 << 5,
         IsPutMarkerEffectVisible = 1 << 6,
+        /// Set by calcPutMarkerMtx while the put marker is within range of the carried box.
+        IsPutMarkerInRange = 1 << 7,
     };
 
     virtual ~PlayerCarryBoxMgr();
@@ -66,6 +71,9 @@ public:
     sead::Vector3f& getItemPutRotate(s32 index) { return mItemPutRotate[index]; }
     void getItemUiOffset(sead::Vector3f* out, s32 a, s32 b) const;
     bool isDemoActive() const;
+    f32 getRandomItemLaunchHeight(const CarryBoxItemSlot* slot);
+    f32 getRandomItemLaunchGravity(const CarryBoxItemSlot* slot);
+    f32 getItemLaunchHorizontalScale(const CarryBoxItemSlot* slot);
 
 private:
     int handleMessage(const ksys::Message& message) override;
