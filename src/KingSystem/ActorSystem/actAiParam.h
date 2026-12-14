@@ -40,9 +40,9 @@ namespace act::ai {
 struct InlineParamPack;
 
 struct ParamNameType {
-    const char* name;
-    AIDefParamType type;
-    s32 use_count;
+    /* 0x00 */ const char* name;
+    /* 0x08 */ AIDefParamType type;
+    /* 0x0c */ s32 use_count;
 };
 KSYS_CHECK_SIZE_NX150(ParamNameType, 0x10);
 
@@ -55,13 +55,15 @@ struct ParamNameTypePairs {
 KSYS_CHECK_SIZE_NX150(ParamNameTypePairs, 0x208);
 
 struct Param {
-    Param* next;
-    u32 hash;
-    const char* name;
-    void* data;
-    sead::SizedEnum<AIDefParamType, u16> type;
-    bool used;
-    bool from_creation_params;  // 0x23
+    /* 0x00 */ Param* next;
+    /* 0x08 */ u32 hash;
+    /* 0x10 */ const char* name;
+    /* 0x18 */ void* data;
+    /* 0x20 */ sead::SizedEnum<AIDefParamType, u16> type;
+    /// Whether getVariable() with use-tracking enabled has read this parameter.
+    /* 0x22 */ bool used;
+    /// Whether the parameter came from the actor's creation parameters.
+    /* 0x23 */ bool from_creation_params;
 };
 KSYS_CHECK_SIZE_NX150(Param, 0x28);
 

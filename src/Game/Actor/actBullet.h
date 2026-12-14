@@ -9,7 +9,13 @@ namespace uking::act {
 class Bullet : public ksys::act::Actor {
     SEAD_RTTI_OVERRIDE(Bullet, ksys::act::Actor)
 public:
-    /* 0x840 */ u8 _840[0x360];
+    /// Sets the actor that fired this bullet.
+    void setAttackerMaybe(ksys::act::Actor* actor);
+    /// Sets the actor that owns this bullet.
+    void setOwner(ksys::act::Actor* actor);
+
+    /* 0x840 */ u8 _840[0x350];
+    /* 0xb90 */ ksys::act::BaseProcLink mAttackerLink;
     /* 0xba0 */ ksys::act::BaseProcLink mOwnerLink;
 };
 

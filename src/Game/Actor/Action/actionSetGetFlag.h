@@ -15,6 +15,8 @@ public:
     void loadParams_() override;
 
 protected:
+    sead::SafeString* getFlagName() override;
+    void makeGetFlagName() override;
 };
 
 }  // namespace uking::action

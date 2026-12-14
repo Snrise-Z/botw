@@ -26,10 +26,10 @@ void SaveSystem::updateSaveSlotInfoOnSave(ksys::gdt::Manager::ResetEvent* event)
     if (!(mFlags1a50 & 0x600))
         return;
 
-    if (static_cast<u32>(mState) - static_cast<u32>(State::_1c) < 2)
+    if (static_cast<u32>(mState) - static_cast<u32>(State::SaveTrackBlock) < 2)
         return;
 
-    if (mState == State::_26) {
+    if (mState == State::GameClearSave) {
         if (mFlags38 & 1) {
             const s32 idx = static_cast<u32>(mSaveSlotNumber) < 8 ? mSaveSlotNumber : 0;
             if (mSaveSlotInfo[idx].mIsValid) {
@@ -64,7 +64,7 @@ void SaveSystem::updateSaveSlotInfoOnSave(ksys::gdt::Manager::ResetEvent* event)
         event->param->setS32(static_cast<s32>(unix_time), ksys::gdt::flagname::LastSaveTime_Lower(),
                              false, true, false);
 
-        const bool is_auto = static_cast<u32>(mState) - static_cast<u32>(State::_a) < 4;
+        const bool is_auto = static_cast<u32>(mState) - static_cast<u32>(State::AutoSaveStart) < 4;
         event->param->setBool(is_auto, ksys::gdt::flagname::IsSaveByAuto(), false, true, false);
 
         const char* location_name;
@@ -112,10 +112,10 @@ void SaveSystem::updateSaveSlotInfoOnSave(ksys::gdt::Manager::ResetEvent* event)
 }
 
 void SaveSystem::gdmResetCallback2(ksys::gdt::Manager::ResetEvent* event) {
-    if (mState == State::_23 || mState == State::_24)
+    if (mState == State::ResetGameData || mState == State::WaitForGameDataReset)
         return;
 
-    mState = State::_23;
+    mState = State::ResetGameData;
 
     if (!ksys::gdt::Manager::instance())
         return;
@@ -128,40 +128,40 @@ void SaveSystem::newDayCallback(const ksys::world::TimeMgr::NewDayEvent& event) 
     if (!mgr)
         return;
 
-    mgr->mBitFlags.set(ksys::gdt::Manager::BitFlag::_8);
-    mgr->mResetFlags.set(ksys::gdt::Manager::ResetFlag::_8);
+    mgr->mBitFlags.set(ksys::gdt::Manager::BitFlag::RequestResetFlags);
+    mgr->mResetFlags.set(ksys::gdt::Manager::ResetFlag::ResetAtMidnight);
 }
 
 // NON_MATCHING: clang emits two conditional branches instead of a single combined conditional
-// compare for the `mState == _2 || mState == _b` check.
+// compare for the `mState == WriteSaveSlot || mState == AutoSaveWrite` check.
 void SaveSystem::callback(ksys::gdt::Manager::ResetEvent* event) {
-    if (mState <= State::_1d) {
+    if (mState <= State::SaveTrackBlockNext) {
         if ((1u << static_cast<u32>(mState)) & 0x3030c000)
             return;
 
         if ((1u << static_cast<u32>(mState)) & 0x804) {
-            _1a43 = mState == State::_b;
-            mState = State::_1c;
+            mIsAutoSave = mState == State::AutoSaveWrite;
+            mState = State::SaveTrackBlock;
             return;
         }
 
-        if (mState == State::_d) {
+        if (mState == State::AutoSaveDone) {
             ui::resetSaveState();
             ksys::ui::showLoadSaveIcon_0(false);
         }
     }
 
-    if (mState == State::_2 || mState == State::_b)
+    if (mState == State::WriteSaveSlot || mState == State::AutoSaveWrite)
         return;
 
-    _1a44 = false;
+    mIsSaveDisabled = false;
     mState = State::Idle;
 
     if (auto* mgr = ksys::gdt::SaveMgr::instance())
         mgr->__auto3();
 
     if (auto* mgr = ksys::gdt::Manager::instance())
-        mgr->mBitFlags.reset(ksys::gdt::Manager::BitFlag::_100000);
+        mgr->mBitFlags.reset(ksys::gdt::Manager::BitFlag::SavingSaveData);
 
     mFlags1a50 &= 0xbe7f;
 }
@@ -170,7 +170,7 @@ void SaveSystem::finishLoadCb(ksys::gdt::Manager::ResetEvent* event) {
     if (static_cast<u32>(mState) <= 0x28 && ((1ull << static_cast<u32>(mState)) & 0x1810cc000c0ull))
         return;
 
-    mState = State::_23;
+    mState = State::ResetGameData;
     loadAlbumPictureIndicesForSlot(mSaveSlotNumber);
 
     bool setAmiiboFlags = false;
@@ -197,7 +197,7 @@ void SaveSystem::finishLoadCb(ksys::gdt::Manager::ResetEvent* event) {
             mgr->setBoolNoCheck(true, "EnterDungeonProhibition");
         }
     } else if (auto* mgr = ksys::gdt::Manager::instance()) {
-        mgr->mBitFlags.reset(ksys::gdt::Manager::BitFlag::_80000);
+        mgr->mBitFlags.reset(ksys::gdt::Manager::BitFlag::KeepRetryBuffer);
         mgr->destroyRetryBuffer();
     }
 

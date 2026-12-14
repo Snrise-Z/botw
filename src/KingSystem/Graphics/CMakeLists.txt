@@ -1,5 +1,6 @@
 target_sources(uking PRIVATE
   aglDebugTexturePage.h
+  aglDepthShadow.h
   aglDrawMethod.h
   aglGPUMemAddrBase.h
   aglIndexStream.h

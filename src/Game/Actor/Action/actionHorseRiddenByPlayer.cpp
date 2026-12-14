@@ -1,5 +1,13 @@
 #include "Game/Actor/Action/actionHorseRiddenByPlayer.h"
 
+#include <prim/seadDelegate.h>
+#include "KingSystem/GameData/gdtManager.h"
+
+// HorseRiddenByPlayer registers a game-data reinit callback through the gdt manager; instantiate
+// the delegate so the out-of-line copy is emitted even though the event slot is not modelled yet.
+template class sead::Delegate1<uking::action::HorseRiddenByPlayer,
+                               ksys::gdt::Manager::ReinitEvent*>;
+
 namespace uking::action {
 
 HorseRiddenByPlayer::HorseRiddenByPlayer(const InitArg& arg) : ksys::act::ai::Action(arg) {}

@@ -312,7 +312,7 @@ void MassRenderer::requestDraw(map::PlacementMgr* mgr, bool flag) {
     mFlags = mScene->getFadeValue() > 0.0f ? (mFlags | 4) : (mFlags & ~4u);
 
     auto* debug = act::ActorDebug::instance();
-    if (debug != nullptr && debug->hasFlag(act::ActorDebug::Flag::_4000))
+    if (debug != nullptr && debug->hasFlag(act::ActorDebug::Flag::DisableMassRendererDraw))
         return;
 
     mSlots[mDrawIndex].mModel->requestDraw();
