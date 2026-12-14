@@ -5,11 +5,11 @@
 namespace gsys {
 
 void SnapshotTexture::initialize() {
-    mIsInitialized = false;
-    if (mListNodeOwner) {
-        auto* list = mListNodeOwner;
-        mListNodeOwner = nullptr;
-        list->erase(&mListNode);
+    mIsLinked = false;
+    if (mListNodeOwner0) {
+        auto* list = mListNodeOwner0;
+        mListNodeOwner0 = nullptr;
+        list->erase(&mListNode0);
     }
 }
 

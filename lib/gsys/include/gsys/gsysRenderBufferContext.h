@@ -88,6 +88,11 @@ public:
         u64 _3870;                         // 0x3870
     };
     KSYS_CHECK_SIZE_NX150(Context, 0x3878);
+
+private:
+    s32 mScreenBufferCount;  // 0x008
+    u8 _c[0xc0 - 0xc];       // 0x00c
 };
+KSYS_CHECK_SIZE_NX150(RenderBufferContext, 0xc0);
 
 }  // namespace gsys

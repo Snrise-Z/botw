@@ -45,7 +45,7 @@ private:
     s32 mCount;             // 0x70
     s32 mActiveCount;       // 0x74
     void** mBarArray;       // 0x78
-    u32 mCoreEnableMask;    // 0x80
+    u8 mCoreEnableMask[4];  // 0x80
     sead::Color4f mColor;   // 0x84
     bool mEnabled;          // 0x94
     bool mVisible;          // 0x95
