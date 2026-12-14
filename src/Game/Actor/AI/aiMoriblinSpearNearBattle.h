@@ -9,11 +9,17 @@ class MoriblinSpearNearBattle : public ksys::act::ai::Ai {
 public:
     explicit MoriblinSpearNearBattle(const InitArg& arg);
 
+    bool isChangeable() const override;
+    bool isFinished() const override;
+
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    void changeToBackStepChild();
+
     // static_param at offset 0x38
     const int* mBackWalkPer_s{};
     // static_param at offset 0x40
@@ -25,5 +31,6 @@ protected:
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(MoriblinSpearNearBattle, 0x60);
 
 }  // namespace uking::ai
