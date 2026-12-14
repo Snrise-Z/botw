@@ -33,7 +33,7 @@ protected:
     // static_param at offset 0x48
     sead::SafeString mAtkBodyName_s{};
     // 0x58
-    f32 mSpeed = 0.0f;
+    f32 mSpeed = -29.4f;
     // 0x60
     uking::act::IgnoreSmallHitDamageCallback mIgnoreSmallHitDamageCallback;
 };
