@@ -197,6 +197,7 @@ add_library(aal OBJECT
   src/ShapeTemplate.cpp
   src/SimpleTimedFader.cpp
   src/SoundSourceUnifier.cpp
+  src/SoundSourceUnifierTarget.cpp
   src/SpatialCalculatorFactory.cpp
   src/SpatialCalculatorPool.cpp
   src/SpatialPlayingParam.cpp
