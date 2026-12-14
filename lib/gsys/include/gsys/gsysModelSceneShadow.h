@@ -6,6 +6,7 @@
 #include <math/seadMatrix.h>
 #include <math/seadPlane3.h>
 #include <math/seadQuat.h>
+#include <math/seadSphere.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include <utility/aglParameter.h>
@@ -147,6 +148,11 @@ public:
     void initialize(int cascade_num, agl::env::EnvObjMgr* env_obj_mgr, const ModelSceneEnv* env,
                     sead::Heap* heap, sead::Heap* heap2);
     void reset();
+
+    /// Checks whether the shape's bound is inside one of the depth shadow cascades, and updates
+    /// the cascade bounds accordingly. Returns the index of the cascade the bound is inside.
+    int checkInsideAndUpdateBounding(int shape_index, const sead::Sphere<sead::Vector3f>& bound,
+                                     int lod, float distance, u32 cascade);
 
     void depthShadowCallback_(const agl::sdw::DepthShadow::CallbackArg& arg) const;
 
