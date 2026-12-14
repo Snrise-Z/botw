@@ -45,6 +45,10 @@ uking::act::NoticedActorLinks* getEnemyOrNpcNoticedActorLinks(ksys::act::Actor* 
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
 
+/// Returns the position of the actor's current enemy target that the actor should pay attention
+/// to, or the zero vector if there is no target.
+const sead::Vector3f* getEnemyTargetAttentionPos(ksys::act::Actor* actor);
+
 /// Returns the enemy target position read from the actor's field at 0x454, or the zero vector.
 const sead::Vector3f* getEnemyTargetField454(ksys::act::Actor* actor);
 
