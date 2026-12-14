@@ -32,6 +32,8 @@ class LayoutEx : public nn::ui2d::Layout {
 public:
     enum class OpenAnim : s32;
 
+    LayoutEx(Screen* screen);
+
     virtual ~LayoutEx();
 
     Animator* createAnimatorAuto(const char* name, bool make_active);

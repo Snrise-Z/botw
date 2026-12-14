@@ -14,6 +14,10 @@ Animator* LayoutEx::tryCreateAnimatorAutoWithWarning(const char* name, bool make
     return tryCreateAnimatorAuto(name, make_active);
 }
 
+LayoutEx::LayoutEx(Screen* screen)
+    : nn::ui2d::Layout(), mAnimatorIn(nullptr), mAnimatorOut(nullptr), mAnimatorLoop(nullptr),
+      mAnimatorTvDrc(nullptr), mScreen(screen), mParentLayout(nullptr), mFlags(0), mAnimState(2) {}
+
 LayoutEx::~LayoutEx() {}
 
 // NON_MATCHING: purely codegen differences; the logic is identical. The compiler spills the region
