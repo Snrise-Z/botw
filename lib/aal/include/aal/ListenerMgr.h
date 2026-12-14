@@ -40,6 +40,7 @@ public:
     void removeListenerPoser(ListenerPoser* poser);
 
 private:
+    friend class SoundSource;
     friend class SpeakerBalanceUnifier;
 
     /// Intrusive list of listeners. The list node is embedded in Listener, so
