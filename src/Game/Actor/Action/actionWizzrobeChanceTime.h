@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionHoverBase.h"
+#include "Game/Actor/actActorTimer.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -25,6 +26,8 @@ protected:
     const float* mDamageCounter_s{};
     // static_param at offset 0x50
     sead::SafeString mASName_s{};
+    // 0x60: counts down while the chance time window is open.
+    uking::ActorTimer mTimer;
 };
 
 }  // namespace uking::action
