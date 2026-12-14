@@ -3,9 +3,12 @@
 #include <prim/seadScopedLock.h>
 #include <random/seadGlobalRandom.h>
 #include "Game/Actor/Camera/actCameraUtil.h"
+#include "Game/Actor/Player/actPlayerBase.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/System/actMotorcycleMgr.h"
 #include "Game/Actor/actActorInstParams.h"
+#include "Game/UI/uiPauseMenuDataMgr.h"
+#include "Game/UI/uiUtils.h"
 #include "KingSystem/ActorSystem/Attention/actAttention.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorCreator.h"
@@ -16,8 +19,10 @@
 #include "KingSystem/Effect/eftSystem.h"
 #include "KingSystem/Event/evtManager.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/Resource/resResourceMgrTask.h"
 #include "KingSystem/System/UIGlue.h"
+#include "KingSystem/System/VFR.h"
 #include "KingSystem/Utils/Thread/Message.h"
 
 namespace uking {
@@ -335,6 +340,327 @@ void PlayerCarryBoxMgr::updatePutMarkerEffects() {
     default:
         return;
     }
+}
+
+void PlayerCarryBoxMgr::requestReturnHeldItems() {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    if (mFlags.isOn(Flag::IsReturningItems))
+        return;
+
+    mFlags.set(Flag::IsReturningItems);
+
+    if (mPlayerLink.hasProc() && mCarriedItemSlots)
+        mCarriedItemSlots->removeItemBodiesFromWorld();
+
+    if (auto* pause_menu = ui::PauseMenuDataMgr::instance()) {
+        if (!pause_menu->isNothingBeingGrabbed())
+            pause_menu->unholdGrabbedItems();
+    }
+
+    mSlots.clearItems(true);
+}
+
+bool PlayerCarryBoxMgr::removeCarriedItem(ksys::act::BaseProcLink* link) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    if (mFlags.isOn(Flag::IsInactive))
+        return false;
+
+    if (!mPlayerLink.hasProc() || !mCarriedItemSlots)
+        return false;
+
+    if (!mCarriedItemSlots->removeItemByLink(link, true))
+        return false;
+
+    if (auto* pause_menu = ui::PauseMenuDataMgr::instance())
+        pause_menu->removeGrabbedItem(link);
+
+    mSlots.removeItemByLink(link, false);
+    return true;
+}
+
+bool PlayerCarryBoxMgr::removeItemByLink(ksys::act::BaseProcLink* link, bool delete_immediately) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    if (mFlags.isOn(Flag::IsInactive))
+        return false;
+
+    return mSlots.removeItemByLink(link, delete_immediately);
+}
+
+f32 PlayerCarryBoxMgr::getItemDemoProgress(ksys::act::BaseProc* actor) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    if (mPlayerLink.hasProc() && mCarriedItemSlots)
+        return mCarriedItemSlots->getItemDemoProgress(actor, mDemoProgress);
+
+    return 0.0f;
+}
+
+ksys::act::BaseProcLink* PlayerCarryBoxMgr::getBoxItemActorLink(s32 index) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    if (mPlayerLink.hasProc() && mCarriedItemSlots)
+        return mCarriedItemSlots->getItemActorLink(index);
+
+    return nullptr;
+}
+
+// NON_MATCHING: pure codegen difference. The compiler materialises the selected cleanup path in a
+// register and merges the shared tail blocks in a different order, which shifts register allocation
+// and the branch layout. The calls, stores and control flow are otherwise identical.
+void PlayerCarryBoxMgr::handleCarryBoxEventMaybe(s32 event, CarriedItemSlots* slots) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    // Which bookkeeping has to run once the per-event handling is done.
+    enum class Action {
+        None,
+        ReturnItemsToPouch,
+        RemoveGrabbedItems,
+    };
+    Action action = Action::None;
+
+    switch (event) {
+    case 0:
+        if (mPlayerLink.hasProc() && mCarriedItemSlots)
+            mCarriedItemSlots->clearItems(true);
+        action = Action::ReturnItemsToPouch;
+        break;
+    case 1:
+        if (mPlayerLink.hasProc() && mCarriedItemSlots == slots) {
+            mPlayerLink.reset();
+            mCarriedItemSlots = nullptr;
+            action = Action::RemoveGrabbedItems;
+        }
+        break;
+    case 2:
+        if (mPlayerLink.hasProc() && mCarriedItemSlots == slots) {
+            if (ksys::evt::Manager::instance()->hasActiveEvent()) {
+                slots->clearItems(true);
+                mInactiveSlots.pushFront(slots);
+                mPlayerLink.reset();
+                mCarriedItemSlots = nullptr;
+                action = Action::ReturnItemsToPouch;
+            } else {
+                slots->clearItems(false);
+                mInactiveSlots.pushFront(slots);
+                mPlayerLink.reset();
+                mCarriedItemSlots = nullptr;
+                action = Action::RemoveGrabbedItems;
+            }
+        } else if (slots) {
+            slots->clearItems(false);
+            mInactiveSlots.pushFront(slots);
+        }
+        break;
+    case 3:
+        if (mPlayerLink.hasProc() && mCarriedItemSlots == slots) {
+            ui::showInfoOverlay(35);
+            slots->clearItems(true);
+            mInactiveSlots.pushFront(slots);
+            mPlayerLink.reset();
+            mCarriedItemSlots = nullptr;
+            action = Action::ReturnItemsToPouch;
+        }
+        break;
+    case 4:
+        if (mPlayerLink.hasProc() && mCarriedItemSlots) {
+            mCarriedItemSlots->clearItems(true);
+            mInactiveSlots.pushFront(mCarriedItemSlots);
+            mPlayerLink.reset();
+            mCarriedItemSlots = nullptr;
+            action = Action::RemoveGrabbedItems;
+        }
+        break;
+    case 5:
+    case 8:
+        if (mPlayerLink.hasProc() && mCarriedItemSlots == slots) {
+            if (ksys::evt::Manager::instance()->hasActiveEvent() ||
+                mFlags.isOn(Flag::IsReturningItems)) {
+                mCarriedItemSlots->clearItems(true);
+                mPlayerLink.reset();
+                mCarriedItemSlots = nullptr;
+                action = Action::ReturnItemsToPouch;
+            } else {
+                mCarriedItemSlots->clearItems(false);
+                mPlayerLink.reset();
+                mCarriedItemSlots = nullptr;
+                action = Action::RemoveGrabbedItems;
+            }
+        }
+        break;
+    case 6:
+        if (mPlayerLink.hasProc() && mCarriedItemSlots == slots) {
+            slots->clearItems(false);
+            mInactiveSlots.pushFront(slots);
+            mPlayerLink.reset();
+            mCarriedItemSlots = nullptr;
+        }
+        break;
+    case 7:
+        if (mPlayerLink.hasProc() && mCarriedItemSlots) {
+            if (mFlags.isOff(Flag::IsReturningItems)) {
+                mCarriedItemSlots->clearItems(true);
+            } else if (mFlags.isOff(Flag::IsReturningItemsToBox)) {
+                mFlags.set(Flag::IsReturningItemsToBox);
+            } else {
+                mCarriedItemSlots->clearItems(true);
+                mFlags.reset(Flag::IsReturningItemsToBox);
+                mFlags.reset(Flag::IsReturningItems);
+            }
+        }
+        action = Action::ReturnItemsToPouch;
+        break;
+    default:
+        break;
+    }
+
+    if (action != Action::None) {
+        if (auto* pause_menu = ui::PauseMenuDataMgr::instance()) {
+            if (!pause_menu->isNothingBeingGrabbed()) {
+                if (action == Action::RemoveGrabbedItems)
+                    pause_menu->removeGrabbedItems();
+                else
+                    pause_menu->unholdGrabbedItems();
+            }
+        }
+
+        mSlots.clearItems(true);
+        auto* random = sead::GlobalRandom::instance();
+        for (auto& dir : mItemPutRotate) {
+            dir.set(random->getF32() * 2.0f - 1.0f, random->getF32() * 2.0f - 1.0f,
+                    random->getF32() * 2.0f - 1.0f);
+        }
+    }
+
+    if (event != 7)
+        mFlags.reset(Flag::IsReturningItems);
+}
+
+// NON_MATCHING: pure codegen difference. Only the player matrix elements that are read are copied
+// instead of the whole matrix (which shifts the frame layout), the carry box distance computation
+// is dropped as its result is never read, and the identity matrix and effect transform stores are
+// scheduled differently. Every stored value and every call is identical to the original.
+s32 PlayerCarryBoxMgr::calcPutMarkerMtx() {
+    sead::Matrix34f box_mtx;
+    {
+        ksys::act::ActorLinkConstDataAccess box_accessor;
+        if (!ksys::act::acquireActor(&mPlayerLink, &box_accessor) ||
+            !box_accessor.getRigidBodyMtx(&box_mtx)) {
+            box_mtx = sead::Matrix34f::ident;
+        }
+    }
+
+    ksys::act::ActorLinkConstDataAccess player_accessor;
+    uking::act::PlayerInfo::getPlayerMaybe(&player_accessor);
+    const sead::Matrix34f player_mtx = player_accessor.getActorMtx();
+
+    ksys::phys::RayCastBodyQuery ray(nullptr, ksys::phys::GroundHit::HitAll);
+    ray.enableLayer(ksys::phys::ContactLayer::EntityGround);
+    ray.enableLayer(ksys::phys::ContactLayer::EntityWater);
+    ray.enableLayer(ksys::phys::ContactLayer::EntityGroundSmooth);
+    ray.enableLayer(ksys::phys::ContactLayer::EntityGroundObject);
+    ray.enableLayer(ksys::phys::ContactLayer::EntityObject);
+    ray.enableLayer(ksys::phys::ContactLayer::EntityTree);
+
+    {
+        ksys::act::ActorLinkConstDataAccess player_base;
+        uking::act::PlayerInfo::getPlayerMaybe(&player_base);
+        if (uking::act::PlayerBase::checkControllerX(player_base)) {
+            if (mFlags.isOn(Flag::IsPutMarkerEnabled)) {
+                if (mPutMarkerProgress == 1.0f)
+                    mFlags.reset(Flag::IsPutMarkerEnabled);
+            } else {
+                if (mPutMarkerProgress == 0.0f)
+                    mFlags.set(Flag::IsPutMarkerEnabled);
+            }
+        }
+    }
+
+    const f32 progress_target = mFlags.isOn(Flag::IsPutMarkerEnabled) ? 1.0f : 0.0f;
+    const f32 progress_delta = 0.1f * ksys::VFR::instance()->getDeltaFrame();
+    if (mPutMarkerProgress < progress_target)
+        mPutMarkerProgress = sead::Mathf::min(mPutMarkerProgress + progress_delta, progress_target);
+    else if (mPutMarkerProgress > progress_target)
+        mPutMarkerProgress = sead::Mathf::max(mPutMarkerProgress - progress_delta, progress_target);
+
+    const f32 ray_len = 2.0f + 5.0f * mPutMarkerProgress;
+
+    if (sUseScreenRayForPutDir) {
+        sead::Vector2f screen_pos;
+        uking::act::scaleByViewportHalfSize(&screen_pos, sead::Vector2f::zero);
+        sead::Vector3f dir;
+        if (uking::act::calcScreenPosToWorldRayDir(screen_pos, &dir)) {
+            dir.y = 0.0f;
+            dir.normalize();
+            ksys::VFR::chaseVec(&mPutDir, dir, 1.0f);
+            mPutDir.normalize();
+        }
+    } else {
+        sead::Vector3f dir;
+        dir.set(player_mtx.m[0][2], player_mtx.m[1][2], player_mtx.m[2][2]);
+        dir.y = 0.0f;
+        dir.normalize();
+        ksys::VFR::chaseVec(&mPutDir, dir, 1.0f);
+        mPutDir.normalize();
+    }
+
+    const sead::Vector3f player_pos(player_mtx.m[0][3], player_mtx.m[1][3], player_mtx.m[2][3]);
+    mLaunchTargetPos = player_pos + mPutDir * ray_len;
+
+    // The original code also computes the distance to the carry box; the result is not used but
+    // the computation is still present in the binary.
+    const sead::Vector3f box_pos = box_mtx.getTranslation();
+    const f32 box_dist = (mLaunchTargetPos - box_pos).length();
+    (void)box_dist;
+
+    const sead::Vector3f ray_start = player_pos + sead::Vector3f::ey * 1.3f;
+    ray.setStartAndEnd(ray_start, mLaunchTargetPos);
+    if (!ray.worldRayCast(ksys::phys::ContactLayerType::Entity)) {
+        ray.setStartAndDisplacementScaled(mLaunchTargetPos, -sead::Vector3f::ey, 0.73f);
+        if (ray.worldRayCast(ksys::phys::ContactLayerType::Entity))
+            ray.getHitPosition(&mLaunchTargetPos);
+    } else {
+        ray.getHitPosition(&mLaunchTargetPos);
+    }
+
+    if ((mLaunchTargetPos - ray_start).squaredLength() < 1.0f)
+        mFlags.set(Flag::IsPutMarkerInRange);
+    else
+        mFlags.reset(Flag::IsPutMarkerInRange);
+
+    sead::Vector3f normal;
+    s32 mode;
+    if (ray.hasHit()) {
+        ray.getHitNormal(&normal);
+        mode = 1;
+    } else {
+        normal = sead::Vector3f::ey;
+        mLaunchTargetPos = ray.getEnd();
+        mode = 3;
+    }
+
+    ksys::VFR::lerp(&mPutMarkerPos, normal, 0.2f);
+    mPutMarkerPos.normalize();
+
+    sead::Vector3f axis = sead::Vector3f::ex.cross(mPutMarkerPos);
+    if (axis.length() == 0.0f)
+        axis = sead::Vector3f::ez.cross(mPutMarkerPos);
+    axis.normalize();
+    const sead::Vector3f right = axis.cross(mPutMarkerPos);
+
+    sead::Matrix34f mtx;
+    mtx.setBase(0, right);
+    mtx.setBase(1, mPutMarkerPos);
+    mtx.setBase(2, axis);
+    mtx.setTranslation(mLaunchTargetPos);
+
+    mPutMarkerOkEffect.setMtxELink(mtx);
+    mPutMarkerNgEffect.setMtxELink(mtx);
+    mPutMarkerAirEffect.setMtxELink(mtx);
+
+    return mode;
 }
 
 }  // namespace uking
