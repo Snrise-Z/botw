@@ -8,6 +8,7 @@
 
 #include "aal/InteriorType.h"
 #include "aal/OutputMode.h"
+#include "aal/SpeakerChannel.h"
 
 namespace sead {
 class DrawContext;
@@ -19,6 +20,7 @@ namespace aal {
 
 class FinalFxCtrl;
 class FinalOutputMeasure;
+class Interior;
 class InteriorSet;
 class VirtualSurroundCtrl;
 
@@ -38,16 +40,18 @@ public:
                                  sead::TextWriter* text_writer) const;
 
     s32 getNumOfInteriorMax() const;
+    Interior* getCurrentInterior(int index) const;
     void initializeInterior(const sead::Buffer<InteriorType>& stereo_interiors,
                             const sead::Buffer<InteriorType>& surround_interiors, sead::Heap* heap);
     void changeInterior(OutputMode mode);
+    void setInteriorSize(f32 size);
+    s32 getSpeakerChannelAngleIdx(SpeakerChannel channel, int index) const;
 
-    InteriorSet* mInteriorSet;  // 0x08
-    InteriorSet* _10;           // 0x10
-    InteriorSet* _18;           // 0x18
-    f32 mVolumeScale;           // 0x20
-    void* _28;                  // 0x28
-    void* _30;                  // 0x30
+    InteriorSet* mInteriorSet;          // 0x08
+    InteriorSet* mSurroundInteriorSet;  // 0x10
+    InteriorSet* mStereoInteriorSet;    // 0x18
+    f32 mVolumeScale;                   // 0x20
 };
+KSYS_CHECK_SIZE_NX150(OutputDevice, 0x28);
 
 }  // namespace aal
