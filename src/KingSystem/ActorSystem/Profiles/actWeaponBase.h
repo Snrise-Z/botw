@@ -158,10 +158,13 @@ public:
 protected:
     void onEnterDelete_() override;
 
-    // Helpers that are not part of the public interface.
+public:
+    // Helpers.
     void x_0();
     void setVelocity(sead::Vector3f& vec);
     void setAngularVelocity(sead::Vector3f& vec);
+
+protected:
     bool drop_(const sead::Vector3f& pos, const sead::Vector3f& vel, bool param);
 
 public:

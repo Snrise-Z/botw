@@ -15,6 +15,9 @@ public:
     /// Whether the animation on this sequence is currently being played.
     bool isPlaying() const;
 
+    /// Sets the amount of the model effect applied to the sequence's animation.
+    void setModelEffectAmount(f32 amount);
+
 private:
     void* mSkeletalAnm = nullptr;  // 0x00
     void* _8 = nullptr;            // 0x08

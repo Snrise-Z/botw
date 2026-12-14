@@ -222,6 +222,16 @@ void dampHorizontalLinearVelocity(ksys::act::Actor* actor, const sead::Vector3f&
 /// Reduces @a actor's angular velocity by @a ratio.
 void reduceAngularVelocityByRatio(ksys::act::Actor* actor, f32 ratio);
 
+/// Damps @a actor's linear velocity by @a ratio.
+void dampLinearVelocity(ksys::act::Actor* actor, f32 ratio);
+
+/// Makes the target (Tg) rigid body of @a actor with the name @a name query-only.
+void setTgtRigidBodyQueryOnlyByName(ksys::act::Actor* actor, const sead::SafeString& name);
+
+/// Restores the target (Tg) rigid body of @a actor that was changed by
+/// setTgtRigidBodyQueryOnlyByName.
+void resetTgtBodyFromParamByName(ksys::act::Actor* actor, const sead::SafeString& name);
+
 /// Sets whether the actor's targeting (Tg) should ignore obstacles.
 void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
 
@@ -245,6 +255,10 @@ void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
 
 /// Damps the linear velocity of @a cc by @a ratio.
 void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, f32 ratio);
+
+/// Sets the movement velocity @a cc should reach during this frame.
+void setCharacterControllerFrameVelocity(ksys::phys::CharacterController* cc,
+                                         const sead::Vector3f& velocity);
 
 /// Returns whether the accessed actor's LOD state has its flag bit 7 set.
 /// The body (0x7100d13f38) has not been decompiled yet; only its signature is known.

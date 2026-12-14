@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -28,6 +29,16 @@ protected:
     const float* mRotSpdMax_s{};
     // static_param at offset 0x40
     const bool* mIsUseCRBOffsetUnit_s{};
+
+    // 0x48
+    sead::Vector3f mDir;
+    // 0x54
+    sead::Matrix33f mRotMtx;
+    // 0x78
+    u8 _78[8];
+    // 0x80
+    bool mIsRotDone;
 };
+KSYS_CHECK_SIZE_NX150(ForkAlwaysForceGetUp, 0x88);
 
 }  // namespace uking::action

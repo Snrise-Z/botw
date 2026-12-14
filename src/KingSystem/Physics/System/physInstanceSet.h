@@ -53,6 +53,8 @@ public:
         MapConstActive = 1 << 9,
         /// The actor name contains "Viewer_ConstPassive".
         ViewerConstPassive = 1 << 10,
+        /// Set by ForkAlwaysSetModelEffect to make the actor use its model effect.
+        _20000 = 1 << 17,
         _200000 = 1 << 21,
         Cloth1 = 1 << 22,
         Cloth2 = 1 << 23,
@@ -75,6 +77,8 @@ public:
     void clothVisibleStuff();
     void setInDemo();
     void resetInDemo();
+    /// Enables the actor's model effect.
+    void enableModelEffect() { mFlags.set(Flag::_20000); }
     void clothVisibleStuff_0(s32 setting);
     void sub_7100FB9BAC(InstanceSet* other);
     u32 sub_7100FB9C2C() const;
