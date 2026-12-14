@@ -36,22 +36,15 @@ bool sUseScreenRayForPutDir = true;
 /// should send the grab messages.
 bool sSendCarryBoxMessages = true;
 
-// Tuning values used by the manager. The first entries belong to the put marker implementation of
-// the other batches and are not named yet.
-struct CarryBoxLaunchParams {
-    f32 _00[9];                           // 0x00
-    f32 put_launch_height_min;            // 0x24
-    f32 put_launch_height_max;            // 0x28
-    f32 put_launch_gravity_min;           // 0x2c
-    f32 launch_gravity;                   // 0x30
-    f32 launch_horizontal_scale;          // 0x34
-    f32 scatter_launch_horizontal_scale;  // 0x38
-    f32 put_offset_scale;                 // 0x3c
-    f32 put_offset_x;                     // 0x40
-    f32 put_offset_y;                     // 0x44
-    f32 put_offset_z;                     // 0x48
-};
-KSYS_CHECK_SIZE_NX150(CarryBoxLaunchParams, 0x4c);
+namespace {
+
+bool isEffectActive(eft::Effect& effect) {
+    auto* event = static_cast<xlink2::EventELink*>(effect.mELink.getEvent());
+    return event != nullptr && event->getCreateId() == u32(effect.mELink.getCreateId()) &&
+           !event->getBitFlag().isOnBit(4);
+}
+
+}  // namespace
 
 [[gnu::visibility("hidden")]] CarryBoxLaunchParams sLaunchParams = {
     {2.0f, 0.1f, 7.0f, 1.0f, 1.3f, 7.0f, 0.2f, 0.73f, 1.25f},
@@ -73,16 +66,6 @@ KSYS_CHECK_SIZE_NX150(CarryBoxLaunchParams, 0x4c);
 // Identity matrix that the demo matrices are reset to.
 static const sead::Matrix34f sIdentityMtx(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
                                           0.0f, 1.0f, 0.0f);
-
-namespace {
-
-bool isEffectActive(eft::Effect& effect) {
-    auto* event = static_cast<xlink2::EventELink*>(effect.mELink.getEvent());
-    return event != nullptr && event->getCreateId() == u32(effect.mELink.getCreateId()) &&
-           !event->getBitFlag().isOnBit(4);
-}
-
-}  // namespace
 
 SEAD_SINGLETON_DISPOSER_IMPL(PlayerCarryBoxMgr)
 
