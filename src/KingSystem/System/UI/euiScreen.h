@@ -1,11 +1,13 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadOffsetList.h>
 #include <container/seadPtrArray.h>
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
 #include <math/seadBoundBox.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/System/UI/euiBoxCursorNode.h"
 #include "KingSystem/System/UI/euiControlBase.h"
 #include "KingSystem/System/UI/euiDrawInfoEx.h"
 #include "KingSystem/Utils/Types.h"
@@ -169,6 +171,7 @@ public:
     void setOwnInitializeHeap(bool own);
 
     friend class ScreenMgr;
+    friend class BoxCursorControl;
 
 protected:
     ScreenMgr* mScreenMgr;          // 0x28
@@ -179,11 +182,19 @@ protected:
     UIController* mUIController;    // 0x60
     nn::ui2d::DrawInfo* mDrawInfo;  // 0x68
     TagProcessor* mTagProcessor;    // 0x70
-    u8 _78[0xb8 - 0x78];            // 0x78
-    sead::Heap* mInitializeHeap;    // 0xb8
-    s32 mScreenId;                  // 0xc0
-    u8 _c4[0xfc - 0xc4];            // 0xc4
-    s8 mRenderType;                 // 0xfc
+    u8 _78[0x10];                   // 0x78
+    /// The box cursor nodes that belong to this screen.
+    sead::OffsetList<BoxCursorNode> mBoxCursorNodes;  // 0x88
+    u8 _a0[0xb8 - 0xa0];                              // 0xa0
+    sead::Heap* mInitializeHeap;                      // 0xb8
+    s32 mScreenId;                                    // 0xc0
+    u8 _c4[0xd8 - 0xc4];                              // 0xc4
+    BoxCursorNode* mReservedBoxCursorNode;            // 0xd8
+    BoxCursorNode* mBoxCursorNode;                    // 0xe0
+    u8 _e8[0xf8 - 0xe8];                              // 0xe8
+    /// Maximum angle (in radians) a node may deviate from the requested direction.
+    f32 mBoxCursorAngleThreshold;  // 0xf8
+    s8 mRenderType;                // 0xfc
     /// The open/close option requested by open()/close(); the target of the transition.
     s8 mOpenOption;  // 0xfd
     /// The state of the open/close transition (0 = closed, 1 = opening, 2 = opened,

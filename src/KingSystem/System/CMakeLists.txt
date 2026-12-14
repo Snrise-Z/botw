@@ -19,8 +19,10 @@ target_sources(uking PRIVATE
     UI/euiAnimator.cpp
     UI/euiAnimatorSet.h
     UI/euiBoundingEx.h
+    UI/euiBoxCursorControl.cpp
     UI/euiBoxCursorControl.h
     UI/euiBoxCursorMgr.h
+    UI/euiBoxCursorNode.h
     UI/euiAnimator.h
     UI/euiAnimButton.h
     UI/euiButtonBase.h
