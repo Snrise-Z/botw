@@ -23,6 +23,8 @@ protected:
     const int* mTime_s{};
     // static_param at offset 0xa0
     const int* mTimeRand_s{};
+    // 0xa8
+    f32 mTimer{};
 };
 
 }  // namespace uking::action

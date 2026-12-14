@@ -4,8 +4,6 @@ namespace uking::action {
 
 WaitBase::WaitBase(const InitArg& arg) : StopBase(arg) {}
 
-WaitBase::~WaitBase() = default;
-
 void WaitBase::enter_(ksys::act::ai::InlineParamPack* params) {
     StopBase::enter_(params);
 }
