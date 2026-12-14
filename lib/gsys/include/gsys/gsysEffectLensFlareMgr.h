@@ -5,6 +5,10 @@
 #include <gsys/gsysEffectLensFlareData.h>
 #include <gsys/gsysEffectPlaceMentCallbackMgr.h>
 
+namespace sead {
+class Heap;
+}
+
 namespace agl::fx {
 class OccludedEffectMgr;
 }
@@ -14,15 +18,11 @@ namespace gsys {
 /// Sets the lens flares of an occluded effect manager from the registered placements.
 class EffectLensFlareMgr : public EffectPlaceMentCallbackMgr<EffectLensFlareData> {
 public:
-    EffectLensFlareMgr() = default;
+    EffectLensFlareMgr(sead::Heap* heap)
+        : EffectPlaceMentCallbackMgr<EffectLensFlareData>(3, 0x40, heap) {}
     virtual ~EffectLensFlareMgr();
 
     void setLensFlare(agl::fx::OccludedEffectMgr& mgr);
-
-private:
-    /* 0x18 */ s32 mNumPlacements0;
-    /* 0x1c */ s32 mNumPlacements1;
-    /* 0x20 */ s32 mNumPlacements2;
 };
 
 }  // namespace gsys

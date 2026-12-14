@@ -39,6 +39,8 @@ namespace ksys::frm {
 
 class StageSelectMenu;
 
+s32 sNextStateId = 0;
+
 template class State<ksys::frm::StageSelectMenu>;
 template class State<ksys::ui::Control>;
 template class State<ksys::ui::ScreenBaseEx>;

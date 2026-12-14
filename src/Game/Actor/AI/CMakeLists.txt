@@ -1354,7 +1354,21 @@ target_sources(uking PRIVATE
   aiMessageReceiverWolfLinkWarp.h
   aiMessageSender8000000.cpp
   aiMessageSender8000000.h
+  aiMessageSenderDropNecklacePart.cpp
+  aiMessageSenderDropNecklacePart.h
+  aiMessageSenderDropOre.cpp
+  aiMessageSenderDropOre.h
+  aiMessageSenderEnableDeleteByDistance.cpp
+  aiMessageSenderEnableDeleteByDistance.h
+  aiMessageSenderFortressChatBreakOff.cpp
+  aiMessageSenderFortressChatBreakOff.h
   aiMessageSenderFortressChatEnd.h
+  aiMessageSenderFortressChatReply.cpp
+  aiMessageSenderFortressChatReply.h
+  aiMessageSenderFortressChatViewTargetRequest.cpp
+  aiMessageSenderFortressChatViewTargetRequest.h
+  aiMessageSenderGerudoHeroSoulGift.cpp
+  aiMessageSenderGerudoHeroSoulGift.h
   aiMessageSenderLifeRecoverParams.cpp
   aiMessageSenderLifeRecoverParams.h
   aiMessageSenderOpenDoor.cpp

@@ -7,19 +7,20 @@ namespace gsys {
 
 EffectLightMgr::~EffectLightMgr() {}
 
-// NON_MATCHING: the compiler loads the light manager's setVisibleDirect target after its
-// arguments, whereas the original loads it before them (instruction scheduling only).
+// NON_MATCHING: identical logic; the compiler loads the light manager's setVisibleDirect target
+// after its arguments, whereas the original loads it before them (instruction scheduling only).
 void EffectLightMgr::setLight(s32* pointLightIndex, s32* spotLightIndex,
                               agl::lght::LightPrePass* lightPrePass,
                               MaskedSpotLight* maskedSpotLight) {
     maskedSpotLight->setEnable(false);
 
     for (s32 category = 0; category < 3; category++) {
-        const s32 count = mPlacementCounts[category];
+        const s32 count = mNumPlacements[category];
         for (s32 placement = 0; placement < count; placement++) {
             const EffectLightData* data;
-            if (mNum > static_cast<u32>(category) && mCapacity > static_cast<u32>(placement))
-                data = &mData[category + static_cast<s32>(mNum) * placement];
+            if (mNumCategories > static_cast<u32>(category) &&
+                mCapacity > static_cast<u32>(placement))
+                data = &mData[category + static_cast<s32>(mNumCategories) * placement];
             else
                 data = &mData[0];
 
