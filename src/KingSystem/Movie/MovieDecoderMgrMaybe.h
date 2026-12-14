@@ -6,14 +6,16 @@
 
 namespace ksys {
 
-// TODO: incomplete.
+class MovieDecoderPlayer;
+
 class MovieDecoderMgrMaybe {
     MovieDecoderMgrMaybe() = default;
     SEAD_SINGLETON_DISPOSER(MovieDecoderMgrMaybe)
 
 private:
-    u64 _20 = 0;  // 0x20
-    u64 _28 = 0;  // 0x28
+    // Owned decoder player, allocated from a heap that is itself owned by this manager.
+    MovieDecoderPlayer* mDecoderPlayer = nullptr;  // 0x20
+    sead::Heap* mHeap = nullptr;                   // 0x28
 };
 KSYS_CHECK_SIZE_NX150(MovieDecoderMgrMaybe, 0x30);
 
