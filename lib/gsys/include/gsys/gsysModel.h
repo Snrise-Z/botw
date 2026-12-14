@@ -30,6 +30,17 @@ class ModelScene;
 class ModelUnit;
 struct BoneAccessKey;
 
+/// Location of a material parameter within a model: the unit, the material and the parameter.
+struct MaterialParamAccessKey {
+    bool isValid() const {
+        return model_unit_index != -1 && material_index != -1 && param_index != -1;
+    }
+
+    s16 model_unit_index{};
+    s16 material_index{};
+    s16 param_index{};
+};
+
 class ModelInfo {
 public:
     ModelUnit* mModelUnit;
@@ -84,8 +95,11 @@ public:
     void bind(ModelScene* scene);
     int searchBone(const sead::SafeString& bone_name) const;
     MaterialAccessKey searchMaterial(const sead::SafeString& material_name) const;
+    MaterialParamAccessKey searchMaterialParam(const MaterialAccessKey& key,
+                                               const sead::SafeString& param_name) const;
 
     bool isBounded(int model_unit_index, IModelRigObj* rig) const;
+    void pushBack(int model_unit_index, IModelRigObj* rig);
     void erase(int model_unit_index, IModelRigObj* rig);
 
     void clear();

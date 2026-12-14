@@ -27,6 +27,7 @@ add_library(gsys OBJECT
   include/gsys/gsysIProcessMeter.h
   include/gsys/gsysLightProbeMgr.h
   include/gsys/gsysLightResMgr.h
+  include/gsys/gsysLightRig.h
   include/gsys/gsysLightRigObj.h
   include/gsys/gsysMaskedProjLight.h
   include/gsys/gsysMaskedProjLight.h
@@ -137,6 +138,7 @@ add_library(gsys OBJECT
   src/gsys/gsysIResourceEditorCallback.cpp
   src/gsys/gsysLightProbeMgr.cpp
   src/gsys/gsysLightResMgr.cpp
+  src/gsys/gsysLightRig.cpp
   src/gsys/gsysMemAllocator.cpp
   src/gsys/gsysMemBuffer.cpp
   src/gsys/gsysModel.cpp
