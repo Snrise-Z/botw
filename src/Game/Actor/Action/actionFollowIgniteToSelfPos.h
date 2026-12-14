@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionASPlayRotateTurnToTarget.h"
+#include "Game/Actor/Action/actionPlaceIgniteActorASController.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -18,6 +19,11 @@ public:
 
 protected:
     void calc_() override;
+
+    bool handleMessage_(const ksys::Message& message) override;
+
+    // 0x78
+    PlaceIgniteActorASController mController;
 };
 
 }  // namespace uking::action

@@ -25,6 +25,9 @@ public:
 
     ksys::act::ActorContactCollector* getContactCollector() override;
 
+    /// Enables or disables the actor's ragdoll mode.
+    void setRagdollMode(bool enabled);
+
     void onEnterCalcInit() override;
     void preCalcBegin() override;
     void preCalc() override;

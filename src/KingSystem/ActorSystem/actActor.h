@@ -255,6 +255,8 @@ public:
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
     /// Moves the actor to @a pos.
     void setPosition(const sead::Vector3f& pos);
+    /// Sets the actor's model matrix (without resetting it through the physics system).
+    void setMtx(const sead::Matrix34f& mtx);
     /// Sets the actor's velocity.
     void setVelocity(const sead::Vector3f& velocity);
     /// Resets the actor's position and rotation (either argument may be null).
