@@ -23,6 +23,7 @@ add_library(aal OBJECT
   include/aal/ConeFactory.h
   include/aal/DeviceType.h
   include/aal/Emitter.h
+  include/aal/FixedNamedObj.h
   include/aal/FxBase.h
   include/aal/FxDelay.h
   include/aal/FxDelayInitializeArg.h
@@ -32,10 +33,14 @@ add_library(aal OBJECT
   include/aal/FxReverbI3DL2.h
   include/aal/FxReverbI3DL2ExpParamSetter.h
   include/aal/FxReverbI3DL2InitializeArg.h
+  include/aal/Group.h
+  include/aal/GroupDucker.h
+  include/aal/GroupLimiter.h
   include/aal/GroupMgr.h
   include/aal/Handle.h
   include/aal/IAssetInfoReadable.h
   include/aal/IAudioFrameProcess.h
+  include/aal/IDuckingSource.h
   include/aal/Interior.h
   include/aal/Interior4point1ch.h
   include/aal/Interior5point1ch.h
@@ -88,6 +93,7 @@ add_library(aal OBJECT
   src/aal/AuxBusCtrl.cpp
   src/aal/AuxBusDataCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
+  src/aal/Group.cpp
   src/aal/NamedObj.cpp
   src/dummy.cpp
 )
