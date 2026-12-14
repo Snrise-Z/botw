@@ -63,6 +63,7 @@ public:
     s32 calcPutMarkerMtx();
     void updateCarryBoxContainer();
     s32 getNumCarryBoxItems() const;
+    s32 getNumItems();
     void updatePutMarkerEffects();
 
     // Implemented in other batches.

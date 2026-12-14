@@ -1,0 +1,73 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
+#include <container/seadSafeArray.h>
+#include <math/seadVectorFwd.h>
+#include <prim/seadSafeString.h>
+#include "KingSystem/Utils/Types.h"
+
+namespace eui {
+class Animator;
+class LayoutEx;
+}  // namespace eui
+
+namespace uking::ui {
+
+/// The Master Cycle Zero energy gauge shown while the motorcycle is active.
+class MotorcycleGaugePart {
+public:
+    MotorcycleGaugePart();
+    virtual ~MotorcycleGaugePart();
+
+    void init(eui::LayoutEx* layout);
+    void createAnimators();
+
+    void update();
+    void updateEnergy();
+
+    void startOpenOrClose(bool open);
+    void syncEnergyAnim();
+
+    f32 getAnimFrame(s32 index) const;
+    bool isAnimAtEnd(s32 index) const;
+    bool isAnimAtStart(s32 index) const;
+    void setAnimFrame(s32 index, f32 frame);
+    void setPanePos(const sead::Vector2f& pos);
+    void updateEnergyGauge();
+
+private:
+    /// State flags cleared at the start of every energy update.
+    enum Flag : u8 {
+        Flag_EnergyWarning = 1 << 0,
+        Flag_GasOffPlayed = 1 << 1,
+        Flag_EnergyIncreased = 1 << 2,
+    };
+
+    /// The animation names and the buffer that indexes them.
+    struct Names {
+        /// Animation defaults filled in by the original static initializer; not read by this code.
+        u8 _0[0x148];
+        sead::Buffer<sead::SafeString> mAnimNames;      // 0x148
+        sead::SafeString mAnimNameIn;                   // 0x158
+        sead::SafeString mAnimNameMeter;                // 0x168
+        sead::SafeString mAnimNameGasOff;               // 0x178
+        sead::SafeString mAnimNameLoop;                 // 0x188
+        sead::SafeString mAnimNameRecoverStartHolding;  // 0x198
+        sead::SafeString mAnimNameRecoverEndHolding;    // 0x1a8
+        sead::SafeString mAnimNameRecoverStartCursor;   // 0x1b8
+        sead::SafeString mAnimNameRecoverEndCursor;     // 0x1c8
+        sead::SafeString mAnimNameDemoOut;              // 0x1d8
+    };
+
+    KSYS_VISIBILITY_HIDDEN static Names sNames;
+
+    eui::LayoutEx* mLayout = nullptr;               // 0x08
+    sead::SafeArray<eui::Animator*, 9> mAnimators;  // 0x10
+    f32 mDisplayedValue = 0;                        // 0x58
+    u8 mFlags = 0;                                  // 0x5c
+    sead::FixedSafeString<64> mName;                // 0x60
+};
+KSYS_CHECK_SIZE_NX150(MotorcycleGaugePart, 0xb8);
+
+}  // namespace uking::ui
