@@ -6,11 +6,16 @@ add_library(gsys OBJECT
   include/gsys/gsysDebugCtrl.h
   include/gsys/gsysEffectLensFlareData.h
   include/gsys/gsysEffectLensFlareMgr.h
+  include/gsys/gsysEffectLightData.h
+  include/gsys/gsysEffectLightMgr.h
   include/gsys/gsysEffectModelDrawMgr.h
   include/gsys/gsysEffectModelDrawUnit.h
   include/gsys/gsysEffectPlaceMentCallbackMgr.h
+  include/gsys/gsysEffectRadialBlurData.h
+  include/gsys/gsysEffectRadialBlurMgr.h
   include/gsys/gsysG3dResMaterialEx.h
   include/gsys/gsysG3dResModelEx.h
+  include/gsys/gsysG3dResShaderProgramEx.h
   include/gsys/gsysG3dResShapeEx.h
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGPUStressChecker.h
@@ -93,6 +98,7 @@ add_library(gsys OBJECT
   include/nn/g3d/ResMaterialData.h
   include/nn/g3d/ResModelData.h
   include/nn/g3d/ResShaderArchive.h
+  include/nn/g3d/ResShaderProgram.h
   include/nn/g3d/ResShape.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
@@ -100,9 +106,12 @@ add_library(gsys OBJECT
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysDebugCtrl.cpp
   src/gsys/gsysEffectLensFlareMgr.cpp
+  src/gsys/gsysEffectLightMgr.cpp
   src/gsys/gsysEffectModelDrawMgr.cpp
   src/gsys/gsysEffectModelDrawUnit.cpp
+  src/gsys/gsysEffectRadialBlurMgr.cpp
   src/gsys/gsysG3dResModelEx.cpp
+  src/gsys/gsysG3dResShaderProgramEx.cpp
   src/gsys/gsysG3dResShapeEx.cpp
   src/gsys/gsysGPUStressAnalyzer.cpp
   src/gsys/gsysGraphics.cpp
