@@ -59,8 +59,14 @@ protected:
     // dynamic_param at offset 0xa8
     sead::Vector3f* mTargetPos_d{};
 
-    // 0xb0: follow state that has not been decompiled yet.
-    u8 _b0[0x10];
+    // 0xb0
+    s32 mState = -1;
+    // 0xb4
+    f32 mPrevDistance{};
+    // 0xb8
+    f32 mDistance{};
+    // 0xbc
+    u8 mStateFlags{};
 };
 
 }  // namespace uking::action
