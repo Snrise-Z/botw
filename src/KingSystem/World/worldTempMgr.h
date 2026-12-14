@@ -38,8 +38,10 @@ private:
     float mPlayerElevation;
     float mHumidity;
     float mTemperature;
-    float _40;
-    float _44;
+    /// Temperature the HUD displays; mirrors the value set by the player.
+    float mTemperatureForUI;
+    /// Body temperature reported by the player; source of `mTemperatureForUI`.
+    float mPlayerTemperature;
     VFRValue _48;
     float mStepValue;
     float mTempMax;
@@ -49,9 +51,12 @@ private:
     int mCurrentHour;
     Climate mCurrentClimate;
     float mMoisture;
-    float _74;
-    float _78;
-    int _7c;
+    /// How long the current weather should keep adding moisture.
+    float mWeatherMoistureTimer;
+    /// Moisture contributed by the current weather influence.
+    float mWeatherMoisture;
+    /// Countdown that enables faster moisture changes while it is running.
+    int mMoistureTimer;
     float _80;
     float mBloomThreshold;
     float mBloomIntensity;
