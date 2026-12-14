@@ -27,6 +27,9 @@ public:
     /// Whether the character controller allows climbing on water surfaces.
     bool isWaterClimbEnabled() const { return mFlags1.isOnBit(2); }
 
+    /// Whether the character controller is resting on the ground.
+    bool isOnGround();
+
 private:
     // TODO: model/name the rest of the layout.
     u8 _0[0x70];  // 0x000

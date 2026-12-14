@@ -23,8 +23,15 @@ class MessageSenderBroadCast;
 
 namespace uking::ai {
 
+class LandingChemicalBall;
+
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();
+
+/// Creates the bullet actor fired by the landing chemical ball @a ai and stores it on the AI.
+/// @return whether the actor was created successfully.
+/// The body (0x71004737b0) has not been decompiled yet; only its signature is known.
+bool createAttackBulletActor(LandingChemicalBall* ai);
 
 /// Returns the horse that @a actor is riding, or nullptr.
 ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
