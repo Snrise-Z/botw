@@ -68,6 +68,10 @@ public:
     const u32& getHashId() const;
     const char* getUniqueName() const;
 
+    /// @return the "WaitASKeyName" of the rail point @a idx, or an empty string if the point
+    /// does not specify one.
+    const char* getPointWaitASKeyName(s32 idx) const;
+
     enum class Flag : u32 {
         Closed = 1 << 0,
         Bezier = 1 << 1,
@@ -86,6 +90,41 @@ protected:
     sead::Buffer<RailPoint*> mRailPoints{};
     MubinIter mIter{};
 };
+
+/// Runtime state for an object that follows a rail: keeps track of the position, rotation and
+/// progress along the rail that is currently being followed.
+class RailMover {
+public:
+    RailMover();
+    virtual ~RailMover() = default;
+
+    /// @return whether a rail is currently being followed.
+    bool hasRail() const { return mCurrentRail != nullptr; }
+
+    Rail* getRail() const { return mRail; }
+    f32 getProgress() const { return mCurrentProgress; }
+
+protected:
+    // 0x08
+    sead::Vector3f mPosition;
+    // 0x14
+    sead::Vector3f mRotation;
+    // 0x20
+    f32 mProgress;
+    // 0x28
+    Rail* mRail;
+    // 0x30
+    sead::Vector3f mCurrentPosition;
+    // 0x3c
+    sead::Vector3f mCurrentRotation;
+    // 0x48
+    f32 mCurrentProgress;
+    // 0x50
+    Rail* mCurrentRail;
+    // 0x58
+    bool mIsValid;
+};
+KSYS_CHECK_SIZE_NX150(RailMover, 0x60);
 
 class RailGuidePoint : public RailPoint {
     friend class RailGuide;
