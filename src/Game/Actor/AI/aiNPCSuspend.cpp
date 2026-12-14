@@ -42,7 +42,7 @@ void NPCSuspend::calc_() {
         if (mWaitTimer.value > sead::Mathf::epsilon())
             return;
 
-        ksys::phys::NavMeshCharacter* nav_mesh = getActor()->m45();
+        ksys::phys::NavMeshCharacter* nav_mesh = getActor()->getNavMeshCharacter();
         if (nav_mesh) {
             sead::Vector3f nearest;
             if (nav_mesh

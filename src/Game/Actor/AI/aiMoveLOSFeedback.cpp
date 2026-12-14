@@ -60,7 +60,7 @@ void MoveLOSFeedback::calc_() {
     if (!isCurrentChild("移動"))
         return;
 
-    ksys::phys::NavMeshCharacter* nav_mesh = getActor()->m45();
+    ksys::phys::NavMeshCharacter* nav_mesh = getActor()->getNavMeshCharacter();
     if (!nav_mesh) {
         setFailed();
         return;

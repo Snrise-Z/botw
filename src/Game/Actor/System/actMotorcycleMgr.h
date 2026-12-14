@@ -3,6 +3,7 @@
 #include <heap/seadDisposer.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
+#include <prim/seadSafeString.h>
 
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
@@ -21,6 +22,11 @@ public:
     void setMotorcycleEnergyIter(ksys::gdt::Manager::ReinitEvent* event);
 
     f32 getPendingEnergy() const { return mPendingEnergy; }
+
+    f32 getEnergy() const { return mEnergy; }
+
+    /// Returns the energy value including the bonus granted by the given carried item.
+    f32 calcMotorcycleEnergyWithExtraItem(const sead::SafeString& item);
 
 private:
     ksys::act::BaseProcLink mProcLink;  // 0x28
