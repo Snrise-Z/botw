@@ -26,9 +26,7 @@ public:
 
     sead::Vector2f mBaseTranslate;  // 0x18
     sead::Vector2f mTranslate;      // 0x20
-
-    u8 _28[0x18];  // 0x28
 };
-KSYS_CHECK_SIZE_NX150(PaneSlideItemMaybe, 0x40);
+KSYS_CHECK_SIZE_NX150(PaneSlideItemMaybe, 0x28);
 
 }  // namespace uking::ui

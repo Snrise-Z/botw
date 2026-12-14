@@ -72,8 +72,8 @@ void PaneSlideGroupMaybe::initPaneSlideGroup(sead::Heap* heap, eui::Screen* scre
     }
 }
 
-// NON_MATCHING: register allocation and instruction scheduling differ (the slide value store is
-// sunk into the branch); the compiled logic is identical.
+// NON_MATCHING: register allocation and instruction scheduling differ; the compiled logic is
+// identical.
 void PaneSlideGroupMaybe::updatePaneSlideGroup(f32 dt) {
     if (mSpringStepFunc) {
         if ((this->*mSpringStepFunc)(dt)) {
@@ -82,6 +82,8 @@ void PaneSlideGroupMaybe::updatePaneSlideGroup(f32 dt) {
         }
     }
 
+    // When the slide is already within the deadzone it snaps to the target.
+    f32 slide = mSlideTarget;
     const f32 diff = mSlide - mSlideTarget;
     if (diff > mSlideDeadzone || diff < -mSlideDeadzone) {
         const f32 d = mSlideTarget - mSlide;
@@ -98,9 +100,10 @@ void PaneSlideGroupMaybe::updatePaneSlideGroup(f32 dt) {
             else
                 step = d < 0.0f ? -mSlideDeadzone : mSlideDeadzone;
 
-            mSlide = mSlide + step;
+            slide = mSlide + step;
         }
     }
+    mSlide = slide;
 
     for (PaneSlideItemMaybe& pane : mPanes) {
         sead::Vector2f offset;
@@ -173,38 +176,42 @@ void PaneSlideGroupMaybe::paneSlideGroupStartSettle() {
 // NON_MATCHING: register allocation and instruction scheduling differ; the mirrored spring
 // arithmetic is reformulated with equivalent operations.
 bool PaneSlideGroupMaybe::paneSlideSpringStep(f32 dt) {
-    f32 speed;
-    f32* value;
-    bool flip;
+    f32 speed = 0.0f;
+    f32* value = &mSpring.y;
+    bool flip = false;
+    f32 v = 0.0f;
 
     switch (mSpringDir) {
     case 0:
         speed = -mSpringSpeed;
         value = &mSpring.y;
         flip = true;
+        v = *value;
         break;
     case 1:
         speed = mSpringSpeed;
         value = &mSpring.y;
         flip = false;
+        v = *value;
         break;
     case 2:
         speed = mSpringSpeed;
         value = &mSpring.x;
         flip = false;
+        v = *value;
         break;
     case 3:
         speed = -mSpringSpeed;
         value = &mSpring.x;
         flip = true;
+        v = *value;
         break;
     default:
-        return false;
+        break;
     }
 
     const f32 damping = sSpringParams[2];
     const f32 max_velocity = sSpringParams[3];
-    const f32 v = *value;
 
     f32 force = speed - v * damping;
     f32 new_velocity = v + force * dt;
