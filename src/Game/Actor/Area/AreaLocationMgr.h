@@ -36,6 +36,23 @@ public:
     /// Returns the id of the message receiver that handles area enter/leave messages.
     ksys::MesTransceiverId* getMessageTransceiverId() const { return mTransceiver.getId(); }
 
+    /// Whether a location of type 0 is currently active.
+    bool isInField() const;
+    /// Whether a location of type 2 or 17 (a dungeon) is currently active.
+    bool isInDungeon() const;
+
+    /// Whether an area of the corresponding type is currently active. The exact meaning of each
+    /// type is not known yet; the names describe how the flag is used by its callers.
+    bool isInBattleArea() const;         // type 0
+    bool isInClimbableArea() const;      // type 1
+    bool isInLimitedSpeedArea() const;   // type 2
+    bool isInWaterArea() const;          // type 3
+    bool isInCookPotArea() const;        // type 4
+    bool isInParagliderArea() const;     // type 5
+    bool isInASKeyOverrideArea() const;  // type 6
+    bool isAmiiboProhibited() const;     // type 7
+    bool isInItemCommandArea() const;    // type 8
+
     SEAD_SINGLETON_DISPOSER(AreaLocationMgr)
 
 public:
