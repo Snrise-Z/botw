@@ -141,6 +141,8 @@ public:
     const char* getAssetPath() const { return mAssetPath; }
 
     Arbiter* getArbiter() const { return mArbiter; }
+    WorkerThread* getWorkerThread() const { return mWorkerThread; }
+    AudioFrameProcessMgr* getAudioFrameProcessMgr() const { return mAudioFrameProcessMgr; }
     bool isEnabled() const { return mEnabled; }
 
     void drawInformation3D(sead::DrawContext* context, const sead::Camera& camera,
@@ -160,7 +162,7 @@ private:
     SpeakerBalanceUnifierMgr* mSpeakerBalanceUnifierMgr = nullptr;  // 0x60
     SoundSourceUnifier* mSoundSourceUnifier = nullptr;              // 0x68
     FinalFxMgr* mFinalFxMgr = nullptr;                              // 0x70
-    WorkerThread* mWorkerThread = nullptr;                          // 0x78
+    WorkerThread* mLowPrioWorkerThread = nullptr;                   // 0x78
     AudioFrameProcessMgr* mAudioFrameProcessMgr = nullptr;          // 0x80
     SDKFoundation* mSDKFoundation = nullptr;                        // 0x88
     BiquadFilterPreset* mBiquadFilterPreset;                        // 0x90
@@ -170,7 +172,7 @@ private:
     bool _a9 = false;                                               // 0xa9
     u8 _aa[2];                                                      // 0xaa
     s32 mWorkerAffinity = 0;                                        // 0xac
-    void* _b0 = nullptr;                                            // 0xb0
+    WorkerThread* mWorkerThread = nullptr;                          // 0xb0
     void* _b8 = nullptr;                                            // 0xb8
     sead::SafeStringBase<char> mArchiveName{""};                    // 0xc0
     DevAssetManager* mDevAssetManager = nullptr;                    // 0xd0

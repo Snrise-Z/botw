@@ -1,11 +1,11 @@
 target_sources(uking PRIVATE
   aglDebugTexturePage.h
-  aglFxOccludedEffectMgr.h
-  aglFxOfxBase.h
   aglDepthShadow.cpp
   aglDepthShadow.h
   aglDepthShadowUnit.h
   aglDrawMethod.h
+  aglFxOccludedEffectMgr.h
+  aglFxOfxBase.h
   aglGPUMemAddrBase.h
   aglIndexStream.h
   aglIndexStreamBlock.h
