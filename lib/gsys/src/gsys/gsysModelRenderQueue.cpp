@@ -7,7 +7,7 @@
 namespace gsys {
 
 ModelRenderUnitSortNode::ModelRenderUnitSortNode()
-    : mUnit(nullptr), mFlags(0), mSubMeshIndex(0), mPriority(0), mDepth(0) {}
+    : mUnit(nullptr), mFlags(0), mSubMeshIndex(0), mXluZPrePassIndex(0), mPriority(0), mDepth(0) {}
 
 namespace {
 

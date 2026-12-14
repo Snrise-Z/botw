@@ -426,9 +426,9 @@ bool ResourceUnit::isCacheClearRequested() const {
 // registers and instruction scheduling (length accumulator, output-path spill, and direct vs.
 // devirtualised assureTerminationImpl_ calls); control flow, call sequence and semantics match.
 u32 ResourceUnit::readFilePathAndGetBufSize(sead::BufferedSafeString& path) {
-    const bool flag1 = mFlags.isOn(Flag::PathVariant1);
-    const bool flag2 = mFlags.isOn(Flag::PathVariant2);
-    const bool flag4 = mFlags.isOn(Flag::Compressed);
+    const bool path_variant1 = mFlags.isOn(Flag::PathVariant1);
+    const bool path_variant2 = mFlags.isOn(Flag::PathVariant2);
+    const bool compressed = mFlags.isOn(Flag::Compressed);
 
     sead::FixedSafeString<32> ext;
     sead::FixedSafeString<32> small_ext;
@@ -452,25 +452,25 @@ u32 ResourceUnit::readFilePathAndGetBufSize(sead::BufferedSafeString& path) {
 
     {
         sead::FixedSafeString<384> candidate;
-        if (flag1)
+        if (path_variant1)
             candidate.copy(base1);
-        else if (flag2)
+        else if (path_variant2)
             candidate.copy(base2);
         else
             candidate.copy(base_default);
-        candidate.append(flag4 ? small_ext : ext);
+        candidate.append(compressed ? small_ext : ext);
 
-        u32 size = determineHeapSize(candidate, flag4, flag1, flag2);
+        u32 size = determineHeapSize(candidate, compressed, path_variant1, path_variant2);
         if (size != 0) {
             path.copy(candidate);
             return size;
         }
     }
 
-    if (!flag1 && !flag2 && !flag4)
+    if (!path_variant1 && !path_variant2 && !compressed)
         return 0;
 
-    if ((flag1 || flag2) && flag4) {
+    if ((path_variant1 || path_variant2) && compressed) {
         sead::FixedSafeString<384> candidate;
         candidate.copy(base_default);
         candidate.append(small_ext);
@@ -624,7 +624,8 @@ void ResourceUnit::load() {
 // addressed relative to the frame pointer rather than the stack pointer. The loads, stores and
 // calls are otherwise identical.
 u32 ResourceUnit::readFilePathInternalAndGetBufSize(sead::SafeStringBase<char>& path,
-                                                    bool flag4_try_decomp, bool flag1, bool flag2) {
+                                                    bool compressed, bool path_variant1,
+                                                    bool path_variant2) {
     ResourceMgrTask::ResourceSizeInfo info;
     info.is_archive_file_dev2 = false;
     info.buffer_size = 0;
@@ -639,9 +640,9 @@ u32 ResourceUnit::readFilePathInternalAndGetBufSize(sead::SafeStringBase<char>& 
     arg.archive_res = mArchiveRes;
     arg.str = path;
     arg.path = mPath;
-    arg.flag1 = flag1;
-    arg.flag4_try_decomp = flag4_try_decomp;
-    arg.flag2 = flag2;
+    arg.path_variant1 = path_variant1;
+    arg.compressed = compressed;
+    arg.path_variant2 = path_variant2;
 
     ResourceMgrTask::instance()->getHeapSizeForResLoad(&info, &arg);
     mInfoAllocSize = info.alloc_size;
@@ -796,9 +797,9 @@ bool ResourceUnit::prepareLoad() {
     if (returnFalse())
         stubbedLogFunction();
 
-    const bool flag1 = mFlags.isOn(Flag::PathVariant1);
-    const bool flag2 = mFlags.isOn(Flag::PathVariant2);
-    const bool flag4 = mFlags.isOn(Flag::Compressed);
+    const bool path_variant1 = mFlags.isOn(Flag::PathVariant1);
+    const bool path_variant2 = mFlags.isOn(Flag::PathVariant2);
+    const bool compressed = mFlags.isOn(Flag::Compressed);
 
     sead::FixedSafeString<32> ext;
     sead::FixedSafeString<32> small_ext;
@@ -819,13 +820,13 @@ bool ResourceUnit::prepareLoad() {
     base2.copyAtWithTerminate(-1, mPath, dot + 1);
 
     sead::FixedSafeString<384> candidate;
-    if (flag1)
+    if (path_variant1)
         candidate.copy(base1);
-    else if (flag2)
+    else if (path_variant2)
         candidate.copy(base2);
     else
         candidate.copy(base_default);
-    candidate.append(flag4 ? small_ext : ext);
+    candidate.append(compressed ? small_ext : ext);
 
     mLoadArg.path = candidate;
 
