@@ -164,6 +164,9 @@ public:
     /// Notifies `actor` that the accessed proc has been linked to it, if it accepts such a link.
     void notifyParentActorMaybe(Actor* actor);
 
+    /// Returns the accessed actor, or nullptr if the accessed proc is not an actor.
+    Actor* getActor() const { return static_cast<Actor*>(getProcIfActor(mProc)); }
+
     /// Returns whether the accessed actor is currently inside a carry box.
     bool isInCarryBox() const;
 
@@ -172,7 +175,11 @@ public:
     bool horseTargetedIsCircularMoveAlways() const;
 
 private:
-    Actor* getActor() const;
+    static BaseProc* getProcIfActor(BaseProc* proc) {
+        if (proc && sead::IsDerivedFrom<Actor>(proc))
+            return proc;
+        return nullptr;
+    }
 
     u8 _10 = 0;
 };
