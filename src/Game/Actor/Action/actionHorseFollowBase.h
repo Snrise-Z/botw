@@ -18,6 +18,10 @@ public:
 protected:
     void calc_() override;
 
+    virtual f32 getDistanceKept();
+    virtual ksys::act::BaseProcLink* getLeaderLink();
+    virtual void onRequestGear(const s32* gear);
+
     // static_param at offset 0x20
     const int* mUseGearType_s{};
     // static_param at offset 0x28
@@ -54,6 +58,9 @@ protected:
     const bool* mIsTargetPosEqualToLeaderPos_s{};
     // dynamic_param at offset 0xa8
     sead::Vector3f* mTargetPos_d{};
+
+    // 0xb0: follow state that has not been decompiled yet.
+    u8 _b0[0x10];
 };
 
 }  // namespace uking::action

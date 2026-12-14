@@ -423,7 +423,7 @@ public:
     virtual void m129();
     virtual uking::act::FootRotationRideInfo* getRideInfo();
     virtual uking::act::Rideable* getRideable();
-    virtual void m132();
+    virtual uking::act::Rideable* getRideableUnchecked();
     virtual uking::act::Rideable::ProcLink* getRiderLink();
     virtual uking::act::DropData* getDropData();
     virtual void m135();
