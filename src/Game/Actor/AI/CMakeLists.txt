@@ -1355,7 +1355,22 @@ target_sources(uking PRIVATE
   aiMessageSender8000000.cpp
   aiMessageSender8000000.h
   aiMessageSenderFortressChatEnd.h
+  aiMessageSenderLifeRecoverParams.cpp
+  aiMessageSenderLifeRecoverParams.h
+  aiMessageSenderOpenDoor.cpp
+  aiMessageSenderOpenDoor.h
+  aiMessageSenderPreyDead.cpp
   aiMessageSenderPreyDead.h
+  aiMessageSenderPriestBossBananaMode.cpp
+  aiMessageSenderPriestBossBananaMode.h
+  aiMessageSenderPriestBossCloneBulletThrow.cpp
+  aiMessageSenderPriestBossCloneBulletThrow.h
+  aiMessageSenderPriestBossFormation.cpp
+  aiMessageSenderPriestBossFormation.h
+  aiMessageSenderPriestBossIronBallCtrl.cpp
+  aiMessageSenderPriestBossIronBallCtrl.h
+  aiMessageSenderPriestBossIronBallStateMaybe.cpp
+  aiMessageSenderPriestBossIronBallStateMaybe.h
   aiMessageSenderPullOutTreeRequest.h
   aiMetalObjectBuried.cpp
   aiMetalObjectBuried.h
@@ -2319,6 +2334,7 @@ target_sources(uking PRIVATE
   aiUnderWaterDepthSelect.h
   aiUrbosasFuryDamageSelector.cpp
   aiUrbosasFuryDamageSelector.h
+  aiUtil.cpp
   aiUtil.h
   aiVacuumedBombDamageSelect.cpp
   aiVacuumedBombDamageSelect.h

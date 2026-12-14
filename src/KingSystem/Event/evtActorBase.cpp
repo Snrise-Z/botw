@@ -51,7 +51,7 @@ void ActorBase::play() {
         ActionBase* action = mActions[i];
         if (mState == 6) {
             updateSetup();
-        } else if (_1b4 != 0 && !mProcLink.hasProc()) {
+        } else if (mNeedsSetup && !mProcLink.hasProc()) {
             mState = 6;
         }
 

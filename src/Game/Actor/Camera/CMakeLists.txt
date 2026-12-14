@@ -10,4 +10,5 @@ target_sources(uking PRIVATE
   actCameraControlBlock.h
   actCameraPose.h
   actCameraSnapshotState.h
+  actCameraState.h
 )

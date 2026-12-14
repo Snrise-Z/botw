@@ -164,7 +164,7 @@ void MassRenderer::setup(const sead::PtrArray<map::Object>& objects,
     for (s32 i = 0; i < current_model->getUnits().size(); ++i) {
         gsys::ModelInfo* info = mSlots[current].mModel->getUnits().unsafeAt(i);
         gsys::ModelUnit* unit = info->mModelUnit;
-        const u32 id = static_cast<u32>(unit->getRenderData()->_20);
+        const u32 id = static_cast<u32>(unit->getRenderData()->mRenderIndex);
         const u32 idx = id & 0x7fffffff;
 
         DrawData* data = idx < static_cast<u32>(mSlots[current].mData.size()) ?
@@ -220,8 +220,8 @@ bool MassRenderer::update(map::PlacementMgr* mgr) {
                 continue;
 
             const map::ActorData& data = mgr->mPlacementActors->mActorData[group->mActorDataIdx];
-            if (!data.mFlags.isOnBit(map::ActorData::Flag::_4) ||
-                !data.mFlags.isOnBit(map::ActorData::Flag::_6))
+            if (!data.mFlags.isOnBit(map::ActorData::Flag::MassRendererReady) ||
+                !data.mFlags.isOnBit(map::ActorData::Flag::MassRendererModelReady))
                 continue;
 
             if (!slot_ready) {
