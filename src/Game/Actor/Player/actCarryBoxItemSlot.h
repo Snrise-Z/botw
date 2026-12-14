@@ -82,7 +82,7 @@ public:
     const sead::Matrix34f& getMtx() const { return mMtx; }
     ksys::phys::ContactPointInfo* getBodyContactPointInfo() const { return mBodyContactPointInfo; }
 
-    void resetLaunchState() { mLaunchState = 0; }
+    void resetTimeSinceLaunch() { mTimeSinceLaunch = 0.0f; }
 
     f32 getDemoStartTime() const { return mDemoStartTime; }
     f32 getDemoDuration() const { return mDemoDuration; }
@@ -132,7 +132,7 @@ private:
     /* 0xd8 */ ksys::act::BaseProcLink mLink2;
     /* 0xe8 */ sead::Matrix34f mMtx = sead::Matrix34f::ident;
     /* 0x118 */ CarriedItemSlots* mCarriedItemSlots = nullptr;
-    /* 0x120 */ u32 mLaunchState = 0;
+    /* 0x120 */ f32 mTimeSinceLaunch = 0.0f;
     /* 0x124 */ u32 _124 = 0;
 };
 KSYS_CHECK_SIZE_NX150(CarryBoxItemSlot, 0x128);

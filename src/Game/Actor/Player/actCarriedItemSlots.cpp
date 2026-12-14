@@ -509,10 +509,10 @@ bool CarriedItemSlots::removeItemActor(ksys::act::Actor* actor) {
     return false;
 }
 
-// NON_MATCHING: pure codegen difference. The direction vectors' zero vertical component is folded
-// out of the normalisation and a couple of negated products are fused, so the instruction
-// selection, register allocation and stack layout differ slightly; the computations, branches and
-// calls are identical.
+// NON_MATCHING: pure codegen difference. The compiler folds the zero vertical component of the
+// direction vectors out of their normalisation, fuses two negated products and selects a different
+// max form, so the instruction selection, register allocation and stack layout differ slightly; the
+// computations, branches and calls are identical.
 void CarriedItemSlots::launchItemBodiesTowardTarget(ksys::phys::RigidBody* box_body, bool is_menu) {
     auto* mgr = PlayerCarryBoxMgr::instance();
     if (!mgr)
@@ -606,40 +606,40 @@ void CarriedItemSlots::launchItemBodiesTowardTarget(ksys::phys::RigidBody* box_b
             t2 = sead::Mathf::max(t2, 1.0f);
             const f32 item_speed = item_horiz * 4.0f / t2;
 
-            slot->resetLaunchState();
+            slot->resetTimeSinceLaunch();
 
-            auto* item_body = static_cast<ksys::phys::SphereRigidBody*>(slot->getBody());
-            item_body->setRadius(0.3f);
+            static_cast<ksys::phys::SphereRigidBody*>(slot->getBody())->setRadius(0.3f);
 
+            auto* body = slot->getBody();
             if (slot->getActorBody()) {
-                slot->getBody()->removeFromWorld();
-                slot->getActorBody()->setTransform(slot->getMtx());
-                slot->getActorBody()->addToWorld();
-                slot->getActorBody()->setContactPointInfo(slot->getBodyContactPointInfo());
+                body->removeFromWorld();
+                body = slot->getActorBody();
+                body->setTransform(slot->getMtx());
+                body->addToWorld();
+                body->setContactPointInfo(slot->getBodyContactPointInfo());
             }
 
-            item_body->disableContactLayer(ksys::phys::ContactLayer::EntityGround);
-            item_body->disableContactLayer(ksys::phys::ContactLayer::EntityGroundRough);
-            item_body->disableContactLayer(ksys::phys::ContactLayer::EntityGroundSmooth);
-            item_body->setGravityFactor(item_gravity);
-            item_body->setContactLayer(
-                mgr->mFlags.isOn(PlayerCarryBoxMgr::Flag::IsPutMarkerInRange) ?
-                    ksys::phys::ContactLayer::EntitySmallObject :
-                    ksys::phys::ContactLayer::EntityNoHit);
-            item_body->setSystemGroupHandler(mSystemGroupHandler2);
-            item_body->setContactNone();
+            body->disableContactLayer(ksys::phys::ContactLayer::EntityGround);
+            body->disableContactLayer(ksys::phys::ContactLayer::EntityGroundRough);
+            body->disableContactLayer(ksys::phys::ContactLayer::EntityGroundSmooth);
+            body->setGravityFactor(item_gravity);
+            body->setContactLayer(mgr->mFlags.isOn(PlayerCarryBoxMgr::Flag::IsPutMarkerInRange) ?
+                                      ksys::phys::ContactLayer::EntitySmallObject :
+                                      ksys::phys::ContactLayer::EntityNoHit);
+            body->setSystemGroupHandler(mSystemGroupHandler2);
+            body->setContactNone();
 
             sead::Vector3f item_velocity;
             item_velocity.x = item_dir.x * item_speed;
             item_velocity.y = 0.0f;
             item_velocity.z = item_dir.z * item_speed;
             item_velocity += sead::Vector3f::ey * item_height * (1.0f / t2) * 8.0f;
-            item_body->setLinearVelocity(item_velocity);
-            item_body->enableGroundCollision(true);
-            item_body->enableWaterCollision(true);
-            item_body->setLinearDamping(0.0f);
-            item_body->setAngularDamping(0.0f);
-            item_body->addToWorld();
+            body->setLinearVelocity(item_velocity);
+            body->enableGroundCollision(true);
+            body->enableWaterCollision(true);
+            body->setLinearDamping(0.0f);
+            body->setAngularDamping(0.0f);
+            body->addToWorld();
 
             if (slot->isFairy() || slot->isTypeInsect()) {
                 const f32 spin =
@@ -651,7 +651,7 @@ void CarriedItemSlots::launchItemBodiesTowardTarget(ksys::phys::RigidBody* box_b
                 spin_mtx.toQuat(spin_quat);
 
                 sead::Quatf body_quat;
-                item_body->getRotation(&body_quat);
+                body->getRotation(&body_quat);
                 body_quat.inverse();
                 body_quat.normalize();
 
@@ -667,13 +667,13 @@ void CarriedItemSlots::launchItemBodiesTowardTarget(ksys::phys::RigidBody* box_b
                     axis = -axis;
 
                 const f32 angle = 2.0f * sead::Mathf::acos(sead::Mathf::abs(delta.w));
-                item_body->setAngularVelocity(axis * (angle * 4.0f / t2));
+                body->setAngularVelocity(axis * (angle * 4.0f / t2));
             } else {
                 sead::Vector3f angular_velocity;
                 angular_velocity.x = sead::GlobalRandom::instance()->getF32() * 4.0f - 2.0f;
                 angular_velocity.y = sead::GlobalRandom::instance()->getF32() * 4.0f - 2.0f;
                 angular_velocity.z = sead::GlobalRandom::instance()->getF32() * 4.0f - 2.0f;
-                item_body->setAngularVelocity(angular_velocity);
+                body->setAngularVelocity(angular_velocity);
             }
 
             slot->getBodyContactPointInfo()->subscribeAllLayers();
