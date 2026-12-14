@@ -88,6 +88,7 @@ class RootAi;
 class LifeRecoverInfo;
 class Actor;
 class ActorCreator;
+class ActorParts;
 class ActorLinkConstDataAccess;
 class ActorParam;
 class Attention;
@@ -369,8 +370,7 @@ public:
     virtual void m60();
     virtual void m61();
     virtual bool shouldUnload(u32* out_reason);
-    /// Prepares the actor for the calc phase after it has been initialised.
-    virtual void enterCalcSetup();
+    virtual void m63();
     virtual void onEnterCalcInit();
     virtual void updateLodStuff();
     virtual void m66();
@@ -411,7 +411,8 @@ public:
     chm::Object* getChemicalObject(s32 index);
     virtual PlayerArmors* getArmors();
     virtual void m100();
-    virtual void m101();
+    /// Returns the actor's "parts" actor list, or null for actors that have no parts.
+    virtual ActorParts* getPartsActorList() { return nullptr; }
     virtual int getExtraHeapSize();
     virtual void m103();
     int handleMessage(const Message& message) override;
