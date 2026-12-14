@@ -781,7 +781,7 @@ bool Manager::someWeirdHardcodedCheck_KorokOrGanonOrBowling(act::Actor* actor) {
     }
 
     if (!mActiveContext2 && mAliveEventFlowCount > 0) {
-        if (actor->getUnk1a0())
+        if (actor->getAiInhibitor())
             return false;
 
         map::Object* obj = actor->getMapObject();
