@@ -66,8 +66,11 @@ class PlacementMap {
         StaticLoaded = 1,
         DynamicLoadStarted = 2,
         DynamicLoaded = 3,
-        _4 = 4,
-        _5 = 5,  // x_9 takes initStatus from 4 to 5 in pmm->updateHkscLoadStatuesMaybe()
+        /// Dynamic map objects have spawned; their static compound instances were disabled and
+        /// the static compound actors are being removed.
+        DynamicUnloadStarted = 4,
+        /// The static compound actors are gone; the dynamic group is released next.
+        DynamicUnloaded = 5,
     };
     KSYS_CHECK_SIZE_NX150(InitStatus, 4);
 

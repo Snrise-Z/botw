@@ -4,12 +4,10 @@
 #include <nn/util/util_IntrusiveList.h>
 #include "KingSystem/System/UI/ui2dTextureInfo.h"
 #include "KingSystem/Utils/Types.h"
+#include "common/aglTextureEnum.h"
 
 namespace agl {
 class TextureData;
-
-/// The component selection of a texture; not declared by the (not yet decompiled) agl headers.
-enum class TextureCompSel;
 }  // namespace agl
 
 namespace eui {

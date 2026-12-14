@@ -50,24 +50,37 @@ private:
     };
 
     enum Flag : u16 {
-        _1 = 0x1,
-        _2 = 0x2,
+        /// Set once the tag has run its first calc; the link watchers only run while it is set.
+        IsActivated = 0x1,
+        /// Whether the watched object has an MtxCopyCreate link whose triggering link must be
+        /// recorded (see mTriggeredLinkIndex); set by canWakeUp().
+        TrackMtxCopyLink = 0x2,
         /// NAnd/NOr: the game data flag state is inverted.
         IsNegated = 0x4,
         /// Whether the game data flag is currently set.
         IsFlagSet = 0x8,
-        _10 = 0x10,
-        _20 = 0x20,
+        /// Whether the watched links currently satisfy the link condition.
+        Triggered = 0x10,
+        /// The game data flag state read when the tag was initialised; used by tags that do not
+        /// react to watched link state changes (NoChangeSignal).
+        IsFlagSetSaved = 0x20,
         /// "NoChangeSignal": don't react to state changes of the watched links.
         NoChangeSignal = 0x40,
-        _80 = 0x80,
+        /// Pending request to trigger the linked actors; cleared once they have been triggered.
+        Pulse = 0x80,
         SaveFlagOnOffType1 = 0x100,
         SaveFlagOnOffType2 = 0x200,
-        _400 = 0x400,
-        _800 = 0x800,
-        _1000 = 0x1000,
-        _2000 = 0x2000,
-        _4000 = 0x4000,
+        /// Whether the effective link state is on (the game data flag, taking IsNegated into
+        /// account).
+        IsOn = 0x400,
+        /// Set on the frame the effective link state turns on.
+        IsOnEdge = 0x800,
+        /// Set when a flag change requires an extra job push; cleared after each calc.
+        NeedsJobPush = 0x1000,
+        /// Set when the number of triggered links changed; used by the pulse logic.
+        CountChanged = 0x2000,
+        /// Set for pulse link tags when they enter the calc job.
+        IsPulse = 0x4000,
     };
     using Flags = sead::TypedBitFlag<Flag, u16>;
 
@@ -91,12 +104,15 @@ private:
     /// Bit set for every watched link that is currently triggered (up to 96 links).
     /* 0x1d0 */ u32 mTriggeredBits[3]{};
     /* 0x1dc */ Type mType = Type::And;
-    /* 0x1dd */ u8 _1dd = 0xff;
-    /* 0x1de */ bool _1de = false;
-    /* 0x1df */ u8 _1df = 0xff;
+    /// Number of job queues pushed by requestJobPush(), or 0xff when none.
+    /* 0x1dd */ u8 mPushedJobQueueCount = 0xff;
+    /* 0x1de */ bool mSkipCalc = false;
+    /// Index of the MtxCopyCreate link recorded by isTriggered() while TrackMtxCopyLink is set.
+    /* 0x1df */ u8 mTriggeredLinkIndex = 0xff;
     /* 0x1e0 */ Flags mFlags;
     /* 0x1e2 */ s8 mCount = 0;
-    /* 0x1e3 */ u8 _1e3 = 0;
+    /// One-frame latch used to avoid re-applying a forced save flag change.
+    /* 0x1e3 */ u8 mSaveFlagLatch = 0;
     /* 0x1e4 */ u32 mPrevFrame = 0;
     /* 0x1e8 */ u32 mFlagFrame = 0;
     /* 0x1ec */ sead::Atomic<u32> mJobTypeMask = 0;

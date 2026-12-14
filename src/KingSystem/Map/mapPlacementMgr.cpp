@@ -368,8 +368,7 @@ bool PlacementMgr::calcRemoveInnerData() {
         if (mFlags.isOff(MgrFlag::DestroyManagers)) {
             x_3();
             for (s32 i = 0; i < 0x40; ++i)
-                mPlacementMapMgr->mMaps[i + mPlacementMapMgr->mPhysicsMapStartIdx]
-                    .unloadStaticMubin();
+                mPlacementMapMgr->mMaps[i + mPlacementMapMgr->mNumMaps].unloadStaticMubin();
             mPlacementActors->setNumInUseForStaticGroup(mNumStaticObjs);
         } else {
             delete mPlacementMapMgr;

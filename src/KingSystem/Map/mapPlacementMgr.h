@@ -126,7 +126,7 @@ public:
         LoadingMaps = 0x200,
         mDgnMerge = 0x1000,
         _10000 = 0x10000,
-        _20000 = 0x20000,
+        NeedsTreeRebuild = 0x20000,
         /// Set once a traverse has produced traversal results.
         DidTraverse = 0x400,
         /// Set when the placement sub-managers were created for the current stage; they are
@@ -237,7 +237,8 @@ public:
     bool mThreadStarted = false;
     bool _689 = false;
     bool _68a = false;
-    u32 _68c;
+    /// Bit 0: load StaticCompoundForAutoGenMU resources for dynamically loaded maps.
+    u32 mAutoGenMUFlags;
     sead::TypedBitFlag<StateFlag, u32> mStateFlags;  // 0x690
     u32 mMessage = 0;
     u32 mJobType = 0;
