@@ -79,6 +79,10 @@ public:
     /// The body (0x7100d13bb8) has not been decompiled yet; only its signature is known.
     bool isMagneGrabbed() const;
 
+    /// Returns whether the accessed actor's magnet component reports the player standing on it.
+    /// The body (0x7100d13d10) has not been decompiled yet; only its signature is known.
+    bool isPlayerStandingOnActorMaybe() const;
+
     /// Returns whether the accessed actor's character controller is in its "Swimming" form.
     /// The body (0x7100d13dbc) has not been decompiled yet; only its signature is known.
     bool isSwimming() const;
@@ -258,6 +262,9 @@ ksys::map::Object* findLinkReferenceObj(const ActorLinkConstDataAccess& accessor
 
 /// Returns the accessed actor's velocity, or the zero vector if there is no actor.
 const sead::Vector3f& getVelocity(const ActorLinkConstDataAccess& accessor);
+
+/// Returns the accessed actor's angular velocity, or the zero vector if there is no actor.
+const sead::Vector3f& getAngularVelocity(const ActorLinkConstDataAccess& accessor);
 
 /// Writes the accessed actor's gravity to @a out. Returns whether the actor was available.
 bool getGravity(const ActorLinkConstDataAccess& accessor, sead::Vector3f* out);

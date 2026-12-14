@@ -28,6 +28,8 @@ public:
                     nn::ui2d::Layout* layout, nn::ui2d::TextBox* text_box,
                     nn::ui2d::Layout* layout2) override;
 
+    TagProcessor* getTagProcessor() const { return mTagProcessor; }
+
 protected:
     const MessageSet* mMessageSet;  // 0x08
     TagProcessor* mTagProcessor;    // 0x10
