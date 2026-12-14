@@ -13,5 +13,4 @@ target_sources(uking PRIVATE
   frmSoundCalcThread.h
   frmSystem.cpp
   frmSystem.h
-  seadSingleScreenMethodTreeMgr.h
 )

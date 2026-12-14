@@ -11,6 +11,7 @@
 #include <nn/ui2d/ui2d_Types.h>
 #include <nn/util.h>
 #include "KingSystem/System/UI/nnFontWordWrapCallback.h"
+#include "KingSystem/System/UI/ui2dRect.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace nn::font {
@@ -93,6 +94,9 @@ public:
     nn::font::FontBase* GetFont() const;
     s32 GetStringBufferLength() const;
     void SetFontSize(const Size& size);
+
+    /// @return the rectangle the text is currently drawn in, relative to the pane.
+    Rect GetTextDrawRect() const;
 
 protected:
     const char16_t* mString;                         // 0xe0
