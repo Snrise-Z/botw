@@ -141,7 +141,7 @@ void AutoPlacementMgr::actorCreateCallback(ksys::act::Actor* actor) {
     HeldActor* held = mHeldActor;
     if (!held) {
         if (mCurrentPlacement->mNearFlag != 0xFF) {
-            actor->setFlag(ksys::act::Actor::ActorFlag::_2a);
+            actor->setFlag(ksys::act::Actor::ActorFlag::IsAutoPlacementNear);
             actor->setFlag(ksys::act::Actor::ActorFlag::IsAutoPlaced);
         }
         return;
