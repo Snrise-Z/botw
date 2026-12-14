@@ -6,7 +6,6 @@
 #include "KingSystem/Event/evtManager.h"
 #include "KingSystem/XLink/xlinkActorEffects.h"
 #include "xlink2/xlink2Event.h"
-#include "xlink2/xlink2EventELink.h"
 #include "xlink2/xlink2EventSLink.h"
 #include "xlink2/xlink2HandleELink.h"
 #include "xlink2/xlink2HandleSLink.h"
