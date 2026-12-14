@@ -136,19 +136,26 @@ public:
     };
 
     enum class ActorFlag {
-        _5 = 0x5,
-        _a = 0xa,
-        _18 = 0x18,
+        /// Set while the actor's model bind info is locked and may no longer be changed.
+        IsModelBindInfoLocked = 0x5,
+        /// Set while the actor is alive (see isAlive()).
+        IsAlive = 0xa,
+        /// Set while the actor is frozen by the stasis rune.
+        IsStasised = 0x18,
         /// Set on actors that the event manager ignores when deciding which actors to keep alive.
         IsExcludedFromEvents = 0x1c,
-        _25 = 0x25,
+        /// Set on actors that have been deleted and may no longer be used as a target.
+        IsDeleted = 0x25,
         IsAutoPlaced = 0x29,
-        _2a = 0x2a,
-        _2b = 0x2b,
+        /// Set on actors that were spawned as part of a nearby auto-placement.
+        IsAutoPlacementNear = 0x2a,
+        /// Set on weapons that are sheathed (not held in hand).
+        IsSheathed = 0x2b,
         /// Set on actors whose own message transceiver must not be used;
         /// ActorLinkConstDataAccess::getMessageTransceiverId returns a default id instead.
         IsMessageTransceiverDisabled = 0x2e,
-        _33 = 0x33,
+        /// Set on actors whose behaviour is driven by an animal timeline.
+        UsesAnimalTimeline = 0x33,
         UseOcclusionQuery = 0x39,
     };
 
@@ -159,9 +166,10 @@ public:
         /// Set on actors whose transformation is driven by the player (e.g. held equipment).
         PlayerControl = 0x200,
         /// Set on actors that the actor system must not delete on its own (for example because an
-        /// AI action keeps a link to them).
-        NoSystemDelete = 0x2000,
-        _8000 = 0x8000,
+        /// AI action keeps a link to them; "IsNoSystemDelete" on the creating actor).
+        IsNoSystemDelete = 0x2000,
+        /// Set once the actor is dead (life reached zero).
+        IsDead = 0x8000,
         /// Set while the actor is on guard (e.g. an enemy investigating a sound) but has not
         /// fully noticed the target yet.
         IsAlert = 0x1000000,
@@ -218,6 +226,7 @@ public:
     const sead::Matrix34f& getMtx() const { return mMtx; }
     gsys::Model* getModel() const { return mModel; }
     const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
+    void getHomeMtx(sead::Matrix34f* out) const;
     void getHomePos(sead::Vector3f* pos) const;
     /// Fills @a pos with the actor's world position (offset by its local drop offset).
     bool x_18(sead::Vector3f* pos) const;
@@ -231,8 +240,8 @@ public:
     void x_15(const sead::Vector3f* pos, const sead::Vector3f* rot);
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
-    /// An unknown pointer that, when set, inhibits the actor's AI.
-    void* getUnk1a0() const { return _1a0; }
+    /// A pointer that, when set, inhibits the actor's AI and distance-based unloading.
+    void* getAiInhibitor() const { return mAiInhibitor; }
     phys::RagdollInstance* getPhysicsField70() const;
 
     /// Adds the bone handle to this actor's list of bound bone handles.
@@ -273,9 +282,11 @@ public:
     void setFlag(ActorFlag flag);
     void setFlag(ActorFlag flag, bool on);
 
-    /// Binds `info` to this actor, unless binding has already been locked with ActorFlag::_5.
+    /// Binds `info` to this actor, unless binding has already been locked with
+    /// ActorFlag::IsModelBindInfoLocked.
     void setModelBindInfo(ModelBindInfo* info);
-    /// Clears the model bind info, unless binding has already been locked with ActorFlag::_5.
+    /// Clears the model bind info, unless binding has already been locked with
+    /// ActorFlag::IsModelBindInfoLocked.
     void clearModelBindInfo(ModelBindInfo* info);
 
     bool deleteEx(DeleteType type, DeleteReason reason, bool* ok = nullptr);
@@ -422,9 +433,9 @@ public:
 
     void onEnterDelete_() override;
 
-    sead::Atomic<bool>& get68c() { return _68c; }
-    sead::Atomic<bool>& get68f() { return _68f; }
-    float get6f0() const { return _6f0; }
+    sead::Atomic<bool>& getEventBlocked() { return mIsEventBlocked; }
+    sead::Atomic<bool>& getInWater() { return mIsInWater; }
+    float getWaterSurfaceY() const { return mWaterSurfaceY; }
 
     xlink::ActorEffects* getXLink() const { return mXLink; }
 
@@ -449,7 +460,19 @@ public:
 
     void xlinkEventOn(s32 event, bool x, bool y);
 
+    void nullsub_4648();
     void nullsub_4649();  // Some kind of logging which has been excluded from the build?
+
+    /// Deletes the actor if its placement object has been unlinked.
+    void deleteIfPlacementStuff();
+    /// Decrements the timer that delays job pushes.
+    void decrementSkipJobPushTimer();
+    /// Finalises pre-delete preparation; always reports that it is done.
+    PreDeletePrepareResult isDonePreparingForPreDelete();
+    /// Updates the velocity-related state. Called by the job push handling.
+    void x_14(bool arg);
+    /// Handles model fade in/out and delete distance checks.
+    void x_16();
 
     sead::TypedBitFlag<ActorFlag2>& getActorFlags2() { return mActorFlags2; }
     const sead::TypedBitFlag<ActorFlag2>& getActorFlags2() const { return mActorFlags2; }
@@ -473,9 +496,9 @@ protected:
     friend class as::IntSelector;
     friend class uking::AutoPlacementMgr;
 
-    struct Unk1 {
+    struct ActorRef {
         Actor* actor;
-        u32 _4;
+        u32 flags;
     };
 
     struct Unk2 {
@@ -494,9 +517,9 @@ protected:
 
     /* 0x190 */ sead::Atomic<phys::RigidBody*> mMainBody = nullptr;
     /* 0x198 */ sead::Atomic<phys::RigidBody*> mTgtBody = nullptr;
-    /* 0x1a0 */ void* _1a0 = nullptr;
+    /* 0x1a0 */ void* mAiInhibitor = nullptr;
     /* 0x1a8 */ void* _1a8 = nullptr;
-    /* 0x1b0 */ Unk1 mUnk1;
+    /* 0x1b0 */ ActorRef mSelfRef;
     /// Scheduling priority used for this actor's calc jobs; set by the actor class itself.
     /* 0x1c0 */ u32 mJobPriority = 3;
 
@@ -599,10 +622,10 @@ protected:
     /* 0x689 */ sead::Atomic<bool> _689 = false;
     /* 0x68a */ sead::Atomic<bool> _68a = false;
     /* 0x68b */ sead::Atomic<bool> mNoFadeInCreate = false;
-    /* 0x68c */ sead::Atomic<bool> _68c = false;
+    /* 0x68c */ sead::Atomic<bool> mIsEventBlocked = false;
     /* 0x68d */ sead::Atomic<bool> _68d = false;
     /* 0x68e */ sead::Atomic<bool> _68e = false;
-    /* 0x68f */ sead::Atomic<bool> _68f = false;
+    /* 0x68f */ sead::Atomic<bool> mIsInWater = false;
     /* 0x690 */ bool _690 = false;
     /* 0x691 */ bool _691 = false;
     /* 0x694 */ sead::Atomic<int> mFadeOutDeleteType = 0;
@@ -618,7 +641,7 @@ protected:
     /* 0x6e4 */ float _6e4 = 0.0;
     /* 0x6e8 */ float _6e8 = -1.0;
     /* 0x6ec */ int _6ec = 0;
-    /* 0x6f0 */ float _6f0 = -1.0;
+    /* 0x6f0 */ float mWaterSurfaceY = -1.0;
     /* 0x6f4 */ float _6f4 = 0.0;
     /* 0x6f8 */ float _6f8 = 0.0;
     /* 0x6fc */ int _6fc = 0;
@@ -654,14 +677,14 @@ protected:
     /* 0x828 */ mii::HylianInfo* mUMiiHylianInfo = nullptr;
 
     /* 0x830 */ float _830 = 1.0;
-    /* 0x834 */ int _834 = 0;
-    /* 0x838 */ int _838 = 0;
+    /* 0x834 */ int mMiiMouthType = 0;
+    /* 0x838 */ int mMiiEyebrowType = 0;
 
 private:
     enum class HandleMessageResult {
-        _0,
-        _1,
-        _2,
+        NotHandled,
+        Handled,
+        HandledAndRefreshState,
     };
 
     HandleMessageResult doHandleMessage_(const Message& message);

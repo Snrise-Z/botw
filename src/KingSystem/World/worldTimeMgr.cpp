@@ -310,7 +310,7 @@ void TimeMgr::calc_() {
     if (mWasBloodyDay && mTime > 12_h)
         mWasBloodyDay = false;
 
-    _d0 = 1.0;
+    mTimeScale = 1.0;
 
     switch (mTimeUpdateMode) {
     case TimeUpdateMode::Normal: {
@@ -327,7 +327,7 @@ void TimeMgr::calc_() {
         if (!mFindDungeonActivated && mTime >= 11_h)
             mTime = 11_h;
 
-        _d0 = sead::Mathf::clampMin(mTimeStep / DefaultTimeStep, 1.0);
+        mTimeScale = sead::Mathf::clampMin(mTimeStep / DefaultTimeStep, 1.0);
         mBloodMoonTimer += delta;
         break;
     }

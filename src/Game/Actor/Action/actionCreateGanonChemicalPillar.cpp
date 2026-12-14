@@ -36,7 +36,7 @@ bool CreateGanonChemicalPillar::init_(sead::Heap* heap) {
     if (!sead::IsDerivedFrom<ksys::act::Actor>(actor))
         return false;
 
-    actor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::NoSystemDelete);
+    actor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsNoSystemDelete);
     mProcLink.acquire(actor, false);
     return true;
 }
