@@ -19,8 +19,8 @@ EventFlow* sCurrentEventFlow;
 EventFlow::EventFlow() : mState(0), mName(), mEntryPointName(), mEventInfo() {
     mNumProcs = 0;
     mProcs = nullptr;
-    _138 = sead::Vector2f::zero;
-    _140 = sead::Vector2f::zero;
+    mLastPlayerPos = sead::Vector2f::zero;
+    mLastPlayerDir = sead::Vector2f::zero;
     mCounter = 0;
     mIndex = -1;
     mResource = nullptr;
