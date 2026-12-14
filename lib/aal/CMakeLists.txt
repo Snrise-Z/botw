@@ -141,6 +141,7 @@ add_library(aal OBJECT
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AuxBusCtrl.cpp
   src/aal/AuxBusDataCtrl.cpp
+  src/aal/AuxBusDataSerialCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
   src/aal/DevAssetServer.cpp
   src/aal/DeviceType.cpp
@@ -163,6 +164,7 @@ add_library(aal OBJECT
   src/aal/RollOffCurveXmlReader.cpp
   src/aal/RollOffCurveXmlWriter.cpp
   src/aal/SDKFoundation.cpp
+  src/aal/SoundGroup.cpp
   src/aal/SpeakerBalanceUnifierMgr.cpp
   src/aal/StreamingViewer.cpp
   src/aal/SystemAccessor.cpp

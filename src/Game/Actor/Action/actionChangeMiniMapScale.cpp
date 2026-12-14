@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionChangeMiniMapScale.h"
 
+#include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+
 namespace uking::action {
 
 ChangeMiniMapScale::ChangeMiniMapScale(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -12,6 +14,12 @@ bool ChangeMiniMapScale::init_(sead::Heap* heap) {
 
 void ChangeMiniMapScale::loadParams_() {
     getDynamicParam(&mScaleLevel_d, "ScaleLevel");
+}
+
+bool ChangeMiniMapScale::oneShot_() {
+    if (mScaleLevel_d)
+        ksys::gdt::setFlag_App_Map_ForceSetScaleLevelWhenMiniMap(*mScaleLevel_d, false);
+    return true;
 }
 
 }  // namespace uking::action
