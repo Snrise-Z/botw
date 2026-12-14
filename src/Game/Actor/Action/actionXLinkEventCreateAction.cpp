@@ -44,11 +44,12 @@ bool XLinkEventCreateAction::oneShot_() {
 
                 auto* event = handle.getEvent();
                 if (event != nullptr && event->getCreateId() == u32(handle.getCreateId())) {
-                    // EventELink::mDelayEmitParam._0xf8 (0x190) is private in the xlink2 header;
-                    // it points at an object whose flag word is at offset 0x20.
-                    auto* target = *reinterpret_cast<void**>(reinterpret_cast<u8*>(event) + 0x190);
-                    if (target != nullptr)
-                        *reinterpret_cast<u32*>(reinterpret_cast<u8*>(target) + 0x20) |= 0x10;
+                    // The delay-emit parameter is private in the xlink2 header, so address its
+                    // declared trailing target pointer through a view of its layout.
+                    auto* delay_tail = reinterpret_cast<EventELinkDelayEmitTail*>(
+                        reinterpret_cast<u8*>(event) + sizeof(xlink2::Event));
+                    if (delay_tail->mTarget != nullptr)
+                        delay_tail->mTarget->mFlags |= 0x10;
                     elink_created = true;
                 }
             }
