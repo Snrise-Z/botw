@@ -48,6 +48,8 @@ target_sources(uking PRIVATE
   actGanonBeastGrudgeMarkMgr.h
   actGiantArmor.cpp
   actGiantArmor.h
+  actGiantArmorChemicalState.h
+  actGiantArmorDamageRateProvider.h
   actGuardianAimBeamState.cpp
   actGuardianAimBeamState.h
   actHeroRelicBattleMessage.h
