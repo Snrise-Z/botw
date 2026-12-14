@@ -1,6 +1,7 @@
 #pragma once
 
 #include <hostio/seadHostIONode.h>
+#include <prim/seadSafeString.h>
 
 namespace agl::utl {
 
@@ -10,6 +11,8 @@ class INamedObj : public sead::hostio::Node {
 public:
     INamedObj();
     virtual ~INamedObj();
+
+    static const sead::SafeString& getDefaultGroupName();
 };
 
 }  // namespace agl::utl

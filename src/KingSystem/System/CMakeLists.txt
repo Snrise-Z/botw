@@ -70,7 +70,6 @@ target_sources(uking PRIVATE
     UI/euiMessageString.h
     UI/euiMultiArcResourceAccessor.h
     UI/euiMultiFilterMaterial.h
-    UI/euiMultiFilterRenderBuffer.h
     UI/euiNormalButton.h
     UI/euiNwAllocator.h
     UI/euiPartsEx.h
@@ -86,6 +85,7 @@ target_sources(uking PRIVATE
     UI/euiTapButton.cpp
     UI/euiTapButton.h
     UI/euiTraceGaugeControl.h
+    UI/euiTwoTouchCheckKeepButton.cpp
     UI/euiTwoTouchCheckKeepButton.h
     UI/euiTagProcessor.h
     UI/euiTextBoxEx.cpp

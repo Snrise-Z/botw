@@ -6,31 +6,31 @@ namespace gsys {
 
 ParticleConfig::ParticleConfig()
     : IParameterIO("ptclconf", 0),
-      mGpuParticleHeapSize(0x100000, "gpu_particle_heap_size", "GpuParticleHeapSize", &mData2),
-      mEffectModelHeapSize(0x20000, "EffectModelHeapSize", "effect_model_heap_size", &mData2),
+      mGpuParticleHeapSize(0x100000, "gpu_particle_heap_size", "GpuParticleHeapSize", &mParamObj),
+      mEffectModelHeapSize(0x20000, "EffectModelHeapSize", "effect_model_heap_size", &mParamObj),
       mPtclEmitCallbackHeapSize(0x10000, "ptcl_emit_callback_heap_size", "PtclEmitCallbackHeapSize",
-                                &mData2),
+                                &mParamObj),
       mEnableParticleLinearDepth(true, "enable_particle_lineardepth", "EnableParticleLinearDepth",
-                                 &mData2),
+                                 &mParamObj),
       mEnableBatchProcessStreamOut(true, "enable_batck_process_streamout",
-                                   "EnableBatchProcessStreamOut", &mData2),  // typo: batck
+                                   "EnableBatchProcessStreamOut", &mParamObj),  // typo: batck
       mLightMapName0(sead::FixedSafeString<0x40>("Default"), "light_map_name_0", "ライトマップ0",
-                     &mData2),
+                     &mParamObj),
       mLightMapName1(sead::FixedSafeString<0x40>("Default"), "light_map_name_1", "ライトマップ1",
-                     &mData2),
+                     &mParamObj),
       mLightMapName2(sead::FixedSafeString<0x40>("Default"), "light_map_name_2", "ライトマップ2",
-                     &mData2),
+                     &mParamObj),
       mLightMapName3(sead::FixedSafeString<0x40>("Default"), "light_map_name_3", "ライトマップ3",
-                     &mData2),
+                     &mParamObj),
       mLightMapName4(sead::FixedSafeString<0x40>("Default"), "light_map_name_4", "ライトマップ4",
-                     &mData2),
+                     &mParamObj),
       mLightMapName5(sead::FixedSafeString<0x40>("Default"), "light_map_name_5", "ライトマップ5",
-                     &mData2),
+                     &mParamObj),
       mLightMapName6(sead::FixedSafeString<0x40>("Default"), "light_map_name_6", "ライトマップ6",
-                     &mData2),
+                     &mParamObj),
       mLightMapName7(sead::FixedSafeString<0x40>("Default"), "light_map_name_7", "ライトマップ7",
-                     &mData2) {
-    addObj(&mData2, "ParticleConfig");
+                     &mParamObj) {
+    addObj(&mParamObj, "ParticleConfig");
 }
 
 const char* ParticleConfig::getLightMapName(unsigned int index) const {

@@ -267,9 +267,9 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(ResourceSizeInfo, 0x18);
     struct GetResourceSizeInfoArg {
-        bool flag1;
-        bool flag4_try_decomp;
-        bool flag2;
+        bool path_variant1;
+        bool compressed;
+        bool path_variant2;
         u32 alloc_size;
         sead::ArchiveRes* archive_res;
         sead::FileDevice* file_device;

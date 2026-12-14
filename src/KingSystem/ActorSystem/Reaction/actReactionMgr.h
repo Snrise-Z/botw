@@ -6,8 +6,8 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
-class BaseProc;
-}
+class Actor;
+}  // namespace ksys::act
 
 namespace ksys::phys {
 class LayerContactPointInfo;
@@ -27,11 +27,11 @@ public:
     virtual ~ReactionMgr();
 
 private:
-    /* 0x28 */ act::BaseProc* mFieldProc = nullptr;
-    /* 0x30 */ act::BaseProc* mHitProc = nullptr;
-    /* 0x38 */ act::BaseProc* mChemicalProc = nullptr;
-    /* 0x40 */ act::BaseProc* mLocatorEffectProc = nullptr;
-    /* 0x48 */ act::BaseProc* mPlayerFootStepProc = nullptr;
+    /* 0x28 */ act::Actor* mFieldProc = nullptr;
+    /* 0x30 */ act::Actor* mHitProc = nullptr;
+    /* 0x38 */ act::Actor* mChemicalProc = nullptr;
+    /* 0x40 */ act::Actor* mLocatorEffectProc = nullptr;
+    /* 0x48 */ act::Actor* mPlayerFootStepProc = nullptr;
 
     /* 0x50 */ act::BaseProcHandle mFieldHandle;
     /* 0x60 */ act::BaseProcHandle mHitHandle;
@@ -43,16 +43,18 @@ private:
     /* 0xa8 */ ReactionSLinkEmitter* mSLinkEmitter = nullptr;
 
     /* 0xb0 */ bool mInitialized = false;
-    /* 0xb4 */ u32 _b4 = 0;
+    /* 0xb4 */ f32 mTime = 0.0f;
     /* 0xb8 */ u32 mFlags = 0;
 
     /* 0xc0 */ phys::LayerContactPointInfo* mFieldContactPointInfo = nullptr;
     /* 0xc8 */ phys::LayerContactPointInfo* mHitContactPointInfo = nullptr;
     /* 0xd0 */ ReactionPhysPtrArray* mPhysPtrArray = nullptr;
-    /* 0xd8 */ void* _d8 = nullptr;
+    /// Cached player actor, used to emit player footstep reactions.
+    /* 0xd8 */ act::Actor* mPlayer = nullptr;
 
     /* 0xe0 */ DebugMessage mDebugMessage{"リアクション"};
 
+    /// Only zero-initialised by the constructor; no other code in the binary reads it.
     /* 0x170 */ u8 _170[0x10] = {};
 };
 KSYS_CHECK_SIZE_NX150(ReactionMgr, 0x180);

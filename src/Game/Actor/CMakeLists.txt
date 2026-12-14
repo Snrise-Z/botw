@@ -25,6 +25,8 @@ target_sources(uking PRIVATE
   actASEvents.cpp
   actASEvents.h
   actBeamBase.h
+  actBoneHandleWithAccessKey.cpp
+  actBoneHandleWithAccessKey.h
   actBoneRotationHandle.cpp
   actBoneRotationHandle.h
   actBullet.h
@@ -63,6 +65,7 @@ target_sources(uking PRIVATE
   actRoot7.h
   actSharpWeaponAddParam.h
   actSineEaseTimer.h
+  actSiteBoss.h
   actTargetInfo.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
