@@ -1,6 +1,7 @@
 project(aal CXX ASM)
 
 add_library(aal OBJECT
+  include/aal/Arbiter.h
   include/aal/AssetInfo.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h
@@ -31,6 +32,7 @@ add_library(aal OBJECT
   include/aal/FxReverbI3DL2.h
   include/aal/FxReverbI3DL2ExpParamSetter.h
   include/aal/FxReverbI3DL2InitializeArg.h
+  include/aal/GroupMgr.h
   include/aal/Handle.h
   include/aal/IAssetInfoReadable.h
   include/aal/IAudioFrameProcess.h
@@ -55,8 +57,10 @@ add_library(aal OBJECT
   include/aal/SimpleTimedFader.h
   include/aal/SoundParam.h
   include/aal/SoundSource.h
+  include/aal/SoundSourceUnifier.h
   include/aal/SpatialCalcResult.h
   include/aal/SpatialCalculator.h
+  include/aal/SpatialCalculatorPool.h
   include/aal/SpatialPlayingParam.h
   include/aal/SpatialPlayingParamPool.h
   include/aal/SpeakerBalanceUnifierMgr.h
@@ -69,6 +73,7 @@ add_library(aal OBJECT
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/SoundThread.h
+  src/Arbiter.cpp
   src/AudioMetaReader.cpp
   src/AuxBusMgr.cpp
   src/ConeFactory.cpp

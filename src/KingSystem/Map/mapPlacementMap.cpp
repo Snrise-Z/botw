@@ -354,13 +354,15 @@ bool PlacementMap::x_6() {
 
     for (int i = 0; i < num_objs; i++) {
         Object* obj = mPa->getObj(mDynamicGroupIdx, i);
-        obj->setFlags0(Object::Flag0::_4000);
+        obj->setFlags0(Object::Flag0::DynamicGroupActor);
 
         const auto& flags = obj->getFlags0();
-        if (flags.isOn(Object::Flag0::_2) || flags.isOn(Object::Flag0::_4)) {
-            ret &= flags.isOn(Object::Flag0::_80);
+        if (flags.isOn(Object::Flag0::MapPassiveSpawnRequested) ||
+            flags.isOn(Object::Flag0::ActorSpawnRequested)) {
+            ret &= flags.isOn(Object::Flag0::ActorSpawned);
         }
-        if (flags.isOn(Object::Flag0::_10000) || flags.isOn(Object::Flag0::_80000000)) {
+        if (flags.isOn(Object::Flag0::GenGroupSpawnInProgress) ||
+            flags.isOn(Object::Flag0::ActorSpawnPending)) {
             ret = false;
         }
     }
