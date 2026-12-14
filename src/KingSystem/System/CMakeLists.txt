@@ -20,6 +20,7 @@ target_sources(uking PRIVATE
     UI/euiAnimatorSet.h
     UI/euiBoundingEx.h
     UI/euiBoxCursorMgr.h
+    UI/euiBoxCursorControl.h
     UI/euiAnimator.h
     UI/euiAnimButton.h
     UI/euiButtonBase.h
@@ -33,6 +34,8 @@ target_sources(uking PRIVATE
     UI/euiConstantBuffer.h
     UI/euiControlBase.cpp
     UI/euiControlBase.h
+    UI/euiControlCreator.cpp
+    UI/euiControlCreator.h
     UI/euiDecisionButton.cpp
     UI/euiDecisionButton.h
     UI/euiDragButton.cpp
@@ -68,6 +71,7 @@ target_sources(uking PRIVATE
     UI/euiMultiArcResourceAccessor.h
     UI/euiMultiFilterMaterial.h
     UI/euiMultiFilterRenderBuffer.h
+    UI/euiNormalButton.h
     UI/euiNwAllocator.h
     UI/euiPartsEx.h
     UI/euiPictureEx.h
@@ -76,6 +80,8 @@ target_sources(uking PRIVATE
     UI/euiScreenMgr.cpp
     UI/euiSelectButton.h
     UI/euiSharcArchive.h
+    UI/euiTraceGaugeControl.h
+    UI/euiTwoTouchCheckKeepButton.h
     UI/euiTagProcessor.h
     UI/euiUIController.h
     UI/euiUniteButton.cpp

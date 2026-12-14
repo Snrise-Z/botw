@@ -40,7 +40,8 @@ private:
     s32 mElementCount;                       // 0x184
     f32 mLineWidth;                          // 0x188
     u32 _18c;                                // 0x18c (padding for the 64-bit field below)
-    u64 _190;                                // 0x190
+    /// Zero-initialised, but not read by any decompiled function yet.
+    u64 mReserved;  // 0x190
     // Shader parameters uploaded to the "uParamater" uniform; the draw pass stores the element
     // count in the first component.
     s32 mMarkParam[4];                          // 0x198
