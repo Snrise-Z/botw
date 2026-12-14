@@ -16,8 +16,9 @@ public:
 
 private:
     CharacterController* mController;  // 0x08
-    /// Mode set by the character controller; 1 enables the vertical velocity bias path.
-    u32 mState{};                                            // 0x10
+    /// Whether to apply the vertical velocity bias; set by the character controller together with
+    /// mBiasDirectionEnabled.
+    u32 mBiasEnabled{};                                      // 0x10
     u32 mContactPointCount{};                                // 0x14
     MaterialMask mMaterialMask0{0u};                         // 0x18
     MaterialMask mMaterialMask1{0u};                         // 0x30
@@ -25,10 +26,11 @@ private:
     sead::Vector3f mContactPosition = sead::Vector3f::zero;  // 0x54
     f32 mMinDistance{};                                      // 0x60
     /// Contact layer of the rigid body the current contact point was found on.
-    u32 mContactLayer{0x1f};                                // 0x64
-    bool mIsNearestContact{};                               // 0x68
-    bool mContactProcessed{};                               // 0x69
-    bool _6a{};                                             // 0x6a
+    u32 mContactLayer{0x1f};   // 0x64
+    bool mIsNearestContact{};  // 0x68
+    bool mContactProcessed{};  // 0x69
+    /// Whether the bias also adjusts the contact direction; set by the controller.
+    bool mBiasDirectionEnabled{};                           // 0x6a
     bool mHasContactDirection{};                            // 0x6b
     bool mNormalizedDirection{};                            // 0x6c
     bool mHasGroundNormal{};                                // 0x6d

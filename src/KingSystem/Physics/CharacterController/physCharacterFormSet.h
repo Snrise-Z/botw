@@ -17,14 +17,15 @@ public:
     struct Form {
         hkpShape* havok_shape;  // 0x00
         Shape* shape;           // 0x08
-        /// Whether the underlying shape is not a capsule (i.e. its vertex pair is not used).
-        bool mIsNotCapsule;  // 0x10
+        /// Whether the shape exposes a usable radius (capsule, prism or sphere).
+        bool mHasRadius;  // 0x10
         /// Whether both of the shape's vertices are zero.
         bool mHasZeroVertices;  // 0x11
         /// Whether mVertexOffset was set up from the shape.
         bool mVertexOffsetValid;  // 0x12
         u8 _13;                   // 0x13
-        /// Shape dimensions used when (re)building the Havok shape.
+        /// Shape dimensions used when (re)building the Havok shape. mRadius is the radius
+        /// exposed to the character controller when mHasRadius is set.
         f32 mRadius;                   // 0x14
         f32 mSize;                     // 0x18
         f32 mScale;                    // 0x1c
