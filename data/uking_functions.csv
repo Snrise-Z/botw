@@ -47684,7 +47684,7 @@ Address,Quality,Size,Name
 0x0000007100763cf0,U,000092,
 0x0000007100763d4c,U,000052,sinit_actionCameraEventMovePosBase
 0x0000007100763d80,U,000060,uking::action::CameraEventMovePosFlow::ctor
-0x0000007100763dbc,U,005596,uking::action::CameraEventMovePosFlow::loadEventParamsImpl_
+0x0000007100763dbc,M,005596,_ZN5uking6action22CameraEventMovePosFlow20loadEventParamsImpl_Ev
 0x0000007100765398,U,000024,uking::action::CameraEventMovePosFlow::getPatternFovy
 0x00000071007653b0,U,000012,uking::action::CameraEventMovePosFlow::isAccept1FrameDelay
 0x00000071007653bc,O,000216,_ZNK5uking6action22CameraEventMovePosFlow27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
