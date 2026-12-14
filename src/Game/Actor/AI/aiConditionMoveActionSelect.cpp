@@ -26,8 +26,8 @@ void ConditionMoveActionSelect::enter_(ksys::act::ai::InlineParamPack* params) {
 void ConditionMoveActionSelect::calc_() {
     bool reachable = true;
     if (*mCheckLineReachable_s) {
-        reachable = uking::act::checkNavMeshLineOfSightForCharacterMaybe(nullptr, getActor()->m45(),
-                                                                         *mTargetPos_d, 10.0f);
+        reachable = uking::act::checkNavMeshLineOfSightForCharacterMaybe(
+            nullptr, getActor()->getNavMeshCharacter(), *mTargetPos_d, 10.0f);
     }
 
     bool changed = false;
