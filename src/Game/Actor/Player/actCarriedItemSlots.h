@@ -57,6 +57,10 @@ public:
     bool calcItemMtx(sead::Matrix34f* out, s32 index);
     bool isInActiveCarryBoxDemo() const;
 
+    s32 getNumItems() const;
+    s32 getNumFairyItems() const;
+    void setLaunchTargetPos(const sead::Vector3f& pos) { mLaunchTargetPos = pos; }
+
     // Not part of this batch (declared for completeness).
     bool calcItemMtxForDemo(sead::Matrix34f* out, s32 index);
     bool calcItemMtxForGame(sead::Matrix34f* out, s32 index);

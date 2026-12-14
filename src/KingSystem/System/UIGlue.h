@@ -22,4 +22,8 @@ int checkVacancyItem();
 /// Shows or hides the loading/saving icon.
 void showLoadSaveIcon(bool visible);
 
+/// Returns whether the pause menu is currently open, in which case gameplay actors must not be
+/// updated.
+bool isPauseMenuOpen();
+
 }  // namespace ksys::ui
