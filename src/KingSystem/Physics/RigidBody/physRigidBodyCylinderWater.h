@@ -25,6 +25,8 @@ public:
     void setMaterialMask(const MaterialMask& mask);
     const MaterialMask& getMaterialMask() const;
 
+    void setFlowSpeedFactor(float factor) { mFlowSpeedFactor = factor; }
+
     float getVolume() override;
 
 protected:

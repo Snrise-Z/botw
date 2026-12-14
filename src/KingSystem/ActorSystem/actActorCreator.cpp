@@ -152,7 +152,7 @@ BaseProc* ActorCreator::createActor_(const char* actor_class, const char* name, 
     auto* debug_heap = util::getDebugHeap();
     bool has_debug_heap = false;
     if (debug_heap && (debug_heap == heap || debug_heap->isInclude(heap))) {
-        res::ResourceMgrTask::instance()->controlField9c0d88(false);
+        res::ResourceMgrTask::instance()->updateSyncLoadCount(false);
         has_debug_heap = true;
     }
 
@@ -176,7 +176,7 @@ BaseProc* ActorCreator::createActor_(const char* actor_class, const char* name, 
     req.task_data = &data;
     auto* actor = BaseProcMgr::instance()->createProc(req);
     if (has_debug_heap)
-        res::ResourceMgrTask::instance()->controlField9c0d88(true);
+        res::ResourceMgrTask::instance()->updateSyncLoadCount(true);
     return actor;
 }
 
