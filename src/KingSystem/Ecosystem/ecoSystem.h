@@ -79,8 +79,10 @@ struct AreaItemSet {
 };
 
 union StatusEffectVal {
-    f32 _f32;
-    s32 _s32;
+    /// The value as a float (e.g. a speed multiplier or resistance value).
+    f32 float_value;
+    /// The value as an integer (e.g. an effect level).
+    s32 int_value;
 };
 
 struct StatusEffectInfo {
