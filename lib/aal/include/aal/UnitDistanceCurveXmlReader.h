@@ -3,6 +3,8 @@
 #include <basis/seadTypes.h>
 #include <prim/seadSafeString.h>
 
+#include "aal/UnitDistanceCurve.h"
+
 namespace sead {
 class Heap;
 }  // namespace sead
@@ -15,6 +17,17 @@ public:
     UnitDistanceCurveXmlReader(const sead::SafeString& name, const sead::SafeString& path,
                                sead::Heap* heap);
     virtual ~UnitDistanceCurveXmlReader();
+
+    bool isLoaded() const { return mLoaded; }
+    UnitDistanceCurve::CurveType getCurveType() const {
+        return static_cast<UnitDistanceCurve::CurveType>(mCurveType);
+    }
+    f32 getStartValue() const { return mStartValue; }
+    f32 getEndValue() const { return mEndValue; }
+    f32 getHoldDistance() const { return mHoldDistance; }
+    f32 getUnitDistance() const { return mUnitDistance; }
+    f32 getDecayRatio() const { return mDecayRatio; }
+    f32 getCullingStartDistance() const { return mCullingStartDistance; }
 
 protected:
     bool loadSettingByXml_(const sead::SafeString& name, const sead::SafeString& path,
