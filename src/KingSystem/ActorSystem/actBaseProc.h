@@ -384,6 +384,9 @@ public:
     void invoke() override { mDelegate.invoke(); }
     void invokeSpecial() override { mDelegateSpecial.invoke(); }
 
+    /// Rebinds the delegate that is invoked for a regular job of this type.
+    void bind(T* proc, void (T::*fn)()) { mDelegate.bind(proc, fn); }
+
 private:
     sead::Delegate<T> mDelegate;
     sead::Delegate<T> mDelegateSpecial;
