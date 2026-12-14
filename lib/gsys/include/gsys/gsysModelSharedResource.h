@@ -3,9 +3,15 @@
 #include <basis/seadTypes.h>
 #include <heap/seadDisposer.h>
 #include <math/seadMatrix.h>
+#include <prim/seadSafeString.h>
 
 #include "KingSystem/Graphics/aglUniformBlock.h"
 #include "KingSystem/Utils/Types.h"
+#include "gsys/gsysModelEnum.h"
+
+namespace sead {
+class Heap;
+}
 
 namespace gsys {
 
@@ -18,6 +24,27 @@ class ModelSharedResource {
 public:
     ModelSharedResource();
     virtual ~ModelSharedResource();
+
+    /// Declares and creates the uniform blocks used for the shared model parameters.
+    void initialize(sead::Heap* heap);
+
+    static sead::SafeString getRenderInfoEnvObjSetName();
+    static sead::SafeString getRenderInfoLightName(ModelEnum::LightMapType type);
+    static sead::SafeString getRenderInfoPassName();
+    static sead::SafeString getRenderInfoBoolName(ModelEnum::RenderInfoBool type);
+    static sead::SafeString getRenderInfoStateName(ModelEnum::RenderInfoState type);
+    static sead::SafeString getRenderStateModeName(ModelEnum::RenderStateMode type);
+    static sead::SafeString getDisplayFaceTypeName(ModelEnum::DisplayFaceType type);
+    static sead::SafeString getBlendModeName(ModelEnum::BlendMode type);
+    static sead::SafeString getRenderInfoPriorityHintName();
+    static sead::SafeString getRenderInfoPriorityName();
+    static sead::SafeString getPassTypeName(ModelEnum::PassType type);
+
+    /// Returns the priority hint whose name matches \a name, or PriorityHintType::None.
+    static ModelEnum::PriorityHintType getPriorityHintType(const sead::SafeString& name);
+
+    /// Returns whether the render info boolean named \a name is set to "1".
+    static bool isRenderInfoBoolEnabled(const sead::SafeString& name);
 
     agl::UniformBlock mBlock0;  // 0x028
     agl::UniformBlock mBlock1;  // 0x0a0

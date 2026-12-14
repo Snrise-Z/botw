@@ -149,6 +149,8 @@ public:
     /// Heap used as the parent for temporary audio heaps.
     sead::Heap* getHeap() const { return mHeap; }
 
+    SDKFoundation* getSDKFoundation() const { return mSDKFoundation; }
+
     void drawInformation3D(sead::DrawContext* context, const sead::Camera& camera,
                            const sead::Projection& projection,
                            const sead::Viewport& viewport) const;

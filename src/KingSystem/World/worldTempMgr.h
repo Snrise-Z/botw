@@ -15,9 +15,11 @@ public:
     void reset();
     void setInstantTemperature();
 
+    /// Resets the fog correction and starts the moisture-change timer.
+    void x();
+
     f32 getTempExtreme() const { return mTempExtreme; }
     float calcTemperature();
-    void x();
 
 protected:
     JobType getType() const override { return JobType::Temp; }

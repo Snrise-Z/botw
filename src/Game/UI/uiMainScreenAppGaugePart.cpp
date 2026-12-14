@@ -250,7 +250,7 @@ void MainScreenAppGaugePart::update() {
                 if (animator->mRate == 0.0f)
                     animator->Play(static_cast<eui::Animator::PlayType>(0), 1.0f);
             } else {
-                mLayout->mAnimator = animator;
+                mLayout->mAnimatorOut = animator;
                 mLayout->startAnimCloseImpl_(false, false);
             }
         }
