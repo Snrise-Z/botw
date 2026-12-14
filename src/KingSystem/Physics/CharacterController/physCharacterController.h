@@ -16,6 +16,12 @@ class CharacterController {
 public:
     void sub_7100F5EC30();
     void sub_7100F60604();
+    /// Enabled or disabled character state changes for free-moving demos.
+    /// The body (0x7100f5f458) has not been decompiled yet; only its signature is known.
+    void sub_7100F5F458(u64 state);
+    /// Sets the controller's free-moving gravity factor.
+    /// The body (0x7100f5eeb8) has not been decompiled yet; only its signature is known.
+    void sub_7100F5EEB8(f32 gravity_factor);
     void enableContactLayer(ContactLayer);
     void disableContactLayer(ContactLayer);
 

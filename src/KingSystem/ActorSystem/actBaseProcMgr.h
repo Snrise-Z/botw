@@ -217,11 +217,11 @@ public:
 
     // endregion
 
-    auto getUnk3() const { return mUnk3; }
-    void incrementUnk3();
-    void decrementUnk3();
+    auto getWorldResetCount() const { return mWorldResetCount; }
+    void incrementWorldResetCount();
+    void decrementWorldResetCount();
 
-    void setUnk4(u32 value) { mUnk4 = value; }
+    void setActorJobPushDisabled(u32 value) { mIsActorJobPushDisabled = value; }
 
     auto& getProcUpdateStateListCS() { return mProcUpdateStateListCS; }
 
@@ -267,15 +267,20 @@ private:
     sead::Atomic<bool> mPushActorJobType3InsteadOf6 = false;
     bool mEnableExtraJobPush = false;
     Mode mMode = Mode::Normal;
-    bool mUnk2 = false;
+    /// Set while jobs are being pushed synchronously on the calling thread, so accessing any
+    /// BaseProc through the manager is always safe (see isAccessingProcSafe).
+    bool mIsPushingJobsSynchronously = false;
     bool mIsInitialisingQuestMgrMaybe = false;
     s8 mCurrentExtraJobArrayIdx = 0;
-    u8 mUnk3 = 0;
+    /// Number of world/stage resets currently in progress; while non-zero, BaseProcs are allowed
+    /// to start pre-deleting even if they are still referenced (see BaseProc).
+    u8 mWorldResetCount = 0;
     sead::BitFlag16 mSpecialJobTypesMask = 0;
     u32 mMainThreadId = 0;
     u32 mHavokThreadId1 = 0;
     u32 mHavokThreadId2 = 0;
-    u32 mUnk4 = 0;
+    /// When set to 1, pushing actor jobs is disabled (set while the game scene is being set up).
+    u32 mIsActorJobPushDisabled = 0;
     sead::SafeArray<ExtraJobLinkArray, 2> mExtraJobLinkArrays{};
 };
 KSYS_CHECK_SIZE_NX150(BaseProcMgr, 0x21a0);
