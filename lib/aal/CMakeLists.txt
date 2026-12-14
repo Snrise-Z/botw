@@ -57,11 +57,14 @@ add_library(aal OBJECT
   include/aal/LoopAssetListReader.h
   include/aal/Meter.h
   include/aal/NamedObj.h
+  include/aal/PlayingStateController.h
   include/aal/RequestSoundLimiter.h
   include/aal/Shape.h
   include/aal/ShapeMgr.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
+  include/aal/Settings.h
+  include/aal/SoundController.h
   include/aal/SoundGroup.h
   include/aal/SoundParam.h
   include/aal/SoundSource.h
@@ -105,6 +108,7 @@ add_library(aal OBJECT
   src/aal/AuxBusDataCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
   src/aal/NamedObj.cpp
+  src/aal/PlayingStateController.cpp
   src/dummy.cpp
 )
 

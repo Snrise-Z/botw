@@ -5,6 +5,7 @@ namespace aal {
 class Arbiter;
 class GroupMgr;
 class ListenerMgr;
+class Settings;
 class SoundSourceUnifier;
 class SpeakerBalanceUnifierMgr;
 class System;
@@ -12,6 +13,7 @@ class System;
 /// Provides access to the singleton subsystems of the audio library.
 class SystemAccessor {
 public:
+    static Settings* getSettings();
     static Arbiter* getArbiter();
     static GroupMgr* getGroupMgr();
     static SoundSourceUnifier* getSoundSourceUnifier();
