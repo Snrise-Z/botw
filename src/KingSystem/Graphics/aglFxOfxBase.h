@@ -25,8 +25,9 @@ public:
     virtual void drawDebugOfx(agl::DrawContext* context, s32 index) const = 0;
 
 private:
-    // The remaining members of the real class are not modelled yet.
-    alignas(8) u8 _110[0xcc8 - 0x110];  // 0x110
+    // The effect's instance state (elements, preset data and renderer state) is not modelled yet;
+    // it occupies everything between the EnvObj base and mDrawFlags.
+    alignas(8) u8 mInstanceData[0xcc8 - 0x110];  // 0x110
 
 public:
     /// State flags; bit 0x80 requests that drawDebugOfx run for the current frame.
