@@ -41,7 +41,8 @@ protected:
     const float* mHitImpactForceSpearL_s{};
     // 0x68: impact velocity, kept in sync with prev_value so the first frame has no delta
     ksys::VFRVec3f mVelocity;
-    u32 _8c{};  // 0x8c
+    // 0x8c: still-unnamed runtime state
+    u32 _8c{};
 };
 
 }  // namespace uking::action

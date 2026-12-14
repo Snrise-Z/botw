@@ -10,7 +10,8 @@ DieAnmDropWeapon::DieAnmDropWeapon(const InitArg& arg) : DieAnm(arg) {}
 
 // NON_MATCHING: the base destructor is emitted as a separate call instead of being inlined into
 // this one, so this destructor also stores its own vtable pointer.
-// Empty asm barrier: it stops the compiler from replacing the whole destructor with a tail call.
+// Empty asm barrier: it stops the compiler from proving the destructor trivial and folding it
+// away, keeping the vtable pointer store that the original destructor performs.
 DieAnmDropWeapon::~DieAnmDropWeapon() {
     asm("");
 }

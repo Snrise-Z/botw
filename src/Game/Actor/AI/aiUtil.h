@@ -156,9 +156,12 @@ bool hasPlacementRails(ksys::act::Actor* actor);
 /// The body (0x71005e2128) has not been decompiled yet; only its signature is known.
 bool isEnemyForceWarpReturnLOD(ksys::act::Actor* actor);
 
-/// Drops every weapon held by @a actor, giving each one the velocity @a velocity.
+/// Drops every weapon held by @a actor, giving each one the velocity @a drop_velocity.
+/// @a a, @a b, @a c and @a d are forwarded verbatim to the weapon-specific drop routine (they
+/// control the extra drop behaviour); their exact meaning is not known yet.
+/// @return whether the actor was a CombatActor or NPC that the weapons could be dropped from.
 /// The body (0x71005d8748) has not been decompiled yet; only its signature is known.
-void dropAllWeapons(ksys::act::Actor* actor, const sead::Vector3f* velocity, bool a, bool b,
+bool dropAllWeapons(ksys::act::Actor* actor, const sead::Vector3f* drop_velocity, bool a, bool b,
                     void* c, bool d);
 
 }  // namespace uking::ai
