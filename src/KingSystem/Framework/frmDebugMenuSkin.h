@@ -14,6 +14,9 @@ public:
     DebugMenuSkin();
     ~DebugMenuSkin() override = default;
 
+    /// Scales the font metrics by `scale`.
+    void setFontScale(f32 scale);
+
 private:
     f32 mField10;  // 0x10
 };

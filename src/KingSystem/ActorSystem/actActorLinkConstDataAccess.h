@@ -18,6 +18,10 @@ class Object;
 class ObjectLinkData;
 }  // namespace ksys::map
 
+namespace uking::act {
+class WakeBoardPhysics;
+}  // namespace uking::act
+
 namespace ksys::res {
 class GParamList;
 class Shop;
@@ -163,6 +167,9 @@ public:
 
     /// Notifies `actor` that the accessed proc has been linked to it, if it accepts such a link.
     void notifyParentActorMaybe(Actor* actor);
+
+    /// Finds the accessed actor's "connect rope" rigid body and stores it on `physics`.
+    void acquireConnectRopeBodyMaybe(uking::act::WakeBoardPhysics* physics) const;
 
     /// Returns the accessed actor, or nullptr if the accessed proc is not an actor.
     Actor* getActor() const { return static_cast<Actor*>(getProcIfActor(mProc)); }
