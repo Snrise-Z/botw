@@ -45,6 +45,8 @@ public:
     virtual bool hasRear() const = 0;
 
 protected:
+    friend class SpeakerBalanceUnifierArea;
+
     Interior() : mInteriorSize(1.0f), mSpread(0.0f), mRearSpeakerGain(1.0f) {}
 
     /* 0x20 */ f32 mInteriorSize;

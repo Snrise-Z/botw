@@ -19,7 +19,21 @@ public:
     void changeToNextRailMove();
 
 protected:
+    friend void startRailAtPosForward(BezierRailMove* ai, f32 progress);
+
+    /// Unknown virtual hook; some subclasses override it.
+    virtual void m34() {}
+    /// Returns the speed along the rail; every concrete rail-move subclass provides it.
+    virtual f32 calcRailMoveSpeed();
+    /// Returns the rail that the mover follows, or nullptr if there is none.
+    virtual ksys::map::Rail* getRail();
+    /// Advances the position along the rail.
+    virtual void advanceRailPos();
+    /// Starts moving along the rail.
+    virtual void startRailMove();
     virtual void onReachRailPoint();
+    /// Returns whether the mover should turn back once it reaches the end of the rail.
+    virtual bool shouldTurnBackAtRailEnd();
 
     // static_param at offset 0x38
     const bool* mIsIgnoreNoWaitStopPoint_s{};
