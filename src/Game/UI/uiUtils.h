@@ -39,6 +39,10 @@ void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
 
+/// Shows the info overlay with the given message id.
+/// The body (0x7100a95918) has not been decompiled yet; only its signature is known.
+void showInfoOverlay(s32 id);
+
 /// Returns @a player if it is non-null, or the current player actor otherwise.
 act::Player* getPlayerActor(act::Player* player);
 
@@ -147,6 +151,10 @@ void startHeartGaugeLifeUpDemo();
 
 /// 0x7100a96310: returns the actor ID currently shown by the main screen gauge, if any.
 u32 getMainScreenGaugeActorIdMaybe();
+
+/// Returns the display text for the given weather type.
+/// The body (0x71009ca36c) has not been decompiled yet; only its signature is known.
+const char* getWeatherTypeEnumText(u32 weather_type);
 
 /// Finds the pane with the given name inside the layout.
 nn::ui2d::Pane* findPaneByName(eui::LayoutEx* layout, const char* name);

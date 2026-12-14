@@ -69,6 +69,7 @@ public:
     sead::Heap* getSzsDecompressorInstHeap() const { return mSzsDecompressorInstHeap; }
     sead::Heap* getSzsHeap() const { return mSzsHeap; }
     sead::Heap* getTexArcWorkHeap() const { return mTexArcWorkHeap; }
+    sead::Heap* getJpegHeap() const { return mJpegHeap; }
 
     void createTeraWorkHeap();
     void createStubbed();
