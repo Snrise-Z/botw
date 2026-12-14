@@ -65,7 +65,7 @@ void CarryBoxItemSlot::init(CarriedItemSlots* slots, s32 index, bool is_menu,
         ksys::phys::ContactPointInfo::make(heap, 1, sead::SafeString("CarryBoxItem"), 1, 0, 0);
     mBody->setContactPointInfo(mBodyContactPointInfo);
 
-    mFlags.change(Flag::_2, is_menu);
+    mFlags.change(Flag::IsMenu, is_menu);
     mIndex = index;
 }
 
@@ -85,7 +85,7 @@ void CarryBoxItemSlot::setActor(ksys::act::Actor* actor, bool is_menu, s32 index
     mFlags.change(Flag::IsTypeInsect, ksys::act::hasTag(actor, ksys::act::tags::TypeInsect));
     mFlags.change(Flag::PutScatter, ksys::act::hasTag(actor, ksys::act::tags::PutScatter));
     mFlags.change(Flag::PutAndFly, ksys::act::hasTag(actor, ksys::act::tags::PutAndFly));
-    mFlags.change(Flag::_2, is_menu);
+    mFlags.change(Flag::IsMenu, is_menu);
 
     mBodyContactPointInfo->clearLayers();
 }
