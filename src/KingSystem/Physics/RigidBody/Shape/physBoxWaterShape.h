@@ -17,6 +17,7 @@ class BoxWaterShape : public Shape {
 public:
     enum class Flag {
         IsWater = 1 << 0,
+        /// Whether there is a pending change.
         Dirty = 1 << 1,
         /// Whether we have a transform (translation and/or rotation).
         HasTransform = 1 << 2,

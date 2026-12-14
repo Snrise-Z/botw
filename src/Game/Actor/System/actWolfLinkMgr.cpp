@@ -294,7 +294,7 @@ void WolfLinkMgr::postCalc() {
             if (isEventBlockingWolfLink())
                 return;
             mProc->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::Invisible);
-            mProc->get68c().store(false);
+            mProc->getEventBlocked().store(false);
             mState = State::Active;
         } else {
             mState = State::None;
@@ -351,7 +351,7 @@ void WolfLinkMgr::saveWolfLinkStateToGameData() {
 
     if (isEventBlockingWolfLink()) {
         mState = State::_5;
-        mProc->get68c().store(true);
+        mProc->getEventBlocked().store(true);
     }
 }
 
