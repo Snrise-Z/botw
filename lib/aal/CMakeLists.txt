@@ -2,6 +2,8 @@ project(aal CXX ASM)
 
 add_library(aal OBJECT
   include/aal/ActiveSoundLimiter.h
+  include/aal/ActiveSoundLimiterPriorityEarlier.h
+  include/aal/ActiveSoundLimiterPriorityLater.h
   include/aal/Arbiter.h
   include/aal/AssetInfo.h
   include/aal/AttenuationXml.h
@@ -65,6 +67,7 @@ add_library(aal OBJECT
   include/aal/ListenerMgr.h
   include/aal/ListenerPoser.h
   include/aal/LoopAssetListReader.h
+  include/aal/MarkerInfo.h
   include/aal/Meter.h
   include/aal/NamedObj.h
   include/aal/PlayingStateController.h
@@ -110,6 +113,9 @@ add_library(aal OBJECT
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/SoundThread.h
+  src/aal/ActiveSoundLimiterPriorityEarlier.cpp
+  src/aal/ActiveSoundLimiterPriorityLater.cpp
+  src/aal/AssetInfo.cpp
   src/aal/DevAssetServer.cpp
   src/aal/DeviceType.cpp
   src/aal/Emitter.cpp
