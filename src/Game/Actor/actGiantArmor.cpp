@@ -1,0 +1,132 @@
+#include "Game/Actor/actGiantArmor.h"
+
+#include <heap/seadHeap.h>
+#include <prim/seadScopedLock.h>
+#include "Game/Actor/actDynamicActor.h"
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorParam.h"
+#include "KingSystem/ActorSystem/actBaseProc.h"
+#include "KingSystem/Resource/Actor/resResourceGParamList.h"
+#include "KingSystem/Resource/GeneralParamList/resGParamListObjectGiantArmor.h"
+
+namespace uking::act {
+
+GiantArmor::GiantArmor(const CreateArg& arg) : DynamicActor(arg), mChemicalState{this} {}
+
+// NON_MATCHING: the critical section address is recomputed for the destructor call instead of
+// being kept live across the preceding destructor calls; the destruction sequence is identical.
+GiantArmor::~GiantArmor() = default;
+
+GiantArmor* GiantArmor::construct(const CreateArg& arg, sead::Heap* heap) {
+    return new (heap, std::nothrow) GiantArmor(arg);
+}
+
+void GiantArmor::onEnterCalcInit() {
+    mChemicalFlagsDirty = 0;
+    mChemicalState.mFlags.makeAllZero();
+    DynamicActor::onEnterCalcInit();
+}
+
+// NON_MATCHING: the addresses of the two owner links are materialised in the opposite order
+// before the link assignment; the code is otherwise identical.
+void GiantArmor::preCalcBegin() {
+    DynamicActor::preCalcBegin();
+
+    if (!mChemicalFlagsDirty)
+        updateGiantArmorChemicalFlags(&mChemicalState, nullptr);
+
+    mChemicalFlagsDirty = 0;
+    mOwnerLink = mOwnerLinkStaging;
+    mOwnerSlot = mOwnerSlotStaging;
+}
+
+// NON_MATCHING: the second blend factor is materialised before the integer arguments of
+// startAnimationMaybe; the call is otherwise identical.
+void GiantArmor::preCalc() {
+    DynamicActor::preCalc();
+
+    auto* owner = sead::DynamicCast<ksys::act::Actor>(mOwnerLink.getProc(nullptr, nullptr));
+    if (!owner)
+        return;
+
+    auto* owner_as_list = owner->getASList();
+    auto* as_list = mASList;
+    for (s32 a = 2; a >= 0; --a) {
+        for (s32 b = 2; b >= 0; --b) {
+            const sead::SafeString& name = owner_as_list->x_1(a, b);
+            if (name.isEmpty())
+                continue;
+            if (!as_list->hasAS(name))
+                continue;
+
+            as_list->startAnimationMaybe(-1.0f, -1.0f, name, 0, 0, true);
+            return;
+        }
+    }
+}
+
+void GiantArmor::postCalc() {
+    DynamicActor::postCalc();
+
+    if (auto* owner = sead::DynamicCast<ksys::act::Actor>(mOwnerLink.getProc(nullptr, this)))
+        setModelOpacity(owner->getModelOpacity());
+}
+
+void GiantArmor::postSensorCalc() {
+    DynamicActor::postSensorCalc();
+}
+
+bool GiantArmor::canWakeUp_() {
+    if (!Actor::canWakeUp_())
+        return false;
+
+    auto* owner = sead::DynamicCast<ksys::act::Actor>(mOwnerLinkStaging.getProc(nullptr, nullptr));
+    if (owner && !owner->isCalc())
+        return false;
+
+    return true;
+}
+
+ksys::act::Actor* GiantArmor::m31() {
+    return sead::DynamicCast<ksys::act::Actor>(mOwnerLink.getProc(nullptr, nullptr));
+}
+
+bool GiantArmor::shouldUnload(u32* out_reason) {
+    return false;
+}
+
+void GiantArmor::getDamageRate(f32* out_scale, s32* out_type, const u32* info) {
+    if (mChemicalState.mDamageRateProvider) {
+        mChemicalState.mDamageRateProvider->getDamageRate(out_scale, out_type, info);
+        return;
+    }
+
+    const auto* giant_armor = getParam()->getRes().mGParamList->getGiantArmor();
+    const f32 scale = giant_armor->mDamageScale.ref();
+    s32 type = static_cast<s32>(info[2]);
+    if (scale <= 0.0f)
+        type = 1;
+
+    if (out_scale)
+        *out_scale = scale;
+    if (out_type)
+        *out_type = type;
+}
+
+bool GiantArmor::setOwnerLink(ksys::act::BaseProc* owner, s32 slot) {
+    sead::ScopedLock<sead::CriticalSection> lock(&mOwnerLinkLock);
+    mOwnerLinkStaging.acquire(owner, false);
+    mOwnerSlotStaging = slot;
+    return true;
+}
+
+void GiantArmor::updateChemicalFlagsIfLinkedActorMaybe(ksys::act::BaseProc* proc) {
+    if (!mOwnerLinkStaging.hasProcById(proc) && !mOwnerLink.hasProcById(proc))
+        return;
+
+    updateGiantArmorChemicalFlags(&mChemicalState, proc);
+    mChemicalFlagsDirty = 1;
+}
+
+}  // namespace uking::act
