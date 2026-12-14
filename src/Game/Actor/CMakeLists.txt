@@ -40,14 +40,15 @@ target_sources(uking PRIVATE
   actDropTable.h
   actDropTableEntry.h
   actDynamicActor.h
-  actEnemyAttackInterval.h
   actEquipDisplayChild.h
   actEventBindUnit.cpp
   actEventBindUnit.h
   actFootRotationRideInfo.h
   actGanonBeastGrudgeMarkMgr.h
+  actGuardian.h
   actGuardianAimBeamState.cpp
   actGuardianAimBeamState.h
+  actGuardianMoveDirCalc.h
   actHeroRelicBattleMessage.h
   actMessageSender.cpp
   actMessageSender.h
@@ -57,6 +58,7 @@ target_sources(uking PRIVATE
   actMessageSenderEnemyNotice.h
   actMotorcycle.cpp
   actMotorcycle.h
+  actNavSearchControl.h
   actNpcShopData.cpp
   actObserverContactLayer.h
   actPriestBossAttackSelector.cpp
@@ -93,10 +95,10 @@ target_sources(uking PRIVATE
   actDragon.cpp
   actDragon.h
   actEnemy.h
+  actEnemyAttackInterval.h
   actLastBoss.h
   actLastBossMgr.cpp
   actLastBossMgr.h
-  actNavSearchControl.h
   actNoticedActorLinks.h
   actNpcShopData.h
   actPlayerCreateMgr.cpp
