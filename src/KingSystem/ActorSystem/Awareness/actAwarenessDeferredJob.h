@@ -16,9 +16,12 @@ public:
 
     /// Next job in the job list. Managed by the awareness system.
     /* 0x08 */ AwarenessDeferredJob* mNext{};
-    /* 0x10 */ u32 _10{};
+    /// Relative execution cost of the job. The awareness system processes queued jobs until the
+    /// accumulated cost reaches a fixed budget, so jobs are spread over several updates.
+    /* 0x10 */ s32 mCost{};
     /// Whether the job is currently queued in the awareness system's job list.
     /* 0x14 */ u32 mQueued{};
 };
+KSYS_CHECK_SIZE_NX150(AwarenessDeferredJob, 0x18);
 
 }  // namespace ksys::act
