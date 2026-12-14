@@ -27,6 +27,7 @@ add_library(aal OBJECT
   include/aal/AudioMetaParamTable.h
   include/aal/AudioMetaReader.h
   include/aal/AssetInfo.h
+  include/aal/AssetType.h
   include/aal/AuxBusCtrl.h
   include/aal/AuxBusDataCtrl.h
   include/aal/AuxBusDataSerialCtrl.h
@@ -176,6 +177,7 @@ add_library(aal OBJECT
   src/aal/ActiveSoundLimiterPriorityEarlier.cpp
   src/aal/ActiveSoundLimiterPriorityLater.cpp
   src/aal/AssetInfo.cpp
+  src/aal/AssetType.cpp
   src/aal/AttenuationCullingListReflexer.cpp
   src/aal/AttenuationCullingReader.cpp
   src/aal/AttenuationCurveListReflexer.cpp

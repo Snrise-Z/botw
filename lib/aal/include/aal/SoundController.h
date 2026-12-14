@@ -1,9 +1,14 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadSafeArray.h>
 #include <xlink2/xlink2ResourceAccessorSLink.h>
 
 #include "KingSystem/Utils/Types.h"
+
+#include "aal/BusType.h"
+#include "aal/DeviceType.h"
+#include "aal/SpeakerChannelVolume.h"
 
 namespace sead {
 class Heap;
@@ -46,6 +51,17 @@ public:
     void setChannelPriority(f32 priority);
     void setPitch(f32 pitch);
     void setLpf(f32 lpf);
+    s32 setAssetInfo(const AssetInfo& info);
+    void setFadeCurveType(FadeCurveType curve_type);
+    void setIgnorePrefetch(bool ignore);
+    void setBusVolume(BusType bus_type, f32 volume);
+    void setBiquadFilter(s32 type, f32 value);
+    void startPrepared();
+    bool isInnerPaused() const;
+    u32 setOutputLine(const sead::SafeArray<SpeakerChannelVolume, 1>* balance, s32 channel_num);
+    bool checkDeviceEnabledOnOutputLine(DeviceType device, u32 output_line);
+    void setSpeakerBalance(const SpeakerChannelVolume& balance, DeviceType device, s32 index,
+                           BusType bus_type, u32 flags, f32 volume);
 
     State getState() const { return mState; }
     AssetInfo* getAssetInfo() const { return mAssetInfo; }
