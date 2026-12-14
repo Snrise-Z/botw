@@ -124,6 +124,14 @@ bool checkNavMeshLineOfSightFromPosToTargetSimple(ksys::act::Actor* actor,
                                                   const sead::Vector3f& to,
                                                   sead::Vector3f* out_pos);
 
+/// Checks whether @a actor can reach @a to from @a from on its nav mesh within its agent radius.
+/// @a out_pos is written when it is not null.
+/// The body (0x710072f7d0) has not been decompiled yet; only its signature is known.
+bool navMeshCanReachTargetWithinAgentRadiusMaybe(ksys::act::Actor* actor,
+                                                 const sead::Vector3f& from,
+                                                 const sead::Vector3f& to, sead::Vector3f* out_pos,
+                                                 s32 flag);
+
 /// Checks whether there is a clear line of sight from @a actor to its target position.
 /// The hit position is written to @a hit_pos when it is not null.
 /// The body (0x710072e154) has not been decompiled yet; only its signature is known.
@@ -197,6 +205,9 @@ struct TargetInfo;
 /// Stores @a link (and optionally the matrix/position) as @a target's current target info.
 void setTargetInfoMaybe(TargetInfo* target, ksys::act::BaseProcLink* link,
                         const sead::Matrix34f* mtx, const sead::Vector3f* position);
+
+/// @return whether @a actor and the actor linked by @a link are of the same wolf/bear type.
+bool isSameAnimalTypeWolfOrBear(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
 
 /// Sends the prey-dead message to all prey in range of @a actor.
 void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
@@ -281,3 +292,11 @@ namespace ksys::act {
 bool getActorPosition(Actor* actor, sead::Vector3f* pos);
 
 }  // namespace ksys::act
+
+namespace uking::action {
+
+/// Writes @a actor's front direction projected onto the gravity plane to @a out.
+/// The body (0x71000891c8) has not been decompiled yet; only its signature is known.
+void getActorFrontOnGravityPlane(sead::Vector3f* out, ksys::act::Actor* actor);
+
+}  // namespace uking::action
