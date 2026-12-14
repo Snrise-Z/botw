@@ -6,9 +6,13 @@ add_library(gsys OBJECT
   include/gsys/gsysDebugCtrl.h
   include/gsys/gsysEffectLensFlareData.h
   include/gsys/gsysEffectLensFlareMgr.h
+  include/gsys/gsysEffectLightData.h
+  include/gsys/gsysEffectLightMgr.h
   include/gsys/gsysEffectModelDrawMgr.h
   include/gsys/gsysEffectModelDrawUnit.h
   include/gsys/gsysEffectPlaceMentCallbackMgr.h
+  include/gsys/gsysEffectRadialBlurData.h
+  include/gsys/gsysEffectRadialBlurMgr.h
   include/gsys/gsysG3dResMaterialEx.h
   include/gsys/gsysG3dResModelEx.h
   include/gsys/gsysG3dResShapeEx.h
@@ -78,6 +82,7 @@ add_library(gsys OBJECT
   include/gsys/gsysORUtil.h
   include/gsys/gsysParticleConfig.h
   include/gsys/gsysParticleMgr.h
+  include/gsys/gsysParticleScene.h
   include/gsys/gsysPointLight.h
   include/gsys/gsysProcessMeter.h
   include/gsys/gsysRenderBufferContext.h
@@ -105,8 +110,10 @@ add_library(gsys OBJECT
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysDebugCtrl.cpp
   src/gsys/gsysEffectLensFlareMgr.cpp
+  src/gsys/gsysEffectLightMgr.cpp
   src/gsys/gsysEffectModelDrawMgr.cpp
   src/gsys/gsysEffectModelDrawUnit.cpp
+  src/gsys/gsysEffectRadialBlurMgr.cpp
   src/gsys/gsysG3dResModelEx.cpp
   src/gsys/gsysG3dResShapeEx.cpp
   src/gsys/gsysGPUStressAnalyzer.cpp
@@ -149,6 +156,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelUnit.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysParticleConfig.cpp
+  src/gsys/gsysParticleScene.cpp
   src/gsys/gsysPointLight.cpp
   src/gsys/gsysProcessMeter.cpp
   src/gsys/gsysRenderBufferContext.cpp
