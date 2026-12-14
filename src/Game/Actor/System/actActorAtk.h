@@ -83,6 +83,12 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(ActorAtk, 0x80);
 
+/// Returns whether @a actor has any recorded attack information.
+bool hasAttackInfo(ksys::act::Actor* actor);
+
+/// Returns @a actor's recorded attack information for @a index, or null if there is none.
+AttackInfo* getAttackInfo(ksys::act::Actor* actor, s32 index);
+
 /// Returns whether `bit` is set in the accessed actor's damage manager flags.
 bool checkActorDamageMgrFlagBit(const ksys::act::ActorLinkConstDataAccess& accessor, u32 bit);
 

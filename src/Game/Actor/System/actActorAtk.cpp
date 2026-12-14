@@ -26,8 +26,12 @@ inline bool actorM57(ksys::act::Actor* actor) {
 }
 }  // namespace
 
-ActorAtk::AttackHitListMaybe::~AttackHitListMaybe() = default;
+// AttackInfo is defined in this translation unit so that its destructor can be inlined into
+// AttackHitListMaybe's destructor.
+AttackInfo::AttackInfo() = default;
+AttackInfo::~AttackInfo() = default;
 
+ActorAtk::AttackHitListMaybe::~AttackHitListMaybe() = default;
 void ActorAtk::AttackHitListMaybe::reset() {
     for (s32 i = 0; i < mNumAttackInfos; ++i) {
         attackInfoAt(i).resetFlags();
@@ -45,7 +49,8 @@ void ActorAtk::AttackHitListMaybe::assign(const AttackHitListMaybe& other) {
 
     for (s32 i = 0; i < mNumAttackInfos; ++i) {
         AttackInfo& dst = attackInfoAt(i);
-        const AttackInfo& src = other.attackInfoAt(i);
+        // The assignment operator takes a non-const reference, but it does not modify the source.
+        AttackInfo& src = const_cast<AttackInfo&>(other.attackInfoAt(i));
         dst.mProcLink = src.mProcLink;
         static_cast<HitInfoBaseMaybe&>(dst) = src;
     }

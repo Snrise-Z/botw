@@ -14,8 +14,9 @@ static sead::Vector2f sInvalidPartsSize(FLT_MAX, FLT_MAX);
 SlideObjectListParams::SlideObjectListParams()
     : mIconFrame(0), mPageCount(0), mItemCount(-1), mGroupItemCount(-1), mGroupsPerRow(-1),
       mPartsSize(sInvalidPartsSize), mScrollRangeMargin(0.0f, 0.0f), mOuterMargin(0.0f, 0.0f),
-      mInnerMargin(0.0f, 0.0f), _2a0(false), _2a1(false), _2a2(false), _2a3(false), _2a4(false),
-      _2a5(false), mPageLayoutFactory(nullptr) {
+      mInnerMargin(0.0f, 0.0f), mIsVertical(false), mIsInfiniteScroll(false),
+      mHasContentButtons(false), mHasPageNavi(false), mHasDebugDraw(false), mHasGuideParts(false),
+      mPageLayoutFactory(nullptr) {
     mName.clear();
     mStr1.clear();
     mStr2.clear();
@@ -36,12 +37,12 @@ SlideObjectListParams::SlideObjectListParams()
     mOuterMargin.set(0.0f, 0.0f);
     mInnerMargin.set(0.0f, 0.0f);
 
-    _2a0 = false;
-    _2a1 = false;
-    _2a2 = true;
-    _2a3 = true;
-    _2a4 = false;
-    _2a5 = true;
+    mIsVertical = false;
+    mIsInfiniteScroll = false;
+    mHasContentButtons = true;
+    mHasPageNavi = true;
+    mHasDebugDraw = false;
+    mHasGuideParts = true;
 
     mPageLayoutFactory = nullptr;
 }
@@ -61,12 +62,12 @@ SlideObjectListParams::~SlideObjectListParams() {
     mOuterMargin.set(0.0f, 0.0f);
     mInnerMargin.set(0.0f, 0.0f);
 
-    _2a0 = false;
-    _2a1 = false;
-    _2a2 = false;
-    _2a3 = false;
-    _2a4 = false;
-    _2a5 = false;
+    mIsVertical = false;
+    mIsInfiniteScroll = false;
+    mHasContentButtons = false;
+    mHasPageNavi = false;
+    mHasDebugDraw = false;
+    mHasGuideParts = false;
 
     mPageLayoutFactory = nullptr;
 
@@ -98,12 +99,12 @@ void SlideObjectListParams::copy(const SlideObjectListParams& other) {
     mScrollRangeMargin = other.mScrollRangeMargin;
     mOuterMargin = other.mOuterMargin;
     mInnerMargin = other.mInnerMargin;
-    _2a0 = other._2a0;
-    _2a1 = other._2a1;
-    _2a2 = other._2a2;
-    _2a3 = other._2a3;
-    _2a4 = other._2a4;
-    _2a5 = other._2a5;
+    mIsVertical = other.mIsVertical;
+    mIsInfiniteScroll = other.mIsInfiniteScroll;
+    mHasContentButtons = other.mHasContentButtons;
+    mHasPageNavi = other.mHasPageNavi;
+    mHasDebugDraw = other.mHasDebugDraw;
+    mHasGuideParts = other.mHasGuideParts;
     mPageLayoutFactory = other.mPageLayoutFactory;
 }
 

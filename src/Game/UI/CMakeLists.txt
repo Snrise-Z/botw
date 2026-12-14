@@ -13,7 +13,15 @@ target_sources(uking PRIVATE
   uiHeroPathTrackLoader.h
   uiItemIconPart.cpp
   uiItemIconPart.h
+  uiItemIconSmokeElectPairMaybe.cpp
+  uiItemIconSmokeElectPairMaybe.h
+  uiItemIconTexture.cpp
+  uiItemIconTexture.h
+  uiItemParamPart.cpp
+  uiItemParamPart.h
   uiItemSpIconPart.h
+  uiItemSpIconListPart.cpp
+  uiItemSpIconListPart.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
   uiMainScreenAppGaugePart.cpp
@@ -94,6 +102,7 @@ target_sources(uking PRIVATE
   uiScreenPickUp.h
   uiSheikSensorGaugeState.cpp
   uiSheikSensorGaugeState.h
+  UiShopMgr.h
   uiSlideObject.cpp
   uiSlideObject.h
   uiSlideObjectContent.h

@@ -1,7 +1,12 @@
 #pragma once
 
 #include "Game/Actor/System/actMessageReceiverLink.h"
+#include "KingSystem/ActorSystem/Attention/actAttention.h"
 #include "KingSystem/Utils/Types.h"
+
+namespace ksys::act {
+class Actor;
+}
 
 namespace uking::act {
 
@@ -14,8 +19,18 @@ public:
     int receive(const ksys::Message& message) override;
     void resetPayload() override;
 
+    /// Copies the message's sender link and marks the binder as attending if the message is one
+    /// of the player attention messages, regardless of the currently selected action code.
+    int receiveAnyPlayerAttentionMessageMaybe(const ksys::Message& message);
+
+    /// Replaces the pending action code with the action code of the given actor's first enabled
+    /// attention client whose action code is an interaction the binder can handle. Does nothing
+    /// if an action code was already selected.
+    void selectActionCodeFromClients(ksys::act::Actor* actor);
+
 protected:
-    /* 0x34 */ int mActionCode{};
+    /// The action code that receive() accepts; Dummy until one is selected from a client.
+    /* 0x34 */ ksys::act::AttActionCode mActionCode = ksys::act::AttActionCode::Dummy;
     /* 0x38 */ bool mIsAttending{};
 };
 KSYS_CHECK_SIZE_NX150(AttentionBinder, 0x40);

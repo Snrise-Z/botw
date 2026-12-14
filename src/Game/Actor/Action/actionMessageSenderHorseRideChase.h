@@ -19,13 +19,13 @@ public:
         // 0x40
         ksys::act::BaseProcLink mTargetLink;
         // 0x50
-        f32 mKeepDistance;
+        f32 mKeepDistance = 0;
     };
 
     explicit MessageSenderHorseRideChase(ksys::act::Actor& actor)
         : act::MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
 
-    ~MessageSenderHorseRideChase() override;
+    ~MessageSenderHorseRideChase() override = default;
 
     void* getUserData() override { return &mData; }
 
