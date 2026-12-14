@@ -7,7 +7,6 @@ target_sources(uking PRIVATE
   eventEventPlayerFlowchart.h
   eventEventPlayerMovie.h
   eventMovieDemoState.h
-  eventUtils.h
   EventMgr.cpp
   EventMgr.h
   EventMgrDefaultEquipment.h
