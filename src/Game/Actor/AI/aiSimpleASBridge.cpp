@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiSimpleASBridge.h"
 
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::ai {
 
 SimpleASBridge::SimpleASBridge(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,7 +14,29 @@ bool SimpleASBridge::init_(sead::Heap* heap) {
 }
 
 void SimpleASBridge::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    if (auto* as_list = mActor->getASList())
+        as_list->startAnimationMaybe(-1.0f, -1.0f, mASName_s.cstr(), 0, 0, true);
+
+    changeChild("通常", nullptr);
+}
+
+void SimpleASBridge::calc_() {
+    auto* child = getCurrentChild();
+
+    if (!isFinished() && !isFailed()) {
+        if (child->isFinished())
+            setFinished();
+        else if (child->isFailed())
+            setFailed();
+
+        if (auto* as_list = mActor->getASList()) {
+            if (as_list->x_4(0, 0))
+                setFinished();
+        }
+    }
+
+    if (!isChangeable() && child->isChangeable())
+        mFlags.set(Flag::Changeable);
 }
 
 void SimpleASBridge::leave_() {
