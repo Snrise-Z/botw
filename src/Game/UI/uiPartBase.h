@@ -32,6 +32,9 @@ public:
     virtual void onSlideContentButtonDownEnd() {}
     virtual void onSlideContentButtonCancelStart() {}
     virtual void onSlideContentButtonCancelEnd() {}
+    virtual void onScreenOpenStart() {}
+    virtual void onScreenCloseStart() {}
+    virtual void onScreenCloseEnd() {}
 
 private:
     /// The screen that owns this part's layout.

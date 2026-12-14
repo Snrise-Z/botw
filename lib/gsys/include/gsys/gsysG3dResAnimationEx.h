@@ -33,6 +33,9 @@ public:
     void setResAnimation(void* animation) { mResAnimation = animation; }
     void updateNameHash(const sead::SafeStringBase<char>& name);
 
+    /// The name of the wrapped animation.
+    const char* getName() const { return mName; }
+
 private:
     void* mResAnimation;  // 0x00
     u32 mNameHash;        // 0x08
