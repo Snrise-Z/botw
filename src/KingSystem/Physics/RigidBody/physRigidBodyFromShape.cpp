@@ -161,9 +161,9 @@ RigidBody* RigidBodyFromShape::createEntityShapeBody(const sead::SafeString& nam
 }
 
 RigidBodyFromShape::RigidBodyFromShape(hkpRigidBody* hkp_rigid_body, ContactLayerType layer_type,
-                                       const sead::SafeString& name, bool set_flag_10,
+                                       const sead::SafeString& name, bool owns_shape,
                                        sead::Heap* heap)
-    : RigidBody(RigidBody::Type::FromShape, layer_type, hkp_rigid_body, name, heap, set_flag_10) {}
+    : RigidBody(RigidBody::Type::FromShape, layer_type, hkp_rigid_body, name, heap, owns_shape) {}
 
 RigidBodyFromShape::~RigidBodyFromShape() {
     mHkBody->setName(nullptr);
@@ -242,7 +242,7 @@ RigidBodyT* RigidBodyFromShape::make(RigidBodyInstanceParam* param, sead::Heap* 
 }
 
 template <typename RigidBodyT, typename ShapeT>
-RigidBodyT* RigidBodyFromShape::make(ShapeT* shape, bool set_flag_10,
+RigidBodyT* RigidBodyFromShape::make(ShapeT* shape, bool owns_shape,
                                      const RigidBodyInstanceParam& param, sead::Heap* heap) {
     const auto layer_type = getContactLayerType(param.contact_layer);
 
@@ -289,7 +289,7 @@ RigidBodyT* RigidBodyFromShape::make(ShapeT* shape, bool set_flag_10,
     auto* hk_body = new (hk_body_storage) hkpRigidBody(cinfo);
 
     RigidBodyFromShape* body =
-        new (heap) RigidBodyT(hk_body, shape, layer_type, param.name, set_flag_10, heap);
+        new (heap) RigidBodyT(hk_body, shape, layer_type, param.name, owns_shape, heap);
 
     body->mFlags.set(Flag::UpdateRequested);
 

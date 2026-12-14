@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/Actor/actWolfLink.h"
 #include "Game/PauseCtrl.h"
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorHeapUtil.h"
@@ -87,7 +88,7 @@ bool WolfLinkMgr::isWolfLinkActorFlagSetMaybe() {
     if (mState != State::Active || !mProc)
         return false;
 
-    return mProc->mFlags.isOnBit(6);
+    return static_cast<act::WolfLink*>(mProc)->mFlags.isOnBit(6);
 }
 
 bool WolfLinkMgr::isRegisteredWolfLinkSpawned() {
@@ -383,9 +384,10 @@ void WolfLinkMgr::initWolfLinkLife(uking::act::Enemy* actor) {
         life = 0xc;
 
     mgr->setS32(life, mWolfLinkLifeFlag);
-    actor->mLife = life;
-    actor->mMaxLife = sead::Mathi::clamp(max_life, 0xc, 0x50);
-    mProc = actor;
+    auto* wolf_link = static_cast<act::WolfLink*>(actor);
+    wolf_link->mLife = life;
+    wolf_link->mMaxLife = sead::Mathi::clamp(max_life, 0xc, 0x50);
+    mProc = wolf_link;
     mMesTransceiverId = *actor->getMesTransceiverId();
     mProcLink.acquire(actor, false);
 }
