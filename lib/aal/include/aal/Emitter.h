@@ -64,7 +64,7 @@ private:
     u8* mActiveSoundLimiterBuffer;                    // 0x98
     ActiveSoundLimiter* mActiveSoundLimiter;          // 0xa0
     SpatialSetting mSpatialSetting;                   // 0xa8
-    u8 _128[0x14];                                    // 0x128
+    u8 mDebugParam[0x14];                             // 0x128
     u8 mDebugFlags;                                   // 0x13c
     sead::SafeStringBase<char>* mName;                // 0x140
 };

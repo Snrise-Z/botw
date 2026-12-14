@@ -22,8 +22,8 @@ s32 Emitter::getRequiredMemSize() {
 
 Emitter::Emitter()
     : mInitialized(false), mDefaultParam(), mSoundSourceList(nullptr), mSoundSourceLock(),
-      mActiveSoundLimiterBuffer(nullptr), mActiveSoundLimiter(nullptr), mSpatialSetting(), _128{},
-      mDebugFlags(0), mName(nullptr) {}
+      mActiveSoundLimiterBuffer(nullptr), mActiveSoundLimiter(nullptr), mSpatialSetting(),
+      mDebugParam{}, mDebugFlags(0), mName(nullptr) {}
 
 Emitter::~Emitter() {}
 

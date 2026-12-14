@@ -41,8 +41,6 @@ public:
         Stopped = 7,
     };
 
-    struct SetupInfo;
-
     SoundSource();
     virtual ~SoundSource();
 
