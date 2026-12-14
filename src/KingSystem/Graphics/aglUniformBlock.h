@@ -13,8 +13,24 @@ namespace agl {
 
 class UniformBlock {
 public:
+    /// Type of a field declared with declare_.
+    enum Type {
+        Type_F32 = 0,
+        Type_Int,
+        Type_Vec2,
+        Type_Vec3,
+        Type_Vec4,
+        Type_Mat33,
+        Type_Mat44,
+        Type_Color,
+        Type_Texture2D,
+        Type_Texture2DShadow,
+    };
+
     UniformBlock();
     virtual ~UniformBlock();
+    void startDeclare(s32 count, sead::Heap* heap);
+    void declare_(Type type, s32 count, u64 offset, u64 stride);
     void declare(const UniformBlock& other);
     void create(sead::Heap* heap, s32 type, s32 count);
     void destroy();

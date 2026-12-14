@@ -190,8 +190,10 @@ public:
 
     /// Incremented by incrementCounter while a stage is unloaded.
     u32 mCounter;
-    sead::Vector3f _27c;
-    u32 _288;
+    /// Player position that overrides the position passed to preCalc after a warp.
+    sead::Vector3f mWarpPlayerPos;  // 0x27c
+    /// Non-zero while preCalc should use mWarpPlayerPos instead of the real player position.
+    s32 mWarpPlayerPosFrames;  // 0x288
 
     u32 mPreActorNumDone;
     u32 mLoadActorNumTotal;
