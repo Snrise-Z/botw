@@ -356,7 +356,7 @@ void AreaActor::reloadPlacementParamsForDebug() {
             mCollisionInfo = ksys::phys::CollisionInfo::make(heap, sead::SafeString::cEmptyString);
             mContactPointInfo = ksys::phys::ContactPointInfo::make(
                 heap, 128, sead::SafeString::cEmptyString, 0, 0, 0);
-            mContactPointInfo->set30(1);
+            mContactPointInfo->setOnlyPenetratingContacts(1);
 
             setUpContactLayers();
             initPhysics(heap);
