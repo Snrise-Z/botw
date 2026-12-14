@@ -24,7 +24,7 @@ void PartsMagneFollowRatioChanger::calc() {
         return;
 
     const sead::SafeString& partsName = mPartsName;
-    auto& parts = ksys::act::getActorPartsActor(&enemy->getPartsActorList(), partsName);
+    auto& parts = ksys::act::getActorPartsActor(enemy->getPartsActorList(), partsName);
     if (!parts.hasProcInCalcState())
         return;
 
@@ -42,7 +42,7 @@ void PartsMagneFollowRatioChanger::leave() {
         return;
 
     const sead::SafeString& partsName = mPartsName;
-    auto& parts = ksys::act::getActorPartsActor(&enemy->getPartsActorList(), partsName);
+    auto& parts = ksys::act::getActorPartsActor(enemy->getPartsActorList(), partsName);
     if (!parts.hasProcInCalcState())
         return;
 
