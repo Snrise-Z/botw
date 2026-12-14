@@ -34,6 +34,16 @@ public:
 
     static NPC* construct(const ksys::act::BaseProc::CreateArg& arg, sead::Heap* heap);
 
+    /// The NPC's ride information.
+    class RideInfo : public HorseRideInfo {
+        SEAD_RTTI_OVERRIDE(RideInfo, HorseRideInfo)
+    public:
+        explicit RideInfo(ksys::act::Actor* owner) : HorseRideInfo(owner) {}
+
+        /* 0x38 */ ksys::act::BaseProcLink mField_38;
+    };
+    KSYS_CHECK_SIZE_NX150(RideInfo, 0x48);
+
     bool prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) override;
     void onPreDeleteStart_(ksys::act::BaseProc::PrepareArg& arg) override;
     void preDelete2_(const ksys::act::BaseProc::PreDeleteArg& arg) override;
@@ -73,7 +83,7 @@ private:
     /* 0xe98 */ ProcLinkSlot mProcLinkSlots[6]{};
 
     /// The NPC's ride info.
-    /* 0xf28 */ HorseRideInfo mRideInfo;
+    /* 0xf28 */ RideInfo mRideInfo;
     /* 0xf70 */ ksys::act::BaseProcLink mField_f70;
     /* 0xf80 */ u64 mField_f80 = 0;
     /// The NPC's shop data.
@@ -161,9 +171,7 @@ private:
     /* 0x11b0 */ ksys::act::BaseProcLink mField_11b0;
     /* 0x11c0 */ u16 _11c0 = 0;
     /* 0x11c2 */ u8 _11c2[6];
-    /* 0x11c8 */ u8 _11c8 = 0;
-    /* 0x11c9 */ u8 _11c9[3];
-    /* 0x11cc */ u32 _11cc = 0;
+    /* 0x11c8 */ u64 _11c8 = 0;
     /* 0x11d0 */ sead::Vector3f mField_11d0 = sead::Vector3f::zero;
     /* 0x11dc */ u32 _11dc;
     /* 0x11e0 */ ksys::act::BaseProcLink mField_11e0;

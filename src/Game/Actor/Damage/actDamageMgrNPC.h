@@ -13,7 +13,7 @@ class DamageMgrNPC : public DamageManagerBase, public MessageSenderWeaponHitNoDa
     SEAD_RTTI_OVERRIDE(DamageMgrNPC, DamageManagerBase)
 public:
     explicit DamageMgrNPC(ksys::act::Actor* actor);
-    ~DamageMgrNPC() override = default;
+    ~DamageMgrNPC() override;
 
     s32 getNumCallbacks() override;
 

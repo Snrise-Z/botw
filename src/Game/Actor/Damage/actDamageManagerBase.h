@@ -111,6 +111,8 @@ public:
     virtual s32 getDamageFromTypeIndex(s32 damageTypeMaybe);
 
     void clearCallbacks();
+    /// Removes every registered damage callback and frees the callback buffer.
+    void deleteCallbacks();
     void resetDamageInfo();
     bool checkDamageFlag32AtLevel(s32 level);
     bool checkDamageFlag1AtLevel(s32 level);
