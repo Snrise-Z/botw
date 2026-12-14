@@ -31,9 +31,30 @@ constexpr f32 cSpeakerBalanceMoveStepScale = 255.0f;
 
 constexpr s32 cNumSpeakerChannels = 5;
 
+// A listener balance holds one set of speaker channel volumes and faders per output device. The
+// stride between two devices still covers all six speaker channels.
+constexpr s32 cNumChannelsPerDevice = 6;
+
 const sead::SafeString cDefaultName("NoName");
 
 }  // namespace
+
+SpeakerBalanceUnifier::ListenerSpeakerBalance::ListenerSpeakerBalance()
+    : mVolume{}, mFaders{1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f} {
+    for (s32 i = 0; i < cNumChannelsPerDevice; i++)
+        mVolume[DeviceType::TV][i] = 0.0f;
+
+    for (s32 i = 0; i < cNumChannelsPerDevice; i++)
+        mFaders[DeviceType::TV][i].setValueImmediate(0.0f);
+}
+
+void SpeakerBalanceUnifier::ListenerSpeakerBalance::setSpeakerBalance(
+    DeviceType device, const SpeakerChannelVolume& volume, f32 step) {
+    for (s32 i = 0; i < cNumSpeakerChannels; i++) {
+        mFaders[device][i].moveToTargetByStep(volume.mVolume[i], step);
+        mVolume[device][i] = mFaders[device][i].getValue();
+    }
+}
 
 SpeakerBalanceUnifier::SpeakerBalanceUnifier()
     : mInitialized(false), mIsAllocated(false), mUnifiableEmpty(true), mEmitter(nullptr),
@@ -124,7 +145,7 @@ void SpeakerBalanceUnifier::updateFaders_() {
     for (s32 i = 0; i < mListenerSpeakerBalances.size(); ++i) {
         ListenerSpeakerBalance& balance = mListenerSpeakerBalances[i];
         for (s32 j = 0; j < cNumSpeakerChannels; ++j)
-            balance.mFaders[j].calc();
+            balance.mFaders[DeviceType::TV][j].calc();
     }
 
     mEnvFxFader.calc();
@@ -339,9 +360,9 @@ void SpeakerBalanceUnifier::calc() {
             if (index <= 15 && (mAreaActiveFlags & (1 << index)) == 0) {
                 ListenerSpeakerBalance& balance = mListenerSpeakerBalances[index];
                 for (s32 i = 0; i < 6; ++i)
-                    balance.mVolume[i] = 0.0f;
+                    balance.mVolume[DeviceType::TV][i] = 0.0f;
                 for (s32 i = 0; i < 6; ++i)
-                    balance.mFaders[i].setValueImmediate(0.0f);
+                    balance.mFaders[DeviceType::TV][i].setValueImmediate(0.0f);
                 if (mReductionVolumeMax != nullptr)
                     mReductionVolumeMax[index] = 0.0f;
             } else {

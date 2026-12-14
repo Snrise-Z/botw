@@ -137,6 +137,7 @@ add_library(aal OBJECT
   include/aal/SpeakerBalanceMode.h
   include/aal/SpeakerBalanceUnifier.h
   include/aal/SpeakerBalanceUnifierArea.h
+  include/aal/SpeakerBalanceUnifierAreaSegment.h
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
   include/aal/SpatialCalculator.h
@@ -251,11 +252,16 @@ add_library(aal OBJECT
   src/SimpleTimedFader.cpp
   src/SoundSource.cpp
   src/SoundSourceUnifier.cpp
+  src/SoundSourceUnifierSource.cpp
   src/SoundSourceUnifierTarget.cpp
+  src/SpeakerBalanceUnifierAreaSegment.cpp
+  src/SpatialCalculator.cpp
   src/SpatialCalculatorFactory.cpp
   src/SpatialCalculatorPool.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
+  src/SpatialSetting.cpp
+  src/StopWatch.cpp
   src/dummy.cpp
   src/System.cpp
 )

@@ -26,6 +26,7 @@ class AttenuationMgr : public sead::hostio::Node {
 public:
     AttenuationCulling* findAttenuationCulling(const sead::SafeStringBase<char>& name) const;
     Curve* findCurve(const sead::SafeStringBase<char>& name) const;
+    Attenuator* findAttenuatorOrDefault(const sead::SafeStringBase<char>& name) const;
 
     AttenuationCulling* createAndAddAttenuationCulling(const sead::SafeStringBase<char>& name,
                                                        sead::Heap* heap);
