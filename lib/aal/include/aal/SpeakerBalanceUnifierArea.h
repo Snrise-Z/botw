@@ -29,14 +29,14 @@ public:
     void finalize();
     void initParams();
 
-    void registerPosition(const sead::Vector3f& localPos, const sead::Vector3f& anglePos);
+    bool registerPosition(const sead::Vector3f& localPos, const sead::Vector3f& anglePos);
     void calcSpeakerBalance(sead::Buffer<SpeakerChannelVolume>* volume, f32* envFxReduction,
                             f32* filterReduction, f32* priorityReduction, const Listener& listener,
-                            int numChannels, f32* reductionVolumeMax);
+                            int numDevices, f32* reductionVolumeMax);
 
     void setAttenuator(Attenuator* attenuator);
-    f32 calcAttenuationExceptVolume_(f32* envFxReduction, f32* filterReduction,
-                                     f32* priorityReduction, f32 volume) const;
+    void calcAttenuationExceptVolume_(f32* envFxReduction, f32* filterReduction,
+                                      f32* priorityReduction, f32 distance) const;
     void setRegisterCullingDistance(f32 distance);
     void setInteriorNum(int num);
     void setSpread(f32 spread);
