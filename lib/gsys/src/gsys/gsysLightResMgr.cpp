@@ -17,29 +17,23 @@ LightResMgr<T>::~LightResMgr() {
     mUsedList.freeBuffer();
 }
 
-// NON_MATCHING: the search over the used list is rotated into a count-up loop and the index's
-// sign is re-checked after the match; the list is searched, the rig unbound and relinked exactly
-// as in the original.
+// NON_MATCHING: the inlined indexOf scan is strength-reduced differently (the original counts
+// down over the array) and its not-found check is kept as a redundant branch; the logic is
+// identical.
 template <typename T>
 bool LightResMgr<T>::free(LightRigObj<Light>* rig) {
     auto lock = sead::makeScopedLock(mCS);
-
     rig->setEnable(false);
-
-    s32 index = mUsedList.indexOf(rig);
+    const s32 index = mUsedList.indexOf(rig);
     if (index < 0)
         return false;
-
     mUsedList.erase(index);
-
     if (!rig)
         return false;
-
     rig->mRigObj.mModelUnitIndex = -1;
     rig->mRigObj.mDrawFlags2 = 0;
     rig->mRigObj.mDrawFlags = -1;
     rig->mRigObj.mFrame = 0;
-
     mFreeList.pushBack(rig);
     return true;
 }

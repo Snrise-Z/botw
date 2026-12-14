@@ -102,4 +102,6 @@ public:
     sead::OffsetList<LightRigObj<PointLight>> mInstances;  // 0x260
 };
 
+extern template class LightRigObj<PointLight>;
+
 }  // namespace gsys

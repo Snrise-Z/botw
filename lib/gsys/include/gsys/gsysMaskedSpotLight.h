@@ -5,6 +5,7 @@
 #include <environment/aglEnvObj.h>
 
 #include "KingSystem/Utils/Types.h"
+#include "gsys/gsysLightRigObj.h"
 
 namespace gsys {
 
@@ -33,5 +34,7 @@ public:
     u8 _00[0x260];                                              // 0x000
     sead::OffsetList<LightRigObj<MaskedSpotLight>> mInstances;  // 0x260
 };
+
+extern template class LightRigObj<MaskedSpotLight>;
 
 }  // namespace gsys

@@ -30,28 +30,31 @@ class LightPrePass;
 
 namespace agl::env {
 
-// TODO: this class has not been decompiled yet. Its interface is declared here so that
-// gsys::SpotLight has the correct vtable layout; the members that gsys::SpotLight uses are
-// declared as well.
+// TODO: this type is nested inside agl::env::EnvObj, which has not been decompiled yet.
+struct ViewData;
+
+// TODO: this class has not been decompiled yet. Only the interface and members that
+// gsys::SpotLight uses are declared here.
 class SpotLight : public EnvObj {
 public:
     SpotLight();
     ~SpotLight() override;
 
-    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* info) const override;
-    const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfo() const override;
-    void initialize(int, sead::Heap*) override;
-    void update() override;
-    void updateView(const EnvObj::ViewData& view, int index) override;
-    void drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
-                   const sead::Matrix44f& mtx2, int index) const override;
-    void callbackLoadData() override;
-    sead::SafeString getEnvObjName() const override;
-    sead::SafeString getGroupName() const override;
-    sead::SafeString getObjName() const override;
-    bool isHostIOEnabled() const override;
-    s32 getObjType() const override;
-    void copyFromImpl_(const EnvObj& other) override;
+    virtual bool
+    checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* info) const override;
+    virtual const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfo() const override;
+    virtual void initialize(int, sead::Heap*) override;
+    virtual void update() override;
+    virtual void updateView(const ViewData& view, int index) override;
+    virtual void drawDebug(agl::DrawContext* context, const sead::Matrix34f& mtx,
+                           const sead::Matrix44f& mtx2, int index) const override;
+    virtual void callbackLoadData() override;
+    virtual sead::SafeString getEnvObjName() const override;
+    virtual sead::SafeString getGroupName() const override;
+    virtual sead::SafeString getObjName() const override;
+    virtual bool isHostIOEnabled() const override;
+    virtual s32 getObjType() const override;
+    virtual void copyFromImpl_(const EnvObj& other) override;
     virtual s16 getTypeID() const;
 
 protected:
@@ -102,5 +105,7 @@ public:
     u8 _00[0x260];                                        // 0x000
     sead::OffsetList<LightRigObj<SpotLight>> mInstances;  // 0x260
 };
+
+extern template class LightRigObj<SpotLight>;
 
 }  // namespace gsys
