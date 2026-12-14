@@ -1,6 +1,8 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -15,7 +17,15 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+
 protected:
+    void calc_() override;
+    /// Computes the next target position. Returns false once the maximum number of updates
+    /// has been reached.
+    bool calcNextTargetPos(sead::Vector3f* out);
+
     // static_param at offset 0x38
     const int* mUpdateTargetInterval_s{};
     // static_param at offset 0x40
@@ -30,6 +40,12 @@ protected:
     const float* mRandRate_s{};
     // dynamic_param at offset 0x68
     ksys::act::BaseProcLink* mTargetActor_d{};
+
+    // 0x70
+    ksys::Timer mTimer;
+    // 0x7c
+    s32 mNumUpdates{};
 };
+KSYS_CHECK_SIZE_NX150(SetTargetPosForAngryKokko, 0x80);
 
 }  // namespace uking::ai
