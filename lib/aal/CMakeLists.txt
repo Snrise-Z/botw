@@ -46,6 +46,7 @@ add_library(aal OBJECT
   include/aal/DebugDrawer.h
   include/aal/DebugDrawUtil.h
   include/aal/DebugFileIOMgr.h
+  include/aal/DebuggerResult.h
   include/aal/DebugMessageMgr.h
   include/aal/Decibel.h
   include/aal/DevAssetManager.h
@@ -111,6 +112,7 @@ add_library(aal OBJECT
   include/aal/SDKFoundation.h
   include/aal/Settings.h
   include/aal/Shape.h
+  include/aal/ShapeCapsule.h
   include/aal/ShapeCylinder.h
   include/aal/ShapeMgr.h
   include/aal/ShapeParam.h
@@ -243,6 +245,7 @@ add_library(aal OBJECT
   src/ShapeSetupper.cpp
   src/ShapeTemplate.cpp
   src/SimpleTimedFader.cpp
+  src/SoundSource.cpp
   src/SoundSourceUnifier.cpp
   src/SoundSourceUnifierTarget.cpp
   src/SpatialCalculatorFactory.cpp

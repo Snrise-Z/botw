@@ -53,8 +53,8 @@ public:
     virtual void setTailPos(const sead::Vector3f& pos);
     /// Returns the beam's start position (the actor's current position).
     virtual void getStartPos(sead::Vector3f* out);
-    /// Unused virtual hook; its body is empty.
-    virtual void nullsub_30();
+    /// Resets the beam's current length. The base implementation does nothing.
+    virtual void resetLength();
 
     /// Emits or refreshes the "Tail" effect and sound links.
     void emitTailEffects();
