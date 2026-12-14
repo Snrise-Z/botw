@@ -35,7 +35,7 @@ protected:
     aal::Shape* mWaterfallShape = nullptr;                             // 0x58
     void* _60 = nullptr;                                               // 0x60
     u32 _68 = 0;                                                       // 0x68
-    u32 _6c = 0;                                                       // 0x6c
+    u32 _6c;                                                           // 0x6c
     // map_unit_param at offset 0x70
     const int* mWaterMaterial_m{};
     // map_unit_param at offset 0x78

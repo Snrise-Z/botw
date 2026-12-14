@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiBoxWaterRoot.h"
 
+#include <algorithm>
+
 #include <math/seadMathCalcCommon.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
@@ -24,8 +26,7 @@ f32 calcMaxY(const sead::Matrix34f& mtx, const sead::Vector3f& extents) {
         const f32 x = extents.x * ((i & 1) ? -1.0f : 1.0f);
         const f32 y = extents.y * ((i & 4) ? -1.0f : 1.0f);
         const f32 z = extents.z * ((i & 2) ? -1.0f : 1.0f);
-        max = sead::Mathf::max(max,
-                               mtx.m[1][0] * x + mtx.m[1][1] * y + mtx.m[1][2] * z + mtx.m[1][3]);
+        max = std::max(max, mtx.m[1][0] * x + mtx.m[1][1] * y + mtx.m[1][2] * z + mtx.m[1][3]);
     }
     return max;
 }
@@ -111,8 +112,7 @@ void BoxWaterRoot::updateWaterBodies() {
                                sead::Vector3f(0.0f, 0.0f, 0.5f * box->getExtents().z));
 
             const f32 height = mWaterfallCylinder->getHeight();
-            buoyancy =
-                sead::Mathf::max(buoyancy, calcMaxY(mtx, sead::Vector3f(height, height, height)));
+            buoyancy = std::max(buoyancy, calcMaxY(mtx, sead::Vector3f(height, height, height)));
 
             mWaterfallCylinder->setTransform(mtx, ksys::phys::PropagateToLinkedMotions{true});
             mWaterfallCylinder->addToWorld();
@@ -123,14 +123,14 @@ void BoxWaterRoot::updateWaterBodies() {
                                          *mWaterfallLength_m);
             mWaterfallBox->setExtents(extents);
             mWaterfallBox->setMaterialMask(
-                material_type == 4 ?
-                    ksys::phys::MaterialMask(material, "Water_Hot", ksys::phys::FloorCode::Fall,
-                                             ksys::phys::WallCode::None) :
-                material_type == 3 ?
-                    ksys::phys::MaterialMask(material, "Water_Ice", ksys::phys::FloorCode::Fall,
-                                             ksys::phys::WallCode::None) :
-                    ksys::phys::MaterialMask(material, ksys::phys::FloorCode::Fall,
-                                             ksys::phys::WallCode::None));
+                material_type == 4 ? ksys::phys::MaterialMask(material, "Water_Hot",
+                                                              ksys::phys::FloorCode::FlowStraight,
+                                                              ksys::phys::WallCode::None) :
+                material_type == 3 ? ksys::phys::MaterialMask(material, "Water_Ice",
+                                                              ksys::phys::FloorCode::Fall,
+                                                              ksys::phys::WallCode::None) :
+                                     ksys::phys::MaterialMask(material, ksys::phys::FloorCode::Fall,
+                                                              ksys::phys::WallCode::None));
 
             mtx = actor->getMtx();
             const f32 angle = sead::Mathf::deg2rad(*mWaterfallAngle_m);
@@ -146,7 +146,7 @@ void BoxWaterRoot::updateWaterBodies() {
             mWaterfallBox->setTransform(mtx, ksys::phys::PropagateToLinkedMotions{true});
             mWaterfallBox->addToWorld();
 
-            buoyancy = sead::Mathf::max(buoyancy, calcMaxY(mtx, mWaterfallBox->getExtents()));
+            buoyancy = std::max(buoyancy, calcMaxY(mtx, mWaterfallBox->getExtents()));
 
             if (mWaterfallShape) {
                 mWaterfallShape->setActorMatrix(mtx);
@@ -160,14 +160,14 @@ void BoxWaterRoot::updateWaterBodies() {
             const sead::Vector3f extents(box->getExtents().x, radius - thickness, 1.0f);
             mWaterfallBoxSub->setExtents(extents);
             mWaterfallBoxSub->setMaterialMask(
-                material_type == 4 ?
-                    ksys::phys::MaterialMask(material, "Water_Hot", ksys::phys::FloorCode::Fall,
-                                             ksys::phys::WallCode::None) :
-                material_type == 3 ?
-                    ksys::phys::MaterialMask(material, "Water_Ice", ksys::phys::FloorCode::Fall,
-                                             ksys::phys::WallCode::None) :
-                    ksys::phys::MaterialMask(material, ksys::phys::FloorCode::Fall,
-                                             ksys::phys::WallCode::None));
+                material_type == 4 ? ksys::phys::MaterialMask(material, "Water_Hot",
+                                                              ksys::phys::FloorCode::FlowStraight,
+                                                              ksys::phys::WallCode::None) :
+                material_type == 3 ? ksys::phys::MaterialMask(material, "Water_Ice",
+                                                              ksys::phys::FloorCode::Fall,
+                                                              ksys::phys::WallCode::None) :
+                                     ksys::phys::MaterialMask(material, ksys::phys::FloorCode::Fall,
+                                                              ksys::phys::WallCode::None));
 
             mtx = actor->getMtx();
             const f32 angle = sead::Mathf::deg2rad(*mWaterfallAngle_m);
@@ -183,7 +183,7 @@ void BoxWaterRoot::updateWaterBodies() {
             mWaterfallBoxSub->setTransform(mtx, ksys::phys::PropagateToLinkedMotions{true});
             mWaterfallBoxSub->addToWorld();
 
-            buoyancy = sead::Mathf::max(buoyancy, calcMaxY(mtx, mWaterfallBoxSub->getExtents()));
+            buoyancy = std::max(buoyancy, calcMaxY(mtx, mWaterfallBoxSub->getExtents()));
         }
 
         box->setWaterFlowEffectiveRate(*mFlowSpeedFactor_m);
