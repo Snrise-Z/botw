@@ -36,7 +36,7 @@ private:
     struct HandleNode {
         HandleNode* mNext;  // 0x00
         // The rest of the slot is only ever touched by the BaseProcHandle constructed in it.
-        u8 _08[sizeof(ksys::act::BaseProcHandle) - sizeof(HandleNode*)];  // 0x08
+        u8 mHandleStorage[sizeof(ksys::act::BaseProcHandle) - sizeof(HandleNode*)];  // 0x08
     };
     KSYS_CHECK_SIZE_NX150(HandleNode, sizeof(ksys::act::BaseProcHandle));
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadDelegate.h>
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/Utils/Types.h"
@@ -8,6 +9,11 @@
 namespace sead {
 class Heap;
 }  // namespace sead
+
+namespace ksys {
+class GameTaskThread;
+class Task;
+}  // namespace ksys
 
 namespace uking {
 
@@ -41,11 +47,10 @@ public:
 
         void* mTarget;                // 0x8
         void (Invoker2::*mMethod)();  // 0x10
-        void* _20;                    // 0x20
-        void* _28;                    // 0x28
-        void* _30;                    // 0x30
-        void* _38;                    // 0x38
-        Invoker2* mSelf;              // 0x40
+        /// Space reserved by the original class; the constructor clears it, but none of the
+        /// decompiled invoker variants reads it.
+        void* mReserved[4];  // 0x20
+        Invoker2* mSelf;     // 0x40
     };
     KSYS_CHECK_SIZE_NX150(Invoker2, 0x48);
 
@@ -74,11 +79,13 @@ public:
     };
 
 private:
-    void* mThread = nullptr;  // 0x00
-    void* _8 = nullptr;       // 0x08
-    void* _10 = nullptr;      // 0x10
-    u8 _18[0x40];             // 0x18
-    void* _58 = nullptr;      // 0x58
+    ksys::GameTaskThread* mThread = nullptr;              // 0x00
+    ksys::Task* mTask = nullptr;                          // 0x08
+    sead::IDelegate1R<void*, bool>* mDelegate = nullptr;  // 0x10
+    /// In-place storage for the copy of an invoker that submitRequest places here.
+    u8 mInvokerStorage[0x40];  // 0x18
+    /// The stored invoker; set by submitRequest, used by invokeInvoker.
+    Invoker2* mInvoker = nullptr;  // 0x58
 };
 KSYS_CHECK_SIZE_NX150(GameSceneTaskMgr, 0x60);
 
