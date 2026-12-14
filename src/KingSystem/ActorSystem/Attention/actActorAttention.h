@@ -37,7 +37,10 @@ public:
     /// Returns whether the client with the given name exists and is enabled.
     bool isAttClientEnabled(const sead::SafeString& client) const;
 
-    s32 getNumClients() const { return mNumClients; }
+    s32 getNumClients();
+
+    /// Returns the attention client at @a idx, or nullptr if the index is out of range.
+    AttClient* getClientByIdx(s32 idx) const;
 
     /// Allocates and initialises an ActorAttention for the actor described by @a arg.
     static ActorAttention* make(const InitArg& arg);

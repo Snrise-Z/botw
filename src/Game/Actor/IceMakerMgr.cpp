@@ -13,12 +13,19 @@
 #include "KingSystem/ActorSystem/actActorHeapUtil.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
+#include "KingSystem/ActorSystem/actPhysicsUserTag.h"
 #include "KingSystem/Physics/RigidBody/Shape/physBoxShape.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodyBox.h"
 #include "KingSystem/Physics/System/physQueryContactPointInfo.h"
+#include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/Physics/physMaterialMask.h"
+#include "KingSystem/Utils/MathUtil.h"
 #include "KingSystem/Utils/SafeDelete.h"
 #include "KingSystem/Utils/Thread/Message.h"
+
+#include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/Actor/actActorInstParams.h"
 
 namespace uking {
 
@@ -351,6 +358,341 @@ void IceMakerMgr::removeIceBlock(const ksys::MesTransceiverId& id, bool request_
     mTransceiver.sendMessage(id, ksys::MessageType(0x8000004), nullptr, true);
     if (mIceBlocks.size() == 0)
         RuneMgr::instance()->setHandled();
+}
+
+// NON_MATCHING: sead::PtrArrayImpl::erase is not inlined in this build, so popFront() calls it
+// to shift the remaining elements; the original expanded the shift inline. Only the erase call
+// and register allocation differ.
+ksys::act::BaseProcLink* IceMakerMgr::getFreeIceBlockLink() {
+    ksys::act::BaseProcLink* result = nullptr;
+    if (mIceBlocks.isFull()) {
+        result = mIceBlocks.popFront();
+        if (result->hasProc()) {
+            ksys::act::ActorLinkConstDataAccess acc;
+            ksys::act::acquireActor(result, &acc);
+            mTransceiver.sendMessage(*acc.getMessageTransceiverId(), ksys::MessageType(0x8000004),
+                                     nullptr, true);
+        }
+        if (result)
+            return result;
+    }
+
+    if (!mIceBlockLinks[0].hasProc())
+        return &mIceBlockLinks[0];
+    if (!mIceBlockLinks[1].hasProc())
+        return &mIceBlockLinks[1];
+    if (!mIceBlockLinks[2].hasProc())
+        return &mIceBlockLinks[2];
+    return nullptr;
+}
+
+// NON_MATCHING: the result components are computed and stored in a different order and the
+// original uses FMAX where this build uses FMAXNM; the returned position is identical.
+void IceMakerMgr::calcPlacementPos(const sead::Vector3f& start, const sead::Vector3f& dir,
+                                   sead::Vector3f* out, f32 distance) {
+    namespace phys = ksys::phys;
+
+    auto* handler = act::getSystemGroupHandlerFromProcLink(&act::PlayerInfo::getSomeProcLink(),
+                                                           phys::ContactLayerType::Entity);
+    phys::RayCastBodyQuery raycast(handler, phys::GroundHit::HitAll);
+    raycast.enableLayer(phys::ContactLayer::EntityGroundObject);
+    raycast.enableLayer(phys::ContactLayer::EntityObject);
+    raycast.enableLayer(phys::ContactLayer::EntitySmallObject);
+    raycast.enableLayer(phys::ContactLayer::EntityTree);
+    raycast.enableLayer(phys::ContactLayer::EntityNPC);
+    raycast.enableLayer(phys::ContactLayer::EntityNPC_NoHitPlayer);
+    raycast.enableLayer(phys::ContactLayer::EntityRagdoll);
+    raycast.enableLayer(phys::ContactLayer::EntityAirWall);
+    raycast.enableLayer(phys::ContactLayer::EntityGround);
+    raycast.enableLayer(phys::ContactLayer::EntityGroundSmooth);
+    raycast.enableLayer(phys::ContactLayer::EntityGroundRough);
+    raycast.enableLayer(phys::ContactLayer::EntityRope);
+    raycast.setStartAndDisplacementScaled(start, dir, distance);
+    raycast.setNormalCheckingMode(phys::RayCast::NormalCheckingMode::FrontFace);
+
+    if (raycast.worldRayCast(phys::ContactLayerType::Entity)) {
+        sead::Vector3f hit;
+        raycast.getHitPosition(&hit);
+
+        f32 hit_distance = (start - hit).length();
+        if (hit_distance > 0.05f)
+            hit_distance = sead::Mathf::max(hit_distance - 0.05f, 0.05f);
+        distance = hit_distance;
+    }
+
+    *out = start + dir * distance;
+}
+
+// NON_MATCHING: the two corner positions are transformed by the block matrix with a different
+// instruction schedule and register allocation; the ray casts and the result are identical.
+bool IceMakerMgr::checkWaterUnderBlockCorners(const sead::Vector3f& pos,
+                                              const sead::Vector3f& normal) {
+    namespace phys = ksys::phys;
+
+    auto* handler = act::getSystemGroupHandlerFromProcLink(&act::PlayerInfo::getSomeProcLink(),
+                                                           phys::ContactLayerType::Entity);
+    phys::RayCastBodyQuery raycast(handler, phys::GroundHit::HitAll);
+    raycast.enableLayer(phys::ContactLayer::EntityWater);
+    raycast.setGroundHit(phys::GroundHit::Arrow);
+    raycast.setNormalCheckingMode(phys::RayCast::NormalCheckingMode::FrontFace);
+
+    sead::Matrix34f mtx;
+    calcBlockMtxFromNormal(&mtx, pos, normal, true);
+
+    constexpr f32 cHalfExtent = 1.55f;
+    constexpr f32 cHalfHeight = 0.3f;
+    for (s32 i = 0; i < 4; ++i) {
+        const f32 xoff = (i & 1) ? cHalfExtent : -cHalfExtent;
+        const f32 zoff = (i < 2) ? cHalfExtent : -cHalfExtent;
+
+        sead::Vector3f start(xoff, cHalfHeight, zoff);
+        start.mul(mtx);
+        sead::Vector3f end(xoff, -cHalfHeight, zoff);
+        end.mul(mtx);
+
+        raycast.setStartAndEnd(start, end);
+        if (!raycast.worldRayCast(phys::ContactLayerType::Entity))
+            return false;
+        raycast.resetCastResult();
+    }
+
+    return true;
+}
+
+// NON_MATCHING: the compiler vectorises and schedules the inlined sead quaternion and matrix
+// arithmetic differently, so the frame and instruction count differ. The resulting transform is
+// identical.
+void IceMakerMgr::calcBlockMtxFromNormal(sead::Matrix34f* mtx, const sead::Vector3f& pos,
+                                         const sead::Vector3f& normal, bool rotate) {
+    if (!mtx)
+        return;
+
+    f32 angle;
+    if (normal.y == 0.0f)
+        angle = sead::Mathf::pi() * 0.5f;
+    else
+        angle = sead::Mathf::atan2(sead::Mathf::sqrt(normal.x * normal.x + normal.z * normal.z),
+                                   normal.y);
+
+    f32 yaw = 0.0f;
+    sead::Vector3f look;
+    if (cam::getCameraLookVectorMaybe(&look))
+        yaw = sead::Mathf::atan2(look.x, look.z);
+
+    sead::Matrix34f base = sead::Matrix34f::ident;
+    if (angle >= sead::Mathf::pi() * 0.1f && angle <= sead::Mathf::pi() * 0.9f) {
+        ksys::util::makeMtxFromForwardAndUp(&base, sead::Vector3f::ey, normal,
+                                            sead::Vector3f::zero);
+        yaw = 0.0f;
+    } else {
+        sead::Quatf quat;
+        quat.makeVectorRotation(base.getBase(1), normal);
+        base.fromQuat(quat);
+    }
+
+    if (rotate)
+        yaw += static_cast<f32>(mBlockRotationIndex) * (sead::Mathf::pi() * 0.5f);
+
+    sead::Quatf yaw_quat;
+    yaw_quat.setAxisRadian(sead::Vector3f::ey, yaw);
+
+    sead::Matrix34f yaw_mtx;
+    yaw_mtx.fromQuat(yaw_quat);
+
+    sead::Matrix34f result;
+    result.setMul(base, yaw_mtx);
+    result.setTranslation(pos);
+    *mtx = result;
+}
+
+// NON_MATCHING: the compiler emits an extra vptr store for the ActorInstParams temporary (the
+// base InstParamPack constructor's store is not folded into the derived one), so the local
+// InstParamPack and matrix end up in different stack slots. Logic is identical.
+bool IceMakerMgr::placeIceBlock(const sead::Vector3f& pos, const sead::Vector3f& normal) {
+    if (mCooldown.value > 0.0f)
+        return false;
+
+    uking::act::ActorInstParams params;
+
+    sead::Matrix34f mtx = sead::Matrix34f::ident;
+    calcBlockMtxFromNormal(&mtx, pos, normal, true);
+
+    sead::Vector3f place_pos;
+    calcPlacementPos(pos, -normal, &place_pos, 0.5f);
+    mtx.setTranslation(place_pos);
+    params.getBuffer().add(mtx, "@M");
+
+    ksys::act::Actor* actor = sead::DynamicCast<ksys::act::Actor>(mPreviewBlockHandle.getProc());
+    if (!actor)
+        return false;
+
+    actor->setMatrix(mtx, nullptr);
+    mPreviewBlockHandle.releaseAndWakeProc();
+
+    auto* link = getFreeIceBlockLink();
+    link->acquire(actor, false);
+    mIceBlocks.pushBack(link);
+
+    mBlockRotationIndex = (mBlockRotationIndex + 1) % 4;
+    mCooldown.reset(50.0f);
+    resetAimMarker();
+    RuneMgr::instance()->setHandled();
+
+    if (mPreviewBlockHandle.isAllocatedOrFailed()) {
+        if (!mPreviewBlockHandle.hasProcCreationFailed())
+            return true;
+        mPreviewBlockHandle.deleteProc();
+    }
+
+    ksys::act::ActorCreator::instance()->requestCreateActor(
+        "Obj_IceMakerBlock", ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(),
+        &mPreviewBlockHandle, nullptr, nullptr, 2);
+    return true;
+}
+
+// NON_MATCHING: the original duplicates the function epilogue (tail duplication) and lays the
+// locals out differently, so the frame size and instruction count differ. Logic is identical.
+bool IceMakerMgr::aimRayCast(f32 distance, const sead::Vector3f& origin, const sead::Vector3f& dir,
+                             bool use_trigger) {
+    namespace phys = ksys::phys;
+
+    auto* handler = act::getSystemGroupHandlerFromProcLink(&act::PlayerInfo::getSomeProcLink(),
+                                                           phys::ContactLayerType::Entity);
+    phys::RayCastBodyQuery raycast(handler, phys::GroundHit::HitAll);
+    raycast.enableLayer(phys::ContactLayer::EntityGroundObject);
+    raycast.enableLayer(phys::ContactLayer::EntityObject);
+    raycast.enableLayer(phys::ContactLayer::EntitySmallObject);
+    raycast.enableLayer(phys::ContactLayer::EntityTree);
+    raycast.enableLayer(phys::ContactLayer::EntityRagdoll);
+    raycast.enableLayer(phys::ContactLayer::EntityWater);
+    raycast.enableLayer(phys::ContactLayer::EntityAirWall);
+    raycast.enableLayer(phys::ContactLayer::EntityGround);
+    raycast.enableLayer(phys::ContactLayer::EntityGroundSmooth);
+    raycast.enableLayer(phys::ContactLayer::EntityGroundRough);
+    raycast.enableLayer(phys::ContactLayer::EntityRope);
+    raycast.setGroundHit(phys::GroundHit::Arrow);
+    raycast.setStartAndDisplacementScaled(origin, dir, distance);
+    raycast.setNormalCheckingMode(phys::RayCast::NormalCheckingMode::FrontFace);
+
+    if (!raycast.worldRayCast(phys::ContactLayerType::Entity)) {
+        setAimMarkerState(3, origin + dir * distance, sead::Vector3f::ey, nullptr);
+        return false;
+    }
+
+    sead::Vector3f hit_pos;
+    sead::Vector3f hit_normal;
+    raycast.getHitPosition(&hit_pos);
+    raycast.getHitNormal(&hit_normal);
+
+    if (isPlaceableWaterHit(raycast.getMaterialMask(), raycast.getHitRigidBody(), &raycast)) {
+        if (!canPlaceBlockAt(hit_pos, hit_normal)) {
+            setAimMarkerState(2, hit_pos, hit_normal, nullptr);
+            return false;
+        }
+
+        if (!use_trigger) {
+            setAimMarkerState(1, hit_pos, hit_normal, nullptr);
+            return true;
+        }
+
+        placeIceBlock(hit_pos, hit_normal);
+        return true;
+    }
+
+    ksys::act::ActorLinkConstDataAccess acc;
+    if (auto* tag =
+            sead::DynamicCast<ksys::act::PhysicsUserTag>(raycast.getHitRigidBody()->getUserTag()))
+        tag->acquireActor(&acc);
+
+    if (!acc.hasProc()) {
+        setAimMarkerState(3, hit_pos, hit_normal, nullptr);
+        return false;
+    }
+
+    // Actor tag used to tell ice blocks (and the blocks' own collidables) apart from other actors.
+    constexpr u32 cIceMakerBlockTag = 0x6c5267d2;
+
+    bool is_ice_block = acc.getName() == "Obj_IceMakerBlock";
+    if (!is_ice_block) {
+        if (acc.hasTag(cIceMakerBlockTag)) {
+            is_ice_block = false;
+        } else {
+            // The hit object is not a block; drop a short ray through it to find the ground.
+            raycast.resetCastResult();
+            raycast.disableLayer(phys::ContactLayer::EntityGroundObject);
+            raycast.disableLayer(phys::ContactLayer::EntityObject);
+            raycast.disableLayer(phys::ContactLayer::EntitySmallObject);
+            raycast.disableLayer(phys::ContactLayer::EntityTree);
+            raycast.setGroundHit(phys::GroundHit::HitAll);
+            raycast.setStartAndEnd(hit_pos + sead::Vector3f::ey * 0.2f,
+                                   hit_pos - sead::Vector3f::ey * 2.0f);
+
+            if (!raycast.worldRayCast(phys::ContactLayerType::Entity)) {
+                setAimMarkerState(3, hit_pos, hit_normal, nullptr);
+                return false;
+            }
+
+            ksys::act::ActorLinkConstDataAccess acc2;
+            if (isPlaceableWaterHit(raycast.getMaterialMask(), raycast.getHitRigidBody(),
+                                    &raycast)) {
+                raycast.getHitPosition(&hit_pos);
+                raycast.getHitNormal(&hit_normal);
+
+                if (!canPlaceBlockAt(hit_pos, hit_normal)) {
+                    setAimMarkerState(2, hit_pos, hit_normal, nullptr);
+                    return false;
+                }
+
+                if (!use_trigger) {
+                    setAimMarkerState(1, hit_pos, hit_normal, nullptr);
+                    return true;
+                }
+
+                placeIceBlock(hit_pos, hit_normal);
+                return true;
+            }
+
+            if (auto* tag = sead::DynamicCast<ksys::act::PhysicsUserTag>(
+                    raycast.getHitRigidBody()->getUserTag()))
+                tag->acquireActor(&acc2);
+
+            if (!acc2.hasProc()) {
+                setAimMarkerState(3, hit_pos, hit_normal, nullptr);
+                return false;
+            }
+
+            bool is_ice_block2 = acc2.getName() == "Obj_IceMakerBlock";
+            if (!is_ice_block2) {
+                if (acc2.hasTag(cIceMakerBlockTag)) {
+                    is_ice_block2 = false;
+                } else {
+                    setAimMarkerState(3, hit_pos, hit_normal, nullptr);
+                    return false;
+                }
+            }
+
+            if (!use_trigger) {
+                raycast.getHitPosition(&hit_pos);
+                raycast.getHitNormal(&hit_normal);
+                setAimMarkerState(4, hit_pos, hit_normal, &acc2);
+            } else {
+                if (acc2.hasProc(mPreviewBlockLink))
+                    mPreviewBlockLink.reset();
+                removeIceBlock(*acc2.getMessageTransceiverId(), is_ice_block2);
+            }
+            return true;
+        }
+    }
+
+    if (!use_trigger) {
+        setAimMarkerState(4, hit_pos, hit_normal, &acc);
+        setTargetIceBlock(&acc);
+    } else {
+        if (acc.hasProc(mPreviewBlockLink))
+            mPreviewBlockLink.reset();
+        removeIceBlock(*acc.getMessageTransceiverId(), is_ice_block);
+    }
+    return true;
 }
 
 }  // namespace uking
