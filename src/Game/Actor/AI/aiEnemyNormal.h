@@ -53,8 +53,6 @@ public:
     virtual s32 getNoticeType(s32 index);
 
 protected:
-    void calc_() override;
-
     // aitree_variable at offset 0x38
     int* mPlayerSoundSealRefCount_a{};
     // aitree_variable at offset 0x40
