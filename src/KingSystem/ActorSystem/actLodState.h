@@ -57,7 +57,7 @@ private:
     /* 0x38 */ OcclusionQueryCylinder* mOcclusionQueryCylinder = nullptr;
     /* 0x40 */ float mTimeScale = 0.0;
     /* 0x44 */ float mDrawDistance = 0.0;
-    /* 0x48 */ float _48 = 0.0;  // written by the constructor, never read
+    /* 0x48 */ float mMaxDistance = 0.0;
     /* 0x4c */ float mDistanceScale = 1.0;
     /* 0x50 */ float mDrawDistanceScale = 1.0;
     /* 0x54 */ float mDispDistance = 0.0;

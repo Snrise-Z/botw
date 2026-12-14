@@ -3,23 +3,33 @@
 #include <basis/seadTypes.h>
 #include <gsys/gsysModelAccessKey.h>
 #include <math/seadVector.h>
+#include "KingSystem/ActorSystem/actBoneHandle.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
 
 class Actor;
-class BoneHandle;
 
 class BoneControlSpine {
 public:
     explicit BoneControlSpine(Actor* actor);
 
 private:
+    /// One entry of mBoneHandles. The array is allocated with a 0x180-byte stride; every entry
+    /// holds a bone handle, an additional access key for the node's base bone and the per-node
+    /// rotation state (only the handle and the access key are modelled so far).
+    class SpineBone : public BoneHandle {
+    public:
+        /* 0xa8 */ gsys::BoneAccessKeyEx mBaseKey;
+        /* 0xe0 */ u8 _e0[0x180 - 0xe0];
+    };
+    KSYS_CHECK_SIZE_NX150(SpineBone, 0x180);
+
     /* 0x00 */ Actor* mActor;
     /* 0x08 */ sead::Vector3f mLookAtPos = sead::Vector3f::zero;
     /* 0x14 */ u32 _14;  // padding
     /* 0x18 */ s32 mNumBoneHandles = 0;
-    /* 0x20 */ BoneHandle* mBoneHandles = nullptr;
+    /* 0x20 */ SpineBone* mBoneHandles = nullptr;
     /// Number of neck nodes; the first mNeckNodeNum bone handles are the neck chain.
     /* 0x28 */ u32 mNeckNodeNum = 0;
     /* 0x30 */ gsys::BoneAccessKeyEx mKey;
