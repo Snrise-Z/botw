@@ -2,9 +2,8 @@
 
 #include <cstring>
 #include <gfx/seadFrameBuffer.h>
-#include <gfx/seadProjection.h>
 #include <math/seadMatrix.h>
-#include <nn/ui2d/ui2d_DrawInfo.h>
+#include <nn/ui2d/ui2d_ResExtUserData.h>
 #include <prim/seadSafeString.h>
 #include <utility/aglDynamicTextureAllocator.h>
 
@@ -47,35 +46,6 @@ void DynamicCapturePane::initialize_(LayoutEx* layout) {
 
     memcpy(&mMtx, &sead::Matrix34<float>::ident, sizeof(mMtx));
     SetUserGlobalMatrix(true);
-}
-
-// NON_MATCHING: the calls, values and control flow are identical; the compiler copies the device
-// projection matrix with a memcpy call instead of expanding it to moves, puts the orthographic
-// projection operands in different registers, and restores the calculate-context flag before the
-// projection is destroyed.
-void DynamicCapturePane::Calculate(nn::ui2d::DrawInfo& draw_info,
-                                   nn::ui2d::Pane::CalculateContext& context, bool arg) {
-    if (!IsVisible() || mAlpha == 0)
-        return;
-
-    const bool influenced_alpha = context.mInfluencedAlpha;
-    context.mInfluencedAlpha = false;
-
-    nn::util::neon::MatrixColumnMajor4x4fType saved_projection;
-    memcpy(&saved_projection, &draw_info.mProjectionMtx, sizeof(saved_projection));
-
-    const nn::ui2d::Size& size = GetSize();
-    sead::OrthoProjection projection(0.0f, 300.0f, size.height * 0.5f, size.height * -0.5f,
-                                     size.width * -0.5f, size.width * 0.5f);
-
-    nn::util::neon::MatrixColumnMajor4x4fType projection_mtx;
-    projection_mtx = *reinterpret_cast<const nn::util::neon::MatrixColumnMajor4x4fType*>(
-        &projection.getDeviceProjectionMatrix());
-    draw_info.SetProjectionMtx(projection_mtx);
-    nn::ui2d::Pane::Calculate(draw_info, context, arg);
-
-    draw_info.SetProjectionMtx(saved_projection);
-    context.mInfluencedAlpha = influenced_alpha;
 }
 
 // NON_MATCHING: the same members are stored the same way and the same calls are made; the
