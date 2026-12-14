@@ -2,14 +2,22 @@
 
 #include <math/seadMathCalcCommon.h>
 #include <random/seadGlobalRandom.h>
+#include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/actActorUtil.h"
+#include "Game/Actor/actRideable.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessHearingSensor.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessHearingSensorParam.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessSightSensor.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessSightSensorParam.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
+#include "KingSystem/ActorSystem/aiRootAi.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+#include "KingSystem/Physics/System/physInstanceSet.h"
+#include "KingSystem/Resource/Actor/resResourceGParamList.h"
+#include "KingSystem/Resource/GeneralParamList/resGParamListObjectPrey.h"
 
 namespace uking::ai {
 
@@ -41,20 +49,277 @@ ksys::act::BaseProcLink& getEnemyTargetLink(uking::act::Enemy* enemy) {
 
 }  // namespace
 
-PreyNormal::PreyNormal(const InitArg& arg) : ksys::act::ai::Ai(arg), mPreyDeadSender(*getActor()) {}
+PreyNormal::PreyNormal(const InitArg& arg)
+    : ksys::act::ai::Ai(arg), mTargetNoticeSender(&getActor()->getMessageTransceiver()),
+      mPreyDeadSender(*getActor()) {}
 
 PreyNormal::~PreyNormal() = default;
 
 bool PreyNormal::init_(sead::Heap* heap) {
-    return ksys::act::ai::Ai::init_(heap);
+    applyParams();
+    return true;
 }
 
+// NON_MATCHING: pure codegen differences. The compiler keeps a different set of values in
+// callee-saved registers, commonly reuses the result of hasProc() instead of calling it again,
+// and merges adjacent stores when resetting the timers and clearing mTargetType/mTargetNoticeLevel.
+// The control flow, the calls and every stored value are identical.
 void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    mTargetPos.set(0.0f, 0.0f, 0.0f);
+    mAwarenessTarget = nullptr;
+    mAwarenessTargetState = -1;
+    mTargetType = 0;
+    mTargetNoticeLevel = 0.0f;
+
+    mTimer110.reset(0.0f, -*mAutoReduceCautionLevelVal_s);
+    mTimer128.reset(30.0f);
+    mTargetLostTimer.reset(*mTargetLostTime_s);
+    mNewFoodTimer.reset(1.0f, 0.0f);
+    mTargetAttentionTimer.reset(-1.0f);
+    mEnvWaitTimer.reset(1.0f, 0.0f);
+    mTargetLink.reset();
+    mTimer258.reset(-1.0f);
+    mTargetReactionTimer.reset(-1.0f);
+    mTimer328.reset(5.0f);
+    mTimer334.reset(900.0f);
+
+    if (!mEnemy) {
+        setFailed();
+        return;
+    }
+
+    auto* cc = mActor->getCharacterController();
+    if (!cc) {
+        setFailed();
+        return;
+    }
+
+    mCharacterPos = cc->getMtx().getTranslation();
+    mAwareness = mActor->getAwareness();
+    mForceEscape = *mIsEmitForceEscapeSignal_s;
+    mFlag182 = *mIsReceivedForceEscapeSignal_s;
+    mFlag270 = *mIsPositiveAttacker_s;
+    mEnvWaitActive = false;
+    mFlag183 = false;
+
+    auto* rideable = mActor->getRideable();
+    if (rideable && rideable->getProcLink().mRideStateType == 2) {
+        if (auto* physics = mActor->getPhysics())
+            physics->enableContactLayer(ksys::phys::ContactLayer::SensorAttackEnemy);
+        mFlag182 = false;
+        mFlag183 = true;
+    }
+
+    if (mFlag180) {
+        mFlag180 = false;
+        mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsInSandstorm);
+        mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAware);
+        mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
+        if (mAwareness && mAwareness->mHearingSensor)
+            mAwareness->mHearingSensor->mNoiseLevel = 0;
+        changeChild("ロケーター待機", nullptr);
+        return;
+    }
+
+    if (mEnemy->mInterestTargetFlags.isOnBit(4)) {
+        auto& player_link = uking::act::PlayerInfo::getSomeProcLink();
+        if (mFlag183 && player_link.hasProc()) {
+            if (mEnemy) {
+                if (player_link.hasProc()) {
+                    uking::act::setTargetInfoMaybe(&mEnemy->getTargetInfo(), &player_link, nullptr,
+                                                   nullptr);
+                    mTargetState = 2;
+                    mTargetType = 4;
+                }
+                mTargetTerrorLevel = 0.0f;
+                mTargetNoticeLevel = 0.0f;
+            }
+
+            mTargetAttentionTimer.reset(30.0f);
+            mTargetPos = uking::act::getPlayerPosition();
+            if (testRootAiFlag2(ksys::act::ai::RootAiFlag2::_0))
+                changeToDamageEscapeIfNeeded();
+            else
+                tryChangeToBattleOrEscape();
+            return;
+        }
+
+        if (mEnemy) {
+            if (player_link.hasProc()) {
+                uking::act::setTargetInfoMaybe(&mEnemy->getTargetInfo(), &player_link, nullptr,
+                                               nullptr);
+                mTargetState = 2;
+                mTargetType = 4;
+            }
+            mTargetTerrorLevel = 0.0f;
+            mTargetNoticeLevel = 0.0f;
+        }
+
+        mTargetAttentionTimer.reset(30.0f);
+        mTargetPos = uking::act::getPlayerPosition();
+        tryChangeToEscape();
+        return;
+    }
+
+    if (!testRootAiFlag2(ksys::act::ai::RootAiFlag2::_0)) {
+        tryChangeToRoamImpl();
+        return;
+    }
+
+    auto* interest_target = &mEnemy->mInterestTargetLink;
+    const bool interest_has_proc = interest_target->hasProc();
+    const s32 interest_type = interest_has_proc ? getTargetType(interest_target) : 0;
+
+    bool use_interest;
+    if (*mIsPositiveAttacker_s) {
+        auto* target = &mEnemy->getTargetInfo().mTargetLink;
+        if (target->hasProc() && getTargetType(target) > interest_type) {
+            use_interest = false;
+        } else {
+            use_interest = uking::act::isSameAnimalTypeWolfOrBear(mActor, interest_target) ||
+                           !interest_has_proc;
+        }
+    } else {
+        use_interest = interest_has_proc;
+    }
+
+    if (!use_interest && !mEnemy->getTargetInfo().mTargetLink.hasProc())
+        use_interest = true;
+
+    if (use_interest) {
+        if (interest_has_proc) {
+            uking::act::setTargetInfoMaybe(&mEnemy->getTargetInfo(), interest_target, nullptr,
+                                           nullptr);
+            mTargetState = 2;
+            mTargetType = interest_type;
+        }
+        mTargetTerrorLevel = 0.0f;
+        mTargetNoticeLevel = 0.0f;
+        mTargetPos = mEnemy->mInterestTargetMtx.getTranslation();
+    } else {
+        auto* target = &mEnemy->getTargetInfo().mTargetLink;
+        if (target->hasProc()) {
+            uking::act::setTargetInfoMaybe(&mEnemy->getTargetInfo(), target, nullptr, nullptr);
+            mTargetState = 2;
+            mTargetType = getTargetType(target);
+        }
+        mTargetTerrorLevel = 0.0f;
+        mTargetNoticeLevel = 0.0f;
+        mTargetPos = mEnemy->getTargetInfo().mPosition;
+    }
+
+    mTargetAttentionTimer.reset(30.0f);
+    changeToDamageEscapeIfNeeded();
 }
 
 void PreyNormal::leave_() {
     ksys::act::ai::Ai::leave_();
+}
+
+bool PreyNormal::shouldEscapeByOwnReason() {
+    return false;
+}
+
+bool PreyNormal::changeToDamageEscapeIfNeeded() {
+    const sead::Vector3f actor_pos = mActor->getMtx().getTranslation();
+    const f32 dx = mTargetPos.x - actor_pos.x;
+    const f32 dy = mTargetPos.y - actor_pos.y;
+    const f32 dz = mTargetPos.z - actor_pos.z;
+    const f32 distance = sead::Mathf::sqrt(dx * dx + dy * dy + dz * dz);
+
+    if (isTrackedPlayerInChangeBattleRange() && isInterestTargetReachable() &&
+        distance < *mCounterAttackRadius_s &&
+        sead::GlobalRandom::instance()->getF32() < *mCounterAttackRate_s && tryChangeToBattle()) {
+        auto* child = getCurrentChild();
+        if (!child->isFinished() && !child->isFailed())
+            return true;
+    }
+
+    return changeToDamageEscape();
+}
+
+// NON_MATCHING: pure codegen differences. The compiler reuses a single stack slot for both
+// temporary SafeStrings passed to isCurrentChild instead of using a separate slot for each, and
+// assigns the string pointer and the InlineParamPack base to different callee-saved registers.
+// The control flow and every stored value are identical.
+bool PreyNormal::tryChangeToEscape() {
+    if (!*mIsUseEscapeState_s)
+        return tryChangeToRoamImpl();
+
+    if (isCurrentChild("逃走")) {
+        if (!isCurrentChild("逃走"))
+            return false;
+        auto* child = getCurrentChild();
+        if (!child->isFinished() && !child->isFailed())
+            return false;
+    }
+
+    mActor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsInSandstorm);
+    mActor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsAware);
+    mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
+    mTimer334.reset(900.0f);
+    mActor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_8000);
+
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(mTargetPos, "TargetPos", -1);
+    changeChild("逃走", &pack);
+    return true;
+}
+
+bool PreyNormal::tryChangeToRoam() {
+    return tryChangeToRoamImpl();
+}
+
+// NON_MATCHING: pure codegen differences. The compiler merges adjacent stores when clearing
+// mTargetState/mTargetType and when writing the position vector, and reuses a single stack slot
+// for both temporary SafeStrings passed to isCurrentChild, so the frame is 8 bytes smaller. The
+// control flow and every stored value are identical.
+bool PreyNormal::tryChangeToRoamImpl() {
+    if (isCurrentChild("徘徊")) {
+        if (!isCurrentChild("徘徊"))
+            return false;
+        auto* child = getCurrentChild();
+        if (!child->isFinished() && !child->isFailed())
+            return false;
+    }
+
+    if (auto* enemy = mEnemy) {
+        auto& target_info = enemy->getTargetInfo();
+        target_info.mTargetLink.reset();
+        target_info.mState = 0;
+        mTargetState = -1;
+        mTargetType = 0;
+        mTargetTerrorLevel = 0.0f;
+        mTargetNoticeLevel = 0.0f;
+    }
+
+    mFoodLink.reset();
+
+    mTimer11c.reset(sead::GlobalRandom::instance()->getF32Range(630.0f, 1050.0f));
+
+    const auto* prey = mActor->getParam()->getRes().mGParamList->getPrey();
+    if (prey)
+        mNewFoodTimer.reset(prey->mWaitTimeForStartEat.ref(), -1.0f);
+    else
+        mNewFoodTimer.reset(1.0f, 0.0f);
+
+    mFlag182 = *mIsReceivedForceEscapeSignal_s;
+    mFlag270 = *mIsPositiveAttacker_s;
+
+    mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsInSandstorm);
+    mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAware);
+    mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
+
+    auto* physics = mActor->getPhysics();
+    if (physics && mActor->getRideable())
+        physics->sub_7100FBACE0(ksys::phys::ContactLayer::SensorAttackEnemy);
+
+    const sead::Vector3f pos = mActor->getMtx().getTranslation();
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(pos, "CentralPos", -1);
+    pack.addVec3(pos, "TargetPos", -1);
+    changeChild("徘徊", &pack);
+    return true;
 }
 
 // NON_MATCHING: pure codegen differences. The compiler emits the square roots as calls to the

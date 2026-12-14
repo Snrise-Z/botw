@@ -28,7 +28,7 @@ public:
         // 0x08
         u32 mRideState;
         // 0x0c
-        u32 _c;
+        u32 mRideStateType;
         // 0x10
         u32 mFlags;
         // 0x14

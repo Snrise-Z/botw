@@ -1335,6 +1335,7 @@ target_sources(uking PRIVATE
   aiMessageReceiverHorseRideTurnFail.h
   aiMessageReceiverHorseRideTurnFinish.h
   aiMessageReceiverPullOutTreeReady.h
+  aiMessageReceiverPreyDead.h
   aiMessageReceiverStopOrderMaybe.cpp
   aiMessageReceiverStopOrderMaybe.h
   aiMessageReceiverTargetNotice.cpp
