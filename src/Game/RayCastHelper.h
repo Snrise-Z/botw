@@ -35,3 +35,12 @@ private:
 KSYS_CHECK_SIZE_NX150(RayCastHelper, 0x108);
 
 }  // namespace uking
+
+namespace uking::act {
+
+/// Casts a ray from @a start along @a dir for up to @a dist units and stores the ground hit
+/// position in @a hit_pos. Returns whether the ray hit the ground.
+bool raycastBgAlongDirMaybe(f32 dist, sead::Vector3f* hit_pos, const sead::Vector3f& start,
+                            const sead::Vector3f& dir);
+
+}  // namespace uking::act
