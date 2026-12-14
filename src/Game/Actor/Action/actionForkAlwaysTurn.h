@@ -19,8 +19,11 @@ public:
 protected:
     void calc_() override;
 
+    void getTargetPos(sead::Vector3f* out) override;
+
     // dynamic_param at offset 0xc0
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(ForkAlwaysTurn, 0xc8);
 
 }  // namespace uking::action

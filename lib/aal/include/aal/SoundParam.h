@@ -21,6 +21,7 @@ public:
     static bool isInitial(const SoundParam& param);
 
     void setVolume(f32 volume);
+    f32 getVolume() const { return mVolume; }
     void setDeviceVolume(DeviceType device, f32 volume);
     void setBusVolume(BusType bus, f32 volume);
     void setPitch(f32 pitch);

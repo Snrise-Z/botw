@@ -26,6 +26,7 @@ target_sources(uking PRIVATE
     UI/euiButtonBase.h
     UI/euiButtonGroup.cpp
     UI/euiButtonGroup.h
+    UI/euiCapturePane.h
     UI/euiCheckButton.cpp
     UI/euiCheckButton.h
     UI/euiCheckKeepButton.cpp
@@ -42,6 +43,7 @@ target_sources(uking PRIVATE
     UI/euiDragButton.h
     UI/euiDrawInfoEx.cpp
     UI/euiDrawInfoEx.h
+    UI/euiDynamicCapturePane.cpp
     UI/euiDynamicCapturePane.h
     UI/euiDynamicCaptureUsePictureEx.cpp
     UI/euiDynamicCaptureUsePictureEx.h
