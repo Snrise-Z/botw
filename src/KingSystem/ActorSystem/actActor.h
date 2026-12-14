@@ -165,7 +165,7 @@ public:
         UseOcclusionQuery = 0x39,
     };
 
-    enum class ActorFlag2 {
+    enum class ActorFlag2 : u32 {
         InstEvent = 0x8,
         Invisible = 0x20,
         NoDistanceCheck = 0x80,
@@ -188,6 +188,8 @@ public:
         HasConnectedCalcParent = 0x40000000,
         /// Set on actors that are managed by the gear (cog wheel) system.
         IsGearMgrTarget = 0x40,
+        /// Set on Octarocks while their wig is reacting (e.g. after being cut).
+        IsWigReaction = 0x80000000,
     };
 
     enum class DeleteType {

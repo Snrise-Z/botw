@@ -17,6 +17,10 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool shouldFinish() const override;
+    bool shouldChangeToSecondAction() const override;
+
     // static_param at offset 0x50
     const int* mPursuitPer_s{};
     // static_param at offset 0x58
@@ -27,6 +31,13 @@ protected:
     const bool* mIsEndPursuit_s{};
     // static_param at offset 0x70
     const bool* mIsGuardNoPursuit_s{};
+    /// Set while the current attack hit must not interrupt the pursuit.
+    // 0x78
+    bool mIsPursuitBlocked{};
+    /// Whether the pursuit was picked for this cycle, based on the PursuitPer percentage.
+    // 0x79
+    bool mShouldPursue{};
 };
+KSYS_CHECK_SIZE_NX150(SeqPursuit, 0x80);
 
 }  // namespace uking::ai
