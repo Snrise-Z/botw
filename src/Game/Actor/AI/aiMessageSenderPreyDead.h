@@ -17,7 +17,7 @@ public:
     explicit MessageSenderPreyDead(ksys::act::Actor& actor)
         : uking::act::MessageSender(&actor.getMessageTransceiver(), cMessageType) {}
 
-    ~MessageSenderPreyDead() override;
+    ~MessageSenderPreyDead() override = default;
 
     void* getUserData() override;
 
