@@ -1,8 +1,16 @@
 #pragma once
 
+#include <basis/seadTypes.h>
 #include <hostio/seadHostIONode.h>
+#include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+}
 
 namespace gsys {
+
+class ModelUnit;
 
 // TODO
 class ModelUnitDrawArray : public sead::hostio::Node {
@@ -23,6 +31,10 @@ public:
 
 private:
     friend class EffectModelDrawUnit;
+    friend class ModelUnit;
+
+    void initialize_(ModelUnit* unit, const CreateArg& arg, sead::Heap* heap,
+                     sead::Heap* debug_heap);
 
     u8 _08[0x8];  // 0x08
 
@@ -33,7 +45,9 @@ public:
     s32 mNumDrawUnits;  // 0x18
 
 private:
-    s32 mSize;  // 0x1c
+    s32 mSize;            // 0x1c
+    u8 _20[0x88 - 0x20];  // 0x20
 };
+KSYS_CHECK_SIZE_NX150(ModelUnitDrawArray, 0x88);
 
 }  // namespace gsys

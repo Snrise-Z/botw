@@ -29,10 +29,14 @@ public:
         SizeZero = 2,
         /// "No Memory" (6)
         NoMemory = 3,
-        _4 = 4,
-        _5 = 5,
-        _6 = 6,
-        _7 = 7,
+        /// "Load OK" (14)
+        LoadSucceeded = 4,
+        /// "Already" (4)
+        AlreadyLoaded = 5,
+        /// "FromCache" (5)
+        LoadedFromCache = 6,
+        /// "Request OK" (3)
+        RequestAccepted = 7,
         /// "No Execute" (7)
         NoExecute = 8,
         /// "Compose NG" (9)
