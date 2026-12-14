@@ -88,22 +88,22 @@ void Manager::init(sead::Heap* heap, sead::Framework* framework) {
 
     SaveMgr::InitArg arg;
     arg.heap = mGameDataHeap;
-    arg._8 = 0x300000;
+    arg.heap_size = 0x300000;
     arg.buf_size = 0x100000;
     arg.buf_alignment = 0x200;
     arg.size2 = 0x10000;
     arg.thread_priority = sead::ThreadUtil::ConvertPrioritySeadToPlatform(18);
     arg.thread_affinity = sead::CoreIdMask(sead::CoreId::cSub1);
-    arg._1c = 0x7000;
+    arg.thread_stack_size = 0x7000;
     arg.is_demo = sead::EnvUtil::getRomType() == "Show_2017_1st";
     if (sead::EnvUtil::getRomType() == "RID_Demo") {
         arg.is_demo = true;
         arg.save_rid_demo_dir = "Save/RID_Demo/";
     }
 
-    arg._60 = nullptr;
+    arg.heap2 = nullptr;
     if (util::getDebugHeap2())
-        arg._68 = 0x80000;
+        arg.extra_buffer_size = 0x80000;
 
     SaveMgr::instance()->init(arg);
 
@@ -132,9 +132,9 @@ void Manager::init(sead::Heap* heap, sead::Framework* framework) {
     mMethodTreeNode.method_tree_mgr = framework->getMethodTreeMgr();
     mMethodTreeNode.node.setPauseFlag(sead::MethodTreeNode::cPause_None);
 
-    mBitFlags.reset(BitFlag::_1);
+    mBitFlags.reset(BitFlag::ChangeOnlyMode);
     unloadResources();
-    mBitFlags.set(BitFlag::_1000);
+    mBitFlags.set(BitFlag::Initialized);
     mNumFlagsToReset = 0;
 }
 
@@ -194,7 +194,7 @@ void Manager::requestResetAllFlagsToInitial() {
 }
 
 bool Manager::setS32ByIdxForLinkTag(s32 value, FlagHandle handle) {
-    if (mBitFlags.isOn(BitFlag::_40000))
+    if (mBitFlags.isOn(BitFlag::LoadingSaveData))
         return false;
 
     return unwrapHandle<true, true>(
@@ -202,7 +202,7 @@ bool Manager::setS32ByIdxForLinkTag(s32 value, FlagHandle handle) {
 }
 
 void Manager::resetBoolFlagForRadarMgr(FlagBool& flag) {
-    if (mBitFlags.isOn(BitFlag::_100000))
+    if (mBitFlags.isOn(BitFlag::SavingSaveData))
         return;
 
     flag.resetToInitialValue();
@@ -221,7 +221,8 @@ void Manager::resetBoolFlagForRadarMgr(FlagBool& flag) {
 void Manager::calc() {
     calc0();
 
-    if (mBitFlags.isOn(BitFlag::_10) && mBitFlags.isOff(BitFlag::_80)) {
+    if (mBitFlags.isOn(BitFlag::RequestGimmickResetStore) &&
+        mBitFlags.isOff(BitFlag::SuppressGimmickResetStore)) {
         auto* debug_heap = util::getDebugHeap();
         if (debug_heap) {
             if (!mGimmickResetBuffer) {
@@ -232,20 +233,20 @@ void Manager::calc() {
                 heap->adjust();
             }
             mGimmickResetBuffer->copyChangedFlags(*mFlagBuffer1, true, false, false);
-            mBitFlags.reset(BitFlag::_10);
+            mBitFlags.reset(BitFlag::RequestGimmickResetStore);
         }
-    } else if (mBitFlags.isOn(BitFlag::_20)) {
+    } else if (mBitFlags.isOn(BitFlag::RequestGimmickResetRevert)) {
         if (mGimmickResetBuffer) {
             mFlagBuffer->copyChangedFlags(*mGimmickResetBuffer, true, false, false);
             mFlagBuffer1->copyChangedFlags(*mGimmickResetBuffer, true, false, false);
         }
-        mBitFlags.reset(BitFlag::_20);
-    } else if (mBitFlags.isOn(BitFlag::_40)) {
+        mBitFlags.reset(BitFlag::RequestGimmickResetRevert);
+    } else if (mBitFlags.isOn(BitFlag::RequestGimmickResetRevertAndRecord)) {
         if (mGimmickResetBuffer) {
             mFlagBuffer->copyChangedFlags(*mGimmickResetBuffer, true, true, false);
             mFlagBuffer1->copyChangedFlags(*mGimmickResetBuffer, true, true, false);
         }
-        mBitFlags.reset(BitFlag::_40);
+        mBitFlags.reset(BitFlag::RequestGimmickResetRevertAndRecord);
     }
 
     if (mBitFlags.isOn(BitFlag::RequestResetAllFlagsToInitial)) {
@@ -257,42 +258,43 @@ void Manager::calc() {
         if (mResetSignal.getNumSlots() > 0)
             mResetSignal.emit(&event);
 
-        mBitFlags.reset(BitFlag::_800);
+        mBitFlags.reset(BitFlag::ChangedByDebug);
         mBitFlags.reset(BitFlag::RequestResetAllFlagsToInitial);
-    } else if (mBitFlags.isOn(BitFlag::_8)) {
+    } else if (mBitFlags.isOn(BitFlag::RequestResetFlags)) {
         const int num =
             mFlagBuffer1->resetFlagsAccordingToPolicy(mResetFlags.getDirect(), mNumFlagsToReset);
         mNumFlagsToReset = num;
         if (num == 0) {
-            mBitFlags.reset(BitFlag::_8);
+            mBitFlags.reset(BitFlag::RequestResetFlags);
             mResetFlags.makeAllZero();
         }
     }
 
     calc1();
 
-    if (mBitFlags.isOff(BitFlag::_1) && mBitFlags.isOff(BitFlag::_40000))
+    if (mBitFlags.isOff(BitFlag::ChangeOnlyMode) && mBitFlags.isOff(BitFlag::LoadingSaveData))
         mFlagBuffer->copyChangedFlags(*mFlagBuffer1, false, false, false);
 
-    if (!mBitFlags.isAnyOn({BitFlag::_1, BitFlag::_40000, BitFlag::_100000})) {
+    if (!mBitFlags.isAnyOn(
+            {BitFlag::ChangeOnlyMode, BitFlag::LoadingSaveData, BitFlag::SavingSaveData})) {
         mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::SaveBufferHasCopyRecords);
         auto* save_mgr = SaveMgr::instance();
         if (save_mgr && save_mgr->someCheck())
             save_mgr->x_7();
     }
 
-    if (mBitFlags.isOff(BitFlag::_2))
+    if (mBitFlags.isOff(BitFlag::RequestSave))
         return;
 
-    SaveMgr::instance()->__auto8(mStr);
+    SaveMgr::instance()->__auto8(mTrackerBlockSaveNumberFlagName);
     auto* flag = mFlagBuffer->getS32FlagByHash(mTrackerBlockSaveNumberFlagCrc32);
     if (flag && SaveMgr::instance()->someCheck())
         SaveMgr::instance()->someStuff(flag);
 
-    mBitFlags.reset(BitFlag::_2);
-    mBitFlags.set(BitFlag::_100000);
+    mBitFlags.reset(BitFlag::RequestSave);
+    mBitFlags.set(BitFlag::SavingSaveData);
     mFlagBuffer->mBitFlags.set(TriggerParam::BitFlag::SaveBufferHasCopyRecords);
-    mBitFlags.reset(BitFlag::_800);
+    mBitFlags.reset(BitFlag::ChangedByDebug);
     mBitFlags.reset(BitFlag::RequestResetAllFlagsToInitial);
 }
 
@@ -349,27 +351,27 @@ void Manager::calc1() {
 
     const int state = mDelegate1->invoke();
     if (state == 2) {
-        if (mSyncFlags.isOff(SyncFlag::_4)) {
+        if (mSyncFlags.isOff(SyncFlag::MergeCopyRecordsState2)) {
             mFlagBuffer->mBitFlags.set(TriggerParam::BitFlag::MergeCopyRecordsState2);
-            mSyncFlags.set(SyncFlag::_4);
+            mSyncFlags.set(SyncFlag::MergeCopyRecordsState2);
         }
     } else if (state == 1) {
-        if (mSyncFlags.isOff(SyncFlag::_2)) {
+        if (mSyncFlags.isOff(SyncFlag::MergeCopyRecordsState1)) {
             mFlagBuffer->mBitFlags.set(TriggerParam::BitFlag::MergeCopyRecordsState1);
-            mSyncFlags.set(SyncFlag::_2);
+            mSyncFlags.set(SyncFlag::MergeCopyRecordsState1);
         }
-        if (mSyncFlags.isOn(SyncFlag::_4)) {
+        if (mSyncFlags.isOn(SyncFlag::MergeCopyRecordsState2)) {
             mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::MergeCopyRecordsState2);
-            mSyncFlags.reset(SyncFlag::_4);
+            mSyncFlags.reset(SyncFlag::MergeCopyRecordsState2);
         }
     } else {
-        if (mSyncFlags.isOn(SyncFlag::_4)) {
+        if (mSyncFlags.isOn(SyncFlag::MergeCopyRecordsState2)) {
             mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::MergeCopyRecordsState2);
-            mSyncFlags.reset(SyncFlag::_4);
+            mSyncFlags.reset(SyncFlag::MergeCopyRecordsState2);
         }
-        if (mSyncFlags.isOn(SyncFlag::_2)) {
+        if (mSyncFlags.isOn(SyncFlag::MergeCopyRecordsState1)) {
             mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::MergeCopyRecordsState1);
-            mSyncFlags.reset(SyncFlag::_2);
+            mSyncFlags.reset(SyncFlag::MergeCopyRecordsState1);
         }
     }
 }
@@ -704,7 +706,7 @@ GDT_SET_IMPL_(setVec4f, detail::SetterTraits<sead::Vector4f>)
 
 #define GDT_RESET_IMPL_(NAME)                                                                      \
     bool Manager::NAME(const sead::SafeString& name) {                                             \
-        if (mBitFlags.isOn(BitFlag::_40000))                                                       \
+        if (mBitFlags.isOn(BitFlag::LoadingSaveData))                                              \
             return false;                                                                          \
         return getParam().get1().NAME(name);                                                       \
     }                                                                                              \
@@ -712,7 +714,7 @@ GDT_SET_IMPL_(setVec4f, detail::SetterTraits<sead::Vector4f>)
         return NAME(name);                                                                         \
     }                                                                                              \
     bool Manager::NAME(const sead::SafeString& name, int sub_idx) {                                \
-        if (mBitFlags.isOn(BitFlag::_40000))                                                       \
+        if (mBitFlags.isOn(BitFlag::LoadingSaveData))                                              \
             return false;                                                                          \
         return getParam().get1().NAME(name, sub_idx);                                              \
     }
@@ -730,10 +732,10 @@ GDT_RESET_IMPL_(resetVec4f)
 #undef GDT_RESET_IMPL_
 
 void Manager::incrementS32NoCheck(s32 value, const sead::SafeString& name) {
-    if (mBitFlags.isOn(BitFlag::_40000))
+    if (mBitFlags.isOn(BitFlag::LoadingSaveData))
         return;
 
-    if (mBitFlags.isOn(BitFlag::_10000)) {
+    if (mBitFlags.isOn(BitFlag::ImmediateFlagIncrements)) {
         s32 current = 0;
         if (getParamBypassPerm().get().getS32(&current, name))
             setS32NoCheck(current + value, name);
@@ -743,10 +745,10 @@ void Manager::incrementS32NoCheck(s32 value, const sead::SafeString& name) {
 }
 
 void Manager::incrementS32(s32 value, const sead::SafeString& name) {
-    if (mBitFlags.isOn(BitFlag::_40000))
+    if (mBitFlags.isOn(BitFlag::LoadingSaveData))
         return;
 
-    if (mBitFlags.isOn(BitFlag::_10000)) {
+    if (mBitFlags.isOn(BitFlag::ImmediateFlagIncrements)) {
         s32 current = 0;
         if (getParam().get().getS32(&current, name))
             setS32(current + value, name);
@@ -785,7 +787,7 @@ void Manager::copyParamToParam1() {
 
 FlagHandle Manager::getRevivalFlagHandle(const sead::SafeString& object_name,
                                          const map::MubinIter& iter) {
-    if (mBitFlags.isOn(BitFlag::_40000))
+    if (mBitFlags.isOn(BitFlag::LoadingSaveData))
         return InvalidHandle;
 
     const sead::SafeString& map_name =
@@ -796,7 +798,7 @@ FlagHandle Manager::getRevivalFlagHandle(const sead::SafeString& object_name,
 
     sead::FormatFixedSafeString<128> flag_name("%s_%s_%u", map_name.cstr(), object_name.cstr(),
                                                hash_id);
-    if (mBitFlags.isOn(BitFlag::_2000))
+    if (mBitFlags.isOn(BitFlag::RevivalFlagDisabled))
         return InvalidHandle;
     return getBoolHandle(flag_name);
 }
@@ -838,7 +840,7 @@ void Manager::allocRetryBuffer(sead::Heap* heap) {
 }
 
 void Manager::destroyRetryBuffer() {
-    if (mBitFlags.isOn(BitFlag::_80000))
+    if (mBitFlags.isOn(BitFlag::KeepRetryBuffer))
         return;
 
     if (mRetryBuffer) {
@@ -851,16 +853,16 @@ void Manager::syncData(char* data) {
     const sead::SafeString cmd = data;
     if (cmd.compare("SyncStart") == 0) {
         if (util::getDebugHeap()) {
-            if (mBitFlags.testAndClear(BitFlag::_100)) {
+            if (mBitFlags.testAndClear(BitFlag::AllDataSent)) {
                 mSyncStep = 0;
             }
-            mBitFlags.set(BitFlag::_200);
+            mBitFlags.set(BitFlag::Syncing);
             syncStart();
         }
     } else if (cmd.compare("SyncEnd") == 0) {
         mSyncStep = 0;
-        mBitFlags.reset(BitFlag::_100);
-        mBitFlags.reset(BitFlag::_200);
+        mBitFlags.reset(BitFlag::AllDataSent);
+        mBitFlags.reset(BitFlag::Syncing);
     } else {
         syncUpdate(data);
         onChangedByDebug();
@@ -972,7 +974,7 @@ void Manager::syncStart() {
     default:
         KingEditor::instance()->log(getName(), "[SendAllData]");
         mBitFlags.reset(BitFlag::SyncFlags);
-        mBitFlags.set(BitFlag::_100);
+        mBitFlags.set(BitFlag::AllDataSent);
         break;
     }
     util::safeDeleteArray(buffer);
@@ -1226,12 +1228,12 @@ void Manager::recordFlagChange(u32 platform_core_id, TriggerParam* tparam, u8 ty
 }
 
 void Manager::startSyncOnLoadEnd() {
-    if (!mBitFlags.isOn(BitFlag::_100) || mBitFlags.isOn(BitFlag::_200))
+    if (!mBitFlags.isOn(BitFlag::AllDataSent) || mBitFlags.isOn(BitFlag::Syncing))
         return;
 
     KingEditor::instance()->log(getName(), "[LoadEnd]");
     mBitFlags.reset(BitFlag::SyncFlags);
-    mBitFlags.set(BitFlag::_200);
+    mBitFlags.set(BitFlag::Syncing);
     mSyncStep = 0;
     syncStart();
 }
