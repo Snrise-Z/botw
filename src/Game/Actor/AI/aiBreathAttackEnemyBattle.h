@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadVector.h>
+#include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
@@ -27,8 +29,8 @@ public:
     void leave_() override;
     void loadParams_() override;
 
-    virtual ksys::act::BaseProcLink* getTargetLink();
-    virtual const sead::Vector3f* getTargetPos();
+    virtual ksys::act::BaseProcLink& getTargetLink();
+    virtual const sead::Vector3f& getTargetPos();
     virtual sead::SafeString* getBreathName();
     virtual void changeToAttack();
     virtual bool isNoAttackTimeOverMaybe();
@@ -38,6 +40,11 @@ public:
     virtual void createBreathActor();
     virtual void updateBreathActorCreation();
     virtual bool isBreathActorReady();
+
+    void changeToBattlePrepare();
+    void getTargetActorPos(sead::Vector3f* pos);
+    void setRandomAttackInterval();
+    void setAttackInterval(s32 seconds);
 
 protected:
     // static_param at offset 0x38
