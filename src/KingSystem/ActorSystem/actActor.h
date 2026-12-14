@@ -235,6 +235,10 @@ public:
     const sead::BoundBox3f& getAabb() const { return mAabb; }
     phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
     void setMatrix(const sead::Matrix34f& mtx, const sead::Vector3f* scale);
+    /// Moves the actor to @a pos.
+    void setPosition(const sead::Vector3f& pos);
+    /// Sets the actor's velocity.
+    void setVelocity(const sead::Vector3f& velocity);
     /// Resets the actor's position and rotation (either argument may be null).
     void x_15(const sead::Vector3f* pos, const sead::Vector3f* rot);
     phys::RigidBody* getMainBody() const { return mMainBody; }
