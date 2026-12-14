@@ -65,7 +65,7 @@ void CreateEaselBase::calc() {
         actor->setMatrix(mtx, &scale);
 
         if (*mIsNoSystemDelete_s)
-            actor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::_2000);
+            actor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::NoSystemDelete);
 
         mActor->setConnectedCalcChild(actor, true);
     }
