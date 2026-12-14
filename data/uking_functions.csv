@@ -20069,7 +20069,7 @@ Address,Quality,Size,Name
 0x00000071002f2e78,U,000720,uking::act::WolfLink::resetTimer
 0x00000071002f3148,U,000116,uking::act::WolfLink::startInvincible
 0x00000071002f31bc,U,000120,uking::act::WolfLink::endInvincible
-0x00000071002f3234,U,003540,uking::act::WolfLink::searchWolfLinkTarget
+0x00000071002f3234,M,003540,_ZN5uking3act8WolfLink20searchWolfLinkTargetEfiii
 0x00000071002f4008,U,000516,uking::act::WolfLink::addRestrictedTarget
 0x00000071002f420c,U,000256,uking::act::WolfLink::isCurrentTargetRestricted
 0x00000071002f430c,U,000256,uking::act::WolfLink::getRestrictedTargetType
