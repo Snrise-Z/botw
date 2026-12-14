@@ -71,6 +71,12 @@ public:
     };
     static_assert(sizeof(DetailNode) == 0x20, "DetailNode size mismatch");
 
+    // 0x00: not decompiled yet.
+    u8 _0[0x28];
+
+    /// Renderer flags; 0x40000 enables the debug layer.
+    u32 mFlags = 0;  // 0x28
+
     static SystemTask* sInstance;
 };
 
