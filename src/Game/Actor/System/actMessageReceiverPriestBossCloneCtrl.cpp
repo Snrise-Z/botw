@@ -17,8 +17,8 @@ int MessageReceiverPriestBossCloneCtrl::receive(const ksys::Message& message) {
         return false;
 
     payload->lock.lock();
-    _38 = payload->_0;
-    _50 = payload->_18;
+    mCommand = payload->command;
+    mIsDone = payload->isDone;
     auto& link = mTargetLink;
     link = payload->link;
     payload->lock.unlock();
