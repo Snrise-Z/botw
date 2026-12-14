@@ -77,6 +77,11 @@ public:
 
     SaveSlotInfo* getSaveSlotInfo(s32 slot);
 
+    /// Writes the given JPEG data to a free album slot. Both bodies have not been decompiled
+    /// yet; only their signatures are known.
+    bool saveAlbumPicture(const u8* data, const sead::SafeString& name, s32 data_size);
+    bool registerPictureBookPhoto(const u8* data, const sead::SafeString& name, s32 data_size);
+
 private:
     void updateSaveSlotInfoOnSave(ksys::gdt::Manager::ResetEvent* event);
     void callback(ksys::gdt::Manager::ResetEvent* event);
