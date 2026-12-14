@@ -22,6 +22,7 @@ public:
     XmlElement* getNext() const { return static_cast<XmlElement*>(mNext); }
 
     void addAttribute(const SafeString& name, const SafeString& value, Heap* heap);
+    void updateAttribute(const SafeString& name, const SafeString& value, Heap* heap);
     void expandAttributeList(s32 count, Heap* heap);
 
     XmlElement* findElementByAbsolutePath_(const SafeString& path) const;
