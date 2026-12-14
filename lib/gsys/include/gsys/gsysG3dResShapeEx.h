@@ -98,7 +98,7 @@ public:
     void activateResource(agl::DrawContext* context, const G3dResMaterialEx* material,
                           ModelEnum::ShaderAssignType assign_type, int index) const;
     void updateResourceDL(const G3dResMaterialEx* material);
-    void setDisplayListMemory(const G3dResMaterialEx* material, agl::GPUMemAddr<u8> addr, u64 size);
+    u64 setDisplayListMemory(const G3dResMaterialEx* material, agl::GPUMemAddr<u8> addr, u64 size);
     void calcShaderInfo(ModelEnum::ShaderAssignType assign_type, int index, ShaderInfo* info) const;
     void createShapeDL(sead::UnsafeArray<ModelAssignRenderInfo*, 60>* infos,
                        sead::Heap* heap) const;
@@ -106,6 +106,8 @@ public:
     void updateKey(int index, const G3dResMaterialEx* material);
 
 private:
+    friend class G3dResModelEx;
+
     nn::g3d::ResShape* mResShape;                    // 0x08
     sead::UnsafeArray<AssignInfo, 60> mAssignInfos;  // 0x10
     agl::DisplayList* mDisplayLists;                 // 0x0f10
@@ -120,8 +122,8 @@ private:
     u32 mShaderOptionFlags;                          // 0x0f40
     sead::FixedSafeString<128> mName;                // 0x0f48
     // 0x0fe0: agl::g3d::ModelShaderAttribute; the type is not declared by the agl headers yet.
-    u8 _fe0[0x1b8];  // 0x0fe0
+    u8 _fe0[0x1b0];  // 0x0fe0
 };
-KSYS_CHECK_SIZE_NX150(G3dResShapeEx, 0x1198);
+KSYS_CHECK_SIZE_NX150(G3dResShapeEx, 0x1190);
 
 }  // namespace gsys

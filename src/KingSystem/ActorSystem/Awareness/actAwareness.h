@@ -8,6 +8,7 @@
 #include <prim/seadTypedBitFlag.h>
 #include <thread/seadAtomic.h>
 #include <thread/seadCriticalSection.h>
+#include "KingSystem/ActorSystem/Awareness/actAwarenessDeferredJob.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -46,8 +47,8 @@ private:
         void finalize();
         void calc();
 
-        void* _8{};
-        void* _10{};
+        AwarenessDeferredJob* mJobHead{};
+        AwarenessDeferredJob* mJobTail{};
     };
 
     struct TerrorFilter {
