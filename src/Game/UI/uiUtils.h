@@ -103,6 +103,10 @@ void setWidgetString_0(eui::LayoutEx* layout, const sead::SafeString& widget_nam
 void setWidgetString(eui::LayoutEx* layout, const sead::SafeString& widget_name,
                      const sead::SafeString& text);
 
+/// Formats @p value as the special attack power marker into @p out.
+/// @return whether @p value is a special attack power value.
+bool formatSpecialAttackPower(s32 value, sead::BufferedSafeString* out);
+
 /// Moves @p value towards @p target, limited by the frame delta of @p screen.
 f32 approachFloatByFrameRate(ScreenEx* screen, f32* value, f32 target, f32 speed, f32 max_step,
                              f32 tolerance);
