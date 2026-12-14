@@ -184,8 +184,8 @@ void CarryBoxItemSlot::startDemo() {
     mBody->setLinearVelocity(sead::Vector3f::zero);
     mBody->setAngularVelocity(sead::Vector3f::zero);
 
-    _70 = sead::GlobalRandom::instance()->getF32() * 20.0f + 10.0f;
-    _74 = sead::GlobalRandom::instance()->getF32() * 20.0f + 50.0f;
+    mDemoStartTime = sead::GlobalRandom::instance()->getF32() * 20.0f + 10.0f;
+    mDemoDuration = sead::GlobalRandom::instance()->getF32() * 20.0f + 50.0f;
 }
 
 void CarryBoxItemSlot::sleepActor() {
