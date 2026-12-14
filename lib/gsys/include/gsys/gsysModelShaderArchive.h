@@ -28,6 +28,8 @@ public:
 
     nn::g3d::ResShaderProgram* getModelShader(int index) const;
 
+    const sead::SafeString& getName() const { return mName; }
+
 private:
     /* 0x28 */ void* mBinary;
     /* 0x30 */ nn::g3d::ResShaderArchive* mShaderArchive;

@@ -1,8 +1,11 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadPtrArray.h>
 #include <hostio/seadHostIONode.h>
 #include <prim/seadSafeString.h>
+
+#include "KingSystem/Utils/Types.h"
 
 namespace sead {
 class Heap;
@@ -23,21 +26,19 @@ public:
     ModelShaderHolder();
     virtual ~ModelShaderHolder();
 
-    void initialize(sead::Heap* heap, sead::Heap* heap2);
-    ModelShaderArchive* addModelShaderArchive(void* binary, sead::Heap* heap, sead::Heap* heap2);
+    void initialize(sead::Heap* heap1, sead::Heap* heap2);
+    ModelShaderArchive* addModelShaderArchive(void* data, sead::Heap* heap1, sead::Heap* heap2);
     void setInvalidModelShaderArchive(ModelShaderArchive* archive);
 
-    nn::g3d::ResShaderProgram* searchModelShader(const sead::SafeString& shading_model_name,
-                                                 const sead::SafeString& static_option_name) const;
+    nn::g3d::ResShaderProgram* searchModelShader(const sead::SafeStringBase<char>& name,
+                                                 const sead::SafeStringBase<char>& option) const;
 
 private:
     friend class ApplicationPackage;
 
-    /* 0x08 */ s32 mNumShaderArchives;
-    /* 0x0c */ s32 mShaderArchiveCapacity;
-    /* 0x10 */ ModelShaderArchive** mShaderArchives;
-    /* 0x18 */ ModelShaderArchive* mInvalidModelShaderArchive;
+    sead::PtrArray<ModelShaderArchive> mShaders;     // 0x08
+    ModelShaderArchive* mInvalidModelShaderArchive;  // 0x18
 };
-static_assert(sizeof(ModelShaderHolder) == 0x20, "ModelShaderHolder size mismatch");
+KSYS_CHECK_SIZE_NX150(ModelShaderHolder, 0x20);
 
 }  // namespace gsys

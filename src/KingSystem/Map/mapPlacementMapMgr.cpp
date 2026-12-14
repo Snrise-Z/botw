@@ -61,7 +61,7 @@ void loadForestRendererFile(sead::Heap* heap, const sead::SafeString& mubin_path
     if (header->endian != 1) {
         header->endian = sead::Endian::swapU32(header->endian);
         header->data_size = sead::Endian::swapU32(header->data_size);
-        u32* word = &header->_10;
+        u32* word = &header->data;
         u32* end = word + header->data_size / sizeof(u32);
         for (; word < end; ++word)
             *word = sead::Endian::swapU32(*word);
@@ -95,7 +95,7 @@ void loadForestRendererFile(sead::Heap* heap, const sead::SafeString& mubin_path
 PlacementMapMgr::PlacementMapMgr(sead::Heap* heap, MapProperties* map_props, PlacementActors* pa,
                                  Placement18* p18) {
     mMapProps = map_props;
-    _ca = false;
+    mMapsDirty = false;
     mMapArray.mPa = pa;
     mMapArray.mPlacement = nullptr;
 
@@ -153,7 +153,7 @@ PlacementMapMgr::PlacementMapMgr(sead::Heap* heap, MapProperties* map_props, Pla
 
     // 0x50 static map entries (one per map square), the stage's dynamic maps, and finally
     // 0x40 spare entries that are only used for dynamically loaded physics maps.
-    _18 = 0x50;
+    mNumStaticMaps = 0x50;
     s32 idx = 0x50;
     for (s32 i = 0; i < map_props->isOpenWorld(); ++i, ++idx) {
         auto& map = mMaps[idx];
@@ -176,7 +176,7 @@ PlacementMapMgr::PlacementMapMgr(sead::Heap* heap, MapProperties* map_props, Pla
         map_props->getSomeMatrix(matrix, i);
         map.mMat = matrix;
     }
-    _1c = idx;
+    mNumMaps = idx;
 
     for (s32 i = 0; i < 0x40; ++i, ++idx) {
         auto& map = mMaps[idx];
@@ -195,8 +195,8 @@ PlacementMapMgr::PlacementMapMgr(sead::Heap* heap, MapProperties* map_props, Pla
     // Route-point scratch buffer: 0x80 entries of 0x38 bytes.
     auto* route_points = new (heap, std::nothrow) u8[0x80 * 0x38];
     if (route_points != nullptr) {
-        mMapArray._88 = 0x80;
-        mMapArray._90 = route_points;
+        mMapArray.mRoutePointCapacity = 0x80;
+        mMapArray.mRoutePointBuffer = route_points;
     }
 
     mMapArray.mP18 = p18;
@@ -249,10 +249,10 @@ PlacementMapMgr::~PlacementMapMgr() {
     mMapArray.mMaps.freeBuffer();
     mMapArray.mPtrs.freeBuffer();
 
-    if (mMapArray._90 != nullptr) {
-        delete[] static_cast<u8*>(mMapArray._90);
-        mMapArray._90 = nullptr;
-        mMapArray._88 = 0;
+    if (mMapArray.mRoutePointBuffer != nullptr) {
+        delete[] static_cast<u8*>(mMapArray.mRoutePointBuffer);
+        mMapArray.mRoutePointBuffer = nullptr;
+        mMapArray.mRoutePointCapacity = 0;
     }
 
     delete mFarActorMerge;
@@ -384,7 +384,7 @@ void PlacementMapMgr::updateMapArrayPtrsForPosition(s32 column, s32 row) {
 
     const s32 num_dynamic_maps = mMapProps->isOpenWorld();
     for (s32 i = 0; i < num_dynamic_maps; ++i) {
-        auto& map = mMaps[_18 + i];
+        auto& map = mMaps[mNumStaticMaps + i];
         map.mDistanceToCurrentMapUnit = mMapProps->m9(i) == 1 ? 1 : -1;
         mMapArray.mMaps.pushBack(&map);
     }
@@ -532,8 +532,8 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree
             if (map->mFolderAndFile.findIndex("_DistanceView") != -1)
                 continue;
 
-            if (map->mInitStatus == PlacementMap::InitStatus::_4 ||
-                map->mInitStatus == PlacementMap::InitStatus::_5 ||
+            if (map->mInitStatus == PlacementMap::InitStatus::DynamicUnloadStarted ||
+                map->mInitStatus == PlacementMap::InitStatus::DynamicUnloaded ||
                 map->mDistanceToCurrentMapUnit > 1) {
                 if (pass != 0)
                     continue;
@@ -570,7 +570,7 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree
                 if (map->mInitStatus == PlacementMap::InitStatus::DynamicLoadStarted) {
                     map->resetDynamic();
                     map->mInitStatus = PlacementMap::InitStatus::StaticLoaded;
-                } else if (map->mInitStatus == PlacementMap::InitStatus::_5) {
+                } else if (map->mInitStatus == PlacementMap::InitStatus::DynamicUnloaded) {
                     map->unload();
                     map->mInitStatus = PlacementMap::InitStatus::StaticLoaded;
                 } else if (map->mInitStatus == PlacementMap::InitStatus::DynamicLoaded) {
@@ -578,7 +578,7 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree
                         continue;
                     map->x_5();
                     PlacementMgr::instance()->auto16();
-                    map->mInitStatus = PlacementMap::InitStatus::_4;
+                    map->mInitStatus = PlacementMap::InitStatus::DynamicUnloadStarted;
                 }
                 continue;
             }
@@ -604,7 +604,7 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree
             if (!update_resources) {
                 const auto result = map->parseDynamicMap();
                 if (result == PlacementMap::MapObjStatus::Loading) {
-                    PlacementMgr::instance()->mFlags.set(PlacementMgr::MgrFlag::_20000);
+                    PlacementMgr::instance()->mFlags.set(PlacementMgr::MgrFlag::NeedsTreeRebuild);
                     map->mInitStatus = PlacementMap::InitStatus::DynamicLoaded;
                     loaded = true;
                 } else if (result == PlacementMap::MapObjStatus::Ready) {
@@ -622,7 +622,7 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree
 
                 if (map->x_1(j, x, z)) {
                     if (status == PlacementMap::HkscRes::Status::Unloaded) {
-                        const bool flag = (PlacementMgr::instance()->_68c & 1) != 0;
+                        const bool flag = (PlacementMgr::instance()->mAutoGenMUFlags & 1) != 0;
                         if (map->loadStaticCompound(j, flag, false)) {
                             map->mRes[j].mStatus = PlacementMap::HkscRes::Status::Loading;
                             do_x2 = true;
@@ -672,7 +672,7 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree
 
     if (loaded)
         mMapArray.mPa->rebuildTree(tree);
-    _ca = false;
+    mMapsDirty = false;
 }
 
 }  // namespace ksys::map
