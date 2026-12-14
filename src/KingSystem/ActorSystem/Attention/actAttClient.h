@@ -27,6 +27,9 @@ public:
 
     const sead::SafeString& getName() const;
 
+    /// Returns the action code configured on this client's resource.
+    AttActionCode getActionCode() const;
+
     void setCallback(void* callback);
 
     // Not part of this decompilation unit.
