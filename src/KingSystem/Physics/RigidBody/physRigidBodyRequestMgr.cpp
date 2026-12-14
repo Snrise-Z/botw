@@ -22,13 +22,13 @@ RigidBodyRequestMgr::~RigidBodyRequestMgr() {
     }
 
     mConstraints.freeBuffer();
-    _50.freeBuffer();
+    mActiveConstraints.freeBuffer();
     mImpulseEntries.freeBuffer();
-    _b0.freeBuffer();
-    _c8.freeBuffer();
-    _e0.freeBuffer();
-    _120.freeBuffer();
-    _138.freeBuffer();
+    mWaterFlowEntries.freeBuffer();
+    mGravityRestoreEntries.freeBuffer();
+    mFreeGravityRestoreEntries.freeBuffer();
+    mWaterFlowEntryPool.freeBuffer();
+    mGravityRestoreEntryPool.freeBuffer();
     mImpulseEntriesPool.freeBuffer();
     mMotionAccessors.freeBuffer();
 
@@ -44,8 +44,8 @@ void RigidBodyRequestMgr::init(sead::Heap* heap) {
     mImpulseEntriesPool.allocBufferAssert(MaxNumImpulseEntries, heap);
     mNumActiveImpulseEntries = 0;
 
-    _120.allocBufferAssert(0x100, heap);
-    _130 = 0;
+    mWaterFlowEntryPool.allocBufferAssert(0x100, heap);
+    mNumAllocatedWaterFlowEntries = 0;
 
     for (int i = 0; i < NumRigidBodyBuffers; ++i) {
         mRigidBodies1[i].alloc(0x2000, heap);
@@ -53,16 +53,16 @@ void RigidBodyRequestMgr::init(sead::Heap* heap) {
     }
 
     mConstraints.alloc(0x800, heap);
-    _50.alloc(0x800, heap);
+    mActiveConstraints.alloc(0x800, heap);
     mImpulseEntries.alloc(0x100, heap);
-    _b0.alloc(0x100, heap);
+    mWaterFlowEntries.alloc(0x100, heap);
     mMotionAccessors.allocBuffer(0x400, heap);
-    _138.allocBufferAssert(Buffer138Size, heap);
-    _c8.alloc(0x800, heap);
-    _e0.alloc(Buffer138Size, heap);
+    mGravityRestoreEntryPool.allocBufferAssert(Buffer138Size, heap);
+    mGravityRestoreEntries.alloc(0x800, heap);
+    mFreeGravityRestoreEntries.alloc(Buffer138Size, heap);
 
     for (int i = 0; i < Buffer138Size; ++i) {
-        _e0.push(&_138[i]);
+        mFreeGravityRestoreEntries.push(&mGravityRestoreEntryPool[i]);
     }
 
     mNumEntitiesInWorld = 0;
@@ -158,10 +158,11 @@ void RigidBodyRequestMgr::removeRigidBody(ContactLayerType type, RigidBody* body
     if (type != ContactLayerType::Entity)
         return;
 
-    _b0.eraseIf([body](Unk6* entry) { return entry->body == body; });
+    mWaterFlowEntries.eraseIf([body](WaterFlowEntry* entry) { return entry->body == body; });
 
     if (body->mFlags.isOn(RigidBody::Flag::GravitySuspended))
-        _c8.eraseIf([body](Unk4* entry) { return entry->body == body; });
+        mGravityRestoreEntries.eraseIf(
+            [body](GravityRestoreEntry* entry) { return entry->body == body; });
 
     mImpulseEntries.eraseIf(
         [body](ImpulseEntry* entry) { return entry->body_a == body || entry->body_b == body; });

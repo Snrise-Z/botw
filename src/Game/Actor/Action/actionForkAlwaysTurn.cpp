@@ -18,6 +18,10 @@ void ForkAlwaysTurn::leave_() {
     ForkTurn::leave_();
 }
 
+void ForkAlwaysTurn::getTargetPos(sead::Vector3f* out) {
+    *out = *mTargetPos_d;
+}
+
 void ForkAlwaysTurn::loadParams_() {
     ForkTurn::loadParams_();
     getDynamicParam(&mTargetPos_d, "TargetPos");

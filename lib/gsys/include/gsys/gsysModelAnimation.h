@@ -1,12 +1,21 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
+
+#include "KingSystem/Utils/Types.h"
+#include "gsys/gsysAnimationAccessKey.h"
+#include "gsys/gsysG3dResAnimationEx.h"
+#include "gsys/gsysMaterialAnmSlot.h"
+#include "gsys/gsysSkeletalAnm.h"
+#include "gsys/gsysSkeletalAnmSlot.h"
 
 namespace gsys {
 
+class PartialSkeletalAnmBase;
+
 class ModelAnimation {
 public:
-    // TODO: the rest of this class has not been decompiled yet.
     struct CreateArg {
         CreateArg();
 
@@ -14,6 +23,29 @@ public:
         u32 mMaterialAnimNum;  // 0x4
         u64 _8;                // 0x8
     };
+
+    /// Returns the number of skeletal animations held by the model resource.
+    s32 getSkeletalAnmNum() const { return mSkeletalAnms.size(); }
+
+    s32 getMaterialAnmNum(MaterialAnmType type) const;
+    void setSkeletalAnmByKey(s32 index, AnimationAccessKey<SkeletalAnmType> key,
+                             const PartialSkeletalAnmBase* partial);
+    void setMaterialAnmByKey(s32 index, AnimationAccessKey<MaterialAnmType> key, f32 frame);
+    void setMaterialAnmFrame(s32 index, f32 frame);
+
+    sead::Buffer<SkeletalAnmSlot>& getSkeletalAnmSlots() { return mSkeletalAnmSlots; }
+    sead::Buffer<MaterialAnmSlot>& getMaterialAnmSlots() { return mMaterialAnmSlots; }
+
+private:
+    u8 _00[0x10];                                     // 0x00
+    sead::Buffer<void*> _10;                          // 0x10
+    u8 _20[0x20];                                     // 0x20
+    sead::Buffer<SkeletalAnmSlot> mSkeletalAnmSlots;  // 0x40
+    sead::Buffer<MaterialAnmSlot> mMaterialAnmSlots;  // 0x50
+    sead::Buffer<SkeletalAnm> mSkeletalAnms;          // 0x60
+    sead::Buffer<void*> _70;                          // 0x70
+    u8 _80[0xc8 - 0x80];                              // 0x80
 };
+KSYS_CHECK_SIZE_NX150(ModelAnimation, 0xc8);
 
 }  // namespace gsys
