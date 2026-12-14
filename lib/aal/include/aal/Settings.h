@@ -7,6 +7,8 @@
 
 namespace aal {
 
+class OutputDevice;
+
 /// Global audio tuning parameters (frame rate, distance scaling, ...).
 // Only the members needed by decompiled code are modelled in full yet.
 class Settings : public sead::hostio::Node {
@@ -20,8 +22,8 @@ public:
 
     s32 mOutputMode;                 // 0x08
     u32 _0c;                         // 0x0c
-    void* mAudioMgr;                 // 0x10
-    f32 _18;                         // 0x18
+    OutputDevice* mOutputDevice;     // 0x10
+    f32 mVolumeScale;                // 0x18
     f32 mBaseFPS;                    // 0x1c
     f32 mFrameWaitIntervalStep;      // 0x20
     f32 mFrameWaitIntervalStepRate;  // 0x24

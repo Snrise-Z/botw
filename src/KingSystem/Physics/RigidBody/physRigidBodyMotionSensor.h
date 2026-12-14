@@ -11,7 +11,9 @@ class RigidBodyMotionSensor : public MotionAccessor {
     SEAD_RTTI_OVERRIDE(RigidBodyMotionSensor, MotionAccessor)
 public:
     enum class Flag {
-        _40000 = 1 << 18,
+        /// Set when the sensor must keep its own velocity instead of copying it from the linked
+        /// rigid body (see copyMotionFromLinkedRigidBody).
+        LinkedBodyVelocitySyncDisabled = 1 << 18,
         HasExtraTranslateForLinkedRigidBody = 1 << 19,
         HasExtraRotateForLinkedRigidBody = 1 << 20,
         /// Set when this body has a linked rigid body but does not own its own shape. In that
@@ -49,7 +51,7 @@ public:
     void setLinkedRigidBody(RigidBody* body);
     void resetLinkedRigidBody();
     RigidBody* getLinkedRigidBody() const;
-    bool isFlag40000Set() const;
+    bool isLinkedBodyVelocitySyncDisabled() const;
     void copyMotionFromLinkedRigidBody();
 
     ~RigidBodyMotionSensor() override;

@@ -38,12 +38,12 @@ private:
         Failed = 3,
     };
 
-    sead::Heap* mHeap = nullptr;
-    sead::Buffer<Handle> mHandles;
-    sead::Buffer<sead::FixedSafeString<64>> mNames;
-    sead::FixedSafeString<64> mEventName;
-    int mNumAS = 0;
-    Status mStatus = Status::Uninitialized;
+    sead::Heap* mHeap = nullptr;                     // 0x8
+    sead::Buffer<Handle> mHandles;                   // 0x10
+    sead::Buffer<sead::FixedSafeString<64>> mNames;  // 0x20
+    sead::FixedSafeString<64> mEventName;            // 0x30
+    int mNumAS = 0;                                  // 0x88
+    Status mStatus = Status::Uninitialized;          // 0x8c
 };
 KSYS_CHECK_SIZE_NX150(DemoASLoader, 0x90);
 
