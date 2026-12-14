@@ -13,9 +13,17 @@ public:
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
+    void calc_() override;
     void loadParams_() override;
 
 protected:
+    /// @returns whether the actor is close enough to its target to finish waiting.
+    virtual bool shouldFinishWait(f32 distance);
+
+    /// Changes to the approach-reaction child when the target is close enough, otherwise to the
+    /// wait child.
+    void changeToApproachOrWaitChild();
+
     // static_param at offset 0x38
     const int* mWeaponIdx_s{};
     // static_param at offset 0x40
@@ -25,5 +33,6 @@ protected:
     // dynamic_param at offset 0x50
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(WaitForTargetClose, 0x58);
 
 }  // namespace uking::ai
