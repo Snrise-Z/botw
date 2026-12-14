@@ -9,8 +9,13 @@
 namespace ksys::act {
 class Actor;
 class ActorLinkConstDataAccess;
+class BaseProc;
 class BaseProcLink;
 }  // namespace ksys::act
+
+namespace ksys::map {
+class Rail;
+}  // namespace ksys::map
 
 namespace uking::ai {
 class MessageSenderPreyDead;
@@ -196,6 +201,11 @@ bool isNonStalBokoblinOrPart1Present(ksys::act::Actor* actor);
 /// Writes the terrain height at @a pos to @a height.
 /// @return whether a terrain height could be determined for @a pos.
 bool getTerrainHeight(f32* height, const sead::Vector3f& pos);
+
+/// Writes the height of the water surface at @a pos to @a out.
+/// @return whether a water height could be determined for @a pos.
+/// The body (0x710072c494) has not been decompiled yet; only its signature is known.
+bool getWaterHeight(f32* out, const sead::Vector3f& pos);
 
 /// Returns whether the current weather is rain, snow or a thunderstorm.
 /// @param include_snow whether snowing should count as bad weather too.
@@ -384,10 +394,30 @@ void setCharacterControllerRotationMatrix(sead::Matrix33f* mtx,
 /// The body (0x71002d2a80) has not been decompiled yet; only its signature is known.
 bool isPlayerFreeToActMaybe();
 
+/// Acquires @a proc into @a link under the link's spin lock.
+/// The body (0x710070e1f8) has not been decompiled yet; only its signature is known.
+void acquireProcLinkLocked(ksys::act::BaseProcLink* link, ksys::act::BaseProc* proc);
+
 /// Fills @a pos with the rail point nearest to @a actor's placement rail.
 /// @return whether the actor is at or past the end of its rail.
 /// The body (0x710072c7a0) has not been decompiled yet; only its signature is known.
 bool findNearestRailPointMaybe(sead::Vector3f* pos, ksys::act::Actor* actor);
+
+/// @return which divine beast @a map_name is the remains of.
+/// The body (0x71002ca850) has not been decompiled yet; only its signature is known.
+s32 getMainFieldDungeonType(const sead::SafeString& map_name);
+
+/// @return the BGCamera rail for the divine beast of type @a dungeon_type, or nullptr if no
+/// such rail exists.
+/// The body (0x71002ca808) has not been decompiled yet; only its signature is known.
+ksys::map::Rail* findBGCameraRailForDivineBeast(s32 dungeon_type);
+
+/// Places @a actor at the start of @a rail, the BGCamera rail of the divine beast of type
+/// @a dungeon_type. @a is_allow_rot_axis_x controls whether the actor may rotate around X while
+/// moving on the rail.
+/// The body (0x71002ca954) has not been decompiled yet; only its signature is known.
+void placeActorAtRemainsBGCameraRailStart(ksys::act::Actor* actor, s32 dungeon_type,
+                                          ksys::map::Rail* rail, bool is_allow_rot_axis_x);
 
 }  // namespace uking::act
 

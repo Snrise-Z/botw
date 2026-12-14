@@ -49,6 +49,7 @@ public:
 
 private:
     friend class Arbiter;
+    friend class SoundSourceUnifierTarget;
 
     void disconnectAllSoundSource_();
 
