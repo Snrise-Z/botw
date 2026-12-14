@@ -3,6 +3,7 @@
 #include <common/aglRenderBuffer.h>
 #include <common/aglTextureData.h>
 #include <math/seadMathCalcCommon.h>
+#include <nn/ui2d/ui2d_LayoutSizeView.h>
 #include <nn/ui2d/ui2d_Window.h>
 #include <utility/aglDynamicTextureAllocator.h>
 #include <utility/aglMultiFilter.h>
