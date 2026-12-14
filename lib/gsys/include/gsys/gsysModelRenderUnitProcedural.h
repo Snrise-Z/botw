@@ -9,7 +9,9 @@ namespace gsys {
 /// A render unit whose drawing is driven procedurally by its owning IModelProcedural.
 class ModelRenderUnitProcedural : public ModelRenderUnit {
 public:
-    ~ModelRenderUnitProcedural() override;
+    // The member destructor is elided by the optimiser, so it is called explicitly to keep the
+    // virtual pointer update the original destructor performs.
+    ~ModelRenderUnitProcedural() override { mName.~SafeStringBase(); }
 
     int getType() const override;
     sead::SafeString getName() const override;
@@ -18,8 +20,10 @@ public:
     void draw(ModelRenderCache* cache, int mesh_index, u32 pass) const override;
 
 private:
-    sead::SafeString mName;  // 0x20
-    u32 mVisible;            // 0x30
+    friend class IModelProcedural;
+
+    sead::SafeString mName = "Proc(unnamed)";  // 0x20
+    u32 mVisible = 1;                          // 0x30
 };
 KSYS_CHECK_SIZE_NX150(ModelRenderUnitProcedural, 0x38);
 
