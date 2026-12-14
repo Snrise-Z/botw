@@ -14,6 +14,16 @@ namespace ksys::snd {
 
 class SoundProxy;
 
+/// The kind of aal::Shape a SoundProxy uses for its sound area.
+/// It is read from the actor's "Shape" map parameter.
+enum class ShapeType : u32 {
+    None = 0,
+    Sphere = 1,
+    Capsule = 2,
+    Box = 3,
+    Cylinder = 4,
+};
+
 class SoundProxyRootAction : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(SoundProxyRootAction, ksys::act::ai::Action)
 public:
@@ -35,7 +45,7 @@ private:
     bool mActive = false;                    // 0x1c
     SoundProxy* mProxy = nullptr;            // 0x20
     sead::Heap* mHeap = nullptr;             // 0x28
-    u32 _30 = 0;                             // 0x30
+    ShapeType mShapeType = ShapeType::None;  // 0x30
     xlink2::HandleSLink* mHandle = nullptr;  // 0x38
 };
 KSYS_CHECK_SIZE_NX150(SoundProxyRootAction, 0x40);

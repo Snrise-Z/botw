@@ -38,6 +38,9 @@ public:
 
     bool hasProc() const { return BaseProcAccessor::hasProc(); }
 
+    /// Checks whether the acquired actor is the same as the one accessed by `other`.
+    bool hasProc(const ActorLinkConstDataAccess& other) const { return mProc == other.mProc; }
+
     /// Checks whether the acquired BaseProc is `proc`.
     bool hasProc(BaseProc* proc) const;
 
@@ -68,6 +71,10 @@ public:
     /// The body (0x7100d13bb8) has not been decompiled yet; only its signature is known.
     bool isMagneGrabbed() const;
 
+    /// Returns whether the accessed actor's water flag (0x68f) is set.
+    /// The body (0x7100d0ff48) has not been decompiled yet; only its signature is known.
+    bool isInWater() const;
+
     /// Returns whether the accessed actor's "stop from stop timer" flag is set.
     /// The body (0x7100d10fb8) has not been decompiled yet; only its signature is known.
     bool isStopFromStopTimer() const;
@@ -88,7 +95,8 @@ public:
     bool acquireConnectedCalcParent(BaseProcAccessor* accessor) const;
     bool acquireConnectedCalcChild(BaseProcAccessor* accessor) const;
     bool hasConnectedCalcParent() const;
-    bool checkFlag2B() const;
+    /// Returns whether the accessed actor is hidden by a demo "visible off" action.
+    bool isHiddenByDemo() const;
 
     bool deleteLater(BaseProc::DeleteReason reason) const;
     bool deleteEx(BaseProc::DeleteReason reason) const;
@@ -128,7 +136,8 @@ public:
 
     bool getSameGroupActorName(sead::SafeString* name) const;
 
-    bool checkFlag18() const;
+    /// Returns whether the accessed actor is a stasis (time-freeze) target.
+    bool isStasisTarget() const;
     bool isPlayerTheConnectedParent() const;
 
     /// 0x7100d10e6c: returns whether bit `bit` is set in the accessed actor's flags2.
@@ -155,7 +164,8 @@ public:
     /// Notifies `actor` that the accessed proc has been linked to it, if it accepts such a link.
     void notifyParentActorMaybe(Actor* actor);
 
-    bool checkFlag25() const;
+    /// Returns whether the accessed actor is currently inside a carry box.
+    bool isInCarryBox() const;
 
     f32 getHorseMoveRadius() const;
     f32 getHorseAvoidOffset() const;
@@ -193,10 +203,23 @@ void findLinkedActor(BaseProcAccessor* accessor, Actor* actor, const sead::SafeS
 ksys::map::Object* findLinkReferenceObj(BaseProc* proc, const sead::SafeString& name,
                                         const sead::SafeString& unique_name, s32* out_index);
 
+/// Finds the map object referenced by an actor's link data, matching @a name and
+/// @a unique_name. The actor's proc link is resolved through the event system, and the dummy
+/// proc link is used if the actor is not part of an event.
+ksys::map::Object* findLinkReferenceObj(Actor* actor, const sead::SafeString& name,
+                                        const sead::SafeString& unique_name);
+
+/// Returns @a actor's proc link in the active event, or the dummy proc link if there is none.
+BaseProcLink* getBaseProcLinkForActorOrDummy(Actor* actor);
+
 /// Acquires the actor that `actor` is linked to through the placement link with the given
 /// `name`. If no such actor exists, `accessor` is reset.
 bool findLinkedActor(ActorLinkConstDataAccess* accessor, Actor* actor,
                      const sead::SafeString& name);
+
+/// Acquires the actor that `actor` is linked to through its sensor-bind placement link into
+/// `accessor`. If there is no such link the accessor is reset.
+bool acquireSensorBindActor(ActorLinkConstDataAccess* accessor, Actor* actor);
 
 namespace acc {
 /// Finds the map object referenced by the accessed actor's placement links, matching @a name

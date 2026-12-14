@@ -21,13 +21,22 @@ class AssetInfo;
 class Handle;
 class MarkerController;
 class SoundGroup;
+class SoundSourceUnifier;
 class SpatialCalculator;
 
 /// A sound source. Only the members and methods used by decompiled code are modelled.
 class SoundSource {
 public:
+    struct SetupInfo {
+        /* 0x00 */ SoundGroup* mSoundGroup;
+        /* 0x08 */ void* mOverride;
+        /* 0x10 */ u16 mFlags;
+    };
+
     enum class State : u32 {
         None = 0,
+        StartDelay = 1,
+        Playing = 2,
         Stopped = 7,
     };
 
@@ -41,6 +50,7 @@ public:
     void calc();
     void kill();
     void stop(f32 fade_out_time, f32 rate);
+    void stopForce();
     void execOnDestroyWaveAsset(u64 assetId, u64 waveId, bool unknown1, bool unknown2);
     void detachSoundGroup();
     bool isAttachedSound() const;
@@ -57,6 +67,8 @@ public:
     const AssetInfo* getAssetInfo() const;
     const char* getAssetName() const;
     const sead::SafeString& getSoundGroupName() const;
+    bool isLooped() const;
+    void execOnFianlizeSoundSourceUnifierSource();
 
     bool isActive() const {
         if (mState == State::None)
@@ -67,9 +79,11 @@ public:
     SpatialCalculator* getSpatialCalculator() const { return mSpatialCalculator; }
 
     friend class Handle;
+    friend class SoundSourceUnifier;
 
 private:
     friend class Arbiter;
+    friend class RequestSoundLimiter;
 
     u8 _8[0x4];                             // 0x008
     volatile State mState;                  // 0x00c (read without caching)
@@ -85,7 +99,10 @@ private:
     u8 _34[0x4];                            // 0x034
     SoundParam mDefaultParam;               // 0x038
     SoundParam mParam;                      // 0x078
-    u8 _b8[0x30];                           // 0x0b8
+    u8 _b8[0x20];                           // 0x0b8
+    f32 mVolumeScale;                       // 0x0d8
+    f32 mPriorityScale;                     // 0x0dc
+    u8 _e0[0x8];                            // 0x0e0
     SoundGroup* mSoundGroup;                // 0x0e8
     u8 _f0[0xb0];                           // 0x0f0
     SpatialCalculator* mSpatialCalculator;  // 0x1a0

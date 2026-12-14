@@ -7,16 +7,17 @@
 
 namespace uking {
 
-/// The amiibo data an actor copies from AmiiboMgr before registering an amiibo use. The history
-/// entries themselves have not been decompiled yet, so only the trailing name string is modelled.
+/// The amiibo data an actor copies from AmiiboMgr before registering an amiibo use. It describes
+/// the scanned amiibo by its enum indices and name; the per-entry history data in between has not
+/// been decompiled yet, so it is kept as an opaque blob.
 class AmiiboHistory {
 public:
     AmiiboHistory() = default;
 
     AmiiboHistory& operator=(const AmiiboHistory& other) {
-        _0 = other._0;
-        _4 = other._4;
-        sead::MemUtil::copy(_8, other._8, sizeof(_8));
+        mCharacterIdEnumIndex = other.mCharacterIdEnumIndex;
+        mAmiiboIdEnumIndex = other.mAmiiboIdEnumIndex;
+        sead::MemUtil::copy(mEntries, other.mEntries, sizeof(mEntries));
         mName = other.mName;
         return *this;
     }
@@ -25,9 +26,12 @@ public:
     const sead::FixedSafeString<48>& getName() const { return mName; }
 
 private:
-    u32 _0;
-    u32 _4;
-    u8 _8[0x104];
+    /// Index of the amiibo's character id in the amiibo character id enum value table.
+    u32 mCharacterIdEnumIndex;  // 0x00
+    /// Index of the amiibo's id in the amiibo id enum value table.
+    u32 mAmiiboIdEnumIndex;  // 0x04
+    /// History entry storage; the entry type has not been decompiled yet.
+    u8 mEntries[0x104];               // 0x08
     sead::FixedSafeString<48> mName;  // 0x110
 };
 KSYS_CHECK_SIZE_NX150(AmiiboHistory, 0x158);
