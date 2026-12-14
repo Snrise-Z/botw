@@ -15,7 +15,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFinished() const override;
+    bool isFailed() const override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const bool* mIsChangeToNormalByFinish_s{};
     // static_param at offset 0x40
@@ -25,5 +30,7 @@ protected:
     // static_param at offset 0x50
     const bool* mIsEnableRetFromRebound_s{};
 };
+
+KSYS_CHECK_SIZE_NX150(ReturnFromReactionSelect, 0x58);
 
 }  // namespace uking::ai

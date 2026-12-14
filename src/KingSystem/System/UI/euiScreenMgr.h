@@ -126,10 +126,10 @@ public:
     FontMgr* mFontMgr;           // 0xb38
 
 private:
-    bool mIsUpdateEnabled;  // 0xb40
-    bool mIsDrawEnabled;    // 0xb41
-    u8 mRenderTypeBase;     // 0xb42
-    u8 _b43[0xb48 - 0xb43];
+    bool mIsUpdateEnabled;            // 0xb40
+    bool mIsDrawEnabled;              // 0xb41
+    u8 mRenderTypeBase;               // 0xb42
+    u8 _b43[0xb48 - 0xb43];           // 0xb43
     ConstantBuffer* mConstantBuffer;  // 0xb48
 };
 KSYS_CHECK_SIZE_NX150(ScreenMgr, 0xb50);

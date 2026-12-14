@@ -16,6 +16,9 @@ public:
 
     virtual ~ActorXLinkUser();
 
+    /// Sets the reserved asset name table (and its entry count) reported to the XLink tool.
+    void setReservedAssetNames(const char** names, s32 num);
+
     sead::Matrix34f* getBoneWorldMtxPtr(const char* bone_name) const override;
     char* getDebugUserName() const override;
     const char* getUserInformation() const override;

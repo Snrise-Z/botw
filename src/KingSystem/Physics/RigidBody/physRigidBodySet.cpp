@@ -27,9 +27,9 @@ void RigidBodySet::setUseSystemTimeFactor(bool use) {
         body.setUseSystemTimeFactor(use);
 }
 
-void RigidBodySet::clearFlag400000(bool clear) {
+void RigidBodySet::clearNotStasised(bool clear) {
     for (auto& body : mRigidBodies)
-        body.clearFlag400000(clear);
+        body.clearNotStasised(clear);
 }
 
 void RigidBodySet::setEntityMotionFlag200(bool set) {
