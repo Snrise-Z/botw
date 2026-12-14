@@ -92,6 +92,8 @@ public:
     }
 
     SpatialCalculator* getSpatialCalculator() const { return mSpatialCalculator; }
+    SpatialSetting& getSpatialSetting() { return mSpatialSetting; }
+    const SpatialSetting& getSpatialSetting() const { return mSpatialSetting; }
 
     friend class GroupLimiter;
     friend class Handle;

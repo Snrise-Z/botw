@@ -7,6 +7,8 @@
 
 namespace aal {
 
+class Shape;
+
 /// Spatial properties (positioning, attenuation, ...) of a sound source or emitter.
 class SpatialSetting {
 public:
@@ -17,6 +19,8 @@ public:
     void setPositioned(bool enabled);
     void setPositionFollow(bool enabled);
     void setSpatialCalculatorSetting(const SpatialCalculator::Setting& setting);
+    /// Attaches (or detaches) the shape used for the sound source's spatialisation.
+    void setShape(Shape* shape);
 
     bool isPositioned() const { return mPositioned; }
     bool isPositionFollow() const { return mPositionFollow; }

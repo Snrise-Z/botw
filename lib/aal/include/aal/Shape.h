@@ -20,6 +20,9 @@ public:
     /// Updates the shape's transform from the given actor matrix.
     void setActorMatrix(const sead::Matrix34f& matrix);
 
+    /// Moves the shape's position.
+    void setPosition(const sead::Vector3f& position);
+
     virtual void setShapeParam(const sead::Vector3f& vec1, const sead::Vector3f& vec2, bool flag) {}
     virtual void calcPosition(const sead::Vector3f& position, sead::Vector3f* out) const = 0;
     virtual void setRadius(f32 radius) {}
@@ -34,6 +37,7 @@ public:
     sead::ListNode mListNode;        // 0x48
     sead::Matrix34f mMatrix;         // 0x58
     sead::Vector3f mPositionOffset;  // 0x88
+    u8 mFlags;                       // 0x94
 };
 
 }  // namespace aal
