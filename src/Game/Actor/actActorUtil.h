@@ -292,3 +292,11 @@ namespace ksys::act {
 bool getActorPosition(Actor* actor, sead::Vector3f* pos);
 
 }  // namespace ksys::act
+
+namespace uking::action {
+
+/// Writes @a actor's front direction projected onto the gravity plane to @a out.
+/// The body (0x71000891c8) has not been decompiled yet; only its signature is known.
+void getActorFrontOnGravityPlane(sead::Vector3f* out, ksys::act::Actor* actor);
+
+}  // namespace uking::action
