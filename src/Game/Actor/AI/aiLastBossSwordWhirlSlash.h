@@ -13,6 +13,7 @@ public:
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
+    void calc_() override;
     void loadParams_() override;
 
 protected:
@@ -21,5 +22,6 @@ protected:
     // dynamic_param at offset 0x40
     bool* mIsNoCharge_d{};
 };
+KSYS_CHECK_SIZE_NX150(LastBossSwordWhirlSlash, 0x48);
 
 }  // namespace uking::ai

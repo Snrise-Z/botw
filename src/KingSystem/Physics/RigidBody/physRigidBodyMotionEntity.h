@@ -32,10 +32,16 @@ public:
         _200 = 1 << 9,
     };
 
+    /// Tracks the state of the magne mass scaling (see physEntityContactListener) applied to the
+    /// contacts this body is involved in, so that it can be re-established or cleaned up at the
+    /// end of a simulation step.
     enum class ContactFlag {
-        _1 = 1 << 0,
-        _2 = 1 << 1,
-        _4 = 1 << 2,
+        /// Set while magne mass scaling is applied to one of this body's contacts.
+        MagneMassScalingActive = 1 << 0,
+        /// Set when the contact that carried the magne mass scaling is removed.
+        MagneMassScalingRemoved = 1 << 1,
+        /// Set while the magne mass scaling is re-applied at the end of a step.
+        MagneMassScalingReactivated = 1 << 2,
     };
 
     explicit RigidBodyMotionEntity(RigidBody* body);
