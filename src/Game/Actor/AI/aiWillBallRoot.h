@@ -45,18 +45,18 @@ protected:
     /// The actor that lightning is targeted at (the player by default, or the ball's owner).
     /* 0x80 */ ksys::act::BaseProcLink mTargetLink;
     /* 0x90 */ MessageReceiverBallOperateMaybe mBallOperateMaybe;
-    // Not read by any decompiled function; only default-initialised.
+    // Reserved: zero-initialised by the constructor, never read.
     /* 0x118 */ s32 _118{};
     /* 0x120 */ MessageReceiverCallCancelMaybe mCallCancelMaybe;
-    // Not read by any decompiled function; only default-initialised.
+    // Reserved: zero-initialised by the constructor, never read.
     /* 0x168 */ s32 _168{};
-    // Not read by any decompiled function; left uninitialised like in the original.
+    // Reserved: left uninitialised like in the original, never read.
     /* 0x16c */ s32 _16c;
     /// Counts down from mMagneLightningTime_s; when it reaches zero a lightning is called.
     /* 0x170 */ f32 mMagneLightningTime{};
-    // Reset on enter but not read by any decompiled function.
+    // Reset on enter, never read.
     /* 0x174 */ bool _174{};
-    // Not read by any decompiled function; only default-initialised.
+    // Reserved: zero-initialised by the constructor, never read.
     /* 0x175 */ bool _175{};
     /// Set while the lightning timer has been shortened because the target got close.
     /* 0x176 */ bool mIsMinimized{};
