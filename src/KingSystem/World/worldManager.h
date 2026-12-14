@@ -96,8 +96,9 @@ class Manager : public sead::hostio::Node {
 
 public:
     WeatherType getWeatherType() const;
-    void setWeatherType(u32 weather_type, bool x, bool y, bool for_demo);
-    void setWeatherType(const sead::SafeString& weather_type, bool x, bool y, bool for_demo);
+    void setWeatherType(u32 weather_type, bool blend, bool prevent_weaker, bool for_demo);
+    void setWeatherType(const sead::SafeString& weather_type, bool blend, bool prevent_weaker,
+                        bool for_demo);
     static const char* getWeatherTypeString(u32 type);
     static const char* getWeatherTypeString(WeatherType type) {
         return getWeatherTypeString(u32(type));
@@ -251,7 +252,8 @@ private:
     void updateWindDirections();
     void updateFieldType();
 
-    static constexpr float PlaceholderTemp = 99999.9;
+    /// Sentinel meaning "no temperature override".
+    static constexpr float InvalidTemperature = 99999.9;
 
     WorldInfo mWorldInfo;
     DungeonEnv mDungeonEnv;
@@ -259,7 +261,8 @@ private:
 
     sead::PtrArray<Job> mMgrs;
     agl::utl::AtomicPtrArray<void*> mAtomicPtrArray;
-    sead::BitFlag32 _5e0 = 1;
+    /// Bit 0 enables running the world job queue on worker threads instead of synchronously.
+    sead::BitFlag32 mCalcFlags = 1;
     CalcType mCalcType = CalcType::Invalid;
     sead::FixedSizeJQ mJobQueue;
 
@@ -273,12 +276,15 @@ private:
 
     u32 mTicks = 0;
     int mTimer = 30;
-    u32 _6c8 = 0;
-    bool _6cc = false;
+    /// Number of world updates since the stage was initialised.
+    u32 mUpdateCount = 0;
+    /// Set when the camera or player has moved recently; cleared once the timer expires.
+    bool mCameraOrPlayerMoved = false;
     bool mGameSceneInitialized = false;
 
     sead::SafeArray<float, NumClimates> mWindDirections;
-    u32 _720 = 0;
+    /// Focus distance override mode applied to the look-at camera.
+    u32 mFocusDistMode = 0;
     sead::Vector3f mWindDir{0, 0, -1};
     sead::Vector3f mDirectionalLightVecA{0, 1, 0};
     sead::Vector3f mDirectionalLightVecB{0, 1, 0};
@@ -289,13 +295,14 @@ private:
 
 public:
     // Written by the weather tag AI.
-    float mTempDirectDayExtra = PlaceholderTemp;
-    float mTempDirectNightExtra = PlaceholderTemp;
+    float mTempDirectDayExtra = InvalidTemperature;
+    float mTempDirectNightExtra = InvalidTemperature;
 
 private:
-    float mTempDirectDay = PlaceholderTemp;
-    float mTempDirectNight = PlaceholderTemp;
-    float _770 = 0.0;
+    float mTempDirectDay = InvalidTemperature;
+    float mTempDirectNight = InvalidTemperature;
+    /// Camera distance stored by setCameraDistForRemainsElectric.
+    float mRemainsElectricDist = 0.0;
     float mFocusDist = 100.0;
     float mIgnitedRadius = -1.0;
     u32 _77c = 9;
@@ -306,7 +313,8 @@ private:
     u32 mMapEdgeWindDirectionType = 0;
     int mWeatherTypeTimer = 0;
     TemperatureExtreme mTempExtreme = TemperatureExtreme::None;
-    int _79c = 0;
+    /// Countdown after which mTempExtreme is reset to None.
+    int mTempExtremeTimer = 0;
 
 public:
     // Written by the weather tag AI to mark the temperature override as pending.
@@ -315,10 +323,12 @@ public:
 private:
     int mTempDirectDayTimer = 0;
     int mTempDirectNightTimer = 0;
-    u32 _7ac = 0;
+    /// Countdown for the camera distance override set by setCameraDistForRemainsElectric.
+    u32 mRemainsElectricTimer = 0;
     int mIgnitedTimer = 0;
     int mIgnitedLevel = 0;
-    u32 _7b8 = 0;
+    /// Countdown for the focus distance override set by setFocusDist.
+    u32 mFocusDistTimer = 0;
     RemainsType mRemainsType{};
     FieldType mFieldType{};
     ScalingMode mScalingMode{};
@@ -329,7 +339,8 @@ private:
     u8 mDirectionalLightTimer = 0;
     bool mEnableAutoWind = true;
     bool mMapEdgeWindEnabled = false;
-    bool _7d5 = false;
+    /// Whether a set weather type should blend in gradually instead of snapping to full strength.
+    bool mWeatherBlending = false;
     bool mWeatherSetForDemo = false;
     u8 _7d7 = 0;
     bool mIsDemo = false;

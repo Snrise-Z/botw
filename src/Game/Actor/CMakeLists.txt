@@ -59,6 +59,7 @@ target_sources(uking PRIVATE
   actMessageSenderEnemyNotice.h
   actMotorcycle.cpp
   actMotorcycle.h
+  actNavSearchControl.h
   actNpcShopData.cpp
   actObserverContactLayer.h
   actPriestBossAttackSelector.cpp

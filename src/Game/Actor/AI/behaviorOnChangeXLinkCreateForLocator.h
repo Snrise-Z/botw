@@ -31,9 +31,9 @@ private:
     /// A linked object's locator: the static compound group it belongs to, its transform and the
     /// index of the actor data entry that describes it.
     struct Locator {
-        /* 0x00 */ ksys::phys::StaticCompoundRigidBodyGroup* field_body_group{};
-        /* 0x08 */ sead::Matrix34f matrix{sead::Matrix34f::ident};
-        /* 0x38 */ s32 actor_data_idx{-1};
+        /* 0x00 */ ksys::phys::StaticCompoundRigidBodyGroup* mBodyGroup{};
+        /* 0x08 */ sead::Matrix34f mMtx{sead::Matrix34f::ident};
+        /* 0x38 */ s32 mActorDataIdx{-1};
     };
     KSYS_CHECK_SIZE_NX150(Locator, 0x40);
 

@@ -514,20 +514,20 @@ public:
     void setColImpulseScale(float scale);
     float getColImpulseScale() const;
 
-    void clearEntityMotionFlag4(bool clear);
-    bool isEntityMotionFlag4Off() const;
+    void clearIgnoreImpulses(bool clear);
+    bool isIgnoreImpulsesOff() const;
 
-    void setEntityMotionFlag8(bool set);
-    bool isEntityMotionFlag8On() const;
+    void setThrown(bool set);
+    bool isThrown() const;
 
-    void clearEntityMotionFlag10(bool clear);
-    bool isEntityMotionFlag10Off() const;
+    void clearImpulseAccumulationDisabled(bool clear);
+    bool isImpulseAccumulationDisabledOff() const;
 
-    void clearEntityMotionFlag20(bool clear);
-    bool isEntityMotionFlag20Off() const;
+    void clearIgnoreNormalForImpulse(bool clear);
+    bool isIgnoreNormalForImpulseOff() const;
 
-    void setEntityMotionFlag80(bool set);
-    bool isEntityMotionFlag80On() const;
+    void setMagneMassScalingTarget(bool set);
+    bool isMagneMassScalingTarget() const;
 
     bool isSensor() const { return mFlags.isOn(Flag::IsSensor); }
     bool isEntity() const { return !mFlags.isOn(Flag::IsSensor); }
@@ -558,8 +558,8 @@ public:
     // 0x0000007100f950ac
     bool x_105();
 
-    void setEntityMotionFlag40(bool set);
-    bool isEntityMotionFlag40On() const;
+    void setImpulseRequested(bool set);
+    bool isImpulseRequested() const;
 
     // 0x0000007100f955c0 - FIXME: types
     void processUpdateRequests(void* data = nullptr, void* data2 = nullptr);
@@ -587,8 +587,8 @@ public:
     void setAlwaysCharacterMassScaling(bool set);
     bool isAlwaysCharacterMassScaling() const;
 
-    void setEntityMotionFlag100(bool set);
-    bool isEntityMotionFlag100On() const;
+    void setNoGravity(bool set);
+    bool isNoGravity() const;
 
     void setSmallMass(bool set);
     bool isSmallMass() const;
