@@ -40,7 +40,7 @@ void HoverButton::Initialize(sead::Heap* heap, nn::ui2d::Pane* pane, Animator* a
 
     mAnimatorSet->setAnimator(0, animator);
 
-    mName = reinterpret_cast<const char*>(reinterpret_cast<u8*>(pane) + 0xb8);
+    mName = pane->GetName();
     mFlags |= Flag_NoTrigTouchOn;
 }
 

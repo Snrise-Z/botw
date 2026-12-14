@@ -13,9 +13,8 @@ namespace nn::font {
 /// The original helper is an out-of-line function; keeping it out of line stops the compiler
 /// from inlining the runtime type information lookup at every call site.
 ///
-// NON_MATCHING: the compiler keeps the lookup of the target type information in a separate
-// out-of-line function rather than folding it into this helper, so the guard for the type
-// information's static object is arranged differently.
+// NON_MATCHING: the compiler schedules the null check before the type information guard
+// instead of after it; the lookup itself is identical.
 template <typename DerivedType, typename Type>
 __attribute__((noinline)) bool IsDerivedFrom(const Type* obj) {
     if (obj == nullptr)
