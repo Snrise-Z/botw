@@ -159,6 +159,10 @@ bool hasPlacementRails(ksys::act::Actor* actor);
 /// The body (0x71005e2128) has not been decompiled yet; only its signature is known.
 bool isEnemyForceWarpReturnLOD(ksys::act::Actor* actor);
 
+/// Makes the model unit at @a visible_idx visible and the model unit at @a hidden_idx invisible.
+/// The body (0x71005e01cc) has not been decompiled yet; only its signature is known.
+void switchModelUnitVisibility(ksys::act::Actor* actor, s32 visible_idx, s32 hidden_idx);
+
 }  // namespace uking::ai
 
 /// Returns whether the point @a pos is visible from the current look-at camera within @a radius.
