@@ -40,15 +40,15 @@ public:
     virtual void m21();
     virtual void m22();
     virtual void m23();
-    virtual void m24();
-    virtual void m25();
+    virtual void initializeImpl(sead::Heap* heap);
+    virtual void onUpdate();
     virtual void m26();
     virtual void m27();
     virtual void m28();
-    virtual void m29();
+    virtual void onOpenStart();
     virtual void m30();
     virtual void m31();
-    virtual void m32();
+    virtual void onCloseEnd();
     virtual void m33();
     virtual void m34();
     virtual void m35();
@@ -96,6 +96,9 @@ public:
     virtual void m77();
     virtual void m78();
     virtual void m79();
+    virtual void m80();
+    virtual void m81();
+    virtual void m82();
 
 private:
     // The fields have not been decompiled yet. The class ends with a 400-entry pointer buffer
