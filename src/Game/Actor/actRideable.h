@@ -56,10 +56,10 @@ public:
     void setAirTimeThreshold() override;
 
     virtual void m17();
-    virtual void getGearTopInterval();
-    virtual void getGearTopChargeNum();
-    virtual void setExtraChargeNum();
-    virtual void getExtraChargeNum();
+    virtual f32 getGearTopInterval();
+    virtual s32 getGearTopChargeNum();
+    virtual void setExtraChargeNum(s32 num);
+    virtual s32 getExtraChargeNum();
     virtual void setRideState(u64 state);
 
     ProcLink& getProcLink() { return mProcLink; }
