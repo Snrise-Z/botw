@@ -69,6 +69,8 @@ public:
     virtual ~InstanceSet();
 
     const sead::SafeString& getName() const { return mName; }
+    sead::PtrArray<RigidBodySet>& getRigidBodySets() { return mRigidBodySets; }
+    const sead::PtrArray<RigidBodySet>& getRigidBodySets() const { return mRigidBodySets; }
     const ParamSet* getParamSet() const { return mParamSet; }
     CharacterController* getCharacterController() const { return mCharacterController; }
     ClothSet* getClothSet() const { return mClothSet; }
