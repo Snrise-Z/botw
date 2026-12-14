@@ -35,6 +35,7 @@ add_library(gsys OBJECT
   include/gsys/gsysMaterialAccessKey.h
   include/gsys/gsysMaterialAccessKeyEx.h
   include/gsys/gsysMaterialAnmSlot.h
+  include/gsys/gsysMaterialParamAccessKey.h
   include/gsys/gsysMemAllocator.h
   include/gsys/gsysMemBuffer.h
   include/gsys/gsysModel.h

@@ -11,6 +11,7 @@
 #include <thread/seadCriticalSection.h>
 
 #include <gsys/gsysMaterialAccessKey.h>
+#include <gsys/gsysMaterialParamAccessKey.h>
 #include <gsys/gsysModelAccessKey.h>
 #include <gsys/gsysModelAnimation.h>
 
@@ -29,17 +30,6 @@ class ModelResource;
 class ModelScene;
 class ModelUnit;
 struct BoneAccessKey;
-
-/// Location of a material parameter within a model: the unit, the material and the parameter.
-struct MaterialParamAccessKey {
-    bool isValid() const {
-        return model_unit_index != -1 && material_index != -1 && param_index != -1;
-    }
-
-    s16 model_unit_index{};
-    s16 material_index{};
-    s16 param_index{};
-};
 
 class ModelInfo {
 public:
