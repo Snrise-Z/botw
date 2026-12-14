@@ -8,6 +8,7 @@
 namespace ksys::act {
 
 class Actor;
+class BoneHandle;
 
 class BoneControlSpine {
 public:
@@ -15,34 +16,39 @@ public:
 
 private:
     /* 0x00 */ Actor* mActor;
-    /* 0x08 */ sead::Vector3f mVec = sead::Vector3f::zero;
-    /* 0x14 */ u32 _14;
+    /* 0x08 */ sead::Vector3f mLookAtPos = sead::Vector3f::zero;
+    /* 0x14 */ u32 _14;  // padding
     /* 0x18 */ s32 mNumBoneHandles = 0;
-    /* 0x20 */ void* mBoneHandles = nullptr;
-    /* 0x28 */ u32 _28 = 0;
+    /* 0x20 */ BoneHandle* mBoneHandles = nullptr;
+    /// Number of neck nodes; the first mNeckNodeNum bone handles are the neck chain.
+    /* 0x28 */ u32 mNeckNodeNum = 0;
     /* 0x30 */ gsys::BoneAccessKeyEx mKey;
-    /* 0x68 */ sead::Vector3f _68 = sead::Vector3f::zero;
-    /* 0x74 */ sead::Vector3f _74 = sead::Vector3f::zero;
-    /* 0x80 */ sead::Vector3f _80 = sead::Vector3f::zero;
-    /* 0x8c */ u16 _8c = 0;
-    /* 0x90 */ f32 _90 = 0;
-    /* 0x94 */ f32 _94 = 0;
-    /* 0x98 */ f32 _98 = 0;
-    /* 0x9c */ f32 _9c = 0;
-    /* 0xa0 */ f32 _a0 = 0;
-    /* 0xa4 */ f32 _a4 = 0;
-    /* 0xa8 */ f32 _a8 = 0;
-    /* 0xac */ f32 _ac = 0;
-    /* 0xb0 */ f32 _b0 = 0;
-    /* 0xb4 */ f32 _b4 = 0;
-    /* 0xb8 */ f32 _b8 = 0;
-    /* 0xbc */ f32 _bc = 0;
-    /* 0xc0 */ f32 _c0 = 0;
-    /* 0xc4 */ f32 _c4 = 0;
-    /* 0xc8 */ f32 _c8 = 0;
-    /* 0xcc */ f32 _cc = 0;
-    /* 0xd0 */ f32 _d0 = 1.0f;
-    /* 0xd4 */ u32 _d4 = 0;
+    /// Base position offset of the neck chain.
+    /* 0x68 */ sead::Vector3f mNeckPosOffset = sead::Vector3f::zero;
+    /// Offset added to the look-at/bone position before it is used.
+    /* 0x74 */ sead::Vector3f mNeckTargetOffset = sead::Vector3f::zero;
+    /// Axis (and angle) of an additional rotation applied to the spine.
+    /* 0x80 */ sead::Vector3f mResidualRotAxis = sead::Vector3f::zero;
+    /* 0x8c */ u16 mFlags = 0;
+    /* 0x90 */ f32 mNeckAngleOffsetLR = 0;
+    /* 0x94 */ f32 mNeckAngleOffsetUD = 0;
+    /* 0x98 */ f32 mSpineRotRateLR = 0;
+    /* 0x9c */ f32 mSpineRotRateUD = 0;
+    /* 0xa0 */ f32 mSpineRetRotRateLR = 0;
+    /* 0xa4 */ f32 mSpineRetRotRateUD = 0;
+    /// Accumulated per-node rotation limits.
+    /* 0xa8 */ f32 mLimitL = 0;
+    /* 0xac */ f32 mLimitR = 0;
+    /* 0xb0 */ f32 mLimitD = 0;
+    /* 0xb4 */ f32 mLimitU = 0;
+    /* 0xb8 */ f32 mBattleLimitL = 0;
+    /* 0xbc */ f32 mBattleLimitR = 0;
+    /* 0xc0 */ f32 mBattleLimitD = 0;
+    /* 0xc4 */ f32 mBattleLimitU = 0;
+    /* 0xc8 */ f32 mMinRotPerFrame = 0;
+    /* 0xcc */ f32 mMaxRotPerFrame = 0;
+    /* 0xd0 */ f32 mRateScale = 1.0f;
+    /* 0xd4 */ u32 mStateFlags = 0;
 };
 KSYS_CHECK_SIZE_NX150(BoneControlSpine, 0xd8);
 

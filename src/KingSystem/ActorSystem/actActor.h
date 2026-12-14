@@ -142,14 +142,16 @@ public:
         /// Set on actors that the event manager ignores when deciding which actors to keep alive.
         IsExcludedFromEvents = 0x1c,
         _25 = 0x25,
-        _29 = 0x29,
+        /// Set on actors that are placed automatically (e.g. by auto placement).
+        IsAutoPlaced = 0x29,
         _2a = 0x2a,
         _2b = 0x2b,
         /// Set on actors whose own message transceiver must not be used;
         /// ActorLinkConstDataAccess::getMessageTransceiverId returns a default id instead.
         IsMessageTransceiverDisabled = 0x2e,
         _33 = 0x33,
-        _39 = 0x39,
+        /// Set on actors that use an occlusion query for LOD calculations.
+        UseOcclusionQuery = 0x39,
     };
 
     enum class ActorFlag2 {
