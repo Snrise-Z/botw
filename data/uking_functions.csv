@@ -93702,7 +93702,7 @@ Address,Quality,Size,Name
 0x0000007101204628,O,000036,_ZN4ksys3res15ResourceMgrTaskD0Ev
 0x000000710120464c,M,004876,_ZN4ksys3res15ResourceMgrTask7prepareEv
 0x0000007101205958,O,000136,_ZN4ksys3res15ResourceMgrTask18insertOverlayArenaEPNS_12OverlayArenaE
-0x00000071012059e0,U,000720,sead::PtrArray_SafeString::sort
+0x00000071012059e0,m,000720,_ZN4sead8PtrArrayINS_14SafeStringBaseIcEEE4sortEv
 0x0000007101205cb0,O,000236,_ZN4ksys3res15ResourceMgrTask25makeResourceLoadingThreadEPN4sead4HeapEb
 0x0000007101205d9c,U,000224,WorkerThread1::init
 0x0000007101205e7c,U,000224,WorkerThread2::init
@@ -96143,10 +96143,10 @@ Address,Quality,Size,Name
 0x00000071012b91b4,U,000108,
 0x00000071012b9220,U,000432,FilePathContainer::x_2
 0x00000071012b93d0,U,001908,FilePathContainer::x_0
-0x00000071012b9b44,U,000680,sead::PtrArray_SafeString::binarySearch
+0x00000071012b9b44,O,000680,_ZNK4sead8PtrArrayINS_14SafeStringBaseIcEEE12binarySearchEPKS2_
 0x00000071012b9dec,U,000820,FilePathContainer::x
 0x00000071012ba120,U,000408,_ZN4sead8ObjArrayINS_15FixedSafeStringILi64EEEE9birthBackIPKcEEPS2_T_
-0x00000071012ba2b8,U,001072,sead::PtrArray_SafeString::heapSort
+0x00000071012ba2b8,m,001072,_ZN4sead8PtrArrayINS_14SafeStringBaseIcEEE8heapSortEv
 0x00000071012ba6e8,U,000004,nullsub_4779
 0x00000071012ba6ec,U,000656,FilePathContainer::x_3
 0x00000071012ba97c,U,000912,FilePathContainer::x_1
