@@ -32,13 +32,12 @@ struct DebugMessage {
     u64 mHasPendingMessage = 0;
     sead::FixedSafeString<64> message;
     sead::Color4f color = sead::Color4f::cWhite;
-    f32 _78 = 0.3;
-    f32 _7c = 0.3;
-    f32 _80 = 0.3;
-    f32 _84 = 0.8;
+    /// Colour drawn behind the message text.
+    sead::Color4f mBackgroundColor = sead::Color4f(0.3f, 0.3f, 0.3f, 0.8f);
     /// Whether log() may hand out a buffer for this instance.
     bool mIsEnabled = true;
-    bool _89 = true;
+    /// Whether the queued message is shown on screen.
+    bool mIsVisible = true;
 };
 KSYS_CHECK_SIZE_NX150(DebugMessage, 0x90);
 

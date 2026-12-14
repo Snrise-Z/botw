@@ -39,7 +39,7 @@ public:
 
         void initialize(sead::ArchiveRes* res, sead::ArchiveRes* system_res, sead::Heap* heap,
                         sead::Heap* heap2);
-        void searchAglShaderFile(void** sharc, void** sharcb, const sead::SafeString& name);
+        void searchAglShaderFile(void** sharcb, void** sharc, const sead::SafeString& name);
 
         /* 0x0004e0 */ ModelSceneConfigList mModelSceneConfigList;
         /* 0x054648 */ ModelShaderHolder mModelShaderHolder;
@@ -58,7 +58,7 @@ public:
                                                  const sead::SafeString& static_option_name) const;
     nn::g3d::ResShaderProgram* getInvalidModelShader() const;
     ParticleConfig* getParticleConfig() const;
-    void searchAglShaderFile(void** sharc, void** sharcb, const sead::SafeString& name);
+    void searchAglShaderFile(void** sharcb, void** sharc, const sead::SafeString& name);
     void setSystemModelShader(sead::ArchiveRes* res);
     const ModelSceneConfig& setupModelSceneConfig(const sead::SafeString& config_name);
 

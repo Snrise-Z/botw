@@ -22,13 +22,20 @@ class ActorPreLoadTask : public ksys::TaskData {
 public:
     enum class State : u16 {
         Uninitialized = 0,
-        _1 = 1,
-        _2 = 2,
-        _3 = 3,
-        _4 = 4,
-        _5 = 5,
-        _6 = 6,
-        _7 = 7,
+        /// Waiting for the actor pack; when it is ready the actor parameter load is started.
+        LoadingActorPack = 1,
+        /// Waiting for the actor link of a newly allocated actor parameter.
+        WaitingForActorLink = 2,
+        /// Waiting for the second stage of the actor parameter load.
+        WaitingForActorParamStep2 = 3,
+        /// Waiting for the actor parameter's extra resources.
+        WaitingForActorParamExtraRes = 4,
+        /// Waiting for an actor parameter that another task is already loading.
+        WaitingForSharedActorParam = 5,
+        /// Loading the model resources and waiting for them to finish.
+        LoadingModelResources = 6,
+        /// The actor parameter and all of its resources are loaded.
+        Finished = 7,
     };
 
     ActorPreLoadTask() = default;
