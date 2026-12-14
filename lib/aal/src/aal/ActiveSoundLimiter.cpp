@@ -63,12 +63,15 @@ void ActiveSoundLimiter::calcLimit(sead::OffsetList<SoundSource>* list) {
             if (mCheckVirtualized)
                 source->isVirtualized(static_cast<SoundSource::VirtualizedBy>(mVirtualizedBy));
             source->unvirtualize(static_cast<SoundSource::VirtualizedBy>(mVirtualizedBy));
-        } else if (source->canVirtualize()) {
-            if (mStopInsteadOfVirtualize) {
-                source->stop(0.0f, 0.0f);
-            } else {
-                source->virtualize(static_cast<SoundSource::VirtualizedBy>(mVirtualizedBy),
-                                   static_cast<DebuggerResult>(getDebuggerResultWhenLimit_()));
+        } else {
+            const u32 result = getDebuggerResultWhenLimit_();
+            if (source->canVirtualize()) {
+                if (mStopInsteadOfVirtualize) {
+                    source->stop(0.0f, 0.0f);
+                } else {
+                    source->virtualize(static_cast<SoundSource::VirtualizedBy>(mVirtualizedBy),
+                                       static_cast<DebuggerResult>(result));
+                }
             }
         }
 

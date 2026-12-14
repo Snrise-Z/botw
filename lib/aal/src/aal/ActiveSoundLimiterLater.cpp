@@ -25,8 +25,9 @@ void ActiveSoundLimiterLater::sortSoundSourceList_(sead::OffsetList<SoundSource>
         sortSoundSourceList(list, &SoundSourceSortFuncs::compareLaterPriority);
 }
 
-// NON_MATCHING: register allocation and instruction scheduling differ; the emitted function
-// performs the same bidirectional partition and produces the same order.
+// NON_MATCHING: register allocation and instruction scheduling differ; the emitted function also
+// hoists the size() < 2 early return ahead of the mIgnoreStopOrVirtual dispatch, while the
+// original places it inside each branch. The same bidirectional partition and order are produced.
 void ActiveSoundLimiterLater::sortSoundSourceArray_(sead::PtrArray<SoundSource>* array) const {
     if (array == nullptr)
         return;

@@ -126,7 +126,6 @@ public:
     };
 #pragma pack(pop)
 
-    friend class ATKAccessor;
     friend class SystemAccessor;
 
     System() = default;
