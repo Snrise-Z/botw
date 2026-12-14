@@ -72,7 +72,7 @@ private:
 public:
     ActiveListNode mActiveListNode;  // 0x40
     f32 mRate;                       // 0x50
-    u16 _54;                         // 0x54
+    u16 mReserved;                   // 0x54: always zero; only written by the constructor
     u8 mPlayType;                    // 0x56
     u8 mFlags;                       // 0x57
     LayoutEx* mLayout;               // 0x58
