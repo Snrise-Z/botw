@@ -19,8 +19,8 @@ target_sources(uking PRIVATE
     UI/euiAnimator.cpp
     UI/euiAnimatorSet.h
     UI/euiBoundingEx.h
-    UI/euiBoxCursorControl.h
     UI/euiBoxCursorMgr.h
+    UI/euiBoxCursorControl.h
     UI/euiAnimator.h
     UI/euiAnimButton.h
     UI/euiButtonBase.h
@@ -80,10 +80,10 @@ target_sources(uking PRIVATE
     UI/euiScreenMgr.cpp
     UI/euiSelectButton.h
     UI/euiSharcArchive.h
-    UI/euiTagProcessor.h
     UI/euiTraceGaugeControl.h
     UI/euiTwoTouchCheckKeepButton.cpp
     UI/euiTwoTouchCheckKeepButton.h
+    UI/euiTagProcessor.h
     UI/euiUIController.h
     UI/euiUniteButton.cpp
     UI/euiWindowEx.h
