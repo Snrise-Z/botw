@@ -162,6 +162,23 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(ActionRequest, 0x48);
 
+    /// @return whether the weapon is a multi-shot bow (fires several arrows at once).
+    /// The body (0x71002ea0d4) has not been decompiled yet; only its signature is known.
+    bool isBowMultiShot();
+    /// @return whether the weapon is a rapid-fire bow.
+    /// The body (0x71002ea16c) has not been decompiled yet; only its signature is known.
+    bool isBowRapidFire();
+    /// @return the number of arrows a multi-shot bow fires at once.
+    /// The body (0x71002ea124) has not been decompiled yet; only its signature is known.
+    s32 getBowLeadShotNum();
+    /// @return the number of arrows a rapid-fire bow fires per burst.
+    /// The body (0x71002ea1a8) has not been decompiled yet; only its signature is known.
+    s32 getBowRapidFireNum();
+    /// Writes the name of the arrow actor that the bow fires into @a out.
+    /// @return whether a valid arrow name was written.
+    /// The body (0x71002ee1f0) has not been decompiled yet; only its signature is known.
+    bool bowGetArrowName(sead::BufferedSafeString* out);
+
     /// Fields in [0xab8, 0xcf0) have not been decompiled yet.
     alignas(8) u8 _ab8[0x238];
     /// The kind of weapon (see EquipDisplayCreate::calc_); -1 if unknown.
