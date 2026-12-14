@@ -15,6 +15,8 @@ class GpuBuffer;
 
 namespace nn::ui2d {
 
+class Layout;
+
 /// Base draw information that a layout is calculated and drawn with.
 class DrawInfo {
 public:
@@ -23,7 +25,10 @@ public:
     DrawInfo();
     virtual ~DrawInfo();
 
-    u8 _8[0xc8 - 0x08];  // 0x08
+    u8 _8[0xc0 - 0x08];  // 0x08
+
+    /// The layout whose panes are currently being calculated, if any.
+    Layout* mCurrentLayout;  // 0xc0
 
     /// GPU buffers holding the vertex and pixel shader constants of the drawn screens; set up by
     /// the screen's constant buffer.

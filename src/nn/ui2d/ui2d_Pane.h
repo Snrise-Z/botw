@@ -28,7 +28,23 @@ class Pane : public detail::PaneBase {
 public:
     NN_RUNTIME_TYPEINFO_BASE();
 
-    struct CalculateContext;
+    /// Working data that a pane is calculated with. Its layout is only partially known; the
+    /// fields are filled in by CalculateContext::Set.
+    struct CalculateContext {
+        void Set(const DrawInfo& draw_info, const Layout* layout);
+
+        void* _00 = nullptr;              // 0x00
+        void* _08 = nullptr;              // 0x08
+        void* _10 = nullptr;              // 0x10
+        float _18 = 0;                    // 0x18
+        uint8_t _1c = 0;                  // 0x1c
+        uint8_t _1d = 0;                  // 0x1d
+        uint8_t _1e = 0;                  // 0x1e
+        uint8_t _1f = 0;                  // 0x1f
+        const Layout* mLayout = nullptr;  // 0x20
+        uint8_t _28 = 0;                  // 0x28
+    };
+    static_assert(sizeof(CalculateContext) == 0x30, "CalculateContext size");
 
     typedef util::IntrusiveList<Pane, util::IntrusiveListMemberNodeTraits<
                                           detail::PaneBase, &detail::PaneBase::m_Link, Pane>>
@@ -55,6 +71,8 @@ public:
     virtual void BindAnimation(AnimTransform*, bool, bool);
     virtual void UnbindAnimation(AnimTransform*, bool);
     virtual void UnbindAnimationSelf(AnimTransform*);
+    /// Dispatches to Calculate(); its slot comes before Calculate() in the original vtable.
+    virtual void m19(DrawInfo&, CalculateContext&, bool);
     virtual void Calculate(DrawInfo&, CalculateContext&, bool);
     virtual void Draw(DrawInfo&, gfx::CommandBuffer&);
     virtual void DrawSelf(DrawInfo&, gfx::CommandBuffer&);
