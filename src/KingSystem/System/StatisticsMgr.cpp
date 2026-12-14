@@ -255,7 +255,7 @@ StatisticsMgr::Stats* StatisticsMgr::getStatsPointer(const sead::SafeString& nam
     return nullptr;
 }
 
-bool StatisticsMgr::query(f32* out, s32 mode, Stats* stats, const sead::Vector3f* pos) {
+s32 StatisticsMgr::query(f32* out, s32 mode, Stats* stats, const sead::Vector3f* pos) {
     return queryImpl(out, mode, stats, pos);
 }
 

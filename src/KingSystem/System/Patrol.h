@@ -14,8 +14,8 @@ class Patrol {
     ~Patrol() = default;
 
 public:
-    // FIXME
-    bool mField0;
+    /// Master switch for the automated patrol (QA auto-play) mode; copied from the game config.
+    bool mIsPatrol;
     bool mHasAutoPlay;
     bool mHasAutoGenPatroller;
     bool mLoadStaticPhysUnstableMapUnit;
