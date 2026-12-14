@@ -103,6 +103,11 @@ public:
 
     EnvObjSetTemplate& getEnvObjSetTemplate_(int index) const;
 
+    /// Returns true if the given feature is enabled by this configuration.
+    bool isFeatureEnabled(Feature feature) const { return mEnabledFeatures[int(feature)].ref(); }
+    /// Returns true if the GPU stress analyzer is enabled by this configuration.
+    bool isGpuStressAnalyzerEnabled() const { return mGpuStressAnalyzerEnable.ref(); }
+
     bool preRead_() override;
     void postRead_() override;
     bool preWrite_() const override;

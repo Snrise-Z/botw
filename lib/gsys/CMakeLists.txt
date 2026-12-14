@@ -4,6 +4,7 @@ add_library(gsys OBJECT
   include/gsys/gsysApplicationPackageInfo.h
   include/gsys/gsysEffectModelDrawMgr.h
   include/gsys/gsysEffectModelDrawUnit.h
+  include/gsys/gsysG3dResMaterialEx.h
   include/gsys/gsysG3dResModelEx.h
   include/gsys/gsysG3dResShapeEx.h
   include/gsys/gsysGPUStressAnalyzer.h
@@ -32,6 +33,12 @@ add_library(gsys OBJECT
   include/gsys/gsysModelDynamicEnvInfo.h
   include/gsys/gsysModelMgr.h
   include/gsys/gsysModelRenderStatistics.h
+  include/gsys/gsysModelSceneBuffer.h
+  include/gsys/gsysModelSceneComponent.h
+  include/gsys/gsysModelSceneEnv.h
+  include/gsys/gsysModelSceneFx.h
+  include/gsys/gsysModelSceneGI.h
+  include/gsys/gsysModelScenePfx.h
   include/gsys/gsysModelSharedResource.h
   include/gsys/gsysModelViewData.h
   include/gsys/gsysModelViewInfo.h
@@ -67,6 +74,7 @@ add_library(gsys OBJECT
   include/gsys/gsysShaderHolder.h
   include/gsys/gsysSnapshotTexture.h
   include/gsys/gsysSnapshotTextureList.h
+  include/gsys/gsysSnapshotTextureMgr.h
   include/gsys/gsysSpotLight.h
   include/gsys/gsysSystemJob.h
   include/gsys/gsysSystemTask.h
@@ -74,13 +82,16 @@ add_library(gsys OBJECT
   include/nn/g3d/AnimFrameCtrl.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
+  include/nn/g3d/ResMaterialData.h
   include/nn/g3d/ResModelData.h
   include/nn/g3d/ResShaderArchive.h
+  include/nn/g3d/ResShape.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysEffectModelDrawMgr.cpp
   src/gsys/gsysEffectModelDrawUnit.cpp
+  src/gsys/gsysG3dResModelEx.cpp
   src/gsys/gsysG3dResShapeEx.cpp
   src/gsys/gsysGPUStressAnalyzer.cpp
   src/gsys/gsysIModelMgrCallback.cpp
@@ -105,7 +116,12 @@ add_library(gsys OBJECT
   src/gsys/gsysModelRenderUnitProcedural.cpp
   src/gsys/gsysModelResource.cpp
   src/gsys/gsysModelScene.cpp
+  src/gsys/gsysModelSceneBuffer.cpp
+  src/gsys/gsysModelSceneComponent.cpp
   src/gsys/gsysModelSceneConfig.cpp
+  src/gsys/gsysModelSceneEnv.cpp
+  src/gsys/gsysModelSceneFx.cpp
+  src/gsys/gsysModelSceneGI.cpp
   src/gsys/gsysModelUnit.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysParticleConfig.cpp
