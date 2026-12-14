@@ -2,6 +2,7 @@
 
 #include <math/seadMathCalcCommon.h>
 #include "KingSystem/System/UI/euiLayoutEx.h"
+#include "nn/ui2d/ui2d_LayoutNameView.h"
 #include "nn/ui2d/ui2d_Pane.h"
 
 namespace eui {

@@ -12,11 +12,4 @@ struct LayoutSizeView {
     f32 mHeight;  // 0x2c
 };
 
-/// nn::ui2d::Layout also keeps the name of the layout resource it was built from private; the
-/// decompiled gauge code reads it to name a control that was built from a layout's root pane.
-struct LayoutNameView {
-    u8 _0[0x30];        // 0x00
-    const char* mName;  // 0x30
-};
-
 }  // namespace nn::ui2d
