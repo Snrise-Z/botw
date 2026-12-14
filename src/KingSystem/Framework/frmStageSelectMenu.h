@@ -3,8 +3,8 @@
 #include <gfx/seadViewport.h>
 #include <math/seadVector.h>
 
+#include <debug/seadDebugMenu.h>
 #include "KingSystem/Utils/Types.h"
-#include "KingSystem/Utils/seadDebugMenu.h"
 
 namespace sead {
 class DebugMenuSkinBase;
