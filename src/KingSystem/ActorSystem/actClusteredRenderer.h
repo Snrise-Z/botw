@@ -23,8 +23,9 @@
 #include "common/aglGPUMemBlock.h"
 
 namespace gsys {
+class G3dResModelEx;
 class Model;
-}
+}  // namespace gsys
 
 namespace ksys::act {
 
@@ -42,12 +43,12 @@ public:
 
     /// A single actor of a cluster.
     struct Actor {
-        void* _00;                // 0x00
-        void* effect;             // 0x08
-        sead::BoundBox3f bounds;  // 0x10
-        bool _28;                 // 0x28
-        u8 _29[7];                // 0x29
-        void* model;              // 0x30
+        gsys::G3dResModelEx* mModelResource;  // 0x00
+        void* effect;                         // 0x08
+        sead::BoundBox3f bounds;              // 0x10
+        bool mIsVisible;                      // 0x28
+        u8 _29[7];                            // 0x29
+        void* model;                          // 0x30
     };
     KSYS_CHECK_SIZE_NX150(Actor, 0x38);
 
@@ -85,11 +86,14 @@ public:
         u32 cellY;                             // 0x70
         f32 offsetX;                           // 0x74
         f32 offsetY;                           // 0x78
-        sead::Atomic<u32> _7c;                 // 0x7c
-        void* _80;                             // 0x80
-        u32* mask;                             // 0x88
-        u32 id;                                // 0x90
-        u32 _94;                               // 0x94
+        /// Non-zero while a load of this cluster has been requested but not yet started.
+        sead::Atomic<u32> mLoadRequested;  // 0x7c
+        u32 mAppliedMaskVersion;           // 0x80
+        u32 mMaskVersion;                  // 0x84
+        u32* mask;                         // 0x88
+        u32 id;                            // 0x90
+        /// Bit 0: the cluster's model resources have been created and must be released.
+        u32 mFlags;  // 0x94
     };
 
     /// A single runtime cluster: a 9x9 spatial grid of cells.
@@ -150,7 +154,7 @@ private:
         };
         res::Handle* handle;  // 0x08
         u32 status;           // 0x10
-        u32 _14;              // 0x14
+        u32 mFlags;           // 0x14
         sead::ListNode node;  // 0x18
     };
     KSYS_CHECK_SIZE_NX150(LoadEntry, 0x28);
@@ -199,11 +203,15 @@ private:
     u32 mCounterC40 = 1;                              // 0xc40
     s32 mDrawDelay = 0;                               // 0xc44
     sead::AnyDelegate1<ksys::act::Actor*> mDelegate;  // 0xc48
-    u64 _c68 = 0;                                     // 0xc68
-    u64 _c70 = 0;                                     // 0xc70
-    u8 _c78[0x20] = {};                               // 0xc78
-    u32 _c98 = 0;                                     // 0xc98
-    u32 mFlags = 0x100000;                            // 0xc9c
+    /// Thresholds that decide whether a cluster's models are loaded in full detail.
+    u32 mMaxAllocatableSizeThreshold = 0;  // 0xc68
+    u32 mFreeSizeThreshold = 0;            // 0xc6c
+    /// The highest LOD level and the distance that LOD level 0 corresponds to.
+    u32 mMaxLodLevel = 0;       // 0xc70
+    f32 mLodDistanceScale = 0;  // 0xc74
+    u8 _c78[0x20] = {};         // 0xc78
+    u32 _c98 = 0;               // 0xc98
+    u32 mFlags = 0x100000;      // 0xc9c
 };
 
 KSYS_CHECK_SIZE_NX150(ClusteredRenderer, 0xca0);

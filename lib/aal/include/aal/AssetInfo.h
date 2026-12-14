@@ -41,7 +41,7 @@ public:
     u8 mCategory;             // 0x10
     bool mIsLoop : 1;         // 0x11
     bool mIsStream : 1;       // 0x11
-    u8 _11 : 6;               // 0x11
+    u8 mReservedFlags : 6;    // 0x11
     u8 _12[6];                // 0x12
     const void* _18;          // 0x18
 };
