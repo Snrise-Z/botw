@@ -107,4 +107,6 @@ target_sources(uking PRIVATE
   uiTrackBlock.h
   uiUtils.cpp
   uiUtils.h
+  uiWeatherForecastTable.h
+  uiWeatherForecastValue.h
 )

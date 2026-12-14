@@ -2,6 +2,8 @@
 
 #include <basis/seadTypes.h>
 #include "Game/UI/uiPartBase.h"
+#include "Game/UI/uiWeatherForecastTable.h"
+#include "Game/UI/uiWeatherForecastValue.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -14,23 +16,6 @@ class LayoutEx;
 }  // namespace eui
 
 namespace uking::ui {
-
-/// Maps a weather type to the frame the forecast icon animation should be stopped at.
-struct WeatherForecastValue {
-    u8 weather_type;  // 0x00
-    u8 _1[3];         // 0x01
-    f32 frame;        // 0x04
-};
-KSYS_CHECK_SIZE_NX150(WeatherForecastValue, 0x8);
-
-/// Table of forecast icon frames, one entry per weather type.
-struct WeatherForecastTable {
-    u32 _0;                               // 0x00
-    u32 mVersion;                         // 0x04
-    s32 mCount;                           // 0x08
-    u32 _c;                               // 0x0c
-    const WeatherForecastValue* mValues;  // 0x10
-};
 
 /// Returns the display text for the given weather type.
 const char* getWeatherTypeEnumText(u32 weather_type);

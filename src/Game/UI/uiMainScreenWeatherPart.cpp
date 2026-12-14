@@ -9,15 +9,16 @@
 
 namespace uking::ui {
 
+/// The forecast icon frames, indexed by weather type. This is mutable data, matching the original
+/// where the table lives in .data, so the scan in isForecastIconsUpToDate is not constant folded.
+WeatherForecastValue sWeatherForecastValues[] = {
+    {0, 0.0f}, {1, 1.0f}, {2, 2.0f}, {8, 2.0f}, {3, 2.0f},
+    {6, 3.0f}, {7, 3.0f}, {4, 4.0f}, {5, 4.0f},
+};
+
 namespace {
 
 constexpr f32 cEpsilon = 1.1920929e-07f;
-
-const WeatherForecastValue sWeatherForecastValues[] = {
-    {0, {0, 0, 0}, 0.0f}, {1, {0, 0, 0}, 1.0f}, {2, {0, 0, 0}, 2.0f},
-    {8, {0, 0, 0}, 2.0f}, {3, {0, 0, 0}, 2.0f}, {6, {0, 0, 0}, 3.0f},
-    {7, {0, 0, 0}, 3.0f}, {4, {0, 0, 0}, 4.0f}, {5, {0, 0, 0}, 4.0f},
-};
 
 WeatherForecastTable sWeatherForecastTable = {
     0,
@@ -143,6 +144,7 @@ void MainScreenWeatherPart::applyWeatherStateAndAnims() {
 
         f32 value = 0.0f;
         bool found = false;
+#pragma clang loop unroll(disable)
         for (s32 j = 0; j < sWeatherForecastTable.mCount; ++j) {
             if (sWeatherForecastTable.mValues[j].weather_type == weather) {
                 value = sWeatherForecastTable.mValues[j].frame;
