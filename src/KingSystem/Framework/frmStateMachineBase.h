@@ -12,6 +12,12 @@ public:
     explicit StateMachineBase(T* owner) : mBoundState(owner), mImpl(&mFactory, &sNullState) {}
     virtual ~StateMachineBase() { mImpl.releaseStates(); }
 
+    /// Runs the current state.
+    void run() { mImpl.run(); }
+
+    /// Queues a state change.
+    void changeState(StateBase* state) { mImpl.changeState(state); }
+
 protected:
     StateFactory<T> mFactory;   // 0x08
     BoundState<T> mBoundState;  // 0x10

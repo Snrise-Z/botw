@@ -42,6 +42,12 @@ public:
     WeatherType getWeather() const;
     WeatherType getWeather2() const { return mWeather2; }
 
+    // TODO names: useful accessors used by the main screen weather part.
+    WeatherType getForecastWeather(s32 index) const;  // 0x71010eb400
+    bool isBelowFreezing() const;                     // 0x71010ec850
+    WeatherType getWeatherState() const;              // 0x71010ebbf8
+    f32 getTime() const;                              // 0x71010ebae0
+
 protected:
     void calc_() override;
     void init_(sead::Heap* heap) override {}
