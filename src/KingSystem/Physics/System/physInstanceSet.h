@@ -91,6 +91,13 @@ public:
     SystemGroupHandler* getSystemGroupHandler(u32 layer) const {
         return mSystemGroupHandlers[layer];
     }
+    /// Assigns @a handler to all of the instance's rigid bodies.
+    void assignSystemGroupHandler(SystemGroupHandler* handler);
+    /// Removes the system group handlers created for this instance from the physics system.
+    void removeSystemGroupHandlers();
+    SystemGroupHandler* getAssignedSystemGroupHandler(u32 layer) const {
+        return mAssignedSystemGroupHandlers[layer];
+    }
     void* sub_7100FBAEDC(s32 rigidbody_idx, s32 ragdoll_idx) const;
     /// Searches the instance's rigid body sets for @a body; if found, updates its parameter.
     /// The body (0x7100fbaf18) has not been decompiled yet; only its signature is known.
