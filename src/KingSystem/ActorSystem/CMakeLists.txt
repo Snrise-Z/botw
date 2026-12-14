@@ -75,6 +75,7 @@ target_sources(uking PRIVATE
     AS/asSelectorBase.h
     AS/asSequence.h
     AS/asStringSelector.h
+    Attention/actActorAttention.cpp
     Attention/actActorAttention.h
     Attention/actAttCheck.h
     Attention/actAttCheckArg.h
@@ -86,14 +87,20 @@ target_sources(uking PRIVATE
     Awareness/actAwareness.h
     Awareness/actAwarenessDefs.cpp
     Awareness/actAwarenessDefs.h
+    Awareness/actAwarenessDeferredJob.cpp
+    Awareness/actAwarenessDeferredJob.h
+    Awareness/actAwarenessFilter.cpp
     Awareness/actAwarenessFilter.h
+    Awareness/actAwarenessHearingSensor.cpp
     Awareness/actAwarenessHearingSensor.h
     Awareness/actAwarenessHearingSensorParam.h
     Awareness/actAwarenessInstance.cpp
     Awareness/actAwarenessInstance.h
     Awareness/actAwarenessMiscUtils.cpp
     Awareness/actAwarenessMiscUtils.h
+    Awareness/actAwarenessSenseSensor.cpp
     Awareness/actAwarenessSenseSensor.h
+    Awareness/actAwarenessSensor.cpp
     Awareness/actAwarenessSensor.h
     Awareness/actAwarenessSensorParam.h
     Awareness/actAwarenessSightSensor.h
@@ -136,6 +143,7 @@ target_sources(uking PRIVATE
     actActorSystem.h
     actActorTemplate.cpp
     actActorTemplate.h
+    actActorUniqueNameSearch.cpp
     actActorUniqueNameSearch.h
     actActorUtil.cpp
     actActorUtil.h

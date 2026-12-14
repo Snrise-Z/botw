@@ -11,7 +11,7 @@ namespace ksys::act {
 class AwarenessHearingSensor : public AwarenessSensor {
     SEAD_RTTI_OVERRIDE(AwarenessHearingSensor, AwarenessSensor)
 public:
-    ~AwarenessHearingSensor() override = default;
+    ~AwarenessHearingSensor() override;
 
     virtual bool getParam(AwarenessSensorParam* param) = 0;
 };
