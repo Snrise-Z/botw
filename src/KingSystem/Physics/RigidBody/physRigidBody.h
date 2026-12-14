@@ -109,10 +109,14 @@ public:
         _800000 = 1 << 23,
         _1000000 = 1 << 24,
         /// Whether the Havok body is prevented from being deactivated (put to sleep).
-        /// `_4000000` and `_8000000` block deactivation for other reasons too.
+        /// HasCollision and KeepActive also block deactivation, for other reasons.
         DeactivationDisabled = 1 << 25,
-        _4000000 = 1 << 26,
-        _8000000 = 1 << 27,
+        /// Set while the body has at least one contact, so it is kept awake while it collides
+        /// with something (see onCollisionAdded/onCollisionRemoved).
+        HasCollision = 1 << 26,
+        /// Set while the character controller driving this body requires the Havok body to stay
+        /// active, so it is not deactivated (put to sleep).
+        KeepActive = 1 << 27,
         NoCharStandingOn = 1 << 28,
         _20000000 = 1 << 29,
         _40000000 = 1 << 30,
@@ -539,8 +543,8 @@ public:
     void processUpdateRequests(void* data = nullptr, void* data2 = nullptr);
 
     void clearDeactivationDisabled(bool clear);
-    void clearFlag4000000(bool clear);
-    void clearFlag8000000(bool clear);
+    void clearHasCollision(bool clear);
+    void clearKeepActive(bool clear);
     // 0x0000007100f95f8c
     void x_114(bool unk);
 
@@ -613,13 +617,13 @@ public:
     // Internal.
     void onCollisionAdded() {
         if (mCollisionCount.increment() == 0)
-            clearFlag4000000(false);
+            clearHasCollision(false);
     }
 
     // Internal.
     void onCollisionRemoved() {
         if (mCollisionCount.decrement() == 1)
-            clearFlag4000000(true);
+            clearHasCollision(true);
     }
 
 protected:

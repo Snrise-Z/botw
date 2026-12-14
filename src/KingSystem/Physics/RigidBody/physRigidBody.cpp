@@ -163,8 +163,8 @@ bool RigidBody::createMotion(hkpMaxSizeMotion* motion, MotionType motion_type,
         break;
     }
 
-    if (mFlags.isOff(Flag::DeactivationDisabled) && mFlags.isOff(Flag::_4000000) &&
-        mFlags.isOff(Flag::_8000000)) {
+    if (mFlags.isOff(Flag::DeactivationDisabled) && mFlags.isOff(Flag::HasCollision) &&
+        mFlags.isOff(Flag::KeepActive)) {
         mHkBody->enableDeactivation(false);
         mHkBody->enableDeactivation(true);
     }
@@ -1213,8 +1213,8 @@ void RigidBody::processUpdateFlags() {
     }
 
     if (mMotionFlags.isOn(MotionFlag::_10000)) {
-        if (mFlags.isOff(Flag::DeactivationDisabled) && mFlags.isOff(Flag::_4000000) &&
-            mFlags.isOff(Flag::_8000000)) {
+        if (mFlags.isOff(Flag::DeactivationDisabled) && mFlags.isOff(Flag::HasCollision) &&
+            mFlags.isOff(Flag::KeepActive)) {
             if (!mHkBody->isDeactivationEnabled())
                 mHkBody->enableDeactivation(true);
         } else if (mHkBody->isDeactivationEnabled()) {
@@ -1276,8 +1276,8 @@ void RigidBody::processUpdateFlags() {
         mHkBody->activate();
 
         if (mMotionAccessor->getTimeFactor() == 1.0f) {
-            if (mFlags.isOff(Flag::DeactivationDisabled) && mFlags.isOff(Flag::_4000000) &&
-                mFlags.isOff(Flag::_8000000) && !mHkBody->isDeactivationEnabled()) {
+            if (mFlags.isOff(Flag::DeactivationDisabled) && mFlags.isOff(Flag::HasCollision) &&
+                mFlags.isOff(Flag::KeepActive) && !mHkBody->isDeactivationEnabled()) {
                 mHkBody->enableDeactivation(true);
             }
         } else if (mHkBody->isDeactivationEnabled()) {
@@ -2051,11 +2051,11 @@ void RigidBody::clearDeactivationDisabled(bool clear) {
         updateDeactivation();
 }
 
-void RigidBody::clearFlag4000000(bool clear) {
-    if (mFlags.isOff(Flag::_4000000) == clear)
+void RigidBody::clearHasCollision(bool clear) {
+    if (mFlags.isOff(Flag::HasCollision) == clear)
         return;
 
-    mFlags.change(Flag::_4000000, !clear);
+    mFlags.change(Flag::HasCollision, !clear);
 
     if (isAddedToWorld())
         setMotionFlag(MotionFlag::_10000);
@@ -2063,11 +2063,11 @@ void RigidBody::clearFlag4000000(bool clear) {
         updateDeactivation();
 }
 
-void RigidBody::clearFlag8000000(bool clear) {
-    if (mFlags.isOff(Flag::_8000000) == clear)
+void RigidBody::clearKeepActive(bool clear) {
+    if (mFlags.isOff(Flag::KeepActive) == clear)
         return;
 
-    mFlags.change(Flag::_8000000, !clear);
+    mFlags.change(Flag::KeepActive, !clear);
 
     if (isAddedToWorld())
         setMotionFlag(MotionFlag::_10000);
@@ -2209,8 +2209,8 @@ void RigidBody::notifyUserTag(int code) {
 }
 
 void RigidBody::updateDeactivation() {
-    if (mFlags.isOn(Flag::DeactivationDisabled) || mFlags.isOn(Flag::_4000000) ||
-        mFlags.isOn(Flag::_8000000)) {
+    if (mFlags.isOn(Flag::DeactivationDisabled) || mFlags.isOn(Flag::HasCollision) ||
+        mFlags.isOn(Flag::KeepActive)) {
         if (getHkBody()->isDeactivationEnabled())
             mHkBody->enableDeactivation(false);
     } else if (!getHkBody()->isDeactivationEnabled()) {
