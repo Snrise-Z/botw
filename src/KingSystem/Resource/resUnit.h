@@ -141,7 +141,8 @@ public:
 
     u32 determineHeapSize();
     u32 readFilePathAndGetBufSize(sead::BufferedSafeString& path);
-    u32 determineHeapSize(const sead::SafeString& path, bool flag4, bool flag1, bool flag2);
+    u32 determineHeapSize(const sead::SafeString& path, bool compressed, bool path_variant1,
+                          bool path_variant2);
 
     void detachFromHandle_(Handle* handle);
 
@@ -222,8 +223,8 @@ private:
     void load();
     void retryLoadingResource30Times();
     bool destroyResource();
-    u32 readFilePathInternalAndGetBufSize(sead::SafeStringBase<char>& path, bool flag4_try_decomp,
-                                          bool flag1, bool flag2);
+    u32 readFilePathInternalAndGetBufSize(sead::SafeStringBase<char>& path, bool compressed,
+                                          bool path_variant1, bool path_variant2);
 
     void doLoad();
     void doRetryLoad();

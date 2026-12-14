@@ -97,6 +97,10 @@ public:
     static bool isWaterFallActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isLargeDamageActive(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isShieldSurfing(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player is shield riding on the ground.
+    static bool isShieldRideOnGround(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the ground the player is standing on does not damage the shield.
+    static bool isNoShieldDamageFloor(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isOnIceMakerBlock(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool runeMgrCheckCanUseStasis(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool runeMgrCheckCanUseSquareBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
@@ -330,7 +334,11 @@ public:
         };
     };
 
-    u8 _cf4[0xcfc - 0xcf4];  // 0xcf4
+    /// Additional player state flags. Bit 0x200000 is set while the step move action is active.
+    u32 mPlayerFlags4;  // 0xcf4
+
+    u8 _cf8[0xcfc - 0xcf8];  // 0xcf8
+
     /// Bit 0 is set while the player is in the air.
     u8 mIsInAir;  // 0xcfc
 
