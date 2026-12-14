@@ -90,6 +90,7 @@ target_sources(uking PRIVATE
   actDragon.cpp
   actDragon.h
   actEnemy.h
+  actEnemyAttackInterval.h
   actLastBoss.h
   actLastBossMgr.cpp
   actLastBossMgr.h
