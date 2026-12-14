@@ -164,14 +164,14 @@ void BaseProcMgr::processPreDeleteList() {
 // NON_MATCHING: the extra-job link pointer is cached in a callee-saved register where the original
 // reloads it from the array after the hasJobType_ virtual call.
 void BaseProcMgr::processExtraJobsDirectly(JobType type, s32 prio, bool x) {
-    if (!mEnableExtraJobPush || mUnk4 == 1)
+    if (!mEnableExtraJobPush || mIsActorJobPushDisabled == 1)
         return;
 
     mStatus = Status::ProcessingActorJobs;
     mJobType = type;
     const auto type_ = mJobType;
     mIsPushingJobs = false;
-    mUnk2 = false;
+    mIsPushingJobsSynchronously = false;
 
     int i = 0;
     do {
@@ -216,7 +216,7 @@ void BaseProcMgr::swapExtraJobArray() {
 }
 
 bool BaseProcMgr::checkJobPushState() const {
-    return mEnableExtraJobPush && mUnk4 != 1;
+    return mEnableExtraJobPush && mIsActorJobPushDisabled != 1;
 }
 
 void BaseProcMgr::pushJobQueues(sead::WorkerMgr* mgr, JobType type, bool x) {
@@ -227,7 +227,7 @@ void BaseProcMgr::pushJobQueues(sead::WorkerMgr* mgr, JobType type, bool x) {
     const auto type_ = mJobType;
     mStatus = Status::ProcessingActorJobs;
     mIsPushingJobs = true;
-    mUnk2 = x;
+    mIsPushingJobsSynchronously = x;
 
     int i = 0;
     do {
@@ -247,7 +247,7 @@ void BaseProcMgr::pushJobQueues(sead::WorkerMgr* mgr, JobType type, bool x) {
     } while (mPushActorJobType3InsteadOf6 && i < 8);
 
     mIsPushingJobs = false;
-    mUnk2 = false;
+    mIsPushingJobsSynchronously = false;
     mStatus = Status::Idle;
     mJobType = JobType::Invalid;
 }
@@ -258,7 +258,7 @@ bool BaseProcMgr::pushExtraJobsEx(sead::FixedSizeJQ* jq, JobType type, u8 priori
         return false;
 
     if (x) {
-        mUnk2 = y;
+        mIsPushingJobsSynchronously = y;
         auto* queue = mProcJobQue;
         mStatus = Status::ProcessingActorJobs;
         mJobType = type;
@@ -294,7 +294,7 @@ bool BaseProcMgr::pushPreCalcJobs(sead::FixedSizeJQ* jq, JobType type, u8 prio, 
         mStatus = Status::ProcessingActorJobs;
         mJobType = type;
         mCurrentlyProcessingPrio = prio;
-        mUnk2 = y;
+        mIsPushingJobsSynchronously = y;
     }
 
     const auto type_ = JobType(u8(type));
@@ -306,14 +306,14 @@ void BaseProcMgr::setActorJobTypeAndPrio(JobType type, s32 prio, bool x) {
     mStatus = Status::ProcessingActorJobs;
     mJobType = type;
     mCurrentlyProcessingPrio = prio;
-    mUnk2 = x;
+    mIsPushingJobsSynchronously = x;
 }
 
 void BaseProcMgr::goIdle() {
     mStatus = Status::Idle;
     mJobType = JobType::Invalid;
     mIsPushingJobs = false;
-    mUnk2 = false;
+    mIsPushingJobsSynchronously = false;
     mEnableExtraJobPush = false;
     mCurrentlyProcessingPrio = 8;
 }
@@ -423,7 +423,7 @@ bool BaseProcMgr::isAccessingProcSafe(BaseProc* proc, BaseProc* other) const {
     if (!isHighPriorityThread())
         return true;
 
-    if (mUnk2)
+    if (mIsPushingJobsSynchronously)
         return true;
 
     if (other) {
@@ -669,14 +669,14 @@ void BaseProcMgr::setActorGenerationEnabled(bool enabled) {
     mProcInitializer->setActorGenerationEnabled(enabled);
 }
 
-void BaseProcMgr::incrementUnk3() {
-    if (mUnk3 != 0xFF)
-        ++mUnk3;
+void BaseProcMgr::incrementWorldResetCount() {
+    if (mWorldResetCount != 0xFF)
+        ++mWorldResetCount;
 }
 
-void BaseProcMgr::decrementUnk3() {
-    if (mUnk3 != 0)
-        --mUnk3;
+void BaseProcMgr::decrementWorldResetCount() {
+    if (mWorldResetCount != 0)
+        --mWorldResetCount;
 }
 
 // NON_MATCHING: reorderings

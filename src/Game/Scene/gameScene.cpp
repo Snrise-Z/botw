@@ -270,7 +270,7 @@ bool GameScene::initialize(const InitArg& arg) {
     weaponShortcutDisabledBoard = "武器切り替えショートカット無効板";
 
     _840 = 0;
-    ksys::act::BaseProcMgr::instance()->setUnk4(1);
+    ksys::act::BaseProcMgr::instance()->setActorJobPushDisabled(1);
 
     DebugBoardMgr::instance()->calc();
     if (MaskController::instance())
