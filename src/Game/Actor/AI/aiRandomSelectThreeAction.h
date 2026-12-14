@@ -16,7 +16,13 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    f32 getRateActionA() const override;
+    f32 getRateActionB() const override;
+    f32 getRateActionC() const override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x60
     const float* mRateActionA_s{};
     // static_param at offset 0x68

@@ -7,6 +7,7 @@
 #include <basis/seadTypes.h>
 #include <container/seadOffsetList.h>
 #include <heap/seadDisposer.h>
+#include <math/seadVector.h>
 #include <thread/seadCriticalSection.h>
 #include <thread/seadEvent.h>
 #include "KingSystem/Utils/Types.h"
@@ -49,6 +50,12 @@ public:
     void releaseQuery(NavMeshQueryRequest* request);
 
     NavMeshQueryRequestPool* getQueryRequestPool() const { return mQueryRequestPool; }
+
+    /// Synchronously queries the nav mesh for a clear line of sight to @a target, writing the
+    /// resolved position to @a hit_pos when the query succeeds. @a result is optional and is
+    /// filled in with the raw query result when it is not null.
+    bool queryNavMeshLineOfSight(sead::Vector3f* hit_pos, const sead::Vector3f& target,
+                                 f32 tolerance, void* result);
 
     /// Listener attached to a Havok AI world that forwards world events to HavokAI.
     class WorldListener : public hkaiWorldListener {

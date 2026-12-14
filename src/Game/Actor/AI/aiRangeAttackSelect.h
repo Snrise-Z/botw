@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/Damage/actIgnoreSmallHitDamageCallback.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -10,7 +11,10 @@ public:
     explicit RangeAttackSelect(const InitArg& arg);
     ~RangeAttackSelect() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
@@ -23,6 +27,9 @@ protected:
     sead::Vector3f* mTargetPos_d{};
     // static_param at offset 0x50
     const bool* mIsIgnoreSmallHit_s{};
+    // 0x58
+    uking::act::IgnoreSmallHitDamageCallback mDamageCallback;
 };
+KSYS_CHECK_SIZE_NX150(RangeAttackSelect, 0x80);
 
 }  // namespace uking::ai
