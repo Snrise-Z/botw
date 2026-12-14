@@ -5,6 +5,8 @@
 
 #include "KingSystem/Utils/Types.h"
 
+#include "aal/DebuggerResult.h"
+
 namespace sead {
 class Heap;
 }  // namespace sead
@@ -12,6 +14,7 @@ class Heap;
 namespace aal {
 
 class Attenuator;
+struct SpatialCalcResult;
 
 /// Spatial calculator attached to a sound source. Only the members and methods used by
 /// decompiled code are modelled.
@@ -30,6 +33,7 @@ public:
         bool isListenerDirectivityEnabled() const { return (mFlags >> 5) & 1; }
 
     private:
+        friend class SoundSource;
         friend class SoundSourceUnifierTarget;
 
         u8 _00[0x10];
@@ -44,8 +48,11 @@ public:
     virtual ~SpatialCalculator() = default;
 
     virtual void setup(const Setting& setting);
-    virtual void calc(bool);
+    virtual bool calc(bool);
     virtual void reset();
+
+    SpatialCalcResult* getResult(s32 index) const;
+    s32 getResultNum() const;
 
     void initialize(s32 index, u32* dirtyCounter, sead::Heap* heap);
     void finalize();
@@ -56,14 +63,17 @@ public:
     bool isReferred() const;
 
 private:
+    friend class SoundSource;
     friend class SpatialCalculatorPool;
     friend class SoundSourceUnifierTarget;
 
-    u8 _08[0x18];      // 0x08
-    Setting mSetting;  // 0x20
-    u8 _58[0x10];      // 0x58
-    s32 mIndex;        // 0x68
-    u8 _6c[0x6c];      // 0x6c
+    u8 _08[0x18];                    // 0x08
+    Setting mSetting;                // 0x20
+    u8 _58[0x10];                    // 0x58
+    s32 mIndex;                      // 0x68
+    u8 _6c[0x64];                    // 0x6c
+    DebuggerResult mDebuggerResult;  // 0xd0
+    u8 _d4[0x4];                     // 0xd4
 };
 KSYS_CHECK_SIZE_NX150(SpatialCalculator, 0xd8);
 

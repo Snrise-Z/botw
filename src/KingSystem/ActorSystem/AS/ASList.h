@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
+#include <gsys/gsysModelAccessKey.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
@@ -11,6 +12,7 @@
 #include "KingSystem/ActorSystem/AS/asSequence.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Utils/Types.h"
+#include "nn/g3d/AnimObj.h"
 
 namespace gsys {
 class Model;
@@ -135,14 +137,20 @@ public:
     bool setObjectStateFlag(s32 state, s32 flag, bool on, s32 a4);
     u8 sub_710115D3B8();
 
-private:
-    /// Resets/tears down the sequence state. Defined out of line in the original.
-    void reset(bool skipSequenceSets);
-
     /// A group of animation sequences belonging to one model.
     class SequenceSet {
     public:
         ~SequenceSet();
+
+        /// Resets the partial animation bind flag index.
+        void resetBindFlags();
+
+        /// Adds a bind flag for the bone referenced by @a key.
+        void setBindFlag(const gsys::BoneAccessKey& key, nn::g3d::AnimObj::BindFlag flag,
+                         bool recursible);
+
+        /// Applies the bind flags that were added with setBindFlag().
+        void applyBindFlags(bool recursible);
 
     private:
         friend class ASList;
@@ -153,6 +161,23 @@ private:
         u8 _38[0x18];                       // 0x38
     };
     static_assert(sizeof(SequenceSet) == 0x50);
+
+    sead::Buffer<SequenceSet>& getSequenceSets() { return mSequenceSets; }
+    const sead::Buffer<SequenceSet>& getSequenceSets() const { return mSequenceSets; }
+
+    /// Resets the partial animation bind flags of the sequence set for @a anm_target_idx.
+    void resetPartialBindFlags(s32 anm_target_idx);
+
+    /// Applies the partial animation bone targets defined in the actor's ModelList to every
+    /// sequence set.
+    void applyPartialAnmBoneTargets();
+
+    /// Applies the base partial animation bone targets to every sequence set.
+    void applyBasePartialAnmBoneTargets(bool recursible);
+
+private:
+    /// Resets/tears down the sequence state. Defined out of line in the original.
+    void reset(bool skipSequenceSets);
 
     /// One entry of the handle list.
     class ObjectHandle {
