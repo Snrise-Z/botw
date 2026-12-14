@@ -694,6 +694,7 @@ target_sources(uking PRIVATE
   actionElectricDie.h
   actionElectricParalysis.cpp
   actionElectricParalysis.h
+  actionELinkDelayEmitTarget.h
   actionEmitAttackBase.cpp
   actionEmitAttackBase.h
   actionEmitElectricWaterBall.cpp
@@ -806,6 +807,7 @@ target_sources(uking PRIVATE
   actionEventDisappearRaceResult.h
   actionEventDoorOpenAndClose.cpp
   actionEventDoorOpenAndClose.h
+  actionEventELinkDelayEmitTail.h
   actionEventEnableModelDraw.cpp
   actionEventEnableModelDraw.h
   actionEventEquipLastSetItem.cpp
@@ -2006,6 +2008,14 @@ target_sources(uking PRIVATE
   actionMessageSenderHorseRideStop.h
   actionMessageSenderHorseRideTurn.h
   actionMessageSenderLaunchUp.h
+  actionMessageSenderLightningStun.cpp
+  actionMessageSenderLightningStun.h
+  actionMessageSenderNoAvoidDanger.cpp
+  actionMessageSenderNoAvoidDanger.h
+  actionMessageSenderNoRoamReturn.cpp
+  actionMessageSenderNoRoamReturn.h
+  actionMessageSenderNoSleepSchedule.cpp
+  actionMessageSenderNoSleepSchedule.h
   actionMessageSenderOnBoardMaybe.cpp
   actionMessageSenderOnBoardMaybe.h
   actionMessageSenderPlayerAreaInOut.cpp
@@ -2023,6 +2033,7 @@ target_sources(uking PRIVATE
   actionMessageSenderSetActorFlag13Maybe.h
   actionMessageSenderTargetNotice.h
   actionMessageSenderTeachPlayerInArea.h
+  actionMessageSenderWolfLinkWarp.h
   actionMimic.cpp
   actionMimic.h
   actionMimicFreeze.cpp
