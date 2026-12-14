@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadVector.h>
+
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -30,6 +32,15 @@ protected:
     sead::SafeString mASName_s{};
     // static_param at offset 0x50
     const sead::Vector3f* mMoveTarget_s{};
+    // 0x58: current movement speed, in world units per frame
+    f32 mSpeed{};
+    // 0x5c: MoveTarget transformed into world space on enter
+    sead::Vector3f mTargetPos;
+    // 0x68: frame counter since entering the action
+    f32 mMoveTime{};
+    // 0x6c: frame counter, the action fails when it runs out
+    f32 mTimeLimit{};
 };
+KSYS_CHECK_SIZE_NX150(SiteBossBowMoveForArrowRain, 0x70);
 
 }  // namespace uking::action
