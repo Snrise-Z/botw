@@ -60,11 +60,14 @@ public:
     void DownOff(bool off);
     void CloneImpl_(const AnimButton& other, LayoutEx* layout, sead::Heap* heap);
 
+    /// The pane driven by the box cursor when this button is its decided node.
+    nn::ui2d::Pane* getCursorPane() const { return mCursorPane; }
+
 protected:
-    AnimatorSet* mAnimatorSet;  // 0x48
-    Animator* _50;              // 0x50
-    nn::ui2d::Pane* mPane;      // 0x58
-    Animator* _60;              // 0x60
+    AnimatorSet* mAnimatorSet;    // 0x48
+    Animator* _50;                // 0x50
+    nn::ui2d::Pane* mPane;        // 0x58
+    nn::ui2d::Pane* mCursorPane;  // 0x60
 };
 KSYS_CHECK_SIZE_NX150(AnimButton, 0x68);
 

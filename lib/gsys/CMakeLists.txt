@@ -64,6 +64,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelSceneFx.h
   include/gsys/gsysModelSceneGI.h
   include/gsys/gsysModelScenePfx.h
+  include/gsys/gsysModelQueueResult.h
   include/gsys/gsysModelSceneShadow.h
   include/gsys/gsysModelSceneStatistics.h
   include/gsys/gsysModelShaderArchive.h
@@ -72,6 +73,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelSharedResource.h
   include/gsys/gsysModelViewData.h
   include/gsys/gsysModelViewInfo.h
+  include/gsys/gsysModelViewLodData.h
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelRenderContext.h
   include/gsys/gsysModelRenderQueue.h
@@ -149,6 +151,7 @@ add_library(gsys OBJECT
   src/gsys/gsysGPUStressAnalyzer.cpp
   src/gsys/gsysGraphics.cpp
   src/gsys/gsysIModelMgrCallback.cpp
+  src/gsys/gsysIModelProcedural.cpp
   src/gsys/gsysIModelScenePassCallback.cpp
   src/gsys/gsysIModelShaderCallback.cpp
   src/gsys/gsysIResourceEditorCallback.cpp
@@ -206,6 +209,7 @@ add_library(gsys OBJECT
   src/gsys/gsysResourceEditor.cpp
   src/gsys/gsysShaderHolder.cpp
   src/gsys/gsysSnapshotTexture.cpp
+  src/gsys/gsysSnapshotTextureMgr.cpp
   src/gsys/gsysSpotLight.cpp
   src/gsys/gsysSystemJob.cpp
   src/gsys/gsysSystemTask.cpp

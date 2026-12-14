@@ -2,12 +2,15 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadListImpl.h>
+#include <container/seadSafeArray.h>
 #include <prim/seadBitFlag.h>
 #include <prim/seadSafeString.h>
 
 #include "aal/DebuggerResult.h"
+#include "aal/Handle.h"
 #include "aal/SoundParam.h"
 #include "aal/SpatialSetting.h"
+#include "aal/SpeakerChannel.h"
 #include "aal/VirtualizeMode.h"
 #include "xlink2/xlink2ResourceAccessorSLink.h"
 
@@ -18,6 +21,8 @@ class Heap;
 }  // namespace sead
 
 namespace aal {
+
+struct SpatialCalcResult;
 
 class Arbiter;
 class AssetInfo;
@@ -32,6 +37,7 @@ class SoundSourceUnifier;
 class SoundSourceUnifierSource;
 class SpatialCalculator;
 class SpatialPlayingParam;
+class SpeakerChannelVolume;
 
 /// Bit mask reported to the debugger when a sound source is virtualised. The individual values
 /// are not modelled yet.
@@ -104,6 +110,20 @@ public:
     bool isLooped() const;
     void execOnFianlizeSoundSourceUnifierSource();
 
+    bool isInnerPaused() const;
+    void startPrepared();
+    bool setReleaseTime(f32 time);
+    void setChannelSpeakerType(s32 channel_index, s32 speaker_index, SpeakerChannel speaker);
+    bool setStartSamplePos(s32 pos);
+    void setIgnorePrefetch(bool ignore);
+    bool prepare(bool flag);
+    void setInteriorNum(s32 interior_num);
+    f32 getTrackVolume(s32 channel_index) const;
+    Handle getUnifiedSoundHandle() const;
+    s32 getChannelSpeakerType(s32 channel_index, s32 speaker_index) const;
+    SpatialCalcResult* getSpatialCalcResult(s32 index) const;
+    f32 getCurrentFadeInOutVolume() const;
+
     bool isActive() const {
         if (mState == State::None)
             return false;
@@ -141,6 +161,10 @@ private:
 
     void aggregateAndClampParams_();
     void updateMixBalance_(s32 channel_index, f32 volume);
+    void updateMixBalancePositional_(sead::SafeArray<SpeakerChannelVolume, 1>* balance,
+                                     s32 channel_index, s32 channel_num);
+    void updateMixBalanceUnpositional_(sead::SafeArray<SpeakerChannelVolume, 1>* balance,
+                                       s32 channel_index, s32 channel_num);
     void updateBusVolume_();
     void updateBiquadFilter_();
 

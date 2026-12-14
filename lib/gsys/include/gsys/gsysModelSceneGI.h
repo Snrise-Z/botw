@@ -48,6 +48,8 @@ public:
     void calcGPU();
     void calcGPUDrawBackGround() const;
     bool isCubeMapReady() const;
+    /// True if the scene renders a planar reflection.
+    bool isPlanarReflectionEnabled() const;
     void setSceneMaterial(ModelNW* model);
 
 private:
