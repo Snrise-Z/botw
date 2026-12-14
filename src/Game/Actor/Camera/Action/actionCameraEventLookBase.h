@@ -27,10 +27,11 @@ private:
     // 0x4c
     uking::act::CameraState mCameraState;
     // 0x84
-    u8 _84[0x95];
+    u8 mLookState[0x95];
     // 0x119
-    u8 _119;
-    u8 _11a;
+    u8 mLatMode;
+    // 0x11a
+    u8 mReviseMode;
 };
 KSYS_CHECK_SIZE_NX150(CameraEventLookBase, 0x120);
 
