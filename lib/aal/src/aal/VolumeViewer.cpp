@@ -45,8 +45,8 @@ void VolumeViewer::finalizeDispInfo_() {
 }
 
 // NON_MATCHING: the compiler keeps the list cursor and the listener channel index in different
-// registers (and spills the channel index to the stack) and inlines updateTotalVolume_ rather than
-// emitting a call; the stored values and the control flow are identical.
+// registers and spills the channel index to the stack in the original; the stored values and the
+// control flow are identical.
 void VolumeViewer::calc() {
     mCriticalSection.lock();
 
@@ -117,17 +117,17 @@ void VolumeViewer::calc() {
 
             s32 channel;
             if (mDispInfo->mFlags & 0x2)
-                channel = 3;
+                channel = 1;
             else if (mDispInfo->mFlags & 0x4)
                 channel = 2;
             else if (mDispInfo->mFlags & 0x8)
-                channel = 1;
+                channel = 3;
             else {
                 info = mVolumeList.infoOf(next);
                 continue;
             }
 
-            if (info->mVolume[channel] > Decibel::toVolume(mDispInfo->mThresholds[4 - channel])) {
+            if (info->mVolume[channel] > Decibel::toVolume(mDispInfo->mThresholds[channel])) {
                 mDisplayActive = true;
                 mDisplayTimer = 0.0f;
                 break;
@@ -169,7 +169,7 @@ void VolumeViewer::updateTotalVolume_(VolumeInfo* info, f32 volume, f32 channel_
     f32 scale11 = info->mScaleFactors[11];
 
     f32 factor = 0.0f;
-    if (scale8 >= 0.0f && scale9 >= 0.0f && scale10 >= 0.0f && channel_volume >= 0.0f &&
+    if (scale8 >= 0.0f || scale9 >= 0.0f || scale10 >= 0.0f || channel_volume >= 0.0f ||
         scale11 >= 0.0f) {
         factor = (scale8 < 0.0f ? 1.0f : scale8) * (scale9 < 0.0f ? 1.0f : scale9) *
                  (scale10 < 0.0f ? 1.0f : scale10) * (scale11 < 0.0f ? 1.0f : scale11) *
@@ -190,6 +190,8 @@ bool VolumeViewer::filtering_(const sead::SafeStringBase<char>& name) const {
     if (mFilterString.getStringTop()[0] == sead::SafeStringBase<char>::cNullChar)
         return true;
 
+    const sead::SafeStringBase<char>* source_name = &name;
+    const sead::SafeStringBase<char>* source_filter = &mFilterString;
     sead::FixedSafeString<128> upperName;
     sead::FixedSafeString<128> upperFilter;
     if (!mFilterUppercased) {
@@ -205,17 +207,19 @@ bool VolumeViewer::filtering_(const sead::SafeStringBase<char>& name) const {
                 c -= 0x20;
             upperFilter.append(c);
         }
+        source_name = &upperName;
+        source_filter = &upperFilter;
     }
 
     switch (mFilterMode) {
     case FilterMode::IncludeAny:
-        return isIncludeAnyWords_(upperName, upperFilter);
+        return isIncludeAnyWords_(*source_name, *source_filter);
     case FilterMode::IncludeAll:
-        return isIncludeAllWords_(upperName, upperFilter);
+        return isIncludeAllWords_(*source_name, *source_filter);
     case FilterMode::ExcludeAny:
-        return !isIncludeAnyWords_(upperName, upperFilter);
+        return !isIncludeAnyWords_(*source_name, *source_filter);
     case FilterMode::ExcludeAll:
-        return !isIncludeAllWords_(upperName, upperFilter);
+        return !isIncludeAllWords_(*source_name, *source_filter);
     default:
         return true;
     }
