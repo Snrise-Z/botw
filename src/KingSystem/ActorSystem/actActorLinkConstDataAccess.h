@@ -213,6 +213,10 @@ BaseProcLink* getBaseProcLinkForActorOrDummy(Actor* actor);
 bool findLinkedActor(ActorLinkConstDataAccess* accessor, Actor* actor,
                      const sead::SafeString& name);
 
+/// Acquires the actor that `actor` is linked to through its sensor-bind placement link into
+/// `accessor`. If there is no such link the accessor is reset.
+bool acquireSensorBindActor(ActorLinkConstDataAccess* accessor, Actor* actor);
+
 namespace acc {
 /// Finds the map object referenced by the accessed actor's placement links, matching @a name
 /// and @a unique_name. This is the accessor-taking implementation of findLinkReferenceObj.
