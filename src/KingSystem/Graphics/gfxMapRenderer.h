@@ -39,7 +39,7 @@ private:
     struct UnitEntry {
         s16 mUnitIndex;  // 0x00
         s8 mShift;       // 0x02
-        u8 _03;          // 0x03
+        u8 _03;          // 0x03 (padding before mValue)
         s32 mValue;      // 0x04
     };
     KSYS_CHECK_SIZE_NX150(UnitEntry, 0x08);
@@ -59,7 +59,7 @@ private:
         u8 mFlags;                  // 0x5f
         u8 mPrevFlags;              // 0x60
         u8 mInitialized;            // 0x61
-        u8 _62[0x68 - 0x62];        // 0x62
+        u8 _62[0x68 - 0x62];        // 0x62 (padding)
     };
     KSYS_CHECK_SIZE_NX150(DrawEntry, 0x68);
 
@@ -69,8 +69,9 @@ private:
         DrawEntry* mEntries;     // 0x08
         sead::SafeString mName;  // 0x10
         u8 mIndex;               // 0x20
-        u8 mFlags;               // 0x21
-        u8 _22[0x28 - 0x22];     // 0x22
+        /// Bit 0 marks the objects whose draw entries have been allocated.
+        u8 mFlags;            // 0x21
+        u8 _22[0x28 - 0x22];  // 0x22 (padding)
     };
     KSYS_CHECK_SIZE_NX150(DrawObj, 0x28);
 
@@ -115,7 +116,7 @@ private:
     f32 mFar;                                       // 0x1f0
     u8 mShaderBufferIndex;                          // 0x1f4
     sead::Vector3f mTargetPos;                      // 0x1f8
-    u8 _204[0x208 - 0x204];                         // 0x204
+    u8 _204[0x208 - 0x204];                         // 0x204 (padding)
     agl::utl::DebugTexturePage mDebugTexturePage;   // 0x208
     gsys::ModelRenderContext mModelRenderContext;   // 0x448
     gsys::ModelRenderUnitNodeArray mUnitNodeArray;  // 0x7d0
@@ -140,7 +141,7 @@ private:
     DrawObjSlots mDrawObjSlots[2];           // 0xfe8
     u8 mDrawObjBufferIndex;                  // 0x1008
     u8 mDefaultDrawObjIndex;                 // 0x1009
-    u8 _100a[0x1010 - 0x100a];               // 0x100a
+    u8 _100a[0x1010 - 0x100a];               // 0x100a (padding)
 };
 KSYS_CHECK_SIZE_NX150(MapRenderer, 0x1010);
 
