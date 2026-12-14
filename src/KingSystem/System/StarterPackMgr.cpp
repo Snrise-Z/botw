@@ -28,14 +28,14 @@ void StarterPackMgr::registerPackFactoryAndMakeOverlayArena(bool reduced_heap_si
         arg.name = "StarterPackMgr";
         arg.heap = mExpHeap;
         arg.heap2 = nullptr;
-        arg._6 = false;
+        arg.mReserved = false;
         arg.set_flag_10 = false;
         mOverlayArena->init(arg);
     }
 }
 
 void StarterPackMgr::deleteArenaAndHeapAndUnregisterFactory() {
-    if (!GameConfig::getInstance()->_419) {
+    if (!GameConfig::getInstance()->mIsBootupPatrol) {
         if (mOverlayArena) {
             delete mOverlayArena;
             mOverlayArena = nullptr;
@@ -49,7 +49,7 @@ void StarterPackMgr::deleteArenaAndHeapAndUnregisterFactory() {
 }
 
 void StarterPackMgr::loadBootupGraphicsPack() {
-    if (!GameConfig::getInstance()->_419) {
+    if (!GameConfig::getInstance()->mIsBootupPatrol) {
         sead::SafeString extension = ".pack";
         res::registerPackExtension(true, extension);
 
@@ -64,7 +64,7 @@ void StarterPackMgr::loadBootupGraphicsPack() {
 }
 
 void StarterPackMgr::loadBootupPacks() {
-    if (!GameConfig::getInstance()->_419) {
+    if (!GameConfig::getInstance()->mIsBootupPatrol) {
         sead::SafeString extension = ".pack";
         res::registerPackExtension(true, extension);
 
@@ -83,7 +83,7 @@ void StarterPackMgr::loadBootupPacks() {
 }
 
 void StarterPackMgr::loadTitlePack() {
-    if (!GameConfig::getInstance()->_419) {
+    if (!GameConfig::getInstance()->mIsBootupPatrol) {
         sead::SafeString extension = ".pack";
         res::registerPackExtension(true, extension);
 
@@ -98,7 +98,7 @@ void StarterPackMgr::loadTitlePack() {
 }
 
 void StarterPackMgr::loadTitleBGPacks() {
-    if (!GameConfig::getInstance()->_419) {
+    if (!GameConfig::getInstance()->mIsBootupPatrol) {
         sead::SafeString extension = ".pack";
         res::registerPackExtension(true, extension);
 
@@ -122,18 +122,18 @@ void StarterPackMgr::loadAocMainFieldPack() {
 }
 
 void StarterPackMgr::unloadBootupGraphicsPack() {
-    if (!GameConfig::getInstance()->_419) {
+    if (!GameConfig::getInstance()->mIsBootupPatrol) {
         res::setResourceMgrPack(nullptr);
         mBootupGfxPack.requestUnload();
     }
 }
 
 bool StarterPackMgr::bootupGraphicsPackReady() {
-    return GameConfig::getInstance()->_419 || mBootupGfxPack.isReadyOrNeedsParse();
+    return GameConfig::getInstance()->mIsBootupPatrol || mBootupGfxPack.isReadyOrNeedsParse();
 }
 
 void StarterPackMgr::setPackToBootupGraphics() {
-    if (!GameConfig::getInstance()->_419) {
+    if (!GameConfig::getInstance()->mIsBootupPatrol) {
         mBootupGfxPack.parseResource(nullptr);
         res::registerPackExtension(false, "");
         res::setResourceMgrPack(&mBootupGfxPack);
@@ -141,7 +141,7 @@ void StarterPackMgr::setPackToBootupGraphics() {
 }
 
 void StarterPackMgr::unloadBootupAndBootupLangPack() {
-    if (!GameConfig::getInstance()->_419) {
+    if (!GameConfig::getInstance()->mIsBootupPatrol) {
         res::setResourceMgrPack(nullptr);
         mBootupPack.requestUnload();
         mBootupLangPack.requestUnload();
@@ -149,12 +149,12 @@ void StarterPackMgr::unloadBootupAndBootupLangPack() {
 }
 
 bool StarterPackMgr::bootupPacksReady() {
-    return GameConfig::getInstance()->_419 ||
+    return GameConfig::getInstance()->mIsBootupPatrol ||
            (mBootupPack.isReadyOrNeedsParse() && mBootupLangPack.isReadyOrNeedsParse());
 }
 
 void StarterPackMgr::setPackToBootupPack() {
-    if (!GameConfig::getInstance()->_419) {
+    if (!GameConfig::getInstance()->mIsBootupPatrol) {
         mBootupPack.parseResource(nullptr);
         mBootupLangPack.parseResource(nullptr);
         res::registerPackExtension(false, "");
@@ -163,22 +163,22 @@ void StarterPackMgr::setPackToBootupPack() {
 }
 
 void StarterPackMgr::unloadTitlePack() {
-    if (!GameConfig::getInstance()->_419) {
+    if (!GameConfig::getInstance()->mIsBootupPatrol) {
         res::setResourceMgrPack(nullptr);
         mTitlePack.requestUnload();
     }
 }
 
 bool StarterPackMgr::isTitlePackReady() {
-    return GameConfig::getInstance()->_419 || mTitlePack.isReadyOrNeedsParse();
+    return GameConfig::getInstance()->mIsBootupPatrol || mTitlePack.isReadyOrNeedsParse();
 }
 
 bool StarterPackMgr::isTitlePackK() {
-    return GameConfig::getInstance()->_419 || mTitlePack.hasParsedResource();
+    return GameConfig::getInstance()->mIsBootupPatrol || mTitlePack.hasParsedResource();
 }
 
 void StarterPackMgr::setPackToTitlePack() {
-    if (!GameConfig::getInstance()->_419) {
+    if (!GameConfig::getInstance()->mIsBootupPatrol) {
         mTitlePack.parseResource(nullptr);
         res::registerPackExtension(false, "");
         res::setResourceMgrPack(&mTitlePack);
@@ -186,7 +186,7 @@ void StarterPackMgr::setPackToTitlePack() {
 }
 
 void StarterPackMgr::setPackToTitleBGPack() {
-    if (!GameConfig::getInstance()->_419) {
+    if (!GameConfig::getInstance()->mIsBootupPatrol) {
         mTitleBGPack.waitForReady();
         mTitleBGPack.parseResource(nullptr);
         mTitleBGLangPack.waitForReady();
@@ -202,7 +202,7 @@ void StarterPackMgr::setPackToTitleBGPack() {
 }
 
 void StarterPackMgr::unloadTitleBGAndAocMainFieldPacksAndStuff() {
-    if (!GameConfig::getInstance()->_419) {
+    if (!GameConfig::getInstance()->mIsBootupPatrol) {
         res::setResourceMgrPack(nullptr);
         mTitleBGPack.requestUnload();
         mTitleBGLangPack.requestUnload();

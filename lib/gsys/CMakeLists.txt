@@ -7,6 +7,7 @@ add_library(gsys OBJECT
   include/gsys/gsysDebugCtrl.h
   include/gsys/gsysEffectPlaceMentCallbackMgr.h
   include/gsys/gsysEffectLensFlareMgr.h
+  include/gsys/gsysG3dResMaterialEx.h
   include/gsys/gsysGraphics.h
   include/gsys/gsysEffectModelDrawUnit.h
   include/gsys/gsysG3dResModelEx.h
@@ -88,8 +89,10 @@ add_library(gsys OBJECT
   include/nn/g3d/AnimFrameCtrl.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
+  include/nn/g3d/ResMaterialData.h
   include/nn/g3d/ResModelData.h
   include/nn/g3d/ResShaderArchive.h
+  include/nn/g3d/ResShape.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
   src/gsys/gsysApplicationPackageInfo.cpp
@@ -97,6 +100,7 @@ add_library(gsys OBJECT
   src/gsys/gsysEffectModelDrawMgr.cpp
   src/gsys/gsysDebugCtrl.cpp
   src/gsys/gsysEffectLensFlareMgr.cpp
+  src/gsys/gsysG3dResModelEx.cpp
   src/gsys/gsysGraphics.cpp
   src/gsys/gsysEffectModelDrawUnit.cpp
   src/gsys/gsysG3dResShapeEx.cpp
