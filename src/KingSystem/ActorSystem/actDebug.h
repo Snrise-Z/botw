@@ -13,14 +13,18 @@ class ActorDebug {
 
 public:
     enum class Flag {
-        _4000 = 0x4000,
-        _10000 = 0x10000,
+        /// Skips drawing the mass renderer's models (MassRenderer::requestDraw).
+        DisableMassRendererDraw = 0x4000,
+        /// Enables the AutoPlacementMgr worker (AutoPlacementMgr::threadFn).
+        EnableAutoPlacement = 0x10000,
         /// Enables enqueuing the frame calculation jobs (CalcFrameJob1/2).
         EnableFrameCalcJobs = 0x20000,
         /// Enables enqueuing the actor physics jobs.
         EnableActorPhysicsJobs = 0x40000,
+        /// Loads the "Past" variants of the world's map and cluster renderer assets.
         _10000000 = 0x10000000,
-        _20000000 = 0x20000000,
+        /// Enables the model resource divide table (ModelResourceDivide::getModelResource).
+        EnableModelResourceDivide = 0x20000000,
         /// Runs CalcQuestAndEventAndActorDeleteOrPreload / CalcWorldMgr in the frame calc jobs.
         EnableQuestAndWorldCalc = 0x40000000,
     };

@@ -32,6 +32,7 @@ add_library(aal OBJECT
   include/aal/FxReverbI3DL2.h
   include/aal/FxReverbI3DL2ExpParamSetter.h
   include/aal/FxReverbI3DL2InitializeArg.h
+  include/aal/GroupMgr.h
   include/aal/Handle.h
   include/aal/IAssetInfoReadable.h
   include/aal/IAudioFrameProcess.h
@@ -60,6 +61,7 @@ add_library(aal OBJECT
   include/aal/SoundSourceUnifierCondition.h
   include/aal/SoundSourceUnifierSource.h
   include/aal/SoundSourceUnifierTarget.h
+  include/aal/SpatialCalculatorPool.h
   include/aal/SpeakerBalanceUnifierMgr.h
   include/aal/SpeakerChannel.h
   include/aal/SpatialCalculator.h
@@ -80,6 +82,7 @@ add_library(aal OBJECT
   src/aal/AuxBusDataCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
   src/aal/NamedObj.cpp
+  src/Arbiter.cpp
   src/AudioMetaReader.cpp
   src/AuxBusMgr.cpp
   src/ConeFactory.cpp
