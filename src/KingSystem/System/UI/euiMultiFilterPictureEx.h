@@ -1,9 +1,10 @@
 #pragma once
 
+#include <nn/ui2d/ui2d_BuildArgSet.h>
+
 #include "KingSystem/System/UI/euiDynamicCapturePane.h"
 #include "KingSystem/System/UI/euiFrameBufferMultiFilter.h"
 #include "KingSystem/System/UI/euiPictureEx.h"
-#include "KingSystem/System/UI/ui2dBuildArgSet.h"
 
 namespace eui {
 

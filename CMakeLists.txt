@@ -38,6 +38,7 @@ set(NN_SDK_TYPE "Release")
 add_subdirectory(lib/nnsdk)
 add_subdirectory(lib/nnware)
 target_link_libraries(uking PUBLIC $<LINK_LIBRARY:whole_archive,nn_gfx>)
+target_link_libraries(uking PUBLIC $<LINK_LIBRARY:whole_archive,nn_ui2d>)
 
 add_subdirectory(lib/sead)
 target_link_libraries(uking PUBLIC sead)

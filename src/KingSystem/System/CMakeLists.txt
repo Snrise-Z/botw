@@ -111,7 +111,6 @@ target_sources(uking PRIVATE
     UI/seadMaskControllerWrapper.h
     UI/seadSharcArchiveResAccessor.h
     UI/ui2dAnimTransform.h
-    UI/ui2dBuildArgSet.h
     UI/ui2dDynamicCastMaybe.cpp
     UI/ui2dDynamicCastMaybe.h
     UI/uiControl.h
