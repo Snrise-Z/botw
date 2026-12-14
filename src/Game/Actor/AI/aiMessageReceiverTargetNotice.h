@@ -18,6 +18,7 @@ public:
     ~MessageReceiverTargetNotice() override = default;
 
     int receive(const ksys::Message& message) override;
+    void resetPayload() override;
 
     struct Payload {
         /* 0x00 */ ksys::act::BaseProcLink link;
