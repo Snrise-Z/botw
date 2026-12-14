@@ -13,7 +13,11 @@ public:
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
+    void calc_() override;
     void loadParams_() override;
+
+    /// @returns whether the ball has landed or come into contact with something.
+    bool hasLanded();
 
 protected:
     // static_param at offset 0x38
@@ -32,6 +36,9 @@ protected:
     const bool* mCheckColConInfo_s{};
     // static_param at offset 0x70
     sead::SafeString mExpandActorName_s{};
+    // 0x80
+    ksys::act::Actor* mBulletActor{};
 };
+KSYS_CHECK_SIZE_NX150(LandingChemicalBall, 0x88);
 
 }  // namespace uking::ai

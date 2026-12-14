@@ -150,4 +150,7 @@ protected:
 };
 KSYS_CHECK_SIZE_NX150(RayCast, 0xe0);
 
+/// Enables the contact layers that ground ray casts are expected to hit.
+void enableGroundLayersForRayCast(RayCast* cast);
+
 }  // namespace ksys::phys

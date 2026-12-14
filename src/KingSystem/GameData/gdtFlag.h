@@ -34,9 +34,10 @@ constexpr bool isResettableFlag(ResetType type) {
 }
 
 struct FlagDebugData {
-    sead::SafeString name;
-    s32 delete_rev = 0;
-    u32 _14 = 0;
+    sead::SafeString name;  // 0x0
+    s32 delete_rev = 0;     // 0x10
+    /// Unused; zero-initialised together with delete_rev and never read.
+    u32 _14 = 0;  // 0x14
 };
 KSYS_CHECK_SIZE_NX150(FlagDebugData, 0x18);
 

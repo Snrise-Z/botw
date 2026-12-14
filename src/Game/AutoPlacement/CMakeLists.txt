@@ -5,6 +5,7 @@ target_sources(uking PRIVATE
   AutoPlacementFlowMgr.h
   AutoPlacementInfo.cpp
   AutoPlacementInfo.h
+  AutoPlacementInfoBase.h
   AutoPlacementMgr.cpp
   AutoPlacementMgr.h
   AutoPlacementUtil.h

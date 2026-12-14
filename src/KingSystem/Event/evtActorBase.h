@@ -5,6 +5,7 @@
 #include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Event/evtActorCreateArg.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -16,6 +17,12 @@ struct ResAction;
 struct ResActor;
 struct ResQuery;
 }  // namespace evfl
+
+namespace ksys::act {
+class Actor;
+class BaseProcHandle;
+class InstParamPack;
+}  // namespace ksys::act
 
 namespace ksys::map {
 class Object;
@@ -51,15 +58,23 @@ public:
     const char* getASKeyName() const { return mASKeyName; }
     void setASKeyName(const char* askey_name) { mASKeyName = askey_name; }
 
+    const evfl::ResActor* getResActor() const { return mResActor; }
+
     /// Returns the event action that was created from `action`, if there is one.
     ActionBase* getActionByName(const evfl::ResAction* action);
 
-    virtual bool m4();
+    virtual bool updateSetup();
     virtual void m5(bool, bool);
     virtual bool m6();
-    virtual void m7(bool, bool);
-    virtual void m8();
+    virtual void restoreActorAfterEvent(bool reset_physics, bool on_load);
+    virtual void prepareActorForEvent();
     virtual void play();
+    /// Requests an actor with the given name, either reusing an owned horse/equipment or asking
+    /// the actor creator to spawn it.
+    virtual void requestCreateActor(const sead::SafeString& name, sead::Heap* heap,
+                                    ActorCreateArg* arg, act::InstParamPack* params);
+    virtual void m11();
+    virtual void wakeUpActor();
 
 private:
     act::BaseProcLink mProcLink;                // 0x08

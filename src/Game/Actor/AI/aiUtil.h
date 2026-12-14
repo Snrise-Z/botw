@@ -23,8 +23,15 @@ class MessageSenderBroadCast;
 
 namespace uking::ai {
 
+class LandingChemicalBall;
+
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();
+
+/// Creates the bullet actor fired by the landing chemical ball @a ai and stores it on the AI.
+/// @return whether the actor was created successfully.
+/// The body (0x71004737b0) has not been decompiled yet; only its signature is known.
+bool createAttackBulletActor(LandingChemicalBall* ai);
 
 /// Returns the horse that @a actor is riding, or nullptr.
 ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
@@ -100,5 +107,8 @@ bool isEquippedWeaponArrowNocked(ksys::act::Actor* actor, s32 weapon_idx);
 /// Returns whether @a actor can perform a backwards swift attack against a target that is within
 /// @a dist and @a angle (in radians) of it.
 bool canBackSwiftAttack(f32 dist, f32 angle, ksys::act::Actor* actor);
+
+/// Makes @a actor hold its weapon of the given kind (used to put weapons back after an event).
+void requestHoldWeapon(ksys::act::Actor* actor, s32 type);
 
 }  // namespace uking::ai

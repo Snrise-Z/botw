@@ -1,6 +1,7 @@
 #pragma once
 
 #include <heap/seadDisposer.h>
+#include "Game/UI/uiPerCoreTextureData.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -32,7 +33,18 @@ public:
     void updateMenuStateAndCameraMode();
 
     // The singleton disposer buffer is the first member, so fields start at 0x28.
-    u8 _28[0x64c24 - 0x28];
+    u8 _28[0x64b20 - 0x28];  // 0x28
+
+    /// One texture per CPU core, used when decoding map tile textures.
+    PerCoreTextureData mMapTileTextureData;  // 0x64b20
+
+    /// One texture per CPU core, used when decoding picture (album/photo) textures.
+    PerCoreTextureData mPictureTextureData;  // 0x64b40
+
+    /// One texture per CPU core, used when decoding item icon textures.
+    PerCoreTextureData mItemIconTextureData;  // 0x64b60
+
+    u8 _64b80[0x64c24 - 0x64b80];  // 0x64b80
 
     /// Which UI menu mode is active: 0 means none, while already decompiled code treats 1..4 as
     /// a UI menu being open.

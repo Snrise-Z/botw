@@ -15,6 +15,7 @@ public:
 
     f32 getAmplitudePeakValue() const;
     const char* getStringTable() const;
+    const void* getData() const { return mData; }
 
     /// Sample rate of the asset, read from the record's info table entry.
     u32 getSampleRate() const {

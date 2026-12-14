@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/Action/actionEventELinkDelayEmitTail.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -14,6 +15,8 @@ public:
     void loadParams_() override;
 
 protected:
+    bool oneShot_() override;
+
     // dynamic_param at offset 0x20
     bool* mIsTargetDemoSLinkUser_d{};
     // dynamic_param at offset 0x28
