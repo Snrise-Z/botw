@@ -1,7 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
-#include "KingSystem/Map/mapRail.h"
+#include "KingSystem/Map/mapRailMover.h"
 
 namespace uking::ai {
 

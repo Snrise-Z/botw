@@ -9,7 +9,6 @@ class RailMoveRemainsBGCamera : public RailMoveRemains {
     SEAD_RTTI_OVERRIDE(RailMoveRemainsBGCamera, RailMoveRemains)
 public:
     explicit RailMoveRemainsBGCamera(const InitArg& arg);
-    ~RailMoveRemainsBGCamera() override;
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;

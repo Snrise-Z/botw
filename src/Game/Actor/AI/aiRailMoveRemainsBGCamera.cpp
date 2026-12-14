@@ -10,11 +10,6 @@ namespace uking::ai {
 
 RailMoveRemainsBGCamera::RailMoveRemainsBGCamera(const InitArg& arg) : RailMoveRemains(arg) {}
 
-// NON_MATCHING: the compiler omits the store of this class's vtable pointer at the start of the
-// destructor (the base destructors are all dispatched statically), so both destructors are
-// shorter than the original ones.
-RailMoveRemainsBGCamera::~RailMoveRemainsBGCamera() = default;
-
 bool RailMoveRemainsBGCamera::init_(sead::Heap* heap) {
     return RailMoveRemains::init_(heap);
 }

@@ -2,7 +2,7 @@
 
 #include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAi.h"
-#include "KingSystem/Map/mapRail.h"
+#include "KingSystem/Map/mapRailMover.h"
 
 namespace uking::ai {
 
@@ -38,7 +38,9 @@ protected:
     // 0x68
     sead::Vector3f mRailPos{};
     // 0x74
-    sead::Vector3f mRailDir{};
+    f32 mRailDirX{};
+    f32 mRailDirY{};
+    f32 mRailDirZ{};
 };
 KSYS_CHECK_SIZE_NX150(RailMoveRemains, 0x80);
 
