@@ -49,8 +49,8 @@ void EnemyEscape::enter_(ksys::act::ai::InlineParamPack* params) {
     mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
 
     if (uking::act::isBlownOffDamageType(mActor) ||
-        testRootAiFlag2(ksys::act::ai::RootAiFlag2::_0) ||
-        testRootAiFlag2(ksys::act::ai::RootAiFlag2::_4)) {
+        testRootAiFlag2(ksys::act::ai::RootAiFlag2::InBattle) ||
+        testRootAiFlag2(ksys::act::ai::RootAiFlag2::Reacting)) {
         {
             const sead::Vector3f target_pos = *mTargetPos_d;
             ksys::act::ai::InlineParamPack pack;

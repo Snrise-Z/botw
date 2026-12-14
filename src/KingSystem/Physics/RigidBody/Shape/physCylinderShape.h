@@ -20,6 +20,7 @@ class CylinderShape : public Shape {
     SEAD_RTTI_OVERRIDE(CylinderShape, Shape)
 public:
     enum class Flag {
+        /// Whether there is a pending change.
         Dirty = 1 << 0,
     };
 

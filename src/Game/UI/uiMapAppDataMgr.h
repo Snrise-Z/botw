@@ -57,6 +57,18 @@ public:
     /// The Sheikah Sensor's current search mode.
     s32 getSheikSensorSearchMode() const { return mSheikSensorSearchMode; }
 
+    /// Returns whether @a index belongs to the first or third group of stamp places.
+    bool isPlaceIndexInGroup0(s32 index) const;
+
+    /// Returns whether @a index belongs to the second group of stamp places.
+    bool isPlaceIndexInGroup1(s32 index) const;
+
+    /// Returns the maximum number of stamps the player can place.
+    s32 getMarkerCapacity() const;
+
+    /// Returns the number of stamp places that are still free.
+    s32 countFreeMarkers() const;
+
 public:
     // The singleton disposer buffer is the first member, so fields start at 0x28.
     u8 _28[0x120 - 0x28];
