@@ -295,6 +295,8 @@ public:
 
     /// Sets the amount of the actor's model effect (used by warp effects).
     void x_3(f32 value);
+    /// Sets the actor's model scale ratio (used by the Korok pot launch animation).
+    void x_9(f32 value);
     phys::InstanceSet* getPhysics() const { return mPhysics; }
 
     void clearFlag(ActorFlag flag);
