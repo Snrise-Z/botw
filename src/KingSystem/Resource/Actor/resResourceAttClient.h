@@ -72,6 +72,7 @@ public:
     const AttPos& getAttPos() const { return mAttPos; }
     bool isForceEdit() const;
     const sead::Buffer<Client>& getClients() const { return mClients; }
+    sead::Buffer<Client>& getClients() { return mClients; }
 
     // TODO: one more function
 

@@ -206,6 +206,9 @@ struct TargetInfo;
 void setTargetInfoMaybe(TargetInfo* target, ksys::act::BaseProcLink* link,
                         const sead::Matrix34f* mtx, const sead::Vector3f* position);
 
+/// @return whether @a actor and the actor linked by @a link are of the same wolf/bear type.
+bool isSameAnimalTypeWolfOrBear(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
+
 /// Sends the prey-dead message to all prey in range of @a actor.
 void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
                             uking::ai::MessageSenderPreyDead* sender, const sead::Vector3f* pos,
