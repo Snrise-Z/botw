@@ -1,0 +1,13 @@
+#pragma once
+
+#include <environment/aglEnvObj.h>
+
+namespace gsys {
+
+// TODO
+class OfxLargeLensFlareRig {
+public:
+    static const agl::env::TypeInfo* sTypeInfo;
+};
+
+}  // namespace gsys

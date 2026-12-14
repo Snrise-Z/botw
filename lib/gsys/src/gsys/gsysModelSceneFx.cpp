@@ -3,7 +3,8 @@
 #include <heap/seadHeap.h>
 
 #include "KingSystem/Graphics/aglFxOccludedEffectMgr.h"
-#include "gsys/gsysOfxLensFlareRig.h"
+#include "gsys/gsysOfxLargeLensFlareImpl.h"
+#include "gsys/gsysOfxLargeLensFlareRig.h"
 
 namespace gsys {
 

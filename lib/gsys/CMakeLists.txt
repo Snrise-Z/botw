@@ -70,6 +70,9 @@ add_library(gsys OBJECT
   include/gsys/gsysIResourceEditorCallback.h
   include/gsys/gsysModelUnit.h
   include/gsys/gsysModelUnitDrawArray.h
+  include/gsys/gsysOfxLargeLensFlareImpl.h
+  include/gsys/gsysOfxLargeLensFlareRig.h
+  include/gsys/gsysOfxLensFlareImpl.h
   include/gsys/gsysOfxLensFlareRig.h
   include/gsys/gsysOfxRig.h
   include/gsys/gsysORUtil.h
