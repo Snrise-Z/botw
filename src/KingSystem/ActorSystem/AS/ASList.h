@@ -68,6 +68,10 @@ public:
     /// Returns the state flag of the sequence at the given indices.
     bool x_4(s32 a, s32 b);
 
+    /// Returns whether the state flag @a b is set on the object registered under the actor's state
+    /// index. @a a is unused by the original implementation.
+    bool isObjectState(s32 a, s32 b) const;
+
     /// Finds the entry at the given indices and invokes @a func on it.
     /// Returns whether the entry exists and @a func returned true.
     bool x(s32 a1, const void* a2, s32 a3, s32 a4, bool (*func)(void*, const void*, s32, bool),
