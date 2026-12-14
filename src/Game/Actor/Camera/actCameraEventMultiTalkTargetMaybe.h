@@ -4,6 +4,7 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
+#include "Game/Actor/Camera/actCameraEventMultiTalkTargetInfo.h"
 #include "Game/Actor/Camera/actCameraTargetLinkMaybe.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/Utils/Types.h"
@@ -11,18 +12,6 @@
 namespace uking::act {
 
 class Camera;
-
-/// Describes an actor that a multi-talk camera event should focus on: the "ActorSpecify"
-/// parameter value and the actor's name and unique name.
-struct CameraEventMultiTalkTargetInfo {
-    // 0x00
-    const s32* mActorSpecify = nullptr;
-    // 0x08
-    sead::SafeString mName;
-    // 0x18
-    sead::SafeString mUniqueName;
-};
-KSYS_CHECK_SIZE_NX150(CameraEventMultiTalkTargetInfo, 0x28);
 
 /// A camera target for a multi-talk event that may be an actor or a map object.
 class CameraEventMultiTalkTargetMaybe {
