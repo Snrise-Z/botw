@@ -63,9 +63,9 @@ bool MemoryPoolManager::requestDetachMemoryPool(MemoryPool* pool) {
         }
     }
 
-    if (!found && !pool->mListNode.isLinked() && pool->mMemoryPoolType._0 != nullptr) {
-        if (nn::audio::IsMemoryPoolAttached(&pool->mMemoryPoolType) &&
-            nn::audio::RequestDetachMemoryPool(&pool->mMemoryPoolType))
+    if (!found && !pool->mListNode.isLinked() && pool->mMemoryPoolHandle != nullptr) {
+        if (nn::audio::IsMemoryPoolAttached(pool->getMemoryPoolType()) &&
+            nn::audio::RequestDetachMemoryPool(pool->getMemoryPoolType()))
             mReleaseRequestList.pushBack(pool);
         else
             result = false;
@@ -93,9 +93,9 @@ void MemoryPoolManager::waitForDetachMemoryPool(MemoryPool* pool) {
 
     mCriticalSection.unlock();
 
-    if (!nn::audio::IsMemoryPoolAttached(&pool->mMemoryPoolType))
+    if (!nn::audio::IsMemoryPoolAttached(pool->getMemoryPoolType()))
         return;
-    if (!nn::audio::RequestDetachMemoryPool(&pool->mMemoryPoolType))
+    if (!nn::audio::RequestDetachMemoryPool(pool->getMemoryPoolType()))
         return;
 
     nn::atk::detail::driver::HardwareManager* hardwareManager =
@@ -109,9 +109,9 @@ void MemoryPoolManager::waitForDetachMemoryPool(MemoryPool* pool) {
 
     do {
         sead::Thread::sleep(sead::TickSpan::makeFromMilliSeconds(5));
-    } while (nn::audio::IsMemoryPoolAttached(&pool->mMemoryPoolType));
+    } while (nn::audio::IsMemoryPoolAttached(pool->getMemoryPoolType()));
 
-    nn::audio::ReleaseMemoryPool(config, &pool->mMemoryPoolType);
+    nn::audio::ReleaseMemoryPool(config, pool->getMemoryPoolType());
 }
 
 void MemoryPoolManager::flushMemoryPoolAcquireRequest() {
@@ -130,9 +130,9 @@ void MemoryPoolManager::flushMemoryPoolAcquireRequest() {
             for (auto it = mAttachRequestList.robustBegin(); it != attachEnd; ++it) {
                 MemoryPool* pool = &*it;
 
-                if (nn::audio::AcquireMemoryPool(config, &pool->mMemoryPoolType, pool->mMemory,
+                if (nn::audio::AcquireMemoryPool(config, pool->getMemoryPoolType(), pool->mMemory,
                                                  pool->mSize)) {
-                    if (nn::audio::RequestAttachMemoryPool(&pool->mMemoryPoolType))
+                    if (nn::audio::RequestAttachMemoryPool(pool->getMemoryPoolType()))
                         pool->mAttached = true;
                 }
 
@@ -160,11 +160,11 @@ void MemoryPoolManager::flushMemoryPoolReleaseRequest() {
             for (auto it = mReleaseRequestList.robustBegin(); it != releaseEnd; ++it) {
                 MemoryPool* pool = &*it;
 
-                if (!nn::audio::IsMemoryPoolAttached(&pool->mMemoryPoolType)) {
+                if (!nn::audio::IsMemoryPoolAttached(pool->getMemoryPoolType())) {
                     // Refresh the pool's bookkeeping before handing it back to the renderer.
-                    nn::audio::GetMemoryPoolAddress(&pool->mMemoryPoolType);
-                    nn::audio::GetMemoryPoolSize(&pool->mMemoryPoolType);
-                    nn::audio::ReleaseMemoryPool(config, &pool->mMemoryPoolType);
+                    nn::audio::GetMemoryPoolAddress(pool->getMemoryPoolType());
+                    nn::audio::GetMemoryPoolSize(pool->getMemoryPoolType());
+                    nn::audio::ReleaseMemoryPool(config, pool->getMemoryPoolType());
                     mReleaseRequestList.erase(pool);
                 }
             }

@@ -16,14 +16,20 @@ public:
     /// Name under which the pool is registered with the audio system.
     sead::FixedSafeString<32> mName;  // 0x00
 
-    nn::audio::MemoryPoolType mMemoryPoolType;  // 0x38
-    void* mMemory;                              // 0x40
-    u64 mSize;                                  // 0x48
-    bool mAttached;                             // 0x50
-    u8 _51[7];                                  // 0x51
+    /// Opaque handle of the SDK audio memory pool backing this pool, if any.
+    void* mMemoryPoolHandle;  // 0x38
+    void* mMemory;            // 0x40
+    u64 mSize;                // 0x48
+    bool mAttached;           // 0x50
+    u8 _51[7];                // 0x51
 
     /// Node used to link the pool into a MemoryPoolManager request list.
     sead::ListNode mListNode;  // 0x58
+
+    /// Typed view of mMemoryPoolHandle for the nn::audio memory pool API.
+    nn::audio::MemoryPoolType* getMemoryPoolType() {
+        return reinterpret_cast<nn::audio::MemoryPoolType*>(&mMemoryPoolHandle);
+    }
 };
 
 static_assert(sizeof(MemoryPool) == 0x68, "aal::MemoryPool size mismatch");
