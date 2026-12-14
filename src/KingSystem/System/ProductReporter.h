@@ -11,6 +11,10 @@ namespace sead {
 class Heap;
 }
 
+namespace uking::ui {
+class HeroPathTrackLoader;
+}
+
 namespace ksys {
 
 class PlayReport;
@@ -26,6 +30,8 @@ struct WorkTimes {
 // Records where the player ended up (warp point, game over position, ...) into the "position track"
 // buffer that is uploaded by the NEX play report system.
 class PlayerTrackReporter {
+    friend class uking::ui::HeroPathTrackLoader;
+
 public:
     PlayerTrackReporter();
     virtual ~PlayerTrackReporter();
