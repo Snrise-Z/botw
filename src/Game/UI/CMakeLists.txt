@@ -2,6 +2,12 @@ target_sources(uking PRIVATE
   AlbumInfo.h
   AlbumPictureIndexTable.cpp
   AlbumPictureIndexTable.h
+  uiPaneSlideGroupMaybe.cpp
+  uiPaneSlideGroupMaybe.h
+  uiPaneSlideItemMaybe.h
+  uiScreenAppCamera.cpp
+  uiScreenAppCamera.h
+  UiShopMgr.h
   uiAppMapIconPart.cpp
   uiAppMapIconPart.h
   uiDungeonMapState.cpp
@@ -59,9 +65,6 @@ target_sources(uking PRIVATE
   uiMapTileTextureSlot.cpp
   uiMapTileTextureSlot.h
   uiMaterialTextureMap.h
-  uiPaneSlideGroupMaybe.cpp
-  uiPaneSlideGroupMaybe.h
-  uiPaneSlideItemMaybe.h
   uiPaPauseSpIconNewPart.cpp
   uiPaPauseSpIconNewPart.h
   uiPaShopMaterialPart.cpp
@@ -81,8 +84,6 @@ target_sources(uking PRIVATE
   uiPictureResource.h
   uiPictureTextureResourceMaybe.h
   uiRuneAppDisplayInfo.h
-  uiScreenAppCamera.cpp
-  uiScreenAppCamera.h
   uiScreenAppMap.h
   uiScreenEx.h
   uiScreenFadeStatus.cpp
