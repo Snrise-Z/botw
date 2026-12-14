@@ -25,7 +25,7 @@ public:
     virtual void init();
     virtual void update();
 
-    virtual bool requestOpen(bool param);
+    bool requestOpen(bool param) override;
 
     virtual void onScreenUnload();
     void onMenuClosed();
@@ -48,7 +48,7 @@ private:
     };
     KSYS_CHECK_SIZE_NX150(Message, 0x68);
 
-    uking::ui::DurationTimer mTimer{1.0f};         // 0x130
+    uking::ui::DurationTimer mTimer;               // 0x130
     s32 mMessageType = -1;                         // 0x148
     sead::FixedSafeString<64> mText;               // 0x150
     u8 mMessageFlag = 0;                           // 0x1a8

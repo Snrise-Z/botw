@@ -190,17 +190,20 @@ void MainScreenMsgPart::displayQueuedMessage() {
         screen->requestCapture_();
 }
 
-// NON_MATCHING: codegen only: clang lays out the branches of the message-type normalisation and of
-// the empty-front test in a different order; the logic is the same.
+// NON_MATCHING: codegen only: clang emits the front message's normalised type before the
+// display-state check and lays out the clear-message fast path differently, so the block order and
+// the function size differ slightly; every branch does the same work as the original.
 void MainScreenMsgPart::queueInfoString(s32 type, const sead::SafeString& text) {
     const auto lock = sead::makeScopedLock(mQueueMutex);
 
     bool same_as_front = false;
+    bool clearsQueue = false;
     if (mMessageQueue.size() >= 1) {
         auto* msg = mMessageQueue.front();
         if (msg) {
             if (type == 0x2e) {
                 mMessageQueue.clear();
+                clearsQueue = true;
             } else if (msg->mType == 0x2e) {
                 return;
             } else {
@@ -209,26 +212,29 @@ void MainScreenMsgPart::queueInfoString(s32 type, const sead::SafeString& text) 
         }
     }
 
-    bool same_as_current = false;
-    const u32 rel_state = static_cast<u32>(mState - 1);
-    if (mState == 7 || (rel_state <= 4u && (rel_state & 1u) == 0))
-        same_as_current = isSameMessageType(mMessageType, type);
+    // A clear message only empties the queue; it skips the duplicate and persistence checks.
+    if (!clearsQueue) {
+        bool same_as_current = false;
+        const u32 rel_state = static_cast<u32>(mState - 1);
+        if (mState == 7 || (rel_state <= 4u && (rel_state & 1u) == 0))
+            same_as_current = isSameMessageType(mMessageType, type);
 
-    if (!same_as_front)
-        mMessageQueue.clear();
+        if (!same_as_front)
+            mMessageQueue.clear();
 
-    if (isPersistentMessageType(type)) {
-        if (same_as_current && mText == text)
-            return;
+        if (isPersistentMessageType(type)) {
+            if (same_as_current && mText == text)
+                return;
 
-        if (same_as_front) {
-            for (const auto& queued : mMessageQueue) {
-                if (queued.mText == text)
-                    return;
+            if (same_as_front) {
+                for (const auto& queued : mMessageQueue) {
+                    if (queued.mText == text)
+                        return;
+                }
             }
+        } else if (same_as_front) {
+            return;
         }
-    } else if (same_as_front) {
-        return;
     }
 
     if (mMessageQueue.isFull()) {

@@ -19,6 +19,11 @@ public:
     explicit Control(eui::LayoutEx* owner);
     ~Control() override = default;
 
+    /// Requests that the control be opened. @return whether the request was accepted.
+    virtual bool requestOpen(bool param);
+    /// Requests that the control be closed. @return whether the request was accepted.
+    virtual bool requestClose(bool param);
+
     /// Callbacks invoked by the control's owning screen. The base class does nothing.
     virtual void onSetupLayout(bool immediate);
     virtual void onSetupLayout2(bool immediate);
@@ -30,11 +35,6 @@ public:
     virtual void onOpenEnd();
     virtual void onCloseStart();
     virtual void onCloseEnd();
-
-    /// Requests that the control be opened. @return whether the request was accepted.
-    bool requestOpen(bool param);
-    /// Requests that the control be closed. @return whether the request was accepted.
-    bool requestClose(bool param);
 
     /// Offset of the node that links this control into a screen's control list.
     static constexpr auto getListNodeOffset() { return offsetof(Control, mListNode); }
