@@ -167,6 +167,7 @@ add_library(aal OBJECT
   src/aal/RollOffCurveXmlWriter.cpp
   src/aal/SDKFoundation.cpp
   src/aal/SoundGroup.cpp
+  src/aal/SoundSourceSortFuncs.cpp
   src/aal/SpeakerBalanceUnifier.cpp
   src/aal/SpeakerBalanceUnifierMgr.cpp
   src/aal/StreamingViewer.cpp
