@@ -223,12 +223,30 @@ public:
     void gatherVisibleModelRenderUnit();
     void setMaterialVisibleAll(bool visible);
 
+    void setShaderAssignVariation(ModelEnum::ShaderAssignType assign_type, int value);
+    void setXluZPrePassID(int id);
+    void enableReverseCulling(bool enable);
+    void enableUserQueueFlag(int flag_index, bool enable);
+    void enableRenderOption(ModelEnum::RenderOption option, bool enable);
+    void resetRenderOption(ModelEnum::RenderOption option);
+    void enableRenderViewOption(ModelEnum::RenderViewOption option, bool enable, int view_index);
+    void resetRenderViewOption(ModelEnum::RenderViewOption option, int view_index);
+    void enableUserPass(int pass_index, bool enable);
+    void setRenderStateBit(int material_idx, u32 bit);
+    void setDepthShadowCascadeMask(u32 mask);
+    void updateQueueInfo();
+    void setLodThreshold(float threshold, int view_index, int lod_index);
+    void setReferenceLod(const ModelUnit& ref);
+    int getShapeSubMeshNum(int shape_idx) const;
+
     ModelRenderData* getRenderData() const { return mRenderData; }
     void setRenderData(ModelRenderData* data) { mRenderData = data; }
 
     ModelUnitDrawArray* getDrawArray() const { return mDrawArray; }
 
 protected:
+    void updateQueueInfo_();
+    void updateQueueInfo_(int material_idx);
     sead::TypedBitFlag<Flag, u8> mFlags;                 // 0x08
     s8 mUnkIndex;                                        // 0x09
     s8 mNumLods;                                         // 0x0a
@@ -240,7 +258,7 @@ protected:
     u16 mCullResult;                                     // 0x14
     u16 mNumVisibleRenderUnits;                          // 0x16
     u32 mFrame;                                          // 0x18
-    s16 mCullingId;                                      // 0x1c
+    u16 mCullingId;                                      // 0x1c
     u16 mQueueFlags;                                     // 0x1e
     ModelRenderUnit** mVisibleRenderUnits;               // 0x20
     ModelUnitDrawArray* mDrawArray;                      // 0x28

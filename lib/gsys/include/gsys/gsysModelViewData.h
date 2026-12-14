@@ -15,9 +15,7 @@ public:
     f32 mLodDistance0;                    // 0x08
     f32 mLodDistance1;                    // 0x0c
     f32 mLodScale;                        // 0x10
-    f32 mLodA;                            // 0x14
-    f32 mLodB;                            // 0x18
-    f32 mLodC;                            // 0x1c
+    f32 mLodThresholds[3];                // 0x14
     void* mWorkData0;                     // 0x20
     void* mWorkData1;                     // 0x28
     u32 mWorkFlags;                       // 0x30
