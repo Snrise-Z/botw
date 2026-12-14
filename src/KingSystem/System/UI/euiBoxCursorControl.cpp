@@ -45,29 +45,6 @@ const char* BoxCursorControl::getClassName() const {
     return "BoxCursorControl";
 }
 
-// NON_MATCHING: the draw target is zero-extended with a register move instead of an and; the pane
-// lookups, the registration and the screen flag are identical.
-void BoxCursorControl::initialize(const nn::ui2d::ControlSrc& src, LayoutEx* layout) {
-    mLayout = layout;
-
-    const char* name = src.FindFunctionalPaneName("TopLeft");
-    mTopLeftPane = layout->GetPane()->FindPaneByName(name, true);
-
-    name = src.FindFunctionalPaneName("TopRight");
-    mTopRightPane = layout->GetPane()->FindPaneByName(name, true);
-
-    name = src.FindFunctionalPaneName("BottomLeft");
-    mBottomLeftPane = layout->GetPane()->FindPaneByName(name, true);
-
-    name = src.FindFunctionalPaneName("BottomRight");
-    mBottomRightPane = layout->GetPane()->FindPaneByName(name, true);
-
-    Screen* screen = mLayout->mScreen;
-    screen->getScreenMgr()->mBoxCursorMgr->registerControl(
-        static_cast<DrawTarget>(screen->getDrawTarget()), this);
-    mLayout->mScreen->mFlags |= Screen::Flag_DeferredUpdate;
-}
-
 // NON_MATCHING: the compiler keeps the draw target in a callee-saved register instead of a stack
 // slot; the node selection, the direction move, the pane bound updates and the position capture
 // are identical.

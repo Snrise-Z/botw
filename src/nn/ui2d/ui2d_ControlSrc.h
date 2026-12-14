@@ -13,7 +13,6 @@ public:
 
     const ResExtUserData* FindExtUserDataByName(const char* name) const;
     const char* FindFunctionalAnimName(const char* name) const;
-    const char* FindFunctionalPaneName(const char* name) const;
 };
 
 }  // namespace nn::ui2d
