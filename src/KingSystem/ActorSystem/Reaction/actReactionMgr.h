@@ -26,6 +26,9 @@ public:
     ReactionMgr();
     virtual ~ReactionMgr();
 
+    /// The actor that was last hit; used by MagneMgr to emit the connect effect.
+    act::Actor* getHitProc() const { return mHitProc; }
+
 private:
     /* 0x28 */ act::Actor* mFieldProc = nullptr;
     /* 0x30 */ act::Actor* mHitProc = nullptr;

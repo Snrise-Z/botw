@@ -21,6 +21,15 @@ KSYS_CHECK_SIZE_NX150(DurationTimer, 0x18);
 /// Starts the timer, making it run for the given number of seconds.
 void initDurationTimerSeconds(DurationTimer* timer, f32 seconds);
 
+/// Advances the timer.
+void updateDurationTimer(DurationTimer* timer);
+
+/// Restarts the timer from the beginning without changing its duration.
+void resetDurationTimer(DurationTimer* timer);
+
+/// Returns whether the timer has run to the end of its duration.
+bool isDurationTimerFinished(DurationTimer* timer);
+
 /// Advances the timer and returns whether it has just finished.
 bool updateDurationTimerAndCheckEnded(DurationTimer* timer);
 

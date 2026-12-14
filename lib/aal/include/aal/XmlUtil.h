@@ -15,7 +15,8 @@ namespace aal {
 class XmlUtil {
 public:
     /// Create a child element of the specified element with an empty content.
-    static void addChild(sead::XmlElement* element, const sead::SafeString& name, sead::Heap* heap);
+    static sead::XmlElement* addChild(sead::XmlElement* element, const sead::SafeString& name,
+                                      sead::Heap* heap);
 
     /// Create a child element of the specified element with the given string content.
     static void addString(sead::XmlElement* element, const sead::SafeString& name,

@@ -89,6 +89,9 @@ bool isMainScreenHudVisible();
 /// 0x7100aa8f10: returns whether the main screen gauges should stay hidden.
 bool isMainScreenGaugeHidden();
 
+/// Returns whether an overlay screen (e.g. the pause menu) is currently open.
+bool isOverlayScreenOpenMaybe();
+
 /// 0x7100aa8f30: returns whether an event is currently playing on the main screen.
 bool isEventPlaying();
 

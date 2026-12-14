@@ -26,6 +26,7 @@ class NavMeshCharacter;
 class SystemGroupHandler;
 class CharacterController;
 class RigidBody;
+class RayCast;
 enum class ContactLayerType;
 }  // namespace ksys::phys
 
@@ -78,6 +79,10 @@ bool isPlayerDead();
 /// Always returns true. The body (0x71008529e8) has not been decompiled yet; only its signature
 /// is known.
 bool return1_0();
+
+/// Enables the ground-object and tree physics layers on @a raycast and sets its ground hit type.
+/// The body (0x71007a5230) has not been decompiled yet; only its signature is known.
+void enableRayCastGroundObjectAndTreeLayers(ksys::phys::RayCast& raycast);
 
 /// Adds the actor's "Tgt" rigid bodies to the physics world.
 void addTgtRigidBodiesToWorld(ksys::act::Actor* actor);
