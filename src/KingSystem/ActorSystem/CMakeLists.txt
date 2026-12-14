@@ -136,6 +136,7 @@ target_sources(uking PRIVATE
     actActorSystem.h
     actActorTemplate.cpp
     actActorTemplate.h
+    actActorUniqueNameSearch.h
     actActorUtil.cpp
     actActorUtil.h
     actAiAction.cpp

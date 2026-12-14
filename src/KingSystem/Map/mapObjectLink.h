@@ -117,7 +117,7 @@ public:
     ObjectLink* findLinkWithType_0(MapLinkDefType t);
 
     /// Finds the object in this link data whose unit config name matches `name`.
-    Object* x_2(const sead::SafeString& name);
+    Object* findObjectByName(const sead::SafeString& name);
 
     /// Updates the generation group's timer and returns whether the group is still valid.
     bool x_4(const sead::Vector3f* pos);
@@ -138,11 +138,12 @@ public:
     ObjectLinkArray mLinksCs{};
     ObjectLinkArray mLinksToSelf{};
 
+    // Never read by the game; only zero-initialised by the constructor.
     u32 _50 = 0;
-    bool _54 = false;
+    bool mWaitFrameStarted = false;
     bool mAppearFade = false;
     bool mNoAutoDemoMember = false;
-    bool _57 = false;
+    bool mSpawnRequested = false;
 
     GenGroup* mGenGroup = nullptr;
     Rail* mRails = nullptr;
