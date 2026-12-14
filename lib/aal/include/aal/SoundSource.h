@@ -8,8 +8,15 @@
 #include "aal/VirtualizeMode.h"
 #include "xlink2/xlink2ResourceAccessorSLink.h"
 
+#include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+}  // namespace sead
+
 namespace aal {
 
+class Arbiter;
 class AssetInfo;
 class Handle;
 class MarkerController;
@@ -24,7 +31,20 @@ public:
         Stopped = 7,
     };
 
+    SoundSource();
+    virtual ~SoundSource();
+
+    void initialize(sead::Heap* heap);
+    void finalize();
+    void reset();
+    void spatialCalc();
+    void calc();
+    void kill();
     void stop(f32 fade_out_time, f32 rate);
+    void execOnDestroyWaveAsset(u64 assetId, u64 waveId, bool unknown1, bool unknown2);
+    void detachSoundGroup();
+    bool isAttachedSound() const;
+
     void pause(bool paused, f32 fade_time);
     void pause(sead::BitFlag<u8> flags, bool paused, f32 fade_time);
     void setTrackVolume(sead::BitFlag<u32> flags, f32 volume);
@@ -49,7 +69,9 @@ public:
     friend class Handle;
 
 private:
-    u8 _0[0xc];                             // 0x000
+    friend class Arbiter;
+
+    u8 _8[0x4];                             // 0x008
     volatile State mState;                  // 0x00c (read without caching)
     u32 mId;                                // 0x010
     u16 mFlags;                             // 0x014
@@ -69,6 +91,9 @@ private:
     SpatialCalculator* mSpatialCalculator;  // 0x1a0
     u8 _1a8[0x10];                          // 0x1a8
     MarkerController* mMarkerController;    // 0x1b8
+    u8 _1c0[0x30];                          // 0x1c0
 };
+
+KSYS_CHECK_SIZE_NX150(SoundSource, 0x1f0);
 
 }  // namespace aal
