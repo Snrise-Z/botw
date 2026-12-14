@@ -29,6 +29,9 @@ public:
     void resetAndLoadQuestInfo();
     void prepareFirstTimeGenStage();
 
+    /// Resets the quest @a quest_name to its "Ready" step.
+    bool resetQuest(const sead::SafeString& quest_name);
+
     bool sub_7100FD7B30(const sead::SafeString& quest_name, const sead::SafeString& step_name,
                         bool setAocVersionFlag1);
     bool setQuestStepFromEvent(const sead::SafeString& quest_name,

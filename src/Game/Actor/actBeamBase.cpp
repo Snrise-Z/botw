@@ -133,9 +133,10 @@ bool BeamBase::prepareInit_(sead::Heap* heap, PrepareArg& arg) {
         if (mXLink->mSLinkUserInstance->searchAsset(&locator, "Tail")) {
             mTailShape = aal::ShapeSegment::create("BeamBase", heap);
             if (mTailShape) {
-                // Clear the flags that the shape template sets by default.
-                mTailShape->mFlags &= ~1u;
-                mTailShape->mFlags &= ~2u;
+                // Unlock the shape's position so setPosition() below takes effect, and clear the
+                // second flag set by the shape template.
+                mTailShape->mFlags.resetBit(0);
+                mTailShape->mFlags.resetBit(1);
                 mTailShape->setPosition(mMtx.getTranslation());
             }
         }
@@ -160,8 +161,8 @@ void BeamBase::preDelete2_(const PreDeleteArg& arg) {
     destroyDamageMgr();
 }
 
-void BeamBase::initMaybe() {
-    DynamicActor::initMaybe();
+void BeamBase::onEnterCalcInit() {
+    DynamicActor::onEnterCalcInit();
     emitTailEffects();
 
     auto* physics = mPhysics;
@@ -178,7 +179,7 @@ void BeamBase::initMaybe() {
     }
 }
 
-void BeamBase::calcMaybe() {
+void BeamBase::preCalc() {
     if (mFlags.load() & u32(Flag::CollisionGroupSyncRequest)) {
         auto* physics = mPhysics;
         if (physics) {
@@ -194,11 +195,11 @@ void BeamBase::calcMaybe() {
         mFlags.setBitOff(sead::log2(u32(Flag::CollisionGroupSyncRequest)));
     }
 
-    DynamicActor::calcMaybe();
+    DynamicActor::preCalc();
 }
 
-void BeamBase::updatePositionMaybe() {
-    DynamicActor::updatePositionMaybe();
+void BeamBase::postCalc() {
+    DynamicActor::postCalc();
 }
 
 // NON_MATCHING: register allocation and stack frame differ (the original keeps the sound link's

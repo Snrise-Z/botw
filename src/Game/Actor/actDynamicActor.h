@@ -25,6 +25,12 @@ public:
 
     ksys::act::ActorContactCollector* getContactCollector() override;
 
+    void onEnterCalcInit() override;
+    void preCalcBegin() override;
+    void preCalc() override;
+    void postCalc() override;
+    void postSensorCalc() override;
+
     // Virtuals added by DynamicActor (not present in Actor).
     virtual f32 getFallHighestPosY();
     virtual void clearElementState(u32 state);

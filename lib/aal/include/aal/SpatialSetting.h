@@ -19,7 +19,6 @@ public:
     void setPositioned(bool enabled);
     void setPositionFollow(bool enabled);
     void setSpatialCalculatorSetting(const SpatialCalculator::Setting& setting);
-    /// Attaches (or detaches) the shape used for the sound source's spatialisation.
     void setShape(Shape* shape);
 
     bool isPositioned() const { return mPositioned; }

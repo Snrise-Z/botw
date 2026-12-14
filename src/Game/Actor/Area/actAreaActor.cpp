@@ -87,7 +87,7 @@ bool AreaActor::prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& 
     return true;
 }
 
-void AreaActor::initMaybe() {
+void AreaActor::onEnterCalcInit() {
     mHasContact = checkLinkBasicSig();
     init_m64();
     getMapObject()->stubbed(false);
@@ -185,7 +185,7 @@ void AreaActor::onJobPush2_(ksys::act::JobType type) {
 
 // NON_MATCHING: the debug colour temporaries are materialised in different stack slots, so the
 // frame layout differs.
-void AreaActor::calcMaybe() {
+void AreaActor::preCalc() {
     if (!mSpecialJobTypesMaskOverride.isOnBit(0))
         notifyAreaColLinkedActors();
 
@@ -220,7 +220,7 @@ void AreaActor::calcMaybe() {
     }
 }
 
-void AreaActor::updatePositionMaybe() {
+void AreaActor::postCalc() {
     sead::Matrix34f mtx;
     getFollowedTransform(&mtx);
     mMtx = mtx;

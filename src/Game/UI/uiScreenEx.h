@@ -2,6 +2,21 @@
 
 #include "KingSystem/System/UI/uiScreenBaseEx.h"
 
+namespace sead {
+class Heap;
+template <typename T>
+class SafeStringBase;
+}  // namespace sead
+
+namespace nn::ui2d {
+class Pane;
+}
+
+namespace eui {
+class LayoutEx;
+class PartsEx;
+}  // namespace eui
+
 namespace uking::ui {
 
 /// Base class of the game's UI screens. Not decompiled yet; only declared here so that the
@@ -25,18 +40,18 @@ public:
     virtual void m6();
     virtual void m7();
     virtual void m8();
-    virtual void m9();
+    virtual void setLayoutVisible(bool visible);
     virtual void m10();
     virtual void m11();
-    virtual void m12();
+    virtual void onInitBeforeStageGen();
     virtual void m13();
     virtual void m14();
-    virtual void m15();
+    virtual void onReloadFromGameData();
     virtual void m16();
     virtual void m17();
     virtual void m18();
     virtual void m19();
-    virtual void m20();
+    virtual void onPlayerReset();
     virtual void m21();
     virtual void initializeImpl(sead::Heap* heap);
     virtual void onUpdate();
@@ -99,6 +114,16 @@ public:
     virtual void m80();
     virtual void m81();
     virtual void m82();
+
+    /// Looks up the pane with the given path in the screen's layout and returns it cast to the
+    /// requested type. @a out, if not null, receives the parent parts pane.
+    nn::ui2d::Pane* findPartsPaneByPath(const sead::SafeStringBase<char>& path,
+                                        nn::ui2d::Pane** out);
+
+    /// Creates a parts layout of the given type from @a parts and adds it to this screen.
+    eui::LayoutEx* createPartsLayout(sead::Heap* heap, s32 type, eui::LayoutEx* layout,
+                                     const sead::SafeStringBase<char>& name, eui::PartsEx* parts,
+                                     bool clone_buttons, bool clone_trace_gauge);
 
 private:
     // The fields have not been decompiled yet. The class ends with a 400-entry pointer buffer

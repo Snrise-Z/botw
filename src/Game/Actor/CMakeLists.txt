@@ -47,8 +47,14 @@ target_sources(uking PRIVATE
   actEventBindUnit.h
   actFootRotationRideInfo.h
   actGanonBeastGrudgeMarkMgr.h
+  actGiantArmor.cpp
+  actGiantArmor.h
+  actGiantArmorChemicalState.h
+  actGiantArmorDamageRateProvider.h
+  actGuardian.h
   actGuardianAimBeamState.cpp
   actGuardianAimBeamState.h
+  actGuardianMoveDirCalc.h
   actHeroRelicBattleMessage.h
   actMessageSender.cpp
   actMessageSender.h

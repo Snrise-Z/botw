@@ -41,11 +41,11 @@ public:
     ksys::act::Actor* getAttackerActor() override;
     void updateMtxFromPhysics() override;
     /// Updates the physical state when the actor enters the calc state.
-    void initMaybe() override;
+    void onEnterCalcInit() override;
     /// Moves the beam's origin to the actor's own position before the calc step.
-    void calcMaybe() override;
+    void preCalc() override;
     /// Applies the collision group that was requested by requestBeamCollisionGroupSyncMaybe.
-    void updatePositionMaybe() override;
+    void postCalc() override;
 
     /// Recomputes the source position and updates the beam effect from it.
     virtual void updateFromSource();

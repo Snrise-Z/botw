@@ -175,28 +175,33 @@ public:
     /* 0x890 */ BaseProcLink _890;
     /* 0x8a0 */ sead::FixedSafeString<32> _8a0;
     /* 0x8d8 */ sead::FixedSafeString<32> _8d8;
-    /* 0x910 */ sead::Vector3f _910{0, 0, 0};
+    /// The velocity to give the weapon when it is released.
+    /* 0x910 */ sead::Vector3f mDropVelocity{0, 0, 0};
     /* 0x91c */ s32 _91c = -1;
-    /* 0x920 */ u8 _920 = 0xff;
-    /* 0x921 */ bool _921 = false;
-    /* 0x922 */ bool _922 = false;
+    /// Attachment state: 1 while unequipping, 2 while held, 0xff while not attached.
+    /* 0x920 */ u8 mState = 0xff;
+    /// Set while the parent actor is responsible for this weapon's damage calculation.
+    /* 0x921 */ bool mDamageCalcDelegatedToParent = false;
+    /// Drop request flags, filled in by the request*Drop helpers and read by m199_drop().
+    /* 0x922 */ bool mDropFromHand = false;
     /* 0x923 */ bool _923 = false;
-    /* 0x924 */ bool _924 = false;
-    /* 0x925 */ bool _925 = false;
-    /* 0x928 */ sead::Vector3f _928{0, 0, 0};
-    /* 0x934 */ bool _934 = false;
-    /* 0x935 */ bool _935 = false;
-    /* 0x936 */ bool _936 = false;
+    /* 0x924 */ bool mDropSpins = false;
+    /* 0x925 */ bool mDropPending = false;
+    /// The position the weapon is snapped to when dropped.
+    /* 0x928 */ sead::Vector3f mDropPos{0, 0, 0};
+    /* 0x934 */ bool mPorchDrop = false;
+    /* 0x935 */ bool mThrowWithRawVelocity = false;
+    /* 0x936 */ bool mDropAtPos = false;
     /* 0x938 */ BaseProcLink mParentLink;
     /* 0x948 */ BaseProcLink _948;
-    /* 0x958 */ BaseProcLink _958;
+    /* 0x958 */ BaseProcLink mExtraActorLink;
     /* 0x968 */ sead::FixedSafeString<32> _968;
     /* 0x9a0 */ sead::FixedSafeString<32> _9a0;
     /* 0x9d8 */ u64 _9d8 = 0;
     /* 0x9e0 */ u64 _9e0 = 0;
     /* 0x9e8 */ u64 _9e8 = 0;
     /* 0x9f0 */ s32 _9f0 = -1;
-    /* 0x9f4 */ sead::BitFlag8 _9f4;
+    /* 0x9f4 */ sead::BitFlag8 mFlags;
     /* 0x9f8 */ s32 _9f8 = -1;
     /* 0xa00 */ ModelBindInfo mModelBindInfo;
     /* 0xaa0 */ BaseProcHandle mExtraActorHandle;

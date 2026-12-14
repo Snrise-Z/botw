@@ -28,6 +28,10 @@ class SoundGroup;
 class SoundSourceUnifier;
 class SpatialCalculator;
 
+/// Bit mask reported to the debugger when a sound source is virtualised. The individual values
+/// are not modelled yet.
+enum class DebuggerResult : u32;
+
 /// A sound source. Only the members and methods used by decompiled code are modelled.
 class SoundSource {
 public:
@@ -76,6 +80,11 @@ public:
     bool setSpeakerBalanceSupplier(ISpeakerBalanceSupplier* supplier);
     bool isVirtualized() const;
     bool isVirtualized(VirtualizedBy by) const;
+    bool virtualize(VirtualizedBy by, DebuggerResult result);
+    void unvirtualize(VirtualizedBy by);
+    bool canVirtualize() const;
+    void setPriority(f32 priority);
+    f32 getFadeInTimeIfBeforePlaying() const;
     s32 getChannelNum(s32 channel_index) const;
     s32 getPlaySamplePosition() const;
     f32 getAggregatedPriority() const;
@@ -91,10 +100,13 @@ public:
         return mState != State::Stopped;
     }
 
-    SpatialCalculator* getSpatialCalculator() const { return mSpatialCalculator; }
-    SpatialSetting& getSpatialSetting() { return mSpatialSetting; }
-    const SpatialSetting& getSpatialSetting() const { return mSpatialSetting; }
+    State getState() const { return mState; }
 
+    SpatialSetting& getSpatialSetting() { return mSpatialSetting; }
+
+    SpatialCalculator* getSpatialCalculator() const { return mSpatialCalculator; }
+
+    friend class ActiveSoundLimiter;
     friend class GroupLimiter;
     friend class Handle;
     friend class SoundSourceUnifier;
@@ -104,6 +116,7 @@ public:
     friend class RequestSoundLimiter;
     friend class SoundGroup;
     friend class SoundSourceSortFuncs;
+    friend class SoundSourceUnifierTarget;
 
 private:
     u8 _8[0x4];                                        // 0x008
@@ -120,9 +133,11 @@ private:
     u8 _34[0x4];                                       // 0x034
     SoundParam mDefaultParam;                          // 0x038
     SoundParam mParam;                                 // 0x078
-    u8 _b8[0x12];                                      // 0x0b8
+    u8 _b8[0x10];                                      // 0x0b8
+    u16 mInteriorNum;                                  // 0x0c8
     u16 mNumChannels;                                  // 0x0ca
-    u8 _cc[0xc];                                       // 0x0cc
+    u8 _cc[0x8];                                       // 0x0cc
+    f32 mPriority;                                     // 0x0d4
     f32 mVolumeScale;                                  // 0x0d8
     f32 mPriorityScale;                                // 0x0dc
     u8 _e0[0x8];                                       // 0x0e0
