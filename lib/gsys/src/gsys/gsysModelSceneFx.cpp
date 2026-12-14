@@ -3,8 +3,8 @@
 #include <heap/seadHeap.h>
 
 #include "KingSystem/Graphics/aglFxOccludedEffectMgr.h"
-#include "gsys/gsysOfxLargeLensFlareImpl.h"
-#include "gsys/gsysOfxLargeLensFlareRig.h"
+#include "KingSystem/Graphics/aglFxOfxBase.h"
+#include "gsys/gsysOfxLensFlareRig.h"
 
 namespace gsys {
 
@@ -36,8 +36,10 @@ void ModelSceneFx::OfxResMgr<Rig, Impl>::initialize(int num_objs, int num_hooks,
         obj->mOfx = ofx_mgr->getOfx<Impl>(i);
         obj->mHook = nullptr;
         mFreeObjs.pushBack(obj);
-        obj->mOfx->setEnable(false);
-        obj->mOfx->setEditable(false);
+        // The real Impl derives from agl::fx::OfxBase; the agl stub does not model that yet.
+        auto* ofx = reinterpret_cast<agl::fx::OfxBase*>(obj->mOfx);
+        ofx->setEnable(false);
+        ofx->setEditable(false);
     }
 
     mHookBuffer.allocBuffer(num_hooks, heap);
@@ -62,7 +64,7 @@ void ModelSceneFx::OfxResMgr<Rig, Impl>::update() {
 
     for (int i = 0; i < mObjBuffer.size(); ++i) {
         Obj* obj = &mObjBuffer[i];
-        obj->mOfx->setEnable(false);
+        reinterpret_cast<agl::fx::OfxBase*>(obj->mOfx)->setEnable(false);
         obj->mHook = nullptr;
         mFreeObjs.pushBack(obj);
     }
@@ -77,7 +79,7 @@ void ModelSceneFx::OfxResMgr<Rig, Impl>::update() {
             Obj* obj = mFreeObjs.popBack();
             if (obj != nullptr) {
                 obj->mHook = hook;
-                obj->mOfx->setEnable(true);
+                reinterpret_cast<agl::fx::OfxBase*>(obj->mOfx)->setEnable(true);
                 hook->mObj = obj;
                 mUsedObjs.pushBack(obj);
             } else {
@@ -91,7 +93,8 @@ void ModelSceneFx::OfxResMgr<Rig, Impl>::update() {
     for (int i = 0; i < mUsedObjs.size(); ++i) {
         Obj* obj = mUsedObjs[i];
         if (obj->mPresetIndex != obj->mHook->mRig->getPresetIndex()) {
-            obj->mOfx->loadPresetByIndex(obj->mHook->mRig->getPresetIndex(), false);
+            auto* ofx = reinterpret_cast<agl::fx::OfxBase*>(obj->mOfx);
+            ofx->loadPresetByIndex(obj->mHook->mRig->getPresetIndex(), false);
             obj->mPresetIndex = obj->mHook->mRig->getPresetIndex();
         }
     }
