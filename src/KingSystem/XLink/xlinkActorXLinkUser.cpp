@@ -7,4 +7,9 @@ ActorXLinkUser::ActorXLinkUser(ActorEffects* effects)
 
 ActorXLinkUser::~ActorXLinkUser() = default;
 
+void ActorXLinkUser::setReservedAssetNames(const char** names, s32 num) {
+    mReservedAssetNames = names;
+    mNumReservedAssetNames = num;
+}
+
 }  // namespace ksys::xlink

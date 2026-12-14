@@ -1,0 +1,50 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include <hostio/seadHostIONode.h>
+
+#include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+}
+
+namespace nn::g3d {
+class ResMaterial;
+class ResShadingModel;
+}  // namespace nn::g3d
+
+namespace gsys {
+
+class G3dResModelEx;
+class IModelResourceCallback;
+
+/// A material extension that wraps a single material from a .bfres file.
+class G3dResMaterialEx : public sead::hostio::Node {
+public:
+    G3dResMaterialEx();
+    virtual ~G3dResMaterialEx();
+
+    /// Returns the memory needed to hold a material built from `res_material`.
+    static u64 calcRequiredMemorySize(const nn::g3d::ResMaterial* res_material);
+
+    void initialize(G3dResModelEx* model, nn::g3d::ResMaterial* res_material, sead::Heap* heap1,
+                    sead::Heap* heap2);
+    void setResMaterial(nn::g3d::ResMaterial* res_material);
+    void bindShader(const nn::g3d::ResShadingModel* shading_model, sead::Heap* heap1,
+                    sead::Heap* heap2);
+    void updateDependShader(G3dResModelEx* model, IModelResourceCallback* callback);
+    void updateResUBO(float f0, float f1, float f2, float f3);
+
+    /// The amount of memory the bound material object needs.
+    u32 getMemorySize() const { return mMemorySize; }
+
+private:
+    // The rest of the material is not modelled yet.
+    u8 _08[0x434 - 0x08];
+    u32 mMemorySize;  // 0x434
+    u8 _438[0x440 - 0x438];
+};
+KSYS_CHECK_SIZE_NX150(G3dResMaterialEx, 0x440);
+
+}  // namespace gsys

@@ -59,6 +59,7 @@ target_sources(uking PRIVATE
   frmStateFactoryBase.h
   frmStateMachine.cpp
   frmStateMachine.h
+  frmStageSelectMenu.h
   frmStateMachineBase.h
   frmStateMachineImpl.h
   frmWorkerSupportThreadMgr.cpp
