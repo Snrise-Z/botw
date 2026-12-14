@@ -52,6 +52,7 @@ public:
     virtual void draw(ModelRenderCache* cache, int mesh_index, u32 pass) const = 0;
 
     u16 getMaterialIndex() const { return mMaterialIndex; }
+    void setRenderStateBit(u8 bit) { mRenderStateBit = bit; }
 
 protected:
     /// The unit that owns this render unit.
@@ -59,7 +60,7 @@ protected:
     u32 _10;                      // 0x10
     u16 mShapeIndex;              // 0x14
     u16 mMaterialIndex;           // 0x16
-    u8 _18;                       // 0x18
+    u8 mRenderStateBit;           // 0x18
     u8 _19[0x20 - 0x19];          // 0x19
 };
 KSYS_CHECK_SIZE_NX150(ModelRenderUnit, 0x20);

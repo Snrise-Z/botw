@@ -12,7 +12,8 @@ public:
     ~CharacterStateFlying() override;
 
 private:
-    u32 _c{};  // 0x0c
+    /// Multiplier applied to the input velocity when this state computes an output velocity.
+    f32 mVelocityScale{};  // 0x0c
 };
 KSYS_CHECK_SIZE_NX150(CharacterStateFlying, 0x10);
 

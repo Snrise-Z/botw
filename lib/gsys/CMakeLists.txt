@@ -8,8 +8,8 @@ add_library(gsys OBJECT
   include/gsys/gsysG3dResShapeEx.h
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGPUStressChecker.h
-  include/gsys/gsysINamedObj.h
   include/gsys/gsysIModelMgrCallback.h
+  include/gsys/gsysINamedObj.h
   include/gsys/gsysIProcessMeter.h
   include/gsys/gsysLightProbeMgr.h
   include/gsys/gsysLightResMgr.h
@@ -29,11 +29,21 @@ add_library(gsys OBJECT
   include/gsys/gsysModelAutoAnimation.h
   include/gsys/gsysModelCubeMapDrawer.h
   include/gsys/gsysModelDrawObj.h
+  include/gsys/gsysModelDynamicEnvInfo.h
   include/gsys/gsysModelMgr.h
+  include/gsys/gsysModelRenderStatistics.h
+  include/gsys/gsysModelSceneBuffer.h
+  include/gsys/gsysModelSceneComponent.h
+  include/gsys/gsysModelSceneEnv.h
+  include/gsys/gsysModelSceneFx.h
+  include/gsys/gsysModelSceneGI.h
+  include/gsys/gsysModelScenePfx.h
+  include/gsys/gsysModelSharedResource.h
+  include/gsys/gsysModelViewData.h
+  include/gsys/gsysModelViewInfo.h
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelRenderContext.h
   include/gsys/gsysModelRenderQueue.h
-  include/gsys/gsysModelRenderStatistics.h
   include/gsys/gsysModelRenderUnit.h
   include/gsys/gsysModelRenderUnitNodeArray.h
   include/gsys/gsysModelRenderUnitProcedural.h
@@ -51,8 +61,6 @@ add_library(gsys OBJECT
   include/gsys/gsysIResourceEditorCallback.h
   include/gsys/gsysModelUnit.h
   include/gsys/gsysModelUnitDrawArray.h
-  include/gsys/gsysModelViewData.h
-  include/gsys/gsysModelViewInfo.h
   include/gsys/gsysOfxLensFlareRig.h
   include/gsys/gsysORUtil.h
   include/gsys/gsysParticleConfig.h
@@ -65,6 +73,7 @@ add_library(gsys OBJECT
   include/gsys/gsysShaderHolder.h
   include/gsys/gsysSnapshotTexture.h
   include/gsys/gsysSnapshotTextureList.h
+  include/gsys/gsysSnapshotTextureMgr.h
   include/gsys/gsysSpotLight.h
   include/gsys/gsysSystemJob.h
   include/gsys/gsysSystemTask.h
@@ -96,13 +105,19 @@ add_library(gsys OBJECT
   src/gsys/gsysModelAssignRenderInfo.cpp
   src/gsys/gsysModelAutoAnimation.cpp
   src/gsys/gsysModelCubeMapDrawer.cpp
+  src/gsys/gsysModelDrawObj.cpp
   src/gsys/gsysModelRenderContext.cpp
   src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelRenderUnitNodeArray.cpp
   src/gsys/gsysModelRenderUnitProcedural.cpp
   src/gsys/gsysModelResource.cpp
   src/gsys/gsysModelScene.cpp
+  src/gsys/gsysModelSceneBuffer.cpp
+  src/gsys/gsysModelSceneComponent.cpp
   src/gsys/gsysModelSceneConfig.cpp
+  src/gsys/gsysModelSceneEnv.cpp
+  src/gsys/gsysModelSceneFx.cpp
+  src/gsys/gsysModelSceneGI.cpp
   src/gsys/gsysModelUnit.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysParticleConfig.cpp
