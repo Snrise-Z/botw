@@ -151,6 +151,7 @@ add_library(gsys OBJECT
   src/gsys/gsysGPUStressAnalyzer.cpp
   src/gsys/gsysGraphics.cpp
   src/gsys/gsysIModelMgrCallback.cpp
+  src/gsys/gsysIModelProcedural.cpp
   src/gsys/gsysIModelScenePassCallback.cpp
   src/gsys/gsysIModelShaderCallback.cpp
   src/gsys/gsysIResourceEditorCallback.cpp
@@ -208,6 +209,7 @@ add_library(gsys OBJECT
   src/gsys/gsysResourceEditor.cpp
   src/gsys/gsysShaderHolder.cpp
   src/gsys/gsysSnapshotTexture.cpp
+  src/gsys/gsysSnapshotTextureMgr.cpp
   src/gsys/gsysSpotLight.cpp
   src/gsys/gsysSystemJob.cpp
   src/gsys/gsysSystemTask.cpp

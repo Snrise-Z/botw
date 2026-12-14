@@ -11,6 +11,7 @@ template <s32 N>
 class FixedNamedObj : public NamedObj {
 public:
     FixedNamedObj() {}
+    FixedNamedObj(const sead::SafeStringBase<char>& name) : NamedObj(name) { setObjName(name); }
 
     void setObjName(const sead::SafeStringBase<char>& name) override {
         mFixedName = name;

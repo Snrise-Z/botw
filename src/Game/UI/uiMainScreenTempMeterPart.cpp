@@ -140,7 +140,7 @@ void MainScreenTempMeterPart::update() {
     if (mGaugeAnimActive) {
         f32 frame = mPosAnimator->mFrame;
         const bool done = approachFloatByFrameRate(static_cast<ScreenEx*>(mOwnerScreen), &frame,
-                                                   mGaugeAnimTarget, 0.28f, 10.0f, 0.5f);
+                                                   mGaugeAnimTarget, 0.28f, 10.0f, 0.5f) != 0.0f;
         mPosAnimator->Stop(frame);
         if (done)
             mGaugeAnimActive = false;

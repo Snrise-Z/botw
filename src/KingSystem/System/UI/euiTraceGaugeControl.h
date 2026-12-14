@@ -35,6 +35,9 @@ public:
     void setTracingFraction(f32 fraction);
     void setTracingValue(f32 value);
 
+    /// Enables or disables the tracing animation.
+    void setTracingEnabled(bool enabled) { mTracingEnabled = enabled; }
+
 private:
     friend class uking::ui::MainScreenTempMeterPart;
 

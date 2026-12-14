@@ -117,6 +117,9 @@ public:
     static void setRestartBuf(const ksys::act::ActorLinkConstDataAccess& accessor, void* pos,
                               f32 angle);
 
+    /// Prevents the player referenced by the accessor from being revived for a while.
+    static bool forbidComebackMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     // Actor's virtuals occupy the first slots of the vtable. The remaining slots have not been
     // decompiled: the lower ones belong to CombatActor/DynamicActor and the rest to PlayerBase.
     // They are declared here (in vtable order) so that virtual calls through a PlayerBase land on
@@ -419,3 +422,10 @@ bool checkActorElementState(const ksys::act::ActorLinkConstDataAccess& accessor,
 bool isActorOnGroundContact(ksys::act::Actor* actor, bool check_ridden);
 
 }  // namespace uking::act
+
+namespace uking {
+
+/// @return whether @a controller's action button is triggering the given action.
+bool isPlayerActionButtonTrig(sead::Controller* controller, s32 action);
+
+}  // namespace uking
