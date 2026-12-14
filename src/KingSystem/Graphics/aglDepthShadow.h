@@ -9,6 +9,7 @@
 #include <type_traits>
 
 #include "KingSystem/Graphics/aglDepthShadowUnit.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace agl::sdw {
 
@@ -35,10 +36,19 @@ private:
     u8 _00[0x240];
     // 0x240
     s32 mCascadeNum = 0;
-    u8 _244[0x378 - 0x244];
+    u8 _244[0x2a0 - 0x244];
+
+public:
+    /// The bounding calculation type of the shadow, cached from the parameter of the same name.
+    u32 mBoundingCalcType;  // 0x2a0
+
+private:
+    u8 _2a4[0x378 - 0x2a4];
     // 0x378
     sead::Buffer<DepthShadowUnit> mUnits;
+    u8 _388[0x1520 - 0x388];
 };
+KSYS_CHECK_SIZE_NX150(DepthShadow, 0x1520);
 
 // NON_MATCHING: register allocation and instruction scheduling differ; the original recomputes the
 // cascade unit address for every bound update. The logic is identical.

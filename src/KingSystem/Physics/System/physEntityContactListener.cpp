@@ -45,21 +45,20 @@ static bool shouldProcessEntityContact(const RigidBody* body_a, const RigidBody*
     return shouldProcessEntityContact(ignored_layers_a, ignored_layers_b, layer_a, layer_b);
 }
 
-// TODO: rename
-static bool hasEntityWithMotionFlag80(const hkpCollisionEvent& event) {
-    bool has_flag_80 = false;
+static bool hasMagneMassScalingTarget(const hkpCollisionEvent& event) {
+    bool has_target = false;
     auto* island = event.getSimulationIsland();
     for (int i = 0; i < island->getEntities().getSize(); ++i) {
         auto* entity = getHkpEntity(*island->getEntities()[i]->getCollidable());
         if (!entity)
             continue;
 
-        bool on = getRigidBody(*entity)->isEntityMotionFlag80On();
-        has_flag_80 |= on;
+        bool on = getRigidBody(*entity)->isMagneMassScalingTarget();
+        has_target |= on;
         if (on)
             break;
     }
-    return has_flag_80;
+    return has_target;
 }
 
 EntityContactListener* EntityContactListener::make(ContactMgr* mgr, sead::Heap* heap) {
@@ -115,12 +114,12 @@ void EntityContactListener::collisionRemovedCallback(const hkpCollisionEvent& ev
 }
 
 bool EntityContactListener::m15(RigidBody* body_a, RigidBody* body_b) {
-    if (body_a->isEntityMotionFlag4Off() && body_b->isEntityMotionFlag4Off() &&
+    if (body_a->isIgnoreImpulsesOff() && body_b->isIgnoreImpulsesOff() &&
         (body_a->getMaxImpulse() >= 0 || body_b->getMaxImpulse() >= 0)) {
         return true;
     }
 
-    if (body_a->isEntityMotionFlag8On() || body_b->isEntityMotionFlag8On()) {
+    if (body_a->isThrown() || body_b->isThrown()) {
         return true;
     }
 
@@ -263,7 +262,7 @@ KSYS_ALWAYS_INLINE static bool needsMagneMassScaling(const hkpCollisionEvent& ev
         return false;
     }
 
-    if (!hasEntityWithMotionFlag80(event))
+    if (!hasMagneMassScalingTarget(event))
         return false;
 
     return body_a->getMagneMassScalingFactor() >= 0 && body_b->getMagneMassScalingFactor() >= 0;
@@ -348,7 +347,7 @@ inline void EntityContactListener::removeViscousSurfaceModifierAndCollision(
             return;
         }
 
-        if (body->isEntityMotionFlag80On())
+        if (body->isMagneMassScalingTarget())
             return;
 
         body->getEntityMotionAccessor()->getContactFlags().reset(
@@ -441,7 +440,7 @@ static void updateMotionFlagsAtEndOfStep(const hkpCollisionEvent& event, RigidBo
         if (!a->getEntityMotionAccessor()->getContactFlags().isOn(
                 ContactFlag::MagneMassScalingRemoved))
             return false;
-        if (b->isEntityMotionFlag80On())
+        if (b->isMagneMassScalingTarget())
             return false;
         if (!b->getEntityMotionAccessor()->getContactFlags().isOn(
                 ContactFlag::MagneMassScalingActive))
@@ -469,7 +468,7 @@ static void updateMotionFlagsAtEndOfStep(const hkpCollisionEvent& event, RigidBo
         if (!body->getEntityMotionAccessor()->getContactFlags().isOn(
                 ContactFlag::MagneMassScalingReactivated))
             return false;
-        if (body->isEntityMotionFlag80On())
+        if (body->isMagneMassScalingTarget())
             return false;
         if (body->x_105())
             return false;
@@ -514,7 +513,7 @@ bool EntityContactListener::regularContactPointCallback(const hkpContactPointEve
         if (modifier && constraint->getUserData() & 1) {
             clearCallbackDelay(event);
 
-            if (magne_mass_scaling_enabled && hasEntityWithMotionFlag80(event)) {
+            if (magne_mass_scaling_enabled && hasMagneMassScalingTarget(event)) {
                 updateMotionFlagsAtEndOfStep(event, body_a, body_b);
             } else {
                 body_a->getEntityMotionAccessor()->getContactFlags().makeAllZero();
@@ -537,7 +536,7 @@ bool EntityContactListener::regularContactPointCallback(const hkpContactPointEve
         sead::Vector3f position, normal;
         storeToVec3(&position, event.m_contactPoint->getPosition());
         storeToVec3(&normal, event.m_contactPoint->getSeparatingNormal());
-        if (body_a->isEntityMotionFlag40On() || body_b->isEntityMotionFlag40On()) {
+        if (body_a->isImpulseRequested() || body_b->isImpulseRequested()) {
             mMgr->addImpulseEntry(body_a, body_b);
         }
 

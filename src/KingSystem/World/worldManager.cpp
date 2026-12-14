@@ -66,7 +66,7 @@ WeatherType Manager::getWeatherType() const {
     return mWeatherType;
 }
 
-void Manager::setWeatherType(u32 weather_type, bool x, bool y, bool for_demo) {
+void Manager::setWeatherType(u32 weather_type, bool blend, bool prevent_weaker, bool for_demo) {
     // Ignore invalid weather requests.
     if (weather_type >= NumWeatherTypes)
         return;
@@ -74,19 +74,20 @@ void Manager::setWeatherType(u32 weather_type, bool x, bool y, bool for_demo) {
     if (mWeatherSetForDemo && !for_demo)
         return;
 
-    if (mWeatherTypeTimer != 0 && y && mWeatherType > WeatherType(weather_type))
+    if (mWeatherTypeTimer != 0 && prevent_weaker && mWeatherType > WeatherType(weather_type))
         return;
 
     mWeatherType = WeatherType(weather_type);
     mWeatherTypeTimer = 4;
-    _7d5 = x;
+    mWeatherBlending = blend;
     mWeatherSetForDemo = for_demo;
 }
 
-void Manager::setWeatherType(const sead::SafeString& weather_type, bool x, bool y, bool for_demo) {
+void Manager::setWeatherType(const sead::SafeString& weather_type, bool blend, bool prevent_weaker,
+                             bool for_demo) {
     for (u8 i = 0; i < NumWeatherTypes; ++i) {
         if (weather_type == cWeatherTypes[i]) {
-            setWeatherType(i, x, y, for_demo);
+            setWeatherType(i, blend, prevent_weaker, for_demo);
             return;
         }
     }
@@ -396,8 +397,8 @@ void Manager::loadWorldInfoRes() {
 void Manager::onStageInit(StageType stage_type, bool is_demo, bool is_main_field) {
     mTimer = 30;
     mTicks = 0;
-    _6c8 = 0;
-    _6cc = true;
+    mUpdateCount = 0;
+    mCameraOrPlayerMoved = true;
     mStageType = mStageType2 = stage_type;
     mIsDemo = is_demo;
     mIsMainField = is_main_field;
@@ -631,15 +632,15 @@ void Manager::onStageInit(StageType stage_type, bool is_demo, bool is_main_field
     mManualWindSpeed = 5.0f;
     mEnableAutoWind = true;
     mWeatherType = WeatherType::Invalid;
-    mTempDirectDayExtra = PlaceholderTemp;
+    mTempDirectDayExtra = InvalidTemperature;
 #ifdef MATCHING_HACK_NX_CLANG
     auto s = mMgrs.size();
     // the optimiser can't do anything with this knowledge, but it forces s not to be optimized out
     __builtin_assume(s >= 0);
 #endif
-    mTempDirectNightExtra = PlaceholderTemp;
-    mTempDirectDay = PlaceholderTemp;
-    mTempDirectNight = PlaceholderTemp;
+    mTempDirectNightExtra = InvalidTemperature;
+    mTempDirectDay = InvalidTemperature;
+    mTempDirectNight = InvalidTemperature;
     mWindDir.x = 0;
     mWindDir.y = 0;
     mWindDir.z = -1;
@@ -647,7 +648,7 @@ void Manager::onStageInit(StageType stage_type, bool is_demo, bool is_main_field
     mManualWindTimer = 0;
     mWindChangeFinalTimer = 0;
     mWeatherTypeTimer = 0;
-    _7d5 = false;
+    mWeatherBlending = false;
     mWeatherSetForDemo = false;
     mTempDirectTimer = 0;
     mTempDirectDayTimer = 0;
@@ -656,7 +657,7 @@ void Manager::onStageInit(StageType stage_type, bool is_demo, bool is_main_field
     mDirectionalLightVecB = {0, 1, 0};
     mDirectionalLightTimer = 0;
     mTempExtreme = TemperatureExtreme::None;
-    _79c = 0;
+    mTempExtremeTimer = 0;
 
     getTimeMgr()->reset();
     getSkyMgr()->reset();
@@ -666,16 +667,16 @@ void Manager::onStageInit(StageType stage_type, bool is_demo, bool is_main_field
     getShootingStarMgr()->spawnStar();
     getDofMgr()->reset();
 
-    _7ac = 0;
-    _770 = 0.0f;
+    mRemainsElectricTimer = 0;
+    mRemainsElectricDist = 0.0f;
     mIgnitedTimer = 0;
     mIgnitedLevel = 0;
     mIgnitedRadius = -1.0f;
     mIgnitedCenter = {0, 0, 0};
     updateRemainsType();
     updateGraphicsMap(mStageType);
-    _720 = 0;
-    _7b8 = 0;
+    mFocusDistMode = 0;
+    mFocusDistTimer = 0;
     mFocusDist = 100.0f;
     updateFieldType();
     mMapEdgeWindDirectionType = 0;
@@ -750,7 +751,7 @@ int Manager::getWeatherStormRate(Climate climate) const {
 }
 
 void Manager::calcManagers(sead::WorkerMgr* worker_mgr) {
-    if (_5e0.isOffBit(0))
+    if (mCalcFlags.isOffBit(0))
         worker_mgr = nullptr;
 
     sead::CoreIdMask cores{sead::CoreId::cMain, sead::CoreId::cSub1, sead::CoreId::cSub2};
@@ -840,13 +841,13 @@ float Manager::getDungeonLightLongitude() const {
 }
 
 void Manager::setCameraDistForRemainsElectric(sead::Vector3f pos) {
-    _7ac = 10;
-    _770 = (mCameraPos - pos).length();
+    mRemainsElectricTimer = 10;
+    mRemainsElectricDist = (mCameraPos - pos).length();
 }
 
 void Manager::setFocusDist(float dist) {
-    _720 = 2;
-    _7b8 = 2;
+    mFocusDistMode = 2;
+    mFocusDistTimer = 2;
     mFocusDist = dist;
 }
 
