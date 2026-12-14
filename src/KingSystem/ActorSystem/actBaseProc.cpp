@@ -165,7 +165,7 @@ bool BaseProc::startPreparingForPreDelete_() {
         return false;
 
     return !mBaseProcLinkData || mBaseProcLinkData->refCount() <= 0 ||
-           BaseProcMgr::instance()->getUnk3() || tera::checkTeraSystemStatus();
+           BaseProcMgr::instance()->getWorldResetCount() || tera::checkTeraSystemStatus();
 }
 
 void BaseProc::destruct_(int should_destruct) {

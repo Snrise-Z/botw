@@ -40,6 +40,7 @@ target_sources(uking PRIVATE
   actDropTable.h
   actDropTableEntry.h
   actDynamicActor.h
+  actEnemyAttackInterval.h
   actEquipDisplayChild.h
   actEventBindUnit.cpp
   actEventBindUnit.h

@@ -13,14 +13,14 @@ namespace uking {
 
 class nxargs {
     SEAD_SINGLETON_DISPOSER(nxargs)
-    nxargs() : mResField4{0}, mResField6{0}, mType{ArgsType::None}, mNumEntries{0} {}
+    nxargs() : mVersion{0}, mRevision{0}, mType{ArgsType::None}, mNumEntries{0} {}
     virtual ~nxargs();
 
 public:
     enum class LaunchParamFlag : u8 {
         None = 0,
         HasDropActor = 1,
-        _2 = 2,
+        UsePlayerTransform = 2,
     };
 
     struct LaunchParamEntrySpawnCondition {
@@ -74,8 +74,8 @@ public:
 
     struct ResLaunchParamDataHeader {
         char magic[4];
-        u16 _4;
-        u8 _6;
+        u16 version;
+        u8 revision;
         ArgsType type;
         u32 padding;
         u8 numEntries;
@@ -88,8 +88,8 @@ public:
     void createActorsFromArgs();
 
 private:
-    u16 mResField4;
-    u8 mResField6;
+    u16 mVersion;
+    u8 mRevision;
     ArgsType mType;
     u8 mNumEntries;
     sead::Buffer<LaunchParamEntry> mEntries;
