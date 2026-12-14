@@ -34,3 +34,11 @@ template class NodeMap<LayerHandle>;
 template class NodeMap<CameraMgrTask>;
 
 }  // namespace ksys::vlt
+
+// Delegates that are constructed locally by the entry-erasing helpers, which are not decompiled
+// yet. Their void return type means the (unrecovered) argument types do not affect the code, so
+// they are representative.
+namespace sead {
+template class Delegate2<ksys::vlt::NodeMap<ksys::vlt::LayerHandle>, void*, void*>;
+template class Delegate2<ksys::vlt::NodeMap<ksys::vlt::LayerHandle>::Map, void*, void*>;
+}  // namespace sead
