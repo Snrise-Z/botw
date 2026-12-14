@@ -124,7 +124,7 @@ private:
     u32 mLightMax;                           // 0x10
     Light* mLights;                          // 0x18
     u32 mValidNum;                           // 0x20
-    u32 _24;                                 // 0x24
+    u32 _24;                                 // 0x24 (not touched by any decompiled function)
     u32 mViewNum;                            // 0x28
     u32* mDrawLightNum;                      // 0x30
 };

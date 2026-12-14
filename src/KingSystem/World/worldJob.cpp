@@ -13,13 +13,13 @@ void Job::init(sead::Heap* heap) {
 
 void Job::invoke() {
     switch (Manager::instance()->getCalcType()) {
-    case CalcType::_0:
+    case CalcType::Normal:
         calc_();
         break;
-    case CalcType::_1:
+    case CalcType::Type1:
         calcType1_();
         break;
-    case CalcType::_2:
+    case CalcType::Type2:
         calcType2_();
         break;
     case CalcType::Invalid:
