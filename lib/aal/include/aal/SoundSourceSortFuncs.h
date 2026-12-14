@@ -23,6 +23,14 @@ public:
                                                          const SoundSource* rhs);
     static s32 comparePriorityLaterIgnoreStopOrVirtual(const SoundSource* lhs,
                                                        const SoundSource* rhs);
+
+private:
+    /// Quantises the source's aggregated priority to the integer the sort predicates order by.
+    static s32 getPriority(const SoundSource* source);
+
+    /// Like getPriority(), but sources that are stopping/stopped or virtualised are treated as
+    /// having priority 0.
+    static s32 getPriorityIgnoreStopOrVirtual(const SoundSource* source);
 };
 
 }  // namespace aal
