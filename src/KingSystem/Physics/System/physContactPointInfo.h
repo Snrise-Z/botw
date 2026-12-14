@@ -25,20 +25,25 @@ class ContactPointInfoBase : public sead::INamable {
 public:
     using Points = sead::Buffer<ContactPoint*>;
 
-    // FIXME: parameter names
-    ContactPointInfoBase(const sead::SafeString& name, int a, int b, int c)
-        : sead::INamable(name), mContactPointMode(a), _30(b), _34(c) {}
+    ContactPointInfoBase(const sead::SafeString& name, int mode, int only_penetrating_contacts,
+                         int skip_disabled_contacts)
+        : sead::INamable(name), mContactPointMode(mode),
+          mOnlyPenetratingContacts(only_penetrating_contacts),
+          mSkipDisabledContacts(skip_disabled_contacts) {}
     virtual ~ContactPointInfoBase() = default;
     virtual void freePoints() = 0;
 
-    u32 get30() const { return _30; }
-    void set30(u32 value) { _30 = value; }
+    u32 getOnlyPenetratingContacts() const { return mOnlyPenetratingContacts; }
+    void setOnlyPenetratingContacts(u32 value) { mOnlyPenetratingContacts = value; }
 
-    // TODO: rename
-    bool testContactPointDistance(float distance) const { return get30() == 0 || distance <= 0; }
+    /// Whether a contact with the given separating distance may be recorded. When
+    /// mOnlyPenetratingContacts is set, only penetrating contacts (distance <= 0) are accepted.
+    bool isContactPointDistanceAcceptable(float distance) const {
+        return getOnlyPenetratingContacts() == 0 || distance <= 0;
+    }
 
-    u32 get34() const { return _34; }
-    void set34(u32 value) { _34 = value; }
+    u32 getSkipDisabledContacts() const { return mSkipDisabledContacts; }
+    void setSkipDisabledContacts(u32 value) { mSkipDisabledContacts = value; }
 
     bool isLayerSubscribed(ContactLayer layer) const {
         const auto type = getContactLayerType(layer);
@@ -108,8 +113,10 @@ protected:
     /// Contact point registration mode. Values of 2 or more allow points to be registered even
     /// after the point buffer is full.
     u32 mContactPointMode{};
-    u32 _30{};
-    u32 _34{};
+    /// When non-zero, only penetrating contacts (separating distance <= 0) are recorded.
+    u32 mOnlyPenetratingContacts{};
+    /// When non-zero, contacts that have been disabled by a callback are not recorded.
+    u32 mSkipDisabledContacts{};
     sead::ListNode mListNode{};
 };
 
