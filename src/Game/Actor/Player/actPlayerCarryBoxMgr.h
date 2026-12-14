@@ -29,7 +29,8 @@ public:
         IsInactive = 1 << 0,
         IsReturningItems = 1 << 1,
         IsDemoActive = 1 << 2,
-        _80 = 1 << 7,
+        /// Set by calcPutMarkerMtx while the put marker is within range of the carried box.
+        IsPutMarkerInRange = 1 << 7,
     };
 
     virtual ~PlayerCarryBoxMgr();

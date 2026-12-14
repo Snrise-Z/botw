@@ -622,9 +622,10 @@ void CarriedItemSlots::launchItemBodiesTowardTarget(ksys::phys::RigidBody* box_b
             item_body->disableContactLayer(ksys::phys::ContactLayer::EntityGroundRough);
             item_body->disableContactLayer(ksys::phys::ContactLayer::EntityGroundSmooth);
             item_body->setGravityFactor(item_gravity);
-            item_body->setContactLayer(mgr->mFlags.isOn(PlayerCarryBoxMgr::Flag::_80) ?
-                                           ksys::phys::ContactLayer::EntitySmallObject :
-                                           ksys::phys::ContactLayer::EntityNoHit);
+            item_body->setContactLayer(
+                mgr->mFlags.isOn(PlayerCarryBoxMgr::Flag::IsPutMarkerInRange) ?
+                    ksys::phys::ContactLayer::EntitySmallObject :
+                    ksys::phys::ContactLayer::EntityNoHit);
             item_body->setSystemGroupHandler(mSystemGroupHandler2);
             item_body->setContactNone();
 
