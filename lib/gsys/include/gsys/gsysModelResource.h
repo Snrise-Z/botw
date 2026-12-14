@@ -9,11 +9,19 @@
 #include <math/seadVector.h>
 #include <nn/g3d/ResShaderArchive.h>
 #include <nn/g3d/g3d_ResFile.h>
+#include <nn/gfx/gfx_MemoryPool.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 
+#include <common/aglGPUMemAddr.h>
+#include <gsys/gsysG3dResAnimationEx.h>
 #include <gsys/gsysG3dResModelEx.h>
+#include <gsys/gsysMemBuffer.h>
 #include "KingSystem/Utils/Types.h"
+
+namespace nn::gfx {
+class ResTexture;
+}
 
 namespace gsys {
 
@@ -69,16 +77,52 @@ public:
 
     int getModelCount() const { return mResFile->mModelCount; }
 
+    /// Flags that control how the resource is initialized.
+    enum Flag {
+        Flag_BindTexture = 1 << 0,
+        Flag_CreateTextureInfo = 1 << 1,
+        Flag_CreateShapeInfo = 1 << 3,
+        Flag_CreateMaterialInfo = 1 << 4,
+        Flag_Initialized = 1 << 5,
+    };
+
 private:
+    /// One animation of the temporary table built while initializing the resource.
+    struct AnimEntry {
+        void* mAnimation;   // 0x00
+        const char* mName;  // 0x08
+    };
+    KSYS_CHECK_SIZE_NX150(AnimEntry, 0x10);
+
+    void initialize_(sead::Heap* heap, sead::Heap* heap2);
+
     u8 _0[0x38];
-    nn::g3d::ResFile* mResFile;         // 0x38
-    G3dResModelEx* mModels;             // 0x40
-    u8 _48[0x17c - 0x48];               // 0x48
-    u32 mFlags;                         // 0x17c
-    IModelResourceCallback* mCallback;  // 0x180
-    u8 _188[0x1d4 - 0x188];             // 0x188
-    u8 mBufferNum;                      // 0x1d4
+    nn::g3d::ResFile* mResFile;                 // 0x38
+    G3dResModelEx* mModels;                     // 0x40
+    nn::gfx::ResTexture** mTextures;            // 0x48
+    G3dResAnimationEx* mSkeletalAnimations;     // 0x50
+    G3dResAnimationEx* mMaterialAnimations[6];  // 0x58
+    u16 mMaterialAnimationCounts[6];            // 0x88
+    u8 _94[4];                                  // 0x94
+    u32 mShaderArchiveCount;                    // 0x98
+    u8 _9c[4];                                  // 0x9c
+    ModelShaderArchive* mShaderArchiveArray;    // 0xa0
+    u8 _a8[0x20];                               // 0xa8
+    MemBuffer mMaterialBuffer;                  // 0xc8
+    MemBuffer mBuffer;                          // 0xe8
+    agl::GPUMemBlock<u8> mMaterialObjBlock;     // 0x108
+    agl::GPUMemBlock<u8> mDisplayListBlock;     // 0x140
+    u32 mUsedSize;                              // 0x178
+    u32 mFlags;                                 // 0x17c
+    IModelResourceCallback* mCallback;          // 0x180
+    u8 _188[8];                                 // 0x188
+    sead::CriticalSection mCS;                  // 0x190
+    u8 _1d0[4];                                 // 0x1d0
+    u8 mBufferNum;                              // 0x1d4
+    u8 _1d5[3];                                 // 0x1d5
+    nn::gfx::MemoryPool mMaterialObjPool;       // 0x1d8
 };
+KSYS_CHECK_SIZE_NX150(ModelResource, 0x2f8);
 
 /// Manages the model resources that are currently loaded.
 class ModelResourceMgr : public sead::hostio::Node {
