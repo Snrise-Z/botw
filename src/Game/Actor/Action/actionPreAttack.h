@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+#include "Game/Actor/Damage/actIgnoreSmallHitDamageCallback.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -26,6 +28,10 @@ protected:
     sead::SafeString mASName_s{};
     // dynamic_param at offset 0x40
     sead::Vector3f* mTargetPos_d{};
+    // 0x48
+    uking::act::IgnoreSmallHitDamageCallback mDamageCallback;
+    // 0x70
+    sead::Matrix33f mRotationMtx;
 };
 
 }  // namespace uking::action

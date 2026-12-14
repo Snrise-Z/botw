@@ -48,11 +48,14 @@ public:
     struct CreateArg {
         CreateArg();
 
-        u32 _0;         // 0x0
-        u32 mNumViews;  // 0x4
-        u32 _8;         // 0x8
-        u32 _c;         // 0xc
-        u64 _10;        // 0x10
+        /// Maximum number of model units the model can hold.
+        u32 mModelUnitNum;  // 0x0
+        u32 mNumViews;      // 0x4
+        /// Four independent option bytes copied to the model's flags at create time.
+        u32 mCreateFlags;  // 0x8
+        u32 _c;            // 0xc
+        /// Opaque 64-bit value copied verbatim to the model.
+        u64 mUserData;  // 0x10
     };
     static_assert(sizeof(CreateArg) == 0x18, "CreateArg size mismatch");
 
@@ -88,10 +91,10 @@ public:
     const sead::PtrArray<ModelInfo>& getUnits() const { return mUnitAccess; }
 
     const sead::Matrix34f& getMatrix() const { return mMatrix; }
-    const sead::Vector3f& getScale() const { return _88; }
+    const sead::Vector3f& getScale() const { return mScale; }
 
     void setMtx(const sead::Matrix34f& mtx) {
-        _a0 |= 1;
+        mFlags |= 1;
         mMatrix = mtx;
         safeUpdateWorldMatrix();
     }
@@ -99,7 +102,7 @@ public:
     void updateWorldMatrix();
     /// Assigns the local matrix and marks it dirty, without recomputing the world matrix.
     void setMtxNoUpdate(const sead::Matrix34f& mtx) {
-        _a0 |= 1;
+        mFlags |= 1;
         mMatrix = mtx;
     }
 
@@ -117,9 +120,10 @@ private:
     sead::PtrArray<ModelInfo> mUnitAccess;
     sead::PtrArray<ModelInfo> _48;
     sead::Matrix34f mMatrix = sead::Matrix34f::ident;
-    sead::Vector3f _88 = sead::Vector3f::ones;
+    sead::Vector3f mScale = sead::Vector3f::ones;
     sead::Vector3f _94 = sead::Vector3f::ones;
-    u8 _a0 = true;
+    /// Bit 0 marks the local matrix dirty; cleared once the world matrix is recomputed.
+    u8 mFlags = true;
     bool _a1 = false;
     bool _a2 = true;
     bool _a3 = false;

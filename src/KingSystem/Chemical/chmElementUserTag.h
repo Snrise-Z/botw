@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/Physics/System/physUserTag.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -15,9 +16,10 @@ public:
     ~ElementUserTag() override = default;
 
 private:
-    Element* mElement;  // 0x08
-    void* _10;          // 0x10
+    Element* mElement = nullptr;  // 0x08
+    sead::Vector3f mPosition;     // 0x10
+    f32 mRadius = 1.0f;           // 0x1c
 };
-KSYS_CHECK_SIZE_NX150(ElementUserTag, 0x18);
+KSYS_CHECK_SIZE_NX150(ElementUserTag, 0x20);
 
 }  // namespace ksys::chm
