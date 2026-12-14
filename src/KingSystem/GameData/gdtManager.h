@@ -565,19 +565,22 @@ private:
         /// A data sync with the editor is in progress.
         Syncing = 0x200,
         SyncFlags = AllDataSent | Syncing,
-        _400 = 0x400,
+        /// A data sync with the editor has been requested.
+        RequestSyncData = 0x400,
         /// A flag was changed through the debug editor.
         ChangedByDebug = 0x800,
         /// Set once the manager has been initialised.
         Initialized = 0x1000,
         /// Makes getRevivalFlagHandle return an invalid handle while set.
         RevivalFlagDisabled = 0x2000,
-        _4000 = 0x4000,
+        /// Enables the creation of revival flag handles.
+        RevivalFlagsEnabled = 0x4000,
         /// Requires a flag handle to carry the current prefix and masks it off before use.
         CheckFlagHandlePrefix = 0x8000,
         /// S32 increments are applied immediately instead of through the deferred writer.
         ImmediateFlagIncrements = 0x10000,
-        _20000 = 0x20000,
+        /// Flag changes are applied immediately instead of through the deferred writer.
+        ImmediateFlagChanges = 0x20000,
         /// Save data is being loaded; flag writes are ignored.
         LoadingSaveData = 0x40000,
         /// The retry buffer must not be destroyed while set.
@@ -588,12 +591,15 @@ private:
 
     enum class ResetFlag {
         // The bit positions match the corresponding ResetType values.
+        ResetOnBloodMoon = 0x2,
+        ResetOnStageGeneration = 0x4,
         ResetAtMidnight = 0x8,
         ResetOnAnimalMasterAppearance = 0x10,
     };
 
     enum class SyncFlag {
-        _1 = 0x1,
+        /// Mirrors TriggerParam::BitFlag::SaveBufferHasCopyRecords.
+        SaveBufferHasCopyRecords = 0x1,
         /// Mirrors TriggerParam::BitFlag::MergeCopyRecordsState1.
         MergeCopyRecordsState1 = 0x2,
         /// Mirrors TriggerParam::BitFlag::MergeCopyRecordsState2.
