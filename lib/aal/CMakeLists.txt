@@ -52,12 +52,15 @@ add_library(aal OBJECT
   include/aal/LoopAssetListReader.h
   include/aal/Meter.h
   include/aal/NamedObj.h
+  include/aal/RequestSoundLimiter.h
   include/aal/Shape.h
   include/aal/ShapeMgr.h
   include/aal/ShapeTemplate.h
   include/aal/SimpleTimedFader.h
+  include/aal/SoundGroup.h
   include/aal/SoundParam.h
   include/aal/SoundSource.h
+  include/aal/SoundSourceSortFuncs.h
   include/aal/SoundSourceUnifier.h
   include/aal/SoundSourceUnifierCondition.h
   include/aal/SoundSourceUnifierSource.h
@@ -77,6 +80,7 @@ add_library(aal OBJECT
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/SoundThread.h
+  src/aal/RequestSoundLimiter.cpp
   src/Arbiter.cpp
   src/AudioMetaReader.cpp
   src/AuxBusMgr.cpp
