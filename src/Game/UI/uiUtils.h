@@ -20,9 +20,11 @@ class Pane;
 }
 
 namespace eui {
+class ControlBase;
 class LayoutEx;
 class MessageString;
 class Screen;
+class TraceGaugeControl;
 }  // namespace eui
 
 namespace uking::ui {
@@ -38,6 +40,11 @@ void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
 
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
+
+/// @return the given screen's active control, if it is of the kind that handles the on-screen
+/// cursor, or null otherwise.
+/// The body (0x71010aa9d0) has not been decompiled yet; only its signature is known.
+eui::ControlBase* getActiveControlIfAny(eui::Screen* screen);
 
 /// Returns whether the given active event name belongs to an NPC or horse god that must keep its
 /// models loaded.
@@ -99,7 +106,9 @@ ui::EquipmentSlot getEquipmentSlot(act::CreateEquipmentSlot slot);
 bool createEquipmentFromItem(const ui::PouchItem* item, const sead::SafeString& caller);
 
 /// Fills in the localized name of the given item.
-void getItemNameMessage(const sead::SafeString& name, eui::MessageString& out);
+/// @return whether a localized name was found.
+/// The body (0x7100aa2bdc) has not been decompiled yet; only its signature is known.
+bool getItemNameMessage(const sead::SafeString& name, eui::MessageString& out);
 
 /// Looks up the message with id @a id in @a message_set and stores it in @a out.
 /// The body (0x7100aa248c) has not been decompiled yet; only its signature is known.
@@ -125,6 +134,26 @@ void setWidgetString(eui::LayoutEx* layout, const sead::SafeString& widget_name,
 /// Formats @p value as the special attack power marker into @p out.
 /// @return whether @p value is a special attack power value.
 bool formatSpecialAttackPower(s32 value, sead::BufferedSafeString* out);
+
+/// Looks up the icon frame for the given weapon/armor bonus and stores it in @p frame.
+/// The body (0x7100aa4a4c) has not been decompiled yet; only its signature is known.
+bool getBonusIconFrame(s32 bonus_id, f32* frame);
+
+/// Looks up the localized name of the given weapon/armor bonus.
+/// The body (0x7100aa69b4) has not been decompiled yet; only its signature is known.
+void getBonusName(s32 bonus_id, eui::MessageString& name);
+
+/// Computes @p value as a fraction of @p max and stores the result in @p out.
+/// The body (0x7100aa8fcc) has not been decompiled yet; only its signature is known.
+void calcGaugePercent(f32 value, f32 max, f32* out);
+
+/// Returns the gauge control that the given parts layout describes.
+/// The body (0x71009f4ae8) has not been decompiled yet; only its signature is known.
+eui::TraceGaugeControl* findControlByLayoutTyped(ScreenEx* screen, eui::LayoutEx* layout);
+
+/// Looks up the align pane with the given name in the given layout.
+/// The body (0x71009b0b44) has not been decompiled yet; only its signature is known.
+nn::ui2d::Pane* findAlignPaneByNameMaybe(eui::LayoutEx* layout, const char* name);
 
 /// Moves @p value towards @p target, limited by the frame delta of @p screen.
 f32 approachFloatByFrameRate(ScreenEx* screen, f32* value, f32 target, f32 speed, f32 max_step,
@@ -241,6 +270,10 @@ void setDispHeartGauge(bool display, bool display_ex, bool get_demo);
 /// Resets the heart gauge state.
 /// The body (0x7100a94af0) has not been decompiled yet; only its signature is known.
 void resetHeartGaugeState();
+
+/// Fades out the slow-motion screen effect.
+/// The body (0x7100a94f2c) has not been decompiled yet; only its signature is known.
+void fadeSlowEffect();
 
 /// Toggles the display of the stamina gauge and its extra-stamina variant.
 /// The bodies (0x71009452a4, 0x71009452b4) have not been decompiled yet; only their signatures are

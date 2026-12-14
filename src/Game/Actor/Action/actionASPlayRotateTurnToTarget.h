@@ -28,6 +28,10 @@ protected:
     sead::SafeString mASName_s{};
     // dynamic_param at offset 0x48
     sead::Vector3f* mTargetPos_d{};
+    // Fields not decompiled yet.
+    sead::Vector3f _50 = sead::Vector3f::zero;  // 0x50
+    u8 _5c[0x15]{};                             // 0x5c
+    u8 _71[0x7];                                // 0x71
 };
 
 }  // namespace uking::action
