@@ -116,6 +116,8 @@ public:
 
     const util::MatrixT4x3fType& GetMtx() const { return mMtx; }
 
+    Pane* GetParent() const { return mParent; }
+
 protected:
     virtual void LoadMtx(DrawInfo&);
     virtual Pane* FindPaneByNameRecursive(const char*);
