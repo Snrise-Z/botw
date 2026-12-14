@@ -159,6 +159,12 @@ bool checkNavMeshLineOfSightFromActorToPosMaybe(f32 length, f32 angle, ksys::act
 bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix34f& mtx,
                                    f32 angle);
 
+/// @return whether @a pos lies within the cone at @a cone_pos facing @a cone_dir and whether the
+/// line of sight from @a cone_pos to @a pos, raised by @a ray_height, is unobstructed.
+bool isPosInConeAndUnobstructed(const sead::Vector3f& pos, const sead::Vector3f& cone_pos,
+                                const sead::Vector3f& cone_dir, f32 range, f32 height_min,
+                                f32 height_max, f32 cone_angle, f32 dist, f32 ray_height);
+
 /// Writes the terrain height at @a pos to @a height.
 /// @return whether a terrain height could be determined for @a pos.
 bool getTerrainHeight(f32* height, const sead::Vector3f& pos);
