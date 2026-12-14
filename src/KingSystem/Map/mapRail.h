@@ -68,6 +68,10 @@ public:
     const u32& getHashId() const;
     const char* getUniqueName() const;
 
+    /// @return the "WaitASKeyName" of the rail point @a idx, or an empty string if the point
+    /// does not specify one.
+    const char* getPointWaitASKeyName(s32 idx) const;
+
     enum class Flag : u32 {
         Closed = 1 << 0,
         Bezier = 1 << 1,
