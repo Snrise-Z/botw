@@ -17,6 +17,8 @@
 #include "KingSystem/System/UI/euiLetterAnimControl.h"
 #include "KingSystem/System/UI/euiNwAllocator.h"
 #include "KingSystem/System/UI/euiScreen.h"
+#include "KingSystem/System/UI/euiTagProcessor.h"
+#include "KingSystem/System/UI/euiTextSearcher.h"
 #include "KingSystem/System/UI/nnFontTagProcessorBase.h"
 
 namespace eui {
@@ -44,7 +46,8 @@ TextBoxEx::TextBoxEx(const nn::ui2d::ResTextBox* res, const nn::ui2d::ResTextBox
     : nn::ui2d::TextBox(nullptr,
                         static_cast<sead::GraphicsNvn*>(sead::Graphics::instance())->getDevice(),
                         param, res, res2, args) {
-    nn::font::TagProcessorBase<char16_t>* tag_processor = args.mTextSearcher->mTagProcessor;
+    const eui::TextSearcher* searcher = static_cast<const eui::TextSearcher*>(args.mTextSearcher);
+    nn::font::TagProcessorBase<u16>* tag_processor = searcher->getTagProcessor();
     const bool changed = mTagProcessor != tag_processor;
     mTextFlags = static_cast<u8>((mTextFlags & 0xbf) | (changed ? 0x04 : 0));
     if (changed)
@@ -164,25 +167,28 @@ bool TextBoxEx::InitializeStringWithTextSearcherInfo(nn::gfx::Device* device,
         extra_length = area_lines * 2 + (letter_anim ? 10 : 0);
     }
 
-    if (info.text != nullptr) {
+    if (info.mString != nullptr) {
         sead::WFixedSafeString<2048> buffer;
         u32 out_length = 0;
         u32 line_count = 0;
-        doPreprocess_(&buffer, &out_length, &line_count, info.text, info.textLength, -1, false,
-                      nullptr);
+        doPreprocess_(&buffer, &out_length, &line_count, info.mString,
+                      static_cast<u32>(info.mLength), -1, false, nullptr);
         if (out_length == 0 || line_count == 0) {
             out_length = 1;
             line_count = 1;
         }
 
         u32 buffer_length = static_cast<u32>(out_length) + (letter_anim ? 10 : 0);
-        buffer_length = sead::Mathu::max(buffer_length, info.bufferLength);
+        buffer_length = sead::Mathu::max(buffer_length, static_cast<u32>(info.mPage));
         buffer_length = sead::Mathu::max(buffer_length, static_cast<u32>(extra_length));
-        u32 buffer_capacity = sead::Mathu::max(static_cast<u32>(line_count), info.bufferLength);
+        u32 buffer_capacity =
+            sead::Mathu::max(static_cast<u32>(line_count), static_cast<u32>(info.mPage));
         buffer_capacity = sead::Mathu::max(buffer_capacity, static_cast<u32>(area_lines));
-        if (info.lineCount >= 1) {
-            buffer_length = sead::Mathu::max(buffer_length, static_cast<u32>(info.lineCount) * 2);
-            buffer_capacity = sead::Mathu::max(buffer_capacity, static_cast<u32>(info.lineCount));
+        if (info.mMessageIndex >= 1) {
+            buffer_length =
+                sead::Mathu::max(buffer_length, static_cast<u32>(info.mMessageIndex) * 2);
+            buffer_capacity =
+                sead::Mathu::max(buffer_capacity, static_cast<u32>(info.mMessageIndex));
         }
 
         AllocateStringBuffer(device, static_cast<u16>(buffer_length),
@@ -193,11 +199,11 @@ bool TextBoxEx::InitializeStringWithTextSearcherInfo(nn::gfx::Device* device,
     }
 
     if (extra_length != 0) {
-        if (info.lineCount >= 1) {
-            const u32 length = static_cast<u32>(info.lineCount) * 2 + (letter_anim ? 10 : 0);
+        if (info.mMessageIndex >= 1) {
+            const u32 length = static_cast<u32>(info.mMessageIndex) * 2 + (letter_anim ? 10 : 0);
             extra_length =
                 static_cast<s32>(sead::Mathu::max(static_cast<u32>(extra_length), length));
-            area_lines = sead::Mathi::max(area_lines, info.lineCount);
+            area_lines = sead::Mathi::max(area_lines, info.mMessageIndex);
         }
         AllocateStringBuffer(device, static_cast<u16>(extra_length), static_cast<u16>(area_lines));
     }
@@ -242,15 +248,16 @@ s32 TextBoxEx::doPreprocess_(sead::BufferedSafeStringBase<char16_t>* out, u32* o
         max_line_count = static_cast<s32>(excess / (mFontSize.height + mLineSpacing)) + 1;
 
     if (!isWordwrapOn_())
-        return mTagProcessor->Preprocess(out->getBuffer(), out_length, line_count,
-                                         static_cast<u32>(out->getBufferSize()), str, length, arg,
+        return mTagProcessor->Preprocess(reinterpret_cast<u16*>(out->getBuffer()), out_length,
+                                         line_count, static_cast<u32>(out->getBufferSize()),
+                                         reinterpret_cast<const u16*>(str), length, arg,
                                          max_line_count, flag, context);
 
     sead::WFixedSafeString<2048> buffer;
     u32 buffer_length = 0;
-    const s32 result =
-        mTagProcessor->Preprocess(buffer.getBuffer(), &buffer_length, line_count, 2048, str, length,
-                                  arg, max_line_count, flag, context);
+    const s32 result = mTagProcessor->Preprocess(
+        reinterpret_cast<u16*>(buffer.getBuffer()), &buffer_length, line_count, 2048,
+        reinterpret_cast<const u16*>(str), length, arg, max_line_count, flag, context);
 
     nn::font::TextWriterBase<u16> writer;
     SetupTextWriter(&writer);

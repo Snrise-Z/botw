@@ -16,7 +16,7 @@ GameConfig::FileWriteCallback::~FileWriteCallback() {
 
 GameConfig::GameConfig() {
     sInstancePtr = this;
-    _3d9 = true;
+    mSkipBymlSarcSizeCheck = true;
     _3d1 = false;
 }
 

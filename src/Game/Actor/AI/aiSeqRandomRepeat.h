@@ -15,13 +15,22 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFinished() const override;
+    bool isChangeable() const override;
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mMinActionNum_s{};
     // static_param at offset 0x40
     const int* mMaxActionNum_s{};
     // static_param at offset 0x48
     const bool* mIsEndChangeable_s{};
+    /// Number of times the child action may still be repeated.
+    // 0x50
+    s32 mCount{};
 };
+KSYS_CHECK_SIZE_NX150(SeqRandomRepeat, 0x58);
 
 }  // namespace uking::ai

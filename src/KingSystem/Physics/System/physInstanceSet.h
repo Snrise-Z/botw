@@ -53,6 +53,8 @@ public:
         MapConstActive = 1 << 9,
         /// The actor name contains "Viewer_ConstPassive".
         ViewerConstPassive = 1 << 10,
+        /// Set by ForkAlwaysSetModelEffect to make the actor use its model effect.
+        ModelEffect = 1 << 17,
         _200000 = 1 << 21,
         Cloth1 = 1 << 22,
         Cloth2 = 1 << 23,
@@ -75,6 +77,8 @@ public:
     void clothVisibleStuff();
     void setInDemo();
     void resetInDemo();
+    /// Enables the actor's model effect.
+    void enableModelEffect() { mFlags.set(Flag::ModelEffect); }
     void clothVisibleStuff_0(s32 setting);
     void sub_7100FB9BAC(InstanceSet* other);
     u32 sub_7100FB9C2C() const;
@@ -88,6 +92,9 @@ public:
         return mSystemGroupHandlers[layer];
     }
     void* sub_7100FBAEDC(s32 rigidbody_idx, s32 ragdoll_idx) const;
+    /// Searches the instance's rigid body sets for @a body; if found, updates its parameter.
+    /// The body (0x7100fbaf18) has not been decompiled yet; only its signature is known.
+    bool sub_7100FBAF18(RigidBody* body);
     void sub_7100FBB00C(RigidBody* body, RigidBodyParam* param);
     void setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f32 scale);
     void setMtx_x(const sead::Matrix34f& mtx, bool a2, bool a3, bool a4);
@@ -96,6 +103,15 @@ public:
     RigidBody* findRigidBody(const sead::SafeString& name) const;
     RigidBodySet* findBodyGroupByName(const sead::SafeString& name) const;
     RigidBodySet* findBodyGroupByName(const sead::SafeString& name);
+    /// Returns the index of the rigid body set with the given name, or -1 if there is none.
+    /// The body (0x7100fbb668) has not been decompiled yet; only its signature is known.
+    s32 findBodyGroupIndexByName(const sead::SafeString& name) const;
+    /// Returns the rigid body set at @a idx, or nullptr if the index is out of range.
+    RigidBodySet* getRigidBodySet(s32 idx) const {
+        if (static_cast<u32>(idx) >= static_cast<u32>(mRigidBodySets.size()))
+            return nullptr;
+        return mRigidBodySets[idx];
+    }
     bool initContactInfo(sead::Heap* heap);
     s32 findContactPointInfo(const sead::SafeString& name) const;
     s32 findCollisionInfo(const sead::SafeString& name) const;

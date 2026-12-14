@@ -8,6 +8,7 @@
 
 namespace ksys::chm {
 
+class ObjectHolder;
 class World;
 
 /// A chemical object: tracks the accumulated chemical state of an actor/rigid body.
@@ -39,7 +40,7 @@ private:
     u8 _8 = 0;                                   // 0x08
     u32 _c = 0;                                  // 0x0c
     u32 mElementType = 0;                        // 0x10
-    void* _18 = nullptr;                         // 0x18
+    ObjectHolder* mHolder = nullptr;             // 0x18
     u8 _20[0x40] = {};                           // 0x20
     World* mWorld = nullptr;                     // 0x60
     u64 _68 = 0;                                 // 0x68

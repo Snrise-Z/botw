@@ -16,11 +16,23 @@ class CharacterController {
 public:
     void sub_7100F5EC30();
     void sub_7100F60604();
+    /// Enabled or disabled character state changes for free-moving demos.
+    /// The body (0x7100f5f458) has not been decompiled yet; only its signature is known.
+    void sub_7100F5F458(u64 state);
+    /// Sets the controller's free-moving gravity factor.
+    /// The body (0x7100f5eeb8) has not been decompiled yet; only its signature is known.
+    void sub_7100F5EEB8(f32 gravity_factor);
     void enableContactLayer(ContactLayer);
     void disableContactLayer(ContactLayer);
 
     RigidBody* getRigidBody() const;
     ContactPointInfo* getContactPointInfo() const;
+
+    /// Returns the state of the controller's character context.
+    s32 getState() const;
+
+    /// Whether the controller's character context reports ground contact.
+    bool isTouchingGround() const;
 
     /// Sets the movement speed forwarded to the controller's character states.
     /// The body (0x7100f5e7f0) has not been decompiled yet; only its signature is known.
@@ -82,6 +94,20 @@ private:
 public:
     /// State used by the prey AI to detect a special motion state.
     /* 0x18c */ s32 mState;
+
+private:
+    u8 _190[0x210 - 0x190];  // 0x190
+
+public:
+    /// Depth of the water surrounding the character controller.
+    /* 0x210 */ f32 mWaterDepth;
+
+private:
+    u8 _214[0x240 - 0x214];  // 0x214
+
+public:
+    /// Movement velocity requested through setCharacterControllerFrameVelocity.
+    /* 0x240 */ sead::Vector3f mFrameVelocity{};
 };
 
 }  // namespace ksys::phys

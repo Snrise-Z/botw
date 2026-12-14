@@ -6,6 +6,7 @@ target_sources(uking PRIVATE
   aglDrawMethod.h
   aglFxOccludedEffectMgr.h
   aglFxOfxBase.h
+  aglFxRadialBlur.h
   aglGPUMemAddrBase.h
   aglIndexStream.h
   aglIndexStreamBlock.h
@@ -15,7 +16,14 @@ target_sources(uking PRIVATE
   aglOcclusionQuery.h
   aglOcclusionQueryBoundBox3f.h
   aglOcclusionQuerySphere3f.h
+  aglPlanarReflection.h
+  aglProjectionShadow.h
   aglRenderer.h
+  aglShadowMask.h
+  aglShadowPrePass.h
+  aglSSAO.h
+  aglSSSSS.h
+  aglStaticDepthShadow.h
   aglTextureDataAccessor.h
   aglTextureSampler.h
   aglUniformBlock.h

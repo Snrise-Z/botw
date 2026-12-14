@@ -13,7 +13,7 @@ namespace ksys::chm {
 class ElementBase {
     SEAD_RTTI_BASE(ElementBase)
 public:
-    explicit ElementBase(sead::Heap* heap) : _8(heap) {}
+    explicit ElementBase(sead::Heap* heap) : mHeap(heap) {}
 
     virtual void m2();
     virtual void m3();
@@ -55,7 +55,7 @@ public:
     virtual void m38();
 
 protected:
-    sead::Heap* _8;  // 0x08
+    sead::Heap* mHeap;  // 0x08
 };
 KSYS_CHECK_SIZE_NX150(ElementBase, 0x10);
 

@@ -19,7 +19,8 @@ class RigidBody;
 
 namespace uking::act {
 class MessageSenderBroadCast;
-}
+class NavSearchControl;
+}  // namespace uking::act
 
 namespace uking::ai {
 
@@ -51,6 +52,13 @@ bool isLinkedNpcFlagBit2000Set(ksys::act::BaseProcLink* link);
 
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
+
+/// Returns the link to an aware player actor near @a actor, or the dummy link if there is none.
+ksys::act::BaseProcLink* findAwarePlayerInNearRange(ksys::act::Actor* actor);
+
+/// Returns the nav search control of @a actor if it is an enemy, or nullptr.
+/// The body (0x71005e2bcc) has not been decompiled yet; only its signature is known.
+uking::act::NavSearchControl* getEnemyNavSearchControl(ksys::act::Actor* actor);
 
 /// Returns the position of the actor's current enemy target that the actor should pay attention
 /// to, or the zero vector if there is no target.
@@ -115,6 +123,9 @@ void requestEquippedWeaponAction(ksys::act::Actor* actor, s32 weapon_idx,
 /// Returns whether @a actor's equipped weapon in slot @a weapon_idx has an arrow nocked.
 bool isEquippedWeaponArrowNocked(ksys::act::Actor* actor, s32 weapon_idx);
 
+/// Returns whether @a actor's equipped weapon in slot @a weapon_idx is prepared to fire.
+bool isEquippedWeaponPreparedMaybe(ksys::act::Actor* actor, s32 weapon_idx);
+
 /// Returns whether @a actor can perform a backwards swift attack against a target that is within
 /// @a dist and @a angle (in radians) of it.
 bool canBackSwiftAttack(f32 dist, f32 angle, ksys::act::Actor* actor);
@@ -155,6 +166,18 @@ bool hasPlacementRails(ksys::act::Actor* actor);
 /// Returns whether @a actor should warp back to its placement rail because of its LOD.
 /// The body (0x71005e2128) has not been decompiled yet; only its signature is known.
 bool isEnemyForceWarpReturnLOD(ksys::act::Actor* actor);
+
+/// Drops every weapon held by @a actor, giving each one the velocity @a drop_velocity.
+/// @a a, @a b, @a c and @a d are forwarded verbatim to the weapon-specific drop routine (they
+/// control the extra drop behaviour); their exact meaning is not known yet.
+/// @return whether the actor was a CombatActor or NPC that the weapons could be dropped from.
+/// The body (0x71005d8748) has not been decompiled yet; only its signature is known.
+bool dropAllWeapons(ksys::act::Actor* actor, const sead::Vector3f* drop_velocity, bool a, bool b,
+                    void* c, bool d);
+
+/// Makes the model unit at @a visible_idx visible and the model unit at @a hidden_idx invisible.
+/// The body (0x71005e01cc) has not been decompiled yet; only its signature is known.
+void switchModelUnitVisibility(ksys::act::Actor* actor, s32 visible_idx, s32 hidden_idx);
 
 }  // namespace uking::ai
 

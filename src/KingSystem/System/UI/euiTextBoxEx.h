@@ -27,7 +27,7 @@ public:
         nn::util::IntrusiveListMemberNodeTraits<ControlBase, &ControlBase::m_Link, ControlBase>>;
 
     /// Callback that finds the position at which a line has to be broken.
-    class WordWrapCallback : public nn::font::WordWrapCallback {
+    class WordWrapCallback : public nn::ui2d::TextBox::WordWrapCallback {
     public:
         explicit WordWrapCallback(nn::font::TextWriterBase<u16>* writer) : mWriter(writer) {}
 
