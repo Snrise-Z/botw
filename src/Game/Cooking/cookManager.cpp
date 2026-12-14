@@ -218,7 +218,8 @@ void CookingMgr::cookHandleMonsterExtract([[maybe_unused]] const IngredientArray
     }
 }
 
-// NON_MATCHING
+// NON_MATCHING: the maxed-recover/maxed-vitality checks and the random fallback are ordered
+// differently and the function size differs; the same values are computed.
 void CookingMgr::cookHandleCrit([[maybe_unused]] const IngredientArray& ingredients,
                                 CookItem& cook_item) const {
     enum Bonus {
@@ -323,7 +324,7 @@ void CookingMgr::cookCalcSpiceBoost(const IngredientArray& ingredients, CookItem
         if (ingredients[i].actor_data.tryGetIntByKey(&int_val, "cookSpiceBoostMaxHeartLevel") &&
             int_val > 0) {
             // i < 1 check needs to come after others.
-            for ([[maybe_unused]] int _ = 0; i < 1; i++) {
+            for ([[maybe_unused]] int unused = 0; i < 1; i++) {
                 if (cook_item.effect_id == CookEffectId::LifeMaxUp) {
                     cook_item.vitality_boost += (f32)int_val;
                 }
@@ -333,7 +334,7 @@ void CookingMgr::cookCalcSpiceBoost(const IngredientArray& ingredients, CookItem
         if (ingredients[i].actor_data.tryGetIntByKey(&int_val, "cookSpiceBoostStaminaLevel") &&
             int_val > 0) {
             // i < 1 check needs to come after others.
-            for ([[maybe_unused]] int _ = 0; i < 1; i++) {
+            for ([[maybe_unused]] int unused = 0; i < 1; i++) {
                 if (cook_item.effect_id == CookEffectId::GutsRecover ||
                     cook_item.effect_id == CookEffectId::ExGutsMaxUp) {
                     cook_item.vitality_boost += (f32)int_val;
@@ -743,7 +744,8 @@ void CookingMgr::init(sead::Heap* heap) {
     }
 }
 
-// NON_MATCHING
+// NON_MATCHING: the stack frame, argument setup and recipe-scanning branch layout differ and the
+// function size differs; the same logic is followed.
 bool CookingMgr::cook(const CookArg& arg, CookItem& cook_item,
                       const CookingMgr::BoostArg& boost_arg) {
     ksys::act::InfoData* actor_info_data = ksys::act::InfoData::instance();
