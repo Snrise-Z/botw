@@ -36,6 +36,7 @@ target_sources(uking PRIVATE
   actGanonBeastGrudgeMarkMgr.h
   actGuardianAimBeamState.cpp
   actGuardianAimBeamState.h
+  actLastBoss.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h

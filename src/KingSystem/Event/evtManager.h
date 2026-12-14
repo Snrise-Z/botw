@@ -128,6 +128,8 @@ public:
     ActorFactory* getActorFactory() const { return mActorFactory; }
     void setActorFactory(ActorFactory* factory) { mActorFactory = factory; }
 
+    EventSysActors* getEventSysActors() const { return mEventSysActors; }
+
     EventFlowMgr* getEventFlowMgr() const { return mEventFlowMgr; }
 
     void incrementAliveEventFlowCount();
