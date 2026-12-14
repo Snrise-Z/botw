@@ -19,8 +19,8 @@ RootAi::~RootAi() {
     mBehaviors.finalize();
     mAis.finalize();
     mActions.finalize();
-    if (_140)
-        delete _140;
+    if (mActionContextMgr)
+        delete mActionContextMgr;
 }
 
 bool RootAi::loadMapUnitParams(const AIDef& def, sead::Heap* heap) {
@@ -156,13 +156,13 @@ bool RootAi::init_(sead::Heap*) {
 }
 
 void RootAi::enter_(InlineParamPack*) {
-    _16c.makeAllZero();
-    _16e.makeAllZero();
+    mRootAiFlags.makeAllZero();
+    mPrevRootAiFlags.makeAllZero();
 
     if (mI == 1) {
         if (isNPCProfile(mActor)) {
             changeChild(1, nullptr);
-            _16c.setDirect(_16c.getDirect() | 0x40);
+            mRootAiFlags.setDirect(mRootAiFlags.getDirect() | 0x40);
         } else {
             changeChild(0u, nullptr);
         }
@@ -177,41 +177,42 @@ void RootAi::enter_(InlineParamPack*) {
 }
 
 void RootAi::leave_() {
-    if (_138) {
-        for (auto* behavior = _138; behavior; behavior = behavior->leaveIfPending()) {
+    if (mDynamicParamBehaviors) {
+        for (auto* behavior = mDynamicParamBehaviors; behavior;
+             behavior = behavior->leaveIfPending()) {
         }
 
-        for (auto* behavior = _138; behavior;) {
+        for (auto* behavior = mDynamicParamBehaviors; behavior;) {
             auto* next = behavior->enterIfPending();
-            behavior->_20 = nullptr;
+            behavior->mNextDynamicParams = nullptr;
             behavior = next;
         }
     }
 
-    _138 = nullptr;
+    mDynamicParamBehaviors = nullptr;
     if (mI == 5)
         mI = 0;
 }
 
 void RootAi::setBehavior(Behavior* behavior) {
     behavior->set(&mBehaviorsByStopAndCalcTiming[behavior->isNoStop()][behavior->getCalcTiming()],
-                  &_138);
+                  &mDynamicParamBehaviors);
 }
 
 void RootAi::resetBehavior(Behavior* behavior) {
     behavior->reset(&mBehaviorsByStopAndCalcTiming[behavior->isNoStop()][behavior->getCalcTiming()],
-                    &_138);
+                    &mDynamicParamBehaviors);
 }
 
 void RootAi::onActorPreDelete1() {
-    if (_14e)
+    if (mPreDeleteDone)
         return;
 
     mActions.onPreDelete();
     mAis.onPreDelete();
     mBehaviors.onPreDelete();
     mQueries.onPreDelete();
-    _14e = 1;
+    mPreDeleteDone = 1;
 }
 
 bool RootAi::cleanUp() {
@@ -242,7 +243,7 @@ const char* getDefaultActionName(s32) {
 // flag fields into a single word store (we emit separate byte stores), keeps different temporaries
 // for the child index search, and omits some redundant sign checks; the logic is identical.
 bool RootAi::createAiClass(InstParamPack::Buffer* params, sead::Heap* heap) {
-    _140 = new (heap) SomeStruct();
+    mActionContextMgr = new (heap) ActionContextMgr();
 
     auto* actor = mActor;
 

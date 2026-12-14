@@ -32,7 +32,15 @@ public:
 private:
     /* 0xe74 */ u8 _e74[0x1128 - 0xe74];
     /* 0x1128 */ ksys::act::ActorParts mPartsActorList;
-    /* 0x1140 */ u8 _1140[0x168c - 0x1140];
+    /* 0x1140 */ u8 _1140[0x14e8 - 0x1140];
+
+public:
+    /// State flags used by the `LastBoss` AI: bit 0 is set once the fight has moved on to its
+    /// second half, bit 1 enables the beam attack.
+    /* 0x14e8 */ sead::BitFlag32 mStateFlags;
+
+private:
+    /* 0x14ec */ u8 _14ec[0x168c - 0x14ec];
 
 public:
     /* 0x168c */ s32 mLife = 0;

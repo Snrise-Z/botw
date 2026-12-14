@@ -11,6 +11,10 @@ namespace sead {
 class Heap;
 }
 
+namespace ksys::act {
+class Actor;
+}
+
 namespace ksys::evt {
 
 class EventSysActors {
@@ -18,6 +22,9 @@ public:
     EventSysActors();
     void loadEventSystemActors(sead::Heap* heap);
     bool finishedLoading();
+
+    /// Returns the event system actor for the current core, or nullptr if there is none.
+    act::Actor* getActor();
 
     // Mirrors the virtual functions of ksys::GameConfig, whose polymorphic interface is not
     // modelled in GameConfig.h yet. The slot order matches the original vtable.

@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 
+#include "Game/Actor/Camera/actCameraControlBlock.h"
 #include "Game/Actor/Camera/actCameraSnapshotState.h"
 
 namespace uking::act {
@@ -14,9 +15,14 @@ public:
     CameraSnapshotState& getSnapshotState() { return mSnapshotState; }
     const CameraSnapshotState& getSnapshotState() const { return mSnapshotState; }
 
+    CameraControlBlock& getControlBlock() { return mControlBlock; }
+    const CameraControlBlock& getControlBlock() const { return mControlBlock; }
+
 private:
     // 0x000
-    u8 _0[0xf90];
+    u8 _0[0x860];
+    // 0x860
+    CameraControlBlock mControlBlock;
     // 0xf90
     CameraSnapshotState mSnapshotState;
 };

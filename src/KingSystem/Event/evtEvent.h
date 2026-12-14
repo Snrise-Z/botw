@@ -42,8 +42,8 @@ public:
     struct InitArg {
         sead::Heap* mHeap;                     // 0x00
         Context* mContext;                     // 0x08
-        const char* _10;                       // 0x10
-        const char* _18;                       // 0x18
+        const char* mEventName;                // 0x10
+        const char* mEntryPointName;           // 0x18
         s32 mMode;                             // 0x20
         s32 mModeOverride;                     // 0x24
         const char* mMovie;                    // 0x28
@@ -119,7 +119,8 @@ public:
         /// The event is the active event (initEventAndReport() was called with
         /// update_active_event).
         IsActiveEvent = 0x40000000000,
-        _80000000000 = 0x80000000000,
+        /// Set from InitArg::mHasMovie; an event with a movie is not loaded as a simple child flow.
+        HasMovie = 0x80000000000,
         /// The event activates awareness tracking while it runs.
         ActivatesAwareness = 0x400000000000,
     };
