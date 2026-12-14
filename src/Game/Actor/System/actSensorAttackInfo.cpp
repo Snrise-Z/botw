@@ -58,8 +58,8 @@ void SensorAttackInfo::initFromHit(const sead::Vector3f& hit_position,
                      target_sensor, attacker_sensor);
 
     if ((target_sensor->mAttackAttr & attacker_sensor->mAttackAttrMask) != 0) {
-        if ((target_sensor->mAttackAttr & 1) != 0 && attacker_sensor->mField40 >= 0) {
-            mDamage = attacker_sensor->mField40;
+        if ((target_sensor->mAttackAttr & 1) != 0 && attacker_sensor->mPlayerDamage >= 0) {
+            mDamage = attacker_sensor->mPlayerDamage;
         } else {
             mDamage = attacker_sensor->mDamage;
         }
@@ -93,7 +93,7 @@ void SensorAttackInfo::initFromHit(const sead::Vector3f& hit_position,
     mAttackVelocity = mNormal * power_scale;
 
     mImpact = attacker_sensor->mImpact;
-    if (attacker_sensor->mField4a != 0)
+    if (attacker_sensor->mForceGuard != 0)
         mFlags |= 1;
 
     mContactLayer = attacker_body->getContactLayer();
@@ -108,7 +108,7 @@ void SensorAttackInfo::initFromHit(const sead::Vector3f& hit_position,
 
     mTargetBody = target_body;
     mAttackerBody = attacker_body;
-    mFieldB8 = attacker_sensor->mField3c;
+    mFieldB8 = attacker_sensor->mMinDamage;
 }
 
 }  // namespace uking::act

@@ -14,6 +14,10 @@
 
 namespace uking {
 
+namespace action {
+class DisableAutoSavePausing;
+}  // namespace action
+
 class SaveSystem {
     SEAD_SINGLETON_DISPOSER(SaveSystem)
 
@@ -98,6 +102,8 @@ public:
     bool registerPictureBookPhoto(const u8* data, const sead::SafeString& name, s32 data_size);
 
 private:
+    friend class action::DisableAutoSavePausing;
+
     void updateSaveSlotInfoOnSave(ksys::gdt::Manager::ResetEvent* event);
     void callback(ksys::gdt::Manager::ResetEvent* event);
     void finishLoadCb(ksys::gdt::Manager::ResetEvent* event);

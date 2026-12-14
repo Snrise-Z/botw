@@ -14,11 +14,13 @@
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/ActorSystem/actPhysicsUserTag.h"
+#include "KingSystem/ActorSystem/actTag.h"
 #include "KingSystem/Physics/RigidBody/Shape/physBoxShape.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodyBox.h"
 #include "KingSystem/Physics/System/physQueryContactPointInfo.h"
 #include "KingSystem/Physics/System/physRayCastBodyQuery.h"
+#include "KingSystem/Physics/System/physShapeCastWithInfo.h"
 #include "KingSystem/Physics/physMaterialMask.h"
 #include "KingSystem/Utils/MathUtil.h"
 #include "KingSystem/Utils/SafeDelete.h"
@@ -693,6 +695,186 @@ bool IceMakerMgr::aimRayCast(f32 distance, const sead::Vector3f& origin, const s
         removeIceBlock(*acc.getMessageTransceiverId(), is_ice_block);
     }
     return true;
+}
+
+// NON_MATCHING: the compiler tests the water material before the bog material (the original
+// tests bog first) and keeps the material value in a register instead of on the stack. Only
+// codegen; the accepted materials and sub-materials are identical.
+bool IceMakerMgr::isPlaceableWaterHit(const ksys::phys::MaterialMask& mask,
+                                      ksys::phys::RigidBody* body, ksys::phys::RayCast* cast) {
+    namespace phys = ksys::phys;
+
+    if (mask.getMaterial() == phys::Material::Bog) {
+        if (mask.getSubMaterialIdx() == mBogPoisonSubMaterial)
+            return false;
+    } else if (mask.getMaterial() == phys::Material::Water) {
+        if (mask.getSubMaterialIdx() == mWaterHotSubMaterial ||
+            mask.getSubMaterialIdx() == mWaterPoisonSubMaterial)
+            return false;
+    } else {
+        return false;
+    }
+
+    if (body && body->getContactLayer() != phys::ContactLayer::EntityWater)
+        return false;
+
+    ksys::act::ActorLinkConstDataAccess acc;
+    if (auto* tag = sead::DynamicCast<ksys::act::PhysicsUserTag>(body->getUserTag()))
+        tag->acquireActor(&acc);
+
+    if (acc.hasProc() && acc.hasTag(ksys::act::tags::CancelIceMaker))
+        return false;
+
+    if (mask.getFloorCode() != phys::FloorCode::Fall)
+        return true;
+
+    sead::Vector3f hit_pos;
+    sead::Vector3f hit_normal;
+    cast->getHitPosition(&hit_pos);
+    cast->getHitNormal(&hit_normal);
+    return checkWaterUnderBlockCorners(hit_pos, hit_normal);
+}
+
+// NON_MATCHING: the compiler copies sead::Matrix34f::ident with a memcpy call instead of
+// materialising it inline, duplicates the swim-mode/tag check between the two motion-type
+// branches, and allocates the loop result differently. Only codegen; the same bodies reject the
+// same actors.
+bool IceMakerMgr::canPlaceBlockAt(const sead::Vector3f& pos, const sead::Vector3f& normal) {
+    namespace phys = ksys::phys;
+
+    if (!mRigidBody || !mContactPointInfo)
+        return false;
+    if (!mPreviewBlockHandle.isAllocatedOrFailed())
+        return false;
+    if (!mPreviewBlockHandle.isProcReady())
+        return false;
+
+    phys::ShapeCastWithInfo cast(mRigidBody, mContactPointInfo,
+                                 phys::ShapeCast::Mode::StopAtFirstHit);
+
+    sead::Matrix34f mtx = sead::Matrix34f::ident;
+    calcBlockMtxFromNormal(&mtx, pos, normal, true);
+    cast.setRotation(mtx);
+    cast.setStartAndDisplacementScaled(pos, normal, 4.0f);
+    cast.setMode(phys::ShapeCast::Mode::AllHits);
+
+    if (!cast.executeQuery(phys::ShapeCast::WeldClosestPoints::Yes))
+        return true;
+
+    ksys::act::ActorLinkConstDataAccess acc;
+    for (auto it = mContactPointInfo->begin(); it != mContactPointInfo->end(); ++it) {
+        auto* body = (*it)->body_b;
+        if (!body)
+            continue;
+
+        if (body->getMotionType() == phys::MotionType::Dynamic &&
+            !body->hasFlag(phys::RigidBody::Flag::Fixed)) {
+            auto* tag = sead::DynamicCast<ksys::act::PhysicsUserTag>(body->getUserTag());
+            if (!tag)
+                continue;
+
+            tag->acquireActor(&acc);
+
+            if (!acc.hasProc())
+                continue;
+            if (acc.isNPCProfile())
+                return false;
+            if (acc.hasTag(ksys::act::tags::CancelIceMaker))
+                return false;
+            if (acc.hasTag(ksys::act::tags::CannotTouchIceMakerBlock))
+                return false;
+            if (acc.hasTag(ksys::act::tags::CancelIceMakerWithSwimMode) && acc.isSwimming())
+                return false;
+            continue;
+        }
+
+        if (body->getMotionType() != phys::MotionType::Keyframed)
+            return false;
+        if (body->hasFlag(phys::RigidBody::Flag::Fixed))
+            return false;
+
+        auto* tag = sead::DynamicCast<ksys::act::PhysicsUserTag>(body->getUserTag());
+        if (!tag)
+            return false;
+
+        tag->acquireActor(&acc);
+
+        if (!acc.hasTag(ksys::act::tags::IgnoreIceMakerLiftCheck))
+            return false;
+        if (acc.hasTag(ksys::act::tags::CannotTouchIceMakerBlock))
+            return false;
+        if (acc.hasTag(ksys::act::tags::CancelIceMaker))
+            return false;
+        if (acc.hasTag(ksys::act::tags::CancelIceMakerWithSwimMode) && acc.isSwimming())
+            return false;
+    }
+
+    return true;
+}
+
+// NON_MATCHING: the compiler tests new_state == 1 before new_state == 2 (the original tests 2
+// first), toggles the effect index with an exclusive-or instead of a compare/set, and stores the
+// marker position with three word stores instead of one wide store. Only codegen; the state
+// machine and the effects it triggers are identical.
+void IceMakerMgr::setAimMarkerState(s32 state, const sead::Vector3f& pos,
+                                    const sead::Vector3f& normal,
+                                    ksys::act::ActorLinkConstDataAccess* target) {
+    if (target) {
+        setTargetIceBlock(target);
+    } else {
+        ksys::act::ActorLinkConstDataAccess acc;
+        if (ksys::act::acquireActor(&mPreviewBlockLink, &acc)) {
+            mTransceiver.sendMessage(*acc.getMessageTransceiverId(), ksys::MessageType(0x80000b7),
+                                     nullptr, true);
+            mPreviewBlockLink.reset();
+        }
+    }
+
+    s32 new_state;
+    if (state == 3) {
+        new_state = 3;
+    } else {
+        new_state = (mCooldown.value > 0.0f && state == 1) ? 2 : state;
+    }
+
+    if (mMarkerState == new_state) {
+        mMarkerState = new_state;
+    } else {
+        mMarkerEffects[mMarkerEffectIndex].fadeXLink();
+        mMarkerEffectIndex = !mMarkerEffectIndex;
+
+        if (new_state == 2)
+            playEffectMaybe("IceMaker_Marker_NG", &mMarkerEffects[mMarkerEffectIndex]);
+        else if (new_state == 1)
+            playEffectMaybe("IceMaker_Marker_OK", &mMarkerEffects[mMarkerEffectIndex]);
+
+        mMarkerState = new_state;
+    }
+
+    if (new_state == 1) {
+        auto& effect = mMarkerEffects[mMarkerEffectIndex];
+        auto* elink = effect.mELink.getEvent();
+        auto* slink = effect.mSLink.getEvent();
+        if (!elink || elink->getCreateId() != static_cast<u32>(effect.mELink.getCreateId()) ||
+            elink->getAliveAssetNum() == 0 || !slink ||
+            slink->getCreateId() != static_cast<u32>(effect.mSLink.getCreateId()) ||
+            slink->getAliveAssetNum() == 0) {
+            effect.fadeXLink();
+            mMarkerEffectIndex = !mMarkerEffectIndex;
+            playEffectMaybe("IceMaker_Marker_OK", &mMarkerEffects[mMarkerEffectIndex]);
+        }
+    }
+
+    if (mMarkerEffects[mMarkerEffectIndex].isValid() && (new_state == 1 || new_state == 2)) {
+        sead::Matrix34f mtx = sead::Matrix34f::ident;
+        calcBlockMtxFromNormal(&mtx, pos, normal, false);
+        mMarkerEffects[mMarkerEffectIndex].setMtx(mtx);
+        if (mMarkerEffects[!mMarkerEffectIndex].isValid())
+            mMarkerEffects[!mMarkerEffectIndex].setMtx(mtx);
+    }
+
+    mMarkerActive = true;
+    mMarkerPos = pos;
 }
 
 }  // namespace uking

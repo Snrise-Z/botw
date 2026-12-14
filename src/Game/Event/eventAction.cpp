@@ -40,11 +40,11 @@ namespace uking::event {
 Action::Action(const evfl::ResAction* action, ksys::evt::ActorBase* parent)
     : ActionBase(action, parent) {}
 
-// NON_MATCHING: the original destructor is empty apart from the vtable store. Resetting `_71c`
-// (always zero) keeps this destructor non-trivial so the compiler emits that store; the only
-// difference is one extra, redundant store of zero to `_71c`.
+// NON_MATCHING: the original destructor is empty apart from the vtable store. Assigning to
+// `mFlags` (always zero) keeps this destructor non-trivial so the compiler emits that store; the
+// only difference is one extra, redundant store of zero to `mFlags`.
 Action::~Action() {
-    _71c = 0;
+    mFlags = 0;
 }
 
 void Action::invokeFlowchart(evfl::ActionDoneHandler& handler, const evfl::ActionArg& arg,
@@ -100,8 +100,8 @@ void Action::handleDemoActionName(ksys::evt::ActionContext* context, const evfl:
 
     if (action_name == "Demo_Talk") {
         if ((actor->demoFlags() & 2) == 0) {
-            proc->getASList()->x_2(0x42, 9, false, 0);
-            proc->getASList()->x_2(0x42, 0xb, false, 0);
+            proc->getASList()->setObjectStateFlag(0x42, 9, false, 0);
+            proc->getASList()->setObjectStateFlag(0x42, 0xb, false, 0);
         }
         actor->demoFlags() |= 2;
     } else {
@@ -152,10 +152,11 @@ void Action::setupParams(ksys::evt::ActionContext& context, const evfl::ParamAcc
 
             if (parent->getActorName().findIndex("Fader") != -1 && name == "DispMode") {
                 if (sead::SafeString(params.GetString(i).data()) == "Auto") {
-                    pack.addPointer(
-                        const_cast<char*>(
-                            event->hasFlag(ksys::evt::Event::Flag::_200000) ? "Logo" : "NoLogo"),
-                        name.cstr(), ksys::AIDefParamType::String, -1);
+                    const char* disp_mode =
+                        event->hasFlag(ksys::evt::Event::Flag::ExistGimmickReset) ? "Logo" :
+                                                                                    "NoLogo";
+                    pack.addPointer(const_cast<char*>(disp_mode), name.cstr(),
+                                    ksys::AIDefParamType::String, -1);
                     break;
                 }
             }

@@ -15,6 +15,8 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isCancelledBySlowTime() override;
+
 protected:
     void calc_() override;
 

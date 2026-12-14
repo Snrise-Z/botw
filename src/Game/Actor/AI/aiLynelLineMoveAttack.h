@@ -10,12 +10,18 @@ public:
     explicit LynelLineMoveAttack(const InitArg& arg);
     ~LynelLineMoveAttack() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    void changeToAttack();
+    void changeToPrepareChild();
+
     // static_param at offset 0x38
     const int* mWeaponIdx_s{};
     // static_param at offset 0x40
@@ -27,5 +33,6 @@ protected:
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetVel_d{};
 };
+KSYS_CHECK_SIZE_NX150(LynelLineMoveAttack, 0x60);
 
 }  // namespace uking::ai

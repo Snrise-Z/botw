@@ -28,6 +28,8 @@ class ModelSceneContext;
 /// The component that owns the scene's global illumination.
 class ModelSceneGI : public ModelSceneComponent, public agl::utl::IParameterIO {
 public:
+    struct CalcLightPrePassCallbackArg;
+
     struct CreateArg {
         CreateArg();
 

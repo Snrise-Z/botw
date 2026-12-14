@@ -105,8 +105,21 @@ public:
 
     /// Returns true if the given feature is enabled by this configuration.
     bool isFeatureEnabled(Feature feature) const { return mEnabledFeatures[int(feature)].ref(); }
+    /// Returns true if the given feature should be created by this configuration.
+    bool shouldCreateFeature(Feature feature) const {
+        return mShouldCreateFeatures[int(feature)].ref();
+    }
     /// Returns true if the GPU stress analyzer is enabled by this configuration.
     bool isGpuStressAnalyzerEnabled() const { return mGpuStressAnalyzerEnable.ref(); }
+
+    /// Returns the width of the static depth shadow texture.
+    s32 getStaticSdwWidth() const { return mStaticSdwWidth.ref(); }
+    /// Returns the number of extended depth shadow clip planes.
+    s32 getDepthShadowExClipPlaneNum() const { return mDepthShadowExClipPlaneNum.ref(); }
+    /// Returns true if the depth shadows are only used to check for intersections.
+    bool isDepthShadowCheckOnly() const { return mDepthShadowCheckOnly.ref(); }
+    /// Returns the number of projection shadows.
+    s32 getProjectionShadowNum() const { return mProjectionShadowNum.ref(); }
 
     bool preRead_() override;
     void postRead_() override;
