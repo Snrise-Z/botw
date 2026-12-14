@@ -706,7 +706,7 @@ void AutoPlacementMgr::calc() {
         }
     }
 
-    if (ksys::act::BaseProcMgr::instance()->getMode() == ksys::act::BaseProcMgr::Mode::_5)
+    if (ksys::act::BaseProcMgr::instance()->getMode() == ksys::act::BaseProcMgr::Mode::Unpause)
         return;
 
     for (u32 i = 0; i < 7; ++i) {
