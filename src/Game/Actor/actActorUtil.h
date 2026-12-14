@@ -28,6 +28,15 @@ namespace uking::act {
 
 class Guardian;
 
+/// @return the actor that is currently riding @a actor, or nullptr if there is none.
+/// The body (0x7100e81140) has not been decompiled yet; only its signature is known.
+ksys::act::Actor* getRideActor(ksys::act::Actor* actor);
+
+/// Acquires the actor that is currently riding @a actor into @a accessor.
+/// @return whether the actor was acquired.
+/// The body (0x7100e81220) has not been decompiled yet; only its signature is known.
+bool acquireRideActor(ksys::act::Actor* actor, ksys::act::ActorLinkConstDataAccess* accessor);
+
 /// Writes the actor's gravity (scaled by its gravity factor) to @a out.
 /// The body (0x7100ee5b84) has not been decompiled yet; only its signature is known.
 void getActorGravity(sead::Vector3f* out, ksys::act::Actor* actor);
@@ -169,9 +178,9 @@ void reduceAngularVelocityByRatio(ksys::act::Actor* actor, f32 ratio);
 /// Sets whether the actor's targeting (Tg) should ignore obstacles.
 void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
 
-/// @return the vector at offset 0x418 of the actor acquired by @a accessor, or
-/// `sead::Vector3f::ones` if the accessor does not hold an actor.
-sead::Vector3f& getField418(ksys::act::ActorLinkConstDataAccess* accessor);
+/// @return the scale of the actor acquired by @a accessor, or `sead::Vector3f::ones` if the
+/// accessor does not hold an actor.
+sead::Vector3f& getActorScale(ksys::act::ActorLinkConstDataAccess* accessor);
 
 struct TargetInfo;
 

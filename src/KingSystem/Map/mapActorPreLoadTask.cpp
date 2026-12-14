@@ -35,8 +35,8 @@ bool ActorPreLoadTask::run() {
         if (!act::ActorParamMgr::instance()->finishLoadingActorLink(mParam, &mLoadContext))
             break;
 
-        if (mParam->isA()) {
-            mParam->_9 = 0;
+        if (mParam->isDummy()) {
+            mParam->mIsLoading = false;
             mParam->setEventSignal();
 
             if (mParam != nullptr) {
@@ -107,7 +107,7 @@ bool ActorPreLoadTask::run() {
         mPackHandle.requestUnload();
         mLoaded = false;
 
-        if (mParam != nullptr && mParam->isA()) {
+        if (mParam != nullptr && mParam->isDummy()) {
             act::BaseProcMgr::instance()->requestUnloadActorParam(mParam);
             mParam = nullptr;
         }
