@@ -94,11 +94,13 @@ target_sources(uking PRIVATE
     UI/euiScalableFontMgr.cpp
     UI/euiScalableFontMgr.h
     UI/euiScreenMgr.cpp
+    UI/euiSelectButton.cpp
     UI/euiSelectButton.h
     UI/euiSharcArchive.cpp
     UI/euiSharcArchive.h
     UI/euiSoundLink2User.cpp
     UI/euiSoundLink2User.h
+    UI/euiSoundUser.h
     UI/euiTagProcessor.h
     UI/euiTapButton.cpp
     UI/euiTapButton.h
@@ -122,6 +124,7 @@ target_sources(uking PRIVATE
     UI/seadSharcArchiveResAccessor.h
     UI/ui2dAnimTransform.h
     UI/ui2dBuildArgSet.h
+    UI/ui2dRect.h
     UI/ui2dTextBox.h
     UI/ui2dDynamicCastMaybe.cpp
     UI/ui2dDynamicCastMaybe.h
