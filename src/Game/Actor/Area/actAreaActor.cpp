@@ -1,10 +1,16 @@
 #include "Game/Actor/Area/actAreaActor.h"
 
+#include <prim/seadSafeString.h>
+
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/aiRootAi.h"
 #include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Map/mapObjectLink.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Physics/System/physCollisionInfo.h"
 #include "KingSystem/Physics/System/physContactPointInfo.h"
+#include "KingSystem/Physics/physMaterialMask.h"
+#include "KingSystem/Utils/HeapUtil.h"
 
 namespace uking::act {
 
@@ -74,7 +80,7 @@ bool AreaActor::prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& 
     mCollisionInfo = ksys::phys::CollisionInfo::make(heap, sead::SafeString::cEmptyString);
     mContactPointInfo =
         ksys::phys::ContactPointInfo::make(heap, 128, sead::SafeString::cEmptyString, 0, 0, 0);
-    mContactPointInfo->set30(1);
+    mContactPointInfo->setOnlyPenetratingContacts(1);
 
     setUpContactLayers();
     initPhysics(heap);
@@ -222,6 +228,157 @@ void AreaActor::updatePositionMaybe() {
 
     if (mRigidBody && mRigidBody->isSensor())
         mRigidBody->changePositionAndRotation(mMtx);
+}
+
+void AreaActor::applyMaterialMask(ksys::phys::MaterialMask& mask) {
+    if (mMaterialMaskSetter == nullptr)
+        return;
+
+    (this->*mMaterialMaskSetter)(mask);
+}
+
+void AreaActor::setUpMaterialMask() {
+    ksys::phys::MaterialMask mask(0u);
+    applyMaterialMask(mask);
+}
+
+void AreaActor::setUpColBody(ksys::phys::RigidBody* body) {
+    body->setCollisionInfo(mCollisionInfo);
+    body->setContactPointInfo(mContactPointInfo);
+    body->updateCollidableQualityType(true);
+}
+
+void AreaActor::setCharacterStandingOnEnabled(bool enabled) {
+    if (auto* body = getColBody())
+        body->setNoCharStandingOn(!enabled);
+}
+
+bool AreaActor::isCharacterStandingOnEnabled() const {
+    auto* body = getColBody();
+    return body && !body->hasFlag(ksys::phys::RigidBody::Flag::NoCharStandingOn);
+}
+
+// NON_MATCHING: the placement link loop is materialised as an index-based iterator with a
+// bounds-adjusted pointer instead of a plain pointer walk, and the temporary strings are laid out
+// differently; the logic is identical.
+ksys::phys::RigidBody* AreaActor::getColBody() const {
+    if (mShape != Shape::Hull)
+        return mRigidBody;
+
+    auto* object = getMapObject();
+    if (!object)
+        return nullptr;
+
+    auto* link_data = object->getLinkData();
+    if (!link_data)
+        return nullptr;
+
+    ksys::act::Actor* actor = nullptr;
+    for (const auto& link : link_data->mLinksOther.links) {
+        if (link.type != ksys::map::MapLinkDefType::AreaCol)
+            continue;
+
+        auto* other_obj = link.other_obj;
+        if (!other_obj)
+            continue;
+
+        actor = other_obj->tryGetActor(false);
+        if (actor)
+            break;
+    }
+
+    if (!actor)
+        return nullptr;
+
+    auto* body = actor->findPhysicsBodyByName("GeneralSensor", "Area_Col");
+    if (!body)
+        return nullptr;
+
+    if (actor->x_20(body)) {
+        sead::FixedSafeString<128> placement_name;
+        sead::FixedSafeString<128> unique_name;
+        getPlacementNameAndUniqueName(&placement_name, &unique_name);
+    }
+
+    return body;
+}
+
+ksys::phys::ContactLayer AreaActor::getContactLayer() const {
+    return ksys::phys::ContactLayer::size();
+}
+
+ksys::phys::RigidBody* AreaActor::m153() {
+    return nullptr;
+}
+
+void AreaActor::setUpContactLayers() {}
+
+ksys::phys::CollisionInfo*
+AreaActor::getField848(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* area = sead::DynamicCast<AreaActor>(accessor.getActor());
+    return area ? area->mCollisionInfo : nullptr;
+}
+
+ksys::phys::ContactPointInfo*
+AreaActor::getContactPointInfoMaybe(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* area = sead::DynamicCast<AreaActor>(accessor.getActor());
+    return area ? area->mContactPointInfo : nullptr;
+}
+
+// NON_MATCHING: this compiler hoists the member and scale loads above the getShape() call and
+// schedules the tail call differently; the logic is identical (the function is the same size).
+void AreaActor::reloadPlacementParamsForDebug() {
+    if (mShape != getShape() || mShapeScale != mScale) {
+        if (sead::Heap* heap = ksys::util::getDebugHeap()) {
+            mShape = getShape();
+            mShapeScale = mScale;
+            mMaterialMaskSetter = nullptr;
+
+            if (mRigidBody) {
+                if (mRigidBody->isAddedToWorld())
+                    mRigidBody->removeFromWorldImmediatelyAndResetLinks();
+                if (mRigidBody) {
+                    delete mRigidBody;
+                    mRigidBody = nullptr;
+                }
+            }
+
+            if (mCollisionInfo) {
+                ksys::phys::CollisionInfo::free(mCollisionInfo);
+                mCollisionInfo = nullptr;
+            }
+
+            if (mContactPointInfo) {
+                ksys::phys::ContactPointInfo::free(mContactPointInfo);
+                mContactPointInfo = nullptr;
+            }
+
+            mCollisionInfo = ksys::phys::CollisionInfo::make(heap, sead::SafeString::cEmptyString);
+            mContactPointInfo = ksys::phys::ContactPointInfo::make(
+                heap, 128, sead::SafeString::cEmptyString, 0, 0, 0);
+            mContactPointInfo->setOnlyPenetratingContacts(1);
+
+            setUpContactLayers();
+            initPhysics(heap);
+            init_m64();
+        }
+    }
+
+    m107();
+}
+
+AreaActor::Shape AreaActor::getShape() const {
+    sead::SafeString shape;
+    if (!getRootAi() || !getRootAi()->getMapUnitParam(&shape, "Shape"))
+        shape = "Sphere";
+
+    static const char* const sShapeNames[] = {"Sphere", "Box", "Capsule", "Cylinder", "Hull"};
+    for (s32 i = 0; i < 5; ++i) {
+        if (shape == sShapeNames[i])
+            return static_cast<Shape>(i);
+    }
+
+    return Shape::Sphere;
 }
 
 }  // namespace uking::act

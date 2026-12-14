@@ -13,8 +13,7 @@
 
 namespace ksys::phys {
 
-// TODO: rename
-constexpr int BodyGroupNumExtraTransforms = 8;
+constexpr int NumExtraTransforms = 8;
 
 static StaticCompoundRigidBodyGroup::Config sScRigidBodyGroupConfig;
 static StaticCompoundRigidBodyGroup::Epsilons sScRigidBodyGroupEpsilons;
@@ -40,7 +39,7 @@ StaticCompoundRigidBodyGroup::~StaticCompoundRigidBodyGroup() {
     mShapesPerBodyLayerType.freeBuffer();
     mExtraTransforms.freeBuffer();
     mPendingExtraTransforms.freeBuffer();
-    _e8.freeBuffer();
+    mExtraData.freeBuffer();
     mRigidBodies.freeBuffer();
 }
 
@@ -97,8 +96,8 @@ void StaticCompoundRigidBodyGroup::init(const hkpPhysicsSystem& system, sead::Ma
         }
     }
 
-    mExtraTransforms.allocBufferAssert(BodyGroupNumExtraTransforms, heap);
-    mPendingExtraTransforms.allocBufferAssert(BodyGroupNumExtraTransforms, heap);
+    mExtraTransforms.allocBufferAssert(NumExtraTransforms, heap);
+    mPendingExtraTransforms.allocBufferAssert(NumExtraTransforms, heap);
     resetExtraTransforms();
 
     mFlags.set(Flag::Initialised);
@@ -283,8 +282,8 @@ void StaticCompoundRigidBodyGroup::processUpdates() {
                     angvel *= getVelocityMultiplier();
                 }
 
-                util::lerp(&linvel, mLinearVelocity, linvel, getConfig().unk2);
-                util::lerp(&angvel, mAngularVelocity, angvel, getConfig().unk3);
+                util::lerp(&linvel, mLinearVelocity, linvel, getConfig().linear_velocity_lerp);
+                util::lerp(&angvel, mAngularVelocity, angvel, getConfig().angular_velocity_lerp);
             }
 
             body->setLinearVelocity(linvel, getEpsilons().linvel);
@@ -318,7 +317,8 @@ void StaticCompoundRigidBodyGroup::processUpdates() {
 }
 
 float StaticCompoundRigidBodyGroup::getVelocityMultiplier() const {
-    return getConfig().unk1 * float(mUpdateTimer) / float(getConfig().move_duration_ticks);
+    return getConfig().max_velocity_multiplier * float(mUpdateTimer) /
+           float(getConfig().move_duration_ticks);
 }
 
 const sead::Matrix34f& StaticCompoundRigidBodyGroup::getTransform() const {
@@ -342,9 +342,9 @@ const sead::Matrix34f& StaticCompoundRigidBodyGroup::getTransform() const {
 }
 
 StaticCompoundRigidBodyGroup::Unk1::~Unk1() {
-    if (_8) {
-        delete _8;
-        _8 = nullptr;
+    if (mOwnedObject) {
+        delete mOwnedObject;
+        mOwnedObject = nullptr;
     }
 
     const auto decref = [](hkReferencedObject*& ptr) {
@@ -354,9 +354,9 @@ StaticCompoundRigidBodyGroup::Unk1::~Unk1() {
         }
     };
 
-    decref(_10);
-    decref(_18);
-    decref(_20);
+    decref(mReferencedObject0);
+    decref(mReferencedObject1);
+    decref(mReferencedObject2);
 }
 
 RigidBody* StaticCompoundRigidBodyGroup::getRigidBody(BodyLayerType body_layer_type) const {

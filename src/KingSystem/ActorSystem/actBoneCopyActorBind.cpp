@@ -9,7 +9,7 @@ BoneCopyActorBind::~BoneCopyActorBind() {
         if (mEntries) {
             delete[] mEntries;
             mEntries = nullptr;
-            mCount = 0;
+            mCapacity = 0;
         }
         mIsAllocated = 0;
     }
