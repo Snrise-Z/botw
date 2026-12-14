@@ -30,9 +30,17 @@ public:
         Flag_Active = 0x0010,
         Flag_DecisionButton = 0x0020,
         Flag_OnOffState = 0x0040,
+        /// Set from the "RepeatOn" user data of the control source.
+        Flag_RepeatOn = 0x0080,
+        /// Set from the "NoTrigTouchOn" user data of the control source.
+        Flag_NoTrigTouchOn = 0x0100,
+        /// Set from the "DownWithTouchOn" user data of the control source.
+        Flag_DownWithTouchOn = 0x0200,
         Flag_DragButton = 0x0400,
         /// Set by AnimButton.
         Flag_AnimButton = 0x2000,
+        /// Set while the button is the box cursor's decided node.
+        Flag_Decided = 0x4000,
     };
 
     ButtonBase();
@@ -53,6 +61,8 @@ public:
 
     /// Whether the button is currently active.
     bool IsActive() const { return (mFlags & Flag_Active) != 0; }
+    /// Whether the button is currently held down (or is about to be).
+    bool IsDowning() const;
     virtual bool ProcessOn();
     virtual bool ProcessOff();
     virtual bool ProcessDown();
@@ -72,13 +82,23 @@ public:
     virtual void ChangeState(State state);
     virtual void ForceChangeState(State state);
 
-protected:
+    // Public so that the button lists owned by other classes can be declared.
     nn::util::IntrusiveListNode mLink;  // 0x28
-    State mState;                       // 0x38
-    u8 _39;                             // 0x39
-    u16 mFlags;                         // 0x3a
-    u8 mStateQueue[4];                  // 0x3c
-    s32 mStateQueueSize;                // 0x40
+
+public:
+    State mState;  // 0x38
+    u8 _39;        // 0x39
+
+    u16 mFlags;  // 0x3a
+
+protected:
+    u8 mStateQueue[4];  // 0x3c
+
+public:
+    s32 mStateQueueSize;  // 0x40
+
+    /// Tag that identifies the button, set from the control source.
+    s32 mTag;  // 0x44
 };
 KSYS_CHECK_SIZE_NX150(ButtonBase, 0x48);
 

@@ -1,8 +1,10 @@
 #pragma once
 
 #include <math/seadVector.h>
+#include "Game/Actor/AI/aiMessageReceiverPreyDead.h"
 #include "Game/Actor/AI/aiMessageReceiverTargetNotice.h"
 #include "Game/Actor/AI/aiMessageSenderPreyDead.h"
+#include "Game/Actor/Action/actionMessageSenderTargetNotice.h"
 #include "Game/Actor/actEnemy.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessInstance.h"
 #include "KingSystem/ActorSystem/Awareness/actAwarenessSource.h"
@@ -42,7 +44,7 @@ protected:
     /// Returns whether the prey is currently wandering.
     virtual bool isWandering();
     /// Changes to the roaming child.
-    virtual void tryChangeToRoam();
+    virtual bool tryChangeToRoam();
     /// Returns whether the prey has a reason to escape on its own.
     virtual bool shouldEscapeByOwnReason();
     /// Returns the awareness source of the given type, or null.
@@ -51,9 +53,19 @@ protected:
     /// Refreshes the awareness target from the awareness sensors.
     void updateAwarenessTarget();
     /// Changes to the escape child.
-    void tryChangeToEscape();
+    bool tryChangeToEscape();
     /// Changes to the battle child or the escape child.
-    void tryChangeToBattleOrEscape();
+    bool tryChangeToBattleOrEscape();
+    /// Changes to the roaming child; the implementation shared by the tryChangeToRoam override.
+    bool tryChangeToRoamImpl();
+    /// Changes to the damage escape child if the prey is being attacked up close.
+    bool changeToDamageEscapeIfNeeded();
+    /// Changes to the battle child.
+    bool tryChangeToBattle();
+    /// Changes to the damage escape child.
+    bool changeToDamageEscape();
+    /// Returns whether the tracked player is close enough for the prey to start fighting.
+    bool isTrackedPlayerInChangeBattleRange();
     /// Changes to the target reaction child.
     void tryChangeToTargetReaction();
     /// Changes to the notice child.
@@ -133,7 +145,8 @@ protected:
     /* 0x140 */ ksys::Timer mNewFoodTimer;
     /* 0x14c */ ksys::Timer mTargetAttentionTimer;
     /* 0x158 */ ksys::Timer mEnvWaitTimer;
-    /* 0x164 */ u8 _164[0xc];
+    /// Position read from the character controller when entering the state.
+    /* 0x164 */ sead::Vector3f mCharacterPos;
 
     /// Link to the food item the prey is interested in.
     /* 0x170 */ ksys::act::BaseProcLink mFoodLink;
@@ -152,7 +165,8 @@ protected:
     /* 0x190 */ sead::Vector3f mPosition190;
     /* 0x19c */ u8 _19c[0x2c];
 
-    /* 0x1c8 */ u8 _targetNoticeSender[0x30];
+    /// Sends notices to other actors about the target the prey is watching.
+    /* 0x1c8 */ action::MessageSenderTargetNotice mTargetNoticeSender;
 
     /* 0x1f8 */ MessageReceiverTargetNotice mNoticeReceiver;
     /* 0x240 */ u8 _240[8];
@@ -165,7 +179,7 @@ protected:
 
     /* 0x278 */ MessageSenderPreyDead mPreyDeadSender;
     /// The receiver for the "prey dead" message and the state that comes with it.
-    /* 0x2c0 */ u8 _preyDeadReceiver[0x68];
+    /* 0x2c0 */ MessageReceiverPreyDead mPreyDeadReceiver;
 
     /* 0x328 */ ksys::Timer mTimer328;
     /* 0x334 */ ksys::Timer mTimer334;

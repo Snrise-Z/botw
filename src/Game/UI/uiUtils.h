@@ -104,6 +104,10 @@ int getGameOverScreenResult();
 /// @return whether the player can place a map pin.
 bool canPlaceMapPin();
 
+/// Looks up the map marker id that matches @p name and stores it in @p id.
+/// @return whether a marker with that name exists.
+bool findMapMarkerIdByName(const sead::SafeString& name, s32* id);
+
 /// @return the state of the master sword held by the player (1 if not obtained, 2 if in its true
 /// form, 0 otherwise).
 int getMasterSwordState(const PouchItem* item);
@@ -184,6 +188,24 @@ void openShopPurchaseEnemyMaterial();
 /// Resumes the shop screen.
 /// The body (0x7100a9826c) has not been decompiled yet; only its signature is known.
 void resumeShopScreen();
+
+/// Toggles the display of the heart gauge and its extra-heart/demo variants.
+/// The body (0x7100a94b40) has not been decompiled yet; only its signature is known.
+void setDispHeartGauge(bool display, bool display_ex, bool get_demo);
+
+/// Resets the heart gauge state.
+/// The body (0x7100a94af0) has not been decompiled yet; only its signature is known.
+void resetHeartGaugeState();
+
+/// Toggles the display of the stamina gauge and its extra-stamina variant.
+/// The bodies (0x71009452a4, 0x71009452b4) have not been decompiled yet; only their signatures are
+/// known.
+void setStaminaGaugeDisplayFlag(bool display);
+void setStaminaGaugeDisplayExFlag(bool display_ex);
+
+/// Sets the extra energy that will be displayed on the next gauge update.
+/// The body (0x7100947444) has not been decompiled yet; only its signature is known.
+void setPendingExtraEnergy(f32 energy);
 
 /// @return the level (0-3) of the given weapon/armor bonus, or -1 if the bonus is unknown.
 /// The body (0x7100aa6dd4) has not been decompiled yet; only its signature is known.
