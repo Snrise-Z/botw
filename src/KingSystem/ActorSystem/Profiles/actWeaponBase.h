@@ -158,10 +158,12 @@ public:
 protected:
     void onEnterDelete_() override;
 
-public:
-    // Helpers.
+    // Helpers that are not part of the public interface.
     void x_0();
     void setVelocity(sead::Vector3f& vec);
+
+public:
+    // Used by actions that only hold a plain Actor pointer.
     void setAngularVelocity(sead::Vector3f& vec);
 
 protected:

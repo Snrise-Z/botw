@@ -102,6 +102,7 @@ public:
     /// Returns whether the entry exists and @a func returned true.
     bool x(s32 a1, const void* a2, s32 a3, s32 a4, bool (*func)(void*, const void*, s32, bool),
            s64 offset, bool a7) const;
+
     /// Clears @a list and invokes @a func on the sequence at the given indices.
     /// Returns whether the sequence exists and @a func returned true.
     bool x_9(void* list, s32 id, s32 a3, s32 a4, bool (*func)(void*, const void*, s32, bool),

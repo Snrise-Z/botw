@@ -14,12 +14,10 @@ bool ForkAlwaysRotDownGr::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-// NON_MATCHING: the sign constants are materialised in the opposite order and the timer reset
-// and flag update are ordered differently. The result is identical.
 void ForkAlwaysRotDownGr::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* cc = getActor()->getCharacterController();
 
-    const f32 sign = getActor()->getMtx().m[1][2] < 0.0f ? -1.0f : 1.0f;
+    const f32 sign = getActor()->getMtx().m[1][2] < 0.0f ? 1.0f : -1.0f;
     mRotAxis.set(sign, 0.0f, 0.0f);
 
     if (cc) {
@@ -28,9 +26,9 @@ void ForkAlwaysRotDownGr::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 
     mSkipFirstCalc = true;
-    mFlags.set(Flag::Changeable);
     mVFRValue.value = 0.0f;
     mVFRValue.prev_value = 0.0f;
+    mFlags.set(Flag::Changeable);
 }
 
 void ForkAlwaysRotDownGr::leave_() {
