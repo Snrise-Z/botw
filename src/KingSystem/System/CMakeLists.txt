@@ -79,14 +79,25 @@ target_sources(uking PRIVATE
     UI/euiScalableFontMgr.h
     UI/euiScreenMgr.cpp
     UI/euiSelectButton.h
+    UI/euiSharcArchive.cpp
     UI/euiSharcArchive.h
+    UI/euiSoundLink2User.cpp
+    UI/euiSoundLink2User.h
+    UI/euiTapButton.cpp
+    UI/euiTapButton.h
     UI/euiTraceGaugeControl.h
     UI/euiTwoTouchCheckKeepButton.h
     UI/euiTagProcessor.h
+    UI/euiTextBoxEx.cpp
+    UI/euiTextBoxEx.h
+    UI/euiTextSearcher.cpp
+    UI/euiTextSearcher.h
+    UI/euiUIController.cpp
     UI/euiUIController.h
     UI/euiUniteButton.cpp
     UI/euiWindowEx.h
     UI/nnFontTagProcessorBase.h
+    UI/seadMaskControllerWrapper.h
     UI/seadSharcArchiveResAccessor.h
     UI/ui2dAnimTransform.h
     UI/ui2dDynamicCastMaybe.cpp
