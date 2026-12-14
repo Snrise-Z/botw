@@ -4,6 +4,7 @@ add_library(gsys OBJECT
   include/gsys/gsysApplicationPackageInfo.h
   include/gsys/gsysEffectModelDrawMgr.h
   include/gsys/gsysEffectModelDrawUnit.h
+  include/gsys/gsysG3dResMaterialEx.h
   include/gsys/gsysG3dResModelEx.h
   include/gsys/gsysG3dResShapeEx.h
   include/gsys/gsysGPUStressAnalyzer.h
@@ -70,13 +71,16 @@ add_library(gsys OBJECT
   include/nn/g3d/AnimFrameCtrl.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
+  include/nn/g3d/ResMaterialData.h
   include/nn/g3d/ResModelData.h
+  include/nn/g3d/ResShape.h
   include/nn/g3d/ResShaderArchive.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysEffectModelDrawMgr.cpp
   src/gsys/gsysEffectModelDrawUnit.cpp
+  src/gsys/gsysG3dResModelEx.cpp
   src/gsys/gsysG3dResShapeEx.cpp
   src/gsys/gsysGPUStressAnalyzer.cpp
   src/gsys/gsysIModelMgrCallback.cpp
