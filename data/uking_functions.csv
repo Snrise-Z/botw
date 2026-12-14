@@ -49565,7 +49565,7 @@ Address,Quality,Size,Name
 0x00000071007cb088,U,000204,
 0x00000071007cb154,U,000092,
 0x00000071007cb1b0,U,000008,
-0x00000071007cb1b8,U,000052,sead::Delegate2R_allocLookAtCameraHolderCb::invoke
+0x00000071007cb1b8,O,000052,_ZN4sead10Delegate2RIN5uking3frm8RootTaskEPvS4_S4_E6invokeES4_S4_
 0x00000071007cb1ec,U,000092,
 0x00000071007cb248,U,000008,
 0x00000071007cb250,U,000008,
@@ -60010,7 +60010,7 @@ Address,Quality,Size,Name
 0x0000007100a31c84,U,000132,uking::ui::ScreenPauseMenuInfo::checkDerivedRuntimeTypeInfo
 0x0000007100a31d08,U,000092,uking::ui::ScreenPauseMenuInfo::getRuntimeTypeInfo
 0x0000007100a31d64,U,000004,uking::ui::ScreenPauseMenuInfo::requestOpen_null
-0x0000007100a31d68,U,000052,sead::Delegate2R_ScreenPauseMenuInfo::invoke
+0x0000007100a31d68,O,000052,_ZN4sead10Delegate2RIN5uking2ui19ScreenPauseMenuInfoEPvS4_bE6invokeES4_S4_
 0x0000007100a31d9c,U,000092,
 0x0000007100a31df8,U,000088,uking::ui::ScreenPauseMenuMantan::ctor
 0x0000007100a31e50,U,000004,uking::ui::ScreenPauseMenuMantan::dtor
@@ -60760,7 +60760,7 @@ Address,Quality,Size,Name
 0x0000007100a53404,U,000132,uking::ui::ScreenShopInfo::checkDerivedRuntimeTypeInfo
 0x0000007100a53488,U,000092,uking::ui::ScreenShopInfo::getRuntimeTypeInfo
 0x0000007100a534e4,U,000004,uking::ui::ScreenShopInfo::requestOpen_null
-0x0000007100a534e8,U,000052,sead::Delegate2R_ScreenShopInfo::invoke
+0x0000007100a534e8,O,000052,_ZN4sead10Delegate2RIN5uking2ui14ScreenShopInfoEPvS4_bE6invokeES4_S4_
 0x0000007100a5351c,U,000092,
 0x0000007100a53578,U,000012,uking::ui::getSkipPartsCreatorTable
 0x0000007100a53584,U,000036,
@@ -74522,8 +74522,8 @@ Address,Quality,Size,Name
 0x0000007100d5a03c,U,000092,
 0x0000007100d5a098,O,000052,_ZN4sead10Delegate1RIN4ksys3map15ActorPreLoadMgrEPvbE6invokeES4_
 0x0000007100d5a0cc,O,000092,_ZNK4sead10Delegate1RIN4ksys3map15ActorPreLoadMgrEPvbE5cloneEPNS_4HeapE
-0x0000007100d5a128,U,000048,sead::Delegate2_ActorPreLoadMgr_taskPostRunCallback::invoke
-0x0000007100d5a158,U,000092,sead::Delegate2_ActorPreLoadMgr_taskPostRunCallback::clone
+0x0000007100d5a128,O,000048,_ZN4sead9Delegate2IN4ksys3map15ActorPreLoadMgrEPNS1_17TaskPostRunResultERKNS1_18TaskPostRunContextEE6invokeES5_S8_
+0x0000007100d5a158,O,000092,_ZNK4sead9Delegate2IN4ksys3map15ActorPreLoadMgrEPNS1_17TaskPostRunResultERKNS1_18TaskPostRunContextEE5cloneEPNS_4HeapE
 0x0000007100d5a1b4,O,000140,_ZNK4sead15RuntimeTypeInfo6DeriveINS_15SharcArchiveResEE9isDerivedEPKNS0_9InterfaceE
 0x0000007100d5a240,O,000072,_ZN4ksys3act2ai5QueryC1ERKNS2_7InitArgE
 0x0000007100d5a288,O,000304,_ZN4ksys3act2ai5Query4initEPN4sead4HeapE
@@ -89207,11 +89207,11 @@ Address,Quality,Size,Name
 0x00000071010b5ca8,O,000372,_ZN4ksys2ui19ScreenMessageDialog33checkDerivedRuntimeTypeInfoStaticEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071010b5e1c,O,000048,_ZN4sead9Delegate1IN4ksys2ui19ScreenMessageDialogEPNS1_3act8ActorTagEE6invokeES6_
 0x00000071010b5e4c,O,000092,_ZNK4sead9Delegate1IN4ksys2ui19ScreenMessageDialogEPNS1_3act8ActorTagEE5cloneEPNS_4HeapE
-0x00000071010b5ea8,U,000052,sead::Delegate2R_ScreenMessageDialog_getGdtBoolFlagFromMessageTag::invoke
+0x00000071010b5ea8,m,000052,_ZN4sead10Delegate2RIN4ksys2ui19ScreenMessageDialogEPNS1_3act8ActorTagEbbE6invokeES6_b
 0x00000071010b5edc,U,000092,
 0x00000071010b5f38,U,000008,sead::IDelegate2R::isNoDummy_B320
 0x00000071010b5f40,U,000008,
-0x00000071010b5f48,U,000052,sead::Delegate2R_ScreenMessageDialog_handleCookEffectDialogTag::invoke
+0x00000071010b5f48,O,000052,_ZN4sead10Delegate2RIN4ksys2ui19ScreenMessageDialogEPNS1_3act8ActorTagEPvbE6invokeES6_S7_
 0x00000071010b5f7c,U,000092,
 0x00000071010b5fd8,U,000004,j__ZdlPv_1187
 0x00000071010b5fdc,U,000244,_ZN4sead16WFixedSafeStringILi16EEaSERKNS_14SafeStringBaseIDsEE
@@ -90607,7 +90607,7 @@ Address,Quality,Size,Name
 0x000000710111f760,U,000092,
 0x000000710111f7bc,m,000056,_ZN4sead10Delegate2RIN4ksys4tera5SceneERNS_14SafeStringBaseIcEERNS_10GameConfig14ParamValueTypeENS_7Vector3IfEEE6invokeES6_S9_
 0x000000710111f7f4,U,000092,
-0x000000710111f850,U,000056,sead::Delegate2R_Scene_terrainDrawPassNoop::invoke
+0x000000710111f850,m,000056,_ZN4sead10Delegate2RIN4ksys4tera5SceneEiPvNS_7Vector3IfEEE6invokeEiS4_
 0x000000710111f888,U,000092,
 0x000000710111f8e4,m,000056,_ZN4sead10Delegate2RIN4ksys4tera5SceneEiiNS_7Vector3IfEEE6invokeEii
 0x000000710111f91c,U,000092,
