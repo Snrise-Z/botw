@@ -41,7 +41,7 @@ void NavViewMove::changeToSpin() {
     ksys::act::ai::InlineParamPack pack;
 
     sead::Vector3f target;
-    if (auto* nav_mesh = mActor->m45()) {
+    if (auto* nav_mesh = mActor->getNavMeshCharacter()) {
         nav_mesh->mCS.lock();
         const sead::Vector3f pos = nav_mesh->getPosition();
         nav_mesh->mCS.unlock();
@@ -60,7 +60,7 @@ void NavViewMove::changeToSpin() {
 // than after, some loads and stores are paired differently, and the direction is kept in
 // general-purpose registers instead of floating-point ones; the computed values are identical.
 bool NavViewMove::isNavMoveDirWithinSubsAngleMaybe() {
-    auto* nav_mesh = mActor->m45();
+    auto* nav_mesh = mActor->getNavMeshCharacter();
     if (!nav_mesh)
         return true;
 
@@ -127,7 +127,7 @@ void NavViewMove::calc_() {
         getCurrentChild()->setDynamicParam(*mTargetPos_d, "TargetPos");
     } else {
         sead::Vector3f target;
-        if (auto* nav_mesh = mActor->m45()) {
+        if (auto* nav_mesh = mActor->getNavMeshCharacter()) {
             nav_mesh->mCS.lock();
             const sead::Vector3f pos = nav_mesh->getPosition();
             nav_mesh->mCS.unlock();

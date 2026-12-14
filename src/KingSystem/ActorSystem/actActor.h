@@ -148,6 +148,8 @@ public:
         IsStasised = 0x18,
         /// Set on actors that the event manager ignores when deciding which actors to keep alive.
         IsExcludedFromEvents = 0x1c,
+        /// Set while the actor is reserved (e.g. by the ExplodeReserved action).
+        IsReserved = 0x20,
         /// Set on actors that have been deleted and may no longer be used as a target.
         IsDeleted = 0x25,
         IsAutoPlaced = 0x29,
@@ -163,7 +165,7 @@ public:
         UseOcclusionQuery = 0x39,
     };
 
-    enum class ActorFlag2 {
+    enum class ActorFlag2 : u32 {
         InstEvent = 0x8,
         Invisible = 0x20,
         NoDistanceCheck = 0x80,
@@ -186,6 +188,8 @@ public:
         HasConnectedCalcParent = 0x40000000,
         /// Set on actors that are managed by the gear (cog wheel) system.
         IsGearMgrTarget = 0x40,
+        /// Set on Octarocks while their wig is reacting (e.g. after being cut).
+        IsWigReaction = 0x80000000,
     };
 
     enum class DeleteType {
@@ -344,7 +348,8 @@ public:
     virtual void m42();
     virtual void m43();
     virtual void m44();
-    virtual phys::NavMeshCharacter* m45();
+    /// Returns the actor's nav mesh character, or null if the actor has no physics instance.
+    virtual phys::NavMeshCharacter* getNavMeshCharacter();
     virtual void m46();
     virtual void m47();
     /// Returns the actor that last attacked this actor, or null if there is none.

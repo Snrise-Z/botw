@@ -167,7 +167,7 @@ void SandwormNoticeSound::calc_() {
 
         if (!(AutoPlacementMgr::instance() != nullptr &&
               AutoPlacementMgr::instance()->isNonAutoPlacement(*mTargetPos_d, true))) {
-            auto* navmesh = mActor->m45();
+            auto* navmesh = mActor->getNavMeshCharacter();
             if (navmesh != nullptr) {
                 sead::Vector3f hit_pos;
                 if (navmesh->queryNearestPosition(&hit_pos, *mTargetPos_d, 0.5f).isValid()) {
@@ -198,7 +198,7 @@ void SandwormNoticeSound::calc_() {
 
         if (!(AutoPlacementMgr::instance() != nullptr &&
               AutoPlacementMgr::instance()->isNonAutoPlacement(*mTargetPos_d, true))) {
-            auto* navmesh = mActor->m45();
+            auto* navmesh = mActor->getNavMeshCharacter();
             if (navmesh != nullptr) {
                 sead::Vector3f hit_pos;
                 if (navmesh->queryNearestPosition(&hit_pos, *mTargetPos_d, 0.5f).isValid()) {
@@ -220,7 +220,7 @@ void SandwormNoticeSound::calc_() {
     if (mNoticeLink == *mTargetActor_d && ksys::act::isPlayerProfile(&mNoticeLink)) {
         if (!(AutoPlacementMgr::instance() != nullptr &&
               AutoPlacementMgr::instance()->isNonAutoPlacement(*mTargetPos_d, true))) {
-            auto* navmesh = mActor->m45();
+            auto* navmesh = mActor->getNavMeshCharacter();
             if (navmesh != nullptr) {
                 sead::Vector3f hit_pos;
                 if (navmesh->queryNearestPosition(&hit_pos, *mTargetPos_d, 0.5f).isValid()) {

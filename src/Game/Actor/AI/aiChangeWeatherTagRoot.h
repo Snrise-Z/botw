@@ -11,6 +11,7 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
@@ -39,6 +40,9 @@ protected:
     const bool* mBluffThunderOff_m{};
     // map_unit_param at offset 0x90
     const bool* mFogMinusCorrection_m{};
+    // 0x98: set while the RemainsElectric battle BGM has been flagged as active.
+    bool mIsElecBattleBgmOn = false;
 };
+KSYS_CHECK_SIZE_NX150(ChangeWeatherTagRoot, 0xa0);
 
 }  // namespace uking::ai

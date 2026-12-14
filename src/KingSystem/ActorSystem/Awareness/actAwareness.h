@@ -12,6 +12,10 @@
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys::phys {
+class RigidBody;
+}
+
 namespace ksys::act {
 
 class AwarenessInstance;
@@ -25,9 +29,8 @@ class Awareness {
 public:
     struct InitArg {
         int num_instances_max;
-        // TODO: rename
-        int num_links_max;
-        int num_links2_max;
+        int num_rigid_body_links_max;
+        int num_rigid_body_links_ex_max;
     };
 
     bool init(const InitArg& arg, sead::Heap* heap);
@@ -39,11 +42,14 @@ public:
 private:
     friend class AwarenessInstance;
 
-    SEAD_ENUM(Flag, _0, Paused, _2, _3, EventActive, _5, _6)
+    /// Bits that control the awareness update state machine. The "started"/"resumed" bits are
+    /// set when the corresponding state changes and consumed by the following update.
+    SEAD_ENUM(Flag, SourceUpdated, Paused, PauseStarted, SkipUpdate, EventActive, EventStarted,
+              Resumed)
 
-    // FIXME: rename
-    struct Unk1 {
-        virtual ~Unk1() { finalize(); }
+    /// Queue of deferred jobs owned by the awareness system.
+    struct DeferredJobQueue {
+        virtual ~DeferredJobQueue() { finalize(); }
         void finalize();
         void calc();
 
@@ -101,35 +107,30 @@ private:
         sead::CriticalSection critical_section;
     };
 
-    // FIXME: rename
-    struct Link {
-        BaseProcLink link;
-        // TODO: physics body?
-        void* _10{};
+    struct RigidBodyLink {
+        BaseProcLink mProcLink;
+        phys::RigidBody* mRigidBody{};
     };
 
-    // FIXME: rename
-    struct Link2 {
-        Link2() { _10 = 0; }
-        BaseProcLink link;
-        u8 _10{};
-        u32 _14{};
-        void* _18{};
+    struct RigidBodyLinkEx {
+        RigidBodyLinkEx() { mType = 0; }
+        BaseProcLink mProcLink;
+        u8 mType{};
+        u32 mFlags{};
+        phys::RigidBody* mRigidBody{};
     };
 
-    // FIXME: rename
-    struct Links {
+    struct RigidBodyLinks {
         void calc();
 
-        sead::Buffer<Link> buffer;
+        sead::Buffer<RigidBodyLink> buffer;
         sead::Atomic<int> count;
     };
 
-    // FIXME: rename
-    struct Links2 {
+    struct RigidBodyLinksEx {
         void calc();
 
-        sead::Buffer<Link2> buffer;
+        sead::Buffer<RigidBodyLinkEx> buffer;
         sead::Atomic<int> count;
     };
 
@@ -141,9 +142,9 @@ private:
     void resetFlag(Flag flag) { mFlags.resetBit(flag); }
 
     Instances mInstances;
-    Links mLinks;
-    Links2 mLinks2;
-    Unk1 mUnk;
+    RigidBodyLinks mRigidBodyLinks;
+    RigidBodyLinksEx mRigidBodyLinksEx;
+    DeferredJobQueue mDeferredJobs;
     sead::OrderedSet<TerrorFilter> mTerrorFilters;
     sead::OrderedSet<SensorFilter> mSensorFilters;
     sead::OrderedSet<SensorFilterBuffer> mSensorFilterBuffers;
