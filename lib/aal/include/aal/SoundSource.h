@@ -36,7 +36,7 @@ public:
         /* 0x10 */ u16 mFlags;
     };
 
-    enum class State : u32 {
+    enum class State : s32 {
         None = 0,
         StartDelay = 1,
         Playing = 2,
@@ -73,6 +73,7 @@ public:
     bool setVirtualizeMode(VirtualizeMode mode);
     bool isVirtualized() const;
     bool isVirtualized(VirtualizedBy by) const;
+    s32 getChannelNum(s32 channel_index) const;
     s32 getPlaySamplePosition() const;
     const AssetInfo* getAssetInfo() const;
     const char* getAssetName() const;
@@ -96,6 +97,7 @@ private:
     friend class Arbiter;
     friend class Emitter;
     friend class RequestSoundLimiter;
+    friend class SoundGroup;
 
     u8 _8[0x4];                             // 0x008
     volatile State mState;                  // 0x00c (read without caching)
@@ -111,7 +113,9 @@ private:
     u8 _34[0x4];                            // 0x034
     SoundParam mDefaultParam;               // 0x038
     SoundParam mParam;                      // 0x078
-    u8 _b8[0x20];                           // 0x0b8
+    u8 _b8[0x12];                           // 0x0b8
+    u16 mNumChannels;                       // 0x0ca
+    u8 _cc[0xc];                            // 0x0cc
     f32 mVolumeScale;                       // 0x0d8
     f32 mPriorityScale;                     // 0x0dc
     u8 _e0[0x8];                            // 0x0e0
@@ -122,7 +126,8 @@ private:
     SpatialCalculator* mSpatialCalculator;  // 0x1a0
     u8 _1a8[0x10];                          // 0x1a8
     MarkerController* mMarkerController;    // 0x1b8
-    u8 _1c0[0x20];                          // 0x1c0
+    u8 _1c0[0x10];                          // 0x1c0
+    sead::ListNode mSoundGroupListNode;     // 0x1d0
     sead::ListNode mListNode;               // 0x1e0
 };
 

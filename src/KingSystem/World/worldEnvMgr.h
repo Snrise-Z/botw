@@ -191,7 +191,15 @@ public:
     bool isInSandstorm() const;
     bool isInYigaClanHideoutArea() const;
     float getConcentrationDarkness() const;
-    bool isPaletteSetTransitionDone() const;
+
+    bool isPaletteSetTransitionDone() const {
+        if (mPaletteSetTransition >= 1.0f)
+            return true;
+#ifdef MATCHING_HACK_NX_CLANG
+        asm("");
+#endif
+        return false;
+    }
 
     void worldMgrCalc2();
     int getPaletteSet() const;
