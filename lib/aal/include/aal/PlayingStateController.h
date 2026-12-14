@@ -53,6 +53,8 @@ public:
     bool execOnDestroyWaveAsset(u64 assetId, u64 waveId, bool unknown1, bool unknown2);
 
 private:
+    friend class SoundSource;
+
     bool restart_(u32 start_sample_offset, f32 fade_time);
     void updateVirtualPlayingPos_();
 

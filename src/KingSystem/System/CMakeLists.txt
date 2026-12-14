@@ -65,6 +65,9 @@ target_sources(uking PRIVATE
     UI/euiLayoutEx.cpp
     UI/euiLayoutEx.h
     UI/euiLetterAnimControl.h
+    UI/euiMassDrawMaterial.h
+    UI/euiMassDrawPane.cpp
+    UI/euiMassDrawPane.h
     UI/euiMessageMgr.cpp
     UI/euiMessageMgr.h
     UI/euiMessageSet.cpp
