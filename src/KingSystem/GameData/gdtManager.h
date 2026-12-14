@@ -266,7 +266,7 @@ public:
 
     /// Puts the game data manager into change-only mode.
     void setChangeOnlyMode() {
-        mBitFlags.set(BitFlag::_1);
+        mBitFlags.set(BitFlag::ChangeOnlyMode);
         mParam.setChangeOnlyOnce(true);
         mParamBypassPerm.setChangeOnlyOnce(true);
     }
@@ -332,7 +332,7 @@ public:
     /* Setters (by handle) */                                                                      \
     KSYS_ALWAYS_INLINE bool NAME(TRAITS::ArgType value, FlagHandle handle, bool debug,             \
                                  bool force) {                                                     \
-        if (mBitFlags.isOn(BitFlag::_40000))                                                       \
+        if (mBitFlags.isOn(BitFlag::LoadingSaveData))                                              \
             return false;                                                                          \
         return unwrapHandle<true>(handle, debug, [&](u32 idx, TriggerParamRef& ref) {              \
             return ref.get().NAME(value, idx, force);                                              \
@@ -350,7 +350,7 @@ public:
     /* Setters for arrays (by handle) */                                                           \
     KSYS_ALWAYS_INLINE bool NAME(TRAITS::ArgType value, FlagHandle handle, bool debug, bool force, \
                                  s32 sub_idx) {                                                    \
-        if (mBitFlags.isOn(BitFlag::_40000))                                                       \
+        if (mBitFlags.isOn(BitFlag::LoadingSaveData))                                              \
             return false;                                                                          \
         return unwrapHandle<true>(handle, debug, [&](u32 idx, TriggerParamRef& ref) {              \
             return ref.get().NAME(value, idx, sub_idx, force);                                     \
@@ -368,7 +368,7 @@ public:
     /* Setters (by name) */                                                                        \
     KSYS_ALWAYS_INLINE bool NAME(TRAITS::ArgType value, const sead::SafeString& name, bool debug,  \
                                  bool force) {                                                     \
-        if (mBitFlags.isOn(BitFlag::_40000))                                                       \
+        if (mBitFlags.isOn(BitFlag::LoadingSaveData))                                              \
             return false;                                                                          \
         auto& ref = debug ? getParamBypassPerm() : getParam();                                     \
         return ref.get().NAME(value, name, force);                                                 \
@@ -381,7 +381,7 @@ public:
     /* Setters for arrays (by name) */                                                             \
     KSYS_ALWAYS_INLINE bool NAME(TRAITS::ArgType value, const sead::SafeString& name, bool debug,  \
                                  bool force, s32 sub_idx) {                                        \
-        if (mBitFlags.isOn(BitFlag::_40000))                                                       \
+        if (mBitFlags.isOn(BitFlag::LoadingSaveData))                                              \
             return false;                                                                          \
         auto& ref = debug ? getParamBypassPerm() : getParam();                                     \
         return ref.get().NAME(value, name, sub_idx, force);                                        \
@@ -449,7 +449,7 @@ public:
     bool NAME##_(const sead::SafeString& name);                                                    \
     bool NAME(const sead::SafeString& name, int sub_idx);                                          \
     KSYS_ALWAYS_INLINE bool NAME##_(FlagHandle handle, bool debug) {                               \
-        if (mBitFlags.isOn(BitFlag::_40000))                                                       \
+        if (mBitFlags.isOn(BitFlag::LoadingSaveData))                                              \
             return false;                                                                          \
         return unwrapHandle<false>(                                                                \
             handle, debug, [&](u32 idx, TriggerParamRef& ref) { return ref.get().NAME(idx); });    \
@@ -458,7 +458,7 @@ public:
     inline bool NAME##NoCheck(FlagHandle handle) { return NAME##_(handle, true); }                 \
                                                                                                    \
     KSYS_ALWAYS_INLINE bool NAME##_(FlagHandle handle, bool debug, s32 sub_idx) {                  \
-        if (mBitFlags.isOn(BitFlag::_40000))                                                       \
+        if (mBitFlags.isOn(BitFlag::LoadingSaveData))                                              \
             return false;                                                                          \
         return unwrapHandle<false>(handle, debug, [&](u32 idx, TriggerParamRef& ref) {             \
             return ref.get().NAME(idx, sub_idx);                                                   \
@@ -534,8 +534,8 @@ public:
     const u32* getShopSoldOutInfoHashes() const { return mShopSoldOutInfoHashes; }
 
     void onAnimalMasterAppearance() {
-        mBitFlags.set(BitFlag::_8);
-        mResetFlags.set(ResetFlag::AnimalMaster);
+        mBitFlags.set(BitFlag::RequestResetFlags);
+        mResetFlags.set(ResetFlag::ResetOnAnimalMasterAppearance);
     }
 
 private:
@@ -544,39 +544,60 @@ private:
     friend bool map::isFlagSet(bool*, bool, const map::Object*);
 
     enum class BitFlag {
-        _1 = 0x1,
-        _2 = 0x2,
+        /// Change-only mode: flag changes are not copied to the main buffer (see
+        /// setChangeOnlyMode).
+        ChangeOnlyMode = 0x1,
+        /// A save has been requested; it is processed at the end of calc().
+        RequestSave = 0x2,
         RequestResetAllFlagsToInitial = 0x4,
-        _8 = 0x8,
-        _10 = 0x10,
-        _20 = 0x20,
-        _40 = 0x40,
-        _80 = 0x80,
-        _100 = 0x100,
-        _200 = 0x200,
-        SyncFlags = _100 | _200,
+        /// Requests the flags to be reset according to the policy in mResetFlags.
+        RequestResetFlags = 0x8,
+        /// Saves the current flags into the gimmick reset buffer.
+        RequestGimmickResetStore = 0x10,
+        /// Restores the flags from the gimmick reset buffer.
+        RequestGimmickResetRevert = 0x20,
+        /// Restores the flags from the gimmick reset buffer and records the copies.
+        RequestGimmickResetRevertAndRecord = 0x40,
+        /// Suppresses RequestGimmickResetStore while set.
+        SuppressGimmickResetStore = 0x80,
+        /// All flag data has been sent to the editor; a sync may be started.
+        AllDataSent = 0x100,
+        /// A data sync with the editor is in progress.
+        Syncing = 0x200,
+        SyncFlags = AllDataSent | Syncing,
         _400 = 0x400,
-        _800 = 0x800,
-        _1000 = 0x1000,
-        _2000 = 0x2000,
+        /// A flag was changed through the debug editor.
+        ChangedByDebug = 0x800,
+        /// Set once the manager has been initialised.
+        Initialized = 0x1000,
+        /// Makes getRevivalFlagHandle return an invalid handle while set.
+        RevivalFlagDisabled = 0x2000,
         _4000 = 0x4000,
-        _8000 = 0x8000,
-        _10000 = 0x10000,
+        /// Requires a flag handle to carry the current prefix and masks it off before use.
+        CheckFlagHandlePrefix = 0x8000,
+        /// S32 increments are applied immediately instead of through the deferred writer.
+        ImmediateFlagIncrements = 0x10000,
         _20000 = 0x20000,
-        _40000 = 0x40000,
-        _80000 = 0x80000,
-        _100000 = 0x100000,
+        /// Save data is being loaded; flag writes are ignored.
+        LoadingSaveData = 0x40000,
+        /// The retry buffer must not be destroyed while set.
+        KeepRetryBuffer = 0x80000,
+        /// A save is in progress; flag writes are ignored.
+        SavingSaveData = 0x100000,
     };
 
     enum class ResetFlag {
-        AnimalMaster = 0x10,
-        _8 = 0x8,
+        // The bit positions match the corresponding ResetType values.
+        ResetAtMidnight = 0x8,
+        ResetOnAnimalMasterAppearance = 0x10,
     };
 
     enum class SyncFlag {
         _1 = 0x1,
-        _2 = 0x2,
-        _4 = 0x4,
+        /// Mirrors TriggerParam::BitFlag::MergeCopyRecordsState1.
+        MergeCopyRecordsState1 = 0x2,
+        /// Mirrors TriggerParam::BitFlag::MergeCopyRecordsState2.
+        MergeCopyRecordsState2 = 0x4,
     };
 
     struct MethodTreeNode {
@@ -617,7 +638,7 @@ private:
         auto& ref = BypassPerm ? getParamBypassPerm() : getParam();
         const auto check = [&] { return !Write || !ref.shouldChangeOnlyOnce(); };
 
-        if (mBitFlags.isOff(BitFlag::_8000) && handle != InvalidHandle)
+        if (mBitFlags.isOff(BitFlag::CheckFlagHandlePrefix) && handle != InvalidHandle)
             return check() && fn(idx, ref);
 
         return idx >> 24 == mCurrentFlagHandlePrefix && check() && fn(idx & 0xFFFFFF, ref);
@@ -633,7 +654,7 @@ private:
 
     void onChangedByDebug() {
         setBool(true, "IsChangedByDebug");
-        mBitFlags.set(BitFlag::_800);
+        mBitFlags.set(BitFlag::ChangedByDebug);
     }
 
     void calc0();
@@ -705,7 +726,7 @@ private:
     sead::IDelegateR<int>* mDelegate1 = nullptr;
     sead::IDelegateR<const sead::SafeString&>* mGetMapNameDelegate = nullptr;
 
-    sead::FixedSafeString<64> mStr;  // TODO: rename
+    sead::FixedSafeString<64> mTrackerBlockSaveNumberFlagName;
     u32 mTrackerBlockSaveNumberFlagCrc32 = 0;
     u32 mSyncStep = 0;
     sead::Mutex mMutex;
