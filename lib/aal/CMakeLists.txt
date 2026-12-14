@@ -8,6 +8,14 @@ add_library(aal OBJECT
   include/aal/ActiveSoundLimiterPriorityLater.h
   include/aal/Arbiter.h
   include/aal/ATKAccessor.h
+  include/aal/AttenuationCulling.h
+  include/aal/AttenuationCullingListReflexer.h
+  include/aal/AttenuationCullingReader.h
+  include/aal/AttenuationComponentListReflexer.h
+  include/aal/AttenuationCurveListReflexer.h
+  include/aal/AttenuationDirectivity.h
+  include/aal/AttenuationDirectivityReader.h
+  include/aal/AttenuationMgr.h
   include/aal/AttenuationXml.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h
@@ -38,6 +46,7 @@ add_library(aal OBJECT
   include/aal/DebugDrawer.h
   include/aal/DebugDrawUtil.h
   include/aal/DebugFileIOMgr.h
+  include/aal/DebuggerResult.h
   include/aal/DebugMessageMgr.h
   include/aal/Decibel.h
   include/aal/DevAssetManager.h
@@ -167,6 +176,11 @@ add_library(aal OBJECT
   src/aal/ActiveSoundLimiterPriorityEarlier.cpp
   src/aal/ActiveSoundLimiterPriorityLater.cpp
   src/aal/AssetInfo.cpp
+  src/aal/AttenuationCullingListReflexer.cpp
+  src/aal/AttenuationCullingReader.cpp
+  src/aal/AttenuationCurveListReflexer.cpp
+  src/aal/AttenuationDirectivity.cpp
+  src/aal/AttenuationDirectivityReader.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AuxBusCtrl.cpp
@@ -230,6 +244,7 @@ add_library(aal OBJECT
   src/ShapeSetupper.cpp
   src/ShapeTemplate.cpp
   src/SimpleTimedFader.cpp
+  src/SoundSource.cpp
   src/SoundSourceUnifier.cpp
   src/SoundSourceUnifierTarget.cpp
   src/SpatialCalculatorFactory.cpp
