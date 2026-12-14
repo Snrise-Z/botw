@@ -99,6 +99,7 @@ add_library(aal OBJECT
   include/aal/SoundSourceUnifierCondition.h
   include/aal/SoundSourceUnifierSource.h
   include/aal/SoundSourceUnifierTarget.h
+  include/aal/SpatialCalculatorFactory.h
   include/aal/SpatialCalculatorPool.h
   include/aal/SpatialSetting.h
   include/aal/SpeakerBalanceUnifierMgr.h
@@ -175,6 +176,8 @@ add_library(aal OBJECT
   src/ShapeTemplate.cpp
   src/SimpleTimedFader.cpp
   src/SoundSourceUnifier.cpp
+  src/SpatialCalculatorFactory.cpp
+  src/SpatialCalculatorPool.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
   src/dummy.cpp
