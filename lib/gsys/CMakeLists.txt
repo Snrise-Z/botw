@@ -161,6 +161,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelSharedResource.cpp
   src/gsys/gsysModelUnit.cpp
   src/gsys/gsysORUtil.cpp
+  src/gsys/gsysOfxRig.cpp
   src/gsys/gsysParticleConfig.cpp
   src/gsys/gsysParticleScene.cpp
   src/gsys/gsysPointLight.cpp
