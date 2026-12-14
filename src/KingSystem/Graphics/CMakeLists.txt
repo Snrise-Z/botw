@@ -14,6 +14,7 @@ target_sources(uking PRIVATE
   aglOcclusionQueryBoundBox3f.h
   aglOcclusionQuerySphere3f.h
   aglRenderer.h
+  aglTextureDataAccessor.h
   aglTextureSampler.h
   aglUniformBlock.h
   aglVertexAttribute.h
