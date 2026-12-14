@@ -17,7 +17,7 @@ public:
     void leave_() override;
     void loadParams_() override;
 
-    ksys::act::BaseProcLink* getTargetLink() override;
+    ksys::act::BaseProcLink& getTargetLink() override;
 
 protected:
     // dynamic_param at offset 0xb0
