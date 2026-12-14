@@ -5,7 +5,6 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
-#include "aal/FixedNamedObj.h"
 #include "aal/NamedObj.h"
 
 namespace aal {
@@ -13,7 +12,11 @@ namespace aal {
 class ShapeParam;
 
 /// A registered template that shapes can be created from.
-class ShapeTemplate : public FixedNamedObj<32> {
+class ShapeTemplate : public NamedObj {
+private:
+    // FixedNamedObj<32> and its fixed string are not modelled in full yet.
+    u8 _18[0x38];  // 0x18
+
 public:
     ShapeTemplate();
     virtual ~ShapeTemplate();

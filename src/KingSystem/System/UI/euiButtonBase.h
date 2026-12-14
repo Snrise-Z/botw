@@ -31,6 +31,8 @@ public:
         Flag_DecisionButton = 0x0020,
         Flag_OnOffState = 0x0040,
         Flag_DragButton = 0x0400,
+        /// Set by AnimButton.
+        Flag_AnimButton = 0x2000,
     };
 
     ButtonBase();
@@ -48,6 +50,9 @@ public:
     virtual void ForceOn();
     virtual void ForceDown();
     virtual void SetActive(bool active);
+
+    /// Whether the button is currently active.
+    bool IsActive() const { return (mFlags & Flag_Active) != 0; }
     virtual bool ProcessOn();
     virtual bool ProcessOff();
     virtual bool ProcessDown();

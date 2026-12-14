@@ -38,6 +38,9 @@ uking::act::NoticedActorLinks* getEnemyOrNpcNoticedActorLinks(ksys::act::Actor* 
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
 
+/// Returns whether @a actor is a dungeon enemy that should be annihilated.
+bool isAnnihilateDungeonEnemy(ksys::act::Actor* actor);
+
 /// Fills @a pos with the world position of the actor referenced by @a link.
 void getActorPos(sead::Vector3f* pos, ksys::act::BaseProcLink* link);
 
@@ -90,5 +93,9 @@ void requestEquippedWeaponAction(ksys::act::Actor* actor, s32 weapon_idx,
 
 /// Returns whether @a actor's equipped weapon in slot @a weapon_idx has an arrow nocked.
 bool isEquippedWeaponArrowNocked(ksys::act::Actor* actor, s32 weapon_idx);
+
+/// Returns whether @a actor can perform a backwards swift attack against a target that is within
+/// @a dist and @a angle (in radians) of it.
+bool canBackSwiftAttack(f32 dist, f32 angle, ksys::act::Actor* actor);
 
 }  // namespace uking::ai

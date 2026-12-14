@@ -44,11 +44,11 @@ s32 IntSelector::getValue(act::Actor* actor, res::ASResource* resource) {
     case 0x16:  // EyeSelector
         return resource->findIntIndex(actor->getMiiColorIndex());
     case 0x17:  // EyebrowSelector
-        return resource->findIntIndex(actor->_838);
+        return resource->findIntIndex(actor->mMiiEyebrowType);
     case 0x20:  // GenerationSelector
         return resource->findIntIndex(umii ? umii->getAge() : -0x80000000);
     case 0x28:  // MouthSelector
-        return resource->findIntIndex(actor->_834);
+        return resource->findIntIndex(actor->mMiiMouthType);
     case 0x2d: {  // PersonalitySelector
         sead::SafeString personality;
         if (umii)

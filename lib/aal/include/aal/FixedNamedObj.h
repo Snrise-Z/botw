@@ -1,23 +1,21 @@
 #pragma once
 
-#include <basis/seadTypes.h>
 #include <prim/seadSafeString.h>
 
 #include "aal/NamedObj.h"
 
 namespace aal {
 
-/// A named object whose name is stored in a fixed-size buffer owned by the object.
-template <s32 L>
+/// A NamedObj that stores its name in an inline fixed-size buffer instead of an external string.
+template <s32 N>
 class FixedNamedObj : public NamedObj {
 public:
-    FixedNamedObj() = default;
-    ~FixedNamedObj() override = default;
+    FixedNamedObj() {}
 
     void setObjName(const sead::SafeStringBase<char>& name) override;
 
-protected:
-    sead::FixedSafeString<L> mName;  // 0x18
+private:
+    sead::FixedSafeString<N> mFixedName;  // 0x18
 };
 
 }  // namespace aal
