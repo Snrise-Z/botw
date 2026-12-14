@@ -16,6 +16,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // aitree_variable at offset 0x38
     int* mPlayerSoundSealRefCount_a{};
     // aitree_variable at offset 0x40

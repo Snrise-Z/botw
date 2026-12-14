@@ -3,15 +3,24 @@
 #include <basis/seadTypes.h>
 #include <math/seadMatrix.h>
 #include <math/seadVectorFwd.h>
+#include <prim/seadDelegate.h>
 
 #include "Game/Actor/actNoticedActorLinks.h"
 #include "Game/Actor/actWeapon.h"
 
 namespace ksys::act {
 class Actor;
+class BaseProcAccessor;
 class BaseProcLink;
 class DamageCallback;
+namespace ai {
+class ActionBase;
+}  // namespace ai
 }  // namespace ksys::act
+
+namespace ksys::map {
+class Object;
+}  // namespace ksys::map
 
 namespace ksys::phys {
 class RigidBody;
@@ -113,8 +122,7 @@ void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
 bool removeDamageCallbackTiming(ksys::act::Actor* actor, ksys::act::DamageCallback* callback);
 
 /// Registers @a callback for the damage event @a event_id on @a actor.
-void addDamageCallback(ksys::act::Actor* actor, s32 event_id,
-                       ksys::act::DamageCallback* callback);
+void addDamageCallback(ksys::act::Actor* actor, s32 event_id, ksys::act::DamageCallback* callback);
 
 /// Returns whether the actor referenced by @a link cannot be caught (grabbed) by @a actor.
 bool isCatchTargetUncatchable(ksys::act::BaseProcLink* link, f32 dist, f32 speed, f32 angle,
@@ -191,3 +199,11 @@ void switchModelUnitVisibility(ksys::act::Actor* actor, s32 visible_idx, s32 hid
 /// Returns whether the point @a pos is visible from the current look-at camera within @a radius.
 /// The body (0x7100d8c594) has not been decompiled yet; only its signature is known.
 bool visibilityCheckMaybe(const sead::Vector3f& pos, f32 radius);
+
+/// Iterates over the linked placement objects of @a actor and returns the next one that has an
+/// actor matching @a filter, updating @a index to resume the search from. @a ai is unused by the
+/// original implementation. Returns nullptr once every object has been visited.
+/// The body (0x710056be7c) has not been decompiled yet; only its signature is known.
+ksys::map::Object*
+findNextLinkedPreActor(ksys::act::ai::ActionBase* ai, ksys::act::Actor* actor, s32* index,
+                       const sead::IDelegate1R<ksys::act::BaseProcAccessor&, bool>* filter);
