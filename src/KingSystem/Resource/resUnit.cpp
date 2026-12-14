@@ -1341,7 +1341,7 @@ bool ResourceUnit::unloadForSync() {
     mRefCount.decrement();
 
     if (mStatusFlags.isOn(StatusFlag::RefCountReserved) && mRefCount == 1) {
-        if (ResourceMgrTask::instance()->isFlag4Set() &&
+        if (ResourceMgrTask::instance()->isFinalizing() &&
             mStatusFlags.isOn(StatusFlag::RefCountReserved)) {
             mRefCount.decrement();
             mStatusFlags.reset(StatusFlag::RefCountReserved);

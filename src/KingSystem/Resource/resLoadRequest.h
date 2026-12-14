@@ -40,14 +40,14 @@ class LoadRequest : public ILoadRequest {
     SEAD_RTTI_OVERRIDE(LoadRequest, ILoadRequest)
 public:
     LoadRequest();
-    LoadRequest(s32 load_data_alignment, u32 lane_id, bool arg_20);
+    LoadRequest(s32 load_data_alignment, u32 lane_id, bool reserved);
     LoadRequest(const LoadRequest&) = default;
     LoadRequest& operator=(const LoadRequest&) = default;
     ~LoadRequest() override = default;
 
     /// Set from the flag argument of LoadRequest(int, unsigned int, bool); no decompiled function
     /// reads it, and every call site passes false.
-    bool _20 = false;
+    bool mReserved = false;
     /// Whether the request is issued while the game is still booting up.
     bool mIsBootUpResource = false;
     /// Whether the resource is loaded on demand by game code rather than as a permanent table.

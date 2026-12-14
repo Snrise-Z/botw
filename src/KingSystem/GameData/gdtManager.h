@@ -26,6 +26,10 @@ namespace uking {
 class SaveSystem;
 }
 
+namespace uking::action {
+class EventOffWaitRevivalAction;
+}
+
 namespace uking::frm {
 class RootTask;
 }
@@ -541,6 +545,7 @@ public:
 private:
     friend class uking::SaveSystem;
     friend class uking::frm::RootTask;
+    friend class uking::action::EventOffWaitRevivalAction;
     friend bool map::isFlagSet(bool*, bool, const map::Object*);
 
     enum class BitFlag {
