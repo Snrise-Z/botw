@@ -18,6 +18,8 @@ public:
 
 private:
     friend class PlayerAreaInOutSendMessage;
+
+public:
     static constexpr u32 cMessageType = 0x08000083;
 
     /// The actor and the message set the sender was configured with, resolved to the value used
@@ -40,6 +42,7 @@ private:
         uking::act::SpinLock lock;
     };
 
+private:
     // 0x18
     Payload mPayload;
 };

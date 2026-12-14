@@ -1,7 +1,234 @@
 #include "Game/Actor/Area/AreaLocationMgr.h"
 
+#include <new>
+
+#include "Game/Scene/gameStageInfo.h"
+#include "Game/UI/uiManager.h"
+#include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+#include "KingSystem/Utils/Thread/Message.h"
+
 namespace uking {
 
+namespace {
+/// The name of the special location that is reported through mIsInMaronSpring.
+const sead::SafeString cMaronSpring("MaronSpring");
+}  // namespace
+
 SEAD_SINGLETON_DISPOSER_IMPL(AreaLocationMgr)
+
+void initAreaEntryArray(AreaEntry* entries) {
+    for (s32 i = 0; i < 16; ++i) {
+        entries[i].mType = -1;
+        new (&entries[i].mLink) ksys::act::BaseProcLink();
+    }
+}
+
+void finalizeAreaEntryArray(AreaEntry* entries) {
+    for (s32 i = 15; i >= 0; --i)
+        entries[i].mLink.reset();
+}
+
+// NON_MATCHING: clang clears each location name with a single byte store and fully unrolls the
+// loop that initializes the ten location entries, while the original clears whole string buffers
+// and keeps that loop rolled. Only the instruction selection, unrolling and scheduling differ.
+AreaLocationMgr::AreaLocationMgr() : mTransceiver(*this) {}
+
+AreaLocationMgr::~AreaLocationMgr() {}
+
+void AreaLocationMgr::init(sead::Heap*) {
+    initCurrentLocation();
+}
+
+// NON_MATCHING: the clearing stores are scheduled differently; the logic is identical.
+void AreaLocationMgr::initCurrentLocation() {
+    mActiveLocations.clear();
+    mFreeLocations.clear();
+    mLocationsChanged = false;
+
+    for (AreaLocationInfo& info : mLocationEntries) {
+        info.mName.clear();
+        info.mPriority = -1;
+        info.mType = -1;
+        info.mLink.reset();
+        mFreeLocations.pushBack(&info);
+    }
+
+    mCurrentLocationName.clear();
+    mCurrentLocationPriority = -1;
+    mCurrentLocationType = -1;
+    mCurrentLocationLink.reset();
+    mLocationTypeFlags = 0;
+    mAreaTypeFlags = 0;
+
+    mActiveAreas.clear();
+    mFreeAreas.clear();
+    for (AreaEntry& entry : mAreaEntries) {
+        entry.mType = -1;
+        entry.mLink.reset();
+        mFreeAreas.pushBack(&entry);
+    }
+
+    if (uking::StageInfo::isCDungeon() || uking::StageInfo::isMainFieldDungeon()) {
+        mUsingStageInfo = true;
+        const sead::SafeString& name = uking::StageInfo::getCurrentMapName();
+        mCurrentLocationName.copy(name);
+        ksys::gdt::setFlag_SaveLocationName(name, false);
+    } else {
+        const char* name = nullptr;
+        ksys::gdt::getFlag_SaveLocationName(&name);
+        if (name)
+            mCurrentLocationName.copy(name);
+        mLocationsChanged = true;
+    }
+}
+
+// NON_MATCHING: clang emits the location flag loop once, while the original tail-duplicates it
+// into the add and remove branches; only the control flow shape differs.
+int AreaLocationMgr::handleMessage(const ksys::Message& message) {
+    if (!mUsingStageInfo && mLocationReceiver.receive(message)) {
+        if (mLocationReceiver.mIsEnter)
+            addLocation(mLocationReceiver.mInfo);
+        else
+            removeLocation(mLocationReceiver.mInfo);
+
+        s32 flags = 0;
+        for (AreaLocationInfo& info : mActiveLocations)
+            flags |= 1 << info.mType;
+        mLocationTypeFlags = flags;
+        return true;
+    }
+    if (!mAreaInOutReceiver.receive(message))
+        return false;
+
+    if (!mAreaInOutReceiver.mIsEnter) {
+        removeArea(mAreaInOutReceiver.mData);
+    } else if (mAreaInOutReceiver.mData.messageSet != -1) {
+        AreaEntry* entry = mFreeAreas.popBack();
+        if (entry) {
+            entry->mType = mAreaInOutReceiver.mData.messageSet;
+            entry->mLink = mAreaInOutReceiver.mData.link;
+            mActiveAreas.pushBack(entry);
+            mAreasChanged = true;
+        }
+    }
+    return true;
+}
+
+// NON_MATCHING: the mActiveAreas size is reloaded in a different place and the area flag loop is
+// scheduled differently; the logic is identical.
+void AreaLocationMgr::postCalc() {
+    uking::ui::Manager* ui_manager = uking::ui::Manager::instance();
+    if (ui_manager->mMenuType - 1 < 4)
+        return;
+    if (ui_manager->mStateFlags & 0x18)
+        return;
+    if (ui_manager->mMenuState == 1)
+        return;
+
+    if (!mUsingStageInfo) {
+        if (removeDeadLocations())
+            mLocationsChanged = true;
+        if (mLocationsChanged)
+            updateCurrentLocationName();
+    }
+
+    if (removeDeadAreas())
+        mAreasChanged = true;
+
+    if (!mAreasChanged)
+        return;
+
+    s32 flags = 0;
+    for (AreaEntry& entry : mActiveAreas) {
+        const u32 type = static_cast<u32>(entry.mType);
+        if (type < 9)
+            flags |= 1 << type;
+    }
+    mAreaTypeFlags = flags;
+    mAreasChanged = false;
+}
+
+// NON_MATCHING: repeated bounds-checked loads of the active location array are coalesced
+// differently, so the function is slightly shorter; the logic is identical.
+bool AreaLocationMgr::removeDeadLocations() {
+    bool removed = false;
+    for (s32 i = 0; i < mActiveLocations.size(); ++i) {
+        AreaLocationInfo* info = mActiveLocations[i];
+        if (info->mLink.hasProc())
+            continue;
+
+        info->mName.clear();
+        info->mPriority = -1;
+        info->mType = -1;
+        info->mLink.reset();
+        mFreeLocations.pushBack(mActiveLocations[i]);
+        mActiveLocations.erase(i, 1);
+        removed = true;
+        --i;
+    }
+    return removed;
+}
+
+// NON_MATCHING: repeated bounds-checked loads of the active area array are coalesced differently,
+// so the function is slightly shorter; the logic is identical.
+bool AreaLocationMgr::removeDeadAreas() {
+    bool removed = false;
+    for (s32 i = 0; i < mActiveAreas.size(); ++i) {
+        AreaEntry* entry = mActiveAreas[i];
+        if (entry->mLink.hasProc())
+            continue;
+
+        entry->mType = -1;
+        entry->mLink.reset();
+        mFreeAreas.pushBack(mActiveAreas[i]);
+        mActiveAreas.erase(i, 1);
+        removed = true;
+        --i;
+    }
+    return removed;
+}
+
+// NON_MATCHING: the selection loop is scheduled differently; the logic is identical.
+void AreaLocationMgr::updateCurrentLocationName() {
+    AreaLocationInfo* selected = nullptr;
+    bool is_maron_spring = false;
+    s32 flags = 0;
+
+    const s32 count = mActiveLocations.size();
+    if (count >= 1) {
+        selected = mActiveLocations[0];
+        flags = 1 << selected->mType;
+        is_maron_spring = selected->mName == cMaronSpring;
+
+        for (s32 i = 1; i < count; ++i) {
+            AreaLocationInfo* info = mActiveLocations[i];
+            if (!is_maron_spring)
+                is_maron_spring = info->mName == cMaronSpring;
+            if (selected->mPriority < info->mPriority)
+                selected = info;
+            flags |= 1 << info->mType;
+        }
+    }
+
+    if (selected) {
+        if (mCurrentLocationName != selected->mName)
+            ksys::gdt::setFlag_SaveLocationName(selected->mName, false);
+        mCurrentLocationName.copy(selected->mName);
+        mCurrentLocationPriority = selected->mPriority;
+        mCurrentLocationType = selected->mType;
+        mCurrentLocationLink = selected->mLink;
+    } else {
+        if (!mCurrentLocationName.isEmpty())
+            ksys::gdt::setFlag_SaveLocationName(sead::SafeString(), false);
+        mCurrentLocationName.clear();
+        mCurrentLocationPriority = -1;
+        mCurrentLocationType = -1;
+        mCurrentLocationLink.reset();
+    }
+
+    mLocationTypeFlags = flags;
+    mIsInMaronSpring = is_maron_spring;
+    mLocationsChanged = false;
+}
 
 }  // namespace uking
