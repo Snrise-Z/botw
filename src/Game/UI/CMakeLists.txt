@@ -74,11 +74,11 @@ target_sources(uking PRIVATE
   uiMotorcycleGaugePart.cpp
   uiMotorcycleGaugePart.h
   uiNumberPart.h
-  uiPaAppMapSensorPart.cpp
-  uiPaAppMapSensorPart.h
   uiPaneSlideGroupMaybe.cpp
   uiPaneSlideGroupMaybe.h
   uiPaneSlideItemMaybe.h
+  uiPaAppMapSensorPart.cpp
+  uiPaAppMapSensorPart.h
   uiPaPauseSpIconNewPart.cpp
   uiPaPauseSpIconNewPart.h
   uiPaShopMaterialPart.cpp

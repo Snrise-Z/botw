@@ -2,9 +2,6 @@
 
 namespace uking::ui {
 
-// NON_MATCHING: the compiler schedules the member initialiser stores in a different order and does
-// not merge the zero stores of the pointer members into a single block the way the original does;
-// the initialised values and the resulting object are identical.
 ScreenMessageGet::ScreenMessageGet() = default;
 
 // NON_MATCHING: the original keeps the address of the first NumberPart in a register while this

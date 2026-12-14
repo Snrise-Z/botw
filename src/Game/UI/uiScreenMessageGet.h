@@ -14,10 +14,6 @@
 #include "KingSystem/System/UI/uiTagProcessor.h"
 #include "KingSystem/Utils/Types.h"
 
-namespace nn::ui2d {
-class Picture;
-}  // namespace nn::ui2d
-
 namespace eui {
 class PictureEx;
 }  // namespace eui
@@ -41,6 +37,11 @@ public:
     ~ScreenMessageGet() override;
 
     void initializeImpl(sead::Heap* heap) override;
+    // The remaining overrides are declared (not implemented yet) so that the vtable slots point at
+    // the screen's own functions rather than at the ScreenEx placeholders.
+    bool doBuildLayout_(const sead::SafeStringBase<char>& name,
+                        nn::ui2d::ResourceAccessor* accessor) override;
+    void onOpenStart() override;
 
     const char* getLayoutName_() const override;
     ksys::ui::TagProcessor* doCreateTagProcessor_(sead::Heap* heap) override;
@@ -62,15 +63,15 @@ private:
     bool mIsHeroSoulOrSeal = false;  // 0x3651
 
     ksys::res::Handle* mIconHandle = nullptr;  // 0x3658
-    eui::PictureEx* mIcon00 = nullptr;         // 0x3660
-    eui::PictureEx* mIcon01 = nullptr;         // 0x3668
+    eui::PictureEx* mIcon00;                   // 0x3660
+    eui::PictureEx* mIcon01;                   // 0x3668
 
-    NumberPart mNumberPart0;                             // 0x3670
-    MessageGetGearPart* mGearPart0 = nullptr;            // 0x36a0
-    eui::LetterAnimControl* mCaptionControl0 = nullptr;  // 0x36a8
-    NumberPart mNumberPart1;                             // 0x36b0
-    MessageGetGearPart* mGearPart1 = nullptr;            // 0x36e0
-    eui::LetterAnimControl* mCaptionControl1 = nullptr;  // 0x36e8
+    NumberPart mNumberPart0;                   // 0x3670
+    MessageGetGearPart* mGearPart0;            // 0x36a0
+    eui::LetterAnimControl* mCaptionControl0;  // 0x36a8
+    NumberPart mNumberPart1;                   // 0x36b0
+    MessageGetGearPart* mGearPart1;            // 0x36e0
+    eui::LetterAnimControl* mCaptionControl1;  // 0x36e8
 
     sead::FixedSafeString<64> mItemStatText;  // 0x36f0
     s32 mCookEffectId = -1;                   // 0x3748
