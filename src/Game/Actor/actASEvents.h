@@ -1,5 +1,6 @@
 #pragma once
 
+#include <container/seadRingBuffer.h>
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/ActorSystem/actActor.h"
@@ -8,28 +9,20 @@
 namespace uking::act {
 
 /// Runtime state for the attack bodies that are activated by an animation sequence's hold events.
-class ASEvents {
-    // 0x00: the actor the events belong to.
-    ksys::act::Actor* mActor = nullptr;
-
-public:
+struct ASEvents {
     explicit ASEvents(ksys::act::Actor* actor);
     ~ASEvents();
 
-    // 0x08: attack attribute applied to the bodies named by the hold events.
-    s32 mAttackAttr = 0;
-    // 0x0c
-    s32 mFlags = 0x2000;
-    // 0x10: attack power applied to the bodies named by the hold events.
+    // 0x00: the actor the events belong to.
+    ksys::act::Actor* mActor = nullptr;
+    // 0x08: attack power applied to the bodies named by the hold events.
     s32 mAttackPower = 0;
-
-private:
+    // 0x0c: attack type applied to the bodies named by the hold events.
+    s32 mAttackType = 0x2000;
+    // 0x10: attack attribute applied to the bodies named by the hold events.
+    s32 mAttackAttr = 0;
     // 0x18: names of the attacked bodies; the storage is inline below.
-    sead::SafeString* mNames = nullptr;
-    // 0x20
-    s32 mNumNames = 2;
-    // 0x28
-    u64 _28 = 0;
+    sead::RingBuffer<sead::SafeString> mNames;
     // 0x30: inline storage for mNames.
     sead::SafeString mNameStorage[2];
 };

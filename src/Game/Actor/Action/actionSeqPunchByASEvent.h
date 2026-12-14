@@ -20,8 +20,8 @@ public:
 protected:
     void calc_() override;
 
-    virtual int getAttackAttr();
     virtual int getAttackPower();
+    virtual int getAttackAttr();
 
     // static_param at offset 0x30
     const int* mAttackIntensity_s{};

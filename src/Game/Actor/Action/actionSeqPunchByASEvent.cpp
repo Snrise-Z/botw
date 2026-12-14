@@ -19,8 +19,8 @@ bool SeqPunchByASEvent::init_(sead::Heap* heap) {
 void SeqPunchByASEvent::enter_(ksys::act::ai::InlineParamPack* params) {
     ActionWithAS::enter_(params);
     playAS(mASName_s.cstr(), false, 0, 0, -1.0f);
-    mASEvents.mAttackAttr = getAttackAttr();
     mASEvents.mAttackPower = getAttackPower();
+    mASEvents.mAttackAttr = getAttackAttr();
 }
 
 void SeqPunchByASEvent::leave_() {

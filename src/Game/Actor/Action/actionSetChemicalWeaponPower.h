@@ -16,7 +16,6 @@ public:
     void loadParams_() override;
 
     void updateChargeASForPower(float power);
-    void setChemicalPowerEffect(bool enable);
 
 protected:
     void calc_() override;
