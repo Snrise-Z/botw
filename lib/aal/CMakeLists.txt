@@ -60,6 +60,7 @@ add_library(aal OBJECT
   include/aal/InteriorStereo.h
   include/aal/InteriorType.h
   include/aal/InteriorWide.h
+  include/aal/IRollOffCurveStrategy.h
   include/aal/ISpatialCalculatorFactory.h
   include/aal/ISpeakerBalanceSupplier.h
   include/aal/LimiterUtil.h
@@ -75,7 +76,9 @@ add_library(aal OBJECT
   include/aal/RequestIntervalLimiter.h
   include/aal/RequestSoundLimiter.h
   include/aal/RollOffCurveReader.h
-  include/aal/RollOffCurveStrategy.h
+  include/aal/RollOffCurveStrategyExp.h
+  include/aal/RollOffCurveStrategyInv.h
+  include/aal/RollOffCurveStrategyLinear.h
   include/aal/RollOffCurveXmlReader.h
   include/aal/RollOffCurveXmlWriter.h
   include/aal/SDKFoundation.h

@@ -1,4 +1,6 @@
-#include "aal/RollOffCurveStrategy.h"
+#include "aal/RollOffCurveStrategyExp.h"
+#include "aal/RollOffCurveStrategyInv.h"
+#include "aal/RollOffCurveStrategyLinear.h"
 
 #include <math/seadMathCalcCommon.h>
 
