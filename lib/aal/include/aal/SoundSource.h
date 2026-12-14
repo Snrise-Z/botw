@@ -28,6 +28,10 @@ class SoundGroup;
 class SoundSourceUnifier;
 class SpatialCalculator;
 
+/// Bit mask reported to the debugger when a sound source is virtualised. The individual values
+/// are not modelled yet.
+enum class DebuggerResult : u32;
+
 /// A sound source. Only the members and methods used by decompiled code are modelled.
 class SoundSource {
 public:
@@ -76,6 +80,9 @@ public:
     bool setSpeakerBalanceSupplier(ISpeakerBalanceSupplier* supplier);
     bool isVirtualized() const;
     bool isVirtualized(VirtualizedBy by) const;
+    bool virtualize(VirtualizedBy by, DebuggerResult result);
+    void unvirtualize(VirtualizedBy by);
+    bool canVirtualize() const;
     s32 getChannelNum(s32 channel_index) const;
     s32 getPlaySamplePosition() const;
     f32 getAggregatedPriority() const;
@@ -93,6 +100,7 @@ public:
 
     SpatialCalculator* getSpatialCalculator() const { return mSpatialCalculator; }
 
+    friend class ActiveSoundLimiter;
     friend class GroupLimiter;
     friend class Handle;
     friend class SoundSourceUnifier;

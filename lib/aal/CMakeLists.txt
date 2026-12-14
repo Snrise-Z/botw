@@ -2,6 +2,8 @@ project(aal CXX ASM)
 
 add_library(aal OBJECT
   include/aal/ActiveSoundLimiter.h
+  include/aal/ActiveSoundLimiterEarlier.h
+  include/aal/ActiveSoundLimiterLater.h
   include/aal/ActiveSoundLimiterPriorityEarlier.h
   include/aal/ActiveSoundLimiterPriorityLater.h
   include/aal/Arbiter.h
@@ -136,6 +138,9 @@ add_library(aal OBJECT
   include/nn/atk/detail/HardwareManager.h
   include/nn/atk/detail/SoundThread.h
   include/nn/atk/detail/Util.h
+  src/aal/ActiveSoundLimiter.cpp
+  src/aal/ActiveSoundLimiterEarlier.cpp
+  src/aal/ActiveSoundLimiterLater.cpp
   src/aal/ActiveSoundLimiterPriorityEarlier.cpp
   src/aal/ActiveSoundLimiterPriorityLater.cpp
   src/aal/AssetInfo.cpp
