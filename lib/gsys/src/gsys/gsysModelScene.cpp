@@ -12,10 +12,10 @@ ModelScene::CreateArg::CreateArg()
 
 ModelScene::Job::~Job() = default;
 
-// NON_MATCHING: the compiler keeps the job pointer in a callee-saved register for the whole
-// function, so every case gets a stack frame instead of only the case that needs one, and it
-// evaluates the two comparisons of the background view case in the opposite order. The operations
-// and the control flow are identical.
+// NON_MATCHING: the scene pointer and the analyzer candidate are kept in different registers, and
+// the compiler shares one sequence for the buffer calculation call instead of duplicating the tail
+// on each path: the branches that leave the analyzer unset jump to a common instruction that
+// clears it. The operations and the control flow are identical (376 vs 400 bytes).
 void ModelScene::Job::invoke() {
     switch (mType) {
     case 0:
@@ -25,29 +25,34 @@ void ModelScene::Job::invoke() {
         mScene->invokeCalcDrawBackGroundView_(mArg1, mArg2);
         break;
     case 2: {
-        const bool recalc_buffers = (mScene->mRenderFlags & 8) != 0;
+        ModelScene* const scene = mScene;
+        const bool recalc_buffers = (scene->mRenderFlags & 8) != 0;
 
         GPUStressAnalyzer* analyzer = nullptr;
-        GPUStressAnalyzer* const stress_analyzer = mScene->mGPUStressAnalyzer;
+        GPUStressAnalyzer* const stress_analyzer = scene->mGPUStressAnalyzer;
         if (stress_analyzer != nullptr && (stress_analyzer->getStatusFlags() & 1) != 0 &&
-            mScene->mConfig->isGpuStressAnalyzerEnabled()) {
-            if (!mScene->mGI.isCubeMapReady()) {
-                if (mScene->mDebug == nullptr || mScene->mDebug->getVisualizeMask() == 0)
+            scene->mConfig->isGpuStressAnalyzerEnabled()) {
+            if (!scene->mGI.isCubeMapReady()) {
+                if (scene->mDebug == nullptr || scene->mDebug->getVisualizeMask() == 0)
                     analyzer = stress_analyzer;
             }
         }
 
-        mScene->mBuffer.calc(recalc_buffers, analyzer);
+        scene->mBuffer.calc(recalc_buffers, analyzer);
         break;
     }
     case 3:
         mScene->invokeCalcWorld_(mArg1);
         break;
     case 4:
-        if (mArg1 == 1)
-            mScene->mGI.calcGPUDrawBackGround();
-        else if (mArg1 == 0)
+        switch (mArg1) {
+        case 0:
             mScene->mPfx.calcGPUDrawBackGround();
+            break;
+        case 1:
+            mScene->mGI.calcGPUDrawBackGround();
+            break;
+        }
         break;
     case 5:
         switch (mArg1) {
