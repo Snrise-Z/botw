@@ -64,6 +64,7 @@ target_sources(uking PRIVATE
     UI/euiHoverButton.h
     UI/euiLayoutEx.cpp
     UI/euiLayoutEx.h
+    UI/euiLetterAnimControl.h
     UI/euiMessageMgr.cpp
     UI/euiMessageMgr.h
     UI/euiMessageSet.cpp
@@ -100,6 +101,7 @@ target_sources(uking PRIVATE
     UI/euiTextBoxEx.h
     UI/euiTextSearcher.cpp
     UI/euiTextSearcher.h
+    UI/euiTraceGaugeControl.cpp
     UI/euiTraceGaugeControl.h
     UI/euiTwoTouchCheckKeepButton.cpp
     UI/euiTwoTouchCheckKeepButton.h
@@ -114,6 +116,7 @@ target_sources(uking PRIVATE
     UI/ui2dBuildArgSet.h
     UI/ui2dDynamicCastMaybe.cpp
     UI/ui2dDynamicCastMaybe.h
+    UI/ui2dResourceTextureInfo.h
     UI/uiControl.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
@@ -121,7 +124,6 @@ target_sources(uking PRIVATE
     UI/UI.cpp
     UI/UI.h
     UI/ui2dAnimTransformBasic.h
-    UI/ui2dResourceTextureInfo.h
     UI/ui2dTexMap.h
     UI/ui2dTextureInfo.h
     UI/LayoutResourceMgr.cpp

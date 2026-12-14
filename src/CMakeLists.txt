@@ -1,8 +1,9 @@
 add_subdirectory(Game)
 add_subdirectory(KingSystem)
 
-# The nn::ui2d Pane/Layout headers are required by the UI code.
-target_link_libraries(uking PRIVATE nn_ui2d)
+# The nn::ui2d Pane/Layout headers are required by the UI code. The library is linked whole-archive
+# so that its decompiled functions are present in the elf even when nothing references them yet.
+target_link_libraries(uking PRIVATE $<LINK_LIBRARY:whole_archive,nn_ui2d>)
 
 # The ArcExtractor/ui2d archive headers are only present in the legacy nnheaders repository. Link
 # its include directory last so that it does not shadow the nnsdk/nnware headers.

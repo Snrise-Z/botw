@@ -8,9 +8,9 @@ ActorReaction* ActorReaction::construct(const CreateArg& arg, sead::Heap* heap) 
 
 ActorReaction::~ActorReaction() = default;
 
-void ActorReaction::calcMaybe() {}
+void ActorReaction::preCalc() {}
 
-void ActorReaction::updatePositionMaybe() {}
+void ActorReaction::postCalc() {}
 
 void ActorReaction::m148() {}
 
