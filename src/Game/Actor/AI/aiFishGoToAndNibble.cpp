@@ -84,8 +84,8 @@ void FishGoToAndNibble::calc_() {
         return;
     }
 
-    if (!getActor()->get68f().load() ||
-        getActor()->get6f0() - mSelfAabb.getSizeY() * 0.5f <= *mDepthGiveUp_s) {
+    if (!getActor()->getInWater().load() ||
+        getActor()->getWaterSurfaceY() - mSelfAabb.getSizeY() * 0.5f <= *mDepthGiveUp_s) {
         child->setFinished();
         changeToMarchEndChild();
         return;
