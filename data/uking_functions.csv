@@ -45140,7 +45140,7 @@ Address,Quality,Size,Name
 0x00000071006d32f8,U,000260,uking::act::DamageMgr::updateFallDamageState
 0x00000071006d33fc,U,000384,uking::act::DamageMgr::calcSpecialDamage
 0x00000071006d357c,U,000476,uking::act::DamageMgr::applyDamageOfType
-0x00000071006d3758,U,003784,uking::act::DamageMgr::calcAttackDamage
+0x00000071006d3758,M,003784,_ZN5uking3act9DamageMgr16calcAttackDamageEPiS2_S2_S2_S2_S2_
 0x00000071006d4620,U,001600,uking::act::DamageMgr::calcImpulseDamage
 0x00000071006d4c60,U,000528,uking::act::DamageMgr::getImpulse2Damage
 0x00000071006d4e70,U,000580,uking::act::DamageMgr::calcFallDamage
