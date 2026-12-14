@@ -2008,6 +2008,14 @@ target_sources(uking PRIVATE
   actionMessageSenderHorseRideStop.h
   actionMessageSenderHorseRideTurn.h
   actionMessageSenderLaunchUp.h
+  actionMessageSenderLightningStun.cpp
+  actionMessageSenderLightningStun.h
+  actionMessageSenderNoAvoidDanger.cpp
+  actionMessageSenderNoAvoidDanger.h
+  actionMessageSenderNoRoamReturn.cpp
+  actionMessageSenderNoRoamReturn.h
+  actionMessageSenderNoSleepSchedule.cpp
+  actionMessageSenderNoSleepSchedule.h
   actionMessageSenderOnBoardMaybe.cpp
   actionMessageSenderOnBoardMaybe.h
   actionMessageSenderPlayerAreaInOut.cpp
