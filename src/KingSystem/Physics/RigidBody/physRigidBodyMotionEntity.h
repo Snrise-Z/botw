@@ -25,13 +25,31 @@ public:
         /// manager (RigidBodyRequestMgr::registerMotionAccessor). Only accessors that have at
         /// least one linked sensor accessor are tracked by the manager.
         RegisteredWithRequestMgr = 1 << 1,
-        _4 = 1 << 2,
-        _8 = 1 << 3,
-        _10 = 1 << 4,
-        _20 = 1 << 5,
-        _40 = 1 << 6,
-        _80 = 1 << 7,
-        _100 = 1 << 8,
+        /// Set while the body's collision impulses must not feed EntityContactListener's impulse
+        /// entry system. Set by the carrying/putting code (CarriedData, PutFromParent), by
+        /// PlayerActionClimb and by the IceMaker/korok pot AI while the body is being
+        /// manipulated, so it is not knocked around (see EntityContactListener::m15).
+        IgnoreImpulses = 1 << 2,
+        /// Set while the body has been thrown (startThrownPhysics / stopThrownPhysics). Thrown
+        /// bodies always get an impulse entry regardless of their max impulse.
+        Thrown = 1 << 3,
+        /// Set on heavy/climbing bodies (giant enemies, PlayerClimbPhysics, SwitchHit). When set
+        /// ContactMgr uses only the body's own impulse instead of summing the two bodies'
+        /// impulses (see ContactMgr::processImpulseEntry).
+        ImpulseAccumulationDisabled = 1 << 4,
+        /// Set from RigidBodyInstanceParam::ignore_normal_for_impulse; makes ContactMgr project
+        /// the relative velocity onto the contact normal instead of using its length.
+        IgnoreNormalForImpulse = 1 << 5,
+        /// Set when the actor sends the impulse message (Actor::doHandleMessage_) and cleared by
+        /// ContactMgr::processImpulseEntry once the impulse has been handled. EntityContactListener
+        /// only creates impulse entries for bodies with this bit set.
+        ImpulseRequested = 1 << 6,
+        /// Set on bodies that participate in magne mass scaling; EntityContactListener checks it
+        /// before applying the scaling to a contact and keeps the scaling flags when it is set.
+        MagneMassScalingTarget = 1 << 7,
+        /// Set when the body is reconfigured as a gravity-free dynamic body (giant bodies and
+        /// loose child bodies); their gravity factor is also set to zero.
+        NoGravity = 1 << 8,
         /// Set on rigid bodies that belong to actors carrying the StopTimerSmallMass tag.
         /// Freezing a body with this flag uses a much smaller mass scaling factor (see freeze).
         SmallMass = 1 << 9,
