@@ -57,12 +57,12 @@ bool Awareness::init(const Awareness::InitArg& arg, sead::Heap* heap) {
     if (!mInstances.instances.isBufferReady())
         return false;
 
-    mLinks2.buffer.allocBufferAssert(arg.num_links2_max, heap);
-    if (!mLinks2.buffer.isBufferReady())
+    mRigidBodyLinksEx.buffer.allocBufferAssert(arg.num_rigid_body_links_ex_max, heap);
+    if (!mRigidBodyLinksEx.buffer.isBufferReady())
         return false;
 
-    mLinks.buffer.allocBufferAssert(arg.num_links_max, heap);
-    if (!mLinks.buffer.isBufferReady())
+    mRigidBodyLinks.buffer.allocBufferAssert(arg.num_rigid_body_links_max, heap);
+    if (!mRigidBodyLinks.buffer.isBufferReady())
         return false;
 
     return true;
@@ -179,9 +179,9 @@ bool Awareness::loadSystemData() {
 bool Awareness::initBeforeStageGen() {
     mInstances.count = 0;
     mInstances.ticks = 0;
-    mLinks2.count = 0;
-    mLinks.count = 0;
-    mUnk.finalize();
+    mRigidBodyLinksEx.count = 0;
+    mRigidBodyLinks.count = 0;
+    mDeferredJobs.finalize();
     setPaused(false);
     return true;
 }
@@ -189,53 +189,53 @@ bool Awareness::initBeforeStageGen() {
 void Awareness::setPaused(bool paused) {
     mFlags.changeBit(Flag(Flag::Paused), paused);
     if (paused) {
-        mFlags.setBit(Flag(Flag::_2));
+        mFlags.setBit(Flag(Flag::PauseStarted));
     } else {
-        mFlags.setBit(Flag(Flag::_6));
+        mFlags.setBit(Flag(Flag::Resumed));
     }
 }
 
 void Awareness::setEventActive(bool active) {
     mFlags.changeBit(Flag(Flag::EventActive), active);
     if (active) {
-        mFlags.setBit(Flag(Flag::_5));
+        mFlags.setBit(Flag(Flag::EventStarted));
     } else {
-        mFlags.setBit(Flag(Flag::_6));
+        mFlags.setBit(Flag(Flag::Resumed));
     }
 }
 
 void Awareness::calc() {
     if (checkFlag(Flag::Paused)) {
-        if (checkFlag(Flag::_2))
-            resetFlag(Flag::_2);
+        if (checkFlag(Flag::PauseStarted))
+            resetFlag(Flag::PauseStarted);
 
     } else if (checkFlag(Flag::EventActive)) {
-        if (checkFlag(Flag::_5)) {
+        if (checkFlag(Flag::EventStarted)) {
             mInstances.calcForEvent(true);
-            resetFlag(Flag::_5);
+            resetFlag(Flag::EventStarted);
         }
 
-    } else if (checkFlag(Flag::_3)) {
-        resetFlag(Flag::_3);
+    } else if (checkFlag(Flag::SkipUpdate)) {
+        resetFlag(Flag::SkipUpdate);
 
-    } else if (checkFlag(Flag::_6)) {
-        resetFlag(Flag::_6);
+    } else if (checkFlag(Flag::Resumed)) {
+        resetFlag(Flag::Resumed);
 
     } else {
         mInstances.calc();
     }
 
-    mUnk.calc();
-    mLinks2.calc();
-    mLinks.calc();
-    resetFlag(Flag::_0);
+    mDeferredJobs.calc();
+    mRigidBodyLinksEx.calc();
+    mRigidBodyLinks.calc();
+    resetFlag(Flag::SourceUpdated);
 }
 
-void Awareness::Links2::calc() {
+void Awareness::RigidBodyLinksEx::calc() {
     count = 0;
 }
 
-void Awareness::Links::calc() {
+void Awareness::RigidBodyLinks::calc() {
     count = 0;
 }
 
