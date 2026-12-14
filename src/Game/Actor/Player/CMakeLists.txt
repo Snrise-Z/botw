@@ -7,6 +7,7 @@ target_sources(uking PRIVATE
   actCarriedItemSlots.h
   actCarryBoxItemSlot.cpp
   actCarryBoxItemSlot.h
+  actCarryBoxLaunchParams.h
   actPlayerBase.cpp
   actPlayerBase.h
   actPlayerRagdollPhysics.h

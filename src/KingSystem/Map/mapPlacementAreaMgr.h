@@ -97,14 +97,15 @@ class PlacementAreaMgr {
         u8 hide_room_num;
         u8 num_linked_areas;
         sead::SafeArray<int, 6> linked_areas{};  // indices into mInnerHide of linked areas
-        // unsure about the params bitfield
+        // Culling state refreshed every frame by the area manager: which of the nested
+        // inner hide boxes (translate check, load, calc, base) the player currently is in.
         struct Params {  // _148 : u16
             bool hide_out_side : 1;
             bool is_connect_neighbor_area : 1;
-            bool _4 : 1;
-            bool _8 : 1;
-            bool _10 : 1;
-            bool _20 : 1;
+            bool inside_trans : 1;
+            bool inside_load : 1;
+            bool inside_calc : 1;
+            bool inside_base : 1;
             CullingType culling : 8;
         } params{};
         KSYS_CHECK_SIZE_NX150(Params, 0x2);
@@ -164,17 +165,19 @@ public:
         Remains = 1 << 0,
         AocField = 1 << 1,
         FireOrWindRemains = 1 << 2,
-        _8 = 1 << 3,
+        InsideNpcArea = 1 << 3,
         SkipBoundsCheck = 1 << 4,
         WindRelicFlag = 1 << 5,
         FirstInCastleBossRoom = 1 << 6,
         LastBoss = 1 << 7,
-        _100 = 1 << 8,
-        _200 = 1 << 9,
-        _400 = 1 << 10,
-        _800 = 1 << 11,
-        _1000 = 1 << 12,
-        _2000 = 1 << 13,
+        // Union of the culling options (HideArea::CullingType) of the inner hide areas the
+        // player is currently inside.
+        Culling_1 = 1 << 8,
+        Culling_2 = 1 << 9,
+        Culling_4 = 1 << 10,
+        Culling_8 = 1 << 11,
+        Culling_10 = 1 << 12,
+        Culling_20 = 1 << 13,
         SkipInnerHideCheck = 1 << 14,
         FinalTrial = 1 << 15
     };
@@ -232,7 +235,7 @@ public:
     sead::TypedBitFlag<Flag> mFlags;
     bool mIsOneHitChallengeActive = false;
     bool mNotAocField = false;
-    bool _4 = false;
+    bool mInsideCulling80Area = false;
     sead::SafeArray<HideArea, 512> mInnerHide{};  // parseObj
     s32 mInnerHideCount;
     HideArea mAlpha{}, mOmega{};  // parseObj
