@@ -6,6 +6,7 @@ add_library(gsys OBJECT
   include/gsys/gsysEffectModelDrawMgr.h
   include/gsys/gsysDebugCtrl.h
   include/gsys/gsysEffectPlaceMentCallbackMgr.h
+  include/gsys/gsysEffectLensFlareData.h
   include/gsys/gsysEffectLensFlareMgr.h
   include/gsys/gsysG3dResMaterialEx.h
   include/gsys/gsysGraphics.h
