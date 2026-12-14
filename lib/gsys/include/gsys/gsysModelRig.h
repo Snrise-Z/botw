@@ -22,10 +22,45 @@ namespace gsys {
 class Model;
 class MaterialAccessKey;
 
+/// The RTTI root that ModelRig's base class (agl::env::EnvObj) contributes. EnvObj's RTTI
+/// helpers are not modelled in the agl stub yet, so the root is reproduced here.
+class ModelRigBaseRtti {
+public:
+    static const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfoStatic() {
+        static const sead::RuntimeTypeInfo::Root typeInfo;
+        return &typeInfo;
+    }
+
+    static bool
+    checkDerivedRuntimeTypeInfoStatic(const sead::RuntimeTypeInfo::Interface* typeInfo) {
+        return typeInfo == getRuntimeTypeInfoStatic();
+    }
+};
+
 // TODO: this class has not been decompiled yet.
 class ModelRig : public agl::utl::IParameterObj, public agl::utl::INamedObj {
-    SEAD_RTTI_BASE(ModelRig)
 public:
+    static const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfoStatic() {
+        static const sead::RuntimeTypeInfo::Derive<ModelRigBaseRtti> typeInfo;
+        return &typeInfo;
+    }
+
+    static bool
+    checkDerivedRuntimeTypeInfoStatic(const sead::RuntimeTypeInfo::Interface* typeInfo) {
+        return typeInfo == getRuntimeTypeInfoStatic();
+    }
+
+    virtual bool
+    checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* typeInfo) const {
+        if (checkDerivedRuntimeTypeInfoStatic(typeInfo))
+            return true;
+        return ModelRigBaseRtti::checkDerivedRuntimeTypeInfoStatic(typeInfo);
+    }
+
+    virtual const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfo() const {
+        return getRuntimeTypeInfoStatic();
+    }
+
     ModelRig();
     ~ModelRig() override;
 
