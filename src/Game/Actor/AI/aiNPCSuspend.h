@@ -1,6 +1,9 @@
 #pragma once
 
+#include <prim/seadSafeString.h>
+
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -16,6 +19,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mWaitTime_s{};
     // static_param at offset 0x40
@@ -25,7 +30,14 @@ protected:
     // static_param at offset 0x50
     const float* mSearchRadius_s{};
     // dynamic_param at offset 0x58
-    sead::SafeString* mASName_d{};
+    sead::SafeString mASName_d{};
+    // 0x68
+    s32 mRetryCount = 1;
+    // 0x6c
+    ksys::Timer mWaitTimer;
+    // 0x78
+    ksys::Timer mMoveTimer;
 };
+KSYS_CHECK_SIZE_NX150(NPCSuspend, 0x88);
 
 }  // namespace uking::ai

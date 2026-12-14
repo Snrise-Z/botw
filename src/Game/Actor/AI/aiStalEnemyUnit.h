@@ -15,7 +15,13 @@ class StalEnemyUnit : public AITreeVariableBase {
 public:
     ~StalEnemyUnit() override = default;
 
-    // 0x08: flags shared between the Stal enemy's actions; bit 6 marks a reboot request.
+    /// Bits of the flag byte shared between the Stal enemy's actions.
+    enum class Flag : u8 {
+        /// Set to ask the Stal enemy to reboot (regrow its head).
+        Reboot = 0x40,
+    };
+
+    // 0x08
     u8 mFlags{};
 };
 

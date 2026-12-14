@@ -148,6 +148,10 @@ void startHeartGaugeLifeUpDemo();
 /// 0x7100a96310: returns the actor ID currently shown by the main screen gauge, if any.
 u32 getMainScreenGaugeActorIdMaybe();
 
+/// Returns the display text for the given weather type.
+/// The body (0x71009ca36c) has not been decompiled yet; only its signature is known.
+const char* getWeatherTypeEnumText(u32 weather_type);
+
 /// Finds the pane with the given name inside the layout.
 nn::ui2d::Pane* findPaneByName(eui::LayoutEx* layout, const char* name);
 
