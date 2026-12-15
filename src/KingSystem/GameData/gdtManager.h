@@ -26,6 +26,10 @@ namespace uking {
 class SaveSystem;
 }
 
+namespace uking::ui {
+void addItemForDebug(const sead::SafeString& name, int value);
+}  // namespace uking::ui
+
 namespace uking::action {
 class EventOffWaitRevivalAction;
 }
@@ -667,6 +671,8 @@ private:
         setBool(true, "IsChangedByDebug");
         mBitFlags.set(BitFlag::ChangedByDebug);
     }
+
+    friend void uking::ui::addItemForDebug(const sead::SafeString& name, int value);
 
     void calc0();
     void calc1();

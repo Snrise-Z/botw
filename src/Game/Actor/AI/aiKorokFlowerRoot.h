@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
 
 namespace uking::ai {
 
@@ -12,6 +13,7 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
@@ -20,6 +22,8 @@ protected:
     const bool* mIsNoAppearEffect_m{};
     // map_unit_param at offset 0x40
     const bool* mIsLastKorokFlower_m{};
+    /* 0x48 */ eft::Effect mEffect;
 };
+KSYS_CHECK_SIZE_NX150(KorokFlowerRoot, 0x68);
 
 }  // namespace uking::ai

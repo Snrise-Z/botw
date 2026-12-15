@@ -57,6 +57,9 @@ public:
     /// Returns whether the horse familiarity game data flag has already been set.
     bool isFamiliarityChecked();
 
+    /// Sets the horse familiarity game data flag if a horse is registered.
+    bool setFamiliarityChecked();
+
     /// Returns whether the given link refers to the currently owned horse.
     bool isActiveHorseLink(const ksys::act::BaseProcLink& link) const;
 

@@ -14,7 +14,9 @@
 #include "aal/IUnifiable.h"
 #include "aal/Listener.h"
 #include "aal/ListenerMgr.h"
+#include "aal/SpeakerBalanceUnifierMgr.h"
 #include "aal/SystemAccessor.h"
+#include "aal/UnifierSpeakerBalanceTable.h"
 
 namespace aal {
 
@@ -31,9 +33,30 @@ constexpr f32 cSpeakerBalanceMoveStepScale = 255.0f;
 
 constexpr s32 cNumSpeakerChannels = 5;
 
+// A listener balance holds one set of speaker channel volumes and faders per output device. The
+// stride between two devices still covers all six speaker channels.
+constexpr s32 cNumChannelsPerDevice = 6;
+
 const sead::SafeString cDefaultName("NoName");
 
 }  // namespace
+
+SpeakerBalanceUnifier::ListenerSpeakerBalance::ListenerSpeakerBalance()
+    : mVolume{}, mFaders{1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f} {
+    for (s32 i = 0; i < cNumChannelsPerDevice; i++)
+        mVolume[DeviceType::TV][i] = 0.0f;
+
+    for (s32 i = 0; i < cNumChannelsPerDevice; i++)
+        mFaders[DeviceType::TV][i].setValueImmediate(0.0f);
+}
+
+void SpeakerBalanceUnifier::ListenerSpeakerBalance::setSpeakerBalance(
+    DeviceType device, const SpeakerChannelVolume& volume, f32 step) {
+    for (s32 i = 0; i < cNumSpeakerChannels; i++) {
+        mFaders[device][i].moveToTargetByStep(volume.mVolume[i], step);
+        mVolume[device][i] = mFaders[device][i].getValue();
+    }
+}
 
 SpeakerBalanceUnifier::SpeakerBalanceUnifier()
     : mInitialized(false), mIsAllocated(false), mUnifiableEmpty(true), mEmitter(nullptr),
@@ -124,7 +147,7 @@ void SpeakerBalanceUnifier::updateFaders_() {
     for (s32 i = 0; i < mListenerSpeakerBalances.size(); ++i) {
         ListenerSpeakerBalance& balance = mListenerSpeakerBalances[i];
         for (s32 j = 0; j < cNumSpeakerChannels; ++j)
-            balance.mFaders[j].calc();
+            balance.mFaders[DeviceType::TV][j].calc();
     }
 
     mEnvFxFader.calc();
@@ -339,9 +362,9 @@ void SpeakerBalanceUnifier::calc() {
             if (index <= 15 && (mAreaActiveFlags & (1 << index)) == 0) {
                 ListenerSpeakerBalance& balance = mListenerSpeakerBalances[index];
                 for (s32 i = 0; i < 6; ++i)
-                    balance.mVolume[i] = 0.0f;
+                    balance.mVolume[DeviceType::TV][i] = 0.0f;
                 for (s32 i = 0; i < 6; ++i)
-                    balance.mFaders[i].setValueImmediate(0.0f);
+                    balance.mFaders[DeviceType::TV][i].setValueImmediate(0.0f);
                 if (mReductionVolumeMax != nullptr)
                     mReductionVolumeMax[index] = 0.0f;
             } else {
@@ -413,4 +436,139 @@ void SpeakerBalanceUnifier::calc() {
     mPriorityReduction = priorityTarget;
 }
 
+// NON_MATCHING: the volume clamp is emitted with a different maximum variant and the running
+// channel maxima are spilled to the stack at different points, so registers and stack slots are
+// allocated differently; only code generation differs.
+void SpeakerBalanceUnifier::calcSpeakerBalance(SpeakerChannelVolume* out, DeviceType device,
+                                               s32 numChannels, s32 channelIndex, f32 volume) {
+    if (mUnifiableEmpty) {
+        *out = mUnifierVolume;
+        return;
+    }
+
+    SpeakerChannelVolume result = {};
+
+    ListenerMgr* const listenerMgr = SystemAccessor::getListenerMgr();
+    sead::ListNode* node = listenerMgr->mListenerList.firstNode();
+    sead::ListNode* const end = listenerMgr->mListenerList.endNode();
+    s32 index = 0;
+    while (node != end) {
+        if (index >= mAreas.size())
+            break;
+
+        const Listener* const listener = ListenerMgr::ListenerList::getListenerFromNode(node);
+        f32 gain = volume;
+        if (listener->mChannelVolume[device] >= 0.0f) {
+            gain = listener->mChannelVolume[device];
+            if (volume >= 0.0f)
+                gain *= volume;
+        }
+        gain = sead::Mathf::max(gain, 0.0f);
+        gain = listener->mVolume * gain / 255.0f;
+
+        const ListenerSpeakerBalance& balance = mListenerSpeakerBalances[index];
+        for (s32 i = 0; i < 5; ++i)
+            result.mVolume[i] =
+                sead::Mathf::max(result.mVolume[i], gain * balance.mVolume[device][i]);
+
+        node = node->next();
+        ++index;
+    }
+
+    if (mUseUnifierVolume) {
+        UnifierSpeakerBalanceTable* const table =
+            SystemAccessor::getSpeakerBalanceUnifierMgr()->mTable;
+        const f32 totalVolumeMax = table->getTotalVolumeMax(device, mInteriorNum);
+        const f32 sum = result.mVolume[0] + result.mVolume[1] + result.mVolume[2] +
+                        result.mVolume[3] + result.mVolume[4];
+        if (sum > totalVolumeMax) {
+            const f32 ratio = totalVolumeMax / sum;
+            for (s32 i = 0; i < 5; ++i)
+                result.mVolume[i] *= ratio;
+        }
+    }
+
+    *out = result;
+    mUnifierVolume = result;
+}
+
+void SpeakerBalanceUnifier::calcSpeakerBalance(SpeakerChannelVolume* out, DeviceType device,
+                                               s32 channelIndex, f32 volume) {
+    calcSpeakerBalance(out, device, 0, channelIndex, volume);
+}
+
+f32 SpeakerBalanceUnifier::getEnvFxReduction() const {
+    return mEnvFxReduction;
+}
+
+f32 SpeakerBalanceUnifier::getFilterReduction() const {
+    return mFilterReduction + mFilterReductionExtra;
+}
+
+f32 SpeakerBalanceUnifier::getPriorityReduction() const {
+    return mPriorityReduction;
+}
+
+f32 SpeakerBalanceUnifier::getLpf() const {
+    return mLpf;
+}
+
+f32 SpeakerBalanceUnifier::getReductionVolumeMax(s32 channel) const {
+    if (mReductionVolumeMax == nullptr)
+        return 1.0f;
+    return mReductionVolumeMax[channel];
+}
+
+void SpeakerBalanceUnifier::execOnAllocated(const sead::SafeStringBase<char>& name,
+                                            sead::Heap* heap) {
+    setObjName(name);
+    mEmitter = SystemAccessor::getArbiter()->allocEmitter(heap, name);
+    initParams_();
+    mIsAllocated = true;
+}
+
+void SpeakerBalanceUnifier::execOnFree() {
+    clearUnifiable();
+
+    if (mEmitter != nullptr) {
+        SystemAccessor::getArbiter()->freeEmitter(mEmitter);
+        mEmitter = nullptr;
+    }
+
+    mExtSoundHandles.freeBuffer();
+    mIsAllocated = false;
+}
+
+void SpeakerBalanceUnifier::initParams_() {
+    if (mListenerSpeakerBalances.isBufferReady()) {
+        for (s32 i = 0; i < mListenerSpeakerBalances.size(); ++i) {
+            ListenerSpeakerBalance& balance = mListenerSpeakerBalances[i];
+            for (s32 j = 0; j < 6; ++j)
+                balance.mVolume[DeviceType::TV][j] = 0.0f;
+            for (s32 j = 0; j < 6; ++j)
+                balance.mFaders[DeviceType::TV][j].setValueImmediate(0.0f);
+        }
+    }
+
+    mFilterReductionExtra = 0.0f;
+    mEnvFxReduction = 0.0f;
+    mFilterReduction = 0.0f;
+    mPriorityReduction = 0.0f;
+    mLpf = 0.0f;
+    mEnvFxFader.setValueImmediate(0.0f);
+    mDistFilterFader.setValueImmediate(0.0f);
+    mAreaActiveFlags = 0xffff;
+    mAttenuator = nullptr;
+    mActive = false;
+    mUseUnifierVolume = false;
+    mEnvFxMoveStep = 0.0f;
+    mDistFilterMoveStep = 0.0f;
+    mInteriorNum = 0;
+    mSpeakerBalanceMoveStep = 0.0f;
+
+    if (mAreas.isBufferReady()) {
+        for (s32 i = 0; i < mAreas.size(); ++i)
+            mAreas[i].initParams();
+    }
+}
 }  // namespace aal

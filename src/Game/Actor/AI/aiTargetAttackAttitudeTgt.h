@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -13,8 +14,17 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void calc_() override;
+
+    void setEnemyAntiAttackFlagMaybe(bool is_anti_attack);
+
+    virtual void changeToNormal(ksys::act::ai::InlineParamPack* params);
+    virtual void changeToAntiAttack(ksys::act::ai::InlineParamPack* params);
 
 protected:
+    // 0x38
+    ksys::Timer mTimer{0.0f, 0.0f, -1.0f};
 };
+KSYS_CHECK_SIZE_NX150(TargetAttackAttitudeTgt, 0x48);
 
 }  // namespace uking::ai
