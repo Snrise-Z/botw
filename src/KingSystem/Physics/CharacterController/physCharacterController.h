@@ -16,6 +16,9 @@ class CharacterController {
 public:
     void sub_7100F5EC30();
     void sub_7100F60604();
+    /// Sets the controller's rigid body fixed state.
+    /// The body (0x7100f62bc0) has not been decompiled yet; only its signature is known.
+    void sub_7100F62BC0(bool fixed);
     /// Enabled or disabled character state changes for free-moving demos.
     /// The body (0x7100f5f458) has not been decompiled yet; only its signature is known.
     void sub_7100F5F458(u64 state);
@@ -95,6 +98,11 @@ public:
     /* 0xa0 */ sead::Matrix34f mMtx = sead::Matrix34f::ident;
     const sead::Matrix34f& getMtx() const { return mMtx; }
 
+    /// Writes the center of mass of the controller's rigid body, in local space, to @a out.
+    void getRigidBodyCenterOfMassInLocal(sead::Vector3f* out) const;
+    /// Writes the transform of the controller's rigid body to @a out.
+    void getRigidBodyTransform(sead::Matrix34f* out) const;
+
 private:
     u8 _d0[0x114 - 0xd0];  // 0x0d0
 
@@ -133,3 +141,7 @@ public:
 };
 
 }  // namespace ksys::phys
+
+/// Moves the character controller to @a pos and updates its transform.
+/// The body (0x7100f60464) has not been decompiled yet; only its signature is known.
+void warpActorToPosition(ksys::phys::CharacterController* controller, const sead::Vector3f& pos);

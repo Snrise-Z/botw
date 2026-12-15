@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionForkModelFadeOut.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Utils/Thread/Message.h"
+
 namespace uking::action {
 
 ForkModelFadeOut::ForkModelFadeOut(const InitArg& arg) : Fork(arg) {}
@@ -12,6 +15,7 @@ bool ForkModelFadeOut::init_(sead::Heap* heap) {
 
 void ForkModelFadeOut::enter_(ksys::act::ai::InlineParamPack* params) {
     Fork::enter_(params);
+    mActor->getEventBlocked() = true;
 }
 
 void ForkModelFadeOut::leave_() {
@@ -24,6 +28,14 @@ void ForkModelFadeOut::loadParams_() {
 
 void ForkModelFadeOut::calc_() {
     Fork::calc_();
+}
+
+bool ForkModelFadeOut::handleMessage_(const ksys::Message& message) {
+    if (message.getType().value != 0x3000010)
+        return false;
+
+    setEndState();
+    return true;
 }
 
 }  // namespace uking::action

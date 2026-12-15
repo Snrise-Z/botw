@@ -3,6 +3,8 @@
 #include <basis/seadTypes.h>
 #include <container/seadObjArray.h>
 #include <container/seadPtrArray.h>
+#include <evfl/Action.h>
+#include <framework/seadTaskID.h>
 #include <heap/seadDisposer.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/Resource/resHandle.h"
@@ -21,6 +23,25 @@ class Queries;
 }
 
 namespace uking::ui {
+
+/// The group name of the tip with the given index, or null if the index is out of range.
+const char* getTipString(u32 index);
+
+/// Clears the flag that keeps the game from showing a tip the first time it is loaded.
+void setIsFirstTipsToFalse();
+
+/// Allocates EventFlow memory from @a userdata (a sead::Heap).
+void* tipsEvflAllocFromHeap(size_t size, size_t alignment, void* userdata);
+/// Releases EventFlow memory allocated by tipsEvflAllocFromHeap().
+void tipsEvflFreeToHeap(void* ptr, void* userdata);
+
+void handler_TipsDisplayOK(const evfl::ActionArg& arg, evfl::ActionDoneHandler done);
+void handler_TipsDisplayNG(const evfl::ActionArg& arg, evfl::ActionDoneHandler done);
+void handler_FlagOn(const evfl::ActionArg& arg, evfl::ActionDoneHandler done);
+void handler_UnknownTipsAction(const evfl::ActionArg& arg, evfl::ActionDoneHandler done);
+
+/// Creates one of the manager tasks that the game requests by name.
+sead::TaskBase* createMgrTaskByName(const char* name, const sead::TaskConstructArg& arg);
 
 class TipsMgr {
     SEAD_SINGLETON_DISPOSER(TipsMgr)

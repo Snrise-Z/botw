@@ -23,11 +23,11 @@ void ApplyTextureInfoToMaterial(nn::ui2d::Pane* pane, const nn::ui2d::TextureInf
                                 s32 material_index);
 
 /// Fills the texture info with the given texture data. A null comp_sel keeps the default one.
-void SetupTextureInfoByAglTextureData(nn::ui2d::TextureInfo* info, const agl::TextureData& texture,
+bool SetupTextureInfoByAglTextureData(nn::ui2d::TextureInfo* info, const agl::TextureData& texture,
                                       const agl::TextureCompSel* comp_sel);
 
 /// Initializes the given texture data from the texture that the given texture info describes.
-void SetupAglTextureDataByTextureInfo(agl::TextureData* texture_data,
+bool SetupAglTextureDataByTextureInfo(agl::TextureData* texture_data,
                                       const nn::ui2d::TextureInfo& info);
 
 /// A pane that captures a dynamic texture and can apply it to another pane's material.
