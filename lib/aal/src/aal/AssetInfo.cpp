@@ -31,8 +31,7 @@ const AudioMetaEntryTable* getEntryTable(const void* data) {
 }  // namespace
 
 AssetInfo::AssetInfo()
-    : mData(nullptr), mReader(nullptr, nullptr), mCategory(0xff), mIsLoop(false), mIsStream(false),
-      mIgnorePrefetch(false), mReservedFlags(0), _18(nullptr) {}
+    : mData(nullptr), mReader(nullptr, nullptr), mCategory(0xff), mFlags(0), _18(nullptr) {}
 
 void AssetInfo::setup(const void* data, AudioMetaReader* reader) {
     mData = data;

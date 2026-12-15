@@ -64,7 +64,7 @@ public:
     void setBusVolume(BusType bus_type, f32 volume);
     void setBiquadFilter(s32 type, f32 value);
     void startPrepared();
-    bool isInnerPaused() const;
+    __attribute__((disable_tail_calls)) bool isInnerPaused() const;
     u32 setOutputLine(const sead::SafeArray<SpeakerChannelVolume, 1>* balance, s32 channel_num);
     bool checkDeviceEnabledOnOutputLine(DeviceType device, u32 output_line);
     void setSpeakerBalance(const SpeakerChannelVolume& balance, DeviceType device, s32 index,

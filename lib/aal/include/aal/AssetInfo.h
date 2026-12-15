@@ -28,6 +28,13 @@ public:
 
     AssetInfo();
 
+    /// Generic flag of an asset, packed into its flag byte.
+    enum Flag : u8 {
+        Flag_Loop = 1 << 0,
+        Flag_Stream = 1 << 1,
+        Flag_IgnorePrefetch = 1 << 2,
+    };
+
     void setup(const void* data, AudioMetaReader* reader);
     bool isValid() const;
     bool getStreamFilePath(sead::BufferedSafeStringBase<char>* out) const;
@@ -36,15 +43,26 @@ public:
     bool getMarkerInfo(MarkerInfo* info) const;
     s32 addOffsetToPosition(int offset, int start, int end) const;
 
-    const void* mData;         // 0x00
-    AudioMetaReader mReader;   // 0x08
-    u8 mCategory;              // 0x10
-    bool mIsLoop : 1;          // 0x11
-    bool mIsStream : 1;        // 0x11
-    bool mIgnorePrefetch : 1;  // 0x11
-    u8 mReservedFlags : 5;     // 0x11
-    u8 _12[6];                 // 0x12
-    const void* _18;           // 0x18
+    bool isLoop() const { return (mFlags & Flag_Loop) != 0; }
+    bool isStream() const { return (mFlags & Flag_Stream) != 0; }
+    void setIgnorePrefetch(bool value) {
+        mFlags = value ? mFlags | Flag_IgnorePrefetch : mFlags & ~Flag_IgnorePrefetch;
+    }
+
+    const void* mData;        // 0x00
+    AudioMetaReader mReader;  // 0x08
+    u8 mCategory;             // 0x10
+    union {
+        u8 mFlags;  // 0x11
+        struct {
+            bool mIsLoop : 1;          // 0x11
+            bool mIsStream : 1;        // 0x11
+            bool mIgnorePrefetch : 1;  // 0x11
+            u8 mReservedFlags : 5;     // 0x11
+        };
+    };
+    u8 _12[6];        // 0x12
+    const void* _18;  // 0x18
 };
 
 KSYS_CHECK_SIZE_NX150(AssetInfo, 0x20);

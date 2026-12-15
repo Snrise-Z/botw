@@ -37,13 +37,15 @@ SoundController::SoundController()
       mStreamRegionCallback(nullptr), mStreamRegionCallbackParam(nullptr), mVolume(1.0f),
       mChannelPriority(0x7f), mAssetInfo(nullptr), mFader(nullptr), mSoundHandle(nullptr) {}
 
-// NON_MATCHING: the store that clears the asset-info pointer is scheduled after the fader load
-// instead of directly after the fader's deletion call; only instruction scheduling differs.
 SoundController::~SoundController() {
-    delete mAssetInfo;
-    mAssetInfo = nullptr;
-    delete mFader;
-    mFader = nullptr;
+    if (mAssetInfo != nullptr) {
+        delete mAssetInfo;
+        mAssetInfo = nullptr;
+    }
+    if (mFader != nullptr) {
+        delete mFader;
+        mFader = nullptr;
+    }
     nn::atk::SoundHandle* handle = mSoundHandle;
     if (handle != nullptr) {
         handle->DetachSound();
@@ -61,13 +63,15 @@ void SoundController::initialize(sead::Heap* heap) {
         mSoundHandle = new (heap, 8) nn::atk::SoundHandle();
 }
 
-// NON_MATCHING: the store that clears the asset-info pointer is scheduled after the fader load
-// instead of directly after the fader's deletion call; only instruction scheduling differs.
 void SoundController::finalize() {
-    delete mAssetInfo;
-    mAssetInfo = nullptr;
-    delete mFader;
-    mFader = nullptr;
+    if (mAssetInfo != nullptr) {
+        delete mAssetInfo;
+        mAssetInfo = nullptr;
+    }
+    if (mFader != nullptr) {
+        delete mFader;
+        mFader = nullptr;
+    }
     nn::atk::SoundHandle* handle = mSoundHandle;
     if (handle != nullptr) {
         handle->DetachSound();
@@ -201,15 +205,10 @@ void SoundController::setStreamRegionCallback(StreamRegionCallback callback, voi
     mStreamRegionCallbackParam = param;
 }
 
-// NON_MATCHING: the clear and set halves of the mask-and-select are emitted in the opposite order
-// with the select operands swapped; only instruction selection differs.
 void SoundController::setIgnorePrefetch(bool ignore) {
     if (mAssetInfo == nullptr)
         return;
-    if (ignore)
-        mAssetInfo->mIgnorePrefetch = true;
-    else
-        mAssetInfo->mIgnorePrefetch = false;
+    mAssetInfo->setIgnorePrefetch(ignore);
 }
 
 void SoundController::setPitch(f32 pitch) {
@@ -309,6 +308,15 @@ s32 SoundController::getPlayingSamplePos() const {
         handle.DetachSound();
     }
     return position;
+}
+
+// NON_MATCHING: the query result is normalised in place with a mask instead of the original
+// test-and-branch; only instruction selection and block layout differ. The original keeps a fully
+// framed call instead of returning through a tail call, which the declaration attribute reproduces.
+bool SoundController::isInnerPaused() const {
+    if (mSoundHandle == nullptr || mSoundHandle->mSound == nullptr)
+        return false;
+    return mSoundHandle->mSound->IsPause();
 }
 
 }  // namespace aal

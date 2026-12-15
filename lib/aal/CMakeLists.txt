@@ -183,7 +183,6 @@ add_library(aal OBJECT
   include/nn/atk/detail/WaveSound.h
   include/nn/atk/FsSoundArchive.h
   include/nn/atk/MixParameter.h
-  include/nn/atk/OutputDevice.h
   include/nn/atk/SoundHandle.h
   include/nn/atk/SoundHeap.h
   include/nn/atk/SoundMemoryAllocatable.h
