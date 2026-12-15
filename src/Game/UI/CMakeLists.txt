@@ -31,6 +31,8 @@ target_sources(uking PRIVATE
   uiMainScreenArrowPart.h
   uiMainScreenMsgPart.cpp
   uiMainScreenMsgPart.h
+  uiMainScreenTempMeterPart.cpp
+  uiMainScreenTempMeterPart.h
   uiMainScreenWeatherPart.cpp
   uiMainScreenWeatherPart.h
   uiManager.h

@@ -17,6 +17,8 @@ public:
                                 sead::Vector3f* anglePos) override;
 
 private:
+    friend class SoundSourceUnifierSource;
+
     sead::Vector3f mPosition;  // 0x28
 };
 

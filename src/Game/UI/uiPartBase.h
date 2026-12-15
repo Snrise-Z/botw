@@ -36,7 +36,7 @@ public:
     virtual void onScreenCloseStart() {}
     virtual void onScreenCloseEnd() {}
 
-private:
+protected:
     /// The screen that owns this part's layout.
     ksys::ui::ScreenBaseEx* mOwnerScreen = nullptr;  // 0x128
 };
