@@ -1346,7 +1346,10 @@ target_sources(uking PRIVATE
   aiMessageReceiverOpenDoor.h
   aiMessageReceiverPreyDead.h
   aiMessageReceiverPullOutTreeReady.h
+  aiMessageReceiverRepairParts.cpp
   aiMessageReceiverRepairParts.h
+  aiMessageReceiverRequestShareAwn.cpp
+  aiMessageReceiverRequestShareAwn.h
   aiMessageReceiverSeqNext.h
   aiMessageReceiverStopOrderMaybe.cpp
   aiMessageReceiverStopOrderMaybe.h
@@ -1410,7 +1413,19 @@ target_sources(uking PRIVATE
   aiMessageSenderPriestBossIronBallCtrl.h
   aiMessageSenderPriestBossIronBallStateMaybe.cpp
   aiMessageSenderPriestBossIronBallStateMaybe.h
+  aiMessageSenderPriestBossModeChanged.cpp
+  aiMessageSenderPriestBossModeChanged.h
+  aiMessageSenderPriestBossPhaseEndState.cpp
+  aiMessageSenderPriestBossPhaseEndState.h
+  aiMessageSenderPullOutTreeReady.cpp
+  aiMessageSenderPullOutTreeReady.h
   aiMessageSenderPullOutTreeRequest.h
+  aiMessageSenderTowingReleaseMaybe.cpp
+  aiMessageSenderTowingReleaseMaybe.h
+  aiMessageSenderWakeBoardCrashMaybe.cpp
+  aiMessageSenderWakeBoardCrashMaybe.h
+  aiMessageSenderWeakPointLockOnDisable.cpp
+  aiMessageSenderWeakPointLockOnDisable.h
   aiMetalObjectBuried.cpp
   aiMetalObjectBuried.h
   aiMetalObjectFixed.cpp
