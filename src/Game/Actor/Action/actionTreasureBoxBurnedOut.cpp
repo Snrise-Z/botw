@@ -36,10 +36,10 @@ bool TreasureBoxBurnedOut::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-// NON_MATCHING: the compiler colours the two local effects onto the same stack slot and the
-// search helper's return-value scratch onto a different one, giving a smaller stack frame, and it
-// inlines the ELink matrix setter (folding the caller's matrix scaling into it) instead of calling
-// it out of line; the calls made, the values written and the control flow are identical.
+// NON_MATCHING: the copied emitter matrix is scaled element by element instead of being
+// vectorised row by row, and the local temporaries (the matrix and position copies and the SLink
+// asset name string) are assigned different stack slots, which reorders a few of the stores and
+// loads; the calls made, the values written and the control flow are identical.
 void TreasureBoxBurnedOut::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* actor = getActor();
 
@@ -108,8 +108,7 @@ void TreasureBoxBurnedOut::enter_(ksys::act::ai::InlineParamPack* params) {
         if (event && event->getCreateId() == u32(effect.mELink.getCreateId()) &&
             event->getMtxSetType() == 0) {
             sead::Matrix34f mtx = actor->getMtx();
-            const sead::Vector3f& scale = actor->getScale();
-            mtx.scaleBases(scale.x, scale.y, scale.z);
+            mtx.scaleBases(actor->getScale().x, actor->getScale().y, actor->getScale().z);
             effect.setMtx(mtx);
         }
 
@@ -127,10 +126,10 @@ void TreasureBoxBurnedOut::loadParams_() {
     getAITreeVariable(&mSharpWeaponAddParam_a, "SharpWeaponAddParam");
 }
 
-// NON_MATCHING: the compiler lays out the weapon-drop path after the generic drop path (instead
-// of branching over the generic path as in the original), which also splits the derived-parameter
-// cast away from the call that uses it, and allocates the cast result to a different temporary;
-// the paths, arguments and control flow are identical.
+// NON_MATCHING: the compiler splits the weapon-drop path so that its argument setup and its call
+// are emitted after the generic drop path instead of directly after the profile check as in the
+// original, which also recomputes the derived-parameter cast in that later block and keeps its
+// result in a different temporary; the paths, arguments and control flow are identical.
 void TreasureBoxBurnedOut::spawnDropActor() {
     auto* actor = getActor();
     const char* profile;
@@ -138,11 +137,10 @@ void TreasureBoxBurnedOut::spawnDropActor() {
         uking::act::getWeaponTypeId(sead::SafeString(profile)) != -1) {
         auto* var = *static_cast<uking::AITreeVariableBase**>(mSharpWeaponAddParam_a);
         auto* param = sead::DynamicCast<uking::SharpWeaponAddParam>(var);
-        const auto* modifier = param ? &param->mModifierInfo : nullptr;
         uking::act::requestCreateActorForTreasureChestDrop(
             mDropActorName_a->cstr(), mMtx, 1.0f,
             ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), &mProcHandle, -1, false,
-            modifier, actor->getMapObject(), 1, 1);
+            param ? &param->mModifierInfo : nullptr, actor->getMapObject(), 1, 1);
         return;
     }
 
@@ -157,11 +155,9 @@ void TreasureBoxBurnedOut::spawnDropActor() {
         &mProcHandle, &params, nullptr, 1);
 }
 
-// NON_MATCHING: the compiler reloads the actor pointer from the object base instead of reusing
-// the pointer it already advanced past the handle member; the value and behaviour are identical.
 void TreasureBoxBurnedOut::calc_() {
+    auto* actor = getActor();
     if (!mProcHandle.isAllocatedOrFailed()) {
-        auto* actor = getActor();
         actor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsNoSystemDelete);
         actor->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
         return;
