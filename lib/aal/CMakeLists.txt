@@ -45,6 +45,7 @@ add_library(aal OBJECT
   include/aal/Curve.h
   include/aal/comm/Command.h
   include/aal/CustomCurve.h
+  include/aal/CustomCurveReader.h
   include/aal/CustomCurveSegment.h
   include/aal/CustomCurveType.h
   include/aal/CustomCurveXmlReader.h
@@ -205,6 +206,7 @@ add_library(aal OBJECT
   src/aal/AuxBusDataCtrl.cpp
   src/aal/AuxBusDataSerialCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
+  src/aal/CustomCurve.cpp
   src/aal/CustomCurveXmlReader.cpp
   src/aal/CustomCurveXmlReaderLoad.cpp
   src/aal/CustomCurveXmlWriter.cpp
