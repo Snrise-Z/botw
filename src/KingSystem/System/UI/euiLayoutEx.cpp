@@ -172,8 +172,6 @@ void IteratePaneForRequestCapture(nn::ui2d::Pane* pane) {
         IteratePaneForRequestCapture(&child);
 }
 
-// NON_MATCHING: the compiler inlines PartsEx::GetRuntimeTypeInfoStatic here instead of calling it
-// out of line as the original does; the layout that is set up and the traversal are identical.
 void IteratePaneForSetupPaneAfterBuild(nn::ui2d::Pane* pane, LayoutEx* layout) {
     if (auto* parts = nn::ui2d::DynamicCastMaybe<PartsEx*>(pane))
         layout = parts->mLayout;
