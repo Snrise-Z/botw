@@ -217,6 +217,7 @@ add_library(aal OBJECT
   src/aal/AuxBusDataSerialCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
   src/aal/CustomCurve.cpp
+  src/aal/CustomCurve3DDraw.cpp
   src/aal/CustomCurveXmlReader.cpp
   src/aal/CustomCurveXmlReaderLoad.cpp
   src/aal/CustomCurveXmlWriter.cpp
