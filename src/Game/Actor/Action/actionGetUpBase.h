@@ -24,6 +24,8 @@ protected:
     sead::SafeString mASName_s{};
     // static_param at offset 0x38
     const sead::Vector3f* mRootOffset_s{};
+    // 0x40
+    u8 _40[0x100];
     // aitree_variable at offset 0x140
     void* mCRBOffsetUnit_a{};
 };

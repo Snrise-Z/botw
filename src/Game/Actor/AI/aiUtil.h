@@ -159,6 +159,23 @@ bool isCatchTargetUncatchable(ksys::act::BaseProcLink* link, f32 dist, f32 speed
 /// Returns whether the AS trigger event with the given id fired for @a actor.
 bool checkASTriggerEvent(ksys::act::Actor* actor, s32 event_id, const void* arg, s32 a4, s32 a5);
 
+/// A hold event found in the actor's animation sequence.
+struct ASHoldEvent {
+    sead::SafeString mASName;
+    f32 mDuration;
+};
+
+/// Returns whether the AS hold event with the given id has started for @a actor, writing the
+/// event's name and duration to @a event.
+bool checkASHoldEventStart(ksys::act::Actor* actor, s32 event_id, ASHoldEvent* event, s32 a4,
+                           s32 a5);
+
+/// Computes the vertical speed at which an actor should float up or down in water and writes it
+/// to @a out.
+void calcFloatVerticalSpeed(f32 velocity_y, f32 water_depth, f32 float_depth, f32 in_water_depth,
+                            f32 float_radius, f32 float_cycle_time, f32 change_depth_speed,
+                            f32* out);
+
 /// Asks @a actor's equipped weapon in slot @a weapon_idx to perform @a request's action.
 void requestEquippedWeaponAction(ksys::act::Actor* actor, s32 weapon_idx,
                                  const uking::act::Weapon::ActionRequest& request);

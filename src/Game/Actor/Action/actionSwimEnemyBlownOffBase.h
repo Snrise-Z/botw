@@ -8,7 +8,7 @@ class SwimEnemyBlownOffBase : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(SwimEnemyBlownOffBase, ksys::act::ai::Action)
 public:
     explicit SwimEnemyBlownOffBase(const InitArg& arg);
-    ~SwimEnemyBlownOffBase() override;
+    ~SwimEnemyBlownOffBase() override = default;
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
@@ -34,6 +34,12 @@ protected:
     const bool* mUseKnockbackDir_s{};
     // static_param at offset 0x58
     sead::SafeString mAS_s{};
+
+    // 0x68
+    bool mSkipFirstCalc{};
+
+    virtual void updateBlownOffMotion();
+    virtual void getBlownOffDir(sead::Vector3f& dir) const;
 };
 
 }  // namespace uking::action

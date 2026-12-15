@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actCCAccessor.h"
 
 namespace uking::action {
 
@@ -8,7 +9,7 @@ class WaterFloatBase : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(WaterFloatBase, ksys::act::ai::Action)
 public:
     explicit WaterFloatBase(const InitArg& arg);
-    ~WaterFloatBase() override;
+    ~WaterFloatBase() override = default;
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
@@ -30,6 +31,10 @@ protected:
     const float* mChangeDepthSpeed_s{};
     // static_param at offset 0x48
     const bool* mIsCheckWaterFall_s{};
+
+    // 0x50
+    f32 mFloatSpeed{};
+    ksys::act::CCAccessor mCCAccessor;  // 0x54
 };
 
 }  // namespace uking::action

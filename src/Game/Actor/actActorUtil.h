@@ -333,6 +333,23 @@ bool hasNavMeshGroundBelowPos(const sead::Vector3f& pos, f32 radius);
 /// Damps the angular velocity of @a cc by @a ratio.
 void dampCharacterControllerAngularVelocity(ksys::phys::CharacterController* cc, f32 ratio);
 
+/// Damps the linear velocity of @a cc by @a ratio, except along @a dir.
+void dampCharacterControllerVelocityExceptAlongDir(ksys::phys::CharacterController* cc,
+                                                   const sead::Vector3f& dir, f32 ratio);
+
+/// Rotates @a mtx towards @a to from @a from at @a speed. @a flag is forwarded to the axis
+/// calculation.
+/// @return whether @a mtx was rotated.
+/// The body (0x71007407f0) has not been decompiled yet; only its signature is known.
+bool rotateMtx33TowardsDirAtSpeed(sead::Matrix33f* mtx, const sead::Vector3f& from,
+                                  const sead::Vector3f& to, bool flag, f32 speed);
+
+/// @return whether @a cc's character state is zero; false if @a cc is null.
+bool isCharacterState0(ksys::phys::CharacterController* cc);
+
+/// Switches @a cc to the free-moving character state if it is not already in it.
+void ensureFreeMovingState(ksys::phys::CharacterController* cc);
+
 /// Damps the linear velocity of @a body by @a ratio.
 void dampRigidBodyLinearVelocity(ksys::phys::RigidBody* body, f32 ratio);
 
