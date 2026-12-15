@@ -44,6 +44,9 @@ public:
     /// Notifies the last boss that the player has died.
     void onPlayerDead();
 
+    /// Returns the link to the actor that hosts the last boss' AI.
+    ksys::act::BaseProcLink& getLastBossLink() { return mLastBossLink; }
+
 private:
     ksys::act::BaseProcLink mPlayerLink;                                  // 0x28
     sead::SafeArray<ksys::act::BaseProcLink, 32> mGuardianLinks;          // 0x38

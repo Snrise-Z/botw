@@ -4,7 +4,7 @@ namespace uking::action {
 
 SwimMove::SwimMove(const InitArg& arg) : SwimMoveBase(arg) {}
 
-SwimMove::~SwimMove() = default;
+SwimMove::~SwimMove() {}
 
 bool SwimMove::init_(sead::Heap* heap) {
     return SwimMoveBase::init_(heap);
@@ -12,6 +12,11 @@ bool SwimMove::init_(sead::Heap* heap) {
 
 void SwimMove::enter_(ksys::act::ai::InlineParamPack* params) {
     SwimMoveBase::enter_(params);
+
+    if (mASName_s.isEmpty())
+        return;
+
+    playAS(mASName_s.cstr(), true, 0, 0, -1.0f);
 }
 
 void SwimMove::leave_() {

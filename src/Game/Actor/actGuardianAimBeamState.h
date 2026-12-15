@@ -33,6 +33,11 @@ public:
 
     void end(const sead::SafeString& effectName);
 
+    /// Sets how long the beam stays aimed at its target, in frames.
+    void setAimTime(f32 aim_time) { mAimTime = aim_time; }
+    /// Whether the aim time has elapsed, i.e. whether the beam has finished aiming.
+    bool hasAimTimeElapsed() const { return mAimTime <= mTimer; }
+
 private:
     ksys::act::Actor* mActor = nullptr;                          // 0x00
     sead::SafeString mLockedSoundName;                           // 0x08
@@ -55,5 +60,8 @@ private:
     f32 mAimTime = 150.0f;                                       // 0xf4
 };
 KSYS_CHECK_SIZE_NX150(GuardianAimBeamState, 0xf8);
+
+/// Fades out the beam effects and sounds held by @a state.
+void fadeBeamXLinks(GuardianAimBeamState* state);
 
 }  // namespace uking::act

@@ -138,6 +138,9 @@ sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
 /// @return whether @a actor's model has a bone with the given name.
 bool hasModelBone(ksys::act::Actor* actor, const sead::SafeString& name);
 
+/// @return whether @a name is the actor name of one of the equipment stand actors.
+bool isActorNameInEquipStandSlots(const sead::SafeString& name);
+
 /// Removes the equipped weapon with the given @a name from the player's pouch. Still
 /// undecompiled.
 void removeFromInventoryIfEquipped(const sead::SafeString& name);
@@ -375,6 +378,20 @@ bool hasNavMeshGroundBelowPos(const sead::Vector3f& pos, f32 radius);
 
 /// Damps the angular velocity of @a cc by @a ratio.
 void dampCharacterControllerAngularVelocity(ksys::phys::CharacterController* cc, f32 ratio);
+
+/// Damps the linear velocity of @a cc by @a ratio, except along @a dir.
+void dampCharacterControllerVelocityExceptAlongDir(ksys::phys::CharacterController* cc,
+                                                   const sead::Vector3f& dir, f32 ratio);
+
+/// Rotates @a mtx towards @a to from @a from at @a speed. @a flag is forwarded to the axis
+/// calculation.
+/// @return whether @a mtx was rotated.
+/// The body (0x71007407f0) has not been decompiled yet; only its signature is known.
+bool rotateMtx33TowardsDirAtSpeed(sead::Matrix33f* mtx, const sead::Vector3f& from,
+                                  const sead::Vector3f& to, bool flag, f32 speed);
+
+/// @return whether @a cc's character state is zero; false if @a cc is null.
+bool isCharacterState0(ksys::phys::CharacterController* cc);
 
 /// Damps the linear velocity of @a body by @a ratio.
 void dampRigidBodyLinearVelocity(ksys::phys::RigidBody* body, f32 ratio);
