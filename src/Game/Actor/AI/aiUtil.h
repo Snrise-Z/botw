@@ -5,6 +5,7 @@
 #include <math/seadVectorFwd.h>
 #include <prim/seadDelegate.h>
 
+#include "Game/Actor/AI/aiASHoldEvent.h"
 #include "Game/Actor/actNoticedActorLinks.h"
 #include "Game/Actor/actWeapon.h"
 
@@ -190,12 +191,6 @@ bool isCatchTargetUncatchable(ksys::act::BaseProcLink* link, f32 dist, f32 speed
 
 /// Returns whether the AS trigger event with the given id fired for @a actor.
 bool checkASTriggerEvent(ksys::act::Actor* actor, s32 event_id, const void* arg, s32 a4, s32 a5);
-
-/// A hold event found in the actor's animation sequence.
-struct ASHoldEvent {
-    sead::SafeString mASName;
-    f32 mDuration;
-};
 
 /// Returns whether the AS hold event with the given id has started for @a actor, writing the
 /// event's name and duration to @a event.

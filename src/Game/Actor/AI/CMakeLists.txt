@@ -96,6 +96,7 @@ target_sources(uking PRIVATE
   aiArrowDelete.h
   aiArrowStickAndPick.cpp
   aiArrowStickAndPick.h
+  aiASHoldEvent.h
   aiAssassinBattle.cpp
   aiAssassinBattle.h
   aiAssassinBattleMove.cpp

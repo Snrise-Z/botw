@@ -4,6 +4,7 @@
 
 #include "Game/Actor/Action/actionWaterFloatBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 #include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
@@ -40,9 +41,7 @@ protected:
     // 0x98
     ksys::VFRValue mSpeedVFR{};
     // 0xa4
-    void* _a4{};
-    // 0xac
-    f32 mRotRatio{};
+    ksys::Timer mTimer{};
     // 0xb0
     sead::Matrix33f mRotationMtx;
     // 0xd4

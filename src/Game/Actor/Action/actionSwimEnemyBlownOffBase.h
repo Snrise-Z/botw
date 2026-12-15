@@ -36,7 +36,7 @@ protected:
     sead::SafeString mAS_s{};
 
     // 0x68
-    bool mSkipFirstCalc{};
+    bool mSkipFirstCalc = true;
 
     virtual void updateBlownOffMotion();
     virtual void getBlownOffDir(sead::Vector3f& dir) const;
