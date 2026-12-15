@@ -469,7 +469,7 @@ void SpeakerBalanceUnifier::calcSpeakerBalance(SpeakerChannelVolume* out, Device
         const ListenerSpeakerBalance& balance = mListenerSpeakerBalances[index];
         for (s32 i = 0; i < 5; ++i)
             result.mVolume[i] =
-                sead::Mathf::max(result.mVolume[i], gain * balance.mVolume[device * 6 + i]);
+                sead::Mathf::max(result.mVolume[i], gain * balance.mVolume[device][i]);
 
         node = node->next();
         ++index;
@@ -544,9 +544,9 @@ void SpeakerBalanceUnifier::initParams_() {
         for (s32 i = 0; i < mListenerSpeakerBalances.size(); ++i) {
             ListenerSpeakerBalance& balance = mListenerSpeakerBalances[i];
             for (s32 j = 0; j < 6; ++j)
-                balance.mVolume[j] = 0.0f;
+                balance.mVolume[DeviceType::TV][j] = 0.0f;
             for (s32 j = 0; j < 6; ++j)
-                balance.mFaders[j].setValueImmediate(0.0f);
+                balance.mFaders[DeviceType::TV][j].setValueImmediate(0.0f);
         }
     }
 
