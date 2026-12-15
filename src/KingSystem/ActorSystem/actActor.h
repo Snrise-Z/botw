@@ -168,6 +168,8 @@ public:
     };
 
     enum class ActorFlag2 : u32 {
+        /// Set while the actor is being deleted; such actors may no longer be drawn or used.
+        IsDeleted = 1 << 0,
         InstEvent = 0x8,
         Invisible = 0x20,
         NoDistanceCheck = 0x80,

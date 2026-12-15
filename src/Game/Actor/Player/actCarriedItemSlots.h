@@ -35,6 +35,11 @@ class SystemGroupHandler;
 
 namespace uking {
 
+/// Extra offset (y, z) applied to an item's local position when it is attached to the UI player's
+/// bone. It has not been identified in the original binary yet; it is only read by
+/// CarriedItemSlots::calcItemMtxOnUiActor.
+extern sead::Vector2f sUiCarriedItemBoneOffset;
+
 /// Manages the slots in which carried items can be placed.
 class CarriedItemSlots : public sead::TListNode<CarriedItemSlots*> {
 public:
