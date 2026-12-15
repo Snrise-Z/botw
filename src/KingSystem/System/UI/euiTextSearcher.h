@@ -14,6 +14,9 @@ class TagProcessor;
 /// Appends the name of the layout item that the text box belongs to to the builder.
 void CreateLayoutItemUniqueName(sead::StringBuilderBase<char>* builder, const char* name,
                                 const LayoutEx* layout);
+/// Appends the unique name of a single layout item, without clearing the builder first.
+[[gnu::noinline]] void AppendLayoutItemUniqueName(sead::StringBuilderBase<char>* builder,
+                                                  const char* name, const LayoutEx* layout);
 /// Appends the unique name of the layout item referenced by a '=' path to the builder.
 void CreateLayoutItemUniqueNameByPath(sead::StringBuilderBase<char>* builder, const char* path,
                                       const LayoutEx* layout);
