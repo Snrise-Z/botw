@@ -15,6 +15,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Returns the actor's attack power, used as the impulse damage.
+    virtual f32 getImpulseDamage();
+
 protected:
     void calc_() override;
 
