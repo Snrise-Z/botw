@@ -19,7 +19,8 @@ public:
 
     /// The actor that asked this actor to dance.
     /* 0x38 */ ksys::act::BaseProcLink mTargetLink;
-    /// The value from the sender's payload.
+    /// The value from the sender's payload. Initialised to -1 by the constructor of the object
+    /// that contains this receiver (uking::ai::EnemyFortressChatHelper).
     /* 0x48 */ u32 mValue = -1;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverFortressDance, 0x50);

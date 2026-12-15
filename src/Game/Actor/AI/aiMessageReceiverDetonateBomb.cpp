@@ -4,6 +4,8 @@
 
 namespace uking::ai {
 
+MessageReceiverDetonateBomb::~MessageReceiverDetonateBomb() = default;
+
 // Message type sent by RuneMgr to a remote bomb that should be detonated.
 static constexpr u32 cMessageType = 0x0800000a;
 
