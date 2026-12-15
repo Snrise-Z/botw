@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionPunchAttack.h"
 
+#include <prim/seadStringBuilder.h>
+
 namespace uking::action {
 
 PunchAttack::PunchAttack(const InitArg& arg) : ActionWithAS(arg) {}
@@ -18,9 +20,6 @@ void PunchAttack::leave_() {
     ActionWithAS::leave_();
 }
 
-// NON_MATCHING: the compiler places the formatted-name string temporary in a different stack slot
-// (which shifts the frame), so the parameter-name temporaries are addressed differently; the
-// loaded parameters and the operations are the same.
 void PunchAttack::loadParams_() {
     StopBase::loadParams_();
     getStaticParam(&mAttackIntensity_s, "AttackIntensity");
@@ -32,7 +31,7 @@ void PunchAttack::loadParams_() {
     getStaticParam(&mIsHammer_s, "IsHammer");
     getStaticParam(&mASName_s, "ASName");
 
-    sead::FixedSafeString<64> name;
+    sead::FixedStringBuilder<64> name;
     name.format("AtkBodyName%d", 1);
     getStaticParam(&mAtkBodyName1_s, name);
     name.format("AtkBodyName%d", 2);
