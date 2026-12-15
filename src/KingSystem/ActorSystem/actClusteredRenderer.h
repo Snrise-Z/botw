@@ -25,7 +25,12 @@
 namespace gsys {
 class G3dResModelEx;
 class Model;
+class ModelScene;
 }  // namespace gsys
+
+namespace ksys::map {
+class MapProperties;
+}
 
 namespace ksys::act {
 
@@ -118,9 +123,23 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(ClusterGrid, 0x2628);
 
+    /// Arguments passed by the placement manager when the renderer is created.
+    struct InitArg {
+        sead::Heap* mHeap;                   // 0x00
+        sead::Heap* mDLHeap;                 // 0x08
+        sead::Heap* mDebugHeap;              // 0x10
+        gsys::ModelScene* mScene;            // 0x18
+        map::MapProperties* mMapProperties;  // 0x20
+        s32 mThreadPriority;                 // 0x28
+        u32 mClusterHeapSize;                // 0x2c
+        u32 mDLHeapSize;                     // 0x30
+    };
+    KSYS_CHECK_SIZE_NX150(InitArg, 0x38);
+
     ClusteredRenderer();
     ~ClusteredRenderer() override;
 
+    void init(const InitArg& arg);
     void startThread();
     void stopThread();
     void destroy();
@@ -141,6 +160,11 @@ private:
         u32 _64;                  // 0x64
         ClusterGrid* instances;   // 0x68
     };
+
+    /// Creates the runtime cluster state, the cluster heaps and the spatial grid buffers.
+    static ClusterData* createClusterData(size_t max_allocatable_size, sead::Heap* heap,
+                                          sead::Heap* debug_heap, u32 cluster_heap_size,
+                                          s32 num_grids);
 
     void initCluster(ClusterGrid* cluster);
     void loadX(ClusterData* container, u32 id);
@@ -172,8 +196,8 @@ private:
     gsys::Model* mModel = nullptr;                 // 0x108
     sead::FixedSafeString<64> mName;               // 0x110
     LoadList mLoadList;                            // 0x168
-    void* mFreeList = nullptr;                     // 0x180
-    void* mLoadEntries = nullptr;                  // 0x188
+    LoadEntry* mFreeList = nullptr;                // 0x180
+    LoadEntry* mLoadEntries = nullptr;             // 0x188
     u32 mLoadCapacity = 0;                         // 0x190
     u8 _194[0x4] = {};                             // 0x194
     sead::CriticalSection mCS;                     // 0x198
@@ -189,10 +213,21 @@ private:
     u32 mQueueCountE = 0;                          // 0xb68
     u32 mQueueCountF = 0;                          // 0xb6c
     agl::GPUMemBlock<unsigned char> mGPUMemBlock;  // 0xb70
-    u8 _ba8[0x30] = {};                            // 0xba8
-    agl::GPUMemAddrBase mGPUMemAddr;               // 0xbd8
-    sead::Heap* mDLHeap = nullptr;                 // 0xbf0
-    u64 mDLHeapSize = 0;                           // 0xbf8
+
+    /// A singly linked free list of fixed-size blocks; the first word of a free block is the
+    /// pointer to the next one.
+    struct BlockPool {
+        void* mFree = nullptr;  // 0x00
+        void* mBase = nullptr;  // 0x08
+    };
+    KSYS_CHECK_SIZE_NX150(BlockPool, 0x10);
+
+    BlockPool mUniformBlockPool;      // 0xba8: 0x100-byte blocks inside mGPUMemBlock
+    BlockPool mDisplayListPool;       // 0xbb8: 0x728-byte blocks allocated from mHeap
+    u8 _bc8[0x10] = {};               // 0xbc8
+    agl::GPUMemAddrBase mGPUMemAddr;  // 0xbd8
+    sead::Heap* mDLHeap = nullptr;    // 0xbf0
+    u64 mDLHeapSize = 0;              // 0xbf8
     sead::Delegate2<ClusteredRenderer, sead::Thread*, sead::MessageQueue::Element> mLoadDelegate{
         this, &ClusteredRenderer::loadThreadStep};    // 0xc00
     s32 mThreadPriority = 0x14;                       // 0xc20

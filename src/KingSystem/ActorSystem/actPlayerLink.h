@@ -37,6 +37,10 @@ public:
     virtual void m17();
 
     virtual bool isRiding() const;
+    virtual bool isDashing() const;
+    virtual bool isAirborneAction() const;
+    /// Returns whether the player is standing on ground that allows an event to start.
+    virtual bool isGroundForEvent() const;
 };
 
 }  // namespace ksys::act

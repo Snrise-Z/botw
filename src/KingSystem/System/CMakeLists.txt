@@ -11,6 +11,7 @@ target_sources(uking PRIVATE
     PerformanceMgrNx.h
     StatisticsMgr.cpp
     StatisticsMgr.h
+    SystemState.h
     UI/ArcResource.h
     UI/ArcResourceMgr.cpp
     UI/ArcResourceMgr.h
@@ -214,7 +215,6 @@ target_sources(uking PRIVATE
     StarterPackMgr.cpp
     StarterPackMgr.h
     StringBoard.h
-    SystemState.h
     SystemTimers.cpp
     SystemTimers.h
     Terminal.cpp
