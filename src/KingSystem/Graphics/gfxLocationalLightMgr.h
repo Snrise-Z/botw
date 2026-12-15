@@ -41,11 +41,11 @@ private:
     agl::IndexStream mIndexStream0;                      // 0xe28
     agl::VertexAttribute mVertexAttribute2;              // 0xe88
 
-    agl::GPUMemBlockT<LocationalLightMgr> mGPUMemBlock1;  // 0x1068
-    agl::GPUMemBlockT<u16> mIndexMemBlock1;               // 0x10a0
-    agl::VertexBuffer mVertexBuffer1;                     // 0x10d8
-    agl::IndexStream mIndexStream1;                       // 0x11f8
-    agl::VertexAttribute mVertexAttribute3;               // 0x1258
+    agl::GPUMemBlock<LocationalLightMgr> mGPUMemBlock1;  // 0x1068
+    agl::GPUMemBlock<u16> mIndexMemBlock1;               // 0x10a0
+    agl::VertexBuffer mVertexBuffer1;                    // 0x10d8
+    agl::IndexStream mIndexStream1;                      // 0x11f8
+    agl::VertexAttribute mVertexAttribute3;              // 0x1258
 
     s32 _1438 = -1;         // 0x1438
     void* _1440 = nullptr;  // 0x1440

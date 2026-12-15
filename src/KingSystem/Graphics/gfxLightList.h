@@ -17,9 +17,11 @@ struct LightList {
     void destroy() {
         mAvailable.freeBuffer();
         mRegistered.freeBuffer();
-        delete[] mPool.mItems;
-        mPool.mItems = nullptr;
-        mPool.mCount = 0;
+        if (mPool.mItems) {
+            delete[] mPool.mItems;
+            mPool.mItems = nullptr;
+            mPool.mCount = 0;
+        }
     }
 
     sead::CriticalSection mCS;       // 0x00
