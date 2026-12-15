@@ -239,6 +239,7 @@ public:
     Schedule* getSchedule() const { return mSchedule; }
 
     const sead::Matrix34f& getMtx() const { return mMtx; }
+    sead::Matrix34f& getMtx() { return mMtx; }
     gsys::Model* getModel() const { return mModel; }
     const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
     void getHomeMtx(sead::Matrix34f* out) const;
@@ -305,6 +306,9 @@ public:
     phys::CharacterController* getCharacterController();
     /// Enables or disables drawing of this actor's model.
     void setModelDrawEnabled(bool enabled);
+
+    /// Forwards the event join request @a request to the actors connected to this actor.
+    void forwardEventJoinRequest(void* request);
 
     /// Sets the amount of the actor's model effect (used by warp effects).
     void x_3(f32 value);

@@ -2,11 +2,12 @@
 
 #include <basis/seadTypes.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/System/UI/euiBoxCursorNode.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace eui {
 
-class BoxCursorNode;
+class BoxCursorControl;
 class ScreenMgr;
 
 /// Manages the on-screen box cursor. Declared here only for the members that
@@ -14,7 +15,6 @@ class ScreenMgr;
 class BoxCursorMgr {
 public:
     enum class Action : s32;
-    enum class DrawTarget : s32;
 
     SEAD_RTTI_BASE(BoxCursorMgr)
 
@@ -25,8 +25,13 @@ public:
     virtual void updateDrawTarget(DrawTarget target);
     virtual void update();
 
+    /// Registers (or, with a null control, unregisters) the box cursor control used for a target.
+    void registerControl(DrawTarget target, BoxCursorControl* control);
+
     ScreenMgr* mScreenMgr;  // 0x08
-    u8 _10[0x18];           // 0x10
+    Action mAction;         // 0x10
+    u8 mDrawTargetMask;     // 0x14
+    u8 _15[0x28 - 0x15];    // 0x15
 };
 KSYS_CHECK_SIZE_NX150(BoxCursorMgr, 0x28);
 

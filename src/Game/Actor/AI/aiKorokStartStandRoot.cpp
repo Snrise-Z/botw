@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiKorokStartStandRoot.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/XLink/xlinkSearchAndEmit.h"
+
 namespace uking::ai {
 
 KorokStartStandRoot::KorokStartStandRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,7 +14,19 @@ bool KorokStartStandRoot::init_(sead::Heap* heap) {
 }
 
 void KorokStartStandRoot::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    mIsStartEffectEmitted = false;
+}
+
+void KorokStartStandRoot::calc_() {
+    if (mActor->checkBasicSig()) {
+        if (!mIsStartEffectEmitted) {
+            ksys::xlink::xlinkSearchAndEmit(mActor, "Start", ksys::xlink::SearchType::Both,
+                                            &mStartEffect);
+            mIsStartEffectEmitted = true;
+        }
+    } else {
+        mIsStartEffectEmitted = false;
+    }
 }
 
 void KorokStartStandRoot::leave_() {
