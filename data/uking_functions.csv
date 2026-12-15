@@ -56694,8 +56694,8 @@ Address,Quality,Size,Name
 0x000000710098035c,O,000220,_ZN5uking2ui16PauseMenuDataMgr27updateDivineBeastClearFlagsEi
 0x0000007100980438,O,000004,_ZN5uking2ui9PouchItemD0Ev
 0x000000710098043c,M,000648,_ZN4sead8ListImpl14mergeSortImpl_IN5uking2ui9PouchItemEPFiPKS4_S6_EEEvPNS_8ListNodeESA_iiRKT0_
-0x00000071009806c4,O,000100,_ZN5uking2ui9UiShopMgr18SingletonDisposer_D2Ev
-0x0000007100980728,O,000108,_ZN5uking2ui9UiShopMgr18SingletonDisposer_D0Ev
+0x00000071009806c4,U,000100,uking::ui::UiShopMgr::SingletonDisposer_::dtor
+0x0000007100980728,U,000108,uking::ui::UiShopMgr::SingletonDisposer_::dtorDelete
 0x0000007100980794,U,000380,uking::ui::UiShopMgr::createInstance
 0x0000007100980910,U,000088,uking::ui::UiShopMgr::deleteInstance
 0x0000007100980968,U,000060,uking::ui::UiShopMgr::dtor
