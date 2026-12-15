@@ -18,9 +18,9 @@ SEAD_SINGLETON_DISPOSER_IMPL(EnemyHideMgr)
 
 // NON_MATCHING: only the order in which the member initialisation stores are scheduled differs;
 // the logic and the resulting object layout are identical.
-EnemyHideMgr::EnemyHideMgr() = default;
+EnemyHideMgr::EnemyHideMgr() {}
 
-EnemyHideMgr::~EnemyHideMgr() = default;
+EnemyHideMgr::~EnemyHideMgr() {}
 
 EnemyHideMgr::NavMeshSegmentQuery::NavMeshSegmentQuery() : mPosition(sead::Vector3f::zero) {}
 
