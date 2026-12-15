@@ -1,4 +1,5 @@
 #include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
@@ -373,6 +374,31 @@ Rail** getDefaultRail() {
 
 sead::FixedSafeString<32>* getDefaultString32() {
     return &sDefaultString32;
+}
+
+bool ActionBase::sendMessage(IMessageBroker& broker, const MessageType& type, void* user_data) {
+    return mActor->sendMessage(broker, type, user_data, true);
+}
+void ActionBase::playAS(const char* name, bool repeat, u32 slot, u32 seq_bank, f32 t) {
+    auto* as = mActor->getASList();
+    if (!as)
+        return;
+
+    // With repeat set the animation is only (re)started if it is not already playing.
+    if (repeat) {
+        if (as->x_1(slot, seq_bank) == name)
+            return;
+    }
+
+    as->startAnimationMaybe(t, -1.0f, sead::SafeString(name), slot, seq_bank, true);
+}
+
+bool ActionBase::isFinishedAS(u32 slot, u32 seq_bank) {
+    auto* as = mActor->getASList();
+    if (!as)
+        return true;
+
+    return as->x_4(slot, seq_bank);
 }
 
 }  // namespace ksys::act::ai

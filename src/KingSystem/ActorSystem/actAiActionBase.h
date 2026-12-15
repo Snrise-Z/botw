@@ -9,6 +9,7 @@
 
 namespace ksys {
 struct AIDefSet;
+class IMessageBroker;
 class Message;
 class MessageAck;
 struct MesTransceiverId;
@@ -70,6 +71,7 @@ public:
     bool oneShot(InlineParamPack* params);
 
     bool sendMessage(const MesTransceiverId& dest, const MessageType& type, void* user_data);
+    bool sendMessage(IMessageBroker& broker, const MessageType& type, void* user_data);
     bool sendMessageMaybe(const MesTransceiverId& dest, const MessageType& type, void* user_data);
 
     Action* getCurrentAction();
