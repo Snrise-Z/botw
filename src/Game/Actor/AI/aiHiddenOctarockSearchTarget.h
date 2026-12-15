@@ -16,6 +16,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// Writes the position of a perceived target to @a out and returns whether one was found.
+    bool getTargetAwarenessPos(sead::Vector3f* out);
+
     // static_param at offset 0x38
     const float* mNoticeTerrorLevel_s{};
     // static_param at offset 0x40
