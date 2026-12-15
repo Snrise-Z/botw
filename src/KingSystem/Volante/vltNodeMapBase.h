@@ -23,6 +23,9 @@ public:
     /// Drops every entry from the map, recycling the objects it owns.
     virtual void clear() = 0;
 
+    /// Removes the entry with the given name from the map, recycling its node.
+    void erase(const sead::SafeString& name) { mMap.erase(name); }
+
 protected:
     /// Destroys the value associated with every node when the map is dropped.
     class Map : public sead::StrTreeMap<32, T*> {

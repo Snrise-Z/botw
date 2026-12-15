@@ -19,6 +19,7 @@
 #include "Game/Framework/frmErrorViewerTask.h"
 #include "Game/Framework/frmLayerFactory.h"
 #include "Game/Framework/frmSystem.h"
+#include "Game/GameConfig.h"
 #include "Game/InputReplayRecorderMgrMaybe.h"
 #include "Game/PauseCtrl.h"
 #include "Game/Root2.h"
@@ -56,10 +57,20 @@ bool checkActorHasTagCanGetPouchCb(void* actor);
 
 }  // namespace uking
 
+namespace nn::diag {
+
+/// The nnsdk header does not declare this function yet.
+bool IsDebuggerAttached();
+
+}  // namespace nn::diag
+
 namespace ksys {
 
 // Whether the game is running without a debug heap (i.e. in a retail build).
 bool sNoDebugHeap;
+
+// Cached from the game configuration in RootTask::prepare.
+bool sTerrainLoadingDisabled;
 
 }  // namespace ksys
 
@@ -76,6 +87,66 @@ void setHeapPolicies(sead::TaskBase::CreateArg& arg, sead::Heap* heap) {
 }  // namespace
 
 RootTask::~RootTask() = default;
+
+void RootTask::onInfLoop(const sead::InfLoopChecker::InfLoopParam&) {
+    sead::system::Print("----- inf loop detected -----\n");
+    sead::system::Halt();
+}
+
+// NON_MATCHING: sead's DelegateEvent::Slot cannot install a delegate after construction, so
+// assigning the delegate rebuilds the whole slot (the compiler emits a block copy) instead of the
+// original's in-place construction of just the delegate's fields. The behaviour is identical.
+void RootTask::prepare() {
+    if (ksys::util::getDebugHeap() == nullptr)
+        ksys::sNoDebugHeap = true;
+
+    ksys::BasicProfiler::push("RootTask::prepare");
+
+    mHostioParameter.heapSize = 0x400000;
+    mHostioParameter.heapSize2 = 0x100000;
+    mHostioParameter.heapSize3 = 0x100000;
+    mHostioParameter.flags &= ~0x11;
+
+    sead::Framework::CreateSystemTaskArg arg;
+    arg.hostio_parameter = reinterpret_cast<sead::HostIOMgr::Parameter*>(&mHostioParameter);
+    arg.infloop_unk = 0x40000;
+    arg.heap = ksys::util::getDebugHeap();
+    if (!nn::diag::IsDebuggerAttached())
+        arg.infloop_detection_span = sead::TickSpan::makeFromSeconds(30);
+
+    getFramework()->createSystemTasks(this, arg);
+
+    ksys::sTerrainLoadingDisabled = uking::GameConfig::instance()->isTerrainLoadingDisabled();
+
+    mInfLoopEventSlot = sead::Delegate1<RootTask, const sead::InfLoopChecker::InfLoopParam&>(
+        this, &RootTask::onInfLoop);
+    if (auto* checker = sead::InfLoopChecker::instance())
+        checker->getEvent().connect(mInfLoopEventSlot);
+
+    ksys::BasicProfiler::pop("RootTask::prepare");
+}
+
+// NON_MATCHING: sead's TreeMapImpl erases a map entry without the value-destructor callback the
+// original passes, so the erase is emitted as the plain erase instead of building and passing the
+// callback delegate. The behaviour is identical.
+void RootTask::exit() {
+    ksys::vlt::CameraMgrTask::instance()->mNodeMap.erase("DefaultCamera");
+    ksys::vlt::CameraMgrTask::deleteInstance();
+    ksys::vlt::LayerMgrTask::deleteInstance();
+    Root2::deleteInstance();
+    ksys::Rumble::instance()->stop();
+    ksys::Rumble::deleteInstance();
+    ControllerEnableRequester::deleteInstance();
+
+    if (mSeadController) {
+        delete mSeadController;
+        mSeadController = nullptr;
+    }
+
+    uking::act::CameraActorHolder::deleteInstance();
+    uking::act::Root7::deleteInstance();
+    ksys::deleteInstanceForNFPAwarenessAndKingEditor();
+}
 
 void RootTask::enter() {}
 

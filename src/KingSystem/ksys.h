@@ -47,6 +47,15 @@ void setIsGameOver(bool is_game_over);
 // 0x0000007100f3a500
 bool isGenStage();
 
+/// Whether terrain loading is disabled, cached from the game configuration at boot.
+/// The global is also read by the terrain and quest systems.
+// TODO: give the global its own translation unit once one of its users is decompiled.
+extern bool sTerrainLoadingDisabled;
+
+/// Destroys the awareness and King Editor singletons.
+// 0x0000007100f3d180
+void deleteInstanceForNFPAwarenessAndKingEditor();
+
 // 0x0000007100f3d304
 s32 getSceneStatus();
 

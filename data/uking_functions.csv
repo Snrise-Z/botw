@@ -49482,9 +49482,9 @@ Address,Quality,Size,Name
 0x00000071007c6fb4,U,000024,
 0x00000071007c6fcc,U,000024,
 0x00000071007c6fe4,U,000428,sinitOpenWorldStage
-0x00000071007c7190,U,000028,uking::frm::Halt
-0x00000071007c71ac,U,000432,uking::frm::RootTask::prepare
-0x00000071007c735c,U,000208,uking::frm::RootTask::exit
+0x00000071007c7190,O,000028,_ZN5uking3frm8RootTask9onInfLoopERKN4sead14InfLoopChecker12InfLoopParamE
+0x00000071007c71ac,M,000432,_ZN5uking3frm8RootTask7prepareEv
+0x00000071007c735c,M,000208,_ZN5uking3frm8RootTask4exitEv
 0x00000071007c742c,O,000004,_ZN5uking3frm8RootTask5enterEv
 0x00000071007c7430,M,003908,_ZN5uking3frm8RootTask4calcEv
 0x00000071007c8374,U,000068,sead::TTaskFactory_ErrorViewerTask
