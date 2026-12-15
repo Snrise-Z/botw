@@ -130,9 +130,6 @@ void Context::loadChildrenEvents() {
     }
 }
 
-// NON_MATCHING: the compiler keeps the event index returned by x_3() in the return register and
-// folds a copy the original performs, and it colours the temporaries of the event-stack loop to
-// different registers; the emitted instructions implement the same logic.
 bool Context::calc() {
     if (!act::ActorSystem::instance()->getPlayer()) {
         if (sead::SafeString(mBaseProcLinkForEvent.getMetadata().getEventName().cstr()) !=
@@ -157,19 +154,21 @@ bool Context::calc() {
         sead::SafeString flow_name = getCurrentEvent()->mMoviePath;
         if (!flow_name.isEmpty()) {
             s32 index;
-            bool found = true;
+            bool found = false;
             if (!(getCurrentEvent()->getFlagsDirect() & 0x100000)) {
                 index = x_3(sead::SafeString(flow_name), sead::SafeString(flow_name));
+                found = true;
             } else {
                 while (!flow_name.isEmpty()) {
                     index =
                         x_3(sead::SafeString(flow_name.cstr()), sead::SafeString(flow_name.cstr()));
                     Event* event = mEvents.at(index);
-                    if (!(event->getFlagsDirect() & 0x100000))
+                    if (!(event->getFlagsDirect() & 0x100000)) {
+                        found = true;
                         break;
+                    }
                     flow_name = event->mMoviePath;
                 }
-                found = !flow_name.isEmpty();
             }
 
             if (found) {
@@ -180,11 +179,16 @@ bool Context::calc() {
                     mEventIndices[slot] = static_cast<s8>(index);
 
                     Event* next_event = getCurrentEventUnchecked();
-                    next_event->setFlagsDirect((next_event->getFlagsDirect() & ~u64(0x8000000000)) |
-                                               (current_flags & 0x8000000000));
+                    next_event->setFlagsDirect(
+                        (current_flags & 0x8000000000) ?
+                            (next_event->getFlagsDirect() | 0x8000000000) :
+                            (next_event->getFlagsDirect() & ~u64(0x8000000000)));
+
                     next_event = getCurrentEventUnchecked();
-                    next_event->setFlagsDirect((next_event->getFlagsDirect() & ~u64(0x4000000000)) |
-                                               (current_flags & 0x4000000000));
+                    next_event->setFlagsDirect(
+                        (current_flags & 0x4000000000) ?
+                            (next_event->getFlagsDirect() | 0x4000000000) :
+                            (next_event->getFlagsDirect() & ~u64(0x4000000000)));
 
                     getCurrentEvent()->initEventAndReport(false);
                     mEventEnded = true;
@@ -206,7 +210,7 @@ bool Context::calc() {
         getCurrentEvent()->exitEventMaybe();
 
     sCurrentEvent = getCurrentEvent();
-    sCurrentEvent->x_5(prev_event);
+    getCurrentEvent()->x_5(prev_event);
 
     evfl::ActionDoneHandler& handler = getCurrentEventUnchecked()->mActionDoneHandler1;
     if (handler.IsFlowchart()) {
