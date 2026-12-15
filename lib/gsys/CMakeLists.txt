@@ -56,6 +56,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelMgr.h
   include/gsys/gsysModelProceduralShape.h
   include/gsys/gsysModelRenderStatistics.h
+  include/gsys/gsysModelRenderUnitNW.h
   include/gsys/gsysModelRigRttiBase.h
   include/gsys/gsysModelSceneBuffer.h
   include/gsys/gsysModelSceneComponent.h
@@ -151,6 +152,7 @@ add_library(gsys OBJECT
   src/gsys/gsysGPUStressAnalyzer.cpp
   src/gsys/gsysGraphics.cpp
   src/gsys/gsysIModelMgrCallback.cpp
+  src/gsys/gsysIModelProcedural.cpp
   src/gsys/gsysIModelScenePassCallback.cpp
   src/gsys/gsysIModelShaderCallback.cpp
   src/gsys/gsysIResourceEditorCallback.cpp
@@ -174,6 +176,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelEnvInfo.cpp
   src/gsys/gsysModelJobQueue.cpp
   src/gsys/gsysModelMgr.cpp
+  src/gsys/gsysModelNW.cpp
   src/gsys/gsysModelRenderContext.cpp
   src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelRenderUnitNodeArray.cpp

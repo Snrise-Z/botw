@@ -11,6 +11,8 @@ class Listener;
 /// Interface for objects whose position takes part in unified-audio placement.
 class IUnifiable {
 public:
+    IUnifiable() : mListNode(), mSelf(this), mList(nullptr) {}
+
     virtual ~IUnifiable() { ; }
 
     /// Computes the object position relative to @p listener. Returns whether a position was
