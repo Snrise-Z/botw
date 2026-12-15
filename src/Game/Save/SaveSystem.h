@@ -101,6 +101,12 @@ public:
     bool saveAlbumPicture(const u8* data, const sead::SafeString& name, s32 data_size);
     bool registerPictureBookPhoto(const u8* data, const sead::SafeString& name, s32 data_size);
 
+    /// Fills @a path and @a name with the picture book picture of the given actor.
+    /// @return the number of pictures, or a negative value if there is none.
+    /// The body (0x71009163c4) has not been decompiled yet; only its signature is known.
+    s32 getPictureBookPicturePath(sead::BufferedSafeString* path, sead::BufferedSafeString* name,
+                                  const sead::SafeString& actor_name);
+
 private:
     friend class action::DisableAutoSavePausing;
 

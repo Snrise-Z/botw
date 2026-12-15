@@ -33,6 +33,7 @@ public:
     ~ShaderContext();
 
     void initialize(int a, int b, sead::Heap* heap);
+    void clear(int a, int b);
 
     /// Declares and creates the context uniform block that \a block holds.
     static void createContextUBO(agl::UniformBlock* block, sead::Heap* heap);

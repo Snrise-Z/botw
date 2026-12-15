@@ -23,5 +23,6 @@ target_sources(uking PRIVATE
   actPlayerInfoStub.cpp
   actShieldSurfingPhysics.cpp
   actShieldSurfingPhysics.h
+  actWakeBoardPhysics.cpp
   actWakeBoardPhysics.h
 )
