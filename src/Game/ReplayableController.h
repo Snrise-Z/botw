@@ -4,21 +4,13 @@
 #include <math/seadVector.h>
 
 #include "Game/ReplayDeviceHolder.h"
+#include "Game/ReplayableControllerBase.h"
 #include "KingSystem/System/GameController.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking {
 
 class ReplayFilePadInputDevice;
-
-/// The first base of the original ReplayableController. It has no data members and only a virtual
-/// destructor; the real class it corresponds to has not been identified yet, so it is modelled
-/// here under a descriptive name to reproduce the object layout (it precedes GameController, which
-/// is therefore placed at offset 0x08).
-class ReplayableControllerBase {
-public:
-    virtual ~ReplayableControllerBase() = default;
-};
 
 /// A controller that records and replays pad input. It additionally tracks the pointer position
 /// over time in order to detect a circle gesture.

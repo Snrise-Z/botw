@@ -45,6 +45,7 @@ target_sources(uking PRIVATE
   RayCastHelper.h
   ReplayableController.cpp
   ReplayableController.h
+  ReplayableControllerBase.h
   ReplayDeviceHolder.cpp
   ReplayDeviceHolder.h
   ReplayFileDevice.h
