@@ -13,13 +13,19 @@
 #include <aal/ShapeSegment.h>
 #include <aal/SoundSource.h>
 #include <aal/SpatialCalculator.h>
+#include <gsys/gsysModel.h>
+#include <gsys/gsysModelUnit.h>
 
 #include "Game/Actor/actActorUtil.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Effect/eftXLinkEffect.h"
 #include "KingSystem/Physics/System/physInstanceSet.h"
 #include "KingSystem/Physics/physDefines.h"
+#include "KingSystem/Resource/Actor/resResourceGParamList.h"
+#include "KingSystem/Resource/GeneralParamList/resGParamListObjectBeam.h"
 #include "KingSystem/Sound/sndSound.h"
 #include "KingSystem/Utils/MathUtil.h"
 #include "KingSystem/XLink/xlinkActorEffects.h"
@@ -261,6 +267,62 @@ void BeamBase::setOwnerAndCollisionGroup(ksys::act::Actor* owner) {
     mOwnerLink.acquire(owner, false);
 }
 
+void BeamBase::setSourceActorAndBone(ksys::act::Actor* source, const sead::SafeString& bone_name) {
+    mSourceLock.lock();
+    mSourceLink.acquire(source, false);
+    auto* model = source->getModel();
+    if (model)
+        mSourceBoneHandle.search(model, bone_name);
+    mSourceLock.unlock();
+}
+
+void BeamBase::setSourceActorBoneAndOffset(ksys::act::Actor* source,
+                                           const sead::SafeString& bone_name,
+                                           const sead::Vector3f& offset) {
+    mSourceLock.lock();
+    mSourceLink.acquire(source, false);
+    auto* model = source->getModel();
+    if (model)
+        mSourceBoneHandle.search(model, bone_name);
+    mSourceOffset = offset;
+    mSourceLock.unlock();
+}
+
+// NON_MATCHING: register allocation and instruction scheduling differ (the three normalised bases
+// are held in a different set of registers and the translation accumulation is emitted in a
+// different order); the operations performed and the values written are identical.
+bool BeamBase::calcStartMtxFromSource(sead::Matrix34f* out) {
+    auto* actor = sead::DynamicCast<ksys::act::Actor>(mSourceLink.getProc(nullptr, nullptr));
+    if (!actor)
+        return false;
+
+    const gsys::BoneAccessKey& key = mSourceBoneHandle.getKey();
+    if (!key.isValid()) {
+        *out = actor->getMtx();
+        out->setTranslation(out->getBase(0) * mSourceOffset.x + out->getBase(1) * mSourceOffset.y +
+                            out->getBase(2) * mSourceOffset.z + out->getTranslation());
+        return true;
+    }
+
+    auto* model = actor->getModel();
+    if (!model)
+        return false;
+
+    auto* unit = model->getUnits().unsafeAt(key.model_unit_index)->mModelUnit;
+    unit->getBoneWorldMatrix(out, key.bone_index);
+
+    for (s32 i = 0; i < 3; ++i) {
+        sead::Vector3f base;
+        out->getBase(base, i);
+        base.normalize();
+        out->setBase(i, base);
+    }
+
+    out->setTranslation(out->getBase(0) * mSourceOffset.x + out->getBase(1) * mSourceOffset.y +
+                        out->getBase(2) * mSourceOffset.z + out->getTranslation());
+    return true;
+}
+
 ksys::act::Actor* BeamBase::getAttackerActor() {
     if (mAttackerLink.hasProc()) {
         auto* proc = mAttackerLink.getProc(nullptr, nullptr);
@@ -367,7 +429,15 @@ void BeamBase::updateTailEffect(const sead::Vector3f& start, const sead::Vector3
 void BeamBase::resetLength() {}
 
 void BeamBase::getStartPos(sead::Vector3f* out) {
-    *out = mMtx.getTranslation();
+    mMtx.getTranslation(*out);
+}
+
+s32 BeamBase::getBeamLevel(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* beam = sead::DynamicCast<BeamBase>(accessor.getActor());
+    if (!beam)
+        return 0x1ff;
+
+    return beam->getParam()->getRes().mGParamList->getBeam()->mBeamLevel.ref();
 }
 
 }  // namespace uking::act

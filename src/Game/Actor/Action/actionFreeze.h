@@ -27,6 +27,9 @@ protected:
     bool* mIsKeepFreeze_a{};
     // aitree_variable at offset 0x60
     void* mCRBOffsetUnit_a{};
+
+    // Fields not decompiled yet (a CCAccessor and the remaining members up to 0x78).
+    u8 _58[0x20];
 };
 
 }  // namespace uking::action
