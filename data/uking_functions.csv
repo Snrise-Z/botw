@@ -70123,7 +70123,7 @@ Address,Quality,Size,Name
 0x0000007100c4dc34,O,000424,_ZN4gsys6OfxRigINS_21OfxLargeLensFlareImplEEC2Ev
 0x0000007100c4dddc,U,000468,sinit_gsysOfxLensFlareRig
 0x0000007100c4dfb0,O,000024,_ZN4gsys7OutlineC2Ev
-0x0000007100c4dfc8,m,000168,_ZN4gsys7OutlineD2Ev
+0x0000007100c4dfc8,O,000168,_ZN4gsys7OutlineD2Ev
 0x0000007100c4e070,O,000036,_ZN4gsys7OutlineD0Ev
 0x0000007100c4e094,m,000248,_ZN4gsys7Outline10initializeEiPN4sead4HeapENS0_5eModeE
 0x0000007100c4e18c,O,000104,_ZN4gsys7Outline27setSilhouetteDeptBufferSizeEiii
