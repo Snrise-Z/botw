@@ -117,6 +117,9 @@ public:
     }
     void safeUpdateWorldMatrix();
     void updateWorldMatrix();
+
+    /// Sets the "Z pre-pass" ID of every material of every unit of this model.
+    void setXluZPrePassID(int id);
     /// Assigns the local matrix and marks it dirty, without recomputing the world matrix.
     void setMtxNoUpdate(const sead::Matrix34f& mtx) {
         mFlags |= 1;

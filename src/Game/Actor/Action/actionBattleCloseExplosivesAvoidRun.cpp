@@ -3,7 +3,9 @@
 namespace uking::action {
 
 BattleCloseExplosivesAvoidRun::BattleCloseExplosivesAvoidRun(const InitArg& arg)
-    : BattleCloseMoveAction(arg) {}
+    : BattleCloseMoveAction(arg) {
+    mDamageCallback.mAction = this;
+}
 
 BattleCloseExplosivesAvoidRun::~BattleCloseExplosivesAvoidRun() = default;
 

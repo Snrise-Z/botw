@@ -21,7 +21,7 @@ protected:
     void changeToBaitTypeChild(ksys::act::ai::InlineParamPack* params);
 
     // 0x38
-    u8 _38[0x8];
+    u8 _38[0x8];  // never referenced by decompiled code
     // aitree_variable at offset 0x40
     void* mTargetBaitActorLink_a{};
 };
