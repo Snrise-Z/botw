@@ -494,6 +494,8 @@ public:
     sead::Atomic<bool>& getEventBlocked() { return mIsEventBlocked; }
     sead::Atomic<bool>& getInWater() { return mIsInWater; }
     float getWaterSurfaceY() const { return mWaterSurfaceY; }
+    /// The material index of the ground or water the actor is currently in; 11 is lava.
+    s32 getMaterial() const { return mMaterial; }
 
     xlink::ActorEffects* getXLink() const { return mXLink; }
 
@@ -720,7 +722,7 @@ protected:
     /* 0x6f0 */ float mWaterSurfaceY = -1.0;
     /* 0x6f4 */ float _6f4 = 0.0;
     /* 0x6f8 */ float _6f8 = 0.0;
-    /* 0x6fc */ int _6fc = 0;
+    /* 0x6fc */ s32 mMaterial = 0;
     /* 0x700 */ int _700 = 0;
     /* 0x708 */ ImpulseBaseProcLink* mImpulseBaseProcLink = nullptr;
     /* 0x710 */ sead::TypedBitFlag<StasisFlag> mStasisFlags;  // TODO: probably need to rename this

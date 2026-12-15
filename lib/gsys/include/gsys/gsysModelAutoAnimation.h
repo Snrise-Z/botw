@@ -4,7 +4,9 @@
 #include <container/seadPtrArray.h>
 #include <hostio/seadHostIONode.h>
 #include <prim/seadSafeString.h>
+#include <prim/seadTypedBitFlag.h>
 
+#include <nn/g3d/AnimObj.h>
 #include <nn/g3d/ResBoneVisibilityAnimData.h>
 #include <nn/g3d/ResMaterialAnimData.h>
 #include <nn/g3d/ResModelData.h>
@@ -12,12 +14,17 @@
 
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class Heap;
+}
+
 namespace nn::g3d {
 class ResFile;
 class ResModel;
 class ResSkeletalAnim;
 class ResMaterialAnim;
 class ResBoneVisibilityAnim;
+class SkeletalAnimObj;
 }  // namespace nn::g3d
 
 namespace gsys {
@@ -27,6 +34,9 @@ class ModelNW;
 /// Picks the animations of a model resource that the game plays back automatically.
 class ModelAutoAnimation : public sead::hostio::Node {
 public:
+    ModelAutoAnimation();
+    virtual ~ModelAutoAnimation();
+
     struct InitArg {
         InitArg();
 
@@ -42,17 +52,27 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(InitArg, 0x3b8);
 
-    ModelAutoAnimation();
-    virtual ~ModelAutoAnimation();
-
-    bool initialize_(const InitArg& arg, ModelNW* model, sead::Heap* heap);
-    void update_(ModelNW* model, float dt);
     void forceUpdate();
-    void forceFrame(float frame);
-    void copyFrameTo(ModelAutoAnimation* other) const;
+    void forceFrame(f32 frame);
+    void copyFrameTo(ModelAutoAnimation* dest) const;
 
-    ModelNW* mOwner;  // 0x08
-    u8 _10[0x28];     // 0x10
+private:
+    friend class ModelNW;
+
+    enum class Flag {
+        PauseSkeletal = 1 << 1,
+        PauseMaterial = 1 << 2,
+        Enable = 1 << 3,
+    };
+
+    void initialize_(const InitArg& arg, ModelNW* model, sead::Heap* heap);
+    void update_(ModelNW* model, f32 dt);
+
+    ModelNW* mModel;                                          // 0x08
+    sead::PtrArray<nn::g3d::SkeletalAnimObj> mSkeletalAnims;  // 0x10
+    sead::PtrArray<nn::g3d::AnimObj> mAnims;                  // 0x20
+    f32 mSpeed;                                               // 0x30
+    sead::TypedBitFlag<Flag, u8> mFlags;                      // 0x34
 };
 KSYS_CHECK_SIZE_NX150(ModelAutoAnimation, 0x38);
 
