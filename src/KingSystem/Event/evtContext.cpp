@@ -130,6 +130,107 @@ void Context::loadChildrenEvents() {
     }
 }
 
+bool Context::calc() {
+    if (!act::ActorSystem::instance()->getPlayer()) {
+        if (sead::SafeString(mBaseProcLinkForEvent.getMetadata().getEventName().cstr()) !=
+            "Demo169_0") {
+            sead::FixedSafeString<128> flow_path;
+            flow_path.format("%s.bfevfl",
+                             mBaseProcLinkForEvent.getMetadata().getEventName().cstr());
+            return true;
+        }
+    }
+
+    const bool result = getCurrentEvent()->calc();
+    mEventEnded = false;
+    ++mFrame;
+    if (!result)
+        return false;
+
+    if (Manager::instance()->mActiveEventFlowName == getCurrentEvent()->getEventName()) {
+        getCurrentEvent()->x(true);
+        mEventActive = true;
+    } else {
+        sead::SafeString flow_name = getCurrentEvent()->mMoviePath;
+        if (!flow_name.isEmpty()) {
+            s32 index;
+            bool found = true;
+            if (!(getCurrentEvent()->getFlagsDirect() & 0x100000)) {
+                index = x_3(sead::SafeString(flow_name), sead::SafeString(flow_name));
+            } else {
+                while (!flow_name.isEmpty()) {
+                    index =
+                        x_3(sead::SafeString(flow_name.cstr()), sead::SafeString(flow_name.cstr()));
+                    Event* event = mEvents.at(index);
+                    if (!(event->getFlagsDirect() & 0x100000))
+                        break;
+                    flow_name = event->mMoviePath;
+                }
+                found = !flow_name.isEmpty();
+            }
+
+            if (found) {
+                const u64 current_flags = getCurrentEventUnchecked()->getFlagsDirect();
+                if ((current_flags & 0x60) == 0) {
+                    const s32 slot =
+                        static_cast<u32>(mCurrentEventIndex) < 8 ? mCurrentEventIndex : 0;
+                    mEventIndices[slot] = static_cast<s8>(index);
+
+                    if (current_flags & 0x8000000000)
+                        getCurrentEventUnchecked()->setFlagsDirect(
+                            getCurrentEventUnchecked()->getFlagsDirect() | 0x8000000000);
+                    else
+                        getCurrentEventUnchecked()->setFlagsDirect(
+                            getCurrentEventUnchecked()->getFlagsDirect() & ~u64(0x8000000000));
+
+                    if (current_flags & 0x4000000000)
+                        getCurrentEventUnchecked()->setFlagsDirect(
+                            getCurrentEventUnchecked()->getFlagsDirect() | 0x4000000000);
+                    else
+                        getCurrentEventUnchecked()->setFlagsDirect(
+                            getCurrentEventUnchecked()->getFlagsDirect() & ~u64(0x4000000000));
+
+                    getCurrentEvent()->initEventAndReport(false);
+                    mEventEnded = true;
+                    return false;
+                }
+            }
+        }
+    }
+
+    if (mCurrentEventIndex == 0)
+        return true;
+
+    Event* prev_event = mEvents.at(getCurrentEventIndex());
+    --mCurrentEventIndex;
+
+    if (prev_event->getFlagsDirect() & 0x20)
+        getCurrentEvent()->x(false);
+    if (prev_event->getFlagsDirect() & 0x40)
+        getCurrentEvent()->exitEventMaybe();
+
+    sCurrentEvent = getCurrentEvent();
+    sCurrentEvent->x_5(prev_event);
+
+    evfl::ActionDoneHandler& handler = getCurrentEventUnchecked()->mActionDoneHandler1;
+    if (handler.IsFlowchart()) {
+        if (handler.GetFlowchartContext() && handler.GetNodeIdx() >= 0 &&
+            handler.GetFlowchartObj() && !handler.IsHandled()) {
+            handler.MarkHandled();
+            handler.InvokeFromFlowchartImpl();
+        }
+    } else {
+        if (handler.GetFlowchartObj() && !handler.IsHandled()) {
+            handler.MarkHandled();
+            handler.InvokeFromTimelineImpl();
+        }
+    }
+
+    sCurrentEvent = nullptr;
+    mEventEnded = true;
+    return false;
+}
+
 void Context::updateEventsStatus() {
     getCurrentEvent()->updateStatus();
 }

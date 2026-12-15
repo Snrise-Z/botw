@@ -76133,7 +76133,7 @@ Address,Quality,Size,Name
 0x0000007100db922c,O,000420,_ZN4ksys3evt7ContextD1Ev
 0x0000007100db93d0,O,000036,_ZN4ksys3evt7ContextD0Ev
 0x0000007100db93f4,m,000268,_ZN4ksys3evt7Context18loadChildrenEventsEv
-0x0000007100db9500,U,001600,ksys::evt::Context::calc
+0x0000007100db9500,W,001600,_ZN4ksys3evt7Context4calcEv
 0x0000007100db9b40,U,000092,evt::Context::x
 0x0000007100db9b9c,U,000544,evt::Context::x_3
 0x0000007100db9dbc,O,000056,_ZN4ksys3evt7Context18updateEventsStatusEv
