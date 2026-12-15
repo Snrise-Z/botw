@@ -85359,7 +85359,7 @@ Address,Quality,Size,Name
 0x0000007100fe8d34,U,000008,
 0x0000007100fe8d3c,U,000432,
 0x0000007100fe8eec,U,000064,sead::AsyncPatternRumbleThread::dtor
-0x0000007100fe8f2c,U,000072,ksys::frm::RumbleThread::dtorDelete
+0x0000007100fe8f2c,O,000072,_ZN4ksys3frm12RumbleThreadD0Ev
 0x0000007100fe8f74,O,000008,_ZNK4ksys3frm21ControllerRumbleAddon27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x0000007100fe8f7c,O,000092,_ZNK4ksys3frm21ControllerRumbleAddon18getRuntimeTypeInfoEv
 0x0000007100fe8fd8,O,000004,_ZN4ksys3frm21ControllerRumbleAddonD0Ev
