@@ -28,6 +28,7 @@ class AttenuationDirectivity;
 class AttenuationDirectivityListReflexer;
 class AttenuationCurveListReflexer;
 class Curve;
+class DebugDrawer;
 class Emitter;
 
 /// Owns all attenuation components and provides name based lookup for them.
@@ -43,6 +44,8 @@ public:
                                   sead::Heap* device_heap);
 
     Attenuator* findAttenuator(const sead::SafeStringBase<char>& name) const;
+    Attenuator* getAttenuator(s32 id) const;
+    void drawGraphBackground(DebugDrawer* drawer);
     void createAttenuatorHashTable(sead::Heap* heap);
     void removeAndDeleteAllComponents_();
     void setupFromFileDevice_(sead::ArchiveFileDevice* device,

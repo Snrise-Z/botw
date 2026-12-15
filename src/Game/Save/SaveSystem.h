@@ -71,6 +71,11 @@ public:
     void requestReload();
     bool isFirstLaunch();
 
+    /// Returns whether the game-clear save has finished. Still undecompiled.
+    bool isFinishedSaving();
+    /// Requests an auto save for the game-clear sequence. Still undecompiled.
+    void requestAutoSaveForGameClear(const sead::SafeString& flag);
+
     /// Returns whether the save system is idle and no other system is busy with save data.
     /// Still undecompiled.
     bool isIdle_0();
@@ -100,6 +105,12 @@ public:
     /// yet; only their signatures are known.
     bool saveAlbumPicture(const u8* data, const sead::SafeString& name, s32 data_size);
     bool registerPictureBookPhoto(const u8* data, const sead::SafeString& name, s32 data_size);
+
+    /// Fills @a path and @a name with the picture book picture of the given actor.
+    /// @return the number of pictures, or a negative value if there is none.
+    /// The body (0x71009163c4) has not been decompiled yet; only its signature is known.
+    s32 getPictureBookPicturePath(sead::BufferedSafeString* path, sead::BufferedSafeString* name,
+                                  const sead::SafeString& actor_name);
 
 private:
     friend class action::DisableAutoSavePausing;

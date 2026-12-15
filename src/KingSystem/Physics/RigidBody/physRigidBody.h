@@ -121,7 +121,9 @@ public:
         /// Whether the Havok body has constraints that have to be detached when it is removed
         /// from the world.
         HasConstraints = 1 << 23,
-        _1000000 = 1 << 24,
+        /// Set on sensor bodies that are only used to detect overlaps, so the Havok body does not
+        /// push colliding objects around.
+        NoCollisionResponse = 1 << 24,
         /// Whether the Havok body is prevented from being deactivated (put to sleep).
         /// HasCollision and KeepActive also block deactivation, for other reasons.
         DeactivationDisabled = 1 << 25,
@@ -541,6 +543,7 @@ public:
     void setMotionFlag(MotionFlag flag);
     void setExcludeFromRayCasts() { mFlags.set(Flag::ExcludeFromRayCasts); }
     void resetExcludeFromRayCasts() { mFlags.reset(Flag::ExcludeFromRayCasts); }
+    void setNoCollisionResponse() { mFlags.set(Flag::NoCollisionResponse); }
 
     hkpRigidBody* getHkBody() const { return mHkBody; }
 

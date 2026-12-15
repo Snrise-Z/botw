@@ -3,9 +3,11 @@
 #include <basis/seadTypes.h>
 #include <common/aglTextureData.h>
 #include <container/seadBuffer.h>
+#include <container/seadListImpl.h>
 #include <container/seadRingBuffer.h>
 #include <math/seadBoundBox.h>
 #include <prim/seadBitFlag.h>
+#include <prim/seadDelegate.h>
 #include "KingSystem/Terrain/teraMapPatcherParam.h"
 #include "KingSystem/Terrain/teraObjPool.h"
 #include "KingSystem/Utils/Types.h"
@@ -58,20 +60,32 @@ private:
     // Not decompiled yet.
     void release();
 
-    u8 _0[0x38];  // 0x000
+    // Unused region: only the constructor touches it (it clears all of it).
+    u8 _0[0x20];  // 0x000
 
-    ObjPool mObjPool;                      // 0x038
-    s32 _60;                               // 0x060
-    PatchTarget mTarget;                   // 0x064
-    agl::TextureData mTextureA;            // 0x068
-    agl::TextureData mTextureB;            // 0x190
-    sead::BoundBox2f mBounds;              // 0x2b8
+    // Links this patcher into the pool that owns it. The destructor only unregisters a patcher
+    // that is still linked, and MapPatcher::release() / setOwner() walk it through the pool.
+    sead::ListNode mListNode;  // 0x020
+
+    // Pool the patcher is currently registered with; null while unowned. Set by setOwner().
+    void* mOwner;  // 0x030
+
+    ObjPool mObjPool;  // 0x038
+    // Update state; the job-update step is a state machine driven by this value.
+    s32 mState;                  // 0x060
+    PatchTarget mTarget;         // 0x064
+    agl::TextureData mTextureA;  // 0x068
+    agl::TextureData mTextureB;  // 0x190
+    sead::BoundBox2f mBounds;    // 0x2b8
+    // Only touched by the constructor/destructor, which reset all four floats to 1.0; no other
+    // code reads it yet, so its exact meaning is unknown.
     u8 _2c8[0x10];                         // 0x2c8
     sead::Buffer<Patch> mPatches[2];       // 0x2d8
     sead::Buffer<Patch>* mCurrentPatches;  // 0x2f8
     sead::Buffer<Patch>* mOtherPatches;    // 0x300
-    u8 _308[0x20];                         // 0x308
-    sead::BitFlag<u32> mFlags;             // 0x328
+    // Consumes the queued patch jobs; bound to the owning patch pool when the patcher is created.
+    sead::AnyDelegate2<void*, void*> mJobCallback;  // 0x308
+    sead::BitFlag<u32> mFlags;                      // 0x328
 };
 KSYS_CHECK_SIZE_NX150(MapPatcher, 0x330);
 

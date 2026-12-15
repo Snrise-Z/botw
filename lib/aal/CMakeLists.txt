@@ -43,8 +43,10 @@ add_library(aal OBJECT
   include/aal/Cone.h
   include/aal/ConeFactory.h
   include/aal/Curve.h
+  include/aal/Curve3DDrawArg.h
   include/aal/comm/Command.h
   include/aal/CustomCurve.h
+  include/aal/CustomCurveReader.h
   include/aal/CustomCurveSegment.h
   include/aal/CustomCurveType.h
   include/aal/CustomCurveXmlReader.h
@@ -162,6 +164,7 @@ add_library(aal OBJECT
   include/aal/UnifiablePosition.h
   include/aal/UnifierSpeakerBalanceTable.h
   include/aal/UnitDistanceCurve.h
+  include/aal/UnitDistanceCurve3DDraw.h
   include/aal/UnitDistanceCurveReader.h
   include/aal/UnitDistanceCurveXmlReader.h
   include/aal/UnitDistanceCurveXmlWriter.h
@@ -198,6 +201,7 @@ add_library(aal OBJECT
   src/aal/AttenuationDirectivityReader.cpp
   src/aal/AttenuationMgr.cpp
   src/aal/AttenuationXml.cpp
+  src/aal/Attenuator.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AudioResource.cpp
@@ -205,6 +209,7 @@ add_library(aal OBJECT
   src/aal/AuxBusDataCtrl.cpp
   src/aal/AuxBusDataSerialCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
+  src/aal/CustomCurve.cpp
   src/aal/CustomCurveXmlReader.cpp
   src/aal/CustomCurveXmlReaderLoad.cpp
   src/aal/CustomCurveXmlWriter.cpp
@@ -221,6 +226,7 @@ add_library(aal OBJECT
   src/aal/FinalOutputMeasure.cpp
   src/aal/FixedNamedObj.cpp
   src/aal/FxBase.cpp
+  src/aal/FxReverbI3DL2.cpp
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
   src/aal/GroupFolder.cpp

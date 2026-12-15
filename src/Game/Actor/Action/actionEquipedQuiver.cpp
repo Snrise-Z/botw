@@ -1,4 +1,7 @@
 #include "Game/Actor/Action/actionEquipedQuiver.h"
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/AS/asSequence.h"
+#include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::action {
 
@@ -8,6 +11,16 @@ EquipedQuiver::~EquipedQuiver() = default;
 
 void EquipedQuiver::enter_(ksys::act::ai::InlineParamPack* params) {
     EquipedOptionalWeaponAction::enter_(params);
+    playAS("Equiped", false, 0, 0, -1.0f);
+
+    s32 arrow_num;
+    getArrowNum(&arrow_num);
+
+    if (arrow_num >= 4)
+        mActor->getASList()->x_3(0, 0, &ksys::as::Sequence::setModelEffectAmount, 0.0f);
+    else
+        mActor->getASList()->x_3(0, 0, &ksys::as::Sequence::setModelEffectAmount,
+                                 static_cast<f32>(4 - arrow_num));
 }
 
 void EquipedQuiver::calc_() {

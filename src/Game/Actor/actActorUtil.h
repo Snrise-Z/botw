@@ -131,6 +131,10 @@ sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
 /// @return whether @a actor's model has a bone with the given name.
 bool hasModelBone(ksys::act::Actor* actor, const sead::SafeString& name);
 
+/// Removes the equipped weapon with the given @a name from the player's pouch. Still
+/// undecompiled.
+void removeFromInventoryIfEquipped(const sead::SafeString& name);
+
 /// @return whether the actor has any body hits.
 bool hasBodyHitsForActor(ksys::act::Actor* actor, bool ignore);
 
@@ -210,6 +214,15 @@ bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix
 bool isPosInConeAndUnobstructed(const sead::Vector3f& pos, const sead::Vector3f& cone_origin,
                                 const sead::Vector3f& cone_dir, f32 range, f32 min_height,
                                 f32 max_height, f32 angle, f32 max_distance, f32 y_offset);
+
+/// @return whether @a actor cannot see its enemy target, i.e. the target is outside the given
+/// vertical range or the view is obstructed.
+/// The body (0x7100730bb8) has not been decompiled yet; only its signature is known.
+bool cannotSeeEnemyTarget(ksys::act::Actor* actor, f32 range, f32 min_height, f32 max_height);
+
+/// @return whether @a pos lies on the nav mesh within @a radius.
+/// The body (0x710072e304) has not been decompiled yet; only its signature is known.
+bool isPosOnNavMesh(const sead::Vector3f& pos, f32 radius);
 
 /// @return whether @a actor is a non-Stal Bokoblin, or another actor that has one of the Bokoblin
 /// parts.
