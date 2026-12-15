@@ -28,12 +28,17 @@ public:
 
         virtual ~ProcLink();
 
-        virtual void init(ksys::act::Actor* actor, sead::Heap* heap);
+        virtual void init();
         virtual void onActorInitMaybe();
-        virtual bool m4();
+        virtual void m4();
         virtual void calcMaybe();
         virtual void m6_null();
+
+        /// Sets the ride state that is applied to the rideable actor.
         virtual void setRideState(u64 state);
+        /// Links @a rider to the rideable actor, or clears the rider when @a rider is null.
+        void setRider(ksys::act::Actor* rider);
+
         virtual void markAsHorseMgrHorseMaybe();
         virtual bool m9();
         virtual f32 getAlertProbability();

@@ -30,6 +30,10 @@ public:
     /// Returns whether a part of the rope has burned away.
     bool isBurntOut() const { return mIsBurntOut; }
 
+    /// Removes the rope's rigid bodies from the world.
+    /// The body (0x7100ecde98) has not been decompiled yet; only its signature is known.
+    void sub_7100ECDE98();
+
 private:
     // 0x840
     u8 _840[0x80];

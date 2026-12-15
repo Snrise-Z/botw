@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/actVacuumShoot.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -18,8 +19,10 @@ public:
 protected:
     void calc_() override;
 
-    // FIXME: remove this
-    u8 pad_0x20[0xa8];
+    virtual void shootBullet() { uking::act::shootVacuumedActorAtPredictedTarget(&mVacuumShoot); }
+
+    // 0x20
+    uking::act::VacuumShoot mVacuumShoot;
     // static_param at offset 0xc8
     const bool* mIsReuseBullet_s{};
 };

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <hostio/seadHostIONode.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
 #include "aal/FixedNamedObj.h"
@@ -18,9 +19,12 @@ namespace aal {
 class Curve3DDrawArg;
 
 /// Base class for the attenuation curves.
-class Curve : public FixedNamedObj<32> {
+class Curve : public FixedNamedObj<32>, public sead::hostio::Node {
     SEAD_RTTI_BASE(Curve)
 public:
+    Curve() {}
+    explicit Curve(const sead::SafeString& name) { FixedNamedObj<32>::setObjName(name); }
+
     ~Curve() override {}
 
     struct DrawGraphArg;
@@ -36,7 +40,7 @@ public:
     virtual void loadFromXmlDocument(const sead::SafeString& path);
 
 private:
-    u8 _50[0x18];  // 0x50
+    u8 _58[0x10] = {};  // 0x58
 };
 static_assert(sizeof(Curve) == 0x68, "aal::Curve size mismatch");
 

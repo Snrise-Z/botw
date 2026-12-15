@@ -11,6 +11,7 @@
 #include "KingSystem/Graphics/aglRenderer.h"
 #include "KingSystem/System/UI/euiCapturePane.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
+#include "KingSystem/System/UI/euiMultiFilterMaterial.h"
 #include "KingSystem/System/UI/euiNwAllocator.h"
 #include "KingSystem/System/UI/ui2dBuildArgSet.h"
 
@@ -96,6 +97,16 @@ void DynamicCapturePane::applyTextureInfoToMaterialForCalculate(nn::ui2d::Pane* 
     mTextureInfo.mHeight = static_cast<u16>(height);
 
     ApplyTextureInfoToMaterial(pane, mTextureInfo, material_index);
+}
+
+void ApplyTextureInfoToMaterial(nn::ui2d::Pane* pane, const nn::ui2d::TextureInfo& info,
+                                s32 material_index) {
+    const u8 count = static_cast<u8>(pane->GetMaterialCount());
+    for (u32 i = 0; i < count; ++i) {
+        auto* material = reinterpret_cast<MultiFilterMaterial*>(pane->GetMaterial(i));
+        if (material_index < static_cast<s32>(material->mTexMapCounts & 0x3))
+            material->mTexMap[material_index].mTexture = const_cast<nn::ui2d::TextureInfo*>(&info);
+    }
 }
 
 }  // namespace eui

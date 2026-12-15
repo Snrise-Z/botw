@@ -49,15 +49,15 @@ protected:
     sead::Vector3f* mTargetPos_d{};
     // dynamic_param at offset 0x60
     ksys::act::BaseProcLink* mTargetActor_d{};
-    // 0x68
+    // 0x68: copy of the "TargetPos" dynamic param; sent as the throw message's payload
     sead::Vector3f mTargetPos;
-    // 0x74
+    // 0x74: alignment padding that keeps mTargetActor at 0x80; never read or written
     u8 _74[0xc];
-    // 0x80
+    // 0x80: copy of the "TargetActor" dynamic param
     ksys::act::BaseProcLink mTargetActor;
-    // 0x90
+    // 0x90: copy of the "InitVelocity" static param
     float mInitVelocity = 0;
-    // 0x98
+    // 0x98: name of the parts actor that is thrown
     sead::FixedSafeString<32> mBallActorName;
 };
 
