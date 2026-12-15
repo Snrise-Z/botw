@@ -9,6 +9,7 @@
 #include "KingSystem/Utils/Types.h"
 
 #include "aal/AssetInfo.h"
+#include "aal/DeviceType.h"
 #include "aal/FixedNamedObj.h"
 #include "aal/Handle.h"
 #include "aal/ISpeakerBalanceSupplier.h"
@@ -43,8 +44,8 @@ public:
 
         void setSpeakerBalance(DeviceType device, const SpeakerChannelVolume& volume, f32 step);
 
-        /* 0x00 */ f32 mVolume[6];
-        /* 0x18 */ SimpleTimedFader mFaders[6];
+        /* 0x00 */ f32 mVolume[DeviceType::size()][6];
+        /* 0x18 */ SimpleTimedFader mFaders[DeviceType::size()][6];
     };
     KSYS_CHECK_SIZE_NX150(ListenerSpeakerBalance, 0xa8);
 
