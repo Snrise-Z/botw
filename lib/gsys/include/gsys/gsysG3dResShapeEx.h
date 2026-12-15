@@ -105,8 +105,11 @@ public:
     void destroyShapeDL(sead::UnsafeArray<ModelAssignRenderInfo*, 60>* infos) const;
     void updateKey(int index, const G3dResMaterialEx* material);
 
+    const sead::SafeString& getName() const { return mName; }
+
 private:
     friend class G3dResModelEx;
+    friend class ModelRenderUnitNW;
 
     nn::g3d::ResShape* mResShape;                     // 0x08
     sead::UnsafeArray<AssignInfo, 60> mAssignInfos;   // 0x10

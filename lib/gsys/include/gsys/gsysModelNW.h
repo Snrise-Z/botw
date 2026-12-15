@@ -28,6 +28,8 @@ class ModelNW : public ModelUnit,
     SEAD_RTTI_OVERRIDE(ModelNW, ModelUnit)
 
 public:
+    friend class ModelRenderUnitNW;
+
     struct BoneCallbackArg {
         u32 mFlags;                // 0x00
         u8 _04[0x4];               // 0x04

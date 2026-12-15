@@ -126,10 +126,13 @@ add_library(gsys OBJECT
   include/gsys/gsysXluZPrePass.h
   include/nn/g3d/AnimFrameCtrl.h
   include/nn/g3d/AnimObj.h
+  include/nn/g3d/CullingContext.h
+  include/nn/g3d/MaterialObj.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
   include/nn/g3d/ResMaterialData.h
   include/nn/g3d/ResMaterialShaderKey.h
+  include/nn/g3d/ResMesh.h
   include/nn/g3d/ResModelData.h
   include/nn/g3d/ResShaderArchive.h
   include/nn/g3d/ResShaderFile.h
@@ -137,7 +140,10 @@ add_library(gsys OBJECT
   include/nn/g3d/ResShadingModel.h
   include/nn/g3d/ResShape.h
   include/nn/g3d/ResSkeletalAnimData.h
+  include/nn/g3d/ShapeObj.h
   include/nn/g3d/SkeletalAnimObj.h
+  include/nn/g3d/SubMeshRange.h
+  include/nn/g3d/g3d_ModelObj.h
   src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysDebugCtrl.cpp
@@ -178,6 +184,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelNW.cpp
   src/gsys/gsysModelRenderContext.cpp
   src/gsys/gsysModelRenderQueue.cpp
+  src/gsys/gsysModelRenderUnitNW.cpp
   src/gsys/gsysModelRenderUnitNodeArray.cpp
   src/gsys/gsysModelRenderUnitProcedural.cpp
   src/gsys/gsysModelResource.cpp

@@ -29,6 +29,7 @@ class ModelUnit;
 /// One renderable unit of a model.
 class ModelRenderUnit {
 public:
+    ModelRenderUnit();
     virtual ~ModelRenderUnit();
 
     virtual bool initialize(const ModelUnit* unit, int unit_idx, sead::Heap* heap);
@@ -41,15 +42,17 @@ public:
     virtual int getSubMeshNum(int mesh_idx) const;
     virtual bool getSubMeshBoundAABB(int mesh_idx, int sub_mesh_idx,
                                      sead::BoundBox3<float>* aabb) const;
-    virtual bool getBoundSphereImpl(sead::Sphere<sead::Vector3<float>>* sphere) const;
+    virtual void getBoundSphereImpl(sead::Sphere<sead::Vector3<float>>* sphere) const;
 
     virtual u32 getPassTextureBit() const;
 
     virtual bool resetShader(sead::Heap* heap) = 0;
-    virtual void calcViewFrustumCulling(int view_index, int mesh_index, int lod,
+    virtual bool calcViewFrustumCulling(int view_index, int mesh_index, int lod,
                                         const agl::cull::ViewFrustumCulling& culling,
-                                        const nn::g3d::ViewVolume& view_volume, float* out) const;
+                                        const nn::g3d::ViewVolume& view_volume, float* out);
     virtual void draw(ModelRenderCache* cache, int mesh_index, u32 pass) const = 0;
+
+    bool isInsideViewFrustum(const agl::cull::ViewFrustumCulling& culling, float* out) const;
 
     u16 getMaterialIndex() const { return mMaterialIndex; }
     const ModelUnit* getModelUnit() const { return mModelUnit; }
