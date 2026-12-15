@@ -10,6 +10,9 @@ Motorcycle* Motorcycle::construct(const CreateArg& arg, sead::Heap* heap) {
     return new (heap, std::nothrow) Motorcycle(arg);
 }
 
+// NON_MATCHING: the two non-virtual thunks the compiler emits for this destructor differ only in
+// register allocation (they keep the adjusted pointer in a callee-saved register instead of
+// recomputing the object pointer); the destructor itself matches.
 Motorcycle::~Motorcycle() {
     if (auto* link = mRiderLink) {
         delete link;
