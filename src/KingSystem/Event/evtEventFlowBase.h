@@ -9,6 +9,8 @@ class Heap;
 
 namespace ksys::evt {
 
+class Event;
+
 /// Base class for the event objects used by the event system.
 ///
 /// Only the parts needed by getCurrentEventForReport() are modelled so far.
@@ -17,6 +19,8 @@ public:
     virtual ~EventFlowBase();
 
     void x(bool pause);
+    void exitEventMaybe();
+    void x_5(Event* prev_event);
 
     const sead::FixedSafeString<64>& getEventName() const { return mName; }
     const sead::FixedSafeString<128>& getEntryPointName() const { return mEntryPointName; }

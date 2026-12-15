@@ -4,6 +4,7 @@
 #include <math/seadVector.h>
 #include <thread/seadAtomic.h>
 
+#include "Game/Actor/System/actSpinLock.h"
 #include "Game/Actor/actMessageSenderBombRegisterMaybe.h"
 #include "Game/Actor/actMessageSenderDetonateSwallowedBomb.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
@@ -100,7 +101,7 @@ public:
         // 0xf0
         MessageSenderDetonateSwallowedBomb mDetonateSender;
         // 0x118
-        sead::Atomic<u32> mLock = 0;
+        act::SpinLock mLock;
     };
     KSYS_CHECK_SIZE_NX150(RemoteBombSlotsMaybe, 0x120);
 

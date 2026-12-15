@@ -6,13 +6,15 @@
 
 namespace ksys::res {
 
-/// Holds the resource paths that are reloaded during initialization. All members are still
-/// unnamed.
+/// Manages the resource paths that are hot-reloaded during initialization.
+///
+/// The reload requests are backed by a pool of nodes; each node is a sead::FixedSafeString<128>
+/// when it is in use and stores the link to the next free node while it is free.
 class InitResourceReload {
 public:
     InitResourceReload();
 
-    /// A node of the pool that backs the internal pointer array.
+    /// A node of the reload request pool.
     struct Node {
         Node* mNext;   // 0x00
         u8 _08[0x90];  // 0x08
@@ -20,25 +22,18 @@ public:
     KSYS_CHECK_SIZE_NX150(Node, 0x98);
 
 private:
-    sead::FixedSafeString<128> _0;           // 0x00
-    sead::FixedSafeString<128> _98;          // 0x98
-    sead::FixedSafeString<128> _130;         // 0x130
-    sead::FixedSafeString<128> _1c8;         // 0x1c8
-    sead::FixedSafeString<128> _260;         // 0x260
-    sead::FixedSafeString<128> _2f8;         // 0x2f8
-    sead::FixedSafeString<128> _390;         // 0x390
-    sead::FixedSafeString<128> _428;         // 0x428
-    void* _4c0[4];                           // 0x4c0
-    sead::FixedSafeString<128> _4e0[0x100];  // 0x4e0
-    sead::PtrArrayImpl _9ce0;                // 0x9ce0
-    void* _9cf0 = nullptr;                   // 0x9cf0
-    void* _9cf8 = nullptr;                   // 0x9cf8
-    Node _9d00[0x100];                       // 0x9d00
-    void* _13500[0x100];                     // 0x13500
-    u32 _13d00;                              // 0x13d00
-    u32 _13d04;                              // 0x13d04
-    u8 _13d08;                               // 0x13d08
-    u8 _13d09;                               // 0x13d09
+    sead::FixedSafeString<128> mReloadPaths[8];        // 0x00
+    s32 mReloadPathCounts[8];                          // 0x4c0
+    sead::FixedSafeString<128> mResourcePaths[0x100];  // 0x4e0
+    sead::PtrArrayImpl mPendingReloads;                // 0x9ce0
+    Node* mNodePool = nullptr;                         // 0x9cf0
+    Node* mFreeList = nullptr;                         // 0x9cf8
+    Node mNodes[0x100];                                // 0x9d00
+    Node* mPendingReloadPtrs[0x100];                   // 0x13500
+    s32 mReloadMessageTimer;                           // 0x13d00
+    s32 mReloadCount;                                  // 0x13d04
+    bool mEnabled;                                     // 0x13d08
+    bool mReloadPending;                               // 0x13d09
 };
 KSYS_CHECK_SIZE_NX150(InitResourceReload, 0x13d10);
 
