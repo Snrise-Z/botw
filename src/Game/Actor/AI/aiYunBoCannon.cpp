@@ -239,12 +239,13 @@ bool YunBoCannon::handleMessage_(const ksys::Message& message) {
 
 // NON_MATCHING: instruction scheduling and register allocation differ; codegen only.
 void YunBoCannon::setLaunchedBallTargetPos(ksys::act::Actor* target, ksys::act::Actor* ball) {
-    const sead::Vector3f pos = target->getMtx().getTranslation();
+    sead::Vector3f pos = target->getMtx().getTranslation();
 
     if (auto* anchor = ksys::act::findLinkReferenceObj(getActor(), "DestinationAnchor",
                                                        mReturnAnchorName_s.cstr(), nullptr)) {
         sead::Matrix34f mtx;
-        mtx.makeR(anchor->getRotate());
+        mtx.makeRT(anchor->getRotate(), anchor->getTranslate());
+        pos = mtx.getTranslation();
     }
 
     ball->getRootAi()->getMapUnitParams().setAITreeVariable("TargetPosition",
