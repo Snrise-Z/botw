@@ -11,11 +11,8 @@
 
 namespace uking::ai {
 
-// NON_MATCHING: codegen only. The member initialisers are emitted in a different order (the banana
-// mode sender's payload is written before the base sender's acknowledgement flag) and the object
-// pointer is held in a different callee-saved register; the stores and their values match.
 PriestBossBananaMode::PriestBossBananaMode(const InitArg& arg)
-    : PriestBoss(arg), mMessageSender(*arg.actor) {}
+    : PriestBoss(arg), mMessageSender(*mActor) {}
 
 PriestBossBananaMode::~PriestBossBananaMode() = default;
 
