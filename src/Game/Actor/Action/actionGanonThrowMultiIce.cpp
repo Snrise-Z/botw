@@ -1,10 +1,12 @@
 #include "Game/Actor/Action/actionGanonThrowMultiIce.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+
 namespace uking::action {
 
 GanonThrowMultiIce::GanonThrowMultiIce(const InitArg& arg) : GanonThrowFireBall(arg) {}
 
-GanonThrowMultiIce::~GanonThrowMultiIce() = default;
+GanonThrowMultiIce::~GanonThrowMultiIce() {}
 
 bool GanonThrowMultiIce::init_(sead::Heap* heap) {
     return GanonThrowFireBall::init_(heap);
@@ -12,6 +14,9 @@ bool GanonThrowMultiIce::init_(sead::Heap* heap) {
 
 void GanonThrowMultiIce::enter_(ksys::act::ai::InlineParamPack* params) {
     GanonThrowFireBall::enter_(params);
+    mNextPartsIndex = 1;
+    mNextBallIndex = 0;
+    mJustEntered = true;
 }
 
 void GanonThrowMultiIce::leave_() {
@@ -33,6 +38,58 @@ void GanonThrowMultiIce::loadParams_() {
 
 void GanonThrowMultiIce::calc_() {
     GanonThrowFireBall::calc_();
+
+    if (mJustEntered) {
+        mJustEntered = false;
+        return;
+    }
+
+    if (mNextPartsIndex >= 1 && mNextPartsIndex <= 7) {
+        placePartsActorAtWeaponL(mNextPartsIndex);
+        ++mNextPartsIndex;
+    }
+
+    if (!uking::ai::checkASTriggerEvent(mActor, 71, nullptr, 0, 0))
+        return;
+
+    if (mNextBallIndex > 7)
+        return;
+
+    s32 i = 0;
+    do {
+        throwBall(mNextBallIndex);
+        ++mNextBallIndex;
+        ++i;
+    } while (i < *mThrowNumAtSameTiming_s && mNextBallIndex < 8);
+}
+
+const sead::SafeString& GanonThrowMultiIce::getBallActorName(s32 index) const {
+    switch (index) {
+    case 0:
+        return GanonThrowFireBall::getBallActorName(0);
+    case 1:
+        return mThrowPartsName1_d;
+    case 2:
+        return mThrowPartsName2_d;
+    case 3:
+        return mThrowPartsName3_d;
+    case 4:
+        return mThrowPartsName4_d;
+    case 5:
+        return mThrowPartsName5_d;
+    case 6:
+        return mThrowPartsName6_d;
+    case 7:
+        return mThrowPartsName7_d;
+    case 8:
+        return mThrowPartsName8_d;
+    default:
+        return GanonThrowFireBall::getBallActorName(0);
+    }
+}
+
+void GanonThrowMultiIce::getBallSpawnOffset(sead::Vector3f* out, s32) const {
+    GanonThrowFireBall::getBallSpawnOffset(out, 0);
 }
 
 }  // namespace uking::action
