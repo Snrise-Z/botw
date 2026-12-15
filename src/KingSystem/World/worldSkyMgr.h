@@ -157,6 +157,15 @@ public:
     int getCloudShadowOnOff() const { return mCloudShadowOnOff; }
     void setCloudShadowOnOff(int value) { mCloudShadowOnOff = value; }
 
+    /// Returns the direction the moon light comes from.
+    const sead::Vector3f& getMoonDir() const { return mSkyLight.mMoonDir; }
+    /// Returns the axis around which the moon orbits.
+    const sead::Vector3f& getMoonOrbitAxis() const { return mMoonOrbitAxis; }
+    /// Returns the distance by which the sun/moon is displaced from the camera.
+    f32 getSunMoonDispDist() const { return mSunMoonDispDist.ref(); }
+    /// Returns the scale applied to the sun actor.
+    f32 getSunScale() const { return mSunScale.ref(); }
+
     void setSkyPaletteType(int type) {
         mSkyPaletteTypeTimer = 2;
         mSkyPaletteType = type;

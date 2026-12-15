@@ -59,7 +59,7 @@ public:
     virtual void m25();
     virtual void m26();
     virtual void onOpenStart();
-    virtual void m28();
+    virtual void onOpenEnd();
     virtual void m29();
     virtual void onCloseEnd();
     virtual void m31();
