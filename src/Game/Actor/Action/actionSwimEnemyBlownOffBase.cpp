@@ -4,6 +4,8 @@ namespace uking::action {
 
 SwimEnemyBlownOffBase::SwimEnemyBlownOffBase(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
+SwimEnemyBlownOffBase::~SwimEnemyBlownOffBase() = default;
+
 bool SwimEnemyBlownOffBase::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }

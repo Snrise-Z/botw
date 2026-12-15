@@ -13,7 +13,7 @@ class SwimMoveBase : public WaterFloatBase {
     SEAD_RTTI_OVERRIDE(SwimMoveBase, WaterFloatBase)
 public:
     explicit SwimMoveBase(const InitArg& arg);
-    ~SwimMoveBase() override = default;
+    ~SwimMoveBase() override;
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
@@ -52,5 +52,13 @@ protected:
     virtual void updateMoveSpeed(f32 targetSpeed, f32 speed, f32 maxSpeed, f32 floatDepth,
                                  f32 minSpeed);
 };
+
+// Clang folds an inline defaulted destructor into the base class's and then drops SwimMoveBase's
+// own copy, which the original binary has. The translation unit that defines SwimMoveBase's key
+// function expands the destructor out of line so the copy is emitted, while derived destructors
+// still inline the default implementation.
+#ifndef SWIM_MOVE_BASE_EMIT_OUT_OF_LINE_DTOR
+inline SwimMoveBase::~SwimMoveBase() = default;
+#endif
 
 }  // namespace uking::action

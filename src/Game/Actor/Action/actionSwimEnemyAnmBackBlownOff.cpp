@@ -10,16 +10,18 @@ namespace uking::action {
 SwimEnemyAnmBackBlownOff::SwimEnemyAnmBackBlownOff(const InitArg& arg)
     : SwimEnemyBlownOffBase(arg) {}
 
-// NON_MATCHING: the base destructor is inlined into this one, so the intermediate base vtable store
-// is elided and the object is destroyed through the parameter pack directly.
-SwimEnemyAnmBackBlownOff::~SwimEnemyAnmBackBlownOff() {}
+SwimEnemyAnmBackBlownOff::~SwimEnemyAnmBackBlownOff() {
+    // Without an optimization barrier the compiler folds this destructor into the base
+    // class's and drops the vtable pointer store; the original emits it.
+    asm("");
+}
 
 bool SwimEnemyAnmBackBlownOff::init_(sead::Heap* heap) {
     return SwimEnemyBlownOffBase::init_(heap);
 }
 
-// NON_MATCHING: the position and the direction matrix are given different stack slots, whereas the
-// original lets the matrix reuse the position's slot.
+// NON_MATCHING: the original copies the position vector into the argument slot for makeDirMtx's
+// by-value position parameter, whereas the current declaration takes it by reference.
 void SwimEnemyAnmBackBlownOff::enter_(ksys::act::ai::InlineParamPack* params) {
     SwimEnemyBlownOffBase::enter_(params);
     uking::act::getActorRotationMatrix(&mRotationMtx, mActor);
