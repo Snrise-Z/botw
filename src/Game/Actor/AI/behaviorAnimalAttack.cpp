@@ -90,8 +90,11 @@ void AnimalAttack::updateAttackBodyByASEvent() {
         return;
     }
 
-    if (!as_list->x_2(3, &event, &ksys::as::startASCallback8, 0, true))
+    if (!as_list->x_2(3, &event, &ksys::as::startASCallback8, 0, true)) {
+        if (mIsAttackBodyEnabled)
+            updateAttackBodyByASEvent();
         return;
+    }
 
     u32 attack_attr;
     if (event.mName == "Middle")
