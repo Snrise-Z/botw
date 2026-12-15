@@ -10,7 +10,7 @@ class AssetInfo;
 class IAssetInfoReadable {
 public:
     /// Reads asset information into `info`. Returns false if the asset was not found.
-    virtual bool readAssetInfo(AssetInfo* info, const sead::SafeString& name) { return false; }
+    virtual bool readAssetInfo(AssetInfo* info, const sead::SafeString& name);
 };
 
 }  // namespace aal
