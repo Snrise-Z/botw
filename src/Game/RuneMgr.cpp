@@ -130,6 +130,47 @@ bool RuneMgr::RemoteBombSlotsMaybe::isRemoteBombAlive(s32 index) {
     return !acc.isDeleted();
 }
 
+bool RuneMgr::RemoteBombSlotsMaybe::detonateRemoteBomb(s32 index) {
+    if (!isRemoteBombAlive(index))
+        return false;
+
+    Slot& slot = getSlot(index);
+    slot.mState |= 4;
+
+    ksys::act::ActorLinkConstDataAccess acc;
+    ksys::act::acquireActor(&slot.mBombLink, &acc);
+    if (acc.isStateSleep()) {
+        sead::Matrix34f mtx;
+        if (slot.mAttachLink.hasProc()) {
+            MessageSenderDetonateSwallowedBomb& sender = mDetonateSender;
+            mLock.lock();
+            sender.mProcLink = slot.mBombLink;
+            mLock.unlock();
+            sender.sendMessageToProcLink(&slot.mAttachLink, true);
+
+            ksys::act::ActorLinkConstDataAccess attach_acc;
+            ksys::act::acquireActor(&slot.mAttachLink, &attach_acc);
+            mtx = attach_acc.getActorMtx();
+            if (attach_acc.getProfile() == "Sandworm")
+                attach_acc.getRigidBodyMtx(&mtx, "Spine_1");
+        } else if (!ksys::act::acc::getMtx(acc, &mtx)) {
+            mtx = acc.getActorMtx();
+        }
+        acc.setProperties(mtx, nullptr, nullptr, nullptr, false, 7, -1);
+    }
+
+    ksys::MessageTransceiverTxOnly& transceiver = mTransceiver;
+    const ksys::MesTransceiverId* id;
+    {
+        ksys::act::ActorLinkConstDataAccess send_acc;
+        ksys::act::acquireActor(&slot.mBombLink, &send_acc);
+        id = send_acc.getMessageTransceiverId();
+    }
+    transceiver.sendMessage(*id, ksys::MessageType(0x800000a), nullptr, true);
+
+    return true;
+}
+
 // NON_MATCHING: register allocation/block layout around the two accessor scopes differs.
 void RuneMgr::RemoteBombSlotsMaybe::removeRemoteBomb(s32 index) {
     Slot& slot = getSlot(index);

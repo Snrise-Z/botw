@@ -9,6 +9,8 @@
 
 namespace gsys {
 
+class G3dResShapeEx;
+
 /// A renderable unit backed by an nn::g3d model object.
 class ModelRenderUnitNW : public ModelRenderUnit {
 public:
@@ -26,11 +28,11 @@ public:
     int getSubMeshNum(int mesh_index) const override;
     bool getSubMeshBoundAABB(int mesh_index, int sub_mesh_index,
                              sead::BoundBox3<float>* aabb) const override;
-    bool getBoundSphereImpl(sead::Sphere<sead::Vector3<float>>* sphere) const override;
+    void getBoundSphereImpl(sead::Sphere<sead::Vector3<float>>* sphere) const override;
     u32 getPassTextureBit() const override;
-    void calcViewFrustumCulling(int view_index, int mesh_index, int lod,
+    bool calcViewFrustumCulling(int view_index, int mesh_index, int lod,
                                 const agl::cull::ViewFrustumCulling& culling,
-                                const nn::g3d::ViewVolume& view_volume, float* out) const override;
+                                const nn::g3d::ViewVolume& view_volume, float* out) override;
     bool resetShader(sead::Heap* heap) override;
     void draw(ModelRenderCache* cache, int mesh_index, u32 pass) const override;
 
@@ -38,14 +40,16 @@ public:
     void createSubMeshInfo(sead::Heap* heap);
     int getPriorityHintFromType(ModelEnum::PriorityHintType type, bool negative);
 
-private:
-    void* mShapeData;         // 0x20
-    void* mMaterialData;      // 0x28
-    u16 _30;                  // 0x30
-    u8 _32;                   // 0x32
-    u8 _33;                   // 0x33
-    u8 _34[0x4];              // 0x34
-    void* mDisplayLists[60];  // 0x38
+    G3dResShapeEx* getShapeData() const { return mShapeData; }
+
+protected:
+    G3dResShapeEx* mShapeData;  // 0x20
+    void* mMaterialData;        // 0x28
+    u16 _30;                    // 0x30
+    u8 _32;                     // 0x32
+    u8 _33;                     // 0x33
+    u8 _34[0x4];                // 0x34
+    void* mDisplayLists[60];    // 0x38
     /// Two-bit priority hint for each display list slot, held packed in two words.
     u32 mSubMeshPriorities[2];  // 0x218
     u8 _220[0x8];               // 0x220
