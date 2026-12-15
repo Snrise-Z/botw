@@ -43,6 +43,8 @@ target_sources(uking PRIVATE
   PosTrackerUploader.h
   RayCastHelper.cpp
   RayCastHelper.h
+  ReplayableController.cpp
+  ReplayableController.h
   ReplayDeviceHolder.cpp
   ReplayDeviceHolder.h
   ReplayFileDevice.h
