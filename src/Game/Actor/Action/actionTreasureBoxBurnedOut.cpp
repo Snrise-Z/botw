@@ -95,9 +95,9 @@ void TreasureBoxBurnedOut::enter_(ksys::act::ai::InlineParamPack* params) {
             effect.mSLink.getEvent()->getCreateId() == u32(effect.mSLink.getCreateId())) {
             // EventSLink's flag word and position are private in the xlink2 header.
             auto* base = reinterpret_cast<u8*>(effect.mSLink.getEvent()) + sizeof(xlink2::Event);
+            *reinterpret_cast<sead::Vector3f*>(base + 0x24) = actor->getMtx().getTranslation();
             auto* bits = reinterpret_cast<u16*>(base);
             bits[0] |= 0x100;
-            *reinterpret_cast<sead::Vector3f*>(base + 0x24) = actor->getMtx().getTranslation();
             bits[1] |= 0x100;
         }
     } else {
@@ -109,16 +109,8 @@ void TreasureBoxBurnedOut::enter_(ksys::act::ai::InlineParamPack* params) {
             event->getMtxSetType() == 0) {
             sead::Matrix34f mtx = actor->getMtx();
             const sead::Vector3f& scale = actor->getScale();
-            mtx.m[0][0] *= scale.x;
-            mtx.m[0][1] *= scale.y;
-            mtx.m[0][2] *= scale.z;
-            mtx.m[1][0] *= scale.x;
-            mtx.m[1][1] *= scale.y;
-            mtx.m[1][2] *= scale.z;
-            mtx.m[2][0] *= scale.x;
-            mtx.m[2][1] *= scale.y;
-            mtx.m[2][2] *= scale.z;
-            effect.setMtxELink(mtx);
+            mtx.scaleBases(scale.x, scale.y, scale.z);
+            effect.setMtx(mtx);
         }
 
         actor->getXLink()->x_3();
@@ -142,17 +134,15 @@ void TreasureBoxBurnedOut::loadParams_() {
 void TreasureBoxBurnedOut::spawnDropActor() {
     auto* actor = getActor();
     const char* profile;
-    bool is_weapon = false;
-    if (ksys::act::InfoData::instance()->getActorProfile(&profile, mDropActorName_a->cstr()))
-        is_weapon = uking::act::getWeaponTypeId(sead::SafeString(profile)) != -1;
-
-    if (is_weapon) {
+    if (ksys::act::InfoData::instance()->getActorProfile(&profile, mDropActorName_a->cstr()) &&
+        uking::act::getWeaponTypeId(sead::SafeString(profile)) != -1) {
         auto* var = *static_cast<uking::AITreeVariableBase**>(mSharpWeaponAddParam_a);
         auto* param = sead::DynamicCast<uking::SharpWeaponAddParam>(var);
+        const auto* modifier = param ? &param->mModifierInfo : nullptr;
         uking::act::requestCreateActorForTreasureChestDrop(
             mDropActorName_a->cstr(), mMtx, 1.0f,
             ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), &mProcHandle, -1, false,
-            param ? &param->mModifierInfo : nullptr, actor->getMapObject(), 1, 1);
+            modifier, actor->getMapObject(), 1, 1);
         return;
     }
 
