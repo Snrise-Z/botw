@@ -37,6 +37,8 @@ namespace uking::ui {
 
 enum class CreateEquipmentSlot : u8;
 
+void addItemForDebug(const sead::SafeString& name, int value);
+
 constexpr int NumSwordsMax = 20;
 constexpr int NumBowsMax = 14;
 constexpr int NumArrowItemsMax = 6;
@@ -548,6 +550,8 @@ private:
 
     void addNonDefaultItem(const sead::SafeString& name, int value,
                            const act::WeaponModifierInfo* modifier = nullptr);
+
+    friend void addItemForDebug(const sead::SafeString& name, int value);
 
     bool hasFreeSpaceForItem(const Lists& lists, const sead::SafeString& name, int n = 1) const;
 

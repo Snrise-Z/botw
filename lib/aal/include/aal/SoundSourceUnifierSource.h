@@ -6,10 +6,10 @@
 #include "KingSystem/Utils/Types.h"
 
 #include "aal/Handle.h"
+#include "aal/UnifiablePosition.h"
 
 namespace aal {
 
-class IUnifiable;
 class SoundSource;
 class SoundSourceUnifier;
 class SoundSourceUnifierTarget;
@@ -32,7 +32,7 @@ private:
 
     /* 0x00 */ SoundSource* mSoundSource;
     /* 0x08 */ IUnifiable* mUnifiable;
-    /* 0x10 */ u8 _10[0x38];
+    /* 0x10 */ UnifiablePosition mUnifiablePosition;
     /* 0x48 */ SoundSourceUnifierTarget* mTarget;
     /* 0x50 */ sead::ListNode mTargetListNode;
     /* 0x60 */ sead::ListNode mListNode;

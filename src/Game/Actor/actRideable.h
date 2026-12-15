@@ -24,6 +24,17 @@ public:
 
         virtual ~ProcLink();
 
+        virtual void init();
+        virtual void onActorInitMaybe();
+        virtual void m4();
+        virtual void calcMaybe();
+        virtual void m6_null();
+
+        /// Sets the ride state that is applied to the rideable actor.
+        virtual void setRideState(u64 state);
+        /// Links @a rider to the rideable actor, or clears the rider when @a rider is null.
+        void setRider(ksys::act::Actor* rider);
+
         /// The current ride state (low byte) and ride state flags (upper bytes).
         // 0x08
         sead::Atomic<u32> mRideState;

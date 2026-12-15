@@ -16,9 +16,9 @@ public:
     /// Initial diffusion, as a percentage.
     f32 mDiffusionPercent;  // 0x10
     /// Initial decay time in seconds.
-    f32 mDecayTime;  // 0x14
-    u32 _18;         // 0x18
-    u32 _1c;         // 0x1c
+    f32 mDecayTime;    // 0x14
+    s32 mPresetIndex;  // 0x18
+    u32 _1c;           // 0x1c
 };
 static_assert(sizeof(FxReverbI3DL2InitializeArg) == 0x20,
               "aal::FxReverbI3DL2InitializeArg size mismatch");
