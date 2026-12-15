@@ -44,6 +44,10 @@ class TaskPostRunResult;
 class TaskThread;
 }  // namespace ksys
 
+namespace uking::ui {
+sead::TaskBase* createMgrTaskByName(const char* name, const sead::TaskConstructArg& arg);
+}  // namespace uking::ui
+
 namespace ksys::res {
 
 class Cache;
@@ -335,6 +339,9 @@ private:
 
     explicit ResourceMgrTask(const sead::TaskConstructArg& arg);
     ~ResourceMgrTask();
+
+    friend sead::TaskBase* uking::ui::createMgrTaskByName(const char* name,
+                                                          const sead::TaskConstructArg& arg);
 
     bool calc_(void* userdata);
     void systemCalc_();

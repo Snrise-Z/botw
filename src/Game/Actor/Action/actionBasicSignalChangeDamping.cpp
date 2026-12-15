@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionBasicSignalChangeDamping.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+
 namespace uking::action {
 
 BasicSignalChangeDamping::BasicSignalChangeDamping(const InitArg& arg)
@@ -26,6 +29,16 @@ void BasicSignalChangeDamping::loadParams_() {
 
 void BasicSignalChangeDamping::calc_() {
     ksys::act::ai::Action::calc_();
+
+    if (!mActor->checkBasicSig())
+        return;
+
+    ksys::phys::RigidBody* body = mActor->getMainBody();
+    if (!body)
+        return;
+
+    body->setLinearDamping(*mLinearDamping_s);
+    body->setAngularDamping(*mAngularDamping_s);
 }
 
 }  // namespace uking::action

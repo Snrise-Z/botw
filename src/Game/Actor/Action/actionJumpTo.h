@@ -23,6 +23,19 @@ protected:
     virtual void playStartAS() = 0;
     virtual void playJumpingAS() = 0;
     virtual void playEndAS() = 0;
+    virtual bool hasStartAS();
+    virtual bool hasJumpingAS();
+    virtual bool hasEndAS();
+    virtual void updateMoveVelocity();
+    virtual void rotateToJumpDir();
+    virtual void applyPosReduceRatio();
+    virtual void applyRotReduceRatio();
+    virtual void startJump();
+    virtual void onLand();
+    virtual const sead::Vector3f& getTargetPosOffset();
+
+    /// @return whether the water depth is at least the InWaterDepth static parameter.
+    bool isWaterDepthOverParam();
 
     // static_param at offset 0x20
     const float* mMaxSpeed_s{};

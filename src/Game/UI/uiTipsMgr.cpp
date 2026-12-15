@@ -1,6 +1,9 @@
 #include "Game/UI/uiTipsMgr.h"
 
 #include <basis/seadNew.h>
+#include <framework/seadHeapPolicies.h>
+#include <heap/seadHeap.h>
+#include <prim/seadEnum.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <resource/seadResource.h>
 #include "KingSystem/ActorSystem/actActor.h"
@@ -8,8 +11,12 @@
 #include "KingSystem/ActorSystem/actAiQueries.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/ActorSystem/aiRootAi.h"
+#include "KingSystem/GameData/gdtManager.h"
+#include "KingSystem/Resource/resResourceMgrTask.h"
 #include "KingSystem/Utils/Byaml/Byaml.h"
 #include "KingSystem/Utils/HeapUtil.h"
+#include "KingSystem/Volante/vltCameraMgrTask.h"
+#include "KingSystem/Volante/vltLayerMgrTask.h"
 
 namespace uking::ui {
 
@@ -18,6 +25,134 @@ TipsMgr::SingletonDisposer_* TipsMgr::SingletonDisposer_::sStaticDisposer = null
 
 // The queries of the actor spawned by loadResourcesAndSpawnActor.
 static const ksys::act::ai::Queries* sTipsSystemActorQueries = nullptr;
+
+// Whether this is the first time tips are being loaded. Mirrors the "FirstTips" game data flag.
+KSYS_VISIBILITY_HIDDEN bool sIsFirstTips = false;
+
+void setIsFirstTipsToFalse() {
+    sIsFirstTips = false;
+}
+
+KSYS_ALWAYS_INLINE static const char* getTipsGroupName(s32 index) {
+    if (static_cast<u32>(index) >= 9)
+        return nullptr;
+    static char** spTextPtr = nullptr;
+    if (spTextPtr)
+        return spTextPtr[index];
+
+    sead::ScopedLock<sead::CriticalSection> lock(sead::EnumUtil::getParseTextCS_());
+    if (!spTextPtr) {
+        static char* sTextPtr[9];
+        static sead::FixedSafeString<100> sTextAll =
+            sead::SafeString("TipsWorld,TipsPlayer,TipsItem,TipsEnemy,TipsField,TipsDungeon,"
+                             "TipsChallenge,TipsGameOver,TipsNotify");
+        sead::EnumUtil::parseText_(sTextPtr, sTextAll.getBuffer(), 9);
+        spTextPtr = sTextPtr;
+    }
+
+    return spTextPtr[index];
+}
+
+// NON_MATCHING: the cached table pointer is addressed directly instead of through a global offset
+// table entry and the already-built fast path is laid out as its own block, so the function is 12
+// bytes smaller. The table, the lazily parsed string, the lock and every branch are identical.
+const char* getTipString(u32 index) {
+    return getTipsGroupName(index);
+}
+
+void* tipsEvflAllocFromHeap(size_t size, size_t alignment, void* userdata) {
+    return static_cast<sead::Heap*>(userdata)->tryAlloc(size, alignment);
+}
+
+void tipsEvflFreeToHeap(void* ptr, void* userdata) {
+    static_cast<sead::Heap*>(userdata)->free(ptr);
+}
+
+// The tips action handlers all end by running the same "action completed" logic.
+void handler_TipsDisplayOK(const evfl::ActionArg& arg, evfl::ActionDoneHandler done) {
+    if (arg.actor_user_data)
+        *static_cast<bool*>(arg.actor_user_data) = true;
+
+    if (done.IsFlowchart()) {
+        if (done.GetFlowchartContext() && done.GetNodeIdx() >= 0 && done.GetFlowchartObj() &&
+            !done.IsHandled()) {
+            done.MarkHandled();
+            done.InvokeFromFlowchartImpl();
+        }
+    } else {
+        if (done.GetFlowchartObj() && !done.IsHandled()) {
+            done.MarkHandled();
+            done.InvokeFromTimelineImpl();
+        }
+    }
+}
+
+void handler_TipsDisplayNG(const evfl::ActionArg& arg, evfl::ActionDoneHandler done) {
+    if (arg.actor_user_data)
+        *static_cast<bool*>(arg.actor_user_data) = false;
+
+    if (done.IsFlowchart()) {
+        if (done.GetFlowchartContext() && done.GetNodeIdx() >= 0 && done.GetFlowchartObj() &&
+            !done.IsHandled()) {
+            done.MarkHandled();
+            done.InvokeFromFlowchartImpl();
+        }
+    } else {
+        if (done.GetFlowchartObj() && !done.IsHandled()) {
+            done.MarkHandled();
+            done.InvokeFromTimelineImpl();
+        }
+    }
+}
+
+void handler_FlagOn(const evfl::ActionArg& arg, evfl::ActionDoneHandler done) {
+    ore::StringView flag_name;
+    arg.param_accessor.FindString(&flag_name, "FlagName");
+    if (auto* mgr = ksys::gdt::Manager::instance())
+        mgr->setBoolNoCheck(true, flag_name.data());
+
+    if (done.IsFlowchart()) {
+        if (done.GetFlowchartContext() && done.GetNodeIdx() >= 0 && done.GetFlowchartObj() &&
+            !done.IsHandled()) {
+            done.MarkHandled();
+            done.InvokeFromFlowchartImpl();
+        }
+    } else {
+        if (done.GetFlowchartObj() && !done.IsHandled()) {
+            done.MarkHandled();
+            done.InvokeFromTimelineImpl();
+        }
+    }
+}
+
+void handler_UnknownTipsAction(const evfl::ActionArg& arg, evfl::ActionDoneHandler done) {
+    if (done.IsFlowchart()) {
+        if (done.GetFlowchartContext() && done.GetNodeIdx() >= 0 && done.GetFlowchartObj() &&
+            !done.IsHandled()) {
+            done.MarkHandled();
+            done.InvokeFromFlowchartImpl();
+        }
+    } else {
+        if (done.GetFlowchartObj() && !done.IsHandled()) {
+            done.MarkHandled();
+            done.InvokeFromTimelineImpl();
+        }
+    }
+}
+
+sead::TaskBase* createMgrTaskByName(const char* name, const sead::TaskConstructArg& arg) {
+    const sead::SafeString name_str(name);
+    sead::Heap* heap = arg.heap_array->getPrimaryHeap();
+
+    if (name_str == "CameraMgrTask")
+        return new (heap) ksys::vlt::CameraMgrTask(arg);
+    if (name_str == "ResourceMgrTask")
+        return new (heap) ksys::res::ResourceMgrTask(arg);
+    if (name_str == "LayerMgrTask")
+        return new (heap) ksys::vlt::LayerMgrTask(arg);
+
+    return nullptr;
+}
 
 // NON_MATCHING: register allocation and stack frame layout differ (the original spills `this` to
 // the stack and reloads it, and the generated string-comparison loops are scheduled differently).
