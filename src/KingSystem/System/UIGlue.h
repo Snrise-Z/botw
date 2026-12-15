@@ -10,6 +10,13 @@ int getPorchNum(const sead::SafeString& name);
 int getItemValue(const sead::SafeString& name);
 void initRupeeCounter();
 bool isRupeeCounterActive();
+
+/// Calls the UI handler that makes the rupee counter appear. The original symbol is unnamed.
+void callRupeeCounterAppear();
+/// Calls the UI handler that sets whether the rupee counter is visible. The original symbol is
+/// unnamed.
+void callSetRupeeCounterVisible(bool visible);
+
 void applyScreenFade(float progress);
 
 /// Fills out @p name with the name of the dungeon that contains the position @p pos,
