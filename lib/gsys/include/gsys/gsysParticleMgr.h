@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <heap/seadDisposer.h>
+#include <ptcl/seadIPtclModelEnumerator.h>
 
 #include <ptcl/seadPtclSystem.h>
 
@@ -18,14 +19,11 @@ class ParticleDrawArg;
 ///
 /// Only the members used by the effect resource manager are modelled so far; the rest of the class
 /// is not decompiled yet.
-class ParticleMgr {
+class ParticleMgr : public sead::ptcl::IPtclModelEnumerator {
     SEAD_SINGLETON_DISPOSER(ParticleMgr)
 
 public:
     ParticleMgr();
-    // ParticleMgr actually derives from sead::ptcl::IPtclModelEnumerator, which is not modelled in
-    // this repository yet; the virtual destructor is declared here so that the singleton disposer
-    // calls it through the vtable like the original does.
     virtual ~ParticleMgr();
 
     nn::vfx::System* getNnVfxSystem() const { return mPtclSystem; }
@@ -35,6 +33,13 @@ public:
     /// Draws the given particle groups.
     void drawList(agl::DrawContext* draw_context, const s32* groups, s32 count, u32 mask,
                   const ParticleDrawArg* arg, bool param) const;
+
+    u32 getNumModel() override;
+    sead::SafeString getModelName(s32) override;
+    u32 getNumBone(const sead::SafeString&) override;
+    sead::SafeString getBoneName(const sead::SafeString&, s32) override;
+    void getBoneMtx(sead::Matrix34f*, const sead::SafeString&, s32) override;
+    void getModelRootMtx(sead::Matrix34f*, const sead::SafeString&) override;
 
 private:
     friend class ParticleCS;

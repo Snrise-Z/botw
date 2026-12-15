@@ -31,6 +31,12 @@ public:
 
     f32 getCullingStartDistance() const override;
 
+    void drawGraph(sead::DrawContext* context, sead::TextWriter* writer,
+                   const DrawGraphArg* arg) const override;
+    void draw3DGraph(sead::DrawContext* context, const sead::Camera& camera,
+                     const sead::Projection& projection, const sead::Viewport& viewport,
+                     const Curve3DDrawArg* arg) const override;
+
     void setupFromResourceReader(const UnitDistanceCurveReader& reader, sead::Heap* heap);
 
     void saveToXmlDocument(bool flag) override;
