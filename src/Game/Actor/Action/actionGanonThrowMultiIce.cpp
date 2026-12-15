@@ -4,9 +4,15 @@
 
 namespace uking::action {
 
+// NON_MATCHING: the compiler orders the member initialisation stores differently (it writes the
+// trailing int and the SafeString fields as separate stores instead of coalescing them); every
+// field is initialised to the same value. Codegen only.
 GanonThrowMultiIce::GanonThrowMultiIce(const InitArg& arg) : GanonThrowFireBall(arg) {}
 
-GanonThrowMultiIce::~GanonThrowMultiIce() {}
+// NON_MATCHING: the compiler omits the (redundant for a most-derived object) store of the derived
+// vtable pointer, leaving only the tail call to the base destructor; destruction order is
+// unchanged. Codegen only.
+GanonThrowMultiIce::~GanonThrowMultiIce() = default;
 
 bool GanonThrowMultiIce::init_(sead::Heap* heap) {
     return GanonThrowFireBall::init_(heap);
@@ -36,6 +42,9 @@ void GanonThrowMultiIce::loadParams_() {
     getDynamicParam(&mThrowPartsName8_d, "ThrowPartsName8");
 }
 
+// NON_MATCHING: the compiler lays out the loop-continuation test as two separate branches instead
+// of the original's single combined comparison; the loop bounds and the calls are identical.
+// Codegen only.
 void GanonThrowMultiIce::calc_() {
     GanonThrowFireBall::calc_();
 
@@ -52,15 +61,16 @@ void GanonThrowMultiIce::calc_() {
     if (!uking::ai::checkASTriggerEvent(mActor, 71, nullptr, 0, 0))
         return;
 
-    if (mNextBallIndex > 7)
+    const s32 start = mNextBallIndex;
+    if (start > 7)
         return;
 
     s32 i = 0;
     do {
-        throwBall(mNextBallIndex);
+        throwBall(start + i);
         ++mNextBallIndex;
         ++i;
-    } while (i < *mThrowNumAtSameTiming_s && mNextBallIndex < 8);
+    } while (i < *mThrowNumAtSameTiming_s && start + i < 8);
 }
 
 const sead::SafeString& GanonThrowMultiIce::getBallActorName(s32 index) const {

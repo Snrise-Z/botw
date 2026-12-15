@@ -48,4 +48,6 @@ protected:
     bool mJustEntered = false;
 };
 
+KSYS_CHECK_SIZE_NX150(GanonThrowMultiIce, 0x168);
+
 }  // namespace uking::action
