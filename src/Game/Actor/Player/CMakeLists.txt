@@ -12,6 +12,8 @@ target_sources(uking PRIVATE
   actPlayerBase.h
   actPlayerRagdollPhysics.h
   actIPlayer.h
+  actPauseMenuPlayer.cpp
+  actPauseMenuPlayer.h
   actPlayer.h
   actPlayerCarryBoxMgr.cpp
   actPlayerCarryBoxMgr.h
