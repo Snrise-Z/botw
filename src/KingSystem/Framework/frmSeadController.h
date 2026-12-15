@@ -50,6 +50,7 @@ private:
         u32 _10 = 0;
     };
 
+protected:
     sead::ListNode mListNode;          // 0x178 (node in Controller's OffsetList<SeadController>)
     u32 mFlags = 0;                    // 0x188
     u32 mPadReleaseMask = 0xffffffff;  // 0x18c: pad bits to release when the controller is gone
