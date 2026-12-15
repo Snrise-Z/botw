@@ -242,6 +242,9 @@ public:
     gsys::Model* getModel() const { return mModel; }
     const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
     void getHomeMtx(sead::Matrix34f* out) const;
+    /// Writes the world matrix of the model bone named @a name to @a out, if it exists.
+    /// The body (0x71011d57f8) has not been decompiled yet; only its signature is known.
+    bool sub_71011D57F8(sead::Matrix34f* out, const sead::SafeString& name) const;
     void getHomePos(sead::Vector3f* pos) const;
     /// Fills @a pos with the actor's world position (offset by its local drop offset).
     bool x_18(sead::Vector3f* pos) const;
