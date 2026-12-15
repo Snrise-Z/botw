@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <heap/seadHeap.h>
+#include <thread/seadCriticalSection.h>
 #include <thread/seadThread.h>
 
 #include "KingSystem/Utils/Types.h"
@@ -14,12 +15,13 @@ namespace sead {
 class AsyncPatternRumbleThread : public Thread {
 public:
     AsyncPatternRumbleThread(Heap* heap, s32 priority);
-    ~AsyncPatternRumbleThread() override;
+    ~AsyncPatternRumbleThread() override = default;
 
     void calc_(MessageQueue::Element msg) override;
 
 private:
-    u8 _100[0x158 - 0x100];  // 0x100
+    u8 _100[0x118 - 0x100];            // 0x100
+    CriticalSection mCriticalSection;  // 0x118
 
 public:
     s64 mDuration;  // 0x158

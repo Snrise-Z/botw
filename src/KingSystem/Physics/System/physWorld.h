@@ -6,6 +6,7 @@
 #include "KingSystem/Utils/Types.h"
 
 class hkpWorld;
+class hkJobQueue;
 
 namespace sead {
 class Heap;
@@ -15,6 +16,7 @@ namespace ksys::phys {
 
 class ContactListener;
 class GroupFilter;
+class HavokWorkerThreadPool;
 class World;
 
 // 0x00000071012b37a4
@@ -42,12 +44,15 @@ public:
     void unlockCS(const char* description, int unk, bool only_lock_if_needed);
 
 private:
-    hkpWorld* mHavokWorld = nullptr;      // 0x08
-    ContactListener* mContactListener{};  // 0x10
-    GroupFilter* mGroupFilter{};          // 0x18
-    void* _20{};
-    void* _28{};
-    sead::CriticalSection mCS;  // 0x30
+    friend void havokThreadsStuff_0(World* world, sead::Heap* heap);
+    friend void createHkpWorldStuff(World* world, const World::CreateArg& arg, sead::Heap* heap);
+
+    hkpWorld* mHavokWorld = nullptr;       // 0x08
+    ContactListener* mContactListener{};   // 0x10
+    GroupFilter* mGroupFilter{};           // 0x18
+    HavokWorkerThreadPool* mThreadPool{};  // 0x20
+    hkJobQueue* mJobQueue{};               // 0x28
+    sead::CriticalSection mCS;             // 0x30
     u32 _70{};
     u32 _74{};
     ContactLayerType mLayerType;  // 0x78

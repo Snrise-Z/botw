@@ -130,6 +130,9 @@ public:
                             const sead::Vector3f& scale);
     void setBoneWorldMatrix(const BoneAccessKey& key, const sead::Matrix34f& matrix);
 
+    /// Sets (@a visible) or clears the visibility mask bit @a mask_index on every model unit.
+    void setVisible(bool visible, s32 mask_index);
+
     // For internal use.
     void add_(IModelAccesssHandle* handle) const;
     void remove_(IModelAccesssHandle* handle) const;
