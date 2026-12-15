@@ -2,6 +2,7 @@
 
 #include <new>
 
+#include <math/seadMathCalcCommon.h>
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 
 namespace uking::act {
@@ -87,6 +88,128 @@ bool Motorcycle::handleActorMessage(const ksys::Message* message) {
 ksys::act::BaseProc::InitResult Motorcycle::init_() {
     searchModelHandles();
     return InitResult::Ok;
+}
+
+ksys::phys::NavMeshCharacter* Motorcycle::getNavMeshCharacter() {
+    return mNavMeshCharacter;
+}
+
+Rideable::ProcLink* Motorcycle::getRiderLink() {
+    return mRiderLink;
+}
+
+f32 Motorcycle::getWarpEffectValue() {
+    return mWarpEffectValue;
+}
+
+void Motorcycle::setWarpEffectValue(f32 value) {
+    mContactLayerLock.lock();
+    mWarpEffectPending = true;
+    mWarpEffectValue = value;
+    mContactLayerLock.unlock();
+}
+
+bool Motorcycle::isFellOverMaybe() const {
+    return (mFlags.isOnBit(KnockedDown) || mFlags.isOnBit(FallenOver)) &&
+           mFlags.isOnBit(HasChassisContact);
+}
+
+bool Motorcycle::isDonutSpinning() const {
+    return mFlags.isOnBit(DonutSpinning);
+}
+
+f32 Motorcycle::getAirPitchStick() const {
+    if (mMotionState == MotionState::Airborne || mMotionState == MotionState::AirborneSteer)
+        return mSmoothedStickY;
+    return 0.0f;
+}
+
+void Motorcycle::hideMaybe() {
+    mFlags.setBit(Hidden);
+    updateBodyContactLayers();
+}
+
+void Motorcycle::showMaybe() {
+    mFlags.resetBit(Hidden);
+    updateBodyContactLayers();
+}
+
+void Motorcycle::requestJump() {
+    mFlags.setBit(RequestJump);
+}
+
+void Motorcycle::setSkipParkedStateMaybe() {
+    mFlags.setBit(SkipParkedState);
+}
+
+void Motorcycle::setAccelMaybe(f32 accel) {
+    const f32 previous = mAccelInput;
+    if (accel > 0.0f && previous == 0.0f)
+        mThrottleState = ThrottleState::Pressed;
+    else if (accel == 0.0f && previous == 1.0f)
+        mThrottleState = ThrottleState::Released;
+    mAccelInput = accel;
+}
+
+f32 Motorcycle::getBrakeInput() const {
+    constexpr u64 cDriftMask = (u64(1) << Drifting) | (u64(1) << DriftCharging);
+    if (!mFlags.isOnAll(cDriftMask))
+        return mBrakeInput;
+    return 0.0f;
+}
+
+void Motorcycle::setRigidBodiesDynamic() {
+    if (!mFlags.isOnBit(RigidBodiesFixed))
+        return;
+    mFlags.resetBit(RigidBodiesFixed);
+    mChassisBody->changeMotionType(ksys::phys::MotionType::Dynamic);
+    mFrontWheel->mBody->changeMotionType(ksys::phys::MotionType::Dynamic);
+    mRearWheel->mBody->changeMotionType(ksys::phys::MotionType::Dynamic);
+}
+
+void Motorcycle::setRigidBodiesFixed() {
+    if (mFlags.isOnBit(RigidBodiesFixed))
+        return;
+    mFlags.setBit(RigidBodiesFixed);
+    mChassisBody->changeMotionType(ksys::phys::MotionType::Fixed);
+    mFrontWheel->mBody->changeMotionType(ksys::phys::MotionType::Fixed);
+    mRearWheel->mBody->changeMotionType(ksys::phys::MotionType::Fixed);
+}
+
+sead::Vector3f Motorcycle::getChassisUpDir() const {
+    if (!mChassisBody)
+        return sead::Vector3f(0.0f, 1.0f, 0.0f);
+    return mChassisBody->getTransform().getBase(1);
+}
+
+void Motorcycle::getChassisCenterOfMass(sead::Vector3f* out) const {
+    mChassisBody->getCenterOfMassInWorld(out);
+}
+
+sead::Vector3f Motorcycle::getChassisCenterOfMassVec() const {
+    sead::Vector3f pos;
+    mChassisBody->getCenterOfMassInWorld(&pos);
+    return pos;
+}
+
+f32 Motorcycle::getDriftRateMaybe() const {
+    if (!mFlags.isOnBit(Drifting))
+        return 0.0f;
+    return (mFrontDriftRate + mRearDriftRate) * 0.5f;
+}
+
+f32 Motorcycle::getFrontSteerAngleForAS() const {
+    return sead::Mathf::clamp(mFrontSteerAngle / 42.5f, -1.0f, 1.0f) * 20.0f;
+}
+
+f32 Motorcycle::getTurnRateNormalized() const {
+    return sead::Mathf::clamp(mTurnRate / -45.0f, -1.0f, 1.0f);
+}
+
+f32 Motorcycle::getWheelieAngleRateMaybe() const {
+    if (mMotionState == MotionState::Wheelie || mMotionState == MotionState::WheeliePeak)
+        return mWheelieAngleRate / -35.0f;
+    return 0.0f;
 }
 
 // NON_MATCHING: the compiler lowers the final chassis check by returning early when the chassis
