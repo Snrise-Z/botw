@@ -6,11 +6,15 @@ bool Control::requestOpen(bool param) {
     if (!mAnimatorIn)
         return false;
 
-    if (mState == 0 || (static_cast<u32>(mState) - 2 < 5 && (mState - 2) % 2 == 0))
+    // State encoding: 0 = idle/closed, 1/3 = open requested, 2/4 = close requested,
+    // 5 = open animation running, 6 = close animation running, 7 = fully open.
+    const s32 state = mState;
+    const u32 rel_state = static_cast<u32>(state - 2);
+    const u32 open_state = static_cast<u32>(state - 1);
+    if (state == 0 || (rel_state <= 4u && (rel_state & 1u) == 0))
         mState = param ? 1 : 3;
-    else if (static_cast<u32>(mState) - 1 < 5 && (mState - 1) % 2 == 0)
+    else if (open_state <= 4u && (open_state & 1u) == 0)
         return false;
-
     return true;
 }
 
@@ -18,11 +22,13 @@ bool Control::requestClose(bool param) {
     if (!mAnimatorIn && !mAnimatorOut)
         return false;
 
-    if (mState == 7 || (static_cast<u32>(mState) - 1 < 5 && (mState - 1) % 2 == 0))
+    const s32 state = mState;
+    const u32 close_state = static_cast<u32>(state - 1);
+    const u32 open_state = static_cast<u32>(state - 2);
+    if (state == 7 || (close_state <= 4u && (close_state & 1u) == 0))
         mState = param ? 2 : 4;
-    else if (static_cast<u32>(mState) - 2 < 5 && (mState - 2) % 2 == 0)
+    else if (open_state <= 4u && (open_state & 1u) == 0)
         return false;
-
     return true;
 }
 

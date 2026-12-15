@@ -23,6 +23,8 @@ public:
     NN_RUNTIME_TYPEINFO(eui::ControlBase)
 
     explicit Control(eui::LayoutEx* owner);
+    /// The member destructors (MessageTransceiver/state machine) produce the original code; kept
+    /// inline so derived part destructors inline it in the same way.
     ~Control() override {}
 
     /// Requests that the control be opened. @return whether the request was accepted.
