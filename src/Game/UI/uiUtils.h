@@ -1,6 +1,5 @@
 #pragma once
 
-#include <container/seadSafeArray.h>
 #include <gfx/seadColor.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>

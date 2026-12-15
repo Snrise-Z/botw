@@ -489,9 +489,9 @@ void PaAppPictureBookInfo::onEnterView() {
         mFlags |= 8;
 }
 
-// NON_MATCHING: the compiler lays out the frame and registers differently and expands the
-// rounding division of the grid arrangement differently; the special-drop message, the drop
-// collection, the material arrangement and the icon loading are identical.
+// NON_MATCHING: the compiler lays out the frame and registers differently and computes the grid
+// arrangement's rounding division with a different instruction sequence; the special-drop message,
+// the drop collection (including the grid arrangement) and the icon loading are identical.
 void PaAppPictureBookInfo::setDropsInfo(const char* actor_name) {
     al::ByamlIter iter;
     if (ksys::act::InfoData::instance()->getActorIter(&iter, actor_name, true)) {
@@ -534,7 +534,7 @@ void PaAppPictureBookInfo::setDropsInfo(const char* actor_name) {
         if ((rows & ~1) == 2) {
             const s32 per_row = materials.count / rows;
             const s32 remainder = materials.count - per_row * rows;
-            s32 col = per_row + 1;
+            s32 col = per_row;
             s32 row = rows - 1;
             s32 src = materials.count;
             display_count = materials.count;
