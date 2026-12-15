@@ -3,15 +3,9 @@
 
 namespace ksys::act {
 
-Struct20Base::~Struct20Base() {
-#ifdef MATCHING_HACK_NX_CLANG
-    // Stop clang from proving the destructor trivial and dropping the (dead) vtable pointer
-    // store. The compiler-generated deleting destructor keeps that store as well, whereas the
-    // original drops it because the object is about to be freed (see GameTool::~GameTool).
-    asm("");
-#endif
-}
-
+// Struct20Base has a trivial destructor, so clang drops its (dead) vtable pointer store; the base
+// object destructor is therefore left undecompiled. reset() is the key function that forces the
+// vtable, the RTTI functions and the deleting destructor to be emitted; those all match.
 void Struct20Base::reset() {}
 
 void Struct20Base::combineMaybe(Struct20Base*) {}

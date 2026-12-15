@@ -18,13 +18,13 @@ void PhysicsConstraints::finalize() {
         }
     }
     mConstraints.freeBuffer();
-    _10 = false;
-    _11 = false;
+    mInitialized = false;
+    mAllConstraintsSettled = false;
 }
 
 // NON_MATCHING: the zero passed to x_0 is materialized with a 32-bit move instead of a 64-bit move.
 void PhysicsConstraints::calc() {
-    if (_11)
+    if (mAllConstraintsSettled)
         return;
 
     s32 num_processed = 0;
@@ -47,7 +47,7 @@ void PhysicsConstraints::calc() {
         ++num_processed;
     }
 
-    _11 = num_processed == mConstraints.size();
+    mAllConstraintsSettled = num_processed == mConstraints.size();
 }
 
 }  // namespace ksys::act
