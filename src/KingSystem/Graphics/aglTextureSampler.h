@@ -2,7 +2,6 @@
 
 #include <basis/seadTypes.h>
 #include <driver/aglNVNsampler.h>
-#include <thread/seadAtomic.h>
 
 #include "KingSystem/Utils/Types.h"
 #include "common/aglTextureData.h"
@@ -32,13 +31,13 @@ public:
     detail::SamplerObject mSamplerObject;  // 0x138
 
 private:
-    detail::CompSel mCompSel;       // 0x15c
-    sead::Atomic<u32> mDirtyFlags;  // 0x160
-    u8 _164;                        // 0x164
-    const char* mDebugLabel;        // 0x168
+    detail::CompSel mCompSel;  // 0x15c
+    u32 mDirtyFlags;           // 0x160
+    u8 _164;                   // 0x164
+    const char* mDebugLabel;   // 0x168
 
 public:
-    void setDirtyFlag(u32 flag) { mDirtyFlags.fetchOr(flag); }
+    void setDirtyFlag(u32 flag) { __atomic_fetch_or(&mDirtyFlags, flag, __ATOMIC_RELAXED); }
 };
 
 KSYS_CHECK_SIZE_NX150(TextureSampler, 0x170);
