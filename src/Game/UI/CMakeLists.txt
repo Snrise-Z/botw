@@ -137,7 +137,6 @@ target_sources(uking PRIVATE
   uiScreenSystemWindow00.h
   uiSheikSensorGaugeState.cpp
   uiSheikSensorGaugeState.h
-  UiShopMgr.cpp
   UiShopMgr.h
   uiSlideObject.cpp
   uiSlideObject.h
