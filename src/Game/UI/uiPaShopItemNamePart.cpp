@@ -89,6 +89,8 @@ void PaShopItemNamePart::setWeaponParams(const sead::SafeString& name) {
     mParamNumPart.setCompareValues(value, old_power, power, old_bow_add_value, bow_add_value);
 }
 
+// NON_MATCHING: the compiler hoists the current animation frame load above the flag test and
+// shares it between the two branches; the original loads it separately in each branch.
 void PaShopItemNamePart::setArmorParams(const sead::SafeString& name,
                                         const sead::SafeString& old_name, bool flag) {
     if (mEquipAnimator) {
@@ -124,6 +126,8 @@ void PaShopItemNamePart::setArmorParams(const sead::SafeString& name,
     }
 }
 
+// NON_MATCHING: the compiler hoists the current animation frame load above the flag test and
+// shares it between the two branches; the original loads it separately in each branch.
 void PaShopItemNamePart::setArmorUpgradeParams(const sead::SafeString& name,
                                                const sead::SafeString& old_name, bool flag_a,
                                                bool flag_b) {
@@ -161,6 +165,8 @@ void PaShopItemNamePart::setArmorUpgradeParams(const sead::SafeString& name,
     }
 }
 
+// NON_MATCHING: the compiler hoists the item parameter animator load above the recovery test and
+// shares it between the two branches; the original loads it separately in each branch.
 bool PaShopItemNamePart::setHeartRecoverParams(const sead::SafeString& name) {
     if (mEquipAnimator && mEquipAnimator->mFrame != 0.0f)
         mEquipAnimator->StopAtMin();
@@ -198,8 +204,9 @@ void PaShopItemNamePart::setFoodParams(const CookEffectDisplayInfo& info) {
         mItemParamNumAnimator->Stop(3.0f);
 
     if (mHeartPart) {
+        const s32 value = info.value;
         f32 percent = 0.0f;
-        calcGaugePercent(static_cast<f32>(info.value), 120.0f, &percent);
+        calcGaugePercent(static_cast<f32>(value), 120.0f, &percent);
         mHeartPart->setGaugeValue(percent);
         mHeartPart->setTracingValue(percent);
     }
