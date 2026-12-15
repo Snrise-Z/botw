@@ -5,7 +5,6 @@ add_library(hkStubs OBJECT
   Havok/AI/Character/hkaiCharacterController.h
   Havok/AI/World/hkaiWorld.h
   Havok/AI/World/hkaiWorldListener.h
-
   Havok/Animation/Animation/Animation/hkaAnimation.h
   Havok/Animation/Animation/Animation/hkaAnimationBinding.h
   Havok/Animation/Animation/Animation/hkaAnnotationTrack.h
@@ -20,18 +19,14 @@ add_library(hkStubs OBJECT
   Havok/Animation/Physics2012Bridge/Controller/RigidBody/hkaKeyFrameHierarchyUtility.h
   Havok/Animation/Physics2012Bridge/Controller/RigidBody/hkaRagdollRigidBodyController.h
   Havok/Animation/Physics2012Bridge/Instance/hkaRagdollInstance.h
-
   Havok/Common/Base/hkBase.h
-
   Havok/Common/Base/Container/hkContainerAllocators.h
   Havok/Common/Base/Container/Array/hkArray.h
   Havok/Common/Base/Container/Array/hkArrayUtil.h
   Havok/Common/Base/Container/Array/hkSmallArray.h
   Havok/Common/Base/Container/String/hkString.h
   Havok/Common/Base/Container/String/hkStringPtr.h
-
   Havok/Common/Base/DebugUtil/MultiThreadCheck/hkMultiThreadCheck.h
-
   Havok/Common/Base/Math/hkMath.h
   Havok/Common/Base/Math/Header/hkMathHeaderConstants.h
   Havok/Common/Base/Math/Matrix/hkMatrix3.h
@@ -62,7 +57,6 @@ add_library(hkStubs OBJECT
   Havok/Common/Base/Math/Vector/hkVector4Comparison.h
   Havok/Common/Base/Math/Vector/hkVector4fComparison.h
   Havok/Common/Base/Math/Vector/hkVector4fComparison.inl
-
   Havok/Common/Base/Memory/Allocator/hkMemoryAllocator.h
   Havok/Common/Base/Memory/Allocator/FreeList/hkFreeListAllocator.h
   Havok/Common/Base/Memory/Allocator/Lifo/hkLifoAllocator.h
@@ -71,28 +65,26 @@ add_library(hkStubs OBJECT
   Havok/Common/Base/Memory/System/hkMemorySystem.h
   Havok/Common/Base/Memory/System/FreeList/hkFreeListMemorySystem.h
   Havok/Common/Base/Memory/Util/hkMemUtil.h
-
   Havok/Common/Base/Object/hkBaseObject.h
   Havok/Common/Base/Object/hkReferencedObject.cpp
   Havok/Common/Base/Object/hkReferencedObject.h
-
   Havok/Common/Base/Reflection/hkClass.h
   Havok/Common/Base/Reflection/hkClassEnum.h
   Havok/Common/Base/Reflection/hkClassMember.h
   Havok/Common/Base/Reflection/hkTypeInfo.h
-
   Havok/Common/Base/Monitor/hkMonitorStream.h
-
   Havok/Common/Base/System/hkBaseSystem.h
+  Havok/Common/Base/System/Info/hkHardwareInfo.h
   Havok/Common/Base/System/StackTracer/hkStackTracer.h
-
   Havok/Common/Base/Thread/Atomic/hkAtomicPrimitives.h
+  Havok/Common/Base/Thread/Job/Queue/hkJobQueue.h
+  Havok/Common/Base/Thread/Job/Queue/hkJobQueueHwSetup.h
   Havok/Common/Base/Thread/Pool/hkCpuThreadPool.h
+  Havok/Common/Base/Thread/Pool/hkCpuThreadPoolCinfo.h
   Havok/Common/Base/Thread/Pool/hkThreadPool.h
   Havok/Common/Base/Thread/Semaphore/hkSemaphore.h
   Havok/Common/Base/Thread/Thread/hkThread.h
   Havok/Common/Base/Thread/Thread/hkThreadLocalData.h
-
   Havok/Common/Base/Types/hkBaseDefs.h
   Havok/Common/Base/Types/hkBaseTypes.h
   Havok/Common/Base/Types/hkRefPtr.h
@@ -105,23 +97,18 @@ add_library(hkStubs OBJECT
   Havok/Common/Base/Types/Physics/ContactPoint/hkContactPointMaterial.h
   Havok/Common/Base/Types/Physics/MotionState/hkMotionState.h
   Havok/Common/Base/Types/Properties/hkSimpleProperty.h
-
   Havok/Common/GeometryUtilities/Inertia/hkInertiaTensorComputer.h
-
   Havok/Common/Serialize/Resource/hkResource.h
   Havok/Common/Serialize/Util/hkNativePackfileUtils.h
   Havok/Common/Serialize/Util/hkRootLevelContainer.h
-
   Havok/Geometry/Collide/Shapes/hkcdShape.h
   Havok/Geometry/Internal/Types/hkcdVertex.h
-
   Havok/Physics/Constraint/Atom/hkpConstraintAtom.h
   Havok/Physics/Constraint/Data/hkpConstraintData.h
   Havok/Physics/Constraint/Data/hkpConstraintInfo.h
   Havok/Physics/ConstraintSolver/Accumulator/hkpVelocityAccumulator.h
   Havok/Physics/ConstraintSolver/Solve/hkpSolverInfo.h
   Havok/Physics/ConstraintSolver/Solve/hkpSolverResults.h
-
   Havok/Physics2012/Collide/Agent/Util/hkpAgentRegisterUtil.h
   Havok/Physics2012/Collide/Agent/hkpCollisionInput.h
   Havok/Physics2012/Collide/Agent/hkpCollisionQualityInfo.h
@@ -184,7 +171,6 @@ add_library(hkStubs OBJECT
   Havok/Physics2012/Collide/Shape/Query/hkpShapeRayCastCollectorOutput.h
   Havok/Physics2012/Collide/Shape/Query/hkpShapeRayCastInput.h
   Havok/Physics2012/Collide/Util/Welding/hkpWeldingUtility.h
-
   Havok/Physics2012/Dynamics/Action/hkpAction.h
   Havok/Physics2012/Dynamics/Collide/hkpDynamicsContactMgr.h
   Havok/Physics2012/Dynamics/Collide/hkpResponseModifier.h
@@ -240,13 +226,11 @@ add_library(hkStubs OBJECT
   Havok/Physics2012/Dynamics/World/Memory/Default/hkpDefaultWorldMemoryWatchDog.h
   Havok/Physics2012/Dynamics/World/Simulation/hkpSimulation.h
   Havok/Physics2012/Dynamics/World/Util/hkpWorldConstraintUtil.h
-
   Havok/Physics2012/Internal/Collide/BvCompressedMesh/hkpBvCompressedMeshShape.h
   Havok/Physics2012/Internal/Collide/Mopp/Code/hkpMoppCode.h
   Havok/Physics2012/Internal/Collide/StaticCompound/hkpShapeKeyTable.h
   Havok/Physics2012/Internal/Collide/StaticCompound/hkpStaticCompoundShape.h
   Havok/Physics2012/Internal/Solver/Contact/hkpSimpleContactConstraintDataInfo.h
-
   Havok/Physics2012/Utilities/CharacterControl/CharacterRigidBody/hkpCharacterRigidBody.h
   Havok/Physics2012/Utilities/CharacterControl/CharacterState/hkpCharacterState.h
   Havok/Physics2012/Utilities/Collide/ShapeUtils/ShapeKeyPath/hkpShapeKeyPath.h

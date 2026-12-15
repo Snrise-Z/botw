@@ -29,17 +29,22 @@ public:
     sead::Matrix34f mInvViewMatrix;        // 0x030
     sead::Matrix44f mProjectionMatrix;     // 0x060
     sead::Matrix44f mInvProjectionMatrix;  // 0x0a0
-    u8 _e0[0xe4 - 0xe0];                   // 0x0e0
+    f32 mFarDistance;                      // 0x0e0
     f32 mNearDistance;                     // 0x0e4
     u8 _e8[0xf8 - 0xe8];                   // 0x0e8
     f32 mLodDistanceScale;                 // 0x0f8
-    u8 _fc[0x1a4 - 0xfc];                  // 0x0fc
-    sead::Vector4f mPlanes[6];             // 0x1a4
-    u8 _204[0x18];                         // 0x204
-    sead::Vector3f mMin;                   // 0x21c
-    sead::Vector3f mMax;                   // 0x228
-    bool mIsOrthographic;                  // 0x234
-    u8 _235[0x03];                         // 0x235
+    u8 _fc[0x104 - 0xfc];                  // 0x0fc
+    /// The four frustum side planes in view space; the matching entry of mViewPlaneOffsets
+    /// holds each plane's offset.
+    sead::Vector3f mViewPlaneNormals[4];  // 0x104
+    f32 mViewPlaneOffsets[4];             // 0x134
+    u8 _144[0x1a4 - 0x144];               // 0x144
+    sead::Vector4f mPlanes[6];            // 0x1a4
+    u8 _204[0x18];                        // 0x204
+    sead::Vector3f mMin;                  // 0x21c
+    sead::Vector3f mMax;                  // 0x228
+    bool mIsOrthographic;                 // 0x234
+    u8 _235[0x03];                        // 0x235
 };
 
 KSYS_CHECK_SIZE_NX150(ViewFrustumCulling, 0x238);
