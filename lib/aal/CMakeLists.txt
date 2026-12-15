@@ -188,6 +188,8 @@ add_library(aal OBJECT
   src/aal/ActiveSoundLimiterPriorityLater.cpp
   src/aal/AssetInfo.cpp
   src/aal/AssetType.cpp
+  src/aal/AttenuationComponentListReflexer.cpp
+  src/aal/AttenuationCulling.cpp
   src/aal/AttenuationCullingListReflexer.cpp
   src/aal/AttenuationCullingReader.cpp
   src/aal/AttenuationCurveListReflexer.cpp
