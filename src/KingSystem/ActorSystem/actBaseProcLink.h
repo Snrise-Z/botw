@@ -29,6 +29,9 @@ public:
     bool hasProcInCalcState() const;
     bool hasProcById(BaseProc* proc) const;
 
+    /// Identifier of the linked BaseProc, or -1 if there is none.
+    u32 getId() const { return mId; }
+
     BaseProc* getProc(BaseProcAccessor* accessor, BaseProc* other_proc) const;
     BaseProc* getProc(BaseProcAccessor* accessor) const;
 

@@ -16,11 +16,16 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void calcMoveDir(uking::act::Guardian::MoveCtl* move, uking::act::Guardian* guardian) override;
+
 protected:
     void calc_() override;
 
     // static_param at offset 0x28
     const float* mSpeed_s{};
+    // 0x30
+    f32 mTimer{};
 };
+KSYS_CHECK_SIZE_NX150(GuardianMoveToTarget, 0x38);
 
 }  // namespace uking::action
