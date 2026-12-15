@@ -9,6 +9,7 @@ class Guard : public KnockBackHitImpactForce {
     SEAD_RTTI_OVERRIDE(Guard, KnockBackHitImpactForce)
 public:
     explicit Guard(const InitArg& arg);
+    ~Guard() override;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void loadParams_() override;

@@ -1,7 +1,5 @@
 #include "aal/SpatialSetting.h"
 
-#include <cfloat>
-
 #include "aal/AttenuationMgr.h"
 #include "aal/Meter.h"
 #include "aal/Shape.h"

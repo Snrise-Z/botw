@@ -1,0 +1,56 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include <container/seadPtrArray.h>
+#include <math/seadVector.h>
+#include <prim/seadRuntimeTypeInfo.h>
+
+#include "KingSystem/Utils/Types.h"
+
+namespace uking::act {
+
+/// Controls the movement of a Guardian by gathering candidate positions and handing the resulting
+/// direction to the Guardian actions. Only the interface used by the actions has been modelled.
+class GuardianMoveBase {
+    SEAD_RTTI_BASE(GuardianMoveBase)
+public:
+    virtual ~GuardianMoveBase() = default;
+
+    /// A destination position that collectPositions may fill in. Unused candidates are chained
+    /// together through mNext.
+    struct TargetPosCandidate {
+        TargetPosCandidate() {}
+        union {
+            TargetPosCandidate* mNext;
+            sead::Vector3f mPos;
+        };
+    };
+    KSYS_CHECK_SIZE_NX150(TargetPosCandidate, 0x10);
+
+    /// A preallocated pool of candidate destination positions together with the list of the
+    /// positions that were picked.
+    struct TargetPosCandidateList {
+        static constexpr s32 cMaxNumCandidates = 16;
+
+        TargetPosCandidateList() {
+            mFreeList = mStorage;
+            mNodes = mStorage;
+            for (s32 i = 0; i < cMaxNumCandidates - 1; ++i)
+                mStorage[i].mNext = &mStorage[i + 1];
+            mStorage[cMaxNumCandidates - 1].mNext = nullptr;
+            mCandidates.setBuffer(cMaxNumCandidates, mBuffer);
+        }
+
+        sead::PtrArray<TargetPosCandidate> mCandidates;  // 0x00
+        TargetPosCandidate* mFreeList = nullptr;         // 0x10
+        TargetPosCandidate* mNodes = nullptr;            // 0x18
+        TargetPosCandidate mStorage[cMaxNumCandidates];  // 0x20
+        TargetPosCandidate* mBuffer[cMaxNumCandidates];  // 0x120
+    };
+    KSYS_CHECK_SIZE_NX150(TargetPosCandidateList, 0x1a0);
+
+    /// Collects up to 16 candidate destination positions into @a list.
+    virtual s32 collectPositions(TargetPosCandidateList* list);
+};
+
+}  // namespace uking::act
