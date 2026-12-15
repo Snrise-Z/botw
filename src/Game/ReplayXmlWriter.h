@@ -12,7 +12,7 @@ namespace uking {
 class ReplayXmlWriter : public PadInputDevice, public ReplayFileDevice {
     SEAD_RTTI_OVERRIDE(ReplayXmlWriter, PadInputDevice)
 public:
-    ReplayXmlWriter() = default;
+    ReplayXmlWriter();
     ~ReplayXmlWriter() override;
 };
 KSYS_CHECK_SIZE_NX150(ReplayXmlWriter, 0x4f0);

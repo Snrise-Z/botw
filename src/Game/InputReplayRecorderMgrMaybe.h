@@ -11,6 +11,9 @@ class Heap;
 
 namespace uking {
 
+class ReplayFilePadInputDevice;
+class ReplayXmlWriter;
+
 class InputReplayRecorderMgrMaybe {
     SEAD_SINGLETON_DISPOSER(InputReplayRecorderMgrMaybe)
 
@@ -20,6 +23,10 @@ public:
 
     void initStubbed(sead::Heap* heap);
     void removeFromList(void* device);
+
+    /// Adds the device to the managed list unless it is already present.
+    void addDeviceIfAbsent(ReplayFilePadInputDevice* device);
+    void addDeviceIfAbsent(ReplayXmlWriter* device);
 
 private:
     // Intrusive list of input devices; the element type is not decompiled yet.
