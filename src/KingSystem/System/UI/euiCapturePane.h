@@ -1,7 +1,9 @@
 #pragma once
 
 #include <nn/ui2d/ui2d_Pane.h>
+#include <nn/util/util_IntrusiveList.h>
 #include <prim/seadBitFlag.h>
+#include "KingSystem/System/UI/ui2dTextureInfo.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -32,6 +34,8 @@ class LayoutEx;
 /// the shared capture flags and the helpers that read the pane's capture user data.
 class CapturePane : public nn::ui2d::Pane {
 public:
+    NN_RUNTIME_TYPEINFO(nn::ui2d::Pane)
+
     /// State of a capture pane, stored in the low byte of its capture state.
     enum Flag : u8 {
         /// Set once the pane has been initialized and is capturing.
@@ -63,6 +67,11 @@ public:
     /// Marks the capture as using the display's original size when "CaptureOriginalSize" is
     /// present.
     static void setupCaptureOriginalSize_(nn::ui2d::Pane* pane, sead::BitFlag<u8>* flags);
+
+    /// The pane's link in the owner's capture-pane list.
+    nn::util::IntrusiveListNode m_Link;  // 0xe0
+    /// The texture info of the captured texture, which can be applied to another pane's material.
+    nn::ui2d::TextureInfo mTextureInfo;  // 0xf0
 };
 
 }  // namespace eui
