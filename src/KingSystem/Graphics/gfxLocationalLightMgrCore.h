@@ -22,6 +22,10 @@
 #include "KingSystem/Graphics/gfxSearchLocationalLight.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace agl {
+class ShaderProgram;
+}
+
 namespace gsys {
 class ModelScene;
 }
@@ -52,8 +56,8 @@ public:
 
 protected:
     sead::CriticalSection mCS;                                 // 0x08
-    u32 _48 = 0;                                               // 0x48
-    void* _50 = nullptr;                                       // 0x50
+    u32 mShaderProgramNum = 0;                                 // 0x48
+    agl::ShaderProgram** mShaderPrograms = nullptr;            // 0x50
     gsys::ModelScene* mModelScene = nullptr;                   // 0x58
     u64 _60 = 0x1ffc1ff00000;                                  // 0x60
     LightList<PointLocationalLight> mPointLights;              // 0x68

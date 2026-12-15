@@ -37,9 +37,9 @@ LocationalLightMgr::~LocationalLightMgr() {
     mRegistrations.destroy();
     mDepthCubes.destroy();
 
-    delete[] static_cast<u8*>(_50);
-    _50 = nullptr;
-    _48 = 0;
+    delete[] mShaderPrograms;
+    mShaderPrograms = nullptr;
+    mShaderProgramNum = 0;
 
     for (s32 i = 0; i < static_cast<s32>(mUniformBlockCount); ++i)
         getUniformBlock(i)->destroy();
