@@ -23,7 +23,7 @@ public:
     NN_RUNTIME_TYPEINFO(eui::ControlBase)
 
     explicit Control(eui::LayoutEx* owner);
-    ~Control() override;
+    ~Control() override {}
 
     /// Requests that the control be opened. @return whether the request was accepted.
     virtual bool requestOpen(bool param);
