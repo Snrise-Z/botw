@@ -45,18 +45,16 @@ public:
     virtual void drawDebugImpl_(agl::DrawContext* context, const sead::Matrix34f& mtx,
                                 const sead::Matrix44f& mtx2, s32 index) const override;
     virtual s32 getTypeID() const override;
-    // virtual void genMessageMaskedLight(sead::hostio::Context* context) override;
-    //   postponed: needs agl::utl::ParameterBase::genMessageParameter, which lib/agl hides
-    //   behind SEAD_DEBUG (not defined by this build).
-    // virtual void listenPropertyEventMaskedLight(sead::hostio::Reflexible* reflexible,
-    //                                             const sead::hostio::PropertyEvent* event)
-    //                                             override;
-    //   postponed: its other branch calls loadTempTextureFromFile().
+    // Postponed: needs agl::utl::ParameterBase::genMessageParameter, which lib/agl hides behind
+    // SEAD_DEBUG (not defined by this build).
+    virtual void genMessageMaskedLight(sead::hostio::Context* context) override;
+    virtual void listenPropertyEventMaskedLight(const sead::hostio::PropertyEvent* event,
+                                                sead::hostio::Reflexible* reflexible) override;
 
     /// Loads the temporary projection texture selected through the host-io file dialog and
     /// applies it to mTextureSampler.
-    // bool loadTempTextureFromFile();
-    //   postponed: needs agl::detail::FileIOMgr::getFileDevice(); mFileDevice is private.
+    /// Postponed: needs agl::detail::FileIOMgr::getFileDevice(); mFileDevice is private.
+    bool loadTempTextureFromFile();
 
     static const agl::env::TypeInfo* sTypeInfo;
 

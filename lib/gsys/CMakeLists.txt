@@ -56,7 +56,6 @@ add_library(gsys OBJECT
   include/gsys/gsysModelMgr.h
   include/gsys/gsysModelProceduralShape.h
   include/gsys/gsysModelRenderStatistics.h
-  include/gsys/gsysModelRenderUnitNW.h
   include/gsys/gsysModelRigRttiBase.h
   include/gsys/gsysModelSceneBuffer.h
   include/gsys/gsysModelSceneComponent.h
@@ -79,6 +78,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelRenderContext.h
   include/gsys/gsysModelRenderQueue.h
   include/gsys/gsysModelRenderUnit.h
+  include/gsys/gsysModelRenderUnitNW.h
   include/gsys/gsysModelRenderUnitNodeArray.h
   include/gsys/gsysModelRenderUnitProcedural.h
   include/gsys/gsysModelRenderUnitSortNode.h

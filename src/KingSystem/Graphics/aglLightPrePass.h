@@ -87,14 +87,14 @@ public:
                       const sead::Vector3f& up, const sead::Color4f& diffuse, f32 near, f32 far,
                       f32 fovy, f32 aspect, f32 distDamp, bool enable,
                       const sead::Color4f& specular, agl::TextureSampler* sampler, bool use_texture,
-                      const sead::Vector2f& texture_scale, const sead::Vector2f& texture_offset);
+                      const sead::Vector2f& texture_offset, const sead::Vector2f& texture_scale);
     void setProjLight_Ortho(s32 index, const sead::Vector3f& position,
                             const sead::Vector3f& direction, const sead::Vector3f& up,
                             const sead::Color4f& diffuse, f32 near, f32 far, f32 top, f32 bottom,
                             f32 left, f32 right, f32 distDamp, bool enable,
                             const sead::Color4f& specular, agl::TextureSampler* sampler,
-                            bool use_texture, const sead::Vector2f& texture_scale,
-                            const sead::Vector2f& texture_offset);
+                            bool use_texture, const sead::Vector2f& texture_offset,
+                            const sead::Vector2f& texture_scale);
     void setProjLightShadowType(s32 index, ShadowType type, f32 param);
     void setProjLightShadowMap(s32 index, s32 shadowIndex, const agl::TextureSampler* sampler,
                                const sead::Matrix44f& mtx, bool enable);
