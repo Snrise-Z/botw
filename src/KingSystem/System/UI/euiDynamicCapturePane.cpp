@@ -1,24 +1,19 @@
 #include "KingSystem/System/UI/euiDynamicCapturePane.h"
 
 #include <cstring>
-#include <g3d/aglTextureDataInitializerG3D.h>
 #include <gfx/seadFrameBuffer.h>
-#include <math/seadMathCalcCommon.h>
 #include <math/seadMatrix.h>
-#include <nn/gfx/gfx_ResTexture.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 #include <prim/seadSafeString.h>
 #include <utility/aglDynamicTextureAllocator.h>
 
 #include "KingSystem/Graphics/aglLayer.h"
 #include "KingSystem/Graphics/aglRenderer.h"
-#include "KingSystem/Graphics/aglTextureDataAccessor.h"
 #include "KingSystem/System/UI/euiCapturePane.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/System/UI/euiMultiFilterMaterial.h"
 #include "KingSystem/System/UI/euiNwAllocator.h"
 #include "KingSystem/System/UI/ui2dBuildArgSet.h"
-#include "KingSystem/System/UI/ui2dDynamicCastMaybe.h"
 
 namespace eui {
 
@@ -102,42 +97,6 @@ void DynamicCapturePane::applyTextureInfoToMaterialForCalculate(nn::ui2d::Pane* 
     mTextureInfo.mHeight = static_cast<u16>(height);
 
     ApplyTextureInfoToMaterial(pane, mTextureInfo, material_index);
-}
-
-// NON_MATCHING: the runtime type check is evaluated with a single guard and the width clamp is
-// scheduled after it; the texture dimensions and descriptor are identical.
-bool SetupTextureInfoByAglTextureData(nn::ui2d::TextureInfo* info, const agl::TextureData& texture,
-                                      const agl::TextureCompSel* comp_sel) {
-    const auto& accessor = static_cast<const agl::TextureDataAccessor&>(texture);
-    u16 width = accessor.mSurface.mWidth;
-    if (width < 2)
-        width = 1;
-    const u16 height = static_cast<u16>(sead::Mathi::max(
-        static_cast<s32>(texture.getMinHeight_()), static_cast<s32>(accessor.mSurface.mHeight)));
-
-    if (info != nullptr) {
-        info->mWidth = width;
-        info->mHeight = height;
-    }
-
-    accessor.mTexture.setReference_();
-    info->mTexture = reinterpret_cast<nn::ui2d::ResourceTextureInfo*>(
-        static_cast<uintptr_t>(accessor.mImageByteSize));
-    return true;
-}
-
-// NON_MATCHING: the original calls the virtual texture accessor, while the modelled TextureInfo
-// reads the texture pointer field directly (the accessor is inlined); the values are identical.
-bool SetupAglTextureDataByTextureInfo(agl::TextureData* texture_data,
-                                      const nn::ui2d::TextureInfo& info) {
-    // The union of a texture resource and a size starts at mWidth in the original.
-    nn::gfx::ResTexture* texture = *reinterpret_cast<nn::gfx::ResTexture* const*>(&info.mWidth);
-    if (texture == nullptr)
-        return false;
-
-    texture->ToData().userDescriptorSlot.value = reinterpret_cast<u64>(info.mTexture);
-    agl::g3d::TextureDataInitializerG3D::initialize(texture_data, *texture);
-    return true;
 }
 
 void ApplyTextureInfoToMaterial(nn::ui2d::Pane* pane, const nn::ui2d::TextureInfo& info,

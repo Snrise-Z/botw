@@ -98,9 +98,6 @@ public:
     /// @return the rectangle the text is currently drawn in, relative to the pane.
     Rect GetTextDrawRect() const;
 
-    /// @return where the text is anchored horizontally (0 = left, 1 = center, 2 = right).
-    u8 GetBasePosition() const { return mBasePosition; }
-
 protected:
     const char16_t* mString;                         // 0xe0
     const void* mResTextInfo;                        // 0xe8
@@ -115,7 +112,7 @@ protected:
     u16 mStringLength;                               // 0x11a
     u8 mTextFlags;                                   // 0x11c
     u8 _11d;                                         // 0x11d
-    u8 mBasePosition;                                // 0x11e
+    u8 _11e;                                         // 0x11e
     u8 _11f;                                         // 0x11f
     u32 _120;                                        // 0x120
     u32 _124;                                        // 0x124

@@ -6,7 +6,7 @@ namespace nn::ui2d {
 
 /// The NintendoWare header keeps a pane's parent, child list, position, base position and
 /// capture-request flag private, but the decompiled layout code reads and writes them directly.
-/// This view exposes those members.
+/// This game-tree view exposes those members.
 struct PaneView {
     u8 _00[0x18];               // 0x00
     Pane* mParent;              // 0x18

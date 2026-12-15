@@ -74,9 +74,6 @@ public:
     /// present.
     static void setupCaptureOriginalSize_(nn::ui2d::Pane* pane, sead::BitFlag<u8>* flags);
 
-    /// The texture info of the captured texture, which other panes can use as a material texture.
-    nn::ui2d::TextureInfo& getTextureInfo() { return mTextureInfo; }
-
 private:
     /// Initializes the pane from its capture user data after the base class has been built.
     void setUpCaptureFromExtUserData(LayoutEx* layout);
