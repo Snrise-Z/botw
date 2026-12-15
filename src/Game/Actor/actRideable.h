@@ -6,6 +6,10 @@
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys {
+class Message;
+}
+
 namespace ksys::act {
 class Actor;
 }
@@ -23,6 +27,22 @@ public:
         const sead::SafeString& getRiderAttachBoneName() const;
 
         virtual ~ProcLink();
+
+        virtual void init(ksys::act::Actor* actor, sead::Heap* heap);
+        virtual void onActorInitMaybe();
+        virtual bool m4();
+        virtual void calcMaybe();
+        virtual void m6_null();
+        virtual void setRideState(u64 state);
+        virtual void markAsHorseMgrHorseMaybe();
+        virtual bool m9();
+        virtual f32 getAlertProbability();
+        virtual f32 getAlertFramesMin();
+        virtual f32 getAlertFramesMax();
+        virtual f32 m13();
+        virtual bool handleMessageMaybe(const ksys::Message& message);
+        virtual void m15_null();
+        virtual void m16_null();
 
         /// The current ride state (low byte) and ride state flags (upper bytes).
         // 0x08
