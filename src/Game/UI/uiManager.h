@@ -61,16 +61,23 @@ public:
     /// State of the menu open/close transition. 0 is closed, 1 means a menu open was requested.
     u32 mMenuState;  // 0x64c2c
 
-    /// Bit flags. Only the bits used by already decompiled code are named so far; 0x18 hides the
-    /// main screen gauges.
-    u16 mStateFlags;  // 0x64c30
+    union {
+        /// The UI state flags viewed as a 64-bit word (bits 32..63 reside in the bytes below).
+        u64 mPauseMenuFlags;  // 0x64c30
 
-    u8 mMapAppStateFlags;  // 0x64c32
-    u8 _64c33;
-    u8 _64c34;
-    u8 _64c35;
-    u8 _64c36;
-    u8 _64c37;
+        struct {
+            /// Bit flags. Only the bits used by already decompiled code are named so far; 0x18
+            /// hides the main screen gauges.
+            u16 mStateFlags;  // 0x64c30
+
+            u8 mMapAppStateFlags;  // 0x64c32
+            u8 _64c33;
+            u8 _64c34;
+            u8 _64c35;
+            u8 _64c36;
+            u8 _64c37;
+        };
+    };
 
     /// Menu state. The map app is open when this is 5.
     s32 mState;  // 0x64c38

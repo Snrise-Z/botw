@@ -131,6 +131,10 @@ sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
 /// @return whether @a actor's model has a bone with the given name.
 bool hasModelBone(ksys::act::Actor* actor, const sead::SafeString& name);
 
+/// Removes the equipped weapon with the given @a name from the player's pouch. Still
+/// undecompiled.
+void removeFromInventoryIfEquipped(const sead::SafeString& name);
+
 /// @return whether the actor has any body hits.
 bool hasBodyHitsForActor(ksys::act::Actor* actor, bool ignore);
 
@@ -210,6 +214,15 @@ bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix
 bool isPosInConeAndUnobstructed(const sead::Vector3f& pos, const sead::Vector3f& cone_origin,
                                 const sead::Vector3f& cone_dir, f32 range, f32 min_height,
                                 f32 max_height, f32 angle, f32 max_distance, f32 y_offset);
+
+/// @return whether @a actor cannot see its enemy target, i.e. the target is outside the given
+/// vertical range or the view is obstructed.
+/// The body (0x7100730bb8) has not been decompiled yet; only its signature is known.
+bool cannotSeeEnemyTarget(ksys::act::Actor* actor, f32 range, f32 min_height, f32 max_height);
+
+/// @return whether @a pos lies on the nav mesh within @a radius.
+/// The body (0x710072e304) has not been decompiled yet; only its signature is known.
+bool isPosOnNavMesh(const sead::Vector3f& pos, f32 radius);
 
 /// @return whether @a actor is a non-Stal Bokoblin, or another actor that has one of the Bokoblin
 /// parts.
@@ -378,6 +391,26 @@ const sead::SafeString& getStr_Body();
 /// The body (0x71007a2548) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_GeneralSensor();
 
+/// Adds the rigid body named @a name in @a actor's "Atk" group to the physics world, moving it to
+/// @a mtx.
+/// The body (0x71007a2c30) has not been decompiled yet; only its signature is known.
+void addAtkBodyToWorldByName(ksys::act::Actor* actor, const sead::SafeString& name,
+                             const sead::Matrix34f& mtx);
+
+/// Removes the rigid body named @a name in @a actor's "Atk" group from the physics world.
+/// The body (0x71007a2d7c) has not been decompiled yet; only its signature is known.
+void removeAtkBodyFromWorldByName(ksys::act::Actor* actor, const sead::SafeString& name);
+
+/// Enables the attack sensor body named @a name on @a actor and assigns @a handler to it.
+/// The body (0x71007a302c) has not been decompiled yet; only its signature is known.
+void enableAtkSensorBodyByName(ksys::act::Actor* actor, const sead::SafeString& name,
+                               ksys::phys::SystemGroupHandler* handler);
+
+/// Moves the rigid body named @a name in @a actor's "Atk" group to the no-hit contact layer.
+/// The body (0x71007a3270) has not been decompiled yet; only its signature is known.
+void setAtkBodyNoHitByName(ksys::act::Actor* actor, const sead::SafeString& name,
+                           ksys::phys::SystemGroupHandler* handler);
+
 /// Returns the comma-separated list of item tags that an actor can be given.
 /// The body (0x710073bb1c) has not been decompiled yet; only its signature is known.
 const char* getCanGetItemTags();
@@ -458,6 +491,12 @@ ksys::map::Rail* findBGCameraRailForDivineBeast(s32 dungeon_type);
 /// The body (0x71002ca954) has not been decompiled yet; only its signature is known.
 void placeActorAtRemainsBGCameraRailStart(ksys::act::Actor* actor, s32 dungeon_type,
                                           ksys::map::Rail* rail, bool is_allow_rot_axis_x);
+
+/// Writes the arm indices for the right, left and back sides based on the direction the actor's
+/// neck is facing, as a permutation of 0, 1 and 2.
+/// @return whether the indices could be determined.
+/// The body (0x71007091ac) has not been decompiled yet; only its signature is known.
+bool calcNeckDirSideIndices(ksys::act::Actor* actor, s32* right_idx, s32* left_idx, s32* back_idx);
 
 }  // namespace uking::act
 
