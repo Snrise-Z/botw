@@ -12,6 +12,8 @@ public:
     ~CloseSmallAttack() override;
 
 protected:
+    const char* getStepActionName() const override;
+    const char* getSmallAttackActionName() const override;
 };
 
 }  // namespace uking::ai

@@ -45,6 +45,7 @@ public:
     void freeSpeakerBalanceUnifier(SpeakerBalanceUnifier* unifier);
 
 private:
+    friend class SpeakerBalanceUnifier;
     friend class SpeakerBalanceUnifierArea;
 
     bool mInitialized;                                     // 0x08

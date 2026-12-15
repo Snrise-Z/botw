@@ -46,6 +46,10 @@ public:
     /// The body (0x7100f5f6fc) has not been decompiled yet; only its signature is known.
     void setVelocity(const sead::Vector3f& velocity);
 
+    /// Moves the controller to @a position by computing the linear velocity required to reach it.
+    /// The body (0x7100f5fbe0) has not been decompiled yet; only its signature is known.
+    void setPosition(const sead::Vector3f& position);
+
     /// Sets the angular velocity of the controller's rigid bodies.
     /// The body (0x7100f5fb24) has not been decompiled yet; only its signature is known.
     void setAngularVelocity(const sead::Vector3f& velocity);

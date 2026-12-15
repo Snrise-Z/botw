@@ -7,7 +7,6 @@ add_library(aal OBJECT
   include/aal/ActiveSoundLimiterPriorityEarlier.h
   include/aal/ActiveSoundLimiterPriorityLater.h
   include/aal/Arbiter.h
-  include/aal/AssetType.h
   include/aal/ATKAccessor.h
   include/aal/AttenuationCulling.h
   include/aal/AttenuationCullingListReflexer.h
@@ -15,10 +14,13 @@ add_library(aal OBJECT
   include/aal/AttenuationComponentListReflexer.h
   include/aal/AttenuationCurveListReflexer.h
   include/aal/AttenuationDirectivity.h
+  include/aal/AttenuationDirectivityListReflexer.h
   include/aal/AttenuationDirectivityReader.h
   include/aal/AttenuationMgr.h
   include/aal/AttenuationXml.h
   include/aal/Attenuator.h
+  include/aal/AttenuatorHashEntry.h
+  include/aal/AttenuatorListReflexer.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h
   include/aal/AudioMetaEntry.h
@@ -29,6 +31,7 @@ add_library(aal OBJECT
   include/aal/AudioMetaParamTable.h
   include/aal/AudioMetaReader.h
   include/aal/AssetInfo.h
+  include/aal/AssetType.h
   include/aal/AudioResource.h
   include/aal/AuxBusCtrl.h
   include/aal/AuxBusDataCtrl.h
@@ -71,6 +74,7 @@ add_library(aal OBJECT
   include/aal/FxReverbI3DL2InitializeArg.h
   include/aal/Group.h
   include/aal/GroupDucker.h
+  include/aal/GroupFolder.h
   include/aal/GroupLimiter.h
   include/aal/GroupMgr.h
   include/aal/Handle.h
@@ -137,6 +141,7 @@ add_library(aal OBJECT
   include/aal/SpatialCalculatorFactory.h
   include/aal/SpatialCalculatorPool.h
   include/aal/SpatialSetting.h
+  include/aal/SpeakerBalanceCalculator.h
   include/aal/SpeakerBalanceMode.h
   include/aal/SpeakerBalanceUnifier.h
   include/aal/SpeakerBalanceUnifierArea.h
@@ -183,11 +188,16 @@ add_library(aal OBJECT
   src/aal/ActiveSoundLimiterPriorityLater.cpp
   src/aal/AssetInfo.cpp
   src/aal/AssetType.cpp
+  src/aal/AttenuationComponentListReflexer.cpp
+  src/aal/AttenuationCulling.cpp
   src/aal/AttenuationCullingListReflexer.cpp
   src/aal/AttenuationCullingReader.cpp
   src/aal/AttenuationCurveListReflexer.cpp
   src/aal/AttenuationDirectivity.cpp
+  src/aal/AttenuationDirectivityListReflexer.cpp
   src/aal/AttenuationDirectivityReader.cpp
+  src/aal/AttenuationMgr.cpp
+  src/aal/AttenuationXml.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AudioResource.cpp
@@ -213,10 +223,17 @@ add_library(aal OBJECT
   src/aal/FxBase.cpp
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
+  src/aal/GroupFolder.cpp
   src/aal/GroupLimiter.cpp
   src/aal/LimiterUtil.cpp
+  src/aal/ListenerPoser.cpp
+  src/aal/LoopAssetListReader.cpp
   src/aal/MarkerController.cpp
+  src/aal/MarkerInfo.cpp
+  src/aal/MemoryPoolManager.cpp
+  src/aal/Meter.cpp
   src/aal/NamedObj.cpp
+  src/aal/OutputDevice.cpp
   src/aal/OutputMode.cpp
   src/aal/PlayingStateController.cpp
   src/aal/RequestIntervalLimiter.cpp

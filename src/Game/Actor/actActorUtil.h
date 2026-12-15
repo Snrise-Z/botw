@@ -185,6 +185,15 @@ bool checkNavMeshLineOfSightFromActorToPosMaybe(f32 length, f32 angle, ksys::act
                                                 const sead::Vector3f& pos, sead::Vector3f* hit_pos,
                                                 s32 flag);
 
+/// Picks a random nav mesh move target around @a target_pos. @a radius_limit,
+/// @a dir_random_value, @a forward_dist_coeff and @a reject_dist_ratio tune how the target is
+/// picked. @a dir_range_rad is the angular spread of the candidate directions.
+/// Returns whether a target was found.
+/// The body (0x7100e816e4) has not been decompiled yet; only its signature is known.
+bool setRandomNavMeshMoveTargets(f32 dir_range_rad, f32 radius_limit, f32 dir_random_value,
+                                 f32 forward_dist_coeff, f32 reject_dist_ratio,
+                                 ksys::act::Actor* actor, const sead::Vector3f* target_pos);
+
 /// @return whether @a pos lies within the horizontal cone in front of @a mtx with the given
 /// half-angle.
 bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix34f& mtx,
@@ -394,6 +403,9 @@ bool rotateMatrixTowardsDir(sead::Matrix33f* mtx, const sead::Vector3f& dir,
 /// Applies the rotation matrix @a mtx to @a cc.
 void setCharacterControllerRotationMatrix(sead::Matrix33f* mtx,
                                           ksys::phys::CharacterController* cc);
+
+/// Applies the rotation matrix @a mtx to @a body.
+void setRigidBodyRotationFromMtx33(sead::Matrix33f* mtx, ksys::phys::RigidBody* body);
 
 /// @return whether the player is currently free to act.
 /// The body (0x71002d2a80) has not been decompiled yet; only its signature is known.

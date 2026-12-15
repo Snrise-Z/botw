@@ -47,11 +47,13 @@ public:
     f32 getMaxEnvFxSend() const;
 
 private:
+    friend class SoundSource;
+
     AuxBusCtrl*** mBusCtrlTable = nullptr;  // 0x28
     AuxBusCtrl* mFinalMixCtrl = nullptr;    // 0x30
     s32 mFrameSampleCount = 160;            // 0x38
     f32 mSampleRate = 32000.0f;             // 0x3c
-    s32 _40 = 1;                            // 0x40
+    BusType mEnvFxSendBus = BusType::AuxA;  // 0x40
     SimpleTimedFader mMinEnvFxSend{1.0f};   // 0x48
     SimpleTimedFader mMaxEnvFxSend{1.0f};   // 0x60
     f32 mEnvFxSend = 0.0f;                  // 0x78

@@ -951,5 +951,32 @@ template u32 ModelUnit::calcCulling_<false, false, true, true>(ModelViewData*, i
 template u32 ModelUnit::calcCulling_<false, true, false, false>(ModelViewData*, int,
                                                                 ModelQueueResult*, ModelScene*, u32,
                                                                 u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<false, true, false, true>(ModelViewData*, int,
+                                                               ModelQueueResult*, ModelScene*, u32,
+                                                               u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<false, true, true, false>(ModelViewData*, int,
+                                                               ModelQueueResult*, ModelScene*, u32,
+                                                               u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<false, true, true, true>(ModelViewData*, int,
+                                                              ModelQueueResult*, ModelScene*, u32,
+                                                              u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<true, false, false, false>(ModelViewData*, int,
+                                                                ModelQueueResult*, ModelScene*, u32,
+                                                                u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<true, false, false, true>(ModelViewData*, int,
+                                                               ModelQueueResult*, ModelScene*, u32,
+                                                               u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<true, false, true, false>(ModelViewData*, int,
+                                                               ModelQueueResult*, ModelScene*, u32,
+                                                               u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<true, false, true, true>(ModelViewData*, int,
+                                                              ModelQueueResult*, ModelScene*, u32,
+                                                              u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<true, true, false, false>(ModelViewData*, int,
+                                                               ModelQueueResult*, ModelScene*, u32,
+                                                               u32, int, const BranchArg&);
+template u32 ModelUnit::calcCulling_<true, true, false, true>(ModelViewData*, int,
+                                                              ModelQueueResult*, ModelScene*, u32,
+                                                              u32, int, const BranchArg&);
 
 }  // namespace gsys

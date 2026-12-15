@@ -46,6 +46,7 @@ target_sources(uking PRIVATE
   actEventBindUnit.cpp
   actEventBindUnit.h
   actFootRotationRideInfo.h
+  actGuardianMoveBase.h
   actHorseRideInfo.cpp
   actHorseRideInfo.h
   actGanonBeastGrudgeMarkMgr.h
