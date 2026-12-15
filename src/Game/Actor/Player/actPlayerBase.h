@@ -70,6 +70,14 @@ public:
     /// Returns the number of equipped armors that can be dyed.
     static s32
     getNumEquippedDyeableArmorsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the armor in the given slot is part of the @a series_type armor series.
+    static bool isArmorSeriesInSlotMaybe(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                         u32 slot, void* series_type);
+    /// Returns whether the player is wearing a full armor series set.
+    static bool isFullArmorSeriesSetMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Writes the player's armor series type to @a out.
+    static void getArmorSeriesType(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                   sead::SafeStringBase<char>* out);
     /// Returns whether the player is standing on ground that the foot can cross.
     static bool isBgCrossFoot(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the player is standing on ground that the foot can slide across.
@@ -97,6 +105,10 @@ public:
     static bool isWaterFallActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isLargeDamageActive(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isShieldSurfing(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player is charging an attack (0x710084f030).
+    static bool isDoingChargeAttack(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player's spin attack is active (0x710084e8a8).
+    static bool isSpinAttackActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the player is shield riding on the ground.
     static bool isShieldRideOnGround(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the ground the player is standing on does not damage the shield.

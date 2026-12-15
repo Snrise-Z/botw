@@ -135,6 +135,11 @@ public:
     bool setMtx(const sead::Matrix34f& mtx) const;
     bool isStateSleep() const;
     bool isStateCalc() const;
+    /// Returns whether the accessed actor's awareness source is disabled, i.e. whether the
+    /// actor has been hidden from the awareness system by actions such as SystemHide.
+    /// The body (0x7100d13e9c) has not been decompiled yet; only its signature is known.
+    bool isAwarenessSourceDisabled() const;
+
     bool isDeletedOrDeleting() const;
     bool isDeleted() const;
 
@@ -229,6 +234,10 @@ inline bool acquireActor(BaseProcLink* link, ActorLinkConstDataAccess* accessor)
 /// Returns whether the linked actor is currently riding a mount.
 /// The body (at 0x7100d12e64) has not been decompiled yet; only its signature is known.
 bool isRidingActor(const ActorLinkConstDataAccess* accessor);
+
+/// Checks a state flag on the proc acquired through the accessor.
+/// The body (at 0x7100d14250) has not been decompiled yet; only its signature is known.
+bool sub_7100D14250(ActorLinkConstDataAccess* accessor);
 
 /// Acquires the actor that the given actor links to under the link name `key` into `accessor`.
 /// The body (at 0x7100ee2260) has not been decompiled yet; only its signature is known.
