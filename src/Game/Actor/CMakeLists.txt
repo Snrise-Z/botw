@@ -62,6 +62,7 @@ target_sources(uking PRIVATE
   actHorseRideInfo.h
   actLineBeam.cpp
   actLineBeam.h
+  actLodNoCountTimer.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
@@ -83,6 +84,7 @@ target_sources(uking PRIVATE
   actSineEaseTimer.h
   actSiteBoss.h
   actTargetInfo.h
+  actVacuumShoot.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
   actWizzrobeMagicWeatherUnit.h

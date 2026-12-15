@@ -59,8 +59,8 @@ public:
     virtual void drawDebugImpl_(agl::DrawContext* context, const sead::Matrix34f& mtx,
                                 const sead::Matrix44f& mtx2, s32 index) const;
     virtual void genMessageMaskedLight(sead::hostio::Context* context);
-    virtual void listenPropertyEventMaskedLight(sead::hostio::Reflexible* reflexible,
-                                                const sead::hostio::PropertyEvent* event);
+    virtual void listenPropertyEventMaskedLight(const sead::hostio::PropertyEvent* event,
+                                                sead::hostio::Reflexible* reflexible);
 
     void setToLightPrePass(s32 index, f32 diffuse_scale, f32 specular_scale);
     void getLightViewMtx(sead::Matrix34f* mtx) const;
