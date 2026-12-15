@@ -56,6 +56,7 @@ protected:
     /* 0xd0 */ u32 _d0{};
     /* 0xd8 */ void* _d8{};
     /* 0xe0 */ u32 _e0{};
+    /* 0xe4 */ u32 _e4;
     /* 0xe8 */ sead::Vector3f _e8{};
     /* 0xf4 */ s32 mDamageState{-1};
     /* 0xf8 */ f32 _f8{};
@@ -70,7 +71,9 @@ protected:
     /* 0x10b */ bool _10b{};
     /* 0x10c */ sead::Vector3f _10c{};
     /* 0x118 */ sead::Vector3f _118{};
-    /* 0x124 */ sead::Vector3f _124{};
+    /* 0x124 */ f32 _124{};
+    /* 0x128 */ f32 _128{};
+    /* 0x12c */ bool _12c{};
 };
 KSYS_CHECK_SIZE_NX150(BigCannon, 0x130);
 

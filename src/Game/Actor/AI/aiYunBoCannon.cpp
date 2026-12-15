@@ -169,6 +169,7 @@ void YunBoCannon::calc_() {
             BigCannon::shootCannonBall();
             mFlags.setDirect(mFlags.getDirect() & cLoadStateMask);
             mIsShotReady = false;
+            mIsBallLoaded = false;
             changeChild("発射");
             return;
         }
