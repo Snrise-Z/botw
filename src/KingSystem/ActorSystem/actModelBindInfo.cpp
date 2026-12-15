@@ -5,7 +5,7 @@ namespace ksys::act {
 
 ModelBindInfo::ModelBindInfo() {
     memcpy(&mMtx, &sead::Matrix34f::ident, sizeof(mMtx));
-    mFlags = 0;
+    mBindType = 0;
 }
 
 bool ModelBindInfo::updateAfterWorldMatrix() {

@@ -9,7 +9,7 @@ namespace uking::action {
 
 GiantArmorEquip::GiantArmorEquip(const InitArg& arg) : BindAction(arg) {
     // The model bind flags stay cleared until the armour piece is actually equipped.
-    mModelBindInfo.mFlags = 0;
+    mModelBindInfo.mBindType = 0;
 }
 
 GiantArmorEquip::~GiantArmorEquip() = default;
