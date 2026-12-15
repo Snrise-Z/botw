@@ -6,6 +6,7 @@
 
 namespace ksys::act {
 class Actor;
+class BaseProcLink;
 }  // namespace ksys::act
 
 namespace uking::ai {
@@ -20,7 +21,8 @@ public:
 private:
     /* 0x28 */ ksys::act::Actor* mActor{};
     /* 0x30 */ u8 mFlags{};
+    /* 0x38 */ const ksys::act::BaseProcLink* mTargetLink{};
 };
-KSYS_CHECK_SIZE_NX150(IsEnemySearchTargetFilter, 0x38);
+KSYS_CHECK_SIZE_NX150(IsEnemySearchTargetFilter, 0x40);
 
 }  // namespace uking::ai

@@ -44,8 +44,8 @@ void HiddenOctarockSearchTarget::calc_() {
             setFinished();
         }
     } else if (child->isChangeable()) {
+        sead::Vector3f target_pos;
         if (!isCurrentChild("気づき")) {
-            sead::Vector3f target_pos;
             if (getTargetAwarenessPos(&target_pos)) {
                 mActor->m93(4, 0.0f);
 
