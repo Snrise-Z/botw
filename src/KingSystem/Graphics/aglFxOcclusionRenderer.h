@@ -16,6 +16,10 @@ namespace agl::fx {
 /// this repository, so only the parts the decompiled callers need are declared here.
 class OcclusionRenderer {
 public:
+    /// One vertex written by the occlusion renderer.
+    // TODO: the vertex layout has not been decompiled yet.
+    struct OcclVtx;
+
     /// The state of one occlusion render pass.
     class Context {
     public:
