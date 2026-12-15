@@ -11,7 +11,10 @@ public:
     explicit TargetDirLRInHideSelect(const InitArg& arg);
     ~TargetDirLRInHideSelect() override;
 
+    u8 getTargetDirLR() override;
+
 protected:
 };
+KSYS_CHECK_SIZE_NX150(TargetDirLRInHideSelect, 0x38);
 
 }  // namespace uking::ai
