@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -14,8 +15,11 @@ namespace agl::cull {
 /// The real class lives in Nintendo's agl library, which is not part of this repository, so it is
 /// declared here with just the size and interface the decompiled callers need.
 class OcclusionQuery {
+    SEAD_RTTI_BASE(OcclusionQuery)
 public:
     OcclusionQuery();
+
+    virtual int getType() const;
     virtual ~OcclusionQuery();
 
     void initialize(sead::Heap* heap);
