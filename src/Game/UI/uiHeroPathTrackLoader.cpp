@@ -715,7 +715,7 @@ void HeroPathTrackLoader::buildTrackPoints() {
 
 // Searches backwards from the point four frames before (block, record, pos) towards
 // (endBlock, endRecord) for the point that starts the recorded hero path, and updates
-// (block, record, pos) to it. Returns false when the search ran out of records.
+// (block, record, pos) to it. Returns false when a track block in the search range is missing.
 // NON_MATCHING: the search is written as the same nested block/record/position loops, but the
 // compiler lays the blocks out differently and assigns registers and schedules instructions
 // differently; the points inspected and the result are identical.
@@ -726,31 +726,23 @@ bool HeroPathTrackLoader::findTrackPointNearby(s32& block, s32& record, s32& pos
 
     bool found = false;
     s32 magic_count = 0;
-    s32 status = 0;
 
     s32 b = block;
     for (;;) {
-        s32 r = 47;
-        if (b == block) {
-            r = record;
-            if (r < 0)
-                return false;
-        }
+        s32 r = b == block ? record : 47;
 
         for (;;) {
-            s32 p;
-            if (b == block && r == record) {
-                p = pos;
-                if (p < 0) {
-                    status = 8;
-                    break;
-                }
-            } else {
-                p = 299;
-            }
+            if (r < 0)
+                break;
 
-            if (mTrackBlocks[b]) {
-                if (b == endBlock && r == endRecord) {
+            s32 p = 299;
+            if (b == block && r == record)
+                p = pos;
+
+            if (p >= 0) {
+                if (!mTrackBlocks[b]) {
+                    return false;
+                } else if (b == endBlock && r == endRecord) {
                     for (;;) {
                         const u32 point = mTrackBlocks[b]->mRecords[r].mPosIndices[p];
                         if (point == cTrackPointGameStart) {
@@ -759,7 +751,6 @@ bool HeroPathTrackLoader::findTrackPointNearby(s32& block, s32& record, s32& pos
                                 record = r;
                                 pos = p;
                                 found = true;
-                                status = 8;
                                 break;
                             }
                         } else if (point == cDummyTrackPoint) {
@@ -767,16 +758,13 @@ bool HeroPathTrackLoader::findTrackPointNearby(s32& block, s32& record, s32& pos
                             record = r;
                             pos = p + 1;
                             found = true;
-                            status = 8;
                             break;
                         } else {
                             magic_count = 0;
                         }
 
-                        if (p <= 0) {
-                            status = 8;
+                        if (p <= 0)
                             break;
-                        }
                         --p;
                     }
                 } else {
@@ -795,7 +783,6 @@ bool HeroPathTrackLoader::findTrackPointNearby(s32& block, s32& record, s32& pos
                                     record = r;
                                     pos = p;
                                     found = true;
-                                    status = 8;
                                     break;
                                 }
                                 magic_count = 0;
@@ -805,31 +792,26 @@ bool HeroPathTrackLoader::findTrackPointNearby(s32& block, s32& record, s32& pos
                             record = r;
                             pos = p + 1;
                             found = true;
-                            status = 8;
                             break;
                         } else {
                             magic_count = 0;
                         }
 
-                        if (p <= 0) {
-                            status = 8;
+                        if (p <= 0)
                             break;
-                        }
                         --p;
                     }
                 }
-            } else {
-                status = 1;
             }
 
-            if (found || status == 8)
+            if (found)
                 break;
-            if (--r < 0)
-                return false;
+            --r;
         }
 
         if (found)
             break;
+
         --b;
         if (b < 0) {
             block = 0;
@@ -884,7 +866,11 @@ bool HeroPathTrackLoader::findTrackPointNearestSavePos(s32 playTime, s32* block,
     map_type.copy(map_type_str);
     const bool on_main_field = map_type == "MainField";
 
-    for (s32 i = findLastTrackBlock(); i >= 0; --i) {
+    const s32 search_block = findLastTrackBlock();
+    if (search_block < 0)
+        return false;
+
+    for (s32 i = search_block; i >= 0; --i) {
         const TrackBlock* tb = mTrackBlocks[i];
         if (!tb)
             return false;
