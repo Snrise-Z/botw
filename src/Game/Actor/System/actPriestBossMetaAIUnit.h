@@ -62,7 +62,16 @@ public:
 
 private:
     // 0x00
-    u8 _0[0x3c];
+    u8 _0[0x28];
+
+public:
+    /// Link to the actor the banana mode targets (the "TargetActor" of its child params).
+    // 0x28
+    ksys::act::BaseProcLink mTargetActorLink;
+
+private:
+    // 0x38
+    u8 _38[0x3c - 0x38];
 
 public:
     /// Index of the Priest Boss phase that is currently active (0 = first, 3 = fourth).

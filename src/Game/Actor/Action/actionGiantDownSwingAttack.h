@@ -18,6 +18,8 @@ public:
 
 protected:
     void calc_() override;
+    void onAttackEventStart(const sead::SafeString& as_name) override;
+    void onAttackEventEnd() override;
 
     // static_param at offset 0x138
     const int* mWeaponIdx_s{};

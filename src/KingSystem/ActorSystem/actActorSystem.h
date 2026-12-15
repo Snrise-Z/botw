@@ -10,6 +10,7 @@ class IPlayer;
 
 namespace ksys::act {
 
+class Actor;
 class ActorLinkConstDataAccess;
 class BaseProcCreateTask;
 
@@ -26,6 +27,7 @@ public:
     void onBaseProcMgrCalc();
     void handleActorCreateFailure();
 
+    Actor* getPlayer();
     bool getPlayer(ActorLinkConstDataAccess* accessor);
     bool getPlayerPosition(sead::Vector3f* pos);
 
