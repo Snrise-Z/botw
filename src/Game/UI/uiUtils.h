@@ -66,6 +66,7 @@ act::Player* getPlayerActor(act::Player* player);
 
 enum class EquipmentSlot;
 enum class PouchItemType;
+class ItemSpIconListPart;
 class PouchItem;
 class ScreenEx;
 
@@ -78,12 +79,38 @@ struct WeaponStats {
     int bow_add_value{};
 };
 
+/// The stats of a piece of armour, as read from the actor info data.
+struct ArmorInfo {
+    int defence{};      // 0x00
+    int bonus_id{-1};   // 0x04
+    int bonus_level{};  // 0x08
+    int star_num{};     // 0x0c
+    int effect{-1};     // 0x10
+};
+
+/// The values displayed when describing a food item's cooking effect.
+struct CookEffectDisplayInfo {
+    s32 effect_id{-1};     // 0x00
+    s32 effect_level{};    // 0x04
+    s32 value{};           // 0x08: health recovered, in quarter hearts
+    s32 quarter_hearts{};  // 0x0c
+    s32 _10{};             // 0x10
+    f32 effect_time{};     // 0x14
+    s32 sell_price{};      // 0x18
+};
+
 bool isMasterSwordItem(const PouchItem& item);
 
 int getItemHitPointRecover(const sead::SafeString& name);
 
 void getWeaponStats(const PouchItem& item, WeaponStats* stats);
 int getBowActorInfoAddValue(const sead::SafeString& name);
+
+/// @return the attack power of the weapon or the guard power of the shield with the given name.
+int getItemAttackOrGuardPower(const sead::SafeString& name, bool is_shield);
+
+/// Fills in the stats of the armour with the given name.
+void getArmorInfo(const sead::SafeString& name, ArmorInfo* info);
 
 int getWeaponInventoryLife(const sead::SafeString& name);
 bool isMasterSwordActorName(const sead::SafeString& name);
@@ -172,6 +199,14 @@ eui::TraceGaugeControl* findControlByLayoutTyped(ScreenEx* screen, eui::LayoutEx
 /// Looks up the align pane with the given name in the given layout.
 /// The body (0x71009b0b44) has not been decompiled yet; only its signature is known.
 nn::ui2d::Pane* findAlignPaneByNameMaybe(eui::LayoutEx* layout, const char* name);
+
+/// Updates the cooking-effect icons and text of @a part from @a info.
+/// The body (0x71009b1d74) has not been decompiled yet; only its signature is known.
+void setCookEffectInfoPart(ItemSpIconListPart* part, const CookEffectDisplayInfo& info);
+
+/// Starts closing the parts layout that @a part was built from.
+/// The body (0x71009b2010) has not been decompiled yet; only its signature is known.
+void requestPartLayoutClose(ItemSpIconListPart* part);
 
 /// Moves @p value towards @p target, limited by the frame delta of @p screen.
 f32 approachFloatByFrameRate(ScreenEx* screen, f32* value, f32 target, f32 speed, f32 max_step,

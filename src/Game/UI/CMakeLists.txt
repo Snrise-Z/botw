@@ -24,6 +24,7 @@ target_sources(uking PRIVATE
   uiItemSpIconPart.h
   uiItemSpIconListPart.cpp
   uiItemSpIconListPart.h
+  uiItemSpIconNumPart.h
   uiItemUtil.cpp
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
@@ -95,6 +96,8 @@ target_sources(uking PRIVATE
   uiPaneTouchCheckerTable.h
   uiPaPauseSpIconNewPart.cpp
   uiPaPauseSpIconNewPart.h
+  uiPaShopItemNamePart.cpp
+  uiPaShopItemNamePart.h
   uiPaShopMaterialPart.cpp
   uiPaShopMaterialPart.h
   uiPauseMenuDataMgr.cpp
