@@ -1,6 +1,9 @@
 #pragma once
 
+#include "Game/Actor/actEventBindUnit.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/ActorSystem/actModelBindInfo.h"
 
 namespace uking::action {
 
@@ -16,6 +19,11 @@ public:
     void loadParams_() override;
 
 protected:
+    /// Returns the link of the actor named by the action's parameters in the active event, or
+    /// nullptr if there is none.
+    /// The original dispatches this through EventBind's vtable, so it is virtual.
+    virtual ksys::act::BaseProcLink* getEventActorProcLink();
+
     void calc_() override;
 
     // aitree_variable at offset 0x20
@@ -40,6 +48,12 @@ protected:
     sead::SafeString mUniqueName_d{};
     // dynamic_param at offset 0x80
     sead::SafeString mNodeName_d{};
+
+    // 0x90
+    ksys::act::ModelBindInfo mModelBindInfo;
+    // 0x130
+    EventBindUnit mEventBindUnit;
 };
+KSYS_CHECK_SIZE_NX150(EventBind, 0x140);
 
 }  // namespace uking::action
