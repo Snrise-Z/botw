@@ -61,7 +61,7 @@ public:
     f32 mTVOutputVolume;                        // 0x44
     f32 mBuiltInSpeakerOutputVolume;            // 0x48
     f32 mStereoJackOutputVolume;                // 0x4c
-    u16 _50;                                    // 0x50
+    u16 mEnableFlags;                           // 0x50 (bit 0: stream assets accepted)
     u8 _52[2];                                  // 0x52
     SpeakerBalanceMode mSpeakerBalanceMode[3];  // 0x54
 
