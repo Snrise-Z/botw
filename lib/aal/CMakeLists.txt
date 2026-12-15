@@ -82,8 +82,10 @@ add_library(aal OBJECT
   include/aal/GroupMgr.h
   include/aal/Handle.h
   include/aal/IAssetInfoReadable.h
+  include/aal/IAssetList.h
   include/aal/IAudioFrameProcess.h
   include/aal/IDuckingSource.h
+  include/aal/IGroupFactory.h
   include/aal/Interior.h
   include/aal/Interior4point1ch.h
   include/aal/Interior5point1ch.h
@@ -114,10 +116,12 @@ add_library(aal OBJECT
   include/aal/PlayingStateController.h
   include/aal/RequestIntervalLimiter.h
   include/aal/RequestSoundLimiter.h
+  include/aal/RollOffCurve.h
   include/aal/RollOffCurveReader.h
   include/aal/RollOffCurveStrategyExp.h
   include/aal/RollOffCurveStrategyInv.h
   include/aal/RollOffCurveStrategyLinear.h
+  include/aal/RollOffModel.h
   include/aal/RollOffCurveXmlReader.h
   include/aal/RollOffCurveXmlWriter.h
   include/aal/SDKFoundation.h
@@ -238,6 +242,10 @@ add_library(aal OBJECT
   src/aal/GroupDucker.cpp
   src/aal/GroupFolder.cpp
   src/aal/GroupLimiter.cpp
+  src/aal/IAssetInfoReadable.cpp
+  src/aal/IAssetList.cpp
+  src/aal/IGroupFactory.cpp
+  src/aal/ISpeakerBalanceSupplier.cpp
   src/aal/LimiterUtil.cpp
   src/aal/ListenerPoser.cpp
   src/aal/LoopAssetListReader.cpp
@@ -254,6 +262,7 @@ add_library(aal OBJECT
   src/aal/RollOffCurveReader.cpp
   src/aal/RollOffCurveStrategy.cpp
   src/aal/RollOffCurveXmlReader.cpp
+  src/aal/RollOffCurveXmlReaderLoad.cpp
   src/aal/RollOffCurveXmlWriter.cpp
   src/aal/SDKFoundation.cpp
   src/aal/Settings.cpp
