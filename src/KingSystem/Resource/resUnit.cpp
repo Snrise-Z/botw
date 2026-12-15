@@ -423,9 +423,9 @@ bool ResourceUnit::isCacheClearRequested() const {
 }
 
 // NON_MATCHING: codegen only: clang lowers the status switch to range checks instead of the
-// original jump table, keeps the unit heap in a register across the arena calls rather than
-// reloading it, and performs the heap-size arithmetic in 32-bit instead of 64-bit; the calls,
-// branches and semantics are identical.
+// original jump table, assigns the heap, alignment and resource temporaries to different
+// registers, and evaluates the heap-size sum in 32-bit rather than 64-bit, so a few independent
+// loads and helper calls are scheduled differently; the calls, branches and stored values match.
 void ResourceUnit::reallocate(void* buffer) {
     if (returnFalse())
         stubbedLogFunction();
@@ -539,7 +539,7 @@ void ResourceUnit::reallocate(void* buffer) {
             }
             memcpy(data, resource->getRawData(), resource_size);
             mLoadArg.load_data_buffer = data;
-        } else if (buffer) {
+        } else {
             memcpy(buffer, resource->getRawData(), resource_size);
         }
     } else {
@@ -558,12 +558,12 @@ void ResourceUnit::reallocate(void* buffer) {
 
         {
             sead::ScopedCurrentHeapSetter heap_setter(mHeap);
-            if (mResource) {
+            if (mStatus == Status::Unloaded && mResource) {
                 sead::ResourceMgr::instance()->unload(mResource);
                 mResource = nullptr;
             }
-            ResourceMgrTask::instance()->removeUnitFromArena(&mHeap, nullptr, mArena2);
         }
+        ResourceMgrTask::instance()->removeUnitFromArena(&mHeap, nullptr, mArena2);
         mHeap = nullptr;
     }
 
@@ -625,7 +625,7 @@ void ResourceUnit::reallocate(void* buffer) {
     }
 
     mStatus = Status::Loaded;
-    if (!mInfoAllocSize)
+    if (mRefCount == 0)
         mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
     mStatusFlags.set(StatusFlag::ResourceReallocated);
 
