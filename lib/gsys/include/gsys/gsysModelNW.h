@@ -1,10 +1,16 @@
 #pragma once
 
-#include <gsys/gsysModelUnit.h>
+#include <basis/seadTypes.h>
+#include <common/aglGPUMemAddr.h>
+#include <math/seadMatrix.h>
 #include <nn/g3d/g3d_ModelObj.h>
 #include <nn/gfx/gfx_MemoryPool.h>
 #include <nn/gfx/gfx_Types.h>
 #include <prim/seadDelegate.h>
+
+#include "gsys/gsysModelAutoAnimation.h"
+#include "gsys/gsysModelRenderUnitNW.h"
+#include "gsys/gsysModelUnit.h"
 
 namespace agl {
 class DrawContext;
@@ -12,9 +18,7 @@ class DrawContext;
 
 namespace gsys {
 
-class ModelAutoAnimation;
 class ModelDynamicEnvInfo;
-class ModelRenderUnitNW;
 
 // XXX: bad name. This doesn't reflect the fact that ModelNW is a ModelUnit, not a Model.
 // TODO
@@ -24,16 +28,78 @@ class ModelNW : public ModelUnit,
     SEAD_RTTI_OVERRIDE(ModelNW, ModelUnit)
 
 public:
-    struct BoneCallbackArg;
+    struct BoneCallbackArg {
+        u32 mFlags;                // 0x00
+        u8 _04[0x4];               // 0x04
+        sead::Matrix44f* mMatrix;  // 0x08
+        u64 mValue;                // 0x10
+    };
+
+    /// Argument used to (re)create a model unit.
+    struct CreateArg {
+        CreateArg();
+
+        nn::g3d::ResModel* mResModel;        // 0x00
+        int mLodLevelNum;                    // 0x08
+        int mBufferNum;                      // 0x0c
+        ModelAutoAnimation* mAutoAnimation;  // 0x10
+        bool mCreateLocalLightMap;           // 0x18
+        bool mCreateDynamicEnvInfo;          // 0x19
+    };
+
+    /// State that is preserved when a render unit is recreated.
+    struct RenderUnitInitData {
+        u8 mValid;                  // 0x00
+        u8 _01[0x3];                // 0x01
+        u32 mPassPriority;          // 0x04
+        u8 mSubMeshPriorities[15];  // 0x08
+    };
+
+    /// Per-material data stored in the material object's user data pointer.
+    struct MaterialUserData {
+        ModelNW* mModel;     // 0x00
+        u16 mMaterialIndex;  // 0x08
+        u8 _0a[0x6];         // 0x0a
+        u32 _10;             // 0x10
+    };
 
     using BoneCallback = sead::IDelegate1<BoneCallbackArg*>;
     using BoneCallbackStorage = sead::AnyDelegate1<BoneCallbackArg*>;
 
+    ModelNW();
+    ~ModelNW() override;
+
+    bool initialize(nn::g3d::ResModel* res_model, int lod_level_num, sead::Heap* heap);
+    bool initialize(const CreateArg& arg, sead::Heap* heap);
+
+    static int getSubMeshRangeNum(int lod, int num);
+
+    bool createLocalLightMapObj(sead::Heap* heap, bool create_draw_array);
+    void setShapeInstanceValue(float value);
+    void setDisplayListDirty();
+    void setDisplayListDirty(int lod);
+
+    static void getMaterialUserData(ModelNW** model, u16* index, const void* user_data);
+
+    void setCallbackBoneIndex(int bone_index);
+
+    static void BoneVisibilityCallback(nn::g3d::ModelObj* obj, int bone_index);
+    static void MaterialVisibilityCallback(nn::g3d::ModelObj* obj, int material_index);
+    static void TextureChangeCallback(nn::g3d::MaterialObj* material, int material_index);
+
+    ModelRenderUnitNW* createRenderUnit_(int shape_index, RenderUnitInitData* init_data, u64 size,
+                                         sead::Heap* heap);
+    bool initRenderUnit_(ModelRenderUnitNW* render_unit, int shape_index,
+                         const RenderUnitInitData& init_data, sead::Heap* heap);
+
     const nn::g3d::SkeletonObj* getSkeletonObj() const { return mModelObj.GetSkeleton(); }
 
 protected:
+    ModelUnitDrawArray* createDrawArray(const ModelUnitDrawArray::CreateArg& arg,
+                                        sead::Heap* heap) override;
+
     virtual void drawDetail(agl::DrawContext* context) const;
-    virtual void createRenderUnitNW(int, sead::Heap* heap);
+    virtual ModelRenderUnitNW* createRenderUnitNW(int shape_index, sead::Heap* heap);
 
     virtual void calcBounding_();  // NOLINT(bugprone-virtual-near-miss)
     virtual void calcGPUSkinning_();
@@ -42,28 +108,29 @@ protected:
               nn::g3d::WorldMtxManip& world_mtx_manip) override;
 
 private:
-    u8 _168;
-    nn::g3d::ModelObj mModelObj;
-    u8 _200;
-    u8 _201;
-    s8 mBufferNum;
-    u8 _203;
-    u8 _204;
-    u8 _205;
-    u8 _206;
-    u8 _207;
-    u32 _208;
-    ModelRenderUnitNW** mRenderUnits;
-    ModelAutoAnimation* mAutoAnimation;
-    ModelDynamicEnvInfo* mDynamicEnvInfo;
-    void* _228;
-    void* _230;
-    void* _238;
-    BoneCallbackStorage mBoneCallback;
-    void* _260;
-    int _268;
-    void* _270;
-    nn::gfx::MemoryPool mMemoryPool;
+    u8 calcDisplayListDirtyMask() const {
+        return static_cast<u8>((mDisplayListDirtyMask & 0xf0) | ((1 << mBufferNum) + 0xff));
+    }
+
+    u8 mLodLevelNum = 4;          // 0x0d8
+    nn::g3d::ModelObj mModelObj;  // 0x0e0
+
+    u8 mFlags = 0;                                   // 0x170
+    u8 mDisplayListDirtyMask = 0;                    // 0x171
+    u8 mBufferNum = 2;                               // 0x172
+    u8 _173 = 0;                                     // 0x173
+    u8 _174 = 0xff;                                  // 0x174
+    u32 _178 = 0;                                    // 0x178
+    ModelRenderUnitNW** mRenderUnits = nullptr;      // 0x180
+    ModelAutoAnimation* mAutoAnimation = nullptr;    // 0x188
+    ModelDynamicEnvInfo* mDynamicEnvInfo = nullptr;  // 0x190
+    void* _198 = nullptr;                            // 0x198
+    void* _1a0 = nullptr;                            // 0x1a0
+    u64 _1a8;                                        // 0x1a8
+    BoneCallbackStorage mBoneCallback;               // 0x1b0
+    agl::GPUMemAddrBase mBlockBuffer;                // 0x1d0
+    nn::gfx::MemoryPool mMemoryPool;                 // 0x1e8
 };
+KSYS_CHECK_SIZE_NX150(ModelNW, 0x308);
 
 }  // namespace gsys

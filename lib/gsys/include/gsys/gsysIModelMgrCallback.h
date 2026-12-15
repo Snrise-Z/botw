@@ -24,6 +24,9 @@ public:
     virtual void onRemoveModel(Model* model);
     virtual void callback7();
     virtual void callback8();
+    virtual void callback9();
+    virtual void onAddModelUnitNW(ModelUnit* unit, sead::Heap* heap);
+    virtual void onRemoveModelUnitNW(ModelUnit* unit);
 };
 
 }  // namespace gsys

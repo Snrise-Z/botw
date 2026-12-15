@@ -38,6 +38,12 @@ KSYS_CHECK_SIZE_NX150(RayCastHelper, 0x108);
 
 namespace uking::act {
 
+/// Casts a ray from @a start to @a end after adding @a y_offset to the Y coordinate of both
+/// positions. Writes the hit position and hit normal, and optionally some hit information, to the
+/// output pointers. Returns whether the ray hit.
+bool rayCastSimple(const sead::Vector3f& start, const sead::Vector3f& end, sead::Vector3f* hit_pos,
+                   sead::Vector3f* hit_normal, void* hit_info, f32 y_offset);
+
 /// Casts a ray from @a start along @a dir for up to @a dist units and stores the ground hit
 /// position in @a hit_pos. Returns whether the ray hit the ground.
 bool raycastBgAlongDirMaybe(f32 dist, sead::Vector3f* hit_pos, const sead::Vector3f& start,

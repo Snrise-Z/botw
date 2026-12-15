@@ -105,17 +105,6 @@ void SetTextureInfoFromTexMap(nn::ui2d::TextureInfo* info, const nn::ui2d::TexMa
 agl::utl::MultiFilter* InitializeMultiFilter(sead::Heap* heap, const nn::ui2d::Pane& pane,
                                              LayoutEx* layout);
 
-/// A direction a box cursor can be moved in.
-enum class Direction {
-    Up,
-    Down,
-    Left,
-    Right,
-};
-
-/// The angle (in radians) a box cursor node lies at in the given direction.
-f32 GetRadAngleOfDirection(Direction direction);
-
 /// Finds the extra user data with the given name in a layout resource's list.
 const nn::ui2d::ResExtUserData* FindExtUserDataFromList(const nn::ui2d::ResExtUserDataList* list,
                                                         const char* name);

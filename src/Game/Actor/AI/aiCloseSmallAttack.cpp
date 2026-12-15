@@ -6,4 +6,12 @@ CloseSmallAttack::CloseSmallAttack(const InitArg& arg) : CloseSmallAttackBase(ar
 
 CloseSmallAttack::~CloseSmallAttack() = default;
 
+const char* CloseSmallAttack::getStepActionName() const {
+    return "ステップ";
+}
+
+const char* CloseSmallAttack::getSmallAttackActionName() const {
+    return "小攻撃";
+}
+
 }  // namespace uking::ai

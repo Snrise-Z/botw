@@ -19,13 +19,16 @@ target_sources(uking PRIVATE
     UI/euiAnimator.cpp
     UI/euiAnimatorSet.h
     UI/euiBoundingEx.h
+    UI/euiBoxCursorControl.cpp
     UI/euiBoxCursorControl.h
     UI/euiBoxCursorMgr.h
     UI/euiAnimator.h
     UI/euiAnimButton.h
+    UI/euiBoxCursorNode.h
     UI/euiButtonBase.h
     UI/euiButtonGroup.cpp
     UI/euiButtonGroup.h
+    UI/euiCapturePane.cpp
     UI/euiCapturePane.h
     UI/euiCheckButton.cpp
     UI/euiCheckButton.h
@@ -92,6 +95,7 @@ target_sources(uking PRIVATE
     UI/euiScalableFontMgr.cpp
     UI/euiScalableFontMgr.h
     UI/euiScreenMgr.cpp
+    UI/euiSelectButton.cpp
     UI/euiSelectButton.h
     UI/euiSharcArchive.cpp
     UI/euiSharcArchive.h

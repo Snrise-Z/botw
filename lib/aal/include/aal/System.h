@@ -34,6 +34,7 @@ class FinalFxMgr;
 class GroupMgr;
 class ListenerMgr;
 class MemoryPoolManager;
+class Meter;
 class SDKFoundation;
 class Settings;
 class ShapeMgr;
@@ -127,6 +128,7 @@ public:
 #pragma pack(pop)
 
     friend class SystemAccessor;
+    friend class Meter;
 
     System() = default;
     ~System() { finalize(); }

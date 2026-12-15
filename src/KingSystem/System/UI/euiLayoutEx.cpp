@@ -8,6 +8,7 @@
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 #include <prim/seadSafeString.h>
 
+#include "KingSystem/System/UI/euiBoxCursorNode.h"
 #include "KingSystem/System/UI/euiCapturePane.h"
 #include "KingSystem/System/UI/euiDynamicCaptureUsePictureEx.h"
 #include "KingSystem/System/UI/euiDynamicCaptureUseWindowEx.h"
@@ -33,9 +34,9 @@ LayoutEx::LayoutEx(Screen* screen)
 
 LayoutEx::~LayoutEx() {}
 
-// NON_MATCHING: the library model of nn::ui2d::Pane::CalculateContext is eight bytes shorter than
-// the original's (a trailing byte at 0x28 is not modelled), so the value-initialised context sits
-// eight bytes further into the frame and fewer bytes are zeroed; the calls and the logic match.
+// NON_MATCHING: codegen only. The compiler also zeroes the trailing padding of the
+// value-initialised context, so a few more bytes are cleared than in the original; the calls and
+// the logic match.
 void LayoutEx::CalculateImpl(nn::ui2d::DrawInfo& draw_info, bool arg) {
     if (GetPane() == nullptr)
         return;
@@ -371,7 +372,7 @@ void ApplyCaptureUse(nn::ui2d::Pane* pane, LayoutEx* layout) {
     for (u32 i = 0; i < count; ++i) {
         auto* material = reinterpret_cast<MultiFilterMaterial*>(pane->GetMaterial(i));
         if (index < static_cast<s32>(material->mTexMapCounts & 0x3))
-            material->mTexMap[index].mTexture = &capture->mTextureInfo;
+            material->mTexMap[index].mTexture = &capture->getTextureInfo();
     }
 }
 
