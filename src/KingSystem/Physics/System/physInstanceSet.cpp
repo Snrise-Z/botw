@@ -1,8 +1,14 @@
 #include "KingSystem/Physics/System/physInstanceSet.h"
 #include <gsys/gsysModel.h>
 #include <gsys/gsysModelUnit.h>
+#include <math/seadMathCalcCommon.h>
 #include "KingSystem/Physics/CharacterController/physCharacterController.h"
+#include "KingSystem/Physics/Cloth/physClothResource.h"
+#include "KingSystem/Physics/Cloth/physClothSet.h"
+#include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
+#include "KingSystem/Physics/Ragdoll/physRagdollConfig.h"
 #include "KingSystem/Physics/Ragdoll/physRagdollInstance.h"
+#include "KingSystem/Physics/Rig/physModelBoneAccessor.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodySet.h"
 #include "KingSystem/Physics/System/physCollisionInfo.h"
 #include "KingSystem/Physics/System/physContactInfoParam.h"
@@ -143,6 +149,22 @@ void InstanceSet::sub_7100FBA9BC() {
         mCharacterController->sub_7100F5EC30();
 }
 
+void InstanceSet::enableContactLayer(phys::ContactLayer layer) {
+    bool sensor = phys::getContactLayerType(layer) != ContactLayerType::Entity;
+
+    for (auto& rb : mRigidBodySets) {
+        rb.enableContactLayer(layer);
+    }
+    if (sensor)
+        return;
+
+    if (mRagdollInstance != nullptr)
+        mRagdollInstance->enableContactLayer(layer);
+
+    if (mCharacterController != nullptr)
+        mCharacterController->enableContactLayer(layer);
+}
+
 void InstanceSet::sub_7100FBACE0(phys::ContactLayer layer) {
     bool sensor = phys::getContactLayerType(layer) != ContactLayerType::Entity;
 
@@ -205,6 +227,72 @@ RigidBody* InstanceSet::findRigidBody(const sead::SafeString& name) const {
             return p;
     }
     return nullptr;
+}
+
+// NON_MATCHING: the conditions are reordered/reassociated relative to the original (register
+// allocation of the ragdoll/support-bone checks and the scale validity test differ), so the frame
+// is 16 bytes larger and one more callee-saved register is used; the logic is identical.
+void InstanceSet::setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f32 scale) {
+    const bool scale_unchanged = sead::Mathf::equalsEpsilon(mScale, scale);
+
+    if (mModel != nullptr) {
+        bool ragdoll_active = false;
+        if (mRagdollInstance != nullptr)
+            ragdoll_active =
+                mRagdollInstance->getWorldState() == RagdollInstance::WorldState::AddedToWorld;
+
+        if (ragdoll_active || mSupportBoneWork != nullptr || mLinkMatricesMaybe.size() > 0 ||
+            mClothSet != nullptr)
+            mModel->setMtx(mtx);
+    }
+
+    if (mRagdollInstance != nullptr && mModelBoneAccessor != nullptr) {
+        const bool added =
+            mRagdollInstance->getWorldState() == RagdollInstance::WorldState::AddedToWorld;
+        if (mSupportBoneWork != nullptr || added)
+            mModelBoneAccessor->copyModelPoseToHavok(added ? ModelBoneAccessor::EnableScale::No :
+                                                             ModelBoneAccessor::EnableScale::Yes);
+    }
+
+    for (auto& set : mRigidBodySets) {
+        if (a2)
+            set.removeFromWorld();
+        set.setTransform(mtx);
+        if (!scale_unchanged)
+            set.setScale(scale);
+    }
+
+    setMtx_x(mtx, a2, a3, false);
+
+    if (mRagdollInstance != nullptr) {
+        if (a2)
+            mRagdollInstance->removeFromWorld();
+        mRagdollInstance->setTransform(mtx);
+        if (!scale_unchanged)
+            mRagdollInstance->setScale(scale / mScale);
+    }
+
+    if (mCharacterController != nullptr) {
+        mCharacterController->sub_7100F60500(mtx);
+        if (!scale_unchanged)
+            mCharacterController->sub_7100F5E95C(scale);
+    }
+
+    if (mNavMeshCharacter != nullptr) {
+        mNavMeshCharacter->sub_7100F765E8(sead::Vector3f(mtx.m[0][3], mtx.m[1][3], mtx.m[2][3]));
+        mNavMeshCharacter->sub_7100F76694(sead::Vector3f(mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]));
+        if (!scale_unchanged && !sead::Mathf::isNan(scale) &&
+            sead::Mathf::abs(scale) <= sead::Mathf::maxNumber() &&
+            mNavMeshCharacter->getSearchRadiusScale() != scale) {
+            mNavMeshCharacter->setSearchRadiusScale(scale);
+        }
+    }
+
+    if (mClothSet != nullptr)
+        mFlags.set(Flag::DisableDraw);
+    mScale = scale;
+    mFlags.reset(Flag::MtxDirty);
+    mFlags.set(Flag::MtxApplied);
 }
 
 // NON_MATCHING: the original loop body reloads the link matrix pointer after the potentially

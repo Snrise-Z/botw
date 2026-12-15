@@ -30,8 +30,8 @@ bool navMeshCharacterTypeFromText(NavMeshCharacterType& value, const sead::SafeS
 /// itself and its remaining fields are still undecompiled.
 class NavMeshCharacter {
 public:
-    // The second parameter's type is inferred; the (still undecompiled) constructor ignores it.
     NavMeshCharacter(const sead::SafeString& name, hkaiWorld* world);
+    virtual ~NavMeshCharacter();
     void init(const NavMeshCharacterParam& param, sead::Heap* heap, HavokAI* havokAI);
 
     /// Asynchronously queries the nav mesh for the position closest to @a pos within @a radius,
@@ -68,6 +68,19 @@ public:
     f32 getSearchRadius() const { return mSearchRadius; }
     f32 getSearchRadiusScale() const { return mSearchRadiusScale; }
 
+    /// Sets the character's Havok position.
+    void sub_7100F765E8(const sead::Vector3f& pos);
+    /// Sets the direction used for the character's nav mesh searches.
+    void sub_7100F76694(const sead::Vector3f& dir);
+
+    /// Sets the scale applied to the character's nav mesh searches.
+    void setSearchRadiusScale(f32 scale) {
+        mCS.lock();
+        mSearchRadiusScale = scale;
+        mFlags.fetchOr(0x10);
+        mCS.unlock();
+    }
+
     /// Sets the distance within which the character considers it has reached its goal.
     void setGoalDistanceTolerance(f32 tolerance);
 
@@ -100,7 +113,6 @@ public:
 
 private:
     // TODO: name the remaining fields once NavMeshCharacter is decompiled.
-    u8 _0[0x8];  // 0x0
 
 public:
     /// The Havok AI character that drives the actual movement.

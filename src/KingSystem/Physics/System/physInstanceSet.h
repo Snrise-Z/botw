@@ -27,13 +27,17 @@ namespace ksys::phys {
 
 class CharacterController;
 class CharacterFormSet;
+class ClothResource;
 class ClothSet;
 class CollisionInfo;
 class ContactPointInfo;
+class ModelBoneAccessor;
 class NavMeshCharacter;
 class ParamSet;
+class RagdollController;
 class RagdollInstance;
 class RigidBodySet;
+class SupportBoneWork;
 class SystemGroupHandler;
 class UserTag;
 
@@ -62,6 +66,11 @@ public:
         InDemo = 1 << 25,
         /// A full re-derivation of the instance's transforms was requested.
         ResetTransform = 1u << 31,
+    };
+
+    enum class Flag2 : u32 {
+        /// Map-const passive actors are only initialised when this flag is set.
+        AllowMapConstPassive = 1 << 20,
     };
 
     InstanceSet(const sead::SafeString& actor_name, const sead::SafeString& actor_profile,
@@ -108,6 +117,12 @@ public:
     void setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f32 scale);
     void setMtx_x(const sead::Matrix34f& mtx, bool a2, bool a3, bool a4);
     void sub_7100FBB4B4();
+    /// Initialises the instance's physics from @a user_tag and its parameters.
+    bool init(UserTag* user_tag, res::RagdollBlendWeight* ragdoll_blend_weight,
+              res::RagdollConfigList* ragdoll_config_list, sead::Heap* heap, sead::Heap* heap2,
+              sead::DirectResource* res, bool a7);
+    /// Creates or replaces the instance's model and rebuilds the physics attached to it.
+    bool setModel(gsys::Model* model, sead::Heap* heap, f32 scale);
     void* findX(const sead::SafeString& a1, const sead::SafeString& a2) const;
     RigidBody* findRigidBody(const sead::SafeString& name) const;
     RigidBodySet* findBodyGroupByName(const sead::SafeString& name) const;
@@ -157,8 +172,7 @@ private:
     sead::SafeString mName;
     const ParamSet* mParamSet;
     sead::TypedBitFlag<Flag> mFlags;
-    u16 _24{};
-    u16 _26{};
+    sead::TypedBitFlag<Flag2> mFlags2;  // 0x24
     gsys::Model* mModel{};
     f32 mScale = 1.0f;
     UserTag* mUserTag{};
@@ -171,19 +185,19 @@ private:
     CharacterFormSet* mCharacterFormSet{};
 
     RagdollInstance* mRagdollInstance{};
-    sead::Buffer<void*> _98;
+    sead::Buffer<RagdollController*> mRagdollControllers;  // 0x98
     ContactPointInfo* mRagdollContactPointInfo{};
     res::Handle* mRagdollResHandle{};
     res::RagdollBlendWeight* mRagdollBlendWt{};
     res::RagdollConfigList* mRagdollConfigList{};
 
     res::Handle* mClothResHandle{};
-    sead::DirectResource* mClothRes{};
+    ClothResource* mClothResource{};
     ClothSet* mClothSet{};
 
     res::Handle* mSupportBoneResHandle{};
-    void* _e8{};
-    void* _f0{};
+    SupportBoneWork* mSupportBoneWork{};      // 0xe8
+    ModelBoneAccessor* mModelBoneAccessor{};  // 0xf0
 
     NavMeshCharacter* mNavMeshCharacter{};
     sead::Buffer<void*> _100;
@@ -198,6 +212,17 @@ private:
     /// Handlers currently assigned to the instance's rigid bodies; may differ from the ones
     /// created above when the actor swaps in a shared handler.
     SystemGroupHandler* mAssignedSystemGroupHandlers[2];
+
+private:
+    void initRigidBodies(sead::Heap* heap, sead::Heap* heap2);
+    void sub_7100FB8F10(sead::Heap* heap, sead::Heap* heap2);
+    void sub_7100FB90C4(sead::Heap* heap);
+    void sub_7100FB9378(sead::Heap* heap);
+    void sub_7100FB9928(sead::Heap* heap);
+    bool sub_7100FBE4E4(sead::Heap* heap, bool a2);
+    bool sub_7100FBEC48(sead::Heap* heap);
+    bool sub_7100FBF368(sead::Heap* heap, sead::DirectResource* res, sead::Heap* heap2);
+    bool sub_7100FBF87C(sead::Heap* heap, sead::DirectResource* res, sead::Heap* heap2);
 };
 KSYS_CHECK_SIZE_NX150(InstanceSet, 0x198);
 

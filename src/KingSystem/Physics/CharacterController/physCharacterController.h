@@ -16,6 +16,9 @@ class CharacterController {
 public:
     void sub_7100F5EC30();
     void sub_7100F60604();
+    void sub_7100F5E9D0();
+    void sub_7100F60500(const sead::Matrix34f& mtx);
+    void sub_7100F5E95C(f32 scale);
     /// Sets the controller's rigid body fixed state.
     /// The body (0x7100f62bc0) has not been decompiled yet; only its signature is known.
     void sub_7100F62BC0(bool fixed);

@@ -46,6 +46,11 @@ public:
     void copyModelPoseToHavok(EnableScale enable_scale) const;
     void copyHavokPoseToModel(EnableScale enable_scale) const;
 
+    /// Stops copyHavokPoseToModel from updating the model transform of the bone at @a bone_idx.
+    void disableModelPoseUpdate(int bone_idx) {
+        mBoneAccessKeys(bone_idx).mUpdateModelPose = false;
+    }
+
     /// Overrides the scale handling of copyModelPoseToHavok.
     /// 0 = use the caller's EnableScale argument, 1 = never copy scale, 2 = always copy scale.
     static int& getScaleMode();
