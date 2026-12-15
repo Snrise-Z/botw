@@ -12,10 +12,17 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+    bool isChangeable() const override;
 
 protected:
+    // 0x38
+    bool mAutoAimEnabled{};
+    // 0x39
+    bool mAutoAimHiddenEnabled{};
 };
+KSYS_CHECK_SIZE_NX150(SeqHiddenOctarockSearch, 0x40);
 
 }  // namespace uking::ai

@@ -7,8 +7,8 @@
 #include <utility/aglTextureDataInitializerRAW.h>
 #include <utility/aglTextureTileConverter.h>
 
-// nnsdk ships an older nn/image.h that comes first in the include path and shadows the game's
-// header, so pull the game's header in by path.
+// nnsdk ships an older nn/image.h that shadows the NintendoSDK one on the include path, so pull
+// the NintendoSDK header in by path. It declares the full 0x50-byte JpegDecoder layout.
 #include "../../../lib/NintendoSDK/include/nn/image.h"
 
 #include "KingSystem/Graphics/aglGPUMemAddrBase.h"
@@ -72,9 +72,7 @@ void PictureResource::releaseTextureSlot1() {
 // decoded texture size and the GPU memory alignment end up in different registers, and the
 // allocatable-size check is ordered differently), and the original also keeps the dead
 // default-value stores of the not-yet-constructed GPU address on the tryAllocBuffer failure path.
-// The stack frame is 0xe0 instead of 0x100 because the pinned nn::image header only declares the
-// first 0x38 bytes of nn::image::JpegDecoder (the 0x50-byte EXIF tail is missing). All calls,
-// checks and results are identical.
+// All calls, checks and results are identical.
 bool PictureResource::decodeJpegIntoSlot(s32 decode_param, bool slot1) {
     if (slot1)
         releaseTextureSlot1();

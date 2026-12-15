@@ -9,7 +9,6 @@ class ViewWait : public ksys::act::ai::Ai {
     SEAD_RTTI_OVERRIDE(ViewWait, ksys::act::ai::Ai)
 public:
     explicit ViewWait(const InitArg& arg);
-    ~ViewWait() override;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void loadParams_() override;
