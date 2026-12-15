@@ -64,6 +64,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelSceneBuffer.h
   include/gsys/gsysModelSceneComponent.h
   include/gsys/gsysModelSceneContext.h
+  include/gsys/gsysModelSceneDebug.h
   include/gsys/gsysModelSceneEnv.h
   include/gsys/gsysModelSceneFx.h
   include/gsys/gsysModelSceneGI.h
@@ -203,6 +204,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelSceneComponent.cpp
   src/gsys/gsysModelSceneConfig.cpp
   src/gsys/gsysModelSceneContext.cpp
+  src/gsys/gsysModelSceneDebug.cpp
   src/gsys/gsysModelSceneEnv.cpp
   src/gsys/gsysModelSceneFx.cpp
   src/gsys/gsysModelSceneGI.cpp

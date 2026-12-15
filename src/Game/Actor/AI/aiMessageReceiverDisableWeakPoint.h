@@ -1,0 +1,20 @@
+#pragma once
+
+#include "Game/Actor/System/actMessageReceiverLink.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys {
+class Message;
+}
+
+namespace uking::ai {
+
+/// Receives the message that disables this actor's weak point, and remembers the sender.
+class MessageReceiverDisableWeakPoint : public uking::act::MessageReceiverLink {
+public:
+    int receive(const ksys::Message& message) override;
+    void resetPayload() override;
+};
+KSYS_CHECK_SIZE_NX150(MessageReceiverDisableWeakPoint, 0x38);
+
+}  // namespace uking::ai
