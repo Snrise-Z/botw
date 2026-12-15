@@ -105,6 +105,8 @@ public:
     }
 
 private:
+    friend class BoxCursorControl;
+
     s32 mNumScreens;      // 0x28
     Screen** mScreens;    // 0x30
     s32 mNumRenderTypes;  // 0x38

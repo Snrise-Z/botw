@@ -22,6 +22,7 @@ public:
     ~CCAccessor();
 
     void changeMotionType(phys::CharacterController* cc, MotionType motion_type);
+    void saveMotionType(phys::CharacterController* cc);
     /// Returns @a actor's character controller, or null if @a actor is null.
     phys::CharacterController* getCharacterController(Actor* actor);
     void resetRigidBodyMotion(Actor* actor);

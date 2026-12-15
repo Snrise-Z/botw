@@ -110,8 +110,8 @@ private:
     u8 _10[0x8];  // 0x10
 
 public:
-    /// Handler of the pending nav mesh path query, if any.
-    void* mPathQueryHandler;  // 0x18
+    /// The Havok AI system this character is registered with.
+    HavokAI* mHavokAI;  // 0x18
 
 private:
     u8 _20[0x194 - 0x20];             // 0x20
