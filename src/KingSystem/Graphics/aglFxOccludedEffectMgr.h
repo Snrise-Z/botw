@@ -13,6 +13,10 @@ namespace agl::fx {
 /// The manager that owns the occluded effects.
 class OccludedEffectMgr {
 public:
+    /// One vertex of an occluded effect's volume mesh.
+    // TODO: the vertex layout has not been decompiled yet.
+    struct Vtx;
+
     /// The resource data shared by the occluded effects.
     class Resource {
     public:
