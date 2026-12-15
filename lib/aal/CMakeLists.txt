@@ -43,6 +43,7 @@ add_library(aal OBJECT
   include/aal/Cone.h
   include/aal/ConeFactory.h
   include/aal/Curve.h
+  include/aal/Curve3DDrawArg.h
   include/aal/comm/Command.h
   include/aal/CustomCurve.h
   include/aal/CustomCurveReader.h
@@ -163,6 +164,7 @@ add_library(aal OBJECT
   include/aal/UnifiablePosition.h
   include/aal/UnifierSpeakerBalanceTable.h
   include/aal/UnitDistanceCurve.h
+  include/aal/UnitDistanceCurve3DDraw.h
   include/aal/UnitDistanceCurveReader.h
   include/aal/UnitDistanceCurveXmlReader.h
   include/aal/UnitDistanceCurveXmlWriter.h
@@ -286,9 +288,9 @@ add_library(aal OBJECT
   src/SpatialCalculatorPool.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
-  src/dummy.cpp
   src/SpatialSetting.cpp
   src/StopWatch.cpp
+  src/dummy.cpp
   src/System.cpp
 )
 

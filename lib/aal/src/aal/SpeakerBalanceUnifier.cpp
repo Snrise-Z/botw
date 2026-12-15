@@ -543,9 +543,9 @@ void SpeakerBalanceUnifier::initParams_() {
     if (mListenerSpeakerBalances.isBufferReady()) {
         for (s32 i = 0; i < mListenerSpeakerBalances.size(); ++i) {
             ListenerSpeakerBalance& balance = mListenerSpeakerBalances[i];
-            for (s32 j = 0; j < 6; ++j)
+            for (s32 j = 0; j < cNumChannelsPerDevice; ++j)
                 balance.mVolume[DeviceType::TV][j] = 0.0f;
-            for (s32 j = 0; j < 6; ++j)
+            for (s32 j = 0; j < cNumChannelsPerDevice; ++j)
                 balance.mFaders[DeviceType::TV][j].setValueImmediate(0.0f);
         }
     }
