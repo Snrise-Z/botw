@@ -2,6 +2,7 @@
 
 namespace uking::action {
 
+// NON_MATCHING: the compiler groups and orders the member initializations differently.
 GetUpBase::GetUpBase(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 GetUpBase::~GetUpBase() = default;
