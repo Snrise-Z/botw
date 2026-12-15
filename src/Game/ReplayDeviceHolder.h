@@ -11,8 +11,10 @@ namespace uking {
 /// Owns a device and tracks whether it has been registered with the input replay manager.
 class ReplayDeviceHolder {
     SEAD_RTTI_BASE(ReplayDeviceHolder)
+    friend class ReplayableController;
+
 public:
-    ReplayDeviceHolder() = default;
+    ReplayDeviceHolder();
     virtual ~ReplayDeviceHolder();
 
 private:
