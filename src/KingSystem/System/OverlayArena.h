@@ -68,6 +68,12 @@ public:
                                  sead::Heap::HeapDirection direction, res::ResourceUnit* unit,
                                  bool x);
 
+    /// Returns whether the arena's heap has a free block large enough to hold a resource of the
+    /// given size when it is relocated below `heap` by defragmentation.
+    bool isFreeBlockAvailable(sead::Heap* heap, u32 size);
+    /// Returns whether the arena's heap can be defragmented to make room for `size`.
+    bool isDefragmentationPossible(sead::Heap* heap, u32 size);
+
     void addSize(s32 size);
     void addSize2(s32 size);
 
