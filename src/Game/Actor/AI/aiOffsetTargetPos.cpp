@@ -14,6 +14,10 @@ void OffsetTargetPos::enter_(ksys::act::ai::InlineParamPack* params) {
     TargetActorPos::enter_(params);
 }
 
+void OffsetTargetPos::calc_() {
+    TargetActorPos::calc_();
+}
+
 void OffsetTargetPos::leave_() {
     TargetActorPos::leave_();
 }
@@ -26,5 +30,7 @@ void OffsetTargetPos::loadParams_() {
     getStaticParam(&mSideDist_s, "SideDist");
     getStaticParam(&mIsRandSide_s, "IsRandSide");
 }
+
+void OffsetTargetPos::getBasePos(sead::Vector3f*) const {}
 
 }  // namespace uking::ai

@@ -33,6 +33,9 @@ public:
     bool hasAncientPowUpEffect();
     bool hasWakeWindArmorEffect();
 
+    /// FIXME: not decompiled yet; sends messages to the armor actors.
+    void x_36();
+
 private:
     void handleAck(const MessageAck& ack) override;
 

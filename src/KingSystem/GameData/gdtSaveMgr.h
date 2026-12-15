@@ -101,6 +101,11 @@ public:
     /// device name for FileDeviceMgr lookups).
     const sead::SafeString& getSavePath() const { return mSavePath; }
 
+    /// Returns the delegate the save system registered for auto save requests, if any.
+    sead::IDelegate2R<bool, bool, bool>* getRequestAutoSaveDelegate() const {
+        return mRequestAutoSaveDelegate;
+    }
+
 private:
     friend class uking::SaveSystem;
 

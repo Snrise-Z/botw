@@ -42,6 +42,9 @@ public:
     void sleep(BaseProc::SleepWakeReason reason);
     void wakeUp(BaseProc::SleepWakeReason reason);
 
+    /// Deletes the actor of every weapon slot.
+    void deleteAllWeapons(BaseProc::DeleteReason reason);
+
 private:
     struct WeaponSlot {
         BaseProcLink mLink;
