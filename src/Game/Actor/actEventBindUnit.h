@@ -11,7 +11,7 @@ namespace uking {
 class EventBindUnit : public AITreeVariableBase {
     SEAD_RTTI_OVERRIDE(EventBindUnit, AITreeVariableBase)
 public:
-    ~EventBindUnit() override;
+    ~EventBindUnit() override = default;
 
     /* 0x08 */ ksys::act::ModelBindInfo* mModelBindInfo{};
 };
