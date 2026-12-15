@@ -56,6 +56,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelMgr.h
   include/gsys/gsysModelProceduralShape.h
   include/gsys/gsysModelRenderStatistics.h
+  include/gsys/gsysModelRenderUnitNW.h
   include/gsys/gsysModelRigRttiBase.h
   include/gsys/gsysModelSceneBuffer.h
   include/gsys/gsysModelSceneComponent.h
@@ -78,7 +79,6 @@ add_library(gsys OBJECT
   include/gsys/gsysModelRenderContext.h
   include/gsys/gsysModelRenderQueue.h
   include/gsys/gsysModelRenderUnit.h
-  include/gsys/gsysModelRenderUnitNW.h
   include/gsys/gsysModelRenderUnitNodeArray.h
   include/gsys/gsysModelRenderUnitProcedural.h
   include/gsys/gsysModelRenderUnitSortNode.h
@@ -126,6 +126,10 @@ add_library(gsys OBJECT
   include/gsys/gsysXluZPrePass.h
   include/nn/g3d/AnimFrameCtrl.h
   include/nn/g3d/AnimObj.h
+  include/nn/g3d/AnimObjBufferInfo.h
+  include/nn/g3d/BoneVisibilityAnimObj.h
+  include/nn/g3d/MaterialAnimObj.h
+  include/nn/g3d/ModelObjResView.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
   include/nn/g3d/ResMaterialData.h
@@ -138,6 +142,7 @@ add_library(gsys OBJECT
   include/nn/g3d/ResShape.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
+  include/nn/g3d/SkeletonData.h
   src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysDebugCtrl.cpp
