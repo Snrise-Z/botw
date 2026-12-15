@@ -162,6 +162,7 @@ add_library(aal OBJECT
   include/aal/UnifiablePosition.h
   include/aal/UnifierSpeakerBalanceTable.h
   include/aal/UnitDistanceCurve.h
+  include/aal/UnitDistanceCurve3DDraw.h
   include/aal/UnitDistanceCurveReader.h
   include/aal/UnitDistanceCurveXmlReader.h
   include/aal/UnitDistanceCurveXmlWriter.h
