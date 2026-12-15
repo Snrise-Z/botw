@@ -34,11 +34,11 @@ void ModelRenderUnitNWOverride::draw(ModelRenderCache* cache, int mesh_index, u3
     arg.mCache = cache;
 
     // Pick the assignment the render unit's per-shape hint prefers for this shader assignment.
+    G3dResShapeEx* shape = mShapeData;
     const u32 assign_type = cache->getShaderAssignType();
-    const u32 hint =
-        (mSubMeshPriorities[assign_type >> 3] >> ((assign_type & 7) * 2)) & 3;
+    const u32 hint = (mSubMeshPriorities[assign_type >> 3] >> ((assign_type & 7) * 2)) & 3;
+    arg.mShaderProgram = &shape->getAssignInfo(assign_type * 4 + hint)->mShaderProgram;
     arg.mRenderUnit = this;
-    arg.mShaderProgram = &mShapeData->getAssignInfo(assign_type * 4 + hint)->mShaderProgram;
     arg.mMeshIndex = mesh_index;
 
     mProceduralShape->mDrawDelegate(arg);
