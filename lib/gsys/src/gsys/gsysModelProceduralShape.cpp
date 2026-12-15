@@ -16,7 +16,7 @@ ModelProceduralShape::ModelProceduralShape() {}
 ModelProceduralShape::~ModelProceduralShape() {}
 
 // NON_MATCHING: the failed-initialisation path clears the render unit pointer with a conditional
-// select instead of a branch, and the two pointer temporaries are allocated to swapped registers.
+// select instead of a branch.
 void ModelProceduralShape::overrideShapeDraw(ModelUnit* unit, int shape_index, sead::Heap* heap) {
     if (!sead::IsDerivedFrom<ModelNW>(unit))
         return;

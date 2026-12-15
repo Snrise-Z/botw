@@ -18,6 +18,8 @@ public:
     sead::SafeString getName() const override;
     bool resetShader(sead::Heap* heap) override;
 
+    void draw(ModelRenderCache* cache, int mesh_index, u32 pass) const override;
+
 private:
     friend class ModelProceduralShape;
 

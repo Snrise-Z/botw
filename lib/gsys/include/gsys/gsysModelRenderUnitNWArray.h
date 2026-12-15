@@ -11,6 +11,8 @@ namespace gsys {
 class ModelRenderUnitNWArray : public ModelRenderUnitNW {
 public:
     ~ModelRenderUnitNWArray() override;
+
+    void draw(ModelRenderCache* cache, int mesh_index, u32 pass) const override;
 };
 KSYS_CHECK_SIZE_NX150(ModelRenderUnitNWArray, 0x238);
 
