@@ -24,4 +24,10 @@ void TargetPosDynParamRotFromCtrPos::loadParams_() {
     getDynamicParam(&mCenterPos_d, "CenterPos");
 }
 
+// NON_MATCHING: the original copies the vector's first two components with one 8-byte store while
+// this build copies them separately; the same value is produced.
+void TargetPosDynParamRotFromCtrPos::getBasePos(sead::Vector3f* pos) const {
+    *pos = *mCenterPos_d;
+}
+
 }  // namespace uking::ai
