@@ -1,7 +1,6 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <g3d/aglShapeObj.h>
 
 namespace gsys {
 class ModelRenderUnitNW;
@@ -15,13 +14,16 @@ class ShapeObj;
 class SkeletonObj;
 
 /// The runtime model object of a g3d model.
+///
+/// The SDK ships an identical `nn::g3d` class under the same name, but it keeps the shape and
+/// material arrays private and provides neither a shape accessor nor a friend declaration. gsys
+/// needs those arrays to look up a render unit's shape and material objects, so this copy mirrors
+/// the SDK layout exactly and only adds the friendship. It must be kept in sync with the SDK.
 class ModelObj {
 public:
     SkeletonObj* GetSkeleton() const { return m_Skeleton; }
 
     s32 GetNumShapes() const { return m_NumShapes; }
-
-    s32 getCurrentLod() const { return mCurrentLod; }
 
 private:
     friend class ::gsys::ModelRenderUnitNW;
@@ -51,8 +53,7 @@ private:
     void* _78;
     void* _80;
     bool _88;
-    /// The level of detail the model object currently renders.
-    int mCurrentLod;
+    int _8c;
 };
 
 }  // namespace nn::g3d

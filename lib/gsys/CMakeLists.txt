@@ -128,14 +128,12 @@ add_library(gsys OBJECT
   include/nn/g3d/AnimObj.h
   include/nn/g3d/AnimObjBufferInfo.h
   include/nn/g3d/BoneVisibilityAnimObj.h
-  include/nn/g3d/CullingContext.h
   include/nn/g3d/MaterialAnimObj.h
   include/nn/g3d/ModelObjResView.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
   include/nn/g3d/ResMaterialData.h
   include/nn/g3d/ResMaterialShaderKey.h
-  include/nn/g3d/ResMesh.h
   include/nn/g3d/ResModelData.h
   include/nn/g3d/ResShaderArchive.h
   include/nn/g3d/ResShaderFile.h
@@ -145,7 +143,6 @@ add_library(gsys OBJECT
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
   include/nn/g3d/SkeletonData.h
-  include/nn/g3d/SubMeshRange.h
   include/nn/g3d/g3d_ModelObj.h
   src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp

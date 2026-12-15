@@ -6,16 +6,11 @@
 #include <nn/g3d/g3d_ModelObj.h>
 
 #include "gsys/gsysG3dResShapeEx.h"
-#include "gsys/gsysModelAssignRenderInfo.h"
 #include "gsys/gsysModelNW.h"
 
 namespace gsys {
 
 namespace {
-
-/// Placeholder render info that a render unit's display list slots point to until the shape's
-/// display lists are created. Assigned by `ModelRenderUnitNW::initialize`.
-ModelAssignRenderInfo sDefaultAssignRenderInfo;
 
 const int cPriorityHints[] = {0, 6, 5, 7, 2, 3, 4, 1};
 
