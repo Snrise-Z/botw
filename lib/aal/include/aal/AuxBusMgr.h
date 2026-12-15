@@ -42,6 +42,7 @@ public:
     void calc();
     AuxBusCtrl* getAuxBusCtrl(BusType bus_type, DeviceType device_type) const;
     f32 getAudioFrameTime() const;
+    f32 getSampleRate() const { return mSampleRate; }
     void setEnvFxSend(f32 send, f32 return_level, f32 fade_rate);
     f32 getMinEnvFxSend() const;
     f32 getMaxEnvFxSend() const;
