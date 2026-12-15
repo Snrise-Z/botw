@@ -7,16 +7,16 @@
 
 namespace eui {
 
-void CreateLayoutItemUniqueName(sead::StringBuilderBase<char>* builder, const char* name,
-                                const LayoutEx* layout) {
+[[gnu::noinline]] void CreateLayoutItemUniqueName(sead::StringBuilderBase<char>* builder,
+                                                  const char* name, const LayoutEx* layout) {
     builder->clear();
     AppendLayoutItemUniqueName(builder, name, layout);
 }
 
 // NON_MATCHING: the inlined sead string helpers and the stack layout of the local strings are
 // laid out differently from the original compiler's output; the produced name is identical.
-void CreateLayoutItemUniqueNameByPath(sead::StringBuilderBase<char>* builder, const char* path,
-                                      const LayoutEx* layout) {
+[[gnu::noinline]] void CreateLayoutItemUniqueNameByPath(sead::StringBuilderBase<char>* builder,
+                                                        const char* path, const LayoutEx* layout) {
     builder->clear();
     if (path[0] == '\0')
         return;
