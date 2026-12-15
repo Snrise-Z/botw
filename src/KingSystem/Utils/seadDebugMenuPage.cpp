@@ -1,6 +1,6 @@
 #include "KingSystem/Utils/seadDebugMenuPage.h"
 
-#include <debug/seadDebugMenuSkinDefault.h>
+#include <debug/seadDebugMenuSkinBase.h>
 
 #include "KingSystem/Utils/seadDebugMenuItem.h"
 
