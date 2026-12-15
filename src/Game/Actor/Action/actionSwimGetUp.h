@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionGetUp.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actCCAccessor.h"
 
 namespace uking::action {
 
@@ -30,6 +31,11 @@ protected:
     const float* mChangeDepthSpeed_s{};
     // static_param at offset 0x188
     const float* mUnderWaterDepth_s{};
+
+    // 0x190
+    ksys::act::CCAccessor mCCAccessor;
+
+    void updateFloatVerticalVelocity();
 };
 
 }  // namespace uking::action
