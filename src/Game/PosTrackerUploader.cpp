@@ -480,33 +480,6 @@ void PosTrackerUploader::onPostObjectDone() {
     }
 }
 
-bool PosTrackerUploader::acquireNexUniqueId() {
-    {
-        const auto lock = sead::makeScopedLock(mCallbackCS);
-        if (mCallback)
-            return false;
-        if (mStatus == 1)
-            return false;
-    }
-
-    nn::nex::UtilityClient utilityClient;
-    bool result = utilityClient.Bind(mNgsFacade->getCredentials());
-    if (result) {
-        mProtocolCallContext->Reset();
-        result = utilityClient.AcquireNexUniqueId(mProtocolCallContext, &mNexUniqueId);
-        if (result)
-            mCallback = &PosTrackerUploader::onAcquireNexUniqueIdDone;
-    }
-
-    if (!result) {
-        const auto lock = sead::makeScopedLock(mCallbackCS);
-        mStatus = 2;
-        mCallback = nullptr;
-    }
-
-    return result;
-}
-
 void PosTrackerUploader::onAcquireNexUniqueIdDone() {
     const s32 state = mProtocolCallContext->mState;
     if (state == 1)
