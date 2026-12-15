@@ -17,10 +17,18 @@ public:
 
     static OptionalWeapon* construct(const BaseProc::CreateArg& arg, sead::Heap* heap);
 
+    /// The actor that holds this optional weapon (typically a bow), if any.
+    BaseProcLink& getHolderLink() { return mHolderLink; }
+    const BaseProcLink& getHolderLink() const { return mHolderLink; }
+
+    /// Returns whether the holding weapon currently has an arrow ready to fire. Still
+    /// undecompiled.
+    bool hasLoadedArrowMaybe();
+
 private:
     /* 0x83c */ u16 _83c = 0;
     /* 0x83e */ u8 _83e = 0;
-    /* 0x840 */ BaseProcLink _840;
+    /* 0x840 */ BaseProcLink mHolderLink;
     /* 0x850 */ BaseProcLink _850;
     /* 0x860 */ sead::FixedSafeString<32> _860;
     /* 0x898 */ sead::CriticalSection _898;

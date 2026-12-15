@@ -267,6 +267,9 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(PouchItem, 0x298);
 
+/// Returns how many of the arrow with the given @a name the player has in their pouch.
+int getPorchNum(const sead::SafeString& name);
+
 // TODO
 class PauseMenuDataMgr {
     SEAD_SINGLETON_DISPOSER(PauseMenuDataMgr)
