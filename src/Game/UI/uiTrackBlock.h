@@ -1,5 +1,6 @@
 #pragma once
 
+#include <container/seadSafeArray.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::ui {
@@ -19,16 +20,16 @@ struct TrackBlock {
     u8 _c[0x34];      // 0x0c
 
     struct Record {
-        s32 mPlayTime;         // 0x00
-        s32 mAllPlayTime;      // 0x04
-        u32 _8;                // 0x08
-        u32 _c;                // 0x0c
-        u32 mPosIndices[300];  // 0x10
+        s32 mPlayTime;                          // 0x00
+        s32 mAllPlayTime;                       // 0x04
+        u32 _8;                                 // 0x08
+        u32 _c;                                 // 0x0c
+        sead::SafeArray<u32, 300> mPosIndices;  // 0x10
     };
     KSYS_CHECK_SIZE_NX150(Record, 0x4c0);
 
-    Record mRecords[0x30];  // 0x40
-    u8 _e440[0x40];         // 0xe440
+    sead::SafeArray<Record, 0x30> mRecords;  // 0x40
+    u8 _e440[0x40];                          // 0xe440
 };
 KSYS_CHECK_SIZE_NX150(TrackBlock, 0xe480);
 

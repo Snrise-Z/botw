@@ -18,6 +18,10 @@ void SiteBossBigFlameBall::leave_() {
     SiteBossFlameBall::leave_();
 }
 
+void SiteBossBigFlameBall::calc_() {
+    SiteBossFlameBall::calc_();
+}
+
 void SiteBossBigFlameBall::loadParams_() {
     SiteBossFlameBall::loadParams_();
     getStaticParam(&mDestOffset_s, "DestOffset");

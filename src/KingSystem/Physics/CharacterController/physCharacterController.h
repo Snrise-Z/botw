@@ -16,6 +16,12 @@ class CharacterController {
 public:
     void sub_7100F5EC30();
     void sub_7100F60604();
+    /// Sets the controller's transform to @a mtx.
+    /// The body (0x7100f60500) has not been decompiled yet; only its signature is known.
+    void sub_7100F60500(const sead::Matrix34f& mtx);
+    /// Sets the controller's scale.
+    /// The body (0x7100f5e95c) has not been decompiled yet; only its signature is known.
+    void sub_7100F5E95C(f32 scale);
     /// Sets the controller's rigid body fixed state.
     /// The body (0x7100f62bc0) has not been decompiled yet; only its signature is known.
     void sub_7100F62BC0(bool fixed);
@@ -60,6 +66,9 @@ public:
     /// Writes the angular velocity of the controller's rigid body to @a out.
     void getAngularVelocity(sead::Vector3f* out) const;
 
+    /// Writes the position of the controller's rigid body to @a out.
+    void getPosition(sead::Vector3f* out) const;
+
     /// Mass of the controller's rigid body.
     float getMass() const;
 
@@ -90,8 +99,12 @@ public:
     /// Gravity that is applied to the controller. Copied from ksys::phys::System.
     /* 0x70 */ sead::Vector3f mGravity;
 
+public:
+    /// Linear velocity of the controller's rigid body, in world space.
+    /* 0x7c */ sead::Vector3f mLinearVelocity{};
+
 private:
-    u8 _7c[0x24];  // 0x07c
+    u8 _88[0x18];  // 0x088
 
 public:
     /// Transform of the controller's rigid body.

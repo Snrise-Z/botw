@@ -54,12 +54,17 @@ add_library(gsys OBJECT
   include/gsys/gsysModelEnvInfo.h
   include/gsys/gsysModelJobQueue.h
   include/gsys/gsysModelMgr.h
+  include/gsys/gsysModelOcclusionQuery.h
   include/gsys/gsysModelProceduralShape.h
+  include/gsys/gsysModelRenderCache.h
   include/gsys/gsysModelRenderStatistics.h
+  include/gsys/gsysModelRenderUnitNWArray.h
+  include/gsys/gsysModelRenderUnitNWOverride.h
   include/gsys/gsysModelRigRttiBase.h
   include/gsys/gsysModelSceneBuffer.h
   include/gsys/gsysModelSceneComponent.h
   include/gsys/gsysModelSceneContext.h
+  include/gsys/gsysModelSceneDebug.h
   include/gsys/gsysModelSceneEnv.h
   include/gsys/gsysModelSceneFx.h
   include/gsys/gsysModelSceneGI.h
@@ -75,14 +80,10 @@ add_library(gsys OBJECT
   include/gsys/gsysModelViewInfo.h
   include/gsys/gsysModelViewLodData.h
   include/gsys/gsysModelNW.h
-  include/gsys/gsysModelOcclusionQuery.h
   include/gsys/gsysModelRenderContext.h
-  include/gsys/gsysModelRenderCache.h
   include/gsys/gsysModelRenderQueue.h
   include/gsys/gsysModelRenderUnit.h
   include/gsys/gsysModelRenderUnitNW.h
-  include/gsys/gsysModelRenderUnitNWArray.h
-  include/gsys/gsysModelRenderUnitNWOverride.h
   include/gsys/gsysModelRenderUnitNodeArray.h
   include/gsys/gsysModelRenderUnitProcedural.h
   include/gsys/gsysModelRenderUnitSortNode.h
@@ -147,6 +148,7 @@ add_library(gsys OBJECT
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
   include/nn/g3d/SkeletonData.h
+  include/nn/g3d/SubMeshRange.h
   src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysDebugCtrl.cpp
@@ -191,9 +193,10 @@ add_library(gsys OBJECT
   src/gsys/gsysModelRenderContext.cpp
   src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelRenderUnit.cpp
+  src/gsys/gsysModelRenderUnitNW.cpp
+  src/gsys/gsysModelRenderUnitNodeArray.cpp
   src/gsys/gsysModelRenderUnitNWArray.cpp
   src/gsys/gsysModelRenderUnitNWOverride.cpp
-  src/gsys/gsysModelRenderUnitNodeArray.cpp
   src/gsys/gsysModelRenderUnitProcedural.cpp
   src/gsys/gsysModelResource.cpp
   src/gsys/gsysModelScene.cpp
@@ -201,6 +204,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelSceneComponent.cpp
   src/gsys/gsysModelSceneConfig.cpp
   src/gsys/gsysModelSceneContext.cpp
+  src/gsys/gsysModelSceneDebug.cpp
   src/gsys/gsysModelSceneEnv.cpp
   src/gsys/gsysModelSceneFx.cpp
   src/gsys/gsysModelSceneGI.cpp
@@ -239,11 +243,19 @@ target_compile_options(gsys PRIVATE -fno-exceptions)
 target_compile_options(gsys PRIVATE -fno-strict-aliasing)
 target_compile_options(gsys PRIVATE -Wno-invalid-offsetof)
 target_include_directories(gsys PUBLIC include/ PRIVATE ../../src)
+# The public gsysModelNW.h exposes the nn::g3d model object declared by the NintendoSDK headers,
+# which only that repository provides. Appended after the existing include paths so the nnsdk
+# gfx headers still take precedence.
+target_compile_options(gsys PRIVATE -I${CMAKE_CURRENT_SOURCE_DIR}/../NintendoSDK/include)
 
 if(NOT TARGET sead)
   add_subdirectory(../sead)
 endif()
 target_link_libraries(gsys PUBLIC sead)
+# The public gsysModelNW.h exposes the nn::g3d model object declared by the NintendoSDK headers,
+# and sead's delegate module includes it. Appended after sead's own include paths so that they
+# still take precedence for the nn/ headers they share.
+target_compile_options(sead PRIVATE -I${CMAKE_CURRENT_SOURCE_DIR}/../NintendoSDK/include)
 
 if(NOT TARGET agl)
   add_subdirectory(../agl)

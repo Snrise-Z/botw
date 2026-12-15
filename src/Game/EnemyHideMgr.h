@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstring>
+#include <new>
 
 #include <container/seadListImpl.h>
 #include <heap/seadDisposer.h>
@@ -166,6 +167,14 @@ public:
             sead::ListImpl::pushBack(&node->mListNode);
         }
 
+        /// Unlinks @a node, resets it and puts it back on the free list.
+        void eraseAndFree(Node* node) {
+            sead::ListImpl::erase(&node->mListNode);
+            node->reset();
+            node->setNextFree(mFreeList);
+            mFreeList = node;
+        }
+
         bool isFull() const { return mCount >= mCapacity; }
 
         /// Erases every node and puts it back on the free list.
@@ -224,6 +233,13 @@ public:
         sead::Vector3f mPosition;  // 0x08
     };
     KSYS_CHECK_SIZE_NX150(NavMeshSegmentQuery, 0x18);
+
+    /// Reserves @a position for @a actor. Returns false if @a position overlaps with a position
+    /// that is reserved by another actor.
+    bool reserveHidePosition(ksys::act::Actor* actor, const sead::Vector3f& position);
+
+    /// Releases the hide position reserved by @a actor, if any.
+    void releaseHidePosition(ksys::act::Actor* actor);
 
     /// Classifies the candidate points collected by queryHideCandidatePoints.
     void classifyHideCandidates(ksys::act::Actor* actor);
