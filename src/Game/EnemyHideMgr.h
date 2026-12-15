@@ -274,7 +274,8 @@ private:
 KSYS_CHECK_SIZE_NX150(EnemyHideMgr, 0x16d0);
 
 // Undecompiled helper that runs a nav-mesh edge query for the given bounding box.
-void executeNavMeshEdgeQuery(void* query, const EnemyHideMgr::NavMeshEdgeCallback& callback,
+void executeNavMeshEdgeQuery(ksys::phys::HavokAI* havokAI,
+                             const EnemyHideMgr::NavMeshEdgeCallback& callback,
                              const sead::BoundBox3f& box);
 
 }  // namespace uking

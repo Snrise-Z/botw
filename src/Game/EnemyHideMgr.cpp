@@ -267,8 +267,7 @@ void EnemyHideMgr::queryHideCandidatePoints(ksys::act::Actor* actor,
                                      position.z + radius);
         const sead::BoundBox3f box(box_min, box_max);
 
-        void* query = chara->mPathQueryHandler;
-        if (!query)
+        if (!chara->mHavokAI)
             continue;
 
         NavMeshEdgeCallback callback;
@@ -277,7 +276,7 @@ void EnemyHideMgr::queryHideCandidatePoints(ksys::act::Actor* actor,
         callback.mPosition = actor->getMtx().getTranslation();
         callback.mTargetPosition = target_pos_copy;
 
-        executeNavMeshEdgeQuery(query, callback, box);
+        executeNavMeshEdgeQuery(chara->mHavokAI, callback, box);
     }
 }
 
