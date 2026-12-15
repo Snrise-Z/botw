@@ -79,6 +79,13 @@ enum class PassType {
     ReducedBuffer,
 };
 
+/// The render state a polygon offset is applied to.
+enum class PolygonOffsetType {
+    Opa = 1,
+    Xlu = 2,
+    Rev = 3,
+};
+
 /// The priority hint used to sort a model within a render queue.
 enum class PriorityHintType {
     None,

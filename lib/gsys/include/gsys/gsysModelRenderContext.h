@@ -147,6 +147,8 @@ protected:
     static constexpr s32 cNumPassTextureTypes = 43;
     static constexpr s32 cNumPolygonOffsetTypes = 8;
 
+    friend class ModelSceneDebug;
+
     u8 mViewIndex;                                                       // 0x08
     u8 mShaderAssignVariation;                                           // 0x09
     u8 mFlags;                                                           // 0x0a
