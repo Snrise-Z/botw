@@ -190,6 +190,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelSceneBuffer.cpp
   src/gsys/gsysModelSceneComponent.cpp
   src/gsys/gsysModelSceneConfig.cpp
+  src/gsys/gsysModelSceneContext.cpp
   src/gsys/gsysModelSceneEnv.cpp
   src/gsys/gsysModelSceneFx.cpp
   src/gsys/gsysModelSceneGI.cpp
