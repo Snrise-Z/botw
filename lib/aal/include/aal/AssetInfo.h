@@ -36,14 +36,15 @@ public:
     bool getMarkerInfo(MarkerInfo* info) const;
     s32 addOffsetToPosition(int offset, int start, int end) const;
 
-    const void* mData;        // 0x00
-    AudioMetaReader mReader;  // 0x08
-    u8 mCategory;             // 0x10
-    bool mIsLoop : 1;         // 0x11
-    bool mIsStream : 1;       // 0x11
-    u8 mReservedFlags : 6;    // 0x11
-    u8 _12[6];                // 0x12
-    const void* _18;          // 0x18
+    const void* mData;         // 0x00
+    AudioMetaReader mReader;   // 0x08
+    u8 mCategory;              // 0x10
+    bool mIsLoop : 1;          // 0x11
+    bool mIsStream : 1;        // 0x11
+    bool mIgnorePrefetch : 1;  // 0x11
+    u8 mReservedFlags : 5;     // 0x11
+    u8 _12[6];                 // 0x12
+    const void* _18;           // 0x18
 };
 
 KSYS_CHECK_SIZE_NX150(AssetInfo, 0x20);

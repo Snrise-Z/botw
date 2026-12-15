@@ -153,6 +153,10 @@ public:
 
     SDKFoundation* getSDKFoundation() const { return mSDKFoundation; }
 
+    BiquadFilterPreset* getBiquadFilterPreset() const { return mBiquadFilterPreset; }
+
+    bool isDebugMode() const { return mIsDebugMode; }
+
     void drawInformation3D(sead::DrawContext* context, const sead::Camera& camera,
                            const sead::Projection& projection,
                            const sead::Viewport& viewport) const;
