@@ -21,8 +21,8 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(FileWriteCallback, 0x10);
 
-    // sead::GameConfig has more members than are modelled in its header.
-    u8 _28[0x180 - sizeof(sead::GameConfig)];  // 0x28
+    // The remaining sead::GameConfig members are not modelled yet.
+    u8 _160[0x180 - sizeof(sead::GameConfig)];  // 0x160
 
     FileWriteCallback mFileWriteCallback;        // 0x180
     bool _190 = false;                           // 0x190

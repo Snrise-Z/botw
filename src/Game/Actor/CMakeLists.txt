@@ -46,6 +46,7 @@ target_sources(uking PRIVATE
   actEventBindUnit.cpp
   actEventBindUnit.h
   actFootRotationRideInfo.h
+  actGuardianMoveBase.h
   actHorseRideInfo.h
   actGanonBeastGrudgeMarkMgr.h
   actGiantArmor.cpp
@@ -121,6 +122,7 @@ target_sources(uking PRIVATE
   actPriestBossMetaAIUnit.h
   actWeapon.cpp
   actWeapon.h
+  actWizzrobeMagicWeatherUnit.h
   IceMakerMgr_UnknownBase2.h
   TravelerRoute.h
 )

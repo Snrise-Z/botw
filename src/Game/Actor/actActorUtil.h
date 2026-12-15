@@ -310,6 +310,25 @@ void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, 
 void setCharacterControllerFrameVelocity(ksys::phys::CharacterController* cc,
                                          const sead::Vector3f& velocity);
 
+/// Switches @a cc to the "in air" character state.
+/// The body (0x71006f5538) has not been decompiled yet; only its signature is known.
+void ensureInAirState(ksys::phys::CharacterController* cc);
+
+/// Switches @a cc to the "free moving" character state.
+/// The body (0x71006f54ec) has not been decompiled yet; only its signature is known.
+void ensureFreeMovingState(ksys::phys::CharacterController* cc);
+
+/// Computes the jump speed and jump time needed to reach @a height from @a pos towards
+/// @a target_pos under @a gravity.
+/// The body (0x710072cd88) has not been decompiled yet; only its signature is known.
+void calcJumpSpeedAndTimeForHeight(f32 height, f32* jump_speed, f32* jump_time,
+                                   const sead::Vector3f* pos, const sead::Vector3f* target_pos,
+                                   const sead::Vector3f* gravity);
+
+/// @return the jump speed needed to reach @a height under @a gravity.
+/// The body (0x710072d068) has not been decompiled yet; only its signature is known.
+f32 calcJumpSpeedForHeightMaybe(f32 height, const sead::Vector3f* gravity);
+
 /// Returns whether the accessed actor's LOD state has its flag bit 7 set.
 /// The body (0x7100d13f38) has not been decompiled yet; only its signature is known.
 bool isActorLodFar(const ksys::act::ActorLinkConstDataAccess& accessor);
@@ -407,6 +426,9 @@ bool rotateMatrixTowardsDir(sead::Matrix33f* mtx, const sead::Vector3f& dir,
 /// Applies the rotation matrix @a mtx to @a cc.
 void setCharacterControllerRotationMatrix(sead::Matrix33f* mtx,
                                           ksys::phys::CharacterController* cc);
+
+/// Applies the rotation matrix @a mtx to @a body.
+void setRigidBodyRotationFromMtx33(sead::Matrix33f* mtx, ksys::phys::RigidBody* body);
 
 /// @return whether the player is currently free to act.
 /// The body (0x71002d2a80) has not been decompiled yet; only its signature is known.

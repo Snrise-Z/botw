@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadPtrArray.h>
+#include <hostio/seadHostIONode.h>
 #include <prim/seadSafeString.h>
 
 #include <nn/g3d/ResBoneVisibilityAnimData.h>
@@ -21,8 +22,10 @@ class ResBoneVisibilityAnim;
 
 namespace gsys {
 
+class ModelNW;
+
 /// Picks the animations of a model resource that the game plays back automatically.
-class ModelAutoAnimation {
+class ModelAutoAnimation : public sead::hostio::Node {
 public:
     struct InitArg {
         InitArg();
@@ -38,6 +41,19 @@ public:
         s32 mNumAnims;                                                          // 0x3b0
     };
     KSYS_CHECK_SIZE_NX150(InitArg, 0x3b8);
+
+    ModelAutoAnimation();
+    virtual ~ModelAutoAnimation();
+
+    bool initialize_(const InitArg& arg, ModelNW* model, sead::Heap* heap);
+    void update_(ModelNW* model, float dt);
+    void forceUpdate();
+    void forceFrame(float frame);
+    void copyFrameTo(ModelAutoAnimation* other) const;
+
+    ModelNW* mOwner;  // 0x08
+    u8 _10[0x28];     // 0x10
 };
+KSYS_CHECK_SIZE_NX150(ModelAutoAnimation, 0x38);
 
 }  // namespace gsys
