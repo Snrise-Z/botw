@@ -7,6 +7,8 @@ target_sources(uking PRIVATE
     actActorUniqueNameSearch.cpp
     actActorWeapons.cpp
     actActorWeapons.h
+    actBoneControl.cpp
+    actBoneControl.h
     actBoneControlEyeball.cpp
     actBoneControlEyeball.h
     actBoneControlSpine.cpp

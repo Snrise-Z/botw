@@ -19,6 +19,8 @@ public:
 
     void actorHpStuff() override;
 
+    void preDelete2_(const BaseProc::PreDeleteArg& arg) override;
+
     virtual void m148() {}
     virtual void m149() {}
     virtual void m150();
@@ -33,6 +35,10 @@ public:
     /// Removes the rope's rigid bodies from the world.
     /// The body (0x7100ecde98) has not been decompiled yet; only its signature is known.
     void sub_7100ECDE98();
+
+    /// Tears down the rope's physics constraints. The body (0x7100eced04) has not been
+    /// decompiled yet; only its signature is known.
+    void sub_7100ECED04(bool do_not_destruct_immediately);
 
 private:
     // 0x840
