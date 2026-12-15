@@ -59,7 +59,7 @@ protected:
     /* 0x84 */ f32 mFallSpeed{};
     /* 0x88 */ f32 mFallAngle{};
     /* 0x8c */ ksys::Timer mWaitTimer;
-    /* 0x98 */ ksys::Timer _98;
+    /* 0x98 */ ksys::Timer _98;  // never referenced by decompiled code
     /* 0xa4 */ ksys::Timer mMagneGrabTimer;
     /* 0xb0 */ ksys::act::BaseProcLink mLinkedActorLink;
     /* 0xc0 */ eft::Effect mEffect{};
