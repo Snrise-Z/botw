@@ -52,27 +52,28 @@ public:
     enum class PassTextureType;
 
     /// Parameters for a single pass draw.
-    struct DrawArg : public sead::SafeStringBase<char> {
+    struct DrawArg {
         DrawArg(const sead::SafeStringBase<char>& name, const ModelRenderQueue& queue,
-                const sead::BitFlag<u32>& mask, u32 a, ModelEnum::ShaderAssignType assign_type,
-                int pass_view_proj_index, u32 b, u32 c);
+                const sead::BitFlag<u32>& mask, u32 flags, ModelEnum::ShaderAssignType assign_type,
+                int pass_view_proj_index, u32 pass_texture_type, u32 instance_index);
         DrawArg(const sead::SafeStringBase<char>& name, const ModelRenderQueue& queue,
                 const sead::BitFlag<u32>& mask, ModelEnum::ShaderAssignType assign_type,
-                int pass_view_proj_index, u32 b, u32 c);
+                int pass_view_proj_index, u32 pass_texture_type, u32 instance_index);
 
+        sead::SafeStringBase<char> mName;               // 0x00
         const ModelRenderQueue* mQueue;                 // 0x10
         sead::BitFlag<u32> mMask;                       // 0x18
-        u32 mFlags;                                     // 0x1c
+        u32 mFlags = 0;                                 // 0x1c
         ModelEnum::ShaderAssignType mShaderAssignType;  // 0x20
-        int mPassViewProjIndex;                         // 0x24
-        u32 mPassTextureType;                           // 0x28
-        u32 _2c;                                        // 0x2c
-        u32 mRenderOption;                              // 0x30
-        u32 mRenderViewOption;                          // 0x34
-        u32 mDrawObjIndex;                              // 0x38
-        u32 _3c;                                        // 0x3c
-        u32 _40;                                        // 0x40
-        u32 _44;                                        // 0x44
+        int mPassViewProjIndex = 0;                     // 0x24
+        u32 mPassTextureType = 0;                       // 0x28
+        u32 mInstanceIndex = 0;                         // 0x2c
+        u32 mRenderOption = 0xf;                        // 0x30
+        u32 mRenderViewOption = 1;                      // 0x34
+        u32 mDrawObjIndex = 0;                          // 0x38
+        s32 mLodLevel = -1;                             // 0x3c
+        s32 mOcclusionQueryIndex = -1;                  // 0x40
+        u32 mPriority = 0;                              // 0x44
     };
     KSYS_CHECK_SIZE_NX150(DrawArg, 0x48);
 
