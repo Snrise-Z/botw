@@ -942,6 +942,15 @@ void SoundSource::setIgnorePrefetch(bool ignore) {
         mPlayingStateController->mSoundController->setIgnorePrefetch(ignore);
 }
 
+bool SoundSource::setStreamRegionCallback(SoundController::StreamRegionCallback callback,
+                                          void* param) {
+    if (mState <= State::Playing) {
+        mPlayingStateController->mSoundController->setStreamRegionCallback(callback, param);
+        return true;
+    }
+    return false;
+}
+
 // NON_MATCHING: the state early-out block is laid out inline instead of out of line; only block
 // layout differs.
 bool SoundSource::setSpeakerBalanceSupplier(ISpeakerBalanceSupplier* supplier) {

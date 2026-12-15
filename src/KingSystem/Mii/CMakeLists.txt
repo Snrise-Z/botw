@@ -7,6 +7,8 @@ target_sources(uking PRIVATE
   miiModelCreator.h
   miiNFP.cpp
   miiNFP.h
+  miiNFPThread.cpp
+  miiNFPThread.h
   miiNetfp.cpp
   miiNetfp.h
   miiNetfp1.cpp

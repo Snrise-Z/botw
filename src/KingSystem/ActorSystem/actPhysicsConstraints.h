@@ -32,8 +32,10 @@ public:
 
 private:
     sead::Buffer<phys::Constraint*> mConstraints;
-    bool _10 = false;
-    bool _11 = false;
+    /// Whether the constraint buffer has been allocated by initialize().
+    bool mInitialized = false;
+    /// Set once calc() has processed every constraint.
+    bool mAllConstraintsSettled = false;
 };
 KSYS_CHECK_SIZE_NX150(PhysicsConstraints, 0x18);
 
