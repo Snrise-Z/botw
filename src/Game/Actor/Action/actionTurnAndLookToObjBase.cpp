@@ -16,6 +16,9 @@
 
 namespace uking::action {
 
+// NON_MATCHING: instruction scheduling differs (the compiler interleaves the field loads and
+// stores in a different order); every field is initialized to the same value as the original's
+// constructor. Codegen only.
 TurnAndLookToObjBase::TurnAndLookToObjBase(const InitArg& arg) : PlayerAction(arg) {}
 
 TurnAndLookToObjBase::~TurnAndLookToObjBase() = default;
@@ -136,9 +139,9 @@ bool TurnAndLookToObjBase::findLookAtTarget(ksys::act::BaseProcLink* link, sead:
     return true;
 }
 
-// NON_MATCHING: register allocation and instruction scheduling differ throughout; in particular
-// the compiler merged two of the three identical rotation-matrix computations, so the body ends
-// up smaller than the original's. Every case evaluates the same expressions. Codegen only.
+// NON_MATCHING: register allocation and instruction scheduling differ throughout, so most of the
+// floating-point work lands in different registers. Every case evaluates the same expressions and
+// the control flow is the same as the original's. Codegen only.
 void TurnAndLookToObjBase::calcLookAtTargetDir(ksys::act::BaseProcLink* link,
                                                const sead::Vector3f* dir) {
     switch (mObjectId) {
@@ -231,8 +234,7 @@ void TurnAndLookToObjBase::calcLookAtTargetDir(ksys::act::BaseProcLink* link,
         q.makeVectorRotation(sead::Vector3f::ez, accessor.getActorMtx().getBase(2));
         sead::Matrix34f m;
         m.fromQuat(q);
-        sead::Vector3f offset;
-        offset.setRotated(m, *mPosOffset_d);
+        sead::Vector3f offset = m * *mPosOffset_d;
         mPosOffsetRotated = offset;
         mTargetDir += offset;
 

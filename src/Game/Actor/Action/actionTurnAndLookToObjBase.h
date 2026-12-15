@@ -52,14 +52,14 @@ protected:
     /* 0x2c */ f32 _2c = 3.0f;
     /* 0x30 */ int mObjectId = 0;
     /* 0x34 */ int mFaceId = 0;
-    /* 0x38 */ sead::Vector3f mTargetDir;
+    /* 0x38 */ sead::Vector3f mTargetDir = sead::Vector3f::zero;
     /// When set, the target's position from two frames ago is used instead of its current one.
     /* 0x44 */ bool mUsePreviousPos = false;
     /* 0x45 */ bool mIsValid = false;
     /* 0x48 */ sead::SafeString mActorName;
     /* 0x58 */ sead::SafeString mUniqueName;
     /// mPosOffset_d rotated into the target's frame by calcLookAtTargetDir.
-    /* 0x68 */ sead::Vector3f mPosOffsetRotated;
+    /* 0x68 */ sead::Vector3f mPosOffsetRotated = sead::Vector3f::zero;
 
     // dynamic_param at offset 0x78
     int* mObjectId_d{};
