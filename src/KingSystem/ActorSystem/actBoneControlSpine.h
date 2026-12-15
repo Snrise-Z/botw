@@ -36,21 +36,21 @@ private:
         /// Rotation limits, in radians.
         /* 0xf4 */ f32 mLimitL;
         /* 0xf8 */ f32 mLimitR;
-        /* 0xfc */ f32 mLimitD;
-        /* 0x100 */ f32 mLimitU;
+        /* 0xfc */ f32 mLimitU;
+        /* 0x100 */ f32 mLimitD;
         /* 0x104 */ f32 mCurLimitL;
         /* 0x108 */ f32 mCurLimitR;
-        /* 0x10c */ f32 mCurLimitD;
-        /* 0x110 */ f32 mCurLimitU;
+        /* 0x10c */ f32 mCurLimitU;
+        /* 0x110 */ f32 mCurLimitD;
         /// Rotation limits that are used while the actor is fighting.
         /* 0x114 */ f32 mLimitBattleL;
         /* 0x118 */ f32 mLimitBattleR;
-        /* 0x11c */ f32 mLimitBattleD;
-        /* 0x120 */ f32 mLimitBattleU;
+        /* 0x11c */ f32 mLimitBattleU;
+        /* 0x120 */ f32 mLimitBattleD;
         /* 0x124 */ f32 mCurLimitBattleL;
         /* 0x128 */ f32 mCurLimitBattleR;
-        /* 0x12c */ f32 mCurLimitBattleD;
-        /* 0x130 */ f32 mCurLimitBattleU;
+        /* 0x12c */ f32 mCurLimitBattleU;
+        /* 0x130 */ f32 mCurLimitBattleD;
         /// Rotation of the node that is applied in the current frame.
         /* 0x134 */ f32 mAngleLR;
         /* 0x138 */ f32 mAngleUD;
@@ -100,12 +100,12 @@ private:
     /// Accumulated per-node rotation limits.
     /* 0xa8 */ f32 mLimitL = 0;
     /* 0xac */ f32 mLimitR = 0;
-    /* 0xb0 */ f32 mLimitD = 0;
-    /* 0xb4 */ f32 mLimitU = 0;
+    /* 0xb0 */ f32 mLimitU = 0;
+    /* 0xb4 */ f32 mLimitD = 0;
     /* 0xb8 */ f32 mBattleLimitL = 0;
     /* 0xbc */ f32 mBattleLimitR = 0;
-    /* 0xc0 */ f32 mBattleLimitD = 0;
-    /* 0xc4 */ f32 mBattleLimitU = 0;
+    /* 0xc0 */ f32 mBattleLimitU = 0;
+    /* 0xc4 */ f32 mBattleLimitD = 0;
     /* 0xc8 */ f32 mMinRotPerFrame = 0;
     /* 0xcc */ f32 mMaxRotPerFrame = 0;
     /* 0xd0 */ f32 mRateScale = 1.0f;

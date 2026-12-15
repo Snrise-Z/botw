@@ -20,7 +20,8 @@ private:
     /// parameter); the eyeballs receive the rest. It is 1.0 when only the spine is controlled
     /// and 0.0 when only the eyeballs are.
     /* 0x08 */ f32 mNeckAndEyeRatio = 1.0f;
-    /// Value of mNeckAndEyeRatio that is restored when the look-at target is cleared.
+    /// Copy of mNeckAndEyeRatio; WolfLink restores it into mNeckAndEyeRatio when it clears the
+    /// look-at target.
     /* 0x0c */ f32 mSavedNeckAndEyeRatio = 1.0f;
     /* 0x10 */ BoneControlSpine mSpine;
     /* 0xe8 */ BoneControlEyeball mEyeball;
