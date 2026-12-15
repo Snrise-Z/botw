@@ -6,14 +6,20 @@
 #include "Game/Actor/System/actBodyHit.h"
 #include "Game/Actor/actNoticedActorLinks.h"
 
+namespace sead {
+class Heap;
+}
+
 namespace ksys::act {
 class Actor;
 class ActorLinkConstDataAccess;
 class BaseProc;
+class BaseProcHandle;
 class BaseProcLink;
 }  // namespace ksys::act
 
 namespace ksys::map {
+class Object;
 class Rail;
 }  // namespace ksys::map
 
@@ -33,6 +39,7 @@ enum class ContactLayerType;
 namespace uking::act {
 
 class Guardian;
+struct WeaponModifierInfo;
 
 /// @return the actor that is currently riding @a actor, or nullptr if there is none.
 /// The body (0x7100e81140) has not been decompiled yet; only its signature is known.
@@ -392,6 +399,16 @@ getSystemGroupHandlerFromProcLink(ksys::act::BaseProcLink* link, ksys::phys::Con
 /// there is no such parts actor or it has no drop table entry.
 /// The body (0x710073cdfc) has not been decompiled yet; only its signature is known.
 s32 getPartsActorDropTableIndex(ksys::act::Actor* actor, ksys::act::BaseProcLink& link);
+
+/// Requests the creation of an actor that a treasure chest drops. If @a modifier is non-null its
+/// weapon modifiers are applied to the created weapon.
+/// The body (0x710073ceb4) has not been decompiled yet; only its signature is known.
+void requestCreateActorForTreasureChestDrop(const char* actor_class, const sead::Matrix34f& matrix,
+                                            f32 scale, sead::Heap* heap,
+                                            ksys::act::BaseProcHandle* handle, s32 life,
+                                            bool is_player_put, const WeaponModifierInfo* modifier,
+                                            ksys::map::Object* map_object, s32 task_lane_id,
+                                            s32 res_lane_id);
 
 /// Selects the actor name and the weapon to equip for a Yiga assassin.
 /// @param name written with the actor name to create.

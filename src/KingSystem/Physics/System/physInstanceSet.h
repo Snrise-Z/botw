@@ -89,6 +89,8 @@ public:
     void sub_7100FBACE0(ContactLayer layer);
     void sub_7100FBAD74();
     void resetRigidBodyMotion();
+    /// Removes every rigid body set and rigid body of the instance from the physics world.
+    void removeFromWorld();
     void setSystemGroupHandler(SystemGroupHandler* handler);
     SystemGroupHandler* getSystemGroupHandler(u32 layer) const {
         return mSystemGroupHandlers[layer];
