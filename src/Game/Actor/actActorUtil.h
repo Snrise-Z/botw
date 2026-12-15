@@ -404,6 +404,9 @@ bool rotateMatrixTowardsDir(sead::Matrix33f* mtx, const sead::Vector3f& dir,
 void setCharacterControllerRotationMatrix(sead::Matrix33f* mtx,
                                           ksys::phys::CharacterController* cc);
 
+/// Applies the rotation matrix @a mtx to @a body.
+void setRigidBodyRotationFromMtx33(sead::Matrix33f* mtx, ksys::phys::RigidBody* body);
+
 /// @return whether the player is currently free to act.
 /// The body (0x71002d2a80) has not been decompiled yet; only its signature is known.
 bool isPlayerFreeToActMaybe();

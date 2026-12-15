@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionSetInstantTemperture.h"
 
+#include "KingSystem/World/worldManager.h"
+#include "KingSystem/World/worldTempMgr.h"
+
 namespace uking::action {
 
 SetInstantTemperture::SetInstantTemperture(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +14,8 @@ bool SetInstantTemperture::init_(sead::Heap* heap) {
 }
 
 void SetInstantTemperture::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    ksys::world::Manager::instance()->getTempMgr()->setInstantTemperature();
+    setFinished();
 }
 
 void SetInstantTemperture::leave_() {

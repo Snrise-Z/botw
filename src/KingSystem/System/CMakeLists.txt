@@ -22,12 +22,13 @@ target_sources(uking PRIVATE
     UI/euiBoxCursorControl.cpp
     UI/euiBoxCursorControl.h
     UI/euiBoxCursorMgr.h
-    UI/euiBoxCursorNode.h
     UI/euiAnimator.h
     UI/euiAnimButton.h
+    UI/euiBoxCursorNode.h
     UI/euiButtonBase.h
     UI/euiButtonGroup.cpp
     UI/euiButtonGroup.h
+    UI/euiCapturePane.cpp
     UI/euiCapturePane.h
     UI/euiCheckButton.cpp
     UI/euiCheckButton.h
@@ -124,11 +125,11 @@ target_sources(uking PRIVATE
     UI/seadSharcArchiveResAccessor.h
     UI/ui2dAnimTransform.h
     UI/ui2dBuildArgSet.h
-    UI/ui2dRect.h
     UI/ui2dTextBox.h
     UI/ui2dDynamicCastMaybe.cpp
     UI/ui2dDynamicCastMaybe.h
     UI/ui2dResourceTextureInfo.h
+    UI/ui2dRect.h
     UI/uiControl.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
