@@ -41,6 +41,7 @@ public:
 
 private:
     KSYS_ALWAYS_INLINE void resetTrackPoints();
+    KSYS_ALWAYS_INLINE s32 findLastTrackBlock() const;
     bool loadTrackBlockFiles();
     TrackBlock* loadTrackBlockFile(s32 index);
     void initPlayerTrackReporterFromTrackBlock(sead::Heap* heap);
