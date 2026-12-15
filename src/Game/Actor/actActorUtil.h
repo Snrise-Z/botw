@@ -104,6 +104,10 @@ bool isInEnemyRaceEscapeAttackedActorType(ksys::act::Actor* actor, ksys::act::Ba
 /// @return whether @a actor is in a combat state.
 bool isEnemyInCombatStateMaybe(ksys::act::Actor* actor, bool include_alerted);
 
+/// @return whether the actor referenced by @a link has the "explosives enemy" tag.
+/// The body (0x7100736460) has not been decompiled yet; only its signature is known.
+bool isExplosivesEnemyAILink(ksys::act::BaseProcLink* link);
+
 /// @return whether the actor acquired by @a accessor is currently touching ground.
 bool isBgGroundHitFromAccess(const ksys::act::ActorLinkConstDataAccess& accessor);
 

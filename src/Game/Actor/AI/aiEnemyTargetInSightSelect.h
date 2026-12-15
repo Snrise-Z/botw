@@ -11,7 +11,11 @@ public:
     ~EnemyTargetInSightSelect() override;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
+    bool isFailed() const override;
+    bool isFinished() const override;
+    bool isChangeable() const override;
 
 protected:
 };
