@@ -1,10 +1,76 @@
 #include "KingSystem/Terrain/teraSystem.h"
 
 #include <algorithm>
+#include <math/seadMathCalcCommon.h>
 #include <time/seadTickSpan.h>
+#include "KingSystem/Resource/resInitResourceReload.h"
 #include "KingSystem/Terrain/tera.h"
+#include "KingSystem/ksys.h"
+
+namespace ksys {
+
+SystemState sSystemState{};
+
+}  // namespace ksys
 
 namespace ksys::tera {
+
+bool checkTeraSystemStatus() {
+    if (ksys::sSystemState.initState != 7 && ksys::sSystemState.initState != 0)
+        return true;
+
+    if (!ksys::sSystemState.initResourceReload)
+        return false;
+
+    return ksys::sSystemState.initResourceReload->isReloadFinished();
+}
+
+namespace {
+
+/// Fixed-point scale of the heights stored in aperture map vertices: 13 fractional bits.
+constexpr f32 cApertureHeightScale = 1.0f / 8192.0f;
+
+/// Saturates a fixed-point height (already divided by the scale) back to an s16.
+s16 clampApertureHeight(s16 height) {
+    return static_cast<s16>(
+        sead::Mathi::clamp(static_cast<s32>(height * cApertureHeightScale * 8192.0f), -0x8000,
+                           0x7fff));
+}
+
+}  // namespace
+
+// NON_MATCHING: semantically identical. The compiler merges the two trailing 32-bit vertex
+// copies into one 64-bit copy, hoists the flag store, and keeps separate running byte offsets for
+// the source and destination vertex buffers instead of one shared offset. Only codegen differs.
+void copyApertureMapTileColumnClamped(ApertureMapTileBuffers* buffers,
+                                      const ApertureMapVertex::Heights* heights, s32 x, s32 y,
+                                      s32 count) {
+    if (count == 0)
+        return;
+
+    for (s32 i = 0; i != count; ++i) {
+        const s32 src_index = x + i * 5;
+        const s32 dst_index = y + i * 5;
+
+        buffers->mDstVertex[dst_index] = buffers->mSrcVertex[src_index];
+        buffers->mDstAttrib[dst_index] = buffers->mSrcAttrib[src_index];
+        buffers->mDstFlags[dst_index] = buffers->mSrcFlags[src_index];
+
+        ApertureMapVertex& vertex = buffers->mDstVertex[dst_index];
+        const s16 height0 = vertex.mHeights.x;
+        const s16 height1 = vertex.mHeights.y;
+        vertex.mFlag = 1;
+
+        if (height0 * cApertureHeightScale >= height1 * cApertureHeightScale) {
+            vertex.mHeights = *heights;
+        } else if (heights->x * cApertureHeightScale < heights->y * cApertureHeightScale) {
+            if (heights->x * cApertureHeightScale < height0 * cApertureHeightScale)
+                vertex.mHeights.x = clampApertureHeight(heights->x);
+            if (heights->y * cApertureHeightScale > height1 * cApertureHeightScale)
+                vertex.mHeights.y = clampApertureHeight(heights->y);
+        }
+    }
+}
 
 sead::ExpHeap* Core::makeHeap(u32 size, const sead::SafeString& name, sead::Heap* parent,
                               sead::Heap::HeapDirection direction) {

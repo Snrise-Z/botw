@@ -82256,7 +82256,7 @@ Address,Quality,Size,Name
 0x0000007100f40370,U,000184,_ZN4ksys13setPlayerLinkEPNS_3act10PlayerLinkE
 0x0000007100f40428,U,000104,
 0x0000007100f40490,m,000612,_ZN4ksys3res18InitResourceReloadC1Ev
-0x0000007100f406f4,U,000072,_ZN4ksys4tera21checkTeraSystemStatusEv
+0x0000007100f406f4,O,000072,_ZN4ksys4tera21checkTeraSystemStatusEv
 0x0000007100f4073c,U,000068,teraStuff
 0x0000007100f40780,U,000064,ksys::terrainSetCameraLookAtPos
 0x0000007100f407c0,U,000892,ksys::isResourceLoadDone
@@ -90252,7 +90252,7 @@ Address,Quality,Size,Name
 0x00000071010feec0,U,000004,nullsub_4553
 0x00000071010feec4,U,000092,
 0x00000071010fef20,U,000180,
-0x00000071010fefd4,U,000388,ksys::tera::copyApertureMapTileColumnClamped
+0x00000071010fefd4,W,000388,_ZN4ksys4tera32copyApertureMapTileColumnClampedEPNS0_22ApertureMapTileBuffersEPKNS0_17ApertureMapVertex7HeightsEiii
 0x00000071010ff158,U,000188,
 0x00000071010ff214,U,000396,
 0x00000071010ff3a0,U,000012,

@@ -12,6 +12,9 @@ class InitResourceReload {
 public:
     InitResourceReload();
 
+    /// Whether the resource reload pass has finished.
+    bool isReloadFinished() const { return mReloadFinished != 0; }
+
     /// A node of the pool that backs the internal pointer array.
     struct Node {
         Node* mNext;   // 0x00
@@ -37,8 +40,8 @@ private:
     void* _13500[0x100];                     // 0x13500
     u32 _13d00;                              // 0x13d00
     u32 _13d04;                              // 0x13d04
-    u8 _13d08;                               // 0x13d08
-    u8 _13d09;                               // 0x13d09
+    u8 _13d08;        // 0x13d08
+    u8 mReloadFinished;  // 0x13d09
 };
 KSYS_CHECK_SIZE_NX150(InitResourceReload, 0x13d10);
 

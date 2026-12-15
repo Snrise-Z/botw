@@ -18,7 +18,7 @@ InitResourceReload::InitResourceReload() {
     _13d04 = 0;
     _13d08 = 1;
     _13d00 = 0;
-    _13d09 = 0;
+    mReloadFinished = 0;
 
     for (u32 i = 0; i < 4; ++i)
         _4c0[i] = nullptr;
