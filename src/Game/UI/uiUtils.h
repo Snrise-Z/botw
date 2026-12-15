@@ -341,4 +341,12 @@ void selectPictureBookEntryByName(const sead::SafeString& name);
 /// The body (0x7100a99188) has not been decompiled yet; only its signature is known.
 void markGuideSeen();
 
+/// @return whether the "get item" message screen is currently open.
+/// The body (0x7100a9b248) has not been decompiled yet; only its signature is known.
+bool isOpenedMessageGet();
+
+/// @return whether the weapon the player is holding is the One-Hit Obliterator.
+/// The body (0x7100a9fa60) has not been decompiled yet; only its signature is known.
+bool isPlayerWeaponOneHitObliterator();
+
 }  // namespace uking::ui

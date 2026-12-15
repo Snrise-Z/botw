@@ -305,6 +305,13 @@ public:
     static sead::Vector3f& getPosCopyMagnesis(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the Magnesis rune may be used by this player.
     bool runeMgrCheckCanUseMagnesis();
+    /// Returns whether changing equipment is currently blocked.
+    bool isEquipChangeBlocked();
+    /// Returns whether the player is in a state that blocks the item commands.
+    bool isInHoldBlockingState();
+    /// Returns whether the player is using a rune. The original implementation always returns
+    /// false.
+    bool isUsingRuneMaybe();
 
     // These player fields have not been decompiled yet.
     u8 _840[0x3fc];  // 0x83c
@@ -345,7 +352,9 @@ public:
     /// Additional player state flags. Bit 0x200000 is set while the step move action is active.
     u32 mPlayerFlags4;  // 0xcf4
 
-    u8 _cf8[0xcfc - 0xcf8];  // 0xcf8
+    /// Additional player state flags. Bit 2 blocks the item commands for weapons and also stops
+    /// the menu from being opened.
+    u32 mPlayerFlags5;  // 0xcf8
 
     /// Bit 0 is set while the player is in the air.
     u8 mIsInAir;  // 0xcfc
