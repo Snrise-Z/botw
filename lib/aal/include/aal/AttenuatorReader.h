@@ -12,6 +12,9 @@ class AttenuatorReader {
 public:
     AttenuatorReader(const void* data);
 
+    /// Returns whether the reader holds a valid data blob.
+    bool isValid() const { return mData != nullptr; }
+
     sead::SafeString getCurveName(DistanceParamTarget target) const;
     sead::SafeString getDirectivityName() const;
     sead::SafeString getCullingName() const;
