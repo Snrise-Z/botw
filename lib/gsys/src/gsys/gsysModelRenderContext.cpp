@@ -28,6 +28,24 @@ extern const agl::TextureSampler* const* sDefaultPassTextureSamplers;
 
 ModelRenderContext::CreateArg::CreateArg() : mNumContexts(8), mNumViews(1) {}
 
+ModelRenderContext::DrawArg::DrawArg(const sead::SafeStringBase<char>& name,
+                                     const ModelRenderQueue& queue, const sead::BitFlag<u32>& mask,
+                                     u32 flags, ModelEnum::ShaderAssignType assign_type,
+                                     int pass_view_proj_index, u32 pass_texture_type,
+                                     u32 instance_index)
+    : mName(name), mQueue(&queue), mMask(mask), mFlags(flags), mShaderAssignType(assign_type),
+      mPassViewProjIndex(pass_view_proj_index), mPassTextureType(pass_texture_type),
+      mInstanceIndex(instance_index) {}
+
+ModelRenderContext::DrawArg::DrawArg(const sead::SafeStringBase<char>& name,
+                                     const ModelRenderQueue& queue, const sead::BitFlag<u32>& mask,
+                                     ModelEnum::ShaderAssignType assign_type,
+                                     int pass_view_proj_index, u32 pass_texture_type,
+                                     u32 instance_index)
+    : mName(name), mQueue(&queue), mMask(mask), mShaderAssignType(assign_type),
+      mPassViewProjIndex(pass_view_proj_index), mPassTextureType(pass_texture_type),
+      mInstanceIndex(instance_index) {}
+
 ModelRenderContext::CallbackArg::CallbackArg(Timing timing)
     : mTiming(timing), mCache(nullptr), _10(0) {}
 
