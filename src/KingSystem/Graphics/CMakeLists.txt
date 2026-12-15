@@ -74,8 +74,6 @@ target_sources(uking PRIVATE
   gfxLocationalLightList.h
   gfxLocationalLightMgr.cpp
   gfxLocationalLightMgr.h
-  gfxLocationalLightMgrBase.h
-  gfxLocationalLightMgrCore.h
   gfxLocationalLightRig.cpp
   gfxLocationalLightRig.h
   gfxLocationalLightRigNode.cpp

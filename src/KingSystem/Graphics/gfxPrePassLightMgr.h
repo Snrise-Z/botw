@@ -19,8 +19,25 @@ class PropertyEvent;
 
 namespace ksys::gfx {
 
+class LocationalLightMgr;
+
 class PrePassLightMgr : public sead::hostio::Node {
-    SEAD_RTTI_BASE(PrePassLightMgr)
+public:
+    // Expanded from SEAD_RTTI_OVERRIDE: LocationalLightMgr embeds this class and declares the
+    // RTTI helpers that form the base of its type-info chain. Defining these helpers after
+    // LocationalLightMgr breaks the header include cycle.
+    static const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfoStatic();
+    static bool checkDerivedRuntimeTypeInfoStatic(const sead::RuntimeTypeInfo::Interface* typeInfo);
+
+    virtual bool
+    checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* typeInfo) const {
+        return checkDerivedRuntimeTypeInfoStatic(typeInfo);
+    }
+
+    virtual const sead::RuntimeTypeInfo::Interface* getRuntimeTypeInfo() const {
+        return getRuntimeTypeInfoStatic();
+    }
+
 public:
     struct Light;
 

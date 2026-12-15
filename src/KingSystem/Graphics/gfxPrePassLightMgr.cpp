@@ -1,4 +1,5 @@
 #include "KingSystem/Graphics/gfxPrePassLightMgr.h"
+#include "KingSystem/Graphics/gfxLocationalLightMgr.h"
 
 #include <basis/seadNew.h>
 
