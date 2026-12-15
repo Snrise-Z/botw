@@ -1,7 +1,7 @@
 #pragma once
 
+#include "Game/Actor/System/actLockedProcLink.h"
 #include "Game/Actor/System/actMessageReceiverLink.h"
-#include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -15,8 +15,8 @@ class MessageReceiverRepairParts : public uking::act::MessageReceiverLink {
 public:
     int receive(const ksys::Message& message) override;
 
-    /* 0x38 */ ksys::act::BaseProcLink _38;
-    /* 0x48 */ u32 _48 = 0;
+    /// Link to the actor that requested the repair, together with the lock that protects it.
+    /* 0x38 */ uking::act::LockedProcLink mTargetLink;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverRepairParts, 0x50);
 
