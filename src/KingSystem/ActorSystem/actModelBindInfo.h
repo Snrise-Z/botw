@@ -19,7 +19,9 @@ public:
     /* 0x28 */ const char* mBoneName{};
     /* 0x30 */ gsys::BoneAccessKeyEx mKey;
     /* 0x68 */ sead::Matrix34f mMtx;
-    /* 0x98 */ u32 _98;
+    /// Determines how the engine applies the bind. The meaning of the individual values is
+    /// not fully known yet; 0 is the default.
+    /* 0x98 */ u32 mBindType;
 
 protected:
     void update(sead::Matrix34f* mtx) override;

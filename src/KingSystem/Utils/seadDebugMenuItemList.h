@@ -18,6 +18,9 @@ public:
     sead::ListNode* end() const { return const_cast<sead::ListNode*>(&mStartEnd); }
 
     s32 indexOf(const sead::ListNode* node) const { return sead::ListImpl::indexOf(node); }
+    sead::ListNode* nth(s32 index) const { return sead::ListImpl::nth(index); }
+    void pushBack(sead::ListNode* node) { sead::ListImpl::pushBack(node); }
+    void erase(sead::ListNode* node) { sead::ListImpl::erase(node); }
 };
 
 }  // namespace sead

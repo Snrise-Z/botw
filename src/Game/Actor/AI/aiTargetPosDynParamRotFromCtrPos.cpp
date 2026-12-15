@@ -24,4 +24,8 @@ void TargetPosDynParamRotFromCtrPos::loadParams_() {
     getDynamicParam(&mCenterPos_d, "CenterPos");
 }
 
+void TargetPosDynParamRotFromCtrPos::getBasePos(sead::Vector3f* pos) const {
+    pos->set(*mCenterPos_d);
+}
+
 }  // namespace uking::ai
