@@ -38,10 +38,11 @@ public:
     virtual void m17();
 
     virtual bool isRiding() const;
+    virtual bool isDashing() const;
+    virtual bool isAirborneAction() const;
+    /// Returns whether the player is standing on ground that allows an event to start.
+    virtual bool isGroundForEvent() const;
 
-    virtual void m19();
-    virtual void m20();
-    virtual void m21();
     virtual void m22();
     virtual void m23();
     virtual void m24();
