@@ -10,6 +10,7 @@
 #include <nn/gfx/gfx_ResUserData.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
+#include "KingSystem/Terrain/teraApertureMapTileBuffers.h"
 #include "KingSystem/Terrain/teraHeldResource.h"
 #include "KingSystem/Terrain/teraHeldUnit.h"
 #include "KingSystem/Terrain/teraImageResource.h"
@@ -38,42 +39,6 @@ class ApertureMapsCollector {
 };
 
 class NodeGroupData;
-
-/// One vertex of an aperture map tile. The two heights are stored as fixed-point values with
-/// 13 fractional bits; copyApertureMapTileColumnClamped() saturates them back to s16.
-struct ApertureMapVertex {
-    struct Heights {
-        s16 x;  // 0x00
-        s16 y;  // 0x02
-    };
-
-    Heights mHeights;  // 0x00
-    u8 _04[4];         // 0x04
-    u8 mFlag;          // 0x08
-    u8 _09[7];         // 0x09
-    u64 _10;           // 0x10
-    u32 _18;           // 0x18
-    u32 _1c;           // 0x1c
-};
-KSYS_CHECK_SIZE_NX150(ApertureMapVertex, 0x20);
-
-/// The second vertex attribute of an aperture map tile; its meaning is still unknown.
-struct ApertureMapAttribute {
-    u64 _0;  // 0x00
-    u64 _8;  // 0x08
-};
-KSYS_CHECK_SIZE_NX150(ApertureMapAttribute, 0x10);
-
-/// Holds the source and destination buffers of a tile column of an aperture map.
-struct ApertureMapTileBuffers {
-    void* _0;                          // 0x00
-    ApertureMapVertex* mSrcVertex;     // 0x08
-    ApertureMapAttribute* mSrcAttrib;  // 0x10
-    u8* mSrcFlags;                     // 0x18
-    ApertureMapVertex* mDstVertex;     // 0x20
-    ApertureMapAttribute* mDstAttrib;  // 0x28
-    u8* mDstFlags;                     // 0x30
-};
 
 void copyApertureMapTileColumnClamped(ApertureMapTileBuffers* buffers,
                                       const ApertureMapVertex::Heights* heights, u32 x, u32 y,

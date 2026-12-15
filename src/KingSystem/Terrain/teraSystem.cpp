@@ -4,6 +4,7 @@
 #include <math/seadMathCalcCommon.h>
 #include <time/seadTickSpan.h>
 #include "KingSystem/Resource/resInitResourceReload.h"
+#include "KingSystem/System/SystemState.h"
 #include "KingSystem/Terrain/tera.h"
 #include "KingSystem/ksys.h"
 
