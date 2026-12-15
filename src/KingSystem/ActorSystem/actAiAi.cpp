@@ -1,4 +1,5 @@
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
@@ -400,5 +401,27 @@ void Ais::setFactories(int count, AiFactory* factories) {
 }
 
 sead::Buffer<AiFactory> Ais::sFactories;
+
+void Ai::changeAS(const char* as_name, bool b, int x, int y) {
+    auto* as = mActor->getASList();
+    if (!as)
+        return;
+
+    // With @a b set the animation is only (re)started if it is not already playing.
+    if (b) {
+        if (as->x_1(x, y) == as_name)
+            return;
+    }
+
+    as->startAnimationMaybe(-1.0f, -1.0f, sead::SafeString(as_name), x, y, true);
+}
+
+bool Ai::checkAS(int x, int y) {
+    auto* as = mActor->getASList();
+    if (!as)
+        return true;
+
+    return as->x_4(x, y);
+}
 
 }  // namespace ksys::act::ai

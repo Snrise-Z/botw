@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+
 #include "Game/Actor/Action/actionSwimEnemyBlownOffBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
@@ -18,9 +20,14 @@ public:
 
 protected:
     void calc_() override;
+    void updateBlownOffMotion() override;
 
     // static_param at offset 0x70
     const float* mRotSpeed_s{};
+    // 0x78
+    sead::Matrix33f mRotationMtx;
+    // 0x9c
+    sead::Vector3f mBlownOffDir;
 };
 
 }  // namespace uking::action
