@@ -23,9 +23,7 @@ public:
     NN_RUNTIME_TYPEINFO(eui::ControlBase)
 
     explicit Control(eui::LayoutEx* owner);
-    /// The member destructors (MessageTransceiver/state machine) produce the original code; kept
-    /// inline so derived part destructors inline it in the same way.
-    ~Control() override {}
+    ~Control() override = default;
 
     /// Requests that the control be opened. @return whether the request was accepted.
     virtual bool requestOpen(bool param);
@@ -75,7 +73,8 @@ protected:
     nn::util::IntrusiveListNode mListNode;   // 0x28
     MessageTransceiver mMessageTransceiver;  // 0x38
 
-    /// Bitfield of the animation phases that have already played. See the animation functions.
+    /// Bitfield of the animation phases that have already played; the open/close start/end
+    /// handlers set bits 1, 2, 4 and 8.
     u8 mAnimFlags;  // 0x100
 
     /// The state assigned to the control by the screen that owns it.
