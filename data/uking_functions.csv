@@ -55308,7 +55308,7 @@ Address,Quality,Size,Name
 0x0000007100931da0,O,000028,_ZN5uking2ui17MapPlayerPartBase15setButtonActiveEb
 0x0000007100931dbc,O,000028,_ZNK5uking2ui17MapPlayerPartBase14isButtonActiveEv
 0x0000007100931dd8,O,000004,_ZNK5uking2ui17MapPlayerPartBase18GetRuntimeTypeInfoEv
-0x0000007100931ddc,U,000184,ksys::ui::Control::dtor
+0x0000007100931ddc,O,000184,_ZN4ksys2ui7ControlD2Ev
 0x0000007100931e94,O,000192,_ZN5uking2ui17MapPlayerPartBaseD0Ev
 0x0000007100931f54,U,000008,
 0x0000007100931f5c,U,000004,nullsub_2678
@@ -55395,8 +55395,8 @@ Address,Quality,Size,Name
 0x00000071009321c8,U,000012,
 0x00000071009321d4,O,000272,_ZN3eui11CheckButton24GetRuntimeTypeInfoStaticEv
 0x00000071009322e4,O,000272,_ZN5uking2ui17MapPlayerPartBase24GetRuntimeTypeInfoStaticEv
-0x00000071009323f4,U,000144,ksys::ui::Control::MessageTransceiver::dtor
-0x0000007100932484,U,000152,ksys::ui::Control::MessageTransceiver::dtorDelete
+0x00000071009323f4,O,000144,_ZN4ksys2ui7Control18MessageTransceiverD2Ev
+0x0000007100932484,O,000152,_ZN4ksys2ui7Control18MessageTransceiverD0Ev
 0x000000710093251c,U,000156,
 0x00000071009325b8,U,000156,
 0x0000007100932654,U,000208,
@@ -88905,8 +88905,8 @@ Address,Quality,Size,Name
 0x00000071010a8b70,U,000008,
 0x00000071010a8b78,O,000372,_ZN4ksys2ui17ScreenMessageTips33checkDerivedRuntimeTypeInfoStaticEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071010a8cec,U,000324,ksys::ui::Control::ctor
-0x00000071010a8e30,U,000080,_ZN4ksys2ui7Control11requestOpenEb
-0x00000071010a8e80,U,000096,_ZN4ksys2ui7Control12requestCloseEb
+0x00000071010a8e30,O,000080,_ZN4ksys2ui7Control11requestOpenEb
+0x00000071010a8e80,O,000096,_ZN4ksys2ui7Control12requestCloseEb
 0x00000071010a8ee0,U,000136,
 0x00000071010a8f68,U,000140,
 0x00000071010a8ff4,U,000004,nullsub_4483
@@ -88927,8 +88927,8 @@ Address,Quality,Size,Name
 0x00000071010a93e4,U,000032,
 0x00000071010a9404,U,000028,
 0x00000071010a9420,U,000056,
-0x00000071010a9458,U,000144,ksys::ui::Control::GetRuntimeTypeInfo
-0x00000071010a94e8,U,000192,ksys::ui::Control::dtorDelete
+0x00000071010a9458,O,000144,_ZNK4ksys2ui7Control18GetRuntimeTypeInfoEv
+0x00000071010a94e8,O,000192,_ZN4ksys2ui7ControlD0Ev
 0x00000071010a95a8,O,000088,_ZN4ksys3frm28MessageReceivingStateMachineINS_2ui7ControlEED1Ev
 0x00000071010a9600,O,000084,_ZThn88_N4ksys3frm28MessageReceivingStateMachineINS_2ui7ControlEED1Ev
 0x00000071010a9654,O,000004,_ZN4ksys3frm12StateFactoryINS_2ui7ControlEED1Ev
