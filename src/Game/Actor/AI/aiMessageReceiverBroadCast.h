@@ -13,6 +13,8 @@ namespace uking::ai {
 /// Receives a broadcast message from an actor that wants to register itself with an AI.
 class MessageReceiverBroadCast : public uking::act::MessageReceiverLink {
 public:
+    ~MessageReceiverBroadCast() override = default;
+
     int receive(const ksys::Message& message) override;
     void resetPayload() override;
 

@@ -21,3 +21,46 @@ MessageString& MessageString::operator=(const MessageString& other) {
 }
 
 }  // namespace eui
+
+namespace eui {
+
+// NON_MATCHING: codegen only; escape test order and pointer-difference scaling differ.
+void ProcessMessageAppTag(const MessageString& message,
+                          sead::IDelegate1<const sead::MessageSet<char16_t>::TagInfo*>* delegate) {
+    const char16_t* str = message.mString;
+    if (str == nullptr)
+        return;
+
+    const s32 length = message.mLength;
+    if (length < 1)
+        return;
+
+    for (s32 i = 0; i < length;) {
+        const char16_t* p = str + i;
+        const u16 c = *p;
+        if ((c | 1) != 0xf) {
+            ++i;
+            continue;
+        }
+
+        const sead::MessageSet<char16_t>::TagInfo* tag;
+        const char16_t* next;
+        if (c == 0xf) {
+            tag = reinterpret_cast<const sead::MessageSet<char16_t>::TagInfo*>(p);
+            next = p + 3;
+        } else if (c == 0xe) {
+            tag = reinterpret_cast<const sead::MessageSet<char16_t>::TagInfo*>(p);
+            next =
+                reinterpret_cast<const char16_t*>(reinterpret_cast<const u8*>(p) + tag->length + 8);
+        } else {
+            tag = nullptr;
+            next = p;
+        }
+
+        if (tag->code > 1)
+            delegate->invoke(tag);
+        i = static_cast<s32>(next - str);
+    }
+}
+
+}  // namespace eui
