@@ -12,6 +12,8 @@ namespace uking::ui {
 class UiShopMgr {
     SEAD_SINGLETON_DISPOSER(UiShopMgr)
 public:
+    virtual ~UiShopMgr();
+
     /// Sets the actor that the shop UI should talk to.
     void setClerkActor(ksys::act::Actor* actor);
     /// Clears the shop UI's clerk actor.

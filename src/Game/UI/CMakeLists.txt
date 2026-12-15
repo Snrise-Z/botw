@@ -88,6 +88,8 @@ target_sources(uking PRIVATE
   uiPaneSlideItemMaybe.h
   uiPaAppMapSensorPart.cpp
   uiPaAppMapSensorPart.h
+  uiPaneTable.cpp
+  uiPaneTable.h
   uiPaneTouchChecker.cpp
   uiPaneTouchChecker.h
   uiPaneTouchCheckerTable.cpp
@@ -134,6 +136,7 @@ target_sources(uking PRIVATE
   uiScreenSystemWindow00.h
   uiSheikSensorGaugeState.cpp
   uiSheikSensorGaugeState.h
+  UiShopMgr.cpp
   UiShopMgr.h
   uiSlideObject.cpp
   uiSlideObject.h
@@ -145,6 +148,10 @@ target_sources(uking PRIVATE
   uiSlideObjectParams.h
   uiTipsMgr.cpp
   uiTipsMgr.h
+  uiTouchFlickGesture.cpp
+  uiTouchFlickGesture.h
+  uiTouchTapGesture.cpp
+  uiTouchTapGesture.h
   uiTrackBlock.h
   uiUtils.cpp
   uiUtils.h
