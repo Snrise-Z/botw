@@ -135,6 +135,12 @@ void setWidgetString(eui::LayoutEx* layout, const sead::SafeString& widget_name,
 /// @return whether @p value is a special attack power value.
 bool formatSpecialAttackPower(s32 value, sead::BufferedSafeString* out);
 
+/// @return how much heat (in degrees) the currently equipped armour can resist.
+f32 getResistHotVal(s32 level);
+
+/// @return how much cold (in degrees) the currently equipped armour can resist.
+f32 getResistColdVal(s32 level);
+
 /// Looks up the icon frame for the given weapon/armor bonus and stores it in @p frame.
 /// The body (0x7100aa4a4c) has not been decompiled yet; only its signature is known.
 bool getBonusIconFrame(s32 bonus_id, f32* frame);

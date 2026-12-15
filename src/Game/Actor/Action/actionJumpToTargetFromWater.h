@@ -2,6 +2,8 @@
 
 #include "Game/Actor/Action/actionJumpTo.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actCCAccessor.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -21,6 +23,9 @@ protected:
     void playStartAS() override;
     void playJumpingAS() override;
     void playEndAS() override;
+    void applyPosReduceRatio() override;
+    void startJump() override;
+    void onLand() override;
 
     // static_param at offset 0xa0
     const float* mFloatCycleTime_s{};
@@ -34,6 +39,9 @@ protected:
     sead::SafeString mJumpAS_s{};
     // static_param at offset 0xd8
     sead::SafeString mLandAS_s{};
+    // 0xe8
+    ksys::act::CCAccessor mCCAccessor;
 };
+KSYS_CHECK_SIZE_NX150(JumpToTargetFromWater, 0xf0);
 
 }  // namespace uking::action
