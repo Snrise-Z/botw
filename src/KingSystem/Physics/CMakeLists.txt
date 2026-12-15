@@ -155,6 +155,8 @@ target_sources(uking PRIVATE
     RigidBody/TerrainHeightField/physTerrainHeightFieldRigidBody.h
     RigidBody/TerrainHeightField/physTerrainHeightFieldShape.cpp
     RigidBody/TerrainHeightField/physTerrainHeightFieldShape.h
+    RigidBody/TerrainHeightField/physTerrainWaterHeightFieldRigidBody.cpp
+    RigidBody/TerrainHeightField/physTerrainWaterHeightFieldRigidBody.h
     SupportBone/physSupportBoneParam.cpp
     SupportBone/physSupportBoneParam.h
     SupportBone/physSupportBoneResource.cpp

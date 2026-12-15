@@ -22,6 +22,9 @@ public:
 
     void setSLinkAssetInfoReader(aal::IAssetInfoReadable* reader);
 
+    /// Refreshes the actor's effects after the ELink/SLink assets changed.
+    void x_3();
+
     u8 _0[0x48];
     /// The user instance used for ELink properties.
     xlink2::UserInstance* mELinkUserInstance;  // 0x48

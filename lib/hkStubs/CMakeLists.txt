@@ -78,10 +78,14 @@ add_library(hkStubs OBJECT
   Havok/Common/Base/Reflection/hkClassMember.h
   Havok/Common/Base/Reflection/hkTypeInfo.h
 
+  Havok/Common/Base/System/Info/hkHardwareInfo.h
   Havok/Common/Base/System/StackTracer/hkStackTracer.h
 
   Havok/Common/Base/Thread/Atomic/hkAtomicPrimitives.h
+  Havok/Common/Base/Thread/Job/Queue/hkJobQueue.h
+  Havok/Common/Base/Thread/Job/Queue/hkJobQueueHwSetup.h
   Havok/Common/Base/Thread/Pool/hkCpuThreadPool.h
+  Havok/Common/Base/Thread/Pool/hkCpuThreadPoolCinfo.h
   Havok/Common/Base/Thread/Pool/hkThreadPool.h
   Havok/Common/Base/Thread/Semaphore/hkSemaphore.h
   Havok/Common/Base/Thread/Thread/hkThread.h

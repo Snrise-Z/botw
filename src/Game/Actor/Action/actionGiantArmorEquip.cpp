@@ -1,8 +1,16 @@
 #include "Game/Actor/Action/actionGiantArmorEquip.h"
 
+#include <prim/seadRuntimeTypeInfo.h>
+
+#include "Game/Actor/actGiantArmor.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
-GiantArmorEquip::GiantArmorEquip(const InitArg& arg) : BindAction(arg) {}
+GiantArmorEquip::GiantArmorEquip(const InitArg& arg) : BindAction(arg) {
+    // The model bind flags stay cleared until the armour piece is actually equipped.
+    mModelBindInfo.mBindType = 0;
+}
 
 GiantArmorEquip::~GiantArmorEquip() = default;
 
@@ -20,6 +28,16 @@ void GiantArmorEquip::leave_() {
 
 void GiantArmorEquip::loadParams_() {
     BindAction::loadParams_();
+}
+
+void GiantArmorEquip::playBindAS() {}
+
+ksys::act::Actor* GiantArmorEquip::getBindParentActor() {
+    auto* armor = sead::DynamicCast<uking::act::GiantArmor>(mActor);
+    if (!armor)
+        return nullptr;
+
+    return sead::DynamicCast<ksys::act::Actor>(armor->getOwnerLink().getProc(nullptr, nullptr));
 }
 
 void GiantArmorEquip::calc_() {
