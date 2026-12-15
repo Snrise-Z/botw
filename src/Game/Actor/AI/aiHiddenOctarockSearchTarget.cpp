@@ -29,9 +29,10 @@ void HiddenOctarockSearchTarget::leave_() {
     mActor->m93(0, 0.0f);
 }
 
-// NON_MATCHING: pure stack slot allocation difference. The local target position vector and the
-// InlineParamPack are placed at different offsets within the same frame, which moves the reused
-// temporary string storage by 0x10; the instructions and all values are identical.
+// NON_MATCHING: pure stack frame layout difference. The target position vector, the InlineParamPack
+// and the temporary safe string are assigned different offsets within the same frame (the string
+// temporary is moved by 0x10, the pack sits at the other end of the frame); every instruction,
+// branch and value is identical.
 void HiddenOctarockSearchTarget::calc_() {
     ksys::act::ai::ActionBase* child = getCurrentChild();
     if (child->isFinished() || child->isFailed()) {
@@ -43,16 +44,14 @@ void HiddenOctarockSearchTarget::calc_() {
         } else if (isCurrentChild("気づき")) {
             setFinished();
         }
-    } else if (child->isChangeable()) {
+    } else if (child->isChangeable() && !isCurrentChild("気づき")) {
         sead::Vector3f target_pos;
-        if (!isCurrentChild("気づき")) {
-            if (getTargetAwarenessPos(&target_pos)) {
-                mActor->m93(4, 0.0f);
+        if (getTargetAwarenessPos(&target_pos)) {
+            mActor->m93(4, 0.0f);
 
-                ksys::act::ai::InlineParamPack pack;
-                pack.addVec3(target_pos, "TargetPos", -1);
-                changeChild("気づき", &pack);
-            }
+            ksys::act::ai::InlineParamPack pack;
+            pack.addVec3(target_pos, "TargetPos", -1);
+            changeChild("気づき", &pack);
         }
     }
 
@@ -62,10 +61,12 @@ void HiddenOctarockSearchTarget::calc_() {
     }
 }
 
-// NON_MATCHING: pure codegen difference. The filter and sensor param temporaries are placed 8
-// bytes higher within the same frame, the result is carried in a callee-saved register instead of
-// the return register, and the two filter-success paths are not tail-merged, so the position store
-// block is duplicated. Every evaluated value and branch is identical.
+// NON_MATCHING: pure codegen difference. The result keeps a different register assignment (it is
+// carried in a callee-saved register and moved to the return register in a shared epilogue instead
+// of being written to the return register on each exit path), which also keeps the failure exits
+// from sharing the epilogue's zero return. The two identical filter-success tails are moreover
+// merged into a single position store block instead of being duplicated. Every evaluated value and
+// branch is identical.
 bool HiddenOctarockSearchTarget::getTargetAwarenessPos(sead::Vector3f* out) {
     auto* awareness = mActor->getAwareness();
     if (!awareness)
