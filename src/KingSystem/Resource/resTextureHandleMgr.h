@@ -159,12 +159,12 @@ public:
 private:
     friend class ResourceMgrTask;
     enum class Flag : u8 {
-        // Set by undecompiled code; doCalc only runs the periodic repair pass while this is set,
-        // and the texture processing paths require it together with ArchiveReady.
+        // Toggled by setRepairEnabled; doCalc only runs the periodic repair pass while this is
+        // set, and the texture processing paths require it together with ArchiveReady.
         RepairEnabled = 0x1,
         // Set by undecompiled code once the texture archive is usable.
         ArchiveReady = 0x2,
-        // Set by x_2 while the texture archive work is being recreated.
+        // Toggled together with RepairEnabled by setRepairEnabled.
         ArchiveRebuilding = 0x4,
     };
 

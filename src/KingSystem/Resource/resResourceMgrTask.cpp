@@ -527,9 +527,10 @@ void ResourceMgrTask::unregisterFactory(sead::ResourceFactory* factory) {
     sead::ResourceMgr::instance()->unregisterFactory(factory);
 }
 
-// NON_MATCHING: codegen only. The stack slots for the extension string and the delimiter string,
-// the loop register allocation, and the trailing increment of the search offset are arranged
-// differently; every call, the control flow and the result are identical.
+// NON_MATCHING: codegen only. The stack slots assigned to the local strings and the token
+// iterator differ, and the original hoists the token-end length computation out of the loop
+// whereas this build recomputes it in the loop condition; the calls, control flow and result are
+// equivalent.
 s32 ResourceMgrTask::getCacheIdx(const sead::SafeString& path) const {
     sead::FixedSafeString<128> extension;
     sead::FixedStringBuilder<128> builder;
@@ -544,19 +545,12 @@ s32 ResourceMgrTask::getCacheIdx(const sead::SafeString& path) const {
     }
 
     const sead::SafeString delimiters = ".";
-    s32 offset = 0;
-    const s32 end = extension.calcLength() + 1;
-    do {
-        const sead::SafeString part = extension.getPart(offset);
+    for (auto it = extension.tokenBegin(delimiters); it != extension.tokenEnd(delimiters); ++it) {
+        const sead::SafeString part = extension.getPart(it);
         const s32 idx = mExtensions1.binarySearch(&part);
         if (idx != -1)
             return idx;
-
-        s32 dot = offset;
-        while (dot < extension.calcLength() && !delimiters.include(extension.at(dot)))
-            ++dot;
-        offset = dot + 1;
-    } while (offset != end);
+    }
 
     return mDefaultCacheIdx;
 }
@@ -1739,6 +1733,8 @@ void ResourceMgrTask::registerTexUnit(TextureHandleMgr::Unit* unit) {
 namespace {
 /// Whether the compacted heaps should rebuild their free lists after a successful compaction
 /// step. Enabled in patrol mode by initTexHandleMgr().
+/// Marked volatile so that compactionThreadFunc reloads the flag after the compaction work
+/// instead of hoisting the load above it.
 volatile bool sRebuildHeapsAfterCompaction = false;
 }  // namespace
 
