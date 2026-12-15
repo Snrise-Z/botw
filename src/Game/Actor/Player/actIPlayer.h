@@ -1,6 +1,7 @@
 #pragma once
 
 #include <math/seadVector.h>
+#include <prim/seadSafeString.h>
 
 namespace ksys::act {
 class Actor;
@@ -19,9 +20,9 @@ public:
     virtual void m2_nullViaIPlayer();
     virtual void m3_nullViaIPlayer();
     virtual void m4_nullViaIPlayer();
-    virtual void m5_nullViaIPlayer();
-    virtual void m6_nullViaIPlayer();
-    virtual void m7_nullViaIPlayer();
+    virtual void getSwordNameOrDefault(sead::BufferedSafeString* out);
+    virtual void getShieldNameOrDefault(sead::BufferedSafeString* out);
+    virtual void getBowNameOrDefault(sead::BufferedSafeString* out);
     virtual void getArmorNameOrDefaultViaIPlayer();
     virtual ksys::act::Actor* getEquippedSwordViaIPlayer();
     virtual void m10_nullViaIPlayer();

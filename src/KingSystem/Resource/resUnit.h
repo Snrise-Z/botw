@@ -137,7 +137,8 @@ public:
     bool isCacheClearRequested() const;
 
     /// Destroys the underlying resource and reallocates it for defragmentation purposes.
-    void reallocate();
+    /// @param buffer Scratch buffer that holds the resource's data while it is being reallocated.
+    void reallocate(void* buffer);
 
     u32 determineHeapSize();
     u32 readFilePathAndGetBufSize(sead::BufferedSafeString& path);
@@ -212,6 +213,8 @@ private:
         DeferredHeapAdjust = 0x40000,
         /// The unit holds an extra reference; from LoadRequest::mReserveRefCount.
         RefCountReserved = 0x80000,
+        /// The unit's resource data was moved by defragmentation; callers must re-link it.
+        ResourceReallocated = 0x100000,
     };
 
     void adjustHeapAndArena();
