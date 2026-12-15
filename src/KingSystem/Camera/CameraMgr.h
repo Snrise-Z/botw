@@ -2,6 +2,7 @@
 
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
+#include <math/seadVectorFwd.h>
 #include "KingSystem/Camera/CameraS1.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -32,3 +33,11 @@ private:
 KSYS_CHECK_SIZE_NX150(CameraMgr, 0x208);
 
 }  // namespace ksys
+
+namespace cam {
+
+/// Returns whether the sphere at @a pos with the given @a radius is visible in the current camera's
+/// frustum. The body (0x7100d8c658) has not been decompiled yet; only its signature is known.
+bool isVisibleFromCamera(const sead::Vector3f& pos, f32 radius);
+
+}  // namespace cam

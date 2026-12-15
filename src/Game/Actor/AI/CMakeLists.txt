@@ -1334,6 +1334,7 @@ target_sources(uking PRIVATE
   aiMessageReceiverFortressChatTurn.h
   aiMessageReceiverFortressChatViewTarget.cpp
   aiMessageReceiverFortressChatViewTarget.h
+  aiMessageReceiverHorseRideChargeFail.h
   aiMessageReceiverHorseRideChaseFail.h
   aiMessageReceiverHorseRideMoveToFail.h
   aiMessageReceiverHorseRideMoveToFinish.h

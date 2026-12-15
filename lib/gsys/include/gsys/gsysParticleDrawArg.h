@@ -8,9 +8,14 @@
 #include "common/aglRenderTarget.h"
 #include "common/aglTextureData.h"
 
+namespace sead::ptcl {
+class PtclSystem;
+}
+
 namespace gsys {
 
 class ModelRenderContext;
+class ModelSceneContext;
 class ParticleCS;
 
 /// The render targets and settings used to draw one particle draw list.
@@ -20,12 +25,30 @@ class ParticleCS;
 class ParticleDrawArg {
 public:
     ParticleDrawArg(s32);
-    ~ParticleDrawArg();
+    virtual ~ParticleDrawArg();
+
+    /// Binds the particle system's textures and render targets to the draw argument.
+    void applySystem(sead::ptcl::PtclSystem* system);
 
 private:
     friend class ParticleCS;
+    friend class ModelSceneContext;
 
-    u8 _00[0x620];  // 0x000
+    const agl::TextureSampler* mParticleTexture0;  // 0x008
+    const agl::TextureSampler* mParticleTexture1;  // 0x010
+    const agl::TextureSampler* mParticleTexture2;  // 0x018
+
+    u8 _20[0x564 - 0x20];  // 0x020
+
+    /// The particle groups that are drawn for this argument.
+    s32 mParticleGroupList[0x20];  // 0x564
+    /// The number of particle groups that are drawn for this argument.
+    s32 mParticleGroupCount;  // 0x5e4
+
+    f32 mFogNear;  // 0x5e8
+    f32 mFogFar;   // 0x5ec
+
+    u8 _5f0[0x620 - 0x5f0];  // 0x5f0
 
     u64 mDrawState;          // 0x620
     u32 mDrawFlags;          // 0x628

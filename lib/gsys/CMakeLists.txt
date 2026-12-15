@@ -56,7 +56,6 @@ add_library(gsys OBJECT
   include/gsys/gsysModelMgr.h
   include/gsys/gsysModelProceduralShape.h
   include/gsys/gsysModelRenderStatistics.h
-  include/gsys/gsysModelRenderUnitNW.h
   include/gsys/gsysModelRigRttiBase.h
   include/gsys/gsysModelSceneBuffer.h
   include/gsys/gsysModelSceneComponent.h
@@ -79,6 +78,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelRenderContext.h
   include/gsys/gsysModelRenderQueue.h
   include/gsys/gsysModelRenderUnit.h
+  include/gsys/gsysModelRenderUnitNW.h
   include/gsys/gsysModelRenderUnitNodeArray.h
   include/gsys/gsysModelRenderUnitProcedural.h
   include/gsys/gsysModelRenderUnitSortNode.h
@@ -164,6 +164,7 @@ add_library(gsys OBJECT
   src/gsys/gsysLightProbeMgr.cpp
   src/gsys/gsysLightResMgr.cpp
   src/gsys/gsysLightRig.cpp
+  src/gsys/gsysMaskedProjLight.cpp
   src/gsys/gsysMaskedSpotLight.cpp
   src/gsys/gsysMemAllocator.cpp
   src/gsys/gsysMemBuffer.cpp
@@ -190,6 +191,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelSceneBuffer.cpp
   src/gsys/gsysModelSceneComponent.cpp
   src/gsys/gsysModelSceneConfig.cpp
+  src/gsys/gsysModelSceneContext.cpp
   src/gsys/gsysModelSceneEnv.cpp
   src/gsys/gsysModelSceneFx.cpp
   src/gsys/gsysModelSceneGI.cpp

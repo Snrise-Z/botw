@@ -49,7 +49,6 @@ private:
     u32 mStride;                        // 0x110
     u32 mVertexNum;                     // 0x114
     u32 mSize;                          // 0x118
-    u8 _11c[0x120 - 0x11c];             // 0x11c
 };
 KSYS_CHECK_SIZE_NX150(VertexBuffer, 0x120);
 
