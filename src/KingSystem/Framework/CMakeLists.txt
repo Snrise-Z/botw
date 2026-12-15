@@ -47,6 +47,7 @@ target_sources(uking PRIVATE
   frmRootTaskParam.cpp
   frmRootTaskParam.h
   frmRumbleAddon.h
+  frmRumbleThread.cpp
   frmRumbleThread.h
   frmSeadController.cpp
   frmSeadController.h

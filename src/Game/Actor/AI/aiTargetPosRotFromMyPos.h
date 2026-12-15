@@ -13,6 +13,7 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
@@ -26,6 +27,9 @@ protected:
     const sead::Vector3f* mAngle_s{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
+    // 0x60
+    sead::Vector3f mAngle{0.0f, 0.0f, 0.0f};
 };
+KSYS_CHECK_SIZE_NX150(TargetPosRotFromMyPos, 0x70);
 
 }  // namespace uking::ai

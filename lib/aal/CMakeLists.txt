@@ -201,6 +201,7 @@ add_library(aal OBJECT
   src/aal/AttenuationDirectivityReader.cpp
   src/aal/AttenuationMgr.cpp
   src/aal/AttenuationXml.cpp
+  src/aal/Attenuator.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
   src/aal/AudioResource.cpp
