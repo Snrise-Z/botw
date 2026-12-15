@@ -1,10 +1,14 @@
 #include "KingSystem/ActorSystem/actClusteredRenderer.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 
+#include <basis/seadNew.h>
 #include <gsys/gsysModel.h>
+#include <gsys/gsysModelScene.h>
 #include <math/seadMathCalcCommon.h>
+#include <math/seadMathNumbers.h>
 #include <prim/seadEndian.h>
 #include <prim/seadMemUtil.h>
 #include <prim/seadScopedLock.h>
@@ -13,6 +17,7 @@
 #include "KingSystem/AOC/aocManager.h"
 #include "KingSystem/ActorSystem/actDebug.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
+#include "KingSystem/Map/mapProperties.h"
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 
@@ -286,6 +291,179 @@ ClusteredRenderer::ClusteredRenderer() {
 // same order, but instruction scheduling, stack slot assignment and the loop form differ (the
 // original re-reads the cluster data each iteration and keeps a redundant conditional selection
 // that this build folds into a multiply-add).
+// NON_MATCHING: codegen only. The same operations are performed in the same order, but
+// instruction scheduling, loop unrolling and register allocation differ: the two tile
+// coordinates are merged into one wider store, the load-entry pool pointer is reloaded from
+// memory after each use instead of being kept live, the free-list induction steps are ordered
+// differently, and the display list memory block is zero-initialised before its constructor
+// runs. The observable behaviour is the same.
+void ClusteredRenderer::init(const InitArg& arg) {
+    mFlags |= 0x40080001;
+
+    // Only the centre of the unit bound is reset here; the radius is set once the scene is known.
+    *reinterpret_cast<sead::Vector3f*>(mUnitBoundPtr) = sead::Vector3f::zero;
+    mClusterData = nullptr;
+    mTileX = 0xffff;
+    mTileY = 0xffff;
+
+    if (arg.mMapProperties != nullptr)
+        mFlags |= 2;
+    else
+        mFlags &= ~2;
+
+    if (arg.mMapProperties != nullptr && arg.mMapProperties->getType() != 1)
+        mFlags |= 8;
+    else
+        mFlags &= ~8;
+
+    if (arg.mMapProperties != nullptr)
+        arg.mMapProperties->getMapType(mName);
+
+    if ((mFlags & 2) != 0) {
+        const u32 max_allocatable_size = arg.mHeap->getMaxAllocatableSize(8);
+        const u32 cluster_heap_size = arg.mClusterHeapSize * 4 + 0x400000;
+        sead::Heap* cluster_heap =
+            sead::ExpHeap::create(std::min(cluster_heap_size, max_allocatable_size), "clustered",
+                                  arg.mHeap, 8, sead::Heap::cHeapDirection_Forward, false);
+
+        mClusterData =
+            createClusterData(cluster_heap->getMaxAllocatableSize(8), cluster_heap, arg.mDebugHeap,
+                              arg.mClusterHeapSize, arg.mScene->getNumViews());
+
+        // The entries are only constructed when they are loaded, so the pool is raw storage.
+        mLoadEntries = reinterpret_cast<LoadEntry*>(new (cluster_heap, 8, std::nothrow)
+                                                        u8[sizeof(LoadEntry) * 4]);
+        if (mLoadEntries != nullptr) {
+            mFreeList = mLoadEntries;
+            mLoadCapacity = 4;
+            for (s32 i = 0; i < 3; ++i)
+                mLoadEntries[i].next = &mLoadEntries[i + 1];
+            mLoadEntries[3].next = nullptr;
+        }
+
+        if (arg.mScene != nullptr) {
+            initializeModelProcedural(1, arg.mScene->getNumViews(), cluster_heap);
+            setProcedualPassName(0, "act::ClusteredRenderer");
+            setRenderStateBit(0, 0);
+            enableRenderViewOption(static_cast<gsys::ModelEnum::RenderViewOption>(0), true, -1);
+
+            mAttributeFlags.reset(Attribute::OcclusionQuery);
+            mAttributeFlags.reset(Attribute::ViewFrustrumCulling);
+            mAttributeFlags.reset(Attribute::LodCalculation);
+
+            *mUnitBoundPtr =
+                sead::Vector4f(sead::Vector3f::zero.x, sead::Vector3f::zero.y,
+                               sead::Vector3f::zero.z, 125.0f * sead::numbers::sqrt2_v<f32>);
+
+            auto* render_unit = getModelRenderUnit(0);
+            render_unit->setPassPriority((render_unit->getPassPriority() & 0xfc3fffff) | 0x3800000);
+            render_unit = getModelRenderUnit(0);
+            render_unit->setPassPriority((render_unit->getPassPriority() & 0xffc0ffff) | 0x300000);
+
+            setDebugTag("クラスター");
+
+            gsys::Model::CreateArg create_arg;
+            create_arg.mModelUnitNum = 1;
+            create_arg.mNumViews = arg.mScene->getNumViews();
+            mModel = gsys::Model::create_("clustered", create_arg, cluster_heap);
+            mModel = gsys::Model::postCreateModel_(mModel, nullptr, cluster_heap, true);
+            mModel->setCalcWeight(1, true);
+            mModel->pushBack(this, false, cluster_heap);
+            mModel->bind(arg.mScene);
+        }
+
+        mThreadPriority = arg.mThreadPriority == -1 ? 0x14 : arg.mThreadPriority;
+        mThreadHeap = sead::ExpHeap::create(0, "ClusteredRendererWorkerThreadHeap", cluster_heap, 8,
+                                            sead::Heap::cHeapDirection_Forward, false);
+        startThread();
+        mThreadHeap->adjust();
+
+        mGPUMemBlock.allocBuffer_(0x200000, cluster_heap, 0x100, agl::MemoryAttribute::CpuUncached);
+        const agl::GPUMemAddrBase gpu_addr(mGPUMemBlock, 0);
+        u8* gpu_base = gpu_addr.getAlignmentAddress();
+
+        constexpr s32 cUniformBlockSize = 0x100;
+        constexpr s32 cUniformBlockNum = 0x200000 / cUniformBlockSize;
+        for (s32 i = 0; i < cUniformBlockNum - 1; ++i)
+            *reinterpret_cast<void**>(gpu_base + i * cUniformBlockSize) =
+                gpu_base + (i + 1) * cUniformBlockSize;
+        *reinterpret_cast<void**>(gpu_base + (cUniformBlockNum - 1) * cUniformBlockSize) = nullptr;
+        mUniformBlockPool.mFree = gpu_base;
+        mUniformBlockPool.mBase = gpu_base;
+
+        u8* display_list_base = static_cast<u8*>(cluster_heap->tryAlloc(0x90ea0, 4));
+        constexpr s32 cDisplayListBlockSize = 0x728;
+        constexpr s32 cDisplayListBlockNum = 0x90ea0 / cDisplayListBlockSize;
+        for (s32 i = 0; i < cDisplayListBlockNum - 1; ++i)
+            *reinterpret_cast<void**>(display_list_base + i * cDisplayListBlockSize) =
+                display_list_base + (i + 1) * cDisplayListBlockSize;
+        *reinterpret_cast<void**>(display_list_base +
+                                  (cDisplayListBlockNum - 1) * cDisplayListBlockSize) = nullptr;
+        mDisplayListPool.mFree = display_list_base;
+        mDisplayListPool.mBase = display_list_base;
+
+        auto* dl_block = new (cluster_heap, 8) agl::GPUMemBlock<unsigned char>();
+        dl_block->allocBuffer_(0x40000, cluster_heap, 4, agl::MemoryAttribute::CommandMemory);
+        mGPUMemAddr = agl::GPUMemAddrBase(*dl_block, 0);
+
+        mDLHeapSize = arg.mDLHeapSize;
+        cluster_heap->adjust();
+        mHeap = cluster_heap;
+
+        if (arg.mDLHeap != nullptr) {
+            const auto lock = sead::makeScopedLock(mCS2);
+            if (!(mFlags & 0x40000)) {
+                if (arg.mDLHeapSize == 0) {
+                    mFlags &= ~0x20000;
+                    mDLHeap = arg.mDLHeap;
+                } else {
+                    mDLHeap = sead::ExpHeap::create(mDLHeapSize, "act::ClusteredRenderer - DL Heap",
+                                                    arg.mDLHeap, 8,
+                                                    sead::Heap::cHeapDirection_Forward, false);
+                    mFlags |= 0x20000;
+                }
+                mFlags |= 0x40000;
+            }
+        }
+    }
+
+    if ((mFlags & 0xa) == 2) {
+        sead::FixedSafeString<256> path;
+        res::LoadRequest request;
+
+        const char* cluster_type = "Clustering";
+        if (ActorDebug::instance() &&
+            ActorDebug::instance()->hasFlag(ActorDebug::Flag::LoadPastAssets)) {
+            cluster_type = "ClusteringPast";
+        }
+
+        path.format("%s/%s_%s.%s", "Map", mName.cstr(), cluster_type, "blwp");
+
+        request.mRequester = "act::ClusteredRenderer";
+        request.mLaneId = 2;
+        request.mIsOnDemandLoad = true;
+        mClusterData->handles[0]->requestLoad(path, &request, nullptr);
+
+        LoadEntry* entry = mFreeList;
+        if (entry != nullptr)
+            mFreeList = entry->next;
+
+        entry->next = nullptr;
+        entry->handle = nullptr;
+        entry->status = 0;
+        entry->mFlags = 0;
+        entry->node = {};
+        mLoadList.pushBack(&entry->node);
+
+        entry->cluster = mClusterData->active[0];
+        entry->handle = mClusterData->handles[0];
+        entry->status = mCounterC38;
+        mFlags |= 4;
+    }
+
+    mFlags |= 0x30;
+}
+
 void ClusteredRenderer::startThread() {
     if (!(mFlags & 0x40000000))
         return;

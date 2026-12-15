@@ -246,6 +246,7 @@ public:
     void resetRenderViewOption(ModelEnum::RenderViewOption option, int view_index);
     void enableUserPass(int pass_index, bool enable);
     void setRenderStateBit(int material_idx, u32 bit);
+    void setDebugTag(const sead::SafeStringBase<char>& tag);
     void setDepthShadowCascadeMask(u32 mask);
     void updateQueueInfo();
     void setLodThreshold(float threshold, int view_index, int lod_index);
