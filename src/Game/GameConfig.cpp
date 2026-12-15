@@ -2,9 +2,9 @@
 
 namespace uking {
 
-// NON_MATCHING: createInstance inlines the constructor. The compiler schedules the constructor's
-// field initialisation differently and coalesces two adjacent one-byte flag stores into a single
-// wider store; the fields and their values are identical.
+// NON_MATCHING: createInstance inlines the constructor. The compiler orders and schedules the
+// field initialisation stores differently (register allocation and store order differ); the fields
+// and their values are identical.
 SEAD_SINGLETON_DISPOSER_IMPL(GameConfig)
 
 static GameConfig::ConfigFilePaths sConfigFilePaths = {
