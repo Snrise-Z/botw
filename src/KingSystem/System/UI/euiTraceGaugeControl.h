@@ -9,6 +9,10 @@ namespace sead {
 class Heap;
 }
 
+namespace uking::ui {
+class MainScreenTempMeterPart;
+}
+
 namespace eui {
 
 class LayoutEx;
@@ -31,7 +35,12 @@ public:
     void setTracingFraction(f32 fraction);
     void setTracingValue(f32 value);
 
+    /// Enables or disables the tracing animation.
+    void setTracingEnabled(bool enabled) { mTracingEnabled = enabled; }
+
 private:
+    friend class uking::ui::MainScreenTempMeterPart;
+
     /// Drives the gauge and trace animators to match the current gauge and tracing values.
     void applyAnimation_();
 

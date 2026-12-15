@@ -5,26 +5,68 @@
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys::act {
+class Actor;
+class ActorLinkConstDataAccess;
+class BaseProc;
+}  // namespace ksys::act
+
+namespace ksys::phys {
+class HavokAI;
+}
+
 namespace uking::act {
 
-/// Ride information owned by actors that can be ridden (horses, and NPCs with a horse).
-/// Only the members used by already decompiled code are modelled; the class's methods
-/// (0x7100e7bec0, ...) have not been decompiled yet.
-/// TODO: the layout duplicates the first 0x38 bytes of FootRotationRideInfo (the base of
-/// Player::RideInfo), which should eventually derive from this class. Until then, keep the two
-/// models in sync.
+class Rideable;
+
+/// Ride information for a rider: tracks and controls the actor that is being ridden (a horse or
+/// a Motorcycle) and detaches the rider from it again. Riders such as the player and NPCs own
+/// one of these.
 class HorseRideInfo {
     SEAD_RTTI_BASE(HorseRideInfo)
 public:
     explicit HorseRideInfo(ksys::act::Actor* owner) : mOwner(owner) {}
-    virtual ~HorseRideInfo() = default;
+    virtual ~HorseRideInfo();
 
-    /// The actor this ride info belongs to.
+    /// Removes the bone handles that keep the rider attached to the mount.
+    virtual void unbindBoneHandles() {}
+    /// Called before the rider is attached to the actor accessed by @a access.
+    virtual bool onRide(ksys::act::ActorLinkConstDataAccess* access) { return true; }
+    /// Called before the rider is detached from the mount.
+    virtual void onUnride() {}
+    virtual bool init() { return true; }
+    virtual void stopRotation() {}
+    virtual void calc() {}
+
+    /// Makes @a actor the mount and attaches the owner to it.
+    bool rideActor(ksys::act::Actor* actor);
+    /// Makes the actor linked by @a link the mount and attaches the owner to it.
+    bool rideActorByLink(ksys::act::BaseProcLink* link);
+    /// Detaches the owner from the mount.
+    void unride();
+    /// (Re)initialises the ride information and the owner's attachment state.
+    bool initRideInfo();
+    /// Resets the ride information and stops the mount's rotation.
+    void reset();
+    void preCalc();
+    /// Forwards the event join request @a request to the mount, if there is one.
+    void forwardEventJoinRequestToRideActor(void* request);
+
+    /// The rider that owns this ride information.
     /* 0x08 */ ksys::act::Actor* mOwner;
-    /* 0x10 */ u64 mField_10 = 0;
-    /* 0x18 */ ksys::act::BaseProcLink mRiderLink;
-    /* 0x28 */ u64 mField_28 = 0;
-    /* 0x30 */ u16 mField_30 = 0;
+    /// The Havok AI system the mount's nav mesh character is registered with.
+    /* 0x10 */ ksys::phys::HavokAI* mHavokAI = nullptr;
+    /// Link to the actor that is being ridden.
+    /* 0x18 */ ksys::act::BaseProcLink mRiddenActorLink;
+    /// The mount's rideable component, if any.
+    /* 0x28 */ Rideable* mRideable = nullptr;
+    /// Ride state; bit 0 is set while the rider is attached to the mount.
+    /* 0x30 */ u16 mRideState = 0;
+
+private:
+    /// Attaches the owner to the actor accessed by @a access. @a already_riding is true if the
+    /// owner has already been attached to that actor.
+    bool tryAttachToRideActor(ksys::act::ActorLinkConstDataAccess* access, bool already_riding);
 };
 KSYS_CHECK_SIZE_NX150(HorseRideInfo, 0x38);
 

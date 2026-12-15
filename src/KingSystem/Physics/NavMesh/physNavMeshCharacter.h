@@ -41,8 +41,17 @@ public:
 
     sead::Vector3f& getPosition() { return mPosition; }
 
+    /// Direction of the last nav mesh search.
+    sead::Vector3f& getSearchDirection() { return mSearchDirection; }
+
     /// Goal position of the last nav mesh search.
     const sead::Vector3f& getSearchGoalPos() const { return mSearchGoalPos; }
+
+    /// Requests that the character start moving towards its goal.
+    void requestMove();
+
+    /// Stores the positions in [@a begin, @a end) as the character's movement targets.
+    void setTargetPositions(sead::Vector3f** begin, sead::Vector3f** end);
 
     /// Returns the character's state while holding the lock.
     /// The meaning of the state values has not been decompiled yet.
@@ -101,8 +110,8 @@ private:
     u8 _10[0x8];  // 0x10
 
 public:
-    /// Handler of the pending nav mesh path query, if any.
-    void* mPathQueryHandler;  // 0x18
+    /// The Havok AI system this character is registered with.
+    HavokAI* mHavokAI;  // 0x18
 
 private:
     u8 _20[0x194 - 0x20];             // 0x20
