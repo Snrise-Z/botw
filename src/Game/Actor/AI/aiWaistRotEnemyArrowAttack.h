@@ -17,8 +17,18 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void changeToAttackChild() override;
+    void updateChildTargetPos() override;
+    void updateExtraMaybe() override;
+
     // static_param at offset 0x50
     const int* mRandomPredictFrame_s{};
+    // 0x58
+    sead::Vector3f mTargetVelocity{0, 0, 0};
+    // 0x64
+    f32 mPredictTime{};
 };
+KSYS_CHECK_SIZE_NX150(WaistRotEnemyArrowAttack, 0x68);
 
 }  // namespace uking::ai
