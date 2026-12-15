@@ -49,25 +49,28 @@ bool SeqGroundHit::isFinished() const {
     return *mIsNoHitEnd_s;
 }
 
-// NON_MATCHING: pure codegen difference. The boolean result is accumulated in a register and moved
-// to the return register at a shared epilogue, instead of branching to a constant-return block as
-// in the original; the calls, conditions and values are identical.
 bool SeqGroundHit::isGroundHitConditionMet() const {
     auto* actor = mActor;
     switch (*mCheckType_s) {
     case 0:
         return uking::act::isBgGroundHit(actor, false);
     case 1:
-        return uking::act::hasBodyHitsForActor(actor, true) ||
-               uking::act::isBgGroundHit(actor, true) || uking::act::hasSteepContact(actor, true) ||
-               actor->getInWater().load();
+        if (!uking::act::hasBodyHitsForActor(actor, true) &&
+            !uking::act::isBgGroundHit(actor, true) && !uking::act::hasSteepContact(actor, true) &&
+            !actor->getInWater().load())
+            return false;
+        return true;
     case 2:
         return actor->getInWater().load();
     case 3:
-        return uking::act::isBgGroundHit(actor, true) || uking::act::hasSteepContact(actor, true) ||
-               actor->getInWater().load();
+        if (!uking::act::isBgGroundHit(actor, true) && !uking::act::hasSteepContact(actor, true) &&
+            !actor->getInWater().load())
+            return false;
+        return true;
     case 4:
-        return uking::act::isBgGroundHit(actor, true) || uking::act::hasSteepContact(actor, true);
+        if (!uking::act::isBgGroundHit(actor, true) && !uking::act::hasSteepContact(actor, true))
+            return false;
+        return true;
     default:
         return false;
     }
