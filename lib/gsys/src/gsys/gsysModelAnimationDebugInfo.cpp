@@ -19,7 +19,7 @@ void ModelAnimationDebugInfo::initialize(const nn::g3d::SkeletalAnimObj::Initial
 
     mState0.mPrevAnim = -1;
     mState0.mCurrentAnim = -1;
-    mObj0.mAnimIndex = 0;
+    mAnimIndex0 = 0;
     mState0.mFlags = 0;
 
     if (memory_size != 0 && res_anim != nullptr) {
@@ -29,7 +29,7 @@ void ModelAnimationDebugInfo::initialize(const nn::g3d::SkeletalAnimObj::Initial
 
         mState1.mPrevAnim = -1;
         mState1.mCurrentAnim = -1;
-        mObj1.mAnimIndex = 0;
+        mAnimIndex1 = 0;
         mState1.mFlags = 0;
 
         buffer = new (heap, 0x10) u8[memory_size];
@@ -39,7 +39,7 @@ void ModelAnimationDebugInfo::initialize(const nn::g3d::SkeletalAnimObj::Initial
 
         mState1.mPrevAnim = -1;
         mState1.mCurrentAnim = -1;
-        mObj1.mAnimIndex = 0;
+        mAnimIndex1 = 0;
         mState1.mFlags = 0;
     }
     mObj1.mFrameCtrl->mCallback = nn::g3d::AnimFrameCtrl::PlayLoop;

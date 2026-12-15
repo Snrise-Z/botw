@@ -85,17 +85,19 @@ public:
     virtual void m68_nullViaIPlayer();
     virtual void m69_nullViaIPlayer();
     virtual sead::Vector3f& getPlayerPosForPostCalc();
-    virtual void m71_nullViaIPlayer();
+    /// Returns the Z pre-pass ID used for the player's model.
+    virtual u16 getXluZPrePassId();
     virtual void m72_nullViaIPlayer();
     virtual void m73_nullViaIPlayer();
     virtual void m74_nullViaIPlayer();
+    /// Returns the alpha used for the player's model.
+    virtual f32 getXluAlpha();
     virtual void m75_nullViaIPlayer();
     virtual void m76_nullViaIPlayer();
     virtual void m77_nullViaIPlayer();
     virtual void m78_nullViaIPlayer();
     virtual void m79_nullViaIPlayer();
     virtual void m80_nullViaIPlayer();
-    virtual void m81_nullViaIPlayer();
     virtual ksys::act::Actor* getPlayer();
 };
 

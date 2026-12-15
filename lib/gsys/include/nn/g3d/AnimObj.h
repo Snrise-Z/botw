@@ -2,11 +2,16 @@
 
 #include <basis/seadTypes.h>
 
+#include "KingSystem/Utils/Types.h"
 #include "nn/g3d/AnimFrameCtrl.h"
 
 namespace nn::g3d {
 
-/// Partial model of a g3d animation object. Only the members used by gsys are declared.
+class ModelObj;
+class ResModel;
+
+/// Partial model of a g3d animation object. Only the members and the virtual table layout used by
+/// gsys are declared.
 class AnimObj {
 public:
     /// How an animation binds to a model when only part of it is applied. The value is stored in
@@ -18,8 +23,21 @@ public:
         BIND_FLAG_ADD_PARTIAL = 3,
     };
 
-    u8 _00[8];                  // 0x00
+    AnimObj();
+
+    virtual ~AnimObj() = default;
+    virtual void ClearResult();
+    virtual void Calculate();
+    virtual void Bind(const ResModel* res_model);
+    virtual void Bind(const ModelObj* model_obj);
+    virtual void BindFast(const ResModel* res_model);
+    virtual void ApplyTo(ModelObj* model_obj) const;
+
     AnimFrameCtrl* mFrameCtrl;  // 0x08
+    u8 _10[0x40];               // 0x10
+    u8* mBuffer;                // 0x50
+    u8 _58[0x10];               // 0x58
 };
+KSYS_CHECK_SIZE_NX150(AnimObj, 0x68);
 
 }  // namespace nn::g3d
