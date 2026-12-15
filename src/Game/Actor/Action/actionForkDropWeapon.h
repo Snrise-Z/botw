@@ -18,6 +18,9 @@ public:
 protected:
     void calc_() override;
 
+    /// Drops the actor's weapon.
+    void dropWeapon();
+
     // static_param at offset 0x20
     const int* mWeaponIdx_s{};
     // static_param at offset 0x28

@@ -13,16 +13,28 @@ public:
     static f32 PlayLoop(f32 frame, f32 start, f32 end, void* arg);
     static f32 PlayOneTime(f32 frame, f32 start, f32 end, void* arg);
 
+    /// Advances the frame by the stored frame delta using the configured play callback.
+    f32 calc() {
+        mFrame = mCallback(mFrame + mDelta, mStart, mEnd, mArg);
+        return mFrame;
+    }
+
     /// Advances the frame by delta using the configured play callback.
     f32 calc(f32 delta) {
         mFrame = mCallback(mFrame + delta, mStart, mEnd, mArg);
         return mFrame;
     }
 
+    /// Evaluates the play callback at the given frame and stores the result.
+    f32 setFrame(f32 frame) {
+        mFrame = mCallback(frame, mStart, mEnd, mArg);
+        return mFrame;
+    }
+
     f32 mFrame;              // 0x00
     f32 mStart;              // 0x04
     f32 mEnd;                // 0x08
-    u32 _0c;                 // 0x0c
+    f32 mDelta;              // 0x0c
     PlayCallback mCallback;  // 0x10
     void* mArg;              // 0x18
 };
