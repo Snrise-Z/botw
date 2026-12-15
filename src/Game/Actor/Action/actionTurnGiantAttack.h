@@ -28,6 +28,10 @@ protected:
     sead::SafeString mRotBaseBoneName_s{};
     // dynamic_param at offset 0x48
     sead::Vector3f* mTargetPos_d{};
+
+    // A BoneRotationHandle and further rotation state live here; not decompiled yet.
+    // 0x50
+    u8 _50[0x128 - 0x50];
 };
 
 }  // namespace uking::action
