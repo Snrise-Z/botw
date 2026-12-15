@@ -65,12 +65,17 @@ target_sources(uking PRIVATE
   gfxIdAnalyzerContext.h
   gfxLightAnalyzer.cpp
   gfxLightAnalyzer.h
+  gfxLightList.h
+  gfxLightPool.h
   gfxLineLocationalLight.h
   gfxLocationalLight.cpp
   gfxLocationalLight.h
   gfxLocationalLightDepthCube.h
   gfxLocationalLightList.h
+  gfxLocationalLightMgr.cpp
   gfxLocationalLightMgr.h
+  gfxLocationalLightMgrBase.h
+  gfxLocationalLightMgrCore.h
   gfxLocationalLightRig.cpp
   gfxLocationalLightRig.h
   gfxLocationalLightRigNode.cpp
