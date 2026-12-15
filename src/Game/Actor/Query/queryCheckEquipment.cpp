@@ -12,8 +12,8 @@ CheckEquipment::CheckEquipment(const InitArg& arg) : ksys::act::ai::Query(arg) {
 
 CheckEquipment::~CheckEquipment() = default;
 
-// NON_MATCHING: clang keeps the three FixedSafeString temporaries and the stack frame in different
-// slots and saves an extra callee-saved register; the equipment names compared are identical.
+// NON_MATCHING: clang keeps the stack frame in different slots and saves an extra callee-saved
+// register; the equipment names compared are identical.
 int CheckEquipment::doQuery() {
     auto* actor_system = ksys::act::ActorSystem::instance();
     if (!actor_system)
@@ -23,24 +23,20 @@ int CheckEquipment::doQuery() {
     if (!player)
         return 0;
 
-    {
-        sead::FixedSafeString<64> name;
-        player->getSwordNameOrDefault(&name);
-        if (name == mEquipItemName)
-            return 1;
-    }
-    {
-        sead::FixedSafeString<64> name;
-        player->getShieldNameOrDefault(&name);
-        if (name == mEquipItemName)
-            return 1;
-    }
-    {
-        sead::FixedSafeString<64> name;
-        player->getBowNameOrDefault(&name);
-        if (name == mEquipItemName)
-            return 1;
-    }
+    sead::FixedSafeString<64> name;
+    player->getSwordNameOrDefault(&name);
+    if (name == mEquipItemName)
+        return 1;
+
+    name.clear();
+    player->getShieldNameOrDefault(&name);
+    if (name == mEquipItemName)
+        return 1;
+
+    name.clear();
+    player->getBowNameOrDefault(&name);
+    if (name == mEquipItemName)
+        return 1;
 
     return 0;
 }

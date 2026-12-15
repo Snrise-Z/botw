@@ -18,8 +18,8 @@ CheckExistActor::CheckExistActor(const InitArg& arg) : ksys::act::ai::Query(arg)
 CheckExistActor::~CheckExistActor() = default;
 
 // NON_MATCHING: clang places the NearestActorSearch object, its result pointer and the Delegate1
-// in different stack slots (the original reaches the result through the frame pointer); the search
-// performed and the checks are identical.
+// in different stack slots (the original reaches the result through the frame pointer), so the
+// frame accesses and branch targets differ.
 int CheckExistActor::doQuery() {
     ksys::act::BaseProc* found = nullptr;
 
@@ -38,17 +38,20 @@ int CheckExistActor::doQuery() {
         }
     }
 
-    if (*mIsCheckEquipStand && uking::act::isActorNameInEquipStandSlots(mActorName))
-        return 0;
+    if (found == nullptr) {
+        if (*mIsCheckEquipStand && uking::act::isActorNameInEquipStandSlots(mActorName))
+            return 0;
+        return 1;
+    }
 
-    if (found && *mIsCheckLife) {
+    if (*mIsCheckLife) {
         if (s32* life = static_cast<ksys::act::Actor*>(found)->getLife()) {
             if (*life < 1)
                 return 1;
         }
     }
 
-    return found == nullptr;
+    return 0;
 }
 
 void CheckExistActor::loadParams(const evfl::QueryArg& arg) {
