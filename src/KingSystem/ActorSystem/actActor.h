@@ -258,6 +258,7 @@ public:
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
     sead::Vector3f& getScale() { return mScale; }
+    const sead::Vector3f& getCenterPos() const { return mCenterPos; }
     const sead::BoundBox3f& getAabb() const { return mAabb; }
     phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
     /// Returns the rigid body set with the given name, or nullptr if there is none.
@@ -622,7 +623,7 @@ protected:
     /* 0x430 */ sead::Vector3f mPreviousPos{0, 0, 0};
     /* 0x43c */ sead::Vector3f mPreviousPos2{0, 0, 0};
     /* 0x448 */ sead::Vector3f _448{0, 0, 0};
-    /* 0x454 */ sead::Vector3f _454{0, 0, 0};
+    /* 0x454 */ sead::Vector3f mCenterPos{0, 0, 0};
     /* 0x460 */ sead::Vector3f _460{0, 0, 0};
     /* 0x46c */ sead::Vector3f _46c{0, 0, 0};
     /* 0x478 */ sead::Vector3f _478;

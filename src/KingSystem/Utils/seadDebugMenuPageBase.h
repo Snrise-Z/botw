@@ -2,6 +2,7 @@
 
 #include <container/seadListImpl.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadSafeString.h>
 
 #include "KingSystem/Utils/Types.h"
 #include "KingSystem/Utils/seadDebugMenuItemList.h"
@@ -13,14 +14,17 @@ namespace sead {
 
 class DebugMenu;
 class DebugMenuSkinBase;
+class DebugMenuItemBase;
 class DrawContext;
 
 /// A page of a debug menu.
 class DebugMenuPageBase {
 public:
-    SEAD_RTTI_BASE(DebugMenuPageBase)
+    DebugMenuPageBase(s32 pageType, const SafeStringBase<char>& name);
 
     virtual ~DebugMenuPageBase();
+
+    SEAD_RTTI_BASE(DebugMenuPageBase)
 
     virtual s32 calc();
     virtual void draw(DrawContext* context);
@@ -29,8 +33,20 @@ public:
     /// Pauses or resumes updates of this page.
     virtual void setPause(bool pause);
 
-    /// Size in bytes of one entry on this page.
-    virtual s32 getItemSize_() const;
+    /// Number of entries on this page.
+    virtual s32 getItemSize_() const = 0;
+
+    /// Entry at the given index, or null if the index is out of range.
+    virtual DebugMenuItemBase* getNthItem_(s32 index) = 0;
+
+    /// Index of the given entry, or -1 if it is not on this page.
+    virtual s32 getIndexOf_(DebugMenuItemBase* item) = 0;
+
+    /// Entry that follows the given entry, or null if it is the last one.
+    virtual DebugMenuItemBase* getNextItem_(DebugMenuItemBase* item) = 0;
+
+    /// Closest enclosing entry of the given entry, or null if there is none.
+    virtual DebugMenuItemBase* getParentItem_(DebugMenuItemBase* item) = 0;
 
     /// Makes the entry at `index` the selected one.
     void setCurrentItemIndex(s32 index);
