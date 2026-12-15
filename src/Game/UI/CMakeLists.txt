@@ -4,7 +4,9 @@ target_sources(uking PRIVATE
   AlbumPictureIndexTable.h
   uiAppMapIconPart.cpp
   uiAppMapIconPart.h
+  uiArmorInfo.h
   uiCheckAnimPart.h
+  uiCookEffectDisplayInfo.h
   uiDropMaterialList.h
   uiDungeonMapState.cpp
   uiDungeonMapState.h

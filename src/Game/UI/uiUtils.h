@@ -4,6 +4,8 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "Game/Actor/actWeapon.h"
+#include "Game/UI/uiArmorInfo.h"
+#include "Game/UI/uiCookEffectDisplayInfo.h"
 #include "Game/UI/uiDropMaterialList.h"
 #include "Game/UI/uiRuneAppDisplayInfo.h"
 
@@ -77,26 +79,6 @@ struct WeaponStats {
     act::WeaponModifierInfo modifier{};
     /// Bow modifier value ("add value") or 0 for weapons that are not bows.
     int bow_add_value{};
-};
-
-/// The stats of a piece of armour, as read from the actor info data.
-struct ArmorInfo {
-    int defence{};      // 0x00
-    int bonus_id{-1};   // 0x04
-    int bonus_level{};  // 0x08
-    int star_num{};     // 0x0c
-    int effect{-1};     // 0x10
-};
-
-/// The values displayed when describing a food item's cooking effect.
-struct CookEffectDisplayInfo {
-    s32 effect_id{-1};     // 0x00
-    s32 effect_level{};    // 0x04
-    s32 value{};           // 0x08: health recovered, in quarter hearts
-    s32 quarter_hearts{};  // 0x0c
-    s32 _10{};             // 0x10
-    f32 effect_time{};     // 0x14
-    s32 sell_price{};      // 0x18
 };
 
 bool isMasterSwordItem(const PouchItem& item);
