@@ -95,6 +95,9 @@ KSYS_CHECK_SIZE_NX150(RideableBase, 0x180);
 /// Sets the rideable's gear animation to @a gear, restricted to the gear @a gear_type.
 void setAnimalGear(RideableBase* rideable, u64 gear_type, s32 gear);
 
+/// Plays the AS with the given name on @a controller.
+void playASByName(RideableBase::ASController* controller, const sead::SafeString& name);
+
 /// Applies the animation-driven motion of @a as_list to @a cc using @a rideable's parameters.
 void updateAnimalMotionFromAS(RideableBase* rideable, ksys::as::ASList* as_list,
                               ksys::phys::CharacterController* cc);

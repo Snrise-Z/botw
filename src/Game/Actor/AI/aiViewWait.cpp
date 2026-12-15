@@ -12,8 +12,6 @@ namespace uking::ai {
 
 ViewWait::ViewWait(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
-ViewWait::~ViewWait() = default;
-
 void ViewWait::enter_(ksys::act::ai::InlineParamPack* params) {
     if (isFacingTarget())
         changeToWait();

@@ -5,6 +5,7 @@ target_sources(uking PRIVATE
   uiAppMapIconPart.cpp
   uiAppMapIconPart.h
   uiCheckAnimPart.h
+  uiDropMaterialList.h
   uiDungeonMapState.cpp
   uiDungeonMapState.h
   uiDurationTimer.h

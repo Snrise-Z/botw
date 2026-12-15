@@ -131,6 +131,12 @@ public:
             return nullptr;
         return mCollisionInfo[idx];
     }
+    /// Returns the contact point info at @a idx, or nullptr if the index is out of range.
+    ContactPointInfo* getContactPointInfo(s32 idx) const {
+        if (idx < 0 || static_cast<u32>(idx) >= static_cast<u32>(mContactPointInfo.size()))
+            return nullptr;
+        return mContactPointInfo[idx];
+    }
     void sub_7100FBD284(const sead::Matrix34f& mtx);
     void sub_7100FBC890(const sead::Matrix34f& mtx, bool a2, bool a3);
     s32 sub_7100FBDA2C(const sead::SafeString& name) const;

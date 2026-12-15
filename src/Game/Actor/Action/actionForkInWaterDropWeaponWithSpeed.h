@@ -23,6 +23,8 @@ protected:
     const float* mInWaterDepth_s{};
     // static_param at offset 0x50
     const float* mOutWaterDepth_s{};
+    // 0x58: whether the weapon has already been dropped
+    bool mHasDropped{};
 };
 
 }  // namespace uking::action
