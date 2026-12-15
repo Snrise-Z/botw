@@ -44,6 +44,8 @@ class RigidBodyRequestMgr;
 class StaticCompoundMgr;
 class SystemData;
 class SystemGroupHandler;
+class Phantom;
+class SphereRigidBody;
 
 enum class IsIndoorStage {
     No,
@@ -214,9 +216,9 @@ private:
     SystemData* mSystemData{};
     MaterialTable* mMaterialTable{};
     RayCastRequestMgr* mRayCastRequestMgr{};
-    void* _190{};
-    void* _198{};
-    void* _1a0{};
+    SphereRigidBody* mDummyBody{};   // 0x190
+    void* _198{};                    // 0x198
+    Phantom* mWorldBorderPhantom{};  // 0x1a0
     sead::Heap* mPhysicsSystemHeap{};
     sead::Heap* mDebugHeap{};
     sead::Heap* mPhysicsTempDefaultHeap{};
