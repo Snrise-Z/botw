@@ -19,7 +19,7 @@ public:
     /* 0x28 */ const char* mBoneName{};
     /* 0x30 */ gsys::BoneAccessKeyEx mKey;
     /* 0x68 */ sead::Matrix34f mMtx;
-    /* 0x98 */ u32 _98;
+    /* 0x98 */ u32 mFlags;
 
 protected:
     void update(sead::Matrix34f* mtx) override;

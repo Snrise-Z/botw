@@ -18,6 +18,9 @@ void PunchAttack::leave_() {
     ActionWithAS::leave_();
 }
 
+// NON_MATCHING: the compiler places the formatted-name string temporary in a different stack slot
+// (which shifts the frame), so the parameter-name temporaries are addressed differently; the
+// loaded parameters and the operations are the same.
 void PunchAttack::loadParams_() {
     StopBase::loadParams_();
     getStaticParam(&mAttackIntensity_s, "AttackIntensity");
@@ -28,9 +31,14 @@ void PunchAttack::loadParams_() {
     getStaticParam(&mIsHeavy_s, "IsHeavy");
     getStaticParam(&mIsHammer_s, "IsHammer");
     getStaticParam(&mASName_s, "ASName");
-    // FIXME: CALL _ZN4sead17StringBuilderBaseIcE6formatEPKcz @ 0x7100b0d550
-    // FIXME: CALL _ZN4sead17StringBuilderBaseIcE6formatEPKcz @ 0x7100b0d550
-    // FIXME: CALL _ZN4sead17StringBuilderBaseIcE6formatEPKcz @ 0x7100b0d550
+
+    sead::FixedSafeString<64> name;
+    name.format("AtkBodyName%d", 1);
+    getStaticParam(&mAtkBodyName1_s, name);
+    name.format("AtkBodyName%d", 2);
+    getStaticParam(&mAtkBodyName2_s, name);
+    name.format("AtkBodyName%d", 3);
+    getStaticParam(&mAtkBodyName3_s, name);
 }
 
 void PunchAttack::calc_() {
