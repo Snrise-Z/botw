@@ -25,7 +25,7 @@ public:
 
         /* 0x00 */ Node* next;
         /* 0x08 */ BaseProcHandle handle;
-        /* 0x18 */ u8 _18[0x8];
+        /* 0x18 */ s32 approach_type;
     };
     KSYS_CHECK_SIZE_NX150(Node, 0x20);
 
