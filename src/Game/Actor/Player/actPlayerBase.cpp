@@ -1,9 +1,14 @@
 #include "Game/Actor/Player/actPlayerBase.h"
 
+#include "Game/Actor/Player/actPlayer.h"
 #include "Game/Actor/actPlayerCreateMgr.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 
 namespace uking::act {
+
+const f32 cPlayerCastRadius = 0.35f;
+const f32 cWaterFallClimbOffsetY = 1.4f;
+const u32 cYawIdxMask = 0xffffffff;
 
 void PlayerBase::switchEquipment(const sead::SafeString& slot, int frames, int x,
                                  const uintptr_t& y) {

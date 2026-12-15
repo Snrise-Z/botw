@@ -75,7 +75,7 @@ s32 MaskedSpotLight::getTypeID() const {
     return sTypeInfo->id;
 }
 
-void MaskedSpotLight::listenPropertyEventMaskedLight(sead::hostio::Reflexible*,
-                                                     const sead::hostio::PropertyEvent*) {}
+void MaskedSpotLight::listenPropertyEventMaskedLight(const sead::hostio::PropertyEvent*,
+                                                     sead::hostio::Reflexible*) {}
 
 }  // namespace gsys

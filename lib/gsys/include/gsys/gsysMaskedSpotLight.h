@@ -32,8 +32,8 @@ public:
                                 const sead::Matrix44f& mtx2, s32 index) const override;
     virtual s32 getTypeID() const override;
     virtual void genMessageMaskedLight(sead::hostio::Context* context) override;
-    virtual void listenPropertyEventMaskedLight(sead::hostio::Reflexible* reflexible,
-                                                const sead::hostio::PropertyEvent* event) override;
+    virtual void listenPropertyEventMaskedLight(const sead::hostio::PropertyEvent* event,
+                                                sead::hostio::Reflexible* reflexible) override;
 
     static const agl::env::TypeInfo* sTypeInfo;
 
