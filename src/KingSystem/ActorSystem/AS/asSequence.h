@@ -18,6 +18,9 @@ public:
     /// Sets the amount of the model effect applied to the sequence's animation.
     void setModelEffectAmount(f32 amount);
 
+    /// Sets the frame of the sequence's animation.
+    void setFrame(f32 frame);
+
 private:
     void* mSkeletalAnm = nullptr;  // 0x00
     void* _8 = nullptr;            // 0x08

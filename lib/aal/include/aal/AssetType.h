@@ -36,7 +36,8 @@ public:
     bool operator==(ValueType value) const { return mIdx == findRelativeIndex_(value); }
     bool operator!=(ValueType value) const { return mIdx != findRelativeIndex_(value); }
 
-    int value() const { return getArray_()[mIdx]; }
+    /// Returns the asset kind stored at this object's index.
+    int getArray_();
 
     int getRelativeIndex() const { return mIdx; }
     void setRelativeIndex(int idx) { mIdx = idx; }
@@ -82,7 +83,7 @@ private:
     };
     friend class ValueArray;
 
-    static ValueArray& getArray_() {
+    static ValueArray& getValueArray_() {
         static ValueArray sBuffer;
         return sBuffer;
     }

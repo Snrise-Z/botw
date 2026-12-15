@@ -36,6 +36,7 @@ public:
 
 private:
     friend class SoundSourceUnifier;
+    friend class SoundSourceUnifierSource;
 
     /* 0x00 */ SpeakerBalanceUnifier* mSpeakerBalanceUnifier;
     /* 0x08 */ Handle mHandle;

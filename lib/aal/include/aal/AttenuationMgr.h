@@ -49,6 +49,7 @@ public:
                               const sead::SafeStringBase<char>& name, sead::Heap* heap,
                               sead::Heap* device_heap);
     Curve* findCurve(const sead::SafeStringBase<char>& name) const;
+    Attenuator* findAttenuatorOrDefault(const sead::SafeStringBase<char>& name) const;
     AttenuationDirectivity*
     findAttenuationDirectivity(const sead::SafeStringBase<char>& name) const;
     AttenuationCulling* findAttenuationCulling(const sead::SafeStringBase<char>& name) const;

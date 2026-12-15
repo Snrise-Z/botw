@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionSetGravityFactor.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+
 namespace uking::action {
 
 SetGravityFactor::SetGravityFactor(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +14,10 @@ bool SetGravityFactor::init_(sead::Heap* heap) {
 }
 
 void SetGravityFactor::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    if (auto* body = getActor()->getMainBody())
+        body->setGravityFactor(*mValue_s);
+
+    mFlags.set(Flag::Changeable);
 }
 
 void SetGravityFactor::leave_() {

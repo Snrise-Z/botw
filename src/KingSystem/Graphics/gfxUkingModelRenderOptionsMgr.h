@@ -21,6 +21,10 @@ public:
     /// Sets up the wind vertex transform render parameters for every unit of @a model.
     void registerModel(gsys::Model* model);
 
+    /// Sets the "uk_cook_ratio" material parameter of every material of @a model
+    /// (0x7100f1e8a4).
+    void setCookRatio(gsys::Model* model, f32 ratio);
+
     /// Applies the default render options to every unit of @a model.
     void setUpModel(gsys::Model* model, bool flag);
 };
