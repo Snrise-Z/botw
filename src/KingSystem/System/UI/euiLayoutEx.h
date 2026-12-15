@@ -130,4 +130,10 @@ void ApplyDynamicCaptureUse(nn::ui2d::Pane* pane, LayoutEx* layout);
 /// Marks every capture pane below the given pane as requesting a capture.
 void IteratePaneForRequestCapture(nn::ui2d::Pane* pane);
 
+/// Runs the post-build capture setup on every pane below the given one.
+void SetupCapturePaneAfterBuild(nn::ui2d::Pane* pane, LayoutEx* layout);
+
+/// Runs the post-build setup on the given pane and all of its children.
+void IteratePaneForSetupPaneAfterBuild(nn::ui2d::Pane* pane, LayoutEx* layout);
+
 }  // namespace eui
