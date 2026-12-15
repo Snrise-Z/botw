@@ -4,9 +4,6 @@
 
 namespace uking::action {
 
-// NON_MATCHING: the compiler orders the member initialisation stores differently (it writes the
-// trailing int and the SafeString fields as separate stores instead of coalescing them); every
-// field is initialised to the same value. Codegen only.
 GanonThrowMultiIce::GanonThrowMultiIce(const InitArg& arg) : GanonThrowFireBall(arg) {}
 
 GanonThrowMultiIce::~GanonThrowMultiIce() = default;
