@@ -78,6 +78,8 @@ public:
     s32 getItemActorNames(ksys::act::Actor* actor, sead::Buffer<sead::FixedSafeString<64>>* names);
     CarryBoxItemSlot* getUsedSlot(s32 index) { return mUsedSlots[index]; }
 
+    bool isLaunched() const { return mFlags.isOn(Flag::IsLaunched); }
+
     void startItemsDemo();
     f32 getItemDemoProgress(ksys::act::BaseProc* actor, f32 time);
 
@@ -85,6 +87,9 @@ public:
 
     // Not part of this batch (declared for completeness).
     bool calcItemMtxForGame(sead::Matrix34f* out, s32 index);
+
+    /// Scales @a value by the player carry box's gravity scale (0x710065f1f0).
+    f32 calcItemScale(f32 value);
 
 private:
     /* 0x28 */ sead::CriticalSection mCriticalSection;

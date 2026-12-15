@@ -7,12 +7,15 @@
 #include <prim/seadBitFlag.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
+#include "aal/IUnifiable.h"
 #include "aal/NamedObj.h"
 
 namespace aal {
 
+class Listener;
+
 /// A sound shape. Only the members used by decompiled code are modelled for now.
-class Shape : public NamedObj {
+class Shape : public NamedObj, public IUnifiable {
     SEAD_RTTI_BASE(Shape)
 public:
     /// Releases the resources owned by this shape.
@@ -30,9 +33,12 @@ public:
     virtual f32 getRadius() const { return 0.0f; }
     virtual void setVector(const sead::Vector3f& vector) {}
 
+    bool calcUnifiablePositions(const Listener& listener, sead::Vector3f* localPos,
+                                sead::Vector3f* anglePos) override;
+
 protected:
-    // The intermediate bases of the shape are not modelled yet.
-    u8 _18[0x30];  // 0x18
+    // An intermediate base of the shape that has not been modelled yet.
+    u8 _40[0x8];  // 0x40
 
 public:
     sead::ListNode mListNode;        // 0x48

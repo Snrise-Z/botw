@@ -19,6 +19,8 @@ add_library(aal OBJECT
   include/aal/AttenuationMgr.h
   include/aal/AttenuationXml.h
   include/aal/Attenuator.h
+  include/aal/AttenuatorHashEntry.h
+  include/aal/AttenuatorListReflexer.h
   include/aal/AttenuatorReader.h
   include/aal/AudioFrameProcessMgr.h
   include/aal/AudioMetaEntry.h
@@ -140,6 +142,7 @@ add_library(aal OBJECT
   include/aal/SpatialCalculatorFactory.h
   include/aal/SpatialCalculatorPool.h
   include/aal/SpatialSetting.h
+  include/aal/SpeakerBalanceCalculator.h
   include/aal/SpeakerBalanceMode.h
   include/aal/SpeakerBalanceUnifier.h
   include/aal/SpeakerBalanceUnifierArea.h
@@ -186,12 +189,15 @@ add_library(aal OBJECT
   src/aal/ActiveSoundLimiterPriorityLater.cpp
   src/aal/AssetInfo.cpp
   src/aal/AssetType.cpp
+  src/aal/AttenuationComponentListReflexer.cpp
+  src/aal/AttenuationCulling.cpp
   src/aal/AttenuationCullingListReflexer.cpp
   src/aal/AttenuationCullingReader.cpp
   src/aal/AttenuationCurveListReflexer.cpp
   src/aal/AttenuationDirectivity.cpp
   src/aal/AttenuationDirectivityListReflexer.cpp
   src/aal/AttenuationDirectivityReader.cpp
+  src/aal/AttenuationMgr.cpp
   src/aal/AttenuationXml.cpp
   src/aal/AttenuatorReader.cpp
   src/aal/AudioFrameProcessMgr.cpp
@@ -217,6 +223,7 @@ add_library(aal OBJECT
   src/aal/FinalOutputMeasure.cpp
   src/aal/FixedNamedObj.cpp
   src/aal/FxBase.cpp
+  src/aal/FxReverbI3DL2.cpp
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
   src/aal/GroupFolder.cpp
@@ -244,6 +251,7 @@ add_library(aal OBJECT
   src/aal/SoundSourceSortFuncs.cpp
   src/aal/SpeakerBalanceUnifier.cpp
   src/aal/SpeakerBalanceUnifierArea.cpp
+  src/aal/SpeakerBalanceUnifierAreaSegment.cpp
   src/aal/SpeakerBalanceUnifierMgr.cpp
   src/aal/StreamingViewer.cpp
   src/aal/SystemAccessor.cpp
@@ -271,12 +279,16 @@ add_library(aal OBJECT
   src/SimpleTimedFader.cpp
   src/SoundSource.cpp
   src/SoundSourceUnifier.cpp
+  src/SoundSourceUnifierSource.cpp
   src/SoundSourceUnifierTarget.cpp
+  src/SpatialCalculator.cpp
   src/SpatialCalculatorFactory.cpp
   src/SpatialCalculatorPool.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
   src/dummy.cpp
+  src/SpatialSetting.cpp
+  src/StopWatch.cpp
   src/System.cpp
 )
 
