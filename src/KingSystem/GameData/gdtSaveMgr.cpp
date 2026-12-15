@@ -1,6 +1,11 @@
 #include "KingSystem/GameData/gdtSaveMgr.h"
 
 #include <codec/seadHashCRC32.h>
+#include <filedevice/nin/seadNinSaveFileDeviceNin.h>
+#include <filedevice/seadFileDeviceMgr.h>
+#include <nn/account.h>
+#include <nn/fs/fs_Save.h>
+#include <prim/seadDelegate.h>
 #include <prim/seadMemUtil.h>
 #include <thread/seadDelegateThread.h>
 #include <thread/seadMessageQueue.h>
@@ -11,24 +16,100 @@
 #include "KingSystem/Resource/resResourceArchive.h"
 #include "KingSystem/Resource/resResourceGameSaveData.h"
 #include "KingSystem/Resource/resSystem.h"
+#include "KingSystem/System/Account.h"
+#include "KingSystem/Utils/HeapUtil.h"
 
 namespace ksys::gdt {
 
 SEAD_SINGLETON_DISPOSER_IMPL(SaveMgr)
 
+// NON_MATCHING: clang schedules and merges the stores that initialise the members in a
+// different order (for example adjacent constant byte stores are combined); the same members are
+// initialised with the same values.
 SaveMgr::SaveMgr()
-    : mMode(3),
-      mSaveState(4),
-      _40(4),
-      _f8(true),
-      _144(30),
-      mNumTrackBlocks(4),
-      _f88(0xffffffff),
-      _103c(0xffffffff),
-      _1059(0xff),
-      mArchiveFileDevice(nullptr) {}
+    : mMode(3), mSaveState(4), _40(4), _f8(true), _144(30), mArchiveFileDevice(nullptr),
+      mNumTrackBlocks(4), _f88(0xffffffff), _103c(0xffffffff), _1059(0xff) {}
 
-SaveMgr::~SaveMgr() {}
+// NON_MATCHING: clang allocates registers and lays out the duplicated signal cleanup loops with a
+// different stack frame; the destroyed members and their destruction order are identical.
+SaveMgr::~SaveMgr() {
+    if (mDemoBuffer) {
+        delete[] mDemoBuffer;
+        mDemoBuffer = nullptr;
+    }
+
+    if (mHeap) {
+        mHeap->destroy();
+        mHeap = nullptr;
+        mSaveDataBuffer = nullptr;
+        mPictureBuffer = nullptr;
+    }
+
+    mThread = nullptr;
+    mMode = 3;
+    mSaveState = 4;
+    _40 = 4;
+}
+
+// NON_MATCHING: clang allocates registers and lays out the branches that choose the save buffer
+// heap differently, and keeps mIsDemo cached differently; the same allocations, values and calls
+// are performed.
+void SaveMgr::init(const InitArg& arg) {
+    mIsDemo = arg.is_demo;
+    mHeap = util::DualHeap::create(arg.heap_size, "SaveMgr", arg.heap, arg.heap2, 8,
+                                   sead::Heap::cHeapDirection_Forward, false);
+
+    const s32 extra_buffer_size = arg.extra_buffer_size;
+    sead::Heap* const debug_heap = util::getDebugHeap2();
+    const bool use_extra_buffer = debug_heap != nullptr && extra_buffer_size != 0;
+
+    sead::Heap* buffer_heap;
+    if (use_extra_buffer) {
+        mHeap->tryAlloc(arg.buf_size, arg.buf_alignment);
+        mSaveDataBufferCapacity = arg.buf_size + extra_buffer_size;
+        buffer_heap = debug_heap;
+    } else {
+        mSaveDataBufferCapacity = arg.buf_size;
+        buffer_heap = mHeap;
+    }
+
+    mSaveDataBuffer = new (buffer_heap, arg.buf_alignment) u8[mSaveDataBufferCapacity];
+    sead::MemUtil::fillZero(mSaveDataBuffer, mSaveDataBufferCapacity);
+
+    mWorkBuffer = new (mHeap, 8) u8[0x100];
+
+    mPictureBuffer = new (mHeap, arg.buf_alignment) u8[arg.size2];
+    sead::MemUtil::fillZero(mPictureBuffer, arg.size2);
+    mPictureBufferCapacity = arg.size2;
+
+    mThread = new (mHeap, 8) sead::DelegateThread(
+        "SaveMgrThread",
+        new (mHeap, 8) sead::Delegate2<SaveMgr, sead::Thread*, sead::MessageQueue::Element>(
+            this, &SaveMgr::SaveMgrThread),
+        mHeap, arg.thread_priority, sead::MessageQueue::BlockType::Blocking, 0x7fffffff,
+        arg.thread_stack_size, 0x20);
+
+    mThread->setAffinity(arg.thread_affinity);
+    mThread->start();
+
+    mountSaveData(arg);
+    mMode = 0;
+
+    if (arg.is_demo) {
+        _105a = arg.save_rid_demo_dir.isEmpty();
+        if (use_extra_buffer) {
+            mHeap->tryAlloc(arg.buf_size, arg.buf_alignment);
+            mDemoBuffer = new (debug_heap, arg.buf_alignment) u8[mSaveDataBufferCapacity];
+        } else {
+            mDemoBuffer = new (mHeap, arg.buf_alignment) u8[mSaveDataBufferCapacity];
+        }
+        sead::MemUtil::fillZero(mDemoBuffer, mSaveDataBufferCapacity);
+    } else {
+        _105a = false;
+    }
+
+    _f8 = true;
+}
 
 namespace {
 
@@ -37,6 +118,37 @@ sead::FixedSafeString<16> sSaveDataFormatResName{"bgsvdata"};
 sead::FixedSafeString<16> sSaveDataFormatExt{"sarc"};
 
 }  // namespace
+
+// NON_MATCHING: clang reloads the save info directory number after building the path instead of
+// keeping it in a register during the files lookup; the logic and values are identical.
+bool SaveMgr::c(s32 file_idx, s32 directory_num, s32 something) {
+    res::GameSaveData::SaveInfo* save_info = mGameSaveData->getSaveInfo();
+    if (!save_info)
+        return false;
+
+    const sead::PtrArray<res::GameSaveData::File>& files = mGameSaveData->getFiles();
+    res::GameSaveData::File* file =
+        static_cast<u32>(file_idx) < static_cast<u32>(files.size()) ? files[file_idx] : nullptr;
+
+    sead::FormatFixedSafeString<256> path("%s", file->info->name.cstr());
+    if (save_info->directory_num >= 2 && !file->info->is_common_at_same_account)
+        path.format("%d/%s", mSaveNumbers[0], file->info->name.cstr());
+
+    sead::SafeString prefix = mSavePath;
+    mSomeFlag = 0;
+    if (directory_num == 0 && !mEmptyString.isEmpty()) {
+        prefix = mEmptyString;
+        mSomeFlag |= 4;
+    } else if (file->info->is_common) {
+        prefix = mSavePathAct;
+        mSomeFlag |= 1;
+    } else {
+        mSomeFlag |= 2;
+    }
+
+    mFilePath.copy(path);
+    return writeSaveFile(prefix, path, directory_num, (something & 1) != 0);
+}
 
 bool SaveMgr::enableGdtMgrChangeOnlyMode(s32 save_number) {
     if (mMode != 0)

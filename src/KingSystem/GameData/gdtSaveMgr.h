@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadObjArray.h>
 #include <container/seadPtrArray.h>
 #include <container/seadSafeArray.h>
 #include <filedevice/seadArchiveFileDevice.h>
@@ -44,13 +45,13 @@ public:
     struct InitArg {
         sead::Heap* heap;
         /// Size of the dual heap that is created for the save manager.
-        u32 heap_size;
-        u32 buf_size;
-        u32 buf_alignment;
-        u32 size2;
-        u32 thread_priority;
+        s32 heap_size;
+        s32 buf_size;
+        s32 buf_alignment;
+        s32 size2;
+        s32 thread_priority;
         /// Stack size of the save manager thread.
-        u32 thread_stack_size;
+        s32 thread_stack_size;
         sead::CoreIdMask thread_affinity;
         sead::SafeString save_common_str = "save_common";
         sead::SafeString save_act_str = "save_act";
@@ -111,6 +112,8 @@ private:
 
     void SaveMgrThread(sead::Thread* thread, sead::MessageQueue::Element msg);
     bool c(s32 file_idx, s32 directory_num, s32 something);
+    bool writeSaveFile(const sead::SafeString& path_prefix, const sead::SafeString& path,
+                       s32 directory_num, bool flag);
 
     /// Serialises a savedata file flag into the save buffer, taking the value to store from the
     /// matching trigger parameter flag. Used as the delegate target while iterating a save file.
@@ -159,12 +162,13 @@ private:
     u32 _40 = 0;                                 // 0x40
     sead::FixedSafeString<32> mSavePathAct;      // 0x48
     sead::FixedSafeString<32> mSavePath;         // 0x80
-    bool mSomeFlag = false;                      // 0xb8
+    u8 mSomeFlag = 0;                            // 0xb8
     sead::FixedSafeString<32> mSavePathCommon;   // 0xc0
     bool _f8 = false;                            // 0xf8
     u8* _100 = nullptr;                          // 0x100
     sead::FixedSafeString<32> mSavePathExtra;    // 0x108
-    u32 _140 = 0;                                // 0x140
+    u16 _140 = 0;                                // 0x140
+    u16 _142 = 0;                                // 0x142
     u32 _144 = 0;                                // 0x144
     s32 mSaveNumbers[33]{};                      // 0x148
     sead::FixedSafeString<256> mFilePath;        // 0x1d0
@@ -177,7 +181,6 @@ private:
     u32 mSaveDataBufferCapacity = 0;             // 0xe10
     u32 mSaveDataWriteOffset = 0;                // 0xe14
     u32 mSaveDataReadOffset = 0;                 // 0xe18
-    u32 _e1c = 0;                                // 0xe1c
     u8* mWorkBuffer = nullptr;                   // 0xe20
     u32 mPictureSize = 0;                        // 0xe28
     bool mPictureDirty = false;                  // 0xe2c
@@ -186,14 +189,15 @@ private:
     u32 _e3c = 0;                                // 0xe3c
     u32 mSaveFileIndex = 0;                      // 0xe40
     u32 _e44 = 0;                                // 0xe44
-    u8 _e48[0x18]{};                             // 0xe48
+    u32 _e48 = 0;                                // 0xe48
+    bool _e4c = false;                           // 0xe4c
+    u8* _e50 = nullptr;                          // 0xe50
+    u32 _e58 = 0;                                // 0xe58
     sead::FixedSafeString<256> mWorkPath;        // 0xe60
     u32 mNumTrackBlocks = 0;                     // 0xf78
-    u32 _f7c = 0;                                // 0xf7c
     u8* mDemoBuffer = nullptr;                   // 0xf80
     u32 _f88 = 0;                                // 0xf88
     bool _f8c = false;                           // 0xf8c
-    u8 _f8d[3]{};                                // 0xf8d
     u8* _f90 = nullptr;                          // 0xf90
     TriggerParam* mParam = nullptr;              // 0xf98
 
@@ -216,13 +220,17 @@ private:
     u8 _1059 = 0;                                                             // 0x1059
     bool _105a = false;                                                       // 0x105a
     bool mIsDemo = false;                                                     // 0x105b
-    u8 _105c[4]{};                                                            // 0x105c
     res::Handle mHandle2;                                                     // 0x1060
     sead::FixedSafeString<256> mStr;                                          // 0x10b0
-    u8 _11c8[0x10]{};                                                         // 0x11c8
-    u8 _11d8[0x10]{};                                                         // 0x11d8
-    u8 _11e8[0x800]{};                                                        // 0x11e8
-    u8 _19e8[0x400]{};                                                        // 0x19e8
+
+    struct SaveBlock {
+        s32 file_index;
+        s32 offset;
+        s32 size;
+    };
+    KSYS_CHECK_SIZE_NX150(SaveBlock, 0xc);
+
+    sead::FixedObjArray<SaveBlock, 128> mSaveBlocks;  // 0x11c8
 };
 KSYS_CHECK_SIZE_NX150(SaveMgr, 0x1de8);
 
