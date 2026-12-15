@@ -138,6 +138,10 @@ sead::Vector3f* getOnGroundContactForActor(ksys::act::Actor* actor, s32 index);
 /// @return whether @a actor's model has a bone with the given name.
 bool hasModelBone(ksys::act::Actor* actor, const sead::SafeString& name);
 
+/// Removes the equipped weapon with the given @a name from the player's pouch. Still
+/// undecompiled.
+void removeFromInventoryIfEquipped(const sead::SafeString& name);
+
 /// @return whether the actor has any body hits.
 bool hasBodyHitsForActor(ksys::act::Actor* actor, bool ignore);
 

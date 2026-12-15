@@ -42,7 +42,7 @@ void LastBossThunderRoot::calc_() {
             ksys::act::ActorBind& bind = mModelBindInfo;
             bind.resetKey(&bind.getLink());
             mModelBindInfo.mMtx = sead::Matrix34f(sead::Matrix33f::ident, sead::Vector3f::zero);
-            mModelBindInfo._98 = 3;
+            mModelBindInfo.mBindType = 3;
             mActor->setModelBindInfo(&mModelBindInfo);
             mIsModelBound = true;
         }
