@@ -4,7 +4,6 @@
 #include <basis/seadTypes.h>
 #include <hostio/seadHostIONode.h>
 #include <prim/seadSafeString.h>
-#include "KingSystem/Utils/Types.h"
 
 namespace sead {
 class ExpHeap;
@@ -28,8 +27,6 @@ public:
 
 private:
     sead::ExpHeap* mHeap{};
-    u8 _28[0x8];
 };
-KSYS_CHECK_SIZE_NX150(HavokMemoryAllocator, 0x30);
 
 }  // namespace ksys::phys

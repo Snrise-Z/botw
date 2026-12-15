@@ -44,6 +44,47 @@ PosTrackerUploader::~PosTrackerUploader() {
 
 SEAD_SINGLETON_DISPOSER_IMPL(PosTrackerUploader)
 
+// NON_MATCHING: the thread-local instance lookup keeps one more value live across the call that
+// reads the thread index, so the frame is one slot larger and its temporaries get other registers;
+// the connection result is tested directly instead of via a materialised flag.
+void PosTrackerUploader::calc() {
+    if (!mNexCS.tryLock())
+        return;
+
+    if (mNgsFacade)
+        nn::nex::Scheduler::GetInstance()->Dispatch(0xffffffff, 0);
+
+    if (mUploadDone) {
+        NexThread* thread = mNexThread;
+        thread->mCS.lock();
+        const bool isNetworkAvailable = thread->mIsNetworkAvailable;
+        thread->mCS.unlock();
+
+        const bool isConnected = mNgsFacade->IsConnected().IsSuccess();
+        if (!isNetworkAvailable || !isConnected) {
+            mUploadDone = false;
+            if (mProtocolCallContext->mState == 1)
+                mProtocolCallContext->Cancel();
+            {
+                const auto lock = sead::makeScopedLock(mCallbackCS);
+                mStatus = 2;
+                mCallback = nullptr;
+            }
+        }
+    }
+
+    {
+        const auto lock = sead::makeScopedLock(mCallbackCS);
+        if (mCallback)
+            (this->*mCallback)();
+    }
+
+    if (mNgsFacade)
+        nn::nex::Scheduler::GetInstance()->Dispatch(0xffffffff, 0);
+
+    mNexCS.unlock();
+}
+
 // NON_MATCHING: the success return value and the interval store are emitted in the opposite order.
 bool PosTrackerUploader::initHeaps(sead::Heap* heap, s32 interval_hours) {
     mNexHeap = sead::ExpHeap::tryCreate(0x100000, "NexHeap", heap, 8,
@@ -478,6 +519,35 @@ void PosTrackerUploader::onPostObjectDone() {
         mStatus = 2;
         mCallback = nullptr;
     }
+}
+
+// NON_MATCHING: the early returns are laid out as a separate epilogue before the body instead of
+// branching to the single one at the end, which also swaps the temporaries' registers.
+bool PosTrackerUploader::acquireNexUniqueId() {
+    {
+        const auto lock = sead::makeScopedLock(mCallbackCS);
+        if (mCallback)
+            return false;
+        if (mStatus == 1)
+            return false;
+    }
+
+    nn::nex::UtilityClient utilityClient;
+    bool result = utilityClient.Bind(mNgsFacade->getCredentials());
+    if (result) {
+        mProtocolCallContext->Reset();
+        result = utilityClient.AcquireNexUniqueId(mProtocolCallContext, &mNexUniqueId);
+        if (result)
+            mCallback = &PosTrackerUploader::onAcquireNexUniqueIdDone;
+    }
+
+    if (!result) {
+        const auto lock = sead::makeScopedLock(mCallbackCS);
+        mStatus = 2;
+        mCallback = nullptr;
+    }
+
+    return result;
 }
 
 void PosTrackerUploader::onAcquireNexUniqueIdDone() {

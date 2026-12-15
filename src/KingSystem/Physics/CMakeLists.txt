@@ -192,7 +192,6 @@ target_sources(uking PRIVATE
     System/physEntityContactListener.h
     System/physEntityGroupFilter.cpp
     System/physEntityGroupFilter.h
-    System/physFreeListMemorySystem.h
     System/physGroupFilter.cpp
     System/physGroupFilter.h
     System/physGridVec2i.h
@@ -203,7 +202,6 @@ target_sources(uking PRIVATE
     System/physParamSet.cpp
     System/physParamSet.h
     System/physPhysicsMemSys.h
-    System/physPtrArrayMgr.h
     System/physPhantom.cpp
     System/physPhantom.h
     System/physQueryContactPointInfo.cpp
