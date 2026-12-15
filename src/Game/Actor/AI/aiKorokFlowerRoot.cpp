@@ -1,5 +1,10 @@
 #include "Game/Actor/AI/aiKorokFlowerRoot.h"
 
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/AS/asSequence.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/XLink/xlinkSearchAndEmit.h"
+
 namespace uking::ai {
 
 KorokFlowerRoot::KorokFlowerRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,7 +16,29 @@ bool KorokFlowerRoot::init_(sead::Heap* heap) {
 }
 
 void KorokFlowerRoot::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    changeChild("コログ花出現");
+
+    if (!*mIsNoAppearEffect_m)
+        ksys::xlink::xlinkSearchAndEmit(mActor, "Appear", ksys::xlink::SearchType::Both, &mEffect);
+
+    if (*mIsLastKorokFlower_m) {
+        if (auto* as_list = mActor->getASList()) {
+            as_list->startAnimationMaybe(-1.0f, -1.0f, "Wait", 0, 0, true);
+            as_list->x_3(0, 0, &ksys::as::Sequence::setModelEffectAmount, 1.0f);
+        }
+    }
+}
+
+void KorokFlowerRoot::calc_() {
+    if (!isCurrentChild("コログ花消滅") && isChangeable()) {
+        if (isCurrentChild("コログ花出現")) {
+            changeChild("コログ花待機");
+        } else if (isCurrentChild("コログ花待機")) {
+            ksys::xlink::xlinkSearchAndEmit(mActor, "Vanish", ksys::xlink::SearchType::Both,
+                                            &mEffect);
+            changeChild("コログ花消滅");
+        }
+    }
 }
 
 void KorokFlowerRoot::leave_() {

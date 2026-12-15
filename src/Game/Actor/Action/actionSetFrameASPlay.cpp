@@ -1,5 +1,9 @@
 #include "Game/Actor/Action/actionSetFrameASPlay.h"
 
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/AS/asSequence.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 SetFrameASPlay::SetFrameASPlay(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +15,16 @@ bool SetFrameASPlay::init_(sead::Heap* heap) {
 }
 
 void SetFrameASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* as_list = getActor()->getASList();
+
+    playAS(mASName_s.cstr(), *mIsIgnoreSame_s, *mTargetIdx_s, *mSeqBankIdx_s, -1.0f);
+
+    if (as_list) {
+        const f32 frame = *mASFrame_m;
+        as_list->x_3(*mTargetIdx_s, *mSeqBankIdx_s, &ksys::as::Sequence::setFrame, frame);
+    }
+
+    mFlags.set(Flag::Changeable);
 }
 
 void SetFrameASPlay::leave_() {
