@@ -81,10 +81,9 @@ void OnUiActorMgr::applyItemResistLevelsToPlayer() {
     }
 }
 
-// NON_MATCHING: sead's Matrix34f::makeR builds the rotation matrix directly, whereas the original
-// builds it as identity * rotation, so the matrix setup is a different instruction sequence. The
-// copy of the default camera parameters is also widened (one pair of word moves instead of two
-// unrelated word moves).
+// NON_MATCHING: the compiler interleaves the rotation-matrix construction with the matrix multiply
+// and schedules the copy of the default camera parameters differently; the instruction sequence is
+// otherwise identical.
 void OnUiActorMgr::setupPlayerActorEquipment() {
     applyItemResistLevelsToPlayer();
     copyPlayerStateToUiPlayer();
@@ -100,8 +99,10 @@ void OnUiActorMgr::setupPlayerActorEquipment() {
     if (mPlayer) {
         const f32 angle =
             sUiPlayerCameraData[cYawAngleBase + mPlayer->mFacingYawIdx] * 0.017453292f;
-        sead::Matrix34f mtx;
-        mtx.makeR(sead::Vector3f(0.0f, angle, 0.0f));
+        sead::Matrix34f rot;
+        rot.makeR(sead::Vector3f(0.0f, angle, 0.0f));
+        sead::Matrix34f mtx = sead::Matrix34f::ident;
+        mtx.setMul(mtx, rot);
         mPlayer->setMtx(mtx, true, true);
         mPlayer->nullsub_4648();
     }
