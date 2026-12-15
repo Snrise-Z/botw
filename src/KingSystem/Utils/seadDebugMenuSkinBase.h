@@ -19,7 +19,7 @@ class DebugMenuSkinBase {
 public:
     class DrawInstance;
 
-    virtual ~DebugMenuSkinBase() = default;
+    virtual ~DebugMenuSkinBase();
 
     virtual void beginDrawImage(DrawInstance* instance, const Viewport* viewport) = 0;
     virtual void endDrawImage(DrawInstance* instance) = 0;
