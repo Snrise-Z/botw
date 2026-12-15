@@ -57175,7 +57175,7 @@ Address,Quality,Size,Name
 0x00000071009a41d8,U,000092,uking::ui::MapIconDeadEntry::getRuntimeTypeInfo
 0x00000071009a4234,U,000004,uking::ui::MapIconDeadEntry::dtorDelete
 0x00000071009a4238,U,000004,j__ZdlPv_511
-0x00000071009a423c,U,000244,_ZN4sead16WFixedSafeStringILi128EEaSERKNS_14SafeStringBaseIDsEE
+0x00000071009a423c,O,000244,_ZN4sead16WFixedSafeStringILi128EEaSERKNS_14SafeStringBaseIDsEE
 0x00000071009a4330,U,000060,uking::ui::PaMapPlayerPart::ctor
 0x00000071009a436c,U,000312,uking::ui::PaMapPlayerPart::init
 0x00000071009a44a4,U,000228,uking::ui::PaMapPlayerPart::update
@@ -58648,7 +58648,7 @@ Address,Quality,Size,Name
 0x00000071009f2968,U,000004,nullsub_2926
 0x00000071009f296c,O,000068,_ZN6xlink227FixedEnumPropertyDefinitionILi11EED0Ev
 0x00000071009f29b0,U,000004,j__ZdlPv_543
-0x00000071009f29b4,U,000244,_ZN4sead16WFixedSafeStringILi64EEaSERKNS_14SafeStringBaseIDsEE
+0x00000071009f29b4,O,000244,_ZN4sead16WFixedSafeStringILi64EEaSERKNS_14SafeStringBaseIDsEE
 0x00000071009f2aa8,U,000084,uking::ui::ScreenAppMenuBtn::ctor
 0x00000071009f2afc,U,000004,uking::ui::ScreenAppMenuBtn::dtor
 0x00000071009f2b00,U,000008,
@@ -58699,12 +58699,12 @@ Address,Quality,Size,Name
 0x00000071009f54c4,m,000768,_ZN5uking2ui20PaAppPictureBookInfo29setPictureBookItemRecoverInfoEPKc
 0x00000071009f57c4,m,000760,_ZN5uking2ui20PaAppPictureBookInfo11onEnterViewEv
 0x00000071009f5abc,m,000208,_ZN5uking2ui20PaAppPictureBookInfo14clearDropsInfoEv
-0x00000071009f5b8c,U,001520,uking::ui::PaAppPictureBookInfo::setDropsInfo
-0x00000071009f617c,U,000164,uking::ui::PaAppPictureBookInfo::setPictureBookDescription
-0x00000071009f6220,U,001316,uking::ui::PaAppPictureBookInfo::setPictureBookLiveSpots
-0x00000071009f6744,U,000668,uking::ui::PaAppPictureBookInfo::loadEntryPicture
-0x00000071009f69e0,U,000124,uking::ui::PaAppPictureBookInfo::onLeaveViewMaybe
-0x00000071009f6a5c,U,000152,uking::ui::PaAppPictureBookInfo::onButtonOnStart
+0x00000071009f5b8c,M,001520,_ZN5uking2ui20PaAppPictureBookInfo12setDropsInfoEPKc
+0x00000071009f617c,m,000164,_ZN5uking2ui20PaAppPictureBookInfo25setPictureBookDescriptionEPKc
+0x00000071009f6220,m,001316,_ZN5uking2ui20PaAppPictureBookInfo23setPictureBookLiveSpotsEPKc
+0x00000071009f6744,m,000668,_ZN5uking2ui20PaAppPictureBookInfo16loadEntryPictureEPKc
+0x00000071009f69e0,O,000124,_ZN5uking2ui20PaAppPictureBookInfo11onLeaveViewEv
+0x00000071009f6a5c,m,000152,_ZN5uking2ui20PaAppPictureBookInfo15onButtonOnStartEv
 0x00000071009f6af4,U,000564,uking::ui::ScreenAppPictureBook::ctor
 0x00000071009f6d28,U,000220,uking::ui::ScreenAppPictureBook::dtor
 0x00000071009f6e04,U,000220,uking::ui::ScreenAppPictureBook::dtor_thunk108
