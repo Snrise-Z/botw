@@ -19,7 +19,7 @@ public:
 
     void actorHpStuff() override;
 
-    void preDelete3_(const BaseProc::PreDeleteArg& arg) override;
+    void preDelete2_(const BaseProc::PreDeleteArg& arg) override;
 
     virtual void m148() {}
     virtual void m149() {}

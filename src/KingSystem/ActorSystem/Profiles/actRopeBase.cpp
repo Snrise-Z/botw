@@ -8,7 +8,7 @@ void RopeBase::actorHpStuff() {
     Actor::actorHpStuff();
 }
 
-void RopeBase::preDelete3_(const BaseProc::PreDeleteArg& arg) {
+void RopeBase::preDelete2_(const BaseProc::PreDeleteArg& arg) {
     sub_7100ECED04(arg.do_not_destruct_immediately);
 }
 
