@@ -15,10 +15,14 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void addChildParams(ksys::act::ai::InlineParamPack* params) override;
 
 protected:
+    void calc_() override;
+
     // dynamic_param at offset 0x60
     ksys::act::BaseProcLink* mTargetActor_d{};
 };
+KSYS_CHECK_SIZE_NX150(ViewWaitWithInstDynActor, 0x68);
 
 }  // namespace uking::ai

@@ -28,6 +28,10 @@ namespace ksys::map {
 class Object;
 }  // namespace ksys::map
 
+namespace gsys {
+class BoneAccessKeyEx;
+}  // namespace gsys
+
 namespace ksys::phys {
 class RigidBody;
 }  // namespace ksys::phys
@@ -115,6 +119,9 @@ const sead::Vector3f* getEnemyTargetAttentionPos(ksys::act::Actor* actor);
 /// Returns the enemy target position read from the actor's field at 0x454, or the zero vector.
 const sead::Vector3f* getEnemyTargetField454(ksys::act::Actor* actor);
 
+/// Returns the velocity of the actor's current enemy target, or the zero vector.
+const sead::Vector3f* getEnemyTargetVelocity(ksys::act::Actor* actor);
+
 /// Returns whether @a actor is a dungeon enemy that should be annihilated.
 bool isAnnihilateDungeonEnemy(ksys::act::Actor* actor);
 
@@ -140,6 +147,12 @@ void resetEnemyTarget(ksys::act::Actor* actor);
 /// Offsets @a pos upwards by the bone height controlled by the actor's bone-control data.
 /// The body (0x71005db198) has not been decompiled yet; only its signature is known.
 void addBoneControlBoneHeightToPos(sead::Vector3f& pos, ksys::act::Actor* actor);
+
+/// Returns whether the player is aiming at @a actor within @a aimed_angle and @a bow_range, so
+/// the actor should try to avoid the shot.
+bool shouldAvoidTargetPlayerMaybe(bool* should_avoid, ksys::act::Actor* actor, f32 aimed_angle,
+                                  f32 bow_range, gsys::BoneAccessKeyEx* bone_access_key,
+                                  bool use_bone_height);
 
 /// Makes the actor look at the given world-space position.
 void setBoneControlLookAtPos(ksys::act::Actor* actor, const sead::Vector3f& pos);
