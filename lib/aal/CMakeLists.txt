@@ -121,9 +121,9 @@ add_library(aal OBJECT
   include/aal/RollOffCurveStrategyExp.h
   include/aal/RollOffCurveStrategyInv.h
   include/aal/RollOffCurveStrategyLinear.h
-  include/aal/RollOffModel.h
   include/aal/RollOffCurveXmlReader.h
   include/aal/RollOffCurveXmlWriter.h
+  include/aal/RollOffModel.h
   include/aal/SDKFoundation.h
   include/aal/Settings.h
   include/aal/Shape.h
@@ -221,6 +221,7 @@ add_library(aal OBJECT
   src/aal/AuxBusDataSerialCtrl.cpp
   src/aal/BiquadFilterPreset.cpp
   src/aal/CustomCurve.cpp
+  src/aal/CustomCurve3DDraw.cpp
   src/aal/CustomCurveXmlReader.cpp
   src/aal/CustomCurveXmlReaderLoad.cpp
   src/aal/CustomCurveXmlWriter.cpp
