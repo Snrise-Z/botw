@@ -138,6 +138,12 @@ void clearBoneControlLookAt(ksys::act::Actor* actor);
 bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor, uking::act::MessageSender* sender,
                                        ksys::act::BaseProcLink* link);
 
+/// Sends @a sender's message to every actor linked to @a actor whose unit config name matches
+/// @a name. When @a name is null, every linked actor receives the message.
+/// The body (0x71005e1630) has not been decompiled yet; only its signature is known.
+void sendMessageToLinkedActorsByName(ksys::act::Actor* actor, uking::act::MessageSender* sender,
+                                     const char* name);
+
 /// Registers the actor linked to `link` as the actor's enemy target, using the given transform.
 void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
                     const sead::Matrix34f* mtx, const sead::Vector3f* pos);
