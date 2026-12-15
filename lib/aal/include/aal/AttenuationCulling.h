@@ -33,6 +33,9 @@ public:
     /// (@a cullingDistance) and the width of the ramp (@a cullingMargin).
     static f32 calcCullingGain(f32 distance, f32 cullingDistance, f32 cullingMargin);
 
+    f32 getCullingDistance() const { return mCullingDistance; }
+    f32 getCullingMargin() const { return mCullingMargin; }
+
 private:
     friend class SpeakerBalanceUnifierArea;
 
