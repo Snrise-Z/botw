@@ -66,9 +66,9 @@ public:
     /* 0x38 */ ksys::act::Actor* mConnectRopeActor = nullptr;
     /// Board "forward" axis.
     /* 0x40 */ sead::Vector3f mForward = sead::Vector3f::ez;
-    /* 0x4c */ sead::Vector3f mInertiaLocal;
+    /* 0x4c */ sead::Vector3f mInertiaLocal = sead::Vector3f::zero;
     /* 0x58 */ f32 mLinearDamping = 0.0f;
-    /// Index of the boarding animation currently playing.
+    /// Boarding animation state (stopped/running/airborne).
     /* 0x5c */ s32 mBoardingASState = -1;
     /// Board state flags; bit 0 is set once the board is active.
     /* 0x60 */ u16 mFlags = 0;

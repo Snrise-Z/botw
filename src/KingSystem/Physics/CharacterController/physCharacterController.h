@@ -28,13 +28,6 @@ public:
     RigidBody* getRigidBody() const;
     ContactPointInfo* getContactPointInfo() const;
 
-    /// Writes the transform of the controller's active rigid body to @a out.
-    /// The body (0x7100f626cc) has not been decompiled yet; only its signature is known.
-    void sub_7100F626CC(sead::Matrix34f* out) const;
-    /// Writes the linear velocity of the controller's rigid body to @a out.
-    /// The body (0x7100f5f598) has not been decompiled yet; only its signature is known.
-    void sub_7100F5F598(sead::Vector3f* out) const;
-
     /// Returns the state of the controller's character context.
     s32 getState() const;
 

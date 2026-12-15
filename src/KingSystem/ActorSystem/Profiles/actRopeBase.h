@@ -1,16 +1,10 @@
 #pragma once
 
-#include <math/seadVector.h>
-
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Utils/Types.h"
-
-namespace ksys::phys {
-class RigidBody;
-}
 
 namespace ksys::act {
 
@@ -36,20 +30,9 @@ public:
     /// Returns whether a part of the rope has burned away.
     bool isBurntOut() const { return mIsBurntOut; }
 
-    // The bodies below have not been decompiled yet; only their signatures are known.
-    void sub_7100ECD77C(phys::RigidBody* body, s32 index, const sead::Vector3f& a,
-                        const sead::Vector3f& b);
-    void sub_7100ECDC38(Actor* actor, phys::RigidBody* body, bool flag, const sead::Vector3f& a,
-                        const sead::Vector3f& b);
+    /// Removes the rope's rigid bodies from the world.
+    /// The body (0x7100ecde98) has not been decompiled yet; only its signature is known.
     void sub_7100ECDE98();
-    void sub_7100ECE140();
-    void sub_7100ECE1AC(f32 value);
-    void sub_7100ECE228(const sead::Vector3f& value);
-    void sub_7100ECE29C(f32 value);
-    void sub_7100ECE318(f32 value);
-    void sub_7100ECE394(f32 value);
-    f32 sub_7100ECE76C() const;
-    void sub_7100ECEA68(Actor* actor, bool flag);
 
 private:
     // 0x840

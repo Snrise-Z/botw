@@ -81,7 +81,7 @@ void WakeBoardPhysics::stop() {
 // NON_MATCHING: the two comparisons used to select the animation name are emitted in the
 // opposite order. The state computation and calls are identical.
 void WakeBoardPhysics::updateBoardingAS(ksys::as::ASList* as_list, bool* grounded) {
-    if (as_list->x(0x16, nullptr, 0, 0, ksys::as::startASCallback8, 0, true))
+    if (as_list->x(0x16, nullptr, 0, 0, &ksys::as::startASCallback8, 0, true))
         return;
 
     s32 state;
