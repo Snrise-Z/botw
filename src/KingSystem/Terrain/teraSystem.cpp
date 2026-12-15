@@ -39,24 +39,17 @@ s16 clampApertureHeight(s16 height) {
 
 }  // namespace
 
-// NON_MATCHING: semantically identical. The compiler merges the two trailing 32-bit vertex
-// copies into one 64-bit copy, hoists the flag store, and keeps separate running byte offsets for
-// the source and destination vertex buffers instead of one shared offset. Only codegen differs.
 void copyApertureMapTileColumnClamped(ApertureMapTileBuffers* buffers,
                                       const ApertureMapVertex::Heights* heights, s32 x, s32 y,
                                       s32 count) {
-    if (count == 0)
-        return;
-
     for (s32 i = 0; i != count; ++i) {
-        const s32 src_index = x + i * 5;
-        const s32 dst_index = y + i * 5;
+        const s32 offset = i * 5;
 
-        buffers->mDstVertex[dst_index] = buffers->mSrcVertex[src_index];
-        buffers->mDstAttrib[dst_index] = buffers->mSrcAttrib[src_index];
-        buffers->mDstFlags[dst_index] = buffers->mSrcFlags[src_index];
+        ApertureMapVertex& vertex = buffers->mDstVertex[y + offset];
+        vertex = buffers->mSrcVertex[x + offset];
+        buffers->mDstAttrib[y + offset] = buffers->mSrcAttrib[x + offset];
+        buffers->mDstFlags[y + offset] = buffers->mSrcFlags[x + offset];
 
-        ApertureMapVertex& vertex = buffers->mDstVertex[dst_index];
         const s16 height0 = vertex.mHeights.x;
         const s16 height1 = vertex.mHeights.y;
         vertex.mFlag = 1;
