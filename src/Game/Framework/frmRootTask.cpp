@@ -93,9 +93,9 @@ void RootTask::onInfLoop(const sead::InfLoopChecker::InfLoopParam&) {
     sead::system::Halt();
 }
 
-// NON_MATCHING: sead's DelegateEvent::Slot cannot install a delegate after construction, so
-// assigning the delegate rebuilds the whole slot (the compiler emits a block copy) instead of the
-// original's in-place construction of just the delegate's fields. The behaviour is identical.
+// NON_MATCHING: sead defines TaskBase::getFramework() out of line, so it is called instead of the
+// original's inlined load; the HostIO heap-size stores are also scheduled in a different order.
+// There is no behavioural difference.
 void RootTask::prepare() {
     if (ksys::util::getDebugHeap() == nullptr)
         ksys::sNoDebugHeap = true;
@@ -108,7 +108,7 @@ void RootTask::prepare() {
     mHostioParameter.flags &= ~0x11;
 
     sead::Framework::CreateSystemTaskArg arg;
-    arg.hostio_parameter = reinterpret_cast<sead::HostIOMgr::Parameter*>(&mHostioParameter);
+    arg.hostio_parameter = &mHostioParameter;
     arg.infloop_unk = 0x40000;
     arg.heap = ksys::util::getDebugHeap();
     if (!nn::diag::IsDebuggerAttached())
@@ -126,15 +126,16 @@ void RootTask::prepare() {
     ksys::BasicProfiler::pop("RootTask::prepare");
 }
 
-// NON_MATCHING: sead's TreeMapImpl erases a map entry without the value-destructor callback the
-// original passes, so the erase is emitted as the plain erase instead of building and passing the
-// callback delegate. The behaviour is identical.
+// NON_MATCHING: sead's TreeMapImpl erases a map entry without the node-recycler callback the
+// original passes (StrTreeMap::eraseNodeForClear_), so the erase is emitted as the plain erase
+// instead of building and passing the callback delegate; unlike the callback form, the plain erase
+// does not bail out on an empty tree. The end state (node recycled, size decremented) is the same.
 void RootTask::exit() {
     ksys::vlt::CameraMgrTask::instance()->mNodeMap.erase("DefaultCamera");
     ksys::vlt::CameraMgrTask::deleteInstance();
     ksys::vlt::LayerMgrTask::deleteInstance();
     Root2::deleteInstance();
-    ksys::Rumble::instance()->stop();
+    ksys::Rumble::instance()->stopVibration();
     ksys::Rumble::deleteInstance();
     ControllerEnableRequester::deleteInstance();
 

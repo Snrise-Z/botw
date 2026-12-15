@@ -26,6 +26,9 @@ public:
 
     void stop();
 
+    /// Empty hook called by RootTask before the singleton is destroyed; it has no effect.
+    void stopVibration();
+
 private:
     // Playback state of the controller vibration pattern currently being used.
     class Pattern {

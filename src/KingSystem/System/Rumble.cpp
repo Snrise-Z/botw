@@ -47,6 +47,8 @@ void Rumble::stop() {
     mPattern.stop();
 }
 
+void Rumble::stopVibration() {}
+
 SEAD_SINGLETON_DISPOSER_IMPL(Rumble)
 
 }  // namespace ksys
