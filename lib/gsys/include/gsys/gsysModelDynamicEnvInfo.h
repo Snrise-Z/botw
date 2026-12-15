@@ -18,6 +18,7 @@ public:
     ModelDynamicEnvInfo();
     virtual ~ModelDynamicEnvInfo();
 
+    void createLocalLightMapObj(sead::Heap* heap);
     void setReferenceLocalLightMapObj(const agl::lght::LocalLightMapObj* obj, bool enabled);
 
     const agl::lght::LocalLightMapObj* getReferenceLocalLightMapObj() const {
