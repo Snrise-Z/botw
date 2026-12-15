@@ -9,6 +9,7 @@
 
 namespace nn::ui2d {
 class BuildResultInformation;
+class Group;
 class Pane;
 class ResExtUserData;
 class ResExtUserDataList;
@@ -36,6 +37,7 @@ public:
     enum class OpenAnim : s32;
 
     LayoutEx(Screen* screen);
+    LayoutEx(const LayoutEx& other, const char* name, LayoutEx* parent);
 
     virtual ~LayoutEx();
 
@@ -135,5 +137,11 @@ void SetupCapturePaneAfterBuild(nn::ui2d::Pane* pane, LayoutEx* layout);
 
 /// Runs the post-build setup on the given pane and all of its children.
 void IteratePaneForSetupPaneAfterBuild(nn::ui2d::Pane* pane, LayoutEx* layout);
+
+/// Clones the given pane tree into the given layout.
+nn::ui2d::Pane* ClonePaneTree(const nn::ui2d::Pane* pane, LayoutEx* layout, bool root);
+
+/// Clones a group's pane list for use with the cloned pane tree.
+nn::ui2d::Group* CloneGroup(const nn::ui2d::Group& group, nn::ui2d::Pane* pane);
 
 }  // namespace eui

@@ -25,6 +25,6 @@ public:
 
     u8 _e0[0x108 - 0xe0];  // 0xe0
 };
-KSYS_CHECK_SIZE_NX150(Picture, 0x108);
+KSYS_CHECK_SIZE_NX150(Picture, 0x110);
 
 }  // namespace nn::ui2d

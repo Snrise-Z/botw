@@ -4,12 +4,28 @@
 #include <devenv/seadEnvUtil.h>
 #include <math/seadMathCalcCommon.h>
 #include <new>
+#include <nn/ui2d/ui2d_DynamicCast.h>
+#include <nn/ui2d/ui2d_Group.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 
+#include "KingSystem/System/UI/euiAlignPane.h"
+#include "KingSystem/System/UI/euiBoundingEx.h"
 #include "KingSystem/System/UI/euiBoxCursorNode.h"
 #include "KingSystem/System/UI/euiCapturePane.h"
+#include "KingSystem/System/UI/euiDynamicCapturePane.h"
+#include "KingSystem/System/UI/euiDynamicCaptureUsePictureEx.h"
+#include "KingSystem/System/UI/euiDynamicCaptureUseWindowEx.h"
+#include "KingSystem/System/UI/euiMassDrawPane.h"
+#include "KingSystem/System/UI/euiMultiFilterPictureEx.h"
+#include "KingSystem/System/UI/euiMultiFilterWindowEx.h"
 #include "KingSystem/System/UI/euiPartsEx.h"
+#include "KingSystem/System/UI/euiPictureEx.h"
+#include "KingSystem/System/UI/euiRootPane.h"
+#include "KingSystem/System/UI/euiScalableFontTextBoxEx.h"
+#include "KingSystem/System/UI/euiScissorPane.h"
 #include "KingSystem/System/UI/euiScreen.h"
+#include "KingSystem/System/UI/euiTextBoxEx.h"
+#include "KingSystem/System/UI/euiWindowEx.h"
 #include "KingSystem/System/UI/ui2dDynamicCastMaybe.h"
 #include "KingSystem/System/UI/ui2dPaneView.h"
 #include "KingSystem/System/UI/ui2dResExtUserDataList.h"
@@ -181,6 +197,127 @@ void IteratePaneForSetupPaneAfterBuild(nn::ui2d::Pane* pane, LayoutEx* layout) {
     auto* view = reinterpret_cast<nn::ui2d::PaneView*>(pane);
     for (nn::ui2d::Pane& child : view->mChildList)
         IteratePaneForSetupPaneAfterBuild(&child, layout);
+}
+
+// NON_MATCHING: codegen only. The compiler calls the child list iterator helpers out of line and
+// constructs the BoundingEx copy inline (calling the base copy constructor) instead of calling
+// BoundingEx's copy constructor; the same panes are cloned and attached in the same order.
+nn::ui2d::Pane* ClonePaneTree(const nn::ui2d::Pane* pane, LayoutEx* layout, bool root) {
+    nn::ui2d::Pane* clone = nullptr;
+
+    if (auto* p = nn::ui2d::DynamicCast<const CapturePane*>(pane)) {
+        clone =
+            static_cast<CapturePane*>(nn::ui2d::Layout::AllocateMemory(sizeof(CapturePane), 0x10));
+        if (clone != nullptr)
+            new (clone) CapturePane(*p, layout);
+    } else if (auto* p = nn::ui2d::DynamicCast<const DynamicCapturePane*>(pane)) {
+        clone = static_cast<DynamicCapturePane*>(
+            nn::ui2d::Layout::AllocateMemory(sizeof(DynamicCapturePane), 0x10));
+        if (clone != nullptr)
+            new (clone) DynamicCapturePane(*p, layout);
+    } else if (auto* p = nn::ui2d::DynamicCast<const ScissorPane*>(pane)) {
+        clone =
+            static_cast<ScissorPane*>(nn::ui2d::Layout::AllocateMemory(sizeof(ScissorPane), 0x10));
+        if (clone != nullptr)
+            new (clone) ScissorPane(*p);
+    } else if (auto* p = nn::ui2d::DynamicCast<const MassDrawPane*>(pane)) {
+        clone = static_cast<MassDrawPane*>(
+            nn::ui2d::Layout::AllocateMemory(sizeof(MassDrawPane), 0x10));
+        if (clone != nullptr)
+            new (clone) MassDrawPane(*p);
+    } else if (auto* p = nn::ui2d::DynamicCast<const MultiFilterPictureEx*>(pane)) {
+        clone = static_cast<MultiFilterPictureEx*>(
+            nn::ui2d::Layout::AllocateMemory(sizeof(MultiFilterPictureEx), 0x10));
+        if (clone != nullptr)
+            new (clone) MultiFilterPictureEx(*p, layout);
+    } else if (auto* p = nn::ui2d::DynamicCast<const MultiFilterWindowEx*>(pane)) {
+        clone = static_cast<MultiFilterWindowEx*>(
+            nn::ui2d::Layout::AllocateMemory(sizeof(MultiFilterWindowEx), 0x10));
+        if (clone != nullptr)
+            new (clone) MultiFilterWindowEx(*p, layout);
+    } else if (auto* p = nn::ui2d::DynamicCast<const DynamicCaptureUsePictureEx*>(pane)) {
+        clone = static_cast<DynamicCaptureUsePictureEx*>(
+            nn::ui2d::Layout::AllocateMemory(sizeof(DynamicCaptureUsePictureEx), 0x10));
+        if (clone != nullptr)
+            new (clone) DynamicCaptureUsePictureEx(*p);
+    } else if (auto* p = nn::ui2d::DynamicCast<const DynamicCaptureUseWindowEx*>(pane)) {
+        clone = static_cast<DynamicCaptureUseWindowEx*>(
+            nn::ui2d::Layout::AllocateMemory(sizeof(DynamicCaptureUseWindowEx), 0x10));
+        if (clone != nullptr)
+            new (clone) DynamicCaptureUseWindowEx(*p);
+    } else if (auto* p = nn::ui2d::DynamicCast<const ScalableFontTextBoxEx*>(pane)) {
+        clone = static_cast<ScalableFontTextBoxEx*>(
+            nn::ui2d::Layout::AllocateMemory(sizeof(ScalableFontTextBoxEx), 0x10));
+        if (clone != nullptr)
+            new (clone) ScalableFontTextBoxEx(*p, layout);
+    } else if (auto* p = nn::ui2d::DynamicCast<const PictureEx*>(pane)) {
+        clone = static_cast<PictureEx*>(nn::ui2d::Layout::AllocateMemory(sizeof(PictureEx), 0x10));
+        if (clone != nullptr)
+            new (clone) PictureEx(*p);
+    } else if (auto* p = nn::ui2d::DynamicCast<const WindowEx*>(pane)) {
+        clone = static_cast<WindowEx*>(nn::ui2d::Layout::AllocateMemory(sizeof(WindowEx), 0x10));
+        if (clone != nullptr)
+            new (clone) WindowEx(*p);
+    } else if (auto* p = nn::ui2d::DynamicCast<const TextBoxEx*>(pane)) {
+        clone = static_cast<TextBoxEx*>(nn::ui2d::Layout::AllocateMemory(sizeof(TextBoxEx), 0x10));
+        if (clone != nullptr)
+            new (clone) TextBoxEx(*p, layout);
+    } else if (auto* p = nn::ui2d::DynamicCast<const BoundingEx*>(pane)) {
+        clone =
+            static_cast<BoundingEx*>(nn::ui2d::Layout::AllocateMemory(sizeof(BoundingEx), 0x10));
+        if (clone != nullptr)
+            new (clone) BoundingEx(*p);
+    } else if (auto* p = nn::ui2d::DynamicCast<const PartsEx*>(pane)) {
+        if (!root) {
+            LayoutEx* layout_copy = new (nn::ui2d::Layout::AllocateMemory(sizeof(LayoutEx), 0x10))
+                LayoutEx(*p->mLayout, p->GetName(), layout);
+            PartsEx* parts = nn::ui2d::DynamicCast<PartsEx*>(layout_copy->GetPane());
+            parts->mLayout = layout_copy;
+            parts = static_cast<PartsEx*>(layout_copy->GetPane());
+            return parts;
+        }
+
+        clone = static_cast<PartsEx*>(nn::ui2d::Layout::AllocateMemory(sizeof(PartsEx), 0x10));
+        if (clone != nullptr)
+            new (clone) PartsEx(*p);
+        static_cast<PartsEx*>(clone)->mLayout = layout;
+        layout->SetPane(clone);
+    } else if (auto* p = nn::ui2d::DynamicCast<const AlignPane*>(pane)) {
+        clone = static_cast<AlignPane*>(nn::ui2d::Layout::AllocateMemory(sizeof(AlignPane), 0x10));
+        if (clone != nullptr)
+            new (clone) AlignPane(*p, layout);
+    } else if (auto* p = nn::ui2d::DynamicCast<const RootPane*>(pane)) {
+        clone = static_cast<RootPane*>(nn::ui2d::Layout::AllocateMemory(sizeof(RootPane), 0x10));
+        if (clone != nullptr)
+            new (clone) RootPane(*p, layout);
+    } else {
+        clone = static_cast<nn::ui2d::Pane*>(
+            nn::ui2d::Layout::AllocateMemory(sizeof(nn::ui2d::Pane), 0x10));
+        if (clone != nullptr)
+            new (clone) nn::ui2d::Pane(*pane);
+    }
+
+    auto* view = reinterpret_cast<const nn::ui2d::PaneView*>(pane);
+    for (const nn::ui2d::Pane& child : view->mChildList)
+        clone->AppendChild(ClonePaneTree(&child, layout, false));
+
+    return clone;
+}
+
+// NON_MATCHING: codegen only. The compiler calls the pane list iterator helpers out of line
+// instead of walking the list directly; the same panes are looked up by name and appended.
+nn::ui2d::Group* CloneGroup(const nn::ui2d::Group& group, nn::ui2d::Pane* pane) {
+    nn::ui2d::Group* clone =
+        static_cast<nn::ui2d::Group*>(nn::ui2d::Layout::AllocateMemory(sizeof(nn::ui2d::Group), 4));
+    if (clone != nullptr)
+        new (clone) nn::ui2d::Group(group.GetName());
+
+    for (const nn::ui2d::Group::PaneNode& node : group.mPaneList) {
+        nn::ui2d::Pane* found = pane->FindPaneByName(node.mPane->GetName(), true);
+        clone->AppendPane(found);
+    }
+
+    return clone;
 }
 
 }  // namespace eui

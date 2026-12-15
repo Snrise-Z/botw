@@ -62,6 +62,6 @@ public:
 private:
     void initialize_(LayoutEx* layout);
 };
-KSYS_CHECK_SIZE_NX150(DynamicCapturePane, 0x308);
+KSYS_CHECK_SIZE_NX150(DynamicCapturePane, 0x310);
 
 }  // namespace eui

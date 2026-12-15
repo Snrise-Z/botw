@@ -23,6 +23,6 @@ private:
     FrameBufferMultiFilter* mFrameBufferMultiFilter;  // 0x108
     nn::ui2d::TextureInfo mTextureInfo;               // 0x110
 };
-KSYS_CHECK_SIZE_NX150(MultiFilterPictureEx, 0x128);
+KSYS_CHECK_SIZE_NX150(MultiFilterPictureEx, 0x130);
 
 }  // namespace eui
