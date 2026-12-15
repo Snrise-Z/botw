@@ -16,7 +16,11 @@ class Heap;
 
 namespace nn {
 namespace atk {
+class SoundArchivePlayer;
 class SoundHandle;
+class SoundStartable;
+class StreamRegionCallbackParam;
+enum class StreamRegionCallbackResult : s32;
 }  // namespace atk
 }  // namespace nn
 
@@ -34,6 +38,9 @@ public:
         Paused = 2,
         Releasing = 3,
     };
+
+    using StreamRegionCallback =
+        nn::atk::StreamRegionCallbackResult (*)(nn::atk::StreamRegionCallbackParam*, void*);
 
     SoundController();
     virtual ~SoundController();
@@ -57,26 +64,31 @@ public:
     void setBusVolume(BusType bus_type, f32 volume);
     void setBiquadFilter(s32 type, f32 value);
     void startPrepared();
-    bool isInnerPaused() const;
+    __attribute__((disable_tail_calls)) bool isInnerPaused() const;
     u32 setOutputLine(const sead::SafeArray<SpeakerChannelVolume, 1>* balance, s32 channel_num);
     bool checkDeviceEnabledOnOutputLine(DeviceType device, u32 output_line);
     void setSpeakerBalance(const SpeakerChannelVolume& balance, DeviceType device, s32 index,
                            BusType bus_type, u32 flags, f32 volume);
+    void setStreamRegionCallback(StreamRegionCallback callback, void* param);
 
     State getState() const { return mState; }
     AssetInfo* getAssetInfo() const { return mAssetInfo; }
 
 private:
-    State mState;                        // 0x08
-    FadeCurveType mFadeCurveType;        // 0x0c
-    u32 mStartSampleOffset;              // 0x10
-    u8 _14[0x4];                         // 0x14
-    u8 _18[0x10];                        // 0x18
-    f32 mVolume;                         // 0x28
-    u32 mPriority;                       // 0x2c
-    AssetInfo* mAssetInfo;               // 0x30
-    SimpleTimedFader* mFader;            // 0x38
-    nn::atk::SoundHandle* mSoundHandle;  // 0x40
+    static bool sChannelPriorityEnabled;
+    static bool sUseAmplitudePeak;
+    static nn::atk::SoundArchivePlayer* sSoundArchivePlayer;
+
+    State mState;                                // 0x08
+    FadeCurveType mFadeCurveType;                // 0x0c
+    u32 mStartSampleOffset;                      // 0x10
+    StreamRegionCallback mStreamRegionCallback;  // 0x18
+    void* mStreamRegionCallbackParam;            // 0x20
+    f32 mVolume;                                 // 0x28
+    s32 mChannelPriority;                        // 0x2c
+    AssetInfo* mAssetInfo;                       // 0x30
+    SimpleTimedFader* mFader;                    // 0x38
+    nn::atk::SoundHandle* mSoundHandle;          // 0x40
 };
 
 KSYS_CHECK_SIZE_NX150(SoundController, 0x48);
