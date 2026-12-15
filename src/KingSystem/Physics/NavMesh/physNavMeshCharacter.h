@@ -30,6 +30,8 @@ bool navMeshCharacterTypeFromText(NavMeshCharacterType& value, const sead::SafeS
 /// itself and its remaining fields are still undecompiled.
 class NavMeshCharacter {
 public:
+    virtual ~NavMeshCharacter();
+
     // The second parameter's type is inferred; the (still undecompiled) constructor ignores it.
     NavMeshCharacter(const sead::SafeString& name, hkaiWorld* world);
     void init(const NavMeshCharacterParam& param, sead::Heap* heap, HavokAI* havokAI);
@@ -97,10 +99,6 @@ public:
         mSearchResultValid = false;
         mCS.unlock();
     }
-
-private:
-    // TODO: name the remaining fields once NavMeshCharacter is decompiled.
-    u8 _0[0x8];  // 0x0
 
 public:
     /// The Havok AI character that drives the actual movement.

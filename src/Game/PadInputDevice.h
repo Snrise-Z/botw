@@ -52,4 +52,7 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(PadInputDevice, 0x480);
 
+/// Sets up the pad bit input callbacks of \a device and binds them to the mask controller.
+void constructPadBitInputCallbacks(PadInputDevice* device);
+
 }  // namespace uking

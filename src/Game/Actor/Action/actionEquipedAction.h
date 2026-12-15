@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actModelBindInfo.h"
 
 namespace uking::action {
 
@@ -8,7 +9,7 @@ class EquipedAction : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(EquipedAction, ksys::act::ai::Action)
 public:
     explicit EquipedAction(const InitArg& arg);
-    ~EquipedAction() override;
+    ~EquipedAction() override = default;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
@@ -16,6 +17,10 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Returns the model bind information of the weapon actor this action belongs to, or null if
+    /// the actor is not a weapon. Still undecompiled.
+    ksys::act::ModelBindInfo* getWeaponModelBindInfo();
 
     // dynamic_param at offset 0x20
     sead::SafeString mNodeName_d{};

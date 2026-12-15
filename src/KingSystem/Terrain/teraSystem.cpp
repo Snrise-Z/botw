@@ -22,7 +22,7 @@ bool checkTeraSystemStatus() {
     if (!ksys::sSystemState.initResourceReload)
         return false;
 
-    return ksys::sSystemState.initResourceReload->isReloadFinished();
+    return ksys::sSystemState.initResourceReload->isReloadPending();
 }
 
 namespace {
