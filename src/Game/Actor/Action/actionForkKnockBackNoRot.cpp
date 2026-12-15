@@ -12,6 +12,7 @@ bool ForkKnockBackNoRot::init_(sead::Heap* heap) {
 
 void ForkKnockBackNoRot::enter_(ksys::act::ai::InlineParamPack* params) {
     SmallDamageBase::enter_(params);
+    mFlags.set(Flag::Changeable);
 }
 
 void ForkKnockBackNoRot::leave_() {
@@ -24,6 +25,10 @@ void ForkKnockBackNoRot::loadParams_() {
 
 void ForkKnockBackNoRot::calc_() {
     SmallDamageBase::calc_();
+}
+
+bool ForkKnockBackNoRot::isImpactFinished() {
+    return false;
 }
 
 }  // namespace uking::action

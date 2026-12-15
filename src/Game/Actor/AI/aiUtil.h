@@ -150,6 +150,12 @@ bool isCatchTargetUncatchable(ksys::act::BaseProcLink* link, f32 dist, f32 speed
 /// Returns whether the AS trigger event with the given id fired for @a actor.
 bool checkASTriggerEvent(ksys::act::Actor* actor, s32 event_id, const void* arg, s32 a4, s32 a5);
 
+/// Returns the actor of the weapon equipped in slot @a weapon_idx, or nullptr if there is none.
+ksys::act::Actor* getEquippedWeaponByIdx(ksys::act::Actor* actor, s32 weapon_idx);
+
+/// Makes @a actor draw the weapon equipped in slot @a weapon_idx.
+void drawWeapon(ksys::act::Actor* actor, s32 weapon_idx);
+
 /// Asks @a actor's equipped weapon in slot @a weapon_idx to perform @a request's action.
 void requestEquippedWeaponAction(ksys::act::Actor* actor, s32 weapon_idx,
                                  const uking::act::Weapon::ActionRequest& request);

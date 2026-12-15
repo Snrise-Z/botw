@@ -10,7 +10,7 @@ class KnockBackHitImpactForce : public ActionEx {
     SEAD_RTTI_OVERRIDE(KnockBackHitImpactForce, ActionEx)
 public:
     explicit KnockBackHitImpactForce(const InitArg& arg);
-    ~KnockBackHitImpactForce() override;
+    ~KnockBackHitImpactForce() override = default;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void loadParams_() override;
@@ -18,8 +18,10 @@ public:
 protected:
     void calc_() override;
 
+    virtual void onImpactUpdated() {}
     /// Whether the impact should be cancelled while time is slowed down.
     virtual bool isCancelledBySlowTime() { return true; }
+    virtual bool isImpactFinished() { return isFinishedAS(0, 0); }
 
     // static_param at offset 0x20
     const float* mVelReduce_s{};
