@@ -7,7 +7,6 @@
 #include <xlink2/xlink2UserInstance.h>
 #include <xlink2/xlink2Util.h>
 
-#include "Game/Actor/actActorUtil.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Sound/sndSound.h"
 #include "aal/Handle.h"
@@ -75,20 +74,6 @@ void SandfallWithSound::loadParams_() {}
 void SandfallWithSound::calc_() {
     updateSoundPosOnTerrain();
     updateSandfallAndBasinSounds();
-}
-
-// NON_MATCHING: the original inlines the terrain-height lookup in uking::act::getTerrainHeight;
-// this build only has its declaration, so the call stays out of line. The function itself is kept
-// out of line so that init_ and calc_ keep the original's call structure.
-[[gnu::noinline]] void SandfallWithSound::updateSoundPosOnTerrain() {
-    if (!mShape)
-        return;
-
-    const sead::Vector3f pos = mActor->getMtx().getTranslation();
-    mPos = pos;
-    uking::act::getTerrainHeight(&mPos.y, pos);
-    mShape->setPosition(pos);
-    mShape->setVector(mPos - pos);
 }
 
 void SandfallWithSound::fadeSandfallAndBasinSounds() {
