@@ -21,7 +21,7 @@ public:
         public:
             /* 0x000 */ TextureSampler mSampler;
             /* 0x170 */ TextureData mTextureData;
-            /* 0x298 */ sead::FixedSafeString<256> mName;
+            /* 0x298 */ sead::FixedSafeString<256> mName{""};
         };
         KSYS_CHECK_SIZE_NX150(ResTexInfo, 0x3b0);
 
