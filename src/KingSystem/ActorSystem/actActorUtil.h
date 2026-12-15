@@ -191,6 +191,10 @@ const sead::SafeString& getStr_Tgt();
 /// Returns the "Body" physics body group name.
 const sead::SafeString& getStr_Body();
 
+/// Returns the "EntitySensor" physics body group name.
+/// The body (0x7100ee52f4) has not been decompiled yet; only its signature is known.
+const sead::SafeString& getStr_EntitySensor();
+
 /// Returns the AI tree variable key used to carry an actor's save data index.
 const sead::SafeString& getStr_AtvKeyActorSaveDataIndex();
 
