@@ -197,12 +197,6 @@ bool checkASTriggerEvent(ksys::act::Actor* actor, s32 event_id, const void* arg,
 bool checkASHoldEventStart(ksys::act::Actor* actor, s32 event_id, ASHoldEvent* event, s32 a4,
                            s32 a5);
 
-/// Computes the vertical speed at which an actor should float up or down in water and writes it
-/// to @a out.
-void calcFloatVerticalSpeed(f32 velocity_y, f32 water_depth, f32 float_depth, f32 in_water_depth,
-                            f32 float_radius, f32 float_cycle_time, f32 change_depth_speed,
-                            f32* out);
-
 /// Returns the actor of the weapon equipped in slot @a weapon_idx, or nullptr if there is none.
 ksys::act::Actor* getEquippedWeaponByIdx(ksys::act::Actor* actor, s32 weapon_idx);
 

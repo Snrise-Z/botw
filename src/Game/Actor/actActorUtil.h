@@ -383,9 +383,6 @@ bool rotateMtx33TowardsDirAtSpeed(sead::Matrix33f* mtx, const sead::Vector3f& fr
 /// @return whether @a cc's character state is zero; false if @a cc is null.
 bool isCharacterState0(ksys::phys::CharacterController* cc);
 
-/// Switches @a cc to the free-moving character state if it is not already in it.
-void ensureFreeMovingState(ksys::phys::CharacterController* cc);
-
 /// Damps the linear velocity of @a body by @a ratio.
 void dampRigidBodyLinearVelocity(ksys::phys::RigidBody* body, f32 ratio);
 
