@@ -1,10 +1,6 @@
 #include "KingSystem/GameData/gdtSaveMgr.h"
 
 #include <codec/seadHashCRC32.h>
-#include <filedevice/nin/seadNinSaveFileDeviceNin.h>
-#include <filedevice/seadFileDeviceMgr.h>
-#include <nn/account.h>
-#include <nn/fs/fs_Save.h>
 #include <prim/seadDelegate.h>
 #include <prim/seadMemUtil.h>
 #include <thread/seadDelegateThread.h>
@@ -16,7 +12,6 @@
 #include "KingSystem/Resource/resResourceArchive.h"
 #include "KingSystem/Resource/resResourceGameSaveData.h"
 #include "KingSystem/Resource/resSystem.h"
-#include "KingSystem/System/Account.h"
 #include "KingSystem/Utils/HeapUtil.h"
 
 namespace ksys::gdt {
@@ -52,8 +47,7 @@ SaveMgr::~SaveMgr() {
 }
 
 // NON_MATCHING: clang allocates registers and lays out the branches that choose the save buffer
-// heap differently, and keeps mIsDemo cached differently; the same allocations, values and calls
-// are performed.
+// heap differently; the same allocations, values and calls are performed.
 void SaveMgr::init(const InitArg& arg) {
     mIsDemo = arg.is_demo;
     mHeap = util::DualHeap::create(arg.heap_size, "SaveMgr", arg.heap, arg.heap2, 8,
@@ -95,7 +89,7 @@ void SaveMgr::init(const InitArg& arg) {
     mountSaveData(arg);
     mMode = 0;
 
-    if (arg.is_demo) {
+    if (mIsDemo) {
         _105a = arg.save_rid_demo_dir.isEmpty();
         if (use_extra_buffer) {
             mHeap->tryAlloc(arg.buf_size, arg.buf_alignment);

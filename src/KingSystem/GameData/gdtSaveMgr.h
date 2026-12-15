@@ -167,8 +167,7 @@ private:
     bool _f8 = false;                            // 0xf8
     u8* _100 = nullptr;                          // 0x100
     sead::FixedSafeString<32> mSavePathExtra;    // 0x108
-    u16 _140 = 0;                                // 0x140
-    u16 _142 = 0;                                // 0x142
+    u32 _140 = 0;                                // 0x140
     u32 _144 = 0;                                // 0x144
     s32 mSaveNumbers[33]{};                      // 0x148
     sead::FixedSafeString<256> mFilePath;        // 0x1d0
@@ -181,6 +180,7 @@ private:
     u32 mSaveDataBufferCapacity = 0;             // 0xe10
     u32 mSaveDataWriteOffset = 0;                // 0xe14
     u32 mSaveDataReadOffset = 0;                 // 0xe18
+    u32 _e1c = 0;                                // 0xe1c
     u8* mWorkBuffer = nullptr;                   // 0xe20
     u32 mPictureSize = 0;                        // 0xe28
     bool mPictureDirty = false;                  // 0xe2c
@@ -189,15 +189,14 @@ private:
     u32 _e3c = 0;                                // 0xe3c
     u32 mSaveFileIndex = 0;                      // 0xe40
     u32 _e44 = 0;                                // 0xe44
-    u32 _e48 = 0;                                // 0xe48
-    bool _e4c = false;                           // 0xe4c
-    u8* _e50 = nullptr;                          // 0xe50
-    u32 _e58 = 0;                                // 0xe58
+    u8 _e48[0x18]{};                             // 0xe48
     sead::FixedSafeString<256> mWorkPath;        // 0xe60
     u32 mNumTrackBlocks = 0;                     // 0xf78
+    u32 _f7c = 0;                                // 0xf7c
     u8* mDemoBuffer = nullptr;                   // 0xf80
     u32 _f88 = 0;                                // 0xf88
     bool _f8c = false;                           // 0xf8c
+    u8 _f8d[3]{};                                // 0xf8d
     u8* _f90 = nullptr;                          // 0xf90
     TriggerParam* mParam = nullptr;              // 0xf98
 
@@ -220,6 +219,7 @@ private:
     u8 _1059 = 0;                                                             // 0x1059
     bool _105a = false;                                                       // 0x105a
     bool mIsDemo = false;                                                     // 0x105b
+    u8 _105c[4]{};                                                            // 0x105c
     res::Handle mHandle2;                                                     // 0x1060
     sead::FixedSafeString<256> mStr;                                          // 0x10b0
 
