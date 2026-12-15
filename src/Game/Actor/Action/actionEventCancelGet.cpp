@@ -1,4 +1,5 @@
 #include "Game/Actor/Action/actionEventCancelGet.h"
+#include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::action {
 
@@ -11,5 +12,10 @@ bool EventCancelGet::init_(sead::Heap* heap) {
 }
 
 void EventCancelGet::loadParams_() {}
+
+bool EventCancelGet::oneShot_() {
+    mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::Invisible);
+    return true;
+}
 
 }  // namespace uking::action
