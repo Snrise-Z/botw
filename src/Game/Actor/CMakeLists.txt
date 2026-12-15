@@ -22,6 +22,7 @@ target_sources(uking PRIVATE
   actActorPool.h
   actActorTimer.cpp
   actActorTimer.h
+  actHorseRideInfo.cpp
   actLodNoCountTimer.h
   actVacuumShoot.h
   actASEvents.cpp

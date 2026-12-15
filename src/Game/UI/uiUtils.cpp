@@ -11,6 +11,9 @@
 
 namespace uking::ui {
 
+void debugDrawNoOp(sead::BufferedSafeString* text, const sead::Vector2f& pos,
+                   const sead::Color4f& color, const char* format, f32 scale, ...) {}
+
 bool isMasterSwordItem(const PouchItem& item) {
     return item.getType() == PouchItemType::Sword && isMasterSwordActorName(item.getName());
 }
