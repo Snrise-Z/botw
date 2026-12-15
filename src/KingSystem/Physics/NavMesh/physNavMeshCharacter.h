@@ -30,8 +30,10 @@ bool navMeshCharacterTypeFromText(NavMeshCharacterType& value, const sead::SafeS
 /// itself and its remaining fields are still undecompiled.
 class NavMeshCharacter {
 public:
-    NavMeshCharacter(const sead::SafeString& name, hkaiWorld* world);
     virtual ~NavMeshCharacter();
+
+    // The second parameter's type is inferred; the (still undecompiled) constructor ignores it.
+    NavMeshCharacter(const sead::SafeString& name, hkaiWorld* world);
     void init(const NavMeshCharacterParam& param, sead::Heap* heap, HavokAI* havokAI);
 
     /// Asynchronously queries the nav mesh for the position closest to @a pos within @a radius,
@@ -110,9 +112,6 @@ public:
         mSearchResultValid = false;
         mCS.unlock();
     }
-
-private:
-    // TODO: name the remaining fields once NavMeshCharacter is decompiled.
 
 public:
     /// The Havok AI character that drives the actual movement.
