@@ -11,6 +11,7 @@
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
+#include "KingSystem/ActorSystem/actPlayerLink.h"
 #include "KingSystem/Event/evtActionContext.h"
 #include "KingSystem/Event/evtActor.h"
 #include "KingSystem/Event/evtActorFactory.h"
@@ -498,6 +499,29 @@ bool Manager::checkEventCancel() {
 
     Event* event = context->getCurrentEventUnchecked();
     return event->hasFlag(Event::Flag::_2000);
+}
+
+bool Manager::isEventStartableAir(const BaseProcLinkForEvent* link) {
+    if (link->getMetadata().getFlags().getDirect() != cEachFrameFlags) {
+        if (!link->getMetadata().isSkipIsStartableAirCheck()) {
+            al::ByamlIter iter;
+            InfoData* info = InfoData::instance();
+            if (info->getEntry(&iter, sead::SafeString(link->getMetadata().getEventName().cstr()),
+                               sead::SafeString(link->getMetadata().getEntryPointName().cstr()))) {
+                bool is_startable_air = false;
+                iter.tryGetBoolByKey(&is_startable_air, "is_startable_air");
+                if (!is_startable_air) {
+                    // The event is not marked as startable in the air, so it may only start while
+                    // the player is on ground.
+                    act::PlayerLink* player_link = mPlayerLink;
+                    if (player_link && !player_link->isGroundForEvent())
+                        return false;
+                }
+            }
+        }
+    }
+
+    return true;
 }
 
 bool Manager::isEventStartableAir_0(const BaseProcLinkForEvent* link) {

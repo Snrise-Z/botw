@@ -17,6 +17,19 @@ void PlayerArmors::setActor(Actor* actor) {
     mActor = actor;
 }
 
+void PlayerArmors::reset() {
+    for (s32 i = 0; i < 6; ++i) {
+        if (mHandles[i].isAllocatedOrFailed())
+            mHandles[i].deleteProc();
+
+        ActorLinkConstDataAccess accessor;
+        acquireActor(&mLinks[i], &accessor);
+        if (!sub_7100D14250(&accessor))
+            accessor.deleteLater(BaseProc::DeleteReason::Normal);
+        mLinks[i].reset();
+    }
+}
+
 bool PlayerArmors::hasAncientPowUpEffect() {
     for (s32 i = 0; i < 3; ++i) {
         if (mLinks[i].hasProc()) {

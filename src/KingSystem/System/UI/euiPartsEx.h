@@ -11,7 +11,14 @@ class LayoutEx;
 
 class PartsEx : public nn::ui2d::Pane {
 public:
-    NN_RUNTIME_TYPEINFO(nn::ui2d::Pane)
+    // Declared out of line (and not yet defined by the decomp): the original calls this type-info
+    // getter out of line instead of inlining it, so the macro-generated inline definition is
+    // replaced by this declaration.
+    [[gnu::noinline]] static const nn::font::detail::RuntimeTypeInfo* GetRuntimeTypeInfoStatic();
+
+    const nn::font::detail::RuntimeTypeInfo* GetRuntimeTypeInfo() const override {
+        return GetRuntimeTypeInfoStatic();
+    }
 
 private:
     // Fields used by code that has not been decompiled yet.
