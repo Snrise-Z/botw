@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <math/seadMatrix.h>
 #include <math/seadVectorFwd.h>
+#include <prim/seadDelegate.h>
 
 #include "Game/Actor/actNoticedActorLinks.h"
 #include "Game/Actor/actWeapon.h"
@@ -13,12 +14,19 @@ class Heap;
 
 namespace ksys::act {
 class Actor;
+class BaseProc;
+class BaseProcAccessor;
 class BaseProcLink;
 class DamageCallback;
 namespace ai {
+class ActionBase;
 class Ai;
-}
+}  // namespace ai
 }  // namespace ksys::act
+
+namespace ksys::map {
+class Object;
+}  // namespace ksys::map
 
 namespace ksys::phys {
 class RigidBody;
@@ -40,6 +48,19 @@ class BowShoot;
 class BreathAttackEnemyBattle;
 class LandingChemicalBall;
 
+/// Attaches @a actor to @a carrier as a grabbed/carried actor. @a x is forwarded to the
+/// carried-state setup and its exact meaning is not known yet.
+void attachGrabbedActor(ksys::act::Actor* carrier, ksys::act::BaseProc* actor, bool x);
+
+/// Puts the actor referenced by @a actor into the "held" carried state.
+void setCarriedStateHeldMaybe(ksys::act::BaseProc* actor);
+
+/// Returns whether the actor referenced by @a actor is currently being carried.
+bool isCarried(ksys::act::BaseProc* actor);
+
+/// Returns whether the ray from @a action's bone to the actor above it is clear of the ground.
+bool isGroundRayFromBoneToAboveActorClear(ksys::act::ai::ActionBase* action);
+
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();
 
@@ -53,6 +74,9 @@ bool createAttackBulletActor(LandingChemicalBall* ai);
 
 /// Returns the horse that @a actor is riding, or nullptr.
 ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
+
+/// Returns whether @a actor has a current enemy target.
+bool hasEnemyTarget(ksys::act::Actor* actor);
 
 /// Returns the link to the actor's current enemy target, or nullptr if there is none.
 ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
@@ -242,3 +266,11 @@ void addExplosionInstParams(BreathAttackEnemyBattle* ai, uking::act::ActorInstPa
 /// Returns whether the point @a pos is visible from the current look-at camera within @a radius.
 /// The body (0x7100d8c594) has not been decompiled yet; only its signature is known.
 bool visibilityCheckMaybe(const sead::Vector3f& pos, f32 radius);
+
+/// Iterates over the linked placement objects of @a actor and returns the next one that has an
+/// actor matching @a filter, updating @a index to resume the search from. @a ai is unused by the
+/// original implementation. Returns nullptr once every object has been visited.
+/// The body (0x710056be7c) has not been decompiled yet; only its signature is known.
+ksys::map::Object*
+findNextLinkedPreActor(ksys::act::ai::ActionBase* ai, ksys::act::Actor* actor, s32* index,
+                       const sead::IDelegate1R<ksys::act::BaseProcAccessor&, bool>* filter);
