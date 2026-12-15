@@ -293,6 +293,9 @@ public:
 
     phys::CharacterController* getCharacterController();
 
+    /// Forwards the event join request @a request to the actors connected to this actor.
+    void forwardEventJoinRequest(void* request);
+
     /// Sets the amount of the actor's model effect (used by warp effects).
     void x_3(f32 value);
     /// Sets the actor's model scale ratio (used by the Korok pot launch animation).
