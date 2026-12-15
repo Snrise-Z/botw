@@ -18,6 +18,7 @@ public:
 
 protected:
     void calc_() override;
+    void getBlownOffDir(sead::Vector3f& dir) const override;
 };
 
 }  // namespace uking::action
