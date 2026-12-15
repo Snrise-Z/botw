@@ -11,13 +11,20 @@ public:
     ~TargetBaitTypeSelect() override;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void loadParams_() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+
 protected:
-    // FIXME: remove this
-    u8 pad_0x38[0x8];
+    void changeToBaitTypeChild(ksys::act::ai::InlineParamPack* params);
+
+    // 0x38
+    u8 _38[0x8];
     // aitree_variable at offset 0x40
     void* mTargetBaitActorLink_a{};
 };
+KSYS_CHECK_SIZE_NX150(TargetBaitTypeSelect, 0x48);
 
 }  // namespace uking::ai
