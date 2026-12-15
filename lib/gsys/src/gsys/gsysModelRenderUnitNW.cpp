@@ -3,6 +3,7 @@
 #include <heap/seadHeap.h>
 
 #include <nn/g3d/MaterialObj.h>
+#include <nn/g3d/SubMeshRange.h>
 
 #include "gsys/gsysG3dResShapeEx.h"
 #include "gsys/gsysModelNW.h"
@@ -15,21 +16,20 @@ const int cPriorityHints[] = {0, 6, 5, 7, 2, 3, 4, 1};
 
 }  // namespace
 
-// NON_MATCHING: the member initialization stores are scheduled in a different order.
 ModelRenderUnitNW::ModelRenderUnitNW() {
     mShapeRenderState = 0;
     mPolygonCtrl = 0;
     mRenderFlags = 0;
     mShapeData = nullptr;
     mMaterialData = nullptr;
-    mStateFlags = 0;
     mBufferNum = 1;
+    mStateFlags = 0;
     mDisplayListDirtyMask = 0;
     mFlags = 0;
     mSubMeshInfo = nullptr;
+    mLocalLightMapIndex = -1;
     mSubMeshPriorities[0] = 0;
     mSubMeshPriorities[1] = 0;
-    mLocalLightMapIndex = -1;
 }
 
 ModelRenderUnitNW::~ModelRenderUnitNW() {

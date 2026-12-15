@@ -52,8 +52,6 @@ public:
                                         const nn::g3d::ViewVolume& view_volume, float* out);
     virtual void draw(ModelRenderCache* cache, int mesh_index, u32 pass) const = 0;
 
-    bool isInsideViewFrustum(const agl::cull::ViewFrustumCulling& culling, float* out) const;
-
     u16 getMaterialIndex() const { return mMaterialIndex; }
     const ModelUnit* getModelUnit() const { return mModelUnit; }
     void setRenderStateBit(u8 bit) { mRenderStateBit = bit; }

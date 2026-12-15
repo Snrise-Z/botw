@@ -18,7 +18,6 @@ class ModelShaderSampler;
 
 namespace nn::g3d {
 class MaterialObj;
-class ShapeObj;
 class SubMeshRange;
 }  // namespace nn::g3d
 
@@ -54,7 +53,6 @@ public:
     bool resetShader(sead::Heap* heap) override;
     void draw(ModelRenderCache* cache, int mesh_index, u32 pass) const override;
 
-    nn::g3d::ShapeObj* getShpObj() const;
     nn::g3d::MaterialObj* getMatObj() const;
     void setPolygonCtrl(u32 polygon_ctrl);
     void calcDisplayList(int lod);

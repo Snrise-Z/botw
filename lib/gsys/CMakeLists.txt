@@ -143,6 +143,7 @@ add_library(gsys OBJECT
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
   include/nn/g3d/SkeletonData.h
+  include/nn/g3d/SubMeshRange.h
   src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysDebugCtrl.cpp
@@ -230,7 +231,11 @@ add_library(gsys OBJECT
 target_compile_options(gsys PRIVATE -fno-exceptions)
 target_compile_options(gsys PRIVATE -fno-strict-aliasing)
 target_compile_options(gsys PRIVATE -Wno-invalid-offsetof)
-target_include_directories(gsys PUBLIC include/ PRIVATE ../../src ${CMAKE_CURRENT_SOURCE_DIR}/../NintendoSDK/include)
+target_include_directories(gsys PUBLIC include/ PRIVATE ../../src)
+# The public gsysModelNW.h exposes the nn::g3d model object declared by the NintendoSDK headers,
+# which only that repository provides. Appended after the existing include paths so the nnsdk
+# gfx headers still take precedence.
+target_compile_options(gsys PRIVATE -I${CMAKE_CURRENT_SOURCE_DIR}/../NintendoSDK/include)
 
 if(NOT TARGET sead)
   add_subdirectory(../sead)
