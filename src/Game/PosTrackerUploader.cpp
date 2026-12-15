@@ -464,4 +464,36 @@ bool PosTrackerUploader::cleanUpNex() {
     return ctxResult.IsSuccess();
 }
 
+void PosTrackerUploader::onPostObjectDone() {
+    const s32 state = mProtocolCallContext->mState;
+    if (state == 1)
+        return;
+
+    if (state == 2) {
+        const auto lock = sead::makeScopedLock(mCallbackCS);
+        mStatus = 3;
+        mCallback = nullptr;
+    } else {
+        const auto lock = sead::makeScopedLock(mCallbackCS);
+        mStatus = 2;
+        mCallback = nullptr;
+    }
+}
+
+void PosTrackerUploader::onAcquireNexUniqueIdDone() {
+    const s32 state = mProtocolCallContext->mState;
+    if (state == 1)
+        return;
+
+    if (state == 2) {
+        const auto lock = sead::makeScopedLock(mCallbackCS);
+        mStatus = 3;
+        mCallback = nullptr;
+    } else {
+        const auto lock = sead::makeScopedLock(mCallbackCS);
+        mStatus = 2;
+        mCallback = nullptr;
+    }
+}
+
 }  // namespace uking
