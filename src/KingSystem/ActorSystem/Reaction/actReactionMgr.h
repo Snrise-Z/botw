@@ -29,6 +29,9 @@ public:
     /// The actor that was last hit; used by MagneMgr to emit the connect effect.
     act::Actor* getHitProc() const { return mHitProc; }
 
+    /// The actor that last triggered a chemical reaction.
+    act::Actor* getChemicalProc() const { return mChemicalProc; }
+
 private:
     /* 0x28 */ act::Actor* mFieldProc = nullptr;
     /* 0x30 */ act::Actor* mHitProc = nullptr;

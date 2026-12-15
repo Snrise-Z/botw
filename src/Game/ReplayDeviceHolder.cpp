@@ -5,6 +5,8 @@
 
 namespace uking {
 
+ReplayDeviceHolder::ReplayDeviceHolder() = default;
+
 ReplayDeviceHolder::~ReplayDeviceHolder() {
     if (mFlags & 1) {
         InputReplayRecorderMgrMaybe::instance()->removeFromList(mDevice);
