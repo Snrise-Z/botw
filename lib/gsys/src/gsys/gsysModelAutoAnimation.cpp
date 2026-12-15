@@ -265,8 +265,8 @@ void ModelAutoAnimation::update_(ModelNW* model, f32 dt) {
             obj.ApplyTo(model_obj);
         }
 
-        mModel->mBufferFlags =
-            (mModel->mBufferFlags & 0xf) | (((1 << mModel->mBufferNum) - 1) << 4);
+        mModel->mDisplayListDirtyMask =
+            (mModel->mDisplayListDirtyMask & 0xf) | (((1 << mModel->mBufferNum) - 1) << 4);
     }
 }
 

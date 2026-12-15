@@ -1,9 +1,17 @@
 #include "KingSystem/System/UI/euiLayoutEx.h"
 
+#include <cstring>
 #include <devenv/seadEnvUtil.h>
+#include <math/seadMathCalcCommon.h>
 #include <new>
+#include <nn/ui2d/ui2d_ResExtUserData.h>
 
+#include "KingSystem/System/UI/euiBoxCursorNode.h"
+#include "KingSystem/System/UI/euiCapturePane.h"
 #include "KingSystem/System/UI/euiScreen.h"
+#include "KingSystem/System/UI/ui2dDynamicCastMaybe.h"
+#include "KingSystem/System/UI/ui2dPaneView.h"
+#include "KingSystem/System/UI/ui2dResExtUserDataList.h"
 
 namespace eui {
 
@@ -21,9 +29,9 @@ LayoutEx::LayoutEx(Screen* screen)
 
 LayoutEx::~LayoutEx() {}
 
-// NON_MATCHING: the library model of nn::ui2d::Pane::CalculateContext is eight bytes shorter than
-// the original's (a trailing byte at 0x28 is not modelled), so the value-initialised context sits
-// eight bytes further into the frame and fewer bytes are zeroed; the calls and the logic match.
+// NON_MATCHING: codegen only. The compiler also zeroes the trailing padding of the
+// value-initialised context, so a few more bytes are cleared than in the original; the calls and
+// the logic match.
 void LayoutEx::CalculateImpl(nn::ui2d::DrawInfo& draw_info, bool arg) {
     if (GetPane() == nullptr)
         return;
@@ -118,6 +126,49 @@ void LayoutEx::doInitializeDefalutAnimator_() {
             }
         }
     }
+}
+
+// NON_MATCHING: the compiler scales the table index into the load instead of computing it
+// separately; the angle that is returned is identical.
+f32 GetRadAngleOfDirection(Direction direction) {
+    switch (direction) {
+    case Direction::Up:
+        return sead::Mathf::pi() / 2;
+    case Direction::Down:
+        return sead::Mathf::pi() * 1.5f;
+    case Direction::Left:
+        return sead::Mathf::pi();
+    default:
+        return 0.0f;
+    }
+}
+
+const nn::ui2d::ResExtUserData* FindExtUserDataFromList(const nn::ui2d::ResExtUserDataList* list,
+                                                        const char* name) {
+    if (list == nullptr || list->mCount == 0)
+        return nullptr;
+
+    const nn::ui2d::ResExtUserData* data = list->mData;
+    const u64 count = list->mCount;
+    for (u64 i = 0; i < count; ++i) {
+        const char* entry_name = data->nameOffset != 0 ?
+                                     reinterpret_cast<const char*>(data) + data->nameOffset :
+                                     nullptr;
+        if (std::strcmp(name, entry_name) == 0)
+            return data;
+        data = reinterpret_cast<const nn::ui2d::ResExtUserData*>(reinterpret_cast<const u8*>(data) +
+                                                                 sizeof(nn::ui2d::ResExtUserData));
+    }
+    return nullptr;
+}
+
+void IteratePaneForRequestCapture(nn::ui2d::Pane* pane) {
+    if (nn::ui2d::DynamicCastMaybe<CapturePane*>(pane) != nullptr)
+        reinterpret_cast<nn::ui2d::PaneView*>(pane)->mRequestCapture = 1;
+
+    auto* view = reinterpret_cast<nn::ui2d::PaneView*>(pane);
+    for (nn::ui2d::Pane& child : view->mChildList)
+        IteratePaneForRequestCapture(&child);
 }
 
 }  // namespace eui

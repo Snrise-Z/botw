@@ -69,6 +69,9 @@ public:
     /// Enables or disables stepping up onto ledges.
     void setEnableStepUp(bool enabled);
 
+    /// Moves the controller's rigid body to @a mtx (0x7100f60500).
+    void setMtxForWarp(const sead::Matrix34f& mtx);
+
     /// Whether the character controller is resting on the ground.
     bool isOnGround();
 

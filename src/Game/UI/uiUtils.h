@@ -33,6 +33,11 @@ namespace uking::ui {
 void drawDebugRectLines(const sead::Vector4f& rect, eui::Screen* screen, const sead::Color4f& color,
                         bool a, bool b, bool c);
 
+/// Formats the given position into @a text and does nothing else. Used by the debug drawing
+/// helpers when nothing should actually be drawn.
+void debugDrawNoOp(sead::BufferedSafeString* text, const sead::Vector2f& pos,
+                   const sead::Color4f& color, const char* format, f32 scale, ...);
+
 /// Draws a point marker at the given position in the given screen.
 void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
                           const sead::Color4f& color, bool a, bool b, const sead::Vector2f& size,
@@ -82,15 +87,12 @@ int getBowActorInfoAddValue(const sead::SafeString& name);
 int getWeaponInventoryLife(const sead::SafeString& name);
 bool isMasterSwordActorName(const sead::SafeString& name);
 
-// TODO: move these to another translation unit (TBD)
-// Do not implement until the location is figured out
 bool isOneHitObliteratorActorName(const sead::SafeString& name);
 int getItemGeneralLife(const char* name);
 
 /// Returns the number of downloadable items (Sheikah Slate runes) the player has obtained.
 int getDownloadItemNum();
 
-// TODO: move this to yet another translation unit (TBD but not the same one as the above)
 void addItemForDebug(const sead::SafeString& name, int value);
 
 void setShowCheckPoint(s32 icon_type, const sead::SafeString& counter_name);
@@ -134,6 +136,12 @@ void setWidgetString(eui::LayoutEx* layout, const sead::SafeString& widget_name,
 /// Formats @p value as the special attack power marker into @p out.
 /// @return whether @p value is a special attack power value.
 bool formatSpecialAttackPower(s32 value, sead::BufferedSafeString* out);
+
+/// @return how much heat (in degrees) the currently equipped armour can resist.
+f32 getResistHotVal(s32 level);
+
+/// @return how much cold (in degrees) the currently equipped armour can resist.
+f32 getResistColdVal(s32 level);
 
 /// Looks up the icon frame for the given weapon/armor bonus and stores it in @p frame.
 /// The body (0x7100aa4a4c) has not been decompiled yet; only its signature is known.
