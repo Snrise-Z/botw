@@ -121,6 +121,12 @@ void emitNoise(f32 noise_level, ksys::act::Actor* actor, bool emit_immediately, 
 void calcHorizontalSideDir(sead::Vector3f* out, ksys::phys::RigidBody* body,
                            const sead::Vector3f& dir);
 
+/// Computes the vertical speed to use while the actor floats on the water surface.
+/// The body (0x71005df820) has not been decompiled yet; only its signature is known.
+void calcFloatVerticalSpeed(f32 velocity_y, f32 water_depth, f32 float_depth, f32 in_water_depth,
+                            f32 float_radius, f32 float_cycle_time, f32 max_vertical_speed,
+                            f32* out);
+
 /// Resets the actor's enemy target.
 void resetEnemyTarget(ksys::act::Actor* actor);
 
@@ -140,6 +146,12 @@ void clearBoneControlLookAt(ksys::act::Actor* actor);
 /// Sends a broadcast message to the actor linked to the given tracked link.
 bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor, uking::act::MessageSender* sender,
                                        ksys::act::BaseProcLink* link);
+
+/// Sends @a sender's message to every actor linked to @a actor whose unit config name matches
+/// @a name. When @a name is null, every linked actor receives the message.
+/// The body (0x71005e1630) has not been decompiled yet; only its signature is known.
+void sendMessageToLinkedActorsByName(ksys::act::Actor* actor, uking::act::MessageSender* sender,
+                                     const char* name);
 
 /// Registers the actor linked to `link` as the actor's enemy target, using the given transform.
 void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
@@ -191,6 +203,11 @@ bool checkASAttackEventStart(ksys::act::Actor* actor, const sead::SafeString* as
 /// Returns whether the attack AS event identified by @a as_name has ended for @a actor.
 bool checkASAttackEventEnd(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
                            s32 a4);
+
+/// Returns whether the hold attack AS event @a a2 is active for @a actor and stores the active
+/// attack state name on @a as_name.
+bool checkASHoldEventActive(ksys::act::Actor* actor, s32 a2, sead::SafeString* as_name, bool a4,
+                            bool a5);
 
 /// Makes @a actor's equipped weapon in slot @a weapon_idx start the attack described by the
 /// direction type parsed from @a as_name.
