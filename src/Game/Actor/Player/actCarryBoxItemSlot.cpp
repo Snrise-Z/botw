@@ -1,15 +1,27 @@
 #include "Game/Actor/Player/actCarryBoxItemSlot.h"
 
 #include <basis/seadNew.h>
+#include <cmath>
+#include <gsys/gsysModel.h>
+#include <math/seadMathCalcCommon.h>
 #include <random/seadGlobalRandom.h>
+#include "Game/Actor/Player/actCarriedItemSlots.h"
+#include "Game/Actor/Player/actIPlayer.h"
+#include "Game/Actor/Player/actPlayerCarryBoxMgr.h"
+#include "Game/Actor/Player/actPlayerInfo.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actActorSystem.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
+#include "KingSystem/Graphics/gfxUkingModelRenderOptionsMgr.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
 #include "KingSystem/Physics/RigidBody/Shape/physSphereShape.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodySphere.h"
 #include "KingSystem/Physics/System/physContactPointInfo.h"
+#include "KingSystem/System/VFR.h"
+#include "KingSystem/XLink/xlinkSearchAndEmit.h"
 
 namespace uking {
 
@@ -192,6 +204,164 @@ void CarryBoxItemSlot::sleepActor() {
     ksys::act::ActorLinkConstDataAccess accessor;
     if (ksys::act::acquireActor(&mLink, &accessor) && accessor.isStateCalc())
         accessor.sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
+}
+
+void CarryBoxItemSlot::wakeActor() {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    if (ksys::act::acquireActor(&mLink, &accessor) && accessor.isStateSleep())
+        accessor.setProperties(0, accessor.getActorMtx(), nullptr, nullptr, nullptr, false, 3, -1);
+}
+
+void CarryBoxItemSlot::getBodyTransform(sead::Matrix34f* out) {
+    if (mCarriedItemSlots->isLaunched() && mActorBody)
+        mActorBody->getTransform(out);
+    else if (mBody)
+        mBody->getTransform(out);
+}
+
+void CarryBoxItemSlot::getBodyPosAndRot(sead::Vector3f* out_pos, sead::Quatf* out_rot) {
+    if (mCarriedItemSlots->isLaunched() && mActorBody)
+        mActorBody->getPositionAndRotation(out_pos, out_rot);
+    else if (mBody)
+        mBody->getPositionAndRotation(out_pos, out_rot);
+}
+
+// NON_MATCHING: pure codegen difference. The carry box demo check is scheduled before the flag
+// test, the contact point check is materialised into a boolean, and the transform copy is lowered
+// with a different copying strategy. The same calls are made and the same fields receive the same
+// values.
+void CarryBoxItemSlot::updateItemActor(ksys::act::Actor* actor) {
+    auto* mgr = PlayerCarryBoxMgr::instance();
+    if (!mCarriedItemSlots || !mgr)
+        return;
+
+    if (mFlags.isOn(Flag::IsCookingEffectActive)) {
+        if (!mCarriedItemSlots->isInActiveCarryBoxDemo()) {
+            mFlags.reset(Flag::IsCookingEffectActive);
+            if (mEffect.isValid())
+                mEffect.fadeXLink();
+        }
+    } else if (mCarriedItemSlots->isInActiveCarryBoxDemo()) {
+        mFlags.set(Flag::IsCookingEffectActive);
+        if (mFlags.isOn(Flag::IsFairy))
+            ksys::xlink::xlinkSearchAndEmit(actor, "Cooking", ksys::xlink::SearchType::Both,
+                                            &mEffect);
+    }
+
+    if (mCarriedItemSlots->isLaunched()) {
+        f32 scale = actor->getScale().x;
+        const f32 delta = ksys::VFR::instance()->getDeltaFrame() * 0.05f;
+        sead::Mathf::chase(&scale, mScale, delta);
+        if (actor->getScale().x != scale)
+            actor->getScale() = sead::Vector3f(scale, scale, scale);
+    } else if (!mFlags.isOn(Flag::BodyRemovedFromWorld)) {
+        const f32 scale = mCarriedItemSlots->calcItemScale(mGravityScale * mRadius) * mGravityScale;
+        if (actor->getScale().x != scale) {
+            actor->getScale() = sead::Vector3f(scale, scale, scale);
+            mItemScale = scale;
+        }
+    }
+
+    if (!actor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::PlayerControl)) {
+        if (mgr->isDemoActive()) {
+            const f32 progress = mgr->getItemDemoProgress(actor);
+            if (mDemoProgress != progress) {
+                ksys::gfx::UkingModelRenderOptionsMgr::instance()->setCookRatio(actor->getModel(),
+                                                                                progress);
+                mDemoProgress = progress;
+            }
+        } else {
+            auto* info = mBodyContactPointInfo;
+            if ((info->getNumContactPoints() != 0 && info->begin() != info->end()) ||
+                (mFlags.isOn(Flag::PutAndFly) && mCarriedItemSlots->isLaunched() &&
+                 !mgr->isPutMarkerEnabled())) {
+                actor->getScale() = sead::Vector3f::ones * mScale;
+                mgr->removeItemByLink(&mLink, false);
+                mCarriedItemSlots->removeItemActor(actor);
+                detachActor(actor);
+                if (!mFlags.isOn(Flag::Released)) {
+                    mBody->removeFromWorld();
+                    mBodyNode->erase();
+                    mFlags.set(Flag::Released);
+                }
+            }
+        }
+    }
+
+    if (!mCarriedItemSlots->isLaunched()) {
+        ksys::act::ActorLinkConstDataAccess accessor;
+        uking::act::PlayerInfo::getPlayerMaybe(&accessor);
+        const sead::Matrix34f& player_mtx = accessor.getActorMtx();
+
+        sead::Vector3f translation = player_mtx.getTranslation();
+        sead::Vector3f pos = sead::Vector3f::zero;
+        if (mBody)
+            mBody->getPosition(&pos);
+
+        sead::Matrix34f mtx = player_mtx;
+        mtx.m[0][3] = translation.x;
+        mtx.m[1][3] = pos.y;
+        mtx.m[2][3] = translation.z;
+
+        if (auto* cc = actor->getCharacterController())
+            cc->setMtxForWarp(mtx);
+        else if (mActorBody)
+            mActorBody->setTransform(mtx);
+    } else {
+        const s32 contact_delay = mgr->getItemContactDelay();
+        const f32 t = mTimeSinceLaunch + 1.0f;
+        mTimeSinceLaunch = t;
+        if (static_cast<f32>(contact_delay) < t) {
+            if (mActorBody)
+                mActorBody->setContactLayer(ksys::phys::ContactLayer::EntitySmallObject);
+            if (mBody)
+                mBody->setContactLayer(ksys::phys::ContactLayer::EntitySmallObject);
+        }
+    }
+}
+
+// NON_MATCHING: pure codegen difference. The matrix arithmetic and the construction of the
+// transform use a different register allocation and instruction scheduling, the identity matrix is
+// loaded through its address instead of straight from its constant data, and the maximum is
+// computed with the NaN-propagating variant. The same computation is performed and the same fields
+// are written.
+bool CarryBoxItemSlot::update(ksys::act::Actor* actor) {
+    if (mFlags.isOn(Flag::Released))
+        return false;
+
+    auto* mgr = PlayerCarryBoxMgr::instance();
+    if (!mgr)
+        return false;
+
+    if (!mCarriedItemSlots || !mCarriedItemSlots->calcItemMtx(&mMtx, mIndex)) {
+        mMtx = sead::Matrix34f::ident;
+        return false;
+    }
+
+    sead::Vector3f center = mCenter * mItemScale;
+    center.rotate(mMtx);
+    const sead::Vector3f translation = mMtx.getTranslation() - center;
+
+    if (!mFlags.isOn(Flag::IsMenu)) {
+        if (!mgr->isReturningItems()) {
+            auto* player = ksys::act::ActorSystem::instance()->getPlayerIPlayer();
+            actor->getModel()->setXluZPrePassID(player->getXluZPrePassId() & 0xffff);
+            actor->x_9(player->getXluAlpha());
+        } else {
+            f32 factor = 0.75f;
+            if (auto* vfr = ksys::VFR::instance())
+                factor = std::pow(0.75f, vfr->getDeltaFrame());
+
+            mItemScale = sead::Mathf::max(mItemScale * factor, 0.01f);
+            actor->getScale() = sead::Vector3f(mItemScale, mItemScale, mItemScale);
+        }
+    }
+
+    mMtx.setTranslation(translation);
+    actor->getMtx() = mMtx;
+    actor->nullsub_4648();
+    mBody->changePositionAndRotation(mMtx);
+    return true;
 }
 
 }  // namespace uking
