@@ -472,6 +472,12 @@ ksys::map::Rail* findBGCameraRailForDivineBeast(s32 dungeon_type);
 void placeActorAtRemainsBGCameraRailStart(ksys::act::Actor* actor, s32 dungeon_type,
                                           ksys::map::Rail* rail, bool is_allow_rot_axis_x);
 
+/// Writes the arm indices for the right, left and back sides based on the direction the actor's
+/// neck is facing, as a permutation of 0, 1 and 2.
+/// @return whether the indices could be determined.
+/// The body (0x71007091ac) has not been decompiled yet; only its signature is known.
+bool calcNeckDirSideIndices(ksys::act::Actor* actor, s32* right_idx, s32* left_idx, s32* back_idx);
+
 }  // namespace uking::act
 
 namespace ksys::act {

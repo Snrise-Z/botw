@@ -15,7 +15,16 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void changeToWait() override;
+    void changeToTurn() override;
+
 protected:
+    void calc_() override;
+
+    /// Binds the root and arm bones of the wait animation according to the sides the neck is
+    /// facing (@a right_idx / @a left_idx), then plays the animation.
+    void setupBonePartialAnmAndPlayWait(s32 right_idx, s32 left_idx);
+
     // static_param at offset 0x60
     const int* mASSlotRight_s{};
     // static_param at offset 0x68
@@ -33,5 +42,6 @@ protected:
     // static_param at offset 0xb8
     const bool* mIsPartialBind_s{};
 };
+KSYS_CHECK_SIZE_NX150(GuardianMiniViewWait, 0xC0);
 
 }  // namespace uking::ai
