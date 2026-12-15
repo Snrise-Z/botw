@@ -27,26 +27,25 @@ void fadeHandle(xlink2::HandleSLink* handle, s32 time) {
 
 }  // namespace
 
-// NON_MATCHING: the address of the FixedSafeString buffer is computed into a different register
-// and one instruction later than in the original; the constructed state is identical
-// (register allocation only).
 SLinkEmitter::SLinkEmitter() = default;
 
 SLinkEmitter::~SLinkEmitter() {
     clear();
 }
 
+// NON_MATCHING: the loop preheaders test the byte length of each array (the element count scaled
+// to pointer size) instead of the element count itself, adding one shift per loop; the loop bodies,
+// iteration counts and effects are identical (codegen only).
 void SLinkEmitter::clear() {
-    for (Node** it = mNodes.data(); it != mNodes.data() + mNodes.size(); ++it) {
-        Node* node = *it;
-        fadeHandle(&node->mHandle, -1);
-        node->mHasEmitted = false;
+    for (auto it = mNodes.begin(); it != mNodes.end(); ++it) {
+        Node& node = *it;
+        fadeHandle(&node.mHandle, -1);
+        node.mHasEmitted = false;
     }
     mNodes.freeBuffer();
 
-    for (sead::PtrArray<act::Actor>** it = mProcBuckets.data();
-         it != mProcBuckets.data() + mProcBuckets.size(); ++it)
-        (*it)->freeBuffer();
+    for (auto it = mProcBuckets.begin(); it != mProcBuckets.end(); ++it)
+        it->freeBuffer();
     mProcBuckets.freeBuffer();
 
     mProc = nullptr;
