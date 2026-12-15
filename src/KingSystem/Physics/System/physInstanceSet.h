@@ -30,10 +30,12 @@ class CharacterFormSet;
 class ClothSet;
 class CollisionInfo;
 class ContactPointInfo;
+class ModelBoneAccessor;
 class NavMeshCharacter;
 class ParamSet;
 class RagdollInstance;
 class RigidBodySet;
+class SupportBoneWork;
 class SystemGroupHandler;
 class UserTag;
 
@@ -184,8 +186,8 @@ private:
     ClothSet* mClothSet{};
 
     res::Handle* mSupportBoneResHandle{};
-    void* _e8{};
-    void* _f0{};
+    SupportBoneWork* mSupportBoneWork{};      // 0xe8
+    ModelBoneAccessor* mModelBoneAccessor{};  // 0xf0
 
     NavMeshCharacter* mNavMeshCharacter{};
     sead::Buffer<void*> _100;
