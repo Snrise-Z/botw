@@ -16,8 +16,12 @@ public:
 
 private:
     /* 0x00 */ Actor* mActor;
-    /* 0x08 */ f32 _8 = 1.0f;
-    /* 0x0c */ f32 _c = 1.0f;
+    /// Share of the look-at rotation that is applied to the neck (from the neckAndEyeRatio
+    /// parameter); the eyeballs receive the rest. It is 1.0 when only the spine is controlled
+    /// and 0.0 when only the eyeballs are.
+    /* 0x08 */ f32 mNeckAndEyeRatio = 1.0f;
+    /// Value of mNeckAndEyeRatio that is restored when the look-at target is cleared.
+    /* 0x0c */ f32 mSavedNeckAndEyeRatio = 1.0f;
     /* 0x10 */ BoneControlSpine mSpine;
     /* 0xe8 */ BoneControlEyeball mEyeball;
 };
