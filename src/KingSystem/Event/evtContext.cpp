@@ -130,6 +130,9 @@ void Context::loadChildrenEvents() {
     }
 }
 
+// NON_MATCHING: the compiler keeps the event index returned by x_3() in the return register and
+// folds a copy the original performs, and it colours the temporaries of the event-stack loop to
+// different registers; the emitted instructions implement the same logic.
 bool Context::calc() {
     if (!act::ActorSystem::instance()->getPlayer()) {
         if (sead::SafeString(mBaseProcLinkForEvent.getMetadata().getEventName().cstr()) !=
@@ -176,19 +179,12 @@ bool Context::calc() {
                         static_cast<u32>(mCurrentEventIndex) < 8 ? mCurrentEventIndex : 0;
                     mEventIndices[slot] = static_cast<s8>(index);
 
-                    if (current_flags & 0x8000000000)
-                        getCurrentEventUnchecked()->setFlagsDirect(
-                            getCurrentEventUnchecked()->getFlagsDirect() | 0x8000000000);
-                    else
-                        getCurrentEventUnchecked()->setFlagsDirect(
-                            getCurrentEventUnchecked()->getFlagsDirect() & ~u64(0x8000000000));
-
-                    if (current_flags & 0x4000000000)
-                        getCurrentEventUnchecked()->setFlagsDirect(
-                            getCurrentEventUnchecked()->getFlagsDirect() | 0x4000000000);
-                    else
-                        getCurrentEventUnchecked()->setFlagsDirect(
-                            getCurrentEventUnchecked()->getFlagsDirect() & ~u64(0x4000000000));
+                    Event* next_event = getCurrentEventUnchecked();
+                    next_event->setFlagsDirect((next_event->getFlagsDirect() & ~u64(0x8000000000)) |
+                                               (current_flags & 0x8000000000));
+                    next_event = getCurrentEventUnchecked();
+                    next_event->setFlagsDirect((next_event->getFlagsDirect() & ~u64(0x4000000000)) |
+                                               (current_flags & 0x4000000000));
 
                     getCurrentEvent()->initEventAndReport(false);
                     mEventEnded = true;
