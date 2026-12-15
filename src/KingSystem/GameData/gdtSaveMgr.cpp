@@ -16,6 +16,20 @@ namespace ksys::gdt {
 
 SEAD_SINGLETON_DISPOSER_IMPL(SaveMgr)
 
+SaveMgr::SaveMgr()
+    : mMode(3),
+      mSaveState(4),
+      _40(4),
+      _f8(true),
+      _144(30),
+      mNumTrackBlocks(4),
+      _f88(0xffffffff),
+      _103c(0xffffffff),
+      _1059(0xff),
+      mArchiveFileDevice(nullptr) {}
+
+SaveMgr::~SaveMgr() {}
+
 namespace {
 
 sead::FixedSafeString<16> sGameDataDir{"GameData/"};
