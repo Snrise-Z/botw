@@ -16,8 +16,11 @@ class CharacterController {
 public:
     void sub_7100F5EC30();
     void sub_7100F60604();
-    void sub_7100F5E9D0();
+    /// Sets the controller's transform to @a mtx.
+    /// The body (0x7100f60500) has not been decompiled yet; only its signature is known.
     void sub_7100F60500(const sead::Matrix34f& mtx);
+    /// Sets the controller's scale.
+    /// The body (0x7100f5e95c) has not been decompiled yet; only its signature is known.
     void sub_7100F5E95C(f32 scale);
     /// Sets the controller's rigid body fixed state.
     /// The body (0x7100f62bc0) has not been decompiled yet; only its signature is known.

@@ -3,10 +3,7 @@
 #include <gsys/gsysModelUnit.h>
 #include <math/seadMathCalcCommon.h>
 #include "KingSystem/Physics/CharacterController/physCharacterController.h"
-#include "KingSystem/Physics/Cloth/physClothResource.h"
-#include "KingSystem/Physics/Cloth/physClothSet.h"
 #include "KingSystem/Physics/NavMesh/physNavMeshCharacter.h"
-#include "KingSystem/Physics/Ragdoll/physRagdollConfig.h"
 #include "KingSystem/Physics/Ragdoll/physRagdollInstance.h"
 #include "KingSystem/Physics/Rig/physModelBoneAccessor.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodySet.h"
@@ -229,30 +226,24 @@ RigidBody* InstanceSet::findRigidBody(const sead::SafeString& name) const {
     return nullptr;
 }
 
-// NON_MATCHING: the conditions are reordered/reassociated relative to the original (register
-// allocation of the ragdoll/support-bone checks and the scale validity test differ), so the frame
-// is 16 bytes larger and one more callee-saved register is used; the logic is identical.
+// NON_MATCHING: the compiler keeps one more callee-saved value live across the function, so the
+// frame is 16 bytes larger; it also emits an unordered branch for the scale-validity test where the
+// original emits an ordered one (the unordered case is unreachable because NaN was already
+// rejected). The logic is identical to the original.
 void InstanceSet::setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f32 scale) {
     const bool scale_unchanged = sead::Mathf::equalsEpsilon(mScale, scale);
 
-    if (mModel != nullptr) {
-        bool ragdoll_active = false;
-        if (mRagdollInstance != nullptr)
-            ragdoll_active =
-                mRagdollInstance->getWorldState() == RagdollInstance::WorldState::AddedToWorld;
+    bool added = false;
+    if (mRagdollInstance != nullptr)
+        added = mRagdollInstance->getWorldState() == RagdollInstance::WorldState::AddedToWorld;
 
-        if (ragdoll_active || mSupportBoneWork != nullptr || mLinkMatricesMaybe.size() > 0 ||
-            mClothSet != nullptr)
-            mModel->setMtx(mtx);
-    }
+    if (mModel != nullptr && (mSupportBoneWork != nullptr || added ||
+                              mLinkMatricesMaybe.size() > 0 || mClothSet != nullptr))
+        mModel->setMtx(mtx);
 
-    if (mRagdollInstance != nullptr && mModelBoneAccessor != nullptr) {
-        const bool added =
-            mRagdollInstance->getWorldState() == RagdollInstance::WorldState::AddedToWorld;
-        if (mSupportBoneWork != nullptr || added)
-            mModelBoneAccessor->copyModelPoseToHavok(added ? ModelBoneAccessor::EnableScale::No :
-                                                             ModelBoneAccessor::EnableScale::Yes);
-    }
+    if ((mSupportBoneWork != nullptr || added) && mModelBoneAccessor != nullptr)
+        mModelBoneAccessor->copyModelPoseToHavok(added ? ModelBoneAccessor::EnableScale::No :
+                                                         ModelBoneAccessor::EnableScale::Yes);
 
     for (auto& set : mRigidBodySets) {
         if (a2)

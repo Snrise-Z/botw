@@ -1,12 +1,7 @@
 #pragma once
 
 #include <hostio/seadHostIONode.h>
-#include <prim/seadSafeString.h>
 #include "KingSystem/Utils/Types.h"
-
-namespace gsys {
-class Model;
-}
 
 namespace ksys::phys {
 
@@ -18,10 +13,6 @@ struct ClothSetParam;
 /// FIXME: incomplete. Only the members that are currently referenced have been identified.
 class ClothSet : public sead::hostio::Node {
 public:
-    /// Creates a cloth instance from @a res using the parameters in @a param.
-    static ClothSet* create(const sead::SafeString& name, gsys::Model* model, ClothResource* res,
-                            ClothSetParam* param, sead::Heap* heap, const sead::SafeString& path);
-
     ClothResource* getClothResource() const { return mClothResource; }
     ClothSetParam* getParam() const { return mParam; }
 
