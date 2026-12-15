@@ -118,6 +118,12 @@ void emitNoise(f32 noise_level, ksys::act::Actor* actor, bool emit_immediately, 
 void calcHorizontalSideDir(sead::Vector3f* out, ksys::phys::RigidBody* body,
                            const sead::Vector3f& dir);
 
+/// Computes the vertical speed to use while the actor floats on the water surface.
+/// The body (0x71005df820) has not been decompiled yet; only its signature is known.
+void calcFloatVerticalSpeed(f32 velocity_y, f32 water_depth, f32 float_depth, f32 in_water_depth,
+                            f32 float_radius, f32 float_cycle_time, f32 max_vertical_speed,
+                            f32* out);
+
 /// Resets the actor's enemy target.
 void resetEnemyTarget(ksys::act::Actor* actor);
 
