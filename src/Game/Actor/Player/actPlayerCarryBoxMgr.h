@@ -72,6 +72,12 @@ public:
     bool removeCarriedItem(ksys::act::BaseProcLink* link);
     bool removeItemByLink(ksys::act::BaseProcLink* link, bool delete_immediately);
     f32 getItemDemoProgress(ksys::act::BaseProc* actor);
+
+    bool isReturningItems() const { return mFlags.isOn(Flag::IsReturningItems); }
+    bool isPutMarkerEnabled() const { return mFlags.isOn(Flag::IsPutMarkerEnabled); }
+
+    /// Delay (in frames) before a launched item's collision is enabled (0x710066551c).
+    s32 getItemContactDelay() const;
     ksys::act::BaseProcLink* getBoxItemActorLink(s32 index);
     ksys::act::BaseProcLink* getItemActorLink(s32 index);
 

@@ -32,9 +32,11 @@ protected:
     // static_param at offset 0x48
     const bool* mIsCheckWaterFall_s{};
 
+    // Vertical speed scaled for the character controller, written by enter_ and the calc helpers.
     // 0x50
-    f32 mFloatSpeed{};
-    ksys::act::CCAccessor mCCAccessor;  // 0x54
+    f32 mFloatSpeedY{};
+    // 0x54
+    ksys::act::CCAccessor mCCAccessor;
 };
 
 }  // namespace uking::action

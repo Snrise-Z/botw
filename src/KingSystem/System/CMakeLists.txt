@@ -139,6 +139,8 @@ target_sources(uking PRIVATE
     UI/ui2dAnimTransformBasic.h
     UI/ui2dTexMap.h
     UI/ui2dTextureInfo.h
+    UI/ui2dPaneView.h
+    UI/ui2dResExtUserDataList.h
     UI/LayoutResourceMgr.cpp
     UI/LayoutResourceMgr.h
     Account.cpp

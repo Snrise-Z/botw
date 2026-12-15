@@ -12,10 +12,15 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
+    bool isFailed() const override;
+    bool isFinished() const override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    bool isGroundHitConditionMet() const;
+
     // static_param at offset 0x38
     const int* mCheckType_s{};
     // static_param at offset 0x40
@@ -23,5 +28,6 @@ protected:
     // static_param at offset 0x48
     const bool* mIsNoHitEnd_s{};
 };
+KSYS_CHECK_SIZE_NX150(SeqGroundHit, 0x50);
 
 }  // namespace uking::ai
