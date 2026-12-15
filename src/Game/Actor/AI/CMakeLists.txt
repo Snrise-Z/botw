@@ -1322,7 +1322,14 @@ target_sources(uking PRIVATE
   aiMessageReceiverBeamStop.h
   aiMessageReceiverBroadCast.h
   aiMessageReceiverCallCancelMaybe.h
+  aiMessageReceiverDetonateBomb.cpp
   aiMessageReceiverDetonateBomb.h
+  aiMessageReceiverDetonateSwallowedBomb.cpp
+  aiMessageReceiverDetonateSwallowedBomb.h
+  aiMessageReceiverDisableWeakPoint.cpp
+  aiMessageReceiverDisableWeakPoint.h
+  aiMessageReceiverDropNecklacePart.cpp
+  aiMessageReceiverDropNecklacePart.h
   aiMessageReceiverDropOre.cpp
   aiMessageReceiverDropOre.h
   aiMessageReceiverEnableWeakPoint.cpp
@@ -1337,7 +1344,13 @@ target_sources(uking PRIVATE
   aiMessageReceiverFortressChatTurn.h
   aiMessageReceiverFortressChatViewTarget.cpp
   aiMessageReceiverFortressChatViewTarget.h
+  aiMessageReceiverFortressDance.cpp
+  aiMessageReceiverFortressDance.h
+  aiMessageReceiverGrab.cpp
+  aiMessageReceiverGrab.h
+  aiMessageReceiverHorseRideChargeFail.cpp
   aiMessageReceiverHorseRideChargeFail.h
+  aiMessageReceiverHorseRideChaseFail.cpp
   aiMessageReceiverHorseRideChaseFail.h
   aiMessageReceiverHorseRideMoveToFail.h
   aiMessageReceiverHorseRideMoveToFinish.h
