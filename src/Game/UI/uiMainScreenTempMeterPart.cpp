@@ -1,6 +1,7 @@
 #include "Game/UI/uiMainScreenTempMeterPart.h"
 
 #include <math/seadMathCalcCommon.h>
+#include <prim/seadMemUtil.h>
 
 #include "Game/UI/uiScreenEx.h"
 #include "Game/UI/uiUtils.h"
@@ -8,9 +9,30 @@
 
 namespace uking::ui {
 
-// NON_MATCHING: codegen only: the original zeroes the gauge animator/scale member block with a
-// single memset, ours emits the individual zero stores.
-MainScreenTempMeterPart::MainScreenTempMeterPart(eui::LayoutEx* owner) : PartBase(owner) {}
+// NON_MATCHING: codegen only: the original schedules two of the state stores before the block
+// clear and orders the remaining stores slightly differently; the stored values are identical.
+MainScreenTempMeterPart::MainScreenTempMeterPart(eui::LayoutEx* owner) : PartBase(owner) {
+    sead::MemUtil::fillZero(&mPosAnimator, 0x64);
+
+    mHotLayout = nullptr;
+    mColdLayout = nullptr;
+    mGaugeTracingEnabled = false;
+    mTemperature = 0.0f;
+    mHeatResist = 0.0f;
+    mColdResist = 0.0f;
+    mPlayerState = 0;
+    mHotColdIndicator = 2;
+    mGaugeState = 0;
+    mDirtyFlags = 0;
+    mPrevTemperature = 0.0f;
+    mPrevHeatResist = 0.0f;
+    mPrevColdResist = 0.0f;
+    mPrevPlayerState = 0;
+    mPrevHotColdIndicator = 2;
+    mPrevGaugeState = 0;
+    mGaugeAnimActive = false;
+    mGaugeAnimTarget = 0.0f;
+}
 
 MainScreenTempMeterPart::~MainScreenTempMeterPart() = default;
 
