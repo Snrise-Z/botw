@@ -47,10 +47,12 @@ void GuardianMiniViewWait::changeToWait() {
     changeChild("待機", &pack);
 }
 
-// NON_MATCHING: pure codegen difference. The bone key validity checks are scheduled differently
-// (the model-unit and bone-index halves of the four keys are interleaved in another order), which
-// also makes the spilled keys and the other locals use different stack slots and a slightly
-// smaller frame. The keys that are checked and the calls that are made are identical.
+// NON_MATCHING: pure codegen difference. The validity checks of the four bone keys are evaluated
+// in another order (the model-unit and bone-index halves of the keys are interleaved differently),
+// and the string assignments are devirtualized into direct calls instead of going through the
+// string type's virtual assignment. Both make the locals use different stack slots and a slightly
+// smaller frame. The keys that are validated, the functions that are called and the bind flags
+// that are set are all the same.
 void GuardianMiniViewWait::setupBonePartialAnmAndPlayWait(s32 right_idx, s32 left_idx) {
     if (!*mIsPartialBind_s)
         return;
