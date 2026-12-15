@@ -30,10 +30,12 @@ class CharacterFormSet;
 class ClothSet;
 class CollisionInfo;
 class ContactPointInfo;
+class ModelBoneAccessor;
 class NavMeshCharacter;
 class ParamSet;
 class RagdollInstance;
 class RigidBodySet;
+class SupportBoneWork;
 class SystemGroupHandler;
 class UserTag;
 
@@ -89,6 +91,8 @@ public:
     void sub_7100FBACE0(ContactLayer layer);
     void sub_7100FBAD74();
     void resetRigidBodyMotion();
+    /// Removes every rigid body set and rigid body of the instance from the physics world.
+    void removeFromWorld();
     void setSystemGroupHandler(SystemGroupHandler* handler);
     SystemGroupHandler* getSystemGroupHandler(u32 layer) const {
         return mSystemGroupHandlers[layer];
@@ -182,8 +186,8 @@ private:
     ClothSet* mClothSet{};
 
     res::Handle* mSupportBoneResHandle{};
-    void* _e8{};
-    void* _f0{};
+    SupportBoneWork* mSupportBoneWork{};      // 0xe8
+    ModelBoneAccessor* mModelBoneAccessor{};  // 0xf0
 
     NavMeshCharacter* mNavMeshCharacter{};
     sead::Buffer<void*> _100;

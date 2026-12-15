@@ -11,6 +11,7 @@ target_sources(uking PRIVATE
     PerformanceMgrNx.h
     StatisticsMgr.cpp
     StatisticsMgr.h
+    SystemState.h
     UI/ArcResource.h
     UI/ArcResourceMgr.cpp
     UI/ArcResourceMgr.h

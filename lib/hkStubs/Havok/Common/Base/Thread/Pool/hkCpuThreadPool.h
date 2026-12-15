@@ -3,10 +3,9 @@
 // hkBase.h must come first: it defines the HK_* macros used by the other Havok headers.
 #include <Havok/Common/Base/hkBase.h>
 
+#include <Havok/Common/Base/Thread/Pool/hkCpuThreadPoolCinfo.h>
 #include <Havok/Common/Base/Thread/Pool/hkThreadPool.h>
 #include <Havok/Common/Base/Thread/Thread/hkThread.h>
-
-class hkCpuThreadPoolCinfo;
 
 // The layout below is reconstructed from hkCpuThreadPool's constructor and destructor. Only the
 // members needed by ksys::phys::HavokWorkerThreadPool are named.
