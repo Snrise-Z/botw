@@ -64,6 +64,9 @@ bool isGroundRayFromBoneToAboveActorClear(ksys::act::ai::ActionBase* action);
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();
 
+/// Returns whether the actor of @a ai has taken damage from the player or a player arrow.
+bool isDamageFromPlayerOrArrow(ksys::act::ai::Ai* ai);
+
 /// Creates the bullet actor fired by the landing chemical ball @a ai and stores it on the AI.
 /// @return whether the actor was created successfully.
 /// The body (0x71004737b0) has not been decompiled yet; only its signature is known.
