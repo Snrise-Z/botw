@@ -9,6 +9,7 @@
 #include <prim/seadTypedBitFlag.h>
 #include "KingSystem/ActorSystem/actActorBind.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
@@ -44,7 +45,8 @@ public:
         BodyRemovedFromWorld = 1 << 2,
         IsFairy = 1 << 3,
         IsTypeInsect = 1 << 5,
-        _40 = 1 << 6,
+        /// The slot is emitting the "Cooking" effect while a carry box demo is active.
+        IsCookingEffectActive = 1 << 6,
         /// The actor attached to this slot should be deleted.
         DeleteLater = 1 << 7,
         PutScatter = 1 << 8,
@@ -104,6 +106,9 @@ public:
     void sleepActor();
     void wakeActor();
 
+    void updateItemActor(ksys::act::Actor* actor);
+    bool update(ksys::act::Actor* actor);
+
     void getBodyTransform(sead::Matrix34f* out);
     void getBodyPosAndRot(sead::Vector3f* out_pos, sead::Quatf* out_rot);
 
@@ -124,15 +129,11 @@ private:
     /* 0x78 */ sead::Quatf mDemoQuat{1.0f, 0.0f, 0.0f, 0.0f};
     /* 0x88 */ sead::Vector3f mDemoOffset = sead::Vector3f::zero;
     /* 0x94 */ f32 mScale = 1.0f;
-    /* 0x98 */ u64 _98 = 0;
-    /* 0xa0 */ u32 _a0 = 0;
-    /* 0xa8 */ u64 _a8 = 0;
-    /* 0xb0 */ u32 _b0 = 0;
-    /* 0xb4 */ u32 _b4;
+    /* 0x98 */ eft::Effect mEffect;
     /* 0xb8 */ f32 mGravityScale = 1.0f;
-    /* 0xbc */ f32 _bc = 0.0f;
+    /* 0xbc */ f32 mDemoProgress = 0.0f;
     /* 0xc0 */ f32 mRadius = 1.0f;
-    /* 0xc4 */ f32 _c4 = 1.0f;
+    /* 0xc4 */ f32 mItemScale = 1.0f;
     /* 0xc8 */ sead::Vector3f mCenter = sead::Vector3f::zero;
     /* 0xd8 */ ksys::act::BaseProcLink mLink2;
     /* 0xe8 */ sead::Matrix34f mMtx = sead::Matrix34f::ident;
