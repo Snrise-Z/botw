@@ -236,6 +236,10 @@ if(NOT TARGET sead)
   add_subdirectory(../sead)
 endif()
 target_link_libraries(gsys PUBLIC sead)
+# The public gsysModelNW.h exposes the nn::g3d model object declared by the NintendoSDK headers,
+# and sead's delegate module includes it. Appended after sead's own include paths so that they
+# still take precedence for the nn/ headers they share.
+target_compile_options(sead PRIVATE -I${CMAKE_CURRENT_SOURCE_DIR}/../NintendoSDK/include)
 
 if(NOT TARGET agl)
   add_subdirectory(../agl)
