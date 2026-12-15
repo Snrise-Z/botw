@@ -7,6 +7,8 @@
 #include <gfx/seadProjection.h>
 #include <math/seadVector.h>
 
+#include "KingSystem/Utils/Types.h"
+
 namespace sead {
 class DrawContext;
 class TextWriter;
@@ -15,7 +17,7 @@ class TextWriter;
 namespace aal {
 
 /// Draws simple 2D primitives in screen space for the audio debug visualisations.
-class DebugDrawer : public sead::PrimitiveDrawer {
+class DebugDrawer {
 public:
     explicit DebugDrawer(sead::TextWriter* writer);
 
@@ -28,8 +30,10 @@ public:
     void drawFilledCircle(const sead::Vector2f& center, f32 radius, const sead::Color4f& color);
 
 private:
+    sead::PrimitiveDrawer mDrawer;      // 0x00
     sead::OrthoProjection mProjection;  // 0x28
     sead::LookAtCamera mCamera;         // 0xd8
 };
+KSYS_CHECK_SIZE_NX150(DebugDrawer, 0x138);
 
 }  // namespace aal
