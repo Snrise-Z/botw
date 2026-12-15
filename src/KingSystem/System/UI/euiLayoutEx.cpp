@@ -8,6 +8,7 @@
 
 #include "KingSystem/System/UI/euiBoxCursorNode.h"
 #include "KingSystem/System/UI/euiCapturePane.h"
+#include "KingSystem/System/UI/euiPartsEx.h"
 #include "KingSystem/System/UI/euiScreen.h"
 #include "KingSystem/System/UI/ui2dDynamicCastMaybe.h"
 #include "KingSystem/System/UI/ui2dPaneView.h"
@@ -169,6 +170,17 @@ void IteratePaneForRequestCapture(nn::ui2d::Pane* pane) {
     auto* view = reinterpret_cast<nn::ui2d::PaneView*>(pane);
     for (nn::ui2d::Pane& child : view->mChildList)
         IteratePaneForRequestCapture(&child);
+}
+
+void IteratePaneForSetupPaneAfterBuild(nn::ui2d::Pane* pane, LayoutEx* layout) {
+    if (auto* parts = nn::ui2d::DynamicCastMaybe<PartsEx*>(pane))
+        layout = parts->mLayout;
+
+    SetupCapturePaneAfterBuild(pane, layout);
+
+    auto* view = reinterpret_cast<nn::ui2d::PaneView*>(pane);
+    for (nn::ui2d::Pane& child : view->mChildList)
+        IteratePaneForSetupPaneAfterBuild(&child, layout);
 }
 
 }  // namespace eui

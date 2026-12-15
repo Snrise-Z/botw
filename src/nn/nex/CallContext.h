@@ -12,6 +12,7 @@ public:
     ~CallContext() override;
 
     void Reset();
+    void Cancel();
 
     qResult GetResult() const { return mResult; }
 

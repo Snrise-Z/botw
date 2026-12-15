@@ -92,7 +92,6 @@ public:
 
     bool isBounded(int model_unit_index, IModelRigObj* rig) const;
     void pushBack(int model_unit_index, IModelRigObj* rig);
-    /// Adds the given unit to the model.
     void pushBack(ModelUnit* unit, bool flag, sead::Heap* heap);
     void erase(int model_unit_index, IModelRigObj* rig);
 
@@ -100,6 +99,7 @@ public:
     void requestDraw();
     void requestUpdate(u32 flag);
     void bindToModelScene();
+    void setCalcWeight(u32 weight, bool flag);
 
     sead::PtrArray<ModelInfo>& getUnits() { return mUnitAccess; }
     const sead::PtrArray<ModelInfo>& getUnits() const { return mUnitAccess; }
