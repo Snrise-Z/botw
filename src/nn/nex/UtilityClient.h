@@ -17,6 +17,8 @@ public:
 
     bool Bind(Credentials* credentials);
     void Unbind();
+    /// Requests the NEX unique ID of the bound account.
+    bool AcquireNexUniqueId(ProtocolCallContext* context, unsigned long* nexUniqueId);
     bool GetIntegerSettings(ProtocolCallContext* context, std::uint32_t settingId,
                             qMap<unsigned short, int>* settings);
 

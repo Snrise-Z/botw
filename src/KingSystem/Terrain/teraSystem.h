@@ -10,6 +10,7 @@
 #include <nn/gfx/gfx_ResUserData.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
+#include "KingSystem/Terrain/teraApertureMapTileBuffers.h"
 #include "KingSystem/Terrain/teraHeldResource.h"
 #include "KingSystem/Terrain/teraHeldUnit.h"
 #include "KingSystem/Terrain/teraImageResource.h"
@@ -38,6 +39,10 @@ class ApertureMapsCollector {
 };
 
 class NodeGroupData;
+
+void copyApertureMapTileColumnClamped(ApertureMapTileBuffers* buffers,
+                                      const ApertureMapVertex::Heights* heights, u32 x, u32 y,
+                                      u32 count);
 
 class Core {
 public:

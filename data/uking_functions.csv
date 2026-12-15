@@ -82256,7 +82256,7 @@ Address,Quality,Size,Name
 0x0000007100f40370,U,000184,_ZN4ksys13setPlayerLinkEPNS_3act10PlayerLinkE
 0x0000007100f40428,U,000104,
 0x0000007100f40490,m,000612,_ZN4ksys3res18InitResourceReloadC1Ev
-0x0000007100f406f4,U,000072,_ZN4ksys4tera21checkTeraSystemStatusEv
+0x0000007100f406f4,O,000072,_ZN4ksys4tera21checkTeraSystemStatusEv
 0x0000007100f4073c,U,000068,teraStuff
 0x0000007100f40780,U,000064,ksys::terrainSetCameraLookAtPos
 0x0000007100f407c0,U,000892,ksys::isResourceLoadDone
@@ -84417,7 +84417,7 @@ Address,Quality,Size,Name
 0x0000007100fba010,U,000228,ActorPhysics::x_1
 0x0000007100fba0f4,U,000128,
 0x0000007100fba174,U,000128,
-0x0000007100fba1f4,U,000788,_ZN4ksys4phys11InstanceSet14setMtxAndScaleERKN4sead8Matrix34IfEEbbf
+0x0000007100fba1f4,m,000788,_ZN4ksys4phys11InstanceSet14setMtxAndScaleERKN4sead8Matrix34IfEEbbf
 0x0000007100fba508,U,000096,
 0x0000007100fba568,m,000596,_ZN4ksys4phys11InstanceSet8setMtx_xERKN4sead8Matrix34IfEEbbb
 0x0000007100fba7bc,U,000512,
@@ -84425,7 +84425,7 @@ Address,Quality,Size,Name
 0x0000007100fbaa3c,U,000140,
 0x0000007100fbaac8,U,000160,
 0x0000007100fbab68,U,000228,
-0x0000007100fbac4c,U,000148,_ZN4ksys4phys11InstanceSet18enableContactLayerENS0_12ContactLayerE
+0x0000007100fbac4c,O,000148,_ZN4ksys4phys11InstanceSet18enableContactLayerENS0_12ContactLayerE
 0x0000007100fbace0,O,000148,_ZN4ksys4phys11InstanceSet14sub_7100FBACE0ENS0_12ContactLayerE
 0x0000007100fbad74,O,000104,_ZN4ksys4phys11InstanceSet14sub_7100FBAD74Ev
 0x0000007100fbaddc,U,000256,
@@ -90252,7 +90252,7 @@ Address,Quality,Size,Name
 0x00000071010feec0,U,000004,nullsub_4553
 0x00000071010feec4,U,000092,
 0x00000071010fef20,U,000180,
-0x00000071010fefd4,U,000388,ksys::tera::copyApertureMapTileColumnClamped
+0x00000071010fefd4,m,000388,_ZN4ksys4tera32copyApertureMapTileColumnClampedEPNS0_22ApertureMapTileBuffersEPKNS0_17ApertureMapVertex7HeightsEjjj
 0x00000071010ff158,U,000188,
 0x00000071010ff214,U,000396,
 0x00000071010ff3a0,U,000012,
