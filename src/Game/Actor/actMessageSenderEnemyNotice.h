@@ -30,7 +30,8 @@ public:
     /* 0x38 */ s32 mNoticeType = 0x7fffffff;
     /* 0x3c */ s32 mPriority = 0;
     /* 0x40 */ sead::Vector3f mPos = sead::Vector3f::zero;
-    /* 0x4c */ bool mIsForce = false;
+    /// Whether the notice is forced; 0 means a normal notice, 2 forces it.
+    /* 0x4c */ u8 mIsForce = 0;
     /// Guards the payload while an actor is filling it in.
     /* 0x50 */ SpinLock mLock;
 

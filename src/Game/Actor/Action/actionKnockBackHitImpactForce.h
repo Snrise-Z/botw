@@ -20,9 +20,9 @@ protected:
 
     /// Called when the impact direction is updated by the damage manager.
     virtual void onImpactUpdated() {}
-
     /// Whether the impact should be cancelled while time is slowed down.
     virtual bool isCancelledBySlowTime() { return true; }
+    virtual bool isImpactFinished() { return isFinishedAS(0, 0); }
 
     // static_param at offset 0x20
     const float* mVelReduce_s{};
