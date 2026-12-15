@@ -239,6 +239,7 @@ public:
     Schedule* getSchedule() const { return mSchedule; }
 
     const sead::Matrix34f& getMtx() const { return mMtx; }
+    sead::Matrix34f& getMtx() { return mMtx; }
     gsys::Model* getModel() const { return mModel; }
     const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
     void getHomeMtx(sead::Matrix34f* out) const;
@@ -257,6 +258,7 @@ public:
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
     const sead::Vector3f& getScale() const { return mScale; }
     sead::Vector3f& getScale() { return mScale; }
+    const sead::Vector3f& getCenterPos() const { return mCenterPos; }
     const sead::BoundBox3f& getAabb() const { return mAabb; }
     phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
     /// Returns the rigid body set with the given name, or nullptr if there is none.
@@ -305,6 +307,9 @@ public:
     phys::CharacterController* getCharacterController();
     /// Enables or disables drawing of this actor's model.
     void setModelDrawEnabled(bool enabled);
+
+    /// Forwards the event join request @a request to the actors connected to this actor.
+    void forwardEventJoinRequest(void* request);
 
     /// Sets the amount of the actor's model effect (used by warp effects).
     void x_3(f32 value);
@@ -490,6 +495,8 @@ public:
     sead::Atomic<bool>& getEventBlocked() { return mIsEventBlocked; }
     sead::Atomic<bool>& getInWater() { return mIsInWater; }
     float getWaterSurfaceY() const { return mWaterSurfaceY; }
+    /// The material index of the ground or water the actor is currently in; 11 is lava.
+    s32 getMaterial() const { return mMaterial; }
 
     xlink::ActorEffects* getXLink() const { return mXLink; }
 
@@ -616,7 +623,7 @@ protected:
     /* 0x430 */ sead::Vector3f mPreviousPos{0, 0, 0};
     /* 0x43c */ sead::Vector3f mPreviousPos2{0, 0, 0};
     /* 0x448 */ sead::Vector3f _448{0, 0, 0};
-    /* 0x454 */ sead::Vector3f _454{0, 0, 0};
+    /* 0x454 */ sead::Vector3f mCenterPos{0, 0, 0};
     /* 0x460 */ sead::Vector3f _460{0, 0, 0};
     /* 0x46c */ sead::Vector3f _46c{0, 0, 0};
     /* 0x478 */ sead::Vector3f _478;
@@ -716,7 +723,7 @@ protected:
     /* 0x6f0 */ float mWaterSurfaceY = -1.0;
     /* 0x6f4 */ float _6f4 = 0.0;
     /* 0x6f8 */ float _6f8 = 0.0;
-    /* 0x6fc */ int _6fc = 0;
+    /* 0x6fc */ s32 mMaterial = 0;
     /* 0x700 */ int _700 = 0;
     /* 0x708 */ ImpulseBaseProcLink* mImpulseBaseProcLink = nullptr;
     /* 0x710 */ sead::TypedBitFlag<StasisFlag> mStasisFlags;  // TODO: probably need to rename this

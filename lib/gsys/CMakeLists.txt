@@ -78,6 +78,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelRenderContext.h
   include/gsys/gsysModelRenderQueue.h
   include/gsys/gsysModelRenderUnit.h
+  include/gsys/gsysModelRenderUnitNW.h
   include/gsys/gsysModelRenderUnitNodeArray.h
   include/gsys/gsysModelRenderUnitProcedural.h
   include/gsys/gsysModelRenderUnitSortNode.h
@@ -125,6 +126,10 @@ add_library(gsys OBJECT
   include/gsys/gsysXluZPrePass.h
   include/nn/g3d/AnimFrameCtrl.h
   include/nn/g3d/AnimObj.h
+  include/nn/g3d/AnimObjBufferInfo.h
+  include/nn/g3d/BoneVisibilityAnimObj.h
+  include/nn/g3d/MaterialAnimObj.h
+  include/nn/g3d/ModelObjResView.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
   include/nn/g3d/ResMaterialData.h
@@ -137,6 +142,7 @@ add_library(gsys OBJECT
   include/nn/g3d/ResShape.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
+  include/nn/g3d/SkeletonData.h
   src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysDebugCtrl.cpp
@@ -158,6 +164,7 @@ add_library(gsys OBJECT
   src/gsys/gsysLightProbeMgr.cpp
   src/gsys/gsysLightResMgr.cpp
   src/gsys/gsysLightRig.cpp
+  src/gsys/gsysMaskedProjLight.cpp
   src/gsys/gsysMaskedSpotLight.cpp
   src/gsys/gsysMemAllocator.cpp
   src/gsys/gsysMemBuffer.cpp
@@ -174,6 +181,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelEnvInfo.cpp
   src/gsys/gsysModelJobQueue.cpp
   src/gsys/gsysModelMgr.cpp
+  src/gsys/gsysModelNW.cpp
   src/gsys/gsysModelRenderContext.cpp
   src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelRenderUnitNodeArray.cpp
@@ -183,6 +191,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelSceneBuffer.cpp
   src/gsys/gsysModelSceneComponent.cpp
   src/gsys/gsysModelSceneConfig.cpp
+  src/gsys/gsysModelSceneContext.cpp
   src/gsys/gsysModelSceneEnv.cpp
   src/gsys/gsysModelSceneFx.cpp
   src/gsys/gsysModelSceneGI.cpp

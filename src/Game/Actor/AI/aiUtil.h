@@ -28,6 +28,10 @@ namespace ksys::map {
 class Object;
 }  // namespace ksys::map
 
+namespace gsys {
+class BoneAccessKeyEx;
+}  // namespace gsys
+
 namespace ksys::phys {
 class RigidBody;
 }  // namespace ksys::phys
@@ -64,6 +68,9 @@ bool isGroundRayFromBoneToAboveActorClear(ksys::act::ai::ActionBase* action);
 /// Returns whether actor spawning is currently blocked.
 bool isActorSpawnBlocked();
 
+/// Returns whether the actor of @a ai has taken damage from the player or a player arrow.
+bool isDamageFromPlayerOrArrow(ksys::act::ai::Ai* ai);
+
 /// Creates the bullet actor fired by the landing chemical ball @a ai and stores it on the AI.
 /// @return whether the actor was created successfully.
 /// The body (0x71004737b0) has not been decompiled yet; only its signature is known.
@@ -71,6 +78,10 @@ bool createAttackBulletActor(LandingChemicalBall* ai);
 
 /// Returns the horse that @a actor is riding, or nullptr.
 ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
+
+/// Returns whether the weapon equipped in slot @a weapon_idx of @a actor has attack information.
+/// The body (0x71005daa70) has not been decompiled yet; only its signature is known.
+bool equippedWeaponHasAttackInfo(ksys::act::Actor* actor, s32 weapon_idx);
 
 /// Returns whether @a actor has a current enemy target.
 bool hasEnemyTarget(ksys::act::Actor* actor);
@@ -108,6 +119,9 @@ const sead::Vector3f* getEnemyTargetAttentionPos(ksys::act::Actor* actor);
 /// Returns the enemy target position read from the actor's field at 0x454, or the zero vector.
 const sead::Vector3f* getEnemyTargetField454(ksys::act::Actor* actor);
 
+/// Returns the velocity of the actor's current enemy target, or the zero vector.
+const sead::Vector3f* getEnemyTargetVelocity(ksys::act::Actor* actor);
+
 /// Returns whether @a actor is a dungeon enemy that should be annihilated.
 bool isAnnihilateDungeonEnemy(ksys::act::Actor* actor);
 
@@ -121,12 +135,24 @@ void emitNoise(f32 noise_level, ksys::act::Actor* actor, bool emit_immediately, 
 void calcHorizontalSideDir(sead::Vector3f* out, ksys::phys::RigidBody* body,
                            const sead::Vector3f& dir);
 
+/// Computes the vertical speed to use while the actor floats on the water surface.
+/// The body (0x71005df820) has not been decompiled yet; only its signature is known.
+void calcFloatVerticalSpeed(f32 velocity_y, f32 water_depth, f32 float_depth, f32 in_water_depth,
+                            f32 float_radius, f32 float_cycle_time, f32 max_vertical_speed,
+                            f32* out);
+
 /// Resets the actor's enemy target.
 void resetEnemyTarget(ksys::act::Actor* actor);
 
 /// Offsets @a pos upwards by the bone height controlled by the actor's bone-control data.
 /// The body (0x71005db198) has not been decompiled yet; only its signature is known.
 void addBoneControlBoneHeightToPos(sead::Vector3f& pos, ksys::act::Actor* actor);
+
+/// Returns whether the player is aiming at @a actor within @a aimed_angle and @a bow_range, so
+/// the actor should try to avoid the shot.
+bool shouldAvoidTargetPlayerMaybe(bool* should_avoid, ksys::act::Actor* actor, f32 aimed_angle,
+                                  f32 bow_range, gsys::BoneAccessKeyEx* bone_access_key,
+                                  bool use_bone_height);
 
 /// Makes the actor look at the given world-space position.
 void setBoneControlLookAtPos(ksys::act::Actor* actor, const sead::Vector3f& pos);
@@ -140,6 +166,12 @@ void clearBoneControlLookAt(ksys::act::Actor* actor);
 /// Sends a broadcast message to the actor linked to the given tracked link.
 bool sendMessageToRegistedBroadCastTag(ksys::act::Actor* actor, uking::act::MessageSender* sender,
                                        ksys::act::BaseProcLink* link);
+
+/// Sends @a sender's message to every actor linked to @a actor whose unit config name matches
+/// @a name. When @a name is null, every linked actor receives the message.
+/// The body (0x71005e1630) has not been decompiled yet; only its signature is known.
+void sendMessageToLinkedActorsByName(ksys::act::Actor* actor, uking::act::MessageSender* sender,
+                                     const char* name);
 
 /// Registers the actor linked to `link` as the actor's enemy target, using the given transform.
 void setEnemyTarget(ksys::act::Actor* actor, ksys::act::BaseProcLink* link,
@@ -158,6 +190,12 @@ bool isCatchTargetUncatchable(ksys::act::BaseProcLink* link, f32 dist, f32 speed
 
 /// Returns whether the AS trigger event with the given id fired for @a actor.
 bool checkASTriggerEvent(ksys::act::Actor* actor, s32 event_id, const void* arg, s32 a4, s32 a5);
+
+/// Returns the actor of the weapon equipped in slot @a weapon_idx, or nullptr if there is none.
+ksys::act::Actor* getEquippedWeaponByIdx(ksys::act::Actor* actor, s32 weapon_idx);
+
+/// Makes @a actor draw the weapon equipped in slot @a weapon_idx.
+void drawWeapon(ksys::act::Actor* actor, s32 weapon_idx);
 
 /// Asks @a actor's equipped weapon in slot @a weapon_idx to perform @a request's action.
 void requestEquippedWeaponAction(ksys::act::Actor* actor, s32 weapon_idx,
@@ -191,6 +229,11 @@ bool checkASAttackEventStart(ksys::act::Actor* actor, const sead::SafeString* as
 /// Returns whether the attack AS event identified by @a as_name has ended for @a actor.
 bool checkASAttackEventEnd(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
                            s32 a4);
+
+/// Returns whether the hold attack AS event @a a2 is active for @a actor and stores the active
+/// attack state name on @a as_name.
+bool checkASHoldEventActive(ksys::act::Actor* actor, s32 a2, sead::SafeString* as_name, bool a4,
+                            bool a5);
 
 /// Makes @a actor's equipped weapon in slot @a weapon_idx start the attack described by the
 /// direction type parsed from @a as_name.
@@ -257,6 +300,16 @@ void createBowExtraArrowActors(BowShoot* ai, bool delete_existing);
 
 /// Adds @a ai's explosion parameters (attack power, scale time, range and scale) to @a params.
 void addExplosionInstParams(BreathAttackEnemyBattle* ai, uking::act::ActorInstParams* params);
+
+/// Starts physics-driven throwing for @a actor using the given damage and reaction level.
+/// @a is_guardable and @a is_guarantee are taken from the action's static parameters.
+/// @a a6 and @a a7 are forwarded verbatim to two more thrown-state flags whose meaning is not
+/// known yet; they are always false at the only call site.
+void startThrownPhysics(ksys::act::Actor* actor, s32 damage, s32 reaction_level, bool is_guardable,
+                        bool is_guarantee, bool a6, bool a7);
+
+/// Stops physics-driven throwing for @a actor.
+void stopThrownPhysics(ksys::act::Actor* actor);
 
 }  // namespace uking::ai
 

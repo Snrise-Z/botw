@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include "Game/Cooking/cookManager.h"
+#include "Game/Save/SaveSystem.h"
 #include "Game/UI/uiMapAppDataMgr.h"
 #include "Game/UI/uiPickUpWinIconResource.h"
 #include "Game/UI/uiPickUpWinMaterial.h"
@@ -11,6 +12,7 @@
 #include "KingSystem/ActorSystem/actInfoCommon.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+#include "KingSystem/GameData/gdtSpecialFlags.h"
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/Resource/resResource.h"
@@ -23,6 +25,7 @@
 namespace uking::ui {
 
 sead::SafeString sPictureBookMessageSet("LayoutMsg/AppPictureBook_00");
+sead::SafeString sPictureBookRequester("AppPictureBook_00Screen");
 sead::SafeString sNameWidget("T_Name_00");
 sead::SafeString sPhotoInfoWidget("T_PhotoInfo_00");
 sead::SafeString sSubTextAWidget("T_SubTextA_00");
@@ -484,6 +487,241 @@ void PaAppPictureBookInfo::onEnterView() {
 
     if (!ksys::gdt::getFlag_IsGet_Obj_SheikSensorLv2())
         mFlags |= 8;
+}
+
+// NON_MATCHING: the compiler lays out the frame and registers differently and computes the grid
+// arrangement's rounding division with a different instruction sequence; the special-drop message,
+// the drop collection (including the grid arrangement) and the icon loading are identical.
+void PaAppPictureBookInfo::setDropsInfo(const char* actor_name) {
+    al::ByamlIter iter;
+    if (ksys::act::InfoData::instance()->getActorIter(&iter, actor_name, true)) {
+        const s32 special_drop = ksys::act::getPictureBookSpecialDrop(iter);
+        if (special_drop >= 1) {
+            eui::MessageString message;
+            sead::FormatFixedSafeString<16> id("%04d", special_drop);
+            getMessage(sPictureBookMessageSet, id, message);
+            setWidgetString_0(mLayout, sSubTextCWidget, message);
+            return;
+        }
+    }
+
+    DropMaterialList materials;
+    materials.count = 0;
+    collectDropMaterials(materials, sead::SafeString(actor_name), true);
+
+    if (materials.count == 0) {
+        eui::MessageString message;
+        sead::FormatFixedSafeString<16> id("%04d", 10);
+        getMessage(sPictureBookMessageSet, id, message);
+        setWidgetString_0(mLayout, sSubTextCWidget, message);
+        return;
+    }
+
+    // The collected drops are laid out in a five column grid; move them into the slots that the
+    // item widgets use. Entries that are not moved keep their position.
+    s32 display_count = materials.count;
+    auto move_material = [&materials](s32 dst, s32 src) {
+        if (static_cast<u32>(dst) >= 15u)
+            dst = 0;
+        if (static_cast<u32>(src) >= 15u)
+            src = 0;
+        materials.names[dst] = materials.names[src];
+        materials.names[src].clear();
+    };
+
+    {
+        const s32 rows = (materials.count + 3) / 4;
+        if ((rows & ~1) == 2) {
+            const s32 per_row = materials.count / rows;
+            const s32 remainder = materials.count - per_row * rows;
+            s32 col = per_row;
+            s32 row = rows - 1;
+            s32 src = materials.count;
+            display_count = materials.count;
+
+            while (true) {
+                const s32 row_slots = row * 5;
+                const s32 next_col = col - 1;
+                move_material(next_col + row_slots, src - 1);
+                --src;
+
+                s32 new_col;
+                if (remainder < 1) {
+                    if (next_col != 0) {
+                        new_col = next_col;
+                    } else {
+                        new_col = per_row;
+                        if (--row == 0)
+                            break;
+                    }
+                } else {
+                    if (next_col != 0) {
+                        new_col = next_col;
+                    } else {
+                        if (row - 1 == 0)
+                            break;
+                        new_col = row > remainder ? per_row : per_row + 1;
+                        --row;
+                    }
+                }
+
+                const s32 slot = row_slots + col;
+                col = new_col;
+                if (slot > display_count)
+                    display_count = slot;
+                if (src <= 0)
+                    break;
+            }
+        }
+    }
+
+    setWidgetString(mLayout, sSubTextCWidget, sead::SafeString::cEmptyString);
+
+    for (s32 i = 0; i < display_count && i <= 14; i++) {
+        if (materials.names[i].cstr()[0] == '\0')
+            continue;
+        if (!mItemLayouts[i])
+            continue;
+
+        mItemLayouts[i]->GetPane()->Show();
+
+        eui::MessageString name;
+        if (getItemNameMessage(materials.names[i], name) == 0)
+            setWidgetString_0(mItemLayouts[i], sNameWidget, name);
+        else
+            setWidgetString(mItemLayouts[i], sNameWidget, sead::SafeString::cEmptyString);
+
+        if (mItemHandles[i]) {
+            if (mItemHandles[i]->requestedLoad())
+                mItemHandles[i]->requestUnload();
+
+            sead::FixedSafeString<128> path;
+            makeItemIconPath(materials.names[i], &path, -1);
+
+            ksys::res::LoadRequest request;
+            request.mRequester = "uiAppPictureBook_00Screen";
+            mItemHandles[i]->requestLoad(path, &request, nullptr);
+            mItemRegistered[i] = true;
+        }
+    }
+}
+
+// NON_MATCHING: the compiler references the sub-text widget through the page base instead of the
+// shared picture-book data base; the messages and the widget update are identical.
+void PaAppPictureBookInfo::setPictureBookDescription(const char* actor_name) {
+    const char* category;
+    ksys::act::InfoData::instance()->getActorProfile(&category, actor_name);
+
+    sead::FormatFixedSafeString<64> message_set("ActorType/%s", category);
+    sead::FormatFixedSafeString<128> id("%s_PictureBook", actor_name);
+
+    eui::MessageString message;
+    if (getMessage(message_set, id, message) == 0)
+        setWidgetString_0(mLayout, sSubTextBWidget, message);
+}
+
+// NON_MATCHING: the compiler uses a different frame layout and register allocation and anchors the
+// globals differently; the live spot/home area lookup, the tag stripping and the widget update are
+// identical.
+void PaAppPictureBookInfo::setPictureBookLiveSpots(const char* actor_name) {
+    auto* info = ksys::act::InfoData::instance();
+    if (!info)
+        return;
+
+    s32 live_spot1 = -1;
+    s32 live_spot2 = -1;
+    bool has_live_spots = false;
+    al::ByamlIter iter;
+    if (info->getActorIter(&iter, actor_name, true)) {
+        live_spot1 = ksys::act::getPictureBookLiveSpot1(iter);
+        if (live_spot1 >= 1) {
+            live_spot2 = ksys::act::getPictureBookLiveSpot2(iter);
+            has_live_spots = true;
+        }
+    }
+
+    ksys::act::InfoData::HomeAreas home_areas;
+    info->getHomeAreas(actor_name, home_areas);
+
+    sead::WFixedSafeString<128> text;
+    for (s32 i = 0; i < 2; i++) {
+        eui::MessageString message;
+        s32 result;
+        if (has_live_spots) {
+            const s32 spot = i == 0 ? live_spot1 : live_spot2;
+            if (spot < 1)
+                continue;
+            sead::FormatFixedSafeString<16> id("%04d", spot);
+            result = getMessage(sPictureBookMessageSet, id, message);
+        } else {
+            sead::FormatFixedSafeString<64> area(home_areas.names[i]);
+            result = getMapAreaLocationString(area, message);
+        }
+
+        if (result != 0)
+            continue;
+
+        sead::WFixedSafeString<64> stripped;
+        message.tryMakeTagStrippedString(&stripped);
+        text.append(stripped);
+
+        if (i == 0) {
+            sead::WSafeString line_break(u"\n");
+            text.append(line_break);
+        }
+    }
+
+    eui::MessageString message(text.calcLength(), text.cstr());
+    setWidgetString_0(mLayout, sSubTextAWidget, message);
+}
+
+// NON_MATCHING: the compiler encodes the SaveSystem singleton and the requester global through
+// different GOT entries/anchors; the path lookup and the load request are identical.
+void PaAppPictureBookInfo::loadEntryPicture(const char* actor_name) {
+    sead::FixedSafeString<128> path;
+    sead::FixedSafeString<128> name;
+
+    auto* save_system = SaveSystem::instance();
+    if (save_system->getPictureBookPicturePath(&path, &name, sead::SafeString(actor_name)) < 1)
+        name.format("UI/PictureBook/%s.jpg", actor_name);
+
+    PictureLoader::LoadArg arg;
+    arg.mPath = path;
+    arg.mName = name;
+    arg.mSuffix = sPictureBookRequester;
+    arg.mDecodeParam = 1;
+    arg.mTextureSlot = 1;
+    mPictureLoader.requestLoad(arg);
+}
+
+// onLeaveView is byte-for-byte identical to releaseContent.
+void PaAppPictureBookInfo::onLeaveView() {
+    mPictureLoader.requestUnload();
+
+    for (s32 i = 0; i < 15; i++) {
+        if (mItemMaterials[i])
+            materialTexMap(mItemMaterials[i])->mTexture = &sDefaultTextureInfo;
+        if (mItemHandles[i] && mItemHandles[i]->requestedLoad())
+            mItemHandles[i]->requestUnload();
+    }
+
+    memset(mItemRegistered, 0, sizeof(mItemRegistered));
+}
+
+// NON_MATCHING: the compiler computes the address of sNumEntries and the entry-index array
+// individually instead of anchoring them to the shared picture-book data base, so the page offsets
+// differ; the clamp and the flag write are identical.
+void PaAppPictureBookInfo::onButtonOnStart() {
+    s32 index = getIndexInList();
+    if (index >= sNumEntries)
+        return;
+
+    index = static_cast<u32>(index) < 500u ? index : 0;
+    s32 entry_index = sEntryActorIndexByCategory[index];
+    entry_index = static_cast<u32>(entry_index) < 500u ? entry_index : 0;
+
+    sead::FormatFixedSafeString<128> key("IsNewPictureBook_%s", sEntryNames[entry_index].cstr());
+    ksys::gdt::setBoolByKey(false, key, false);
 }
 
 }  // namespace uking::ui

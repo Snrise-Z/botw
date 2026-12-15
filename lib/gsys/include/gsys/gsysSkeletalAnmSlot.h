@@ -18,6 +18,7 @@ public:
     ModelResource* mResource;                  // 0x08
     u8 _10[0x8];                               // 0x10
     nn::g3d::SkeletalAnimObj mAnimObj;         // 0x18
+    u8 _a0[0x8];                               // 0xa0
 };
 KSYS_CHECK_SIZE_NX150(SkeletalAnmSlot, 0xa8);
 

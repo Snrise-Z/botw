@@ -1,8 +1,9 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
+
+#include "KingSystem/Utils/Types.h"
 
 // Declaration for a sead type that is used by the game but is missing from the pinned sead
 // submodule. Keep it here until sead gains it upstream.
@@ -12,15 +13,24 @@ namespace sead {
 /// A single entry of a debug menu page.
 class DebugMenuItemBase {
 public:
-    SEAD_RTTI_BASE(DebugMenuItemBase)
-
     virtual ~DebugMenuItemBase() = default;
 
-    // 0x08: not decompiled yet.
-    u8 _8[0x10];
+    /// Index of the entry within its page.
+    s32 mIndex;  // 0x08
+
+    /// Value associated with the entry.
+    s32 mValue;  // 0x0c
+
+    /// Nesting level of the entry; zero for a top-level entry.
+    s8 mLevel;  // 0x10
+
+    u8 _11;   // 0x11
+    u16 _12;  // 0x12
+    u32 _14;  // 0x14
 
     /// Label displayed for this entry.
     sead::FixedSafeString<100> mName;  // 0x18
 };
+KSYS_CHECK_SIZE_NX150(DebugMenuItemBase, 0x90);
 
 }  // namespace sead

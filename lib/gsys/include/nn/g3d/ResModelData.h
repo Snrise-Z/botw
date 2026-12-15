@@ -6,6 +6,7 @@
 #include "KingSystem/Utils/Types.h"
 #include "nn/g3d/ResMaterialData.h"
 #include "nn/g3d/ResShape.h"
+#include "nn/g3d/SkeletonData.h"
 
 namespace nn::g3d {
 
@@ -15,7 +16,9 @@ namespace nn::g3d {
 struct ResModelData {
     u8 _0[0x10];
     nn::util::BinPtrToString mName;        // 0x10
-    u8 _18[0x18];                          // 0x18
+    u8 _18[0x8];                           // 0x18
+    nn::g3d::SkeletonData* mSkeleton;      // 0x20
+    u8 _28[0x8];                           // 0x28
     nn::g3d::ResShape* mShapes;            // 0x30
     u8 _38[0x8];                           // 0x38
     nn::g3d::ResMaterialData* mMaterials;  // 0x40

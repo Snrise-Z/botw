@@ -21,7 +21,14 @@ struct ResMaterialAnimData {
     u8 _48[0x10];
     /// The descriptor slots of the bound textures.
     u64* mDescriptorArray;  // 0x58
-    u8 _60[0x16];
+    u8 mFlags;              // 0x60
+    u8 _61[0x3];            // 0x61
+    u16 mMaterialCount;     // 0x64
+    u16 mFrameCount;        // 0x66
+    u8 _68[0x8];            // 0x68
+    u16 mShapeCount;        // 0x70
+    u16 mNodeCount;         // 0x72
+    u8 _74[0x2];            // 0x74
     /// The number of texture slots.
     u16 mTextureCount;  // 0x76
 };
