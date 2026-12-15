@@ -135,6 +135,11 @@ public:
     bool setMtx(const sead::Matrix34f& mtx) const;
     bool isStateSleep() const;
     bool isStateCalc() const;
+    /// Returns whether the accessed actor's awareness source is disabled, i.e. whether the
+    /// actor has been hidden from the awareness system by actions such as SystemHide.
+    /// The body (0x7100d13e9c) has not been decompiled yet; only its signature is known.
+    bool isAwarenessSourceDisabled() const;
+
     bool isDeletedOrDeleting() const;
     bool isDeleted() const;
 
