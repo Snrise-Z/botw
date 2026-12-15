@@ -21,7 +21,7 @@ private:
     /* 0x20 */ f32 mMaxRotPerFrame = 0;
     /* 0x24 */ u32 mFlags = 0;
     /* 0x28 */ f32 mRotRate = 1.0f;
-    /* 0x2c */ f32 _2c;
+    /* 0x2c */ f32 _2c;  ///< Not accessed by any code.
     /* 0x30 */ s32 mBoneBufferSize = 0;
     /* 0x38 */ void* mBoneBuffer = nullptr;
     /* 0x40 */ s32 mNumBones = 0;
