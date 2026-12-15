@@ -214,6 +214,7 @@ target_sources(uking PRIVATE
     StarterPackMgr.cpp
     StarterPackMgr.h
     StringBoard.h
+    SystemState.h
     SystemTimers.cpp
     SystemTimers.h
     Terminal.cpp
