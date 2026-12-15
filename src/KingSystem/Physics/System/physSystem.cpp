@@ -1,11 +1,16 @@
 #include "KingSystem/Physics/System/physSystem.h"
+#include <Havok/Common/Base/Memory/Router/hkMemoryRouter.h>
+#include <heap/seadExpHeap.h>
+#include <heap/seadFrameHeap.h>
 #include <heap/seadHeap.h>
 #include <thread/seadThread.h>
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/Physics/Cloth/physClothResource.h"
 #include "KingSystem/Physics/Ragdoll/physRagdollControllerKeyList.h"
+#include "KingSystem/Physics/Ragdoll/physRagdollInstanceMgr.h"
 #include "KingSystem/Physics/Ragdoll/physRagdollResource.h"
 #include "KingSystem/Physics/RigidBody/TeraMesh/physTeraMeshRigidBodyResource.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodyRequestMgr.h"
 #include "KingSystem/Physics/RigidBody/physRigidBodyResource.h"
 #include "KingSystem/Physics/SupportBone/physSupportBoneResource.h"
 #include "KingSystem/Physics/System/physContactListener.h"
@@ -27,6 +32,123 @@
 namespace ksys::phys {
 
 SEAD_SINGLETON_DISPOSER_IMPL(System)
+
+System::~System() {
+    if (mStaticCompoundMgr) {
+        delete mStaticCompoundMgr;
+        mStaticCompoundMgr = nullptr;
+    }
+
+    if (mRigidBodyRequestMgr) {
+        delete mRigidBodyRequestMgr;
+        mRigidBodyRequestMgr = nullptr;
+    }
+
+    if (mRagdollInstanceMgr) {
+        delete mRagdollInstanceMgr;
+        mRagdollInstanceMgr = nullptr;
+    }
+
+    if (mHavokAllocator) {
+        delete mHavokAllocator;
+        mHavokAllocator = nullptr;
+    }
+
+    if (mFreeListAllocator) {
+        delete mFreeListAllocator;
+        mFreeListAllocator = nullptr;
+    }
+
+    if (mHavokAllocator2) {
+        delete mHavokAllocator2;
+        mHavokAllocator2 = nullptr;
+    }
+
+    if (mHavokAllocator3) {
+        delete mHavokAllocator3;
+        mHavokAllocator3 = nullptr;
+    }
+
+    if (mContactMgr) {
+        delete mContactMgr;
+        mContactMgr = nullptr;
+    }
+
+    if (mPhysPtrArrayMgr) {
+        mPhysPtrArrayMgr->destroy();
+        mPhysPtrArrayMgr = nullptr;
+    }
+
+    finalize();
+
+    if (mEntityGroupFilter)
+        mEntityGroupFilter->destroy();
+    if (mSensorGroupFilter)
+        mSensorGroupFilter->destroy();
+
+    if (mHavokBuffers[0]) {
+        delete[] mHavokBuffers[0];
+        mHavokBuffers[0] = nullptr;
+    }
+    if (mHavokBuffers[1]) {
+        delete[] mHavokBuffers[1];
+        mHavokBuffers[1] = nullptr;
+    }
+    if (mHavokBuffers[2]) {
+        delete[] mHavokBuffers[2];
+        mHavokBuffers[2] = nullptr;
+    }
+}
+
+void System::removePhysPtrArray(void* array) {
+    mPhysPtrArrayMgr->removePhysPtrArray(array);
+}
+
+void System::initMemorySystem(sead::Heap* heap, sead::Heap* heap2) {
+    if (mHavokAllocator)
+        return;
+
+    mHavokAllocator =
+        new (heap->alloc(sizeof(HavokMemoryAllocator), 0x10)) HavokMemoryAllocator(0x10);
+    mFreeListAllocator = new (heap->alloc(sizeof(hkFreeListAllocator), 0x10)) hkFreeListAllocator();
+    initHeaps(heap, heap2);
+}
+
+void System::initHeaps(sead::Heap* heap, sead::Heap* heap2) {
+    mHavokAllocator->initDualHeap(heap, heap2, 0x2d00000, "HavokMainHeap");
+    mFreeListAllocator->init(mHavokAllocator, nullptr, nullptr);
+    mFreeListAllocator->m_baseAllocator = mHavokAllocator;
+
+    mPhysicsSystemHeap = sead::ExpHeap::create(0x24000, "PhysicsSystem", heap, 8,
+                                               sead::Heap::cHeapDirection_Forward, true);
+    mPhysicsTempDefaultHeap = sead::FrameHeap::create(0x60000, "PhysicsTempDefault", heap, 8,
+                                                      sead::Heap::cHeapDirection_Forward, true);
+    mPhysicsTempDefaultHeap->mFlag.changeBit(sead::Heap::Flag::cDisposing, true);
+    mPhysicsTempLowHeap = sead::ExpHeap::create(0x30000, "PhysicsTempLow", heap, 8,
+                                                sead::Heap::cHeapDirection_Forward, true);
+
+    mFreeListMemorySystem = new (heap->alloc(sizeof(FreeListMemorySystem), 0x10))
+        FreeListMemorySystem(mFreeListAllocator, mFreeListAllocator, nullptr, 5);
+    hkMemorySystem::replaceInstance(mFreeListMemorySystem);
+
+    auto* main_router =
+        mFreeListMemorySystem->mainInit(hkMemorySystem::InitArgs(0x200000, 0x8000), 3);
+    mMemoryRouters.allocBuffer(0x1c, heap, 8);
+    for (int i = 0; i < mMemoryRouters.capacity(); ++i) {
+        hkMemoryRouter* router;
+        hkUint32 is_main = 0;
+        hkMemoryRouter* reserved = nullptr;
+        if (i == 0) {
+            router = main_router;
+            reserved = hkMemorySystem::getInstance().getMainRouter();
+            is_main = 1;
+        } else {
+            router = new (heap->alloc(sizeof(hkMemoryRouter), 0x10)) hkMemoryRouter();
+        }
+
+        mMemoryRouters.pushBack(new (heap) hkMemorySystem::RouterInfo{router, reserved, is_main});
+    }
+}
 
 // NON_MATCHING: the compiler only orders and widens the zero stores for mGravity/mGravityDir
 // and the mNodePool free list differently; the initialised values and the resulting object

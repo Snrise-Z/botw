@@ -64,9 +64,12 @@ add_library(hkStubs OBJECT
   Havok/Common/Base/Math/Vector/hkVector4fComparison.inl
 
   Havok/Common/Base/Memory/Allocator/hkMemoryAllocator.h
+  Havok/Common/Base/Memory/Allocator/FreeList/hkFreeListAllocator.h
   Havok/Common/Base/Memory/Allocator/Lifo/hkLifoAllocator.h
   Havok/Common/Base/Memory/Allocator/Malloc/hkMallocAllocator.h
   Havok/Common/Base/Memory/Router/hkMemoryRouter.h
+  Havok/Common/Base/Memory/System/hkMemorySystem.h
+  Havok/Common/Base/Memory/System/FreeList/hkFreeListMemorySystem.h
   Havok/Common/Base/Memory/Util/hkMemUtil.h
 
   Havok/Common/Base/Object/hkBaseObject.h
@@ -78,6 +81,9 @@ add_library(hkStubs OBJECT
   Havok/Common/Base/Reflection/hkClassMember.h
   Havok/Common/Base/Reflection/hkTypeInfo.h
 
+  Havok/Common/Base/Monitor/hkMonitorStream.h
+
+  Havok/Common/Base/System/hkBaseSystem.h
   Havok/Common/Base/System/StackTracer/hkStackTracer.h
 
   Havok/Common/Base/Thread/Atomic/hkAtomicPrimitives.h
@@ -116,6 +122,7 @@ add_library(hkStubs OBJECT
   Havok/Physics/ConstraintSolver/Solve/hkpSolverInfo.h
   Havok/Physics/ConstraintSolver/Solve/hkpSolverResults.h
 
+  Havok/Physics2012/Collide/Agent/Util/hkpAgentRegisterUtil.h
   Havok/Physics2012/Collide/Agent/hkpCollisionInput.h
   Havok/Physics2012/Collide/Agent/hkpCollisionQualityInfo.h
   Havok/Physics2012/Collide/Agent/hkpProcessCollisionInput.h

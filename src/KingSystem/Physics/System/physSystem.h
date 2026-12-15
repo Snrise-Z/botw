@@ -1,11 +1,15 @@
 #pragma once
 
+#include <Havok/Common/Base/Memory/Allocator/FreeList/hkFreeListAllocator.h>
+#include <Havok/Common/Base/Memory/Allocator/hkMemoryAllocator.h>
 #include <basis/seadTypes.h>
 #include <container/seadPtrArray.h>
 #include <heap/seadDisposer.h>
 #include <math/seadVector.h>
 #include <thread/seadCriticalSection.h>
 #include <thread/seadMutex.h>
+#include "KingSystem/Physics/System/physFreeListMemorySystem.h"
+#include "KingSystem/Physics/System/physPtrArrayMgr.h"
 #include "KingSystem/Physics/System/physSystemNodePool.h"
 #include "KingSystem/Physics/System/physWorld.h"
 #include "KingSystem/Physics/physDefines.h"
@@ -177,32 +181,32 @@ public:
     sead::Heap* getPhysicsTempHeap(LowPriority low_priority) const;
 
 private:
-    sead::FixedPtrArray<World, 2> mWorlds;             // 0x28
-    sead::Vector3f mGravity{0.0f, -14.700001f, 0.0f};  // 0x48
-    sead::Vector3f mGravityDir{0.0f, -1.0f, 0.0f};     // 0x54
-    bool mPaused = false;                              // 0x60
-    bool mCalcPaused = false;                          // 0x61
-    bool mIsUpdatingPhysics = false;                   // 0x62
-    u8 _63 = 0;                                        // 0x63
-    float mDeltaTime = 1.0 / 30.0;                     // 0x64
-    float _68 = 1.0 / 30.0;                            // 0x68
-    float mGravityScale = 1.0;                         // 0x6c
-    float _70 = 1.0 / 30.0;                            // 0x70
-    float mTimeFactor = 1.0;                           // 0x74
-    HavokMemoryAllocator* mHavokAllocator{};           // 0x78
-    void* mFreeListAllocator{};                        // 0x80
-    void* _88{};                                       // 0x88
-    void* _90{};                                       // 0x90
-    sead::PtrArrayImpl mMemoryRouters;                 // 0x98
-    sead::CriticalSection mCS;                         // 0xa8
-    void* _e8{};
+    sead::FixedPtrArray<World, 2> mWorlds;                      // 0x28
+    sead::Vector3f mGravity{0.0f, -14.700001f, 0.0f};           // 0x48
+    sead::Vector3f mGravityDir{0.0f, -1.0f, 0.0f};              // 0x54
+    bool mPaused = false;                                       // 0x60
+    bool mCalcPaused = false;                                   // 0x61
+    bool mIsUpdatingPhysics = false;                            // 0x62
+    u8 _63 = 0;                                                 // 0x63
+    float mDeltaTime = 1.0 / 30.0;                              // 0x64
+    float _68 = 1.0 / 30.0;                                     // 0x68
+    float mGravityScale = 1.0;                                  // 0x6c
+    float _70 = 1.0 / 30.0;                                     // 0x70
+    float mTimeFactor = 1.0;                                    // 0x74
+    HavokMemoryAllocator* mHavokAllocator{};                    // 0x78
+    hkFreeListAllocator* mFreeListAllocator{};                  // 0x80
+    hkMemoryAllocator* mHavokAllocator2{};                      // 0x88
+    hkMemoryAllocator* mHavokAllocator3{};                      // 0x90
+    sead::PtrArray<hkMemorySystem::RouterInfo> mMemoryRouters;  // 0x98
+    sead::CriticalSection mCS;                                  // 0xa8
+    FreeListMemorySystem* mFreeListMemorySystem{};              // 0xe8
     void* _f0{};
     GroupFilter* mEntityGroupFilter{};
     GroupFilter* mSensorGroupFilter{};
     sead::FixedPtrArray<GroupFilter, 2> mGroupFilters;
     sead::FixedPtrArray<ContactListener, 2> mContactListeners;
     ContactMgr* mContactMgr{};
-    void* _150{};
+    PhysPtrArrayMgr* mPhysPtrArrayMgr{};  // 0x150
     StaticCompoundMgr* mStaticCompoundMgr{};
     RigidBodyRequestMgr* mRigidBodyRequestMgr{};
     RagdollInstanceMgr* mRagdollInstanceMgr{};
@@ -231,7 +235,7 @@ private:
     SystemNodePool mNodePool;                           // 0x338
     sead::Vector3f _448 = sead::Vector3f::zero;         // 0x448
     u8 _454[0x458 - 0x454];                             // 0x454
-    void* mHavokBuffers[3]{};                           // 0x458
+    u8* mHavokBuffers[3]{};                             // 0x458
     sead::Vector3f _470 = sead::Vector3f::zero;         // 0x470
     u8 _47c[0x480 - 0x47c];                             // 0x47c
 };
