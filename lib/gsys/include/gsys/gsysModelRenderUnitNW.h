@@ -42,7 +42,7 @@ public:
 
     G3dResShapeEx* getShapeData() const { return mShapeData; }
 
-private:
+protected:
     G3dResShapeEx* mShapeData;  // 0x20
     void* mMaterialData;        // 0x28
     u16 _30;                    // 0x30

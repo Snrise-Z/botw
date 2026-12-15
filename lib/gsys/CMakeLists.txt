@@ -77,6 +77,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelOcclusionQuery.h
   include/gsys/gsysModelRenderContext.h
+  include/gsys/gsysModelRenderCache.h
   include/gsys/gsysModelRenderQueue.h
   include/gsys/gsysModelRenderUnit.h
   include/gsys/gsysModelRenderUnitNW.h
@@ -191,6 +192,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelRenderQueue.cpp
   src/gsys/gsysModelRenderUnit.cpp
   src/gsys/gsysModelRenderUnitNWArray.cpp
+  src/gsys/gsysModelRenderUnitNWOverride.cpp
   src/gsys/gsysModelRenderUnitNodeArray.cpp
   src/gsys/gsysModelRenderUnitProcedural.cpp
   src/gsys/gsysModelResource.cpp

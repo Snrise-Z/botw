@@ -107,6 +107,8 @@ public:
 
     const sead::SafeString& getName() const { return mName; }
 
+    AssignInfo* getAssignInfo(int index) { return &mAssignInfos[index]; }
+
 private:
     friend class G3dResModelEx;
 
