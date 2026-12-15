@@ -291,12 +291,55 @@ ClusteredRenderer::ClusteredRenderer() {
 // same order, but instruction scheduling, stack slot assignment and the loop form differ (the
 // original re-reads the cluster data each iteration and keeps a redundant conditional selection
 // that this build folds into a multiply-add).
+void ClusteredRenderer::startThread() {
+    if (!(mFlags & 0x40000000))
+        return;
+
+    mDrawDelay = 3;
+    mFlags |= 0x80000;
+
+    mThread = new (mThreadHeap, std::nothrow)
+        sead::DelegateThread("act::ClusteredRenderer", &mLoadDelegate, mThreadHeap,
+                             sead::ThreadUtil::ConvertPrioritySeadToPlatform(mThreadPriority),
+                             sead::MessageQueue::BlockType::Blocking, 0x7fffffff, 0x100000, 1);
+
+    mFlags &= ~0x40000000;
+
+    sead::CoreIdMask mask{sead::CoreId::cSub1};
+    mThread->setAffinity(mask);
+    mThread->start();
+
+    if (mQueueCountA != mQueueCountB || mQueueCountC != mQueueCountD ||
+        mQueueCountE != mQueueCountF) {
+        mThread->sendMessage(1, sead::MessageQueue::BlockType::NonBlocking);
+    }
+
+    {
+        const auto lock = sead::makeScopedLock(mCS2);
+        if (mClusterData->numInstances > 0) {
+            initCluster(mClusterData->instances);
+            for (u32 i = 1; i < mClusterData->numInstances; ++i)
+                initCluster(mClusterData->instances + i);
+        }
+    }
+}
+
+void ClusteredRenderer::requestDraw() {
+    if ((mFlags & 0x22) == 0x22) {
+        if (mDrawDelay <= 0)
+            mModel->requestDraw();
+        else
+            --mDrawDelay;
+    }
+
+    mCounterC3c = mCounterC38;
+}
+
 // NON_MATCHING: codegen only. The same operations are performed in the same order, but
 // instruction scheduling, loop unrolling and register allocation differ: the two tile
-// coordinates are merged into one wider store, the load-entry pool pointer is reloaded from
-// memory after each use instead of being kept live, the free-list induction steps are ordered
-// differently, and the display list memory block is zero-initialised before its constructor
-// runs. The observable behaviour is the same.
+// coordinates are merged into one wider store, the free-list induction steps are ordered
+// differently, and a few stores and branches around the heap and pool setup are scheduled
+// differently. The observable behaviour is the same.
 void ClusteredRenderer::init(const InitArg& arg) {
     mFlags |= 0x40080001;
 
@@ -320,8 +363,8 @@ void ClusteredRenderer::init(const InitArg& arg) {
         arg.mMapProperties->getMapType(mName);
 
     if ((mFlags & 2) != 0) {
-        const u32 max_allocatable_size = arg.mHeap->getMaxAllocatableSize(8);
         const u32 cluster_heap_size = arg.mClusterHeapSize * 4 + 0x400000;
+        const u32 max_allocatable_size = arg.mHeap->getMaxAllocatableSize(8);
         sead::Heap* cluster_heap =
             sead::ExpHeap::create(std::min(cluster_heap_size, max_allocatable_size), "clustered",
                                   arg.mHeap, 8, sead::Heap::cHeapDirection_Forward, false);
@@ -331,14 +374,15 @@ void ClusteredRenderer::init(const InitArg& arg) {
                               arg.mClusterHeapSize, arg.mScene->getNumViews());
 
         // The entries are only constructed when they are loaded, so the pool is raw storage.
-        mLoadEntries = reinterpret_cast<LoadEntry*>(new (cluster_heap, 8, std::nothrow)
-                                                        u8[sizeof(LoadEntry) * 4]);
-        if (mLoadEntries != nullptr) {
-            mFreeList = mLoadEntries;
-            mLoadCapacity = 4;
+        LoadEntry* entries = reinterpret_cast<LoadEntry*>(new (cluster_heap, 8, std::nothrow)
+                                                              u8[sizeof(LoadEntry) * 4]);
+        if (entries != nullptr) {
+            mFreeList = entries;
             for (s32 i = 0; i < 3; ++i)
-                mLoadEntries[i].next = &mLoadEntries[i + 1];
-            mLoadEntries[3].next = nullptr;
+                entries[i].next = &entries[i + 1];
+            entries[3].next = nullptr;
+            mLoadEntries = entries;
+            mLoadCapacity = 4;
         }
 
         if (arg.mScene != nullptr) {
@@ -402,7 +446,7 @@ void ClusteredRenderer::init(const InitArg& arg) {
         mDisplayListPool.mFree = display_list_base;
         mDisplayListPool.mBase = display_list_base;
 
-        auto* dl_block = new (cluster_heap, 8) agl::GPUMemBlock<unsigned char>();
+        auto* dl_block = new (cluster_heap, 8) agl::GPUMemBlock<unsigned char>;
         dl_block->allocBuffer_(0x40000, cluster_heap, 4, agl::MemoryAttribute::CommandMemory);
         mGPUMemAddr = agl::GPUMemAddrBase(*dl_block, 0);
 
@@ -462,50 +506,6 @@ void ClusteredRenderer::init(const InitArg& arg) {
     }
 
     mFlags |= 0x30;
-}
-
-void ClusteredRenderer::startThread() {
-    if (!(mFlags & 0x40000000))
-        return;
-
-    mDrawDelay = 3;
-    mFlags |= 0x80000;
-
-    mThread = new (mThreadHeap, std::nothrow)
-        sead::DelegateThread("act::ClusteredRenderer", &mLoadDelegate, mThreadHeap,
-                             sead::ThreadUtil::ConvertPrioritySeadToPlatform(mThreadPriority),
-                             sead::MessageQueue::BlockType::Blocking, 0x7fffffff, 0x100000, 1);
-
-    mFlags &= ~0x40000000;
-
-    sead::CoreIdMask mask{sead::CoreId::cSub1};
-    mThread->setAffinity(mask);
-    mThread->start();
-
-    if (mQueueCountA != mQueueCountB || mQueueCountC != mQueueCountD ||
-        mQueueCountE != mQueueCountF) {
-        mThread->sendMessage(1, sead::MessageQueue::BlockType::NonBlocking);
-    }
-
-    {
-        const auto lock = sead::makeScopedLock(mCS2);
-        if (mClusterData->numInstances > 0) {
-            initCluster(mClusterData->instances);
-            for (u32 i = 1; i < mClusterData->numInstances; ++i)
-                initCluster(mClusterData->instances + i);
-        }
-    }
-}
-
-void ClusteredRenderer::requestDraw() {
-    if ((mFlags & 0x22) == 0x22) {
-        if (mDrawDelay <= 0)
-            mModel->requestDraw();
-        else
-            --mDrawDelay;
-    }
-
-    mCounterC3c = mCounterC38;
 }
 
 // NON_MATCHING: codegen only. The same strings are built with the same format specifiers and the
