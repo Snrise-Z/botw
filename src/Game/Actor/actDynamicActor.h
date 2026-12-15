@@ -21,7 +21,9 @@ public:
     /// Destroys the actor's attack component.
     void destroyActorAtk();
 
+    void onPreDeleteStart_(PrepareArg& arg) override;
     void preDelete2_(const PreDeleteArg& arg) override;
+    bool prepareInit_(sead::Heap* heap, PrepareArg& arg) override;
 
     ksys::act::ActorContactCollector* getContactCollector() override;
 
