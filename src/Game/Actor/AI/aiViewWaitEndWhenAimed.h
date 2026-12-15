@@ -1,5 +1,6 @@
 #pragma once
 
+#include <gsys/gsysModelAccessKey.h>
 #include "Game/Actor/AI/aiTimeredViewWait.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
@@ -17,6 +18,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x78
     const int* mEndTime_s{};
     // static_param at offset 0x80
@@ -25,6 +28,9 @@ protected:
     const float* mBowRange_s{};
     // static_param at offset 0x90
     sead::SafeString mBoneName_s{};
+    // 0xa0
+    gsys::BoneAccessKeyEx mBoneAccessKey;
 };
+KSYS_CHECK_SIZE_NX150(ViewWaitEndWhenAimed, 0xd8);
 
 }  // namespace uking::ai
