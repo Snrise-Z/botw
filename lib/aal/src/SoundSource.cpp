@@ -21,6 +21,7 @@
 #include "aal/GroupMgr.h"
 #include "aal/Handle.h"
 #include "aal/ISpeakerBalanceSupplier.h"
+#include "aal/Interior.h"
 #include "aal/Listener.h"
 #include "aal/ListenerMgr.h"
 #include "aal/MarkerController.h"
@@ -37,6 +38,7 @@
 #include "aal/SpatialCalculatorPool.h"
 #include "aal/SpatialPlayingParam.h"
 #include "aal/SpatialPlayingParamPool.h"
+#include "aal/SpeakerBalanceCalculator.h"
 #include "aal/SpeakerChannelVolume.h"
 #include "aal/System.h"
 #include "aal/SystemAccessor.h"
@@ -1248,6 +1250,139 @@ void SoundSource::updateMixBalance_(s32 channel_index, f32 volume) {
 
 f32 SoundSource::getCurrentFadeInOutVolume() const {
     return SimpleTimedFader::toCurvedValue(mFadeCurveType, mFadeInFader->getValue());
+}
+
+// NON_MATCHING: the inlined getChannelSpeakerType keeps a negative-index test that the original
+// compiler proves redundant in the loop, and the speaker balance mode constant is materialised
+// differently; only instruction selection and register allocation differ.
+void SoundSource::updateMixBalancePositional_(sead::SafeArray<SpeakerChannelVolume, 1>* balance,
+                                              s32 channel_index, s32 channel_num) {
+    if (mSpatialPlayingParam == nullptr)
+        return;
+
+    Settings* settings = SystemAccessor::getSettings();
+    if (settings == nullptr)
+        return;
+
+    const s32 listener_num = mSpatialPlayingParam->mNum;
+    if (listener_num < 1)
+        return;
+
+    f32 lfe = mComputedParam->mLfe;
+
+    for (s32 listener_index = 0; listener_index < listener_num; ++listener_index) {
+        const s32 listener_id = mSpatialPlayingParam->getListenerIndex(listener_index);
+        if (listener_id < 0)
+            continue;
+
+        Listener* listener = SystemAccessor::getListenerMgr()->getListener(listener_id);
+        if (listener == nullptr)
+            continue;
+
+        OutputDevice* output_device = settings->mOutputDevice;
+        if (output_device == nullptr)
+            continue;
+
+        const f32 spread =
+            mSpatialPlayingParam->getSpread(listener_index) + mComputedParam->mSpread;
+
+        Interior* interior = output_device->getCurrentInterior(mInteriorNum);
+        f32 interior_size = 1.0f;
+        if (interior != nullptr)
+            interior_size = interior->getInteriorSizeAsInGameLength();
+
+        const SpeakerBalanceMode balance_mode =
+            settings->getCurrentSpeakerBalanceMode(DeviceType::TV);
+
+        f32 device_volume = mComputedParam->mDeviceVolume;
+        const f32 channel_volume = listener->mChannelVolume[0];
+        if (channel_volume >= 0.0f) {
+            if (device_volume < 0.0f)
+                device_volume = channel_volume;
+            else
+                device_volume *= channel_volume;
+        }
+        device_volume = sead::Mathf::clampMin(device_volume, 0.0f);
+
+        const f32 listener_volume = listener->mVolume * device_volume;
+        const f32 mix_volume = mSpatialPlayingParam->getVolume(listener_index) * listener_volume;
+
+        if (mix_volume > 0.0f) {
+            for (s32 i = 0; i < channel_num; ++i) {
+                const s32 side = i % 2;
+                const s32 angle_idx = mComputedParam->mAngleIdx +
+                                      mSpatialPlayingParam->getAngleIdx(listener_index, side);
+                const f32 distance = mSpatialPlayingParam->getDist2D(listener_index, side);
+
+                f32 distance_ratio = 0.0f;
+                if (interior_size > 0.0f) {
+                    distance_ratio = 1.0f;
+                    if (distance >= 0.0f)
+                        distance_ratio = distance / interior_size;
+                }
+
+                const f32 volume = mix_volume * output_device->mVolumeScale;
+
+                const SpeakerChannel speaker =
+                    static_cast<SpeakerChannel>(getChannelSpeakerType(channel_index, i));
+                if (speaker == SpeakerChannel::LFE)
+                    lfe = 2.0f;
+
+                SpeakerBalanceCalculator::calculate(
+                    &balance->mBuffer[i], volume, angle_idx, distance_ratio, spread, lfe,
+                    output_device->getCurrentInterior(mInteriorNum),
+                    SpeakerBalanceCalculator::Mode::Add, balance_mode);
+            }
+        }
+    }
+}
+
+// NON_MATCHING: the inlined getChannelSpeakerType keeps a negative-index test that the original
+// compiler proves redundant in the loop, and the volume guard is emitted as two separate branches
+// instead of one combined comparison; only instruction selection differs.
+void SoundSource::updateMixBalanceUnpositional_(sead::SafeArray<SpeakerChannelVolume, 1>* balance,
+                                                s32 channel_index, s32 channel_num) {
+    Settings* settings = SystemAccessor::getSettings();
+    if (settings == nullptr)
+        return;
+
+    OutputDevice* output_device = settings->mOutputDevice;
+    if (output_device == nullptr)
+        return;
+
+    const SpeakerBalanceMode balance_mode = settings->getCurrentSpeakerBalanceMode(DeviceType::TV);
+    const f32 device_volume = mComputedParam->mDeviceVolume;
+    const f32 spread = mComputedParam->mSpread;
+    const u32 angle_base = mComputedParam->mAngleIdx;
+    f32 lfe = mComputedParam->mLfe;
+
+    if (device_volume <= 0.0f)
+        return;
+
+    for (s32 i = 0; i < channel_num; ++i) {
+        const SpeakerChannel speaker =
+            static_cast<SpeakerChannel>(getChannelSpeakerType(channel_index, i));
+        if (speaker == SpeakerChannel::LFE)
+            lfe = 2.0f;
+
+        const s32 angle_idx =
+            output_device->getSpeakerChannelAngleIdx(speaker, mInteriorNum) + angle_base;
+        const f32 volume = device_volume * output_device->mVolumeScale;
+
+        SpeakerBalanceCalculator::calculate(&balance->mBuffer[i], volume, angle_idx, 1.0f, spread,
+                                            lfe, output_device->getCurrentInterior(mInteriorNum),
+                                            SpeakerBalanceCalculator::Mode::Add, balance_mode);
+    }
+}
+
+void SoundSource::execOnFianlizeSoundSourceUnifierSource() {
+    if (mSoundSourceUnifierSource != nullptr) {
+        mPriority = 0.0f;
+        mPlayingStateController->stopForce();
+        removeFromEmitter_();
+        mState = State::Stopped;
+    }
+    mSoundSourceUnifierSource = nullptr;
 }
 
 }  // namespace aal

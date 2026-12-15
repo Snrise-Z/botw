@@ -16,6 +16,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void calc_() override;
+    bool isVacuumTarget(ksys::act::BaseProcLink* link) override;
+
 protected:
 };
 

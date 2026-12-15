@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/actBoneRotationHandle.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -29,9 +30,12 @@ protected:
     // dynamic_param at offset 0x48
     sead::Vector3f* mTargetPos_d{};
 
-    // A BoneRotationHandle and further rotation state live here; not decompiled yet.
     // 0x50
-    u8 _50[0x128 - 0x50];
+    u8 _50[0x8c - 0x50];
+    // 0x8c
+    u32 _8c{};
+    // 0x90
+    uking::act::BoneRotationHandle mRotBaseBoneHandle;
 };
 
 }  // namespace uking::action
