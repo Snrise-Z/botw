@@ -27,10 +27,12 @@ public:
 
     FileWriteCallback mFileWriteCallback;  // 0x180
     bool _190 = false;                     // 0x190
-    sead::FixedSafeString<256> _198;       // 0x198
-    bool _2b0 = false;                     // 0x2b0
-    bool _2b1 = false;                     // 0x2b1
-    bool _2b2 = false;                     // 0x2b2
+    /// uking::StageSelect::printVersionInfo enables sead::DebugMenu on a Start press while this
+    /// string is empty; a non-empty value leaves the debug menu disabled.
+    sead::FixedSafeString<256> mDebugMenuDisableString;  // 0x198
+    bool _2b0 = false;                                   // 0x2b0
+    bool _2b1 = false;                                   // 0x2b1
+    bool _2b2 = false;                                   // 0x2b2
     /// ksys::InitializeApp disables the audio system and the sound manager when set.
     bool mDisableSound = false;  // 0x2b3
     bool _2b4 = false;           // 0x2b4
