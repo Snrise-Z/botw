@@ -82,16 +82,14 @@ int ModelRenderUnitNW::getPriorityHintFromType(ModelEnum::PriorityHintType type,
     return negative ? -hint : hint;
 }
 
-// NON_MATCHING: the entry initialization loop is unrolled differently.
 void ModelRenderUnitNW::createSubMeshInfo(sead::Heap* heap) {
     const int view_num = mModelUnit->getViewNum();
-    SubMeshInfo* info = new (heap, 8) SubMeshInfo[view_num];
-    mSubMeshInfo = info;
+    mSubMeshInfo = new (heap, 8) SubMeshInfo[view_num];
 
     for (int i = 0; i < view_num; ++i) {
-        info[i].mSubMeshRanges = nullptr;
-        info[i].mSubMeshRange = nullptr;
-        info[i].mLod = 0xff;
+        mSubMeshInfo[i].mSubMeshRanges = nullptr;
+        mSubMeshInfo[i].mSubMeshRange = nullptr;
+        mSubMeshInfo[i].mLod = 0xff;
     }
 }
 
