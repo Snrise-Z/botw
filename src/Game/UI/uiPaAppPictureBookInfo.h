@@ -33,6 +33,8 @@ namespace uking::ui {
 // Shared data of the AppPictureBook screen's translation unit. These are filled in by
 // ScreenAppPictureBook and consumed here.
 KSYS_VISIBILITY_HIDDEN extern sead::SafeString sPictureBookMessageSet;
+/// The resource requester name used when loading the entry picture for the screen.
+KSYS_VISIBILITY_HIDDEN extern sead::SafeString sPictureBookRequester;
 KSYS_VISIBILITY_HIDDEN extern sead::SafeString sNameWidget;
 KSYS_VISIBILITY_HIDDEN extern sead::SafeString sPhotoInfoWidget;
 KSYS_VISIBILITY_HIDDEN extern sead::SafeString sSubTextAWidget;

@@ -19,6 +19,8 @@ public:
 protected:
     void calc_() override;
 
+    void shootBullet() override;
+
     // static_param at offset 0xd0
     const int* mEnlargeTime_s{};
     // static_param at offset 0xd8

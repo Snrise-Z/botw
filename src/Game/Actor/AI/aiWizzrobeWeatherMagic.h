@@ -30,7 +30,7 @@ protected:
     struct ASEntry {
         sead::SafeString name;  // 0x00
         f32 value;              // 0x10
-        s32 _14;                // 0x14
+        s32 _14;                // 0x14: written by the ASList::x callback, not read here
     };
     KSYS_CHECK_SIZE_NX150(ASEntry, 0x18);
 

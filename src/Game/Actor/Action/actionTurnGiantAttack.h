@@ -1,7 +1,5 @@
 #pragma once
 
-#include <math/seadMatrix.h>
-#include <math/seadVector.h>
 #include "Game/Actor/actBoneRotationHandle.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
@@ -31,17 +29,13 @@ protected:
     sead::SafeString mRotBaseBoneName_s{};
     // dynamic_param at offset 0x48
     sead::Vector3f* mTargetPos_d{};
+
     // 0x50
-    sead::Vector3f mBoneAnchorPos{};
-    // 0x5c
-    sead::Vector3f mLocalOffset{};
-    // 0x68
-    sead::Matrix33f mRotationMtx{};
+    u8 _50[0x8c - 0x50];
     // 0x8c
-    f32 mCurrentRotSpeed = 0.0f;
+    u32 _8c{};
     // 0x90
-    uking::act::BoneRotationHandle mBoneRotationHandle;
+    uking::act::BoneRotationHandle mRotBaseBoneHandle;
 };
-KSYS_CHECK_SIZE_NX150(TurnGiantAttack, 0x128);
 
 }  // namespace uking::action

@@ -30,8 +30,13 @@ private:
     u8 _00[0x10];                    // 0x00
     AnimState mState0;               // 0x10
     nn::g3d::SkeletalAnimObj mObj0;  // 0x20
+    s32 mAnimIndex0;                 // 0xa8
+    u8 _ac[0x4];                     // 0xac
     AnimState mState1;               // 0xb0
+    u8 _bc[0x4];                     // 0xbc
     nn::g3d::SkeletalAnimObj mObj1;  // 0xc0
+    s32 mAnimIndex1;                 // 0x148
+    u8 _14c[0x4];                    // 0x14c
 };
 KSYS_CHECK_SIZE_NX150(ModelAnimationDebugInfo, 0x150);
 
