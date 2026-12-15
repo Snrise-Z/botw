@@ -96064,7 +96064,7 @@ Address,Quality,Size,Name
 0x00000071012b356c,O,000004,_ZN4ksys4phys24CharacterControllerTableD0Ev
 0x00000071012b3570,O,000412,_ZN4ksys4phys24CharacterControllerTable4Type5text_Ei
 0x00000071012b370c,m,000152,_ZN4ksys4phys5World6createERKNS1_9CreateArgEPN4sead4HeapE
-0x00000071012b37a4,U,000420,ksys::phys::havokThreadsStuff_0
+0x00000071012b37a4,m,000420,_ZN4ksys4phys19havokThreadsStuff_0EPNS0_5WorldEPN4sead4HeapE
 0x00000071012b3948,U,000908,ksys::phys::createHkpWorldStuff
 0x00000071012b3cd4,U,000020,
 0x00000071012b3ce8,U,000052,
