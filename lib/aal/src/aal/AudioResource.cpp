@@ -181,7 +181,7 @@ bool AudioResource::readAssetInfo(AssetInfo* info, const sead::SafeString& name)
         const void* streamData = reader.getData();
         const u8 streamCategory = streamData == nullptr ? 0xff : getMetaInfo(streamData)->mCategory;
         AssetType streamType(streamCategory);
-        const s32 streamValue = streamType.value();
+        const s32 streamValue = streamType.getArray_();
         if (streamValue == AssetType::Stream) {
             streamPath.copy(name);
             streamPath.append(sead::SafeString(".bfstp"));
