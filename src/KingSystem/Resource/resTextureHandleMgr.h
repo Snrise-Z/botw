@@ -170,12 +170,12 @@ private:
     friend class ResourceMgrTask;
     friend class TextureHandle;
     enum class Flag : u8 {
-        // Set by undecompiled code; doCalc only runs the periodic repair pass while this is set,
-        // and the texture processing paths require it together with ArchiveReady.
+        // Toggled by setRepairEnabled; doCalc only runs the periodic repair pass while this is
+        // set, and the texture processing paths require it together with ArchiveReady.
         RepairEnabled = 0x1,
         // Set by undecompiled code once the texture archive is usable.
         ArchiveReady = 0x2,
-        // Set by x_2 while the texture archive work is being recreated.
+        // Toggled together with RepairEnabled by setRepairEnabled.
         ArchiveRebuilding = 0x4,
     };
 
@@ -230,6 +230,10 @@ private:
 
     /// Issues the "RepairAllHandles(ForSync)" task request on the internal task manager.
     void repairAllHandlesForSync();
+
+    /// Enables or disables the periodic repair pass; Flag::ArchiveRebuilding follows the same
+    /// state.
+    void setRepairEnabled(bool enabled);
 
     void x(Unit* unit);
     void x_1(s32* count);

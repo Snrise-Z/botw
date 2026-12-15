@@ -24,7 +24,15 @@ public:
     ~CustomCurve() override;
 
     f32 interpolate(f32 param) const override;
+
+    void drawGraph(sead::DrawContext* context, sead::TextWriter* writer,
+                   const DrawGraphArg* arg) const override;
+    void draw3DGraph(sead::DrawContext* context, const sead::Camera& camera,
+                     const sead::Projection& projection, const sead::Viewport& viewport,
+                     const Curve3DDrawArg* arg) const override;
+
     void saveToXmlDocument(bool flag) override;
+    void loadFromXmlDocument(const sead::SafeString& path) override;
 
     void setupFromResourceReader(const CustomCurveReader& reader, sead::Heap* heap);
     bool addSegment(CustomCurveSegment* segment);

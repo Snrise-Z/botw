@@ -37,6 +37,9 @@ public:
     /// Recomputes the chemical flags if @a proc is one of the actors linked to this armour.
     void updateChemicalFlagsIfLinkedActorMaybe(ksys::act::BaseProc* proc);
 
+    /// Returns the link to the actor that owns this armour piece.
+    ksys::act::BaseProcLink& getOwnerLink() { return mOwnerLink; }
+
 private:
     /// Serialises writes to the owner links.
     /* 0xb90 */ sead::CriticalSection mOwnerLinkLock;
