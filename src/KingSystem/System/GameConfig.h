@@ -21,27 +21,34 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(FileWriteCallback, 0x10);
 
-    // The remaining sead::GameConfig members are not modelled yet.
+    // Reserved space between sead::GameConfig and the ksys members below. No code in the
+    // binary reads or writes it.
     u8 _160[0x180 - sizeof(sead::GameConfig)];  // 0x160
 
-    FileWriteCallback mFileWriteCallback;        // 0x180
-    bool _190 = false;                           // 0x190
-    sead::FixedSafeString<256> _198;             // 0x198
-    bool _2b0 = false;                           // 0x2b0
-    bool _2b1 = false;                           // 0x2b1
-    bool _2b2 = false;                           // 0x2b2
-    bool _2b3 = false;                           // 0x2b3
-    bool _2b4 = false;                           // 0x2b4
-    bool _2b5 = false;                           // 0x2b5
-    bool _2b6 = true;                            // 0x2b6
-    bool _2b7 = false;                           // 0x2b7
-    sead::FixedSafeString<256> _2b8;             // 0x2b8
-    bool _3d0 = false;                           // 0x3d0
-    bool _3d1 = true;                            // 0x3d1
-    s32 _3d4 = -1;                               // 0x3d4
-    bool _3d8 = false;                           // 0x3d8
-    bool mSkipBymlSarcSizeCheck = false;         // 0x3d9
-    bool _3da = false;                           // 0x3da
+    FileWriteCallback mFileWriteCallback;  // 0x180
+    bool _190 = false;                     // 0x190
+    sead::FixedSafeString<256> _198;       // 0x198
+    bool _2b0 = false;                     // 0x2b0
+    bool _2b1 = false;                     // 0x2b1
+    bool _2b2 = false;                     // 0x2b2
+    /// ksys::InitializeApp disables the audio system and the sound manager when set.
+    bool mDisableSound = false;  // 0x2b3
+    bool _2b4 = false;           // 0x2b4
+    /// The actor debug dump notes that action and property updates are minimized while clear.
+    bool mDisableUpdateMinimization = false;  // 0x2b5
+    bool _2b6 = true;                         // 0x2b6
+    bool _2b7 = false;                        // 0x2b7
+    sead::FixedSafeString<256> _2b8;          // 0x2b8
+    /// ksys::InitializeApp skips loading Local/Actor/ActorInfo.product.byml when set.
+    bool mSkipLocalActorInfo = false;  // 0x3d0
+    bool _3d1 = true;                  // 0x3d1
+    s32 _3d4 = -1;                     // 0x3d4
+    /// WarpSafeTagRoot/WarpTagRoot apply the warp mist while set; the graphics model-name
+    /// classifier also bails out early while set.
+    bool mEnableWarpMist = false;         // 0x3d8
+    bool mSkipBymlSarcSizeCheck = false;  // 0x3d9
+    /// GameScene::preCalc skips the panic-blood-moon reporting block while set.
+    bool mSkipBloodMoonReport = false;           // 0x3da
     bool _3db = false;                           // 0x3db
     bool mDisableVillagers = false;              // 0x3dc
     bool mIsPatrol = false;                      // 0x3dd
@@ -51,8 +58,10 @@ public:
     sead::FixedSafeString<256> mPatrolFeatures;  // 0x420
     sead::FixedSafeString<256> _538;             // 0x538
     sead::FixedSafeString<16> _650;              // 0x650
-    bool _678 = false;                           // 0x678
-    bool _679 = false;                           // 0x679
+    /// uking::ui::Manager::init mirrors this into its render layer state.
+    bool mEnableUiRenderLayer = false;  // 0x678
+    /// ksys::preInitializeApp passes no debug heap to SoundResource::init while set.
+    bool mDisableSoundDebugHeap = false;  // 0x679
 
 private:
     static GameConfig* sInstancePtr;
