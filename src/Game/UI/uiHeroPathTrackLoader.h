@@ -48,7 +48,7 @@ private:
     void copyTrackPoints(s32 startBlock, s32 startRecord, s32 startPos, s32 endBlock, s32 endRecord,
                          s32 endPos);
     void buildTrackPoints();
-    bool findTrackPointNearby(s32& block, s32& record, s32& pos, s32 endBlock);
+    bool findTrackPointNearby(s32& block, s32& record, s32& pos, s32 endBlock, s32 endRecord);
     bool findTrackPointNearestSavePos(s32 playTime, s32* block, s32* record, s32* pos);
     void unloadTrackBlocksAndSyncPlayReportTrack();
 

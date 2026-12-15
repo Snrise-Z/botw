@@ -125,6 +125,18 @@ constexpr s32 cTrackBlockCount = 32;
 /// The value recorded for a point that does not hold a position.
 constexpr u32 cDummyTrackPoint = 0xfbffdfff;
 
+/// The packed position of the player's starting point, used as a marker in the track block data.
+constexpr u32 cTrackPointGameStart = 0x848d877d;
+
+/// Set on a recorded track point that was captured on the main field.
+constexpr u32 cTrackPointMainField = 0x80000000;
+
+/// Set on a recorded track point while a game over was pending.
+constexpr u32 cTrackPointGameOver = 0x20000000;
+
+/// Set on a hero path point to mark that it is a special (e.g. game over) position.
+constexpr u32 cHeroPathPointFlag = 0x8000000;
+
 /// The number of frames a track record covers.
 constexpr s32 cRecordPlayTimeSpan = 605;
 
@@ -153,8 +165,9 @@ KSYS_ALWAYS_INLINE inline s32 HeroPathTrackLoader::findLastTrackBlock() const {
     return -1;
 }
 
-// NON_MATCHING: the index wrapping loops compile to conditional negations instead of the
-// original's explicit +/- branches, and the track block search loop is unrolled by two.
+// NON_MATCHING: the compiler uses a different loop rotation for the index wrapping and the
+// last-loaded-block search and a different (equivalent) loop form for clearing the point buffers,
+// so only the block layout, register allocation and instruction scheduling differ.
 // The logic is identical.
 void HeroPathTrackLoader::buildFromTrackBlocks() {
     if (!loadTrackBlockFiles()) {
@@ -236,7 +249,7 @@ void HeroPathTrackLoader::buildFromTrackBlocks() {
     s32 startPos = savePos - timePos;
     wrapTrackIndex(startBlock, startRecord, startPos);
 
-    if (findTrackPointNearby(startBlock, startRecord, startPos, saveBlock)) {
+    if (findTrackPointNearby(startBlock, startRecord, startPos, saveBlock, saveRecord)) {
         s32 deltaBlock = saveBlock - startBlock;
         s32 deltaRecord = saveRecord - startRecord;
         s32 deltaPos = savePos - startPos;
@@ -604,7 +617,8 @@ void HeroPathTrackLoader::initPlayerTrackReporterFromTrackBlock(sead::Heap* heap
 // stack offsets (which shifts the offsets visible throughout the function) and merges the
 // initialisation of two adjacent load argument fields into one write; the path and the load
 // argument contents are identical.
-TrackBlock* HeroPathTrackLoader::loadTrackBlockFile(s32 index) {    sead::FormatFixedSafeString<64> path("%s://tracker/trackblock%02d.sav",
+TrackBlock* HeroPathTrackLoader::loadTrackBlockFile(s32 index) {
+    sead::FormatFixedSafeString<64> path("%s://tracker/trackblock%02d.sav",
                                          ksys::gdt::SaveMgr::instance()->getSavePath().cstr(),
                                          index);
 
@@ -622,7 +636,216 @@ TrackBlock* HeroPathTrackLoader::loadTrackBlockFile(s32 index) {    sead::Format
     return reinterpret_cast<TrackBlock*>(sead::FileDeviceMgr::instance()->tryLoad(arg));
 }
 
-// NON_MATCHING: (filled in later)
+// Copies the raw track points in the (block, record, position) range into mPoints. Track points are
+// stored in pairs; the first point of a pair is appended as-is, while the second one only replaces
+// the point it belongs to when it carries a special (game over) marker.
+void HeroPathTrackLoader::copyTrackPoints(s32 startBlock, s32 startRecord, s32 startPos,
+                                          s32 endBlock, s32 endRecord, s32 endPos) {
+    mPointCount = 0;
+
+    for (s32 block = startBlock; block <= endBlock; ++block) {
+        const s32 recordBegin = block == startBlock ? startRecord : 0;
+        const s32 recordEnd = block == endBlock ? endRecord : 47;
+
+        for (s32 record = recordBegin; record <= recordEnd; ++record) {
+            const s32 posBegin = block == startBlock && record == startRecord ? startPos : 0;
+            const s32 posEnd = block == endBlock && record == endRecord ? endPos : 299;
+
+            for (s32 pos = posBegin; pos <= posEnd; ++pos) {
+                const u32 point = mTrackBlocks[block]->mRecords[record].mPosIndices[pos];
+                if (point == cDummyTrackPoint)
+                    continue;
+
+                if ((pos & 1) == 0) {
+                    mPoints[mPointCount++] = point;
+                } else if ((point & cTrackPointGameOver) != 0 && mPointCount > 0) {
+                    mPoints[mPointCount - 1] = point;
+                }
+            }
+        }
+    }
+}
+
+// Turns the raw track points copied by copyTrackPoints into the packed representation used by the
+// map, keeping only the points that were recorded on the main field.
+// NON_MATCHING: only instruction scheduling and register allocation differ (the two absolute
+// values and the two map cell divisions are interleaved differently); the computed values and the
+// stored points are identical.
+void HeroPathTrackLoader::buildTrackPoints() {
+    s32 count = 0;
+    s32 prev_x = 0;
+    s32 prev_y = 0;
+
+    for (s32 i = 0; i < mPointCount; ++i) {
+        const u32 point = mPoints[i];
+
+        s32 x;
+        s32 y;
+        decodeHeroPathPoint(point, &x, &y);
+
+        if ((point & cTrackPointMainField) == 0)
+            continue;
+        if (x == 0 && y == 0)
+            continue;
+
+        if (y == prev_y && x == prev_x && count > 0) {
+            if ((point & cTrackPointGameOver) == 0)
+                continue;
+            --count;
+        }
+
+        const s32 cell_x = (x + 5000) / cPointsPerMapCell;
+        const s32 cell_y = (y + 4000) / cPointsPerMapCell;
+        const s32 map_index = cell_x * 54 + cell_y;
+        if ((map_index & 0xf000) != 0)
+            continue;
+
+        const u32 value =
+            (point & cTrackPointGameOver) == 0 ? point & 0x7ffffff : point | cHeroPathPointFlag;
+
+        mPointFlags[count] = static_cast<u8>(map_index >> 4);
+        mPoints[count] = (value & 0xfffffff) | static_cast<u32>(map_index) << 28;
+        ++count;
+        prev_x = x;
+        prev_y = y;
+    }
+
+    mPointCount = count;
+}
+
+// Searches backwards from the point four frames before (block, record, pos) towards
+// (endBlock, endRecord) for the point that starts the recorded hero path, and updates
+// (block, record, pos) to it. Returns false when the search ran out of records.
+// NON_MATCHING: the search is written as the same nested block/record/position loops, but the
+// compiler lays the blocks out differently and assigns registers and schedules instructions
+// differently; the points inspected and the result are identical.
+bool HeroPathTrackLoader::findTrackPointNearby(s32& block, s32& record, s32& pos, s32 endBlock,
+                                               s32 endRecord) {
+    pos += 4;
+    wrapTrackIndex(block, record, pos);
+
+    bool found = false;
+    s32 magic_count = 0;
+    s32 status = 0;
+
+    s32 b = block;
+    for (;;) {
+        s32 r = 47;
+        if (b == block) {
+            r = record;
+            if (r < 0)
+                return false;
+        }
+
+        for (;;) {
+            s32 p;
+            if (b == block && r == record) {
+                p = pos;
+                if (p < 0) {
+                    status = 8;
+                    break;
+                }
+            } else {
+                p = 299;
+            }
+
+            if (mTrackBlocks[b]) {
+                if (b == endBlock && r == endRecord) {
+                    for (;;) {
+                        const u32 point = mTrackBlocks[b]->mRecords[r].mPosIndices[p];
+                        if (point == cTrackPointGameStart) {
+                            if (++magic_count > 4) {
+                                block = b;
+                                record = r;
+                                pos = p;
+                                found = true;
+                                status = 8;
+                                break;
+                            }
+                        } else if (point == cDummyTrackPoint) {
+                            block = b;
+                            record = r;
+                            pos = p + 1;
+                            found = true;
+                            status = 8;
+                            break;
+                        } else {
+                            magic_count = 0;
+                        }
+
+                        if (p <= 0) {
+                            status = 8;
+                            break;
+                        }
+                        --p;
+                    }
+                } else {
+                    for (;;) {
+                        const u32 point = mTrackBlocks[b]->mRecords[r].mPosIndices[p];
+                        if (point == cTrackPointGameStart) {
+                            if (++magic_count >= 5) {
+                                s32 wrapped_block = b;
+                                s32 wrapped_record = r + 1;
+                                s32 wrapped_pos = p;
+                                wrapTrackIndex(wrapped_block, wrapped_record, wrapped_pos);
+                                if (mTrackBlocks[wrapped_block]
+                                        ->mRecords[wrapped_record]
+                                        .mPlayTime <= cRecordPlayTimeSpan) {
+                                    block = b;
+                                    record = r;
+                                    pos = p;
+                                    found = true;
+                                    status = 8;
+                                    break;
+                                }
+                                magic_count = 0;
+                            }
+                        } else if (point == cDummyTrackPoint) {
+                            block = b;
+                            record = r;
+                            pos = p + 1;
+                            found = true;
+                            status = 8;
+                            break;
+                        } else {
+                            magic_count = 0;
+                        }
+
+                        if (p <= 0) {
+                            status = 8;
+                            break;
+                        }
+                        --p;
+                    }
+                }
+            } else {
+                status = 1;
+            }
+
+            if (found || status == 8)
+                break;
+            if (--r < 0)
+                return false;
+        }
+
+        if (found)
+            break;
+        --b;
+        if (b < 0) {
+            block = 0;
+            record = 0;
+            pos = 0;
+            return true;
+        }
+    }
+
+    wrapTrackIndex(block, record, pos);
+    return true;
+}
+
+// NON_MATCHING: only the loop form used for the index wrapping and the record search differs
+// (equivalent expressions written as separate loops instead of the compiler's merged form), which
+// changes the block layout, register allocation and instruction scheduling but not the search.
 bool HeroPathTrackLoader::findTrackPointNearestSavePos(s32 playTime, s32* block, s32* record,
                                                        s32* pos) {
     const s32 last_block = findLastTrackBlock();
