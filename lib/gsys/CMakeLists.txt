@@ -143,7 +143,6 @@ add_library(gsys OBJECT
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
   include/nn/g3d/SkeletonData.h
-  include/nn/g3d/g3d_ModelObj.h
   src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp
   src/gsys/gsysDebugCtrl.cpp

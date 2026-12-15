@@ -3,7 +3,6 @@
 #include <heap/seadHeap.h>
 
 #include <nn/g3d/MaterialObj.h>
-#include <nn/g3d/g3d_ModelObj.h>
 
 #include "gsys/gsysG3dResShapeEx.h"
 #include "gsys/gsysModelNW.h"
@@ -54,7 +53,7 @@ ModelRenderUnitNW::~ModelRenderUnitNW() {
 }
 
 nn::g3d::MaterialObj* ModelRenderUnitNW::getMatObj() const {
-    return static_cast<const ModelNW*>(mModelUnit)->mModelObj.m_Materials + mMaterialIndex;
+    return static_cast<const ModelNW*>(mModelUnit)->getModelObj()->GetMaterialObj(mMaterialIndex);
 }
 
 int ModelRenderUnitNW::getType() const {
