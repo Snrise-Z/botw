@@ -46,6 +46,7 @@ add_library(aal OBJECT
   include/aal/Curve3DDrawArg.h
   include/aal/comm/Command.h
   include/aal/CustomCurve.h
+  include/aal/CustomCurve3DDraw.h
   include/aal/CustomCurveReader.h
   include/aal/CustomCurveSegment.h
   include/aal/CustomCurveType.h
@@ -180,10 +181,16 @@ add_library(aal OBJECT
   include/nn/atk/detail/SoundArchiveFile.h
   include/nn/atk/detail/SoundArchiveLoader.h
   include/nn/atk/detail/SoundThread.h
+  include/nn/atk/detail/StreamSound.h
   include/nn/atk/detail/Util.h
+  include/nn/atk/detail/WaveSound.h
   include/nn/atk/FsSoundArchive.h
+  include/nn/atk/MixParameter.h
+  include/nn/atk/SoundHandle.h
   include/nn/atk/SoundHeap.h
   include/nn/atk/SoundMemoryAllocatable.h
+  include/nn/atk/StreamSoundHandle.h
+  include/nn/atk/WaveSoundHandle.h
   src/aal/ActiveSoundLimiter.cpp
   src/aal/ActiveSoundLimiterEarlier.cpp
   src/aal/ActiveSoundLimiterLater.cpp
@@ -250,6 +257,7 @@ add_library(aal OBJECT
   src/aal/RollOffCurveXmlWriter.cpp
   src/aal/SDKFoundation.cpp
   src/aal/Settings.cpp
+  src/aal/SoundController.cpp
   src/aal/SoundGroup.cpp
   src/aal/SoundSourceSortFuncs.cpp
   src/aal/SpeakerBalanceUnifier.cpp

@@ -14,6 +14,9 @@ class InitResourceReload {
 public:
     InitResourceReload();
 
+    /// Whether a reload of the initialization resources is still pending.
+    bool isReloadPending() const { return mReloadPending != 0; }
+
     /// A node of the reload request pool.
     struct Node {
         Node* mNext;   // 0x00

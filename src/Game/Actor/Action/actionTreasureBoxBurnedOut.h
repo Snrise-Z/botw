@@ -1,6 +1,10 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actBaseProcHandle.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -18,14 +22,21 @@ public:
 protected:
     void calc_() override;
 
-    // FIXME: remove this
-    u8 pad_0x20[0x20];
+    void spawnDropActor();
+
+    // 0x20
+    ksys::act::BaseProcHandle mProcHandle;
+    // 0x30
+    ksys::act::BaseProcLink mProcLink;
     // aitree_variable at offset 0x40
     bool* mIsOpenTreasureBox_a{};
     // aitree_variable at offset 0x48
     sead::SafeString* mDropActorName_a{};
     // aitree_variable at offset 0x50
     void* mSharpWeaponAddParam_a{};
+    // 0x58
+    sead::Matrix34f mMtx = sead::Matrix34f::ident;
 };
+KSYS_CHECK_SIZE_NX150(TreasureBoxBurnedOut, 0x88);
 
 }  // namespace uking::action
