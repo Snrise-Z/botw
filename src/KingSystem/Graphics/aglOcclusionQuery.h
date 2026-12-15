@@ -24,6 +24,10 @@ public:
 
     void initialize(sead::Heap* heap);
 
+    /// The data of one occlusion query slot.
+    // TODO: the layout has not been decompiled yet.
+    class QueryData;
+
 private:
     u8 _08;  // 0x08
 public:

@@ -19,6 +19,11 @@ protected:
     const float* mPosReduceRatio_s{};
     // static_param at offset 0xf0
     sead::SafeString mASName_s{};
+    // 0x100
+    f32 mASFinishTimer = -10.0f;
+
+    void updateMoveSpeed(f32 targetSpeed, f32 speed, f32 maxSpeed, f32 floatDepth,
+                         f32 minSpeed) override;
 };
 
 }  // namespace uking::action
