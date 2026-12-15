@@ -31,6 +31,10 @@ namespace uking::act {
 /// @return the attack range of the weapon in slot @a weapon_idx, or 0 if there is none.
 f32 getWeaponAttackRange(ksys::act::Actor* actor, s32 weapon_idx);
 
+/// @return the weapon type id corresponding to the given actor profile, or -1 if it is not a
+/// weapon profile.
+s32 getWeaponTypeId(const sead::SafeString& profile);
+
 enum class WeaponModifier : u32 {
     None = 0,
     /// Attack Up (swords and bows)
