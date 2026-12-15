@@ -70,9 +70,10 @@ private:
         return ksys::res::Resource::checkDerivedRuntimeTypeInfoStatic(typeInfo);
     }
 
-    bool mHasTextureSlot0 = false;              // 0x38
-    bool mHasTextureSlot1 = false;              // 0x39
-    u8 _3a[6];                                  // 0x3a
+    bool mHasTextureSlot0 = false;  // 0x38
+    bool mHasTextureSlot1 = false;  // 0x39
+    // 0x3a: alignment padding, inserted implicitly so that mTextureSlot0 starts at 0x40
+    // (nn::ui2d::TextureInfo holds a vtable pointer).
     nn::ui2d::TextureInfo mTextureSlot0;        // 0x40
     nn::ui2d::TextureInfo mTextureSlot1;        // 0x58
     agl::TextureData* mTextureData0 = nullptr;  // 0x70
