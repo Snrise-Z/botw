@@ -3,6 +3,7 @@
 #include <gsys/gsysModel.h>
 #include <xlink2/xlink2Event.h>
 #include <xlink2/xlink2EventELink.h>
+#include <xlink2/xlink2EventSLink.h>
 #include "Game/Actor/actAITreeVariableBase.h"
 #include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actSharpWeaponAddParam.h"
@@ -91,15 +92,9 @@ void TreasureBoxBurnedOut::enter_(ksys::act::ai::InlineParamPack* params) {
 
         auto* chemical_proc = ksys::reaction::ReactionMgr::instance()->getChemicalProc();
         effect.mSLink = ksys::snd::searchAndEmitSLink(chemical_proc, "Chemical_BurnedOut", false);
-        if (effect.mSLink.getEvent() &&
-            effect.mSLink.getEvent()->getCreateId() == u32(effect.mSLink.getCreateId())) {
-            // EventSLink's flag word and position are private in the xlink2 header.
-            auto* base = reinterpret_cast<u8*>(effect.mSLink.getEvent()) + sizeof(xlink2::Event);
-            *reinterpret_cast<sead::Vector3f*>(base + 0x24) = actor->getMtx().getTranslation();
-            auto* bits = reinterpret_cast<u16*>(base);
-            bits[0] |= 0x100;
-            bits[1] |= 0x100;
-        }
+        auto* sound_event = static_cast<xlink2::EventSLink*>(effect.mSLink.getEvent());
+        if (sound_event && sound_event->getCreateId() == u32(effect.mSLink.getCreateId()))
+            sound_event->setPos(actor->getMtx().getTranslation());
     } else {
         eft::Effect effect;
         ksys::xlink::xlinkSearchAndEmit(actor, "Disappear", ksys::xlink::SearchType::Both, &effect);
