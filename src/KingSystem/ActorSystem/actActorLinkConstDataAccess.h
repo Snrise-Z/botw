@@ -27,6 +27,10 @@ class GParamList;
 class Shop;
 }  // namespace ksys::res
 
+namespace ksys::phys {
+class SystemGroupHandler;
+}  // namespace ksys::phys
+
 namespace ksys::act {
 
 class Actor;
@@ -193,6 +197,9 @@ public:
     f32 getHorseAvoidOffset() const;
     bool horseTargetedIsCircularMoveAlways() const;
 
+    /// Returns the gear (speed level) of the rideable the accessed actor is riding, or 0.
+    s64 getGear() const;
+
 private:
     static BaseProc* getProcIfActor(BaseProc* proc) {
         if (proc && sead::IsDerivedFrom<Actor>(proc))
@@ -254,6 +261,11 @@ bool findLinkedActor(ActorLinkConstDataAccess* accessor, Actor* actor,
 bool acquireSensorBindActor(ActorLinkConstDataAccess* accessor, Actor* actor);
 
 namespace acc {
+/// Returns the system group handler of the layer @a layer for the accessed actor, or null if
+/// there is none.
+ksys::phys::SystemGroupHandler* getSystemGroupHandler(const ActorLinkConstDataAccess& accessor,
+                                                      u32 layer);
+
 /// Finds the map object referenced by the accessed actor's placement links, matching @a name
 /// and @a unique_name. This is the accessor-taking implementation of findLinkReferenceObj.
 ksys::map::Object* findLinkReferenceObj(const ActorLinkConstDataAccess& accessor,

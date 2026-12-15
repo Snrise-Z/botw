@@ -140,6 +140,11 @@ public:
             &value, key, &ParamPack::setAITreeVariable<sead::Vector3f, AIDefParamType::Vec3>);
     }
 
+    bool setDynamicParam(f32 value, const sead::SafeString& key) const {
+        return setDynamicParamImpl(&value, key,
+                                   &ParamPack::setAITreeVariable<f32, AIDefParamType::Float>);
+    }
+
     bool setDynamicParam(const BaseProcLink& value, const sead::SafeString& key) const {
         return storeDynamicParamImpl(value, key, &ParamPack::setActor);
     }

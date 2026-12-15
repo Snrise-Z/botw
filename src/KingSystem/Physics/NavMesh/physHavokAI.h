@@ -51,6 +51,11 @@ public:
 
     NavMeshQueryRequestPool* getQueryRequestPool() const { return mQueryRequestPool; }
 
+    /// Registers @a character with the nav mesh system so that it is processed.
+    void registerCharacter(NavMeshCharacter* character);
+    /// Resets @a character's search result and registers it with the nav mesh system.
+    void resetSearchResultAndRegisterCharacter(NavMeshCharacter* character);
+
     /// Synchronously queries the nav mesh for a clear line of sight to @a target, writing the
     /// resolved position to @a hit_pos when the query succeeds. @a result is optional and is
     /// filled in with the raw query result when it is not null.

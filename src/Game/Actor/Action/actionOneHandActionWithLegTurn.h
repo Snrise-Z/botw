@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionAttackWithAS.h"
+#include "Game/Actor/actBoneLookAtTracker.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -35,6 +36,9 @@ protected:
     const sead::Vector3f* mRotOffsetMax_s{};
     // static_param at offset 0x178
     const sead::Vector3f* mBaseTargetPos_s{};
+
+    // 0x180
+    uking::act::BoneLookAtTracker mTracker;
 };
 
 }  // namespace uking::action

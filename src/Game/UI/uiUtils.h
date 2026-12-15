@@ -4,6 +4,7 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "Game/Actor/actWeapon.h"
+#include "Game/UI/uiDropMaterialList.h"
 #include "Game/UI/uiRuneAppDisplayInfo.h"
 
 namespace uking::act {
@@ -32,6 +33,11 @@ namespace uking::ui {
 /// Draws the outline of a rectangle in the given screen.
 void drawDebugRectLines(const sead::Vector4f& rect, eui::Screen* screen, const sead::Color4f& color,
                         bool a, bool b, bool c);
+
+/// Formats the given position into @a text and does nothing else. Used by the debug drawing
+/// helpers when nothing should actually be drawn.
+void debugDrawNoOp(sead::BufferedSafeString* text, const sead::Vector2f& pos,
+                   const sead::Color4f& color, const char* format, f32 scale, ...);
 
 /// Draws a point marker at the given position in the given screen.
 void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
@@ -82,15 +88,12 @@ int getBowActorInfoAddValue(const sead::SafeString& name);
 int getWeaponInventoryLife(const sead::SafeString& name);
 bool isMasterSwordActorName(const sead::SafeString& name);
 
-// TODO: move these to another translation unit (TBD)
-// Do not implement until the location is figured out
 bool isOneHitObliteratorActorName(const sead::SafeString& name);
 int getItemGeneralLife(const char* name);
 
 /// Returns the number of downloadable items (Sheikah Slate runes) the player has obtained.
 int getDownloadItemNum();
 
-// TODO: move this to yet another translation unit (TBD but not the same one as the above)
 void addItemForDebug(const sead::SafeString& name, int value);
 
 void setShowCheckPoint(s32 icon_type, const sead::SafeString& counter_name);
@@ -152,6 +155,15 @@ void getBonusName(s32 bonus_id, eui::MessageString& name);
 /// Computes @p value as a fraction of @p max and stores the result in @p out.
 /// The body (0x7100aa8fcc) has not been decompiled yet; only its signature is known.
 void calcGaugePercent(f32 value, f32 max, f32* out);
+
+/// Collects the drop materials of the actor with the given name into @a out.
+/// The body (0x7100aa7d6c) has not been decompiled yet; only its signature is known.
+void collectDropMaterials(DropMaterialList& out, const sead::SafeString& actor_name, bool flag);
+
+/// Looks up the localized location name of the given map area.
+/// @return whether a localized name was found.
+/// The body (0x7100aa30ac) has not been decompiled yet; only its signature is known.
+s32 getMapAreaLocationString(const sead::SafeString& location, eui::MessageString& out);
 
 /// Returns the gauge control that the given parts layout describes.
 /// The body (0x71009f4ae8) has not been decompiled yet; only its signature is known.
