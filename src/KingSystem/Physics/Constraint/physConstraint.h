@@ -27,9 +27,20 @@ public:
 
     RigidBody* getBody(int body_idx) const { return mBodies[body_idx]; }
 
+    /// Returns the body at @a body_idx, falling back to the pending body list when the active
+    /// list entry is empty (0x7100f6abd8).
+    RigidBody* x_0(int body_idx) const;
+
+    /// Requests that the constraint be activated in the physics world (0x7100f69ff0).
+    void enable();
+
 private:
     u8 _08[0x38];
     RigidBody* mBodies[2];  // 0x40, 0x48
+
+public:
+    /// Constraint state flags; bit 0 marks the constraint as no longer needing an update.
+    /* 0x50 */ u8 mFlags = 0;
 };
 
 }  // namespace ksys::phys
