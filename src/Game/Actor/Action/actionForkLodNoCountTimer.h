@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionFork.h"
+#include "Game/Actor/actLodNoCountTimer.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -27,6 +28,9 @@ protected:
     const float* mCamDist_s{};
     // static_param at offset 0x48
     const bool* mIsTrgStart_s{};
+
+    // 0x50
+    uking::act::LodNoCountTimer mTimer;
 };
 
 }  // namespace uking::action
