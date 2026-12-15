@@ -75,6 +75,10 @@ bool createAttackBulletActor(LandingChemicalBall* ai);
 /// Returns the horse that @a actor is riding, or nullptr.
 ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
 
+/// Returns whether the weapon equipped in slot @a weapon_idx of @a actor has attack information.
+/// The body (0x71005daa70) has not been decompiled yet; only its signature is known.
+bool equippedWeaponHasAttackInfo(ksys::act::Actor* actor, s32 weapon_idx);
+
 /// Returns whether @a actor has a current enemy target.
 bool hasEnemyTarget(ksys::act::Actor* actor);
 
