@@ -89,6 +89,8 @@ public:
     void sub_7100FBACE0(ContactLayer layer);
     void sub_7100FBAD74();
     void resetRigidBodyMotion();
+    /// Removes every rigid body set and rigid body of the instance from the physics world.
+    void removeFromWorld();
     void setSystemGroupHandler(SystemGroupHandler* handler);
     SystemGroupHandler* getSystemGroupHandler(u32 layer) const {
         return mSystemGroupHandlers[layer];
@@ -128,6 +130,12 @@ public:
         if (idx < 0 || static_cast<u32>(idx) >= static_cast<u32>(mCollisionInfo.size()))
             return nullptr;
         return mCollisionInfo[idx];
+    }
+    /// Returns the contact point info at @a idx, or nullptr if the index is out of range.
+    ContactPointInfo* getContactPointInfo(s32 idx) const {
+        if (idx < 0 || static_cast<u32>(idx) >= static_cast<u32>(mContactPointInfo.size()))
+            return nullptr;
+        return mContactPointInfo[idx];
     }
     void sub_7100FBD284(const sead::Matrix34f& mtx);
     void sub_7100FBC890(const sead::Matrix34f& mtx, bool a2, bool a3);

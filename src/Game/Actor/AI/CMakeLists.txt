@@ -1075,6 +1075,9 @@ target_sources(uking PRIVATE
   aiIsAliveEnemyOrWolfOrBearActorFilter.h
   aiIsDroppedEatSearchTargetFilter.h
   aiIsEnemyOrAwarenessSearchTargetFilter.h
+  aiIsEnemyRaceSearchTargetFilter.h
+  aiIsEnemyRaceSearchTargetNotSpAttackingFilter.h
+  aiIsEnemySearchTargetFilter.h
   aiIsPlacementAreaEnemy.cpp
   aiIsPlacementAreaEnemy.h
   aiIsPlayerActorFilter.h
@@ -1334,6 +1337,7 @@ target_sources(uking PRIVATE
   aiMessageReceiverFortressChatTurn.h
   aiMessageReceiverFortressChatViewTarget.cpp
   aiMessageReceiverFortressChatViewTarget.h
+  aiMessageReceiverHorseRideChargeFail.h
   aiMessageReceiverHorseRideChaseFail.h
   aiMessageReceiverHorseRideMoveToFail.h
   aiMessageReceiverHorseRideMoveToFinish.h
@@ -2537,6 +2541,7 @@ target_sources(uking PRIVATE
   behaviorAirWallCollisionSpecify.cpp
   behaviorAirWallCollisionSpecify.h
   behaviorAirWallMaterialSpecify.h
+  behaviorAnimalAttack.cpp
   behaviorAnimalAttack.h
   behaviorAnimalCounterFlagOn.h
   behaviorAnimalNeckRotate.h

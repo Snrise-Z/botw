@@ -13,11 +13,13 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
     void getTargetPos(sead::Vector3f* pos) const override;
+    virtual void getBasePos(sead::Vector3f* pos) const;
     // static_param at offset 0x40
     const int* mDir_s{};
     // static_param at offset 0x48

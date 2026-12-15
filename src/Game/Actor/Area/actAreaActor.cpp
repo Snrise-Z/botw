@@ -1,5 +1,6 @@
 #include "Game/Actor/Area/actAreaActor.h"
 
+#include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
@@ -7,6 +8,10 @@
 #include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Map/mapObjectLink.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodyCapsule.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodyCylinder.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodyPolytope.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodySphere.h"
 #include "KingSystem/Physics/System/physCollisionInfo.h"
 #include "KingSystem/Physics/System/physContactPointInfo.h"
 #include "KingSystem/Physics/physMaterialMask.h"
@@ -246,6 +251,74 @@ void AreaActor::setUpColBody(ksys::phys::RigidBody* body) {
     body->setCollisionInfo(mCollisionInfo);
     body->setContactPointInfo(mContactPointInfo);
     body->updateCollidableQualityType(true);
+}
+
+void AreaActor::setAreaSphereBodyMaterialMask(ksys::phys::MaterialMask& mask) {
+    if (auto* body = sead::DynamicCast<ksys::phys::SphereRigidBody>(mRigidBody))
+        body->setMaterialMask(mask);
+}
+
+void AreaActor::setAreaCapsuleBodyMaterialMask(ksys::phys::MaterialMask& mask) {
+    if (auto* body = sead::DynamicCast<ksys::phys::CapsuleRigidBody>(mRigidBody))
+        body->setMaterialMask(mask);
+}
+
+void AreaActor::setAreaCylinderBodyMaterialMask(ksys::phys::MaterialMask& mask) {
+    if (auto* body = sead::DynamicCast<ksys::phys::CylinderRigidBody>(mRigidBody))
+        body->setMaterialMask(mask);
+}
+
+void AreaActor::setAreaPolytopeBodyMaterialMask(ksys::phys::MaterialMask& mask) {
+    if (auto* body = sead::DynamicCast<ksys::phys::PolytopeRigidBody>(mRigidBody))
+        body->setMaterialMask(mask);
+}
+
+void AreaActor::getFollowedTransform(sead::Matrix34f* mtx) {
+    if (!mtx)
+        return;
+
+    if (mShape == Shape::Hull) {
+        if (auto* body = getColBody())
+            *mtx = body->getTransform();
+        return;
+    }
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    ksys::act::acquireSensorBindActor(&accessor, this);
+    if (!accessor.hasProc()) {
+        getHomeMtx(mtx);
+        return;
+    }
+
+    sead::Matrix34f inv;
+    sead::Matrix34f self_mtx;
+    sead::Matrix34f linked_mtx;
+    {
+        ksys::act::ActorLinkConstDataAccess self_accessor(this);
+        if (self_accessor.hasProc()) {
+            if (auto* object = self_accessor.getMapObject()) {
+                const sead::Vector3f rotate = object->getRotate();
+                const sead::Vector3f translate = object->getTranslate();
+                self_mtx.makeRT(rotate, translate);
+            } else {
+                ksys::act::acc::getHomeMtx(self_accessor, &self_mtx);
+            }
+        }
+    }
+
+    if (accessor.hasProc()) {
+        if (auto* object = accessor.getMapObject()) {
+            const sead::Vector3f rotate = object->getRotate();
+            const sead::Vector3f translate = object->getTranslate();
+            linked_mtx.makeRT(rotate, translate);
+        } else {
+            ksys::act::acc::getHomeMtx(accessor, &linked_mtx);
+        }
+    }
+
+    inv.setInverse(linked_mtx);
+    inv.setMul(inv, self_mtx);
+    mtx->setMul(accessor.getActorMtx(), inv);
 }
 
 void AreaActor::setCharacterStandingOnEnabled(bool enabled) {

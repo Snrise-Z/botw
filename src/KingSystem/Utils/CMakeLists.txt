@@ -92,6 +92,7 @@ target_sources(uking PRIVATE
   seadDebugMenuItem.h
   seadDebugMenuItemBase.h
   seadDebugMenuItemList.h
+  seadDebugMenuPage.cpp
   seadDebugMenuPage.h
   seadDebugMenuPageBase.h
   seadDebugMenuSkinBase.h

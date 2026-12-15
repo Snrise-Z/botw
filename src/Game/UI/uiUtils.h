@@ -4,6 +4,9 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "Game/Actor/actWeapon.h"
+#include "Game/UI/uiArmorInfo.h"
+#include "Game/UI/uiCookEffectDisplayInfo.h"
+#include "Game/UI/uiDropMaterialList.h"
 #include "Game/UI/uiRuneAppDisplayInfo.h"
 
 namespace uking::act {
@@ -65,6 +68,7 @@ act::Player* getPlayerActor(act::Player* player);
 
 enum class EquipmentSlot;
 enum class PouchItemType;
+class ItemSpIconListPart;
 class PouchItem;
 class ScreenEx;
 
@@ -83,6 +87,12 @@ int getItemHitPointRecover(const sead::SafeString& name);
 
 void getWeaponStats(const PouchItem& item, WeaponStats* stats);
 int getBowActorInfoAddValue(const sead::SafeString& name);
+
+/// @return the attack power of the weapon or the guard power of the shield with the given name.
+int getItemAttackOrGuardPower(const sead::SafeString& name, bool is_shield);
+
+/// Fills in the stats of the armour with the given name.
+void getArmorInfo(const sead::SafeString& name, ArmorInfo* info);
 
 int getWeaponInventoryLife(const sead::SafeString& name);
 bool isMasterSwordActorName(const sead::SafeString& name);
@@ -155,6 +165,15 @@ void getBonusName(s32 bonus_id, eui::MessageString& name);
 /// The body (0x7100aa8fcc) has not been decompiled yet; only its signature is known.
 void calcGaugePercent(f32 value, f32 max, f32* out);
 
+/// Collects the drop materials of the actor with the given name into @a out.
+/// The body (0x7100aa7d6c) has not been decompiled yet; only its signature is known.
+void collectDropMaterials(DropMaterialList& out, const sead::SafeString& actor_name, bool flag);
+
+/// Looks up the localized location name of the given map area.
+/// @return whether a localized name was found.
+/// The body (0x7100aa30ac) has not been decompiled yet; only its signature is known.
+s32 getMapAreaLocationString(const sead::SafeString& location, eui::MessageString& out);
+
 /// Returns the gauge control that the given parts layout describes.
 /// The body (0x71009f4ae8) has not been decompiled yet; only its signature is known.
 eui::TraceGaugeControl* findControlByLayoutTyped(ScreenEx* screen, eui::LayoutEx* layout);
@@ -162,6 +181,14 @@ eui::TraceGaugeControl* findControlByLayoutTyped(ScreenEx* screen, eui::LayoutEx
 /// Looks up the align pane with the given name in the given layout.
 /// The body (0x71009b0b44) has not been decompiled yet; only its signature is known.
 nn::ui2d::Pane* findAlignPaneByNameMaybe(eui::LayoutEx* layout, const char* name);
+
+/// Updates the cooking-effect icons and text of @a part from @a info.
+/// The body (0x71009b1d74) has not been decompiled yet; only its signature is known.
+void setCookEffectInfoPart(ItemSpIconListPart* part, const CookEffectDisplayInfo& info);
+
+/// Starts closing the parts layout that @a part was built from.
+/// The body (0x71009b2010) has not been decompiled yet; only its signature is known.
+void requestPartLayoutClose(ItemSpIconListPart* part);
 
 /// Moves @p value towards @p target, limited by the frame delta of @p screen.
 f32 approachFloatByFrameRate(ScreenEx* screen, f32* value, f32 target, f32 speed, f32 max_step,

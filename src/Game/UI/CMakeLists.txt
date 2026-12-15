@@ -4,7 +4,10 @@ target_sources(uking PRIVATE
   AlbumPictureIndexTable.h
   uiAppMapIconPart.cpp
   uiAppMapIconPart.h
+  uiArmorInfo.h
   uiCheckAnimPart.h
+  uiCookEffectDisplayInfo.h
+  uiDropMaterialList.h
   uiDungeonMapState.cpp
   uiDungeonMapState.h
   uiDurationTimer.h
@@ -23,6 +26,7 @@ target_sources(uking PRIVATE
   uiItemSpIconPart.h
   uiItemSpIconListPart.cpp
   uiItemSpIconListPart.h
+  uiItemSpIconNumPart.h
   uiItemUtil.cpp
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
@@ -88,12 +92,16 @@ target_sources(uking PRIVATE
   uiPaneSlideItemMaybe.h
   uiPaAppMapSensorPart.cpp
   uiPaAppMapSensorPart.h
+  uiPaneTable.cpp
+  uiPaneTable.h
   uiPaneTouchChecker.cpp
   uiPaneTouchChecker.h
   uiPaneTouchCheckerTable.cpp
   uiPaneTouchCheckerTable.h
   uiPaPauseSpIconNewPart.cpp
   uiPaPauseSpIconNewPart.h
+  uiPaShopItemNamePart.cpp
+  uiPaShopItemNamePart.h
   uiPaShopMaterialPart.cpp
   uiPaShopMaterialPart.h
   uiPauseMenuDataMgr.cpp
@@ -145,6 +153,10 @@ target_sources(uking PRIVATE
   uiSlideObjectParams.h
   uiTipsMgr.cpp
   uiTipsMgr.h
+  uiTouchFlickGesture.cpp
+  uiTouchFlickGesture.h
+  uiTouchTapGesture.cpp
+  uiTouchTapGesture.h
   uiTrackBlock.h
   uiUtils.cpp
   uiUtils.h

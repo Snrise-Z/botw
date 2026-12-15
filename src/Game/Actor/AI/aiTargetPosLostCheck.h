@@ -12,8 +12,13 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    bool isFailed() const override;
+    bool isFinished() const override;
+    bool isChangeable() const override;
 
 protected:
     // static_param at offset 0x38
@@ -26,6 +31,14 @@ protected:
     const float* mLostRange_s{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
+
+    // 0x60
+    f32 mLostTimer{};
+    // 0x64
+    s32 mLostTimerMin{};
+    // 0x68
+    s32 mLostTimerMax{};
 };
+KSYS_CHECK_SIZE_NX150(TargetPosLostCheck, 0x70);
 
 }  // namespace uking::ai
