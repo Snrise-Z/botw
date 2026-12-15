@@ -11,8 +11,6 @@ namespace uking::ai {
 
 AttackGrave::AttackGrave(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
-// NON_MATCHING: the destructor of mDetonateBombReceiver is called instead of being inlined (it is
-// defined out of line in aiMessageReceiverDetonateBomb.cpp); the teardown performed is identical.
 AttackGrave::~AttackGrave() = default;
 
 bool AttackGrave::init_(sead::Heap* heap) {
