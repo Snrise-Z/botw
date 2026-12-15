@@ -110,7 +110,7 @@ public:
 
     void bindDefaultFrameBuffer(agl::DrawContext* draw_context, bool a) const;
 
-private:
+protected:
     /// The polygon offset values of a single offset type.
     struct PolygonOffset {
         f32 mFactor;  // 0x00

@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionOnLeaveAttackInterval.h"
 
+#include "Game/Actor/actEnemy.h"
+#include "Game/Actor/actEnemyAttackInterval.h"
+
 namespace uking::action {
 
 OnLeaveAttackInterval::OnLeaveAttackInterval(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,11 +14,16 @@ bool OnLeaveAttackInterval::init_(sead::Heap* heap) {
 }
 
 void OnLeaveAttackInterval::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mFlags.set(Flag::Changeable);
 }
 
 void OnLeaveAttackInterval::leave_() {
-    ksys::act::ai::Action::leave_();
+    auto* enemy = static_cast<uking::act::Enemy*>(mActor);
+    if (!enemy)
+        return;
+
+    enemy->mGlobalNoAtkTimer.reset(
+        uking::act::getRandomAttackInterval(1.0f, &enemy->mAttackInterval));
 }
 
 void OnLeaveAttackInterval::loadParams_() {}

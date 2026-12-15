@@ -221,6 +221,7 @@ add_library(aal OBJECT
   src/aal/FinalOutputMeasure.cpp
   src/aal/FixedNamedObj.cpp
   src/aal/FxBase.cpp
+  src/aal/FxReverbI3DL2.cpp
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
   src/aal/GroupFolder.cpp
@@ -283,9 +284,9 @@ add_library(aal OBJECT
   src/SpatialCalculatorPool.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
+  src/dummy.cpp
   src/SpatialSetting.cpp
   src/StopWatch.cpp
-  src/dummy.cpp
   src/System.cpp
 )
 

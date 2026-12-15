@@ -6,6 +6,10 @@ OnetimeChangeableASPlay::OnetimeChangeableASPlay(const InitArg& arg) : OnetimeSt
 
 OnetimeChangeableASPlay::~OnetimeChangeableASPlay() = default;
 
+bool OnetimeChangeableASPlay::isChangeable() const {
+    return true;
+}
+
 bool OnetimeChangeableASPlay::init_(sead::Heap* heap) {
     return OnetimeStopASPlay::init_(heap);
 }
