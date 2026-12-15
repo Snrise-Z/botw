@@ -104,6 +104,10 @@ bool isInEnemyRaceEscapeAttackedActorType(ksys::act::Actor* actor, ksys::act::Ba
 /// @return whether @a actor is in a combat state.
 bool isEnemyInCombatStateMaybe(ksys::act::Actor* actor, bool include_alerted);
 
+/// @return whether the actor referenced by @a link has the "explosives enemy" tag.
+/// The body (0x7100736460) has not been decompiled yet; only its signature is known.
+bool isExplosivesEnemyAILink(ksys::act::BaseProcLink* link);
+
 /// @return whether the actor acquired by @a accessor is currently touching ground.
 bool isBgGroundHitFromAccess(const ksys::act::ActorLinkConstDataAccess& accessor);
 
@@ -305,6 +309,25 @@ void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, 
 /// Sets the movement velocity @a cc should reach during this frame.
 void setCharacterControllerFrameVelocity(ksys::phys::CharacterController* cc,
                                          const sead::Vector3f& velocity);
+
+/// Switches @a cc to the "in air" character state.
+/// The body (0x71006f5538) has not been decompiled yet; only its signature is known.
+void ensureInAirState(ksys::phys::CharacterController* cc);
+
+/// Switches @a cc to the "free moving" character state.
+/// The body (0x71006f54ec) has not been decompiled yet; only its signature is known.
+void ensureFreeMovingState(ksys::phys::CharacterController* cc);
+
+/// Computes the jump speed and jump time needed to reach @a height from @a pos towards
+/// @a target_pos under @a gravity.
+/// The body (0x710072cd88) has not been decompiled yet; only its signature is known.
+void calcJumpSpeedAndTimeForHeight(f32 height, f32* jump_speed, f32* jump_time,
+                                   const sead::Vector3f* pos, const sead::Vector3f* target_pos,
+                                   const sead::Vector3f* gravity);
+
+/// @return the jump speed needed to reach @a height under @a gravity.
+/// The body (0x710072d068) has not been decompiled yet; only its signature is known.
+f32 calcJumpSpeedForHeightMaybe(f32 height, const sead::Vector3f* gravity);
 
 /// Returns whether the accessed actor's LOD state has its flag bit 7 set.
 /// The body (0x7100d13f38) has not been decompiled yet; only its signature is known.

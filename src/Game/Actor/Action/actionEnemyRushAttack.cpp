@@ -153,7 +153,7 @@ void EnemyRushAttack::calc_() {
         nav_mesh->mCharacter->mController->mSpeed = speed;
     }
 
-    if (nav_mesh->mPathQueryHandler) {
+    if (nav_mesh->mHavokAI) {
         RandomMoveAction::calc_();
         cc->updateVelocity(cc->mVelocity);
     }

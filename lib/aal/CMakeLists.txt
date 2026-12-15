@@ -248,6 +248,7 @@ add_library(aal OBJECT
   src/aal/SoundSourceSortFuncs.cpp
   src/aal/SpeakerBalanceUnifier.cpp
   src/aal/SpeakerBalanceUnifierArea.cpp
+  src/aal/SpeakerBalanceUnifierAreaSegment.cpp
   src/aal/SpeakerBalanceUnifierMgr.cpp
   src/aal/StreamingViewer.cpp
   src/aal/SystemAccessor.cpp
@@ -275,11 +276,15 @@ add_library(aal OBJECT
   src/SimpleTimedFader.cpp
   src/SoundSource.cpp
   src/SoundSourceUnifier.cpp
+  src/SoundSourceUnifierSource.cpp
   src/SoundSourceUnifierTarget.cpp
+  src/SpatialCalculator.cpp
   src/SpatialCalculatorFactory.cpp
   src/SpatialCalculatorPool.cpp
   src/SpatialPlayingParam.cpp
   src/SpatialPlayingParamPool.cpp
+  src/SpatialSetting.cpp
+  src/StopWatch.cpp
   src/dummy.cpp
   src/System.cpp
 )
