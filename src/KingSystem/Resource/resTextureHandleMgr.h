@@ -194,6 +194,10 @@ private:
     /// Issues the "RepairAllHandles(ForSync)" task request on the internal task manager.
     void repairAllHandlesForSync();
 
+    /// Enables or disables the periodic repair pass; Flag::ArchiveRebuilding follows the same
+    /// state.
+    void setRepairEnabled(bool enabled);
+
     void x(Unit* unit);
     void x_1(s32* count);
     void x_2();

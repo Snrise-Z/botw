@@ -31,6 +31,7 @@
 #include "KingSystem/Resource/resUnitCallback.h"
 #include "KingSystem/System/GameConfig.h"
 #include "KingSystem/System/OverlayArenaSystem.h"
+#include "KingSystem/System/Patrol.h"
 #include "KingSystem/System/PlayReportMgr.h"
 #include "KingSystem/Utils/HeapUtil.h"
 #include "KingSystem/Utils/SafeDelete.h"
@@ -442,6 +443,28 @@ void ResourceMgrTask::clearAllCaches(OverlayArena* arena) {
     mResourceMemoryTaskMgr->submitRequest(task_mgr_request);
 }
 
+void ResourceMgrTask::requestClearAllCachesAndTexHandleCache() {
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane5));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane4));
+    mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane3));
+
+    MemoryTaskRequest req;
+    req.mLaneId = u8(LaneId::Lane9);
+    req.mHasHandle = true;
+    req.mSynchronous = true;
+    req.mThread = mResourceMemoryThread;
+    req.mDelegate = &mClearAllCachesFn;
+    req.mName = "ClearAllCaches";
+    req.mDeleteImmediately = false;
+    req.mCount = -1;
+
+    TaskMgrRequest task_mgr_request;
+    task_mgr_request.request = &req;
+    mResourceMemoryTaskMgr->submitRequest(task_mgr_request);
+
+    mTexHandleMgr->clearAllCache();
+}
+
 void ResourceMgrTask::requestClearAllCaches() {
     mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane5));
     mResourceControlThread->getTaskQueue()->waitForLaneToEmpty(u8(LaneId::Lane4));
@@ -502,6 +525,40 @@ void ResourceMgrTask::registerFactory(sead::ResourceFactory* factory,
 void ResourceMgrTask::unregisterFactory(sead::ResourceFactory* factory) {
     auto lock = sead::makeScopedLock(mFactoryCS);
     sead::ResourceMgr::instance()->unregisterFactory(factory);
+}
+
+// NON_MATCHING: codegen only. The stack slots for the extension string and the delimiter string,
+// the loop register allocation, and the trailing increment of the search offset are arranged
+// differently; every call, the control flow and the result are identical.
+s32 ResourceMgrTask::getCacheIdx(const sead::SafeString& path) const {
+    sead::FixedSafeString<128> extension;
+    sead::FixedStringBuilder<128> builder;
+    builder.copy(path.cstr());
+    if (!getResourceExtension(extension, builder)) {
+        const s32 idx = mExtensions1.binarySearch(&path);
+        if (idx != -1)
+            return idx;
+
+        stubbedLogFunction();
+        return mDefaultCacheIdx;
+    }
+
+    const sead::SafeString delimiters = ".";
+    s32 offset = 0;
+    const s32 end = extension.calcLength() + 1;
+    do {
+        const sead::SafeString part = extension.getPart(offset);
+        const s32 idx = mExtensions1.binarySearch(&part);
+        if (idx != -1)
+            return idx;
+
+        s32 dot = offset;
+        while (dot < extension.calcLength() && !delimiters.include(extension.at(dot)))
+            ++dot;
+        offset = dot + 1;
+    } while (offset != end);
+
+    return mDefaultCacheIdx;
 }
 
 void ResourceMgrTask::cancelTasks() {
@@ -1666,6 +1723,11 @@ void ResourceMgrTask::repairAllHandlesForSync() {
         mTexHandleMgr->repairAllHandlesForSync();
 }
 
+void ResourceMgrTask::setTexHandleMgrRepairEnabled(bool enabled) {
+    if (mTexHandleMgr)
+        mTexHandleMgr->setRepairEnabled(enabled);
+}
+
 bool ResourceMgrTask::isTexHandleMgrFlag2Set() const {
     return mTexHandleMgr->isFlag2Set();
 }
@@ -1675,9 +1737,8 @@ void ResourceMgrTask::registerTexUnit(TextureHandleMgr::Unit* unit) {
 }
 
 namespace {
-/// Whether the compacted heaps should be rebuilt after a successful compaction step.
-/// Marked volatile because the function that sets it has not been decompiled yet, so no writer is
-/// visible in this translation unit and the compiler would otherwise fold the flag to false.
+/// Whether the compacted heaps should rebuild their free lists after a successful compaction
+/// step. Enabled in patrol mode by initTexHandleMgr().
 volatile bool sRebuildHeapsAfterCompaction = false;
 }  // namespace
 
@@ -1707,6 +1768,15 @@ void ResourceMgrTask::compactionThreadFunc(sead::Thread* thread, sead::MessageQu
         if (mCounter.isFlagSet())
             mCompactedHeapMip0->rebuildFreeLists("Mip0", true);
     }
+}
+
+bool ResourceMgrTask::initTexHandleMgr() {
+    mTexHandleMgr->xx();
+
+    if (!sRebuildHeapsAfterCompaction)
+        sRebuildHeapsAfterCompaction = Patrol::instance() && Patrol::instance()->mIsPatrol;
+
+    return true;
 }
 
 // NON_MATCHING: the compiler folds the trailing 0x750 header size into the factory's size

@@ -127,7 +127,8 @@ public:
     void requestClearAllCachesAndTexHandleCache();
     void requestClearAllCaches();
     void requestClearAllCachesForSync();
-    void texHandleMgrSetSomeFlags(bool flag);
+    bool initTexHandleMgr();
+    void setTexHandleMgrRepairEnabled(bool enabled);
     bool isOutOfMemory() const;
     bool return1();
     OverlayArena* getTexHandleMgrArena() const;
