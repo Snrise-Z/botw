@@ -61464,12 +61464,12 @@ Address,Quality,Size,Name
 0x0000007100a8c5a8,m,000272,_ZN5uking18PosTrackerUploader12queueCleanUpEv
 0x0000007100a8c6b8,m,000184,_ZN5uking18PosTrackerUploader9doCleanUpEPv
 0x0000007100a8c770,U,000736,uking::PosTrackerUploader::postTrackBlock
-0x0000007100a8ca50,U,000104,uking::PosTrackerUploader::onPostObjectDone
+0x0000007100a8ca50,O,000104,_ZN5uking18PosTrackerUploader16onPostObjectDoneEv
 0x0000007100a8cab8,U,000020,
 0x0000007100a8cacc,L,000380,_ZN2nn3nex30_DDL_DataStorePreparePostParamD2Ev
 0x0000007100a8cc48,U,000688,uking::PosTrackerUploader::postSaveData
 0x0000007100a8cef8,U,000248,uking::PosTrackerUploader::acquireNexUniqueId
-0x0000007100a8cff0,U,000104,uking::PosTrackerUploader::onAcquireNexUniqueIdDone
+0x0000007100a8cff0,O,000104,_ZN5uking18PosTrackerUploader24onAcquireNexUniqueIdDoneEv
 0x0000007100a8d058,m,000488,_ZN5uking18PosTrackerUploader13initNexThreadEv
 0x0000007100a8d240,O,000188,_ZN5uking18PosTrackerUploader9doUpload1Ev
 0x0000007100a8d2fc,U,000248,uking::loadNetworkServiceAccountIdToken
