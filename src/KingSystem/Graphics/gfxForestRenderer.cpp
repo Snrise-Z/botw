@@ -1,17 +1,20 @@
 #include "KingSystem/Graphics/gfxForestRenderer.h"
 
 #include <gsys/gsysModel.h>
+#include <gsys/gsysModelEnum.h>
 #include <gsys/gsysModelResource.h>
 #include <gsys/gsysModelUnit.h>
 #include <gsys/gsysModelUnitDrawArray.h>
 #include <gsys/gsysParticleMgr.h>
 #include <heap/seadExpHeap.h>
+#include <prim/seadBitFlag.h>
 #include <thread/seadThread.h>
 #include <time/seadTickSpan.h>
 
 #include "KingSystem/Effect/eftEffectModelMgr.h"
 #include "KingSystem/Effect/eftSystem.h"
 #include "KingSystem/Effect/eftVfxSystemLayout.h"
+#include "KingSystem/Graphics/gfxUkingModelRenderOptionsMgr.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/Resource/resModelResource.h"
 #include "KingSystem/System/StageInfo.h"
@@ -24,6 +27,12 @@ namespace ksys::gfx {
 static bool sSuppressForestRenderer = false;
 static bool sAllowForestModelLoad = false;
 static bool sSuppressForestDraw = false;
+
+/// The heap that the graphics system uses to allocate the forest model units and their resources.
+sead::Heap* sModelHeap;
+
+/// The number of vertices submitted by the renderer; kept as the maximum across frames.
+static u32 sNumVertices;
 
 /// Model resource names, one per entry of mResHandles.
 static const char* const sModelNames[25] = {
@@ -288,6 +297,268 @@ void ForestRenderer::requestDraw() {
     ModelBinding& binding = mModelPair.mModels[clamped];
     if (binding.mBound == 2)
         binding.mModel->requestDraw();
+}
+
+// NON_MATCHING: register allocation, branch selection and the unrolling of the instance/unit loops
+// differ; the same operations are performed in the same order. The graphics model manager that owns
+// the heap used here is not decompiled yet, so the heap is read through a global pointer.
+bool ForestRenderer::invoked2(void* arg) {
+    const s32 index = mModelPair.mCount;
+    const s32 clamped = u32(index) < 2 ? index : 0;
+    ModelBinding& binding = mModelPair.mModels[clamped];
+
+    binding.mTextures.finalize();
+    if (binding.mModel)
+        binding.mModel->clear();
+    binding.mBound = 1;
+
+    u64 view_mask = 0;
+    for (s32 i = 0; i < mInstanceArray.mCount; ++i) {
+        Instance& instance = mInstanceArray.mInstances[i];
+        for (s32 j = 0; j < instance.mNumUnits; ++j) {
+            Unit& unit = instance.mUnits[j];
+            if (unit.mState == 3)
+                view_mask |= unit.mVertexBuffer;
+        }
+    }
+
+    u32 tree_mask = 0;
+    for (s32 i = 0; i < mItemArray.mCount; ++i) {
+        Item& item = mItemArray.mItems[i];
+        if (item.mState != 3)
+            continue;
+        if (!((u64{1} << item.mViewIndex) & view_mask))
+            continue;
+
+        const u32 visible = (mFlags >> 13) & 1;
+        sead::Heap* heap = sModelHeap;
+        if (item.mVisible != visible) {
+            item.mVisible = static_cast<u8>(visible);
+            item.mUnit->resetRenderViewOption(static_cast<gsys::ModelEnum::RenderViewOption>(0),
+                                              -1);
+            item.mUnit->resetRenderOption(static_cast<gsys::ModelEnum::RenderOption>(2));
+            ksys::gfx::UkingModelRenderOptionsMgr::instance()->setUpModel(item.mUnit,
+                                                                          item.mVisible ^ 1);
+        }
+        binding.mModel->pushBack(item.mUnit, false, heap);
+        tree_mask |= 1u << item.mTreeIndex;
+    }
+
+    binding.bind(mResHandles, tree_mask);
+
+    const u32 old_vertices = sNumVertices;
+    sNumVertices = 0;
+    mCS.lock();
+    for (s32 i = 0; i < mItemArray.mCount; ++i) {
+        Item& item = mItemArray.mItems[i];
+        if (item.mState != 3)
+            continue;
+        for (s32 j = 0; j < mInstanceArray.mCount; ++j)
+            mInstanceArray.mInstances[j].addDrawUnits(item);
+    }
+    mCS.unlock();
+    if (sNumVertices < old_vertices)
+        sNumVertices = old_vertices;
+
+    ++mState;
+    return true;
+}
+
+// NON_MATCHING: register allocation, branch selection and the unrolling of the instance/unit loops
+// differ; the same operations are performed in the same order. The graphics model manager that owns
+// the heap used here is not decompiled yet, so the heap is read through a global pointer.
+bool ForestRenderer::invoked3(void* arg) {
+    const s32 index = mModelPair.mCount;
+    const s32 clamped = u32(index) < 2 ? index : 0;
+    ModelBinding& binding = mModelPair.mModels[clamped];
+
+    mPhase = 0;
+    binding.mTextures.finalize();
+    if (binding.mModel)
+        binding.mModel->clear();
+    binding.mBound = 1;
+
+    u64 view_mask = 0;
+    u32 resource_mask = 0;
+    mPhase = 1;
+    if (mInstanceArray.mCount != 0) {
+        for (s32 i = 0; i < mInstanceArray.mCount; ++i)
+            mInstanceArray.mInstances[i].updateDrawObjects(mDrawObjMgr);
+
+        mPhase = 2;
+        for (s32 i = 0; i < mInstanceArray.mCount; ++i) {
+            Instance& instance = mInstanceArray.mInstances[i];
+
+            u64 mask = 0;
+            for (s32 j = 0; j < instance.mNumUnits; ++j) {
+                Unit& unit = instance.mUnits[j];
+                if (unit.mState == 3)
+                    mask |= unit.mVertexBuffer;
+            }
+
+            sead::FormatFixedSafeString<256> str;
+            for (s32 b = 0; b < 64; ++b) {
+                if ((b & 7) == 0)
+                    str.append(" ");
+                else
+                    str.append((mask & (u64{1} << (63 - b))) ? "1" : "0");
+            }
+
+            for (s32 j = 0; j < instance.mNumUnits; ++j) {
+                Unit& unit = instance.mUnits[j];
+                if (unit.mState == 3) {
+                    view_mask |= unit.mVertexBuffer;
+                    resource_mask |= unit.mNumVertices;
+                }
+            }
+        }
+    } else {
+        mPhase = 2;
+    }
+
+    // Release the items that are not drawn for any of the current views.
+    mPhase = 3;
+    mCS.lock();
+    for (s32 i = 0; i < mItemArray.mCount; ++i) {
+        Item& item = mItemArray.mItems[i];
+        if (item.mState > 1 && !((u64{1} << item.mViewIndex) & view_mask)) {
+            item.mState = 4;
+            delete item.mUnit;
+            item.mUnit = nullptr;
+            item.mViewIndex = -1;
+            item.mTreeIndex = -1;
+            item.mModelName = nullptr;
+            item.mTree = 0;
+            item.mNumDrawUnits = 0;
+            item.mVisible = 0;
+            item.mState = 1;
+        }
+    }
+    mCS.unlock();
+
+    // Unload the resources that are no longer used.
+    mPhase = 4;
+    for (s32 i = 0; i < mResHandles.size(); ++i) {
+        ModelResHandle& handle = mResHandles[i];
+        if (((1u << i) & resource_mask) == 0 && handle.mState != 1) {
+            handle.mState = 4;
+            if (handle.mEffectModel) {
+                if (eft::System* system = eft::System::instance()) {
+                    system->getEffectModelMgr().requestDeleteModel(nullptr, handle.mEffectModel);
+                    system->getEffectModelMgr().release(nullptr, handle.mEffectModel);
+                    handle.mEffectModel = nullptr;
+                }
+            }
+            handle.mHandle.requestUnload2();
+            handle.mState = 1;
+        }
+    }
+
+    // Load the resources that are used and remember whether they all loaded.
+    mPhase = 5;
+    bool loaded = true;
+    for (s32 i = 0; i < mResHandles.size(); ++i) {
+        if ((1u << i) & resource_mask)
+            loaded &= mResHandles[i].loadModel();
+    }
+    if (loaded)
+        mFlags &= ~4u;
+    else
+        mFlags |= 4u;
+
+    // Create the model units for the views that need them.
+    mPhase = 6;
+    const s32 num_views = sead::BitFlagUtil::countOnBit(static_cast<u32>(view_mask)) +
+                          sead::BitFlagUtil::countOnBit(static_cast<u32>(view_mask >> 32));
+    if (num_views >= 1) {
+        s32 n = 0;
+        while (true) {
+            mCS.lock();
+            ++n;
+            const s32 view = sead::BitFlagUtil::findOnBitFromRight64(view_mask, n);
+            if (view < 0) {
+                mCS.unlock();
+                break;
+            }
+
+            Item* item = nullptr;
+            if (mItemArray.mCount != 0) {
+                for (s32 i = 0; i < mItemArray.mCount; ++i) {
+                    Item& it = mItemArray.mItems[i];
+                    if (it.mState > 1 && it.mViewIndex == view) {
+                        item = &it;
+                        break;
+                    }
+                }
+                if (!item) {
+                    for (s32 i = 0; i < mItemArray.mCount; ++i) {
+                        Item& it = mItemArray.mItems[i];
+                        if (it.mState <= 1) {
+                            item = &it;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!item) {
+                mCS.unlock();
+                break;
+            }
+
+            if (item->mState < 2 || item->mState == 5)
+                item->createModelUnit(view, mResHandles);
+
+            mCS.unlock();
+            if (n >= num_views)
+                break;
+        }
+    }
+
+    // Push the model units of the drawn items into the model.
+    mPhase = 7;
+    u32 tree_mask = 0;
+    for (s32 i = 0; i < mItemArray.mCount; ++i) {
+        Item& item = mItemArray.mItems[i];
+        if (item.mState != 3)
+            continue;
+        if (!((u64{1} << item.mViewIndex) & view_mask))
+            continue;
+
+        const u32 visible = (mFlags >> 13) & 1;
+        sead::Heap* heap = sModelHeap;
+        if (item.mVisible != visible) {
+            item.mVisible = static_cast<u8>(visible);
+            item.mUnit->resetRenderViewOption(static_cast<gsys::ModelEnum::RenderViewOption>(0),
+                                              -1);
+            item.mUnit->resetRenderOption(static_cast<gsys::ModelEnum::RenderOption>(2));
+            ksys::gfx::UkingModelRenderOptionsMgr::instance()->setUpModel(item.mUnit,
+                                                                          item.mVisible ^ 1);
+        }
+        binding.mModel->pushBack(item.mUnit, false, heap);
+        tree_mask |= 1u << item.mTreeIndex;
+    }
+    binding.bind(mResHandles, tree_mask);
+
+    mPhase = 8;
+    const u32 old_vertices = sNumVertices;
+    sNumVertices = 0;
+    mCS.lock();
+    for (s32 i = 0; i < mItemArray.mCount; ++i) {
+        Item& item = mItemArray.mItems[i];
+        if (item.mState != 3)
+            continue;
+        for (s32 j = 0; j < mInstanceArray.mCount; ++j)
+            mInstanceArray.mInstances[j].addDrawUnits(item);
+    }
+    mCS.unlock();
+    if (sNumVertices < old_vertices)
+        sNumVertices = old_vertices;
+
+    mPhase = 9;
+    ++mState;
+    mPhase = 0;
+    return false;
 }
 
 ForestRenderer::ForestRenderer()

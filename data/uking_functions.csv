@@ -81600,8 +81600,8 @@ Address,Quality,Size,Name
 0x0000007100f01ab4,U,000012,
 0x0000007100f01ac0,U,000012,
 0x0000007100f01acc,O,000300,_ZN4ksys3gfx14ForestRendererC1Ev
-0x0000007100f01bf8,U,000768,ksys::gfx::ForestRenderer::invoked2
-0x0000007100f01ef8,U,002656,ksys::gfx::ForestRenderer::invoked3
+0x0000007100f01bf8,M,000768,_ZN4ksys3gfx14ForestRenderer8invoked2EPv
+0x0000007100f01ef8,M,002656,_ZN4ksys3gfx14ForestRenderer8invoked3EPv
 0x0000007100f02958,m,000744,_ZN4ksys3gfx14ForestRendererD1Ev
 0x0000007100f02c40,U,000328,
 0x0000007100f02d88,O,000036,_ZN4ksys3gfx14ForestRendererD0Ev
