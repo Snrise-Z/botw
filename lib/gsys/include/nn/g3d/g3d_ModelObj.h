@@ -1,9 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-
-#include "nn/g3d/MaterialObj.h"
-#include "nn/g3d/ShapeObj.h"
+#include <g3d/aglShapeObj.h>
 
 namespace gsys {
 class ModelRenderUnitNW;
@@ -11,7 +9,9 @@ class ModelRenderUnitNW;
 
 namespace nn::g3d {
 
+class MaterialObj;
 class ResModel;
+class ShapeObj;
 class SkeletonObj;
 
 /// The runtime model object of a g3d model.
@@ -21,10 +21,7 @@ public:
 
     s32 GetNumShapes() const { return m_NumShapes; }
 
-    ShapeObj* GetShapeObj(int index) const { return &m_Shapes[index]; }
-    MaterialObj* GetMaterialObj(int index) const { return &m_Materials[index]; }
-
-    s32 get_8c() const { return _8c; }
+    s32 getCurrentLod() const { return mCurrentLod; }
 
 private:
     friend class ::gsys::ModelRenderUnitNW;
@@ -54,7 +51,8 @@ private:
     void* _78;
     void* _80;
     bool _88;
-    int _8c;
+    /// The level of detail the model object currently renders.
+    int mCurrentLod;
 };
 
 }  // namespace nn::g3d

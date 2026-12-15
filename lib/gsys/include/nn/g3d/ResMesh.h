@@ -3,7 +3,6 @@
 #include <basis/seadTypes.h>
 
 #include "KingSystem/Utils/Types.h"
-#include "nn/g3d/ShapeObj.h"
 
 namespace nn::g3d {
 

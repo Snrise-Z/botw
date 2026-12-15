@@ -130,7 +130,6 @@ add_library(gsys OBJECT
   include/nn/g3d/BoneVisibilityAnimObj.h
   include/nn/g3d/CullingContext.h
   include/nn/g3d/MaterialAnimObj.h
-  include/nn/g3d/MaterialObj.h
   include/nn/g3d/ModelObjResView.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
@@ -144,7 +143,6 @@ add_library(gsys OBJECT
   include/nn/g3d/ResShadingModel.h
   include/nn/g3d/ResShape.h
   include/nn/g3d/ResSkeletalAnimData.h
-  include/nn/g3d/ShapeObj.h
   include/nn/g3d/SkeletalAnimObj.h
   include/nn/g3d/SkeletonData.h
   include/nn/g3d/SubMeshRange.h
@@ -235,7 +233,7 @@ add_library(gsys OBJECT
 target_compile_options(gsys PRIVATE -fno-exceptions)
 target_compile_options(gsys PRIVATE -fno-strict-aliasing)
 target_compile_options(gsys PRIVATE -Wno-invalid-offsetof)
-target_include_directories(gsys PUBLIC include/ PRIVATE ../../src)
+target_include_directories(gsys PUBLIC include/ PRIVATE ../../src ${CMAKE_CURRENT_SOURCE_DIR}/../NintendoSDK/include)
 
 if(NOT TARGET sead)
   add_subdirectory(../sead)
