@@ -9,9 +9,6 @@ namespace uking::action {
 // field is initialised to the same value. Codegen only.
 GanonThrowMultiIce::GanonThrowMultiIce(const InitArg& arg) : GanonThrowFireBall(arg) {}
 
-// NON_MATCHING: the compiler omits the (redundant for a most-derived object) store of the derived
-// vtable pointer, leaving only the tail call to the base destructor; destruction order is
-// unchanged. Codegen only.
 GanonThrowMultiIce::~GanonThrowMultiIce() = default;
 
 bool GanonThrowMultiIce::init_(sead::Heap* heap) {
