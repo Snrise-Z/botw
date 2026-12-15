@@ -98,6 +98,11 @@ public:
     /* 0xa0 */ sead::Matrix34f mMtx = sead::Matrix34f::ident;
     const sead::Matrix34f& getMtx() const { return mMtx; }
 
+    /// Writes the center of mass of the controller's rigid body, in local space, to @a out.
+    void getRigidBodyCenterOfMassInLocal(sead::Vector3f* out) const;
+    /// Writes the transform of the controller's rigid body to @a out.
+    void getRigidBodyTransform(sead::Matrix34f* out) const;
+
 private:
     u8 _d0[0x114 - 0xd0];  // 0x0d0
 
