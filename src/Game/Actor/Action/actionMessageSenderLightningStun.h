@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/System/actSpinLock.h"
 #include "Game/Actor/actMessageSender.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
@@ -16,11 +17,15 @@ public:
 
     void* getUserData() override;
 
+    /// Payload shared with the receiving thread; the link and the radius may only be read while
+    /// the lock is held.
     struct Payload {
         // 0x00
         ksys::act::BaseProcLink mLink;
         // 0x10
         f32 mRadius{};
+        // 0x14
+        act::SpinLock mLock;
     };
 
     // 0x18

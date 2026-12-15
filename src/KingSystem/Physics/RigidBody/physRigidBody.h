@@ -5,6 +5,7 @@
 #include <heap/seadDisposer.h>
 #include <math/seadBoundBox.h>
 #include <math/seadMathCalcCommon.h>
+#include <prim/seadDelegate.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadTypedBitFlag.h>
 #include <thread/seadAtomic.h>
@@ -684,5 +685,11 @@ protected:
     RigidBodyContactCallback* mContactCallback = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(RigidBody, 0xD0);
+
+/// Returns whether @a body is in contact with a rigid body that satisfies @a predicate and stores
+/// that body in @a other_body. If @a predicate is null, every contact is accepted.
+/// The body (0x7100eeb078) has not been decompiled yet; only its signature is known.
+bool findCollidingBody(RigidBody* body, RigidBody** other_body,
+                       sead::IDelegate2R<RigidBody*, RigidBody*, bool>* predicate);
 
 }  // namespace ksys::phys
