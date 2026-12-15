@@ -64,7 +64,9 @@ public:
     void createSubMeshInfo(sead::Heap* heap);
     static int getPriorityHintFromType(ModelEnum::PriorityHintType type, bool negative);
 
-private:
+    G3dResShapeEx* getShapeData() const { return mShapeData; }
+
+protected:
     /// Per-view state of the shape's sub mesh culling.
     struct SubMeshInfo {
         nn::g3d::SubMeshRange* mSubMeshRanges;  // 0x00

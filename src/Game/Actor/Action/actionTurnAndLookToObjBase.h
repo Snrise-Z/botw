@@ -49,7 +49,9 @@ protected:
 
     // The default look-at position used when the target is a fixed point in front of the actor.
     /* 0x20 */ sead::Vector3f mLookAtPos{0.0f, 1.5f, 100.0f};
-    /* 0x2c */ f32 _2c = 3.0f;
+    /// Absolute yaw difference (in degrees) used by the turn update to decide how the actor is
+    /// rotated towards the target.
+    /* 0x2c */ f32 mYawDiffThreshold = 3.0f;
     /* 0x30 */ int mObjectId = 0;
     /* 0x34 */ int mFaceId = 0;
     /* 0x38 */ sead::Vector3f mTargetDir = sead::Vector3f::zero;

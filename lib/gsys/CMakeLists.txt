@@ -54,8 +54,12 @@ add_library(gsys OBJECT
   include/gsys/gsysModelEnvInfo.h
   include/gsys/gsysModelJobQueue.h
   include/gsys/gsysModelMgr.h
+  include/gsys/gsysModelOcclusionQuery.h
   include/gsys/gsysModelProceduralShape.h
+  include/gsys/gsysModelRenderCache.h
   include/gsys/gsysModelRenderStatistics.h
+  include/gsys/gsysModelRenderUnitNWArray.h
+  include/gsys/gsysModelRenderUnitNWOverride.h
   include/gsys/gsysModelRigRttiBase.h
   include/gsys/gsysModelSceneBuffer.h
   include/gsys/gsysModelSceneComponent.h
@@ -183,10 +187,15 @@ add_library(gsys OBJECT
   src/gsys/gsysModelJobQueue.cpp
   src/gsys/gsysModelMgr.cpp
   src/gsys/gsysModelNW.cpp
+  src/gsys/gsysModelOcclusionQuery.cpp
+  src/gsys/gsysModelProceduralShape.cpp
   src/gsys/gsysModelRenderContext.cpp
   src/gsys/gsysModelRenderQueue.cpp
+  src/gsys/gsysModelRenderUnit.cpp
   src/gsys/gsysModelRenderUnitNW.cpp
   src/gsys/gsysModelRenderUnitNodeArray.cpp
+  src/gsys/gsysModelRenderUnitNWArray.cpp
+  src/gsys/gsysModelRenderUnitNWOverride.cpp
   src/gsys/gsysModelRenderUnitProcedural.cpp
   src/gsys/gsysModelResource.cpp
   src/gsys/gsysModelScene.cpp
