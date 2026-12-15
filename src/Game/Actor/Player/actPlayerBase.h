@@ -248,13 +248,13 @@ public:
     virtual bool isShieldEquipped();                                                 // 0x868
     virtual bool isBowEquipped();                                                    // 0x870
     virtual void getWeaponType();                                                    // 0x878
-    virtual void getArmorNameOrDefault();                                            // 0x880
+    virtual void getArmorNameOrDefault(s32 slot, sead::BufferedSafeString* out);     // 0x880
     virtual void getEquippedSword();                                                 // 0x888
     virtual void getEquippedShield();                                                // 0x890
     virtual void getEquippedBow();                                                   // 0x898
     virtual void getArmorActor();                                                    // 0x8a0
     virtual void acquireArmorActor();                                                // 0x8a8
-    virtual void getArmorDyeColorMaybe();                                            // 0x8b0
+    virtual u32 getArmorDyeColorMaybe(s32 slot);                                     // 0x8b0
     virtual void getNumEquippedDyeableArmors();                                      // 0x8b8
     virtual bool isAnyArmorSlotEmpty();                                              // 0x8c0
     virtual bool isEquippedDyedArmor();                                              // 0x8c8

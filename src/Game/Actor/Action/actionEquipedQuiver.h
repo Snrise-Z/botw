@@ -15,6 +15,10 @@ public:
 
 protected:
     void calc_() override;
+
+private:
+    /// Writes the number of arrows of the currently selected type into @a arrow_num.
+    bool getArrowNum(s32* arrow_num);
 };
 
 }  // namespace uking::action
