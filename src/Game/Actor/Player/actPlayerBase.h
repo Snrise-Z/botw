@@ -97,6 +97,10 @@ public:
     static bool isWaterFallActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isLargeDamageActive(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isShieldSurfing(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player is charging an attack (0x710084f030).
+    static bool isDoingChargeAttack(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player's spin attack is active (0x710084e8a8).
+    static bool isSpinAttackActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the player is shield riding on the ground.
     static bool isShieldRideOnGround(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the ground the player is standing on does not damage the shield.
