@@ -295,6 +295,7 @@ public:
     BaseProcLink& getCreateArgBaseProcLink() { return mCreateArgBaseProcLink; }
     void sendMessage(const MesTransceiverId& dest, const MessageType& type, void* user_data,
                      bool ack);
+    bool sendMessage(IMessageBroker& broker, const MessageType& type, void* user_data, bool ack);
     bool sendMessageMaybe(const MesTransceiverId& dest, const MessageType& type, void* user_data,
                           bool ack);
 

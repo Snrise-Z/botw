@@ -422,6 +422,219 @@ bool ResourceUnit::isCacheClearRequested() const {
     return mStatusFlags.isOn(StatusFlag::CacheClearRequested);
 }
 
+// NON_MATCHING: codegen only: with the original's maximum-alignment clamp and EntryFactoryBase
+// cast in place, the remaining differences are that clang lowers the status switch to range
+// checks instead of the original jump table, assigns the heap, alignment and resource temporaries
+// to different registers, and evaluates the heap-size sum in 32-bit rather than 64-bit, so a few
+// independent loads and helper calls are scheduled differently.
+void ResourceUnit::reallocate(void* buffer) {
+    if (returnFalse())
+        stubbedLogFunction();
+
+    // The alignment used for the relocated resource's data buffer. Compressed resources keep the
+    // absolute alignment while uncompressed ones preserve its sign; the alignment is clamped to a
+    // minimum of 32, as the loader does.
+    const s32 alignment = mLoadArg.load_data_alignment;
+    const s32 signed_alignment =
+        sead::Mathi::fitSign(sead::Mathi::max(sead::Mathi::abs(alignment), 32), alignment);
+    const s32 positive_alignment = sead::Mathi::max(alignment, 32);
+    const s32 load_data_alignment =
+        mFlags.isOn(Flag::Compressed) ? positive_alignment : signed_alignment;
+
+    sead::Heap* heap = mHeap;
+    if (!heap) {
+        stubbedLogFunction();
+        return;
+    }
+
+    const u32 size = heap->getSize() + load_data_alignment + 8;
+    if (size == 0) {
+        stubbedLogFunction();
+        return;
+    }
+
+    // Try to give the relocated resource a fresh dual heap; if that is not possible, fall back to
+    // rebuilding it on its current heap.
+    sead::Heap* new_heap;
+    if (mArena2->isFreeBlockAvailable(heap, size)) {
+        new_heap =
+            mArena2->makeDualHeap(size, mPath, sead::Heap::cHeapDirection_Forward, nullptr, true);
+    } else if (mArena2->isDefragmentationPossible(heap, size)) {
+        new_heap = nullptr;
+    } else {
+        if (returnFalse())
+            stubbedLogFunction();
+        return;
+    }
+
+    switch (mStatus) {
+    case Status::Loading:
+        mTask1.removeFromQueue();
+        mArchiveRes = nullptr;
+        mArchiveResHandle.requestUnload();
+        if (mTask1.getStatus() == Task::Status::RemovedFromQueue) {
+            mStatus = Status::Idle;
+            stubbedLogFunction();
+            return;
+        }
+        if ((mStatus.value() & ~1) == Status::Loaded) {
+            if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+                mStatus = Status::Destroying;
+                resource->onDestroy();
+            }
+        }
+        mStatus = Status::Idle;
+        break;
+
+    case Status::Parsed:
+    case Status::ParseFailed:
+        if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+            mStatus = Status::Finalizing;
+            if (!resource->finalize())
+                mStatus = Status::FinalizeFailed;
+            mCounter.storeNonAtomic(0);
+            mEvent.resetSignal();
+        }
+        mStatus = Status::Loaded;
+        [[fallthrough]];
+
+    case Status::Loaded:
+    case Status::LoadFailed:
+        if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+            mStatus = Status::Destroying;
+            resource->onDestroy();
+        }
+        mStatus = Status::Idle;
+        break;
+
+    case Status::Idle:
+    case Status::Unloaded:
+    case Status::Destroying:
+    case Status::FinalizeFailed:
+    case Status::Finalizing:
+    case Status::ResourceDestroyPending:
+    case Status::ResourceDestroying:
+    case Status::Parsing:
+    case Status::FinishingParse:
+    case Status::ParseFinished:
+    case Status::ParseFinishFailed:
+    default:
+        stubbedLogFunction();
+        return;
+    }
+
+    u32 resource_size = 0;
+    if (auto* resource = sead::DynamicCast<sead::DirectResource>(mResource)) {
+        resource_size = resource->getRawSize();
+        if (new_heap) {
+            u8* data;
+            if (auto* factory = sead::DynamicCast<EntryFactoryBase>(mLoadArg.factory)) {
+                auto* instance = factory->newResource_(new_heap, 8);
+                data = new (new_heap, load_data_alignment) u8[resource_size];
+                if (instance) {
+                    sead::ScopedCurrentHeapSetter setter(new_heap);
+                    delete instance;
+                }
+            } else {
+                data = new (new_heap, load_data_alignment) u8[resource_size];
+            }
+            memcpy(data, resource->getRawData(), resource_size);
+            mLoadArg.load_data_buffer = data;
+        } else {
+            memcpy(buffer, resource->getRawData(), resource_size);
+        }
+    } else {
+        stubbedLogFunction();
+    }
+
+    mStatus = Status::Unloaded;
+
+    if (mHeap) {
+        mTask2.removeFromQueue();
+
+        if (mStatusFlags.isOn(StatusFlag::ArenaSizeAdded)) {
+            mArena1->addSize(-s32(mHeap->getSize()));
+            mStatusFlags.reset(StatusFlag::ArenaSizeAdded);
+        }
+
+        {
+            sead::ScopedCurrentHeapSetter heap_setter(mHeap);
+            if (mStatus == Status::Unloaded && mResource) {
+                sead::ResourceMgr::instance()->unload(mResource);
+                mResource = nullptr;
+            }
+        }
+        ResourceMgrTask::instance()->removeUnitFromArena(&mHeap, nullptr, mArena2);
+        mHeap = nullptr;
+    }
+
+    mArchiveRes = nullptr;
+    mLoadArg.load_data_buffer_size = resource_size;
+    mAllocSize = resource_size;
+
+    if (new_heap) {
+        mHeap = new_heap;
+        mLoadArg.instance_heap = new_heap;
+        mLoadArg.load_data_heap = new_heap;
+    } else {
+        new_heap =
+            mArena2->makeDualHeap(size, mPath, sead::Heap::cHeapDirection_Forward, nullptr, true);
+        if (!new_heap)
+            return;
+
+        mHeap = new_heap;
+        mLoadArg.instance_heap = new_heap;
+        mLoadArg.load_data_heap = new_heap;
+
+        if (buffer) {
+            sead::DirectResource* instance = nullptr;
+            if (auto* factory = sead::DynamicCast<EntryFactoryBase>(mLoadArg.factory))
+                instance = factory->newResource_(mHeap, 8);
+
+            auto* data = new (mHeap, load_data_alignment) u8[resource_size];
+            if (instance) {
+                sead::ScopedCurrentHeapSetter setter(mHeap);
+                delete instance;
+            }
+            memcpy(data, buffer, resource_size);
+            mLoadArg.load_data_buffer = data;
+        }
+    }
+
+    sead::ResourceMgr::CreateArg create_arg;
+    create_arg.buffer = mLoadArg.load_data_buffer;
+    create_arg.file_size = resource_size;
+    create_arg.buffer_size = resource_size;
+    create_arg.need_unload = true;
+    create_arg.factory = mLoadArg.factory;
+    create_arg.heap = new_heap;
+    create_arg.alignment = 8;
+
+    // The original casts the result of create() with sead::DynamicCast<sead::Resource>; the unit
+    // stores its resource as sead::DirectResource*, and load() does the same, so cast to that.
+    mResource =
+        sead::DynamicCast<sead::DirectResource>(sead::ResourceMgr::instance()->create(create_arg));
+
+    if (auto* resource = sead::DynamicCast<res::Resource>(mResource)) {
+        resource->mAllocSize = mDataOffset;
+        if (!resource->needsParse()) {
+            mHeap->adjust();
+            mEvent.setSignal();
+        }
+    } else if (mResource) {
+        mHeap->adjust();
+        mEvent.setSignal();
+    }
+
+    mStatus = Status::Loaded;
+    if (mRefCount == 0)
+        mStatusFlags.set(StatusFlag::NeedToIncrementRefCount);
+    mStatusFlags.set(StatusFlag::ResourceReallocated);
+
+    if (returnFalse())
+        stubbedLogFunction();
+}
+
 // NON_MATCHING: codegen only: the inlined sead fixed-string helpers use different scratch
 // registers and instruction scheduling (length accumulator, output-path spill, and direct vs.
 // devirtualised assureTerminationImpl_ calls); control flow, call sequence and semantics match.

@@ -96,6 +96,7 @@ target_sources(uking PRIVATE
   aiArrowDelete.h
   aiArrowStickAndPick.cpp
   aiArrowStickAndPick.h
+  aiASHoldEvent.h
   aiAssassinBattle.cpp
   aiAssassinBattle.h
   aiAssassinBattleMove.cpp
@@ -1320,8 +1321,22 @@ target_sources(uking PRIVATE
   aiMessageReceiverBallOperateMaybe.h
   aiMessageReceiverBeamStart.h
   aiMessageReceiverBeamStop.h
+  aiMessageReceiverBombRegisterMaybe.cpp
+  aiMessageReceiverBombRegisterMaybe.h
+  aiMessageReceiverBossAwake.cpp
+  aiMessageReceiverBossAwake.h
+  aiMessageReceiverBossSleep.cpp
+  aiMessageReceiverBossSleep.h
+  aiMessageReceiverBroadCast.cpp
   aiMessageReceiverBroadCast.h
+  aiMessageReceiverCallCancelMaybe.cpp
   aiMessageReceiverCallCancelMaybe.h
+  aiMessageReceiverCancelBomb.cpp
+  aiMessageReceiverCancelBomb.h
+  aiMessageReceiverCautionAtPos.cpp
+  aiMessageReceiverCautionAtPos.h
+  aiMessageReceiverDemoCall.cpp
+  aiMessageReceiverDemoCall.h
   aiMessageReceiverDetonateBomb.h
   aiMessageReceiverDropOre.cpp
   aiMessageReceiverDropOre.h

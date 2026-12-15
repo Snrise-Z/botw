@@ -280,4 +280,53 @@ void EnemyHideMgr::queryHideCandidatePoints(ksys::act::Actor* actor,
     }
 }
 
+// NON_MATCHING: register allocation and instruction scheduling differ; the end of the reserved
+// position list is kept in a different register and the position list node is reloaded rather than
+// reused. The logic is identical.
+bool EnemyHideMgr::reserveHidePosition(ksys::act::Actor* actor, const sead::Vector3f& position) {
+    lockLists();
+
+    for (sead::ListNode* node = mReservedPositions.begin(); node != mReservedPositions.end();
+         node = node->next()) {
+        ReservedHidePosition* reserved = FixedHideList<ReservedHidePosition, 16>::getNode(node);
+        const f32 distance = (position - reserved->mPosition).length();
+        if (reserved->mLink.hasProcById(actor))
+            continue;
+        if (distance <= cHidePositionOverlapDistance) {
+            unlockLists();
+            return false;
+        }
+    }
+
+    if (!mReservedPositions.isFull()) {
+        // The reserved positions are stored in a raw buffer, so the link and the position have to
+        // be constructed in place.
+        ReservedHidePosition* node = mReservedPositions.alloc();
+        new (&node->mLink) ksys::act::BaseProcLink;
+        new (&node->mPosition) sead::Vector3f(position);
+        node->mLink.acquire(actor, false);
+        mReservedPositions.pushBack(node);
+    }
+
+    unlockLists();
+    return true;
+}
+
+// NON_MATCHING: the loop is rotated and the reservation test branches are emitted with the
+// opposite polarity; register allocation differs. The logic is identical.
+void EnemyHideMgr::releaseHidePosition(ksys::act::Actor* actor) {
+    lockLists();
+
+    for (sead::ListNode* node = mReservedPositions.begin(); node != mReservedPositions.end();
+         node = node->next()) {
+        ReservedHidePosition* reserved = FixedHideList<ReservedHidePosition, 16>::getNode(node);
+        if (reserved->mLink.hasProcById(actor) || !reserved->mLink.hasProc()) {
+            mReservedPositions.eraseAndFree(reserved);
+            break;
+        }
+    }
+
+    unlockLists();
+}
+
 }  // namespace uking

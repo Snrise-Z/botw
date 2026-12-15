@@ -1,4 +1,8 @@
 target_sources(uking PRIVATE
+    actAcceptLSwordDamageCallback.cpp
+    actAcceptLSwordDamageCallback.h
+    actAcceptOnlyBombDamageCallback.cpp
+    actAcceptOnlyBombDamageCallback.h
     actAllNoDamageDamageCallback.h
     actBlowOffDamageCallback.cpp
     actBlowOffDamageCallback.h
