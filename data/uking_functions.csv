@@ -45209,7 +45209,7 @@ Address,Quality,Size,Name
 0x00000071006d93ec,U,000224,uking::act::DamageMgr::dtorDelete_thunk38
 0x00000071006d94cc,O,000288,_ZNK5uking3act10Struct20_227checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071006d95ec,O,000092,_ZNK5uking3act10Struct20_218getRuntimeTypeInfoEv
-0x00000071006d9648,O,000004,_ZN5uking3act10Struct20_2D0Ev
+0x00000071006d9648,m,000004,_ZN5uking3act10Struct20_2D0Ev
 0x00000071006d964c,O,000024,_ZN5uking3act10Struct20_25resetEv
 0x00000071006d9664,U,000004,uking::act::DamageMgr::JustGuardMessageSender::dtorDelete
 0x00000071006d9668,U,000008,uking::act::DamageMgr::JustGuardMessageSender::getUserData
@@ -45219,8 +45219,8 @@ Address,Quality,Size,Name
 0x00000071006d9748,U,000092,
 0x00000071006d97a4,O,000112,_ZNK4ksys3act12Struct20Base27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071006d9814,O,000092,_ZNK4ksys3act12Struct20Base18getRuntimeTypeInfoEv
-0x00000071006d9870,U,000020,ksys::act::Struct20Base::~Struct20Base()
-0x00000071006d9884,O,000004,_ZN4ksys3act12Struct20BaseD0Ev
+0x00000071006d9870,O,000020,_ZN4ksys3act12Struct20BaseD2Ev
+0x00000071006d9884,m,000004,_ZN4ksys3act12Struct20BaseD0Ev
 0x00000071006d9888,O,000004,_ZN4ksys3act12Struct20Base5resetEv
 0x00000071006d988c,O,000004,_ZN4ksys3act12Struct20Base12combineMaybeEPS1_
 0x00000071006d9890,O,000140,_ZNK4sead15RuntimeTypeInfo6DeriveIN5uking3act8Struct20EE9isDerivedEPKNS0_9InterfaceE
@@ -45396,7 +45396,7 @@ Address,Quality,Size,Name
 0x00000071006e14cc,O,000008,_ZThn56_N5uking3act17DamageManagerBaseD0Ev
 0x00000071006e14d4,O,000204,_ZNK5uking3act8Struct2027checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071006e15a0,O,000092,_ZNK5uking3act8Struct2018getRuntimeTypeInfoEv
-0x00000071006e15fc,O,000004,_ZN5uking3act8Struct20D0Ev
+0x00000071006e15fc,m,000004,_ZN5uking3act8Struct20D0Ev
 0x00000071006e1600,O,000020,_ZN5uking3act8Struct205resetEv
 0x00000071006e1614,U,000112,uking::act::FootRotationRideInfo::dtor
 0x00000071006e1684,U,000120,uking::act::FootRotationRideInfo::dtorDelete
@@ -73488,7 +73488,7 @@ Address,Quality,Size,Name
 0x0000007100d16c04,O,000060,_ZN4ksys3act2ai10ActionBase7oneShotEPNS1_15InlineParamPackE
 0x0000007100d16c40,O,000016,_ZNK4ksys3act2ai10ActionBase13getGParamListEv
 0x0000007100d16c50,U,000012,AI_AIOrActionBase::sendMessageMaybe
-0x0000007100d16c5c,U,000012,ksys::act::ai::ActionBase::messageStuff
+0x0000007100d16c5c,O,000012,_ZN4ksys3act2ai10ActionBase11sendMessageERNS_14IMessageBrokerERKNS_11MessageTypeEPv
 0x0000007100d16c68,O,000144,_ZN4ksys3act2ai10ActionBase16getCurrentActionEv
 0x0000007100d16cf8,O,000092,_ZN4ksys3act2ai10ActionBase13handleMessageERKNS_7MessageE
 0x0000007100d16d54,O,000092,_ZN4ksys3act2ai10ActionBase9handleAckERKNS_10MessageAckE
@@ -74196,7 +74196,7 @@ Address,Quality,Size,Name
 0x0000007100d3f958,U,001148,
 0x0000007100d3fdd4,U,000960,
 0x0000007100d40194,U,000188,
-0x0000007100d40250,U,000232,ksys::act::PhysicsConstraints::calc
+0x0000007100d40250,m,000232,_ZN4ksys3act18PhysicsConstraints4calcEv
 0x0000007100d40338,U,000112,
 0x0000007100d403a8,U,000060,
 0x0000007100d403e4,O,000036,_ZN4ksys3act14PhysicsUserTagC1EPNS0_5ActorE
@@ -75341,7 +75341,7 @@ Address,Quality,Size,Name
 0x0000007100d84e14,U,001240,
 0x0000007100d852ec,U,000140,
 0x0000007100d85378,U,000516,
-0x0000007100d8557c,U,000056,ksys::act::BoneControl::ctor
+0x0000007100d8557c,O,000056,_ZN4ksys3act11BoneControlC1EPNS0_5ActorE
 0x0000007100d855b4,U,000060,
 0x0000007100d855f0,U,000008,
 0x0000007100d855f8,U,000008,
@@ -78107,7 +78107,7 @@ Address,Quality,Size,Name
 0x0000007100e2d0f0,U,000928,sinitArmorStrings
 0x0000007100e2d490,O,000476,_ZN4ksys3act12PlayerArmorsC1Eb
 0x0000007100e2d66c,O,000160,_ZN4ksys3act12PlayerArmorsD1Ev
-0x0000007100e2d70c,U,000156,_ZN4ksys3act12PlayerArmors5resetEv
+0x0000007100e2d70c,O,000156,_ZN4ksys3act12PlayerArmors5resetEv
 0x0000007100e2d7a8,O,000008,_ZThn8_N4ksys3act12PlayerArmorsD1Ev
 0x0000007100e2d7b0,O,000036,_ZN4ksys3act12PlayerArmorsD0Ev
 0x0000007100e2d7d4,O,000040,_ZThn8_N4ksys3act12PlayerArmorsD0Ev
@@ -80479,7 +80479,7 @@ Address,Quality,Size,Name
 0x0000007100ece784,U,000740,
 0x0000007100ecea68,U,000012,
 0x0000007100ecea74,U,000648,RopeBase::m18
-0x0000007100ececfc,U,000008,ksys::act::RopeBase::m20
+0x0000007100ececfc,O,000008,_ZN4ksys3act8RopeBase11preDelete3_ERKNS0_8BaseProc12PreDeleteArgE
 0x0000007100eced04,U,001672,
 0x0000007100ecf38c,U,000736,RopeBase::m63
 0x0000007100ecf66c,U,003688,RopeBase::m64
@@ -92507,8 +92507,8 @@ Address,Quality,Size,Name
 0x00000071011c22b0,O,000184,_ZN4ksys8VFRVec3f9normalizeEf
 0x00000071011c2368,O,000048,_ZN4ksys3act2ai6ActionC1ERKNS1_10ActionBase7InitArgE
 0x00000071011c2398,O,000012,_ZN4ksys3act2ai6Action4calcEv
-0x00000071011c23a4,U,000288,_ZN4ksys3act2ai10ActionBase6playASEPKcbjjf
-0x00000071011c24c4,U,000024,_ZN4ksys3act2ai10ActionBase12isFinishedASEjj
+0x00000071011c23a4,O,000288,_ZN4ksys3act2ai10ActionBase6playASEPKcbjjf
+0x00000071011c24c4,O,000024,_ZN4ksys3act2ai10ActionBase12isFinishedASEjj
 0x00000071011c24dc,U,000032,AI_ActionBase::x
 0x00000071011c24fc,O,000204,_ZNK4ksys3act2ai6Action27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071011c25c8,O,000092,_ZNK4ksys3act2ai6Action18getRuntimeTypeInfoEv
@@ -92857,8 +92857,8 @@ Address,Quality,Size,Name
 0x00000071011de2cc,O,000340,_ZN4ksys3act2ai2Ai24gatherParamsFromChildrenEPN4sead4HeapE
 0x00000071011de420,O,000156,_ZN4ksys3act2ai2Ai4calcEv
 0x00000071011de4bc,O,000076,_ZN4ksys3act2ai2Ai24handlePendingChildChangeEv
-0x00000071011de508,U,000276,ksys::act::ai::Ai::changeAS
-0x00000071011de61c,U,000024,ksys::act::ai::Ai::checkAS
+0x00000071011de508,O,000276,_ZN4ksys3act2ai2Ai8changeASEPKcbii
+0x00000071011de61c,O,000024,_ZN4ksys3act2ai2Ai7checkASEii
 0x00000071011de634,O,000040,_ZNK4ksys3act2ai2Ai21hasPendingChildChangeEv
 0x00000071011de65c,O,000344,_ZNK4ksys3act2ai2Ai11getChildIdxERKN4sead14SafeStringBaseIcEE
 0x00000071011de7b4,O,000440,_ZN4ksys3act2ai2Ai11changeChildEjPNS1_15InlineParamPackE
