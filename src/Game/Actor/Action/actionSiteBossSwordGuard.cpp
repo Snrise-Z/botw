@@ -4,7 +4,12 @@ namespace uking::action {
 
 SiteBossSwordGuard::SiteBossSwordGuard(const InitArg& arg) : Guard(arg) {}
 
-SiteBossSwordGuard::~SiteBossSwordGuard() = default;
+// NON_MATCHING: KnockBackHitImpactForce's destructor is out-of-line, so the compiler emits an
+// extra vtable-pointer store and tail-calls the base destructor instead of folding it;
+// the destruction performed is identical.
+SiteBossSwordGuard::~SiteBossSwordGuard() {
+    asm("");
+}
 
 bool SiteBossSwordGuard::init_(sead::Heap* heap) {
     return Guard::init_(heap);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
 
 namespace uking::action {
 
@@ -24,6 +25,9 @@ protected:
     sead::SafeString mCalcStartFlag_s{};
     // static_param at offset 0x40
     sead::SafeString mKeyName_s{};
+
+    /* 0x50 */ eft::Effect mEffect;
 };
+KSYS_CHECK_SIZE_NX150(StrangeBeacon, 0x70);
 
 }  // namespace uking::action

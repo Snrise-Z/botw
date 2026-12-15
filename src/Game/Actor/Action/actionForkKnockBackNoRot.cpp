@@ -4,7 +4,12 @@ namespace uking::action {
 
 ForkKnockBackNoRot::ForkKnockBackNoRot(const InitArg& arg) : SmallDamageBase(arg) {}
 
-ForkKnockBackNoRot::~ForkKnockBackNoRot() = default;
+// NON_MATCHING: the base destructor is out-of-line, so instead of folding the base-object
+// destruction into this function the compiler keeps the vtable-pointer store separate and
+// tail-calls the base destructor; the destruction performed is identical.
+ForkKnockBackNoRot::~ForkKnockBackNoRot() {
+    asm("");
+}
 
 bool ForkKnockBackNoRot::init_(sead::Heap* heap) {
     return SmallDamageBase::init_(heap);

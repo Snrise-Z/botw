@@ -1,17 +1,18 @@
 #pragma once
 
+#include <common/aglRenderBuffer.h>
+#include <common/aglRenderTarget.h>
+#include <gfx/seadColor.h>
 #include <nn/ui2d/ui2d_Pane.h>
 #include <prim/seadBitFlag.h>
+#include "KingSystem/System/UI/ui2dTextureInfo.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
-class Color4f;
 class Heap;
 }  // namespace sead
 
 namespace agl {
-class RenderBuffer;
-class RenderTargetColor;
 class TextureData;
 namespace utl {
 class MultiFilter;
@@ -20,21 +21,18 @@ class MultiFilter;
 
 namespace nn::ui2d {
 class DrawInfo;
-}
+}  // namespace nn::ui2d
 
 namespace eui {
 
 class LayoutEx;
 
 /// A pane that captures its content into a dynamic texture.
-///
-/// Only the parts of the class that the decompiled dynamic-capture panes use are modelled so far:
-/// the shared capture flags and the helpers that read the pane's capture user data.
 class CapturePane : public nn::ui2d::Pane {
 public:
-    /// State of a capture pane, stored in the low byte of its capture state.
+    /// State of a capture pane, stored in its capture flags.
     enum Flag : u8 {
-        /// Set once the pane has been initialized and is capturing.
+        /// Set once the pane has been drawn at least once.
         Flag_Capturing = 1 << 0,
         /// The capture clear color is fully opaque but no color data was given.
         Flag_ClearColorAlphaMax = 1 << 1,
@@ -44,9 +42,21 @@ public:
         Flag_OutputAlphaMax = 1 << 3,
         /// The capture should be scaled to the display's original size.
         Flag_OriginalSize = 1 << 4,
+        /// The pane was drawn as a capture target during the last calculation.
+        Flag_CaptureRequested = 1 << 5,
         /// Set once the capture setup is finished.
         Flag_SetupDone = 1 << 6,
     };
+
+    CapturePane(const nn::ui2d::ResPane* res, const nn::ui2d::BuildArgSet& args);
+    CapturePane(const CapturePane& other, LayoutEx* layout);
+    ~CapturePane() override;
+
+    NN_RUNTIME_TYPEINFO(nn::ui2d::Pane)
+
+    void Calculate(nn::ui2d::DrawInfo& draw_info, nn::ui2d::Pane::CalculateContext& context,
+                   bool arg) override;
+    void Draw(nn::ui2d::DrawInfo& draw_info, nn::gfx::CommandBuffer& command_buffer) override;
 
     /// Renders the pane into the given render target and returns the captured texture.
     static agl::TextureData*
@@ -63,6 +73,30 @@ public:
     /// Marks the capture as using the display's original size when "CaptureOriginalSize" is
     /// present.
     static void setupCaptureOriginalSize_(nn::ui2d::Pane* pane, sead::BitFlag<u8>* flags);
+
+private:
+    /// Initializes the pane from its capture user data after the base class has been built.
+    void setUpCaptureFromExtUserData(LayoutEx* layout);
+    /// Allocates the capture texture described by the pane's "CaptureOn" user data.
+    void initializeCaptureTextureData_(sead::Heap* heap, const char* name);
+    /// Releases the capture texture.
+    void freeTextureData_();
+
+    sead::BitFlag<u8> mCaptureFlags;  // 0xda
+    /// Set while the pane has been asked to capture its content.
+    u8 mCaptureRequested;  // 0xdb
+    /// Set while the pane should calculate its capture.
+    u8 mCaptureEnabled;  // 0xdc
+    /// Set while the pane still has to be drawn into its capture texture.
+    u8 mNeedsDraw;                              // 0xdd
+    u8 _de[2];                                  // 0xde
+    sead::Color4f* mClearColor;                 // 0xe0
+    agl::utl::MultiFilter* mMultiFilter;        // 0xe8
+    nn::ui2d::TextureInfo mTextureInfo;         // 0xf0
+    agl::TextureData* mTextureData;             // 0x108
+    agl::RenderBuffer mRenderBuffer;            // 0x110
+    agl::RenderTargetColor mRenderTargetColor;  // 0x178
 };
+KSYS_CHECK_SIZE_NX150(CapturePane, 0x2f0);
 
 }  // namespace eui

@@ -140,7 +140,7 @@ void ScreenAppCamera::shootingRun() {
         ++mShotEndFrames;
 
     if (mShotEndFrames == 3) {
-        mCapturePane = nullptr;
+        mBoxCursorNode = nullptr;
         mMessageTransceiver.changeState(&sStateCameraCheckPicture);
     }
 }

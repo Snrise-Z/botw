@@ -85,6 +85,7 @@ target_sources(uking PRIVATE
   actTargetInfo.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
+  actWizzrobeMagicWeatherUnit.h
   actWolfLink.cpp
   actWolfLink.h
   actZoraHeroShowMsgUnit.h

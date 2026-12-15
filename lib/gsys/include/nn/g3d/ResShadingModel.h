@@ -21,7 +21,11 @@ public:
     /* 0x90 */ void* mEx;
     /* 0x98 */ u8 _98[0x14];
     /* 0xac */ u16 mProgramNum;
-    /* 0xae */ u8 _ae[0x12];
+    /* 0xae */ u8 _ae[0x5];
+    /// The number of sampler and uniform block locations each program of the shading model has.
+    /* 0xb3 */ u8 mSamplerNum;
+    /* 0xb4 */ u8 mUniformBlockNum;
+    /* 0xb5 */ u8 _b5[0xb];
 };
 
 }  // namespace nn::g3d
