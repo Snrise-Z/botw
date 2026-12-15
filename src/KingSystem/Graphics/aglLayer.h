@@ -117,7 +117,13 @@ public:
     DebugInfo* mDebugInfo;  // 0x200
 
     // 0x208: not decompiled yet.
-    u8 _208[0x1e0];  // 0x208
+    u8 _208[0x230 - 0x208];  // 0x208
+
+    /// A pointer checked before the layer's shader context is cleared.
+    void* mField230;  // 0x230
+
+    // 0x238: not decompiled yet.
+    u8 _238[0x3e8 - 0x238];  // 0x238
 
     /// The copy layer texture that is currently attached to this layer, if any.
     gsys::CopyLayerTexture* mCopyLayerTexture;  // 0x3e8
@@ -129,7 +135,13 @@ public:
     sead::BoundBox2f* mScreenArea = nullptr;  // 0xa00
 
     // 0xa08: not decompiled yet.
-    u8 _a08[0x480];
+    u8 _a08[0xc44 - 0xa08];  // 0xa08
+
+    /// Rendering flags; bit 5 is checked before clearing the shader context.
+    u8 mField0c44;  // 0xc44
+
+    // 0xc45: not decompiled yet.
+    u8 _c45[0xe88 - 0xc45];
 };
 KSYS_CHECK_SIZE_NX150(Layer, 0xe88);
 

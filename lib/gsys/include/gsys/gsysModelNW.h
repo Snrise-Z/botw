@@ -96,6 +96,9 @@ public:
 
     const nn::g3d::SkeletonObj* getSkeletonObj() const { return mModelObj.GetSkeleton(); }
 
+    nn::g3d::ModelObj* getModelObj() { return &mModelObj; }
+    const nn::g3d::ModelObj* getModelObj() const { return &mModelObj; }
+
 protected:
     ModelUnitDrawArray* createDrawArray(const ModelUnitDrawArray::CreateArg& arg,
                                         sead::Heap* heap) override;
@@ -110,6 +113,8 @@ protected:
               nn::g3d::WorldMtxManip& world_mtx_manip) override;
 
 private:
+    friend class ModelAutoAnimation;
+
     u8 calcDisplayListDirtyMask() const {
         return static_cast<u8>((mDisplayListDirtyMask & 0xf0) | ((1 << mBufferNum) + 0xff));
     }

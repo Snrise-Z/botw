@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionFork.h"
+#include "Game/Actor/actActorTimer.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -21,6 +22,8 @@ protected:
 
     // static_param at offset 0x30
     const int* mWaitFrame_s{};
+    // 0x38: timer that counts down the wait frame count
+    uking::ActorTimer mActorTimer;
 };
 
 }  // namespace uking::action
