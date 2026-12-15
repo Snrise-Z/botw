@@ -1,0 +1,31 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+#include "KingSystem/ActorSystem/actBoneControlEyeball.h"
+#include "KingSystem/ActorSystem/actBoneControlSpine.h"
+#include "KingSystem/Utils/Types.h"
+
+namespace ksys::act {
+
+class Actor;
+
+/// Controls an actor's spine and eyeball bones (look-at, head tracking, ...).
+class BoneControl {
+public:
+    explicit BoneControl(Actor* actor);
+
+private:
+    /* 0x00 */ Actor* mActor;
+    /// Share of the look-at rotation that is applied to the neck (from the neckAndEyeRatio
+    /// parameter); the eyeballs receive the rest. It is 1.0 when only the spine is controlled
+    /// and 0.0 when only the eyeballs are.
+    /* 0x08 */ f32 mNeckAndEyeRatio = 1.0f;
+    /// Copy of mNeckAndEyeRatio; WolfLink restores it into mNeckAndEyeRatio when it clears the
+    /// look-at target.
+    /* 0x0c */ f32 mSavedNeckAndEyeRatio = 1.0f;
+    /* 0x10 */ BoneControlSpine mSpine;
+    /* 0xe8 */ BoneControlEyeball mEyeball;
+};
+KSYS_CHECK_SIZE_NX150(BoneControl, 0x130);
+
+}  // namespace ksys::act
