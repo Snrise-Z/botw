@@ -204,6 +204,11 @@ bool checkASAttackEventStart(ksys::act::Actor* actor, const sead::SafeString* as
 bool checkASAttackEventEnd(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
                            s32 a4);
 
+/// Returns whether the hold attack AS event @a a2 is active for @a actor and stores the active
+/// attack state name on @a as_name.
+bool checkASHoldEventActive(ksys::act::Actor* actor, s32 a2, sead::SafeString* as_name, bool a4,
+                            bool a5);
+
 /// Makes @a actor's equipped weapon in slot @a weapon_idx start the attack described by the
 /// direction type parsed from @a as_name.
 void attackWithDirTypeString(ksys::act::Actor* actor, s32 weapon_idx, s32 type,
