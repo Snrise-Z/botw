@@ -46,6 +46,7 @@ add_library(aal OBJECT
   include/aal/Curve3DDrawArg.h
   include/aal/comm/Command.h
   include/aal/CustomCurve.h
+  include/aal/CustomCurve3DDraw.h
   include/aal/CustomCurveReader.h
   include/aal/CustomCurveSegment.h
   include/aal/CustomCurveType.h
