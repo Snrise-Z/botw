@@ -174,7 +174,6 @@ add_library(aal OBJECT
   include/aal/XmlUtil.h
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
-  include/nn/atk/detail/BasicSound.h
   include/nn/atk/detail/HardwareManager.h
   include/nn/atk/detail/SoundArchiveFile.h
   include/nn/atk/detail/SoundArchiveLoader.h

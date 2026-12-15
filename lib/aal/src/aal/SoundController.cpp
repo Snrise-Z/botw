@@ -201,41 +201,20 @@ void SoundController::setStreamRegionCallback(StreamRegionCallback callback, voi
     mStreamRegionCallbackParam = param;
 }
 
-// NON_MATCHING: the flag bit is updated with a bitfield insert instead of a mask-and-select
-// sequence; only instruction selection differs.
+// NON_MATCHING: the clear and set halves of the mask-and-select are emitted in the opposite order
+// with the select operands swapped; only instruction selection differs.
 void SoundController::setIgnorePrefetch(bool ignore) {
     if (mAssetInfo == nullptr)
         return;
-    mAssetInfo->mIgnorePrefetch = ignore;
+    if (ignore)
+        mAssetInfo->mIgnorePrefetch = true;
+    else
+        mAssetInfo->mIgnorePrefetch = false;
 }
 
 void SoundController::setPitch(f32 pitch) {
     if (mSoundHandle != nullptr && mSoundHandle->mSound != nullptr)
         mSoundHandle->mSound->SetPitch(pitch);
-}
-
-void SoundController::setBusVolume(BusType bus_type, f32 volume) {
-    if (mSoundHandle == nullptr)
-        return;
-
-    switch (bus_type) {
-    case BusType::Main:
-        if (mSoundHandle->mSound != nullptr)
-            mSoundHandle->mSound->SetMainSend(volume - 1.0f);
-        break;
-    case BusType::AuxA:
-        if (mSoundHandle->mSound != nullptr)
-            mSoundHandle->mSound->SetFxSend(nn::atk::AuxBus::AuxBus_A, volume);
-        break;
-    case BusType::AuxB:
-        if (mSoundHandle->mSound != nullptr)
-            mSoundHandle->mSound->SetFxSend(nn::atk::AuxBus::AuxBus_B, volume);
-        break;
-    case BusType::AuxC:
-        if (mSoundHandle->mSound != nullptr)
-            mSoundHandle->mSound->SetFxSend(nn::atk::AuxBus::AuxBus_C, volume);
-        break;
-    }
 }
 
 // NON_MATCHING: the preset index zero is materialised in a 64-bit register instead of a 32-bit
@@ -330,49 +309,6 @@ s32 SoundController::getPlayingSamplePos() const {
         handle.DetachSound();
     }
     return position;
-}
-
-// NON_MATCHING: the pause query is tail-called and its result returned directly instead of being
-// normalised with an explicit branch; only control-flow layout and register allocation differ.
-bool SoundController::isInnerPaused() const {
-    bool paused = false;
-    if (mSoundHandle != nullptr && mSoundHandle->mSound != nullptr)
-        paused = mSoundHandle->mSound->IsPause();
-    return paused;
-}
-
-// NON_MATCHING: the mix parameter uses a different stack slot and the wave sound is kept in a
-// register instead of being reloaded before the second call; only frame layout and register
-// allocation differ.
-void SoundController::setSpeakerBalance(const SpeakerChannelVolume& balance, DeviceType device,
-                                        s32 index, BusType bus_type, u32 flags, f32 volume) {
-    if (static_cast<s32>(device) != 0)
-        return;
-
-    nn::atk::MixParameter parameter;
-    for (s32 i = 0; i < 6; ++i)
-        parameter.mVolume[i] = balance.mVolume[i] * volume;
-
-    if (sUseAmplitudePeak && mAssetInfo != nullptr)
-        mAssetInfo->mReader.getAmplitudePeakValue();
-
-    const s32 type = AssetType(mAssetInfo->mCategory).getArray_();
-    if (type == AssetType::Wave) {
-        nn::atk::WaveSoundHandle handle(mSoundHandle);
-        if (handle.mSound != nullptr) {
-            handle.mSound->SetMixMode(nn::atk::MixMode_Binaural);
-            handle.mSound->SetOutputChannelMixParameter(nn::atk::OutputDevice::Tv, index,
-                                                        parameter);
-        }
-        handle.DetachSound();
-    } else if (type == AssetType::Stream) {
-        nn::atk::StreamSoundHandle handle(mSoundHandle);
-        if (handle.mSound != nullptr) {
-            handle.mSound->SetMixMode(nn::atk::MixMode_Binaural);
-            handle.mSound->SetTrackChannelMixParameter(flags, index, parameter);
-        }
-        handle.DetachSound();
-    }
 }
 
 }  // namespace aal
