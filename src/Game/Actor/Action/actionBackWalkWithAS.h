@@ -17,6 +17,9 @@ public:
 protected:
     void calc_() override;
 
+    /// Finishes the action once the AS set through the ASName parameter has finished.
+    void finishIfASDone();
+
     // static_param at offset 0xc0
     sead::SafeString mASName_s{};
 };

@@ -28,6 +28,7 @@ target_sources(uking PRIVATE
   actBeamBase.h
   actBoneHandleWithAccessKey.cpp
   actBoneHandleWithAccessKey.h
+  actBoneLookAtTracker.h
   actBoneRotationHandle.cpp
   actBoneRotationHandle.h
   actBullet.h
@@ -57,9 +58,11 @@ target_sources(uking PRIVATE
   actGuardianMoveBase.h
   actGuardianMoveDirCalc.h
   actHeroRelicBattleMessage.h
+  actHorseRideInfo.cpp
   actHorseRideInfo.h
   actLineBeam.cpp
   actLineBeam.h
+  actLodNoCountTimer.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
@@ -81,8 +84,10 @@ target_sources(uking PRIVATE
   actSineEaseTimer.h
   actSiteBoss.h
   actTargetInfo.h
+  actVacuumShoot.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
+  actWizzrobeMagicWeatherUnit.h
   actWolfLink.cpp
   actWolfLink.h
   actZoraHeroShowMsgUnit.h
