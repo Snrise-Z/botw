@@ -469,7 +469,7 @@ void TextureHandleMgr::repairExecute(TaskPostRunResult* result, const TaskPostRu
     req.mThread = mMovableMemoryThread;
     req.mDelegate = &mInvoked6Delegate;
     req.mPostRunCallback = &mRepairExecuteDelegate;
-    req.mRemoveCallback = &mInvoked8Delegate;
+    req.mRemoveCallback = &mInvoked9Delegate;
     req.mArg = unit;
 
     ksys::TaskMgrRequest mgr_req;
