@@ -66,6 +66,9 @@ public:
     /// Writes the angular velocity of the controller's rigid body to @a out.
     void getAngularVelocity(sead::Vector3f* out) const;
 
+    /// Writes the position of the controller's rigid body to @a out.
+    void getPosition(sead::Vector3f* out) const;
+
     /// Mass of the controller's rigid body.
     float getMass() const;
 
@@ -96,8 +99,12 @@ public:
     /// Gravity that is applied to the controller. Copied from ksys::phys::System.
     /* 0x70 */ sead::Vector3f mGravity;
 
+public:
+    /// Linear velocity of the controller's rigid body, in world space.
+    /* 0x7c */ sead::Vector3f mLinearVelocity{};
+
 private:
-    u8 _7c[0x24];  // 0x07c
+    u8 _88[0x18];  // 0x088
 
 public:
     /// Transform of the controller's rigid body.
