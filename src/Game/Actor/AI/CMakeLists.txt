@@ -1075,6 +1075,9 @@ target_sources(uking PRIVATE
   aiIsAliveEnemyOrWolfOrBearActorFilter.h
   aiIsDroppedEatSearchTargetFilter.h
   aiIsEnemyOrAwarenessSearchTargetFilter.h
+  aiIsEnemyRaceSearchTargetFilter.h
+  aiIsEnemyRaceSearchTargetNotSpAttackingFilter.h
+  aiIsEnemySearchTargetFilter.h
   aiIsPlacementAreaEnemy.cpp
   aiIsPlacementAreaEnemy.h
   aiIsPlayerActorFilter.h
@@ -1343,7 +1346,10 @@ target_sources(uking PRIVATE
   aiMessageReceiverOpenDoor.h
   aiMessageReceiverPreyDead.h
   aiMessageReceiverPullOutTreeReady.h
+  aiMessageReceiverRepairParts.cpp
   aiMessageReceiverRepairParts.h
+  aiMessageReceiverRequestShareAwn.cpp
+  aiMessageReceiverRequestShareAwn.h
   aiMessageReceiverSeqNext.h
   aiMessageReceiverStopOrderMaybe.cpp
   aiMessageReceiverStopOrderMaybe.h
@@ -1407,7 +1413,19 @@ target_sources(uking PRIVATE
   aiMessageSenderPriestBossIronBallCtrl.h
   aiMessageSenderPriestBossIronBallStateMaybe.cpp
   aiMessageSenderPriestBossIronBallStateMaybe.h
+  aiMessageSenderPriestBossModeChanged.cpp
+  aiMessageSenderPriestBossModeChanged.h
+  aiMessageSenderPriestBossPhaseEndState.cpp
+  aiMessageSenderPriestBossPhaseEndState.h
+  aiMessageSenderPullOutTreeReady.cpp
+  aiMessageSenderPullOutTreeReady.h
   aiMessageSenderPullOutTreeRequest.h
+  aiMessageSenderTowingReleaseMaybe.cpp
+  aiMessageSenderTowingReleaseMaybe.h
+  aiMessageSenderWakeBoardCrashMaybe.cpp
+  aiMessageSenderWakeBoardCrashMaybe.h
+  aiMessageSenderWeakPointLockOnDisable.cpp
+  aiMessageSenderWeakPointLockOnDisable.h
   aiMetalObjectBuried.cpp
   aiMetalObjectBuried.h
   aiMetalObjectFixed.cpp
@@ -2538,6 +2556,7 @@ target_sources(uking PRIVATE
   behaviorAirWallCollisionSpecify.cpp
   behaviorAirWallCollisionSpecify.h
   behaviorAirWallMaterialSpecify.h
+  behaviorAnimalAttack.cpp
   behaviorAnimalAttack.h
   behaviorAnimalCounterFlagOn.h
   behaviorAnimalNeckRotate.h

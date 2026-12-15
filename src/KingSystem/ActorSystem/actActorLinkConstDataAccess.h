@@ -67,6 +67,10 @@ public:
     /// Writes the transform of the accessed actor's main rigid body to @a out, or the actor's
     /// matrix if it has no main body, and returns whether a rigid body transform was used.
     bool getRigidBodyMtx(sead::Matrix34f* out) const;
+
+    /// Writes the transform of the rigid body named @a body_name to @a out, or the actor's
+    /// matrix if there is no such body. Returns whether a rigid body transform was used.
+    bool getRigidBodyMtx(sead::Matrix34f* out, const sead::SafeString& body_name) const;
     const sead::BoundBox3f& getAabb();
 
     bool linkAcquire(BaseProcLink* link) const;
@@ -296,6 +300,10 @@ const sead::Vector3f& getPreviousPos2(const ActorLinkConstDataAccess& accessor);
 
 /// Writes the accessed actor's home matrix to `out`.
 void getHomeMtx(const ActorLinkConstDataAccess& accessor, sead::Matrix34f* out);
+
+/// Writes the accessed actor's matrix (through its connected calc parents) to `out`.
+/// Returns whether an actor matrix could be read.
+bool getMtx(const ActorLinkConstDataAccess& accessor, sead::Matrix34f* out);
 
 /// Acquires the actor that holds the weapon accessed by `accessor` into `out`.
 /// Returns whether an actor could be acquired.
