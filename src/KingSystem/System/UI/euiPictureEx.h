@@ -15,6 +15,6 @@ public:
 
     NN_RUNTIME_TYPEINFO(nn::ui2d::Picture)
 };
-KSYS_CHECK_SIZE_NX150(PictureEx, 0x110);
+KSYS_CHECK_SIZE_NX150(PictureEx, 0x108);
 
 }  // namespace eui

@@ -33,9 +33,7 @@ class Material;
 class ResExtUserData;
 struct ResExtUserDataList;
 
-/// The original pane is 16-byte aligned (as are the panes derived from it), which is why its size
-/// and the sizes of its subclasses are rounded up to a multiple of 16.
-class alignas(16) Pane : public detail::PaneBase {
+class Pane : public detail::PaneBase {
 public:
     NN_RUNTIME_TYPEINFO_BASE();
 

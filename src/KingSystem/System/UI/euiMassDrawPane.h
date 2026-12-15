@@ -44,6 +44,6 @@ private:
     sead::Buffer<sead::Vector2f> mMassOffset;  // 0x250
     bool mTextureReady;                        // 0x260
 };
-KSYS_CHECK_SIZE_NX150(MassDrawPane, 0x270);
+KSYS_CHECK_SIZE_NX150(MassDrawPane, 0x268);
 
 }  // namespace eui

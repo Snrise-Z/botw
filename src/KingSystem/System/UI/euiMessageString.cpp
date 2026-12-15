@@ -24,9 +24,7 @@ MessageString& MessageString::operator=(const MessageString& other) {
 
 namespace eui {
 
-// The two escaping characters are tested in the opposite order and the byte difference is
-// divided without the original's signed rounding; the parsed tags are identical.
-// NON_MATCHING: escape test order and pointer-difference scaling differ.
+// NON_MATCHING: codegen only; escape test order and pointer-difference scaling differ.
 void ProcessMessageAppTag(const MessageString& message,
                           sead::IDelegate1<const sead::MessageSet<char16_t>::TagInfo*>* delegate) {
     const char16_t* str = message.mString;
