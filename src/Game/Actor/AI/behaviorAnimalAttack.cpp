@@ -69,10 +69,6 @@ void AnimalAttack::loadParams() {
     getString(&mAtkRigidName, "AtkRigidName");
 }
 
-// NON_MATCHING: the state machine and every computed value are identical; only the code
-// generation differs. The original keeps the AS list and the behaviour flag live across the
-// AS-event query in callee-saved registers and retains a redundant re-check of the flag after the
-// query, while this build reloads them and eliminates the dead check. This shortens the function.
 void AnimalAttack::updateAttackBodyByASEvent() {
     auto* actor = mActor;
     auto* as_list = actor->getASList();
@@ -80,41 +76,41 @@ void AnimalAttack::updateAttackBodyByASEvent() {
         return;
 
     ksys::as::ASEvent event;
-    if (mIsAttackBodyEnabled) {
-        if (!as_list->x_2(3, &event, &ksys::as::startASCallback8, 0, true)) {
+    if (!mIsAttackBodyEnabled) {
+        if (as_list->x_2(3, &event, &ksys::as::startASCallback8, 0, true)) {
+            u32 attack_attr;
+            if (event.mName == "Middle")
+                attack_attr = 1;
+            else if (event.mName == "Huge")
+                attack_attr = 4;
+            else
+                attack_attr = 2;
+
             if (mRigidBody)
-                mRigidBody->disableContactLayer(ksys::phys::ContactLayer::EntityPlayer);
-            uking::act::setAtkBodyNoHitByName(actor, mAtkRigidName, nullptr);
-            mIsAttackBodyEnabled = false;
+                mRigidBody->enableContactLayer(ksys::phys::ContactLayer::EntityPlayer);
+
+            auto* sensor = uking::act::getActorAttackSensor(actor);
+            const auto* attack = actor->getParam()->getRes().mGParamList->getAttack();
+            sensor->setAttackParams(0.0f, 0x2000, attack_attr, attack->mPower.ref(), 0, 0, 1, -1,
+                                    false, 1, -1);
+
+            uking::act::addAtkBodyToWorldByName(actor, mAtkRigidName, actor->getMtx());
+            uking::act::enableAtkSensorBodyByName(actor, mAtkRigidName, nullptr);
+            mIsAttackBodyEnabled = true;
+            return;
         }
-        return;
+
+        // Starting the animation may have enabled the attack body in the meantime.
+        if (!mIsAttackBodyEnabled)
+            return;
     }
 
     if (!as_list->x_2(3, &event, &ksys::as::startASCallback8, 0, true)) {
-        if (mIsAttackBodyEnabled)
-            updateAttackBodyByASEvent();
-        return;
+        if (mRigidBody)
+            mRigidBody->disableContactLayer(ksys::phys::ContactLayer::EntityPlayer);
+        uking::act::setAtkBodyNoHitByName(actor, mAtkRigidName, nullptr);
+        mIsAttackBodyEnabled = false;
     }
-
-    u32 attack_attr;
-    if (event.mName == "Middle")
-        attack_attr = 1;
-    else if (event.mName == "Huge")
-        attack_attr = 4;
-    else
-        attack_attr = 2;
-
-    if (mRigidBody)
-        mRigidBody->enableContactLayer(ksys::phys::ContactLayer::EntityPlayer);
-
-    auto* sensor = uking::act::getActorAttackSensor(actor);
-    const auto* attack = actor->getParam()->getRes().mGParamList->getAttack();
-    sensor->setAttackParams(0.0f, 0x2000, attack_attr, attack->mPower.ref(), 0, 0, 1, -1, false, 1,
-                            -1);
-
-    uking::act::addAtkBodyToWorldByName(actor, mAtkRigidName, actor->getMtx());
-    uking::act::enableAtkSensorBodyByName(actor, mAtkRigidName, nullptr);
-    mIsAttackBodyEnabled = true;
 }
 
 }  // namespace uking::behavior
