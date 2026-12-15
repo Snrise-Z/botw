@@ -21,6 +21,7 @@ public:
 protected:
     /// Returns the link of the actor named by the action's parameters in the active event, or
     /// nullptr if there is none.
+    /// The original dispatches this through EventBind's vtable, so it is virtual.
     virtual ksys::act::BaseProcLink* getEventActorProcLink();
 
     void calc_() override;
