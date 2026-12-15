@@ -193,6 +193,9 @@ public:
     f32 getHorseAvoidOffset() const;
     bool horseTargetedIsCircularMoveAlways() const;
 
+    /// Returns the gear (speed level) of the rideable the accessed actor is riding, or 0.
+    s64 getGear() const;
+
 private:
     static BaseProc* getProcIfActor(BaseProc* proc) {
         if (proc && sead::IsDerivedFrom<Actor>(proc))

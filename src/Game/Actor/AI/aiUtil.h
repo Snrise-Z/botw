@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <math/seadMatrix.h>
 #include <math/seadVectorFwd.h>
+#include <prim/seadDelegate.h>
 
 #include "Game/Actor/actNoticedActorLinks.h"
 #include "Game/Actor/actWeapon.h"
@@ -14,6 +15,7 @@ class Heap;
 namespace ksys::act {
 class Actor;
 class BaseProc;
+class BaseProcAccessor;
 class BaseProcLink;
 class DamageCallback;
 namespace ai {
@@ -21,6 +23,10 @@ class ActionBase;
 class Ai;
 }  // namespace ai
 }  // namespace ksys::act
+
+namespace ksys::map {
+class Object;
+}  // namespace ksys::map
 
 namespace ksys::phys {
 class RigidBody;
@@ -65,6 +71,9 @@ bool createAttackBulletActor(LandingChemicalBall* ai);
 
 /// Returns the horse that @a actor is riding, or nullptr.
 ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
+
+/// Returns whether @a actor has a current enemy target.
+bool hasEnemyTarget(ksys::act::Actor* actor);
 
 /// Returns the link to the actor's current enemy target, or nullptr if there is none.
 ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
@@ -111,6 +120,12 @@ void emitNoise(f32 noise_level, ksys::act::Actor* actor, bool emit_immediately, 
 /// Computes the horizontal direction perpendicular to @a dir for the given rigid body.
 void calcHorizontalSideDir(sead::Vector3f* out, ksys::phys::RigidBody* body,
                            const sead::Vector3f& dir);
+
+/// Computes the vertical speed to use while the actor floats on the water surface.
+/// The body (0x71005df820) has not been decompiled yet; only its signature is known.
+void calcFloatVerticalSpeed(f32 velocity_y, f32 water_depth, f32 float_depth, f32 in_water_depth,
+                            f32 float_radius, f32 float_cycle_time, f32 max_vertical_speed,
+                            f32* out);
 
 /// Resets the actor's enemy target.
 void resetEnemyTarget(ksys::act::Actor* actor);
@@ -249,8 +264,26 @@ void createBowExtraArrowActors(BowShoot* ai, bool delete_existing);
 /// Adds @a ai's explosion parameters (attack power, scale time, range and scale) to @a params.
 void addExplosionInstParams(BreathAttackEnemyBattle* ai, uking::act::ActorInstParams* params);
 
+/// Starts physics-driven throwing for @a actor using the given damage and reaction level.
+/// @a is_guardable and @a is_guarantee are taken from the action's static parameters.
+/// @a a6 and @a a7 are forwarded verbatim to two more thrown-state flags whose meaning is not
+/// known yet; they are always false at the only call site.
+void startThrownPhysics(ksys::act::Actor* actor, s32 damage, s32 reaction_level, bool is_guardable,
+                        bool is_guarantee, bool a6, bool a7);
+
+/// Stops physics-driven throwing for @a actor.
+void stopThrownPhysics(ksys::act::Actor* actor);
+
 }  // namespace uking::ai
 
 /// Returns whether the point @a pos is visible from the current look-at camera within @a radius.
 /// The body (0x7100d8c594) has not been decompiled yet; only its signature is known.
 bool visibilityCheckMaybe(const sead::Vector3f& pos, f32 radius);
+
+/// Iterates over the linked placement objects of @a actor and returns the next one that has an
+/// actor matching @a filter, updating @a index to resume the search from. @a ai is unused by the
+/// original implementation. Returns nullptr once every object has been visited.
+/// The body (0x710056be7c) has not been decompiled yet; only its signature is known.
+ksys::map::Object*
+findNextLinkedPreActor(ksys::act::ai::ActionBase* ai, ksys::act::Actor* actor, s32* index,
+                       const sead::IDelegate1R<ksys::act::BaseProcAccessor&, bool>* filter);

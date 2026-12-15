@@ -21,9 +21,9 @@ LayoutEx::LayoutEx(Screen* screen)
 
 LayoutEx::~LayoutEx() {}
 
-// NON_MATCHING: the library model of nn::ui2d::Pane::CalculateContext is eight bytes shorter than
-// the original's (a trailing byte at 0x28 is not modelled), so the value-initialised context sits
-// eight bytes further into the frame and fewer bytes are zeroed; the calls and the logic match.
+// NON_MATCHING: codegen only. The compiler also zeroes the trailing padding of the
+// value-initialised context, so a few more bytes are cleared than in the original; the calls and the
+// logic match.
 void LayoutEx::CalculateImpl(nn::ui2d::DrawInfo& draw_info, bool arg) {
     if (GetPane() == nullptr)
         return;

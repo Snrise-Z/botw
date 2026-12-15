@@ -31,6 +31,8 @@ target_sources(uking PRIVATE
   uiMainScreenArrowPart.h
   uiMainScreenMsgPart.cpp
   uiMainScreenMsgPart.h
+  uiMainScreenTempMeterPart.cpp
+  uiMainScreenTempMeterPart.h
   uiMainScreenWeatherPart.cpp
   uiMainScreenWeatherPart.h
   uiManager.h
@@ -78,13 +80,13 @@ target_sources(uking PRIVATE
   uiMotorcycleGaugePart.h
   uiNumberPart.cpp
   uiNumberPart.h
+  uiPaAppPictureBookInfo.cpp
+  uiPaAppPictureBookInfo.h
   uiPaneSlideGroupMaybe.cpp
   uiPaneSlideGroupMaybe.h
   uiPaneSlideItemMaybe.h
   uiPaAppMapSensorPart.cpp
   uiPaAppMapSensorPart.h
-  uiPaAppPictureBookInfo.cpp
-  uiPaAppPictureBookInfo.h
   uiPaPauseSpIconNewPart.cpp
   uiPaPauseSpIconNewPart.h
   uiPaShopMaterialPart.cpp
@@ -123,6 +125,8 @@ target_sources(uking PRIVATE
   uiScreenPauseMenuRecipe.h
   uiScreenPickUp.cpp
   uiScreenPickUp.h
+  uiScreenSystemWindow00.cpp
+  uiScreenSystemWindow00.h
   uiSheikSensorGaugeState.cpp
   uiSheikSensorGaugeState.h
   UiShopMgr.h

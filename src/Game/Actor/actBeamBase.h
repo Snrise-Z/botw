@@ -88,6 +88,9 @@ public:
         CollisionGroupSyncRequest = 1 << 0,
     };
 
+    ksys::act::BaseProcLink& getSourceLink() { return mSourceLink; }
+    const ksys::act::BaseProcLink& getSourceLink() const { return mSourceLink; }
+
 protected:
     /* 0xb90 */ sead::CriticalSection mSourceLock;
     /* 0xbd0 */ ksys::act::BaseProcLink mSourceLink;
