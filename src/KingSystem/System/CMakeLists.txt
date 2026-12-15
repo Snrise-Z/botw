@@ -131,6 +131,7 @@ target_sources(uking PRIVATE
     UI/ui2dDynamicCastMaybe.h
     UI/ui2dResourceTextureInfo.h
     UI/ui2dRect.h
+    UI/uiControl.cpp
     UI/uiControl.h
     UI/euiScreen.h
     UI/euiScreenMgr.h
