@@ -2,9 +2,9 @@
 
 namespace ksys::res {
 
-// NON_MATCHING: identical control flow and results; clang materialises one extra address
-// computation for the mNodePool/mFreeList stores instead of using a register-offset store, so the
-// function is one instruction longer.
+// NON_MATCHING: identical control flow and results; clang keeps the address of mFreeList in a
+// register and computes the pending-reload buffer address from `this` instead of from the node
+// array, so the function is one instruction longer.
 InitResourceReload::InitResourceReload() {
     mNodePool = mNodes;
 
@@ -21,7 +21,7 @@ InitResourceReload::InitResourceReload() {
     mReloadPending = false;
 
     for (u32 i = 0; i < 8; ++i)
-        mReloadPathCount[i] = 0;
+        mReloadPathCounts[i] = 0;
 }
 
 }  // namespace ksys::res
