@@ -17,6 +17,8 @@ public:
 
 protected:
     void calc_() override;
+    virtual void getBlownOffDir(sead::Vector3f& dir) const;
+    virtual void updateBlownOffMotion();
 
     // static_param at offset 0x20
     const float* mSpeed_s{};
@@ -34,6 +36,9 @@ protected:
     const bool* mUseKnockbackDir_s{};
     // static_param at offset 0x58
     sead::SafeString mAS_s{};
+
+    // 0x68
+    bool mSkipFirstCalc = true;
 };
 
 }  // namespace uking::action
