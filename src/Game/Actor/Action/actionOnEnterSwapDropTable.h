@@ -19,6 +19,8 @@ public:
 protected:
     void calc_() override;
 
+    bool getSwapActorName(sead::FixedSafeString<64>* name) const override;
+
     // static_param at offset 0x78
     sead::SafeString mTableName_s{};
 };

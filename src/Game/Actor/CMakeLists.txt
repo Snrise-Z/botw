@@ -28,6 +28,7 @@ target_sources(uking PRIVATE
   actBeamBase.h
   actBoneHandleWithAccessKey.cpp
   actBoneHandleWithAccessKey.h
+  actBoneLookAtTracker.h
   actBoneRotationHandle.cpp
   actBoneRotationHandle.h
   actBullet.h
@@ -46,9 +47,6 @@ target_sources(uking PRIVATE
   actEventBindUnit.cpp
   actEventBindUnit.h
   actFootRotationRideInfo.h
-  actGuardianMoveBase.h
-  actHorseRideInfo.cpp
-  actHorseRideInfo.h
   actGanonBeastGrudgeMarkMgr.h
   actGiantArmor.cpp
   actGiantArmor.h
@@ -57,10 +55,14 @@ target_sources(uking PRIVATE
   actGuardian.h
   actGuardianAimBeamState.cpp
   actGuardianAimBeamState.h
+  actGuardianMoveBase.h
   actGuardianMoveDirCalc.h
   actHeroRelicBattleMessage.h
+  actHorseRideInfo.cpp
+  actHorseRideInfo.h
   actLineBeam.cpp
   actLineBeam.h
+  actLodNoCountTimer.h
   actMessageSender.cpp
   actMessageSender.h
   actMessageSenderBombRegisterMaybe.h
@@ -82,8 +84,10 @@ target_sources(uking PRIVATE
   actSineEaseTimer.h
   actSiteBoss.h
   actTargetInfo.h
+  actVacuumShoot.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
+  actWizzrobeMagicWeatherUnit.h
   actWolfLink.cpp
   actWolfLink.h
   actZoraHeroShowMsgUnit.h
@@ -123,7 +127,6 @@ target_sources(uking PRIVATE
   actPriestBossMetaAIUnit.h
   actWeapon.cpp
   actWeapon.h
-  actWizzrobeMagicWeatherUnit.h
   IceMakerMgr_UnknownBase2.h
   TravelerRoute.h
 )
