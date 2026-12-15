@@ -71,6 +71,9 @@ target_sources(uking PRIVATE
   actMessageSenderEnemyNotice.h
   actMotorcycle.cpp
   actMotorcycle.h
+  actMotorcycleBoneKeys.h
+  actMotorcycleWheel.h
+  actMotorcycleWheelContactListener.h
   actNavSearchControl.h
   actNpcShopData.cpp
   actObserverContactLayer.h
