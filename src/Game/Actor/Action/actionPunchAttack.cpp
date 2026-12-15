@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionPunchAttack.h"
 
+#include <prim/seadStringBuilder.h>
+
 namespace uking::action {
 
 PunchAttack::PunchAttack(const InitArg& arg) : ActionWithAS(arg) {}
@@ -28,9 +30,14 @@ void PunchAttack::loadParams_() {
     getStaticParam(&mIsHeavy_s, "IsHeavy");
     getStaticParam(&mIsHammer_s, "IsHammer");
     getStaticParam(&mASName_s, "ASName");
-    // FIXME: CALL _ZN4sead17StringBuilderBaseIcE6formatEPKcz @ 0x7100b0d550
-    // FIXME: CALL _ZN4sead17StringBuilderBaseIcE6formatEPKcz @ 0x7100b0d550
-    // FIXME: CALL _ZN4sead17StringBuilderBaseIcE6formatEPKcz @ 0x7100b0d550
+
+    sead::FixedStringBuilder<64> name;
+    name.format("AtkBodyName%d", 1);
+    getStaticParam(&mAtkBodyName1_s, name);
+    name.format("AtkBodyName%d", 2);
+    getStaticParam(&mAtkBodyName2_s, name);
+    name.format("AtkBodyName%d", 3);
+    getStaticParam(&mAtkBodyName3_s, name);
 }
 
 void PunchAttack::calc_() {
