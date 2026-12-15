@@ -10,9 +10,11 @@ public:
     explicit EnemyTired(const InitArg& arg);
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void loadParams_() override;
 
 protected:
+    void changeToReturnChild();
 };
 
 }  // namespace uking::ai

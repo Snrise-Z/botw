@@ -266,6 +266,8 @@ target_sources(uking PRIVATE
   actionBattleCloseDangerAvoidRun.h
   actionBattleCloseExplosivesAvoidRun.cpp
   actionBattleCloseExplosivesAvoidRun.h
+  actionBattleCloseExplosivesAvoidRunDamageCallback.cpp
+  actionBattleCloseExplosivesAvoidRunDamageCallback.h
   actionBattleCloseExplosivesGuardRun.cpp
   actionBattleCloseExplosivesGuardRun.h
   actionBattleCloseGuardRun.cpp

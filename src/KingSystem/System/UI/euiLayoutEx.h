@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadBoundBox.h>
 #include <nn/ui2d/ui2d_Layout.h>
 #include "KingSystem/System/UI/euiAnimator.h"
 #include "KingSystem/System/UI/euiMessageString.h"
@@ -9,6 +10,8 @@
 namespace nn::ui2d {
 class BuildResultInformation;
 class Pane;
+class ResExtUserData;
+class ResExtUserDataList;
 struct BuildArgSet;
 }  // namespace nn::ui2d
 
@@ -63,6 +66,7 @@ public:
 
     /// Flags stored in mFlags.
     enum Flag {
+        Flag_PaneSizeAdjusted = 1 << 0,
         Flag_LoopRandom = 1 << 1,
     };
 
@@ -100,5 +104,30 @@ void SetTextureInfoFromTexMap(nn::ui2d::TextureInfo* info, const nn::ui2d::TexMa
 /// Creates the multi filter that the given pane's "FrameBufferUse" data describes.
 agl::utl::MultiFilter* InitializeMultiFilter(sead::Heap* heap, const nn::ui2d::Pane& pane,
                                              LayoutEx* layout);
+
+/// Finds the extra user data with the given name in a layout resource's list.
+const nn::ui2d::ResExtUserData* FindExtUserDataFromList(const nn::ui2d::ResExtUserDataList* list,
+                                                        const char* name);
+
+/// Computes the axis-aligned bounding box of the pane in layout coordinates.
+void CalcPaneBoundBox(sead::BoundBox2<f32>* box, const nn::ui2d::Pane& pane);
+
+/// Resizes the pane around its "AdjustToText" text box.
+void AdjustPaneSizeToTextSize(nn::ui2d::Pane* pane, LayoutEx* layout);
+
+/// Centers the two text boxes a pane's "CenteringPair" data names.
+void CenteringPanePair(nn::ui2d::Pane* pane);
+
+/// Applies the "CaptureUse" user data of a capture pane to the target pane's material.
+void ApplyCaptureUse(nn::ui2d::Pane* pane, LayoutEx* layout);
+
+/// Resolves a "/"-separated pane path, looking through parts layouts as it goes.
+nn::ui2d::Pane* FindPaneByPath(const char* path, LayoutEx* layout, LayoutEx** out_layout);
+
+/// Applies the "DynamicCaptureUse" user data of a capture pane to the target pane.
+void ApplyDynamicCaptureUse(nn::ui2d::Pane* pane, LayoutEx* layout);
+
+/// Marks every capture pane below the given pane as requesting a capture.
+void IteratePaneForRequestCapture(nn::ui2d::Pane* pane);
 
 }  // namespace eui

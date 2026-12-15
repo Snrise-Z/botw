@@ -5,6 +5,7 @@ target_sources(uking PRIVATE
   uiAppMapIconPart.cpp
   uiAppMapIconPart.h
   uiCheckAnimPart.h
+  uiDropMaterialList.h
   uiDungeonMapState.cpp
   uiDungeonMapState.h
   uiDurationTimer.h
@@ -23,6 +24,7 @@ target_sources(uking PRIVATE
   uiItemSpIconPart.h
   uiItemSpIconListPart.cpp
   uiItemSpIconListPart.h
+  uiItemUtil.cpp
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
   uiMainScreenAppGaugePart.cpp
@@ -31,6 +33,8 @@ target_sources(uking PRIVATE
   uiMainScreenArrowPart.h
   uiMainScreenMsgPart.cpp
   uiMainScreenMsgPart.h
+  uiMainScreenTempMeterPart.cpp
+  uiMainScreenTempMeterPart.h
   uiMainScreenWeatherPart.cpp
   uiMainScreenWeatherPart.h
   uiManager.h
@@ -85,6 +89,10 @@ target_sources(uking PRIVATE
   uiPaneSlideItemMaybe.h
   uiPaAppMapSensorPart.cpp
   uiPaAppMapSensorPart.h
+  uiPaneTouchChecker.cpp
+  uiPaneTouchChecker.h
+  uiPaneTouchCheckerTable.cpp
+  uiPaneTouchCheckerTable.h
   uiPaPauseSpIconNewPart.cpp
   uiPaPauseSpIconNewPart.h
   uiPaShopMaterialPart.cpp
