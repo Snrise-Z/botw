@@ -37,10 +37,11 @@ void ReplayableController::createDevices() {
     mPadInputDevice = writer;
 }
 
-// NON_MATCHING: identical logic, but the compiler schedules the pointer scaling and the ring buffer
-// bookkeeping in a different order and keeps the return value in a different floating-point
-// register.
-f32 ReplayableController::calcCameraStickInputWithReverseOptions() {
+// NON_MATCHING: identical logic and stores; the compiler hoists the ring buffer's fullness index
+// computation above the pointer scaling, so the scaled pointer components are materialised in a
+// different order (the original keeps the second component until the store). Codegen only:
+// instruction scheduling and register allocation.
+void ReplayableController::postCalcInput() {
     f32 result = 0;
 
     if (mPointerFlag.isOn(1)) {
@@ -55,7 +56,7 @@ f32 ReplayableController::calcCameraStickInputWithReverseOptions() {
 
     mPointerCircleGestureValue = result;
 
-    if (mResetPointer) {
+    if (mResetPointer & 1) {
         mPointer = sead::ControllerBase::cInvalidPointer;
         mPointerFlag.reset(1);
         mPadDetectState = 0;
@@ -66,12 +67,12 @@ f32 ReplayableController::calcCameraStickInputWithReverseOptions() {
         mRightStick.x = -mRightStick.x;
     if (ksys::gdt::getFlag_CameraUpDownReverse(false))
         mRightStick.y = -mRightStick.y;
-
-    return result;
 }
 
-// NON_MATCHING: identical logic, but the iteration bounds checks and the min/max accumulation are
-// strength-reduced and scheduled differently and the loop counters are assigned to other registers.
+// NON_MATCHING: identical logic; the compiler walks the ring buffer index as a running offset
+// (the original keeps a wrapped physical index) and orders the min/max selects and the bounds
+// checks differently. Codegen only: strength reduction, instruction scheduling and register
+// allocation.
 int ReplayableController::detectPointerCircleGesture() {
     const s32 size = mPointerPositions.size();
     if (size < mPointerPositions.capacity())

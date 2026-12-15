@@ -53578,9 +53578,9 @@ Address,Quality,Size,Name
 0x00000071008bd390,U,000044,uking::getRightStickLength
 0x00000071008bd3bc,U,000116,uking::isPlayerActionButtonHold
 0x00000071008bd430,U,000116,uking::isPlayerActionButtonTrig
-0x00000071008bd4a4,M,000284,_ZN5uking20ReplayableController38calcCameraStickInputWithReverseOptionsEv
+0x00000071008bd4a4,M,000284,_ZN5uking20ReplayableController13postCalcInputEv
 0x00000071008bd5c0,M,000612,_ZN5uking20ReplayableController26detectPointerCircleGestureEv
-0x00000071008bd824,U,000008,
+0x00000071008bd824,O,000008,_ZThn8_N5uking20ReplayableController13postCalcInputEv
 0x00000071008bd82c,U,000132,
 0x00000071008bd8b0,U,000092,
 0x00000071008bd90c,U,000132,

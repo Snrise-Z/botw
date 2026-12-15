@@ -25,14 +25,14 @@ public:
     void createDevices();
 
 protected:
-    /// Scales the pointer position into the ring buffer and negates the camera stick according to
-    /// the reverse-option flags. Returns the result of the pointer circle gesture detection.
-    virtual f32 calcCameraStickInputWithReverseOptions();
+    /// Scales the pointer position into the ring buffer, updates the pointer circle gesture value
+    /// and negates the camera stick according to the reverse-option flags.
+    void postCalcInput() override;
 
 private:
-    /// While set, calcCameraStickInputWithReverseOptions resets the pointer and clears the pad
+    /// Flag byte: while bit 0 is set, postCalcInput resets the pointer and clears the pad
     /// detect/state flags.
-    bool mResetPointer = false;  // 0x204
+    u8 mResetPointer = 0;  // 0x204
     /// Owns the ReplayFilePadInputDevice.
     ReplayDeviceHolder mReplayFileDevice;  // 0x208
     /// Owns the ReplayXmlWriter that is also used as the pad input device.
