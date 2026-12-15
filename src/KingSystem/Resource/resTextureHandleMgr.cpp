@@ -1,4 +1,5 @@
 #include "KingSystem/Resource/resTextureHandleMgr.h"
+#include "KingSystem/Resource/resTextureHandle.h"
 
 #include <heap/seadHeapMgr.h>
 #include <prim/seadSafeString.h>
@@ -9,6 +10,7 @@
 #include "KingSystem/Resource/resTextureHandleMgrTask.h"
 #include "KingSystem/System/OverlayArenaSystem.h"
 #include "KingSystem/Utils/HeapUtil.h"
+#include "KingSystem/Utils/Thread/TaskQueueBase.h"
 #include "KingSystem/Utils/Thread/TaskThread.h"
 
 namespace ksys::res {
@@ -330,6 +332,157 @@ bool TextureHandleMgr::repairTexture(Unit* unit) {
     mgr_req.request = &req;
     mgr_req.handle = &unit->mTaskHandle;
     return mTaskMgr->trySubmitRequest(mgr_req);
+}
+
+// NON_MATCHING: the independent request field initialisations are scheduled in a different order.
+void TextureHandleMgr::repairAllHandlesForSync() {
+    TaskRequest req;
+    req.mLaneId = 6;
+    req.mThread = mMovableMemoryThread;
+    req.mDelegate = &mInvoked5Delegate;
+    req.mName = "RepairAllHandles(ForSync)";
+
+    ksys::TaskMgrRequest mgr_req;
+    mgr_req.request = &req;
+    mTaskMgr->submitRequest(mgr_req);
+}
+
+// NON_MATCHING: independent field copies are scheduled in a different order, and the flag word and
+// the hash flag are copied with two narrower stores instead of one combined store.
+bool TextureHandleMgr::validateUser(const ValidateArg& arg) {
+    TaskRequest req;
+    req.mLaneId = 4;
+    req.mThread = mMovableMemoryThread;
+    req.mDelegate = &mInvoked3Delegate;
+    req.mFlags = arg.mFlags;
+    req.mHasHash = arg.mHasHash;
+    req.mResource = arg.mResource;
+    req.mHandle = arg.mHandle;
+    req.mData = arg.mData;
+    req.mTextureName = arg.mTextureName;
+    req.mTextureFlags = arg.mTextureFlags;
+    req.mPath = arg.mPath;
+    req.mHash = arg.mHash;
+    req.mName = "Texture::ValidateUser";
+
+    ksys::ManagedTaskHandle handle;
+    ksys::TaskMgrRequest mgr_req;
+    mgr_req.request = &req;
+    mgr_req.handle = &handle;
+    mTaskMgr->submitRequest(mgr_req);
+
+    if (handle.getStatus() == ksys::ManagedTaskHandle::Status::TaskRemoved) {
+        stubbedLogFunction();
+        arg.mHandle->setStatus(4);
+        return false;
+    }
+    return handle.didTaskCompleteSuccessfully();
+}
+
+// NON_MATCHING: independent field stores are scheduled in a different order, and the unsigned
+// status value is widened differently when passed to restore_.
+bool TextureHandleMgr::invalidateUser(const InvalidateArg& arg) {
+    auto* handle = arg.mHandle;
+    auto* owner = handle->mOwner;
+    const u32 status = handle->getStatus();
+    handle->release_();
+
+    TaskRequest req;
+    req.mHasHandle = arg.mSynchronous;
+    req.mSynchronous = arg.mSynchronous;
+    req.mLaneId = 5;
+    req.mThread = mMovableMemoryThread;
+    req.mDelegate = &mInvoked4Delegate;
+    req.mFlags = 0x1000001;
+    req.mName = "Texture::InvalidateUser";
+    req.mUnit = owner;
+
+    ksys::TaskMgrRequest mgr_req;
+    mgr_req.request = &req;
+
+    if (arg.mWait) {
+        mTaskMgr->submitRequest(mgr_req);
+        return true;
+    }
+    if (mTaskMgr->trySubmitRequest(mgr_req))
+        return true;
+    handle->restore_(owner, status);
+    return false;
+}
+
+// NON_MATCHING: the path temporary uses a different stack slot, the conditional task name is
+// lowered as a conditional assignment instead of a branch, and the cleanup branches are laid out
+// differently.
+void TextureHandleMgr::repairExecute(TaskPostRunResult* result, const TaskPostRunContext& ctx) {
+    auto* data = static_cast<TextureHandleMgrTaskData*>(ctx.mUserData);
+    if (!sead::IsDerivedFrom<TextureHandleMgrTaskData>(data))
+        return;
+
+    Unit* unit = data->mUnit;
+
+    auto cleanup = [this, unit] {
+        if (mTempResourceLoader.isLoading() || mTempResourceLoader.isSuccess())
+            mTempResourceLoader.unload();
+        unit->finalizeTaskHandle();
+        unit->clearBusyFlag();
+    };
+
+    if (ctx.mCancelled) {
+        cleanup();
+        return;
+    }
+
+    sead::SafeString path = unit->getPath();
+    if (path.findIndex(".Tex1.") == -1) {
+        if (mFlags.isOff(Flag::RepairEnabled)) {
+            cleanup();
+            return;
+        }
+    } else {
+        auto* queue = mMovableMemoryThread->getTaskQueue();
+        if (queue && queue->countTasksInLane(1) >= 1) {
+            cleanup();
+            return;
+        }
+        if (mFlags.isOff(Flag::RepairEnabled) || mFlags.isOff(Flag::ArchiveReady)) {
+            cleanup();
+            return;
+        }
+    }
+
+    if (!unit->isRepairable()) {
+        cleanup();
+        return;
+    }
+
+    if (!mTempResourceLoader.isLoading() && !mTempResourceLoader.isSuccess()) {
+        unit->finalizeTaskHandle();
+        unit->clearBusyFlag();
+        return;
+    }
+
+    TaskRequest req(false);
+    req.mName = unit->isState6To8() ? "toTex1Execute" : "RepairExecute";
+    req.mLaneId = 3;
+    req.mHasHandle = true;
+    req.mSynchronous = false;
+    req.mThread = mMovableMemoryThread;
+    req.mDelegate = &mInvoked6Delegate;
+    req.mPostRunCallback = &mRepairExecuteDelegate;
+    req.mRemoveCallback = &mInvoked8Delegate;
+    req.mArg = unit;
+
+    ksys::TaskMgrRequest mgr_req;
+    mgr_req.task = static_cast<ksys::ManagedTask*>(ctx.mTask);
+    mgr_req.request = &req;
+    mgr_req.handle = &unit->mTaskHandle;
+
+    const bool ok = mTaskMgr->trySubmitRequest(mgr_req);
+    if (!ok) {
+        unit->finalizeTaskHandle();
+        unit->clearBusyFlag();
+    }
+    result->setResult(ok);
 }
 
 }  // namespace ksys::res

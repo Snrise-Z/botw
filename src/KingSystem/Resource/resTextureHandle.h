@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include "KingSystem/Resource/resTextureHandleMgr.h"
 #include "KingSystem/Utils/Thread/ManagedTaskHandle.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -12,15 +13,24 @@ public:
     TextureHandle();
     virtual ~TextureHandle();
 
+    u32 getStatus() const;
+    void setStatus(u32 status);
+    /// Removes the handle from its unit's list and clears its state.
+    void release_();
+    /// Restores the owner and status after a failed invalidation request.
+    void restore_(TextureHandleMgr::Unit* unit, u32 status);
+
 private:
-    void* _08 = nullptr;                  // 0x08
-    void* _10 = nullptr;                  // 0x10
-    u8 _18 = 0;                           // 0x18
-    u32 _1c = 0;                          // 0x1c
-    u32 _20 = 1;                          // 0x20
-    void* _28 = nullptr;                  // 0x28
-    void* _30 = nullptr;                  // 0x30
-    ksys::ManagedTaskHandle mTaskHandle;  // 0x38
+    friend class TextureHandleMgr;
+
+    void* _08 = nullptr;                       // 0x08
+    void* _10 = nullptr;                       // 0x10
+    u8 _18 = 0;                                // 0x18
+    u32 mStatus = 0;                           // 0x1c
+    u32 _20 = 1;                               // 0x20
+    TextureHandleMgr::Unit* mOwner = nullptr;  // 0x28
+    void* _30 = nullptr;                       // 0x30
+    ksys::ManagedTaskHandle mTaskHandle;       // 0x38
 };
 KSYS_CHECK_SIZE_NX150(TextureHandle, 0x60);
 

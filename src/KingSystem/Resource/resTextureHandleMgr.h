@@ -13,7 +13,6 @@
 #include <thread/seadCriticalSection.h>
 #include <time/seadTickTime.h>
 #include "KingSystem/Resource/resTempResourceLoader.h"
-#include "KingSystem/Resource/resTextureHandle.h"
 #include "KingSystem/Utils/Thread/Event.h"
 #include "KingSystem/Utils/Thread/ManagedTaskHandle.h"
 #include "KingSystem/Utils/Thread/Task.h"
@@ -35,6 +34,7 @@ namespace ksys::res {
 class ArchiveWork;
 class CompactedHeap;
 class Counter;
+class TextureHandle;
 class TextureHandleMgrTask;
 
 // TODO: many members of this class are still unnamed.
@@ -64,6 +64,14 @@ public:
         s32 getSize() const;
         /// True when the unit is in one of the states that use the .Tex1. file.
         bool isState6To8() const;
+        /// Name/path of the resource associated with this unit.
+        sead::SafeString getPath() const;
+        /// Whether the unit is in a state that can be repaired.
+        bool isRepairable() const;
+        /// Finalizes the unit's managed task handle.
+        void finalizeTaskHandle();
+        /// Clears the unit's busy flag once its repair task has finished.
+        void clearBusyFlag();
 
         /// Releases the texture handles held by this unit.
         void clearHandles_();
@@ -122,20 +130,22 @@ public:
     class TaskRequest : public ksys::TaskRequest {
         SEAD_RTTI_OVERRIDE(TaskRequest, ksys::TaskRequest)
     public:
-        u32 mFlags = 0;        // 0x50
-        u8 _54 = 0;            // 0x54
-        u8 _55[3];             // 0x55
-        void* _58 = nullptr;   // 0x58
-        void* _60 = nullptr;   // 0x60
-        void* _68 = nullptr;   // 0x68
-        sead::SafeString _70;  // 0x70
-        u32 _80 = 0;           // 0x80
-        sead::SafeString _88;  // 0x88
-        u32 _98 = 0;           // 0x98
-        void* _a0 = nullptr;   // 0xa0
-        void* mArg = nullptr;  // 0xa8
-        void* _b0 = nullptr;   // 0xb0
-        sead::SafeString _b8;  // 0xb8
+        using ksys::TaskRequest::TaskRequest;
+
+        u32 mFlags = 0x1000001;            // 0x50
+        bool mHasHash = false;             // 0x54
+        u8 _55[3];                         // 0x55
+        void* mResource = nullptr;         // 0x58
+        TextureHandle* mHandle = nullptr;  // 0x60
+        void* mData = nullptr;             // 0x68
+        sead::SafeString mTextureName;     // 0x70
+        u32 mTextureFlags = 0;             // 0x80
+        sead::SafeString mPath;            // 0x88
+        u32 mHash = 0;                     // 0x98
+        Unit* mUnit = nullptr;             // 0xa0
+        void* mArg = nullptr;              // 0xa8
+        void* _b0 = nullptr;               // 0xb0
+        sead::SafeString _b8;              // 0xb8
     };
     KSYS_CHECK_SIZE_NX150(TaskRequest, 0xc8);
 
@@ -158,6 +168,7 @@ public:
 
 private:
     friend class ResourceMgrTask;
+    friend class TextureHandle;
     enum class Flag : u8 {
         // Set by undecompiled code; doCalc only runs the periodic repair pass while this is set,
         // and the texture processing paths require it together with ArchiveReady.
@@ -175,6 +186,32 @@ private:
         TooSlow = 0x4,
     };
 
+    /// Arguments passed to the texture validation task.
+    struct ValidateArg {
+        u32 mFlags;                     // 0x00
+        bool mHasHash;                  // 0x04
+        u8 mReserved[3];                // 0x05
+        void* mResource;                // 0x08
+        TextureHandle* mHandle;         // 0x10
+        void* mData;                    // 0x18
+        sead::SafeString mTextureName;  // 0x20
+        u32 mTextureFlags;              // 0x30
+        sead::SafeString mPath;         // 0x38
+        u32 mHash;                      // 0x48
+    };
+    KSYS_CHECK_SIZE_NX150(ValidateArg, 0x50);
+
+    /// Arguments passed to the texture invalidation task.
+    struct InvalidateArg {
+        bool mWait;              // 0x00
+        bool mSynchronous;       // 0x01
+        u8 mReserved[6];         // 0x02
+        TextureHandle* mHandle;  // 0x08
+    };
+    KSYS_CHECK_SIZE_NX150(InvalidateArg, 0x10);
+
+    bool validateUser(const ValidateArg& arg);
+    bool invalidateUser(const InvalidateArg& arg);
     bool doCalc(void* arg);
     bool invoked2(void* arg);
     bool invoked3(void* arg);
