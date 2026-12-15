@@ -10,6 +10,13 @@
 
 namespace uking::act {
 
+/// The radius of the sphere the player casts to probe for walls and other obstacles.
+extern const f32 cPlayerCastRadius;
+/// Vertical offset above the foot of a waterfall at which the hang/climb action starts.
+extern const f32 cWaterFallClimbOffsetY;
+/// Mask applied to a yaw index before it is stored.
+extern const u32 cYawIdxMask;
+
 /// Concrete player actor. Only the members needed by already decompiled code are declared.
 class Player : public PlayerBase {
 public:
@@ -31,6 +38,9 @@ public:
 
     /// Puts away the equipment the player is currently holding.
     void putAwayCurrentEquipment(bool x, bool y);
+
+    /// @return whether the player's current equipment is a sword type.
+    bool isSwordEquipmentType();
 
     /// Rotates the player towards the yaw index @a yaw_idx, blending in over @a blend.
     /// Returns whether the player is now facing the target yaw.
@@ -55,7 +65,17 @@ public:
     /// The player's orientation basis matrix; its third column is the direction the player faces.
     sead::Matrix34f mBasis;  // 0x1b18
 
-    u8 _1b48[0x207f - 0x1b48];  // 0x1b48
+    u8 _1b48[0x1c68 - 0x1b48];  // 0x1b48
+
+    /// The yaw index of the direction the player is currently facing.
+    u32 mFacingYawIdx;  // 0x1c68
+
+    u8 _1c6c[0x1c84 - 0x1c6c];  // 0x1c6c
+
+    /// The yaw index of the direction towards the player's current target (e.g. a wall or ladder).
+    u32 mTargetYawIdx;  // 0x1c84
+
+    u8 _1c88[0x207f - 0x1c88];  // 0x1c88
 
     /// Set while the player is swimming up a waterfall.
     bool mWaterFallActive;  // 0x207f
@@ -70,7 +90,12 @@ public:
     /// Distance to the end of the waterfall at which the climb ends.
     f32 mWaterFallEndDistance;  // 0x20f0
 
-    u8 _20f4[0x2550 - 0x20f4];  // 0x20f4
+    u8 _20f4[0x2160 - 0x20f4];  // 0x20f4
+
+    /// Position of the wall the player last hit.
+    sead::Vector3f mWallHitPos;  // 0x2160
+
+    u8 _216c[0x2550 - 0x216c];  // 0x216c
 
     PlayerDamageStatus mDamageStatus;  // 0x2550
 
