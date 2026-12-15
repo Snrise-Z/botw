@@ -2538,6 +2538,7 @@ target_sources(uking PRIVATE
   behaviorAirWallCollisionSpecify.cpp
   behaviorAirWallCollisionSpecify.h
   behaviorAirWallMaterialSpecify.h
+  behaviorAnimalAttack.cpp
   behaviorAnimalAttack.h
   behaviorAnimalCounterFlagOn.h
   behaviorAnimalNeckRotate.h

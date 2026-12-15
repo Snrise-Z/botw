@@ -378,6 +378,26 @@ const sead::SafeString& getStr_Body();
 /// The body (0x71007a2548) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_GeneralSensor();
 
+/// Adds the rigid body named @a name in @a actor's "Atk" group to the physics world, moving it to
+/// @a mtx.
+/// The body (0x71007a2c30) has not been decompiled yet; only its signature is known.
+void addAtkBodyToWorldByName(ksys::act::Actor* actor, const sead::SafeString& name,
+                             const sead::Matrix34f& mtx);
+
+/// Removes the rigid body named @a name in @a actor's "Atk" group from the physics world.
+/// The body (0x71007a2d7c) has not been decompiled yet; only its signature is known.
+void removeAtkBodyFromWorldByName(ksys::act::Actor* actor, const sead::SafeString& name);
+
+/// Enables the attack sensor body named @a name on @a actor and assigns @a handler to it.
+/// The body (0x71007a302c) has not been decompiled yet; only its signature is known.
+void enableAtkSensorBodyByName(ksys::act::Actor* actor, const sead::SafeString& name,
+                               ksys::phys::SystemGroupHandler* handler);
+
+/// Moves the rigid body named @a name in @a actor's "Atk" group to the no-hit contact layer.
+/// The body (0x71007a3270) has not been decompiled yet; only its signature is known.
+void setAtkBodyNoHitByName(ksys::act::Actor* actor, const sead::SafeString& name,
+                           ksys::phys::SystemGroupHandler* handler);
+
 /// Returns the comma-separated list of item tags that an actor can be given.
 /// The body (0x710073bb1c) has not been decompiled yet; only its signature is known.
 const char* getCanGetItemTags();
