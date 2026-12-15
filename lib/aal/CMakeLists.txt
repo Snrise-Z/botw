@@ -43,6 +43,7 @@ add_library(aal OBJECT
   include/aal/Cone.h
   include/aal/ConeFactory.h
   include/aal/Curve.h
+  include/aal/Curve3DDrawArg.h
   include/aal/comm/Command.h
   include/aal/CustomCurve.h
   include/aal/CustomCurveSegment.h

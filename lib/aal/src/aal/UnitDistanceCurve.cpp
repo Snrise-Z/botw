@@ -14,6 +14,7 @@
 #include "aal/AttenuationCulling.h"
 #include "aal/AttenuationMgr.h"
 #include "aal/Attenuator.h"
+#include "aal/Curve3DDrawArg.h"
 #include "aal/DebugDrawer.h"
 #include "aal/System.h"
 #include "aal/SystemAccessor.h"

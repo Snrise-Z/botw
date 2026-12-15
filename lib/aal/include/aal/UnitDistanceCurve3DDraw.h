@@ -10,7 +10,7 @@ class DrawContext;
 
 namespace aal {
 
-class Curve3DDrawArg;
+struct Curve3DDrawArg;
 class UnitDistanceCurve;
 
 /// Draws the 3D debug graph of a unit distance curve in screen space or world space.
