@@ -16,9 +16,9 @@ CheckAreaTransition::CheckAreaTransition(const InitArg& arg) : ksys::act::ai::Qu
 
 CheckAreaTransition::~CheckAreaTransition() = default;
 
-// NON_MATCHING: clang turns the negated-area test into an equivalent boolean expression and orders
-// the floating-point register saves and the stack frame differently; the sampled positions and area
-// checks are identical.
+// NON_MATCHING: clang computes the absolute area value and the area sign with a different
+// arithmetic sequence and orders the floating-point saves and the stack frame differently; the
+// area checks and the sampled positions are otherwise identical.
 int CheckAreaTransition::doQuery() {
     ksys::act::ActorLinkConstDataAccess accessor;
     if (!ksys::act::acquireActor(&uking::act::PlayerInfo::instance()->getPlayerLink(), &accessor))
@@ -29,9 +29,9 @@ int CheckAreaTransition::doQuery() {
         return 0;
 
     const sead::Vector3f actor_pos = mActor->getMtx().getTranslation();
-    const s32 post_area = *mPostAreaNo;
-    if ((eco->getFieldMapArea(actor_pos.x, actor_pos.z) == sead::Mathi::abs(post_area)) ==
-        (post_area < 0))
+    const s32 current_area = *mCurrentAreaNo;
+    if ((eco->getFieldMapArea(actor_pos.x, actor_pos.z) == sead::Mathi::abs(current_area)) ==
+        (current_area < 0))
         return 0;
 
     const sead::Matrix34f& mtx = accessor.getActorMtx();
@@ -41,7 +41,7 @@ int CheckAreaTransition::doQuery() {
     direction.normalize();
 
     const f32 distance = *mCheckDistFront;
-    const s32 current_area = *mCurrentAreaNo;
+    const s32 post_area = *mPostAreaNo;
 
     for (s32 i = 0; i < 7; ++i) {
         const f32 angle = i * sead::Mathf::pi() * 0.25f;
@@ -49,7 +49,7 @@ int CheckAreaTransition::doQuery() {
         const f32 cos = sead::Mathf::cos(angle);
         const f32 x = player_pos.x + distance * (direction.x * cos + direction.z * sin);
         const f32 z = player_pos.z + distance * (direction.z * cos - direction.x * sin);
-        if ((eco->getFieldMapArea(x, z) == sead::Mathi::abs(current_area)) == (current_area < 0))
+        if ((eco->getFieldMapArea(x, z) == sead::Mathi::abs(post_area)) != (post_area < 0))
             return 1;
     }
 
