@@ -32,24 +32,24 @@ void GiantDownSwingAttack::onAttackEventStart(const sead::SafeString& as_name) {
                                        1.0f, 1.0f);
 }
 
-// NON_MATCHING: the constant fields of the pending weapon data are emitted in a different
-// order and merged into fewer stores, so the function is a few instructions shorter; the
-// values written, the call and the control flow are identical.
 void GiantDownSwingAttack::onAttackEventEnd() {
+    auto* actor = mActor;
+    const s32 weapon_idx = *mWeaponIdx_s;
+
     ksys::act::WeaponBase::PendingData data;
-    data.action = 1;
     data.action_arg = 0;
     data.value = 1.0f;
     data.rate = 1.0f;
     data.dir_type = -1;
     data.flag = false;
+    data.attack_flag4 = false;
     data.attack_flag0 = 1;
     data.attack_flag1 = 1;
     data.attack_flag2 = 0;
     data.attack_flag3 = 1;
-    data.attack_flag4 = false;
+    data.action = 1;
 
-    uking::ai::setEquippedWeaponPendingData(mActor, *mWeaponIdx_s, &data);
+    uking::ai::setEquippedWeaponPendingData(actor, weapon_idx, &data);
 }
 
 void GiantDownSwingAttack::calc_() {
