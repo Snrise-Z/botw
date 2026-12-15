@@ -45,7 +45,7 @@ private:
 
     // The bytes below are all set up once at startup. Only a handful of them are consulted at
     // runtime; the rest are debug/stage-selection settings that the shipped build leaves at their
-    // default values.
+    // default values. mUiManagerFlag is only mirrored into uking::ui::Manager and not read back.
     u8 _7e0 = 0;                                 // 0x7e0
     u8 _7e1[0x3];                                // 0x7e1
     u8 _7e4[0xd] = {};                           // 0x7e4
@@ -56,14 +56,14 @@ private:
     bool mIsStaminaDecreaseDisabled = false;     // 0x80a
     bool mIsPlayerStatusUpdateDisabled = false;  // 0x80b
     u8 mAutoPlacementEnabled = 1;                // 0x80c
-    bool mIsSceneChangeEnabled = true;           // 0x80d
+    bool mLoadAllPreactors = true;               // 0x80d
     u8 _80e[0x8] = {};                           // 0x80e
     bool mIsOutsideDungeon = false;              // 0x816
     u8 _817 = 0;                                 // 0x817
     bool mDisableDgnMerge = false;               // 0x818
     bool mDisableGrudgeMerge = false;            // 0x819
-    bool mDisableStageUnloadOnGameOver = false;  // 0x81a
-    bool mIsUiDebugEnabled = false;              // 0x81b
+    bool mUnloadStageOnGameOver = false;         // 0x81a
+    bool mUiManagerFlag = false;                 // 0x81b
     u8 _81c = 0;                                 // 0x81c
     u8 _81d[0x3];                                // 0x81d
     u8 _820[0x8] = {};                           // 0x820
