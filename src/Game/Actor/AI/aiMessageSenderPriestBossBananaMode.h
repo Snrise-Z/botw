@@ -15,9 +15,6 @@ public:
 
     void* getUserData() override;
 
-private:
-    static constexpr u32 cMessageType = 0x080000d8;
-
     struct Payload {
         /* 0x00 */ bool mFlag = true;
         /* 0x04 */ u32 mCommand = 0;
@@ -25,6 +22,9 @@ private:
     };
 
     /* 0x18 */ Payload mPayload;
+
+private:
+    static constexpr u32 cMessageType = 0x080000d8;
 };
 KSYS_CHECK_SIZE_NX150(MessageSenderPriestBossBananaMode, 0x28);
 
