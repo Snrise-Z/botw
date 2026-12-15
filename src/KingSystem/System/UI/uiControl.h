@@ -1,7 +1,7 @@
 #pragma once
 
-#include <container/seadListImpl.h>
 #include <nn/font/font_Util.h>
+#include <nn/util/util_IntrusiveList.h>
 #include "KingSystem/Framework/frmMessageReceivingStateMachine.h"
 #include "KingSystem/System/UI/euiControlBase.h"
 #include "KingSystem/Utils/Thread/MessageReceiverAdapter.h"
@@ -9,7 +9,13 @@
 #include "KingSystem/Utils/Thread/MessageTransceiverCommon.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace eui {
+class Animator;
+}
+
 namespace ksys::ui {
+
+class ScreenBase;
 
 /// Base class of the interactive UI controls ("parts") used by screens.
 class Control : public eui::ControlBase {
@@ -17,7 +23,7 @@ public:
     NN_RUNTIME_TYPEINFO(eui::ControlBase)
 
     explicit Control(eui::LayoutEx* owner);
-    ~Control() override = default;
+    ~Control() override;
 
     /// Requests that the control be opened. @return whether the request was accepted.
     virtual bool requestOpen(bool param);
@@ -64,18 +70,23 @@ public:
     };
 
 protected:
-    sead::ListNode mListNode;                // 0x28
+    nn::util::IntrusiveListNode mListNode;   // 0x28
     MessageTransceiver mMessageTransceiver;  // 0x38
 
-    u8 _100;  // 0x100
+    /// Bitfield of the animation phases that have already played. See the animation functions.
+    u8 mAnimFlags;  // 0x100
 
     /// The state assigned to the control by the screen that owns it.
     s32 mState;  // 0x104
-    u16 _108;    // 0x108
-    u8 _10a[6];  // 0x10a
-    void* _110;  // 0x110
-    u64 _118;    // 0x118
-    u64 _120;    // 0x120
+
+    bool mIsActive;     // 0x108
+    bool mIsAnimating;  // 0x109
+    u8 _10a[6];         // 0x10a
+
+    /// The layout's open/close animators, cached when the control is set up.
+    eui::Animator* mAnimatorIn;   // 0x110
+    eui::Animator* mAnimatorOut;  // 0x118
+    ScreenBase* mScreen;          // 0x120
 };
 KSYS_CHECK_SIZE_NX150(Control, 0x128);
 
