@@ -31,7 +31,7 @@ class ModelRenderUnit {
 public:
     virtual ~ModelRenderUnit();
 
-    virtual void initialize(const ModelUnit* unit, int unit_idx, sead::Heap* heap);
+    virtual bool initialize(const ModelUnit* unit, int unit_idx, sead::Heap* heap);
 
     virtual int getType() const = 0;
     virtual sead::SafeString getName() const = 0;

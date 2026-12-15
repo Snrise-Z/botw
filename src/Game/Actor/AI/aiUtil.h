@@ -72,6 +72,9 @@ bool createAttackBulletActor(LandingChemicalBall* ai);
 /// Returns the horse that @a actor is riding, or nullptr.
 ksys::act::Actor* getRideHorseActor(ksys::act::Actor* actor);
 
+/// Returns whether @a actor has a current enemy target.
+bool hasEnemyTarget(ksys::act::Actor* actor);
+
 /// Returns the link to the actor's current enemy target, or nullptr if there is none.
 ksys::act::BaseProcLink* getEnemyTargetLink(ksys::act::Actor* actor);
 
@@ -254,6 +257,16 @@ void createBowExtraArrowActors(BowShoot* ai, bool delete_existing);
 
 /// Adds @a ai's explosion parameters (attack power, scale time, range and scale) to @a params.
 void addExplosionInstParams(BreathAttackEnemyBattle* ai, uking::act::ActorInstParams* params);
+
+/// Starts physics-driven throwing for @a actor using the given damage and reaction level.
+/// @a is_guardable and @a is_guarantee are taken from the action's static parameters.
+/// @a a6 and @a a7 are forwarded verbatim to two more thrown-state flags whose meaning is not
+/// known yet; they are always false at the only call site.
+void startThrownPhysics(ksys::act::Actor* actor, s32 damage, s32 reaction_level, bool is_guardable,
+                        bool is_guarantee, bool a6, bool a7);
+
+/// Stops physics-driven throwing for @a actor.
+void stopThrownPhysics(ksys::act::Actor* actor);
 
 }  // namespace uking::ai
 

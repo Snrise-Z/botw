@@ -11,6 +11,7 @@ class Heap;
 namespace gsys {
 
 class ModelUnit;
+class ModelRenderUnitNW;
 
 // TODO
 class ModelUnitDrawArray : public sead::hostio::Node {
@@ -32,9 +33,13 @@ public:
 private:
     friend class EffectModelDrawUnit;
     friend class ModelUnit;
+    friend class ModelNW;
 
     void initialize_(ModelUnit* unit, const CreateArg& arg, sead::Heap* heap,
                      sead::Heap* debug_heap);
+
+    ModelRenderUnitNW* createModelRenderUnitNW_(int shape_index, sead::Heap* heap);
+    bool createLocalLightMapObj(sead::Heap* heap);
 
     u8 _08[0x8];  // 0x08
 

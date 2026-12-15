@@ -30,6 +30,9 @@ public:
     void getSpeakerBalanceU8RangeWithSpread(SpeakerChannelVolume* out, s32 angleIndex,
                                             DeviceType device, s32 interior, f32 spread) const;
 
+    /// Returns the maximum total volume for the given device and interior.
+    f32 getTotalVolumeMax(DeviceType device, s32 interior) const;
+
 private:
     friend class SpeakerBalanceUnifierArea;
 
