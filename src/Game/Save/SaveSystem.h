@@ -71,6 +71,11 @@ public:
     void requestReload();
     bool isFirstLaunch();
 
+    /// Returns whether the game-clear save has finished. Still undecompiled.
+    bool isFinishedSaving();
+    /// Requests an auto save for the game-clear sequence. Still undecompiled.
+    void requestAutoSaveForGameClear(const sead::SafeString& flag);
+
     /// Returns whether the save system is idle and no other system is busy with save data.
     /// Still undecompiled.
     bool isIdle_0();

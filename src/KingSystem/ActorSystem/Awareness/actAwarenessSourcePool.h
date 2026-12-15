@@ -17,6 +17,9 @@ public:
 
     s32 getNumSources() const { return mSources.size(); }
 
+    /// Returns whether the underlying source buffer has been allocated.
+    bool isBufferReady() const { return mSources.isBufferReady(); }
+
     /// Returns the source at the given index, or null if the index is out of range.
     AwarenessSource* getSource(s32 index) const;
 

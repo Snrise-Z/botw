@@ -263,6 +263,9 @@ public:
     }
 
 protected:
+    friend class ModelProceduralShape;
+    friend class ModelRenderUnit;
+
     /// Culls the render units that belong to one view of this model unit.
     template <bool B0, bool B1, bool B2, bool B3>
     u32 calcCulling_(ModelViewData* view_data, int num, ModelQueueResult* result, ModelScene* scene,
