@@ -3,6 +3,9 @@
 #include <prim/seadBitFlag.h>
 #include <thread/seadCriticalSection.h>
 #include "Game/Actor/actDynamicActor.h"
+#include "Game/Actor/actMotorcycleBoneKeys.h"
+#include "Game/Actor/actMotorcycleWheel.h"
+#include "Game/Actor/actMotorcycleWheelContactListener.h"
 #include "Game/Actor/actRideable.h"
 #include "KingSystem/ActorSystem/actPhysicsUserTag.h"
 #include "KingSystem/Physics/Constraint/physConstraint.h"
@@ -12,38 +15,6 @@
 #include "KingSystem/Physics/System/physContactPointInfo.h"
 
 namespace uking::act {
-
-/// The Havok contact listener attached to a wheel's rigid body. The physics system owns it; only
-/// its destructor is needed here.
-class MotorcycleWheelContactListener {
-public:
-    ~MotorcycleWheelContactListener();
-};
-
-/// One of the Master Cycle Zero's wheels. Initialised by initMotorcycleWheel().
-struct MotorcycleWheel {
-    /* 0x000 */ ksys::phys::RigidBody* mBody{};
-    /* 0x008 */ u8 _08[0x140];
-    /// The wheel's hinge and suspension constraints.
-    /* 0x148 */ ksys::phys::Constraint* mConstraintA{};
-    /* 0x150 */ ksys::phys::Constraint* mConstraintB{};
-    /// Listener that unregisters the wheel's rigid body from its physics entity on destruction.
-    /* 0x158 */ MotorcycleWheelContactListener* mContactListener{};
-    /* 0x160 */ u8 _160[0x50];
-};
-KSYS_CHECK_SIZE_NX150(MotorcycleWheel, 0x1b0);
-
-/// The motorcycle's bone access keys and bind data. Initialised and destroyed by
-/// initMotorcycleBoneKeys()/destroyMotorcycleBoneKeys(), so its layout is not modelled here.
-struct MotorcycleBoneKeys {
-    /* 0x000 */ u8 mData[0x430];
-};
-KSYS_CHECK_SIZE_NX150(MotorcycleBoneKeys, 0x430);
-
-/// Initialises the motorcycle's bone access keys.
-void initMotorcycleBoneKeys(MotorcycleBoneKeys* keys);
-/// Destroys the motorcycle's bone access keys.
-void destroyMotorcycleBoneKeys(MotorcycleBoneKeys* keys);
 
 /// The Master Cycle Zero actor.
 class Motorcycle : public DynamicActor {
