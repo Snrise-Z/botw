@@ -72,7 +72,7 @@ void setCompactionStopped(bool stopped) {
 }
 
 void texHandleMgrSetSomeFlags(bool flag) {
-    ResourceMgrTask::instance()->texHandleMgrSetSomeFlags(flag);
+    ResourceMgrTask::instance()->setTexHandleMgrRepairEnabled(flag);
 }
 
 bool isResourceMgrOom() {

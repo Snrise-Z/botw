@@ -33,9 +33,6 @@ int IModelProcedural::getViewNum() const {
     return mViewNum;
 }
 
-// NON_MATCHING: the register allocation of the render unit array construction differs (the
-// original keeps more values live across the construction loop); the logic and the constructed
-// render units are identical.
 void IModelProcedural::initializeModelProcedural(int render_unit_num, int view_num,
                                                  sead::Heap* heap) {
     if (render_unit_num >= 1) {
