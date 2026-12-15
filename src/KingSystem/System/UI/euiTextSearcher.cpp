@@ -13,8 +13,6 @@ namespace eui {
     AppendLayoutItemUniqueName(builder, name, layout);
 }
 
-// The inlined sead string helpers and the stack layout of the local strings are laid out
-// differently from the original compiler's output; the produced name is identical.
 // NON_MATCHING: inlined sead string helpers and local string stack layout differ.
 [[gnu::noinline]] void CreateLayoutItemUniqueNameByPath(sead::StringBuilderBase<char>* builder,
                                                         const char* path, const LayoutEx* layout) {
@@ -40,8 +38,6 @@ namespace eui {
     }
 }
 
-// The loop counter and the array addressing are allocated differently from the original; the
-// appended string is identical.
 // NON_MATCHING: loop counter allocation and indexed-load addressing differ.
 [[gnu::noinline]] void AppendLayoutItemUniqueName(sead::StringBuilderBase<char>* builder,
                                                   const char* name, const LayoutEx* layout) {

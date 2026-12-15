@@ -16,9 +16,6 @@ namespace eui {
 
 DrawInfoEx::~DrawInfoEx() = default;
 
-// The compiler emits calls to memcpy for the projection and camera matrix copies instead of
-// inlining them as vector loads and stores; the copied matrices and the resulting draw info are
-// identical.
 // NON_MATCHING: aggregate matrix copies are lowered to memcpy instead of inline vector copies.
 void SetupDrawInfoOrtho(nn::ui2d::DrawInfo* draw_info, const nn::ui2d::Size& size) {
     const f32 half_width = size.width * 0.5f;
@@ -34,10 +31,7 @@ void SetupDrawInfoOrtho(nn::ui2d::DrawInfo* draw_info, const nn::ui2d::Size& siz
     draw_info->mBaseMtx = reinterpret_cast<const nn::util::MatrixT4x3fType&>(camera.getMatrix());
 }
 
-// The same memcpy lowering as SetupDrawInfoOrtho, plus the registers used for the half sizes and
-// the tangent differ; the projection, camera and resulting draw info are identical.
-// NON_MATCHING: aggregate matrix copies are lowered to memcpy and the FP registers are allocated
-// differently.
+// NON_MATCHING: aggregate matrix copies use memcpy and FP register allocation differs.
 void SetupDrawInfoPerspective(nn::ui2d::DrawInfo* draw_info, const nn::ui2d::Size& size, f32 fov) {
     const f32 half_width = size.width * 0.5f;
     const f32 half_height = size.height * 0.5f;
