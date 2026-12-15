@@ -17,8 +17,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x60
     const bool* mUseSimpleOffset_s{};
 };
+KSYS_CHECK_SIZE_NX150(ViewWaitWithFaceView, 0x68);
 
 }  // namespace uking::ai
