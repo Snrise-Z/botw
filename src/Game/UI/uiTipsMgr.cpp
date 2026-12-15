@@ -33,7 +33,7 @@ void setIsFirstTipsToFalse() {
     sIsFirstTips = false;
 }
 
-[[gnu::always_inline]] inline const char* getTipsGroupName(s32 index) {
+KSYS_ALWAYS_INLINE static const char* getTipsGroupName(s32 index) {
     if (static_cast<u32>(index) >= 9)
         return nullptr;
     static char** spTextPtr = nullptr;
@@ -53,9 +53,9 @@ void setIsFirstTipsToFalse() {
     return spTextPtr[index];
 }
 
-// NON_MATCHING: the path for an already-built table is kept as a separate basic block instead of
-// being merged into the single return that reloads the cached pointer, so the function is 8 bytes
-// larger. The table, the lazily parsed string and every branch are identical.
+// NON_MATCHING: the cached table pointer is addressed directly instead of through a global offset
+// table entry and the already-built fast path is laid out as its own block, so the function is 12
+// bytes smaller. The table, the lazily parsed string, the lock and every branch are identical.
 const char* getTipString(u32 index) {
     return getTipsGroupName(index);
 }
