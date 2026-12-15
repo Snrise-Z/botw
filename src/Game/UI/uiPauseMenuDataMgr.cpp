@@ -2205,13 +2205,16 @@ PouchItem* PauseMenuDataMgr::findBestItemWithNameAndType(Lists& lists, const sea
         PouchCategory::Shield,
     }};
 
-    PouchItem* best_item = nullptr;
+    auto* item = getItemHead(sWeaponCategoryForType[s32(type)]);
+    if (!item)
+        return nullptr;
+
     PouchItem* equipped_item = nullptr;
+    PouchItem* best_item = nullptr;
     s32 best_modifier_sort_key = -1;
     s32 best_value = std::numeric_limits<s32>::max();
 
-    for (auto* item = getItemHead(sWeaponCategoryForType[s32(type)]); item;
-         item = lists.list1.next(item)) {
+    for (; item; item = lists.list1.next(item)) {
         if (item->getType() != type)
             break;
         if (!item->isInInventory())
@@ -2226,18 +2229,20 @@ PouchItem* PauseMenuDataMgr::findBestItemWithNameAndType(Lists& lists, const sea
 
         const s32 modifier_sort_key = getWeaponModifierSortKey(item->getWeaponModifier());
         if (modifier_sort_key > best_modifier_sort_key) {
-            best_modifier_sort_key = modifier_sort_key;
             best_value = item->mValue;
             best_item = item;
+            best_modifier_sort_key = modifier_sort_key;
         } else if (modifier_sort_key == best_modifier_sort_key) {
             if (item->mValue < best_value) {
-                best_value = item->mValue;
                 best_item = item;
+                best_value = item->mValue;
             }
         }
     }
 
-    return best_item ? best_item : equipped_item;
+    if (!best_item)
+        best_item = equipped_item;
+    return best_item;
 }
 
 int PauseMenuDataMgr::getFreeSlotCount() const {
