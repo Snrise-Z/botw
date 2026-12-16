@@ -94,8 +94,9 @@ void RootTask::onInfLoop(const sead::InfLoopChecker::InfLoopParam&) {
 }
 
 // NON_MATCHING: sead defines TaskBase::getFramework() out of line, so it is called instead of the
-// original's inlined load; the HostIO heap-size stores are also scheduled in a different order.
-// There is no behavioural difference.
+// original's inlined load; sead's DelegateEvent::Slot has no assignment operator for a delegate, so
+// the slot is rebuilt in place, which also runs the destructor's (no-op) release check; the HostIO
+// heap-size stores are also scheduled in a different order. There is no behavioural difference.
 void RootTask::prepare() {
     if (ksys::util::getDebugHeap() == nullptr)
         ksys::sNoDebugHeap = true;
@@ -108,7 +109,7 @@ void RootTask::prepare() {
     mHostioParameter.flags &= ~0x11;
 
     sead::Framework::CreateSystemTaskArg arg;
-    arg.hostio_parameter = &mHostioParameter;
+    arg.hostio_parameter = reinterpret_cast<sead::HostIOMgr::Parameter*>(&mHostioParameter);
     arg.infloop_unk = 0x40000;
     arg.heap = ksys::util::getDebugHeap();
     if (!nn::diag::IsDebuggerAttached())
@@ -118,8 +119,13 @@ void RootTask::prepare() {
 
     ksys::sTerrainLoadingDisabled = uking::GameConfig::instance()->isTerrainLoadingDisabled();
 
-    mInfLoopEventSlot = sead::Delegate1<RootTask, const sead::InfLoopChecker::InfLoopParam&>(
-        this, &RootTask::onInfLoop);
+    // sead::DelegateEvent::Slot cannot install a delegate after construction, so rebuild the slot
+    // in place instead of assigning a temporary Slot (which would copy the whole slot).
+    using InfLoopSlot = sead::InfLoopChecker::InfLoopEvent::Slot;
+    mInfLoopEventSlot.~InfLoopSlot();
+    new (&mInfLoopEventSlot)
+        InfLoopSlot(sead::Delegate1<RootTask, const sead::InfLoopChecker::InfLoopParam&>(
+            this, &RootTask::onInfLoop));
     if (auto* checker = sead::InfLoopChecker::instance())
         checker->getEvent().connect(mInfLoopEventSlot);
 
