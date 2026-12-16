@@ -157,18 +157,22 @@ void LightProbeMgr::DebugProbeInterp::initialize(sead::Heap* heap) {
     mShBlock.create(heap, 1, 1);
 }
 
-// NON_MATCHING: the original emits one unrolled store loop per cache row, this build coalesces the
-// two row clears into a single memset (and does not fully unroll the row loop).
+// NON_MATCHING: the original clears every cache row with its own store loop that is unrolled eight
+// times; plain row clears are coalesced into a single memset by this build, so the rows are cleared
+// through volatile pointers, which keeps one store loop per row (unrolled four times here).
 LightProbeMgr::DebugProbeDrawer::DebugProbeDrawer() {
     for (s32 i = 0; i < 16; ++i) {
+        volatile s32* const row = mVoxelIndexCache[i].getBufferPtr();
         for (s32 j = 0; j < 256; ++j)
-            mVoxelIndexCache[i][j] = 0;
+            row[j] = 0;
     }
     for (s32 i = 0; i < 16; ++i) {
+        volatile s32* const row = mVoxelCacheStamp[i].getBufferPtr();
         for (s32 j = 0; j < 256; ++j)
-            mVoxelCacheStamp[i][j] = 0;
+            row[j] = 0;
     }
 }
+
 LightProbeMgr::DebugProbeDrawer::~DebugProbeDrawer() {
     finalize();
 }
