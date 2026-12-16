@@ -491,7 +491,7 @@ public:
     void setModelOpacity(f32 opacity);
     virtual void m140();
     virtual void m141();
-    virtual void m142();
+    virtual bool m142();
     virtual void m143();
     virtual void m144();
     virtual void m145();
@@ -536,6 +536,7 @@ public:
     bool hasPlacementLinkForBasicSig() const;
     bool checkBasicSig() const;
     bool checkLinkBasicSig();
+    bool checkGimmickSuccessSignal() const;
 
     /// Emits the "dead up" signal, drops the actor's life to zero and requests revival.
     void emitDeadUpLifeZeroAndSetRevival();

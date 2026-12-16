@@ -54,6 +54,10 @@ public:
     /// Returns the input tracker that belongs to this controller.
     Input& getInput();
 
+    /// Returns the sead controller that is currently accepting input, or nullptr if there is
+    /// none.
+    sead::Controller* getSeadController() const;
+
     void addSeadController(SeadController* controller);
     void removeSeadController(SeadController* controller);
 
@@ -145,5 +149,8 @@ private:
     u32 _138 = 0;                                       // 0x138
 };
 KSYS_CHECK_SIZE_NX150(Controller, 0x140);
+
+/// Returns the sead controller that is currently accepting input, or nullptr if there is none.
+sead::Controller* getSeadController();
 
 }  // namespace ksys::frm
