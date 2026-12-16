@@ -17,6 +17,9 @@ public:
     explicit ContactReactionUnit(const CreateArg& arg);
     ~ContactReactionUnit() override;
 
+    /// Restarts the field reaction countdown (0x7100ebbd04).
+    void startFieldReaction();
+
 private:
     /* 0x14 */ f32 mLastReactionTime = 0.0f;
     /* 0x18 */ f32 mLastContactTime = 0.0f;
