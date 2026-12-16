@@ -550,6 +550,16 @@ void placeActorAtRemainsBGCameraRailStart(ksys::act::Actor* actor, s32 dungeon_t
 /// The body (0x71007091ac) has not been decompiled yet; only its signature is known.
 bool calcNeckDirSideIndices(ksys::act::Actor* actor, s32* right_idx, s32* left_idx, s32* back_idx);
 
+/// @return whether the item actor named @a name can be put in the pouch.
+/// The body (0x710073bb88) has not been decompiled yet; only its signature is known.
+bool actorHasTagCanGetPouch(const sead::SafeString& name);
+
+/// Plays the "get another item" demo for @a actor, which gives it the item actor named @a name.
+/// The body (0x710073b7b4) has not been decompiled yet; only its signature is known.
+void triggerGetAnotherItemDemo(ksys::act::Actor* actor, const sead::SafeString& name,
+                               bool can_get_pouch, bool set_no_delete_current_actor,
+                               WeaponModifierInfo* modifier);
+
 }  // namespace uking::act
 
 namespace ksys::act {
