@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadListImpl.h>
+#include <container/seadOffsetList.h>
 #include <gfx/seadColor.h>
 #include <gfx/seadPrimitiveRenderer.h>
 #include <hostio/seadHostIONode.h>
@@ -9,6 +10,9 @@
 #include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include <thread/seadCriticalSection.h>
+
+#include "KingSystem/Utils/Types.h"
 
 #include "aal/IUnifiable.h"
 #include "aal/NamedObj.h"
@@ -16,6 +20,7 @@
 namespace aal {
 
 class Listener;
+class SpatialCalculator;
 
 /// A sound shape. Only the members used by decompiled code are modelled for now.
 class Shape : public NamedObj, public IUnifiable, public sead::hostio::Node {
@@ -58,6 +63,13 @@ public:
     sead::Vector3f mPositionOffset;  // 0x88
     /// Bit 0 keeps setPosition() from updating the shape's matrix.
     sead::BitFlag8 mFlags;  // 0x94
+
+protected:
+    /// The spatial calculators currently attached to this shape.
+    sead::OffsetList<SpatialCalculator> mSpatialCalculatorList;  // 0x98
+    sead::CriticalSection mCriticalSection;                      // 0xb0
 };
+
+KSYS_CHECK_SIZE_NX150(Shape, 0xf0);
 
 }  // namespace aal

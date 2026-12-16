@@ -12,6 +12,7 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
@@ -42,6 +43,9 @@ protected:
     float* mTargetRadMax_a{};
     // aitree_variable at offset 0x98
     float* mTargetRadMin_a{};
+    // Previous value of ui::getDungeonRotationState(), used to detect changes.
+    s32 mPrevRotationState{};  // 0xa0
 };
+KSYS_CHECK_SIZE_NX150(DungeonRotateTag4WaterApp, 0xa8);
 
 }  // namespace uking::ai

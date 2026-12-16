@@ -31,7 +31,6 @@ public:
     sead::Vector3f& getVector() const override;
 
 private:
-    u8 _98[0x58];                    // 0x98 (members of the base shape not modelled yet)
     mutable sead::Vector3f mVector;  // 0xf0
     f32 mRadius;                     // 0xfc
 };
