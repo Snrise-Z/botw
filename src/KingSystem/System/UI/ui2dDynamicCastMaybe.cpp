@@ -1,7 +1,13 @@
 #include "KingSystem/System/UI/ui2dDynamicCastMaybe.h"
+
+#include <basis/seadTypes.h>
+#include "KingSystem/System/UI/euiPictureEx.h"
 #include "KingSystem/System/UI/euiTextBoxEx.h"
+#include "KingSystem/System/UI/euiWindowEx.h"
 #include "KingSystem/System/UI/uiTagProcessor.h"
+#include "nn/font/nnFontUtil.h"
 #include "nn/ui2d/ui2d_DynamicCast.h"
+#include "nn/ui2d/ui2d_Pane.h"
 
 namespace nn::ui2d {
 
@@ -15,3 +21,18 @@ DynamicCastMaybe<ksys::ui::TagProcessor*, nn::font::TagProcessorBase<unsigned sh
 template eui::TextBoxEx* DynamicCast<eui::TextBoxEx*, nn::ui2d::Pane>(nn::ui2d::Pane*);
 
 }  // namespace nn::ui2d
+
+namespace nn::font {
+
+/// The layout code tests whether a pane is a picture or a window before it calculates the pane's
+/// bounds; these are the out-of-line instantiations of that test.
+///
+/// NON_MATCHING: the compiler schedules the null check before the type information guard instead
+/// of after it (see nn::font::IsDerivedFrom); the lookup itself is identical.
+template bool IsDerivedFrom<eui::PictureEx, nn::ui2d::Pane>(const nn::ui2d::Pane* obj);
+
+/// NON_MATCHING: the compiler schedules the null check before the type information guard instead
+/// of after it (see nn::font::IsDerivedFrom); the lookup itself is identical.
+template bool IsDerivedFrom<eui::WindowEx, nn::ui2d::Pane>(const nn::ui2d::Pane* obj);
+
+}  // namespace nn::font
