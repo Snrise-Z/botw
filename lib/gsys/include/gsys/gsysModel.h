@@ -6,7 +6,6 @@
 #include <container/seadPtrArray.h>
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
-#include <math/seadBoundBox.h>
 #include <math/seadMatrix.h>
 #include <math/seadSphere.h>
 #include <math/seadVector.h>
@@ -112,8 +111,6 @@ public:
     const sead::Vector3f& getScale() const { return mScale; }
 
     bool getBoundSphere(sead::Sphere<sead::Vector3f>* sphere) const;
-    /// Computes the axis-aligned bound box that encloses all visible model units.
-    void calcBoundAABB(sead::BoundBox3f* aabb, bool flag) const;
 
     void setMtx(const sead::Matrix34f& mtx) {
         mFlags |= 1;
@@ -147,8 +144,7 @@ private:
     sead::Buffer<ModelInfo> mUnitPool;
     /// Indices into this array are called "model unit access indices".
     sead::PtrArray<ModelInfo> mUnitAccess;
-    /// All model units ordered by hierarchy depth, so that parents come before their children.
-    sead::PtrArray<ModelInfo> mUnitUpdateOrder;
+    sead::PtrArray<ModelInfo> _48;
     sead::Matrix34f mMatrix = sead::Matrix34f::ident;
     sead::Vector3f mScale = sead::Vector3f::ones;
     sead::Vector3f _94 = sead::Vector3f::ones;
