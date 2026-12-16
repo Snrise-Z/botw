@@ -527,6 +527,9 @@ public:
 
     xlink::ActorEffects* getXLink() const { return mXLink; }
 
+    /// Sets a property on the actor's SLink user instance. Returns whether it was set.
+    bool setXLinkPropertyValue(u32 idx, s32 value);
+
     /// The actor's LOD state, or null if the actor has no LOD state.
     LodState* getLodState() const { return mLodState; }
 
