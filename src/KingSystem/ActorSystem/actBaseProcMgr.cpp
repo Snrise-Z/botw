@@ -14,6 +14,11 @@
 
 namespace ksys::act {
 
+namespace {
+/// Buffer that collects the names of the resident actors while writeResidentActorsCsv runs.
+sead::HeapSafeString* sResidentActorsCsvBuffer = nullptr;
+}  // namespace
+
 SEAD_SINGLETON_DISPOSER_IMPL(BaseProcMgr)
 
 BaseProcMgr::BaseProcMgr() : mExtraJobLinkArrays() {
@@ -705,6 +710,13 @@ bool BaseProcMgr::hasExtraJobLink(BaseProcJobLink* job_link, s32 idx) {
 void BaseProcMgr::clearExtraJobArrays() {
     mExtraJobLinkArrays[0].clear();
     mExtraJobLinkArrays[1].clear();
+}
+
+void appendToResidentActorsList(BaseProc* proc) {
+    if (!sResidentActorsCsvBuffer)
+        return;
+
+    sResidentActorsCsvBuffer->appendWithFormat("%s,", proc->getName().cstr());
 }
 
 }  // namespace ksys::act
