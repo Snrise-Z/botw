@@ -15,8 +15,8 @@ struct LightList {
     /// This is called explicitly from the manager's destructor (and not from a LightList
     /// destructor) so that the original's destruction order is preserved.
     void destroy() {
-        mAvailable.freeBuffer();
         mRegistered.freeBuffer();
+        mAvailable.freeBuffer();
         if (mPool.mItems) {
             delete[] mPool.mItems;
             mPool.mItems = nullptr;
@@ -26,8 +26,8 @@ struct LightList {
 
     sead::CriticalSection mCS;       // 0x00
     LightPool<T> mPool;              // 0x40
-    sead::PtrArrayImpl mRegistered;  // 0x50
-    sead::PtrArrayImpl mAvailable;   // 0x60
+    sead::PtrArrayImpl mAvailable;   // 0x50
+    sead::PtrArrayImpl mRegistered;  // 0x60
 };
 
 }  // namespace ksys::gfx

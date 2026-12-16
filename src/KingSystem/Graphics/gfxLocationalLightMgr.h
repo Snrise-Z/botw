@@ -111,7 +111,8 @@ private:
     u8 _870[0x20];                                // 0x870
     PrePassLightMgr mPrePassLightMgr;             // 0x890
     LocationalLightMgr* _8c8 = this;              // 0x8c8
-    void* _8d0 = nullptr;                         // 0x8d0
+    u32 _8d0 = 0;                                 // 0x8d0
+    u32 _8d4 = 0;                                 // 0x8d4
 
     agl::VertexAttribute mVertexAttribute0;  // 0x8d8
     agl::VertexAttribute mVertexAttribute1;  // 0xab8

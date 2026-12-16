@@ -6,8 +6,8 @@ namespace ksys::gfx {
 
 /// An owned array of lights.
 ///
-/// The manager allocates the array with `new T[]`; the element count is therefore only stored
-/// in the array cookie and the array is released by LightList::destroy().
+/// The manager allocates the array with `new T[]` and releases it in LightList::destroy(). The
+/// element count is kept in mCount.
 template <typename T>
 struct LightPool {
     s32 mCount = 0;       // 0x00
