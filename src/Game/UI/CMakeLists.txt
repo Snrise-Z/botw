@@ -15,6 +15,7 @@ target_sources(uking PRIVATE
   uiFadeProgress.h
   uiHeroPathTrackLoader.cpp
   uiHeroPathTrackLoader.h
+  uiItemBreakNewAnimPart.h
   uiItemIconPart.cpp
   uiItemIconPart.h
   uiItemIconSmokeElectPairMaybe.cpp
@@ -90,6 +91,7 @@ target_sources(uking PRIVATE
   uiPaAppPictureBookInfo.h
   uiPaneSlideGroupMaybe.cpp
   uiPaneSlideGroupMaybe.h
+  uiPaneSlideItemMaybe.cpp
   uiPaneSlideItemMaybe.h
   uiPaAppMapSensorPart.cpp
   uiPaAppMapSensorPart.h
@@ -119,6 +121,7 @@ target_sources(uking PRIVATE
   uiPictureLoader.h
   uiPictureResource.cpp
   uiPictureResource.h
+  uiPictureTextureResourceMaybe.cpp
   uiPictureTextureResourceMaybe.h
   uiRuneAppDisplayInfo.h
   uiScreenAppCamera.cpp
@@ -143,6 +146,8 @@ target_sources(uking PRIVATE
   uiScreenSystemWindow00.h
   uiSheikSensorGaugeState.cpp
   uiSheikSensorGaugeState.h
+  uiShortCutItemIconPart.cpp
+  uiShortCutItemIconPart.h
   UiShopMgr.h
   uiSlideObject.cpp
   uiSlideObject.h

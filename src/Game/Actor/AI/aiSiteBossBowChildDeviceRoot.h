@@ -6,6 +6,10 @@
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/System/Timer.h"
 
+namespace ksys::act {
+class BaseProc;
+}
+
 namespace uking::ai {
 
 class SiteBossBowChildDeviceRoot : public ksys::act::ai::Ai {
@@ -21,11 +25,23 @@ public:
 
 protected:
     void calc_() override;
+    bool handleMessage_(const ksys::Message& message) override;
 
     void updateDamageAndWaitAS();
     void changeToDestroyChild();
     void changeToNormalWaitChild();
     void changeToNaturalDisappearChild();
+
+    /// Payload of the messages that drive the child device's state machine.
+    struct Payload {
+        /* 0x00 */ ksys::act::BaseProc* mParentProc;
+        /* 0x08 */ ksys::act::BaseProcLink* mTargetLink;
+        /* 0x10 */ sead::Vector3f mTargetPos;
+        /* 0x1c */ s32 mCount;
+        /// Bit 0: reflect among the children; bit 1: ignore the height offset.
+        /* 0x20 */ u32 mFlags;
+    };
+    KSYS_CHECK_SIZE_NX150(Payload, 0x28);
 
     // static_param at offset 0x38
     const float* mXRotateSpeed_s{};
@@ -34,10 +50,12 @@ protected:
     // map_unit_param at offset 0x48
     const int* mCount_m{};
 
+    /// The ID of this child device; passed to the children and reported to the root AI.
     /* 0x50 */ s32 mCount = -1;
     /* 0x54 */ bool mIsReflectAmongChild{};
     /* 0x55 */ bool mIsIgnoreHightOffset{};
-    /* 0x56 */ bool _56{};
+    /// Whether the weak point was disabled by a message and therefore has to be re-enabled.
+    /* 0x56 */ bool mIsWeakPointDisabled{};
     /* 0x58 */ sead::Vector3f mTargetPos{};
     /* 0x64 */ s32 mState = 7;
     /* 0x68 */ s32 mPrevState = 7;
