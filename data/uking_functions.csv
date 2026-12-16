@@ -21490,7 +21490,7 @@ Address,Quality,Size,Name
 0x000000710032c2b0,U,000628,uking::ai::BezierRailMove::changeToMoveToStopPoint
 0x000000710032c524,O,000004,_ZN5uking2ai14BezierRailMove6leave_Ev
 0x000000710032c528,O,000064,_ZN5uking2ai14BezierRailMove11loadParams_Ev
-0x000000710032c568,U,000004,uking::ai::BezierRailMove::m34
+0x000000710032c568,O,000004,_ZN5uking2ai14BezierRailMove13setupRailMoveEv
 0x000000710032c56c,U,000064,uking::ai::BezierRailMove::changeToMoveByRailType
 0x000000710032c5ac,U,000016,uking::ai::BezierRailMove::isRailBezier
 0x000000710032c5bc,U,000060,
@@ -22325,7 +22325,7 @@ Address,Quality,Size,Name
 0x0000007100353a18,O,000096,_ZN5uking2ai20CloseSmallAttackBaseD0Ev
 0x0000007100353a78,O,000140,_ZNK5uking2ai20CloseSmallAttackBase10isFinishedEv
 0x0000007100353b04,O,000072,_ZNK5uking2ai20CloseSmallAttackBase12isChangeableEv
-0x0000007100353b4c,O,000004,_ZN5uking2ai20CloseSmallAttackBase3m36Ev
+0x0000007100353b4c,O,000004,_ZN5uking2ai20CloseSmallAttackBase18onSmallAttackStartEv
 0x0000007100353b50,O,000048,_ZN5uking2ai16CloseSmallAttackC1ERKN4ksys3act2ai10ActionBase7InitArgE
 0x0000007100353b80,O,000008,_ZNK5uking2ai16CloseSmallAttack27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x0000007100353b88,O,000092,_ZNK5uking2ai16CloseSmallAttack18getRuntimeTypeInfoEv
@@ -29677,7 +29677,7 @@ Address,Quality,Size,Name
 0x00000071004af4c8,U,000208,uking::ai::MoveAndFreeFallGondola::ctor
 0x00000071004af598,W,000096,_ZN5uking2ai22MoveAndFreeFallGondolaD1Ev
 0x00000071004af5f8,W,000104,_ZN5uking2ai22MoveAndFreeFallGondolaD0Ev
-0x00000071004af660,U,000004,uking::ai::MoveAndFreeFallGondola::m34
+0x00000071004af660,U,000004,uking::ai::MoveAndFreeFallGondola::setupRailMove
 0x00000071004af664,O,000004,_ZN5uking2ai22MoveAndFreeFallGondola5init_EPN4sead4HeapE
 0x00000071004af668,W,000024,_ZN5uking2ai22MoveAndFreeFallGondola6enter_EPN4ksys3act2ai15InlineParamPackE
 0x00000071004af680,U,000280,_ZN5uking2ai22MoveAndFreeFallGondola5calc_Ev
@@ -32617,7 +32617,7 @@ Address,Quality,Size,Name
 0x0000007100543974,U,000216,_ZN5uking2ai22RemainsFireDroneNormal14handleMessage_ERKN4ksys7MessageE
 0x0000007100543a4c,U,000064,_ZN5uking2ai22RemainsFireDroneNormal10handleAck_ERKN4ksys10MessageAckE
 0x0000007100543a8c,U,000392,uking::ai::RemainsFireDroneNormal::calcRailMoveSpeed
-0x0000007100543c14,U,000004,uking::ai::RemainsFireDroneNormal::m34
+0x0000007100543c14,U,000004,uking::ai::RemainsFireDroneNormal::setupRailMove
 0x0000007100543c18,U,001740,uking::ai::RemainsFireDroneNormal::updateSearchlight
 0x00000071005442e4,O,000008,_ZNK5uking2ai22RemainsFireDroneNormal27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071005442ec,O,000092,_ZNK5uking2ai22RemainsFireDroneNormal18getRuntimeTypeInfoEv
