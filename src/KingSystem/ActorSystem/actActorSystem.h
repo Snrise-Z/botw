@@ -45,6 +45,11 @@ public:
         mAutoPlacementPreCalc = pre_calc;
     }
 
+    /// Invokes the registered auto placement callback.
+    void invokeAutoPlacementMgrInvoker3();
+    /// Invokes the registered radar manager callback.
+    void invokeRadarMgrInvoker();
+
 private:
     u8 temp_0x20[0xa0];              // 0x20
     ::uking::act::IPlayer* mPlayer;  // 0xc0

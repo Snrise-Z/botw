@@ -50,7 +50,8 @@ public:
         IgnoreStaticCompound = 0x800,
         SpawnDisabled = 0x2000,
         DynamicGroupActor = 0x4000,
-        _8000 = 0x8000,
+        /// Set on enemy/NPC objects while deleteAllActors is deleting all actors for a reset.
+        ResetPending = 0x8000,
         GenGroupSpawnInProgress = 0x10000,
         /// Set on objects that PlacementMgr has registered for removal.
         IsRegistered = 0x20000,
@@ -178,6 +179,9 @@ public:
     const char* getUnitConfigName() const;
     const char* getUnitConfigNameFromByaml() const;
     void getUniqueName(const char** out) const;
+    /// Writes this object's placement name and unique name to the given strings.
+    void getNameAndUniqueName(sead::BufferedSafeString* placement_name,
+                              sead::BufferedSafeString* unique_name) const;
 
     Object* findPlacementLODLinkObject(const PlacementActors* unused) const;
     Object* findPlacementLODLinkObject_0(const PlacementActors* unused) const;
