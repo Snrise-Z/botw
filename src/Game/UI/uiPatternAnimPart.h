@@ -18,6 +18,7 @@ public:
     void setFrame(u32 frame);
     eui::LayoutEx* getButtonLayout() const;
     void setButtonType(u32 type);
+    void setButtonActive(bool active);
     void forceSetChecked(bool checked);
 
 private:
