@@ -13,6 +13,7 @@
 #include <nn/g3d/ResMaterialAnimData.h>
 #include <nn/g3d/ResModelData.h>
 #include <nn/g3d/ResSkeletalAnimData.h>
+#include <nn/g3d/g3d_ResSkeletalAnim.h>
 
 #include "gsys/gsysG3dResMaterialEx.h"
 #include "gsys/gsysModelMgr.h"
@@ -480,6 +481,51 @@ ModelResource::ModelResource(const CreateArg& arg, sead::Heap* heap, sead::Heap*
     }
 
     mUsedSize += free_size - heap->getFreeSize();
+}
+
+// NON_MATCHING: in the loop that tears down the model extensions, the pointer advance is
+// scheduled one step before the loop counter decrement; every other instruction matches.
+ModelResource::~ModelResource() {
+    ModelResourceMgr::instance()->remove_(this);
+
+    if (mShaderArchiveArray) {
+        delete[] mShaderArchiveArray;
+        mShaderArchiveArray = nullptr;
+        mShaderArchiveCount = 0;
+    }
+
+    mShaderArchives.freeBuffer();
+
+    // The model extensions were placed in mBuffer, so they have to be torn down before the buffer
+    // is released.
+    const size_t model_count = mResFile->mModelCount;
+    G3dResModelEx* model = mModels;
+    for (size_t i = 0; i < model_count; ++i, ++model)
+        model->~G3dResModelEx();
+
+    // The texture table lives in mBuffer as well, so the textures the file exposes are not freed
+    // separately.
+    agl::g3d::ResFile::GetTextureCount(mResFile);
+
+    mMaterialBuffer.free();
+    mBuffer.free();
+
+    for (s32 i = 0; i < mResFile->mSkeleAnimCount; ++i) {
+        auto* anim =
+            &reinterpret_cast<nn::g3d::ResSkeletalAnimData*>(mResFile->mSkeleAnimOffset)[i];
+        if (void* curve = reinterpret_cast<nn::g3d::ResSkeletalAnim*>(anim)->ResetCurve())
+            operator delete[](curve);
+    }
+
+    mResFile->ReleaseTexture();
+    mResFile->Reset();
+
+    if (mCallback) {
+        const ModelResourceSetupArg arg{mResFile, this};
+        mCallback->onDestroy(arg);
+    }
+
+    agl::g3d::ResFile::Cleanup(mResFile);
 }
 
 // The destructor body is deliberately not empty: the compiler only keeps the vtable pointer store
