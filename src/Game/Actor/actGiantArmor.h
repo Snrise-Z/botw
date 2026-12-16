@@ -18,7 +18,7 @@ public:
     static GiantArmor* construct(const CreateArg& arg, sead::Heap* heap);
 
     void onEnterCalcInit() override;
-    void preCalcBegin() override;
+    void preCalcBegin(ksys::VFR::ScopedDeltaSetter* setter) override;
     void preCalc() override;
     void postCalc() override;
     void postSensorCalc() override;
