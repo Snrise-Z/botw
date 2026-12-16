@@ -11,6 +11,10 @@ namespace ksys::act {
 class Actor;
 }
 
+namespace uking {
+class MessageReceiverAreaLocation;
+}
+
 namespace uking::action {
 
 class AreaLocation;
@@ -25,6 +29,7 @@ public:
 
 private:
     friend class AreaLocation;
+    friend class uking::MessageReceiverAreaLocation;
 
     static constexpr u32 cMessageType = 0x08000082;
 

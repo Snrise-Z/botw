@@ -51,14 +51,13 @@ public:
     u32 mFlags = 0;  // 0xbd8
 
 private:
-    u8 _bdc[0xbe0 - 0xbdc];  // 0xbdc
-
+    // 0xbdc: implicit padding, 8-byte alignment of mJobs
     sead::SafeArray<ActorPhysicsJob, 64> mJobs;  // 0xbe0
     s32 mNumJobs = 0;                            // 0x1be0
     u32 mNumPushedJobQueues = 0;                 // 0x1be4
     u32 mReserved = 0;                           // 0x1be8
-    u8 _1bec[0x1bf0 - 0x1bec];                   // 0x1bec
 
+    // 0x1bec: implicit padding, 8-byte alignment of the delegate
     sead::Delegate1R<MCMgr, void*, bool> mInvoked2Delegate;  // 0x1bf0
     sead::Delegate1R<MCMgr, void*, bool> mInvoked3Delegate;  // 0x1c10
     sead::Delegate1R<MCMgr, void*, bool> mInvoked4Delegate;  // 0x1c30
