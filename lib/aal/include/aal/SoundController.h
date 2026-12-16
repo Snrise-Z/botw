@@ -10,6 +10,8 @@
 #include "aal/DeviceType.h"
 #include "aal/SpeakerChannelVolume.h"
 
+#include <nn/atk/StartInfo.h>
+
 namespace sead {
 class Heap;
 }  // namespace sead
@@ -75,9 +77,12 @@ public:
     AssetInfo* getAssetInfo() const { return mAssetInfo; }
 
 private:
+    bool startWaveSound_(nn::atk::SoundStartable::StartInfo* info) const;
+    bool startStreamSound_(nn::atk::SoundStartable::StartInfo* info, bool flag) const;
+
     static bool sChannelPriorityEnabled;
     static bool sUseAmplitudePeak;
-    static nn::atk::SoundArchivePlayer* sSoundArchivePlayer;
+    static nn::atk::SoundStartable* sSoundArchivePlayer;
 
     State mState;                                // 0x08
     FadeCurveType mFadeCurveType;                // 0x0c

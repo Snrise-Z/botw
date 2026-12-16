@@ -55,6 +55,8 @@ add_subdirectory(lib/EventFlow)
 target_link_libraries(uking PRIVATE evfl)
 
 add_subdirectory(lib/xlink2)
+# xlink2 includes aal headers that expose nn::atk types, so it needs nnware's declarations too.
+target_include_directories(xlink2 PRIVATE lib/nnware/lib/atk/include)
 target_link_libraries(uking PRIVATE xlink2)
 
 add_subdirectory(lib/hkStubs)
