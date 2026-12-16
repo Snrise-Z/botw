@@ -15,6 +15,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Whether the warp destination should be snapped to the ground.
+    virtual bool shouldSnapWarpPosToGround();
+    /// Vertical offset applied to the warp destination.
+    virtual f32 getWarpPosHeightOffset();
+
 protected:
     void calc_() override;
 
@@ -54,6 +59,24 @@ protected:
     bool* mIsKeepDisableDraw_d{};
     // dynamic_param at offset 0xa8
     sead::Vector3f* mTargetPos_d{};
+    // 0xb0: three zero-initialised flags whose meaning is not known yet
+    u8 _b0[0x3]{};
+    // 0xb3: padding
+    u8 _b3;
+    // 0xb4: still-unnamed runtime state of the warp action
+    s32 _b4{};
+    // 0xb8
+    s32 _b8{};
+    // 0xbc: still-unnamed runtime state
+    u8 _bc[0x18];
+    // 0xd4
+    s32 _d4{};
+    // 0xd8
+    u64 _d8{};
+    // 0xe0: still-unnamed runtime state
+    u8 _e0[0x10];
+    // 0xf0
+    u64 _f0{};
 };
 
 }  // namespace uking::action
