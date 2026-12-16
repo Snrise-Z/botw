@@ -4,9 +4,40 @@
 #include <heap/seadHeap.h>
 #include <prim/seadSafeString.h>
 
+#include "KingSystem/System/UI/seadSharcArchiveResAccessor.h"
+
 namespace eui {
 
 MessageMgr::~MessageMgr() = default;
+
+// NON_MATCHING: codegen only. The compiler stores the type information table pointer of the stack
+// file reader (which the original never stores) and schedules the reader's member stores in a
+// different order; the archive setup, message set allocation and per-entry work are identical.
+void MessageMgr::Archive::load(sead::Heap* heap, void* data, u32 size) {
+    mData = data;
+    mSharcArchive.initialize(heap, data, size);
+
+    const s32 num_sets =
+        static_cast<const sead::SharcArchiveResAccessor*>(mSharcArchive.mArchiveRes)
+            ->getFileCount();
+    if (num_sets > 0)
+        mMessageSets.tryAllocBuffer(num_sets, heap);
+
+    SharcArchive::FileReader reader;
+    mSharcArchive.startFileReader(&reader);
+
+    while (reader.readNext()) {
+        if (reader.getName().findIndex(".msbt") < 0)
+            continue;
+
+        // The archive holds more entries than the message sets that were allocated for it, so an
+        // index past the end falls back to the first set.
+        const s32 index = reader.getIndex();
+        MessageSet& set = mMessageSets[index < mMessageSets.size() ? index : 0];
+        // The message set only reads from the archive entry, which is why the const is cast away.
+        set.initialize(const_cast<void*>(reader.getArchive()->getFileFast(index, nullptr)), heap);
+    }
+}
 
 void MessageMgr::Archive::unload() {
     for (MessageSet& set : mMessageSets) {

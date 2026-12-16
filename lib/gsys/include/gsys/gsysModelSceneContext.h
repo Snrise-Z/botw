@@ -34,6 +34,8 @@ enum class ParticlePass : s32 {
     Water = 4,
     OpaDepth = 8,
     OpaMask = 0x10,
+    /// The pass that is drawn into the reduced quarter-resolution buffer.
+    ReducedQuarter = 0x17,
     GBuffer = 0x18,
     GBufferBlend = 0x19,
     GBufferXlu = 0x1a,
@@ -43,6 +45,8 @@ enum class ParticlePass : s32 {
 /// Selects the shader variation used to draw a particle pass.
 enum class ParticleShaderType : s32 {
     Normal = 0,
+    /// The shader variation that draws only the alpha-tested particles.
+    AlphaTestOnly = 1,
     AlphaTest = 2,
 };
 
@@ -84,7 +88,7 @@ public:
                    u32 c) const;
     bool isDrawParticle(ParticlePass pass) const;
     void drawParticle(agl::DrawContext* draw_context, const RenderBufferContext& context,
-                      ParticlePass pass, ParticleShaderType shader_type, u32 param,
+                      ParticlePass pass, ParticleShaderType shader_type, u32 color_mask,
                       ModelRenderCache* cache) const;
     void drawParticle_AlphaTestOnly(agl::DrawContext* draw_context, f32 near, f32 far,
                                     ParticlePass pass, PtclAOnlyPassType a_only_pass,
