@@ -133,9 +133,10 @@ bool WolfLinkBattleRoot::changeToBattleReadyChild() {
     return false;
 }
 
-// NON_MATCHING: codegen only. The compiler keeps a pointer to mBarkChance in a callee-saved
-// register instead of addressing it off the object pointer, and lays the child-switch blocks out
-// in a different order; the control flow and the values that are read and stored are identical.
+// NON_MATCHING: codegen only. The addresses of mChanceToBarkOnAttackFail_s and mBarkChance are
+// computed once into callee-saved registers instead of being addressed off the object pointer,
+// which also shifts which registers the child-switch blocks use and where the split blocks are
+// laid out; the branches, the child transitions and the stored values are identical.
 void WolfLinkBattleRoot::calc_() {
     if (!updateWolfLinkBattleTarget(this)) {
         setFinished();
@@ -162,7 +163,7 @@ void WolfLinkBattleRoot::calc_() {
             // The target cannot be attacked; the chance to bark accumulates while it is
             // restricted.
             if (mWolfLink->isCurrentTargetRestricted())
-                mBarkChance = *mChanceToBarkOnAttackFail_s + mBarkChance;
+                mBarkChance = mBarkChance + *mChanceToBarkOnAttackFail_s;
 
             if (sead::GlobalRandom::instance()->getF32Range(0.0f, 1.0f) <=
                 *mChanceToBarkOnAttackFail_s + mBarkChance) {
