@@ -16,4 +16,5 @@ target_sources(uking PRIVATE
   actCameraState.h
   actCameraTargetLink.h
   actCameraTargetLinkMaybe.h
+  actEditCamera.h
 )
