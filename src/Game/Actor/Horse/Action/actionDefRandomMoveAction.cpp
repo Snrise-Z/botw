@@ -87,7 +87,7 @@ void DefRandomMoveAction::enter_(ksys::act::ai::InlineParamPack* params) {
             if (havok_ai->queryNavMeshLineOfSight(&mSelfPos, mCandidatePos, cLineOfSightTolerance,
                                                   nullptr)) {
                 if (nav_mesh) {
-                    nav_mesh->sub_7100F76694(mActor->getMtx().getBase(2));
+                    nav_mesh->setSearchDirection(mActor->getMtx().getBase(2));
 
                     const f32 desired_speed = mMoveSpeed * 30.0f;
                     if (desired_speed >= 0.0f &&
