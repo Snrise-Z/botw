@@ -66,6 +66,7 @@ target_sources(uking PRIVATE
     actPriestBossCloneCtrl.cpp
     actPriestBossCloneCtrl.h
     actPriestBossMetaAIUnit.h
+    actRearmingAttentionBinder.h
     actRegistedActorEntry.h
     actRegistedActorLinks.cpp
     actRegistedActorLinks.h

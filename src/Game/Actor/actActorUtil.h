@@ -118,6 +118,10 @@ bool isEnemyInCombatStateMaybe(ksys::act::Actor* actor, bool include_alerted);
 /// The body (0x7100736460) has not been decompiled yet; only its signature is known.
 bool isExplosivesEnemyAILink(ksys::act::BaseProcLink* link);
 
+/// @return whether the actor referenced by @a link is a simple Korok.
+/// The body (0x71007368a4) has not been decompiled yet; only its signature is known.
+bool isKokkoLink(ksys::act::BaseProcLink* link);
+
 /// @return whether the actor acquired by @a accessor is currently touching ground.
 bool isBgGroundHitFromAccess(const ksys::act::ActorLinkConstDataAccess& accessor);
 
