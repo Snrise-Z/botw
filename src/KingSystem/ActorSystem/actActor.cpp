@@ -381,8 +381,8 @@ bool Actor::isInInvalidTimeAndWeather() const {
     if (!manager || manager->isAocField())
         return false;
 
-    sead::SafeString weather(
-        world::Manager::getWeatherTypeString(manager->sub_71010F337C(getMtx().getTranslation())));
+    sead::SafeString weather(world::Manager::getWeatherTypeString(
+        manager->getWeatherTypeAtPosition(getMtx().getTranslation())));
     return life_condition->contains(weather, life_condition->mInvalidWeathersBuffer);
 }
 
