@@ -14,10 +14,7 @@
 
 namespace ksys::act {
 
-namespace {
-/// Buffer that collects the names of the resident actors while writeResidentActorsCsv runs.
-sead::HeapSafeString* sResidentActorsCsvBuffer = nullptr;
-}  // namespace
+KSYS_VISIBILITY_HIDDEN sead::HeapSafeString* sResidentActorsCsvBuffer = nullptr;
 
 SEAD_SINGLETON_DISPOSER_IMPL(BaseProcMgr)
 

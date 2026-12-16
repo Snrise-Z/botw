@@ -312,4 +312,10 @@ inline bool BaseProcMgr::setProcFlag(BaseProc& proc, u32 flag_bit) {
 
 BaseProcMgr* getBaseProcMgr();
 
+/// Buffer that collects the names of the resident actors while writeResidentActorsCsv runs.
+KSYS_VISIBILITY_HIDDEN extern sead::HeapSafeString* sResidentActorsCsvBuffer;
+
+/// Appends the name of @a proc, followed by a comma, to sResidentActorsCsvBuffer.
+void appendToResidentActorsList(BaseProc* proc);
+
 }  // namespace ksys::act
