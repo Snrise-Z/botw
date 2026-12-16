@@ -4,13 +4,24 @@
 #include "KingSystem/ActorSystem/actActorBind.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace gsys {
+class Model;
+}  // namespace gsys
+
 namespace ksys::act {
 
 /// Binds a copy of another actor's bones.
 class BoneCopyActorBind : public ActorBind {
 public:
     BoneCopyActorBind();
-    virtual ~BoneCopyActorBind();
+    /// The destructor is defined inline so that a containing class's destructor can inline it and
+    /// call reset() out of line, exactly like the original.
+    virtual ~BoneCopyActorBind() { reset(); }
+
+    /// Allocates the bone entry array for @a model on @a heap.
+    void init(sead::Heap* heap, gsys::Model* model);
+    /// Releases the bone entry array.
+    void reset();
 
     struct Entry {
         /* 0x00 */ gsys::BoneAccessKeyEx mKeyA;
@@ -28,6 +39,10 @@ private:
     /// When set, the destination actor's scale (mScale) is kept instead of being copied from
     /// the parent actor; its matrix is copied either way.
     /* 0x40 */ bool mKeepScale = false;
+
+protected:
+    /// Always returns false: the bind is updated on demand, not after the world matrix update.
+    bool updateAfterWorldMatrix() override;
 };
 KSYS_CHECK_SIZE_NX150(BoneCopyActorBind, 0x48);
 
