@@ -3,15 +3,18 @@
 #include <new>
 
 #include <common/aglDrawContext.h>
+#include <gfx/seadGraphicsContext.h>
 #include <heap/seadHeap.h>
 #include <hostio/seadHostIONode.h>
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/Graphics/gsysLayer3D.h"
+#include "gsys/gsysModelRenderCache.h"
 #include "gsys/gsysModelRenderQueue.h"
 #include "gsys/gsysORUtil.h"
 #include "gsys/gsysParticleDrawArg.h"
 #include "gsys/gsysParticleMgr.h"
+#include "gsys/gsysRenderBufferContext.h"
 #include "gsys/gsysShaderContext.h"
 
 namespace gsys {
@@ -19,6 +22,17 @@ namespace gsys {
 // The default samplers used when no texture has been pushed for a pass. The game looks this up
 // through a global pointer; the first five entries of the table are reserved.
 extern const agl::TextureSampler* const* sDefaultPassTextureSamplers;
+
+namespace {
+
+/// Computes the position of the camera in world space from a view matrix.
+sead::Vector3f calcCameraPosition(const sead::Matrix34f& m) {
+    return sead::Vector3f(-(m.m[0][0] * m.m[0][3]) - m.m[1][0] * m.m[1][3] - m.m[2][0] * m.m[2][3],
+                          -(m.m[0][1] * m.m[0][3]) - m.m[1][1] * m.m[1][3] - m.m[2][1] * m.m[2][3],
+                          -(m.m[0][2] * m.m[0][3]) - m.m[1][2] * m.m[1][3] - m.m[2][2] * m.m[2][3]);
+}
+
+}  // namespace
 
 ModelSceneContext::ModelSceneContext()
     : mFlags(0x30), mParticleFlags(0x01), mParticlePassIndex(0), mLayer(nullptr),
@@ -49,8 +63,8 @@ void ModelSceneContext::initializeScene(s32 view_index, s32 num_contexts, sead::
         arg->mParticleTexture0 = sDefaultPassTextureSamplers[12];
         arg->mParticleTexture1 = sDefaultPassTextureSamplers[27];
         arg->mParticleTexture2 = sDefaultPassTextureSamplers[12];
-        arg->mFogNear = 1.0f;
-        arg->mFogFar = 10000.0f;
+        arg->mNear = 1.0f;
+        arg->mFar = 10000.0f;
         arg->applySystem(mgr->mPtclSystem);
     }
 
@@ -148,6 +162,107 @@ bool ModelSceneContext::isDrawParticle(ParticlePass pass) const {
     const ParticleDrawArg* arg = mParticleDrawArg;
     return mgr->isNeedDraw(arg->mParticleGroupList, arg->mParticleGroupCount,
                            1 << static_cast<s32>(pass));
+}
+
+// NON_MATCHING: the bounds-checked screen buffer lookup is scheduled outside the particle flag
+// test instead of inside both branches, the texture buffer index is widened before the multiply
+// instead of after it, the camera position arithmetic is interleaved differently and the frustum
+// parameters are written through reloaded draw argument pointers.
+void ModelSceneContext::drawParticle(agl::DrawContext* draw_context,
+                                     const RenderBufferContext& context, ParticlePass pass,
+                                     ParticleShaderType shader_type, u32 color_mask,
+                                     ModelRenderCache* cache) const {
+    if (!isDrawParticle(pass))
+        return;
+
+    ParticleDrawArg* arg = mParticleDrawArg;
+
+    // The textures of the screen buffer that the particle flags select are used when the per-pass
+    // textures are enabled; otherwise the first screen buffer is used.
+    if (ParticleMgr::instance()->mFlags.isOn(ParticleMgr::Flag::PerPassTextures)) {
+        const u32 index = ((mParticleFlags >> 3) & 1) | (pass == ParticlePass::OpaDepth);
+        const RenderBufferContext::Context& ctx = context.getContext(mViewIndex);
+        arg->mParticleTexture0 = &ctx.mBufferData[1].mSampler0;
+        arg->mParticleTexture1 = &ctx.mBufferData[index].mSampler2;
+    } else {
+        const RenderBufferContext::Context& ctx = context.getContext(mViewIndex);
+        arg->mParticleTexture0 = &ctx.mBufferData[1].mSampler0;
+        arg->mParticleTexture1 = &ctx.mBufferData[0].mSampler1;
+    }
+    arg->mParticleTexture2 = mPassTextures[9];
+
+    arg->mNear = mViews->mCulling.mNearDistance;
+    arg->mFar = mViews->mCulling.mFarDistance;
+
+    arg->applySystem(ParticleMgr::instance()->mPtclSystem);
+
+    ParticleMgr* mgr = ParticleMgr::instance();
+    if (!mgr->isNeedDraw(arg->mParticleGroupList, arg->mParticleGroupCount,
+                         1u << static_cast<s32>(pass)))
+        return;
+
+    arg->mPass = pass;
+    arg->mShaderType = shader_type == ParticleShaderType::AlphaTest &&
+                               mgr->mFlags.isOn(ParticleMgr::Flag::NoAlphaTestShader) ?
+                           ParticleShaderType::Normal :
+                           shader_type;
+    arg->mAlphaTestPass = PtclAOnlyPassType::Opa;
+
+    // Only the passes that write the depth buffer or the mask are drawn with the default shader
+    // mode.
+    switch (pass) {
+    case ParticlePass::OpaDepth:
+    case ParticlePass::OpaMask:
+    case ParticlePass::ReducedQuarter:
+        arg->mShaderMode = agl::cShaderMode_Invalid;
+        break;
+    default:
+        arg->mShaderMode = agl::cShaderMode_UniformRegister;
+        break;
+    }
+
+    if (pass == ParticlePass::OpaDepth || pass == ParticlePass::OpaMask) {
+        sead::GraphicsContext gc;
+        gc.setColorMask(0xffffffff);
+        gc.apply(draw_context);
+
+        const View& view = mViews[cache != nullptr ? cache->getPassViewProjIndex() : 0];
+        arg->mViewMatrix = view.mViewMatrix;
+        arg->mProjectionMatrix = view.mCulling.mProjectionMatrix;
+        arg->mCameraPosition = calcCameraPosition(view.mViewMatrix);
+        arg->mFrustumCulling = &view.mCulling;
+    } else {
+        sead::GraphicsContext gc;
+        gc.setColorMask(shader_type == ParticleShaderType::AlphaTest ? color_mask : 0xf);
+        gc.apply(draw_context);
+
+        const View& view = mViews[cache != nullptr ? cache->getPassViewProjIndex() : 0];
+        arg->mViewMatrix = view.mViewMatrix;
+        arg->mProjectionMatrix = view.mCulling.mProjectionMatrix;
+        arg->mCameraPosition = calcCameraPosition(view.mViewMatrix);
+        arg->mFrustumCulling = &view.mCulling;
+
+        mParticleDrawArg->mFrustumAspect = view.mCulling.mAspect;
+        mParticleDrawArg->mFrustumFovy = view.mCulling.mFovy;
+        mParticleDrawArg->mFrustumTanHalfFovy = view.mCulling.mTanHalfFovy;
+        mParticleDrawArg->mFrustumOffsetX = view.mCulling.mOffset.x;
+        mParticleDrawArg->mFrustumOffsetY = view.mCulling.mOffset.y;
+    }
+
+    arg->mDrawContext = draw_context;
+
+    ParticleMgr::instance()->drawList(draw_context, arg->mParticleGroupList,
+                                      arg->mParticleGroupCount, 1u << static_cast<s32>(pass), arg,
+                                      (mParticleFlags >> 2) & 1);
+
+    if (shader_type != ParticleShaderType::Normal)
+        return;
+
+    if (pass == ParticlePass::GBuffer || pass == ParticlePass::GBufferBlend ||
+        pass == ParticlePass::GBufferXlu)
+        return;
+
+    ModelRenderContext::bindDefaultFrameBuffer(draw_context, false);
 }
 
 }  // namespace gsys
