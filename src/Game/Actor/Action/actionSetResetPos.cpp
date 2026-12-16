@@ -1,5 +1,9 @@
 #include "Game/Actor/Action/actionSetResetPos.h"
 
+#include "Game/PlayerResetPosMgr.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Map/mapObject.h"
+
 namespace uking::action {
 
 SetResetPos::SetResetPos(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,11 +15,21 @@ bool SetResetPos::init_(sead::Heap* heap) {
 }
 
 void SetResetPos::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* actor = mActor;
+
+    sead::Vector3f pos;
+    actor->getMtx().getTranslation(pos);
+
+    f32 angle = 0.0f;
+    if (auto* map_obj = actor->getMapObject())
+        angle = sead::Mathf::rad2deg(map_obj->getRotate().y);
+
+    PlayerResetPosMgr::instance()->setResetPos(pos, actor, angle);
 }
 
 void SetResetPos::leave_() {
-    ksys::act::ai::Action::leave_();
+    auto* actor = mActor;
+    PlayerResetPosMgr::instance()->clearResetPosIfOwner(actor);
 }
 
 void SetResetPos::loadParams_() {}

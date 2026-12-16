@@ -1,5 +1,6 @@
 #pragma once
 
+#include <container/seadObjList.h>
 #include <container/seadTreeNode.h>
 #include <prim/seadSafeString.h>
 
@@ -20,6 +21,13 @@ public:
         CData,
         Binary,
     };
+
+    /// A name/value pair attached to an element.
+    struct XmlAttribute {
+        HeapSafeStringBase<char> mName;   // 0x00
+        HeapSafeStringBase<char> mValue;  // 0x18
+    };
+    static_assert(sizeof(XmlAttribute) == 0x30);
 
     XmlElement();
     virtual ~XmlElement();
@@ -42,12 +50,14 @@ public:
 private:
     friend class XmlDocument;
 
-    FixedSafeString<64> mName;  // 0x28
-    const char* mContent;       // 0x80
-    u32 mContentSize;           // 0x88
-    bool mContentOwned;         // 0x8c
-    ElementType mType;          // 0x90
-    u8 _94[0x3c];               // 0x94
+    FixedSafeString<64> mName;             // 0x28
+    const char* mContent;                  // 0x80
+    u32 mContentSize;                      // 0x88
+    bool mContentOwned;                    // 0x8c
+    ElementType mType;                     // 0x90
+    u8 _94[4];                             // 0x94
+    ObjList<XmlAttribute> mAttributeList;  // 0x98
+    u8 _c8[8];                             // 0xc8
 };
 
 }  // namespace sead
