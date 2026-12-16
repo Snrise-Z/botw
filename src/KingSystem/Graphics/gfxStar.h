@@ -36,10 +36,10 @@ private:
     /// Releases the star's buffers and uniform blocks.
     void clear();
 
-    /// A "Context" uniform block (the parameters shared by every star) with the data that is
-    /// attached to it.
+    /// A "Context" uniform block (the parameters shared by every star) with the per-view data
+    /// that is attached to it.
     struct ContextBlock {
-        u64 _0;                    // 0x00 (not touched by the decompiled code)
+        u32 mFlag = 0;             // 0x00
         agl::UniformBlock mBlock;  // 0x08
     };
     static_assert(sizeof(ContextBlock) == 0x80);
