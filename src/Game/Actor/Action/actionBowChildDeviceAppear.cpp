@@ -31,7 +31,7 @@ void BowChildDeviceAppear::leave_() {
     if (auto* body = mActor->getTgtBody())
         body->setContactNone();
     if (auto* chemical = mActor->getChemicalStuff())
-        chemical->sub_7100D90F60(false);
+        chemical->setDisabled(false);
 }
 
 void BowChildDeviceAppear::loadParams_() {

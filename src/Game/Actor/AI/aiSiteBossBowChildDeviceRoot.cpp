@@ -68,7 +68,7 @@ void SiteBossBowChildDeviceRoot::enter_(ksys::act::ai::InlineParamPack* params) 
 
     if (auto* chemical = getActor()->getChemicalStuff()) {
         chemical->reset();
-        chemical->sub_7100D90F60(true);
+        chemical->setDisabled(true);
     }
 
     mCount = *mCount_m;

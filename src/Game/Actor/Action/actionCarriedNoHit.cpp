@@ -23,7 +23,7 @@ void CarriedNoHit::leave_() {
     Carried::leave_();
     if (auto* body = mActor->getMainBody()) {
         if (auto* physics = mActor->getPhysics())
-            physics->sub_7100FBAF18(body);
+            physics->resetRigidBodyParam(body);
     }
     uking::act::addTgtRigidBodiesToWorld(mActor);
 }
