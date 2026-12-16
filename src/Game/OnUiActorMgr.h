@@ -130,8 +130,15 @@ private:
     /// Counts down while the weapon actors of the UI player are being created.
     ksys::Timer mWeaponTimer;  // 0x1e8
 
-    /// UI player flags; bit 3 is checked by setupPlayerActorEquipment, bit 4 is set by it,
-    /// bit 5 is set by createPauseMenuPlayerAndFairy and bit 0 is cleared by releaseUiPlayer.
+    /// UI player flags.
+    /// - bit 0 (0x1): cleared by releaseUiPlayer.
+    /// - bit 2 (0x4): set by requestEquipItem; update() equips the requested item and clears it.
+    /// - bit 3 (0x8): set by setItemHoldMode and checked by setupPlayerActorEquipment.
+    /// - bit 4 (0x10): set by setupPlayerActorEquipment; updatePlayerSleepState() clears it once
+    ///   the armor actors have been created.
+    /// - bit 5 (0x20): set by createPauseMenuPlayerAndFairy and by setLayerEnabled(false).
+    /// updatePlayerSleepState() keeps the UI player asleep and invisible while bit 4 or bit 5 is
+    /// set.
     u8 mFlags = 0;  // 0x1f4
     u8 _1f5[3];     // 0x1f5
 };
