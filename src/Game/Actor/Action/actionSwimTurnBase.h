@@ -17,6 +17,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Writes the position the actor should turn towards to @a pos, if @a pos is not null.
+    virtual void getTurnTargetPos(sead::Vector3f* pos);
+
 protected:
     void calc_() override;
 
