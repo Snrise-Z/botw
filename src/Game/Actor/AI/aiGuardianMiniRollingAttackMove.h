@@ -2,12 +2,25 @@
 
 #include "Game/Actor/AI/aiEnemyRangeKeepMove.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actIDamageManager.h"
 
 namespace uking::ai {
 
 class GuardianMiniRollingAttackMove : public EnemyRangeKeepMove {
     SEAD_RTTI_OVERRIDE(GuardianMiniRollingAttackMove, EnemyRangeKeepMove)
 public:
+    /// Damage callback for hits taken while the guardian mini is rolling.
+    class DamageCallbackB : public ksys::act::DamageCallback {
+    public:
+        explicit DamageCallbackB(GuardianMiniRollingAttackMove* move) : mOwner(move) {}
+
+        void call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) override;
+
+        /// The action that owns this callback.
+        /* 0x28 */ GuardianMiniRollingAttackMove* mOwner;
+    };
+    KSYS_CHECK_SIZE_NX150(DamageCallbackB, 0x30);
+
     explicit GuardianMiniRollingAttackMove(const InitArg& arg);
     ~GuardianMiniRollingAttackMove() override;
 
@@ -63,6 +76,12 @@ protected:
     const int* mCrashDamage_s{};
     // static_param at offset 0x1d8
     const int* mBreakPillarTime_s{};
+    // 0x1e0
+    u8 _1e0[0x328 - 0x1e0];
+    /* 0x328 */ DamageCallbackB mDamageCallbackB{this};
+    /// Consumed by calc_ to play the "LargeDamage" reaction animation of the spin-up.
+    /* 0x358 */ bool mIsLargeDamageAnimRequested{};
 };
+KSYS_CHECK_SIZE_NX150(GuardianMiniRollingAttackMove, 0x360);
 
 }  // namespace uking::ai
