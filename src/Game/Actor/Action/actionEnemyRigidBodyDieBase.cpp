@@ -46,7 +46,7 @@ void EnemyRigidBodyDieBase::enter_(ksys::act::ai::InlineParamPack* params) {
 
     if (auto* cc = enemy->getCharacterController()) {
         if (cc->isRigidBodyAddedToWorld())
-            cc->sub_7100F5EC44();
+            cc->removeFromWorld();
     }
 
     if (!body->isAddedToWorld())
