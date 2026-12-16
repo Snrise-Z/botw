@@ -15,7 +15,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    virtual void registerToGearMgr();
+    virtual void unregisterFromGearMgr();
+
 protected:
+    void calc_() override;
+
     // map_unit_param at offset 0x38
     const float* mGearRatio_m{};
     // map_unit_param at offset 0x40

@@ -11,6 +11,8 @@ class Heap;
 
 namespace gsys {
 
+class ModelScene;
+
 /// The component that owns the scene's environment.
 class ModelSceneEnv : public ModelSceneComponent {
 public:
@@ -59,8 +61,12 @@ public:
     ModelSceneEnv();
     ~ModelSceneEnv();
 
+    /// The scene this environment belongs to.
+    ModelScene* mModelScene;  // 0x250
+
 private:
-    u8 _250[0x0];  // 0x250
+    u8 _258[0x1158 - 0x258];  // 0x258
 };
+KSYS_CHECK_SIZE_NX150(ModelSceneEnv, 0x1158);
 
 }  // namespace gsys

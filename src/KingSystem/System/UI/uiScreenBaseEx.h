@@ -29,6 +29,17 @@ public:
     int handleMessage(const Message& message) override;
     void handleAck(const MessageAck& ack) override;
 
+    /// Per-screen flags.
+    enum Flags : u16 {
+        /// Gates the screen's update: the update is skipped while this flag is clear.
+        Flag_UpdateEnabled = 1 << 0,
+    };
+
+    /// Sets whether the screen is updated.
+    void setUpdateEnabled(bool enabled) {
+        mFlags = enabled ? mFlags | Flag_UpdateEnabled : mFlags & ~Flag_UpdateEnabled;
+    }
+
 protected:
     class MessageTransceiver : public MessageTransceiverBase,
                                public frm::MessageReceivingStateMachine<ScreenBaseEx> {

@@ -16,6 +16,7 @@ public:
     class FileHeader {
     public:
         u32 GetInfoBlockSize() const;
+        u32 GetStringBlockSize() const;
 
     private:
         u8 _00[0x10];

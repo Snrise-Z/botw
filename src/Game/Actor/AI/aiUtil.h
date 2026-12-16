@@ -39,6 +39,7 @@ class RigidBody;
 
 namespace uking::act {
 class ActorInstParams;
+class DamageManagerBase;
 class MessageSender;
 class MessageSenderBroadCast;
 class NavSearchControl;
@@ -319,6 +320,18 @@ void startThrownPhysics(ksys::act::Actor* actor, s32 damage, s32 reaction_level,
 
 /// Stops physics-driven throwing for @a actor.
 void stopThrownPhysics(ksys::act::Actor* actor);
+
+/// Deletes @a actor and creates the drop/emit objects for it, forwarding @a emit_type to
+/// Actor::deleteAndCreateDropAndEmit. Does nothing for actors that are already being deleted or
+/// that have no emit to perform.
+void callDeleteAndCreateDropAndEmit(ksys::act::Actor* actor, int emit_type);
+
+/// Writes the direction the damage that hit @a actor came from to @a out. When @a damage_mgr is
+/// not null the direction is queried from it, otherwise it is derived from the actor's velocity;
+/// in both cases the result falls back to the backward direction.
+/// The body (0x71005e242c) has not been decompiled yet; only its signature is known.
+void getDamageImpactDirOrBackwardMaybe(sead::Vector3f* out, ksys::act::Actor* actor,
+                                       uking::act::DamageManagerBase* damage_mgr);
 
 }  // namespace uking::ai
 
