@@ -1,14 +1,17 @@
 #include "aal/RollOffCurve3DDraw.h"
 
-#include <gfx/seadPrimitiveRenderer.h>
+#include <gfx/seadColor.h>
 #include <math/seadMathCalcCommon.h>
 #include <math/seadRay.h>
+#include <prim/seadSafeString.h>
 
 // sead::TextWriter exposes no accessors for the cursor, scale and colour it draws text with, so
 // the members are opened up for this translation unit.
 #define private public
 #include <gfx/seadTextWriter.h>
 #undef private
+
+#include <gfx/seadPrimitiveRenderer.h>
 
 #include "aal/AttenuationCulling.h"
 #include "aal/Curve3DDrawArg.h"
@@ -21,42 +24,44 @@ namespace aal {
 
 namespace {
 
-// Set in Curve3DDrawArg::flags to keep the graph inside the viewport.
-constexpr u8 cClampToScreenFlag = 0x20;
-// Set in Curve3DDrawArg::flags to print the curve's reference distance.
-constexpr u8 cDrawRefDistanceFlag = 0x40;
+// Set in Curve3DDrawArg::flags when the graph is kept inside the viewport.
+constexpr u8 cClampToViewportFlag = 0x20;
+// Set in Curve3DDrawArg::flags when the reference distance is labelled as well.
+constexpr u8 cShowRefDistanceFlag = 0x40;
 
-// Offset between the black drop shadow and the text it is drawn under.
-constexpr f32 cShadowOffset = 2.0f;
+// Radius of the sphere that marks the sampled value of the curve.
+constexpr f32 cMarkerRadius = 0.0075f;
 
-const sead::Color4f cShadowColor(0.0f, 0.0f, 0.0f, 1.0f);
-const sead::Color4f cMarkerColor(1.0f, 1.0f, 0.0f, 1.0f);
-
-// Returns the point on the viewport ray through @a screenPos that is @a distance away from the
-// camera.
-sead::Vector3f calcWorldPos(const sead::Viewport& viewport, const sead::Camera& camera,
-                            const sead::Projection& projection, f32 distance,
-                            const sead::Vector2f& screenPos) {
+/// Projects a position of the graph onto the plane in front of the camera that the graph is
+/// drawn on. @a depth is the distance of that plane from the camera.
+sead::Vector3f projectToWorld(const sead::Viewport& viewport, const sead::Projection& projection,
+                              const sead::Camera& camera, sead::Vector2f screenPos, f32 depth) {
     sead::Ray<sead::Vector3f> ray;
     viewport.unprojectRay(&ray, screenPos, projection, camera);
-    return ray.mOrigin + ray.mDirection * distance;
+    return ray.mOrigin + ray.mDirection * depth;
 }
 
-// Draws a line between the world positions corresponding to two screen positions.
-void drawScreenLine(sead::PrimitiveDrawer* drawer, const sead::Viewport& viewport,
-                    const sead::Camera& camera, const sead::Projection& projection, f32 distance,
-                    const sead::Vector2f& from, const sead::Vector2f& to,
-                    const sead::Color4f& color) {
-    drawer->drawLine(calcWorldPos(viewport, camera, projection, distance, from),
-                     calcWorldPos(viewport, camera, projection, distance, to), color);
+/// Moves a label that is closer than 20 pixels to the top edge of the graph down to that edge.
+f32 clampLabelOffset(f32 offset) {
+    if (offset < 20.0f)
+        offset += 20.0f - offset;
+    return offset;
 }
 
 }  // namespace
 
-// NON_MATCHING: the compiler emits a call to sqrtf and keeps the results of the marker/label
-// positions in different registers and stack slots than the original, which computed the square
-// root inline and scheduled the loads of the shared zero and colour constants differently; the
-// drawn values and the control flow are identical.
+void RollOffCurve3DDraw::drawScreenSpaceGraph(const RollOffCurve& curve, sead::DrawContext* context,
+                                              const sead::Camera& camera,
+                                              const sead::Projection& projection,
+                                              const sead::Viewport& viewport,
+                                              const Curve3DDrawArg* arg) {
+    draw3DGraph(curve, context, camera, projection, viewport, arg);
+}
+
+// NON_MATCHING: same logic and call sequence; the compiler emits a call to sqrtf where the original
+// computed the square root inline, lays the two value label branches out in a different order and
+// keeps the graph parameters in different registers and stack slots, and it calls the (empty)
+// destructor of the local text writer, which the original omits.
 void RollOffCurve3DDraw::draw3DGraph(const RollOffCurve& curve, sead::DrawContext* context,
                                      const sead::Camera& camera, const sead::Projection& projection,
                                      const sead::Viewport& viewport, const Curve3DDrawArg* arg) {
@@ -65,187 +70,196 @@ void RollOffCurve3DDraw::draw3DGraph(const RollOffCurve& curve, sead::DrawContex
     sead::Vector3f cameraPos;
     camera.getWorldPosByMatrix(&cameraPos);
 
-    // Ray length: the distance from the camera to the far corner of the viewport, slightly
-    // extended so that the graph is drawn just past the geometry it annotates.
-    sead::Vector2f refScreen;
-    viewport.project(&refScreen, sead::Vector2f(1.0f, 1.0f));
-    sead::Vector3f refPos;
-    viewport.unproject(&refPos, refScreen, projection, camera);
-    const f32 rayDistance = (refPos - cameraPos).length() * 1.01f;
+    // The graph is drawn on the plane that goes through the far corner of the viewport.
+    const sead::Vector2f corner(1.0f, 1.0f);
+    sead::Vector2f cornerPos;
+    viewport.project(&cornerPos, corner);
+    sead::Vector3f cornerWorldPos;
+    viewport.unproject(&cornerWorldPos, cornerPos, projection, camera);
+    const f32 depth = (cornerWorldPos - cameraPos).length() * 1.01f;
 
-    // Screen position of the graph's lower-left corner.
-    sead::Vector3f cameraSpaceGraphPos;
-    camera.worldPosToCameraPosByMatrix(&cameraSpaceGraphPos, arg->posMin);
-    sead::Vector2f screenPos;
-    projection.project(&screenPos, cameraSpaceGraphPos, viewport);
+    // The graph starts at the projection of the corner of the bounding box of the curve owner.
+    sead::Vector3f posMinCamera;
+    camera.worldPosToCameraPosByMatrix(&posMinCamera, arg->posMin);
+    sead::Vector2f origin;
+    projection.project(&origin, posMinCamera, viewport);
 
-    if (arg->flags & cClampToScreenFlag) {
-        screenPos.x = sead::Mathf::clamp(screenPos.x, 10.0f - viewport.getHalfSizeX(),
-                                         viewport.getHalfSizeX() - arg->graphSizeX - 60.0f);
-        screenPos.y = sead::Mathf::clamp(screenPos.y, 20.0f - viewport.getHalfSizeY(),
-                                         viewport.getHalfSizeY() - arg->graphSizeY - 60.0f);
+    if (arg->flags & cClampToViewportFlag) {
+        const f32 halfWidth = viewport.getSizeX() * 0.5f;
+        origin.x =
+            sead::Mathf::clamp(origin.x, 10.0f - halfWidth, halfWidth - arg->graphWidth - 60.0f);
+
+        const f32 halfHeight = viewport.getSizeY() * 0.5f;
+        origin.y =
+            sead::Mathf::clamp(origin.y, 20.0f - halfHeight, halfHeight - arg->graphHeight - 60.0f);
     }
 
     sead::PrimitiveDrawer drawer(context);
     DebugDrawUtil::initializePrimitiveDrawer(&drawer, camera, projection);
     drawer.begin();
 
-    // The rectangle that frames the graph is drawn from its four corners.
-    drawScreenLine(&drawer, viewport, camera, projection, rayDistance, {screenPos.x, screenPos.y},
-                   {screenPos.x, screenPos.y + arg->graphSizeY}, arg->color2);
-    drawScreenLine(&drawer, viewport, camera, projection, rayDistance, {screenPos.x, screenPos.y},
-                   {screenPos.x + arg->graphSizeX, screenPos.y}, arg->color2);
-    drawScreenLine(&drawer, viewport, camera, projection, rayDistance,
-                   {screenPos.x + arg->graphSizeX, screenPos.y + arg->graphSizeY},
-                   {screenPos.x, screenPos.y + arg->graphSizeY}, arg->color2);
-    drawScreenLine(&drawer, viewport, camera, projection, rayDistance,
-                   {screenPos.x + arg->graphSizeX, screenPos.y + arg->graphSizeY},
-                   {screenPos.x + arg->graphSizeX, screenPos.y}, arg->color2);
+    // The horizontal axis of the graph shows the distance in metres, the vertical axis the value
+    // of the curve with 1 at the top of the graph.
+    auto toScreenPos = [&](f32 distanceRatio, f32 value) {
+        return sead::Vector2f(origin.x + distanceRatio * arg->graphWidth,
+                              origin.y + value * arg->graphHeight);
+    };
+    auto drawGraphLine = [&](f32 fromDistanceRatio, f32 fromValue, f32 toDistanceRatio, f32 toValue,
+                             const sead::Color4f& color) {
+        drawer.drawLine(projectToWorld(viewport, projection, camera,
+                                       toScreenPos(fromDistanceRatio, fromValue), depth),
+                        projectToWorld(viewport, projection, camera,
+                                       toScreenPos(toDistanceRatio, toValue), depth),
+                        color);
+    };
 
-    // Horizontal scale: the world gets converted back to meters and then divided by the distance
-    // that one grid cell represents.
+    drawGraphLine(0.0f, 0.0f, 0.0f, 1.0f, arg->color2);
+    drawGraphLine(0.0f, 0.0f, 1.0f, 0.0f, arg->color2);
+    drawGraphLine(1.0f, 1.0f, 0.0f, 1.0f, arg->color2);
+    drawGraphLine(1.0f, 1.0f, 1.0f, 0.0f, arg->color2);
+
+    // The distance at which the graph is fully drawn.
     const Settings* settings = SystemAccessor::getSettings();
-    const f32 range = (arg->posMax - arg->posMin).length() / settings->mLengthPerMeter;
-    const f32 rangeRatio = range / arg->unitDistance;
+    const f32 currentDistance = (arg->posMax - arg->posMin).length() / settings->mLengthPerMeter;
+    const f32 currentRatio = currentDistance / arg->range;
+    drawGraphLine(currentRatio, 0.0f, currentRatio, 1.0f, arg->color3);
 
-    // Line marking the far end of the graph.
-    const f32 rangeX = screenPos.x + rangeRatio * arg->graphSizeX;
-    drawScreenLine(&drawer, viewport, camera, projection, rayDistance, {rangeX, screenPos.y},
-                   {rangeX, screenPos.y + arg->graphSizeY}, arg->color3);
+    const f32 distanceSpan = arg->range - curve.getRefDistance();
+    f32 prevValue = curve.interpolate(0.0f);
 
-    const f32 span = arg->unitDistance - curve.getRefDistance();
-
-    const f32 cullingStart = curve.getCullingStartDistance();
     f32 cullingDistance;
-    if (cullingStart > 0.0f)
+    if (curve.getCullingStartDistance() > 0.0f)
         cullingDistance = curve.getCullingStartDistance() + arg->cullingMargin;
     else
         cullingDistance = arg->cullingDistance;
 
-    // Curve samples. The samples are laid out over the rectangle by scaling the distance with
-    // unitDistance and the value with the graph's height.
-    f32 prevDistance = 0.0f;
-    f32 prevValue = curve.interpolate(0.0f);
-    for (s32 i = 0; i <= arg->sampleCount; ++i) {
-        const f32 distance = curve.getRefDistance() +
-                             span * static_cast<f32>(i) / static_cast<f32>(arg->sampleCount);
-        f32 value = curve.interpolate(distance);
-        sead::Color4f color = arg->color0;
-        if (cullingDistance > 0.0f) {
-            const f32 gain =
-                AttenuationCulling::calcCullingGain(distance, cullingDistance, arg->cullingMargin);
-            if (gain < 1.0f) {
-                value *= gain;
-                color = arg->color1;
-            }
-        }
+    if (arg->sampleCount >= 0) {
+        f32 prevDistance = 0.0f;
+        for (s32 i = 0; i <= arg->sampleCount; ++i) {
+            const f32 distance = curve.getRefDistance() + distanceSpan * static_cast<f32>(i) /
+                                                              static_cast<f32>(arg->sampleCount);
+            f32 value = curve.interpolate(distance);
 
-        drawScreenLine(&drawer, viewport, camera, projection, rayDistance,
-                       {screenPos.x + prevDistance / arg->unitDistance * arg->graphSizeX,
-                        screenPos.y + prevValue * arg->graphSizeY},
-                       {screenPos.x + distance / arg->unitDistance * arg->graphSizeX,
-                        screenPos.y + value * arg->graphSizeY},
-                       color);
-        prevDistance = distance;
-        prevValue = value;
+            sead::Color4f color = arg->color0;
+            if (cullingDistance > 0.0f) {
+                const f32 gain = AttenuationCulling::calcCullingGain(distance, cullingDistance,
+                                                                     arg->cullingMargin);
+                if (gain < 1.0f) {
+                    value *= gain;
+                    color = arg->color1;
+                }
+            }
+
+            drawGraphLine(prevDistance / arg->range, prevValue, distance / arg->range, value,
+                          color);
+
+            prevValue = value;
+            prevDistance = distance;
+        }
     }
 
-    // Marker for the reference distance, if the graph is zoomed in enough.
-    f32 markerValue = 1.0f;
-    f32 markerRatio = 1.0f;
-    f64 markerDistance = 0.0;
-    if (arg->markerDistanceRatio < 1.0f || arg->markerValueRatio < 1.0f) {
-        markerRatio = rangeRatio * arg->markerDistanceRatio;
-        const f32 markerRange = range * arg->markerDistanceRatio;
-        markerValue = arg->markerValueRatio * curve.interpolate(markerRange);
-        markerDistance = static_cast<f64>(markerRange);
+    // Marks the value of the curve at the current distance. The position of the marker is scaled
+    // by the two distances of the argument.
+    f32 markerDistance = 0.0f;
+    f32 markerValue = 0.0f;
+    if (arg->distance0 < 1.0f || arg->distance1 < 1.0f) {
+        markerDistance = currentDistance * arg->distance0;
+        markerValue = curve.interpolate(markerDistance);
 
-        const sead::Vector2f markerPos(screenPos.x + markerRatio * arg->graphSizeX,
-                                       screenPos.y + markerValue * arg->graphSizeY);
-        drawer.drawSphere4x8(calcWorldPos(viewport, camera, projection, rayDistance, markerPos),
-                             0.0075f, cMarkerColor);
+        drawer.drawSphere4x8(
+            projectToWorld(viewport, projection, camera,
+                           toScreenPos(currentRatio * arg->distance0, markerValue * arg->distance1),
+                           depth),
+            cMarkerRadius, sead::Color4f::cYellow);
 
-        const f32 markerLineValue = curve.interpolate(range);
-        drawer.drawLine(calcWorldPos(viewport, camera, projection, rayDistance,
-                                     {screenPos.x + rangeRatio * arg->graphSizeX,
-                                      screenPos.y + markerLineValue * arg->graphSizeY}),
-                        calcWorldPos(viewport, camera, projection, rayDistance, markerPos),
-                        cMarkerColor);
+        const sead::Vector2f valuePos =
+            toScreenPos(currentRatio, curve.interpolate(currentDistance));
+        drawer.drawLine(
+            projectToWorld(viewport, projection, camera, valuePos, depth),
+            projectToWorld(viewport, projection, camera,
+                           toScreenPos(currentRatio * arg->distance0, markerValue * arg->distance1),
+                           depth),
+            sead::Color4f::cYellow);
     }
 
     drawer.end();
 
-    // Labels. They are drawn with a black drop shadow.
     sead::TextWriter writer(context, &viewport);
     sead::TextWriter::setupGraphics(context);
     writer.beginDraw();
+    writer.mColor = arg->textColor;
     writer.mScale.set(1.2f, 1.2f);
 
-    const sead::Color4f& textColor = arg->textColor;
-    auto printLabel = [&](const sead::SafeString& text, f32 x, f32 y) {
-        writer.mColor = cShadowColor;
-        writer.mCursor.set(x + cShadowOffset, y - cShadowOffset);
+    sead::FixedSafeString<128> text;
+
+    // Each label is drawn twice: once in black, slightly offset, and once in the text colour.
+    auto printLabel = [&](const sead::Vector2f& pos) {
+        writer.mColor = sead::Color4f::cBlack;
+        writer.mCursor = pos + sead::Vector2f(2.0f, -2.0f);
         writer.printImpl_(text.cstr(), -1, true, nullptr);
-        writer.mColor = textColor;
-        writer.mCursor.set(x, y);
+
+        writer.mColor = arg->textColor;
+        writer.mCursor = pos;
         writer.printImpl_(text.cstr(), -1, true, nullptr);
     };
 
-    {
-        sead::FixedSafeString<128> text;
-        text.format("%.2f m", range);
-        printLabel(text, screenPos.x + rangeRatio * arg->graphSizeX,
-                   screenPos.y + arg->graphSizeY + 20.0f);
-    }
+    const sead::Vector2f distancePos =
+        origin + sead::Vector2f(currentRatio * arg->graphWidth, arg->graphHeight + 20.0f);
+    text.format("%.2f m", currentDistance);
+    printLabel(distancePos);
 
-    if (arg->flags & cDrawRefDistanceFlag) {
-        sead::FixedSafeString<128> text;
+    f32 nameOffset = 40.0f;
+    if (arg->flags & cShowRefDistanceFlag) {
+        const sead::Vector2f refDistancePos =
+            origin + sead::Vector2f(curve.getRefDistance() * arg->graphWidth / arg->range,
+                                    arg->graphHeight + 40.0f);
         text.format("%.2f m", curve.getRefDistance());
-        printLabel(text, screenPos.x + curve.getRefDistance() / arg->unitDistance * arg->graphSizeX,
-                   screenPos.y + arg->graphSizeY + 40.0f);
+        printLabel(refDistancePos);
+        nameOffset = 60.0f;
     }
 
-    if (arg->markerDistanceRatio >= 1.0f && arg->markerValueRatio >= 1.0f) {
-        f32 value = curve.interpolate(range);
+    if (arg->distance0 < 1.0f || arg->distance1 < 1.0f) {
+        // The marker is drawn: label the value of the curve there together with the scale factors
+        // that were applied to it.
+        const sead::Vector2f valuePos =
+            origin +
+            sead::Vector2f(currentRatio * arg->distance0 * arg->graphWidth,
+                           clampLabelOffset(markerValue * arg->distance1 * arg->graphHeight));
+        sead::FixedSafeString<16> scaleText;
+        if (arg->distance0 < 1.0f) {
+            if (arg->distance1 < 1.0f)
+                scaleText.format("%.2fm, x%.2f", markerDistance, arg->distance1);
+            else
+                scaleText.format("%.2fm", markerDistance);
+        } else {
+            scaleText.format("x%.2f", arg->distance1);
+        }
+
+        text.format("%.2f(%s)", markerValue * arg->distance1, scaleText.cstr());
+        printLabel(valuePos);
+    } else {
+        f32 value = curve.interpolate(currentDistance);
         if (cullingDistance > 0.0f) {
-            const f32 gain =
-                AttenuationCulling::calcCullingGain(range, cullingDistance, arg->cullingMargin);
+            const f32 gain = AttenuationCulling::calcCullingGain(currentDistance, cullingDistance,
+                                                                 arg->cullingMargin);
             if (gain < 1.0f)
                 value *= gain;
         }
 
-        sead::FixedSafeString<128> text;
+        const sead::Vector2f valuePos =
+            origin + sead::Vector2f(currentRatio * arg->graphWidth,
+                                    clampLabelOffset(value * arg->graphHeight));
         text.format("%.2f", value);
-        printLabel(text, screenPos.x + rangeRatio * arg->graphSizeX,
-                   screenPos.y + sead::Mathf::max(value * arg->graphSizeY, 20.0f));
-    } else {
-        sead::FixedSafeString<16> sub;
-        if (arg->markerDistanceRatio >= 1.0f)
-            sub.format("x%.2f", arg->markerValueRatio);
-        else if (arg->markerValueRatio >= 1.0f)
-            sub.format("%.2fm", markerDistance);
-        else
-            sub.format("%.2fm, x%.2f", markerDistance, arg->markerValueRatio);
-
-        sead::FixedSafeString<128> text;
-        text.format("%.2f(%s)", markerValue, sub.cstr());
-        printLabel(text, screenPos.x + markerRatio * arg->graphSizeX,
-                   screenPos.y + sead::Mathf::max(markerValue * arg->graphSizeY, 20.0f));
+        printLabel(valuePos);
     }
 
-    {
-        sead::FixedSafeString<128> text;
-        text.format("%.2f m", arg->unitDistance);
-        printLabel(text, screenPos.x + arg->graphSizeX + 5.0f, screenPos.y);
-    }
+    const sead::Vector2f rangePos = origin + sead::Vector2f(arg->graphWidth + 5.0f, 0.0f);
+    text.format("%.2f m", arg->range);
+    printLabel(rangePos);
 
-    {
-        sead::FixedSafeString<128> text;
-        text.format("%s", arg->name.cstr());
-        const f32 y =
-            screenPos.y + arg->graphSizeY + ((arg->flags & cDrawRefDistanceFlag) ? 60.0f : 40.0f);
-        printLabel(text, screenPos.x, y);
-    }
+    const sead::Vector2f namePos = origin + sead::Vector2f(0.0f, arg->graphHeight + nameOffset);
+    text.format("%s", arg->name.cstr());
+    printLabel(namePos);
 
     writer.endDraw();
 }

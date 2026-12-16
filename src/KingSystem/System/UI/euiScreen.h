@@ -156,7 +156,7 @@ public:
     void addControl(ControlBase* control) { mControlList.push_back(*control); }
 
     /// The render target that the screen currently draws to.
-    s32 getDrawTarget() const;
+    DrawTarget getDrawTarget() const;
 
     /// Adds the animator to the list of animators that the screen updates.
     void setAnimatorActive(Animator* animator);
@@ -181,6 +181,7 @@ public:
     friend class ScreenMgr;
     friend class CapturePane;
     friend class BoxCursorControl;
+    friend class BoxCursorMgr;
 
 protected:
     ScreenMgr* mScreenMgr;          // 0x28

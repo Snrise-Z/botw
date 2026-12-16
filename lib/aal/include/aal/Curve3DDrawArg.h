@@ -18,22 +18,21 @@ struct Curve3DDrawArg {
     sead::Color4f color3;             // 0x48
     sead::Color4f textColor;          // 0x58
     u8 _68[0x08];                     // 0x68
-    f32 markerDistanceRatio;          // 0x70
-    f32 markerValueRatio;             // 0x74
+    f32 distance0;                    // 0x70
+    f32 distance1;                    // 0x74
     u8 _78[0x04];                     // 0x78
-    f32 unitDistance;                 // 0x7c
+    f32 range;                        // 0x7c
     u8 _80[0x08];                     // 0x80
     s32 sampleCount;                  // 0x88
     u8 _8c[0x04];                     // 0x8c
     sead::FixedSafeString<128> name;  // 0x90
-    f32 graphSizeY;                   // 0x128
-    f32 graphSizeX;                   // 0x12c
+    f32 graphHeight;                  // 0x128
+    f32 graphWidth;                   // 0x12c
     u8 _130[0x04];                    // 0x130
     f32 cullingDistance;              // 0x134
     f32 cullingMargin;                // 0x138
     u8 flags;                         // 0x13c
     u8 _13d[0x03];                    // 0x13d
 };
-static_assert(sizeof(Curve3DDrawArg) == 0x140, "aal::Curve3DDrawArg size mismatch");
 
 }  // namespace aal

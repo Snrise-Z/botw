@@ -829,7 +829,7 @@ u32 ModelUnit::calcCulling_(ModelViewData* view_data, int num, ModelQueueResult*
             agl::cull::ViewFrustumCulling* culling = data.mFrustumCulling[mUnkIndex];
             entry->mUnit = &data;
             entry->mRenderFlags = render_flags;
-            entry->mMinDepth = -culling->mNearDistance;
+            entry->mMinDepth = -culling->mFarDistance;
             entry->mMaxDepth = 0.0f;
             entry->mOcclusionFlags = 0;
             entry->mLodLevel = 0;
