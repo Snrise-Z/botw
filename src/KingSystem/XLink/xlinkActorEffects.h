@@ -15,6 +15,9 @@ namespace ksys::xlink {
 class ActorEffects {
 public:
     enum class Flag {
+        /// Set by armor actors while their model is synced with the actor wearing them; cleared
+        /// while the game is paused.
+        SyncedWithWearer = 1 << 2,
         /// Whether the actor's XLink effects are disabled (set by construction and by
         /// disableActorPhysicsAndTargeting; cleared by actions that manage their own effects).
         Disabled = 1 << 19,
