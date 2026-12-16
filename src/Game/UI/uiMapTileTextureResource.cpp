@@ -16,10 +16,6 @@ MapTileTextureResource::MapTileTextureResource() {}
 
 MapTileTextureResource::~MapTileTextureResource() {}
 
-s32 MapTileTextureResource::getLoadDataAlignment() const {
-    return 0x2000;
-}
-
 bool MapTileTextureResource::m2_() {
     return mIsLoaded;
 }

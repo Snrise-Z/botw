@@ -44,6 +44,11 @@ public:
                           const sead::Matrix44f& proj_matrix,
                           const agl::cull::ViewFrustumCulling& culling, bool a, bool b);
 
+    /// Uploads the state the visualize shader draws with: the visualize mask split in two words,
+    /// the mask of visualize types, a value, the bounds of the visualized range and the matrix.
+    void calcGpuVisualize(u32 mask_low, u32 mask_high, u32 type_mask, u32 value, u32 min,
+                          u32 center, u32 max, const sead::Matrix34f& matrix);
+
 private:
     u8 _00[0x58];
 };

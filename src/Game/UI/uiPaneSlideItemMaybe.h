@@ -16,9 +16,15 @@ class PaneSlideGroupMaybe;
 /// Declared here for the members that the group uses; the implementation is not decompiled yet.
 class PaneSlideItemMaybe {
 public:
+    PaneSlideItemMaybe();
     virtual ~PaneSlideItemMaybe();
+
     virtual void setPaneTranslateWithOffset(const sead::Vector2f& pos,
                                             const sead::Vector2f& offset);
+
+    /// Clamps the group's slide target so that this pane stays inside the group's rectangle.
+    /// If @a reset is true the group snaps to the clamped target and its spring is cleared.
+    void clampSlideTarget(bool reset);
 
     PaneSlideGroupMaybe* mGroup;  // 0x08
 

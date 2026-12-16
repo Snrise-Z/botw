@@ -70,6 +70,14 @@ public:
     /// Returns the number of equipped armors that can be dyed.
     static s32
     getNumEquippedDyeableArmorsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the armor in the given slot is part of the @a series_type armor series.
+    static bool isArmorSeriesInSlotMaybe(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                         u32 slot, void* series_type);
+    /// Returns whether the player is wearing a full armor series set.
+    static bool isFullArmorSeriesSetMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Writes the player's armor series type to @a out.
+    static void getArmorSeriesType(const ksys::act::ActorLinkConstDataAccess& accessor,
+                                   sead::SafeStringBase<char>* out);
     /// Returns whether the player is standing on ground that the foot can cross.
     static bool isBgCrossFoot(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the player is standing on ground that the foot can slide across.
@@ -309,6 +317,13 @@ public:
     static sead::Vector3f& getPosCopyMagnesis(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the Magnesis rune may be used by this player.
     bool runeMgrCheckCanUseMagnesis();
+    /// Returns whether changing equipment is currently blocked.
+    bool isEquipChangeBlocked();
+    /// Returns whether the player is in a state that blocks the item commands.
+    bool isInHoldBlockingState();
+    /// Returns whether the player is using a rune. The original implementation always returns
+    /// false.
+    bool isUsingRuneMaybe();
 
     // These player fields have not been decompiled yet.
     u8 _840[0x3fc];  // 0x83c
@@ -349,7 +364,9 @@ public:
     /// Additional player state flags. Bit 0x200000 is set while the step move action is active.
     u32 mPlayerFlags4;  // 0xcf4
 
-    u8 _cf8[0xcfc - 0xcf8];  // 0xcf8
+    /// Additional player state flags. Bit 2 blocks the item commands for weapons and also stops
+    /// the menu from being opened.
+    u32 mPlayerFlags5;  // 0xcf8
 
     /// Bit 0 is set while the player is in the air.
     u8 mIsInAir;  // 0xcfc
