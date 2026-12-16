@@ -75,6 +75,11 @@ public:
 
     ksys::res::DamageParam* getActorDamageParam();
 
+    /// Returns whether a stasis blow is queued for this actor.
+    bool hasStasisDamageQueued() const;
+    /// Returns whether the queued stasis damage has @a flag set.
+    bool checkQueuedStasisDamageFlag(s32 flag) const;
+
 private:
     /* 0x68 */ s32 mDefenceAddLevel = 0;
     /* 0x6c */ s32 mSensorAttackInfoIndex = -1;

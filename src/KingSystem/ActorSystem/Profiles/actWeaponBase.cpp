@@ -43,6 +43,10 @@ bool WeaponBase::isParentEqual(const BaseProcLink& link) {
     return mParentLink == link;
 }
 
+bool WeaponBase::isParentPlayer() {
+    return false;
+}
+
 bool WeaponBase::m182() {
     if (!m186())
         return false;
@@ -213,7 +217,7 @@ bool WeaponBase::m199_drop() {
         mThrowWithRawVelocity = false;
         x_0();
 
-        if (!m157()) {
+        if (!isParentPlayer()) {
             result = false;
         } else {
             sead::Vector3f vel = mDropVelocity;

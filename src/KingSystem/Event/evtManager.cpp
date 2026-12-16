@@ -374,6 +374,14 @@ Event* Manager::getActiveEvent() const {
     return context->getCurrentEvent();
 }
 
+Event* Manager::getActiveEventForEventSystem() const {
+    Context* context = mActiveContext;
+    if (!context)
+        return nullptr;
+
+    return context->getCurrentEvent();
+}
+
 void Manager::incrementAliveEventFlowCount() {
     mAliveEventFlowCount = sead::Mathi::min(mAliveEventFlowCount + 1, 0x100);
 }
@@ -580,7 +588,7 @@ bool Manager::eventResidentMgrFinished() {
             return false;
     }
 
-    return mEventFlowMgr->x_1();
+    return mEventFlowMgr->areAllEventFlowsUnloaded();
 }
 
 void Manager::loadResidentEvents(sead::Heap* heap) {

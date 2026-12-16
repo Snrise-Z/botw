@@ -77,6 +77,22 @@ bool PlacementMap::clearStaticCompoundActorId(int idx) {
     return true;
 }
 
+// NON_MATCHING: the operations are identical, but this build schedules the multiplication for the
+// z cell centre before the index adjustment and assigns the operands to different registers.
+bool PlacementMap::isPositionInStaticCompoundRange(int idx, f32 x, f32 z) {
+    bool in_range = false;
+
+    const f32 center_x = 1000 * mCol + 500 * (idx % 2) - 4750;
+    if (sead::Mathf::abs(x - center_x) < 750.0f) {
+        const f32 center_z = 1000 * mRow + 500 * (idx / 2) - 3750;
+        in_range = sead::Mathf::abs(z - center_z) < 750.0f;
+    }
+
+    if (mMgr->isShrineOrDivineBeast())
+        in_range = idx == 0;
+    return in_range;
+}
+
 void PlacementMap::updateObjectCollisionAndId(int index, Object* obj) {
     if (PlacementMgr::instance()->auto17(obj)) {
         return;
@@ -334,7 +350,7 @@ bool PlacementMap::isDynamicLoaded(const sead::Vector3f& pos) {
     return mRes[idx].mStatus == HkscRes::Status::InWorld;
 }
 
-void PlacementMap::x_5() {
+void PlacementMap::clearDynamicGroupStaticCompoundRequests() {
     if (mDynamicGroupIdx < 0)
         return;
 
@@ -345,7 +361,7 @@ void PlacementMap::x_5() {
     }
 }
 
-bool PlacementMap::x_6() {
+bool PlacementMap::checkDynamicGroupActorsSpawned() {
     if (mDynamicGroupIdx < 0) {
         return true;
     }
@@ -409,7 +425,7 @@ bool PlacementMap::loadDynamicMap() {
 }
 
 // Objects: Static and Dynamic
-PlacementMap::MapObjStatus PlacementMap::x_2(int hksc_idx) {
+PlacementMap::MapObjStatus PlacementMap::parseStaticCompound(int hksc_idx) {
     res::Handle* handle = &mRes[hksc_idx].mRes;
     if (!handle->isReadyOrNeedsParse()) {
         return MapObjStatus::NotReady;
@@ -621,9 +637,9 @@ phys::StaticCompoundRigidBodyGroup* PlacementMap::getFieldBodyGroup(int field_gr
     return nullptr;
 }
 
-void PlacementMap::x_7(int idx, int map_kind, s8 column, s8 row, const sead::SafeString& mubin_path,
-                       const sead::SafeString& folder_and_file, int open_world_map_idx,
-                       bool skip_load_static_map) {
+void PlacementMap::init(int idx, int map_kind, s8 column, s8 row,
+                        const sead::SafeString& mubin_path, const sead::SafeString& folder_and_file,
+                        int open_world_map_idx, bool skip_load_static_map) {
     mMapKind = map_kind;
     mIdx = idx;
     mCol = column;

@@ -82,7 +82,8 @@ public:
     virtual void m154();
     virtual void m155();
     virtual void m156();
-    virtual bool m157();
+    /// @return whether the weapon is held by the player (i.e. its parent is a player actor).
+    virtual bool isParentPlayer();
     virtual void m158();
     virtual const sead::SafeString& m159() const;
     virtual const sead::SafeString& m160() const;

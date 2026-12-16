@@ -48,7 +48,7 @@ public:
     /// Creates the actors referenced by the event flow.
     bool x(bool arg);
     /// Prepares the actor proc links used by the event flow.
-    void x_1();
+    void prepareProcLinks();
 
     const sead::FixedSafeString<64>& getEventName() const { return mName; }
     const sead::FixedSafeString<128>& getEntryPointName() const { return mEntryPointName; }

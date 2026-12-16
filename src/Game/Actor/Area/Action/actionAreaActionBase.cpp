@@ -6,11 +6,15 @@ AreaActionBase::AreaActionBase(const InitArg& arg)
     : ksys::act::ai::Action(arg), ActorObserver(this) {}
 
 void AreaActionBase::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    enterAndResetContactLayersSent();
 }
 
 void AreaActionBase::calc_() {
-    ksys::act::ai::Action::calc_();
+    update();
+}
+
+bool AreaActionBase::handleMessage_(const ksys::Message& message) {
+    return ActorObserverBase::handleMessage(&message);
 }
 
 }  // namespace uking::action
