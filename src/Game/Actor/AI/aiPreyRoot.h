@@ -16,6 +16,27 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    virtual bool isInDeepWater() const;
+    virtual bool shouldChangeToInWaterAction();
+    virtual bool shouldChangeToRiding();
+    virtual bool shouldChangeToFall();
+    virtual bool isFallStateEndedMaybe();
+    virtual bool shouldChangeToReaction();
+    virtual void updateGrabAttClient();
+    virtual void updateStateTransition();
+    virtual void changeToNormalOnStateEnd();
+    virtual void onChildFinished();
+    virtual void changeToInitialState();
+    virtual void changeToReaction();
+    virtual void changeToFall();
+    virtual void changeToNormalAction();
+
+    void resetFallState();
+    void fadeoutDelete();
+    bool isInWaterMaybe() const;
+
     // static_param at offset 0x38
     const int* mAfterEscapeForceEndState_s{};
     // static_param at offset 0x40
@@ -40,6 +61,16 @@ protected:
     bool* mIsChangeableStateFreeFall_a{};
     // aitree_variable at offset 0x90
     bool* mIsUseTerritory_a{};
+
+    // The remaining fields are not modelled yet.
+    u8 _98[0x168];  // 0x98
+
+    /// Difference between the actor's Y position this frame and the previous frame. Negative while
+    /// the actor is falling.
+    f32 mFallDeltaY;  // 0x200
+
+    u8 _204[4];  // 0x204
 };
+KSYS_CHECK_SIZE_NX150(PreyRoot, 0x208);
 
 }  // namespace uking::ai

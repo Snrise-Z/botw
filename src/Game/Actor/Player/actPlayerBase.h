@@ -132,6 +132,10 @@ public:
     /// Prevents the player referenced by the accessor from being revived for a while.
     static bool forbidComebackMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Returns how far the player referenced by the accessor has charged their bow (1.0 if no
+    /// player is referenced).
+    static f32 getArrowChargeRate(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     // Actor's virtuals occupy the first slots of the vtable. The remaining slots have not been
     // decompiled: the lower ones belong to CombatActor/DynamicActor and the rest to PlayerBase.
     // They are declared here (in vtable order) so that virtual calls through a PlayerBase land on
