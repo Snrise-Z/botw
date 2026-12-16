@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionSetRequestAttention.h"
 
+#include "KingSystem/ActorSystem/actActorUtil.h"
+
 namespace uking::action {
 
 SetRequestAttention::SetRequestAttention(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +13,20 @@ bool SetRequestAttention::init_(sead::Heap* heap) {
 }
 
 void SetRequestAttention::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    auto* actor = mActor;
+    if (*mIsOn_s) {
+        if (*mIsAll_s)
+            ksys::act::enableAllAttClients(actor);
+        else
+            ksys::act::enableAttClient(actor, mAttName_s);
+    } else {
+        if (*mIsAll_s)
+            ksys::act::disableAllAttClients(actor);
+        else
+            ksys::act::disableAttClient(actor, mAttName_s);
+    }
+
+    setFinished();
 }
 
 void SetRequestAttention::leave_() {

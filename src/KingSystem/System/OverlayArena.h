@@ -112,7 +112,9 @@ private:
 
     void setBloodyMoonReasonForOom_() const;
 
-    bool x_1(s32 size);
+    /// Frees cached resource units until the amount freed by clearing a unit's cache reaches
+    /// @a size, so that a heap can be created in the reclaimed space.
+    bool freeCachedUnits(u32 size);
 
     sead::ListNode mListNode;
     sead::TypedBitFlag<Flag> mFlags = [] {
@@ -128,7 +130,7 @@ private:
     sead::OffsetList<res::ResourceUnit> mUnits2;  // TODO: rename
     sead::CriticalSection mCS;
     size_t mUsage2 = 0;
-    void* mCurrentUnit = nullptr;
+    size_t mCurrentUnit = 0;
     s32 mSize = 0;
     s32 mUsage1 = 0;
     u32 mHeapFreeSize = 0;
