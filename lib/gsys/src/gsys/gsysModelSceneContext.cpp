@@ -118,7 +118,7 @@ void ModelSceneContext::calc(bool enable_shader_clear, [[maybe_unused]] bool par
     if (mLayer->mField09a == 0)
         return;
 
-    const bool skip = (mLayer->mField0c44 & 0x20) != 0 && mLayer->mField230 != nullptr;
+    const bool skip = (mLayer->mRenderFlags & 0x20) != 0 && mLayer->mOverlayTexture != nullptr;
     if (!skip && enable_shader_clear) {
         mShaderContext->clear(mViewIndex, view_index);
         mFlags |= 9;
