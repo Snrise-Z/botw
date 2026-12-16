@@ -79,7 +79,7 @@ extern void* sClearUiControllerInputMaybe;
 extern void* sControllerDebugDisplay;
 extern void* sOpenScreen51Maybe;
 extern void* sCloseFadeStatusScreenImpl;
-extern void* sSetFlag3c0Maybe;
+extern void* sSetErrorViewerOpen;
 extern void* sIsStableNpcOrHorseGodActor;
 extern void* sLoadHorseLayoutAndColorInfoImpl;
 extern void* sLoadHorseLayoutResImpl;
