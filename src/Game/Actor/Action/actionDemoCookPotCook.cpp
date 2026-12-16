@@ -65,8 +65,8 @@ void DemoCookPotCook::enter_(ksys::act::ai::InlineParamPack* params) {
 
     ksys::act::Actor* actor = getActor();
     if (auto* as = actor->getASList()) {
-        as->x_6(0x11, 0, static_cast<f32>(mNumItems));
-        as->x_6(0x19, 0, static_cast<f32>(mNumFairyMaterials));
+        as->setObjectValue(0x11, 0, static_cast<f32>(mNumItems));
+        as->setObjectValue(0x19, 0, static_cast<f32>(mNumFairyMaterials));
     }
 
     if (gsys::Model* model = actor->getModel()) {
@@ -98,7 +98,8 @@ void DemoCookPotCook::leave_() {
 
     if (auto* as = actor->getASList()) {
         if (!isFinishedAS(*mMaterialTargetBone_s, 0)) {
-            const f32 frame = as->x_5(*mMaterialTargetBone_s, 0, ksys::as::getSlotFrame, 0);
+            const f32 frame =
+                as->getSequenceValue(*mMaterialTargetBone_s, 0, ksys::as::getSlotFrame, 0);
             as->invokeSequenceFunction(*mMaterialTargetBone_s, 0, &ksys::as::Sequence::setFrame,
                                        frame);
         }
@@ -254,8 +255,8 @@ void DemoCookPotCook::calc_() {
 
         if (!as_done) {
             if (auto* as = actor->getASList()) {
-                const f32 frame = as->x_5(0, 0, ksys::as::getSlotFrameRate, 0);
-                const f32 frame_rate = as->x_5(0, 0, ksys::as::getSlotFrame, 0);
+                const f32 frame = as->getSequenceValue(0, 0, ksys::as::getSlotFrameRate, 0);
+                const f32 frame_rate = as->getSequenceValue(0, 0, ksys::as::getSlotFrame, 0);
                 const f32 progress = sead::Mathf::clamp(frame / frame_rate, 0.0f, 1.0f);
                 carry_box_mgr->mDemoAngle = progress;
             }
