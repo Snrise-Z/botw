@@ -82,9 +82,9 @@ const char* getVUMeterModeEnumText(s32 idx) {
     return FinalOutputMeasure::VUMeterMode::text(idx);
 }
 
-// NON_MATCHING: the compiler coalesces adjacent zero and -100 stores into wider stores in a
-// different grouping than the original and allocates registers differently. The code is otherwise
-// identical.
+// NON_MATCHING: the same values are initialised, but the compiler groups the zeros of the flags
+// and indices and the -100 dB levels into wider stores differently from the original, picks
+// different registers for the constants and orders the remaining stores differently.
 FinalOutputMeasure::FinalOutputMeasure(DeviceType device)
     : mDeviceType(device), mDrawBasePos(sead::Vector2f::zero) {
     mSampleBuffer = nullptr;
@@ -96,6 +96,7 @@ FinalOutputMeasure::FinalOutputMeasure(DeviceType device)
     mRegistered = false;
     mPendingActivate = false;
     mEnabled = false;
+    mNumSampleFrames = 0;
     mWriteIndex = 0;
     mHistoryWrapped = false;
     mLoudnessInProgress = false;
@@ -112,6 +113,7 @@ FinalOutputMeasure::FinalOutputMeasure(DeviceType device)
     mSinkBufferSize = 0;
     mReserved = 0;
     mArg = {};
+    mInformationType = InformationType::None;
     mInfoScale = 250.0f;
     mVUMeterMode = VUMeterMode::SMPTE;
     mChannelMaskA = 0;
@@ -524,9 +526,11 @@ KSYS_ALWAYS_INLINE void FinalOutputMeasure::analyzeChannels_(s16* p, const s16* 
     }
 }
 
-// NON_MATCHING: the code is equivalent, but this build keeps the per-channel VU accumulators in
-// memory instead of registers, expands the loudness recursions with a different mix of
-// multiplications and additions, and tests the channel count in the opposite order.
+// NON_MATCHING: the arithmetic per channel is identical, but this build assigns registers and
+// stack slots differently, schedules the loads and stores of the channel loop differently and
+// tests the channel count in the opposite order (2 channels before 6). The original keeps the
+// 2-channel VU and peak accumulators in registers and only stores a copy every iteration, while
+// here they are read back from the stack.
 void FinalOutputMeasure::analyze_() {
     memset(mFilterState, 0, sizeof(mFilterState));
     for (s32 i = 0; i < 6; ++i)
