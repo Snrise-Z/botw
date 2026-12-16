@@ -542,6 +542,10 @@ public:
     /// Sets a property on the actor's SLink user instance. Returns whether it was set.
     bool setXLinkPropertyValue(u32 idx, s32 value);
 
+    /// Sets a property on the actor's ELink and SLink user instances.
+    /// Unless @a force is true, the property is only set if it is already assigned.
+    void setXLinkPropertyValue(u32 idx, f32 value, bool force);
+
     /// The actor's LOD state, or null if the actor has no LOD state.
     LodState* getLodState() const { return mLodState; }
 
