@@ -1,4 +1,6 @@
 #include "Game/UI/uiUtils.h"
+
+#include <prim/seadMemUtil.h>
 #include "Game/AOC/aocHardModeManager.h"
 #include "Game/Actor/Damage/actDamageInfoMgr.h"
 #include "Game/Actor/actPlayerCreateMgr.h"
@@ -189,6 +191,14 @@ bool createEquipmentFromItem(const ui::PouchItem* item, const sead::SafeString& 
     }
 
     return false;
+}
+
+void setMenuStateData0(const u64* data) {
+    sead::MemUtil::copy(&Manager::instance()->mMenuStateData0, data, sizeof(u64));
+}
+
+void setMenuStateData1(const u64* data) {
+    sead::MemUtil::copy(&Manager::instance()->mMenuStateData1, data, sizeof(u64));
 }
 
 }  // namespace uking::ui
