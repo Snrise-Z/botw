@@ -7,6 +7,7 @@
 #include "Game/UI/uiArmorInfo.h"
 #include "Game/UI/uiCookEffectDisplayInfo.h"
 #include "Game/UI/uiDropMaterialList.h"
+#include "Game/UI/uiDungeonMapState.h"
 #include "Game/UI/uiRuneAppDisplayInfo.h"
 
 namespace uking::act {
@@ -58,6 +59,11 @@ eui::ControlBase* getActiveControlIfAny(eui::Screen* screen);
 /// models loaded.
 /// The body (0x7100aa8350) has not been decompiled yet; only its signature is known.
 bool isStableNpcOrHorseGodActor(const sead::SafeString& event_name);
+
+/// Looks up the name of the dungeon that contains the given position and writes it to @a name.
+/// Returns whether a dungeon was found within @a radius of the position.
+/// The body (0x7100a9f53c) has not been decompiled yet; only its signature is known.
+bool findDungeonNameForPositionImpl(sead::SafeString& name, const sead::Vector3f& pos, f32 radius);
 
 /// Shows the info overlay with the given message id.
 /// The body (0x7100a95918) has not been decompiled yet; only its signature is known.
@@ -267,6 +273,9 @@ bool isDungeonRotationRight();
 bool isDungeonRotationHorizontal();
 /// Sets the dungeon rotation angle from the given Euler angles (in radians).
 void setDungeonRotationAngle(f32 x, f32 y, f32 z);
+
+/// Registers @a info's actor with the dungeon map state, if one exists.
+void addDungeonMapFieldBodyGroupActor(const DungeonMapState::ActorInfo& info);
 
 /// @return whether the given rune type is the one currently selected in the rune manager.
 /// The body (0x7100a9bcd4) has not been decompiled yet; only its signature is known.

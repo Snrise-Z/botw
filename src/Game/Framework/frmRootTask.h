@@ -54,7 +54,8 @@ private:
 
     void onInfLoop(const sead::InfLoopChecker::InfLoopParam&);
 
-    u8 mState;                                                   // 0x200
+    State mState;  // 0x200
+    /// Never referenced by any function in the binary; padding that keeps mSystem at 0x208.
     u8 _201[0x7];                                                // 0x201
     System* mSystem;                                             // 0x208
     sead::Heap* mErrorViewerHeap;                                // 0x210

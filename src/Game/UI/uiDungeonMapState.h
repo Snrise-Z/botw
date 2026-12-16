@@ -61,9 +61,7 @@ public:
     struct ActorInfo {
         sead::Vector3f mPos;       // 0x00
         sead::Vector3f mRot;       // 0x0c
-        u32 mField18;              // 0x18
-        u32 mField1c;              // 0x1c
-        u32 mField20;              // 0x20
+        sead::Vector3f mField18;   // 0x18
         u8 mField24;               // 0x24
         u8 _25[3];                 // 0x25
         ksys::act::Actor* mActor;  // 0x28
@@ -78,9 +76,7 @@ public:
         [[gnu::noinline]] void assign(const ActorInfo& info);
 
         sead::Vector3f mField08;            // 0x08
-        u32 mField14;                       // 0x14
-        u32 mField18;                       // 0x18
-        u32 mField1c;                       // 0x1c
+        sead::Vector3f mField14;            // 0x14
         sead::Vector3f mPos;                // 0x20
         u8 mField2c;                        // 0x2c
         u8 _2d[3];                          // 0x2d
