@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadEnum.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/System/UI/euiBoxCursorNode.h"
 #include "KingSystem/Utils/Types.h"
@@ -20,18 +21,9 @@ class ScreenMgr;
 /// Manages the box cursor, one control per render target.
 class BoxCursorMgr {
 public:
-    /// What the box cursor should do this frame.
-    enum class Action : s32 {
-        None = 0,
-        /// The decide button was pressed once.
-        Decide = 1,
-        /// The decide button repeated while it was held.
-        RepeatDecide = 2,
-        MoveUp = 3,
-        MoveDown = 4,
-        MoveLeft = 5,
-        MoveRight = 6,
-    };
+    /// What the box cursor should do this frame. Decide is the decide button pressed once and
+    /// RepeatDecide is the decide button repeating while it is held.
+    SEAD_ENUM(Action, None, Decide, RepeatDecide, MoveUp, MoveDown, MoveLeft, MoveRight)
 
     SEAD_RTTI_BASE(BoxCursorMgr)
 

@@ -62,10 +62,10 @@ void BoxCursorMgr::update() {
     updateDrawTarget(DrawTarget::Drc);
 }
 
-// NON_MATCHING: the draw target is reloaded through a different pair of stack slots, the enable
-// test is not truncated to eight bits, and the target handed to updateActiveNode is passed without
-// re-clearing its upper bits; the control lookup, the enable and closed checks, the screen
-// open/close calls and the decide call are identical.
+// NON_MATCHING: the draw target and the enable mask are loaded, reloaded and scheduled
+// differently in the original, which additionally truncates the enable test to eight bits; the
+// control lookup, the enable and closed checks, the screen open/close calls, the zero-extended
+// target argument and the decide call are identical.
 void BoxCursorMgr::updateDrawTarget(DrawTarget target) {
     BoxCursorControl* control = mControls[getControlIndex_(target)];
     if (!control)
@@ -118,8 +118,6 @@ void BoxCursorMgr::setEnable(DrawTarget target, bool enable) {
         mDrawTargetMask &= ~bit;
 }
 
-// NON_MATCHING: the action picked by the button tests is selected at a narrower register width
-// than in the original; the button tests and the resulting action are identical.
 void BoxCursorMgr::setActionWithController(const sead::ControllerBase* controller) {
     Action action = Action::None;
 
