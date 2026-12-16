@@ -186,7 +186,7 @@ void InstanceSet::sub_7100FBAD74() {
         mRagdollInstance->setContactNone();
     }
     if (mCharacterController != nullptr) {
-        mCharacterController->sub_7100F60604();
+        mCharacterController->setContactNone();
     }
 }
 

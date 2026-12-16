@@ -106,9 +106,9 @@ public:
         return mAssignedSystemGroupHandlers[layer];
     }
     void* sub_7100FBAEDC(s32 rigidbody_idx, s32 ragdoll_idx) const;
-    /// Searches the instance's rigid body sets for @a body; if found, updates its parameter.
+    /// Searches the instance's rigid body sets for @a body; if found, restores its parameter.
     /// The body (0x7100fbaf18) has not been decompiled yet; only its signature is known.
-    bool sub_7100FBAF18(RigidBody* body);
+    bool resetRigidBodyParam(RigidBody* body);
     void sub_7100FBB00C(RigidBody* body, RigidBodyParam* param);
     void setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f32 scale);
     void setMtx_x(const sead::Matrix34f& mtx, bool a2, bool a3, bool a4);
