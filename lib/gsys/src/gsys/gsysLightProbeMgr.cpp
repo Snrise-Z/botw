@@ -1,6 +1,7 @@
 #include "gsys/gsysLightProbeMgr.h"
 
 #include <basis/seadNew.h>
+#include <gsys/gsysShaderHolder.h>
 #include <math/seadMathCalcCommon.h>
 
 namespace gsys {
@@ -146,14 +147,103 @@ void LightProbeMgr::DebugProbeInterp::initialize(sead::Heap* heap) {
     if (!heap)
         return;
 
-    mBlock0.startDeclare(1, heap);
-    mBlock0.declare_(agl::UniformBlock::Type_Mat44, 1, 0, 1);
+    mPosBlock.startDeclare(1, heap);
+    mPosBlock.declare_(agl::UniformBlock::Type_Mat44, 1, 0, 1);
 
-    mBlock1.startDeclare(1, heap);
-    mBlock1.declare_(agl::UniformBlock::Type_Mat44, 7, 0, 1);
+    mShBlock.startDeclare(1, heap);
+    mShBlock.declare_(agl::UniformBlock::Type_Mat44, 7, 0, 1);
 
-    mBlock0.create(heap, 1, 1);
-    mBlock1.create(heap, 1, 1);
+    mPosBlock.create(heap, 1, 1);
+    mShBlock.create(heap, 1, 1);
+}
+
+LightProbeMgr::DebugProbeDrawer::DebugProbeDrawer() {
+    for (auto& row : mVoxelIndexCache) {
+        for (auto& v : row)
+            v = 0;
+    }
+    for (auto& row : mVoxelCacheStamp) {
+        for (auto& v : row)
+            v = 0;
+    }
+
+}
+LightProbeMgr::DebugProbeDrawer::~DebugProbeDrawer() {
+    finalize();
+}
+
+void LightProbeMgr::DebugProbeDrawer::finalize() {
+    mProbeNum = 0;
+    mNumProbeBlocks = 1;
+
+    for (u32 i = 0; i < mNumViewBlocks; ++i)
+        mViewBlocks[i].mBlock.destroy();
+
+    mInterp.mPosBlock.destroy();
+    mInterp.mShBlock.destroy();
+
+    mShaderPrograms.freeBuffer();
+    mVertexAttribute.destroy();
+
+    delete[] mViewBlocks;
+    mViewBlocks = nullptr;
+    mNumViewBlocks = 0;
+
+    clearProbeUB();
+}
+
+void LightProbeMgr::DebugProbeDrawer::setUpShader_(sead::Heap* heap) {
+    mShaderPrograms.tryAllocBuffer(3, heap);
+
+    agl::ShaderProgramArchive& archive = ShaderHolder::instance()->getArchive();
+    mShaderPrograms[0] = archive.getShaderProgram(10);
+    mShaderPrograms[1] = archive.getShaderProgram(11);
+    mShaderPrograms[2] = archive.getShaderProgram(13);
+
+    for (u32 i = 0; i < mNumViewBlocks; ++i) {
+        agl::UniformBlock& block = mViewBlocks[i].mBlock;
+        if (i == 0) {
+            block.startDeclare(2, heap);
+            block.declare_(agl::UniformBlock::Type_Mat44, 4, 0, 1);
+            block.declare_(agl::UniformBlock::Type_Mat44, 3, 0, 1);
+        } else {
+            block.declare(mViewBlocks[0].mBlock);
+        }
+        block.create(heap, 1, 1);
+    }
+}
+
+void LightProbeMgr::DebugProbeDrawer::createProbeUB_(int num, sead::Heap* heap) {
+    if (mNumProbeBlocks >= 1) {
+        mProbeBlocks.tryAllocBuffer(mNumProbeBlocks, heap);
+        mProbeShBlocks.tryAllocBuffer(mNumProbeBlocks, heap);
+    }
+
+    heap->getFreeSize();
+
+    for (u32 i = 0; i < mNumProbeBlocks; ++i) {
+        if (i == 0) {
+            mProbeBlocks[i].startDeclare(1, heap);
+            mProbeBlocks[i].declare_(agl::UniformBlock::Type_Mat44, 512, 0, 1);
+        } else {
+            mProbeBlocks[i].declare(mProbeBlocks[0]);
+        }
+        mProbeBlocks[i].create(heap, 1, 1);
+    }
+
+    heap->getFreeSize();
+
+    for (u32 i = 0; i < mNumProbeBlocks; ++i) {
+        if (i == 0) {
+            mProbeShBlocks[i].startDeclare(1, heap);
+            mProbeShBlocks[i].declare_(agl::UniformBlock::Type_Mat44, 3584, 0, 1);
+        } else {
+            mProbeShBlocks[i].declare(mProbeShBlocks[0]);
+        }
+        mProbeShBlocks[i].create(heap, 1, 1);
+    }
+
+    heap->getFreeSize();
 }
 
 LightProbeMgr::ProbeVolumeMgr::InitArg::~InitArg() = default;
