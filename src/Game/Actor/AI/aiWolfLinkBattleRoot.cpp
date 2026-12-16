@@ -117,9 +117,9 @@ bool WolfLinkBattleRoot::changeToBattleReadyChild() {
         }
     }
 
-    // The original queries whether the current child is the chain attack child, but ignores the
+    // The original queries whether the current child is the chain attack child, but discards the
     // result: the battle ready child is entered in either case.
-    [[maybe_unused]] const bool is_chain_attack = isCurrentChild("戦闘連鎖攻撃");
+    static_cast<void>(isCurrentChild("戦闘連鎖攻撃"));
 
     const auto* wolf_param = getActor()->getParam()->getRes().mGParamList->getWolfLink();
     const f32 length = wolf_param->mAttackCounterLength.ref();
