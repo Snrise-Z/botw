@@ -14,6 +14,10 @@ namespace ksys {
 class Message;
 }
 
+namespace ksys::phys {
+class MaterialMask;
+}
+
 namespace ksys::act {
 
 class Actor;
@@ -80,7 +84,7 @@ public:
     virtual bool getDamageDirection(sead::Vector3f* dir) = 0;
     virtual bool getHitDirection(sead::Vector3f* dir) = 0;
     virtual s32 getDamageImpulse() = 0;
-    virtual s64 getAttackOtherMaterialMask() = 0;
+    virtual const ksys::phys::MaterialMask* getAttackOtherMaterialMask() = 0;
     virtual s64 tgSensorMaterialOnHitMaybe() = 0;
     virtual bool getAttackSourceMtx(sead::Matrix34f* mtx) = 0;
     virtual BaseProcLink* getAttacker() = 0;

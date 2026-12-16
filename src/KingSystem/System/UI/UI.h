@@ -7,6 +7,10 @@
 
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys::act {
+class Actor;
+}  // namespace ksys::act
+
 namespace ksys::ui {
 
 /// Manages various pieces of UI state shared across screens.
@@ -31,6 +35,14 @@ public:
     void closeMessage();
     /// Closes the demo message screen if a message is currently displayed.
     void closeMessageIfOpen();
+
+    /// Returns whether the message dialog screen the NPCs talk through is currently open.
+    /// The body (0x71010a5888) has not been decompiled yet; only its signature is known.
+    bool isMessageDialogOpen() const;
+    /// Closes the message dialog screen, unless it is being shown for another actor than
+    /// @a actor. A null @a actor closes the dialog unconditionally.
+    /// The body (0x71010a6b98) has not been decompiled yet; only its signature is known.
+    void closeMessageDialog(ksys::act::Actor* actor = nullptr);
 
 private:
     // Whether the "BalloonTextOnOff" trigger parameter is enabled.

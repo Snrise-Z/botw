@@ -19,6 +19,8 @@ public:
 protected:
     void calc_() override;
 
+    void playEquipedAS();
+
     // static_param at offset 0x40
     sead::SafeString mAS_s{};
 };

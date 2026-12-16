@@ -13,6 +13,13 @@ namespace agl::fx {
 /// repository, so only the parts the decompiled callers need are declared here.
 class DecalDrawer {
 public:
+    /// The buffer resolution a decal is drawn at.
+    enum cResolutionMode {
+        cResolutionMode_Full = 0,
+        cResolutionMode_Half = 1,
+        cResolutionMode_Quarter = 2,
+    };
+
     /// The render targets and samplers of one draw context.
     class Context {
     public:

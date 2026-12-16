@@ -460,6 +460,11 @@ void enableAtkSensorBodyByName(ksys::act::Actor* actor, const sead::SafeString& 
 void setAtkBodyNoHitByName(ksys::act::Actor* actor, const sead::SafeString& name,
                            ksys::phys::SystemGroupHandler* handler);
 
+/// Gives the item named @a item_name to the player and puts it in the pouch, applying
+/// @a modifier to it if non-null.
+/// The body (0x710073aa68) has not been decompiled yet; only its signature is known.
+void setItemDataToPouch(const sead::SafeString& item_name, const WeaponModifierInfo* modifier);
+
 /// Returns the comma-separated list of item tags that an actor can be given.
 /// The body (0x710073bb1c) has not been decompiled yet; only its signature is known.
 const char* getCanGetItemTags();
