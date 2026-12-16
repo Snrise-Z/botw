@@ -902,7 +902,7 @@ void ResourceMgrTask::setSomePropertiesOnArgForLoad(LoadRequest* out, const sead
     if (out->mPackHandle) {
         bool failed;
         if (out->mFilePathContainer)
-            failed = out->mFilePathContainer->x_2(out->mPath);
+            failed = out->mFilePathContainer->containsPath(out->mPath);
         else
             failed = returnFalse3(out->mPath);
 
@@ -2148,7 +2148,7 @@ void ResourceMgrTask::jamThreadMessageQueuesAndWait2() {
     mCounter.setData(CounterBase::Data(mCompactedHeapMip0));
     mCounter.setFlag();
     movable_heap->adjust();
-    mTexHandleMgr->x_2();
+    mTexHandleMgr->rebuildArchiveWork();
     stubbedLogFunction();
 
     ResourceMgrTask* task = instance();
@@ -2160,7 +2160,7 @@ void ResourceMgrTask::jamThreadMessageQueuesAndWait2() {
     stubbedLogFunction();
 
     s32 count = 0;
-    mTexHandleMgr->x_1(&count);
+    mTexHandleMgr->repairAllHandles(&count);
 }
 
 void ResourceMgrTask::loadTaskRemoveCb(const TaskRemoveCallbackContext& ctx) {
