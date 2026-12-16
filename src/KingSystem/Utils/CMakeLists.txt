@@ -86,7 +86,6 @@ target_sources(uking PRIVATE
   SafeDelete.h
   TypeTraits.h
   Types.h
-  seadAsyncPatternRumbleThread.h
   seadCapsule.h
   seadControllerRumbleAddon.h
   seadDebugMenuItem.h

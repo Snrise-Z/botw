@@ -3,7 +3,7 @@
 namespace ksys::act {
 
 ActorBind::ActorBind() {
-    _18 = true;
+    mSyncPhysicsMtx = true;
     _20 = nullptr;
 }
 

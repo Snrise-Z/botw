@@ -51,6 +51,11 @@ public:
     void setupFromFileDevice_(sead::ArchiveFileDevice* device,
                               const sead::SafeStringBase<char>& name, sead::Heap* heap,
                               sead::Heap* device_heap);
+    void createComponentFromResourceName_(sead::SafeStringBase<char> name, sead::Heap* heap);
+    void makeResourcdFullPath_(sead::BufferedSafeStringBase<char>* out,
+                               const sead::SafeStringBase<char>& dir,
+                               const sead::SafeStringBase<char>& name,
+                               const sead::SafeStringBase<char>& ext) const;
     Curve* findCurve(const sead::SafeStringBase<char>& name) const;
     Attenuator* findAttenuatorOrDefault(const sead::SafeStringBase<char>& name) const;
     AttenuationDirectivity*
