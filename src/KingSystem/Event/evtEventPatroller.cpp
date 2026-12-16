@@ -18,6 +18,8 @@
 
 namespace ksys::evt {
 
+DebugMessage sDebugMessage{"イベント"};
+
 // The recorded order frames. They are only filled in when the event patroller is recording.
 sead::Buffer<Order> sOrders;
 

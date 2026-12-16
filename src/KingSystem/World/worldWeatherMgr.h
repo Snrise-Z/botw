@@ -47,6 +47,14 @@ public:
     WeatherType getWeather() const;
     WeatherType getWeather2() const { return mWeather2; }
 
+    /// Returns whether it is currently raining.
+    /// The body (0x71010edf08) has not been decompiled yet; only its signature is known.
+    bool isRaining() const;
+
+    /// Returns whether it is currently snowing.
+    /// The body (0x71010edf9c) has not been decompiled yet; only its signature is known.
+    bool isSnowing() const;
+
     // TODO names: useful accessors used by the main screen weather part. Only getTime already
     // matches its function-list row; getForecastWeather, isBelowFreezing and getWeatherState are
     // still listed there under the placeholder names x_6, x_7 and x_8.

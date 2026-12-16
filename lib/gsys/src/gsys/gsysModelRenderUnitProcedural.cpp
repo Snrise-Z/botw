@@ -24,7 +24,7 @@ bool ModelRenderUnitProcedural::resetShader(sead::Heap* heap) {
 
 void ModelRenderUnitProcedural::draw(ModelRenderCache* cache, int mesh_index, u32 pass) const {
     auto* unit = const_cast<IModelProcedural*>(static_cast<const IModelProcedural*>(mModelUnit));
-    unit->setupRenderPassViewProj(mMaterialIndex, cache);
+    unit->drawProcedural(mMaterialIndex, cache);
 }
 
 }  // namespace gsys
