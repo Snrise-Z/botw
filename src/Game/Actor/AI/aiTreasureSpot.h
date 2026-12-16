@@ -19,7 +19,7 @@ public:
 protected:
     void calc_() override;
     void updateAttClients() override;
-    const sead::SafeString& getAttClientNameMaybe() override;
+    sead::SafeString& getAttClientNameMaybe() override;
     void updateNoticeDoAttClient() override;
 
     // static_param at offset 0xe8

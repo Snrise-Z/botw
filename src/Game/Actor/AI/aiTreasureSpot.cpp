@@ -60,11 +60,11 @@ void TreasureSpot::updateAttClients() {
 // NON_MATCHING: pure codegen difference. The compiler normalises the two fallback returns with a
 // compare-and-select (and tests the type against 0 first) instead of branching on the guardian
 // case first and selecting the other two; the returned string is the same.
-const sead::SafeString& TreasureSpot::getAttClientNameMaybe() {
+sead::SafeString& TreasureSpot::getAttClientNameMaybe() {
     if (*mTresasureSpotType_m == 1)
         return mGetAttKeyForGuardian_s;
     if (*mTresasureSpotType_m != 0)
-        return sead::SafeString::cEmptyString;
+        return const_cast<sead::SafeString&>(sead::SafeString::cEmptyString);
     return mGetAttKeyName_s;
 }
 
