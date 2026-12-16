@@ -11,6 +11,7 @@ public:
     explicit CameraEventAnimFlowAbs(const InitArg& arg);
 
 protected:
+    bool isAbsolute() const override;
 };
 
 }  // namespace uking::action
