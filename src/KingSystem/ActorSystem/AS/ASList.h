@@ -67,9 +67,9 @@ void destroyObjectList(void** list);
 /// Constructs the names of the eight slots stored at @a names.
 void initSlotNames(void* names);
 
-/// Callback used by ASList::x_5 to read the current frame of a sequence slot.
+/// Callback used by ASList::getSequenceValue to read the current frame of a sequence slot.
 f32 getSlotFrame(void* slot);
-/// Callback used by ASList::x_5 to read the frame rate of a sequence slot.
+/// Callback used by ASList::getSequenceValue to read the frame rate of a sequence slot.
 f32 getSlotFrameRate(void* slot);
 
 /// Callback used by ASList::invokeSequenceCallback to test the state of an AS entry.
@@ -131,7 +131,7 @@ public:
 
     /// Finds the sequence at the given indices and invokes @a func on it.
     /// Returns whether the sequence exists and @a func returned true.
-    bool x_7(s32 a1, s32 a2, bool (Sequence::*func)() const) const;
+    bool invokeSequenceFunction(s32 a, s32 b, bool (Sequence::*func)() const) const;
 
     /// Returns the state flag of the sequence at the given indices.
     bool x_4(s32 a, s32 b);
@@ -159,10 +159,14 @@ public:
     bool x_9(void* list, s32 id, s32 a3, s32 a4, bool (*func)(void*, const void*, s32, bool),
              s64 offset, bool a7) const;
 
-    /// Returns the value the given callback computes for the sequence at the given indices.
-    f32 x_5(s32 a, s32 b, f32 (*callback)(void*), s64 offset);
-    /// Stores @a value on the sequence at the given indices. Returns whether it was stored.
-    bool x_6(s32 a, s32 b, f32 value);
+    /// Invokes the f32-returning callback @a callback on the sequence at the given indices and
+    /// returns its result, or 0 if the sequence does not exist. @a offset adjusts the object the
+    /// callback is invoked on; when its low bit is set @a callback is a vtable offset rather than a
+    /// function pointer.
+    f32 getSequenceValue(s32 a, s32 b, f32 (*callback)(void*), s64 offset);
+    /// Stores the float @a value in the object slot registered under @a id and returns whether
+    /// that slot exists. The original implementation ignores @a flags.
+    bool setObjectValue(s32 id, s32 flags, f32 value);
 
     void startAnimationMaybe(f32 a2, f32 a3, const sead::SafeString& animation, int a5, int a6,
                              bool a7);

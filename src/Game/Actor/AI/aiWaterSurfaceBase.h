@@ -1,6 +1,13 @@
 #pragma once
 
+#include <math/seadVector.h>
+#include <xlink2/xlink2HandleSLink.h>
+
 #include "KingSystem/ActorSystem/actAiAi.h"
+
+namespace aal {
+class ShapeCube;
+}
 
 namespace uking::ai {
 
@@ -16,8 +23,26 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// Emits the sound that is played while the water level is waiting to be changed.
+    void emitWaitSound();
+    /// Emits the sound that is played while the water level is moving.
+    void startMoveSound();
+    /// Fades out the sound that is played while the water level is moving.
+    void stopMoveSound();
+
     // map_unit_param at offset 0x38
     const float* mFlowSpeedFactor_m{};
+    // 0x40
+    aal::ShapeCube* mShape{};
+    // 0x48
+    xlink2::HandleSLink mWaitSound;
+    // 0x58
+    xlink2::HandleSLink mMoveSound;
+    // 0x68
+    sead::Vector3f mHomePos = sead::Vector3f::zero;
 };
+KSYS_CHECK_SIZE_NX150(WaterSurfaceBase, 0x78);
 
 }  // namespace uking::ai
