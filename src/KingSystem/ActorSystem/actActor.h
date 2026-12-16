@@ -154,6 +154,8 @@ public:
         IsStasised = 0x18,
         /// Set on actors that the event manager ignores when deciding which actors to keep alive.
         IsExcludedFromEvents = 0x1c,
+        /// Set on actors that deleteAllActors has scheduled for deletion on a system reset.
+        IsQueuedForResetDeletion = 0x1f,
         /// Set while the actor is reserved (e.g. by the ExplodeReserved action).
         IsReserved = 0x20,
         /// Set on actors that have been deleted and may no longer be used as a target.
@@ -349,6 +351,12 @@ public:
     void clearModelBindInfo(ActorBind* info);
 
     bool deleteEx(DeleteType type, DeleteReason reason, bool* ok = nullptr);
+
+    /// Turns this actor into a pre-actor. @a type selects how the actor is deleted (0 to 3);
+    /// @a reason is the delete reason to pass on. Returns whether the actor was removed.
+    bool becomePreActor(s32 type, DeleteReason reason);
+    /// Returns whether this actor should be reset when deleteAllActors is called.
+    bool shouldResetAtSystemReset();
 
     /// Requests that the actor linked to `accessor` through one of this actor's "Recreate" links
     /// is recreated. Returns whether such a link was found.
