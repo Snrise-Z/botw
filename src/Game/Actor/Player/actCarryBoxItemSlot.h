@@ -139,7 +139,6 @@ private:
     /* 0xe8 */ sead::Matrix34f mMtx = sead::Matrix34f::ident;
     /* 0x118 */ CarriedItemSlots* mCarriedItemSlots = nullptr;
     /* 0x120 */ f32 mTimeSinceLaunch = 0.0f;
-    /* 0x124 */ u32 _124 = 0;
 };
 KSYS_CHECK_SIZE_NX150(CarryBoxItemSlot, 0x128);
 
