@@ -38159,7 +38159,7 @@ Address,Quality,Size,Name
 0x0000007100625248,U,000208,uking::behavior::GiantGuardWeakPoint::dtor
 0x0000007100625318,U,000216,uking::behavior::GiantGuardWeakPoint::dtorDelete
 0x00000071006253f0,U,000280,uking::behavior::GiantGuardWeakPoint::init_
-0x0000007100625508,U,000308,uking::behavior::getOrCreateGiantPartBoneUnit
+0x0000007100625508,m,000308,_ZN5uking8behavior28getOrCreateGiantPartBoneUnitEPPvPN4sead4HeapES1_PN4ksys3act5ActorE
 0x000000710062563c,U,000104,uking::behavior::GiantGuardWeakPoint::enter
 0x00000071006256a4,U,000420,uking::behavior::GiantGuardWeakPoint::calc
 0x0000007100625848,U,000680,uking::behavior::GiantGuardWeakPoint::isPlayerCameraAimingAtActor
@@ -38246,7 +38246,7 @@ Address,Quality,Size,Name
 0x0000007100627f68,U,000004,uking::behavior::HitIceBlockBreak::enter
 0x0000007100627f6c,U,000016,uking::behavior::HitIceBlockBreak::calc
 0x0000007100627f7c,U,000264,uking::behavior::HitIceBlockBreak::sendBreakMsgToHitIceBlocks
-0x0000007100628084,U,000248,uking::behavior::isIceMakerBlockBodyGetTransceiver
+0x0000007100628084,O,000248,_ZN5uking8behavior33isIceMakerBlockBodyGetTransceiverEPKN4ksys4phys16ContactPointInfo8IteratorEPNS1_16MesTransceiverIdEPNS2_9RigidBodyE
 0x000000710062817c,U,000004,uking::behavior::HitIceBlockBreak::leave
 0x0000007100628180,U,000064,uking::behavior::HitIceBlockBreak::loadParams
 0x00000071006281c0,U,000204,uking::behavior::HitIceBlockBreak::checkDerivedRuntimeTypeInfo
