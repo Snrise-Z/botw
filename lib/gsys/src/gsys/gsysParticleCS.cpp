@@ -8,12 +8,14 @@
 namespace gsys {
 
 void ParticleCS::disorganizeWater(ParticleMgr* mgr, ParticleDrawArg* arg) {
-    if ((mgr->mCsFlags & 1) != 0)
-        agl::utl::DynamicTextureAllocator::instance()->free(arg->mWaterTexture);
+    if (!mgr->mFlags.isOn(ParticleMgr::Flag::WaterCS))
+        return;
+
+    agl::utl::DynamicTextureAllocator::instance()->free(arg->mWaterTexture);
 }
 
 void ParticleCS::disorganizeMetaball(ParticleMgr* mgr, ParticleDrawArg* arg) {
-    if ((mgr->mCsFlags & 4) == 0)
+    if (!mgr->mFlags.isOn(ParticleMgr::Flag::MetaballCS))
         return;
 
     agl::utl::DynamicTextureAllocator* allocator = agl::utl::DynamicTextureAllocator::instance();
