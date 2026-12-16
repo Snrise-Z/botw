@@ -561,7 +561,9 @@ public:
     // 0x0000007100f94f18
     bool x_104(RigidBody* other_body, int a, int b);
     // 0x0000007100f950ac
-    bool x_105();
+    /// Returns whether one of the bodies this body is currently colliding with has the
+    /// MagneMassScalingRemoved contact flag set on its motion accessor.
+    bool hasCollidingBodyWithMagneMassScalingRemoved();
 
     void setImpulseRequested(bool set);
     bool isImpulseRequested() const;
