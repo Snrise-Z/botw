@@ -145,6 +145,22 @@ bool isActorNameInEquipStandSlots(const sead::SafeString& name);
 /// undecompiled.
 void removeFromInventoryIfEquipped(const sead::SafeString& name);
 
+/// @return whether the armor head accessed by @a accessor has a mantle.
+/// The body (0x7100e2bf44) has not been decompiled yet; only its signature is known.
+bool hasArmorHeadMantle(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// @return the "MantleType" of the armor head accessed by @a accessor.
+/// The body (0x7100e2c02c) has not been decompiled yet; only its signature is known.
+s32 getArmorHeadMantleTypeForActor(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// @return the "UseMantleType" of the armor upper accessed by @a accessor.
+/// The body (0x7100e2c1fc) has not been decompiled yet; only its signature is known.
+s32 getArmorUpperUseMantleTypeForActor(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// @return the dye color of the armor accessed by @a accessor.
+/// The body (0x7100e2ce80) has not been decompiled yet; only its signature is known.
+u32 getArmorDyeColorFromAcc(const ksys::act::ActorLinkConstDataAccess& accessor);
+
 /// @return whether the actor has any body hits.
 bool hasBodyHitsForActor(ksys::act::Actor* actor, bool ignore);
 

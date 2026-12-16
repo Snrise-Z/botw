@@ -8,6 +8,10 @@
 #include "KingSystem/Utils/Thread/MessageTransceiverTxOnly.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class Heap;
+}
+
 namespace ksys {
 class MessageAck;
 }  // namespace ksys
@@ -23,6 +27,25 @@ public:
     ~PlayerArmors() override;
 
     void setActor(Actor* actor);
+
+    /// Writes the name of the armor actor in the given slot to @a out (or an empty string if
+    /// there is none).
+    void x_3(s32 slot, sead::FixedSafeString<32>* out);
+    /// Returns the dye color of the armor actor in the given slot, or -1 if there is none.
+    u32 x_4(s32 slot);
+    /// Returns the "UseMantleType" of the armor actor in the upper slot, or 0 if there is none.
+    s32 x_5();
+    /// Returns the "MantleType" of the armor actor in the head slot, or 0 if there is none.
+    s32 x_23();
+    /// Returns whether the armor actor in the head slot has a mantle.
+    bool x_24();
+    /// Returns whether no armor actor is currently being created.
+    bool x_25();
+    /// Handles the armor actors whose creation request has completed.
+    void x_28();
+    /// Requests creating the armor actor for the given slot. If @a mark_pending is set, the
+    /// slot is remembered until x_28 sends the notification for it.
+    void x_32(s32 slot, const char* name, u32 dye_color, sead::Heap* heap, bool mark_pending);
 
     /// Returns the link to the armor actor in the given slot (0: head, 1: upper, 2: lower).
     BaseProcLink& getLink(s32 index) { return mLinks[index]; }

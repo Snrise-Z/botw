@@ -6,12 +6,17 @@
 #include "Game/Actor/Player/actPauseMenuPlayer.h"
 #include "Game/Actor/Player/actPlayerBase.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/Actor/actActorInstParams.h"
+#include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actWeapon.h"
 #include "Game/UI/uiManager.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorCreator.h"
+#include "KingSystem/ActorSystem/actActorHeapUtil.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorWeapons.h"
 #include "KingSystem/ActorSystem/actChemical.h"
+#include "KingSystem/ActorSystem/actInfoCommon.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/ActorSystem/actPlayerArmors.h"
 #include "KingSystem/ActorSystem/actTag.h"
@@ -101,7 +106,7 @@ void OnUiActorMgr::setupPlayerActorEquipment() {
     if (mPlayerArmors)
         mPlayerArmors->x_36();
 
-    mUiPlayerOffset.set(30.0f, 30.0f, -1.0f);
+    mWeaponTimer.reset(30.0f);
     mFlags |= 0x10;
 
     if (mPlayer) {
@@ -358,12 +363,10 @@ void OnUiActorMgr::releaseUiPlayer() {
         if (auto* weapons = mPlayer->getWeapons())
             weapons->deleteAllWeapons(ksys::act::BaseProc::DeleteReason::Normal);
 
-        if (mSwordHandle.isAllocatedOrFailed())
-            mSwordHandle.deleteProc();
-        if (mShieldHandle.isAllocatedOrFailed())
-            mShieldHandle.deleteProc();
-        if (mBowHandle.isAllocatedOrFailed())
-            mBowHandle.deleteProc();
+        for (auto& handle : mWeaponHandles) {
+            if (handle.isAllocatedOrFailed())
+                handle.deleteProc();
+        }
     }
 
     if (mPlayer && mPlayerArmors)
@@ -381,6 +384,213 @@ void OnUiActorMgr::releaseUiPlayer() {
     }
 
     uking::ui::Manager::instance()->mPauseMenuFlags &= ~0x400000000000;
+}
+
+bool OnUiActorMgr::hasNoPendingArmorCreate() {
+    return !mPlayerArmors || mPlayerArmors->x_25();
+}
+
+// NON_MATCHING: the compiler places the temporary message type at a different stack slot; the
+// instruction sequence is otherwise identical.
+void OnUiActorMgr::update() {
+    if (!mPlayer || !mPlayerArmors)
+        return;
+
+    if (mFlags & 0x4) {
+        equipItemByName(mName);
+        mName.clear();
+        mFlags &= ~0x4;
+    }
+
+    updatePlayerSleepState();
+
+    if (mPlayer->isCalc() && !mPlayer->isSleepRequested()) {
+        if (!mWeaponHandles[0].isAllocatedOrFailed() && !mWeaponHandles[1].isAllocatedOrFailed() &&
+            !mWeaponHandles[2].isAllocatedOrFailed()) {
+            if (!(mWeaponTimer.value <= sead::Mathf::epsilon()))
+                mWeaponTimer.update();
+        }
+
+        for (s32 slot = 0; slot < 3; ++slot) {
+            if (!mWeaponHandles[slot].isProcReady())
+                continue;
+
+            if (mWeaponTimer.value <= sead::Mathf::epsilon()) {
+                mTxTransceiver.sendMessage(*mPlayer->getMesTransceiverId(),
+                                           ksys::MessageType(0x04000002), nullptr, true);
+            }
+            mPlayer->setPendingCreatedWeapon(slot);
+        }
+
+        updateUiPlayerWeaponPoseMaybe();
+    }
+
+    mPlayerArmors->x_28();
+    updateCameraInterpolation();
+    updateUiPlayerRotation();
+}
+
+void OnUiActorMgr::updatePlayerSleepState() {
+    if (mFlags & 0x10) {
+        if (hasNoPendingArmorCreate())
+            mFlags &= ~0x10;
+    }
+
+    if (!mPlayer)
+        return;
+
+    // Keep the UI player asleep and invisible while its equipment is being set up or while the
+    // UI layer is disabled.
+    auto& flags = mPlayer->getActorFlags2();
+    if (mFlags & 0x30) {
+        if (flags.isOff(ksys::act::Actor::ActorFlag2::Invisible)) {
+            flags.set(ksys::act::Actor::ActorFlag2::Invisible);
+            mPlayer->getXLink()->mFlags &= ~4;
+            mPlayer->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
+        }
+        return;
+    }
+
+    flags.reset(ksys::act::Actor::ActorFlag2::Invisible);
+    mPlayer->getXLink()->mFlags |= 4;
+    mPlayer->wakeUp(ksys::act::BaseProc::SleepWakeReason::Normal);
+}
+
+// NON_MATCHING: pure codegen difference. The compiler uses a slightly smaller stack frame, keeps
+// the string length and slot values in different registers and orders a few blocks differently;
+// the control flow and the calls are identical.
+void OnUiActorMgr::equipArmor(const sead::SafeString& name, bool mark_pending) {
+    if (!mPlayerArmors || !mPlayer)
+        return;
+
+    const char* profile;
+    if (!ksys::act::InfoData::instance()->getActorProfile(&profile, name.cstr()))
+        return;
+
+    const sead::SafeString profile_str(profile);
+    s32 slot = 0;
+
+    if (profile_str == "ArmorHead") {
+        // The head armor actors exist in two variants: the one whose name ends with "_B" has the
+        // mantle, and it is required as soon as the upper armor uses a mantle.
+        if (ksys::act::getArmorHeadMantleType(ksys::act::InfoData::instance(), name.cstr()) == 2 &&
+            mPlayerArmors->x_5() >= 1 && !name.endsWith("_B")) {
+            sead::FormatFixedSafeString<32> name_b("%s_B", name.cstr());
+            mPlayerArmors->x_32(0, name_b.cstr(), mArmorDyeColor,
+                                ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(),
+                                mark_pending);
+            mArmorDyeColor = 0xffffffff;
+            return;
+        }
+    } else if (profile_str == "ArmorUpper") {
+        if (mPlayerArmors->x_24()) {
+            const s32 mantle_type =
+                ksys::act::getArmorUpperUseMantleType(ksys::act::InfoData::instance(), name.cstr());
+
+            sead::FixedSafeString<32> head_name;
+            mPlayerArmors->x_3(0, &head_name);
+
+            if (mantle_type >= 1) {
+                if (mPlayerArmors->x_23() == 2 && !head_name.endsWith("_B")) {
+                    head_name.append("_B");
+                    mPlayerArmors->x_32(0, head_name.cstr(), mPlayerArmors->x_4(0),
+                                        ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(),
+                                        false);
+                }
+            } else if (mantle_type == 0) {
+                if (head_name.endsWith("_B")) {
+                    head_name.removeSuffix("_B");
+                    mPlayerArmors->x_32(0, head_name.cstr(), mPlayerArmors->x_4(0),
+                                        ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(),
+                                        false);
+                }
+            }
+        }
+        slot = 1;
+    } else if (profile_str == "ArmorLower") {
+        slot = 2;
+    } else if (profile_str == "ArmorExtra0") {
+        slot = 3;
+    } else if (profile_str == "ArmorExtra1") {
+        slot = 4;
+    } else if (profile_str == "ArmorExtra2") {
+        slot = 5;
+    } else {
+        return;
+    }
+
+    mPlayerArmors->x_32(slot, name.cstr(), mArmorDyeColor,
+                        ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), mark_pending);
+    mArmorDyeColor = 0xffffffff;
+}
+
+// NON_MATCHING: the compiler emits an extra vtable store for the ActorInstParams temporary (the
+// base InstParamPack constructor's store is not folded into the derived one) and schedules a
+// couple of stores differently; the control flow and the calls are identical.
+void OnUiActorMgr::equipWeapon(const sead::SafeString& name) {
+    if (!mPlayer)
+        return;
+
+    mWeaponTimer.reset(-1.0f);
+
+    // "Default" weapons are placeholders: equipping one of them only unequips the weapon that
+    // is currently held in the corresponding slot.
+    if (name.findIndex("Default") != -1) {
+        s32 slot = 0;
+        if (name == "Weapon_Default_Right") {
+            slot = 0;
+        } else if (name == "Weapon_Default_Bow") {
+            uking::act::Weapon::ActionRequest request;
+            request.action = 5;
+            uking::ai::requestEquippedWeaponAction(mPlayer, 2, request);
+            slot = 2;
+        } else if (name == "Weapon_Default_Left") {
+            slot = 1;
+        }
+
+        if (mWeaponHandles[slot].isAllocatedOrFailed())
+            mWeaponHandles[slot].deleteProc();
+        mPlayer->resetEquippedWeaponLink(slot);
+
+        if (mPlayer->isCalc() && !mPlayer->isSleepRequested())
+            mTxTransceiver.sendMessage(*mPlayer->getMesTransceiverId(),
+                                       ksys::MessageType(0x04000003), nullptr, true);
+        return;
+    }
+
+    s32 slot = 0;
+    const char* profile;
+    if (ksys::act::InfoData::instance()->getActorProfile(&profile, name.cstr())) {
+        const sead::SafeString profile_str(profile);
+        if (profile_str == "WeaponBow")
+            slot = 2;
+        else if (profile_str == "WeaponShield")
+            slot = 1;
+    }
+
+    ksys::act::ActorLinkConstDataAccess accessor;
+    auto& link = mPlayer->getWeapons()->mLinks[slot].mLink;
+    if (link.hasProc()) {
+        ksys::act::acquireActor(&link, &accessor);
+        if (accessor.hasProc() && accessor.getName() == name) {
+            if (mPlayer->isCalc() && !mPlayer->isSleepRequested())
+                mTxTransceiver.sendMessage(*mPlayer->getMesTransceiverId(),
+                                           ksys::MessageType(0x04000002), nullptr, true);
+            return;
+        }
+    }
+
+    if (mWeaponHandles[slot].isAllocatedOrFailed())
+        mWeaponHandles[slot].deleteProc();
+
+    uking::act::ActorInstParams params;
+    params->add(false, "IsPlayerPut");
+    params->addPlayerControl();
+    params->addResourceLane(2);
+
+    ksys::act::ActorCreator::instance()->requestCreateActor(
+        name.cstr(), ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), &mWeaponHandles[slot],
+        &params, nullptr, 2);
 }
 
 }  // namespace uking
