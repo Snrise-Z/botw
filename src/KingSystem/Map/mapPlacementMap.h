@@ -99,27 +99,31 @@ private:
     void resetDynamic();
     void unload();
     void unloadStaticMubin();
-    bool x_6();
-    void x_5();
+    /// Whether every dynamic group actor that was requested to spawn has finished spawning.
+    bool checkDynamicGroupActorsSpawned();
+    /// Clears the pending static compound instance enable requests of the dynamic group.
+    void clearDynamicGroupStaticCompoundRequests();
     int traverseStuff(sead::Vector3f* vec, PlacementActors* pa, int id);
 
     phys::StaticCompoundRigidBodyGroup* getFieldBodyGroup(int field_group_idx);
     void cleanupPhysics();
     bool loadStaticCompound(int hksc_idx, bool is_auto_gen_mu, bool req_arg_8);
-    MapObjStatus x_2(int hksc_idx);
+    MapObjStatus parseStaticCompound(int hksc_idx);
     void updateObjectCollisionAndId(int id, Object* obj);
     void unloadHksc(int hksc_idx);
     bool clearStaticCompoundActorId(int id);
-    bool x_1(int idx, f32 x, f32 z);
+    /// Whether @a x, @a z lies inside the static compound cell @a idx of this map square.
+    bool isPositionInStaticCompoundRange(int idx, f32 x, f32 z);
     bool staticCompoundStuff(int sc_id, bool cleanup);
     int doSomethingStaticCompound(int hksc_idx);
     bool isDynamicLoaded(const sead::Vector3f& pos);
     void setStaticCompoundInstanceEnabled(Object* obj, bool enabled);
-    void x_9();
+    /// Releases the dynamic group's objects and detaches their actors' placement objects.
+    void releaseDynamicGroup();
 
-    void x_7(int idx, int map_kind, s8 column, s8 row, const sead::SafeString& mubin_path,
-             const sead::SafeString& folder_and_file, int open_world_map_idx,
-             bool skip_load_static_map);
+    void init(int idx, int map_kind, s8 column, s8 row, const sead::SafeString& mubin_path,
+              const sead::SafeString& folder_and_file, int open_world_map_idx,
+              bool skip_load_static_map);
 
     int getStaticCompoundIdFromPosition(const sead::Vector3f& pos) const;
     int getStaticCompoundIdFromPosition(float x, float z) const;

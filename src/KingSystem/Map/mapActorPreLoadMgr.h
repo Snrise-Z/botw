@@ -12,6 +12,10 @@
 #include "KingSystem/Utils/Thread/Task.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys::act {
+class Actor;
+}
+
 namespace ksys::map {
 
 /// Manages the preloading of actor resources needed by other systems (e.g. drops).
@@ -39,6 +43,11 @@ public:
     void preloadActorMaybe(Request* request, const sead::SafeString& name);
     /// Allocates a task for @a name and submits it, or bumps the refcount of an existing one.
     void makeTaskMaybe(const sead::SafeString& name);
+
+    /// Returns an unused preload request owned by @a actor, or nullptr if the pool is exhausted.
+    Request* allocRequest(ksys::act::Actor* actor);
+    /// Releases the preload request owned by @a actor.
+    void resetRequest(ksys::act::Actor* actor);
 
 private:
     static constexpr s32 cNumTasks = 1024;

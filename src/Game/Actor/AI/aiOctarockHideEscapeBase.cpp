@@ -38,7 +38,7 @@ void OctarockHideEscapeBase::calc_() {
             connectSleepingLinkedActorAsChild();
             mActor->setModelDrawEnabled(false);
             if (auto* cc = mActor->getCharacterController())
-                cc->sub_7100F60604();
+                cc->setContactNone();
             changeChild("飛び出す", nullptr);
         } else {
             auto* connected = mActor->getConnectedCalcChild();
