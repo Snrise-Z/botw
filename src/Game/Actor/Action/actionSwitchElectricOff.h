@@ -24,5 +24,6 @@ protected:
     // static_param at offset 0x30
     const bool* mUseSklAnm_s{};
 };
+KSYS_CHECK_SIZE_NX150(SwitchElectricOff, 0x38);
 
 }  // namespace uking::action
