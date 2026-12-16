@@ -106,6 +106,8 @@ public:
     const sead::PtrArray<ModelInfo>& getUnits() const { return mUnitAccess; }
 
     ModelAnimation* getAnimation() const { return mAnimation; }
+    /// Applies this model's animation to @a model.
+    void applyAnimationTo(Model* model, u32 flags);
     ModelScene* getScene() const { return mScene; }
 
     const sead::Matrix34f& getMatrix() const { return mMatrix; }
