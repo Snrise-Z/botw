@@ -154,6 +154,7 @@ protected:
 
     friend class ModelSceneDebug;
     friend class ParticleCS;
+    friend class VfxDrawProcedural;
 
     /// The rendering flags of the context.
     enum Flag {

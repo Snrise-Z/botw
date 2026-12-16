@@ -49,8 +49,14 @@ public:
     /// Resets the Wolf Link timer with the given index.
     void resetTimer(s32 index);
 
+    /// Sets the rate of the Wolf Link timer with the given index; zero stops the timer.
+    void setTimerRate(s32 index, f32 rate) { mTimers[index].rate = rate; }
+
     /// Records @a link as a target that Wolf Link must not attack for a while.
     void addRestrictedTarget(ksys::act::BaseProcLink* link, s32 type);
+
+    /// Returns whether the current target may not be attacked for a while.
+    bool isCurrentTargetRestricted() const;
 
 private:
     /// An actor that Wolf Link must not attack, keyed by actor id.
@@ -107,9 +113,12 @@ public:
     /* 0x1690 */ s32 mMaxLife = 0;
 
 private:
-    /* 0x1694 */ u8 _1694[0x1699 - 0x1694];
+    /* 0x1694 */ u8 _1694[0x1698 - 0x1694];
 
 public:
+    /// State flags of the Wolf Link update logic; bit 2 is set while Wolf Link is invincible.
+    /* 0x1698 */ sead::BitFlag8 mStateFlags;
+    /// Flags of the Wolf Link actor; bit 5 is set while the current target is reachable.
     /* 0x1699 */ sead::BitFlag8 mFlags;
 
 private:
