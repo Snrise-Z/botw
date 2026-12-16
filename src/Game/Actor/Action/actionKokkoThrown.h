@@ -23,6 +23,11 @@ protected:
     const float* mGravityScale_s{};
     // aitree_variable at offset 0xb8
     bool* mIsChangeableStateFreeFall_a{};
+    // 0xc0: gravity factor that was active on enter, restored on leave
+    f32 mSavedGravityScale = 1.0f;
+    // 0xc4: value of Thrown::mIsThrowUpdateDone on the previous frame
+    bool mPrevIsThrowUpdateDone{};
 };
+KSYS_CHECK_SIZE_NX150(KokkoThrown, 0xc8);
 
 }  // namespace uking::action

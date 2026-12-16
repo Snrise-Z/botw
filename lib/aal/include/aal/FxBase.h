@@ -6,6 +6,9 @@
 
 namespace sead {
 class Heap;
+namespace hostio {
+class Context;
+}  // namespace hostio
 }  // namespace sead
 
 namespace aal {
@@ -29,6 +32,8 @@ public:
     virtual void execOnBusDisconnectImpl_() = 0;
     virtual void updateBusDataImpl_(s32 channel, void** buffers, s32 size, SampleFormat format,
                                     f32 gain, DeviceType device) = 0;
+    /// Adds the effect's state to the host I/O message of the object.
+    virtual void genMessageImpl_(sead::hostio::Context* context) = 0;
 };
 static_assert(sizeof(FxBase) == 0x88, "aal::FxBase size mismatch");
 

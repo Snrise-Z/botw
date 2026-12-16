@@ -407,22 +407,38 @@ void requestItemMenuOpen();
 void FUN_7100a99130();
 void FUN_7100a99150();
 bool checkSomeFlagImpl();
-void FUN_7100a941b4();
-void FUN_7100a941cc();
+
+/// Advances the UI manager to the next frame.
+void calcFrame();
+
+/// Advances the UI manager's menu close transition.
+void advanceMenuCloseState();
+
 void createAndLoadScreenIfNeededImpl(int screen);
 bool isScreenInStageUnloadListImpl(int screen);
 bool isResidentScreenImplMaybe(int screen);
 void setPauseState(bool paused);
 bool isUiManagerPaused();
-void FUN_7100a941ec(int screen);
+
+/// Enables or disables the update of the four screens whose update the UI manager gates itself
+/// (screen ids 3, 2, 0x2f and 6).
+void setScreensUpdateEnabled(bool enabled);
+
 bool getCookEffectItemNameMessage(const PouchItem* item, int cook_effect,
                                   sead::BufferedSafeString* out);
 bool isDebugBoardInactiveMaybe();
-void FUN_7100a94460();
+
+/// Asks the UI manager to stop the event demo; the request is only honoured while the UI
+/// manager is paused.
+void stopEventDemo();
+
 void encodeScreenshotJpeg();
 void clearUiControllerInputMaybe();
 void controllerDebugDisplay(void* screen, const sead::Vector2f* pos);
-void FUN_7100aa9748(int screen);
+
+/// Selects the text type of the "OP text" screen (screen id 0x51).
+void setOpTextScreenTextType(int text_type);
+
 void closeFadeStatusScreenImpl();
 
 /// Sets whether the error viewer (the system error dialog) is being displayed.

@@ -162,6 +162,7 @@ target_sources(uking PRIVATE
   uiScreenMessageGet.h
   uiScreenMessageTipsRunTime.cpp
   uiScreenMessageTipsRunTime.h
+  uiScreenOPtext.h
   uiScreenPauseMenuRecipe.cpp
   uiScreenPauseMenuRecipe.h
   uiScreenPickUp.cpp
