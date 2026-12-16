@@ -4,7 +4,7 @@
 
 namespace uking::ai {
 
-// Message type sent by uking::ai::GuardianMiniRoot::MessageSender.
+// Blow off spin message type.
 static constexpr u32 cMessageType = 0x08000021;
 
 MessageReceiverBlowOffSpin::~MessageReceiverBlowOffSpin() = default;
@@ -18,9 +18,9 @@ int MessageReceiverBlowOffSpin::receive(const ksys::Message& message) {
         return false;
 
     payload->mLock.lock();
-    mSpinVec = payload->mSpinVec;
-    mSpinValue = payload->mSpinValue;
-    mIsSpinEnd = payload->mIsSpinEnd;
+    mVec = payload->mVec;
+    mValue = payload->mValue;
+    mFlag = payload->mFlag;
     payload->mLock.unlock();
 
     mReceived = true;
@@ -30,9 +30,9 @@ int MessageReceiverBlowOffSpin::receive(const ksys::Message& message) {
 
 void MessageReceiverBlowOffSpin::resetPayload() {
     mLock.lock();
-    mSpinVec = sead::Vector3f::zero;
-    mSpinValue = 0;
-    mIsSpinEnd = false;
+    mVec = sead::Vector3f::zero;
+    mValue = 0;
+    mFlag = false;
     mLock.unlock();
 }
 

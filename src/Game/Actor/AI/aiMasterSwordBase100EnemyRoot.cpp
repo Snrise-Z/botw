@@ -16,6 +16,8 @@ bool MasterSwordBase100EnemyRoot::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
 
+// NON_MATCHING: the resetPayload() call is devirtualised to a direct call instead of going
+// through the vtable.
 void MasterSwordBase100EnemyRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     if (ksys::gdt::getFlag_100enemy_KillMasterSwordBaseAttention()) {
         ksys::act::disableAllAttClients(mActor);
@@ -25,14 +27,14 @@ void MasterSwordBase100EnemyRoot::enter_(ksys::act::ai::InlineParamPack* params)
         ksys::act::enableAllAttClients(mActor);
         mAttentionBinder.mReceived = false;
         mAttentionBinder.mLink.reset();
-        // The original dispatches resetPayload() through the vtable.
-        uking::act::MessageReceiverLink* receiver = &mAttentionBinder;
-        receiver->resetPayload();
+        static_cast<uking::act::MessageReceiverLink&>(mAttentionBinder).resetPayload();
         ksys::gdt::setFlag_100enemy_KillMasterSwordBaseAttention(false);
         changeChild("待機", nullptr);
     }
 }
 
+// NON_MATCHING: the two resetPayload() calls are devirtualised to direct calls instead of going
+// through the vtable.
 void MasterSwordBase100EnemyRoot::calc_() {
     auto* child = getCurrentChild();
     if (!isCurrentChild("起動") && (child->isChangeable() || child->isFinished())) {
@@ -41,8 +43,7 @@ void MasterSwordBase100EnemyRoot::calc_() {
                 ksys::act::enableAllAttClients(mActor);
                 mAttentionBinder.mReceived = false;
                 mAttentionBinder.mLink.reset();
-                uking::act::MessageReceiverLink* receiver = &mAttentionBinder;
-                receiver->resetPayload();
+                static_cast<uking::act::MessageReceiverLink&>(mAttentionBinder).resetPayload();
                 ksys::gdt::setFlag_100enemy_KillMasterSwordBaseAttention(false);
                 changeChild("待機", nullptr);
             } else {
@@ -57,8 +58,7 @@ void MasterSwordBase100EnemyRoot::calc_() {
                 ksys::act::disableAllAttClients(mActor);
                 mAttentionBinder.mReceived = false;
                 mAttentionBinder.mLink.reset();
-                uking::act::MessageReceiverLink* receiver = &mAttentionBinder;
-                receiver->resetPayload();
+                static_cast<uking::act::MessageReceiverLink&>(mAttentionBinder).resetPayload();
                 changeChild("起動", nullptr);
             }
         }
@@ -71,8 +71,7 @@ void MasterSwordBase100EnemyRoot::calc_() {
             ksys::act::enableAllAttClients(mActor);
             mAttentionBinder.mReceived = false;
             mAttentionBinder.mLink.reset();
-            uking::act::MessageReceiverLink* receiver = &mAttentionBinder;
-            receiver->resetPayload();
+            static_cast<uking::act::MessageReceiverLink&>(mAttentionBinder).resetPayload();
             ksys::gdt::setFlag_100enemy_KillMasterSwordBaseAttention(false);
             changeChild("待機", nullptr);
         }

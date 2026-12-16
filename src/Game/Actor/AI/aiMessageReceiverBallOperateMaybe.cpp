@@ -1,6 +1,5 @@
 #include "Game/Actor/AI/aiMessageReceiverBallOperateMaybe.h"
 
-#include "Game/Actor/Action/actionMessageSenderBallOperateMaybe.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
 #include "KingSystem/Utils/Thread/Message.h"
 
@@ -20,8 +19,7 @@ int MessageReceiverBallOperateMaybe::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;
 
-    auto* payload =
-        static_cast<uking::action::MessageSenderBallOperateMaybe::Payload*>(message.getUserData());
+    auto* payload = static_cast<Payload*>(message.getUserData());
     if (!payload)
         return false;
 
