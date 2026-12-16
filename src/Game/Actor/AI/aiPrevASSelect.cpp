@@ -26,7 +26,7 @@ bool PrevASSelect::init_(sead::Heap* heap) {
 }
 
 void PrevASSelect::enter_(ksys::act::ai::InlineParamPack* params) {
-    const sead::SafeString& current = mActor->getASList()->x_1(0, 0);
+    const sead::SafeString& current = mActor->getASList()->getCurrentASName(0, 0);
     if (current == mASName_s)
         changeChild("該当", params);
     else

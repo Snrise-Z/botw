@@ -68,7 +68,7 @@ void HorseAttackBehavior::calc() {
     f32 power_mult;
     s32 dir_type;
 
-    if (as_list->x_1(0, 0) == cASNameKickBack) {
+    if (as_list->getCurrentASName(0, 0) == cASNameKickBack) {
         if (as_list->x(3, nullptr, 0, 0, &ksys::as::startASCallback8, 0, true)) {
             new_state = 1;
             dir_type = 0;
@@ -76,7 +76,7 @@ void HorseAttackBehavior::calc() {
         }
     }
 
-    if (new_state == 0 && as_list->x_1(0, 0) == cASNameAttackFront) {
+    if (new_state == 0 && as_list->getCurrentASName(0, 0) == cASNameAttackFront) {
         if (as_list->x(3, nullptr, 0, 0, &ksys::as::startASCallback8, 0, true)) {
             new_state = 3;
             dir_type = -1;
