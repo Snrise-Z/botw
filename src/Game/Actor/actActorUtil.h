@@ -203,6 +203,14 @@ bool checkNavMeshLineOfSightFromActorToPosMaybe(f32 length, f32 angle, ksys::act
                                                 const sead::Vector3f& pos, sead::Vector3f* hit_pos,
                                                 s32 flag);
 
+/// Checks whether there is a clear line of sight from @a actor along @a dir for @a length
+/// units. The position that is reached is written to @a hit_pos when it is not null.
+/// @a flag is forwarded to the nav mesh query; the remaining parameters are unused.
+/// The body (0x710072fd28) has not been decompiled yet; only its signature is known.
+bool checkNavMeshLineOfSightFromActorAlongDir(ksys::act::Actor* actor, const sead::Vector3f& dir,
+                                              sead::Vector3f* hit_pos, s32 flag, f32 length,
+                                              f32 angle, f32 distance_min, f32 distance_max);
+
 /// Picks a random nav mesh move target around @a target_pos. @a radius_limit,
 /// @a dir_random_value, @a forward_dist_coeff and @a reject_dist_ratio tune how the target is
 /// picked. @a dir_range_rad is the angular spread of the candidate directions.

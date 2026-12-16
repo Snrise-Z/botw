@@ -7,6 +7,10 @@
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace uking {
+class OnUiActorMgr;
+}
+
 namespace ksys::act {
 
 class Actor;
@@ -14,6 +18,8 @@ class WeaponBase;
 
 /// Manages the weapons of an actor.
 class ActorWeapons {
+    friend class uking::OnUiActorMgr;
+
 public:
     explicit ActorWeapons(Actor* actor);
     ~ActorWeapons();
@@ -48,7 +54,8 @@ public:
 private:
     struct WeaponSlot {
         BaseProcLink mLink;
-        u8 _10 = 0;
+        /// Whether the weapon actor in this slot is currently active.
+        bool mIsActive = false;
     };
 
     WeaponSlot mLinks[6];

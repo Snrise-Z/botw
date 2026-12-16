@@ -28,7 +28,7 @@ public:
     virtual void m6() override;
     virtual void m7() override;
     virtual void m8() override;
-    virtual void m9() override;
+    virtual bool m9() override;
     virtual void m10() override;
     virtual void m11() override;
     virtual void m12() override;
@@ -37,7 +37,7 @@ public:
     virtual void m15() override;
     virtual void m16() override;
     virtual void m17() override;
-    virtual void m18() override;
+    virtual bool m18() override;
     virtual void m19() override;
     virtual void m20() override;
     virtual void m21() override;
@@ -45,7 +45,7 @@ public:
     virtual void m23() override;
     virtual void m24() override;
     virtual void m25() override;
-    virtual void m26() override;
+    virtual u32 m26() override;
     virtual void m29() override;
     virtual void m30() override;
     virtual void m31() override;
