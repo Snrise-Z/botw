@@ -57,11 +57,12 @@ bool LastBossRandomHighWarp::shouldSnapWarpPosToGround() {
     return *mIsWarpAtGround_s;
 }
 
+// NON_MATCHING: semantically identical; only the way the select between the two offset
+// pointers is materialised differs.
 f32 LastBossRandomHighWarp::getWarpPosHeightOffset() {
-    const float* height_offset = mOffsetY_s;
     if (mIsHighPosWarp)
-        height_offset = mHighOffsetY_s;
-    return *height_offset;
+        return *mHighOffsetY_s;
+    return *mOffsetY_s;
 }
 
 void LastBossRandomHighWarp::rollHighWarpChance() {
@@ -90,8 +91,7 @@ void LastBossRandomHighWarp::rollHighWarpChance() {
         return;
     }
 
-    const s32 chance =
-        (1 - warp_rate_min + mWarpCounter) * (100 / (*mRandomRate_s * 2 + 1));
+    const s32 chance = (1 - warp_rate_min + mWarpCounter) * (100 / (*mRandomRate_s * 2 + 1));
     if (static_cast<s32>(sead::GlobalRandom::instance()->getU32(100)) < chance) {
         mIsHighPosWarp = true;
         mWarpCounter -= *mHighPosWarpRate_s;
