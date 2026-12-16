@@ -19,8 +19,8 @@ public:
 protected:
     void calc_() override;
 
-    virtual void initImpl_();
-    virtual void enterImpl_();
+    virtual bool initImpl_(sead::Heap* heap);
+    virtual void enterImpl_(ksys::act::ai::InlineParamPack* params);
     virtual void calcImpl_();
     virtual void leaveImpl_();
     virtual void loadParamsImpl_();
