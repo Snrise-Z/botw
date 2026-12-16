@@ -2,10 +2,10 @@
 
 #include <basis/seadTypes.h>
 #include <heap/seadHeap.h>
+#include <thread/seadAsyncPatternRumbleThread.h>
 #include <thread/seadThreadUtil.h>
 
 #include "KingSystem/Utils/Types.h"
-#include "KingSystem/Utils/seadAsyncPatternRumbleThread.h"
 
 namespace ksys::frm {
 

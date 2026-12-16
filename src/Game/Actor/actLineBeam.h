@@ -26,7 +26,7 @@ public:
     static LineBeam* construct(const CreateArg& arg, sead::Heap* heap);
 
     bool prepareInit_(sead::Heap* heap, PrepareArg& arg) override;
-    void m63() override;
+    void enterCalcSetup() override;
     void onEnterCalcInit() override;
     void preCalc() override;
     void postCalc() override;

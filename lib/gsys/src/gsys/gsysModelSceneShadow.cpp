@@ -3,6 +3,7 @@
 #include <basis/seadNew.h>
 #include <heap/seadHeap.h>
 #include <math/seadMathCalcCommon.h>
+#include <prim/seadDelegate.h>
 #include <prim/seadSafeString.h>
 
 #include <gsys/gsysModelSceneConfig.h>
@@ -10,6 +11,80 @@
 #include <gsys/gsysORUtil.h>
 
 namespace gsys {
+
+using DepthShadowCallbackArg = agl::sdw::DepthShadow::CallbackArg;
+
+// NON_MATCHING: the register allocation, the instruction scheduling and the stack slots of the
+// temporaries differ (the create argument and the shadow map size are swapped, and the values that
+// survive the allocation calls are spilled to different slots). Every allocation, loop bound, call
+// and field offset is identical.
+void ModelSceneShadow::MaskedLightShadow::initialize(
+    int count, ModelSceneShadow* shadow,
+    void (ModelSceneShadow::*callback)(const agl::sdw::DepthShadow::CallbackArg&) const,
+    sead::Heap* heap) {
+    if (count >= 1) {
+        agl::sdw::DepthShadow* depth_shadows =
+            new (heap, 8, std::nothrow) agl::sdw::DepthShadow[count];
+        if (depth_shadows != nullptr) {
+            mDepthShadowCount = count;
+            mDepthShadows = depth_shadows;
+        }
+
+        sead::DirectCamera* cameras = new (heap, 8, std::nothrow) sead::DirectCamera[count];
+        if (cameras != nullptr) {
+            mCameraCount = count;
+            mCameras = cameras;
+        }
+
+        sead::DirectProjection* projections =
+            new (heap, 8, std::nothrow) sead::DirectProjection[count];
+        if (projections != nullptr) {
+            mProjectionCount = count;
+            mProjections = projections;
+        }
+    }
+
+    // The masked light shadows only ever use a single cascade.
+    agl::sdw::DepthShadow::CreateArg arg;
+    arg.mCascadeNum = 1;
+
+    const s32 depth_shadow_num = mDepthShadowCount;
+    agl::sdw::DepthShadow* depth_shadow = mDepthShadows;
+
+    for (s32 i = 0; i < depth_shadow_num; ++i, ++depth_shadow) {
+        depth_shadow->initialize(arg, heap);
+
+        depth_shadow->mpCallback = new (depth_shadow->mCallbackStorage)
+            sead::Delegate1<const ModelSceneShadow, const DepthShadowCallbackArg&>(
+                shadow, reinterpret_cast<void (ModelSceneShadow::*)(const DepthShadowCallbackArg&)>(
+                            callback));
+
+        depth_shadow->mShadowMap.setSize(sead::Vector2i(0x100, 0x100));
+        depth_shadow->mShadowMap.mType = 0;
+        depth_shadow->mShadowMap.mForceArray = false;
+        depth_shadow->mShadowMap.mEnableHiZ = true;
+    }
+}
+
+ModelSceneShadow::MaskedLightShadow::~MaskedLightShadow() {
+    if (mDepthShadows != nullptr) {
+        delete[] mDepthShadows;
+        mDepthShadows = nullptr;
+        mDepthShadowCount = 0;
+    }
+
+    if (mCameras != nullptr) {
+        delete[] mCameras;
+        mCameras = nullptr;
+        mCameraCount = 0;
+    }
+
+    if (mProjections != nullptr) {
+        delete[] mProjections;
+        mProjections = nullptr;
+        mProjectionCount = 0;
+    }
+}
 
 f32 ModelSceneShadow::ProjectionShadowInfo::getDensity(s32 type) const {
     const agl::utl::Parameter<float>* projection;
