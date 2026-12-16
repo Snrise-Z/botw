@@ -296,6 +296,20 @@ bool isDungeonRotationHorizontal();
 /// Sets the dungeon rotation angle from the given Euler angles (in radians).
 void setDungeonRotationAngle(f32 x, f32 y, f32 z);
 
+/// Sets the dungeon rotation angle from the given angles (in radians).
+void setDungeonRotationAngle(f32 x, f32 y);
+
+/// Copies the ten dungeon rotation level angles (in radians) into the dungeon map state.
+void setDungeonRotationLevels(const f32* levels);
+
+/// @return the current rotation state of the dungeon map.
+s32 getDungeonRotationState();
+
+/// @return whether the dungeon rotation input requests rotating to 90 degrees.
+bool isDungeonRotationTo90();
+/// @return whether the dungeon rotation input requests rotating to 0 degrees.
+bool isDungeonRotationTo0();
+
 /// Registers @a info's actor with the dungeon map state, if one exists.
 void addDungeonMapFieldBodyGroupActor(const DungeonMapState::ActorInfo& info);
 
