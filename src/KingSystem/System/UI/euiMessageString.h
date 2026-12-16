@@ -25,8 +25,8 @@ public:
     static s32 getMessage(sead::BufferedSafeString* out, const MessageString& msg);
 
     /// Writes a copy of this message with its formatting tags removed to @a out.
-    /// The body (0x7100be50d0) has not been decompiled yet; only its signature is known.
-    void tryMakeTagStrippedString(sead::BufferedSafeStringBase<char16_t>* out) const;
+    /// Returns false if the buffer was too small and the copy had to be cut off.
+    bool tryMakeTagStrippedString(sead::BufferedSafeStringBase<char16_t>* out) const;
 
     const char16_t* mString;  // 0x00
     s32 mLength;              // 0x08
