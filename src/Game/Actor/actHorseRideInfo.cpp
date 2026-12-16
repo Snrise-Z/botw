@@ -55,7 +55,7 @@ bool HorseRideInfo::tryAttachToRideActor(ksys::act::ActorLinkConstDataAccess* ac
     access->setThisActorAsParent(mOwner, false);
 
     if (ksys::phys::CharacterController* controller = mOwner->getCharacterController())
-        controller->sub_7100F5F458(3);
+        controller->setMotionType(static_cast<u64>(ksys::act::MotionType::Hover));
 
     if (ksys::phys::InstanceSet* physics = mOwner->getPhysics())
         physics->assignSystemGroupHandler(ksys::act::acc::getSystemGroupHandler(*access, 0));
@@ -90,7 +90,7 @@ void HorseRideInfo::unride() {
     mRideState &= 0xfffe;
 
     if (ksys::phys::CharacterController* controller = mOwner->getCharacterController()) {
-        controller->sub_7100F5F458(1);
+        controller->setMotionType(static_cast<u64>(ksys::act::MotionType::InAir));
         controller->setVelocity(sead::Vector3f::zero);
         controller->setAngularVelocity(sead::Vector3f::zero);
     }

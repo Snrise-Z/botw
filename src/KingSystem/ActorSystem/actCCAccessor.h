@@ -11,8 +11,14 @@ namespace ksys::act {
 class Actor;
 
 // todo: move?
+/// Motion types of the character controller. The values are the character state indices registered
+/// with the Havok character state manager.
 enum class MotionType {
+    /// Normal ground motion.
+    Normal = 0,
     InAir = 1,
+    Climbing = 2,
+    /// Hovering/flying motion.
     Hover = 3,
 };
 

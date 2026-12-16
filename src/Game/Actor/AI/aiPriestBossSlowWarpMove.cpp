@@ -91,7 +91,7 @@ void PriestBossSlowWarpMove::enter_(ksys::act::ai::InlineParamPack* params) {
         mtx.setBase(1, up);
         mtx.setBase(2, to_dir);
         mtx.setTranslation(pos);
-        cc->sub_7100F60500(mtx);
+        cc->setMtxForWarp(mtx);
     }
 
     // Remember the stage positions so that calc_ can follow up with the next stage.

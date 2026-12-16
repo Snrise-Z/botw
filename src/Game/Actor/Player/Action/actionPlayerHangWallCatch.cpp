@@ -47,7 +47,7 @@ void PlayerHangWallCatch::enter_(ksys::act::ai::InlineParamPack* params) {
     player->mWaterFallClimbSpeed.prev_value = 0.0f;
 
     if (auto* cc = mActor->getCharacterController())
-        cc->setMotionType(ksys::act::MotionType::Hover);
+        cc->setMotionType(static_cast<u64>(ksys::act::MotionType::Hover));
 
     if (!static_cast<uking::act::Player*>(mActor)->isSwordEquipmentType())
         static_cast<uking::act::Player*>(mActor)->putAwayCurrentEquipment(false, false);
@@ -55,7 +55,7 @@ void PlayerHangWallCatch::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void PlayerHangWallCatch::leave_() {
     if (auto* cc = mActor->getCharacterController())
-        cc->setMotionType(ksys::act::MotionType::InAir);
+        cc->setMotionType(static_cast<u64>(ksys::act::MotionType::InAir));
 }
 
 // NON_MATCHING: the contact point iterator is kept in memory rather than promoted to registers,
