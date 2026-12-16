@@ -11,7 +11,7 @@ public:
 
     u32 makeCollisionFilterInfo(u32 info, ContactLayer layer, GroundHit ground_hit) override;
     u32 makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit, bool unk) override;
-    bool m8() override;
+    bool hasValidIndex() override;
 };
 
 class SensorGroupFilter : public GroupFilter {
@@ -96,7 +96,7 @@ inline u32 SensorSystemGroupHandler::makeQueryCollisionMask(u32 layer_mask, Grou
     return mask.raw;
 }
 
-inline bool SensorSystemGroupHandler::m8() {
+inline bool SensorSystemGroupHandler::hasValidIndex() {
     return getIndex() > 0 && getIndex() < 0x400;
 }
 

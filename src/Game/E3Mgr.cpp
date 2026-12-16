@@ -8,8 +8,8 @@
 
 /* Not yet attempted:
  * E3Mgr::calc - Requires SeadController and globals
- * sub_71008A6EE8 - Requires SeadController
- * sub_71008A7094 - Requires RTTI from not decompiled classes
+ * updateDemoTimeouts - Requires SeadController
+ * isFadeScreenOpen - Requires RTTI from not decompiled classes
  */
 
 using PlacementMgr = ksys::map::PlacementMgr;
