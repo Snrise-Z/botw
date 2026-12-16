@@ -1,8 +1,8 @@
 #pragma once
 
 #include <thread/seadAtomic.h>
-#include "Game/Actor/actEnemy.h"
 #include "Game/Actor/Damage/actLastBossDamageStatus.h"
+#include "Game/Actor/actEnemy.h"
 #include "KingSystem/ActorSystem/actIDamageManager.h"
 #include "KingSystem/Event/evtResidentEvent.h"
 #include "KingSystem/System/Timer.h"
