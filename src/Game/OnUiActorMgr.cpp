@@ -389,8 +389,9 @@ bool OnUiActorMgr::hasNoPendingArmorCreate() {
     return !mPlayerArmors || mPlayerArmors->x_25();
 }
 
-// NON_MATCHING: the compiler places the temporary message type at a different stack slot; the
-// instruction sequence is otherwise identical.
+// NON_MATCHING: the compiler places the temporary message type at a different stack slot and uses
+// a different branch form for the timer comparison; the instruction sequence is otherwise
+// identical.
 void OnUiActorMgr::update() {
     if (!mPlayer || !mPlayerArmors)
         return;
@@ -406,7 +407,7 @@ void OnUiActorMgr::update() {
     if (mPlayer->isCalc() && !mPlayer->isSleepRequested()) {
         if (!mWeaponHandles[0].isAllocatedOrFailed() && !mWeaponHandles[1].isAllocatedOrFailed() &&
             !mWeaponHandles[2].isAllocatedOrFailed()) {
-            if (!(mWeaponTimer.value <= sead::Mathf::epsilon()))
+            if (mWeaponTimer.value > sead::Mathf::epsilon())
                 mWeaponTimer.update();
         }
 
