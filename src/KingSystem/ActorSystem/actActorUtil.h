@@ -213,6 +213,10 @@ bool checkIsGet_0(const sead::SafeString& name, bool debug);
 
 s32 getSelectedChoiceIdx(s32 max, const char* query_name);
 
+/// Enables every attention client of @a actor.
+/// The body (0x7100ee3cfc) has not been decompiled yet; only its signature is known.
+void enableAllAttClients(Actor* actor);
+
 /// Disables every attention client of @a actor.
 /// The body (0x7100ee3d10) has not been decompiled yet; only its signature is known.
 void disableAllAttClients(Actor* actor);

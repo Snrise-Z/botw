@@ -278,6 +278,7 @@ add_library(aal OBJECT
   src/aal/SystemAccessor.cpp
   src/aal/UnifiablePosition.cpp
   src/aal/UnitDistanceCurve.cpp
+  src/aal/UnitDistanceCurve3DDraw.cpp
   src/aal/UnitDistanceCurveReader.cpp
   src/aal/UnitDistanceCurveXmlReader.cpp
   src/aal/UnitDistanceCurveXmlReaderLoad.cpp
