@@ -17,8 +17,10 @@ namespace uking::ai {
 
 namespace {
 
-/// Passed as the first argument of the debug text calls in calc_(); its meaning is not known yet.
-const u32 sNoDrawFlags = 0;
+/// Zero-initialised u32 whose address the original passes as the first argument of the debug text
+/// calls in calc_(). What that argument means is unknown; the other call site of the same
+/// function passes a pointer to a stack u32 that holds 0x400000.
+const u32 sZeroParam = 0;
 
 }  // namespace
 
@@ -68,10 +70,10 @@ void EquipStand::leave_() {
     *static_cast<uking::ActorLink**>(mEquipDisplayChild_a) = nullptr;
 }
 
-// NON_MATCHING: only register allocation, instruction scheduling and the layout of the
-// if-chains differ (the original tests the child's flags in a different order and reloads some
-// members at different points); every call, load and store is otherwise the same as the
-// original.
+// NON_MATCHING: only register allocation and instruction scheduling differ. This build keeps the
+// attention key addresses and the actor in different callee-saved registers than the original,
+// and it computes the address of the second attention key between the two attention client calls
+// instead of before them; the same calls are made in the same order with the same arguments.
 void EquipStand::calc_() {
     auto* child = getCurrentChild();
 
@@ -87,7 +89,7 @@ void EquipStand::calc_() {
         }
 
         if (!held) {
-            drawDebugTextMaybe(&sNoDrawFlags, mActor->getMtx().getTranslation(),
+            drawDebugTextMaybe(&sZeroParam, mActor->getMtx().getTranslation(),
                                sead::Color4f(1.0f, 1.0f, 1.0f, 1.0f), 90,
                                "かざる装備を持っていません", 2.0f);
             clearAttentionState();
@@ -95,7 +97,7 @@ void EquipStand::calc_() {
         }
 
         if (!uking::act::isWeaponEquipStandReadyMaybe(held, *mEquipStandSlot_m)) {
-            drawDebugTextMaybe(&sNoDrawFlags, mActor->getMtx().getTranslation(),
+            drawDebugTextMaybe(&sZeroParam, mActor->getMtx().getTranslation(),
                                sead::Color4f(1.0f, 1.0f, 1.0f, 1.0f), 90,
                                "なにを飾ろうとしているのだ", 2.0f);
             clearAttentionState();
@@ -111,12 +113,18 @@ void EquipStand::calc_() {
     }
 
     if (isCurrentChild("飾る")) {
-        if (child->isFinished() || child->isFailed()) {
+        if (child->isFinished()) {
             clearAttentionState();
             auto* actor = mActor;
             ksys::act::enableAttClient(actor, mTakeOutAttKey_s);
             ksys::act::disableAttClient(actor, mDisplayAttKey_s);
             changeChild("飾り待機");
+        } else if (child->isFailed()) {
+            clearAttentionState();
+            auto* actor = mActor;
+            ksys::act::disableAttClient(actor, mTakeOutAttKey_s);
+            ksys::act::enableAttClient(actor, mDisplayAttKey_s);
+            changeChild("待機");
         }
         return;
     }
@@ -158,7 +166,9 @@ void EquipStand::calc_() {
 
 // NON_MATCHING: only register allocation and instruction scheduling differ. The original keeps
 // the attention key name in a different callee-saved register and computes the address of the
-// second attention key before the first disableAttClient() call.
+// second attention key before the first disableAttClient() call. It also keeps the result of the
+// sead::DynamicCast to Actor by branching on the RTTI check and selecting between the actor and
+// null, while this build branches on the outcome of the cast itself.
 bool EquipStand::handleMessage_(const ksys::Message& message) {
     if (isCurrentChild("待機")) {
         if (message.getType().value == static_cast<u32>(ksys::act::AttActionCode::Display) ||
