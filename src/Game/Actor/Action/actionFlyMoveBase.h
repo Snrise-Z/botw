@@ -1,6 +1,10 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actCCAccessor.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -8,7 +12,7 @@ class FlyMoveBase : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(FlyMoveBase, ksys::act::ai::Action)
 public:
     explicit FlyMoveBase(const InitArg& arg);
-    ~FlyMoveBase() override;
+    ~FlyMoveBase() override = default;
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
@@ -34,6 +38,19 @@ protected:
     const float* mVerticalFinLength_s{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
+    // Runtime state that is not named yet.
+    /* 0x60 */ ksys::VFRValue _60;
+    /* 0x6c */ f32 _6c{};
+    /* 0x70 */ f32 _70{};
+    /* 0x74 */ f32 _74{};
+    /* 0x78 */ f32 _78{};
+    /* 0x7c */ f32 _7c{};
+    /* 0x80 */ f32 _80{};
+    /// The rotation part of the actor's transform, refreshed on enter.
+    /* 0x84 */ sead::Matrix33f mActorRotationMtx;
+    /* 0xa8 */ ksys::VFRValue _a8;
+    /* 0xb4 */ ksys::act::CCAccessor mCCAccessor;
 };
+KSYS_CHECK_SIZE_NX150(FlyMoveBase, 0xc0);
 
 }  // namespace uking::action

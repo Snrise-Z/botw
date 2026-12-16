@@ -17,7 +17,11 @@
 
 namespace agl {
 class UniformBlock;
-}
+
+namespace cull {
+class OcclusionQuery;
+}  // namespace cull
+}  // namespace agl
 
 namespace sead {
 class Heap;
@@ -261,6 +265,7 @@ public:
     void setRenderData(ModelRenderData* data) { mRenderData = data; }
 
     ModelUnitDrawArray* getDrawArray() const { return mDrawArray; }
+    const agl::cull::OcclusionQuery* getOcclusionQuery() const { return mOcclusionQuery; }
 
     const MaterialInfo& getMaterialInfo(int material_idx) const {
         return mMaterialInfo[material_idx];
@@ -296,7 +301,7 @@ protected:
     ModelRenderUnit** mVisibleRenderUnits;               // 0x20
     ModelUnitDrawArray* mDrawArray;                      // 0x28
     QueueData* mQueueData;                               // 0x30
-    void* mQueueData2;                                   // 0x38
+    const agl::cull::OcclusionQuery* mOcclusionQuery;    // 0x38
     sead::Vector4f mUnitBound;                           // 0x40
     sead::Vector4f* mUnitBoundPtr;                       // 0x50
     ViewMaterialInfo* mViewMaterialInfo;                 // 0x58

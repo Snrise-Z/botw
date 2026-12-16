@@ -140,6 +140,9 @@ void SetupCapturePaneAfterBuild(nn::ui2d::Pane* pane, LayoutEx* layout);
 /// Runs the post-build setup on the given pane and all of its children.
 void IteratePaneForSetupPaneAfterBuild(nn::ui2d::Pane* pane, LayoutEx* layout);
 
+/// Runs the post-build setup on the given pane.
+void SetupPaneAfterBuild(nn::ui2d::Pane* pane, LayoutEx* layout);
+
 /// Clones the given pane tree, building each pane as its eui type and copying the layout with its
 /// groups when it is a parts pane.
 nn::ui2d::Pane* ClonePaneTree(const nn::ui2d::Pane* pane, LayoutEx* layout, bool arg);

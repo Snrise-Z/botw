@@ -209,6 +209,20 @@ void IteratePaneForSetupPaneAfterBuild(nn::ui2d::Pane* pane, LayoutEx* layout) {
         IteratePaneForSetupPaneAfterBuild(&child, layout);
 }
 
+void SetupPaneAfterBuild(nn::ui2d::Pane* pane, LayoutEx* layout) {
+    AdjustPaneSizeToTextSize(pane, layout);
+    CenteringPanePair(pane);
+    ApplyDynamicCaptureUse(pane, layout);
+}
+
+void SetTextureInfoFromTexMap(nn::ui2d::TextureInfo* info, const nn::ui2d::TexMap& tex_map) {
+    const nn::ui2d::TextureInfo* texture = tex_map.mTexture;
+
+    // Reset to the "no texture" sentinel before binding the texture the map refers to.
+    info->mTexture = reinterpret_cast<nn::ui2d::ResourceTextureInfo*>(-1);
+    info->mTexture = texture->mTexture;
+}
+
 // The allocation sizes are the sizes of the original eui pane types; the class models are not
 // widened to match them, so the literals are used instead of sizeof.
 nn::ui2d::Pane* ClonePaneTree(const nn::ui2d::Pane* pane, LayoutEx* layout, bool arg) {

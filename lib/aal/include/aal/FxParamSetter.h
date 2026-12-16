@@ -23,6 +23,11 @@ public:
     virtual void save();
     virtual void load();
 
+    void reset();
+    void resetModifiedFlag();
+    bool isOnModifiedFlagBit(s32 bit) const;
+    void setModifiedFlagBit_(s32 bit);
+
 private:
     u32 mFlags;  // 0x08
 };

@@ -163,7 +163,7 @@ void RootTask::enter() {}
 // slots (and therefore registers), which cascades into a different register allocation and
 // instruction order throughout the function. The behaviour is identical.
 void RootTask::calc() {
-    switch (static_cast<State>(mState)) {
+    switch (mState) {
     case State::Init: {
         ksys::BasicProfiler::push("RootTask::calc");
 
@@ -195,7 +195,7 @@ void RootTask::calc() {
         mSoundCalcThread = new (mVolanteHeap) SoundCalcThread(mKingSystemHeap, mVolanteHeap);
         mSoundCalcThread->start();
 
-        mState = static_cast<u8>(State::WaitForSoundThread);
+        mState = State::WaitForSoundThread;
         ksys::BasicProfiler::pop("RootTask::calc");
         break;
     }
@@ -205,7 +205,7 @@ void RootTask::calc() {
             mSoundCalcThread->quitAndDestroySingleThread(false);
             delete mSoundCalcThread;
             mSoundCalcThread = nullptr;
-            mState = static_cast<u8>(State::PreInitialize);
+            mState = State::PreInitialize;
         }
         break;
     }
@@ -228,13 +228,13 @@ void RootTask::calc() {
         params.resource_heap_flags = 0;
         ksys::preInitializeApp(params);
 
-        mState = static_cast<u8>(State::WaitForPreInitialize);
+        mState = State::WaitForPreInitialize;
         break;
     }
 
     case State::WaitForPreInitialize: {
         if (!ksys::checkPreInitializeResourcesStillLoading())
-            mState = static_cast<u8>(State::Initialize);
+            mState = State::Initialize;
         break;
     }
 
@@ -258,17 +258,17 @@ void RootTask::calc() {
         if (ksys::act::Attention::instance())
             ksys::act::Attention::instance()->setSomeFn(&uking::act::checkActorHasTagCanGetPouchCb);
 
-        mState = static_cast<u8>(State::PostInitialize);
+        mState = State::PostInitialize;
         break;
     }
 
     case State::PostInitialize: {
-        mState = static_cast<u8>(State::PreSetup);
+        mState = State::PreSetup;
         break;
     }
 
     case State::PreSetup: {
-        mState = static_cast<u8>(State::Setup);
+        mState = State::Setup;
         break;
     }
 
@@ -401,7 +401,7 @@ void RootTask::calc() {
 
         mHeapArray.getPrimaryHeap()->adjust();
 
-        mState = static_cast<u8>(State::WaitForSystemReady);
+        mState = State::WaitForSystemReady;
         ksys::BasicProfiler::pop("RootTask");
         break;
     }
@@ -409,7 +409,7 @@ void RootTask::calc() {
     case State::WaitForSystemReady: {
         if (mSystem->isReady()) {
             mSystem->finalizeBootup();
-            mState = static_cast<u8>(State::Run);
+            mState = State::Run;
             ksys::frm::MCMgr::instance()->mFlags |= 0x10;
         }
         break;
