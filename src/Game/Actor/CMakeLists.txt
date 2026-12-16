@@ -42,7 +42,9 @@ target_sources(uking PRIVATE
   actCurrentCookResultHolder.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
+  actDropData.cpp
   actDropData.h
+  actDropDataBase.h
   actDropTable.h
   actDropTableEntry.h
   actDynamicActor.h
@@ -87,6 +89,7 @@ target_sources(uking PRIVATE
   actMotorcycleBoneKeys.h
   actMotorcycleWheel.h
   actMotorcycleWheelContactListener.h
+  actMoveTrigger.h
   actNavSearchControl.h
   actNpcShopData.cpp
   actObserverContactLayer.h

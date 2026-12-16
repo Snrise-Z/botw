@@ -56,11 +56,11 @@ void Manager::init(sead::Heap* heap) {
     ksys::ui::sShowQuestStepUpdated = reinterpret_cast<void*>(&showQuestStepUpdated);
     ksys::ui::sShowQuestCompleted = reinterpret_cast<void*>(&showQuestCompleted);
     ksys::ui::sIsQuestNameOpening = reinterpret_cast<void*>(&isQuestNameOpening);
-    ksys::ui::sSetWasMenuEverOpened = reinterpret_cast<void*>(&FUN_7100a1df38);
+    ksys::ui::sSetWasMenuEverOpened = reinterpret_cast<void*>(&setWasMenuEverOpened);
     ksys::ui::sFindDungeonNameForPositionImpl =
         reinterpret_cast<void*>(&findDungeonNameForPositionImpl);
-    ksys::ui::sClearPouchCursor = reinterpret_cast<void*>(&FUN_7100a99130);
-    ksys::ui::sOpenMenuTab = reinterpret_cast<void*>(&FUN_7100a99150);
+    ksys::ui::sClearPouchCursor = reinterpret_cast<void*>(&clearPouchCursor);
+    ksys::ui::sOpenMenuTab = reinterpret_cast<void*>(&openMenuTab);
     ksys::ui::sMarkGuideSeen = reinterpret_cast<void*>(&markGuideSeen);
     ksys::ui::sCheckSomeFlagImpl = reinterpret_cast<void*>(&checkSomeFlagImpl);
     ksys::ui::sIsUiMenuModeActive = reinterpret_cast<void*>(&isUiMenuModeActive);
@@ -156,7 +156,7 @@ void Manager::init(sead::Heap* heap) {
 
     HeartGaugeState::createInstance(heap);
     if (HeartGaugeState::instance())
-        FUN_7100949d28();
+        HeartGaugeState::instance()->setInitialDisplayFlags();
 
     UiShopMgr::createInstance(heap);
     if (UiShopMgr::instance())
@@ -248,6 +248,42 @@ void Manager::init(sead::Heap* heap) {
     mEnableUiRenderLayer = config->mEnableUiRenderLayer;
 
     setRenderLayerFlag(8, true);
+}
+
+// NON_MATCHING: the 40.0f constant passed to setStickCrossThreshold is materialised one
+// instruction earlier than in the original; every instruction (calls, arguments, stores) is
+// otherwise identical.
+void Manager::initControllerSettings() {
+    static const PadRepeatSetting sDefaultPadRepeatSettings[6] = {
+        {0xf0000, 0x3c, 0x3c, 0x09, 0x03, 0x3c, 0x01},
+        {0xf00000, 0x3c, 0x3c, 0x09, 0x03, 0x3c, 0x01},
+        {0xf000000, 0xc, 0xc, 0x09, 0x03, 0xc, 0x01},
+        {0x3, 0xc, 0xc, 0x09, 0x00, 0xc, 0x00},
+        {0x6000, 0xc, 0x8, 0x09, 0x03, 0xc, 0x01},
+        {0x24, 0xc, 0x8, 0x09, 0x03, 0xc, 0x01},
+    };
+    for (s32 i = 0; i < 6; ++i) {
+        PadRepeatSetting& dst = mPadRepeatSettings[i];
+        const PadRepeatSetting& src = sDefaultPadRepeatSettings[i];
+        dst.mButtonMask = src.mButtonMask;
+        dst.mHoldFrames = src.mHoldFrames;
+        dst.mRepeatFrames = src.mRepeatFrames;
+        dst.mDelayFrames = src.mDelayFrames;
+        dst.mPulseFrames = src.mPulseFrames;
+        dst.mReleaseFrames = src.mReleaseFrames;
+        dst.mFlags = src.mFlags;
+    }
+
+    mController->setLeftStickCrossThreshold(mLeftStickHoldThreshold, mLeftStickReleaseThreshold);
+
+    auto* touch_controller = static_cast<TouchController*>(mController);
+    touch_controller->mStickDeadZone = mTouchStickDeadZone;
+    mStickCrossThreshold = 40.0f;
+    if (mController)
+        touch_controller->setStickCrossThreshold(40.0f);
+
+    mPadRepeatTiming2 = mPadRepeatTiming0;
+    mPadRepeatTiming3 = mPadRepeatTiming1;
 }
 
 // The original method is empty: it only returns.

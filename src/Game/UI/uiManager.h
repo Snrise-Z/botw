@@ -8,7 +8,9 @@
 #include <thread/seadAtomic.h>
 
 #include "Game/UI/uiDurationTimer.h"
+#include "Game/UI/uiPadRepeatSetting.h"
 #include "Game/UI/uiPerCoreTextureData.h"
+#include "Game/UI/uiTouchController.h"
 #include "KingSystem/Resource/resHandle.h"
 #include "KingSystem/System/DebugBoardBroker1TransceiverRef.h"
 #include "KingSystem/System/DebugBoardBroker2TransceiverRef.h"
@@ -106,7 +108,24 @@ public:
     /// The controller pad repeat settings are applied to.
     sead::Controller* mController;  // 0x649f0
 
-    u8 _649f8[0x64a80 - 0x649f8];  // 0x649f8
+    /// Pad-repeat settings copied from the static defaults by initControllerSettings.
+    PadRepeatSetting mPadRepeatSettings[6];  // 0x649f8
+
+    /// Left stick crossing thresholds applied to the controller.
+    f32 mLeftStickHoldThreshold;     // 0x64a58
+    f32 mLeftStickReleaseThreshold;  // 0x64a5c
+
+    /// Dead-zone value copied to the touch controller by initControllerSettings.
+    f32 mTouchStickDeadZone;  // 0x64a60
+
+    u8 _64a64[8];  // 0x64a64
+
+    /// Pad-repeat timing words; the second pair is refreshed from the first by
+    /// initControllerSettings.
+    u32 mPadRepeatTiming0;  // 0x64a6c
+    u32 mPadRepeatTiming1;  // 0x64a70
+    u32 mPadRepeatTiming2;  // 0x64a74
+    u32 mPadRepeatTiming3;  // 0x64a78
 
     /// The UI's own message transceiver, registered with the debug board brokers.
     ksys::ActorMessageTransceiver mTransceiver;  // 0x64a80
@@ -219,6 +238,11 @@ public:
     u8 _65387[0x65388 - 0x65387];  // 0x65387
 
     DurationTimer mTimer3;  // 0x65388
+
+    u8 _653a0[8];  // 0x653a0
+
+    /// Stick threshold applied to the controller by initControllerSettings.
+    f32 mStickCrossThreshold;  // 0x653a8
 };
 
 /// 0x7100aa948c: returns whether the main screen's HUD and gauges should be shown.

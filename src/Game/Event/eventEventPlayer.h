@@ -16,26 +16,40 @@ class Event;
 
 namespace uking::event {
 
+class EventPlayer;
+
+/// Closes the fade screen that is used for the event demo and clears the fade status.
+void closeFadeAndFadeStatus();
+
+/// Enables or disables the screen auto-dim while an event is running.
+/// The first argument is not used but occupies the leading argument slot.
+void setAutoDimEnabled(EventPlayer* player, bool enabled);
+
 /// Implements the event flow logic of an event that was started by the event system.
 class EventPlayer : public ksys::evt::EventFlowControl {
 public:
     EventPlayer(sead::Heap* heap, ksys::evt::Event* event);
     ~EventPlayer() override;
 
-    void m2() override;
+    void reset() override;
     void destroy() override;
     void start() override;
     bool calc() override;
-    void m6() override;
-    void m7() override;
+    void updateStatus() override;
+    const char* getStatusStr() override;
     void init(void* arg1, void* arg2) override;
-
-    virtual void updateStatus();
-    virtual const char* getStatusStr();
 
 private:
     ksys::evt::Event* mEvent = nullptr;  // 0x08
-    u8 _10[0x10];                        // 0x10
+
+    /// State of the event skip UI; 0 is idle and setSkippable sets 4 when skipping is enabled.
+    u32 mSkipState = 0;  // 0x10
+
+    /// Bit 0 records whether the event is registered with the event manager. The remaining bits
+    /// are used by handleEventSkip to track the skip screen.
+    u32 mFlags = 0;  // 0x14
+
+    u8 _18[0x8];  // 0x18
 };
 KSYS_CHECK_SIZE_NX150(EventPlayer, 0x20);
 

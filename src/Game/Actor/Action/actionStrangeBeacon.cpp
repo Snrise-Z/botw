@@ -84,7 +84,7 @@ void StrangeBeacon::calc_() {
         }
         if (mEffect.isValid())
             return;
-        if (mActor->x_40())
+        if (mActor->isInInvalidTimeAndWeather())
             return;
     }
 

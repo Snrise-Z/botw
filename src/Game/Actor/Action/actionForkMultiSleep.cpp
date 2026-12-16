@@ -1,17 +1,52 @@
 #include "Game/Actor/Action/actionForkMultiSleep.h"
 
+#include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadSafeString.h>
+
+#include "Game/Actor/actEnemy.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actActorParts.h"
+
 namespace uking::action {
 
 ForkMultiSleep::ForkMultiSleep(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
-ForkMultiSleep::~ForkMultiSleep() = default;
+ForkMultiSleep::~ForkMultiSleep() {
+    if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor)) {
+        sead::FixedSafeString<32> name;
+        for (s32 i = 0; i < *mNum_s; ++i) {
+            name.format("%s%d", mPartsBaseName_s.cstr(), i);
+            ksys::act::removeActorPartsActorRef(enemy->getPartsActorList(), name);
+        }
+    }
+}
 
 bool ForkMultiSleep::init_(sead::Heap* heap) {
-    return ksys::act::ai::Action::init_(heap);
+    if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor)) {
+        sead::FixedSafeString<32> name;
+        for (s32 i = 0; i < *mNum_s; ++i) {
+            name.format("%s%d", mPartsBaseName_s.cstr(), i);
+            ksys::act::addActorPartsActorRef(enemy->getPartsActorList(), name, heap);
+        }
+    }
+    return true;
 }
 
 void ForkMultiSleep::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    if (auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor)) {
+        sead::FixedSafeString<32> name;
+        for (s32 i = 0; i < *mNum_s; ++i) {
+            name.format("%s%d", mPartsBaseName_s.cstr(), i);
+            auto& link = ksys::act::getActorPartsActor(enemy->getPartsActorList(), name.cstr());
+            if (link.hasProcInCalcState()) {
+                ksys::act::ActorLinkConstDataAccess accessor;
+                ksys::act::acquireActor(&link, &accessor);
+                accessor.sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
+            }
+        }
+    }
+    setFinished();
 }
 
 void ForkMultiSleep::leave_() {
