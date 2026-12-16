@@ -242,7 +242,7 @@ add_library(aal OBJECT
   src/aal/FinalOutputMeasure.cpp
   src/aal/FixedNamedObj.cpp
   src/aal/FxBase.cpp
-  src/aal/FxDelayInitializeArg.cpp
+  src/aal/FxDelay.cpp
   src/aal/FxReverbI3DL2.cpp
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
