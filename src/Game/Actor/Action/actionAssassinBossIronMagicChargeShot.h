@@ -33,10 +33,11 @@ protected:
     sead::SafeString mIronBallPartsName_s{};
 
     /// One message sender per iron ball, set up by init_.
-    sead::Buffer<MessageSenderBallOperateMaybe> mSenders{};
+    sead::Buffer<MessageSenderBallOperateMaybe> mSenders{};  // 0x48
     /// Records which iron balls have already been sent this attack.
-    sead::Buffer<bool> mSentFlags{};
-    /// Reset by enter_; never read by any decompiled function.
+    sead::Buffer<bool> mSentFlags{};  // 0x58
+    // 0x68 (unused: zero-initialised by the constructor and reset by enter_, but never read by
+    //       any function in the binary; kept to preserve the class size)
     s32 _68{};
 };
 KSYS_CHECK_SIZE_NX150(AssassinBossIronMagicChargeShot, 0x70);
