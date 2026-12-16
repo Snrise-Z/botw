@@ -10,6 +10,7 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
+class Heap;
 class WorkerMgr;
 }  // namespace sead
 
@@ -23,25 +24,23 @@ public:
     virtual void calcFromGsysSystemTask(s32 type, sead::WorkerMgr** worker_mgr);
     virtual ~MCMgr();
 
+    void init(sead::Heap* heap);
+    void preCalc();
+    void preCalcWorldPre();
+    void calcPostBgBaseProcMgr();
+    void processAllBaseProcMgrJobsType3();
+    void calc();
+    void postCalc();
+    void requestInvoker3();
+    void requestInvoker4OrSound();
+
+    u32 getNumPushedJobQueues() const { return mNumPushedJobQueues; }
+
 private:
-    sead::FixedSizeJQ mJobQueue;                     // 0x28: shared queue for one-off jobs
-    sead::FixedSizeJQ _c8;                           // 0xc8
-    sead::FixedSizeJQ mCalcPrioPlayerAfterQueue;     // 0x168
-    sead::FixedSizeJQ mSplitterJobPlayerAfterQueue;  // 0x208
-    sead::FixedSizeJQ mPushPreCalcJobQueue;          // 0x2a8
-    sead::FixedSizeJQ mCharacterControllerJobQueue;  // 0x348
-    sead::FixedSizeJQ mAllAfterPreCalcQueue;         // 0x3e8
-    sead::FixedSizeJQ _488;                          // 0x488
-    sead::FixedSizeJQ _528;                          // 0x528
-    sead::FixedSizeJQ _5c8;                          // 0x5c8
-    sead::FixedSizeJQ _668;                          // 0x668
-    sead::FixedSizeJQ _708;                          // 0x708
-    sead::FixedSizeJQ _7a8;                          // 0x7a8
-    sead::FixedSizeJQ _848;                          // 0x848
-    sead::FixedSizeJQ _8e8;                          // 0x8e8
-    sead::FixedSizeJQ _988;                          // 0x988
-    sead::FixedSizeJQ _a28;                          // 0xa28
-    sead::FixedSizeJQ _ac8;                          // 0xac8
+    sead::FixedSizeJQ mJobQueue;              // 0x28: shared queue for one-off jobs
+    sead::FixedSizeJQ mSecondaryJobQueue;     // 0xc8
+    sead::FixedSizeJQ mJobQueues[8];          // 0x168: per-step actor job queues
+    sead::FixedSizeJQ mStepTriggerQueues[8];  // 0x668: queues for the extra-job push job
 
     DelegateJob mControllerJob;                        // 0xb68
     sead::Delegate<MCMgr> mControllerDelegate;         // 0xb80
@@ -49,18 +48,25 @@ private:
     sead::Delegate<MCMgr> mMessageDispatcherDelegate;  // 0xbb8
 
 public:
-    u32 mFlags;  // 0xbd8
+    u32 mFlags = 0;  // 0xbd8
 
 private:
-    u8 _bdc[0xbe0 - 0xbdc];
+    u8 _bdc[0xbe0 - 0xbdc];  // 0xbdc
 
     sead::SafeArray<ActorPhysicsJob, 64> mJobs;  // 0xbe0
-    s32 mNumJobs;                                // 0x1be0
-    u32 mNumPushedJobQueues;                     // 0x1be4
-    u8 _1be8[0x1c50 - 0x1be8];
+    s32 mNumJobs = 0;                            // 0x1be0
+    u32 mNumPushedJobQueues = 0;                 // 0x1be4
+    u8 _1be8[0x1bf0 - 0x1be8];                   // 0x1be8
 
-public:
-    u32 getNumPushedJobQueues() const { return mNumPushedJobQueues; }
+    sead::Delegate1R<MCMgr, void*, bool> mInvoked2Delegate;  // 0x1bf0
+    sead::Delegate1R<MCMgr, void*, bool> mInvoked3Delegate;  // 0x1c10
+    sead::Delegate1R<MCMgr, void*, bool> mInvoked4Delegate;  // 0x1c30
+
+    void calcControllerAndUi();
+    void calcMessageDispatcher();
+    bool invoked2(void* arg);
+    bool invoked3_calcEffectMostLikely(void* arg);
+    bool invoked4(void* arg);
 };
 KSYS_CHECK_SIZE_NX150(MCMgr, 0x1c50);
 

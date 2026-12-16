@@ -65,4 +65,10 @@ target_sources(uking PRIVATE
   frmStateMachineImpl.h
   frmWorkerSupportThreadMgr.cpp
   frmWorkerSupportThreadMgr.h
+  frmCalcPlacementMgrJob.h
+  frmChemicalFarObjJob.h
+  frmClearUnitHandlesJob.h
+  frmMarkerJob.h
+  frmPushExtraJobsJob.h
+  frmSetActorJobTypeAndPrioJob.h
 )

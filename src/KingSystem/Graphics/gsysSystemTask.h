@@ -9,6 +9,10 @@ namespace uking::frm {
 class RootTask;
 }
 
+namespace ksys::frm {
+class MCMgr;
+}
+
 namespace gsys {
 
 /// The task that drives the rendering system.
@@ -19,11 +23,15 @@ class SystemTask : public sead::TaskBase, public sead::hostio::Node {
 public:
     static SystemTask* instance() { return sInstance; }
 
+    void setMCMgr(ksys::frm::MCMgr* mgr) { mMCMgr = mgr; }
+
 private:
     friend class uking::frm::RootTask;
 
     bool mIsCreated;                                            // 0xd8
     sead::SafeArray<sead::MethodTreeNode, 6> mMethodTreeNodes;  // 0xe0
+    u8 _470[0x590 - 0x470];                                     // 0x470
+    ksys::frm::MCMgr* mMCMgr;                                   // 0x590
 
     static SystemTask* sInstance;
 };
