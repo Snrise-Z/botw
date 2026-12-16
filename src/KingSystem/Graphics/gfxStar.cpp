@@ -3,7 +3,7 @@
 namespace ksys::gfx {
 
 Star::~Star() {
-    if (mHasResources & 1)
+    if (mFlags & 1)
         clear();
 }
 

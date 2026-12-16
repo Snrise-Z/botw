@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "Game/Actor/Action/actionTeleportBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
@@ -16,6 +17,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    sead::Vector3f* getTeleportPos() override;
+    void updateTeleportPos() override;
+
 protected:
     void calc_() override;
 
@@ -27,6 +31,12 @@ protected:
     const float* mSearchClosestPointRadius_s{};
     // static_param at offset 0x90
     const bool* mIsNormalizeAxisY_s{};
+    // 0x98: destination the actor is teleported to, computed by updateTeleportPos()
+    sead::Vector3f mTeleportPos{};
+    // 0xa4: random offset added to the target position by calcTeleportOffset()
+    sead::Vector3f mTeleportOffset{};
+    // 0xb0: actor position saved on enter, used as the reference for the validity checks
+    sead::Vector3f mCurrentPos{};
 };
 
 }  // namespace uking::action
