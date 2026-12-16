@@ -53,8 +53,8 @@ bool Resource::finishParsing(Context*) {
     return ret;
 }
 
-bool Resource::m7() {
-    return m7_();
+bool Resource::release() {
+    return release_();
 }
 
 }  // namespace ksys::res
