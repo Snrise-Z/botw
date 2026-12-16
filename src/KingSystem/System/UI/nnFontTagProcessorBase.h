@@ -17,8 +17,9 @@ class TagProcessorBase {
 public:
     NN_RUNTIME_TYPEINFO_BASE()
 
-    TagProcessorBase() = default;
-    virtual ~TagProcessorBase() = default;
+    /// Sets up the base class' vtable; the original defines this out of line.
+    TagProcessorBase();
+    virtual ~TagProcessorBase();
 
     virtual void Process(u32 code, PrintContext<T>* context);
     virtual void CalculateRect(Rectangle* rect, PrintContext<T>* context, u32 code);

@@ -1,5 +1,7 @@
 #include "Game/Actor/Event/Action/actionEventSetGameDataIntAction.h"
 
+#include "KingSystem/GameData/gdtManager.h"
+
 namespace uking::action {
 
 EventSetGameDataIntAction::EventSetGameDataIntAction(const InitArg& arg)
@@ -9,6 +11,14 @@ EventSetGameDataIntAction::~EventSetGameDataIntAction() = default;
 
 bool EventSetGameDataIntAction::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
+}
+
+bool EventSetGameDataIntAction::oneShot_() {
+    auto* mgr = ksys::gdt::Manager::instance();
+    if (!mgr)
+        return false;
+
+    return mgr->setS32NoCheck(*mValue_d, mGameDataIntName_d);
 }
 
 void EventSetGameDataIntAction::loadParams_() {
