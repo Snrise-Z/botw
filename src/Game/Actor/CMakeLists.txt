@@ -22,6 +22,7 @@ target_sources(uking PRIVATE
   actActorPool.h
   actActorTimer.cpp
   actActorTimer.h
+  actActorUnitList.h
   actArmorBase.cpp
   actArmorBase.h
   actASEvents.cpp
@@ -57,6 +58,10 @@ target_sources(uking PRIVATE
   actGiantArmor.h
   actGiantArmorChemicalState.h
   actGiantArmorDamageRateProvider.h
+  actGiantEnemy.cpp
+  actGiantEnemy.h
+  actGiantEnemyDamageCallback.h
+  actGiantEnemyIk.h
   actGiantPartBoneUnit.h
   actGolemChemicalController.h
   actGuardian.h

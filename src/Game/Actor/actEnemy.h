@@ -28,6 +28,10 @@
 #include "KingSystem/System/VFR.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys::act {
+class WeaponBase;
+}
+
 namespace uking::act {
 
 class EnemyDamageStatus;
@@ -67,7 +71,7 @@ public:
     bool usesHorseRiderParams() const;
 
     /// Adjusts the damage reaction information of the enemy. Enemies do not need to do anything.
-    void modifyDamageReactionInfo();
+    virtual void modifyDamageReactionInfo();
 
     TargetInfo& getTargetInfo() { return mTargetInfo; }
     const TargetInfo& getTargetInfo() const { return mTargetInfo; }
@@ -79,7 +83,7 @@ public:
 
     /// Creates the nav mesh cost modifier of the enemy, which depends on whether the enemy is
     /// prey or not.
-    EnemyNavCostModifier* createNavCostModifier(sead::Heap* heap);
+    virtual EnemyNavCostModifier* createNavCostModifier(sead::Heap* heap);
 
     /// Creates the damage status of the enemy, which tracks its element states. Enemies with
     /// status damage parameters get a status that handles elemental damage.
@@ -91,10 +95,22 @@ public:
     /// Increments the number of enemies of this type that the player has defeated.
     void incrementDefeatedCount();
 
+    /// Increments the number of giants or sandworms that the player has defeated.
+    void incrementGiantOrSandwormDefeatCount();
+
+    InitResult init_() override;
     bool prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) override;
+    void preDelete2_(const ksys::act::BaseProc::PreDeleteArg& arg) override;
+    bool startPreparingForPreDelete_() override;
+    void onDeleteRequested_(ksys::act::BaseProc::DeleteReason reason) override;
 
     /// Called when the enemy's calc setup begins.
     void enterCalcSetup() override;
+    /// Called when the enemy enters the calc state.
+    void onEnterCalcInit() override;
+    void preCalc() override;
+    /// Advances the enemy's bone control and reports whether it succeeded.
+    bool calcBoneControl() override;
     /// Called before the enemy's calc begins; @a setter overrides the delta timing.
     void preCalcBegin(ksys::VFR::ScopedDeltaSetter* setter) override;
     /// Called after the enemy's calc begins; @a setter overrides the delta timing.
@@ -102,6 +118,26 @@ public:
 
     /// Forwards an event join request to the actors linked to this enemy.
     void forwardEventJoinRequest(void* request) override;
+
+    /// Equips the enemy with its initial weapons.
+    virtual bool createInitialWeapons();
+
+    /// Equips @a weapon.
+    virtual void equipWeapon(ksys::act::WeaponBase* weapon);
+    /// Returns the name of the arrow the enemy shoots.
+    virtual const sead::SafeString& getArrowName() const;
+    /// Returns the name of the equipment item parameter of the enemy.
+    virtual const sead::SafeString& getEquipItemParamName() const;
+    /// Equips the weapon created by createInitialWeapons.
+    virtual void equipCreatedWeaponMaybe(ksys::act::WeaponBase* weapon);
+
+    /// Returns the enemy's inverse kinematics controller, if it has one.
+    void* getIkController() override;
+
+    /// Marks the necklace slot @a flag as worn.
+    void setNecklaceFlag(s32 flag);
+    /// Returns whether the necklace slot @a flag is worn.
+    bool checkNecklaceFlag(s32 flag) const;
 
 private:
     /// A link to another actor together with two flags.
