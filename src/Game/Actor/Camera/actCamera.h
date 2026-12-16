@@ -30,6 +30,9 @@ private:
 /// Returns the camera actor the given accessor is attached to, if any.
 Camera* getCamera(CameraAccessor* accessor);
 
+/// Commits the camera state offsets computed by the event camera actions to the camera state.
+void commitCameraStateOffsets(Camera* camera);
+
 /// Returns the camera actor that is used as a reference for the polar coordinate camera, if any.
 Camera* getCameraActor(CameraAccessor* accessor);
 

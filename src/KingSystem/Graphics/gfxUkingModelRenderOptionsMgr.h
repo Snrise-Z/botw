@@ -1,7 +1,13 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <gsys/gsysIModelMgrCallback.h>
 #include <heap/seadDisposer.h>
+#include <hostio/seadHostIONode.h>
+
+namespace sead {
+class Heap;
+}
 
 namespace gsys {
 class Model;
@@ -11,7 +17,7 @@ class ModelUnit;
 namespace ksys::gfx {
 
 /// Manages the render options of the models that are registered for rendering.
-class UkingModelRenderOptionsMgr {
+class UkingModelRenderOptionsMgr : public sead::hostio::Node, public gsys::IModelMgrCallback {
     SEAD_SINGLETON_DISPOSER(UkingModelRenderOptionsMgr)
 public:
     virtual void destroyModelRenderData(gsys::ModelUnit* model_unit);
@@ -30,6 +36,9 @@ public:
 
     /// Applies the default render options to a single unit.
     void setUpModel(gsys::ModelUnit* unit, bool flag);
+
+    /// Allocates and registers the render data of @a unit with the model managers.
+    void onAddModelUnitNW(gsys::ModelUnit* unit, sead::Heap* heap) override;
 };
 
 }  // namespace ksys::gfx

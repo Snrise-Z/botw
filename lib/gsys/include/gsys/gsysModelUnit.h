@@ -17,7 +17,11 @@
 
 namespace agl {
 class UniformBlock;
-}
+
+namespace cull {
+class OcclusionQuery;
+}  // namespace cull
+}  // namespace agl
 
 namespace sead {
 class Heap;
@@ -238,6 +242,10 @@ public:
 
     void setShaderAssignVariation(ModelEnum::ShaderAssignType assign_type, int value);
     void setXluZPrePassID(int id);
+    /// Clears @a attribute from the unit's attribute flags.
+    void resetAttribute(Attribute attribute) { mAttributeFlags.reset(attribute); }
+    /// Selects the frustum culling object the unit is culled against.
+    void setUnkIndex(u8 index) { mUnkIndex = index; }
     void enableReverseCulling(bool enable);
     void enableUserQueueFlag(int flag_index, bool enable);
     void enableRenderOption(ModelEnum::RenderOption option, bool enable);
@@ -257,6 +265,7 @@ public:
     void setRenderData(ModelRenderData* data) { mRenderData = data; }
 
     ModelUnitDrawArray* getDrawArray() const { return mDrawArray; }
+    const agl::cull::OcclusionQuery* getOcclusionQuery() const { return mOcclusionQuery; }
 
     const MaterialInfo& getMaterialInfo(int material_idx) const {
         return mMaterialInfo[material_idx];
@@ -292,7 +301,7 @@ protected:
     ModelRenderUnit** mVisibleRenderUnits;               // 0x20
     ModelUnitDrawArray* mDrawArray;                      // 0x28
     QueueData* mQueueData;                               // 0x30
-    void* mQueueData2;                                   // 0x38
+    const agl::cull::OcclusionQuery* mOcclusionQuery;    // 0x38
     sead::Vector4f mUnitBound;                           // 0x40
     sead::Vector4f* mUnitBoundPtr;                       // 0x50
     ViewMaterialInfo* mViewMaterialInfo;                 // 0x58
