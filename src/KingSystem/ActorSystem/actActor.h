@@ -95,6 +95,7 @@ class RootAi;
 class LifeRecoverInfo;
 class Actor;
 class ActorCreator;
+class ActorBoneControl;
 class ActorParts;
 class ActorLinkConstDataAccess;
 class ActorParam;
@@ -173,6 +174,10 @@ public:
         /// Set on actors whose behaviour is driven by an animal timeline.
         UsesAnimalTimeline = 0x33,
         UseOcclusionQuery = 0x39,
+        /// Set once the event launched from an EventTagRootAI has actually started.
+        IsEventStarted = 0x3c,
+        /// Set when an EventTagRootAI's event could not be started.
+        IsEventStartFailed = 0x3d,
     };
 
     enum class ActorFlag2 : u32 {
@@ -239,6 +244,7 @@ public:
     map::Object* getMapObject() const { return mMapObject; }
     const sead::BitFlag16& getDrawDistanceFlags() const { return mDrawDistanceFlags; }
     ActorAttention* getAttention() const { return mAttention; }
+    ActorBoneControl* getActorBoneControl() const { return mBoneControl; }
     map::Rail* getRail(s32 index) const;
     map::Rail* getRail(const sead::SafeString& name) const;
     const map::MubinIter& getMapObjIter() const { return mMapObjIter; }
@@ -440,7 +446,7 @@ public:
     virtual void m83();
     virtual void updateMtxFromPhysics();
     virtual void setMtx(const sead::Matrix34f& mtx, bool a, bool b);
-    virtual void m86();
+    virtual bool m86();
     virtual s32* getLife();
     virtual void m88();
     virtual void m89();
@@ -524,6 +530,9 @@ public:
     s32 getMaterial() const { return mMaterial; }
 
     xlink::ActorEffects* getXLink() const { return mXLink; }
+
+    /// Sets a property on the actor's SLink user instance. Returns whether it was set.
+    bool setXLinkPropertyValue(u32 idx, s32 value);
 
     /// The actor's LOD state, or null if the actor has no LOD state.
     LodState* getLodState() const { return mLodState; }
@@ -616,6 +625,11 @@ public:
     void x_14(bool arg);
     /// Handles model fade in/out and delete distance checks.
     void x_16();
+    /// Syncs this actor's model visibility and state flags with @a actor (the actor this actor
+    /// is attached to).
+    void x_57(Actor* actor);
+    /// Fades the actor's model in or out and fades out the actors it is linked to.
+    void handleModelFadeInOutAndFadeDelete();
 
     sead::TypedBitFlag<ActorFlag2>& getActorFlags2() { return mActorFlags2; }
     const sead::TypedBitFlag<ActorFlag2>& getActorFlags2() const { return mActorFlags2; }
@@ -736,7 +750,7 @@ protected:
     /* 0x578 */ phys::InstanceSet* mPhysics = nullptr;
     /* 0x580 */ PhysicsConstraints mConstraints;
     /* 0x598 */ LodState* mLodState = nullptr;
-    /* 0x5a0 */ BoneControl* mBoneControl = nullptr;
+    /* 0x5a0 */ ActorBoneControl* mBoneControl = nullptr;
     /* 0x5a8 */ phys::StaticCompoundRigidBodyGroup* mFieldBodyGroup = nullptr;
     /* 0x5b0 */ void* _5b0 = nullptr;
     /* 0x5b8 */ sead::Heap* mDualHeap = nullptr;   // TODO: rename
@@ -835,6 +849,9 @@ private:
 KSYS_CHECK_SIZE_NX150(Actor, 0x840);
 
 BaseProcLink& getDummyBaseProcLink();
+
+/// Returns the bone control of @a actor, or nullptr if the actor has none.
+BoneControl* getBoneControlImpl(Actor* actor);
 
 }  // namespace act
 

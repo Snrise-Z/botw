@@ -2,6 +2,9 @@
 
 namespace uking::ai {
 
+// NON_MATCHING: the only difference is the base constructor reference. GanonFlameBall's
+// constructor is still an unnamed row (0x71003e996c), so our out-of-line call to its aliased C1
+// entry point cannot be resolved to the original target; the emitted code is otherwise identical.
 SiteBossFlameBall::SiteBossFlameBall(const InitArg& arg) : GanonFlameBall(arg) {}
 
 SiteBossFlameBall::~SiteBossFlameBall() = default;
