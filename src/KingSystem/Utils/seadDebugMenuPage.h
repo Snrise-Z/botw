@@ -4,8 +4,9 @@
 #include <basis/seadTypes.h>
 #include <prim/seadSafeString.h>
 
+#include <debug/seadDebugMenuPageBase.h>
 #include "KingSystem/Utils/seadDebugMenuItemBase.h"
-#include "KingSystem/Utils/seadDebugMenuPageBase.h"
+#include "KingSystem/Utils/seadDebugMenuItemList.h"
 
 // Declaration for a sead type that is used by the game but is missing from the pinned sead
 // submodule. Keep it here until sead gains it upstream.
@@ -27,6 +28,8 @@ public:
     /// Adds an entry to the page and returns it. The entry is taken from the page's item pool.
     T* addItem(s32 index, s32 value, const SafeStringBase<char>& name, s32 level);
 
+    DebugMenuItemList& getItems() { return mItems; }
+
 protected:
     s32 getItemSize_() const override;
     T* getNthItem_(s32 index) override;
@@ -35,6 +38,9 @@ protected:
     T* getParentItem_(DebugMenuItemBase* item) override;
 
 private:
+    /// The entries on this page, in the order they are displayed.
+    DebugMenuItemList mItems;  // 0x100
+
     /// Head of the singly linked list of unused entries.
     T* mFreeItem;  // 0x118
 

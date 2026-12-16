@@ -86,7 +86,7 @@ void HorseRiddenByEnemyAI::calc_() {
                 value = 0.0f;
             }
         }
-        as->setObjectStateValue(0xe, 0, value);
+        as->setObjectValue(0xe, 0, value);
     }
 
     if (static_cast<s32>(mActor->getDamageMgr()->getDamage()) > 0) {

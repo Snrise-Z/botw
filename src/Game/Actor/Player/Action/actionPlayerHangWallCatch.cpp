@@ -29,8 +29,7 @@ void PlayerHangWallCatch::enter_(ksys::act::ai::InlineParamPack* params) {
         climb_ratio = 0.0f;
     else if (climb_ratio > 0.5f)
         climb_ratio = 0.5f;
-    static_cast<uking::act::Player*>(mActor)->getASList()->setObjectStateValue(0x10, 0,
-                                                                               climb_ratio);
+    static_cast<uking::act::Player*>(mActor)->getASList()->setObjectValue(0x10, 0, climb_ratio);
 
     static_cast<uking::act::Player*>(mActor)->switchToAnimSequenceMaybe("SwimHangClimb", true,
                                                                         -1.0f);

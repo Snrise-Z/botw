@@ -169,9 +169,9 @@ public:
     /// callback is invoked on; when its low bit is set @a callback is a vtable offset rather than a
     /// function pointer.
     f32 getSequenceValue(s32 a, s32 b, f32 (*callback)(void*), s64 offset);
-    /// Stores @a value in the AS state object registered under the actor's state index @a state.
-    /// Returns whether such an object exists. @a flag is unused by the original implementation.
-    bool setObjectStateValue(s32 state, s32 flag, f32 value);
+    /// Stores the float @a value in the object slot registered under @a id and returns whether
+    /// that slot exists. The original implementation ignores @a flags.
+    bool setObjectValue(s32 id, s32 flags, f32 value);
 
     void startAnimationMaybe(f32 a2, f32 a3, const sead::SafeString& animation, int a5, int a6,
                              bool a7);

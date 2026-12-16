@@ -32,6 +32,10 @@ public:
         /// exists and could be requested.
         bool requestAS(const sead::SafeString& name, bool flag);
 
+        /// Clears the gear that has been requested, unless it is already playing and @a force is
+        /// false.
+        void clearRequestedAS(bool force);
+
         // 0x00
         ksys::as::ASList* mASList;
         // 0x08
