@@ -5,6 +5,26 @@
 
 namespace aal {
 
+DebugDrawer::DebugDrawer(sead::TextWriter* writer) : mDrawer(nullptr) {
+    const sead::Viewport* viewport = writer->getViewport();
+
+    // The projection and the camera are set up so that one unit of the drawing corresponds to one
+    // pixel of the writer's viewport, with the origin at its centre.
+    mProjection.setNear(0.1f);
+    mProjection.setFar(1000.0f);
+
+    mProjection.setTBLR(viewport->getHalfSizeY(), -viewport->getHalfSizeY(),
+                        -viewport->getHalfSizeX(), viewport->getHalfSizeX());
+    mCamera.setPos({viewport->getHalfSizeX(), -viewport->getHalfSizeY(), 100.0f});
+    mCamera.setAt({viewport->getHalfSizeX(), -viewport->getHalfSizeY(), -100.0f});
+    mCamera.setUp({0.0f, 1.0f, 0.0f});
+    mCamera.updateViewMatrix();
+
+    mDrawer.setCamera(&mCamera);
+    mDrawer.setProjection(&mProjection);
+    mDrawer.setModelMatrix(&sead::Matrix34f::ident);
+}
+
 void DebugDrawer::begin(sead::DrawContext* context) {
     mDrawer.setDrawContext(context);
     mDrawer.begin();

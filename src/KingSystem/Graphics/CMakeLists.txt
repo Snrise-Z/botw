@@ -22,6 +22,7 @@ target_sources(uking PRIVATE
   aglProjectionShadow.h
   aglRenderer.h
   aglShadowMask.h
+  aglShadowMap.h
   aglShadowPrePass.h
   aglSSAO.h
   aglSSSSS.h
@@ -81,6 +82,7 @@ target_sources(uking PRIVATE
   gfxMapRenderer.h
   gfxMassRenderer.cpp
   gfxMassRenderer.h
+  gfxNoiseGauge.h
   gfxPointLocationalLight.h
   gfxPrePassLightMgr.cpp
   gfxPrePassLightMgr.h

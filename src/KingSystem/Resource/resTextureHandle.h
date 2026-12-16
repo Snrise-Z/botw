@@ -24,6 +24,9 @@ public:
     void setStatus(u32 status);
     /// Removes the handle from its unit's list and clears its state.
     void release_();
+    /// Releases the task and invalidates the handle with the manager. The argument is
+    /// unused; it is kept for the caller's API.
+    bool invalidate_(void* reserved);
     /// Restores the owner and status after a failed invalidation request.
     void restore_(TextureHandleMgr::Unit* unit, u32 status);
 

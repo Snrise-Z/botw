@@ -3,6 +3,7 @@
 #include <math/seadMathCalcCommon.h>
 #include <mc/seadCoreInfo.h>
 
+#include "Game/Actor/AI/behaviorMessageSenderMagneFollowRatio.h"
 #include "Game/Actor/MagneComponent.h"
 #include "Game/Actor/Player/actPlayerBase.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
@@ -19,6 +20,7 @@
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/System/VFR.h"
+#include "KingSystem/Utils/Thread/Message.h"
 #include "xlink2/xlink2Event.h"
 #include "xlink2/xlink2Resource.h"
 #include "xlink2/xlink2UserInstance.h"
@@ -31,6 +33,20 @@ MessageReceiverMagneFollowRatio::MessageReceiverMagneFollowRatio() {
 }
 
 MessageReceiverMagneFollowRatio::~MessageReceiverMagneFollowRatio() = default;
+
+int MessageReceiverMagneFollowRatio::receive(const ksys::Message& message) {
+    if (message.getType().value != behavior::MessageSenderMagneFollowRatio::cMessageType)
+        return false;
+
+    auto* payload = static_cast<f32*>(message.getUserData());
+    if (!payload)
+        return false;
+
+    mFollowRatio = *payload;
+    mReceived = true;
+    mSource = message.getSource();
+    return true;
+}
 
 // NON_MATCHING: clang coalesces the final slot's stores into one paired store and reuses a
 // combined constant, so the stores for the last slot are merged; all values are identical.
