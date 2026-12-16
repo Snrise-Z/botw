@@ -7,6 +7,7 @@ target_sources(uking PRIVATE
   AreaLocationMgr.cpp
   AreaLocationMgr.h
   AreaLocationMgr_UnknownBase2.h
+  MessageReceiverArea.cpp
   MessageReceiverAreaInOut.h
   MessageReceiverAreaLocation.h
   actAirWall.cpp

@@ -126,6 +126,11 @@ public:
 private:
     void searchModelHandles();
 
+    /// Computes the front wheel's anchor and suspension positions from the chassis transform.
+    void calcFrontWheelAnchorPos(sead::Vector3f* suspension_pos, sead::Vector3f* anchor_pos);
+    /// Computes the rear wheel's anchor and suspension positions from the chassis transform.
+    void calcRearWheelAnchorPos(sead::Vector3f* suspension_pos, sead::Vector3f* anchor_pos);
+
     /* 0x0b90 */ u8 _b90[0x20];
     /// Smoothed left stick Y; used as the air pitch input.
     /* 0x0bb0 */ f32 mSmoothedStickY{};

@@ -26,6 +26,11 @@ public:
         /// @return the name of the bone the rider is attached to.
         const sead::SafeString& getRiderAttachBoneName() const;
 
+        /// @return the type of the animal that is currently ridden.
+        u32 getRiddenAnimalType() const;
+        /// @return whether the rideable actor is the horse that is currently active.
+        bool isActiveHorse() const;
+
         virtual ~ProcLink();
 
         virtual void init();
