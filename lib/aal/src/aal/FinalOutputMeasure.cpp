@@ -446,8 +446,8 @@ void FinalOutputMeasure::drawInformationSimple_(sead::DrawContext* context,
     DebugDrawer drawer(writer);
     drawer.begin(context);
 
-    const f32 bar_height = writer->mFont->getHeight() * writer->mScale.y;
     sead::Vector2f pos = mDrawBasePos;
+    const f32 bar_height = writer->mFont->getHeight() * writer->mScale.y;
 
     LoudnessTarget target = LoudnessTarget::RMS;
     drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height), mOverallVU, mMaxVU[0],
@@ -485,6 +485,239 @@ void FinalOutputMeasure::drawInformationSimple_(sead::DrawContext* context,
         writer->mColor = sead::Color4f::cWhite;
     writer->printf("%6.1f", max_vu);
     writer->mCursor = cursor;
+    writer->printf("\n");
+    writer->endDraw();
+}
+
+// NON_MATCHING: the same instructions are emitted, but this build keeps the loudness target index
+// in a plain stack slot instead of a spill slot and schedules the threshold loads and the
+// drawMeterBar_() argument setup in a different order.
+void FinalOutputMeasure::drawInformationSimpleStereo_(sead::DrawContext* context,
+                                                      sead::TextWriter* writer) const {
+    writer->mScale.set(0.8f, 0.8f);
+
+    DebugDrawer drawer(writer);
+    drawer.begin(context);
+
+    sead::Vector2f pos = mDrawBasePos;
+    const f32 bar_height = writer->mFont->getHeight() * writer->mScale.y;
+
+    LoudnessTarget target = LoudnessTarget::RMS;
+    drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height), mOverallVU, mMaxVU[0],
+                  mGreenRangeMin, mGreenRangeMax,
+                  sead::Mathf::max(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+                  sead::Mathf::min(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+                  mLoudnessThresholdC[target]);
+    pos.y += bar_height;
+    target = LoudnessTarget::EBU;
+    drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height), mOverallPeak,
+                  sead::Mathf::minNumber(), mGreenRangeMin, mGreenRangeMax,
+                  sead::Mathf::max(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+                  sead::Mathf::min(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+                  mLoudnessThresholdC[target]);
+    pos.y += bar_height;
+
+    drawMeterBar_(
+        &drawer, pos, sead::Vector2f(mInfoScale, bar_height), getVU(SpeakerChannel::FrontLeft),
+        mMaxVU[getChannelIndex_(SpeakerChannel::FrontLeft) + 2], mYellowRangeMin, mYellowRangeMax,
+        sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+        sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold), sead::Mathf::minNumber());
+    pos.y += bar_height;
+    drawMeterBar_(
+        &drawer, pos, sead::Vector2f(mInfoScale, bar_height), getVU(SpeakerChannel::FrontRight),
+        mMaxVU[getChannelIndex_(SpeakerChannel::FrontRight) + 2], mYellowRangeMin, mYellowRangeMax,
+        sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+        sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold), sead::Mathf::minNumber());
+    drawer.end();
+
+    writer->beginDraw();
+    writer->setCursorFromTopLeft(mDrawBasePos);
+    writeLoudnessTextSimple_(writer, "Moment ", mOverallVU, LoudnessTarget::RMS);
+    writeLoudnessTextSimple_(writer, "Short  ", mOverallPeak, LoudnessTarget::EBU);
+
+    const f32 vu_l = getVU(SpeakerChannel::FrontLeft);
+    const sead::Vector2f cursor_l = writer->mCursor;
+    writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%s", "VU L   ");
+    if (vu_l > mVUYellowThreshold)
+        writer->mColor = sead::Color4f::cRed;
+    else if (vu_l > mVUGreenThreshold)
+        writer->mColor = sead::Color4f::cYellow;
+    else
+        writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%6.1f", vu_l);
+    writer->mCursor = cursor_l;
+    writer->printf("\n");
+
+    const f32 vu_r = getVU(SpeakerChannel::FrontRight);
+    const sead::Vector2f cursor_r = writer->mCursor;
+    writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%s", "VU R   ");
+    if (vu_r > mVUYellowThreshold)
+        writer->mColor = sead::Color4f::cRed;
+    else if (vu_r > mVUGreenThreshold)
+        writer->mColor = sead::Color4f::cYellow;
+    else
+        writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%6.1f", vu_r);
+    writer->mCursor = cursor_r;
+    writer->printf("\n");
+    writer->endDraw();
+}
+
+// NON_MATCHING: the same instructions are emitted, but this build keeps the loudness target index
+// in a plain stack slot instead of a spill slot, folds the constant hold-channel offset into the
+// index instead of the address and schedules the threshold loads around the drawMeterBar_() calls
+// in a different order.
+void FinalOutputMeasure::drawInformationSimpleSurround_(sead::DrawContext* context,
+                                                        sead::TextWriter* writer) const {
+    writer->mScale.set(0.8f, 0.8f);
+
+    DebugDrawer drawer(writer);
+    drawer.begin(context);
+
+    sead::Vector2f pos = mDrawBasePos;
+    const f32 bar_height = writer->mFont->getHeight() * writer->mScale.y;
+
+    LoudnessTarget target = LoudnessTarget::RMS;
+    drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height), mOverallVU, mMaxVU[0],
+                  mGreenRangeMin, mGreenRangeMax,
+                  sead::Mathf::max(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+                  sead::Mathf::min(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+                  mLoudnessThresholdC[target]);
+    pos.y += bar_height;
+    target = LoudnessTarget::EBU;
+    drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height), mOverallPeak,
+                  sead::Mathf::minNumber(), mGreenRangeMin, mGreenRangeMax,
+                  sead::Mathf::max(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+                  sead::Mathf::min(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+                  mLoudnessThresholdC[target]);
+    pos.y += bar_height;
+
+    drawMeterBar_(
+        &drawer, pos, sead::Vector2f(mInfoScale, bar_height), getVU(SpeakerChannel::FrontLeft),
+        mMaxVU[getChannelIndex_(SpeakerChannel::FrontLeft) + 2], mYellowRangeMin, mYellowRangeMax,
+        sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+        sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold), sead::Mathf::minNumber());
+    pos.y += bar_height;
+    drawMeterBar_(
+        &drawer, pos, sead::Vector2f(mInfoScale, bar_height), getVU(SpeakerChannel::FrontRight),
+        mMaxVU[getChannelIndex_(SpeakerChannel::FrontRight) + 2], mYellowRangeMin, mYellowRangeMax,
+        sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+        sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold), sead::Mathf::minNumber());
+    pos.y += bar_height;
+    drawMeterBar_(
+        &drawer, pos, sead::Vector2f(mInfoScale, bar_height), getVU(SpeakerChannel::Center),
+        mMaxVU[getChannelIndex_(SpeakerChannel::Center) + 2], mYellowRangeMin, mYellowRangeMax,
+        sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+        sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold), sead::Mathf::minNumber());
+    pos.y += bar_height;
+    drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height), getVU(SpeakerChannel::LFE),
+                  mMaxVU[getChannelIndex_(SpeakerChannel::LFE) + 2], mYellowRangeMin,
+                  mYellowRangeMax, sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                  sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                  sead::Mathf::minNumber());
+    pos.y += bar_height;
+    drawMeterBar_(
+        &drawer, pos, sead::Vector2f(mInfoScale, bar_height), getVU(SpeakerChannel::RearLeft),
+        mMaxVU[getChannelIndex_(SpeakerChannel::RearLeft) + 2], mYellowRangeMin, mYellowRangeMax,
+        sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+        sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold), sead::Mathf::minNumber());
+    pos.y += bar_height;
+    drawMeterBar_(
+        &drawer, pos, sead::Vector2f(mInfoScale, bar_height), getVU(SpeakerChannel::RearRight),
+        mMaxVU[getChannelIndex_(SpeakerChannel::RearRight) + 2], mYellowRangeMin, mYellowRangeMax,
+        sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+        sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold), sead::Mathf::minNumber());
+    drawer.end();
+
+    writer->beginDraw();
+    writer->setCursorFromTopLeft(mDrawBasePos);
+    writeLoudnessTextSimple_(writer, "Moment ", mOverallVU, LoudnessTarget::RMS);
+    writeLoudnessTextSimple_(writer, "Short  ", mOverallPeak, LoudnessTarget::EBU);
+
+    const f32 vu_l = getVU(SpeakerChannel::FrontLeft);
+    const sead::Vector2f cursor_l = writer->mCursor;
+    writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%s", "VU L   ");
+    if (vu_l > mVUYellowThreshold)
+        writer->mColor = sead::Color4f::cRed;
+    else if (vu_l > mVUGreenThreshold)
+        writer->mColor = sead::Color4f::cYellow;
+    else
+        writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%6.1f", vu_l);
+    writer->mCursor = cursor_l;
+    writer->printf("\n");
+
+    const f32 vu_r = getVU(SpeakerChannel::FrontRight);
+    const sead::Vector2f cursor_r = writer->mCursor;
+    writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%s", "VU R   ");
+    if (vu_r > mVUYellowThreshold)
+        writer->mColor = sead::Color4f::cRed;
+    else if (vu_r > mVUGreenThreshold)
+        writer->mColor = sead::Color4f::cYellow;
+    else
+        writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%6.1f", vu_r);
+    writer->mCursor = cursor_r;
+    writer->printf("\n");
+
+    const f32 vu_c = getVU(SpeakerChannel::Center);
+    const sead::Vector2f cursor_c = writer->mCursor;
+    writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%s", "VU C   ");
+    if (vu_c > mVUYellowThreshold)
+        writer->mColor = sead::Color4f::cRed;
+    else if (vu_c > mVUGreenThreshold)
+        writer->mColor = sead::Color4f::cYellow;
+    else
+        writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%6.1f", vu_c);
+    writer->mCursor = cursor_c;
+    writer->printf("\n");
+
+    const f32 vu_lfe = getVU(SpeakerChannel::LFE);
+    const sead::Vector2f cursor_lfe = writer->mCursor;
+    writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%s", "VU LFE ");
+    if (vu_lfe > mVUYellowThreshold)
+        writer->mColor = sead::Color4f::cRed;
+    else if (vu_lfe > mVUGreenThreshold)
+        writer->mColor = sead::Color4f::cYellow;
+    else
+        writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%6.1f", vu_lfe);
+    writer->mCursor = cursor_lfe;
+    writer->printf("\n");
+
+    const f32 vu_ls = getVU(SpeakerChannel::RearLeft);
+    const sead::Vector2f cursor_ls = writer->mCursor;
+    writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%s", "VU LS  ");
+    if (vu_ls > mVUYellowThreshold)
+        writer->mColor = sead::Color4f::cRed;
+    else if (vu_ls > mVUGreenThreshold)
+        writer->mColor = sead::Color4f::cYellow;
+    else
+        writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%6.1f", vu_ls);
+    writer->mCursor = cursor_ls;
+    writer->printf("\n");
+
+    const f32 vu_rs = getVU(SpeakerChannel::RearRight);
+    const sead::Vector2f cursor_rs = writer->mCursor;
+    writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%s", "VU RS  ");
+    if (vu_rs > mVUYellowThreshold)
+        writer->mColor = sead::Color4f::cRed;
+    else if (vu_rs > mVUGreenThreshold)
+        writer->mColor = sead::Color4f::cYellow;
+    else
+        writer->mColor = sead::Color4f::cWhite;
+    writer->printf("%6.1f", vu_rs);
+    writer->mCursor = cursor_rs;
     writer->printf("\n");
     writer->endDraw();
 }
