@@ -16,11 +16,16 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    sead::Vector3f* getTeleportPos() override;
+    void updateTeleportPos() override;
+
 protected:
     void calc_() override;
 
     // static_param at offset 0xc0
     const float* mCameraDirCoeff_s{};
+    // 0xc8: teleport position, offset from the base class position by the camera direction
+    sead::Vector3f mTeleportPosWithCameraDir = sead::Vector3f::zero;
 };
 
 }  // namespace uking::action
