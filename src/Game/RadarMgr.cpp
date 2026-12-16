@@ -1,10 +1,184 @@
 #include "Game/RadarMgr.h"
 
+#include <math/seadMathCalcCommon.h>
+#include <prim/seadRuntimeTypeInfo.h>
+#include <thread/seadMessageQueue.h>
+#include <thread/seadThreadUtil.h>
+
+#include "Game/Actor/Player/actIPlayer.h"
+#include "Game/AutoPlacement/AutoPlacementMgr.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorSystem.h"
+#include "KingSystem/Physics/System/physPhysicsMemSys.h"
+#include "KingSystem/Terrain/teraSystem.h"
+
 namespace uking {
 
-// NON_MATCHING: clang coalesces several adjacent zero-initialised members in the constructor body
-// that createInstance inlines into wider, partially overlapping stores, and schedules the stores
-// differently (0x1d0 vs 0x1c4 bytes). Every field offset and initialised value is identical.
 SEAD_SINGLETON_DISPOSER_IMPL(RadarMgr)
+
+// NON_MATCHING: the compiler materialises the arguments of findNearestSpawnableEntry in a
+// different order; the argument values and all other instructions are identical.
+void RadarMgr::threadFn(sead::Thread* thread, sead::MessageQueue::Element msg) {
+    if (msg == 1) {
+        f32 distance = threadFnCmd1();
+        if (!ksys::tera::checkTeraSystemStatus() && !mSearchTargetName.isEmpty()) {
+            if (auto* mgr = AutoPlacementMgr::instance()) {
+                mTargetEntry = mgr->findNearestSpawnableEntry(&mTargetEntryPos, &distance,
+                                                              mSearchTargetName, mPlayerPos);
+                if (mTargetEntry) {
+                    mTargetObject = nullptr;
+                    mGroupId = 0xff;
+                    mGroupSubId = 0xff;
+                }
+            }
+        }
+        mSearchQueued = true;
+    } else if (msg == 2) {
+        threadFnCmd2ReviveRandom();
+        mReviveQueued = true;
+    }
+}
+
+bool RadarMgr::invoked2(s32 cmd) {
+    if (cmd == 0) {
+        mPauseCount.fetchAdd(1);
+        return true;
+    }
+
+    if (cmd == 2) {
+        const s32 old = mPauseCount.fetchSub(1);
+        if (old == 0)
+            mPauseCount = 0;
+        return old == 1;
+    }
+
+    if (!mThread)
+        return true;
+
+    if (mPauseCount.load() < 1)
+        return true;
+
+    if (!mSearchQueued)
+        return false;
+
+    return mReviveQueued;
+}
+
+void RadarMgr::invoked3(void* range_start, void* range_end) {
+    if (range_start <= mTargetObject && mTargetObject < range_end)
+        mTargetObject = nullptr;
+}
+
+bool RadarMgr::isPaused() const {
+    return mPauseCount > 0;
+}
+
+void RadarMgr::stopThread() {
+    if (mSearchQueued)
+        static_cast<void>(mReviveQueued);
+
+    if (mThread) {
+        mThread->quitAndDestroySingleThread(false);
+        ksys::phys::PhysicsMemSys::instance()->destroyThread(mThread, false);
+        delete mThread;
+        mThread = nullptr;
+    }
+
+    ksys::act::ActorSystem::instance()->setRadarMgrCallbacks(nullptr, nullptr);
+}
+
+RadarMgr::~RadarMgr() {
+    stopThread();
+}
+
+bool RadarMgr::init(sead::Heap* heap) {
+    mThread = new (heap, 8) sead::DelegateThread(
+        "RadarMgr", &mThreadDelegate, heap, sead::ThreadUtil::ConvertPrioritySeadToPlatform(21),
+        sead::MessageQueue::BlockType::Blocking, 0x7fffffff, 0x10000, 0x20);
+
+    if (!mThread)
+        return false;
+
+    ksys::act::ActorSystem::instance()->mRadarMgrInvoker = &mInvoked2Delegate;
+    ksys::act::ActorSystem::instance()->mRadarMgrInvoker3 = &mInvoked3Delegate;
+    mThread->setAffinity(sead::CoreIdMask(sead::CoreId::cSub2));
+    mThread->start();
+
+    return true;
+}
+
+void RadarMgr::setSearchTargetName(const sead::SafeString& name) {
+    if (mNextSearchTargetName.isEqual(name))
+        return;
+
+    mNextSearchTargetName = name;
+
+    mHasSearchTarget = true;
+    mTargetDistance = sead::Mathf::maxNumber();
+    mSearching = false;
+}
+
+// NON_MATCHING: purely codegen differences. The compiler stores the initial mTargetChanged flag
+// later, merges two adjacent stores of mTargetDir, lays the target-identity branches out so that
+// it branches to the shared store instead of falling through, and uses the opposite conditional
+// when selecting the previous target object/actor. Every field, value and control-flow decision is
+// identical.
+void RadarMgr::calc2_0(bool moved) {
+    mTargetDistance = sead::Mathf::maxNumber();
+    mTargetChanged = false;
+
+    if (mHasSearchTarget) {
+        mSearching = false;
+        mSearchTimer = 60;
+        return;
+    }
+
+    if (!mSearching)
+        return;
+
+    uking::act::IPlayer* iplayer = ksys::act::ActorSystem::instance()->getPlayerIPlayer();
+    if (!iplayer)
+        return;
+
+    ksys::act::Actor* player = iplayer->getPlayer();
+    if (!player)
+        return;
+
+    sead::Vector3f player_pos = player->getMtx().getTranslation();
+    player_pos.y += 2.0f;
+    mTargetDir = mSearchPos - player_pos;
+
+    const f32 length = sead::Mathf::sqrt(mTargetDir.x * mTargetDir.x + mTargetDir.y * mTargetDir.y +
+                                         mTargetDir.z * mTargetDir.z);
+    if (length > 0.0f) {
+        const f32 inv = 1.0f / length;
+        mTargetDir.x *= inv;
+        mTargetDir.y *= inv;
+        mTargetDir.z *= inv;
+    }
+    mTargetDistance = sead::Mathf::clampMin(length - 2.0f, 0.0f);
+    ksys::act::Actor* proc =
+        sead::DynamicCast<ksys::act::Actor>(mTargetProc.getProc(nullptr, nullptr));
+    if (!moved)
+        return;
+
+    if (proc) {
+        if (mTargetProcPtr) {
+            mTargetChanged = (mTargetProcPtr != proc);
+        } else if (mPrevTargetEntry) {
+            mTargetChanged = true;
+        } else if (mPrevTargetObject) {
+            mTargetChanged = (proc->getMapObject() != mPrevTargetObject);
+        }
+    } else {
+        if (mTargetEntry) {
+            mTargetChanged = mTargetProcPtr || (mTargetEntry != mPrevTargetEntry);
+        } else if (mTargetObject) {
+            const void* prev = mTargetProcPtr ? static_cast<const void*>(mPrevTargetActor) :
+                                                static_cast<const void*>(mPrevTargetObject);
+            mTargetChanged = (prev != mTargetObject);
+        }
+    }
+}
 
 }  // namespace uking
