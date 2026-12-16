@@ -148,11 +148,11 @@ void AreaActor::onJobPush2_(ksys::act::JobType type) {
 
     if (mTransformSource == TransformSource::LinkedActor ||
         mTransformSource == TransformSource::FieldBodyGroup) {
-        m107();
+        refreshState();
     }
 
     if (!mSpecialJobTypesMaskOverride.isOnBit(0)) {
-        m107();
+        refreshState();
     } else {
         bool has_contact = false;
 
@@ -164,12 +164,12 @@ void AreaActor::onJobPush2_(ksys::act::JobType type) {
 
         if (has_contact) {
             const bool had_contact = mHasContact;
-            m107();
+            refreshState();
             if (!had_contact)
                 mHasContact = true;
         } else if (mHasContact) {
             mHasContact = false;
-            m107();
+            refreshState();
         }
     }
 
@@ -437,7 +437,7 @@ void AreaActor::reloadPlacementParamsForDebug() {
         }
     }
 
-    m107();
+    refreshState();
 }
 
 AreaActor::Shape AreaActor::getShape() const {

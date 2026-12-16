@@ -49,6 +49,8 @@ public:
 
     void editAll(const G3dResModelEx* model);
 
+    void rebindModelScene(const ModelScene* scene);
+
 private:
     u32 mFlags = 0x5f;                         // 0x28
     u8 _2c[0x30 - 0x2c];                       // 0x2c

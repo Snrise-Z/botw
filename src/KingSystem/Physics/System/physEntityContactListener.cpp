@@ -99,7 +99,7 @@ void EntityContactListener::collisionAddedCallback(const hkpCollisionEvent& even
         body_b->onCollisionAdded();
     }
 
-    if (!should_process && m15(body_a, body_b)) {
+    if (!should_process && shouldAddImpulseEntry(body_a, body_b)) {
         mMgr->addImpulseEntry(body_a, body_b);
     }
 }
@@ -113,7 +113,7 @@ void EntityContactListener::collisionRemovedCallback(const hkpCollisionEvent& ev
     removeMassChangerModifier(event, body_a, body_b);
 }
 
-bool EntityContactListener::m15(RigidBody* body_a, RigidBody* body_b) {
+bool EntityContactListener::shouldAddImpulseEntry(RigidBody* body_a, RigidBody* body_b) {
     if (body_a->isIgnoreImpulsesOff() && body_b->isIgnoreImpulsesOff() &&
         (body_a->getMaxImpulse() >= 0 || body_b->getMaxImpulse() >= 0)) {
         return true;
@@ -218,10 +218,9 @@ bool EntityContactListener::contactPointCallbackImpl(u32 ignored_layers_a, u32 i
     return true;
 }
 
-void EntityContactListener::m11(const hkpContactPointEvent& event,
-                                const RigidBodyCollisionMasks& masks_a,
-                                const RigidBodyCollisionMasks& masks_b, RigidBody* body_a,
-                                RigidBody* body_b) {
+void EntityContactListener::setContactPointFrictionAndRestitution(
+    const hkpContactPointEvent& event, const RigidBodyCollisionMasks& masks_a,
+    const RigidBodyCollisionMasks& masks_b, RigidBody* body_a, RigidBody* body_b) {
     auto* hk_point_properties = event.m_contactPointProperties;
 
     const MaterialMask mat_mask_a{masks_a.material_mask};
@@ -470,7 +469,7 @@ static void updateMotionFlagsAtEndOfStep(const hkpCollisionEvent& event, RigidBo
             return false;
         if (body->isMagneMassScalingTarget())
             return false;
-        if (body->x_105())
+        if (body->hasCollidingBodyWithMagneMassScalingRemoved())
             return false;
 
         body->getEntityMotionAccessor()->getContactFlags() = ContactFlag::MagneMassScalingActive;
@@ -532,7 +531,7 @@ bool EntityContactListener::regularContactPointCallback(const hkpContactPointEve
         ContactListener::regularContactPointCallback(event, body_a, body_b, &material_masks);
 
     if (event.m_contactPointProperties->m_flags & hkpContactPointProperties::CONTACT_IS_NEW &&
-        m15(body_a, body_b)) {
+        shouldAddImpulseEntry(body_a, body_b)) {
         sead::Vector3f position, normal;
         storeToVec3(&position, event.m_contactPoint->getPosition());
         storeToVec3(&normal, event.m_contactPoint->getSeparatingNormal());

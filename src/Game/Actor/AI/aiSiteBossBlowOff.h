@@ -20,9 +20,9 @@ protected:
 
     // dynamic_param at offset 0x38
     bool* mIsPlayDamageAnm_d{};
-    // 0x40
+    // 0x40 (unused: zero-initialized, never loaded or read)
     void* _40{};
-    // 0x48
+    // 0x48 (unused: zero-initialized, never loaded or read)
     u32 _48{};
 };
 KSYS_CHECK_SIZE_NX150(SiteBossBlowOff, 0x50);

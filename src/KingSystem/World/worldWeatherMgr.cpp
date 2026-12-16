@@ -171,7 +171,7 @@ void WeatherMgr::calcNewWeathers() {
             mWeatherTable[i][j] = rollNewWeather(Climate(i));
     }
 
-    x_0();
+    saveClimateWeather();
 }
 
 // NON_MATCHING: identical arithmetic, but the compiler allocates registers differently.
@@ -397,7 +397,7 @@ void WeatherMgr::calc_() {
 
     if (hour != static_cast<s32>(mLastHour)) {
         if (mgr->getStageType() != StageType::OpenWorldTest) {
-            climateStuff();
+            rerollClimateWindDirections();
             rerollClimateWindPowers();
         }
 
@@ -520,8 +520,8 @@ void WeatherMgr::calc_() {
     effect = mEffectTimer9 != 0 ? 1.0f : 0.0f;
     mEffectValue8 = effect;
 
-    calc_x_0();
-    calc_x();
+    calcLightning();
+    calcForecastWeather();
 }
 
 }  // namespace ksys::world
