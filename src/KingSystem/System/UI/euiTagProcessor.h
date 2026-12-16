@@ -71,39 +71,40 @@ protected:
                                    void* context);
 
     /// Applies the tag while printing (rect is null) or measuring (rect is not null).
-    virtual void process_(u16 code, PrintContext* context, nn::font::Rectangle* rect);
+    /// Returns true when the text is to continue on a new page.
+    virtual bool process_(u16 code, PrintContext* context, nn::font::Rectangle* rect);
     /// Eui tags (group 1).
-    virtual void processEuiTag_(const TagInfo* info, PrintContext* context,
+    virtual bool processEuiTag_(const TagInfo* info, PrintContext* context,
                                 nn::font::Rectangle* rect, const char16_t* str);
     /// Application tags (every other group).
-    virtual void processAppTag_(const TagInfo* info, PrintContext* context,
+    virtual bool processAppTag_(const TagInfo* info, PrintContext* context,
                                 nn::font::Rectangle* rect, const char16_t* str);
     /// A system tag that puts ruby text above the following base text.
-    virtual void processRubyTag_(const TagInfo* info, PrintContext* context,
-                                 nn::font::Rectangle* rect, const char16_t* str);
+    virtual s32 processRubyTag_(const TagInfo* info, PrintContext* context,
+                                nn::font::Rectangle* rect, const char16_t* str);
     /// A system tag that selects the font of the following text.
-    virtual void processFontTag_(const TagInfo* info, PrintContext* context,
+    virtual bool processFontTag_(const TagInfo* info, PrintContext* context,
                                  nn::font::Rectangle* rect, const char16_t* str);
     /// A system tag that scales the following text.
-    virtual void processSizeTag_(const TagInfo* info, PrintContext* context,
+    virtual bool processSizeTag_(const TagInfo* info, PrintContext* context,
                                  nn::font::Rectangle* rect, const char16_t* str);
     /// A system tag that selects a gradation color.
-    virtual void processColorTag_(const TagInfo* info, PrintContext* context,
+    virtual bool processColorTag_(const TagInfo* info, PrintContext* context,
                                   nn::font::Rectangle* rect, const char16_t* str);
     /// A system tag that ends the current page.
-    virtual void processPageBreakTag_(const TagInfo* info, PrintContext* context,
+    virtual bool processPageBreakTag_(const TagInfo* info, PrintContext* context,
                                       nn::font::Rectangle* rect, const char16_t* str);
     /// An eui tag that sets the alpha of the following text.
-    virtual void processAlphaTag_(const TagInfo* info, PrintContext* context,
+    virtual bool processAlphaTag_(const TagInfo* info, PrintContext* context,
                                   nn::font::Rectangle* rect, const char16_t* str);
     /// An eui tag that replaces the font of the following text by a picture font.
-    virtual void processPictFontProcessTag_(const TagInfo* info, PrintContext* context,
+    virtual bool processPictFontProcessTag_(const TagInfo* info, PrintContext* context,
                                             nn::font::Rectangle* rect, const char16_t* str);
     /// An eui tag that skips the given number of characters.
-    virtual void processSkipTag_(const TagInfo* info, PrintContext* context,
+    virtual bool processSkipTag_(const TagInfo* info, PrintContext* context,
                                  nn::font::Rectangle* rect, const char16_t* str);
     /// An eui tag that squeezes the following text into a given width.
-    virtual void processFitWidthTag_(const TagInfo* info, PrintContext* context,
+    virtual bool processFitWidthTag_(const TagInfo* info, PrintContext* context,
                                      nn::font::Rectangle* rect, const char16_t* str);
 
     virtual f32 getRubyScale_() const;
