@@ -23,6 +23,9 @@ public:
     ScreenBaseEx();
     ~ScreenBaseEx() override;
 
+    /// Returns the control that the given group index and item index select, or null.
+    Control* getControlByGroupIndex(s32 groupIndex, s32 index);
+
     int handleMessage(const Message& message) override;
     void handleAck(const MessageAck& ack) override;
 

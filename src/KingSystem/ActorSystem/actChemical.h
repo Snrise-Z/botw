@@ -40,7 +40,10 @@ public:
     // Not touched by any other decompiled function yet; reset by the WillBall AI when it enters.
     u8 _c1[0x14c - 0xc1];       // 0xc1
     f32 mLightningStrikeTimer;  // 0x14c
-    u8 _150[0x1b4 - 0x150];     // 0x150
+    u8 _150[0x170 - 0x150];     // 0x150
+    /// Gauge value that the UI player's environment gauge is set to.
+    u32 mUiPlayerEnvGaugeValue;  // 0x170
+    u8 _174[0x1b4 - 0x174];      // 0x174
     /// Remaining energy of the chemical; drained by the electric switch AI actions.
     f32 mEnergy;  // 0x1b4
 };

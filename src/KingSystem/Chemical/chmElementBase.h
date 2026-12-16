@@ -1,5 +1,6 @@
 #pragma once
 
+#include <basis/seadTypes.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/Utils/Types.h"
 
@@ -22,7 +23,7 @@ public:
     virtual void m6();
     virtual void m7();
     virtual void m8();
-    virtual void m9();
+    virtual bool m9();
     virtual void m10();
     virtual void m11();
     virtual void m12();
@@ -31,7 +32,7 @@ public:
     virtual void m15();
     virtual void m16();
     virtual void m17();
-    virtual void m18();
+    virtual bool m18();
     virtual void m19();
     virtual void m20();
     virtual void m21();
@@ -39,7 +40,7 @@ public:
     virtual void m23();
     virtual void m24();
     virtual void m25();
-    virtual void m26();
+    virtual u32 m26();
 
     virtual ~ElementBase();
 

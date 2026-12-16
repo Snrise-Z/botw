@@ -37,7 +37,11 @@ public:
     virtual ~Renderer();
 
     /// Returns the layer at `index`, or the first layer if `index` is out of range.
-    Layer* getLayer(u32 index) const { return mLayers[index < mNumLayers ? index : 0]; }
+    Layer* getLayer(u32 index) const {
+        if (index < mNumLayers)
+            return mLayers[index];
+        return mLayers[0];
+    }
 
     /// Returns the layer at `index` that is rendered into a separate frame buffer, or the first
     /// such layer if `index` is out of range.
