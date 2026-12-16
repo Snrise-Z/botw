@@ -20,7 +20,7 @@ public:
 protected:
     virtual void updateAttClients();
     virtual void disableAllAttClients();
-    virtual sead::SafeString& getAttClientNameMaybe();
+    virtual const sead::SafeString& getAttClientNameMaybe();
     virtual void updateNoticeDoAttClient();
     virtual void changeToNormalChild();
 
