@@ -196,6 +196,11 @@ bool createEquipmentFromItem(const ui::PouchItem* item, const sead::SafeString& 
     return false;
 }
 
+void calcFrame() {
+    if (auto* manager = Manager::instance())
+        manager->calcFrame();
+}
+
 void advanceMenuCloseState() {
     Manager::instance()->advanceMenuCloseState();
 }
