@@ -29,6 +29,7 @@ enum class ShaderAssignType;
 /// ModelRenderContext::draw are modelled so far.
 class ModelRenderCache {
     friend class ModelRenderContext;
+    friend class VfxDrawProcedural;
 
 public:
     /// The flags of the cache. Bit 0 makes the draw loop of ModelRenderContext::draw load the

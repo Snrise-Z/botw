@@ -1,13 +1,18 @@
 #include "KingSystem/ActorSystem/Profiles/actWeaponBase.h"
 #include <cstring>
 #include <heap/seadHeapMgr.h>
+#include <random/seadGlobalRandom.h>
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actActorWeapons.h"
+#include "KingSystem/ActorSystem/actInfoCommon.h"
+#include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/ActorSystem/actTag.h"
 #include "KingSystem/ActorSystem/actWeaponGlobal.h"
+#include "KingSystem/Ecosystem/ecoLevelSensor.h"
+#include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/Physics/System/physInstanceSet.h"
 #include "KingSystem/Resource/Actor/resResourceActorLink.h"
@@ -265,6 +270,55 @@ void WeaponBase::requestCreateWeaponActor(const char* actor, const sead::Matrix3
     params->addMatrix(matrix);
     ksys::act::ActorCreator::instance()->requestCreateActor(actor, heap, handle, &params, nullptr,
                                                             task_lane_id);
+}
+
+eco::WeaponModifier getRandomWeaponModifier(s32 judge_type,
+                                            const sead::SafeString& unit_config_name) {
+    InfoData* info_data = InfoData::instance();
+    if (!info_data)
+        return eco::WeaponModifier::None;
+
+    const f32 sharp_weapon_per = getWeaponCommonSharpWeaponPer(info_data, unit_config_name.cstr());
+
+    // Any judge type other than 1 keeps the modifier it was given.
+    if (judge_type != 1)
+        return static_cast<eco::WeaponModifier>(judge_type);
+
+    if (sharp_weapon_per <= 0.0f)
+        return eco::WeaponModifier::None;
+
+    const f32 value = sead::GlobalRandom::instance()->getF32() * 100.0f;
+    if (value > sharp_weapon_per)
+        return eco::WeaponModifier::None;
+
+    const bool is_get = map::checkIsGetSameGroupActorName(unit_config_name, true);
+    return is_get ? eco::WeaponModifier::Blue : eco::WeaponModifier::None;
+}
+
+// NON_MATCHING: instruction scheduling only. The saved incoming arguments are spilt to the
+// callee-saved registers in a different order (the scale argument is saved earlier than in the
+// original); the instruction sequence is otherwise identical.
+Actor* createWeaponND(const char* name, const sead::Matrix34f& mtx, sead::Heap* heap,
+                      bool sleep_after_init, bool no_display, s32 life, InstParamPack* params_in,
+                      f32 scale) {
+    ksys::act::InstParamPack params;
+    if (params_in)
+        params = *params_in;
+
+    ksys::act::ActorCreator::addScale(params, scale);
+    params->add(life, "Life");
+    if (no_display)
+        params->addNoDisplay();
+
+    auto* proc =
+        ActorCreator::instance()->createActor(name, heap, &params, sleep_after_init, false);
+    auto* actor = sead::DynamicCast<Actor>(proc);
+    if (!actor && proc)
+        proc->deleteLater(BaseProc::DeleteReason::Normal);
+
+    if (actor)
+        actor->setMatrix(mtx, nullptr);
+    return actor;
 }
 
 }  // namespace ksys::act

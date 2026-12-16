@@ -2,6 +2,8 @@
 
 namespace uking::ai {
 
+// NON_MATCHING: the AttentionBinder sub-object's default member initializers are stored in a
+// different order; the initialised values are equivalent.
 CommonPickedItem::CommonPickedItem(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
 CommonPickedItem::~CommonPickedItem() = default;

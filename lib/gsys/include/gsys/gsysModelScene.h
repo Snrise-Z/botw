@@ -62,6 +62,11 @@ public:
     bool isPrepared() const { return (mFlags & 1) != 0; }
     f32 getFadeValue() const { return mFadeValue; }
 
+    ModelSceneFx& getFx() { return mFx; }
+    const ModelSceneFx& getFx() const { return mFx; }
+    ModelSceneBuffer& getBuffer() { return mBuffer; }
+    const ModelSceneBuffer& getBuffer() const { return mBuffer; }
+
     ModelSceneGI& getGI() { return mGI; }
     const ModelSceneGI& getGI() const { return mGI; }
     ModelSceneShadow& getShadow() { return mShadow; }

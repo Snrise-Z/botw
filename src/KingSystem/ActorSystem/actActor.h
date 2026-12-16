@@ -95,6 +95,7 @@ class RootAi;
 class LifeRecoverInfo;
 class Actor;
 class ActorCreator;
+class ActorBoneControl;
 class ActorParts;
 class ActorLinkConstDataAccess;
 class ActorParam;
@@ -239,6 +240,7 @@ public:
     map::Object* getMapObject() const { return mMapObject; }
     const sead::BitFlag16& getDrawDistanceFlags() const { return mDrawDistanceFlags; }
     ActorAttention* getAttention() const { return mAttention; }
+    ActorBoneControl* getActorBoneControl() const { return mBoneControl; }
     map::Rail* getRail(s32 index) const;
     map::Rail* getRail(const sead::SafeString& name) const;
     const map::MubinIter& getMapObjIter() const { return mMapObjIter; }
@@ -595,6 +597,8 @@ public:
     bool isWaitRevivalForDrop() const;
     /// Sets the flag that marks the actor as waiting for its drops to revive.
     void setRevivalFlagForDrop(bool set);
+    /// Sets the flag that marks the actor as waiting for its "used" revival.
+    void setRevivalFlagForUsed(bool set);
 
     /// Asks the drop manager to create this actor's drops.
     void createDrops(bool x, bool y);
@@ -739,7 +743,7 @@ protected:
     /* 0x578 */ phys::InstanceSet* mPhysics = nullptr;
     /* 0x580 */ PhysicsConstraints mConstraints;
     /* 0x598 */ LodState* mLodState = nullptr;
-    /* 0x5a0 */ BoneControl* mBoneControl = nullptr;
+    /* 0x5a0 */ ActorBoneControl* mBoneControl = nullptr;
     /* 0x5a8 */ phys::StaticCompoundRigidBodyGroup* mFieldBodyGroup = nullptr;
     /* 0x5b0 */ void* _5b0 = nullptr;
     /* 0x5b8 */ sead::Heap* mDualHeap = nullptr;   // TODO: rename
@@ -838,6 +842,9 @@ private:
 KSYS_CHECK_SIZE_NX150(Actor, 0x840);
 
 BaseProcLink& getDummyBaseProcLink();
+
+/// Returns the bone control of @a actor, or nullptr if the actor has none.
+BoneControl* getBoneControlImpl(Actor* actor);
 
 }  // namespace act
 
