@@ -20,7 +20,8 @@ public:
 
     void x(bool pause);
     void exitEventMaybe();
-    void x_5(Event* prev_event);
+    /// Updates the event's awareness tracking based on the event it was entered from.
+    void updateAwareness(Event* prev_event);
 
     const sead::FixedSafeString<64>& getEventName() const { return mName; }
     const sead::FixedSafeString<128>& getEntryPointName() const { return mEntryPointName; }

@@ -75948,9 +75948,9 @@ Address,Quality,Size,Name
 0x0000007100da9c90,U,000172,
 0x0000007100da9d3c,U,001444,ksys::evt::ActorBase::updateSetup
 0x0000007100daa2e0,U,000064,
-0x0000007100daa320,U,000848,evt::ActorBase::m11
-0x0000007100daa670,U,000928,evt::ActorBase::m5
-0x0000007100daaa10,U,000028,evt::ActorBase::m6
+0x0000007100daa320,U,000848,ksys::evt::ActorBase::findActorInWorld
+0x0000007100daa670,U,000928,ksys::evt::ActorBase::removeActor
+0x0000007100daaa10,U,000028,ksys::evt::ActorBase::isActorRemoved
 0x0000007100daaa2c,U,002612,ksys::evt::ActorBase::restoreActorAfterEvent
 0x0000007100dab460,U,000016,ksys::evt::ActorBase::prepareActorForEvent
 0x0000007100dab470,U,000216,
@@ -76112,7 +76112,7 @@ Address,Quality,Size,Name
 0x0000007100db7898,U,000388,evt::EventFlowBase::x_6
 0x0000007100db7a1c,U,003604,evt::EventFlowBase::x_8
 0x0000007100db8830,U,000356,
-0x0000007100db8994,U,000128,evt::EventFlowBase::x_5
+0x0000007100db8994,U,000128,ksys::evt::EventFlowBase::updateAwareness
 0x0000007100db8a14,U,000016,
 0x0000007100db8a24,U,000016,ksys::evt::Event::isPlaying
 0x0000007100db8a34,U,000128,ksys::evt::Event::printStatus
@@ -76124,10 +76124,10 @@ Address,Quality,Size,Name
 0x0000007100db8bb8,U,000024,
 0x0000007100db8bd0,U,000112,ksys::evt::Event::checkDerivedRuntimeTypeInfo
 0x0000007100db8c40,U,000092,ksys::evt::Event::getRuntimeTypeInfo
-0x0000007100db8c9c,U,000004,evt::EventFlowBase::m4_null
-0x0000007100db8ca0,U,000008,evt::EventFlowBase::m7
-0x0000007100db8ca8,U,000004,evt::EventFlowBase::m8_null
-0x0000007100db8cac,U,000008,evt::EventFlowBase::m10
+0x0000007100db8c9c,O,000004,_ZN4ksys3evt5Event10leaveEventEv
+0x0000007100db8ca0,O,000008,_ZN4ksys3evt5Event14getEventObjectEv
+0x0000007100db8ca8,O,000004,_ZN4ksys3evt5Event14handleEventTagEi
+0x0000007100db8cac,O,000008,_ZN4ksys3evt5Event14isFrameReachedEPKN4evfl11TimelineObjE
 0x0000007100db8cb4,U,000052,sinit_evtEvent
 0x0000007100db8ce8,M,001348,_ZN4ksys3evt7ContextC1EPN4sead4HeapERKNS0_20BaseProcLinkForEventE
 0x0000007100db922c,O,000420,_ZN4ksys3evt7ContextD1Ev
@@ -76135,7 +76135,7 @@ Address,Quality,Size,Name
 0x0000007100db93f4,m,000268,_ZN4ksys3evt7Context18loadChildrenEventsEv
 0x0000007100db9500,O,001600,_ZN4ksys3evt7Context4calcEv
 0x0000007100db9b40,U,000092,evt::Context::x
-0x0000007100db9b9c,U,000544,evt::Context::x_3
+0x0000007100db9b9c,U,000544,ksys::evt::Context::findEventIndex
 0x0000007100db9dbc,O,000056,_ZN4ksys3evt7Context18updateEventsStatusEv
 0x0000007100db9df4,O,000056,_ZN4ksys3evt7Context8setFlag4Ev
 0x0000007100db9e2c,O,000012,_ZN4ksys3evt7Context20setActorBeingDeletedEv
