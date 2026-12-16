@@ -2,8 +2,10 @@
 
 #include <framework/seadInfLoopChecker.h>
 #include <framework/seadTask.h>
+#include <hostio/seadHostIOMgr.h>
 #include <prim/seadDelegateEventSlot.h>
 #include <prim/seadSafeString.h>
+#include "Game/Framework/frmHostIOMgrParameter.h"
 #include "Game/Framework/frmSoundCalcThread.h"
 #include "Game/SystemPauseMgr.h"
 #include "KingSystem/Framework/frmRootTaskParam.h"
@@ -50,6 +52,8 @@ private:
         Run = 9,
     };
 
+    void onInfLoop(const sead::InfLoopChecker::InfLoopParam&);
+
     u8 mState;                                                   // 0x200
     u8 _201[0x7];                                                // 0x201
     System* mSystem;                                             // 0x208
@@ -57,7 +61,7 @@ private:
     sead::Heap* mKingSystemHeap;                                 // 0x218
     sead::Heap* mVolanteHeap;                                    // 0x220
     ksys::frm::SeadController* mSeadController;                  // 0x228
-    u8 _230[0x28];                                               // 0x230 (HostIOMgr::Parameter)
+    HostIOMgrParameter mHostioParameter;                         // 0x230
     ksys::vlt::CameraMgrTask::Parameter mCameraMgrTaskParam;     // 0x258
     ksys::frm::RootTaskParam mRootTaskParam;                     // 0x268
     SystemPauseMgr mSystemPauseMgr;                              // 0x348
