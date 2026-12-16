@@ -224,10 +224,10 @@ void RollOffCurve::drawGraph(sead::DrawContext* context, sead::TextWriter* write
         if (!mUseOwnGraphParam) {
             AttenuationMgr* mgr = SystemAccessor::getAttenuationMgr();
             graph.range = mgr->mGraphRange;
-            graph.posX = mgr->mGraphPosX;
-            graph.posY = mgr->mGraphPosY;
-            graph.width = mgr->mGraphWidth;
-            graph.height = mgr->mGraphHeight;
+            graph.posX = mgr->mGraphPos.x;
+            graph.posY = mgr->mGraphPos.y;
+            graph.width = mgr->mGraphSize.x;
+            graph.height = mgr->mGraphSize.y;
             graph.gridX = mgr->mGraphGridX;
             graph.gridY = mgr->mGraphGridY;
             graph.graph.sampleCount = mgr->mGraphSampleCount;
