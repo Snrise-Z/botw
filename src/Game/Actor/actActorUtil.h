@@ -456,6 +456,15 @@ const sead::SafeString& getStr_Body();
 /// The body (0x71007a2548) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_GeneralSensor();
 
+/// Adds the attack rigid body @a body to the physics world. If @a mtx is non-null, the body is
+/// moved to @a mtx first.
+/// The body (0x71007a2b64) has not been decompiled yet; only its signature is known.
+void addAttackRigidBodyToWorld(ksys::phys::RigidBody* body, const sead::Matrix34f* mtx);
+
+/// Removes the attack rigid body @a body from the physics world if it is in it.
+/// The body (0x71007a2d34) has not been decompiled yet; only its signature is known.
+void removeAttackRigidBodyFromWorld(ksys::phys::RigidBody* body);
+
 /// Adds the rigid body named @a name in @a actor's "Atk" group to the physics world, moving it to
 /// @a mtx.
 /// The body (0x71007a2c30) has not been decompiled yet; only its signature is known.
