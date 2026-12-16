@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionFlowingDust.h"
 
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 FlowingDust::FlowingDust(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -21,7 +24,11 @@ void FlowingDust::leave_() {
 void FlowingDust::loadParams_() {}
 
 void FlowingDust::calc_() {
-    ksys::act::ai::Action::calc_();
+    // The basic signal is emitted while the AS state entry 0x47 is active.
+    if (mActor->getASList()->x(0x47, nullptr, 0, 0, &ksys::as::isEntryState, 0, true))
+        mActor->emitBasicSigOn();
+    else
+        mActor->emitBasicSigOff();
 }
 
 }  // namespace uking::action

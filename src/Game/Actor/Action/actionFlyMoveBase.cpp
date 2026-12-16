@@ -4,8 +4,6 @@ namespace uking::action {
 
 FlyMoveBase::FlyMoveBase(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
-FlyMoveBase::~FlyMoveBase() = default;
-
 bool FlyMoveBase::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
