@@ -1337,7 +1337,14 @@ target_sources(uking PRIVATE
   aiMessageReceiverCautionAtPos.h
   aiMessageReceiverDemoCall.cpp
   aiMessageReceiverDemoCall.h
+  aiMessageReceiverDetonateBomb.cpp
   aiMessageReceiverDetonateBomb.h
+  aiMessageReceiverDetonateSwallowedBomb.cpp
+  aiMessageReceiverDetonateSwallowedBomb.h
+  aiMessageReceiverDisableWeakPoint.cpp
+  aiMessageReceiverDisableWeakPoint.h
+  aiMessageReceiverDropNecklacePart.cpp
+  aiMessageReceiverDropNecklacePart.h
   aiMessageReceiverDropOre.cpp
   aiMessageReceiverDropOre.h
   aiMessageReceiverEnableWeakPoint.cpp
@@ -1352,12 +1359,29 @@ target_sources(uking PRIVATE
   aiMessageReceiverFortressChatTurn.h
   aiMessageReceiverFortressChatViewTarget.cpp
   aiMessageReceiverFortressChatViewTarget.h
+  aiMessageReceiverFortressDance.cpp
+  aiMessageReceiverFortressDance.h
+  aiMessageReceiverGrab.cpp
+  aiMessageReceiverGrab.h
+  aiMessageReceiverHorseRideChargeFail.cpp
   aiMessageReceiverHorseRideChargeFail.h
+  aiMessageReceiverHorseRideChaseFail.cpp
   aiMessageReceiverHorseRideChaseFail.h
+  aiMessageReceiverHorseRideMoveToFail.cpp
   aiMessageReceiverHorseRideMoveToFail.h
+  aiMessageReceiverHorseRideMoveToFinish.cpp
   aiMessageReceiverHorseRideMoveToFinish.h
+  aiMessageReceiverHorseRideTurnFail.cpp
   aiMessageReceiverHorseRideTurnFail.h
+  aiMessageReceiverHorseRideTurnFinish.cpp
   aiMessageReceiverHorseRideTurnFinish.h
+  aiMessageReceiverLaunchUp.cpp
+  aiMessageReceiverLaunchUp.h
+  aiMessageReceiverLifted.cpp
+  aiMessageReceiverLifted.h
+  aiMessageReceiverNestSwarmMaybe.cpp
+  aiMessageReceiverNestSwarmMaybe.h
+  aiMessageReceiverOpenDoor.cpp
   aiMessageReceiverOpenDoor.h
   aiMessageReceiverPreyDead.h
   aiMessageReceiverPullOutTreeReady.h

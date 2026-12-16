@@ -46,6 +46,8 @@ public:
     void addPane(PaneSlideItemMaybe* pane);
 
 private:
+    friend class PaneSlideItemMaybe;
+
     bool paneSlideSpringStep(f32 dt);
 
     eui::Screen* mScreen;  // 0x08

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadTypedBitFlag.h>
 #include "KingSystem/Resource/resTextureHandleMgr.h"
 #include "KingSystem/Utils/Thread/ManagedTaskHandle.h"
 #include "KingSystem/Utils/Types.h"
@@ -10,6 +11,12 @@ namespace ksys::res {
 /// A handle to a texture that is loaded by the texture handle manager.
 class TextureHandle {
 public:
+    /// State flags of the handle.
+    enum class Flag : u8 {
+        /// Set while the handle is bound to a unit; cleared when it is released.
+        InUse = 0x1,
+    };
+
     TextureHandle();
     virtual ~TextureHandle();
 
@@ -25,7 +32,7 @@ private:
 
     void* _08 = nullptr;                       // 0x08
     void* _10 = nullptr;                       // 0x10
-    u8 _18 = 0;                                // 0x18
+    sead::TypedBitFlag<Flag, u8> mFlags;       // 0x18
     u32 mStatus = 0;                           // 0x1c
     u32 _20 = 1;                               // 0x20
     TextureHandleMgr::Unit* mOwner = nullptr;  // 0x28
