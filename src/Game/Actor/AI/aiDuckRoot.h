@@ -17,6 +17,15 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool isInDeepWater() const override;
+    bool shouldChangeToInWaterAction() override;
+    bool shouldChangeToFall() override;
+    void updateStateTransition() override;
+    void changeToNormalAction() override;
+
+    void changeToWaterfallContactChild();
 };
+KSYS_CHECK_SIZE_NX150(DuckRoot, 0x208);
 
 }  // namespace uking::ai

@@ -32,13 +32,13 @@ private:
 
     /* 0x08 */ sead::TListNode<MasterSwordEvilSource*> mListNode;
     /* 0x28 */ ksys::act::BaseProcLink mLink;
-    /* 0x38 */ f32 mDistance = 0;
-    /* 0x3c */ u8 mOrder = 0;
-    /* 0x3d */ u8 _3d[0x3];
-    /* 0x40 */ u8 mCategory = 0;
-    /* 0x41 */ u8 mListId = 0;
-    /* 0x42 */ u8 mBucketId = 0;
-    /* 0x43 */ bool mInactive = false;
+    /* 0x38 */ f32 mDistance;
+    /* 0x3c */ u8 mOrder;
+    /* 0x3d */ u8 _3d[0x3];  // never referenced; keeps mCategory at 0x40
+    /* 0x40 */ u8 mCategory;
+    /* 0x41 */ u8 mListId;
+    /* 0x42 */ u8 mBucketId;
+    /* 0x43 */ u8 mInactive;
 };
 KSYS_CHECK_SIZE_NX150(MasterSwordEvilSource, 0x48);
 

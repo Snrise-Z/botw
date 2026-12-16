@@ -46,8 +46,8 @@ bool LineBeam::prepareInit_(sead::Heap* heap, PrepareArg& arg) {
     return BeamBase::prepareInit_(heap, arg);
 }
 
-void LineBeam::m63() {
-    DynamicActor::m63();
+void LineBeam::enterCalcSetup() {
+    DynamicActor::enterCalcSetup();
     mHitEffectIdx = -1;
     mHitActorLink.reset();
 }

@@ -32,6 +32,11 @@ public:
     /// closed whenever it is not already closed.
     void closeByIndex(s32 index, bool onlyIfOpening);
 
+    /// Opens the effect layout with the given index and synchronises its loop animation with the
+    /// loop animation of @a other, if any.
+    /// The body (0x7100932fa8) has not been decompiled yet; only its signature is known.
+    void openByIndex(s32 index, eui::LayoutEx* other, bool flag);
+
     /// @return whether the layout with the given index is opening or open.
     bool isOpenMaybe(s32 index) const;
 
