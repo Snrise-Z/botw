@@ -24,9 +24,12 @@ public:
 
     virtual const char* getName() const;
     virtual const char* getJpName() const;
-    virtual void m1();
-    virtual bool m2();
-    virtual void m3(void* a, void* b, void* c);
+    /// Per-frame update; advances the frame-time value mValue and manages the debug menu.
+    virtual void update();
+    /// Per-frame update of the debug camera state and texture-handle flags.
+    virtual bool updateDebugCamera();
+    /// Copies the camera parameters of @a src to both @a dst1 and @a dst2.
+    virtual void copyCameraToBoth(void* dst1, void* dst2, void* src);
     virtual bool m4_return1();
     virtual void m5_null();
     virtual void m6_null();
