@@ -7,12 +7,6 @@
 namespace nn {
 namespace atk {
 
-/// Aux bus an effect is inserted into. Defined by the sound library.
-enum class AuxBus;
-
-class EffectBase;
-class EffectAux;
-
 /// Output channel configuration requested from the sound system.
 enum OutputMode {
     OutputMode_Mono = 0,
@@ -41,14 +35,6 @@ public:
 
     /// Starts fading the master volume to the given value over the given number of frames.
     void SetMasterVolume(f32 volume, s32 fade_frames);
-
-    bool AppendEffect(nn::atk::AuxBus bus, nn::atk::EffectBase* effect, void* buffer,
-                      u64 bufferSize, nn::atk::OutputDevice device, s32 subMixIndex);
-    bool AppendEffect(nn::atk::AuxBus bus, nn::atk::EffectAux* effect, void* buffer,
-                      u64 bufferSize, nn::atk::OutputDevice device, s32 subMixIndex);
-    void ClearEffect(nn::atk::AuxBus bus, nn::atk::OutputDevice device, s32 subMixIndex);
-    bool IsFinishedClearEffect(nn::atk::AuxBus bus, nn::atk::OutputDevice device,
-                               s32 subMixIndex) const;
 
     /// Master volume the renderer currently uses, interpolated while a fade is in progress.
     f32 GetMasterVolume() const {
