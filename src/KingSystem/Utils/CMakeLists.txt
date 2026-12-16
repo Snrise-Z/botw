@@ -100,6 +100,7 @@ target_sources(uking PRIVATE
   seadMessageSetBase.h
   seadNinJoyNpadController.h
   seadNinSixAxisSensorAddon.h
+  seadRay.h
   seadRendering.h
   seadVectorUtil.h
 )

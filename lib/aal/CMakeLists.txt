@@ -117,6 +117,7 @@ add_library(aal OBJECT
   include/aal/RequestIntervalLimiter.h
   include/aal/RequestSoundLimiter.h
   include/aal/RollOffCurve.h
+  include/aal/RollOffCurve3DDraw.h
   include/aal/RollOffCurveReader.h
   include/aal/RollOffCurveStrategyExp.h
   include/aal/RollOffCurveStrategyInv.h
@@ -260,6 +261,7 @@ add_library(aal OBJECT
   src/aal/PlayingStateController.cpp
   src/aal/RequestIntervalLimiter.cpp
   src/aal/RequestSoundLimiter.cpp
+  src/aal/RollOffCurve3DDraw.cpp
   src/aal/RollOffCurveReader.cpp
   src/aal/RollOffCurveStrategy.cpp
   src/aal/RollOffCurveXmlReader.cpp
