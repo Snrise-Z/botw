@@ -25,17 +25,22 @@ void TreasureSpot::enter_(ksys::act::ai::InlineParamPack* params) {
     CommonPickedItem::enter_(params);
 }
 
-// NON_MATCHING: pure codegen difference. The number of objects in the link data is reloaded on
-// every iteration of the loop in this build while the original keeps it in a register; the loop
-// visits the same objects and makes the same calls.
+// NON_MATCHING: pure codegen difference. The link data's object buffer pointer and its size are
+// reloaded on every loop iteration for the bounds-checked element access, while the original
+// hoists both out of the loop and walks the buffer with a running pointer; the same objects are
+// visited and the same calls are made.
 void TreasureSpot::calc_() {
-    if (auto* obj = mActor->getMapObject()) {
+    auto* actor = mActor;
+
+    if (auto* obj = actor->getMapObject()) {
         if (auto* link_data = obj->getLinkData()) {
-            for (s32 i = 0; i < link_data->mObjects.size(); ++i) {
-                auto* other = link_data->mObjects[i];
+            const sead::Buffer<ksys::map::Object*>& objects = link_data->mObjects;
+            const s32 count = objects.size();
+            for (s32 i = 0; i < count; ++i) {
+                auto* other = objects[i];
                 if (other != nullptr &&
                     other->checkRevivalFlag(ksys::map::ActorData::Flag::RevivalForDrop)) {
-                    ksys::act::disableAllAttClients(mActor);
+                    ksys::act::disableAllAttClients(actor);
                     break;
                 }
             }

@@ -18,6 +18,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     virtual void updateAttClients();
     virtual void disableAllAttClients();
     virtual const sead::SafeString& getAttClientNameMaybe();
