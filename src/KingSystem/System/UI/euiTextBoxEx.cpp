@@ -7,7 +7,7 @@
 #include <new>
 #include <nn/ui2d/ui2d_Layout.h>
 
-#include <nn/font/font_FontBase.h>
+#include <nn/font/nnFontFontBase.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 #include "KingSystem/System/UI/nnFontWordWrapConfig.h"
 #include "KingSystem/System/UI/nnFontWordWrapping.h"

@@ -8,7 +8,7 @@
 #include "KingSystem/System/UI/euiScalableFontMgr.h"
 #include "KingSystem/System/UI/euiSharcArchive.h"
 #include "KingSystem/Utils/Types.h"
-#include "nn/font/font_FontBase.h"
+#include "nn/font/nnFontFontBase.h"
 #include "nn/font/nnFontResFont.h"
 
 namespace nn::gfx {
