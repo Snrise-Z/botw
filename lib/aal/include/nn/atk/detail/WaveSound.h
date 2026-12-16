@@ -1,7 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <nn/atk/detail/BasicSound.h>
+#include <nn/atk/detail/atk_BasicSound.h>
 
 namespace nn {
 namespace atk {
