@@ -8,10 +8,16 @@
 
 namespace agl {
 
+class VertexBuffer;
+
 class VertexAttribute {
 public:
     VertexAttribute();
     virtual ~VertexAttribute();
+
+    /// Declares one vertex stream: the buffer it reads and the byte offset of its first element.
+    void setVertexStream(s32 stream_idx, const VertexBuffer* vertex_buffer, u32 offset);
+    void setUp();
 
 private:
     u8 _08[0x1e0 - 0x8];
