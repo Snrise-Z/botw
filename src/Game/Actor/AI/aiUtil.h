@@ -357,6 +357,13 @@ void callDeleteAndCreateDropAndEmit(ksys::act::Actor* actor, int emit_type);
 void getDamageImpactDirOrBackwardMaybe(sead::Vector3f* out, ksys::act::Actor* actor,
                                        uking::act::DamageManagerBase* damage_mgr);
 
+/// Applies the ground material to @a actor's model and returns whether it succeeded. @a
+/// is_in_ground selects the ground ray's direction, @a offset shifts its start along the actor's
+/// up axis and @a scale scales the ray's displacement.
+/// The body (0x71005dd1cc) has not been decompiled yet; only its signature is known.
+bool applyGroundMaterialToModelMaybe(ksys::act::Actor* actor, bool is_in_ground, f32 offset,
+                                     f32 scale);
+
 }  // namespace uking::ai
 
 /// Returns whether the point @a pos is visible from the current look-at camera within @a radius.
