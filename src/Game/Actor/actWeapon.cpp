@@ -1,10 +1,7 @@
 #include "Game/Actor/actWeapon.h"
 #include <random/seadGlobalRandom.h>
-#include "Game/Actor/MagneComponent.h"
 #include "Game/Actor/actActorUtil.h"
-#include "Game/Actor/actClothReactionUnit.h"
 #include "Game/UI/uiPauseMenuDataMgr.h"
-#include "KingSystem/ActorSystem/Attention/actAttClient.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actGlobalParameter.h"
@@ -509,48 +506,6 @@ void Weapon::initAtkBodies(bool use_throw_body) {
         mAtkNPCBody = group->getRigidBody(npc_idx);
 
     mAtkBody = nullptr;
-}
-
-void Weapon::onEnterCalcInit() {
-    WeaponBase::onEnterCalcInit();
-
-    if (mModelScale >= 0)
-        _4f8 = f32(mModelScale);
-
-    if (mMagneComponent)
-        mMagneComponent->init(this);
-
-    if (mClothReaction) {
-        if (mClothReaction->mAtkCollidable)
-            mClothReaction->mAtkCollidable->resetBone();
-        if (mClothReaction->mGroundCollidable)
-            mClothReaction->mGroundCollidable->resetBone();
-        if (mClothReaction->mWallCollidable)
-            mClothReaction->mWallCollidable->resetBone();
-        if (mClothReaction->mPlayerCollidable)
-            mClothReaction->mPlayerCollidable->resetBone();
-        mClothReactionDisabled = false;
-    }
-
-    if ((mFlags & 0x2) == 0 && !hasCanPullGiantObjectTag())
-        setTgtBodyContactLayerSensorQueryOnly(this);
-
-    mRepairWeapon.mReceived = false;
-    mRepairWeapon.mLink.reset();
-    mRepairWeapon.resetPayload();
-
-    resetWeaponOnOffASByHeldStateMaybe(&mOnOffAS);
-
-    if (mModifierInfo.flags.getDirect() != 0) {
-        if (auto* client = ksys::act::getAttClientByName(this, "NoticeDo"))
-            client->setCallback(&_e30);
-    }
-
-    mHoldOffsetChangeFlags = 0;
-    mParentName = sead::SafeString::cEmptyString;
-    mOwnerName = sead::SafeString::cEmptyString;
-    _fc8 = false;
-    mScaleLerpRate = 0.12f;
 }
 
 }  // namespace uking::act
