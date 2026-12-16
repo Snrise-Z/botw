@@ -36,6 +36,7 @@ target_sources(uking PRIVATE
   actCollisionBodyIterator.h
   actCombatActor.h
   actCookResult.h
+  actCurrentCookResultHolder.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
   actDropData.h
@@ -114,6 +115,7 @@ target_sources(uking PRIVATE
   actDragon.cpp
   actDragon.h
   actEnemy.h
+  actLastBoss.cpp
   actLastBoss.h
   actLastBossMgr.cpp
   actLastBossMgr.h
