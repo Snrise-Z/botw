@@ -424,6 +424,10 @@ bool isUiManagerPaused();
 /// (screen ids 3, 2, 0x2f and 6).
 void setScreensUpdateEnabled(bool enabled);
 
+/// Opens the mini-game screen and sets the key of the counter that holds the number of targets.
+/// The body (0x7100a9991c) has not been decompiled yet; only its signature is known.
+bool appearNumTargets(const sead::SafeString& key);
+
 bool getCookEffectItemNameMessage(const PouchItem* item, int cook_effect,
                                   sead::BufferedSafeString* out);
 bool isDebugBoardInactiveMaybe();

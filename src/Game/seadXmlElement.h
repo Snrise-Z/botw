@@ -8,6 +8,7 @@ namespace sead {
 
 class Heap;
 class XmlDocument;
+class XmlUtil;
 
 /// Minimal definition of sead::XmlElement.
 ///
@@ -45,10 +46,12 @@ public:
     SafeString findAttributeValue(const SafeString& name) const;
 
     SafeString getContentString() const;
+    void setContent(u8* content, u32 size, bool owned);
     void setContentString(const SafeString& content, Heap* heap);
 
 private:
     friend class XmlDocument;
+    friend class XmlUtil;
 
     FixedSafeString<64> mName;             // 0x28
     const char* mContent;                  // 0x80
@@ -57,7 +60,9 @@ private:
     ElementType mType;                     // 0x90
     u8 _94[4];                             // 0x94
     ObjList<XmlAttribute> mAttributeList;  // 0x98
-    u8 _c8[8];                             // 0xc8
+    Heap* mHeap;                           // 0xc8
 };
+
+static_assert(sizeof(XmlElement) == 0xd0);
 
 }  // namespace sead

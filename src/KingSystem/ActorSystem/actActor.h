@@ -345,6 +345,10 @@ public:
     const sead::BitFlag32& getSignals() const { return mSignals; }
     sead::BitFlag32& getSignals() { return mSignals; }
 
+    /// Returns whether the actor is not stable, i.e. whether the "Stable" link signal is off.
+    /// The body (0x71011c7990) has not been decompiled yet; only its signature is known.
+    bool isNotStable() const;
+
     /// Attaches the event that this actor belongs to.
     void setEvent(evt::Event* event, void* arg);
     bool isAlive() const;
@@ -567,6 +571,8 @@ public:
     /// The body (0x7100ee20a4) has not been decompiled yet; only its signature is known.
     bool emitBasicSigOffMessage();
     bool hasPlacementLinkForBasicSig() const;
+    /// Returns whether this actor has a placement link of type Remains.
+    bool hasPlacementLinkWithTypeRemains() const;
     bool checkBasicSig() const;
     bool checkLinkBasicSig();
     bool checkRemainsSignal() const;
