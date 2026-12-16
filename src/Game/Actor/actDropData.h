@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <math/seadVector.h>
+#include <prim/seadBitFlag.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 #include "Game/Actor/actDropTable.h"
@@ -30,6 +31,10 @@ public:
     virtual void getTable(DropTable* table, DropTable* special_table,
                           const sead::Vector3f& pos) const;
     virtual ~DropData();
+
+    /* 0x08 */ s32 _8{};
+    /// Drop conditions; bit 7 is set by enemy death actions to force the actor to drop its items.
+    /* 0x0c */ sead::BitFlag16 mFlags{};
 };
 
 }  // namespace uking::act
