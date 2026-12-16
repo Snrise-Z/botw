@@ -75,8 +75,9 @@ public:
 
     /// Creates the rigid body that models the area collision.
     void initPhysics(sead::Heap* heap);
-    /// Initialises the transform that the area collision follows.
-    void init_m64();
+    /// Initialises the transform that the area collision follows and selects the transform
+    /// source.
+    void initColTransform();
     /// Writes the transform that the area collision should follow to @a mtx.
     void getFollowedTransform(sead::Matrix34f* mtx);
 
@@ -98,13 +99,13 @@ public:
     /// single body, so this always returns nullptr.
     virtual ksys::phys::RigidBody* getRigidBody();
 
-    /// Returns the collision info of the actor acquired by the accessor, or nullptr if there is
-    /// none. Used by the area observers.
+    /// Returns the collision info of the AreaActor acquired by the accessor, or nullptr if there
+    /// is none (or if it is not an AreaActor).
     static ksys::phys::CollisionInfo*
-    getField848(const ksys::act::ActorLinkConstDataAccess& accessor);
+    getCollisionInfoMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
     /// Returns the contact point info of the actor acquired by the accessor, or nullptr if there
-    /// is none. Used by the area observers.
+    /// is none (or if it is not an AreaActor).
     static ksys::phys::ContactPointInfo*
     getContactPointInfoMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 

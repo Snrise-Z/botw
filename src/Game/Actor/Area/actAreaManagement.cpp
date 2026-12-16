@@ -45,7 +45,7 @@ void AreaManagement::onJobPush2_(ksys::act::JobType type) {
             // The actors managed by this actor cannot be created yet; refresh and try again
             // on the next Calc2 job.
             if (!mIsSpawned)
-                requestUpdate();
+                refreshState();
         } else {
             if (!mIsSpawned)
                 mIsSpawned = true;
@@ -89,7 +89,7 @@ void AreaManagement::onJobPush2_(ksys::act::JobType type) {
                     any_deleted |= accessor.isDeletedOrDeleting();
                     has_contact_layers |= AreaActor::isContactLayersEnabled(accessor);
 
-                    auto* collision = AreaActor::getField848(accessor);
+                    auto* collision = AreaActor::getCollisionInfoMaybe(accessor);
                     if (collision && !collision->getCollidingBodies().isEmpty()) {
                         mHasContact = true;
                     } else {
@@ -102,16 +102,16 @@ void AreaManagement::onJobPush2_(ksys::act::JobType type) {
 
                 if (any_deleted ||
                     !mSpecialJobTypesMaskOverride.isOnBit(int(ksys::act::JobType::Calc2))) {
-                    requestUpdate();
+                    refreshState();
                 } else if (has_contact_layers) {
                     if (mHasContact) {
                         if (can_update)
-                            requestUpdate();
+                            refreshState();
                     } else if (had_contact) {
-                        requestUpdate();
+                        refreshState();
                     }
                 } else if (mHasContact || had_contact) {
-                    requestUpdate();
+                    refreshState();
                 }
             }
         }

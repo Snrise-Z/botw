@@ -61,12 +61,12 @@ void BasicSignalBossAwakeSleep::loadParams_() {
 }
 
 void BasicSignalBossAwakeSleep::onBasicSigOn() {
-    mActor->requestUpdate();
+    mActor->refreshState();
     mBasicSigOnPending = true;
 }
 
 void BasicSignalBossAwakeSleep::onBasicSigOff() {
-    mActor->requestUpdate();
+    mActor->refreshState();
 }
 
 void BasicSignalBossAwakeSleep::wakeUpLinkedActors() {
@@ -137,7 +137,7 @@ void BasicSignalBossAwakeSleep::calc_() {
     BasicSignalEnemyNotice::calc_();
 
     if (ksys::evt::Manager::instance()->hasActiveEvent()) {
-        mActor->requestUpdate();
+        mActor->refreshState();
         return;
     }
 
@@ -171,11 +171,11 @@ void BasicSignalBossAwakeSleep::calc_() {
         if (mBasicSigOnPending || isAnyLinkedActorNotInStateCalc()) {
             wakeUpLinkedActors();
             mActor->emitBasicSigOn();
-            mActor->requestUpdate();
+            mActor->refreshState();
             mCountdown = 3;
         } else if (mCountdown >= 0) {
             --mCountdown;
-            mActor->requestUpdate();
+            mActor->refreshState();
         }
     } else {
         if (isAnyLinkedActorInStateCalc()) {
@@ -190,12 +190,12 @@ void BasicSignalBossAwakeSleep::calc_() {
                     }
                 }
             }
-            mActor->requestUpdate();
+            mActor->refreshState();
             mCountdown = 3;
         } else {
             if (mCountdown >= 0) {
                 --mCountdown;
-                mActor->requestUpdate();
+                mActor->refreshState();
             }
             mActor->emitBasicSigOff();
         }

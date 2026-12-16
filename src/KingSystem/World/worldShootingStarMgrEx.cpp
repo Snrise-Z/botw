@@ -45,7 +45,7 @@ void ShootingStarMgrEx::spawnStar() {
         mStars[s32(i)]->spawn();
 }
 
-void ShootingStarMgrEx::m11() {}
+void ShootingStarMgrEx::drawDebug2() {}
 
 void calcShootingStarDLC(ShootingStar* star) {
     const sead::SafeString* field_name = &sMainField;

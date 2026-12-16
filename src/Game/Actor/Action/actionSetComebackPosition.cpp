@@ -42,7 +42,7 @@ bool SetComebackPosition::observeActor(ksys::act::ActorLinkConstDataAccess* acce
     actor->getHomePos(&home_pos);
 
     uking::act::PlayerBase::setRestartBuf(player_accessor, &home_pos, *mAngleY_m);
-    actor->requestUpdate();
+    actor->refreshState();
     return true;
 }
 

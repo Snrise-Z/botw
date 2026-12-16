@@ -66,7 +66,7 @@ void ExplodeReserved::loadParams_() {
 
 void ExplodeReserved::calc_() {
     StopASPlay::calc_();
-    mActor->requestUpdate();
+    mActor->refreshState();
 }
 
 }  // namespace uking::action

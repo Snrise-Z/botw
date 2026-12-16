@@ -21,7 +21,7 @@ bool LineCheckTag::init_(sead::Heap* heap) {
 }
 
 void LineCheckTag::enter_(ksys::act::ai::InlineParamPack* params) {
-    mActor->requestUpdate();
+    mActor->refreshState();
     changeChild("オフ");
 }
 
@@ -30,7 +30,7 @@ void LineCheckTag::leave_() {
 }
 
 void LineCheckTag::calc_() {
-    mActor->requestUpdate();
+    mActor->refreshState();
 
     if (!mRay) {
         mRay = ksys::phys::RayCastForRequest::allocRequest(nullptr, ksys::phys::GroundHit::HitAll);

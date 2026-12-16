@@ -19,7 +19,7 @@ bool ChangeEnvForEnduranceDungeon::init_(sead::Heap* heap) {
 
 void ChangeEnvForEnduranceDungeon::enter_(ksys::act::ai::InlineParamPack* params) {
     mForceWeatherReset = true;
-    mActor->requestUpdate();
+    mActor->refreshState();
 }
 
 void ChangeEnvForEnduranceDungeon::leave_() {
@@ -49,7 +49,7 @@ void ChangeEnvForEnduranceDungeon::calc_() {
         return;
     }
 
-    mActor->requestUpdate();
+    mActor->refreshState();
 
     if (*mWeather_m != -1) {
         if (mForceWeatherReset)

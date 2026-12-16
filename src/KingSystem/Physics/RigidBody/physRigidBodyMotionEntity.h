@@ -28,7 +28,8 @@ public:
         /// Set while the body's collision impulses must not feed EntityContactListener's impulse
         /// entry system. Set by the carrying/putting code (CarriedData, PutFromParent), by
         /// PlayerActionClimb and by the IceMaker/korok pot AI while the body is being
-        /// manipulated, so it is not knocked around (see EntityContactListener::m15).
+        /// manipulated, so it is not knocked around (see
+        /// EntityContactListener::shouldAddImpulseEntry).
         IgnoreImpulses = 1 << 2,
         /// Set while the body has been thrown (startThrownPhysics / stopThrownPhysics). Thrown
         /// bodies always get an impulse entry regardless of their max impulse.

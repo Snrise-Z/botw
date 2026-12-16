@@ -51,7 +51,7 @@ void EnemyFortressMgrTag::loadParams_() {
 // NON_MATCHING: the timer is reloaded relative to the manager instead of through the address
 // that was just passed to Timer::update. Codegen only (register allocation).
 void EnemyFortressMgrTag::calc_() {
-    mActor->requestUpdate();
+    mActor->refreshState();
     mRegistedActorUnit.mRegistedActorSet.calc();
 
     auto* child = getCurrentChild();

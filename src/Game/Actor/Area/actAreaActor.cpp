@@ -94,13 +94,13 @@ bool AreaActor::prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& 
 
 void AreaActor::onEnterCalcInit() {
     mHasContact = checkLinkBasicSig();
-    init_m64();
+    initColTransform();
     getMapObject()->stubbed(false);
 }
 
 // NON_MATCHING: the transform source selection is compiled as separate conditional stores
 // instead of a single conditional select, and the accessor destructor is scheduled differently.
-void AreaActor::init_m64() {
+void AreaActor::initColTransform() {
     if (mShape == Shape::Hull) {
         mTransformSource = TransformSource::Hull;
     } else {
@@ -148,11 +148,11 @@ void AreaActor::onJobPush2_(ksys::act::JobType type) {
 
     if (mTransformSource == TransformSource::LinkedActor ||
         mTransformSource == TransformSource::FieldBodyGroup) {
-        requestUpdate();
+        refreshState();
     }
 
     if (!mSpecialJobTypesMaskOverride.isOnBit(0)) {
-        requestUpdate();
+        refreshState();
     } else {
         bool has_contact = false;
 
@@ -164,12 +164,12 @@ void AreaActor::onJobPush2_(ksys::act::JobType type) {
 
         if (has_contact) {
             const bool had_contact = mHasContact;
-            requestUpdate();
+            refreshState();
             if (!had_contact)
                 mHasContact = true;
         } else if (mHasContact) {
             mHasContact = false;
-            requestUpdate();
+            refreshState();
         }
     }
 
@@ -387,7 +387,7 @@ ksys::phys::RigidBody* AreaActor::getRigidBody() {
 void AreaActor::setUpContactLayers() {}
 
 ksys::phys::CollisionInfo*
-AreaActor::getField848(const ksys::act::ActorLinkConstDataAccess& accessor) {
+AreaActor::getCollisionInfoMaybe(const ksys::act::ActorLinkConstDataAccess& accessor) {
     auto* area = sead::DynamicCast<AreaActor>(accessor.getActor());
     return area ? area->mCollisionInfo : nullptr;
 }
@@ -433,11 +433,11 @@ void AreaActor::reloadPlacementParamsForDebug() {
 
             setUpContactLayers();
             initPhysics(heap);
-            init_m64();
+            initColTransform();
         }
     }
 
-    requestUpdate();
+    refreshState();
 }
 
 AreaActor::Shape AreaActor::getShape() const {
