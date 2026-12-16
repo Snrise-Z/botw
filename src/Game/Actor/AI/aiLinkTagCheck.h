@@ -15,6 +15,17 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// Refreshes the actor's update state when the current child matches the configured
+    /// job timer timing, so that the actor's calc job is not skipped.
+    inline void setEnableJobTimer();
+
+    /// Returns whether the actor has a placement link of the type selected by SignalType.
+    inline bool hasPlacementLink() const;
+    /// Returns whether the signal selected by SignalType is currently on.
+    inline bool isSignalOn() const;
+
     // static_param at offset 0x38
     const int* mSignalType_s{};
     // static_param at offset 0x40

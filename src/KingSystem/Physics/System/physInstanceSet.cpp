@@ -162,7 +162,7 @@ void InstanceSet::enableContactLayer(phys::ContactLayer layer) {
         mCharacterController->enableContactLayer(layer);
 }
 
-void InstanceSet::sub_7100FBACE0(phys::ContactLayer layer) {
+void InstanceSet::disableContactLayer(phys::ContactLayer layer) {
     bool sensor = phys::getContactLayerType(layer) != ContactLayerType::Entity;
 
     for (auto& rb : mRigidBodySets) {
