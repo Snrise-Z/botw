@@ -10,6 +10,7 @@
 #include "Game/Actor/Damage/actStruct20.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actIDamageManager.h"
+#include "KingSystem/Physics/physMaterialMask.h"
 
 namespace ksys {
 class Message;
@@ -84,7 +85,7 @@ public:
 
     virtual bool getHitDirection(sead::Vector3f* dir) { return false; }
     virtual s32 getDamageImpulse() { return 0; }
-    virtual s64 getAttackOtherMaterialMask() { return 0; }
+    virtual const ksys::phys::MaterialMask* getAttackOtherMaterialMask() { return nullptr; }
     virtual s64 tgSensorMaterialOnHitMaybe() { return 0; }
     virtual bool getAttackSourceMtx(sead::Matrix34f* mtx) { return false; }
 
@@ -128,6 +129,9 @@ public:
 
     inline void tryBuffDamage(s32& damage);
     inline void tryApplyDamageRecovery(s32& damage);
+
+    /// How the damage was applied (see mDamageCause).
+    s32 getDamageCause() const { return mDamageCause; }
 
 protected:
     /// Damage cause flags of the strongest attack received. Written by addDamage() but not read

@@ -16,6 +16,8 @@ namespace ksys::tera {
 
 class System;
 class Tera;
+/// Not decompiled yet; only pointer passing is needed for now.
+class FieldManager;
 
 // TODO: incomplete. Only the parts used by uking::TerrainScene are modelled so far.
 // The class is only known as `Terrain` from the function list; its namespace is a guess.
@@ -38,6 +40,11 @@ public:
 
     static void doLoadTscbMaybe(Terrain* terrain, sead::Heap* heap, u8* data, u32 size,
                                 const LoadArg* arg, bool flag);
+
+    /// Returns the field manager pointer stored in the terrain data.
+    FieldManager* getFieldManager() const;
+    /// Resets the field data of @a manager.
+    static void resetFieldData(FieldManager* manager);
 
 private:
     static Terrain* sInstance;

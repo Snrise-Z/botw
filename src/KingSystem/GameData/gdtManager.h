@@ -44,6 +44,11 @@ class Object;
 bool isFlagSet(bool* out, bool debug, const Object* obj);
 }  // namespace ksys::map
 
+namespace ksys::act {
+void deleteAllActors(s32 reset_type, const sead::SafeString& actor_names, bool use_reset_pos,
+                     const sead::Vector3f& reset_pos, bool clear_gear_mgr_targets);
+}  // namespace ksys::act
+
 namespace ksys::gdt {
 
 namespace detail {
@@ -551,6 +556,8 @@ private:
     friend class uking::frm::RootTask;
     friend class uking::action::EventOffWaitRevivalAction;
     friend bool map::isFlagSet(bool*, bool, const map::Object*);
+    friend void act::deleteAllActors(s32, const sead::SafeString&, bool, const sead::Vector3f&,
+                                     bool);
 
     enum class BitFlag {
         /// Change-only mode: flag changes are not copied to the main buffer (see

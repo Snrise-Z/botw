@@ -26,6 +26,8 @@ public:
 
     bool isTerrainLoadingDisabled() const { return mTerrainLoadingDisabled; }
 
+    bool isUiManagerFlagSet() const { return mUiManagerFlag; }
+
     // Paths of the configuration files, set up once at startup.
     struct ConfigFilePaths {
         u32 _0;                                 // 0x00

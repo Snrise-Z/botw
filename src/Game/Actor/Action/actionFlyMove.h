@@ -22,5 +22,6 @@ protected:
     // static_param at offset 0xc0
     sead::SafeString mASName_s{};
 };
+KSYS_CHECK_SIZE_NX150(FlyMove, 0xd0);
 
 }  // namespace uking::action
