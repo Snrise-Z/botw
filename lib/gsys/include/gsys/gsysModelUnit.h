@@ -32,6 +32,7 @@ enum class RenderViewOption;
 }  // namespace ModelEnum
 
 class MemBuffer;
+class Model;
 class ModelRenderData;
 class ModelRenderUnit;
 class ModelQueueResult;
@@ -263,6 +264,7 @@ public:
     }
 
 protected:
+    friend class Model;
     friend class ModelProceduralShape;
     friend class ModelRenderUnit;
 
@@ -309,5 +311,11 @@ protected:
 #endif
 };
 KSYS_CHECK_SIZE_NX150(ModelUnit, 0xc8);
+
+/// Returns the type information used to check whether an object is a ModelUnit or a subclass.
+inline const sead::RuntimeTypeInfo::Interface* getModelUnitTypeInfo() {
+    static const sead::RuntimeTypeInfo::Derive<ModelUnit> typeInfo;
+    return &typeInfo;
+}
 
 }  // namespace gsys
