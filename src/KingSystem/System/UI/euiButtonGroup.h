@@ -51,6 +51,13 @@ public:
     /// Links a button into the group. The button is linked through ControlBase::m_Link.
     void AddButton(ControlBase& button) { mButtons.push_back(button); }
 
+    /// Marks the button as active by putting it at the head of the active button list. The
+    /// button is linked through ButtonBase::mLink and stays in the list until its state machine
+    /// returned to Off with no pending request.
+    void AddActiveButton(ButtonBase& button) {
+        mActiveButtons.insert(mActiveButtons.begin(), button);
+    }
+
 protected:
     friend class ControlCreator;
 

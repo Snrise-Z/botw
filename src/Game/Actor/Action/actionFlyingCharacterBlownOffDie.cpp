@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionFlyingCharacterBlownOffDie.h"
 
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 FlyingCharacterBlownOffDie::FlyingCharacterBlownOffDie(const InitArg& arg)
@@ -13,6 +16,11 @@ bool FlyingCharacterBlownOffDie::init_(sead::Heap* heap) {
 
 void FlyingCharacterBlownOffDie::enter_(ksys::act::ai::InlineParamPack* params) {
     FlyingCharacterBlownOff::enter_(params);
+    uking::act::disableAttClientsAndTgtBodyContact(mActor);
+}
+
+void FlyingCharacterBlownOffDie::onLand() {
+    playAS("LargeDamage", false, 0, 0, -1.0f);
 }
 
 void FlyingCharacterBlownOffDie::leave_() {
