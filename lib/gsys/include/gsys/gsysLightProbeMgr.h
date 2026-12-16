@@ -5,6 +5,7 @@
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
 #include <container/seadListImpl.h>
+#include <container/seadSafeArray.h>
 #include <gfx/seadColor.h>
 #include <hostio/seadHostIONode.h>
 #include <math/seadBoundBox.h>
@@ -137,10 +138,22 @@ class LightProbeMgr::DebugProbeDrawer : public sead::hostio::Node {
 public:
     bool createProbeUB_(int, sead::Heap*);
 
+    /// Releases the probe uniform blocks and marks the cached probe state as invalid.
+    void clearProbeUB() {
+        if (!mHasProbeUB)
+            return;
+
+        mProbeNum = 0;
+        mNumProbeBlocks = 0;
+        mProbeBlocks.freeBuffer();
+        mProbeShBlocks.freeBuffer();
+        mHasProbeUB = false;
+    }
+
     sead::Heap* mHeap = nullptr;                // 0x08
     LightProbeMgr* mLightProbeMgr = nullptr;    // 0x10
     ProbeVolumeMgr* mProbeVolumeMgr = nullptr;  // 0x18
-    bool _20 = false;                           // 0x20
+    bool mHasProbeUB = false;                   // 0x20
     u8 _21[3];                                  // 0x21
     u32 _24 = 0;                                // 0x24
     u32 mProbeNum = 0;                          // 0x28
@@ -148,7 +161,21 @@ public:
     u32 _30 = 0;                                // 0x30
     u8 _34[4];                                  // 0x34
     void* _38 = nullptr;                        // 0x38
-    u8 _40[0x84a0 - 0x40];                      // 0x40
+    /// Per-volume cache identifier; reset to -1 when the probe caches are invalidated.
+    s32 mVolumeCacheId[16];  // 0x40
+    u8 _80[0x280 - 0x80];    // 0x80
+    /// Number of probe uniform block chunks the drawer allocates.
+    u32 mNumProbeBlocks = 0;  // 0x280
+    u8 _284[4];               // 0x284
+    /// Probe uniform blocks; one block covers 512 probes with one vector each.
+    sead::Buffer<agl::UniformBlock> mProbeBlocks;  // 0x288
+    /// Probe SH uniform blocks; one block covers the SH coefficients of the same 512 probes.
+    sead::Buffer<agl::UniformBlock> mProbeShBlocks;  // 0x298
+    /// Cached voxel index of each probe of every box probe volume; -1 when the slot is free.
+    sead::SafeArray<sead::SafeArray<s32, 256>, 16> mVoxelIndexCache;  // 0x2a8
+    /// Probe counter value at the time the matching slot of mVoxelIndexCache was written.
+    sead::SafeArray<sead::SafeArray<s32, 256>, 16> mVoxelCacheStamp;  // 0x42a8
+    u8 _82a8[0x84a0 - 0x82a8];                                        // 0x82a8
 };
 KSYS_CHECK_SIZE_NX150(LightProbeMgr::DebugProbeDrawer, 0x84a0);
 
