@@ -14,13 +14,13 @@ public:
     // a virtual that this class overrides. It is declared here to keep the vtable layout.
     virtual void setVBlankWaitInterval(u32);
 
-    // The remaining virtuals have not been decompiled yet; only m42 (the frame rate) is used.
+    // The remaining virtuals have not been decompiled yet.
     virtual void m38();
     virtual void m39();
     virtual void m40_null();
     virtual void m41();
     /// The frame rate, in frames per second.
-    virtual f32 m42();
+    virtual f32 getFrameRate();
 
     /* 0x20c */ u8 _20c[0x6c];
     /* 0x278 */ nn::oe::OperationMode mOperationMode;
