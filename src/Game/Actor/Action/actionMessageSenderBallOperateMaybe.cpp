@@ -2,8 +2,6 @@
 
 namespace uking::action {
 
-MessageSenderBallOperateMaybe::~MessageSenderBallOperateMaybe() = default;
-
 void* MessageSenderBallOperateMaybe::getUserData() {
     return &mPayload;
 }
