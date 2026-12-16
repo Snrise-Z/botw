@@ -19,6 +19,9 @@ public:
 
     void* getUserData() override;
 
+private:
+    static constexpr u32 cMessageType = 0x08000037;
+
     struct Payload {
         /* 0x00 */ ksys::act::BaseProcLink mLink;
         /* 0x10 */ ksys::act::BaseProcLink mOwnerLink;
@@ -30,9 +33,6 @@ public:
         /* 0x4c */ s32 mLevel;
         /* 0x50 */ uking::act::SpinLock mLock;
     };
-
-private:
-    static constexpr u32 cMessageType = 0x08000037;
 
     /* 0x18 */ Payload mPayload;
 };
