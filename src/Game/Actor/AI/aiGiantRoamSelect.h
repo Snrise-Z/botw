@@ -10,14 +10,19 @@ public:
     explicit GiantRoamSelect(const InitArg& arg);
     ~GiantRoamSelect() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // map_unit_param at offset 0x38
     const int* mGiantRoamType_m{};
 };
+KSYS_CHECK_SIZE_NX150(GiantRoamSelect, 0x40);
 
 }  // namespace uking::ai

@@ -1,7 +1,12 @@
 #pragma once
 
+#include <prim/seadDelegate.h>
 #include "Game/Actor/AI/aiSleepNormal.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+
+namespace ksys::phys {
+class RigidBody;
+}  // namespace ksys::phys
 
 namespace uking::ai {
 
@@ -17,6 +22,13 @@ public:
     void loadParams_() override;
 
 protected:
+    /// Matches rigid bodies that belong to the player.
+    class RigidBodyFilter
+        : public sead::IDelegate2R<ksys::phys::RigidBody*, ksys::phys::RigidBody*, bool> {
+    public:
+        bool invoke(ksys::phys::RigidBody* body, ksys::phys::RigidBody* candidate) override;
+    };
+
     // static_param at offset 0x60
     const float* mForceAwakeDist_s{};
     // static_param at offset 0x68
