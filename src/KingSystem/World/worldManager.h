@@ -231,8 +231,9 @@ public:
     }
     bool worldInfoIsLoaded() const { return mWorldInfoLoadStatus == WorldInfoLoadStatus::Loaded; }
 
-    u8 sub_71010F337C(const sead::Vector3f& pos);  // TODO implement this : 0x71010F337C - maybe has
-                                                   // a different parameter type
+    /// Returns the weather type at @a pos.
+    /// (Out-of-line; the original is at 0x71010f337c.)
+    u8 getWeatherTypeAtPosition(const sead::Vector3f& pos);
 
 private:
     friend class WeatherMgr;

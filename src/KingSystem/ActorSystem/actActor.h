@@ -269,11 +269,11 @@ public:
     bool x_18(sead::Vector3f* pos) const;
     /// Returns whether `body` belongs to the actor's physics instance set.
     bool hasPhysicsBody(phys::RigidBody* body) const;
-    /// Returns whether the current time of day or weather is in one of the actor's LifeCondition
-    /// lists (0x7100ee1d48).
-    bool x_40() const;
-    /// Returns whether the current time of day or weather is in another of the actor's
-    /// LifeCondition lists (0x7100ee1e94).
+    /// Returns whether the current time of day or weather is in the actor's LifeCondition
+    /// resource's "Invalid" lists (0x7100ee1d48).
+    bool isInInvalidTimeAndWeather() const;
+    /// Returns whether the current time of day or weather is in the actor's LifeCondition
+    /// resource's "Delete" lists (0x7100ee1e94).
     bool isInTimeAndWeather() const;
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
@@ -515,7 +515,8 @@ public:
     void setModelOpacity(f32 opacity);
     virtual void m140();
     virtual void m141();
-    virtual bool m142();
+    /// @return whether the actor is held by an enemy actor.
+    virtual bool isHeldByEnemy();
     virtual void m143();
     virtual void m144();
     virtual void m145();
@@ -571,6 +572,8 @@ public:
     /// The body (0x7100ee20a4) has not been decompiled yet; only its signature is known.
     bool emitBasicSigOffMessage();
     bool hasPlacementLinkForBasicSig() const;
+    /// Returns whether this actor has a placement link of type Remains.
+    bool hasPlacementLinkWithTypeRemains() const;
     bool checkBasicSig() const;
     bool checkLinkBasicSig();
     bool checkRemainsSignal() const;
