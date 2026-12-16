@@ -535,6 +535,7 @@ public:
     bool hasPlacementLinkForBasicSig() const;
     bool checkBasicSig() const;
     bool checkLinkBasicSig();
+    bool checkGimmickSuccessSignal() const;
 
     /// Emits the "dead up" signal, drops the actor's life to zero and requests revival.
     void emitDeadUpLifeZeroAndSetRevival();
