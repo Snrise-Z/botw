@@ -43,6 +43,11 @@ public:
     /// Returns the saddle actor that belongs to this horse, or nullptr if it does not exist.
     ksys::act::Actor* getSaddleActorConst() const;
 
+    /// Returns the horse's nature.
+    s32 getNature();
+    /// Releases the actor with the given id as this horse's eat target.
+    void releaseEatTarget(u32 actor_id);
+
 public:
     // 0x840: fields that have not been decompiled yet.
     u8 _840[0x2f0];

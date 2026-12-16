@@ -75,7 +75,7 @@ void WakeBoardPhysics::stop() {
     mBody->setLinearDamping(mLinearDamping);
     mBody->removeFromWorld();
     mConnectRopeBody = nullptr;
-    mCharacterController->sub_7100F5F458(0);
+    mCharacterController->setMotionType(ksys::act::MotionType::Normal);
 }
 
 // NON_MATCHING: the two comparisons used to select the animation name are emitted in the

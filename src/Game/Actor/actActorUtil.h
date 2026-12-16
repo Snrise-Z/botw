@@ -456,6 +456,15 @@ const sead::SafeString& getStr_Body();
 /// The body (0x71007a2548) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_GeneralSensor();
 
+/// Adds the attack rigid body @a body to the physics world. If @a mtx is non-null, the body is
+/// moved to @a mtx first.
+/// The body (0x71007a2b64) has not been decompiled yet; only its signature is known.
+void addAttackRigidBodyToWorld(ksys::phys::RigidBody* body, const sead::Matrix34f* mtx);
+
+/// Removes the attack rigid body @a body from the physics world if it is in it.
+/// The body (0x71007a2d34) has not been decompiled yet; only its signature is known.
+void removeAttackRigidBodyFromWorld(ksys::phys::RigidBody* body);
+
 /// Adds the rigid body named @a name in @a actor's "Atk" group to the physics world, moving it to
 /// @a mtx.
 /// The body (0x71007a2c30) has not been decompiled yet; only its signature is known.
@@ -593,7 +602,8 @@ void triggerGetAnotherItemDemo(ksys::act::Actor* actor, const sead::SafeString& 
 namespace ksys::act {
 
 /// Fills @a pos with the actor's world position.
-/// This is Actor::x_18, which is still undecompiled and whose header is owned by another task.
+/// This is Actor::getWorldPos, which is still undecompiled and whose header is owned by another
+/// task.
 bool getActorPosition(Actor* actor, sead::Vector3f* pos);
 
 }  // namespace ksys::act
