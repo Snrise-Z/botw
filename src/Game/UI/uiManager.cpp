@@ -56,11 +56,11 @@ void Manager::init(sead::Heap* heap) {
     ksys::ui::sShowQuestStepUpdated = reinterpret_cast<void*>(&showQuestStepUpdated);
     ksys::ui::sShowQuestCompleted = reinterpret_cast<void*>(&showQuestCompleted);
     ksys::ui::sIsQuestNameOpening = reinterpret_cast<void*>(&isQuestNameOpening);
-    ksys::ui::sSetWasMenuEverOpened = reinterpret_cast<void*>(&FUN_7100a1df38);
+    ksys::ui::sSetWasMenuEverOpened = reinterpret_cast<void*>(&setWasMenuEverOpened);
     ksys::ui::sFindDungeonNameForPositionImpl =
         reinterpret_cast<void*>(&findDungeonNameForPositionImpl);
-    ksys::ui::sClearPouchCursor = reinterpret_cast<void*>(&FUN_7100a99130);
-    ksys::ui::sOpenMenuTab = reinterpret_cast<void*>(&FUN_7100a99150);
+    ksys::ui::sClearPouchCursor = reinterpret_cast<void*>(&clearPouchCursor);
+    ksys::ui::sOpenMenuTab = reinterpret_cast<void*>(&openMenuTab);
     ksys::ui::sMarkGuideSeen = reinterpret_cast<void*>(&markGuideSeen);
     ksys::ui::sCheckSomeFlagImpl = reinterpret_cast<void*>(&checkSomeFlagImpl);
     ksys::ui::sIsUiMenuModeActive = reinterpret_cast<void*>(&isUiMenuModeActive);
@@ -156,7 +156,7 @@ void Manager::init(sead::Heap* heap) {
 
     HeartGaugeState::createInstance(heap);
     if (HeartGaugeState::instance())
-        FUN_7100949d28();
+        HeartGaugeState::instance()->setInitialDisplayFlags();
 
     UiShopMgr::createInstance(heap);
     if (UiShopMgr::instance())
