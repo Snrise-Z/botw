@@ -147,4 +147,10 @@ KSYS_CHECK_SIZE_NX150(DungeonMapState, 0xdc8);
 /// Clears the entries of every floor.
 void clearDungeonMapFloorEntries(DungeonMapState* state);
 
+/// Creates the dungeon map state singleton.
+void createDungeonMapStateInstanceMaybe(sead::Heap* heap);
+
+/// Initialises the per-floor entry type tables.
+void initDungeonMapFloorEntryTypesMaybe();
+
 }  // namespace uking::ui
