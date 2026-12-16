@@ -43,7 +43,6 @@ public:
         return getRuntimeTypeInfoStatic();
     }
 
-public:
     JpegTextureResource();
     ~JpegTextureResource() override;
 

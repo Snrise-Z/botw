@@ -106,6 +106,7 @@ target_sources(uking PRIVATE
   resInfoContainer.h
   resInitResourceReload.cpp
   resInitResourceReload.h
+  resJpegTextureLoadArg.h
   resLoadRequest.h
   resMemoryTask.cpp
   resMemoryTask.h

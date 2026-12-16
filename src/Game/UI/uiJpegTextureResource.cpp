@@ -11,11 +11,10 @@
 // the NintendoSDK header in by path. It declares the full 0x50-byte JpegDecoder layout.
 #include "../../../lib/NintendoSDK/include/nn/image.h"
 
-#include "Game/UI/uiPictureLoader.h"
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/Graphics/aglTextureDataAccessor.h"
+#include "KingSystem/Resource/resJpegTextureLoadArg.h"
 #include "KingSystem/Resource/resSystem.h"
-#include "KingSystem/Resource/resTextureHandleMgrTaskData.h"
 #include "KingSystem/System/OverlayArenaSystem.h"
 #include "KingSystem/System/UI/euiDynamicCapturePane.h"
 
@@ -23,8 +22,9 @@ namespace uking::ui {
 
 namespace {
 
-/// Set while a JPEG decode is in progress; cleared once the texture has been created.
-bool sIsDecodingJpeg = false;
+/// Set while a JPEG decode is in progress; cleared once the texture has been created. It is kept
+/// even though this translation unit never reads it because the reader is not decompiled yet.
+__attribute__((used)) bool sIsDecodingJpeg = false;
 
 /// Frees the texture data bound to @a info and invalidates the texture reference.
 void releaseTextureSlot(nn::ui2d::TextureInfo& info, agl::TextureData*& texture_data) {
@@ -72,17 +72,16 @@ s32 JpegTextureResource::getResolutionDenominator() const {
         return 8;
 
     const auto* arg =
-        static_cast<ksys::res::TextureHandleMgrTaskData*>(ksys::res::getResLoadArgAllocSize());
+        static_cast<ksys::res::JpegTextureLoadArg*>(ksys::res::getResLoadArgAllocSize());
     if (!arg || !arg->checkDerivedRuntimeTypeInfo(
-                    ksys::res::TextureHandleMgrTaskData::getRuntimeTypeInfoStatic()))
+                    ksys::res::JpegTextureLoadArg::getRuntimeTypeInfoStatic()))
         return 8;
 
-    return static_cast<s32>(reinterpret_cast<uintptr_t>(arg->mUnit));
+    return arg->mResolutionDenominator;
 }
 
-// NON_MATCHING: register allocation and branch layout differ (clang merges the null checks around
-// the work buffer, so the function is a few instructions shorter); every helper call and argument
-// is identical.
+// NON_MATCHING: register allocation and instruction scheduling differ and one address is computed
+// earlier than in the original; every call and its arguments are identical.
 void JpegTextureResource::doCreate_(u8* buffer, u32 buffer_size, sead::Heap*) {
     if (!buffer) {
         mIsLoaded = false;
