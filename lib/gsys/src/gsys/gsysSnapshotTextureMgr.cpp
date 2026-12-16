@@ -1,5 +1,9 @@
 #include <gsys/gsysSnapshotTextureMgr.h>
 
+#include <common/aglTextureData.h>
+#include <gfx/seadGraphics.h>
+#include <math/seadMathCalcCommon.h>
+
 #include <gsys/gsysModelRenderQueue.h>
 #include <gsys/gsysSnapshotTexture.h>
 
@@ -42,6 +46,30 @@ void SnapshotTextureMgr::entry(SnapshotTexture* texture) {
         list->pushBack(node);
         texture->mMgr = this;
     }
+}
+
+void SnapshotTextureMgr::setUpViewInfo(const SnapshotTexture* texture) {
+    const agl::TextureData* texture_data = texture->mTextureData;
+    const u32 width = texture_data->getWidth();
+    const s32 min_height = texture_data->getMinHeight_();
+
+    if (texture->mUseDirectView) {
+        mProjection.setProjectionMatrix(texture->mDirectProjectionMatrix,
+                                        sead::Graphics::cDevicePosture_Same);
+        mCamera.setMatrix(texture->mDirectViewMatrix);
+    } else {
+        const u32 height =
+            sead::Mathi::max(min_height, static_cast<s32>(texture_data->getHeight()));
+        const f32 aspect = static_cast<f32>(sead::Mathu::max(width, 1u)) / static_cast<f32>(height);
+
+        sead::PerspectiveProjection projection;
+        projection.set(texture->mNear, texture->mFar, texture->mFovyRad, aspect);
+        mProjection.setProjectionMatrix(projection.getProjectionMatrix(),
+                                        sead::Graphics::cDevicePosture_Same);
+        mCamera.setMatrix(texture->mCamera.getMatrix());
+    }
+
+    mCamera.updateViewMatrix();
 }
 
 void SnapshotTextureMgr::setRenderQueue(ModelRenderQueue* opaque_queue,

@@ -442,7 +442,7 @@ public:
     virtual void m83();
     virtual void updateMtxFromPhysics();
     virtual void setMtx(const sead::Matrix34f& mtx, bool a, bool b);
-    virtual void m86();
+    virtual bool m86();
     virtual s32* getLife();
     virtual void m88();
     virtual void m89();
@@ -526,6 +526,9 @@ public:
     s32 getMaterial() const { return mMaterial; }
 
     xlink::ActorEffects* getXLink() const { return mXLink; }
+
+    /// Sets a property on the actor's SLink user instance. Returns whether it was set.
+    bool setXLinkPropertyValue(u32 idx, s32 value);
 
     /// The actor's LOD state, or null if the actor has no LOD state.
     LodState* getLodState() const { return mLodState; }
@@ -618,6 +621,11 @@ public:
     void x_14(bool arg);
     /// Handles model fade in/out and delete distance checks.
     void x_16();
+    /// Syncs this actor's model visibility and state flags with @a actor (the actor this actor
+    /// is attached to).
+    void x_57(Actor* actor);
+    /// Fades the actor's model in or out and fades out the actors it is linked to.
+    void handleModelFadeInOutAndFadeDelete();
 
     sead::TypedBitFlag<ActorFlag2>& getActorFlags2() { return mActorFlags2; }
     const sead::TypedBitFlag<ActorFlag2>& getActorFlags2() const { return mActorFlags2; }
