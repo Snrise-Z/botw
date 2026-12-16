@@ -7,6 +7,7 @@
 #include <xlink2/xlink2UserInstance.h>
 #include <xlink2/xlink2Util.h>
 
+#include "Game/Actor/actActorUtil.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Sound/sndSound.h"
 #include "aal/Handle.h"
@@ -74,6 +75,63 @@ void SandfallWithSound::loadParams_() {}
 void SandfallWithSound::calc_() {
     updateSoundPosOnTerrain();
     updateSandfallAndBasinSounds();
+}
+
+// NON_MATCHING: the original inlines the call to getTerrainHeight, while our build emits a call
+// to the out-of-line function because its definition is not visible in this translation unit.
+// The remaining instructions are identical.
+//
+// Keeping this helper out of line reproduces the original binaries, which call it from init_ and
+// calc_ instead of inlining it (the inlined getTerrainHeight keeps the helper large enough that it
+// is not inlined there).
+[[gnu::noinline]] void SandfallWithSound::updateSoundPosOnTerrain() {
+    if (!mShape)
+        return;
+
+    sead::Vector3f pos;
+    pos.x = mActor->getMtx().m[0][3];
+    pos.y = mActor->getMtx().m[1][3];
+    pos.z = mActor->getMtx().m[2][3];
+
+    f32 height = 0.0f;
+    uking::act::getTerrainHeight(&height, pos);
+
+    mPos.x = pos.x;
+    mPos.y = height;
+    mPos.z = pos.z;
+
+    mShape->setPosition(pos);
+    mShape->setVector(mPos - pos);
+}
+
+// NON_MATCHING: the two create ids compared while validating the basin handle are held in
+// different registers; the instructions and logic are otherwise identical.
+void SandfallWithSound::updateSandfallAndBasinSounds() {
+    ksys::act::Actor* actor = mActor;
+
+    if (!isHandleValid(&mSandfallHandle)) {
+        mSandfallHandle = ksys::snd::searchAndEmitSLink(actor, "Sandfall", false);
+        if (isHandleValid(&mSandfallHandle))
+            const_cast<sead::BitFlag32&>(mSandfallHandle.getEvent()->getBitFlag()).resetBit(1);
+    }
+
+    if (isHandleValid(&mSandfallHandle)) {
+        auto* event = static_cast<xlink2::EventSLink*>(mSandfallHandle.getEvent());
+        if (auto* executor = event->getAliveAssetExecutor()) {
+            auto* sound_source =
+                reinterpret_cast<aal::Handle*>(executor->getHandle())->getSoundSource();
+            if (sound_source && sound_source->getState() <= aal::SoundSource::State::Playing &&
+                mShape) {
+                sound_source->getSpatialSetting().setShape(mShape);
+            }
+        }
+    }
+
+    if (!isHandleValid(&mBasinHandle)) {
+        mBasinHandle = ksys::snd::searchAndEmitSLink(actor, "Basin", false);
+        if (isHandleValid(&mBasinHandle))
+            static_cast<xlink2::EventSLink*>(mBasinHandle.getEvent())->setPos(mPos);
+    }
 }
 
 void SandfallWithSound::fadeSandfallAndBasinSounds() {
