@@ -24,9 +24,9 @@ public:
     const void* detail_GetFileAddress(u32 id) const override;
     u64 detail_GetRequiredStreamBufferSize() const override { return 0x20; }
     void* OpenStream(void* buffer, u64 bufferSize, s64 offset, u64 size) const override;
-    void* OpenExtStream(void* buffer, u64 bufferSize, const char* path, void* extBuffer,
-                        u64 extSize) const override
-    {
+    void* OpenExtStream([[maybe_unused]] void* buffer, [[maybe_unused]] u64 bufferSize,
+                        [[maybe_unused]] const char* path, [[maybe_unused]] void* extBuffer,
+                        [[maybe_unused]] u64 extSize) const override {
         return nullptr;
     }
 

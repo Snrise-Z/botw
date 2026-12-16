@@ -27,7 +27,7 @@ public:
     bool LoadLabelStringData(void* buffer, u64 size);
     void Close();
 
-    const void* detail_GetFileAddress(u32) const override { return nullptr; }
+    const void* detail_GetFileAddress([[maybe_unused]] u32 id) const override { return nullptr; }
     u64 detail_GetRequiredStreamBufferSize() const override { return 8; }
     void FileAccessBegin() const override;
     void FileAccessEnd() const override;
@@ -50,10 +50,10 @@ private:
     bool mIsFileAccessThreadSafe;                      // 0x371
     u8 _372[2];                                        // 0x372
     // Number of file accesses that currently keep the file stream open.
-    s32 mOpenCount;          // 0x374
-    char mFilePath[0x27f];   // 0x378
-    u8 _5f7[1];              // 0x5f7
-    u8 _5f8[0x20];           // 0x5f8
+    s32 mOpenCount;         // 0x374
+    char mFilePath[0x27f];  // 0x378
+    u8 _5f7[1];             // 0x5f7
+    u8 _5f8[0x20];          // 0x5f8
 };
 
 static_assert(sizeof(FsSoundArchive) == 0x618, "nn::atk::FsSoundArchive size mismatch");
