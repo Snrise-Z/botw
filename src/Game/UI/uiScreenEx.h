@@ -33,8 +33,10 @@ public:
     // what their implementation does. The whole block is only declared so that the vtable layout
     // -- and therefore the offsets of the secondary vtables that the compiler-generated
     // constructors reference -- matches the original.
+    virtual void initEnter();
+    virtual void initRun();
     virtual void initLeave();
-    virtual void initReceiveMessage();
+    virtual bool initReceiveMessage(const ksys::Message& message);
     virtual void openForEventClip();
     virtual void updateEventClipFrame();
     virtual void updateEventClipPartsFrame();
@@ -43,7 +45,6 @@ public:
     virtual void setAnimTransformFrame();
     virtual void clearAnimTransform();
     virtual void setLayoutVisible(bool visible);
-    virtual void isLayoutVisible();
     virtual void onScreensLoaded();
     virtual void onInitBeforeStageGen();
     virtual void onStageChange();
@@ -54,7 +55,6 @@ public:
     virtual void finishClose();
     virtual void onStageUnload();
     virtual void onPlayerReset();
-    virtual void onAfterBuildLayout();
     virtual void initializeImpl(sead::Heap* heap);
     virtual void onUpdate();
     virtual void updateImpl();

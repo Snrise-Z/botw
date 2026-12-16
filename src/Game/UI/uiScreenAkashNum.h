@@ -47,10 +47,10 @@ public:
     /// Opens the screen unless it is already open, resetting the counter if needed.
     void open();
 
-    virtual void initEnter();
-    virtual void initRun();
+    virtual void initEnter() override;
+    virtual void initRun() override;
     virtual void initLeave() override;
-    virtual bool initReceiveMessage(const ksys::Message& message);
+    virtual bool initReceiveMessage(const ksys::Message& message) override;
     virtual void waitEnter();
     virtual void waitRun();
     virtual void waitLeave();

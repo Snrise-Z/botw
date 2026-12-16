@@ -39,12 +39,8 @@ ksys::frm::State<ScreenAkashNum>
                               &ScreenAkashNum::appearCountRun, &ScreenAkashNum::appearCountLeave,
                               &ScreenAkashNum::appearCountReceiveMessage);
 
-// NON_MATCHING: codegen only; the base classes' incomplete virtual sets shift the secondary vtable
-// group offsets, so the vtable stores use different constants while initialising the same fields.
 ScreenAkashNum::ScreenAkashNum() : mTimer(1.0f) {}
 
-// NON_MATCHING: codegen only; same secondary-vtable offset shift as the constructor, but the same
-// members are destroyed in the same order.
 ScreenAkashNum::~ScreenAkashNum() {}
 
 // NON_MATCHING: codegen only; the static layout name sits at a different offset inside the
