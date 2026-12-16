@@ -1,5 +1,6 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include <new>
+#include "KingSystem/ActorSystem/actActorBoneControl.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
@@ -19,6 +20,13 @@ BaseProcLink sDummyBaseProcLink;
 
 BaseProcLink& getDummyBaseProcLink() {
     return sDummyBaseProcLink;
+}
+
+BoneControl* getBoneControlImpl(Actor* actor) {
+    ActorBoneControl* actor_bone_control = actor->getActorBoneControl();
+    if (!actor_bone_control)
+        return nullptr;
+    return actor_bone_control->getBoneControl();
 }
 
 Actor::Actor(const CreateArg& arg) : BaseProc(arg) {
