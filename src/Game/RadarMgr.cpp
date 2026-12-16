@@ -95,6 +95,9 @@ RadarMgr::~RadarMgr() {
     stopThread();
 }
 
+// NON_MATCHING: when inlining setRadarMgrCallbacks the compiler materialises both callback
+// addresses before the first store rather than computing each one right before its store. The
+// stores, offsets and values are otherwise identical.
 bool RadarMgr::init(sead::Heap* heap) {
     mThread = new (heap, 8) sead::DelegateThread(
         "RadarMgr", &mThreadDelegate, heap, sead::ThreadUtil::ConvertPrioritySeadToPlatform(21),
@@ -103,8 +106,8 @@ bool RadarMgr::init(sead::Heap* heap) {
     if (!mThread)
         return false;
 
-    ksys::act::ActorSystem::instance()->mRadarMgrInvoker = &mInvoked2Delegate;
-    ksys::act::ActorSystem::instance()->mRadarMgrInvoker3 = &mInvoked3Delegate;
+    ksys::act::ActorSystem::instance()->setRadarMgrCallbacks(&mInvoked2Delegate,
+                                                             &mInvoked3Delegate);
     mThread->setAffinity(sead::CoreIdMask(sead::CoreId::cSub2));
     mThread->start();
 
@@ -178,7 +181,7 @@ void RadarMgr::calc2_0(bool moved) {
         if (mTargetEntry) {
             mTargetChanged = mTargetProcPtr || (mTargetEntry != mPrevTargetEntry);
         } else if (mTargetObject) {
-            const void* prev = mTargetProcPtr ? static_cast<const void*>(mPrevTargetActor) :
+            const void* prev = mTargetProcPtr ? static_cast<const void*>(mPrevTargetActorObject) :
                                                 static_cast<const void*>(mPrevTargetObject);
             mTargetChanged = (prev != mTargetObject);
         }

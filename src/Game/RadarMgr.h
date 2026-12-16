@@ -67,38 +67,38 @@ private:
     /// Set while a search target is active.
     bool mSearching = false;  // 0x51
     /// Set by calc2_0 when the current target differs from the previous one.
-    bool mTargetChanged = false;  // 0x52
+    bool mTargetChanged;  // 0x52
     /// Ids of the placement groups a spawnable target may be picked from.
     u8 mGroupId = 0xff;     // 0x53
     u8 mGroupSubId = 0xff;  // 0x54
     /// Set while a revival command is waiting to be sent to the search thread.
     volatile bool mReviveQueued = true;  // 0x55
     /// Current/next revival grid cell: column, row and their sub indices.
-    u8 mReviveGridPos[4] = {};                        // 0x56
-    bool mHasSearchTarget = false;                    // 0x5a
-    u8 _5b = 0;                                       // 0x5b
-    sead::Atomic<s32> mPauseCount{};                  // 0x5c
-    sead::Vector3f mPlayerPos;                        // 0x60
-    sead::Vector3f mSearchPos;                        // 0x6c
-    sead::Vector3f mSearchDir;                        // 0x78
-    sead::Vector3f mTargetDir;                        // 0x84
-    sead::Vector3f mTargetFallbackPos;                // 0x90
-    f32 mTargetDistance = -1.0f;                      // 0x9c
-    ksys::map::Object* mTargetObject = nullptr;       // 0xa0
-    sead::Vector3f mTargetObjectPos;                  // 0xa8
-    sead::Vector3f mTargetObjectRot;                  // 0xb4
-    ksys::act::BaseProcLink mTargetProc;              // 0xc0
-    ksys::act::BaseProc* mTargetProcPtr = nullptr;    // 0xd0
-    ksys::map::Object* mPrevTargetObject = nullptr;   // 0xd8
-    ksys::act::Actor* mPrevTargetActor = nullptr;     // 0xe0
-    ActorSpawnInfo* mPrevTargetEntry = nullptr;       // 0xe8
-    ActorSpawnInfo* mTargetEntry = nullptr;           // 0xf0
-    sead::Vector3f mTargetEntryPos;                   // 0xf8
-    u32 _104 = 0;                                     // 0x104
-    sead::FixedSafeString<64> mSearchTargetName;      // 0x108
-    sead::FixedSafeString<64> mNextSearchTargetName;  // 0x160
-    u32 mReviveTimer = 0;                             // 0x1b8
-    u32 mSearchTimer = 0;                             // 0x1bc
+    s8 mReviveGridPos[4] = {};                            // 0x56
+    bool mHasSearchTarget = false;                        // 0x5a
+    u8 _5b = 0;                                           // 0x5b
+    sead::Atomic<s32> mPauseCount{};                      // 0x5c
+    sead::Vector3f mPlayerPos{0, 0, 0};                   // 0x60
+    sead::Vector3f mSearchPos{0, 0, 0};                   // 0x6c
+    sead::Vector3f mSearchDir{0, 0, 1};                   // 0x78
+    sead::Vector3f mTargetDir{0, 0, 1};                   // 0x84
+    sead::Vector3f mTargetFallbackPos{0, 0, 0};           // 0x90
+    f32 mTargetDistance = -1.0f;                          // 0x9c
+    ksys::map::Object* mTargetObject = nullptr;           // 0xa0
+    sead::Vector3f mTargetObjectPos{0, 0, 0};             // 0xa8
+    sead::Vector3f mTargetObjectRot{0, 0, 0};             // 0xb4
+    ksys::act::BaseProcLink mTargetProc;                  // 0xc0
+    ksys::act::Actor* mTargetProcPtr = nullptr;           // 0xd0
+    ksys::map::Object* mPrevTargetObject = nullptr;       // 0xd8
+    ksys::map::Object* mPrevTargetActorObject = nullptr;  // 0xe0
+    ActorSpawnInfo* mPrevTargetEntry = nullptr;           // 0xe8
+    ActorSpawnInfo* mTargetEntry = nullptr;               // 0xf0
+    sead::Vector3f mTargetEntryPos{0, 0, 0};              // 0xf8
+    u32 _104;                                             // 0x104
+    sead::FixedSafeString<64> mSearchTargetName;          // 0x108
+    sead::FixedSafeString<64> mNextSearchTargetName;      // 0x160
+    u32 mReviveTimer = 0;                                 // 0x1b8
+    u32 mSearchTimer = 0;                                 // 0x1bc
     sead::Delegate1R<RadarMgr, s32, bool> mInvoked2Delegate{this, &RadarMgr::invoked2};
     sead::Delegate2<RadarMgr, void*, void*> mInvoked3Delegate{this, &RadarMgr::invoked3};
 };
