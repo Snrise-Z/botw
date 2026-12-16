@@ -55,7 +55,8 @@ public:
 
     // Implemented by part 2.
     void x(bool pause);
-    s32 x_3(const sead::SafeString& flow_name, const sead::SafeString& entry_point);
+    /// Returns the index of the event with the given flow name and entry point, or -1.
+    s32 findEventIndex(const sead::SafeString& flow_name, const sead::SafeString& entry_point);
     sead::SafeString getEventName() const;
     sead::SafeString getEntryPointName() const;
 

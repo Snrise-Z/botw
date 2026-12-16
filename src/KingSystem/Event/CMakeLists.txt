@@ -13,6 +13,7 @@ target_sources(uking PRIVATE
   evtActorFactory.h
   evtActorManager.cpp
   evtActorManager.h
+  evtActorSearchResult.h
   evtBaseProcLinkForEvent.cpp
   evtBaseProcLinkForEvent.h
   evtCallArg.h
