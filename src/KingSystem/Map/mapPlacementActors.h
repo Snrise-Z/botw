@@ -212,8 +212,10 @@ public:
     Object* getStaticObj_2(s32 idx) const;
     Object* getStaticObj_1(int object_idx);
     Object* getStaticObj(int object_idx);
-    bool sub_7100D524B4() const;
-    void x_9();
+    /// Whether any actor data entry is still in use (its resource has not been released yet).
+    bool isAnyActorDataInUse() const;
+    /// Consumes mDeletedActorObjs and restores their static compound instances.
+    void updateDeletedActorObjects();
     bool doSpawn(Object* obj, bool x, bool y);
     bool spawnActor(Object* obj);
     void placeObject(Object* obj);
