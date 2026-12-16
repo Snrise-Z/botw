@@ -41,7 +41,7 @@ ModelUnit::ModelUnit() : mName("モデル") {
     mVisibleRenderUnits = nullptr;
     mDrawArray = nullptr;
     mQueueData = nullptr;
-    mQueueData2 = nullptr;
+    mOcclusionQuery = nullptr;
     mUnitBound = sead::Vector4f::zero;
     mUnitBoundPtr = &mUnitBound;
     mViewMaterialInfo = nullptr;
