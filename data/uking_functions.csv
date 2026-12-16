@@ -61169,7 +61169,7 @@ Address,Quality,Size,Name
 0x0000007100a6edcc,U,000512,uking::ui::Manager::drawLayoutLayers
 0x0000007100a6efcc,U,000456,uking::ui::Manager::drawSaveScreenCapture
 0x0000007100a6f194,M,004172,_ZN5uking2ui7Manager4initEPN4sead4HeapE
-0x0000007100a701e0,U,000264,uking::ui::Manager::initControllerSettings
+0x0000007100a701e0,m,000264,_ZN5uking2ui7Manager22initControllerSettingsEv
 0x0000007100a702e8,U,000308,uking::ui::Manager::applyPadRepeatSettings
 0x0000007100a7041c,U,005840,uking::ui::Manager::loadStaticInfo
 0x0000007100a71aec,U,000968,uking::ui::Manager::parseLocations
