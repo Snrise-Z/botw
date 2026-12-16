@@ -18,8 +18,8 @@ private:
         /* 0x04 */ SpinLock lock;
     };
 
-    /* 0x34 */ u8 mPayload;
+    /* 0x34 */ Payload mPayload;
 };
-KSYS_CHECK_SIZE_NX150(MessageReceiverNoSleepSchedule, 0x38);
+KSYS_CHECK_SIZE_NX150(MessageReceiverNoSleepSchedule, 0x40);
 
 }  // namespace uking::act

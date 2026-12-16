@@ -5,8 +5,6 @@ namespace uking::action {
 
 CameraEventAnimFlow::CameraEventAnimFlow(const InitArg& arg) : CameraEventAnimFlowBase(arg) {}
 
-CameraEventAnimFlow::~CameraEventAnimFlow() {}
-
 void CameraEventAnimFlow::loadEventParamsImpl_() {
     CameraEventAnimBase::loadEventParamsImpl_();
 

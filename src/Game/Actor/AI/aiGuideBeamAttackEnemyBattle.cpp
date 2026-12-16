@@ -2,6 +2,9 @@
 
 namespace uking::ai {
 
+// NON_MATCHING: codegen only - the eft::Effect member's xlink handles are zeroed with separate
+// 8-byte and 4-byte stores, whereas the original zeroes the full 16-byte handles including their
+// padding; the values and all other code are identical.
 GuideBeamAttackEnemyBattle::GuideBeamAttackEnemyBattle(const InitArg& arg)
     : BreathAttackEnemyBattle(arg) {}
 

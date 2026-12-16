@@ -1,5 +1,9 @@
 #include "KingSystem/System/UI/euiButtonBase.h"
 
+#include "KingSystem/System/UI/euiButtonGroup.h"
+#include "KingSystem/System/UI/euiLayoutEx.h"
+#include "KingSystem/System/UI/euiScreen.h"
+
 namespace eui {
 
 const char* ButtonBase::getClassName() const {
@@ -63,6 +67,63 @@ void ButtonBase::Update(f32) {
 
 void ButtonBase::SetActive(bool active) {
     mFlags = active ? (mFlags | Flag_Active) : (mFlags & ~Flag_Active);
+}
+
+// NON_MATCHING: the compiler expands the front insertion of the active button list as the
+// mirrored link sequence (it relinks through the head of the list instead of the previous link
+// of the button), schedules the queue size store after the link check and instantiates the
+// "queue is full" test as a comparison of the queue size against four instead of three.
+void ButtonBase::On() {
+    if ((mFlags & Flag_On) == 0 || !IsActive())
+        return;
+    addRequest(Request::On);
+}
+
+// NON_MATCHING: see On().
+void ButtonBase::Off() {
+    if ((mFlags & Flag_Off) == 0)
+        return;
+    addRequest(Request::Off);
+}
+
+// NON_MATCHING: see On().
+void ButtonBase::Down() {
+    if ((mFlags & Flag_Down) == 0 || !IsActive())
+        return;
+    addRequest(Request::Down);
+}
+
+// NON_MATCHING: see On().
+void ButtonBase::Cancel() {
+    if ((mFlags & Flag_Cancel) == 0)
+        return;
+    addRequest(Request::Cancel);
+}
+
+void ButtonBase::addRequest(Request request) {
+    const u8 value = static_cast<u8>(request);
+
+    // A request that is already queued drops every request that was queued after it, and the new
+    // queue size is the position right behind the request that ends the search.
+    s32 i = 0;
+    for (;;) {
+        if (i >= mStateQueueSize) {
+            if (mStateQueueSize > 3)
+                break;
+            mStateQueue[mStateQueueSize] = value;
+            i = mStateQueueSize + 1;
+            break;
+        }
+        const u8 queued = mStateQueue[i];
+        ++i;
+        if (queued == value)
+            break;
+    }
+    mStateQueueSize = i;
+
+    // The screen only updates the buttons that are in the active button list of its group.
+    if (!mLink.IsLinked())
+        mLayout->mScreen->getButtonGroup()->AddActiveButton(*this);
 }
 
 bool ButtonBase::ProcessOn() {

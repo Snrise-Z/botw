@@ -1,5 +1,7 @@
 #include "gsys/gsysMaskedSpotLight.h"
 
+#include <utility/aglDevTools.h>
+
 #include "KingSystem/Graphics/aglLightPrePass.h"
 
 namespace gsys {
@@ -73,6 +75,23 @@ void MaskedSpotLight::drawDebugImpl_(agl::DrawContext*, const sead::Matrix34f&,
 
 s32 MaskedSpotLight::getTypeID() const {
     return sTypeInfo->id;
+}
+
+// NON_MATCHING: the instruction sequence is identical; the original reserves 0x110 bytes of unused
+// stack and saves one extra callee-saved register, so only the stack offset of the SafeString
+// temporaries differs.
+void MaskedSpotLight::genMessageMaskedLight(sead::hostio::Context* context) {
+    mIsEnableSpecular.genMessageParameter(context, mIsEnableSpecular.getMeta());
+    mPosition.genMessageParameter(context, mPosition.getMeta());
+    mDirection.genMessageParameter(context, mDirection.getMeta());
+    mDiffuseColor.genMessageParameter(context, mDiffuseColor.getMeta());
+    mSpecularColor.genMessageParameter(context, mSpecularColor.getMeta());
+    mIsSpecColIsDiffCol.genMessageParameter(context, mIsSpecColIsDiffCol.getMeta());
+    mIntensity.genMessageParameter(context, "Min=0");
+    mAngle.genMessageParameter(context, "Min=0.01, Max=1.57");
+    mLength.genMessageParameter(context, agl::utl::DevTools::getStringMinMax(0.0f, 10.0f));
+    mDistDamp.genMessageParameter(context, "Min=0");
+    mAngleDamp.genMessageParameter(context, "Min=0");
 }
 
 void MaskedSpotLight::listenPropertyEventMaskedLight(const sead::hostio::PropertyEvent*,
