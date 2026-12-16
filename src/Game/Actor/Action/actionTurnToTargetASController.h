@@ -24,6 +24,9 @@ public:
     void leave() override;
     void loadParams() override;
 
+    /// Writes the position the actor should turn towards to @a out.
+    virtual void getTargetPos(sead::Vector3f* out);
+
 protected:
     // static_param "AngSpd"
     /* 0x18 */ const f32* mAngSpd_s{};

@@ -17,8 +17,9 @@ public:
     explicit AssassinBossIronBallAtkController(ksys::act::ai::ActionBase* owner);
     ~AssassinBossIronBallAtkController() override = default;
 
-    void leave() override;
+    void getTargetPos(sead::Vector3f* out) override;
 
+    /// The position that getTargetPos hands back; set by the owning action in calc_.
     // 0x5c
     sead::Vector3f mTargetPos{};
 };

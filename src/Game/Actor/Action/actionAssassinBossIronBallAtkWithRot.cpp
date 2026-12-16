@@ -16,7 +16,7 @@ AssassinBossIronBallAtkWithRot::AssassinBossIronBallAtkWithRot(const InitArg& ar
 AssassinBossIronBallAtkWithRot::~AssassinBossIronBallAtkWithRot() {
     // The explicit member destruction keeps the vtable pointer store that the original destructor
     // performs; the compiler would otherwise elide it as the destructor body is otherwise empty.
-    mCentralAnchorName_s.~SafeStringBase<char>();
+    mCentralAnchorName_s.~SafeStringBase();
 }
 
 bool AssassinBossIronBallAtkWithRot::init_(sead::Heap* heap) {
