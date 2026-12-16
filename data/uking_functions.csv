@@ -53331,7 +53331,7 @@ Address,Quality,Size,Name
 0x00000071008a9460,O,000680,_ZN5uking5event5Actor20prepareActorForEventEv
 0x00000071008a9708,U,001408,uking::event::Actor::setupOwnedHorseActors
 0x00000071008a9c88,U,000628,uking::event::Actor::requestCreateActor
-0x00000071008a9efc,U,000716,uking::event::createOwnedHorseOrEquipmentForEvent
+0x00000071008a9efc,O,000716,_ZN5uking5event35createOwnedHorseOrEquipmentForEventEPN4ksys3act5ActorERKN4sead14SafeStringBaseIcEEPNS5_4HeapEPNS1_3evt14ActorCreateArgEPNS2_13InstParamPackE
 0x00000071008aa1c8,U,000596,uking::event::Actor::findActorInWorld
 0x00000071008aa41c,O,000204,_ZNK5uking5event5Actor27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071008aa4e8,O,000092,_ZNK5uking5event5Actor18getRuntimeTypeInfoEv
@@ -53359,7 +53359,7 @@ Address,Quality,Size,Name
 0x00000071008abf48,M,000304,_ZN5uking5event8EventMgr10setSpeakerEPN4ksys3act5ActorE
 0x00000071008ac078,m,000136,_ZN5uking5event8EventMgr23setEventResourceLoadingEi
 0x00000071008ac100,O,000024,_ZN5uking5event8EventMgr19setMoviePlayingFlagEb
-0x00000071008ac118,U,000048,uking::event::isActiveEventByte3FlagSet
+0x00000071008ac118,O,000048,_ZN5uking5event25isActiveEventByte3FlagSetEv
 0x00000071008ac148,O,000116,_ZN5uking5event8EventMgr15unregisterEventEPN4ksys3evt5EventE
 0x00000071008ac1bc,m,000228,_ZN5uking5event8EventMgr13registerEventEPN4ksys3evt5EventE
 0x00000071008ac2a0,O,000068,_ZN4ksys4game11SpeakerInfoD0Ev
@@ -53373,13 +53373,13 @@ Address,Quality,Size,Name
 0x00000071008ac878,O,000364,_ZN5uking5event15GameEventSystem17getMapStartPosMtxEPN4sead8Matrix34IfEERKNS2_14SafeStringBaseIcEES9_
 0x00000071008ac9e4,O,000420,_ZN5uking5event15GameEventSystem27calcEventSystemAndFadeColorEv
 0x00000071008acb88,O,000036,_ZN5uking5event15GameEventSystem17startOrStopRumbleEii
-0x00000071008acbac,U,002308,uking::event::gameEventSystemQueryHandler
-0x00000071008ad4b0,U,000512,uking::event::getItemGetDemoGrade
-0x00000071008ad6b0,U,000408,uking::event::isTargetActorNameMatch
-0x00000071008ad848,U,000140,uking::event::isProfileWeaponBow
-0x00000071008ad8d4,U,000140,uking::event::isProfileArmor
-0x00000071008ad960,U,000140,uking::event::isProfileWeaponShield
-0x00000071008ad9ec,U,000348,uking::event::isProfileWeaponSwordOrSpear
+0x00000071008acbac,M,002308,_ZN5uking5event27gameEventSystemQueryHandlerERKN4evfl8QueryArgE
+0x00000071008ad4b0,M,000512,_ZN5uking5event19getItemGetDemoGradeEPN4ksys3act5ActorEPKN4evfl13ParamAccessorE
+0x00000071008ad6b0,M,000408,_ZN5uking5event22isTargetActorNameMatchEPN4ksys3act5ActorEPKN4evfl13ParamAccessorE
+0x00000071008ad848,O,000140,_ZN5uking5event18isProfileWeaponBowERKN4sead14SafeStringBaseIcEE
+0x00000071008ad8d4,O,000140,_ZN5uking5event14isProfileArmorERKN4sead14SafeStringBaseIcEE
+0x00000071008ad960,O,000140,_ZN5uking5event21isProfileWeaponShieldERKN4sead14SafeStringBaseIcEE
+0x00000071008ad9ec,O,000348,_ZN5uking5event27isProfileWeaponSwordOrSpearERKN4sead14SafeStringBaseIcEE
 0x00000071008adb48,U,000500,sinit_evtGameEventSystemQuery
 0x00000071008add3c,U,000032,uking::event::EventPlayer::ctor
 0x00000071008add5c,U,000084,uking::event::EventPlayer::dtor
@@ -53391,7 +53391,7 @@ Address,Quality,Size,Name
 0x00000071008ae2a8,U,000372,uking::event::EventPlayer::openFadeDemoScreen
 0x00000071008ae41c,U,000552,uking::event::EventPlayer::openFadeScreen
 0x00000071008ae644,U,000116,uking::event::EventPlayer::resetFadeDemoScreen
-0x00000071008ae6b8,U,000120,uking::event::closeFadeAndFadeStatus
+0x00000071008ae6b8,O,000120,_ZN5uking5event22closeFadeAndFadeStatusEv
 0x00000071008ae730,U,000232,uking::event::EventPlayer::reopenFadeScreen
 0x00000071008ae818,U,000220,uking::event::EventPlayer::reopenFadeDemoScreen
 0x00000071008ae8f4,U,000052,uking::event::EventPlayer::closeFadeDemoScreen
@@ -53404,7 +53404,7 @@ Address,Quality,Size,Name
 0x00000071008aeac4,U,000120,uking::event::EventPlayer::closeFadeScreens
 0x00000071008aeb3c,U,001852,uking::event::EventPlayerFlowchart::checkReadyToPlay
 0x00000071008af278,U,000068,uking::event::EventPlayer::registerEventIfNeeded
-0x00000071008af2bc,U,000028,uking::event::setAutoDimEnabled
+0x00000071008af2bc,O,000028,_ZN5uking5event17setAutoDimEnabledEPNS0_11EventPlayerEb
 0x00000071008af2d8,U,000224,uking::event::EventPlayer::holdTerrainForEvent
 0x00000071008af3b8,U,000148,uking::event::EventPlayer::getMovieDemoState
 0x00000071008af44c,U,000184,uking::event::EventPlayer::releaseTerrainHoldForEvent
@@ -76039,7 +76039,7 @@ Address,Quality,Size,Name
 0x0000007100db1f44,m,000396,_ZN4ksys3evt7Manager27checkActiveContextEventNameERKN4sead14SafeStringBaseIcEES6_
 0x0000007100db20d0,U,000112,EventMgr::__auto11
 0x0000007100db2140,U,000236,EventMgr::__auto3
-0x0000007100db222c,U,000076,EventMgr::__auto7
+0x0000007100db222c,O,000076,_ZNK4ksys3evt7Manager28getActiveEventForEventSystemEv
 0x0000007100db2278,O,000048,_ZN4ksys3evt7Manager30getBaseProcLinkFromActiveEventERKN4sead14SafeStringBaseIcEES6_
 0x0000007100db22a8,U,000152,EventMgr::__auto5
 0x0000007100db2340,O,000028,_ZN4ksys3evt7Manager23setNoDeleteCurrentActorEb

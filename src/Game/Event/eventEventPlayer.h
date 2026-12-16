@@ -16,6 +16,15 @@ class Event;
 
 namespace uking::event {
 
+class EventPlayer;
+
+/// Closes the fade screen that is used for the event demo and clears the fade status.
+void closeFadeAndFadeStatus();
+
+/// Enables or disables the screen auto-dim while an event is running.
+/// The first argument is not used but occupies the leading argument slot.
+void setAutoDimEnabled(EventPlayer* player, bool enabled);
+
 /// Implements the event flow logic of an event that was started by the event system.
 class EventPlayer : public ksys::evt::EventFlowControl {
 public:
