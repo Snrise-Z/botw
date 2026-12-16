@@ -190,6 +190,7 @@ target_sources(uking PRIVATE
   actionASPlaySimpleAnmDriven.h
   actionAssassinBossIronBallAppear.cpp
   actionAssassinBossIronBallAppear.h
+  actionAssassinBossIronBallAtkController.h
   actionAssassinBossIronBallAtkWithRot.cpp
   actionAssassinBossIronBallAtkWithRot.h
   actionAssassinBossIronBallAttack.cpp
@@ -3124,6 +3125,7 @@ target_sources(uking PRIVATE
   actionTurnToActorBase.h
   actionTurnToEmptySpace.cpp
   actionTurnToEmptySpace.h
+  actionTurnToTargetASController.h
   actionTurnWithAS.cpp
   actionTurnWithAS.h
   actionUKingEmitEffectLoopAction.cpp

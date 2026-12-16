@@ -1185,7 +1185,7 @@ bool ResourceUnit::destroyResource() {
 
     if (auto* ksys_resource = sead::DynamicCast<ksys::res::Resource>(resource)) {
         mStatus = Status::ResourceDestroying;
-        if (!ksys_resource->m7()) {
+        if (!ksys_resource->release()) {
             mStatus = Status::ResourceDestroyPending;
             stubbedLogFunction();
             return false;

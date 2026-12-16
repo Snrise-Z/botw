@@ -17,10 +17,16 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void updateAttClients() override;
+    sead::SafeString& getAttClientNameMaybe() override;
+    void updateNoticeDoAttClient() override;
+
     // static_param at offset 0xe8
     sead::SafeString mGetAttKeyForGuardian_s{};
     // map_unit_param at offset 0xf8
     const int* mTresasureSpotType_m{};
 };
+KSYS_CHECK_SIZE_NX150(TreasureSpot, 0x100);
 
 }  // namespace uking::ai
