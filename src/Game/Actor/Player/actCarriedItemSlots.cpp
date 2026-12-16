@@ -7,9 +7,11 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadScopedLock.h>
 #include <random/seadGlobalRandom.h>
+#include "Game/Actor/Player/actPauseMenuPlayer.h"
 #include "Game/Actor/Player/actPlayerCarryBoxMgr.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/actActorInstParams.h"
+#include "Game/OnUiActorMgr.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
@@ -23,6 +25,8 @@
 #include "KingSystem/Physics/System/physSystem.h"
 
 namespace uking {
+
+sead::Vector2f sUiCarriedItemBoneOffset{0.0f, 0.0f};
 
 CarriedItemSlots::CarriedItemSlots(ksys::act::BaseProc* proc) : TListNode(this) {
     mBoxActorLink.acquire(proc, false);
@@ -285,6 +289,85 @@ bool CarriedItemSlots::calcItemMtxForDemo(sead::Matrix34f* out, s32 index) {
     out->m[0][3] = translation.x - inv_rate * slot->getDemoOffset().x;
     out->m[1][3] = translation.y - inv_rate * slot->getDemoOffset().y;
     out->m[2][3] = translation.z - inv_rate * slot->getDemoOffset().z;
+
+    return true;
+}
+
+// NON_MATCHING: pure codegen difference. The compiler allocated the object pointers, the bone
+// validity flags and the matrix temporaries to different registers, kept the whole function in a
+// smaller stack frame (it does not spill the extra rotation register the original saved), and
+// materialised a couple of address/flag constants with different instructions, so the function is
+// a few dozen bytes shorter. The computations, branches, calls and matrices are identical.
+bool CarriedItemSlots::calcItemMtxOnUiActor(sead::Matrix34f* out, s32 index) {
+    const auto lock = sead::makeScopedLock(mCriticalSection);
+
+    if (index >= mUsedSlots.size())
+        return false;
+
+    auto* slot = mUsedSlots[index];
+    if (!slot)
+        return false;
+
+    auto* mgr = PlayerCarryBoxMgr::instance();
+    if (!mgr)
+        return false;
+
+    auto* ui_actor_mgr = OnUiActorMgr::instance();
+    if (!ui_actor_mgr)
+        return false;
+
+    auto* ui_actor = ui_actor_mgr->getPlayer();
+    if (!ui_actor)
+        return false;
+
+    if (ui_actor->getActorFlags2().isAnyOn(
+            {ksys::act::Actor::ActorFlag2::Invisible, ksys::act::Actor::ActorFlag2::IsDeleted}))
+        return false;
+
+    auto* model = ui_actor->getModel();
+    if (!model)
+        return false;
+
+    if (!mBoneAccessKey.isValid())
+        mBoneAccessKey.search(model, sead::SafeString("Spine_2"));
+
+    const bool has_bone = mBoneAccessKey.isValid();
+    if (has_bone) {
+        const gsys::BoneAccessKey& key = mBoneAccessKey.getKey();
+        model->getUnits()[key.model_unit_index]->mModelUnit->getBoneWorldMatrix(out,
+                                                                                key.bone_index);
+
+        // Remap the bone's axes to the axes the item is laid out along.
+        sead::Vector3f base0;
+        sead::Vector3f base1;
+        sead::Vector3f base2;
+        out->getBase(base0, 0);
+        out->getBase(base1, 1);
+        out->getBase(base2, 2);
+        out->setBase(0, base2);
+        out->setBase(1, base0);
+        out->setBase(2, base1);
+    } else {
+        *out = ui_actor->getMtx();
+    }
+
+    sead::Vector3f pos;
+    mgr->getItemUiOffset(&pos, sead::Mathi::clamp(getNumItems(), 1, 5), index);
+
+    if (has_bone) {
+        pos.y += sUiCarriedItemBoneOffset.x;
+        pos.z += sUiCarriedItemBoneOffset.y;
+    }
+
+    pos.rotate(*out);
+
+    sead::Matrix34f rot;
+    rot.makeR(mgr->getItemPutRotate(index));
+    out->setMul(*out, rot);
+
+    out->m[0][3] = pos.x + out->m[0][3];
+    out->m[1][3] = pos.y + out->m[1][3];
+    out->m[2][3] = pos.z + out->m[2][3];
 
     return true;
 }
