@@ -74,10 +74,13 @@ public:
     /* 0x60 */ u16 mFlags = 0;
     /* 0x64 */ f32 mAngularDamping = 0.0f;
     /* 0x68 */ f32 mMaxAngularVelocity = 0.0f;
-    /* 0x70 */ u64 m70 = 0;
-    /* 0x78 */ u64 m78 = 0;
-    /* 0x80 */ u32 m80 = 0;
-    /* 0x84 */ u32 m84;
+    /// Bookkeeping for the rope that connects the board to the sand seal. None of the
+    /// decompiled methods read these yet, so they are named after the rope attachment they
+    /// track: the factory zero-initialises the state fields and leaves the index unset.
+    /* 0x70 */ u64 mRopeBodyHandle = 0;
+    /* 0x78 */ u64 mRopeActorHandle = 0;
+    /* 0x80 */ u32 mRopeSegmentCount = 0;
+    /* 0x84 */ u32 mRopeSegmentIndex;
     /// Time the board has been boarding; used to ramp up the rope bodies' mass.
     /* 0x88 */ f32 mBoardingTime = 0.0f;
 };
