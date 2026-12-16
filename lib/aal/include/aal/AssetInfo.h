@@ -10,6 +10,7 @@
 namespace aal {
 
 class MarkerInfo;
+class IStreamFilePathProvider;
 
 /// Resolved information for a single audio asset.
 class AssetInfo {
@@ -61,8 +62,8 @@ public:
             u8 mReservedFlags : 5;     // 0x11
         };
     };
-    u8 _12[6];        // 0x12
-    const void* _18;  // 0x18
+    u8 _12[6];                                         // 0x12
+    IStreamFilePathProvider* mStreamFilePathProvider;  // 0x18
 };
 
 KSYS_CHECK_SIZE_NX150(AssetInfo, 0x20);
