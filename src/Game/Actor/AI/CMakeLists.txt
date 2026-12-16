@@ -970,6 +970,8 @@ target_sources(uking PRIVATE
   aiGyroActivateTerminal.h
   aiHangedLamp.cpp
   aiHangedLamp.h
+  aiHasConfiguredTagActorFilter.cpp
+  aiHasConfiguredTagActorFilter.h
   aiHasPreActorSelect.cpp
   aiHasPreActorSelect.h
   aiHaveNoWeaponSelector.cpp

@@ -18,6 +18,12 @@ public:
 protected:
     void calc_() override;
 
+public:
+    /// Writes the actor's linear and angular velocity, scaled to the fixed timestep, to @a vel and
+    /// @a angVel.
+    virtual void calcDieVelocities(sead::Vector3f* vel, sead::Vector3f* angVel) const;
+
+protected:
     // aitree_variable at offset 0x20
     sead::Vector3f* mForceSetDropPos_a{};
 };

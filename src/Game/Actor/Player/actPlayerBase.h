@@ -59,6 +59,10 @@ public:
     static bool isPullSwordFailingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isCutReverseActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Returns whether player control is active for the player referenced by @a accessor, i.e. it
+    /// has not been taken away by an event or a cutscene.
+    static bool isPlayerControlActiveMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// The player's fire resistance level.
     s32 getFireResistantLevel();
 
