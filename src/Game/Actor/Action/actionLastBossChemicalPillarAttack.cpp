@@ -23,6 +23,9 @@ LastBossChemicalPillarAttack::LastBossChemicalPillarAttack(const InitArg& arg)
 
 LastBossChemicalPillarAttack::~LastBossChemicalPillarAttack() = default;
 
+// NON_MATCHING: the last damage type comparison is turned into a conditional select instead of a
+// compare-and-branch chain, and the early return is emitted as its own block instead of falling
+// into the shared false-return block. The compared damage types are identical.
 bool LastBossChemicalPillarAttack::isChangeable() const {
     auto* damage_mgr = uking::act::getDamageMgrDerived(mActor);
     if (!damage_mgr)
@@ -37,6 +40,8 @@ bool LastBossChemicalPillarAttack::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
+// NON_MATCHING: the stores that reset the wait timer are emitted in a different order (the
+// time rate before the value pair); the stored values are identical.
 void LastBossChemicalPillarAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     mPillarCount = 0;
     mCreateIntervalTimer.reset(*mCreateInterval_s);
@@ -47,6 +52,10 @@ void LastBossChemicalPillarAttack::enter_(ksys::act::ai::InlineParamPack* params
     mWaitTimer.reset(300.0f);
 }
 
+// NON_MATCHING: local variables are given different stack slots, the loads, negations and
+// normalisations inside the rotation matrix update are scheduled differently, and one float
+// comparison is encoded as an equivalent conditional branch. Every call and the control flow
+// are identical.
 void LastBossChemicalPillarAttack::calc_() {
     if (isFinishedAS(0, 0)) {
         if (mIsEnding) {
@@ -66,7 +75,7 @@ void LastBossChemicalPillarAttack::calc_() {
     if (damage_mgr && damage_mgr->getDamageType() == 0xc) {
         mIsGuarding = true;
         ksys::xlink::xlinkSearchAndEmit(mActor, "ShieldDamage", ksys::xlink::SearchType::Both,
-                                       nullptr);
+                                        nullptr);
         playAS("GuardShock", false, 0, 0, -1.0f);
     }
 
@@ -128,8 +137,8 @@ void LastBossChemicalPillarAttack::calc_() {
     dir.normalize();
     ksys::util::projectOnPlane(&dir, dir, up);
 
-    uking::act::rotateMatrixTowardsDir(&mRotationMatrix, dir, up, true, 0.16f,
-                                       sead::Mathf::pi2(), 0.0f);
+    uking::act::rotateMatrixTowardsDir(&mRotationMatrix, dir, up, true, 0.16f, sead::Mathf::pi2(),
+                                       0.0f);
     uking::act::setCharacterControllerRotationMatrix(&mRotationMatrix, cc);
 }
 
@@ -164,6 +173,7 @@ void LastBossChemicalPillarAttack::loadParams_() {
     getStaticParam(&mPillarYOffset_s, "PillarYOffset");
 }
 
+// NON_MATCHING: the callee-saved registers that hold the actor and the part index are swapped.
 void LastBossChemicalPillarAttack::acquireIronPileActor(
     s32 index, ksys::act::ActorLinkConstDataAccess* accessor) {
     auto* enemy = sead::DynamicCast<uking::act::Enemy>(mActor);
@@ -178,6 +188,8 @@ void LastBossChemicalPillarAttack::acquireIronPileActor(
     ksys::act::acquireActor(&ksys::act::getActorPartsActor(parts, name), accessor);
 }
 
+// NON_MATCHING: the early return value is moved into the shared return variable instead of being
+// returned directly.
 s32 LastBossChemicalPillarAttack::getNextIronPileIndex() {
     const s32 start_index = mPillarCount;
     if (mLastIronPileIndex != -1)
