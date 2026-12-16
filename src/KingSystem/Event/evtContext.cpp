@@ -156,12 +156,12 @@ bool Context::calc() {
             s32 index;
             bool found = false;
             if (!(getCurrentEvent()->getFlagsDirect() & 0x100000)) {
-                index = x_3(sead::SafeString(flow_name), sead::SafeString(flow_name));
+                index = findEventIndex(sead::SafeString(flow_name), sead::SafeString(flow_name));
                 found = true;
             } else {
                 while (!flow_name.isEmpty()) {
-                    index =
-                        x_3(sead::SafeString(flow_name.cstr()), sead::SafeString(flow_name.cstr()));
+                    index = findEventIndex(sead::SafeString(flow_name.cstr()),
+                                           sead::SafeString(flow_name.cstr()));
                     Event* event = mEvents.at(index);
                     if (!(event->getFlagsDirect() & 0x100000)) {
                         found = true;
@@ -210,7 +210,7 @@ bool Context::calc() {
         getCurrentEvent()->exitEventMaybe();
 
     sCurrentEvent = getCurrentEvent();
-    getCurrentEvent()->x_5(prev_event);
+    getCurrentEvent()->updateAwareness(prev_event);
 
     evfl::ActionDoneHandler& handler = getCurrentEventUnchecked()->mActionDoneHandler1;
     if (handler.IsFlowchart()) {
@@ -294,7 +294,8 @@ void Context::callDemoFromEventFlow(const sead::SafeString& flow_name,
         return;
     }
 
-    const s32 index = x_3(sead::SafeString(flow_name.cstr()), sead::SafeString(entry_point.cstr()));
+    const s32 index =
+        findEventIndex(sead::SafeString(flow_name.cstr()), sead::SafeString(entry_point.cstr()));
 
     Event* event = getCurrentEvent();
     event->mActionDoneHandler1 = std::move(*handler);

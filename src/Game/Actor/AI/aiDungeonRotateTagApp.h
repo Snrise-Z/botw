@@ -24,7 +24,8 @@ public:
     virtual void applyRotateCase1() {}
     virtual void applyRotateCase2() {}
     virtual void applyRotateCase3() {}
-    virtual void m42() {}
+    /// Empty virtual hook; never called or overridden in the decompiled game code.
+    virtual void applyRotateCaseDefault() {}
     virtual void setRotationGdtFlags(int flag) {}
     virtual void endRotation();
     virtual void startRotation();
