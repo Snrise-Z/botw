@@ -17,6 +17,12 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    bool shouldChangeToSecondAction() const override;
+
+    // 0x50
+    bool mIsHit{};
 };
+KSYS_CHECK_SIZE_NX150(SeqAtHitAction, 0x58);
 
 }  // namespace uking::ai
