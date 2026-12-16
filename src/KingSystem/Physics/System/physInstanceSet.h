@@ -4,6 +4,7 @@
 #include <container/seadListImpl.h>
 #include <container/seadObjArray.h>
 #include <container/seadPtrArray.h>
+#include <container/seadTList.h>
 #include <hostio/seadHostIONode.h>
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Physics/RigidBody/physRigidBody.h"
@@ -139,6 +140,13 @@ public:
             return nullptr;
         return mContactPointInfo[idx];
     }
+    /// Adds @a node to the list of the instance's extra rigid bodies.
+    void addRigidBodyNode(sead::TListNode<RigidBody*>* node) { mList.pushBack(node); }
+
+    /// Performs an operation on the instance's rigid bodies that has not been decompiled yet.
+    /// The body (0x7100fbb29c) has not been decompiled yet; only its signature is known.
+    void sub_7100FBB29C();
+
     void sub_7100FBD284(const sead::Matrix34f& mtx);
     void sub_7100FBC890(const sead::Matrix34f& mtx, bool a2, bool a3);
     s32 sub_7100FBDA2C(const sead::SafeString& name) const;

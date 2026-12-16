@@ -16,9 +16,14 @@ public:
     /// together with the render unit's per-shape hints.
     u8 getShaderAssignType() const { return mShaderAssignType; }
 
+    /// The index of the view/projection pair the cache is drawn with.
+    u8 getPassViewProjIndex() const { return mPassViewProjIndex; }
+
 private:
-    u8 _00[0x21];          // 0x00
-    u8 mShaderAssignType;  // 0x21
+    u8 _00[0x21];           // 0x00
+    u8 mShaderAssignType;   // 0x21
+    u8 _22[0x39 - 0x22];    // 0x22
+    u8 mPassViewProjIndex;  // 0x39
 };
 
 }  // namespace gsys
