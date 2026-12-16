@@ -39,9 +39,10 @@ public:
 
 protected:
     u16 mBindFlagIndex = 0;  // 0x08
-    /// Set while the bind flags below are waiting to be applied to the animation object.
-    u16 mStateFlags = 1;          // 0x0a
-    sead::Buffer<u8> mBindFlags;  // 0x10
+    /// Set while the bind flags below are waiting to be applied to the animation object; cleared
+    /// by apply().
+    mutable u16 mStateFlags = 1;  // 0x0a
+    sead::Buffer<s8> mBindFlags;  // 0x10
 };
 
 }  // namespace gsys

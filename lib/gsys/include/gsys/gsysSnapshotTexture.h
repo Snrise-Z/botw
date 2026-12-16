@@ -3,7 +3,9 @@
 #include <basis/seadTypes.h>
 #include <container/seadListImpl.h>
 #include <container/seadPtrArray.h>
+#include <gfx/seadCamera.h>
 #include <math/seadMatrix.h>
+#include <math/seadVector.h>
 
 #include <gsys/gsysSnapshotTextureList.h>
 
@@ -43,18 +45,19 @@ private:
     agl::TextureData* mTextureData;  // 0x030
     u8 _38[0x40 - 0x38];             // 0x038
     sead::PtrArray<Model> mModels;   // 0x040
-    u8 _50[0x68 - 0x50];             // 0x050
+    /// Camera pose that retake() copies into mCamera before refreshing its view matrix.
+    sead::Vector3f mPos;  // 0x050
+    sead::Vector3f mAt;   // 0x05c
     /// The parameters of the perspective projection used while mUseDirectView is not set.
     f32 mNear;            // 0x068
     f32 mFar;             // 0x06c
     f32 mFovyRad;         // 0x070
-    u8 _74[0x90 - 0x74];  // 0x074
-    /// The camera matrix that goes with the perspective projection built from mNear, mFar and
-    /// mFovyRad.
-    sead::Matrix34f mViewMatrix;  // 0x090
-    u8 _c0[0xe8 - 0xc0];          // 0x0c0
-    SnapshotTextureMgr* mMgr;     // 0x0e8
-    /// The camera matrix used instead of mViewMatrix while mUseDirectView is set.
+    u8 _74[0x88 - 0x74];  // 0x074
+    /// Look-at camera whose matrix is the view matrix that goes with the perspective projection
+    /// built from mNear, mFar and mFovyRad; retake() updates its pose.
+    sead::LookAtCamera mCamera;  // 0x088
+    SnapshotTextureMgr* mMgr;    // 0x0e8
+    /// The camera matrix used instead of the view matrix of mCamera while mUseDirectView is set.
     sead::Matrix34f mDirectViewMatrix;  // 0x0f0
     /// The projection matrix used instead of the perspective projection while mUseDirectView is
     /// set.

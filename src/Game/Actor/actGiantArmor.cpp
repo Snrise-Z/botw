@@ -54,7 +54,7 @@ void GiantArmor::preCalc() {
     auto* as_list = mASList;
     for (s32 a = 2; a >= 0; --a) {
         for (s32 b = 2; b >= 0; --b) {
-            const sead::SafeString& name = owner_as_list->x_1(a, b);
+            const sead::SafeString& name = owner_as_list->getCurrentASName(a, b);
             if (name.isEmpty())
                 continue;
             if (!as_list->hasAS(name))
