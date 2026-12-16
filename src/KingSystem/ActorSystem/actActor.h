@@ -64,6 +64,10 @@ class CharacterController;
 class NavMeshCharacter;
 }  // namespace phys
 
+namespace reaction {
+class ContactReactionUnit;
+}  // namespace reaction
+
 namespace chm {
 class Object;
 }  // namespace chm
@@ -105,7 +109,7 @@ class Chemical;
 class ImpulseBaseProcLink;
 class IDamageManager;
 class LodState;
-class ModelBindInfo;
+class ActorBind;
 class PlayerArmors;
 class Schedule;
 
@@ -322,6 +326,8 @@ public:
     /// Sets the actor's model scale ratio (used by the Korok pot launch animation).
     void x_9(f32 value);
     phys::InstanceSet* getPhysics() const { return mPhysics; }
+    /// The contact reaction unit that handles this actor's field reactions, if any.
+    reaction::ContactReactionUnit* getContactReactionUnit() const { return mContactReactionUnit; }
 
     void clearFlag(ActorFlag flag);
     bool checkFlag(ActorFlag flag) const;
@@ -337,10 +343,10 @@ public:
 
     /// Binds `info` to this actor, unless binding has already been locked with
     /// ActorFlag::IsModelBindInfoLocked.
-    void setModelBindInfo(ModelBindInfo* info);
+    void setModelBindInfo(ActorBind* info);
     /// Clears the model bind info, unless binding has already been locked with
     /// ActorFlag::IsModelBindInfoLocked.
-    void clearModelBindInfo(ModelBindInfo* info);
+    void clearModelBindInfo(ActorBind* info);
 
     bool deleteEx(DeleteType type, DeleteReason reason, bool* ok = nullptr);
 
@@ -651,7 +657,7 @@ protected:
     /* 0x4b4 */ sead::Vector3f _4b4{0, 0, 0};
     /* 0x4c0 */ sead::Vector3f mEnterCalcPos{0, 0, 0};
 
-    /* 0x4d0 */ ModelBindInfo* mModelBindInfo = nullptr;
+    /* 0x4d0 */ ActorBind* mModelBindInfo = nullptr;
     /* 0x4d8 */ void* _4d8 = nullptr;
     /* 0x4e0 */ gsys::Model* mModel = nullptr;
     /* 0x4e8 */ float _4e8 = 1.0;
@@ -718,7 +724,7 @@ protected:
     /* 0x6a0 */ void* _6a0 = nullptr;
     /* 0x6a8 */ Chemical* mChemical = nullptr;
     /* 0x6b0 */ phys::Reaction* mReaction = nullptr;
-    /* 0x6b8 */ void* _6b8 = nullptr;
+    /* 0x6b8 */ reaction::ContactReactionUnit* mContactReactionUnit = nullptr;
     /* 0x6c0 */ UMiiModelLink mUMiiModelLink{this};
     /* 0x6d0 */ float _6d0 = 0.0;
     /* 0x6d8 */ void* _6d8 = nullptr;

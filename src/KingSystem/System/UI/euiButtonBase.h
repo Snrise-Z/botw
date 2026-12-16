@@ -22,6 +22,14 @@ public:
         Cancel = 6,
     };
 
+    /// Requests that can be queued for the button's state machine.
+    enum class Request : u8 {
+        On = 0,
+        Off = 1,
+        Down = 2,
+        Cancel = 3,
+    };
+
     enum Flag : u16 {
         Flag_On = 0x0001,
         Flag_Off = 0x0002,
@@ -87,7 +95,9 @@ public:
 
 public:
     State mState;  // 0x38
-    u8 _39;        // 0x39
+    /// Value that the screen forwards to its sound link user (an xlink2 property) when the
+    /// button changes state.
+    u8 mSoundProperty;  // 0x39
 
     u16 mFlags;  // 0x3a
 
@@ -99,6 +109,43 @@ public:
 
     /// Tag that identifies the button, set from the control source.
     s32 mTag;  // 0x44
+
+private:
+    /// Removes the request at the head of the queue.
+    void popRequest() {
+        if (mStateQueueSize > 0) {
+            for (s32 i = 0; i < mStateQueueSize - 1; ++i)
+                mStateQueue[i] = mStateQueue[i + 1];
+            --mStateQueueSize;
+        }
+    }
+
+    /// Processes the request at the head of the queue and removes it once it was accepted.
+    void processRequest() {
+        if (mStateQueueSize == 0)
+            return;
+
+        bool accepted;
+        switch (static_cast<Request>(mStateQueue[0])) {
+        case Request::On:
+            accepted = ProcessOn();
+            break;
+        case Request::Off:
+            accepted = ProcessOff();
+            break;
+        case Request::Down:
+            accepted = ProcessDown();
+            break;
+        case Request::Cancel:
+            accepted = ProcessCancel();
+            break;
+        default:
+            return;
+        }
+
+        if (accepted)
+            popRequest();
+    }
 };
 KSYS_CHECK_SIZE_NX150(ButtonBase, 0x48);
 

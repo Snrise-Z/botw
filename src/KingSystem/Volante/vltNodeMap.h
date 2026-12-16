@@ -19,7 +19,23 @@ public:
     /// out-of-line delegate instantiations.
     using Map = typename NodeMapBase<T>::Map;
 
+    /// Removes the entry with the given name, destroying its value and recycling it into the
+    /// value free list before dropping the node from the map. A missing name is ignored.
+    void erase(const sead::SafeString& name) {
+        sead::Delegate1<NodeMap, T*> destroy(this, &NodeMap::destroyValue);
+        eraseEntry(name, destroy);
+    }
+
 private:
+    void destroyValue(T* value) {
+        value->~T();
+        mFreeList.free(value);
+    }
+
+    /// Locates the entry with the given name and, if it is present, destroys and recycles its
+    /// value through @a destroy before removing the node from the map.
+    void eraseEntry(const sead::SafeString& name, const sead::Delegate1<NodeMap, T*>& destroy);
+
     sead::FreeList mFreeList;  // 0x60
 
     /// Delegate used to erase entries by name; installed by allocBuffer().

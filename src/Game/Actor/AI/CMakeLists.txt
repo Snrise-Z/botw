@@ -1383,8 +1383,19 @@ target_sources(uking PRIVATE
   aiMessageReceiverNestSwarmMaybe.h
   aiMessageReceiverOpenDoor.cpp
   aiMessageReceiverOpenDoor.h
+  aiMessageReceiverPreyDead.cpp
   aiMessageReceiverPreyDead.h
+  aiMessageReceiverPriestBossCloneBulletThrow.cpp
+  aiMessageReceiverPriestBossCloneBulletThrow.h
+  aiMessageReceiverPriestBossIronBallStateMaybe.cpp
+  aiMessageReceiverPriestBossIronBallStateMaybe.h
+  aiMessageReceiverPriestBossModeChanged.cpp
+  aiMessageReceiverPriestBossModeChanged.h
+  aiMessageReceiverPullOut.cpp
+  aiMessageReceiverPullOut.h
   aiMessageReceiverPullOutTreeReady.h
+  aiMessageReceiverPullOutTreeRequest.cpp
+  aiMessageReceiverPullOutTreeRequest.h
   aiMessageReceiverRepairParts.cpp
   aiMessageReceiverRepairParts.h
   aiMessageReceiverRequestShareAwn.cpp
