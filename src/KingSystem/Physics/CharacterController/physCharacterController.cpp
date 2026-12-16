@@ -7,7 +7,7 @@ void CharacterController::setGravityFactor(f32 gravity_factor) {
     mGravityFactor = gravity_factor;
 }
 
-void CharacterController::setGravityEnabled(bool enabled) {
+void CharacterController::setJumping(bool enabled) {
     mFlags2.changeBit(0, enabled);
     mFlags0.setBit(5);
 }

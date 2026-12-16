@@ -67,8 +67,10 @@ void HorseRiddenByEnemyAI::calc_() {
         auto* as = mActor->getASList();
         f32 value;
         if (rideable->mFlags & 1) {
-            const f32 a = as->x_5(0, rideable->getGearSlotMaybe(), ksys::as::getSlotFrame, 0);
-            const f32 b = as->x_5(0, rideable->getGearSlotMaybe(), ksys::as::getSlotFrameRate, 0);
+            const f32 a =
+                as->getSequenceValue(0, rideable->getGearSlotMaybe(), ksys::as::getSlotFrame, 0);
+            const f32 b = as->getSequenceValue(0, rideable->getGearSlotMaybe(),
+                                               ksys::as::getSlotFrameRate, 0);
             mAngryTimer = a * b * *mAngryASPeriods_s;
             if (mAngryTimer > 0.0f) {
                 ksys::Timer::update(&mAngryTimer, -1.0f);

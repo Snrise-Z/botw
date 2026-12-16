@@ -68,9 +68,9 @@ void destroyObjectList(void** list);
 /// Constructs the names of the eight slots stored at @a names.
 void initSlotNames(void* names);
 
-/// Callback used by ASList::x_5 to read the current frame of a sequence slot.
+/// Callback used by ASList::getSequenceValue to read the current frame of a sequence slot.
 f32 getSlotFrame(void* slot);
-/// Callback used by ASList::x_5 to read the frame rate of a sequence slot.
+/// Callback used by ASList::getSequenceValue to read the frame rate of a sequence slot.
 f32 getSlotFrameRate(void* slot);
 
 /// Callback used by ASList::invokeSequenceCallback to test the state of an AS entry.
@@ -132,7 +132,7 @@ public:
 
     /// Finds the sequence at the given indices and invokes @a func on it.
     /// Returns whether the sequence exists and @a func returned true.
-    bool x_7(s32 a1, s32 a2, bool (Sequence::*func)() const) const;
+    bool invokeSequenceFunction(s32 a, s32 b, bool (Sequence::*func)() const) const;
 
     /// Whether the animation on the sequence at (@a set_idx, @a seq_idx) has finished.
     /// No such sequence also counts as finished.
@@ -163,8 +163,11 @@ public:
                          bool (*func)(void*, const void*, s32, bool), s64 sequence_offset,
                          bool only_active) const;
 
-    /// Returns the value the given callback computes for the sequence at the given indices.
-    f32 x_5(s32 a, s32 b, f32 (*callback)(void*), s64 offset);
+    /// Invokes the f32-returning callback @a callback on the sequence at the given indices and
+    /// returns its result, or 0 if the sequence does not exist. @a offset adjusts the object the
+    /// callback is invoked on; when its low bit is set @a callback is a vtable offset rather than a
+    /// function pointer.
+    f32 getSequenceValue(s32 a, s32 b, f32 (*callback)(void*), s64 offset);
     /// Stores @a value on the AS object registered under @a object_idx. Returns whether the object
     /// exists, i.e. whether the value was stored.
     bool setObjectValue(s32 object_idx, s32, f32 value);

@@ -20,7 +20,7 @@ void LargeDamage::enter_(ksys::act::ai::InlineParamPack* params) {
     uking::ai::getDamageImpactDirOrBackwardMaybe(&mImpactDir, mActor, damage_mgr);
 
     if (auto* cc = mActor->getCharacterController())
-        cc->setGravityEnabled(true);
+        cc->setJumping(true);
 
     mSpeedVFR.value = mSpeedVFR.prev_value = 0.5f;
     mTimer.reset(static_cast<f32>(*mActionTime_s), -1.0f);
@@ -53,7 +53,7 @@ void LargeDamage::calc_() {
             mSpeedVFR.updateStats();
 
             playAS("GetUp", false, 0, 0, -1.0f);
-            cc->setGravityEnabled(true);
+            cc->setJumping(true);
             uking::act::dampCharacterControllerAngularVelocity(cc, 0.0f);
             ++mState;
         } else {

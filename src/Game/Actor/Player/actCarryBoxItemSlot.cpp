@@ -228,7 +228,7 @@ void CarryBoxItemSlot::detachActor(ksys::act::Actor* actor) {
             forward.normalize();
             ksys::util::makeMtxFromForwardAndUp(&mtx, forward, sead::Vector3f::ey,
                                                 mBody->getPosition());
-            cc->sub_7100F60500(mtx);
+            cc->setMtxForWarp(mtx);
             cc->setVelocity(sead::Vector3f::zero);
         } else if (mActorBody) {
             mActorBody->setLinearVelocity(mActorBody->getLinearVelocity());
