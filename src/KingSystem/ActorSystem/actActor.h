@@ -266,14 +266,14 @@ public:
     void getHomeMtx(sead::Matrix34f* out) const;
     void getHomePos(sead::Vector3f* pos) const;
     /// Fills @a pos with the actor's world position (offset by its local drop offset).
-    bool x_18(sead::Vector3f* pos) const;
+    bool getWorldPos(sead::Vector3f* pos) const;
     /// Returns whether `body` belongs to the actor's physics instance set.
     bool hasPhysicsBody(phys::RigidBody* body) const;
-    /// Returns whether the current time of day or weather is in one of the actor's LifeCondition
-    /// lists (0x7100ee1d48).
-    bool x_40() const;
-    /// Returns whether the current time of day or weather is in another of the actor's
-    /// LifeCondition lists (0x7100ee1e94).
+    /// Returns whether the current time of day or weather is in the actor's LifeCondition
+    /// resource's "Invalid" lists (0x7100ee1d48).
+    bool isInInvalidTimeAndWeather() const;
+    /// Returns whether the current time of day or weather is in the actor's LifeCondition
+    /// resource's "Delete" lists (0x7100ee1e94).
     bool isInTimeAndWeather() const;
     const sead::Vector3f& getVelocity() const { return mVelocity; }
     const sead::Vector3f& getAngVelocity() const { return mAngVelocity; }
@@ -389,6 +389,8 @@ public:
 
     // FIXME: figure out return types, parameters and names
     virtual bool canWakeUp_() override;
+    /// Called just before the actor is woken up.
+    void preWakeUp(BaseProc::SleepWakeReason reason);
     virtual s32 getMaxLife();
     /// Returns the actor this actor is attached to, or null if there is none.
     virtual Actor* m31();
@@ -404,7 +406,7 @@ public:
     virtual void m41();
     virtual void m42();
     virtual void m43();
-    virtual void m44();
+    virtual void updateNavMeshCharacter(phys::NavMeshCharacter* navmesh);
     /// Returns the actor's nav mesh character, or null if the actor has no physics instance.
     virtual phys::NavMeshCharacter* getNavMeshCharacter();
     virtual phys::RigidBody* m46();
@@ -418,7 +420,8 @@ public:
     virtual void m53();
     virtual void deleteAndCreateDropAndEmit(int emit_type);
     virtual void m55();
-    virtual void m56();
+    /// Writes the actor's body center position to @a out.
+    virtual void getBodyCenterPos(sead::Vector3f* out);
     virtual void m57();
     virtual void onPreFadeOutDelete();
     virtual void onFadeOutSleep();
@@ -441,7 +444,7 @@ public:
     virtual void preCalcBegin(ksys::VFR::ScopedDeltaSetter* setter);
     virtual void postCalcBegin(ksys::VFR::ScopedDeltaSetter* setter);
     virtual void afterModelMatrixUpdate();
-    virtual void m79();
+    virtual void postCalcEnd();
     virtual bool m80();
     virtual bool handleActorMessage(const Message* message);
     virtual int getCalcTiming();
@@ -481,16 +484,17 @@ public:
     virtual void refreshState();
     virtual void m108();
     virtual void m109();
-    virtual void m110();
-    virtual void m111();
-    virtual void m112();
-    virtual void m113();
+    virtual void getCameraAlphaHideShallow(f32* alpha, s32* type);
+    virtual void getCameraAlphaHideShallowInstant(f32* alpha, s32* type);
+    virtual void getCameraAlphaHideDeep(f32* alpha, s32* type);
+    virtual void getCameraAlphaHideDeepInstant(f32* alpha, s32* type);
     virtual void m114();
     virtual void m115();
     virtual void m116();
     virtual void forwardEventJoinRequest(void* request);
     virtual void m118();
-    virtual void m119();
+    /// Returns the actor's inverse kinematics controller, if it has one.
+    virtual void* getIkController();
     virtual void m120();
     virtual void m121();
     virtual void m122();
@@ -515,11 +519,13 @@ public:
     void setModelOpacity(f32 opacity);
     virtual void m140();
     virtual void m141();
-    virtual bool m142();
+    /// @return whether the actor is held by an enemy actor.
+    virtual bool isHeldByEnemy();
     virtual void m143();
     virtual void m144();
-    virtual void m145();
-    virtual void m146();
+    virtual void beforeModelMatrixUpdate();
+    /// Advances the actor's bone control and reports whether it succeeded.
+    virtual bool calcBoneControl();
     virtual void m147();
 
     /// Checks whether the actor is far enough away from the player to be unloaded; the unload
@@ -573,6 +579,10 @@ public:
     bool hasPlacementLinkForBasicSig() const;
     /// Returns whether this actor has a placement link of type Remains.
     bool hasPlacementLinkWithTypeRemains() const;
+    /// Returns whether this actor has a placement link of type AxisY.
+    bool hasPlacementLinkWithTypeAxisY() const;
+    /// Returns whether this actor has a placement link of type NAxisY.
+    bool hasPlacementLinkWithTypeNAxisY() const;
     bool checkBasicSig() const;
     bool checkLinkBasicSig();
     bool checkRemainsSignal() const;

@@ -62,7 +62,7 @@ bool WeaponBase::m183() {
     return false;
 }
 
-bool WeaponBase::m184() {
+bool WeaponBase::isBowChargeActive() {
     return false;
 }
 

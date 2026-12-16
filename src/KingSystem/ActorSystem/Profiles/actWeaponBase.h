@@ -75,6 +75,7 @@ public:
                                          ksys::act::BaseProcHandle* handle, s32 life,
                                          ksys::act::InstParamPack* params, s32 task_lane_id);
 
+    bool isHeldByEnemy() override;
     virtual Actor* getParentActor();
     virtual bool hasParentActor_();
     virtual bool hasParentActor();
@@ -113,7 +114,7 @@ public:
     virtual void m181();
     virtual bool m182();
     virtual bool m183();
-    virtual bool m184();
+    virtual bool isBowChargeActive();
     virtual bool m185();
     virtual bool m186();
     virtual bool m187();
@@ -153,7 +154,10 @@ public:
     virtual phys::RigidBody* m221();
     virtual void m222();
     virtual void m223();
-    virtual void m224(sead::Vector3f& vec);
+    // Keeps Actor::getScale() visible next to the out-parameter overload.
+    using Actor::getScale;
+    /// Writes the scale the weapon is displayed with into @a out_scale. The default is unscaled.
+    virtual void getScale(sead::Vector3f& out_scale);
     virtual bool m225();
     virtual bool m226();
     virtual void m227();
@@ -164,7 +168,8 @@ public:
     virtual void m232();
     virtual void m233();
     virtual void m234();
-    virtual bool m235();
+    /// @return whether the weapon is a bow.
+    virtual bool isBow();
     virtual bool m236();
     virtual void m237();
     virtual void m238();

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -23,5 +24,6 @@ protected:
     // static_param at offset 0x28
     sead::SafeString mPartsBaseName_s{};
 };
+KSYS_CHECK_SIZE_NX150(ForkMultiSleep, 0x38);
 
 }  // namespace uking::action

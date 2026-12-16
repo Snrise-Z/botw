@@ -936,6 +936,7 @@ target_sources(uking PRIVATE
   aiGuardianMiniGroggy.h
   aiGuardianMiniGuardSelect.cpp
   aiGuardianMiniGuardSelect.h
+  aiGuardianMiniMessageSender.h
   aiGuardianMiniNoWeaponSelect.cpp
   aiGuardianMiniNoWeaponSelect.h
   aiGuardianMiniOnNoNavMesh.cpp
