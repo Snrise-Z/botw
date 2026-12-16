@@ -62,7 +62,7 @@ void EventFlow::init(bool arg) {
 
     if (mState == 2) {
         if (mCounter == 0)
-            x_1();
+            prepareProcLinks();
         if (x(arg & 1)) {
             mState = 3;
             mCounter = 0;

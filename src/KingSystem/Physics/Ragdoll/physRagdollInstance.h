@@ -76,8 +76,7 @@ public:
 
     ModelBoneAccessor* getModelBoneAccessor() const;
 
-    // TODO: rename
-    virtual void m3();
+    virtual void genMessage(sead::hostio::Context* context);
 
     void setUserTag(UserTag* tag);
     void setSystemGroupHandler(SystemGroupHandler* handler);

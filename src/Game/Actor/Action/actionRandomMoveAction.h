@@ -4,8 +4,9 @@
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace ksys::phys {
+class CharacterController;
 class NavMeshCharacter;
-}
+}  // namespace ksys::phys
 
 namespace uking::action {
 
@@ -47,6 +48,10 @@ protected:
 
     virtual s32 collectTargetPosCandidates(TargetPosCandidateList* list,
                                            ksys::phys::NavMeshCharacter* nav_mesh);
+
+    /// Asks the character's nav mesh character to move again.
+    virtual void resumeNavMeshMove(ksys::phys::CharacterController* cc,
+                                   ksys::phys::NavMeshCharacter* nav_mesh);
 
     // static_param at offset 0x20
     const bool* mIsSuccessWhenGoalReached_s{};

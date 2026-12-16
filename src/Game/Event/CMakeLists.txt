@@ -3,9 +3,13 @@ target_sources(uking PRIVATE
   eventAction.h
   eventActor.cpp
   eventActor.h
+  eventDemoCall.h
+  eventEventPlayer.cpp
   eventEventPlayer.h
   eventEventPlayerFlowchart.h
   eventEventPlayerMovie.h
+  eventGameEventSystemQuery.cpp
+  eventGameEventSystemQuery.h
   eventMovieDemoState.h
   EventMgr.cpp
   EventMgr.h

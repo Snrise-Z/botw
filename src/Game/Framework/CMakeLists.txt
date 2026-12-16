@@ -4,7 +4,6 @@ target_sources(uking PRIVATE
   frmErrorViewerTask.cpp
   frmErrorViewerTask.h
   frmErrorViewerTaskEntry.cpp
-  frmHostIOMgrParameter.h
   frmLayerFactory.h
   frmMethodTreeMgr.cpp
   frmMethodTreeMgr.h
