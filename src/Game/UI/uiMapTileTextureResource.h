@@ -28,7 +28,9 @@ public:
 
     void doCreate_(u8* buffer, u32 buffer_size, sead::Heap* heap) override;
     void onDestroy_() override;
-    s32 getLoadDataAlignment() const override;
+    // Defined inline in the original: ksys::res::EntryFactory relies on being able to fold the
+    // constant into its own getLoadDataAlignment override.
+    s32 getLoadDataAlignment() const override { return 0x2000; }
     bool m2_() override;
 
     nn::ui2d::TextureInfo* getTextureInfo() { return &mTextureInfo; }

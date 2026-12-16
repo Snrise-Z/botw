@@ -17,6 +17,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x180
     const int* mChemicalIndex_s{};
     // static_param at offset 0x188
