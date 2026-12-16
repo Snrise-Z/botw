@@ -451,8 +451,10 @@ public:
     virtual void m90();
     virtual void m91();
     virtual void m92();
-    virtual void m93(int a1, float a2);
-    virtual void m94();
+    /// Requests that the notice UI state be set to @a state for at least @a duration seconds.
+    virtual void requestNoticeUIState(s32 state, f32 duration);
+    /// Returns the notice UI state that is currently applied.
+    virtual s32 getNoticeUIState() const;
     virtual s32 m95(s32 a1, s32 a2);
     virtual void m96();
     virtual Chemical* getChemicalStuff();

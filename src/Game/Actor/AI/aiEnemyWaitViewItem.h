@@ -30,10 +30,11 @@ protected:
     void changeToGaze();
     void changeToJeer();
 
-    // Unknown virtuals; overridden by derived classes (vtable slots 34-36).
-    virtual void m34() {}
-    virtual void m35() {}
-    virtual void m36() {}
+    /// Empty virtual hooks overridden by EnemyFortressWait to manage its eating state: its
+    /// overrides reset the eating state, apply a pending eat request and refresh the active flag.
+    virtual void resetEatState() {}
+    virtual void applyEatRequest() {}
+    virtual void refreshEatState() {}
 
     // dynamic_param at offset 0x38
     ksys::act::BaseProcLink* mTargetActor_d{};
