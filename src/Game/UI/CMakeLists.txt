@@ -134,6 +134,7 @@ target_sources(uking PRIVATE
   uiScreenFactory.h
   uiScreenMainHorse.cpp
   uiScreenMainHorse.h
+  uiScreenMainShortCut.h
   uiScreenMessageGet.cpp
   uiScreenMessageGet.h
   uiScreenMessageTipsRunTime.cpp
@@ -148,6 +149,8 @@ target_sources(uking PRIVATE
   uiSheikSensorGaugeState.h
   uiShortCutItemIconPart.cpp
   uiShortCutItemIconPart.h
+  uiShortCutListItem.cpp
+  uiShortCutListItem.h
   UiShopMgr.h
   uiSlideObject.cpp
   uiSlideObject.h
@@ -157,6 +160,8 @@ target_sources(uking PRIVATE
   uiSlideObjectListParams.h
   uiSlideObjectPage.h
   uiSlideObjectParams.h
+  uiSlotIconInfo.h
+  uiTextureSlotArray.h
   uiTipsMgr.cpp
   uiTipsMgr.h
   uiTouchFlickGesture.cpp
