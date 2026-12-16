@@ -371,7 +371,7 @@ ModelBoneAccessor* RagdollInstance::getModelBoneAccessor() const {
     return mModelBoneAccessor;
 }
 
-void RagdollInstance::m3() {}
+void RagdollInstance::genMessage(sead::hostio::Context*) {}
 
 void RagdollInstance::setUserTag(UserTag* tag) {
     for (auto* body : mBoneRigidBodies)

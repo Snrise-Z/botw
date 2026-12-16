@@ -53,6 +53,18 @@ Event::~Event() {
     mMetaEntriesNum = 0;
 }
 
+void Event::leaveEvent() {}
+
+void* Event::getEventObject() {
+    return nullptr;
+}
+
+void Event::handleEventTag(s32) {}
+
+bool Event::isFrameReached(const evfl::TimelineObj*) {
+    return false;
+}
+
 // NON_MATCHING: the compiler materialises the addresses of the static guard variables differently
 // (an extra address computation); the instruction sequence is otherwise equivalent.
 const char* getCurrentEventForReport() {
@@ -117,7 +129,7 @@ void Event::initEventAndReport(bool update_active_event) {
         report_mgr->reportDebug(message, data);
     }
 
-    mFlowBase->m4();
+    mFlowBase->start();
     sCurrentEvent = nullptr;
 
     if (mFlags.isOn(Flag::ActivatesAwareness))
@@ -128,7 +140,7 @@ void Event::initEventAndReport(bool update_active_event) {
 
 void Event::init() {
     mActorManager->reset();
-    m11();
+    initFlow();
 
     evfl::MetaDataPack::Builder builder;
     builder.SetNumEntries(64);
@@ -157,7 +169,7 @@ void Event::acquireEventFlow() {
         Manager::instance()->getEventFlowMgr()->acquireEventFlow(mName, mEntryPointName);
 
     if (!flow) {
-        m15();
+        initResource();
     } else {
         if (mResource)
             delete mResource;

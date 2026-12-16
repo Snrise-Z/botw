@@ -16,7 +16,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void changeToDieState(s32 reaction_type, s32 damage_type, bool sp_hit,
+                          bool silent_kill) override;
+
 protected:
+    void calc_() override;
 };
 
 }  // namespace uking::ai

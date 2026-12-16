@@ -29,7 +29,7 @@ void SandwormNoticeSound::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Ai::enter_(params);
 
     mNoisePos = *mTargetPos_d;
-    mActor->m93(2, 0.0f);
+    mActor->requestNoticeUIState(2, 0.0f);
     mTimer.reset(-1.0f, 0.0f);
 
     ksys::act::ai::InlineParamPack pack;
@@ -39,7 +39,7 @@ void SandwormNoticeSound::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void SandwormNoticeSound::leave_() {
     mNoticeLink.reset();
-    mActor->m93(0, 0.0f);
+    mActor->requestNoticeUIState(0, 0.0f);
 
     if (uking::act::NoticedActorLinks* links = getEnemyOrNpcNoticedActorLinks(mActor))
         uking::act::removeNoticedActorLinkFlagsFromAll(links, 4);
@@ -71,7 +71,7 @@ void SandwormNoticeSound::changeToAttackChild() {
 }
 
 void SandwormNoticeSound::changeToLostSightChild() {
-    mActor->m93(0, 0.0f);
+    mActor->requestNoticeUIState(0, 0.0f);
     mNoticeLink.reset();
 
     ksys::act::ai::InlineParamPack pack;
@@ -89,7 +89,7 @@ void SandwormNoticeSound::updateNoiseTargetLinkWhileMoving() {
           sead::Mathf::square(*mTargetActorLockOnDist_s)))
         return;
 
-    mActor->m93(4, 0.0f);
+    mActor->requestNoticeUIState(4, 0.0f);
     mTimer.reset(15.0f, -1.0f);
     mHasLockedOnPos = false;
     mHasLockedOnTarget = true;
@@ -104,7 +104,7 @@ void SandwormNoticeSound::calc_() {
     if (!(mTimer.value <= sead::Mathf::epsilon())) {
         mTimer.update();
         if (mTimer.value <= sead::Mathf::epsilon())
-            mActor->m93(0, 0.0f);
+            mActor->requestNoticeUIState(0, 0.0f);
     }
 
     if (isFinished() || isFailed())

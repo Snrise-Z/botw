@@ -97,7 +97,9 @@ public:
     static bool isRidingHorse(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isGroundForEvent(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isClimbingMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
-    static bool x_42(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the player referenced by the accessor is clinging to a wall (as opposed to
+    /// climbing it or standing on a ladder); this state suspends controller-driven movement.
+    static bool isClingingToWallMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isOnLadderMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isInAirMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool isSuperJumping(const ksys::act::ActorLinkConstDataAccess& accessor);
@@ -373,7 +375,9 @@ public:
         };
     };
 
-    /// Additional player state flags. Bit 0x200000 is set while the step move action is active.
+    /// Additional player state flags. Bit 1 is set while the player is clinging to a wall, which
+    /// suspends controller-driven movement and blocks holding, runes, the camera and event ground
+    /// checks. Bit 0x200000 is set while the step move action is active.
     u32 mPlayerFlags4;  // 0xcf4
 
     /// Additional player state flags. Bit 2 blocks the item commands for weapons and also stops

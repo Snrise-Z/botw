@@ -6,6 +6,7 @@
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Event/evtActorCreateArg.h"
+#include "KingSystem/Event/evtActorSearchResult.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -64,8 +65,11 @@ public:
     ActionBase* getActionByName(const evfl::ResAction* action);
 
     virtual bool updateSetup();
-    virtual void m5(bool, bool);
-    virtual bool m6();
+    /// Removes the actor that this event actor is linked to, either by deleting it (for actors
+    /// spawned by the event) or by putting it back to sleep (for borrowed world actors).
+    virtual void removeActor(bool reset_physics, bool on_load);
+    /// Finalises the removal started by removeActor().
+    virtual bool isActorRemoved();
     virtual void restoreActorAfterEvent(bool reset_physics, bool on_load);
     virtual void prepareActorForEvent();
     virtual void play();
@@ -73,7 +77,9 @@ public:
     /// the actor creator to spawn it.
     virtual void requestCreateActor(const sead::SafeString& name, sead::Heap* heap,
                                     ActorCreateArg* arg, act::InstParamPack* params);
-    virtual void m11();
+    /// Searches the world for the actor that this event actor refers to and writes the result to
+    /// `out`. The generic search looks for the closest actor; subclasses can specialise it.
+    virtual void findActorInWorld(ActorSearchResult* out);
     virtual void wakeUpActor();
 
 private:

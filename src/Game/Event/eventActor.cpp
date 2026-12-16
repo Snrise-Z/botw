@@ -2,14 +2,19 @@
 
 #include <prim/seadSafeString.h>
 
+#include "Game/Actor/Horse/actHorseBase.h"
+#include "Game/Actor/Horse/actHorseMgr.h"
 #include "Game/Actor/NPC/actNpc.h"
 #include "Game/Actor/actFootRotationRideInfo.h"
 #include "Game/Event/EventMgr.h"
 #include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
+#include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/Event/evtActorBinding.h"
+#include "KingSystem/Event/evtActorCreateArg.h"
 #include "KingSystem/Event/evtActorManager.h"
 #include "KingSystem/Event/evtBaseProcLinkForEvent.h"
 #include "KingSystem/Event/evtEvent.h"
@@ -105,6 +110,87 @@ void Actor::prepareActorForEvent() {
         if (auto* npc = sead::DynamicCast<uking::act::NPC>(actor))
             npc->mFlags &= ~0x40;
     }
+}
+
+bool createOwnedHorseOrEquipmentForEvent(ksys::act::Actor*, const sead::SafeString& name,
+                                         sead::Heap* heap, ksys::evt::ActorCreateArg* arg,
+                                         ksys::act::InstParamPack* params) {
+    auto* creator = ksys::act::ActorCreator::instance();
+    auto* horse_mgr = uking::act::HorseMgr::instance();
+    auto* horse = horse_mgr ? horse_mgr->getActiveHorse() : nullptr;
+
+    if (name == "OwnedHorseOrCreate_ForEvent") {
+        if (horse) {
+            arg->actor = horse;
+            arg->create_type = 3;
+            return true;
+        }
+
+        if (horse_mgr) {
+            const char* horse_name = horse_mgr->getActiveHorseCreateParams(*params);
+            if (horse_name) {
+                creator->requestCreateActor(horse_name, heap, arg->handle, params, nullptr, 2);
+                arg->create_type = 1;
+                return true;
+            }
+        }
+
+        creator->requestCreateActor("GameRomHorse", heap, arg->handle, params, nullptr, 2);
+        arg->create_type = 1;
+        return true;
+    }
+
+    if (name == "ReinsOfOwnedHorseOrCreate_ForEvent") {
+        if (horse) {
+            auto* reins = horse->getReinsActorConst();
+            arg->actor = reins;
+            if (reins) {
+                arg->create_type = 3;
+                return true;
+            }
+        }
+
+        if (horse_mgr) {
+            const char* reins_name = horse_mgr->getActiveHorseReinsName();
+            if (reins_name) {
+                creator->requestCreateActor(reins_name, heap, arg->handle, params, nullptr, 2);
+                arg->create_type = 1;
+                return true;
+            }
+        }
+
+        const sead::SafeString& default_name = *uking::act::getHorseReinsNameByType(1);
+        creator->requestCreateActor(default_name.cstr(), heap, arg->handle, params, nullptr, 2);
+        arg->create_type = 1;
+        return true;
+    }
+
+    if (name == "SaddleOfOwnedHorseOrCreate_ForEvent") {
+        if (horse) {
+            auto* saddle = horse->getSaddleActorConst();
+            arg->actor = saddle;
+            if (saddle) {
+                arg->create_type = 3;
+                return true;
+            }
+        }
+
+        if (horse_mgr) {
+            const char* saddle_name = horse_mgr->getActiveHorseSaddleName();
+            if (saddle_name) {
+                creator->requestCreateActor(saddle_name, heap, arg->handle, params, nullptr, 2);
+                arg->create_type = 1;
+                return true;
+            }
+        }
+
+        const sead::SafeString& default_name = *uking::act::getHorseSaddleNameByType(1);
+        creator->requestCreateActor(default_name.cstr(), heap, arg->handle, params, nullptr, 2);
+        arg->create_type = 1;
+        return true;
+    }
+
+    return false;
 }
 
 }  // namespace uking::event
