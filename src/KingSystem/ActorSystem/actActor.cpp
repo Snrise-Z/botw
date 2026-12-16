@@ -117,7 +117,7 @@ int Actor::handleMessage(const Message& message) {
     case HandleMessageResult::Handled:
         return 1;
     case HandleMessageResult::HandledAndRefreshState:
-        m107();
+        refreshState();
         return 1;
     }
 }
@@ -156,6 +156,12 @@ PlayerArmors* Actor::getArmors() {
 
 s32 Actor::m106() {
     return 1;
+}
+
+void Actor::requestNoticeUIState(s32, f32) {}
+
+s32 Actor::getNoticeUIState() const {
+    return 0;
 }
 
 s32 Actor::m123() {

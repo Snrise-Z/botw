@@ -36,7 +36,10 @@ public:
     bool parse(Context*, sead::Heap* heap);
     bool finalize();
     bool finishParsing(Context* context);
-    bool m7();
+    /// Releases the resource's references to runtime objects (cached child resources, physics
+    /// bodies, ...) so it can be destroyed. Returns false when the resource is still in use and
+    /// its destruction must be retried later.
+    bool release();
 
     static constexpr size_t cLoadDataAlignment = 4;
 
@@ -45,7 +48,7 @@ protected:
     virtual bool parse_(u8* data, size_t size, sead::Heap* heap);
     virtual void finalize_() {}
     virtual bool finishParsing_() { return true; }
-    virtual bool m7_() { return true; }
+    virtual bool release_() { return true; }
     virtual void m8_() {}
 
     u32 mAllocSize = 0;

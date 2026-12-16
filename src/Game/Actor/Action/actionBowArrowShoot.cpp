@@ -38,7 +38,8 @@ void BowArrowShoot::playBindAS() {
                 uking::act::PlayerInfo::getPlayerMaybe(&accessor);
                 charge_rate = uking::act::PlayerBase::getArrowChargeRate(accessor);
             }
-            as_list->x_3(0, 0, &ksys::as::Sequence::setModelEffectAmount, charge_rate);
+            as_list->invokeSequenceFunction(0, 0, &ksys::as::Sequence::setModelEffectAmount,
+                                            charge_rate);
             return;
         }
     }

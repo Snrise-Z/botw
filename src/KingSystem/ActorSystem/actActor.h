@@ -268,7 +268,7 @@ public:
     /// Fills @a pos with the actor's world position (offset by its local drop offset).
     bool x_18(sead::Vector3f* pos) const;
     /// Returns whether `body` belongs to the actor's physics instance set.
-    bool x_20(phys::RigidBody* body) const;
+    bool hasPhysicsBody(phys::RigidBody* body) const;
     /// Returns whether the current time of day or weather is in one of the actor's LifeCondition
     /// lists (0x7100ee1d48).
     bool x_40() const;
@@ -334,9 +334,7 @@ public:
     void x_17(void* request);
 
     /// Sets the amount of the actor's model effect (used by warp effects).
-    void x_3(f32 value);
-    /// Sets the actor's model scale ratio (used by the Korok pot launch animation).
-    void x_9(f32 value);
+    void setModelEffectAmount(f32 value);
     phys::InstanceSet* getPhysics() const { return mPhysics; }
     /// The contact reaction unit that handles this actor's field reactions, if any.
     reaction::ContactReactionUnit* getContactReactionUnit() const { return mContactReactionUnit; }
@@ -453,8 +451,10 @@ public:
     virtual void m90();
     virtual void m91();
     virtual void m92();
-    virtual void m93(int a1, float a2);
-    virtual void m94();
+    /// Requests that the notice UI state be set to @a state for at least @a duration seconds.
+    virtual void requestNoticeUIState(s32 state, f32 duration);
+    /// Returns the notice UI state that is currently applied.
+    virtual s32 getNoticeUIState() const;
     virtual s32 m95(s32 a1, s32 a2);
     virtual void m96();
     virtual Chemical* getChemicalStuff();
@@ -471,7 +471,10 @@ public:
     int handleMessage(const Message& message) override;
     void handleAck(const MessageAck& ack) override;
     virtual s32 m106();
-    virtual void m107();
+    /// Refreshes the actor's update state so that its calc job is not skipped for the next frames,
+    /// and resets the LOD update counter. Handled messages and AI tag actors call this to keep the
+    /// actor updated.
+    virtual void refreshState();
     virtual void m108();
     virtual void m109();
     virtual void m110();
@@ -525,6 +528,7 @@ public:
 
     sead::Atomic<bool>& getEventBlocked() { return mIsEventBlocked; }
     sead::Atomic<bool>& getInWater() { return mIsInWater; }
+    sead::Atomic<int>& getFadeOutDeleteType() { return mFadeOutDeleteType; }
     float getWaterSurfaceY() const { return mWaterSurfaceY; }
     /// The material index of the ground or water the actor is currently in; 11 is lava.
     s32 getMaterial() const { return mMaterial; }
@@ -621,10 +625,10 @@ public:
     void decrementSkipJobPushTimer();
     /// Finalises pre-delete preparation; always reports that it is done.
     PreDeletePrepareResult isDonePreparingForPreDelete();
-    /// Updates the velocity-related state. Called by the job push handling.
-    void x_14(bool arg);
+    /// Enables or disables the velocity-related state. Called by the job push handling.
+    void setVelocityControlEnabled(bool enabled);
     /// Handles model fade in/out and delete distance checks.
-    void x_16();
+    void handleFadeAndDeleteDistance();
     /// Syncs this actor's model visibility and state flags with @a actor (the actor this actor
     /// is attached to).
     void x_57(Actor* actor);
@@ -728,8 +732,8 @@ protected:
     /* 0x4e0 */ gsys::Model* mModel = nullptr;
     /* 0x4e8 */ float _4e8 = 1.0;
     /* 0x4ec */ float mStartModelOpacity = 0.0;
-    /* 0x4f0 */ float _4f0 = 1.0;
-    /* 0x4f4 */ float _4f4 = 0.0;
+    /* 0x4f0 */ float mModelOpacity = 1.0;
+    /* 0x4f4 */ float mModelEffectAmount = 0.0;
     /* 0x4f8 */ float _4f8 = 0.0;
     /* 0x4fc */ float _4fc = 0.0;
     /* 0x500 */ sead::BoundBox3f mAabb{sead::Vector3f::zero, sead::Vector3f::zero};
@@ -781,7 +785,7 @@ protected:
     /* 0x68b */ sead::Atomic<bool> mNoFadeInCreate = false;
     /* 0x68c */ sead::Atomic<bool> mIsEventBlocked = false;
     /* 0x68d */ sead::Atomic<bool> _68d = false;
-    /* 0x68e */ sead::Atomic<bool> _68e = false;
+    /* 0x68e */ sead::Atomic<bool> mModelOpacityChanged = false;
     /* 0x68f */ sead::Atomic<bool> mIsInWater = false;
     /* 0x690 */ bool _690 = false;
     /* 0x691 */ bool _691 = false;
