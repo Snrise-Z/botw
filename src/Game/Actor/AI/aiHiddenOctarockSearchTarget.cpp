@@ -26,7 +26,7 @@ void HiddenOctarockSearchTarget::enter_(ksys::act::ai::InlineParamPack* params) 
 }
 
 void HiddenOctarockSearchTarget::leave_() {
-    mActor->m93(0, 0.0f);
+    mActor->requestNoticeUIState(0, 0.0f);
 }
 
 // NON_MATCHING: pure stack frame layout difference. The target position vector, the InlineParamPack
@@ -37,7 +37,7 @@ void HiddenOctarockSearchTarget::calc_() {
     ksys::act::ai::ActionBase* child = getCurrentChild();
     if (child->isFinished() || child->isFailed()) {
         if (isCurrentChild("飛び出す")) {
-            mActor->m93(2, 0.0f);
+            mActor->requestNoticeUIState(2, 0.0f);
             changeChild("出現待機", nullptr);
         } else if (isCurrentChild("出現待機")) {
             setFailed();
@@ -47,7 +47,7 @@ void HiddenOctarockSearchTarget::calc_() {
     } else if (child->isChangeable() && !isCurrentChild("気づき")) {
         sead::Vector3f target_pos;
         if (getTargetAwarenessPos(&target_pos)) {
-            mActor->m93(4, 0.0f);
+            mActor->requestNoticeUIState(4, 0.0f);
 
             ksys::act::ai::InlineParamPack pack;
             pack.addVec3(target_pos, "TargetPos", -1);
@@ -57,7 +57,7 @@ void HiddenOctarockSearchTarget::calc_() {
 
     if (checkASTriggerEvent(mActor, 0x3b, nullptr, 0, 0)) {
         if (isCurrentChild("飛び出す"))
-            mActor->m93(2, 0.0f);
+            mActor->requestNoticeUIState(2, 0.0f);
     }
 }
 

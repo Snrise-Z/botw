@@ -17,20 +17,20 @@ namespace uking {
 AutoPlacement::AutoPlacement() = default;
 AutoPlacement::~AutoPlacement() = default;
 
-bool AutoPlacement::sub_710064CBFC(sead::Heap* heap, u8 flag, s32 num_spawn, s32 num_obj) {
-    mNearFlag = flag;
+bool AutoPlacement::init(sead::Heap* heap, u8 near_flag, s32 max_spawn_infos, s32 max_object_refs) {
+    mNearFlag = near_flag;
 
-    if (!mSpawnInfo.tryAllocBuffer(num_spawn, heap))
+    if (!mSpawnInfo.tryAllocBuffer(max_spawn_infos, heap))
         return false;
 
-    if (num_obj > 0 && !mObjectRefs.tryAllocBuffer(num_obj, heap))
+    if (max_object_refs > 0 && !mObjectRefs.tryAllocBuffer(max_object_refs, heap))
         return false;
     return true;
 }
 
-u32 AutoPlacement::sub_710064CD80(u32 a, u32 b) {
+u32 AutoPlacement::isCellNear(u32 cell_x, u32 cell_y) {
     auto calc = [](u32 x, u32 y, u32 a, u32 b) { return (1 - a + x < 3) & (1 - b + y < 3); };
-    return calc(mCellX, mCellY, a, b);
+    return calc(mCellX, mCellY, cell_x, cell_y);
 }
 
 void ActorSpawnInfo::calcSpawnLocations() {
@@ -84,7 +84,7 @@ void AutoPlacement::setSpawnInfo(const sead::SafeString& name, s32 count) {
     }
 }
 
-void AutoPlacement::sub_710064DA54() {
+void AutoPlacement::clearSpawnInfo() {
     reset(false);
     mState = 2;
 }
@@ -96,9 +96,11 @@ ksys::eco::AreaItemType sPlacementItemTypesData[] = {
 };
 sead::Buffer<ksys::eco::AreaItemType> sPlacementItemTypes{sPlacementItemTypesData};
 
-// NON_MATCHING: stack
-bool AutoPlacement::sub_710064E178(const sead::SafeString& name, u32 placement_type,
-                                   const sead::Vector3f& pos) {
+// NON_MATCHING: the frame layout differs and the placement item type table is loaded as if it
+// had a different member order, so the item set count is reloaded on every loop iteration instead
+// of being kept in a callee-saved variable; the values and control flow are identical.
+bool AutoPlacement::isAreaItemAvailable(const sead::SafeString& name, u32 placement_type,
+                                        const sead::Vector3f& pos) {
     if (mNearFlag == 0xFE)
         return true;
 
@@ -153,7 +155,7 @@ bool PlacementThing::invoke() {
     return true;
 }
 
-bool AutoPlacement::sub_7100650144(PlacementGroup* grp, bool check_exposure) {
+bool AutoPlacement::shouldSkipGroup(PlacementGroup* grp, bool check_exposure) {
     if (grp->mSpawnType == 0xFF)
         return false;
     if (grp->mObjectRefIndex == -1)
@@ -179,7 +181,9 @@ bool AutoPlacement::sub_7100650144(PlacementGroup* grp, bool check_exposure) {
     return false;
 }
 
-bool AutoPlacement::sub_710064EF24(ActorSpawnInfo* info, const sead::Vector3f& pos) {
+// NON_MATCHING: the return true of the last check is emitted as a separate block at the end of the
+// function instead of inline next to the branch; the values and control flow are identical.
+bool AutoPlacement::canSpawnEntry(ActorSpawnInfo* info, const sead::Vector3f& pos) {
     auto* mgr = AutoPlacementMgr::instance();
     u32 placement_type = info->flow->placement_type;
     if (mgr->auto0(pos, placement_type)) {
@@ -192,18 +196,18 @@ bool AutoPlacement::sub_710064EF24(ActorSpawnInfo* info, const sead::Vector3f& p
     }
 
     if ((mNearFlag != 0xFF && mgr->auto11(pos)) ||
-        (!sub_710064E178(info->name, placement_type, pos))) {
+        (!isAreaItemAvailable(info->name, placement_type, pos))) {
         return false;
     }
 
-    if (mNearFlag != 0xFE && mNearFlag != 0xFF) {
+    if (mNearFlag < 0xFE) {
         if (AutoPlacementMgr::instance()->auto2(info->name, pos))
             return false;
     }
     return true;
 }
 
-void AutoPlacement::sub_710064F744(u8 a1, u8 a2) {
+void AutoPlacement::setSpawnCounts(u8 spawn_count, u8 equip_weapon_count) {
     if (mNearFlag != 0xFF)
         return;
     if (mGroupIdx < 0)
@@ -211,8 +215,8 @@ void AutoPlacement::sub_710064F744(u8 a1, u8 a2) {
 
     auto& grp = mGroups[mGroupIdx];
     if (!grp.mNumSpawned) {
-        grp.mSpawnCount = a1;
-        grp.mEquipWeaponActorCount = a2;
+        grp.mSpawnCount = spawn_count;
+        grp.mEquipWeaponActorCount = equip_weapon_count;
     }
 }
 
@@ -246,7 +250,7 @@ s32 AutoPlacement::placeGroup(AutoPlacementFlowRes* res) {
     return mGroupIdx;
 }
 
-s32 AutoPlacement::sub_7100650908() {
+s32 AutoPlacement::getCurrentPlacementType() {
     if (mGroupIdx < 0) {
         return -1;
     }
@@ -379,12 +383,12 @@ void PlacementThing::stepRaycast() {
     mState = next;
 }
 
-void AutoPlacement::sub_7100650C28(ksys::phys::RigidBody* rb) {
+void PlacementThing::onRaycastHit(ksys::phys::RigidBody* rb) {
     if (rb == nullptr)
         return;
 
     if (rb->getContactLayer() == ksys::phys::ContactLayer::EntityTree)
-        mNearFlag.setDirect(1);
+        mHitTree = 1;
 
     auto* tag = sead::DynamicCast<ksys::act::PhysicsUserTag>(rb->getUserTag());
     if (tag == nullptr)
@@ -394,10 +398,10 @@ void AutoPlacement::sub_7100650C28(ksys::phys::RigidBody* rb) {
     if (actor == nullptr)
         return;
 
-    mNearFlag.set(ksys::act::hasTag(actor, ksys::act::tags::Tree) ||
-                  ksys::act::hasTag(actor, ksys::act::tags::AutoPlacementForbidCreate));
+    mHitTree |= ksys::act::hasTag(actor, ksys::act::tags::Tree) ||
+                ksys::act::hasTag(actor, ksys::act::tags::AutoPlacementForbidCreate);
 
-    mItemUse.set(actor->getName() == "AirWallHorse");
+    mHitAirWallHorse |= actor->getName() == "AirWallHorse";
 }
 
 const char* PlacementThing::getCurrentGroundMat() const {
