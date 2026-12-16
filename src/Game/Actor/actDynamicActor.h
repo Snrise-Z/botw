@@ -30,10 +30,10 @@ public:
     /// Enables or disables the actor's ragdoll mode.
     void setRagdollMode(bool enabled);
 
-    void m63() override;
+    void enterCalcSetup() override;
     void onEnterCalcInit() override;
     bool handleActorMessage(const ksys::Message* message) override;
-    void preCalcBegin() override;
+    void preCalcBegin(ksys::VFR::ScopedDeltaSetter* setter) override;
     void preCalc() override;
     void postCalc() override;
     void postSensorCalc() override;

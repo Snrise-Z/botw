@@ -2,6 +2,7 @@
 
 #include <codec/seadHashCRC32.h>
 #include <filedevice/seadArchiveFileDevice.h>
+#include <filedevice/seadFileDevice.h>
 #include <math/seadVector.h>
 #include <new>
 #include <prim/seadRuntimeTypeInfo.h>
@@ -13,14 +14,23 @@
 #include "aal/Arbiter.h"
 #include "aal/AttenuationCulling.h"
 #include "aal/AttenuationCullingListReflexer.h"
+#include "aal/AttenuationCullingReader.h"
 #include "aal/AttenuationCurveListReflexer.h"
 #include "aal/AttenuationDirectivity.h"
 #include "aal/AttenuationDirectivityListReflexer.h"
+#include "aal/AttenuationDirectivityReader.h"
 #include "aal/Attenuator.h"
 #include "aal/AttenuatorListReflexer.h"
+#include "aal/AttenuatorReader.h"
 #include "aal/Curve.h"
+#include "aal/CustomCurve.h"
+#include "aal/CustomCurveReader.h"
 #include "aal/Emitter.h"
+#include "aal/RollOffCurve.h"
+#include "aal/RollOffCurveReader.h"
 #include "aal/SystemAccessor.h"
+#include "aal/UnitDistanceCurve.h"
+#include "aal/UnitDistanceCurveReader.h"
 
 namespace aal {
 
@@ -32,6 +42,42 @@ sead::DirectResourceFactory<sead::SharcArchiveRes> sArchiveFactory;
 
 /// Default attenuator used when a name lookup fails.
 const sead::SafeStringBase<char> cDefaultAttenuatorName("Default");
+
+/// Orders attenuation components by name, for the deterministic order the manager exposes.
+template <typename T>
+s32 compareComponentName_(const T* lhs, const T* rhs) {
+    return lhs->getObjName().compare(rhs->getObjName());
+}
+
+/// Insertion sorts @a list by component name. The original uses the insertion sort that
+/// sead::ListImpl::sort performs for these managers; it is reproduced here because the sead
+/// shipped with this repository implements ListImpl::sort as a merge sort instead.
+template <typename T>
+void sortComponentList_(sead::OffsetList<T>& list) {
+    if (list.size() < 2)
+        return;
+
+    T* node = list.nth(1);
+    while (true) {
+        T* prev = list.prev(node);
+        T* next = list.next(node);
+        if (compareComponentName_(prev, node) > 0) {
+            T* pos = list.prev(prev);
+            while (pos && compareComponentName_(pos, node) > 0)
+                pos = list.prev(pos);
+
+            list.erase(node);
+            if (pos)
+                list.insertAfter(pos, node);
+            else
+                list.pushFront(node);
+        }
+
+        if (!next)
+            break;
+        node = next;
+    }
+}
 
 }  // namespace
 
@@ -255,6 +301,174 @@ void AttenuationMgr::setupFromArchiveResource(const void* data, size_t size, sea
     setupFromFileDevice_(device, sead::SafeString("Attenuation"), heap, target_heap);
     delete device;
     delete archive;
+}
+
+// NON_MATCHING: the original orders the four component lists with the insertion sort that
+// sead::ListImpl::sort performs, which reorders raw list nodes; reproducing it through
+// sead::OffsetList's public accessors makes each move update the element count and adds null
+// checks for the list sentinel, so the four sort blocks are slightly larger than in the original
+// (about 12% for the whole function). The order and all remaining code are identical; the loads
+// only differ in how aggressively identical "delete the loaded buffer" tails are merged.
+void AttenuationMgr::setupFromFileDevice_(sead::ArchiveFileDevice* device,
+                                          const sead::SafeStringBase<char>& name, sead::Heap* heap,
+                                          sead::Heap* device_heap) {
+    if (!device || !device->isAvailable())
+        return;
+
+    sead::DirectoryHandle handle;
+    if (device->tryOpenDirectory(&handle, sead::SafeStringBase<char>("/"))) {
+        sead::DirectoryEntry entry;
+        u32 entries_read = 0;
+        while (device->tryReadDirectory(&entries_read, &handle, &entry, 1)) {
+            if (entries_read == 0)
+                break;
+
+            if (!entry.is_directory)
+                createComponentFromResourceName_(entry.name, heap);
+        }
+        device->tryCloseDirectory(&handle);
+
+        sortComponentList_(mAttenuatorList);
+        if (mAttenuatorListReflexer && mAttenuatorListReflexer->mList) {
+            for (s32 i = 0; i < 2; ++i) {
+                for (auto it = mAttenuatorListReflexer->mList->begin();
+                     it != mAttenuatorListReflexer->mList->end(); ++it)
+                    static_cast<void>(*it);
+            }
+        }
+
+        sortComponentList_(mCurveList);
+        if (mCurveListReflexer && mCurveListReflexer->mList) {
+            for (s32 i = 0; i < 2; ++i) {
+                for (auto it = mCurveListReflexer->mList->begin();
+                     it != mCurveListReflexer->mList->end(); ++it)
+                    static_cast<void>(*it);
+            }
+        }
+
+        sortComponentList_(mDirectivityList);
+        if (mDirectivityListReflexer && mDirectivityListReflexer->mList) {
+            for (s32 i = 0; i < 2; ++i) {
+                for (auto it = mDirectivityListReflexer->mList->begin();
+                     it != mDirectivityListReflexer->mList->end(); ++it)
+                    static_cast<void>(*it);
+            }
+        }
+
+        sortComponentList_(mCullingList);
+        if (mCullingListReflexer && mCullingListReflexer->mList) {
+            for (s32 i = 0; i < 2; ++i) {
+                for (auto it = mCullingListReflexer->mList->begin();
+                     it != mCullingListReflexer->mList->end(); ++it)
+                    static_cast<void>(*it);
+            }
+        }
+
+        for (auto it = mCurveList.begin(); it != mCurveList.end(); ++it) {
+            Curve* curve = &*it;
+            if (RollOffCurve* roll_off = sead::DynamicCast<RollOffCurve>(curve)) {
+                sead::FixedSafeString<256> path;
+                makeResourcdFullPath_(&path, name, roll_off->getObjName(),
+                                      sead::SafeStringBase<char>(".baroc"));
+
+                sead::FileDevice::LoadArg arg;
+                arg.path = path;
+                arg.heap = device_heap;
+                arg.alignment = -0x20;
+                u8* data = device->tryLoad(arg);
+                if (data) {
+                    RollOffCurveReader reader(data);
+                    roll_off->setupFromResourceReader(reader, heap);
+                    operator delete(data);
+                }
+            } else if (CustomCurve* custom = sead::DynamicCast<CustomCurve>(curve)) {
+                sead::FixedSafeString<256> path;
+                makeResourcdFullPath_(&path, name, custom->getObjName(),
+                                      sead::SafeStringBase<char>(".bactc"));
+
+                sead::FileDevice::LoadArg arg;
+                arg.path = path;
+                arg.heap = device_heap;
+                arg.alignment = -0x20;
+                u8* data = device->tryLoad(arg);
+                if (data) {
+                    CustomCurveReader reader(data);
+                    custom->setupFromResourceReader(reader, heap);
+                    operator delete(data);
+                }
+            } else if (UnitDistanceCurve* unit_distance =
+                           sead::DynamicCast<UnitDistanceCurve>(curve)) {
+                sead::FixedSafeString<256> path;
+                makeResourcdFullPath_(&path, name, unit_distance->getObjName(),
+                                      sead::SafeStringBase<char>(".baudc"));
+
+                sead::FileDevice::LoadArg arg;
+                arg.path = path;
+                arg.heap = device_heap;
+                arg.alignment = -0x20;
+                u8* data = device->tryLoad(arg);
+                if (data) {
+                    UnitDistanceCurveReader reader(data);
+                    unit_distance->setupFromResourceReader(reader, heap);
+                    operator delete(data);
+                }
+            }
+        }
+
+        for (auto it = mDirectivityList.begin(); it != mDirectivityList.end(); ++it) {
+            AttenuationDirectivity* directivity = &*it;
+            sead::FixedSafeString<256> path;
+            makeResourcdFullPath_(&path, name, directivity->getObjName(),
+                                  sead::SafeStringBase<char>(".baadr"));
+
+            sead::FileDevice::LoadArg arg;
+            arg.path = path;
+            arg.heap = device_heap;
+            arg.alignment = -0x20;
+            u8* data = device->tryLoad(arg);
+            if (data) {
+                AttenuationDirectivityReader reader(data);
+                directivity->setupFromResourceReader(reader);
+                operator delete(data);
+            }
+        }
+
+        for (auto it = mCullingList.begin(); it != mCullingList.end(); ++it) {
+            AttenuationCulling* culling = &*it;
+            sead::FixedSafeString<256> path;
+            makeResourcdFullPath_(&path, name, culling->getObjName(),
+                                  sead::SafeStringBase<char>(".baacl"));
+
+            sead::FileDevice::LoadArg arg;
+            arg.path = path;
+            arg.heap = device_heap;
+            arg.alignment = -0x20;
+            u8* data = device->tryLoad(arg);
+            if (data) {
+                AttenuationCullingReader reader(data);
+                culling->setupFromResourceReader(reader);
+                operator delete(data);
+            }
+        }
+
+        for (auto it = mAttenuatorList.begin(); it != mAttenuatorList.end(); ++it) {
+            Attenuator* attenuator = &*it;
+            sead::FixedSafeString<256> path;
+            makeResourcdFullPath_(&path, name, attenuator->getObjName(),
+                                  sead::SafeStringBase<char>(".baatn"));
+
+            sead::FileDevice::LoadArg arg;
+            arg.path = path;
+            arg.heap = device_heap;
+            arg.alignment = -0x20;
+            u8* data = device->tryLoad(arg);
+            if (data) {
+                AttenuatorReader reader(data);
+                attenuator->setupFromResourceReader(reader);
+                operator delete(data);
+            }
+        }
+    }
 }
 
 }  // namespace aal
