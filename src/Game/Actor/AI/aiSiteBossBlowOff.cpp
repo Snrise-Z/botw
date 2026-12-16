@@ -9,6 +9,11 @@
 
 namespace uking::ai {
 
+namespace {
+// XLink property that enables the boss's electric shock effect.
+constexpr u32 cXLinkPropertyElectricShock = 26;
+}  // namespace
+
 SiteBossBlowOff::SiteBossBlowOff(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
 SiteBossBlowOff::~SiteBossBlowOff() = default;
@@ -18,7 +23,7 @@ bool SiteBossBlowOff::init_(sead::Heap* heap) {
 }
 
 void SiteBossBlowOff::enter_(ksys::act::ai::InlineParamPack* params) {
-    mActor->setXLinkPropertyValue(26, true);
+    mActor->setXLinkPropertyValue(cXLinkPropertyElectricShock, true);
 
     if (!sead::IsDerivedFrom<uking::act::Enemy>(mActor)) {
         setFailed();
@@ -46,7 +51,7 @@ void SiteBossBlowOff::calc_() {
 }
 
 void SiteBossBlowOff::leave_() {
-    mActor->setXLinkPropertyValue(26, false);
+    mActor->setXLinkPropertyValue(cXLinkPropertyElectricShock, false);
 
     auto* actor = static_cast<uking::act::SiteBoss*>(mActor);
     if (sead::IsDerivedFrom<uking::act::Enemy>(actor))

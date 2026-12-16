@@ -1,5 +1,6 @@
 #include "Game/Actor/AI/aiSiteBossBigFlameBall.h"
 
+#include "Game/Actor/AI/aiBindParam.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/Utils/Thread/Message.h"
 

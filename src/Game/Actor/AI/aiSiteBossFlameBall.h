@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Game/Actor/AI/aiBindParam.h"
 #include "Game/Actor/AI/aiGanonFlameBall.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
@@ -25,6 +24,7 @@ public:
 
 protected:
     void calc_() override;
+    void calcHold() override;
     bool handleMessage_(const ksys::Message& message) override;
 
     // static_param at offset 0x180
@@ -47,8 +47,8 @@ protected:
     f32 mMoveSpeed{};
     // 0x1c4, countdown updated by calc_ through ksys::Timer::update
     f32 mFireTimer{};
-    // 0x1c8
-    u16 mFlags{};
+    // 0x1c8, two separate flag bytes (enter_ sets them together, calc_ clears the second)
+    u8 _1c8[0x2]{};
 };
 
 }  // namespace uking::ai
