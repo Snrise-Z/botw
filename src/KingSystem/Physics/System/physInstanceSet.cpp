@@ -143,7 +143,7 @@ void InstanceSet::sub_7100FBA9BC() {
     }
 
     if (mCharacterController != nullptr)
-        mCharacterController->sub_7100F5EC30();
+        mCharacterController->addToWorld();
 }
 
 void InstanceSet::enableContactLayer(phys::ContactLayer layer) {
@@ -264,9 +264,9 @@ void InstanceSet::setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f
     }
 
     if (mCharacterController != nullptr) {
-        mCharacterController->sub_7100F60500(mtx);
+        mCharacterController->setMtxForWarp(mtx);
         if (!scale_unchanged)
-            mCharacterController->sub_7100F5E95C(scale);
+            mCharacterController->setScale(scale);
     }
 
     if (mNavMeshCharacter != nullptr) {

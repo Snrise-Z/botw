@@ -2,6 +2,9 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadListImpl.h>
+#include <gfx/seadColor.h>
+#include <gfx/seadPrimitiveRenderer.h>
+#include <hostio/seadHostIONode.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
@@ -15,9 +18,12 @@ namespace aal {
 class Listener;
 
 /// A sound shape. Only the members used by decompiled code are modelled for now.
-class Shape : public NamedObj, public IUnifiable {
+class Shape : public NamedObj, public IUnifiable, public sead::hostio::Node {
     SEAD_RTTI_BASE(Shape)
 public:
+    Shape(const sead::SafeStringBase<char>& name);
+    ~Shape() override;
+
     /// Releases the resources owned by this shape.
     void destroy();
 
@@ -27,18 +33,24 @@ public:
     /// Updates the shape's transform from the given actor matrix.
     void setActorMatrix(const sead::Matrix34f& matrix);
 
+    /// Returns the shape's position, adjusted by its position offset.
+    void getPositionWithOffset(sead::Vector3f* out) const;
+
     virtual void setShapeParam(const sead::Vector3f& vec1, const sead::Vector3f& vec2, bool flag) {}
     virtual void calcPosition(const sead::Vector3f& position, sead::Vector3f* out) const = 0;
     virtual void setRadius(f32 radius) {}
     virtual f32 getRadius() const { return 0.0f; }
     virtual void setVector(const sead::Vector3f& vector) {}
+    virtual sead::Vector3f& getVector() const {
+        return const_cast<sead::Vector3f&>(sead::Vector3f::zero);
+    }
+    virtual void setUp(const sead::Vector3f& up) {}
+    virtual const sead::Vector3f& getUp() const { return sead::Vector3f::ey; }
 
     bool calcUnifiablePositions(const Listener& listener, sead::Vector3f* localPos,
                                 sead::Vector3f* anglePos) override;
-
-protected:
-    // An intermediate base of the shape that has not been modelled yet.
-    u8 _40[0x8];  // 0x40
+    virtual void drawShape_(sead::PrimitiveDrawer& drawer, const sead::Color4f& color,
+                            f32 scale) const {}
 
 public:
     sead::ListNode mListNode;        // 0x48
