@@ -182,7 +182,8 @@ private:
     enum class Flag2 : u8 {
         // Set at construction; the manager's initial state, queried by isFlag2Set.
         Initial = 0x2,
-        // Set by x_1 when a repair pass detected a slow operation; consumed by isTooSlow.
+        // Set by repairAllHandles when a repair pass detected a slow operation; consumed by
+        // isTooSlow.
         TooSlow = 0x4,
     };
 
@@ -236,8 +237,11 @@ private:
     void setRepairEnabled(bool enabled);
 
     void x(Unit* unit);
-    void x_1(s32* count);
-    void x_2();
+    /// Starts a repair task for every repairable unit, updating *count with the number of
+    /// units it processed.
+    void repairAllHandles(s32* count);
+    /// Recreates the texture ArchiveWork after the compacted heap it depends on was rebuilt.
+    void rebuildArchiveWork();
     void xx();
     void d();
 
