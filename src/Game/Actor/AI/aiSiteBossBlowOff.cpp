@@ -3,6 +3,7 @@
 #include <prim/seadRuntimeTypeInfo.h>
 
 #include "Game/Actor/actEnemy.h"
+#include "Game/Actor/actSiteBoss.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 
@@ -47,7 +48,7 @@ void SiteBossBlowOff::calc_() {
 void SiteBossBlowOff::leave_() {
     mActor->setXLinkPropertyValue(26, false);
 
-    auto* actor = mActor;
+    auto* actor = static_cast<uking::act::SiteBoss*>(mActor);
     if (sead::IsDerivedFrom<uking::act::Enemy>(actor))
         actor->stopElectricShockEffect();
 }

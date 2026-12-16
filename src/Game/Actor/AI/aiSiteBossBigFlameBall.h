@@ -21,8 +21,9 @@ protected:
     void calcHold() override;
     bool handleMessage_(const ksys::Message& message) override;
     u32 getAttackType() override;
-    /// Overload that returns the offset the ball was attached with (shadows the base virtual).
-    sead::Vector3f getRotOffset();
+    /// A second virtual slot declared by this class: GanonFlameBall::getRotOffset is const, so
+    /// this non-const overload is a distinct virtual, matching the original vtable's extra slot.
+    virtual sead::Vector3f getRotOffset();
 
     // static_param at offset 0x1d0
     const sead::Vector3f* mDestOffset_s{};

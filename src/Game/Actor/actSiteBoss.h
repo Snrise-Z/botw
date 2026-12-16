@@ -14,6 +14,10 @@ private:
     /* 0x14c8 */ u8 _14c8[0x1558 - 0x14c8];
 
 public:
+    /// Stops the electric shock effect currently playing on the boss's damage status.
+    /// The body (0x71002d28bc) is not decompiled yet.
+    void stopElectricShockEffect();
+
     /// State flags used by the site boss AIs. Bits 0 and 4 control the weapon's chemical effect,
     /// bit 5 the shield's. Bit 18 is cleared while the sword boss is in its tornado state.
     /* 0x1558 */ sead::BitFlag32 mFlags;
