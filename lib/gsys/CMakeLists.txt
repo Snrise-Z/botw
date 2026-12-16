@@ -145,6 +145,7 @@ add_library(gsys OBJECT
   include/nn/g3d/ResShaderProgram.h
   include/nn/g3d/ResShadingModel.h
   include/nn/g3d/ResShape.h
+  include/nn/g3d/ResSkeletalAnim.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
   include/nn/g3d/SkeletonData.h
