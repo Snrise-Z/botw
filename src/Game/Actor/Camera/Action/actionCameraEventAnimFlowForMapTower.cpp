@@ -18,9 +18,6 @@ namespace uking::action {
 CameraEventAnimFlowForMapTower::CameraEventAnimFlowForMapTower(const InitArg& arg)
     : CameraEventAnimFlow(arg) {}
 
-// NON_MATCHING: the compiler emits the derived deleting destructor as a call to the base
-// destructor instead of inlining it, so the destructor and its thunks are shorter than the
-// original's; the destruction performed is identical.
 CameraEventAnimFlowForMapTower::~CameraEventAnimFlowForMapTower() = default;
 
 // NON_MATCHING: the three components of the camera transformation are loaded and stored in a

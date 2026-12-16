@@ -8,6 +8,7 @@ target_sources(uking PRIVATE
   actCameraAccessor.cpp
   actCameraAccessor.h
   actCameraControlBlock.h
+  actCameraEditPackNames.h
   actCameraEventMultiTalkTargetMaybe.cpp
   actCameraEventMultiTalkTargetMaybe.h
   actCameraEventMultiTalkTargetInfo.h
