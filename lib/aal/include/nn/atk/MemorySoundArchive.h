@@ -6,7 +6,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <nn/atk.h>
+#include <nn/atk/SoundArchive.h>
 
 namespace nn {
 namespace atk {
