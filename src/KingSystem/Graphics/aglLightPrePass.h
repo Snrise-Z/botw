@@ -9,6 +9,7 @@
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadSafeString.h>
 
 #include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Utils/Types.h"
@@ -57,7 +58,7 @@ public:
         virtual void drawDebugTest(agl::DrawContext* drawContext, s32 viewIndex,
                                    const Context& context) const;
         virtual s32 getLightType() const;
-        virtual const char* getLabel() const;
+        virtual sead::SafeString getLabel() const;
         virtual void setValidNum(s32 num);
         virtual s32 getValidNum() const;
         virtual s32 getLightMax() const;
