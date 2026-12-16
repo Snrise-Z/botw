@@ -27,6 +27,10 @@ public:
     void setPlacedItemStockNum(bool placed, s32 num);
     s32 getTradeItemNum();
 
+    /// Returns the number of the choice the player selected in the message screen.
+    /// The body (0x71010a70e4) has not been decompiled yet; only its signature is known.
+    s32 getSelectedChoiceIdx();
+
     /// Opens the demo message screen and shows @a message_set's @a label.
     void openMessage(const sead::SafeString& message_set, const sead::SafeString& label);
     /// Returns whether the demo message screen is currently open.

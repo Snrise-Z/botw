@@ -1,5 +1,6 @@
 #include "KingSystem/Ecosystem/ecoLevelSensor.h"
 
+#include "KingSystem/ActorSystem/Profiles/actWeaponBase.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/Ecosystem/ecoSystem.h"
@@ -238,8 +239,8 @@ bool LevelSensor::scaleActor(const sead::SafeString& name, map::Object* obj,
                 return false;
 
             const char* scaled_weapon_result;
-            WeaponModifier weapon_modifier =
-                getRandomWeaponModifier(sharp_weapon_judge_type, obj->getUnitConfigName());
+            WeaponModifier weapon_modifier = ksys::act::getRandomWeaponModifier(
+                sharp_weapon_judge_type, obj->getUnitConfigName());
             if (!scaleWeapon(obj->getUnitConfigName(), weapon_modifier, &scaled_weapon_result,
                              &scaled_modifier, nullptr)) {
                 return false;

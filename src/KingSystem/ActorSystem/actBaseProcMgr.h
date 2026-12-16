@@ -6,6 +6,7 @@
 #include <container/seadSafeArray.h>
 #include <heap/seadDisposer.h>
 #include <prim/seadBitFlag.h>
+#include <prim/seadSafeString.h>
 #include <prim/seadScopedLock.h>
 #include <prim/seadSizedEnum.h>
 #include <prim/seadTypedBitFlag.h>
@@ -308,5 +309,13 @@ inline bool BaseProcMgr::setProcFlag(BaseProc& proc, u32 flag_bit) {
     doAddToUpdateStateList_(proc);
     return proc.mStateFlags.getStorage().setBitOn(flag_bit);
 }
+
+BaseProcMgr* getBaseProcMgr();
+
+/// Buffer that collects the names of the resident actors while writeResidentActorsCsv runs.
+KSYS_VISIBILITY_HIDDEN extern sead::HeapSafeString* sResidentActorsCsvBuffer;
+
+/// Appends the name of @a proc, followed by a comma, to sResidentActorsCsvBuffer.
+void appendToResidentActorsList(BaseProc* proc);
 
 }  // namespace ksys::act
