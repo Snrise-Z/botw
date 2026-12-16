@@ -138,6 +138,7 @@ public:
 
     s8 getCurrentExtraJobArrayIdx() const { return mCurrentExtraJobArrayIdx; }
     void setPushActorJobType3(bool value) { mPushActorJobType3InsteadOf6 = value; }
+    bool isPushActorJobType3() const { return mPushActorJobType3InsteadOf6; }
     void moveExtraJobsToOtherBuffer(JobType type);
     bool hasExtraJobLink(BaseProcJobLink* job_link, s32 idx);
     void clearExtraJobArrays();
@@ -235,6 +236,8 @@ public:
     BaseProcJobLists& getJobLists(JobType type) { return mJobLists[u32(type)]; }
     bool isPushingJobs() const { return mIsPushingJobs; }
     void setPushingJobs(bool pushing_jobs) { mIsPushingJobs = pushing_jobs; }
+    bool isEnableExtraJobPush() const { return mEnableExtraJobPush; }
+    void setEnableExtraJobPush(bool enable) { mEnableExtraJobPush = enable; }
 
     static u32 sConstant0;
     static u32 sConstant1;

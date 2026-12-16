@@ -17,6 +17,7 @@ target_sources(uking PRIVATE
     UI/ArcResourceMgr.h
     UI/ArcResourceMgrEui.cpp
     UI/ArcResourceMgrEui.h
+    UI/euiAlignPane.h
     UI/euiAnimator.cpp
     UI/euiAnimatorSet.h
     UI/euiBoundingEx.h
@@ -27,6 +28,7 @@ target_sources(uking PRIVATE
     UI/euiAnimator.h
     UI/euiAnimButton.h
     UI/euiBoxCursorNode.h
+    UI/euiButtonBase.cpp
     UI/euiButtonBase.h
     UI/euiButtonGroup.cpp
     UI/euiButtonGroup.h
@@ -94,8 +96,11 @@ target_sources(uking PRIVATE
     UI/euiNwAllocator.h
     UI/euiPartsEx.h
     UI/euiPictureEx.h
+    UI/euiRootPane.h
     UI/euiScalableFontMgr.cpp
     UI/euiScalableFontMgr.h
+    UI/euiScalableFontTextBoxEx.h
+    UI/euiScissorPane.h
     UI/euiScreenMgr.cpp
     UI/euiSelectButton.cpp
     UI/euiSelectButton.h

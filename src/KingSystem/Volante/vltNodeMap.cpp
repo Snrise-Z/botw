@@ -8,6 +8,17 @@ namespace ksys::vlt {
 template <typename T>
 NodeMap<T>::NodeMap() {}
 
+template <typename T>
+void NodeMap<T>::eraseEntry(const sead::SafeString& name,
+                            const sead::Delegate1<NodeMap, T*>& destroy) {
+    auto* node = this->mMap.find(name);
+    if (!node)
+        return;
+
+    destroy(node->value());
+    this->mMap.erase(name);
+}
+
 // The NodeMap template's ctor/dtor are visible here so the compiler can inline CameraMgrTask's
 // member construction and destruction, as the original does. LayerMgrTask's ctor/dtor live in
 // another TU and call the out-of-line NodeMap functions instead.

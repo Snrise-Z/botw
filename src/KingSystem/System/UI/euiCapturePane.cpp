@@ -1,12 +1,23 @@
 #include "KingSystem/System/UI/euiCapturePane.h"
 
+#include <common/aglDrawContext.h>
+#include <common/aglTextureEnum.h>
 #include <cstring>
 #include <gfx/seadColor.h>
+#include <gfx/seadGraphicsContext.h>
 #include <gfx/seadProjection.h>
+#include <gfx/seadViewport.h>
+#include <math/seadMathCalcCommon.h>
 #include <math/seadMatrix.h>
+#include <nn/ui2d/ui2d_LayoutSizeView.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
+#include <prim/seadSafeString.h>
 #include <utility/aglDynamicTextureAllocator.h>
+#include <utility/aglImageFilter2D.h>
 
+#include "KingSystem/Graphics/aglTextureDataAccessor.h"
+#include "KingSystem/Graphics/aglTextureSampler.h"
+#include "KingSystem/System/UI/euiDrawInfoEx.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/System/UI/euiNwAllocator.h"
 #include "KingSystem/System/UI/euiScreen.h"
@@ -155,6 +166,133 @@ void CapturePane::Calculate(nn::ui2d::DrawInfo& draw_info,
         mCaptureFlags.set(Flag_CaptureRequested);
     else
         mCaptureFlags.reset(Flag_CaptureRequested);
+}
+
+// NON_MATCHING: codegen only. The function performs the same allocation, render-target setup,
+// sampler state, capture draw and multi-filter calls with the same values as the original; the
+// compiler only schedules the loads differently, associates the pane-transform expression in a
+// different order and allocates the floating-point registers differently. The function size is
+// within 4% of the original.
+agl::TextureData* CapturePane::drawCapture_(nn::ui2d::Pane* pane, nn::ui2d::DrawInfo& draw_info,
+                                            sead::BitFlag<u8>* flags,
+                                            agl::utl::MultiFilter* multi_filter,
+                                            agl::RenderBuffer* render_buffer,
+                                            agl::RenderTargetColor* render_target_color,
+                                            sead::Color4f* clear_color,
+                                            nn::gfx::CommandBuffer& command_buffer) {
+    const auto* info = static_cast<const DrawInfoEx&>(draw_info).mRenderBufferInfo;
+    const auto* layout = reinterpret_cast<const nn::ui2d::LayoutSizeView*>(draw_info.mLayout);
+
+    const nn::ui2d::Size& pane_size = pane->GetSize();
+    f32 scaled_width = pane_size.width;
+    f32 scaled_height = pane_size.height;
+
+    if (flags->isOn(Flag_OriginalSize)) {
+        const sead::BoundBox2f& area = info->mFrameBuffer->getPhysicalArea();
+        scaled_width = area.getSizeX() * scaled_width / layout->mWidth;
+        scaled_height = area.getSizeY() * scaled_height / layout->mHeight;
+    }
+
+    const u32 width = static_cast<u32>(scaled_width);
+    const u32 height = static_cast<u32>(scaled_height);
+
+    const agl::TextureFormat format = flags->isOn(Flag_OutputFormatR10G10B10A2) ?
+                                          agl::TextureFormat::cTextureFormat_R10_G10_B10_A2_uNorm :
+                                          agl::TextureFormat::cTextureFormat_R8_G8_B8_A8_uNorm;
+
+    agl::TextureData* texture = agl::utl::DynamicTextureAllocator::instance()->alloc(
+        info->mDrawContext, sead::SafeString("CapturePaneWork"), format, width, height, 1, nullptr,
+        static_cast<agl::utl::DynamicTextureAllocator::AllocateType>(0), true, false);
+
+    render_target_color->applyTextureData(*texture);
+
+    render_buffer->setPhysicalArea(0.0f, 0.0f, static_cast<f32>(width), static_cast<f32>(height));
+    render_buffer->setVirtualSize(
+        sead::Vector2f(static_cast<f32>(pane_size.width), static_cast<f32>(pane_size.height)));
+    ;
+    render_buffer->bind(info->mDrawContext);
+
+    sead::Viewport viewport(*render_buffer);
+
+    if (clear_color != nullptr) {
+        render_buffer->fastClear(info->mDrawContext, 0, sead::FrameBuffer::cColor, *clear_color,
+                                 0.0f, 0, viewport, true);
+    } else {
+        viewport.apply(info->mDrawContext, *render_buffer);
+
+        agl::RenderTargetColor* src_target = info->mFrameBuffer->getRenderTargetColor(0);
+        src_target->invalidateGPUCache(info->mDrawContext);
+
+        agl::TextureSampler sampler(*src_target);
+        sampler.setCompSel(
+            agl::TextureCompSel::cTextureCompSel_R, agl::TextureCompSel::cTextureCompSel_G,
+            agl::TextureCompSel::cTextureCompSel_B,
+            flags->isOn(Flag_ClearColorAlphaMax) ? agl::TextureCompSel::cTextureCompSel_One :
+                                                   agl::TextureCompSel::cTextureCompSel_Zero);
+        sampler.mSamplerObject.mMagFilter = 1;
+        sampler.mSamplerObject.mMinFilter = 1;
+        sampler.mSamplerObject.mMipFilter = 1;
+        sampler.setDirtyFlag(4);
+        sampler.mSamplerObject.mWrapModeS = 5;
+        sampler.mSamplerObject.mWrapModeT = 5;
+        sampler.mSamplerObject.mWrapModeR = 5;
+        sampler.setDirtyFlag(2);
+
+        sead::GraphicsContext context;
+        context.setBlendEnable(0, false);
+        context.setDepthTestEnable(false);
+        context.apply(info->mDrawContext);
+
+        const auto* src_view = static_cast<const agl::TextureDataAccessor*>(
+            static_cast<const agl::TextureData*>(src_target));
+        const f32 src_width =
+            static_cast<f32>(sead::Mathu::max(static_cast<u32>(src_view->mSurface.mWidth), 1u));
+        const f32 src_height =
+            static_cast<f32>(sead::Mathu::max(static_cast<u32>(src_view->getMinHeight_()),
+                                              static_cast<u32>(src_view->mSurface.mHeight)));
+
+        const nn::util::MatrixT4x3fType& mtx = pane->GetParent()->GetMtx();
+        const nn::util::Float3& position = pane->GetPosition();
+        const f32 center_x = mtx.m[0][0] * position.x + mtx.m[0][1] * position.y +
+                             mtx.m[0][2] * position.z + mtx.m[0][3];
+        const f32 center_y = mtx.m[1][0] * position.x + mtx.m[1][1] * position.y +
+                             mtx.m[1][2] * position.z + mtx.m[1][3];
+
+        const sead::Vector2f uv_scale(layout->mWidth / src_width, layout->mHeight / src_height);
+        const sead::Vector2f quad_pos(
+            -((center_x - pane_size.width * 0.5f) + layout->mWidth * 0.5f),
+            (center_y + pane_size.height * 0.5f) - layout->mHeight * 0.5f);
+
+        agl::utl::ImageFilter2D::drawTexture(info->mDrawContext, sampler, viewport, uv_scale,
+                                             quad_pos);
+    }
+
+    info->mGraphicsContext->apply(info->mDrawContext);
+    draw_info.mProgramDirty = true;
+
+    const nn::util::neon::MatrixColumnMajor4x4fType saved_projection = draw_info.mProjectionMtx;
+
+    sead::OrthoProjection projection(0.0f, 300.0f, viewport);
+    const nn::util::neon::MatrixColumnMajor4x4fType projection_mtx =
+        reinterpret_cast<const nn::util::neon::MatrixColumnMajor4x4fType&>(
+            projection.getDeviceProjectionMatrix());
+    draw_info.SetProjectionMtx(projection_mtx);
+
+    pane->nn::ui2d::Pane::Draw(draw_info, command_buffer);
+
+    draw_info.SetProjectionMtx(saved_projection);
+
+    render_target_color->invalidateGPUCache(info->mDrawContext);
+
+    if (multi_filter != nullptr && (multi_filter->draw(info->mDrawContext, *texture),
+                                    multi_filter->mResultTexture != nullptr)) {
+        agl::utl::DynamicTextureAllocator::instance()->free(texture);
+        texture = multi_filter->mResultTexture;
+    } else {
+        render_buffer->drawFlipYGL_(info->mDrawContext, true, false);
+    }
+
+    return texture;
 }
 
 }  // namespace eui
