@@ -11,6 +11,9 @@ class RollOffCurveReader {
 public:
     RollOffCurveReader(const void* data);
 
+    /// Returns whether the reader holds a valid data blob.
+    bool isValid() const { return mData != nullptr; }
+
     u64 getRollOffModel() const;
     f32 getRefDistance() const;
     f32 getMaxDistance() const;

@@ -26,6 +26,16 @@ void FlyingCharacterFreeFallBase::loadParams_() {
     getStaticParam(&mIsSetBackLastState_s, "IsSetBackLastState");
 }
 
+void FlyingCharacterFreeFallBase::onFallStart() {}
+
+void FlyingCharacterFreeFallBase::playFallAS() {}
+
+void FlyingCharacterFreeFallBase::onLand() {}
+
+void FlyingCharacterFreeFallBase::playOnGroundAS() {}
+
+void FlyingCharacterFreeFallBase::calcOnGround(ksys::phys::CharacterController* cc) {}
+
 void FlyingCharacterFreeFallBase::calc_() {
     ksys::act::ai::Action::calc_();
 }

@@ -1,10 +1,27 @@
 #include "KingSystem/System/UI/euiFontMgr.h"
 
+#include <driver/aglNVNMgr.h>
 #include <gfx/nin/seadGraphicsNvn.h>
+#include <nn/gfx/gfx_Texture.h>
 #include "KingSystem/System/UI/euiScalableFontMgr.h"
 #include "KingSystem/System/UI/seadSharcArchiveResAccessor.h"
 
 namespace eui {
+
+bool RegisterSlotForTexture(nn::gfx::DescriptorSlot* slot,
+                            const nn::gfx::TTextureView<nn::gfx::ApiVariationNvn8>& view,
+                            void* user_data) {
+    slot->ToData()->value = agl::driver::NVNMgr::instance()->registerTexture(
+        static_cast<const NVNtexture*>(view.ToData()->pNvnTexture),
+        static_cast<const NVNtextureView*>(view.ToData()->pNvnTextureView), "ui2d");
+    return true;
+}
+
+void UnregisterSlotForTexture(nn::gfx::DescriptorSlot* slot,
+                              const nn::gfx::TTextureView<nn::gfx::ApiVariationNvn8>& view,
+                              void* user_data) {
+    agl::driver::NVNMgr::instance()->releaseTexture(static_cast<u32>(slot->ToData()->value));
+}
 
 FontMgr::~FontMgr() = default;
 
