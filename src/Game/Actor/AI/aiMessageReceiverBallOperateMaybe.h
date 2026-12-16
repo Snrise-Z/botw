@@ -16,8 +16,9 @@ namespace uking::ai {
 /// operation mode that the owning AI should react to.
 class MessageReceiverBallOperateMaybe : public uking::act::MessageReceiverLink {
 public:
+    ~MessageReceiverBallOperateMaybe() override;
+
     int receive(const ksys::Message& message) override;
-    void resetPayload() override;
 
     /// Clears the received flag and the link to the sender.
     void reset() {
@@ -25,7 +26,8 @@ public:
         mLink.reset();
     }
 
-    /* 0x38 */ ksys::act::BaseProcLink _38;
+    /// Copy of the link to the actor that sent the message.
+    /* 0x38 */ ksys::act::BaseProcLink mSenderLink;
     /* 0x48 */ ksys::act::BaseProcLink mOwnerLink;
     /* 0x58 */ sead::Vector3f mBallPos = sead::Vector3f::zero;
     /* 0x64 */ sead::Vector3f mAngle;
