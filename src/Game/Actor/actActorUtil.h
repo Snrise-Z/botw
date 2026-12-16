@@ -97,6 +97,9 @@ void addTgtRigidBodiesToWorld(ksys::act::Actor* actor);
 /// Removes the actor's "Tgt" rigid bodies from the physics world.
 void removeTgtRigidBodiesFromWorld(ksys::act::Actor* actor);
 
+/// Returns how many of the boss's remains have already been cleared (0 for the final boss).
+s32 getNumberOfClearedRemains();
+
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
