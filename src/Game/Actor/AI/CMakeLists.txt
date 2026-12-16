@@ -1276,6 +1276,8 @@ target_sources(uking PRIVATE
   aiLynelWarp.h
   aiMagicBattle.cpp
   aiMagicBattle.h
+  aiMagicCreateUnit.cpp
+  aiMagicCreateUnit.h
   aiMagneGearRoot.cpp
   aiMagneGearRoot.h
   aiMagneGrabbedPartsRangeSelector.cpp
