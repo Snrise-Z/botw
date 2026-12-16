@@ -186,14 +186,14 @@ public:
     bool mHasProbeUB = false;                   // 0x20
     u8 _21[3];                                  // 0x21
     u32 _24 = 0;                                // 0x24
-    u32 mProbeNum;                              // 0x28
+    u32 mProbeNum = 0;                          // 0x28
     u32 mSavedProbeNum = 0;                     // 0x2c
     /// Number of per-view shader blocks that mViewBlocks holds.
-    u32 mNumViewBlocks;  // 0x30
+    u32 mNumViewBlocks = 0;            // 0x30
     ViewBlock* mViewBlocks = nullptr;  // 0x38
     /// Per-volume cache identifier; reset to -1 when the probe caches are invalidated.
-    s32 mVolumeCacheId[16];  // 0x40
-    f32 _80 = 50.0f;         // 0x80
+    s32 mVolumeCacheId[16];                 // 0x40
+    f32 _80 = 50.0f;                        // 0x80
     agl::VertexAttribute mVertexAttribute;  // 0x88
     /// Scales the colours the probes are drawn with.
     f32 mColorScale = 8.0f;  // 0x268
@@ -211,9 +211,9 @@ public:
     /// Value that is stored in mVoxelCacheStamp when the matching slot of mVoxelIndexCache is
     /// filled in.
     sead::SafeArray<sead::SafeArray<s32, 256>, 16> mVoxelCacheStamp;  // 0x42a8
-    s32 mCacheStamp = 60;   // 0x82a8
-    agl::lght::SH mSH;      // 0x82ac
-    DebugProbeInterp mInterp;  // 0x8318
+    s32 mCacheStamp = 60;                                             // 0x82a8
+    agl::lght::SH mSH;                                                // 0x82ac
+    DebugProbeInterp mInterp;                                         // 0x8318
 };
 KSYS_CHECK_SIZE_NX150(LightProbeMgr::DebugProbeDrawer, 0x84a0);
 

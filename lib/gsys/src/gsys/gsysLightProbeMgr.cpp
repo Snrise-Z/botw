@@ -157,28 +157,31 @@ void LightProbeMgr::DebugProbeInterp::initialize(sead::Heap* heap) {
     mShBlock.create(heap, 1, 1);
 }
 
+// NON_MATCHING: the original emits one unrolled store loop per cache row, this build coalesces the
+// two row clears into a single memset (and does not fully unroll the row loop).
 LightProbeMgr::DebugProbeDrawer::DebugProbeDrawer() {
-    for (auto& row : mVoxelIndexCache) {
-        for (auto& v : row)
-            v = 0;
+    for (s32 i = 0; i < 16; ++i) {
+        for (s32 j = 0; j < 256; ++j)
+            mVoxelIndexCache[i][j] = 0;
     }
-    for (auto& row : mVoxelCacheStamp) {
-        for (auto& v : row)
-            v = 0;
+    for (s32 i = 0; i < 16; ++i) {
+        for (s32 j = 0; j < 256; ++j)
+            mVoxelCacheStamp[i][j] = 0;
     }
-
 }
 LightProbeMgr::DebugProbeDrawer::~DebugProbeDrawer() {
     finalize();
 }
 
+// NON_MATCHING: the loop counter stays in a 32-bit register here (the original keeps it 64-bit) and
+// the pointer advance is scheduled before the decrement.
 void LightProbeMgr::DebugProbeDrawer::finalize() {
     mProbeNum = 0;
     mNumProbeBlocks = 1;
 
-    for (u32 i = 0; i < mNumViewBlocks; ++i)
-        mViewBlocks[i].mBlock.destroy();
-
+    ViewBlock* block = mViewBlocks;
+    for (u32 i = mNumViewBlocks; i != 0; --i, ++block)
+        block->mBlock.destroy();
     mInterp.mPosBlock.destroy();
     mInterp.mShBlock.destroy();
 
@@ -192,6 +195,8 @@ void LightProbeMgr::DebugProbeDrawer::finalize() {
     clearProbeUB();
 }
 
+// NON_MATCHING: the inlined ShaderProgramArchive::getShaderProgram range test is signed here and
+// unsigned in the original, and the block loop keeps its index instead of walking a pointer.
 void LightProbeMgr::DebugProbeDrawer::setUpShader_(sead::Heap* heap) {
     mShaderPrograms.tryAllocBuffer(3, heap);
 
@@ -214,10 +219,8 @@ void LightProbeMgr::DebugProbeDrawer::setUpShader_(sead::Heap* heap) {
 }
 
 void LightProbeMgr::DebugProbeDrawer::createProbeUB_(int num, sead::Heap* heap) {
-    if (mNumProbeBlocks >= 1) {
-        mProbeBlocks.tryAllocBuffer(mNumProbeBlocks, heap);
-        mProbeShBlocks.tryAllocBuffer(mNumProbeBlocks, heap);
-    }
+    mProbeBlocks.tryAllocBuffer(mNumProbeBlocks, heap);
+    mProbeShBlocks.tryAllocBuffer(mNumProbeBlocks, heap);
 
     heap->getFreeSize();
 
