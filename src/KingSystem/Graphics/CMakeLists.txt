@@ -22,6 +22,7 @@ target_sources(uking PRIVATE
   aglProjectionShadow.h
   aglRenderer.h
   aglShadowMask.h
+  aglShadowMap.h
   aglShadowPrePass.h
   aglSSAO.h
   aglSSSSS.h
