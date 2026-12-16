@@ -15,12 +15,7 @@ class BoneCopyActorBind : public ActorBind {
 public:
     BoneCopyActorBind();
     /// The destructor is defined inline so that a containing class's destructor can inline it and
-    /// call reset() out-of-line, exactly like the original.
-    ///
-    /// NON_MATCHING: codegen only: reset() is defined out of line, so the comdat copy of this
-    /// destructor that the linker keeps from a translation unit which does not see reset() calls it
-    /// instead of inlining it (the copy in this class's own translation unit inlines it); the
-    /// teardown order is identical either way.
+    /// call reset() out of line, exactly like the original.
     virtual ~BoneCopyActorBind() { reset(); }
 
     /// Allocates the bone entry array for @a model on @a heap.
@@ -44,6 +39,10 @@ private:
     /// When set, the destination actor's scale (mScale) is kept instead of being copied from
     /// the parent actor; its matrix is copied either way.
     /* 0x40 */ bool mKeepScale = false;
+
+protected:
+    /// Always returns false: the bind is updated on demand, not after the world matrix update.
+    bool updateAfterWorldMatrix() override;
 };
 KSYS_CHECK_SIZE_NX150(BoneCopyActorBind, 0x48);
 

@@ -78709,9 +78709,9 @@ Address,Quality,Size,Name
 0x0000007100e4da54,U,000296,
 0x0000007100e4db7c,O,000128,_ZN4ksys3act17BoneCopyActorBind5resetEv
 0x0000007100e4dbfc,U,000816,
-0x0000007100e4df2c,m,000164,_ZN4ksys3act17BoneCopyActorBindD2Ev
-0x0000007100e4dfd0,m,000172,_ZN4ksys3act17BoneCopyActorBindD0Ev
-0x0000007100e4e07c,U,000008,
+0x0000007100e4df2c,O,000164,_ZN4ksys3act17BoneCopyActorBindD2Ev
+0x0000007100e4dfd0,O,000172,_ZN4ksys3act17BoneCopyActorBindD0Ev
+0x0000007100e4e07c,O,000008,_ZN4ksys3act17BoneCopyActorBind22updateAfterWorldMatrixEv
 0x0000007100e4e084,U,000112,uking::act::resetCarriedStateImpl
 0x0000007100e4e0f4,U,000528,uking::act::beginCarriedWithRelativeMtx
 0x0000007100e4e304,U,000200,uking::act::beginCarriedWithCarrierMtxMaybe
