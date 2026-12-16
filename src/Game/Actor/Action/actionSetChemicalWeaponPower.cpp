@@ -56,7 +56,7 @@ void SetChemicalWeaponPower::updateChargeASForPower(float power) {
         mChargeState = 0;
     }
 
-    as_list->x_6(0, 1, power);
+    as_list->setObjectStateValue(0, 1, power);
 }
 
 }  // namespace uking::action

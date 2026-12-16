@@ -7,6 +7,7 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
+#include "KingSystem/ActorSystem/AS/ASEventList.h"
 #include "KingSystem/ActorSystem/AS/asElement.h"
 #include "KingSystem/ActorSystem/AS/asFrameCtrl.h"
 #include "KingSystem/ActorSystem/AS/asPoseBuffer.h"
@@ -75,7 +76,7 @@ f32 getSlotFrameRate(void* slot);
 /// Callback used by ASList::invokeSequenceCallback to test the state of an AS entry.
 bool isEntryState(void* entry, const void* arg, s32 id, bool only_active);
 
-/// Callback used by ASList::x_9 to collect the events of a sequence slot into a list.
+/// Callback used by ASList::collectEvents to collect the events of a sequence slot into a list.
 bool collectSequenceEvents(void* slot, const void* list, s32 id, bool only_active);
 
 /// Callback used by ASList::invokeSequenceCallback to start the animation on the first slot.
@@ -154,18 +155,23 @@ public:
     bool x_2(s32 a1, const void* a2, bool (*func)(void*, const void*, s32, bool), s64 offset,
              bool a5) const;
 
-    /// Clears @a list and invokes @a func on the sequence at the given indices.
+    /// Clears @a events and invokes @a func on the sequence at (@a seq_set_idx, @a seq_idx) to
+    /// collect its events into @a events. @a id, @a events and @a only_active are forwarded to
+    /// @a func, which operates on one AS entry of that sequence; @a sequence_offset adjusts the
+    /// object @a func is called on like in invokeSequenceCallback().
     /// Returns whether the sequence exists and @a func returned true.
-    bool x_9(void* list, s32 id, s32 a3, s32 a4, bool (*func)(void*, const void*, s32, bool),
-             s64 offset, bool a7) const;
+    bool collectEvents(ASEventList* events, s32 id, s32 seq_set_idx, s32 seq_idx,
+                       bool (*func)(void*, const void*, s32, bool), s64 sequence_offset,
+                       bool only_active) const;
 
     /// Invokes the f32-returning callback @a callback on the sequence at the given indices and
     /// returns its result, or 0 if the sequence does not exist. @a offset adjusts the object the
     /// callback is invoked on; when its low bit is set @a callback is a vtable offset rather than a
     /// function pointer.
     f32 getSequenceValue(s32 a, s32 b, f32 (*callback)(void*), s64 offset);
-    /// Stores @a value on the sequence at the given indices. Returns whether it was stored.
-    bool x_6(s32 a, s32 b, f32 value);
+    /// Stores @a value in the AS state object registered under the actor's state index @a state.
+    /// Returns whether such an object exists. @a flag is unused by the original implementation.
+    bool setObjectStateValue(s32 state, s32 flag, f32 value);
 
     void startAnimationMaybe(f32 a2, f32 a3, const sead::SafeString& animation, int a5, int a6,
                              bool a7);
