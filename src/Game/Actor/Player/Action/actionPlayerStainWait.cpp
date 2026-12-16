@@ -29,7 +29,7 @@ void PlayerStainWait::enter_(ksys::act::ai::InlineParamPack* params) {
 
     static_cast<uking::act::Player*>(mActor)->mStateFlags |= 1;
 
-    const sead::SafeString& current_as = mActor->getASList()->x_1(0, 0);
+    const sead::SafeString& current_as = mActor->getASList()->getCurrentASName(0, 0);
     if (current_as != "DemoWait") {
         static_cast<uking::act::Player*>(mActor)->switchToAnimSequenceMaybe("DemoWait", true,
                                                                             -1.0f);

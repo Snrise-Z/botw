@@ -57,6 +57,10 @@ public:
     /// The body (0x7100f5fdf0) has not been decompiled yet; only its signature is known.
     void updateVelocity(const sead::Vector3f& velocity);
 
+    /// Adds @a impulse to the controller's accumulated impulse.
+    /// The body (0x7100f60398) has not been decompiled yet; only its signature is known.
+    void addImpulse(const sead::Vector3f& impulse);
+
     /// Sets the linear velocity of the controller's rigid body.
     /// The body (0x7100f5f6fc) has not been decompiled yet; only its signature is known.
     void setVelocity(const sead::Vector3f& velocity);

@@ -7,7 +7,8 @@ namespace ksys::res {
 /// Manages a set of file paths. Only partially decompiled.
 class FilePathContainer {
 public:
-    bool x_2(const sead::SafeString& path);
+    /// Whether the container holds the given path.
+    bool containsPath(const sead::SafeString& path);
 };
 
 }  // namespace ksys::res

@@ -38,13 +38,6 @@ void modifyEnemyNoticeDurationForHardMode(f32* value) {
     hard_mode->modifyEnemyNoticeDuration(value);
 }
 
-/// Reads the notice state returned by `Actor::m94`. Actor.h (owned by another task) currently
-/// declares the virtual as returning void, so the call is made through a correctly typed pointer.
-s32 getActorNoticeState(ksys::act::Actor* actor) {
-    using M94 = s32 (ksys::act::Actor::*)();
-    return (actor->*reinterpret_cast<M94>(&ksys::act::Actor::m94))();
-}
-
 }  // namespace
 
 EnemyWarnNoticeSelect::EnemyWarnNoticeSelect(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -99,7 +92,7 @@ void EnemyWarnNoticeSelect::enter_(ksys::act::ai::InlineParamPack* params) {
         changeToDiscover(true);
     } else {
         if (isPlayerProfile(mTargetActor_d))
-            actor->m93(2, 0.0f);
+            actor->requestNoticeUIState(2, 0.0f);
         actor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsAlert);
         changeToAlertChild();
     }
@@ -147,7 +140,7 @@ void EnemyWarnNoticeSelect::calc_() {
 }
 
 void EnemyWarnNoticeSelect::leave_() {
-    getActor()->m93(0, 0.0f);
+    getActor()->requestNoticeUIState(0, 0.0f);
     getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
 }
 
@@ -257,9 +250,9 @@ void EnemyWarnNoticeSelect::changeToDiscover(bool force) {
     mCounter = 0;
 
     if (isPlayerProfile(mTargetActor_d)) {
-        const s32 state = getActorNoticeState(getActor());
+        const s32 state = getActor()->getNoticeUIState();
         if (state == 2 || state == 3 || force || mIsWarned) {
-            getActor()->m93(4, 0.0f);
+            getActor()->requestNoticeUIState(4, 0.0f);
             f32 notice_time = 20.0f;
             modifyEnemyNoticeDurationForHardMode(&notice_time);
             mWarnTimer = notice_time;
@@ -337,8 +330,8 @@ void EnemyWarnNoticeSelect::updateWarnTimerAndNoticeUI() {
         if (mWarnTimer > 0.0f) {
             ksys::Timer::update(&mWarnTimer, -1.0f);
             if (mWarnTimer <= 0.0f) {
-                getActor()->m94();
-                getActor()->m93(0, 0.0f);
+                getActor()->getNoticeUIState();
+                getActor()->requestNoticeUIState(0, 0.0f);
             }
         }
     } else {
@@ -356,14 +349,14 @@ void EnemyWarnNoticeSelect::updateWarnTimerAndNoticeUI() {
             if (mWarnTimer < blink_time) {
                 const f32 ratio =
                     sead::Mathf::clamp((blink_time - mWarnTimer) / blink_time, 0.0f, 1.0f);
-                getActor()->m93(3, ratio);
+                getActor()->requestNoticeUIState(3, ratio);
             }
         }
     }
 
     if (!is_player) {
-        getActor()->m94();
-        getActor()->m93(0, 0.0f);
+        getActor()->getNoticeUIState();
+        getActor()->requestNoticeUIState(0, 0.0f);
     }
 }
 

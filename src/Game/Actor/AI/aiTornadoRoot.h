@@ -16,6 +16,10 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    void activateAtkBodyAndAttackSensor();
+
     // static_param at offset 0x38
     const bool* mIsHitOnlyPlayer_s{};
     // map_unit_param at offset 0x40
