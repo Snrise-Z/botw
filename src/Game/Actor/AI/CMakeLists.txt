@@ -195,6 +195,7 @@ target_sources(uking PRIVATE
   aiBezierRailMove.h
   aiBigCannon.cpp
   aiBigCannon.h
+  aiBindParam.h
   aiBirdDead.cpp
   aiBirdDead.h
   aiBirdEscape.cpp

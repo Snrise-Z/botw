@@ -1,20 +1,10 @@
 #pragma once
 
+#include "Game/Actor/AI/aiBindParam.h"
 #include "Game/Actor/AI/aiGanonFlameBall.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
-#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
-
-/// Payload of the message that tells a flame ball to attach itself to another actor. The sender
-/// is not decompiled yet, so only the fields read by receivers are modeled.
-struct BindParam {
-    /* 0x00 */ u8 _0[0xc];
-    /* 0x0c */ sead::Vector3f mRotOffset;
-    /* 0x18 */ u8 _18[0x18];
-    /* 0x30 */ sead::SafeString mNodeName;
-};
-KSYS_CHECK_SIZE_NX150(BindParam, 0x40);
 
 class SiteBossFlameBall : public GanonFlameBall {
     SEAD_RTTI_OVERRIDE(SiteBossFlameBall, GanonFlameBall)
@@ -54,9 +44,11 @@ protected:
     // map_unit_param at offset 0x1b8
     const sead::Vector3f* mPosOffset_m{};
     // 0x1c0, computed in enter_
-    f32 mMoveSpeed;
-    // 0x1c4, countdown timer used while the launch child action is active
-    ksys::Timer mFireTimer;
+    f32 mMoveSpeed{};
+    // 0x1c4, countdown updated by calc_ through ksys::Timer::update
+    f32 mFireTimer{};
+    // 0x1c8
+    u16 mFlags{};
 };
 
 }  // namespace uking::ai
