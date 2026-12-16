@@ -18,6 +18,7 @@
 #include "KingSystem/ActorSystem/actPhysicsConstraints.h"
 #include "KingSystem/ActorSystem/actPhysicsUserTag.h"
 #include "KingSystem/Map/mapMubinIter.h"
+#include "KingSystem/System/VFR.h"
 #include "KingSystem/Utils/AtomicLongBitFlag.h"
 #include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
 
@@ -318,8 +319,8 @@ public:
     /// Enables or disables drawing of this actor's model.
     void setModelDrawEnabled(bool enabled);
 
-    /// Forwards the event join request @a request to the actors connected to this actor.
-    void forwardEventJoinRequest(void* request);
+    /// Forwards the event join request @a request to the actor's connected actors.
+    void x_17(void* request);
 
     /// Sets the amount of the actor's model effect (used by warp effects).
     void x_3(f32 value);
@@ -405,7 +406,7 @@ public:
     virtual void m60();
     virtual void m61();
     virtual bool shouldUnload(u32* out_reason);
-    virtual void m63();
+    virtual void enterCalcSetup();
     virtual void onEnterCalcInit();
     virtual void updateLodStuff();
     virtual void m66();
@@ -418,8 +419,8 @@ public:
     virtual void postSensorCalc();
     virtual void m74();
     virtual void m75();
-    virtual void preCalcBegin();
-    virtual void m77();
+    virtual void preCalcBegin(ksys::VFR::ScopedDeltaSetter* setter);
+    virtual void postCalcBegin(ksys::VFR::ScopedDeltaSetter* setter);
     virtual void afterModelMatrixUpdate();
     virtual void m79();
     virtual bool m80();
@@ -463,7 +464,7 @@ public:
     virtual void m114();
     virtual void m115();
     virtual void m116();
-    virtual void m117();
+    virtual void forwardEventJoinRequest(void* request);
     virtual void m118();
     virtual void m119();
     virtual void m120();
