@@ -268,7 +268,7 @@ public:
     /// Fills @a pos with the actor's world position (offset by its local drop offset).
     bool x_18(sead::Vector3f* pos) const;
     /// Returns whether `body` belongs to the actor's physics instance set.
-    bool x_20(phys::RigidBody* body) const;
+    bool hasPhysicsBody(phys::RigidBody* body) const;
     /// Returns whether the current time of day or weather is in one of the actor's LifeCondition
     /// lists (0x7100ee1d48).
     bool x_40() const;
@@ -471,8 +471,9 @@ public:
     int handleMessage(const Message& message) override;
     void handleAck(const MessageAck& ack) override;
     virtual s32 m106();
-    /// Refreshes the actor's cached state and LOD unload timer (handled messages and AI tag actors
-    /// call this to keep the actor updated).
+    /// Refreshes the actor's update state so that its calc job is not skipped for the next frames,
+    /// and resets the LOD update counter. Handled messages and AI tag actors call this to keep the
+    /// actor updated.
     virtual void refreshState();
     virtual void m108();
     virtual void m109();
@@ -624,10 +625,10 @@ public:
     void decrementSkipJobPushTimer();
     /// Finalises pre-delete preparation; always reports that it is done.
     PreDeletePrepareResult isDonePreparingForPreDelete();
-    /// Updates the velocity-related state. Called by the job push handling.
-    void x_14(bool arg);
+    /// Enables or disables the velocity-related state. Called by the job push handling.
+    void setVelocityControlEnabled(bool enabled);
     /// Handles model fade in/out and delete distance checks.
-    void x_16();
+    void handleFadeAndDeleteDistance();
     /// Syncs this actor's model visibility and state flags with @a actor (the actor this actor
     /// is attached to).
     void x_57(Actor* actor);
