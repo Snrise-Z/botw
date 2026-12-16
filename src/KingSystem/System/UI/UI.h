@@ -23,6 +23,15 @@ public:
     void setPlacedItemStockNum(bool placed, s32 num);
     s32 getTradeItemNum();
 
+    /// Opens the demo message screen and shows @a message_set's @a label.
+    void openMessage(const sead::SafeString& message_set, const sead::SafeString& label);
+    /// Returns whether the demo message screen is currently open.
+    bool isMessageOpen() const;
+    /// Closes the demo message screen.
+    void closeMessage();
+    /// Closes the demo message screen if a message is currently displayed.
+    void closeMessageIfOpen();
+
 private:
     // Whether the "BalloonTextOnOff" trigger parameter is enabled.
     bool mBalloonTextOnOff = true;    // 0x28

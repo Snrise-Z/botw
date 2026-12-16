@@ -22,5 +22,6 @@ protected:
     // static_param at offset 0xe8
     sead::SafeString mASName_s{};
 };
+KSYS_CHECK_SIZE_NX150(SwimTurn, 0xf8);
 
 }  // namespace uking::action
