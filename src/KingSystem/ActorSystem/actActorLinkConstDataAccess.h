@@ -83,6 +83,9 @@ public:
     bool isNPCProfile() const;
     bool isEnemyProfile() const;
 
+    /// Returns whether the accessed actor has the third chemical state flag set.
+    bool isChemicalStateFlag3Set() const;
+
     /// Returns whether the accessed actor's magnet component is currently grabbing something.
     /// The body (0x7100d13bb8) has not been decompiled yet; only its signature is known.
     bool isMagneGrabbed() const;

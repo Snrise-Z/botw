@@ -63,12 +63,12 @@ void Actor::setFlag(Actor::ActorFlag flag, bool on) {
     mActorFlags.changeBit(flag, on);
 }
 
-void Actor::setModelBindInfo(ModelBindInfo* info) {
+void Actor::setModelBindInfo(ActorBind* info) {
     if (mActorFlags.isOffBit(ActorFlag::IsModelBindInfoLocked))
         mModelBindInfo = info;
 }
 
-void Actor::clearModelBindInfo(ModelBindInfo*) {
+void Actor::clearModelBindInfo(ActorBind*) {
     if (mActorFlags.isOffBit(ActorFlag::IsModelBindInfoLocked))
         mModelBindInfo = nullptr;
 }

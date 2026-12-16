@@ -52,7 +52,6 @@ public:
     ScreenMgr* mScreenMgr;           // 0x08
     Action mAction;                  // 0x10
     u8 mDrawTargetMask;              // 0x14
-    u8 _15[0x18 - 0x15];             // 0x15
     BoxCursorControl* mControls[2];  // 0x18
 };
 KSYS_CHECK_SIZE_NX150(BoxCursorMgr, 0x28);
