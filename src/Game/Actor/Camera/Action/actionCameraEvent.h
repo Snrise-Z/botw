@@ -11,7 +11,15 @@ public:
     explicit CameraEvent(const InitArg& arg);
 
 protected:
-    virtual void initEventImpl_();
+    bool initImpl_(sead::Heap* heap) override;
+    void enterImpl_(ksys::act::ai::InlineParamPack* params) override;
+    void calcImpl_() override;
+    void leaveImpl_() override;
+    void loadParamsImpl_() override;
+    s32 getSoundListenerMode() const override;
+    void updateFramesSinceEvent() override;
+
+    virtual bool initEventImpl_(sead::Heap* heap);
     virtual void enterEventImpl_();
     virtual void calcEventImpl_();
     virtual void leaveEventImpl_();

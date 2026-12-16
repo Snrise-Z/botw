@@ -9,8 +9,10 @@ class CameraEventAnimFlowForMapTower : public CameraEventAnimFlow {
     SEAD_RTTI_OVERRIDE(CameraEventAnimFlowForMapTower, CameraEventAnimFlow)
 public:
     explicit CameraEventAnimFlowForMapTower(const InitArg& arg);
+    ~CameraEventAnimFlowForMapTower() override;
 
 protected:
+    void getSceneName(sead::BufferedSafeString* name) override;
 };
 
 }  // namespace uking::action
