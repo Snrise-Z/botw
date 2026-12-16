@@ -9,9 +9,12 @@
 #include "nn/atk/SoundHandle.h"
 #include "nn/atk/StreamSoundHandle.h"
 #include "nn/atk/WaveSoundHandle.h"
-#include "nn/atk/detail/BasicSound.h"
+#include "nn/atk/detail/HardwareManager.h"
 #include "nn/atk/detail/StreamSound.h"
 #include "nn/atk/detail/WaveSound.h"
+
+#include <nn/atk/atk_AuxBus.h>
+#include <nn/atk/detail/atk_BasicSound.h>
 
 #include "aal/ATKAccessor.h"
 #include "aal/AssetInfo.h"
@@ -249,6 +252,32 @@ void SoundController::setLpf(f32 lpf) {
         mSoundHandle->mSound->SetLpfFreq(-lpf);
 }
 
+void SoundController::setBusVolume(BusType bus_type, f32 volume) {
+    if (mSoundHandle == nullptr)
+        return;
+
+    switch (bus_type) {
+    case BusType::Main:
+        if (mSoundHandle->mSound != nullptr)
+            mSoundHandle->mSound->SetMainSend(volume - 1.0f);
+        break;
+    case BusType::AuxA:
+        if (mSoundHandle->mSound != nullptr)
+            mSoundHandle->mSound->SetFxSend(nn::atk::AuxBus::AuxBus_A, volume);
+        break;
+    case BusType::AuxB:
+        if (mSoundHandle->mSound != nullptr)
+            mSoundHandle->mSound->SetFxSend(nn::atk::AuxBus::AuxBus_B, volume);
+        break;
+    case BusType::AuxC:
+        if (mSoundHandle->mSound != nullptr)
+            mSoundHandle->mSound->SetFxSend(nn::atk::AuxBus::AuxBus_C, volume);
+        break;
+    default:
+        break;
+    }
+}
+
 // NON_MATCHING: the all-zero test branches between the chunk loads instead of using a select;
 // only instruction selection and scheduling differ.
 u32 SoundController::setOutputLine(const sead::SafeArray<SpeakerChannelVolume, 1>* balance,
@@ -267,6 +296,46 @@ u32 SoundController::setOutputLine(const sead::SafeArray<SpeakerChannelVolume, 1
 
 bool SoundController::checkDeviceEnabledOnOutputLine(DeviceType device, u32 output_line) {
     return (device.getRelativeIndex() & 1) != 0;
+}
+
+// NON_MATCHING: the scaled speaker mix and the wave/stream sound handles are placed in different
+// slots of the same-sized stack frame; only the frame layout differs.
+void SoundController::setSpeakerBalance(const SpeakerChannelVolume& balance, DeviceType device,
+                                        s32 index, BusType, u32 flags, f32 volume) {
+    switch (device) {
+    case DeviceType::TV:
+        break;
+    default:
+        return;
+    }
+
+    // The enumerators of nn::atk::MixMode are not modelled; the original enables mixing.
+    const nn::atk::MixMode mix_mode = static_cast<nn::atk::MixMode>(1);
+
+    nn::atk::MixParameter mix_parameter;
+    for (s32 i = 0; i < 6; ++i)
+        mix_parameter.mVolume[i] = balance.mVolume[i] * volume;
+
+    if (sUseAmplitudePeak && mAssetInfo != nullptr)
+        mAssetInfo->mReader.getAmplitudePeakValue();
+
+    const s32 type = AssetType(mAssetInfo->mCategory).getArray_();
+    if (type == AssetType::Wave) {
+        nn::atk::WaveSoundHandle handle(mSoundHandle);
+        if (handle.mSound != nullptr)
+            handle.mSound->SetMixMode(mix_mode);
+        if (handle.mSound != nullptr)
+            handle.mSound->SetOutputChannelMixParameter(nn::atk::OutputDevice_TV, index,
+                                                        mix_parameter);
+        handle.DetachSound();
+    } else if (type == AssetType::Stream) {
+        nn::atk::StreamSoundHandle handle(mSoundHandle);
+        if (handle.mSound != nullptr)
+            handle.mSound->SetMixMode(mix_mode);
+        if (handle.mSound != nullptr)
+            handle.mSound->SetTrackChannelMixParameter(flags, index, mix_parameter);
+        handle.DetachSound();
+    }
 }
 
 // NON_MATCHING: the clamp is emitted with conditional selects instead of the branch/max/min

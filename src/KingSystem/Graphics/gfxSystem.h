@@ -40,7 +40,7 @@ public:
     void drawModelScenePfx(u32 view_index) override;
     void drawModelSceneFinalImage(u32 view_index) override;
 
-    void setupRenderPassViewProj(int view_index, void* view_proj) override;
+    void drawProcedural(int index, gsys::ModelRenderCache* cache) override;
 
     sead::JobQueue& getRendererQueue() { return mRendererQueue; }
     sead::FixedSizeJQ& getRendererLodQueue() { return mRendererLodQueue; }

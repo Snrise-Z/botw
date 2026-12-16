@@ -13,6 +13,10 @@ namespace sead {
 class Heap;
 }
 
+namespace agl {
+class DrawContext;
+}
+
 namespace agl::env {
 class EnvObjMgr;
 }
@@ -22,6 +26,8 @@ class OccludedEffectMgr;
 }
 
 namespace gsys {
+
+class ModelSceneContext;
 
 /// The component that owns the scene's post effects.
 class ModelSceneFx : public ModelSceneComponent, public agl::utl::IParameterObj {
@@ -61,6 +67,14 @@ public:
     void initialize(const CreateArg& arg, agl::env::EnvObjMgr* env_obj_mgr, sead::Heap* heap,
                     sead::Heap* heap2);
     void calcGPU();
+
+    /// True if the scene has a cloud effect to draw.
+    bool isCloudEnabled() const;
+    /// True if the cloud effect is drawn into the reduced quarter buffer.
+    bool isCloudDrawReduceBufffer() const;
+    /// True if the cloud effect allocates the reduced quarter buffer itself.
+    bool isCloudDrawAllocBufffer() const;
+    void drawCloud(agl::DrawContext* draw_context, const ModelSceneContext* scene_context) const;
 
 private:
     u8 _280[0x2e0 - 0x280];  // 0x280

@@ -36,4 +36,57 @@ bool isPauseMenuOpen();
 /// Returns whether a fade demo screen or a fade screen is currently open.
 bool isFadeDemoOrFadeScreenOpened();
 
+// The functions above only dispatch to the corresponding uking::ui function through one of the
+// function pointers below. They are registered by uking::ui::Manager::init so that the ksys layer
+// does not need to depend on the uking::ui headers.
+
+extern void* sShowRupeeCountScreen;
+extern void* sRequestRupeeScreenCountMode;
+extern void* sIsRupeeScreenAddingRupee;
+extern void* sTriggerRupeeCountScreen;
+extern void* sCheckWeaponFreeSlotImpl;
+extern void* sIncreasePouchNumImpl;
+extern void* sCheckVacancyItemImpl;
+extern void* sGetItemValueImpl;
+extern void* sGetPorchNum;
+extern void* sGetPorchNumImpl;
+extern void* sShowQuestStarted;
+extern void* sShowQuestStepUpdated;
+extern void* sShowQuestCompleted;
+extern void* sIsQuestNameOpening;
+extern void* sSetWasMenuEverOpened;
+extern void* sFindDungeonNameForPositionImpl;
+extern void* sClearPouchCursor;
+extern void* sOpenMenuTab;
+extern void* sMarkGuideSeen;
+extern void* sCheckSomeFlagImpl;
+extern void* sIsUiMenuModeActive;
+extern void* sRequestPouchMenuOpen;
+extern void* sRequestItemMenuOpen;
+extern void* sCalcFrame;
+extern void* sAdvanceMenuCloseState;
+extern void* sCreateAndLoadScreenIfNeededImpl;
+extern void* sIsScreenInStageUnloadListImpl;
+extern void* sIsResidentScreenImplMaybe;
+extern void* sSetPauseState;
+extern void* sIsUiManagerPaused;
+extern void* sCloseScreensMaybe;
+extern void* sGetCookEffectItemNameMessage;
+extern void* sIsDebugBoardInactiveMaybe;
+extern void* sStopEventDemoMaybe;
+extern void* sEncodeScreenshotJpeg;
+extern void* sClearUiControllerInputMaybe;
+extern void* sControllerDebugDisplay;
+extern void* sOpenScreen51Maybe;
+extern void* sCloseFadeStatusScreenImpl;
+extern void* sSetErrorViewerOpen;
+extern void* sIsStableNpcOrHorseGodActor;
+extern void* sLoadHorseLayoutAndColorInfoImpl;
+extern void* sLoadHorseLayoutResImpl;
+extern void* sHasHorseLayoutLoadFailureImpl;
+extern void* sUnloadHorseLayoutImpl;
+extern void* sIsChallengeWinOpeningOrOpened;
+extern void* sIsCameraRuneInUse;
+extern void* sOpenOrCloseScreen83ImplMaybe;
+
 }  // namespace ksys::ui

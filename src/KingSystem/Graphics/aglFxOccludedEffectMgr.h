@@ -2,11 +2,19 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
+#include "KingSystem/Graphics/aglIndexStream.h"
 #include "KingSystem/Graphics/aglTextureSampler.h"
+#include "KingSystem/Graphics/aglVertexBuffer.h"
 #include "KingSystem/Utils/Types.h"
+#include "common/aglGPUMemBlock.h"
 #include "common/aglTextureData.h"
+
+namespace sead {
+class Heap;
+}
 
 namespace agl::fx {
 
@@ -14,8 +22,10 @@ namespace agl::fx {
 class OccludedEffectMgr {
 public:
     /// One vertex of an occluded effect's volume mesh.
-    // TODO: the vertex layout has not been decompiled yet.
-    struct Vtx;
+    struct Vtx {
+        sead::Vector2f mPosition;  // 0x0
+        sead::Vector2f mTexCoord;  // 0x8
+    };
 
     /// The resource data shared by the occluded effects.
     class Resource {
@@ -46,6 +56,33 @@ public:
     /// Returns the Ofx instance with the given index, or nullptr if there is none.
     template <typename T>
     T* getOfx(int index);
+
+private:
+    /// Builds the vertex and index streams of the quad and octagon volume meshes.
+    void createVtxStream_(sead::Heap* heap);
+
+    // The base classes and the members up to 0x2120 (parameters, effect resources and texture
+    // placements) have not been decompiled yet.
+    u8 _0[0x2120];  // 0x000
+
+    GPUMemBlock<Vtx> mQuadVertexMemBlock;        // 0x2120
+    VertexBuffer mQuadVertexBuffer;              // 0x2158
+    GPUMemBlock<u16> mQuadIndexMemBlock;         // 0x2278
+    IndexStream mQuadIndexStream;                // 0x22b0
+    GPUMemBlock<Vtx> mQuadVertexMemBlockDouble;  // 0x2310
+    VertexBuffer mQuadVertexBufferDouble;        // 0x2348
+    GPUMemBlock<u16> mQuadIndexMemBlockDouble;   // 0x2468
+    IndexStream mQuadIndexStreamDouble;          // 0x24a0
+
+    GPUMemBlock<Vtx> mOctagonVertexMemBlock;        // 0x2500
+    VertexBuffer mOctagonVertexBuffer;              // 0x2538
+    GPUMemBlock<u16> mOctagonIndexMemBlock;         // 0x2658
+    IndexStream mOctagonIndexStream;                // 0x2690
+    GPUMemBlock<Vtx> mOctagonVertexMemBlockDouble;  // 0x26f0
+    VertexBuffer mOctagonVertexBufferDouble;        // 0x2728
+    GPUMemBlock<u16> mOctagonIndexMemBlockDouble;   // 0x2848
+    IndexStream mOctagonIndexStreamDouble;          // 0x2880
 };
+KSYS_CHECK_SIZE_NX150(OccludedEffectMgr, 0x28e0);
 
 }  // namespace agl::fx

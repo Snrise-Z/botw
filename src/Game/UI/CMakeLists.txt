@@ -13,8 +13,13 @@ target_sources(uking PRIVATE
   uiDurationTimer.h
   uiFadeProgress.cpp
   uiFadeProgress.h
+  uiFullSizeJpegTextureResource.h
+  uiHeartGaugeState.h
   uiHeroPathTrackLoader.cpp
   uiHeroPathTrackLoader.h
+  uiHeartGaugePart.h
+  uiHeroSoulInfo.h
+  uiInitTarget.h
   uiItemBreakNewAnimPart.h
   uiItemIconPart.cpp
   uiItemIconPart.h
@@ -29,6 +34,7 @@ target_sources(uking PRIVATE
   uiItemSpIconListPart.h
   uiItemSpIconNumPart.h
   uiItemUtil.cpp
+  uiJpegTextureResource.cpp
   uiJpegTextureResource.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
@@ -38,10 +44,14 @@ target_sources(uking PRIVATE
   uiMainScreenArrowPart.h
   uiMainScreenMsgPart.cpp
   uiMainScreenMsgPart.h
+  uiMainScreenPlayerStatusUpPart.h
+  uiMainScreenScopePart.h
+  uiMainScreenSinJuPart.h
   uiMainScreenTempMeterPart.cpp
   uiMainScreenTempMeterPart.h
   uiMainScreenWeatherPart.cpp
   uiMainScreenWeatherPart.h
+  uiManager.cpp
   uiManager.h
   uiMapAppDataMgr.h
   uiMapArea.h
@@ -67,6 +77,8 @@ target_sources(uking PRIVATE
   uiMapMarkerTower.cpp
   uiMapMarkerTower.h
   uiMapMarkerWithLocation.h
+  uiMapMarkerYunBo.cpp
+  uiMapMarkerYunBo.h
   uiMapPlayerPartBase.cpp
   uiMapPlayerPartBase.h
   uiMapStampButtonEntry.cpp
@@ -85,10 +97,16 @@ target_sources(uking PRIVATE
   uiMessageTipsGuideEntry.h
   uiMotorcycleGaugePart.cpp
   uiMotorcycleGaugePart.h
+  uiMotorcycleGaugeParts.cpp
+  uiMotorcycleGaugeParts.h
   uiNumberPart.cpp
   uiNumberPart.h
+  uiNumGhostPart.cpp
+  uiNumGhostPart.h
   uiPaAppPictureBookInfo.cpp
   uiPaAppPictureBookInfo.h
+  uiPageScrollPart.cpp
+  uiPageScrollPart.h
   uiPaneSlideGroupMaybe.cpp
   uiPaneSlideGroupMaybe.h
   uiPaneSlideItemMaybe.cpp
@@ -101,12 +119,15 @@ target_sources(uking PRIVATE
   uiPaneTouchChecker.h
   uiPaneTouchCheckerTable.cpp
   uiPaneTouchCheckerTable.h
+  uiPaPauseInfoHaveNumPart.cpp
+  uiPaPauseInfoHaveNumPart.h
   uiPaPauseSpIconNewPart.cpp
   uiPaPauseSpIconNewPart.h
   uiPaShopItemNamePart.cpp
   uiPaShopItemNamePart.h
   uiPaShopMaterialPart.cpp
   uiPaShopMaterialPart.h
+  uiPaSensorPart.h
   uiPauseMenuDataMgr.cpp
   uiPauseMenuDataMgr.h
   uiPartBase.cpp
@@ -134,6 +155,8 @@ target_sources(uking PRIVATE
   uiScreenFactory.h
   uiScreenMainHorse.cpp
   uiScreenMainHorse.h
+  uiScreenMainScreen.cpp
+  uiScreenMainScreen.h
   uiScreenMainShortCut.h
   uiScreenMessageGet.cpp
   uiScreenMessageGet.h
@@ -149,9 +172,10 @@ target_sources(uking PRIVATE
   uiSheikSensorGaugeState.h
   uiShortCutItemIconPart.cpp
   uiShortCutItemIconPart.h
+  UiShopMgr.h
   uiShortCutListItem.cpp
   uiShortCutListItem.h
-  UiShopMgr.h
+  uiSlateAppState.h
   uiSlideObject.cpp
   uiSlideObject.h
   uiSlideObjectContent.h
@@ -161,6 +185,7 @@ target_sources(uking PRIVATE
   uiSlideObjectPage.h
   uiSlideObjectParams.h
   uiSlotIconInfo.h
+  uiSwkbdMgr.h
   uiTextureSlotArray.h
   uiTipsMgr.cpp
   uiTipsMgr.h

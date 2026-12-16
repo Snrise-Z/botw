@@ -28,6 +28,7 @@ namespace gsys {
 
 class ModelRenderCache;
 class ModelRenderQueue;
+class ModelRenderUnitSortNode;
 class ParticleCS;
 class ShaderContext;
 
@@ -55,10 +56,10 @@ public:
     struct DrawArg {
         DrawArg(const sead::SafeStringBase<char>& name, const ModelRenderQueue& queue,
                 const sead::BitFlag<u32>& mask, u32 flags, ModelEnum::ShaderAssignType assign_type,
-                int pass_view_proj_index, u32 pass_texture_type, u32 instance_index);
+                int pass_view_proj_index, u32 pass_flags, u32 xlu_z_pre_pass_index);
         DrawArg(const sead::SafeStringBase<char>& name, const ModelRenderQueue& queue,
                 const sead::BitFlag<u32>& mask, ModelEnum::ShaderAssignType assign_type,
-                int pass_view_proj_index, u32 pass_texture_type, u32 instance_index);
+                int pass_view_proj_index, u32 pass_flags, u32 xlu_z_pre_pass_index);
 
         sead::SafeStringBase<char> mName;               // 0x00
         const ModelRenderQueue* mQueue;                 // 0x10
@@ -66,14 +67,18 @@ public:
         u32 mFlags = 0;                                 // 0x1c
         ModelEnum::ShaderAssignType mShaderAssignType;  // 0x20
         int mPassViewProjIndex = 0;                     // 0x24
-        u32 mPassTextureType = 0;                       // 0x28
-        u32 mInstanceIndex = 0;                         // 0x2c
-        u32 mRenderOption = 0xf;                        // 0x30
-        u32 mRenderViewOption = 1;                      // 0x34
-        u32 mDrawObjIndex = 0;                          // 0x38
-        s32 mLodLevel = -1;                             // 0x3c
-        s32 mOcclusionQueryIndex = -1;                  // 0x40
-        u32 mPriority = 0;                              // 0x44
+        /// The option flags of the pass. Bit 0 marks the drawn queue entries as drawn, bit 5
+        /// enables the occlusion queries and bits 2-4 are handed to the render cache.
+        u32 mPassFlags = 0;  // 0x28
+        /// The Xlu Z pre-pass slot to draw, or 0xffff to draw every entry.
+        u32 mXluZPrePassIndex = 0xffff;  // 0x2c
+        u32 mRenderOption = 0xf;         // 0x30
+        u32 mBlendMask = 1;              // 0x34
+        u32 mDrawObjIndex = 0;           // 0x38
+        s32 mLodLevel = -1;              // 0x3c
+        /// The index of the render pass, which is handed to the draw callbacks; -1 if unknown.
+        s32 mPassIndex = -1;  // 0x40
+        u32 mPriority = 0;    // 0x44
     };
     KSYS_CHECK_SIZE_NX150(DrawArg, 0x48);
 
@@ -85,7 +90,7 @@ public:
         CallbackArg(Timing timing);
 
         Timing mTiming;            // 0x00
-        u32 _04;                   // 0x04
+        s32 mPassIndex;            // 0x04
         ModelRenderCache* mCache;  // 0x08
         u64 _10;                   // 0x10
     };
@@ -149,10 +154,34 @@ protected:
 
     friend class ModelSceneDebug;
     friend class ParticleCS;
+    friend class VfxDrawProcedural;
+
+    /// The rendering flags of the context.
+    enum Flag {
+        /// Makes the render caches load the occlusion query of the units they draw.
+        Flag_LoadOcclusionQuery = 1 << 0,
+        /// Disables drawing altogether.
+        Flag_DisableDraw = 1 << 1,
+    };
+
+    /// The draw loop of draw(). The template parameters select one of its variants: filtering the
+    /// queue entries by their Xlu Z pre-pass slot, loading the occlusion query of the render unit
+    /// and marking the entries as drawn.
+    template <bool tFilterXluZPrePass, bool tLoadOcclusionQuery, bool tMarkDrawn>
+    static void drawQueueNodes_(ModelRenderUnitSortNode* const* nodes, s32 num,
+                                ModelRenderCache* cache, const u32& mask, u32 xlu_z_pre_pass_index,
+                                u32 pass);
+
+    using DrawQueueNodesFunc = void (*)(ModelRenderUnitSortNode* const*, s32, ModelRenderCache*,
+                                        const u32&, u32, u32);
+    /// The variants of drawQueueNodes_, indexed by the Xlu Z pre-pass filter of
+    /// DrawArg::mXluZPrePassIndex and the occlusion query and mark-as-drawn bits of
+    /// DrawArg::mPassFlags.
+    static const DrawQueueNodesFunc cDrawQueueNodesFuncs[8];
 
     u8 mViewIndex;                                                       // 0x08
     u8 mShaderAssignVariation;                                           // 0x09
-    u8 mFlags;                                                           // 0x0a
+    u8 mFlags;                                                           // 0x0a: Flag
     u8 _0b;                                                              // 0x0b
     u8 mDefaultPassTextureType;                                          // 0x0c
     u8 _0d[0x03];                                                        // 0x0d
@@ -171,7 +200,8 @@ protected:
     f32 mLineWidth;                                                      // 0x35c
     f32 mPointSize;                                                      // 0x360
     u8 _364[0x04];                                                       // 0x364
-    sead::AnyDelegate1<CallbackArg const&> mCallback;                    // 0x368
+    /// Invoked around every draw; mutable because draw() is const but the callback is not.
+    mutable sead::AnyDelegate1<CallbackArg const&> mCallback;  // 0x368
 };
 KSYS_CHECK_SIZE_NX150(ModelRenderContext, 0x388);
 

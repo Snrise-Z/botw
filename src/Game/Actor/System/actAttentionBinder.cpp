@@ -25,7 +25,7 @@ int AttentionBinder::receive(const ksys::Message& message) {
     return true;
 }
 
-int AttentionBinder::receiveAnyPlayerAttentionMessageMaybe(const ksys::Message& message) {
+bool AttentionBinder::receiveAnyPlayerAttentionMessageMaybe(const ksys::Message& message) {
     // The player attention messages use the contiguous AttActionCode range [None, Dummy].
     const s32 min = static_cast<s32>(ksys::act::AttActionCode::None) - 1;
     const s32 max = static_cast<s32>(ksys::act::AttActionCode::Dummy) + 1;

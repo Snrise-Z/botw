@@ -7,6 +7,7 @@
 #include "Game/UI/uiArmorInfo.h"
 #include "Game/UI/uiCookEffectDisplayInfo.h"
 #include "Game/UI/uiDropMaterialList.h"
+#include "Game/UI/uiDungeonMapState.h"
 #include "Game/UI/uiRuneAppDisplayInfo.h"
 
 namespace uking::act {
@@ -22,6 +23,10 @@ namespace nn::ui2d {
 class Pane;
 }
 
+namespace ksys::qst {
+class Quest;
+}
+
 namespace eui {
 class ControlBase;
 class LayoutEx;
@@ -31,6 +36,10 @@ class TraceGaugeControl;
 }  // namespace eui
 
 namespace uking::ui {
+
+/// @return whether the main HUD screen is turned on.
+/// The body (0x7100aa8fc4) has not been decompiled yet; only its signature is known.
+bool getMainScreenOnOff();
 
 /// Draws the outline of a rectangle in the given screen.
 void drawDebugRectLines(const sead::Vector4f& rect, eui::Screen* screen, const sead::Color4f& color,
@@ -183,6 +192,16 @@ s32 getMapAreaLocationString(const sead::SafeString& location, eui::MessageStrin
 /// The body (0x71009f4ae8) has not been decompiled yet; only its signature is known.
 eui::TraceGaugeControl* findControlByLayoutTyped(ScreenEx* screen, eui::LayoutEx* layout);
 
+/// Looks up the control with the given name in @a screen and returns it if it is of type T.
+/// The body (0x7100a193bc) has not been decompiled yet; only its signature is known.
+template <typename T>
+T* findControlByNameTyped(ScreenEx* screen, const char* name);
+
+/// Looks up the control with the given name in the parts layout @a parent in @a screen and returns
+/// it if it is of type T. The body (0x7100a192ec) has not been decompiled yet.
+template <typename T>
+T* findControlWithParentLayoutTyped(ScreenEx* screen, const char* name, const char* parent);
+
 /// Looks up the align pane with the given name in the given layout.
 /// The body (0x71009b0b44) has not been decompiled yet; only its signature is known.
 nn::ui2d::Pane* findAlignPaneByNameMaybe(eui::LayoutEx* layout, const char* name);
@@ -273,6 +292,9 @@ bool isDungeonRotationHorizontal();
 /// Sets the dungeon rotation angle from the given Euler angles (in radians).
 void setDungeonRotationAngle(f32 x, f32 y, f32 z);
 
+/// Registers @a info's actor with the dungeon map state, if one exists.
+void addDungeonMapFieldBodyGroupActor(const DungeonMapState::ActorInfo& info);
+
 /// @return whether the given rune type is the one currently selected in the rune manager.
 /// The body (0x7100a9bcd4) has not been decompiled yet; only its signature is known.
 bool isRuneCurrentItem(s32 rune_type);
@@ -358,5 +380,71 @@ bool isOpenedMessageGet();
 /// @return whether the weapon the player is holding is the One-Hit Obliterator.
 /// The body (0x7100a9fa60) has not been decompiled yet; only its signature is known.
 bool isPlayerWeaponOneHitObliterator();
+
+// The functions below are registered as callbacks by uking::ui::Manager::init. Their bodies have
+// not been decompiled yet; only the signatures needed to take their address are known.
+void showRupeeCountScreen(bool show);
+void requestRupeeScreenCountMode();
+bool isRupeeScreenAddingRupee();
+void triggerRupeeCountScreen();
+void increasePouchNumImpl(const sead::SafeString& name, int count);
+int checkVacancyItemImpl();
+int getItemValueImpl(const sead::SafeString& name);
+int getPorchNum(const sead::SafeString& name);
+int getPorchNumImpl(const sead::SafeString& name);
+void showQuestStarted(ksys::qst::Quest* quest);
+void showQuestStepUpdated(ksys::qst::Quest* quest);
+void showQuestCompleted(ksys::qst::Quest* quest);
+bool isQuestNameOpening();
+void FUN_7100a1df38(bool value);
+bool isUiMenuModeActive();
+void requestPouchMenuOpen();
+void requestItemMenuOpen();
+void FUN_7100a99130();
+void FUN_7100a99150();
+bool checkSomeFlagImpl();
+void FUN_7100a941b4();
+void FUN_7100a941cc();
+void createAndLoadScreenIfNeededImpl(int screen);
+bool isScreenInStageUnloadListImpl(int screen);
+bool isResidentScreenImplMaybe(int screen);
+void setPauseState(bool paused);
+bool isUiManagerPaused();
+void FUN_7100a941ec(int screen);
+bool getCookEffectItemNameMessage(const PouchItem* item, int cook_effect,
+                                  sead::BufferedSafeString* out);
+bool isDebugBoardInactiveMaybe();
+void FUN_7100a94460();
+void encodeScreenshotJpeg();
+void clearUiControllerInputMaybe();
+void controllerDebugDisplay(void* screen, const sead::Vector2f* pos);
+void FUN_7100aa9748(int screen);
+void closeFadeStatusScreenImpl();
+
+/// Sets whether the error viewer (the system error dialog) is being displayed.
+void setErrorViewerOpen(bool open);
+
+void loadHorseLayoutAndColorInfoImpl(sead::Heap* heap);
+void loadHorseLayoutResImpl();
+bool hasHorseLayoutLoadFailureImpl();
+bool unloadHorseLayoutImpl();
+bool isChallengeWinOpeningOrOpened();
+bool isCameraRuneInUse();
+void openOrCloseScreen83ImplMaybe(int screen);
+
+/// Number of guide tips loaded from the static info.
+extern s32 sNumGuideTips;
+
+/// Read-only data used to prime the menu state. Its type has not been identified yet.
+extern const u64 sMenuStateData[];
+
+/// Copies the first word of the static menu state data into the UI manager's menu state.
+void setMenuStateData0(const u64* data);
+void setMenuStateData1(const u64* data);
+
+/// Unidentified object whose flag at 0x28 is reset when the UI manager starts.
+class UiInitTarget;
+
+extern UiInitTarget* sUiInitTarget;
 
 }  // namespace uking::ui

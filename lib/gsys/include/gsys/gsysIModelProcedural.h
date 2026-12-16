@@ -11,6 +11,8 @@ class Heap;
 
 namespace gsys {
 
+class ModelRenderCache;
+
 /// Interface for procedurally drawn model units (e.g. the sky and terrain).
 class IModelProcedural : public ModelUnit {
     SEAD_RTTI_OVERRIDE(IModelProcedural, ModelUnit)
@@ -34,8 +36,8 @@ public:
     /// Sets the sort priorities of the render unit at @a index.
     void setProcedualPassPriority(int index, int priority_a, int priority_b);
 
-    /// Builds the view/projection matrices used to draw the procedural unit.
-    virtual void setupRenderPassViewProj(int view_index, void* view_proj) = 0;
+    /// Draws the particle pass with the given material index.
+    virtual void drawProcedural(int index, ModelRenderCache* cache) = 0;
 
 private:
     /// Returns the render unit at @a index, or the first one if @a index is out of range.

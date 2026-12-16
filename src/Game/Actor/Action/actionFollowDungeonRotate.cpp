@@ -1,5 +1,10 @@
 #include "Game/Actor/Action/actionFollowDungeonRotate.h"
 
+#include <math/seadMatrix.h>
+
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+
 namespace uking::action {
 
 FollowDungeonRotate::FollowDungeonRotate(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +16,14 @@ bool FollowDungeonRotate::init_(sead::Heap* heap) {
 }
 
 void FollowDungeonRotate::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    if (auto* body = mActor->getMainBody()) {
+        body->changeMotionType(ksys::phys::MotionType::Keyframed);
+        if (*mIsSetNoHit_s)
+            body->setContactLayer(ksys::phys::ContactLayer::EntityNoHit);
+    }
+
+    if (*mIsChangeableOnEnter_s)
+        mFlags.set(Flag::Changeable);
 }
 
 void FollowDungeonRotate::leave_() {
@@ -24,7 +36,17 @@ void FollowDungeonRotate::loadParams_() {
 }
 
 void FollowDungeonRotate::calc_() {
-    ksys::act::ai::Action::calc_();
+    applyHomeTransformToBody();
+}
+
+void FollowDungeonRotate::applyHomeTransformToBody() {
+    auto* body = mActor->getMainBody();
+    if (!body)
+        return;
+
+    sead::Matrix34f mtx;
+    mActor->getHomeMtx(&mtx);
+    body->changePositionAndRotation(mtx);
 }
 
 }  // namespace uking::action

@@ -5,6 +5,7 @@
 #include <container/seadOffsetList.h>
 #include <gfx/seadColor.h>
 #include <hostio/seadHostIONode.h>
+#include <math/seadVector.h>
 #include <math/seadVectorFwd.h>
 #include <prim/seadSafeString.h>
 
@@ -28,8 +29,11 @@ class AttenuationDirectivity;
 class AttenuationDirectivityListReflexer;
 class AttenuationCurveListReflexer;
 class Curve;
+class CustomCurve;
 class DebugDrawer;
 class Emitter;
+class RollOffCurve;
+class UnitDistanceCurve;
 
 /// Owns all attenuation components and provides name based lookup for them.
 class AttenuationMgr : public sead::hostio::Node {
@@ -45,6 +49,7 @@ public:
 
     Attenuator* findAttenuator(const sead::SafeStringBase<char>& name) const;
     Attenuator* getAttenuator(s32 id) const;
+    void setDefaultAttenuatorName(const sead::SafeStringBase<char>& name);
     void drawGraphBackground(DebugDrawer* drawer);
     void createAttenuatorHashTable(sead::Heap* heap);
     void removeAndDeleteAllComponents_();
@@ -66,10 +71,17 @@ public:
                                                        sead::Heap* heap);
     AttenuationDirectivity*
     createAndAddAttenuationDirectivity(const sead::SafeStringBase<char>& name, sead::Heap* heap);
+    Attenuator* createAndAddAttenuator(const sead::SafeStringBase<char>& name, sead::Heap* heap);
+    RollOffCurve* createAndAddRollOffCurve(const sead::SafeStringBase<char>& name,
+                                           sead::Heap* heap);
+    CustomCurve* createAndAddCustomCurve(const sead::SafeStringBase<char>& name, sead::Heap* heap);
+    UnitDistanceCurve* createAndAddUnitDistanceCurve(const sead::SafeStringBase<char>& name,
+                                                     sead::Heap* heap);
     void addAttenuationCullingInner_(AttenuationCulling* culling);
     void removeAttenuationCullingInner_(AttenuationCulling* culling);
     void addAttenuationDirectivityInner_(AttenuationDirectivity* directivity);
     void removeAttenuationDirectivityInner_(AttenuationDirectivity* directivity);
+    void addCurveInner_(Curve* curve);
     void removeCurveInner_(Curve* curve);
 
     sead::OffsetList<AttenuationCulling>& getCullingList() { return mCullingList; }
@@ -114,10 +126,8 @@ public:
 
     // Layout of the debug attenuation graph. See aal::UnitDistanceCurve for the same fields.
     f32 mGraphRange;                      // 0x128
-    f32 mGraphPosX;                       // 0x12c
-    f32 mGraphPosY;                       // 0x130
-    f32 mGraphWidth;                      // 0x134
-    f32 mGraphHeight;                     // 0x138
+    sead::Vector2f mGraphPos;             // 0x12c
+    sead::Vector2f mGraphSize;            // 0x134
     f32 mGraphGridX;                      // 0x13c
     f32 mGraphGridY;                      // 0x140
     s32 mGraphSampleCount;                // 0x144
