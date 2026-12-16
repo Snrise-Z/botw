@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <heap/seadDisposer.h>
+#include <prim/seadTypedBitFlag.h>
 #include <ptcl/seadIPtclModelEnumerator.h>
 
 #include <ptcl/seadPtclSystem.h>
@@ -34,6 +35,18 @@ public:
     void drawList(agl::DrawContext* draw_context, const s32* groups, s32 count, u32 mask,
                   const ParticleDrawArg* arg, bool param) const;
 
+    /// The render flags of the particle system.
+    enum class Flag : u32 {
+        /// The water effect is rendered with a compute shader.
+        WaterCS = 1 << 8,
+        /// The metaball effect is rendered with a compute shader.
+        MetaballCS = 1 << 10,
+        /// The particle draw argument takes its textures from the per-pass screen buffer data.
+        PerPassTextures = 1 << 16,
+        /// The alpha-tested particle shader is replaced by the normal one.
+        NoAlphaTestShader = 1 << 20,
+    };
+
     u32 getNumModel() override;
     sead::SafeString getModelName(s32) override;
     u32 getNumBone(const sead::SafeString&) override;
@@ -47,10 +60,8 @@ private:
 
     /* 0x0028 */ sead::ptcl::PtclSystem* mPtclSystem;
     /* 0x0030 */ u8 _30[0xd7d0 - 0x30];
-    /* 0xd7d0 */ u8 _d7d0;
-    /// Enables the compute-shader effects: bit 0 is water, bit 2 is the metaball.
-    /* 0xd7d1 */ u8 mCsFlags;
-    /* 0xd7d2 */ u8 _d7d2[0xd840 - 0xd7d2];
+    /* 0xd7d0 */ sead::TypedBitFlag<Flag, u32> mFlags;
+    /* 0xd7d4 */ u8 _d7d4[0xd840 - 0xd7d4];
 };
 
 }  // namespace gsys

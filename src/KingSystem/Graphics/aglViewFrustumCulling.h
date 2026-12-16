@@ -29,11 +29,17 @@ public:
     sead::Matrix34f mInvViewMatrix;        // 0x030
     sead::Matrix44f mProjectionMatrix;     // 0x060
     sead::Matrix44f mInvProjectionMatrix;  // 0x0a0
-    f32 mFarDistance;                      // 0x0e0
-    f32 mNearDistance;                     // 0x0e4
-    u8 _e8[0xf8 - 0xe8];                   // 0x0e8
-    f32 mLodDistanceScale;                 // 0x0f8
-    u8 _fc[0x104 - 0xfc];                  // 0x0fc
+    f32 mNearDistance;                     // 0x0e0
+    f32 mFarDistance;                      // 0x0e4
+    f32 mFovy;                             // 0x0e8
+    f32 mAspect;                           // 0x0ec
+    u8 _f0[4];                             // 0x0f0
+    /// The tangent of half the vertical field of view, or the frustum height for an orthographic
+    /// projection.
+    f32 mTanHalfFovy;       // 0x0f4
+    f32 mLodDistanceScale;  // 0x0f8
+    /// The projection offset that is applied to the frustum.
+    sead::Vector2f mOffset;  // 0x0fc
     /// The four frustum side planes in view space; the matching entry of mViewPlaneOffsets
     /// holds each plane's offset.
     sead::Vector3f mViewPlaneNormals[4];  // 0x104
