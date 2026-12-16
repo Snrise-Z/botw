@@ -17,6 +17,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x1d0
     const sead::Vector3f* mDestOffset_s{};
     // static_param at offset 0x1d8

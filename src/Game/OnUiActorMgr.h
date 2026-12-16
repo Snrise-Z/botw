@@ -54,6 +54,9 @@ public:
     void createPauseMenuPlayerAndFairy(sead::Heap* heap);
     void destroyActorsOnStageUnload();
     void setPlayerIfUnset(uking::act::PauseMenuPlayer* player);
+
+    /// Returns the actor that renders the player in the UI, if one has been created.
+    uking::act::PauseMenuPlayer* getPlayer() const;
     void setupPlayerActorEquipment();
     void applyItemResistLevelsToPlayer();
     void copyPlayerStateToUiPlayer();
