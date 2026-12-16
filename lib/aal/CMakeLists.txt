@@ -310,6 +310,7 @@ add_library(aal OBJECT
   src/ListenerMgr.cpp
   src/ShapeCylinder.cpp
   src/ShapeMgr.cpp
+  src/ShapeSegment.cpp
   src/ShapeSetupper.cpp
   src/ShapeTemplate.cpp
   src/SimpleTimedFader.cpp

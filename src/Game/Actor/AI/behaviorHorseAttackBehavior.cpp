@@ -34,7 +34,7 @@ bool HorseAttackBehavior::init_(sead::Heap* heap) {
 }
 
 void HorseAttackBehavior::enter() {
-    mState = 0;
+    mAttachPoint = AttachPoint::None;
 }
 
 // NON_MATCHING: the logic and the computed values are identical; only the code generation differs.
@@ -46,54 +46,56 @@ void HorseAttackBehavior::enter() {
 void HorseAttackBehavior::calc() {
     auto* rideable = mActor->getRideable();
     if (!rideable) {
-        mState = 0;
+        mAttachPoint = AttachPoint::None;
         return;
     }
 
     auto* model = mActor->getModel();
     if (!model) {
-        mState = 0;
+        mAttachPoint = AttachPoint::None;
         return;
     }
 
     auto* body = mActor->getPhysics()->findBodyGroupByName(uking::act::getStr_Atk());
     if (!body) {
-        mState = 0;
+        mAttachPoint = AttachPoint::None;
         return;
     }
 
     auto* as_list = mActor->getASList();
 
-    s32 new_state = 0;
+    AttachPoint new_attach_point = AttachPoint::None;
     f32 power_mult;
     s32 dir_type;
 
     if (as_list->getCurrentASName(0, 0) == cASNameKickBack) {
         if (as_list->invokeSequenceCallback(3, nullptr, 0, 0, &ksys::as::startASCallback8, 0,
                                             true)) {
-            new_state = 1;
+            new_attach_point = AttachPoint::Ankles;
             dir_type = 0;
             power_mult = 1.0f;
         }
     }
 
-    if (new_state == 0 && as_list->getCurrentASName(0, 0) == cASNameAttackFront) {
+    if (new_attach_point == AttachPoint::None &&
+        as_list->getCurrentASName(0, 0) == cASNameAttackFront) {
         if (as_list->invokeSequenceCallback(3, nullptr, 0, 0, &ksys::as::startASCallback8, 0,
                                             true)) {
-            new_state = 3;
+            new_attach_point = AttachPoint::Head;
             dir_type = -1;
             power_mult = 1.0f;
         }
     }
 
-    if (new_state == 0 && as_list->invokeSequenceCallback(0x47, nullptr, 0, 0,
-                                                          &ksys::as::startASCallback1, 0, true)) {
-        new_state = 2;
+    if (new_attach_point == AttachPoint::None &&
+        as_list->invokeSequenceCallback(0x47, nullptr, 0, 0, &ksys::as::startASCallback1, 0,
+                                        true)) {
+        new_attach_point = AttachPoint::RiderAttachBone;
         dir_type = 0;
         power_mult = 0.0f;
     }
 
-    if (new_state == 0) {
+    if (new_attach_point == AttachPoint::None) {
         const auto* horse = mActor->getParam()->getRes().mGParamList->getHorse();
         if (horse) {
             const u8 requested = rideable->mASController.mRequestedGear;
@@ -108,22 +110,22 @@ void HorseAttackBehavior::calc() {
                 mult = horse->mAttackPowerMultiplierGear2.ref();
 
             if (mult > 0.0f) {
-                new_state = 3;
+                new_attach_point = AttachPoint::Head;
                 dir_type = -1;
                 power_mult = mult;
             }
         }
 
-        if (new_state == 0) {
-            if (mState != 0) {
-                mState = 0;
+        if (new_attach_point == AttachPoint::None) {
+            if (mAttachPoint != AttachPoint::None) {
+                mAttachPoint = AttachPoint::None;
                 body->removeFromWorld();
             }
             return;
         }
     }
 
-    if (mState == 0) {
+    if (mAttachPoint == AttachPoint::None) {
         auto* sensor = uking::act::getActorAttackSensor(mActor);
         const auto* attack = mActor->getParam()->getRes().mGParamList->getAttack();
         const s32 power = static_cast<s32>(power_mult * static_cast<f32>(attack->mPower.ref()));
@@ -137,9 +139,9 @@ void HorseAttackBehavior::calc() {
         mRiderAttachBoneKey.search(model, rideable->getProcLink().getRiderAttachBoneName().cstr());
     }
 
-    if (mState != new_state) {
+    if (mAttachPoint != new_attach_point) {
         ksys::phys::ContactLayer layer = ksys::phys::ContactLayer::SensorAttackCommon;
-        if (new_state != 2) {
+        if (new_attach_point != AttachPoint::RiderAttachBone) {
             const u32 ride_state = rideable->getProcLink().mRideState & 0xff;
             if (ride_state == 3 || ride_state == 1)
                 layer = ksys::phys::ContactLayer::SensorAttackPlayer;
@@ -158,10 +160,10 @@ void HorseAttackBehavior::calc() {
         }
     }
 
-    mState = new_state;
+    mAttachPoint = new_attach_point;
 
-    switch (mState) {
-    case 1: {
+    switch (mAttachPoint) {
+    case AttachPoint::Ankles: {
         const auto& key_l = mAnkleLKey.getKey();
         const auto& key_r = mAnkleRKey.getKey();
         if (!key_l.isValid() || !key_r.isValid())
@@ -183,7 +185,7 @@ void HorseAttackBehavior::calc() {
         break;
     }
 
-    case 2: {
+    case AttachPoint::RiderAttachBone: {
         const auto& key = mRiderAttachBoneKey.getKey();
         if (!key.isValid())
             return;
@@ -197,7 +199,7 @@ void HorseAttackBehavior::calc() {
         break;
     }
 
-    case 3: {
+    case AttachPoint::Head: {
         const auto& key = mHeadKey.getKey();
         if (!key.isValid())
             return;
