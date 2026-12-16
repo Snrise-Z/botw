@@ -13,9 +13,14 @@ namespace uking::action {
 
 ForkSetJustAvoidFromBone::ForkSetJustAvoidFromBone(const InitArg& arg) : ForkSetJustAvoid(arg) {}
 
-// NON_MATCHING: our compiler omits the vtable pointer store at the start of the destructor
-// because it is redundant; the base destructor call is otherwise identical. Codegen only.
-ForkSetJustAvoidFromBone::~ForkSetJustAvoidFromBone() {}
+// The name strings are destroyed before the base destructor as in the original. sead::SafeString
+// has a no-op destructor, so without these calls the compiler would skip the member destruction
+// (and the vtable store that accompanies it).
+ForkSetJustAvoidFromBone::~ForkSetJustAvoidFromBone() {
+    using sead::SafeString;
+    mTransBaseBoneName_s.~SafeString();
+    mRotBaseBoneName_s.~SafeString();
+}
 
 bool ForkSetJustAvoidFromBone::init_(sead::Heap* heap) {
     return ForkSetJustAvoid::init_(heap);
