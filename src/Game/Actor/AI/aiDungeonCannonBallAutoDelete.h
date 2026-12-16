@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -16,10 +17,14 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
     // static_param at offset 0x38
     const int* mTriggerVelocityKeepTime_s{};
     // static_param at offset 0x40
     const float* mTriggerVelocity_s{};
+
+    ksys::Timer mTimer;  // 0x48
 };
+KSYS_CHECK_SIZE_NX150(DungeonCannonBallAutoDelete, 0x58);
 
 }  // namespace uking::ai
