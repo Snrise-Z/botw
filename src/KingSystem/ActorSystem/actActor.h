@@ -18,6 +18,7 @@
 #include "KingSystem/ActorSystem/actPhysicsConstraints.h"
 #include "KingSystem/ActorSystem/actPhysicsUserTag.h"
 #include "KingSystem/Map/mapMubinIter.h"
+#include "KingSystem/Map/mapObjectLink.h"
 #include "KingSystem/System/VFR.h"
 #include "KingSystem/Utils/AtomicLongBitFlag.h"
 #include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
@@ -214,6 +215,8 @@ public:
     explicit Actor(const CreateArg& arg);
     ~Actor() override;
 
+    static Actor* construct(const CreateArg& arg, sead::Heap* heap);
+
     SEAD_RTTI_OVERRIDE(Actor, BaseProc)
 
 public:
@@ -378,7 +381,7 @@ public:
     virtual void m34();
     virtual void m35();
     virtual void m36();
-    virtual void getGuardableAngle();
+    virtual f32 getGuardableAngle();
     virtual void m38();
     virtual void m39();
     virtual void m40();
@@ -388,7 +391,7 @@ public:
     virtual void m44();
     /// Returns the actor's nav mesh character, or null if the actor has no physics instance.
     virtual phys::NavMeshCharacter* getNavMeshCharacter();
-    virtual void m46();
+    virtual phys::RigidBody* m46();
     virtual void m47();
     /// Returns the actor that last attacked this actor, or null if there is none.
     virtual Actor* getAttackerActor();
@@ -438,7 +441,7 @@ public:
     virtual void m92();
     virtual void m93(int a1, float a2);
     virtual void m94();
-    virtual void m95();
+    virtual s32 m95(s32 a1, s32 a2);
     virtual void m96();
     virtual Chemical* getChemicalStuff();
     virtual ActorWeapons* getWeapons();
@@ -453,7 +456,7 @@ public:
     virtual void m103();
     int handleMessage(const Message& message) override;
     void handleAck(const MessageAck& ack) override;
-    virtual void m106();
+    virtual s32 m106();
     virtual void m107();
     virtual void m108();
     virtual void m109();
@@ -470,7 +473,7 @@ public:
     virtual void m120();
     virtual void m121();
     virtual void m122();
-    virtual void m123();
+    virtual s32 m123();
     virtual void onPlacementObjReset();
     virtual void getAtk();
     virtual ActorContactCollector* getContactCollector();
@@ -502,6 +505,7 @@ public:
     /// reason is written to @a out_reason.
     bool shouldUnloadBecauseOfDistance(u32* out_reason);
 
+    void preDelete1_() override;
     void onEnterDelete_() override;
     void onEnterSleep_() override;
 
@@ -525,6 +529,14 @@ public:
     /// The awareness source holder that carries the actor's own awareness state.
     AwarenessSourceHolder* getAwarenessSourceHolder() const { return mAwarenessSourceHolder; }
 
+    /// Sets or clears the signal bit of the given map link type and notifies any actors that are
+    /// linked to this actor with that type.
+    void emitSignal(map::MapLinkDefType type, bool on);
+    bool checkSignal(map::MapLinkDefType type) const;
+    bool checkLinkSignal(map::MapLinkDefType type);
+    /// Returns whether this actor has a placement link of type ForbidAttention.
+    bool hasForbidAttentionLink() const;
+
     void emitBasicSigOn();
     void emitBasicSigOff();
     /// Broadcasts the "basic signal on" message to the actor's linked actors.
@@ -536,7 +548,35 @@ public:
     bool hasPlacementLinkForBasicSig() const;
     bool checkBasicSig() const;
     bool checkLinkBasicSig();
+    bool checkRemainsSignal() const;
+    bool checkAxisXSignal() const;
+    void emitSignalAxisY_1();
+    void emitSignalAxisY_0();
+    bool checkAxisYSignal() const;
+    bool checkAxisZSignal() const;
+    bool checkNAxisXSignal() const;
+    void emitSignalNAxisY_1();
+    void emitSignalNAxisY_0();
+    bool checkNAxisYSignal() const;
+    bool checkNAxisZSignal() const;
+    void emitGimmickSuccessSignal_1();
+    void emitGimmickSuccessSignal_0();
     bool checkGimmickSuccessSignal() const;
+    bool checkLinkGimmickSuccessSignal();
+    bool checkVelocityControlSignal() const;
+    bool checkFreezeSignal() const;
+    bool checkForbidAttentionSignal() const;
+    bool hasForbidAttentionLink_0() const;
+
+    /// Reads the boolean AI tree variable @a key, falling back to @a default_value when the actor
+    /// has no AI or the variable is not set.
+    bool getBoolParam(const sead::SafeString& key, bool default_value) const;
+    /// Reads the boolean map unit parameter @a key, falling back to @a default_value.
+    bool actorAIGetBool(const sead::SafeString& key, bool default_value) const;
+    /// Reads the integer map unit parameter @a key, falling back to @a default_value.
+    s32 actorAIGetInt(const sead::SafeString& key, s32 default_value) const;
+    /// Returns the actor's maximum HP as configured in its GParamList, or 1 if it is unset.
+    s32 getMaxHp_() const;
 
     /// Emits the "dead up" signal, drops the actor's life to zero and requests revival.
     void emitDeadUpLifeZeroAndSetRevival();
