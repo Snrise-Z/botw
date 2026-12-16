@@ -1,10 +1,5 @@
 #include "Game/Actor/Action/actionMessageSenderPlayerAreaInOut.h"
 
-namespace uking::action {
-
-void MessageSenderPlayerAreaInOut::MessageData::set(const MessageData& other) {
-    messageSet = other.messageSet;
-    link = other.link;
-}
-
-}  // namespace uking::action
+// The out-of-line MessageData::set() used to be defined here. It now lives next to
+// MessageReceiverAreaInOut::receive() (which inlines it) so that the generated code matches the
+// original, which emitted both in the same translation unit.

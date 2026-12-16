@@ -27,21 +27,4 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverAreaInOut, 0x60);
 
-inline int MessageReceiverAreaInOut::receive(const ksys::Message& message) {
-    if (message.getType().value != action::MessageSenderPlayerAreaInOut::cMessageType)
-        return false;
-
-    auto* payload =
-        static_cast<action::MessageSenderPlayerAreaInOut::Payload*>(message.getUserData());
-    if (!payload)
-        return false;
-
-    payload->lock.lock();
-    mIsEnter = payload->entering;
-    mData.messageSet = payload->data.messageSet;
-    mData.link = payload->data.link;
-    payload->lock.unlock();
-    return true;
-}
-
 }  // namespace uking

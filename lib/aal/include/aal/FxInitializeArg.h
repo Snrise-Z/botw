@@ -10,7 +10,7 @@ class FxInitializeArg {
 public:
     SEAD_RTTI_BASE(FxInitializeArg)
 
-    FxInitializeArg();
+    FxInitializeArg() = default;
     virtual ~FxInitializeArg() = default;
     virtual void save();
 

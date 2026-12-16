@@ -54,7 +54,7 @@ public:
 
     ~Curve() override {}
 
-    virtual f32 interpolate(f32 param) const;
+    virtual f32 interpolate(f32 param) const = 0;
     virtual f32 getCullingStartDistance() const;
     virtual void drawGraph(sead::DrawContext* context, sead::TextWriter* writer,
                            const DrawGraphArg* arg) const;
