@@ -30,10 +30,6 @@ public:
         ModelScene* mScene;  // 0x08
     };
 
-    /// The optional pre-draw callback of the reduce buffer pass.
-    using DrawCallback = void (*)(agl::DrawContext*, RenderBufferContext*, ModelSceneContext*, int,
-                                  ModelRenderCache*);
-
     ~VfxDrawProcedural() override;
 
     sead::SafeString getName() const override;
@@ -64,11 +60,11 @@ private:
     ModelScene* mModelScene;                      // 0x0e0
     sead::PtrArray<ModelSceneContext> mContexts;  // 0x0e8
     /// The maximum number of views the unit was created for.
-    s32 mNumViews;                                  // 0x0f8
-    sead::TypedBitFlag<StateFlag, u32> mDrawFlags;  // 0x0fc
-    /// Called by the reduce buffer pass before its particles are drawn; never set by any code
-    /// seen so far.
-    DrawCallback mPreDrawCallback;  // 0x100
+    s32 mNumViews;                                   // 0x0f8
+    sead::TypedBitFlag<StateFlag, u32> mStateFlags;  // 0x0fc
+    /// Called while the reduce buffer pass is drawn; no decompiled code sets it so far.
+    void (*mPassCallback)(agl::DrawContext*, RenderBufferContext*, ModelSceneContext*, int,
+                          ModelRenderCache*);  // 0x100
 };
 KSYS_CHECK_SIZE_NX150(VfxDrawProcedural, 0x108);
 

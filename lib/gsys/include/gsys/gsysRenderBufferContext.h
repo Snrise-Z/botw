@@ -67,9 +67,10 @@ public:
         friend class VfxDrawProcedural;
 
         u32 _0 = 0;            // 0x0000
-        u32 mRenderFlags = 0;  // 0x0004
+        u32 mRenderFlags = 0;  // 0x0004: Context::RenderFlag
         u32 _8 = 0;            // 0x0008
         sead::Viewport mViewport0;         // 0x0010
+
         agl::RenderBuffer mRenderBuffer0;  // 0x0038
         agl::RenderTargetColor mColor0;    // 0x00a0
         agl::TextureData mTexture0;        // 0x0218

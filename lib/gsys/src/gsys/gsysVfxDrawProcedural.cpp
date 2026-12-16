@@ -27,8 +27,11 @@ sead::SafeString VfxDrawProcedural::getName() const {
     return sead::SafeString("gsys::VfxDrawProcedural");
 }
 
+// NON_MATCHING: only the call to ModelUnit::setRenderStateBit differs: the original calls it
+// through the generated out-of-module jump stub, while our single-module build calls the function
+// directly. Every other instruction is identical.
 void VfxDrawProcedural::initialize(sead::Heap* heap, const CreateArg& arg) {
-    mDrawFlags.set(StateFlag::Enabled);
+    mStateFlags.set(StateFlag::Enabled);
     mModelScene = arg.mScene;
     mContexts.allocBuffer(mNumViews, heap, 8);
 
@@ -73,7 +76,7 @@ void VfxDrawProcedural::initialize(sead::Heap* heap, const CreateArg& arg) {
 }
 
 void VfxDrawProcedural::drawProcedural(int index, ModelRenderCache* cache) {
-    if (!mDrawFlags.isOn(StateFlag::Enabled))
+    if (!mStateFlags.isOn(StateFlag::Enabled))
         return;
 
     agl::DrawContext* draw_context = cache->mDrawContext;
@@ -91,7 +94,7 @@ void VfxDrawProcedural::drawProcedural(int index, ModelRenderCache* cache) {
                                     ParticleShaderType::Normal, 0, cache);
         break;
     case 2:
-        // Particle pass 2 has no enumerator in ParticlePass yet.
+        // 2 has no enumerator in ParticlePass yet.
         scene_context->drawParticle(draw_context, *context, static_cast<ParticlePass>(2),
                                     ParticleShaderType::Normal, 0, cache);
         break;
@@ -113,24 +116,25 @@ void VfxDrawProcedural::drawReduceBufferPass_(agl::DrawContext* draw_context,
                                               RenderBufferContext* context,
                                               ModelSceneContext* scene_context, int view_index,
                                               ModelRenderCache* cache) const {
+    ModelScene* scene = mModelScene;
     const RenderBufferContext::Context& screen_buffer =
         context->getContext(scene_context->mViewIndex);
-    // Bit 22 of the per-view render flags enables the reduced quarter buffer pass.
-    ModelSceneFx& fx = mModelScene->getFx();
-    // Bit 22 of the per-view render flags enables the reduced quarter buffer pass.
+    // Bit 22 of the per-view render flags selects the reduced quarter buffer pass.
     const bool draw_reduced_quarter =
         (screen_buffer.mRenderFlags & RenderBufferContext::Context::RenderFlag_ReducedQuarter) != 0;
+
+    ModelSceneFx& fx = scene->getFx();
     if (fx.isCloudEnabled() && fx.isCloudDrawReduceBufffer() && !fx.isCloudDrawAllocBufffer())
         fx.drawCloud(draw_context, scene_context);
 
-    if (mPreDrawCallback != nullptr)
-        mPreDrawCallback(draw_context, context, scene_context, view_index, cache);
+    if (mPassCallback != nullptr)
+        mPassCallback(draw_context, context, scene_context, view_index, cache);
 
     scene_context->drawParticle(draw_context, *context, ParticlePass::OpaDepth,
                                 ParticleShaderType::Normal, 0, cache);
 
     if (draw_reduced_quarter) {
-        ModelSceneBuffer& buffer = mModelScene->getBuffer();
+        ModelSceneBuffer& buffer = scene->getBuffer();
         if (buffer.beginReducedQuarterBuffer(draw_context, scene_context)) {
             scene_context->drawParticle(draw_context, *context, ParticlePass::ReducedQuarter,
                                         ParticleShaderType::Normal, 0, cache);
@@ -151,7 +155,7 @@ void VfxDrawProcedural::drawOpaPass_(agl::DrawContext* draw_context, RenderBuffe
     // The shadow pre-pass texture is bound by the depth shadow pass; the opa pass replaces it.
     scene_context->popPassTexture(static_cast<ModelRenderContext::PassTextureType>(4));
 
-    // Particle passes 0xc and 0xd have no enumerator in ParticlePass yet.
+    // 0xc and 0xd have no enumerators in ParticlePass yet.
     scene_context->drawParticle(draw_context, *context, static_cast<ParticlePass>(0xc),
                                 ParticleShaderType::Normal, 0, cache);
     scene_context->drawParticle(draw_context, *context, static_cast<ParticlePass>(0xd),
@@ -173,16 +177,18 @@ void VfxDrawProcedural::drawDepthShadowPass_(agl::DrawContext* draw_context,
 
     const ModelSceneShadow& shadow = mModelScene->getShadow();
     const ModelSceneShadow::DepthShadowInfo& shadow_info = shadow.mDepthShadowInfo;
+    const s32 cascade_num = shadow_info.getCascadeNum();
+    const agl::sdw::DepthShadow* depth_shadows = shadow_info.getDepthShadows();
+    const agl::sdw::DepthShadow& cascade_shadow = depth_shadows[view_index];
     const agl::sdw::DepthShadow& depth_shadow =
-        static_cast<u32>(view_index) < static_cast<u32>(shadow_info.getCascadeNum()) ?
-            shadow_info.getDepthShadows()[view_index] :
-            shadow_info.getDepthShadows()[0];
+        static_cast<u32>(view_index) < static_cast<u32>(cascade_num) ? cascade_shadow :
+                                                                       depth_shadows[0];
     // Bit 8 of the shadow flags is not set anywhere in the decompiled code; when it is set the
     // depth shadow particles are not drawn.
     if ((shadow.mFlags & (1u << 8)) != 0)
         return;
 
-    // Particle passes 0xc, 0x14 and 0x11 have no enumerator in ParticlePass yet.
+    // 0xc, 0x14 and 0x11 have no enumerators in ParticlePass, and 4 none in PtclAOnlyPassType.
     scene_context->drawParticle_AlphaTestOnly(
         draw_context, depth_shadow.mCascadeDepthRanges[cascade_index],
         depth_shadow.mCascadeDepthRanges[cascade_index + 1], static_cast<ParticlePass>(0xc),
@@ -213,8 +219,7 @@ void VfxDrawProcedural::drawOpaPass_ZPrePass_(agl::DrawContext* draw_context,
     }
 
     const ModelRenderContext::View& view = *scene_context->mViews;
-    // Particle passes 0xc and 0xd have no enumerator in ParticlePass yet. The matrices are read
-    // back through the context for every draw, like the original does.
+    // 0xc and 0xd have no enumerators in ParticlePass, and 3 none in PtclAOnlyPassType.
     scene_context->drawParticle_AlphaTestOnly(
         draw_context, view.mCulling.mNearDistance, view.mCulling.mFarDistance,
         static_cast<ParticlePass>(0xc), static_cast<PtclAOnlyPassType>(3),
