@@ -3,7 +3,15 @@
 #include <basis/seadTypes.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
+namespace ksys::act {
+class Actor;
+}
+
 namespace uking::act {
+
+/// Returns whether the actor's general parameter list has any status damage parameters.
+/// The body (0x71006e8644) has not been decompiled yet; only its signature is known.
+bool hasAnyStatusDamageParam(ksys::act::Actor* actor);
 
 /// Damage status of an actor. Only the virtuals needed to model the vtable are declared.
 class DamageStatus {
