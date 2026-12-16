@@ -102,6 +102,42 @@ f32 Motorcycle::getWarpEffectValue() {
     return mWarpEffectValue;
 }
 
+// NON_MATCHING: only instruction scheduling and register allocation differ; the compiler recombines
+// the transform bases for the suspension position instead of reusing the values kept live for the
+// wheel anchor, so the arithmetic and results are unchanged.
+void Motorcycle::calcFrontWheelAnchorPos(sead::Vector3f* suspension_pos,
+                                         sead::Vector3f* anchor_pos) {
+    const sead::Matrix34f mtx = mChassisBody->getTransform();
+    const sead::Vector3f base0 = mtx.getBase(0);
+    const sead::Vector3f base1 = mtx.getBase(1);
+    const sead::Vector3f base2 = mtx.getBase(2);
+
+    const sead::Vector3f anchor = mtx.getTranslation() + base1 * 0.37f + base2 * 0.63f;
+    sead::Vector3f dir = mFrontWheel->mBody->getPosition() - anchor;
+    dir.normalize();
+    *anchor_pos = anchor + dir * 0.4f;
+
+    *suspension_pos = mChassisBody->getPosition() + base0 * 0.0f + base1 * 1.15f + base2 * 0.5f;
+}
+
+// NON_MATCHING: only instruction scheduling and register allocation differ; the compiler recombines
+// the transform bases for the suspension position instead of reusing the values kept live for the
+// wheel anchor, so the arithmetic and results are unchanged.
+void Motorcycle::calcRearWheelAnchorPos(sead::Vector3f* suspension_pos,
+                                        sead::Vector3f* anchor_pos) {
+    const sead::Matrix34f mtx = mChassisBody->getTransform();
+    const sead::Vector3f base0 = mtx.getBase(0);
+    const sead::Vector3f base1 = mtx.getBase(1);
+    const sead::Vector3f base2 = mtx.getBase(2);
+
+    const sead::Vector3f anchor = mtx.getTranslation() + base1 * 0.475f - base2 * 0.27f;
+    sead::Vector3f dir = mRearWheel->mBody->getPosition() - anchor;
+    dir.normalize();
+    *anchor_pos = anchor + dir * 0.5f;
+
+    *suspension_pos = mChassisBody->getPosition() + base0 * 0.0f + base1 * 1.15f - base2 * 0.36f;
+}
+
 void Motorcycle::setWarpEffectValue(f32 value) {
     mContactLayerLock.lock();
     mWarpEffectPending = true;
