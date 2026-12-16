@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionFlyingBalloonObserverTag.h"
 
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+
 namespace uking::action {
 
 FlyingBalloonObserverTag::FlyingBalloonObserverTag(const InitArg& arg)
@@ -17,6 +19,13 @@ void FlyingBalloonObserverTag::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void FlyingBalloonObserverTag::leave_() {
     AreaObserveActorAction::leave_();
+}
+
+bool FlyingBalloonObserverTag::isObserveTarget(ksys::act::ActorLinkConstDataAccess* accessor) {
+    if (!AreaObserveActorAction::isObserveTarget(accessor))
+        return false;
+
+    return accessor->isFlyingBalloon();
 }
 
 void FlyingBalloonObserverTag::calc_() {

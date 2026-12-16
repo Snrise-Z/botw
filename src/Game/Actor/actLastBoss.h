@@ -1,5 +1,7 @@
 #pragma once
 
+#include <prim/seadBitFlag.h>
+
 #include "Game/Actor/Damage/actLastBossDamageStatus.h"
 #include "Game/Actor/actEnemy.h"
 #include "KingSystem/ActorSystem/actIDamageManager.h"
@@ -86,6 +88,17 @@ public:
     void update();
 
 private:
+    /// The remaining Enemy members between 0x14c8 and 0x14f8 are not modelled yet.
+    /* 0x14c8 */ u8 _14c8[0x20];
+
+public:
+    /// State flags used by the `LastBoss` AI: bit 0 is set once the fight has moved on to its
+    /// second half, bit 1 enables the beam attack.
+    /* 0x14e8 */ sead::BitFlag32 mStateFlags;
+
+private:
+    /* 0x14ec */ u8 _14ec[0x0c];
+
     /* 0x14f8 */ DamageCallback mDamageCallback;
     /* 0x1548 */ ksys::evt::ResidentEvent mAuraEventB;
     /* 0x1718 */ ksys::evt::ResidentEvent mAuraEventC;

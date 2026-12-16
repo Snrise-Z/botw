@@ -87,6 +87,8 @@ private:
         return -1;
     }
 
+    /// The remaining Enemy members between 0x14c8 and 0x14f8 are not modelled yet.
+    /* 0x14c8 */ u8 _14c8[0x30];
     /// Timers used for Wolf Link's cooldowns; index 5 is the retarget cooldown.
     /* 0x14f8 */ sead::SafeArray<ksys::Timer, 19> mTimers;
     /* 0x15e0 */ u8 _15e0[0x1608 - 0x15e0];
