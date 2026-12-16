@@ -22,6 +22,10 @@ namespace al {
 class ByamlIter;
 }  // namespace al
 
+namespace evfl {
+class TimelineObj;
+}  // namespace evfl
+
 namespace ksys::evt {
 
 class ActorManager;
@@ -160,24 +164,33 @@ public:
 
 protected:
     // Virtual functions implemented by the concrete event flow classes.
-    virtual void m4();
+    /// Optional cleanup hook run when the event is left; the default does nothing.
+    virtual void leaveEvent();
 
 public:
     virtual f32 getFrameCount();
     virtual s32 getEventFlowType();
 
 protected:
-    virtual void m7();
-    virtual void m8();
+    /// Returns the flow-specific object the event is built around; the default returns no object.
+    virtual void* getEventObject();
+    /// Handles an event tag/id reported by the flow; the default does nothing.
+    virtual void handleEventTag(s32 tag);
     virtual void printStatus(sead::BufferedSafeString* out);
-    virtual s32 m10();
-    virtual void m11();
-    virtual void m12();
-    virtual void m13();
-    virtual bool m14();
-    virtual void m15();
-    virtual void m16();
-    virtual void m17();
+    /// Returns whether `obj` has been reached by the flow's timeline.
+    virtual bool isFrameReached(const evfl::TimelineObj* obj);
+    /// Initialises the concrete flow (e.g. builds the flowchart or timeline).
+    virtual void initFlow();
+    /// Updates the concrete flow once per frame.
+    virtual void calcFlow();
+    /// Starts the concrete flow (e.g. starts the movie or the flowchart).
+    virtual void startFlow();
+    /// Returns whether the concrete flow has finished.
+    virtual bool isFlowFinished();
+    /// Initialises the event resource for the concrete flow type.
+    virtual void initResource();
+    virtual void onPause();
+    virtual void onResume();
 
 private:
     friend class Context;

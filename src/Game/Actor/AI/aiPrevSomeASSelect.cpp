@@ -29,7 +29,8 @@ bool PrevSomeASSelect::init_(sead::Heap* heap) {
 }
 
 void PrevSomeASSelect::enter_(ksys::act::ai::InlineParamPack* params) {
-    const sead::SafeString& name = getActor()->getASList()->x_1(*mTargetBone_s, *mSeqBank_s);
+    const sead::SafeString& name =
+        getActor()->getASList()->getCurrentASName(*mTargetBone_s, *mSeqBank_s);
 
     for (s32 i = 0; i < 6; ++i) {
         if (mASName[i] == name) {

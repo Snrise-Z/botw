@@ -94,13 +94,13 @@ bool AreaActor::prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& 
 
 void AreaActor::onEnterCalcInit() {
     mHasContact = checkLinkBasicSig();
-    init_m64();
+    initColTransform();
     getMapObject()->stubbed(false);
 }
 
 // NON_MATCHING: the transform source selection is compiled as separate conditional stores
 // instead of a single conditional select, and the accessor destructor is scheduled differently.
-void AreaActor::init_m64() {
+void AreaActor::initColTransform() {
     if (mShape == Shape::Hull) {
         mTransformSource = TransformSource::Hull;
     } else {
@@ -148,11 +148,11 @@ void AreaActor::onJobPush2_(ksys::act::JobType type) {
 
     if (mTransformSource == TransformSource::LinkedActor ||
         mTransformSource == TransformSource::FieldBodyGroup) {
-        m107();
+        refreshState();
     }
 
     if (!mSpecialJobTypesMaskOverride.isOnBit(0)) {
-        m107();
+        refreshState();
     } else {
         bool has_contact = false;
 
@@ -164,12 +164,12 @@ void AreaActor::onJobPush2_(ksys::act::JobType type) {
 
         if (has_contact) {
             const bool had_contact = mHasContact;
-            m107();
+            refreshState();
             if (!had_contact)
                 mHasContact = true;
         } else if (mHasContact) {
             mHasContact = false;
-            m107();
+            refreshState();
         }
     }
 
@@ -178,8 +178,8 @@ void AreaActor::onJobPush2_(ksys::act::JobType type) {
     if (!shouldSkipJobPush(ksys::act::JobType::PreCalc))
         return;
 
-    x_14(true);
-    x_16();
+    setVelocityControlEnabled(true);
+    handleFadeAndDeleteDistance();
 
     auto* body = getColBody();
     if (body && mDebugDrawColBody) {
@@ -367,7 +367,7 @@ ksys::phys::RigidBody* AreaActor::getColBody() const {
     if (!body)
         return nullptr;
 
-    if (actor->x_20(body)) {
+    if (actor->hasPhysicsBody(body)) {
         sead::FixedSafeString<128> placement_name;
         sead::FixedSafeString<128> unique_name;
         getPlacementNameAndUniqueName(&placement_name, &unique_name);
@@ -380,14 +380,14 @@ ksys::phys::ContactLayer AreaActor::getContactLayer() const {
     return ksys::phys::ContactLayer::size();
 }
 
-ksys::phys::RigidBody* AreaActor::m153() {
+ksys::phys::RigidBody* AreaActor::getRigidBody() {
     return nullptr;
 }
 
 void AreaActor::setUpContactLayers() {}
 
 ksys::phys::CollisionInfo*
-AreaActor::getField848(const ksys::act::ActorLinkConstDataAccess& accessor) {
+AreaActor::getCollisionInfoMaybe(const ksys::act::ActorLinkConstDataAccess& accessor) {
     auto* area = sead::DynamicCast<AreaActor>(accessor.getActor());
     return area ? area->mCollisionInfo : nullptr;
 }
@@ -433,11 +433,11 @@ void AreaActor::reloadPlacementParamsForDebug() {
 
             setUpContactLayers();
             initPhysics(heap);
-            init_m64();
+            initColTransform();
         }
     }
 
-    m107();
+    refreshState();
 }
 
 AreaActor::Shape AreaActor::getShape() const {

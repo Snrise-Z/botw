@@ -32,9 +32,9 @@ bool PrevASOR2SelectTwo::init_(sead::Heap* heap) {
 
 void PrevASOR2SelectTwo::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* as_list = mActor->getASList();
-    if (!mAS1_s.isEmpty() && as_list->x_1(0, 0) == mAS1_s)
+    if (!mAS1_s.isEmpty() && as_list->getCurrentASName(0, 0) == mAS1_s)
         changeChild("該当", params);
-    else if (!mAS2_s.isEmpty() && as_list->x_1(0, 0) == mAS2_s)
+    else if (!mAS2_s.isEmpty() && as_list->getCurrentASName(0, 0) == mAS2_s)
         changeChild("該当", params);
     else
         changeChild("非該当", params);
