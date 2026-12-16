@@ -22,6 +22,7 @@ public:
     void* getUserData() override;
 
     friend class AssassinBossIronBallAttack;
+    friend class AssassinBossIronMagicChargeShot;
 
 private:
     static constexpr u32 cMessageType = 0x08000037;

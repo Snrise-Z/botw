@@ -136,7 +136,7 @@ bool TextureHandleMgr::doCalc(void* arg) {
         if (span.toS64() / sead::TickSpan::makeFromSeconds(1).toS64() >= 2) {
             mLastCalcTick.setNow();
             s32 count = 0;
-            x_1(&count);
+            repairAllHandles(&count);
         }
     }
 

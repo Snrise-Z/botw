@@ -91,9 +91,10 @@ protected:
                                           ContactLayer layer_a, ContactLayer layer_b,
                                           const hkpContactPointEvent& event);
 
-    virtual void m11(const hkpContactPointEvent& event, const RigidBodyCollisionMasks& masks_a,
-                     const RigidBodyCollisionMasks& masks_b, RigidBody* body_a, RigidBody* body_b) {
-    }
+    virtual void setContactPointFrictionAndRestitution(const hkpContactPointEvent& event,
+                                                       const RigidBodyCollisionMasks& masks_a,
+                                                       const RigidBodyCollisionMasks& masks_b,
+                                                       RigidBody* body_a, RigidBody* body_b) {}
 
     virtual void handleCollisionAdded(const hkpCollisionEvent& event, RigidBody* body_a,
                                       RigidBody* body_b);
@@ -109,7 +110,7 @@ protected:
                                              RigidBody* body_b,
                                              sead::SafeArray<u32, 2>* out_material_masks);
 
-    virtual bool m15(RigidBody* body_a, RigidBody* body_b) { return false; }
+    virtual bool shouldAddImpulseEntry(RigidBody* body_a, RigidBody* body_b) { return false; }
 
     /// Record a contact point in the ContactPointInfo instances of the bodies (if applicable).
     int notifyContactPointInfo(RigidBody* body_a, RigidBody* body_b, ContactLayer layer_a,

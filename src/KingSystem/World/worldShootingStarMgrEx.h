@@ -20,7 +20,7 @@ public:
 protected:
     void init_(sead::Heap* heap) override;
     void calc_() override;
-    void m11() override;
+    void drawDebug2() override;
 
 private:
     /// Loads the DLC shooting star list from the map's static mubin.

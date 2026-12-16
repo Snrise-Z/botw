@@ -66,7 +66,7 @@ void SnapshotTextureMgr::setUpViewInfo(const SnapshotTexture* texture) {
         projection.set(texture->mNear, texture->mFar, texture->mFovyRad, aspect);
         mProjection.setProjectionMatrix(projection.getProjectionMatrix(),
                                         sead::Graphics::cDevicePosture_Same);
-        mCamera.setMatrix(texture->mViewMatrix);
+        mCamera.setMatrix(texture->mCamera.getMatrix());
     }
 
     mCamera.updateViewMatrix();

@@ -30,7 +30,7 @@ void TowingBrake::loadParams_() {}
 void TowingBrake::calc_() {
     auto* as_list = getActor()->getASList();
 
-    if (as_list->isObjectState(0x42, 10) && as_list->x_1(0, 0) == "Swim_Ground") {
+    if (as_list->isObjectState(0x42, 10) && as_list->getCurrentASName(0, 0) == "Swim_Ground") {
         as_list->startAnimationMaybe(-1.0f, -1.0f, "Swim", 0, 0, true);
         return;
     }
@@ -38,7 +38,7 @@ void TowingBrake::calc_() {
     if (as_list->isObjectState(0x42, 10))
         return;
 
-    if (as_list->x_1(0, 0) == "Swim")
+    if (as_list->getCurrentASName(0, 0) == "Swim")
         as_list->startAnimationMaybe(-1.0f, -1.0f, "Swim_Ground", 0, 0, true);
 }
 
