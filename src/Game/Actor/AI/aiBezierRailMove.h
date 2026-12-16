@@ -21,8 +21,12 @@ public:
 protected:
     friend void startRailAtPosForward(BezierRailMove* ai, f32 progress);
 
-    /// Unknown virtual hook; some subclasses override it.
-    virtual void m34() {}
+    /// Empty virtual hook; it is never called by the decompiled code and the two subclasses that
+    /// override it in the original binary (MoveAndFreeFallGondola and RemainsFireDroneNormal) have
+    /// empty bodies as well, so its purpose is unknown. It is the first virtual declared by the
+    /// rail-move AI base classes (KorokRailMove has the same empty hook in the same slot) and is
+    /// named setupRailMove after RemainsRoot's rail-setup hook.
+    virtual void setupRailMove();
     /// Returns the speed along the rail; every concrete rail-move subclass provides it.
     virtual f32 calcRailMoveSpeed();
     /// Returns the rail that the mover follows, or nullptr if there is none.
