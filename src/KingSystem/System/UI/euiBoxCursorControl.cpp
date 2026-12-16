@@ -33,30 +33,28 @@ BoxCursorControl::BoxCursorControl()
       mBottomRightPane(nullptr), mActiveNode(nullptr), mReservedActiveNode(nullptr),
       mActiveNodePosition(sead::Vector2f::zero) {}
 
-// NON_MATCHING: the draw target is zero-extended with a register move instead of an and; the
-// registration call is identical.
 BoxCursorControl::~BoxCursorControl() {
     Screen* screen = mLayout->mScreen;
-    screen->getScreenMgr()->mBoxCursorMgr->registerControl(
-        static_cast<DrawTarget>(screen->getDrawTarget()), nullptr);
+    screen->getScreenMgr()->mBoxCursorMgr->registerControl(screen->getDrawTarget(), nullptr);
 }
 
 const char* BoxCursorControl::getClassName() const {
     return "BoxCursorControl";
 }
 
-// NON_MATCHING: the compiler keeps the draw target in a callee-saved register instead of a stack
-// slot; the node selection, the direction move, the pane bound updates and the position capture
-// are identical.
+// NON_MATCHING: the draw target and the action are reloaded from stack slots in the original
+// while this code keeps them in registers, and the enable test is truncated to eight bits there;
+// the node selection, the direction move, the pane bound updates and the position capture are
+// identical.
 void BoxCursorControl::Update(f32) {
     Screen* screen = mLayout->mScreen;
-    const s32 drawTarget = screen->getDrawTarget();
+    const DrawTarget drawTarget = screen->getDrawTarget();
     BoxCursorMgr* mgr = screen->getScreenMgr()->mBoxCursorMgr;
 
-    if ((mgr->mDrawTargetMask & (1 << drawTarget)) == 0)
+    if ((mgr->mDrawTargetMask & (1 << static_cast<s32>(drawTarget))) == 0)
         return;
 
-    if (!mActiveNode || !mActiveNode->isMovable(static_cast<DrawTarget>(drawTarget)))
+    if (!mActiveNode || !mActiveNode->isMovable(drawTarget))
         selectActiveNode_();
 
     if (!mActiveNode) {
@@ -66,7 +64,7 @@ void BoxCursorControl::Update(f32) {
     }
 
     if (mReservedActiveNode) {
-        if (mReservedActiveNode->isMovable(static_cast<DrawTarget>(drawTarget)))
+        if (mReservedActiveNode->isMovable(drawTarget))
             setActiveNode_(mReservedActiveNode);
         mReservedActiveNode = nullptr;
     }
@@ -87,8 +85,6 @@ void BoxCursorControl::Update(f32) {
     mActiveNode->getPosition(&mActiveNodePosition);
 }
 
-// NON_MATCHING: the incoming draw target is not masked to 32 bits before the virtual call, so the
-// function is one instruction shorter; the selection call is identical.
 void BoxCursorControl::updateActiveNode(DrawTarget target) {
     if (mActiveNode && mActiveNode->isMovable(target))
         return;
@@ -112,7 +108,7 @@ void BoxCursorControl::setActiveNode_(const BoxCursorNode* node) {
 }
 
 // NON_MATCHING: the route lookup, the movable test and the activation are scheduled using
-// different registers and the draw target is copied rather than masked; the logic is identical.
+// different registers; the logic is identical.
 void BoxCursorControl::moveNode_(Direction direction) {
     const s32 index = static_cast<u32>(direction) < 4 ? static_cast<s32>(direction) : 0;
     BoxCursorNode* node = mActiveNode->mRouteNodes[index];
@@ -125,7 +121,7 @@ void BoxCursorControl::moveNode_(Direction direction) {
         return;
     } else {
         Screen* screen = mLayout->mScreen;
-        if (!node->isMovable(static_cast<DrawTarget>(screen->getDrawTarget())))
+        if (!node->isMovable(screen->getDrawTarget()))
             return;
     }
 
@@ -133,14 +129,14 @@ void BoxCursorControl::moveNode_(Direction direction) {
     setActiveNode_(node);
 }
 
-// NON_MATCHING: the decided flag is set and cleared into different registers and the draw target
-// is copied rather than masked; the button state change is identical.
+// NON_MATCHING: the decided flag is set and cleared using different registers and the flag is
+// combined with the button flags in a different order; the button state change is identical.
 void BoxCursorControl::decideNode(bool flag) {
     if (!mActiveNode)
         return;
 
     Screen* screen = mLayout->mScreen;
-    if (!mActiveNode->isDecidable(static_cast<DrawTarget>(screen->getDrawTarget()), flag))
+    if (!mActiveNode->isDecidable(screen->getDrawTarget(), flag))
         return;
 
     AnimButton* button = mActiveNode->mButton;
@@ -168,12 +164,12 @@ void BoxCursorControl::clearActiveAndReservedActiveNode(const BoxCursorNode* nod
 void BoxCursorControl::selectActiveNode_() {
     Screen* screen = mLayout->mScreen;
     ScreenMgr* mgr = screen->getScreenMgr();
-    const s32 drawTarget = screen->getDrawTarget();
+    const DrawTarget drawTarget = screen->getDrawTarget();
 
     if (mReservedActiveNode) {
         BoxCursorNode* node = mReservedActiveNode;
         mReservedActiveNode = nullptr;
-        if (node->isMovable(static_cast<DrawTarget>(drawTarget))) {
+        if (node->isMovable(drawTarget)) {
             setActiveNode_(node);
             return;
         }
@@ -187,14 +183,13 @@ void BoxCursorControl::selectActiveNode_() {
         if (other->getDrawTarget() != drawTarget)
             continue;
 
-        if (other->mBoxCursorNode != nullptr &&
-            other->mBoxCursorNode->isMovable(static_cast<DrawTarget>(drawTarget))) {
+        if (other->mBoxCursorNode != nullptr && other->mBoxCursorNode->isMovable(drawTarget)) {
             setActiveNode_(other->mBoxCursorNode);
             return;
         }
 
         if (other->mReservedBoxCursorNode != nullptr &&
-            other->mReservedBoxCursorNode->isMovable(static_cast<DrawTarget>(drawTarget))) {
+            other->mReservedBoxCursorNode->isMovable(drawTarget)) {
             setActiveNode_(other->mReservedBoxCursorNode);
             return;
         }
@@ -209,7 +204,7 @@ void BoxCursorControl::selectActiveNode_() {
         Screen* other = mgr->mScreens[i];
         for (auto it = other->mBoxCursorNodes.begin(); it != other->mBoxCursorNodes.end(); ++it) {
             BoxCursorNode* candidate = &*it;
-            if (!candidate->isMovable(static_cast<DrawTarget>(drawTarget)))
+            if (!candidate->isMovable(drawTarget))
                 continue;
 
             sead::Vector2f pos;
@@ -250,7 +245,7 @@ bool BoxCursorControl::isEqualActiveNodePartsLayoutName(
 // for the first and last enabled index; the angle wrap and the closest-node search are identical.
 BoxCursorNode* BoxCursorControl::getNodeByDirection_(Direction direction) {
     Screen* screen = mLayout->mScreen;
-    const s32 drawTarget = screen->getDrawTarget();
+    const DrawTarget drawTarget = screen->getDrawTarget();
     ScreenMgr* mgr = screen->getScreenMgr();
 
     Screen* base_screen = screen;
@@ -271,7 +266,7 @@ BoxCursorNode* BoxCursorControl::getNodeByDirection_(Direction direction) {
         Screen* other = mgr->mScreens[i];
         for (auto it = other->mBoxCursorNodes.begin(); it != other->mBoxCursorNodes.end(); ++it) {
             BoxCursorNode* node = &*it;
-            if (!node->isMovable(static_cast<DrawTarget>(drawTarget)))
+            if (!node->isMovable(drawTarget))
                 continue;
             if (node == mActiveNode)
                 continue;
