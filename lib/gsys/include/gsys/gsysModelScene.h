@@ -1,17 +1,39 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadPtrArray.h>
+#include <cull/aglOcclusionQueryDrawer.h>
+#include <environment/aglEnvObjMgr.h>
+#include <environment/aglEnvObjSetMgr.h>
+#include <heap/seadDisposer.h>
+#include <hostio/seadHostIONode.h>
 #include <mc/seadJob.h>
+#include <mc/seadJobQueue.h>
 #include <prim/seadSafeString.h>
-
-#include <environment/aglEnvObjBuffer.h>
+#include <thread/seadCriticalSection.h>
 
 #include "KingSystem/Utils/Types.h"
+#include "gsys/gsysEffectModelDrawMgr.h"
+#include "gsys/gsysGPUStressAnalyzer.h"
+#include "gsys/gsysIModelProcedural.h"
+#include "gsys/gsysIModelScenePassCallback.h"
+#include "gsys/gsysModel.h"
+#include "gsys/gsysModelJobQueue.h"
+#include "gsys/gsysModelNW.h"
+#include "gsys/gsysModelSceneAreaEnv.h"
 #include "gsys/gsysModelSceneBuffer.h"
+#include "gsys/gsysModelSceneComponent.h"
+#include "gsys/gsysModelSceneConfig.h"
+#include "gsys/gsysModelSceneContext.h"
+#include "gsys/gsysModelSceneDebug.h"
+#include "gsys/gsysModelSceneEnv.h"
 #include "gsys/gsysModelSceneFx.h"
 #include "gsys/gsysModelSceneGI.h"
 #include "gsys/gsysModelScenePfx.h"
 #include "gsys/gsysModelSceneShadow.h"
+#include "gsys/gsysModelSceneStatistics.h"
+#include "gsys/gsysParticleScene.h"
+#include "gsys/gsysSnapshotTextureMgr.h"
 
 namespace sead {
 class Heap;
@@ -19,14 +41,9 @@ class Heap;
 
 namespace gsys {
 
-class EffectModelDrawMgr;
-class GPUStressAnalyzer;
-class ModelSceneConfig;
-class ModelSceneDebug;
-class SnapshotTextureMgr;
-
 /// A scene that manages the models of the game world.
-class ModelScene {
+class ModelScene : public IModelProcedural, public sead::IDisposer, public sead::hostio::Node {
+    SEAD_RTTI_OVERRIDE(ModelScene, IModelProcedural)
 public:
     /// The data needed to create a ModelScene.
     struct CreateArg {
@@ -34,7 +51,7 @@ public:
 
         u32 mNumViews;                                     // 0x00
         sead::SafeString mName;                            // 0x08
-        u64 mFlags;                                        // 0x18
+        IModelScenePassCallback* mPassCallback;            // 0x18
         agl::env::EnvObjBuffer::AllocateArg mAllocateArg;  // 0x20
     };
 
@@ -53,6 +70,20 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(Job, 0x30);
 
+    struct FrameTimer {
+        f32 mMax;    // 0x00
+        f32 mValue;  // 0x04
+    };
+    KSYS_CHECK_SIZE_NX150(FrameTimer, 0x08);
+
+    static ModelScene* create(const sead::SafeString& name, const CreateArg& arg, sead::Heap* heap);
+
+    virtual ~ModelScene();
+    void setupRenderPassViewProj(int view_index, void* view_proj) override;
+
+    bool isSnapshotMgrEnabled() const;
+    void skipDraw();
+
     EffectModelDrawMgr* getEffectModelDrawMgr() const { return mEffectModelDrawMgr; }
 
     /// Number of views this scene is drawn for.
@@ -61,6 +92,8 @@ public:
     /// True once the scene has finished initializing.
     bool isPrepared() const { return (mFlags & 1) != 0; }
     f32 getFadeValue() const { return mFadeValue; }
+    /// True while a layer is bound to the scene.
+    bool isBoundLayer() const { return (mFlags & 0x20) != 0; }
 
     ModelSceneGI& getGI() { return mGI; }
     const ModelSceneGI& getGI() const { return mGI; }
@@ -68,36 +101,71 @@ public:
     const ModelSceneShadow& getShadow() const { return mShadow; }
 
 private:
+    void initialize_(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2);
+
+    void bindEnv_();
+
     void invokeCalcWorld_(s32 index);
     void invokeCalcRenderView_(s32 index, s32 view);
     void invokeCalcDrawBackGroundView_(s32 index, s32 view);
 
-    u8 _0[0x108];                             // 0x000
-    u32 mNumViews;                            // 0x108
-    u8 _10c[4];                               // 0x10c
-    void* mViews;                             // 0x110
-    ModelSceneConfig* mConfig;                // 0x118
-    u8 _120[0x19c8 - 0x120];                  // 0x120
-    ModelSceneShadow mShadow;                 // 0x19c8
-    ModelScenePfx mPfx;                       // 0x3190
-    ModelSceneFx mFx;                         // 0x3478
-    EffectModelDrawMgr* mEffectModelDrawMgr;  // 0x3758
-    u8 _3760[0x3778 - 0x3760];                // 0x3760
-    ModelSceneBuffer mBuffer;                 // 0x3778
-    ModelSceneGI mGI;                         // 0x4ea0
-    u8 _5550[0x56c0 - 0x5550];                // 0x5550
-    ModelSceneDebug* mDebug;                  // 0x56c0
-    u8 _56c8[0x5d81 - 0x56c8];                // 0x56c8
-    /// Scene state flags: bit 0 set once prepared, bit 5 set while a layer is bound.
-    u8 mFlags;                  // 0x5d81
-    u8 _5d82[0x5d84 - 0x5d82];  // 0x5d82
+    u32 mNumViews;              // 0x108
+    u32 _10c;                   // 0x10c
+    ModelSceneContext* mViews;  // 0x110
+    ModelSceneConfig* mConfig;  // 0x118
+    /// The components the scene is built from.
+    sead::PtrArray<ModelSceneComponent> mComponents;  // 0x120
+    ModelSceneEnv mEnv;                               // 0x130
+    ModelSceneAreaEnv mAreaEnv;                       // 0x1288
+    ModelSceneShadow mShadow;                         // 0x19c8
+    ModelScenePfx mPfx;                               // 0x3190
+    ModelSceneFx mFx;                                 // 0x3478
+    EffectModelDrawMgr* mEffectModelDrawMgr;          // 0x3758
+    u8 _3760[0x3778 - 0x3760];                        // 0x3760
+    ModelSceneBuffer mBuffer;                         // 0x3778
+    ModelSceneGI mGI;                                 // 0x4ea0
+    ModelJobQueue mJobQueue;                          // 0x5550
+    ModelSceneDebug* mDebug;                          // 0x56c0
+    ModelSceneStatistics* mStatistics;                // 0x56c8
+    Model* mModel;                                    // 0x56d0
+    ModelNW* mSceneMaterialModel;                     // 0x56d8
+    agl::env::EnvObjMgr mEnvObjMgr;                   // 0x56e0
+    /// The part of the environment object manager that agl does not model yet.
+    u8 _envObjMgrTail[0x228];                // 0x5948
+    agl::env::EnvObjSetMgr mEnvObjSetMgr;    // 0x5b70
+    IModelScenePassCallback* mPassCallback;  // 0x5d78
+    /// Rendering request flags; bit 0 is tested by clearQueue_.
+    u8 mDrawFlags;  // 0x5d80
+    /// Scene state flags: bit 0 is set once prepared, bit 5 while a layer is bound.
+    u8 mFlags;      // 0x5d81
+    u8 _5d82[0x2];  // 0x5d82
     /// Rendering flags; bit 3 is set while the render buffers are recalculated.
-    u32 mRenderFlags;                         // 0x5d84
-    u8 _5d88[0x5da4 - 0x5d88];                // 0x5d88
-    f32 mFadeValue;                           // 0x5da4
-    SnapshotTextureMgr* mSnapshotTextureMgr;  // 0x5da8
-    u8 _5db0[0x5e78 - 0x5db0];                // 0x5db0
-    GPUStressAnalyzer* mGPUStressAnalyzer;    // 0x5e78
+    u32 mRenderFlags;  // 0x5d84
+    /// Feature flags; bit 0 enables bloom, bit 1 is debug related.
+    u8 mFeatureFlags;                                        // 0x5d88
+    u8 _5d89[0x3];                                           // 0x5d89
+    u32 mOptionFlags;                                        // 0x5d8c
+    s32 mLastViewIndex;                                      // 0x5d90
+    u32 mFrameMask;                                          // 0x5d94
+    u32 mPassTextureBit;                                     // 0x5d98
+    u8 mEnvToggle;                                           // 0x5d9c
+    u8 mEnvToggleIndex;                                      // 0x5d9d
+    u8 _5d9e[0x2];                                           // 0x5d9e
+    f32 mFadeScale;                                          // 0x5da0
+    f32 mFadeValue;                                          // 0x5da4
+    SnapshotTextureMgr* mSnapshotTextureMgr;                 // 0x5da8
+    agl::cull::OcclusionQueryDrawer* mOcclusionQueryDrawer;  // 0x5db0
+    ParticleScene* mParticleScene;                           // 0x5db8
+    u8 _5dc0[0x8];                                           // 0x5dc0
+    sead::FixedSizeJQ mFrameJQ;                              // 0x5dc8
+    u32 mNumJobs;                                            // 0x5e68
+    u8 _5e6c[0x4];                                           // 0x5e6c
+    Job* mJobs;                                              // 0x5e70
+    GPUStressAnalyzer* mGPUStressAnalyzer;                   // 0x5e78
+    sead::CriticalSection mModelListCS;                      // 0x5e80
+    sead::CriticalSection mLayerListCS;                      // 0x5ec0
+    FrameTimer mFrameTimers[4];                              // 0x5f00
 };
+KSYS_CHECK_SIZE_NX150(ModelScene, 0x5f20);
 
 }  // namespace gsys

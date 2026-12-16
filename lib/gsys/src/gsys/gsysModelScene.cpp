@@ -1,6 +1,7 @@
 #include "gsys/gsysModelScene.h"
 
 #include "gsys/gsysGPUStressAnalyzer.h"
+#include "gsys/gsysModelMgr.h"
 #include "gsys/gsysModelSceneConfig.h"
 #include "gsys/gsysModelSceneDebug.h"
 #include "gsys/gsysSnapshotTextureMgr.h"
@@ -8,7 +9,7 @@
 namespace gsys {
 
 ModelScene::CreateArg::CreateArg()
-    : mNumViews(1), mName(sead::SafeString::cEmptyString), mFlags(0), mAllocateArg() {}
+    : mNumViews(1), mName(sead::SafeString::cEmptyString), mPassCallback(nullptr), mAllocateArg() {}
 
 ModelScene::Job::~Job() = default;
 
@@ -73,6 +74,19 @@ void ModelScene::Job::invoke() {
         }
         break;
     }
+}
+
+bool ModelScene::isSnapshotMgrEnabled() const {
+    return mOcclusionQueryDrawer != nullptr &&
+           mConfig->isFeatureEnabled(ModelSceneConfig::Feature::OcclusionQeuery);
+}
+
+void ModelScene::skipDraw() {
+    mJobQueue.changeRequestFlag(true, true, false);
+}
+
+void ModelScene::bindEnv_() {
+    ModelMgr::instance()->rebindModelScene(this);
 }
 
 }  // namespace gsys

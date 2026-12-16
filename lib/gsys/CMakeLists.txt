@@ -93,6 +93,7 @@ add_library(gsys OBJECT
   include/gsys/gsysIModelRigObj.h
   include/gsys/gsysModelRig.h
   include/gsys/gsysModelScene.h
+  include/gsys/gsysModelSceneAreaEnv.h
   include/gsys/gsysModelSceneConfig.h
   include/gsys/gsysModelShaderProgram.h
   include/gsys/gsysIModelProcedural.h
