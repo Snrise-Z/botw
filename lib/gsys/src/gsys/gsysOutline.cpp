@@ -1,10 +1,12 @@
 #include "gsys/gsysOutline.h"
 
 #include <basis/seadNew.h>
+#include <gfx/seadViewport.h>
 #include <nvn/nvn_FuncPtrInline.h>
 #include <utility/aglDynamicTextureAllocator.h>
 
 #include "KingSystem/Graphics/aglTextureDataAccessor.h"
+#include "common/aglDrawContext.h"
 
 namespace gsys {
 
@@ -39,6 +41,31 @@ void Outline::setSilhouetteDeptBufferSize(s32 width, s32 height, s32 index) {
 
 void Outline::beginSilhouetteDepthBuffer(agl::DrawContext* context, s32 index) {
     mDepthBuffers[index]->begin(context);
+}
+
+// NON_MATCHING: codegen only. The zero-initialisation of the clear colour is scheduled into the
+// viewport construction instead of right before the clear call, and the two independent address
+// computations that the inlined render target texture application passes to the texture
+// assignment are scheduled in the opposite order. The same texture, render target, viewport and
+// clear calls are emitted, and the size matches the original.
+void Outline::SilhouetteDepthBuffer::begin(agl::DrawContext* context) {
+    mTextureData = agl::utl::DynamicTextureAllocator::instance()->alloc(
+        context, sead::SafeString("OutlineDepth"), agl::TextureFormat::cTextureFormat_Depth_32,
+        static_cast<u32>(mWidth), static_cast<u32>(mHeight), 1, nullptr,
+        static_cast<agl::utl::DynamicTextureAllocator::AllocateType>(0), true, false);
+
+    mRenderTargetDepth.applyTextureData(*mTextureData);
+    mRenderBuffer.setRenderTargetDepth(&mRenderTargetDepth);
+    mTextureSampler.applyTextureData(*mTextureData);
+
+    mRenderBuffer.bind(context);
+
+    const sead::Color4f clear_color(0.0f, 0.0f, 0.0f, 0.0f);
+
+    sead::Viewport viewport(mRenderBuffer);
+    viewport.apply(context, mRenderBuffer);
+
+    mRenderBuffer.clear(context, 0, sead::FrameBuffer::cDepth, clear_color, 1.0f, 0);
 }
 
 void Outline::invalidateSilhouetteDepthBuffer(agl::DrawContext*, s32 index) {

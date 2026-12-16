@@ -11,7 +11,9 @@
 #include "Game/Save/SaveSystem.h"
 #include "Game/UI/UiShopMgr.h"
 #include "Game/UI/uiDungeonMapState.h"
+#include "Game/UI/uiFullSizeJpegTextureResource.h"
 #include "Game/UI/uiHeartGaugeState.h"
+#include "Game/UI/uiInitTarget.h"
 #include "Game/UI/uiItemIconTexture.h"
 #include "Game/UI/uiJpegTextureResource.h"
 #include "Game/UI/uiLowPrioThreadMgr.h"
@@ -29,6 +31,8 @@
 #include "KingSystem/Resource/resEntryFactory.h"
 #include "KingSystem/Resource/resSystem.h"
 #include "KingSystem/System/DebugBoardTransceiverRef.h"
+#include "KingSystem/System/DebugBoardTransceiverRef2.h"
+#include "KingSystem/System/DebugBoardTransceiverRef3.h"
 #include "KingSystem/System/MaskController.h"
 #include "KingSystem/System/UIGlue.h"
 

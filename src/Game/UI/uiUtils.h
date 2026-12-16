@@ -7,6 +7,7 @@
 #include "Game/UI/uiArmorInfo.h"
 #include "Game/UI/uiCookEffectDisplayInfo.h"
 #include "Game/UI/uiDropMaterialList.h"
+#include "Game/UI/uiDungeonMapState.h"
 #include "Game/UI/uiRuneAppDisplayInfo.h"
 
 namespace uking::act {
@@ -277,6 +278,9 @@ bool isDungeonRotationHorizontal();
 /// Sets the dungeon rotation angle from the given Euler angles (in radians).
 void setDungeonRotationAngle(f32 x, f32 y, f32 z);
 
+/// Registers @a info's actor with the dungeon map state, if one exists.
+void addDungeonMapFieldBodyGroupActor(const DungeonMapState::ActorInfo& info);
+
 /// @return whether the given rune type is the one currently selected in the rune manager.
 /// The body (0x7100a9bcd4) has not been decompiled yet; only its signature is known.
 bool isRuneCurrentItem(s32 rune_type);
@@ -420,11 +424,7 @@ void FUN_7100a9bca4(const u64* data);
 void FUN_7100a9bcbc(const u64* data);
 
 /// Unidentified object whose flag at 0x28 is reset when the UI manager starts.
-class UiInitTarget {
-public:
-    u8 _00[0x28];
-    bool mFlag;  // 0x28
-};
+class UiInitTarget;
 
 extern UiInitTarget* sUiInitTarget;
 

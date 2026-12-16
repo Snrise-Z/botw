@@ -13,6 +13,7 @@ target_sources(uking PRIVATE
   uiDurationTimer.h
   uiFadeProgress.cpp
   uiFadeProgress.h
+  uiFullSizeJpegTextureResource.h
   uiHeroPathTrackLoader.cpp
   uiHeroPathTrackLoader.h
   uiHeartGaugeState.h
@@ -69,6 +70,8 @@ target_sources(uking PRIVATE
   uiMapMarkerTower.cpp
   uiMapMarkerTower.h
   uiMapMarkerWithLocation.h
+  uiMapMarkerYunBo.cpp
+  uiMapMarkerYunBo.h
   uiMapPlayerPartBase.cpp
   uiMapPlayerPartBase.h
   uiMapStampButtonEntry.cpp
@@ -87,10 +90,16 @@ target_sources(uking PRIVATE
   uiMessageTipsGuideEntry.h
   uiMotorcycleGaugePart.cpp
   uiMotorcycleGaugePart.h
+  uiMotorcycleGaugeParts.cpp
+  uiMotorcycleGaugeParts.h
   uiNumberPart.cpp
   uiNumberPart.h
+  uiNumGhostPart.cpp
+  uiNumGhostPart.h
   uiPaAppPictureBookInfo.cpp
   uiPaAppPictureBookInfo.h
+  uiPageScrollPart.cpp
+  uiPageScrollPart.h
   uiPaneSlideGroupMaybe.cpp
   uiPaneSlideGroupMaybe.h
   uiPaneSlideItemMaybe.cpp
@@ -103,6 +112,8 @@ target_sources(uking PRIVATE
   uiPaneTouchChecker.h
   uiPaneTouchCheckerTable.cpp
   uiPaneTouchCheckerTable.h
+  uiPaPauseInfoHaveNumPart.cpp
+  uiPaPauseInfoHaveNumPart.h
   uiPaPauseSpIconNewPart.cpp
   uiPaPauseSpIconNewPart.h
   uiPaShopItemNamePart.cpp
@@ -154,6 +165,7 @@ target_sources(uking PRIVATE
   uiShortCutListItem.cpp
   uiShortCutListItem.h
   UiShopMgr.h
+  uiInitTarget.h
   uiSlateAppState.h
   uiSlideObject.cpp
   uiSlideObject.h

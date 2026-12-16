@@ -1,11 +1,13 @@
 #include "KingSystem/System/UI/euiScreenMgr.h"
 
+#include <driver/aglNVNMgr.h>
 #include <gfx/nin/seadGraphicsNvn.h>
 #include <gfx/seadGraphics.h>
 #include <heap/seadFrameHeap.h>
 #include <heap/seadHeap.h>
 #include <heap/seadHeapMgr.h>
 #include <new>
+#include <nn/gfx/gfx_Sampler.h>
 #include <prim/seadSafeString.h>
 #include <resource/seadArchiveRes.h>
 
@@ -15,6 +17,18 @@
 #include "KingSystem/System/UI/euiNwAllocator.h"
 
 namespace eui {
+
+bool RegisterSlotForSampler(nn::gfx::DescriptorSlot* slot, const nn::gfx::Sampler& sampler,
+                            void* user_data) {
+    slot->ToData()->value = agl::driver::NVNMgr::instance()->registerSampler(
+        static_cast<const NVNsampler*>(sampler.ToData()->pNvnSampler), "ui2d");
+    return true;
+}
+
+void UnregisterSlotForSampler(nn::gfx::DescriptorSlot* slot, const nn::gfx::Sampler& sampler,
+                              void* user_data) {
+    agl::driver::NVNMgr::instance()->releaseSampler(static_cast<u32>(slot->ToData()->value));
+}
 
 // NON_MATCHING: the compiler emits the last member initialisers in a different order than the
 // original (the trailing pointers are zeroed before the flag bytes); every stored value is the
