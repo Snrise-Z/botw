@@ -27,6 +27,9 @@ public:
 
     /// Applies the default render options to every unit of @a model.
     void setUpModel(gsys::Model* model, bool flag);
+
+    /// Applies the default render options to a single unit.
+    void setUpModel(gsys::ModelUnit* unit, bool flag);
 };
 
 }  // namespace ksys::gfx

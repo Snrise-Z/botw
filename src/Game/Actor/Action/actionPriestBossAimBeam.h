@@ -59,7 +59,8 @@ protected:
     uking::act::GuardianAimBeamState mAimBeamState;  // 0x80
     /// Whether the aim beam is running, i.e. whether mAimBeamState has been initialised.
     bool mAimBeamActive = false;  // 0x178
-    /// No decompiled code reads or writes this field; kept to preserve the layout.
+    /// Only zero-initialised by the constructor; no code in the binary reads or writes it, so its
+    /// purpose is unknown. Kept so that the offsets of the following members are unchanged.
     sead::Vector3f _17c{sead::Vector3f::zero};  // 0x17c
     /// Set once the aim point came close enough to the player while aiming off the target.
     bool mIsAimTargetReached = false;  // 0x188
