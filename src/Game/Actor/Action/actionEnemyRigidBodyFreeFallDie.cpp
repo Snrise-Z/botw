@@ -5,8 +5,6 @@ namespace uking::action {
 EnemyRigidBodyFreeFallDie::EnemyRigidBodyFreeFallDie(const InitArg& arg)
     : EnemyRigidBodyDieBase(arg) {}
 
-// NON_MATCHING: clang elides the redundant derived vtable store in this compiler-generated
-// destructor, so it is only a tail call to the base destructor.
 EnemyRigidBodyFreeFallDie::~EnemyRigidBodyFreeFallDie() = default;
 
 bool EnemyRigidBodyFreeFallDie::init_(sead::Heap* heap) {
