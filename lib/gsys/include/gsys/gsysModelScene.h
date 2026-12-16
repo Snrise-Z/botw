@@ -79,7 +79,6 @@ public:
     static ModelScene* create(const sead::SafeString& name, const CreateArg& arg, sead::Heap* heap);
 
     virtual ~ModelScene();
-    void setupRenderPassViewProj(int view_index, void* view_proj) override;
 
     bool isSnapshotMgrEnabled() const;
     void skipDraw();
