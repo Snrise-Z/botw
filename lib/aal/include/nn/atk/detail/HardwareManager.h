@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <nn/atk/BiquadFilterCallback.h>
 #include <nn/audio.h>
+#include <nn/os.h>
 
 namespace nn {
 namespace atk {
@@ -49,7 +50,7 @@ public:
     }
 
     /// Sample rate (in Hz) the audio renderer is currently configured for.
-    s32 getSampleRate() const { return mSampleRate; }
+    s32 getSampleRate() const { return mAudioRendererParameter.sampleRate; }
 
     /// Whether the audio renderer has been set up.
     bool isInitialized() const { return mInitialized; }
@@ -57,18 +58,30 @@ public:
     /// Configuration of the audio renderer owned by this manager.
     nn::audio::AudioRendererConfig& getAudioRendererConfig() { return mAudioRendererConfig; }
 
+    /// Mutex guarding access to the audio renderer.
+    nn::os::MutexType& getAudioRendererMutex() { return mAudioRendererMutex; }
+
+    /// Circular buffer sink the audio renderer writes its output to.
+    nn::audio::CircularBufferSinkType& getCircularBufferSink() { return mCircularBufferSink; }
+
 private:
     bool mInitialized = false;  // 0x00
     u8 _01[0x17];               // 0x01
 
-    nn::audio::AudioRendererConfig mAudioRendererConfig;  // 0x18
-    u8 _70[0x6c];                                         // 0x70
-    f32 mMasterVolumeFadeStart;                           // 0xdc
-    f32 mMasterVolumeFadeEnd;                             // 0xe0
-    s32 mMasterVolumeFadeFrames;                          // 0xe4
-    s32 mMasterVolumeFadeFrame;                           // 0xe8
-    u8 _ec[0x55c];                                        // 0xec
-    s32 mSampleRate;                                      // 0x648
+    nn::audio::AudioRendererConfig mAudioRendererConfig;        // 0x18
+    u8 _70[0x6c];                                               // 0x70
+    f32 mMasterVolumeFadeStart;                                 // 0xdc
+    f32 mMasterVolumeFadeEnd;                                   // 0xe0
+    s32 mMasterVolumeFadeFrames;                                // 0xe4
+    s32 mMasterVolumeFadeFrame;                                 // 0xe8
+    u8 _ec[0x55c];                                              // 0xec
+    nn::audio::AudioRendererParameter mAudioRendererParameter;  // 0x648
+    u8 _684[0xdc];                                              // 0x684
+    nn::os::MutexType mAudioRendererMutex;                      // 0x760
+    u8 _780[0xb0];                                              // 0x780
+    nn::audio::CircularBufferSinkType mCircularBufferSink;      // 0x830
+    nn::audio::MemoryPoolType mCircularBufferSinkMemoryPool;    // 0x838
+    u64 mCircularBufferSinkBufferSize;                          // 0x840
 };
 
 }  // namespace driver
