@@ -24,6 +24,7 @@ target_sources(uking PRIVATE
     actDamageReactionTable.h
     actDamageStatus.h
     actIgnoreSmallHitDamageCallback.h
+    actMasterSwordEvilSource.cpp
     actMiniGolemLiftedDamageCallback.cpp
     actMasterSwordEvilSource.h
     actMasterSwordEvilSourceList.cpp
