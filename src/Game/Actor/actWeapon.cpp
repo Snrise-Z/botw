@@ -492,7 +492,7 @@ void Weapon::initAtkBodies(bool use_throw_body) {
 
     if (player_idx >= 0) {
         mAtkPlayerBody = group->getRigidBody(player_idx);
-        if (m236() && use_throw_body) {
+        if (isThrowingWeapon() && use_throw_body) {
             const s32 throw_idx = group->findBodyIndexByHavokName("AtkPlayerThrowBody");
             if (throw_idx >= 0)
                 mAtkPlayerBody = group->getRigidBody(throw_idx);

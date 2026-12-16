@@ -170,7 +170,7 @@ public:
     virtual void m234();
     /// @return whether the weapon is a bow.
     virtual bool isBow();
-    virtual bool m236();
+    virtual bool isThrowingWeapon();
     virtual void m237();
     virtual void m238();
     virtual bool m239();
