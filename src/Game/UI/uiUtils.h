@@ -33,6 +33,10 @@ class TraceGaugeControl;
 
 namespace uking::ui {
 
+/// @return whether the main HUD screen is turned on.
+/// The body (0x7100aa8fc4) has not been decompiled yet; only its signature is known.
+bool getMainScreenOnOff();
+
 /// Draws the outline of a rectangle in the given screen.
 void drawDebugRectLines(const sead::Vector4f& rect, eui::Screen* screen, const sead::Color4f& color,
                         bool a, bool b, bool c);
@@ -183,6 +187,16 @@ s32 getMapAreaLocationString(const sead::SafeString& location, eui::MessageStrin
 /// Returns the gauge control that the given parts layout describes.
 /// The body (0x71009f4ae8) has not been decompiled yet; only its signature is known.
 eui::TraceGaugeControl* findControlByLayoutTyped(ScreenEx* screen, eui::LayoutEx* layout);
+
+/// Looks up the control with the given name in @a screen and returns it if it is of type T.
+/// The body (0x7100a193bc) has not been decompiled yet; only its signature is known.
+template <typename T>
+T* findControlByNameTyped(ScreenEx* screen, const char* name);
+
+/// Looks up the control with the given name in the parts layout @a parent in @a screen and returns
+/// it if it is of type T. The body (0x7100a192ec) has not been decompiled yet.
+template <typename T>
+T* findControlWithParentLayoutTyped(ScreenEx* screen, const char* name, const char* parent);
 
 /// Looks up the align pane with the given name in the given layout.
 /// The body (0x71009b0b44) has not been decompiled yet; only its signature is known.

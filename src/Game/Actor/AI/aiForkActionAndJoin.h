@@ -15,7 +15,14 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFinished() const override;
+    bool isFailed() const override;
+
 protected:
+    void calc_() override;
+
+    // 0x38
+    s32 mResult{};
 };
 
 }  // namespace uking::ai

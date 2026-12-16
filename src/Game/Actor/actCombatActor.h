@@ -29,6 +29,9 @@ public:
     /// Returns the mirror level of the actor accessed by @a accessor (used by reflected beams).
     static s32 getMirrorLevel(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Resets the link to the weapon actor equipped in the given slot.
+    void resetEquippedWeaponLink(s32 slot);
+
 private:
     /// CombatActor's own members are not modelled yet; only the size of the class is needed so
     /// that the members of derived classes end up at the right offsets.

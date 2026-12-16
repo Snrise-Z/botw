@@ -12,6 +12,10 @@ public:
     /// Zeroes the item damage resistance levels.
     void clearItemResistLevels();
 
+    /// Marks the weapon actor in the given slot (0: sword, 1: shield, 2: bow) as created, so that
+    /// it is attached to the UI player on the next update.
+    void setPendingCreatedWeapon(s32 slot);
+
     // The members of the base classes between 0xb90 and 0xc34 have not been decompiled yet.
     u8 _c30[0x04];  // 0xc30
 
@@ -32,7 +36,11 @@ public:
     u32 mBurnResistLevel;  // 0xc44
 
     u32 mChemicalState;  // 0xc48
-    u8 _c4c[4];          // 0xc4c
+
+    /// Bitmask of the weapon slots whose actor has been created but not attached yet
+    /// (bit 0: sword, bit 1: shield, bit 2: bow).
+    u8 mPendingCreatedWeaponFlags;  // 0xc4c
+    u8 _c4d[3];                     // 0xc4d
 };
 KSYS_CHECK_SIZE_NX150(PauseMenuPlayer, 0xc50);
 

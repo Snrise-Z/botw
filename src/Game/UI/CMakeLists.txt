@@ -15,6 +15,8 @@ target_sources(uking PRIVATE
   uiFadeProgress.h
   uiHeroPathTrackLoader.cpp
   uiHeroPathTrackLoader.h
+  uiHeartGaugePart.h
+  uiHeroSoulInfo.h
   uiItemBreakNewAnimPart.h
   uiItemIconPart.cpp
   uiItemIconPart.h
@@ -38,6 +40,9 @@ target_sources(uking PRIVATE
   uiMainScreenArrowPart.h
   uiMainScreenMsgPart.cpp
   uiMainScreenMsgPart.h
+  uiMainScreenPlayerStatusUpPart.h
+  uiMainScreenScopePart.h
+  uiMainScreenSinJuPart.h
   uiMainScreenTempMeterPart.cpp
   uiMainScreenTempMeterPart.h
   uiMainScreenWeatherPart.cpp
@@ -117,6 +122,7 @@ target_sources(uking PRIVATE
   uiPaShopItemNamePart.h
   uiPaShopMaterialPart.cpp
   uiPaShopMaterialPart.h
+  uiPaSensorPart.h
   uiPauseMenuDataMgr.cpp
   uiPauseMenuDataMgr.h
   uiPartBase.cpp
@@ -144,6 +150,8 @@ target_sources(uking PRIVATE
   uiScreenFactory.h
   uiScreenMainHorse.cpp
   uiScreenMainHorse.h
+  uiScreenMainScreen.cpp
+  uiScreenMainScreen.h
   uiScreenMainShortCut.h
   uiScreenMessageGet.cpp
   uiScreenMessageGet.h
