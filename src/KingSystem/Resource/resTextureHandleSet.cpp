@@ -25,4 +25,10 @@ TextureHandleSet::~TextureHandleSet() {
 
 TextureHandleSet::LoadArg::LoadArg() = default;
 
+// The explicit member destructor call keeps this destructor non-trivial so the compiler
+// emits the vtable store, matching the original; the member destructor itself is trivial.
+TextureHandleSet::LoadArg::~LoadArg() {
+    mPath.~SafeStringBase();
+}
+
 }  // namespace ksys::res
