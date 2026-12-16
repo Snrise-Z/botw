@@ -6,17 +6,34 @@
 #include <math/seadBoundBox.h>
 #include <math/seadSphere.h>
 #include <prim/seadBitFlag.h>
+#include <prim/seadDelegate.h>
 #include <type_traits>
 
 #include "KingSystem/Graphics/aglDepthShadowUnit.h"
+#include "KingSystem/Graphics/aglShadowMap.h"
 #include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+}  // namespace sead
 
 namespace agl::sdw {
 
 /// A depth shadow manager.
 class DepthShadow {
 public:
+    /// The argument a depth shadow passes to its callback while its shadow map is being drawn.
     struct CallbackArg;
+
+    /// The settings a depth shadow is created with.
+    struct CreateArg {
+        s32 mCascadeNum;  // 0x00
+    };
+
+    DepthShadow();
+    ~DepthShadow();
+
+    void initialize(const CreateArg& arg, sead::Heap* heap);
 
     template <typename T>
     sead::BitFlag<u32> checkAndUpdateLightSpaceDirectional_(const T& bounding, int cascadeIdx,
@@ -46,7 +63,23 @@ private:
     u8 _2a4[0x378 - 0x2a4];
     // 0x378
     sead::Buffer<DepthShadowUnit> mUnits;
-    u8 _388[0x1520 - 0x388];
+
+public:
+    // 0x388
+    ShadowMap mShadowMap;
+
+private:
+    u8 _1478[0x14f0 - 0x1478];
+
+public:
+    /// The delegate that is run while the shadow map is drawn, or null if none is bound.
+    sead::IDelegate1<const CallbackArg&>* mpCallback;  // 0x14f0
+    /// Uninitialized storage for the delegate that mpCallback points to. The owner of the shadow
+    /// constructs its own delegate in it and stores the result in mpCallback.
+    u64 mCallbackStorage[4];  // 0x14f8
+
+private:
+    u8 _1518[0x1520 - 0x1518];
 };
 KSYS_CHECK_SIZE_NX150(DepthShadow, 0x1520);
 

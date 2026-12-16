@@ -4,6 +4,8 @@ target_sources(uking PRIVATE
   teraApertureMapAttribute.h
   teraApertureMapTileBuffers.h
   teraApertureMapVertex.h
+  teraExtraData.cpp
+  teraExtraData.h
   teraHeldResource.h
   teraHeldUnit.h
   teraImageResource.h

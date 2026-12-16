@@ -26,6 +26,10 @@ public:
 
     void stop();
 
+    /// Empty hook called by RootTask before the singleton is destroyed; it has no effect.
+    /// The original is an unnamed nullsub (0x710089b788), so this name is inferred.
+    void stopVibration();
+
 private:
     // Playback state of the controller vibration pattern currently being used.
     class Pattern {

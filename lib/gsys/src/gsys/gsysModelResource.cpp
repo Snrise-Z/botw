@@ -482,10 +482,10 @@ ModelResource::ModelResource(const CreateArg& arg, sead::Heap* heap, sead::Heap*
     mUsedSize += free_size - heap->getFreeSize();
 }
 
-// The member's destructor is elided by the optimiser, so it is called explicitly to keep the
-// virtual pointer update the original destructor performs.
+// The destructor body is deliberately not empty: the compiler only keeps the vtable pointer store
+// when the destructor has a non-trivial body, and the original keeps that store.
 ModelResource::NameNode::~NameNode() {
-    mName.~SafeStringBase();
+    (void)0;
 }
 
 ModelResourceMgr::~ModelResourceMgr() = default;
