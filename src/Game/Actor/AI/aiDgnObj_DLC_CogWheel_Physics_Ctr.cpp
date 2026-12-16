@@ -51,13 +51,21 @@ void DgnObj_DLC_CogWheel_Physics_Ctr::updateAttackEnabledByGearState() {
     }
 }
 
-// NON_MATCHING: the original also emits a null check for the message reference parameter; the
-// compiler drops it here because the base class declares the parameter as a reference.
 bool DgnObj_DLC_CogWheel_Physics_Ctr::handleMessage_(const ksys::Message& message) {
+    const ksys::Message* msg = &message;
+#ifdef MATCHING_HACK_NX_CLANG
+    // The original null-checks the message even though it is passed by reference; clang assumes
+    // references are never null and would elide the check. Reading the pointer through an empty
+    // asm block defeats that assumption.
+    asm("" : "+r"(msg));
+#endif
+    if (!msg)
+        return false;
+
     if (!GearMgr::instance())
         return false;
 
-    if (message.getType().value == 0x03000003) {
+    if (msg->getType().value == 0x03000003) {
         if (!isCurrentChild("無効")) {
             mActor->emitBasicSigOff();
             changeChild("無効");
@@ -65,7 +73,7 @@ bool DgnObj_DLC_CogWheel_Physics_Ctr::handleMessage_(const ksys::Message& messag
         return false;
     }
 
-    if (message.getType().value == 0x03000004) {
+    if (msg->getType().value == 0x03000004) {
         if (!isCurrentChild("atk有効")) {
             mActor->emitBasicSigOn();
             changeChild("atk有効");
