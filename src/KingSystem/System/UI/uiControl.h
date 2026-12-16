@@ -25,6 +25,9 @@ public:
     explicit Control(eui::LayoutEx* owner);
     ~Control() override = default;
 
+    /// Initializes the control's animators and owner screen from its layout.
+    void init(eui::LayoutEx* owner);
+
     /// Requests that the control be opened. @return whether the request was accepted.
     virtual bool requestOpen(bool param);
     /// Requests that the control be closed. @return whether the request was accepted.

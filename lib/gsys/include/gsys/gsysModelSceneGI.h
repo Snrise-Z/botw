@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadDelegate.h>
 #include <utility/aglParameterIO.h>
 
 #include "KingSystem/Graphics/aglLightMapMgr.h"
@@ -52,8 +53,15 @@ public:
     bool isPlanarReflectionEnabled() const;
     void setSceneMaterial(ModelNW* model);
 
+    /// Unbinds the locational light manager's light pre-pass callback.
+    void resetCalcLightPrePassCallback() {
+        new (&mCalcLightPrePassCallback) sead::AnyDelegate1<CalcLightPrePassCallbackArg&>;
+    }
+
 private:
-    u8 _420[0x6b0 - 0x420];  // 0x420
+    u8 _420[0x690 - 0x420];  // 0x420
+    /// Callback run while calculating the light pre-pass; bound by LocationalLightMgr.
+    sead::AnyDelegate1<CalcLightPrePassCallbackArg&> mCalcLightPrePassCallback;  // 0x690
 };
 KSYS_CHECK_SIZE_NX150(ModelSceneGI, 0x6b0);
 

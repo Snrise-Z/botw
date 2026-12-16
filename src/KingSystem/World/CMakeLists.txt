@@ -20,6 +20,8 @@ target_sources(uking PRIVATE
   worldElementChemiFire.h
   worldElementChemiFirePlant.cpp
   worldElementChemiFirePlant.h
+  worldElementDirectionalWindOrGust.cpp
+  worldElementDirectionalWindOrGust.h
   worldElementSpark.cpp
   worldElementSpark.h
   worldElementUpdraft.cpp
