@@ -1,15 +1,15 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <nn/ui2d/ui2d_Types.h>
 
 namespace nn::ui2d {
 
-/// nn::ui2d::Layout keeps its size private, but the decompiled capture code reads it when it
-/// scales a pane down to the render target. This view exposes that member.
+/// nn::ui2d::Layout keeps its width and height private, but the decompiled capture code reads them
+/// when it scales a pane down to the render target. This view exposes those two members.
 struct LayoutSizeView {
-    u8 _0[0x28];           // 0x00
-    nn::ui2d::Size mSize;  // 0x28
+    u8 _0[0x28];  // 0x00
+    f32 mWidth;   // 0x28
+    f32 mHeight;  // 0x2c
 };
 
 }  // namespace nn::ui2d
