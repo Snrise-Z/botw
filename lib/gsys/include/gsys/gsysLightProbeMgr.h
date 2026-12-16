@@ -8,6 +8,7 @@
 #include <container/seadSafeArray.h>
 #include <gfx/seadColor.h>
 #include <hostio/seadHostIONode.h>
+#include <lght/aglSH.h>
 #include <math/seadBoundBox.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
@@ -17,10 +18,15 @@
 #include <utility/aglParameterObj.h>
 
 #include "KingSystem/Graphics/aglUniformBlock.h"
+#include "KingSystem/Graphics/aglVertexAttribute.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
 class Heap;
+}
+
+namespace agl {
+class ShaderProgram;
 }
 
 namespace gsys {
@@ -75,16 +81,26 @@ KSYS_CHECK_SIZE_NX150(LightProbeMgr::Grid, 0xd0);
 /// directly instead of going through a dedicated resource holder.
 class LightProbeMgr::DebugProbeInterp : public sead::hostio::Node {
 public:
+    DebugProbeInterp() {
+        mSH.fillZero();
+        _180 = -1;
+    }
     virtual ~DebugProbeInterp();
 
     void initialize(sead::Heap* heap);
 
-private:
-    u8 _8[0x18];                // 0x08
-    agl::UniformBlock mBlock0;  // 0x20
-    agl::UniformBlock mBlock1;  // 0x98
+    bool _08 = false;                           // 0x08
+    sead::Vector3f _0c = sead::Vector3f::zero;  // 0x0c
+    f32 _18 = 2.0f;                             // 0x18
+    /// Receives the position of the interpolated probe.
+    agl::UniformBlock mPosBlock;  // 0x20
+    /// Receives the SH coefficients of the interpolated probe.
+    agl::UniformBlock mShBlock;  // 0x98
+    agl::lght::SH mSH;           // 0x110
+    u32 _17c;                    // 0x17c
+    s32 _180;                    // 0x180
 };
-KSYS_CHECK_SIZE_NX150(LightProbeMgr::DebugProbeInterp, 0x110);
+KSYS_CHECK_SIZE_NX150(LightProbeMgr::DebugProbeInterp, 0x188);
 
 /// Buffer of SH indices used by a box probe volume.
 class LightProbeMgr::SHIndexBuffer : public agl::utl::IParameterObj {
@@ -136,7 +152,11 @@ KSYS_CHECK_SIZE_NX150(LightProbeMgr::BoxProbeVolume, 0x338);
 /// Renders debug visualisations of the light probes.
 class LightProbeMgr::DebugProbeDrawer : public sead::hostio::Node {
 public:
-    bool createProbeUB_(int, sead::Heap*);
+    DebugProbeDrawer();
+    virtual ~DebugProbeDrawer();
+
+    void initialize(u32 num, sead::Heap* heap);
+    void finalize();
 
     /// Releases the probe uniform blocks and marks the cached probe state as invalid.
     void clearProbeUB() {
@@ -150,6 +170,16 @@ public:
         mHasProbeUB = false;
     }
 
+    void setUpShader_(sead::Heap* heap);
+    void createProbeUB_(int num, sead::Heap* heap);
+
+    /// The uniform block of the debug probe shader for one view.
+    struct ViewBlock {
+        u8 _0[0x70];               // 0x00
+        agl::UniformBlock mBlock;  // 0x70, receives the SH coefficients of a probe
+    };
+    KSYS_CHECK_SIZE_NX150(ViewBlock, 0xe8);
+
     sead::Heap* mHeap = nullptr;                // 0x08
     LightProbeMgr* mLightProbeMgr = nullptr;    // 0x10
     ProbeVolumeMgr* mProbeVolumeMgr = nullptr;  // 0x18
@@ -158,24 +188,32 @@ public:
     u32 _24 = 0;                                // 0x24
     u32 mProbeNum = 0;                          // 0x28
     u32 mSavedProbeNum = 0;                     // 0x2c
-    u32 _30 = 0;                                // 0x30
-    u8 _34[4];                                  // 0x34
-    void* _38 = nullptr;                        // 0x38
+    /// Number of per-view shader blocks that mViewBlocks holds.
+    u32 mNumViewBlocks = 0;            // 0x30
+    ViewBlock* mViewBlocks = nullptr;  // 0x38
     /// Per-volume cache identifier; reset to -1 when the probe caches are invalidated.
-    s32 mVolumeCacheId[16];  // 0x40
-    u8 _80[0x280 - 0x80];    // 0x80
+    s32 mVolumeCacheId[16];                 // 0x40
+    f32 _80 = 50.0f;                        // 0x80
+    agl::VertexAttribute mVertexAttribute;  // 0x88
+    /// Scales the colours the probes are drawn with.
+    f32 mColorScale = 8.0f;  // 0x268
+    u32 _26c = 1;            // 0x26c
+    /// The shader programs the probes are drawn with.
+    sead::Buffer<agl::ShaderProgram*> mShaderPrograms;  // 0x270
     /// Number of probe uniform block chunks the drawer allocates.
     u32 mNumProbeBlocks = 0;  // 0x280
-    u8 _284[4];               // 0x284
     /// Probe uniform blocks; one block covers 512 probes with one vector each.
     sead::Buffer<agl::UniformBlock> mProbeBlocks;  // 0x288
     /// Probe SH uniform blocks; one block covers the SH coefficients of the same 512 probes.
     sead::Buffer<agl::UniformBlock> mProbeShBlocks;  // 0x298
     /// Cached voxel index of each probe of every box probe volume; -1 when the slot is free.
     sead::SafeArray<sead::SafeArray<s32, 256>, 16> mVoxelIndexCache;  // 0x2a8
-    /// Probe counter value at the time the matching slot of mVoxelIndexCache was written.
+    /// Value that is stored in mVoxelCacheStamp when the matching slot of mVoxelIndexCache is
+    /// filled in.
     sead::SafeArray<sead::SafeArray<s32, 256>, 16> mVoxelCacheStamp;  // 0x42a8
-    u8 _82a8[0x84a0 - 0x82a8];                                        // 0x82a8
+    s32 mCacheStamp = 60;                                             // 0x82a8
+    agl::lght::SH mSH;                                                // 0x82ac
+    DebugProbeInterp mInterp;                                         // 0x8318
 };
 KSYS_CHECK_SIZE_NX150(LightProbeMgr::DebugProbeDrawer, 0x84a0);
 
