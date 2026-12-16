@@ -16,6 +16,10 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+private:
+    void changeToFound();
 };
 
 }  // namespace uking::ai

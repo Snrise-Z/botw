@@ -969,6 +969,8 @@ target_sources(uking PRIVATE
   aiGyroActivateTerminal.h
   aiHangedLamp.cpp
   aiHangedLamp.h
+  aiHasConfiguredTagActorFilter.cpp
+  aiHasConfiguredTagActorFilter.h
   aiHasPreActorSelect.cpp
   aiHasPreActorSelect.h
   aiHaveNoWeaponSelector.cpp
@@ -1320,9 +1322,12 @@ target_sources(uking PRIVATE
   aiMessageReceiverAttackerNotice.h
   aiMessageReceiverAwarenessNoticeMaybe.cpp
   aiMessageReceiverAwarenessNoticeMaybe.h
+  aiMessageReceiverBallOperateMaybe.cpp
   aiMessageReceiverBallOperateMaybe.h
   aiMessageReceiverBeamStart.h
   aiMessageReceiverBeamStop.h
+  aiMessageReceiverBlowOffSpin.cpp
+  aiMessageReceiverBlowOffSpin.h
   aiMessageReceiverBombRegisterMaybe.cpp
   aiMessageReceiverBombRegisterMaybe.h
   aiMessageReceiverBossAwake.cpp

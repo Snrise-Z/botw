@@ -2,9 +2,11 @@
 
 namespace uking::action {
 
+// NON_MATCHING: codegen only. The address of the class vtable is computed two instructions later
+// than in the original (after the first member initialisation store), so the stores around it are
+// scheduled one slot apart. The same stores happen in the same order and the resulting object is
+// identical.
 FlyMoveBase::FlyMoveBase(const InitArg& arg) : ksys::act::ai::Action(arg) {}
-
-FlyMoveBase::~FlyMoveBase() = default;
 
 bool FlyMoveBase::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);

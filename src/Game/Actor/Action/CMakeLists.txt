@@ -979,6 +979,8 @@ target_sources(uking PRIVATE
   actionFixedOrConstraint.h
   actionFlint.cpp
   actionFlint.h
+  actionFlintDamageCallback.cpp
+  actionFlintDamageCallback.h
   actionFloatDrownDeath.cpp
   actionFloatDrownDeath.h
   actionFloatWait.cpp
