@@ -574,6 +574,10 @@ public:
     bool hasPlacementLinkForBasicSig() const;
     /// Returns whether this actor has a placement link of type Remains.
     bool hasPlacementLinkWithTypeRemains() const;
+    /// Returns whether this actor has a placement link of type AxisY.
+    bool hasPlacementLinkWithTypeAxisY() const;
+    /// Returns whether this actor has a placement link of type NAxisY.
+    bool hasPlacementLinkWithTypeNAxisY() const;
     bool checkBasicSig() const;
     bool checkLinkBasicSig();
     bool checkRemainsSignal() const;
