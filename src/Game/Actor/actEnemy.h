@@ -5,6 +5,7 @@
 #include <prim/seadBitFlag.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
+#include <thread/seadAtomic.h>
 #include <thread/seadCriticalSection.h>
 
 #include "Game/Actor/Damage/actDamageStatus.h"
@@ -24,6 +25,7 @@
 #include "KingSystem/ActorSystem/actBoneHandle.h"
 #include "KingSystem/Physics/physMaterialMask.h"
 #include "KingSystem/System/Timer.h"
+#include "KingSystem/System/VFR.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::act {
@@ -70,13 +72,18 @@ public:
     TargetInfo& getTargetInfo() { return mTargetInfo; }
     const TargetInfo& getTargetInfo() const { return mTargetInfo; }
 
+    /// Returns whether the enemy is currently blocking with its shield.
+    virtual bool isGuard();
+    /// Returns whether the enemy just blocked an attack (a parry).
+    virtual bool isGuardJust();
+
     /// Creates the nav mesh cost modifier of the enemy, which depends on whether the enemy is
     /// prey or not.
     EnemyNavCostModifier* createNavCostModifier(sead::Heap* heap);
 
     /// Creates the damage status of the enemy, which tracks its element states. Enemies with
     /// status damage parameters get a status that handles elemental damage.
-    DamageStatus* createDamageStatus(sead::Heap* heap);
+    virtual DamageStatus* createDamageStatus(sead::Heap* heap);
 
     /// Deletes the enemy, creates its drop and emits a "KillEnemy" play report.
     void deleteAndCreateDropAndEmit(s32 delete_reason) override;
@@ -85,6 +92,16 @@ public:
     void incrementDefeatedCount();
 
     bool prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) override;
+
+    /// Called when the enemy's calc setup begins.
+    void enterCalcSetup() override;
+    /// Called before the enemy's calc begins; @a setter overrides the delta timing.
+    void preCalcBegin(ksys::VFR::ScopedDeltaSetter* setter) override;
+    /// Called after the enemy's calc begins; @a setter overrides the delta timing.
+    void postCalcBegin(ksys::VFR::ScopedDeltaSetter* setter) override;
+
+    /// Forwards an event join request to the actors linked to this enemy.
+    void forwardEventJoinRequest(void* request) override;
 
 private:
     /// A link to another actor together with two flags.

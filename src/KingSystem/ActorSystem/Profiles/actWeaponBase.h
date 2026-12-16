@@ -127,7 +127,7 @@ public:
     virtual phys::RigidBody* m221();
     virtual void m222();
     virtual void m223();
-    virtual void m224();
+    virtual void m224(sead::Vector3f& vec);
     virtual bool m225();
     virtual bool m226();
     virtual void m227();
@@ -138,7 +138,7 @@ public:
     virtual void m232();
     virtual void m233();
     virtual void m234();
-    virtual void m235();
+    virtual bool m235();
     virtual void m236();
     virtual void m237();
     virtual void m238();

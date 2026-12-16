@@ -1,7 +1,12 @@
 #pragma once
 
+#include <math/seadVector.h>
+
 #include "Game/Actor/AI/aiBreathAttackEnemyBattle.h"
+#include "Game/Actor/Damage/actIgnoreSmallHitDamageCallback.h"
+#include "Game/Actor/actGuardianAimBeamState.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
 
 namespace uking::ai {
 
@@ -15,6 +20,8 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+
+    virtual s32 getNoAttackTimeMaybe();
 
 protected:
     // static_param at offset 0xb0
@@ -33,6 +40,15 @@ protected:
     const bool* mIsChangeable_s{};
     // static_param at offset 0xf0
     sead::SafeString mAimEffectName_s{};
+    // 0x100
+    uking::act::GuardianAimBeamState mAimBeamState;
+    // 0x1f8
+    uking::act::IgnoreSmallHitDamageCallback mIgnoreSmallHitDamageCallback;
+    // 0x220
+    sead::Vector3f mTargetPos{0.0f, 0.0f, 0.0f};
+    // 0x230
+    eft::Effect mEffect{};
 };
+KSYS_CHECK_SIZE_NX150(GuideBeamAttackEnemyBattle, 0x250);
 
 }  // namespace uking::ai

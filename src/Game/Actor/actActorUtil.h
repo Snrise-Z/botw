@@ -97,6 +97,9 @@ void addTgtRigidBodiesToWorld(ksys::act::Actor* actor);
 /// Removes the actor's "Tgt" rigid bodies from the physics world.
 void removeTgtRigidBodiesFromWorld(ksys::act::Actor* actor);
 
+/// Returns how many of the boss's remains have already been cleared (0 for the final boss).
+s32 getNumberOfClearedRemains();
+
 /// @return whether the actor is currently touching ground.
 bool isBgGroundHit(ksys::act::Actor* actor, bool ignore);
 
@@ -549,6 +552,16 @@ void placeActorAtRemainsBGCameraRailStart(ksys::act::Actor* actor, s32 dungeon_t
 /// @return whether the indices could be determined.
 /// The body (0x71007091ac) has not been decompiled yet; only its signature is known.
 bool calcNeckDirSideIndices(ksys::act::Actor* actor, s32* right_idx, s32* left_idx, s32* back_idx);
+
+/// @return whether the item actor named @a name can be put in the pouch.
+/// The body (0x710073bb88) has not been decompiled yet; only its signature is known.
+bool actorHasTagCanGetPouch(const sead::SafeString& name);
+
+/// Plays the "get another item" demo for @a actor, which gives it the item actor named @a name.
+/// The body (0x710073b7b4) has not been decompiled yet; only its signature is known.
+void triggerGetAnotherItemDemo(ksys::act::Actor* actor, const sead::SafeString& name,
+                               bool can_get_pouch, bool set_no_delete_current_actor,
+                               WeaponModifierInfo* modifier);
 
 }  // namespace uking::act
 

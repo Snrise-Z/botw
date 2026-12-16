@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Damage/actDamageStatus.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
 class Actor;
