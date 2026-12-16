@@ -32,8 +32,8 @@ bool ForkSeqNoWeaponAttack::init_(sead::Heap* heap) {
     else
         mASEvents.mAttackPower = attack->mImpulse.ref();
 
+    mASEvents.mNames.pushBack(mExcludeAtkName0_s);
     mASEvents.mNames.pushBack(mExcludeAtkName1_s);
-    mASEvents.mNames.pushBack(mExcludeAtkName2_s);
     return true;
 }
 
@@ -42,9 +42,8 @@ void ForkSeqNoWeaponAttack::leave_() {
 }
 
 // NON_MATCHING: sead's fixed-string formatting helper is inlined in the original, so this build
-// emits the formatter operations explicitly; the compiler lays out the temporaries differently
-// and keeps a different set of callee-saved registers. The parameter names built and the
-// parameters loaded are identical. Codegen only.
+// emits the formatter operations explicitly; the compiler then lays out the temporaries
+// differently and keeps a different set of callee-saved registers. Codegen only.
 void ForkSeqNoWeaponAttack::loadParams_() {
     ForkAttackWithWeaponOrWithout::loadParams_();
     getStaticParam(&mAttackType_s, "AttackType");
@@ -53,16 +52,16 @@ void ForkSeqNoWeaponAttack::loadParams_() {
     sead::FixedSafeString<64> name;
     {
         sead::StringCutOffPrintFormatter formatter(&name);
+        formatter << "ExcludeAtkName%d", 0u;
+        formatter.flush();
+    }
+    getStaticParam(&mExcludeAtkName0_s, name);
+    {
+        sead::StringCutOffPrintFormatter formatter(&name);
         formatter << "ExcludeAtkName%d", 1u;
         formatter.flush();
     }
     getStaticParam(&mExcludeAtkName1_s, name);
-    {
-        sead::StringCutOffPrintFormatter formatter(&name);
-        formatter << "ExcludeAtkName%d", 2u;
-        formatter.flush();
-    }
-    getStaticParam(&mExcludeAtkName2_s, name);
 }
 
 void ForkSeqNoWeaponAttack::calc_() {

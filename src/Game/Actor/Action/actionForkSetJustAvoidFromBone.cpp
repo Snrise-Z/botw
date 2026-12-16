@@ -17,9 +17,8 @@ ForkSetJustAvoidFromBone::ForkSetJustAvoidFromBone(const InitArg& arg) : ForkSet
 // has a no-op destructor, so without these calls the compiler would skip the member destruction
 // (and the vtable store that accompanies it).
 ForkSetJustAvoidFromBone::~ForkSetJustAvoidFromBone() {
-    using sead::SafeString;
-    mTransBaseBoneName_s.~SafeString();
-    mRotBaseBoneName_s.~SafeString();
+    mTransBaseBoneName_s.~SafeStringBase();
+    mRotBaseBoneName_s.~SafeStringBase();
 }
 
 bool ForkSetJustAvoidFromBone::init_(sead::Heap* heap) {

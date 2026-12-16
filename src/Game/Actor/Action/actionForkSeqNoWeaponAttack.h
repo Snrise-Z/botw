@@ -27,9 +27,9 @@ protected:
     // static_param at offset 0x58
     const bool* mIsImpulseLarge_s{};
     // static_param at offset 0x60
-    sead::SafeString mExcludeAtkName1_s{};
+    sead::SafeString mExcludeAtkName0_s{};
     // static_param at offset 0x70
-    sead::SafeString mExcludeAtkName2_s{};
+    sead::SafeString mExcludeAtkName1_s{};
     // 0x80
     uking::act::ASEvents mASEvents;
 };
