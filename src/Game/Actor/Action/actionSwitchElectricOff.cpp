@@ -47,7 +47,7 @@ void SwitchElectricOff::calc_() {
     if (*mUseSklAnm_s) {
         const f32 frame = actor->getASList()->x_5(1, 0, ksys::as::getSlotFrame, 0);
         const f32 new_frame = sead::Mathf::clamp(ratio * frame, 0.0f, frame);
-        actor->getASList()->x_3(1, 0, &ksys::as::Sequence::setFrame, new_frame);
+        actor->getASList()->invokeSequenceFunction(1, 0, &ksys::as::Sequence::setFrame, new_frame);
     }
 }
 

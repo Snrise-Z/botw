@@ -26,7 +26,7 @@ void ChangeWeatherTagRoot::enter_(ksys::act::ai::InlineParamPack* params) {
 
     mIsElecBattleBgmOn = false;
     changeChild("通知", &pack);
-    mActor->m107();
+    mActor->refreshState();
 }
 
 // NON_MATCHING: clang lays out the palette-transition test and the day/night temperature bounds
@@ -35,7 +35,7 @@ void ChangeWeatherTagRoot::enter_(ksys::act::ai::InlineParamPack* params) {
 void ChangeWeatherTagRoot::calc_() {
     if (ksys::world::Manager::instance()->getTempTimer() != 0 ||
         ksys::evt::Manager::instance()->hasActiveEvent())
-        mActor->m107();
+        mActor->refreshState();
 
     if (ksys::evt::Manager::instance() && ksys::evt::Manager::instance()->getActiveEvent() &&
         ksys::evt::Manager::instance()->getActiveEvent()->hasFlag(ksys::evt::Event::Flag::HasMovie))
@@ -58,7 +58,7 @@ void ChangeWeatherTagRoot::calc_() {
     const int* weather_eff = nullptr;
     const int* palette_sel = nullptr;
 
-    mActor->m107();
+    mActor->refreshState();
 
     if (getMapUnitParam(&weather, "Weather") && *weather != -1 && *weather <= 8)
         ksys::world::Manager::instance()->setWeatherType(*weather, true, true, false);
