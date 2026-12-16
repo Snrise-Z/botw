@@ -174,6 +174,10 @@ public:
         /// Set on actors whose behaviour is driven by an animal timeline.
         UsesAnimalTimeline = 0x33,
         UseOcclusionQuery = 0x39,
+        /// Set once the event launched from an EventTagRootAI has actually started.
+        IsEventStarted = 0x3c,
+        /// Set when an EventTagRootAI's event could not be started.
+        IsEventStartFailed = 0x3d,
     };
 
     enum class ActorFlag2 : u32 {

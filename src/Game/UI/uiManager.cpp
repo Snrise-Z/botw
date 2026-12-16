@@ -66,7 +66,7 @@ void Manager::init(sead::Heap* heap) {
     ksys::ui::sIsUiMenuModeActive = reinterpret_cast<void*>(&isUiMenuModeActive);
     ksys::ui::sRequestPouchMenuOpen = reinterpret_cast<void*>(&requestPouchMenuOpen);
     ksys::ui::sRequestItemMenuOpen = reinterpret_cast<void*>(&requestItemMenuOpen);
-    ksys::ui::sCalcFrame = reinterpret_cast<void*>(&FUN_7100a941b4);
+    ksys::ui::sCalcFrame = reinterpret_cast<void*>(&uking::ui::calcFrame);
     ksys::ui::sAdvanceMenuCloseState = reinterpret_cast<void*>(&uking::ui::advanceMenuCloseState);
     ksys::ui::sCreateAndLoadScreenIfNeededImpl =
         reinterpret_cast<void*>(&createAndLoadScreenIfNeededImpl);
