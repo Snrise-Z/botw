@@ -170,7 +170,7 @@ PlacementMapMgr::PlacementMapMgr(sead::Heap* heap, MapProperties* map_props, Pla
 
         const s32 value = map_props->m9(i);
         const bool flag = map_props->m11(i);
-        map.x_7(idx, value, 0xff, 0xff, mubin_path, physics_path, i, flag);
+        map.init(idx, value, 0xff, 0xff, mubin_path, physics_path, i, flag);
 
         sead::Matrix34f matrix;
         map_props->getSomeMatrix(matrix, i);
@@ -489,7 +489,7 @@ void PlacementMapMgr::updateNeedLoadDynMapCounts(s32 x, s32 z) {
             continue;
 
         for (s32 j = 0; j < 4; ++j) {
-            if (map->x_1(j, fx, fz)) {
+            if (map->isPositionInStaticCompoundRange(j, fx, fz)) {
                 if (map->mRes[j].mStatus < PlacementMap::HkscRes::Status::Parsed)
                     ++need_load_physics;
             }
@@ -574,9 +574,9 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree
                     map->unload();
                     map->mInitStatus = PlacementMap::InitStatus::StaticLoaded;
                 } else if (map->mInitStatus == PlacementMap::InitStatus::DynamicLoaded) {
-                    if (!map->x_6())
+                    if (!map->checkDynamicGroupActorsSpawned())
                         continue;
-                    map->x_5();
+                    map->clearDynamicGroupStaticCompoundRequests();
                     PlacementMgr::instance()->auto16();
                     map->mInitStatus = PlacementMap::InitStatus::DynamicUnloadStarted;
                 }
@@ -620,7 +620,7 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree
                 bool do_clear = false;
                 auto status = map->mRes[j].mStatus;
 
-                if (map->x_1(j, x, z)) {
+                if (map->isPositionInStaticCompoundRange(j, x, z)) {
                     if (status == PlacementMap::HkscRes::Status::Unloaded) {
                         const bool flag = (PlacementMgr::instance()->mAutoGenMUFlags & 1) != 0;
                         if (map->loadStaticCompound(j, flag, false)) {
@@ -653,7 +653,7 @@ void PlacementMapMgr::x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree
                 }
 
                 if (do_x2) {
-                    const auto result = map->x_2(j);
+                    const auto result = map->parseStaticCompound(j);
                     if (result == PlacementMap::MapObjStatus::Loading)
                         map->mRes[j].mStatus = PlacementMap::HkscRes::Status::Parsed;
                     else if (result == PlacementMap::MapObjStatus::Ready)

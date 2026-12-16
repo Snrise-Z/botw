@@ -316,6 +316,18 @@ void EventMgr::setMoviePlayingFlag(bool playing) {
     uking::PauseCtrl::instance()->setFlag(5, playing);
 }
 
+bool isActiveEventByte3FlagSet() {
+    auto* manager = ksys::evt::Manager::instance();
+    if (!manager)
+        return false;
+
+    auto* event = manager->getActiveEventForEventSystem();
+    if (!event)
+        return false;
+
+    return event->byte3FlagIsSet();
+}
+
 void EventMgr::unregisterEvent(ksys::evt::Event* event) {
     auto* link = event->getBaseProcLink();
     if (link->getMetadata().getFlags().getDirect() == 500) {

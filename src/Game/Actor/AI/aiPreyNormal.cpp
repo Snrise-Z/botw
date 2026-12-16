@@ -312,7 +312,7 @@ bool PreyNormal::tryChangeToRoamImpl() {
 
     auto* physics = mActor->getPhysics();
     if (physics && mActor->getRideable())
-        physics->sub_7100FBACE0(ksys::phys::ContactLayer::SensorAttackEnemy);
+        physics->disableContactLayer(ksys::phys::ContactLayer::SensorAttackEnemy);
 
     const sead::Vector3f pos = mActor->getMtx().getTranslation();
     ksys::act::ai::InlineParamPack pack;

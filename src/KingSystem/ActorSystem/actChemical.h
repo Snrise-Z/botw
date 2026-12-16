@@ -23,9 +23,9 @@ public:
     /// Restores the chemical's default state and releases its sub-objects.
     void reset();
 
-    /// Turns flag bit 5 of the chemical's state byte (0xbe) on or off.
+    /// Enables or disables the chemical; a disabled chemical is not applied to other actors.
     /// The body (0x7100d90f60) has not been decompiled yet; only its signature is known.
-    void sub_7100D90F60(bool enabled);
+    void setDisabled(bool disabled);
 
     u8 _0[0xc];  // 0x0
     u32 mFlags;  // 0xc

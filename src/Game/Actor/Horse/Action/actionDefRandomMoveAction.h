@@ -16,6 +16,10 @@ public:
 
 protected:
     void calc_() override;
+    s32 collectTargetPosCandidates(TargetPosCandidateList* list,
+                                   ksys::phys::NavMeshCharacter* nav_mesh) override;
+    void resumeNavMeshMove(ksys::phys::CharacterController* cc,
+                           ksys::phys::NavMeshCharacter* nav_mesh) override;
 
     // static_param at offset 0x38
     const float* mRadiusLimit_s{};
@@ -33,6 +37,20 @@ protected:
     const bool* mIsUseBasepos_s{};
     // dynamic_param at offset 0x70
     sead::Vector3f* mBasePos_d{};
+
+    // 0x78
+    sead::Vector3f mCandidateDir = sead::Vector3f::zero;
+    // 0x84
+    f32 mMoveSpeed{};
+    // 0x88
+    f32 mRandomRadius{};
+    // 0x8c
+    sead::Vector3f mBasePos = sead::Vector3f::zero;
+    // 0x98
+    sead::Vector3f mSelfPos = sead::Vector3f::zero;
+    // 0xa4
+    sead::Vector3f mCandidatePos = sead::Vector3f::zero;
 };
+KSYS_CHECK_SIZE_NX150(DefRandomMoveAction, 0xb0);
 
 }  // namespace uking::action

@@ -109,7 +109,7 @@ void RootTask::prepare() {
     mHostioParameter.flags &= ~0x11;
 
     sead::Framework::CreateSystemTaskArg arg;
-    arg.hostio_parameter = reinterpret_cast<sead::HostIOMgr::Parameter*>(&mHostioParameter);
+    arg.hostio_parameter = &mHostioParameter;
     arg.infloop_unk = 0x40000;
     arg.heap = ksys::util::getDebugHeap();
     if (!nn::diag::IsDebuggerAttached())
