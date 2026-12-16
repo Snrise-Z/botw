@@ -14,11 +14,14 @@ bool AssassinBattleMove::init_(sead::Heap* heap) {
     return EnemyRangeKeepMove::init_(heap);
 }
 
+// NON_MATCHING: the greater-or-equal test is emitted with an equivalent floating-point condition
+// code.
 void AssassinBattleMove::enter_(ksys::act::ai::InlineParamPack* params) {
-    const sead::Vector3f* target_pos = getEnemyTargetPos(mActor);
-    const sead::Vector3f actor_pos = mActor->getMtx().getTranslation();
-    const f32 dx = target_pos->x - actor_pos.x;
-    const f32 dz = target_pos->z - actor_pos.z;
+    auto* actor = mActor;
+    const sead::Vector3f target_pos = *getEnemyTargetPos(actor);
+    const sead::Vector3f actor_pos = actor->getMtx().getTranslation();
+    const f32 dx = target_pos.x - actor_pos.x;
+    const f32 dz = target_pos.z - actor_pos.z;
     const f32 dist_sq = dx * dx + dz * dz;
     const f32 warp_dist = *mWarpDist_s;
 
@@ -32,6 +35,7 @@ void AssassinBattleMove::enter_(ksys::act::ai::InlineParamPack* params) {
     changeChild("転移", &pack);
 }
 
+// NON_MATCHING: register allocation differs from the original.
 void AssassinBattleMove::calc_() {
     auto* child = getCurrentChild();
     if (isCurrentChild("転移")) {
@@ -42,10 +46,10 @@ void AssassinBattleMove::calc_() {
     }
 
     if (child->isChangeable()) {
-        const sead::Vector3f* target_pos = getEnemyTargetPos(mActor);
+        const sead::Vector3f target_pos = *getEnemyTargetPos(mActor);
         const sead::Vector3f actor_pos = mActor->getMtx().getTranslation();
-        const f32 dx = target_pos->x - actor_pos.x;
-        const f32 dz = target_pos->z - actor_pos.z;
+        const f32 dx = target_pos.x - actor_pos.x;
+        const f32 dz = target_pos.z - actor_pos.z;
         const f32 dist_sq = dx * dx + dz * dz;
         const f32 warp_dist = *mWarpDist_s;
 

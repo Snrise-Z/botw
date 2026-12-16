@@ -7,7 +7,9 @@ namespace uking::ai {
 
 ArrowStickAndPick::ArrowStickAndPick(const InitArg& arg) : CommonPickedItem(arg) {}
 
-ArrowStickAndPick::~ArrowStickAndPick() = default;
+ArrowStickAndPick::~ArrowStickAndPick() {
+    ;
+}
 
 void ArrowStickAndPick::enter_(ksys::act::ai::InlineParamPack* params) {
     mIsNoticeDoUpdated = false;
@@ -30,6 +32,8 @@ void ArrowStickAndPick::updateNoticeDoAttClient() {
     CommonPickedItem::updateNoticeDoAttClient();
 }
 
+// NON_MATCHING: instruction scheduling; the string key of the last parameter is materialised after
+// the body name lookup instead of before it.
 void ArrowStickAndPick::changeToNormalChild() {
     resetPickedItemLink();
 

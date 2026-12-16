@@ -19,8 +19,8 @@ public:
 protected:
     void calc_() override;
 
-    static bool areAllNumberedPartActorsAwake(ksys::act::Actor* actor,
-                                              const sead::SafeString& name, s32 count);
+    static bool areAllNumberedPartActorsAwake(ksys::act::Actor* actor, const sead::SafeString& name,
+                                              s32 count);
 };
 KSYS_CHECK_SIZE_NX150(AssassinBossAttackSeq, 0x50);
 

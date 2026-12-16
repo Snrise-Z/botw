@@ -28,8 +28,10 @@ void AssassinBossFirstRoot::loadParams_() {
     AssassinBossRootBase::loadParams_();
 }
 
+// NON_MATCHING: register allocation of the this pointer and of the reaction output argument differs
+// from the original.
 void AssassinBossFirstRoot::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5,
-                                                u64 a6) {
+                                                 u64 a6) {
     mIsReactionTriggered = false;
     if (static_cast<s32>(*a1) <= 0 && static_cast<s32>(*a5) == -1)
         return;

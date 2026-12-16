@@ -74,9 +74,9 @@ protected:
     // 0xe8
     s32 _e8{};
     // 0xf0
-    void* mPosVibrateChecker{};
+    void* _f0{};
     // 0xf8
-    void* mVelRotVibrateChecker{};
+    void* _f8{};
     // 0x100
     sead::Vector3f _100{};
     // 0x10c

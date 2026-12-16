@@ -19,8 +19,9 @@ bool AssassinBossAttackSeq::init_(sead::Heap* heap) {
 }
 
 void AssassinBossAttackSeq::enter_(ksys::act::ai::InlineParamPack* params) {
-    if (areAllNumberedPartActorsAwake(mActor, "IronBall", 2) ||
-        areAllNumberedPartActorsAwake(mActor, "SpareBall", 1)) {
+    auto* actor = mActor;
+    if (areAllNumberedPartActorsAwake(actor, "IronBall", 2) ||
+        areAllNumberedPartActorsAwake(actor, "SpareBall", 1)) {
         changeChild("後行動", params);
     } else {
         SeqTwoAction::enter_(params);
@@ -31,8 +32,9 @@ void AssassinBossAttackSeq::calc_() {
     SeqTwoAction::calc_();
 }
 
+// NON_MATCHING: the return paths are laid out differently, producing one extra branch.
 bool AssassinBossAttackSeq::areAllNumberedPartActorsAwake(ksys::act::Actor* actor,
-                                                         const sead::SafeString& name, s32 count) {
+                                                          const sead::SafeString& name, s32 count) {
     auto* enemy = sead::DynamicCast<uking::act::Enemy>(actor);
     if (!enemy)
         return true;
