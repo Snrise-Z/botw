@@ -45,7 +45,8 @@ public:
         SimpleStereo,
         SimpleSurround,
         Full,
-        FullWide,
+        // Slot 5 shares the full layout; nothing in the binary names it.
+        Full2,
         VerticalSimple,
         VerticalStereo,
         VerticalSurround,

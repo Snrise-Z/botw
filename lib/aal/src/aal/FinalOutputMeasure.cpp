@@ -401,7 +401,7 @@ void FinalOutputMeasure::drawInformation(sead::DrawContext* context,
         drawInformationSimpleSurround_(context, writer);
         break;
     case InformationType::Full:
-    case InformationType::FullWide:
+    case InformationType::Full2:
         drawInformationFull_(context, writer);
         break;
     case InformationType::VerticalSimple:
@@ -502,9 +502,13 @@ KSYS_ALWAYS_INLINE void FinalOutputMeasure::analyzeChannels_(s16* p, const s16* 
             }
         }
 
-        // The original expands the K-weighting filter over every channel of the frame.
+        // The original expands the K-weighting filter over the channels that contribute to the
+        // loudness; the LFE channel has no weight and is not filtered.
 #pragma clang loop unroll(full)
         for (s32 ch = 0; ch < N; ++ch) {
+            if (cChannelWeight[ch] == 0.0f)
+                continue;
+
             KWeightingState& state = mFilterState[ch];
             const f32 shelf =
                 samples[ch] + state.mShelfDelay1 * cShelfPole1 - state.mShelfDelay2 * cShelfPole2;
@@ -526,11 +530,9 @@ KSYS_ALWAYS_INLINE void FinalOutputMeasure::analyzeChannels_(s16* p, const s16* 
     }
 }
 
-// NON_MATCHING: the arithmetic per channel is identical, but this build assigns registers and
-// stack slots differently, schedules the loads and stores of the channel loop differently and
-// tests the channel count in the opposite order (2 channels before 6). The original keeps the
-// 2-channel VU and peak accumulators in registers and only stores a copy every iteration, while
-// here they are read back from the stack.
+// NON_MATCHING: register and stack slot assignment differ, the loads and stores of the channel
+// loop are scheduled differently, and the channel count is tested in the opposite order
+// (2 channels before 6).
 void FinalOutputMeasure::analyze_() {
     memset(mFilterState, 0, sizeof(mFilterState));
     for (s32 i = 0; i < 6; ++i)
