@@ -51999,7 +51999,7 @@ Address,Quality,Size,Name
 0x000000710084f224,U,000040,_ZN5uking3act10PlayerBase20isHangingOnWallMaybeERKN4ksys3act24ActorLinkConstDataAccessE
 0x000000710084f24c,U,000080,_ZN5uking3act10PlayerBase33isCurrentActionClimbUpFromHangingERKN4ksys3act24ActorLinkConstDataAccessE
 0x000000710084f29c,U,000080,_ZN5uking3act10PlayerBase37isCurrentActionSmallStepClimbWallGrabERKN4ksys3act24ActorLinkConstDataAccessE
-0x000000710084f2ec,U,000032,uking::act::PlayerBase::x_42
+0x000000710084f2ec,U,000032,uking::act::PlayerBase::isClingingToWallMaybe
 0x000000710084f30c,U,000040,_ZN5uking3act10PlayerBase15isOnLadderMaybeERKN4ksys3act24ActorLinkConstDataAccessE
 0x000000710084f334,U,000040,_ZN5uking3act10PlayerBase13isRidingHorseERKN4ksys3act24ActorLinkConstDataAccessE
 0x000000710084f35c,U,000060,_ZN5uking3act10PlayerBase24runeMgrCheckCanUseStasisERKN4ksys3act24ActorLinkConstDataAccessE
@@ -91339,7 +91339,7 @@ Address,Quality,Size,Name
 0x000000710115f8a0,U,000236,
 0x000000710115f98c,U,000236,
 0x000000710115fa78,U,000120,
-0x000000710115faf0,U,000112,ASList::x
+0x000000710115faf0,U,000112,ASList::invokeSequenceCallback
 0x000000710115fb60,U,000104,
 0x000000710115fbc8,U,000472,ksys::as::ASList::x_2
 0x000000710115fda0,U,000896,

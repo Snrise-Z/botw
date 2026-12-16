@@ -47,8 +47,8 @@ void AssassinBossFirstRoot::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32*
         return;
     }
 
-    if (!damage_mgr->mActor->getASList()->x(0xe, nullptr, 0, 0, &ksys::as::startASCallback8, 0,
-                                            true)) {
+    if (!damage_mgr->mActor->getASList()->invokeSequenceCallback(
+            0xe, nullptr, 0, 0, &ksys::as::startASCallback8, 0, true)) {
         *a5 = 0xf;
         return;
     }
