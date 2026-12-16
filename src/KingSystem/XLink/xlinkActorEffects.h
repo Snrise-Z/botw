@@ -25,6 +25,9 @@ public:
     /// Refreshes the actor's effects after the ELink/SLink assets changed.
     void x_3();
 
+    /// Resets the actor's ELink events.
+    void resetELinkEvents();
+
     u8 _0[0x48];
     /// The user instance used for ELink properties.
     xlink2::UserInstance* mELinkUserInstance;  // 0x48
