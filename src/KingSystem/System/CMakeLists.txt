@@ -28,6 +28,7 @@ target_sources(uking PRIVATE
     UI/euiAnimator.h
     UI/euiAnimButton.h
     UI/euiBoxCursorNode.h
+    UI/euiButtonBase.cpp
     UI/euiButtonBase.h
     UI/euiButtonGroup.cpp
     UI/euiButtonGroup.h

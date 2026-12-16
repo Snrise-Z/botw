@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <common/aglTextureData.h>
+#include <detail/aglUniformBlock.h>
 #include <gfx/seadColor.h>
 #include <hostio/seadHostIONode.h>
 #include <math/seadBoundBox.h>
@@ -129,5 +130,36 @@ public:
     /* 0x398 */ TextureSampler mShadowMapSampler;
 };
 KSYS_CHECK_SIZE_NX150(LightPrePass::ProjLight, 0x508);
+
+/// The state of one point light.
+class LightPrePass::PointLight {
+public:
+    /// The per-view GPU data of a light.
+    struct Ubo {
+        /* 0x00 */ u32 mFlag = 0;
+        /* 0x08 */ agl::UniformBlock mBlock;
+    };
+    KSYS_CHECK_SIZE_NX150(Ubo, 0x80);
+
+    Ubo* getUbo(s32 viewIndex) {
+        return static_cast<u32>(viewIndex) < mViewNum ? &mUbos[viewIndex] : mUbos;
+    }
+    const Ubo* getUbo(s32 viewIndex) const {
+        return static_cast<u32>(viewIndex) < mViewNum ? &mUbos[viewIndex] : mUbos;
+    }
+
+    /* 0x00 */ u16 mEnabled = 0;
+    /* 0x04 */ u32 mVisibleFlags = 0;
+    /* 0x08 */ u8 _08[0x08];
+    /* 0x10 */ sead::Vector3f mPosition;
+    /* 0x1c */ f32 mRadius;
+    /* 0x20 */ sead::Color4f mDiffuse = {0, 0, 0, 1};
+    /* 0x30 */ sead::Color4f mSpecular = {0, 0, 0, 1};
+    /* 0x40 */ f32 mDamp;
+    /* 0x44 */ f32 mSpecularSize;
+    /* 0x48 */ u32 mViewNum = 0;
+    /* 0x50 */ Ubo* mUbos = nullptr;
+};
+KSYS_CHECK_SIZE_NX150(LightPrePass::PointLight, 0x58);
 
 }  // namespace agl::lght
