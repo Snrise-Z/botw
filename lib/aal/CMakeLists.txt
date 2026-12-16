@@ -97,6 +97,7 @@ add_library(aal OBJECT
   include/aal/IRollOffCurveStrategy.h
   include/aal/ISpatialCalculatorFactory.h
   include/aal/ISpeakerBalanceSupplier.h
+  include/aal/IStreamFilePathProvider.h
   include/aal/IUnifiable.h
   include/aal/LimiterUtil.h
   include/aal/Listener.h
@@ -180,6 +181,7 @@ add_library(aal OBJECT
   include/aal/WorkerTask.h
   include/aal/WorkerThread.h
   include/aal/XmlUtil.h
+  include/nn/atk.h
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/HardwareManager.h
@@ -190,10 +192,14 @@ add_library(aal OBJECT
   include/nn/atk/detail/Util.h
   include/nn/atk/detail/WaveSound.h
   include/nn/atk/FsSoundArchive.h
+  include/nn/atk/MemorySoundArchive.h
   include/nn/atk/MixParameter.h
+  include/nn/atk/SoundActor.h
+  include/nn/atk/SoundArchive.h
   include/nn/atk/SoundHandle.h
   include/nn/atk/SoundHeap.h
   include/nn/atk/SoundMemoryAllocatable.h
+  include/nn/atk/SoundStartable.h
   include/nn/atk/StreamSoundHandle.h
   include/nn/atk/WaveSoundHandle.h
   src/aal/ActiveSoundLimiter.cpp
@@ -328,7 +334,8 @@ target_include_directories(aal PUBLIC include/)
 target_include_directories(aal PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_include_directories(aal PRIVATE ../NintendoSDK/include)
 # nn::atk is decompiled as part of the nnware library, which owns the BasicSound declaration.
-target_include_directories(aal PRIVATE ../nnware/lib/atk/include)
+# It is PUBLIC because several aal headers expose nn::atk types.
+target_include_directories(aal PUBLIC ../nnware/lib/atk/include)
 # Several aal headers (TimedFader/SimpleTimedFader) need xlink2's aal::FadeCurveType declaration.
 target_include_directories(aal PUBLIC ../xlink2/include)
 

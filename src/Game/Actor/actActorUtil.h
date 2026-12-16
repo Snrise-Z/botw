@@ -328,6 +328,9 @@ void resetTgtBodyFromParamByName(ksys::act::Actor* actor, const sead::SafeString
 /// Sets whether the actor's targeting (Tg) should ignore obstacles.
 void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
 
+/// Sets whether the actor's AT (attack) collision should ignore obstacles.
+void setAtIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
+
 /// Disables all of @a actor's attention clients and makes its target body contact layer
 /// query-only.
 /// The body (0x710072bb28) has not been decompiled yet; only its signature is known.

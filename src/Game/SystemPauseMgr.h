@@ -10,7 +10,7 @@ public:
     SystemPauseMgr();
     ~SystemPauseMgr() override;
 
-    void m2() override;
+    void init() override;
     void waitForOnUiActorMgrAndBlockSaveMaybe() override;
     void stopNfpAndWaitForSaveMgr() override;
     void waitForOnUiActorMgr() override;
