@@ -3,7 +3,6 @@
 #include <basis/seadNew.h>
 #include <cstring>
 
-#include "KingSystem/ActorSystem/AS/ASEventList.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::as {
@@ -99,8 +98,8 @@ bool ASList::isASFinished(s32 set_idx, s32 seq_idx) const {
     if (set.mSequences.size() <= seq_idx)
         return true;
 
-    // Indexing clamps to the buffer base, which may be null; the explicit fallback keeps that
-    // guard instead of letting the compiler drop it.
+    // The index is clamped to the buffer base, so a negative index selects the first slot rather
+    // than reading before the buffer.
     const Sequence* sequence = u32(seq_idx) < u32(set.mSequences.size()) ?
                                    &set.mSequences[seq_idx] :
                                    set.mSequences.getBufferPtr();
@@ -110,8 +109,8 @@ bool ASList::isASFinished(s32 set_idx, s32 seq_idx) const {
     return (sequence->mFlags & 1) != 0;
 }
 
-bool ASList::setObjectValue(s32 object_idx, s32, f32 value) {
-    const s8 index = mObjectIndices[object_idx];
+bool ASList::setObjectValue(s32 object_id, s32 /*flags*/, f32 value) {
+    const s8 index = mObjectIndices[object_id];
     if (index < 0)
         return false;
 
@@ -120,10 +119,10 @@ bool ASList::setObjectValue(s32 object_idx, s32, f32 value) {
     return true;
 }
 
-bool ASList::collectASEvents(void* list, s32 id, s32 seq_set_idx, s32 seq_idx,
+bool ASList::collectASEvents(ASEventList* events, s32 id, s32 seq_set_idx, s32 seq_idx,
                              bool (*func)(void*, const void*, s32, bool), s64 sequence_offset,
                              bool only_active) const {
-    static_cast<ASEventList*>(list)->mCount = 0;
+    events->mCount = 0;
 
     if (mSequenceSets.size() <= seq_set_idx)
         return false;
@@ -132,8 +131,8 @@ bool ASList::collectASEvents(void* list, s32 id, s32 seq_set_idx, s32 seq_idx,
     if (set.mSequences.size() <= seq_idx)
         return false;
 
-    // Indexing clamps to the buffer base, which may be null; the explicit fallback keeps that
-    // guard instead of letting the compiler drop it.
+    // The index is clamped to the buffer base, so a negative index selects the first slot rather
+    // than reading before the buffer.
     const Sequence* sequence = u32(seq_idx) < u32(set.mSequences.size()) ?
                                    &set.mSequences[seq_idx] :
                                    set.mSequences.getBufferPtr();
@@ -148,7 +147,7 @@ bool ASList::collectASEvents(void* list, s32 id, s32 seq_set_idx, s32 seq_idx,
             reinterpret_cast<u8*>(object) + reinterpret_cast<s64>(func));
     }
 
-    return func(entry, list, id, only_active);
+    return func(entry, events, id, only_active);
 }
 
 f32 ASList::getSequenceValue(s32 a, s32 b, f32 (*callback)(void*), s64 offset) {

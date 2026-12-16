@@ -8,6 +8,7 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
+#include "KingSystem/ActorSystem/AS/ASEventList.h"
 #include "KingSystem/ActorSystem/AS/asElement.h"
 #include "KingSystem/ActorSystem/AS/asFrameCtrl.h"
 #include "KingSystem/ActorSystem/AS/asPoseBuffer.h"
@@ -156,10 +157,10 @@ public:
     bool x_2(s32 a1, const void* a2, bool (*func)(void*, const void*, s32, bool), s64 offset,
              bool a5) const;
 
-    /// Clears @a list and collects the events of the sequence at (@a seq_set_idx, @a seq_idx) into
-    /// it by invoking @a func on the sequence's AS entries. The remaining arguments work as in
+    /// Clears @a events and collects the events of the sequence at (@a seq_set_idx, @a seq_idx)
+    /// into it by invoking @a func on the sequence's AS entries. The remaining arguments work as in
     /// invokeSequenceCallback(). Returns whether the sequence exists and @a func returned true.
-    bool collectASEvents(void* list, s32 id, s32 seq_set_idx, s32 seq_idx,
+    bool collectASEvents(ASEventList* events, s32 id, s32 seq_set_idx, s32 seq_idx,
                          bool (*func)(void*, const void*, s32, bool), s64 sequence_offset,
                          bool only_active) const;
 
@@ -168,9 +169,10 @@ public:
     /// callback is invoked on; when its low bit is set @a callback is a vtable offset rather than a
     /// function pointer.
     f32 getSequenceValue(s32 a, s32 b, f32 (*callback)(void*), s64 offset);
-    /// Stores @a value on the AS object registered under @a object_idx. Returns whether the object
-    /// exists, i.e. whether the value was stored.
-    bool setObjectValue(s32 object_idx, s32, f32 value);
+    /// Stores @a value on the AS object registered under @a object_id. Returns whether the object
+    /// exists, i.e. whether the value was stored. The original implementation ignores the second
+    /// argument (flags).
+    bool setObjectValue(s32 object_id, s32 /*flags*/, f32 value);
 
     /// Sets @a value on the animation of the sequence at (@a set_idx, @a seq_idx).
     void setSequenceValue(s32 set_idx, s32 seq_idx, f32 value);
