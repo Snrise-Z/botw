@@ -8,6 +8,9 @@
 namespace uking {
 class AreaLocationMgr;
 class MessageReceiverAreaInOut;
+namespace ai {
+class CookPotRoot;
+}
 }  // namespace uking
 
 namespace uking::action {
@@ -17,7 +20,9 @@ class MessageSenderPlayerAreaInOut : public uking::act::MessageSender {
 public:
     explicit MessageSenderPlayerAreaInOut(ksys::act::Actor* actor)
         : MessageSender(&actor->getMessageTransceiver(), cMessageType) {}
-    ~MessageSenderPlayerAreaInOut() override;
+    /// Defined inside the class so that it is inlined into the destructors of the classes that
+    /// embed the sender, like in the original.
+    ~MessageSenderPlayerAreaInOut() override = default;
 
     void* getUserData() override;
 
@@ -25,6 +30,7 @@ private:
     friend class PlayerAreaInOutSendMessage;
     friend class uking::AreaLocationMgr;
     friend class uking::MessageReceiverAreaInOut;
+    friend class uking::ai::CookPotRoot;
 
     static constexpr u32 cMessageType = 0x08000083;
 

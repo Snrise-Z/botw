@@ -1,17 +1,39 @@
 #include "Game/Actor/AI/aiCookPotRoot.h"
+
+#include <math/seadMathCalcCommon.h>
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
+
 #include "Game/AOC/aocHardModeManager.h"
+#include "Game/Actor/Area/AreaLocationMgr.h"
+#include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/Event/eventDemoCall.h"
 #include "Game/UI/uiPauseMenuDataMgr.h"
 #include "KingSystem/ActorSystem/Attention/actAttention.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/ActorSystem/actChemical.h"
 #include "KingSystem/Utils/Thread/Message.h"
 #include "KingSystem/World/worldEnvMgr.h"
 #include "KingSystem/World/worldManager.h"
 
 namespace uking::ai {
 
-CookPotRoot::CookPotRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
+namespace {
 
-CookPotRoot::~CookPotRoot() = default;
+/// Disables the attention clients that let the player cook on the pot.
+void disableCookAttClients(ksys::act::Actor* actor) {
+    ksys::act::disableAttClient(actor, "Cook");
+    ksys::act::disableAttClient(actor, "KillTime");
+}
+
+}  // namespace
+
+CookPotRoot::CookPotRoot(const InitArg& arg) : ksys::act::ai::Ai(arg), mAreaSender(mActor) {}
+
+CookPotRoot::~CookPotRoot() {
+    mCookIngredients.freeBuffer();
+}
 
 // NON_MATCHING
 bool CookPotRoot::init_(sead::Heap* heap) {
@@ -25,21 +47,155 @@ bool CookPotRoot::init_(sead::Heap* heap) {
         // TODO
     }
     mActor->getChemicalStuff();
-    mProcLink.reset();
+    mAreaSender.mPayload.data.link.reset();
     return true;
 }
 
 void CookPotRoot::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    if (mCurrentCookResultHolder_a) {
+        auto* holder = static_cast<AITreeVariableBase**>(mCurrentCookResultHolder_a);
+        if (!*holder)
+            *holder = &mCookResultHolder;
+    }
+
+    if (mHasFinishedCookItem) {
+        mIsCooking = false;
+        mHasFinishedCookItem = false;
+    }
+
+    disableCookAttClients(mActor);
+
+    if (auto* chemical = mActor->getChemicalStuff();
+        chemical != nullptr && chemical->mElementState == 2) {
+        auto* actor = mActor;
+        ksys::act::enableAttClient(actor, "Cook");
+        ksys::act::enableAttClient(actor, "KillTime");
+        actor->emitBasicSigOn();
+        changeChild("着火", nullptr);
+    } else {
+        auto* actor = mActor;
+        ksys::act::disableAttClient(actor, "Cook");
+        ksys::act::disableAttClient(actor, "KillTime");
+        actor->emitBasicSigOff();
+        changeChild("待機", nullptr);
+    }
+
+    updatePlayerNearIgnitedStateMaybe();
 }
 
+// NON_MATCHING: the address of the message sender is computed before the payload lock is acquired
+// instead of after the lock is released. The calls and the order of the atomic operations are
+// identical.
 void CookPotRoot::leave_() {
-    ksys::act::ai::Ai::leave_();
+    if (!isActorDeletedOrDeleting() && !isActorGoingBackToRootAi() && mIsPlayerNear) {
+        mIsPlayerNear = false;
+
+        auto& payload = mAreaSender.mPayload;
+        payload.lock.lock();
+        payload.entering = false;
+        payload.lock.unlock();
+
+        mAreaSender.sendMessage(*AreaLocationMgr::instance()->getMessageTransceiverId(), true);
+    }
+
+    if (!isActorGoingBackToRootAi()) {
+        if (mCurrentCookResultHolder_a) {
+            auto* holder = static_cast<AITreeVariableBase**>(mCurrentCookResultHolder_a);
+            if (*holder == &mCookResultHolder)
+                *holder = nullptr;
+        }
+    }
 }
 
 void CookPotRoot::loadParams_() {
     getMapUnitParam(&mInitBurnState_m, "InitBurnState");
     getAITreeVariable(&mCurrentCookResultHolder_a, "CurrentCookResultHolder");
+}
+
+// NON_MATCHING: the cached basic signal state is masked into a boolean value before it is tested,
+// so the branch tests the whole value against zero instead of the low bit of the value returned by
+// checkBasicSig. The calls and the control flow are identical.
+void CookPotRoot::calc_() {
+    if (mHasFinishedCookItem)
+        return;
+
+    if (mIsCooking) {
+        auto& cook_item = mCookResultHolder.mCookItem;
+        mHasFinishedCookItem = event::callCookingDemo(mActor, &cook_item, &cook_item);
+        return;
+    }
+
+    if (mHasPlacementLinkForBasicSig) {
+        const bool basic_sig_on = mActor->checkBasicSig();
+        if (basic_sig_on != mBasicSigOn) {
+            if (auto* chemical = mActor->getChemicalStuff()) {
+                if (basic_sig_on) {
+                    if (chemical->mElementState != 2)
+                        chemical->setElementState(0, 2, false, true, false);
+                } else if (chemical->mElementState == 2) {
+                    chemical->resetElementState();
+                }
+            }
+            mBasicSigOn = basic_sig_on;
+        }
+    }
+
+    // The original evaluates the current child here even though the result is unused.
+    getCurrentChild();
+
+    bool ignited = false;
+    if (auto* chemical = mActor->getChemicalStuff())
+        ignited = chemical->mElementState == 2;
+
+    if (ignited) {
+        if (isCurrentChild("待機")) {
+            auto* actor = mActor;
+            ksys::act::enableAttClient(actor, "Cook");
+            ksys::act::enableAttClient(actor, "KillTime");
+            actor->emitBasicSigOn();
+            changeChild("着火", nullptr);
+        }
+    } else if (isCurrentChild("着火")) {
+        auto* actor = mActor;
+        ksys::act::disableAttClient(actor, "Cook");
+        ksys::act::disableAttClient(actor, "KillTime");
+        actor->emitBasicSigOff();
+        changeChild("待機", nullptr);
+    }
+
+    updatePlayerNearIgnitedStateMaybe();
+}
+
+// NON_MATCHING: the two horizontal distance components are assigned to opposite floating-point
+// registers. The arithmetic, comparisons and calls are identical.
+void CookPotRoot::updatePlayerNearIgnitedStateMaybe() {
+    const bool was_near = mIsPlayerNear;
+
+    bool near = false;
+    if (isCurrentChild("着火")) {
+        const sead::Vector3f& player_pos = uking::act::getPlayerPosition();
+        const sead::Vector3f& pos = mActor->getMtx().getTranslation();
+        const f32 dy = pos.y - player_pos.y;
+        if (sead::Mathf::abs(dy) < 1.0f) {
+            const f32 dx = pos.x - player_pos.x;
+            const f32 dz = pos.z - player_pos.z;
+            near = sead::Mathf::sqrt(dx * dx + dz * dz) < 2.5f;
+        }
+    }
+
+    if (was_near == near)
+        return;
+
+    // The state changed, so the cached flag is simply toggled.
+    const bool near_now = !mIsPlayerNear;
+    mIsPlayerNear = near_now;
+
+    auto& payload = mAreaSender.mPayload;
+    payload.lock.lock();
+    payload.entering = near_now;
+    payload.lock.unlock();
+
+    mAreaSender.sendMessage(*AreaLocationMgr::instance()->getMessageTransceiverId(), true);
 }
 
 // NON_MATCHING
@@ -60,7 +216,7 @@ bool CookPotRoot::handleMessage_(const ksys::Message& message) {
                     auto* cooking_mgr = CookingMgr::instance();
 
                     cooking_mgr->resetArgCookData(mCookArg, mCookIngredients, num_ingredients,
-                                                  mCookItem);
+                                                  mCookResultHolder.mCookItem);
 
                     CookingMgr::BoostArg boost_arg{.always_boost = false,
                                                    .enable_random_boost = true};
@@ -69,19 +225,20 @@ bool CookPotRoot::handleMessage_(const ksys::Message& message) {
                         boost_arg.always_boost = true;
                     }
 
-                    if (cooking_mgr->cook(mCookArg, mCookItem, boost_arg)) {
+                    if (cooking_mgr->cook(mCookArg, mCookResultHolder.mCookItem, boost_arg)) {
                         if (const auto* hard_mode_manager = aoc::HardModeManager::instance()) {
                             if (hard_mode_manager->checkFlag(
                                     aoc::HardModeManager::Flag::EnableHardMode)) {
                                 if (hard_mode_manager->isHardModeChangeOn(
                                         aoc::HardModeManager::HardModeChange::NerfHpRestore)) {
-                                    hard_mode_manager->nerfHpRestore(&mCookItem.life_recover);
+                                    hard_mode_manager->nerfHpRestore(
+                                        &mCookResultHolder.mCookItem.life_recover);
                                 }
                             }
                         }
                         if (true /* TODO: callCookingDemo */) {
                             ui::PauseMenuDataMgr::instance()->removeGrabbedItems();
-                            cooking_mgr->setCookItem(mCookItem);
+                            cooking_mgr->setCookItem(mCookResultHolder.mCookItem);
                             mHasFinishedCookItem = true;
                             return true;
                         }

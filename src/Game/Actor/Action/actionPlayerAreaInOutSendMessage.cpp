@@ -99,10 +99,6 @@ void PlayerAreaInOutSendMessage::calc_() {
     AreaInOutSendMessage::calc_();
 }
 
-// The MessageSenderPlayerAreaInOut destructor is defined in this file so that clang can inline it
-// into ~PlayerAreaInOutSendMessage, like in the original.
-MessageSenderPlayerAreaInOut::~MessageSenderPlayerAreaInOut() {}
-
 void* MessageSenderPlayerAreaInOut::getUserData() {
     return &mPayload;
 }
