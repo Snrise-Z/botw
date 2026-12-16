@@ -147,7 +147,7 @@ int CheckPlayerState::doQuery() {
         if (!player)
             return 0;
 
-        const sead::SafeString& as_name = player->getASList()->x_1(0, 0);
+        const sead::SafeString& as_name = player->getASList()->getCurrentASName(0, 0);
         return as_name.startsWith("Damage") || as_name == "DamageShock" ||
                as_name == "SlippingDown";
     }
@@ -166,7 +166,7 @@ int CheckPlayerState::doQuery() {
         if (!player)
             return 0;
 
-        const sead::SafeString& as_name = player->getASList()->x_1(0, 0);
+        const sead::SafeString& as_name = player->getASList()->getCurrentASName(0, 0);
         return as_name == "CutFallLand";
     }
     case 24: {

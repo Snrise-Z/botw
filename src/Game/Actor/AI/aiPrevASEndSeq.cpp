@@ -34,7 +34,7 @@ bool PrevASEndSeq::init_(sead::Heap* heap) {
 }
 
 void PrevASEndSeq::enter_(ksys::act::ai::InlineParamPack* params) {
-    const sead::SafeString& current = mActor->getASList()->x_1(0, 0);
+    const sead::SafeString& current = mActor->getASList()->getCurrentASName(0, 0);
     if (current == mPrevASName_s)
         changeChild("終了", params);
     else
