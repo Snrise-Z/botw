@@ -15,15 +15,15 @@ public:
     int receive(const ksys::Message& message) override;
     void resetPayload() override {}
 
-    // 0x34: padding that makes the fields below start at 0x38 instead of reusing the base's tail
-    // padding, matching the original layout.
+    // 0x34: unreferenced; reserves the base's tail padding so that mIsEnter keeps the original
+    // offset 0x38 instead of moving up to 0x34.
     /* 0x34 */ u8 _34[4];
     /// Whether the actor entered (true) or left (false) the area.
     /* 0x38 */ bool mIsEnter = true;
     /// The area data copied from the message.
     /* 0x40 */ action::MessageSenderPlayerAreaInOut::MessageData mData;
-    // 0x58: padding/unknown, never written by the receiver.
-    /* 0x58 */ s32 _58 = 0;
+    /// Zero-initialised by the constructor, but never read by decompiled code.
+    /* 0x58 */ u32 mReserved = 0;
 };
 KSYS_CHECK_SIZE_NX150(MessageReceiverAreaInOut, 0x60);
 

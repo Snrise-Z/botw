@@ -1,7 +1,9 @@
 #pragma once
 
 #include "Game/Actor/Action/actionActionEx.h"
+#include "Game/Actor/Camera/actEditCamera.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -15,20 +17,9 @@ public:
     void loadParams_() override;
 
 protected:
-    // static_param at offset 0x20
-    const char* mNormal_s{};
-    // static_param at offset 0x28
-    const char* mLockOn_s{};
-    // static_param at offset 0x30
-    const char* mWall_s{};
-    // static_param at offset 0x38
-    const char* mNormalSubject_s{};
-    // static_param at offset 0x40
-    const char* mBow_s{};
-    // static_param at offset 0x48
-    const char* mBowSquat_s{};
-    // static_param at offset 0x50
-    const char* mBowLockOn_s{};
+    // 0x20
+    uking::act::CameraEditPackNames mPackNames{};
 };
+KSYS_CHECK_SIZE_NX150(CameraEdit, 0x58);
 
 }  // namespace uking::action

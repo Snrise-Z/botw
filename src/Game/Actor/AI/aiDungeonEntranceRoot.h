@@ -16,8 +16,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const bool* mIsCheckClear_s{};
 };
+KSYS_CHECK_SIZE_NX150(DungeonEntranceRoot, 0x40);
 
 }  // namespace uking::ai

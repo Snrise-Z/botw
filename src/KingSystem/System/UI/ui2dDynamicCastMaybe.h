@@ -2,6 +2,7 @@
 
 #include <nn/font/font_Util.h>
 #include <type_traits>
+#include "nn/ui2d/ui2d_DynamicCast.h"
 
 namespace nn::ui2d {
 
@@ -23,5 +24,18 @@ T DynamicCastMaybe(Base* obj) {
 
     return nullptr;
 }
+
+}  // namespace nn::ui2d
+
+namespace eui {
+class TextBoxEx;
+}  // namespace eui
+
+namespace nn::ui2d {
+class Pane;
+
+/// The UI code casts panes to eui::TextBoxEx with the out-of-line copy of this instantiation (see
+/// ui2dDynamicCastMaybe.cpp); declaring it here keeps the cast out of line everywhere.
+extern template eui::TextBoxEx* DynamicCast<eui::TextBoxEx*, nn::ui2d::Pane>(nn::ui2d::Pane*);
 
 }  // namespace nn::ui2d

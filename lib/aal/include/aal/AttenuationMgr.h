@@ -28,8 +28,11 @@ class AttenuationDirectivity;
 class AttenuationDirectivityListReflexer;
 class AttenuationCurveListReflexer;
 class Curve;
+class CustomCurve;
 class DebugDrawer;
 class Emitter;
+class RollOffCurve;
+class UnitDistanceCurve;
 
 /// Owns all attenuation components and provides name based lookup for them.
 class AttenuationMgr : public sead::hostio::Node {
@@ -51,6 +54,11 @@ public:
     void setupFromFileDevice_(sead::ArchiveFileDevice* device,
                               const sead::SafeStringBase<char>& name, sead::Heap* heap,
                               sead::Heap* device_heap);
+    void createComponentFromResourceName_(sead::SafeStringBase<char> name, sead::Heap* heap);
+    void makeResourcdFullPath_(sead::BufferedSafeStringBase<char>* out,
+                               const sead::SafeStringBase<char>& dir,
+                               const sead::SafeStringBase<char>& name,
+                               const sead::SafeStringBase<char>& ext) const;
     Curve* findCurve(const sead::SafeStringBase<char>& name) const;
     Attenuator* findAttenuatorOrDefault(const sead::SafeStringBase<char>& name) const;
     AttenuationDirectivity*
@@ -61,10 +69,17 @@ public:
                                                        sead::Heap* heap);
     AttenuationDirectivity*
     createAndAddAttenuationDirectivity(const sead::SafeStringBase<char>& name, sead::Heap* heap);
+    Attenuator* createAndAddAttenuator(const sead::SafeStringBase<char>& name, sead::Heap* heap);
+    RollOffCurve* createAndAddRollOffCurve(const sead::SafeStringBase<char>& name,
+                                           sead::Heap* heap);
+    CustomCurve* createAndAddCustomCurve(const sead::SafeStringBase<char>& name, sead::Heap* heap);
+    UnitDistanceCurve* createAndAddUnitDistanceCurve(const sead::SafeStringBase<char>& name,
+                                                     sead::Heap* heap);
     void addAttenuationCullingInner_(AttenuationCulling* culling);
     void removeAttenuationCullingInner_(AttenuationCulling* culling);
     void addAttenuationDirectivityInner_(AttenuationDirectivity* directivity);
     void removeAttenuationDirectivityInner_(AttenuationDirectivity* directivity);
+    void addCurveInner_(Curve* curve);
     void removeCurveInner_(Curve* curve);
 
     sead::OffsetList<AttenuationCulling>& getCullingList() { return mCullingList; }
