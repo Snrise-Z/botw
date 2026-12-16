@@ -22,10 +22,10 @@ void ChangeFreeMovingForDemo::enter_(ksys::act::ai::InlineParamPack* params) {
             body->setGravityFactor(1.0f);
     } else if (auto* cc = mActor->getCharacterController()) {
         if (*mSetFreeMoving_d) {
-            cc->setMotionType(static_cast<u64>(ksys::act::MotionType::Hover));
+            cc->setMotionType(ksys::act::MotionType::Hover);
             cc->setGravityFactor(0.0f);
         } else {
-            cc->setMotionType(static_cast<u64>(ksys::act::MotionType::Normal));
+            cc->setMotionType(ksys::act::MotionType::Normal);
             cc->setGravityFactor(1.0f);
         }
     }

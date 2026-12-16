@@ -25,14 +25,14 @@ void PlayerStepMove::enter_(ksys::act::ai::InlineParamPack* params) {
     static_cast<uking::act::Player*>(mActor)->switchToAnimSequenceMaybe("Stair", true, -1.0f);
 
     if (auto* cc = mActor->getCharacterController()) {
-        cc->setMotionType(static_cast<u64>(ksys::act::MotionType::Hover));
+        cc->setMotionType(ksys::act::MotionType::Hover);
         cc->setEnableStepUp(false);
     }
 }
 
 void PlayerStepMove::leave_() {
     if (auto* cc = mActor->getCharacterController()) {
-        cc->setMotionType(static_cast<u64>(ksys::act::MotionType::InAir));
+        cc->setMotionType(ksys::act::MotionType::InAir);
         cc->setEnableStepUp(true);
     }
 }

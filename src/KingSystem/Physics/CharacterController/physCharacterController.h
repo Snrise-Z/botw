@@ -29,8 +29,7 @@ public:
     /// Sets the controller's rigid body fixed state and updates the controller's fixed flag.
     /// The body (0x7100f62bc0) has not been decompiled yet; only its signature is known.
     void setFixed(bool fixed);
-    /// Requests a jump: while enabled, the character update switches the character state to the
-    /// in-air state and launches the character upwards with the configured jump speed.
+    /// Sets the controller's jump flag and marks its state parameters as updated.
     /// The body (0x7100f5ef08) has not been decompiled yet; only its signature is known.
     void setJumping(bool enabled);
     /// Sets the gravity factor applied to the controller's rigid body.
@@ -91,10 +90,8 @@ public:
     bool isWaterClimbEnabled() const { return mFlags1.isOnBit(2); }
 
     /// Changes the controller's character state (motion type).
-    /// The original takes the motion type in a 64-bit register, so the parameter is u64 while the
-    /// MotionType enum itself stays a 32-bit enum (see ksys::act::CCAccessor's layout).
     /// The body (0x7100f5f458) has not been decompiled yet; only its signature is known.
-    void setMotionType(u64 motion_type);
+    void setMotionType(ksys::act::MotionType motion_type);
 
     /// Enables or disables stepping up onto ledges.
     void setEnableStepUp(bool enabled);
