@@ -63,6 +63,8 @@ public:
     eui::LayoutEx* getOpenEffectLayoutMaybe(s32 index);
 
 private:
+    friend class ShortCutListItem;
+
     eui::LayoutEx* mLayout = nullptr;            // 0x08
     eui::Animator* mEquipOffAnim = nullptr;      // 0x10
     eui::Animator* mNumOffAnim = nullptr;        // 0x18

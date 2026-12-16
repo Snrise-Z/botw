@@ -1,7 +1,10 @@
 #pragma once
 
+#include <math/seadVector.h>
+
 #include "Game/Actor/AI/aiGuideBeamAttackEnemyBattle.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -15,7 +18,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    virtual bool getAttackTargetPos(sead::Vector3f* pos);
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x250
     sead::SafeString mHeadNodeName_s{};
     // static_param at offset 0x260
@@ -34,6 +41,13 @@ protected:
     const bool* mIsFinalBattle_s{};
     // static_param at offset 0x2b0
     const float* mInDirAngle_s{};
+    // 0x2b8
+    sead::Vector3f mTargetPos{0.0f, 0.0f, 0.0f};
+    // 0x2c4
+    ksys::Timer mAttackTimer{0.0f, 0.0f, -1.0f};
+    // 0x2d0
+    f32 mNeckAngle{};
 };
+KSYS_CHECK_SIZE_NX150(GuardianMiniBeamAttack, 0x2d8);
 
 }  // namespace uking::ai

@@ -107,8 +107,6 @@ void DungeonMapState::FieldBodyGroupActor::assign(const ActorInfo& info) {
     }
     mField08 = info.mPos;
     mField14 = info.mField18;
-    mField18 = info.mField1c;
-    mField1c = info.mField20;
     mIsValid = true;
 }
 
