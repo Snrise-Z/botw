@@ -3,6 +3,7 @@
 #include <basis/seadNew.h>
 #include <cstring>
 
+#include "KingSystem/ActorSystem/AS/ASEventList.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::as {
@@ -88,6 +89,66 @@ ASList::~ASList() {
 
     destroyObjectList(&mList178);
     destroyObjectList(&mList168);
+}
+
+bool ASList::isASFinished(s32 set_idx, s32 seq_idx) const {
+    if (mSequenceSets.size() <= set_idx)
+        return true;
+
+    const SequenceSet& set = mSequenceSets[set_idx];
+    if (set.mSequences.size() <= seq_idx)
+        return true;
+
+    // Indexing clamps to the buffer base, which may be null; the explicit fallback keeps that
+    // guard instead of letting the compiler drop it.
+    const Sequence* sequence = u32(seq_idx) < u32(set.mSequences.size()) ?
+                                   &set.mSequences[seq_idx] :
+                                   set.mSequences.getBufferPtr();
+    if (sequence == nullptr)
+        return true;
+
+    return (sequence->mFlags & 1) != 0;
+}
+
+bool ASList::setObjectValue(s32 object_idx, s32, f32 value) {
+    const s8 index = mObjectIndices[object_idx];
+    if (index < 0)
+        return false;
+
+    // The slots of mObjects hold either an object pointer or, for float selectors, a value.
+    *reinterpret_cast<f32*>(&mObjects[index]) = value;
+    return true;
+}
+
+bool ASList::collectASEvents(void* list, s32 id, s32 seq_set_idx, s32 seq_idx,
+                             bool (*func)(void*, const void*, s32, bool), s64 sequence_offset,
+                             bool only_active) const {
+    static_cast<ASEventList*>(list)->mCount = 0;
+
+    if (mSequenceSets.size() <= seq_set_idx)
+        return false;
+
+    const SequenceSet& set = mSequenceSets[seq_set_idx];
+    if (set.mSequences.size() <= seq_idx)
+        return false;
+
+    // Indexing clamps to the buffer base, which may be null; the explicit fallback keeps that
+    // guard instead of letting the compiler drop it.
+    const Sequence* sequence = u32(seq_idx) < u32(set.mSequences.size()) ?
+                                   &set.mSequences[seq_idx] :
+                                   set.mSequences.getBufferPtr();
+    if (sequence == nullptr)
+        return false;
+
+    void* entry = const_cast<u8*>(reinterpret_cast<const u8*>(sequence)) + (sequence_offset >> 1);
+
+    if (sequence_offset & 1) {
+        void* object = *reinterpret_cast<void**>(entry);
+        func = *reinterpret_cast<bool (**)(void*, const void*, s32, bool)>(
+            reinterpret_cast<u8*>(object) + reinterpret_cast<s64>(func));
+    }
+
+    return func(entry, list, id, only_active);
 }
 
 }  // namespace ksys::as

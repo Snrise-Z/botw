@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
+#include <container/seadSafeArray.h>
 #include <gsys/gsysModelAccessKey.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
@@ -75,7 +76,7 @@ f32 getSlotFrameRate(void* slot);
 /// Callback used by ASList::invokeSequenceCallback to test the state of an AS entry.
 bool isEntryState(void* entry, const void* arg, s32 id, bool only_active);
 
-/// Callback used by ASList::x_9 to collect the events of a sequence slot into a list.
+/// Callback used by ASList::collectASEvents to collect the events of a sequence slot into a list.
 bool collectSequenceEvents(void* slot, const void* list, s32 id, bool only_active);
 
 /// Callback used by ASList::invokeSequenceCallback to start the animation on the first slot.
@@ -133,8 +134,9 @@ public:
     /// Returns whether the sequence exists and @a func returned true.
     bool x_7(s32 a1, s32 a2, bool (Sequence::*func)() const) const;
 
-    /// Returns the state flag of the sequence at the given indices.
-    bool x_4(s32 a, s32 b);
+    /// Whether the animation on the sequence at (@a set_idx, @a seq_idx) has finished.
+    /// No such sequence also counts as finished.
+    bool isASFinished(s32 set_idx, s32 seq_idx) const;
 
     /// Returns whether the state flag @a b is set on the object registered under the actor's state
     /// index. @a a is unused by the original implementation.
@@ -154,15 +156,21 @@ public:
     bool x_2(s32 a1, const void* a2, bool (*func)(void*, const void*, s32, bool), s64 offset,
              bool a5) const;
 
-    /// Clears @a list and invokes @a func on the sequence at the given indices.
-    /// Returns whether the sequence exists and @a func returned true.
-    bool x_9(void* list, s32 id, s32 a3, s32 a4, bool (*func)(void*, const void*, s32, bool),
-             s64 offset, bool a7) const;
+    /// Clears @a list and collects the events of the sequence at (@a seq_set_idx, @a seq_idx) into
+    /// it by invoking @a func on the sequence's AS entries. The remaining arguments work as in
+    /// invokeSequenceCallback(). Returns whether the sequence exists and @a func returned true.
+    bool collectASEvents(void* list, s32 id, s32 seq_set_idx, s32 seq_idx,
+                         bool (*func)(void*, const void*, s32, bool), s64 sequence_offset,
+                         bool only_active) const;
 
     /// Returns the value the given callback computes for the sequence at the given indices.
     f32 x_5(s32 a, s32 b, f32 (*callback)(void*), s64 offset);
-    /// Stores @a value on the sequence at the given indices. Returns whether it was stored.
-    bool x_6(s32 a, s32 b, f32 value);
+    /// Stores @a value on the AS object registered under @a object_idx. Returns whether the object
+    /// exists, i.e. whether the value was stored.
+    bool setObjectValue(s32 object_idx, s32, f32 value);
+
+    /// Sets @a value on the animation of the sequence at (@a set_idx, @a seq_idx).
+    void setSequenceValue(s32 set_idx, s32 seq_idx, f32 value);
 
     void startAnimationMaybe(f32 a2, f32 a3, const sead::SafeString& animation, int a5, int a6,
                              bool a7);
@@ -260,35 +268,35 @@ private:
         virtual ~Object() = default;
     };
 
-    gsys::Model* mModel = nullptr;            // 0x08
-    u32 mFlags = 0;                           // 0x10
-    s16 mBoneIndex = -1;                      // 0x14
-    s16 mBoneIndex2 = -1;                     // 0x16
-    sead::FixedSafeString<16> mBoneName;      // 0x18
-    sead::FixedSafeString<16> mNodeName;      // 0x40
-    sead::Vector3f mVecA;                     // 0x68
-    sead::Vector3f mVecB;                     // 0x74
-    sead::Matrix34f mMatrix;                  // 0x80
-    PoseBuffer* mPoseBuffer = nullptr;        // 0xb0
-    sead::Buffer<SequenceSet> mSequenceSets;  // 0xb8
-    sead::Buffer<Sequence*> mSequences;       // 0xc8
-    void* mRes = nullptr;                     // 0xd8
-    sead::Buffer<void*> mObjects;             // 0xe0
-    s8 mObjectIndices[0x43] = {};             // 0xf0
-    u8 _133[5];                               // 0x133
-    sead::Buffer<ObjectHandle> mHandles;      // 0x138
-    void* mList = nullptr;                    // 0x148
-    sead::Buffer<WorkEntry> mWorkTable;       // 0x150
-    u16 mFlag160 = 0;                         // 0x160
-    u8 mFlag162 = 0;                          // 0x162
-    u8 mFlag163 = 0;                          // 0x163
-    u8 _164[4];                               // 0x164
-    void* mList168 = nullptr;                 // 0x168
-    u8 mFlag170 = 0;                          // 0x170
-    u8 _171[7];                               // 0x171
-    void* mList178 = nullptr;                 // 0x178
-    u8 mFlag180 = 1;                          // 0x180
-    u8 _181[7];                               // 0x181
+    gsys::Model* mModel = nullptr;             // 0x08
+    u32 mFlags = 0;                            // 0x10
+    s16 mBoneIndex = -1;                       // 0x14
+    s16 mBoneIndex2 = -1;                      // 0x16
+    sead::FixedSafeString<16> mBoneName;       // 0x18
+    sead::FixedSafeString<16> mNodeName;       // 0x40
+    sead::Vector3f mVecA;                      // 0x68
+    sead::Vector3f mVecB;                      // 0x74
+    sead::Matrix34f mMatrix;                   // 0x80
+    PoseBuffer* mPoseBuffer = nullptr;         // 0xb0
+    sead::Buffer<SequenceSet> mSequenceSets;   // 0xb8
+    sead::Buffer<Sequence*> mSequences;        // 0xc8
+    void* mRes = nullptr;                      // 0xd8
+    sead::Buffer<void*> mObjects;              // 0xe0
+    sead::SafeArray<s8, 0x43> mObjectIndices;  // 0xf0
+    u8 _133[5];                                // 0x133
+    sead::Buffer<ObjectHandle> mHandles;       // 0x138
+    void* mList = nullptr;                     // 0x148
+    sead::Buffer<WorkEntry> mWorkTable;        // 0x150
+    u16 mFlag160 = 0;                          // 0x160
+    u8 mFlag162 = 0;                           // 0x162
+    u8 mFlag163 = 0;                           // 0x163
+    u8 _164[4];                                // 0x164
+    void* mList168 = nullptr;                  // 0x168
+    u8 mFlag170 = 0;                           // 0x170
+    u8 _171[7];                                // 0x171
+    void* mList178 = nullptr;                  // 0x178
+    u8 mFlag180 = 1;                           // 0x180
+    u8 _181[7];                                // 0x181
     // Storage for the eight NameEntry slots; the name objects in it are constructed by
     // initSlotNames.
     alignas(8) u8 mNamesBuffer[0x200];  // 0x188

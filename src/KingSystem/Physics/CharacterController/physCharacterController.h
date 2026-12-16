@@ -31,12 +31,11 @@ public:
     /// Enabled or disabled character state changes for free-moving demos.
     /// The body (0x7100f5f458) has not been decompiled yet; only its signature is known.
     void sub_7100F5F458(u64 state);
-    /// Sets the controller's free-moving gravity factor.
-    /// The body (0x7100f5eeb8) has not been decompiled yet; only its signature is known.
-    void sub_7100F5EEB8(f32 gravity_factor);
-    /// Sets the controller's free-moving flag in mFlags2 and raises a flag in mFlags0.
-    /// The body (0x7100f5ef08) has not been decompiled yet; only its signature is known.
-    void sub_7100F5EF08(bool enabled);
+    /// Sets the controller's gravity factor, which is applied to its ballistic motion.
+    void setGravityFactor(f32 gravity_factor);
+    /// Enables or disables gravity for the controller's ballistic motion and raises a flag in
+    /// mFlags0.
+    void setGravityEnabled(bool enabled);
     void enableContactLayer(ContactLayer);
     void disableContactLayer(ContactLayer);
 

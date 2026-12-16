@@ -26,8 +26,8 @@ void HorseKickBackAction::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 
     auto* as_list = mActor->getASList();
-    as_list->x_6(1, 0, 0.0f);
-    as_list->x_6(2, 0, 1.0f);
+    as_list->setObjectValue(1, 0, 0.0f);
+    as_list->setObjectValue(2, 0, 1.0f);
 
     mFlags.set(Flag::GearChangePending);
     if (rideable->mASController.requestAS(mASName_s, false))
@@ -55,10 +55,10 @@ void HorseKickBackAction::calc_() {
     const auto pending_or_succeeded =
         static_cast<u8>(Flag::GearChangePending) | static_cast<u8>(Flag::ASRequestSucceeded);
     if ((~mFlags.getDirect() & pending_or_succeeded) != 0) {
-        if (as_list->x_4(0, 0)) {
+        if (as_list->isASFinished(0, 0)) {
             if (rideable && *mSucceedGear_s >= 0) {
                 setAnimalGear(rideable, 0, *mSucceedGear_s);
-                as_list->x_6(10, 0, static_cast<f32>(*mSucceedGear_s));
+                as_list->setObjectValue(10, 0, static_cast<f32>(*mSucceedGear_s));
             }
             as_list->resetSequence(0, 0, true);
             setFinished();
