@@ -403,7 +403,9 @@ void requestItemMenuOpen();
 void FUN_7100a99130();
 void FUN_7100a99150();
 bool checkSomeFlagImpl();
-void FUN_7100a941b4();
+
+/// Advances the UI manager to the next frame.
+void calcFrame();
 
 /// Advances the UI manager's menu close transition.
 void advanceMenuCloseState();
