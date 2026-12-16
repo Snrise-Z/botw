@@ -16,6 +16,9 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+    void changeToBattleStandby();
+
     // aitree_variable at offset 0x38
     void* mRefPosVibrateCheckerForAI_a{};
     // aitree_variable at offset 0x40
@@ -52,6 +55,35 @@ protected:
     const bool* mIsCheckReachable_s{};
     // static_param at offset 0xc0
     const float* mNoMoveDist_s{};
+    // 0xc8
+    f32 _c8{};
+    // 0xcc
+    s32 _cc{};
+    // 0xd0
+    s32 _d0{};
+    // 0xd4
+    f32 _d4{};
+    // 0xd8
+    s32 _d8{};
+    // 0xdc
+    s32 _dc{};
+    // 0xe0
+    f32 _e0{};
+    // 0xe4
+    s32 _e4{};
+    // 0xe8
+    s32 _e8{};
+    // 0xf0
+    void* _f0{};
+    // 0xf8
+    void* _f8{};
+    // 0x100
+    sead::Vector3f _100{};
+    // 0x10c
+    bool _10c{};
+    // 0x10d
+    bool _10d{};
 };
+KSYS_CHECK_SIZE_NX150(EnemyRangeKeepMove, 0x110);
 
 }  // namespace uking::ai

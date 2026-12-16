@@ -8,6 +8,9 @@
 
 namespace sead {
 class Heap;
+namespace hostio {
+class Context;
+}  // namespace hostio
 }  // namespace sead
 
 namespace aal {
@@ -30,6 +33,7 @@ public:
     void execOnBusDisconnectImpl_() override;
     void updateBusDataImpl_(s32 channel, void** buffers, s32 size, SampleFormat format, f32 gain,
                             DeviceType device) override;
+    void genMessageImpl_(sead::hostio::Context* context) override;
 
 private:
     /// One frame of a delay line: the two channels of the effect are processed together.

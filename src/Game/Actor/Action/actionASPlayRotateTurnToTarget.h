@@ -2,6 +2,10 @@
 
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace ksys::act {
+class Actor;
+}
+
 namespace uking::action {
 
 class ASPlayRotateTurnToTarget : public ksys::act::ai::Action {
@@ -17,6 +21,10 @@ public:
 
 protected:
     void calc_() override;
+
+    virtual void updateVelocity();
+    virtual void startTurnToTarget(ksys::act::Actor* actor, f32 angle);
+    virtual void updateTurnToTarget();
 
     // static_param at offset 0x20
     const float* mAngSpd_s{};
