@@ -84,6 +84,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelNW.h
   include/gsys/gsysModelRenderContext.h
   include/gsys/gsysModelRenderQueue.h
+  include/gsys/gsysModelRenderState.h
   include/gsys/gsysModelRenderUnit.h
   include/gsys/gsysModelRenderUnitNW.h
   include/gsys/gsysModelRenderUnitNodeArray.h
@@ -199,6 +200,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelProceduralShape.cpp
   src/gsys/gsysModelRenderContext.cpp
   src/gsys/gsysModelRenderQueue.cpp
+  src/gsys/gsysModelRenderState.cpp
   src/gsys/gsysModelRenderUnit.cpp
   src/gsys/gsysModelRenderUnitNW.cpp
   src/gsys/gsysModelRenderUnitNodeArray.cpp
