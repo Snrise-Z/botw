@@ -266,7 +266,7 @@ public:
     void getHomeMtx(sead::Matrix34f* out) const;
     void getHomePos(sead::Vector3f* pos) const;
     /// Fills @a pos with the actor's world position (offset by its local drop offset).
-    bool x_18(sead::Vector3f* pos) const;
+    bool getWorldPos(sead::Vector3f* pos) const;
     /// Returns whether `body` belongs to the actor's physics instance set.
     bool hasPhysicsBody(phys::RigidBody* body) const;
     /// Returns whether the current time of day or weather is in the actor's LifeCondition

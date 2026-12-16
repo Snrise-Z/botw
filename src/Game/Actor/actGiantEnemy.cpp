@@ -130,7 +130,7 @@ void GiantEnemy::getBodyCenterPos(sead::Vector3f* out) {
         return;
     }
 
-    Actor::x_18(out);
+    Actor::getWorldPos(out);
 }
 
 void GiantEnemy::getCameraAlphaHideShallow(f32* alpha, s32* type) {

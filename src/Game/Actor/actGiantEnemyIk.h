@@ -43,12 +43,6 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(GiantEnemyIk, 0x20);
 
-/// IK controller of a Stone Talus ("Golem").
-class GolemIk : public GiantEnemyIk {
-public:
-    ~GolemIk() override;
-};
-
 /// Creates the IK controller used by a giant (Hinox).
 GiantEnemyIk* createGiantEnemyIk(sead::Heap* heap, GiantEnemy* giant);
 

@@ -42,6 +42,7 @@ class Enemy : public CombatActor {
     SEAD_RTTI_OVERRIDE(Enemy, CombatActor)
 public:
     explicit Enemy(const ksys::act::BaseProc::CreateArg& arg);
+    ~Enemy() override;
 
     static Enemy* construct(const ksys::act::BaseProc::CreateArg& arg, sead::Heap* heap);
 
