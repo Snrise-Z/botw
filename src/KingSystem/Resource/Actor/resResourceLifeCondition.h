@@ -14,6 +14,10 @@ public:
     LifeCondition() : ParamIO("lifecondition", 0) {}
     ~LifeCondition() override = default;
 
+    /// Returns whether @a name matches one of the entries of @a buffer.
+    bool contains(const sead::SafeString& name,
+                  const sead::Buffer<agl::utl::Parameter<sead::SafeString>>& buffer) const;
+
     bool needsParse() const override { return true; }
     bool ParamIO_m0(char* data) override { return true; }
 
@@ -33,8 +37,11 @@ private:
     agl::utl::ParameterObj mBoundingYObj;
     agl::utl::ParameterObj mYLimitAlgorithmObj;
 
+public:
     sead::Buffer<agl::utl::Parameter<sead::SafeString>> mInvalidWeathersBuffer;
     sead::Buffer<agl::utl::Parameter<sead::SafeString>> mInvalidTimesBuffer;
+
+private:
     agl::utl::Parameter<f32> mDisplayDistance;
     agl::utl::Parameter<sead::SafeString> mBoundingY;
     agl::utl::Parameter<sead::SafeString> mYLimitAlgorithm;

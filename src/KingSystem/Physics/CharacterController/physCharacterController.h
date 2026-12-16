@@ -14,29 +14,27 @@ class ContactPointInfo;
 
 class CharacterController {
 public:
-    void sub_7100F5EC30();
-    void sub_7100F5EC44();
+    /// Adds the controller's rigid body to the physics world.
+    /// The body (0x7100f5ec30) has not been decompiled yet; only its signature is known.
+    void addToWorld();
+    /// Removes all of the controller's rigid bodies from the physics world.
+    /// The body (0x7100f5ec44) has not been decompiled yet; only its signature is known.
+    void removeFromWorld();
     /// Sets the contact of the controller's rigid body to none and notifies its contact helper.
     /// The body (0x7100f60604) has not been decompiled yet; only its signature is known.
     void setContactNone();
-    /// Sets the controller's transform to @a mtx.
-    /// The body (0x7100f60500) has not been decompiled yet; only its signature is known.
-    void sub_7100F60500(const sead::Matrix34f& mtx);
     /// Sets the controller's scale.
     /// The body (0x7100f5e95c) has not been decompiled yet; only its signature is known.
-    void sub_7100F5E95C(f32 scale);
+    void setScale(f32 scale);
     /// Sets the controller's rigid body fixed state and updates the controller's fixed flag.
     /// The body (0x7100f62bc0) has not been decompiled yet; only its signature is known.
     void setFixed(bool fixed);
-    /// Enabled or disabled character state changes for free-moving demos.
-    /// The body (0x7100f5f458) has not been decompiled yet; only its signature is known.
-    void sub_7100F5F458(u64 state);
-    /// Sets the controller's free-moving gravity factor.
-    /// The body (0x7100f5eeb8) has not been decompiled yet; only its signature is known.
-    void sub_7100F5EEB8(f32 gravity_factor);
-    /// Sets the controller's free-moving flag in mFlags2 and raises a flag in mFlags0.
+    /// Sets the controller's jump flag and marks its state parameters as updated.
     /// The body (0x7100f5ef08) has not been decompiled yet; only its signature is known.
-    void sub_7100F5EF08(bool enabled);
+    void setJumping(bool enabled);
+    /// Sets the gravity factor applied to the controller's rigid body.
+    /// The body (0x7100f5eeb8) has not been decompiled yet; only its signature is known.
+    void setGravityFactor(f32 gravity_factor);
     void enableContactLayer(ContactLayer);
     void disableContactLayer(ContactLayer);
 
@@ -92,12 +90,14 @@ public:
     bool isWaterClimbEnabled() const { return mFlags1.isOnBit(2); }
 
     /// Changes the controller's character state (motion type).
+    /// The body (0x7100f5f458) has not been decompiled yet; only its signature is known.
     void setMotionType(ksys::act::MotionType motion_type);
 
     /// Enables or disables stepping up onto ledges.
     void setEnableStepUp(bool enabled);
 
-    /// Moves the controller's rigid body to @a mtx (0x7100f60500).
+    /// Sets the controller's rigid body transform to @a mtx.
+    /// The body (0x7100f60500) has not been decompiled yet; only its signature is known.
     void setMtxForWarp(const sead::Matrix34f& mtx);
 
     /// Whether the character controller is resting on the ground.

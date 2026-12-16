@@ -296,6 +296,20 @@ bool isDungeonRotationHorizontal();
 /// Sets the dungeon rotation angle from the given Euler angles (in radians).
 void setDungeonRotationAngle(f32 x, f32 y, f32 z);
 
+/// Sets the dungeon rotation angle from the given angles (in radians).
+void setDungeonRotationAngle(f32 x, f32 y);
+
+/// Copies the ten dungeon rotation level angles (in radians) into the dungeon map state.
+void setDungeonRotationLevels(const f32* levels);
+
+/// @return the current rotation state of the dungeon map.
+s32 getDungeonRotationState();
+
+/// @return whether the dungeon rotation input requests rotating to 90 degrees.
+bool isDungeonRotationTo90();
+/// @return whether the dungeon rotation input requests rotating to 0 degrees.
+bool isDungeonRotationTo0();
+
 /// Registers @a info's actor with the dungeon map state, if one exists.
 void addDungeonMapFieldBodyGroupActor(const DungeonMapState::ActorInfo& info);
 
@@ -400,12 +414,12 @@ void showQuestStarted(ksys::qst::Quest* quest);
 void showQuestStepUpdated(ksys::qst::Quest* quest);
 void showQuestCompleted(ksys::qst::Quest* quest);
 bool isQuestNameOpening();
-void FUN_7100a1df38(bool value);
+void setWasMenuEverOpened(bool value);
 bool isUiMenuModeActive();
 void requestPouchMenuOpen();
 void requestItemMenuOpen();
-void FUN_7100a99130();
-void FUN_7100a99150();
+void clearPouchCursor();
+void openMenuTab();
 bool checkSomeFlagImpl();
 
 /// Advances the UI manager to the next frame.
