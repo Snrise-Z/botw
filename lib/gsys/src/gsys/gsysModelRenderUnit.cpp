@@ -78,7 +78,7 @@ bool ModelRenderUnit::isInsideViewFrustum(const agl::cull::ViewFrustumCulling& c
 
     const f32 neg_z = -z;
     bool visible = true;
-    if (culling.mFarDistance - sphere.mRadius > neg_z) {
+    if (culling.mNearDistance - sphere.mRadius > neg_z) {
         visible = false;
     } else {
         const f32 x = view_mtx.m[0][0] * sphere.mCenter.x + view_mtx.m[0][1] * sphere.mCenter.y +

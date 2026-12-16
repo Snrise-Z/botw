@@ -19,6 +19,7 @@
 #include "Game/Framework/frmErrorViewerTask.h"
 #include "Game/Framework/frmLayerFactory.h"
 #include "Game/Framework/frmSystem.h"
+#include "Game/GameConfig.h"
 #include "Game/InputReplayRecorderMgrMaybe.h"
 #include "Game/PauseCtrl.h"
 #include "Game/Root2.h"
@@ -56,10 +57,20 @@ bool checkActorHasTagCanGetPouchCb(void* actor);
 
 }  // namespace uking
 
+namespace nn::diag {
+
+/// LIBRARY GAP (nnsdk): the nnsdk headers do not declare this function yet.
+bool IsDebuggerAttached();
+
+}  // namespace nn::diag
+
 namespace ksys {
 
 // Whether the game is running without a debug heap (i.e. in a retail build).
 bool sNoDebugHeap;
+
+// Cached from the game configuration in RootTask::prepare.
+bool sTerrainLoadingDisabled;
 
 }  // namespace ksys
 
@@ -76,6 +87,75 @@ void setHeapPolicies(sead::TaskBase::CreateArg& arg, sead::Heap* heap) {
 }  // namespace
 
 RootTask::~RootTask() = default;
+
+void RootTask::onInfLoop(const sead::InfLoopChecker::InfLoopParam&) {
+    sead::system::Print("----- inf loop detected -----\n");
+    sead::system::Halt();
+}
+
+// NON_MATCHING: sead defines TaskBase::getFramework() out of line, so it is called instead of the
+// original's inlined load; sead's DelegateEvent::Slot has no assignment operator for a delegate, so
+// the slot is rebuilt in place, which also runs the destructor's (no-op) release check; the HostIO
+// heap-size stores are also scheduled in a different order. There is no behavioural difference.
+void RootTask::prepare() {
+    if (ksys::util::getDebugHeap() == nullptr)
+        ksys::sNoDebugHeap = true;
+
+    ksys::BasicProfiler::push("RootTask::prepare");
+
+    mHostioParameter.heapSize = 0x400000;
+    mHostioParameter.heapSize2 = 0x100000;
+    mHostioParameter.heapSize3 = 0x100000;
+    mHostioParameter.flags &= ~0x11;
+
+    sead::Framework::CreateSystemTaskArg arg;
+    arg.hostio_parameter = reinterpret_cast<sead::HostIOMgr::Parameter*>(&mHostioParameter);
+    arg.infloop_unk = 0x40000;
+    arg.heap = ksys::util::getDebugHeap();
+    if (!nn::diag::IsDebuggerAttached())
+        arg.infloop_detection_span = sead::TickSpan::makeFromSeconds(30);
+
+    getFramework()->createSystemTasks(this, arg);
+
+    ksys::sTerrainLoadingDisabled = uking::GameConfig::instance()->isTerrainLoadingDisabled();
+
+    // sead::DelegateEvent::Slot cannot install a delegate after construction, so rebuild the slot
+    // in place instead of assigning a temporary Slot (which would copy the whole slot).
+    using InfLoopSlot = sead::InfLoopChecker::InfLoopEvent::Slot;
+    mInfLoopEventSlot.~InfLoopSlot();
+    new (&mInfLoopEventSlot)
+        InfLoopSlot(sead::Delegate1<RootTask, const sead::InfLoopChecker::InfLoopParam&>(
+            this, &RootTask::onInfLoop));
+    if (auto* checker = sead::InfLoopChecker::instance())
+        checker->getEvent().connect(mInfLoopEventSlot);
+
+    ksys::BasicProfiler::pop("RootTask::prepare");
+}
+
+// NON_MATCHING: sead does not model the delegate-based sead::TreeMap::erase(map, key, delegate, 0)
+// overload the original calls, so ksys::vlt::NodeMap<T>::eraseEntry stands in for it and the
+// callback sead::TreeMap::eraseNodeForClear__1 (0x71007c8c10) is modelled as
+// ksys::vlt::NodeMap<T>::destroyValue. The value is still destroyed and recycled into the value
+// free list before the node is dropped, and a missing key still bails out; only the call target
+// and a few surrounding instructions differ.
+void RootTask::exit() {
+    ksys::vlt::CameraMgrTask::instance()->mNodeMap.erase("DefaultCamera");
+    ksys::vlt::CameraMgrTask::deleteInstance();
+    ksys::vlt::LayerMgrTask::deleteInstance();
+    Root2::deleteInstance();
+    ksys::Rumble::instance()->stopVibration();
+    ksys::Rumble::deleteInstance();
+    ControllerEnableRequester::deleteInstance();
+
+    if (mSeadController) {
+        delete mSeadController;
+        mSeadController = nullptr;
+    }
+
+    uking::act::CameraActorHolder::deleteInstance();
+    uking::act::Root7::deleteInstance();
+    ksys::deleteInstanceForNFPAwarenessAndKingEditor();
+}
 
 void RootTask::enter() {}
 
