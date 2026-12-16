@@ -588,7 +588,7 @@ bool Manager::eventResidentMgrFinished() {
             return false;
     }
 
-    return mEventFlowMgr->x_1();
+    return mEventFlowMgr->areAllEventFlowsUnloaded();
 }
 
 void Manager::loadResidentEvents(sead::Heap* heap) {
