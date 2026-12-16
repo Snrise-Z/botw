@@ -1,15 +1,23 @@
 #include "KingSystem/System/UI/euiDynamicCapturePane.h"
 
+#include <common/aglDrawContext.h>
 #include <cstring>
 #include <gfx/seadFrameBuffer.h>
+#include <gfx/seadGraphicsContext.h>
+#include <gfx/seadProjection.h>
+#include <gfx/seadViewport.h>
 #include <math/seadMatrix.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 #include <prim/seadSafeString.h>
 #include <utility/aglDynamicTextureAllocator.h>
+#include <utility/aglImageFilter2D.h>
 
 #include "KingSystem/Graphics/aglLayer.h"
 #include "KingSystem/Graphics/aglRenderer.h"
+#include "KingSystem/Graphics/aglTextureDataAccessor.h"
+#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/System/UI/euiCapturePane.h"
+#include "KingSystem/System/UI/euiDrawInfoEx.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/System/UI/euiMultiFilterMaterial.h"
 #include "KingSystem/System/UI/euiNwAllocator.h"
@@ -62,6 +70,109 @@ DynamicCapturePane::~DynamicCapturePane() {
         delete mClearColor;
         mClearColor = nullptr;
     }
+}
+
+// NON_MATCHING: codegen only. The device projection matrix is copied through a library memcpy call
+// instead of being loaded and stored as one block; the calls, expressions and results are
+// identical.
+void DynamicCapturePane::Calculate(nn::ui2d::DrawInfo& draw_info,
+                                   nn::ui2d::Pane::CalculateContext& context, bool arg) {
+    if (!IsVisible() || GetAlpha() == 0)
+        return;
+
+    const bool force_calculate = context.mForceCalculate;
+    context.mForceCalculate = false;
+
+    const nn::util::neon::MatrixColumnMajor4x4fType saved_projection = draw_info.mProjectionMtx;
+    {
+        // The pane is calculated with its own projection instead of the layout's.
+        const nn::ui2d::Size& size = GetSize();
+        const f32 half_width = size.width * 0.5f;
+        const f32 half_height = size.height * 0.5f;
+        sead::OrthoProjection projection(0.0f, 300.0f, half_height, -half_height, -half_width,
+                                         half_width);
+        const nn::util::neon::MatrixColumnMajor4x4fType projection_mtx =
+            reinterpret_cast<const nn::util::neon::MatrixColumnMajor4x4fType&>(
+                projection.getDeviceProjectionMatrix());
+        draw_info.SetProjectionMtx(projection_mtx);
+
+        nn::ui2d::Pane::Calculate(draw_info, context, arg);
+
+        draw_info.SetProjectionMtx(saved_projection);
+    }
+    context.mForceCalculate = force_calculate;
+}
+
+// NON_MATCHING: register allocation and instruction scheduling only; the scaled capture size ends
+// up in the opposite float registers and the independent virtual-size/physical-area stores are
+// ordered differently. The same texture, render target, draw calls and draw_info stores are
+// emitted, and the size matches the original.
+void DynamicCapturePane::Draw(nn::ui2d::DrawInfo& draw_info,
+                              nn::gfx::CommandBuffer& command_buffer) {
+    DrawInfoEx& draw_info_ex = static_cast<DrawInfoEx&>(draw_info);
+    if (draw_info_ex.mIsCapturing)
+        return;
+    if (!IsVisible() || GetAlpha() == 0)
+        return;
+
+    const DrawInfoEx::RenderBufferInfo* info = draw_info_ex.mRenderBufferInfo;
+    if (info == nullptr)
+        return;
+
+    mTextureData =
+        CapturePane::drawCapture_(this, draw_info, &mCaptureFlags, mMultiFilter, &mRenderBuffer,
+                                  &mRenderTargetColor, mClearColor, command_buffer);
+
+    const nn::ui2d::ResExtUserData* scale_data = FindExtUserDataByName("CaptureScale");
+    if (scale_data != nullptr) {
+        const f32 scale = *reinterpret_cast<const f32*>(scale_data->getData());
+        const f32 width = scale * GetSize().width;
+        const f32 height = scale * GetSize().height;
+
+        const auto* capture_texture = static_cast<const agl::TextureDataAccessor*>(mTextureData);
+        // The library model leaves the allocate type unnamed; the original passes zero.
+        agl::TextureData* texture = agl::utl::DynamicTextureAllocator::instance()->alloc(
+            info->mDrawContext, mTextureData->getDebugLabel(),
+            static_cast<agl::TextureFormat>(capture_texture->mTextureFormat),
+            static_cast<u32>(width), static_cast<u32>(height), 1, nullptr,
+            static_cast<agl::utl::DynamicTextureAllocator::AllocateType>(0), true, false);
+
+        mRenderTargetColor.applyTextureData(*texture);
+        mRenderBuffer.setVirtualSize(sead::Vector2f(width, height));
+        mRenderBuffer.setPhysicalArea(sead::BoundBox2f(0.0f, 0.0f, width, height));
+        mRenderBuffer.bind(info->mDrawContext);
+
+        sead::GraphicsContext graphics_context;
+        graphics_context.setBlendEnable(0, false);
+        graphics_context.setDepthTestEnable(false);
+        graphics_context.apply(info->mDrawContext);
+
+        agl::TextureSampler sampler(*mTextureData);
+        sead::Viewport viewport(mRenderBuffer);
+        viewport.apply(info->mDrawContext, mRenderBuffer);
+        agl::utl::ImageFilter2D::drawTextureQuadTriangle(info->mDrawContext, sampler);
+
+        mRenderTargetColor.invalidateGPUCache(info->mDrawContext);
+
+        freeDynamicTexture();
+        mTextureData = texture;
+    }
+
+    if (mCaptureFlags & CapturePane::Flag_OutputAlphaMax) {
+        // The capture is fully opaque, so the alpha channel samples a constant one.
+        const agl::detail::CompSel& comp_sel =
+            static_cast<const agl::TextureDataAccessor*>(mTextureData)->mSurface.mCompSel;
+        mTextureData->setCompSel(static_cast<agl::TextureCompSel>(comp_sel.mCompSel0),
+                                 static_cast<agl::TextureCompSel>(comp_sel.mCompSel1),
+                                 static_cast<agl::TextureCompSel>(comp_sel.mCompSel2),
+                                 agl::TextureCompSel::cTextureCompSel_One);
+    }
+
+    SetupTextureInfoByAglTextureData(&mTextureInfo, *mTextureData, nullptr);
+
+    draw_info_ex.mDynamicCapturePanes.push_back(*this);
+    DrawInfoEx::applyRenderBufferInfo(info);
+    draw_info.mProgramDirty = true;
 }
 
 void DynamicCapturePane::freeDynamicTexture() {

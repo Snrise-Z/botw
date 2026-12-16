@@ -2,8 +2,9 @@
 
 #include <prim/seadRuntimeTypeInfo.h>
 
+#include <debug/seadDebugMenuSkinDefault.h>
+
 #include "KingSystem/Utils/Types.h"
-#include "KingSystem/Utils/seadDebugMenuSkinDefault.h"
 
 namespace ksys::frm {
 
