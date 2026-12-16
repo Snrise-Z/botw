@@ -30,7 +30,9 @@ protected:
     // 0xb8
     u8 _b8[0x24];
     // 0xdc
-    ksys::VFRValue _dc;
+    /// Smoothed rotation speed, the same kind of value as SwimRotateBase's; the original only
+    /// constructs it in this class.
+    ksys::VFRValue mRotSpeedVFR;
 };
 KSYS_CHECK_SIZE_NX150(SwimTurnBase, 0xe8);
 

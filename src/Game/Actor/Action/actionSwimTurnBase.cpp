@@ -14,7 +14,7 @@ SwimTurnBase::SwimTurnBase(const InitArg& arg) : SwimRotateBase(arg) {}
 // The explicit member destructor call keeps the generated destructor identical to the original;
 // VFRValue's destructor is trivial, so this is equivalent to the implicit call.
 SwimTurnBase::~SwimTurnBase() {
-    _dc.~VFRValue();
+    mRotSpeedVFR.~VFRValue();
 }
 
 bool SwimTurnBase::init_(sead::Heap* heap) {
