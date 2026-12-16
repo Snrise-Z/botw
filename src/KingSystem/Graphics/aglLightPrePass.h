@@ -47,7 +47,7 @@ public:
                                 sead::Heap* heap);
         virtual void destroy();
         virtual void calc();
-        virtual void calcView(s32 viewIndex, const Context& context, s32 bufferIndex);
+        virtual s32 calcView(s32 viewIndex, const Context& context, s32 bufferIndex);
         virtual void updateGPU() const;
         virtual void updateViewGPU(s32 viewIndex, const Context& context) const;
         virtual void draw(agl::DrawContext* drawContext, s32 viewIndex, const Context& context,
@@ -70,6 +70,9 @@ public:
         virtual bool isVisible(s32 index, s32 viewIndex) const;
         virtual void genMessage(sead::hostio::Context* context);
         virtual void listenPropertyEvent(const sead::hostio::PropertyEvent* event);
+
+    protected:
+        LightPrePass* mLightPrePass = nullptr;  // 0x08
     };
 
     void setSpotLight(s32 index, const sead::Vector3f& position, const sead::Vector3f& direction,
@@ -161,5 +164,37 @@ public:
     /* 0x50 */ Ubo* mUbos = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(LightPrePass::PointLight, 0x58);
+
+/// The state of one spot light.
+class LightPrePass::SpotLight {
+public:
+    /// The per-view GPU data of a light.
+    struct Ubo {
+        /* 0x00 */ u32 mFlag = 0;
+        /* 0x04 */ u8 _04[0x54];
+        /* 0x58 */ agl::UniformBlock mBlock;
+    };
+    KSYS_CHECK_SIZE_NX150(Ubo, 0xd0);
+
+    Ubo* getUbo(s32 viewIndex) {
+        return static_cast<u32>(viewIndex) < mViewNum ? &mUbos[viewIndex] : mUbos;
+    }
+    const Ubo* getUbo(s32 viewIndex) const {
+        return static_cast<u32>(viewIndex) < mViewNum ? &mUbos[viewIndex] : mUbos;
+    }
+
+    /* 0x00 */ u8 mEnabled = 0;
+    /* 0x01 */ u8 _01[0x03];
+    /* 0x04 */ u32 mVisibleFlags = 0;
+    /* 0x08 */ u8 _08[0x08];
+    /* 0x10 */ sead::Vector3f mPosition;
+    /* 0x1c */ sead::Vector3f mDirection;
+    /* 0x28 */ sead::Color4f mDiffuse = {0, 0, 0, 1};
+    /* 0x38 */ sead::Color4f mSpecular = {0, 0, 0, 1};
+    /* 0x48 */ u8 _48[0x18];
+    /* 0x60 */ u32 mViewNum = 0;
+    /* 0x68 */ Ubo* mUbos = nullptr;
+};
+KSYS_CHECK_SIZE_NX150(LightPrePass::SpotLight, 0x70);
 
 }  // namespace agl::lght
