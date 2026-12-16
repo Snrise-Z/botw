@@ -61192,7 +61192,7 @@ Address,Quality,Size,Name
 0x0000007100a75f00,U,000520,uking::ui::Manager::restoreOverlayScreensVisible
 0x0000007100a76108,U,000120,uking::ui::Manager::flagScreenGroup6140ForUnloadMaybe
 0x0000007100a76180,U,000672,uking::ui::Manager::reloadFromGameData
-0x0000007100a76420,U,000004,nullsub_6139
+0x0000007100a76420,O,000004,_ZN5uking2ui7Manager13stopEventDemoEv
 0x0000007100a76424,U,003248,uking::ui::Manager::calcFrame
 0x0000007100a770d4,U,000328,uking::ui::unloadFlaggedScreenGroup6140
 0x0000007100a7721c,U,000332,uking::ui::Manager::updateLoadSaveIcon
@@ -61572,10 +61572,10 @@ Address,Quality,Size,Name
 0x0000007100a94170,U,000028,uking::ui::setPauseState
 0x0000007100a9418c,U,000040,uking::ui::isUiManagerPaused
 0x0000007100a941b4,U,000024,
-0x0000007100a941cc,U,000016,
+0x0000007100a941cc,O,000016,_ZN5uking2ui21advanceMenuCloseStateEv
 0x0000007100a941dc,U,000016,
-0x0000007100a941ec,U,000628,
-0x0000007100a94460,U,000032,
+0x0000007100a941ec,O,000628,_ZN5uking2ui23setScreensUpdateEnabledEb
+0x0000007100a94460,O,000032,_ZN5uking2ui13stopEventDemoEv
 0x0000007100a94480,U,000016,uking::ui::encodeScreenshotJpeg
 0x0000007100a94490,U,000036,uking::ui::hideMainLayer
 0x0000007100a944b4,U,000036,uking::ui::clearHideMainLayerFlag
@@ -62086,7 +62086,7 @@ Address,Quality,Size,Name
 0x0000007100aa9570,U,000264,uking::ui::openSystemWindowNoBtnMessage
 0x0000007100aa9678,U,000176,uking::ui::closeSystemWindowNoBtn
 0x0000007100aa9728,U,000032,
-0x0000007100aa9748,U,000192,
+0x0000007100aa9748,O,000192,_ZN5uking2ui23setOpTextScreenTextTypeEi
 0x0000007100aa9808,U,000048,uking::ui::hidePaneAndQueueMaybe
 0x0000007100aa9838,O,000016,_ZN4ksys3res22ScopedCompactionPauserC1Ev
 0x0000007100aa9848,O,000016,_ZN4ksys3res22ScopedCompactionPauserD1Ev
