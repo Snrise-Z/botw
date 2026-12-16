@@ -34,4 +34,8 @@ void updateAtkBodiesFromASHoldEvents(ASEvents* events);
 /// Removes the attack bodies created from the hold events from the world.
 void removeAtkBodiesFromASEvents(ASEvents* events);
 
+/// Loads the default attack power from the actor's attack impulse and clears the attack
+/// attribute.
+void initAttack(ASEvents* events);
+
 }  // namespace uking::act

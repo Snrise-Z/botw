@@ -248,6 +248,14 @@ bool checkASAttackEventStart(ksys::act::Actor* actor, const sead::SafeString* as
 bool checkASAttackEventEnd(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
                            s32 a4);
 
+/// Returns whether any of the attack AS events identified by @a as_name is active for @a actor.
+bool checkASAttackEventActiveAny(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
+                                 s32 a4, bool a5);
+
+/// Writes the first comma-separated token of @a in to @a out.
+/// @return whether a token was written.
+bool getFirstCommaToken(sead::BufferedSafeStringBase<char>* out, const sead::SafeString& in);
+
 /// Returns whether the hold attack AS event @a a2 is active for @a actor and stores the active
 /// attack state name on @a as_name.
 bool checkASHoldEventActive(ksys::act::Actor* actor, s32 a2, sead::SafeString* as_name, bool a4,

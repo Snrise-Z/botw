@@ -128,6 +128,13 @@ public:
     /// horse. The body (0x710084ef78) has not been decompiled yet; only its signature is known.
     static bool checkControllerX(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Returns whether the player referenced by the accessor can start the just-avoid slow motion.
+    static bool canStartJustAvoidSlowMotion(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+    /// Requests a just-avoid for the player referenced by the accessor.
+    static void requestJustAvoidMaybe(const ksys::act::ActorLinkConstDataAccess& accessor, bool a2,
+                                      void* a3, ksys::act::BaseProc* a4);
+
     /// Sets the matrix that the player will be placed at on the next frame (used for warps).
     void setNewPlayerMtx(const sead::Matrix34f& mtx);
 
