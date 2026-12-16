@@ -82,6 +82,7 @@ target_sources(uking PRIVATE
   gfxMapRenderer.h
   gfxMassRenderer.cpp
   gfxMassRenderer.h
+  gfxNoiseGauge.h
   gfxPointLocationalLight.h
   gfxPrePassLightMgr.cpp
   gfxPrePassLightMgr.h
