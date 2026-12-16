@@ -16,7 +16,9 @@ namespace uking::ai {
 AssassinBossFirstBattleMove::AssassinBossFirstBattleMove(const InitArg& arg)
     : ksys::act::ai::Ai(arg) {}
 
-AssassinBossFirstBattleMove::~AssassinBossFirstBattleMove() = default;
+AssassinBossFirstBattleMove::~AssassinBossFirstBattleMove() {
+    ;
+}
 
 bool AssassinBossFirstBattleMove::init_(sead::Heap* heap) {
     resolveAnchorPos();
@@ -25,6 +27,9 @@ bool AssassinBossFirstBattleMove::init_(sead::Heap* heap) {
     return true;
 }
 
+// NON_MATCHING: the compiler assigns the two horizontal components of the direction vector to a
+// different pair of float registers and therefore also swaps which of them is squared first. The
+// instruction sequence is otherwise identical, so this is a register allocation difference only.
 void AssassinBossFirstBattleMove::enter_(ksys::act::ai::InlineParamPack* params) {
     if (calcAnchorDistXZ() >= *mDistXZ_s) {
         ksys::act::ai::InlineParamPack pack;
@@ -69,6 +74,10 @@ bool AssassinBossFirstBattleMove::isChangeable() const {
     return !(calcDistToAnchorXZ(mActor->getMtx().getTranslation()) <= *mDistXZ_s);
 }
 
+// NON_MATCHING: the compiler keeps the (explicitly zero) vertical component of the direction
+// vector in the squared length sum instead of folding it away, and hoists the enemy target
+// position lookup above the current child check, which also reverses the layout of the two child
+// branches. The computed values are identical, so this is a codegen difference only.
 void AssassinBossFirstBattleMove::calc_() {
     auto* child = getCurrentChild();
 
