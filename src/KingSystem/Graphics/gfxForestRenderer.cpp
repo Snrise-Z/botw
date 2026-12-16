@@ -15,6 +15,7 @@
 #include "KingSystem/Effect/eftSystem.h"
 #include "KingSystem/Effect/eftVfxSystemLayout.h"
 #include "KingSystem/Graphics/gfxUkingModelRenderOptionsMgr.h"
+#include "KingSystem/Map/mapPlacementMgr.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/Resource/resModelResource.h"
 #include "KingSystem/System/StageInfo.h"
@@ -27,9 +28,6 @@ namespace ksys::gfx {
 static bool sSuppressForestRenderer = false;
 static bool sAllowForestModelLoad = false;
 static bool sSuppressForestDraw = false;
-
-/// The heap that the graphics system uses to allocate the forest model units and their resources.
-sead::Heap* sModelHeap;
 
 /// The number of vertices submitted by the renderer; kept as the maximum across frames.
 static u32 sNumVertices;
@@ -300,8 +298,7 @@ void ForestRenderer::requestDraw() {
 }
 
 // NON_MATCHING: register allocation, branch selection and the unrolling of the instance/unit loops
-// differ; the same operations are performed in the same order. The graphics model manager that owns
-// the heap used here is not decompiled yet, so the heap is read through a global pointer.
+// differ; the same operations are performed in the same order.
 bool ForestRenderer::invoked2(void* arg) {
     const s32 index = mModelPair.mCount;
     const s32 clamped = u32(index) < 2 ? index : 0;
@@ -331,7 +328,7 @@ bool ForestRenderer::invoked2(void* arg) {
             continue;
 
         const u32 visible = (mFlags >> 13) & 1;
-        sead::Heap* heap = sModelHeap;
+        sead::Heap* heap = ksys::map::PlacementMgr::instance()->mDynamicHeap;
         if (item.mVisible != visible) {
             item.mVisible = static_cast<u8>(visible);
             item.mUnit->resetRenderViewOption(static_cast<gsys::ModelEnum::RenderViewOption>(0),
@@ -365,8 +362,7 @@ bool ForestRenderer::invoked2(void* arg) {
 }
 
 // NON_MATCHING: register allocation, branch selection and the unrolling of the instance/unit loops
-// differ; the same operations are performed in the same order. The graphics model manager that owns
-// the heap used here is not decompiled yet, so the heap is read through a global pointer.
+// differ; the same operations are performed in the same order.
 bool ForestRenderer::invoked3(void* arg) {
     const s32 index = mModelPair.mCount;
     const s32 clamped = u32(index) < 2 ? index : 0;
@@ -526,7 +522,7 @@ bool ForestRenderer::invoked3(void* arg) {
             continue;
 
         const u32 visible = (mFlags >> 13) & 1;
-        sead::Heap* heap = sModelHeap;
+        sead::Heap* heap = ksys::map::PlacementMgr::instance()->mDynamicHeap;
         if (item.mVisible != visible) {
             item.mVisible = static_cast<u8>(visible);
             item.mUnit->resetRenderViewOption(static_cast<gsys::ModelEnum::RenderViewOption>(0),
