@@ -6,6 +6,12 @@
 
 namespace uking::action {
 
+namespace {
+// XLink property and event used to drive the chemical weapon's power effects.
+constexpr u32 cXLinkPropertyChemicalPower = 27;
+constexpr s32 cXLinkEventChemicalPower = 28;
+}  // namespace
+
 SetChemicalWeaponPower::SetChemicalWeaponPower(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 SetChemicalWeaponPower::~SetChemicalWeaponPower() = default;
@@ -56,7 +62,12 @@ void SetChemicalWeaponPower::updateChargeASForPower(float power) {
         mChargeState = 0;
     }
 
-    as_list->x_6(0, 1, power);
+    as_list->setObjectValue(0, 1, power);
+}
+
+void SetChemicalWeaponPower::setChemicalPowerEffect(f32 power, bool event_on) {
+    mActor->setXLinkPropertyValue(cXLinkPropertyChemicalPower, power, false);
+    mActor->xlinkEventOn(cXLinkEventChemicalPower, event_on, false);
 }
 
 }  // namespace uking::action
