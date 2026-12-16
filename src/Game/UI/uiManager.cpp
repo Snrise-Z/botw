@@ -85,7 +85,7 @@ void Manager::init(sead::Heap* heap) {
     ksys::ui::sControllerDebugDisplay = reinterpret_cast<void*>(&controllerDebugDisplay);
     ksys::ui::sOpenScreen51Maybe = reinterpret_cast<void*>(&FUN_7100aa9748);
     ksys::ui::sCloseFadeStatusScreenImpl = reinterpret_cast<void*>(&closeFadeStatusScreenImpl);
-    ksys::ui::sSetFlag3c0Maybe = reinterpret_cast<void*>(&FUN_7100a94a50);
+    ksys::ui::sSetErrorViewerOpen = reinterpret_cast<void*>(&setErrorViewerOpen);
     ksys::ui::sIsStableNpcOrHorseGodActor = reinterpret_cast<void*>(&isStableNpcOrHorseGodActor);
     ksys::ui::sLoadHorseLayoutAndColorInfoImpl =
         reinterpret_cast<void*>(&loadHorseLayoutAndColorInfoImpl);
@@ -181,8 +181,8 @@ void Manager::init(sead::Heap* heap) {
     const u64 old_flags = mPauseMenuFlags;
     mPauseMenuFlags = old_flags & 0xfffffcdfffffbdffULL;
     if ((old_flags & 0x18) == 0 && static_cast<u32>(mMenuType - 1) > 3 && mMenuState != 1) {
-        FUN_7100a9bca4(sMenuStateData);
-        FUN_7100a9bcbc(sMenuStateData);
+        setMenuStateData0(sMenuStateData);
+        setMenuStateData1(sMenuStateData);
     }
     mPrevMenuType = -1;
     mPauseMenuFlags |= 0x1000000000ULL;

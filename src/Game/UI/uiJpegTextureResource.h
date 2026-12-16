@@ -55,13 +55,14 @@ public:
     /// override the default of 8 (FullSizeJpegTextureResource always uses 1).
     virtual s32 getResolutionDenominator() const;
 
-private:
+protected:
     /// Kept out of line so that checkDerivedRuntimeTypeInfo keeps the original's shape.
     __attribute__((noinline)) static bool
     checkResourceDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* typeInfo) {
         return ksys::res::Resource::checkDerivedRuntimeTypeInfoStatic(typeInfo);
     }
 
+private:
     nn::ui2d::TextureInfo mTextureInfo0;        // 0x38
     bool mIsLoaded = false;                     // 0x50
     nn::ui2d::TextureInfo mTextureInfo1;        // 0x58

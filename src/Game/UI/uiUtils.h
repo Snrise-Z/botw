@@ -420,7 +420,10 @@ void clearUiControllerInputMaybe();
 void controllerDebugDisplay(void* screen, const sead::Vector2f* pos);
 void FUN_7100aa9748(int screen);
 void closeFadeStatusScreenImpl();
-void FUN_7100a94a50(bool enabled);
+
+/// Sets whether the error viewer (the system error dialog) is being displayed.
+void setErrorViewerOpen(bool open);
+
 void loadHorseLayoutAndColorInfoImpl(sead::Heap* heap);
 void loadHorseLayoutResImpl();
 bool hasHorseLayoutLoadFailureImpl();
@@ -434,8 +437,10 @@ extern s32 sNumGuideTips;
 
 /// Read-only data used to prime the menu state. Its type has not been identified yet.
 extern const u64 sMenuStateData[];
-void FUN_7100a9bca4(const u64* data);
-void FUN_7100a9bcbc(const u64* data);
+
+/// Copies the first word of the static menu state data into the UI manager's menu state.
+void setMenuStateData0(const u64* data);
+void setMenuStateData1(const u64* data);
 
 /// Unidentified object whose flag at 0x28 is reset when the UI manager starts.
 class UiInitTarget;

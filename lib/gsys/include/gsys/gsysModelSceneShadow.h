@@ -149,6 +149,9 @@ public:
                     sead::Heap* heap, sead::Heap* heap2);
     void reset();
 
+    /// True if the scene draws the shadow pre-pass.
+    bool isShadowPrePassEnabled() const;
+
     /// Checks whether the shape's bound is inside one of the depth shadow cascades, and updates
     /// the cascade bounds accordingly. Returns the index of the cascade the bound is inside.
     int checkInsideAndUpdateBounding(int shape_index, const sead::Sphere<sead::Vector3f>& bound,
@@ -157,6 +160,8 @@ public:
     void depthShadowCallback_(const agl::sdw::DepthShadow::CallbackArg& arg) const;
 
 private:
+    friend class VfxDrawProcedural;
+
     agl::env::EnvObjMgr* mEnvObjMgr;          // 0x420
     agl::sdw::SSAO* mSSAO;                    // 0x428
     agl::sdw::ShadowMask* mShadowMask;        // 0x430

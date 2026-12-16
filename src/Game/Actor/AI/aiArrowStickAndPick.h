@@ -15,6 +15,9 @@ public:
     void loadParams_() override;
 
 protected:
+    void updateNoticeDoAttClient() override;
+    void changeToNormalChild() override;
+
     // dynamic_param at offset 0xe8
     sead::Vector3f* mStickPos_d{};
     // dynamic_param at offset 0xf0
@@ -22,7 +25,10 @@ protected:
     // dynamic_param at offset 0xf8
     ksys::act::BaseProcLink* mStickActor_d{};
     // dynamic_param at offset 0x100
-    sead::SafeString* mStickBodyName_d{};
+    sead::SafeString mStickBodyName_d{};
+    // 0x110
+    bool mIsNoticeDoUpdated{};
 };
+KSYS_CHECK_SIZE_NX150(ArrowStickAndPick, 0x118);
 
 }  // namespace uking::ai

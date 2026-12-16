@@ -4,9 +4,13 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 #include "KingSystem/Event/evtOrder.h"
+#include "KingSystem/System/DebugMessage.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::evt {
+
+/// Debug message instance shared by the event patroller and the query system.
+extern ksys::DebugMessage sDebugMessage;
 
 /// Development tool that periodically records the game state and generates a report.
 class EventPatroller {
