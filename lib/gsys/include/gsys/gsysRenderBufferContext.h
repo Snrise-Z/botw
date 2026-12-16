@@ -4,6 +4,7 @@
 #include <gfx/seadViewport.h>
 #include <hostio/seadHostIONode.h>
 
+#include <common/aglGPUMemAddr.h>
 #include <common/aglRenderBuffer.h>
 #include <common/aglRenderTarget.h>
 #include <common/aglTextureData.h>
@@ -31,22 +32,21 @@ public:
     private:
         friend class ModelSceneContext;
 
-        agl::RenderBuffer mRenderBuffer;  // 0x000
-        agl::RenderTargetColor mColor0;   // 0x068
-        agl::RenderTargetColor mColor1;   // 0x1e0
-        agl::RenderTargetColor mColor2;   // 0x358
-        agl::RenderTargetDepth mDepth;    // 0x4d0
-        agl::TextureData* mTexture0;      // 0x648
-        agl::TextureData* mTexture1;      // 0x650
-        agl::TextureData* mTexture2;      // 0x658
-        agl::TextureSampler mSampler0;    // 0x660
-        agl::TextureSampler mSampler1;    // 0x7d0
-        agl::TextureSampler mSampler2;    // 0x940
-        agl::TextureSampler mSampler3;    // 0xab0
-        u64 _c20;                         // 0xc20
-        u32 _c28;                         // 0xc28
-        u64 _c30;                         // 0xc30
-        sead::Viewport mViewport;         // 0xc38
+        agl::RenderBuffer mRenderBuffer;        // 0x000
+        agl::RenderTargetColor mColor0;         // 0x068
+        agl::RenderTargetColor mColor1;         // 0x1e0
+        agl::RenderTargetColor mColor2;         // 0x358
+        agl::RenderTargetDepth mDepth;          // 0x4d0
+        agl::TextureData* mTexture0 = nullptr;  // 0x648
+        agl::TextureData* mTexture1 = nullptr;  // 0x650
+        agl::TextureData* mTexture2 = nullptr;  // 0x658
+        agl::TextureSampler mSampler0;          // 0x660
+        agl::TextureSampler mSampler1;          // 0x7d0
+        agl::TextureSampler mSampler2;          // 0x940
+        agl::TextureSampler mSampler3;          // 0xab0
+        /// Address of the hierarchical Z buffer that enableHiZ() installs in the depth target.
+        agl::GPUMemAddrBase mHiZAddr;  // 0xc20
+        sead::Viewport mViewport;      // 0xc38
     };
     KSYS_CHECK_SIZE_NX150(BufferData, 0xc60);
 
@@ -66,10 +66,10 @@ public:
         friend class ModelSceneContext;
         friend class VfxDrawProcedural;
 
-        u32 _0 = 0;            // 0x0000
-        u32 mRenderFlags = 0;  // 0x0004: Context::RenderFlag
-        u32 _8 = 0;            // 0x0008
-        sead::Viewport mViewport0;         // 0x0010
+        u32 _0 = 0;                 // 0x0000
+        u32 mRenderFlags = 0;       // 0x0004: Context::RenderFlag
+        u32 _8 = 0;                 // 0x0008
+        sead::Viewport mViewport0;  // 0x0010
 
         agl::RenderBuffer mRenderBuffer0;  // 0x0038
         agl::RenderTargetColor mColor0;    // 0x00a0

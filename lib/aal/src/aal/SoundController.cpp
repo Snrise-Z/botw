@@ -19,7 +19,10 @@
 #include "aal/ATKAccessor.h"
 #include "aal/AssetInfo.h"
 #include "aal/AssetType.h"
+#include "aal/AudioMetaHeader.h"
+#include "aal/AudioMetaInfo.h"
 #include "aal/BiquadFilterPreset.h"
+#include "aal/IStreamFilePathProvider.h"
 #include "aal/Settings.h"
 #include "aal/SimpleTimedFader.h"
 #include "aal/System.h"
@@ -27,12 +30,28 @@
 
 namespace aal {
 
+namespace {
+
+/// Reads the metadata record of an asset the same way aal::AssetInfo does.
+const AudioMetaInfo* getAudioMetaInfo(const AssetInfo& info) {
+    const auto* header = static_cast<const AudioMetaHeader*>(info.mReader.getData());
+    if (header == nullptr)
+        return nullptr;
+    return reinterpret_cast<const AudioMetaInfo*>(header->mInfoOffset +
+                                                  reinterpret_cast<uintptr_t>(header));
+}
+
+}  // namespace
+
 bool SoundController::sChannelPriorityEnabled = true;
 bool SoundController::sUseAmplitudePeak;
-nn::atk::SoundArchivePlayer* SoundController::sSoundArchivePlayer = nullptr;
+nn::atk::SoundStartable* SoundController::sSoundArchivePlayer = nullptr;
 
 void SoundController::initPlayer() {
-    sSoundArchivePlayer = ATKAccessor::getSoundArchivePlayer();
+    // The sound archive player inherits SoundStartable, whose base is not modelled by the SDK
+    // header yet; its offset is zero, so the conversion is a no-op.
+    sSoundArchivePlayer =
+        reinterpret_cast<nn::atk::SoundStartable*>(ATKAccessor::getSoundArchivePlayer());
 }
 
 SoundController::SoundController()
@@ -64,6 +83,146 @@ void SoundController::initialize(sead::Heap* heap) {
         mFader = new (heap, 8) SimpleTimedFader(1.0f);
     if (mSoundHandle == nullptr)
         mSoundHandle = new (heap, 8) nn::atk::SoundHandle();
+}
+
+// NON_MATCHING: the type dispatch and fade branches are laid out differently and the default
+// member stores are scheduled differently; the initialised state is identical.
+bool SoundController::start(f32 fade_time, bool flag) {
+    if (mSoundHandle == nullptr)
+        return false;
+
+    if (mSoundHandle->mSound != nullptr)
+        mSoundHandle->mSound->Stop(0);
+
+    if (mAssetInfo == nullptr)
+        return false;
+
+    nn::atk::SoundStartable::StartInfo info;
+    if (mStartSampleOffset != 0) {
+        info.enableFlags |= 1;
+        info.sampleOffsetCount = 2;
+        info.sampleOffset = mStartSampleOffset;
+    }
+
+    const s32 type = AssetType(mAssetInfo->mCategory).getArray_();
+    if (type == AssetType::Stream) {
+        if (!startStreamSound_(&info, flag))
+            return false;
+    } else if (type == AssetType::Wave) {
+        if (!startWaveSound_(&info))
+            return false;
+    } else {
+        return false;
+    }
+
+    if (fade_time != 0.0f)
+        mFader->moveTo(0.0f, 0.0f);
+    mFader->moveTo(1.0f, fade_time);
+
+    mVolume = 1.0f;
+    if (mSoundHandle != nullptr && mFader != nullptr) {
+        const f32 volume = SimpleTimedFader::toCurvedValue(mFadeCurveType, mFader->getValue());
+        if (mSoundHandle->mSound != nullptr)
+            mSoundHandle->mSound->SetVolume(volume, 0);
+    }
+
+    mState = State::Playing;
+    return true;
+}
+
+bool SoundController::startWaveSound_(nn::atk::SoundStartable::StartInfo* info) const {
+    if (mAssetInfo == nullptr || mAssetInfo->mData == nullptr)
+        return false;
+
+    // Only raw wave files can be started through the wave sound handle.
+    if (*static_cast<const u32*>(mAssetInfo->mData) != 0x56415746)  // "FWAV"
+        return false;
+
+    info->enableFlags |= 0x40;
+    info->waveData = mAssetInfo->mData;
+    info->mChannelPriority = 0;
+
+    if (sSoundArchivePlayer != nullptr) {
+        if (sSoundArchivePlayer->StartSound(mSoundHandle, 0x1000001, info) !=
+            nn::atk::SoundStartable::StartResult_Success)
+            return false;
+    }
+
+    if (sChannelPriorityEnabled && mSoundHandle != nullptr) {
+        nn::atk::WaveSoundHandle handle(mSoundHandle);
+        if (handle.mSound != nullptr)
+            handle.mSound->SetChannelPriority(mChannelPriority);
+        handle.DetachSound();
+    }
+
+    return true;
+}
+
+// NON_MATCHING: the info and metadata pointers are kept in different registers, the channel-fill
+// loop is unrolled with a different addressing form and the minimum uses a different but
+// equivalent instruction; only register allocation, address computation and instruction selection
+// differ.
+bool SoundController::startStreamSound_(nn::atk::SoundStartable::StartInfo* info, bool flag) const {
+    if (mAssetInfo == nullptr)
+        return false;
+
+    info->enableFlags |= 0x420;
+
+    const AudioMetaInfo* meta = getAudioMetaInfo(*mAssetInfo);
+    if (meta != nullptr && (meta->mFlags & 0x2) != 0 && !mAssetInfo->mIgnorePrefetch &&
+        System::instance()->isDebugMode()) {
+        info->streamSoundInfo.streamData = mAssetInfo->mData;
+    }
+
+    sead::FixedSafeString<128> stream_path;
+    if (mAssetInfo->mStreamFilePathProvider != nullptr)
+        mAssetInfo->mStreamFilePathProvider->getStreamFilePath(&stream_path);
+    else
+        mAssetInfo->getStreamFilePath(&stream_path);
+    info->streamSoundInfo.filePath = stream_path.cstr();
+    info->streamSoundInfo.callback = mStreamRegionCallback;
+    info->streamSoundInfo.callbackParam = mStreamRegionCallbackParam;
+
+    if (meta != nullptr) {
+        info->streamTrackInfo.streamFlags = ((meta->mFlags & 0x10) >> 3) | 1;
+        info->streamTrackInfo.channelCount = meta->mChannelNum;
+    } else {
+        info->streamTrackInfo.streamFlags = 1;
+    }
+    info->streamTrackInfo.volume = 1.0f;
+
+    const s32 track_count = meta != nullptr ? meta->mTrackNum : 0;
+    s32 channel_index = 0;
+    for (s32 i = 0; i < 8 && i < track_count; ++i) {
+        info->streamTrackInfo.trackMask =
+            static_cast<u16>((info->streamTrackInfo.trackMask << 1) | 1);
+
+        AssetInfo::StreamTrack track;
+        mAssetInfo->getTrackParam(&track, i);
+
+        nn::atk::SoundStartable::StartInfo::StreamTrack& entry = info->streamTrackInfo.tracks[i];
+        entry.channelCount = static_cast<u8>(track.channelCount);
+        entry.mPan = 0;
+        entry.priority = 0x7f;
+        entry.volume =
+            static_cast<u8>(static_cast<s32>(sead::Mathf::min(track.volume, 1.0f) * 127.0f));
+
+        for (s32 channel = 0; channel < track.channelCount; ++channel)
+            entry.channels[channel] = static_cast<u8>(channel_index + channel);
+        channel_index += track.channelCount;
+    }
+
+    if (sSoundArchivePlayer != nullptr) {
+        nn::atk::SoundStartable::StartResult result;
+        if (flag)
+            result = sSoundArchivePlayer->PrepareSound(mSoundHandle, 0x1000000, info);
+        else
+            result = sSoundArchivePlayer->StartSound(mSoundHandle, 0x1000000, info);
+        if (result != nn::atk::SoundStartable::StartResult_Success)
+            return false;
+    }
+
+    return true;
 }
 
 void SoundController::finalize() {
