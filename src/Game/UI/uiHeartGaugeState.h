@@ -16,9 +16,9 @@ class HeartGaugeState {
     SEAD_SINGLETON_DISPOSER(HeartGaugeState)
 public:
     virtual ~HeartGaugeState();
-};
 
-/// Requests the heart gauge to be shown for the current life state.
-void FUN_7100949d28();
+    /// Sets the display flags the heart gauge starts the game with.
+    void setInitialDisplayFlags();
+};
 
 }  // namespace uking::ui

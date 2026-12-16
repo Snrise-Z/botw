@@ -3,6 +3,8 @@
 #include <basis/seadTypes.h>
 #include <container/seadListImpl.h>
 #include <container/seadOffsetList.h>
+#include <gfx/seadColor.h>
+#include <gfx/seadPrimitiveRenderer.h>
 #include <hostio/seadHostIONode.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
@@ -14,11 +16,6 @@
 
 #include "aal/IUnifiable.h"
 #include "aal/NamedObj.h"
-
-namespace sead {
-class Color4f;
-class PrimitiveDrawer;
-}  // namespace sead
 
 namespace aal {
 
@@ -41,7 +38,7 @@ public:
     /// Updates the shape's transform from the given actor matrix.
     void setActorMatrix(const sead::Matrix34f& matrix);
 
-    /// Writes the shape's position adjusted by the local position offset.
+    /// Returns the shape's position, adjusted by its position offset.
     void getPositionWithOffset(sead::Vector3f* out) const;
 
     virtual void setShapeParam(const sead::Vector3f& vec1, const sead::Vector3f& vec2, bool flag) {}
@@ -49,15 +46,18 @@ public:
     virtual void setRadius(f32 radius) {}
     virtual f32 getRadius() const { return 0.0f; }
     virtual void setVector(const sead::Vector3f& vector) {}
-    virtual const sead::Vector3f& getVector() const { return sead::Vector3f::zero; }
+    virtual sead::Vector3f& getVector() const {
+        return const_cast<sead::Vector3f&>(sead::Vector3f::zero);
+    }
     virtual void setUp(const sead::Vector3f& up) {}
     virtual const sead::Vector3f& getUp() const { return sead::Vector3f::ey; }
-    virtual void drawShape_(sead::PrimitiveDrawer& drawer, const sead::Color4f& color,
-                            f32 depth) const {}
 
     bool calcUnifiablePositions(const Listener& listener, sead::Vector3f* localPos,
                                 sead::Vector3f* anglePos) override;
+    virtual void drawShape_(sead::PrimitiveDrawer& drawer, const sead::Color4f& color,
+                            f32 scale) const {}
 
+public:
     sead::ListNode mListNode;        // 0x48
     sead::Matrix34f mMatrix;         // 0x58
     sead::Vector3f mPositionOffset;  // 0x88

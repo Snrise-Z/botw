@@ -25,10 +25,10 @@ public:
     void calcPosition(const sead::Vector3f& position, sead::Vector3f* out) const override;
     void setVector(const sead::Vector3f& vector) override;
     void drawShape_(sead::PrimitiveDrawer& drawer, const sead::Color4f& color,
-                    f32 depth) const override;
+                    f32 scale) const override;
 
     /// The vector spanning the segment; it can be updated in place.
-    sead::Vector3f& getVector() const { return mVector; }
+    sead::Vector3f& getVector() const override { return mVector; }
 
 protected:
     explicit ShapeSegment(const sead::SafeStringBase<char>& name)

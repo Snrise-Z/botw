@@ -65,7 +65,7 @@ void ShapeSegment::calcPosition(const sead::Vector3f& position, sead::Vector3f* 
 }
 
 void ShapeSegment::drawShape_(sead::PrimitiveDrawer& drawer, const sead::Color4f& color,
-                              f32 /*depth*/) const {
+                              f32 /*scale*/) const {
     if (mVector.x == 0.0f && mVector.y == 0.0f && mVector.z == 0.0f)
         return;
 
