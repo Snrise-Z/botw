@@ -2,9 +2,9 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadPtrArray.h>
-#include <prim/seadSafeString.h>
 #include "Game/UI/uiDurationTimer.h"
 #include "Game/UI/uiHeartGaugePart.h"
+#include "Game/UI/uiHeroSoulInfo.h"
 #include "Game/UI/uiMainScreenAppGaugePart.h"
 #include "Game/UI/uiScreenEx.h"
 #include "KingSystem/Utils/Types.h"
@@ -37,13 +37,6 @@ class MainScreenTempMeterPart;
 class MainScreenWeatherPart;
 class PaSensorPart;
 class PartBase;
-
-/// An actor name and the Divine Beast it belongs to; used to order the hero soul icons.
-struct HeroSoulInfo {
-    s32 mType;               // 0x00
-    sead::SafeString mName;  // 0x08
-};
-KSYS_CHECK_SIZE_NX150(HeroSoulInfo, 0x18);
 
 /// The main HUD screen: hearts, stamina, the minimap gauges and the message overlays.
 class ScreenMainScreen : public ScreenEx {

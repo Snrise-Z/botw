@@ -16,6 +16,7 @@ target_sources(uking PRIVATE
   uiHeroPathTrackLoader.cpp
   uiHeroPathTrackLoader.h
   uiHeartGaugePart.h
+  uiHeroSoulInfo.h
   uiItemBreakNewAnimPart.h
   uiItemIconPart.cpp
   uiItemIconPart.h
