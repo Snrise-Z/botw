@@ -1,5 +1,7 @@
 #include "Game/Actor/Event/Action/actionEventTalkEndAction.h"
 
+#include "KingSystem/System/UI/UI.h"
+
 namespace uking::action {
 
 EventTalkEndAction::EventTalkEndAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +13,7 @@ bool EventTalkEndAction::init_(sead::Heap* heap) {
 }
 
 void EventTalkEndAction::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mCloseRequested = false;
 }
 
 void EventTalkEndAction::leave_() {
@@ -21,7 +23,23 @@ void EventTalkEndAction::leave_() {
 void EventTalkEndAction::loadParams_() {}
 
 void EventTalkEndAction::calc_() {
-    ksys::act::ai::Action::calc_();
+    auto* ui = ksys::ui::UI::instance();
+
+    if (isFinished())
+        return;
+    if (isFailed())
+        return;
+
+    if (!ui->isMessageDialogOpen()) {
+        setFinished();
+        return;
+    }
+
+    if (mCloseRequested)
+        return;
+
+    mCloseRequested = true;
+    ui->closeMessageDialog();
 }
 
 }  // namespace uking::action

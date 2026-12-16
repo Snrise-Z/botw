@@ -28,6 +28,11 @@ public:
 
     static LinkTag* construct(const CreateArg& arg, sead::Heap* heap);
 
+    /// Returns whether the link tag's object no longer has any actors left in its gen group.
+    bool isObjectGenGroupDone() const;
+    /// Requests deletion of the link tag and marks its object as created.
+    void deleteAndMarkObjectCreated();
+
 private:
     /// Determines how the states of the watched links are combined.
     enum class Type : s8 {
