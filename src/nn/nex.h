@@ -10,10 +10,6 @@
 #include <nn/nex/DataStoreClientTemplate.h>
 #include <nn/nex/DataStorePreparePostParam.h>
 #include <nn/nex/GlobalVariables.h>
-#include <nn/nex/InstanceControl.h>
-#include <nn/nex/InstanceHolder.h>
-#include <nn/nex/InstanceTable.h>
-#include <nn/nex/InstantiationContext.h>
 #include <nn/nex/MemAllocator.h>
 #include <nn/nex/MemoryManager.h>
 #include <nn/nex/NgsFacade.h>
