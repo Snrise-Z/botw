@@ -28,6 +28,8 @@ public:
 
     bool isUiManagerFlagSet() const { return mUiManagerFlag; }
 
+    bool isOutsideDungeon() const { return mIsOutsideDungeon; }
+
     // Paths of the configuration files, set up once at startup.
     struct ConfigFilePaths {
         u32 _0;                                 // 0x00
