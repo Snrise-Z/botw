@@ -116,7 +116,9 @@ target_sources(uking PRIVATE
   actActorUtil.h
   actDragon.cpp
   actDragon.h
+  actEnemy.cpp
   actEnemy.h
+  actEnemyNavCostModifier.h
   actLastBoss.h
   actLastBossMgr.cpp
   actLastBossMgr.h

@@ -19,6 +19,9 @@ public:
     /// Returns a reference to the write cursor of the buffer slot at `index`.
     void*& getBufferPtr(s32 index);
 
+    /// Returns the number of bytes that are still free in the buffer slot at `index`.
+    u32 getFreeSize(s32 index) const;
+
     /// Rounds the write cursor of the buffer slot at `index` up to `alignment` bytes.
     void roundUpBuffer(s32 index, u32 alignment);
 };

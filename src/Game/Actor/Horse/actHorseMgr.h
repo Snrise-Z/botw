@@ -107,6 +107,9 @@ public:
     /// Handles the horse actor of the player's active horse having been created.
     void onActiveHorseCreated(ksys::act::Actor* actor);
 
+    /// Puts the registered horses to sleep before deleteAllActors removes the actors.
+    void sleepHorsesForDeleteAllActors(s32 reset_type);
+
     /// Returns whether @a proc is the horse the player currently owns.
     bool isActiveHorse(ksys::act::BaseProc* proc) const;
 
