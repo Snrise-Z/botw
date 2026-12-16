@@ -238,6 +238,10 @@ public:
 
     void setShaderAssignVariation(ModelEnum::ShaderAssignType assign_type, int value);
     void setXluZPrePassID(int id);
+    /// Clears @a attribute from the unit's attribute flags.
+    void resetAttribute(Attribute attribute) { mAttributeFlags.reset(attribute); }
+    /// Selects the frustum culling object the unit is culled against.
+    void setUnkIndex(u8 index) { mUnkIndex = index; }
     void enableReverseCulling(bool enable);
     void enableUserQueueFlag(int flag_index, bool enable);
     void enableRenderOption(ModelEnum::RenderOption option, bool enable);
