@@ -143,6 +143,8 @@ target_sources(uking PRIVATE
     actActorParamMgr.cpp
     actActorParamMgr.h
     actActorParts.h
+    actActorReset.cpp
+    actActorReset.h
     actActorSystem.cpp
     actActorSystem.h
     actActorTemplate.cpp
