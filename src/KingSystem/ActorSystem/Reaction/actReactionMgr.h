@@ -32,6 +32,9 @@ public:
     /// The actor that last triggered a chemical reaction.
     act::Actor* getChemicalProc() const { return mChemicalProc; }
 
+    /// The emitter that is used to emit sound link reactions.
+    ReactionSLinkEmitter* getSLinkEmitter() const { return mSLinkEmitter; }
+
 private:
     /* 0x28 */ act::Actor* mFieldProc = nullptr;
     /* 0x30 */ act::Actor* mHitProc = nullptr;
