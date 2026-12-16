@@ -4,6 +4,10 @@
 #include "KingSystem/ActorSystem/actActorBind.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace gsys {
+class Model;
+}  // namespace gsys
+
 namespace ksys::act {
 
 /// Binds a copy of another actor's bones.
@@ -11,6 +15,11 @@ class BoneCopyActorBind : public ActorBind {
 public:
     BoneCopyActorBind();
     virtual ~BoneCopyActorBind();
+
+    /// Allocates the bone entry array for @a model on @a heap.
+    void init(sead::Heap* heap, gsys::Model* model);
+    /// Releases the bone entry array.
+    void reset();
 
     struct Entry {
         /* 0x00 */ gsys::BoneAccessKeyEx mKeyA;

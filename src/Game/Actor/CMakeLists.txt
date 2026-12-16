@@ -22,6 +22,8 @@ target_sources(uking PRIVATE
   actActorPool.h
   actActorTimer.cpp
   actActorTimer.h
+  actArmorBase.cpp
+  actArmorBase.h
   actASEvents.cpp
   actASEvents.h
   actBeamBase.cpp
