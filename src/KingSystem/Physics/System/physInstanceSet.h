@@ -94,6 +94,8 @@ public:
     /// Removes every rigid body set and rigid body of the instance from the physics world.
     void removeFromWorld();
     void setSystemGroupHandler(SystemGroupHandler* handler);
+    /// Enables or disables the use of the system time factor on all of the instance's bodies.
+    void setUseSystemTimeFactor(bool enabled);
     SystemGroupHandler* getSystemGroupHandler(u32 layer) const {
         return mSystemGroupHandlers[layer];
     }
