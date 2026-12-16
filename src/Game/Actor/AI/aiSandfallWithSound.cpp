@@ -76,20 +76,22 @@ void SandfallWithSound::calc_() {
     updateSandfallAndBasinSounds();
 }
 
-// NON_MATCHING: the two create ids compared while validating the basin handle are held in
-// different registers; the instructions and logic are otherwise identical.
 void SandfallWithSound::updateSandfallAndBasinSounds() {
     ksys::act::Actor* actor = mActor;
 
     if (!isHandleValid(&mSandfallHandle)) {
         mSandfallHandle = ksys::snd::searchAndEmitSLink(actor, "Sandfall", false);
-        if (isHandleValid(&mSandfallHandle))
+        if (isHandleValid(&mSandfallHandle)) {
+            // xlink2::Event::getBitFlag() only exposes a const reference.
             const_cast<sead::BitFlag32&>(mSandfallHandle.getEvent()->getBitFlag()).resetBit(1);
+        }
     }
 
     if (isHandleValid(&mSandfallHandle)) {
         auto* event = static_cast<xlink2::EventSLink*>(mSandfallHandle.getEvent());
         if (auto* executor = event->getAliveAssetExecutor()) {
+            // xlink2::Handle shares aal::Handle's layout; the game's HandleSLink derives from
+            // aal::Handle, but the trimmed xlink2 header models it as xlink2::Handle.
             auto* sound_source =
                 reinterpret_cast<aal::Handle*>(executor->getHandle())->getSoundSource();
             if (sound_source && sound_source->getState() <= aal::SoundSource::State::Playing &&
@@ -99,11 +101,11 @@ void SandfallWithSound::updateSandfallAndBasinSounds() {
         }
     }
 
-    if (!isHandleValid(&mBasinHandle)) {
+    if (!isHandleValid(&mBasinHandle))
         mBasinHandle = ksys::snd::searchAndEmitSLink(actor, "Basin", false);
-        if (isHandleValid(&mBasinHandle))
-            static_cast<xlink2::EventSLink*>(mBasinHandle.getEvent())->setPos(mPos);
-    }
+
+    if (isHandleValid(&mBasinHandle))
+        static_cast<xlink2::EventSLink*>(mBasinHandle.getEvent())->setPos(mPos);
 }
 
 void SandfallWithSound::fadeSandfallAndBasinSounds() {
