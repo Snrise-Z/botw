@@ -54586,7 +54586,7 @@ Address,Quality,Size,Name
 0x000000710090af88,O,000028,_ZN5uking14SystemPauseMgrC1Ev
 0x000000710090afa4,O,000004,_ZN5uking14SystemPauseMgrD1Ev
 0x000000710090afa8,O,000004,_ZN5uking14SystemPauseMgrD0Ev
-0x000000710090afac,U,000004,uking::SystemPauseMgr::init
+0x000000710090afac,U,000004,_ZN5uking14SystemPauseMgr4initEv
 0x000000710090afb0,U,000152,uking::SystemPauseMgr::waitForOnUiActorMgrAndBlockSaveMaybe
 0x000000710090b048,U,000224,uking::SystemPauseMgr::stopNfpAndWaitForSaveMgr
 0x000000710090b128,U,000124,uking::SystemPauseMgr::waitForOnUiActorMgr
@@ -80640,15 +80640,15 @@ Address,Quality,Size,Name
 0x0000007100edb87c,O,000220,_ZN4ksys8GameTool14createInstanceEPN4sead4HeapE
 0x0000007100edb958,O,000064,_ZN4ksys8GameToolD1Ev
 0x0000007100edb998,U,000052,ksys::GameTool::dtorDelete
-0x0000007100edb9cc,U,000348,ksys::GameTool::m_2
+0x0000007100edb9cc,U,000348,_ZN4ksys8GameTool17updateDebugCameraEv
 0x0000007100edbb28,U,000144,GameTool::__auto0
-0x0000007100edbbb8,U,000544,ksys::GameTool::m_1
+0x0000007100edbbb8,U,000544,_ZN4ksys8GameTool6updateEv
 0x0000007100edbdd8,U,000864,ksys::GameTool::loadMapWaitPrintInfo
 0x0000007100edc138,O,000112,_ZNK4ksys12GameToolBase27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x0000007100edc1a8,O,000092,_ZNK4ksys12GameToolBase18getRuntimeTypeInfoEv
 0x0000007100edc204,O,000012,_ZNK4ksys8GameTool7getNameEv
 0x0000007100edc210,O,000012,_ZNK4ksys8GameTool9getJpNameEv
-0x0000007100edc21c,U,000052,GameTool::m_3
+0x0000007100edc21c,U,000052,_ZN4ksys8GameTool16copyCameraToBothEPvS1_S1_
 0x0000007100edc250,U,000008,GameTool::m4_return1
 0x0000007100edc258,U,000004,GameTool::m5_null
 0x0000007100edc25c,U,000004,GameTool::m6_null
@@ -93533,7 +93533,7 @@ Address,Quality,Size,Name
 0x00000071011fce8c,O,000432,_ZNK4ksys12OverlayArena26setBloodyMoonReasonForOom_Ev
 0x00000071011fd03c,M,000596,_ZN4ksys12OverlayArena11clearCachesEib
 0x00000071011fd290,M,000320,_ZN4ksys12OverlayArena12makeDualHeapEjRKN4sead14SafeStringBaseIcEENS1_4Heap13HeapDirectionEPNS_3res12ResourceUnitEb
-0x00000071011fd3d0,U,000232,OverlayArenaSystem::Struct1::b
+0x00000071011fd3d0,m,000232,_ZN4ksys12OverlayArena15freeCachedUnitsEj
 0x00000071011fd4b8,U,000212,
 0x00000071011fd58c,U,000192,
 0x00000071011fd64c,U,000016,
