@@ -20,7 +20,8 @@ public:
 
     void x(bool pause);
     void exitEventMaybe();
-    void x_5(Event* prev_event);
+    /// Resumes the event when returning from the previous (child) event.
+    void resumeFromPrevEvent(Event* prev_event);
 
     const sead::FixedSafeString<64>& getEventName() const { return mName; }
     const sead::FixedSafeString<128>& getEntryPointName() const { return mEntryPointName; }

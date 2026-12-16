@@ -76112,7 +76112,7 @@ Address,Quality,Size,Name
 0x0000007100db7898,U,000388,evt::EventFlowBase::x_6
 0x0000007100db7a1c,U,003604,evt::EventFlowBase::x_8
 0x0000007100db8830,U,000356,
-0x0000007100db8994,U,000128,evt::EventFlowBase::x_5
+0x0000007100db8994,U,000128,evt::EventFlowBase::resumeFromPrevEvent
 0x0000007100db8a14,U,000016,
 0x0000007100db8a24,U,000016,ksys::evt::Event::isPlaying
 0x0000007100db8a34,U,000128,ksys::evt::Event::printStatus
@@ -76223,13 +76223,13 @@ Address,Quality,Size,Name
 0x0000007100dbe600,U,000280,
 0x0000007100dbe718,U,000036,
 0x0000007100dbe73c,O,000288,_ZN4ksys3evt12EventFlowMgr4calcEb
-0x0000007100dbe85c,U,000752,EventFlowMgr::x_0
+0x0000007100dbe85c,U,000752,EventFlowMgr::updateActorSlots
 0x0000007100dbeb4c,O,000016,_ZN4ksys3evt12EventFlowMgr10loadSimpleERKN4sead14SafeStringBaseIcEES6_
 0x0000007100dbeb5c,m,001260,_ZN4ksys3evt12EventFlowMgr4loadERKN4sead14SafeStringBaseIcEES6_bbPNS2_4HeapE
 0x0000007100dbf048,O,000056,_ZN4ksys3evt12EventFlowMgr6unloadEPNS0_9EventFlowE
 0x0000007100dbf080,O,000564,_ZN4ksys3evt12EventFlowMgr16acquireEventFlowERKN4sead14SafeStringBaseIcEES6_
 0x0000007100dbf2b4,U,000600,
-0x0000007100dbf50c,U,000124,
+0x0000007100dbf50c,U,000124,EventFlowMgr::areAllEventFlowsUnloaded
 0x0000007100dbf588,O,000084,_ZNK4ksys3evt12EventFlowMgr21areAllEventFlowsReadyEv
 0x0000007100dbf5dc,O,000336,_ZN4ksys3evt12EventFlowMgr16findFreeStruct3AEPNS_3act5ActorE
 0x0000007100dbf72c,U,000076,EventFlowMgr::x
@@ -76242,7 +76242,7 @@ Address,Quality,Size,Name
 0x0000007100dc00e8,m,000260,_ZN4ksys3evt9EventFlowC1Ev
 0x0000007100dc01ec,O,000544,_ZN4ksys3evt9EventFlow20initAndAllocResourceEPN4sead4HeapERKNS2_14SafeStringBaseIcEES8_RKN2al9ByamlIterE
 0x0000007100dc040c,M,000868,_ZN4ksys3evt9EventFlow4initEb
-0x0000007100dc0770,U,000968,EventFlow::x_1
+0x0000007100dc0770,U,000968,EventFlow::prepareProcLinks
 0x0000007100dc0b38,U,000948,EventFlow::x
 0x0000007100dc0eec,U,000156,
 0x0000007100dc0f88,U,000216,EventFlow::x_0

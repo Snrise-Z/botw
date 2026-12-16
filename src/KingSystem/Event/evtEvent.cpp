@@ -117,7 +117,7 @@ void Event::initEventAndReport(bool update_active_event) {
         report_mgr->reportDebug(message, data);
     }
 
-    mFlowBase->m4();
+    mFlowBase->start();
     sCurrentEvent = nullptr;
 
     if (mFlags.isOn(Flag::ActivatesAwareness))

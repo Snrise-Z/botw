@@ -210,7 +210,7 @@ bool Context::calc() {
         getCurrentEvent()->exitEventMaybe();
 
     sCurrentEvent = getCurrentEvent();
-    getCurrentEvent()->x_5(prev_event);
+    getCurrentEvent()->resumeFromPrevEvent(prev_event);
 
     evfl::ActionDoneHandler& handler = getCurrentEventUnchecked()->mActionDoneHandler1;
     if (handler.IsFlowchart()) {
