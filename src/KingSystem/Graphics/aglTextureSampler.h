@@ -31,10 +31,21 @@ public:
     /// The sampler state; FlareFilter::Tex::refer adjusts the filters when it refers a texture.
     detail::SamplerObject mSamplerObject;  // 0x138
 
+    /// Selects which source component each output channel samples and marks the sampler dirty.
+    void setCompSel(TextureCompSel comp_sel0, TextureCompSel comp_sel1, TextureCompSel comp_sel2,
+                    TextureCompSel comp_sel3) {
+        mCompSel.mCompSel0 = static_cast<u8>(comp_sel0);
+        mCompSel.mCompSel1 = static_cast<u8>(comp_sel1);
+        mCompSel.mCompSel2 = static_cast<u8>(comp_sel2);
+        mCompSel.mCompSel3 = static_cast<u8>(comp_sel3);
+        mCompSelDirty |= 2;
+        setDirtyFlag(1);
+    }
+
 private:
     detail::CompSel mCompSel;       // 0x15c
     sead::Atomic<u32> mDirtyFlags;  // 0x160
-    u8 _164;                        // 0x164
+    u8 mCompSelDirty;               // 0x164
     const char* mDebugLabel;        // 0x168
 
 public:

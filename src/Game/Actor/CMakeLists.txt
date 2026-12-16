@@ -36,6 +36,7 @@ target_sources(uking PRIVATE
   actCollisionBodyIterator.h
   actCombatActor.h
   actCookResult.h
+  actCurrentCookResultHolder.h
   actDragonChallengeMgr.cpp
   actDragonChallengeMgr.h
   actDropData.h
@@ -53,6 +54,7 @@ target_sources(uking PRIVATE
   actGiantArmorChemicalState.h
   actGiantArmorDamageRateProvider.h
   actGiantPartBoneUnit.h
+  actGolemChemicalController.h
   actGuardian.h
   actGuardianAimBeamState.cpp
   actGuardianAimBeamState.h
@@ -61,6 +63,7 @@ target_sources(uking PRIVATE
   actHeroRelicBattleMessage.h
   actHorseRideInfo.cpp
   actHorseRideInfo.h
+  actLastBoss.cpp
   actLineBeam.cpp
   actLineBeam.h
   actLodNoCountTimer.h

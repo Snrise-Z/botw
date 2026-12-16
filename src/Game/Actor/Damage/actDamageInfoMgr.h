@@ -5,6 +5,7 @@
 #include <heap/seadDisposer.h>
 #include <thread/seadReadWriteLock.h>
 #include "Game/Actor/Damage/actDamageReactionTable.h"
+#include "Game/Actor/Damage/actMasterSwordEvilSourceList.h"
 #include "Game/Actor/Damage/actRegisteredEnemyList.h"
 #include "Game/Actor/Damage/actWizzrobeWeatherRequest.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
@@ -53,12 +54,16 @@ public:
         return mWizzrobeWeatherRequest;
     }
 
+    MasterSwordEvilSourceList& getMasterSwordEvilSourceList() { return mMasterSwordEvilSourceList; }
+
 private:
     /* 0x0028 */ u8 TEMP_8[0x5d0 - 0x28];
     /* 0x05d0 */ DamageReactionTable mReactionTable;
     /* 0x0630 */ u8 TEMP_630[0x790 - 0x630];
     /* 0x0790 */ WizzrobeWeatherRequest mWizzrobeWeatherRequest;
-    /* 0x0868 */ u8 TEMP_868[0xce0 - 0x868];
+    /* 0x0868 */ u8 TEMP_868[0xb90 - 0x868];
+    /* 0x0b90 */ MasterSwordEvilSourceList mMasterSwordEvilSourceList;
+    /* 0x0cd8 */ u8 TEMP_cd8[0xce0 - 0xcd8];
     /* 0x0ce0 */ RegisteredEnemyList mRegisteredEnemyList;
     /* 0x0d00 */ sead::ReadWriteLock mLock;
     /* 0x0db8 */ u8 TEMP_db8[0x11e4 - 0xdb8];
