@@ -129,6 +129,10 @@ public:
     /// Sets the matrix that the player will be placed at on the next frame (used for warps).
     void setNewPlayerMtx(const sead::Matrix34f& mtx);
 
+    /// Sets the player referenced by the accessor to the unequip-and-wait state.
+    /// @return whether the player was found and the state was set.
+    static bool setPlayerStateToUnequipAndWait(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// Stores the restart position and Y angle used when the player is restarted.
     static void setRestartBuf(const ksys::act::ActorLinkConstDataAccess& accessor, void* pos,
                               f32 angle);
