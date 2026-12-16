@@ -2,21 +2,15 @@
 
 #include <basis/seadTypes.h>
 
+#include "gsys/gsysModelRenderStateUpdateArg.h"
+
 namespace sead {
 class Heap;
 }
 
 namespace gsys {
 
-class G3dResMaterialEx;
-class ModelRenderState;
 struct ModelResourceSetupArg;
-
-/// The argument of IModelResourceCallback::onRenderStateUpdate.
-struct ModelRenderStateUpdateArg {
-    G3dResMaterialEx* mMaterial;     // 0x00
-    ModelRenderState* mRenderState;  // 0x08
-};
 
 /// Interface for a subsystem that wants to be notified when a ModelResource is created or
 /// destroyed.

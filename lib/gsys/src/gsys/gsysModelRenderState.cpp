@@ -11,6 +11,7 @@
 #include "gsys/gsysIModelResourceCallback.h"
 #include "gsys/gsysModelEnum.h"
 #include "gsys/gsysModelSharedResource.h"
+#include "gsys/gsysResMaterialParamArea.h"
 
 namespace gsys {
 
@@ -222,14 +223,15 @@ void ModelRenderState::update(G3dResMaterialEx* material, IModelResourceCallback
             alpha_test_value = *reinterpret_cast<const f32*>(info->pValues.Get());
 
         const char* const name = "gsys_alpha_test_ref_value";
-        nn::util::ResDic* dic = res_material->pParameterDic;
+        ResMaterialParamArea* params = reinterpret_cast<ResMaterialParamArea*>(res_material);
+        nn::util::ResDic* dic = params->pDic;
         if (dic != nullptr) {
             const s32 index = dic->FindIndex(name);
             if (index != nn::util::ResDic::Npos) {
                 const s32 entry_offset = 16 * index - 16;
-                const u16 value_index = *reinterpret_cast<const u16*>(
-                    res_material->pParameterEntries + 2 * entry_offset + 0x12);
-                res_material->pParameterValues[value_index] = alpha_test_value;
+                const u16 value_index =
+                    *reinterpret_cast<const u16*>(params->pEntryTable + 2 * entry_offset + 0x12);
+                params->pValues[value_index] = alpha_test_value;
             }
         }
         gc.mAlphaTestRefValue = alpha_test_value;

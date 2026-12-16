@@ -1,0 +1,21 @@
+#pragma once
+
+#include <basis/seadTypes.h>
+
+namespace nn::util {
+class ResDic;
+}
+
+namespace gsys {
+
+/// A view of the shader parameter data of an nn::g3d::ResMaterial, which the decompiled nnware
+/// header leaves unnamed.
+struct ResMaterialParamArea {
+    u8 _00[0x58];            // 0x00
+    const u8* pEntryTable;   // 0x58
+    nn::util::ResDic* pDic;  // 0x60
+    f32* pValues;            // 0x68
+    u8 _70[0x44];            // 0x70
+};
+
+}  // namespace gsys

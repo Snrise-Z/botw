@@ -24,6 +24,7 @@ add_library(gsys OBJECT
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGPUStressChecker.h
   include/gsys/gsysGraphics.h
+  include/gsys/gsysGraphicsContextFields.h
   include/gsys/gsysIModelMgrCallback.h
   include/gsys/gsysINamedObj.h
   include/gsys/gsysIProcessMeter.h
@@ -85,12 +86,14 @@ add_library(gsys OBJECT
   include/gsys/gsysModelRenderContext.h
   include/gsys/gsysModelRenderQueue.h
   include/gsys/gsysModelRenderState.h
+  include/gsys/gsysModelRenderStateUpdateArg.h
   include/gsys/gsysModelRenderUnit.h
   include/gsys/gsysModelRenderUnitNW.h
   include/gsys/gsysModelRenderUnitNodeArray.h
   include/gsys/gsysModelRenderUnitProcedural.h
   include/gsys/gsysModelRenderUnitSortNode.h
   include/gsys/gsysModelResource.h
+  include/gsys/gsysResMaterialParamArea.h
   include/gsys/gsysIModelRigObj.h
   include/gsys/gsysModelRig.h
   include/gsys/gsysModelScene.h
