@@ -21,6 +21,7 @@ target_sources(uking PRIVATE
     Cloth/physClothSet.h
     Constraint/physConstraint.cpp
     Constraint/physConstraint.h
+    Constraint/physFixedCs.h
     Constraint/physPulleyCsBreakChecker.cpp
     Constraint/physPulleyCsBreakChecker.h
     Constraint/physRangeLimitChecker.h
