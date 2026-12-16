@@ -2,14 +2,13 @@
 
 #include <gfx/seadPrimitiveRenderer.h>
 #include <math/seadMathCalcCommon.h>
+#include <math/seadRay.h>
 
 // sead::TextWriter exposes no accessors for the cursor, scale and colour it draws text with, so
 // the members are opened up for this translation unit.
 #define private public
 #include <gfx/seadTextWriter.h>
 #undef private
-
-#include "KingSystem/Utils/seadRay.h"
 
 #include "aal/AttenuationCulling.h"
 #include "aal/Curve3DDrawArg.h"
@@ -40,7 +39,7 @@ sead::Vector3f calcWorldPos(const sead::Viewport& viewport, const sead::Camera& 
                             const sead::Vector2f& screenPos) {
     sead::Ray<sead::Vector3f> ray;
     viewport.unprojectRay(&ray, screenPos, projection, camera);
-    return ray.getPoint(distance);
+    return ray.mOrigin + ray.mDirection * distance;
 }
 
 // Draws a line between the world positions corresponding to two screen positions.
@@ -54,10 +53,10 @@ void drawScreenLine(sead::PrimitiveDrawer* drawer, const sead::Viewport& viewpor
 
 }  // namespace
 
-// NON_MATCHING: identical logic; the compiler assigns the many stack temporaries of this large
-// function to different slots, chooses different registers for the viewport, projection and camera
-// arguments, and schedules the loads of the shared zero and colour constants differently, so only
-// register and stack slot assignment differ.
+// NON_MATCHING: the compiler emits a call to sqrtf and keeps the results of the marker/label
+// positions in different registers and stack slots than the original, which computed the square
+// root inline and scheduled the loads of the shared zero and colour constants differently; the
+// drawn values and the control flow are identical.
 void RollOffCurve3DDraw::draw3DGraph(const RollOffCurve& curve, sead::DrawContext* context,
                                      const sead::Camera& camera, const sead::Projection& projection,
                                      const sead::Viewport& viewport, const Curve3DDrawArg* arg) {
@@ -127,30 +126,28 @@ void RollOffCurve3DDraw::draw3DGraph(const RollOffCurve& curve, sead::DrawContex
     // unitDistance and the value with the graph's height.
     f32 prevDistance = 0.0f;
     f32 prevValue = curve.interpolate(0.0f);
-    if (arg->sampleCount > 0) {
-        for (s32 i = 0; i <= arg->sampleCount; ++i) {
-            const f32 distance = curve.getRefDistance() +
-                                 span * static_cast<f32>(i) / static_cast<f32>(arg->sampleCount);
-            f32 value = curve.interpolate(distance);
-            sead::Color4f color = arg->color0;
-            if (cullingDistance > 0.0f) {
-                const f32 gain = AttenuationCulling::calcCullingGain(distance, cullingDistance,
-                                                                     arg->cullingMargin);
-                if (gain < 1.0f) {
-                    value *= gain;
-                    color = arg->color1;
-                }
+    for (s32 i = 0; i <= arg->sampleCount; ++i) {
+        const f32 distance = curve.getRefDistance() +
+                             span * static_cast<f32>(i) / static_cast<f32>(arg->sampleCount);
+        f32 value = curve.interpolate(distance);
+        sead::Color4f color = arg->color0;
+        if (cullingDistance > 0.0f) {
+            const f32 gain =
+                AttenuationCulling::calcCullingGain(distance, cullingDistance, arg->cullingMargin);
+            if (gain < 1.0f) {
+                value *= gain;
+                color = arg->color1;
             }
-
-            drawScreenLine(&drawer, viewport, camera, projection, rayDistance,
-                           {screenPos.x + prevDistance / arg->unitDistance * arg->graphSizeX,
-                            screenPos.y + prevValue * arg->graphSizeY},
-                           {screenPos.x + distance / arg->unitDistance * arg->graphSizeX,
-                            screenPos.y + value * arg->graphSizeY},
-                           color);
-            prevDistance = distance;
-            prevValue = value;
         }
+
+        drawScreenLine(&drawer, viewport, camera, projection, rayDistance,
+                       {screenPos.x + prevDistance / arg->unitDistance * arg->graphSizeX,
+                        screenPos.y + prevValue * arg->graphSizeY},
+                       {screenPos.x + distance / arg->unitDistance * arg->graphSizeX,
+                        screenPos.y + value * arg->graphSizeY},
+                       color);
+        prevDistance = distance;
+        prevValue = value;
     }
 
     // Marker for the reference distance, if the graph is zoomed in enough.
@@ -220,7 +217,7 @@ void RollOffCurve3DDraw::draw3DGraph(const RollOffCurve& curve, sead::DrawContex
         sead::FixedSafeString<128> text;
         text.format("%.2f", value);
         printLabel(text, screenPos.x + rangeRatio * arg->graphSizeX,
-                   screenPos.y + sead::Mathf::max(value * arg->graphSizeY, prevValue));
+                   screenPos.y + sead::Mathf::max(value * arg->graphSizeY, 20.0f));
     } else {
         sead::FixedSafeString<16> sub;
         if (arg->markerDistanceRatio >= 1.0f)
@@ -233,7 +230,7 @@ void RollOffCurve3DDraw::draw3DGraph(const RollOffCurve& curve, sead::DrawContex
         sead::FixedSafeString<128> text;
         text.format("%.2f(%s)", markerValue, sub.cstr());
         printLabel(text, screenPos.x + markerRatio * arg->graphSizeX,
-                   screenPos.y + sead::Mathf::max(markerValue * arg->graphSizeY, markerRatio));
+                   screenPos.y + sead::Mathf::max(markerValue * arg->graphSizeY, 20.0f));
     }
 
     {
