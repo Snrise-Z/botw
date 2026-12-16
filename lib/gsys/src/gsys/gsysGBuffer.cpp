@@ -9,9 +9,10 @@ GBuffer::GBuffer() {
 
 GBuffer::~GBuffer() = default;
 
-// NON_MATCHING: the compiler keeps an extra byte-offset induction variable for the arrays and
-// recomputes the two colour target index fields with separate byte stores instead of one halfword
-// store; the switch cases and the values stored are identical.
+// NON_MATCHING: the compiler keeps an extra byte-offset induction variable for the arrays, hoists
+// the base of the colour target index fields and stores those two fields with separate byte
+// stores instead of one halfword store, and allocates registers differently; the switch cases and
+// the values stored are identical.
 void GBuffer::initialize(sead::Heap* heap) {
     for (s32 i = 0; i != 5; ++i) {
         switch (static_cast<BufferType>(i)) {
