@@ -3,6 +3,7 @@
 #include <new>
 
 #include <common/aglDrawContext.h>
+#include <common/aglRenderBuffer.h>
 #include <gfx/seadFrameBuffer.h>
 #include <gfx/seadViewport.h>
 #include <gsys/gsysShaderContext.h>
