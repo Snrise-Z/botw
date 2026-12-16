@@ -53,13 +53,12 @@ void EquipStand::enter_(ksys::act::ai::InlineParamPack* params) {
 
     clearAttentionState();
 
-    auto* actor = mActor;
-    ksys::act::disableAttClient(actor, mTakeOutAttKey_s);
+    ksys::act::disableAttClient(mActor, mTakeOutAttKey_s);
     if (is_occupied) {
-        ksys::act::disableAttClient(actor, mDisplayAttKey_s);
+        ksys::act::disableAttClient(mActor, mDisplayAttKey_s);
         changeChild("飾り生成");
     } else {
-        ksys::act::enableAttClient(actor, mDisplayAttKey_s);
+        ksys::act::enableAttClient(mActor, mDisplayAttKey_s);
         changeChild("待機");
     }
 
@@ -105,9 +104,8 @@ void EquipStand::calc_() {
         }
 
         clearAttentionState();
-        auto* actor = mActor;
-        ksys::act::disableAttClient(actor, mTakeOutAttKey_s);
-        ksys::act::disableAttClient(actor, mDisplayAttKey_s);
+        ksys::act::disableAttClient(mActor, mTakeOutAttKey_s);
+        ksys::act::disableAttClient(mActor, mDisplayAttKey_s);
         changeChild("飾る");
         return;
     }
@@ -115,15 +113,13 @@ void EquipStand::calc_() {
     if (isCurrentChild("飾る")) {
         if (child->isFinished()) {
             clearAttentionState();
-            auto* actor = mActor;
-            ksys::act::enableAttClient(actor, mTakeOutAttKey_s);
-            ksys::act::disableAttClient(actor, mDisplayAttKey_s);
+            ksys::act::enableAttClient(mActor, mTakeOutAttKey_s);
+            ksys::act::disableAttClient(mActor, mDisplayAttKey_s);
             changeChild("飾り待機");
         } else if (child->isFailed()) {
             clearAttentionState();
-            auto* actor = mActor;
-            ksys::act::disableAttClient(actor, mTakeOutAttKey_s);
-            ksys::act::enableAttClient(actor, mDisplayAttKey_s);
+            ksys::act::disableAttClient(mActor, mTakeOutAttKey_s);
+            ksys::act::enableAttClient(mActor, mDisplayAttKey_s);
             changeChild("待機");
         }
         return;
@@ -135,9 +131,8 @@ void EquipStand::calc_() {
             return;
 
         clearAttentionState();
-        auto* actor = mActor;
-        ksys::act::disableAttClient(actor, mTakeOutAttKey_s);
-        ksys::act::disableAttClient(actor, mDisplayAttKey_s);
+        ksys::act::disableAttClient(mActor, mTakeOutAttKey_s);
+        ksys::act::disableAttClient(mActor, mDisplayAttKey_s);
         changeChild("飾りゲット");
         return;
     }
@@ -145,9 +140,8 @@ void EquipStand::calc_() {
     if (isCurrentChild("飾り生成")) {
         if (child->isFinished() || child->isFailed()) {
             clearAttentionState();
-            auto* actor = mActor;
-            ksys::act::enableAttClient(actor, mTakeOutAttKey_s);
-            ksys::act::disableAttClient(actor, mDisplayAttKey_s);
+            ksys::act::enableAttClient(mActor, mTakeOutAttKey_s);
+            ksys::act::disableAttClient(mActor, mDisplayAttKey_s);
             changeChild("飾り待機");
         }
         return;
@@ -156,9 +150,8 @@ void EquipStand::calc_() {
     if (isCurrentChild("飾りゲット")) {
         if (child->isFinished() || child->isFailed()) {
             clearAttentionState();
-            auto* actor = mActor;
-            ksys::act::disableAttClient(actor, mTakeOutAttKey_s);
-            ksys::act::enableAttClient(actor, mDisplayAttKey_s);
+            ksys::act::disableAttClient(mActor, mTakeOutAttKey_s);
+            ksys::act::enableAttClient(mActor, mDisplayAttKey_s);
             changeChild("待機");
         }
     }
@@ -189,9 +182,8 @@ bool EquipStand::handleMessage_(const ksys::Message& message) {
     if (!uking::act::isEquipStandSlotOccupied(*mEquipStandSlot_m)) {
         mDisplayChildLink.mProcLink.reset();
         clearAttentionState();
-        auto* actor = mActor;
-        ksys::act::disableAttClient(actor, mTakeOutAttKey_s);
-        ksys::act::disableAttClient(actor, mDisplayAttKey_s);
+        ksys::act::disableAttClient(mActor, mTakeOutAttKey_s);
+        ksys::act::disableAttClient(mActor, mDisplayAttKey_s);
         changeChild("飾りゲット");
         return true;
     }
@@ -202,7 +194,7 @@ bool EquipStand::handleMessage_(const ksys::Message& message) {
     if (!actor || !sead::IsDerivedFrom<ksys::act::Actor>(actor))
         return false;
 
-    return uking::ai::handleGetItemMessage(message, &mAttentionBinder, mActor, actor);
+    return uking::ai::handleGetItemMessage(message, mAttentionBinder, mActor, actor);
 }
 
 void EquipStand::loadParams_() {
