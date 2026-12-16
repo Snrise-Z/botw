@@ -6,6 +6,7 @@
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Event/evtActorCreateArg.h"
+#include "KingSystem/Event/evtActorSearchResult.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -34,15 +35,6 @@ class ActionBase;
 class ActorBinding;
 class ActorManager;
 class Query;
-
-/// The actor that was found by ActorBase::findActorInWorld(), and how the search ended.
-struct ActorSearchResult {
-    /// The actor that was found; null when no actor was found.
-    act::Actor* actor = nullptr;  // 0x00
-    /// 0 = found, 1 = searching, 2 = not found.
-    s32 status = 1;  // 0x08
-};
-KSYS_CHECK_SIZE_NX150(ActorSearchResult, 0x10);
 
 /// Base class for the actors that belong to an event.
 ///
