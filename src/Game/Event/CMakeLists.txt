@@ -3,6 +3,7 @@ target_sources(uking PRIVATE
   eventAction.h
   eventActor.cpp
   eventActor.h
+  eventDemoCall.h
   eventEventPlayer.h
   eventEventPlayerFlowchart.h
   eventEventPlayerMovie.h
