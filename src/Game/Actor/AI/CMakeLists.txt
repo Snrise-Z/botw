@@ -2687,6 +2687,7 @@ target_sources(uking PRIVATE
   behaviorGiantDownReaction.cpp
   behaviorGiantDownReaction.h
   behaviorGiantEyeBlink.h
+  behaviorGiantGuardWeakPoint.cpp
   behaviorGiantGuardWeakPoint.h
   behaviorGiantWeaponGrabAS.h
   behaviorGreatGoddesStatueLightEffect.h
@@ -2696,6 +2697,7 @@ target_sources(uking PRIVATE
   behaviorGuardTgtControl.h
   behaviorGuardToTargetBarrier.h
   behaviorHideLifeGage.h
+  behaviorHitIceBlockBreak.cpp
   behaviorHitIceBlockBreak.h
   behaviorHorseAttackBehavior.cpp
   behaviorHorseAttackBehavior.h
