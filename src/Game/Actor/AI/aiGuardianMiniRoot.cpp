@@ -6,6 +6,10 @@ GuardianMiniRoot::GuardianMiniRoot(const InitArg& arg) : EnemyRoot(arg) {}
 
 GuardianMiniRoot::~GuardianMiniRoot() = default;
 
+void* GuardianMiniRoot::MessageSender::getUserData() {
+    return &mPayload;
+}
+
 bool GuardianMiniRoot::init_(sead::Heap* heap) {
     return EnemyRoot::init_(heap);
 }
