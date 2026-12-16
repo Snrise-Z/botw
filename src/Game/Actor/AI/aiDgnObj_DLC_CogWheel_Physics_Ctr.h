@@ -14,8 +14,12 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    bool handleMessage_(const ksys::Message& message) override;
 
 protected:
+    void calc_() override;
+    void updateAttackEnabledByGearState();
+
     // static_param at offset 0x38
     const bool* mStateRot_s{};
 };

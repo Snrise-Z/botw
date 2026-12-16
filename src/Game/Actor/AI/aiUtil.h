@@ -320,6 +320,11 @@ void startThrownPhysics(ksys::act::Actor* actor, s32 damage, s32 reaction_level,
 /// Stops physics-driven throwing for @a actor.
 void stopThrownPhysics(ksys::act::Actor* actor);
 
+/// Deletes @a actor and creates the drop/emit objects for it, forwarding @a emit_type to
+/// Actor::deleteAndCreateDropAndEmit. Does nothing for actors that are already being deleted or
+/// that have no emit to perform.
+void callDeleteAndCreateDropAndEmit(ksys::act::Actor* actor, int emit_type);
+
 }  // namespace uking::ai
 
 /// Returns whether the point @a pos is visible from the current look-at camera within @a radius.
