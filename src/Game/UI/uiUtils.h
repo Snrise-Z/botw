@@ -400,12 +400,12 @@ void showQuestStarted(ksys::qst::Quest* quest);
 void showQuestStepUpdated(ksys::qst::Quest* quest);
 void showQuestCompleted(ksys::qst::Quest* quest);
 bool isQuestNameOpening();
-void FUN_7100a1df38(bool value);
+void setWasMenuEverOpened(bool value);
 bool isUiMenuModeActive();
 void requestPouchMenuOpen();
 void requestItemMenuOpen();
-void FUN_7100a99130();
-void FUN_7100a99150();
+void clearPouchCursor();
+void openMenuTab();
 bool checkSomeFlagImpl();
 
 /// Advances the UI manager to the next frame.

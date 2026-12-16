@@ -52021,7 +52021,7 @@ Address,Quality,Size,Name
 0x000000710084f780,U,000008,uking::act::PlayerBase::isPlayingWeaponThrowChargeOrThrowAS
 0x000000710084f788,U,000008,uking::act::PlayerBase::isPlayingWeaponThrowAS
 0x000000710084f790,U,000008,uking::act::PlayerBase::isPlayingHorseBowEndUpperAS
-0x000000710084f798,U,000012,uking::act::PlayerBase::m184
+0x000000710084f798,U,000012,uking::act::PlayerBase::isBowChargeActive
 0x000000710084f7a4,U,000012,uking::act::PlayerBase::isHangingOnWall
 0x000000710084f7b0,U,000012,uking::act::PlayerBase::isClimbing
 0x000000710084f7bc,U,000012,uking::act::PlayerBase::isOnLadder
@@ -81489,7 +81489,7 @@ Address,Quality,Size,Name
 0x0000007100efba38,U,000008,WeaponBase::m158
 0x0000007100efba40,U,000004,nullsub_4075
 0x0000007100efba44,O,000008,_ZN4ksys3act10WeaponBase4m183Ev
-0x0000007100efba4c,O,000008,_ZN4ksys3act10WeaponBase4m184Ev
+0x0000007100efba4c,O,000008,_ZN4ksys3act10WeaponBase17isBowChargeActiveEv
 0x0000007100efba54,U,000008,WeaponBase::m194
 0x0000007100efba5c,U,000008,WeaponBase::m195
 0x0000007100efba64,O,000008,_ZN4ksys3act10WeaponBase4m196Ev
