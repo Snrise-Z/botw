@@ -29,6 +29,7 @@ target_sources(uking PRIVATE
   uiItemSpIconListPart.h
   uiItemSpIconNumPart.h
   uiItemUtil.cpp
+  uiJpegTextureResource.cpp
   uiJpegTextureResource.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
