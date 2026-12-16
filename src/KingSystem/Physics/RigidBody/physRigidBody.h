@@ -545,6 +545,7 @@ public:
     void setExcludeFromRayCasts() { mFlags.set(Flag::ExcludeFromRayCasts); }
     void resetExcludeFromRayCasts() { mFlags.reset(Flag::ExcludeFromRayCasts); }
     void setNoCollisionResponse() { mFlags.set(Flag::NoCollisionResponse); }
+    void resetNoCollisionResponse() { mFlags.reset(Flag::NoCollisionResponse); }
 
     hkpRigidBody* getHkBody() const { return mHkBody; }
 
