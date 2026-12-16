@@ -13,7 +13,7 @@ namespace ksys::res {
 class TextureHandleMgrTaskData : public ksys::TaskData {
     SEAD_RTTI_OVERRIDE(TextureHandleMgrTaskData, TaskData)
 public:
-    u32 mFlags = 0;                           // 0x08
+    u32 mFlags = 0x1000001;                   // 0x08
     u8 _0c = 0;                               // 0x0c
     u64 _10 = 0;                              // 0x10
     u64 _18 = 0;                              // 0x18
