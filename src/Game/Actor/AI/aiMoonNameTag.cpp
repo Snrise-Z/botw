@@ -14,7 +14,7 @@ bool MoonNameTag::init_(sead::Heap* heap) {
 }
 
 void MoonNameTag::enter_(ksys::act::ai::InlineParamPack* params) {
-    mActor->m107();
+    mActor->refreshState();
 
     if (static_cast<int>(ksys::world::Manager::instance()->getTimeMgr()->getMoonType()) ==
         *mMoonNameType_m)
@@ -24,7 +24,7 @@ void MoonNameTag::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void MoonNameTag::calc_() {
-    mActor->m107();
+    mActor->refreshState();
 
     if (static_cast<int>(ksys::world::Manager::instance()->getTimeMgr()->getMoonType()) ==
         *mMoonNameType_m) {

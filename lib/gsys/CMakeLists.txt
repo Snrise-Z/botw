@@ -93,6 +93,7 @@ add_library(gsys OBJECT
   include/gsys/gsysIModelRigObj.h
   include/gsys/gsysModelRig.h
   include/gsys/gsysModelScene.h
+  include/gsys/gsysModelSceneAreaEnv.h
   include/gsys/gsysModelSceneConfig.h
   include/gsys/gsysModelShaderProgram.h
   include/gsys/gsysIModelProcedural.h
@@ -129,14 +130,15 @@ add_library(gsys OBJECT
   include/gsys/gsysSpotLight.h
   include/gsys/gsysSystemJob.h
   include/gsys/gsysSystemTask.h
-  include/gsys/gsysViewer.h
   include/gsys/gsysVfxDrawProcedural.h
+  include/gsys/gsysViewer.h
   include/gsys/gsysXluZPrePass.h
   include/nn/g3d/AnimFrameCtrl.h
   include/nn/g3d/AnimObj.h
   include/nn/g3d/AnimObjBufferInfo.h
   include/nn/g3d/BoneVisibilityAnimObj.h
   include/nn/g3d/MaterialAnimObj.h
+  include/nn/g3d/ModelAnimObj.h
   include/nn/g3d/ModelObjResView.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
@@ -225,6 +227,7 @@ add_library(gsys OBJECT
   src/gsys/gsysOfxRig.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysOutline.cpp
+  src/gsys/gsysPartialSkeletalAnmBase.cpp
   src/gsys/gsysParticleCS.cpp
   src/gsys/gsysParticleConfig.cpp
   src/gsys/gsysParticleMgr.cpp
@@ -240,8 +243,8 @@ add_library(gsys OBJECT
   src/gsys/gsysSpotLight.cpp
   src/gsys/gsysSystemJob.cpp
   src/gsys/gsysSystemTask.cpp
-  src/gsys/gsysViewer.cpp
   src/gsys/gsysVfxDrawProcedural.cpp
+  src/gsys/gsysViewer.cpp
   src/gsys/gsysXluZPrePass.cpp
 )
 

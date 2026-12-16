@@ -300,6 +300,10 @@ bool actionPathMatchesAnyTimelineNode(const sead::SafeString& path, const sead::
 bool actionPathHasTimelineNode(const sead::SafeString& path, const sead::SafeString& node,
                                bool* out_is_rain_shelter);
 
+/// @return whether @a actor is dead or is on its way out (fading out to be deleted).
+/// The body (0x710072b8e8) has not been decompiled yet; only its signature is known.
+bool isActorDeadOrDying(ksys::act::Actor* actor);
+
 /// @return whether the actors tracked by @a link_a and @a link_b are within @a dist of each
 /// other.
 bool isLinkWithinDistOfLink(f32 dist, ksys::act::BaseProcLink* link_a,
@@ -323,6 +327,9 @@ void resetTgtBodyFromParamByName(ksys::act::Actor* actor, const sead::SafeString
 
 /// Sets whether the actor's targeting (Tg) should ignore obstacles.
 void setTgIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
+
+/// Sets whether the actor's AT (attack) collision should ignore obstacles.
+void setAtIgnoreObstacle(ksys::act::Actor* actor, bool ignore);
 
 /// Disables all of @a actor's attention clients and makes its target body contact layer
 /// query-only.

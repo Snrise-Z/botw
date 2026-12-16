@@ -5,9 +5,8 @@
 #include "KingSystem/World/worldDefines.h"
 #include "KingSystem/World/worldJob.h"
 
-/// Undecompiled free function at 0x71010eb5e8 (name is a placeholder); rerolls the wind power
-/// multiplier of every climate.
-void climateStuff();
+/// Undecompiled free function at 0x71010eb5e8; rerolls the wind direction type of every climate.
+void rerollClimateWindDirections();
 
 namespace ksys::world {
 
@@ -35,10 +34,18 @@ public:
     void loadInfo();
     WeatherType rollNewWeather(Climate climate);
     bool isGetPlayerStole2() const;
-    bool x_0();
+
+    /// Packs the weather table into the climateWeather arrays and saves them to game data.
+    /// (0x71010eab84, not decompiled yet.)
+    void saveClimateWeather();
     void calcNewWeathers();
-    void calc_x();
-    void calc_x_0();
+
+    /// Builds the current weather forecast (mCurrentWeathers) from the weather table for the
+    /// current climate and time of day. (0x71010ead50, not decompiled yet.)
+    void calcForecastWeather();
+
+    /// Updates the far-lightning position and state. (0x71010ec92c, not decompiled yet.)
+    void calcLightning();
 
     /// Applies the weather effect of the given type.
     /// The body (0x71010ec8b8) has not been decompiled yet; only its signature is known.
@@ -55,9 +62,7 @@ public:
     /// The body (0x71010edf9c) has not been decompiled yet; only its signature is known.
     bool isSnowing() const;
 
-    // TODO names: useful accessors used by the main screen weather part. Only getTime already
-    // matches its function-list row; getForecastWeather, isBelowFreezing and getWeatherState are
-    // still listed there under the placeholder names x_6, x_7 and x_8.
+    // Useful accessors used by the main screen weather part.
     WeatherType getForecastWeather(s32 index) const;  // 0x71010eb400
     bool isBelowFreezing() const;                     // 0x71010ec850
     WeatherType getWeatherState() const;              // 0x71010ebbf8

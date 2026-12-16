@@ -103,7 +103,7 @@ void OnUiActorMgr::setupPlayerActorEquipment() {
     equipPlayerArmorsAndPortableUnit();
 
     if (mPlayerArmors)
-        mPlayerArmors->x_36();
+        mPlayerArmors->refreshArmorActors();
 
     mWeaponTimer.reset(30.0f);
     mFlags |= 0x10;
@@ -386,7 +386,7 @@ void OnUiActorMgr::releaseUiPlayer() {
 }
 
 bool OnUiActorMgr::hasNoPendingArmorCreate() {
-    return !mPlayerArmors || mPlayerArmors->x_25();
+    return !mPlayerArmors || mPlayerArmors->hasNoPendingArmorCreate();
 }
 
 // NON_MATCHING: the compiler places the temporary message type at a different stack slot and uses
@@ -425,7 +425,7 @@ void OnUiActorMgr::update() {
         updateUiPlayerWeaponPoseMaybe();
     }
 
-    mPlayerArmors->x_28();
+    mPlayerArmors->updateCreatedArmors();
     updateCameraInterpolation();
     updateUiPlayerRotation();
 }
@@ -474,35 +474,35 @@ void OnUiActorMgr::equipArmor(const sead::SafeString& name, bool mark_pending) {
         // The head armor actors exist in two variants: the one whose name ends with "_B" has the
         // mantle, and it is required as soon as the upper armor uses a mantle.
         if (ksys::act::getArmorHeadMantleType(ksys::act::InfoData::instance(), name.cstr()) == 2 &&
-            mPlayerArmors->x_5() >= 1 && !name.endsWith("_B")) {
+            mPlayerArmors->getUpperUseMantleType() >= 1 && !name.endsWith("_B")) {
             sead::FormatFixedSafeString<32> name_b("%s_B", name.cstr());
-            mPlayerArmors->x_32(0, name_b.cstr(), mArmorDyeColor,
-                                ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(),
-                                mark_pending);
+            mPlayerArmors->requestCreateArmor(
+                0, name_b.cstr(), mArmorDyeColor,
+                ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), mark_pending);
             mArmorDyeColor = 0xffffffff;
             return;
         }
     } else if (profile_str == "ArmorUpper") {
-        if (mPlayerArmors->x_24()) {
+        if (mPlayerArmors->hasHeadMantle()) {
             const s32 mantle_type =
                 ksys::act::getArmorUpperUseMantleType(ksys::act::InfoData::instance(), name.cstr());
 
             sead::FixedSafeString<32> head_name;
-            mPlayerArmors->x_3(0, &head_name);
+            mPlayerArmors->getArmorName(0, &head_name);
 
             if (mantle_type >= 1) {
-                if (mPlayerArmors->x_23() == 2 && !head_name.endsWith("_B")) {
+                if (mPlayerArmors->getHeadMantleType() == 2 && !head_name.endsWith("_B")) {
                     head_name.append("_B");
-                    mPlayerArmors->x_32(0, head_name.cstr(), mPlayerArmors->x_4(0),
-                                        ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(),
-                                        false);
+                    mPlayerArmors->requestCreateArmor(
+                        0, head_name.cstr(), mPlayerArmors->getArmorDyeColor(0),
+                        ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), false);
                 }
             } else if (mantle_type == 0) {
                 if (head_name.endsWith("_B")) {
                     head_name.removeSuffix("_B");
-                    mPlayerArmors->x_32(0, head_name.cstr(), mPlayerArmors->x_4(0),
-                                        ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(),
-                                        false);
+                    mPlayerArmors->requestCreateArmor(
+                        0, head_name.cstr(), mPlayerArmors->getArmorDyeColor(0),
+                        ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), false);
                 }
             }
         }
@@ -519,8 +519,9 @@ void OnUiActorMgr::equipArmor(const sead::SafeString& name, bool mark_pending) {
         return;
     }
 
-    mPlayerArmors->x_32(slot, name.cstr(), mArmorDyeColor,
-                        ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), mark_pending);
+    mPlayerArmors->requestCreateArmor(slot, name.cstr(), mArmorDyeColor,
+                                      ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(),
+                                      mark_pending);
     mArmorDyeColor = 0xffffffff;
 }
 
