@@ -59584,7 +59584,7 @@ Address,Quality,Size,Name
 0x0000007100a18314,U,000008,uking::ui::ScreenMainScreen::dtorDelete_thunk110
 0x0000007100a1831c,U,000052,uking::ui::ScreenMainScreen::getLayoutName_
 0x0000007100a18350,U,000276,uking::ui::ScreenMainScreen::doBuildLayout_
-0x0000007100a18464,U,003720,uking::ui::ScreenMainScreen::initializeImpl
+0x0000007100a18464,M,003720,_ZN5uking2ui16ScreenMainScreen14initializeImplEPN4sead4HeapE
 0x0000007100a192ec,U,000208,uking::ui::findControlWithParentLayoutTyped
 0x0000007100a193bc,U,000448,uking::ui::findControlByNameTyped
 0x0000007100a1957c,U,000016,uking::ui::ScreenMainScreen::setArrowCount
