@@ -80931,7 +80931,7 @@ Address,Quality,Size,Name
 0x0000007100ee6ee0,U,000648,
 0x0000007100ee7168,U,000352,
 0x0000007100ee72c8,U,001376,PlacementObj::getNameAndUniqueName
-0x0000007100ee7828,U,000044,ksys::act::Actor::getPlacementNameAndUniqueName
+0x0000007100ee7828,O,000044,_ZNK4ksys3act5Actor29getPlacementNameAndUniqueNameEPN4sead22BufferedSafeStringBaseIcEES5_
 0x0000007100ee7854,U,000044,
 0x0000007100ee7880,O,000012,_ZN4ksys3act19getDefaultDropActorEv
 0x0000007100ee788c,U,000036,Actor::createDrops

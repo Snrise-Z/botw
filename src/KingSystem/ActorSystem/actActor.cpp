@@ -5,6 +5,7 @@
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/ActorSystem/actChemical.h"
 #include "KingSystem/ActorSystem/aiRootAi.h"
+#include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Mii/miiHylianInfo.h"
 #include "KingSystem/Physics/System/physInstanceSet.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
@@ -324,6 +325,15 @@ s32 Actor::getFieldBodyGroupId() const {
         id = -1;
 
     return id;
+}
+
+void Actor::getPlacementNameAndUniqueName(sead::BufferedSafeString* placement_name,
+                                          sead::BufferedSafeString* unique_name) const {
+    placement_name->clear();
+    unique_name->clear();
+
+    if (this)
+        mMapObject->getNameAndUniqueName(placement_name, unique_name);
 }
 
 }  // namespace ksys::act
