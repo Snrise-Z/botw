@@ -23,9 +23,9 @@ bool MoonMove::init_(sead::Heap* heap) {
 void MoonMove::enter_(ksys::act::ai::InlineParamPack* params) {
     if (auto* as_list = getActor()->getASList()) {
         as_list->startAnimationMaybe(-1.0f, -1.0f, "Wait", 0, 0, true);
-        as_list->x_3(0, 0, &ksys::as::Sequence::setFrame, 0.0f);
+        as_list->invokeSequenceFunction(0, 0, &ksys::as::Sequence::setFrame, 0.0f);
         as_list->startAnimationMaybe(-1.0f, -1.0f, "Change", 1, 0, true);
-        as_list->x_3(1, 0, &ksys::as::Sequence::setFrame, 0.0f);
+        as_list->invokeSequenceFunction(1, 0, &ksys::as::Sequence::setFrame, 0.0f);
     }
 
     ksys::gfx::UkingModelRenderOptionsMgr::instance()->registerModel(getActor()->getModel());
