@@ -8,13 +8,15 @@ class Heap;
 }
 
 namespace ksys::act {
+class Actor;
 class InstParamPack;
-}
+}  // namespace ksys::act
 
 namespace ksys::evt {
 class ActorBinding;
 class ActorManager;
 class OrderParam;
+struct ActorCreateArg;
 }  // namespace ksys::evt
 
 namespace uking::event {
@@ -56,5 +58,12 @@ private:
 };
 
 KSYS_CHECK_SIZE_NX150(Actor, 0x1d0);
+
+/// Makes the player's owned horse (or one of its reins/saddle actors) the target of the event
+/// actor request, or asks the actor creator to spawn it when it has not been created yet.
+/// The first argument is not used but occupies the leading argument slot.
+bool createOwnedHorseOrEquipmentForEvent(ksys::act::Actor* actor, const sead::SafeString& name,
+                                         sead::Heap* heap, ksys::evt::ActorCreateArg* arg,
+                                         ksys::act::InstParamPack* params);
 
 }  // namespace uking::event

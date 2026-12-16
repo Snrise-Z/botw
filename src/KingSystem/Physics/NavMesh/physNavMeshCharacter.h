@@ -73,7 +73,7 @@ public:
     /// Sets the character's Havok position.
     void sub_7100F765E8(const sead::Vector3f& pos);
     /// Sets the direction used for the character's nav mesh searches.
-    void sub_7100F76694(const sead::Vector3f& dir);
+    void setSearchDirection(const sead::Vector3f& dir);
 
     /// Sets the scale applied to the character's nav mesh searches.
     void setSearchRadiusScale(f32 scale) {
