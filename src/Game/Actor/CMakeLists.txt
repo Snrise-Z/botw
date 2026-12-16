@@ -124,6 +124,7 @@ target_sources(uking PRIVATE
   actLastBoss.h
   actLastBossMgr.cpp
   actLastBossMgr.h
+  actMoveTrigger.h
   actNoticedActorLinks.h
   actNpcShopData.h
   actPlayerCreateMgr.cpp
