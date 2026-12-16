@@ -180,6 +180,7 @@ add_library(aal OBJECT
   include/aal/WorkerTask.h
   include/aal/WorkerThread.h
   include/aal/XmlUtil.h
+  include/nn/atk.h
   include/nn/atk/BiquadFilterCallback.h
   include/nn/atk/BiquadFilterCoefficients.h
   include/nn/atk/detail/HardwareManager.h
@@ -190,7 +191,10 @@ add_library(aal OBJECT
   include/nn/atk/detail/Util.h
   include/nn/atk/detail/WaveSound.h
   include/nn/atk/FsSoundArchive.h
+  include/nn/atk/MemorySoundArchive.h
   include/nn/atk/MixParameter.h
+  include/nn/atk/SoundActor.h
+  include/nn/atk/SoundArchive.h
   include/nn/atk/SoundHandle.h
   include/nn/atk/SoundHeap.h
   include/nn/atk/SoundMemoryAllocatable.h
