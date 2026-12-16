@@ -33,7 +33,7 @@ void EventTagRootAI::enter_(ksys::act::ai::InlineParamPack* params) {
 
     auto* actor = mActor;
     if (actor->getFieldBodyGroup()) {
-        actor->m107();
+        actor->requestUpdate();
         sead::Matrix34f mtx;
         actor->getHomeMtx(&mtx);
         actor->setMtx(mtx, true, true);
@@ -47,7 +47,7 @@ void EventTagRootAI::calc_() {
     {
         auto* actor = mActor;
         if (actor->getFieldBodyGroup()) {
-            actor->m107();
+            actor->requestUpdate();
             sead::Matrix34f mtx;
             actor->getHomeMtx(&mtx);
             actor->setMtx(mtx, true, true);
@@ -80,7 +80,7 @@ void EventTagRootAI::calc_() {
     updateEventState();
 
     if (static_cast<u32>(mEventState - 1) < 2)
-        actor->m107();
+        actor->requestUpdate();
 
     mLastBasicSig = mActor->checkBasicSig();
 }
