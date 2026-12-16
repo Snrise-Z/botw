@@ -111,18 +111,38 @@ public:
 /// The state of one projected light.
 class LightPrePass::ProjLight {
 public:
-    /* 0x000 */ bool mEnable = false;
+    /// The per-view GPU data of a light.
+    struct Ubo {
+        /* 0x00 */ u32 mFlag = 0;
+        /// The shadow map of the view, set up by setProjLightShadowMap.
+        /* 0x08 */ const agl::TextureSampler* mShadowMapSampler;
+        /// The per-view copy of the projection texture.
+        /* 0x10 */ agl::TextureSampler* mTextureSampler;
+        /* 0x18 */ sead::Matrix44f mShadowMtx;
+        /* 0x58 */ agl::UniformBlock mBlock;
+    };
+    KSYS_CHECK_SIZE_NX150(Ubo, 0xd0);
+
+    Ubo* getUbo(s32 viewIndex) {
+        return static_cast<u32>(viewIndex) < mViewNum ? &mUbos[viewIndex] : mUbos;
+    }
+    const Ubo* getUbo(s32 viewIndex) const {
+        return static_cast<u32>(viewIndex) < mViewNum ? &mUbos[viewIndex] : mUbos;
+    }
+
+    /// Bit 0 is set by the manager's enableLight, the remaining bits configure the light.
+    /* 0x000 */ u8 mEnabled = 0;
     /* 0x001 */ u8 _001[0x03];
-    /* 0x004 */ s32 mType = 0;
+    /* 0x004 */ u32 mVisibleFlags = 0;
     /* 0x008 */ u8 _008[0x2c];
     /* 0x034 */ sead::Color4f mDiffuse = {0, 0, 0, 1};
     /* 0x044 */ sead::Color4f mSpecular = {0, 0, 0, 1};
     /* 0x054 */ u8 _054[0x44];
     /* 0x098 */ TextureSampler mTextureSampler;
     /* 0x208 */ u8 _208[0x18];
-    /* 0x220 */ s32 mUsedNum = 0;
+    /* 0x220 */ u32 mViewNum = 0;
     /* 0x224 */ u8 _224[0x04];
-    /* 0x228 */ void* mData = nullptr;
+    /* 0x228 */ Ubo* mUbos = nullptr;
     /* 0x230 */ u8 _230[0x18];
     /* 0x248 */ sead::BoundBox3f mBounds;
     /* 0x260 */ u8 _260[0x10];
