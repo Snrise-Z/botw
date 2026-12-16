@@ -33,10 +33,10 @@ void ForkDisableContactByPreAS::enter_(ksys::act::ai::InlineParamPack* params) {
 
     sead::SafeString current_name;
     if (as_list->x_7(0, 0, &ksys::as::Sequence::isPlaying)) {
-        if (const sead::SafeString* name = as_list->getCurrentASName(0, 0))
+        if (const sead::SafeString* name = as_list->getPlayingASName(0, 0))
             current_name = *name;
     } else {
-        current_name = as_list->x_1(0, 0);
+        current_name = as_list->getCurrentASName(0, 0);
     }
 
     if (current_name.isEmpty())

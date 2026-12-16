@@ -15,6 +15,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// @return the distance within which the actor considers its target to be near.
+    virtual f32 getRangeThreshold();
+    /// @return whether the actor should skip the distance check and pick the near child.
+    virtual bool shouldForceNear();
+
 protected:
     // static_param at offset 0x38
     const int* mWeaponIdx_s{};

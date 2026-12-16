@@ -322,10 +322,10 @@ void SiteBossBowChildDeviceRoot::updateDamageAndWaitAS() {
     }
 
     if (auto* as_list = getActor()->getASList()) {
-        if (as_list->x_1(1, 0) == "Down_Wait") {
+        if (as_list->getCurrentASName(1, 0) == "Down_Wait") {
             if (!uking::act::siteBossIsDown(accessor))
                 changeAS("Wait_Battle", false, 1, 0);
-        } else if (as_list->x_1(1, 0) == "Wait_Battle") {
+        } else if (as_list->getCurrentASName(1, 0) == "Wait_Battle") {
             if (uking::act::siteBossIsDown(accessor))
                 changeAS("Down_Wait", false, 1, 0);
         }
