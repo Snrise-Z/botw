@@ -80,7 +80,13 @@ public:
     /// The menu type that was active before the current one, or -1 if there is none.
     s32 mPrevMenuType;  // 0xcc
 
-    u8 _d0[0x649f0 - 0xd0];  // 0xd0
+    u8 _d0[8];  // 0xd0
+
+    /// Menu state words primed from the static menu state data when the UI manager starts.
+    u64 mMenuStateData0;  // 0xd8
+    u64 mMenuStateData1;  // 0xe0
+
+    u8 _e8[0x649f0 - 0xe8];  // 0xe8
 
     /// The controller pad repeat settings are applied to.
     sead::Controller* mController;  // 0x649f0
