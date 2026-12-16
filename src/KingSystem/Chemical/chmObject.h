@@ -37,6 +37,9 @@ public:
     /// Returns how strongly the object's element is currently active; positive when it is active.
     f32 getElementLevel() const { return mElementLevel; }
 
+    /// Returns the state of the object's chemical element; 2 is the state while it is burning.
+    u8 getElementState() const { return mElementState; }
+
 private:
     void clear();
 
@@ -58,7 +61,7 @@ private:
     f32 _ac = FLT_MAX;                           // 0xac
     f32 _b0 = FLT_MAX;                           // 0xb0
     void* _b8 = nullptr;                         // 0xb8
-    f32 _c0 = 0.0f;                              // 0xc0
+    u8 mElementState = 0;                        // 0xc0
     f32 _c4 = 1.0f;                              // 0xc4
     void* _c8 = nullptr;                         // 0xc8
     u32 _d0 = 0;                                 // 0xd0

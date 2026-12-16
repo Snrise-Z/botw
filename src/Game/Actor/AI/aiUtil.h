@@ -13,6 +13,10 @@ namespace sead {
 class Heap;
 }
 
+namespace ksys {
+class Message;
+}  // namespace ksys
+
 namespace ksys::act {
 class Actor;
 class BaseProc;
@@ -42,6 +46,7 @@ class ActorInstParams;
 class MessageSender;
 class MessageSenderBroadCast;
 class NavSearchControl;
+class RearmingAttentionBinder;
 }  // namespace uking::act
 
 namespace uking::ai {
@@ -309,6 +314,12 @@ void createBowExtraArrowActors(BowShoot* ai, bool delete_existing);
 
 /// Adds @a ai's explosion parameters (attack power, scale time, range and scale) to @a params.
 void addExplosionInstParams(BreathAttackEnemyBattle* ai, uking::act::ActorInstParams* params);
+
+/// Hands the get-item message over to @a binder, which checks whether the get-item demo can be
+/// played for @a actor (or for @a other_actor when it is not null).
+/// The body (0x71005e0420) has not been decompiled yet; only its signature is known.
+bool handleGetItemMessage(const ksys::Message& message, uking::act::RearmingAttentionBinder& binder,
+                          ksys::act::Actor* actor, ksys::act::Actor* other_actor);
 
 /// Starts physics-driven throwing for @a actor using the given damage and reaction level.
 /// @a is_guardable and @a is_guarantee are taken from the action's static parameters.

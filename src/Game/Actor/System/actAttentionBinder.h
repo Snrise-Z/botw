@@ -34,10 +34,17 @@ public:
     /// if an action code was already selected.
     void selectActionCodeFromClients(ksys::act::Actor* actor);
 
+    ksys::act::AttActionCode getActionCode() const { return mActionCode; }
+    void setActionCode(ksys::act::AttActionCode action_code) { mActionCode = action_code; }
+
+    /// The value that was received with the attention message; 1 while attending.
+    u8 getAttendingState() const { return mIsAttending; }
+
 protected:
     /// The action code that receive() accepts; Dummy until one is selected from a client.
     /* 0x34 */ ksys::act::AttActionCode mActionCode = ksys::act::AttActionCode::Dummy;
-    /* 0x38 */ bool mIsAttending{};
+    /// The value that was received with the attention message; 1 while attending.
+    /* 0x38 */ u8 mIsAttending{};
 };
 KSYS_CHECK_SIZE_NX150(AttentionBinder, 0x40);
 
