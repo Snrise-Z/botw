@@ -15,6 +15,8 @@ bool TowingBrake::init_(sead::Heap* heap) {
 
 void TowingBrake::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* as_list = getActor()->getASList();
+    // The first argument is ignored by ASList::isObjectState; object state flag 10 tells
+    // whether the actor is in the water, which selects between the two swimming animations.
     if (as_list->isObjectState(0x42, 10))
         playAS("Swim", true, 0, 0, -1.0f);
     else
