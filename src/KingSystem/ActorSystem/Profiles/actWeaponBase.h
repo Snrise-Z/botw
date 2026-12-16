@@ -45,6 +45,8 @@ public:
     explicit WeaponBase(const BaseProc::CreateArg& arg);
     ~WeaponBase() override;
 
+    void onEnterCalcInit() override;
+
     bool areExtraActorsReady() const;
     bool hasCanPullGiantObjectTag();
 
@@ -163,7 +165,7 @@ public:
     virtual void m233();
     virtual void m234();
     virtual bool m235();
-    virtual void m236();
+    virtual bool m236();
     virtual void m237();
     virtual void m238();
     virtual bool m239();

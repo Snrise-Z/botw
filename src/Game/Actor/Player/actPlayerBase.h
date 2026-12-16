@@ -34,6 +34,9 @@ public:
     static s32 getExtraEnergy(const ksys::act::ActorLinkConstDataAccess& accessor);
     static s32 getExtraLife(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// The weapon bonus rate of the player referenced by the accessor (1 if there is no player).
+    static f32 getWeaponBonusRate(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// Sets the extra energy/life of the player referenced by the accessor.
     static void setExtraEnergy(const ksys::act::ActorLinkConstDataAccess& accessor, f32 energy);
     static void setExtraLife(const ksys::act::ActorLinkConstDataAccess& accessor, f32 life);
