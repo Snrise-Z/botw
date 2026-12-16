@@ -20,9 +20,7 @@ class MessageSenderPlayerAreaInOut : public uking::act::MessageSender {
 public:
     explicit MessageSenderPlayerAreaInOut(ksys::act::Actor* actor)
         : MessageSender(&actor->getMessageTransceiver(), cMessageType) {}
-    /// Defined inside the class so that it is inlined into the destructors of the classes that
-    /// embed the sender, like in the original.
-    ~MessageSenderPlayerAreaInOut() override = default;
+    ~MessageSenderPlayerAreaInOut() override;
 
     void* getUserData() override;
 
@@ -58,5 +56,13 @@ private:
     Payload mPayload;
 };
 KSYS_CHECK_SIZE_NX150(MessageSenderPlayerAreaInOut, 0x40);
+
+// The destructor is defined in the header so that clang can inline it into the destructors of the
+// classes that embed the sender (e.g. ~CookPotRoot), like in the original. The translation unit
+// that owns the vtable expands it out of line so the standalone complete-object destructor is
+// still emitted, like in the original.
+#ifndef MESSAGE_SENDER_PLAYER_AREA_IN_OUT_EMIT_OUT_OF_LINE_DTOR
+inline MessageSenderPlayerAreaInOut::~MessageSenderPlayerAreaInOut() = default;
+#endif
 
 }  // namespace uking::action
