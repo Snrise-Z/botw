@@ -1,9 +1,9 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
 #include <gfx/seadColor.h>
 #include <gfx/seadDrawContext.h>
-#include <gfx/seadTextWriter.h>
 #include <hostio/seadHostIONode.h>
 #include <math/seadVector.h>
 #include <prim/seadEnum.h>
@@ -20,6 +20,7 @@
 namespace sead {
 class Event;
 class Heap;
+class TextWriter;
 }  // namespace sead
 
 namespace aal {
@@ -37,6 +38,20 @@ public:
     SEAD_ENUM(LoudnessTarget, RMS,EBU,DAT)
     // clang-format on
 
+    /// Layout drawInformation() uses to visualise the measurements.
+    enum class InformationType {
+        None,
+        Simple,
+        SimpleStereo,
+        SimpleSurround,
+        Full,
+        FullWide,
+        VerticalSimple,
+        VerticalStereo,
+        VerticalSurround,
+        VerticalSimpleLfe,
+    };
+
     /// Argument used to configure the measurement window.
     struct InitializeArg {
         f32 mInterval;  // 0x00
@@ -44,8 +59,16 @@ public:
 
     /// One entry of the per-cell measurement history.
     struct BandData {
-        f32 mValue;  // 0x00
-        f32 mSub;    // 0x04
+        f32 mMeanSquare;  // 0x00
+        f32 mLoudness;    // 0x04
+    };
+
+    /// State of the two cascaded biquads of the K-weighting filter of one channel.
+    struct KWeightingState {
+        f32 mShelfDelay1;     // 0x00
+        f32 mShelfDelay2;     // 0x04
+        f32 mHighPassDelay1;  // 0x08
+        f32 mHighPassDelay2;  // 0x0c
     };
 
     FinalOutputMeasure(DeviceType device);
@@ -93,6 +116,10 @@ public:
 private:
     void analyze_();
 
+    /// Accumulates the VU and K-weighted loudness mean squares of @p N interleaved channels.
+    template <s32 N>
+    void analyzeChannels_(s16* p, const s16* end, f32* vu_sums, f32* loudness_sums);
+
     /// Maps a virtual speaker channel to its index in the internal per-channel arrays.
     static s32 getChannelIndex_(SpeakerChannel channel);
 
@@ -102,14 +129,9 @@ private:
     bool mPendingActivate;              // 0x36
     bool mEnabled;                      // 0x37
     s32 mNumSampleFrames;               // 0x38
-    u8 _3c[4];                          // 0x3c
     s16* mSampleBuffer;                 // 0x40
-    s32 mNumHistory;                    // 0x48
-    u8 _4c[4];                          // 0x4c
-    f32* mHistory;                      // 0x50
-    s32 mNumBands;                      // 0x58
-    u8 _5c[4];                          // 0x5c
-    BandData* mBandData;                // 0x60
+    sead::Buffer<f32> mHistory;         // 0x48
+    sead::Buffer<BandData> mBandData;   // 0x58
     s32 mFrameIndex;                    // 0x68
     s32 mSamplesPerFrame;               // 0x6c
     s32 mFrameCount;                    // 0x70
@@ -120,7 +142,7 @@ private:
     u8 _7e[2];                          // 0x7e
     s32 mNumCells;                      // 0x80
     s32 mHistoryIndex;                  // 0x84
-    f32 mFilterState[24];               // 0x88
+    KWeightingState mFilterState[6];    // 0x88
     f32 mOverallVU;                     // 0xe8
     f32 mOverallPeak;                   // 0xec
     f32 mSilenceLevel;                  // 0xf0
@@ -136,7 +158,7 @@ private:
     bool mAlwaysEnabled;                // 0x158
     u8 _159[3];                         // 0x159
     InitializeArg mArg;                 // 0x15c
-    s32 mIs48kHz;                       // 0x160
+    InformationType mInformationType;   // 0x160
     sead::Vector2f mDrawBasePos;        // 0x164
     f32 mInfoScale;                     // 0x16c
     u16 mChannelMaskA;                  // 0x170
