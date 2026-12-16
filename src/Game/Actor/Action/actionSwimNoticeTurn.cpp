@@ -39,8 +39,9 @@ void SwimNoticeTurn::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
-// NON_MATCHING: the compiler assigns the hold event and the negated direction vector different
-// stack slots.
+// NON_MATCHING: the compiler orders the loads of the down direction, the damping ratio and the
+// actor pointer slightly differently and negates the components of the direction vector in a
+// different order; the stack layout and the computed values are identical.
 void SwimNoticeTurn::calc_() {
     WaterFloatBase::calc_();
 
@@ -48,6 +49,8 @@ void SwimNoticeTurn::calc_() {
     if (actor != nullptr) {
         auto* as_list = actor->getASList();
         if (as_list != nullptr) {
+            // dampHorizontalLinearVelocity damps the velocity except along this direction.
+            sead::Vector3f down;
             uking::ai::ASHoldEvent event;
             if (uking::ai::checkASHoldEventStart(actor, 0x29, &event, 0, 0)) {
                 setActorAngularVelocityToFacePoint(this, actor, event.mDuration);
@@ -57,7 +60,8 @@ void SwimNoticeTurn::calc_() {
                 uking::act::reduceAngularVelocityByRatio(actor, 0.4f);
             }
 
-            uking::act::dampHorizontalLinearVelocity(mActor, -sead::Vector3f::ey, 0.1f);
+            down = -sead::Vector3f::ey;
+            uking::act::dampHorizontalLinearVelocity(mActor, down, 0.1f);
         }
     }
 
