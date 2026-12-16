@@ -162,7 +162,7 @@ void HorseRideInfo::preCalc() {
 void HorseRideInfo::forwardEventJoinRequestToRideActor(void* request) {
     if (ksys::act::Actor* ride_actor =
             sead::DynamicCast<ksys::act::Actor>(mRiddenActorLink.getProc(nullptr, nullptr)))
-        ride_actor->forwardEventJoinRequestToConnectedActors(request);
+        ride_actor->x_17(request);
 }
 
 }  // namespace uking::act

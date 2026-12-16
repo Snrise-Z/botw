@@ -42,7 +42,7 @@ public:
     void preDelete2_(const PreDeleteArg& arg) override;
     bool shouldUnload(u32* out_reason) override;
     /// Returns the actor this ActorOption is attached to, or null if there is none.
-    ksys::act::Actor* getAttachedActor() override;
+    ksys::act::Actor* m31() override;
     /// Returns the actor that last attacked this ActorOption, or null if there is none.
     ksys::act::Actor* getAttackerActor() override;
 

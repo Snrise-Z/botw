@@ -65,7 +65,7 @@ bool ActorOption::shouldUnload(u32* out_reason) {
     return shouldUnloadBecauseOfDistance(out_reason);
 }
 
-ksys::act::Actor* ActorOption::getAttachedActor() {
+ksys::act::Actor* ActorOption::m31() {
     return sead::DynamicCast<ksys::act::Actor>(mParentLink.getProc(nullptr, nullptr));
 }
 

@@ -50,7 +50,7 @@ void ArmorBase::onPreDeleteStart_(ksys::act::BaseProc::PrepareArg& arg) {
     mBoneCopyActorBind.reset();
 }
 
-ksys::act::Actor* ArmorBase::getAttachedActor() {
+ksys::act::Actor* ArmorBase::m31() {
     return getArmorWearerActor(this);
 }
 

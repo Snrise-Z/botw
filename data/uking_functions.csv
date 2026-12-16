@@ -19,7 +19,7 @@ Address,Quality,Size,Name
 0x0000007100000794,O,000008,_ZN4ksys3act8BaseProc5init_Ev
 0x000000710000079c,O,000004,_ZN4ksys3act5Actor11preDelete1_Ev
 0x00000071000007a0,O,000032,_ZN4ksys3act8BaseProc11hasJobType_ENS0_7JobTypeE
-0x00000071000007c0,O,000156,_ZN5uking3act11ActorOption16getAttachedActorEv
+0x00000071000007c0,O,000156,_ZN5uking3act11ActorOption3m31Ev
 0x000000710000085c,U,000012,Actor::m32
 0x0000007100000868,U,000008,Actor::m33
 0x0000007100000870,U,000004,Actor::m34n
@@ -120,7 +120,7 @@ Address,Quality,Size,Name
 0x00000071000016b4,U,000008,uking::act::Armor::checkDerivedRuntimeTypeInfo
 0x00000071000016bc,U,000092,uking::act::Armor::getRuntimeTypeInfo
 0x0000007100001718,O,000004,_ZN4ksys3act8BaseProc11preDelete2_ERKNS1_12PreDeleteArgE
-0x000000710000171c,O,000004,_ZN5uking3act9ArmorBase16getAttachedActorEv
+0x000000710000171c,O,000004,_ZN5uking3act9ArmorBase3m31Ev
 0x0000007100001720,U,000056,Actor::m36
 0x0000007100001758,U,000008,Actor::m48
 0x0000007100001760,O,000004,_ZN4ksys3act5Actor12shouldUnloadEPj
@@ -871,7 +871,7 @@ Address,Quality,Size,Name
 0x0000007100029ed4,O,000008,_ZN5uking3act10GiantArmor12shouldUnloadEPj
 0x0000007100029edc,O,000008,_ZNK5uking3act10GiantArmor27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x0000007100029ee4,O,000092,_ZNK5uking3act10GiantArmor18getRuntimeTypeInfoEv
-0x0000007100029f40,O,000156,_ZN5uking3act10GiantArmor16getAttachedActorEv
+0x0000007100029f40,O,000156,_ZN5uking3act10GiantArmor3m31Ev
 0x0000007100029fdc,O,000372,_ZN5uking3act10GiantArmor33checkDerivedRuntimeTypeInfoStaticEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x000000710002a150,O,000240,_ZN5uking3act10GiantEnemy9constructERKN4ksys3act8BaseProc9CreateArgEPN4sead4HeapE
 0x000000710002a240,U,000772,uking::act::findGiantArmorSlotIndex
@@ -92706,7 +92706,7 @@ Address,Quality,Size,Name
 0x00000071011d7168,U,000020,ksys::act::Actor::isWaitRevivalForDrop
 0x00000071011d717c,U,000024,ksys::act::Actor::setRevivalFlagForDrop
 0x00000071011d7194,U,000152,
-0x00000071011d722c,U,000928,Actor::forwardEventJoinRequestToConnectedActors
+0x00000071011d722c,U,000928,Actor::x_17
 0x00000071011d75cc,U,000132,
 0x00000071011d7650,U,000144,
 0x00000071011d76e0,U,000176,

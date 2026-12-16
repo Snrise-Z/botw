@@ -49,7 +49,7 @@ public:
     bool prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) override;
     void onPreDeleteStart_(ksys::act::BaseProc::PrepareArg& arg) override;
 
-    ksys::act::Actor* getAttachedActor() override;
+    ksys::act::Actor* m31() override;
 
     void onEnterCalcInit() override;
     void preCalc() override;
