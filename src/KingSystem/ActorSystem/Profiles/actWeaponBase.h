@@ -112,7 +112,7 @@ public:
     virtual void m181();
     virtual bool m182();
     virtual bool m183();
-    virtual bool m184();
+    virtual bool isBowChargeActive();
     virtual bool m185();
     virtual bool m186();
     virtual bool m187();
