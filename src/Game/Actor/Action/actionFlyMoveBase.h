@@ -1,7 +1,10 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+
 #include "KingSystem/ActorSystem/actAiAction.h"
 #include "KingSystem/ActorSystem/actCCAccessor.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -35,10 +38,18 @@ protected:
     const float* mVerticalFinLength_s{};
     // dynamic_param at offset 0x58
     sead::Vector3f* mTargetPos_d{};
-    // The remaining runtime state is not modelled yet.
-    u8 _60[0x54];  // 0x60
+    // Runtime state that is not named yet.
+    /* 0x60 */ ksys::VFRValue _60;
+    /* 0x6c */ f32 _6c{};
+    /* 0x70 */ f32 _70{};
+    /* 0x74 */ f32 _74{};
+    /* 0x78 */ f32 _78{};
+    /* 0x7c */ f32 _7c{};
+    /* 0x80 */ f32 _80{};
+    /// The rotation part of the actor's transform, refreshed on enter.
+    /* 0x84 */ sead::Matrix33f _84;
+    /* 0xa8 */ ksys::VFRValue _a8;
     /* 0xb4 */ ksys::act::CCAccessor mCCAccessor;
-    u8 _bc[0x4];  // 0xbc
 };
 KSYS_CHECK_SIZE_NX150(FlyMoveBase, 0xc0);
 

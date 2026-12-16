@@ -27,7 +27,7 @@ public:
     /// Called when the actor starts falling.
     virtual void onFallStart() {}
     /// Applies the falling movement of the actor.
-    virtual void calcInAir(ksys::phys::CharacterController* cc) {}
+    virtual void calcInAir(ksys::phys::CharacterController* cc);
     /// Plays the animation used while the actor is on the ground.
     virtual void playOnGroundAS() {}
     /// Called when the actor lands.
