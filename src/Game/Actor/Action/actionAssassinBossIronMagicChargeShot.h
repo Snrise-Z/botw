@@ -1,8 +1,13 @@
 #pragma once
 
+#include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
+#include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
+
+class MessageSenderBallOperateMaybe;
 
 class AssassinBossIronMagicChargeShot : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(AssassinBossIronMagicChargeShot, ksys::act::ai::Action)
@@ -26,6 +31,14 @@ protected:
     const float* mLevel2AttackLifeRatio_s{};
     // static_param at offset 0x38
     sead::SafeString mIronBallPartsName_s{};
+
+    /// One message sender per iron ball, set up by init_.
+    sead::Buffer<MessageSenderBallOperateMaybe> mSenders{};
+    /// Records which iron balls have already been sent this attack.
+    sead::Buffer<bool> mSentFlags{};
+    /// Reset by enter_; never read by any decompiled function.
+    s32 _68{};
 };
+KSYS_CHECK_SIZE_NX150(AssassinBossIronMagicChargeShot, 0x70);
 
 }  // namespace uking::action

@@ -174,6 +174,10 @@ public:
         /// Set on actors whose behaviour is driven by an animal timeline.
         UsesAnimalTimeline = 0x33,
         UseOcclusionQuery = 0x39,
+        /// Set once the event launched from an EventTagRootAI has actually started.
+        IsEventStarted = 0x3c,
+        /// Set when an EventTagRootAI's event could not be started.
+        IsEventStartFailed = 0x3d,
     };
 
     enum class ActorFlag2 : u32 {
@@ -330,9 +334,7 @@ public:
     void x_17(void* request);
 
     /// Sets the amount of the actor's model effect (used by warp effects).
-    void x_3(f32 value);
-    /// Sets the actor's model scale ratio (used by the Korok pot launch animation).
-    void x_9(f32 value);
+    void setModelEffectAmount(f32 value);
     phys::InstanceSet* getPhysics() const { return mPhysics; }
     /// The contact reaction unit that handles this actor's field reactions, if any.
     reaction::ContactReactionUnit* getContactReactionUnit() const { return mContactReactionUnit; }
@@ -467,7 +469,9 @@ public:
     int handleMessage(const Message& message) override;
     void handleAck(const MessageAck& ack) override;
     virtual s32 m106();
-    virtual void m107();
+    /// Refreshes the actor's cached state and LOD unload timer (handled messages and AI tag actors
+    /// call this to keep the actor updated).
+    virtual void refreshState();
     virtual void m108();
     virtual void m109();
     virtual void m110();
@@ -724,8 +728,8 @@ protected:
     /* 0x4e0 */ gsys::Model* mModel = nullptr;
     /* 0x4e8 */ float _4e8 = 1.0;
     /* 0x4ec */ float mStartModelOpacity = 0.0;
-    /* 0x4f0 */ float _4f0 = 1.0;
-    /* 0x4f4 */ float _4f4 = 0.0;
+    /* 0x4f0 */ float mModelOpacity = 1.0;
+    /* 0x4f4 */ float mModelEffectAmount = 0.0;
     /* 0x4f8 */ float _4f8 = 0.0;
     /* 0x4fc */ float _4fc = 0.0;
     /* 0x500 */ sead::BoundBox3f mAabb{sead::Vector3f::zero, sead::Vector3f::zero};
@@ -777,7 +781,7 @@ protected:
     /* 0x68b */ sead::Atomic<bool> mNoFadeInCreate = false;
     /* 0x68c */ sead::Atomic<bool> mIsEventBlocked = false;
     /* 0x68d */ sead::Atomic<bool> _68d = false;
-    /* 0x68e */ sead::Atomic<bool> _68e = false;
+    /* 0x68e */ sead::Atomic<bool> mModelOpacityChanged = false;
     /* 0x68f */ sead::Atomic<bool> mIsInWater = false;
     /* 0x690 */ bool _690 = false;
     /* 0x691 */ bool _691 = false;

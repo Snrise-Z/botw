@@ -75,6 +75,7 @@ target_sources(uking PRIVATE
     UI/euiHoverButton.h
     UI/euiLayoutEx.cpp
     UI/euiLayoutEx.h
+    UI/euiLetterAnimControl.cpp
     UI/euiLetterAnimControl.h
     UI/euiMassDrawMaterial.h
     UI/euiMassDrawPane.cpp
