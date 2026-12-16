@@ -12,6 +12,8 @@ public:
     virtual ~Effect();
 
     void debugLog(const char* fmt, ...);
+    void calcMostProbably();
+    void calcMostProbably2();
 
     virtual void initialize();
     virtual void eventCreate(const xlink2::IEventCallbackELink::EventArg& arg);
