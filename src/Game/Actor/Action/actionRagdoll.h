@@ -15,6 +15,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Elapsed time of the ragdoll reaction, in frames.
+    virtual s32 getTime();
+    /// Whether the ragdoll reaction must be force-finished.
+    virtual bool shouldForceFinish();
+
 protected:
     void calc_() override;
 

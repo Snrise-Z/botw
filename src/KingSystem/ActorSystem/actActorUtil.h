@@ -25,6 +25,7 @@ namespace ksys::act {
 class Actor;
 class ActorLinkConstDataAccess;
 class ActorParts;
+class AttClient;
 class BaseProcAccessor;
 class BaseProcLink;
 
@@ -166,6 +167,13 @@ bool isRope(BaseProcLink* link);
 /// @param include_snow whether snowing should count as bad weather too.
 bool isRainingOrSnowingOrThunderStorm(bool include_snow);
 
+/// Signature of the handlers installed with setCheckWeaponFreeSlotHandlerA/B.
+using CheckWeaponFreeSlotHandler = bool (*)(const sead::SafeString& weapon_name, s32 count);
+
+/// Installs the handler used to check whether a weapon can be added to a free slot.
+void setCheckWeaponFreeSlotHandlerA(CheckWeaponFreeSlotHandler handler);
+void setCheckWeaponFreeSlotHandlerB(CheckWeaponFreeSlotHandler handler);
+
 /// Returns whether a weapon can be added to the given equipment slot.
 bool callCheckWeaponFreeSlotHandler(const sead::SafeString& weapon_name, s32 count);
 
@@ -185,11 +193,17 @@ bool isAirOctaWoodPlatformDlc(const sead::SafeString& name);
 
 const sead::SafeString& getDefaultDropActor();
 
+/// Returns the "Atk" physics body group name.
+const sead::SafeString& getStr_Atk();
+
 /// Returns the "Tgt" physics body group name.
 const sead::SafeString& getStr_Tgt();
 
 /// Returns the "Body" physics body group name.
 const sead::SafeString& getStr_Body();
+
+/// Returns the "Chemical" physics body group name.
+const sead::SafeString& getStr_Chemical();
 
 /// Returns the "EntitySensor" physics body group name.
 /// The body (0x7100ee52f4) has not been decompiled yet; only its signature is known.
@@ -214,20 +228,37 @@ bool checkIsGet_0(const sead::SafeString& name, bool debug);
 s32 getSelectedChoiceIdx(s32 max, const char* query_name);
 
 /// Enables every attention client of @a actor.
-/// The body (0x7100ee3cfc) has not been decompiled yet; only its signature is known.
 void enableAllAttClients(Actor* actor);
 
 /// Disables every attention client of @a actor.
-/// The body (0x7100ee3d10) has not been decompiled yet; only its signature is known.
 void disableAllAttClients(Actor* actor);
 
 /// Enables the attention client named @a client on @a actor.
-/// The body (0x7100ee3ccc) has not been decompiled yet; only its signature is known.
 bool enableAttClient(Actor* actor, const sead::SafeString& client);
 
 /// Disables the attention client named @a client on @a actor.
-/// The body (0x7100ee3ce4) has not been decompiled yet; only its signature is known.
 bool disableAttClient(Actor* actor, const sead::SafeString& client);
+
+/// Returns the attention client named @a client on @a actor, or nullptr if there is none.
+AttClient* getAttClientByName(Actor* actor, const sead::SafeString& client);
+
+/// Returns whether the attention system is currently pointing at @a actor.
+bool isAttentionTargetActor(Actor* actor);
+
+/// Enables or disables the "Talk" and "LockOn" attention clients of @a actor.
+void setEnabledTalkAndLockOn(Actor* actor, bool enabled);
+
+/// Signature of the handler installed with setGetDemoHandler.
+using GetDemoHandler = void (*)(Actor* shop_actor, Actor* actor, const sead::SafeString& name);
+
+/// Installs the handler used to give items to the player during a demo.
+void setGetDemoHandler(GetDemoHandler handler);
+
+/// Calls the installed get-demo handler with @a actor as the shop and receiving actor.
+void callGetDemoHandler(Actor* actor, const sead::SafeString& name);
+
+/// Calls the installed get-demo handler.
+void callGetDemoHandler2(Actor* shop_actor, Actor* actor, const sead::SafeString& name);
 
 bool getRandomAreaItem(sead::SafeString* item, const eco::AreaItemType& type,
                        const sead::Vector3f& pos);
@@ -236,8 +267,11 @@ bool getRandomAreaItem(sead::SafeString* item, const eco::AreaItemType& type,
 bool itemIsForSale(Actor* actor);
 
 /// Counts the placed item actors that belong to @a actor's placement group.
-/// The body (0x7100ee3368) has not been decompiled yet; only its signature is known.
-s32 getPlacedItemStockNum(Actor* actor, ActorLinkConstDataAccess* accessor, s32* out, bool x);
+/// @param out receives the total number of placed item actors that belong to the group.
+/// @param use_prev_pos whether the placed item actors must be close to the actor's position.
+/// @return the number of placed item actors that are still valid (i.e. not skipped).
+s32 getPlacedItemStockNum(Actor* actor, ActorLinkConstDataAccess* accessor, s32* out,
+                          bool use_prev_pos);
 
 /// Returns the placed item count state of @a actor's placement group.
 /// @param mask an optional bit mask of the placed item actors that were already counted.
