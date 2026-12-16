@@ -14,8 +14,8 @@ private:
     /* 0x14c8 */ u8 _14c8[0x1558 - 0x14c8];
 
 public:
-    /// Stops the electric shock effect currently playing on the boss's damage status.
-    /// The body (0x71002d28bc) is not decompiled yet.
+    /// Stops the electric shock effect currently playing on the boss's damage status. Not
+    /// decompiled yet; its body (0x71002d28bc) is laid out between the other SiteBoss methods.
     void stopElectricShockEffect();
 
     /// State flags used by the site boss AIs. Bits 0 and 4 control the weapon's chemical effect,

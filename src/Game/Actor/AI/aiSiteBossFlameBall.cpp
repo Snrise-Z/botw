@@ -2,9 +2,9 @@
 
 namespace uking::ai {
 
-// NON_MATCHING: pure codegen difference. The compiler emits the base constructor call for the
-// C1 alias of GanonFlameBall's constructor instead of the C2 symbol the original references;
-// the two symbols are aliased to the same function.
+// NON_MATCHING: the only difference is the base constructor reference. GanonFlameBall's
+// constructor is still an unnamed row (0x71003e996c), so our out-of-line call to its aliased C1
+// entry point cannot be resolved to the original target; the emitted code is otherwise identical.
 SiteBossFlameBall::SiteBossFlameBall(const InitArg& arg) : GanonFlameBall(arg) {}
 
 SiteBossFlameBall::~SiteBossFlameBall() = default;
