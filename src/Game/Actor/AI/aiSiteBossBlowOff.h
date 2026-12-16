@@ -16,8 +16,15 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
     // dynamic_param at offset 0x38
     bool* mIsPlayDamageAnm_d{};
+    // 0x40
+    void* _40{};
+    // 0x48
+    u32 _48{};
 };
+KSYS_CHECK_SIZE_NX150(SiteBossBlowOff, 0x50);
 
 }  // namespace uking::ai
