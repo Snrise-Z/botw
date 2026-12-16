@@ -19,6 +19,7 @@ add_library(gsys OBJECT
   include/gsys/gsysG3dResModelEx.h
   include/gsys/gsysG3dResShaderProgramEx.h
   include/gsys/gsysG3dResShapeEx.h
+  include/gsys/gsysGBuffer.h
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGPUStressChecker.h
   include/gsys/gsysGraphics.h
@@ -160,6 +161,7 @@ add_library(gsys OBJECT
   src/gsys/gsysG3dResModelEx.cpp
   src/gsys/gsysG3dResShaderProgramEx.cpp
   src/gsys/gsysG3dResShapeEx.cpp
+  src/gsys/gsysGBuffer.cpp
   src/gsys/gsysGPUStressAnalyzer.cpp
   src/gsys/gsysGraphics.cpp
   src/gsys/gsysIModelMgrCallback.cpp
