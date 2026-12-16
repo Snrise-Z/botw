@@ -164,10 +164,13 @@ bool ModelSceneContext::isDrawParticle(ParticlePass pass) const {
                            1 << static_cast<s32>(pass));
 }
 
-// NON_MATCHING: the bounds-checked screen buffer lookup is scheduled outside the particle flag
-// test instead of inside both branches, the texture buffer index is widened before the multiply
-// instead of after it, the camera position arithmetic is interleaved differently and the frustum
-// parameters are written through reloaded draw argument pointers.
+// NON_MATCHING: only instruction selection, scheduling and register allocation differ: the
+// bounds-checked screen buffer lookup is computed once before the particle flag test instead of in
+// both of its branches, the texture buffer index is widened before the multiply instead of after
+// it, the shader type condition is materialised with a conditional compare instead of a bit test,
+// the near/far distances and the pass texture are reloaded from the render context instead of
+// being read once up front, and the frustum parameters are written through reloaded draw argument
+// pointers.
 void ModelSceneContext::drawParticle(agl::DrawContext* draw_context,
                                      const RenderBufferContext& context, ParticlePass pass,
                                      ParticleShaderType shader_type, u32 color_mask,
@@ -196,16 +199,13 @@ void ModelSceneContext::drawParticle(agl::DrawContext* draw_context,
 
     arg->applySystem(ParticleMgr::instance()->mPtclSystem);
 
-    ParticleMgr* mgr = ParticleMgr::instance();
-    if (!mgr->isNeedDraw(arg->mParticleGroupList, arg->mParticleGroupCount,
-                         1u << static_cast<s32>(pass)))
-        return;
-
+    // The alpha-tested particle shader is replaced by the normal one when the particle system asks
+    // for it.
+    const bool is_alpha_test = shader_type == ParticleShaderType::AlphaTest;
+    const bool downgrade_shader =
+        ParticleMgr::instance()->mFlags.isOn(ParticleMgr::Flag::NoAlphaTestShader);
     arg->mPass = pass;
-    arg->mShaderType = shader_type == ParticleShaderType::AlphaTest &&
-                               mgr->mFlags.isOn(ParticleMgr::Flag::NoAlphaTestShader) ?
-                           ParticleShaderType::Normal :
-                           shader_type;
+    arg->mShaderType = is_alpha_test && downgrade_shader ? ParticleShaderType::Normal : shader_type;
     arg->mAlphaTestPass = PtclAOnlyPassType::Opa;
 
     // Only the passes that write the depth buffer or the mask are drawn with the default shader

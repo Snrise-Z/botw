@@ -88,7 +88,7 @@ public:
                    u32 c) const;
     bool isDrawParticle(ParticlePass pass) const;
     void drawParticle(agl::DrawContext* draw_context, const RenderBufferContext& context,
-                      ParticlePass pass, ParticleShaderType shader_type, u32 param,
+                      ParticlePass pass, ParticleShaderType shader_type, u32 color_mask,
                       ModelRenderCache* cache) const;
     void drawParticle_AlphaTestOnly(agl::DrawContext* draw_context, f32 near, f32 far,
                                     ParticlePass pass, PtclAOnlyPassType a_only_pass,
