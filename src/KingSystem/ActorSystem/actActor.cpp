@@ -10,7 +10,9 @@
 #include "KingSystem/Mii/miiHylianInfo.h"
 #include "KingSystem/Physics/System/physInstanceSet.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
+#include "KingSystem/Resource/Actor/resResourceLifeCondition.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectGeneral.h"
+#include "KingSystem/World/worldManager.h"
 
 namespace ksys::act {
 
@@ -348,6 +350,40 @@ void Actor::getPlacementNameAndUniqueName(sead::BufferedSafeString* placement_na
 
     if (this)
         mMapObject->getNameAndUniqueName(placement_name, unique_name);
+}
+
+// NON_MATCHING: the addresses of the invalid time/weather buffers are computed ahead of the calls
+// that produce the strings and are kept live across them, which enlarges the stack frame, and the
+// position components used for the weather query are loaded in a different order. The control flow
+// and the values that are compared are identical.
+bool Actor::isInInvalidTimeAndWeather() const {
+    auto* life_condition = getParam()->getRes().mLifeCondition;
+    if (!life_condition)
+        return false;
+
+    if (life_condition->mInvalidTimesBuffer.size() >= 1) {
+        auto* manager = world::Manager::instance();
+        if (!manager || !manager->isAocField()) {
+            sead::SafeString time(world::TimeType::text(manager->getTimeMgr()->getTimeType()));
+            if (life_condition->contains(time, life_condition->mInvalidTimesBuffer))
+                return true;
+        }
+    }
+
+    life_condition = getParam()->getRes().mLifeCondition;
+    if (!life_condition)
+        return false;
+
+    if (life_condition->mInvalidWeathersBuffer.size() < 1)
+        return false;
+
+    auto* manager = world::Manager::instance();
+    if (!manager || manager->isAocField())
+        return false;
+
+    sead::SafeString weather(
+        world::Manager::getWeatherTypeString(manager->sub_71010F337C(getMtx().getTranslation())));
+    return life_condition->contains(weather, life_condition->mInvalidWeathersBuffer);
 }
 
 }  // namespace ksys::act
