@@ -14,6 +14,10 @@
 
 namespace uking {
 
+// NON_MATCHING: the inlined RadarMgr constructor schedules and merges the initialisation of
+// adjacent members differently (several neighbouring fields are covered by wider, partially
+// overlapping stores and the stores are ordered differently). Every field offset and value is
+// identical; the size only differs because of this store scheduling.
 SEAD_SINGLETON_DISPOSER_IMPL(RadarMgr)
 
 // NON_MATCHING: the compiler materialises the arguments of findNearestSpawnableEntry in a
