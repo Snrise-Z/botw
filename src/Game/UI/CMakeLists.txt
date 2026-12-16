@@ -13,10 +13,13 @@ target_sources(uking PRIVATE
   uiDurationTimer.h
   uiFadeProgress.cpp
   uiFadeProgress.h
+  uiFullSizeJpegTextureResource.h
+  uiHeartGaugeState.h
   uiHeroPathTrackLoader.cpp
   uiHeroPathTrackLoader.h
   uiHeartGaugePart.h
   uiHeroSoulInfo.h
+  uiInitTarget.h
   uiItemBreakNewAnimPart.h
   uiItemIconPart.cpp
   uiItemIconPart.h
@@ -31,6 +34,7 @@ target_sources(uking PRIVATE
   uiItemSpIconListPart.h
   uiItemSpIconNumPart.h
   uiItemUtil.cpp
+  uiJpegTextureResource.cpp
   uiJpegTextureResource.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
@@ -47,6 +51,7 @@ target_sources(uking PRIVATE
   uiMainScreenTempMeterPart.h
   uiMainScreenWeatherPart.cpp
   uiMainScreenWeatherPart.h
+  uiManager.cpp
   uiManager.h
   uiMapAppDataMgr.h
   uiMapArea.h
@@ -170,6 +175,7 @@ target_sources(uking PRIVATE
   UiShopMgr.h
   uiShortCutListItem.cpp
   uiShortCutListItem.h
+  uiSlateAppState.h
   uiSlideObject.cpp
   uiSlideObject.h
   uiSlideObjectContent.h
@@ -179,6 +185,7 @@ target_sources(uking PRIVATE
   uiSlideObjectPage.h
   uiSlideObjectParams.h
   uiSlotIconInfo.h
+  uiSwkbdMgr.h
   uiTextureSlotArray.h
   uiTipsMgr.cpp
   uiTipsMgr.h
