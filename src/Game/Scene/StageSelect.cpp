@@ -58,7 +58,8 @@ bool StageSelect::init(const InitArg& arg) {
             page_name.copy(arg.name, separator);
 
         if (auto* node = mPageTree.find(page_name)) {
-            if (auto* found_page = node->value()) {
+            if (auto* found_page =
+                    static_cast<sead::DebugMenuPage<sead::DebugMenuItem>*>(node->value())) {
                 mMenu.getDebugMenu().changePage(found_page, true);
 
                 sead::FixedSafeString<256> item_name;

@@ -28,6 +28,10 @@ protected:
     const float* mGravityScale_s{};
     // dynamic_param at offset 0x40
     sead::Vector3f* mTargetPos_d{};
+    // 0x48
+    f32 mOldGravityFactor = 1.0f;
+    // 0x4c
+    bool mIsFalling = false;
 };
 
 }  // namespace uking::action

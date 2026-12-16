@@ -22,6 +22,7 @@ public:
     void destroyActorAtk();
 
     void onPreDeleteStart_(PrepareArg& arg) override;
+    void onSleepRequested_(SleepWakeReason reason) override;
     void preDelete2_(const PreDeleteArg& arg) override;
     bool prepareInit_(sead::Heap* heap, PrepareArg& arg) override;
 
