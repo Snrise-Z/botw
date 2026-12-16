@@ -162,7 +162,7 @@ void InstanceSet::enableContactLayer(phys::ContactLayer layer) {
         mCharacterController->enableContactLayer(layer);
 }
 
-void InstanceSet::sub_7100FBACE0(phys::ContactLayer layer) {
+void InstanceSet::disableContactLayer(phys::ContactLayer layer) {
     bool sensor = phys::getContactLayerType(layer) != ContactLayerType::Entity;
 
     for (auto& rb : mRigidBodySets) {
@@ -264,7 +264,7 @@ void InstanceSet::setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f
     }
 
     if (mCharacterController != nullptr) {
-        mCharacterController->sub_7100F60500(mtx);
+        mCharacterController->setMtxForWarp(mtx);
         if (!scale_unchanged)
             mCharacterController->sub_7100F5E95C(scale);
     }

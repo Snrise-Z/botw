@@ -89,7 +89,9 @@ public:
     u32 sub_7100FB9C2C() const;
     void sub_7100FBA9BC();
     void enableContactLayer(ContactLayer layer);
-    void sub_7100FBACE0(ContactLayer layer);
+    /// Disables @a layer on every rigid body set and, unless it is a sensor layer, on the
+    /// ragdoll instance and the character controller.
+    void disableContactLayer(ContactLayer layer);
     void sub_7100FBAD74();
     void resetRigidBodyMotion();
     /// Removes every rigid body set and rigid body of the instance from the physics world.

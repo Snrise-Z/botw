@@ -19,9 +19,6 @@ public:
     /// Sets the contact of the controller's rigid body to none and notifies its contact helper.
     /// The body (0x7100f60604) has not been decompiled yet; only its signature is known.
     void setContactNone();
-    /// Sets the controller's transform to @a mtx.
-    /// The body (0x7100f60500) has not been decompiled yet; only its signature is known.
-    void sub_7100F60500(const sead::Matrix34f& mtx);
     /// Sets the controller's scale.
     /// The body (0x7100f5e95c) has not been decompiled yet; only its signature is known.
     void sub_7100F5E95C(f32 scale);
@@ -97,7 +94,8 @@ public:
     /// Enables or disables stepping up onto ledges.
     void setEnableStepUp(bool enabled);
 
-    /// Moves the controller's rigid body to @a mtx (0x7100f60500).
+    /// Sets the controller's rigid body transform to @a mtx.
+    /// The body (0x7100f60500) has not been decompiled yet; only its signature is known.
     void setMtxForWarp(const sead::Matrix34f& mtx);
 
     /// Whether the character controller is resting on the ground.
