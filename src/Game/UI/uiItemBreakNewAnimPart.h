@@ -25,6 +25,8 @@ public:
     void init(eui::LayoutEx* layout);
 
 private:
+    friend class ShortCutListItem;
+
     eui::LayoutEx* mLayout = nullptr;         // 0x08
     eui::Animator* mBreakLoopAnim = nullptr;  // 0x10
     eui::Animator* mNewAnim = nullptr;        // 0x18
