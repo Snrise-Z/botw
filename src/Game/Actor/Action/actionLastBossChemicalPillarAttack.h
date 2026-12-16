@@ -62,7 +62,7 @@ private:
     // 0x4c: set while the guard shock animation is playing
     bool mIsGuarding = false;
     // 0x4d
-    bool mIsAttackEndPending = false;
+    bool _4d = false;
     // 0x4e: set once the end animation has been requested
     bool mIsEnding = false;
     // 0x50: time left until the next pillar may be created

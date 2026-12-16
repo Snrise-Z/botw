@@ -18,6 +18,11 @@
 
 namespace uking::action {
 
+namespace {
+/// Sent to an iron pile to make it drop onto the boss.
+constexpr u32 cPlaceIronPileMessageType = 0x0800005b;
+}  // namespace
+
 LastBossChemicalPillarAttack::LastBossChemicalPillarAttack(const InitArg& arg)
     : ksys::act::ai::Action(arg) {}
 
@@ -32,7 +37,7 @@ bool LastBossChemicalPillarAttack::isChangeable() const {
         return false;
 
     // The action may be interrupted while the actor is in one of these damage states.
-    return damage_mgr->getDamageType() == 9 || damage_mgr->getDamageType() == 10 ||
+    return damage_mgr->getDamageType() == 0x9 || damage_mgr->getDamageType() == 0xa ||
            damage_mgr->getDamageType() == 0x16;
 }
 
@@ -54,8 +59,8 @@ void LastBossChemicalPillarAttack::enter_(ksys::act::ai::InlineParamPack* params
 
 // NON_MATCHING: local variables are given different stack slots, the loads, negations and
 // normalisations inside the rotation matrix update are scheduled differently, and one float
-// comparison is encoded as an equivalent conditional branch. Every call and the control flow
-// are identical.
+// comparison is encoded as an equivalent conditional branch. The calls, their order and the
+// control flow match.
 void LastBossChemicalPillarAttack::calc_() {
     if (isFinishedAS(0, 0)) {
         if (mIsEnding) {
@@ -89,7 +94,7 @@ void LastBossChemicalPillarAttack::calc_() {
                 ksys::act::ActorLinkConstDataAccess accessor;
                 acquireIronPileActor(index, &accessor);
                 mActor->sendMessageMaybe(*accessor.getMessageTransceiverId(),
-                                         ksys::MessageType(0x0800005b), nullptr, true);
+                                         cPlaceIronPileMessageType, nullptr, true);
             }
 
             ++mPillarCount;
@@ -106,16 +111,18 @@ void LastBossChemicalPillarAttack::calc_() {
         }
     }
 
-    ksys::act::ActorLinkConstDataAccess player_accessor;
-    uking::act::PlayerInfo::getPlayerMaybe(&player_accessor);
-    if (uking::act::checkActorAnyElementState(player_accessor, 0x18)) {
-        // The player is in an element state that ends the attack: no more pillars.
-        if (!mIsGuarding) {
-            mIsEnding = true;
-            playAS("Chemical_Attack_End", true, 0, 0, -1.0f);
+    {
+        ksys::act::ActorLinkConstDataAccess player_accessor;
+        uking::act::PlayerInfo::getPlayerMaybe(&player_accessor);
+        if (uking::act::checkActorAnyElementState(player_accessor, 0x18)) {
+            // The player is in an element state that ends the attack: no more pillars.
+            if (!mIsGuarding) {
+                mIsEnding = true;
+                playAS("Chemical_Attack_End", true, 0, 0, -1.0f);
+            }
+            mPillarCount = NumIronPiles;
+            return;
         }
-        mPillarCount = NumIronPiles;
-        return;
     }
 
     auto* cc = mActor->getCharacterController();
@@ -200,7 +207,7 @@ s32 LastBossChemicalPillarAttack::getNextIronPileIndex() {
         return start_index;
 
     auto* parts = enemy->getPartsActorList();
-    for (u32 i = start_index; i < NumIronPiles; ++i) {
+    for (u32 i = u32(start_index); i < NumIronPiles; ++i) {
         const sead::FormatFixedSafeString<64> name("IronPile%d", i);
         if (!ksys::act::getActorPartsActor(parts, name).hasProc())
             continue;
@@ -214,7 +221,7 @@ s32 LastBossChemicalPillarAttack::getNextIronPileIndex() {
         const sead::Vector3f pile_pos = accessor.getActorMtx().getTranslation();
         const sead::Vector3f dir = pile_pos - mActor->getMtx().getTranslation();
         if (dir.squaredLength() <= 16.0f) {
-            mLastIronPileIndex = i;
+            mLastIronPileIndex = s32(i);
             return i;
         }
     }
