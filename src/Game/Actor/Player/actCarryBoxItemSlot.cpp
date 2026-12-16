@@ -217,7 +217,7 @@ void CarryBoxItemSlot::detachActor(ksys::act::Actor* actor) {
     mLink.reset();
 
     if (actor) {
-        actor->x_9(1.0f);
+        actor->setModelOpacity(1.0f);
 
         auto* cc = actor->getCharacterController();
         if (cc) {
@@ -522,7 +522,7 @@ bool CarryBoxItemSlot::update(ksys::act::Actor* actor) {
         if (!mgr->isReturningItems()) {
             auto* player = ksys::act::ActorSystem::instance()->getPlayerIPlayer();
             actor->getModel()->setXluZPrePassID(player->getXluZPrePassId() & 0xffff);
-            actor->x_9(player->getXluAlpha());
+            actor->setModelOpacity(player->getXluAlpha());
         } else {
             f32 factor = 0.75f;
             if (auto* vfr = ksys::VFR::instance())
