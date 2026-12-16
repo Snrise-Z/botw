@@ -253,8 +253,8 @@ void DemoCookPotCook::calc_() {
 
         if (!as_done) {
             if (auto* as = actor->getASList()) {
-                const f32 frame = as->x_5(0, 0, ksys::as::getSlotFrame, 0);
-                const f32 frame_rate = as->x_5(0, 0, ksys::as::getSlotFrameRate, 0);
+                const f32 frame = as->x_5(0, 0, ksys::as::getSlotFrameRate, 0);
+                const f32 frame_rate = as->x_5(0, 0, ksys::as::getSlotFrame, 0);
                 const f32 progress = sead::Mathf::clamp(frame / frame_rate, 0.0f, 1.0f);
                 carry_box_mgr->mDemoAngle = progress;
             }
