@@ -36,6 +36,9 @@ public:
     // Not touched by any other decompiled function yet; reset by the WillBall AI when it enters.
     u8 _c1[0x14c - 0xc1];       // 0xc1
     f32 mLightningStrikeTimer;  // 0x14c
+    u8 _150[0x170 - 0x150];     // 0x150
+    /// Gauge value that the UI player's environment gauge is set to.
+    u32 mUiPlayerEnvGaugeValue;  // 0x170
 };
 
 }  // namespace ksys::act
