@@ -14,6 +14,8 @@
 
 namespace ksys::act {
 
+KSYS_VISIBILITY_HIDDEN sead::HeapSafeString* sResidentActorsCsvBuffer = nullptr;
+
 SEAD_SINGLETON_DISPOSER_IMPL(BaseProcMgr)
 
 BaseProcMgr::BaseProcMgr() : mExtraJobLinkArrays() {
@@ -705,6 +707,13 @@ bool BaseProcMgr::hasExtraJobLink(BaseProcJobLink* job_link, s32 idx) {
 void BaseProcMgr::clearExtraJobArrays() {
     mExtraJobLinkArrays[0].clear();
     mExtraJobLinkArrays[1].clear();
+}
+
+void appendToResidentActorsList(BaseProc* proc) {
+    if (!sResidentActorsCsvBuffer)
+        return;
+
+    sResidentActorsCsvBuffer->appendWithFormat("%s,", proc->getName().cstr());
 }
 
 }  // namespace ksys::act

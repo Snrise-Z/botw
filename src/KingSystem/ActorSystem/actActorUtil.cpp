@@ -3,14 +3,18 @@
 #include <math/seadMathCalcCommon.h>
 #include <random/seadGlobalRandom.h>
 #include "KingSystem/ActorSystem/Attention/actActorAttention.h"
+#include "KingSystem/ActorSystem/Attention/actAttClient.h"
+#include "KingSystem/ActorSystem/Attention/actAttention.h"
 #include "KingSystem/ActorSystem/Profiles/actRopeBase.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/ActorSystem/actTag.h"
 #include "KingSystem/Ecosystem/ecoSystem.h"
+#include "KingSystem/Event/evtEventPatroller.h"
 #include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Map/mapObjectLink.h"
@@ -19,6 +23,8 @@
 #include "KingSystem/Resource/Actor/resResourceDamageParam.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectNpc.h"
+#include "KingSystem/System/DebugMessage.h"
+#include "KingSystem/System/UI/UI.h"
 #include "KingSystem/Utils/Byaml/Byaml.h"
 #include "KingSystem/World/worldManager.h"
 
@@ -38,6 +44,11 @@ ActorLinkConstDataAccess getAccessor(Actor* actor) {
 }
 
 sead::SafeString sDefaultDropActor = "Item_Fruit_A";
+sead::SafeString sStrAtk = "Atk";
+sead::SafeString sStrTgt = "Tgt";
+sead::SafeString sStrBody = "Body";
+sead::SafeString sStrChemical = "Chemical";
+sead::SafeString sStrAtvKeyActorSaveDataIndex = "AtvKeyActorSaveDataIndex";
 sead::SafeArray<const char*, 6> sArrowTypes{{
     "NormalArrow",
     "BombArrow_A",
@@ -51,6 +62,10 @@ gdt::FlagHandle sFairyCountCheckHandle = gdt::InvalidHandle;
 gdt::FlagHandle sIsGetStopTimerLv2Handle = gdt::InvalidHandle;
 
 }  // namespace
+
+GetDemoHandler sGetDemoHandler = nullptr;
+CheckWeaponFreeSlotHandler sCheckWeaponFreeSlotHandlerA = nullptr;
+CheckWeaponFreeSlotHandler sCheckWeaponFreeSlotHandlerB = nullptr;
 
 bool hasTag(Actor* actor, const sead::SafeString& tag) {
     if (!actor)
@@ -655,6 +670,168 @@ bool itemIsForSale(Actor* actor) {
         return false;
 
     return link_data->findLinkWithType(map::MapLinkDefType::ForSale) != nullptr;
+}
+
+const sead::SafeString& getStr_Atk() {
+    return sStrAtk;
+}
+
+const sead::SafeString& getStr_Tgt() {
+    return sStrTgt;
+}
+
+const sead::SafeString& getStr_Body() {
+    return sStrBody;
+}
+
+const sead::SafeString& getStr_Chemical() {
+    return sStrChemical;
+}
+
+const sead::SafeString& getStr_AtvKeyActorSaveDataIndex() {
+    return sStrAtvKeyActorSaveDataIndex;
+}
+
+bool enableAttClient(Actor* actor, const sead::SafeString& client) {
+    if (!actor)
+        return false;
+
+    ActorAttention* attention = actor->getAttention();
+    if (!attention)
+        return false;
+
+    return attention->enableClient(client);
+}
+
+bool disableAttClient(Actor* actor, const sead::SafeString& client) {
+    if (!actor)
+        return false;
+
+    ActorAttention* attention = actor->getAttention();
+    if (!attention)
+        return false;
+
+    return attention->disableClient(client);
+}
+
+void enableAllAttClients(Actor* actor) {
+    if (!actor)
+        return;
+
+    ActorAttention* attention = actor->getAttention();
+    if (!attention)
+        return;
+
+    attention->enableAllClients();
+}
+
+void disableAllAttClients(Actor* actor) {
+    if (!actor)
+        return;
+
+    ActorAttention* attention = actor->getAttention();
+    if (!attention)
+        return;
+
+    attention->disableAllClients();
+}
+
+AttClient* getAttClientByName(Actor* actor, const sead::SafeString& client) {
+    if (!actor)
+        return nullptr;
+
+    ActorAttention* attention = actor->getAttention();
+    if (!attention)
+        return nullptr;
+
+    return attention->getClientByName(client);
+}
+
+bool isAttentionTargetActor(Actor* actor) {
+    if (!actor)
+        return false;
+
+    Attention* attention = Attention::instance();
+    if (!attention)
+        return false;
+
+    ActorLinkConstDataAccess accessor;
+    bool is_target = false;
+    if (attention->getAttentionTargetActor(&accessor))
+        is_target = accessor.hasProc(actor);
+    return is_target;
+}
+
+void setEnabledTalkAndLockOn(Actor* actor, bool enabled) {
+    if (!actor)
+        return;
+
+    if (!actor->getAttention())
+        return;
+
+    AttClient* talk = actor->getAttention()->getClientByName("Talk");
+    AttClient* lock_on = actor->getAttention()->getClientByName("LockOn");
+    if (!talk)
+        return;
+
+    talk->setEnabled(enabled);
+    if (lock_on)
+        lock_on->setEnabled(enabled);
+}
+
+void setGetDemoHandler(GetDemoHandler handler) {
+    sGetDemoHandler = handler;
+}
+
+void callGetDemoHandler(Actor* actor, const sead::SafeString& name) {
+    if (sGetDemoHandler)
+        sGetDemoHandler(actor, actor, name);
+}
+
+void callGetDemoHandler2(Actor* shop_actor, Actor* actor, const sead::SafeString& name) {
+    if (sGetDemoHandler)
+        sGetDemoHandler(shop_actor, actor, name);
+}
+
+void setCheckWeaponFreeSlotHandlerA(CheckWeaponFreeSlotHandler handler) {
+    sCheckWeaponFreeSlotHandlerA = handler;
+}
+
+void setCheckWeaponFreeSlotHandlerB(CheckWeaponFreeSlotHandler handler) {
+    sCheckWeaponFreeSlotHandlerB = handler;
+}
+
+bool callCheckWeaponFreeSlotHandler(const sead::SafeString& weapon_name, s32 count) {
+    if (!sCheckWeaponFreeSlotHandlerA)
+        return false;
+    return sCheckWeaponFreeSlotHandlerB(weapon_name, count);
+}
+
+s32 getSelectedChoiceIdx(s32 max, const char* query_name) {
+    if (auto* ui = ui::UI::instance()) {
+        const s32 idx = ui->getSelectedChoiceIdx();
+        if (idx >= 0 && idx < max)
+            return idx;
+        evt::sDebugMessage.log("クエリ[%s]: 選択された番号 (%d) が不正です。", query_name, idx);
+    }
+    return -1;
+}
+
+bool isRainingOrSnowingOrThunderStorm(bool include_snow) {
+    world::Manager* mgr = world::Manager::instance();
+    if (!mgr)
+        return false;
+
+    if (mgr->getWeatherMgr()->getWeather() == world::WeatherType::ThunderStorm)
+        return true;
+
+    if (mgr->getWeatherMgr()->isRaining())
+        return true;
+
+    if (!include_snow)
+        return false;
+
+    return mgr->getWeatherMgr()->isSnowing();
 }
 
 }  // namespace ksys::act
