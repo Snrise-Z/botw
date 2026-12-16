@@ -8,6 +8,10 @@ namespace uking::act {
 class IPlayer;
 }  // namespace uking::act
 
+namespace uking {
+class RadarMgr;
+}  // namespace uking
+
 namespace ksys::act {
 
 class Actor;
@@ -45,6 +49,11 @@ public:
         mAutoPlacementPreCalc = pre_calc;
     }
 
+    void setRadarMgrCallbacks(void* invoker, void* invoker3) {
+        mRadarMgrInvoker = invoker;
+        mRadarMgrInvoker3 = invoker3;
+    }
+
     /// Invokes the registered auto placement callback.
     void invokeAutoPlacementMgrInvoker3();
     /// Invokes the registered radar manager callback.
@@ -58,9 +67,10 @@ private:
     sead::Vector3f mPlayerPos;
     u8 _e4[0x13b - 0xe4];  // 0xe4
     u8 mEventFlags = 0;    // 0x13b
-    u8 _13c[0x280 - 0x13c];
+    u8 _13c[0x278 - 0x13c];
+    void* mRadarMgrInvoker = nullptr;        // 0x278
     void* mAutoPlacementInvoker3 = nullptr;  // 0x280
-    void* _288 = nullptr;                    // 0x288
+    void* mRadarMgrInvoker3 = nullptr;       // 0x288
     void* mAutoPlacementGetPos = nullptr;    // 0x290
     void* mAutoPlacementPreCalc = nullptr;   // 0x298
 };

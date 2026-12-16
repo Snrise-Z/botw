@@ -193,7 +193,7 @@ public:
     virtual void isPlayingWeaponThrowChargeOrThrowAS();                              // 0x5a8
     virtual void isPlayingWeaponThrowAS();                                           // 0x5b0
     virtual void isPlayingHorseBowEndUpperAS();                                      // 0x5b8
-    virtual bool m184();                                                             // 0x5c0
+    virtual bool isBowChargeActive();                                                // 0x5c0
     virtual void isHangingOnWall();                                                  // 0x5c8
     virtual void isClimbing();                                                       // 0x5d0
     virtual void isOnLadder();                                                       // 0x5d8
@@ -461,6 +461,11 @@ u32 getDeathReason(PlayerBase* player);
 
 /// Returns whether the actor acquired by @a accessor is in the given element state.
 bool checkActorElementState(const ksys::act::ActorLinkConstDataAccess& accessor, s32 element_state);
+
+/// Returns whether the actor acquired by @a accessor is in any of the element states in
+/// @a element_states.
+bool checkActorAnyElementState(const ksys::act::ActorLinkConstDataAccess& accessor,
+                               s32 element_states);
 
 /// Returns whether @a actor is touching the ground.
 bool isActorOnGroundContact(ksys::act::Actor* actor, bool check_ridden);
