@@ -24,8 +24,10 @@ protected:
     virtual const char* getStepActionName() const = 0;
     /// @returns the name of the child action that performs the small attack.
     virtual const char* getSmallAttackActionName() const = 0;
-    /// Unknown empty virtual; it is never called by the decompiled code.
-    virtual void m36();
+    /// Empty virtual hook; it is never called by the decompiled code and CloseSmallAttack inherits
+    /// the empty default, so what the original code used it for is unknown. It is the hook that
+    /// follows the two action-name hooks of the small attack, hence the name.
+    virtual void onSmallAttackStart();
 
     // static_param at offset 0x38
     const float* mCloseRadius_s{};
