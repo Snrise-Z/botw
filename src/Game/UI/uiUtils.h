@@ -420,7 +420,10 @@ void clearUiControllerInputMaybe();
 void controllerDebugDisplay(void* screen, const sead::Vector2f* pos);
 void FUN_7100aa9748(int screen);
 void closeFadeStatusScreenImpl();
-void FUN_7100a94a50(bool enabled);
+
+/// Sets whether the error viewer (the system error dialog) is being displayed.
+void setErrorViewerOpen(bool open);
+
 void loadHorseLayoutAndColorInfoImpl(sead::Heap* heap);
 void loadHorseLayoutResImpl();
 bool hasHorseLayoutLoadFailureImpl();

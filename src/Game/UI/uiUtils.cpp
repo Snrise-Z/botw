@@ -17,6 +17,12 @@ namespace uking::ui {
 void debugDrawNoOp(sead::BufferedSafeString* text, const sead::Vector2f& pos,
                    const sead::Color4f& color, const char* format, f32 scale, ...) {}
 
+void setErrorViewerOpen(bool open) {
+    auto* manager = Manager::instance();
+    manager->mPauseMenuFlags =
+        open ? manager->mPauseMenuFlags | 0x80 : manager->mPauseMenuFlags & ~u64(0x80);
+}
+
 bool isMasterSwordItem(const PouchItem& item) {
     return item.getType() == PouchItemType::Sword && isMasterSwordActorName(item.getName());
 }
