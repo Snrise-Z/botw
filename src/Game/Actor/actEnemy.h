@@ -45,10 +45,10 @@ public:
 
     /// Requests that the notice UI state be set to @a state for at least @a duration seconds.
     /// Only requests with a state at least as high as the pending one are applied.
-    void requestNoticeUIState(s32 state, f32 duration);
+    void requestNoticeUIState(s32 state, f32 duration) override;
 
     /// Returns the notice UI state that is currently applied.
-    s32 getNoticeUIState() const;
+    s32 getNoticeUIState() const override;
 
     /// Returns the enemy's parts actor list.
     /// final so that accesses through a concrete Enemy are devirtualized, as in the original.

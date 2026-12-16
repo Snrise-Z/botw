@@ -74,12 +74,13 @@ public:
     };
 
     explicit PlacementThing(bool sweep_search)
-        : mDelegate{this, &PlacementThing::sub_7100650C28}, mbSweepSearch(sweep_search) {}
+        : mDelegate{this, &PlacementThing::onRaycastHit}, mbSweepSearch(sweep_search) {}
 
     bool invoke();
     bool stepGroundAndWaterRay();
     void stepRaycast();
-    void sub_7100650C28(ksys::phys::RigidBody*);
+    /// Raycast callback; records whether the ray hit a tree or an AirWallHorse.
+    void onRaycastHit(ksys::phys::RigidBody*);
     const char* getCurrentGroundMat() const;
     const char* getCurrentWaterSubMat() const;
 
@@ -90,7 +91,9 @@ private:
     /// Whether the raycast found a valid position.
     u8 mbHit{};
     u8 mUnderwater{};
+    /// Whether the raycast hit a tree or an actor that forbids auto placement.
     u8 mHitTree{};
+    /// Whether the raycast hit an AirWallHorse.
     u8 mHitAirWallHorse{};
     sead::Vector3f mVec1{};
     sead::Vector3f mQueryVec{};
@@ -143,8 +146,10 @@ public:
     AutoPlacement();
     ~AutoPlacement();
 
-    bool sub_710064CBFC(sead::Heap* heap, u8 flag, s32 num_spawn, s32 num_obj);
-    u32 sub_710064CD80(u32, u32);
+    /// Sets the near flag and allocates the spawn info and object reference buffers.
+    bool init(sead::Heap* heap, u8 near_flag, s32 max_spawn_infos, s32 max_object_refs);
+    /// Returns whether this placement's grid cell is the same as or adjacent to the given cell.
+    u32 isCellNear(u32 cell_x, u32 cell_y);
     void reset(bool force);
 
     bool hasNearbyPlacedActorWithNameInGroup(const sead::SafeString& name,
@@ -157,26 +162,32 @@ public:
 
     void setSpawnInfo(const sead::SafeString& name, s32 count);
     void buildSpawnInfoList(u8 a, u8 b, bool c);
-    void sub_710064DA54();
+    /// Discards the spawn info so that no entry is spawned until it is set again.
+    void clearSpawnInfo();
     void collectNearbyPlacementLocators(sead::PtrArrayImpl* arrays, const sead::Vector3f& pos);
 
     bool stepSpawnState();
     bool stepRandomPosRaycast(const sead::Vector3f* pos);
     void startFlowForNextEntry();
 
-    bool sub_710064E178(const sead::SafeString& name, u32 placement_type,
-                        const sead::Vector3f& pos);
-    bool sub_710064EF24(ActorSpawnInfo* info, const sead::Vector3f& pos);
-    void sub_710064F744(u8 a1, u8 a2);
+    /// Returns whether the eco area item set of @a placement_type at @a pos contains a spawnable
+    /// entry named @a name. Nearby placements always pass.
+    bool isAreaItemAvailable(const sead::SafeString& name, u32 placement_type,
+                             const sead::Vector3f& pos);
+    /// Returns whether the actor of @a info is allowed to spawn at @a pos.
+    bool canSpawnEntry(ActorSpawnInfo* info, const sead::Vector3f& pos);
+    /// Sets how many actors the current group spawns and how many of them hold a weapon.
+    void setSpawnCounts(u8 spawn_count, u8 equip_weapon_count);
     void incrementGroup();
-    bool sub_7100650144(PlacementGroup* grp, bool check_exposure);
+    /// Returns whether the current group must not spawn its actors.
+    bool shouldSkipGroup(PlacementGroup* grp, bool check_exposure);
     s32 placeGroup(AutoPlacementFlowRes* res);
-    s32 sub_7100650908();
+    /// Returns the placement type of the current group, or -1 if there is no current group.
+    s32 getCurrentPlacementType();
     bool getActorToSpawn(sead::SafeString& name, sead::Matrix34f& mtx, sead::SafeString& unit_name,
                          s32& locator_type, s32& equip_limit, bool& near_create, s32& spawn_count,
                          bool& is_mimicry, s32& equip_index);
     void stepAllRaycasts();
-    void sub_7100650C28(ksys::phys::RigidBody* rb);
 
 private:
     friend class AutoPlacementMgr;
@@ -198,8 +209,7 @@ private:
     /// Whether the flow matched a spawn entry for the current group.
     u8 mbEntryMatched = 2;
     sead::BitFlag<u8> mNearFlag{};
-    /// Item-use code passed to uking::pickRandomWeightedEntryByItemUse; bit 0 is set when the
-    /// raycast hit an AirWallHorse.
+    /// Item-use code passed to uking::pickRandomWeightedEntryByItemUse.
     /* 0xb */ sead::BitFlag<s8> mItemUse{};
     u8 _c = 0;
     /// Number of ActorSpawnInfo entries in mSpawnInfo.
