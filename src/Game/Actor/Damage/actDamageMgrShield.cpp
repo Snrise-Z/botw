@@ -55,7 +55,7 @@ void DamageMgrShield::resetDamage() {
 bool DamageMgrShield::shieldSurfDamageLogic(s32* damage, s32* df48, s32* minDmg, s32* f50, s32* f54,
                                             s32* f40) {
     auto* weapon = sead::DynamicCast<ksys::act::WeaponBase>(mActor);
-    if (!weapon || !weapon->m157())
+    if (!weapon || !weapon->isParentPlayer())
         return false;
 
     ksys::act::ActorLinkConstDataAccess accessor;
@@ -123,7 +123,7 @@ bool DamageMgrShield::shieldSurfDamageLogic(s32* damage, s32* df48, s32* minDmg,
 bool DamageMgrShield::shieldDamageLogic(s32* damage, s32* df48, s32* minDmg, s32* f50, s32* f54,
                                         s32* f40) {
     auto* weapon = sead::DynamicCast<ksys::act::WeaponBase>(mActor);
-    if (!weapon || !weapon->m157())
+    if (!weapon || !weapon->isParentPlayer())
         return false;
 
     if (!hasAttackInfo(weapon))

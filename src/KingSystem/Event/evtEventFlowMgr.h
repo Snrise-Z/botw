@@ -46,8 +46,8 @@ public:
     /// Loads the event resource of every event flow that has one.
     bool loadEventResourceForAllEventFlows(bool arg);
 
-    /// Finishes loading the resources of every event flow.
-    bool x_1();
+    /// Returns whether every event flow has finished unloading.
+    bool areAllEventFlowsUnloaded();
 
 private:
     /// A slot that binds an event actor to an event flow.
@@ -76,8 +76,8 @@ private:
     };
     KSYS_CHECK_SIZE_NX150(EventFlowSet, 0x190);
 
-    /// Updates the internal state of the manager.
-    void x_0();
+    /// Updates the actor slots and event flow sets for the current frame.
+    void updateActorSlots();
 
     /// Finds and assigns a free actor slot for @a actor, or returns nullptr.
     ActorSlot* findFreeStruct3A(act::Actor* actor);
