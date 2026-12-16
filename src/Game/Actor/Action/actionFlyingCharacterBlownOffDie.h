@@ -16,6 +16,8 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void onLand() override;
+
 protected:
     void calc_() override;
 };

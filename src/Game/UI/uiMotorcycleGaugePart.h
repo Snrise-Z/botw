@@ -35,7 +35,7 @@ public:
     void setPanePos(const sead::Vector2f& pos);
     void updateEnergyGauge();
 
-private:
+protected:
     /// State flags cleared at the start of every energy update.
     enum Flag : u8 {
         Flag_EnergyWarning = 1 << 0,
@@ -65,11 +65,11 @@ private:
 
     KSYS_VISIBILITY_HIDDEN static Names sNames;
 
-    eui::LayoutEx* mLayout = nullptr;                 // 0x08
-    sead::SafeArray<eui::Animator*, 9> mAnimators{};  // 0x10
-    f32 mDisplayedValue = 0;                          // 0x58
-    u8 mFlags = 0;                                    // 0x5c
-    sead::FixedSafeString<64> mName;                  // 0x60
+    eui::LayoutEx* mLayout = nullptr;                                  // 0x08
+    sead::SafeArray<eui::Animator*, 9> mAnimators{};                   // 0x10
+    f32 mDisplayedValue = 0;                                           // 0x58
+    u8 mFlags = 0;                                                     // 0x5c
+    sead::FixedSafeString<64> mName = sead::SafeString::cEmptyString;  // 0x60
 };
 KSYS_CHECK_SIZE_NX150(MotorcycleGaugePart, 0xb8);
 

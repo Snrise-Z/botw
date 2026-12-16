@@ -184,6 +184,7 @@ public:
     void setIgnitedLevel(int level, float radius, sead::Vector3f center);
 
     void onEventFlowEnd();
+    void __auto1();
 
     bool isTemperatureSet() const;
     sead::Vector3f getPlayerPos() const { return mPlayerPos; }
