@@ -34,9 +34,12 @@ public:
     /// if an action code was already selected.
     void selectActionCodeFromClients(ksys::act::Actor* actor);
 
-protected:
-    /// The action code that receive() accepts; Dummy until one is selected from a client.
+public:
+    /// The action code that receive() accepts; Dummy until one is selected from a client, or
+    /// until the owner of the binder arms it for a specific interaction.
     /* 0x34 */ ksys::act::AttActionCode mActionCode = ksys::act::AttActionCode::Dummy;
+
+protected:
     /* 0x38 */ bool mIsAttending{};
 };
 KSYS_CHECK_SIZE_NX150(AttentionBinder, 0x40);

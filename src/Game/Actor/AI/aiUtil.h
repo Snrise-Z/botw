@@ -1,7 +1,9 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <gfx/seadColor.h>
 #include <math/seadMatrix.h>
+#include <math/seadVector.h>
 #include <math/seadVectorFwd.h>
 #include <prim/seadDelegate.h>
 
@@ -11,6 +13,10 @@
 
 namespace sead {
 class Heap;
+}
+
+namespace ksys {
+class Message;
 }
 
 namespace ksys::act {
@@ -39,6 +45,7 @@ class RigidBody;
 
 namespace uking::act {
 class ActorInstParams;
+class AttentionBinder;
 class MessageSender;
 class MessageSenderBroadCast;
 class NavSearchControl;
@@ -319,6 +326,22 @@ void startThrownPhysics(ksys::act::Actor* actor, s32 damage, s32 reaction_level,
 
 /// Stops physics-driven throwing for @a actor.
 void stopThrownPhysics(ksys::act::Actor* actor);
+
+/// Handles a "get item" message on behalf of @a binder: if @a target_actor (or @a ai_actor when
+/// no target actor is given) can be taken into the pouch, the "get item" demo is triggered;
+/// otherwise the message is forwarded to handleGetItemDemo().
+/// The body (0x71005e0420) has not been decompiled yet; only its signature is known.
+bool handleGetItemMessage(const ksys::Message& message, uking::act::AttentionBinder* binder,
+                          ksys::act::Actor* ai_actor, ksys::act::Actor* target_actor);
+
+/// Draws the debug text @a format (formatted using the remaining arguments) at @a pos, in
+/// @a color and with the given @a scale.
+/// The body (0x71003c7ad8) is an empty stub in the original binary; only its signature is known.
+/// @param draw_flags pointer to a 4-byte value that the original passes through unchanged; 0 at
+///        one call site and 0x400000 or 0x800000 at others, so its meaning is not known yet
+/// @param a4 unknown; 90 at one call site and 1 at another
+void drawDebugTextMaybe(const u32* draw_flags, const sead::Vector3f& pos,
+                        const sead::Color4f& color, s32 a4, const char* format, f32 scale, ...);
 
 }  // namespace uking::ai
 
