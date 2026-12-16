@@ -31,16 +31,13 @@ public:
     EventPlayer(sead::Heap* heap, ksys::evt::Event* event);
     ~EventPlayer() override;
 
-    void m2() override;
+    void reset() override;
     void destroy() override;
     void start() override;
     bool calc() override;
-    void m6() override;
-    void m7() override;
+    void updateStatus() override;
+    const char* getStatusStr() override;
     void init(void* arg1, void* arg2) override;
-
-    virtual void updateStatus();
-    virtual const char* getStatusStr();
 
 private:
     ksys::evt::Event* mEvent = nullptr;  // 0x08
