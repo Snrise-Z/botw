@@ -110,6 +110,7 @@ target_sources(uking PRIVATE
   actActorInstParams.cpp
   actActorInstParams.h
   actActorUtil.h
+  actCurrentCookResultHolder.h
   actDragon.cpp
   actDragon.h
   actEnemy.h
