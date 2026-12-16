@@ -35,7 +35,10 @@ protected:
     virtual void calcType2_() {}
     virtual void m9() {}
     virtual void drawDebug() {}
-    virtual void m11() {}
+    /// An unused no-op hook. No decompiled function calls it and ShootingStarMgrEx is its only
+    /// override (which is also empty); its purpose in the original code is unknown, but it sits
+    /// right after drawDebug, so it is likely a second debug hook.
+    virtual void drawDebug2() {}
 
     virtual JobType getType() const = 0;
 };
