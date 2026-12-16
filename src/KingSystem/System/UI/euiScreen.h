@@ -152,6 +152,8 @@ public:
 
     ScreenMgr* getScreenMgr() const { return mScreenMgr; }
 
+    ButtonGroup* getButtonGroup() const { return mButtonGroup; }
+
     /// Adds a control to the list of controls that this screen updates.
     void addControl(ControlBase* control) { mControlList.push_back(*control); }
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <gfx/seadColor.h>
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/Utils/Types.h"
@@ -61,7 +62,34 @@ private:
     f32 mCullingStartDistance;         // 0x84
     f32 mPreCalcFactor;                // 0x88
     RollOffModel mRollOffModel;        // 0x8c
-    u8 _90[0x68];                      // 0x90 (debug graph parameters)
+
+    bool mDrawGraph;         // 0x90
+    bool mUseOwnGraphParam;  // 0x91
+    u8 _92[2];               // 0x92
+
+    /// Layout of the debug graph. Used by drawGraph when no argument is supplied; the values are
+    /// taken from the global attenuation manager unless mUseOwnGraphParam is set.
+    f32 mGraphRange;                      // 0x94
+    f32 mGraphPosX;                       // 0x98
+    f32 mGraphPosY;                       // 0x9c
+    f32 mGraphWidth;                      // 0xa0
+    f32 mGraphHeight;                     // 0xa4
+    f32 mGraphGridX;                      // 0xa8
+    f32 mGraphGridY;                      // 0xac
+    s32 mGraphSampleCount;                // 0xb0
+    f32 mGraphMarkerRadius;               // 0xb4
+    sead::Color4f mGraphTextColor;        // 0xb8
+    sead::Color4f mGraphBackgroundColor;  // 0xc8
+    f32 mGraphMarkerDistance;             // 0xd8
+    f32 mGraphCullingDistance;            // 0xdc
+    f32 mGraphCullingMargin;              // 0xe0
+    bool mGraphDrawBackground;            // 0xe4
+    bool mGraphDrawCurve;                 // 0xe5
+    bool mGraphDrawText;                  // 0xe6
+    f32 mGraphTextScale;                  // 0xe8
+    s32 mAttenuatorId;                    // 0xec
+    bool mShowAttenuator;                 // 0xf0
+    u8 _f1[7];                            // 0xf1
 };
 KSYS_CHECK_SIZE_NX150(RollOffCurve, 0xf8);
 

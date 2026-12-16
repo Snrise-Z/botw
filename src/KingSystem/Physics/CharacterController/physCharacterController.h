@@ -15,6 +15,7 @@ class ContactPointInfo;
 class CharacterController {
 public:
     void sub_7100F5EC30();
+    void sub_7100F5EC44();
     void sub_7100F60604();
     /// Sets the controller's transform to @a mtx.
     /// The body (0x7100f60500) has not been decompiled yet; only its signature is known.
@@ -38,6 +39,8 @@ public:
     void disableContactLayer(ContactLayer);
 
     RigidBody* getRigidBody() const;
+    /// Whether the controller's rigid body has been added to the physics world.
+    bool isRigidBodyAddedToWorld() const;
     ContactPointInfo* getContactPointInfo() const;
 
     /// Returns the state of the controller's character context.
@@ -65,6 +68,10 @@ public:
     /// Sets the angular velocity of the controller's rigid bodies.
     /// The body (0x7100f5fb24) has not been decompiled yet; only its signature is known.
     void setAngularVelocity(const sead::Vector3f& velocity);
+
+    /// Writes the linear velocity of the controller's rigid body to @a out.
+    /// The body (0x7100f5f598) has not been decompiled yet; only its signature is known.
+    void getVelocity(sead::Vector3f* out) const;
 
     /// Writes the angular velocity of the controller's rigid body to @a out.
     void getAngularVelocity(sead::Vector3f* out) const;

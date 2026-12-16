@@ -1,5 +1,11 @@
 #include "Game/Actor/AI/aiFromPopPoolDamageSelect.h"
 
+#include <prim/seadRuntimeTypeInfo.h>
+
+#include "Game/Actor/Damage/actDamageManagerBase.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 FromPopPoolDamageSelect::FromPopPoolDamageSelect(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,8 +17,22 @@ bool FromPopPoolDamageSelect::init_(sead::Heap* heap) {
 }
 
 void FromPopPoolDamageSelect::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    auto* mgr = sead::DynamicCast<uking::act::DamageManagerBase>(getActor()->getDamageMgr());
+    if (mgr && mgr->getDamageCause() == 9)
+        changeChild("ストップタイマー", params);
+    else
+        changeChild("非ストップタイマー", params);
 }
+
+bool FromPopPoolDamageSelect::isFailed() const {
+    return getCurrentChild()->isFailed();
+}
+
+bool FromPopPoolDamageSelect::isFinished() const {
+    return getCurrentChild()->isFinished();
+}
+
+void FromPopPoolDamageSelect::calc_() {}
 
 void FromPopPoolDamageSelect::leave_() {
     ksys::act::ai::Ai::leave_();
