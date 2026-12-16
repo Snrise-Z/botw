@@ -22,18 +22,18 @@ public:
     void leave_() override;
     void loadParams_() override;
 
-    /// Plays the animation used while the actor is falling.
-    virtual void playFallAS() {}
     /// Called when the actor starts falling.
-    virtual void onFallStart() {}
+    virtual void onFallStart();
+    /// Plays the animation used while the actor is falling.
+    virtual void playFallAS();
     /// Applies the falling movement of the actor.
     virtual void calcInAir(ksys::phys::CharacterController* cc);
-    /// Plays the animation used while the actor is on the ground.
-    virtual void playOnGroundAS() {}
     /// Called when the actor lands.
-    virtual void onLand() {}
+    virtual void onLand();
+    /// Plays the animation used while the actor is on the ground.
+    virtual void playOnGroundAS();
     /// Applies the movement of the actor while it is on the ground.
-    virtual void calcOnGround(ksys::phys::CharacterController* cc) {}
+    virtual void calcOnGround(ksys::phys::CharacterController* cc);
     /// Returns whether the actor has reached the ground and stopped falling.
     virtual bool isOnGround();
 

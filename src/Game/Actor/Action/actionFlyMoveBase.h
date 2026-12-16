@@ -47,7 +47,7 @@ protected:
     /* 0x7c */ f32 _7c{};
     /* 0x80 */ f32 _80{};
     /// The rotation part of the actor's transform, refreshed on enter.
-    /* 0x84 */ sead::Matrix33f _84;
+    /* 0x84 */ sead::Matrix33f mActorRotationMtx;
     /* 0xa8 */ ksys::VFRValue _a8;
     /* 0xb4 */ ksys::act::CCAccessor mCCAccessor;
 };

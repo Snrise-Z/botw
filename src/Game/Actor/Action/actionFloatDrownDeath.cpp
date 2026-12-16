@@ -44,18 +44,18 @@ void FloatDrownDeath::calc_() {
 
         ksys::VFR::multiply(&velocity.x, 0.65f);
 
-        f32 vertical_speed = velocity.y / 30.0f;
+        f32 verticalSpeed = velocity.y / 30.0f;
 
         f32 depth = 0.0f;
         if (mActor->getInWater()) {
-            const f32 pos_y = mActor->getMtx().getTranslation().y;
-            const f32 surface_y = mActor->getWaterSurfaceY();
-            depth = surface_y - pos_y;
+            const f32 posY = mActor->getMtx().getTranslation().y;
+            const f32 surfaceY = mActor->getWaterSurfaceY();
+            depth = surfaceY - posY;
         }
 
-        ai::calcFloatVerticalSpeed(vertical_speed, depth, *mFloatDepth_s, 0.0f, 0.1f, 30.0f,
-                                   *mFloatSpeed_s, &vertical_speed);
-        velocity.y = vertical_speed * 30.0f;
+        ai::calcFloatVerticalSpeed(verticalSpeed, depth, *mFloatDepth_s, 0.0f, 0.1f, 30.0f,
+                                   *mFloatSpeed_s, &verticalSpeed);
+        velocity.y = verticalSpeed * 30.0f;
 
         ksys::VFR::multiply(&velocity.z, 0.65f);
 
