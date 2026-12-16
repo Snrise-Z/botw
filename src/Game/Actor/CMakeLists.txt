@@ -43,7 +43,9 @@ target_sources(uking PRIVATE
   actDropTable.h
   actDropTableEntry.h
   actDynamicActor.h
+  actEnemy.cpp
   actEnemyAttackInterval.h
+  actEnemyNavCostModifier.h
   actEquipDisplayChild.h
   actEventBindUnit.cpp
   actEventBindUnit.h
@@ -116,9 +118,7 @@ target_sources(uking PRIVATE
   actActorUtil.h
   actDragon.cpp
   actDragon.h
-  actEnemy.cpp
   actEnemy.h
-  actEnemyNavCostModifier.h
   actLastBoss.h
   actLastBossMgr.cpp
   actLastBossMgr.h

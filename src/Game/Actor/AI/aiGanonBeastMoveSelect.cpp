@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiGanonBeastMoveSelect.h"
 
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 GanonBeastMoveSelect::GanonBeastMoveSelect(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,7 +13,23 @@ bool GanonBeastMoveSelect::init_(sead::Heap* heap) {
 }
 
 void GanonBeastMoveSelect::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    if (isMoveEnabled())
+        changeChild("移動");
+    else
+        changeChild("待機");
+}
+
+void GanonBeastMoveSelect::calc_() {
+    auto* child = getCurrentChild();
+    if (child->isFinished() || child->isFailed()) {
+        if (isCurrentChild("移動") && !*mIsMoveFinishEnd_s)
+            changeChild("待機");
+        else
+            setFinished();
+        return;
+    }
+
+    child->isChangeable();
 }
 
 void GanonBeastMoveSelect::leave_() {
