@@ -101,11 +101,14 @@ void FrameBufferMultiFilter::applyTextureDataToPictureMaterial(PictureEx* pictur
                                                          static_cast<s32>(view->mSurface.mHeight)));
 
     const auto* layout = reinterpret_cast<const nn::ui2d::LayoutSizeView*>(draw_info.mLayout);
-    if (static_cast<u32>(layout->mWidth) == width && static_cast<u32>(layout->mHeight) == height)
+    if (static_cast<u32>(layout->mSize.width) == width &&
+        static_cast<u32>(layout->mSize.height) == height)
         return;
 
-    material->getTexMatrix()[mMaterialIndex].mScaleX = static_cast<f32>(width) / layout->mWidth;
-    material->getTexMatrix()[mMaterialIndex].mScaleY = static_cast<f32>(height) / layout->mHeight;
+    material->getTexMatrix()[mMaterialIndex].mScaleX =
+        static_cast<f32>(width) / layout->mSize.width;
+    material->getTexMatrix()[mMaterialIndex].mScaleY =
+        static_cast<f32>(height) / layout->mSize.height;
 }
 
 void FrameBufferMultiFilter::applyTextureDataToWindowMaterial(WindowEx* window,
