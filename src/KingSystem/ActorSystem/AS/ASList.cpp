@@ -7,6 +7,32 @@
 
 namespace ksys::as {
 
+void finalizeASWorkTable(WorkEntry* entry) {
+    if (entry->mSlots != nullptr) {
+        delete[] entry->mSlots;
+        entry->mSlots = nullptr;
+        entry->mSlotNum = 0;
+    }
+
+    if (entry->mSlotIndices != nullptr) {
+        delete[] entry->mSlotIndices;
+        entry->mSlotIndices = nullptr;
+        entry->mSlotIndexNum = 0;
+    }
+
+    // The frame controllers are stored past an 8-byte header that holds their count.
+    if (entry->mFrameCtrls != nullptr) {
+        operator delete[](static_cast<void*>(reinterpret_cast<u8*>(entry->mFrameCtrls) - 8));
+        entry->mFrameCtrls = nullptr;
+        entry->mFrameCtrlNum = 0;
+    }
+}
+
+// The destructor and the free helper release the same resources.
+WorkEntry::~WorkEntry() {
+    finalizeASWorkTable(this);
+}
+
 // NON_MATCHING: the stores that initialise the members are scheduled in a different order; the
 // values that are written are the same.
 ASList::ASList() : mVecA(sead::Vector3f::zero), mVecB(sead::Vector3f::zero) {

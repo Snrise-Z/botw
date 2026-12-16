@@ -8,6 +8,7 @@
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/ActorSystem/AS/asElement.h"
+#include "KingSystem/ActorSystem/AS/asFrameCtrl.h"
 #include "KingSystem/ActorSystem/AS/asPoseBuffer.h"
 #include "KingSystem/ActorSystem/AS/asSequence.h"
 #include "KingSystem/ActorSystem/actActor.h"
@@ -25,8 +26,40 @@ class AS;
 
 namespace as {
 
+/// One entry of ASList's work table. Holds the animation slots, their frame controllers and the
+/// slot index table of one sequence set.
+class WorkEntry {
+public:
+    WorkEntry();
+    ~WorkEntry();
+
+private:
+    friend class ASList;
+    friend void finalizeASWorkTable(WorkEntry* entry);
+
+    /// One animation slot of the work table; refers to a frame controller by index.
+    struct Slot {
+        u8 _0;               // 0x00
+        u8 mFrameCtrlIndex;  // 0x01
+        u8 _2;               // 0x02
+        u8 mFlags;           // 0x03
+        u32 _4;              // 0x04
+        u32 _8;              // 0x08
+    };
+    KSYS_CHECK_SIZE_NX150(Slot, 0x0c);
+
+    u32 mSlotNum;            // 0x00
+    Slot* mSlots;            // 0x08
+    u32 mFrameCtrlNum;       // 0x10
+    FrameCtrl* mFrameCtrls;  // 0x18
+    u32 mSlotIndexNum;       // 0x20
+    u8* mSlotIndices;        // 0x28
+    u64 _30;                 // 0x30
+};
+KSYS_CHECK_SIZE_NX150(WorkEntry, 0x38);
+
 /// Frees the resources of one entry of ASList's work table.
-void finalizeASWorkTable(void* entry);
+void finalizeASWorkTable(WorkEntry* entry);
 
 /// Walks the list of objects pointed to by @a list and deletes them.
 void destroyObjectList(void** list);
@@ -208,16 +241,6 @@ private:
         u64 _10 = 0;                      // 0x10
     };
     static_assert(sizeof(ObjectHandle) == 0x18);
-
-    /// One entry of the AS work table.
-    class WorkEntry {
-    public:
-        ~WorkEntry();
-
-    private:
-        u8 _0[0x38];
-    };
-    static_assert(sizeof(WorkEntry) == 0x38);
 
     /// A named slot of the sequence list.
     struct NameEntry {
