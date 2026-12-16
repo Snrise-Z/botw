@@ -6,10 +6,6 @@
 
 #include "KingSystem/Utils/Types.h"
 
-namespace sead {
-class Heap;
-}  // namespace sead
-
 namespace agl {
 class DrawContext;
 }  // namespace agl
@@ -32,9 +28,11 @@ enum class ShaderAssignType;
 /// render unit needs to draw. Only the parts needed by the render units and by
 /// ModelRenderContext::draw are modelled so far.
 class ModelRenderCache {
+    friend class ModelRenderContext;
+
 public:
-    /// The flags of the cache. Bit 0 makes the render units load their occlusion query before
-    /// they are drawn.
+    /// The flags of the cache. Bit 0 makes the draw loop of ModelRenderContext::draw load the
+    /// occlusion query of a render unit into the cache.
     enum Flag {
         Flag_LoadOcclusionQuery = 1 << 0,
     };
@@ -64,6 +62,7 @@ public:
     /// The index of the view/projection pair the cache is drawn with.
     u8 getPassViewProjIndex() const { return mPassViewProjIndex; }
 
+private:
     /// The pass option flags the cache was created for.
     u32 mPassFlags;                      // 0x00
     sead::BitFlag<u32> mMask;            // 0x04

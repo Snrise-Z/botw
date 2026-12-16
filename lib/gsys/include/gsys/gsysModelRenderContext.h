@@ -28,6 +28,7 @@ namespace gsys {
 
 class ModelRenderCache;
 class ModelRenderQueue;
+class ModelRenderUnitSortNode;
 class ParticleCS;
 class ShaderContext;
 
@@ -161,6 +162,21 @@ protected:
         /// Disables drawing altogether.
         Flag_DisableDraw = 1 << 1,
     };
+
+    /// The draw loop of draw(). The template parameters select one of its variants: filtering the
+    /// queue entries by their Xlu Z pre-pass slot, loading the occlusion query of the render unit
+    /// and marking the entries as drawn.
+    template <bool tFilterXluZPrePass, bool tLoadOcclusionQuery, bool tMarkDrawn>
+    static void drawQueueNodes_(ModelRenderUnitSortNode* const* nodes, s32 num,
+                                ModelRenderCache* cache, const u32& mask, u32 xlu_z_pre_pass_index,
+                                u32 pass);
+
+    using DrawQueueNodesFunc = void (*)(ModelRenderUnitSortNode* const*, s32, ModelRenderCache*,
+                                        const u32&, u32, u32);
+    /// The variants of drawQueueNodes_, indexed by the Xlu Z pre-pass filter of
+    /// DrawArg::mXluZPrePassIndex and the occlusion query and mark-as-drawn bits of
+    /// DrawArg::mPassFlags.
+    static const DrawQueueNodesFunc cDrawQueueNodesFuncs[8];
 
     u8 mViewIndex;                                                       // 0x08
     u8 mShaderAssignVariation;                                           // 0x09

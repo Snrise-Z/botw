@@ -29,14 +29,13 @@ const s32 cPassTextureSamplerIndex[] = {
 
 constexpr s32 cPassTextureSamplerIndexBase = 5;
 
+}  // namespace
+
 /// Draws the sorted entries of a render queue that match `mask` with `cache`.
-///
-/// The template parameters select one of the variants of the draw loop: filtering the entries by
-/// their Xlu Z pre-pass slot, loading the occlusion query of the render unit and marking the
-/// entries as drawn. ModelRenderContext::draw picks the variant through cDrawQueueNodesFuncs.
 template <bool tFilterXluZPrePass, bool tLoadOcclusionQuery, bool tMarkDrawn>
-void drawQueueNodes(ModelRenderUnitSortNode* const* nodes, s32 num, ModelRenderCache* cache,
-                    const u32& mask, u32 xlu_z_pre_pass_index, u32 pass) {
+void ModelRenderContext::drawQueueNodes_(ModelRenderUnitSortNode* const* nodes, s32 num,
+                                         ModelRenderCache* cache, const u32& mask,
+                                         u32 xlu_z_pre_pass_index, u32 pass) {
     if (num < 1)
         return;
 
@@ -48,8 +47,9 @@ void drawQueueNodes(ModelRenderUnitSortNode* const* nodes, s32 num, ModelRenderC
         if (tFilterXluZPrePass && node->mXluZPrePassIndex != xlu_z_pre_pass_index)
             continue;
 
-        if (((node->mSubMeshIndex >> 2) & 0x3) != cache->mShaderVariation) {
-            cache->mShaderVariation = static_cast<s8>((node->mSubMeshIndex >> 2) & 0x3);
+        const u32 shader_variation = (node->mSubMeshIndex >> 2) & 0x3;
+        if (shader_variation != cache->mShaderVariation) {
+            cache->mShaderVariation = static_cast<s8>(shader_variation);
             cache->reset();
         }
 
@@ -67,19 +67,16 @@ void drawQueueNodes(ModelRenderUnitSortNode* const* nodes, s32 num, ModelRenderC
     }
 }
 
-using DrawQueueNodesFunc = void (*)(ModelRenderUnitSortNode* const*, s32, ModelRenderCache*,
-                                    const u32&, u32, u32);
-
-/// The variants of drawQueueNodes, indexed by the Xlu Z pre-pass filter, the occlusion query and
-/// the mark-as-drawn bits of DrawArg::mPassFlags.
-const DrawQueueNodesFunc cDrawQueueNodesFuncs[8] = {
-    &drawQueueNodes<false, false, false>, &drawQueueNodes<true, false, false>,
-    &drawQueueNodes<false, false, true>,  &drawQueueNodes<true, false, true>,
-    &drawQueueNodes<false, true, false>,  &drawQueueNodes<true, true, false>,
-    &drawQueueNodes<false, true, true>,   &drawQueueNodes<true, true, true>,
+const ModelRenderContext::DrawQueueNodesFunc ModelRenderContext::cDrawQueueNodesFuncs[8] = {
+    &ModelRenderContext::drawQueueNodes_<false, false, false>,
+    &ModelRenderContext::drawQueueNodes_<true, false, false>,
+    &ModelRenderContext::drawQueueNodes_<false, false, true>,
+    &ModelRenderContext::drawQueueNodes_<true, false, true>,
+    &ModelRenderContext::drawQueueNodes_<false, true, false>,
+    &ModelRenderContext::drawQueueNodes_<true, true, false>,
+    &ModelRenderContext::drawQueueNodes_<false, true, true>,
+    &ModelRenderContext::drawQueueNodes_<true, true, true>,
 };
-
-}  // namespace
 
 // The default samplers used when no texture has been pushed for a pass. The game looks this up
 // through a global pointer; the first five entries of the table are reserved, hence the offset.
