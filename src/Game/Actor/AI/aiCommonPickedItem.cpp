@@ -19,9 +19,9 @@ CommonPickedItem::~CommonPickedItem() {
     mGetActorNames.freeBuffer();
 }
 
-// NON_MATCHING: the logic and the instructions are identical; only the block layout differs (the
-// cold default-drop fallback block is placed inline instead of after the return block, and the
-// return-true paths are merged).
+// NON_MATCHING: semantically identical; only the block layout and return-block merging differ from
+// the original (the cold default-drop fallback block is placed inline instead of after the return
+// block, and the two return-true blocks are merged).
 bool CommonPickedItem::init_(sead::Heap* heap) {
     ksys::act::Actor* actor = getActor();
 
@@ -190,7 +190,8 @@ void CommonPickedItem::resetPickedItemLink() {
     mAttentionBinder.mReceived = false;
     mAttentionBinder.mLink.reset();
 
-    // Dispatch through AttentionBinder so that RearmingAttentionBinder::resetPayload() is used.
+    // The resetPayload() call has to stay virtual as in the original; calling it directly on
+    // mAttentionBinder would be devirtualised.
     uking::act::AttentionBinder& binder = mAttentionBinder;
     binder.resetPayload();
 }

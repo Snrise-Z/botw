@@ -38,10 +38,17 @@ public:
     f32 getElementLevel() const { return mElementLevel; }
 
     /// Returns the state of the object's chemical element; 2 is the state while it is burning.
-    u8 getElementState() const { return mElementState; }
+    u8 getElementState() const { return mElementState.mState; }
 
 private:
     void clear();
+
+    /// The state of the object's chemical element, padded to the size the original stores it in.
+    struct ElementState {
+        /// 2 while the element is burning.
+        u8 mState = 0;
+        u8 _c1[3] = {};
+    };
 
     u8 _8 = 0;                                   // 0x08
     u32 _c = 0;                                  // 0x0c
@@ -61,7 +68,7 @@ private:
     f32 _ac = FLT_MAX;                           // 0xac
     f32 _b0 = FLT_MAX;                           // 0xb0
     void* _b8 = nullptr;                         // 0xb8
-    u8 mElementState = 0;                        // 0xc0
+    ElementState mElementState;                  // 0xc0
     f32 _c4 = 1.0f;                              // 0xc4
     void* _c8 = nullptr;                         // 0xc8
     u32 _d0 = 0;                                 // 0xd0

@@ -34,7 +34,6 @@ public:
     /// if an action code was already selected.
     void selectActionCodeFromClients(ksys::act::Actor* actor);
 
-    ksys::act::AttActionCode getActionCode() const { return mActionCode; }
     void setActionCode(ksys::act::AttActionCode action_code) { mActionCode = action_code; }
 
     /// The value that was received with the attention message; 1 while attending.
