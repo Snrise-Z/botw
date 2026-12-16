@@ -30,7 +30,8 @@ public:
     sead::SafeArray<s32, 2> mStopGoState{};  // 0x5c
 
     /// The position of the info written to each slot.
-    sead::SafeArray<sead::Vector3f, 2> mPos{sead::Vector3f::zero, sead::Vector3f::zero};  // 0x64
+    sead::SafeArray<sead::Vector3f, 2> mInfoPos{
+        {sead::Vector3f::zero, sead::Vector3f::zero}};  // 0x64
 
     /// The stop/go state that the map icon displays (0 = stop, 1 = go).
     s32 mIconStopGoState = 0;  // 0x7c

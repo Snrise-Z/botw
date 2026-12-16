@@ -17,9 +17,9 @@ void MapMarkerYunBo::updatePos() {
         return;
 
     if (mInfoIndex[1] == 1)
-        setPos(mPos[1]);
+        setPos(mInfoPos[1]);
     else if (mInfoIndex[0] == 0)
-        setPos(mPos[0]);
+        setPos(mInfoPos[0]);
 }
 
 void MapMarkerYunBo::updatePosOnMap() {
@@ -31,10 +31,10 @@ void MapMarkerYunBo::updatePosOnMap() {
 
     if (mFlags & 0x10) {
         if (mInfoIndex[1] == 1) {
-            setPos(mPos[1]);
+            setPos(mInfoPos[1]);
             mIconStopGoState = mStopGoState[1];
         } else if (mInfoIndex[0] == 0) {
-            setPos(mPos[0]);
+            setPos(mInfoPos[0]);
             mIconStopGoState = mStopGoState[0];
         }
     }

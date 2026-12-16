@@ -4,8 +4,10 @@
 
 namespace uking::ui {
 
-// NON_MATCHING: codegen only: the same member initialisation and string copy are emitted, but
-// the temporaries that hold the base members differ, which also reorders two independent stores.
+// NON_MATCHING: codegen only: the member initialisation and the string copy are the same, but
+// this build stores the (unchanged) vtable pointer a second time at the end of the constructor,
+// and the registers holding the base members in the prologue and epilogue are allocated
+// differently.
 MotorcycleGaugeParts::MotorcycleGaugeParts() {
     mAnimators.fill(nullptr);
 }
