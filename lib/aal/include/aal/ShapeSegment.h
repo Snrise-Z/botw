@@ -21,6 +21,13 @@ public:
     void setShapeParam(const sead::Vector3f& vec1, const sead::Vector3f& vec2, bool flag) override;
     void calcPosition(const sead::Vector3f& position, sead::Vector3f* out) const override;
     void setVector(const sead::Vector3f& vector) override;
+
+    /// The vector spanning the segment; it can be updated in place.
+    sead::Vector3f& getVector() const { return mVector; }
+
+private:
+    u8 _98[0x58];                    // 0x98 (members not modelled yet)
+    mutable sead::Vector3f mVector;  // 0xf0
 };
 
 }  // namespace aal

@@ -418,7 +418,7 @@ void TextureHandleMgr::repairExecute(TaskPostRunResult* result, const TaskPostRu
     if (!sead::IsDerivedFrom<TextureHandleMgrTaskData>(data))
         return;
 
-    Unit* unit = data->mUnit;
+    Unit* unit = data->mArg;
 
     auto cleanup = [this, unit] {
         if (mTempResourceLoader.isLoading() || mTempResourceLoader.isSuccess())
