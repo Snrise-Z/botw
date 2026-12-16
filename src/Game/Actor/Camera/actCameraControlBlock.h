@@ -29,6 +29,10 @@ public:
     CameraState& getState() { return mState; }
     const CameraState& getState() const { return mState; }
 
+    /// The transformation the camera system is currently at.
+    sead::Matrix34f& getCurrentMtx() { return mCurrentMtx; }
+    const sead::Matrix34f& getCurrentMtx() const { return mCurrentMtx; }
+
 private:
     // 0x000
     CameraState mState;
@@ -37,7 +41,11 @@ private:
     // 0x230
     ksys::act::BaseProcLink mLinkedActorTarget;
     // 0x240
-    u8 _240[0x15c];
+    u8 _240[0x30];
+    // 0x270
+    sead::Matrix34f mCurrentMtx;
+    // 0x2a0
+    u8 _2a0[0x39c - 0x2a0];
     // 0x39c
     CameraPose mPose;
     // 0x3e4

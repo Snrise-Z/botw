@@ -20,6 +20,8 @@ public:
     virtual ~ModelEnvInfo();
 
     /// Resolves the light map and environment object set of `material` / `shape` in `scene`.
+    /// Postponed: needs agl::lght::LightMapMgr::searchIndex, which is not declared in
+    /// src/KingSystem/Graphics/aglLightMapMgr.h, and the layout of agl::lght::LightMap.
     void bind(const ModelScene* scene, const G3dResMaterialEx* material,
               const G3dResShapeEx* shape);
 

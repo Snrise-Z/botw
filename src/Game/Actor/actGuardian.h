@@ -33,7 +33,30 @@ public:
 
     /// Switches the Guardian to the given mode. Resets the mode timer.
     void setMode(s32 mode);
+
+private:
+    /// The remaining Guardian members are not modelled yet; the offsets are only needed so that
+    /// mMode/mModeTimer land where the Guardian actions expect them.
+    /* 0x14c8 */ u32 _14c8;
+    /* 0x14cc */ u16 _14cc;
+    /* 0x14ce */ u8 _14ce;
+    /* 0x14cf */ u8 _14cf;
+    /* 0x14d0 */ u64 _14d0;
+
+public:
+    /// The mode the Guardian is currently in. Set by Guardian::setMode and read by the Guardian
+    /// actions. mModeTimer is reset whenever the mode changes.
+    /* 0x14d8 */ s32 mMode;
+    /* 0x14dc */ f32 mModeTimer;
+
+private:
+    /* 0x14e0 */ u64 _14e0;
+    /* 0x14e8 */ u64 _14e8;
+    /* 0x14f0 */ f32 _14f0;
+    /* 0x14f4 */ u32 _14f4;
+    /* 0x14f8 */ u8 _14f8[0x1950 - 0x14f8];
 };
+KSYS_CHECK_SIZE_NX150(Guardian, 0x1950);
 
 /// Returns the Guardian section of the actor's general parameter list.
 ksys::res::GParamListObjectGuardian* getGParamListObjectGuardian(Guardian* guardian);

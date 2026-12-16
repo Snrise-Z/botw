@@ -111,6 +111,10 @@ public:
     s32 mTag;  // 0x44
 
 private:
+    /// Queues a request for the state machine and registers the button with the active button
+    /// list of its screen so that the state machine gets updated.
+    void addRequest(Request request);
+
     /// Removes the request at the head of the queue.
     void popRequest() {
         if (mStateQueueSize > 0) {
