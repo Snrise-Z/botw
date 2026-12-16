@@ -26,6 +26,14 @@ protected:
     const bool* mIsBreakable_m{};
     // map_unit_param at offset 0x38
     const bool* mEnableToEmitSpEffect_m{};
+    // 0x40: zero-initialised by the constructor but never read by any decompiled function;
+    // kept to preserve the original class layout.
+    sead::Vector3f _40 = sead::Vector3f::zero;
+    /// Whether the actor has been unstable since the impulse was applied. Once the actor
+    /// becomes stable again, the rigid body is fixed.
+    // 0x4c
+    bool mIsUnstable = false;
 };
+KSYS_CHECK_SIZE_NX150(ApplyHorizontalImpulse, 0x50);
 
 }  // namespace uking::action

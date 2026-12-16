@@ -308,6 +308,7 @@ add_library(aal OBJECT
   src/InteriorSet.cpp
   src/ListenerDirectivity.cpp
   src/ListenerMgr.cpp
+  src/ShapeCylinder.cpp
   src/ShapeMgr.cpp
   src/ShapeSetupper.cpp
   src/ShapeTemplate.cpp

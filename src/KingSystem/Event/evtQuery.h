@@ -19,6 +19,11 @@ public:
     Query(const evfl::ResQuery* query, ActorBase* parent);
     virtual ~Query() = default;
 
+    /// The event actor that the query belongs to.
+    ActorBase* getParent() const { return mParent; }
+    /// The resource the query was created from.
+    const evfl::ResQuery* getQuery() const { return mQuery; }
+
 private:
     ActorBase* mParent;            // 0x08
     const evfl::ResQuery* mQuery;  // 0x10

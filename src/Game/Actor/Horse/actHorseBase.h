@@ -38,6 +38,11 @@ public:
     /// Attaches the saddle actor that belongs to this horse.
     void attachSaddleActor(ksys::act::Actor* actor);
 
+    /// Returns the reins actor that belongs to this horse, or nullptr if it does not exist.
+    ksys::act::Actor* getReinsActorConst() const;
+    /// Returns the saddle actor that belongs to this horse, or nullptr if it does not exist.
+    ksys::act::Actor* getSaddleActorConst() const;
+
 public:
     // 0x840: fields that have not been decompiled yet.
     u8 _840[0x2f0];
