@@ -37,14 +37,14 @@ private:
     friend class ASList;
     friend void finalizeASWorkTable(WorkEntry* entry);
 
-    /// One animation slot of the work table; refers to a frame controller by index.
+    /// One slot of the work table. Only the size is known so far.
     struct Slot {
-        u8 _0;               // 0x00
-        u8 mFrameCtrlIndex;  // 0x01
-        u8 _2;               // 0x02
-        u8 mFlags;           // 0x03
-        u32 _4;              // 0x04
-        u32 _8;              // 0x08
+        u8 _0;   // 0x00
+        u8 _1;   // 0x01
+        u8 _2;   // 0x02
+        u8 _3;   // 0x03
+        u32 _4;  // 0x04
+        u32 _8;  // 0x08
     };
     KSYS_CHECK_SIZE_NX150(Slot, 0x0c);
 

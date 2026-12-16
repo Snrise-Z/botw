@@ -22,11 +22,15 @@ void finalizeASWorkTable(WorkEntry* entry) {
 
     // The frame controllers are stored past an 8-byte header that holds their count.
     if (entry->mFrameCtrls != nullptr) {
-        operator delete[](static_cast<void*>(reinterpret_cast<u8*>(entry->mFrameCtrls) - 8));
+        operator delete[](reinterpret_cast<u8*>(entry->mFrameCtrls) - 8);
         entry->mFrameCtrls = nullptr;
         entry->mFrameCtrlNum = 0;
     }
 }
+
+WorkEntry::WorkEntry()
+    : mSlotNum(0), mSlots(nullptr), mFrameCtrlNum(0), mFrameCtrls(nullptr), mSlotIndexNum(0),
+      mSlotIndices(nullptr), _30(0) {}
 
 // The destructor and the free helper release the same resources.
 WorkEntry::~WorkEntry() {
