@@ -74,7 +74,8 @@ private:
     sead::Vector3f mPosition = sead::Vector3f::zero;  // 0x98
     sead::Vector3f mDirection = sead::Vector3f::ex;   // 0xa4
     Params mParams;                                   // 0xb0
-    u8 _d0[0x10];                                     // 0xd0
+    u8 _d0[0xe] = {};                                 // 0xd0
+    u8 _de[2];                                        // 0xde
     sead::Vector3f mBasisX = sead::Vector3f::ex;      // 0xe0
     sead::Vector3f mBasisY = sead::Vector3f::ey;      // 0xec
     sead::Vector3f mPoints[5];                        // 0xf8
