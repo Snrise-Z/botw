@@ -15,6 +15,7 @@ class ContactPointInfo;
 class CharacterController {
 public:
     void sub_7100F5EC30();
+    void sub_7100F5EC44();
     void sub_7100F60604();
     /// Sets the controller's transform to @a mtx.
     /// The body (0x7100f60500) has not been decompiled yet; only its signature is known.
@@ -35,6 +36,8 @@ public:
     void disableContactLayer(ContactLayer);
 
     RigidBody* getRigidBody() const;
+    /// Whether the controller's rigid body has been added to the physics world.
+    bool isRigidBodyAddedToWorld() const;
     ContactPointInfo* getContactPointInfo() const;
 
     /// Returns the state of the controller's character context.
