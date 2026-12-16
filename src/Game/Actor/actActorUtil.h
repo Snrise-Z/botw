@@ -248,13 +248,13 @@ bool isPosOnNavMesh(const sead::Vector3f& pos, f32 radius);
 bool isNonStalBokoblinOrPart1Present(ksys::act::Actor* actor);
 
 /// Writes the terrain height at @a pos to @a height.
-/// @return whether a terrain height could be determined for @a pos.
-bool getTerrainHeight(f32* height, const sead::Vector3f& pos);
+/// @return whether a terrain height could be determined for @a pos (non-zero if it could).
+s32 getTerrainHeight(f32* height, const sead::Vector3f& pos);
 
 /// Writes the height of the water surface at @a pos to @a out.
-/// @return whether a water height could be determined for @a pos.
+/// @return whether a water height could be determined for @a pos (non-zero if it could).
 /// The body (0x710072c494) has not been decompiled yet; only its signature is known.
-bool getWaterHeight(f32* out, const sead::Vector3f& pos);
+s32 getWaterHeight(f32* out, const sead::Vector3f& pos);
 
 /// Returns whether the current weather is rain, snow or a thunderstorm.
 /// @param include_snow whether snowing should count as bad weather too.
@@ -272,6 +272,16 @@ bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 /// @return whether the game is currently in slow motion.
 bool isSlowTimeMaybe();
+
+/// @return whether the site boss accessed by @a accessor has been damaged.
+/// The body (0x71002d3a68) has not been decompiled yet; only its signature is known.
+bool siteBossHasDamage(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// @return whether the site boss accessed by @a accessor is currently down, i.e. whether it is
+/// lying on the ground waiting to get back up. Read by the bow's child devices to pick between
+/// the "Down_Wait" and "Wait_Battle" animations.
+/// The body (0x71002d3c14) has not been decompiled yet; only its signature is known.
+bool siteBossIsDown(const ksys::act::ActorLinkConstDataAccess& accessor);
 
 /// @return whether @a path matches one of the timeline nodes that @a node expands to.
 /// @param has_current_node whether the NPC currently has a schedule node set.
