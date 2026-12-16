@@ -278,7 +278,7 @@ void calculateDropPosition(sead::Matrix34f* mtx, Actor* actor, s32 approach_type
     }
 
     sead::Vector3f pos;
-    actor->x_18(&pos);
+    actor->getWorldPos(&pos);
     mtx->m[0][3] = pos.x;
     mtx->m[1][3] = pos.y;
     mtx->m[2][3] = pos.z;
