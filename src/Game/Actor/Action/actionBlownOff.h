@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionRagdoll.h"
+#include "Game/Actor/Damage/actDefenselessDamageCallback.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -25,9 +26,12 @@ protected:
     const float* mLifeReflexRatio_s{};
     // static_param at offset 0x128
     const float* mImpulseRatio_s{};
-    // 0x130: DefenselessDamageCallback and other still-unnamed runtime state; kept as one opaque
-    // block because no decompiled code reads individual fields yet.
-    u8 _130[0x30];
+    // 0x130: callback that makes the actor defenceless while it is being blown off
+    uking::act::DefenselessDamageCallback mDefenselessDamageCallback;
+    // 0x158: time limit of the blow off reaction, as returned by getTime()
+    s32 mTime{};
+    // 0x15c: set on enter and cleared by the first calc_, which skips the defenceless check
+    bool mIsSkipCalcOnce = true;
 };
 
 }  // namespace uking::action
