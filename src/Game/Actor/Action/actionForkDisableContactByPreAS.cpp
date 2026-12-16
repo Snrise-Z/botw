@@ -32,7 +32,7 @@ void ForkDisableContactByPreAS::enter_(ksys::act::ai::InlineParamPack* params) {
         return;
 
     sead::SafeString current_name;
-    if (as_list->x_7(0, 0, &ksys::as::Sequence::isPlaying)) {
+    if (as_list->invokeSequenceFunction(0, 0, &ksys::as::Sequence::isPlaying)) {
         if (const sead::SafeString* name = as_list->getPlayingASName(0, 0))
             current_name = *name;
     } else {

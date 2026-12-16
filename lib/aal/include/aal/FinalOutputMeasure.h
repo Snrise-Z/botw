@@ -124,6 +124,9 @@ private:
     /// Maps a virtual speaker channel to its index in the internal per-channel arrays.
     static s32 getChannelIndex_(SpeakerChannel channel);
 
+    /// Converts the held maximum sample peak of a channel to dBFS.
+    f32 getMaxSamplePeak_(SpeakerChannel channel) const;
+
     DeviceType mDeviceType;             // 0x30
     bool mInitialized;                  // 0x34
     bool mRegistered;                   // 0x35
