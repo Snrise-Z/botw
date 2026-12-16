@@ -3,7 +3,6 @@
 #include <cstdint>
 
 #include <nn/account.h>
-#include <nn/nex/BackEndServices.h>
 #include <nn/nex/RootObject.h>
 #include <nn/nex/qResult.h>
 
@@ -12,7 +11,7 @@ namespace nn::nex {
 class Credentials;
 class ProtocolCallContext;
 
-class NgsFacade : public BackEndServices {
+class NgsFacade : public RootObject {
 public:
     NgsFacade();
     ~NgsFacade() override;
