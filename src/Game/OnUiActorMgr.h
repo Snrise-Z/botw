@@ -10,6 +10,7 @@
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/Camera/ProjLookAtCamera.h"
 #include "KingSystem/System/DebugBoardBroker1TransceiverRef.h"
+#include "KingSystem/System/Timer.h"
 #include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
 #include "KingSystem/Utils/Thread/MessageTransceiverRxOnly.h"
 #include "KingSystem/Utils/Thread/MessageTransceiverTxOnly.h"
@@ -50,6 +51,8 @@ public:
     virtual ~OnUiActorMgr();
 
     void init(sead::Heap* heap);
+    /// Called every frame while the pause menu is open.
+    void update();
     void setupModelSceneCamera();
     void createPauseMenuPlayerAndFairy(sead::Heap* heap);
     void destroyActorsOnStageUnload();
@@ -72,23 +75,32 @@ public:
     bool requestEquipItem(const sead::SafeString& name, s32 dye_color, bool x);
     void equipItemByName(const sead::SafeString& name);
 
-    /// Equips the armor with the given name on the UI player.
-    void equipArmor(const sead::SafeString& name, bool x);
+    /// Equips the armor with the given name on the UI player. If @a mark_pending is set,
+    /// PlayerArmors is asked to notify the player once the armor actor has been created.
+    void equipArmor(const sead::SafeString& name, bool mark_pending);
     /// Equips the weapon with the given name on the UI player.
     void equipWeapon(const sead::SafeString& name);
+
+    /// Returns whether no armor actor is currently being created.
+    bool hasNoPendingArmorCreate();
 
     int handleMessage(const ksys::Message& message) override;
 
 private:
+    /// Puts the UI player to sleep or wakes it up, depending on the state of the UI layer.
+    void updatePlayerSleepState();
+    void updateUiPlayerWeaponPoseMaybe();
+    void updateCameraInterpolation();
+    void updateUiPlayerRotation();
+
     ksys::act::BaseProcLink mModelSceneLink;  // 0x38
 
     uking::act::PauseMenuPlayer* mPlayer = nullptr;  // 0x48
     ksys::act::BaseProcLink mFairyLink;              // 0x50
 
-    /// Handles for the actors of the player's sword, shield and bow.
-    ksys::act::BaseProcHandle mSwordHandle;   // 0x60
-    ksys::act::BaseProcHandle mShieldHandle;  // 0x70
-    ksys::act::BaseProcHandle mBowHandle;     // 0x80
+    /// Handles for the weapon actors of the UI player, indexed by weapon slot
+    /// (0: sword, 1: shield, 2: bow).
+    ksys::act::BaseProcHandle mWeaponHandles[3];  // 0x60
 
     ksys::act::PlayerArmors* mPlayerArmors = nullptr;  // 0x90
 
@@ -115,11 +127,18 @@ private:
     uking::DebugBoardBroker1TransceiverRef mDebugBoardRef;  // 0x188
     ksys::MessageTransceiverTxOnly mTxTransceiver;          // 0x198
 
-    /// Offset of the UI player model from its original position.
-    sead::Vector3f mUiPlayerOffset;  // 0x1e8
+    /// Counts down while the weapon actors of the UI player are being created.
+    ksys::Timer mWeaponTimer;  // 0x1e8
 
-    /// UI player flags; bit 3 is checked by setupPlayerActorEquipment, bit 4 is set by it,
-    /// bit 5 is set by createPauseMenuPlayerAndFairy and bit 0 is cleared by releaseUiPlayer.
+    /// UI player flags.
+    /// - bit 0 (0x1): cleared by releaseUiPlayer.
+    /// - bit 2 (0x4): set by requestEquipItem; update() equips the requested item and clears it.
+    /// - bit 3 (0x8): set by setItemHoldMode and checked by setupPlayerActorEquipment.
+    /// - bit 4 (0x10): set by setupPlayerActorEquipment; updatePlayerSleepState() clears it once
+    ///   the armor actors have been created.
+    /// - bit 5 (0x20): set by createPauseMenuPlayerAndFairy and by setLayerEnabled(false).
+    /// updatePlayerSleepState() keeps the UI player asleep and invisible while bit 4 or bit 5 is
+    /// set.
     u8 mFlags = 0;  // 0x1f4
     u8 _1f5[3];     // 0x1f5
 };

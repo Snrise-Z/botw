@@ -1,8 +1,23 @@
 #pragma once
 
+#include <controller/seadController.h>
+#include <gfx/seadFrameBuffer.h>
 #include <heap/seadDisposer.h>
+#include <math/seadVector.h>
+#include <prim/seadSafeString.h>
+#include <thread/seadAtomic.h>
+
+#include "Game/UI/uiDurationTimer.h"
 #include "Game/UI/uiPerCoreTextureData.h"
+#include "KingSystem/Resource/resHandle.h"
+#include "KingSystem/System/DebugBoardBroker1TransceiverRef.h"
+#include "KingSystem/System/DebugBoardBroker2TransceiverRef.h"
+#include "KingSystem/System/DebugBoardBroker3TransceiverRef.h"
+#include "KingSystem/Utils/Thread/ActorMessageTransceiver.h"
 #include "KingSystem/Utils/Types.h"
+#include "common/aglGPUMemAddr.h"
+#include "common/aglRenderTarget.h"
+#include "common/aglTextureData.h"
 
 namespace sead {
 class Heap;
@@ -17,6 +32,8 @@ class EntryFactoryBase;
 }
 
 namespace uking::ui {
+
+class UiPaneTable;
 
 /// Creates the heap that UI resources are allocated from.
 sead::Heap* createUiHeap(sead::Heap* parent);
@@ -39,8 +56,45 @@ public:
     /// Opens the camera rune's menu (the picture-mode controls).
     void requestCameraMenuOpen();
 
+private:
+    void initControllerSettings();
+    void applyPadRepeatSettings(sead::Controller* controller);
+    bool loadStaticInfo(sead::Heap* heap);
+    bool checkLoadResource(ksys::res::Handle* handle, const sead::SafeString& path);
+    void parseLocations();
+    void parseMainFieldAreas();
+    void loadInitialScreensMaybe();
+
+    /// One node of the pool that backs the guide-tip list. The compiler builds the pool as a
+    /// singly linked free list, so only the first member is known.
+    struct GuideTipNode {
+        GuideTipNode* next;  // 0x00
+        u8 _08[0x28];        // 0x08
+    };
+    KSYS_CHECK_SIZE_NX150(GuideTipNode, 0x30);
+
+public:
     // The singleton disposer buffer is the first member, so fields start at 0x28.
-    u8 _28[0x64b20 - 0x28];  // 0x28
+    u8 _28[0xcc - 0x28];  // 0x28
+
+    /// The menu type that was active before the current one, or -1 if there is none.
+    s32 mPrevMenuType;  // 0xcc
+
+    u8 _d0[0x649f0 - 0xd0];  // 0xd0
+
+    /// The controller pad repeat settings are applied to.
+    sead::Controller* mController;  // 0x649f0
+
+    u8 _649f8[0x64a80 - 0x649f8];  // 0x649f8
+
+    /// The UI's own message transceiver, registered with the debug board brokers.
+    ksys::ActorMessageTransceiver mTransceiver;  // 0x64a80
+
+    DebugBoardBroker2TransceiverRef mDebugBoardRef2;  // 0x64ad8
+    DebugBoardBroker1TransceiverRef mDebugBoardRef1;  // 0x64ae8
+    DebugBoardBroker3TransceiverRef mDebugBoardRef3;  // 0x64af8
+
+    u8 _64b08[0x64b20 - 0x64b08];  // 0x64b08
 
     /// One texture per CPU core, used when decoding map tile textures.
     PerCoreTextureData mMapTileTextureData;  // 0x64b20
@@ -51,7 +105,12 @@ public:
     /// One texture per CPU core, used when decoding item icon textures.
     PerCoreTextureData mItemIconTextureData;  // 0x64b60
 
-    u8 _64b80[0x64c24 - 0x64b80];  // 0x64b80
+    /// Resource handle for "Map/MainField/Location.mubin".
+    ksys::res::Handle mLocationResHandle;  // 0x64b80
+    /// Resource handle for "UI/MapTex/MainFieldArea.byaml".
+    ksys::res::Handle mMainFieldAreaResHandle;  // 0x64bd0
+
+    u8 _64c20[0x64c24 - 0x64c20];  // 0x64c20
 
     /// Which UI menu mode is active: 0 means none, while already decompiled code treats 1..4 as
     /// a UI menu being open.
@@ -87,10 +146,58 @@ public:
     /// Monotonically increasing game time used by UI code to schedule delayed actions.
     u32 mGameTime;  // 0x64c60
 
-    u8 _64c64[0x65170 - 0x64c64];  // 0x64c64
+    u8 _64c64[0x64c78 - 0x64c64];  // 0x64c64
+
+    /// The texture the save-screen capture is rendered into.
+    agl::TextureData mCaptureTexture;  // 0x64c78
+    /// The render target the capture texture is attached to.
+    agl::RenderTargetColor mCaptureRenderTarget;  // 0x64da0
+    /// The logical frame buffer describing the capture area.
+    sead::LogicalFrameBuffer mCaptureFrameBuffer;  // 0x64f18
+    /// Points at mCaptureRenderTarget; used by the capture code.
+    agl::RenderTargetColor* mCaptureRenderTargetPtr;  // 0x64f38
+
+    u8 _64f40[0x65138 - 0x64f40];  // 0x64f40
+
+    /// Heap the capture texture's GPU memory and work buffers are allocated from.
+    sead::Heap* mCaptureHeap;  // 0x65138
+    /// GPU memory holding the capture texture.
+    agl::GPUMemAddrBase mCaptureMemAddr;  // 0x65140
+    u8* mCaptureWorkBuffer;               // 0x65158
+    u8* mCaptureWorkBuffer2;              // 0x65160
+
+    u8 _65168[0x65170 - 0x65168];  // 0x65168
 
     /// Entry factory used to create picture (album/photo) resources.
     ksys::res::EntryFactoryBase* mPictureEntryFactory;  // 0x65170
+    /// Entry factory used to create full-size JPEG (photograph) resources.
+    ksys::res::EntryFactoryBase* mFullSizeJpegEntryFactory;  // 0x65178
+
+    u8 _65180[0x65190 - 0x65180];  // 0x65180
+
+    DurationTimer mTimer;   // 0x65190
+    DurationTimer mTimer2;  // 0x651ac
+
+    u8 _651c4[0x65200 - 0x651c4];  // 0x651c4
+
+    /// Free list of guide-tip nodes.
+    GuideTipNode* mGuideTipNodes;  // 0x65200
+    /// Base pointer of the guide-tip node pool.
+    GuideTipNode* mGuideTipNodesBase;  // 0x65208
+    s32 mNumGuideTipNodes;             // 0x65210
+
+    u8 _65214[0x65384 - 0x65214];  // 0x65214
+
+    /// Mirrors ksys::GameConfig::mUiManagerFlag.
+    bool mUiManagerFlag;  // 0x65384
+    /// Previous value of mUiManagerFlag.
+    bool mPrevUiManagerFlag;  // 0x65385
+    /// Mirrors ksys::GameConfig::mEnableUiRenderLayer.
+    bool mEnableUiRenderLayer;  // 0x65386
+
+    u8 _65387[0x65388 - 0x65387];  // 0x65387
+
+    DurationTimer mTimer3;  // 0x65388
 };
 
 /// 0x7100aa948c: returns whether the main screen's HUD and gauges should be shown.
@@ -110,6 +217,12 @@ bool isOverlayScreenOpeningOrOpenMaybe();
 
 /// 0x7100a9ba78: returns whether the given equipment-changed flag is set.
 bool isEquipChangedFlagSet(s32 flag);
+
+/// Sets the render layer flag identified by @a flag.
+void setRenderLayerFlag(s32 flag, bool enabled);
+
+/// Allocates the pane table for @a table.
+void allocUiPaneTableMaybe(UiPaneTable* table, sead::Heap* heap);
 
 /// 0x7100aa94c4: shows or hides the pane of the given layout.
 /// @return whether the pane's visibility changed.
