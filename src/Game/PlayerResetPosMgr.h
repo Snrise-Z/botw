@@ -12,6 +12,10 @@ namespace sead {
 class Heap;
 }  // namespace sead
 
+namespace ksys::act {
+class Actor;
+}  // namespace ksys::act
+
 namespace uking {
 
 /// Manages the positions the player is reset to (e.g. after falling out of the world) and runs the
@@ -67,12 +71,12 @@ public:
     /// Adds @a pos, with the yaw @a angle in degrees, to the list of reset positions.
     void addResetPos(const sead::Vector3f& pos, f32 angle);
 
-    /// Overrides the reset position with @a pos and the yaw @a angle; @a owner identifies who set
-    /// it so that only the owner, or clearResetPos(), can clear it again.
-    void setResetPos(const sead::Vector3f& pos, void* owner, f32 angle);
+    /// Stores the position and Y angle the player should be reset to, and records @a owner as
+    /// the owner of the reset position.
+    void setResetPos(const sead::Vector3f& pos, ksys::act::Actor* owner, f32 angle);
 
-    /// Clears the overridden reset position if it was set by @a owner.
-    void clearResetPosIfOwner(void* owner);
+    /// Clears the stored reset position if it is owned by @a owner.
+    void clearResetPosIfOwner(ksys::act::Actor* owner);
 
     /// Clears the overridden reset position if nobody owns it, and empties the list of positions.
     void clearResetPos();
@@ -83,7 +87,7 @@ private:
     sead::SafeArray<ResetPos, 0x40> mResetPositions{};  // 0x24
 
     /// Who set the overridden reset position, or null if nobody did.
-    void* mResetPosOwner = nullptr;  // 0x428
+    ksys::act::Actor* mResetPosOwner = nullptr;  // 0x428
     /// Whether mCurrentResetPos is in use.
     bool mHasCurrentResetPos = false;  // 0x430
     ResetPos mCurrentResetPos = {};    // 0x434

@@ -26,7 +26,7 @@ void PlayerResetPosMgr::addResetPos(const sead::Vector3f& pos, f32 angle) {
 
 // NON_MATCHING: the compiler copies the owner argument into its callee-saved register in a
 // different order relative to the copy of the angle argument; the logic is identical.
-void PlayerResetPosMgr::setResetPos(const sead::Vector3f& pos, void* owner, f32 angle) {
+void PlayerResetPosMgr::setResetPos(const sead::Vector3f& pos, ksys::act::Actor* owner, f32 angle) {
     mResetPosLock.lock();
 
     mResetPosOwner = owner;
@@ -37,7 +37,7 @@ void PlayerResetPosMgr::setResetPos(const sead::Vector3f& pos, void* owner, f32 
     mResetPosLock.unlock();
 }
 
-void PlayerResetPosMgr::clearResetPosIfOwner(void* owner) {
+void PlayerResetPosMgr::clearResetPosIfOwner(ksys::act::Actor* owner) {
     mResetPosLock.lock();
 
     if (mResetPosOwner == owner)

@@ -2,6 +2,8 @@
 
 namespace uking::action {
 
+// NON_MATCHING: semantically identical; the compiler emits the same stores to the same member
+// offsets but schedules them in a different order.
 BlownOff::BlownOff(const InitArg& arg) : Ragdoll(arg) {}
 
 BlownOff::~BlownOff() = default;

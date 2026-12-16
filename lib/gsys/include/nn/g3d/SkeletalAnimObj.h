@@ -4,8 +4,8 @@
 
 #include "KingSystem/Utils/Types.h"
 #include "nn/g3d/AnimFrameCtrl.h"
-#include "nn/g3d/AnimObj.h"
 #include "nn/g3d/AnimObjBufferInfo.h"
+#include "nn/g3d/ModelAnimObj.h"
 
 namespace sead {
 class Heap;
@@ -15,10 +15,11 @@ namespace nn::g3d {
 
 class ModelObj;
 class ResModel;
+class ResSkeleton;
 class ResSkeletalAnim;
 
 /// Partial model of a g3d skeletal animation object. Only the members used by gsys are declared.
-class SkeletalAnimObj : public AnimObj {
+class SkeletalAnimObj : public ModelAnimObj {
 public:
     SkeletalAnimObj() = default;
 
@@ -57,6 +58,9 @@ public:
     void Bind(const ModelObj* model_obj) override;
     void BindFast(const ResModel* res_model) override;
     void ApplyTo(ModelObj* model_obj) const override;
+
+    /// Sets the bind flag of one bone and of every bone below it in the skeleton.
+    void SetBindFlag(const ResSkeleton* res_skeleton, int bone_index, AnimObj::BindFlag bind_flag);
 
     const ResSkeletalAnim* mResAnim = nullptr;  // 0x68
     u8 _70[0x10];                               // 0x70

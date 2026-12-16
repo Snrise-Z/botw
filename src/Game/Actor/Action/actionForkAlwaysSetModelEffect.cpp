@@ -20,7 +20,7 @@ void ForkAlwaysSetModelEffect::enter_(ksys::act::ai::InlineParamPack* params) {
     mTimer = 0.0f;
 
     if (auto* as_list = getActor()->getASList())
-        as_list->x_3(0, 0, &ksys::as::Sequence::setModelEffectAmount, 0.0f);
+        as_list->invokeSequenceFunction(0, 0, &ksys::as::Sequence::setModelEffectAmount, 0.0f);
 
     if (auto* physics = getActor()->getPhysics())
         physics->enableModelEffect();
@@ -39,7 +39,7 @@ void ForkAlwaysSetModelEffect::calc_() {
     ksys::Timer::update(&mTimer, 1.0f);
 
     const f32 value = sead::Mathf::clamp(mTimer * (1.0f / static_cast<f32>(*mTimer_s)), 0.0f, 1.0f);
-    getActor()->x_3(value);
+    getActor()->setModelEffectAmount(value);
 
     if (mTimer >= static_cast<f32>(*mTimer_s))
         setFinished();
