@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "Game/Actor/Action/actionTeleportBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
@@ -15,6 +16,9 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+
+    sead::Vector3f* getTeleportPos() override;
+    void updateTeleportPos() override;
 
 protected:
     void calc_() override;

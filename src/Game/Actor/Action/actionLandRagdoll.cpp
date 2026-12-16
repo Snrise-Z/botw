@@ -22,8 +22,8 @@ void LandRagdoll::enter_(ksys::act::ai::InlineParamPack* params) {
 void LandRagdoll::leave_() {
     Ragdoll::leave_();
 
-    if (auto* actor = sead::DynamicCast<ksys::act::Actor>(mActor))
-        static_cast<uking::act::DynamicActor*>(actor)->setRagdollMode(true);
+    if (auto* dynamic_actor = sead::DynamicCast<uking::act::DynamicActor>(mActor))
+        dynamic_actor->setRagdollMode(true);
 
     uking::act::addTgtRigidBodiesToWorld(mActor);
 }
