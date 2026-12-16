@@ -179,6 +179,9 @@ public:
     const char* getUnitConfigName() const;
     const char* getUnitConfigNameFromByaml() const;
     void getUniqueName(const char** out) const;
+    /// Writes this object's placement name and unique name to the given strings.
+    void getNameAndUniqueName(sead::BufferedSafeString* placement_name,
+                              sead::BufferedSafeString* unique_name) const;
 
     Object* findPlacementLODLinkObject(const PlacementActors* unused) const;
     Object* findPlacementLODLinkObject_0(const PlacementActors* unused) const;

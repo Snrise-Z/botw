@@ -1,11 +1,16 @@
 #pragma once
 
+#include <gsys/gsysModelAccessKey.h>
 #include <math/seadMatrix.h>
+#include <prim/seadBitFlag.h>
 
 #include "Game/Actor/Damage/actPlayerDamageStatus.h"
 #include "Game/Actor/Player/actPlayerBase.h"
 #include "Game/Actor/actFootRotationRideInfo.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/ActorSystem/actModelBindInfo.h"
+#include "KingSystem/Physics/Constraint/physConstraint.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
 #include "KingSystem/System/VFRValue.h"
 
 namespace uking::act {
@@ -20,11 +25,40 @@ extern const u32 cYawIdxMask;
 /// Concrete player actor. Only the members needed by already decompiled code are declared.
 class Player : public PlayerBase {
 public:
-    /// The player's ride information. Only the parts needed by already decompiled code are
-    /// declared.
+    /// The player's ride information. Creates the constraint that keeps the rider attached to
+    /// the mount and drives it every frame.
     class RideInfo : public FootRotationRideInfo {
         SEAD_RTTI_OVERRIDE(RideInfo, FootRotationRideInfo)
     public:
+        explicit RideInfo(ksys::act::Actor* owner);
+        ~RideInfo() override;
+
+        bool onRide(ksys::act::ActorLinkConstDataAccess* access) override;
+        void onUnride() override;
+        void stopRotation() override;
+        void calc() override;
+
+        using FootRotationRideInfo::init;
+
+        /// Creates the fixed constraint that attaches the rider to the mount's "Riding" body.
+        void init(ksys::act::Actor* owner);
+        /// Destroys the fixed constraint created by init().
+        void destroyFixedCs();
+
+        /// Link used while the rider is attached to the mount through the fixed constraint.
+        /* 0x1f0 */ ksys::act::BaseProcLink mRideConstraintLink;
+        /// Bind information that keeps the rider's model attached to the mount's bone.
+        /* 0x200 */ ksys::act::ModelBindInfo mModelBindInfo;
+        /// Key of the mount bone the rider is attached to.
+        /* 0x2a0 */ gsys::BoneAccessKeyEx mBoneAccessKey;
+        /* 0x2d8 */ ksys::phys::Constraint* mFixedCs = nullptr;
+        /// The mount's rigid body named "Riding".
+        /* 0x2e0 */ ksys::phys::RigidBody* mRidingBody = nullptr;
+        /// Angle applied to the attachment constraint.
+        /* 0x2e8 */ f32 mAttachAngle = 0.0f;
+        /// Threshold used when updating the attachment constraint.
+        /* 0x2ec */ f32 mAttachThreshold = 0.0f;
+        /* 0x2f0 */ sead::BitFlag8 mFlags;
     };
 
     void initResidentActors();
@@ -99,7 +133,8 @@ public:
 
     PlayerDamageStatus mDamageStatus;  // 0x2550
 
-    u8 _2570[0x2c38 - 0x2570];  // 0x2570 (contains the un-modelled ride information)
+    // 0x2690: the un-modelled ride information and the rest of the player-specific status.
+    u8 _2690[0x2c38 - 0x2690];  // 0x2690
 
     /// Link to the sand seal board the player is standing on while wakeboarding.
     ksys::act::BaseProcLink mWakeBoardLink;  // 0x2c38

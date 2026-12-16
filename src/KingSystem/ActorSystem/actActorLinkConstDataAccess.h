@@ -329,6 +329,9 @@ bool getAabb(const ActorLinkConstDataAccess& accessor, sead::Vector3f* out_a,
 /// Returns the rideable actor (e.g. a horse) accessed by @a accessor, or null if there is none.
 uking::act::Rideable* getHorseOptions(const ActorLinkConstDataAccess& accessor);
 
+/// Returns the ride link of the rideable actor accessed by @a accessor, or null if there is none.
+uking::act::Rideable::ProcLink* getHorseRideStuff(const ActorLinkConstDataAccess& accessor);
+
 /// Returns the accessed actor's position two frames ago.
 const sead::Vector3f* getPosition2(const ActorLinkConstDataAccess& accessor);
 }  // namespace acc

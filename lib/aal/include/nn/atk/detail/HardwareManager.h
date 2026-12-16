@@ -33,6 +33,21 @@ public:
     /// Changes the output mode and device of the hardware renderer.
     void SetOutputMode(nn::atk::OutputMode mode, nn::atk::OutputDevice device);
 
+    /// Starts fading the master volume to the given value over the given number of frames.
+    void SetMasterVolume(f32 volume, s32 fade_frames);
+
+    /// Master volume the renderer currently uses, interpolated while a fade is in progress.
+    f32 GetMasterVolume() const {
+        const s32 fade_frame = mMasterVolumeFadeFrame;
+        const s32 fade_frames = mMasterVolumeFadeFrames;
+        f32 volume = mMasterVolumeFadeEnd;
+        if (fade_frame < fade_frames)
+            volume = mMasterVolumeFadeStart + (static_cast<f32>(fade_frame) *
+                                               (mMasterVolumeFadeEnd - mMasterVolumeFadeStart)) /
+                                                  static_cast<f32>(fade_frames);
+        return volume;
+    }
+
     /// Sample rate (in Hz) the audio renderer is currently configured for.
     s32 getSampleRate() const { return mSampleRate; }
 
@@ -47,7 +62,12 @@ private:
     u8 _01[0x17];               // 0x01
 
     nn::audio::AudioRendererConfig mAudioRendererConfig;  // 0x18
-    u8 _70[0x5d8];                                        // 0x70
+    u8 _70[0x6c];                                         // 0x70
+    f32 mMasterVolumeFadeStart;                           // 0xdc
+    f32 mMasterVolumeFadeEnd;                             // 0xe0
+    s32 mMasterVolumeFadeFrames;                          // 0xe4
+    s32 mMasterVolumeFadeFrame;                           // 0xe8
+    u8 _ec[0x55c];                                        // 0xec
     s32 mSampleRate;                                      // 0x648
 };
 
