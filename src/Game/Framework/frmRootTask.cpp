@@ -59,7 +59,7 @@ bool checkActorHasTagCanGetPouchCb(void* actor);
 
 namespace nn::diag {
 
-/// The nnsdk header does not declare this function yet.
+/// LIBRARY GAP (nnsdk): the nnsdk headers do not declare this function yet.
 bool IsDebuggerAttached();
 
 }  // namespace nn::diag
@@ -132,10 +132,12 @@ void RootTask::prepare() {
     ksys::BasicProfiler::pop("RootTask::prepare");
 }
 
-// NON_MATCHING: sead's TreeMapImpl erases a map entry without the node-recycler callback the
-// original passes (StrTreeMap::eraseNodeForClear_), so the erase is emitted as the plain erase
-// instead of building and passing the callback delegate; unlike the callback form, the plain erase
-// does not bail out on an empty tree. The end state (node recycled, size decremented) is the same.
+// NON_MATCHING: sead does not model the delegate-based sead::TreeMap::erase(map, key, delegate, 0)
+// overload the original calls, so ksys::vlt::NodeMap<T>::eraseEntry stands in for it and the
+// callback sead::TreeMap::eraseNodeForClear__1 (0x71007c8c10) is modelled as
+// ksys::vlt::NodeMap<T>::destroyValue. The value is still destroyed and recycled into the value
+// free list before the node is dropped, and a missing key still bails out; only the call target
+// and a few surrounding instructions differ.
 void RootTask::exit() {
     ksys::vlt::CameraMgrTask::instance()->mNodeMap.erase("DefaultCamera");
     ksys::vlt::CameraMgrTask::deleteInstance();

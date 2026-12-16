@@ -47,6 +47,7 @@ void Rumble::stop() {
     mPattern.stop();
 }
 
+// The original is an unnamed nullsub at 0x710089b788; this name is inferred from its use.
 void Rumble::stopVibration() {}
 
 SEAD_SINGLETON_DISPOSER_IMPL(Rumble)

@@ -49,7 +49,8 @@ bool isGenStage();
 
 /// Whether terrain loading is disabled, cached from the game configuration at boot.
 /// The global is also read by the terrain and quest systems.
-// TODO: give the global its own translation unit once one of its users is decompiled.
+// TODO: move the definition (currently in frmRootTask.cpp) to its own translation unit, e.g.
+// ksys.cpp, now that RootTask::prepare, one of its writers, is decompiled.
 extern bool sTerrainLoadingDisabled;
 
 /// Destroys the awareness and King Editor singletons.
