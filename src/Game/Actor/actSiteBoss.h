@@ -11,7 +11,7 @@ class SiteBoss : public Enemy {
     SEAD_RTTI_OVERRIDE(SiteBoss, Enemy)
 
 private:
-    /* 0x14f8 */ u8 _14f8[0x1558 - 0x14f8];
+    /* 0x14c8 */ u8 _14c8[0x1558 - 0x14c8];
 
 public:
     /// State flags used by the site boss AIs. Bits 0 and 4 control the weapon's chemical effect,
