@@ -242,7 +242,7 @@ add_library(aal OBJECT
   src/aal/FinalOutputMeasure.cpp
   src/aal/FixedNamedObj.cpp
   src/aal/FxBase.cpp
-  src/aal/FxDelayInitializeArg.cpp
+  src/aal/FxDelay.cpp
   src/aal/FxReverbI3DL2.cpp
   src/aal/Group.cpp
   src/aal/GroupDucker.cpp
@@ -327,6 +327,8 @@ target_compile_options(aal PRIVATE -Wno-invalid-offsetof)
 target_include_directories(aal PUBLIC include/)
 target_include_directories(aal PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_include_directories(aal PRIVATE ../NintendoSDK/include)
+# nn::atk is decompiled as part of the nnware library, which owns the BasicSound declaration.
+target_include_directories(aal PRIVATE ../nnware/lib/atk/include)
 # Several aal headers (TimedFader/SimpleTimedFader) need xlink2's aal::FadeCurveType declaration.
 target_include_directories(aal PUBLIC ../xlink2/include)
 

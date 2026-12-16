@@ -40,7 +40,7 @@ public:
         virtual void m6_null();
 
         /// Sets the ride state that is applied to the rideable actor.
-        virtual void setRideState(u64 state);
+        virtual bool setRideState(u64 state);
         /// Links @a rider to the rideable actor, or clears the rider when @a rider is null.
         void setRider(ksys::act::Actor* rider);
 
@@ -91,6 +91,13 @@ public:
     virtual void setExtraChargeNum(s32 num);
     virtual s32 getExtraChargeNum();
     virtual void setRideState(u64 state);
+
+    /// @return the actor that holds the reins, or nullptr if there is none.
+    virtual ksys::act::Actor* getReinsActor();
+    /// @return the actor holding the mane, or nullptr if there is none.
+    virtual ksys::act::Actor* getManeGrabbedActor();
+    /// @return the actor of the saddle, or nullptr if there is none.
+    virtual ksys::act::Actor* getSaddleActor();
 
     ProcLink& getProcLink() { return mProcLink; }
     const ProcLink& getProcLink() const { return mProcLink; }
