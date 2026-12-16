@@ -69,7 +69,8 @@ public:
     virtual void getMaxAllowedGear();
     virtual f32 getRunnableFramesAtGearTop();
     virtual void getJumpCheckers();
-    virtual void m14();
+    /// @return a multiplier applied to the gear-top rate; 1 for a generic rideable.
+    virtual f32 getGearTopRateMaybe();
     virtual void m15_null();
     virtual void setAirTimeThreshold();
 

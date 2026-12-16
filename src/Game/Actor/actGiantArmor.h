@@ -24,7 +24,7 @@ public:
     void postSensorCalc() override;
 
     bool canWakeUp_() override;
-    ksys::act::Actor* m31() override;
+    ksys::act::Actor* getAttachedActor() override;
     bool shouldUnload(u32* out_reason) override;
 
     /// Writes the armour's damage scale to @a out_scale and the reaction type to use for the
