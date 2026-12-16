@@ -14,7 +14,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+    bool isChangeable() const override;
+
 protected:
+    void calc_() override;
     // aitree_variable at offset 0x38
     bool* mIsTransformedGuardianMini_a{};
 };

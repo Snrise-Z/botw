@@ -10,7 +10,8 @@ class EventFlowControl {
 public:
     virtual ~EventFlowControl() = default;
 
-    virtual void m2() = 0;
+    /// Cleans up the control before the event flow is destroyed.
+    virtual void reset() = 0;
 
     /// Destroys and frees the object.
     virtual void destroy() = 0;
@@ -21,8 +22,11 @@ public:
     /// Called once per frame while the event is running.
     virtual bool calc() = 0;
 
-    virtual void m6() = 0;
-    virtual void m7() = 0;
+    /// Updates the status string that is reported for the event.
+    virtual void updateStatus() = 0;
+
+    /// Returns the event's status string.
+    virtual const char* getStatusStr() = 0;
 
     /// Called once the event metadata and resources have been loaded.
     virtual void init(void* arg1, void* arg2) = 0;

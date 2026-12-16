@@ -28,7 +28,7 @@ void BowArrowShoot::playBindAS() {
     auto* as_list = mActor->getASList();
 
     if (auto* weapon = sead::DynamicCast<ksys::act::WeaponBase>(mActor)) {
-        if (weapon->m157()) {
+        if (weapon->isParentPlayer()) {
             as_list->setObjectStateFlag(0x42, 0x17, true, 0);
             playAS("Shoot", false, 0, 0, -1.0f);
 
