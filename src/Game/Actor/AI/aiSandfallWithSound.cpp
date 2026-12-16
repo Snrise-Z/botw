@@ -76,6 +76,38 @@ void SandfallWithSound::calc_() {
     updateSandfallAndBasinSounds();
 }
 
+void SandfallWithSound::updateSandfallAndBasinSounds() {
+    ksys::act::Actor* actor = mActor;
+
+    if (!isHandleValid(&mSandfallHandle)) {
+        mSandfallHandle = ksys::snd::searchAndEmitSLink(actor, "Sandfall", false);
+        if (isHandleValid(&mSandfallHandle)) {
+            // xlink2::Event::getBitFlag() only exposes a const reference.
+            const_cast<sead::BitFlag32&>(mSandfallHandle.getEvent()->getBitFlag()).resetBit(1);
+        }
+    }
+
+    if (isHandleValid(&mSandfallHandle)) {
+        auto* event = static_cast<xlink2::EventSLink*>(mSandfallHandle.getEvent());
+        if (auto* executor = event->getAliveAssetExecutor()) {
+            // xlink2::Handle shares aal::Handle's layout; the game's HandleSLink derives from
+            // aal::Handle, but the trimmed xlink2 header models it as xlink2::Handle.
+            auto* sound_source =
+                reinterpret_cast<aal::Handle*>(executor->getHandle())->getSoundSource();
+            if (sound_source && sound_source->getState() <= aal::SoundSource::State::Playing &&
+                mShape) {
+                sound_source->getSpatialSetting().setShape(mShape);
+            }
+        }
+    }
+
+    if (!isHandleValid(&mBasinHandle))
+        mBasinHandle = ksys::snd::searchAndEmitSLink(actor, "Basin", false);
+
+    if (isHandleValid(&mBasinHandle))
+        static_cast<xlink2::EventSLink*>(mBasinHandle.getEvent())->setPos(mPos);
+}
+
 void SandfallWithSound::fadeSandfallAndBasinSounds() {
     if (!isHandleValid(&mSandfallHandle))
         return;

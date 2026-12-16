@@ -27,6 +27,8 @@ public:
         void enableHiZ(bool enable);
 
     private:
+        friend class ModelSceneContext;
+
         agl::RenderBuffer mRenderBuffer;  // 0x000
         agl::RenderTargetColor mColor0;   // 0x068
         agl::RenderTargetColor mColor1;   // 0x1e0
@@ -53,6 +55,8 @@ public:
         ~Context();
 
     private:
+        friend class ModelSceneContext;
+
         void* _0 = nullptr;                // 0x0000
         u32 _8 = 0;                        // 0x0008
         sead::Viewport mViewport0;         // 0x0010
@@ -61,9 +65,7 @@ public:
         agl::TextureData mTexture0;        // 0x0218
         agl::TextureSampler mSampler0;     // 0x0340
         u64 _4b0;                          // 0x04b0
-        BufferData mBufferData0;           // 0x04b8
-        BufferData mBufferData1;           // 0x1118
-        BufferData mBufferData2;           // 0x1d78
+        BufferData mBufferData[3];         // 0x04b8
         agl::RenderBuffer mRenderBuffer1;  // 0x29d8
         agl::RenderTargetColor mColor1;    // 0x2a40
         u64 _2bb8;                         // 0x2bb8
@@ -89,9 +91,22 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(Context, 0x3878);
 
+    /// Returns the screen buffer context that is drawn for the given view index; an out-of-range
+    /// index selects the first context.
+    const Context& getContext(s32 view_index) const {
+        return static_cast<u32>(view_index) < static_cast<u32>(mScreenBufferCount) ?
+                   mContexts[view_index] :
+                   *mContexts;
+    }
+
 private:
+    friend class ModelSceneContext;
+
     s32 mScreenBufferCount;  // 0x008
-    u8 _c[0xc0 - 0xc];       // 0x00c
+    u8 _c[0x10 - 0xc];       // 0x00c
+    /// The screen buffer contexts; the entry that is drawn is selected by the view index.
+    Context* mContexts;   // 0x010
+    u8 _18[0xc0 - 0x18];  // 0x018
 };
 KSYS_CHECK_SIZE_NX150(RenderBufferContext, 0xc0);
 
