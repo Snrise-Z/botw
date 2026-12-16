@@ -19,7 +19,7 @@ public:
 protected:
     void calc_() override;
 
-    /// Set while the BloodyMoon effect emitted by calc_ is alive.
+    /// Whether the BloodyMoon effect whose handles are stored in mEffect is currently alive.
     bool mIsBloodyMoonEffectActive;  // 0x1c
     /// The handles of the BloodyMoon effect emitted by calc_.
     eft::Effect mEffect;  // 0x20
