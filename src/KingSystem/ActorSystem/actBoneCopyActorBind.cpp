@@ -4,7 +4,7 @@ namespace ksys::act {
 
 BoneCopyActorBind::BoneCopyActorBind() = default;
 
-BoneCopyActorBind::~BoneCopyActorBind() {
+void BoneCopyActorBind::reset() {
     if (mIsAllocated) {
         if (mEntries) {
             delete[] mEntries;

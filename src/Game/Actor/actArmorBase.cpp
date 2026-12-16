@@ -22,10 +22,6 @@ ArmorBase::ArmorBase(const ksys::act::BaseProc::CreateArg& arg) : Actor(arg) {
     }
 }
 
-// NON_MATCHING: codegen only: the compiler emits a call to the out-of-line BoneCopyActorBind
-// destructor (its definition is in another translation unit) instead of inlining it, so the
-// ActorBind base subobject teardown is not duplicated here. Every member is destroyed in the same
-// order, and the deleting destructor and the this-adjusting thunks differ in the same way.
 ArmorBase::~ArmorBase() = default;
 
 ksys::act::BaseProc::InitResult ArmorBase::init_() {

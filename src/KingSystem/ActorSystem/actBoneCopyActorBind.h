@@ -14,7 +14,14 @@ namespace ksys::act {
 class BoneCopyActorBind : public ActorBind {
 public:
     BoneCopyActorBind();
-    virtual ~BoneCopyActorBind();
+    /// The destructor is defined inline so that a containing class's destructor can inline it and
+    /// call reset() out-of-line, exactly like the original.
+    ///
+    /// NON_MATCHING: codegen only: reset() is defined out of line, so the comdat copy of this
+    /// destructor that the linker keeps from a translation unit which does not see reset() calls it
+    /// instead of inlining it (the copy in this class's own translation unit inlines it); the
+    /// teardown order is identical either way.
+    virtual ~BoneCopyActorBind() { reset(); }
 
     /// Allocates the bone entry array for @a model on @a heap.
     void init(sead::Heap* heap, gsys::Model* model);
