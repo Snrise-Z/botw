@@ -217,6 +217,9 @@ bool isEquippedWeaponPreparedMaybe(ksys::act::Actor* actor, s32 weapon_idx);
 /// @a dist and @a angle (in radians) of it.
 bool canBackSwiftAttack(f32 dist, f32 angle, ksys::act::Actor* actor);
 
+/// Returns whether @a actor is not holding any weapon.
+bool isUnarmed(ksys::act::Actor* actor);
+
 /// Makes @a actor hold its weapon of the given kind (used to put weapons back after an event).
 void requestHoldWeapon(ksys::act::Actor* actor, s32 type);
 
