@@ -85,7 +85,7 @@ void Manager::init(sead::Heap* heap) {
     ksys::ui::sControllerDebugDisplay = reinterpret_cast<void*>(&controllerDebugDisplay);
     ksys::ui::sOpenScreen51Maybe = reinterpret_cast<void*>(&FUN_7100aa9748);
     ksys::ui::sCloseFadeStatusScreenImpl = reinterpret_cast<void*>(&closeFadeStatusScreenImpl);
-    ksys::ui::sSetFlag3c0Maybe = reinterpret_cast<void*>(&FUN_7100a94a50);
+    ksys::ui::sSetErrorViewerOpen = reinterpret_cast<void*>(&setErrorViewerOpen);
     ksys::ui::sIsStableNpcOrHorseGodActor = reinterpret_cast<void*>(&isStableNpcOrHorseGodActor);
     ksys::ui::sLoadHorseLayoutAndColorInfoImpl =
         reinterpret_cast<void*>(&loadHorseLayoutAndColorInfoImpl);
