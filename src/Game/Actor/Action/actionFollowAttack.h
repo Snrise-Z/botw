@@ -1,7 +1,9 @@
 #pragma once
 
 #include "Game/Actor/Action/actionASPlayRotateTurnToTarget.h"
+#include "Game/Actor/Action/actionAttackASController.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -19,10 +21,17 @@ public:
 protected:
     void calc_() override;
 
+    /// Configures the attack type of the embedded AS controller from ForceKillMode.
+    virtual void initAttackType();
+
+    // 0x78
+    AttackASController mAttackASController;
+
     // static_param at offset 0x108
     const bool* mForceKillMode_s{};
     // static_param at offset 0x110
     const bool* mIsRodDirHosei_s{};
 };
+KSYS_CHECK_SIZE_NX150(FollowAttack, 0x118);
 
 }  // namespace uking::action

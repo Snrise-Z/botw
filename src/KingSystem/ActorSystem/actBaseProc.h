@@ -114,6 +114,8 @@ public:
         return mState == State::Delete || mStateFlags.isOn(StateFlags::RequestDelete);
     }
     bool isDeleteOrInvalid() const { return mState >= act::BaseProc::State::Delete; }
+    /// Returns whether a sleep request is still pending for this BaseProc.
+    bool isSleepRequested() const { return mStateFlags.isOn(StateFlags::RequestSleep); }
 
     /// For BaseProcLink or BaseProcAccessor.
     bool acquire(BaseProcAccessor& accessor);

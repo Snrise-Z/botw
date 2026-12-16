@@ -8,4 +8,8 @@ void PauseMenuPlayer::clearItemResistLevels() {
     mBurnResistLevel = 0;
 }
 
+void PauseMenuPlayer::setPendingCreatedWeapon(s32 slot) {
+    mPendingCreatedWeaponFlags |= static_cast<u8>(1 << slot);
+}
+
 }  // namespace uking::act

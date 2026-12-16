@@ -14,6 +14,8 @@
 
 namespace gsys {
 
+class GBuffer;
+
 /// Holds the render buffers and textures that are used to render one scene.
 class RenderBufferContext : public sead::hostio::Node {
 public:
@@ -54,12 +56,21 @@ public:
         Context();
         ~Context();
 
+        /// The per-view render flags of the screen buffer.
+        enum RenderFlag : u32 {
+            /// The reduced quarter buffer pass is drawn for this view.
+            RenderFlag_ReducedQuarter = 1 << 22,
+        };
+
     private:
         friend class ModelSceneContext;
+        friend class VfxDrawProcedural;
 
-        void* _0 = nullptr;                // 0x0000
-        u32 _8 = 0;                        // 0x0008
+        u32 _0 = 0;            // 0x0000
+        u32 mRenderFlags = 0;  // 0x0004: Context::RenderFlag
+        u32 _8 = 0;            // 0x0008
         sead::Viewport mViewport0;         // 0x0010
+
         agl::RenderBuffer mRenderBuffer0;  // 0x0038
         agl::RenderTargetColor mColor0;    // 0x00a0
         agl::TextureData mTexture0;        // 0x0218
@@ -79,7 +90,7 @@ public:
         u64 _30d8;                         // 0x30d8
         agl::TextureData mTexture1;        // 0x30e0
         u64 _3208;                         // 0x3208
-        u64 _3210;                         // 0x3210
+        GBuffer* mGBuffer;                 // 0x3210
         agl::UniformBlock mUniformBlock;   // 0x3218
         u64 _3290;                         // 0x3290
         agl::RenderTargetColor mColor3;    // 0x3298

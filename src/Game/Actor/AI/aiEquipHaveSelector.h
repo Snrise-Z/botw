@@ -15,6 +15,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Returns whether the actor has no weapon equipped in the configured slot.
+    virtual bool hasNoEquipment() const;
+
 protected:
     // static_param at offset 0x38
     const int* mWeaponIdx_s{};

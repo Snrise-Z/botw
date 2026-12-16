@@ -1,5 +1,7 @@
 #pragma once
 
+#include <container/seadBuffer.h>
+#include "Game/Actor/System/actRearmingAttentionBinder.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -16,6 +18,15 @@ public:
     void loadParams_() override;
 
 protected:
+    virtual void updateAttClients();
+    virtual void disableAllAttClients();
+    virtual sead::SafeString& getAttClientNameMaybe();
+    virtual void updateNoticeDoAttClient();
+    virtual void changeToNormalChild();
+
+    void resetPickedItemLink();
+    void changeToMainButtonChild();
+
     // static_param at offset 0x38
     const bool* mCanGetOnBurning_s{};
     // static_param at offset 0x40
@@ -30,6 +41,15 @@ protected:
     sead::SafeString mDropActor_m{};
     // aitree_variable at offset 0x80
     int* mGetNumLeft_a{};
+    // 0x88
+    uking::act::RearmingAttentionBinder mAttentionBinder;
+    // 0xc8
+    s32 mNumLeft{};
+    // 0xd0
+    sead::Buffer<sead::FixedSafeString<64>> mGetActorNames{};
+    // 0xe0
+    s32 mNumRepeat{};
 };
+KSYS_CHECK_SIZE_NX150(CommonPickedItem, 0xe8);
 
 }  // namespace uking::ai

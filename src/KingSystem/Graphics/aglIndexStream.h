@@ -25,6 +25,9 @@ public:
     /// Flushes the CPU cache for the indices in the range [start, start + count).
     void flushCPUCache(u32 start, u32 count) const;
 
+    /// Sets the primitive the indices are drawn with.
+    void setDrawPrimitive(NVNdrawPrimitive primitive) { mDrawPrimitive = primitive; }
+
 private:
     IndexStreamFormat mFormat;        // 0x08
     NVNdrawPrimitive mDrawPrimitive;  // 0x0c

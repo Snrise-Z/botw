@@ -2,11 +2,26 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
+
+namespace sead {
+class Heap;
+}
+
+namespace ksys {
+class Message;
+}
+
+namespace ksys::phys {
+class MaterialMask;
+}
 
 namespace ksys::act {
 
 class Actor;
+class BaseProcLink;
 class IDamageManager;
 
 class DamageCallback {
@@ -48,6 +63,32 @@ public:
     virtual s32 getFlags2() = 0;
     virtual void addDamageCallback(s32 eventId, DamageCallback* callback);
     virtual void removeDamageCallback(DamageCallback* callback);
+
+    virtual f32 getStasisBlowPowerRatio() = 0;
+    virtual bool getStasisBlowVelocity(sead::Vector3f* velocity) = 0;
+    virtual bool applyDamage(s32& life) = 0;
+    virtual bool handleMessage(const ksys::Message& message) = 0;
+    virtual void accumulateStasisBlowVelocity() = 0;
+    virtual s32 getNumCallbacks() = 0;
+    virtual bool initCallbacks(sead::Heap* heap) = 0;
+    virtual void resetDamage() = 0;
+    virtual void preDelete2() = 0;
+    virtual void calcDamage() = 0;
+    virtual bool allocStruct20(sead::Heap* heap) = 0;
+    virtual void preDelete1() = 0;
+    virtual s64 m25() = 0;
+    virtual s64 m26() = 0;
+    virtual s32 getPosition() = 0;
+    virtual bool getDamageDir(sead::Vector3f* dir) = 0;
+    virtual bool getDamageDirNormalized(sead::Vector3f* dir) = 0;
+    virtual bool getDamageDirection(sead::Vector3f* dir) = 0;
+    virtual bool getHitDirection(sead::Vector3f* dir) = 0;
+    virtual s32 getDamageImpulse() = 0;
+    virtual const ksys::phys::MaterialMask* getAttackOtherMaterialMask() = 0;
+    virtual s64 tgSensorMaterialOnHitMaybe() = 0;
+    virtual bool getAttackSourceMtx(sead::Matrix34f* mtx) = 0;
+    virtual BaseProcLink* getAttacker() = 0;
+    virtual BaseProcLink* getDamageSourceProcLink() = 0;
 
     // Sturct20 for Damage receive/send?
     Struct20Base* mStruct20_a = nullptr;

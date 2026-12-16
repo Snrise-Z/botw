@@ -4,6 +4,7 @@ add_library(gsys OBJECT
   include/gsys/gsysAnimationAccessKey.h
   include/gsys/gsysApplicationPackage.h
   include/gsys/gsysApplicationPackageInfo.h
+  include/gsys/gsysCSUtil.h
   include/gsys/gsysDebugCtrl.h
   include/gsys/gsysEffectLensFlareData.h
   include/gsys/gsysEffectLensFlareMgr.h
@@ -129,6 +130,7 @@ add_library(gsys OBJECT
   include/gsys/gsysSystemJob.h
   include/gsys/gsysSystemTask.h
   include/gsys/gsysViewer.h
+  include/gsys/gsysVfxDrawProcedural.h
   include/gsys/gsysXluZPrePass.h
   include/nn/g3d/AnimFrameCtrl.h
   include/nn/g3d/AnimObj.h
@@ -152,6 +154,7 @@ add_library(gsys OBJECT
   include/nn/g3d/SubMeshRange.h
   src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp
+  src/gsys/gsysCSUtil.cpp
   src/gsys/gsysDebugCtrl.cpp
   src/gsys/gsysEffectLensFlareMgr.cpp
   src/gsys/gsysEffectLightMgr.cpp
@@ -238,6 +241,7 @@ add_library(gsys OBJECT
   src/gsys/gsysSystemJob.cpp
   src/gsys/gsysSystemTask.cpp
   src/gsys/gsysViewer.cpp
+  src/gsys/gsysVfxDrawProcedural.cpp
   src/gsys/gsysXluZPrePass.cpp
 )
 

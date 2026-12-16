@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionFlyingCharacterDie.h"
 
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 FlyingCharacterDie::FlyingCharacterDie(const InitArg& arg) : FlyingActorDamageBase(arg) {}
@@ -10,6 +13,7 @@ bool FlyingCharacterDie::init_(sead::Heap* heap) {
 
 void FlyingCharacterDie::enter_(ksys::act::ai::InlineParamPack* params) {
     FlyingActorDamageBase::enter_(params);
+    uking::act::disableAttClientsAndTgtBodyContact(mActor);
 }
 
 void FlyingCharacterDie::leave_() {

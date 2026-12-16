@@ -118,6 +118,10 @@ bool isEnemyInCombatStateMaybe(ksys::act::Actor* actor, bool include_alerted);
 /// The body (0x7100736460) has not been decompiled yet; only its signature is known.
 bool isExplosivesEnemyAILink(ksys::act::BaseProcLink* link);
 
+/// @return whether the actor referenced by @a link is a simple Korok.
+/// The body (0x71007368a4) has not been decompiled yet; only its signature is known.
+bool isKokkoLink(ksys::act::BaseProcLink* link);
+
 /// @return whether the actor acquired by @a accessor is currently touching ground.
 bool isBgGroundHitFromAccess(const ksys::act::ActorLinkConstDataAccess& accessor);
 
@@ -455,6 +459,11 @@ void enableAtkSensorBodyByName(ksys::act::Actor* actor, const sead::SafeString& 
 /// The body (0x71007a3270) has not been decompiled yet; only its signature is known.
 void setAtkBodyNoHitByName(ksys::act::Actor* actor, const sead::SafeString& name,
                            ksys::phys::SystemGroupHandler* handler);
+
+/// Gives the item named @a item_name to the player and puts it in the pouch, applying
+/// @a modifier to it if non-null.
+/// The body (0x710073aa68) has not been decompiled yet; only its signature is known.
+void setItemDataToPouch(const sead::SafeString& item_name, const WeaponModifierInfo* modifier);
 
 /// Returns the comma-separated list of item tags that an actor can be given.
 /// The body (0x710073bb1c) has not been decompiled yet; only its signature is known.

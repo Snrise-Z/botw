@@ -13,6 +13,8 @@ bool EnemyRigidBodyFreeFallDie::init_(sead::Heap* heap) {
 
 void EnemyRigidBodyFreeFallDie::enter_(ksys::act::ai::InlineParamPack* params) {
     EnemyRigidBodyDieBase::enter_(params);
+    if (!mASName_s.isEmpty())
+        playAS(mASName_s.cstr(), false, 0, 0, -1.0f);
 }
 
 void EnemyRigidBodyFreeFallDie::leave_() {
@@ -26,6 +28,8 @@ void EnemyRigidBodyFreeFallDie::loadParams_() {
 
 void EnemyRigidBodyFreeFallDie::calc_() {
     EnemyRigidBodyDieBase::calc_();
+    if (isFinishedAS(0, 0))
+        setFinished();
 }
 
 }  // namespace uking::action

@@ -17,6 +17,8 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
 };
+KSYS_CHECK_SIZE_NX150(GuardianWait, 0x38);
 
 }  // namespace uking::ai
