@@ -19,6 +19,10 @@ public:
     ReactionSLinkEmitter();
     virtual ~ReactionSLinkEmitter();
 
+    /// Emits the "OutCarryBoxLand" sound link reaction for an actor that left a carry box.
+    /// Returns whether a reaction was emitted (0x7100ec8c30).
+    bool emitOutCarryBoxLand(act::Actor* actor);
+
 private:
     /// Reaction actors that the emitter can emit sound links through.
     /* 0x08 */ act::Actor* mFieldProc = nullptr;
