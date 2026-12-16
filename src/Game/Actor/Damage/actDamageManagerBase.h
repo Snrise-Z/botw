@@ -129,6 +129,9 @@ public:
     inline void tryBuffDamage(s32& damage);
     inline void tryApplyDamageRecovery(s32& damage);
 
+    /// How the damage was applied (see mDamageCause).
+    s32 getDamageCause() const { return mDamageCause; }
+
 protected:
     /// Damage cause flags of the strongest attack received. Written by addDamage() but not read
     /// by any decompiled function yet.

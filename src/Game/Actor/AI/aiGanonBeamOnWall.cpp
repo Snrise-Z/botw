@@ -12,6 +12,7 @@ bool GanonBeamOnWall::init_(sead::Heap* heap) {
 
 void GanonBeamOnWall::enter_(ksys::act::ai::InlineParamPack* params) {
     LastBossShootNormalArrowRoot::enter_(params);
+    mFlags.set(Flag::Changeable);
 }
 
 void GanonBeamOnWall::leave_() {
@@ -20,6 +21,10 @@ void GanonBeamOnWall::leave_() {
 
 void GanonBeamOnWall::loadParams_() {
     LastBossShootNormalArrowRoot::loadParams_();
+}
+
+void GanonBeamOnWall::calc_() {
+    LastBossShootNormalArrowRoot::calc_();
 }
 
 }  // namespace uking::ai
