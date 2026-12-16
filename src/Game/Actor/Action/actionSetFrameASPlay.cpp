@@ -21,7 +21,8 @@ void SetFrameASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
 
     if (as_list) {
         const f32 frame = *mASFrame_m;
-        as_list->x_3(*mTargetIdx_s, *mSeqBankIdx_s, &ksys::as::Sequence::setFrame, frame);
+        as_list->invokeSequenceFunction(*mTargetIdx_s, *mSeqBankIdx_s,
+                                        &ksys::as::Sequence::setFrame, frame);
     }
 
     mFlags.set(Flag::Changeable);

@@ -80,6 +80,9 @@ public:
     /// Still undecompiled.
     bool isIdle_0();
 
+    /// Writes the retry save data to the save buffer. Still undecompiled.
+    bool setRetryData();
+
     State getState() const { return mState; }
 
     struct SaveSlotInfo {
