@@ -56,6 +56,13 @@ public:
     /// Opens the camera rune's menu (the picture-mode controls).
     void requestCameraMenuOpen();
 
+    /// Advances the state of the menu close transition.
+    void advanceMenuCloseState();
+
+    /// Stops the event demo. The original body is empty (0x7100a76420), so the demo is only
+    /// affected by the state changes made before this call.
+    void stopEventDemo();
+
 private:
     void initControllerSettings();
     void applyPadRepeatSettings(sead::Controller* controller);
@@ -75,7 +82,12 @@ private:
 
 public:
     // The singleton disposer buffer is the first member, so fields start at 0x28.
-    u8 _28[0xcc - 0x28];  // 0x28
+    u8 _28[0x38 - 0x28];  // 0x28
+
+    /// Set while the UI manager is paused.
+    bool mIsPaused;  // 0x38
+
+    u8 _39[0xcc - 0x39];  // 0x39
 
     /// The menu type that was active before the current one, or -1 if there is none.
     s32 mPrevMenuType;  // 0xcc
