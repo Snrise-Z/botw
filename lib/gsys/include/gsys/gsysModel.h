@@ -6,6 +6,7 @@
 #include <container/seadPtrArray.h>
 #include <heap/seadDisposer.h>
 #include <hostio/seadHostIONode.h>
+#include <math/seadBoundBox.h>
 #include <math/seadMatrix.h>
 #include <math/seadSphere.h>
 #include <math/seadVector.h>
@@ -111,6 +112,9 @@ public:
     const sead::Vector3f& getScale() const { return mScale; }
 
     bool getBoundSphere(sead::Sphere<sead::Vector3f>* sphere) const;
+
+    /// Writes the model's bounding box to @a aabb.
+    void calcBoundAABB(sead::BoundBox3f* aabb, bool) const;
 
     void setMtx(const sead::Matrix34f& mtx) {
         mFlags |= 1;
