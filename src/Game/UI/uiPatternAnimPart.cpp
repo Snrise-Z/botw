@@ -33,6 +33,11 @@ void PatternAnimPart::setButtonType(u32 type) {
         mButton->SetButtonType(static_cast<eui::UniteButton::ButtonType>(type));
 }
 
+void PatternAnimPart::setButtonActive(bool active) {
+    if (mButton)
+        mButton->SetActive(active);
+}
+
 void PatternAnimPart::forceSetChecked(bool checked) {
     if (mButton)
         mButton->ForceSetChecked(checked);

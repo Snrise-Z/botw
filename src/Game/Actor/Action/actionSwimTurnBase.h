@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionSwimRotateBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -16,6 +17,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Writes the position the actor should turn towards to @a pos, if @a pos is not null.
+    virtual void getTurnTargetPos(sead::Vector3f* pos);
+
 protected:
     void calc_() override;
 
@@ -23,6 +27,13 @@ protected:
     const float* mFinRotate_s{};
     // dynamic_param at offset 0xb0
     sead::Vector3f* mTargetPos_d{};
+    // 0xb8
+    u8 _b8[0x24];
+    // 0xdc
+    /// Smoothed rotation speed, the same kind of value as SwimRotateBase's; the original only
+    /// constructs it in this class.
+    ksys::VFRValue mRotSpeedVFR;
 };
+KSYS_CHECK_SIZE_NX150(SwimTurnBase, 0xe8);
 
 }  // namespace uking::action

@@ -1,5 +1,7 @@
 #include "aal/Settings.h"
 
+#include <audio/seadAudioMgr.h>
+#include <audio/seadAudioSystem.h>
 #include <basis/seadNew.h>
 
 #include "aal/FinalOutputMeasure.h"
@@ -19,7 +21,43 @@ InteriorType cDefaultStereoInteriors[] = {InteriorType::Stereo};
 InteriorType cDefaultSurroundInteriors[] = {InteriorType::Surround4point1ch,
                                             InteriorType::Surround5point1ch};
 
+/// sead numbers the output modes differently from this library, so they are translated before
+/// they are handed to the audio system.
+sead::AudioGlobal::OutputMode toAudioGlobalOutputMode(OutputMode mode) {
+    switch (mode) {
+    case OutputMode::Mono:
+        return sead::AudioGlobal::cOutputMode_Mono;
+    case OutputMode::Stereo:
+        return sead::AudioGlobal::cOutputMode_Stereo;
+    case OutputMode::Surround:
+        return sead::AudioGlobal::cOutputMode_Surround;
+    default:
+        break;
+    }
+
+    // Modes the audio system does not know are forwarded as an out-of-range value, which the
+    // audio system rejects.
+    return static_cast<sead::AudioGlobal::OutputMode>(4);
+}
+
 }  // namespace
+
+// NON_MATCHING: the store that clears mOutputDevice is scheduled one position earlier than in the
+// original; every field is initialised to the same value and the call sequence is identical.
+Settings::Settings()
+    : mOutputDevice(nullptr), mVolumeScale(1.0f), mBaseFPS(60.0f), mFrameWaitIntervalStep(1.0f),
+      mFrameWaitIntervalStepRate(1.0f / 60.0f), mLengthPerMeter(1.0f), mLengthPerMeterSquared(1.0f),
+      mSoundSpeed(340.0f), mSoundSpeedPerFrame(340.0f / 60.0f), mDopplerPitchMin(0.25f),
+      mDopplerPitchMax(4.0f), mDopplerMode(0), mTVOutputVolume(1.0f),
+      mBuiltInSpeakerOutputVolume(2.0f), mStereoJackOutputVolume(2.0f), mEnableFlags(0xffff) {
+    mOutputMode = OutputMode::Surround;
+
+    sead::AudioMgr* audio_mgr = System::instance()->getAudioMgr();
+    if (audio_mgr != nullptr)
+        audio_mgr->getAudioSystem()->setOutputMode(toAudioGlobalOutputMode(mOutputMode));
+    else
+        System::instance()->getSDKFoundation()->setOutputMode(mOutputMode, DeviceType::TV);
+}
 
 Settings::~Settings() {
     if (mOutputDevice != nullptr) {
@@ -64,6 +102,26 @@ void Settings::initialize(VirtualSpeakerPlacement placement,
 
 void Settings::calc() {
     mOutputDevice->calc();
+}
+
+// NON_MATCHING: the original converts the unused device parameter to an integer twice, leaving two
+// dead reads of the parameter in the entry block; the mode translation, the calls and every store
+// are otherwise identical.
+void Settings::setOutputMode(OutputMode mode, DeviceType device) {
+    mOutputMode = mode;
+    mOutputDevice->changeInterior(mode);
+
+    sead::AudioMgr* audio_mgr = System::instance()->getAudioMgr();
+    if (audio_mgr != nullptr)
+        audio_mgr->getAudioSystem()->setOutputMode(toAudioGlobalOutputMode(mOutputMode));
+    else
+        System::instance()->getSDKFoundation()->setOutputMode(mOutputMode, DeviceType::TV);
+
+    SpeakerBalanceUnifierMgr* mgr = SystemAccessor::getSpeakerBalanceUnifierMgr();
+    if (mgr != nullptr) {
+        mgr->setupUnifierSpeakerBalanceTable();
+        mgr->setupInteriorSize();
+    }
 }
 
 void Settings::setBaseFPS(f32 fps) {

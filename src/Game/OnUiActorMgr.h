@@ -54,15 +54,28 @@ public:
     void createPauseMenuPlayerAndFairy(sead::Heap* heap);
     void destroyActorsOnStageUnload();
     void setPlayerIfUnset(uking::act::PauseMenuPlayer* player);
+
+    /// Returns the actor that renders the player in the UI, if one has been created.
+    uking::act::PauseMenuPlayer* getPlayer() const;
     void setupPlayerActorEquipment();
     void applyItemResistLevelsToPlayer();
     void copyPlayerStateToUiPlayer();
     void createPlayerWeaponActors();
     void equipPlayerArmorsAndPortableUnit();
     void releaseUiPlayer();
+    void setLayerEnabled(bool enabled);
+    void setItemHoldMode(bool enabled);
+    void updatePlayerRotation();
+    void setUiPlayerEnvGaugeValue(const u32* value);
+    void setUiPlayerGrabbedItemIndex(const u32* index);
+    void playUseItemAnim(const char* name);
+    bool requestEquipItem(const sead::SafeString& name, s32 dye_color, bool x);
+    void equipItemByName(const sead::SafeString& name);
 
     /// Equips the armor with the given name on the UI player.
     void equipArmor(const sead::SafeString& name, bool x);
+    /// Equips the weapon with the given name on the UI player.
+    void equipWeapon(const sead::SafeString& name);
 
     int handleMessage(const ksys::Message& message) override;
 

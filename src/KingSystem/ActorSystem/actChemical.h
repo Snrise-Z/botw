@@ -26,7 +26,11 @@ public:
     u8 _0[0xc];  // 0x0
     u32 mFlags;  // 0xc
 
-    u8 _10[0x68 - 0x10];  // 0x10
+    u8 _10[0x58 - 0x10];  // 0x10
+    /// Volume of the chemical object; the electric switch actions use it to turn the object's
+    /// energy into the volume-based rates they work with.
+    f32 mVolume;          // 0x58
+    u8 _5c[0x68 - 0x5c];  // 0x5c
     u32 mElementType;     // 0x68
     u8 _6c[0xbc - 0x6c];  // 0x6c
     /// Bit 13 is set while the actor is affected by wind; read by uking::ai::SwitchWindHit.
@@ -36,6 +40,12 @@ public:
     // Not touched by any other decompiled function yet; reset by the WillBall AI when it enters.
     u8 _c1[0x14c - 0xc1];       // 0xc1
     f32 mLightningStrikeTimer;  // 0x14c
+    u8 _150[0x170 - 0x150];     // 0x150
+    /// Gauge value that the UI player's environment gauge is set to.
+    u32 mUiPlayerEnvGaugeValue;  // 0x170
+    u8 _174[0x1b4 - 0x174];      // 0x174
+    /// Remaining energy of the chemical; drained by the electric switch AI actions.
+    f32 mEnergy;  // 0x1b4
 };
 
 }  // namespace ksys::act

@@ -34,6 +34,8 @@ public:
     DrawMethod* pushBackDrawMethod(u32 render_step, DrawMethod* method);
     DrawMethod* pushBackDrawMethod(DrawMethod* method);
 
+    void setEnable(bool enable);
+
     sead::Camera* getRenderCamera() const;
     sead::Projection* getRenderProjection() const;
 
