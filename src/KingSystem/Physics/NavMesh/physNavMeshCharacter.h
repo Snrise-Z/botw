@@ -95,6 +95,21 @@ public:
         mCS.unlock();
     }
 
+    /// Resets the search goal, result and target positions.
+    void resetSearchPositions() {
+        mCS.lock();
+        mSearchGoalPos.set(std::numeric_limits<f32>::quiet_NaN(),
+                           std::numeric_limits<f32>::quiet_NaN(),
+                           std::numeric_limits<f32>::quiet_NaN());
+        mSearchResultPos.set(std::numeric_limits<f32>::quiet_NaN(),
+                             std::numeric_limits<f32>::quiet_NaN(),
+                             std::numeric_limits<f32>::quiet_NaN());
+        mSearchTargetPos.set(std::numeric_limits<f32>::quiet_NaN(),
+                             std::numeric_limits<f32>::quiet_NaN(),
+                             std::numeric_limits<f32>::quiet_NaN());
+        mCS.unlock();
+    }
+
     /// Clears the result of the last nav mesh query and resets the search state.
     void resetSearchResult() {
         mCS.lock();
@@ -128,7 +143,9 @@ private:
     u8 _20[0x194 - 0x20];             // 0x20
     sead::Vector3f mSearchGoalPos;    // 0x194
     sead::Vector3f mSearchResultPos;  // 0x1a0
-    u8 _1ac[0x1db - 0x1ac];           // 0x1ac
+    /// The position the character should move to, as resolved by the last nav mesh search.
+    sead::Vector3f mSearchTargetPos;  // 0x1ac
+    u8 _1b8[0x1db - 0x1b8];           // 0x1b8
     bool mSearchResultValid;          // 0x1db
     u8 _1dc[0x1e0 - 0x1dc];           // 0x1dc
 
