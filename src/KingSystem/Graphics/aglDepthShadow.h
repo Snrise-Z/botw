@@ -4,6 +4,7 @@
 #include <container/seadBuffer.h>
 #include <container/seadSafeArray.h>
 #include <math/seadBoundBox.h>
+#include <math/seadMatrix.h>
 #include <math/seadSphere.h>
 #include <prim/seadBitFlag.h>
 #include <prim/seadDelegate.h>
@@ -60,9 +61,24 @@ public:
     u32 mBoundingCalcType;  // 0x2a0
 
 private:
-    u8 _2a4[0x378 - 0x2a4];
+    u8 _2a4[0x320 - 0x2a4];
+
+public:
+    /// The depth range of the cascades; cascade @a i spans entries @a i and @a i + 1.
+    f32* mCascadeDepthRanges;  // 0x320
+
+private:
+    u8 _328[0x378 - 0x328];
     // 0x378
     sead::Buffer<DepthShadowUnit> mUnits;
+
+public:
+    /// The cascade of @a index; cascades past the end use the first one.
+    const DepthShadowUnit& getUnit(s32 index) const {
+        return static_cast<u32>(index) < static_cast<u32>(mUnits.size()) ?
+                   *mUnits.unsafeGet(index) :
+                   mUnits.front();
+    }
 
 public:
     // 0x388

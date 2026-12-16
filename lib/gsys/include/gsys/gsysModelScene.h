@@ -95,6 +95,11 @@ public:
     /// True while a layer is bound to the scene.
     bool isBoundLayer() const { return (mFlags & 0x20) != 0; }
 
+    ModelSceneFx& getFx() { return mFx; }
+    const ModelSceneFx& getFx() const { return mFx; }
+    ModelSceneBuffer& getBuffer() { return mBuffer; }
+    const ModelSceneBuffer& getBuffer() const { return mBuffer; }
+
     ModelSceneGI& getGI() { return mGI; }
     const ModelSceneGI& getGI() const { return mGI; }
     ModelSceneShadow& getShadow() { return mShadow; }

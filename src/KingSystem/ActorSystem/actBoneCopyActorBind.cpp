@@ -4,7 +4,11 @@ namespace ksys::act {
 
 BoneCopyActorBind::BoneCopyActorBind() = default;
 
-BoneCopyActorBind::~BoneCopyActorBind() {
+bool BoneCopyActorBind::updateAfterWorldMatrix() {
+    return false;
+}
+
+void BoneCopyActorBind::reset() {
     if (mIsAllocated) {
         if (mEntries) {
             delete[] mEntries;

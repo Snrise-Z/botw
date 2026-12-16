@@ -7,15 +7,24 @@
 #include "Game/Actor/actWeapon.h"
 #include "Game/UI/uiManager.h"
 #include "Game/UI/uiPauseMenuDataMgr.h"
+#include "Game/UI/uiScreenOPtext.h"
 #include "KingSystem/ActorSystem/actInfoCommon.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+#include "KingSystem/System/UI/euiScreenMgr.h"
+#include "KingSystem/System/UI/uiScreenBaseEx.h"
 #include "KingSystem/Utils/Byaml/Byaml.h"
 
 namespace uking::ui {
 
 void debugDrawNoOp(sead::BufferedSafeString* text, const sead::Vector2f& pos,
                    const sead::Color4f& color, const char* format, f32 scale, ...) {}
+
+void setErrorViewerOpen(bool open) {
+    auto* manager = Manager::instance();
+    manager->mPauseMenuFlags =
+        open ? manager->mPauseMenuFlags | 0x80 : manager->mPauseMenuFlags & ~u64(0x80);
+}
 
 bool isMasterSwordItem(const PouchItem& item) {
     return item.getType() == PouchItemType::Sword && isMasterSwordActorName(item.getName());
@@ -185,6 +194,37 @@ bool createEquipmentFromItem(const ui::PouchItem* item, const sead::SafeString& 
     }
 
     return false;
+}
+
+void advanceMenuCloseState() {
+    Manager::instance()->advanceMenuCloseState();
+}
+
+void stopEventDemo() {
+    if (auto* manager = Manager::instance()) {
+        if (manager->mIsPaused)
+            manager->stopEventDemo();
+    }
+}
+
+void setOpTextScreenTextType(int text_type) {
+    if (auto* screen = sead::DynamicCast<ScreenOPtext>(eui::ScreenMgr::instance()->getScreen(0x51)))
+        screen->setTextType(text_type);
+}
+
+void setScreensUpdateEnabled(bool enabled) {
+    if (auto* screen =
+            sead::DynamicCast<ksys::ui::ScreenBaseEx>(eui::ScreenMgr::instance()->getScreen(3)))
+        screen->setUpdateEnabled(enabled);
+    if (auto* screen =
+            sead::DynamicCast<ksys::ui::ScreenBaseEx>(eui::ScreenMgr::instance()->getScreen(2)))
+        screen->setUpdateEnabled(enabled);
+    if (auto* screen =
+            sead::DynamicCast<ksys::ui::ScreenBaseEx>(eui::ScreenMgr::instance()->getScreen(0x2f)))
+        screen->setUpdateEnabled(enabled);
+    if (auto* screen =
+            sead::DynamicCast<ksys::ui::ScreenBaseEx>(eui::ScreenMgr::instance()->getScreen(6)))
+        screen->setUpdateEnabled(enabled);
 }
 
 void setMenuStateData0(const u64* data) {

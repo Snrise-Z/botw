@@ -2,6 +2,7 @@
 
 #include <cstring>
 
+#include <hostio/seadHostIOContext.h>
 #include <math/seadMathCalcCommon.h>
 
 #include "aal/AuxBusMgr.h"
@@ -330,6 +331,23 @@ void FxDelay::updateFx6ch_(s32* left0, s32* right0, s32* left1, s32* right1, s32
 
         if (++mDelayIndex >= mDelaySamples)
             mDelayIndex = 0;
+    }
+}
+
+void FxDelay::genMessageImpl_(sead::hostio::Context* context) {
+    // Host I/O is compiled out of release builds: the context setters below are empty inline
+    // functions, so all the original message leaves behind is the formatting of the strings it
+    // hands to the context.
+    {
+        sead::FixedSafeString<32> value;
+        value.format("%f", mInitializeArg.mValue);
+        context->addF32(value.cstr(), &mInitializeArg.mValue, "Min=0");
+    }
+
+    {
+        sead::FixedSafeString<32> meta;
+        meta.format("Min=0, Max=%f", mInitializeArg.mValue);
+        context->addF32("Delay", &mParamSetter.mDelay, meta);
     }
 }
 

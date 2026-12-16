@@ -11,10 +11,33 @@
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actModelBindInfo.h"
 
+namespace ksys {
+namespace eco {
+enum class WeaponModifier;
+}
+}  // namespace ksys
+
 namespace ksys::act {
 
 class BaseProcHandle;
 class InstParamPack;
+
+/// Returns the weapon modifier to use when scaling the weapon called @a unit_config_name.
+/// @param judge_type the "SharpWeaponJudgeType" of the placement object; only the value 1
+///                   randomly upgrades the weapon to a blue modifier.
+/// @param unit_config_name the name of the weapon actor.
+eco::WeaponModifier getRandomWeaponModifier(s32 judge_type,
+                                            const sead::SafeString& unit_config_name);
+
+/// Creates the weapon actor called @a name at @a mtx.
+/// @param sleep_after_init whether the actor should be put to sleep after it has been created.
+/// @param no_display whether the actor should be created without a display ("@ND").
+/// @param life the actor's life; -1 uses the value from the actor parameter file.
+/// @param params optional extra instance parameters to add to the created actor.
+/// @param scale the actor's scale ("@S").
+Actor* createWeaponND(const char* name, const sead::Matrix34f& mtx, sead::Heap* heap,
+                      bool sleep_after_init, bool no_display, s32 life, InstParamPack* params,
+                      f32 scale);
 
 class WeaponBase : public Actor {
     SEAD_RTTI_OVERRIDE(WeaponBase, Actor)

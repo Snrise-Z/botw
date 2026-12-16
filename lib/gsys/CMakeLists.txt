@@ -130,6 +130,7 @@ add_library(gsys OBJECT
   include/gsys/gsysSpotLight.h
   include/gsys/gsysSystemJob.h
   include/gsys/gsysSystemTask.h
+  include/gsys/gsysVfxDrawProcedural.h
   include/gsys/gsysViewer.h
   include/gsys/gsysXluZPrePass.h
   include/nn/g3d/AnimFrameCtrl.h
@@ -240,6 +241,7 @@ add_library(gsys OBJECT
   src/gsys/gsysSpotLight.cpp
   src/gsys/gsysSystemJob.cpp
   src/gsys/gsysSystemTask.cpp
+  src/gsys/gsysVfxDrawProcedural.cpp
   src/gsys/gsysViewer.cpp
   src/gsys/gsysXluZPrePass.cpp
 )
