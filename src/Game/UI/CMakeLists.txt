@@ -28,6 +28,7 @@ target_sources(uking PRIVATE
   uiItemSpIconListPart.h
   uiItemSpIconNumPart.h
   uiItemUtil.cpp
+  uiJpegTextureResource.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
   uiMainScreenAppGaugePart.cpp
@@ -89,6 +90,7 @@ target_sources(uking PRIVATE
   uiPaAppPictureBookInfo.h
   uiPaneSlideGroupMaybe.cpp
   uiPaneSlideGroupMaybe.h
+  uiPaneSlideItemMaybe.cpp
   uiPaneSlideItemMaybe.h
   uiPaAppMapSensorPart.cpp
   uiPaAppMapSensorPart.h
@@ -118,6 +120,7 @@ target_sources(uking PRIVATE
   uiPictureLoader.h
   uiPictureResource.cpp
   uiPictureResource.h
+  uiPictureTextureResourceMaybe.cpp
   uiPictureTextureResourceMaybe.h
   uiRuneAppDisplayInfo.h
   uiScreenAppCamera.cpp

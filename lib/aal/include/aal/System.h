@@ -153,6 +153,9 @@ public:
 
     SDKFoundation* getSDKFoundation() const { return mSDKFoundation; }
 
+    /// sead's audio manager, through which the audio system is driven when it is present.
+    sead::AudioMgr* getAudioMgr() const { return mAudioMgr; }
+
     BiquadFilterPreset* getBiquadFilterPreset() const { return mBiquadFilterPreset; }
 
     void drawInformation3D(sead::DrawContext* context, const sead::Camera& camera,

@@ -1,10 +1,20 @@
 #include "Game/UI/uiScreenSystemWindow00.h"
 
+#include <math/seadMatrix.h>
 #include <nn/ui2d/ui2d_Pane.h>
 
+#include "Game/Actor/Player/actPlayerBase.h"
+#include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/Scene/gameStageInfo.h"
 #include "Game/UI/uiPauseMenuDataMgr.h"
 #include "Game/UI/uiUtils.h"
 #include "KingSystem/AOC/aocManager.h"
+#include "KingSystem/ActorSystem/actInfoData.h"
+#include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+#include "KingSystem/GameData/gdtSpecialFlags.h"
+#include "KingSystem/Physics/System/physQueryContactPointInfo.h"
+#include "KingSystem/Physics/System/physRayCastBodyQuery.h"
+#include "KingSystem/Physics/System/physShapeCastWithInfo.h"
 #include "KingSystem/System/UI/euiAnimButton.h"
 #include "KingSystem/System/UI/euiAnimator.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
@@ -190,6 +200,238 @@ void ScreenSystemWindow00::setupButtonsForModeWithDefaultMsg(s32 mode,
             mLayout->mAnimatorOut = mDefaultAnimatorOut;
         }
     }
+}
+
+// NON_MATCHING: codegen only. The same calls are made with the same arguments in the same order,
+// but the original keeps some of the flags in local stack slots and tests them one after another,
+// while here the compiler keeps more of them in callee-saved registers and combines the boolean
+// operands without branching; the shared tails of the message lookups are also laid out in a
+// different order.
+void ScreenSystemWindow00::updateInventoryUnequippedItemCommandButtons(
+    const sead::SafeString& name) {
+    al::ByamlIter iter;
+    auto* info_data = ksys::act::InfoData::instance();
+    info_data->getActorIter(&iter, name.cstr(), true);
+    const PouchItemType item_type = PauseMenuDataMgr::getType(name, &iter);
+
+    // Whether the player is in a state that allows equipment changes. False if there is no player.
+    bool equip_change_allowed = false;
+    // Whether the player's state blocks the weapon commands. True if there is no player.
+    bool weapon_commands_blocked = true;
+    auto* player_info = act::PlayerInfo::instance();
+    if (player_info != nullptr) {
+        if (auto* player = player_info->getPlayer()) {
+            equip_change_allowed = !player->isEquipChangeBlocked();
+            weapon_commands_blocked =
+                isPouchItemWeapon(item_type) && (player->mPlayerFlags5 & 0x4) != 0;
+        }
+    }
+
+    if (mButtonL00 != nullptr && mButtonR00 != nullptr && mButtonC00 != nullptr) {
+        mButtonL00->SetActive(false);
+        mButtonR00->SetActive(false);
+        mButtonC00->SetActive(false);
+    }
+
+    if (iter.isValid() && info_data->hasTag(iter, 0x9723a5b4)) {
+        // The item cannot be equipped, so only the "do nothing" and cancel commands are shown.
+        mTypeAnimator->Stop(5.0f);
+        mDecideButtonIndex = 0x5c;
+        mCancelButtonIndex = 0x5b;
+
+        const bool change_equip_prohibited = ksys::gdt::getFlag_ChangeEquipProhibition(false);
+
+        eui::MessageString msg;
+        sead::FixedSafeString<6> text_id("0048");
+        sead::FixedSafeString<6> button_id("0004");
+        getMessage(sMessageSet, text_id, msg);
+        if (mButton01Layout != nullptr)
+            setWidgetString_0(mButton01Layout, "T_Btn_00", msg);
+        getMessage(sMessageSet, button_id, msg);
+        if (mButton00Layout != nullptr)
+            setWidgetString_0(mButton00Layout, "T_Btn_00", msg);
+
+        if (mButton00 == nullptr || mButton01 == nullptr || mButton02 == nullptr ||
+            mButton03 == nullptr)
+            return;
+
+        mButton03->SetActive(false);
+        mButton02->SetActive(false);
+        mButton01->SetActive(true);
+        mButton01->PlayDisableAnim(weapon_commands_blocked || change_equip_prohibited);
+        mButton00->SetActive(true);
+        mButton00->PlayDisableAnim(false);
+        return;
+    }
+
+    if (iter.isValid() && info_data->hasTag(iter, 0x4cda771b)) {
+        // The item can be put down; the command is only available when the player is allowed to
+        // carry another item.
+        mTypeAnimator->Stop(5.0f);
+        mDecideButtonIndex = 0x5c;
+        mCancelButtonIndex = 0x5b;
+
+        bool can_carry = false;
+        auto* player = player_info != nullptr ? player_info->getPlayer() : nullptr;
+        if (player != nullptr) {
+            can_carry = !player->isInHoldBlockingState();
+            // The original queries this flag without using the result.
+            player->isUsingRuneMaybe();
+        }
+
+        bool carry_blocked = true;
+        if (PauseMenuDataMgr::instance()->getItemCount(name, true) != 0 && can_carry &&
+            PauseMenuDataMgr::instance()->canGrabAnotherItem() &&
+            !(iter.isValid() && info_data->hasTag(iter, 0x80e484a4)))
+            carry_blocked = isOpenedMessageGet();
+
+        const bool carry_prohibited = ksys::gdt::getFlag_CarryProhibition(false);
+
+        eui::MessageString msg;
+        sead::FixedSafeString<6> text_id("0071");
+        sead::FixedSafeString<6> button_id("0004");
+        getMessage(sMessageSet, text_id, msg);
+        if (mButton01Layout != nullptr)
+            setWidgetString_0(mButton01Layout, "T_Btn_00", msg);
+        getMessage(sMessageSet, button_id, msg);
+        if (mButton00Layout != nullptr)
+            setWidgetString_0(mButton00Layout, "T_Btn_00", msg);
+
+        if (mButton00 == nullptr || mButton01 == nullptr || mButton02 == nullptr ||
+            mButton03 == nullptr)
+            return;
+
+        mButton03->SetActive(false);
+        mButton02->SetActive(false);
+        mButton01->SetActive(true);
+
+        bool cannot_save = false;
+        bool too_far_from_save_pos = false;
+        bool in_water = false;
+        if (auto* save_check_player = player_info != nullptr ? player_info->getPlayer() : nullptr) {
+            ksys::phys::SphereCast cast(
+                ksys::phys::ContactLayer::EntityPlayer, ksys::phys::GroundHit::HitAll, nullptr,
+                0x80, ksys::phys::ShapeCast::Mode::StopAtFirstHit, sead::Vector3f::zero, 0.35f,
+                sead::SafeString::cEmptyString, ksys::phys::LowPriority::No);
+
+            const sead::Vector3f pos = save_check_player->getMtx().getTranslation();
+
+            sead::Vector3f save_pos(0.0f, 0.0f, 0.0f);
+            ksys::gdt::getFlag_PlayerSavePos(&save_pos, false);
+
+            // Cast down around the save position to check that the player is on the ground.
+            cast.setStartAndEnd(save_pos + sead::Vector3f(0.0f, 1.45f, 0.0f),
+                                save_pos + sead::Vector3f(0.0f, 0.45f, 0.0f));
+
+            auto* contact_point_info = cast.getContactPointInfo();
+            contact_point_info->subscribeLayer(ksys::phys::ContactLayer::EntityGround);
+            contact_point_info->subscribeLayer(ksys::phys::ContactLayer::EntityGroundObject);
+            contact_point_info->subscribeLayer(ksys::phys::ContactLayer::EntityGroundRough);
+            contact_point_info->subscribeLayer(ksys::phys::ContactLayer::EntityGroundSmooth);
+
+            ksys::phys::ShapeCast& shape_cast = cast;
+            cannot_save = shape_cast.executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::Yes);
+
+            const f32 dx = pos.x - save_pos.x;
+            const f32 dz = pos.z - save_pos.z;
+            too_far_from_save_pos = dx * dx + dz * dz > 1600.0f;
+
+            // Cast down through the player to check that they are not standing in water.
+            ksys::phys::RayCastBodyQuery query(nullptr, ksys::phys::GroundHit::HitAll);
+            query.setStartAndEnd(pos + sead::Vector3f(0.0f, 1.8f, 0.0f), pos);
+            query.enableLayer(ksys::phys::ContactLayer::EntityWater);
+            in_water = query.worldRayCast(ksys::phys::ContactLayerType::Entity);
+        }
+
+        bool disabled = true;
+        if (!carry_blocked && !carry_prohibited) {
+            if (StageInfo::getCurrentMapType() == "MainField") {
+                if (!cannot_save && !too_far_from_save_pos && !in_water)
+                    disabled = ksys::gdt::isSaveProhibited();
+            }
+        }
+
+        mButton01->PlayDisableAnim(disabled);
+        mButton00->SetActive(true);
+        mButton00->PlayDisableAnim(false);
+        return;
+    }
+
+    if (item_type > PouchItemType::Shield || item_type == PouchItemType::Arrow) {
+        // Items that cannot be equipped only have two commands.
+        mTypeAnimator->Stop(5.0f);
+        mDecideButtonIndex = 0x5c;
+        mCancelButtonIndex = 0x5b;
+
+        const bool change_equip_prohibited = ksys::gdt::getFlag_ChangeEquipProhibition(false);
+
+        eui::MessageString msg;
+        sead::FixedSafeString<6> text_id("0027");
+        sead::FixedSafeString<6> button_id("0004");
+        getMessage(sMessageSet, text_id, msg);
+        if (mButton01Layout != nullptr)
+            setWidgetString_0(mButton01Layout, "T_Btn_00", msg);
+        getMessage(sMessageSet, button_id, msg);
+        if (mButton00Layout != nullptr)
+            setWidgetString_0(mButton00Layout, "T_Btn_00", msg);
+
+        if (mButton00 == nullptr || mButton01 == nullptr || mButton02 == nullptr ||
+            mButton03 == nullptr)
+            return;
+
+        mButton03->SetActive(false);
+        mButton02->SetActive(false);
+        mButton01->SetActive(true);
+        mButton01->PlayDisableAnim(weapon_commands_blocked || change_equip_prohibited);
+        mButton00->SetActive(true);
+        mButton00->PlayDisableAnim(false);
+        return;
+    }
+
+    // Weapons that can be equipped get an additional command.
+    mTypeAnimator->Stop(6.0f);
+    mDecideButtonIndex = 0x5d;
+    mCancelButtonIndex = 0x5b;
+
+    bool change_equip_prohibited = ksys::gdt::getFlag_ChangeEquipProhibition(false);
+    bool trash_prohibited = ksys::gdt::getFlag_TrashProhibition(false) || isOpenedMessageGet();
+    const bool cannot_be_dropped = iter.isValid() && info_data->hasTag(iter, 0x4850af43);
+
+    if (isPlayerWeaponOneHitObliterator()) {
+        if (name == "Weapon_Sword_502") {
+            change_equip_prohibited = true;
+            trash_prohibited = true;
+        } else if (item_type == PouchItemType::Sword) {
+            change_equip_prohibited = true;
+        }
+    }
+
+    eui::MessageString msg;
+    sead::FixedSafeString<6> text_id("0027");
+    sead::FixedSafeString<6> button1_id("0029");
+    sead::FixedSafeString<6> button2_id("0004");
+    getMessage(sMessageSet, text_id, msg);
+    if (mButton02Layout != nullptr)
+        setWidgetString_0(mButton02Layout, "T_Btn_00", msg);
+    getMessage(sMessageSet, button1_id, msg);
+    if (mButton01Layout != nullptr)
+        setWidgetString_0(mButton01Layout, "T_Btn_00", msg);
+    getMessage(sMessageSet, button2_id, msg);
+    if (mButton00Layout != nullptr)
+        setWidgetString_0(mButton00Layout, "T_Btn_00", msg);
+
+    if (mButton00 == nullptr || mButton01 == nullptr || mButton02 == nullptr ||
+        mButton03 == nullptr)
+        return;
+
+    mButton03->SetActive(false);
+    mButton02->SetActive(true);
+    mButton02->PlayDisableAnim(weapon_commands_blocked || change_equip_prohibited);
+    mButton01->SetActive(true);
+    mButton01->PlayDisableAnim(weapon_commands_blocked || cannot_be_dropped || trash_prohibited ||
+                               !equip_change_allowed);
+    mButton00->SetActive(true);
+    mButton00->PlayDisableAnim(false);
 }
 
 }  // namespace uking::ui
