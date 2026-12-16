@@ -9,6 +9,7 @@ target_sources(uking PRIVATE
     actClothStiffnessMgr.cpp
     actClothStiffnessMgr.h
     actCommonDamageStatus.h
+    actLastBossDamageStatus.h
     actDamageInfoMgr.cpp
     actDamageInfoMgr.h
     actDamageManagerBase.cpp
@@ -23,8 +24,8 @@ target_sources(uking PRIVATE
     actDamageReactionTable.h
     actDamageStatus.h
     actIgnoreSmallHitDamageCallback.h
-    actMiniGolemLiftedDamageCallback.cpp
     actMasterSwordEvilSource.cpp
+    actMiniGolemLiftedDamageCallback.cpp
     actMasterSwordEvilSource.h
     actMasterSwordEvilSourceList.cpp
     actMasterSwordEvilSourceList.h
