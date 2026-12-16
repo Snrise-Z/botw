@@ -150,8 +150,8 @@ void PriestBossSlowWarpMove::calc_() {
 
     if (isCurrentChild("回転")) {
         const sead::Vector3f target =
-            mStage < 2 && mActor->getASList()->x(0x34, nullptr, 0, 0, &ksys::as::startASCallback8,
-                                                 0, true) ?
+            mStage < 2 && mActor->getASList()->invokeSequenceCallback(
+                              0x34, nullptr, 0, 0, &ksys::as::startASCallback8, 0, true) ?
                 mStagePositions[mStage + 1] :
                 *getEnemyTargetField454(mActor);
         child->setDynamicParam(target, "TargetPos");

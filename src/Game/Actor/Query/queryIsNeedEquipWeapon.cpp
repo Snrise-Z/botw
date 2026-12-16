@@ -24,7 +24,8 @@ int IsNeedEquipWeapon::doQuery() {
 
     ASListEntryInfo entry;
     bool need_equip = true;
-    if (mActor->getASList()->x(0x14, &entry, 0, 0, &ksys::as::isEntryState, 0, true))
+    if (mActor->getASList()->invokeSequenceCallback(0x14, &entry, 0, 0, &ksys::as::isEntryState, 0,
+                                                    true))
         need_equip = entry.name != "Weapon" && entry.name != "Equipment";
 
     auto* npc = sead::DynamicCast<act::NPC>(mActor);

@@ -55,7 +55,7 @@ void AssassinMiddleAzitoNoMemberDemo::calc_() {
 
     if (isCurrentChild("気づき")) {
         if (mNoticeTime < 0.0f)
-            getActor()->m93(0, 0.0f);
+            getActor()->requestNoticeUIState(0, 0.0f);
         else
             mNoticeTime = -1.0f;
     }
@@ -74,7 +74,7 @@ void AssassinMiddleAzitoNoMemberDemo::calc_() {
 // NON_MATCHING: clang devirtualises the resetPayload call to a direct call instead of dispatching
 // through the receiver's vtable; the remaining differences are register allocation. Codegen only.
 void AssassinMiddleAzitoNoMemberDemo::changeToNoticeChild() {
-    getActor()->m93(4, 0.0f);
+    getActor()->requestNoticeUIState(4, 0.0f);
     getActor()->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsAware);
     getActor()->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
     mNoticeTime = 20.0f;
@@ -93,7 +93,7 @@ void AssassinMiddleAzitoNoMemberDemo::changeToNoticeChild() {
 }
 
 void AssassinMiddleAzitoNoMemberDemo::leave_() {
-    getActor()->m93(0, 0.0f);
+    getActor()->requestNoticeUIState(0, 0.0f);
 }
 
 void AssassinMiddleAzitoNoMemberDemo::loadParams_() {

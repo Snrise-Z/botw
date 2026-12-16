@@ -49,7 +49,7 @@ EventFlowMgr::EventFlowMgr(sead::Heap* heap) {
 
 void EventFlowMgr::calc(bool force) {
     mIsUpdating = true;
-    x_0();
+    updateActorSlots();
 
     const s32 count = mEventFlows.size();
     if (count > 0) {

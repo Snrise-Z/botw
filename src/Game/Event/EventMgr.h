@@ -30,6 +30,9 @@ class PlayerBase;
 
 namespace uking::event {
 
+/// Returns whether the byte3 flag of the currently active event is set.
+bool isActiveEventByte3FlagSet();
+
 /// Manages the events that are currently active and the state they put the game in
 /// (player equipment, controller input, speakers, ...).
 class EventMgr : public ksys::ActorMessageTransceiver::IHandler {

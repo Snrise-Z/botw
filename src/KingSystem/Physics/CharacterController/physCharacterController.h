@@ -20,13 +20,13 @@ public:
     /// Removes all of the controller's rigid bodies from the physics world.
     /// The body (0x7100f5ec44) has not been decompiled yet; only its signature is known.
     void removeFromWorld();
-    /// Disables all contacts for the controller's rigid body.
+    /// Sets the contact of the controller's rigid body to none and notifies its contact helper.
     /// The body (0x7100f60604) has not been decompiled yet; only its signature is known.
     void setContactNone();
     /// Sets the controller's scale.
     /// The body (0x7100f5e95c) has not been decompiled yet; only its signature is known.
     void setScale(f32 scale);
-    /// Sets the controller's rigid body fixed state.
+    /// Sets the controller's rigid body fixed state and updates the controller's fixed flag.
     /// The body (0x7100f62bc0) has not been decompiled yet; only its signature is known.
     void setFixed(bool fixed);
     /// Requests a jump: while enabled, the character update switches the character state to the
