@@ -10,7 +10,7 @@
 #include "aal/DeviceType.h"
 #include "aal/SpeakerChannelVolume.h"
 
-#include <nn/atk/StartInfo.h>
+#include <nn/atk/SoundStartable.h>
 
 namespace sead {
 class Heap;

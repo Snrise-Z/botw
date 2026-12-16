@@ -29,7 +29,7 @@ struct SoundStartable::StartInfo {
         u8 volume = 0;                  // 0x00
         u8 _01 = 0;                     // 0x01
         u8 _02 = 0;                     // 0x02
-        u8 _03;                         // 0x03
+        u8 mPan;                        // 0x03
         u8 priority = 0x7f;             // 0x04
         u8 _05 = 0;                     // 0x05
         u8 _06 = 0;                     // 0x06
@@ -91,7 +91,7 @@ struct SoundStartable::StartInfo {
     u32 _110 = 0;                         // 0x110
     u32 _114;                             // 0x114
     const void* waveData = nullptr;       // 0x118
-    u8 _120 = 0;                          // 0x120
+    s8 mChannelPriority = 0;              // 0x120
     u32 _124 = 0;                         // 0x124
     u32 priority = 0x7f;                  // 0x128
     u32 _12c;                             // 0x12c

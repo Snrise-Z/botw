@@ -140,7 +140,7 @@ bool SoundController::startWaveSound_(nn::atk::SoundStartable::StartInfo* info) 
 
     info->enableFlags |= 0x40;
     info->waveData = mAssetInfo->mData;
-    info->_120 = 0;
+    info->mChannelPriority = 0;
 
     if (sSoundArchivePlayer != nullptr) {
         if (sSoundArchivePlayer->StartSound(mSoundHandle, 0x1000001, info) !=
@@ -158,9 +158,10 @@ bool SoundController::startWaveSound_(nn::atk::SoundStartable::StartInfo* info) 
     return true;
 }
 
-// NON_MATCHING: the channel-fill loop is not unrolled, the minimum uses a different but
-// equivalent instruction and the system lookup is not inlined; only instruction selection,
-// scheduling and loop unrolling differ.
+// NON_MATCHING: the info and metadata pointers are kept in different registers, the channel-fill
+// loop is unrolled with a different addressing form and the minimum uses a different but
+// equivalent instruction; only register allocation, address computation and instruction selection
+// differ.
 bool SoundController::startStreamSound_(nn::atk::SoundStartable::StartInfo* info, bool flag) const {
     if (mAssetInfo == nullptr)
         return false;
@@ -169,7 +170,7 @@ bool SoundController::startStreamSound_(nn::atk::SoundStartable::StartInfo* info
 
     const AudioMetaInfo* meta = getAudioMetaInfo(*mAssetInfo);
     if (meta != nullptr && (meta->mFlags & 0x2) != 0 && !mAssetInfo->mIgnorePrefetch &&
-        SystemAccessor::getSystem()->isDebugMode()) {
+        System::instance()->isDebugMode()) {
         info->streamSoundInfo.streamData = mAssetInfo->mData;
     }
 
@@ -201,13 +202,14 @@ bool SoundController::startStreamSound_(nn::atk::SoundStartable::StartInfo* info
 
         nn::atk::SoundStartable::StartInfo::StreamTrack& entry = info->streamTrackInfo.tracks[i];
         entry.channelCount = static_cast<u8>(track.channelCount);
-        entry._03 = 0;
+        entry.mPan = 0;
         entry.priority = 0x7f;
         entry.volume =
             static_cast<u8>(static_cast<s32>(sead::Mathf::min(track.volume, 1.0f) * 127.0f));
 
-        for (s32 channel = 0; channel < entry.channelCount; ++channel)
-            entry.channels[channel] = static_cast<u8>(channel_index++);
+        for (s32 channel = 0; channel < track.channelCount; ++channel)
+            entry.channels[channel] = static_cast<u8>(channel_index + channel);
+        channel_index += track.channelCount;
     }
 
     if (sSoundArchivePlayer != nullptr) {
