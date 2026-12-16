@@ -384,6 +384,13 @@ f32 FinalOutputMeasure::getSamplePeak(SpeakerChannel channel) const {
     return sead::MathCalcCommon<f32>::logTable(value) * 8.685889f;
 }
 
+inline f32 FinalOutputMeasure::getMaxSamplePeak_(SpeakerChannel channel) const {
+    const f32 value = mMaxPeak[getChannelIndex_(channel)];
+    if (value == 0.0f)
+        return -100.0f;
+    return sead::MathCalcCommon<f32>::logTable(value) * 8.685889f;
+}
+
 void FinalOutputMeasure::workerThreadProc_(bool canceled) {
     analyze_();
 }
@@ -479,6 +486,376 @@ void FinalOutputMeasure::drawInformationSimple_(sead::DrawContext* context,
     writer->printf("%6.1f", max_vu);
     writer->mCursor = cursor;
     writer->printf("\n");
+    writer->endDraw();
+}
+
+// NON_MATCHING: the code is the same, but this build spills the temporary speaker channel and
+// loudness target objects to different stack slots, pairs the stores of the two-component
+// vectors differently, picks a branch instead of a conditional move for the panel width and
+// orders the loads around the drawMeterBar_() calls differently.
+void FinalOutputMeasure::drawInformationFull_(sead::DrawContext* context,
+                                              sead::TextWriter* writer) const {
+    const f32 text_width = writer->mFont->getCharWidth(u'W') * writer->mScale.x * 34.0f;
+    // The second full layout has the meter bars drawn to the right of the text.
+    const f32 panel_width =
+        mInformationType == InformationType::Full2 ? text_width + (mInfoScale + 10.0f) : text_width;
+
+    s32 num_rows = 1;
+    if (mChannelMaskA != 0)
+        num_rows = sead::BitFlagUtil::countOnBit(mChannelMaskA) + 3;
+    if (mChannelMaskB != 0)
+        num_rows += sead::BitFlagUtil::countOnBit(mChannelMaskB) + 2;
+    if (mChannelMaskC != 0)
+        num_rows += sead::BitFlagUtil::countOnBit(mChannelMaskC) + 2;
+
+    DebugDrawer drawer(writer);
+    drawer.begin(context);
+
+    drawer.drawRect(
+        mDrawBasePos,
+        sead::Vector2f(panel_width, writer->mFont->getHeight() * writer->mScale.y * num_rows),
+        sead::Color4f(0.0f, 0.0f, 0.3f, 1.0f), true, sead::Color4f::cWhite);
+    drawer.drawRect(mDrawBasePos,
+                    sead::Vector2f(panel_width, writer->mFont->getHeight() * writer->mScale.y),
+                    sead::Color4f(0.0f, 1.0f, 0.3f, 1.0f), false, sead::Color4f::cWhite);
+
+    if (mInformationType == InformationType::Full2) {
+        sead::Vector2f pos = mDrawBasePos;
+        pos.x += text_width;
+        const f32 bar_height = writer->mFont->getHeight() * writer->mScale.y;
+        pos.y += bar_height;
+
+        if (mChannelMaskA != 0) {
+            pos.y += bar_height;
+
+            if (mChannelMaskA & (1 << static_cast<s32>(LoudnessTarget::RMS))) {
+                const LoudnessTarget target = LoudnessTarget::RMS;
+                drawMeterBar_(
+                    &drawer, pos, sead::Vector2f(mInfoScale, bar_height), mOverallVU, mMaxVU[0],
+                    mGreenRangeMin, mGreenRangeMax,
+                    sead::Mathf::max(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+                    sead::Mathf::min(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+                    mLoudnessThresholdC[target]);
+                pos.y += bar_height;
+            }
+            if (mChannelMaskA & (1 << static_cast<s32>(LoudnessTarget::EBU))) {
+                const LoudnessTarget target = LoudnessTarget::EBU;
+                drawMeterBar_(
+                    &drawer, pos, sead::Vector2f(mInfoScale, bar_height), mOverallPeak,
+                    sead::Mathf::minNumber(), mGreenRangeMin, mGreenRangeMax,
+                    sead::Mathf::max(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+                    sead::Mathf::min(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+                    mLoudnessThresholdC[target]);
+                pos.y += bar_height;
+            }
+            // The integrated loudness is only measured once the window is full, so it has no bar.
+            if (mChannelMaskA & (1 << static_cast<s32>(LoudnessTarget::DAT)))
+                pos.y += bar_height;
+            pos.y += bar_height;
+        }
+
+        if (mChannelMaskB != 0) {
+            pos.y += bar_height;
+
+            if (mChannelMaskB & (1 << static_cast<s32>(SpeakerChannel::FrontLeft))) {
+                const SpeakerChannel channel = SpeakerChannel::FrontLeft;
+                drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height), getVU(channel),
+                              mMaxVU[getChannelIndex_(channel) + 2], mYellowRangeMin,
+                              mYellowRangeMax,
+                              sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                              sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                              sead::Mathf::minNumber());
+                pos.y += bar_height;
+            }
+            if (mChannelMaskB & (1 << static_cast<s32>(SpeakerChannel::FrontRight))) {
+                const SpeakerChannel channel = SpeakerChannel::FrontRight;
+                drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height), getVU(channel),
+                              mMaxVU[getChannelIndex_(channel) + 2], mYellowRangeMin,
+                              mYellowRangeMax,
+                              sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                              sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                              sead::Mathf::minNumber());
+                pos.y += bar_height;
+            }
+            if (mChannelMaskB & (1 << static_cast<s32>(SpeakerChannel::Center))) {
+                const SpeakerChannel channel = SpeakerChannel::Center;
+                drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height), getVU(channel),
+                              mMaxVU[getChannelIndex_(channel) + 2], mYellowRangeMin,
+                              mYellowRangeMax,
+                              sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                              sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                              sead::Mathf::minNumber());
+                pos.y += bar_height;
+            }
+            if (mChannelMaskB & (1 << static_cast<s32>(SpeakerChannel::LFE))) {
+                const SpeakerChannel channel = SpeakerChannel::LFE;
+                drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height), getVU(channel),
+                              mMaxVU[getChannelIndex_(channel) + 2], mYellowRangeMin,
+                              mYellowRangeMax,
+                              sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                              sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                              sead::Mathf::minNumber());
+                pos.y += bar_height;
+            }
+            if (mChannelMaskB & (1 << static_cast<s32>(SpeakerChannel::RearLeft))) {
+                const SpeakerChannel channel = SpeakerChannel::RearLeft;
+                drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height), getVU(channel),
+                              mMaxVU[getChannelIndex_(channel) + 2], mYellowRangeMin,
+                              mYellowRangeMax,
+                              sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                              sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                              sead::Mathf::minNumber());
+                pos.y += bar_height;
+            }
+            if (mChannelMaskB & (1 << static_cast<s32>(SpeakerChannel::RearRight))) {
+                const SpeakerChannel channel = SpeakerChannel::RearRight;
+                drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height), getVU(channel),
+                              mMaxVU[getChannelIndex_(channel) + 2], mYellowRangeMin,
+                              mYellowRangeMax,
+                              sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                              sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                              sead::Mathf::minNumber());
+                pos.y += bar_height;
+            }
+            pos.y += bar_height;
+        }
+
+        if (mChannelMaskC != 0) {
+            pos.y += bar_height;
+
+            if (mChannelMaskC & (1 << static_cast<s32>(SpeakerChannel::FrontLeft))) {
+                const SpeakerChannel channel = SpeakerChannel::FrontLeft;
+                drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height),
+                              getSamplePeak(channel), getMaxSamplePeak_(channel), mRedRangeMin,
+                              mRedRangeMax, mVUMinLevel, sead::Mathf::maxNumber(),
+                              sead::Mathf::minNumber());
+                pos.y += bar_height;
+            }
+            if (mChannelMaskC & (1 << static_cast<s32>(SpeakerChannel::FrontRight))) {
+                const SpeakerChannel channel = SpeakerChannel::FrontRight;
+                drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height),
+                              getSamplePeak(channel), getMaxSamplePeak_(channel), mRedRangeMin,
+                              mRedRangeMax, mVUMinLevel, sead::Mathf::maxNumber(),
+                              sead::Mathf::minNumber());
+                pos.y += bar_height;
+            }
+            if (mChannelMaskC & (1 << static_cast<s32>(SpeakerChannel::Center))) {
+                const SpeakerChannel channel = SpeakerChannel::Center;
+                drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height),
+                              getSamplePeak(channel), getMaxSamplePeak_(channel), mRedRangeMin,
+                              mRedRangeMax, mVUMinLevel, sead::Mathf::maxNumber(),
+                              sead::Mathf::minNumber());
+                pos.y += bar_height;
+            }
+            if (mChannelMaskC & (1 << static_cast<s32>(SpeakerChannel::LFE))) {
+                const SpeakerChannel channel = SpeakerChannel::LFE;
+                drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height),
+                              getSamplePeak(channel), getMaxSamplePeak_(channel), mRedRangeMin,
+                              mRedRangeMax, mVUMinLevel, sead::Mathf::maxNumber(),
+                              sead::Mathf::minNumber());
+                pos.y += bar_height;
+            }
+            if (mChannelMaskC & (1 << static_cast<s32>(SpeakerChannel::RearLeft))) {
+                const SpeakerChannel channel = SpeakerChannel::RearLeft;
+                drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height),
+                              getSamplePeak(channel), getMaxSamplePeak_(channel), mRedRangeMin,
+                              mRedRangeMax, mVUMinLevel, sead::Mathf::maxNumber(),
+                              sead::Mathf::minNumber());
+                pos.y += bar_height;
+            }
+            if (mChannelMaskC & (1 << static_cast<s32>(SpeakerChannel::RearRight))) {
+                const SpeakerChannel channel = SpeakerChannel::RearRight;
+                drawMeterBar_(&drawer, pos, sead::Vector2f(mInfoScale, bar_height),
+                              getSamplePeak(channel), getMaxSamplePeak_(channel), mRedRangeMin,
+                              mRedRangeMax, mVUMinLevel, sead::Mathf::maxNumber(),
+                              sead::Mathf::minNumber());
+                pos.y += bar_height;
+            }
+        }
+    }
+
+    drawer.end();
+
+    writer->beginDraw();
+    writer->setCursorFromTopLeft(mDrawBasePos);
+    writer->mColor = sead::Color4f::cWhite;
+    writer->printf(" [FinalOutputMeasure: %s]\n", DeviceType::text(mDeviceType));
+
+    if (mChannelMaskA != 0) {
+        writer->mColor = sead::Color4f::cWhite;
+        writer->printf(" [Loudness (LKFS)]\n");
+        if (mChannelMaskA & (1 << static_cast<s32>(LoudnessTarget::RMS)))
+            writeLoudnessText_(writer, "   Momentary  : ", mOverallVU, mMaxVU[0],
+                               LoudnessTarget::RMS);
+        if (mChannelMaskA & (1 << static_cast<s32>(LoudnessTarget::EBU)))
+            writeLoudnessText_(writer, "   ShortTerm  : ", mOverallPeak, mMaxVU[1],
+                               LoudnessTarget::EBU);
+        if (mChannelMaskA & (1 << static_cast<s32>(LoudnessTarget::DAT))) {
+            if (mLoudnessInProgress) {
+                writer->mColor = sead::Color4f::cWhite;
+                writer->printf("   Integrated : ... profiling\n");
+            } else {
+                writeLoudnessText_(writer, "   Integrated : ", mSilenceLevel, 0.0f,
+                                   LoudnessTarget::DAT);
+            }
+        }
+        writer->printf("\n");
+    }
+
+    if (mChannelMaskB != 0) {
+        writer->mColor = sead::Color4f::cWhite;
+        writer->printf(" [VU (%s)]\n", VUMeterMode::text(mVUMeterMode));
+
+        const f32 vu_l = getVU(SpeakerChannel::FrontLeft);
+        const f32 vu_r = getVU(SpeakerChannel::FrontRight);
+        const f32 vu_c = getVU(SpeakerChannel::Center);
+        const f32 vu_lfe = getVU(SpeakerChannel::LFE);
+        const f32 vu_ls = getVU(SpeakerChannel::RearLeft);
+        const f32 vu_rs = getVU(SpeakerChannel::RearRight);
+        const f32 max_vu_l = mMaxVU[getChannelIndex_(SpeakerChannel::FrontLeft) + 2];
+        const f32 max_vu_r = mMaxVU[getChannelIndex_(SpeakerChannel::FrontRight) + 2];
+        const f32 max_vu_c = mMaxVU[getChannelIndex_(SpeakerChannel::Center) + 2];
+        const f32 max_vu_lfe = mMaxVU[getChannelIndex_(SpeakerChannel::LFE) + 2];
+        const f32 max_vu_ls = mMaxVU[getChannelIndex_(SpeakerChannel::RearLeft) + 2];
+        const f32 max_vu_rs = mMaxVU[getChannelIndex_(SpeakerChannel::RearRight) + 2];
+
+        if (mChannelMaskB & (1 << static_cast<s32>(SpeakerChannel::FrontLeft)))
+            writeVUText_(writer, "   L          : ", vu_l, max_vu_l);
+        if (mChannelMaskB & (1 << static_cast<s32>(SpeakerChannel::FrontRight)))
+            writeVUText_(writer, "   R          : ", vu_r, max_vu_r);
+        if (mChannelMaskB & (1 << static_cast<s32>(SpeakerChannel::Center)))
+            writeVUText_(writer, "   C          : ", vu_c, max_vu_c);
+        if (mChannelMaskB & (1 << static_cast<s32>(SpeakerChannel::LFE)))
+            writeVUText_(writer, "   LFE        : ", vu_lfe, max_vu_lfe);
+        if (mChannelMaskB & (1 << static_cast<s32>(SpeakerChannel::RearLeft)))
+            writeVUText_(writer, "   Ls         : ", vu_ls, max_vu_ls);
+        if (mChannelMaskB & (1 << static_cast<s32>(SpeakerChannel::RearRight)))
+            writeVUText_(writer, "   Rs         : ", vu_rs, max_vu_rs);
+        writer->printf("\n");
+    }
+
+    if (mChannelMaskC != 0) {
+        writer->mColor = sead::Color4f::cWhite;
+        writer->printf(" [Sample Peak (dBFS)]\n");
+
+        const f32 peak_l = getSamplePeak(SpeakerChannel::FrontLeft);
+        const f32 peak_r = getSamplePeak(SpeakerChannel::FrontRight);
+        const f32 peak_c = getSamplePeak(SpeakerChannel::Center);
+        const f32 peak_lfe = getSamplePeak(SpeakerChannel::LFE);
+        const f32 peak_ls = getSamplePeak(SpeakerChannel::RearLeft);
+        const f32 peak_rs = getSamplePeak(SpeakerChannel::RearRight);
+        const f32 max_peak_l = getMaxSamplePeak_(SpeakerChannel::FrontLeft);
+        const f32 max_peak_r = getMaxSamplePeak_(SpeakerChannel::FrontRight);
+        const f32 max_peak_c = getMaxSamplePeak_(SpeakerChannel::Center);
+        const f32 max_peak_lfe = getMaxSamplePeak_(SpeakerChannel::LFE);
+        const f32 max_peak_ls = getMaxSamplePeak_(SpeakerChannel::RearLeft);
+        const f32 max_peak_rs = getMaxSamplePeak_(SpeakerChannel::RearRight);
+
+        if (mChannelMaskC & (1 << static_cast<s32>(SpeakerChannel::FrontLeft))) {
+            const sead::Vector2f cursor = writer->mCursor;
+            writer->mColor = sead::Color4f::cWhite;
+            writer->printf("%s", "   L          : ");
+            if (mVUMinLevel < peak_l)
+                writer->mColor = sead::Color4f::cRed;
+            else
+                writer->mColor = sead::Color4f::cWhite;
+            writer->printf("%7.2f", peak_l);
+            if (mVUMinLevel < max_peak_l)
+                writer->mColor = sead::Color4f::cRed;
+            else
+                writer->mColor = sead::Color4f::cWhite;
+            writer->printf(" (%7.2f)", max_peak_l);
+            writer->mCursor = cursor;
+            writer->printf("\n");
+        }
+        if (mChannelMaskC & (1 << static_cast<s32>(SpeakerChannel::FrontRight))) {
+            const sead::Vector2f cursor = writer->mCursor;
+            writer->mColor = sead::Color4f::cWhite;
+            writer->printf("%s", "   R          : ");
+            if (mVUMinLevel < peak_r)
+                writer->mColor = sead::Color4f::cRed;
+            else
+                writer->mColor = sead::Color4f::cWhite;
+            writer->printf("%7.2f", peak_r);
+            if (mVUMinLevel < max_peak_r)
+                writer->mColor = sead::Color4f::cRed;
+            else
+                writer->mColor = sead::Color4f::cWhite;
+            writer->printf(" (%7.2f)", max_peak_r);
+            writer->mCursor = cursor;
+            writer->printf("\n");
+        }
+        if (mChannelMaskC & (1 << static_cast<s32>(SpeakerChannel::Center))) {
+            const sead::Vector2f cursor = writer->mCursor;
+            writer->mColor = sead::Color4f::cWhite;
+            writer->printf("%s", "   C          : ");
+            if (mVUMinLevel < peak_c)
+                writer->mColor = sead::Color4f::cRed;
+            else
+                writer->mColor = sead::Color4f::cWhite;
+            writer->printf("%7.2f", peak_c);
+            if (mVUMinLevel < max_peak_c)
+                writer->mColor = sead::Color4f::cRed;
+            else
+                writer->mColor = sead::Color4f::cWhite;
+            writer->printf(" (%7.2f)", max_peak_c);
+            writer->mCursor = cursor;
+            writer->printf("\n");
+        }
+        if (mChannelMaskC & (1 << static_cast<s32>(SpeakerChannel::LFE))) {
+            const sead::Vector2f cursor = writer->mCursor;
+            writer->mColor = sead::Color4f::cWhite;
+            writer->printf("%s", "   LFE        : ");
+            if (mVUMinLevel < peak_lfe)
+                writer->mColor = sead::Color4f::cRed;
+            else
+                writer->mColor = sead::Color4f::cWhite;
+            writer->printf("%7.2f", peak_lfe);
+            if (mVUMinLevel < max_peak_lfe)
+                writer->mColor = sead::Color4f::cRed;
+            else
+                writer->mColor = sead::Color4f::cWhite;
+            writer->printf(" (%7.2f)", max_peak_lfe);
+            writer->mCursor = cursor;
+            writer->printf("\n");
+        }
+        if (mChannelMaskC & (1 << static_cast<s32>(SpeakerChannel::RearLeft))) {
+            const sead::Vector2f cursor = writer->mCursor;
+            writer->mColor = sead::Color4f::cWhite;
+            writer->printf("%s", "   Ls         : ");
+            if (mVUMinLevel < peak_ls)
+                writer->mColor = sead::Color4f::cRed;
+            else
+                writer->mColor = sead::Color4f::cWhite;
+            writer->printf("%7.2f", peak_ls);
+            if (mVUMinLevel < max_peak_ls)
+                writer->mColor = sead::Color4f::cRed;
+            else
+                writer->mColor = sead::Color4f::cWhite;
+            writer->printf(" (%7.2f)", max_peak_ls);
+            writer->mCursor = cursor;
+            writer->printf("\n");
+        }
+        if (mChannelMaskC & (1 << static_cast<s32>(SpeakerChannel::RearRight))) {
+            const sead::Vector2f cursor = writer->mCursor;
+            writer->mColor = sead::Color4f::cWhite;
+            writer->printf("%s", "   Rs         : ");
+            if (mVUMinLevel < peak_rs)
+                writer->mColor = sead::Color4f::cRed;
+            else
+                writer->mColor = sead::Color4f::cWhite;
+            writer->printf("%7.2f", peak_rs);
+            if (mVUMinLevel < max_peak_rs)
+                writer->mColor = sead::Color4f::cRed;
+            else
+                writer->mColor = sead::Color4f::cWhite;
+            writer->printf(" (%7.2f)", max_peak_rs);
+            writer->mCursor = cursor;
+            writer->printf("\n");
+        }
+        writer->printf("\n");
+    }
+
     writer->endDraw();
 }
 

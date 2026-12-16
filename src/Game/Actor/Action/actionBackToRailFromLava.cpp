@@ -25,8 +25,8 @@ void BackToRailFromLava::enter_(ksys::act::ai::InlineParamPack* params) {
     mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::Invisible);
 
     if (auto* cc = mActor->getCharacterController()) {
-        cc->sub_7100F60604();
-        cc->sub_7100F62BC0(false);
+        cc->setContactNone();
+        cc->setFixed(false);
     }
 
     if (mActor->getMaterial() == static_cast<s32>(ksys::phys::Material::Lava) &&
