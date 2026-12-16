@@ -3,6 +3,7 @@
 #include <codec/seadHashCRC32.h>
 #include <filedevice/seadArchiveFileDevice.h>
 #include <filedevice/seadFileDevice.h>
+#include <filedevice/seadPath.h>
 #include <math/seadVector.h>
 #include <new>
 #include <prim/seadRuntimeTypeInfo.h>
@@ -273,6 +274,38 @@ void AttenuationMgr::calc() {
     mGraphDrawn = false;
 }
 
+// NON_MATCHING: the pointer arithmetic that turns a list node back into its object adds the two
+// terms of the address in the opposite order; the value, size and control flow are identical.
+void AttenuationMgr::removeAndDeleteAllComponents_() {
+    const auto attenuatorEnd = mAttenuatorList.robustEnd();
+    for (auto it = mAttenuatorList.robustBegin(); it != attenuatorEnd; ++it) {
+        Attenuator* attenuator = &*it;
+        mAttenuatorList.erase(attenuator);
+        attenuator->destroy();
+    }
+
+    const auto curveEnd = mCurveList.robustEnd();
+    for (auto it = mCurveList.robustBegin(); it != curveEnd; ++it) {
+        Curve* curve = &*it;
+        removeCurveInner_(curve);
+        delete curve;
+    }
+
+    const auto directivityEnd = mDirectivityList.robustEnd();
+    for (auto it = mDirectivityList.robustBegin(); it != directivityEnd; ++it) {
+        AttenuationDirectivity* directivity = &*it;
+        removeAttenuationDirectivityInner_(directivity);
+        delete directivity;
+    }
+
+    const auto cullingEnd = mCullingList.robustEnd();
+    for (auto it = mCullingList.robustBegin(); it != cullingEnd; ++it) {
+        AttenuationCulling* culling = &*it;
+        removeAttenuationCullingInner_(culling);
+        delete culling;
+    }
+}
+
 // NON_MATCHING: the conditional choice of the device heap is encoded with the opposite condition
 // and swapped operands, and a few of the CreateArg stores are scheduled differently; the function
 // has the same size and the same values.
@@ -469,6 +502,189 @@ void AttenuationMgr::setupFromFileDevice_(sead::ArchiveFileDevice* device,
             }
         }
     }
+}
+
+void AttenuationMgr::createComponentFromResourceName_(sead::SafeStringBase<char> name,
+                                                      sead::Heap* heap) {
+    AttenuationMgr* mgr = SystemAccessor::getAttenuationMgr();
+    if (!mgr)
+        return;
+
+    // The resource name ends in a dotted extension (e.g. ".baatn") that selects the component
+    // type; rebuild it so it can be matched against the supported extensions.
+    sead::FixedSafeString<64> ext;
+    if (!sead::Path::getExt(&ext, name))
+        return;
+
+    sead::FixedSafeString<64> dottedExt;
+    dottedExt.copy(".");
+    dottedExt.append(ext);
+
+    sead::FixedSafeString<32> baseName;
+    if (!sead::Path::getBaseFileName(&baseName, name))
+        return;
+
+    if (dottedExt == ".baatn") {
+        mgr->createAndAddAttenuator(baseName, heap);
+    } else if (dottedExt == ".baroc") {
+        mgr->createAndAddRollOffCurve(baseName, heap);
+    } else if (dottedExt == ".bactc") {
+        mgr->createAndAddCustomCurve(baseName, heap);
+    } else if (dottedExt == ".baudc") {
+        mgr->createAndAddUnitDistanceCurve(baseName, heap);
+    } else if (dottedExt == ".baadr") {
+        mgr->createAndAddAttenuationDirectivity(baseName, heap);
+    } else if (dottedExt == ".baacl") {
+        mgr->createAndAddAttenuationCulling(baseName, heap);
+    }
+}
+
+void AttenuationMgr::makeResourcdFullPath_(sead::BufferedSafeStringBase<char>* out,
+                                           const sead::SafeStringBase<char>& dir,
+                                           const sead::SafeStringBase<char>& name,
+                                           const sead::SafeStringBase<char>& ext) const {
+    sead::Path::join(out, dir.cstr(), name.cstr());
+    out->append(ext);
+}
+
+Attenuator* AttenuationMgr::createAndAddAttenuator(const sead::SafeStringBase<char>& name,
+                                                   sead::Heap* heap) {
+    if (name.isEmpty())
+        return nullptr;
+
+    if (findAttenuator(name))
+        return nullptr;
+
+    Attenuator* attenuator = Attenuator::create(name, heap);
+    if (!attenuator)
+        return nullptr;
+
+    mAttenuatorList.pushBack(attenuator);
+
+    if (mAttenuatorListReflexer) {
+        sead::OffsetList<Attenuator>* list = mAttenuatorListReflexer->mList;
+        if (list) {
+            for (s32 i = 0; i < 2; ++i) {
+                for (auto it = list->begin(); it != list->end(); ++it)
+                    static_cast<void>(*it);
+            }
+        }
+    }
+
+    if (mDefaultAttenuatorName)
+        mDefaultAttenuator = findAttenuator(*mDefaultAttenuatorName);
+
+    return attenuator;
+}
+
+RollOffCurve* AttenuationMgr::createAndAddRollOffCurve(const sead::SafeStringBase<char>& name,
+                                                       sead::Heap* heap) {
+    if (name.isEmpty())
+        return nullptr;
+
+    if (findCurve(name))
+        return nullptr;
+
+    RollOffCurve* curve = new (heap, std::nothrow) RollOffCurve(name);
+    if (!curve)
+        return nullptr;
+
+    addCurveInner_(curve);
+
+    if (mCurveListReflexer) {
+        sead::OffsetList<Curve>* list = mCurveListReflexer->mList;
+        if (list) {
+            for (s32 i = 0; i < 2; ++i) {
+                for (auto it = list->begin(); it != list->end(); ++it)
+                    static_cast<void>(*it);
+            }
+        }
+    }
+
+    return curve;
+}
+
+CustomCurve* AttenuationMgr::createAndAddCustomCurve(const sead::SafeStringBase<char>& name,
+                                                     sead::Heap* heap) {
+    if (name.isEmpty())
+        return nullptr;
+
+    if (findCurve(name))
+        return nullptr;
+
+    CustomCurve* curve = new (heap, std::nothrow) CustomCurve(name);
+    if (!curve)
+        return nullptr;
+
+    addCurveInner_(curve);
+
+    if (mCurveListReflexer) {
+        sead::OffsetList<Curve>* list = mCurveListReflexer->mList;
+        if (list) {
+            for (s32 i = 0; i < 2; ++i) {
+                for (auto it = list->begin(); it != list->end(); ++it)
+                    static_cast<void>(*it);
+            }
+        }
+    }
+
+    return curve;
+}
+
+UnitDistanceCurve*
+AttenuationMgr::createAndAddUnitDistanceCurve(const sead::SafeStringBase<char>& name,
+                                              sead::Heap* heap) {
+    if (name.isEmpty())
+        return nullptr;
+
+    if (findCurve(name))
+        return nullptr;
+
+    UnitDistanceCurve* curve = new (heap, std::nothrow) UnitDistanceCurve(name);
+    if (!curve)
+        return nullptr;
+
+    addCurveInner_(curve);
+
+    if (mCurveListReflexer) {
+        sead::OffsetList<Curve>* list = mCurveListReflexer->mList;
+        if (list) {
+            for (s32 i = 0; i < 2; ++i) {
+                for (auto it = list->begin(); it != list->end(); ++it)
+                    static_cast<void>(*it);
+            }
+        }
+    }
+
+    return curve;
+}
+
+AttenuationDirectivity*
+AttenuationMgr::createAndAddAttenuationDirectivity(const sead::SafeStringBase<char>& name,
+                                                   sead::Heap* heap) {
+    if (name.isEmpty())
+        return nullptr;
+
+    if (findAttenuationDirectivity(name))
+        return nullptr;
+
+    AttenuationDirectivity* directivity = new (heap, std::nothrow) AttenuationDirectivity(name);
+    if (!directivity)
+        return nullptr;
+
+    addAttenuationDirectivityInner_(directivity);
+
+    if (mDirectivityListReflexer) {
+        sead::OffsetList<AttenuationDirectivity>* list = mDirectivityListReflexer->mList;
+        if (list) {
+            for (s32 i = 0; i < 2; ++i) {
+                for (auto it = list->begin(); it != list->end(); ++it)
+                    static_cast<void>(*it);
+            }
+        }
+    }
+
+    return directivity;
 }
 
 }  // namespace aal
