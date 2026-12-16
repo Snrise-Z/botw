@@ -409,7 +409,7 @@ void Ai::changeAS(const char* as_name, bool b, int x, int y) {
 
     // With @a b set the animation is only (re)started if it is not already playing.
     if (b) {
-        if (as->x_1(x, y) == as_name)
+        if (as->getCurrentASName(x, y) == as_name)
             return;
     }
 

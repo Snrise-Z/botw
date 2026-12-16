@@ -89,7 +89,7 @@ void AreaManagement::onJobPush2_(ksys::act::JobType type) {
                     any_deleted |= accessor.isDeletedOrDeleting();
                     has_contact_layers |= AreaActor::isContactLayersEnabled(accessor);
 
-                    auto* collision = AreaActor::getField848(accessor);
+                    auto* collision = AreaActor::getCollisionInfoMaybe(accessor);
                     if (collision && !collision->getCollidingBodies().isEmpty()) {
                         mHasContact = true;
                     } else {

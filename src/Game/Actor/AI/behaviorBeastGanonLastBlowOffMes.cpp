@@ -63,7 +63,7 @@ bool BeastGanonLastBlowOffMes::shouldSuppressDialog() {
     if (mActor->getASList()->x(2, nullptr, 2, 0, &ksys::as::isEntryState, 0, true))
         return true;
 
-    const sead::SafeString& current = mActor->getASList()->x_1(2, 0);
+    const sead::SafeString& current = mActor->getASList()->getCurrentASName(2, 0);
     if (current != "WeakPointLastOn")
         return true;
 

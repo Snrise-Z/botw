@@ -386,7 +386,7 @@ void ActionBase::playAS(const char* name, bool repeat, u32 slot, u32 seq_bank, f
 
     // With repeat set the animation is only (re)started if it is not already playing.
     if (repeat) {
-        if (as->x_1(slot, seq_bank) == name)
+        if (as->getCurrentASName(slot, seq_bank) == name)
             return;
     }
 

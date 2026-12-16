@@ -35,7 +35,7 @@ void PrevASSkipSeq::loadParams_() {
 }
 
 bool PrevASSkipSeq::shouldSkipFirstAction() const {
-    const sead::SafeString& current = mActor->getASList()->x_1(0, 0);
+    const sead::SafeString& current = mActor->getASList()->getCurrentASName(0, 0);
     return current == mPrevASName_s;
 }
 
