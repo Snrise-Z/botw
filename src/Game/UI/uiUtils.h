@@ -59,6 +59,11 @@ eui::ControlBase* getActiveControlIfAny(eui::Screen* screen);
 /// The body (0x7100aa8350) has not been decompiled yet; only its signature is known.
 bool isStableNpcOrHorseGodActor(const sead::SafeString& event_name);
 
+/// Looks up the name of the dungeon that contains the given position and writes it to @a name.
+/// Returns whether a dungeon was found within @a radius of the position.
+/// The body (0x7100a9f53c) has not been decompiled yet; only its signature is known.
+bool findDungeonNameForPositionImpl(sead::SafeString& name, const sead::Vector3f& pos, f32 radius);
+
 /// Shows the info overlay with the given message id.
 /// The body (0x7100a95918) has not been decompiled yet; only its signature is known.
 void showInfoOverlay(s32 id);
