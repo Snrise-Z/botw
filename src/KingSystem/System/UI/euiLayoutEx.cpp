@@ -104,9 +104,7 @@ void LayoutEx::doInitializeDefalutAnimator_() {
         mAnimatorTvDrc = animator;
         if (animator != nullptr) {
             animator->mFlags &= ~Animator::Flag_SoundLink;
-            animator->Stop(mScreen != nullptr ?
-                               static_cast<f32>(mScreen->getDrawTarget().getRelativeIndex()) :
-                               0.0f);
+            animator->Stop(mScreen != nullptr ? static_cast<f32>(mScreen->getDrawTarget()) : 0.0f);
         }
     }
 
