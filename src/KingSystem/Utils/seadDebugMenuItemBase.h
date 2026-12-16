@@ -24,7 +24,9 @@ public:
     /// Nesting level of the entry; zero for a top-level entry.
     s8 mLevel;  // 0x10
 
-    u8 _11;   // 0x11
+    /// Whether the entry is an expanded folder.
+    u8 mIsOpened;  // 0x11
+
     u16 _12;  // 0x12
     u32 _14;  // 0x14
 
