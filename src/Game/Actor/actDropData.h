@@ -51,8 +51,8 @@ public:
         FromBomb = 0x0020,
         /// getFlags2() == 1: the drops use the "Boiled" table.
         Boiled = 0x0040,
-        /// m5().
-        Flag7 = 0x0080,
+        /// useForcedDropPos().
+        ForceDropPos = 0x0080,
         /// At least one entry was added to the drop tables. See initActualTable().
         HasEntries = 0x0100,
         /// The drops use the rupee rabbit velocities.
@@ -62,7 +62,7 @@ public:
     virtual void clearFlags();
     virtual bool isHappy() const;
     virtual bool isFlag1Set() const;
-    virtual bool m5() const;
+    virtual bool useForcedDropPos() const;
     virtual bool getDropVelocity(const sead::SafeString& name, sead::Vector3f* vel,
                                  f32* scale) const;
     virtual bool getDropAngVelFromBomb(f32* base, f32* random_scale) const;

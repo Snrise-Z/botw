@@ -34,8 +34,8 @@ bool DropData::isFlag1Set() const {
     return mFlags.isOn(Flag1);
 }
 
-bool DropData::m5() const {
-    return mFlags.isOn(Flag7);
+bool DropData::useForcedDropPos() const {
+    return mFlags.isOn(Flag::ForceDropPos);
 }
 
 // NON_MATCHING: codegen only: the original selects between the two candidate flag words with
