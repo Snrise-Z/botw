@@ -99,7 +99,8 @@ void DemoCookPotCook::leave_() {
     if (auto* as = actor->getASList()) {
         if (!isFinishedAS(*mMaterialTargetBone_s, 0)) {
             const f32 frame = as->x_5(*mMaterialTargetBone_s, 0, ksys::as::getSlotFrame, 0);
-            as->x_3(*mMaterialTargetBone_s, 0, &ksys::as::Sequence::setFrame, frame);
+            as->invokeSequenceFunction(*mMaterialTargetBone_s, 0, &ksys::as::Sequence::setFrame,
+                                       frame);
         }
         as->resetSequence(*mFairyTargetBone_s, 0, false);
     }
