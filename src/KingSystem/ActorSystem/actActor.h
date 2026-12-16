@@ -168,6 +168,8 @@ public:
     };
 
     enum class ActorFlag2 : u32 {
+        /// Set while the actor is being deleted; such actors may no longer be drawn or used.
+        IsDeleted = 1 << 0,
         InstEvent = 0x8,
         Invisible = 0x20,
         NoDistanceCheck = 0x80,
@@ -241,6 +243,9 @@ public:
     const sead::Matrix34f& getMtx() const { return mMtx; }
     sead::Matrix34f& getMtx() { return mMtx; }
     gsys::Model* getModel() const { return mModel; }
+    /// Writes the world matrix of the bone named @a node_name to @a mtx.
+    /// Returns whether the actor's model has a bone with that name.
+    bool getBoneWorldMatrix(sead::Matrix34f* mtx, const sead::SafeString& node_name) const;
     const sead::Matrix34f& getHomeMtx() const { return mHomeMtx; }
     void getHomeMtx(sead::Matrix34f* out) const;
     void getHomePos(sead::Vector3f* pos) const;
@@ -293,6 +298,7 @@ public:
     BaseProcLink& getCreateArgBaseProcLink() { return mCreateArgBaseProcLink; }
     void sendMessage(const MesTransceiverId& dest, const MessageType& type, void* user_data,
                      bool ack);
+    bool sendMessage(IMessageBroker& broker, const MessageType& type, void* user_data, bool ack);
     bool sendMessageMaybe(const MesTransceiverId& dest, const MessageType& type, void* user_data,
                           bool ack);
 

@@ -96,6 +96,7 @@ target_sources(uking PRIVATE
   aiArrowDelete.h
   aiArrowStickAndPick.cpp
   aiArrowStickAndPick.h
+  aiASHoldEvent.h
   aiAssassinBattle.cpp
   aiAssassinBattle.h
   aiAssassinBattleMove.cpp
@@ -1320,9 +1321,30 @@ target_sources(uking PRIVATE
   aiMessageReceiverBallOperateMaybe.h
   aiMessageReceiverBeamStart.h
   aiMessageReceiverBeamStop.h
+  aiMessageReceiverBombRegisterMaybe.cpp
+  aiMessageReceiverBombRegisterMaybe.h
+  aiMessageReceiverBossAwake.cpp
+  aiMessageReceiverBossAwake.h
+  aiMessageReceiverBossSleep.cpp
+  aiMessageReceiverBossSleep.h
+  aiMessageReceiverBroadCast.cpp
   aiMessageReceiverBroadCast.h
+  aiMessageReceiverCallCancelMaybe.cpp
   aiMessageReceiverCallCancelMaybe.h
+  aiMessageReceiverCancelBomb.cpp
+  aiMessageReceiverCancelBomb.h
+  aiMessageReceiverCautionAtPos.cpp
+  aiMessageReceiverCautionAtPos.h
+  aiMessageReceiverDemoCall.cpp
+  aiMessageReceiverDemoCall.h
+  aiMessageReceiverDetonateBomb.cpp
   aiMessageReceiverDetonateBomb.h
+  aiMessageReceiverDetonateSwallowedBomb.cpp
+  aiMessageReceiverDetonateSwallowedBomb.h
+  aiMessageReceiverDisableWeakPoint.cpp
+  aiMessageReceiverDisableWeakPoint.h
+  aiMessageReceiverDropNecklacePart.cpp
+  aiMessageReceiverDropNecklacePart.h
   aiMessageReceiverDropOre.cpp
   aiMessageReceiverDropOre.h
   aiMessageReceiverEnableWeakPoint.cpp
@@ -1337,7 +1359,13 @@ target_sources(uking PRIVATE
   aiMessageReceiverFortressChatTurn.h
   aiMessageReceiverFortressChatViewTarget.cpp
   aiMessageReceiverFortressChatViewTarget.h
+  aiMessageReceiverFortressDance.cpp
+  aiMessageReceiverFortressDance.h
+  aiMessageReceiverGrab.cpp
+  aiMessageReceiverGrab.h
+  aiMessageReceiverHorseRideChargeFail.cpp
   aiMessageReceiverHorseRideChargeFail.h
+  aiMessageReceiverHorseRideChaseFail.cpp
   aiMessageReceiverHorseRideChaseFail.h
   aiMessageReceiverHorseRideMoveToFail.h
   aiMessageReceiverHorseRideMoveToFinish.h

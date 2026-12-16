@@ -8,6 +8,7 @@
 
 #include "aal/DebuggerResult.h"
 #include "aal/Handle.h"
+#include "aal/SoundController.h"
 #include "aal/SoundParam.h"
 #include "aal/SpatialSetting.h"
 #include "aal/SpeakerChannel.h"
@@ -116,6 +117,7 @@ public:
     void setChannelSpeakerType(s32 channel_index, s32 speaker_index, SpeakerChannel speaker);
     bool setStartSamplePos(s32 pos);
     void setIgnorePrefetch(bool ignore);
+    bool setStreamRegionCallback(SoundController::StreamRegionCallback callback, void* param);
     bool prepare(bool flag);
     void setInteriorNum(s32 interior_num);
     f32 getTrackVolume(s32 channel_index) const;

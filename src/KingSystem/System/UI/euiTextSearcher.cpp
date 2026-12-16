@@ -7,6 +7,58 @@
 
 namespace eui {
 
+[[gnu::noinline]] void CreateLayoutItemUniqueName(sead::StringBuilderBase<char>* builder,
+                                                  const char* name, const LayoutEx* layout) {
+    builder->clear();
+    AppendLayoutItemUniqueName(builder, name, layout);
+}
+
+// NON_MATCHING: inlined sead string helpers and local string stack layout differ.
+[[gnu::noinline]] void CreateLayoutItemUniqueNameByPath(sead::StringBuilderBase<char>* builder,
+                                                        const char* path, const LayoutEx* layout) {
+    builder->clear();
+    if (path[0] == '\0')
+        return;
+
+    if (path[0] == '/') {
+        builder->copy(path + 1, -1);
+        builder->replaceChar('/', '-');
+        return;
+    }
+
+    sead::SafeStringBase<char> path_str(path);
+    sead::FixedSafeString<64> segment;
+    sead::SafeStringBase<char>::token_iterator it = path_str.tokenBegin("/");
+    it.getAndForward(&segment);
+    AppendLayoutItemUniqueName(builder, segment.cstr(), layout);
+    while (it != path_str.tokenEnd("/")) {
+        builder->append("-", -1);
+        it.getAndForward(&segment);
+        builder->append(segment.cstr(), -1);
+    }
+}
+
+// NON_MATCHING: loop counter allocation and indexed-load addressing differ.
+[[gnu::noinline]] void AppendLayoutItemUniqueName(sead::StringBuilderBase<char>* builder,
+                                                  const char* name, const LayoutEx* layout) {
+    if (layout != nullptr && layout->mParentLayout != nullptr) {
+        const LayoutEx* layouts[5];
+        s32 count = 0;
+        for (const LayoutEx* l = layout; l->mParentLayout != nullptr; l = l->mParentLayout) {
+            layouts[count++] = l;
+            if (count == 5)
+                break;
+        }
+
+        for (s32 i = count - 1; i >= 0; --i) {
+            builder->append(layouts[i]->GetPane()->GetName(), -1);
+            builder->append("-", -1);
+        }
+    }
+
+    builder->append(name, -1);
+}
+
 TextSearcher::TextSearcher(const MessageSet* message_set, TagProcessor* tag_processor)
     : mMessageSet(message_set), mTagProcessor(tag_processor) {}
 
