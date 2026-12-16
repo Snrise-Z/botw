@@ -32,8 +32,14 @@ public:
     virtual void resetKey(BaseProcLink* link);
 
 protected:
+    /// The BaseProc this object is bound to.
     /* 0x08 */ BaseProcLink mLink;
-    /* 0x18 */ bool _18 = true;
+
+public:
+    /// When set, binds that compute a model matrix also push it to the bound actor's physics.
+    /* 0x18 */ bool mSyncPhysicsMtx = true;
+
+protected:
     /* 0x20 */ void* _20 = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(ActorBind, 0x28);
