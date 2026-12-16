@@ -14,7 +14,7 @@ struct ResMaterialParamArea {
     u8 _00[0x58];            // 0x00
     const u8* pEntryTable;   // 0x58
     nn::util::ResDic* pDic;  // 0x60
-    f32* pValues;            // 0x68
+    u8* pValues;             // 0x68, byte-addressed by the parameter index
     u8 _70[0x44];            // 0x70
 };
 

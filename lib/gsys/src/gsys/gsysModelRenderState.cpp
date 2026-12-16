@@ -125,187 +125,195 @@ void ModelRenderState::update(G3dResMaterialEx* material, IModelResourceCallback
             mPriority = 0;
     }
 
-    // The render state mode.
+    // The render state mode. An unrecognised mode skips the rest of the render state setup and
+    // only feeds the pass handling, so the match is tracked separately.
+    Mode mode = Mode::Opaque;
+    bool mode_matched = false;
     {
         const sead::SafeString value = getRenderInfoValue(
             findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
                                              ModelEnum::RenderInfoState::RenderStateMode)));
 
-        Mode mode = Mode::Opaque;
         if (value.isEqual(
-                ModelSharedResource::getRenderStateModeName(ModelEnum::RenderStateMode::Opaque)))
+                ModelSharedResource::getRenderStateModeName(ModelEnum::RenderStateMode::Opaque))) {
             mode = Mode::Opaque;
-        else if (value.isEqual(
-                     ModelSharedResource::getRenderStateModeName(ModelEnum::RenderStateMode::Mask)))
+            mode_matched = true;
+        } else if (value.isEqual(ModelSharedResource::getRenderStateModeName(
+                       ModelEnum::RenderStateMode::Mask))) {
             mode = Mode::Mask;
-        else if (value.isEqual(ModelSharedResource::getRenderStateModeName(
-                     ModelEnum::RenderStateMode::Translucent)))
+            mode_matched = true;
+        } else if (value.isEqual(ModelSharedResource::getRenderStateModeName(
+                       ModelEnum::RenderStateMode::Translucent))) {
             mode = Mode::Translucent;
-        else if (value.isEqual(ModelSharedResource::getRenderStateModeName(
-                     ModelEnum::RenderStateMode::Custom)))
+            mode_matched = true;
+        } else if (value.isEqual(ModelSharedResource::getRenderStateModeName(
+                       ModelEnum::RenderStateMode::Custom))) {
             mode = Mode::Custom;
-        mRenderStateMode = mode;
-    }
-
-    // The faces the material is drawn for.
-    {
-        const sead::SafeString value = getRenderInfoValue(
-            findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
-                                             ModelEnum::RenderInfoState::RenderStateDisplayFace)));
-
-        FaceType face = FaceType::Back;
-        if (value.isEqual(
-                ModelSharedResource::getDisplayFaceTypeName(ModelEnum::DisplayFaceType::Both)))
-            face = FaceType::Both;
-        else if (value.isEqual(ModelSharedResource::getDisplayFaceTypeName(
-                     ModelEnum::DisplayFaceType::Front)))
-            face = FaceType::Front;
-        else if (value.isEqual(
-                     ModelSharedResource::getDisplayFaceTypeName(ModelEnum::DisplayFaceType::Back)))
-            face = FaceType::Back;
-        else if (value.isEqual(
-                     ModelSharedResource::getDisplayFaceTypeName(ModelEnum::DisplayFaceType::None)))
-            face = FaceType::None;
-        mDisplayFace = static_cast<u8>(face);
-    }
-
-    // The blend mode selects whether blending is enabled at all.
-    {
-        const sead::SafeString value = getRenderInfoValue(
-            findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
-                                             ModelEnum::RenderInfoState::RenderStateBlendMode)));
-        const bool no_blend =
-            value.isEqual(ModelSharedResource::getBlendModeName(ModelEnum::BlendMode::None));
-        gc.mBlendEnableMask = no_blend ? 0u : 0xffffffffu;
-    }
-
-    // Depth test and write.
-    gc.mDepthTestEnable =
-        getRenderInfoValue(
-            findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
-                                             ModelEnum::RenderInfoState::DepthTestEnable)))
-            .isEqual("true");
-    gc.mDepthWriteEnable =
-        getRenderInfoValue(
-            findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
-                                             ModelEnum::RenderInfoState::DepthTestWrite)))
-            .isEqual("true");
-
-    // Depth test function.
-    {
-        const sead::SafeString value = getRenderInfoValue(
-            findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
-                                             ModelEnum::RenderInfoState::DepthTestFunc)));
-        const s32 index = findNameIndex(value, cDepthTestFuncNames, 8);
-        gc.mDepthFunc = static_cast<sead::Graphics::DepthFunc>(cDepthTestFuncValues[index]);
-    }
-
-    // Alpha test.
-    gc.mAlphaTestEnable =
-        getRenderInfoValue(
-            findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
-                                             ModelEnum::RenderInfoState::AlphaTestEnable)))
-            .isEqual("true");
-    {
-        const sead::SafeString value = getRenderInfoValue(
-            findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
-                                             ModelEnum::RenderInfoState::AlphaTestFunc)));
-        const s32 index = findNameIndex(value, cDepthTestFuncNames, 8);
-        gc.mAlphaTestFunc = static_cast<sead::Graphics::AlphaFunc>(cDepthTestFuncValues[index]);
-    }
-    {
-        const nn::g3d::ResRenderInfo* info =
-            findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
-                                             ModelEnum::RenderInfoState::AlphaTestValue));
-
-        f32 alpha_test_value = 0.0f;
-        if (info != nullptr && info->valueCount != 0 && info->pValues.Get() != nullptr)
-            alpha_test_value = *reinterpret_cast<const f32*>(info->pValues.Get());
-
-        const char* const name = "gsys_alpha_test_ref_value";
-        ResMaterialParamArea* params = reinterpret_cast<ResMaterialParamArea*>(res_material);
-        nn::util::ResDic* dic = params->pDic;
-        if (dic != nullptr) {
-            const s32 index = dic->FindIndex(name);
-            if (index != nn::util::ResDic::Npos) {
-                const s32 entry_offset = 16 * index - 16;
-                const u16 value_index =
-                    *reinterpret_cast<const u16*>(params->pEntryTable + 2 * entry_offset + 0x12);
-                params->pValues[value_index] = alpha_test_value;
-            }
+            mode_matched = true;
         }
-        gc.mAlphaTestRefValue = alpha_test_value;
     }
 
-    // The constant color used when the material blends with a constant.
-    {
-        sead::Color4f color;
-        f32* color_data = reinterpret_cast<f32*>(&color);
-        const nn::g3d::ResRenderInfo* info =
-            findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
-                                             ModelEnum::RenderInfoState::ColorBlendConstColor));
-        if (info != nullptr && info->valueCount != 0) {
-            for (s32 i = 0; i < info->valueCount; ++i) {
-                if (info->type == 1) {
-                    if (info->pValues.Get() != nullptr)
-                        color_data[i] = *reinterpret_cast<const f32*>(info->pValues.Get());
-                } else if (info->type == 2) {
-                    sead::StringUtil::tryParseF32(&color_data[i], getRenderInfoValueAt(info, i));
+    if (mode_matched) {
+        // The faces the material is drawn for.
+        {
+            const sead::SafeString value = getRenderInfoValue(findRenderInfo(
+                res_material, ModelSharedResource::getRenderInfoStateName(
+                                  ModelEnum::RenderInfoState::RenderStateDisplayFace)));
+
+            FaceType face = FaceType::Back;
+            if (value.isEqual(
+                    ModelSharedResource::getDisplayFaceTypeName(ModelEnum::DisplayFaceType::Both)))
+                face = FaceType::Both;
+            else if (value.isEqual(ModelSharedResource::getDisplayFaceTypeName(
+                         ModelEnum::DisplayFaceType::Front)))
+                face = FaceType::Front;
+            else if (value.isEqual(ModelSharedResource::getDisplayFaceTypeName(
+                         ModelEnum::DisplayFaceType::Back)))
+                face = FaceType::Back;
+            else if (value.isEqual(ModelSharedResource::getDisplayFaceTypeName(
+                         ModelEnum::DisplayFaceType::None)))
+                face = FaceType::None;
+            mDisplayFace = static_cast<u8>(face);
+        }
+
+        // The blend mode selects whether blending is enabled at all.
+        {
+            const sead::SafeString value = getRenderInfoValue(findRenderInfo(
+                res_material, ModelSharedResource::getRenderInfoStateName(
+                                  ModelEnum::RenderInfoState::RenderStateBlendMode)));
+            const bool no_blend =
+                value.isEqual(ModelSharedResource::getBlendModeName(ModelEnum::BlendMode::None));
+            gc.mBlendEnableMask = no_blend ? 0u : 0xffffffffu;
+        }
+
+        // Depth test and write.
+        gc.mDepthTestEnable =
+            getRenderInfoValue(
+                findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
+                                                 ModelEnum::RenderInfoState::DepthTestEnable)))
+                .isEqual("true");
+        gc.mDepthWriteEnable =
+            getRenderInfoValue(
+                findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
+                                                 ModelEnum::RenderInfoState::DepthTestWrite)))
+                .isEqual("true");
+
+        // Depth test function.
+        {
+            const sead::SafeString value = getRenderInfoValue(
+                findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
+                                                 ModelEnum::RenderInfoState::DepthTestFunc)));
+            const s32 index = findNameIndex(value, cDepthTestFuncNames, 8);
+            gc.mDepthFunc = static_cast<sead::Graphics::DepthFunc>(cDepthTestFuncValues[index]);
+        }
+
+        // Alpha test.
+        gc.mAlphaTestEnable =
+            getRenderInfoValue(
+                findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
+                                                 ModelEnum::RenderInfoState::AlphaTestEnable)))
+                .isEqual("true");
+        {
+            const sead::SafeString value = getRenderInfoValue(
+                findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
+                                                 ModelEnum::RenderInfoState::AlphaTestFunc)));
+            const s32 index = findNameIndex(value, cDepthTestFuncNames, 8);
+            gc.mAlphaTestFunc = static_cast<sead::Graphics::AlphaFunc>(cDepthTestFuncValues[index]);
+        }
+        {
+            const nn::g3d::ResRenderInfo* info =
+                findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
+                                                 ModelEnum::RenderInfoState::AlphaTestValue));
+
+            f32 alpha_test_value = 0.0f;
+            if (info != nullptr && info->valueCount != 0 && info->pValues.Get() != nullptr)
+                alpha_test_value = *reinterpret_cast<const f32*>(info->pValues.Get());
+
+            const char* const name = "gsys_alpha_test_ref_value";
+            ResMaterialParamArea* params = reinterpret_cast<ResMaterialParamArea*>(res_material);
+            nn::util::ResDic* dic = params->pDic;
+            if (dic != nullptr) {
+                const s32 index = dic->FindIndex(name);
+                if (index != nn::util::ResDic::Npos) {
+                    const s32 entry_offset = 16 * index;
+                    const u16 value_index = *reinterpret_cast<const u16*>(params->pEntryTable +
+                                                                          2 * entry_offset + 0x12);
+                    *reinterpret_cast<f32*>(params->pValues + value_index) = alpha_test_value;
                 }
             }
+            gc.mAlphaTestRefValue = alpha_test_value;
         }
-        gc.mBlendColor = color;
-    }
 
-    // The blend factors and equations of every render target.
-    for (s32 i = 0; i < 8; ++i) {
-        GraphicsContextFields::BlendTarget& target = gc.mBlendTargets[i];
+        // The constant color used when the material blends with a constant.
+        {
+            sead::Color4f color;
+            f32* color_data = reinterpret_cast<f32*>(&color);
+            const nn::g3d::ResRenderInfo* info =
+                findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
+                                                 ModelEnum::RenderInfoState::ColorBlendConstColor));
+            if (info != nullptr && info->valueCount != 0) {
+                for (s32 i = 0; i < info->valueCount; ++i) {
+                    if (info->type == 1) {
+                        if (info->pValues.Get() != nullptr)
+                            color_data[i] = *reinterpret_cast<const f32*>(info->pValues.Get());
+                    } else if (info->type == 2) {
+                        sead::StringUtil::tryParseF32(&color_data[i],
+                                                      getRenderInfoValueAt(info, i));
+                    }
+                }
+            }
+            gc.mBlendColor = color;
+        }
 
-        const sead::SafeString src_color_value = getRenderInfoValue(
-            findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
-                                             ModelEnum::RenderInfoState::ColorBlendRgbSrcFunc)));
-        const sead::SafeString dst_color_value = getRenderInfoValue(
-            findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
-                                             ModelEnum::RenderInfoState::ColorBlendRgbDstFunc)));
-        const sead::SafeString src_alpha_value = getRenderInfoValue(
-            findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
-                                             ModelEnum::RenderInfoState::ColorBlendAlphaSrcFunc)));
-        const sead::SafeString dst_alpha_value = getRenderInfoValue(
-            findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
-                                             ModelEnum::RenderInfoState::ColorBlendAlphaDstFunc)));
+        // The blend factors and equations of every render target.
+        for (s32 i = 0; i < 8; ++i) {
+            GraphicsContextFields::BlendTarget& target = gc.mBlendTargets[i];
 
-        const u8 src_color =
-            cBlendFactorValues[findNameIndex(src_color_value, cBlendFactorNames, 19)];
-        const u8 dst_color =
-            cBlendFactorValues[findNameIndex(dst_color_value, cBlendFactorNames, 19)];
-        const u8 src_alpha =
-            cBlendFactorValues[findNameIndex(src_alpha_value, cBlendFactorNames, 19)];
-        const u8 dst_alpha =
-            cBlendFactorValues[findNameIndex(dst_alpha_value, cBlendFactorNames, 19)];
+            const sead::SafeString src_color_value = getRenderInfoValue(findRenderInfo(
+                res_material, ModelSharedResource::getRenderInfoStateName(
+                                  ModelEnum::RenderInfoState::ColorBlendRgbSrcFunc)));
+            const sead::SafeString dst_color_value = getRenderInfoValue(findRenderInfo(
+                res_material, ModelSharedResource::getRenderInfoStateName(
+                                  ModelEnum::RenderInfoState::ColorBlendRgbDstFunc)));
+            const sead::SafeString src_alpha_value = getRenderInfoValue(findRenderInfo(
+                res_material, ModelSharedResource::getRenderInfoStateName(
+                                  ModelEnum::RenderInfoState::ColorBlendAlphaSrcFunc)));
+            const sead::SafeString dst_alpha_value = getRenderInfoValue(findRenderInfo(
+                res_material, ModelSharedResource::getRenderInfoStateName(
+                                  ModelEnum::RenderInfoState::ColorBlendAlphaDstFunc)));
 
-        target.sourceColorFactor = static_cast<sead::Graphics::BlendFactor>(src_color);
-        target.sourceAlphaFactor = static_cast<sead::Graphics::BlendFactor>(src_alpha);
-        target.destinationColorFactor = static_cast<sead::Graphics::BlendFactor>(dst_color);
-        target.destinationAlphaFactor = static_cast<sead::Graphics::BlendFactor>(dst_alpha);
+            const u8 src_color =
+                cBlendFactorValues[findNameIndex(src_color_value, cBlendFactorNames, 19)];
+            const u8 dst_color =
+                cBlendFactorValues[findNameIndex(dst_color_value, cBlendFactorNames, 19)];
+            const u8 src_alpha =
+                cBlendFactorValues[findNameIndex(src_alpha_value, cBlendFactorNames, 19)];
+            const u8 dst_alpha =
+                cBlendFactorValues[findNameIndex(dst_alpha_value, cBlendFactorNames, 19)];
 
-        const sead::SafeString color_op_value = getRenderInfoValue(
-            findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
-                                             ModelEnum::RenderInfoState::ColorBlendRgbOp)));
-        const sead::SafeString alpha_op_value = getRenderInfoValue(
-            findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
-                                             ModelEnum::RenderInfoState::ColorBlendAlphaOp)));
+            target.sourceColorFactor = static_cast<sead::Graphics::BlendFactor>(src_color);
+            target.sourceAlphaFactor = static_cast<sead::Graphics::BlendFactor>(src_alpha);
+            target.destinationColorFactor = static_cast<sead::Graphics::BlendFactor>(dst_color);
+            target.destinationAlphaFactor = static_cast<sead::Graphics::BlendFactor>(dst_alpha);
 
-        target.colorEquation = static_cast<sead::Graphics::BlendEquation>(
-            cBlendEquationValues[findNameIndex(color_op_value, cBlendEquationNames, 5)]);
-        target.alphaEquation = static_cast<sead::Graphics::BlendEquation>(
-            cBlendEquationValues[findNameIndex(alpha_op_value, cBlendEquationNames, 5)]);
+            const sead::SafeString color_op_value = getRenderInfoValue(
+                findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
+                                                 ModelEnum::RenderInfoState::ColorBlendRgbOp)));
+            const sead::SafeString alpha_op_value = getRenderInfoValue(
+                findRenderInfo(res_material, ModelSharedResource::getRenderInfoStateName(
+                                                 ModelEnum::RenderInfoState::ColorBlendAlphaOp)));
+
+            target.colorEquation = static_cast<sead::Graphics::BlendEquation>(
+                cBlendEquationValues[findNameIndex(color_op_value, cBlendEquationNames, 5)]);
+            target.alphaEquation = static_cast<sead::Graphics::BlendEquation>(
+                cBlendEquationValues[findNameIndex(alpha_op_value, cBlendEquationNames, 5)]);
+        }
     }
 
     // The pass the material belongs to. The pass also overrides the render state mode and sets
     // flags on the material.
     {
-        Mode mode = mRenderStateMode;
-        mMode = mode;
+        mRenderStateMode = mode;
         mPassType = static_cast<u8>(ModelEnum::PassType::NoSetting);
 
         const sead::SafeString value = getRenderInfoValue(
