@@ -89,7 +89,7 @@ public:
     u32 sub_7100FB9C2C() const;
     void sub_7100FBA9BC();
     void enableContactLayer(ContactLayer layer);
-    void sub_7100FBACE0(ContactLayer layer);
+    void disableContactLayer(ContactLayer layer);
     void sub_7100FBAD74();
     void resetRigidBodyMotion();
     /// Removes every rigid body set and rigid body of the instance from the physics world.
