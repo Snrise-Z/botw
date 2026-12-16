@@ -132,6 +132,10 @@ Controller::Input& Controller::getInput() {
     return mInput;
 }
 
+sead::Controller* Controller::getSeadController() const {
+    return nullptr;
+}
+
 bool Controller::isInputFlagSet(s64 value) const {
     return mInputFlags.isFlagSet(static_cast<u32>(value));
 }

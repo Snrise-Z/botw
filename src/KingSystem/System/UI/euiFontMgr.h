@@ -28,6 +28,11 @@ bool RegisterSlotForTexture(nn::gfx::DescriptorSlot* slot,
                             const nn::gfx::TTextureView<nn::gfx::ApiVariationNvn8>& view,
                             void* user_data);
 
+/// Releases the texture slots bound by RegisterSlotForTexture.
+void UnregisterSlotForTexture(nn::gfx::DescriptorSlot* slot,
+                              const nn::gfx::TTextureView<nn::gfx::ApiVariationNvn8>& view,
+                              void* user_data);
+
 /// Loads the UI fonts from the shared font archive and hands them out by name.
 class FontMgr {
     SEAD_SINGLETON_DISPOSER(FontMgr)

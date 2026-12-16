@@ -25,7 +25,8 @@ private:
         /* 0x18 */ uking::act::SpinLock mLock;
     };
 
-    // Unused by decompiled code; preserved so that the fields below keep their offsets.
+    // No function in the binary reads or writes these four bytes; they are real padding that
+    // keeps mMode at 0x38.
     /* 0x34 */ u32 _34;
     /// Mode the boss changed to.
     /* 0x38 */ u32 mMode;
