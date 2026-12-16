@@ -124,7 +124,7 @@ void PlacementMgr::x() {
     if (mFlags.isOn(MgrFlag::Paused))
         return;
 
-    mPlacementActors->x_9();
+    mPlacementActors->updateDeletedActorObjects();
     mIntTime++;
 
     f32 last_time = mTime;
