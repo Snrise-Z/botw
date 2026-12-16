@@ -27,11 +27,13 @@ protected:
     const float* mFinRotate_s{};
     // dynamic_param at offset 0xb0
     sead::Vector3f* mTargetPos_d{};
-    // 0xb8
+    // 0xb8: never read or written. The class reserves these 0x24 bytes for members that no
+    // function touches: the constructor only initialises the parameter pointers above and
+    // mRotSpeedVFR below, and neither this class nor its subclass SwimTurn refers to the region.
     u8 _b8[0x24];
     // 0xdc
     /// Smoothed rotation speed, the same kind of value as SwimRotateBase's; the original only
-    /// constructs it in this class.
+    /// constructs it in this class, and no code reads or writes it.
     ksys::VFRValue mRotSpeedVFR;
 };
 KSYS_CHECK_SIZE_NX150(SwimTurnBase, 0xe8);

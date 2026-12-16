@@ -72,6 +72,10 @@ void setPlayerLink(act::PlayerLink* link);
 void reportEmergencyHeapUse(sead::Heap* heap);
 
 // Frame calculation steps.
+// 0x0000007100f3d8c4
+void CalcMessageDispatcher();
+// 0x0000007100f3ed50
+void CalcWorldMgrPre();
 // 0x0000007100f3d534
 void CalcQuestAndEventAndActorDeleteOrPreload();
 // 0x0000007100f3d7e4
@@ -86,5 +90,7 @@ void CalcAttentionAndVibration();
 void CalcParticleAndBaseProcMgr();
 // 0x0000007100f3f070
 void CalcView1();
+// 0x0000007100f3eeac
+void CalcControllerAndUi();
 
 }  // namespace ksys

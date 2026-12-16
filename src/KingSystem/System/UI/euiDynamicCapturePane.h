@@ -49,14 +49,22 @@ public:
     void applyTextureInfoToMaterialForCalculate(nn::ui2d::Pane* pane, const nn::ui2d::Size& size,
                                                 s32 material_index);
 
-    nn::util::IntrusiveListNode m_Link;         // 0xe0
-    sead::BitFlag<u8> mCaptureFlags;            // 0xf0
-    u8 _f1[7];                                  // 0xf1
-    sead::Color4f* mClearColor;                 // 0xf8
-    agl::utl::MultiFilter* mMultiFilter;        // 0x100
-    nn::ui2d::TextureInfo mTextureInfo;         // 0x108
-    agl::TextureData* mTextureData;             // 0x120
-    agl::RenderBuffer mRenderBuffer;            // 0x128
+    /// Node in the list of dynamic capture panes that the current draw info has drawn.
+    nn::util::IntrusiveListNode m_Link;  // 0xe0
+    /// Capture state; uses the same bits as CapturePane's capture flags.
+    sead::BitFlag<u8> mCaptureFlags;  // 0xf0
+    u8 _f1[7];                        // 0xf1
+    /// Clear color of the capture; null when the pane's user data does not request one.
+    sead::Color4f* mClearColor;  // 0xf8
+    /// Filter applied to the capture before it is used as a texture, if any.
+    agl::utl::MultiFilter* mMultiFilter;  // 0x100
+    /// Texture info describing the most recently captured texture.
+    nn::ui2d::TextureInfo mTextureInfo;  // 0x108
+    /// The most recently captured texture.
+    agl::TextureData* mTextureData;  // 0x120
+    /// Render buffer the panes are captured into.
+    agl::RenderBuffer mRenderBuffer;  // 0x128
+    /// Render target of the capture; the render buffer draws into it.
     agl::RenderTargetColor mRenderTargetColor;  // 0x190
 
 private:
