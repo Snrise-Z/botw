@@ -72,7 +72,8 @@ void Actor::finalizeTalkActorMaybe() {
     if (getActorName() == "Self" || getActorName() == "Starter")
         return;
 
-    if (actor->getASList()->x_1(0, 0).findIndex("Sleep") == -1 && (demoFlags() & 0x4) == 0)
+    if (actor->getASList()->getCurrentASName(0, 0).findIndex("Sleep") == -1 &&
+        (demoFlags() & 0x4) == 0)
         actor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::InstEvent);
 }
 

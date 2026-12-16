@@ -143,7 +143,7 @@ bool ASList::finishParsing_() {
     return true;
 }
 
-bool ASList::m7_() {
+bool ASList::release_() {
     for (auto& as : mASDefines)
         as.as = nullptr;
 

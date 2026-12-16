@@ -31,7 +31,7 @@ bool ForbidComeback::observeActor(ksys::act::ActorLinkConstDataAccess* accessor)
 
     auto* actor = getActor();
     uking::act::PlayerBase::forbidComebackMaybe(player);
-    actor->m107();
+    actor->refreshState();
     return true;
 }
 

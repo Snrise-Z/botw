@@ -33,7 +33,7 @@ public:
 
     void m2() override;
     void destroy() override;
-    void m4() override;
+    void start() override;
     bool calc() override;
     void m6() override;
     void m7() override;

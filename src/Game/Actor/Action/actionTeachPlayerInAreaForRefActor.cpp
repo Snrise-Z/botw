@@ -38,7 +38,7 @@ void TeachPlayerInAreaForRefActor::enter_(ksys::act::ai::InlineParamPack* params
     if (!in_area_after)
         return;
 
-    mActor->m107();
+    mActor->refreshState();
 }
 
 void TeachPlayerInAreaForRefActor::leave_() {
@@ -67,7 +67,7 @@ void TeachPlayerInAreaForRefActor::calc_() {
     }
 
     mIsInArea = in_area;
-    mActor->m107();
+    mActor->refreshState();
 }
 
 // NON_MATCHING: PlayerInfo::getSomeProcLink and the map object accessors are not decompiled yet
