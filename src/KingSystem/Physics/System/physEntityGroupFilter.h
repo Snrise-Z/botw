@@ -15,7 +15,7 @@ public:
     u32 makeCollisionFilterInfo(u32 info, ContactLayer layer, GroundHit ground_hit) override;
     u32 makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit, bool unk) override;
     u32 makeRagdollCollisionFilterInfo(GroundHit ground_hit) override;
-    bool m8() override;
+    bool hasValidIndex() override;
 };
 
 class EntityGroupFilter : public GroupFilter {
@@ -143,7 +143,7 @@ inline u32 EntitySystemGroupHandler::makeRagdollCollisionFilterInfo(GroundHit gr
     return info.raw;
 }
 
-inline bool EntitySystemGroupHandler::m8() {
+inline bool EntitySystemGroupHandler::hasValidIndex() {
     return getIndex() > 0 && getIndex() < 0x400;
 }
 

@@ -6,7 +6,16 @@
 
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class Heap;
+class WorkerMgr;
+}  // namespace sead
+
 namespace gsys {
+
+class Model;
+class ModelScene;
+class ModelSceneContext;
 
 /// The job queue that drives the model update and render steps.
 class ModelJobQueue : public sead::hostio::Node {
@@ -26,8 +35,24 @@ public:
     };
     KSYS_CHECK_SIZE_NX150(Job, 0x30);
 
+    void initialize(ModelScene* scene, u32 num_views, int a, int b, int c, int d, sead::Heap* heap,
+                    sead::Heap* heap2);
+    void update();
+
+    void bind(Model* model);
+    void unbind(Model* model);
+    void clear();
+    void swapDrawList();
+    void changeRequestFlag(bool a, bool b, bool c);
+    void calc(bool param);
+    void calcViewData(const ModelScene& scene, const ModelSceneContext& context);
+
     /// Runs the queue step described by `type` / `phase` for the given range of items.
     void invoke_(s32 type, s32 phase, s32 begin_index, s32 end_index);
+
+private:
+    u8 _8[0x170 - 0x8];
 };
+KSYS_CHECK_SIZE_NX150(ModelJobQueue, 0x170);
 
 }  // namespace gsys

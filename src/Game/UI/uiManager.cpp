@@ -66,8 +66,8 @@ void Manager::init(sead::Heap* heap) {
     ksys::ui::sIsUiMenuModeActive = reinterpret_cast<void*>(&isUiMenuModeActive);
     ksys::ui::sRequestPouchMenuOpen = reinterpret_cast<void*>(&requestPouchMenuOpen);
     ksys::ui::sRequestItemMenuOpen = reinterpret_cast<void*>(&requestItemMenuOpen);
-    ksys::ui::sCalcFrame = reinterpret_cast<void*>(&FUN_7100a941b4);
-    ksys::ui::sAdvanceMenuCloseState = reinterpret_cast<void*>(&FUN_7100a941cc);
+    ksys::ui::sCalcFrame = reinterpret_cast<void*>(&uking::ui::calcFrame);
+    ksys::ui::sAdvanceMenuCloseState = reinterpret_cast<void*>(&uking::ui::advanceMenuCloseState);
     ksys::ui::sCreateAndLoadScreenIfNeededImpl =
         reinterpret_cast<void*>(&createAndLoadScreenIfNeededImpl);
     ksys::ui::sIsScreenInStageUnloadListImpl =
@@ -75,15 +75,15 @@ void Manager::init(sead::Heap* heap) {
     ksys::ui::sIsResidentScreenImplMaybe = reinterpret_cast<void*>(&isResidentScreenImplMaybe);
     ksys::ui::sSetPauseState = reinterpret_cast<void*>(&setPauseState);
     ksys::ui::sIsUiManagerPaused = reinterpret_cast<void*>(&isUiManagerPaused);
-    ksys::ui::sCloseScreensMaybe = reinterpret_cast<void*>(&FUN_7100a941ec);
+    ksys::ui::sSetScreensUpdateEnabled = reinterpret_cast<void*>(&setScreensUpdateEnabled);
     ksys::ui::sGetCookEffectItemNameMessage =
         reinterpret_cast<void*>(&getCookEffectItemNameMessage);
     ksys::ui::sIsDebugBoardInactiveMaybe = reinterpret_cast<void*>(&isDebugBoardInactiveMaybe);
-    ksys::ui::sStopEventDemoMaybe = reinterpret_cast<void*>(&FUN_7100a94460);
+    ksys::ui::sStopEventDemoMaybe = reinterpret_cast<void*>(&uking::ui::stopEventDemo);
     ksys::ui::sEncodeScreenshotJpeg = reinterpret_cast<void*>(&encodeScreenshotJpeg);
     ksys::ui::sClearUiControllerInputMaybe = reinterpret_cast<void*>(&clearUiControllerInputMaybe);
     ksys::ui::sControllerDebugDisplay = reinterpret_cast<void*>(&controllerDebugDisplay);
-    ksys::ui::sOpenScreen51Maybe = reinterpret_cast<void*>(&FUN_7100aa9748);
+    ksys::ui::sSetOpTextScreenTextType = reinterpret_cast<void*>(&setOpTextScreenTextType);
     ksys::ui::sCloseFadeStatusScreenImpl = reinterpret_cast<void*>(&closeFadeStatusScreenImpl);
     ksys::ui::sSetErrorViewerOpen = reinterpret_cast<void*>(&setErrorViewerOpen);
     ksys::ui::sIsStableNpcOrHorseGodActor = reinterpret_cast<void*>(&isStableNpcOrHorseGodActor);
@@ -249,5 +249,8 @@ void Manager::init(sead::Heap* heap) {
 
     setRenderLayerFlag(8, true);
 }
+
+// The original method is empty: it only returns.
+void Manager::stopEventDemo() {}
 
 }  // namespace uking::ui
