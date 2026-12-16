@@ -1,5 +1,10 @@
 #include "Game/Actor/Action/actionLandRagdoll.h"
 
+#include <prim/seadRuntimeTypeInfo.h>
+#include "Game/Actor/actActorUtil.h"
+#include "Game/Actor/actDynamicActor.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 LandRagdoll::LandRagdoll(const InitArg& arg) : Ragdoll(arg) {}
@@ -16,6 +21,11 @@ void LandRagdoll::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void LandRagdoll::leave_() {
     Ragdoll::leave_();
+
+    if (auto* actor = sead::DynamicCast<ksys::act::Actor>(mActor))
+        static_cast<uking::act::DynamicActor*>(actor)->setRagdollMode(true);
+
+    uking::act::addTgtRigidBodiesToWorld(mActor);
 }
 
 void LandRagdoll::loadParams_() {
