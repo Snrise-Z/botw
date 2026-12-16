@@ -15,7 +15,7 @@ namespace uking::ai {
 /// and carries a 3D vector, a float and a bool, all of which are copied into this receiver.
 class MessageReceiverBlowOffSpin : public uking::act::MessageReceiverLink {
 public:
-    ~MessageReceiverBlowOffSpin() override;
+    ~MessageReceiverBlowOffSpin() override = default;
 
     int receive(const ksys::Message& message) override;
     void resetPayload() override;
