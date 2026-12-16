@@ -32,8 +32,8 @@ inline LocationalLight::~LocationalLight() = default;
 
 /// Removes a light from the manager's registration list.
 ///
-/// This is a free function in the original; the list it receives is the manager's list at
-/// LocationalLightMgr::mList.
+/// This is a free function in the original; the list it receives is the manager's depth cube
+/// list (LocationalLightMgr::getList() / mDepthCubes).
 bool unregisterLocationalLight(void* list, void* light);
 
 }  // namespace ksys::gfx

@@ -1367,10 +1367,21 @@ target_sources(uking PRIVATE
   aiMessageReceiverHorseRideChargeFail.h
   aiMessageReceiverHorseRideChaseFail.cpp
   aiMessageReceiverHorseRideChaseFail.h
+  aiMessageReceiverHorseRideMoveToFail.cpp
   aiMessageReceiverHorseRideMoveToFail.h
+  aiMessageReceiverHorseRideMoveToFinish.cpp
   aiMessageReceiverHorseRideMoveToFinish.h
+  aiMessageReceiverHorseRideTurnFail.cpp
   aiMessageReceiverHorseRideTurnFail.h
+  aiMessageReceiverHorseRideTurnFinish.cpp
   aiMessageReceiverHorseRideTurnFinish.h
+  aiMessageReceiverLaunchUp.cpp
+  aiMessageReceiverLaunchUp.h
+  aiMessageReceiverLifted.cpp
+  aiMessageReceiverLifted.h
+  aiMessageReceiverNestSwarmMaybe.cpp
+  aiMessageReceiverNestSwarmMaybe.h
+  aiMessageReceiverOpenDoor.cpp
   aiMessageReceiverOpenDoor.h
   aiMessageReceiverPreyDead.h
   aiMessageReceiverPullOutTreeReady.h
