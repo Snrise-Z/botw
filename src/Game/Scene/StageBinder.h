@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadSafeString.h>
 
 #include "KingSystem/Utils/Types.h"
 
@@ -31,19 +32,25 @@ public:
     /// Whether the binder has a save slot.
     virtual bool hasSaveSlotMaybe() const = 0;
     /// A map name; binders without one return an empty string.
-    virtual const char* getMapName() const = 0;
+    virtual const sead::SafeString& getMapName() const = 0;
     /// A map area; binders without one return an empty string.
-    virtual const char* getMapArea() const = 0;
-    virtual const char* m10() const = 0;
+    virtual const sead::SafeString& getMapArea() const = 0;
+    virtual const sead::SafeString& m10() const = 0;
     virtual s32 getStartType() const = 0;
     virtual bool isTriggeredByStageSelect() const = 0;
 
 private:
-    /// Owned helper object; the base destructor releases it.
-    /* 0x08 */ void* mData = nullptr;
-    /* 0x10 */ u8 _10[0x10];
+    /// Owned helper object that the destructor releases through its virtual interface.
+    class Data {
+    public:
+        virtual ~Data() = default;
+        virtual void m2() = 0;
+        virtual void release() = 0;
+    };
+
+    /* 0x08 */ Data* mData = nullptr;
 };
-KSYS_CHECK_SIZE_NX150(StageBinder, 0x20);
+KSYS_CHECK_SIZE_NX150(StageBinder, 0x10);
 
 /// Creates and initialises the stage binder used for the title screen.
 /// The body (0x71007b8bec) has not been decompiled yet; only its signature is known.

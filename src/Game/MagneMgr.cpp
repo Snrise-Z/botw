@@ -268,59 +268,6 @@ bool MagneMgr::isMagneTargetInRange() const {
     return mIsTargetInRange;
 }
 
-namespace {
-
-xlink2::EventELink::DelayEmitParam* getDelayEmitParam(xlink2::Event* event) {
-    return reinterpret_cast<xlink2::EventELink::DelayEmitParam*>(reinterpret_cast<u8*>(event) +
-                                                                 sizeof(xlink2::Event));
-}
-
-bool isHandleValid(xlink2::HandleELink& handle) {
-    auto* event = handle.getEvent();
-    return event != nullptr && event->getCreateId() == static_cast<s32>(handle.getCreateId());
-}
-
-/// Points an emitted ELink event at `mtx` and gives it a uniform scale of 1.
-void setEffectMtx(xlink2::HandleELink& handle, const sead::Matrix34f& mtx) {
-    if (!isHandleValid(handle))
-        return;
-
-    auto* param = getDelayEmitParam(handle.getEvent());
-    param->matrix34f = mtx;
-    param->scale.set(1.0f, 1.0f, 1.0f);
-    param->flag1.setBit(3);
-}
-
-/// Writes the two components of the emitter's emission scale that flag bit 10 applies (the third
-/// component is left as-is).
-void setEmissionScale(xlink2::EventELink::DelayEmitParam* param, f32 x, f32 y) {
-    auto& emissionScale = *reinterpret_cast<sead::Vector3f*>(&param->emissionIntervalScale + 4);
-    emissionScale.x = x;
-    emissionScale.y = y;
-    param->flag1.setBit(10);
-}
-
-void setEmissionScale(xlink2::HandleELink& handle, f32 x, f32 y) {
-    if (!isHandleValid(handle))
-        return;
-
-    setEmissionScale(getDelayEmitParam(handle.getEvent()), x, y);
-}
-
-void setEmitterRadiusParam(xlink2::HandleELink& handle, s32 value) {
-    if (!isHandleValid(handle))
-        return;
-
-    auto* param = getDelayEmitParam(handle.getEvent());
-    if (!param->_0xf8)
-        return;
-
-    // _0xf8 is an unmodelled emitter object; only its radius field at 0x18 is used here.
-    *reinterpret_cast<s32*>(reinterpret_cast<u8*>(param->_0xf8) + 0x18) = value;
-}
-
-}  // namespace
-
 void MagneMgr::emitMagneConnectEffect() {
     xlink2::Event* event = mConnectEffect.getEvent();
     if (event && event->getCreateId() == mConnectEffect.getCreateId())
@@ -328,15 +275,6 @@ void MagneMgr::emitMagneConnectEffect() {
 
     mConnectEffect = ksys::eft::searchAndEmitELink(
         ksys::reaction::ReactionMgr::instance()->getHitProc(), "MagneConnect");
-}
-
-// NON_MATCHING: the compiler gives the three validity checks separate return blocks instead of
-// merging them into the single epilogue the original used; the control flow and the emitted
-// effect parameter writes are identical.
-void MagneMgr::setMagneConnectEffectMtx(const sead::Matrix34f& mtx, f32 radius) {
-    setEffectMtx(mConnectEffect, mtx);
-    setEmissionScale(mConnectEffect, 1.0f, radius);
-    setEmitterRadiusParam(mConnectEffect, static_cast<s32>(_13c));
 }
 
 void MagneMgr::fadeMagneConnectEffect() {
