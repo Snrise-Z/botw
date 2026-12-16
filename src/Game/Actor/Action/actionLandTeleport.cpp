@@ -30,4 +30,8 @@ void LandTeleport::calc_() {
     TeleportBase::calc_();
 }
 
+sead::Vector3f* LandTeleport::getTeleportPos() {
+    return &mTeleportPos;
+}
+
 }  // namespace uking::action

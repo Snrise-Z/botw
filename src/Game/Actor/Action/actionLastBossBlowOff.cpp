@@ -12,6 +12,7 @@ bool LastBossBlowOff::init_(sead::Heap* heap) {
 
 void LastBossBlowOff::enter_(ksys::act::ai::InlineParamPack* params) {
     BlownOff::enter_(params);
+    mTimer.reset(static_cast<f32>(*mTime_s));
 }
 
 void LastBossBlowOff::leave_() {
@@ -22,8 +23,17 @@ void LastBossBlowOff::loadParams_() {
     BlownOff::loadParams_();
 }
 
+s32 LastBossBlowOff::getTime() {
+    return static_cast<s32>(mTimer.value);
+}
+
+bool LastBossBlowOff::shouldForceFinish() {
+    return Ragdoll::shouldForceFinish();
+}
+
 void LastBossBlowOff::calc_() {
     BlownOff::calc_();
+    mTimer.update();
 }
 
 }  // namespace uking::action
