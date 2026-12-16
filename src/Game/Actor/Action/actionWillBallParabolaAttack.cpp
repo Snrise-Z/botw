@@ -1,5 +1,9 @@
 #include "Game/Actor/Action/actionWillBallParabolaAttack.h"
 
+#include "Game/Actor/actActorUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+
 namespace uking::action {
 
 WillBallParabolaAttack::WillBallParabolaAttack(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -15,7 +19,8 @@ void WillBallParabolaAttack::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void WillBallParabolaAttack::leave_() {
-    ksys::act::ai::Action::leave_();
+    if (auto* body = getActor()->getMainBody())
+        body->setGravityFactor(mOldGravityFactor);
 }
 
 void WillBallParabolaAttack::loadParams_() {
@@ -27,7 +32,12 @@ void WillBallParabolaAttack::loadParams_() {
 }
 
 void WillBallParabolaAttack::calc_() {
-    ksys::act::ai::Action::calc_();
+    auto* actor = getActor();
+    if (actor->getVelocity().y < 0.0f)
+        mIsFalling = true;
+
+    if (mIsFalling && uking::act::isBgGroundHit(actor, false))
+        setFinished();
 }
 
 }  // namespace uking::action
