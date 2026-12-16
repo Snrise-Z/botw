@@ -117,7 +117,7 @@ int Actor::handleMessage(const Message& message) {
     case HandleMessageResult::Handled:
         return 1;
     case HandleMessageResult::HandledAndRefreshState:
-        m107();
+        requestUpdate();
         return 1;
     }
 }

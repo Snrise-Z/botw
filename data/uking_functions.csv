@@ -77973,7 +77973,7 @@ Address,Quality,Size,Name
 0x0000007100e26c38,O,000064,_ZN5uking3act9AreaActor12setUpColBodyEPN4ksys4phys9RigidBodyE
 0x0000007100e26c78,O,000124,_ZN5uking3act9AreaActor17setUpMaterialMaskEv
 0x0000007100e26cf4,O,000008,_ZNK5uking3act9AreaActor15getContactLayerEv
-0x0000007100e26cfc,O,000008,_ZN5uking3act9AreaActor4m153Ev
+0x0000007100e26cfc,O,000008,_ZN5uking3act9AreaActor12getRigidBodyEv
 0x0000007100e26d04,O,000244,_ZN5uking3act9AreaActor11getField848ERKN4ksys3act24ActorLinkConstDataAccessE
 0x0000007100e26df8,O,000244,_ZN5uking3act9AreaActor24getContactPointInfoMaybeERKN4ksys3act24ActorLinkConstDataAccessE
 0x0000007100e26eec,U,000280,
@@ -92594,7 +92594,7 @@ Address,Quality,Size,Name
 0x00000071011c9880,U,000120,Actor::x_15
 0x00000071011c98f8,U,000108,
 0x00000071011c9964,U,000120,
-0x00000071011c99dc,U,000172,Actor::x_14
+0x00000071011c99dc,U,000172,Actor::setVelocityControlEnabled
 0x00000071011c9a88,U,000024,
 0x00000071011c9aa0,U,000348,ksys::act::Actor::createXlinkInstance
 0x00000071011c9bfc,O,000132,_ZNK4ksys3act5Actor13getUniqueNameEv
@@ -92643,7 +92643,7 @@ Address,Quality,Size,Name
 0x00000071011cde04,U,000196,ksys::act::Actor::shouldSkipJobPush_
 0x00000071011cdec8,U,000268,Actor::prePushJob2
 0x00000071011cdfd4,U,000096,Actor::prePushJob1
-0x00000071011ce034,U,000036,Actor::x_16
+0x00000071011ce034,U,000036,Actor::handleFadeAndDeleteDistance
 0x00000071011ce058,U,000196,ksys::act::Actor::deleteAfterCreatingDropsIfNeeded
 0x00000071011ce11c,U,000232,Actor::x_48
 0x00000071011ce204,U,000008,
@@ -92720,7 +92720,7 @@ Address,Quality,Size,Name
 0x00000071011d7c68,U,000444,ksys::act::Actor::updateMtxFromPhysics
 0x00000071011d7e24,U,000068,
 0x00000071011d7e68,U,000068,
-0x00000071011d7eac,U,000024,ksys::act::Actor::x_20
+0x00000071011d7eac,U,000024,ksys::act::Actor::hasPhysicsBody
 0x00000071011d7ec4,U,000248,
 0x00000071011d7fbc,U,000084,ksys::act::Actor::findPhysicsBodyByName
 0x00000071011d8010,U,000056,ksys::act::Actor::getRigidBodyByName
@@ -92743,7 +92743,7 @@ Address,Quality,Size,Name
 0x00000071011d8bcc,U,000492,
 0x00000071011d8db8,U,000128,Actor::resetPlacementObj
 0x00000071011d8e38,U,000244,Actor::m118
-0x00000071011d8f2c,U,000024,Actor::m107
+0x00000071011d8f2c,U,000024,Actor::requestUpdate
 0x00000071011d8f44,U,000016,
 0x00000071011d8f54,U,000008,ksys::act::Actor::m53
 0x00000071011d8f5c,U,000136,Actor::m52

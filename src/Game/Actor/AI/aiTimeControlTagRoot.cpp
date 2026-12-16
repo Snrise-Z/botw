@@ -40,7 +40,7 @@ void TimeControlTagRoot::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void TimeControlTagRoot::calc_() {
-    mActor->m107();
+    mActor->requestUpdate();
 
     if (isTimeConditionMet()) {
         if (isCurrentChild("Off"))

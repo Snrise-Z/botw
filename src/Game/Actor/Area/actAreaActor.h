@@ -94,8 +94,9 @@ public:
     virtual void setUpMaterialMask();
     virtual void setUpContactLayers();
     virtual ksys::phys::ContactLayer getContactLayer() const;
-    // Unknown getter that always returns nullptr for areas.
-    virtual ksys::phys::RigidBody* m153();
+    /// Returns the rigid body that generic systems should use for this actor. Areas have no
+    /// single body, so this always returns nullptr.
+    virtual ksys::phys::RigidBody* getRigidBody();
 
     /// Returns the collision info of the actor acquired by the accessor, or nullptr if there is
     /// none. Used by the area observers.
