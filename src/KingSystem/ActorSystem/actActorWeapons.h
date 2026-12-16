@@ -34,6 +34,9 @@ public:
     /// Returns the weapon equipped in `index`, if it is a usable weapon.
     WeaponBase* getEquippedWeapon(s32 index) const;
 
+    /// Sets whether the weapon actor in slot @a index is active.
+    void setSlotActive(s32 index, bool is_active) { mLinks[index].mIsActive = is_active; }
+
     /// Creates a weapon with the given name and equips it in the given slot.
     virtual bool m0(s32 index, const char* name, const sead::Matrix34f& mtx, bool a, bool b);
 
