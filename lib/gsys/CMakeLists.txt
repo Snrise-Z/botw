@@ -137,6 +137,7 @@ add_library(gsys OBJECT
   include/nn/g3d/AnimObjBufferInfo.h
   include/nn/g3d/BoneVisibilityAnimObj.h
   include/nn/g3d/MaterialAnimObj.h
+  include/nn/g3d/ModelAnimObj.h
   include/nn/g3d/ModelObjResView.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
@@ -229,6 +230,7 @@ add_library(gsys OBJECT
   src/gsys/gsysParticleConfig.cpp
   src/gsys/gsysParticleMgr.cpp
   src/gsys/gsysParticleScene.cpp
+  src/gsys/gsysPartialSkeletalAnmBase.cpp
   src/gsys/gsysPartialSkeletalAnmEx.cpp
   src/gsys/gsysPointLight.cpp
   src/gsys/gsysProcessMeter.cpp
