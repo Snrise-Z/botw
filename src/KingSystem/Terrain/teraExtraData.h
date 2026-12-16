@@ -15,14 +15,19 @@ constexpr s32 cExtraDataRefNum = 16;
 /// One of the references an extra data entry points at. Entries are created by 0x710111a4dc from
 /// the child elements of the extra data XML and filled in by 0x71012ff698.
 struct ExtraDataRef {
-    /// Link used while the reference sits in the entry's free list.
+    /// Link used while the reference sits in the entry's free list. Once the reference is handed
+    /// out, the same word holds its index into the resource table instead (see 0x710110d528).
     ExtraDataRef* mNext;     // 0x00
     sead::SafeString mName;  // 0x08
-    /// Only written by 0x71012ff698; their meaning is not known yet.
-    f32 _18;  // 0x18
-    f32 _1c;  // 0x1c
-    f32 _20;  // 0x20
-    s32 _24;  // 0x24
+    /// Placement weight, filled in from the "ratio" attribute of the extra data XML. Consumers
+    /// such as 0x710110d320 use it to distribute the entry's unit budget over its references.
+    f32 mRatio;  // 0x18
+    /// Lower bound of the placement scale, from the "scale_min" attribute.
+    f32 mScaleMin;  // 0x1c
+    /// Width of the placement scale range, from the "scale_range" attribute.
+    f32 mScaleRange;  // 0x20
+    /// Zeroed when the reference is filled in; no code reads it yet.
+    s32 mFlags;  // 0x24
 };
 KSYS_CHECK_SIZE_NX150(ExtraDataRef, 0x28);
 
@@ -34,7 +39,8 @@ public:
 
 private:
     /// Filled in from the "id" attribute of the extra data XML (see 0x710111a4dc).
-    u16 mId;       // 0x00
+    u16 mId;  // 0x00
+    /// Padding so that mName starts at an 8-byte boundary; no code touches it.
     u8 _02[0x06];  // 0x02
     /// Filled in from the "name" attribute of the extra data XML.
     sead::FixedSafeString<128> mName;  // 0x08
@@ -52,8 +58,8 @@ private:
     sead::StorageFor<ExtraDataRef> mRefStorage[cExtraDataRefNum];  // 0xc8
     /// Pointer buffer backing mRefs.
     ExtraDataRef* mRefPointers[cExtraDataRefNum];  // 0x348
-    /// Flags word, zeroed by the constructor. 0x710111a4dc sets bit 0 from an XML attribute whose
-    /// name has not been cross-checked yet.
+    /// Flags word, zeroed by the constructor. 0x710111a4dc sets bit 0 when the element's
+    /// "scale_random" attribute is "true".
     u32 mFlags;                // 0x3c8
     sead::ListNode mListNode;  // 0x3d0
 };

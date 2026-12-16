@@ -15,7 +15,8 @@ class GameToolBase;
 
 namespace gsys {
 class ModelScene;
-}
+class ModelUnitCallbackArg;
+}  // namespace gsys
 
 namespace ksys::act {
 class Actor;
@@ -75,6 +76,9 @@ public:
     void incrementCounter();
     void x();
     void auto5();
+    /// Updates the clustered renderer around @a pos.
+    void auto6(f32 dist, const sead::Vector3f& pos, bool x,
+               sead::IDelegate1<const gsys::ModelUnitCallbackArg&>* callback);
     void auto16();
     bool someFlagCheck() const;
 

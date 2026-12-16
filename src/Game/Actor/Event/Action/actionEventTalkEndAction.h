@@ -17,6 +17,9 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Set once the message dialog has been asked to close.
+    /* 0x1c */ bool mCloseRequested = false;
 };
 
 }  // namespace uking::action

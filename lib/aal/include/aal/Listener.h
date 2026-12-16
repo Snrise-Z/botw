@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadListImpl.h>
+#include <math/seadMatrix.h>
 #include <math/seadVectorFwd.h>
 
 #include "aal/ListenerDirectivity.h"
@@ -26,7 +27,14 @@ public:
 private:
     u8 _e8[0xf0 - 0xe8];         // 0x0e8 (members not modelled yet)
     bool mIsDirectivityEnabled;  // 0x0f0
-    u8 _f1[0x1b0 - 0xf1];        // 0x0f1 (members not modelled yet)
+    u8 _f1[0x130 - 0xf1];        // 0x0f1 (members not modelled yet)
+
+public:
+    /// The listener's world transform; its translation is the listener's position.
+    sead::Matrix34f mMatrix;  // 0x130
+
+private:
+    u8 _160[0x1b0 - 0x160];  // 0x160 (members not modelled yet)
 
 public:
     Listener();

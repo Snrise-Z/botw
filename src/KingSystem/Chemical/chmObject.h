@@ -34,6 +34,9 @@ public:
     f32 getBuoyancy() const { return mBuoyancy; }
     void setBuoyancy(f32 buoyancy) { mBuoyancy = buoyancy; }
 
+    /// Returns how strongly the object's element is currently active; positive when it is active.
+    f32 getElementLevel() const { return mElementLevel; }
+
 private:
     void clear();
 
@@ -87,9 +90,12 @@ private:
     u32 _194[2] = {};                            // 0x194
     u32 _19c[2] = {};                            // 0x19c
     u8 _1a4 = 0xff;                              // 0x1a4
-    alignas(8) u8 _1a8[0x80] = {};               // 0x1a8
-    u8 _228[8];                                  // 0x228
-    u32 _230 = 0;                                // 0x230
+    alignas(8) u8 mElementStateData[0x10] = {};  // 0x1a8 (not modelled yet)
+    /// How strongly the object's element (fire, water, electricity, ...) is currently active.
+    f32 mElementLevel = 0.0f;            // 0x1b8
+    u8 mElementStateBuffers[0x6c] = {};  // 0x1bc (not modelled yet)
+    u8 _228[8];                          // 0x228
+    u32 _230 = 0;                        // 0x230
 };
 KSYS_CHECK_SIZE_NX150(Object, 0x238);
 

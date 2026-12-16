@@ -27,7 +27,7 @@ public:
 
     /// Copies the message's sender link and marks the binder as attending if the message is one
     /// of the player attention messages, regardless of the currently selected action code.
-    int receiveAnyPlayerAttentionMessageMaybe(const ksys::Message& message);
+    bool receiveAnyPlayerAttentionMessageMaybe(const ksys::Message& message);
 
     /// Replaces the pending action code with the action code of the given actor's first enabled
     /// attention client whose action code is an interaction the binder can handle. Does nothing
