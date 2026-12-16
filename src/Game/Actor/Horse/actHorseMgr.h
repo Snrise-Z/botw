@@ -77,6 +77,9 @@ public:
     /// Fills @a params with the creation parameters of the currently owned horse and returns its
     /// actor name, or nullptr if there is no valid owned horse.
     const char* getActiveHorseCreateParams(ksys::act::InstParamPack& params);
+
+    /// Returns the player's currently owned horse actor, or nullptr if it has not been created.
+    HorseBase* getActiveHorse();
     /// Returns the reins model name of the currently owned horse, or nullptr.
     const char* getActiveHorseReinsName();
     /// Returns the saddle model name of the currently owned horse, or nullptr.
@@ -205,5 +208,13 @@ private:
     alignas(8) u8 mCallState[0x50];  // 0x270
 };
 KSYS_CHECK_SIZE_NX150(HorseMgr, 0x2c0);
+
+/// Returns the reins model name for the given ridden animal type, or the empty string if the
+/// type has no reins model.
+const sead::SafeString* getHorseReinsNameByType(s32 type);
+
+/// Returns the saddle model name for the given ridden animal type, or the empty string if the
+/// type has no saddle model.
+const sead::SafeString* getHorseSaddleNameByType(s32 type);
 
 }  // namespace uking::act

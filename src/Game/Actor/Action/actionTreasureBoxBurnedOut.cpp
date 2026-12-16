@@ -107,7 +107,7 @@ void TreasureBoxBurnedOut::enter_(ksys::act::ai::InlineParamPack* params) {
             effect.setMtx(mtx);
         }
 
-        actor->getXLink()->x_3();
+        actor->getXLink()->refreshEffects();
     }
 }
 

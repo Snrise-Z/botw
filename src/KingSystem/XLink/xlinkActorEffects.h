@@ -26,7 +26,7 @@ public:
     void setSLinkAssetInfoReader(aal::IAssetInfoReadable* reader);
 
     /// Refreshes the actor's effects after the ELink/SLink assets changed.
-    void x_3();
+    void refreshEffects();
 
     /// Resets the actor's ELink events.
     void resetELinkEvents();

@@ -16,16 +16,18 @@ class CharacterController {
 public:
     void sub_7100F5EC30();
     void sub_7100F5EC44();
-    void sub_7100F60604();
+    /// Sets the contact of the controller's rigid body to none and notifies its contact helper.
+    /// The body (0x7100f60604) has not been decompiled yet; only its signature is known.
+    void setContactNone();
     /// Sets the controller's transform to @a mtx.
     /// The body (0x7100f60500) has not been decompiled yet; only its signature is known.
     void sub_7100F60500(const sead::Matrix34f& mtx);
     /// Sets the controller's scale.
     /// The body (0x7100f5e95c) has not been decompiled yet; only its signature is known.
     void sub_7100F5E95C(f32 scale);
-    /// Sets the controller's rigid body fixed state.
+    /// Sets the controller's rigid body fixed state and updates the controller's fixed flag.
     /// The body (0x7100f62bc0) has not been decompiled yet; only its signature is known.
-    void sub_7100F62BC0(bool fixed);
+    void setFixed(bool fixed);
     /// Enabled or disabled character state changes for free-moving demos.
     /// The body (0x7100f5f458) has not been decompiled yet; only its signature is known.
     void sub_7100F5F458(u64 state);

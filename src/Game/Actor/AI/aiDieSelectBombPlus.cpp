@@ -22,4 +22,18 @@ void DieSelectBombPlus::loadParams_() {
     DieSelect::loadParams_();
 }
 
+void DieSelectBombPlus::changeToDieState(s32 reaction_type, s32 damage_type, bool sp_hit,
+                                         bool silent_kill) {
+    if (reaction_type == 4) {
+        changeChild("爆死");
+        return;
+    }
+
+    DieSelect::changeToDieState(reaction_type, damage_type, sp_hit, silent_kill);
+}
+
+void DieSelectBombPlus::calc_() {
+    DieSelect::calc_();
+}
+
 }  // namespace uking::ai
