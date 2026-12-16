@@ -3,7 +3,7 @@
 #include <common/aglRenderBuffer.h>
 #include <common/aglTextureData.h>
 #include <math/seadMathCalcCommon.h>
-#include <nn/ui2d/ui2d_LayoutSizeView.h>
+#include <nn/ui2d/ui2d_Layout.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 #include <nn/ui2d/ui2d_Window.h>
 #include <utility/aglDynamicTextureAllocator.h>
@@ -100,12 +100,14 @@ void FrameBufferMultiFilter::applyTextureDataToPictureMaterial(PictureEx* pictur
     const u32 height = static_cast<u32>(sead::Mathi::max(static_cast<s32>(view->getMinHeight_()),
                                                          static_cast<s32>(view->mSurface.mHeight)));
 
-    const auto* layout = reinterpret_cast<const nn::ui2d::LayoutSizeView*>(draw_info.mLayout);
-    if (static_cast<u32>(layout->mWidth) == width && static_cast<u32>(layout->mHeight) == height)
+    const nn::ui2d::Size& layout_size = draw_info.mLayout->GetSize();
+    if (static_cast<u32>(layout_size.width) == width &&
+        static_cast<u32>(layout_size.height) == height)
         return;
 
-    material->getTexMatrix()[mMaterialIndex].mScaleX = static_cast<f32>(width) / layout->mWidth;
-    material->getTexMatrix()[mMaterialIndex].mScaleY = static_cast<f32>(height) / layout->mHeight;
+    material->getTexMatrix()[mMaterialIndex].mScaleX = static_cast<f32>(width) / layout_size.width;
+    material->getTexMatrix()[mMaterialIndex].mScaleY =
+        static_cast<f32>(height) / layout_size.height;
 }
 
 void FrameBufferMultiFilter::applyTextureDataToWindowMaterial(WindowEx* window,
