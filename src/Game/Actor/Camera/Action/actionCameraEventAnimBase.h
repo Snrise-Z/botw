@@ -22,7 +22,7 @@ protected:
     virtual void resetElapsedTime();
     virtual void updateElapsedTime();
     virtual f32 getElapsedTime() const;
-    virtual void getSceneName(sead::BufferedSafeString* name) const;
+    virtual void getSceneName(sead::BufferedSafeString* name);
     virtual bool isAbsolute() const;
 
     virtual u8 getTargetActor() const;
