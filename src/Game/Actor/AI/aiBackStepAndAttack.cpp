@@ -18,8 +18,8 @@ bool BackStepAndAttack::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
 
-// NON_MATCHING: the child parameter pack, the "TargetPos" key and the backstep position are
-// assigned to different stack slots than in the original; everything else is identical.
+// NON_MATCHING: only the frame offsets of the child parameter pack, the "TargetPos" key and the
+// backstep position differ from the original.
 void BackStepAndAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     mBackStepCount = 0;
     mTurnCount = 0;
@@ -56,8 +56,8 @@ void BackStepAndAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     changeChild("回転", &child_params);
 }
 
-// NON_MATCHING: the child parameter packs, the "TargetPos" key and the backstep position are
-// assigned to different stack slots than in the original; everything else is identical.
+// NON_MATCHING: only the frame offsets of the child parameter packs, the "TargetPos" key and the
+// backstep position, and where the child's vtable pointer is reloaded, differ from the original.
 void BackStepAndAttack::calc_() {
     auto* child = getCurrentChild();
     if (child->isFinished() || child->isFailed()) {
@@ -71,14 +71,14 @@ void BackStepAndAttack::calc_() {
             return;
         }
     } else {
+        child->isChangeable();
+
         // Keep the running child pointed at the target. The backstep child keeps using the
         // position that was found when it was entered.
-        if (child->isChangeable()) {
-            if (isCurrentChild("バックステップ"))
-                return;
+        if (isCurrentChild("バックステップ"))
+            return;
 
-            getCurrentChild()->setDynamicParam(*mTargetPos_d, "TargetPos");
-        }
+        getCurrentChild()->setDynamicParam(*mTargetPos_d, "TargetPos");
         return;
     }
 
