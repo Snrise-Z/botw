@@ -84,7 +84,9 @@ public:
     /// Deletes the drop data.
     void destroy();
 
-    /* 0x08 */ u32 _8 = 0;
+    /// Drop-processing state. handleInstantKillDamageType28() stores 1 after the instant-kill
+    /// drop handling has run; calcDamage() skips its drop handling while the state is 1 or 2.
+    /* 0x08 */ u32 mDropState = 0;
     /// Drop conditions; bit 7 is set by enemy death actions to force the actor to drop its items.
     /* 0x0c */ sead::BitFlag16 mFlags{};
 
