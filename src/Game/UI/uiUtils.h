@@ -194,6 +194,11 @@ void requestPartLayoutClose(ItemSpIconListPart* part);
 f32 approachFloatByFrameRate(ScreenEx* screen, f32* value, f32 target, f32 speed, f32 max_step,
                              f32 tolerance);
 
+/// Opens @a layout if it is closed, then synchronises its loop animation with the loop
+/// animation of @a other, if any.
+/// The body (0x7100aa1d5c) has not been decompiled yet; only its signature is known.
+void openLayoutAndSyncAnim(eui::LayoutEx* layout, eui::LayoutEx* other, bool flag);
+
 /// Returns the effective attack power of the given weapon (including any bonuses).
 s32 getWeaponEffectiveAttackPower(const PouchItem* item);
 

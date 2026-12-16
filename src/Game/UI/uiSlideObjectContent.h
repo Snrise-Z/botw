@@ -9,6 +9,7 @@ class Heap;
 }
 
 namespace eui {
+class AnimButton;
 class BoxCursorNode;
 class LayoutEx;
 }  // namespace eui
@@ -23,6 +24,7 @@ class SlideObjectPage;
 class SlideObjectContent {
 public:
     SEAD_RTTI_BASE(SlideObjectContent)
+    SlideObjectContent();
     virtual ~SlideObjectContent();
 
     virtual void init(sead::Heap* heap) {}
@@ -48,9 +50,13 @@ public:
     ScreenEx* getScreen();
     s32 getListIndex();
     s32 getIndexInList();
+    /// @return whether the slide cursor is currently on this content.
+    bool isCursorOn();
 
     eui::LayoutEx* mLayout;  // 0x08
-    u8 _10[0x08];            // 0x10
+    /// The button that the content's widgets are built from; it is turned on and off while the
+    /// cursor is on the content.
+    eui::AnimButton* mButton;  // 0x10
 
     SlideObjectPage* mPage;     // 0x18
     SlideObject* mSlideObject;  // 0x20
