@@ -441,6 +441,9 @@ void setOpTextScreenTextType(int text_type);
 
 void closeFadeStatusScreenImpl();
 
+/// Closes the fade screen and stops the event demo fade status.
+void closeFadeStatus();
+
 /// Sets whether the error viewer (the system error dialog) is being displayed.
 void setErrorViewerOpen(bool open);
 

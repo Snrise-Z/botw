@@ -269,7 +269,7 @@ void calculateDropPosition(sead::Matrix34f* mtx, Actor* actor, s32 approach_type
     if (actor->getRootAi()) {
         sead::Vector3f* ai_pos;
         if (actor->getRootAi()->getAITreeVariable2(&ai_pos, "ForceSetDropPos") &&
-            actor->getDropData()->m5()) {
+            actor->getDropData()->useForcedDropPos()) {
             mtx->m[0][3] = ai_pos->x;
             mtx->m[1][3] = ai_pos->y;
             mtx->m[2][3] = ai_pos->z;

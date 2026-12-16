@@ -84,6 +84,9 @@ public:
     void init(sead::Heap* heap, sead::Heap* debug_heap);
 
     Event* getActiveEvent() const;
+    /// Identical to getActiveEvent(); the compiler emitted a second copy of the getter that the
+    /// event flag helpers below use. Kept separate so it does not change overload resolution.
+    Event* getActiveEventForEventSystem() const;
     /// Returns the XLink user information of the event that is currently selected, if any.
     EventXlinkInfo* __auto8() const;
     bool hasActiveEvent() const;

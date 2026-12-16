@@ -385,7 +385,8 @@ void PlacementAreaMgr::x() {
                 auto& subarea = mInnerHide[j];
 
                 if (subarea.params.is_connect_neighbor_area && i != j) {
-                    if (area.npc_idx == subarea.npc_idx && (x_0(i, j) || x_0(j, i))) {
+                    if (area.npc_idx == subarea.npc_idx &&
+                        (isInnerHideConnected(i, j) || isInnerHideConnected(j, i))) {
                         addLinkPair(i, j);
                     }
                 }
