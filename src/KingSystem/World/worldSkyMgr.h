@@ -165,6 +165,12 @@ public:
     f32 getSunMoonDispDist() const { return mSunMoonDispDist.ref(); }
     /// Returns the scale applied to the sun actor.
     f32 getSunScale() const { return mSunScale.ref(); }
+    /// Returns the scale applied to the moon actor.
+    f32 getMoonScale() const { return mMoonScale.ref(); }
+
+    /// Computes the world position the moon actor is placed at by offsetting the position of the
+    /// active camera by the moon light direction.
+    sead::Vector3f getMoonActorPos() const;
 
     void setSkyPaletteType(int type) {
         mSkyPaletteTypeTimer = 2;

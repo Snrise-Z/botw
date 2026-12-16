@@ -1,6 +1,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Effect/eftXLinkEffect.h"
 
 namespace uking::action {
 
@@ -17,6 +18,12 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Set while the BloodyMoon effect emitted by calc_ is alive.
+    bool mIsBloodyMoonEffectActive;  // 0x1c
+    /// The handles of the BloodyMoon effect emitted by calc_.
+    eft::Effect mEffect;  // 0x20
 };
+KSYS_CHECK_SIZE_NX150(MoonMove, 0x40);
 
 }  // namespace uking::action
