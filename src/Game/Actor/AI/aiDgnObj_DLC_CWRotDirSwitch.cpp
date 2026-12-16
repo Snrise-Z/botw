@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiDgnObj_DLC_CWRotDirSwitch.h"
 
+#include "Game/GearMgr.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::ai {
 
 DgnObj_DLC_CWRotDirSwitch::DgnObj_DLC_CWRotDirSwitch(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,11 +14,28 @@ bool DgnObj_DLC_CWRotDirSwitch::init_(sead::Heap* heap) {
 }
 
 void DgnObj_DLC_CWRotDirSwitch::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    changeChild("Off");
 }
 
 void DgnObj_DLC_CWRotDirSwitch::leave_() {
     ksys::act::ai::Ai::leave_();
+}
+
+void DgnObj_DLC_CWRotDirSwitch::calc_() {
+    auto* gear_mgr = GearMgr::instance();
+    if (!gear_mgr || !mActor)
+        return;
+
+    if (!(gear_mgr->getGlobalFlags() & 8))
+        return;
+
+    if (gear_mgr->getFlags(gear_mgr->getDirection() ^ 1) & 1) {
+        if (isCurrentChild("Off"))
+            changeChild("On");
+    } else {
+        if (isCurrentChild("On"))
+            changeChild("Off");
+    }
 }
 
 void DgnObj_DLC_CWRotDirSwitch::loadParams_() {}

@@ -16,6 +16,13 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool shouldSnapWarpPosToGround() override;
+    f32 getWarpPosHeightOffset() override;
+
+    /// Rolls whether the next warp goes above the arena, based on the boss's remaining life and
+    /// the number of warps since the last reset.
+    void rollHighWarpChance();
+
 protected:
     void calc_() override;
 
@@ -27,6 +34,11 @@ protected:
     const float* mHighOffsetY_s{};
     // static_param at offset 0x110
     const float* mLifeCondition_s{};
+    // 0x118: whether the next warp is a high warp
+    bool mIsHighPosWarp{};
+    // 0x11c: number of warps since the last reset
+    s32 mWarpCounter{};
 };
+KSYS_CHECK_SIZE_NX150(LastBossRandomHighWarp, 0x120);
 
 }  // namespace uking::action

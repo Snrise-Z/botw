@@ -48,6 +48,11 @@ public:
         return volume;
     }
 
+    /// Output mode the audio renderer currently uses for the given device.
+    nn::atk::OutputMode getOutputMode(nn::atk::OutputDevice device) const {
+        return mOutputMode[device];
+    }
+
     /// Sample rate (in Hz) the audio renderer is currently configured for.
     s32 getSampleRate() const { return mSampleRate; }
 
@@ -62,7 +67,9 @@ private:
     u8 _01[0x17];               // 0x01
 
     nn::audio::AudioRendererConfig mAudioRendererConfig;  // 0x18
-    u8 _70[0x6c];                                         // 0x70
+    u8 _70[0x60];                                         // 0x70
+    nn::atk::OutputMode mOutputMode[2];                   // 0xd0
+    u8 _d8[4];                                            // 0xd8
     f32 mMasterVolumeFadeStart;                           // 0xdc
     f32 mMasterVolumeFadeEnd;                             // 0xe0
     s32 mMasterVolumeFadeFrames;                          // 0xe4
