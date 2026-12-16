@@ -63,7 +63,7 @@ void EquipStand::enter_(ksys::act::ai::InlineParamPack* params) {
         changeChild("待機");
     }
 
-    mAttentionBinder.mActionCode = ksys::act::AttActionCode::PickUp;
+    mAttentionBinder.setActionCode(ksys::act::AttActionCode::PickUp);
 }
 
 void EquipStand::leave_() {
@@ -130,8 +130,8 @@ void EquipStand::calc_() {
     }
 
     if (isCurrentChild("飾り待機")) {
-        if (!mAttentionBinder.mReceived || mAttentionBinder.mTriggeredGetItemDemo ||
-            mAttentionBinder.mHandledForSaleMessage)
+        if (!mAttentionBinder.mReceived || mAttentionBinder.mIsGetItemDemoTriggered ||
+            mAttentionBinder.mIsBuyMessageSent)
             return;
 
         clearAttentionState();

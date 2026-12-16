@@ -525,6 +525,7 @@ public:
 
     sead::Atomic<bool>& getEventBlocked() { return mIsEventBlocked; }
     sead::Atomic<bool>& getInWater() { return mIsInWater; }
+    sead::Atomic<int>& getFadeOutDeleteType() { return mFadeOutDeleteType; }
     float getWaterSurfaceY() const { return mWaterSurfaceY; }
     /// The material index of the ground or water the actor is currently in; 11 is lava.
     s32 getMaterial() const { return mMaterial; }

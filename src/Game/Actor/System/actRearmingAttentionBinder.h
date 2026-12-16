@@ -1,19 +1,21 @@
 #pragma once
 
 #include "Game/Actor/System/actAttentionBinder.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::act {
 
+/// Attention binder that re-arms the item's attention clients after the get-item flow finished.
 class RearmingAttentionBinder : public AttentionBinder {
 public:
     ~RearmingAttentionBinder() override = default;
     void resetPayload() override;
 
-    /// Set by handleGetItemMessage() once it has started the "get item" demo for the item actor
-    /// that the binder was armed for.
-    /* 0x39 */ bool mTriggeredGetItemDemo{};
-    /// Set by handleGetItemDemo() once it has forwarded the message to a for-sale link target.
-    /* 0x3a */ bool mHandledForSaleMessage{};
+    /// Set once the get-item demo was triggered for the item; while it is set the item's AI waits
+    /// for the demo instead of updating its attention clients.
+    /* 0x39 */ bool mIsGetItemDemoTriggered{};
+    /// Set once the "Buy" message was sent to the shop that sells the item.
+    /* 0x3a */ bool mIsBuyMessageSent{};
 };
 KSYS_CHECK_SIZE_NX150(RearmingAttentionBinder, 0x40);
 

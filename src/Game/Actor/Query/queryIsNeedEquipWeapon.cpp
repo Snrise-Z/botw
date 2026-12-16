@@ -18,7 +18,7 @@ IsNeedEquipWeapon::~IsNeedEquipWeapon() = default;
 // the Weapon/Equipment test into a single block that the original kept separate, and orders the
 // remaining branches differently. The instruction count and the size are identical.
 int IsNeedEquipWeapon::doQuery() {
-    const sead::SafeString& as_name = mActor->getASList()->x_1(0, 0);
+    const sead::SafeString& as_name = mActor->getASList()->getCurrentASName(0, 0);
     if (as_name == "GuardUnequip")
         return 1;
 
