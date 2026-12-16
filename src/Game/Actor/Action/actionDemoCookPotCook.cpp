@@ -65,8 +65,8 @@ void DemoCookPotCook::enter_(ksys::act::ai::InlineParamPack* params) {
 
     ksys::act::Actor* actor = getActor();
     if (auto* as = actor->getASList()) {
-        as->x_6(0x11, 0, static_cast<f32>(mNumItems));
-        as->x_6(0x19, 0, static_cast<f32>(mNumFairyMaterials));
+        as->setObjectValue(0x11, 0, static_cast<f32>(mNumItems));
+        as->setObjectValue(0x19, 0, static_cast<f32>(mNumFairyMaterials));
     }
 
     if (gsys::Model* model = actor->getModel()) {
