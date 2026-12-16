@@ -20,8 +20,9 @@ public:
     bool Create(void* buffer, u64 size);
     void Destroy();
 
-    u64 Allocate(u64 size);
-    u64 GetAllocateSize(u64 size, bool flag) const;
+    virtual u64 Allocate(u64 size);
+    virtual u64 Allocate(u64 size, void (*callback)(void*), void* arg);
+    virtual u64 GetAllocateSize(u64 size, bool flag) const;
 
     /// Whether the heap has been created and is ready to receive sound data.
     bool isCreated() const { return mFrameHeap != nullptr; }

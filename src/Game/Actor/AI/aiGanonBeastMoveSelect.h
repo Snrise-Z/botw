@@ -16,6 +16,10 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    /// Returns whether the beast should move toward its central point.
+    bool isMoveEnabled();
     // static_param at offset 0x38
     const float* mDist_s{};
     // static_param at offset 0x40

@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiGuardianWait.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+
 namespace uking::ai {
 
 GuardianWait::GuardianWait(const InitArg& arg) : GuardianAI(arg) {}
@@ -12,6 +15,23 @@ bool GuardianWait::init_(sead::Heap* heap) {
 
 void GuardianWait::enter_(ksys::act::ai::InlineParamPack* params) {
     GuardianAI::enter_(params);
+
+    if (getActor()->getRail(0) != nullptr) {
+        changeChild("レール移動");
+        return;
+    }
+
+    // Without a rail to follow, the guardian roams around its home position instead.
+    sead::Vector3f home_pos;
+    getActor()->getHomePos(&home_pos);
+
+    ksys::act::ai::InlineParamPack pack;
+    pack.addVec3(home_pos, "CentralPos", -1);
+    changeChild("ランダム移動", &pack);
+}
+
+void GuardianWait::calc_() {
+    GuardianAI::calc_();
 }
 
 void GuardianWait::leave_() {
