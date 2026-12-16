@@ -157,7 +157,7 @@ s32 OverlayArena::clearCaches(s32 count, bool delete_immediately) {
         }
 
         res::ResourceMgrTask::instance()->deregisterUnit(unit);
-        mCurrentUnit = nullptr;
+        mCurrentUnit = 0;
         res::ResourceMgrTask::instance()->requestClearCacheForSync(&unit, true, delete_immediately);
         num++;
     }
@@ -241,7 +241,7 @@ util::DualHeap* OverlayArena::makeDualHeap(u32 size, const sead::SafeString& nam
         if (res::returnFalse())
             res::stubbedLogFunction();
 
-        if (!x_1(size))
+        if (!freeCachedUnits(size))
             return nullptr;
 
         heap = util::DualHeap::tryCreate(size, name, mHeap, mHeap2, alignment, direction, false);
@@ -256,6 +256,33 @@ util::DualHeap* OverlayArena::makeDualHeap(u32 size, const sead::SafeString& nam
 
     mFlags.set(Flag::Modified);
     return heap;
+}
+
+// NON_MATCHING: codegen only; the compiler keeps the two "list exhausted" exits as separate
+// blocks (adding a redundant branch) instead of merging them into one result-clearing block. The
+// loop, the calls and the returned values are identical.
+bool OverlayArena::freeCachedUnits(u32 size) {
+    const auto lock = sead::makeScopedLock(mCS);
+
+    res::ResourceUnit* unit = mUnits2.popFront();
+    while (unit) {
+        res::lockCacheCriticalSection();
+        if (unit->isNeedToIncrementRefCountSet()) {
+            unit->removeFromCache();
+            res::unlockCacheCriticalSection();
+            res::ResourceMgrTask::instance()->deregisterUnit(unit);
+            mCurrentUnit = 0;
+            res::ResourceMgrTask::instance()->requestClearCacheForSync(&unit, true, false);
+            if (mCurrentUnit >= size)
+                return true;
+        } else {
+            res::unlockCacheCriticalSection();
+        }
+
+        unit = mUnits2.popFront();
+    }
+
+    return false;
 }
 
 void OverlayArena::addSize(s32 size) {

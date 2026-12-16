@@ -72,22 +72,22 @@ f32 getSlotFrame(void* slot);
 /// Callback used by ASList::x_5 to read the frame rate of a sequence slot.
 f32 getSlotFrameRate(void* slot);
 
-/// Callback used by ASList::x to test the state of an AS entry.
+/// Callback used by ASList::invokeSequenceCallback to test the state of an AS entry.
 bool isEntryState(void* entry, const void* arg, s32 id, bool only_active);
 
 /// Callback used by ASList::x_9 to collect the events of a sequence slot into a list.
 bool collectSequenceEvents(void* slot, const void* list, s32 id, bool only_active);
 
-/// Callback used by ASList::x to start the animation on the first slot.
+/// Callback used by ASList::invokeSequenceCallback to start the animation on the first slot.
 bool startASCallback1(void* entry, const void* arg, s32 id, bool only_active);
 
-/// Callback used by ASList::x to start the animation on the second slot.
+/// Callback used by ASList::invokeSequenceCallback to start the animation on the second slot.
 bool startASCallback2(void* entry, const void* arg, s32 id, bool only_active);
 
-/// Callback used by ASList::x to start the animation on the fourth slot.
+/// Callback used by ASList::invokeSequenceCallback to start the animation on the fourth slot.
 bool startASCallback4(void* entry, const void* arg, s32 id, bool only_active);
 
-/// Callback used by ASList::x to start the animation on the eighth slot.
+/// Callback used by ASList::invokeSequenceCallback to start the animation on the eighth slot.
 bool startASCallback8(void* entry, const void* arg, s32 id, bool only_active);
 
 class ASList {
@@ -140,10 +140,14 @@ public:
     /// index. @a a is unused by the original implementation.
     bool isObjectState(s32 a, s32 b) const;
 
-    /// Finds the entry at the given indices and invokes @a func on it.
-    /// Returns whether the entry exists and @a func returned true.
-    bool x(s32 a1, const void* a2, s32 a3, s32 a4, bool (*func)(void*, const void*, s32, bool),
-           s64 offset, bool a7) const;
+    /// Finds the sequence at (@a seq_set_idx, @a seq_idx) and invokes @a func on it.
+    /// @a id, @a arg and @a only_active are forwarded to @a func, which operates on one AS entry
+    /// of that sequence. @a sequence_offset adjusts the object @a func is called on; when its low
+    /// bit is set @a func is a vtable offset rather than a function pointer.
+    /// Returns whether the sequence exists and @a func returned true.
+    bool invokeSequenceCallback(s32 id, const void* arg, s32 seq_set_idx, s32 seq_idx,
+                                bool (*func)(void*, const void*, s32, bool), s64 sequence_offset,
+                                bool only_active) const;
 
     /// Invokes @a func on every sequence and returns whether any invocation returned true. The
     /// name follows the x_N convention used for ASList's unnamed methods.
