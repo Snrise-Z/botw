@@ -54,7 +54,8 @@ void SwimNoticeTurn::calc_() {
             uking::ai::ASHoldEvent event;
             if (uking::ai::checkASHoldEventStart(actor, 0x29, &event, 0, 0)) {
                 setActorAngularVelocityToFacePoint(this, actor, event.mDuration);
-            } else if (as_list->x(0x29, nullptr, 0, 0, &ksys::as::startASCallback8, 0, true)) {
+            } else if (as_list->invokeSequenceCallback(0x29, nullptr, 0, 0,
+                                                       &ksys::as::startASCallback8, 0, true)) {
                 uking::act::reduceAngularVelocityByRatio(mActor, 0.99f);
             } else {
                 uking::act::reduceAngularVelocityByRatio(actor, 0.4f);

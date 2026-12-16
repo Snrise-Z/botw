@@ -21,7 +21,7 @@ void AcceptLSwordDamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a
     if (!as_list)
         return;
 
-    if (as_list->x(5, nullptr, 0, 0, &ksys::as::isEntryState, 0, true))
+    if (as_list->invokeSequenceCallback(5, nullptr, 0, 0, &ksys::as::isEntryState, 0, true))
         *a5 = 0xf;
 }
 

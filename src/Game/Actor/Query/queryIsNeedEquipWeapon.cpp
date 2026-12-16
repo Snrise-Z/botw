@@ -18,13 +18,14 @@ IsNeedEquipWeapon::~IsNeedEquipWeapon() = default;
 // the Weapon/Equipment test into a single block that the original kept separate, and orders the
 // remaining branches differently. The instruction count and the size are identical.
 int IsNeedEquipWeapon::doQuery() {
-    const sead::SafeString& as_name = mActor->getASList()->x_1(0, 0);
+    const sead::SafeString& as_name = mActor->getASList()->getCurrentASName(0, 0);
     if (as_name == "GuardUnequip")
         return 1;
 
     ASListEntryInfo entry;
     bool need_equip = true;
-    if (mActor->getASList()->x(0x14, &entry, 0, 0, &ksys::as::isEntryState, 0, true))
+    if (mActor->getASList()->invokeSequenceCallback(0x14, &entry, 0, 0, &ksys::as::isEntryState, 0,
+                                                    true))
         need_equip = entry.name != "Weapon" && entry.name != "Equipment";
 
     auto* npc = sead::DynamicCast<act::NPC>(mActor);

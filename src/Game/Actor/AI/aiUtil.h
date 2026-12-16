@@ -1,7 +1,9 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <gfx/seadColor.h>
 #include <math/seadMatrix.h>
+#include <math/seadVector.h>
 #include <math/seadVectorFwd.h>
 #include <prim/seadDelegate.h>
 
@@ -12,6 +14,10 @@
 namespace sead {
 class Heap;
 }
+
+namespace ksys {
+class Message;
+}  // namespace ksys
 
 namespace ksys::act {
 class Actor;
@@ -39,10 +45,12 @@ class RigidBody;
 
 namespace uking::act {
 class ActorInstParams;
+class AttentionBinder;
 class DamageManagerBase;
 class MessageSender;
 class MessageSenderBroadCast;
 class NavSearchControl;
+class RearmingAttentionBinder;
 }  // namespace uking::act
 
 namespace uking::ai {
@@ -311,6 +319,12 @@ void createBowExtraArrowActors(BowShoot* ai, bool delete_existing);
 /// Adds @a ai's explosion parameters (attack power, scale time, range and scale) to @a params.
 void addExplosionInstParams(BreathAttackEnemyBattle* ai, uking::act::ActorInstParams* params);
 
+/// Hands the get-item message over to @a binder, which checks whether the get-item demo can be
+/// played for @a actor (or for @a other_actor when it is not null).
+/// The body (0x71005e0420) has not been decompiled yet; only its signature is known.
+bool handleGetItemMessage(const ksys::Message& message, uking::act::RearmingAttentionBinder& binder,
+                          ksys::act::Actor* actor, ksys::act::Actor* other_actor);
+
 /// Starts physics-driven throwing for @a actor using the given damage and reaction level.
 /// @a is_guardable and @a is_guarantee are taken from the action's static parameters.
 /// @a a6 and @a a7 are forwarded verbatim to two more thrown-state flags whose meaning is not
@@ -320,6 +334,16 @@ void startThrownPhysics(ksys::act::Actor* actor, s32 damage, s32 reaction_level,
 
 /// Stops physics-driven throwing for @a actor.
 void stopThrownPhysics(ksys::act::Actor* actor);
+
+/// Draws the debug text @a format (formatted using the remaining arguments) at @a pos, in
+/// @a color and with the given @a scale.
+/// The body (0x71003c7ad8) is an empty stub in the original binary; only its signature is known.
+/// @param draw_flags pointer to a 4-byte value that the original passes through unchanged; it
+///        points to a zero u32 at the call site in EquipStand::calc_() and to a stack u32 holding
+///        0x400000 in MapFieldTiles::drawMapFieldDebug(), so its meaning is not known yet
+/// @param a4 unknown; 90 at one call site and 1 at another
+void drawDebugTextMaybe(const u32* draw_flags, const sead::Vector3f& pos,
+                        const sead::Color4f& color, s32 a4, const char* format, f32 scale, ...);
 
 /// Deletes @a actor and creates the drop/emit objects for it, forwarding @a emit_type to
 /// Actor::deleteAndCreateDropAndEmit. Does nothing for actors that are already being deleted or

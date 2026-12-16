@@ -53,7 +53,7 @@ int CheckPlayerState::doQuery() {
     case 6: {
         ksys::act::ActorLinkConstDataAccess accessor;
         act::PlayerInfo::getPlayerMaybe(&accessor);
-        return act::PlayerBase::x_42(accessor);
+        return act::PlayerBase::isClingingToWallMaybe(accessor);
     }
     case 7: {
         ksys::act::ActorLinkConstDataAccess accessor;
@@ -147,7 +147,7 @@ int CheckPlayerState::doQuery() {
         if (!player)
             return 0;
 
-        const sead::SafeString& as_name = player->getASList()->x_1(0, 0);
+        const sead::SafeString& as_name = player->getASList()->getCurrentASName(0, 0);
         return as_name.startsWith("Damage") || as_name == "DamageShock" ||
                as_name == "SlippingDown";
     }
@@ -166,7 +166,7 @@ int CheckPlayerState::doQuery() {
         if (!player)
             return 0;
 
-        const sead::SafeString& as_name = player->getASList()->x_1(0, 0);
+        const sead::SafeString& as_name = player->getASList()->getCurrentASName(0, 0);
         return as_name == "CutFallLand";
     }
     case 24: {

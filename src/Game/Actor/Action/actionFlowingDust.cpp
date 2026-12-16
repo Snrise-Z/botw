@@ -25,7 +25,8 @@ void FlowingDust::loadParams_() {}
 
 void FlowingDust::calc_() {
     // The basic signal is emitted while the AS state entry 0x47 is active.
-    if (mActor->getASList()->x(0x47, nullptr, 0, 0, &ksys::as::isEntryState, 0, true))
+    if (mActor->getASList()->invokeSequenceCallback(0x47, nullptr, 0, 0, &ksys::as::isEntryState, 0,
+                                                    true))
         mActor->emitBasicSigOn();
     else
         mActor->emitBasicSigOff();

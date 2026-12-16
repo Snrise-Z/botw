@@ -117,7 +117,7 @@ bool ActorObserverBase::shouldSkipCollisionBodyForPreviousAreas(const CollisionB
         if (!accessor.hasProc() || accessor.isDeletedOrDeleting())
             continue;
 
-        if (auto* info = AreaActor::getField848(accessor)) {
+        if (auto* info = AreaActor::getCollisionInfoMaybe(accessor)) {
             CollisionBodyIterator begin{info, info->getCollidingBodies().front()};
 
             if (isCollisionBodyActorInCollisionRange(body, begin,
@@ -148,7 +148,7 @@ bool ActorObserverBase::shouldSkipContactPointForPreviousAreas(
         if (!accessor.hasProc() || accessor.isDeletedOrDeleting())
             continue;
 
-        if (auto* info = AreaActor::getField848(accessor)) {
+        if (auto* info = AreaActor::getCollisionInfoMaybe(accessor)) {
             CollisionBodyIterator begin{info, info->getCollidingBodies().front()};
 
             if (isContactPointActorInCollisionRange(point, begin,
@@ -245,7 +245,7 @@ void ActorObserverBase::observe() {
         if (!accessor.hasProc() || accessor.isDeletedOrDeleting())
             continue;
 
-        auto* info = AreaActor::getField848(accessor);
+        auto* info = AreaActor::getCollisionInfoMaybe(accessor);
         bool observed = false;
 
         if (info) {

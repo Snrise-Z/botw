@@ -148,6 +148,15 @@ bool hasModelBone(ksys::act::Actor* actor, const sead::SafeString& name);
 /// @return whether @a name is the actor name of one of the equipment stand actors.
 bool isActorNameInEquipStandSlots(const sead::SafeString& name);
 
+/// @return whether the equipment stand slot @a slot already holds an actor.
+/// The body (0x7100700a78) has not been decompiled yet; only its signature is known.
+bool isEquipStandSlotOccupied(s32 slot);
+
+/// @return whether @a proc is a weapon that can be displayed on the equipment stand in slot
+/// @a slot.
+/// The body (0x7100701774) has not been decompiled yet; only its signature is known.
+bool isWeaponEquipStandReadyMaybe(ksys::act::BaseProc* proc, s32 slot);
+
 /// Removes the equipped weapon with the given @a name from the player's pouch. Still
 /// undecompiled.
 void removeFromInventoryIfEquipped(const sead::SafeString& name);
@@ -299,6 +308,10 @@ bool actionPathMatchesAnyTimelineNode(const sead::SafeString& path, const sead::
 /// When @a out_is_rain_shelter is not null, it is set to whether the node is a rain shelter.
 bool actionPathHasTimelineNode(const sead::SafeString& path, const sead::SafeString& node,
                                bool* out_is_rain_shelter);
+
+/// @return whether @a actor is dead or is on its way out (fading out to be deleted).
+/// The body (0x710072b8e8) has not been decompiled yet; only its signature is known.
+bool isActorDeadOrDying(ksys::act::Actor* actor);
 
 /// @return whether the actors tracked by @a link_a and @a link_b are within @a dist of each
 /// other.
