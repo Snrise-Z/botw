@@ -190,6 +190,58 @@ bool LightProbeMgr::ProbeVolumeMgr::preRead_() {
     return true;
 }
 
+// NON_MATCHING: createProbeUB_ ignores its block count argument, so the original call site leaves
+// the argument register untouched while this build materialises the count into it; the two loop
+// counter initialisations are also scheduled in the opposite order.
+void LightProbeMgr::ProbeVolumeMgr::postRead_() {
+    mRootGrid.setup();
+
+    for (u32 i = 0; i < mUsedBoxNum.ref(); ++i)
+        mBoxes[i].mGrid.setup();
+
+    mReadWriteLock.writeUnlock();
+
+    ++mGeneration;
+
+    if (!mDebugProbeDrawer)
+        return;
+
+    mDebugProbeDrawer->mLightProbeMgr = mLightProbeMgr;
+
+    const u32 probe_num = mDebugProbeDrawer->mSavedProbeNum;
+    if (probe_num == 0)
+        return;
+
+    mDebugProbeDrawer->clearProbeUB();
+
+    DebugProbeDrawer* const drawer = mDebugProbeDrawer;
+    drawer->mProbeVolumeMgr = drawer->mLightProbeMgr->mProbeVolumeMgr;
+
+    // The debug draw shaders see the probes through uniform blocks of 512 probes each.
+    const ProbeVolumeMgr* const mgr = drawer->mProbeVolumeMgr;
+    u32 max_used_index = 0;
+    for (u32 i = 0; i != mgr->mUsedBoxNum.ref(); ++i) {
+        const u32 used_index_num = mgr->mBoxes[i].mShIndexBuffer.mUsedIndexNum.ref();
+        max_used_index = sead::Mathu::max(used_index_num, max_used_index);
+    }
+
+    drawer->mNumProbeBlocks = sead::Mathf::floor(static_cast<f32>(max_used_index) / 512.0f) + 1;
+    drawer->createProbeUB_(drawer->mNumProbeBlocks, drawer->mHeap);
+
+    for (u32 i = 0; i < 16; ++i)
+        drawer->mVolumeCacheId[i] = -1;
+
+    for (u32 i = 0; i < 16; ++i) {
+        for (u32 j = 0; j < 256; ++j) {
+            drawer->mVoxelIndexCache[i][j] = -1;
+            drawer->mVoxelCacheStamp[i][j] = 0;
+        }
+    }
+
+    drawer->mHasProbeUB = true;
+    mDebugProbeDrawer->mProbeNum = probe_num;
+}
+
 // NON_MATCHING: the allocation flag is read directly instead of dispatching through the virtual
 // isBinaryInternalBuffer(), and the box cursor is rematerialised instead of being kept in a
 // register; the buffers freed and the fields cleared are identical.

@@ -21,6 +21,7 @@ public:
 protected:
     void calc_() override;
 
+    bool requestMoveInDir(const sead::Vector3f* dir) override;
     bool hasPathToGoal() override;
 
     virtual void changeToWait();

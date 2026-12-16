@@ -69,11 +69,16 @@ public:
     s32 getState() const { return mState; }
 
 private:
+    class ModelResHandle;
+
     /// A model together with the texture binding that is applied to it.
     class ModelBinding {
     public:
         ModelBinding() = default;
         virtual ~ModelBinding();
+
+        /// Binds the given model resources to the model and marks it as bound.
+        void bind(const sead::Buffer<ModelResHandle>& res_handles, u32 mask);
 
         /// Destroys the model and releases its texture binding.
         void release() {
@@ -146,6 +151,7 @@ private:
         sead::PtrArrayImpl mDrawObjList;          // 0x58
     };
 
+    class Item;
     class Unit;
 
     /// One per-instance vertex that the renderer transforms and submits.
@@ -169,6 +175,12 @@ private:
         /// Allocates the vertex and draw unit buffers and binds them to the given scene.
         void initialize(s32 num_units, bool flag, sead::Heap* heap, sead::Heap* work_heap,
                         gsys::ModelScene* scene);
+
+        /// Updates the draw objects of the instance's units.
+        void updateDrawObjects(ModelDrawObjMgr& draw_obj_mgr);
+
+        /// Appends the draw commands of the instance's units to the given item.
+        void addDrawUnits(Item& item);
 
         /// Frees the buffers and draw units owned by the instance.
         void release();
@@ -215,6 +227,8 @@ private:
         void release(sead::Buffer<Vertex>& vertices, ModelDrawObjMgr& draw_obj_mgr, bool immediate);
 
     private:
+        friend class ForestRenderer;
+
         s32 mState = 0;                 // 0x08
         u16 mStateFlags = 0;            // 0x0c
         u16 mFlags = 0;                 // 0x0e
@@ -239,6 +253,9 @@ private:
     public:
         Item() = default;
         virtual ~Item();
+
+        /// Creates the model unit of the item from the given tree resource.
+        void createModelUnit(s32 index, const sead::Buffer<ModelResHandle>& res_handles);
 
     private:
         friend class ForestRenderer;

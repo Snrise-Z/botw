@@ -20,6 +20,10 @@ public:
     ItemIconSmokeElectPairMaybe();
     virtual ~ItemIconSmokeElectPairMaybe();
 
+    /// Sets the smoke layout and the electric layout.
+    /// The body (0x7100932f74) has not been decompiled yet; only its signature is known.
+    void init(eui::LayoutEx* smoke_layout, eui::LayoutEx* elect_layout);
+
     /// @return the smoke layout for index 0, the electric layout for index 1, or null.
     eui::LayoutEx* getLayout(s32 index);
 

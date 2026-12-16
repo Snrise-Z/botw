@@ -95,8 +95,6 @@ target_sources(uking PRIVATE
   seadDebugMenuPage.cpp
   seadDebugMenuPage.h
   seadDebugMenuPageBase.h
-  seadDebugMenuSkinBase.h
-  seadDebugMenuSkinDefault.h
   seadMessageSetBase.h
   seadNinJoyNpadController.h
   seadNinSixAxisSensorAddon.h

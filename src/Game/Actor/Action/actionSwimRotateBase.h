@@ -1,7 +1,10 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+
 #include "Game/Actor/Action/actionWaterFloatBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
 
 namespace uking::action {
 
@@ -25,6 +28,11 @@ protected:
     const float* mRotSpeed_s{};
     // static_param at offset 0x70
     const float* mRotRatio_s{};
+    // 0x78
+    sead::Matrix33f mRotationMtx;
+    // 0x9c
+    ksys::VFRValue _9c;
 };
+KSYS_CHECK_SIZE_NX150(SwimRotateBase, 0xa8);
 
 }  // namespace uking::action
