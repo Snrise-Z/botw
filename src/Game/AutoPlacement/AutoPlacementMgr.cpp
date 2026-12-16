@@ -86,7 +86,7 @@ void AutoPlacementMgr::HeldActor::onActorEvent(ksys::act::Actor* actor, s32 even
         return;
 
     if (mPlacement->mPlacementId == mPlacementId) {
-        if (!mPlacement->sub_7100650144(&mPlacement->mGroups[mGroupIdx], false))
+        if (!mPlacement->shouldSkipGroup(&mPlacement->mGroups[mGroupIdx], false))
             return;
     }
 
@@ -243,18 +243,18 @@ bool AutoPlacementMgr::init(sead::Heap* heap) {
         return false;
 
     for (s32 i = 0; i < 9; ++i) {
-        if (!mAutoPlacements[i].sub_710064CBFC(heap, i, 0x40, 0x100))
+        if (!mAutoPlacements[i].init(heap, i, 0x40, 0x100))
             return false;
     }
 
-    if (!mAutoPlacements[9].sub_710064CBFC(heap, 0xFF, 0x40, 0))
+    if (!mAutoPlacements[9].init(heap, 0xFF, 0x40, 0))
         return false;
 
     for (s32 i = 0; i < 32; ++i) {
         mNearbyPlacements[i].mActor = nullptr;
         mNearbyPlacements[i].mbActive = 0;
         mNearbyPlacements[i].mbSpawnInfoSet = 0;
-        if (!mNearbyPlacements[i].placement().sub_710064CBFC(heap, 0xFE, 1, 0))
+        if (!mNearbyPlacements[i].placement().init(heap, 0xFE, 1, 0))
             return false;
     }
 
@@ -647,7 +647,7 @@ bool AutoPlacementMgr::prepareSpawn(AutoPlacement* placement) {
     if (!placement->stepSpawnState())
         return false;
 
-    const s32 idx = placement->sub_7100650908();
+    const s32 idx = placement->getCurrentPlacementType();
     if (idx < 0) {
         if (near_flag != 0xFF)
             return false;
@@ -710,7 +710,7 @@ void AutoPlacementMgr::cmd1() {
                             found = nullptr;
                             break;
                         }
-                        if (!p.sub_710064CD80(mPlacementCellX, mPlacementCellY))
+                        if (!p.isCellNear(mPlacementCellX, mPlacementCellY))
                             found = &p;
                     }
                     if (found) {
@@ -739,7 +739,7 @@ void AutoPlacementMgr::cmd2_a() {
 
             NearbyPlacement& np = mNearbyPlacements[i];
             if (!np.mActor) {
-                np.placement().sub_710064DA54();
+                np.placement().clearSpawnInfo();
                 np.mbActive = 0;
                 np.mbSpawnInfoSet = 0;
             } else if (!np.mbSpawnInfoSet) {
@@ -886,7 +886,7 @@ void AutoPlacementMgr::calc() {
 
     auto* framework = ksys::frm::Framework::instance();
     if (framework) {
-        if (framework->m42() >= 101.8f) {
+        if (framework->getFrameRate() >= 101.8f) {
             if (mSpawnCooldown != 0)
                 --mSpawnCooldown;
         } else {
