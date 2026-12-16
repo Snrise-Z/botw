@@ -133,7 +133,8 @@ public:
 
     PlayerDamageStatus mDamageStatus;  // 0x2550
 
-    u8 _2570[0x2c38 - 0x2570];  // 0x2570 (contains the un-modelled ride information)
+    // 0x2690: the un-modelled ride information and the rest of the player-specific status.
+    u8 _2690[0x2c38 - 0x2690];  // 0x2690
 
     /// Link to the sand seal board the player is standing on while wakeboarding.
     ksys::act::BaseProcLink mWakeBoardLink;  // 0x2c38
