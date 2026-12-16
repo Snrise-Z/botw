@@ -12,6 +12,13 @@ PerCoreTextureData::PerCoreTextureData() {
         mTextures[i] = new (getHeap(), 0x2000) agl::TextureData();
 }
 
+PerCoreTextureData::~PerCoreTextureData() {
+    for (s32 i = 0; i < 3; ++i) {
+        delete mTextures[i];
+        mTextures[i] = nullptr;
+    }
+}
+
 // NON_MATCHING: the compiler folds the "core >= 3" clamp into a "core > 2" comparison and
 // swaps the operands of the select; equivalent expression form only.
 agl::TextureData* PerCoreTextureData::getForCurrentCore() {
