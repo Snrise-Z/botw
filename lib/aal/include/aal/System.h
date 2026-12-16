@@ -147,6 +147,7 @@ public:
     AudioFrameProcessMgr* getAudioFrameProcessMgr() const { return mAudioFrameProcessMgr; }
     MemoryPoolManager* getMemoryPoolManager() const { return mMemoryPoolManager; }
     bool isEnabled() const { return mEnabled; }
+    bool isDebugMode() const { return mIsDebugMode; }
 
     /// Heap used as the parent for temporary audio heaps.
     sead::Heap* getHeap() const { return mHeap; }

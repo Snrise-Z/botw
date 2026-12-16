@@ -56,6 +56,9 @@ public:
     /// Opens the camera rune's menu (the picture-mode controls).
     void requestCameraMenuOpen();
 
+    /// Runs one frame of the UI manager's update.
+    void calcFrame();
+
     /// Advances the state of the menu close transition.
     void advanceMenuCloseState();
 
