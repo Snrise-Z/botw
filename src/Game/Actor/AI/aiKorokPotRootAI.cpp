@@ -41,7 +41,7 @@ void KorokPotRootAI::calc_() {
                 mLaunchTimer -= 1.0f;
                 if (mLaunchTimer <= 0.0f) {
                     // The timer elapsed: park the pot at its home position until it is launched.
-                    mActor->x_9(1.0f);
+                    mActor->setModelOpacity(1.0f);
                     if (auto* body = mActor->getMainBody()) {
                         mActor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::Invisible);
                         body->changeMotionType(ksys::phys::MotionType::Keyframed);
@@ -49,7 +49,7 @@ void KorokPotRootAI::calc_() {
                         body->setTransform(mHomeMtx, ksys::phys::PropagateToLinkedMotions{true});
                     }
                 } else {
-                    mActor->x_9(mLaunchTimer * 0.2f);
+                    mActor->setModelOpacity(mLaunchTimer * 0.2f);
                 }
             }
 

@@ -17,10 +17,11 @@ void EquipedQuiver::enter_(ksys::act::ai::InlineParamPack* params) {
     getArrowNum(&arrow_num);
 
     if (arrow_num >= 4)
-        mActor->getASList()->x_3(0, 0, &ksys::as::Sequence::setModelEffectAmount, 0.0f);
+        mActor->getASList()->invokeSequenceFunction(0, 0, &ksys::as::Sequence::setModelEffectAmount,
+                                                    0.0f);
     else
-        mActor->getASList()->x_3(0, 0, &ksys::as::Sequence::setModelEffectAmount,
-                                 static_cast<f32>(4 - arrow_num));
+        mActor->getASList()->invokeSequenceFunction(0, 0, &ksys::as::Sequence::setModelEffectAmount,
+                                                    static_cast<f32>(4 - arrow_num));
 }
 
 void EquipedQuiver::calc_() {

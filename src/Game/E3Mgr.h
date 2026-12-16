@@ -53,7 +53,8 @@ public:
 
     void setIsRidDemo(bool a2);
 
-    E3Mgr* sub_71008A6EE8();
+    /// Updates the demo play-time and demo time-limit flags.
+    void updateDemoTimeouts();
 
 private:
     bool mForceDemoMode = false;

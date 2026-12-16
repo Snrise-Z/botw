@@ -139,7 +139,7 @@ void IbutsuWaterFallRoot::calc_() {
     updateWaterfallEffectsAndSound();
 
     if (isCurrentChild("停止中"))
-        actor->m107();
+        actor->refreshState();
 
     ksys::act::ai::ActionBase* child = getCurrentChild();
     if (child->isFinished() || child->isFailed()) {
@@ -151,7 +151,7 @@ void IbutsuWaterFallRoot::calc_() {
     }
 
     if (isCurrentChild("通常") && actor->checkBasicSig()) {
-        mActor->m107();
+        mActor->refreshState();
         changeChild("停止中", nullptr);
         mIsPlaying = true;
     }
