@@ -6,6 +6,10 @@
 // Declaration for an agl type that is used by the game but is missing from the pinned agl
 // submodule. Keep it here until agl gains it upstream.
 
+namespace sead {
+class Heap;
+}
+
 namespace agl {
 
 class VertexBuffer;
@@ -15,9 +19,10 @@ public:
     VertexAttribute();
     virtual ~VertexAttribute();
 
-    /// Declares one vertex stream: the buffer it reads and the byte offset of its first element.
-    void setVertexStream(s32 stream_idx, const VertexBuffer* vertex_buffer, u32 offset);
+    void create(u32 num_attr, sead::Heap* heap);
+    void setVertexStream(s32 index, const VertexBuffer* buffer, u32 offset);
     void setUp();
+    void destroy();
 
 private:
     u8 _08[0x1e0 - 0x8];
