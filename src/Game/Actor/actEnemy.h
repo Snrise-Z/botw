@@ -22,16 +22,14 @@ public:
 
     static bool testEnemyFlagsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor, int flags);
 
-    /// Runs the setup that has to happen when the enemy's calc starts (for example binding its
-    /// cloth reaction unit).
-    virtual void enterCalcSetup();
+    void enterCalcSetup() override;
     /// Called before the enemy's calc begins; @a setter overrides the delta timing.
-    virtual void preCalcBegin(ksys::VFR::ScopedDeltaSetter* setter);
+    void preCalcBegin(ksys::VFR::ScopedDeltaSetter* setter) override;
     /// Called after the enemy's calc begins; @a setter overrides the delta timing.
-    virtual void postCalcBegin(ksys::VFR::ScopedDeltaSetter* setter);
+    void postCalcBegin(ksys::VFR::ScopedDeltaSetter* setter) override;
 
     /// Forwards an event join request to the actors linked to this enemy.
-    virtual void forwardEventJoinRequest(void* request);
+    void forwardEventJoinRequest(void* request) override;
 
     /// Returns whether the enemy is currently blocking with its shield.
     virtual bool isGuard();
@@ -40,8 +38,6 @@ public:
 
     /// Creates the enemy's damage status object on @a heap.
     virtual DamageStatus* createDamageStatus(sead::Heap* heap);
-    /// Returns the enemy's damage status object, or null if it has none.
-    virtual DamageStatus* getDamageStatus();
 
     /// Returns the enemy's parts actor list.
     /// final so that accesses through a concrete Enemy are devirtualized, as in the original.

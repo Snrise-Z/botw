@@ -30,8 +30,8 @@ void GiantArmor::onEnterCalcInit() {
 
 // NON_MATCHING: the addresses of the two owner links are materialised in the opposite order
 // before the link assignment; the code is otherwise identical.
-void GiantArmor::preCalcBegin() {
-    DynamicActor::preCalcBegin();
+void GiantArmor::preCalcBegin(ksys::VFR::ScopedDeltaSetter* setter) {
+    DynamicActor::preCalcBegin(setter);
 
     if (!mChemicalFlagsDirty)
         updateGiantArmorChemicalFlags(&mChemicalState, nullptr);

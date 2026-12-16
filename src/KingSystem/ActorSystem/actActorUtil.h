@@ -262,7 +262,4 @@ void getPlacementNameAndUniqueName(const ActorLinkConstDataAccess& accessor,
                                    sead::BufferedSafeString* name,
                                    sead::BufferedSafeString* unique_name);
 
-/// Returns how many of the boss's remains have already been cleared (0 for the final boss).
-s32 getNumberOfClearedRemains();
-
 }  // namespace ksys::act
