@@ -22,9 +22,6 @@ public:
 
     void update(const sead::Matrix34f& view, const sead::Projection& projection);
 
-    /// True if the given sphere is inside the frustum.
-    bool isInside(const sead::Vector3f& pos, float radius) const;
-
     /// True if the given sphere is inside the frustum, ignoring the far plane.
     bool isInsideExceptFar(const sead::Vector3f& pos, float radius, float far) const;
 
