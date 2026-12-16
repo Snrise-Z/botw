@@ -4,9 +4,17 @@
 
 #include <common/aglDrawContext.h>
 #include <common/aglRenderBuffer.h>
+#include <driver/aglGraphicsDriverMgr.h>
 #include <gfx/seadFrameBuffer.h>
 #include <gfx/seadViewport.h>
-#include <gsys/gsysShaderContext.h>
+#include <mc/seadCoreInfo.h>
+
+#include "gsys/gsysModelRenderCache.h"
+#include "gsys/gsysModelRenderQueue.h"
+#include "gsys/gsysModelRenderUnitSortNode.h"
+#include "gsys/gsysModelUnit.h"
+#include "gsys/gsysModelWorkBuffer.h"
+#include "gsys/gsysShaderContext.h"
 
 namespace gsys {
 
@@ -23,6 +31,53 @@ constexpr s32 cPassTextureSamplerIndexBase = 5;
 
 }  // namespace
 
+/// Draws the sorted entries of a render queue that match `mask` with `cache`.
+template <bool tFilterXluZPrePass, bool tLoadOcclusionQuery, bool tMarkDrawn>
+void ModelRenderContext::drawQueueNodes_(ModelRenderUnitSortNode* const* nodes, s32 num,
+                                         ModelRenderCache* cache, const u32& mask,
+                                         u32 xlu_z_pre_pass_index, u32 pass) {
+    if (num < 1)
+        return;
+
+    for (s32 i = 0; i < num; ++i) {
+        ModelRenderUnitSortNode* node = nodes[i];
+        if ((node->mFlags & mask) == 0)
+            continue;
+
+        if (tFilterXluZPrePass && node->mXluZPrePassIndex != xlu_z_pre_pass_index)
+            continue;
+
+        const u32 shader_variation = (node->mSubMeshIndex >> 2) & 0x3;
+        if (shader_variation != cache->mShaderVariation) {
+            cache->mShaderVariation = static_cast<s8>(shader_variation);
+            cache->reset();
+        }
+
+        if (cache->mRenderStateBit != node->mRenderStateBit)
+            cache->setRenderStateBit(node->mRenderStateBit);
+
+        if (tLoadOcclusionQuery &&
+            (cache->mRenderFlags & ModelRenderCache::Flag_LoadOcclusionQuery) != 0)
+            cache->loadOcclusionQuery(node->mUnit->getModelUnit()->getOcclusionQuery());
+
+        node->mUnit->draw(cache, (node->mSubMeshIndex >> 4) & 0x7, pass);
+
+        if (tMarkDrawn)
+            node->mRenderStateBit |= ModelRenderUnitSortNode::RenderStateFlag_Drawn;
+    }
+}
+
+const ModelRenderContext::DrawQueueNodesFunc ModelRenderContext::cDrawQueueNodesFuncs[8] = {
+    &ModelRenderContext::drawQueueNodes_<false, false, false>,
+    &ModelRenderContext::drawQueueNodes_<true, false, false>,
+    &ModelRenderContext::drawQueueNodes_<false, false, true>,
+    &ModelRenderContext::drawQueueNodes_<true, false, true>,
+    &ModelRenderContext::drawQueueNodes_<false, true, false>,
+    &ModelRenderContext::drawQueueNodes_<true, true, false>,
+    &ModelRenderContext::drawQueueNodes_<false, true, true>,
+    &ModelRenderContext::drawQueueNodes_<true, true, true>,
+};
+
 // The default samplers used when no texture has been pushed for a pass. The game looks this up
 // through a global pointer; the first five entries of the table are reserved, hence the offset.
 extern const agl::TextureSampler* const* sDefaultPassTextureSamplers;
@@ -32,20 +87,20 @@ ModelRenderContext::CreateArg::CreateArg() : mNumContexts(8), mNumViews(1) {}
 ModelRenderContext::DrawArg::DrawArg(const sead::SafeStringBase<char>& name,
                                      const ModelRenderQueue& queue, const sead::BitFlag<u32>& mask,
                                      u32 flags, ModelEnum::ShaderAssignType assign_type,
-                                     int pass_view_proj_index, u32 pass_texture_type,
-                                     u32 instance_index)
+                                     int pass_view_proj_index, u32 pass_flags,
+                                     u32 xlu_z_pre_pass_index)
     : mName(name), mQueue(&queue), mMask(mask), mFlags(flags), mShaderAssignType(assign_type),
-      mPassViewProjIndex(pass_view_proj_index), mPassTextureType(pass_texture_type),
-      mInstanceIndex(instance_index) {}
+      mPassViewProjIndex(pass_view_proj_index), mPassFlags(pass_flags),
+      mXluZPrePassIndex(xlu_z_pre_pass_index) {}
 
 ModelRenderContext::DrawArg::DrawArg(const sead::SafeStringBase<char>& name,
                                      const ModelRenderQueue& queue, const sead::BitFlag<u32>& mask,
                                      ModelEnum::ShaderAssignType assign_type,
-                                     int pass_view_proj_index, u32 pass_texture_type,
-                                     u32 instance_index)
+                                     int pass_view_proj_index, u32 pass_flags,
+                                     u32 xlu_z_pre_pass_index)
     : mName(name), mQueue(&queue), mMask(mask), mShaderAssignType(assign_type),
-      mPassViewProjIndex(pass_view_proj_index), mPassTextureType(pass_texture_type),
-      mInstanceIndex(instance_index) {}
+      mPassViewProjIndex(pass_view_proj_index), mPassFlags(pass_flags),
+      mXluZPrePassIndex(xlu_z_pre_pass_index) {}
 
 ModelRenderContext::CallbackArg::CallbackArg(Timing timing)
     : mTiming(timing), mCache(nullptr), _10(0) {}
@@ -184,6 +239,74 @@ void ModelRenderContext::calcGPU(bool enable) const {
         const View* view = mViews + i;
         mShaderContext->calcGpuViewFlush(i, view->mViewMatrix, view->mCulling.mProjectionMatrix,
                                          view->mCulling, false, enable);
+    }
+}
+
+// NON_MATCHING: only instruction scheduling and stack slot assignment differ: the original keeps
+// the mask and callback temporaries in one stack slot while ours gives the temporaries of the two
+// occlusion query core numbers their own slots, and the pass flag computations are scheduled a few
+// instructions apart. Both versions emit the same instructions otherwise.
+void ModelRenderContext::draw(agl::DrawContext* draw_context, const DrawArg& arg) const {
+    if (arg.mQueue->mUnitNum < 1)
+        return;
+    if ((arg.mQueue->mFlags & arg.mMask) == 0)
+        return;
+    if ((mFlags & Flag_DisableDraw) != 0)
+        return;
+
+    u32 cache_flags = ((arg.mPassFlags >> 2) & 0x4) | ((arg.mPassFlags & 0x4) << 1) |
+                      ((arg.mPassFlags & 0x8) << 1);
+    u32 render_option = arg.mRenderOption;
+    // Shader assignment 6 turns on the extra render options.
+    if (static_cast<s32>(arg.mShaderAssignType) == 6)
+        render_option |= 0xf0;
+    if (mShaderAssignVariation == 1)
+        cache_flags |= 0x10;
+    else if (mShaderAssignVariation == 2)
+        cache_flags |= 0x20;
+
+    // The cache adds the draw statistics of the pass to the counters of the context.
+    ModelRenderCache cache(draw_context, this, arg.mMask, arg.mFlags, arg.mShaderAssignType,
+                           arg.mPassFlags, cache_flags, render_option, arg.mDrawObjIndex,
+                           const_cast<ModelRenderStatistics*>(&mStatistics));
+
+    cache.setPassViewProjIndex(arg.mPassViewProjIndex);
+    cache.setForceBlendColor(mForceBlendColor);
+
+    void* buffer = ModelWorkBuffer::instance()->getBufferPtr(
+        static_cast<s32>(sead::CoreInfo::getCurrentCoreId()));
+    const u32 free_size = ModelWorkBuffer::instance()->getFreeSize(
+        static_cast<s32>(sead::CoreInfo::getCurrentCoreId()));
+    cache.mWorkBufferPtr = buffer;
+    cache.mWorkBufferFreeSize = free_size;
+
+    cache.setBlendMask(arg.mBlendMask);
+    cache.mLodLevel = static_cast<s8>(arg.mLodLevel);
+    cache.mPassIndex = arg.mPassIndex;
+    cache.mPriority = static_cast<u8>(arg.mPriority);
+    if ((mFlags & Flag_LoadOcclusionQuery) != 0)
+        cache.mRenderFlags |= ModelRenderCache::Flag_LoadOcclusionQuery;
+
+    if (mCallback) {
+        CallbackArg callback_arg(CallbackArg::Timing::BeforeDraw);
+        callback_arg.mPassIndex = arg.mPassIndex;
+        callback_arg.mCache = &cache;
+        mCallback(callback_arg);
+    }
+
+    agl::driver::GraphicsDriverMgr::instance()->setLineWidth(draw_context, mLineWidth);
+    agl::driver::GraphicsDriverMgr::instance()->setPointSize(draw_context, mPointSize);
+
+    const u32 variant = ((arg.mPassFlags >> 3) & 0x4) | ((arg.mPassFlags & 1) << 1) |
+                        (arg.mXluZPrePassIndex != 0xffff);
+    cDrawQueueNodesFuncs[variant](arg.mQueue->mUnits, arg.mQueue->mUnitNum, &cache, arg.mMask,
+                                  arg.mXluZPrePassIndex, 1);
+
+    if (mCallback) {
+        CallbackArg callback_arg(CallbackArg::Timing::AfterDraw);
+        callback_arg.mPassIndex = arg.mPassIndex;
+        callback_arg.mCache = &cache;
+        mCallback(callback_arg);
     }
 }
 

@@ -28,6 +28,12 @@ public:
 
     /// Returns the mirror level of the actor accessed by @a accessor (used by reflected beams).
     static s32 getMirrorLevel(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+private:
+    /// CombatActor's own members are not modelled yet; only the size of the class is needed so
+    /// that the members of derived classes end up at the right offsets.
+    /* 0xb90 */ u8 _b90[0xa0];
 };
+KSYS_CHECK_SIZE_NX150(CombatActor, 0xc30);
 
 }  // namespace uking::act

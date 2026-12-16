@@ -17,7 +17,7 @@ int MessageReceiverGiveUpPosOnNavMesh::receive(const ksys::Message& message) {
         return false;
 
     payload->lock.lock();
-    mPayload = payload->value;
+    mPayload.value = payload->value;
     payload->lock.unlock();
 
     mReceived = true;
