@@ -24,6 +24,7 @@ extern const u32 cYawIdxMask;
 
 /// Concrete player actor. Only the members needed by already decompiled code are declared.
 class Player : public PlayerBase {
+    SEAD_RTTI_OVERRIDE(Player, PlayerBase)
 public:
     /// The player's ride information. Creates the constraint that keeps the rider attached to
     /// the mount and drives it every frame.

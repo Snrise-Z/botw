@@ -602,7 +602,8 @@ void triggerGetAnotherItemDemo(ksys::act::Actor* actor, const sead::SafeString& 
 namespace ksys::act {
 
 /// Fills @a pos with the actor's world position.
-/// This is Actor::x_18, which is still undecompiled and whose header is owned by another task.
+/// This is Actor::getWorldPos, which is still undecompiled and whose header is owned by another
+/// task.
 bool getActorPosition(Actor* actor, sead::Vector3f* pos);
 
 }  // namespace ksys::act

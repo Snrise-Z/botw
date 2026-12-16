@@ -32,6 +32,23 @@ public:
     /// Resets the link to the weapon actor equipped in the given slot.
     void resetEquippedWeaponLink(s32 slot);
 
+    /// Recomputes the links of the actors held by this actor's weapons.
+    virtual void fixupLinkedActorArray();
+    /// Returns whether every equipped weapon is prepared.
+    virtual bool isEquippedWeaponPreparedMaybe();
+    /// Returns the base attack power of the actor.
+    virtual s32 getBaseAtkPower();
+    /// Returns whether any equipped weapon has attack information.
+    virtual bool hasAnyWeaponAttackInfo();
+    /// Returns whether any equipped weapon is guarding.
+    virtual bool isAnyWeaponGuarding();
+    /// Returns whether any equipped weapon just guarded.
+    virtual bool isAnyWeaponGuardJust();
+    /// Returns whether the actor has a watchdog weapon equipped.
+    virtual bool hasWatchmanEquipWeapon();
+    /// Updates the damage of every equipped weapon.
+    virtual void updateWeaponsDamage();
+
 private:
     /// CombatActor's own members are not modelled yet; only the size of the class is needed so
     /// that the members of derived classes end up at the right offsets.
