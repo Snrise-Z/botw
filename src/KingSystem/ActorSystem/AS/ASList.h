@@ -103,14 +103,15 @@ public:
     ASList();
     virtual ~ASList();
 
-    /// Returns the name of the sequence at the given indices.
-    const sead::SafeString& x_1(s32 a, s32 b) const;
+    /// Returns the name of the AS currently assigned to the sequence at the given indices, or an
+    /// empty string if there is no such sequence.
+    const sead::SafeString& getCurrentASName(s32 a, s32 b) const;
 
     /// Invokes @a func on the sequence at the given indices with @a value as its argument.
-    void x_3(s32 a, s32 b, void (Sequence::*func)(f32), f32 value);
-    /// Returns the name of the animation stored on the sequence at the given indices, or nullptr
-    /// if the sequence does not exist.
-    const sead::SafeString* getCurrentASName(s32 a, s32 b) const {
+    void invokeSequenceFunction(s32 a, s32 b, void (Sequence::*func)(f32), f32 value);
+    /// Returns the name of the animation currently playing on the sequence at the given indices,
+    /// or nullptr if the sequence does not exist or has no animation loaded.
+    const sead::SafeString* getPlayingASName(s32 a, s32 b) const {
         const SequenceSet* sets = mSequenceSets.getBufferPtr();
         if (!sets)
             return nullptr;

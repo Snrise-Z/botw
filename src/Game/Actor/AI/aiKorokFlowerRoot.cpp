@@ -24,7 +24,7 @@ void KorokFlowerRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     if (*mIsLastKorokFlower_m) {
         if (auto* as_list = mActor->getASList()) {
             as_list->startAnimationMaybe(-1.0f, -1.0f, "Wait", 0, 0, true);
-            as_list->x_3(0, 0, &ksys::as::Sequence::setModelEffectAmount, 1.0f);
+            as_list->invokeSequenceFunction(0, 0, &ksys::as::Sequence::setModelEffectAmount, 1.0f);
         }
     }
 }

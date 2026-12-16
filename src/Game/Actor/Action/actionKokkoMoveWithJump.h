@@ -16,6 +16,8 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isJump() const override;
+
 protected:
     void calc_() override;
 

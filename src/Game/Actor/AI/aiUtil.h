@@ -13,6 +13,10 @@ namespace sead {
 class Heap;
 }
 
+namespace ksys {
+class Message;
+}  // namespace ksys
+
 namespace ksys::act {
 class Actor;
 class BaseProc;
@@ -43,6 +47,7 @@ class DamageManagerBase;
 class MessageSender;
 class MessageSenderBroadCast;
 class NavSearchControl;
+class RearmingAttentionBinder;
 }  // namespace uking::act
 
 namespace uking::ai {
@@ -311,6 +316,12 @@ void createBowExtraArrowActors(BowShoot* ai, bool delete_existing);
 /// Adds @a ai's explosion parameters (attack power, scale time, range and scale) to @a params.
 void addExplosionInstParams(BreathAttackEnemyBattle* ai, uking::act::ActorInstParams* params);
 
+/// Hands the get-item message over to @a binder, which checks whether the get-item demo can be
+/// played for @a actor (or for @a other_actor when it is not null).
+/// The body (0x71005e0420) has not been decompiled yet; only its signature is known.
+bool handleGetItemMessage(const ksys::Message& message, uking::act::RearmingAttentionBinder& binder,
+                          ksys::act::Actor* actor, ksys::act::Actor* other_actor);
+
 /// Starts physics-driven throwing for @a actor using the given damage and reaction level.
 /// @a is_guardable and @a is_guarantee are taken from the action's static parameters.
 /// @a a6 and @a a7 are forwarded verbatim to two more thrown-state flags whose meaning is not
@@ -320,6 +331,11 @@ void startThrownPhysics(ksys::act::Actor* actor, s32 damage, s32 reaction_level,
 
 /// Stops physics-driven throwing for @a actor.
 void stopThrownPhysics(ksys::act::Actor* actor);
+
+/// Deletes @a actor and creates the drop/emit objects for it, forwarding @a emit_type to
+/// Actor::deleteAndCreateDropAndEmit. Does nothing for actors that are already being deleted or
+/// that have no emit to perform.
+void callDeleteAndCreateDropAndEmit(ksys::act::Actor* actor, int emit_type);
 
 /// Writes the direction the damage that hit @a actor came from to @a out. When @a damage_mgr is
 /// not null the direction is queried from it, otherwise it is derived from the actor's velocity;

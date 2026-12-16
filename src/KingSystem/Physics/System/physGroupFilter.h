@@ -20,7 +20,7 @@ public:
     virtual u32 makeCollisionFilterInfo(u32 info, ContactLayer layer, GroundHit ground_hit) = 0;
     virtual u32 makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit, bool unk) = 0;
     virtual u32 makeRagdollCollisionFilterInfo(GroundHit ground_hit);
-    virtual bool m8() = 0;
+    virtual bool hasValidIndex() = 0;
 
     int getIndex() const { return mIndex; }
     ContactLayerType getLayerType() const { return mLayerType; }

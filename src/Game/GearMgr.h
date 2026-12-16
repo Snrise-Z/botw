@@ -82,6 +82,12 @@ public:
     void setRotationSpeed(f32 speed);
     bool requestUpdate();
 
+    s32 getDirection() const { return mDirection; }
+    u32 getGlobalFlags() const { return mGlobalFlags; }
+    u32 getFlags(s32 direction) const { return mFlags[direction]; }
+    f32 getAngle() const { return mAngle; }
+    f32 getCogWheelState() const { return mCogWheelState; }
+
 private:
     void postCalc_();
 

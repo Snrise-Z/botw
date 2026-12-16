@@ -26,4 +26,12 @@ void RailMoveRemains::loadParams_() {
     getStaticParam(&mInitPosByRailRatio_s, "InitPosByRailRatio");
 }
 
+f32 RailMoveRemains::getSpeedScale() {
+    return *mSpeedScale_s;
+}
+
+f32 RailMoveRemains::getInitPosByRailRatio() {
+    return *mInitPosByRailRatio_s;
+}
+
 }  // namespace uking::ai
