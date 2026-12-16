@@ -12,8 +12,12 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    /// Selects the child that matches the ride state that was applied to the actor's rideable.
+    void selectRiderTypeChild(ksys::act::ai::InlineParamPack* params);
 
 protected:
 };
