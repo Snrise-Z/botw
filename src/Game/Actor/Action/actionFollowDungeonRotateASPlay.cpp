@@ -1,11 +1,13 @@
 #include "Game/Actor/Action/actionFollowDungeonRotateASPlay.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 FollowDungeonRotateASPlay::FollowDungeonRotateASPlay(const InitArg& arg)
     : FollowDungeonRotate(arg) {}
 
-FollowDungeonRotateASPlay::~FollowDungeonRotateASPlay() = default;
+FollowDungeonRotateASPlay::~FollowDungeonRotateASPlay() {}
 
 bool FollowDungeonRotateASPlay::init_(sead::Heap* heap) {
     return FollowDungeonRotate::init_(heap);
@@ -13,6 +15,15 @@ bool FollowDungeonRotateASPlay::init_(sead::Heap* heap) {
 
 void FollowDungeonRotateASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
     FollowDungeonRotate::enter_(params);
+
+    if (!mASName_s.isEmpty())
+        playAS(mASName_s.cstr(), *mIsIgnoreSame_s, *mTargetIdx_s, *mSeqBankIdx_s, -1.0f);
+
+    if (*mOnWaitRevival_s)
+        mActor->setRevivalFlagForUsed(true);
+
+    if (*mOnLinkTagBasic_s)
+        mActor->emitBasicSigOn();
 }
 
 void FollowDungeonRotateASPlay::leave_() {
@@ -32,6 +43,8 @@ void FollowDungeonRotateASPlay::loadParams_() {
 
 void FollowDungeonRotateASPlay::calc_() {
     FollowDungeonRotate::calc_();
+    if (*mIsSuccessEndOnASFinish_s && isFinishedAS(*mTargetIdx_s, *mSeqBankIdx_s))
+        setFinished();
 }
 
 }  // namespace uking::action
