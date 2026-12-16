@@ -265,6 +265,16 @@ bool isNpcWithFlagBit40000(const ksys::act::ActorLinkConstDataAccess& accessor);
 /// @return whether the game is currently in slow motion.
 bool isSlowTimeMaybe();
 
+/// @return whether the site boss accessed by @a accessor has been damaged.
+/// The body (0x71002d3a68) has not been decompiled yet; only its signature is known.
+bool siteBossHasDamage(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+/// @return whether the site boss accessed by @a accessor is currently down, i.e. whether it is
+/// lying on the ground waiting to get back up. Read by the bow's child devices to pick between
+/// the "Down_Wait" and "Wait_Battle" animations.
+/// The body (0x71002d3c14) has not been decompiled yet; only its signature is known.
+bool siteBossIsDown(const ksys::act::ActorLinkConstDataAccess& accessor);
+
 /// @return whether @a path matches one of the timeline nodes that @a node expands to.
 /// @param has_current_node whether the NPC currently has a schedule node set.
 bool actionPathMatchesAnyTimelineNode(const sead::SafeString& path, const sead::SafeString& node,
