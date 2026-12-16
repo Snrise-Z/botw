@@ -9,35 +9,39 @@
 
 namespace ksys::tera {
 
-/// Number of "ref" entries an extra data entry can hold.
+/// Number of entries an extra data entry can hold in its reference pool.
 constexpr s32 cExtraDataRefNum = 16;
 
-/// One of the references an extra data entry points at (a "ref" child element of the extra data
-/// XML, e.g. a vegetation type with the scale range it is placed with).
+/// One of the references an extra data entry points at. Entries are created by 0x710111a4dc from
+/// the child elements of the extra data XML and filled in by 0x71012ff698.
 struct ExtraDataRef {
     /// Link used while the reference sits in the entry's free list.
     ExtraDataRef* mNext;     // 0x00
     sead::SafeString mName;  // 0x08
-    f32 mRatio;              // 0x18
-    f32 mScaleMin;           // 0x1c
-    f32 mScaleRange;         // 0x20
-    s32 _24;                 // 0x24
+    /// Only written by 0x71012ff698; their meaning is not known yet.
+    f32 _18;  // 0x18
+    f32 _1c;  // 0x1c
+    f32 _20;  // 0x20
+    s32 _24;  // 0x24
 };
 KSYS_CHECK_SIZE_NX150(ExtraDataRef, 0x28);
 
-/// An entry of the terrain extra data list (an element of the extra data XML). The entry list
-/// links its entries through the two pointers at 0x3d0, which the list treats as a sead::ListNode.
+/// An entry of the terrain extra data list. The list holds its entries in a sead::ListNode at
+/// 0x3d0, which is also the node offset the list uses.
 class ExtraDataEntry {
 public:
     ExtraDataEntry();
 
 private:
-    /// "id" attribute.
-    u16 mId;                           // 0x00
-    u8 _02[0x06];                      // 0x02
+    /// Filled in from the "id" attribute of the extra data XML (see 0x710111a4dc).
+    u16 mId;       // 0x00
+    u8 _02[0x06];  // 0x02
+    /// Filled in from the "name" attribute of the extra data XML.
     sead::FixedSafeString<128> mName;  // 0x08
-    f32 mWidth;                        // 0xa0
-    f32 mDensity;                      // 0xa4
+    /// Filled in from the "width" attribute of the extra data XML.
+    f32 mWidth;  // 0xa0
+    /// Filled in from the "density" attribute of the extra data XML.
+    f32 mDensity;  // 0xa4
     /// References that are currently in use.
     sead::PtrArray<ExtraDataRef> mRefs;  // 0xa8
     /// Head of the free list the unused references are kept on.
@@ -48,10 +52,10 @@ private:
     sead::StorageFor<ExtraDataRef> mRefStorage[cExtraDataRefNum];  // 0xc8
     /// Pointer buffer backing mRefs.
     ExtraDataRef* mRefPointers[cExtraDataRefNum];  // 0x348
-    /// Bit 0 is set when the "scale_random" attribute is present.
-    u32 mFlags;             // 0x3c8
-    ExtraDataEntry* mPrev;  // 0x3d0
-    ExtraDataEntry* mNext;  // 0x3d8
+    /// Flags word, zeroed by the constructor. 0x710111a4dc sets bit 0 from an XML attribute whose
+    /// name has not been cross-checked yet.
+    u32 mFlags;                // 0x3c8
+    sead::ListNode mListNode;  // 0x3d0
 };
 KSYS_CHECK_SIZE_NX150(ExtraDataEntry, 0x3e0);
 

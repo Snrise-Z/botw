@@ -1,11 +1,11 @@
 target_sources(uking PRIVATE
   tera.cpp
   tera.h
-  teraExtraData.cpp
-  teraExtraData.h
   teraApertureMapAttribute.h
   teraApertureMapTileBuffers.h
   teraApertureMapVertex.h
+  teraExtraData.cpp
+  teraExtraData.h
   teraHeldResource.h
   teraHeldUnit.h
   teraImageResource.h
