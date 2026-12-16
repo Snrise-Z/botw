@@ -567,6 +567,10 @@ public:
     /// The body (0x7100ee20a4) has not been decompiled yet; only its signature is known.
     bool emitBasicSigOffMessage();
     bool hasPlacementLinkForBasicSig() const;
+    /// Returns whether this actor has a placement link of type AxisY.
+    bool hasPlacementLinkWithTypeAxisY() const;
+    /// Returns whether this actor has a placement link of type NAxisY.
+    bool hasPlacementLinkWithTypeNAxisY() const;
     bool checkBasicSig() const;
     bool checkLinkBasicSig();
     bool checkRemainsSignal() const;
