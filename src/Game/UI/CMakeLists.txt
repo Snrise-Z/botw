@@ -15,6 +15,7 @@ target_sources(uking PRIVATE
   uiFadeProgress.h
   uiHeroPathTrackLoader.cpp
   uiHeroPathTrackLoader.h
+  uiItemBreakNewAnimPart.h
   uiItemIconPart.cpp
   uiItemIconPart.h
   uiItemIconSmokeElectPairMaybe.cpp
@@ -145,6 +146,8 @@ target_sources(uking PRIVATE
   uiScreenSystemWindow00.h
   uiSheikSensorGaugeState.cpp
   uiSheikSensorGaugeState.h
+  uiShortCutItemIconPart.cpp
+  uiShortCutItemIconPart.h
   UiShopMgr.h
   uiSlideObject.cpp
   uiSlideObject.h
