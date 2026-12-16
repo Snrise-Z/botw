@@ -20,4 +20,6 @@ void ForkBeastGanonRoot::leave_() {
 
 void ForkBeastGanonRoot::loadParams_() {}
 
+void ForkBeastGanonRoot::calc_() {}
+
 }  // namespace uking::ai

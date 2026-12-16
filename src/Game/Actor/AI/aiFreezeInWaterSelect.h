@@ -2,6 +2,7 @@
 
 #include "Game/Actor/AI/aiInWaterSelect.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::ai {
 
@@ -15,11 +16,16 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFinished() const override;
+
 protected:
+    void calc_() override;
     // static_param at offset 0x58
     const int* mIceBreakTime_s{};
     // aitree_variable at offset 0x60
     bool* mIsKeepFreeze_a{};
+    // 0x68
+    ksys::Timer mTimer;
 };
 
 }  // namespace uking::ai
