@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <container/seadListImpl.h>
 #include <math/seadVector.h>
+#include <prim/seadEnum.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/Utils/Types.h"
 
@@ -12,11 +13,7 @@ class AnimButton;
 class Screen;
 
 /// The render target a screen (and therefore a box cursor node) belongs to.
-enum class DrawTarget : s32 {
-    Tv = 0,
-    Drc = 1,
-    Invalid = -1,
-};
+SEAD_ENUM(DrawTarget, Tv, Drc)
 
 /// Direction of a box cursor move, in the order the route node array is laid out.
 enum class Direction : s32 {
