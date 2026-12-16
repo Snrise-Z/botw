@@ -16,6 +16,8 @@ public:
     void setClerkActor(ksys::act::Actor* actor);
     /// Clears the shop UI's clerk actor.
     void resetClerkActor();
+    /// Initialises the shop UI's screens.
+    void initStubbed();
 };
 
 }  // namespace uking::ui
