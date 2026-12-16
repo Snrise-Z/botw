@@ -52,6 +52,7 @@ target_sources(uking PRIVATE
   actGiantArmor.h
   actGiantArmorChemicalState.h
   actGiantArmorDamageRateProvider.h
+  actGolemChemicalController.h
   actGuardian.h
   actGuardianAimBeamState.cpp
   actGuardianAimBeamState.h
