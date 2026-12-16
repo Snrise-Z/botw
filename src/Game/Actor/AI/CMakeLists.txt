@@ -1320,9 +1320,12 @@ target_sources(uking PRIVATE
   aiMessageReceiverAttackerNotice.h
   aiMessageReceiverAwarenessNoticeMaybe.cpp
   aiMessageReceiverAwarenessNoticeMaybe.h
+  aiMessageReceiverBallOperateMaybe.cpp
   aiMessageReceiverBallOperateMaybe.h
   aiMessageReceiverBeamStart.h
   aiMessageReceiverBeamStop.h
+  aiMessageReceiverBlowOffSpin.cpp
+  aiMessageReceiverBlowOffSpin.h
   aiMessageReceiverBombRegisterMaybe.cpp
   aiMessageReceiverBombRegisterMaybe.h
   aiMessageReceiverBossAwake.cpp
