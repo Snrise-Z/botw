@@ -19,6 +19,10 @@ namespace eui {
 /// Loads the message sets (.msbt) used by the UI and hands them out by name.
 class MessageMgr {
     SEAD_SINGLETON_DISPOSER(MessageMgr)
+
+    /// Reads the text ruby option directly from the manager.
+    friend class TagProcessor;
+
 public:
     SEAD_RTTI_BASE(MessageMgr)
 
@@ -66,9 +70,12 @@ public:
     void dumpLastGotMessageSetInfo();
 
 private:
-    sead::OffsetList<Archive> mArchives;            // 0x28
+    /// The loaded message archives, searched in order by the message set getters.
+    sead::OffsetList<Archive> mArchives;  // 0x28
+    /// The colors the text gradation tags interpolate between.
     sead::Buffer<GradationColor> mGradationColors;  // 0x40
-    bool _50 = true;                                // 0x50
+    /// Whether ruby (furigana) text is shown; mirrors the game's TextRubyOnOff option.
+    bool mTextRubyOnOff = true;  // 0x50
 };
 KSYS_CHECK_SIZE_NX150(MessageMgr, 0x58);
 

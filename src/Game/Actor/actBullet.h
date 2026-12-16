@@ -3,12 +3,21 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 
+namespace ksys::act {
+class ActorLinkConstDataAccess;
+}
+
 namespace uking::act {
 
 /// Only the parts of Bullet that are needed so far are modelled here.
 class Bullet : public ksys::act::Actor {
     SEAD_RTTI_OVERRIDE(Bullet, ksys::act::Actor)
 public:
+    /// Returns whether the accessed actor is a bullet that is being held.
+    static bool isHold(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns whether the accessed actor is an arrow that is fitted or being shot.
+    static bool isFittingOrShootingArrow(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     /// Sets the actor that fired this bullet.
     void setAttackerMaybe(ksys::act::Actor* actor);
     /// Sets the actor that owns this bullet.

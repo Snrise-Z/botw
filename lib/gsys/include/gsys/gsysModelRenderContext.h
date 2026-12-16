@@ -13,7 +13,6 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
-class FrameBuffer;
 class Heap;
 class Projection;
 class Viewport;
@@ -29,6 +28,7 @@ namespace gsys {
 
 class ModelRenderCache;
 class ModelRenderQueue;
+class ParticleCS;
 class ShaderContext;
 
 namespace ModelEnum {
@@ -152,6 +152,7 @@ protected:
     static constexpr s32 cNumPolygonOffsetTypes = 8;
 
     friend class ModelSceneDebug;
+    friend class ParticleCS;
 
     /// The rendering flags of the context.
     enum Flag {
@@ -175,7 +176,7 @@ protected:
     PolygonOffset mPolygonOffsets[cNumPolygonOffsetTypes];               // 0x2d0
     ShaderContext* mShaderContext;                                       // 0x310
     agl::RenderBuffer* mRenderBuffer;                                    // 0x318
-    sead::FrameBuffer* mFrameBuffer;                                     // 0x320
+    agl::RenderBuffer* mFrameBuffer;                                     // 0x320
     sead::Viewport* mViewport;                                           // 0x328
     ModelRenderStatistics mStatistics;                                   // 0x330
     sead::Color4f mForceBlendColor;                                      // 0x34c
