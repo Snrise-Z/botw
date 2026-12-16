@@ -24,6 +24,8 @@ public:
 
     void initialize(sead::ArchiveRes* archive, sead::Heap* heap1, sead::Heap* heap2);
 
+    agl::ShaderProgramArchive& getArchive() { return mArchive; }
+
 private:
     agl::ShaderProgramArchive mArchive;  // 0x28
 };

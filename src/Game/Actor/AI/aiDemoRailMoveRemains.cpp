@@ -24,4 +24,16 @@ void DemoRailMoveRemains::loadParams_() {
     getDynamicParam(&mDynInitPosByRailRatio_d, "DynInitPosByRailRatio");
 }
 
+void DemoRailMoveRemains::calc_() {
+    RailMoveRemains::calc_();
+}
+
+f32 DemoRailMoveRemains::getSpeedScale() {
+    return *mDynSpeedScale_d;
+}
+
+f32 DemoRailMoveRemains::getInitPosByRailRatio() {
+    return *mDynInitPosByRailRatio_d;
+}
+
 }  // namespace uking::ai

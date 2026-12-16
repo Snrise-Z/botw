@@ -16,7 +16,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    f32 getSpeedScale() override;
+    f32 getInitPosByRailRatio() override;
+
 protected:
+    void calc_() override;
+
     // dynamic_param at offset 0x80
     float* mDynSpeedScale_d{};
     // dynamic_param at offset 0x88

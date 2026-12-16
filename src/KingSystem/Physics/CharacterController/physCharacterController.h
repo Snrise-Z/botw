@@ -32,6 +32,9 @@ public:
     /// Sets the controller's free-moving gravity factor.
     /// The body (0x7100f5eeb8) has not been decompiled yet; only its signature is known.
     void sub_7100F5EEB8(f32 gravity_factor);
+    /// Sets the controller's free-moving flag in mFlags2 and raises a flag in mFlags0.
+    /// The body (0x7100f5ef08) has not been decompiled yet; only its signature is known.
+    void sub_7100F5EF08(bool enabled);
     void enableContactLayer(ContactLayer);
     void disableContactLayer(ContactLayer);
 
@@ -124,9 +127,11 @@ public:
     void getRigidBodyTransform(sead::Matrix34f* out) const;
 
 private:
-    u8 _d0[0x114 - 0xd0];  // 0x0d0
+    u8 _d0[0x110 - 0xd0];  // 0x0d0
 
 public:
+    /// Gravity factor applied to the controller's rigid body.
+    /* 0x110 */ f32 mGravityFactor{};
     sead::BitFlag16 mFlags0;  // 0x114
     sead::BitFlag16 mFlags1;  // 0x116
     sead::BitFlag32 mFlags2;  // 0x118

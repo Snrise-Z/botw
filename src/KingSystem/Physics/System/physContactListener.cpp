@@ -181,7 +181,7 @@ bool ContactListener::regularContactPointCallback(const hkpContactPointEvent& ev
     const bool result = contactPointCallbackImpl(masks_a.ignored_layers, masks_b.ignored_layers,
                                                  body_a, body_b, layer_a, layer_b, event);
     if (result)
-        m11(event, masks_a, masks_b, body_a, body_b);
+        setContactPointFrictionAndRestitution(event, masks_a, masks_b, body_a, body_b);
 
     const auto& entries = mTrackedContactPointLayers[i][j];
 
