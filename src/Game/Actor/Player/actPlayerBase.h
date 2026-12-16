@@ -451,6 +451,11 @@ u32 getDeathReason(PlayerBase* player);
 /// Returns whether the actor acquired by @a accessor is in the given element state.
 bool checkActorElementState(const ksys::act::ActorLinkConstDataAccess& accessor, s32 element_state);
 
+/// Returns whether the actor acquired by @a accessor is in any of the element states in
+/// @a element_states.
+bool checkActorAnyElementState(const ksys::act::ActorLinkConstDataAccess& accessor,
+                               s32 element_states);
+
 /// Returns whether @a actor is touching the ground.
 bool isActorOnGroundContact(ksys::act::Actor* actor, bool check_ridden);
 
