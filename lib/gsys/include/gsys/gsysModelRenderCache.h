@@ -1,16 +1,61 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <gfx/seadColor.h>
+#include <prim/seadBitFlag.h>
+
+#include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+}  // namespace sead
+
+namespace agl {
+class DrawContext;
+}  // namespace agl
+
+namespace agl::cull {
+class OcclusionQuery;
+}  // namespace agl::cull
 
 namespace gsys {
 
+class ModelRenderContext;
+class ModelRenderStatistics;
 class ModelRenderUnitNW;
 
+namespace ModelEnum {
+enum class ShaderAssignType;
+}  // namespace ModelEnum
+
 /// A container that holds the GPU resources (shader programs, display lists, render state) that one
-/// render unit needs to draw. Only the parts needed by the render units are modelled so far.
+/// render unit needs to draw. Only the parts needed by the render units and by
+/// ModelRenderContext::draw are modelled so far.
 class ModelRenderCache {
 public:
+    /// The flags of the cache. Bit 0 makes the render units load their occlusion query before
+    /// they are drawn.
+    enum Flag {
+        Flag_LoadOcclusionQuery = 1 << 0,
+    };
+
+    ModelRenderCache(agl::DrawContext* draw_context, const ModelRenderContext* context,
+                     sead::BitFlag<u32> mask, u32 flags, ModelEnum::ShaderAssignType assign_type,
+                     u32 pass_flags, u32 option_flags, u32 render_option, u32 draw_obj_index,
+                     ModelRenderStatistics* statistics);
+    ~ModelRenderCache();
+
     bool loadResource(const ModelRenderUnitNW* unit);
+
+    /// Discards the render state that was applied to the current shader variation.
+    void reset();
+
+    void setBlendMask(u32 mask);
+    void setChannelMask(u32 mask);
+    void setForceBlendColor(const sead::Color4f& color);
+    void setPassViewProjIndex(int index);
+    void setRenderStateBit(u32 bit);
+    void loadOcclusionQuery(const agl::cull::OcclusionQuery* query);
 
     /// The shader assignment the cache was created for. It selects the priority hint that is used
     /// together with the render unit's per-shape hints.
@@ -19,11 +64,33 @@ public:
     /// The index of the view/projection pair the cache is drawn with.
     u8 getPassViewProjIndex() const { return mPassViewProjIndex; }
 
-private:
-    u8 _00[0x21];           // 0x00
-    u8 mShaderAssignType;   // 0x21
-    u8 _22[0x39 - 0x22];    // 0x22
-    u8 mPassViewProjIndex;  // 0x39
+    /// The pass option flags the cache was created for.
+    u32 mPassFlags;                      // 0x00
+    sead::BitFlag<u32> mMask;            // 0x04
+    u32 mFlags;                          // 0x08
+    u32 mDrawObjIndex;                   // 0x0c
+    const ModelRenderContext* mContext;  // 0x10
+    agl::DrawContext* mDrawContext;      // 0x18
+    u8 mViewIndex;                       // 0x20
+    u8 mShaderAssignType;                // 0x21
+    u8 mOptionFlags;                     // 0x22
+    u8 mPriority;                        // 0x23
+    u8 _24[0x32 - 0x24];                 // 0x24
+    u8 mRenderStateBit;                  // 0x32
+    s8 mShaderVariation;                 // 0x33
+    u8 _34[0x36 - 0x34];                 // 0x34
+    u16 mRenderFlags;                    // 0x36: ModelRenderCache::Flag
+    s8 mLodLevel;                        // 0x38
+    u8 mPassViewProjIndex;               // 0x39
+    u8 _3a[0x188 - 0x3a];                // 0x3a
+    s32 mPassIndex;                      // 0x188
+    u8 _18c[0x240 - 0x18c];              // 0x18c
+    /// The write cursor of the model work buffer slot that the cache draws into.
+    void* mWorkBufferPtr;                // 0x240
+    u32 mWorkBufferFreeSize;             // 0x248
+    u8 _24c[0x250 - 0x24c];              // 0x24c
+    ModelRenderStatistics* mStatistics;  // 0x250
 };
+KSYS_CHECK_SIZE_NX150(ModelRenderCache, 0x258);
 
 }  // namespace gsys
