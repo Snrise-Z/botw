@@ -96,7 +96,6 @@ public:
     /// The string currently set on the text box.
     const char16_t* GetString() const { return mString; }
     u16 GetStringLength() const { return mStringLength; }
-    f32 GetCharSpacing() const { return mCharSpacing; }
     void SetFontSize(const Size& size);
 
     /// @return the rectangle the text is currently drawn in, relative to the pane.

@@ -23,9 +23,9 @@ public:
     LetterAnimControl();
     ~LetterAnimControl() override;
 
+    const char* getClassName() const override;
     NN_RUNTIME_TYPEINFO(ControlBase)
 
-    const char* getClassName() const override;
     void Update(f32 dt) override;
 
     void initialize(sead::Heap* heap, TextBoxEx* text_box, LayoutEx* layout);
