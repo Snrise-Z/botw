@@ -46,6 +46,7 @@ class RigidBody;
 namespace uking::act {
 class ActorInstParams;
 class AttentionBinder;
+class DamageManagerBase;
 class MessageSender;
 class MessageSenderBroadCast;
 class NavSearchControl;
@@ -342,6 +343,18 @@ bool handleGetItemMessage(const ksys::Message& message, uking::act::AttentionBin
 /// @param a4 unknown; 90 at one call site and 1 at another
 void drawDebugTextMaybe(const u32* draw_flags, const sead::Vector3f& pos,
                         const sead::Color4f& color, s32 a4, const char* format, f32 scale, ...);
+
+/// Deletes @a actor and creates the drop/emit objects for it, forwarding @a emit_type to
+/// Actor::deleteAndCreateDropAndEmit. Does nothing for actors that are already being deleted or
+/// that have no emit to perform.
+void callDeleteAndCreateDropAndEmit(ksys::act::Actor* actor, int emit_type);
+
+/// Writes the direction the damage that hit @a actor came from to @a out. When @a damage_mgr is
+/// not null the direction is queried from it, otherwise it is derived from the actor's velocity;
+/// in both cases the result falls back to the backward direction.
+/// The body (0x71005e242c) has not been decompiled yet; only its signature is known.
+void getDamageImpactDirOrBackwardMaybe(sead::Vector3f* out, ksys::act::Actor* actor,
+                                       uking::act::DamageManagerBase* damage_mgr);
 
 }  // namespace uking::ai
 

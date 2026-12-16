@@ -25,7 +25,7 @@ class ISystemPauseMgr {
 public:
     virtual ~ISystemPauseMgr() = default;
 
-    virtual void m2() = 0;
+    virtual void init() = 0;
     virtual void waitForOnUiActorMgrAndBlockSaveMaybe() = 0;
     virtual void stopNfpAndWaitForSaveMgr() = 0;
     virtual void waitForOnUiActorMgr() = 0;

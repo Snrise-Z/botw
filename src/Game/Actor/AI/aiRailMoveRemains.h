@@ -18,7 +18,19 @@ public:
     void loadParams_() override;
 
     virtual ksys::map::Rail* getRail();
+    virtual void changeToPause();
+    virtual void changeToStop();
+    virtual void changeToMove();
+    virtual void changeToReactivate();
+    virtual bool shouldPause();
+    virtual bool shouldResume();
+    virtual f32 getSpeedScale();
+    virtual f32 getInitPosByRailRatio();
+    virtual f32 getMoveSpeed();
+    virtual void updateRailMove();
     virtual ksys::map::RailMover* getRailMover();
+    virtual void setActorTransform();
+    virtual void getCurrentRailPos(sead::Vector3f* pos);
 
 protected:
     void calc_() override;
