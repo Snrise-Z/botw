@@ -191,6 +191,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelDebugInfo.cpp
   src/gsys/gsysModelDrawObj.cpp
   src/gsys/gsysModelDrawObjStream.cpp
+  src/gsys/gsysModelDynamicEnvInfo.cpp
   src/gsys/gsysModelEnvInfo.cpp
   src/gsys/gsysModelJobQueue.cpp
   src/gsys/gsysModelMgr.cpp
