@@ -1,85 +1,248 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
+#include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadSafeString.h>
+#include <thread/seadCriticalSection.h>
+
+#include "Game/Actor/Damage/actDamageStatus.h"
+#include "Game/Actor/System/actMessageReceiverGiveUpPosOnNavMesh.h"
+#include "Game/Actor/System/actMessageReceiverNoAvoidDanger.h"
+#include "Game/Actor/System/actMessageReceiverNoRoamReturn.h"
+#include "Game/Actor/System/actMessageReceiverNoSleepSchedule.h"
+#include "Game/Actor/System/actMessageReceiverWolfLinkTargetEnd.h"
+#include "Game/Actor/System/actMessageReceiverWolfLinkTargetStart.h"
+#include "Game/Actor/actCombatActor.h"
 #include "Game/Actor/actEnemyAttackInterval.h"
+#include "Game/Actor/actHorseRideInfo.h"
 #include "Game/Actor/actTargetInfo.h"
-#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParts.h"
+#include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/ActorSystem/actBoneHandle.h"
+#include "KingSystem/Physics/physMaterialMask.h"
 #include "KingSystem/System/Timer.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::act {
 
-class Enemy : public ksys::act::Actor {
-    SEAD_RTTI_OVERRIDE(Enemy, ksys::act::Actor)
+class EnemyDamageStatus;
+class EnemyNavCostModifier;
+class RideableBase;
+
+class Enemy : public CombatActor {
+    SEAD_RTTI_OVERRIDE(Enemy, CombatActor)
 public:
+    explicit Enemy(const ksys::act::BaseProc::CreateArg& arg);
+
+    static Enemy* construct(const ksys::act::BaseProc::CreateArg& arg, sead::Heap* heap);
+
     static bool testEnemyFlagsMaybe(const ksys::act::ActorLinkConstDataAccess& accessor, int flags);
+
+    /// Requests that the notice UI state be set to @a state for at least @a duration seconds.
+    /// Only requests with a state at least as high as the pending one are applied.
+    void requestNoticeUIState(s32 state, f32 duration);
+
+    /// Returns the notice UI state that is currently applied.
+    s32 getNoticeUIState() const;
 
     /// Returns the enemy's parts actor list.
     /// final so that accesses through a concrete Enemy are devirtualized, as in the original.
     ksys::act::ActorParts* getPartsActorList() final override { return &mPartsActorList; }
 
+    /// Returns the enemy's ride information, if it has any.
+    FootRotationRideInfo* getRideInfo() override;
+
+    /// Returns the enemy's damage status, which tracks its element states.
+    void* getElementState(u32 state);
+
+    /// Returns whether the enemy should always use the small ragdoll.
+    bool isForceSmallRagdoll() override;
+
+    /// Returns whether the enemy uses the horse rider parameters.
+    bool usesHorseRiderParams() const;
+
+    /// Adjusts the damage reaction information of the enemy. Enemies do not need to do anything.
+    void modifyDamageReactionInfo();
+
     TargetInfo& getTargetInfo() { return mTargetInfo; }
     const TargetInfo& getTargetInfo() const { return mTargetInfo; }
 
+    /// Creates the nav mesh cost modifier of the enemy, which depends on whether the enemy is
+    /// prey or not.
+    EnemyNavCostModifier* createNavCostModifier(sead::Heap* heap);
+
+    /// Creates the damage status of the enemy, which tracks its element states. Enemies with
+    /// status damage parameters get a status that handles elemental damage.
+    DamageStatus* createDamageStatus(sead::Heap* heap);
+
+    /// Deletes the enemy, creates its drop and emits a "KillEnemy" play report.
+    void deleteAndCreateDropAndEmit(s32 delete_reason) override;
+
+    /// Increments the number of enemies of this type that the player has defeated.
+    void incrementDefeatedCount();
+
+    bool prepareInit_(sead::Heap* heap, ksys::act::BaseProc::PrepareArg& arg) override;
+
 private:
-    /* 0x840 */ u8 _840[0x408];
-    /* 0xc48 */ TargetInfo mTargetInfo;
-    /* 0xce8 */ u8 _ce8[0xe08 - 0xce8];
+    /// A link to another actor together with two flags.
+    struct ProcLinkSlot {
+        /* 0x00 */ ksys::act::BaseProcLink mLink;
+        /* 0x10 */ u16 mFlags = 0;
+        /* 0x12 */ u8 mFlag = 0;
+    };
+    KSYS_CHECK_SIZE_NX150(ProcLinkSlot, 0x18);
+
+    /* 0x0c30 */ u8 _c30[0x08];
+    /* 0x0c38 */ u32 mNumWeaponSlots{};
+    /* 0x0c40 */ ksys::act::BaseProcLink* mWeaponSlots{};
+    /* 0x0c48 */ TargetInfo mTargetInfo;
+    /* 0x0ce8 */ u8 _ce8[0x88];
+
+    /// Back-pointer to this enemy.
+    /* 0x0d70 */ Enemy* mSelf = this;
+    /* 0x0d78 */ ProcLinkSlot mProcLinkSlots[6]{};
 
 public:
     /// Link to the actor the enemy is currently interested in, used together with the target
     /// info to pick which actor to react to.
-    /* 0xe08 */ ksys::act::BaseProcLink mInterestTargetLink;
+    /* 0x0e08 */ ksys::act::BaseProcLink mInterestTargetLink;
 
     /// Transform of the actor linked by mInterestTargetLink.
-    /* 0xe18 */ sead::Matrix34f mInterestTargetMtx;
+    /* 0x0e18 */ sead::Matrix34f mInterestTargetMtx;
 
 private:
-    /* 0xe48 */ u8 _e48[0xe68 - 0xe48];
+    /* 0x0e48 */ sead::Vector3f mField_e48;
+    /* 0x0e54 */ sead::Vector3f mField_e54;
+    /* 0x0e60 */ u32 mField_e60{};
+    /* 0x0e64 */ u16 mField_e64{};
 
 public:
     /// Time during which the enemy is not allowed to start an attack.
-    /* 0xe68 */ ksys::Timer mGlobalNoAtkTimer;
+    /* 0x0e68 */ ksys::Timer mGlobalNoAtkTimer;
 
 private:
-    /* 0xe74 */ u8 _e74[0xe84 - 0xe74];
+    /* 0x0e74 */ u32 mField_e74{};
+
+    /// The enemy's damage status, which tracks its element states.
+    /* 0x0e78 */ DamageStatus* mDamageStatus{};
+
+    /// Flags for the enemy's movement and physics behaviour.
+    /* 0x0e80 */ u8 mField_e80{};
+    /// Flags for the enemy's animation and ragdoll behaviour.
+    /* 0x0e82 */ sead::BitFlag16 mFlags;
 
 public:
     /// State flags describing how the interest target was acquired.
-    /* 0xe84 */ sead::BitFlag32 mInterestTargetFlags;
+    /* 0x0e84 */ sead::BitFlag32 mInterestTargetFlags;
 
 private:
-    /* 0xe88 */ u8 _e88[0xf28 - 0xe88];
+    /* 0x0e88 */ void* mField_e88{};
+    /* 0x0e90 */ u32 mField_e90{};
+    /* 0x0e98 */ sead::SafeString mField_e98;
+    /* 0x0ea8 */ ksys::act::BaseProcLink mSearchedWeapons[8]{};
 
 public:
     /// The attack interval category the enemy last picked, used to keep consecutive attacks
     /// varied.
-    /* 0xf28 */ EnemyAttackInterval mAttackInterval;
+    /* 0x0f28 */ EnemyAttackInterval mAttackInterval;
 
 private:
-    /* 0xf38 */ u8 _f38[0x1128 - 0xf38];
+    /* 0x0f38 */ void* mField_f38{};
+
+    /// The notice UI state that is currently applied.
+    /* 0x0f40 */ s32 mNoticeUIState{};
+    /// The notice UI state that has been requested but not applied yet.
+    /* 0x0f44 */ s32 mRequestedNoticeUIState = -1;
+    /// How long the requested notice UI state should be shown.
+    /* 0x0f48 */ f32 mRequestedNoticeUIDuration{};
+    /* 0x0f4c */ f32 mField_f4c{};
+    /* 0x0f50 */ f32 mField_f50 = -1.0f;
+    /* 0x0f54 */ u16 mField_f54{};
+
+    /// Back-pointers to this enemy.
+    /* 0x0f58 */ Enemy* mField_f58 = this;
+    /* 0x0f60 */ Enemy* mField_f60 = this;
+
+    /* 0x0f68 */ ksys::act::BoneHandle mField_f68;
+    /* 0x1010 */ ksys::act::BoneHandle mField_1010;
+
+    /* 0x10b8 */ s64 mField_10b8 = -1;
+    /* 0x10c0 */ void* mField_10c0{};
+    /* 0x10c8 */ void* mField_10c8{};
+    /* 0x10d0 */ void* mField_10d0{};
+    /* 0x10d8 */ void* mField_10d8{};
+    /* 0x10e0 */ void* mField_10e0{};
+    /* 0x10e8 */ void* mField_10e8{};
+    /* 0x10f0 */ u32 mField_10f0{};
+
+    /// The enemy's ride information, created for enemies that can be ridden.
+    /* 0x10f8 */ FootRotationRideInfo* mRideInfo{};
+    /* 0x1100 */ ksys::act::BaseProcLink mField_1100;
+
+    /// Head of the list of actors that are linked to this enemy.
+    /* 0x1110 */ void* mField_1110[2]{};
+    /* 0x1120 */ u32 mField_1120{};
+
+    /// The enemy's parts actor list.
     /* 0x1128 */ ksys::act::ActorParts mPartsActorList;
-    /* 0x1140 */ u8 _1140[0x14d8 - 0x1140];
+    /* 0x1140 */ u8 _1140[0x08];
 
-public:
-    /// The mode the Guardian enemies are currently in. Switched by Guardian::setMode and read by
-    /// the Guardian actions. mModeTimer is reset whenever the mode changes.
-    s32 mMode;       // 0x14d8
-    f32 mModeTimer;  // 0x14dc
+    /* 0x1148 */ u8 _1148[0x18];
+    /// The nav mesh cost modifier of the enemy.
+    /* 0x1160 */ EnemyNavCostModifier* mNavCostModifier{};
+    /// The actor this enemy can be ridden on, if it is rideable.
+    /* 0x1168 */ RideableBase* mRideable{};
+    /* 0x1170 */ void* mField_1170{};
+    /* 0x1178 */ u32 mField_1178{};
+    /* 0x1180 */ ksys::act::BaseProcLink mField_1180;
+    /* 0x1190 */ void* mField_1190{};
+    /* 0x1198 */ void* mField_1198{};
+    /* 0x11a0 */ u32 mField_11a0{};
+    /* 0x11a8 */ sead::CriticalSection mField_11a8;
+    /* 0x11e8 */ ksys::act::BaseProcLink mField_11e8;
+    /* 0x11f8 */ sead::Matrix34f mField_11f8;
+    /* 0x1228 */ sead::Vector3f mField_1228;
+    /* 0x1234 */ sead::Vector3f mField_1234;
+    /* 0x1240 */ u32 mField_1240{};
+    /* 0x1244 */ u8 mField_1244{};
+    /* 0x1245 */ u8 mField_1245{};
+    /* 0x1246 */ u8 _1246[0x02];
+    /* 0x1248 */ u8 mField_1248{};
+    /* 0x1249 */ u8 _1249[0x07];
+    /* 0x1250 */ void* mField_1250{};
 
-private:
-    /* 0x14e0 */ u8 _14e0[0x14e8 - 0x14e0];
+    /// Receivers for the messages that the Wolf Link AI sends to the enemy it attacks.
+    /* 0x1258 */ MessageReceiverWolfLinkTargetEnd mWolfLinkTargetEndReceiver;
+    /* 0x1290 */ MessageReceiverWolfLinkTargetStart mWolfLinkTargetStartReceiver;
+    /* 0x12c8 */ u32 mField_12c8{};
+    /* 0x12d0 */ void* mField_12d0{};
+    /// The enemy's cloth reaction unit or inverse kinematics controller.
+    /* 0x12d8 */ void* mField_12d8{};
+    /* 0x12e0 */ sead::Matrix34f mField_12e0;
+    /* 0x1310 */ f32 mField_1310[6] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
+    /* 0x1328 */ u64 mField_1328{};
+    /* 0x1330 */ u64 mField_1330{};
+    /* 0x1338 */ u32 mField_1338{};
+    /* 0x1340 */ ksys::phys::MaterialMask mMaterialMask_1340{0u};
+    /* 0x1358 */ ksys::phys::MaterialMask mMaterialMask_1358{0u};
+    /* 0x1370 */ void* mField_1370[6]{};
+    /* 0x13a0 */ u32 mField_13a0{};
+    /* 0x13a4 */ u8 mField_13a4 = 6;
+    /* 0x13a8 */ ksys::act::BaseProcLink mField_13a8;
+    /* 0x13b8 */ u8 mField_13b8{};
+    /* 0x13b9 */ u8 mField_13b9{};
+    /* 0x13ba */ u8 _13ba[0x06];
+    /* 0x13c0 */ void* mField_13c0{};
 
-public:
-    /// State flags used by the `LastBoss` AI: bit 0 is set once the fight has moved on to its
-    /// second half, bit 1 enables the beam attack.
-    /* 0x14e8 */ sead::BitFlag32 mStateFlags;
-
-private:
-    /* 0x14ec */ u8 _14ec[0x14f8 - 0x14ec];
+    /// Receivers for the messages that control the enemy's AI state.
+    /* 0x13c8 */ MessageReceiverNoRoamReturn mNoRoamReturnReceiver;
+    /* 0x1408 */ MessageReceiverNoSleepSchedule mNoSleepScheduleReceiver;
+    /* 0x1448 */ MessageReceiverNoAvoidDanger mNoAvoidDangerReceiver;
+    /* 0x1488 */ MessageReceiverGiveUpPosOnNavMesh mGiveUpPosOnNavMeshReceiver;
 };
-KSYS_CHECK_SIZE_NX150(Enemy, 0x14f8);
+KSYS_CHECK_SIZE_NX150(Enemy, 0x14c8);
 
 }  // namespace uking::act

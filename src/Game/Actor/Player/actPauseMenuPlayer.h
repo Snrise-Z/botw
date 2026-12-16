@@ -13,7 +13,7 @@ public:
     void clearItemResistLevels();
 
     // The members of the base classes between 0xb90 and 0xc34 have not been decompiled yet.
-    u8 _b90[0xa4];  // 0xb90
+    u8 _c30[0x04];  // 0xc30
 
     /// Nonzero while the UI player is in item hold mode; also selects the yaw angle used by
     /// setupPlayerActorEquipment.
