@@ -118,7 +118,7 @@ bool OverlayArenaSystem::init(const InitArg& arg, sead::Heap* heap) {
 
     if (mSystemPauseMgr) {
         res::stubbedLogFunction();
-        mSystemPauseMgr->m2();
+        mSystemPauseMgr->init();
         res::stubbedLogFunction();
     }
 
