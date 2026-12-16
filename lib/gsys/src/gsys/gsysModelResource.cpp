@@ -12,7 +12,6 @@
 #include <nn/g3d/ResBoneVisibilityAnimData.h>
 #include <nn/g3d/ResMaterialAnimData.h>
 #include <nn/g3d/ResModelData.h>
-#include <nn/g3d/ResSkeletalAnim.h>
 #include <nn/g3d/ResSkeletalAnimData.h>
 
 #include "gsys/gsysG3dResMaterialEx.h"
@@ -483,54 +482,8 @@ ModelResource::ModelResource(const CreateArg& arg, sead::Heap* heap, sead::Heap*
     mUsedSize += free_size - heap->getFreeSize();
 }
 
-// NON_MATCHING: the register allocation and the instruction scheduling differ (the model loop
-// counter is decremented as a 32-bit value and the base pointer is advanced at a different point,
-// and the callback's argument is built after the vtable pointer is loaded), and the two vtable
-// pointer stores of the name nodes are two 8-byte stores instead of one 16-byte store. Every call,
-// loop bound and field offset is identical (456 vs 452 bytes).
-ModelResource::~ModelResource() {
-    ModelResourceMgr::instance()->remove_(this);
-
-    if (mShaderArchiveArray != nullptr) {
-        delete[] mShaderArchiveArray;
-        mShaderArchiveArray = nullptr;
-        mShaderArchiveCount = 0;
-    }
-
-    mShaderArchives.freeBuffer();
-
-    const s32 model_num = mResFile->mModelCount;
-    G3dResModelEx* model = mModels;
-    for (s32 i = 0; i < model_num; ++i, ++model)
-        model->~G3dResModelEx();
-
-    // The original queries the texture count here and discards the result; the textures live in
-    // mBuffer and are released by the resource file below.
-    agl::g3d::ResFile::GetTextureCount(mResFile);
-
-    mMaterialBuffer.free();
-    mBuffer.free();
-
-    for (s32 i = 0; i < mResFile->mSkeleAnimCount; ++i) {
-        auto* anim = reinterpret_cast<nn::g3d::ResSkeletalAnim*>(
-            reinterpret_cast<nn::g3d::ResSkeletalAnimData*>(mResFile->mSkeleAnimOffset) + i);
-        void* curve_data = anim->ResetCurve();
-        if (curve_data != nullptr)
-            operator delete[](curve_data);
-    }
-
-    mResFile->ReleaseTexture();
-    mResFile->Reset();
-
-    if (mCallback != nullptr)
-        mCallback->onDestroy(ModelResourceSetupArg{mResFile, this});
-
-    agl::g3d::ResFile::Cleanup(mResFile);
-}
-
 // The destructor body is deliberately not empty: the compiler only keeps the vtable pointer store
-// (both in this destructor and in the copies it inlines into ~ModelResource) when the destructor
-// has a non-trivial body, and the original keeps that store.
+// when the destructor has a non-trivial body, and the original keeps that store.
 ModelResource::NameNode::~NameNode() {
     (void)0;
 }
