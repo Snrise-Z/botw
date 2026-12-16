@@ -131,7 +131,7 @@ public:
 
     /// Finds the sequence at the given indices and invokes @a func on it.
     /// Returns whether the sequence exists and @a func returned true.
-    bool x_7(s32 a1, s32 a2, bool (Sequence::*func)() const) const;
+    bool invokeSequenceFunction(s32 a, s32 b, bool (Sequence::*func)() const) const;
 
     /// Returns the state flag of the sequence at the given indices.
     bool x_4(s32 a, s32 b);

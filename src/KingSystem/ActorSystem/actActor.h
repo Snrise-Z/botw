@@ -515,7 +515,8 @@ public:
     void setModelOpacity(f32 opacity);
     virtual void m140();
     virtual void m141();
-    virtual bool m142();
+    /// @return whether the actor is held by an enemy actor.
+    virtual bool isHeldByEnemy();
     virtual void m143();
     virtual void m144();
     virtual void m145();
