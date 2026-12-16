@@ -13,8 +13,20 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    bool isRotationEnabledMaybe() override;
+    bool isRotateCase1() override;
+    bool isRotateCase2() override;
+    bool isRotateCase3() override;
+    void applyRotateCase1() override;
+    void applyRotateCase2() override;
+    void applyRotateCase3() override;
+    void setRotationGdtFlags(int flag) override;
+    void endRotation() override;
+    void startRotation() override;
 
 protected:
 };

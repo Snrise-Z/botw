@@ -16,7 +16,7 @@ CloseSmallAttackBase::CloseSmallAttackBase(const InitArg& arg) : ksys::act::ai::
 
 CloseSmallAttackBase::~CloseSmallAttackBase() = default;
 
-void CloseSmallAttackBase::m36() {}
+void CloseSmallAttackBase::onSmallAttackStart() {}
 
 void CloseSmallAttackBase::enter_(ksys::act::ai::InlineParamPack* params) {
     mIsSmallAttack = false;
