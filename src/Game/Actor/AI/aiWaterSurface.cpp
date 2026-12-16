@@ -17,6 +17,10 @@ WaterSurface::WaterSurface(const InitArg& arg) : WaterSurfaceBase(arg) {}
 
 WaterSurface::~WaterSurface() = default;
 
+bool WaterSurface::init_(sead::Heap* heap) {
+    return WaterSurfaceBase::init_(heap);
+}
+
 void WaterSurface::enter_(ksys::act::ai::InlineParamPack* params) {
     WaterSurfaceBase::enter_(params);
     initWaterLevelState();
@@ -27,15 +31,6 @@ void WaterSurface::calc_() {
     updateWaterLevelState();
 }
 
-bool WaterSurface::hasPlacementLinkForLinkTagType() const {
-    auto* actor = getActor();
-    if (*mLinkTagType_s == 0)
-        return actor->hasPlacementLinkForBasicSig();
-    if (*mLinkTagType_s == 1)
-        return actor->hasPlacementLinkWithTypeAxisY() || actor->hasPlacementLinkWithTypeNAxisY();
-    return false;
-}
-
 // NON_MATCHING: pure codegen difference. The second signal check is emitted as a tail call
 // instead of merging both checks into a single returned value; the result is identical.
 bool WaterSurface::checkLinkTagSignal() const {
@@ -43,10 +38,8 @@ bool WaterSurface::checkLinkTagSignal() const {
     switch (*mLinkTagType_s) {
     case 0:
         return actor->checkBasicSig();
-    case 1: {
-        const bool is_on = actor->checkAxisYSignal() || actor->checkNAxisYSignal();
-        return is_on;
-    }
+    case 1:
+        return actor->checkAxisYSignal() || actor->checkNAxisYSignal();
     default:
         return false;
     }
@@ -101,7 +94,19 @@ void WaterSurface::changeToWait() {
 // changes the branch chain between the blocks; the calls, their order and the child that is
 // selected are identical.
 void WaterSurface::initWaterLevelState() {
-    if (hasPlacementLinkForLinkTagType()) {
+    auto* actor = getActor();
+    bool has_link = false;
+    switch (*mLinkTagType_s) {
+    case 0:
+        has_link = actor->hasPlacementLinkForBasicSig();
+        break;
+    case 1:
+        has_link =
+            actor->hasPlacementLinkWithTypeAxisY() || actor->hasPlacementLinkWithTypeNAxisY();
+        break;
+    }
+
+    if (has_link) {
         if (checkLinkTagSignal()) {
             if (changeToWaterLevelChange())
                 return;
@@ -117,7 +122,19 @@ void WaterSurface::initWaterLevelState() {
 // exit block instead of having its own block; the calls, their order and the resulting child
 // transitions are identical.
 void WaterSurface::updateWaterLevelState() {
-    const bool is_signal_on = hasPlacementLinkForLinkTagType() && checkLinkTagSignal();
+    auto* actor = getActor();
+    bool has_link = false;
+    switch (*mLinkTagType_s) {
+    case 0:
+        has_link = actor->hasPlacementLinkForBasicSig();
+        break;
+    case 1:
+        has_link =
+            actor->hasPlacementLinkWithTypeAxisY() || actor->hasPlacementLinkWithTypeNAxisY();
+        break;
+    }
+
+    const bool is_signal_on = has_link && checkLinkTagSignal();
 
     auto* child = getCurrentChild();
     if (child->isFinished() || child->isFailed()) {

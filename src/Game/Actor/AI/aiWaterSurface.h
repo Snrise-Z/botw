@@ -24,8 +24,6 @@ public:
 protected:
     void calc_() override;
 
-    /// @returns whether the actor has a placement link that matches the link tag type.
-    bool hasPlacementLinkForLinkTagType() const;
     /// @returns whether the signal of the placement link that matches the link tag type is on.
     bool checkLinkTagSignal() const;
 
