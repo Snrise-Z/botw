@@ -18,8 +18,14 @@ public:
 protected:
     void calc_() override;
 
+    /// Drops every weapon whose WeaponIdx parameter is set to a valid weapon slot.
+    void dropWeaponsBySlot();
+
+    // static_param at offset 0x20
+    const int* mWeaponIdx_s[4]{};
     // static_param at offset 0x40
     const bool* mIsKeepRemind_s{};
 };
+KSYS_CHECK_SIZE_NX150(ForkASTrgWeaponDrop, 0x48);
 
 }  // namespace uking::action

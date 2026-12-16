@@ -53,7 +53,7 @@ int CheckPlayerState::doQuery() {
     case 6: {
         ksys::act::ActorLinkConstDataAccess accessor;
         act::PlayerInfo::getPlayerMaybe(&accessor);
-        return act::PlayerBase::x_42(accessor);
+        return act::PlayerBase::isClingingToWallMaybe(accessor);
     }
     case 7: {
         ksys::act::ActorLinkConstDataAccess accessor;

@@ -158,6 +158,12 @@ s32 Actor::m106() {
     return 1;
 }
 
+void Actor::requestNoticeUIState(s32, f32) {}
+
+s32 Actor::getNoticeUIState() const {
+    return 0;
+}
+
 s32 Actor::m123() {
     return 1;
 }

@@ -126,7 +126,8 @@ bool SoundReverbAreaTagAction::observeActor(ksys::act::ActorLinkConstDataAccess*
         if (!area_accessor.hasProc())
             continue;
 
-        phys::CollisionInfo* collision = uking::act::AreaActor::getField848(area_accessor);
+        phys::CollisionInfo* collision =
+            uking::act::AreaActor::getCollisionInfoMaybe(area_accessor);
         if (!collision || collision->getCollidingBodies().size() == 0) {
             mAreaDistances[area_col] = 0.0f;
             continue;

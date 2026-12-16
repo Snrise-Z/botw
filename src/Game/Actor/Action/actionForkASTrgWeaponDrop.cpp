@@ -1,4 +1,7 @@
 #include "Game/Actor/Action/actionForkASTrgWeaponDrop.h"
+#include <prim/seadFormatPrint.h>
+#include <prim/seadSafeString.h>
+#include "Game/Actor/AI/aiUtil.h"
 
 namespace uking::action {
 
@@ -11,40 +14,34 @@ bool ForkASTrgWeaponDrop::init_(sead::Heap* heap) {
 }
 
 void ForkASTrgWeaponDrop::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mFlags.set(Flag::Changeable);
 }
 
 void ForkASTrgWeaponDrop::leave_() {
     ksys::act::ai::Action::leave_();
 }
 
+// NON_MATCHING: the inline print formatter of this build reserves a 0x40-byte format-mark buffer
+// while the original reserves 0x20 bytes (the formatter never writes more than 0x20 bytes into
+// it), so the stack frame is 0x20 bytes larger; the flush call also re-materialises the address of
+// the formatter instead of reusing the pointer returned by the format-string operator. The
+// parameter names that are built and the parameters that are read are identical.
 void ForkASTrgWeaponDrop::loadParams_() {
-    // FIXME: CALL _ZNK4sead22BufferedSafeStringBaseIcE22assureTerminationImpl_Ev @ 0x7100b0ce00
-    // FIXME: CALL sub_7100B0C35C @ 0x7100b0c35c
-    // FIXME: CALL _ZN4sead14PrintFormatterlsEPKc @ 0x7100b0bfd8
-    // FIXME: CALL _ZN4sead14PrintFormatter20proceedToFormatMark_EPc @ 0x7100b0bde0
-    // FIXME: CALL _ZN4sead14PrintFormatter5flushEv @ 0x7100b0bd94
-    // FIXME: CALL sead__PrintFormatter__x @ 0x7100b0c528
-    // FIXME: CALL sub_7100B0C35C @ 0x7100b0c35c
-    // FIXME: CALL _ZN4sead14PrintFormatterlsEPKc @ 0x7100b0bfd8
-    // FIXME: CALL _ZN4sead14PrintFormatter20proceedToFormatMark_EPc @ 0x7100b0bde0
-    // FIXME: CALL _ZN4sead14PrintFormatter5flushEv @ 0x7100b0bd94
-    // FIXME: CALL sead__PrintFormatter__x @ 0x7100b0c528
-    // FIXME: CALL sub_7100B0C35C @ 0x7100b0c35c
-    // FIXME: CALL _ZN4sead14PrintFormatterlsEPKc @ 0x7100b0bfd8
-    // FIXME: CALL _ZN4sead14PrintFormatter20proceedToFormatMark_EPc @ 0x7100b0bde0
-    // FIXME: CALL _ZN4sead14PrintFormatter5flushEv @ 0x7100b0bd94
-    // FIXME: CALL sead__PrintFormatter__x @ 0x7100b0c528
-    // FIXME: CALL sub_7100B0C35C @ 0x7100b0c35c
-    // FIXME: CALL _ZN4sead14PrintFormatterlsEPKc @ 0x7100b0bfd8
-    // FIXME: CALL _ZN4sead14PrintFormatter20proceedToFormatMark_EPc @ 0x7100b0bde0
-    // FIXME: CALL _ZN4sead14PrintFormatter5flushEv @ 0x7100b0bd94
-    // FIXME: CALL sead__PrintFormatter__x @ 0x7100b0c528
+    sead::FixedSafeString<32> name;
+    for (u32 i = 0; i < 4; ++i) {
+        {
+            sead::StringCutOffPrintFormatter formatter(&name);
+            formatter << "WeaponIdx%d", i + 1;
+            formatter.flush();
+        }
+        getStaticParam(&mWeaponIdx_s[i], name);
+    }
     getStaticParam(&mIsKeepRemind_s, "IsKeepRemind");
 }
 
 void ForkASTrgWeaponDrop::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (uking::ai::checkASTriggerEvent(mActor, 70, nullptr, 0, 0))
+        dropWeaponsBySlot();
 }
 
 }  // namespace uking::action
