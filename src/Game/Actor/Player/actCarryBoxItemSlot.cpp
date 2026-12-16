@@ -243,7 +243,7 @@ void CarryBoxItemSlot::detachActor(ksys::act::Actor* actor) {
             actor->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
             if (cc) {
                 cc->setVelocity(sead::Vector3f::zero);
-                cc->sub_7100F5EEB8(0.0f);
+                cc->setGravityFactor(0.0f);
             } else if (mActorBody) {
                 mActorBody->setLinearVelocity(sead::Vector3f::zero);
                 mActorBody->setAngularVelocity(sead::Vector3f::zero);

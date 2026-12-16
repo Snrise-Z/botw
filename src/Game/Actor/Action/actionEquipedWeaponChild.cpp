@@ -41,8 +41,8 @@ void EquipedWeaponChild::getScaleFromEnemyHeldBowParent(sead::Vector3f* scale) {
         ksys::act::Actor* parent =
             sead::DynamicCast<ksys::act::Actor>(mActor->getConnectedCalcParent());
         if (auto* weapon = sead::DynamicCast<ksys::act::WeaponBase>(parent)) {
-            if (weapon->m235() && weapon->m142()) {
-                weapon->m224(*scale);
+            if (weapon->isBow() && weapon->isHeldByEnemy()) {
+                weapon->getScale(*scale);
                 return;
             }
         }

@@ -33,6 +33,9 @@ bool isBlownOffDamageType(ksys::act::Actor* actor);
 /// Returns whether @a damageType is one of the damage types caused by falling.
 bool isFallDamageType(s32 damageType);
 
+/// Returns whether @a damageType is one of the damage types that apply a hit impact force.
+bool isHitImpactForceDamageTypeMaybe(s32 damageType);
+
 /// Returns the derived damage manager of @a actor, or nullptr if the actor has none.
 DamageManagerBase* getDamageMgrDerived(ksys::act::Actor* actor);
 
