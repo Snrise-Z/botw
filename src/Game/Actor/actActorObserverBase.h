@@ -32,6 +32,11 @@ public:
     /// Observes the actors that the owner may interact with.
     void observe();
 
+    /// Runs one observation step: sends the contact layers to the actors in the current area,
+    /// then runs preObserve, observe and postObserve in that order.
+    /// The body (0x7100e282ac) has not been decompiled yet; only its signature is known.
+    void update();
+
     /// Returns the index of the area collision the actor is currently in, or -1 if there is none.
     /// @param prev_area_col The previous result, used to continue iterating over the areas.
     s32 getAreaCol(ksys::act::ActorLinkConstDataAccess* accessor, s32 prev_area_col);

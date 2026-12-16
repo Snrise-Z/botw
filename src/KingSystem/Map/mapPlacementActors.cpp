@@ -1147,7 +1147,15 @@ s32 PlacementActors::initActorDataEntry(ActorData* data, const char* name) {
     return mActorDataMapSize - 1;
 }
 
-void PlacementActors::x_9() {
+bool PlacementActors::isAnyActorDataInUse() const {
+    for (s32 i = 0; i < mActorData.size(); ++i) {
+        if (mActorData[i].mState == 1)
+            return true;
+    }
+    return false;
+}
+
+void PlacementActors::updateDeletedActorObjects() {
     const auto lock = sead::makeScopedLock(mMutex);
 
     for (s32 i = 0; i < s32(std::size(mDeletedActorObjs)); ++i) {
