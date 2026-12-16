@@ -17,9 +17,9 @@
 
 namespace uking::event {
 
-// NON_MATCHING: the compiler tail-merges the identical "return 1" arms of the four tag lookups
-// into one shared block and materialises the StringView comparison as a boolean, so the block
-// layout and register allocation differ. The lookups and their order are identical.
+// NON_MATCHING: the compiler hoists the isEmpty() and length branches of the tag lookups and
+// tail-merges the identical "return 1" arms into one shared block, so the block layout and
+// register allocation differ. The lookups and their order are identical.
 int getItemGetDemoGrade(ksys::act::Actor* actor, const evfl::ParamAccessor* accessor) {
     bool use_last_try_get_item_name = false;
     ore::StringView check_target_actor_name;
@@ -115,8 +115,8 @@ bool isProfileWeaponSwordOrSpear(const sead::SafeString& profile) {
 // Every name comparison and dispatch target is identical.
 int gameEventSystemQueryHandler(const evfl::QueryArg& arg) {
     auto* query = static_cast<ksys::evt::Query*>(arg.query_user_data);
-    auto* actor =
-        sead::DynamicCast<ksys::act::Actor>(query->getParent()->getProcLink().getProc(nullptr));
+    auto* actor = sead::DynamicCast<ksys::act::Actor>(
+        query->getParent()->getProcLink().getProc(nullptr, nullptr));
     const ore::StringView name = *query->getQuery()->name.Get();
 
     if (name == "CheckGetDemoType")

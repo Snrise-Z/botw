@@ -9,7 +9,6 @@ class Heap;
 
 namespace ksys::act {
 class Actor;
-class ActorCreator;
 class InstParamPack;
 }  // namespace ksys::act
 
