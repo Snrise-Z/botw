@@ -38,6 +38,8 @@ public:
     bool isEqualActiveNodePartsLayoutName(const sead::SafeStringBase<char>& name) const;
 
 private:
+    friend class BoxCursorMgr;
+
     void setActiveNode_(const BoxCursorNode* node);
     void moveNode_(Direction direction);
     void clearActiveAndReservedActiveNode(const BoxCursorNode* node);

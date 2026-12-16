@@ -19,8 +19,21 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void loadParams_() override;
 
+    /// Plays the animation sequence for shooting an arrow.
+    virtual void playShootAS();
+    /// Shoots an arrow in the direction @a dir, from @a pos if one is given.
+    virtual void shootArrow(sead::Vector3f* dir, sead::Vector3f* pos);
+    virtual void applyMoveReduce();
+
 protected:
     void calc_() override;
+
+    /// Computes where to shoot towards (@a dir) and, if the shot is possible, where to shoot
+    /// from (@a pos).
+    /// @return whether @a pos was written
+    bool calcShootTargetPos(sead::Vector3f* pos, sead::Vector3f* dir);
+    void applyMoveReduceToCharacterController();
+    void applyAngVelReduceToCharacterController();
 
     // static_param at offset 0x20
     const float* mStopSpeedRatio_s{};
