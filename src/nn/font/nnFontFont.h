@@ -1,7 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <nn/font/nnFontFontBase.h>
+#include <nn/font/font_FontBase.h>
 
 // The nnware font headers only declare nn::font::detail::RuntimeTypeInfo, so the concrete font
 // hierarchy used by the decompiled eui UI code is modelled here.

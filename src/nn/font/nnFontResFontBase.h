@@ -1,6 +1,6 @@
 #pragma once
 
-#include <nn/font/nnFontFontBase.h>
+#include <nn/font/font_FontBase.h>
 #include <nn/gfx/gfx_Common.h>
 #include <nn/gfx/gfx_DescriptorSlot.h>
 #include <nn/gfx/gfx_Texture.h>
