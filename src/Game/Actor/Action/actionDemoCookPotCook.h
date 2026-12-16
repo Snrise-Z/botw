@@ -1,5 +1,7 @@
 #pragma once
 
+#include <container/seadSafeArray.h>
+#include <gsys/gsysModelAccessKey.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -18,6 +20,10 @@ public:
 protected:
     void calc_() override;
 
+    /// Recomputes the matrices of the bones that the cooking demo is bound to and hands them to
+    /// the carry box manager.
+    void updateCookBoneMtxs();
+
     // static_param at offset 0x20
     const int* mMaterialTargetBone_s{};
     // static_param at offset 0x28
@@ -26,6 +32,24 @@ protected:
     bool* mIsSuccess_d{};
     // aitree_variable at offset 0x38
     void* mCurrentCookResultHolder_a{};
+
+    // 0x40
+    s32 mPhase{};
+    // 0x48
+    gsys::BoneAccessKeyEx mRootKey;
+    // 0x80
+    gsys::BoneAccessKeyEx mAnimRootKey;
+    // 0xb8
+    gsys::BoneAccessKeyEx mFairyAnimRootKey;
+    // 0xf0
+    sead::SafeArray<gsys::BoneAccessKeyEx, 5> mItemBoneKeys;
+    // 0x208
+    s32 mNumItems{};
+    // 0x20c
+    s32 mNumFairyMaterials{};
+    // 0x210
+    bool mIsCrit{};
 };
+KSYS_CHECK_SIZE_NX150(DemoCookPotCook, 0x218);
 
 }  // namespace uking::action
