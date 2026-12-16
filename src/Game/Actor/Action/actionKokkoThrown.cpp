@@ -38,7 +38,7 @@ void KokkoThrown::leave_() {
 
     if (auto* actor = mActor) {
         if (auto* cc = actor->getCharacterController())
-            cc->sub_7100F5EEB8(mSavedGravityScale);
+            cc->setGravityFactor(mSavedGravityScale);
         else if (auto* body = actor->getMainBody())
             body->setGravityFactor(mSavedGravityScale);
     }
@@ -59,7 +59,7 @@ void KokkoThrown::calc_() {
         auto* actor = mActor;
         if (actor && mIsThrowUpdateDone) {
             if (auto* cc = actor->getCharacterController())
-                cc->sub_7100F5EEB8(*mGravityScale_s);
+                cc->setGravityFactor(*mGravityScale_s);
             else if (auto* body = actor->getMainBody())
                 body->setGravityFactor(*mGravityScale_s);
         }

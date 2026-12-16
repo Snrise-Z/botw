@@ -130,12 +130,14 @@ void TreasureBoxBurnedOut::spawnDropActor() {
     const char* profile;
     if (ksys::act::InfoData::instance()->getActorProfile(&profile, mDropActorName_a->cstr()) &&
         uking::act::getWeaponTypeId(sead::SafeString(profile)) != -1) {
-        auto* var = *static_cast<uking::AITreeVariableBase**>(mSharpWeaponAddParam_a);
-        auto* param = sead::DynamicCast<uking::SharpWeaponAddParam>(var);
+        auto* aitree_variable = *static_cast<uking::AITreeVariableBase**>(mSharpWeaponAddParam_a);
+        auto* sharp_weapon_add_param =
+            sead::DynamicCast<uking::SharpWeaponAddParam>(aitree_variable);
         uking::act::requestCreateActorForTreasureChestDrop(
             mDropActorName_a->cstr(), mMtx, 1.0f,
             ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), &mProcHandle, -1, false,
-            param ? &param->mModifierInfo : nullptr, actor->getMapObject(), 1, 1);
+            sharp_weapon_add_param ? &sharp_weapon_add_param->mModifierInfo : nullptr,
+            actor->getMapObject(), 1, 1);
         return;
     }
 

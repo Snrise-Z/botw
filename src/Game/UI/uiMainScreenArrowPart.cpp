@@ -63,11 +63,11 @@ void MainScreenArrowPart::updateBowChargeAndArrowCountAnims() {
 
     act::PlayerBase* player = act::PlayerInfo::instance()->getPlayer();
     if (player) {
-        bow_charge_active = player->m184();
+        bow_charge_active = player->isBowChargeActive();
         if (act::return1_0())
             bow_charge_active |= act::isRuneAiming(player);
 
-        if (player->m184() && !getEquippedBowArrowName(nullptr))
+        if (player->isBowChargeActive() && !getEquippedBowArrowName(nullptr))
             no_arrows = getEquippedArrowCount() < 1;
     }
 
