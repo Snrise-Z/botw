@@ -56,7 +56,8 @@ private:
     sead::SafeArray<ActorPhysicsJob, 64> mJobs;  // 0xbe0
     s32 mNumJobs = 0;                            // 0x1be0
     u32 mNumPushedJobQueues = 0;                 // 0x1be4
-    u8 _1be8[0x1bf0 - 0x1be8];                   // 0x1be8
+    u32 mReserved = 0;                           // 0x1be8
+    u8 _1bec[0x1bf0 - 0x1bec];                   // 0x1bec
 
     sead::Delegate1R<MCMgr, void*, bool> mInvoked2Delegate;  // 0x1bf0
     sead::Delegate1R<MCMgr, void*, bool> mInvoked3Delegate;  // 0x1c10

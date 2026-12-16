@@ -6,6 +6,8 @@
 namespace ksys::frm {
 
 /// Job that updates the placement manager from a worker thread.
+/// NOTE: The deleting destructor and invoke() are implemented by the follow-up task that
+/// decompiles the job functions at the original addresses around 0xdcd860.
 class CalcPlacementMgrJob : public sead::Job {
 public:
     ~CalcPlacementMgrJob() override;

@@ -6,6 +6,8 @@
 namespace ksys::frm {
 
 /// Job that switches the actor job type/priority at a calculation split point.
+/// NOTE: The deleting destructor and invoke() are implemented by the follow-up task that
+/// decompiles the job functions at the original addresses around 0xdcd9c0.
 class SetActorJobTypeAndPrioJob : public sead::Job {
 public:
     explicit SetActorJobTypeAndPrioJob(s32 prio) : mPrio(prio) {}

@@ -6,6 +6,8 @@
 namespace ksys::frm {
 
 /// Job that marks a point in the calculation pipeline without doing any work.
+/// NOTE: The deleting destructor and invoke() are implemented by the follow-up task that
+/// decompiles the job functions at the original addresses around 0xdcdd08.
 class MarkerJob : public sead::Job {
 public:
     ~MarkerJob() override;

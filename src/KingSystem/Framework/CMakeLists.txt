@@ -28,7 +28,6 @@ target_sources(uking PRIVATE
   frmDebugStatus.h
   frmDebugStatusMgr.cpp
   frmDebugStatusMgr.h
-  frmDelegateJob.cpp
   frmDelegateJob.h
   frmDynamicFrameRateState.cpp
   frmDynamicFrameRateState.h

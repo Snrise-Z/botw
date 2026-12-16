@@ -33,12 +33,15 @@ namespace ksys::frm {
 
 SEAD_SINGLETON_DISPOSER_IMPL(MCMgr)
 
-// NON_MATCHING: the compiler merges the adjacent zero stores for mNumJobs and
-// mNumPushedJobQueues and schedules the default construction of the invoked delegates
-// differently, so the function is slightly shorter. Object state and behaviour are identical.
+// NON_MATCHING: the compiler elides the first zero store to mNumJobs because the constructor
+// body stores zero to it again, and schedules the default construction of the invoked delegates
+// slightly differently. The merged 8-byte clear covering mNumPushedJobQueues and mReserved and
+// the final zero store to mNumJobs match the original; object state and behaviour are identical.
 MCMgr::MCMgr()
     : mControllerDelegate(this, &MCMgr::calcControllerAndUi),
-      mMessageDispatcherDelegate(this, &MCMgr::calcMessageDispatcher) {}
+      mMessageDispatcherDelegate(this, &MCMgr::calcMessageDispatcher) {
+    mNumJobs = 0;
+}
 
 MCMgr::~MCMgr() = default;
 
@@ -190,7 +193,7 @@ void MCMgr::calcPostBgBaseProcMgr() {
             sead::CoreIdMask(sead::CoreId::cMain, sead::CoreId::cSub1, sead::CoreId::cSub2),
             sead::SyncType::cCore, sead::JobQueuePushType::cForward);
         HavokWorkerMgr::instance()->pushJobQueue(
-            "PostBg::PlayerAfter", &mJobQueues[1],
+            "PostBg::PlayerAfter", &mJobQueues[2],
             sead::CoreIdMask(sead::CoreId::cMain, sead::CoreId::cSub1, sead::CoreId::cSub2),
             sead::SyncType::cCore, sead::JobQueuePushType::cForward);
     }

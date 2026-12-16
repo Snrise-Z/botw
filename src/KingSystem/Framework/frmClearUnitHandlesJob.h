@@ -7,6 +7,8 @@
 namespace ksys::frm {
 
 /// Job that releases the texture handles held by one texture handle unit.
+/// NOTE: The deleting destructor and invoke() are implemented by the follow-up task that
+/// decompiles the job functions at the original addresses around 0xdcdd30.
 class ClearUnitHandlesJob : public sead::Job {
 public:
     ~ClearUnitHandlesJob() override;
