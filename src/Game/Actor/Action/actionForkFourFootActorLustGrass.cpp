@@ -63,7 +63,8 @@ void ForkFourFootActorLustGrass::calc_() {
         return;
 
     ksys::as::ASEventList list;
-    if (!actor->getASList()->x_9(&list, 6, 0, 0, &ksys::as::collectSequenceEvents, 0, true))
+    if (!actor->getASList()->collectEvents(&list, 6, 0, 0, &ksys::as::collectSequenceEvents, 0,
+                                           true))
         return;
 
     for (s32 i = 0; i < list.mCount; ++i) {

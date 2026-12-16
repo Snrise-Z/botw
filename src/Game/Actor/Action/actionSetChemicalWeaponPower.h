@@ -17,6 +17,9 @@ public:
 
     void updateChargeASForPower(float power);
 
+    /// Sets the chemical power driving the weapon's XLink effects.
+    void setChemicalPowerEffect(f32 power, bool event_on);
+
 protected:
     void calc_() override;
 
