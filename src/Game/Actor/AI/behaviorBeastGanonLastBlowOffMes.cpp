@@ -60,7 +60,8 @@ bool BeastGanonLastBlowOffMes::shouldSuppressDialog() {
     if (!uking::act::isSlowTimeMaybe())
         return true;
 
-    if (mActor->getASList()->x(2, nullptr, 2, 0, &ksys::as::isEntryState, 0, true))
+    if (mActor->getASList()->invokeSequenceCallback(2, nullptr, 2, 0, &ksys::as::isEntryState, 0,
+                                                    true))
         return true;
 
     const sead::SafeString& current = mActor->getASList()->getCurrentASName(2, 0);

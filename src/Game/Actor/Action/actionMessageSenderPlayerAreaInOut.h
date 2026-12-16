@@ -8,6 +8,9 @@
 namespace uking {
 class AreaLocationMgr;
 class MessageReceiverAreaInOut;
+namespace ai {
+class CookPotRoot;
+}
 }  // namespace uking
 
 namespace uking::action {
@@ -25,6 +28,7 @@ private:
     friend class PlayerAreaInOutSendMessage;
     friend class uking::AreaLocationMgr;
     friend class uking::MessageReceiverAreaInOut;
+    friend class uking::ai::CookPotRoot;
 
     static constexpr u32 cMessageType = 0x08000083;
 
@@ -52,5 +56,13 @@ private:
     Payload mPayload;
 };
 KSYS_CHECK_SIZE_NX150(MessageSenderPlayerAreaInOut, 0x40);
+
+// The destructor is defined in the header so that clang can inline it into the destructors of the
+// classes that embed the sender (e.g. ~CookPotRoot), like in the original. The translation unit
+// that owns the vtable expands it out of line so the standalone complete-object destructor is
+// still emitted, like in the original.
+#ifndef MESSAGE_SENDER_PLAYER_AREA_IN_OUT_EMIT_OUT_OF_LINE_DTOR
+inline MessageSenderPlayerAreaInOut::~MessageSenderPlayerAreaInOut() = default;
+#endif
 
 }  // namespace uking::action
