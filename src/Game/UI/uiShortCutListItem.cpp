@@ -3,6 +3,7 @@
 #include <prim/seadSafeString.h>
 
 #include "Game/UI/uiScreenMainShortCut.h"
+#include "Game/UI/uiSlotIconInfo.h"
 #include "KingSystem/Resource/resGameResourceSystem.h"
 #include "KingSystem/System/UI/euiAnimButton.h"
 #include "KingSystem/System/UI/euiScreenMgr.h"

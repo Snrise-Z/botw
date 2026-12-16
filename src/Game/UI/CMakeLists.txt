@@ -160,6 +160,7 @@ target_sources(uking PRIVATE
   uiSlideObjectListParams.h
   uiSlideObjectPage.h
   uiSlideObjectParams.h
+  uiSlotIconInfo.h
   uiTextureSlotArray.h
   uiTipsMgr.cpp
   uiTipsMgr.h
