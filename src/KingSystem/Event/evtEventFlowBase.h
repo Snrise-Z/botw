@@ -20,8 +20,8 @@ public:
 
     void x(bool pause);
     void exitEventMaybe();
-    /// Resumes the event when returning from the previous (child) event.
-    void resumeFromPrevEvent(Event* prev_event);
+    /// Updates the event's awareness tracking based on the event it was entered from.
+    void updateAwareness(Event* prev_event);
 
     const sead::FixedSafeString<64>& getEventName() const { return mName; }
     const sead::FixedSafeString<128>& getEntryPointName() const { return mEntryPointName; }

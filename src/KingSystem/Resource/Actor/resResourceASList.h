@@ -88,7 +88,7 @@ public:
 
 protected:
     bool finishParsing_() override;
-    bool m7_() override;
+    bool release_() override;
 
 private:
     // Highest priority among the loaded AS resources (from AS::mPriority).

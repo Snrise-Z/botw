@@ -16,7 +16,7 @@ public:
     /// Destroys and frees the object.
     virtual void destroy() = 0;
 
-    /// Called when the event flow should be started.
+    /// Starts the event flow (e.g. starts the movie or the flowchart).
     virtual void start() = 0;
 
     /// Called once per frame while the event is running.
