@@ -193,6 +193,11 @@ bool createEquipmentFromItem(const ui::PouchItem* item, const sead::SafeString& 
     return false;
 }
 
+void calcFrame() {
+    if (auto* manager = Manager::instance())
+        manager->calcFrame();
+}
+
 void setMenuStateData0(const u64* data) {
     sead::MemUtil::copy(&Manager::instance()->mMenuStateData0, data, sizeof(u64));
 }

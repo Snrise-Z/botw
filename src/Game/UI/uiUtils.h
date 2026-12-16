@@ -403,7 +403,10 @@ void requestItemMenuOpen();
 void FUN_7100a99130();
 void FUN_7100a99150();
 bool checkSomeFlagImpl();
-void FUN_7100a941b4();
+
+/// Advances the UI manager to the next frame.
+void calcFrame();
+
 void FUN_7100a941cc();
 void createAndLoadScreenIfNeededImpl(int screen);
 bool isScreenInStageUnloadListImpl(int screen);

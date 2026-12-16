@@ -56,6 +56,9 @@ public:
     /// Opens the camera rune's menu (the picture-mode controls).
     void requestCameraMenuOpen();
 
+    /// Runs one frame of the UI manager's update.
+    void calcFrame();
+
 private:
     void initControllerSettings();
     void applyPadRepeatSettings(sead::Controller* controller);
