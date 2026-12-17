@@ -151,6 +151,7 @@ public:
 private:
     friend class ModelAutoAnimation;
     friend class ModelUnitDrawArray;
+    friend class ModelDynamicEnvInfo;
 
     /// Marks every buffer's display list as dirty.
     u8 calcDisplayListDirtyMask() const {

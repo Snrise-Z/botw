@@ -111,6 +111,8 @@ public:
     const ModelSceneShadow& getShadow() const { return mShadow; }
 
 private:
+    friend class ModelDynamicEnvInfo;
+
     void initialize_(const CreateArg& arg, sead::Heap* heap, sead::Heap* heap2);
 
     void bindEnv_();
