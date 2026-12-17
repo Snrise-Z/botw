@@ -211,48 +211,67 @@ f32 UnifierSpeakerBalanceTable::getTotalVolumeMax(DeviceType device, s32 interio
     return mTotalVolumeMax[device][interior];
 }
 
-// NON_MATCHING: the same overlap tests and the same contributions are computed for both angle
-// sections; the compiler factors common subexpressions of the section ratio and reorders the
-// float and integer arithmetic, so the instruction schedule differs.
+// NON_MATCHING: same overlap tests, same width and ratio expressions and same contributions for
+// both destination sections; only register allocation and the order of a few float additions
+// differ.
 void UnifierSpeakerBalanceTable::calcSpread_(f32* p0, f32* p1, const AngleSection& src,
                                              const AngleSection* dsts, f32 step,
                                              SpeakerBalanceMode mode) const {
-    const AngleSection& first = dsts[0];
-    if (first.mStart <= first.mEnd && src.mStart <= first.mEnd && first.mStart <= src.mEnd) {
-        const u32 low = sead::Mathu::max(first.mStart, src.mStart);
-        const u32 high = sead::Mathu::min(first.mEnd, src.mEnd);
-        const f32 width = ((1 - low) + high) / step;
-        const f32 numerator = (low - src.mStart) + ((high + 1) - src.mStart);
-        const f32 ratio = numerator / (((high + 1) - src.mStart) + (low - src.mStart) +
-                                       (src.mEnd - high) + ((1 - low) + src.mEnd));
-
-        if (mode == SpeakerBalanceMode::Disabled) {
+    if (mode == SpeakerBalanceMode::Disabled) {
+        const AngleSection& first = dsts[0];
+        if (first.mStart <= first.mEnd && src.mStart <= first.mEnd && first.mStart <= src.mEnd) {
+            const u32 low = sead::Mathu::max(first.mStart, src.mStart);
+            const u32 high = sead::Mathu::min(first.mEnd, src.mEnd);
+            const f32 width = static_cast<f32>((1 - low) + high) / step;
+            const f32 ratio =
+                (static_cast<f32>(low - src.mStart) + static_cast<f32>((high + 1) - src.mStart)) /
+                (static_cast<f32>(src.mEnd - high) + static_cast<f32>((1 - low) + src.mEnd) +
+                 static_cast<f32>(low - src.mStart) + static_cast<f32>((high + 1) - src.mStart));
             *p0 = width * (1.0f - ratio) + *p0;
             *p1 = width * ratio + *p1;
-        } else {
+        }
+
+        const AngleSection& second = dsts[1];
+        if (second.mEnd < second.mStart || second.mEnd < src.mStart || src.mEnd < second.mStart)
+            return;
+
+        const u32 low = sead::Mathu::max(second.mStart, src.mStart);
+        const u32 high = sead::Mathu::min(second.mEnd, src.mEnd);
+        const f32 width = static_cast<f32>((1 - low) + high) / step;
+        const f32 ratio =
+            (static_cast<f32>(low - src.mStart) + static_cast<f32>((high + 1) - src.mStart)) /
+            (static_cast<f32>(src.mEnd - high) + static_cast<f32>((1 - low) + src.mEnd) +
+             static_cast<f32>(low - src.mStart) + static_cast<f32>((high + 1) - src.mStart));
+        *p0 = width * (1.0f - ratio) + *p0;
+        *p1 = width * ratio + *p1;
+    } else {
+        const AngleSection& first = dsts[0];
+        if (first.mStart <= first.mEnd && src.mStart <= first.mEnd && first.mStart <= src.mEnd) {
+            const u32 low = sead::Mathu::max(first.mStart, src.mStart);
+            const u32 high = sead::Mathu::min(first.mEnd, src.mEnd);
+            const f32 width = static_cast<f32>((1 - low) + high) / step;
+            const f32 ratio =
+                (static_cast<f32>(low - src.mStart) + static_cast<f32>((high + 1) - src.mStart)) /
+                (static_cast<f32>(src.mEnd - high) + static_cast<f32>((1 - low) + src.mEnd) +
+                 static_cast<f32>(low - src.mStart) + static_cast<f32>((high + 1) - src.mStart));
             f32 sin_value;
             f32 cos_value;
             sead::Mathf::sinCosIdx(&sin_value, &cos_value, static_cast<u32>(ratio * 1073741824.0f));
             *p0 = *p0 + width * cos_value;
             *p1 = width * sin_value + *p1;
         }
-    }
 
-    const AngleSection& second = dsts[1];
-    if (second.mEnd < second.mStart || second.mEnd < src.mStart || src.mEnd < second.mStart)
-        return;
+        const AngleSection& second = dsts[1];
+        if (second.mEnd < second.mStart || second.mEnd < src.mStart || src.mEnd < second.mStart)
+            return;
 
-    const u32 low = sead::Mathu::max(second.mStart, src.mStart);
-    const u32 high = sead::Mathu::min(second.mEnd, src.mEnd);
-    const f32 width = ((1 - low) + high) / step;
-    const f32 numerator = (low - src.mStart) + ((high + 1) - src.mStart);
-    const f32 ratio = numerator / (((high + 1) - src.mStart) + (low - src.mStart) +
-                                   (src.mEnd - high) + ((1 - low) + src.mEnd));
-
-    if (mode == SpeakerBalanceMode::Disabled) {
-        *p0 = width * (1.0f - ratio) + *p0;
-        *p1 = width * ratio + *p1;
-    } else {
+        const u32 low = sead::Mathu::max(second.mStart, src.mStart);
+        const u32 high = sead::Mathu::min(second.mEnd, src.mEnd);
+        const f32 width = static_cast<f32>((1 - low) + high) / step;
+        const f32 ratio =
+            (static_cast<f32>(low - src.mStart) + static_cast<f32>((high + 1) - src.mStart)) /
+            (static_cast<f32>(src.mEnd - high) + static_cast<f32>((1 - low) + src.mEnd) +
+             static_cast<f32>(low - src.mStart) + static_cast<f32>((high + 1) - src.mStart));
         f32 sin_value;
         f32 cos_value;
         sead::Mathf::sinCosIdx(&sin_value, &cos_value, static_cast<u32>(ratio * 1073741824.0f));
@@ -306,8 +325,9 @@ void UnifierSpeakerBalanceTable::calcSpeakerBalance_(UnifierSpeakerBalanceData* 
     out->mVolume[0] = calcVolumeU8(volumes[3]);
 }
 
-// NON_MATCHING: the same spread sections are accumulated over the same channels and converted
-// identically; only the instruction schedule and index arithmetic differ.
+// NON_MATCHING: the same spread window (including its split on angular wrap), the same channel
+// sections and the same converted values; only register allocation and instruction scheduling
+// differ.
 void UnifierSpeakerBalanceTable::calcSpeakerBalanceSpread_(UnifierSpeakerBalanceData* out,
                                                            const Interior& interior, u32 angle,
                                                            f32 spread, SpeakerBalanceMode mode) {
@@ -317,9 +337,20 @@ void UnifierSpeakerBalanceTable::calcSpeakerBalanceSpread_(UnifierSpeakerBalance
     if (halfSpread == 0)
         halfSpread = 1;
 
-    AngleSection dst;
-    dst.mStart = angle - halfSpread;
-    dst.mEnd = angle + halfSpread - 1;
+    // The spread window may wrap around the end of the circle; in that case it is split into a
+    // section at the start of the circle and one at the end.
+    AngleSection dsts[2] = {{0xffffffff, 0xffffffff}, {0xffffffff, 0xffffffff}};
+    const u32 startAngle = angle - halfSpread;
+    const u32 endAngle = angle + halfSpread - 1;
+    if (startAngle <= endAngle) {
+        dsts[0].mStart = startAngle;
+        dsts[0].mEnd = endAngle;
+    } else {
+        dsts[0].mStart = 0;
+        dsts[0].mEnd = endAngle;
+        dsts[1].mStart = startAngle;
+        dsts[1].mEnd = 0xffffffff;
+    }
 
     const s32 numChannels = interior.hasCenter() ? 5 : 4;
     const f32 step = static_cast<f32>(halfSpread) + static_cast<f32>(halfSpread);
@@ -328,7 +359,7 @@ void UnifierSpeakerBalanceTable::calcSpeakerBalanceSpread_(UnifierSpeakerBalance
                                   i < numChannels - 1 ? interior.mSpeakerAngleIdx[i + 1] - 1 :
                                                         0xffffffff};
         f32* const next = i < numChannels - 1 ? &volumes[i + 1] : &volumes[0];
-        calcSpread_(&volumes[i], next, src, &dst, step, mode);
+        calcSpread_(&volumes[i], next, src, dsts, step, mode);
     }
 
     if (mode == SpeakerBalanceMode::Disabled) {
@@ -344,9 +375,9 @@ void UnifierSpeakerBalanceTable::calcSpeakerBalanceSpread_(UnifierSpeakerBalance
     out->mVolume[0] = calcVolumeU8(volumes[3]);
 }
 
-// NON_MATCHING: the same two half-circle sections are distributed over the same spread and
-// converted identically; the compiler shares the section address and float arithmetic, so the
-// instruction schedule differs.
+// NON_MATCHING: the same wrap-split spread window and the same two half-circle sections are
+// distributed and converted identically; only register allocation and instruction scheduling
+// differ.
 void UnifierSpeakerBalanceTable::calcSpeakerBalanceSpreadStereo_(UnifierSpeakerBalanceData* out,
                                                                  u32 angle, f32 spread,
                                                                  SpeakerBalanceMode mode) {
@@ -356,18 +387,32 @@ void UnifierSpeakerBalanceTable::calcSpeakerBalanceSpreadStereo_(UnifierSpeakerB
     if (halfSpread == 0)
         halfSpread = 1;
 
-    AngleSection dst;
-    dst.mStart = angle - halfSpread;
-    dst.mEnd = angle + halfSpread - 1;
+    AngleSection dsts[2] = {{0xffffffff, 0xffffffff}, {0xffffffff, 0xffffffff}};
+    const u32 startAngle = angle - halfSpread;
+    const u32 endAngle = angle + halfSpread - 1;
+    if (startAngle <= endAngle) {
+        dsts[0].mStart = startAngle;
+        dsts[0].mEnd = endAngle;
+    } else {
+        dsts[0].mStart = 0;
+        dsts[0].mEnd = endAngle;
+        dsts[1].mStart = startAngle;
+        dsts[1].mEnd = 0xffffffff;
+    }
 
     const f32 step = static_cast<f32>(halfSpread) + static_cast<f32>(halfSpread);
-    const AngleSection right = {0, 0x7fffffff};
-    calcSpread_(&volumes[0], &volumes[3], right, &dst, step, mode);
-    const AngleSection left = {0x80000000, 0xffffffff};
-    calcSpread_(&volumes[3], &volumes[0], left, &dst, step, mode);
+    AngleSection src;
+    src.mStart = 0;
+    src.mEnd = 0x7fffffff;
+    calcSpread_(&volumes[0], &volumes[3], src, dsts, step, mode);
+    src.mStart = 0x80000000;
+    src.mEnd = 0xffffffff;
+    calcSpread_(&volumes[3], &volumes[0], src, dsts, step, mode);
 
-    if (mode == SpeakerBalanceMode::Disabled)
+    if (mode == SpeakerBalanceMode::Disabled) {
         volumes[0] = sead::Mathf::sqrt(volumes[0]);
+        volumes[1] = sead::Mathf::sqrt(volumes[1]);
+    }
 
     out->mVolume[1] = calcVolumeU8(volumes[0]);
     out->mVolume[0] = calcVolumeU8(volumes[3]);
