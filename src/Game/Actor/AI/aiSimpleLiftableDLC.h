@@ -32,6 +32,12 @@ protected:
     uking::ai::MessageReceiverGrab mGrabReceiver;
     // 0x80
     uking::ai::MessageReceiverLifted mLiftedReceiver;
+    // 0xc8: the constructor zero-initialises these four bytes and no other code in the binary
+    // reads or writes them. The region is kept as two members instead of a single eight-byte
+    // padding array because only the first four bytes are initialised by the constructor.
+    u32 _c8{};
+    // 0xcc: padding; no code in the binary touches these four bytes.
+    u8 _cc[4];
     // 0xd0
     bool mGrabAttClientEnabled{};
     // 0xd1
