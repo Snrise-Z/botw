@@ -35,6 +35,10 @@ ContactPointInfo::Iterator::Iterator(const Points& points, int count)
     }
 }
 
+ContactPointInfo::Iterator::Iterator(const Points& points, int count, IsEnd is_end)
+    : mIdx(count), mPoints(points.getBufferPtr()), mPointsNum(count),
+      mPointsStart(points.getBufferPtr()) {}
+
 void ContactPointInfo::Iterator::getPointPosition(sead::Vector3f* out, Point point) const {
     const float separating_distance = getPoint()->separating_distance;
     out->e = getPoint()->position.e;
