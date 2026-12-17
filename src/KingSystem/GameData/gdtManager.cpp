@@ -280,7 +280,7 @@ void Manager::calc() {
         mFlagBuffer->mBitFlags.reset(TriggerParam::BitFlag::SaveBufferHasCopyRecords);
         auto* save_mgr = SaveMgr::instance();
         if (save_mgr && save_mgr->someCheck())
-            save_mgr->x_7();
+            save_mgr->saveChangedFlags();
     }
 
     if (mBitFlags.isOff(BitFlag::RequestSave))

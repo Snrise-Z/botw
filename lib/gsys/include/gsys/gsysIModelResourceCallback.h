@@ -2,6 +2,8 @@
 
 #include <basis/seadTypes.h>
 
+#include "gsys/gsysModelRenderStateUpdateArg.h"
+
 namespace sead {
 class Heap;
 }
@@ -18,6 +20,10 @@ public:
     virtual void onCreate(const ModelResourceSetupArg& arg, sead::Heap* heap) = 0;
     /// Called before the resource file is cleaned up.
     virtual void onDestroy(const ModelResourceSetupArg& arg) = 0;
+    /// XXX: Not decompiled yet; declared so that the vtable layout matches the original.
+    virtual void m2_() {}
+    /// Called once the render state of a material has been set up.
+    virtual void onRenderStateUpdate(const ModelRenderStateUpdateArg& arg) = 0;
 };
 
 }  // namespace gsys

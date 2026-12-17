@@ -14,7 +14,14 @@ class OnUiActorMgr;
 namespace ksys::act {
 
 class Actor;
+class ActorLinkConstDataAccess;
 class WeaponBase;
+
+/// @return whether @a actor is the "PauseMenuPlayer" actor.
+bool isPauseMenuPlayer(const Actor* actor);
+
+/// @return whether the actor held by @a accessor is a weapon that is held by something.
+bool isActorHoldingWeaponMaybe(const ActorLinkConstDataAccess& accessor);
 
 /// Manages the weapons of an actor.
 class ActorWeapons {
