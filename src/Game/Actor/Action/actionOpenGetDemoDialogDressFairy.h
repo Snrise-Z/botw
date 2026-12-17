@@ -17,6 +17,9 @@ public:
 
 protected:
     void calc_() override;
+
+    // Set while the "get item" demo screen is being waited on to close.
+    bool mGetDemoWaitingForClose = false;  // 0x1c
 };
 
 }  // namespace uking::action
