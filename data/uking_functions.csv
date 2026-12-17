@@ -19358,7 +19358,7 @@ Address,Quality,Size,Name
 0x00000071002cb8e4,U,000008,uking::act::RideableBase::getRunnableFramesAtGearTop
 0x00000071002cb8ec,U,000008,uking::act::RideableBase::getJumpCheckers
 0x00000071002cb8f4,U,000008,uking::act::RideableBase::getGearTopRateMaybe
-0x00000071002cb8fc,U,000004,uking::act::RideableBase::m15_null
+0x00000071002cb8fc,U,000004,uking::act::RideableBase::setJumpAirParamsMaybe
 0x00000071002cb900,U,000008,uking::act::Rideable::setAirTimeThreshold
 0x00000071002cb908,U,000008,uking::act::Rideable::canUseGearTopMaybe
 0x00000071002cb910,U,000008,uking::act::Rideable::getGearTopInterval
