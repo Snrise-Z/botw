@@ -32,8 +32,10 @@ public:
     /// Resets the quest @a quest_name to its "Ready" step.
     bool resetQuest(const sead::SafeString& quest_name);
 
-    bool sub_7100FD7B30(const sead::SafeString& quest_name, const sead::SafeString& step_name,
-                        bool setAocVersionFlag1);
+    /// Moves the quest back to @a step_name; the quest is never allowed to advance a step and
+    /// the step telop is not forced.
+    bool rollbackQuestStep(const sead::SafeString& quest_name, const sead::SafeString& step_name,
+                           bool setAocVersionFlag1);
     bool setQuestStepFromEvent(const sead::SafeString& quest_name,
                                const sead::SafeString& step_name, bool force_run_telop,
                                bool setAocVersionFlag1);

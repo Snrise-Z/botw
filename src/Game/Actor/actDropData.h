@@ -38,7 +38,7 @@ public:
     /// Drop flags. See setFlagsFromDamage() and init().
     enum Flag : u16 {
         /// Checked by DropMgr::createDrops(), which then does not create any drops.
-        Flag1 = 0x0001,
+        SuppressDrops = 0x0001,
         /// isHappy(): the drops use the "Happy" table as the special table.
         Happy = 0x0002,
         /// getFlags2() == 5: the drops use the "Burnout" table.
@@ -61,7 +61,8 @@ public:
 
     virtual void clearFlags();
     virtual bool isHappy() const;
-    virtual bool isFlag1Set() const;
+    /// Whether DropMgr should not create any drops for this actor.
+    virtual bool isDropSuppressed() const;
     virtual bool useForcedDropPos() const;
     virtual bool getDropVelocity(const sead::SafeString& name, sead::Vector3f* vel,
                                  f32* scale) const;

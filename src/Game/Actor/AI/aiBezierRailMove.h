@@ -19,6 +19,9 @@ public:
     void changeToNextRailMove();
 
 protected:
+    /// Copies the position the rail mover currently has into @a out.
+    void getRailMovePos(sead::Vector3f* out) const;
+
     friend void startRailAtPosForward(BezierRailMove* ai, f32 progress);
 
     /// Empty virtual hook; it is never called by the decompiled code and the two subclasses that

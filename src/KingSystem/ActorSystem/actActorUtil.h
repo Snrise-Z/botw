@@ -20,6 +20,10 @@ namespace ksys::map {
 class Object;
 }
 
+namespace ksys::phys {
+class RigidBody;
+}
+
 namespace ksys::act {
 
 class Actor;
@@ -209,6 +213,10 @@ const sead::SafeString& getStr_Chemical();
 /// The body (0x7100ee52f4) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_EntitySensor();
 
+/// Returns the actor's chemical rigid body, or null if the actor has no chemical body.
+/// The body (0x7100ee5fe4) has not been decompiled yet; only its signature is known.
+phys::RigidBody* getChemicalBody(Actor* actor);
+
 /// Returns the AI tree variable key used to carry an actor's save data index.
 const sead::SafeString& getStr_AtvKeyActorSaveDataIndex();
 
@@ -306,5 +314,15 @@ bool getMapObjectMtx(map::Object* object, sead::Matrix34f* out);
 void getPlacementNameAndUniqueName(const ActorLinkConstDataAccess& accessor,
                                    sead::BufferedSafeString* name,
                                    sead::BufferedSafeString* unique_name);
+
+/// Adds @a actor's physics (its character controller, or its main rigid body if the actor has no
+/// character controller) back to the physics world.
+/// The body (0x7100ee53c4) has not been decompiled yet; only its signature is known.
+void addActorPhysicsToWorld(Actor* actor);
+
+/// Removes @a actor's physics (its character controller, or its main rigid body if the actor has
+/// no character controller) from the physics world.
+/// The body (0x7100ee5408) has not been decompiled yet; only its signature is known.
+void removeActorPhysicsFromWorld(Actor* actor);
 
 }  // namespace ksys::act
