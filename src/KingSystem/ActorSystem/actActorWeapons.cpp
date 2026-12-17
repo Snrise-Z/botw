@@ -41,7 +41,7 @@ bool ActorWeapons::equipWeapon(s32 index, WeaponBase* weapon, bool a, bool b) {
     if (old && old->isCalc()) {
         old = sead::DynamicCast<WeaponBase>(mLinks[slot].mLink.getProc(nullptr, nullptr));
         if (old && old->isCalc()) {
-            old->m174();
+            old->unequip();
             mLinks[slot].mLink.reset();
         }
     }
@@ -56,7 +56,7 @@ bool ActorWeapons::equipWeapon(s32 index, WeaponBase* weapon, bool a, bool b) {
 }
 
 // NON_MATCHING: register allocation only. This build keeps the computed address of the slot's
-// base proc link in a register across the call to m175, while the original keeps the slot index
+// base proc link in a register across the call to drop, while the original keeps the slot index
 // alive and recomputes that address afterwards.
 bool ActorWeapons::dropWeapon(s32 index, const sead::Vector3f* pos, bool a, bool b, void* c,
                               bool d) {
@@ -64,7 +64,7 @@ bool ActorWeapons::dropWeapon(s32 index, const sead::Vector3f* pos, bool a, bool
 
     auto* weapon = sead::DynamicCast<WeaponBase>(mLinks[slot].mLink.getProc(nullptr, nullptr));
     if (weapon && weapon->isCalc()) {
-        weapon->m175(pos, a, b, c, d);
+        weapon->drop(pos, a, b, c, d);
         mLinks[slot].mLink.reset();
     }
 

@@ -61,7 +61,7 @@ void ArmorBase::preCalc() {
         syncWithWearer();
 }
 
-void ArmorBase::m70() {
+void ArmorBase::calc() {
     if (getProfile() != "ArmorExtra2")
         return;
 
@@ -171,15 +171,15 @@ void ArmorBase::applyDyeColor(const s32* index) {
 }
 
 void ArmorBase::syncWithWearer() {
-    Actor::x_57(getArmorWearerActor(this));
+    Actor::syncModelVisibilityWithActor(getArmorWearerActor(this));
 
     if (getProfile() == "ArmorExtra2" && mXLink)
         mXLink->mFlags |= u32(ksys::xlink::ActorEffects::Flag::SyncedWithWearer);
 }
 
-bool ArmorBase::m86() {
+bool ArmorBase::isVisible() {
     if (!getArmorWearerActor(this) || !getArmorWearerActor(this)->checkFlag(ActorFlag::IsSheathed))
-        return Actor::m86();
+        return Actor::isVisible();
 
     return false;
 }

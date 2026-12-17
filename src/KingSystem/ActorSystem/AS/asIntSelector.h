@@ -22,7 +22,7 @@ public:
 
     static s32 getValue(act::Actor* actor, res::ASResource* resource);
 
-    s32 m39() override;
+    s32 select() override;
 
 private:
     /// The value of the selector, or -1 if it could not be determined.
