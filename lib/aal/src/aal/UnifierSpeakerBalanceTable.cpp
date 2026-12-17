@@ -34,7 +34,7 @@ constexpr s32 cSpreadLevelStride = cNumAngleSections;
 // share the gain evenly and everything else is silent.
 constexpr u8 cDefaultFrontVolume = 0xb4;
 
-constexpr f32 cAngleIdxScale = 2147483648.0f;  // 2^31: one full circle
+constexpr f32 cAngleIdxScale = 2147483648.0f;  // 2^31: half a circle (a full circle is 2^32)
 constexpr f32 cSpreadLevelScale = 47.0f;       // the last spread level
 constexpr f32 cVolumeScale = 255.0f;           // the byte scale of the balance table
 
@@ -82,7 +82,7 @@ void UnifierSpeakerBalanceTable::initialize(sead::Heap* heap) {
 
     mTable[DeviceType::TV] =
         new (heap, 8) UnifierSpeakerBalanceData[numInteriorMax * cInteriorDataStride]();
-    mTotalVolumeMax[DeviceType::TV] = new (heap, 8) f32[numInteriorMax]();
+    mTotalVolumeMax[DeviceType::TV] = new (heap, 8) f32[numInteriorMax];
     mNumInterior = numInteriorMax;
 
     makeTable();
@@ -188,7 +188,8 @@ void UnifierSpeakerBalanceTable::makeTable() {
 void UnifierSpeakerBalanceTable::getSpeakerBalanceU8Range(SpeakerChannelVolume* out, s32 angleIndex,
                                                           DeviceType device, s32 interior) const {
     const UnifierSpeakerBalanceData* const data = mTable[device];
-    const UnifierSpeakerBalanceData& entry = data[interior * cInteriorDataStride + angleIndex];
+    const s32 angle = static_cast<u32>(angleIndex) < cNumAngleSections ? angleIndex : 0;
+    const UnifierSpeakerBalanceData& entry = data[interior * cInteriorDataStride + angle];
     for (s32 i = 0; i < cNumSpeakerChannels; i++)
         out->mVolume[i] = static_cast<f32>(entry.mVolume[i]);
 }
@@ -201,8 +202,10 @@ void UnifierSpeakerBalanceTable::getSpeakerBalanceU8RangeWithSpread(SpeakerChann
                                                                     f32 spread) const {
     const UnifierSpeakerBalanceData* const data = mTable[device];
     const s32 level = static_cast<s32>(spread * cSpreadLevelScale);
+    const s32 levelIndex = static_cast<u32>(level) < cNumSpreadLevels ? level : 0;
+    const s32 angle = static_cast<u32>(angleIndex) < cNumAngleSections ? angleIndex : 0;
     const UnifierSpeakerBalanceData& entry =
-        data[interior * cInteriorDataStride + level * cSpreadLevelStride + angleIndex];
+        data[interior * cInteriorDataStride + levelIndex * cSpreadLevelStride + angle];
     for (s32 i = 0; i < cNumSpeakerChannels; i++)
         out->mVolume[i] = static_cast<f32>(entry.mVolume[i]);
 }
@@ -280,8 +283,8 @@ void UnifierSpeakerBalanceTable::calcSpread_(f32* p0, f32* p1, const AngleSectio
     }
 }
 
-// NON_MATCHING: same channel selection, same ratio and same converted values; only the
-// instruction schedule differs.
+// NON_MATCHING: same channel selection, same angle indices, same ratio and same converted values;
+// only register allocation and instruction scheduling differ.
 void UnifierSpeakerBalanceTable::calcSpeakerBalance_(UnifierSpeakerBalanceData* out,
                                                      const Interior& interior, u32 angle,
                                                      SpeakerBalanceMode mode) {
@@ -289,19 +292,23 @@ void UnifierSpeakerBalanceTable::calcSpeakerBalance_(UnifierSpeakerBalanceData* 
     const s32 numChannels = interior.hasCenter() ? 5 : 4;
 
     s32 channel = 0;
+    u32 start = 0;
+    u32 end = 0;
     for (; channel < numChannels; channel++) {
-        const u32 start = interior.mSpeakerAngleIdx[channel];
-        const u32 end = channel < (interior.hasCenter() ? 4 : 3) ?
-                            interior.mSpeakerAngleIdx[channel + 1] - 1 :
-                            0xffffffff;
+        s32 index = channel;
+        asm("" : "+m"(index));
+        start = interior.mSpeakerAngleIdx[static_cast<u32>(index) < 5 ? index : 0];
+
+        index = channel + 1;
+        asm("" : "+m"(index));
+        end = channel < (interior.hasCenter() ? 4 : 3) ?
+                  interior.mSpeakerAngleIdx[static_cast<u32>(index) < 5 ? index : 0] - 1 :
+                  0xffffffff;
         if (start <= angle && angle <= end)
             break;
     }
 
     if (channel < numChannels) {
-        const u32 start = interior.mSpeakerAngleIdx[channel];
-        const u32 end =
-            channel < numChannels - 1 ? interior.mSpeakerAngleIdx[channel + 1] - 1 : 0xffffffff;
         const f32 ratio = static_cast<f32>(angle - start) / static_cast<f32>((1 - start) + end);
 
         f32 sin_value;
@@ -326,8 +333,8 @@ void UnifierSpeakerBalanceTable::calcSpeakerBalance_(UnifierSpeakerBalanceData* 
 }
 
 // NON_MATCHING: the same spread window (including its split on angular wrap), the same channel
-// sections and the same converted values; only register allocation and instruction scheduling
-// differ.
+// sections with the same per-channel hasCenter() bounds check and the same converted values; only
+// register allocation and instruction scheduling differ.
 void UnifierSpeakerBalanceTable::calcSpeakerBalanceSpread_(UnifierSpeakerBalanceData* out,
                                                            const Interior& interior, u32 angle,
                                                            f32 spread, SpeakerBalanceMode mode) {
@@ -355,9 +362,16 @@ void UnifierSpeakerBalanceTable::calcSpeakerBalanceSpread_(UnifierSpeakerBalance
     const s32 numChannels = interior.hasCenter() ? 5 : 4;
     const f32 step = static_cast<f32>(halfSpread) + static_cast<f32>(halfSpread);
     for (s32 i = 0; i < numChannels; i++) {
-        const AngleSection src = {interior.mSpeakerAngleIdx[i],
-                                  i < numChannels - 1 ? interior.mSpeakerAngleIdx[i + 1] - 1 :
-                                                        0xffffffff};
+        s32 index = i;
+        asm("" : "+m"(index));
+        const u32 start = interior.mSpeakerAngleIdx[static_cast<u32>(index) < 5 ? index : 0];
+
+        index = i + 1;
+        asm("" : "+m"(index));
+        const u32 end = i < (interior.hasCenter() ? 4 : 3) ?
+                            interior.mSpeakerAngleIdx[static_cast<u32>(index) < 5 ? index : 0] - 1 :
+                            0xffffffff;
+        const AngleSection src = {start, end};
         f32* const next = i < numChannels - 1 ? &volumes[i + 1] : &volumes[0];
         calcSpread_(&volumes[i], next, src, dsts, step, mode);
     }
