@@ -26,6 +26,7 @@
 namespace uking::act {
 class DropData;
 class FootRotationRideInfo;
+class HeldState;
 class Rideable;
 }  // namespace uking::act
 
@@ -472,7 +473,9 @@ public:
     /// Returns the chemical object with the given index, or null if there is no such object.
     chm::Object* getChemicalObject(s32 index);
     virtual PlayerArmors* getArmors();
-    virtual void m100();
+    /// Returns the actor's held (carried) state, or null for actors that cannot be held.
+    /// `uking::act::HeldState` is not modelled yet; only the pointer to it is used so far.
+    virtual uking::act::HeldState* getHeldState();
     /// Returns the actor's "parts" actor list, or null for actors that have no parts.
     virtual ActorParts* getPartsActorList() { return nullptr; }
     virtual int getExtraHeapSize();

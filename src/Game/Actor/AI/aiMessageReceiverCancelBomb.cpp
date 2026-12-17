@@ -4,8 +4,6 @@
 
 namespace uking::ai {
 
-MessageReceiverCancelBomb::~MessageReceiverCancelBomb() = default;
-
 int MessageReceiverCancelBomb::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;

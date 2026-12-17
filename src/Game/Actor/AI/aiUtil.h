@@ -387,6 +387,12 @@ void getDamageImpactDirOrBackwardMaybe(sead::Vector3f* out, ksys::act::Actor* ac
 bool applyGroundMaterialToModelMaybe(ksys::act::Actor* actor, bool is_in_ground, f32 offset,
                                      f32 scale);
 
+/// Returns whether the remote bomb @a actor can be destroyed: true when the actor has sensor
+/// attack information with the 0x1000 attack type or the 0xc55b3d2f tag, or when
+/// `getChemicalStuff()->byte[0xb8] & 2` is set.
+/// The body (0x71005e2b48) has not been decompiled yet; only its signature is known.
+bool canBreakRemoteBomb(ksys::act::Actor* actor);
+
 }  // namespace uking::ai
 
 /// Returns whether the point @a pos is visible from the current look-at camera within @a radius.
