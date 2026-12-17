@@ -2,11 +2,9 @@
 
 #include <aal/IAssetInfoReadable.h>
 #include <basis/seadTypes.h>
+#include <xlink2/xlink2UserInstanceELink.h>
+#include <xlink2/xlink2UserInstanceSLink.h>
 #include "KingSystem/Utils/Types.h"
-
-namespace xlink2 {
-class UserInstance;
-}
 
 namespace ksys::xlink {
 
@@ -33,10 +31,10 @@ public:
 
     u8 _0[0x48];
     /// The user instance used for ELink properties.
-    xlink2::UserInstance* mELinkUserInstance;  // 0x48
+    xlink2::UserInstanceELink* mELinkUserInstance;  // 0x48
     /// The user instance used for SLink properties.
-    xlink2::UserInstance* mSLinkUserInstance;  // 0x50
-    u8 _58[0x74];                              // 0x58
+    xlink2::UserInstanceSLink* mSLinkUserInstance;  // 0x50
+    u8 _58[0x74];                                   // 0x58
     /// Flags that control the actor's effects.
     u32 mFlags;  // 0xcc
     u8 _d0[0x40];
