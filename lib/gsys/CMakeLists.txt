@@ -22,7 +22,6 @@ add_library(gsys OBJECT
   include/gsys/gsysG3dResShapeEx.h
   include/gsys/gsysGBuffer.h
   include/gsys/gsysGPUStressAnalyzer.h
-  include/gsys/gsysGPUStressChecker.h
   include/gsys/gsysGraphics.h
   include/gsys/gsysGraphicsContextFields.h
   include/gsys/gsysIModelMgrCallback.h
@@ -230,6 +229,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelShaderVariationKey.cpp
   src/gsys/gsysModelSharedResource.cpp
   src/gsys/gsysModelUnit.cpp
+  src/gsys/gsysModelWorkBuffer.cpp
   src/gsys/gsysOfxRig.cpp
   src/gsys/gsysORUtil.cpp
   src/gsys/gsysOutline.cpp
