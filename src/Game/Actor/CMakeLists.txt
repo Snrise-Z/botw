@@ -106,6 +106,8 @@ target_sources(uking PRIVATE
   actSiteBoss.h
   actTargetInfo.h
   actVacuumShoot.h
+  actWaterExitReactionState.cpp
+  actWaterExitReactionState.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
   actWizzrobeMagicWeatherUnit.h

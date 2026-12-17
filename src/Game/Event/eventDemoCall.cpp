@@ -3,12 +3,14 @@
 #include "Game/Actor/Player/actPlayer.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Event/EventMgr.h"
+#include "Game/Event/GameEventSystem.h"
 #include "Game/GameConfig.h"
 #include "Game/Scene/gameScene.h"
 #include "Game/Scene/gameStageInfo.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/Event/evtBaseProcLinkForEvent.h"
 #include "KingSystem/Event/evtCallArg.h"
+#include "KingSystem/Event/evtEvent.h"
 #include "KingSystem/Event/evtManager.h"
 #include "KingSystem/Event/evtMetadata.h"
 #include "KingSystem/Event/evtOrderParam.h"
@@ -177,6 +179,92 @@ bool callDemo005_0(ksys::act::Actor* actor, const sead::SafeString& warp_dest_ma
     }
 
     return true;
+}
+
+bool callDemo616_0(ksys::act::Actor* actor, const sead::SafeString& warp_dest_map_name,
+                   const sead::SafeString& warp_dest_pos_name) {
+    auto* manager = ksys::evt::Manager::instance();
+    if (!manager)
+        return false;
+
+    ksys::evt::Metadata metadata("Demo616_0", "Demo616_0", "");
+    auto* order_param = metadata.getOrderParam();
+    if (!order_param)
+        return false;
+
+    if (!order_param->addParamString(warp_dest_map_name, "Arg_WarpDestMapName"))
+        return false;
+
+    if (!order_param->addParamString(warp_dest_pos_name, "Arg_WarpDestPosName"))
+        return false;
+
+    ksys::evt::CallArg arg;
+    arg.mMetadata = &metadata;
+    arg.mUserData = nullptr;
+    arg.mActor = actor;
+    return manager->callEvent(&arg);
+}
+
+bool returnFalse(ksys::act::Actor*) {
+    return false;
+}
+
+// NON_MATCHING: the compiler stores the CallArg metadata/user-data pair and the async flag in a
+// different order; the logic is identical.
+bool callDemo007_1(ksys::act::Actor* actor) {
+    auto* manager = ksys::evt::Manager::instance();
+    if (!manager)
+        return false;
+
+    ksys::evt::Metadata metadata("Demo007_1", "Demo007_1", "");
+    metadata.setSkipIsStartableAirCheck(false);
+    metadata.setForceStart(false);
+
+    ksys::evt::CallArg arg;
+    arg.mIsAsync = true;
+    arg.mMetadata = &metadata;
+    arg.mUserData = nullptr;
+    arg.mActor = actor;
+    return manager->callEvent(&arg);
+}
+
+bool isActiveEventPlaying() {
+    auto* event = ksys::evt::Manager::instance()->getActiveEventForEventSystem();
+    if (!event)
+        return false;
+
+    return event->isPlaying();
+}
+
+bool isActiveEventPauseNonDemoMembers() {
+    auto* event = ksys::evt::Manager::instance()->getActiveEventForEventSystem();
+    if (!event)
+        return false;
+
+    return event->byte3FlagIsSet();
+}
+
+bool eventMgrIsActiveEventTimeline() {
+    return ksys::evt::Manager::instance()->isActiveEventTimeline();
+}
+
+bool isActiveEventMovie() {
+    auto* event = ksys::evt::Manager::instance()->getActiveEventForEventSystem();
+    if (!event)
+        return false;
+
+    // Movie events have flow type 2.
+    return event->getEventFlowType() == 2;
+}
+
+const sead::SafeString& getActiveEventName() {
+    auto* manager = ksys::evt::Manager::instance();
+    if (!manager->hasActiveEvent())
+        return sead::SafeString::cEmptyString;
+
+    auto* event = manager->getActiveEventForEventSystem();
+    return event ? static_cast<const sead::SafeString&>(event->getEventName()) :
+                   sead::SafeString::cEmptyString;
 }
 
 }  // namespace uking::event
