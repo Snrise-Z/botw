@@ -67,6 +67,9 @@ void calcAttackHitSpinDir(SensorAttackInfo* info, ksys::phys::RigidBody* body);
 /// Returns whether @a actor has any sensor attack information recorded.
 bool hasSensorAttackInfo(ksys::act::Actor* actor);
 
+/// Returns the number of sensor attack information entries recorded for @a actor.
+s32 getNumSensorAttackInfo(ksys::act::Actor* actor);
+
 /// Returns @a actor's sensor attack info for the given @a index, or null if unavailable.
 SensorAttackInfo* getSensorAttackInfo(ksys::act::Actor* actor, s32 index);
 

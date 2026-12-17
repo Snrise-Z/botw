@@ -109,10 +109,12 @@ public:
     void writeVUText_(sead::TextWriter* writer, const sead::SafeStringBase<char>& label, f32 value,
                       f32 sub_value) const;
     void drawMeterBar_(DebugDrawer* drawer, const sead::Vector2f& pos, const sead::Vector2f& size,
-                       f32 value, f32 min, f32 max, f32 low, f32 high, f32 green, f32 yellow) const;
+                       f32 value, f32 hold, f32 range_min, f32 range_max, f32 high_threshold,
+                       f32 low_threshold, f32 marker) const;
     void drawMeterBarVertical_(DebugDrawer* drawer, const sead::Vector2f& pos,
-                               const sead::Vector2f& size, f32 value, f32 min, f32 max, f32 low,
-                               f32 high, f32 green, f32 yellow, const sead::Color4f& color) const;
+                               const sead::Vector2f& size, f32 value, f32 hold, f32 range_min,
+                               f32 range_max, f32 high_threshold, f32 low_threshold, f32 marker,
+                               const sead::Color4f& color) const;
 
 private:
     void analyze_();
