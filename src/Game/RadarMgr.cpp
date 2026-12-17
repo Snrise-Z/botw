@@ -7,12 +7,18 @@
 
 #include "Game/Actor/Player/actIPlayer.h"
 #include "Game/AutoPlacement/AutoPlacementMgr.h"
+#include "Game/UI/uiMapAppDataMgr.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorSystem.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Physics/System/physPhysicsMemSys.h"
 #include "KingSystem/Terrain/teraSystem.h"
 
 namespace uking {
+namespace {
+SEAD_ENUM(DungeonEntrance, DgnObj_DungeonEntrance_A_01, DgnObj_DLC_ChampionsDungeonEntrance_A_01)
+}  // namespace
 
 // NON_MATCHING: the inlined RadarMgr constructor schedules and merges the initialisation of
 // adjacent members differently (several neighbouring fields are covered by wider, partially
@@ -186,6 +192,34 @@ void RadarMgr::calc2_0(bool moved) {
             mTargetChanged = (prev != mTargetObject);
         }
     }
+}
+
+bool RadarMgr::isSameGroupAsTargetName(ksys::map::Object* object, const sead::SafeString& name,
+                                       sead::Vector3f* out) {
+    sead::SafeString group_name;
+    ksys::act::getSameGroupActorName(&group_name, name);
+    return mSearchTargetName.isEqual(group_name);
+}
+
+// NON_MATCHING: purely codegen differences. The inlined SEAD_ENUM text table initialisation is
+// scheduled and register-allocated differently, the static table addresses are materialised
+// separately instead of from a single base register, and the stack frame ends up 16 bytes
+// smaller. Every value, field offset and control-flow decision is identical.
+bool RadarMgr::isDungeonEntrance(ksys::map::Object* object, const sead::SafeString& name,
+                                 sead::Vector3f* out) {
+    const sead::SafeString unit_config_name = object->getUnitConfigName();
+    for (s32 i = 0; i < DungeonEntrance::size(); ++i) {
+        if (unit_config_name.isEqual(DungeonEntrance::text(i))) {
+            sead::Vector3f found_pos;
+            bool found;
+            if (!ui::findNearestMapIconType2Or2B(object->getTranslate(), &found_pos, &found,
+                                                 5.0f)) {
+                *out = found_pos;
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 }  // namespace uking

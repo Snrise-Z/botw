@@ -3,6 +3,7 @@
 #include <heap/seadDisposer.h>
 #include <math/seadVector.h>
 #include <prim/seadDelegate.h>
+#include <prim/seadEnum.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
 #include <thread/seadDelegateThread.h>
@@ -23,6 +24,9 @@ class Object;
 namespace uking {
 
 struct ActorSpawnInfo;
+
+/// Returns whether the placement link data for @a object blocks spawning.
+bool radarMgrShouldSkipObject(ksys::map::Object* object, bool x);
 
 /// Manager for the Sheikah Sensor / radar search.
 class RadarMgr {
@@ -58,6 +62,13 @@ private:
 
     f32 threadFnCmd1();
     void threadFnCmd2ReviveRandom();
+
+    /// Returns whether @a object is a dungeon entrance and writes its position to @a out.
+    bool isDungeonEntrance(ksys::map::Object* object, const sead::SafeString& name,
+                           sead::Vector3f* out);
+    /// Returns whether @a name belongs to the same group as the radar search target name.
+    bool isSameGroupAsTargetName(ksys::map::Object* object, const sead::SafeString& name,
+                                 sead::Vector3f* out);
 
     sead::DelegateThread* mThread = nullptr;  // 0x28
     sead::Delegate2<RadarMgr, sead::Thread*, sead::MessageQueue::Element> mThreadDelegate{

@@ -28653,9 +28653,9 @@ Address,Quality,Size,Name
 0x0000007100481778,O,000036,_ZNK5uking2ai20LifeChangeDemoCaller12isChangeableEv
 0x000000710048179c,U,000428,
 0x0000007100481948,U,000004,j__ZdlPv_114
-0x000000710048194c,U,000240,_ZN4sead15FixedSafeStringILi70EEaSERKNS_14SafeStringBaseIcEE
+0x000000710048194c,O,000240,_ZN4sead15FixedSafeStringILi70EEaSERKNS_14SafeStringBaseIcEE
 0x0000007100481a3c,U,000004,j__ZdlPv_115
-0x0000007100481a40,U,000240,_ZN4sead19FixedSafeStringBaseIcLi70EEaSERKNS_14SafeStringBaseIcEE
+0x0000007100481a40,O,000240,_ZN4sead19FixedSafeStringBaseIcLi70EEaSERKNS_14SafeStringBaseIcEE
 0x0000007100481b30,U,000128,uking::ai::Lifted::ctor
 0x0000007100481bb0,W,000172,_ZN5uking2ai6Lifted6enter_EPN4ksys3act2ai15InlineParamPackE
 0x0000007100481c5c,U,000932,_ZN5uking2ai6Lifted5calc_Ev
@@ -40558,8 +40558,8 @@ Address,Quality,Size,Name
 0x000000710067cd18,U,002180,uking::RadarMgr::threadFnCmd1
 0x000000710067d59c,U,000548,uking::RadarMgr::threadFnCmd2ReviveRandom
 0x000000710067d7c0,U,000452,uking::radarMgrShouldSkipObject
-0x000000710067d984,U,000800,uking::RadarMgr::isDungeonEntrance
-0x000000710067dca4,U,000248,uking::RadarMgr::isSameGroupAsTargetName
+0x000000710067d984,m,000800,_ZN5uking8RadarMgr17isDungeonEntranceEPN4ksys3map6ObjectERKN4sead14SafeStringBaseIcEEPNS5_7Vector3IfEE
+0x000000710067dca4,O,000248,_ZN5uking8RadarMgr23isSameGroupAsTargetNameEPN4ksys3map6ObjectERKN4sead14SafeStringBaseIcEEPNS5_7Vector3IfEE
 0x000000710067dd9c,U,000048,
 0x000000710067ddcc,U,000092,
 0x000000710067de28,O,000052,_ZN4sead10Delegate1RIN5uking8RadarMgrEibE6invokeEi
