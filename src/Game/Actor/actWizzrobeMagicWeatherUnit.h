@@ -18,13 +18,24 @@ class WizzrobeMagicWeatherUnit : public AITreeVariableBase {
 public:
     virtual ~WizzrobeMagicWeatherUnit() = default;
 
+    /// What an AI has asked the unit to do.
+    enum class RequestState : s32 {
+        /// Nothing was requested; the unit is idle.
+        None = 0,
+        /// The weather magic is being prepared (the unit's own animation sets it up).
+        Prepare = 1,
+        /// The weather magic is being stopped.
+        Stop = 2,
+    };
+
     void update();
     void stop();
 
     // 0x08
     s32 _8 = 0;
-    // 0x0c: 1 while the weather magic is being prepared, 2 while it is stopping.
-    s32 mRequestState = 0;
+    /// The request the unit is currently acting on.
+    // 0x0c
+    RequestState mRequestState = RequestState::None;
     // 0x10
     u8 _10 = 0;
     // 0x14: the MagicWeatherType of the weather to summon.

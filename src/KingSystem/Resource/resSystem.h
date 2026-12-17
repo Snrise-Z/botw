@@ -64,7 +64,7 @@ void writeResourceListToCsv();
 // These three helpers are only referenced by ResourceUnit::load/prepareLoad. They remember, read
 // and clear the pointer that the resource manager keeps while a load is in flight.
 void* getResLoadArgAllocSize();
-void setResLoadArgAllocSize(void* x);
+void setResLoadArgAllocSize(void* load_arg);
 void clearResLoadArgAllocSize();
 
 void setResourceMgrPack(Handle* pack);

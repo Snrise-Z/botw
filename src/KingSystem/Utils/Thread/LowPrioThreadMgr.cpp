@@ -114,7 +114,7 @@ void LowPrioThreadMgr::resumeAllTasks() {
     }
 }
 
-void LowPrioThreadMgr::sub_710127AC40() {}
+void LowPrioThreadMgr::onStageUnload() {}
 
 namespace frm {
 

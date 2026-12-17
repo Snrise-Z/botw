@@ -137,6 +137,11 @@ ksys::act::BaseProcLink* findAwarePlayerInNearRange(ksys::act::Actor* actor);
 /// The body (0x71005e2bcc) has not been decompiled yet; only its signature is known.
 uking::act::NavSearchControl* getEnemyNavSearchControl(ksys::act::Actor* actor);
 
+/// Requests the nav search control of @a actor, creating it if it is an enemy and it does not
+/// exist yet.
+/// The body (0x71005e2c58) has not been decompiled yet; only its signature is known.
+uking::act::NavSearchControl* requestEnemyNavSearchControl(ksys::act::Actor* actor);
+
 /// Returns the position of the actor's current enemy target that the actor should pay attention
 /// to, or the zero vector if there is no target.
 const sead::Vector3f* getEnemyTargetAttentionPos(ksys::act::Actor* actor);

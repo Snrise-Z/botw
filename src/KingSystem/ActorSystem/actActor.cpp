@@ -5,6 +5,7 @@
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/ActorSystem/actChemical.h"
+#include "KingSystem/ActorSystem/actLodState.h"
 #include "KingSystem/ActorSystem/aiRootAi.h"
 #include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Mii/miiHylianInfo.h"
@@ -164,6 +165,12 @@ PlayerArmors* Actor::getArmors() {
 
 s32 Actor::getUpdateState() {
     return 1;
+}
+
+void Actor::refreshState() {
+    mSkipJobPushTimer = 2;
+    if (mLodState)
+        mLodState->resetUnloadTimer();
 }
 
 void Actor::requestNoticeUIState(s32, f32) {}
