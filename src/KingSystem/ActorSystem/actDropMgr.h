@@ -45,10 +45,22 @@ public:
     /// actors are tracked with it; otherwise they are created as regular actors.
     void createDropsWithTable(Actor* actor, DropHandleList* handles, uking::act::DropTable* table);
 
+    /// Creates the drops for @a actor, tracking the created actors with a handle list.
+    /// Returns false if the actor must not drop anything or already has a drop entry.
+    bool createDropsWithHandles(Actor* actor);
+
+    /// Returns whether the drop entry for @a actor has no pending drop actors yet, or true if the
+    /// actor has no drop entry at all.
+    bool isReadyToCreateDrops(Actor* actor);
+
     /// Returns a handle list node to the manager's free list.
     void freeNode(DropHandleList::Node* node);
 
 private:
+    /// Acquires an empty drop entry for @a actor and returns its handle list, clearing any stale
+    /// list. Returns null if the actor already has an entry or every entry is in use.
+    DropHandleList* acquireHandlesForActor(Actor* actor);
+
     /* 0x20 */ sead::CriticalSection mCriticalSectionA;
     /* 0x60 */ DropHandleList::Node* mFreeListHead = nullptr;
     /* 0x68 */ u8* mPoolBase = nullptr;
