@@ -161,6 +161,10 @@ public:
     /// player is referenced).
     static f32 getArrowChargeRate(const ksys::act::ActorLinkConstDataAccess& accessor);
 
+    /// Returns the slow rate applied to the bow of the player referenced by the accessor while the
+    /// bow is being readied (1.0 if no player is referenced).
+    static f32 getBowSlowRateDiam(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     // Actor's virtuals occupy the first slots of the vtable. The remaining slots are declared here
     // (in vtable order) so that virtual calls through a PlayerBase land on the same slots as in the
     // original. The names up to and including updateWeaponsDamage are the DynamicActor/CombatActor
