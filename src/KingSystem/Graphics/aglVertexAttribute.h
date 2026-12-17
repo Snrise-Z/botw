@@ -20,6 +20,7 @@ public:
     virtual ~VertexAttribute();
 
     void create(u32 num_attr, sead::Heap* heap);
+    void cleanUp();
     void setVertexStream(s32 index, const VertexBuffer* buffer, u32 offset);
     void setUp();
     void destroy();

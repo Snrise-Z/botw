@@ -48,6 +48,18 @@ public:
     /// The body (0x71010a6b98) has not been decompiled yet; only its signature is known.
     void closeMessageDialog(ksys::act::Actor* actor = nullptr);
 
+    /// Returns whether the 3D message balloon screen is showing a balloon for @a actor.
+    /// The body (0x71010a5b0c) has not been decompiled yet; only its signature is known.
+    bool isBalloonOpenForActor(ksys::act::Actor* actor) const;
+    /// Closes the 3D message balloon shown for @a actor on the 3D message balloon screen.
+    /// The body (0x71010a6bec) has not been decompiled yet; only its signature is known.
+    void closeBalloonForActor(ksys::act::Actor* actor, bool flag);
+    /// Opens a 3D message balloon on the 3D message balloon screen that shows @a label from the
+    /// message set @a message_set for @a actor, and returns whether it was opened.
+    /// The body (0x71010a6454) has not been decompiled yet; only its signature is known.
+    bool openBalloon(const sead::SafeString& message_set, const sead::SafeString& label,
+                     ksys::act::Actor* actor, f32 duration, bool flag);
+
 private:
     // Whether the "BalloonTextOnOff" trigger parameter is enabled.
     bool mBalloonTextOnOff = true;    // 0x28
