@@ -2,7 +2,8 @@
 
 namespace uking::ai {
 
-EnemySearch::EnemySearch(const InitArg& arg) : NavMove(arg) {}
+// EnemySearch::EnemySearch is not decompiled yet (it initialises the nav mesh search
+// state, which is still unmodelled); the definition is added by a later task.
 
 EnemySearch::~EnemySearch() = default;
 

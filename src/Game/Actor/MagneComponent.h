@@ -4,6 +4,7 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include <thread/seadAtomic.h>
 
+#include "Game/MagneMgr.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
@@ -16,11 +17,10 @@ namespace uking {
 /// Magnesis rune and lets the actor react to that state.
 class MagneComponent {
     SEAD_RTTI_BASE(MagneComponent)
-public:
-    virtual bool isMagneGrabbed() const;
 
-    // The remaining virtual functions are declared so that the vtable layout matches the original.
-    // Their signatures are only known for the ones that other decompiled code calls.
+public:
+    MagneComponent();
+    virtual bool isMagneGrabbed() const;
     virtual void setMagneEnabled(bool enabled);
     virtual bool isMagneEnabled() const;
     virtual void init(ksys::act::Actor* actor);
@@ -35,11 +35,23 @@ public:
     virtual void requestCancelMagneGrab();
     virtual void cancelMagneGrabIfTarget_1();
     virtual void cancelMagneGrabIfTarget_0();
-    /// Whether the component is currently grabbing (bit 1 of the component flags).
     virtual bool isMagneGrabActiveMaybe() const;
+    virtual bool isPlayerStandingOnActorMaybe() const;
+    virtual ~MagneComponent();
 
-    /* 0x08 */ void* _8 = nullptr;
-    /* 0x10 */ sead::Atomic<u32> mFlags{};
+    /// Cancels the Magnesis grab if this component is the one the Magnesis rune is grabbing.
+    void cancelMagneGrabIfTarget();
+    /// Updates the terror radius of the awareness source from the actor's bounding box.
+    void updateTerrorRadiusFromActorBoundsMaybe();
+    /// Ends the grab of this component, restoring the state of the grabbed rigid bodies.
+    /// @param grab_state The Magnesis rune's grab state.
+    /// @param stop_sound Whether the catch sound should be stopped.
+    void endMagneGrab(MagneMgr::GrabState* grab_state, s32 stop_sound);
+    /// Recompute the "blocked by contact" and "player standing on actor" flags.
+    void updateMagneContactFlags();
+
+    /* 0x08 */ ksys::act::Actor* mActor = nullptr;
+    /* 0x10 */ sead::Atomic<u32> mFlags;
 };
 KSYS_CHECK_SIZE_NX150(MagneComponent, 0x18);
 
