@@ -370,6 +370,11 @@ public:
 
     bool deleteEx(DeleteType type, DeleteReason reason, bool* ok = nullptr);
 
+    /// Requests deletion of the actor and emits the signals / disappear effect that go with it.
+    /// @a reason is only used to decide which of those side effects should happen.
+    /// The body (0x71011c9814) has not been decompiled yet; only its signature is known.
+    bool deleteAndEmit(DeleteReason reason);
+
     /// Turns this actor into a pre-actor. @a type selects how the actor is deleted (0 to 3);
     /// @a reason is the delete reason to pass on. Returns whether the actor was removed.
     bool becomePreActor(s32 type, DeleteReason reason);
@@ -641,7 +646,9 @@ public:
     /// Asks the drop manager to create this actor's drops.
     void createDrops(bool x, bool y);
 
-    void xlinkEventOn(s32 event, bool x, bool y);
+    /// Sets the XLink property @a event to @a value on both the ELink and the SLink user
+    /// instance. Unless @a force is true, the property is only set if it is already assigned.
+    void xlinkEventOn(s32 event, bool value, bool force);
 
     void nullsub_4648();
     void nullsub_4649();  // Some kind of logging which has been excluded from the build?

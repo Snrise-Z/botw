@@ -23,7 +23,7 @@ struct ActorData {
     virtual ~ActorData();
 
     bool init(al::ByamlIter* iter, sead::BufferedSafeString* out_message);
-    const CameraTarget* getTarget(int idx) const;
+    CameraTarget* getTarget(int idx) const;
     void disableAllTargets();
     void enableAllTargets();
 

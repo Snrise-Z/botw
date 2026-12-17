@@ -50,7 +50,12 @@ using ModelUnitCallbackStorage = sead::AnyDelegate1<const ModelUnitCallbackArg&>
 class ModelUnit {
     SEAD_RTTI_BASE(ModelUnit)
 public:
-    enum class BoolType;
+    enum class BoolType {
+        /// The unit is playing back a skeletal animation.
+        SkeletalAnimation = 0,
+        /// The unit's local matrices have to be updated.
+        LocalMatrixUpdate = 1,
+    };
 
     /// Extra arguments passed down from the caller that is branching into a model unit.
     struct BranchArg;
