@@ -16,7 +16,24 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    // The remaining virtuals are not decompiled yet. They are declared after calc_() so that the
+    // virtuals of derived classes stay at the same vtable slots as the original.
+    virtual bool isReacting();
+    virtual bool isUnderwater();
+    virtual bool isAttentionReceivableMaybe();
+    virtual void changeToNormal();
+    virtual void changeToInitialState();
+    virtual void changeToReaction();
+    virtual void changeToHeld();
+    virtual void changeToUnderwater();
+    virtual void changeToAbyss();
+    virtual bool shouldChangeToReaction();
+    virtual void updateSilentKillAttClients();
+
 protected:
+    /// Switches to the riding state. Not virtual.
+    void changeToRide();
+
     // FIXME: remove this
     u8 pad_0x38[0x8];
     // static_param at offset 0x40
