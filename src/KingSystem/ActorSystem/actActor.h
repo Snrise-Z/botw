@@ -351,6 +351,17 @@ public:
     /// Sets the amount of the actor's model effect (used by warp effects).
     void setModelEffectAmount(f32 value);
     phys::InstanceSet* getPhysics() const { return mPhysics; }
+
+    /// Removes the actor's physics from the world. When @a reset_links is set the rigid bodies'
+    /// links are reset as well. Returns whether anything was removed.
+    /// The body (0x71011d8048) has not been decompiled yet; only its signature is known.
+    bool removeFromWorld(bool reset_links);
+    /// Adds the "Tgt_Far" rigid bodies and their children to the physics world.
+    /// The body (0x7100ee544c) has not been decompiled yet; only its signature is known.
+    void addTgtFarBodiesToWorld();
+    /// Removes the "Tgt_Far" rigid bodies and their children from the physics world.
+    /// The body (0x7100ee5624) has not been decompiled yet; only its signature is known.
+    void removeTgtFarBodiesFromWorld();
     /// The contact reaction unit that handles this actor's field reactions, if any.
     reaction::ContactReactionUnit* getContactReactionUnit() const { return mContactReactionUnit; }
 
