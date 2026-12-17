@@ -16,6 +16,11 @@ public:
 
 protected:
     void calc_() override;
+    f32 getStickOffset() override;
+    bool isSpecialHitActor(ksys::act::ActorLinkConstDataAccess* accessor) override;
+    void onHitSpecialActor(bool* is_hit, ksys::act::ActorLinkConstDataAccess* accessor) override;
+    f32 getRayCastExtraDist() override;
+    void onStick() override;
 
     // static_param at offset 0x150
     const float* mRayCastDist_s{};
@@ -23,6 +28,9 @@ protected:
     sead::SafeString mCallSEKeyAtStick_s{};
     // dynamic_param at offset 0x168
     bool* mIsReInitShoot_d{};
+    // 0x170: set once the sound effect for the arrow getting stuck has been emitted
+    bool mIsStickSEPlayed{};
 };
+KSYS_CHECK_SIZE_NX150(ArrowShootMoveForLargeObject, 0x178);
 
 }  // namespace uking::action
