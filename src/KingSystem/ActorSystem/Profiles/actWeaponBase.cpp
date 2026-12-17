@@ -47,8 +47,8 @@ bool WeaponBase::isParentPlayer() {
     return false;
 }
 
-bool WeaponBase::m182() {
-    if (!m186())
+bool WeaponBase::resetEquipState() {
+    if (!isDamageCalcDelegatedToParent())
         return false;
     if (isUnequipping())
         return false;
@@ -58,7 +58,7 @@ bool WeaponBase::m182() {
     return true;
 }
 
-bool WeaponBase::m183() {
+bool WeaponBase::isThrown() {
     return false;
 }
 
@@ -66,43 +66,43 @@ bool WeaponBase::isBowChargeActive() {
     return false;
 }
 
-bool WeaponBase::m186() {
+bool WeaponBase::isDamageCalcDelegatedToParent() {
     return mDamageCalcDelegatedToParent;
 }
 
-bool WeaponBase::m187() {
+bool WeaponBase::isDropPending() {
     return mDropPending;
 }
 
-bool WeaponBase::m196() {
+bool WeaponBase::hasBindMyNodeName() {
     return false;
 }
 
-void WeaponBase::m202(bool on) {
+void WeaponBase::setFlag(bool on) {
     mFlags.changeBit(0, on);
 }
 
-bool WeaponBase::m203() {
+bool WeaponBase::isFlagSet() {
     return mFlags.isOnBit(0);
 }
 
-bool WeaponBase::m205() {
+bool WeaponBase::releaseModel() {
     return false;
 }
 
-bool WeaponBase::m210() {
+bool WeaponBase::canBePickedUp() {
     return false;
 }
 
-bool WeaponBase::m225() {
+bool WeaponBase::isDrawn() {
     return false;
 }
 
-bool WeaponBase::m226() {
+bool WeaponBase::isParentHolding() {
     return false;
 }
 
-bool WeaponBase::m239() {
+bool WeaponBase::isParentHoldingDrawnWeapon() {
     return false;
 }
 
@@ -111,7 +111,7 @@ bool WeaponBase::hasCanPullGiantObjectTag() {
 }
 
 void WeaponBase::spawnExtraActor1() {
-    sead::SafeString name = m159();
+    sead::SafeString name = getPodName();
     if (name.isEmpty())
         return;
 
@@ -127,7 +127,7 @@ void WeaponBase::spawnExtraActor1() {
 }
 
 void WeaponBase::spawnExtraActor2() {
-    sead::SafeString name = m160();
+    sead::SafeString name = getQuiverName();
     if (name.isEmpty())
         return;
 
@@ -142,7 +142,7 @@ void WeaponBase::spawnExtraActor2() {
 }
 
 bool WeaponBase::areExtraActorsReady() const {
-    if (m159().isEmpty() && m160().isEmpty())
+    if (getPodName().isEmpty() && getQuiverName().isEmpty())
         return true;
 
     if (!mExtraActorHandle.isAllocatedOrFailed())
@@ -161,7 +161,7 @@ void WeaponBase::onEnterDelete_() {
 // NON_MATCHING: identical logic and calls; the compiler only differs in code generation --
 // it merges adjacent stores of vector components and folds the vector negation into the
 // multiply differently, and schedules the store/address computations differently.
-bool WeaponBase::m199_drop() {
+bool WeaponBase::applyDrop() {
     mDrawDistanceFlags.setBit(0);
 
     sead::Vector3f pos = mMtx.getTranslation();
@@ -189,7 +189,7 @@ bool WeaponBase::m199_drop() {
             sead::Matrix34f mtx;
             memcpy(&mtx, &accessor.getActorMtx(), 0x2c);
             mtx.setTranslation(mDropPos);
-            m249(mtx, this);
+            calcPorchDropMtx(mtx, this);
             body->setTransform(mtx);
             setMtx(mtx, false, true);
             pos = mtx.getTranslation();
@@ -200,28 +200,28 @@ bool WeaponBase::m199_drop() {
         }
         mPorchDrop = false;
 
-        if (m219())
-            m220();
+        if (isMasterSword())
+            masterSwordReturnToForest();
 
         setVelocity(mDropVelocity);
-        x_0();
+        showModel();
         result = false;
     } else if (mDropFromHand) {
         if (mThrowWithRawVelocity)
             setVelocity(mDropVelocity);
         else
-            m209(mDropVelocity);
+            setThrowVelocity(mDropVelocity);
 
-        m207();
+        onThrown();
         mDropFromHand = false;
         mThrowWithRawVelocity = false;
-        x_0();
+        showModel();
 
         if (!isParentPlayer()) {
             result = false;
         } else {
             sead::Vector3f vel = mDropVelocity;
-            if (phys::RigidBody* body = m221()) {
+            if (phys::RigidBody* body = getThrowRigidBody()) {
                 body->getLinearVelocity(&vel);
                 vel = vel * 0.033333335f;
             }
@@ -239,7 +239,7 @@ bool WeaponBase::m199_drop() {
         }
 
         setVelocity(mDropVelocity);
-        x_0();
+        showModel();
         sead::Vector3f vel = mDropVelocity;
         result = drop_(pos, vel, false);
     }

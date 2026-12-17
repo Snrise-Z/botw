@@ -21,6 +21,7 @@ namespace ksys::act {
 
 class BaseProcHandle;
 class InstParamPack;
+class OptionalWeapon;
 
 /// Returns the weapon modifier to use when scaling the weapon called @a unit_config_name.
 /// @param judge_type the "SharpWeaponJudgeType" of the placement object; only the value 1
@@ -81,27 +82,46 @@ public:
     virtual bool hasParentActor();
     virtual bool isParentEqualToById(BaseProc* proc);
     virtual bool isParentEqual(const BaseProcLink& link);
-    virtual void m153();
-    virtual void m154();
-    virtual void m155();
-    virtual void m156();
+    /// @return whether the weapon is currently being held.
+    virtual bool isHeld();
+    /// @return whether the parent link refers to an actor.
+    virtual bool isParentActor();
+    /// @return whether the weapon is held by a player that is grabbing it.
+    virtual bool isParentPlayerGrabHoldMaybe();
+    /// @return whether the player holding the weapon is squatting.
+    virtual bool isParentPlayerSquatting();
     /// @return whether the weapon is held by the player (i.e. its parent is a player actor).
     virtual bool isParentPlayer();
-    virtual void m158();
-    virtual const sead::SafeString& m159() const;
-    virtual const sead::SafeString& m160() const;
-    virtual bool m161() const;
-    virtual void m162();
-    virtual void m163();
-    virtual void m164();
-    virtual void m165();
-    virtual void m166();
-    virtual void m167();
-    virtual void m168();
-    virtual void m169();
-    virtual void m170();
-    virtual void m171();
-    virtual void m172();
+    /// @return whether the weapon is held by a non-player character.
+    virtual bool isParentNpc();
+    /// @return the name of the pod (scabbard) actor used by melee weapons.
+    virtual const sead::SafeString& getPodName() const;
+    /// @return the name of the quiver actor used by bows.
+    virtual const sead::SafeString& getQuiverName() const;
+    /// @return whether the extra actor spawned by spawnExtraActor1()/spawnExtraActor2() exists.
+    virtual bool hasExtraActor() const;
+    /// @return the extra actor (an OptionalWeapon), or nullptr if there is none.
+    virtual OptionalWeapon* getExtraActor();
+    /// Same as getExtraActor(), but also valid while the actor is calculating.
+    virtual OptionalWeapon* getExtraActorMaybe();
+    /// @return the name of the node the weapon is attached to.
+    virtual const sead::SafeString& getAttachNodeName();
+    /// Writes the weapon's equip rotation offset into @a out.
+    virtual void getEquipRotOffset(sead::Vector3f& out);
+    /// Writes the weapon's equip translation offset into @a out.
+    virtual void getEquipTransOffset(sead::Vector3f& out);
+    /// Writes the weapon's hold rotation offset into @a out.
+    virtual void getHoldRotOffset(sead::Vector3f& out);
+    /// Writes the weapon's hold translation offset into @a out.
+    virtual void getHoldTransOffset(sead::Vector3f& out);
+    /// Writes the NPC hold translation offset into @a out.
+    virtual void getNPCHoldTransOffset(sead::Vector3f& out);
+    /// Writes the NPC hold rotation offset into @a out.
+    virtual void getNPCHoldRotOffset(sead::Vector3f& out);
+    /// Writes the NPC equip translation offset into @a out.
+    virtual void getNPCEquipTransOffset(sead::Vector3f& out);
+    /// Writes the NPC equip rotation offset into @a out.
+    virtual void getNPCEquipRotOffset(sead::Vector3f& out);
     virtual bool equip(s32 index, BaseProc* actor, const char* node_name, const char* pod_node_name,
                        bool a, bool b);
     /// Unequips the weapon from its parent actor and clears its parent link.
@@ -109,91 +129,113 @@ public:
     /// Drops the weapon, detaching it from its parent actor and queueing it for the physical
     /// drop at @a pos.
     virtual bool drop(const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
-    virtual void m176();
-    virtual void m177();
-    virtual void m178();
-    virtual void m179();
-    virtual void m180();
-    virtual void m181();
-    virtual bool m182();
-    virtual bool m183();
+    /// Queues a drop at @a pos; the request is applied by applyDrop().
+    virtual bool requestDropAtPos(const sead::Vector3f& pos, const sead::Vector3f& vel, bool a,
+                                  bool b, void* c, bool d);
+    /// Queues a drop from the porch; the request is applied by applyDrop().
+    virtual bool requestPorchDrop(const sead::Vector3f& pos);
+    /// Queues a throw using the stored drop velocity; the request is applied by applyDrop().
+    virtual bool requestThrowWithRawVelocity(const sead::Vector3f& pos);
+    /// Marks the weapon as detached from its parent (state 3).
+    virtual void setDetachedState();
+    /// Attaches the weapon to @a proc and stores the node names (state 4).
+    virtual void setParentAndNodeNames(s32 index, BaseProc* proc, const char* node_name,
+                                       const char* pod_node_name);
+    virtual void notifyPlayerWeaponBroken();
+    /// Resets the weapon to the equipped state (state 0) unless it has been delegated or is
+    /// currently unequipping.
+    virtual bool resetEquipState();
+    /// @return whether the weapon has been thrown (and not yet re-equipped or dropped).
+    virtual bool isThrown();
     virtual bool isBowChargeActive();
-    virtual bool m185();
-    virtual bool m186();
-    virtual bool m187();
+    /// @return whether the weapon is equipped (state 0).
+    virtual bool isEquipped();
+    virtual bool isDamageCalcDelegatedToParent();
+    virtual bool isDropPending();
+    /// @return whether the weapon is currently being unequipped (state 1).
     virtual bool isUnequipping();
-    virtual bool m189();
-    virtual bool m190();
-    virtual bool m191();
-    virtual bool m192();
-    virtual bool m193();
-    virtual bool m194();
-    virtual bool m195();
-    virtual bool m196();
-    virtual bool m197();
-    virtual void m198();
-    virtual bool m199_drop();
-    virtual void m200();
-    virtual void m201();
-    virtual void m202(bool on);
-    virtual bool m203();
-    virtual bool m204();
-    virtual bool m205();
-    virtual void m206();
-    virtual void m207();
-    virtual void m208();
-    virtual void m209(sead::Vector3f& vec);
-    virtual bool m210();
-    virtual void m211();
-    virtual void m212();
-    virtual void m213();
-    virtual void m214();
-    virtual void m215();
-    virtual void m216();
-    virtual void m217();
-    virtual void m218();
-    virtual bool m219();
-    virtual void m220();
-    virtual phys::RigidBody* m221();
-    virtual void m222();
-    virtual void m223();
+    /// @return whether the weapon is held by its parent (state 2).
+    virtual bool isHeldByState();
+    /// @return whether the weapon is detached from its parent (state 3).
+    virtual bool isDetached();
+    /// @return whether the weapon is attached to its parent (state 4).
+    virtual bool isAttached();
+    virtual bool isDropFromHand();
+    virtual bool isThrowRequested();
+    /// @return whether the weapon should be treated as unequipping: either it is unequipping, or
+    /// it is held while the parent's action sequence is playing the unequip animation.
+    virtual bool isUnequippingMaybe();
+    virtual bool isParentGuardianMini();
+    virtual bool hasBindMyNodeName();
+    virtual const sead::SafeString& getBindMyNodeName();
+    virtual void applyEquipRequestMaybe();
+    /// Applies a queued drop request (see the request* helpers) and detaches the weapon.
+    virtual bool applyDrop();
+    virtual void detachFromParent();
+    virtual bool attachToParent();
+    virtual void setFlag(bool on);
+    virtual bool isFlagSet();
+    virtual bool isActiveEventDemo000To002();
+    virtual bool releaseModel();
+    virtual void onPickedUp();
+    virtual void onThrown();
+    virtual void onReleased();
+    virtual void setThrowVelocity(sead::Vector3f& vel);
+    virtual bool canBePickedUp();
+    /// @return whether the weapon is touching the ground.
+    virtual bool isWeaponOnGround();
+    virtual bool isBgGroundHit();
+    virtual bool isPlayerControlled();
+    virtual bool hasChemicalEnergyForUse();
+    virtual void setWakeUpState();
+    virtual bool isShieldStowedOnPlayer();
+    virtual const sead::SafeString& getParentPlayerEquipNodeName();
+    virtual bool isFireGuarding();
+    virtual bool isMasterSword();
+    virtual void masterSwordReturnToForest();
+    virtual phys::RigidBody* getThrowRigidBody();
+    virtual bool hasNockedArrow();
+    virtual s32 getArrowCount();
     // Keeps Actor::getScale() visible next to the out-parameter overload.
     using Actor::getScale;
     /// Writes the scale the weapon is displayed with into @a out_scale. The default is unscaled.
     virtual void getScale(sead::Vector3f& out_scale);
-    virtual bool m225();
-    virtual bool m226();
-    virtual void m227();
-    virtual void m228();
-    virtual void m229();
-    virtual void m230();
-    virtual void m231();
-    virtual void m232();
-    virtual void m233();
-    virtual void m234();
+    virtual bool isDrawn();
+    virtual bool isParentHolding();
+    virtual bool hasHoldOffsetChanged();
+    virtual void onHolderDeleteRequested();
+    virtual void updateLifeAndSetBrokenFlag();
+    virtual bool isWeaponType0Or1Or2();
+    virtual bool isSmallSword();
+    virtual bool isLargeSword();
+    virtual bool isSpear();
+    virtual bool isShield();
     /// @return whether the weapon is a bow.
     virtual bool isBow();
+    /// @return whether the weapon is a throwing weapon (e.g. a boomerang).
     virtual bool isThrowingWeapon();
-    virtual void m237();
-    virtual void m238();
-    virtual bool m239();
-    virtual void m240();
-    virtual void m241();
-    virtual void m242();
-    virtual void m243();
-    virtual void m244();
-    virtual void m245();
-    virtual void m246();
-    virtual void m247();
-    virtual void m248();
-    virtual void m249(const sead::Matrix34f& mtx, Actor* actor);
-    virtual void m250();
+    virtual bool hasPodName();
+    virtual bool hasQuiverName();
+    virtual bool isParentHoldingDrawnWeapon();
+    virtual void getParentWeaponAffectRotOffsetShield(sead::Vector3f& out);
+    virtual void getParentWeaponAffectTransOffsetShield(sead::Vector3f& out);
+    virtual void getParentWeaponAffectRotOffsetBow(sead::Vector3f& out);
+    virtual void getParentWeaponAffectTransOffsetBow(sead::Vector3f& out);
+    virtual void addParentHorseRiderWeaponTransOffsetMaybe(sead::Vector3f& out);
+    virtual void getSquatPlayerHoldTransAddOffset(sead::Vector3f& out);
+    virtual void getSquatPlayerHoldRotAddOffset(sead::Vector3f& out);
+    virtual void getParentArmorAffectTransOffsetShield(sead::Vector3f& out);
+    virtual void getParentArmorAffectRotOffsetShield(sead::Vector3f& out);
+    virtual void calcPorchDropMtx(const sead::Matrix34f& mtx, Actor* actor);
+    virtual bool shouldKeepChildBulletOnDelete(Actor* actor);
 
 protected:
     void onEnterDelete_() override;
 
     // Helpers that are not part of the public interface.
-    void x_0();
+    /// Makes the weapon's model visible again and re-enables depth-shadow rendering when the
+    /// weapon leaves the player's hands.
+    void showModel();
 
 public:
     // Used by actions that only hold a plain Actor pointer.
@@ -211,14 +253,15 @@ public:
     /* 0x8d8 */ sead::FixedSafeString<32> _8d8;
     /// The velocity to give the weapon when it is released.
     /* 0x910 */ sead::Vector3f mDropVelocity{0, 0, 0};
-    /* 0x91c */ s32 _91c = -1;
-    /// Attachment state: 1 while unequipping, 2 while held, 0xff while not attached.
+    /* 0x91c */ s32 mEquipIndex = -1;
+    /// Attachment state: 0 while equipped, 1 while unequipped, 2 while held, 3 while detached,
+    /// 4 while attached, 0xff while not attached.
     /* 0x920 */ u8 mState = 0xff;
     /// Set while the parent actor is responsible for this weapon's damage calculation.
     /* 0x921 */ bool mDamageCalcDelegatedToParent = false;
-    /// Drop request flags, filled in by the request*Drop helpers and read by m199_drop().
+    /// Drop request flags, filled in by the request*Drop helpers and read by applyDrop().
     /* 0x922 */ bool mDropFromHand = false;
-    /* 0x923 */ bool _923 = false;
+    /* 0x923 */ bool mThrowRequested = false;
     /* 0x924 */ bool mDropSpins = false;
     /* 0x925 */ bool mDropPending = false;
     /// The position the weapon is snapped to when dropped.

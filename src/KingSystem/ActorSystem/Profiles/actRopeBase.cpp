@@ -9,7 +9,7 @@ void RopeBase::actorHpStuff() {
 }
 
 void RopeBase::preDelete2_(const BaseProc::PreDeleteArg& arg) {
-    sub_7100ECED04(arg.do_not_destruct_immediately);
+    destroyConstraints(arg.do_not_destruct_immediately);
 }
 
 }  // namespace ksys::act

@@ -21,9 +21,12 @@ public:
 
     void preDelete2_(const BaseProc::PreDeleteArg& arg) override;
 
-    virtual void m148() {}
-    virtual void m149() {}
-    virtual void m150();
+    /// Notifies the actors at both ends of the rope that it is about to be disconnected.
+    virtual void notifyEndActorsMaybe() {}
+    /// Cancels a magnesis grab on the rope.
+    virtual void cancelMagneGrab() {}
+    /// Fills in the info for a collision involving the rope.
+    virtual void getImpactInfo();
 
     /// Returns whether the rope has been cut.
     bool isCut() const { return mIsCut; }
@@ -36,9 +39,9 @@ public:
     /// The body (0x7100ecde98) has not been decompiled yet; only its signature is known.
     void removeRigidBodiesFromWorld();
 
-    /// Tears down the rope's physics constraints. The body (0x7100eced04) has not been
-    /// decompiled yet; only its signature is known.
-    void sub_7100ECED04(bool do_not_destruct_immediately);
+    /// Destroys the rope's physics constraints and removes its rigid bodies.
+    /// The body (0x7100eced04) has not been decompiled yet; only its signature is known.
+    void destroyConstraints(bool do_not_destruct_immediately);
 
 private:
     // 0x840
