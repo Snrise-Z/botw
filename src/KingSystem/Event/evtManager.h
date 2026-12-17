@@ -205,6 +205,10 @@ public:
     /// Returns whether the active event requested its own cancellation.
     bool checkEventCancel();
 
+    /// Returns whether the active event is about to be cancelled.
+    /// The body (at 0x7100db2480) has not been decompiled yet; only its signature is known.
+    bool checkJustBeforeEventCancel();
+
     void setNoDeleteCurrentActor(bool no_delete);
 
     uking::act::ICamera* getCamera() const { return mCamera; }
