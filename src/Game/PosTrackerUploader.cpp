@@ -461,142 +461,17 @@ bool PosTrackerUploader::doUpload3() {
     mIsSaveDataUploadAvailable = false;
     _112 = 0xffff;
     _114 = -1;
-    mUploadOption = 0;
+    _116 = 0;
 
     if (settings.empty())
         return true;
 
     mIsPosTrackUploadAvailable = settings[0] == 1;
     _112 = settings[2];
-    mUploadOption = settings[3];
+    _116 = settings[3];
     mIsSaveDataUploadAvailable = settings[4] == 1;
     _114 = settings[5];
 
-    return true;
-}
-
-// NON_MATCHING: the locked field stores reload the client and the scheduler critical section in
-// different registers, and the tail-call epilogue restores the callee-saved registers in a
-// different order.
-bool PosTrackerUploader::doUpload4() {
-    void* mem = nn::nex::RootObject::operator new(
-        sizeof(nn::nex::DataStoreClientTemplate<nn::nex::DataStoreLogicServerClient>));
-    if (mem)
-        ::new (mem) nn::nex::DataStoreClientTemplate<nn::nex::DataStoreLogicServerClient>();
-    mDataStoreClient =
-        static_cast<nn::nex::DataStoreClientTemplate<nn::nex::DataStoreLogicServerClient>*>(mem);
-
-    {
-        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
-        cs.Enter();
-        mDataStoreClient->mNumBuffers = 0x10;
-        cs.Leave();
-    }
-    {
-        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
-        cs.Enter();
-        mDataStoreClient->mDownloadBufferSize = 0x8000;
-        cs.Leave();
-    }
-    {
-        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
-        cs.Enter();
-        mDataStoreClient->mUploadBufferSize = 0x8000;
-        cs.Leave();
-    }
-    {
-        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
-        cs.Enter();
-        mDataStoreClient->mSendBufferSize = 0x40000;
-        cs.Leave();
-    }
-    {
-        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
-        cs.Enter();
-        mDataStoreClient->mReceiveBufferSize = 0x40000;
-        cs.Leave();
-    }
-
-    return mDataStoreClient->Bind(mNgsFacade->getCredentials());
-}
-
-// NON_MATCHING: the parameter's member construction is scheduled differently, the byte-order
-// conversion is an inline byte swap instead of a call through the library's conversion table
-// (whose selected entry is the byte swap on this build), and PostObject uses the modelled vtable
-// slot of the SDK client.
-bool PosTrackerUploader::postTrackBlock(void* payload, s32 a2, u64 a3, s32 a4, bool a5) {
-    {
-        const auto lock = sead::makeScopedLock(mCallbackCS);
-        if (mCallback)
-            return false;
-        if (mStatus == 1)
-            return false;
-    }
-
-    nn::nex::DataStorePreparePostParam param;
-    param.Reset();
-    param.mDataType = a2;
-
-    nn::nex::String dataId;
-    dataId.Format("%016llx", a3);
-    param.mDataId = dataId;
-    param.mContentType = a5 ? 0x15 : 0x14;
-
-    const u32 data = __builtin_bswap32(static_cast<u32>(a4));
-    param.mMetaBinary.clear();
-    param.mMetaBinary.push_back(reinterpret_cast<const u8*>(&data), sizeof(data));
-
-    if (mUploadOption != 0)
-        param.mOption = mUploadOption;
-
-    mProtocolCallContext->Reset();
-    if (!mDataStoreClient->PostObject(mProtocolCallContext, param, &mPostedDataId, payload,
-                                      false)) {
-        const auto lock = sead::makeScopedLock(mCallbackCS);
-        mStatus = 2;
-        mCallback = nullptr;
-        return false;
-    }
-
-    mCallback = &PosTrackerUploader::onPostObjectDone;
-    return true;
-}
-
-// NON_MATCHING: the parameter's member construction is scheduled differently and PostObject uses
-// the modelled vtable slot of the SDK client.
-bool PosTrackerUploader::postSaveData(void* payload, s32 a2, u64 a3, bool a4) {
-    {
-        const auto lock = sead::makeScopedLock(mCallbackCS);
-        if (mCallback)
-            return false;
-        if (mStatus == 1)
-            return false;
-    }
-
-    nn::nex::DataStorePreparePostParam param;
-    param.Reset();
-    param.mDataType = a2;
-
-    nn::nex::String dataId;
-    dataId.Format("%016llx", a3);
-    param.mDataId = dataId;
-    param.mContentType = a4 ? 0x1a : 0x19;
-
-    nn::nex::_DDL_DataStorePersistenceInitParam persistence;
-    persistence.mDeleteLastObjectInterval = a4 ? 2 : 1;
-    persistence.mDeleteLastObject = true;
-    param.mPersistenceInitParam = persistence;
-
-    mProtocolCallContext->Reset();
-    if (!mDataStoreClient->PostObject(mProtocolCallContext, param, &mPostedDataId, payload,
-                                      false)) {
-        const auto lock = sead::makeScopedLock(mCallbackCS);
-        mStatus = 2;
-        mCallback = nullptr;
-        return false;
-    }
-
-    mCallback = &PosTrackerUploader::onPostObjectDone;
     return true;
 }
 

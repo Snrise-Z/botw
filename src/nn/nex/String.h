@@ -8,10 +8,7 @@ namespace nn::nex {
 /// NUL-terminated string that keeps short contents in an inline buffer.
 class String : public RootObject {
 public:
-    String() : mBuffer(mInlineBuffer), mBufferSize(sizeof(mInlineBuffer)) { mInlineBuffer[0] = 0; }
     ~String() override;
-
-    String& operator=(const String& other);
 
     /// Replaces the content with the text formatted from the printf-style arguments.
     void Format(const char* format, ...);
