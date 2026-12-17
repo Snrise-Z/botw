@@ -211,6 +211,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelRenderUnitNWOverride.cpp
   src/gsys/gsysModelRenderUnitProcedural.cpp
   src/gsys/gsysModelResource.cpp
+  src/gsys/gsysModelResourceMgr.cpp
   src/gsys/gsysModelScene.cpp
   src/gsys/gsysModelSceneBuffer.cpp
   src/gsys/gsysModelSceneComponent.cpp
