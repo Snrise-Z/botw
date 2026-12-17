@@ -334,6 +334,16 @@ uking::act::Rideable::ProcLink* getHorseRideStuff(const ActorLinkConstDataAccess
 
 /// Returns the accessed actor's position two frames ago.
 const sead::Vector3f* getPosition2(const ActorLinkConstDataAccess& accessor);
+
+/// Helpers for rope actors that expose a "hung point" (the point the rope hangs from).
+namespace x {
+/// Returns whether the hung point of the rope accessed by @a accessor has been cut off.
+bool isHungPointCutOff(const ActorLinkConstDataAccess& accessor);
+
+/// Returns the position of the hung point of the rope accessed by @a accessor. @a ratio selects
+/// the point along the rope and is clamped to [0, 1].
+sead::Vector3f getHungPointPos(const ActorLinkConstDataAccess& accessor, f32 ratio);
+}  // namespace x
 }  // namespace acc
 
 }  // namespace ksys::act
