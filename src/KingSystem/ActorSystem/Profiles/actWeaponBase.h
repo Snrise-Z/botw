@@ -154,7 +154,9 @@ public:
     /// Sets the attachment state back to 0 (equipped) and clears the pending drop flag.
     /// @return whether the weapon may be equipped: the parent must be responsible for its damage
     ///         calculation and the weapon must not be unequipping.
-    virtual bool onEquippedMaybe();
+    virtual bool tryEquipMaybe();
+    /// @note The name only describes what the Weapon override does (it tests one flag bit); the
+    /// purpose the bit has is unknown, and the base stub always returns false.
     virtual bool isFlagBit3Maybe();
     virtual bool isBowChargeActive();
     /// @return whether the attachment state is 0 (equipped).
@@ -164,7 +166,9 @@ public:
     /// @return whether a drop of this weapon is pending.
     virtual bool isDropPending();
     /// @return whether the attachment state is 1 (unequipping).
-    virtual bool isUnequipping();
+    /// @note This is the base-only state test; the weapon-specific unequipping check is
+    /// @ref isUnequipping.
+    virtual bool isStateUnequipping();
     /// @return whether the attachment state is 2 (held).
     virtual bool isStateHeldMaybe();
     /// @return whether the attachment state is 3 (the parent link has been cleared).
@@ -175,9 +179,13 @@ public:
     virtual bool isDropFromHand();
     /// @return whether the extra drop request flag (mDropFlag) is set.
     virtual bool isDropFlagMaybe();
-    virtual bool isUnequippingMaybe();
+    /// @return whether the weapon is unequipping (the Weapon override checks the weapon's own
+    ///         unequipping state instead of the attachment state).
+    virtual bool isUnequipping();
     virtual bool isParentGuardianMini();
-    virtual bool hasParamFlagMaybe();
+    /// @return whether the weapon's type-specific parameter object exists and @a name is
+    ///         non-empty.
+    virtual bool hasParamMaybe(const sead::SafeString& name);
     /// Writes the name of the node this weapon should be bound to into @a out and returns whether
     /// a node name could be determined.
     virtual bool getBindMyNodeName(sead::BufferedSafeString* out);
@@ -195,6 +203,8 @@ public:
     virtual void onThrown();
     virtual void onReleased();
     virtual void setThrowVelocity(sead::Vector3f& vec);
+    /// @note The name only describes the implementation (the stub returns false); the purpose is
+    /// unknown.
     virtual bool isAlwaysFalseMaybe();
     virtual bool isWeaponOnGround();
     virtual bool isBgGroundHit();
@@ -215,7 +225,12 @@ public:
     using Actor::getScale;
     /// Writes the scale the weapon is displayed with into @a out_scale. The default is unscaled.
     virtual void getScale(sead::Vector3f& out_scale);
-    virtual bool isFlagFD8Maybe();
+    /// @return a flag byte of the weapon (read by the Weapon override); the base stub always
+    ///         returns false.
+    /// @note The name only describes the implementation; what the flag means is unknown.
+    virtual bool isFlagMaybe();
+    /// @note The name is a guess: the Weapon override only checks that the parent is the player and
+    /// that the parent has the expected actor type, then calls one more virtual function.
     virtual bool getParentValueMaybe();
     virtual bool hasHoldOffsetChanged();
     virtual void onHolderDeleteRequested();
@@ -228,10 +243,13 @@ public:
     /// @return whether the weapon is a bow.
     virtual bool isBow();
     virtual bool isThrowingWeapon();
-    /// @return whether the weapon will break when it is thrown.
-    virtual bool isThrowingBreakWeapon(Actor* holder);
-    /// @return whether @a holder is the player or the pause menu player.
-    virtual bool isParentPlayerOrPauseMenuMaybe(Actor* holder);
+    /// @return whether the extra actor (pod) spawned by spawnExtraActor1 is needed for @a holder.
+    virtual bool shouldSpawnExtraActor1(Actor* holder);
+    /// @return whether the extra actor (quiver) spawned by spawnExtraActor2 is needed for
+    ///         @a holder.
+    virtual bool shouldSpawnExtraActor2(Actor* holder);
+    /// @note The name is a guess: the Weapon override only checks that the parent is the player and
+    /// that the parent has the expected actor type, then calls one more virtual function.
     virtual bool isFlagForDeleteMaybe();
     virtual void getParentWeaponAffectRotOffsetShield();
     virtual void getParentWeaponAffectTransOffsetShield();

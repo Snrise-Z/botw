@@ -47,10 +47,10 @@ bool WeaponBase::isParentPlayer() {
     return false;
 }
 
-bool WeaponBase::onEquippedMaybe() {
+bool WeaponBase::tryEquipMaybe() {
     if (!isDamageCalcDelegatedToParent())
         return false;
-    if (isUnequipping())
+    if (isStateUnequipping())
         return false;
 
     mState = 0;
@@ -74,7 +74,7 @@ bool WeaponBase::isDropPending() {
     return mDropPending;
 }
 
-bool WeaponBase::hasParamFlagMaybe() {
+bool WeaponBase::hasParamMaybe(const sead::SafeString& name) {
     return false;
 }
 
@@ -94,7 +94,7 @@ bool WeaponBase::isAlwaysFalseMaybe() {
     return false;
 }
 
-bool WeaponBase::isFlagFD8Maybe() {
+bool WeaponBase::isFlagMaybe() {
     return false;
 }
 

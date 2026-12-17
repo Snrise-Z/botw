@@ -19829,7 +19829,7 @@ Address,Quality,Size,Name
 0x00000071002e7874,U,000116,uking::act::Weapon::onPickedUp
 0x00000071002e78e8,U,000148,uking::act::Weapon::isUnequipping
 0x00000071002e797c,U,000048,uking::act::Weapon::isParentGuardianMini
-0x00000071002e79ac,U,000128,uking::act::Weapon::hasParamFlagMaybe
+0x00000071002e79ac,U,000128,uking::act::Weapon::hasParamMaybe
 0x00000071002e7a2c,U,000188,uking::act::Weapon::getBindMyNodeName
 0x00000071002e7ae8,U,003568,uking::act::Weapon::onThrown
 0x00000071002e88d8,U,000628,uking::act::Weapon::getEffectiveAttackPower
@@ -20015,7 +20015,7 @@ Address,Quality,Size,Name
 0x00000071002f1c08,U,000016,WeaponBase::isStateEquippedMaybe
 0x00000071002f1c18,O,000008,_ZN4ksys3act10WeaponBase29isDamageCalcDelegatedToParentEv
 0x00000071002f1c20,O,000008,_ZN4ksys3act10WeaponBase13isDropPendingEv
-0x00000071002f1c28,U,000016,_ZN4ksys3act10WeaponBase13isUnequippingEv
+0x00000071002f1c28,U,000016,_ZN4ksys3act10WeaponBase18isStateUnequippingEv
 0x00000071002f1c38,U,000016,WeaponBase::isStateHeldMaybe
 0x00000071002f1c48,U,000016,WeaponBase::isStateUnattachedMaybe
 0x00000071002f1c58,U,000016,WeaponBase::isStateAttachedMaybe
@@ -20027,7 +20027,7 @@ Address,Quality,Size,Name
 0x00000071002f1cb8,O,000008,_ZN4ksys3act10WeaponBase18isAlwaysFalseMaybeEv
 0x00000071002f1cc0,U,000008,uking::act::Weapon::isFireGuarding
 0x00000071002f1cc8,U,000008,uking::act::Weapon::getThrowRigidBody
-0x00000071002f1cd0,U,000008,uking::act::Weapon::isFlagFD8Maybe
+0x00000071002f1cd0,U,000008,uking::act::Weapon::isFlagMaybe
 0x00000071002f1cd8,U,000048,uking::act::Weapon::onHolderDeleteRequested
 0x00000071002f1d08,U,000008,uking::act::Weapon::dtor_thunk180
 0x00000071002f1d10,U,000040,
@@ -81423,7 +81423,7 @@ Address,Quality,Size,Name
 0x0000007100ef658c,U,000272,WeaponBase::requestThrowWithRawVelocity
 0x0000007100ef669c,U,000228,WeaponBase::clearParentMaybe
 0x0000007100ef6780,U,000408,WeaponBase::setParentMaybe
-0x0000007100ef6918,O,000084,_ZN4ksys3act10WeaponBase15onEquippedMaybeEv
+0x0000007100ef6918,O,000084,_ZN4ksys3act10WeaponBase13tryEquipMaybeEv
 0x0000007100ef696c,U,001004,WeaponBase::applyEquipRequestMaybe
 0x0000007100ef6d58,m,001200,_ZN4ksys3act10WeaponBase9m199_dropEv
 0x0000007100ef7208,U,004500,_ZN4ksys3act10WeaponBase5drop_ERKN4sead7Vector3IfEES6_b
@@ -81441,8 +81441,8 @@ Address,Quality,Size,Name
 0x0000007100ef9364,U,000144,WeaponBase::isSpear
 0x0000007100ef93f4,U,000144,WeaponBase::isShield
 0x0000007100ef9484,U,000144,WeaponBase::isBow
-0x0000007100ef9514,U,000092,WeaponBase::isThrowingBreakWeapon
-0x0000007100ef9570,U,000356,WeaponBase::isParentPlayerOrPauseMenuMaybe
+0x0000007100ef9514,U,000092,WeaponBase::shouldSpawnExtraActor1
+0x0000007100ef9570,U,000356,WeaponBase::shouldSpawnExtraActor2
 0x0000007100ef96d4,U,000180,WeaponBase::m23
 0x0000007100ef9788,U,000248,WeaponBase::m11
 0x0000007100ef9880,O,000004,_ZN4ksys3act10WeaponBase14onEnterDelete_Ev
@@ -81490,9 +81490,9 @@ Address,Quality,Size,Name
 0x0000007100efba40,U,000004,WeaponBase::notifyPlayerWeaponBroken
 0x0000007100efba44,O,000008,_ZN4ksys3act10WeaponBase15isFlagBit3MaybeEv
 0x0000007100efba4c,O,000008,_ZN4ksys3act10WeaponBase17isBowChargeActiveEv
-0x0000007100efba54,U,000008,WeaponBase::isUnequippingMaybe
+0x0000007100efba54,U,000008,WeaponBase::isUnequipping
 0x0000007100efba5c,U,000008,WeaponBase::isParentGuardianMini
-0x0000007100efba64,O,000008,_ZN4ksys3act10WeaponBase17hasParamFlagMaybeEv
+0x0000007100efba64,O,000008,_ZN4ksys3act10WeaponBase13hasParamMaybeERKN4sead14SafeStringBaseIcEE
 0x0000007100efba6c,U,000008,WeaponBase::getBindMyNodeName
 0x0000007100efba74,U,000008,WeaponBase::isActiveEventDemo000To002
 0x0000007100efba7c,O,000008,_ZN4ksys3act10WeaponBase26shouldUpdateThrowBodyMaybeEv
@@ -81512,7 +81512,7 @@ Address,Quality,Size,Name
 0x0000007100efbadc,U,000008,WeaponBase::hasNockedArrow
 0x0000007100efbae4,U,000008,WeaponBase::getArrowCount
 0x0000007100efbaec,U,000036,WeaponBase::getScale
-0x0000007100efbb10,O,000008,_ZN4ksys3act10WeaponBase14isFlagFD8MaybeEv
+0x0000007100efbb10,O,000008,_ZN4ksys3act10WeaponBase11isFlagMaybeEv
 0x0000007100efbb18,O,000008,_ZN4ksys3act10WeaponBase19getParentValueMaybeEv
 0x0000007100efbb20,U,000008,WeaponBase::hasHoldOffsetChanged
 0x0000007100efbb28,U,000004,WeaponBase::onHolderDeleteRequested
