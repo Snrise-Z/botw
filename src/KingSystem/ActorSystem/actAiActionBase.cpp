@@ -379,18 +379,19 @@ sead::FixedSafeString<32>* getDefaultString32() {
 bool ActionBase::sendMessage(IMessageBroker& broker, const MessageType& type, void* user_data) {
     return mActor->sendMessage(broker, type, user_data, true);
 }
-void ActionBase::playAS(const char* name, bool repeat, u32 slot, u32 seq_bank, f32 t) {
+void ActionBase::playAS(const char* name, bool is_ignore_same, u32 slot, u32 seq_bank,
+                        f32 start_frame) {
     auto* as = mActor->getASList();
     if (!as)
         return;
 
-    // With repeat set the animation is only (re)started if it is not already playing.
-    if (repeat) {
+    // With is_ignore_same set the animation is only (re)started if it is not already playing.
+    if (is_ignore_same) {
         if (as->getCurrentASName(slot, seq_bank) == name)
             return;
     }
 
-    as->startAnimationMaybe(t, -1.0f, sead::SafeString(name), slot, seq_bank, true);
+    as->startAnimationMaybe(start_frame, -1.0f, sead::SafeString(name), slot, seq_bank, true);
 }
 
 bool ActionBase::isFinishedAS(u32 slot, u32 seq_bank) {

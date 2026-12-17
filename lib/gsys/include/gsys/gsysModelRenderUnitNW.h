@@ -91,9 +91,10 @@ protected:
     SubMeshInfo* mSubMeshInfo;  // 0x228
     u8 mDisplayListDirtyMask;   // 0x230
     u8 mFlags;                  // 0x231
-    u8 mStateFlags;             // 0x232
-    u8 _233;                    // 0x233
-    int mLocalLightMapIndex;    // 0x234
+    /// The user uniform blocks that are set on the unit's material; bit N is for block N.
+    u8 mUserUniformBlockMask;  // 0x232
+    u8 _233;                   // 0x233
+    int mLocalLightMapIndex;   // 0x234
 };
 KSYS_CHECK_SIZE_NX150(ModelRenderUnitNW, 0x238);
 

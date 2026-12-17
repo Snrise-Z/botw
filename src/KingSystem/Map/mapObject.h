@@ -190,8 +190,8 @@ public:
     const char* getHashIdStringDebug_0() const;
 
     bool isValidAtCurrentTimeAndWeather() const;
-    bool x_20() const;
-    s32 x_22() const;
+    /// Returns whether linked revival applies to this object.
+    bool shouldRevive() const;
 
     bool hasGenGroup() const;
     void spawnGenGroupActorsIfNeeded(Object* obj);
@@ -209,8 +209,11 @@ public:
 
     bool getForSaleLink() const;
     bool shouldSpawn();
-    bool x_13(const sead::Vector3f& position, bool* out, void* arg);
-    f32 x_21() const;
+    /// Checks whether this object should spawn at @a position, writing the display-distance
+    /// result and distance to the optional output parameters.
+    bool shouldSpawnAtPosition(const sead::Vector3f& position, bool* out, f32* out_dist);
+    /// Returns the extra display distance used for trees and objects on low trees.
+    f32 getExtraDispDistance() const;
 
     bool checkRevivalMaybe(bool x) const;
     void clearLinks(ObjectLinkArray* links);

@@ -20,6 +20,11 @@ public:
     /// Reads every render info parameter of \a material and fills in the render state.
     void update(G3dResMaterialEx* material, IModelResourceCallback* callback);
 
+    /// The bits of the render info booleans that are enabled for the material.
+    u32 getRenderInfoBoolFlags() const { return mRenderInfoBoolFlags; }
+    /// The pass the material belongs to.
+    u8 getPassType() const { return mPassType; }
+
 private:
     /// The render state mode the material is drawn with. The values 3 and 4 are the ones a
     /// material gets when its pass is overridden.
