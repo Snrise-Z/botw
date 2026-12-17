@@ -49,6 +49,8 @@ void AnimalAttack::enter() {
 
     auto* sensor = uking::act::getActorAttackSensor(actor);
     const auto* attack = actor->getParam()->getRes().mGParamList->getAttack();
+    // 0x2000 is the default attack type of the actor's attack bodies, and the attack attribute
+    // only changes when the animation names a specific attack (see updateAttackBodyByASEvent).
     sensor->setAttackParams(0.0f, 0x2000, 2, attack->mPower.ref(), 0, 0, 1, -1, false, 1, -1);
 }
 
@@ -79,6 +81,8 @@ void AnimalAttack::updateAttackBodyByASEvent() {
     if (!mIsAttackBodyEnabled) {
         if (as_list->invokeSequenceCallbackOnAnySequence(3, &event, &ksys::as::startASCallback8, 0,
                                                          true)) {
+            // The name of the event describes how large the attack is; each kind of attack has
+            // its own attack attribute, and every other attack event uses the default one.
             u32 attack_attr;
             if (event.mName == "Middle")
                 attack_attr = 1;
