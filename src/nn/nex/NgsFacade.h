@@ -20,7 +20,7 @@ public:
                   const account::NetworkServiceAccountId& accountId, const char* token,
                   std::int32_t timeout);
     qResult Logout(ProtocolCallContext* context);
-    bool GetLastLoginNnResult() const;
+    std::uint32_t GetLastLoginNnResult() const;
 
     Credentials* getCredentials() const { return mCredentials; }
 
