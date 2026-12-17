@@ -20,8 +20,6 @@ enum OutputDevice {
     OutputDevice_Controller = 1,
 };
 
-class EffectAux;
-
 namespace detail {
 namespace driver {
 
@@ -57,10 +55,6 @@ public:
 
     /// Sample rate (in Hz) the audio renderer is currently configured for.
     s32 getSampleRate() const { return mSampleRate; }
-
-    /// Size of the work buffer the given aux bus effect requires for the current renderer
-    /// configuration.
-    s32 GetRequiredEffectAuxBufferSize(const nn::atk::EffectAux* effect) const;
 
     /// Whether the audio renderer has been set up.
     bool isInitialized() const { return mInitialized; }
