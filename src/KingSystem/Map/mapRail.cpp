@@ -62,7 +62,7 @@ void Rail::init(MubinIter* iter, sead::Heap* heap) {
         }
     }
 
-    x_38();
+    postInit();
 }
 
 RailPoint* Rail::allocPointIdx(s32 idx, sead::Heap* heap) {
