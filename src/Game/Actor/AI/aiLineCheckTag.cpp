@@ -54,6 +54,24 @@ void LineCheckTag::calc_() {
     mRay->submitRequest(ksys::phys::ContactLayerType::Entity);
 }
 
+void LineCheckTag::setupLineCheckRay() {
+    if (!mRay)
+        return;
+
+    const s32 line_check_type = *mLineCheckType_m;
+    if (line_check_type == 0) {
+        sead::Vector3f dir = *mLineCheckVec_m;
+        const f32 length = dir.normalize();
+        mRay->setStartAndDisplacementScaled(mActor->getMtx().getTranslation() + dir * 0.1f, dir,
+                                            length);
+        ksys::phys::enableGroundLayersForRayCast(mRay);
+    } else if (line_check_type == 1) {
+        const sead::Vector3f position = mActor->getMtx().getTranslation();
+        ksys::phys::setRayCastFromPositionAlongGlobalDirection(mRay, position, 0);
+        ksys::phys::enableGroundAndCharacterLayersForRayCast(mRay);
+    }
+}
+
 void LineCheckTag::loadParams_() {
     getMapUnitParam(&mLineCheckType_m, "LineCheckType");
     getMapUnitParam(&mLineCheckVec_m, "LineCheckVec");

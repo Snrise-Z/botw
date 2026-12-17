@@ -12,8 +12,8 @@ public:
 
     static ClearMatAnmAsset* make(const InitArg& arg, s32 value, res::ASResource* resource);
 
-    bool m10(const InitArg& arg, res::ASResource* resource, f32 value) override;
-    bool m9(const InitArg& arg, res::ASResource* resource, f32 value) override;
+    bool update(const InitArg& arg, res::ASResource* resource, f32 value) override;
+    bool start(const InitArg& arg, res::ASResource* resource, f32 value) override;
 };
 KSYS_CHECK_SIZE_NX150(ClearMatAnmAsset, 0x8);
 
