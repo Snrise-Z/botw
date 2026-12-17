@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadSafeArray.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actBaseProc.h"
@@ -26,6 +27,9 @@ public:
 
     /// Returns the weapon equipped in `index`, if it is a usable weapon.
     WeaponBase* getEquippedWeapon(s32 index) const;
+
+    /// Returns whether the weapon in the given slot is currently active.
+    bool isWeaponActive(s32 index) const { return mLinks[index].mIsActive; }
 
     /// Creates a weapon with the given name and equips it in the given slot.
     virtual bool m0(s32 index, const char* name, const sead::Matrix34f& mtx, bool a, bool b);
@@ -58,7 +62,7 @@ private:
         bool mIsActive = false;
     };
 
-    WeaponSlot mLinks[6];
+    sead::SafeArray<WeaponSlot, 6> mLinks;
     Actor* mOwner;
 };
 KSYS_CHECK_SIZE_NX150(ActorWeapons, 0xa0);
