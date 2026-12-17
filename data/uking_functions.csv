@@ -92944,11 +92944,11 @@ Address,Quality,Size,Name
 0x00000071011e63fc,O,000096,_ZN4ksys3map12PlacementMgr23calcMapCellFromPositionEPKN4sead7Vector3IfEEPNS0_7MapCellE
 0x00000071011e645c,U,001760,ksys::map::PlacementMgr::preCalc
 0x00000071011e6b3c,U,000292,ksys::map::PlacementMgr::requestDraw
-0x00000071011e6c60,U,000268,ksys::map::PlacementMgr::x_5
+0x00000071011e6c60,O,000268,_ZN4ksys3map12PlacementMgr16unloadStaticMapsEv
 0x00000071011e6d6c,O,000248,_ZN4ksys3map12PlacementMgr14printDebugInfoEv
 0x00000071011e6e64,U,000040,ksys::map::PlacementMgr::isStaticCompoundReady
 0x00000071011e6e8c,U,000084,
-0x00000071011e6ee0,U,000204,PlacementMgr::x
+0x00000071011e6ee0,U,000204,ksys::map::PlacementMgr::updateAreaMgr
 0x00000071011e6fac,O,000016,_ZN4ksys3map12PlacementMgr16incrementCounterEv
 0x00000071011e6fbc,O,000172,_ZN4ksys3map12PlacementMgr1xEv
 0x00000071011e7068,O,000024,_ZN4ksys3map12PlacementMgr5auto5Ev
@@ -92964,7 +92964,7 @@ Address,Quality,Size,Name
 0x00000071011e9db0,U,000080,PlacementMgr::__auto8
 0x00000071011e9e00,U,000004,ksys::map::PlacementMgr::stubbed
 0x00000071011e9e04,U,000428,ksys::map::PlacementMgr::loadAllPreactors
-0x00000071011e9fb0,U,000220,PlacementMgr::x_1
+0x00000071011e9fb0,U,000220,ksys::map::PlacementMgr::releaseActorData
 0x00000071011ea08c,U,000368,ksys::map::PlacementMgr::loadModel
 0x00000071011ea1fc,U,000592,ksys::map::PlacementMgr::requestPreActorBuildModel
 0x00000071011ea44c,U,000008,ksys::map::PlacementMgr::__auto13
@@ -92974,8 +92974,8 @@ Address,Quality,Size,Name
 0x00000071011ea474,U,000008,ksys::map::PlacementMgr::__auto10
 0x00000071011ea47c,U,000076,ksys::map::PlacementMgr::insertTraverseResultPreActor
 0x00000071011ea4c8,U,002796,ksys::map::PlacementMgr::invoked2_
-0x00000071011eafb4,U,000760,PlacementMgr::x_4
-0x00000071011eb2ac,U,000088,PlacementMgr::x_8
+0x00000071011eafb4,U,000760,ksys::map::PlacementMgr::createPreActorModel
+0x00000071011eb2ac,U,000088,ksys::map::PlacementMgr::flushMassRendererDrawArrays
 0x00000071011eb304,U,000040,ksys::map::PlacementMgr::setFlag8Enabled
 0x00000071011eb32c,U,000080,
 0x00000071011eb37c,U,000036,
@@ -92986,7 +92986,7 @@ Address,Quality,Size,Name
 0x00000071011eb43c,U,000012,
 0x00000071011eb448,U,000008,ksys::map::PlacementMgr::getEntryUnitConfigName
 0x00000071011eb450,U,000016,
-0x00000071011eb460,U,000012,PlacementMgr::x_7
+0x00000071011eb460,O,000012,_ZNK4ksys3map12PlacementMgr24getMassRendererDrawIndexEv
 0x00000071011eb46c,U,000008,ksys::map::PlacementMgr::__auto19
 0x00000071011eb474,U,000044,ksys::map::PlacementMgr::getDeleteDistance
 0x00000071011eb4a0,U,000040,ksys::map::PlacementMgr::getLoadDistancePlus10
