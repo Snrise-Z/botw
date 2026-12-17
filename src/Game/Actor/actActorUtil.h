@@ -254,6 +254,12 @@ bool setRandomNavMeshMoveTargets(f32 dir_range_rad, f32 radius_limit, f32 dir_ra
 bool isPosInMtxFrontConeHorizontal(const sead::Vector3f& pos, const sead::Matrix34f& mtx,
                                    f32 angle);
 
+/// @return whether the horizontal direction from @a from to @a to is within @a angle radians of
+/// the horizontal direction @a dir.
+/// The body (0x710072dcfc) has not been decompiled yet; only its signature is known.
+bool isHorizontalDirWithinAngle(const sead::Vector3f& to, const sead::Vector3f& from,
+                                const sead::Vector3f& dir, f32 angle);
+
 /// @return whether @a pos is inside the cone with its origin at @a cone_origin, facing
 /// @a cone_dir, and within the given vertical range, and whether there is nothing between the two
 /// positions blocking the view.

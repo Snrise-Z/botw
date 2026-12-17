@@ -81,14 +81,17 @@ public:
     RagdollInstance* getRagdollInstance() const { return mRagdollInstance; }
 
     void setMtxDirty();
-    void clothVisibleStuff();
+    /// Sets Flag::DisableDraw if the instance has a cloth set.
+    void disableDrawIfClothSet();
     void setInDemo();
     void resetInDemo();
     /// Enables the actor's model effect.
     void enableModelEffect() { mFlags.set(Flag::ModelEffect); }
     /// Disables the actor's model effect.
     void disableModelEffect() { mFlags.reset(Flag::ModelEffect); }
-    void clothVisibleStuff_0(s32 setting);
+    /// Sets the cloth visibility setting, encoded in the Cloth1, Cloth2 and Cloth3 flags.
+    /// See getClothVisibilitySetting for the meaning of @a setting.
+    void setClothVisibilitySetting(s32 setting);
     /// Copies the cloth visibility setting of @a other to this instance.
     void copyClothVisibilitySetting(InstanceSet* other);
     /// Returns the cloth visibility setting, encoded in the Cloth1, Cloth2 and Cloth3 flags:
@@ -125,11 +128,17 @@ public:
     bool resetRigidBodyParam(RigidBody* body);
     /// Applies @a param to @a body (contact layer, handler, ground hit and collision settings).
     void applyRigidBodyParam(RigidBody* body, RigidBodyParam* param);
-    void setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f32 scale);
-    void setMtx_x(const sead::Matrix34f& mtx, bool a2, bool a3, bool a4);
+    void setMtxAndScale(const sead::Matrix34f& mtx, bool remove_from_world, bool reset_velocities,
+                        f32 scale);
+    /// Sets the transform of the model (if @a update_model_mtx is set) and of every link matrix
+    /// rigid body. Bodies are removed from the world first if @a remove_from_world is set, and
+    /// their velocities are cleared if @a reset_velocities is set.
+    void setMtxForLinkMatrices(const sead::Matrix34f& mtx, bool remove_from_world,
+                               bool reset_velocities, bool update_model_mtx);
     /// Returns whether the ragdoll's contact point info has at least one valid contact point.
     bool hasRagdollContactPoints() const;
-    void* findX(const sead::SafeString& a1, const sead::SafeString& a2) const;
+    RigidBody* findRigidBody(const sead::SafeString& body_group_name,
+                             const sead::SafeString& body_name) const;
     RigidBody* findRigidBody(const sead::SafeString& name) const;
     RigidBodySet* findBodyGroupByName(const sead::SafeString& name) const;
     RigidBodySet* findBodyGroupByName(const sead::SafeString& name);

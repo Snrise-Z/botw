@@ -198,6 +198,10 @@ public:
     /// Refreshes and returns the rotation (the accumulated animation root rotation) that the
     /// current animation is driving the object with.
     sead::Vector3f& getAnimDrivenRotVec();
+
+    /// Resolves the bone named by @a key on the model and stores its name and index.
+    void setBone(const gsys::BoneAccessKey& key);
+
     /// Stores @a value on the AS object registered under @a object_id. Returns whether the object
     /// exists, i.e. whether the value was stored. The original implementation ignores the second
     /// argument (flags).

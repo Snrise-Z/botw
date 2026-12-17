@@ -27,7 +27,9 @@ public:
 
     bool isActorInCurrentStep(act::Actor* actor) const;
     void initFlags(gdt::Manager* gdm);
-    bool flagStuff() const;
+    /// Returns whether the quest's game-data flags allow it to run: it must not be cancelled and
+    /// either its dependency flag must be satisfied or its Ready flag must be set.
+    bool isEnabled() const;
     void setStepChangePending();
     CameraTarget* getPhotoTarget(int idx);
 
