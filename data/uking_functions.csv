@@ -21493,7 +21493,7 @@ Address,Quality,Size,Name
 0x000000710032c568,O,000004,_ZN5uking2ai14BezierRailMove13setupRailMoveEv
 0x000000710032c56c,U,000064,uking::ai::BezierRailMove::changeToMoveByRailType
 0x000000710032c5ac,U,000016,uking::ai::BezierRailMove::isRailBezier
-0x000000710032c5bc,U,000060,
+0x000000710032c5bc,m,000060,_ZNK5uking2ai14BezierRailMove14getRailMovePosEPN4sead7Vector3IfEE
 0x000000710032c5f8,U,000612,uking::ai::BezierRailMove::changeToStop
 0x000000710032c85c,U,000012,uking::ai::BezierRailMove::getRail
 0x000000710032c868,U,000276,uking::ai::BezierRailMove::advanceRailPos
