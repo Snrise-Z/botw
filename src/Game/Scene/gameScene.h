@@ -154,11 +154,6 @@ public:
     static void setInstance2();
     static void setInstance3();
 
-    /// Changes the stage: if @a stage_result is -99 the stage is recreated from the player's save
-    /// position, otherwise an open-world stage binder is created if there is none yet.
-    /// The body (0x71007aefac) has not been decompiled yet; only its signature is known.
-    static void resetStage(s32 stage_result, bool flag);
-
     static bool isOpenWorldDemo() { return sIsOpenWorldDemo; }
 
 public:

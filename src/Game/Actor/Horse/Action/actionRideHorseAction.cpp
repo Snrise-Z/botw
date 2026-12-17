@@ -1,6 +1,7 @@
 #include "Game/Actor/Horse/Action/actionRideHorseAction.h"
 
 #include "Game/Actor/actFootRotationRideInfo.h"
+#include "Game/Actor/actHorseRideInfo.h"
 #include "KingSystem/ActorSystem/actActor.h"
 
 namespace uking::action {

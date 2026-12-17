@@ -21,7 +21,7 @@ protected:
     // dynamic_param at offset 0x30
     sead::SafeString mGameDataFloatPlayerDirectionY_d{};
     /* 0x40 */ sead::Matrix34f mMatrix;
-    /* 0x70 */ sead::Vector3f mScale{1, 1, 1};
+    /* 0x70 */ sead::Vector3f mScale;
 };
 
 }  // namespace uking::action

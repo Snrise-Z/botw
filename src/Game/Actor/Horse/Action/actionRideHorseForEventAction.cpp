@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Horse/actHorseMgr.h"
 #include "Game/Actor/actFootRotationRideInfo.h"
+#include "Game/Actor/actHorseRideInfo.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actCCAccessor.h"

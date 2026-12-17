@@ -16,9 +16,10 @@ bool ReuseActorDelete::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-// NON_MATCHING: codegen only; the compiler reloads the actor pointer instead of keeping it in a
-// register across the calls made on that actor, and it lays the shared sleep/delete blocks out in a
-// different order.
+// NON_MATCHING: codegen only; the generated body is slightly larger than the original (380 vs 368
+// bytes) because the actor pointer is reloaded from the member before each call instead of being
+// kept in a register, and the shared sleep/delete tail is laid out differently. The same calls and
+// stores are performed.
 void ReuseActorDelete::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* actor = mActor;
 
