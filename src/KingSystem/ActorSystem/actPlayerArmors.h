@@ -71,8 +71,9 @@ private:
     BaseProcLink mLinks[6];
     // 0x70
     BaseProcHandle mHandles[6];
+    /// Bitmask of the slots whose armor actor creation request is still pending (one bit per slot).
     // 0xd0
-    u8 _d0 = 0;
+    u8 mPendingCreateSlots = 0;
     // 0xd8
     MessageTransceiverTxOnly mTransceiver;
     // 0x128
@@ -80,19 +81,15 @@ private:
     // 0x130
     bool mIsUiPlayer;
     // 0x131
-    u8 _131 = 0;
+    bool mHeadArmorClothCollidable = false;
     // 0x132
-    u8 _132 = 0;
+    bool mNeedsModelMaterialGroupUpdate = false;
     // 0x133
     u8 _133 = 0;
+    /// Feature bits of the armor series the player is wearing, filled in by
+    /// ksys::act::getArmorSetFlags().
     // 0x134
-    u8 _134 = 0;
-    // 0x135
-    u8 _135 = 0;
-    // 0x136
-    u8 _136 = 0;
-    // 0x137
-    u8 _137 = 0;
+    u32 mArmorSetFlags = 0;
     // 0x138
     sead::FixedSafeString<32> mSeriesType{sead::SafeString::cEmptyString};
 };
