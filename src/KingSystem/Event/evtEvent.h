@@ -111,7 +111,8 @@ public:
         IsPaused = 0x8,
         /// The event counts towards Manager::incrementAliveEventFlowCount().
         CountedAsAliveEventFlow = 0x100,
-        _2000 = 0x2000,
+        /// Set when the event requested its own cancellation (see Manager::checkEventCancel()).
+        CancelRequested = 0x2000,
         _400 = 0x400,
         _80000 = 0x80000,
         /// Set from InitArg::mExistGimmickReset (the event's "exist_gimmick_reset" flag); it
