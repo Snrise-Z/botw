@@ -38,15 +38,15 @@ void SwitchElectricOff::loadParams_() {
 void SwitchElectricOff::calc_() {
     auto* actor = mActor;
 
-    f32 ratio = 0.0f;
+    f32 energy_ratio = 0.0f;
     if (auto* chemical = actor->getChemicalStuff()) {
         // The ratio of the chemical's energy density to the target volume.
-        ratio = chemical->mEnergy / (*mTargetVol_s / chemical->mVolume);
+        energy_ratio = chemical->mEnergy / (*mTargetVol_s / chemical->mVolume);
     }
 
     if (*mUseSklAnm_s) {
         const f32 frame = actor->getASList()->getSequenceValue(1, 0, ksys::as::getSlotFrame, 0);
-        const f32 new_frame = sead::Mathf::clamp(ratio * frame, 0.0f, frame);
+        const f32 new_frame = sead::Mathf::clamp(energy_ratio * frame, 0.0f, frame);
         actor->getASList()->invokeSequenceFunction(1, 0, &ksys::as::Sequence::setFrame, new_frame);
     }
 }

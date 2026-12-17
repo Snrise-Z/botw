@@ -30,6 +30,10 @@ public:
     /// Offset added to the frame delta used to update the actor's timers.
     float getTimeScale() const { return mTimeScale; }
 
+    /// Clears the reduced update rate flag and resets the unload timer, so that the actor is
+    /// updated at the normal rate again.
+    void resetUnloadTimer();
+
 private:
     void initFlags();
 

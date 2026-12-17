@@ -1,9 +1,14 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "Game/Actor/Action/actionRemainsWaterBulletAction.h"
+#include "Game/Actor/actActorTimer.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
+
+/// Interpolates `from` towards `to` over one frame, correcting for the frame timing.
+void lerpVec3FrameRateIndependent(sead::Vector3f* from, const sead::Vector3f* to, f32 t);
 
 class RemainsWaterChaseBulletMove : public RemainsWaterBulletAction {
     SEAD_RTTI_OVERRIDE(RemainsWaterChaseBulletMove, RemainsWaterBulletAction)
@@ -19,6 +24,11 @@ public:
 protected:
     void calc_() override;
     void updateChaseVelocity() override;
+
+    /// Steers the bullet's velocity towards the player. Returns whether a velocity was computed.
+    bool updateChaseVelocityTowardPlayer(sead::Vector3f* velocity);
+    /// Computes the position the bullet should chase. Returns false if the target is unavailable.
+    bool calcChaseTargetPos(sead::Vector3f* pos);
 
     // static_param at offset 0x80
     const float* mBaseChaseSpd_s{};
@@ -48,6 +58,15 @@ protected:
     const float* mRemainsWaterBulletAngle_m{};
     // map_unit_param at offset 0xe8
     const sead::Vector3f* mRemainsWaterBulletOffset_m{};
+
+    // 0xf0: counts down while the bullet is weakly chasing the player.
+    ActorTimer mWeakTimer;
+    // 0x108: the current offset from the player to aim at.
+    sead::Vector3f mTargetOffset;
+    // 0x114
+    bool mIsWeakChase{};
 };
+
+KSYS_CHECK_SIZE_NX150(RemainsWaterChaseBulletMove, 0x118);
 
 }  // namespace uking::action
