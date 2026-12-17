@@ -20,8 +20,6 @@
 #include "KingSystem/Physics/System/physShapeCastWithInfo.h"
 #include "KingSystem/Physics/System/physSystem.h"
 
-namespace uking::act {
-
 namespace {
 
 /// Tuning values used by the shield-surfing physics.
@@ -75,6 +73,8 @@ void fadeSLink(xlink2::HandleSLink& handle, s32 fade) {
 }
 
 }  // namespace
+
+namespace uking::act {
 
 // NON_MATCHING: the member initialisers and the contact layers are emitted in a different order,
 // an extra callee-saved register is needed and the stack frame is laid out differently; only
