@@ -1,5 +1,6 @@
 
 #include "KingSystem/Quest/qstManager.h"
+#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Quest/qstActorData.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/Utils/HeapUtil.h"
@@ -47,13 +48,18 @@ bool Manager::isQuestActor(act::Actor* actor) const {
     return false;
 }
 
-// NON_MATCHING: leftovers from a stripped debug function
 void Manager::acquireIndicatorActor(act::Actor* actor) {
     if (actor == nullptr)
         return;
 
+    // Debug leftovers?
+    actor->getName().cstr();
+    actor->getName().cstr();
+
     for (int i = 0; i < mQuests.size(); ++i) {
         Quest* quest = mQuests[i];
+        if (quest == nullptr)
+            continue;
         if (quest->mState != 2 && quest->isEnabled())
             quest->acquireIndicatorActor(actor);
     }
