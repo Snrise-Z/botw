@@ -331,7 +331,7 @@ public:
     void setModelDrawEnabled(bool enabled);
 
     /// Forwards the event join request @a request to the actor's connected actors.
-    void x_17(void* request);
+    void forwardEventJoinRequestToConnectedActors(void* request);
 
     /// Sets the amount of the actor's model effect (used by warp effects).
     void setModelEffectAmount(f32 value);
@@ -393,7 +393,7 @@ public:
     void preWakeUp(BaseProc::SleepWakeReason reason);
     virtual s32 getMaxLife();
     /// Returns the actor this actor is attached to, or null if there is none.
-    virtual Actor* m31();
+    virtual Actor* getAttachedActor();
     virtual void m32();
     virtual void m33();
     virtual void m34();
@@ -547,6 +547,10 @@ public:
 
     /// Sets a property on the actor's SLink user instance. Returns whether it was set.
     bool setXLinkPropertyValue(u32 idx, s32 value);
+
+    /// Sets a property on the actor's ELink and SLink user instances.
+    /// Unless @a force is true, the property is only set if it is already assigned.
+    void setXLinkPropertyValue(u32 idx, f32 value, bool force);
 
     /// The actor's LOD state, or null if the actor has no LOD state.
     LodState* getLodState() const { return mLodState; }

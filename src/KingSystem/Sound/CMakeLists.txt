@@ -16,6 +16,7 @@ target_sources(uking PRIVATE
   sndEnvSeEmitPoint.h
   sndEnvSeEmitPointList.h
   sndEnvSePointMgr.h
+  sndEquipNoiseMgr.h
   sndEventBgm.h
   sndEventBgmRemainsBattleBase.h
   sndEventBgmRemainsElecBattle.h

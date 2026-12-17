@@ -29,13 +29,16 @@ enum class ShaderAssignType;
 /// ModelRenderContext::draw are modelled so far.
 class ModelRenderCache {
     friend class ModelRenderContext;
+    friend class ModelRenderUnitNWArray;
     friend class VfxDrawProcedural;
 
 public:
     /// The flags of the cache. Bit 0 makes the draw loop of ModelRenderContext::draw load the
-    /// occlusion query of a render unit into the cache.
+    /// occlusion query of a render unit into the cache; bit 5 makes the draw of a render unit
+    /// query the validity of the shape's display list.
     enum Flag {
         Flag_LoadOcclusionQuery = 1 << 0,
+        Flag_UseDisplayList = 1 << 5,
     };
 
     ModelRenderCache(agl::DrawContext* draw_context, const ModelRenderContext* context,
@@ -84,7 +87,10 @@ private:
     u8 mPassViewProjIndex;               // 0x39
     u8 _3a[0x188 - 0x3a];                // 0x3a
     s32 mPassIndex;                      // 0x188
-    u8 _18c[0x240 - 0x18c];              // 0x18c
+    u8 _18c[0x1a0 - 0x18c];              // 0x18c
+    /// The occlusion query the current draw tests, or nullptr.
+    const agl::cull::OcclusionQuery* mOcclusionQuery;  // 0x1a0
+    u8 _1a8[0x240 - 0x1a8];                            // 0x1a8
     /// The write cursor of the model work buffer slot that the cache draws into.
     void* mWorkBufferPtr;                // 0x240
     u32 mWorkBufferFreeSize;             // 0x248

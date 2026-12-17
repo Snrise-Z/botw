@@ -18,6 +18,12 @@ public:
     /// Queues a state change.
     void changeState(StateBase* state) { mImpl.changeState(state); }
 
+    /// Returns the current state of the state machine.
+    StateBase* getState() { return mImpl.getState(); }
+
+    /// Directly installs @a state as the current state, bypassing the transition logic.
+    void setInitialState(StateBase* state) { mImpl.setInitialState(state); }
+
     /// Creates the state that was requested through the state factory and makes it the current
     /// one.
     virtual void replaceState() { mImpl.replaceState(); }

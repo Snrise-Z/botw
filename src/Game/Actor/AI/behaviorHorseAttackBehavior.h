@@ -24,6 +24,14 @@ public:
     void loadParams() override;
 
 private:
+    /// Where the attack rigid body is bound while an attack sequence is playing.
+    enum class AttachPoint {
+        None = 0,
+        Ankles = 1,
+        RiderAttachBone = 2,
+        Head = 3,
+    };
+
     // static_param
     /* 0x28 */ const f32* mChargeAttackOffsetY_s{};
     // static_param
@@ -34,7 +42,7 @@ private:
     /* 0x80 */ gsys::BoneAccessKeyEx mAnkleRKey;
     /* 0xb8 */ gsys::BoneAccessKeyEx mHeadKey;
     /* 0xf0 */ gsys::BoneAccessKeyEx mRiderAttachBoneKey;
-    /* 0x128 */ s32 mState{};
+    /* 0x128 */ AttachPoint mAttachPoint{AttachPoint::None};
 };
 KSYS_CHECK_SIZE_NX150(HorseAttackBehavior, 0x130);
 
