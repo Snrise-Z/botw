@@ -4,6 +4,7 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 
+#include "Game/Scene/Stage.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -28,27 +29,21 @@ public:
     /// Sets the heap the binder's data is allocated from.
     virtual void setHeap(sead::Heap* heap) = 0;
     /// The binder-specific save slot number; -99 means "no slot".
-    virtual s32 m6() const = 0;
+    virtual s32 getSaveSlot() const = 0;
     /// Whether the binder has a save slot.
     virtual bool hasSaveSlotMaybe() const = 0;
     /// A map name; binders without one return an empty string.
     virtual const sead::SafeString& getMapName() const = 0;
     /// A map area; binders without one return an empty string.
     virtual const sead::SafeString& getMapArea() const = 0;
-    virtual const sead::SafeString& m10() const = 0;
+    /// The stage-select entry the stage was selected from; binders without one return an empty
+    /// string.
+    virtual const sead::SafeString& getStageSelectEntryName() const = 0;
     virtual s32 getStartType() const = 0;
     virtual bool isTriggeredByStageSelect() const = 0;
 
 private:
-    /// Owned helper object that the destructor releases through its virtual interface.
-    class Data {
-    public:
-        virtual ~Data() = default;
-        virtual void m2() = 0;
-        virtual void release() = 0;
-    };
-
-    /* 0x08 */ Data* mData = nullptr;
+    /* 0x08 */ Stage* mStage = nullptr;
 };
 KSYS_CHECK_SIZE_NX150(StageBinder, 0x10);
 
