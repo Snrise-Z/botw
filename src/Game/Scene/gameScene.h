@@ -267,4 +267,8 @@ bool isGameOverRestartWithoutUnload();
 /// The body (0x71007af58c) has not been decompiled yet; only its signature is known.
 void setIsRestartStageFromGameOver();
 
+/// Starts unloading the stage for the game over screen.
+/// The body (0x71007beb20) has not been decompiled yet; only its signature is known.
+void appearGameOver_();
+
 }  // namespace uking

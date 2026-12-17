@@ -36,6 +36,30 @@ class RenderDisplay;
 class Renderer : public sead::hostio::Node {
     SEAD_SINGLETON_DISPOSER(Renderer)
 public:
+    /// The stages a callback draw method can be registered for.
+    enum CallbackType {
+        /// Invoked before the TV display is drawn.
+        cCallbackType_BeginDraw = 0,
+        /// Invoked before the DRC display is drawn.
+        cCallbackType_BeginDrawDRC = 1,
+        /// Invoked after the TV display was drawn.
+        cCallbackType_EndDraw = 2,
+        /// Invoked after the DRC display was drawn.
+        cCallbackType_EndDrawDRC = 3,
+        /// Invoked after a display list was pushed back on either display.
+        cCallbackType_PushBackDL = 4,
+    };
+
+    /// The state of the debug camera.
+    enum DebugCameraState {
+        /// The debug camera is disabled.
+        cDebugCameraState_Disabled = 0,
+        /// The debug camera is active and follows the controller input.
+        cDebugCameraState_Active = 1,
+        /// The debug camera is active but does not follow the controller input.
+        cDebugCameraState_Fixed = 2,
+    };
+
     Renderer() {
         mField468 = 0;
         mJobIndexSecondQueueMax = 0;
@@ -62,6 +86,19 @@ public:
     }
 
     bool removeLayer(Layer* layer);
+
+    /// Registers a callback draw method that is invoked at the given rendering stage.
+    void setCallback(CallbackType type, DrawMethod* method);
+
+    /// Removes every draw method that was created from `object` from all layers.
+    void removeDrawMethodByObject(const void* object);
+
+    /// Changes the state of the debug camera and updates all layers accordingly.
+    void changeDebugCameraState(DebugCameraState state);
+
+    /// Assigns a newly created layer to this renderer before it is used.
+    void initLayer_(Layer* layer, s32 index, const sead::SafeStringBase<char>& name,
+                    s32 displayType, sead::Heap* heap);
 
     /// Arguments used to create the renderer.
     class CreateArg {
@@ -147,6 +184,9 @@ private:
     /// The depth target index that the frame buffers are allocated with.
     u8 mDepthTargetIndex = 1;  // 0x4de
     u8 _4df[0x4f0 - 0x4df];    // 0x4df
+
+    void lockLayerList_();
+    void unlockLayerList_();
 };
 KSYS_CHECK_SIZE_NX150(Renderer, 0x4f0);
 
