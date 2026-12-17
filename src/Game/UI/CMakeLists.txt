@@ -93,6 +93,7 @@ target_sources(uking PRIVATE
   uiMapTileTextureSlot.cpp
   uiMapTileTextureSlot.h
   uiMaterialTextureMap.h
+  uiMessageGetGearPart.cpp
   uiMessageGetGearPart.h
   uiMessageTipsGuideEntry.h
   uiMotorcycleGaugePart.cpp
@@ -190,6 +191,7 @@ target_sources(uking PRIVATE
   uiSlideObjectPage.h
   uiSlideObjectParams.h
   uiSlotIconInfo.h
+  uiStarNumWidget.h
   uiSwkbdMgr.h
   uiTextureSlotArray.h
   uiTipsMgr.cpp
