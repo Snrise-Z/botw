@@ -67,7 +67,7 @@ void ForkAnimDriveMove::calc_() {
         return;
     }
 
-    uking::act::applyAnimDrivenMotionToCharacterControllerScaled(as_list, cc, 1.0f);
+    uking::act::applyAnimDrivenMotionAndRotationToCharacterController(as_list, cc, 1.0f);
 }
 
 }  // namespace uking::action

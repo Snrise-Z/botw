@@ -28,8 +28,8 @@ void ForkAlwaysTurnUDLimit::calc_() {
 }
 
 void ForkAlwaysTurnUDLimit::limitTurnDir(sead::Vector3f* dir) {
-    const float horizontal_len = sead::Mathf::sqrt(dir->x * dir->x + dir->z * dir->z);
-    const float angle = sead::Mathf::abs(sead::Mathf::atan2(dir->y, horizontal_len));
+    const f32 horizontal_len = sead::Mathf::sqrt(dir->x * dir->x + dir->z * dir->z);
+    const f32 angle = sead::Mathf::abs(sead::Mathf::atan2(dir->y, horizontal_len));
     if (angle > *mLimitUD_s) {
         // Clamp the vertical component to the limit angle, keeping the direction's sign.
         dir->y = horizontal_len * sead::Mathf::tan(*mLimitUD_s) * (dir->y > 0.0f ? 1.0f : -1.0f);
