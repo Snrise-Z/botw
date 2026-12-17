@@ -1427,6 +1427,28 @@ s32 SaveSystem::getAlbumPicturePath(sead::BufferedSafeString* path, sead::Buffer
     return size;
 }
 
+void SaveSystem::removeAlbumPictureIndexEntry(s32 index) {
+    auto* gdt_mgr = ksys::gdt::Manager::instance();
+    if (!gdt_mgr)
+        return;
+
+    // Move every following entry one place towards the front until the first unused one is
+    // reached; the last entry of the array (0x2f) is then unused.
+    s32 value = -1;
+    for (; static_cast<u32>(index) < 0x2f; ++index) {
+        gdt_mgr->getParam().get1().getS32(&value, "AlbumPictureIndex", index + 1);
+        gdt_mgr->setS32(value, "AlbumPictureIndex", index);
+        auto& slot = slotInfo(mSaveSlotNumber);
+        slot.mPictureIndices[index] = value;
+        if (value == -1)
+            break;
+    }
+
+    slotInfo(mSaveSlotNumber).mPictureIndices[0x2f] = -1;
+    gdt_mgr->setS32(-1, "AlbumPictureIndex", 0x2f);
+    reinterpret_cast<ui::AlbumPictureIndexTable&>(mAlbumInfo).mIsInitialized = false;
+}
+
 // Re-registers the reset callbacks and asks the game data manager to reset every flag to its
 // initial value. When @a copy_album_table is set, the album picture indices of the current save
 // slot are stored back into that slot first.
@@ -1631,6 +1653,18 @@ bool SaveSystem::requestSaveToSlot(s32 slot) {
     return true;
 }
 
+void SaveSystem::requestAutoSaveForGameClear(const sead::SafeString& flag) {
+    if (mState != State::Idle)
+        return;
+
+    if (auto* gdt_mgr = ksys::gdt::Manager::instance()) {
+        mGanonBeastNumFlag = gdt_mgr->getBoolHandle(flag);
+        mGanonBeastNumS32Flag = gdt_mgr->getS32Handle("Defeated_Enemy_GanonBeast_Num");
+    }
+
+    mState = State::GameClearSaveStart;
+}
+
 // Picks the save slot to write to.
 // @param check_recency     reuse the most recently written slot when it was written just now
 // @param pick_unused_slot  do not recycle an existing (valid) slot
@@ -1783,6 +1817,106 @@ bool SaveSystem::saveAlbumPicture(const u8* data, const sead::SafeString& name, 
         mFlags1a50 &= ~0x400;
     }
     return saved;
+}
+
+// Registers the given photo in the picture book and writes it into the save data.
+// NON_MATCHING: codegen only. The compiler lays out the data size guard before the save system
+// state guard, so the two independent early returns are emitted in the opposite order; every
+// guard, every call and the resulting behaviour are the same.
+bool SaveSystem::registerPictureBookPhoto(const u8* data, const sead::SafeString& name,
+                                          s32 data_size) {
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr || save_mgr->mMode != 0)
+        return false;
+    if (mState != State::Idle)
+        return false;
+
+    if (static_cast<u32>(data_size) >= 0x5000)
+        return false;
+
+    auto* gdt_mgr = ksys::gdt::Manager::instance();
+    if (!gdt_mgr)
+        return false;
+
+    if (mSaveSlotNumber == 8)
+        mSaveSlotNumber = 0;
+
+    sead::FormatFixedSafeString<128> size_flag_name("PictureBookSize_%s", name.cstr());
+    gdt_mgr->setS32(data_size, size_flag_name);
+
+    // A picture book entry is only marked as new the first time it is registered.
+    sead::FormatFixedSafeString<128> registered_flag_name("IsRegisteredPictureBook_%s",
+                                                          name.cstr());
+    bool registered = false;
+    gdt_mgr->getParam().get().getBool(&registered, registered_flag_name);
+    if (!registered) {
+        gdt_mgr->setBool(true, registered_flag_name);
+        sead::FormatFixedSafeString<128> new_flag_name("IsNewPictureBook_%s", name.cstr());
+        gdt_mgr->setBool(true, new_flag_name);
+    }
+
+    sead::FormatFixedSafeString<128> path("pict_book/%s.jpg", name.cstr());
+    save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr)
+        return false;
+
+    mState = State::RegisterPictureBookPhoto;
+    mFlags1a50 |= 0x400;
+
+    const bool saved = save_mgr->saveAlbumPicture(path, data, data_size, 0x5000);
+    if (!saved) {
+        mState = State::Idle;
+        mFlags1a50 &= ~0x400;
+    }
+    return saved;
+}
+
+s32 SaveSystem::getPictureBookPicturePath(sead::BufferedSafeString* path,
+                                          sead::BufferedSafeString* name,
+                                          const sead::SafeString& actor_name) {
+    auto* gdt_mgr = ksys::gdt::Manager::instance();
+    if (!gdt_mgr)
+        return -1;
+
+    s32 size = -1;
+    sead::FormatFixedSafeString<128> flag_name("PictureBookSize_%s", actor_name.cstr());
+    gdt_mgr->getParam().get().getS32(&size, flag_name);
+    if (size < 1)
+        return -1;
+
+    name->format("pict_book/%s.jpg", actor_name.cstr());
+
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr)
+        return -1;
+
+    path->copy(save_mgr->getSavePath());
+    return size;
+}
+
+s32 SaveSystem::getCaptionPicturePath(sead::BufferedSafeString* path,
+                                      sead::BufferedSafeString* name, s32 index) {
+    if (!ksys::gdt::Manager::instance())
+        return -1;
+
+    const s32 slot_idx = getSlotIndexByRecency(index, false);
+    if (slot_idx < 0)
+        return -1;
+
+    const auto& slot = slotInfo(slot_idx);
+    if (!slot.mIsValid)
+        return -1;
+    if (slot.mInfoNumber == -1)
+        return -1;
+
+    name->format("%d/caption.jpg", slot_idx);
+
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr)
+        return -1;
+
+    path->copy(save_mgr->getSavePath());
+    return slot.mInfoNumber;
 }
 
 void SaveSystem::loadOptions(bool force) {
@@ -2198,6 +2332,15 @@ void SaveSystem::setGameDataMgrResetFlag2() {
         gdt_mgr->mResetFlags.set(ksys::gdt::Manager::ResetFlag::ResetOnBloodMoon);
     }
 }
+
+void SaveSystem::setGdmFlagsBeforeStageGen() {
+    if (auto* gdt_mgr = ksys::gdt::Manager::instance()) {
+        gdt_mgr->mBitFlags.set(ksys::gdt::Manager::BitFlag::RequestResetFlags);
+        gdt_mgr->mResetFlags.set(ksys::gdt::Manager::ResetFlag::ResetOnStageGeneration);
+    }
+}
+
+void SaveSystem::noop() {}
 
 bool SaveSystem::requestReload() {
     auto* save_mgr = ksys::gdt::SaveMgr::instance();
