@@ -271,4 +271,14 @@ void setIsRestartStageFromGameOver();
 /// The body (0x71007beb20) has not been decompiled yet; only its signature is known.
 void appearGameOver_();
 
+/// Resets the game scene state before the scene change requested by an action.
+void resetGameSceneForChangeScene();
+
+/// Requests the fade of type @a fade_type for the pending scene change.
+void gameSceneSetFadeType(u64 fade_type);
+
+/// Requests the scene change to @a map_name at @a pos_name, using the given start type.
+void requestChangeScene(const sead::SafeString& map_name, const sead::SafeString& pos_name,
+                        s32 start_type, bool is_stage_select);
+
 }  // namespace uking

@@ -387,6 +387,8 @@ target_sources(uking PRIVATE
   actionCameraRumbleStop.h
   actionCameraRumbleStopWithDamping.cpp
   actionCameraRumbleStopWithDamping.h
+  actionCameraStateEntry.cpp
+  actionCameraStateEntry.h
   actionCameraVibrate.cpp
   actionCameraVibrate.h
   actionCapturedActElectricParalyisis.cpp

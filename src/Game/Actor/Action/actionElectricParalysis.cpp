@@ -8,8 +8,6 @@ namespace uking::action {
 
 ElectricParalysis::ElectricParalysis(const InitArg& arg) : StopBase(arg) {}
 
-ElectricParalysis::~ElectricParalysis() = default;
-
 bool ElectricParalysis::init_(sead::Heap* heap) {
     return StopBase::init_(heap);
 }

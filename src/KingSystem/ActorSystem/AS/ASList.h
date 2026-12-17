@@ -129,6 +129,15 @@ public:
     /// argument.
     void invokeSequenceFunction(s32 seq_set_idx, s32 seq_idx, void (Sequence::*func)(f32),
                                 f32 value);
+
+    /// Returns the number of sequences in the sequence set @a set_idx, or 0 if there is no such
+    /// sequence set.
+    s32 getNumSequences(s32 set_idx) const {
+        if (set_idx < mSequenceSets.size())
+            return mSequenceSets[set_idx].mSequences.size();
+        return 0;
+    }
+
     /// Returns the name of the animation currently playing on the sequence at the given indices,
     /// or nullptr if the sequence does not exist or has no animation loaded.
     const sead::SafeString* getPlayingASName(s32 a, s32 b) const {

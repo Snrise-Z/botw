@@ -159,6 +159,7 @@ public:
     void decrementAliveEventFlowCount();
 
     u32 getFlags() const { return mFlags; }
+    u32 getFlags2() const { return mFlags2; }
 
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr,
                    void* user_data = nullptr);
@@ -248,7 +249,7 @@ private:
     sead::CriticalSection mContextLock;
     // 0x1d170
     u32 mAliveEventFlowCount = 0;
-    u32 _1d174 = 0;
+    u32 mFlags2 = 0;
     // 0x1d178
     bool _1d178 = false;
     u8 _1d179[7];
