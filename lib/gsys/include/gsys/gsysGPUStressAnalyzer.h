@@ -2,9 +2,9 @@
 
 #include <basis/seadTypes.h>
 #include <container/seadBuffer.h>
+#include <fctr/aglGPUStressChecker.h>
 #include <hostio/seadHostIONode.h>
 #include "KingSystem/Utils/Types.h"
-#include "gsys/gsysGPUStressChecker.h"
 
 namespace sead {
 class Heap;
