@@ -1,5 +1,10 @@
 #include "Game/Actor/Action/actionRequestEventFromMapUnit.h"
 
+#include "Game/Event/eventDemoCall.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Event/evtManager.h"
+#include "KingSystem/Map/mapObject.h"
+
 namespace uking::action {
 
 RequestEventFromMapUnit::RequestEventFromMapUnit(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +16,8 @@ bool RequestEventFromMapUnit::init_(sead::Heap* heap) {
 }
 
 void RequestEventFromMapUnit::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    if (!mASKey_s.isEmpty())
+        playAS(mASKey_s.cstr(), false, 0, 0, -1.0f);
 }
 
 void RequestEventFromMapUnit::leave_() {
@@ -26,7 +32,22 @@ void RequestEventFromMapUnit::loadParams_() {
 }
 
 void RequestEventFromMapUnit::calc_() {
-    ksys::act::ai::Action::calc_();
+    uking::event::callEvent(mActor, mEventFlowName_m, mEventFlowEntryName_m, true, false);
+
+    if (*mIsWaitStartEvent_s) {
+        if (mActor->getAiInhibitor() ||
+            (mActor->getMapObject() &&
+             mActor->getMapObject()->getFlags0().isOn(ksys::map::Object::Flag0::IsRegistered))) {
+            auto* event_mgr = ksys::evt::Manager::instance();
+            if (event_mgr &&
+                event_mgr->isActiveEventNameEqualTo(mEventFlowName_m, mEventFlowEntryName_m)) {
+                setFinished();
+            }
+        }
+    } else {
+        if (isFinishedAS(0, 0))
+            setFinished();
+    }
 }
 
 }  // namespace uking::action

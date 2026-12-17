@@ -12,8 +12,14 @@ namespace ksys::act {
 /// name is still unknown.
 class Schedule {
 public:
-    // 0x00..0x67: not decompiled yet
-    u8 _0[0x68];
+    // 0x00..0x0f: not decompiled yet
+    u8 _0[0x10];
+
+    /// Name used as the event name when the NPC requests one of its own events. Empty when the
+    /// schedule does not provide one; the actor's name is used instead in that case.
+    sead::SafeString mSelfEventName;  // 0x10
+
+    u8 _20[0x48];  // 0x20..0x67
 
     // 0x68
     sead::SafeString mTimelineName;
