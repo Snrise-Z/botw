@@ -29,6 +29,8 @@ protected:
     virtual void calcMove(ksys::phys::CharacterController* cc);
     virtual bool isMoveFinished();
     virtual bool isMoveFailed();
+    virtual f32 getMoveSpeed();
+    virtual void updateMoveSpeed(f32 move_speed, ksys::phys::CharacterController* cc);
 
     void setMoveSpeedMaybe(f32 speed);
 
