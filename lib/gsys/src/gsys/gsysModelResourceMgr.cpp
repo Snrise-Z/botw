@@ -31,9 +31,10 @@ void ModelResourceMgr::initialize(sead::Heap*, sead::Heap* heap2) {
 }
 
 // NON_MATCHING: sead::ListImpl::sort in this repository is a merge sort, so the three resource list
-// sorts are emitted as out-of-line calls instead of the insertion sort the original inlines into
-// this function (only the never-reordering predicate stays a local function). The predicates, the
-// sampler rebuild and every flag request are identical, and so is the resulting ordering.
+// sorts are emitted as out-of-line calls of one shared mergeSortImpl_ instantiation taking the
+// predicate as a function pointer, instead of the insertion sort the original inlines into this
+// function with each predicate devirtualised. The predicates, the sampler rebuild and every flag
+// request are identical.
 void ModelResourceMgr::update(sead::Heap* heap) {
     mFlags.testAndClear(Flag_ResourcesChanged);
 
@@ -285,10 +286,11 @@ bool ModelResourceMgr::isExist(const ModelResource* resource) const {
     return exists;
 }
 
-// NON_MATCHING: clang inlines ModelResource::isValid() at the wait loop and hoists the dictionary
-// load above the virtual termination call of the name, so the stack frame is smaller and the loop
-// runs on the flags field directly; the same resources are scanned with the same dictionary
-// lookups.
+// NON_MATCHING: the virtual termination call of the name is moved below the dictionary null check,
+// the stack frame is smaller and uses fewer callee-saved registers, the list end pointer is
+// recomputed on every iteration instead of being kept on the stack, and the index lookup result is
+// tested against -1 with a folded comparison; the same resources are scanned with the same
+// dictionary lookups.
 nn::g3d::ResModel* ModelResourceMgr::searchResModel(const sead::SafeStringBase<char>& name) const {
     mCS.lock();
 

@@ -1,21 +1,14 @@
 #include "gsys/gsysModelResource.h"
 
 #include <basis/seadNew.h>
-#include <gfx/nin/seadGraphicsNvn.h>
-#include <gfx/seadGraphics.h>
 #include <heap/seadHeap.h>
 #include <heap/seadHeapMgr.h>
 #include <math/seadMathCalcCommon.h>
-#include <nn/gfx/gfx_Sampler.h>
-#include <nn/gfx/gfx_SamplerInfo.h>
 #include <nn/util/util_ResDic.h>
-#include <nn/util/util_StringView.h>
 
 #include <common/aglGPUMemBlock.h>
 #include <detail/aglPrivateResource.h>
-#include <driver/aglNVNMgr.h>
 #include <g3d/aglNW4FToNN.h>
-#include <g3d/aglResMaterial.h>
 #include <nn/g3d/ResBoneVisibilityAnimData.h>
 #include <nn/g3d/ResMaterialAnimData.h>
 #include <nn/g3d/ResModelData.h>
