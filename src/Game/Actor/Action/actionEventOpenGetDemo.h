@@ -20,8 +20,10 @@ protected:
 
     // dynamic_param at offset 0x20
     bool* mIsInvalidOpenPouch_d{};
-    bool _28{};
-    bool _29{};
+    // Set once the get-demo screen has been shown.
+    bool mGetDemoShown = false;  // 0x28
+    // Set while the get-demo screen is being waited on to close.
+    bool mGetDemoWaitingForClose = false;  // 0x29
 };
 
 }  // namespace uking::action

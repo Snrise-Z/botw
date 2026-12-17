@@ -23,7 +23,8 @@ public:
     void auto0(act::Actor* actor);
     bool auto4(act::Actor* actor) const;
 
-    bool sub_7100FD78F8();
+    /// Collects the photo targets of every quest into mPhotoTargets.
+    bool buildPhotoTargets();
 
     void finishQuests();
     void resetAndLoadQuestInfo();
@@ -43,7 +44,9 @@ public:
                       bool copy_name, bool force_run_telop, bool setAocVersionFlag1);
 
     bool isQuestActor(act::Actor* actor) const;
-    static act::BaseProc* sub_7100FD5848(const sead::SafeString& s1, const sead::SafeString& s2);
+    /// Finds the actor closest to the player whose name and instance name match.
+    static act::BaseProc* findNearestActor(const sead::SafeString& name,
+                                           const sead::SafeString& instance_name);
 
 private:
     friend struct Quest;

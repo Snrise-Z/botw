@@ -80,6 +80,7 @@ target_sources(uking PRIVATE
     AS/ASList.cpp
     AS/asSelector.h
     AS/asSelectorBase.h
+    AS/asSequence.cpp
     AS/asSequence.h
     AS/asStringSelector.h
     Attention/actActorAttention.cpp

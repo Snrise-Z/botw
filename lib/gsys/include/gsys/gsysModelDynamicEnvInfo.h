@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <hostio/seadHostIONode.h>
+#include <math/seadVector.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace agl::lght {
@@ -9,6 +10,9 @@ class LocalLightMapObj;
 }
 
 namespace gsys {
+
+class ModelNW;
+class ModelScene;
 
 /// The dynamic environment information of a model draw object.
 ///
@@ -26,6 +30,11 @@ public:
     /// Lets this model render with \a obj, the light map object of another model, while \a enabled
     /// is set; returns whether \a obj is referenced afterwards.
     bool setReferenceLocalLightMapObj(const agl::lght::LocalLightMapObj* obj, bool enabled);
+
+    /// Resolves the model's light map and light probe state at \a pos and writes the per-instance
+    /// uniform data \a dst is to be uploaded with.
+    void calcWorld(ModelScene* scene, const sead::Vector3f& pos, bool update_env_info,
+                   bool update_light_probe, ModelNW* model, void* dst);
 
     const agl::lght::LocalLightMapObj* getReferenceLocalLightMapObj() const {
         return mReferenceLocalLightMapObj;

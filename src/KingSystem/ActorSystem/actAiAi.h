@@ -26,9 +26,13 @@ public:
 
     bool gatherParamsFromChildren(sead::Heap* heap);
 
-    void changeAS(const char* as_name, bool b, int x, int y);
-    // TODO: figure out what this actually does and rename
-    bool checkAS(int x, int y);
+    /// Plays the animation @a name on the sequence at (@a set_idx, @a seq_idx). When
+    /// @a is_ignore_same is set, the animation is not restarted if it is already playing.
+    void changeAS(const char* name, bool is_ignore_same, int set_idx, int seq_idx);
+
+    /// Returns whether the animation on the sequence at (@a set_idx, @a seq_idx) has finished.
+    /// A missing ASList counts as finished.
+    bool checkAS(int set_idx, int seq_idx);
 
     /// @returns whether there was a pending child change.
     bool handlePendingChildChange();
