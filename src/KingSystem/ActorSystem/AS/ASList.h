@@ -188,7 +188,7 @@ public:
     /// Plays the animation @a name on the sequence at (@a slot, @a seq_bank), synchronising its
     /// state with the sequence at (@a slot2, @a seq_bank2).
     void playAS(const sead::SafeString& name, s32 slot, s32 slot2, s32 seq_bank, s32 seq_bank2);
-    bool goLimpFromHeadShotMaybe(u32 a1, const sead::SafeString& a2, u32 a3);  // x_8
+    bool goLimpFromHeadShotMaybe(u32 a1, const sead::SafeString& a2, u32 a3);
 
     /// Returns whether an animation with the given name exists in the animation list.
     bool hasAS(const sead::SafeString& name);
