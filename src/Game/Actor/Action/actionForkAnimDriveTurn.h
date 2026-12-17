@@ -22,5 +22,6 @@ protected:
     // dynamic_param at offset 0x38
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(ForkAnimDriveTurn, 0x40);
 
 }  // namespace uking::action
