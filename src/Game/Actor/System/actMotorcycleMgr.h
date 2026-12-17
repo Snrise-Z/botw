@@ -10,6 +10,10 @@
 #include "KingSystem/GameData/gdtManager.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys::act {
+class Actor;
+}
+
 namespace uking {
 
 class MotorcycleMgr {
@@ -30,6 +34,29 @@ public:
 
     /// Returns the energy value including the bonus granted by the given carried item.
     f32 calcMotorcycleEnergyWithExtraItem(const sead::SafeString& item);
+
+    /// Returns the energy granted by the items currently carried by the player.
+    f32 calcMotorcycleEnergyFromCarriedItems();
+
+    /// @return whether @a actor is the player that is currently riding the motorcycle.
+    bool checkIsActorRidingMotorcycle(ksys::act::Actor* actor);
+
+    /// Writes the motorcycle's main body matrix to @a mtx.
+    /// @return whether the motorcycle exists.
+    bool getMotorcycleMainBodyMtx(sead::Matrix34f* mtx);
+
+    /// @return whether gauge animation frames saved by the energy meter screen are available.
+    bool hasSavedGaugeAnimFrames() const { return mHasSavedGaugeAnimFrames; }
+    f32 getSavedGaugeEnergyAnimFrame() const { return mSavedGaugeEnergyAnimFrame; }
+    f32 getSavedGaugeHoldingAnimFrame() const { return mSavedGaugeHoldingAnimFrame; }
+    /// Saves the gauge animation frames shown by the energy meter screen.
+    void saveGaugeAnimFrames(f32 energy_frame, f32 holding_frame) {
+        mSavedGaugeEnergyAnimFrame = energy_frame;
+        mSavedGaugeHoldingAnimFrame = holding_frame;
+        mHasSavedGaugeAnimFrames = true;
+    }
+    /// Marks the saved gauge animation frames as consumed.
+    void clearSavedGaugeAnimFrames() { mHasSavedGaugeAnimFrames = false; }
 
 private:
     ksys::act::BaseProcLink mProcLink;  // 0x28
@@ -60,24 +87,27 @@ private:
     u32 _144;      // 0x144
 
     // 0x148: an eft::Effect (two xlink handles), zeroed as whole words by the constructor.
-    u64 _148 = 0;      // 0x148
-    u64 _150 = 0;      // 0x150
-    u64 _158 = 0;      // 0x158
-    u64 _160 = 0;      // 0x160
-    u64 _168 = 0;      // 0x168
-    u32 _170 = 0;      // 0x170
-    u32 _174;          // 0x174
-    u16 _178 = 0;      // 0x178
-    u8 _17a = 1;       // 0x17a
-    u8 _17b = 0;       // 0x17b
-    u8 _17c = 0;       // 0x17c
-    u8 _17d = 0;       // 0x17d
-    u8 _17e = 0;       // 0x17e
-    u8 _17f = 0xff;    // 0x17f
-    u8 _180 = 0;       // 0x180
-    f32 _184 = -1.0f;  // 0x184
-    f32 _188 = -1.0f;  // 0x188
-    f32 _18c = -1.0f;  // 0x18c
+    u64 _148 = 0;    // 0x148
+    u64 _150 = 0;    // 0x150
+    u64 _158 = 0;    // 0x158
+    u64 _160 = 0;    // 0x160
+    u64 _168 = 0;    // 0x168
+    u32 _170 = 0;    // 0x170
+    u32 _174;        // 0x174
+    u16 _178 = 0;    // 0x178
+    u8 _17a = 1;     // 0x17a
+    u8 _17b = 0;     // 0x17b
+    u8 _17c = 0;     // 0x17c
+    u8 _17d = 0;     // 0x17d
+    u8 _17e = 0;     // 0x17e
+    u8 _17f = 0xff;  // 0x17f
+    /// Set while the gauge animation frames below hold values saved by the energy meter screen.
+    bool mHasSavedGaugeAnimFrames = false;  // 0x180
+    /// Gauge "meter" frame saved by the energy meter screen.
+    f32 mSavedGaugeEnergyAnimFrame = -1.0f;  // 0x184
+    /// Gauge "holding" frame saved by the energy meter screen.
+    f32 mSavedGaugeHoldingAnimFrame = -1.0f;  // 0x188
+    f32 _18c = -1.0f;                         // 0x18c
 };
 KSYS_CHECK_SIZE_NX150(MotorcycleMgr, 0x190);
 

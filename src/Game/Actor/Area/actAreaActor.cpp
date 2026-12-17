@@ -4,6 +4,7 @@
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actBaseProcMgr.h"
 #include "KingSystem/ActorSystem/aiRootAi.h"
 #include "KingSystem/Map/mapObject.h"
 #include "KingSystem/Map/mapObjectLink.h"
@@ -396,6 +397,15 @@ ksys::phys::ContactPointInfo*
 AreaActor::getContactPointInfoMaybe(const ksys::act::ActorLinkConstDataAccess& accessor) {
     auto* area = sead::DynamicCast<AreaActor>(accessor.getActor());
     return area ? area->mContactPointInfo : nullptr;
+}
+
+bool AreaActor::isContactLayersEnabled(const ksys::act::ActorLinkConstDataAccess& accessor) {
+    auto* mgr = ksys::act::BaseProcMgr::instance();
+    if (!mgr || mgr->getStatus() != ksys::act::BaseProcMgr::Status::ProcessingActorJobs)
+        return false;
+
+    auto* area = sead::DynamicCast<AreaActor>(accessor.getActor());
+    return area && area->mContactLayersEnabled;
 }
 
 // NON_MATCHING: this compiler hoists the member and scale loads above the getShape() call and
