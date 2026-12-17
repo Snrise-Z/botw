@@ -74,8 +74,8 @@ public:
     virtual void calcDamage() {}
     virtual bool allocStruct20(sead::Heap* heap);
     virtual void preDelete1();
-    virtual s64 m25() { return 0; }
-    virtual s64 m26() { return 0; }
+    virtual s64 getDamagePos() override { return 0; }
+    virtual s64 getDamageNormal() override { return 0; }
     virtual s32 getPosition() { return 0; }
     virtual bool getDamageDir(sead::Vector3f* dir) { return false; }
 

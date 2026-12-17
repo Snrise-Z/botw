@@ -227,8 +227,8 @@ Address,Quality,Size,Name
 0x0000007100004118,U,000008,uking::act::DamageMgrBow::m18
 0x0000007100004120,O,000008,_ZN5uking3act17DamageManagerBase13initCallbacksEPN4sead4HeapE
 0x0000007100004128,O,000004,_ZN5uking3act17DamageManagerBase10preDelete2Ev
-0x000000710000412c,O,000008,_ZN5uking3act17DamageManagerBase3m25Ev
-0x0000007100004134,O,000008,_ZN5uking3act17DamageManagerBase3m26Ev
+0x000000710000412c,O,000008,_ZN5uking3act17DamageManagerBase12getDamagePosEv
+0x0000007100004134,O,000008,_ZN5uking3act17DamageManagerBase15getDamageNormalEv
 0x000000710000413c,O,000008,_ZN5uking3act17DamageManagerBase15getHitDirectionEPN4sead7Vector3IfEE
 0x0000007100004144,O,000008,_ZN5uking3act17DamageManagerBase16getDamageImpulseEv
 0x000000710000414c,O,000008,_ZN5uking3act17DamageManagerBase26tgSensorMaterialOnHitMaybeEv
@@ -241,8 +241,8 @@ Address,Quality,Size,Name
 0x0000007100004180,U,000008,uking::act::DamageMgrWeapon::canTakeDamage
 0x0000007100004188,O,000004,_ZN5uking3act17DamageManagerBase13onApplyDamageEv
 0x000000710000418c,U,000008,uking::act::DamageMgrSword::getLifeDamage
-0x0000007100004194,U,000008,uking::act::DamageMgrSword::m52
-0x000000710000419c,U,000008,uking::act::DamageMgrWeapon::m53
+0x0000007100004194,U,000008,uking::act::DamageMgrSword::isLifeDamageApplied
+0x000000710000419c,U,000008,uking::act::DamageMgrWeapon::isShieldDamageApplied
 0x00000071000041a4,U,000004,nullsub_40
 0x00000071000041a8,U,000008,_ZThn56_N5uking3act12DamageMgrBowD0Ev
 0x00000071000041b0,U,000372,uking::act::DamageMgrSword::checkDerivedRuntimeTypeInfoStatic
@@ -650,7 +650,7 @@ Address,Quality,Size,Name
 0x000000710001bf38,O,000008,_ZN5uking3act17DamageManagerBase26getAttackOtherMaterialMaskEv
 0x000000710001bf40,U,000004,uking::act::DamageMgrWeapon::setLifeDamage
 0x000000710001bf44,U,000008,uking::act::DamageMgrWeapon::getLifeDamage
-0x000000710001bf4c,U,000008,uking::act::DamageMgrWeapon::m52
+0x000000710001bf4c,U,000008,uking::act::DamageMgrWeapon::isLifeDamageApplied
 0x000000710001bf54,U,000004,nullsub_56
 0x000000710001bf58,U,000008,
 0x000000710001bf60,U,000116,uking::act::GiantGuardWeakPointPart::ctor
@@ -19448,7 +19448,7 @@ Address,Quality,Size,Name
 0x00000071002cef6c,O,000008,_ZN5uking3act15DamageMgrShield15getNumCallbacksEv
 0x00000071002cef74,O,000048,_ZN5uking3act15DamageMgrShield11resetDamageEv
 0x00000071002cefa4,O,000008,_ZN5uking3act15DamageMgrShield13getLifeDamageEv
-0x00000071002cefac,O,000008,_ZN5uking3act15DamageMgrShield3m53Ev
+0x00000071002cefac,O,000008,_ZN5uking3act15DamageMgrShield21isShieldDamageAppliedEv
 0x00000071002cefb4,O,000004,_ZThn56_N5uking3act15DamageMgrShieldD1Ev
 0x00000071002cefb8,O,000008,_ZThn56_N5uking3act15DamageMgrShieldD0Ev
 0x00000071002cefc0,O,000372,_ZN5uking3act15DamageMgrShield33checkDerivedRuntimeTypeInfoStaticEPKN4sead15RuntimeTypeInfo9InterfaceE
@@ -45203,8 +45203,8 @@ Address,Quality,Size,Name
 0x00000071006d92d8,U,000024,uking::act::DamageMgr::checkDamageFlags
 0x00000071006d92f0,U,000008,uking::act::DamageMgr::m18
 0x00000071006d92f8,U,000016,uking::act::DamageMgr::m42
-0x00000071006d9308,U,000008,uking::act::DamageMgr::m52
-0x00000071006d9310,U,000008,uking::act::DamageMgr::m53
+0x00000071006d9308,U,000008,uking::act::DamageMgr::getMaxImpulseDamage
+0x00000071006d9310,U,000008,uking::act::DamageMgr::shouldIgnoreImpulseDamage
 0x00000071006d9318,U,000212,uking::act::DamageMgr::dtor_thunk38
 0x00000071006d93ec,U,000224,uking::act::DamageMgr::dtorDelete_thunk38
 0x00000071006d94cc,O,000288,_ZNK5uking3act10Struct20_227checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
@@ -52299,7 +52299,7 @@ Address,Quality,Size,Name
 0x000000710085216c,U,000092,uking::act::DamageMgrPlayer::getRuntimeTypeInfo
 0x00000071008521c8,U,000212,uking::act::DamageMgrPlayer::dtor
 0x000000710085229c,U,000212,uking::act::DamageMgrPlayer::dtorDelete
-0x0000007100852370,U,000008,uking::act::DamageMgrPlayer::m52
+0x0000007100852370,U,000008,uking::act::DamageMgrPlayer::getMaxImpulseDamage
 0x0000007100852378,U,000212,uking::act::DamageMgrPlayer::dtor_thunk38
 0x000000710085244c,U,000224,uking::act::DamageMgrPlayer::dtorDelete_thunk38
 0x000000710085252c,U,000204,uking::act::DamageMgrPlayer::DamageCallback::checkDerivedRuntimeTypeInfo
