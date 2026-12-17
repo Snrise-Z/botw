@@ -74,8 +74,8 @@ public:
     sead::Vector3f& getPlayerPos();
     sead::Vector3f& getPlayerPosForPostCalc();
 
-    // TODO: name and PlayerBase vtable
-    sead::Vector3f& getPlayerM265();
+    /// Returns the player actor's eighth position copy (PlayerBase::getPosCopy8).
+    sead::Vector3f& getPlayerPosCopy8();
 
 private:
     // These are probably debug stuff that were removed

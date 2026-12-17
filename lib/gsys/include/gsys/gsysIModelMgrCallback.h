@@ -12,6 +12,7 @@ class G3dResModelEx;
 class Model;
 class ModelResource;
 class ModelUnit;
+class ModelUnitDrawArray;
 class ModelScene;
 
 /// Callbacks invoked by the model manager while models and model scenes are created and removed.
@@ -27,7 +28,9 @@ public:
     virtual void onRemoveModel(Model* model);
     virtual void callback7();
     virtual void callback8();
-    virtual void callback9();
+    /// Called when a model unit's draw array has been created.
+    virtual void onAddModelUnitDrawArray(ModelUnit* unit, ModelUnitDrawArray* draw_array,
+                                         sead::Heap* heap);
     virtual void onAddModelUnitNW(ModelUnit* unit, sead::Heap* heap);
     virtual void onRemoveModelUnitNW(ModelUnit* unit);
 };

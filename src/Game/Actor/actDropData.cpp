@@ -30,8 +30,8 @@ bool DropData::isHappy() const {
     return mFlags.isOn(Flag::Happy);
 }
 
-bool DropData::isFlag1Set() const {
-    return mFlags.isOn(Flag1);
+bool DropData::isDropSuppressed() const {
+    return mFlags.isOn(SuppressDrops);
 }
 
 bool DropData::useForcedDropPos() const {

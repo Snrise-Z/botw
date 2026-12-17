@@ -16,8 +16,9 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
+class Controller;
 class Heap;
-}
+}  // namespace sead
 
 namespace agl {
 class TextureData;
@@ -34,7 +35,9 @@ class CopyLayerTexture;
 namespace agl::lyr {
 
 class DrawMethod;
+class LayerJob;
 class RenderInfo;
+class Renderer;
 
 /// A rendering layer.
 ///
@@ -71,6 +74,18 @@ public:
     DrawMethod* pushBackDrawMethod(DrawMethod* method);
 
     void setEnable(bool enable);
+
+    void calc_(const sead::Controller* controller, s32 debugCameraTimer, bool flag);
+    void postCalcCommand_();
+    bool isRenderingEnabled() const;
+
+    void removeDrawMethodByObject(const void* object);
+
+    void setDisplayType(s32 displayType);
+    void initialize_(sead::Heap* heap);
+
+    void copyCurrentCameraToDebugCamera_();
+    void copyCurrentProjectionToDebugProjection_();
 
     sead::Camera* getRenderCamera() const;
     sead::Projection* getRenderProjection() const;
@@ -123,7 +138,10 @@ public:
     /// The frame buffer that this layer is rendered into.
     sead::LogicalFrameBuffer* mFrameBuffer;  // 0x10
     // 0x18: not decompiled yet.
-    u8 _18[0x18];  // 0x18
+    u8 _18[0x28 - 0x18];  // 0x18
+
+    /// The renderer that owns this layer.
+    Renderer* mRenderer;  // 0x28
 
     /// The viewport that this layer is rendered into.
     sead::Viewport mViewport;  // 0x30
@@ -140,8 +158,10 @@ public:
     u8 mField096;     // 0x96
     u8 mField097;     // 0x97
     u8 mDisplayType;  // 0x98
-    u8 mField099;     // 0x99
-    u8 mField09a;     // 0x9a
+    /// Overrides the display type that this layer is assigned to; 0xff means unset.
+    u8 mForcedDisplayType;  // 0x99
+    /// The displays that this layer was pushed to during the last calc.
+    u8 mDisplayMask;  // 0x9a
 
     /// Set to 3 for layers that show debug information.
     u8 mRenderStep = 0;  // 0x9b
@@ -153,7 +173,14 @@ public:
     s32 mJobWeight;  // 0xa0
 
     // 0xa4: not decompiled yet.
-    u8 _a4[0xe8 - 0xa4];  // 0xa4
+    u8 _a4[0xd0 - 0xa4];  // 0xa4
+
+    /// The job that builds this layer's display list.
+    LayerJob* mDrawJob;  // 0xd0
+    /// The job that builds this layer's sub-display list.
+    LayerJob* mSubDrawJob;  // 0xd8
+    /// The job that calculates this layer's GPU work.
+    LayerJob* mGpuCalcJob;  // 0xe0
 
     /// The name of this layer.
     sead::FixedSafeString<256> mName;  // 0xe8

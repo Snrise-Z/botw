@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/Damage/actPillarCrackDamageCallback.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -16,6 +17,11 @@ public:
     void loadParams_() override;
 
 protected:
+    void calc_() override;
+
+    // 0x38
+    uking::act::PillarCrackDamageCallback mDamageCallback;
 };
+KSYS_CHECK_SIZE_NX150(PillarCrack, 0x70);
 
 }  // namespace uking::ai
