@@ -25,6 +25,9 @@ protected:
     /// set, the child is changed even if it already matches.
     void selectReactionChild(bool force);
 
+    /// Returns whether the target actor is currently shown as happy.
+    bool isTargetActorShownHappy() const;
+
     void changeToGathering();
     void changeToDejected();
     void changeToGaze();
