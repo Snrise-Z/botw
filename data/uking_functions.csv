@@ -49647,7 +49647,7 @@ Address,Quality,Size,Name
 0x00000071007cf060,U,000028,uking::StageSelect::getStrField4F0
 0x00000071007cf07c,O,000632,_ZN4sead10StrTreeMapILi256EPNS_17DebugMenuPageBaseEE6insertERKNS_14SafeStringBaseIcEERKS2_
 0x00000071007cf2f4,U,000004,uking::StageSelect::activeEnter
-0x00000071007cf2f8,U,003872,uking::StageSelect::activeRun
+0x00000071007cf2f8,M,003872,_ZN5uking11StageSelect9activeRunEv
 0x00000071007d0218,U,000004,uking::StageSelect::activeLeave
 0x00000071007d021c,U,000004,uking::StageSelect::moveEnter
 0x00000071007d0220,U,000012,uking::StageSelect::moveRun
