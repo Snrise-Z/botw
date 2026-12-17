@@ -87,6 +87,9 @@ public:
     /// Sets the player's facing direction from an angle index.
     void setFacingYawIdx(const u32* yaw_idx);
 
+    /// @return the angle index of the direction the player is currently facing.
+    s32 getFacingYawIdx() const;
+
     /// @return whether the player currently has a shield equipped.
     bool isShieldEquippedImpl();
     /// Makes the equipped shield visible on the player's model.

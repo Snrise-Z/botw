@@ -2,7 +2,6 @@
 
 #include "Game/Actor/Player/Action/actionPlayerGuidedMove.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
-
 namespace uking::action {
 
 class PlayerDestinationMove : public PlayerGuidedMove {
@@ -13,6 +12,11 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+
+    /// Writes the configured destination position to @a pos. Always returns true.
+    bool getTargetPos(sead::Vector3f* pos) override;
+
+    bool isChangeable() const override;
 
 protected:
     void calc_() override;

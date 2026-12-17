@@ -34,12 +34,12 @@ ElementDirectionalWindOrGust* ElementDirectionalWindOrGust::create(const InitArg
 ElementDirectionalWindOrGust::ElementDirectionalWindOrGust(const InitArg& arg, sead::Heap* heap)
     : Element(reinterpret_cast<const chm::ElementName&>(arg), heap, false) {
     mRigidBody = nullptr;
-    _50 = false;
+    mShouldEmitELink = false;
     mELink.reset();
     mSLink.reset();
-    _78 = false;
+    mShouldEmitSLink = false;
     mShape = nullptr;
-    _88 = false;
+    mUseShapeForSound = false;
     mActor = nullptr;
     mPosition = sead::Vector3f::zero;
     mDirection = sead::Vector3f::ex;
@@ -63,7 +63,7 @@ ElementDirectionalWindOrGust::ElementDirectionalWindOrGust(const InitArg& arg, s
     Element::emitWrap(name, Manager::instance()->getElementHolderMaybe());
 
     if ((mParams.mFlags & 4) != 0)
-        _88 = true;
+        mUseShapeForSound = true;
 
     mActor = nullptr;
 }
@@ -74,7 +74,7 @@ ElementDirectionalWindOrGust::~ElementDirectionalWindOrGust() {
         mRigidBody = nullptr;
     }
 
-    _50 = false;
+    mShouldEmitELink = false;
 
     {
         auto* event = mELink.getEvent();
@@ -121,7 +121,7 @@ ElementDirectionalWindOrGust::~ElementDirectionalWindOrGust() {
         }
     }
 
-    _78 = false;
+    mShouldEmitSLink = false;
 
     if (mShape != nullptr) {
         mShape->destroy();
