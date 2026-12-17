@@ -12,6 +12,8 @@ public:
     void loadParams_() override;
 
 protected:
+    bool oneShot_() override;
+
     // dynamic2_param at offset 0x20
     float* mDampingTime_d{};
     // aitree_variable at offset 0x28
