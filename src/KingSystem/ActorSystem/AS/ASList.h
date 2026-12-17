@@ -176,6 +176,9 @@ public:
     f32 getSequenceValue(s32 seq_set_idx, s32 seq_idx, f32 (*callback)(void*), s64 sequence_offset);
     /// Returns the progress (0..1) of the animation sequence at the given indices.
     f32 getSequenceProgress(s32 set_idx, s32 seq_idx, bool use_loop);
+    /// Refreshes and returns the movement vector that the current animation is driving the object
+    /// with (the accumulated animation root motion).
+    sead::Vector3f& getAnimDrivenMoveVec();
     /// Stores @a value on the AS object registered under @a object_id. Returns whether the object
     /// exists, i.e. whether the value was stored. The original implementation ignores the second
     /// argument (flags).
@@ -280,6 +283,7 @@ private:
         virtual ~Object() = default;
     };
 
+public:
     gsys::Model* mModel = nullptr;             // 0x08
     u32 mFlags = 0;                            // 0x10
     s16 mBoneIndex = -1;                       // 0x14

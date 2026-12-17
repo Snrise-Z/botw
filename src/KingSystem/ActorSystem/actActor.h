@@ -299,10 +299,15 @@ public:
     /// Resets the actor's position and rotation (either argument may be null).
     void resetPositionAndRotation(const sead::Vector3f* pos, const sead::Vector3f* rot);
     phys::RigidBody* getMainBody() const { return mMainBody; }
+    /// Replaces the actor's main body with @a body and returns the previous main body, or null
+    /// if @a body is not part of the actor's physics. The body (0x71011db364) has not been
+    /// decompiled yet; only its signature is known.
+    phys::RigidBody* setMainBody(phys::RigidBody* body);
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
     /// A pointer that, when set, inhibits the actor's AI and distance-based unloading.
     void* getAiInhibitor() const { return mAiInhibitor; }
-    phys::RagdollInstance* getPhysicsField70() const;
+    /// Returns the actor's physics ragdoll instance, or null if it has no physics or ragdoll.
+    phys::RagdollInstance* getRagdollInstance() const;
 
     /// Adds the bone handle to this actor's list of bound bone handles.
     void boneHandleStuff(BoneHandleBase* handle, bool is_dynamic);
