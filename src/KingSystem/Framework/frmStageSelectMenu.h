@@ -8,6 +8,7 @@
 
 namespace sead {
 class DebugMenuSkinBase;
+class DrawContext;
 class Heap;
 }  // namespace sead
 
@@ -31,6 +32,9 @@ public:
 
     /// Runs the state machine that drives the menu.
     void runStateMachine();
+
+    /// Draws the menu for the display with index `display_index`.
+    void drawObj(sead::DrawContext* draw_context, s32 display_index);
 
     sead::DebugMenu& getDebugMenu() { return mDebugMenu; }
 

@@ -8,7 +8,6 @@ namespace uking {
 
 /// The route an NPC travels along. It is built from the actor's `travelerRoute*` info and is also
 /// used by the rail movement actions.
-///
 /// The class has not been fully decompiled yet; only the members that RoadNpcRestStationMgr touches
 /// are modelled, the rest of the object is still an unnamed region.
 class TravelerRoute {
@@ -18,6 +17,9 @@ public:
 
     /// Initialises the route from the actor info of @a actor_name.
     bool init(const sead::SafeString& actor_name);
+
+    /// Initialises the route from the start position @a pos. Returns whether a route was built.
+    bool initFromPos(const sead::Vector3f& pos);
 
     /// Returns whether a route was successfully built.
     bool isValid() const;
