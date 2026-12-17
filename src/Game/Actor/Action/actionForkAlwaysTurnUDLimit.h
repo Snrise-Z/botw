@@ -24,5 +24,6 @@ protected:
     // static_param at offset 0xc8
     const float* mLimitUD_s{};
 };
+KSYS_CHECK_SIZE_NX150(ForkAlwaysTurnUDLimit, 0xd0);
 
 }  // namespace uking::action
