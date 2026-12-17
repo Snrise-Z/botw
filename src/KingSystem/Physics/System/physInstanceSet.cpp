@@ -270,7 +270,7 @@ void InstanceSet::setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f
     }
 
     if (mNavMeshCharacter != nullptr) {
-        mNavMeshCharacter->sub_7100F765E8(sead::Vector3f(mtx.m[0][3], mtx.m[1][3], mtx.m[2][3]));
+        mNavMeshCharacter->setPosition(sead::Vector3f(mtx.m[0][3], mtx.m[1][3], mtx.m[2][3]));
         mNavMeshCharacter->setSearchDirection(
             sead::Vector3f(mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]));
         if (!scale_unchanged && !sead::Mathf::isNan(scale) &&

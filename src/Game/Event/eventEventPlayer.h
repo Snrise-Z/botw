@@ -49,7 +49,12 @@ private:
     /// are used by handleEventSkip to track the skip screen.
     u32 mFlags = 0;  // 0x14
 
-    u8 _18[0x8];  // 0x18
+    /// Number of frames the event flow has been waiting to become ready. EventPlayerFlowchart's
+    /// setup() resets it, checkReadyToPlay appends the remaining timeout to the status string once
+    /// it exceeds 450 frames and gives up on the event after 3600 frames.
+    s32 mWaitFrameCount = 0;  // 0x18
+
+    u8 _1c[0x4];  // 0x1c
 };
 KSYS_CHECK_SIZE_NX150(EventPlayer, 0x20);
 

@@ -36,19 +36,19 @@ bool Actor::updateSetup() {
     if (!ksys::evt::ActorBase::updateSetup())
         return false;
 
-    if ((demoFlags() & 0x10) == 0 && getActorName() == "GameROMPlayer") {
-        if ((demoFlags() & 0x8) == 0) {
+    if ((demoFlags() & SetupDone) == 0 && getActorName() == "GameROMPlayer") {
+        if ((demoFlags() & PlayerEquipmentRequested) == 0) {
             if (EventMgr::instance()->requestCreatePlayerEquipmentForEvent(getResActor()))
-                demoFlags() |= 0x8;
+                demoFlags() |= PlayerEquipmentRequested;
         }
 
         if (EventMgr::instance()->equipCreatedPlayerEquipmentForEvent(getResActor()))
             return false;
 
-        demoFlags() &= ~0x8;
+        demoFlags() &= ~PlayerEquipmentRequested;
     }
 
-    demoFlags() |= 0x10;
+    demoFlags() |= SetupDone;
     return true;
 }
 
@@ -73,7 +73,7 @@ void Actor::finalizeTalkActorMaybe() {
         return;
 
     if (actor->getASList()->getCurrentASName(0, 0).findIndex("Sleep") == -1 &&
-        (demoFlags() & 0x4) == 0)
+        (demoFlags() & ForbidSettingInstEventFlag) == 0)
         actor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::InstEvent);
 }
 

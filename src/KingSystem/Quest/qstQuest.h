@@ -8,6 +8,7 @@
 
 namespace ksys::qst {
 
+struct CameraTarget;
 struct Indicator;
 struct Step;
 
@@ -24,23 +25,23 @@ public:
         return (mStepIndex + 1 >= 0 && mStepIndex + 1 < mSteps.size());
     }
 
-    bool x_6(act::Actor* actor) const;
+    bool isActorInCurrentStep(act::Actor* actor) const;
     void initFlags(gdt::Manager* gdm);
     bool flagStuff() const;
     void setStepChangePending();
-    ActorData* sub_7100FDA5F8(int idx);
+    CameraTarget* getPhotoTarget(int idx);
 
-    void x_0();
-    bool x_1() const;
-    void x_2();
-    void x_3();
-    bool x_4();
-    bool x_5(s32 idx, bool check_events, bool allow_forward, bool force_run_telop);
-    bool x_7() const;
-    bool x_8(act::Actor* actor);
-    void x_9(act::Actor* actor);
-    bool x_10(sead::BufferedSafeString* out);
-    const char* x_11();
+    void update();
+    bool isCancelled() const;
+    void updateStepProgress();
+    void activate();
+    bool reset();
+    bool changeStep(s32 idx, bool check_events, bool allow_forward, bool force_run_telop);
+    bool isAttentionOff() const;
+    bool linkActor(act::Actor* actor);
+    void acquireIndicatorActor(act::Actor* actor);
+    bool getDisplayName(sead::BufferedSafeString* out);
+    const char* getNextStepName();
     void formatMessageFileName(sead::BufferedSafeString* out) const;
     void formatQLNameKey(sead::BufferedSafeString* out) const;
 
