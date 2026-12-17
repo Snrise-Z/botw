@@ -23,6 +23,8 @@ public:
     virtual ~BaseProcLinkForEvent() = default;
 
     void init(const CallArg& arg);
+    /// Sets up the link from the event's metadata and from the actor that starts the event.
+    void initWithEvent(act::Actor* actor, const Metadata* metadata);
     void assign(const BaseProcLinkForEvent& other);
     act::Actor* acquireActor() const;
 
