@@ -69,6 +69,12 @@ public:
     /// Returns whether the current target may not be attacked for a while.
     bool isCurrentTargetRestricted() const;
 
+    /// Returns the restriction type of the current target, or 0 if it is not restricted.
+    u32 getCurrentTargetRestrictedType() const;
+
+    /// Drops the current target.
+    void clearTarget();
+
 private:
     /// An actor that Wolf Link must not attack, keyed by actor id.
     struct RestrictedTarget {
@@ -127,10 +133,9 @@ private:
     /* 0x1694 */ u8 _1694[0x1698 - 0x1694];
 
 public:
-    /// State flags of the Wolf Link update logic; bit 2 is set while Wolf Link is invincible.
-    /* 0x1698 */ sead::BitFlag8 mStateFlags;
-    /// Flags of the Wolf Link actor; bit 5 is set while the current target is reachable.
-    /* 0x1699 */ sead::BitFlag8 mFlags;
+    /// State flags of the Wolf Link actor; bit 2 is set while Wolf Link is invincible, bit 13
+    /// while the current target is reachable.
+    /* 0x1698 */ sead::BitFlag16 mFlags;
 
 private:
     /* 0x169a */ u8 _169a[0x16a0 - 0x169a];

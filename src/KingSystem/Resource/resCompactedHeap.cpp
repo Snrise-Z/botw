@@ -42,7 +42,7 @@ CompactedHeap::CompactedHeap(const sead::SafeString& name, void* buffer, size_t 
                        sead::IDisposer::HeapNullOption::DoNotAppendDisposerIfNoHeapSpecified);
     mFreeLock.construct(nullptr,
                         sead::IDisposer::HeapNullOption::DoNotAppendDisposerIfNoHeapSpecified);
-    mField5db8 = 0;
+    mUsedSize = 0;
     mName.construct();
 
     mHeapLock->lock();
@@ -88,8 +88,8 @@ CompactedHeap::CompactedHeap(const sead::SafeString& name, void* buffer, size_t 
     mSizeLog2 = sead::log2(remaining);
 
     mName->operator=(name);
-    mField5db8 = 0;
-    mField5dbc = mBlockMid->mSize;
+    mUsedSize = 0;
+    mFreeSize = mBlockMid->mSize;
 
     initFreeLists();
 
@@ -113,16 +113,16 @@ void CompactedHeap::initFreeLists() {
 
     const u64 zero = 0;
 
-    Unk1* buckets = &mFreeListBuckets;
+    FreeListBuckets* buckets = &mFreeListBuckets;
     memset(&mFreeListIndex, 0, sizeof(mFreeListIndex));
     buckets->setPointer(zero);
 
     memset(&mAllocatedIndex, 0,
            sizeof(mAllocatedIndex.mRootBitmap) + sizeof(mAllocatedIndex.mSubBitmaps));
-    fillAddressIndexHeads(mAllocatedIndex.mHeads, zero);
+    fillAddressIndexHeads(mAllocatedIndex.mBuckets, zero);
 
     memset(&mFreeIndex, 0, sizeof(mFreeIndex.mRootBitmap) + sizeof(mFreeIndex.mSubBitmaps));
-    fillAddressIndexHeads(mFreeIndex.mHeads, zero);
+    fillAddressIndexHeads(mFreeIndex.mBuckets, zero);
 
     Block* block = mBlockFirst;
     if (mFlags & 2)
@@ -194,31 +194,31 @@ void CompactedHeap::initFreeLists() {
     if (mFlags & 2)
         checkFreeLists();
 
-    mField5db8 = 0;
-    mField5dbc = mBlockMid->mSize;
+    mUsedSize = 0;
+    mFreeSize = mBlockMid->mSize;
 
     mFreeLock->unlock();
     mHeapLock->unlock();
 }
 
-[[gnu::noinline]] void CompactedHeap::Unk2::setPointer(const u64& value) {
+[[gnu::noinline]] void CompactedHeap::FreeListBucket::setPointer(const u64& value) {
     for (u32 i = 0; i < 32; ++i)
-        mPointers[i] = value;
+        mHeads[i] = value;
 }
 
-[[gnu::noinline]] void CompactedHeap::Unk4::setPointer(const u64& value) {
+[[gnu::noinline]] void CompactedHeap::AddressIndexBucket::setPointer(const u64& value) {
     for (u32 i = 0; i < 32; ++i)
-        mPointers[i] = value;
+        mHeads[i] = value;
 }
 
-[[gnu::noinline]] void CompactedHeap::Unk1::setPointer(const u64& value) {
+[[gnu::noinline]] void CompactedHeap::FreeListBuckets::setPointer(const u64& value) {
     for (u32 i = 0; i < 27; ++i)
         mBuckets[i].setPointer(value);
 }
 
-void CompactedHeap::fillAddressIndexHeads(Unk4* heads, const u64& value) {
+void CompactedHeap::fillAddressIndexHeads(AddressIndexBucket* buckets, const u64& value) {
     for (u32 i = 0; i < 32; ++i)
-        heads[i].setPointer(value);
+        buckets[i].setPointer(value);
 }
 
 CompactedHeap* CompactedHeap::create(const sead::SafeString& name, void* buffer, size_t buffer_size,
