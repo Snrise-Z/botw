@@ -28,6 +28,10 @@ int DamageInfoMgr::getShieldRideHitBaseDamage() {
     return global->getGlobalParam()->mShieldRideHitBaseDamage.ref();
 }
 
+s32 getShieldRideAirFrame() {
+    return 10;
+}
+
 f32 DamageInfoMgr::getCriticalAttackRatio() {
     auto* global = ksys::act::GlobalParameter::instance();
     if (!global || !global->getGlobalParam())
