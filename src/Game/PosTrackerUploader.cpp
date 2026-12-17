@@ -44,6 +44,44 @@ PosTrackerUploader::~PosTrackerUploader() {
 
 SEAD_SINGLETON_DISPOSER_IMPL(PosTrackerUploader)
 
+void PosTrackerUploader::calc() {
+    if (!mNexCS.tryLock())
+        return;
+
+    if (mNgsFacade)
+        nn::nex::Scheduler::getInstance()->Dispatch(0xffffffff, 0);
+
+    if (mUploadDone) {
+        NexThread* thread = mNexThread;
+        thread->mCS.lock();
+        const bool isNetworkAvailable = thread->mIsNetworkAvailable;
+        thread->mCS.unlock();
+
+        const bool isConnected = mNgsFacade->IsConnected().IsSuccess();
+        if (!isNetworkAvailable || !isConnected) {
+            mUploadDone = false;
+            if (mProtocolCallContext->mState == 1)
+                mProtocolCallContext->Cancel();
+            {
+                const auto lock = sead::makeScopedLock(mCallbackCS);
+                mStatus = 2;
+                mCallback = nullptr;
+            }
+        }
+    }
+
+    {
+        const auto lock = sead::makeScopedLock(mCallbackCS);
+        if (mCallback)
+            (this->*mCallback)();
+    }
+
+    if (mNgsFacade)
+        nn::nex::Scheduler::getInstance()->Dispatch(0xffffffff, 0);
+
+    mNexCS.unlock();
+}
+
 // NON_MATCHING: the success return value and the interval store are emitted in the opposite order.
 bool PosTrackerUploader::initHeaps(sead::Heap* heap, s32 interval_hours) {
     mNexHeap = sead::ExpHeap::tryCreate(0x100000, "NexHeap", heap, 8,
@@ -353,8 +391,6 @@ bool PosTrackerUploader::initNexThread() {
     return true;
 }
 
-// NON_MATCHING: the two qResult success checks are emitted as a sign test instead of a compare
-// against the success marker function, and the final return value is masked to a bool.
 bool PosTrackerUploader::doUpload2(const nn::account::NetworkServiceAccountId& id,
                                    const char* token) {
     mProtocolCallContext->Reset();
@@ -370,8 +406,10 @@ bool PosTrackerUploader::doUpload2(const nn::account::NetworkServiceAccountId& i
     while (mProtocolCallContext->mState == 1)
         sead::Thread::sleep(sead::TickSpan::makeFromMilliSeconds(100));
 
-    if (!mProtocolCallContext->mResult.IsSuccess())
-        return mNgsFacade->GetLastLoginNnResult();
+    if (!mProtocolCallContext->mResult.IsSuccess()) {
+        mNgsFacade->GetLastLoginNnResult();
+        return false;
+    }
 
     return true;
 }
@@ -423,22 +461,146 @@ bool PosTrackerUploader::doUpload3() {
     mIsSaveDataUploadAvailable = false;
     _112 = 0xffff;
     _114 = -1;
-    _116 = 0;
+    mUploadOption = 0;
 
     if (settings.empty())
         return true;
 
     mIsPosTrackUploadAvailable = settings[0] == 1;
     _112 = settings[2];
-    _116 = settings[3];
+    mUploadOption = settings[3];
     mIsSaveDataUploadAvailable = settings[4] == 1;
     _114 = settings[5];
 
     return true;
 }
 
-// NON_MATCHING: the stored qResult copy uses a larger stack frame and the success check is
-// emitted as a sign test instead of a compare against the success marker function.
+// NON_MATCHING: the locked field stores reload the client and the scheduler critical section in
+// different registers, and the tail-call epilogue restores the callee-saved registers in a
+// different order.
+bool PosTrackerUploader::doUpload4() {
+    void* mem = nn::nex::RootObject::operator new(
+        sizeof(nn::nex::DataStoreClientTemplate<nn::nex::DataStoreLogicServerClient>));
+    if (mem)
+        ::new (mem) nn::nex::DataStoreClientTemplate<nn::nex::DataStoreLogicServerClient>();
+    mDataStoreClient =
+        static_cast<nn::nex::DataStoreClientTemplate<nn::nex::DataStoreLogicServerClient>*>(mem);
+
+    {
+        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
+        cs.Enter();
+        mDataStoreClient->mNumBuffers = 0x10;
+        cs.Leave();
+    }
+    {
+        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
+        cs.Enter();
+        mDataStoreClient->mDownloadBufferSize = 0x8000;
+        cs.Leave();
+    }
+    {
+        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
+        cs.Enter();
+        mDataStoreClient->mUploadBufferSize = 0x8000;
+        cs.Leave();
+    }
+    {
+        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
+        cs.Enter();
+        mDataStoreClient->mSendBufferSize = 0x40000;
+        cs.Leave();
+    }
+    {
+        nn::nex::CriticalSection& cs = nn::nex::Scheduler::getInstance()->getCriticalSection();
+        cs.Enter();
+        mDataStoreClient->mReceiveBufferSize = 0x40000;
+        cs.Leave();
+    }
+
+    return mDataStoreClient->Bind(mNgsFacade->getCredentials());
+}
+
+// NON_MATCHING: the parameter's member construction is scheduled differently, the byte-order
+// conversion is an inline byte swap instead of a call through the library's conversion table
+// (whose selected entry is the byte swap on this build), and PostObject uses the modelled vtable
+// slot of the SDK client.
+bool PosTrackerUploader::postTrackBlock(void* payload, s32 a2, u64 a3, s32 a4, bool a5) {
+    {
+        const auto lock = sead::makeScopedLock(mCallbackCS);
+        if (mCallback)
+            return false;
+        if (mStatus == 1)
+            return false;
+    }
+
+    nn::nex::DataStorePreparePostParam param;
+    param.Reset();
+    param.mDataType = a2;
+
+    nn::nex::String dataId;
+    dataId.Format("%016llx", a3);
+    param.mDataId = dataId;
+    param.mContentType = a5 ? 0x15 : 0x14;
+
+    const u32 data = __builtin_bswap32(static_cast<u32>(a4));
+    param.mMetaBinary.clear();
+    param.mMetaBinary.push_back(reinterpret_cast<const u8*>(&data), sizeof(data));
+
+    if (mUploadOption != 0)
+        param.mOption = mUploadOption;
+
+    mProtocolCallContext->Reset();
+    if (!mDataStoreClient->PostObject(mProtocolCallContext, param, &mPostedDataId, payload,
+                                      false)) {
+        const auto lock = sead::makeScopedLock(mCallbackCS);
+        mStatus = 2;
+        mCallback = nullptr;
+        return false;
+    }
+
+    mCallback = &PosTrackerUploader::onPostObjectDone;
+    return true;
+}
+
+// NON_MATCHING: the parameter's member construction is scheduled differently and PostObject uses
+// the modelled vtable slot of the SDK client.
+bool PosTrackerUploader::postSaveData(void* payload, s32 a2, u64 a3, bool a4) {
+    {
+        const auto lock = sead::makeScopedLock(mCallbackCS);
+        if (mCallback)
+            return false;
+        if (mStatus == 1)
+            return false;
+    }
+
+    nn::nex::DataStorePreparePostParam param;
+    param.Reset();
+    param.mDataType = a2;
+
+    nn::nex::String dataId;
+    dataId.Format("%016llx", a3);
+    param.mDataId = dataId;
+    param.mContentType = a4 ? 0x1a : 0x19;
+
+    nn::nex::_DDL_DataStorePersistenceInitParam persistence;
+    persistence.mDeleteLastObjectInterval = a4 ? 2 : 1;
+    persistence.mDeleteLastObject = true;
+    param.mPersistenceInitParam = persistence;
+
+    mProtocolCallContext->Reset();
+    if (!mDataStoreClient->PostObject(mProtocolCallContext, param, &mPostedDataId, payload,
+                                      false)) {
+        const auto lock = sead::makeScopedLock(mCallbackCS);
+        mStatus = 2;
+        mCallback = nullptr;
+        return false;
+    }
+
+    mCallback = &PosTrackerUploader::onPostObjectDone;
+    return true;
+}
+
+// NON_MATCHING: the stored qResult copy is given its own stack slot, leaving the frame larger.
 bool PosTrackerUploader::cleanUpNex() {
     if (mDataStoreClient) {
         if (mDataStoreClient->mCredentials)

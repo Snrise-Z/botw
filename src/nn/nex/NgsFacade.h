@@ -3,7 +3,7 @@
 #include <cstdint>
 
 #include <nn/account.h>
-#include <nn/nex/RootObject.h>
+#include <nn/nex/BackEndServices.h>
 #include <nn/nex/qResult.h>
 
 namespace nn::nex {
@@ -11,7 +11,7 @@ namespace nn::nex {
 class Credentials;
 class ProtocolCallContext;
 
-class NgsFacade : public RootObject {
+class NgsFacade : public BackEndServices {
 public:
     NgsFacade();
     ~NgsFacade() override;
@@ -20,7 +20,7 @@ public:
                   const account::NetworkServiceAccountId& accountId, const char* token,
                   std::int32_t timeout);
     qResult Logout(ProtocolCallContext* context);
-    bool GetLastLoginNnResult() const;
+    std::uint32_t GetLastLoginNnResult() const;
 
     Credentials* getCredentials() const { return mCredentials; }
 

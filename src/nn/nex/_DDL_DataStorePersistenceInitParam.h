@@ -10,11 +10,9 @@ class _DDL_DataStorePersistenceInitParam : public RootObject {
 public:
     _DDL_DataStorePersistenceInitParam& operator=(const _DDL_DataStorePersistenceInitParam& other);
 
-private:
-    // The meaning of the individual DDL fields is not modelled yet.
-    bool _08;  // 0x08
-    u16 _0a;   // 0x0a
-    bool _0c;  // 0x0c
+    bool mPersistenceFlag = false;           // 0x08
+    u16 mDeleteLastObjectInterval = 0xffff;  // 0x0a
+    bool mDeleteLastObject = true;           // 0x0c
 };
 
 }  // namespace nn::nex
