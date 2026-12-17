@@ -23,6 +23,8 @@ public:
     /// Sets the contact of the controller's rigid body to none and notifies its contact helper.
     /// The body (0x7100f60604) has not been decompiled yet; only its signature is known.
     void setContactNone();
+    /// Sets the contact of the controller's rigid body to all layers (0x7100f605f0).
+    void setContactAll();
     /// Sets the controller's scale.
     /// The body (0x7100f5e95c) has not been decompiled yet; only its signature is known.
     void setScale(f32 scale);
@@ -133,7 +135,15 @@ public:
     void getRigidBodyTransform(sead::Matrix34f* out) const;
 
 private:
-    u8 _d0[0x110 - 0xd0];  // 0x0d0
+    u8 _d0[0x104 - 0xd0];  // 0x0d0
+
+public:
+    /// Upper bound for the component of the rigid body's velocity along
+    /// CharacterController::mLinearVelocity.
+    /* 0x104 */ f32 mMaxSpeed{};
+
+private:
+    u8 _108[0x110 - 0x108];  // 0x108
 
 public:
     /// Gravity factor applied to the controller's rigid body.
