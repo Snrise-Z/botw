@@ -14,8 +14,8 @@ public:
 
     static FloatSelector* make(const InitArg& arg, s32 value, res::ASResource* resource);
 
-    s32 m39() override;
-    virtual f32 m40(const InitArg& arg, bool flag, f32 value);
+    s32 select() override;
+    virtual f32 getValue(const InitArg& arg, bool flag, f32 value);
 };
 KSYS_CHECK_SIZE_NX150(FloatSelector, 0x18);
 

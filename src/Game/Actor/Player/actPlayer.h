@@ -74,6 +74,9 @@ public:
     /// When @a force is false the sequence is only played if it is not already the current one.
     void switchToAnimSequenceMaybe(const char* name, bool force, f32 blend);
 
+    /// Moves the player back to the position and orientation stored by setRestartBuf().
+    void respawnAtRestartPos();
+
     /// Plays @a name as the lower body animation in slot 0. When @a force is false the animation
     /// is only started if it is not already playing.
     void playSlot0Layer1AS(const char* name, f32 blend, bool force);

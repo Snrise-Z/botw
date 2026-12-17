@@ -34,7 +34,9 @@ public:
     static World* create(const InitArg& arg, sead::Heap* heap);
     static void destroy(World* world);
 
-    bool isInWorld(Object* object) const;
+    /// Returns whether the given object (any chemical object-like instance, e.g. a Chemical or
+    /// a chm::Object) belongs to this world.
+    bool isInWorld(const void* object) const;
 
     u32 getElementHeapSize() const { return mElementHeapSize; }
     void setElementHeapSize(u32 size) { mElementHeapSize = size; }

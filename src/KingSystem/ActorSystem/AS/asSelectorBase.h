@@ -11,32 +11,32 @@ public:
     SelectorBase();
     ~SelectorBase() override;
 
-    bool m8(const InitArg& arg) override;
-    bool m10(const InitArg& arg, res::ASResource* resource, f32 value) override;
-    void m11(const InitArg& arg, res::ASResource* resource, f32 value) override;
-    void m12(const InitArg& arg, res::ASResource* resource, f32 value) override;
-    void m13(const InitArg& arg, res::ASResource* resource, f32 value) override;
-    void m14() override;
-    void m15(const InitArg& arg, res::ASResource* resource, f32 value) override;
-    void m16(const InitArg& arg, res::ASResource* resource, f32 value) override;
-    void m17() override;
-    void m19(const InitArg& arg, res::ASResource* resource, f32 value) override;
-    void m20(const InitArg& arg, res::ASResource* resource, f32 value) override;
-    void m21(const InitArg& arg, res::ASResource* resource, f32 value) override;
-    void m22(const InitArg& arg, res::ASResource* resource) override;
-    s64 m23(const InitArg& arg, res::ASResource* resource) override;
-    void* m24(const InitArg& arg, res::ASResource* resource) override;
-    void* m25(const InitArg& arg, res::ASResource* resource) override;
-    void* m26(const InitArg& arg, res::ASResource* resource) override;
-    void* m27(const InitArg& arg, res::ASResource* resource) override;
-    void m28(const InitArg& arg, res::ASResource* resource, f32 value) override;
-    void m29(const InitArg& arg, res::ASResource* resource, f32 value) override;
-    s64 m30() override;
-    s64 m31(const InitArg& arg, res::ASResource* resource) override;
-    s64 m33() override;
-    void m34() override;
-    void m35(const InitArg& arg, res::ASResource* resource) override;
-    void m36() override;
+    bool init(const InitArg& arg) override;
+    bool update(const InitArg& arg, res::ASResource* resource, f32 value) override;
+    void play(const InitArg& arg, res::ASResource* resource, f32 value) override;
+    void applyFrame(const InitArg& arg, res::ASResource* resource, f32 value) override;
+    void applyRate(const InitArg& arg, res::ASResource* resource, f32 value) override;
+    void finish() override;
+    void updateModel(const InitArg& arg, res::ASResource* resource, f32 value) override;
+    void resetFrame(const InitArg& arg, res::ASResource* resource, f32 value) override;
+    void setFrame() override;
+    void setRate(const InitArg& arg, res::ASResource* resource, f32 value) override;
+    void setEndFrame(const InitArg& arg, res::ASResource* resource, f32 value) override;
+    void setLoopStartFrame(const InitArg& arg, res::ASResource* resource, f32 value) override;
+    void clearLoop(const InitArg& arg, res::ASResource* resource) override;
+    s64 onLeave(const InitArg& arg, res::ASResource* resource) override;
+    bool isReady(const InitArg& arg, res::ASResource* resource) override;
+    void* getAnimation(const InitArg& arg, res::ASResource* resource) override;
+    f32 getBlendFactor(const InitArg& arg, res::ASResource* resource) override;
+    bool isFinished(const InitArg& arg, res::ASResource* resource) override;
+    void addOffsetX(const InitArg& arg, res::ASResource* resource, f32 value) override;
+    void addOffsetY(const InitArg& arg, res::ASResource* resource, f32 value) override;
+    s64 getNextIndex() override;
+    s64 getMaterialAnmIndex(const InitArg& arg, res::ASResource* resource) override;
+    s64 calcBoneMatrixAtFrame() override;
+    void addOffset() override;
+    void stop(const InitArg& arg, res::ASResource* resource) override;
+    void appendDebugInfo() override;
 
 private:
     u32 mNumChildren = 0;        // 0x08
