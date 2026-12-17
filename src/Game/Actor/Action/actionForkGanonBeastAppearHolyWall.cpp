@@ -1,5 +1,10 @@
 #include "Game/Actor/Action/actionForkGanonBeastAppearHolyWall.h"
 
+#include "Game/Actor/Player/actPlayerInfo.h"
+#include "Game/UI/uiUtils.h"
+#include "KingSystem/Utils/MathUtil.h"
+#include "KingSystem/XLink/xlinkSearchAndEmit.h"
+
 namespace uking::action {
 
 ForkGanonBeastAppearHolyWall::ForkGanonBeastAppearHolyWall(const InitArg& arg)
@@ -28,8 +33,38 @@ void ForkGanonBeastAppearHolyWall::loadParams_() {
     getStaticParam(&mBasePos_s, "BasePos");
 }
 
+// NON_MATCHING: the compiler keeps the base position's height in a different class of register
+// and spills the player's height instead, and the original sets up a register before the call to
+// ksys::util::makeMtxFromForwardAndUp() that the callee never reads; the arithmetic, the branches
+// and the calls are identical.
 void ForkGanonBeastAppearHolyWall::calc_() {
-    ksys::act::ai::Action::calc_();
+    const sead::Vector3f player_pos = uking::act::getPlayerPosition();
+    const sead::Vector3f base_pos = *mBasePos_s;
+
+    sead::Vector3f dir = player_pos - base_pos;
+    dir.y = 0.0f;
+    const f32 dist = sead::Mathf::sqrt(dir.x * dir.x + dir.z * dir.z);
+
+    if (dist > *mUiDist_s)
+        uking::ui::showInfoOverlay(46);
+
+    const bool is_valid = mEffect.isValid();
+    if (dist > *mShowDist_s) {
+        if (!is_valid)
+            ksys::xlink::xlinkSearchAndEmit(getActor(), mKeyName_s.cstr(),
+                                            ksys::xlink::SearchType::Both, &mEffect);
+
+        dir.normalize();
+
+        sead::Vector3f pos = base_pos + dir * *mAppearDist_s;
+        pos.y = player_pos.y + *mEffectYOffset_s;
+
+        sead::Matrix34f mtx;
+        ksys::util::makeMtxFromForwardAndUp(&mtx, -dir, sead::Vector3f::ey, pos);
+        mEffect.setMtx(mtx);
+    } else if (is_valid) {
+        mEffect.fadeXLink();
+    }
 }
 
 }  // namespace uking::action
