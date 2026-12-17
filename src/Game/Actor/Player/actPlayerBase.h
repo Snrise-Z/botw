@@ -7,6 +7,7 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 #include "KingSystem/ActorSystem/actPlayerLink.h"
+#include "KingSystem/System/Timer.h"
 
 namespace sead {
 class Controller;
@@ -131,7 +132,6 @@ public:
     static bool runeMgrCheckCanUseStasis(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool runeMgrCheckCanUseSquareBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool runeMgrCheckCanUseRoundBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
-
     /// Returns whether the player referenced by the accessor is pressing the X button to call the
     /// horse. The body (0x710084ef78) has not been decompiled yet; only its signature is known.
     static bool checkControllerX(const ksys::act::ActorLinkConstDataAccess& accessor);
@@ -373,7 +373,14 @@ public:
     // bit 0x20 is set once the equipment change request was handed off to the game.
     u32 mFlags;  // 0xc98
 
-    u8 _c9c[0x50];  // 0xc9c
+    u8 _c9c[0x4];  // 0xc9c
+
+    /// Guards mStateFlags2 while the various player systems update it.
+    sead::CriticalSection mStateLock;  // 0xca0
+    /// Secondary player state flags, protected by mStateLock.
+    u32 mStateFlags2;  // 0xce0
+
+    u8 _ce4[0x8];  // 0xce4
 
     // Bit flags describing the player's current state. Bit 0 is set while a Stain action is
     // active; other bits mark squatting, being in the air, climbing, hanging on a wall, ...
@@ -465,7 +472,10 @@ public:
     /// Set once the wake board physics has been started.
     bool mIsWakeBoardStarted;  // 0x17f1
 
-    u8 _17f2[0x1868 - 0x17f2];  // 0x17f2
+    u8 _17f2[0x1844 - 0x17f2];  // 0x17f2
+    /// Countdown timer used by the player's actions, started from their static time parameters.
+    ksys::Timer mActionTimer;   // 0x1844
+    u8 _1850[0x1868 - 0x1850];  // 0x1850
 
     s32 mMaxLife;     // 0x1868
     f32 mMaxStamina;  // 0x186c

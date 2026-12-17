@@ -48,11 +48,13 @@ protected:
     /* 0x108 */ MessageReceiverBombRegisterMaybe mBombRegisterMaybe;
     /// Set when the bomb has been picked up by another actor.
     /* 0x148 */ MessageReceiverLifted mLifted;
-    // Reserved: zero-initialised by the constructor, never read.
-    /* 0x190 */ s32 _190{};
+    /// Only zero-initialised by the constructor; no function in the binary reads it, so its
+    /// purpose is unknown.
+    /* 0x190 */ u32 _190{};
     /// The rune manager slots that this bomb is registered with, or null while unregistered.
     /* 0x198 */ uking::RuneMgr::RemoteBombSlotsMaybe* mRemoteBombSlots{};
-    /// Set once the bomb's body is keyframed while the bomb is still in the grabbable child.
+    /// Set once the bomb's body is keyframed while the bomb is still in the grabbable child;
+    /// it is only ever written by calc_().
     /* 0x1a0 */ bool mIsBodyKeyframed{};
 };
 KSYS_CHECK_SIZE_NX150(RemoteBomb, 0x1a8);

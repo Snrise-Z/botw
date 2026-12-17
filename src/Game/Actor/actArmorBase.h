@@ -53,10 +53,10 @@ public:
 
     void onEnterCalcInit() override;
     void preCalc() override;
-    void m70() override;
+    void calc() override;
     void postCalc() override;
     int getCalcTiming() override;
-    bool m86() override;
+    bool isVisible() override;
     ksys::act::Chemical* getChemicalStuff() override;
 
     /// Syncs this armor's model and effects with the actor wearing it.

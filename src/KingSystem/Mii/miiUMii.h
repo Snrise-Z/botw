@@ -274,8 +274,14 @@ public:
     Personal::SexAge getSexAge() const { return Personal::SexAge(*personal.sex_age); }
     Personal::Age getAge() const;
     void setKorokValues(const Korok& info);
-    int sub_7100F4BE94() const;
-    int sub_7100F4BF0C() const;
+
+    /// Coarsely-grouped sex/age category (0 = child, 1 = man, 2 = woman, 3 = old) used to select
+    /// the Mii body shape parameters. Gerudo with a mid-aged profile are treated as "man".
+    int getBodyShapeType() const;
+
+    /// Face resource category (0 = "B", 1 = "M", 2 = "W") used to build face resource names such
+    /// as "Face_%s_%s"; children share the "B" category.
+    int getFaceType() const;
 
 private:
     void reset();
