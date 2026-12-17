@@ -48730,7 +48730,7 @@ Address,Quality,Size,Name
 0x000000710079dfc0,U,000200,uking::act::actorHasTgtBody
 0x000000710079e088,U,000180,uking::act::ActorAtk::makeForActor
 0x000000710079e13c,U,000156,uking::act::ActorAtk::updateTgtBodyLayerByASHoldEvent
-0x000000710079e1d8,U,000004,uking::act::ActorAtk::m8_null
+0x000000710079e1d8,U,000004,uking::act::ActorAtk::nullsub_710079e1d8
 0x000000710079e1dc,U,000124,uking::act::ActorAtk::collectAttackHits
 0x000000710079e258,O,000024,_ZNK5uking3act8ActorAtk16getNumAttackInfoEv
 0x000000710079e270,O,000024,_ZNK5uking3act8ActorAtk22getNumSensorAttackInfoEv
