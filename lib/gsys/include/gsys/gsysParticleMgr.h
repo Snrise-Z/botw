@@ -29,19 +29,11 @@ public:
 
     nn::vfx::System* getNnVfxSystem() const { return mPtclSystem; }
 
-    /// Binds the particle system's custom shader textures to the draw context of the argument;
-    /// installed by the effect system.
-    using SetTexturesCallback = void (*)(nn::vfx::System*, const ParticleDrawArg*);
-
     /// True if the given particle groups have to be drawn for the given pass mask.
     bool isNeedDraw(const s32* groups, s32 count, u32 mask) const;
     /// Draws the given particle groups.
     void drawList(agl::DrawContext* draw_context, const s32* groups, s32 count, u32 mask,
                   const ParticleDrawArg* arg, bool param) const;
-    /// Draws the particles of the argument with the compute-shader emitter of the batch
-    /// calculation.
-    void BatchCalculationStreamOutEmitter(agl::DrawContext* draw_context,
-                                          const ParticleDrawArg* arg, u32 mask);
 
     /// The render flags of the particle system.
     enum class Flag : u32 {
@@ -69,9 +61,7 @@ private:
     /* 0x0028 */ sead::ptcl::PtclSystem* mPtclSystem;
     /* 0x0030 */ u8 _30[0xd7d0 - 0x30];
     /* 0xd7d0 */ sead::TypedBitFlag<Flag, u32> mFlags;
-    /* 0xd7d4 */ u8 _d7d4[0xd830 - 0xd7d4];
-    /* 0xd830 */ SetTexturesCallback mSetTexturesCallback;
-    /* 0xd838 */ u8 _d838[0xd840 - 0xd838];
+    /* 0xd7d4 */ u8 _d7d4[0xd840 - 0xd7d4];
 };
 
 }  // namespace gsys
