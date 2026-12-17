@@ -88,7 +88,7 @@ bool GiantArmor::canWakeUp_() {
     return true;
 }
 
-ksys::act::Actor* GiantArmor::m31() {
+ksys::act::Actor* GiantArmor::getAttachedActor() {
     return sead::DynamicCast<ksys::act::Actor>(mOwnerLink.getProc(nullptr, nullptr));
 }
 

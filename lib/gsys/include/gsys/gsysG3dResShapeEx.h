@@ -109,6 +109,9 @@ public:
 
     AssignInfo* getAssignInfo(int index) { return &mAssignInfos[index]; }
 
+    /// The display list that holds the shape's instance draw commands.
+    agl::DisplayList* getDisplayLists() const { return mDisplayLists; }
+
 private:
     friend class G3dResModelEx;
 

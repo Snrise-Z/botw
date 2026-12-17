@@ -26,9 +26,15 @@ public:
     }
 
 private:
-    void* _08;                                                      // 0x08
+    /// The local light map object owned by this dynamic environment info.
+    agl::lght::LocalLightMapObj* mLocalLightMapObj;  // 0x08
+    /// The local light map object of another model that this model refers to.
     const agl::lght::LocalLightMapObj* mReferenceLocalLightMapObj;  // 0x10
-    u16 mFlags;                                                     // 0x18
+    /// Update requests: bit 1 is set while the light probe data has to be refreshed, bit 2 while
+    /// the light map parameters have to be sent to the GPU.
+    u8 mFlags;  // 0x18
+    /// Index of the light map this model is assigned to; -1 while none is assigned.
+    s8 mLightMapIndex;  // 0x19
 };
 
 KSYS_CHECK_SIZE_NX150(ModelDynamicEnvInfo, 0x20);

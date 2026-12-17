@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -17,6 +19,9 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Writes the just-avoid origin transform (position and forward direction) to @a mtx.
+    virtual void calcJustAvoidMtx(sead::Matrix34f* mtx);
 
     // static_param at offset 0x20
     const int* mWeaponIdx_s{};
