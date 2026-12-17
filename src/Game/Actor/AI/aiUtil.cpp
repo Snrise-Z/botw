@@ -10,20 +10,34 @@
 #include "Game/Actor/AI/aiBokoblinRestraint.h"
 #include "Game/Actor/AI/aiBowShoot.h"
 #include "Game/Actor/AI/aiBreathAttackEnemyBattle.h"
+#include "Game/Actor/AI/aiChemicalWeaponRoot.h"
+#include "Game/Actor/AI/aiCliffStopEnemyNormal.h"
+#include "Game/Actor/AI/aiDomesticNormal.h"
+#include "Game/Actor/AI/aiDragonFireRoot.h"
+#include "Game/Actor/System/actBodyHit.h"
 #include "Game/Actor/actActorInstParams.h"
 #include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actBullet.h"
+#include "Game/Actor/actDragonChallengeMgr.h"
 #include "Game/Actor/actEnemy.h"
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/Profiles/actWeaponBase.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorCreator.h"
 #include "KingSystem/ActorSystem/actActorHeapUtil.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actActorParts.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/ActorSystem/actBaseProc.h"
+#include "KingSystem/ActorSystem/actChemical.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
+#include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/Map/mapRailMover.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/Physics/System/physRayCastBodyQuery.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectAttack.h"
 #include "KingSystem/Utils/MathUtil.h"
@@ -32,6 +46,12 @@ namespace uking::ai {
 
 /// Used by the "or empty" target-link accessors when the actor has no target.
 ksys::act::BaseProcLink sEmptyTargetLink;
+
+namespace {
+// XLink property and event used to drive the chemical weapon's power effects.
+constexpr u32 cXLinkPropertyChemicalPower = 27;
+constexpr s32 cXLinkEventChemicalPower = 28;
+}  // namespace
 
 const sead::Vector3f* getEnemyTargetCenterPos(ksys::act::Actor* actor) {
     auto* enemy = sead::DynamicCast<uking::act::Enemy>(actor);
@@ -294,6 +314,167 @@ void addExplosionInstParams(BreathAttackEnemyBattle* ai, uking::act::ActorInstPa
     inst->add(static_cast<f32>(*ai->mEnlargeTime_s), "ScaleTime");
     inst->add(actor->getParam()->getRes().mGParamList->getAttack()->mRange.ref(), "Range");
     ksys::act::ActorCreator::addScale(inst, *ai->mBreathSize_s);
+}
+
+// NON_MATCHING: pure codegen difference. The original keeps the two components of the direction
+// vector in general-purpose registers across the calculations, while this build keeps them in
+// callee-saved floating point registers; all arithmetic and the result are identical.
+bool getAngleToChargingPlayerBodyHit(DomesticNormal* ai, f32* out_angle) {
+    const s32 num_body_hits = uking::act::getNumBodyHitsForActor(ai->getActor());
+
+    for (s32 i = 0; i < num_body_hits; ++i) {
+        auto* hit = uking::act::getBodyHit(ai->getActor(), i);
+        if (!hit)
+            continue;
+        if (!ksys::act::isPlayerProfile(&hit->mLink))
+            continue;
+
+        ksys::act::ActorLinkConstDataAccess accessor;
+        if (!ksys::act::acquireActor(&hit->mLink, &accessor))
+            continue;
+
+        // The player must be moving towards the actor, fast enough to stagger it.
+        const sead::Vector2f vel_delta(
+            ksys::act::acc::getVelocity(accessor).x - ai->getActor()->getVelocity().x,
+            ksys::act::acc::getVelocity(accessor).z - ai->getActor()->getVelocity().z);
+        sead::Vector2f delta(accessor.getActorMtx().getTranslation().x -
+                                 ai->getActor()->getMtx().getTranslation().x,
+                             accessor.getActorMtx().getTranslation().z -
+                                 ai->getActor()->getMtx().getTranslation().z);
+        if (vel_delta.dot(delta) * (1.0f / delta.length()) < -*ai->mStaggerVelocityThreshold_s) {
+            // Angle between the actor's front direction and the direction towards the player,
+            // signed by the side the player is on.
+            sead::Vector2f dir;
+            if (auto* controller = ai->getActor()->getCharacterController()) {
+                dir.set(controller->mVelocity.x, controller->mVelocity.z);
+            } else {
+                sead::Vector3f front = ai->getActor()->getMtx().getBase(2);
+                front.y = 0.0f;
+                front.normalize();
+                dir.set(front.x, front.z);
+            }
+
+            delta.normalize();
+            const f32 dot = dir.dot(delta);
+            const f32 angle =
+                sead::Mathf::rad2deg(sead::Mathf::acos(sead::Mathf::clamp(dot, -1.0f, 1.0f)));
+            const f32 cross = dir.cross(delta);
+            *out_angle = angle * (cross >= 0.0f ? 1.0f : -1.0f);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void getGroundPosAheadOfActor(CliffStopEnemyNormal* ai, sead::Vector3f* out_pos, f32 dist) {
+    namespace phys = ksys::phys;
+
+    auto* actor = ai->getActor();
+    const sead::Vector3f pos = actor->getMtx().getTranslation();
+
+    phys::RayCastBodyQuery query(nullptr, phys::GroundHit::HitAll);
+
+    const sead::Vector3f ahead = pos + actor->getMtx().getBase(2) * dist;
+    const sead::Vector3f up = actor->getMtx().getBase(1);
+    query.setStartAndEnd(ahead + up, ahead - up * 8.0f);
+    query.enableLayer(phys::ContactLayer::EntityGround);
+    query.enableLayer(phys::ContactLayer::EntityGroundRough);
+    query.enableLayer(phys::ContactLayer::EntityGroundObject);
+
+    if (query.worldRayCast(phys::ContactLayerType::Entity))
+        query.getHitPosition(out_pos);
+}
+
+// NON_MATCHING: pure codegen difference. This build materialises the XLink event value by
+// converting the byte flag to a boolean (a comparison followed by a conditional set), whereas the
+// original passes the stored byte through unchanged; the value handed to xlinkEventOn is the same.
+void updateWeaponChemicalEnergyAS(ChemicalWeaponRoot* ai) {
+    auto* weapon = sead::DynamicCast<uking::act::Weapon>(ai->getActor());
+    if (!weapon)
+        return;
+
+    auto* as_list = weapon->getASList();
+    if (!as_list)
+        return;
+
+    auto* parent = weapon->getParentActor();
+    if (parent) {
+        // Hide the charge effect while the parent actor is burning.
+        if (auto* chemical = parent->getChemicalStuff()) {
+            if (chemical->mElementState == 1) {
+                as_list->invokeSequenceFunction(0, 1, &ksys::as::Sequence::setModelEffectAmount,
+                                                0.0f);
+                return;
+            }
+        }
+
+        // An enemy that is interested in the weapon (bit 16) resets the charge effect.
+        if (ksys::act::isEnemyProfile(parent)) {
+            auto* enemy = sead::DynamicCast<uking::act::Enemy>(parent);
+            if (enemy && enemy->mInterestTargetFlags.isOnBit(16)) {
+                if (ai->mChemicalASState == 2)
+                    return;
+
+                as_list->resetSequence(0, 1, true);
+                ai->mChemicalASState = 2;
+                return;
+            }
+        }
+    }
+
+    as_list->invokeSequenceFunction(0, 1, &ksys::as::Sequence::setModelEffectAmount, 1.0f);
+
+    if (!weapon->mChemicalEnergy)
+        return;
+
+    const s32 max_energy =
+        static_cast<s32>(uking::act::getChemicalEnergyMax(weapon->mChemicalEnergy));
+    if (max_energy < 1)
+        return;
+
+    f32 energy = 0.0f;
+    if (weapon->mChemicalEnergy)
+        energy = weapon->mChemicalEnergy->mEnergy;
+    const f32 ratio = energy / static_cast<f32>(max_energy);
+
+    if (ratio >= 1.0f) {
+        if (ai->mChemicalASState != 1) {
+            if (as_list->hasAS("ChemFull"))
+                as_list->startAnimationMaybe(-1.0f, -1.0f, "ChemFull", 0, 1, true);
+            ai->mChemicalASState = 1;
+        }
+    } else {
+        if (ai->mChemicalASState != 0) {
+            if (as_list->hasAS("ChemCharge"))
+                as_list->startAnimationMaybe(-1.0f, -1.0f, "ChemCharge", 0, 1, true);
+            ai->mChemicalASState = 0;
+        }
+        as_list->setSequenceValue(0, 1, ratio);
+    }
+
+    bool power_on = weapon->hasChemicalEnergyForUse();
+    if (!power_on)
+        power_on = ai->mIsChemicalOffensive;
+    weapon->setXLinkPropertyValue(cXLinkPropertyChemicalPower, ratio, false);
+    weapon->xlinkEventOn(cXLinkEventChemicalPower, power_on, false);
+}
+
+void registerDragonToChallengeMgr(DragonFireRoot* ai) {
+    if (!act::DragonChallengeMgr::instance())
+        return;
+
+    if (act::DragonChallengeMgr::instance()->incrementActiveCount() == 0) {
+        ksys::gdt::setFlag_BalladOfHeroRito_Dragon_Passing(false, false);
+        if (act::DragonChallengeMgr::instance())
+            act::DragonChallengeMgr::instance()->setAllStateFlags(false);
+    }
+
+    auto* mgr = act::DragonChallengeMgr::instance();
+    const bool effect = ksys::gdt::getFlag_BalladOfHeroRito_DragonEffect(false);
+    const bool success = ksys::gdt::getFlag_BalladOfHeroRito_DragonSuccess(false);
+    mgr->setStateFlag(0, effect && !success);
+    act::DragonChallengeMgr::instance()->clearDropWait();
 }
 
 }  // namespace uking::ai

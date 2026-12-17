@@ -8,6 +8,13 @@
 
 namespace uking::action {
 
+/// Manages the pool of actors created by this action.
+///
+/// init_() creates the pool for the actor type named by the "CreateGrudgeName" parameter, up to
+/// "MaxNum" entries. When a create-at-matrix message arrives, handleMessage_() places one entry of
+/// the pool at the matrix that came with the message, and calc_() keeps updating the placement of
+/// the pool's entries. leave_() resets every entry; the pool itself is deleted before the actor is
+/// deleted.
 class ForkGanonAscendingCreateManage : public ksys::act::ai::Action {
     SEAD_RTTI_OVERRIDE(ForkGanonAscendingCreateManage, ksys::act::ai::Action)
 public:
@@ -34,7 +41,8 @@ protected:
     uking::act::ActorPool mActorPool;
     // 0x48
     MessageReceiverCreateAtMtx mReceiver;
-    // 0xb0: not read by any decompiled function yet, only cleared by the constructor.
+    // 0xb0: word after the receiver that no function of this class reads; the constructor only
+    // zero-initialises it, so its purpose is unknown.
     s32 _b0{};
 };
 KSYS_CHECK_SIZE_NX150(ForkGanonAscendingCreateManage, 0xb8);
