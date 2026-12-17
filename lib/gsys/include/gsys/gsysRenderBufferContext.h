@@ -63,6 +63,7 @@ public:
         };
 
     private:
+        friend class ModelSceneBuffer;
         friend class ModelSceneContext;
         friend class VfxDrawProcedural;
 
@@ -101,6 +102,9 @@ public:
         u64 _3870;                         // 0x3870
     };
     KSYS_CHECK_SIZE_NX150(Context, 0x3878);
+
+    /// Clears the render buffers of the screen buffer that is drawn for the given view index.
+    void clear(s32 view_index);
 
     /// Returns the screen buffer context that is drawn for the given view index; an out-of-range
     /// index selects the first context.
