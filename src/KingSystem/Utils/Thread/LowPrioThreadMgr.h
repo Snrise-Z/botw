@@ -49,7 +49,9 @@ public:
     bool submitRequest(const LowPrioThreadMgr::Request& request);
     void pauseAllTasks();
     void resumeAllTasks();
-    void sub_710127AC40();
+    /// Notified at the end of the stage-unload teardown of the placement data.
+    /// The shipped implementation does nothing.
+    void onStageUnload();
 
 private:
     sead::Buffer<CoreThreadTask> mCoreThreadTasks{};
