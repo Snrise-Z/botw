@@ -20,6 +20,9 @@ public:
     /// Turns the element off again.
     void resetElementState();
 
+    /// Sets the remaining chemical energy back to zero.
+    void resetEnergy();
+
     /// Restores the chemical's default state and releases its sub-objects.
     void reset();
 
