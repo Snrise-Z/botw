@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionSystemSleep.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 SystemSleep::SystemSleep(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +13,7 @@ bool SystemSleep::init_(sead::Heap* heap) {
 }
 
 void SystemSleep::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mActor->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
 }
 
 void SystemSleep::leave_() {

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "KingSystem/System/UI/seadMaskControllerWrapper.h"
+#include <controller/seadMaskControllerWrapper.h>
 
 // The eui UI controller that drives the on-screen cursor and buttons.
 namespace eui {

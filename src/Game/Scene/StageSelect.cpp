@@ -6,13 +6,118 @@
 
 #include <gsys/gsysSystemTask.h>
 
+#include "Game/E3Mgr.h"
 #include "Game/Scene/gameScene.h"
 
 #include "Game/DebugLayer.h"
+#include "KingSystem/Framework/frmState.h"
+#include "KingSystem/Sound/sndSound.h"
 #include "KingSystem/System/Revision.h"
 #include "KingSystem/Volante/vltLayerMgrTask.h"
 
 namespace uking {
+
+namespace {
+
+/// Time limits (in seconds) that the demo modes get, indexed by the kind of playable demo that
+/// the selected stage-select entry belongs to (1st or 2nd playable).
+const s32 sDemoTimeLimits[] = {900, 1200};
+
+}  // namespace
+
+// NON_MATCHING: the same operations are performed in the same order, but the compiler lowers the
+// command dispatch as a chain of range tests instead of a jump table, and it allocates the page
+// and item pointers to different registers and schedules the inlined string scans differently.
+// Only instruction selection, register allocation and scheduling differ.
+void StageSelect::activeRun() {
+    mMenu.runStateMachine();
+
+    const s32 command = mMenu.getDebugMenu().getCurrentItemIndex();
+
+    switch (command) {
+    case 1: {
+        ksys::ui::playSound("TitleStartPressed", nullptr);
+
+        auto* page = mMenu.getDebugMenu().getCurrentPage();
+        auto* menu_page = static_cast<sead::DebugMenuPage<sead::DebugMenuItem>*>(page);
+
+        if (menu_page->getPageType() == 2) {
+            sead::IsDerivedFrom<sead::DebugMenuPage<sead::DebugMenuItem>>(page);
+        } else if (menu_page->getPageType() != 0) {
+            // Build the name of the stage that the selected entry belongs to by joining the names
+            // of the pages that were navigated into and of the selected entry.
+            mStageName.clear();
+
+            const auto& page_stack = mMenu.getDebugMenu().getPageStack();
+            for (auto it = page_stack.begin(); it != page_stack.end(); ++it) {
+                auto* stacked_page = static_cast<sead::DebugMenuPage<sead::DebugMenuItem>*>(&*it);
+                if (stacked_page->getName() == "top_page")
+                    continue;
+                if (stacked_page->getName() == "Stage_select")
+                    continue;
+
+                mStageName.append(stacked_page->getName().getPart(3));
+                mStageName.append("/");
+            }
+
+            if (page != nullptr &&
+                sead::IsDerivedFrom<sead::DebugMenuPage<sead::DebugMenuItem>>(page)) {
+                if (menu_page->getName() != "Stage_select") {
+                    mStageName.append(menu_page->getName().getPart(3));
+                    mStageName.append("/");
+                }
+
+                if (sead::DebugMenuItemBase* item = menu_page->getCurrentItem())
+                    mStageName.append(item->mName);
+            }
+
+            mStateMachine->changeState(&ksys::frm::sNullState);
+        }
+        break;
+    }
+    case 3:
+    case 4:
+        ksys::ui::playSound("TitleCursorDecide", nullptr);
+        break;
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+        ksys::ui::playSound("TitleCursorMove", nullptr);
+        break;
+    default:
+        break;
+    }
+
+    // The cursor-move and cursor-decide commands may show the "press a" hint.
+    if (command != 1 && (mFrameCount & 0x10) == 0) {
+        // The demo check below is only performed for its side effects; the resulting string is not
+        // shown anywhere.
+        E3Mgr::instance()->isDemoMode();
+
+        sead::FixedSafeString<128> str;
+        str.format("press a");
+    }
+
+    ++mFrameCount;
+
+    // Select the demo time limit that matches the playable demo of the selected entry.
+    s32 demo_type = 2;
+    if (auto* page = mMenu.getDebugMenu().getCurrentPage()) {
+        if (sead::IsDerivedFrom<sead::DebugMenuPage<sead::DebugMenuItem>>(page)) {
+            auto* menu_page = static_cast<sead::DebugMenuPage<sead::DebugMenuItem>*>(page);
+            if (sead::DebugMenuItemBase* item = menu_page->getCurrentItem()) {
+                if (item->mName.endsWith("1st Playable"))
+                    demo_type = 0;
+                else if (item->mName.endsWith("2nd Playable"))
+                    demo_type = 1;
+            }
+        }
+    }
+
+    if (demo_type != 2 && E3Mgr::instance() != nullptr && E3Mgr::instance()->isDemoMode())
+        E3Mgr::instance()->setDemoTimeLimit(sDemoTimeLimits[demo_type]);
+}
 
 // NON_MATCHING: the same operations are performed in the same order, but the compiler holds the
 // heap argument in a different place and schedules the allocations, the string temporaries and
