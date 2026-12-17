@@ -16,6 +16,10 @@ public:
     void loadParams_() override;
 
 protected:
+    /// Empty virtual hook shared with the other rail-move AIs; it is never called by the
+    /// decompiled code and its body is empty (same slot as BezierRailMove::setupRailMove).
+    virtual void setupRailMove();
+
     // static_param at offset 0x38
     const float* mOnRailDistance_s{};
     // static_param at offset 0x40
