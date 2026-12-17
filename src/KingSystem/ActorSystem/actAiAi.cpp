@@ -402,26 +402,26 @@ void Ais::setFactories(int count, AiFactory* factories) {
 
 sead::Buffer<AiFactory> Ais::sFactories;
 
-void Ai::changeAS(const char* as_name, bool b, int x, int y) {
+void Ai::changeAS(const char* name, bool is_ignore_same, int set_idx, int seq_idx) {
     auto* as = mActor->getASList();
     if (!as)
         return;
 
-    // With @a b set the animation is only (re)started if it is not already playing.
-    if (b) {
-        if (as->getCurrentASName(x, y) == as_name)
+    // With is_ignore_same set the animation is only (re)started if it is not already playing.
+    if (is_ignore_same) {
+        if (as->getCurrentASName(set_idx, seq_idx) == name)
             return;
     }
 
-    as->startAnimationMaybe(-1.0f, -1.0f, sead::SafeString(as_name), x, y, true);
+    as->startAnimationMaybe(-1.0f, -1.0f, sead::SafeString(name), set_idx, seq_idx, true);
 }
 
-bool Ai::checkAS(int x, int y) {
+bool Ai::checkAS(int set_idx, int seq_idx) {
     auto* as = mActor->getASList();
     if (!as)
         return true;
 
-    return as->isASFinished(x, y);
+    return as->isASFinished(set_idx, seq_idx);
 }
 
 }  // namespace ksys::act::ai
