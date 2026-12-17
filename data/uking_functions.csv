@@ -58288,12 +58288,12 @@ Address,Quality,Size,Name
 0x00000071009d92e8,O,000280,_ZN5uking2ui15ScreenAppCamera13shootingEnterEv
 0x00000071009d9400,M,000232,_ZN5uking2ui15ScreenAppCamera11shootingRunEv
 0x00000071009d94e8,U,000972,uking::ui::ScreenAppCamera::calledFromM159
-0x00000071009d98b4,U,000004,uking::ui::ScreenAppCamera::shootingLeave
+0x00000071009d98b4,O,000004,_ZN5uking2ui15ScreenAppCamera13shootingLeaveEv
 0x00000071009d98b8,U,000368,uking::ui::ScreenAppCamera::checkPictureEnter
 0x00000071009d9a28,U,000036,uking::ui::ScreenAppCamera::checkPictureRun
 0x00000071009d9a4c,U,000140,uking::ui::ScreenAppCamera::checkPictureLeave
 0x00000071009d9ad8,U,000348,
-0x00000071009d9c34,U,000012,uking::ui::ScreenAppCamera::getLayoutName_
+0x00000071009d9c34,O,000012,_ZNK5uking2ui15ScreenAppCamera14getLayoutName_Ev
 0x00000071009d9c40,U,000276,uking::ui::ScreenAppCamera::doBuildLayout_
 0x00000071009d9d54,U,002476,uking::ui::ScreenAppCamera::initializeImpl
 0x00000071009da700,U,000232,uking::ui::countChildPanesByNamePrefix
