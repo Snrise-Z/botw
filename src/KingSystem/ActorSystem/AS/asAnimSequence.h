@@ -23,6 +23,8 @@ public:
         SequenceHolder() = default;
 
     private:
+        // Zero-initialised by AnimSequence::init(); none of them is read by the decompiled code
+        // yet, so they keep their offset names.
         void* _0 = nullptr;
         sead::FixedSafeString<64> mName;
         u32 _60 = 0;
@@ -46,14 +48,12 @@ private:
     /// The AS list whose sequences drawScene() updates.
     ASList* mASList = nullptr;                       // 0x70
     DebugMessage mDebugMessage{"アニメシーケンス"};  // 0x78
-    void* _108 = nullptr;                            // 0x108
-    void* _110 = nullptr;                            // 0x110
-    SequenceHolder* mHolder = nullptr;               // 0x118
-    // Bit 0 selects whether drawScene() runs; zeroed as one 32-bit word in the original.
-    u8 mFlags = 0;  // 0x120
-    u8 _121 = 0;    // 0x121
-    u8 _122 = 0;    // 0x122
-    u8 _123 = 0;    // 0x123
+    // Zero-initialised by createInstance(); neither is read by the decompiled code yet.
+    void* _108 = nullptr;               // 0x108
+    void* _110 = nullptr;               // 0x110
+    SequenceHolder* mHolder = nullptr;  // 0x118
+    /// Bit 0 selects whether drawScene() runs; zero-initialised as a whole word.
+    u32 mFlags = 0;  // 0x120
 };
 KSYS_CHECK_SIZE_NX150(AnimSequence, 0x128);
 
