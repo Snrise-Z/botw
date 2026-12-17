@@ -10,6 +10,8 @@ bool KorokRailMove::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
 
+void KorokRailMove::setupRailMove() {}
+
 void KorokRailMove::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Ai::enter_(params);
 }

@@ -28101,7 +28101,7 @@ Address,Quality,Size,Name
 0x000000710045ba20,U,000580,uking::ai::KorokRailMove::changeToMoveToStopPoint
 0x000000710045bc64,O,000004,_ZN5uking2ai13KorokRailMove6leave_Ev
 0x000000710045bc68,O,000156,_ZN5uking2ai13KorokRailMove11loadParams_Ev
-0x000000710045bd04,U,000004,uking::ai::KorokRailMove::m34
+0x000000710045bd04,O,000004,_ZN5uking2ai13KorokRailMove13setupRailMoveEv
 0x000000710045bd08,U,000016,uking::ai::KorokRailMove::isRailBezier
 0x000000710045bd18,U,000412,uking::ai::KorokRailMove::changeToStop
 0x000000710045beb4,U,000416,uking::ai::KorokRailMove::changeToGoToRail
