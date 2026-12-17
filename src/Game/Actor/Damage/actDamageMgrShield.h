@@ -17,7 +17,7 @@ public:
 
     void setLifeDamage(f32 damage) override;
     s32 getLifeDamage() override;
-    bool m53() override;
+    bool isShieldDamageApplied() override;
 
 private:
     /// Damage dealt while the shield is being ridden on the ground.

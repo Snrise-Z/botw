@@ -99,6 +99,7 @@ target_sources(uking PRIVATE
   actPriestBossAttackSelector.h
   actRagdollHelper.h
   actRideable.h
+  actRideableBase.cpp
   actRideableBase.h
   actRoot7.h
   actSharpWeaponAddParam.h

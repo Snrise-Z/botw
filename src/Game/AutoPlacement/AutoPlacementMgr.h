@@ -174,8 +174,12 @@ private:
     /* 0x171e48 */ sead::Atomic<s32> mRefCount{};
     /// Reference counts that hold off the per-type spawn suppression timer.
     /* 0x171e4c */ sead::Atomic<u32> mStopCount[7]{};
+
+public:
     /// Frames for which the corresponding auto placement type stays suppressed.
     /* 0x171e68 */ s8 mStopTimer[7]{};
+
+private:
     /* 0x171e70 */ sead::PtrArrayImpl mPtrArrays[8];
     /* 0x171ef0 */ AutoPlacementInfo mNonAutoPlacementInfo{"NonAutoPlacement", 7,
                                                            sNonAutoPlacementAreaNames};
