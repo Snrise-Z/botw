@@ -10,7 +10,8 @@
 
 namespace sead {
 class Controller;
-}
+class Heap;
+}  // namespace sead
 
 namespace ksys::act {
 class ActorLinkConstDataAccess;
@@ -173,7 +174,7 @@ public:
     virtual void m154();                                                             // 0x4d0
     virtual void m155();                                                             // 0x4d8
     virtual void m156();                                                             // 0x4e0
-    virtual void m157();                                                             // 0x4e8
+    virtual bool createDamageMgr(sead::Heap* heap);                                  // 0x4e8
     virtual void m158();                                                             // 0x4f0
     virtual void m159();                                                             // 0x4f8
     virtual void m160();                                                             // 0x500

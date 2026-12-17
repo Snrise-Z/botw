@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "KingSystem/Chemical/chmElementBase.h"
 #include "KingSystem/Chemical/chmElementName.h"
 #include "KingSystem/Chemical/chmElementUserTag.h"
@@ -21,53 +22,55 @@ public:
     Element(const ElementName& name, sead::Heap* heap, bool flag);
     ~Element() override;
 
-    virtual void m2() override;
-    virtual void m3() override;
-    virtual void m4() override;
-    virtual void m5() override;
-    virtual void m6() override;
-    virtual void m7() override;
-    virtual void m8() override;
+    void updateOwnerCenter() override;
+    void update(f32 value) override;
+    void setTransform(const sead::Matrix34f& matrix) override;
+    void getTransform(sead::Matrix34f* matrix) const override;
+    const sead::Vector3f& getCenter() const override;
+    f32 getHeight() const override;
+    void refresh() override;
     /// Whether the element is updated even while the chemical world defers normal element updates;
     /// an element whose dynamic flag is set also gets its update mode selected differently. The
-    /// original returns true when the element has been emitted and the emitted object's field at
+    /// original returns true when the element has been emitted and the element instance's field at
     /// offset 0x78 is 1.
-    virtual bool isDynamicElement() override;
-    virtual void m10() override;
+    bool isDynamicElement() override;
+    bool isAddedToWorld() const override;
     /// Updates the debug colour of the element's rigid body from the per-element-type debug colour
     /// tables.
-    virtual void updateDebugColor() override;
-    virtual void m12() override;
-    virtual void m13() override;
-    virtual void m14() override;
-    virtual void m15() override;
-    virtual void m16() override;
-    virtual void m17() override;
+    void updateDebugColor() override;
+    void setActive(bool active) override;
+    f32 calcInteractionMaybe(f32* out, const sead::Vector3f* position,
+                             const ObjectHolder* holder) override;
+    f32 calcDirectionMaybe(sead::Vector3f* out, const sead::Vector3f* position) override;
+    f32 calcReactionMaybe(sead::Vector3f* out, const sead::Vector3f* position,
+                          const ObjectHolder* holder, f32 value) override;
+    f32 getReactionRate() override;
+    f32 getReactionRateMaybe() override;
     /// Whether the element contributes a wind effect to the chemical objects it overlaps.
-    /// The original returns false; wind elements override it.
-    virtual bool hasWindInfluence() override;
-    virtual void m19() override;
-    virtual void m20() override;
-    virtual void m21() override;
-    virtual void m22() override;
-    virtual void m23() override;
-    virtual void m24() override;
-    virtual void m25() override;
+    /// The original returns true for wind elements only.
+    bool hasWindInfluence() override;
+    f32 calcDistanceMaybe(const ObjectHolder* holder) override;
+    f32 getElementRateMaybe() override;
+    void applyToOtherMaybe(const ObjectHolder* holder) override;
+    f32 getVolume() const override;
+    f32 getScaledVolumeMaybe() override;
+    f32 getRadius() const override;
+    s32 getStateMaybe() const override;
     /// Returns the element's power level: 1 for the default level and 2 for stronger elements.
-    virtual u32 getPowerLevel() override;
-    virtual void m29() override;
-    virtual void m30() override;
-    virtual void m31() override;
+    u32 getPowerLevel() override;
+    void emit(const ElementName& name, sead::Heap* heap) override;
+    void removeFromWorld() override;
+    void removeFromWorldAndResetLinks() override;
     /// Marks the element as released, detaches its physics user tag and immediately removes its
     /// rigid body from the physics world; the create functions call this on failure right before
     /// deleting the element.
-    virtual void destroy() override;
-    virtual void m33() override;
-    virtual void m34() override;
-    virtual void m35() override;
-    virtual void m36() override;
-    virtual void m37() override;
-    virtual void m38() override;
+    void destroy() override;
+    void emitToWorldMaybe(bool first, bool second, bool third) override;
+    void markInstance() override;
+    void onUpdate(f32 value) override;
+    void onRefresh() override;
+    bool isDetachedMaybe() override;
+    void onShutdown() override;
 
     /// Registers the element with the chemical world.
     void emitWrap(const ElementName& name, World* world);

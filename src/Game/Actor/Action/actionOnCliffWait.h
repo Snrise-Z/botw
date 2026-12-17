@@ -24,6 +24,8 @@ protected:
     const float* mAngReduceRatio_s{};
     // static_param at offset 0x30
     sead::SafeString mASName_s{};
+    // 0x40: motion state saved in enter_() and restored in leave_()
+    u32 mPrevState{};
 };
 
 }  // namespace uking::action
