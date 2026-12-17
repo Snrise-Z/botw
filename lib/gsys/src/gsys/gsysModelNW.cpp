@@ -1,14 +1,35 @@
 #include "gsys/gsysModelNW.h"
 
+#include <detail/aglPrivateResource.h>
 #include <g3d/aglMaterialObj.h>
 #include <heap/seadHeap.h>
 #include <heap/seadHeapMgr.h>
+#include <nn/g3d/MaterialObjData.h>
 #include <nn/g3d/SkeletonObj.h>
+#include <prim/seadSafeString.h>
 
+#include "gsys/gsysG3dResMaterialEx.h"
 #include "gsys/gsysModelDynamicEnvInfo.h"
+#include "gsys/gsysModelRenderState.h"
 #include "gsys/gsysModelUnitDrawArray.h"
+#include "nn/g3d/ModelObjResView.h"
+#include "nn/g3d/ModelObjView.h"
+#include "nn/g3d/ResMaterialData.h"
+#include "nn/g3d/ResModelData.h"
+#include "nn/g3d/ShapeObj.h"
 
 namespace gsys {
+
+namespace {
+
+/// Returns the gsys extension that is attached to the material at \a material_idx.
+const G3dResMaterialEx* getMaterialEx(const nn::g3d::ModelObj& model_obj, int material_idx) {
+    const auto* material_obj = model_obj.GetMaterialObj(material_idx);
+    const auto* data = reinterpret_cast<const nn::g3d::MaterialObjData*>(material_obj);
+    return static_cast<const G3dResMaterialEx*>(data->mResMaterial->mEx);
+}
+
+}  // namespace
 
 ModelNW::CreateArg::CreateArg() {
     mResModel = nullptr;
@@ -218,6 +239,227 @@ sead::Matrix34f* ModelNW::getBoneWorldMatrixPtr(int bone_idx) const {
 void ModelNW::calcBounding() {
     if ((mFlags & 2) != 0 && mUnitBoundPtr != &mUnitBound)
         calcBounding_();
+}
+
+const agl::lght::LocalLightMapObj* ModelNW::getReferenceLocalLightMapObj() const {
+    if (!mDynamicEnvInfo)
+        return nullptr;
+    return mDynamicEnvInfo->getReferenceLocalLightMapObj();
+}
+
+ModelRenderUnit* ModelNW::getModelRenderUnit(int idx) {
+    return mRenderUnits[idx];
+}
+
+const ModelRenderUnit* ModelNW::getModelRenderUnit(int idx) const {
+    return mRenderUnits[idx];
+}
+
+// NON_MATCHING: the temporaries of the material lookup and of the option bit are allocated to
+// different registers and the jump table address is loaded before the material pointer; the
+// values that are computed are identical.
+bool ModelNW::isDefaultRenderOptionEnabled(int material_idx, ModelEnum::RenderOption option) const {
+    const u32 option_index = static_cast<u32>(option);
+    bool enabled = (mMaterialInfo[material_idx].mRenderOptionMask & (1u << option_index)) != 0;
+
+    // The options that the switch does not list, as well as the options that come after the last
+    // one with a resource default, keep the value that was set from code.
+    const G3dResMaterialEx* material = getMaterialEx(mModelObj, material_idx);
+    switch (option_index) {
+    case 0:
+        enabled = (material->getRenderState().getRenderInfoBoolFlags() &
+                   (1u << static_cast<u32>(ModelEnum::RenderInfoBool::StaticDepthShadow))) != 0;
+        break;
+    case 1:
+        enabled = (material->getRenderState().getRenderInfoBoolFlags() &
+                   (1u << static_cast<u32>(ModelEnum::RenderInfoBool::StaticDepthShadowOnly))) != 0;
+        break;
+    case 2:
+        enabled = (material->getRenderState().getRenderInfoBoolFlags() &
+                   (1u << static_cast<u32>(ModelEnum::RenderInfoBool::CubeMap))) != 0;
+        break;
+    case 3:
+        enabled = (material->getRenderState().getRenderInfoBoolFlags() &
+                   (1u << static_cast<u32>(ModelEnum::RenderInfoBool::CubeMapOnly))) != 0;
+        break;
+    case 4:
+        enabled = (material->getRenderState().getRenderInfoBoolFlags() &
+                   (1u << static_cast<u32>(ModelEnum::RenderInfoBool::DynamicReflection))) != 0;
+        break;
+    case 7:
+        // The material is drawn in the translucent water pass.
+        enabled = material->getRenderState().getPassType() ==
+                  static_cast<u8>(ModelEnum::PassType::XluWater);
+        break;
+    case 8:
+        enabled = (material->getFlags() & 0x4) != 0;
+        break;
+    case 10:
+        enabled = (material->getFlags() & 0x80) != 0;
+        break;
+    case 12:
+        enabled = (material->getFlags() & 0x100) != 0;
+        break;
+    case 13:
+        enabled = (material->getFlags() & 0x8) != 0;
+        break;
+    case 14:
+        enabled = (material->getFlags() & 0x10) != 0;
+        break;
+    case 15:
+        enabled = (material->getFlags() & 0x20) != 0;
+        break;
+    case 17:
+        enabled = (material->getFlags() & 0x400) != 0;
+        break;
+    case 18:
+        enabled = (material->getFlags() & 0x200) != 0;
+        break;
+    case 19:
+        enabled = (material->getFlags() & 0x800) != 0;
+        break;
+    case 20:
+        enabled = (material->getFlags() & 0x1000) != 0;
+        break;
+    case 21:
+        enabled = (material->getFlags() & 0x2000) != 0;
+        break;
+    }
+    return enabled;
+}
+
+// NON_MATCHING: the option test is if-converted into a single bit mask and the test of the view
+// option mask is scheduled into the fall-through path; the same flags are tested and the returned
+// values are identical.
+bool ModelNW::isDefaultRenderViewOptionEnabled(int material_idx, ModelEnum::RenderViewOption option,
+                                               int view_index) const {
+    const G3dResMaterialEx* material = getMaterialEx(mModelObj, material_idx);
+
+    const int view_num = getViewNum();
+    const ViewMaterialInfo& info = mViewMaterialInfo[material_idx * view_num + view_index];
+    bool enabled = (info.mRenderViewOptionMask & (1u << static_cast<u32>(option))) != 0;
+
+    switch (static_cast<u32>(option)) {
+    case 0:
+        enabled = (material->getRenderState().getRenderInfoBoolFlags() &
+                   (1u << static_cast<u32>(ModelEnum::RenderInfoBool::DynamicDepthShadow))) != 0;
+        break;
+    case 1:
+        enabled =
+            (material->getRenderState().getRenderInfoBoolFlags() &
+             (1u << static_cast<u32>(ModelEnum::RenderInfoBool::DynamicDepthShadowOnly))) != 0;
+        break;
+    }
+    return enabled;
+}
+
+// NON_MATCHING: the bitwise complement of the user uniform block bit is emitted as an 8-bit xor
+// instead of a full-width not before the and; the computed mask is identical.
+void ModelNW::setUserUniformBlock(int index, agl::UniformBlock* block) {
+    if (mUserUniformBlocks[index] == block)
+        return;
+
+    mUserUniformBlocks[index] = block;
+
+    const int shape_num = getShapeNum();
+    if (shape_num < 1)
+        return;
+
+    const int bit = 1 << index;
+    for (int i = 0; i < shape_num; ++i) {
+        if (block)
+            mRenderUnits[i]->mUserUniformBlockMask |= bit;
+        else
+            mRenderUnits[i]->mUserUniformBlockMask &= ~bit;
+    }
+}
+
+// NON_MATCHING: the two last float stores of the unit bound are merged into a single paired store
+// and the radius is loaded earlier in the original; the same floats are copied.
+void ModelNW::calcBounding_() {
+    mFlags &= ~0x02;
+
+    if (mNumVisibleRenderUnits == 0)
+        return;
+
+    const auto* model = reinterpret_cast<const nn::g3d::ModelObjView*>(&mModelObj);
+    const nn::g3d::SkeletonObj* skeleton = getSkeletonObj();
+    nn::g3d::Sphere* bound = model->mBoundSphere;
+
+    for (int i = 0; i < mNumVisibleRenderUnits; ++i) {
+        const ModelRenderUnit* unit = mVisibleRenderUnits[i];
+        nn::g3d::ShapeObj* shape = &model->mShapes[unit->getShapeIndex()];
+        shape->CalculateBounding(skeleton, 0);
+
+        const nn::g3d::Sphere* shape_bound = shape->GetBoundSphere(0);
+        if (i > 0)
+            bound->Merge(*bound, *shape_bound);
+        else
+            *bound = *shape_bound;
+
+        if (mAttributeFlags.isOn(Attribute::ShapeCulling)) {
+            const int mesh_num = shape->GetMeshNum();
+            for (int j = 0; j < mesh_num; ++j)
+                shape->CalculateSubMeshBounding(skeleton, j);
+        }
+    }
+
+    sead::Vector4f& unit_bound = *mUnitBoundPtr;
+    unit_bound.x = bound->x;
+    unit_bound.y = bound->y;
+    unit_bound.z = bound->z;
+    unit_bound.w = bound->mRadius;
+
+    if (mQueueData) {
+        const sead::Vector4f* unit_bound_ptr = mUnitBoundPtr;
+        sead::Vector4f& queue_bound = mQueueData->mUnitBound;
+        queue_bound.x = unit_bound_ptr->x;
+        queue_bound.y = unit_bound_ptr->y;
+        queue_bound.z = unit_bound_ptr->z;
+        queue_bound.w = unit_bound_ptr->w;
+    }
+}
+
+bool ModelNW::check(BoolType type) const {
+    switch (type) {
+    case BoolType::SkeletalAnimation:
+        return (mFlags & 0x40) != 0;
+    case BoolType::LocalMatrixUpdate:
+        return (mFlags & 0x20) != 0;
+    default:
+        return false;
+    }
+}
+
+void ModelNW::drawDetail(agl::DrawContext* context) const {
+    // The detail text is only used by the debug viewer, which is not present in the release build.
+    sead::FormatFixedSafeString<1024> detail(
+        "%s L:%d %d-%d W:%d-%d B:%d-%d M(W):%d-%d", getName().cstr(), (mDetailFlags >> 6) & 1,
+        (mDetailFlags >> 7) & 1, (mDetailFlags >> 8) & 1, mDetailFlags & 1, (mDetailFlags >> 1) & 1,
+        (mDetailFlags >> 2) & 1, (mDetailFlags >> 3) & 1, (mDetailFlags >> 4) & 1,
+        (mDetailFlags >> 5) & 1);
+}
+
+void ModelNW::edit(const G3dResModelEx* model) {
+    if (model) {
+        const auto* res_model =
+            reinterpret_cast<const nn::g3d::ModelObjResView*>(&mModelObj)->mResModel;
+        if (reinterpret_cast<const nn::g3d::ResModelData*>(res_model)->mEx != model)
+            return;
+    }
+
+    mFlags |= 0x80;
+
+    sead::Heap* heap = agl::detail::PrivateResource::instance()->getDebugHeap();
+    for (int i = 0; i < getMaterialNum(); ++i)
+        setUpMaterialAndShape(i, heap);
+
+    syncResource();
+
+    mDisplayListDirtyMask = calcMaterialDirtyMask();
+
+    if (mDrawArray)
+        mDrawArray->reset_();
 }
 
 }  // namespace gsys
