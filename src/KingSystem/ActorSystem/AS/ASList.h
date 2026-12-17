@@ -129,6 +129,15 @@ public:
     /// argument.
     void invokeSequenceFunction(s32 seq_set_idx, s32 seq_idx, void (Sequence::*func)(f32),
                                 f32 value);
+
+    /// Returns the number of sequences in the sequence set @a set_idx, or 0 if there is no such
+    /// sequence set.
+    s32 getNumSequences(s32 set_idx) const {
+        if (set_idx < mSequenceSets.size())
+            return mSequenceSets[set_idx].mSequences.size();
+        return 0;
+    }
+
     /// Returns the name of the animation currently playing on the sequence at the given indices,
     /// or nullptr if the sequence does not exist or has no animation loaded.
     const sead::SafeString* getPlayingASName(s32 a, s32 b) const {
@@ -228,6 +237,10 @@ public:
     /// Plays the animation @a name on the sequence at (@a slot, @a seq_bank), synchronising its
     /// state with the sequence at (@a slot2, @a seq_bank2).
     void playAS(const sead::SafeString& name, s32 slot, s32 slot2, s32 seq_bank, s32 seq_bank2);
+
+    /// Plays the animation @a name on the sequence that contains it, starting at @a start_frame.
+    /// Returns the index of the sequence that was started, or 0 if none matched.
+    s32 playAS(const sead::SafeString& name, f32 start_frame);
     bool goLimpFromHeadShotMaybe(u32 a1, const sead::SafeString& a2, u32 a3);
 
     /// Returns whether an animation with the given name exists in the animation list.
