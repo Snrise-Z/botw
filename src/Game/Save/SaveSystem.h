@@ -16,6 +16,7 @@ namespace uking {
 
 namespace action {
 class DisableAutoSavePausing;
+class RestartStageFromGameOver;
 }  // namespace action
 
 class SaveSystem {
@@ -117,6 +118,7 @@ public:
 
 private:
     friend class action::DisableAutoSavePausing;
+    friend class action::RestartStageFromGameOver;
 
     void updateSaveSlotInfoOnSave(ksys::gdt::Manager::ResetEvent* event);
     void callback(ksys::gdt::Manager::ResetEvent* event);

@@ -271,6 +271,11 @@ s32 getWeaponEffectiveAttackPower(const PouchItem* item);
 /// @return the result of the game over screen, or 6 if the screen is not open.
 int getGameOverScreenResult();
 
+/// Closes the game over screen if it is open and not currently opening.
+/// @return whether the screen was closed.
+/// The body (0x7100a96688) has not been decompiled yet; only its signature is known.
+bool closeGameOverScreenIfNotOpening();
+
 /// @return whether the player can place a map pin.
 bool canPlaceMapPin();
 

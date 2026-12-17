@@ -32,7 +32,8 @@ void addItemForDebug(const sead::SafeString& name, int value);
 
 namespace uking::action {
 class EventOffWaitRevivalAction;
-}
+class RestartStageFromGameOver;
+}  // namespace uking::action
 
 namespace uking::frm {
 class RootTask;
@@ -555,6 +556,7 @@ private:
     friend class uking::SaveSystem;
     friend class uking::frm::RootTask;
     friend class uking::action::EventOffWaitRevivalAction;
+    friend class uking::action::RestartStageFromGameOver;
     friend bool map::isFlagSet(bool*, bool, const map::Object*);
     friend void act::deleteAllActors(s32, const sead::SafeString&, bool, const sead::Vector3f&,
                                      bool);

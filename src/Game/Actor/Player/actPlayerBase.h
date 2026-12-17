@@ -127,10 +127,15 @@ public:
     static bool isShieldRideOnGround(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the ground the player is standing on does not damage the shield.
     static bool isNoShieldDamageFloor(const ksys::act::ActorLinkConstDataAccess& accessor);
+
     static bool isOnIceMakerBlock(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool runeMgrCheckCanUseStasis(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool runeMgrCheckCanUseSquareBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
     static bool runeMgrCheckCanUseRoundBomb(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Moves the player referenced by the accessor to the transform @a mtx.
+    /// The body (0x710084d498) has not been decompiled yet; only its signature is known.
+    static void setMtx(const ksys::act::ActorLinkConstDataAccess& accessor,
+                       const sead::Matrix34f& mtx);
 
     /// Returns whether the player referenced by the accessor is pressing the X button to call the
     /// horse. The body (0x710084ef78) has not been decompiled yet; only its signature is known.

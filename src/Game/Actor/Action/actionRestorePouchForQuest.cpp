@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionRestorePouchForQuest.h"
 
+#include "Game/UI/uiPauseMenuDataMgr.h"
+
 namespace uking::action {
 
 RestorePouchForQuest::RestorePouchForQuest(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,5 +13,10 @@ bool RestorePouchForQuest::init_(sead::Heap* heap) {
 }
 
 void RestorePouchForQuest::loadParams_() {}
+
+bool RestorePouchForQuest::oneShot_() {
+    ui::restorePouchForQuest();
+    return true;
+}
 
 }  // namespace uking::action

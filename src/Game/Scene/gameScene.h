@@ -154,6 +154,11 @@ public:
     static void setInstance2();
     static void setInstance3();
 
+    /// Changes the stage: if @a stage_result is -99 the stage is recreated from the player's save
+    /// position, otherwise an open-world stage binder is created if there is none yet.
+    /// The body (0x71007aefac) has not been decompiled yet; only its signature is known.
+    static void resetStage(s32 stage_result, bool flag);
+
     static bool isOpenWorldDemo() { return sIsOpenWorldDemo; }
 
 public:
@@ -250,5 +255,18 @@ KSYS_CHECK_SIZE_NX150(GameScene, 0x9e0);
 
 bool areGameBootupResourcesReady(GameScene* scene);
 void finalizeGameBootup(GameScene* scene);
+
+/// Restarts the stage after the game over screen, at the position stored in the save data.
+/// The body (0x71007aef94) has not been decompiled yet; only its signature is known.
+void restartStageAfterGameOver();
+
+/// Returns whether the stage is being restarted after a game over without being unloaded first.
+/// The body (0x71007af558) has not been decompiled yet; only its signature is known.
+bool isGameOverRestartWithoutUnload();
+
+/// Marks the stage as being restarted after a game over and recovers the player's life if the
+/// stage is not unloaded.
+/// The body (0x71007af58c) has not been decompiled yet; only its signature is known.
+void setIsRestartStageFromGameOver();
 
 }  // namespace uking

@@ -1,5 +1,8 @@
 #include "Game/Actor/Horse/Action/actionRideHorseAction.h"
 
+#include "Game/Actor/actFootRotationRideInfo.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 RideHorseAction::RideHorseAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +14,10 @@ bool RideHorseAction::init_(sead::Heap* heap) {
 }
 
 void RideHorseAction::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    if (auto* ride_info = mActor->getRideInfo())
+        ride_info->rideActorByLink(mHorse_d);
+
+    setFinished();
 }
 
 void RideHorseAction::loadParams_() {

@@ -311,6 +311,9 @@ public:
     void clearFadeInCreate();
     /// Fades the actor's model out and puts the actor to sleep.
     void fadeOutSleep(BaseProc::SleepWakeReason reason);
+    /// Emits the effect that plays when the actor disappears.
+    /// The body (0x71011d6cbc) has not been decompiled yet; only its signature is known.
+    void emitDisappearEffect();
 
     const MesTransceiverId* getMesTransceiverId() const { return mMsgTransceiver.getId(); }
     ActorMessageTransceiver& getMessageTransceiver() { return mMsgTransceiver; }
