@@ -7,6 +7,7 @@
 #include <prim/seadDelegate.h>
 #include <prim/seadTypedBitFlag.h>
 #include <thread/seadDelegateThread.h>
+#include "KingSystem/Map/mapCell.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -61,7 +62,7 @@ class PlacementMgr {
 
 public:
     void releaseTree();
-    void x_3();
+    void removeUnusedStaticActors();
     void resetRemovalState();
     void initClusteredRenderer();
     void auto0();
@@ -70,7 +71,7 @@ public:
     void disableObjStaticCompound(Object* obj);
     void disableObjStaticCompound_0(Object* obj);
     f32 getDispDistanceComplex(Object* obj);
-    void x_0(sead::Vector3f* pos, act::InstParamPack* pack);
+    void calcMapCellFromPosition(const sead::Vector3f* pos, MapCell* cell);
     void printDebugInfo();
     void loadModel(Object* obj);
     void incrementCounter();
