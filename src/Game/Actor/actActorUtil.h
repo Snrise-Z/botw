@@ -179,6 +179,10 @@ s32 getNumBodyHitsForActor(ksys::act::Actor* actor);
 /// @return the actor's body hit with the given index, or nullptr.
 BodyHit* getBodyHit(ksys::act::Actor* actor, s32 index);
 
+/// Checks whether the nav mesh in front of @a actor is clear. @a out_pos is written when it is not
+/// null; @a dist is the ray length, with a negative value selecting the default length.
+bool isNavMeshFrontClear(sead::Vector3f* out_pos, f32 dist, ksys::act::Actor* actor);
+
 /// Checks whether there is a clear line of sight from @a pos on the nav mesh of @a nav_mesh.
 /// The hit position is written to @a hit_pos when it is not null.
 bool checkNavMeshLineOfSightFromPos(sead::Vector3f* hit_pos, ksys::phys::NavMeshCharacter* nav_mesh,

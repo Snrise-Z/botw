@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionArrowShootMoveWithStickOffset.h"
 
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+
 namespace uking::action {
 
 ArrowShootMoveWithStickOffset::ArrowShootMoveWithStickOffset(const InitArg& arg)
@@ -26,6 +28,24 @@ void ArrowShootMoveWithStickOffset::loadParams_() {
 
 void ArrowShootMoveWithStickOffset::calc_() {
     ArrowShootMove::calc_();
+}
+
+f32 ArrowShootMoveWithStickOffset::getStickOffset() {
+    return *mStickOffset_s;
+}
+
+f32 ArrowShootMoveWithStickOffset::getRayCastExtraDist() {
+    return 1.0f;
+}
+
+bool ArrowShootMoveWithStickOffset::isSpecialHitActor(
+    ksys::act::ActorLinkConstDataAccess* accessor) {
+    return accessor->hasProc() && accessor->getName() == "GanonTornado";
+}
+
+void ArrowShootMoveWithStickOffset::onHitSpecialActor(
+    bool* is_hit, ksys::act::ActorLinkConstDataAccess* accessor) {
+    *is_hit = false;
 }
 
 }  // namespace uking::action

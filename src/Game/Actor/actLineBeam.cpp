@@ -78,7 +78,7 @@ void LineBeam::updateFromSource() {
     sead::Matrix34f mtx;
     if (calcStartMtxFromSource(&mtx)) {
         mMtx = mtx;
-        nullsub_4648();
+        onMtxUpdated();
         auto* body = getMainBody();
         if (body != nullptr)
             body->setTransform(mtx, ksys::phys::PropagateToLinkedMotions{true});

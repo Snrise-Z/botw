@@ -17,12 +17,20 @@ class AwarenessSourceHolder {
 public:
     virtual ~AwarenessSourceHolder();
 
-    // Virtuals inherited from the holder's base class; their vtable slots are the only part that
-    // matters for now.
-    virtual void m4();
-    virtual void m5();
-    virtual void m6();
-    virtual void m7();
+    // Virtuals inherited from the holder's base class. They forward to the awareness source owned
+    // by this holder.
+
+    /// @return the flag bits of the held awareness source.
+    virtual u16 getFlags() const;
+
+    /// Resets the held awareness source.
+    virtual void reset();
+
+    /// Updates the held awareness source.
+    virtual void calc();
+
+    /// Resets the params of the held awareness source.
+    virtual void resetParams();
 
     /// Returns the awareness source owned by this holder.
     virtual AwarenessSource* getSource();

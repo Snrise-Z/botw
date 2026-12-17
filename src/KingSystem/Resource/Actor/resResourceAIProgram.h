@@ -47,7 +47,7 @@ public:
     KSYS_CHECK_SIZE_NX150(AIActionDef, 0xc8);
 
     struct BehaviorDef : Definition {
-        u16 mCalcTiming;
+        s16 mCalcTiming;
         u16 mNoStop;
     };
     KSYS_CHECK_SIZE_NX150(BehaviorDef, 0xa0);
