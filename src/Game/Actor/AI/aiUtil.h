@@ -47,6 +47,7 @@ namespace uking::act {
 class ActorInstParams;
 class AttentionBinder;
 class DamageManagerBase;
+class MessageReceiverLink;
 class MessageSender;
 class MessageSenderBroadCast;
 class NavSearchControl;
@@ -71,6 +72,20 @@ void setCarriedStateHeldMaybe(ksys::act::BaseProc* actor);
 
 /// Returns whether the actor referenced by @a actor is currently being carried.
 bool isCarried(ksys::act::BaseProc* actor);
+
+/// Attaches the actor in @a receiver's link to @a actor as a parent and resets @a actor's
+/// carried state.
+/// The body (0x710070b5a0) has not been decompiled yet; only its signature is known.
+void attachToLinkedActorAndResetCarriedState(uking::act::MessageReceiverLink& receiver,
+                                             ksys::act::Actor* actor);
+
+/// Draws the debug line @a format (formatted using the remaining arguments) for @a pos in
+/// @a color. The release build's body (0x710005a4c8) is an empty stub; only its signature is
+/// known.
+/// @param flags pointer to a 4-byte value that the original passes through unchanged; it points
+///        to a zero u32 at both call sites, so its meaning is not known.
+void debugPrintMaybe(const u32* flags, const sead::Vector3f& pos, const sead::Color4f& color,
+                     const char* format, ...);
 
 /// Returns whether the ray from @a action's bone to the actor above it is clear of the ground.
 bool isGroundRayFromBoneToAboveActorClear(ksys::act::ai::ActionBase* action);
@@ -358,6 +373,9 @@ void drawDebugTextMaybe(const u32* draw_flags, const sead::Vector3f& pos,
 /// that have no emit to perform.
 void callDeleteAndCreateDropAndEmit(ksys::act::Actor* actor, int emit_type);
 
+/// Converts the actor's "DieType" parameter @a die_type to the state stored in DieInfo.
+s32 getDieStateFromType(s32 die_type);
+
 /// Writes the direction the damage that hit @a actor came from to @a out. When @a damage_mgr is
 /// not null the direction is queried from it, otherwise it is derived from the actor's velocity;
 /// in both cases the result falls back to the backward direction.
@@ -371,6 +389,17 @@ void getDamageImpactDirOrBackwardMaybe(sead::Vector3f* out, ksys::act::Actor* ac
 /// The body (0x71005dd1cc) has not been decompiled yet; only its signature is known.
 bool applyGroundMaterialToModelMaybe(ksys::act::Actor* actor, bool is_in_ground, f32 offset,
                                      f32 scale);
+
+/// Sets the actor's sandstorm, awareness and alert flags to @a in_sandstorm, @a aware and
+/// @a alert respectively. The body (0x7100500b50) has not been decompiled yet; only its signature
+/// is known.
+void setThreeActorFlagBits(ksys::act::ai::ActionBase* ai, bool in_sandstorm, bool aware,
+                           bool alert);
+
+/// If a player body hit of @a ai's actor is charging, writes the angle to it to @a out_angle.
+/// Returns whether such a body hit was found. The body (0x710036550c) has not been decompiled yet;
+/// only its signature is known.
+bool getAngleToChargingPlayerBodyHit(ksys::act::ai::ActionBase* ai, f32* out_angle);
 
 }  // namespace uking::ai
 

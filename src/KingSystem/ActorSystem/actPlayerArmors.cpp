@@ -24,7 +24,7 @@ void PlayerArmors::reset() {
 
         ActorLinkConstDataAccess accessor;
         acquireActor(&mLinks[i], &accessor);
-        if (!sub_7100D14250(&accessor))
+        if (!hasDoNotDeleteFlag(&accessor))
             accessor.deleteLater(BaseProc::DeleteReason::Normal);
         mLinks[i].reset();
     }

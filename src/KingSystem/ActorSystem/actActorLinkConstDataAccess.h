@@ -238,9 +238,9 @@ inline bool acquireActor(BaseProcLink* link, ActorLinkConstDataAccess* accessor)
 /// The body (at 0x7100d12e64) has not been decompiled yet; only its signature is known.
 bool isRidingActor(const ActorLinkConstDataAccess* accessor);
 
-/// Checks a state flag on the proc acquired through the accessor.
+/// Checks whether the proc acquired through the accessor has the "do not delete" flag set.
 /// The body (at 0x7100d14250) has not been decompiled yet; only its signature is known.
-bool sub_7100D14250(ActorLinkConstDataAccess* accessor);
+bool hasDoNotDeleteFlag(ActorLinkConstDataAccess* accessor);
 
 /// Acquires the actor that the given actor links to under the link name `key` into `accessor`.
 /// The body (at 0x7100ee2260) has not been decompiled yet; only its signature is known.

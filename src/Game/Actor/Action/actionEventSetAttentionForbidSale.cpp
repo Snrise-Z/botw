@@ -24,7 +24,7 @@ void EventSetAttentionForbidSale::loadParams_() {}
 // zero-initialisation and the message tag register differently and uses a different stack slot for
 // the message-type temporary.
 bool EventSetAttentionForbidSale::oneShot_() {
-    auto* proc_link = ksys::evt::Manager::instance()->__auto5();
+    auto* proc_link = ksys::evt::Manager::instance()->getActiveEventActorLink();
     if (!proc_link || !proc_link->hasProc())
         return false;
 

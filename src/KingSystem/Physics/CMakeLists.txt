@@ -20,6 +20,7 @@ target_sources(uking PRIVATE
     Cloth/physClothResource.cpp
     Cloth/physClothResource.h
     Cloth/physClothSet.h
+    Constraint/physBAndSCs.h
     Constraint/physConstraint.cpp
     Constraint/physConstraint.h
     Constraint/physFixedCs.h
@@ -31,6 +32,7 @@ target_sources(uking PRIVATE
     NavMesh/physHavokAINavMeshChangeTracker.h
     NavMesh/physNavMeshBody.h
     NavMesh/physNavMeshBodyRigidBody.h
+    NavMesh/physNavMeshCharacter.cpp
     NavMesh/physNavMeshCharacter.h
     NavMesh/physNavMeshCharacterParam.cpp
     NavMesh/physNavMeshCharacterParam.h

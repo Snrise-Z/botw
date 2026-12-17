@@ -55,20 +55,26 @@ public:
     ElementDirectionalWindOrGust(const InitArg& arg, sead::Heap* heap);
     ~ElementDirectionalWindOrGust() override;
 
-    bool m9() override;
-    bool m18() override;
-    u32 m26() override;
+    bool isDynamicElement() override;
+    bool hasWindInfluence() override;
+    u32 getPowerLevel() override;
 
 private:
-    phys::RigidBody* mRigidBody = nullptr;            // 0x48
-    bool _50 = false;                                 // 0x50
-    u8 _51[7];                                        // 0x51
-    xlink2::HandleELink mELink;                       // 0x58
-    xlink2::HandleSLink mSLink;                       // 0x68
-    bool _78 = false;                                 // 0x78
-    u8 _79[7];                                        // 0x79
-    aal::Shape* mShape = nullptr;                     // 0x80
-    bool _88 = false;                                 // 0x88
+    phys::RigidBody* mRigidBody = nullptr;  // 0x48
+    /// Whether the effect link (ELink) should currently be emitted; `mParams` flag bit 3
+    /// suppresses it.
+    bool mShouldEmitELink = false;  // 0x50
+    u8 _51[7];                      // 0x51
+    xlink2::HandleELink mELink;     // 0x58
+    xlink2::HandleSLink mSLink;     // 0x68
+    /// Whether the sound link (SLink) should currently be emitted; `mParams` flag bit 5
+    /// suppresses it.
+    bool mShouldEmitSLink = false;  // 0x78
+    u8 _79[7];                      // 0x79
+    aal::Shape* mShape = nullptr;   // 0x80
+
+    /// Whether the sound is positioned on `mShape` instead of the element's own position.
+    bool mUseShapeForSound = false;                   // 0x88
     u8 _89[7];                                        // 0x89
     act::Actor* mActor = nullptr;                     // 0x90
     sead::Vector3f mPosition = sead::Vector3f::zero;  // 0x98
