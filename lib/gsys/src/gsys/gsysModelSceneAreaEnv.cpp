@@ -10,7 +10,7 @@ namespace gsys {
 ModelSceneAreaEnv::ModelSceneAreaEnv() {
     mModelResource = nullptr;
     mResModel = nullptr;
-    _260 = nullptr;
+    mOwnedBuffer = nullptr;
     mLineWidth = 1.0f;
     mFlags = 0x30000;
     mAreaEnvGetter = nullptr;
@@ -27,7 +27,7 @@ ModelSceneAreaEnv::ModelSceneAreaEnv() {
         env.mMaterialIndex = -1;
         env.mFlags = 7;
         env.mColor = sead::Color4f(1.0f, 1.0f, 1.0f, 1.0f);
-        env._2c = 0;
+        env.mExposure = 0.0f;
     }
 
     mAreaEnvNum = 0;
@@ -51,9 +51,9 @@ ModelSceneAreaEnv::~ModelSceneAreaEnv() {
     }
 
     if (mFlags & 1) {
-        if (_260)
-            operator delete(_260);
-        _260 = nullptr;
+        if (mOwnedBuffer)
+            operator delete(mOwnedBuffer);
+        mOwnedBuffer = nullptr;
     }
 
     for (s32 i = 0; i < 5; ++i)

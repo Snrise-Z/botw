@@ -44,7 +44,8 @@ public:
         s32 mMaterialIndex;      // 0x14
         u32 mFlags;              // 0x18
         sead::Color4f mColor;    // 0x1c
-        s32 _2c;                 // 0x2c
+        /// The exposure value the material's "gsys_areaenv_ExtConfExposure" user data holds.
+        f32 mExposure;  // 0x2c
     };
     KSYS_CHECK_SIZE_NX150(AreaEnv, 0x30);
 
@@ -96,11 +97,11 @@ public:
     void drawDebug(agl::DrawContext* draw_context, const ModelSceneContext& context) const;
 
 private:
-    ModelResource* mModelResource;                       // 0x250
-    const nn::g3d::ResModel* mResModel;                  // 0x258
-    void* _260;                                          // 0x260: owned buffer, freed if flagged
-    f32 mLineWidth;                                      // 0x268
-    u32 mFlags;                                          // 0x26c
+    ModelResource* mModelResource;       // 0x250
+    const nn::g3d::ResModel* mResModel;  // 0x258
+    void* mOwnedBuffer;                  // 0x260: released when bit 0 of mFlags is set
+    f32 mLineWidth;                      // 0x268
+    u32 mFlags;                          // 0x26c
     const ModelSceneEnv::AreaEnvGetter* mAreaEnvGetter;  // 0x270
     s32 mPrincipalIndex[5];                              // 0x278
     f32 mVirtualDistance;                                // 0x28c
