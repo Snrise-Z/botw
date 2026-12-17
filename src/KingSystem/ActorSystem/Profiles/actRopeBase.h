@@ -7,10 +7,6 @@
 #include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Utils/Types.h"
 
-namespace ksys::phys {
-class RigidBody;
-}
-
 namespace ksys::act {
 
 class RopeBase : public Actor {

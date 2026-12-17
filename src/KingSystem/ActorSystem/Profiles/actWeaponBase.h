@@ -100,7 +100,8 @@ public:
     virtual bool hasExtraActor() const;
     /// @return the extra actor (pod or quiver) referenced by mExtraActorLink, or null.
     virtual Actor* getExtraActor();
-    virtual Actor* getExtraActorMaybe(bool a);
+    /// Same as getExtraActor(); the Weapon class never overrides either of them.
+    virtual Actor* getExtraActorMaybe();
     /// @return the node name the weapon is currently bound to: the held node name while the
     ///         weapon is held, the equipped node name otherwise.
     virtual const sead::SafeString& getBindNodeName();
@@ -133,10 +134,11 @@ public:
     virtual bool drop(const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
     /// Requests a drop at @a pos. @a vel is the velocity to give the weapon, @a spins selects
     /// whether the weapon is thrown with spin, @a from_hand whether it is dropped from the hand,
-    /// and @a flag is stored in the weapon's drop flags.
+    /// @a drop_params is an optional drop parameters object (only read by prepareDrop) and
+    /// @a flag is stored in the weapon's drop flags.
     /// @return whether the drop request was accepted.
     virtual bool requestDropAtPos(const sead::Vector3f& pos, const sead::Vector3f& vel, bool spins,
-                                  bool from_hand, void* c, bool flag);
+                                  bool from_hand, void* drop_params, bool flag);
     /// Requests that the weapon is dropped onto the porch at @a pos.
     virtual bool requestPorchDrop(const sead::Vector3f& pos);
     /// Requests that the weapon is thrown with the raw velocity @a vel.
@@ -146,8 +148,8 @@ public:
     virtual void clearParentMaybe();
     /// Acquires the parent link, stores the equipment index and the node names and sets the
     /// attachment state to 4.
-    virtual void setParentMaybe(s32 index, BaseProc* parent, const sead::SafeString& node_name,
-                                const sead::SafeString& pod_node_name);
+    virtual void setParentMaybe(s32 index, BaseProc* parent, const char* node_name,
+                                const char* pod_node_name);
     virtual void notifyPlayerWeaponBroken();
     virtual bool m182();
     virtual bool m183();
