@@ -848,6 +848,7 @@ target_sources(uking PRIVATE
   actionEventOpenGetWeaponDemo.h
   actionEventOpenMessageTips.cpp
   actionEventOpenMessageTips.h
+  actionEventOpenMessageTipsData.h
   actionEventPickOutFromPorch.cpp
   actionEventPickOutFromPorch.h
   actionEventPlayUiActorName.cpp
