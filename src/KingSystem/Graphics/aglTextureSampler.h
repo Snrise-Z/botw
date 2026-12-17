@@ -13,6 +13,9 @@
 
 namespace agl {
 
+class DrawContext;
+class ShaderLocation;
+
 /// A texture and its sampler.
 ///
 /// The real class lives in Nintendo's agl library, which is not part of this repository, so it is
@@ -24,6 +27,10 @@ public:
     ~TextureSampler() = default;
 
     void applyTextureData(const TextureData& texture_data);
+
+    /// Binds the sampler and its texture to the given location.
+    void activate(agl::DrawContext* draw_context, const agl::ShaderLocation& location, int index,
+                  bool a) const;
 
     /// Releases the GPU memory block backing the texture.
     void deleteGPUMemBlock() { mTextureData.deleteGPUMemBlock(); }

@@ -22,6 +22,9 @@ extern const f32 cWaterFallClimbOffsetY;
 /// Mask applied to a yaw index before it is stored.
 extern const u32 cYawIdxMask;
 
+/// Returns the current camera yaw index.
+s32 getCameraYawIdx();
+
 /// Concrete player actor. Only the members needed by already decompiled code are declared.
 class Player : public PlayerBase {
     SEAD_RTTI_OVERRIDE(Player, PlayerBase)
@@ -70,6 +73,14 @@ public:
     /// Plays the animation sequence @a name, blending in over @a blend.
     /// When @a force is false the sequence is only played if it is not already the current one.
     void switchToAnimSequenceMaybe(const char* name, bool force, f32 blend);
+
+    /// Plays @a name as the lower body animation in slot 0. When @a force is false the animation
+    /// is only started if it is not already playing.
+    void playSlot0Layer1AS(const char* name, f32 blend, bool force);
+    /// Stops the lower body animation in slot 0, blending out over @a blend.
+    void stopSlot0Layer1AS(f32 blend);
+    /// Stops the upper body animation, blending out, when @a x is set.
+    void stopUpperBodyAS(bool x);
 
     /// Puts away the equipment the player is currently holding.
     void putAwayCurrentEquipment(bool x, bool y);

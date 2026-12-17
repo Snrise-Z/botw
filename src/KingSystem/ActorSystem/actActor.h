@@ -26,6 +26,7 @@
 namespace uking::act {
 class DropData;
 class FootRotationRideInfo;
+class HeldState;
 class Rideable;
 }  // namespace uking::act
 
@@ -122,10 +123,10 @@ class UMiiModelLink {
 public:
     explicit UMiiModelLink(Actor* actor) : mActor(actor) {}
 
-    virtual void m0() {}
-    virtual void m1() {}
-    virtual void m2() {}
-    virtual void m3() {}
+    virtual void nullsub_1074() {}
+    virtual void nullsub_1075() {}
+    virtual void nullsub_4724() {}
+    virtual void nullsub_4725() {}
 
 private:
     Actor* mActor = nullptr;
@@ -296,7 +297,7 @@ public:
     /// Sets the actor's velocity.
     void setVelocity(const sead::Vector3f& velocity);
     /// Resets the actor's position and rotation (either argument may be null).
-    void x_15(const sead::Vector3f* pos, const sead::Vector3f* rot);
+    void resetPositionAndRotation(const sead::Vector3f* pos, const sead::Vector3f* rot);
     phys::RigidBody* getMainBody() const { return mMainBody; }
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
     /// A pointer that, when set, inhibits the actor's AI and distance-based unloading.
@@ -311,6 +312,9 @@ public:
     void clearFadeInCreate();
     /// Fades the actor's model out and puts the actor to sleep.
     void fadeOutSleep(BaseProc::SleepWakeReason reason);
+    /// Emits the effect that plays when the actor disappears.
+    /// The body (0x71011d6cbc) has not been decompiled yet; only its signature is known.
+    void emitDisappearEffect();
 
     const MesTransceiverId* getMesTransceiverId() const { return mMsgTransceiver.getId(); }
     ActorMessageTransceiver& getMessageTransceiver() { return mMsgTransceiver; }
@@ -405,117 +409,128 @@ public:
     virtual s32 getMaxLife();
     /// Returns the actor this actor is attached to, or null if there is none.
     virtual Actor* getAttachedActor();
-    virtual void m32();
-    virtual void m33();
-    virtual void m34();
-    virtual void m35();
-    virtual void m36();
+    /// Forwards the job push to the second-stage job push callback.
+    virtual void forwardJobPush();
+    virtual bool isRideableAttached();
+    virtual void nullsub_7100000870();
+    virtual void releaseImpulseBaseProcLink();
+    virtual void setupPhysicsUserTag();
     virtual f32 getGuardableAngle();
-    virtual void m38();
-    virtual void m39();
-    virtual void m40();
-    virtual void m41();
-    virtual void m42();
-    virtual void m43();
+    virtual f32 getMass();
+    virtual bool isMassInfinite();
+    /// Returns the actor's active rigid body, or null if there is none.
+    virtual phys::RigidBody* getActiveRigidBody();
+    virtual void getPhysicsMtx();
+    virtual void nullsub_710000088c();
+    virtual void nullsub_7100000890();
     virtual void updateNavMeshCharacter(phys::NavMeshCharacter* navmesh);
     /// Returns the actor's nav mesh character, or null if the actor has no physics instance.
     virtual phys::NavMeshCharacter* getNavMeshCharacter();
-    virtual phys::RigidBody* m46();
-    virtual void m47();
+    virtual phys::RigidBody* getCharacterRigidBody();
+    virtual bool isOnGround();
     /// Returns the actor that last attacked this actor, or null if there is none.
     virtual Actor* getAttackerActor();
-    virtual void m49();
-    virtual void m50();
-    virtual void m51();
-    virtual void m52();
-    virtual void m53();
+    virtual bool isAttacking();
+    virtual bool isChemicalActive();
+    virtual void setChemicalDisabled();
+    virtual void getChemicalPos();
+    virtual bool isChemicalCulled();
     virtual void deleteAndCreateDropAndEmit(int emit_type);
-    virtual void m55();
+    virtual bool isDropSpawned();
     /// Writes the actor's body center position to @a out.
     virtual void getBodyCenterPos(sead::Vector3f* out);
-    virtual void m57();
+    virtual bool isGearMgrTarget();
     virtual void onPreFadeOutDelete();
     virtual void onFadeOutSleep();
-    virtual void m60();
-    virtual void m61();
+    virtual void nullsub_71011c7ccc();
+    virtual void nullsub_7100000960();
     virtual bool shouldUnload(u32* out_reason);
     virtual void enterCalcSetup();
     virtual void onEnterCalcInit();
     virtual void updateLodStuff();
-    virtual void m66();
-    virtual void m67();
-    virtual void m68();
+    virtual void nullsub_7100000968();
+    virtual bool isCalcSetupDone();
+    /// Starts the actor's model animation after it was woken up.
+    virtual void startModelAnimation();
     virtual void preCalc();
-    virtual void m70();
+    virtual void calc();
     virtual void postCalc();
     virtual void actorHpStuff();
     virtual void postSensorCalc();
-    virtual void m74();
-    virtual void m75();
+    virtual void updateEffects();
+    virtual void refreshEffects();
     virtual void preCalcBegin(ksys::VFR::ScopedDeltaSetter* setter);
     virtual void postCalcBegin(ksys::VFR::ScopedDeltaSetter* setter);
     virtual void afterModelMatrixUpdate();
     virtual void postCalcEnd();
-    virtual bool m80();
+    virtual bool isPreActor();
     virtual bool handleActorMessage(const Message* message);
     virtual int getCalcTiming();
-    virtual void m83();
+    virtual bool isCalcActive();
     virtual void updateMtxFromPhysics();
     virtual void setMtx(const sead::Matrix34f& mtx, bool a, bool b);
-    virtual bool m86();
+    virtual bool isVisible();
     virtual s32* getLife();
-    virtual void m88();
-    virtual void m89();
-    virtual void m90();
-    virtual void m91();
-    virtual void m92();
+    virtual void updateAttention();
+    virtual void updateAttentionInfo();
+    virtual void calcAttentionDeep();
+    virtual void calcAttentionShallow();
+    /// Deletes the actor if it collided with an air wall or a bullet.
+    virtual void handleCollisionResponse();
     /// Requests that the notice UI state be set to @a state for at least @a duration seconds.
     virtual void requestNoticeUIState(s32 state, f32 duration);
     /// Returns the notice UI state that is currently applied.
     virtual s32 getNoticeUIState() const;
-    virtual s32 m95(s32 a1, s32 a2);
-    virtual void m96();
+    virtual s32 selectValue(s32 a1, s32 a2);
+    /// Writes the attention check info used by the attention system.
+    virtual void getAttCheckInfo();
     virtual Chemical* getChemicalStuff();
     virtual ActorWeapons* getWeapons();
     Chemical* getChemical() const { return mChemical; }
     /// Returns the chemical object with the given index, or null if there is no such object.
     chm::Object* getChemicalObject(s32 index);
     virtual PlayerArmors* getArmors();
-    virtual void m100();
+    /// Returns the actor's held (carried) state, or null for actors that cannot be held.
+    /// `uking::act::HeldState` is not modelled yet; only the pointer to it is used so far.
+    virtual uking::act::HeldState* getHeldState();
     /// Returns the actor's "parts" actor list, or null for actors that have no parts.
     virtual ActorParts* getPartsActorList() { return nullptr; }
     virtual int getExtraHeapSize();
-    virtual void m103();
+    virtual void nullsub_71000009ec();
     int handleMessage(const Message& message) override;
     void handleAck(const MessageAck& ack) override;
-    virtual s32 m106();
+    /// Returns the update state that the actor system should put the actor in.
+    virtual s32 getUpdateState();
     /// Refreshes the actor's update state so that its calc job is not skipped for the next frames,
     /// and resets the LOD update counter. Handled messages and AI tag actors call this to keep the
     /// actor updated.
     virtual void refreshState();
-    virtual void m108();
-    virtual void m109();
+    virtual void updateMaterialAnimation();
+    virtual s32 getMaterialAnmType();
     virtual void getCameraAlphaHideShallow(f32* alpha, s32* type);
     virtual void getCameraAlphaHideShallowInstant(f32* alpha, s32* type);
     virtual void getCameraAlphaHideDeep(f32* alpha, s32* type);
     virtual void getCameraAlphaHideDeepInstant(f32* alpha, s32* type);
-    virtual void m114();
-    virtual void m115();
-    virtual void m116();
+    virtual void nullsub_7100000a00();
+    virtual void nullsub_7100000a04();
+    virtual void nullsub_7100000a08();
     virtual void forwardEventJoinRequest(void* request);
-    virtual void m118();
+    /// Sets or clears the stasis flag and updates the actor's effects accordingly.
+    virtual void setStasised(bool stasised);
     /// Returns the actor's inverse kinematics controller, if it has one.
     virtual void* getIkController();
-    virtual void m120();
-    virtual void m121();
-    virtual void m122();
-    virtual s32 m123();
+    virtual void startAnimation();
+    virtual bool isAnimationFinished();
+    virtual void getModelMtx();
+    /// Returns the placement state the actor starts in.
+    virtual s32 getPlacementState();
     virtual void onPlacementObjReset();
     virtual void getAtk();
     virtual ActorContactCollector* getContactCollector();
     virtual IDamageManager* getDamageMgr();
     virtual uking::MagneComponent* getMagneComponent();
-    virtual void m129();
+    /// Returns the actor's ride info, or null if it is not a rideable-related actor.
+    virtual void getRideInfoMaybe();
     virtual uking::act::FootRotationRideInfo* getRideInfo();
     virtual uking::act::Rideable* getRideable();
     virtual uking::act::Rideable* getRideableUnchecked();
@@ -524,21 +539,22 @@ public:
     /// Returns the actor's death/disappear state, or null if the actor has none.
     virtual DieInfo* getDieInfo();
     virtual LifeRecoverInfo* getLifeRecoverInfo();
-    virtual void m137();
-    virtual void m138();
+    virtual bool isAwake();
+    virtual bool isSleepingMaybe();
     virtual f32 getModelOpacity();
     /// Sets the model opacity scale; marks the model as dirty when it changes.
     void setModelOpacity(f32 opacity);
-    virtual void m140();
-    virtual void m141();
+    virtual bool isModelReady();
+    /// Returns the rigid body the magne system acts on, or null if there is none.
+    virtual void getMagneRigidBodyMaybe();
     /// @return whether the actor is held by an enemy actor.
     virtual bool isHeldByEnemy();
-    virtual void m143();
-    virtual void m144();
+    virtual void connectEditorNode();
+    virtual void disconnectEditorNode();
     virtual void beforeModelMatrixUpdate();
     /// Advances the actor's bone control and reports whether it succeeded.
     virtual bool calcBoneControl();
-    virtual void m147();
+    virtual void nullsub_7100000ab0();
 
     /// Checks whether the actor is far enough away from the player to be unloaded; the unload
     /// reason is written to @a out_reason.
@@ -646,7 +662,9 @@ public:
     /// Asks the drop manager to create this actor's drops.
     void createDrops(bool x, bool y);
 
-    void xlinkEventOn(s32 event, bool x, bool y);
+    /// Sets the XLink property @a event to @a value on both the ELink and the SLink user
+    /// instance. Unless @a force is true, the property is only set if it is already assigned.
+    void xlinkEventOn(s32 event, bool value, bool force);
 
     void nullsub_4648();
     void nullsub_4649();  // Some kind of logging which has been excluded from the build?
@@ -663,7 +681,7 @@ public:
     void handleFadeAndDeleteDistance();
     /// Syncs this actor's model visibility and state flags with @a actor (the actor this actor
     /// is attached to).
-    void x_57(Actor* actor);
+    void syncModelVisibilityWithActor(Actor* actor);
     /// Fades the actor's model in or out and fades out the actors it is linked to.
     void handleModelFadeInOutAndFadeDelete();
 

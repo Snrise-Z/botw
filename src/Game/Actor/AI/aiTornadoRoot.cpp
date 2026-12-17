@@ -37,7 +37,7 @@ void TornadoRoot::calc_() {
 }
 
 void TornadoRoot::activateAtkBodyAndAttackSensor() {
-    uking::act::addAtkBodyToWorldByName(mActor, "AtkBody", mActor->getMtx());
+    uking::act::addAtkBodyToWorldByName(mActor, "AtkBody", &mActor->getMtx());
 
     auto* sensor = uking::act::getActorAttackSensor(mActor);
     sensor->setAttackParams(

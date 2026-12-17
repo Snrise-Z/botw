@@ -94,6 +94,8 @@ public:
     ksys::act::BaseProcLink& getOwnedHorseLink() { return mOwnedHorseLink; }
     /// The horse the player is currently riding.
     ksys::act::BaseProcLink& getRiddenHorseLink() { return mRiddenHorseLink; }
+    /// The horse that is currently active (spawned and registered), if any.
+    ksys::act::BaseProcLink& getActiveHorseLink() { return mActiveHorseLink; }
 
     /// Returns whether a horse is still being created for the current stage generation.
     bool isGenerating();

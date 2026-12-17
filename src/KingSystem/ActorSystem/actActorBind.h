@@ -22,10 +22,10 @@ public:
 protected:
     virtual void update(sead::Matrix34f* mtx) {}
     virtual bool updateAfterWorldMatrix() { return false; }
-    virtual bool m6() { return false; }
-    virtual bool m7() { return false; }
-    virtual bool m8() { return false; }
-    virtual void m9(Actor* actor) {}
+    virtual bool isBoneBind() { return false; }
+    virtual bool isMultiBoneBind() { return false; }
+    virtual bool isOffsetBind() { return false; }
+    virtual void onActorAssigned(Actor* actor) {}
 
 public:
     /// Invalidates the key this bind info is using.

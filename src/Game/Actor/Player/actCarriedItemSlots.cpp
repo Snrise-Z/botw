@@ -110,7 +110,7 @@ bool CarriedItemSlots::updatePendingItemActors() {
                 ksys::act::ActorLinkConstDataAccess accessor;
                 ksys::act::acquireActor(&mBoxActorLink, &accessor);
                 if (actor && accessor.isRegistered())
-                    actor->x_15(nullptr, nullptr);
+                    actor->resetPositionAndRotation(nullptr, nullptr);
                 sead::Matrix34f mtx = accessor.getActorMtx();
                 actor->setMatrix(mtx, nullptr);
             }
