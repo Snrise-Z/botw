@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <container/seadRingBuffer.h>
 #include <heap/seadDisposer.h>
+#include <hostio/seadHostIONode.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -23,7 +24,7 @@ namespace fctr {
 ///
 /// This class is part of the agl library and is declared here (instead of in lib/agl) because
 /// lib/agl was a read-only submodule when gsys::GPUStressAnalyzer was decompiled.
-class GPUStressChecker {
+class GPUStressChecker : public sead::hostio::Node {
     SEAD_SINGLETON_DISPOSER(GPUStressChecker)
 
 public:
