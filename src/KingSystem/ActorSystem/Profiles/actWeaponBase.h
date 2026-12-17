@@ -192,7 +192,7 @@ public:
     /// a node name could be determined.
     virtual bool getBindMyNodeName(sead::BufferedSafeString* out);
     virtual void applyEquipRequestMaybe();
-    virtual bool m199_drop();
+    virtual bool applyDrop();
     virtual void detachFromParent();
     virtual void setNodeNameMaybe();
     /// Sets or clears bit 0 of the weapon's flag word.
@@ -299,7 +299,7 @@ public:
     /* 0x920 */ u8 mState = 0xff;
     /// Set while the parent actor is responsible for this weapon's damage calculation.
     /* 0x921 */ bool mDamageCalcDelegatedToParent = false;
-    /// Drop request flags, filled in by the request*Drop helpers and read by m199_drop().
+    /// Drop request flags, filled in by the request*Drop helpers and read by applyDrop().
     /* 0x922 */ bool mDropFromHand = false;
     /// Extra drop request flag; read by isDropFlagMaybe().
     /* 0x923 */ bool mDropFlag = false;

@@ -13,9 +13,13 @@ public:
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
+    void calc_() override;
     void loadParams_() override;
 
 protected:
+    /// Changes to the wait child, forwarding the target position to it.
+    void changeToStandbyChild();
+
     // static_param at offset 0x38
     const int* mWeaponIdx_s{};
     // static_param at offset 0x40
@@ -29,5 +33,6 @@ protected:
     // dynamic_param at offset 0x60
     sead::Vector3f* mTargetPos_d{};
 };
+KSYS_CHECK_SIZE_NX150(WaitNearTarget, 0x68);
 
 }  // namespace uking::ai
