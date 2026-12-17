@@ -18,6 +18,9 @@ public:
 protected:
     void calc_() override;
 
+    /// Clears the AS state flags and object values that are disabled by the enable parameters.
+    void resetDisabledASKeysMaybe();
+
     // dynamic_param at offset 0x20
     bool* mIsAngryEnable_d{};
     // dynamic_param at offset 0x28
