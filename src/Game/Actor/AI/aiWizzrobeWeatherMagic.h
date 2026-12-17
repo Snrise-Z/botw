@@ -25,15 +25,6 @@ protected:
     void changeToChantChild();
     void calcMagicSpawnPosFromASEvent(sead::Vector3f* out);
 
-    /// The information about an AS entry that ASList::invokeSequenceCallback writes to its output
-    /// argument: the entry's name followed by two numeric values.
-    struct ASEntry {
-        sead::SafeString name;  // 0x00
-        f32 value;              // 0x10
-        s32 _14;  // 0x14: written by the ASList::invokeSequenceCallback callback, not read here
-    };
-    KSYS_CHECK_SIZE_NX150(ASEntry, 0x18);
-
     // aitree_variable at offset 0x38
     void* mWizzrobeMagicWeatherUnit_a{};
     // static_param at offset 0x40

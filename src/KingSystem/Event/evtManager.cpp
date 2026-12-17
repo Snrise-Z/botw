@@ -658,6 +658,10 @@ bool Manager::callEvent(CallArg* arg) {
     return true;
 }
 
+bool Manager::callEventMaybe(const Metadata& metadata, act::Actor* actor) {
+    return false;
+}
+
 bool Manager::handleEventMessage(const ksys::Message* message) {
     if (!message)
         return true;

@@ -45,6 +45,7 @@ public:
         AutoSaveDone = 0xd,
         StartSave = 0xe,
         StartSaveRetry = 0xf,
+        SaveAlbumPicture = 0x10,
         SavePictureBookImage = 0x14,
         WaitForPictureBookImageSave = 0x15,
         LoadOptionSave = 0x16,
@@ -77,13 +78,14 @@ public:
     bool requestReload();
     bool isFirstLaunch();
 
-    /// Returns whether the game-clear save has finished. Still undecompiled.
+    /// Returns whether the save manager is idle and the save system has reached the idle state.
     bool isFinishedSaving();
+    /// Same as isFinishedSaving; used to wait for a load to complete.
+    bool loadDone();
     /// Requests an auto save for the game-clear sequence. Still undecompiled.
     void requestAutoSaveForGameClear(const sead::SafeString& flag);
 
     /// Returns whether the save system is idle and no other system is busy with save data.
-    /// Still undecompiled.
     bool isIdle_0();
 
     /// Writes the retry save data to the save buffer. Still undecompiled.
@@ -137,10 +139,29 @@ public:
     /// Requests a game data flag reset (blood moon policy).
     void setGameDataMgrResetFlag2();
 
-    /// Writes the given JPEG data to a free album slot. Both bodies have not been decompiled
-    /// yet; only their signatures are known.
+    /// Writes the given JPEG data to a free album slot.
     bool saveAlbumPicture(const u8* data, const sead::SafeString& name, s32 data_size);
     bool registerPictureBookPhoto(const u8* data, const sead::SafeString& name, s32 data_size);
+
+    /// Returns the album picture index of the given album slot, or -1 if there is none.
+    s32 getAlbumPictureIndex(s32 index);
+    /// Writes the save path into @a path and the album picture file name into @a name.
+    /// @return the size of the picture, or -1 if the album slot has no picture.
+    s32 getAlbumPicturePath(sead::BufferedSafeString* path, sead::BufferedSafeString* name,
+                            s32 index);
+
+    /// Copies the album picture indices of the current save slot back into that slot and
+    /// deselects the slot.
+    void commitAlbumInfoToCurrentSlot();
+    /// Invalidates every auto save slot. @return false while the save system is busy.
+    bool invalidateAutoSaveSlots();
+    /// Requests saving the current game state into the given save slot.
+    bool requestSaveToSlot(s32 slot);
+    /// Returns whether the most recently written save slot holds a hard mode save.
+    bool isLatestSaveHardMode();
+    /// Returns the number of the most recently written normal-mode save slot, or 8 if there is
+    /// none.
+    s32 getLatestNormalModeSaveSlot();
 
     /// Fills @a path and @a name with the picture book picture of the given actor.
     /// @return the number of pictures, or a negative value if there is none.
