@@ -1,5 +1,6 @@
 #include "KingSystem/ActorSystem/queryIsWaitRevival.h"
 #include <evfl/Query.h>
+#include "KingSystem/ActorSystem/actActor.h"
 
 namespace ksys::act::ai {
 
@@ -7,9 +8,8 @@ IsWaitRevival::IsWaitRevival(const InitArg& arg) : Query(arg) {}
 
 IsWaitRevival::~IsWaitRevival() = default;
 
-// FIXME: implement
 int IsWaitRevival::doQuery() {
-    return -1;
+    return mActor->isWaitRevivalForUsed();
 }
 
 void IsWaitRevival::loadParams(const evfl::QueryArg& arg) {}
