@@ -27,7 +27,7 @@ void SoundTriggerFadeAction::loadParams_() {
 bool SoundTriggerFadeAction::oneShot_() {
     // Prefer the sound user of the event that is currently playing.
     ksys::evt::Manager* manager = ksys::evt::Manager::instance();
-    if (auto* xlink_info = manager->__auto8()) {
+    if (auto* xlink_info = manager->getActiveEventXlinkInfo()) {
         auto* effects = xlink_info->getXLink();
         if (effects != nullptr && effects->mSLinkUserInstance != nullptr) {
             if (fadeSoundHandle(effects->mSLinkUserInstance))
