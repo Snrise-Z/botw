@@ -32,4 +32,10 @@ void OpenMessageDialogBase::calc_() {
     ksys::act::ai::Action::calc_();
 }
 
+const char* OpenMessageDialogBase::getASName() {
+    return nullptr;
+}
+
+void OpenMessageDialogBase::playTalkAS(const sead::SafeString& name) {}
+
 }  // namespace uking::action

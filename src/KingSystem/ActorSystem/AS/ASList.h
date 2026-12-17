@@ -228,6 +228,10 @@ public:
     /// Plays the animation @a name on the sequence at (@a slot, @a seq_bank), synchronising its
     /// state with the sequence at (@a slot2, @a seq_bank2).
     void playAS(const sead::SafeString& name, s32 slot, s32 slot2, s32 seq_bank, s32 seq_bank2);
+
+    /// Plays the animation @a name on the sequence that contains it, starting at @a start_frame.
+    /// Returns the index of the sequence that was started, or 0 if none matched.
+    s32 playAS(const sead::SafeString& name, f32 start_frame);
     bool goLimpFromHeadShotMaybe(u32 a1, const sead::SafeString& a2, u32 a3);
 
     /// Returns whether an animation with the given name exists in the animation list.
