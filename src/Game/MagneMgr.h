@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <heap/seadDisposer.h>
+#include <thread/seadAtomic.h>
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 
@@ -22,6 +23,12 @@ class RigidBody;
 }
 
 namespace uking {
+
+class MagneComponent;
+
+/// Returns whether @a body is a metal rigid body, i.e. whether the Magnesis rune can grab it.
+/// The body (0x71009059fc) has not been decompiled yet; only its signature is known.
+bool isMetalRigidBody(ksys::phys::RigidBody* body);
 
 /// Manages the Magnesis rune: tracks the target actor, the grab state and the force applied to
 /// grabbed objects, and drives the focus/screen and connect effect while the rune is active.
@@ -154,6 +161,8 @@ public:
     KSYS_CHECK_SIZE_NX150(GrabState, 0x1c8);
 
 private:
+    friend class MagneComponent;
+
     /// Clamps a grab-state slot index; out-of-range indices fall back to slot 0.
     static s32 slotIndex(s32 index) { return static_cast<u32>(index) < 2u ? index : 0; }
 
@@ -192,7 +201,8 @@ private:
     /// Slot that reads use; swapped with mPendingIndex every frame.
     /* 0x148 */ s32 mCurrentIndex = 1;
     /* 0x150 */ GrabState mGrabState;
-    /* 0x318 */ u64 _318 = 0;
+    /// The component of the actor that the Magnesis rune is currently grabbing.
+    /* 0x318 */ sead::Atomic<MagneComponent*> mGrabbedComponent{};
     /* 0x320 */ ksys::phys::RigidBody* mGrabbedBody = nullptr;
     /* 0x328 */ bool mIsPaused = false;
     /* 0x329 */ bool mIsTargetInRange = false;
