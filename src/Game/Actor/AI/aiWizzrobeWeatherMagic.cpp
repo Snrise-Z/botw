@@ -32,10 +32,12 @@ void WizzrobeWeatherMagic::enter_(ksys::act::ai::InlineParamPack*) {
 }
 
 void WizzrobeWeatherMagic::leave_() {
+    // If this actor's weather magic never became the active one, ask the unit to stop it.
     if (!uking::act::isWizzrobeWeatherActiveForActor(
             &uking::act::DamageInfoMgr::instance()->getWizzrobeWeatherRequest(), getActor())) {
         if (mWizzrobeMagicWeatherUnit)
-            mWizzrobeMagicWeatherUnit->mRequestState = 2;
+            mWizzrobeMagicWeatherUnit->mRequestState =
+                uking::WizzrobeMagicWeatherUnit::RequestState::Stop;
     }
 }
 
@@ -50,7 +52,8 @@ void WizzrobeWeatherMagic::changeToPrepareChild() {
     mTimer.reset(*mTimer_s);
 
     if (mWizzrobeMagicWeatherUnit)
-        mWizzrobeMagicWeatherUnit->mRequestState = 1;
+        mWizzrobeMagicWeatherUnit->mRequestState =
+            uking::WizzrobeMagicWeatherUnit::RequestState::Prepare;
 
     changeChild("準備", &pack);
 }
