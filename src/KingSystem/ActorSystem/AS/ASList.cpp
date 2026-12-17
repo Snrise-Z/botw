@@ -150,37 +150,6 @@ bool ASList::collectASEvents(ASEventList* events, s32 id, s32 seq_set_idx, s32 s
     return func(entry, events, id, only_active);
 }
 
-// NON_MATCHING: pure codegen difference. The values that stay live across the callback call are
-// assigned to a different set of registers: the original spills the sequence list pointer to the
-// stack while ours keeps it in a callee-saved register, which changes the stack frame size and the
-// points where the loop bounds are reloaded. The iteration order, the calls and the returned values
-// are identical.
-bool ASList::invokeSequenceCallbackOnAnySequence(s32 id, const void* arg,
-                                                 bool (*func)(void*, const void*, s32, bool),
-                                                 s64 sequence_offset, bool only_active) const {
-    for (s32 seq_set_idx = 0; seq_set_idx < mSequenceSets.size(); ++seq_set_idx) {
-        const SequenceSet& set = mSequenceSets[seq_set_idx];
-        for (s32 seq_idx = 0; seq_idx < set.mSequences.size(); ++seq_idx) {
-            void* entry = const_cast<u8*>(reinterpret_cast<const u8*>(&set.mSequences[seq_idx])) +
-                          (sequence_offset >> 1);
-
-            auto callback = func;
-            if (sequence_offset & 1) {
-                // The low bit of the offset signals that the callback is a byte offset into the
-                // object's vtable rather than a function pointer.
-                void* object = *reinterpret_cast<void**>(entry);
-                callback = *reinterpret_cast<bool (**)(void*, const void*, s32, bool)>(
-                    reinterpret_cast<u8*>(object) + reinterpret_cast<s64>(func));
-            }
-
-            if (callback(entry, arg, id, only_active))
-                return true;
-        }
-    }
-
-    return false;
-}
-
 f32 ASList::getSequenceValue(s32 a, s32 b, f32 (*callback)(void*), s64 offset) {
     Sequence* sequence = nullptr;
     if (a < mSequenceSets.size()) {
