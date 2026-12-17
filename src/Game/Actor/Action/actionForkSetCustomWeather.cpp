@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionForkSetCustomWeather.h"
 
+#include "KingSystem/World/worldManager.h"
+
 namespace uking::action {
 
 ForkSetCustomWeather::ForkSetCustomWeather(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -23,7 +25,8 @@ void ForkSetCustomWeather::loadParams_() {
 }
 
 void ForkSetCustomWeather::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (ksys::world::Manager::instance())
+        ksys::world::Manager::instance()->setWeatherType(*mWeatherType_s, true, true, false);
 }
 
 }  // namespace uking::action

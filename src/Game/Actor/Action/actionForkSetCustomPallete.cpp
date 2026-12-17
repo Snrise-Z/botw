@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionForkSetCustomPallete.h"
 
+#include "KingSystem/World/worldEnvMgr.h"
+#include "KingSystem/World/worldManager.h"
+
 namespace uking::action {
 
 ForkSetCustomPallete::ForkSetCustomPallete(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -23,7 +26,8 @@ void ForkSetCustomPallete::loadParams_() {
 }
 
 void ForkSetCustomPallete::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (ksys::world::Manager::instance() && ksys::world::Manager::instance()->getEnvMgr())
+        ksys::world::Manager::instance()->getEnvMgr()->setPaletteSet(*mPalleteType_s);
 }
 
 }  // namespace uking::action

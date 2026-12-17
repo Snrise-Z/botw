@@ -10,6 +10,7 @@ namespace agl::cull {
 class OcclusionQuerySphere3f : public OcclusionQuery {
 public:
     ~OcclusionQuerySphere3f() override;
+    s32 getType() const override;
 
     sead::Vector3f mCenter;  // 0x78
     f32 mRadius;             // 0x84
