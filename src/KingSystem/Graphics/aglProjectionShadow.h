@@ -15,6 +15,19 @@ namespace agl::sdw {
 /// declared here with just the members and interface the decompiled callers need.
 class ProjectionShadow {
 public:
+    /// The projection shadow's parameter object. It forwards the post-read callback to the
+    /// parameter IO that owns it.
+    class Parameter : public agl::utl::IParameterObj {
+    public:
+        explicit Parameter(agl::utl::IParameterIO* param_io) : mParamIO(param_io) {}
+
+    protected:
+        void postRead_() override;
+
+    private:
+        agl::utl::IParameterIO* mParamIO;  // 0x30
+    };
+
     ProjectionShadow();
 
 private:
