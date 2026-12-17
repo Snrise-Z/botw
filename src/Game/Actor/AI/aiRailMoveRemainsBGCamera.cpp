@@ -10,6 +10,8 @@ namespace uking::ai {
 
 RailMoveRemainsBGCamera::RailMoveRemainsBGCamera(const InitArg& arg) : RailMoveRemains(arg) {}
 
+RailMoveRemainsBGCamera::~RailMoveRemainsBGCamera() = default;
+
 bool RailMoveRemainsBGCamera::init_(sead::Heap* heap) {
     return RailMoveRemains::init_(heap);
 }
