@@ -64,7 +64,8 @@ public:
     void unloadMapsThatAreTooFar();
     void updateNeedLoadDynMapCounts(s32 x, s32 z);
     bool isDynamicLoadedAtPosition(const sead::Vector3f& pos, bool fallback);
-    void x_4(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree);
+    /// Runs the dynamic map load/unload pass around the given map cell.
+    void updateDynamicMaps(f32 x, f32 z, s32 column, s32 row, PlacementTree* tree);
 
     PlacementMap& getMap(s32 idx);
 
