@@ -14,9 +14,6 @@ bool OpenEnduranceFloorNumber::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-// NON_MATCHING: the temporary FixedSafeString buffer initialisation is dropped as a dead store
-// here, and some temporaries are allocated to different registers; the checks, the calls and the
-// resulting strings are identical.
 void OpenEnduranceFloorNumber::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* ui = ksys::ui::UI::instance();
     if (!ui) {
@@ -37,10 +34,10 @@ void OpenEnduranceFloorNumber::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 
     s32 floor_num = 0;
-    mgr->getParamBypassPerm().get().getS32(&floor_num, mGameDataIntFloorNum_d);
+    mgr->getParam().get().getS32(&floor_num, mGameDataIntFloorNum_d);
 
     sead::FixedSafeString<256> label(mLabelName_d);
-    sead::FixedSafeString<256> label_with_floor;
+    sead::FixedSafeString<256> label_with_floor("");
     label_with_floor.format("%s%d", mLabelName_d.cstr(), floor_num);
 
     ui->openMessageDialog(mMstxt_s, label, mSubMstxt_d, label_with_floor);
