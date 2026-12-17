@@ -470,10 +470,10 @@ void addAttackRigidBodyToWorld(ksys::phys::RigidBody* body, const sead::Matrix34
 void removeAttackRigidBodyFromWorld(ksys::phys::RigidBody* body);
 
 /// Adds the rigid body named @a name in @a actor's "Atk" group to the physics world, moving it to
-/// @a mtx.
+/// @a mtx if it is non-null.
 /// The body (0x71007a2c30) has not been decompiled yet; only its signature is known.
 void addAtkBodyToWorldByName(ksys::act::Actor* actor, const sead::SafeString& name,
-                             const sead::Matrix34f& mtx);
+                             const sead::Matrix34f* mtx);
 
 /// Removes the rigid body named @a name in @a actor's "Atk" group from the physics world.
 /// The body (0x71007a2d7c) has not been decompiled yet; only its signature is known.

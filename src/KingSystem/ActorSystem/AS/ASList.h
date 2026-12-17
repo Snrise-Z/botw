@@ -109,8 +109,10 @@ public:
     /// empty string if there is no such sequence.
     const sead::SafeString& getCurrentASName(s32 a, s32 b) const;
 
-    /// Invokes @a func on the sequence at the given indices with @a value as its argument.
-    void invokeSequenceFunction(s32 a, s32 b, void (Sequence::*func)(f32), f32 value);
+    /// Invokes @a func on the sequence at (@a seq_set_idx, @a seq_idx) with @a value as its
+    /// argument.
+    void invokeSequenceFunction(s32 seq_set_idx, s32 seq_idx, void (Sequence::*func)(f32),
+                                f32 value);
     /// Returns the name of the animation currently playing on the sequence at the given indices,
     /// or nullptr if the sequence does not exist or has no animation loaded.
     const sead::SafeString* getPlayingASName(s32 a, s32 b) const {
@@ -131,9 +133,9 @@ public:
         return reinterpret_cast<const sead::SafeString*>(animation_bytes + 0x18);
     }
 
-    /// Finds the sequence at the given indices and invokes @a func on it.
+    /// Finds the sequence at (@a seq_set_idx, @a seq_idx) and invokes @a func on it.
     /// Returns whether the sequence exists and @a func returned true.
-    bool invokeSequenceFunction(s32 a, s32 b, bool (Sequence::*func)() const) const;
+    bool invokeSequenceFunction(s32 seq_set_idx, s32 seq_idx, bool (Sequence::*func)() const) const;
 
     /// Whether the animation on the sequence at (@a set_idx, @a seq_idx) has finished.
     /// No such sequence also counts as finished.
@@ -167,11 +169,11 @@ public:
                          bool (*func)(void*, const void*, s32, bool), s64 sequence_offset,
                          bool only_active) const;
 
-    /// Invokes the f32-returning callback @a callback on the sequence at the given indices and
-    /// returns its result, or 0 if the sequence does not exist. @a offset adjusts the object the
-    /// callback is invoked on; when its low bit is set @a callback is a vtable offset rather than a
-    /// function pointer.
-    f32 getSequenceValue(s32 a, s32 b, f32 (*callback)(void*), s64 offset);
+    /// Invokes the f32-returning callback @a callback on the sequence at (@a seq_set_idx,
+    /// @a seq_idx) and returns its result, or 0 if the sequence does not exist.
+    /// @a sequence_offset adjusts the object the callback is invoked on; when its low bit is set
+    /// @a callback is a vtable offset rather than a function pointer.
+    f32 getSequenceValue(s32 seq_set_idx, s32 seq_idx, f32 (*callback)(void*), s64 sequence_offset);
     /// Returns the progress (0..1) of the animation sequence at the given indices.
     f32 getSequenceProgress(s32 set_idx, s32 seq_idx, bool use_loop);
     /// Stores @a value on the AS object registered under @a object_id. Returns whether the object
