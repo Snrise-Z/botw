@@ -10,6 +10,9 @@ public:
     explicit PlayerRoot(const InitArg& arg);
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
+
+    bool isChangeable() const override;
 
 protected:
 };
