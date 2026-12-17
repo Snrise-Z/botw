@@ -152,6 +152,8 @@ target_sources(uking PRIVATE
   uiScreenAppCamera.h
   uiScreenAppMap.h
   uiScreenAppMapDungeon.h
+  uiScreenEnergyMeterDLC.cpp
+  uiScreenEnergyMeterDLC.h
   uiScreenEx.h
   uiScreenFadeStatus.cpp
   uiScreenFadeStatus.h
