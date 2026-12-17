@@ -44,13 +44,12 @@ public:
     bool isWeaponActive(s32 index) const { return mLinks[index].mIsActive; }
 
     /// Sets whether the weapon actor in slot @a index is active.
-    void setSlotActive(s32 index, bool is_active) { mLinks[index].mIsActive = is_active; }
+    void setSlotActive(s32 index, bool isActive) { mLinks[index].mIsActive = isActive; }
 
     /// Creates a weapon actor with the given name at the owner's weapon node and equips it in the
     /// given slot.
     virtual bool createAndEquipWeapon(s32 index, const char* name, sead::Heap* heap,
-                                      bool sleep_after_init, bool no_display,
-                                      InstParamPack* params);
+                                      bool sleepAfterInit, bool noDisplay, InstParamPack* params);
 
     /// Equips `weapon` in the given slot.
     /// The meaning of @a a and @a b is not known yet; every decompiled caller passes false.

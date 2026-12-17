@@ -33,6 +33,11 @@ public:
     /// The body (0x7100d91098) has not been decompiled yet; only its signature is known.
     void setElementEnabled(bool enabled);
 
+    /// Clears the element level.
+    /// The body (0x7100d93b84) has not been decompiled yet; only its signature is known: it
+    /// zeroes the element level along with the four bytes that precede it.
+    void clearElementLevel();
+
     /// Sets the scale of the chemical object.
     void setScale(f32 scale) { mScale = scale; }
 
