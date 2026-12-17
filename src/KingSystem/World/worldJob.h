@@ -33,7 +33,9 @@ protected:
     virtual void calc_() {}
     virtual void calcType1_() {}
     virtual void calcType2_() {}
-    virtual void m9() {}
+    /// An unused no-op hook: no decompiled function calls it and no decompiled subclass overrides
+    /// it. Its purpose in the original code is unknown.
+    virtual void unusedHook() {}
     virtual void drawDebug() {}
     /// An unused no-op hook. No decompiled function calls it and ShootingStarMgrEx is its only
     /// override (which is also empty); its purpose in the original code is unknown, but it sits

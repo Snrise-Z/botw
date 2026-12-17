@@ -95,6 +95,8 @@ public:
     bool getHitTriangleNormal(sead::Vector3f* normal) const;
 
     bool hasHit() const { return mHasHit; }
+    /// Returns whether the ray cast hit the rigid body that was specified with setRigidBody.
+    bool hasHitSpecifiedRigidBody() const { return mHasHitSpecifiedRigidBody; }
     /// Returns whether the ray cast has been processed and a result is available.
     bool isCasted() const { return mCasted == 1; }
 

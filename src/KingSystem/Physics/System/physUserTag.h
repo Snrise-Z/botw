@@ -18,10 +18,11 @@ public:
     virtual void onMaxPositionExceeded(RigidBody* body);
     virtual void onImpulse(RigidBody* body_a, RigidBody* body_b, float impulse_a);
     virtual void onBodyShapeChanged(RigidBody* body);
-    virtual void m5();
+    /// Called when the rigid body touches water.
+    virtual void onWaterContact(RigidBody* body);
     virtual const sead::SafeString& getName() const { return sead::SafeString::cEmptyString; }
-    /// Called when a rigid body setter was passed an invalid parameter.
-    virtual void onInvalidParameter(RigidBody* rigid_body, int code);
+    /// Called when the rigid body is found to have an invalid parameter.
+    virtual void onInvalidParameter(RigidBody* body, int code);
     virtual const sead::SafeString& getName(RigidBody* rigid_body) const {
         return sead::SafeString::cEmptyString;
     }

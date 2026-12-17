@@ -31,7 +31,7 @@ const sead::SafeString& PhysicsUserTag::getName(phys::RigidBody* rigid_body) con
     return getName();
 }
 
-void PhysicsUserTag::onInvalidParameter(phys::RigidBody* rigid_body, int code) {
+void PhysicsUserTag::onInvalidParameter(phys::RigidBody* body, int code) {
     mActor->nullsub_4649();
 }
 
