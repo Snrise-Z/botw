@@ -27,6 +27,11 @@ public:
     /// The body (0x7100d90f60) has not been decompiled yet; only its signature is known.
     void setDisabled(bool disabled);
 
+    /// Drains the chemical's energy according to the requested discharge and returns the
+    /// resulting energy density. The energy stops at zero; the drain rate is scaled by how
+    /// far the current density is below the required voltage.
+    f32 updateEnergyDensity(f32 elec_req, f32 vol_req, f32 delta_frame);
+
     u8 _0[0xc];  // 0x0
     u32 mFlags;  // 0xc
 
@@ -50,6 +55,8 @@ public:
     u8 _174[0x1b4 - 0x174];      // 0x174
     /// Remaining energy of the chemical; drained by the electric switch AI actions.
     f32 mEnergy;  // 0x1b4
+    /// Energy density (energy / volume); zero once the energy has been drained completely.
+    f32 mEnergyDensity;  // 0x1b8
 };
 
 }  // namespace ksys::act

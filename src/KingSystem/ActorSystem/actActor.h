@@ -308,6 +308,8 @@ public:
     void unbindBoneHandle(BoneHandleBase* handle);
 
     void clearFadeInCreate();
+    /// Fades the actor's model out and puts the actor to sleep.
+    void fadeOutSleep(BaseProc::SleepWakeReason reason);
 
     const MesTransceiverId* getMesTransceiverId() const { return mMsgTransceiver.getId(); }
     ActorMessageTransceiver& getMessageTransceiver() { return mMsgTransceiver; }
