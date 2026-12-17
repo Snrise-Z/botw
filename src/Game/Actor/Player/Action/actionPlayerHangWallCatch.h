@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Player/Action/actionPlayerAction.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -18,5 +19,6 @@ public:
 protected:
     void calc_() override;
 };
+KSYS_CHECK_SIZE_NX150(PlayerHangWallCatch, 0x20);
 
 }  // namespace uking::action

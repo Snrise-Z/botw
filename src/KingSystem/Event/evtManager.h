@@ -162,6 +162,9 @@ public:
 
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr,
                    void* user_data = nullptr);
+    /// Starts the event described by @a metadata with @a actor as its starter. The original binary
+    /// stubs this variant out; the demo-calling AI roots still use it.
+    bool callEventMaybe(const Metadata& metadata, act::Actor* actor);
     bool callEvent(CallArg* arg);
     /// Handles the event call messages that the resident events send to the manager. This is the
     /// body of the message handler override; it takes the message by pointer because the original

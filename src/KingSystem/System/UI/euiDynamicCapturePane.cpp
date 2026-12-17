@@ -177,7 +177,7 @@ void DynamicCapturePane::Draw(nn::ui2d::DrawInfo& draw_info,
 }
 
 void DynamicCapturePane::freeDynamicTexture() {
-    if (mMultiFilter && mMultiFilter->mResultTexture)
+    if (mMultiFilter && mMultiFilter->mDrawContext.mResultTexture)
         mMultiFilter->freeResultTexture();
     else
         agl::utl::DynamicTextureAllocator::instance()->free(mTextureData);

@@ -27,7 +27,11 @@ class Heap;
 
 namespace agl {
 class ShaderProgram;
-}
+
+namespace lght {
+class LocalLightMapObj;
+}  // namespace lght
+}  // namespace agl
 
 namespace gsys {
 
@@ -44,11 +48,22 @@ public:
 
     LightProbeMgr();
 
+    /// Refreshes the spherical harmonics and light probe data of \a obj; returns whether valid
+    /// probe data was found for the object's position.
+    bool updateObj(agl::lght::LocalLightMapObj* obj) const;
+
+    /// Identifier of the light probe data the manager currently exposes.
+    s32 getSHDataId() const;
+
 private:
-    agl::utl::IParameterObj mRootObj;               // 0x1d8
-    agl::utl::Parameter<bool> mEnable;              // 0x208
-    agl::utl::Parameter<u32> _228;                  // 0x228
-    u64 _248 = 0;                                   // 0x248
+    friend class ModelDynamicEnvInfo;
+
+    agl::utl::IParameterObj mRootObj;   // 0x1d8
+    agl::utl::Parameter<bool> mEnable;  // 0x208
+    agl::utl::Parameter<u32> _228;      // 0x228
+    /// Set while the light probe data has to be refreshed.
+    bool mSHDataDirty = false;                      // 0x248
+    u8 _249[0x7];                                   // 0x249
     ProbeVolumeMgr* mProbeVolumeMgr = nullptr;      // 0x250
     DebugProbeDrawer* mDebugProbeDrawer = nullptr;  // 0x258
     u32 _260 = 0;                                   // 0x260
@@ -57,7 +72,9 @@ private:
     agl::utl::Parameter<f32> mIntensity;            // 0x270
     agl::utl::Parameter<sead::Color4f> mColor;      // 0x290
     agl::utl::Parameter<f32> mPosDistThre;          // 0x2b8
-    f32 _2d8 = 4.0f;                                // 0x2d8
+    /// The squared distance the light map object's position may differ from the model's before it
+    /// is moved to the model's position.
+    f32 mPositionUpdateDistanceSq = 4.0f;  // 0x2d8
 };
 
 /// A grid descriptor for a light probe volume.
