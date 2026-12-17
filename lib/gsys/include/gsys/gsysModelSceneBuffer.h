@@ -72,9 +72,8 @@ private:
     RenderBufferContext* mRenderBufferContext;  // 0x250
     /// The buffer that keeps copies of previously rendered frames around.
     agl::fctr::FrameRateControlBuffer mFrameRateControlBuffer;  // 0x258
-    // Not modelled yet: the scene's anti-aliasing filter (agl::pfx::FilterAA, which is still
-    // incomplete in the agl library) with the parameters that calc() caches, the outline and the
-    // models that are drawn into the G-Buffer.
+    // Not modelled yet: the scene's anti-aliasing filter with the parameters that calc() caches,
+    // the outline and the models that are drawn into the G-Buffer.
     u8 _4b8[0x1728 - 0x4b8];  // 0x4b8
 };
 KSYS_CHECK_SIZE_NX150(ModelSceneBuffer, 0x1728);
