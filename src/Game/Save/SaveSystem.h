@@ -129,6 +129,14 @@ private:
     void loadAlbumPictureIndicesForSlot(s32 slot);
     void loadOptions(bool x);
 
+    /// Picks the save slot to write to.
+    /// @param check_recency     check whether the most recently used slot was written recently
+    /// @param pick_unused_slot  do not recycle an existing (valid) slot
+    /// The body (0x71009131b0) has not been decompiled yet; the parameter names are guesses.
+    s32 selectSaveSlotToWrite(bool check_recency, bool pick_unused_slot);
+    /// Selects the most recently written save slot. The body has not been decompiled yet.
+    void selectLatestSaveSlot();
+
     // Delegate targets that are handed to other managers so they can query or manipulate the
     // save system.
     bool tryAutoSave(bool request, bool check_event);
@@ -155,14 +163,20 @@ private:
     bool savePictureBookImage();
     void clearAllCbsAndResetFlagsToInitial(bool x);
 
-    u64 _28 = 0;                    // 0x028
+    s32 mAutoSaveSlotNumber = 0;    // 0x028
+    s32 mTargetSaveSlotNumber = 0;  // 0x02c
     s32 mSaveSlotNumber = 8;        // 0x030
+    // The number of save attempts; the caption loader temporarily reuses it as the index of the
+    // save slot whose captions are being loaded.
     s32 mSaveRetryCount = 0;        // 0x034
     u8 mFlags38 = 0;                // 0x038
     u8 _39[3];                      // 0x039
     State mState = State::Idle;     // 0x03c
     SaveSlotInfo mSaveSlotInfo[8];  // 0x040
-    ui::AlbumInfo mAlbumInfo;       // 0x1880
+    // The album object that is kept in sync with the save slots. ui::AlbumInfo and
+    // ui::AlbumPictureIndexTable describe the same 0xfc-byte layout; it is declared as an
+    // AlbumInfo because AlbumPictureIndexTable's header depends on SaveSystem::SaveSlotInfo.
+    ui::AlbumInfo mAlbumInfo;  // 0x1880
 
     bool mOptionsValid = false;                      // 0x197c
     bool mBalloonTextOnOff = false;                  // 0x197d
@@ -212,9 +226,9 @@ private:
 
     u64 _1a00 = 0;                                     // 0x1a00
     u64 _1a08 = 0;                                     // 0x1a08
-    u32 _1a10 = 0;                                     // 0x1a10
+    s32 mTrackBlockFileNumberToLoad = 0;               // 0x1a10
     u32 _1a14 = 0;                                     // 0x1a14
-    u64 _1a18 = 0;                                     // 0x1a18
+    u8* mTrackBlockBuffer = nullptr;                   // 0x1a18
     f32 mPlayTime = 0;                                 // 0x1a20
     f32 mAutoSaveIntervalTimer = 0;                    // 0x1a24
     f32 mAutoSaveTimer = 0;                            // 0x1a28
@@ -228,12 +242,12 @@ private:
     bool mIsSaveBlocked = false;                       // 0x1a42
     bool mIsAutoSave = false;                          // 0x1a43
     bool mIsSaveDisabled = false;                      // 0x1a44
-    bool _1a45 = true;                                 // 0x1a45
+    bool mShouldUpdateAlbumInfo = true;                // 0x1a45
     u8 _1a46[2];                                       // 0x1a46
     sead::DateTime mDateTime1a48;                      // 0x1a48
     u16 mFlags1a50 = 0;                                // 0x1a50
     u8 _1a52[2];                                       // 0x1a52
-    u32 _1a54 = 0;                                     // 0x1a54
+    s32 mTrackBlockSaveIndex = 0;                      // 0x1a54
     u8 _1a58[8];                                       // 0x1a58
     ksys::res::Handle mHandle;                         // 0x1a60
     sead::FixedSafeString<64> mStr1ab0;                // 0x1ab0

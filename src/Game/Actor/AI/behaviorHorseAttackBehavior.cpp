@@ -56,8 +56,8 @@ void HorseAttackBehavior::calc() {
         return;
     }
 
-    auto* body = mActor->getPhysics()->findBodyGroupByName(uking::act::getStr_Atk());
-    if (!body) {
+    auto* body_group = mActor->getPhysics()->findBodyGroupByName(uking::act::getStr_Atk());
+    if (!body_group) {
         mAttachPoint = AttachPoint::None;
         return;
     }
@@ -119,7 +119,7 @@ void HorseAttackBehavior::calc() {
         if (new_attach_point == AttachPoint::None) {
             if (mAttachPoint != AttachPoint::None) {
                 mAttachPoint = AttachPoint::None;
-                body->removeFromWorld();
+                body_group->removeFromWorld();
             }
             return;
         }
@@ -149,9 +149,9 @@ void HorseAttackBehavior::calc() {
                 layer = ksys::phys::ContactLayer::SensorAttackEnemy;
         }
 
-        const auto& bodies = body->getRigidBodies();
+        const auto& bodies = body_group->getRigidBodies();
         for (s32 i = 0; i < bodies.size(); ++i) {
-            auto* rigid_body = body->getRigidBody(i);
+            auto* rigid_body = body_group->getRigidBody(i);
             if (rigid_body->getHkBodyName() == mAtkCollisionName) {
                 rigid_body->setContactLayer(layer);
                 rigid_body->addToWorld();
@@ -181,7 +181,7 @@ void HorseAttackBehavior::calc() {
         mtx.m[0][3] = (mtx_l.m[0][3] + mtx_r.m[0][3]) * 0.5f;
         mtx.m[1][3] = (mtx_l.m[1][3] + mtx_r.m[1][3]) * 0.5f;
         mtx.m[2][3] = (mtx_l.m[2][3] + mtx_r.m[2][3]) * 0.5f;
-        body->setTransform(mtx);
+        body_group->setTransform(mtx);
         break;
     }
 
@@ -195,7 +195,7 @@ void HorseAttackBehavior::calc() {
         sead::Matrix34f mtx;
         unit->getBoneWorldMatrix(&mtx, key.bone_index);
         mtx = sead::Matrix34f::ident;
-        body->setTransform(mtx);
+        body_group->setTransform(mtx);
         break;
     }
 
@@ -211,7 +211,7 @@ void HorseAttackBehavior::calc() {
 
         sead::Matrix34f out = sead::Matrix34f::ident;
         out.m[1][3] = mtx.m[1][3] + *mChargeAttackOffsetY_s;
-        body->setTransform(out);
+        body_group->setTransform(out);
         break;
     }
 
@@ -226,14 +226,14 @@ void HorseAttackBehavior::leave() {
     mAnkleRKey.remove();
     mRiderAttachBoneKey.remove();
 
-    auto* body = mActor->getPhysics()->findBodyGroupByName(uking::act::getStr_Atk());
-    if (!body)
+    auto* body_group = mActor->getPhysics()->findBodyGroupByName(uking::act::getStr_Atk());
+    if (!body_group)
         return;
 
     if (*mIsRemovedAllAtkCollision_s) {
-        body->removeFromWorld();
+        body_group->removeFromWorld();
     } else {
-        auto* rigid_body = body->findBodyByHavokName(mAtkCollisionName);
+        auto* rigid_body = body_group->findBodyByHavokName(mAtkCollisionName);
         if (rigid_body)
             rigid_body->removeFromWorld();
     }
