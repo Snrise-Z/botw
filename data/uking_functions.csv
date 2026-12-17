@@ -89631,10 +89631,10 @@ Address,Quality,Size,Name
 0x00000071010c6ad8,O,000288,_ZNK4ksys5world16ElementChemiFire27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071010c6bf8,O,000092,_ZNK4ksys5world16ElementChemiFire18getRuntimeTypeInfoEv
 0x00000071010c6c54,U,000008,Element::m6
-0x00000071010c6c5c,U,000008,ksys::chm::Element::m18
+0x00000071010c6c5c,U,000008,ksys::chm::Element::hasWindInfluence
 0x00000071010c6c64,U,000008,ksys::chm::Element::m20
 0x00000071010c6c6c,U,000008,Element::m24
-0x00000071010c6c74,U,000008,ksys::chm::Element::m26
+0x00000071010c6c74,U,000008,ksys::chm::Element::getPowerLevel
 0x00000071010c6c7c,O,000036,_ZN4ksys5world16ElementChemiFireD0Ev
 0x00000071010c6ca0,U,000004,Element::m36_null
 0x00000071010c6ca4,U,000008,ksys::chm::Element::m37
@@ -90072,7 +90072,7 @@ Address,Quality,Size,Name
 0x00000071010f0eac,U,000292,ksys::world::ElementDirectionalWindOrGust::m13
 0x00000071010f0fd0,U,000316,ksys::world::ElementDirectionalWindOrGust::m20
 0x00000071010f110c,U,000040,ElementDirectionalWindOrGust::m22
-0x00000071010f1134,O,000016,_ZN4ksys5world28ElementDirectionalWindOrGust3m26Ev
+0x00000071010f1134,O,000016,_ZN4ksys5world28ElementDirectionalWindOrGust13getPowerLevelEv
 0x00000071010f1144,U,000048,
 0x00000071010f1174,U,000020,
 0x00000071010f1188,U,000132,
@@ -90095,8 +90095,8 @@ Address,Quality,Size,Name
 0x00000071010f1a00,O,000036,_ZN4ksys5world14ElementWindBoxD0Ev
 0x00000071010f1a24,O,000288,_ZNK4ksys5world28ElementDirectionalWindOrGust27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071010f1b44,O,000092,_ZNK4ksys5world28ElementDirectionalWindOrGust18getRuntimeTypeInfoEv
-0x00000071010f1ba0,O,000008,_ZN4ksys5world28ElementDirectionalWindOrGust2m9Ev
-0x00000071010f1ba8,O,000008,_ZN4ksys5world28ElementDirectionalWindOrGust3m18Ev
+0x00000071010f1ba0,O,000008,_ZN4ksys5world28ElementDirectionalWindOrGust16isDynamicElementEv
+0x00000071010f1ba8,O,000008,_ZN4ksys5world28ElementDirectionalWindOrGust16hasWindInfluenceEv
 0x00000071010f1bb0,U,000364,
 0x00000071010f1d1c,U,000508,ElementDirectionalWind::create_1
 0x00000071010f1f18,O,000048,_ZN4ksys5world3JobC2Ev
@@ -95239,9 +95239,9 @@ Address,Quality,Size,Name
 0x000000710127c4d0,U,000400,
 0x000000710127c660,U,000024,Element::m4
 0x000000710127c678,U,000024,Element::m5
-0x000000710127c690,U,000036,ksys::chm::Element::m9
+0x000000710127c690,U,000036,ksys::chm::Element::isDynamicElement
 0x000000710127c6b4,U,000064,Element::m10
-0x000000710127c6f4,U,000172,Element::m11
+0x000000710127c6f4,U,000172,ksys::chm::Element::updateDebugColor
 0x000000710127c7a0,U,000004,ksys::chm::Element::m12_null
 0x000000710127c7a4,U,000380,ksys::chm::Element::m13
 0x000000710127c920,U,000404,Element::m14
@@ -95255,7 +95255,7 @@ Address,Quality,Size,Name
 0x000000710127cfcc,U,000012,Element::x
 0x000000710127cfd8,U,000032,ksys::chm::Element::m34
 0x000000710127cff8,U,000188,Element::m31
-0x000000710127d0b4,U,000128,Element::m32
+0x000000710127d0b4,U,000128,ksys::chm::Element::destroy
 0x000000710127d134,U,000028,Element::m2
 0x000000710127d150,U,000024,Element::m3
 0x000000710127d168,U,000084,Element::m7
