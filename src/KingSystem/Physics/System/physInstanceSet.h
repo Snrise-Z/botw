@@ -77,6 +77,8 @@ public:
     const ParamSet* getParamSet() const { return mParamSet; }
     CharacterController* getCharacterController() const { return mCharacterController; }
     ClothSet* getClothSet() const { return mClothSet; }
+    /// The instance's ragdoll, or nullptr if it has no ragdoll.
+    RagdollInstance* getRagdollInstance() const { return mRagdollInstance; }
 
     void setMtxDirty();
     void clothVisibleStuff();
