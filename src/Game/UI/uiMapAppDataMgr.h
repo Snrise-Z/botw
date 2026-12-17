@@ -14,6 +14,12 @@ namespace uking::ui {
 
 class MapMarkerGuardian;
 
+/// Searches for the map icon of type 2 or 2B that is closest to @a pos within @a radius; writes the
+/// icon position to @a out_pos and whether one was found to @a out_found. Returns whether an icon
+/// of type 2 or 2B was found.
+bool findNearestMapIconType2Or2B(const sead::Vector3f& pos, sead::Vector3f* out_pos,
+                                 bool* out_found, f32 radius);
+
 /// Manages the map app's data: markers, actor icons and the state of the map itself.
 /// Not decompiled yet; only the members used by other decompiled code are declared here.
 class MapAppDataMgr {

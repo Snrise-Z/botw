@@ -75,6 +75,31 @@ constexpr f32 cVUMeterReference[] = {0.0f, -14.0f, -16.0f, -18.0f, -20.0f};
 // Weight of each channel in the loudness sum; the LFE channel is not counted.
 constexpr f32 cChannelWeight[] = {1.0f, 1.0f, 1.0f, 0.0f, 1.41f, 1.41f};
 
+// Prints a level in the six characters a meter column of the vertical layouts is wide, or the
+// silence marker when nothing is measured.
+void printLevelText(sead::TextWriter* writer, f32 value) {
+    if (value > cSilenceDb)
+        writer->printf("%5.1f ", value);
+    else
+        writer->printf("-inf. ");
+}
+
+// Writes the labelled ticks of one meter range every five levels into the margin column that
+// starts at @p x. @p base_y is the vertical centre of the labels and @p scale their spread.
+void writeScaleTicks(sead::TextWriter* writer, f32 x, f32 base_y, f32 scale, f32 range_min,
+                     f32 range_max) {
+    const s32 first = static_cast<s32>(range_min);
+    const s32 last = static_cast<s32>(range_max);
+    for (s32 value = first; value <= last; ++value) {
+        if (value % 5 != 0)
+            continue;
+
+        const f32 ratio = (static_cast<f32>(value) - range_min) / (range_max - range_min);
+        writer->setCursorFromTopLeft(sead::Vector2f(x, base_y + scale * (1.0f - ratio)));
+        writer->printf("%3d", value);
+    }
+}
+
 }  // namespace
 
 // Reference the enum's text table here to keep its text_ function emitted in this translation unit.
@@ -1088,6 +1113,467 @@ void FinalOutputMeasure::drawInformationFull_(sead::DrawContext* context,
         }
         writer->printf("\n");
     }
+
+    writer->endDraw();
+}
+
+// NON_MATCHING: the same panel, meter bars and text are emitted, but this build gives the two
+// panel sizes, the bar position, the bar size and the colour temporaries separate stack slots
+// (the frame ends up 0x20 bytes larger), schedules the threshold and level loads around the
+// drawMeterBarVertical_() calls in a different order and forms the offsets of the last two scale
+// tick columns from the previous column in a different order.
+void FinalOutputMeasure::drawInformationVerticalStereo_(sead::DrawContext* context,
+                                                        sead::TextWriter* writer) const {
+    writer->mScale.set(0.7f, 0.7f);
+
+    const f32 char_width = writer->mFont->getCharWidth(u'W') * writer->mScale.x;
+    // Margins and dividers are three characters wide, a group of meter bars eleven and a single
+    // bar five; the group pitch leaves the gap to the next group.
+    const f32 margin_width = char_width * 3.0f;
+    const f32 group_width = char_width * 11.0f;
+    const f32 group_pitch = char_width * 12.0f;
+    const f32 bar_width = char_width * 5.0f;
+    const f32 bar_pitch = char_width * 6.0f;
+
+    DebugDrawer drawer(writer);
+    drawer.begin(context);
+
+    // Panel background: a margin, the loudness group, a divider, the two channel groups and a
+    // closing margin.
+    const sead::Vector2f margin_size(margin_width, mInfoScale + writer->mFont->getHeight() *
+                                                                    writer->mScale.y * 2.0f);
+    const sead::Vector2f group_size(group_width, mInfoScale + writer->mFont->getHeight() *
+                                                                  writer->mScale.y * 2.0f);
+
+    sead::Vector2f pos = mDrawBasePos;
+    drawer.drawRect(pos, margin_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += margin_width;
+    drawer.drawRect(pos, group_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += group_pitch;
+    drawer.drawRect(pos, margin_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += margin_width;
+    drawer.drawRect(pos, group_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += group_pitch;
+    drawer.drawRect(pos, group_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += group_width;
+    drawer.drawRect(pos, margin_size, mColor, false, sead::Color4f::cWhite);
+
+    // The meter bars start below the row of numbers the levels are printed in. The two loudness
+    // bars come first, then the VU and sample peak bars of the left and of the right channel.
+    pos.set(mDrawBasePos.x + margin_width,
+            mDrawBasePos.y + writer->mFont->getHeight() * writer->mScale.y);
+    const sead::Vector2f bar_size(bar_width, mInfoScale);
+
+    LoudnessTarget target = LoudnessTarget::RMS;
+    drawMeterBarVertical_(
+        &drawer, pos, bar_size, mOverallVU, mMaxVU[0], mGreenRangeMin, mGreenRangeMax,
+        sead::Mathf::max(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+        sead::Mathf::min(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+        mLoudnessThresholdC[target], sead::Color4f(0.5f, 1.0f, 1.0f, 1.0f));
+    pos.x += bar_pitch;
+    target = LoudnessTarget::EBU;
+    drawMeterBarVertical_(
+        &drawer, pos, bar_size, mOverallPeak, sead::Mathf::minNumber(), mGreenRangeMin,
+        mGreenRangeMax, sead::Mathf::max(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+        sead::Mathf::min(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+        mLoudnessThresholdC[target], sead::Color4f(0.5f, 1.0f, 1.0f, 1.0f));
+    pos.x += bar_pitch;
+    pos.x += margin_width;
+
+    drawMeterBarVertical_(&drawer, pos, bar_size, getVU(SpeakerChannel::FrontLeft),
+                          mMaxVU[getChannelIndex_(SpeakerChannel::FrontLeft) + 2], mYellowRangeMin,
+                          mYellowRangeMax, sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::minNumber(), sead::Color4f(0.0f, 0.75f, 0.0f, 1.0f));
+    pos.x += bar_pitch;
+    drawMeterBarVertical_(&drawer, pos, bar_size, getSamplePeak(SpeakerChannel::FrontLeft),
+                          getMaxSamplePeak_(SpeakerChannel::FrontLeft), mRedRangeMin, mRedRangeMax,
+                          mVUMinLevel, sead::Mathf::maxNumber(), sead::Mathf::minNumber(),
+                          sead::Color4f(0.8f, 0.4f, 0.2f, 1.0f));
+    pos.x += bar_pitch;
+
+    drawMeterBarVertical_(&drawer, pos, bar_size, getVU(SpeakerChannel::FrontRight),
+                          mMaxVU[getChannelIndex_(SpeakerChannel::FrontRight) + 2], mYellowRangeMin,
+                          mYellowRangeMax, sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::minNumber(), sead::Color4f(0.0f, 0.75f, 0.0f, 1.0f));
+    pos.x += bar_pitch;
+    drawMeterBarVertical_(&drawer, pos, bar_size, getSamplePeak(SpeakerChannel::FrontRight),
+                          getMaxSamplePeak_(SpeakerChannel::FrontRight), mRedRangeMin, mRedRangeMax,
+                          mVUMinLevel, sead::Mathf::maxNumber(), sead::Mathf::minNumber(),
+                          sead::Color4f(0.8f, 0.4f, 0.2f, 1.0f));
+
+    drawer.end();
+
+    // The levels are printed in the row above the bars, one six character field per bar.
+    writer->beginDraw();
+    writer->setCursorFromTopLeft(sead::Vector2f(mDrawBasePos.x + margin_width, mDrawBasePos.y));
+    printLevelText(writer, mOverallVU);
+    printLevelText(writer, mOverallPeak);
+    writer->printf("   ");
+    printLevelText(writer, getVU(SpeakerChannel::FrontLeft));
+    printLevelText(writer, getSamplePeak(SpeakerChannel::FrontLeft));
+    printLevelText(writer, getVU(SpeakerChannel::FrontRight));
+    printLevelText(writer, getSamplePeak(SpeakerChannel::FrontRight));
+
+    // The legend of the columns goes below the panel, at the end of the row of bars.
+    pos.y += writer->mFont->getHeight() * writer->mScale.y;
+    pos.y += mInfoScale;
+    writer->setCursorFromTopLeft(pos);
+    writer->printf(" MMT  ");
+    writer->printf(" SHT  ");
+    writer->printf("   ");
+    writer->printf("VU-L  ");
+    writer->printf("PK-L  ");
+    writer->printf("VU-R  ");
+    writer->printf("PK-R  ");
+
+    // The scale of each meter range is written in a margin column, centred on the row of numbers:
+    // the loudness range in the left margin, the VU range in the divider after the loudness group
+    // and the sample peak range in the right margin.
+    const f32 tick_y = mDrawBasePos.y + writer->mFont->getHeight() * writer->mScale.y -
+                       writer->mFont->getHeight() * writer->mScale.y * 0.5f;
+    const f32 divider_x = mDrawBasePos.x + margin_width + group_pitch;
+    const f32 right_margin_x = divider_x + margin_width + group_pitch * 2.0f - char_width;
+    writeScaleTicks(writer, mDrawBasePos.x, tick_y, mInfoScale, mGreenRangeMin, mGreenRangeMax);
+    writeScaleTicks(writer, divider_x, tick_y, mInfoScale, mYellowRangeMin, mYellowRangeMax);
+    writeScaleTicks(writer, right_margin_x, tick_y, mInfoScale, mRedRangeMin, mRedRangeMax);
+
+    writer->endDraw();
+}
+
+// NON_MATCHING: the same panel, meter bars and text are emitted, but this build computes all of the
+// character derived layout widths up front instead of where they are first used, gives the panel
+// sizes, bar position, bar size and colour temporaries separate stack slots (the frame ends up
+// 0x20 bytes larger), keeps the loudness target index in a different stack slot and multiplies the
+// group pitch by six instead of adding it repeatedly when it forms the right margin offset.
+void FinalOutputMeasure::drawInformationVerticalSurround_(sead::DrawContext* context,
+                                                          sead::TextWriter* writer) const {
+    writer->mScale.set(0.7f, 0.7f);
+
+    const f32 char_width = writer->mFont->getCharWidth(u'W') * writer->mScale.x;
+    // Margins and dividers are three characters wide, a group of meter bars eleven and a single
+    // bar five; the group pitch leaves the gap to the next group.
+    const f32 margin_width = char_width * 3.0f;
+    const f32 group_width = char_width * 11.0f;
+    const f32 group_pitch = char_width * 12.0f;
+    const f32 bar_width = char_width * 5.0f;
+    const f32 bar_pitch = char_width * 6.0f;
+
+    DebugDrawer drawer(writer);
+    drawer.begin(context);
+
+    // Panel background: a margin, the loudness group, a divider, the six channel groups and a
+    // closing margin.
+    const sead::Vector2f margin_size(margin_width, mInfoScale + writer->mFont->getHeight() *
+                                                                    writer->mScale.y * 2.0f);
+    const sead::Vector2f group_size(group_width, mInfoScale + writer->mFont->getHeight() *
+                                                                  writer->mScale.y * 2.0f);
+
+    sead::Vector2f pos = mDrawBasePos;
+    drawer.drawRect(pos, margin_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += margin_width;
+    drawer.drawRect(pos, group_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += group_pitch;
+    drawer.drawRect(pos, margin_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += margin_width;
+    drawer.drawRect(pos, group_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += group_pitch;
+    drawer.drawRect(pos, group_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += group_pitch;
+    drawer.drawRect(pos, group_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += group_pitch;
+    drawer.drawRect(pos, group_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += group_pitch;
+    drawer.drawRect(pos, group_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += group_pitch;
+    drawer.drawRect(pos, group_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += group_width;
+    drawer.drawRect(pos, margin_size, mColor, false, sead::Color4f::cWhite);
+
+    // The meter bars start below the row of numbers the levels are printed in. The two loudness
+    // bars come first, then the VU and sample peak bars of each channel.
+    pos.set(mDrawBasePos.x + margin_width,
+            mDrawBasePos.y + writer->mFont->getHeight() * writer->mScale.y);
+    const sead::Vector2f bar_size(bar_width, mInfoScale);
+
+    LoudnessTarget target = LoudnessTarget::RMS;
+    drawMeterBarVertical_(
+        &drawer, pos, bar_size, mOverallVU, mMaxVU[0], mGreenRangeMin, mGreenRangeMax,
+        sead::Mathf::max(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+        sead::Mathf::min(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+        mLoudnessThresholdC[target], sead::Color4f(0.5f, 1.0f, 1.0f, 1.0f));
+    pos.x += bar_pitch;
+    target = LoudnessTarget::EBU;
+    drawMeterBarVertical_(
+        &drawer, pos, bar_size, mOverallPeak, sead::Mathf::minNumber(), mGreenRangeMin,
+        mGreenRangeMax, sead::Mathf::max(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+        sead::Mathf::min(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+        mLoudnessThresholdC[target], sead::Color4f(0.5f, 1.0f, 1.0f, 1.0f));
+    pos.x += bar_pitch;
+    pos.x += margin_width;
+
+    drawMeterBarVertical_(&drawer, pos, bar_size, getVU(SpeakerChannel::FrontLeft),
+                          mMaxVU[getChannelIndex_(SpeakerChannel::FrontLeft) + 2], mYellowRangeMin,
+                          mYellowRangeMax, sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::minNumber(), sead::Color4f(0.0f, 0.75f, 0.0f, 1.0f));
+    pos.x += bar_pitch;
+    drawMeterBarVertical_(&drawer, pos, bar_size, getSamplePeak(SpeakerChannel::FrontLeft),
+                          getMaxSamplePeak_(SpeakerChannel::FrontLeft), mRedRangeMin, mRedRangeMax,
+                          mVUMinLevel, sead::Mathf::maxNumber(), sead::Mathf::minNumber(),
+                          sead::Color4f(0.8f, 0.4f, 0.2f, 1.0f));
+    pos.x += bar_pitch;
+
+    drawMeterBarVertical_(&drawer, pos, bar_size, getVU(SpeakerChannel::FrontRight),
+                          mMaxVU[getChannelIndex_(SpeakerChannel::FrontRight) + 2], mYellowRangeMin,
+                          mYellowRangeMax, sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::minNumber(), sead::Color4f(0.0f, 0.75f, 0.0f, 1.0f));
+    pos.x += bar_pitch;
+    drawMeterBarVertical_(&drawer, pos, bar_size, getSamplePeak(SpeakerChannel::FrontRight),
+                          getMaxSamplePeak_(SpeakerChannel::FrontRight), mRedRangeMin, mRedRangeMax,
+                          mVUMinLevel, sead::Mathf::maxNumber(), sead::Mathf::minNumber(),
+                          sead::Color4f(0.8f, 0.4f, 0.2f, 1.0f));
+    pos.x += bar_pitch;
+
+    drawMeterBarVertical_(&drawer, pos, bar_size, getVU(SpeakerChannel::RearLeft),
+                          mMaxVU[getChannelIndex_(SpeakerChannel::RearLeft) + 2], mYellowRangeMin,
+                          mYellowRangeMax, sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::minNumber(), sead::Color4f(0.0f, 0.75f, 0.0f, 1.0f));
+    pos.x += bar_pitch;
+    drawMeterBarVertical_(&drawer, pos, bar_size, getSamplePeak(SpeakerChannel::RearLeft),
+                          getMaxSamplePeak_(SpeakerChannel::RearLeft), mRedRangeMin, mRedRangeMax,
+                          mVUMinLevel, sead::Mathf::maxNumber(), sead::Mathf::minNumber(),
+                          sead::Color4f(0.8f, 0.4f, 0.2f, 1.0f));
+    pos.x += bar_pitch;
+
+    drawMeterBarVertical_(&drawer, pos, bar_size, getVU(SpeakerChannel::RearRight),
+                          mMaxVU[getChannelIndex_(SpeakerChannel::RearRight) + 2], mYellowRangeMin,
+                          mYellowRangeMax, sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::minNumber(), sead::Color4f(0.0f, 0.75f, 0.0f, 1.0f));
+    pos.x += bar_pitch;
+    drawMeterBarVertical_(&drawer, pos, bar_size, getSamplePeak(SpeakerChannel::RearRight),
+                          getMaxSamplePeak_(SpeakerChannel::RearRight), mRedRangeMin, mRedRangeMax,
+                          mVUMinLevel, sead::Mathf::maxNumber(), sead::Mathf::minNumber(),
+                          sead::Color4f(0.8f, 0.4f, 0.2f, 1.0f));
+    pos.x += bar_pitch;
+
+    drawMeterBarVertical_(&drawer, pos, bar_size, getVU(SpeakerChannel::Center),
+                          mMaxVU[getChannelIndex_(SpeakerChannel::Center) + 2], mYellowRangeMin,
+                          mYellowRangeMax, sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::minNumber(), sead::Color4f(0.0f, 0.75f, 0.0f, 1.0f));
+    pos.x += bar_pitch;
+    drawMeterBarVertical_(&drawer, pos, bar_size, getSamplePeak(SpeakerChannel::Center),
+                          getMaxSamplePeak_(SpeakerChannel::Center), mRedRangeMin, mRedRangeMax,
+                          mVUMinLevel, sead::Mathf::maxNumber(), sead::Mathf::minNumber(),
+                          sead::Color4f(0.8f, 0.4f, 0.2f, 1.0f));
+    pos.x += bar_pitch;
+
+    drawMeterBarVertical_(&drawer, pos, bar_size, getVU(SpeakerChannel::LFE),
+                          mMaxVU[getChannelIndex_(SpeakerChannel::LFE) + 2], mYellowRangeMin,
+                          mYellowRangeMax, sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::minNumber(), sead::Color4f(0.0f, 0.75f, 0.0f, 1.0f));
+    pos.x += bar_pitch;
+    drawMeterBarVertical_(&drawer, pos, bar_size, getSamplePeak(SpeakerChannel::LFE),
+                          getMaxSamplePeak_(SpeakerChannel::LFE), mRedRangeMin, mRedRangeMax,
+                          mVUMinLevel, sead::Mathf::maxNumber(), sead::Mathf::minNumber(),
+                          sead::Color4f(0.8f, 0.4f, 0.2f, 1.0f));
+
+    drawer.end();
+
+    // The levels are printed in the row above the bars, one six character field per bar.
+    writer->beginDraw();
+    sead::Vector2f cursor(mDrawBasePos.x + margin_width, mDrawBasePos.y);
+    writer->setCursorFromTopLeft(cursor);
+    printLevelText(writer, mOverallVU);
+    printLevelText(writer, mOverallPeak);
+    writer->printf("   ");
+    for (s32 i = 0; i < 6; ++i) {
+        const SpeakerChannel channel = static_cast<SpeakerChannel>(i);
+        printLevelText(writer, getVU(channel));
+        printLevelText(writer, getSamplePeak(channel));
+    }
+
+    // The legend of the columns goes below the panel.
+    cursor.y += writer->mFont->getHeight() * writer->mScale.y;
+    cursor.y += mInfoScale;
+    writer->setCursorFromTopLeft(cursor);
+    writer->printf(" MMT  ");
+    writer->printf(" SHT  ");
+    writer->printf("   ");
+    writer->printf("VU-L  ");
+    writer->printf("PK-L  ");
+    writer->printf("VU-R  ");
+    writer->printf("PK-R  ");
+    writer->printf("VU-Ls ");
+    writer->printf("PK-Ls ");
+    writer->printf("VU-Rs ");
+    writer->printf("PK-Rs ");
+    writer->printf("VU-C  ");
+    writer->printf("PK-C  ");
+    writer->printf("VU-LF ");
+    writer->printf("PK-LF ");
+
+    // The scale of each meter range is written in a margin column, centred on the row of numbers:
+    // the loudness range in the left margin, the VU range in the divider after the loudness group
+    // and the sample peak range in the right margin.
+    const f32 tick_y = mDrawBasePos.y + writer->mFont->getHeight() * writer->mScale.y -
+                       writer->mFont->getHeight() * writer->mScale.y * 0.5f;
+    const f32 divider_x = mDrawBasePos.x + margin_width + group_pitch;
+    const f32 right_margin_x = divider_x + margin_width + group_pitch * 6.0f - char_width;
+    writeScaleTicks(writer, mDrawBasePos.x, tick_y, mInfoScale, mGreenRangeMin, mGreenRangeMax);
+    writeScaleTicks(writer, divider_x, tick_y, mInfoScale, mYellowRangeMin, mYellowRangeMax);
+    writeScaleTicks(writer, right_margin_x, tick_y, mInfoScale, mRedRangeMin, mRedRangeMax);
+
+    writer->endDraw();
+}
+
+// NON_MATCHING: the same panel, meter bars and text are emitted, but this build computes the
+// character derived layout widths up front instead of where they are first used, gives the panel
+// sizes, the bar position, the bar size and the colour temporaries separate stack slots (the frame
+// ends up 0x20 bytes larger) and schedules the loads and the drawMeterBarVertical_() arguments in
+// a different order.
+void FinalOutputMeasure::drawInformationVerticalSimpleLFE_(sead::DrawContext* context,
+                                                           sead::TextWriter* writer) const {
+    writer->mScale.set(0.7f, 0.7f);
+
+    // The main channels are shown together: the worst case VU level and the worst case held VU
+    // level over them. The LFE channel is measured separately and is not part of these.
+    f32 max_vu = sead::Mathf::minNumber();
+    f32 max_vu_hold = sead::Mathf::minNumber();
+#pragma clang loop unroll(full)
+    for (s32 i = 0; i < 5; ++i) {
+        const SpeakerChannel channel = static_cast<SpeakerChannel>(i);
+        max_vu = sead::Mathf::max(max_vu, getVU(channel));
+        max_vu_hold = sead::Mathf::max(max_vu_hold, mMaxVU[getChannelIndex_(channel) + 2]);
+    }
+
+    // The worst case sample peak of the main channels and their held maxima.
+    f32 max_peak = sead::Mathf::minNumber();
+    f32 max_peak_hold = sead::Mathf::minNumber();
+    for (s32 i = 0; i < 5; ++i) {
+        const SpeakerChannel channel = static_cast<SpeakerChannel>(i);
+        max_peak = sead::Mathf::max(max_peak, getSamplePeak(channel));
+        max_peak_hold = sead::Mathf::max(max_peak_hold, getMaxSamplePeak_(channel));
+    }
+
+    const f32 char_width = writer->mFont->getCharWidth(u'W') * writer->mScale.x;
+    // Margins and dividers are three characters wide, a group of meter bars eleven and a single
+    // bar five; the group pitch leaves the gap to the next group.
+    const f32 margin_width = char_width * 3.0f;
+    const f32 group_width = char_width * 11.0f;
+    const f32 group_pitch = char_width * 12.0f;
+    const f32 bar_width = char_width * 5.0f;
+    const f32 bar_pitch = char_width * 6.0f;
+
+    DebugDrawer drawer(writer);
+    drawer.begin(context);
+
+    // Panel background: a margin, the loudness group, a divider, the main channel group, the LFE
+    // group and a closing margin.
+    const sead::Vector2f margin_size(margin_width, mInfoScale + writer->mFont->getHeight() *
+                                                                    writer->mScale.y * 2.0f);
+    const sead::Vector2f group_size(group_width, mInfoScale + writer->mFont->getHeight() *
+                                                                  writer->mScale.y * 2.0f);
+
+    sead::Vector2f pos = mDrawBasePos;
+    drawer.drawRect(pos, margin_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += margin_width;
+    drawer.drawRect(pos, group_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += group_pitch;
+    drawer.drawRect(pos, margin_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += margin_width;
+    drawer.drawRect(pos, group_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += group_pitch;
+    drawer.drawRect(pos, group_size, mColor, false, sead::Color4f::cWhite);
+    pos.x += group_width;
+    drawer.drawRect(pos, margin_size, mColor, false, sead::Color4f::cWhite);
+
+    // The meter bars start below the row of numbers the levels are printed in. The two loudness
+    // bars come first, then the VU and sample peak bars of the main channels and of the LFE
+    // channel.
+    pos.set(mDrawBasePos.x + margin_width,
+            mDrawBasePos.y + writer->mFont->getHeight() * writer->mScale.y);
+    const sead::Vector2f bar_size(bar_width, mInfoScale);
+
+    LoudnessTarget target = LoudnessTarget::RMS;
+    drawMeterBarVertical_(
+        &drawer, pos, bar_size, mOverallVU, mMaxVU[0], mGreenRangeMin, mGreenRangeMax,
+        sead::Mathf::max(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+        sead::Mathf::min(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+        mLoudnessThresholdC[target], sead::Color4f(0.5f, 1.0f, 1.0f, 1.0f));
+    pos.x += bar_pitch;
+    target = LoudnessTarget::EBU;
+    drawMeterBarVertical_(
+        &drawer, pos, bar_size, mOverallPeak, sead::Mathf::minNumber(), mGreenRangeMin,
+        mGreenRangeMax, sead::Mathf::max(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+        sead::Mathf::min(mLoudnessThresholdA[target], mLoudnessThresholdB[target]),
+        mLoudnessThresholdC[target], sead::Color4f(0.5f, 1.0f, 1.0f, 1.0f));
+    pos.x += bar_pitch;
+    pos.x += margin_width;
+
+    drawMeterBarVertical_(&drawer, pos, bar_size, max_vu, max_vu_hold, mYellowRangeMin,
+                          mYellowRangeMax, sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::minNumber(), sead::Color4f(0.0f, 0.75f, 0.0f, 1.0f));
+    pos.x += bar_pitch;
+    drawMeterBarVertical_(&drawer, pos, bar_size, max_peak, max_peak_hold, mRedRangeMin,
+                          mRedRangeMax, mVUMinLevel, sead::Mathf::maxNumber(),
+                          sead::Mathf::minNumber(), sead::Color4f(0.8f, 0.4f, 0.2f, 1.0f));
+    pos.x += bar_pitch;
+
+    drawMeterBarVertical_(&drawer, pos, bar_size, getVU(SpeakerChannel::LFE),
+                          mMaxVU[getChannelIndex_(SpeakerChannel::LFE) + 2], mYellowRangeMin,
+                          mYellowRangeMax, sead::Mathf::max(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::min(mVUYellowThreshold, mVUGreenThreshold),
+                          sead::Mathf::minNumber(), sead::Color4f(0.0f, 0.75f, 0.0f, 1.0f));
+    pos.x += bar_pitch;
+    drawMeterBarVertical_(&drawer, pos, bar_size, getSamplePeak(SpeakerChannel::LFE),
+                          getMaxSamplePeak_(SpeakerChannel::LFE), mRedRangeMin, mRedRangeMax,
+                          mVUMinLevel, sead::Mathf::maxNumber(), sead::Mathf::minNumber(),
+                          sead::Color4f(0.8f, 0.4f, 0.2f, 1.0f));
+
+    drawer.end();
+
+    // The levels are printed in the row above the bars, one six character field per bar.
+    writer->beginDraw();
+    sead::Vector2f cursor(mDrawBasePos.x + margin_width, mDrawBasePos.y);
+    writer->setCursorFromTopLeft(cursor);
+    printLevelText(writer, mOverallVU);
+    printLevelText(writer, mOverallPeak);
+    writer->printf("   ");
+    printLevelText(writer, max_vu);
+    printLevelText(writer, max_peak);
+    printLevelText(writer, getVU(SpeakerChannel::LFE));
+    printLevelText(writer, getSamplePeak(SpeakerChannel::LFE));
+
+    // The legend of the columns goes below the panel.
+    cursor.y += writer->mFont->getHeight() * writer->mScale.y;
+    cursor.y += mInfoScale;
+    writer->setCursorFromTopLeft(cursor);
+    writer->printf(" MMT  ");
+    writer->printf(" SHT  ");
+    writer->printf("   ");
+    writer->printf(" VU   ");
+    writer->printf(" PK   ");
+    writer->printf("VU-LF ");
+    writer->printf("PK-LF ");
+
+    // The scale of each meter range is written in a margin column, centred on the row of numbers:
+    // the loudness range in the left margin, the VU range in the divider after the loudness group
+    // and the sample peak range in the right margin.
+    const f32 tick_y = mDrawBasePos.y + writer->mFont->getHeight() * writer->mScale.y -
+                       writer->mFont->getHeight() * writer->mScale.y * 0.5f;
+    const f32 divider_x = mDrawBasePos.x + margin_width + group_pitch;
+    const f32 right_margin_x = divider_x + margin_width + group_pitch * 2.0f - char_width;
+    writeScaleTicks(writer, mDrawBasePos.x, tick_y, mInfoScale, mGreenRangeMin, mGreenRangeMax);
+    writeScaleTicks(writer, divider_x, tick_y, mInfoScale, mYellowRangeMin, mYellowRangeMax);
+    writeScaleTicks(writer, right_margin_x, tick_y, mInfoScale, mRedRangeMin, mRedRangeMax);
 
     writer->endDraw();
 }

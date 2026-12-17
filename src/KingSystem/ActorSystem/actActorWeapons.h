@@ -15,7 +15,14 @@ class OnUiActorMgr;
 namespace ksys::act {
 
 class Actor;
+class ActorLinkConstDataAccess;
 class WeaponBase;
+
+/// @return whether @a actor is the "PauseMenuPlayer" actor.
+bool isPauseMenuPlayer(const Actor* actor);
+
+/// @return whether the actor held by @a accessor is a weapon that is held by something.
+bool isActorHoldingWeaponMaybe(const ActorLinkConstDataAccess& accessor);
 
 /// Manages the weapons of an actor.
 class ActorWeapons {
@@ -30,6 +37,9 @@ public:
 
     /// Returns whether the weapon in the given slot is currently active.
     bool isWeaponActive(s32 index) const { return mLinks[index].mIsActive; }
+
+    /// Sets whether the weapon actor in slot @a index is active.
+    void setSlotActive(s32 index, bool is_active) { mLinks[index].mIsActive = is_active; }
 
     /// Creates a weapon with the given name and equips it in the given slot.
     virtual bool m0(s32 index, const char* name, const sead::Matrix34f& mtx, bool a, bool b);

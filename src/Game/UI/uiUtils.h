@@ -28,9 +28,11 @@ class Quest;
 }
 
 namespace eui {
+class Animator;
 class ControlBase;
 class LayoutEx;
 class MessageString;
+class PictureEx;
 class Screen;
 class TraceGaugeControl;
 }  // namespace eui
@@ -160,6 +162,20 @@ void setWidgetString_0(eui::LayoutEx* layout, const sead::SafeString& widget_nam
 /// Converts @p text to UTF-16 and assigns it to the widget with the given id.
 void setWidgetString(eui::LayoutEx* layout, const sead::SafeString& widget_name,
                      const sead::SafeString& text);
+
+/// Assigns the UTF-8 @p text to the widget with the given id.
+/// The body (0x7100aa275c) has not been decompiled yet; only its signature is known.
+void setLayoutPaneTextFromUtf8(eui::LayoutEx* layout, const sead::SafeString& widget_name,
+                               const char* text);
+
+/// Casts @a pane to a PictureEx if it is one, or returns nullptr otherwise.
+/// The body (0x71009af838) has not been decompiled yet; only its signature is known.
+eui::PictureEx* castToPictureEx(nn::ui2d::Pane* pane);
+
+/// Sets the frame of @a animator from the number at the end of @a name.
+/// The body (0x7100a50750) has not been decompiled yet; only its signature is known.
+void setAnimFrameFromNameSuffixNumber(const sead::SafeString& mane_name, eui::Animator* animator,
+                                      const sead::SafeString& name);
 
 /// Formats @p value as the special attack power marker into @p out.
 /// @return whether @p value is a special attack power value.
@@ -441,6 +457,17 @@ void setScreensUpdateEnabled(bool enabled);
 /// Opens the mini-game screen and sets the key of the counter that holds the number of targets.
 /// The body (0x7100a9991c) has not been decompiled yet; only its signature is known.
 bool appearNumTargets(const sead::SafeString& key);
+
+/// @return whether one of the other number counter screens is currently open.
+bool isOtherCounterScreenOpenMaybe(s32 screenId);
+
+/// @return how much the number counter should advance this frame while counting from @a current
+/// towards @a target.
+s32 getNumberCountUpStep(s32 current, s32 target);
+
+/// Writes @a count to the number pane @a name of @a layout, rolling the digits from @a target.
+void setCounterNumberStringWithRoll(eui::LayoutEx* layout, const sead::SafeString& name, s32 count,
+                                    s32 target, s32 step);
 
 bool getCookEffectItemNameMessage(const PouchItem* item, int cook_effect,
                                   sead::BufferedSafeString* out);

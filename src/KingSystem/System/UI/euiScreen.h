@@ -172,6 +172,9 @@ public:
     nn::ui2d::Pane* findPane_(const char* name);
     /// Looks up a parts layout by name in this screen's layout.
     LayoutEx* findPartsLayout_(const char* name);
+    /// Makes the box cursor node with the given button tag the primary one.
+    /// The body (0x7100beb520) has not been decompiled yet; only its signature is known.
+    void setPrimaryBoxCursorNodeByTag_(s32 tag);
     /// @return the box cursor node that is currently active, if any.
     BoxCursorNode* getBoxCursorNode_() const;
 
