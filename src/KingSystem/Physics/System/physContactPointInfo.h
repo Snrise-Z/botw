@@ -148,12 +148,7 @@ public:
         };
 
         Iterator(const Points& points, int count);
-
-        // Defined inline so that callers comparing begin() and end() can fold the end iterator
-        // away (the comparison only looks at mIdx).
-        Iterator(const Points& points, int count, IsEnd is_end)
-            : mIdx(count), mPoints(points.getBufferPtr()), mPointsNum(count),
-              mPointsStart(points.getBufferPtr()) {}
+        Iterator(const Points& points, int count, IsEnd is_end);
 
         Iterator& operator++() {
             ++mIdx;
