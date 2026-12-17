@@ -442,6 +442,17 @@ void setScreensUpdateEnabled(bool enabled);
 /// The body (0x7100a9991c) has not been decompiled yet; only its signature is known.
 bool appearNumTargets(const sead::SafeString& key);
 
+/// @return whether one of the other number counter screens is currently open.
+bool isOtherCounterScreenOpenMaybe(s32 screenId);
+
+/// @return how much the number counter should advance this frame while counting from @a current
+/// towards @a target.
+s32 getNumberCountUpStep(s32 current, s32 target);
+
+/// Writes @a count to the number pane @a name of @a layout, rolling the digits from @a target.
+void setCounterNumberStringWithRoll(eui::LayoutEx* layout, const sead::SafeString& name, s32 count,
+                                    s32 target, s32 step);
+
 bool getCookEffectItemNameMessage(const PouchItem* item, int cook_effect,
                                   sead::BufferedSafeString* out);
 bool isDebugBoardInactiveMaybe();

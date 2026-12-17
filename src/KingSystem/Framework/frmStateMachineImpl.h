@@ -19,6 +19,13 @@ public:
     void changeState(StateBase* state);
     StateBase* getState();
 
+    /// Directly installs @a state as the current state, bypassing the transition logic. Used to
+    /// put a freshly initialized object into its initial state.
+    void setInitialState(StateBase* state) {
+        mState = mFactory->getState(state);
+        mState->getName();
+    }
+
     /// Creates the state that a queued state change asked for, if there is one.
     void replaceState() {
         if (!mRequestedState)

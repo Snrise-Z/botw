@@ -26,6 +26,11 @@ public:
     void setCountDiff(s32 countDiff);
     void update();
 
+    /// Stops the ghost-in animation, hiding the ghost again.
+    void resetGhost();
+
+    eui::Animator* getFlashAnimator() const { return mFlashAnimator; }
+
 private:
     eui::LayoutEx* mLayout = nullptr;            // 0x08
     nn::ui2d::TextBox* mCountTextBox = nullptr;  // 0x10
