@@ -106,6 +106,7 @@ target_sources(uking PRIVATE
   actSineEaseTimer.h
   actSiteBoss.h
   actTargetInfo.h
+  actTemporaryMotionTypeOrGravityChanger.h
   actVacuumShoot.h
   actWaterExitReactionState.cpp
   actWaterExitReactionState.h

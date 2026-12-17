@@ -281,6 +281,18 @@ int getGameOverScreenResult();
 /// The body (0x7100a96688) has not been decompiled yet; only its signature is known.
 bool closeGameOverScreenIfNotOpening();
 
+/// Opens the game over screen.
+/// The body (0x7100a96614) has not been decompiled yet; only its signature is known.
+void openGameOverScreen();
+
+/// @return whether the game over screen's background has faded in completely.
+/// The body (0x7100a96740) has not been decompiled yet; only its signature is known.
+bool isGameOverBgFullyOpaque();
+
+/// @return whether the game over screen has finished opening.
+/// The body (0x7100a967f8) has not been decompiled yet; only its signature is known.
+bool isGameOverScreenFinished();
+
 /// @return whether the player can place a map pin.
 bool canPlaceMapPin();
 
@@ -492,6 +504,25 @@ void setScreensUpdateEnabled(bool enabled);
 /// Opens the mini-game screen and sets the key of the counter that holds the number of targets.
 /// The body (0x7100a9991c) has not been decompiled yet; only its signature is known.
 bool appearNumTargets(const sead::SafeString& key);
+
+/// Opens the Divine Beast clear seal counter. @a count_up selects whether the counter counts up
+/// (1) or is shown plain (0).
+/// The body (0x7100a97250) has not been decompiled yet; only its signature is known.
+bool appearNumDungeonClearSeal(bool count_up);
+
+/// Opens the Korok seed counter. @a count_up selects whether the counter counts up (1) or is
+/// shown plain (0).
+/// The body (0x7100a96ddc) has not been decompiled yet; only its signature is known.
+bool appearNumKorokNuts(bool count_up);
+
+/// Opens the hero seal counter for the champion with the given relic pattern. @a mode is the
+/// mode the screen is opened with.
+/// The body (0x7100a976c4) has not been decompiled yet; only its signature is known.
+bool appearNumHeroSeal(s32 relic_pattern, bool mode);
+
+/// Shows the "pouch is full" info overlay for the given porch item.
+/// The body (0x7100a95b44) has not been decompiled yet; only its signature is known.
+void appearFullPouchInfo(const sead::SafeString& item_name);
 
 /// @return whether one of the other number counter screens is currently open.
 bool isOtherCounterScreenOpenMaybe(s32 screenId);

@@ -10,6 +10,7 @@ public:
     explicit GameDataSubFloat(const InitArg& arg);
     ~GameDataSubFloat() override;
 
+    bool oneShot_() override;
     bool init_(sead::Heap* heap) override;
     void loadParams_() override;
 

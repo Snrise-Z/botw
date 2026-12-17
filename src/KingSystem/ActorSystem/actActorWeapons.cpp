@@ -37,11 +37,11 @@ bool ActorWeapons::equipWeapon(s32 index, WeaponBase* weapon, bool a, bool b) {
 
     // Mirrors the inlined resetWeaponBaseProcLink(): re-fetch and validate the proc that was
     // already equipped, then unequip it and reset its link.
-    auto* old = sead::DynamicCast<WeaponBase>(mLinks[slot].mLink.getProc(nullptr, nullptr));
-    if (old && old->isCalc()) {
-        old = sead::DynamicCast<WeaponBase>(mLinks[slot].mLink.getProc(nullptr, nullptr));
-        if (old && old->isCalc()) {
-            old->unequip();
+    auto* oldWeapon = sead::DynamicCast<WeaponBase>(mLinks[slot].mLink.getProc(nullptr, nullptr));
+    if (oldWeapon && oldWeapon->isCalc()) {
+        oldWeapon = sead::DynamicCast<WeaponBase>(mLinks[slot].mLink.getProc(nullptr, nullptr));
+        if (oldWeapon && oldWeapon->isCalc()) {
+            oldWeapon->unequip();
             mLinks[slot].mLink.reset();
         }
     }

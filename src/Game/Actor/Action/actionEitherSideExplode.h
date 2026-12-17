@@ -19,6 +19,8 @@ public:
 protected:
     void calc_() override;
 
+    ksys::phys::SphereRigidBody* findExplodeBody() override;
+
     // dynamic_param at offset 0x80
     bool* mIsPlayerAttack_d{};
 };

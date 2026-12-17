@@ -52,8 +52,9 @@ void DamageMgrShield::resetDamage() {
     mShieldDamageApplied = false;
 }
 
-bool DamageMgrShield::shieldSurfDamageLogic(s32* damage, s32* df48, s32* minDmg, s32* f50, s32* f54,
-                                            s32* f40) {
+bool DamageMgrShield::shieldSurfDamageLogic(s32* damage, s32* impulse, s32* minDmg,
+                                            s32* reactionType, s32* damageType,
+                                            s32* damageCauseFlags) {
     auto* weapon = sead::DynamicCast<ksys::act::WeaponBase>(mActor);
     if (!weapon || !weapon->isParentPlayer())
         return false;
@@ -70,7 +71,7 @@ bool DamageMgrShield::shieldSurfDamageLogic(s32* damage, s32* df48, s32* minDmg,
         weapon->getParam()->getRes().mGParamList->getShield()->mRideBreakRatio.ref();
 
     s32 surf_damage;
-    if (mSurfAirTimer > static_cast<f32>(get10())) {
+    if (mSurfAirTimer > static_cast<f32>(getShieldRideAirFrame())) {
         const s32 life_damage = mLifeDamage;
         mSurfAirTimer = 0.0f;
         surf_damage = static_cast<s32>(
@@ -98,11 +99,11 @@ bool DamageMgrShield::shieldSurfDamageLogic(s32* damage, s32* df48, s32* minDmg,
             if (count >= 1) {
                 surf_damage += mLifeDamage * count;
                 *damage = surf_damage;
-                *df48 = 0;
+                *impulse = 0;
                 *minDmg = 0;
-                *f50 = 5;
-                *f54 = 0xf;
-                *f40 = 1;
+                *reactionType = 5;
+                *damageType = 0xf;
+                *damageCauseFlags = 1;
                 return true;
             }
         }
@@ -112,16 +113,16 @@ bool DamageMgrShield::shieldSurfDamageLogic(s32* damage, s32* df48, s32* minDmg,
         return false;
 
     *damage = surf_damage;
-    *df48 = 0;
+    *impulse = 0;
     *minDmg = 0;
-    *f50 = 5;
-    *f54 = 0xf;
-    *f40 = 1;
+    *reactionType = 5;
+    *damageType = 0xf;
+    *damageCauseFlags = 1;
     return true;
 }
 
-bool DamageMgrShield::shieldDamageLogic(s32* damage, s32* df48, s32* minDmg, s32* f50, s32* f54,
-                                        s32* f40) {
+bool DamageMgrShield::shieldDamageLogic(s32* damage, s32* impulse, s32* minDmg, s32* reactionType,
+                                        s32* damageType, s32* damageCauseFlags) {
     auto* weapon = sead::DynamicCast<ksys::act::WeaponBase>(mActor);
     if (!weapon || !weapon->isParentPlayer())
         return false;
@@ -143,44 +144,47 @@ bool DamageMgrShield::shieldDamageLogic(s32* damage, s32* df48, s32* minDmg, s32
         return false;
 
     *damage = mLifeDamage;
-    *df48 = 0;
+    *impulse = 0;
     *minDmg = 0;
-    *f50 = 5;
-    *f54 = 0xf;
-    *f40 = 1;
+    *reactionType = 5;
+    *damageType = 0xf;
+    *damageCauseFlags = 1;
     return true;
 }
 
 void DamageMgrShield::calcDamage() {
     u32 player_damage = 0;
-    u32 player_df48 = 0;
-    u32 player_f50 = 0xffffffff;
-    u32 player_f54 = 0xffffffff;
+    u32 player_impulse = 0;
+    u32 player_reactionType = 0xffffffff;
+    u32 player_damageType = 0xffffffff;
     u32 player_minDmg = 0;
     if (mIsOwnedByPlayer)
-        handleDamageForPlayer(&player_damage, &player_df48, &player_minDmg, &player_f50,
-                              &player_f54);
+        handleDamageForPlayer(&player_damage, &player_impulse, &player_minDmg, &player_reactionType,
+                              &player_damageType);
 
     mShieldDamageApplied = false;
     resetDamageInfo();
 
     s32 damage = 0;
-    s32 df48 = 0;
+    s32 impulse = 0;
     s32 minDmg = 0;
-    s32 f54 = -1;
-    s32 f50 = -1;
-    s32 f40 = 0;
+    s32 damageType = -1;
+    s32 reactionType = -1;
+    s32 damageCauseFlags = 0;
 
     if (mDisableDamageCalc != 0)
         return;
 
-    if (mIsOwnedByPlayer && shieldSurfDamageLogic(&damage, &df48, &minDmg, &f50, &f54, &f40) &&
-        addDamage(2, damage, df48, minDmg, f50, f54, f40)) {
+    if (mIsOwnedByPlayer &&
+        shieldSurfDamageLogic(&damage, &impulse, &minDmg, &reactionType, &damageType,
+                              &damageCauseFlags) &&
+        addDamage(2, damage, impulse, minDmg, reactionType, damageType, damageCauseFlags)) {
         mDamageCause = 2;
     }
 
-    if (shieldDamageLogic(&damage, &df48, &minDmg, &f50, &f54, &f40) &&
-        addDamage(3, damage, df48, minDmg, f50, f54, f40)) {
+    if (shieldDamageLogic(&damage, &impulse, &minDmg, &reactionType, &damageType,
+                          &damageCauseFlags) &&
+        addDamage(3, damage, impulse, minDmg, reactionType, damageType, damageCauseFlags)) {
         mDamageCause = 3;
     }
 
@@ -188,16 +192,17 @@ void DamageMgrShield::calcDamage() {
     if (chemical && chemical->mElementState == 3) {
         s32* life = mActor->getLife();
         damage = life ? *life : 1;
-        df48 = 0;
+        impulse = 0;
         minDmg = 0;
-        f50 = 9;
-        f54 = 0x1e;
-        f40 = 1;
-        if (addDamage(1, damage, df48, minDmg, f50, f54, f40))
+        reactionType = 9;
+        damageType = 0x1e;
+        damageCauseFlags = 1;
+        if (addDamage(1, damage, impulse, minDmg, reactionType, damageType, damageCauseFlags))
             mDamageCause = 1;
     }
 
-    if (addDamage(4, player_damage, player_df48, player_minDmg, player_f50, player_f54, 1)) {
+    if (addDamage(4, player_damage, player_impulse, player_minDmg, player_reactionType,
+                  player_damageType, 1)) {
         mShieldDamageApplied = true;
         mDamageCause = 4;
     }

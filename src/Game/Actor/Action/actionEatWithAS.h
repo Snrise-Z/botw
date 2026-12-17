@@ -13,6 +13,9 @@ public:
 
     void loadParams_() override;
 
+    /// Plays the animation named by the ASName parameter.
+    virtual void playEatAS();
+
 protected:
     // static_param at offset 0x38
     sead::SafeString mASName_s{};
