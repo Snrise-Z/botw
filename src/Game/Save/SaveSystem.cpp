@@ -1614,29 +1614,15 @@ bool SaveSystem::invalidateAutoSaveSlots() {
     return true;
 }
 
-// NON_MATCHING: codegen only. The original materialises the false return value once at the top
-// of the function so the first two failure branches share the epilogue without reloading it,
-// while this build sets it in the shared return block. The same checks run in the same order and
-// the same slot is selected.
+// NON_MATCHING: codegen only. The compiler folds the slot number, save system state and save
+// manager checks into a single combined branch, whereas the original emits them as separate
+// guarded returns; the remaining checks and the success path are identical. All the checks are
+// evaluated in the same order and the same slot is selected.
 bool SaveSystem::requestSaveToSlot(s32 slot) {
-    if (static_cast<u32>(slot) > 7)
-        return false;
-    if (mState != State::Idle)
-        return false;
-
     auto* save_mgr = ksys::gdt::SaveMgr::instance();
-    if (!save_mgr || save_mgr->mMode != 0)
-        return false;
-
-    if (!ksys::gdt::getFlag_IsPlayed_Demo102_0(false))
-        return false;
-    if (ksys::gdt::isSaveProhibited())
-        return false;
-    if (mIsSaveBlocked)
-        return false;
-    if (mFlags1a50 & 0x1008)
-        return false;
-    if (StageInfo::getCurrentMapType().isEmpty())
+    if (static_cast<u32>(slot) > 7 || mState != State::Idle || !save_mgr || save_mgr->mMode != 0 ||
+        !ksys::gdt::getFlag_IsPlayed_Demo102_0(false) || ksys::gdt::isSaveProhibited() ||
+        mIsSaveBlocked || (mFlags1a50 & 0x1008) || StageInfo::getCurrentMapType().isEmpty())
         return false;
 
     mFlags1a50 |= 0x4200;
