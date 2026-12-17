@@ -23,6 +23,10 @@ class Object;
 class Rail;
 }  // namespace ksys::map
 
+namespace ksys::as {
+class ASList;
+}  // namespace ksys::as
+
 namespace ksys::chm {
 class Object;
 }  // namespace ksys::chm
@@ -172,6 +176,9 @@ bool hasBodyHitsForActor(ksys::act::Actor* actor, bool ignore);
 
 /// @return whether the actor's nav agent is standing on a traversable face.
 bool isNavAgentOnTraversableFace(ksys::act::Actor* actor);
+
+/// @return whether the actor has a body hit from the actor referenced by @a link.
+bool hasBodyHitFromLink(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
 
 /// @return how many body hits the actor has.
 s32 getNumBodyHitsForActor(ksys::act::Actor* actor);
@@ -396,6 +403,19 @@ void sendMessageToAwarePrey(ksys::act::Actor* actor, f32 radius,
 
 /// Damps the linear velocity of @a cc by @a ratio.
 void dampCharacterControllerLinearVelocity(ksys::phys::CharacterController* cc, f32 ratio);
+
+/// Applies the motion that the animations of @a as_list drive with to @a cc.
+/// @param scale scales the anim-driven motion before it is applied.
+/// The body (0x7100e7f6fc) has not been decompiled yet; only its signature is known.
+void applyAnimDrivenMotionToCharacterController(ksys::as::ASList* as_list,
+                                                ksys::phys::CharacterController* cc, f32 scale);
+
+/// Applies the motion that the animations of @a as_list drive with to @a cc.
+/// @param scale scales the anim-driven motion before it is applied.
+/// The body (0x7100e7f318) has not been decompiled yet; only its signature is known.
+void applyAnimDrivenMotionToCharacterControllerScaled(ksys::as::ASList* as_list,
+                                                      ksys::phys::CharacterController* cc,
+                                                      f32 scale);
 
 /// Sets the movement velocity @a cc should reach during this frame.
 void setCharacterControllerFrameVelocity(ksys::phys::CharacterController* cc,

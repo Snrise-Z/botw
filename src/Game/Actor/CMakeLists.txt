@@ -20,6 +20,7 @@ target_sources(uking PRIVATE
   actActorOption.cpp
   actActorOption.h
   actActorPool.h
+  actActorPoolEntry.h
   actActorTimer.cpp
   actActorTimer.h
   actActorUnitList.h
@@ -119,6 +120,7 @@ target_sources(uking PRIVATE
   aiBehaviorFactories.cpp
   IceMakerMgr.cpp
   IceMakerMgr.h
+  MagneComponent.cpp
   MagneComponent.h
   aiActionFactories.cpp
   aiActionFactories.h

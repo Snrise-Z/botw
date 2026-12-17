@@ -16,6 +16,9 @@ public:
     explicit ShowConstStringBoard(const InitArg& arg);
     ~ShowConstStringBoard() override;
 
+    void enter() override;
+    void leave() override;
+    void calc() override;
     void loadParams() override;
 
 private:
@@ -24,7 +27,7 @@ private:
     /// is left in the original code.
     struct StringBoardArg {
         sead::SafeString mText;
-        u64 _10 = 0;
+        u64 unused = 0;
     };
 
     // Parameters, loaded from the AI definition by loadParams().
@@ -42,19 +45,21 @@ private:
     const sead::Vector3f* mLineColor = nullptr;
 
     // Data that is handed to the string board, which is stubbed out in release builds. calc()
-    // refreshes the copies below from the parameters above and from the actor's position.
+    // refreshes the copies below from the parameters above and from the actor's position. The
+    // layout matches uking::act::PlayerCreateDebugStub, a copy of the same board data.
+    // Word before the board data; only zero-initialised, never read.
     u64 _90 = 0;
-    s32 _98 = 3;
+    s32 mType = 3;
     sead::SafeString mTextValue;
     f32 mTextScaleValue = 1;
-    u32 _b4 = 0;
+    u32 mFlags = 0;
     sead::Color4f mTextColorValue = sead::Color4f::cBlack;
     sead::Color4f mTextShadowColorValue = sead::Color4f::cBlack;
     sead::Vector2f mTextShadowOffsetValue{0, 0};
     sead::Vector2f mBGScaleValue{1, 1};
     sead::Color4f mBGColorValue = sead::Color4f::cBlue;
     sead::Vector3f mBGCenterOffsetValue{0, 0, 0};
-    // Untouched by calc().
+    // Words of the board data that calc() leaves untouched; only zero-initialised, never read.
     u32 _104 = 0;
     u32 _108 = 0;
     f32 mBGRotateRadianValue = 0;
