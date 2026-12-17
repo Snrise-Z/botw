@@ -2,6 +2,7 @@
 
 #include <heap/seadHeap.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/ActorSystem/AS/asFrameCtrl.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -34,78 +35,101 @@ public:
 
     /// Returns the element's animation frame.
     virtual f32 getFrame();
-    /// Looks up an animation by name and sets up its frame range.
+    /// Looks up the animation named by the arguments and loads it into the element's slot; the
+    /// base implementation does nothing.
     virtual void loadAnimation();
-    /// Returns the element's slot index, or -1 if it has none.
+    /// Returns the index of the animation slot the element loaded, or -1 if it has none.
     virtual s32 getSlotIndex();
-    /// Like getSlotIndex(), but clamped so that the result is never negative.
+    /// Returns getSlotIndex() clamped so that it is never negative. Callers use the result as the
+    /// index of the element's slot in the AS work table when they have no resource to take the
+    /// index from.
     virtual s32 getIndexOrDefault();
-    /// Initializes the element from its resource. SelectorBase builds the child list and
-    /// EventFlagSelector parses its event flag list.
+    /// Initializes the element from the arguments: SelectorBase builds the child list from the
+    /// resource and EventFlagSelector parses its event flag list.
     virtual bool init(const InitArg& arg);
-    /// Starts the element. Selectors use it to select a child and start it.
+    /// Starts playing the element. Selectors pick a child and start it; the base implementation
+    /// returns true.
     virtual bool start(const InitArg& arg, res::ASResource* resource, f32 value);
-    /// Advances the element.
+    /// Advances the element. Selectors update the child they selected.
     virtual bool update(const InitArg& arg, res::ASResource* resource, f32 value) = 0;
-    /// Plays the element. Selectors dispatch it to the selected child; play containers forward it
-    /// to every child.
+    /// Plays the element: selectors dispatch it to the selected child and play containers forward
+    /// it to every child.
     virtual void play(const InitArg& arg, res::ASResource* resource, f32 value);
-    /// Applies the frame carried by @a arg to the element's animation.
+    /// Stores the frame the arguments carry on the element's work table slot.
     virtual void applyFrame(const InitArg& arg, res::ASResource* resource, f32 value);
-    /// Applies the rate carried by @a arg to the element's animation.
+    /// Applies the playback rate the arguments carry to the element's frame controller.
     virtual void applyRate(const InitArg& arg, res::ASResource* resource, f32 value);
-    /// Finishes the element.
+    /// Finishes the element's animation: the final value is stored on the work table slot and the
+    /// animation is applied to the model so that the pose is kept. Play containers forward it to
+    /// the child they are playing, after that child's events have been processed.
     virtual void finish();
-    /// Applies the element's animation to the model.
+    /// Updates the model from the element's animation. Leaf assets evaluate their animation here;
+    /// containers forward it to the child they are playing.
     virtual void updateModel(const InitArg& arg, res::ASResource* resource, f32 value);
-    /// Resets the element's animation frame.
+    /// Resets the element's frame controller: the frame the arguments carry is applied and the
+    /// start frame is recomputed from the current frame and the playback rate.
     virtual void resetFrame(const InitArg& arg, res::ASResource* resource, f32 value);
-    /// Sets the element's animation frame.
+    /// Sets the frame controller's frame; the two values the arguments carry are reduced to their
+    /// fractional parts, i.e. wrapped into the 0..1 range, before they are applied.
     virtual void setFrame();
-    /// Returns the element's frame progress.
+    /// Returns how far the element's animation has progressed (0..1), or -1 if that cannot be
+    /// determined; the base implementation returns -1.
     virtual f32 getFrameProgress();
-    /// Sets the animation rate.
+    /// Sets the playback rate of the element's frame controller.
     virtual void setRate(const InitArg& arg, res::ASResource* resource, f32 value);
-    /// Sets the animation end frame.
+    /// Sets the end frame of the element's frame controller.
     virtual void setEndFrame(const InitArg& arg, res::ASResource* resource, f32 value);
-    /// Sets the animation loop start frame.
+    /// Sets the loop start frame of the element's frame controller.
     virtual void setLoopStartFrame(const InitArg& arg, res::ASResource* resource, f32 value);
-    /// Clears the animation loop flag.
+    /// Clears the loop flag of the element's frame controller.
     virtual void clearLoop(const InitArg& arg, res::ASResource* resource);
-    /// Lifecycle hook; the base implementation does nothing.
-    virtual s64 onLeave(const InitArg& arg, res::ASResource* resource);
+    /// Called on the element when a sequence play container picks it to play, after isReady() and
+    /// before its frame controller is fetched. The base implementation does nothing.
+    virtual void onEnter(const InitArg& arg, res::ASResource* resource);
     /// Returns whether the element is ready to play; the base implementation returns true.
     virtual bool isReady(const InitArg& arg, res::ASResource* resource);
-    /// Returns the element's animation, or nullptr.
-    virtual void* getAnimation(const InitArg& arg, res::ASResource* resource);
-    /// Returns the element's blend factor.
-    virtual f32 getBlendFactor(const InitArg& arg, res::ASResource* resource);
-    /// Returns whether the element has finished.
+    /// Returns the frame controller of the element's work table slot. Leaf assets return the frame
+    /// controller of the animation they loaded, falling back to a shared default object; the base
+    /// implementation returns nullptr.
+    virtual FrameCtrl* getFrameCtrl(const InitArg& arg, res::ASResource* resource);
+    /// Returns the value the element keeps on its work table slot: a leaf asset stores its
+    /// normalised playback rate there and a blender stores the value it blended from its two
+    /// children.
+    virtual f32 getSlotValue(const InitArg& arg, res::ASResource* resource);
+    /// Returns whether the element's animation has finished; the base implementation returns false.
     virtual bool isFinished(const InitArg& arg, res::ASResource* resource);
-    /// Adds one of the resource's offsets to @a value.
+    /// Adds the element's X position offset to the value the caller passes in.
     virtual void addOffsetX(const InitArg& arg, res::ASResource* resource, f32 value);
-    /// Adds one of the resource's offsets to @a value.
+    /// Adds the element's Y position offset to the value the caller passes in.
     virtual void addOffsetY(const InitArg& arg, res::ASResource* resource, f32 value);
-    /// Returns the index of the next animation slot to play, or -1.
-    virtual s64 getNextIndex();
-    /// Returns the material animation slot index, or -1.
-    virtual s64 getMaterialAnmIndex(const InitArg& arg, res::ASResource* resource);
-    /// Calculates a bone matrix.
+    /// Returns the index of the child element to play next, or -1 if there is none. The candidate
+    /// stored on the element's slot is only taken if its value beats the best value the caller has
+    /// seen so far.
+    virtual s32 getNextIndex();
+    /// Returns the index of the material animation slot to play, or -1 if there is none.
+    virtual s32 getMaterialAnmIndex(const InitArg& arg, res::ASResource* resource);
+    /// Evaluates the element's bone animation at the current frame and returns whether that
+    /// succeeded; the base implementation returns false.
     virtual bool calcBoneMatrix();
-    /// Calculates a bone matrix at the given frame.
-    virtual s64 calcBoneMatrixAtFrame();
-    /// Adds a scaled position offset to the given vector.
+    /// Evaluates the element's bone animation at the frame the caller passes in and returns whether
+    /// that succeeded; the base implementation returns false.
+    virtual bool calcBoneMatrixAtFrame();
+    /// Adds the element's position offset to the vector the caller passes in.
     virtual void addOffset();
-    /// Stops the element.
+    /// Stops the element and releases its work table slot: the selected children and the slot's
+    /// frame controller state are cleared. Container elements forward it to the child they are
+    /// playing first.
     virtual void stop(const InitArg& arg, res::ASResource* resource);
-    /// Appends debug information about the element to the string.
+    /// Appends a debug description of the element to the string the caller passes in.
     virtual void appendDebugInfo();
-    /// Processes the element's animation events.
+    /// Processes the element's animation events; the base implementation returns false.
     virtual bool processEvents();
 };
 
-// The parameter lists of these virtuals are provisional: only the order and the return types
-// matter until the base classes are decompiled.
+// The parameter lists of these virtuals are provisional: the original virtuals take varying
+// combinations of the AS instance context, the element's resource and the values to apply, and most
+// of the elements that would pin them down are not decompiled yet. The order of the slots and the
+// return types are known from the base implementations and the overrides.
 
 }  // namespace as
 }  // namespace ksys

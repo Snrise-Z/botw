@@ -47,16 +47,29 @@ void PlacementMgr::releaseTree() {
     mPlacementTree = nullptr;
 }
 
-// NON_MATCHING
-void PlacementMgr::x_3() {
-    auto ac = act::ActorCreator::instance();
+void PlacementMgr::calcMapCellFromPosition(const sead::Vector3f* pos, MapCell* cell) {
+    const f32 x = pos->x + 5000.0f;
+    const f32 z = pos->z + 4000.0f;
+    const s32 column = static_cast<s32>(x / 1000.0f);
+    const s32 row = static_cast<s32>(z / 1000.0f);
+    cell->column = column;
+    cell->row = row;
+    cell->offsetX = x - static_cast<f32>(column * 1000);
+    cell->offsetZ = z - static_cast<f32>(row * 1000);
+}
+
+void PlacementMgr::removeUnusedStaticActors() {
+    auto* ac = act::ActorCreator::instance();
     const auto loc = sead::makeScopedLock(ac->getCS());
-    if (mNumStaticObjs < mPlacementActors->getNumStaticObjs()) {
-        auto list = ac->getActorList();
-        for (act::Actor& node : list) {
-            if (node.getMapObject() == mPlacementActors->getStaticObj_2(mNumStaticObjs)) {
+    for (s32 i = mNumStaticObjs; i < static_cast<s32>(mPlacementActors->getNumStaticObjs()); ++i) {
+        auto* obj = mPlacementActors->getStaticObj_2(i);
+        obj->getActorFlags8().makeAllZero();
+
+        auto& list = ac->getActorList();
+        for (auto it = list.begin(); it != list.end(); ++it) {
+            auto& node = *it;
+            if (node.getMapObject() == obj)
                 node.deleteLater(act::BaseProc::DeleteReason::Normal);
-            }
         }
     }
 }
@@ -366,7 +379,7 @@ bool PlacementMgr::calcRemoveInnerData() {
             operator delete(mDebugHeapMarker);
 
         if (mFlags.isOff(MgrFlag::DestroyManagers)) {
-            x_3();
+            removeUnusedStaticActors();
             for (s32 i = 0; i < 0x40; ++i)
                 mPlacementMapMgr->mMaps[i + mPlacementMapMgr->mNumMaps].unloadStaticMubin();
             mPlacementActors->setNumInUseForStaticGroup(mNumStaticObjs);

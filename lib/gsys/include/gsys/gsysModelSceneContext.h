@@ -97,6 +97,8 @@ public:
                                     const agl::cull::ViewFrustumCulling* culling, int param);
 
 protected:
+    friend class ModelSceneBuffer;
+
     /// Rendering flags; bit 0 enables drawing, bit 4 enables the Z pre-pass.
     u8 mFlags;  // 0x390
     /// Particle flags; bits 0 and 1 enable particle drawing, bit 2 forces it.

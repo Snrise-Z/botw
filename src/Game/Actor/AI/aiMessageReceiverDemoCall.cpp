@@ -6,8 +6,6 @@
 
 namespace uking::ai {
 
-MessageReceiverDemoCall::~MessageReceiverDemoCall() = default;
-
 int MessageReceiverDemoCall::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;

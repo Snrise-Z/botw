@@ -12,10 +12,24 @@ bool AssassinMiddleMagicAfter::init_(sead::Heap* heap) {
 }
 
 void AssassinMiddleMagicAfter::enter_(ksys::act::ai::InlineParamPack* params) {
-    TargetHeightAreaSelect::enter_(params);
+    if (*mIsInterseptAttack_a)
+        changeChild("一度やられた", nullptr);
+    else
+        TargetHeightAreaSelect::enter_(params);
+
+    mHasEnded = false;
+}
+
+void AssassinMiddleMagicAfter::calc_() {
+    TargetHeightAreaSelect::calc_();
+    if (isFinished() || isFailed())
+        mHasEnded = true;
 }
 
 void AssassinMiddleMagicAfter::leave_() {
+    if (!mHasEnded)
+        *mIsInterseptAttack_a = true;
+
     TargetHeightAreaSelect::leave_();
 }
 

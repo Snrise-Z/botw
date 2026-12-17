@@ -14,6 +14,10 @@ void TargetHeightAreaSelect::enter_(ksys::act::ai::InlineParamPack* params) {
     TargetInAreaSelect::enter_(params);
 }
 
+void TargetHeightAreaSelect::calc_() {
+    TargetInAreaSelect::calc_();
+}
+
 void TargetHeightAreaSelect::leave_() {
     TargetInAreaSelect::leave_();
 }
