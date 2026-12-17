@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionSystemHideChase.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 SystemHideChase::SystemHideChase(const InitArg& arg) : SystemHide(arg) {}
@@ -12,6 +14,8 @@ bool SystemHideChase::init_(sead::Heap* heap) {
 
 void SystemHideChase::enter_(ksys::act::ai::InlineParamPack* params) {
     SystemHide::enter_(params);
+
+    mActor->setPosition(*mTargetPos_d);
 }
 
 void SystemHideChase::leave_() {
@@ -25,6 +29,8 @@ void SystemHideChase::loadParams_() {
 
 void SystemHideChase::calc_() {
     SystemHide::calc_();
+
+    mActor->setPosition(*mTargetPos_d);
 }
 
 }  // namespace uking::action

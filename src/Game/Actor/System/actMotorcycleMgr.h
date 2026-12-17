@@ -21,6 +21,9 @@ public:
 
     void setMotorcycleEnergyIter(ksys::gdt::Manager::ReinitEvent* event);
 
+    /// Applies the energy that was queued by a previous demo.
+    void applyPendingEnergy();
+
     f32 getPendingEnergy() const { return mPendingEnergy; }
 
     f32 getEnergy() const { return mEnergy; }

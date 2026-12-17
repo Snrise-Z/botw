@@ -27,6 +27,9 @@ public:
     /// Makes `skin` the skin that the menu is drawn with.
     void setSkin(sead::DebugMenuSkinBase* skin);
 
+    /// Runs the state machine that drives the menu.
+    void runStateMachine();
+
     sead::DebugMenu& getDebugMenu() { return mDebugMenu; }
 
 private:

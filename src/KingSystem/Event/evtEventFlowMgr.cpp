@@ -181,7 +181,7 @@ bool EventFlowMgr::areAllEventFlowsReady() const {
     return true;
 }
 
-EventFlowMgr::ActorSlot* EventFlowMgr::findFreeStruct3A(act::Actor* actor) {
+EventFlowMgr::ActorSlot* EventFlowMgr::findFreeActorSlot(act::Actor* actor) {
     if (actor->getSchedule()) {
         ActorSlot* slot = nullptr;
         for (s32 i = 0; i < mActorSlots.size(); ++i) {
