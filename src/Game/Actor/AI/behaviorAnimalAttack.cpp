@@ -77,7 +77,8 @@ void AnimalAttack::updateAttackBodyByASEvent() {
 
     ksys::as::ASEvent event;
     if (!mIsAttackBodyEnabled) {
-        if (as_list->x_2(3, &event, &ksys::as::startASCallback8, 0, true)) {
+        if (as_list->invokeSequenceCallbackOnAnySequence(3, &event, &ksys::as::startASCallback8, 0,
+                                                         true)) {
             u32 attack_attr;
             if (event.mName == "Middle")
                 attack_attr = 1;
@@ -105,7 +106,8 @@ void AnimalAttack::updateAttackBodyByASEvent() {
             return;
     }
 
-    if (!as_list->x_2(3, &event, &ksys::as::startASCallback8, 0, true)) {
+    if (!as_list->invokeSequenceCallbackOnAnySequence(3, &event, &ksys::as::startASCallback8, 0,
+                                                      true)) {
         if (mRigidBody)
             mRigidBody->disableContactLayer(ksys::phys::ContactLayer::EntityPlayer);
         uking::act::setAtkBodyNoHitByName(actor, mAtkRigidName, nullptr);
