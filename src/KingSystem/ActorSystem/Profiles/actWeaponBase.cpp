@@ -111,7 +111,7 @@ bool WeaponBase::hasCanPullGiantObjectTag() {
 }
 
 void WeaponBase::spawnExtraActor1() {
-    sead::SafeString name = m159();
+    sead::SafeString name = getPodName();
     if (name.isEmpty())
         return;
 
@@ -127,7 +127,7 @@ void WeaponBase::spawnExtraActor1() {
 }
 
 void WeaponBase::spawnExtraActor2() {
-    sead::SafeString name = m160();
+    sead::SafeString name = getQuiverName();
     if (name.isEmpty())
         return;
 
@@ -142,7 +142,7 @@ void WeaponBase::spawnExtraActor2() {
 }
 
 bool WeaponBase::areExtraActorsReady() const {
-    if (m159().isEmpty() && m160().isEmpty())
+    if (getPodName().isEmpty() && getQuiverName().isEmpty())
         return true;
 
     if (!mExtraActorHandle.isAllocatedOrFailed())
@@ -189,7 +189,7 @@ bool WeaponBase::m199_drop() {
             sead::Matrix34f mtx;
             memcpy(&mtx, &accessor.getActorMtx(), 0x2c);
             mtx.setTranslation(mDropPos);
-            m249(mtx, this);
+            calcPorchDropMtx(mtx, this);
             body->setTransform(mtx);
             setMtx(mtx, false, true);
             pos = mtx.getTranslation();
@@ -200,8 +200,8 @@ bool WeaponBase::m199_drop() {
         }
         mPorchDrop = false;
 
-        if (m219())
-            m220();
+        if (isMasterSword())
+            masterSwordReturnToForest();
 
         setVelocity(mDropVelocity);
         x_0();
@@ -210,9 +210,9 @@ bool WeaponBase::m199_drop() {
         if (mThrowWithRawVelocity)
             setVelocity(mDropVelocity);
         else
-            m209(mDropVelocity);
+            setThrowVelocity(mDropVelocity);
 
-        m207();
+        onThrown();
         mDropFromHand = false;
         mThrowWithRawVelocity = false;
         x_0();
@@ -221,7 +221,7 @@ bool WeaponBase::m199_drop() {
             result = false;
         } else {
             sead::Vector3f vel = mDropVelocity;
-            if (phys::RigidBody* body = m221()) {
+            if (phys::RigidBody* body = getThrowRigidBody()) {
                 body->getLinearVelocity(&vel);
                 vel = vel * 0.033333335f;
             }
