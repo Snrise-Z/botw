@@ -14,8 +14,16 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void loadParams_() override;
 
+    /// Plays the wait animation on the AS slot of each weapon slot, after asking the equipped
+    /// weapons to go limp.
+    virtual void playWeaponWaitAS();
+
 protected:
     void calc_() override;
+
+    /// Restarts the wait animation and synchronises its frame if the AS that is currently
+    /// playing is not the wait animation.
+    void changeASAndSyncFrame();
 
     // static_param at offset 0x50
     sead::SafeString mASName_s{};
