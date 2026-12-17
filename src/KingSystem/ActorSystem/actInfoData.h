@@ -72,9 +72,9 @@ public:
     KSYS_CHECK_SIZE_NX150(HomeAreas, 0x18);
 
     struct InvalidLifeConditions {
-        s32 num_times;
+        s32 num_times = 0;
         sead::SafeArray<sead::SafeString, 16> times;
-        s32 num_weathers;
+        s32 num_weathers = 0;
         sead::SafeArray<sead::SafeString, 16> weathers;
 
         bool containsCurrentTimeOrWeather(const sead::Vector3f& pos) const;

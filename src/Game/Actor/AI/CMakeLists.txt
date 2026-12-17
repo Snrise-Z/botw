@@ -512,6 +512,7 @@ target_sources(uking PRIVATE
   aiEnemyFindShootable.h
   aiEnemyFortressChat.cpp
   aiEnemyFortressChat.h
+  aiEnemyFortressChatHelper.h
   aiEnemyFortressMgrTag.cpp
   aiEnemyFortressMgrTag.h
   aiEnemyFortressWait.cpp
