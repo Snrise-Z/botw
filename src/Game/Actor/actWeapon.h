@@ -4,6 +4,11 @@
 #include <prim/seadSafeString.h>
 #include <prim/seadTypedBitFlag.h>
 #include "KingSystem/ActorSystem/Profiles/actWeaponBase.h"
+#include "KingSystem/System/VFR.h"
+
+namespace ksys::phys {
+class RigidBody;
+}
 
 namespace ksys::act {
 class Actor;
@@ -183,10 +188,28 @@ public:
     /// The body (0x71002ee1f0) has not been decompiled yet; only its signature is known.
     bool bowGetArrowName(sead::BufferedSafeString* out);
 
+    /// Sets up the candidate attack rigid bodies of the weapon.
+    /// @param use_throw_body whether the weapon may also use its throw attack body.
+    void initAtkBodies(bool use_throw_body);
+
     /// Fields in [0xab8, 0xcf0) have not been decompiled yet.
-    alignas(8) u8 _ab8[0x238];
+    u8 _ab8[0x238];
     /// The kind of weapon (see EquipDisplayCreate::calc_); -1 if unknown.
     /* 0xcf0 */ s32 mWeaponType = -1;
+    /// Fields in [0xcf4, 0xd68) have not been decompiled yet.
+    u8 _cf4[0x74];
+
+    /// The attack rigid body that the weapon is currently using.
+    /* 0xd68 */ ksys::phys::RigidBody* mAtkBody = nullptr;
+    /// Candidate attack rigid body used when the weapon is held by the player.
+    /* 0xd70 */ ksys::phys::RigidBody* mAtkPlayerBody = nullptr;
+    /// Candidate attack rigid body used when the weapon is held by an enemy.
+    /* 0xd78 */ ksys::phys::RigidBody* mAtkEnemyBody = nullptr;
+    /// Candidate attack rigid body used when the weapon is held by an NPC.
+    /* 0xd80 */ ksys::phys::RigidBody* mAtkNPCBody = nullptr;
+    /// Fields in [0xd88, 0x1038) have not been decompiled yet.
+    u8 _d88[0x2b0];
 };
+KSYS_CHECK_SIZE_NX150(Weapon, 0x1038);
 
 }  // namespace uking::act

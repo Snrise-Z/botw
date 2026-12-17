@@ -10,7 +10,7 @@ NPCWaitOneTimeAction::~NPCWaitOneTimeAction() = default;
 
 void NPCWaitOneTimeAction::calc_() {
     NPCWait::calc_();
-    if (getActor()->getASList()->x_4(0, 0))
+    if (getActor()->getASList()->isASFinished(0, 0))
         setFinished();
 }
 
