@@ -38,8 +38,8 @@ class Renderer : public sead::hostio::Node {
 public:
     Renderer() {
         mField468 = 0;
-        mJobIndexUpperBound = 0;
-        mJobIndexLowerBound = 0;
+        mJobIndexSecondQueueMax = 0;
+        mJobIndexThirdQueueMax = 0;
     }
     virtual ~Renderer();
 
@@ -78,12 +78,12 @@ public:
         sead::Vector2i mDisplayPosition[2];          // 0x18
         s32 mNumDisplays;                            // 0x28
         s32 mNumLayers;                              // 0x2c
-        u32 mField030;                               // 0x30
+        u32 mNumDisplayListsPerLayer;                // 0x30
         u64 mDLBufferSize;                           // 0x38
         u64 mDLBufferSize2;                          // 0x40
         u32 mDLBufferCount;                          // 0x48
         u32 mFlags;                                  // 0x4c
-        u32 mField050;                               // 0x50
+        u32 mMultiSampleType;                        // 0x50
         sead::LogicalFrameBuffer* mFrameBuffers[2];  // 0x58
     };
     KSYS_CHECK_SIZE_NX150(CreateArg, 0x68);
@@ -120,10 +120,12 @@ private:
     DrawMethod* mCallbacks[5];        // 0x1c0
     sead::FixedSizeJQ mJobQueues[4];  // 0x1e8
     s32 mField468;                    // 0x468
-    /// A layer job with an index up to this bound goes into the second job queue.
-    s32 mJobIndexUpperBound;  // 0x46c
-    /// A layer job with an index above this bound goes into the first job queue.
-    s32 mJobIndexLowerBound;                  // 0x470
+    /// The highest layer job index that goes into the second job queue; a higher index goes into
+    /// the first queue.
+    s32 mJobIndexSecondQueueMax;  // 0x46c
+    /// The highest layer job index that goes into the third job queue; a higher index goes into
+    /// one of the other two queues.
+    s32 mJobIndexThirdQueueMax;               // 0x470
     u8 _474[0x478 - 0x474];                   // 0x474
     sead::CriticalSection mCriticalSection;   // 0x478
     s32 mDebugCameraState = 0;                // 0x4b8
