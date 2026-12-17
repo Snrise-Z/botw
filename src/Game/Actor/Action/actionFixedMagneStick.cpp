@@ -38,9 +38,6 @@ void FixedMagneStick::leave_() {
         body->changeMotionType(ksys::phys::MotionType::Dynamic);
 }
 
-// NON_MATCHING: the float max is lowered to the NaN-propagating variant instead of the plain
-// maximum, and the release time store is scheduled before the timer reset instead of after it.
-// The logic is identical.
 void FixedMagneStick::calc_() {
     auto* actor = mActor;
     if (!actor)
@@ -53,27 +50,29 @@ void FixedMagneStick::calc_() {
     if (!mIsAttached) {
         mIsAttached = tryAttachToNearestActor();
         if (mIsAttached) {
-            const f32 release_time = sead::Mathf::max(*mGrabbedMagneReleaseTime_m, 1.0f);
-            mTimer.reset(release_time);
+            const f32 release_time = sead::Mathf::clampMin(*mGrabbedMagneReleaseTime_m, 1.0f);
             mReleaseTime = release_time;
+            mTimer.reset(release_time);
             actor->emitBasicSigOn();
         }
     }
 
     if (mIsAttached) {
-        if (mTimer.value > sead::Mathf::epsilon()) {
-            mTimer.update();
-        } else if (!mIsReleased) {
-            if (auto* magne_mgr = MagneMgr::instance()) {
-                magne_mgr->requestCancelMagneGrab();
-                body->setMagneMassScalingTarget(true);
-                body->setMagneMassScalingFactor(30.0f);
+        if (mTimer.value <= sead::Mathf::epsilon()) {
+            if (!mIsReleased) {
+                if (auto* magne_mgr = MagneMgr::instance()) {
+                    magne_mgr->requestCancelMagneGrab();
+                    body->setMagneMassScalingTarget(true);
+                    body->setMagneMassScalingFactor(30.0f);
+                }
+                body->changeMotionType(ksys::phys::MotionType::Dynamic);
+                body->setLinearDamping(mLinearDamping);
+                body->setAngularDamping(mAngularDamping);
+                mFlags.set(Flag::Changeable);
+                mIsReleased = true;
             }
-            body->changeMotionType(ksys::phys::MotionType::Dynamic);
-            body->setLinearDamping(mLinearDamping);
-            body->setAngularDamping(mAngularDamping);
-            mFlags.set(Flag::Changeable);
-            mIsReleased = true;
+        } else {
+            mTimer.update();
         }
     }
 

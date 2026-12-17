@@ -5,8 +5,8 @@
 #include "KingSystem/Physics/Constraint/physConstraint.h"
 #include "KingSystem/Utils/Types.h"
 
-namespace sead {
-class Heap;
+namespace ksys::act {
+class Actor;
 }
 
 namespace ksys::phys {
@@ -37,11 +37,7 @@ public:
         sead::Matrix34f mMtxB = sead::Matrix34f::ident;  // 0x54
     };
 
-    static FixedCs* make(const Param& param, sead::Heap* heap);
-    static FixedCs* make(sead::Heap* heap);
-
-    /// Sets the body-space transforms of the two attached bodies.
-    void setBodyTransforms(const sead::Matrix34f& mtx_a, const sead::Matrix34f& mtx_b);
+    static FixedCs* make(const Param& param, ksys::act::Actor* actor);
 };
 
 }  // namespace ksys::phys
