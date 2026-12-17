@@ -3,7 +3,7 @@
 namespace uking::action {
 
 RestorePlayerPosAndRotate::RestorePlayerPosAndRotate(const InitArg& arg)
-    : ksys::act::ai::Action(arg) {}
+    : ksys::act::ai::Action(arg), mMatrix(sead::Matrix34f::ident), mScale(sead::Vector3f::ones) {}
 
 RestorePlayerPosAndRotate::~RestorePlayerPosAndRotate() = default;
 

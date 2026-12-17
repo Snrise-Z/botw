@@ -231,6 +231,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelShaderVariationKey.cpp
   src/gsys/gsysModelSharedResource.cpp
   src/gsys/gsysModelUnit.cpp
+  src/gsys/gsysModelUnitDrawArray.cpp
   src/gsys/gsysModelWorkBuffer.cpp
   src/gsys/gsysOfxRig.cpp
   src/gsys/gsysORUtil.cpp

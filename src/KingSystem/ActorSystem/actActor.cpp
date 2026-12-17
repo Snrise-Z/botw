@@ -104,7 +104,7 @@ const char* Actor::getUniqueName() const {
 }
 
 void Actor::handleAck(const MessageAck& ack) {
-    if (m80())
+    if (isPreActor())
         return;
 
     if (mRootAi)
@@ -140,11 +140,11 @@ f32 Actor::getGuardableAngle() {
     return 0.0f;
 }
 
-phys::RigidBody* Actor::m46() {
+phys::RigidBody* Actor::getCharacterRigidBody() {
     return nullptr;
 }
 
-s32 Actor::m95(s32, s32 value) {
+s32 Actor::selectValue(s32, s32 value) {
     return value;
 }
 
@@ -156,7 +156,7 @@ PlayerArmors* Actor::getArmors() {
     return nullptr;
 }
 
-s32 Actor::m106() {
+s32 Actor::getUpdateState() {
     return 1;
 }
 
@@ -166,7 +166,7 @@ s32 Actor::getNoticeUIState() const {
     return 0;
 }
 
-s32 Actor::m123() {
+s32 Actor::getPlacementState() {
     return 1;
 }
 
