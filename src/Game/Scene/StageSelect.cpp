@@ -1,6 +1,8 @@
 #include "Game/Scene/StageSelect.h"
 
+#include <common/aglDrawContext.h>
 #include <devenv/seadEnvUtil.h>
+#include <gfx/seadGraphicsContext.h>
 #include <lyr/aglRenderDisplay.h>
 #include <math/seadBoundBox.h>
 #include <prim/seadSafeString.h>
@@ -117,6 +119,12 @@ void StageSelect::addPagesRecursively(s32* index, sead::DebugMenuPage<sead::Debu
                 page->addItem(i, -1, node->mName, 0);
         }
     }
+}
+
+void StageSelect::drawObj(const agl::lyr::RenderInfo& info) {
+    sead::GraphicsContext context;
+    context.apply(info.getDrawContext());
+    mMenu.drawObj(info.getDrawContext(), info.getDisplayIndex());
 }
 
 // NON_MATCHING: the same operations are performed in the same order, but the compiler lowers the
