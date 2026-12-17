@@ -128,9 +128,12 @@ bool ScreenEnergyMeterDLC::calcMotorcycleGaugeScreenPos(sead::Vector2f* out) {
 }
 
 __attribute__((always_inline)) inline void ScreenEnergyMeterDLC::updateGaugePane() {
-    const bool visible =
-        getMainScreenOnOff() == 0 || (mState != State::Idle && mState != State::StartMoveOut &&
-                                      mState != State::MoveOut && mState != State::WaitResetStart);
+    const bool visible = getMainScreenOnOff() == 0 || mState == State::WaitBeforeReverse ||
+                         mState == State::WaitDemoOutStart ||
+                         mState == State::WaitAfterDemoOutStart ||
+                         mState == State::WaitEnergyIncreased ||
+                         mState == State::WaitBeforeForward || mState == State::WaitDemoOutEnd ||
+                         mState == State::WaitResetEnd || mState == State::WaitBeforeSecondMoveOut;
     if (visible) {
         if (!mGaugePane->IsVisible())
             mGaugePane->Show();
@@ -140,8 +143,10 @@ __attribute__((always_inline)) inline void ScreenEnergyMeterDLC::updateGaugePane
     }
 }
 
-// NON_MATCHING: codegen only: the gauge position loads are kept in different registers, the
-// position reset uses a zero pair store here instead of the original's explicit store, and the
+// NON_MATCHING: codegen only: the gauge position and dot-product operands are loaded into
+// different registers (and the base direction constants are materialised instead of loaded from
+// the constant pool), the position reset uses a zero pair store here instead of the original's
+// explicit store, the explicit show-set test is encoded with a different shift constant, and the
 // inlined pane-visibility code is arranged differently; the control flow and values are identical.
 void ScreenEnergyMeterDLC::onUpdate() {
     mCamera = ksys::CameraMgr::instance()->getLookAtCamera();
@@ -294,7 +299,7 @@ void ScreenEnergyMeterDLC::onUpdate() {
             dir_y *= inv;
         }
         const f32 dot = dir_x * 1.0f + dir_y * 0.0f;
-        f32 angle = sead::Mathf::acos(sead::Mathf::clamp(dot, -1.0f, 1.0f)) * 57.29578f;
+        f32 angle = sead::Mathf::acos(sead::Mathf::clamp(dot, -1.0f, 1.0f)) * 57.295776f;
         if (mGaugePos.y < 0.0f)
             angle = 360.0f - angle;
         if (angle < 5.0f || angle > 205.0f) {
@@ -397,13 +402,13 @@ void ScreenEnergyMeterDLC::onUpdate() {
         mState == State::WaitAfterDemoOutStart || mState == State::WaitEnergyIncreased ||
         mState == State::WaitBeforeForward || mState == State::WaitDemoOutEnd ||
         mState == State::StartMoveOut || mState == State::WaitResetEnd ||
-        mState == State::WaitResetStart || mState == State::WaitBeforeSecondMoveOut ||
-        mState == State::WaitSecondMoveOut) {
+        mState == State::WaitBeforeSecondMoveOut || mState == State::WaitSecondMoveOut) {
         if (!calcMotorcycleGaugeScreenPos(&mGaugePos)) {
             mGauge.playAnimFromCurrent(8, 1.0f);
             mState = State::WaitResetEnd;
         }
-    } else if (mState == State::Idle || mState == State::WaitReset) {
+    } else if (mState == State::Idle || mState == State::WaitResetStart ||
+               mState == State::WaitReset) {
         mGauge.setPanePos(sead::Vector2f::zero);
     } else {
         mGaugePos.x *= 0.75f;
