@@ -76,6 +76,37 @@ bool DropMgr::init(s32 capacity, sead::Heap* heap) {
     return true;
 }
 
+void DropMgr::freeNode(DropHandleList::Node* node) {
+    mCriticalSectionA.lock();
+    node->next = mFreeListHead;
+    mFreeListHead = node;
+    mCriticalSectionA.unlock();
+}
+
+// NON_MATCHING: codegen only: the actor position components are loaded together and stored with
+// paired stores, and the drop tables are zeroed after the position has been read.
+bool DropMgr::createDropsWithHandles(Actor* actor) {
+    uking::act::DropData* drop_data = actor->getDropData();
+    if (drop_data && drop_data->isFlag1Set())
+        return false;
+
+    DropHandleList* handles = acquireHandlesForActor(actor);
+    if (!handles)
+        return false;
+
+    drop_data = actor->getDropData();
+    if (!drop_data)
+        return true;
+
+    const sead::Vector3f pos = actor->getMtx().getTranslation();
+    uking::act::DropTable table{};
+    uking::act::DropTable special_table{};
+    drop_data->getTable(&table, &special_table, pos);
+    createDropsWithTable(actor, handles, &table);
+    createDropsWithTable(actor, handles, &special_table);
+    return true;
+}
+
 // NON_MATCHING: the entry search loop is lowered as a pointer walk instead of a counted loop,
 // and the two drop tables are zero-initialised with paired stores.
 void DropMgr::createDrops(Actor* actor, s32 type) {
