@@ -32,6 +32,15 @@ public:
     ~ScreenShopHorse() override;
 
     void initializeImpl(sead::Heap* heap) override;
+    void onUpdate() override;
+    void requestOpen() override;
+    void onOpenStart() override;
+    void onOpenEnd() override;
+    void onCloseStart() override;
+    void onCloseEnd() override;
+    void onButtonOnStart() override;
+    void onButtonDownStart() override;
+    bool isEnableControl() const override;
 
     const char* getLayoutName_() const override;
 

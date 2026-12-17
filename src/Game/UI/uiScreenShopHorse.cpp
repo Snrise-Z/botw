@@ -25,16 +25,11 @@ static const sead::SafeString sGaitNames[5] = {
     "Slowest", "Slow", "Normal", "Fast", "Fastest",
 };
 
-// NON_MATCHING: the pointer arrays are cleared with one wider clear instead of the target's
-// separate clear plus individual store; the values written are identical.
+// NON_MATCHING: the fields are cleared in a different order and the default colors are
+// materialised directly instead of being loaded from the constant pool; the values are
+// identical.
 ScreenShopHorse::ScreenShopHorse() {
     mStateAnimator = nullptr;
-    for (s32 i = 0; i < NumShopEntries; ++i) {
-        mShopBtnLayouts[i] = nullptr;
-        mShopButtons[i] = nullptr;
-        mShopHorseStateAnimators[i] = nullptr;
-        mShopStateAnimators[i] = nullptr;
-    }
     mMode = Mode_None;
     mTimer = 0.0f;
     mSelectedHorseIndex = -1;
@@ -55,6 +50,12 @@ ScreenShopHorse::ScreenShopHorse() {
     mConstColor2 = sead::Color4u8(0xff, 0xff, 0xff, 0xff);
     mManeColor = sead::Color4u8(0xff, 0xff, 0xff, 0xff);
     mPlayCloseSound = false;
+    for (s32 i = 0; i < NumShopEntries; ++i) {
+        mShopBtnLayouts[i] = nullptr;
+        mShopButtons[i] = nullptr;
+        mShopHorseStateAnimators[i] = nullptr;
+        mShopStateAnimators[i] = nullptr;
+    }
 }
 
 ScreenShopHorse::~ScreenShopHorse() = default;
@@ -65,8 +66,6 @@ const char* ScreenShopHorse::getLayoutName_() const {
     return sLayoutName.cstr();
 }
 
-// NON_MATCHING: only the register allocation and instruction scheduling differ; the calls and
-// their arguments are identical.
 void ScreenShopHorse::initializeImpl(sead::Heap* heap) {
     mStateAnimator = mLayout->createAnimatorAuto("State", false);
 
@@ -130,18 +129,15 @@ void ScreenShopHorse::initializeImpl(sead::Heap* heap) {
         if (mEyeAnimator)
             mEyeAnimator->StopAtMin();
 
-        if (auto* pane = mHorseCaptureLayout->GetPane()->FindPaneByName("P_Body_00", true)) {
-            if (auto* picture = castToPictureEx(pane))
-                mBodyMaterial = picture->GetMaterial();
-        }
-        if (auto* pane = mHorseCaptureLayout->GetPane()->FindPaneByName("P_Nose_00", true)) {
-            if (auto* picture = castToPictureEx(pane))
-                mNoseMaterial = picture->GetMaterial();
-        }
-        if (auto* pane = mHorseCaptureLayout->GetPane()->FindPaneByName("P_Hair_00", true)) {
-            if (auto* picture = castToPictureEx(pane))
-                mHairMaterial = picture->GetMaterial();
-        }
+        if (auto* picture =
+                castToPictureEx(mHorseCaptureLayout->GetPane()->FindPaneByName("P_Body_00", true)))
+            mBodyMaterial = picture->GetMaterial();
+        if (auto* picture =
+                castToPictureEx(mHorseCaptureLayout->GetPane()->FindPaneByName("P_Nose_00", true)))
+            mNoseMaterial = picture->GetMaterial();
+        if (auto* picture =
+                castToPictureEx(mHorseCaptureLayout->GetPane()->FindPaneByName("P_Hair_00", true)))
+            mHairMaterial = picture->GetMaterial();
     }
 }
 
@@ -149,6 +145,9 @@ void ScreenShopHorse::initializeImpl(sead::Heap* heap) {
 // table, and the stack slots differ; the calls and values are identical.
 void ScreenShopHorse::setMode(s32 mode) {
     mMode = mode;
+
+    if (static_cast<u32>(mode) > Mode_ReceptionResurrect)
+        return;
 
     switch (mode) {
     case Mode_Reception:
@@ -158,7 +157,8 @@ void ScreenShopHorse::setMode(s32 mode) {
         mStateAnimator->Stop(0.0f);
         mButtonGroup->mFlags |= eui::ButtonGroup::Flag_InputEnabled;
         updateOwnedHorseNameButtons();
-        if (const s32 index = ksys::gdt::getFlag_Horse_ActiveIndex(false); index <= 4) {
+        if (const s32 index = ksys::gdt::getFlag_Horse_ActiveIndex(false);
+            static_cast<u32>(index) <= 4) {
             if (auto* animator = mShopHorseStateAnimators[index])
                 animator->Stop(1.0f);
         }
@@ -210,9 +210,6 @@ void ScreenShopHorse::setMode(s32 mode) {
         updateDeadHorseNameButtons();
         open(static_cast<eui::Screen::OpenOption>(1));
         break;
-
-    default:
-        return;
     }
 }
 
