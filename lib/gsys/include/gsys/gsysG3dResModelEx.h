@@ -64,6 +64,8 @@ public:
     }
 
 private:
+    friend class ModelResourceMgr;
+
     nn::g3d::ResModelData* getResModelData() const {
         return reinterpret_cast<nn::g3d::ResModelData*>(mResModel);
     }
