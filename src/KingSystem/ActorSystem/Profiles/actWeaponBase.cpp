@@ -161,7 +161,7 @@ void WeaponBase::onEnterDelete_() {
 // NON_MATCHING: identical logic and calls; the compiler only differs in code generation --
 // it merges adjacent stores of vector components and folds the vector negation into the
 // multiply differently, and schedules the store/address computations differently.
-bool WeaponBase::m199_drop() {
+bool WeaponBase::applyDrop() {
     mDrawDistanceFlags.setBit(0);
 
     sead::Vector3f pos = mMtx.getTranslation();

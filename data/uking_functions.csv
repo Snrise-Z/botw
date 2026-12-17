@@ -19823,7 +19823,7 @@ Address,Quality,Size,Name
 0x00000071002e644c,U,002160,uking::act::Weapon::applyEquipRequestMaybe
 0x00000071002e6cbc,U,000360,uking::act::Weapon::resetAtkBodies
 0x00000071002e6e24,U,000508,uking::act::Weapon::updateOwnerSoundType
-0x00000071002e7020,U,001148,uking::act::Weapon::m199_drop
+0x00000071002e7020,U,001148,uking::act::Weapon::applyDrop
 0x00000071002e749c,U,000400,uking::act::Weapon::onBreak
 0x00000071002e762c,U,000584,uking::act::Weapon::detachFromParent
 0x00000071002e7874,U,000116,uking::act::Weapon::onPickedUp
@@ -81425,7 +81425,7 @@ Address,Quality,Size,Name
 0x0000007100ef6780,U,000408,WeaponBase::setParentMaybe
 0x0000007100ef6918,O,000084,_ZN4ksys3act10WeaponBase13tryEquipMaybeEv
 0x0000007100ef696c,U,001004,WeaponBase::applyEquipRequestMaybe
-0x0000007100ef6d58,m,001200,_ZN4ksys3act10WeaponBase9m199_dropEv
+0x0000007100ef6d58,m,001200,_ZN4ksys3act10WeaponBase9applyDropEv
 0x0000007100ef7208,U,004500,_ZN4ksys3act10WeaponBase5drop_ERKN4sead7Vector3IfEES6_b
 0x0000007100ef839c,U,000056,WeaponBase::detachFromParent
 0x0000007100ef83d4,U,000608,WeaponBase::setNodeNameMaybe
