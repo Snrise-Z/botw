@@ -29,7 +29,7 @@ public:
 
     /// Returns the body at @a body_idx, falling back to the pending body list when the active
     /// list entry is empty (0x7100f6abd8).
-    RigidBody* x_0(int body_idx) const;
+    RigidBody* getBodyMaybe(int body_idx) const;
 
     /// Requests that the constraint be activated in the physics world (0x7100f69ff0).
     void enable();
