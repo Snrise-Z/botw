@@ -7,8 +7,8 @@
 
 namespace uking::act {
 
-/// The user tag attached to a target's hit detection rigid body. It keeps a list of hit filters
-/// that can veto hits and records the hits it has seen.
+/// The user tag attached to a target's hit detection rigid body. It describes which attacks the
+/// target accepts and keeps a list of hit filters that can veto hits.
 class TgtSensor : public ksys::act::PhysicsUserTag {
     SEAD_RTTI_OVERRIDE(TgtSensor, ksys::act::PhysicsUserTag)
 public:
@@ -32,10 +32,11 @@ public:
     /* 0x1c */ u16 mGroup = 0xffff;
     /// The hit filters attached to this sensor.
     /* 0x20 */ HitFilterList mHitFilters;
-    /* 0x38 */ u8 mField38 = 0;
-    /* 0x39 */ u8 _39[0xb];
-    /* 0x44 */ u32 mField44;
-    /* 0x48 */ u8 _48[8];
+    /// Whether the target's rigid bodies currently use the sensor-query-only contact layer.
+    /// Cleared by restoreTgtBodyContactLayer once the layers from the actor parameters are back.
+    /* 0x38 */ bool mIsSensorQueryOnly = false;
+    /// Never touched by the game code.
+    /* 0x39 */ u8 _39[0x50 - 0x39];
 };
 KSYS_CHECK_SIZE_NX150(TgtSensor, 0x50);
 

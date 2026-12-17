@@ -189,7 +189,7 @@ public:
     const char* getHashIdStringDebug() const;
     const char* getHashIdStringDebug_0() const;
 
-    bool x_18() const;
+    bool isValidAtCurrentTimeAndWeather() const;
     bool x_20() const;
     s32 x_22() const;
 

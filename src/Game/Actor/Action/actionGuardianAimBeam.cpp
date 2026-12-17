@@ -2,6 +2,7 @@
 
 namespace uking::action {
 
+// NON_MATCHING: the compiler emits the member zero-initializations in a different order.
 GuardianAimBeam::GuardianAimBeam(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 GuardianAimBeam::~GuardianAimBeam() = default;
@@ -11,11 +12,11 @@ bool GuardianAimBeam::init_(sead::Heap* heap) {
 }
 
 void GuardianAimBeam::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    startAimBeam("");
 }
 
 void GuardianAimBeam::leave_() {
-    ksys::act::ai::Action::leave_();
+    uking::act::fadeBeamXLinks(&mAimBeamState);
 }
 
 void GuardianAimBeam::loadParams_() {
@@ -30,7 +31,25 @@ void GuardianAimBeam::loadParams_() {
 }
 
 void GuardianAimBeam::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (mAimBeamState.hasAimTimeElapsed()) {
+        mAimBeamState.end("Target_End");
+        setFinished();
+        return;
+    }
+
+    mAimBeamState.update(*mTargetPos_d);
+}
+
+void GuardianAimBeam::startAimBeam(const char* beamEffectName) {
+    mAimBeamState.init(mActor, "Target", "Laser", beamEffectName, "BeamSightSearch",
+                       "BeamSightLocking", "BeamSightLocked", *mFluctuationRange_s,
+                       *mFluctuationSpan_s, *mFluctuationTime_s, *mTargetOffsetY_s, *mTargetPos_d,
+                       mNodeName_s, *mNodeOffset_s);
+    mAimBeamState.setAimTime(getAimTime());
+}
+
+f32 GuardianAimBeam::getAimTime() {
+    return 150.0f;
 }
 
 }  // namespace uking::action
