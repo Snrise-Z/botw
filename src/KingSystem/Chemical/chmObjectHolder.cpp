@@ -6,7 +6,7 @@ namespace ksys::chm {
 // class vtable pointer. Calling an empty virtual here makes clang emit that store too; without a
 // (devirtualised) virtual call clang elides the store entirely.
 ObjectHolder::~ObjectHolder() {
-    m4();
+    onDestroy();
 }
 
 }  // namespace ksys::chm

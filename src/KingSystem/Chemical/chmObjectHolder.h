@@ -7,45 +7,64 @@
 
 namespace ksys::chm {
 
+class Object;
+
 /// Interface for objects that can hold chemical bodies. `Body` implements it.
+///
+/// A `chm::Object` (the chemical state attached to an actor or a rigid body) keeps a pointer to
+/// its holder and asks it for its transform, its flags and its rates, and notifies it when the
+/// simulated state changes. The base class provides neutral defaults (no-ops, 0, false or 1.0f);
+/// `Body` overrides most of them.
+///
+/// None of `Body`'s overrides nor the whole chemical simulation have been decompiled yet, so
+/// where a slot's purpose could not be determined from the callers in the original binary the
+/// name carries the `Maybe` suffix used elsewhere in this subsystem.
 class ObjectHolder {
     SEAD_RTTI_BASE(ObjectHolder)
 public:
     virtual ~ObjectHolder();
 
-    virtual void m4() {}
+    /// Called by the destructor.
+    virtual void onDestroy() {}
     virtual const sead::Vector3f& getPosition() const { return sead::Vector3f::zero; }
     virtual const sead::Vector3f& getRotation() const { return sead::Vector3f::zero; }
-    virtual void m7() {}
-    virtual void m8() {}
-    virtual void m9() {}
-    virtual void m10() {}
-    virtual void m11() {}
-    virtual void m12() {}
+    /// Refreshes the holder's state; the chemical object calls it right before it queries the
+    /// holder's flags.
+    virtual void update() {}
+    /// Hands the chemical object to its holder when the object's state changed.
+    virtual void notifyMaybe(Object& object) {}
+    virtual void syncMaybe() {}
+    virtual void onStateChangedMaybe() {}
+    virtual void onElementChangedMaybe() {}
+    virtual void resetMaybe() {}
     virtual const sead::SafeString& getName() const { return sead::SafeString::cEmptyString; }
-    virtual void m14() {}
-    virtual s32 m15() const { return 0; }
-    virtual s32 m16() const { return 0; }
-    virtual s32 m17() const { return 0; }
-    virtual s32 m18() const { return 0; }
-    virtual s32 m19() const { return 0; }
-    virtual s32 m20() const { return 0; }
-    virtual s32 m21() const { return 0; }
-    virtual bool m22() const { return true; }
-    virtual f32 m23() const { return 1.0f; }
-    virtual f32 m24() const { return 1.0f; }
-    virtual f32 m25() const { return 1.0f; }
-    virtual f32 m26() const { return 1.0f; }
-    virtual void m27() {}
-    virtual s32 m28() const { return 0; }
-    virtual bool m29() const { return true; }
-    virtual f32 m30() const { return 1.0f; }
-    virtual bool m31() const { return true; }
-    virtual void m32() {}
-    virtual s32 m33() const { return 0; }
-    virtual void m34() {}
-    virtual s32 m35() const { return 0; }
-    virtual bool m36() const { return true; }
+    virtual void onWorldChangedMaybe() {}
+    /// One of the holder's boolean queries. The chemical object tests each of them to decide
+    /// whether an element reaction applies to the object it belongs to.
+    virtual s32 isIgnitedMaybe() const { return 0; }
+    virtual s32 isSuppressedMaybe() const { return 0; }
+    virtual s32 isAffectedMaybe() const { return 0; }
+    virtual s32 canReactMaybe() const { return 0; }
+    virtual s32 isFrozenMaybe() const { return 0; }
+    virtual s32 isWetMaybe() const { return 0; }
+    virtual s32 isShockedMaybe() const { return 0; }
+    virtual bool isVisibleMaybe() const { return true; }
+    /// One of the neutral rates a holder reports; the chemical object uses them to scale the
+    /// warmth, wetness and burning speeds it accumulates.
+    virtual f32 getWarmthRateMaybe() const { return 1.0f; }
+    virtual f32 getWetnessRateMaybe() const { return 1.0f; }
+    virtual f32 getMassMaybe() const { return 1.0f; }
+    virtual f32 getBurningRateMaybe() const { return 1.0f; }
+    virtual void onResetMaybe() {}
+    virtual s32 getCountMaybe() const { return 0; }
+    virtual bool isAliveMaybe() const { return true; }
+    virtual f32 getRateScaleMaybe() const { return 1.0f; }
+    virtual bool isEligibleMaybe() const { return true; }
+    virtual void onFrameMaybe() {}
+    virtual s32 getModeMaybe() const { return 0; }
+    virtual void onReleaseMaybe() {}
+    virtual s32 isDetachedMaybe() const { return 0; }
+    virtual bool isActiveMaybe() const { return true; }
 };
 
 }  // namespace ksys::chm
