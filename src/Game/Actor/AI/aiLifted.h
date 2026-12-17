@@ -19,12 +19,14 @@ public:
 protected:
     // static_param at offset 0x38
     const bool* mIsGetItem_s{};
-    // Not modelled yet: a 4-byte value at 0x40 and a bool at 0x44.
-    u8 _40[0x8];
+    // Not touched by any decompiled code yet.
+    /* 0x40 */ u32 _40{};
+    // Not touched by any decompiled code yet.
+    /* 0x44 */ bool _44{};
     /// Receives the "lifted" message sent by the actor that picked this actor up.
     /* 0x48 */ MessageReceiverLifted mReceiver;
-    // Not modelled yet: a bool at 0x90.
-    u8 _90[0x8];
+    // Not touched by any decompiled code yet.
+    /* 0x90 */ u32 _90{};
 };
 KSYS_CHECK_SIZE_NX150(Lifted, 0x98);
 

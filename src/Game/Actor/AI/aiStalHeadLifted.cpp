@@ -38,19 +38,22 @@ void StalHeadLifted::calc_() {
     }
 }
 
-// NON_MATCHING: the original compiler duplicated the parameter setup for the zero direction and
-// the non-zero direction (in which the direction is normalized) into two branches, while this
-// build keeps a single path that skips the square root when the direction is zero. The logic and
-// every call are identical.
+// NON_MATCHING: both branches fill the same parameters in the same order, but the original
+// compiler kept the "IsShootByPlayer" parameter setup in both branches and shared only the call,
+// while this build shares the "TargetDir" call and the whole "IsShootByPlayer" setup.
 void StalHeadLifted::changeToFleeChild(const sead::Vector3f& direction, bool is_shoot_by_player) {
     ksys::act::ai::InlineParamPack params;
 
     // "Power" is the length of the target direction, "TargetDir" the normalized direction.
-    sead::Vector3f target_dir = direction;
-    const f32 power = target_dir.normalize();
-
-    params.addFloat(power, "Power", -1);
-    params.addVec3(target_dir, "TargetDir", -1);
+    if (direction.x == 0 && direction.y == 0 && direction.z == 0) {
+        params.addFloat(0.0f, "Power", -1);
+        params.addVec3(direction, "TargetDir", -1);
+    } else {
+        sead::Vector3f target_dir = direction;
+        const f32 power = target_dir.normalize();
+        params.addFloat(power, "Power", -1);
+        params.addVec3(target_dir, "TargetDir", -1);
+    }
     params.addBool(is_shoot_by_player, "IsShootByPlayer", -1);
 
     mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::HasConnectedCalcParent);
