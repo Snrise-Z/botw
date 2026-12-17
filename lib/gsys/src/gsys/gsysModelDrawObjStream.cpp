@@ -58,7 +58,7 @@ void ModelDrawObjStream::end(int index) {
     ModelWorkBuffer::instance()->roundUpBuffer(index, 0x20);
 }
 
-void* ModelDrawObjStream::mount() const {
+const ModelDrawObjStream::Entry* ModelDrawObjStream::mount() const {
     return mEntryBuffer;
 }
 
