@@ -2,6 +2,7 @@
 
 #include <math/seadMathCalcCommon.h>
 #include <random/seadGlobalRandom.h>
+#include "Game/Actor/AI/aiUtil.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actRideable.h"
@@ -213,7 +214,7 @@ void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void PreyNormal::leave_() {
-    ksys::act::ai::Ai::leave_();
+    clearBoneControlLookAt(mActor);
 }
 
 bool PreyNormal::shouldEscapeByOwnReason() {

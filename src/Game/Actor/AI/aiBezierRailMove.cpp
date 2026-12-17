@@ -21,7 +21,9 @@ void BezierRailMove::getRailMovePos(sead::Vector3f* out) const {
 }
 
 void BezierRailMove::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    mRailMover.setRail(getRail(), 0.0f);
+    mRailMover.setIsValid(true);
+    startRailMove();
 }
 
 void BezierRailMove::leave_() {
