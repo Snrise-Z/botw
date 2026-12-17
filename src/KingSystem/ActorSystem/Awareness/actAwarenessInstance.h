@@ -47,6 +47,14 @@ public:
     /// Returns whether any of the awareness sensors is enabled.
     bool hasAnySensorEnabled() const;
 
+    /// Enables the sensor at the given index (sight, hearing, sense or worry), registering the
+    /// instance with the awareness system if it is not registered yet.
+    bool enableSensor(s32 index);
+
+    /// Disables the sensor at the given index, deregistering the instance from the awareness
+    /// system if no sensor remains enabled.
+    void disableSensor(s32 index);
+
     /// Sets the range scale applied to every awareness sensor.
     void setSensorScale(f32 scale);
 

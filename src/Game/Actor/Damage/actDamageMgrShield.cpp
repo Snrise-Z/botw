@@ -36,7 +36,7 @@ s32 DamageMgrShield::getLifeDamage() {
     return mLifeDamage;
 }
 
-bool DamageMgrShield::m53() {
+bool DamageMgrShield::isShieldDamageApplied() {
     return mShieldDamageApplied;
 }
 
@@ -171,7 +171,7 @@ void DamageMgrShield::calcDamage() {
     s32 f50 = -1;
     s32 f40 = 0;
 
-    if (mField_34 != 0)
+    if (mDisableDamageCalc != 0)
         return;
 
     if (mIsOwnedByPlayer && shieldSurfDamageLogic(&damage, &df48, &minDmg, &f50, &f54, &f40) &&

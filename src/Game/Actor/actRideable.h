@@ -109,6 +109,12 @@ public:
 
     // 0x180
     ProcLink mProcLink;
+
+    // 0x1c0: fields that have not been decompiled yet.
+    u8 _1c0[0x279 - 0x1c0];  // 0x1c0
+    /// The movement type requested by the current ride input; a negative value means no input is
+    /// requested (see uking::act::setRideInputMoveType).
+    s8 mRideInputMoveType;  // 0x279
 };
 
 /// Disables the attention clients used while riding the given rideable.

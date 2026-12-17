@@ -21,6 +21,11 @@ protected:
 
     // static_param at offset 0x148
     const sead::Vector3f* mRotCenterPos_s{};
+    // 0x150
+    f32 _150{};
+    // 0x154
+    sead::Vector3f _154;
 };
+KSYS_CHECK_SIZE_NX150(GetUpLinear, 0x160);
 
 }  // namespace uking::action

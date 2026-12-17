@@ -13,6 +13,7 @@ class Pane;
 }
 
 namespace eui {
+class AnimButton;
 class LayoutEx;
 class PartsEx;
 }  // namespace eui
@@ -121,6 +122,9 @@ public:
     /// requested type. @a out, if not null, receives the parent parts pane.
     nn::ui2d::Pane* findPartsPaneByPath(const sead::SafeStringBase<char>& path,
                                         nn::ui2d::Pane** out);
+
+    /// Looks up the button with the given parts path in the screen's button group.
+    eui::AnimButton* findButtonByPartsPath(const sead::SafeStringBase<char>& path);
 
     /// Creates a parts layout of the given type from @a parts and adds it to this screen.
     eui::LayoutEx* createPartsLayout(sead::Heap* heap, s32 type, eui::LayoutEx* layout,
