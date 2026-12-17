@@ -17,7 +17,7 @@ public:
     void postCalc();
 
 private:
-    void* _20 = nullptr;
+    sead::Heap* mHeap = nullptr;  // 0x20
     void* _28 = nullptr;
     void* _30 = nullptr;
     s32 _38 = 0;

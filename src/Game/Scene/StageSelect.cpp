@@ -1,6 +1,7 @@
 #include "Game/Scene/StageSelect.h"
 
 #include <devenv/seadEnvUtil.h>
+#include <lyr/aglRenderDisplay.h>
 #include <math/seadBoundBox.h>
 #include <prim/seadSafeString.h>
 
@@ -224,7 +225,8 @@ bool StageSelect::init(const InitArg& arg) {
 
     auto* renderer = agl::lyr::Renderer::instance();
     mMenu.init(&renderer->getLayer(23)->mViewport,
-               renderer->getRenderLayer(1)->mScreenArea->getMax(), sScreenBounds.getMax());
+               renderer->getRenderDisplay(1)->getFrameBuffer()->getVirtualSize(),
+               sScreenBounds.getMax());
     mSkin.setFontScale(1.5f);
     mMenu.setSkin(&mSkin);
 
