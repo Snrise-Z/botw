@@ -74,6 +74,37 @@ void PlacementMgr::removeUnusedStaticActors() {
     }
 }
 
+bool PlacementMgr::unloadStaticMaps() {
+    if (mStaticMapUnloadTimer == 0)
+        return false;
+
+    if (mStaticMapUnloadTimer > 0x1e) {
+        if (mFlags.isOn(MgrFlag::ThreadBusy))
+            return true;
+
+        for (s32 i = 0; i < 0x40; ++i)
+            mPlacementMapMgr->mMaps[i + mPlacementMapMgr->mNumMaps].unloadStaticMubin();
+
+        mPlacementActors->setNumInUseForStaticGroup(mNumStaticObjs);
+        mPlacementTree->resetPlacementObjPtrs();
+
+        const s32 num_in_use = mPlacementActors->getStaticNumInUse();
+        for (s32 i = 0; i < num_in_use; ++i) {
+            auto* obj = mPlacementActors->getStaticObj_1(i);
+            if (obj != nullptr)
+                mPlacementTree->calledForPlaceActor1(obj);
+        }
+
+        mStaticMapUnloadTimer = 0;
+        return true;
+    }
+
+    mFlags.set(MgrFlag::TreeReady);
+    ++mStaticMapUnloadTimer;
+    removeUnusedStaticActors();
+    return false;
+}
+
 void PlacementMgr::resetRemovalState() {
     mRemovalState = 0;
 }
@@ -154,6 +185,10 @@ void PlacementMgr::auto16() {
     mFlags.set(MgrFlag::DynamicMapLoaded);
     mFlags.set(MgrFlag::RequestMassRendererSetup);
     mFlags.set(MgrFlag::RequestMassRendererUpdate);
+}
+
+s32 PlacementMgr::getMassRendererDrawIndex() const {
+    return mMassRenderer->mDrawIndex;
 }
 
 bool PlacementMgr::someFlagCheck() const {
