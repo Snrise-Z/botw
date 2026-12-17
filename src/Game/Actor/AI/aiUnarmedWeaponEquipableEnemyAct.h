@@ -16,7 +16,16 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void onNoWeaponFound();
+    void changeToLookAround();
+
 protected:
+    void calc_() override;
+    bool getFoundPathPos(sead::Vector3f* out) override;
+
+    // 0x6e8
+    bool mIsLookingAround;
 };
+KSYS_CHECK_SIZE_NX150(UnarmedWeaponEquipableEnemyAct, 0x6f0);
 
 }  // namespace uking::ai

@@ -12,10 +12,14 @@ public:
     ~EnemySearch() override;
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
 
 protected:
+    // The large region between NavMove and the static params (nav mesh search state) is not
+    // modelled yet.
+    u8 _68[0x650];
     // static_param at offset 0x6b8
     const int* mEquipItemSearchIdx_s{};
     // static_param at offset 0x6c0
@@ -29,5 +33,6 @@ protected:
     // static_param at offset 0x6e0
     const float* mLineReachableWeaponDist_s{};
 };
+KSYS_CHECK_SIZE_NX150(EnemySearch, 0x6e8);
 
 }  // namespace uking::ai
