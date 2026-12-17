@@ -164,12 +164,12 @@ PlacementMapMgr::PlacementMapMgr(sead::Heap* heap, MapProperties* map_props, Pla
         sead::FixedSafeString<128> physics_path;
 
         map_props->getMubinPath(mubin_path, i);
-        map_props->m7(prefix, i);
+        map_props->getPrefix(prefix, i);
         map_props->getSuffix(suffix, i);
         physics_path.format("Physics/StaticCompound/%s/%s", prefix.cstr(), suffix.cstr());
 
-        const s32 value = map_props->m9(i);
-        const bool flag = map_props->m11(i);
+        const s32 value = map_props->getMapKind(i);
+        const bool flag = map_props->shouldSkipLoadStaticMap(i);
         map.init(idx, value, 0xff, 0xff, mubin_path, physics_path, i, flag);
 
         sead::Matrix34f matrix;
@@ -385,7 +385,7 @@ void PlacementMapMgr::updateMapArrayPtrsForPosition(s32 column, s32 row) {
     const s32 num_dynamic_maps = mMapProps->isOpenWorld();
     for (s32 i = 0; i < num_dynamic_maps; ++i) {
         auto& map = mMaps[mNumStaticMaps + i];
-        map.mDistanceToCurrentMapUnit = mMapProps->m9(i) == 1 ? 1 : -1;
+        map.mDistanceToCurrentMapUnit = mMapProps->getMapKind(i) == 1 ? 1 : -1;
         mMapArray.mMaps.pushBack(&map);
     }
 
