@@ -115,6 +115,7 @@ class LodState;
 class ActorBind;
 class PlayerArmors;
 class Schedule;
+struct DieInfo;
 
 // FIXME: move this to a separate file and rename
 class UMiiModelLink {
@@ -308,6 +309,8 @@ public:
     void unbindBoneHandle(BoneHandleBase* handle);
 
     void clearFadeInCreate();
+    /// Fades the actor's model out and puts the actor to sleep.
+    void fadeOutSleep(BaseProc::SleepWakeReason reason);
 
     const MesTransceiverId* getMesTransceiverId() const { return mMsgTransceiver.getId(); }
     ActorMessageTransceiver& getMessageTransceiver() { return mMsgTransceiver; }
@@ -317,6 +320,9 @@ public:
     bool sendMessage(IMessageBroker& broker, const MessageType& type, void* user_data, bool ack);
     bool sendMessageMaybe(const MesTransceiverId& dest, const MessageType& type, void* user_data,
                           bool ack);
+
+    /// Emits a message to the actors linked to this actor's placement object.
+    void emitMessage(MessageType type, void* user_data);
 
     f32 getDeleteDistance() const {
         return sead::Mathf::sqrt(sead::Mathf::clampMin(mDeleteDistanceSq, 0.0f));
@@ -510,7 +516,8 @@ public:
     virtual uking::act::Rideable* getRideableUnchecked();
     virtual uking::act::Rideable::ProcLink* getRiderLink();
     virtual uking::act::DropData* getDropData();
-    virtual void m135();
+    /// Returns the actor's death/disappear state, or null if the actor has none.
+    virtual DieInfo* getDieInfo();
     virtual LifeRecoverInfo* getLifeRecoverInfo();
     virtual void m137();
     virtual void m138();

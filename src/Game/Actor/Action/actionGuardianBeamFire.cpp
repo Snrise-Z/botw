@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionGuardianBeamFire.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 GuardianBeamFire::GuardianBeamFire(const InitArg& arg) : BeamMove(arg) {}
@@ -26,6 +28,13 @@ void GuardianBeamFire::loadParams_() {
 
 void GuardianBeamFire::calc_() {
     BeamMove::calc_();
+}
+
+void GuardianBeamFire::initMoveDirAndSpeed() {
+    // The beam is fired along the direction the guardian is facing.
+    mMoveDir = getActor()->getMtx().getBase(2);
+    mMoveDir.normalize();
+    mSpeed = *mSpeed_s;
 }
 
 }  // namespace uking::action

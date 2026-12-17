@@ -32,7 +32,37 @@ AttackInfo::AttackInfo() = default;
 AttackInfo::~AttackInfo() = default;
 
 ActorAtk::AttackHitListMaybe::~AttackHitListMaybe() = default;
-void ActorAtk::AttackHitListMaybe::reset() {
+
+bool ActorAtk::reset() {
+    if (mAttackHitList)
+        mAttackHitList->reset();
+
+    if (mSensorAttackInfoArray)
+        clearSensorAttackInfos(mSensorAttackInfoArray);
+
+    return true;
+}
+
+void ActorAtk::resetImpl() {
+    if (mAttackHitList)
+        mAttackHitList->reset();
+
+    if (mSensorAttackInfoArray)
+        clearSensorAttackInfos(mSensorAttackInfoArray);
+}
+
+void ActorAtk::copyAttackInfosFrom(ActorAtk* other) {
+    if (!mAttackHitList)
+        return;
+    if (!other->mAttackHitList)
+        return;
+
+    mAttackHitList->assign(*other->mAttackHitList);
+}
+
+// The original never inlines these into their ActorAtk:: callers; keep them out of line so that
+// the generated code matches.
+__attribute__((noinline)) void ActorAtk::AttackHitListMaybe::reset() {
     for (s32 i = 0; i < mNumAttackInfos; ++i) {
         attackInfoAt(i).resetFlags();
         attackInfoAt(i).mProcLink.reset();
@@ -44,7 +74,8 @@ void ActorAtk::AttackHitListMaybe::reset() {
 
 // NON_MATCHING: the destination and source object pointers are assigned to different callee-saved
 // registers; the logic, the helper calls and the size are the same.
-void ActorAtk::AttackHitListMaybe::assign(const AttackHitListMaybe& other) {
+__attribute__((noinline)) void
+ActorAtk::AttackHitListMaybe::assign(const AttackHitListMaybe& other) {
     mNumAttackInfos = other.mNumAttackInfos;
 
     for (s32 i = 0; i < mNumAttackInfos; ++i) {
@@ -211,6 +242,94 @@ void ActorAtk::AttackHitListMaybe::addAttackInfo(
     }
 
     updateHitHistory16Timers(&mHitHistory16);
+}
+
+namespace {
+
+/// Returned by the getters when no attack information has been collected.
+AttackInfo sDummyAttackInfo;
+SensorAttackInfo sDummySensorAttackInfo;
+
+}  // namespace
+
+s32 ActorAtk::getNumAttackInfo() const {
+    if (!mAttackHitList)
+        return 0;
+    return mAttackHitList->mNumAttackInfos;
+}
+
+s32 ActorAtk::getNumSensorAttackInfo() const {
+    if (!mSensorAttackInfoArray)
+        return 0;
+    return mSensorAttackInfoArray->mNumSensorAttackInfos;
+}
+
+// NON_MATCHING: the dummy attack info static lives at a different address, so the original forms
+// its address as a base plus an offset while this build references the standalone symbol; the
+// instructions and the size are the same.
+AttackInfo* ActorAtk::getAttackInfo(s32 index) const {
+    if (!mAttackHitList)
+        return &sDummyAttackInfo;
+
+    const s32 num = mAttackHitList->mNumAttackInfos;
+    AttackInfo* info = &mAttackHitList->attackInfoAt(index);
+    if (num <= index)
+        info = &sDummyAttackInfo;
+    return info;
+}
+
+SensorAttackInfo* ActorAtk::getSensorAttackInfo(s32 index) const {
+    if (!mSensorAttackInfoArray)
+        return &sDummySensorAttackInfo;
+
+    if (mSensorAttackInfoArray->mNumSensorAttackInfos <= index)
+        return &sDummySensorAttackInfo;
+
+    SensorAttackInfoList* infos = mSensorAttackInfoArray;
+    if (u32(index) < 8)
+        return &infos->mAttackInfos[index];
+    return &infos->mAttackInfos[0];
+}
+
+bool ActorAtk::hasAttackInfo() const {
+    if (!mAttackHitList)
+        return false;
+    return mAttackHitList->mNumAttackInfos > 0;
+}
+
+bool ActorAtk::hasSensorAttackInfo() const {
+    if (!mSensorAttackInfoArray)
+        return false;
+    return mSensorAttackInfoArray->mNumSensorAttackInfos > 0;
+}
+
+void ActorAtk::free() {
+    mAttackContactInfos.freeBuffer();
+    mAttackCollisionInfos.freeBuffer();
+    mTgtContactInfos.freeBuffer();
+    mTgtCollisionInfos.freeBuffer();
+
+    if (mAttackHitList) {
+        delete mAttackHitList;
+        mAttackHitList = nullptr;
+    }
+
+    SensorAttackInfoList* sensor_infos = mSensorAttackInfoArray;
+    if (sensor_infos) {
+        destroySensorAttackInfoArray(sensor_infos);
+        operator delete(sensor_infos);
+        mSensorAttackInfoArray = nullptr;
+    }
+
+    if (mAtkSensor) {
+        delete mAtkSensor;
+        mAtkSensor = nullptr;
+    }
+
+    if (mTgtSensor) {
+        delete mTgtSensor;
+        mTgtSensor = nullptr;
+    }
 }
 
 }  // namespace uking::act

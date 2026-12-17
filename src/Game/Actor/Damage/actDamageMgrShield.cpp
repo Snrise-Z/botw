@@ -36,7 +36,7 @@ s32 DamageMgrShield::getLifeDamage() {
     return mLifeDamage;
 }
 
-bool DamageMgrShield::m53() {
+bool DamageMgrShield::isShieldDamageApplied() {
     return mShieldDamageApplied;
 }
 

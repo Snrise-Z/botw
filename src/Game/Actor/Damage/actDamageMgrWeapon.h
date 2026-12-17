@@ -16,8 +16,10 @@ public:
 
     virtual void setLifeDamage(f32 damage);
     virtual s32 getLifeDamage();
-    virtual void m52();
-    virtual bool m53();
+    /// Returns whether the weapon's durability ("life") damage was applied this frame.
+    virtual bool isLifeDamageApplied();
+    /// Returns whether shield damage was applied to the weapon this frame.
+    virtual bool isShieldDamageApplied();
 };
 KSYS_CHECK_SIZE_NX150(DamageMgrWeapon, 0x68);
 

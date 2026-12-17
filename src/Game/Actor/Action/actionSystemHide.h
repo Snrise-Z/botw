@@ -22,6 +22,16 @@ protected:
     const bool* mIsOnAttention_s{};
     // static_param at offset 0x28
     sead::SafeString mASName_s{};
+    // 0x38
+    /// Value of the actor's hide-related flag (0xe90) that was saved in enter_ and is restored
+    /// in leave_.
+    u32 mSavedActorFlag{-1u};
+    // 0x3c
+    /// Whether a rigid body of the actor was removed from the physics world.
+    bool mBodyRemoved{};
+    // 0x3d
+    /// Whether the chemical was enabled before disablePhysicsAndChemical turned it off.
+    bool mChemicalWasEnabled{};
 };
 
 }  // namespace uking::action
