@@ -155,6 +155,8 @@ public:
     bool isInitialized() const { return mFlags.isOn(Flags::Initialized); }
     bool isDeleting() const { return mFlags.isOn(Flags::PreDeleteStarted); }
     bool isDeleteRequested() const { return mStateFlags.isOn(StateFlags::RequestDelete); }
+    /// Returns whether this proc must not be deleted (e.g. it is still referenced by other code).
+    bool isDoNotDelete() const { return mFlags.isOn(Flags::DoNotDelete); }
 
 protected:
     friend class BaseProcLinkDataMgr;
