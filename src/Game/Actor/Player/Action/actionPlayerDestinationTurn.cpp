@@ -23,8 +23,10 @@ void PlayerDestinationTurn::enter_(ksys::act::ai::InlineParamPack* params) {
 
     {
         auto* player = static_cast<uking::act::Player*>(mActor);
-        mDestinationYaw = sead::Mathf::atan2Idx(*mDestPosX_d - player->mWaterFallBasePos.x,
-                                                *mDestPosZ_d - player->mWaterFallBasePos.z);
+        const f32 dx = *mDestPosX_d;
+        const f32 dz = *mDestPosZ_d;
+        mDestinationYaw = sead::Mathf::atan2Idx(dx - player->mWaterFallBasePos.x,
+                                                dz - player->mWaterFallBasePos.z);
     }
 
     if (static_cast<uking::act::Player*>(mActor)->isRidingHorse())

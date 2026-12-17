@@ -11,12 +11,9 @@ PlayerDestinationMove::PlayerDestinationMove(const InitArg& arg) : PlayerGuidedM
 // subtracted values and the tail call are identical.
 void PlayerDestinationMove::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* player = static_cast<uking::act::Player*>(mActor);
-    const f32 dx = *mDestPosX_d - player->mWaterFallBasePos.x;
-    const f32 dy = *mDestPosY_d - player->mWaterFallBasePos.y;
-    const f32 dz = *mDestPosZ_d - player->mWaterFallBasePos.z;
-    mTargetPos.x = dx;
-    mTargetPos.y = dy;
-    mTargetPos.z = dz;
+    mTargetPos = sead::Vector3f(*mDestPosX_d - player->mWaterFallBasePos.x,
+                                *mDestPosY_d - player->mWaterFallBasePos.y,
+                                *mDestPosZ_d - player->mWaterFallBasePos.z);
 
     PlayerGuidedMove::enter_(params);
 }
