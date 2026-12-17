@@ -64,6 +64,9 @@ sead::Heap* getHeap();
 /// The body (0x7100aa946c) has not been decompiled yet; only its signature is known.
 u32 getVfrFrameRateOr30();
 
+/// Enables or disables the render layer with the given index.
+void setRenderLayerEnabled(s32 layer, bool enabled);
+
 /// @return the given screen's active control, if it is of the kind that handles the on-screen
 /// cursor, or null otherwise.
 /// The body (0x71010aa9d0) has not been decompiled yet; only its signature is known.
