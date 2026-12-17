@@ -1360,7 +1360,7 @@ void PlacementActors::rebuildTree(PlacementTree* tree) {
 
     tree->mLock.writeLock();
     tree->resetPlacementObjPtrs();
-    mPreActorPool->x_0(tree);
+    mPreActorPool->addObjectsToTree(tree);
     tree->mLock.writeUnlock();
 
     nn::os::GetSystemTick();

@@ -25,7 +25,8 @@ public:
     // still unnamed, so calls to them are checked as wildcards.
     void freeObjects();
     map::Object* allocObj(s32 group_idx);
-    void x_0(map::PlacementTree* tree);
+    /// Registers the objects held by the pool in @a tree.
+    void addObjectsToTree(map::PlacementTree* tree);
     map::Object* findObjByHash(u32* hash, int group_idx, int start_idx, int end_idx);
     map::Object* findObjByHashInAllGroups(u32* hash, int start_idx, int end_idx, int* out_group);
     s32 allocGroupForDynamicMap(map::PlacementMap* pmap);
