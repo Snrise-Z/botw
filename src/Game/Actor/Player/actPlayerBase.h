@@ -69,6 +69,10 @@ public:
     /// The player's fire resistance level.
     s32 getFireResistantLevel();
 
+    /// Returns the equipment type name of the given equipment slot. The name is used as the
+    /// value of the "equipment type" fields such as mEquipmentTypeName.
+    sead::SafeString& getEquipmentTypeName(s32 slot);
+
     /// Returns whether any of the player's armor slots is empty.
     static bool isAnyArmorSlotEmpty(const ksys::act::ActorLinkConstDataAccess& accessor);
     /// Returns whether the player is wearing a dyed armor.
@@ -402,7 +406,13 @@ public:
     /// The player's current hell (trial) type; -1 when unset.
     s32 mHellType;  // 0xd18
 
-    u8 _d1c[0x84];  // 0xd1c
+    u8 _d1c[0x14];  // 0xd1c
+
+    /// Equipment type name that the equipment type queries (isBowEquipmentType, ...) compare
+    /// against the names returned by getEquipmentTypeName().
+    sead::FixedSafeString<32> mEquipmentTypeName;  // 0xd30
+
+    u8 _d68[0x38];  // 0xd68
 
     // Name of the actor that last dealt damage to the player.
     sead::SafeString mLastDamageAttackerName;  // 0xda0
@@ -461,6 +471,12 @@ public:
 };
 
 u32 getDeathReason(PlayerBase* player);
+
+/// Enables the contact layers that let the player stand on the ground.
+void enablePlayerGroundCollisions(ksys::act::Actor* actor);
+
+/// Disables the contact layers that let the player stand on the ground.
+void disablePlayerGroundCollisions(ksys::act::Actor* actor);
 
 /// Returns whether the actor acquired by @a accessor is in the given element state.
 bool checkActorElementState(const ksys::act::ActorLinkConstDataAccess& accessor, s32 element_state);
