@@ -415,11 +415,3 @@ void GPUStressAnalyzer::calc(sead::PtrArray<ModelScene>* scenes) {
 }
 
 }  // namespace gsys
-
-namespace agl {
-namespace fctr {
-
-GPUStressChecker::~GPUStressChecker() {}
-
-}  // namespace fctr
-}  // namespace agl
