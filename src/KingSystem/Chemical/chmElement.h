@@ -28,8 +28,14 @@ public:
     virtual void m6() override;
     virtual void m7() override;
     virtual void m8() override;
+    /// Whether the element is updated even while the chemical world defers normal element updates;
+    /// an element whose dynamic flag is set also gets its update mode selected differently. The
+    /// original returns true when the element has been emitted and the emitted object's field at
+    /// offset 0x78 is 1.
     virtual bool isDynamicElement() override;
     virtual void m10() override;
+    /// Updates the debug colour of the element's rigid body from the per-element-type debug colour
+    /// tables.
     virtual void updateDebugColor() override;
     virtual void m12() override;
     virtual void m13() override;
@@ -37,6 +43,8 @@ public:
     virtual void m15() override;
     virtual void m16() override;
     virtual void m17() override;
+    /// Whether the element contributes a wind effect to the chemical objects it overlaps.
+    /// The original returns false; wind elements override it.
     virtual bool hasWindInfluence() override;
     virtual void m19() override;
     virtual void m20() override;
@@ -45,10 +53,14 @@ public:
     virtual void m23() override;
     virtual void m24() override;
     virtual void m25() override;
+    /// Returns the element's power level: 1 for the default level and 2 for stronger elements.
     virtual u32 getPowerLevel() override;
     virtual void m29() override;
     virtual void m30() override;
     virtual void m31() override;
+    /// Marks the element as released, detaches its physics user tag and immediately removes its
+    /// rigid body from the physics world; the create functions call this on failure right before
+    /// deleting the element.
     virtual void destroy() override;
     virtual void m33() override;
     virtual void m34() override;

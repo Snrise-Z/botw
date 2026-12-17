@@ -23,13 +23,10 @@ public:
     virtual void m6();
     virtual void m7();
     virtual void m8();
-    /// Whether the element is updated even while the chemical world defers normal element updates.
-    /// The base implementation is true only for elements emitted with ElementName kind 1
-    /// (lightning shockwaves).
+    /// Whether the element is dynamic. The default implementation returns false.
     virtual bool isDynamicElement();
     virtual void m10();
-    /// Updates the physics debug colour of the element's rigid body from the per-element-type
-    /// debug colour tables.
+    /// Updates the element's debug colour. The default implementation does nothing.
     virtual void updateDebugColor();
     virtual void m12();
     virtual void m13();
@@ -37,8 +34,7 @@ public:
     virtual void m15();
     virtual void m16();
     virtual void m17();
-    /// Whether the element contributes a wind effect to the chemical objects it overlaps.
-    /// The base implementation returns false; wind elements override it.
+    /// Whether the element contributes a wind effect. The default implementation returns false.
     virtual bool hasWindInfluence();
     virtual void m19();
     virtual void m20();
@@ -47,7 +43,7 @@ public:
     virtual void m23();
     virtual void m24();
     virtual void m25();
-    /// Returns the element's power level: 1 for the default level and 2 for stronger elements.
+    /// Returns the element's power level. The default implementation returns 1.
     virtual u32 getPowerLevel();
 
     virtual ~ElementBase();
@@ -55,9 +51,7 @@ public:
     virtual void m29();
     virtual void m30();
     virtual void m31();
-    /// Marks the element as released, detaches its physics user tag and immediately removes its
-    /// rigid body from the physics world. The create functions call this on failure before
-    /// deleting the element.
+    /// Releases the element. The default implementation does nothing.
     virtual void destroy();
     virtual void m33();
     virtual void m34();
