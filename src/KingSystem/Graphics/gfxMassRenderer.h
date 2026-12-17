@@ -39,8 +39,11 @@ public:
         bool mEnabled;             // 0x24
     };
 
-    void x(const Config& config);
-    void x_0(sead::Heap* heap);
+    /// Initialises the renderer: allocates the group pool, creates and binds the three models and
+    /// sets up the work heap if the config provides one.
+    void init(const Config& config);
+    /// Creates the work heap and allocates the draw objects and the per-slot buffers.
+    void createWorkHeap(sead::Heap* heap);
 
     /// Prepares a new draw buffer for the objects that were traversed for the current area.
     void setup(const sead::PtrArray<map::Object>& objects, const sead::Vector3f& camera_pos,
@@ -49,10 +52,10 @@ public:
     bool update(map::PlacementMgr* mgr);
     void requestDraw(map::PlacementMgr* mgr, bool flag);
 
-    /// Resets the slot state and frees the object buffer (part of the mass renderer teardown).
-    void x_3();
+    /// Resets the slot release state and frees the object buffer (first step of the teardown).
+    void beginRelease();
     /// Destroys one slot's model per call; returns true once all slots have been destroyed.
-    bool x_4();
+    bool releaseNextSlot();
 
 private:
     /// Per-instance data for one draw object.
