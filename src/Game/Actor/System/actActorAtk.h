@@ -6,6 +6,7 @@
 #include "Game/Actor/System/actAtkSensor.h"
 #include "Game/Actor/System/actAttackInfo.h"
 #include "Game/Actor/System/actHitHistory16.h"
+#include "Game/Actor/System/actSensorAttackInfo.h"
 #include "Game/Actor/System/actTgtSensor.h"
 #include "KingSystem/ActorSystem/actPhysicsUserTag.h"
 #include "KingSystem/Utils/Types.h"
@@ -27,6 +28,18 @@ class RigidBody;
 
 namespace uking::act {
 
+/// The sensor attack information that was collected by the target sensor. The entries are owned
+/// by the target sensor; ActorAtk only reads the number of collected infos.
+struct SensorAttackInfoList {
+    /* 0x000 */ SensorAttackInfo mAttackInfos[8];
+    /* 0x800 */ s16 mNumSensorAttackInfos;
+    /* 0x802 */ bool mHasSensorAttackHit;
+    /* 0x804 */ u32 _804;
+    /// Hit history and its entries; not read by ActorAtk itself yet.
+    /* 0x808 */ u8 _808[0x8e0 - 0x808];
+};
+KSYS_CHECK_SIZE_NX150(SensorAttackInfoList, 0x8e0);
+
 /// The attack component of an actor. It owns the attack sensor, the target sensor, the attack
 /// information that was collected by them and the hit history.
 class ActorAtk {
@@ -40,6 +53,26 @@ public:
     bool init(sead::Heap* heap);
     /// Destroys the attack component's sensor data.
     void free();
+
+    /// Returns the number of attack infos that were collected by the attack sensors.
+    s32 getNumAttackInfo() const;
+    /// Returns the number of sensor attack infos that were collected by the target sensor.
+    s32 getNumSensorAttackInfo() const;
+    /// Returns the attack info at @a index, or a dummy info if there is none.
+    AttackInfo* getAttackInfo(s32 index) const;
+    /// Returns the sensor attack info at @a index, or a dummy info if there is none.
+    SensorAttackInfo* getSensorAttackInfo(s32 index) const;
+    /// Returns whether any attack info was collected by the attack sensors.
+    bool hasAttackInfo() const;
+    /// Returns whether any sensor attack info was collected by the target sensor.
+    bool hasSensorAttackInfo() const;
+    /// Resets the collected hits and sensor attack infos.
+    bool reset();
+    /// Resets the collected hits and sensor attack infos; unlike reset(), it returns nothing.
+    void resetImpl();
+
+    /// Copies the attack infos collected by @a other into this component.
+    void copyAttackInfosFrom(ActorAtk* other);
 
     /// Records the hits collected by the attack sensors and the sensor contact hits.
     class AttackHitListMaybe {
@@ -87,13 +120,19 @@ public:
     /* 0x30 */ sead::Buffer<ksys::phys::CollisionInfo*> mAttackCollisionInfos;
     /* 0x40 */ AtkSensor* mAtkSensor = nullptr;
     /// Sensor attack info array. Managed by destroySensorAttackInfoArray/clearSensorAttackInfos.
-    /* 0x48 */ void* mSensorAttackInfoArray = nullptr;
+    /* 0x48 */ SensorAttackInfoList* mSensorAttackInfoArray = nullptr;
     /* 0x50 */ sead::Buffer<ksys::phys::ContactPointInfo*> mTgtContactInfos;
     /* 0x60 */ sead::Buffer<ksys::phys::CollisionInfo*> mTgtCollisionInfos;
     /* 0x70 */ TgtSensor* mTgtSensor = nullptr;
     /* 0x78 */ u8 mField78 = 0;
 };
 KSYS_CHECK_SIZE_NX150(ActorAtk, 0x80);
+
+/// Destroys the sensor attack info array's entries and releases its resources.
+void destroySensorAttackInfoArray(SensorAttackInfoList* infos);
+
+/// Resets every sensor attack info collected by the target sensor.
+void clearSensorAttackInfos(SensorAttackInfoList* infos);
 
 /// Returns whether @a actor has any recorded attack information.
 bool hasAttackInfo(ksys::act::Actor* actor);
