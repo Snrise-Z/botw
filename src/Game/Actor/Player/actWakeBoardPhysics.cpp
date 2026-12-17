@@ -64,7 +64,7 @@ void WakeBoardPhysics::stop() {
     if (mRider) {
         auto* child = mRider->getConnectedCalcChild();
         if (sead::IsDerivedFrom<ksys::act::RopeBase>(child)) {
-            static_cast<ksys::act::RopeBase*>(child)->sub_7100ECDE98();
+            static_cast<ksys::act::RopeBase*>(child)->removeRigidBodiesFromWorld();
             child->sleep(ksys::act::BaseProc::SleepWakeReason::Normal);
         }
     }
