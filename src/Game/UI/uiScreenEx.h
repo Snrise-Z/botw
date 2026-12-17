@@ -69,8 +69,8 @@ public:
     virtual void onButtonOnEnd();
     virtual void onButtonOffStart();
     virtual void onButtonOffEnd();
-    virtual void onButtonDownStart();
-    virtual void onButtonDownEnd();
+    virtual void onButtonDownStart(eui::AnimButton* button);
+    virtual void onButtonDownEnd(eui::AnimButton* button);
     virtual void onButtonCancelStart();
     virtual void onButtonCancelEnd();
     virtual void onOpenForEventClip();

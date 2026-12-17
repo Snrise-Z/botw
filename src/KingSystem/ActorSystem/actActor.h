@@ -302,7 +302,8 @@ public:
     phys::RigidBody* getTgtBody() const { return mTgtBody; }
     /// A pointer that, when set, inhibits the actor's AI and distance-based unloading.
     void* getAiInhibitor() const { return mAiInhibitor; }
-    phys::RagdollInstance* getPhysicsField70() const;
+    /// Returns the actor's physics ragdoll instance, or null if it has no physics or ragdoll.
+    phys::RagdollInstance* getRagdollInstance() const;
 
     /// Adds the bone handle to this actor's list of bound bone handles.
     void boneHandleStuff(BoneHandleBase* handle, bool is_dynamic);

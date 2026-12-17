@@ -28,6 +28,21 @@ public:
     void startOpenOrClose(bool open);
     void syncEnergyAnim();
 
+    /// Plays @a index's animation from its current frame at the given rate.
+    void playAnimFromCurrent(s32 index, f32 rate);
+    /// Resets the displayed energy value to the maximum.
+    void resetDisplayedValue();
+    /// Resets the two "holding" animators to the state shown without a held item.
+    void resetHoldingAnim();
+    /// Resets the two "cursor" animators to the state shown without a held item.
+    void resetCursorAnim();
+    /// Sets the two "holding" animators for the given displayed energy value.
+    void setEnergyAnimFrames(f32 frame);
+    /// @return whether the energy increased since the last frame.
+    bool isEnergyIncreased() const { return mFlags & Flag_EnergyIncreased; }
+    /// Sets the displayed energy value used by the meter animator.
+    void setDisplayedValue(f32 value) { mDisplayedValue = value; }
+
     f32 getAnimFrame(s32 index) const;
     bool isAnimAtEnd(s32 index) const;
     bool isAnimAtStart(s32 index) const;

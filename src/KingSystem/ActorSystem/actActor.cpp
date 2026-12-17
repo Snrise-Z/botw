@@ -130,6 +130,12 @@ phys::CharacterController* Actor::getCharacterController() {
     return mPhysics->getCharacterController();
 }
 
+phys::RagdollInstance* Actor::getRagdollInstance() const {
+    if (!mPhysics)
+        return nullptr;
+    return mPhysics->getRagdollInstance();
+}
+
 Actor* Actor::construct(const CreateArg& arg, sead::Heap* heap) {
     return new (heap, std::nothrow) Actor(arg);
 }
