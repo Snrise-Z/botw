@@ -23,6 +23,10 @@ class Object;
 class Rail;
 }  // namespace ksys::map
 
+namespace ksys::chm {
+class Object;
+}  // namespace ksys::chm
+
 namespace uking::ai {
 class MessageSenderPreyDead;
 }  // namespace uking::ai
@@ -39,6 +43,8 @@ enum class ContactLayerType;
 namespace uking::act {
 
 class Guardian;
+/// Held state of a DynamicActor; not modelled yet (only pointers to it are passed around).
+class HeldState;
 struct WeaponModifierInfo;
 
 /// @return the actor that is currently riding @a actor, or nullptr if there is none.
@@ -470,10 +476,10 @@ void addAttackRigidBodyToWorld(ksys::phys::RigidBody* body, const sead::Matrix34
 void removeAttackRigidBodyFromWorld(ksys::phys::RigidBody* body);
 
 /// Adds the rigid body named @a name in @a actor's "Atk" group to the physics world, moving it to
-/// @a mtx.
+/// @a mtx if it is non-null.
 /// The body (0x71007a2c30) has not been decompiled yet; only its signature is known.
 void addAtkBodyToWorldByName(ksys::act::Actor* actor, const sead::SafeString& name,
-                             const sead::Matrix34f& mtx);
+                             const sead::Matrix34f* mtx);
 
 /// Removes the rigid body named @a name in @a actor's "Atk" group from the physics world.
 /// The body (0x71007a2d7c) has not been decompiled yet; only its signature is known.
@@ -600,6 +606,18 @@ bool actorHasTagCanGetPouch(const sead::SafeString& name);
 void triggerGetAnotherItemDemo(ksys::act::Actor* actor, const sead::SafeString& name,
                                bool can_get_pouch, bool set_no_delete_current_actor,
                                WeaponModifierInfo* modifier);
+
+/// Returns whether bit 1 of the byte at offset 0x8 of the chemical object @a obj is set.
+/// The body (0x71006f5934) has not been decompiled yet; only its signature is known.
+bool isChemicalFlag2Set(ksys::chm::Object* obj);
+
+/// Adds the chemical object @a obj to the chemical world. Does nothing if @a obj is null.
+/// The body (0x71006f5a80) has not been decompiled yet; only its signature is known.
+void addChemicalToWorld(ksys::chm::Object* obj);
+
+/// Returns whether the actor referenced by the held state @a state is moving faster than 1 m/s.
+/// The body (0x7100e502b8) has not been decompiled yet; only its signature is known.
+bool isActorSpeedAboveOne(HeldState* state);
 
 }  // namespace uking::act
 

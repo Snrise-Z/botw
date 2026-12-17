@@ -23,7 +23,7 @@ ModelRenderUnitNW::ModelRenderUnitNW() {
     mShapeData = nullptr;
     mMaterialData = nullptr;
     mBufferNum = 1;
-    mStateFlags = 0;
+    mUserUniformBlockMask = 0;
     mDisplayListDirtyMask = 0;
     mFlags = 0;
     mSubMeshInfo = nullptr;
