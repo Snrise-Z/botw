@@ -26,6 +26,10 @@ protected:
     bool* mEnableMultiGet_d{};
     // dynamic_param at offset 0x38
     sead::SafeString mTargetActorName_d{};
+    // Set while the "get item" demo screen is being waited on to close.
+    bool mGetDemoWaitingForClose = false;  // 0x48
+    // Set once the "get item" demo screen has been shown.
+    bool mGetDemoShown = false;  // 0x49
 };
 
 }  // namespace uking::action

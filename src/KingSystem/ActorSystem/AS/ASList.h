@@ -202,6 +202,18 @@ public:
     /// Resolves the bone named by @a key on the model and stores its name and index.
     void setBone(const gsys::BoneAccessKey& key);
 
+    /// Attaches the AS list to the bone named @a bone_name, so that the anim-driven motion of the
+    /// AS is applied relative to that bone. The first attachment remembers the current bone name,
+    /// which resetBone() restores; every attachment increments a reference count.
+    /// The body (0x710115ce44) has not been decompiled yet; only its signature is known.
+    void setBone(const sead::SafeString& bone_name);
+
+    /// Detaches the AS list from the bone it was attached to by setBone(const sead::SafeString&).
+    /// Once the last attachment has been detached, the bone name and index that were saved by
+    /// setBone() are restored.
+    /// The body (0x710115d0ac) has not been decompiled yet; only its signature is known.
+    void resetBone();
+
     /// Stores @a value on the AS object registered under @a object_id. Returns whether the object
     /// exists, i.e. whether the value was stored. The original implementation ignores the second
     /// argument (flags).
@@ -216,6 +228,10 @@ public:
     /// Plays the animation @a name on the sequence at (@a slot, @a seq_bank), synchronising its
     /// state with the sequence at (@a slot2, @a seq_bank2).
     void playAS(const sead::SafeString& name, s32 slot, s32 slot2, s32 seq_bank, s32 seq_bank2);
+
+    /// Plays the animation @a name on the sequence that contains it, starting at @a start_frame.
+    /// Returns the index of the sequence that was started, or 0 if none matched.
+    s32 playAS(const sead::SafeString& name, f32 start_frame);
     bool goLimpFromHeadShotMaybe(u32 a1, const sead::SafeString& a2, u32 a3);
 
     /// Returns whether an animation with the given name exists in the animation list.
