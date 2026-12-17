@@ -51,6 +51,12 @@ void EnemyWaitViewItem::selectReactionChild(bool force) {
     }
 }
 
+bool EnemyWaitViewItem::isTargetActorShownHappy() const {
+    ksys::act::ActorLinkConstDataAccess accessor;
+    ksys::act::acquireActor(mTargetActor_d, &accessor);
+    return uking::act::isEnemyShownHappy(accessor);
+}
+
 void EnemyWaitViewItem::calc_() {
     if (!mTargetActor_d->hasProc())
         setFailed();

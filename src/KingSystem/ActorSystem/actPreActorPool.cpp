@@ -61,6 +61,8 @@ void PreActorPool::addObjsToTree(map::PlacementTree* tree) {
     for (s32 i = 0; i < 10; ++i) {
         Group& group = mGroups[i];
         for (s32 j = 0; j < group.mNumInUse; ++j) {
+            // Out-of-range indices fall back to the first object, like every other accessor of the
+            // group's object pool.
             map::Object* obj = static_cast<u32>(group.mCapacity) > static_cast<u32>(j) ?
                                    &group.mObjects[j] :
                                    group.mObjects;

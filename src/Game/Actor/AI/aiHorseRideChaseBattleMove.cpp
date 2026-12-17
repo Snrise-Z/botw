@@ -42,7 +42,7 @@ void HorseRideChaseBattleMove::loadParams_() {
 
 void HorseRideChaseBattleMove::changeToGearOrderChild(s32 gear) {
     ksys::act::ai::InlineParamPack pack;
-    pack.addVec3(*getEnemyTargetField454(mActor), "TargetPos", -1);
+    pack.addVec3(*getEnemyTargetCenterPos(mActor), "TargetPos", -1);
     pack.addInt(gear, "Gear", -1);
     changeChild("ギア指令", &pack);
 }
@@ -57,7 +57,7 @@ bool HorseRideChaseBattleMove::isInDefaultAction() const {
 
 void HorseRideChaseBattleMove::changeToDefaultAction() {
     ksys::act::ai::InlineParamPack pack;
-    pack.addVec3(*getEnemyTargetField454(mActor), "TargetPos", -1);
+    pack.addVec3(*getEnemyTargetCenterPos(mActor), "TargetPos", -1);
     changeChild("待機", &pack);
 }
 

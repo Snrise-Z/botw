@@ -332,12 +332,12 @@ bool PlacementMgr::calcRemoveInnerData() {
         delete mPlacementTree;
         mPlacementTree = nullptr;
 
-        mMassRenderer->x_3();
+        mMassRenderer->beginRelease();
 
         mRemovalState++;
         return false;
     case 1:
-        if (!mMassRenderer->x_4())
+        if (!mMassRenderer->releaseNextSlot())
             return false;
 
         delete mMassRenderer;
