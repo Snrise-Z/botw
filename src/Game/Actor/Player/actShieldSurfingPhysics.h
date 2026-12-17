@@ -20,9 +20,6 @@ class Heap;
 }
 
 namespace ksys {
-namespace act {
-class Actor;
-}
 namespace as {
 class ASList;
 }
@@ -30,9 +27,6 @@ namespace phys {
 class BAndSCs;
 class InstanceSet;
 }  // namespace phys
-namespace xlink {
-class ActorEffects;
-}  // namespace xlink
 }  // namespace ksys
 
 namespace uking::act {
@@ -67,10 +61,11 @@ public:
         /// Dot product of mVelocityTangent and mBasisZ.
         f32 mTangentDot = 0.0f;  // 0x50
         /// Scaling factor applied to the tangential velocity.
-        f32 mSpeedScale = 1.0f;                         // 0x54
-        sead::Vector3f mBasisX = sead::Vector3f::zero;  // 0x58
-        sead::Vector3f mBasisY = sead::Vector3f::zero;  // 0x64
-        sead::Vector3f mBasisZ = sead::Vector3f::zero;  // 0x70
+        f32 mSpeedScale = 1.0f;  // 0x54
+        /// Local basis of the shield body; the defaults form the identity basis.
+        sead::Vector3f mBasisX = sead::Vector3f::ex;  // 0x58
+        sead::Vector3f mBasisY = sead::Vector3f::ey;  // 0x64
+        sead::Vector3f mBasisZ = sead::Vector3f::ez;  // 0x70
         /// Accumulated angular velocity correction for the shield body.
         sead::Vector3f mAngularVelocityAdd = sead::Vector3f::zero;  // 0x7c
         /// Angular velocity to apply to the shield body.
@@ -141,15 +136,15 @@ private:
     /* 0x6c */ f32 mGravityScale = 1.0f;
     /* 0x70 */ s32 mState = -2;
     /* 0x74 */ u32 mFlags = 0;
-    /// Horizontal direction the shield is moving in while airborne.
-    /* 0x78 */ sead::Vector3f mHorizontalMoveDir = sead::Vector3f::zero;
+    /// Horizontal direction the shield is moving in while airborne; reset by start().
+    /* 0x78 */ sead::Vector3f mHorizontalMoveDir = sead::Vector3f::ez;
     /* 0x84 */ f32 mAirTime = 0.0f;
     /// Second transform the shield body is snapped to when surfing starts.
     /* 0x88 */ sead::Matrix34f mStartTransform2 = sead::Matrix34f::ident;
     /* 0xb8 */ sead::Vector3f mInertiaLocal{1.0f, 1.0f, 0.2f};
     /* 0xc4 */ f32 mAirTimer = 0.0f;
-    /* 0xc8 */ f32 mAirTimerPrevious = 0.0f;
-    /* 0xcc */ f32 mStuckTimer = 0.0f;
+    /* 0xc8 */ f32 _c8 = 0.0f;
+    /* 0xcc */ f32 _cc = 0.0f;
     /// Constraint connecting the shield to the character.
     /* 0xd0 */ ksys::phys::BAndSCs* mConstraint = nullptr;
     /* 0xd8 */ sead::Vector3f mGroundNormal = sead::Vector3f::ey;
@@ -166,13 +161,12 @@ private:
     /* 0x150 */ f32 mFrictionScale = 1.0f;
     /* 0x154 */ f32 mFrictionScale2 = 1.0f;
     /// Number of frames the controller has been stuck against something.
-    /* 0x158 */ s32 mCounter = 0;
-    /* 0x160 */ ksys::act::Actor* mOwner = nullptr;
-    /* 0x168 */ ksys::xlink::ActorEffects* mEffects = nullptr;
+    /* 0x158 */ u32 mCounter = 0;
+    /* 0x160 */ void* _160 = nullptr;
+    /* 0x168 */ void* _168 = nullptr;
     /// Sound effect played while bumping into something after a big impact.
     /* 0x170 */ xlink2::HandleSLink mBumpSound;
-    /// Sound effect played when landing back on the ground.
-    /* 0x180 */ xlink2::HandleSLink mLandSound;
+    /* 0x180 */ xlink2::HandleSLink _180;
     /// Time accumulated since the last SLink event.
     /* 0x190 */ f32 mSLinkTimer = 0.0f;
 };

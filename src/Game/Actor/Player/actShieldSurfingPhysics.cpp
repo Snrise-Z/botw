@@ -76,9 +76,6 @@ void fadeSLink(xlink2::HandleSLink& handle, s32 fade) {
 
 namespace uking::act {
 
-// NON_MATCHING: the stores of the default member values are scheduled differently (adjacent
-// stores are paired differently) and the zero/up vectors are loaded through one shared base
-// register; only instruction scheduling and register allocation differ.
 ShieldSurfingPhysics::ShieldSurfingPhysics(ksys::phys::RigidBody* rigid_body,
                                            ksys::phys::RigidBody* character_rigid_body,
                                            ksys::phys::ContactPointInfo* contact_point_info,
@@ -131,9 +128,10 @@ void ShieldSurfingPhysics::free(ShieldSurfingPhysics* physics) {
     delete physics;
 }
 
-// NON_MATCHING: the stores of the reset field values are scheduled differently (adjacent stores
-// are paired differently and the inertia vector is materialised with separate stores); only
-// instruction scheduling and register allocation differ.
+// NON_MATCHING: the reset stores are paired differently (the inertia vector, the air timer and
+// the two following zeroed floats are written as two stores instead of three) and the constant
+// vectors are loaded in a different order; only instruction scheduling and register allocation
+// differ.
 void ShieldSurfingPhysics::start(f32 friction_scale) {
     mFrictionScale = friction_scale;
     mFrictionScale2 = 1.0f;
@@ -169,7 +167,10 @@ void ShieldSurfingPhysics::start(f32 friction_scale) {
     mAirTime = 0.0f;
     mStartTransform = transform;
     mStartTransform2 = transform;
+    _c8 = 0.0f;
+    _cc = 0.0f;
     mInertiaLocal = sead::Vector3f(1.0f, 1.0f, 0.2f);
+    mAirTimer = 0.0f;
     mGroundNormal = sead::Vector3f::ey;
     mSteepGroundNormal = sead::Vector3f::ey;
     mMaxContactHeight = 0.0f;
@@ -188,9 +189,10 @@ void ShieldSurfingPhysics::start(f32 friction_scale) {
     mConstraint->enable();
 }
 
-// NON_MATCHING: the scratch GroundContactInfo is placed at a different stack offset and the
-// velocity clamp and its constant loads are scheduled differently; only instruction scheduling,
-// register allocation and stack layout differ.
+// NON_MATCHING: the scratch GroundContactInfo is placed at a different stack offset (0x148
+// instead of 0x138) and the velocity clamp products are scheduled differently. The sound
+// frame-delta helper at 0x710105e3a4 (SystemAccessor::getSettings(), falling back to 1/30 s) is
+// inlined instead of being called. The values stored are identical.
 void ShieldSurfingPhysics::calc(ksys::act::PlayerLink* link, ksys::as::ASList* as_list) {
     if ((mFlags & 0x201) != 1)
         return;
