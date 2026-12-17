@@ -19,14 +19,14 @@ public:
     void* getUserData() override;
 
     struct Rotation {
-        /* 0x00 */ u32 x;
-        /* 0x04 */ u32 y;
+        /* 0x00 */ u32 x = 0;
+        /* 0x04 */ u32 y = 0;
     };
 
     struct Payload {
         /* 0x00 */ Rotation rotation;
-        /* 0x08 */ u32 command;
-        /* 0x0c */ u8 flag;
+        /* 0x08 */ u32 command = 0;
+        /* 0x0c */ u8 flag = 0;
         /* 0x10 */ uking::act::SpinLock lock;
     };
 

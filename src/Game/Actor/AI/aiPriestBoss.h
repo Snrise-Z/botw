@@ -30,6 +30,8 @@ public:
     }
 
 protected:
+    void calc_() override;
+
     // aitree_variable at offset 0x38
     void* mPriestBossMetaAIUnit_a{};
 };
