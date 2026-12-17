@@ -10,7 +10,10 @@ class StringSelector : public Selector {
 public:
     StringSelector();
 
+    /// Looks the string returned by getValue() up in the resource.
     s32 select() override;
+    /// Returns the string to look up in the resource. EventFlagSelector builds it from the state of
+    /// its event flags.
     virtual const char* getValue(const InitArg& arg, res::ASResource* resource);
 };
 KSYS_CHECK_SIZE_NX150(StringSelector, 0x18);
