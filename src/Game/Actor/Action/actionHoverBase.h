@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionFreeMovingAction.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -23,5 +24,6 @@ protected:
     // static_param at offset 0x38
     const float* mAngReduceRatio_s{};
 };
+KSYS_CHECK_SIZE_NX150(HoverBase, 0x40);
 
 }  // namespace uking::action

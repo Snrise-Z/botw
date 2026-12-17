@@ -521,8 +521,9 @@ bool CarryBoxItemSlot::update(ksys::act::Actor* actor) {
     if (!mFlags.isOn(Flag::IsMenu)) {
         if (!mgr->isReturningItems()) {
             auto* player = ksys::act::ActorSystem::instance()->getPlayerIPlayer();
-            actor->getModel()->setXluZPrePassID(player->getXluZPrePassId() & 0xffff);
-            actor->setModelOpacity(player->getXluAlpha());
+            actor->getModel()->setXluZPrePassID(
+                reinterpret_cast<uintptr_t>(player->getActorDirect()) & 0xffff);
+            actor->setModelOpacity(player->getModelOpacity());
         } else {
             f32 factor = 0.75f;
             if (auto* vfr = ksys::VFR::instance())
