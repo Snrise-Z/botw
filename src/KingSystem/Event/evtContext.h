@@ -36,6 +36,8 @@ public:
 
     BaseProcLinkForEvent* getBaseProcLinkForEvent() { return &mBaseProcLinkForEvent; }
 
+    /// Starts (@a start) or stops the current event flow and marks the context as active.
+    /// Implemented by part 2.
     void startEventFlow(bool start);
 
     /// Loads the resources of every event in this context.
@@ -53,9 +55,8 @@ public:
                                evfl::ActionDoneHandler* handler);
     void setNoDeleteCurrentActor(bool no_delete);
 
-    // Implemented by part 2.
-    void x(bool pause);
     /// Returns the index of the event with the given flow name and entry point, or -1.
+    /// Implemented by part 2.
     s32 findEventIndex(const sead::SafeString& flow_name, const sead::SafeString& entry_point);
     sead::SafeString getEventName() const;
     sead::SafeString getEntryPointName() const;
