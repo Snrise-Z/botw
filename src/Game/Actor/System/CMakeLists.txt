@@ -12,6 +12,7 @@ target_sources(uking PRIVATE
     actObjBoardWoodTriangleUserTag.h
     actTgtHitFilter.h
     actTgtHitFilterCallback.h
+    actTgtSensor.cpp
     actTgtSensor.h
     actAttentionBinder.cpp
     actAttentionBinder.h

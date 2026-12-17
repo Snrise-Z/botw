@@ -35,7 +35,9 @@ public:
 
         virtual void init();
         virtual void onActorInitMaybe();
-        virtual void m4();
+        /// @return whether the rideable is an animal (true for horses and the other rideable
+        /// creatures, false for the Master Cycle).
+        virtual bool isAnimalMaybe();
         virtual void calcMaybe();
         virtual void m6_null();
 
@@ -45,11 +47,13 @@ public:
         void setRider(ksys::act::Actor* rider);
 
         virtual void markAsHorseMgrHorseMaybe();
-        virtual bool m9();
+        /// @return whether the rideable may randomly become alert.
+        virtual bool isAlertEnabledMaybe();
         virtual f32 getAlertProbability();
         virtual f32 getAlertFramesMin();
         virtual f32 getAlertFramesMax();
-        virtual f32 m13();
+        /// @return the Y offset of the bone that the rider is bound to.
+        virtual f32 getRiderBindOffsetY();
         virtual bool handleMessageMaybe(const ksys::Message& message);
         virtual void m15_null();
         virtual void m16_null();
@@ -85,7 +89,8 @@ public:
     void handleMessage(const ksys::Message& message) override;
     void setAirTimeThreshold() override;
 
-    virtual void m17();
+    /// @return whether the rideable can use the gear-top (spur) boost.
+    virtual bool canUseGearTopMaybe();
     virtual f32 getGearTopInterval();
     virtual s32 getGearTopChargeNum();
     virtual void setExtraChargeNum(s32 num);

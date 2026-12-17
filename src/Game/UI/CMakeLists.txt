@@ -145,6 +145,8 @@ target_sources(uking PRIVATE
   uiPictureTextureResourceMaybe.cpp
   uiPictureTextureResourceMaybe.h
   uiRuneAppDisplayInfo.h
+  uiScreenAkashNum.cpp
+  uiScreenAkashNum.h
   uiScreenAppCamera.cpp
   uiScreenAppCamera.h
   uiScreenAppMap.h
@@ -167,6 +169,8 @@ target_sources(uking PRIVATE
   uiScreenPauseMenuRecipe.h
   uiScreenPickUp.cpp
   uiScreenPickUp.h
+  uiScreenShopHorse.cpp
+  uiScreenShopHorse.h
   uiScreenSystemWindow00.cpp
   uiScreenSystemWindow00.h
   uiSheikSensorGaugeState.cpp

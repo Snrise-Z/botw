@@ -248,6 +248,14 @@ bool checkASAttackEventStart(ksys::act::Actor* actor, const sead::SafeString* as
 bool checkASAttackEventEnd(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
                            s32 a4);
 
+/// Returns whether any of the attack AS events identified by @a as_name is active for @a actor.
+bool checkASAttackEventActiveAny(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
+                                 s32 a4, bool a5);
+
+/// Writes the first comma-separated token of @a in to @a out.
+/// @return whether a token was written.
+bool getFirstCommaToken(sead::BufferedSafeStringBase<char>* out, const sead::SafeString& in);
+
 /// Returns whether the hold attack AS event @a a2 is active for @a actor and stores the active
 /// attack state name on @a as_name.
 bool checkASHoldEventActive(ksys::act::Actor* actor, s32 a2, sead::SafeString* as_name, bool a4,
@@ -356,6 +364,13 @@ void callDeleteAndCreateDropAndEmit(ksys::act::Actor* actor, int emit_type);
 /// The body (0x71005e242c) has not been decompiled yet; only its signature is known.
 void getDamageImpactDirOrBackwardMaybe(sead::Vector3f* out, ksys::act::Actor* actor,
                                        uking::act::DamageManagerBase* damage_mgr);
+
+/// Applies the ground material to @a actor's model and returns whether it succeeded. @a
+/// is_in_ground selects the ground ray's direction, @a offset shifts its start along the actor's
+/// up axis and @a scale scales the ray's displacement.
+/// The body (0x71005dd1cc) has not been decompiled yet; only its signature is known.
+bool applyGroundMaterialToModelMaybe(ksys::act::Actor* actor, bool is_in_ground, f32 offset,
+                                     f32 scale);
 
 }  // namespace uking::ai
 
