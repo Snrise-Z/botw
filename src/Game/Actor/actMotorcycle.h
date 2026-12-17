@@ -121,7 +121,7 @@ public:
     // Virtuals added by Motorcycle (not present in the base classes).
     virtual f32 getWarpEffectValue();
     /// Fills in the nav mesh parameters that the motorcycle uses while it is parked.
-    virtual void m164(ksys::phys::NavMeshCharacterParam& param);
+    virtual void fillParkedNavMeshParam(ksys::phys::NavMeshCharacterParam& param);
 
 private:
     void searchModelHandles();
