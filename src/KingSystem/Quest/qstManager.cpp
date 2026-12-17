@@ -69,7 +69,7 @@ bool Manager::auto4(act::Actor* actor) const {
 }
 
 // NON_MATCHING: loops are nonmatching
-bool Manager::sub_7100FD78F8() {
+bool Manager::buildPhotoTargets() {
     s32 size = mQuests.size();
     u32 data_count = 0;
 
