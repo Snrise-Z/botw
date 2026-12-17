@@ -46,6 +46,9 @@ public:
         StartSave = 0xe,
         StartSaveRetry = 0xf,
         SaveAlbumPicture = 0x10,
+        /// The picture book photo has been handed to the save manager; the save callbacks reset
+        /// the state once the picture has been written.
+        RegisterPictureBookPhoto = 0x12,
         SavePictureBookImage = 0x14,
         WaitForPictureBookImageSave = 0x15,
         LoadOptionSave = 0x16,
@@ -75,6 +78,12 @@ public:
     void init();
     void calc();
 
+    /// Asks the game data manager to reset the flags that are reset every time a stage is
+    /// generated. Called right before the stage generation.
+    void setGdmFlagsBeforeStageGen();
+    /// Does nothing; called right after setGdmFlagsBeforeStageGen.
+    void noop();
+
     bool requestReload();
     bool isFirstLaunch();
 
@@ -82,7 +91,8 @@ public:
     bool isFinishedSaving();
     /// Same as isFinishedSaving; used to wait for a load to complete.
     bool loadDone();
-    /// Requests an auto save for the game-clear sequence. Still undecompiled.
+    /// Requests an auto save for the game-clear sequence. @a flag is the name of the bool flag that
+    /// marks the game as cleared.
     void requestAutoSaveForGameClear(const sead::SafeString& flag);
 
     /// Returns whether the save system is idle and no other system is busy with save data.
@@ -150,6 +160,10 @@ public:
     s32 getAlbumPicturePath(sead::BufferedSafeString* path, sead::BufferedSafeString* name,
                             s32 index);
 
+    /// Removes the album picture index entry at @a index from the game data and the current save
+    /// slot by shifting every following entry one place towards the front.
+    void removeAlbumPictureIndexEntry(s32 index);
+
     /// Copies the album picture indices of the current save slot back into that slot and
     /// deselects the slot.
     void commitAlbumInfoToCurrentSlot();
@@ -164,10 +178,15 @@ public:
     s32 getLatestNormalModeSaveSlot();
 
     /// Fills @a path and @a name with the picture book picture of the given actor.
-    /// @return the number of pictures, or a negative value if there is none.
-    /// The body (0x71009163c4) has not been decompiled yet; only its signature is known.
+    /// @return the size of the picture, or a negative value if there is none.
     s32 getPictureBookPicturePath(sead::BufferedSafeString* path, sead::BufferedSafeString* name,
                                   const sead::SafeString& actor_name);
+
+    /// Fills @a path and @a name with the caption picture of the @a index-th most recently written
+    /// save slot.
+    /// @return the size of the caption picture, or a negative value if there is none.
+    s32 getCaptionPicturePath(sead::BufferedSafeString* path, sead::BufferedSafeString* name,
+                              s32 index);
 
 private:
     friend class action::DisableAutoSavePausing;
