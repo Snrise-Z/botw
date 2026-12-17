@@ -23,6 +23,10 @@ RootAi::~RootAi() {
         delete mActionContextMgr;
 }
 
+RootAi::ActionContextMgr::ActionContextMgr() = default;
+
+RootAi::ActionContextMgr::~ActionContextMgr() = default;
+
 bool RootAi::loadMapUnitParams(const AIDef& def, sead::Heap* heap) {
     return mMapUnitParams.load(*mActor, def, heap, AIDefInstParamKind::MapUnit);
 }
