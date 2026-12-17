@@ -6,6 +6,10 @@
 #include "KingSystem/Sound/sndBossBgmState.h"
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class Heap;
+}  // namespace sead
+
 namespace ksys::snd {
 
 /// A group of BGMs that are played together and share a battle state.
@@ -16,11 +20,14 @@ public:
 
     SEAD_RTTI_BASE(BattleBgmGroup)
 
-    // TODO: the virtuals in slots 4-7 have not been decompiled yet.
-    virtual void m4();
-    virtual void m5();
-    virtual void m6();
-    virtual void m7();
+    /// Allocates the group's BGM slots and registers the BGM tracks it plays.
+    virtual void init(sead::Heap* heap);
+    /// Per-frame update: refreshes or stops the group's BGM based on the environment.
+    virtual void calc();
+    /// Starts the group's BGM with the given fade-in time.
+    virtual void start(f32 fade_in_time);
+    /// Stops the group's BGM with the given fade-out time.
+    virtual void stop(f32 fade_out_time);
 
     /// Updates the battle tension state used to select the battle BGM.
     virtual void setBattleTensionState(const BattleTensionState& state);

@@ -8,6 +8,7 @@
 #include <filedevice/seadFileDevice.h>
 #include <heap/seadDisposer.h>
 #include <mc/seadCoreInfo.h>
+#include <prim/seadBitFlag.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadMessageQueue.h>
 #include "KingSystem/GameData/gdtFlag.h"
@@ -68,6 +69,15 @@ public:
     void init(const InitArg& arg);
     void mountSaveData(const InitArg& arg);
     void loadGameSaveData();
+
+    /// Bit indices into @a mFlags. Only the bits used by already decompiled code are named.
+    enum class Flag : s32 {
+        /// The album picture indices read from the save data have to be compacted.
+        CompactAlbumPictureIndices = 4,
+    };
+
+    bool checkFlag(Flag flag) const { return mFlags.isOnBit(static_cast<s32>(flag)); }
+    void setFlag(Flag flag, bool on) { mFlags.changeBit(static_cast<s32>(flag), on); }
 
     /// Returns whether a save data file is currently loaded.
     bool someCheck();
@@ -237,7 +247,7 @@ private:
     u32 _103c = 0;                                                            // 0x103c
     sead::SafeString mEmptyString;                                            // 0x1040
     u8* _1050 = nullptr;                                                      // 0x1050
-    bool _1058 = false;                                                       // 0x1058
+    sead::BitFlag8 mFlags;                                                    // 0x1058
     u8 _1059 = 0;                                                             // 0x1059
     bool _105a = false;                                                       // 0x105a
     bool mIsDemo = false;                                                     // 0x105b

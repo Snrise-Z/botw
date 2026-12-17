@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
+#include "KingSystem/Utils/Types.h"
 
 namespace sead {
 class Color4f;
@@ -30,9 +31,9 @@ public:
     /// Returns the controller the player's input is read from, or null if there is none.
     virtual sead::ControllerBase* getControllerBaseMaybe();
 
-    // The original leaves these three virtuals unimplemented and nothing in the decompiled code
-    // calls them; the names are inferred from the event system being the main user of the
-    // interface.
+    // The player actor's implementations of these three are empty stubs and nothing in the
+    // decompiled code calls them; the names are a guess based on the event system being the main
+    // user of the interface.
     virtual void onEventStart();
     virtual void onEventEnd();
     virtual void onEventCancel();
@@ -140,5 +141,6 @@ public:
     /// Returns the player actor, or null if it no longer exists.
     virtual Actor* getPlayer();
 };
+KSYS_CHECK_SIZE_NX150(PlayerLink, 0x8);
 
 }  // namespace ksys::act
