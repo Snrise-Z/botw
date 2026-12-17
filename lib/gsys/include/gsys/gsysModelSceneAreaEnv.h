@@ -72,18 +72,18 @@ public:
     /// The sampled area environment of a position.
     class PositionEnv {
     public:
-        u32 _00;  // 0x00
-        u32 _04;  // 0x04
+        /// The index of the first area environment the position resolves to.
+        s32 mAreaEnvIndex0;  // 0x00
+        /// The index of the second area environment the position resolves to.
+        s32 mAreaEnvIndex1;  // 0x04
         /// The blend factor of the two area environments the position resolves to.
         f32 mBlend;  // 0x08
         u32 _0c;     // 0x0c
-        /// The index of the first area environment the position resolves to.
-        s32 mAreaEnvIndex0;  // 0x10
-        /// The index of the second area environment the position resolves to.
-        s32 mAreaEnvIndex1;  // 0x14
-        u32 _18;             // 0x18
-        u32 _1c;             // 0x1c
-        u32 _20;             // 0x20
+        u32 _10;     // 0x10
+        u32 _14;     // 0x14
+        u32 _18;     // 0x18
+        u32 _1c;     // 0x1c
+        u32 _20;     // 0x20
     };
     KSYS_CHECK_SIZE_NX150(PositionEnv, 0x24);
 

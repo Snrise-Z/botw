@@ -63,10 +63,9 @@ bool ModelDynamicEnvInfo::setReferenceLocalLightMapObj(const agl::lght::LocalLig
     return false;
 }
 
-// NON_MATCHING: the compiler assigns the scene, the model's light map object and the area
-// environment indices to different registers than the original and orders the blocks around the
-// per-instance uniform block differently, so the whole body is scheduled differently; the logic
-// is identical.
+// NON_MATCHING: only the register allocation and the basic block ordering differ from the
+// original: the compiler keeps the scene pointer and the light map indices in different
+// registers and schedules the blocks around the per-instance uniform block differently.
 void ModelDynamicEnvInfo::calcWorld(ModelScene* scene, const sead::Vector3f& pos,
                                     bool update_env_info, bool update_light_probe, ModelNW* model,
                                     void* dst) {
@@ -188,7 +187,7 @@ void ModelDynamicEnvInfo::calcWorld(ModelScene* scene, const sead::Vector3f& pos
         } else {
             u32 result;
             if (light_map.mParent == nullptr)
-                result = mLocalLightMapObj->setLightMapInfo(0, sub_index1, 0, 1.0f) |
+                result = mLocalLightMapObj->setLightMapInfo(0, mLightMapIndex, 0, 1.0f) |
                          ((light_map.mFlags & 0x20) >> 5);
             else
                 result = mLocalLightMapObj->setLightMapInfo(0, -1, 0, 0.0f);
