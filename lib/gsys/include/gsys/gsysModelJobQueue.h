@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <hostio/seadHostIONode.h>
 #include <mc/seadJob.h>
+#include <utility/aglAtomicPtrArray.h>
 
 #include "KingSystem/Utils/Types.h"
 
@@ -51,7 +52,10 @@ public:
     void invoke_(s32 type, s32 phase, s32 begin_index, s32 end_index);
 
 private:
-    u8 _8[0x170 - 0x8];
+    u8 _8[0xe0 - 0x8];  // 0x08
+    /// Models that requested a draw, in request order; Model::requestDraw appends to it.
+    agl::utl::AtomicPtrArray<Model> mRequestModels;  // 0xe0
+    u8 _f0[0x170 - 0xf0];                            // 0xf0
 };
 KSYS_CHECK_SIZE_NX150(ModelJobQueue, 0x170);
 
