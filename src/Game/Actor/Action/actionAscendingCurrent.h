@@ -1,6 +1,12 @@
 #pragma once
 
+#include <xlink2/xlink2HandleELink.h>
+#include <xlink2/xlink2HandleSLink.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
+
+namespace aal {
+class Shape;
+}  // namespace aal
 
 namespace uking::action {
 
@@ -18,8 +24,21 @@ public:
 protected:
     void calc_() override;
 
+    virtual void activateCurrent();
+    virtual void getCurrentSize(sead::Vector3f* out);
+    virtual void getCurrentMtx(sead::Matrix34f* out);
+
     // static_param at offset 0x20
     const float* mWindSpeed_s{};
+    // 0x28: helper that creates and updates the wind volume (not decompiled yet)
+    u8 _28[0x30];
+    // 0x58
+    xlink2::HandleELink mEffectHandle;
+    // 0x68
+    xlink2::HandleSLink mWindSoundHandle;
+    // 0x78: the volume the wind sound is positioned at
+    aal::Shape* mShape{};
 };
+KSYS_CHECK_SIZE_NX150(AscendingCurrent, 0x80);
 
 }  // namespace uking::action
