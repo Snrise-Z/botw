@@ -25,7 +25,8 @@ class OrderParam;
 
 namespace ksys::res {
 class GParamList;
-}
+class GParamListObjectWeaponCommon;
+}  // namespace ksys::res
 
 namespace uking::ui {
 class PouchItem;
@@ -153,6 +154,27 @@ struct WeaponModifierRanges {
 };
 
 // TODO: complete the Weapon class; only the members used by decompiled code are declared so far.
+
+/// Tracks the chemical energy of a weapon that uses it (e.g. the One-Hit Obliterator).
+/// Created in Weapon::prepareInit_ when the weapon's WeaponCommon parameters allow its use.
+struct WeaponChemicalEnergy {
+    /// The weapon actor this chemical energy belongs to.
+    /* 0x00 */ ksys::act::Actor* mOwner;
+    /// The weapon's "WeaponCommon" parameters (maximum, amount used, recovery rate/interval).
+    /* 0x08 */ const ksys::res::GParamListObjectWeaponCommon* mWeaponCommon;
+    /// Time until the chemical energy starts recovering again.
+    /* 0x10 */ f32 mRecoverTimer;
+    /// Remaining chemical energy.
+    /* 0x14 */ f32 mEnergy;
+    /// State flags: bit 0 is set while the energy is depleted, bit 3 while it is usable.
+    /* 0x18 */ u8 mFlags;
+    u8 _19[0x07];
+};
+KSYS_CHECK_SIZE_NX150(WeaponChemicalEnergy, 0x20);
+
+/// Returns the maximum chemical energy of the weapon (from its WeaponCommon parameters).
+f32 getChemicalEnergyMax(WeaponChemicalEnergy* chemical_energy);
+
 class Weapon : public ksys::act::WeaponBase {
     SEAD_RTTI_OVERRIDE(Weapon, ksys::act::WeaponBase)
 public:
@@ -196,8 +218,12 @@ public:
     u8 _ab8[0x238];
     /// The kind of weapon (see EquipDisplayCreate::calc_); -1 if unknown.
     /* 0xcf0 */ s32 mWeaponType = -1;
-    /// Fields in [0xcf4, 0xd68) have not been decompiled yet.
-    u8 _cf4[0x74];
+    /// Fields in [0xcf4, 0xd38) have not been decompiled yet.
+    u8 _cf4[0x44];
+    /// The chemical energy of the weapon, if it has any; created in prepareInit_.
+    /* 0xd38 */ WeaponChemicalEnergy* mChemicalEnergy = nullptr;
+    /// Fields in [0xd40, 0xd68) have not been decompiled yet.
+    u8 _d40[0x28];
 
     /// The attack rigid body that the weapon is currently using.
     /* 0xd68 */ ksys::phys::RigidBody* mAtkBody = nullptr;

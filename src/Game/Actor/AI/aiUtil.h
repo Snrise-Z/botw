@@ -61,6 +61,10 @@ class BezierRailMove;
 class BokoblinRestraint;
 class BowShoot;
 class BreathAttackEnemyBattle;
+class ChemicalWeaponRoot;
+class CliffStopEnemyNormal;
+class DomesticNormal;
+class DragonFireRoot;
 class LandingChemicalBall;
 
 /// Attaches @a actor to @a carrier as a grabbed/carried actor. @a x is forwarded to the
@@ -409,9 +413,18 @@ void setThreeActorFlagBits(ksys::act::ai::ActionBase* ai, bool in_sandstorm, boo
                            bool alert);
 
 /// If a player body hit of @a ai's actor is charging, writes the angle to it to @a out_angle.
-/// Returns whether such a body hit was found. The body (0x710036550c) has not been decompiled yet;
-/// only its signature is known.
-bool getAngleToChargingPlayerBodyHit(ksys::act::ai::ActionBase* ai, f32* out_angle);
+/// Returns whether such a body hit was found.
+bool getAngleToChargingPlayerBodyHit(DomesticNormal* ai, f32* out_angle);
+
+/// Moves @a out_pos to the ground hit by a ray cast @a dist ahead of @a ai's actor (along its
+/// front direction), going from one unit above to eight units below the actor's up axis.
+void getGroundPosAheadOfActor(CliffStopEnemyNormal* ai, sead::Vector3f* out_pos, f32 dist);
+
+/// Registers @a ai's dragon with the Dragon Challenge manager when it is created.
+void registerDragonToChallengeMgr(DragonFireRoot* ai);
+
+/// Updates the charge animation and the XLink effects of a chemical weapon.
+void updateWeaponChemicalEnergyAS(ChemicalWeaponRoot* ai);
 
 }  // namespace uking::ai
 
