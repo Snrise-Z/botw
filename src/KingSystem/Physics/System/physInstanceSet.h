@@ -87,14 +87,20 @@ public:
     /// Enables the actor's model effect.
     void enableModelEffect() { mFlags.set(Flag::ModelEffect); }
     void clothVisibleStuff_0(s32 setting);
-    void sub_7100FB9BAC(InstanceSet* other);
-    u32 sub_7100FB9C2C() const;
-    void sub_7100FBA9BC();
+    /// Copies the cloth visibility setting of @a other to this instance.
+    void copyClothVisibilitySetting(InstanceSet* other);
+    /// Returns the cloth visibility setting, encoded in the Cloth1, Cloth2 and Cloth3 flags:
+    /// -2 if Cloth1 is set, -1 if Cloth2 is set, 0 if Cloth3 is set and 1 otherwise.
+    s32 getClothVisibilitySetting() const;
+    /// Adds every rigid body set and rigid body of the instance to the physics world.
+    void addToWorld();
     void enableContactLayer(ContactLayer layer);
     /// Disables @a layer on every rigid body set and, unless it is a sensor layer, on the
     /// ragdoll instance and the character controller.
     void disableContactLayer(ContactLayer layer);
-    void sub_7100FBAD74();
+    /// Disables all contact layers on every rigid body set and makes the ragdoll instance and
+    /// the character controller ignore all contacts.
+    void disableAllContactLayers();
     void resetRigidBodyMotion();
     /// Removes every rigid body set and rigid body of the instance from the physics world.
     void removeFromWorld();
@@ -109,14 +115,18 @@ public:
     SystemGroupHandler* getAssignedSystemGroupHandler(u32 layer) const {
         return mAssignedSystemGroupHandlers[layer];
     }
-    void* sub_7100FBAEDC(s32 rigidbody_idx, s32 ragdoll_idx) const;
+    /// Returns the rigid body at @a body_idx in the rigid body set at @a body_group_idx, or
+    /// nullptr if either index is out of range.
+    RigidBody* getRigidBody(s32 body_group_idx, s32 body_idx) const;
     /// Searches the instance's rigid body sets for @a body; if found, restores its parameter.
     /// The body (0x7100fbaf18) has not been decompiled yet; only its signature is known.
     bool resetRigidBodyParam(RigidBody* body);
-    void sub_7100FBB00C(RigidBody* body, RigidBodyParam* param);
+    /// Applies @a param to @a body (contact layer, handler, ground hit and collision settings).
+    void applyRigidBodyParam(RigidBody* body, RigidBodyParam* param);
     void setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f32 scale);
     void setMtx_x(const sead::Matrix34f& mtx, bool a2, bool a3, bool a4);
-    void sub_7100FBB4B4();
+    /// Returns whether the ragdoll's contact point info has at least one valid contact point.
+    bool hasRagdollContactPoints() const;
     void* findX(const sead::SafeString& a1, const sead::SafeString& a2) const;
     RigidBody* findRigidBody(const sead::SafeString& name) const;
     RigidBodySet* findBodyGroupByName(const sead::SafeString& name) const;
@@ -151,9 +161,16 @@ public:
     /// itself (contact layer, masks and collision settings).
     void applyRigidBodyParams();
 
-    void sub_7100FBD284(const sead::Matrix34f& mtx);
-    void sub_7100FBC890(const sead::Matrix34f& mtx, bool a2, bool a3);
-    s32 sub_7100FBDA2C(const sead::SafeString& name) const;
+    /// Updates the instance's rigid bodies from the actor's model matrix.
+    void updateMtx(const sead::Matrix34f& mtx);
+    /// Sets the transform of every link matrix's rigid body that is a sensor if @a is_sensor is
+    /// set and an entity otherwise. Bodies that are in the world are moved by changing their
+    /// velocity instead of their transform unless @a force_set_transform is set.
+    void setLinkMatrixTransforms(const sead::Matrix34f& mtx, bool is_sensor,
+                                 bool force_set_transform);
+    /// Returns the index of the ragdoll blend weight state called @a name; the two built-in
+    /// states ("full_key_framed" and "full_dynamic") come first, before the resource's states.
+    s32 findRagdollBlendWeightStateIdx(const sead::SafeString& name) const;
 
 private:
     /// Describes a rigid body whose transform is driven by a bone of the actor's model.
@@ -205,7 +222,7 @@ private:
     sead::Buffer<void*> _100;
     u16 _110{};
     u8 _112{0xff};
-    sead::ObjArray<LinkMatrix> mLinkMatricesMaybe;
+    sead::ObjArray<LinkMatrix> mLinkMatrices;
     sead::Buffer<void*> _138;
     sead::TList<RigidBody*> mList;
     sead::ListImpl _160;

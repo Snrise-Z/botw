@@ -209,7 +209,10 @@ public:
     void* mDebugHeap;
     PlacementActors* mPlacementActors;
 
-    void* mVillagerManager;
+    /// Number of consecutive frames the placement manager has been fully ready. Reset to 0 while
+    /// maps are loading, the placement thread is busy or the stage is being reset.
+    s32 mReadyFrameCount;  // 0x1f8
+    u32 _1fc;              // 0x1fc
 
     PlacementMapMgr* mPlacementMapMgr;  // 0x200
     Placement18* mPlacement18;          // 0x208

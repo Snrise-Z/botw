@@ -34,7 +34,14 @@ public:
     /* 0xa70 */ sead::SafeString mCurrentActionPath;
 
 private:
-    /* 0xa80 */ u8 _a80[0x1f4];
+    /* 0xa80 */ u8 _a80[0x198];
+
+public:
+    /// AS name the NPC plays while it looks at the player; empty means the default one ("Wait").
+    /* 0xc18 */ sead::FixedSafeString<64> mWaitASName;
+
+private:
+    /* 0xc70 */ u8 _c70[4];
 
 public:
     /// The NPC's current terror level.

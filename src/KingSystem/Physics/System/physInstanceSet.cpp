@@ -111,29 +111,29 @@ void InstanceSet::clothVisibleStuff_0(s32 setting) {
     }
 }
 
-void InstanceSet::sub_7100FB9BAC(InstanceSet* other) {
+void InstanceSet::copyClothVisibilitySetting(InstanceSet* other) {
     if (other == nullptr)
         return;
 
-    u32 idx = other->sub_7100FB9C2C();
-    clothVisibleStuff_0(idx);
+    s32 setting = other->getClothVisibilitySetting();
+    clothVisibleStuff_0(setting);
 }
 
-u32 InstanceSet::sub_7100FB9C2C() const {
-    u32 idx;
+s32 InstanceSet::getClothVisibilitySetting() const {
+    s32 setting;
     if (mFlags.isOn(Flag::Cloth1)) {
-        idx = -2;
+        setting = -2;
     } else if (mFlags.isOn(Flag::Cloth2)) {
-        idx = -1;
+        setting = -1;
     } else if (mFlags.isOn(Flag::Cloth3)) {
-        idx = 0;
+        setting = 0;
     } else {
-        idx = 1;
+        setting = 1;
     }
-    return idx;
+    return setting;
 }
 
-void InstanceSet::sub_7100FBA9BC() {
+void InstanceSet::addToWorld() {
     for (auto& rb : mRigidBodySets) {
         rb.addToWorld();
     }
@@ -178,7 +178,7 @@ void InstanceSet::disableContactLayer(phys::ContactLayer layer) {
         mCharacterController->disableContactLayer(layer);
 }
 
-void InstanceSet::sub_7100FBAD74() {
+void InstanceSet::disableAllContactLayers() {
     for (auto& rb : mRigidBodySets) {
         rb.disableAllContactLayers();
     }
@@ -190,13 +190,13 @@ void InstanceSet::sub_7100FBAD74() {
     }
 }
 
-void* InstanceSet::sub_7100FBAEDC(s32 idx1, s32 idx2) const {
-    if (mRigidBodySets.size() <= idx1)
+RigidBody* InstanceSet::getRigidBody(s32 body_group_idx, s32 body_idx) const {
+    if (mRigidBodySets.size() <= body_group_idx)
         return nullptr;
-    return mRigidBodySets[idx1]->getRigidBody(idx2);
+    return mRigidBodySets[body_group_idx]->getRigidBody(body_idx);
 }
 
-void InstanceSet::sub_7100FBB00C(phys::RigidBody* body, phys::RigidBodyParam* param) {
+void InstanceSet::applyRigidBodyParam(phys::RigidBody* body, phys::RigidBodyParam* param) {
     if (body == nullptr)
         return;
 
@@ -237,8 +237,8 @@ void InstanceSet::setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f
     if (mRagdollInstance != nullptr)
         added = mRagdollInstance->getWorldState() == RagdollInstance::WorldState::AddedToWorld;
 
-    if (mModel != nullptr && (mSupportBoneWork != nullptr || added ||
-                              mLinkMatricesMaybe.size() > 0 || mClothSet != nullptr))
+    if (mModel != nullptr &&
+        (mSupportBoneWork != nullptr || added || mLinkMatrices.size() > 0 || mClothSet != nullptr))
         mModel->setMtx(mtx);
 
     if ((mSupportBoneWork != nullptr || added) && mModelBoneAccessor != nullptr)
@@ -294,7 +294,7 @@ void InstanceSet::setMtx_x(const sead::Matrix34f& mtx, bool a2, bool a3, bool a4
     if (mModel != nullptr && a4)
         mModel->setMtx(mtx);
 
-    for (auto& matrix : mLinkMatricesMaybe) {
+    for (auto& matrix : mLinkMatrices) {
         RigidBody* body = matrix.mRigidBody;
 
         if (a2)
@@ -366,12 +366,12 @@ s32 InstanceSet::findCollisionInfo(const sead::SafeString& name) const {
     return -1;
 }
 
-void InstanceSet::sub_7100FBD284(const sead::Matrix34f& mtx) {
+void InstanceSet::updateMtx(const sead::Matrix34f& mtx) {
     if (mFlags.isOff(Flag::Active))
         return;
 
     if (mFlags.isOn(Flag::ResetTransform)) {
-        sub_7100FBC890(mtx, true, false);
+        setLinkMatrixTransforms(mtx, true, false);
     } else {
         mFlags.reset(Flag::MtxApplied);
         if (mFlags.isOn(Flag::MtxDirty))
@@ -383,10 +383,10 @@ void InstanceSet::sub_7100FBD284(const sead::Matrix34f& mtx) {
         return;
 
     if (mRagdollInstance->getWorldState() == RagdollInstance::WorldState::AddedToWorld)
-        sub_7100FBC890(mtx, false, false);
+        setLinkMatrixTransforms(mtx, false, false);
 }
 
-s32 InstanceSet::sub_7100FBDA2C(const sead::SafeString& name) const {
+s32 InstanceSet::findRagdollBlendWeightStateIdx(const sead::SafeString& name) const {
     if (mRagdollBlendWt == nullptr)
         return -1;
 
