@@ -272,6 +272,10 @@ void notifyPlayerJustAvoidOnAttackAS(ksys::act::Actor* actor, s32 event_type, f3
 bool checkASAttackEventStart(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
                              s32 a4);
 
+/// Returns whether the attack AS event identified by @a as_name is active for @a actor.
+bool checkASAttackEventActive(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
+                              s32 a4);
+
 /// Returns whether the attack AS event identified by @a as_name has ended for @a actor.
 bool checkASAttackEventEnd(ksys::act::Actor* actor, const sead::SafeString* as_name, s32 a3,
                            s32 a4);
