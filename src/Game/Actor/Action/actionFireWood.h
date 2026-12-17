@@ -25,8 +25,8 @@ protected:
     /// Returns whether the burning actor is allowed to trigger the Demo007_1 event.
     virtual bool canTriggerDemo();
 
-    // AITreeVariable at offset 0x38
-    bool* mIsDrop{};
+    // aitree_variable at offset 0x38
+    bool* mIsDrop_a{};
     // 0x40
     bool mIsDemoTriggered{};
 };

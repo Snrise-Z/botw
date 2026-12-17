@@ -57,7 +57,7 @@ void FireWood::leave_() {
 
 void FireWood::loadParams_() {
     FireBurnBase::loadParams_();
-    mActor->getRootAi()->getAITreeVariable2(&mIsDrop, sead::SafeString("IsDrop"));
+    mActor->getRootAi()->getAITreeVariable2(&mIsDrop_a, sead::SafeString("IsDrop"));
 }
 
 void FireWood::calc_() {
@@ -81,7 +81,7 @@ void FireWood::setBurning(bool burning) {
     if (burning) {
         ksys::act::enableAttClient(mActor, sead::SafeString("KillTime"));
         mActor->emitBasicSigOn();
-        if (*mIsDrop) {
+        if (*mIsDrop_a) {
             auto* body = mActor->findPhysicsBodyByName(ksys::act::getStr_Body().cstr(), "Cutting");
             if (body)
                 body->addToWorld();
@@ -89,7 +89,7 @@ void FireWood::setBurning(bool burning) {
     } else {
         ksys::act::disableAttClient(mActor, sead::SafeString("KillTime"));
         mActor->emitBasicSigOff();
-        if (*mIsDrop) {
+        if (*mIsDrop_a) {
             auto* body = mActor->findPhysicsBodyByName(ksys::act::getStr_Body().cstr(), "Cutting");
             if (body)
                 body->removeFromWorld();
@@ -113,6 +113,10 @@ bool FireWood::handleMessage_(const ksys::Message& message) {
     return true;
 }
 
+// NON_MATCHING: identical logic and calls; the optimizer tail-merges the duplicated "return
+// false" blocks into a single one (the original keeps a separate copy for the early delete checks
+// and for the life/counter checks), which also flips one equivalent comparison (greater than zero
+// vs greater or equal to one). Code layout only.
 bool FireWood::canTriggerDemo() {
     if (mActor->isDelete())
         return false;
@@ -120,8 +124,15 @@ bool FireWood::canTriggerDemo() {
     if (mActor->isDeleteRequested())
         return false;
 
-    const auto* damage_param = mActor->getParam()->getRes().mDamageParam;
-    if (!damage_param || !damage_param->mBreakable.ref())
+    const ksys::act::ActorParam* actor_param = mActor->getParam();
+    if (!actor_param)
+        return true;
+
+    const ksys::res::DamageParam* damage_param = actor_param->getRes().mDamageParam;
+    if (!damage_param)
+        return true;
+
+    if (!damage_param->mBreakable.ref())
         return true;
 
     auto* life = mActor->getLife();
