@@ -34,14 +34,18 @@ protected:
     virtual bool checkHit(sead::Vector3f* hit_pos, bool* is_hit, bool* hit_ground,
                           sead::Vector3f* out_velocity);
     virtual bool isSpecialHitActor(ksys::act::ActorLinkConstDataAccess* accessor);
-    virtual void onHitSpecialActor(ksys::act::ActorLinkConstDataAccess* accessor,
-                                   ksys::act::ActorLinkConstDataAccess* other);
+    /// Handles a hit on an actor that @a isSpecialHitActor accepted. @a is_hit is cleared when the
+    /// hit must not be treated as a real hit after all.
+    virtual void onHitSpecialActor(bool* is_hit, ksys::act::ActorLinkConstDataAccess* accessor);
     virtual void updateVelocity();
     virtual void alignRotationToVelocity();
     virtual void calcAimDir(sead::Vector3f* out);
     virtual bool shouldStartFall();
     virtual f32 getRayCastExtraDist();
     virtual void onStick();
+
+    /// Reinitialises the arrow's velocity and flight state from the dynamic parameters.
+    void initShoot();
 
     // dynamic_param at offset 0x20
     bool* mIsShootByPlayer_d{};
@@ -106,5 +110,6 @@ protected:
     u8 _14a;
     u8 _14b[5];
 };
+KSYS_CHECK_SIZE_NX150(ArrowShootMove, 0x150);
 
 }  // namespace uking::action
