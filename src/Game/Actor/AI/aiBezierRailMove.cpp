@@ -12,6 +12,14 @@ bool BezierRailMove::init_(sead::Heap* heap) {
 
 void BezierRailMove::setupRailMove() {}
 
+// NON_MATCHING: pure codegen difference. The original computes the address of the rail mover's
+// position at the call site and passes it to an empty accessor; ours calls an out-of-line
+// RailMover::getPosition() that returns the position. The copied value is the same and the two
+// functions have the same size.
+void BezierRailMove::getRailMovePos(sead::Vector3f* out) const {
+    *out = mRailMover.getPosition();
+}
+
 void BezierRailMove::enter_(ksys::act::ai::InlineParamPack* params) {
     ksys::act::ai::Ai::enter_(params);
 }
