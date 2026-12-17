@@ -117,6 +117,8 @@ void updateAnimalMotionFromAS(RideableBase* rideable, ksys::as::ASList* as_list,
 
 /// AS name requested when a rideable is falling.
 extern const sead::SafeString cASNameRideableFall;
+/// AS name requested when a rideable starts eating an item the rider is carrying.
+extern const sead::SafeString cASNameRideableEatCarriedItem;
 /// AS name played while a Lynel is being ridden.
 extern const sead::SafeString cASNameRideableRodeo;
 
