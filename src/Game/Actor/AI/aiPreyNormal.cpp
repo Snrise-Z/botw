@@ -2,6 +2,7 @@
 
 #include <math/seadMathCalcCommon.h>
 #include <random/seadGlobalRandom.h>
+#include "Game/Actor/AI/aiUtil.h"
 #include "Game/Actor/Player/actPlayerInfo.h"
 #include "Game/Actor/actActorUtil.h"
 #include "Game/Actor/actRideable.h"
@@ -72,13 +73,13 @@ void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
     mTargetNoticeLevel = 0.0f;
 
     mCautionTimer.reset(0.0f, -*mAutoReduceCautionLevelVal_s);
-    mTimer128.reset(30.0f);
+    mAwarenessRangeTimer.reset(30.0f);
     mTargetLostTimer.reset(*mTargetLostTime_s);
     mNewFoodTimer.reset(1.0f, 0.0f);
     mTargetAttentionTimer.reset(-1.0f);
     mEnvWaitTimer.reset(1.0f, 0.0f);
     mTargetLink.reset();
-    mTimer258.reset(-1.0f, 0.0f);
+    mPredatorLinkTimer.reset(-1.0f, 0.0f);
     mTargetReactionTimer.reset(-1.0f, 0.0f);
     mForceEscapeSignalTimer.reset(5.0f);
     mSandStormTimer.reset(900.0f);
@@ -110,8 +111,8 @@ void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
         mIsRiddenByEnemy = true;
     }
 
-    if (mFlag180) {
-        mFlag180 = false;
+    if (mIsLocator) {
+        mIsLocator = false;
         mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsInSandstorm);
         mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAware);
         mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
@@ -213,7 +214,7 @@ void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void PreyNormal::leave_() {
-    ksys::act::ai::Ai::leave_();
+    clearBoneControlLookAt(mActor);
 }
 
 bool PreyNormal::shouldEscapeByOwnReason() {
@@ -521,8 +522,8 @@ void PreyNormal::calc_() {
                 tryChangeToEscape();
         } else {
             const sead::Vector3f& pos = mActor->getMtx().getTranslation();
-            const f32 dx = mPosition190.x - pos.x;
-            const f32 dz = mPosition190.z - pos.z;
+            const f32 dx = mBattleStartPos.x - pos.x;
+            const f32 dz = mBattleStartPos.z - pos.z;
             const f32 distance = sead::Mathf::sqrt(dx * dx + dz * dz);
 
             ksys::act::BaseProcLink& link = getEnemyTargetLink(mEnemy);

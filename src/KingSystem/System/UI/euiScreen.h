@@ -23,6 +23,7 @@ class DrawInfo;
 class Layout;
 class Pane;
 class ResourceAccessor;
+struct BuildArgSet;
 }  // namespace nn::ui2d
 
 namespace xlink2 {
@@ -81,8 +82,14 @@ public:
     virtual void update();
     virtual void draw(const DrawInfoEx::RenderBufferInfo* info);
     virtual const char* replacePartsLayoutName(const char* name, PartsEx* parts, LayoutEx* layout);
-    virtual void m13(nn::ui2d::Pane* pane);
-    virtual void m14(nn::ui2d::Pane* pane);
+    /// Hook invoked after a pane has been built; empty in the base class and not overridden by
+    /// any other class in the original binary.
+    virtual void onPaneBuilt_(nn::ui2d::Pane* pane, LayoutEx* layout,
+                              const nn::ui2d::BuildArgSet& args);
+    /// Rescales the font size of a eui::ScalableFontTextBoxEx pane to match the pane's size;
+    /// overridden by ksys::ui::ScreenBase.
+    virtual void adjustScalableFontTextBoxSize_(nn::ui2d::Pane* pane, LayoutEx* layout,
+                                                const nn::ui2d::BuildArgSet& args);
     virtual const char* getLayoutName_() const;
     virtual const char* getMessageName_() const;
     virtual const char* getArchiveName_() const;

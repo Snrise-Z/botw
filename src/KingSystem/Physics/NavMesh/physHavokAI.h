@@ -53,6 +53,8 @@ public:
 
     /// Registers @a character with the nav mesh system so that it is processed.
     void registerCharacter(NavMeshCharacter* character);
+    /// Unregisters @a character from the nav mesh system.
+    void unregisterCharacter(NavMeshCharacter* character);
     /// Resets @a character's search result and registers it with the nav mesh system.
     void resetSearchResultAndRegisterCharacter(NavMeshCharacter* character);
 

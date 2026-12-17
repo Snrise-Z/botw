@@ -68,6 +68,8 @@ void ForkFourFootActorLustGrass::calc_() {
         return;
 
     for (s32 i = 0; i < list.mCount; ++i) {
+        // The original tests whether the first event's name is empty, while the bit for a named
+        // event is derived from the leading digit of the current event's name.
         if (list.mEvents[0].mName.isEmpty())
             mEventFlags |= 1;
         else

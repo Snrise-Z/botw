@@ -16,9 +16,6 @@ bool BackToRailFromLava::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
 }
 
-// NON_MATCHING: the compiler folds `num_points > 0` into `num_points >= 1` and emits a comparison
-// against 1 with a less-than branch, where the original compares against 0 with a
-// less-or-equal branch. The values compared and the control flow are identical. Codegen only.
 void BackToRailFromLava::enter_(ksys::act::ai::InlineParamPack* params) {
     mActor->getASList()->applyPartialAnmBoneTargets();
     mActor->getASList()->resetSequence(2, 0, true);
@@ -29,31 +26,37 @@ void BackToRailFromLava::enter_(ksys::act::ai::InlineParamPack* params) {
         cc->setFixed(false);
     }
 
-    if (mActor->getMaterial() == static_cast<s32>(ksys::phys::Material::Lava) &&
-        mActor->getInWater().load()) {
-        if (auto* rail = mActor->getRail(0)) {
-            const s32 num_points = rail->getNumPoints();
-            if (num_points > 0) {
-                // Find the point on the rail that lies closest to the actor.
-                const sead::Vector3f pos = mActor->getMtx().getTranslation();
-                sead::Vector3f nearest = rail->calcTranslate(0.0f);
-                f32 nearest_dist = (nearest - pos).length();
+    if (mActor->getMaterial() != static_cast<s32>(ksys::phys::Material::Lava) ||
+        !mActor->getInWater().load()) {
+        setFailed();
+        return;
+    }
 
-                for (s32 i = 0; i < num_points; ++i) {
-                    const f32 dist = (rail->calcTranslate(static_cast<f32>(i)) - pos).length();
-                    if (dist < nearest_dist) {
-                        nearest_dist = dist;
-                        nearest = rail->calcTranslate(static_cast<f32>(i));
-                    }
-                }
+    if (auto* rail = mActor->getRail(0)) {
+        const s32 num_points = rail->getNumPoints();
+        if (num_points <= 0) {
+            setFailed();
+            return;
+        }
 
-                auto* cc = mActor->getCharacterController();
-                if (cc) {
-                    warpActorToPosition(cc, nearest);
-                    setFinished();
-                    return;
-                }
+        // Find the point on the rail that lies closest to the actor.
+        const sead::Vector3f pos = mActor->getMtx().getTranslation();
+        sead::Vector3f nearest = rail->calcTranslate(0.0f);
+        f32 nearest_dist = (nearest - pos).length();
+
+        for (s32 i = 0; i < num_points; ++i) {
+            const f32 dist = (rail->calcTranslate(static_cast<f32>(i)) - pos).length();
+            if (dist < nearest_dist) {
+                nearest_dist = dist;
+                nearest = rail->calcTranslate(static_cast<f32>(i));
             }
+        }
+
+        auto* cc = mActor->getCharacterController();
+        if (cc) {
+            warpActorToPosition(cc, nearest);
+            setFinished();
+            return;
         }
     }
 
