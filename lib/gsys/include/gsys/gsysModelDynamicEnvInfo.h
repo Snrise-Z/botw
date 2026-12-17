@@ -18,8 +18,12 @@ public:
     ModelDynamicEnvInfo();
     virtual ~ModelDynamicEnvInfo();
 
-    void createLocalLightMapObj(sead::Heap* heap);
-    void setReferenceLocalLightMapObj(const agl::lght::LocalLightMapObj* obj, bool enabled);
+    /// Creates the local light map object of this model unless another model's light map object
+    /// is referenced already.
+    bool createLocalLightMapObj(sead::Heap* heap);
+    /// Lets this model render with \a obj, the light map object of another model, while \a enabled
+    /// is set; returns whether \a obj is referenced afterwards.
+    bool setReferenceLocalLightMapObj(const agl::lght::LocalLightMapObj* obj, bool enabled);
 
     const agl::lght::LocalLightMapObj* getReferenceLocalLightMapObj() const {
         return mReferenceLocalLightMapObj;
