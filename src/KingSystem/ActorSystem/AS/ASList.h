@@ -152,10 +152,13 @@ public:
                                 bool (*func)(void*, const void*, s32, bool), s64 sequence_offset,
                                 bool only_active) const;
 
-    /// Invokes @a func on every sequence and returns whether any invocation returned true. The
-    /// name follows the x_N convention used for ASList's unnamed methods.
-    bool x_2(s32 a1, const void* a2, bool (*func)(void*, const void*, s32, bool), s64 offset,
-             bool a5) const;
+    /// Invokes @a func on every sequence and returns whether any invocation returned true.
+    /// @a id, @a arg and @a only_active are forwarded to @a func, which operates on one AS entry
+    /// of a sequence. @a sequence_offset adjusts the object @a func is called on like in
+    /// invokeSequenceCallback().
+    bool invokeSequenceCallbackOnAnySequence(s32 id, const void* arg,
+                                             bool (*func)(void*, const void*, s32, bool),
+                                             s64 sequence_offset, bool only_active) const;
 
     /// Clears @a events and collects the events of the sequence at (@a seq_set_idx, @a seq_idx)
     /// into it by invoking @a func on the sequence's AS entries. The remaining arguments work as in
@@ -169,6 +172,8 @@ public:
     /// callback is invoked on; when its low bit is set @a callback is a vtable offset rather than a
     /// function pointer.
     f32 getSequenceValue(s32 a, s32 b, f32 (*callback)(void*), s64 offset);
+    /// Returns the progress (0..1) of the animation sequence at the given indices.
+    f32 getSequenceProgress(s32 set_idx, s32 seq_idx, bool use_loop);
     /// Stores @a value on the AS object registered under @a object_id. Returns whether the object
     /// exists, i.e. whether the value was stored. The original implementation ignores the second
     /// argument (flags).

@@ -5,6 +5,7 @@
 #include <math/seadVector.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
+#include "Game/Actor/actGuardianMoveDirCalc.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::act {
@@ -51,6 +52,15 @@ public:
 
     /// Collects up to 16 candidate destination positions into @a list.
     virtual s32 collectPositions(TargetPosCandidateList* list);
+
+private:
+    // 0x08..0x50: the guardian, its physics body and its movement vectors, not modelled yet
+    u8 _8[0x48];
+
+public:
+    /// The action that provides the movement direction for the Guardian. It is set by the
+    /// Guardian actions in enter_ and cleared again in leave_.
+    /* 0x50 */ GuardianMoveDirCalc* mMoveDirCalc = nullptr;
 };
 
 }  // namespace uking::act
