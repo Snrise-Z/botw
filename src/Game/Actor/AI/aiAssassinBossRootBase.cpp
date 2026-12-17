@@ -177,9 +177,9 @@ void AssassinBossRootBase::leave_() {
         removeDamageCallbackTiming(mActor, &mDamageCallbackB);
 }
 
-// NON_MATCHING: the register allocator assigns the message pointer a different callee-saved
-// register and materialises the address of mSource instead of using an offset; the message
-// handling itself is identical.
+// NON_MATCHING: the register allocator assigns the message pointer and the return flag different
+// callee-saved registers, and materialises the destination address of the awake receiver's
+// payload copy instead of using offsets; the message handling itself is identical.
 bool AssassinBossRootBase::handleMessage_(const ksys::Message& message) {
     if (EnemyRoot::handleMessage_(message))
         return true;
