@@ -16,4 +16,8 @@ RailMover::RailMover() {
     mIsValid = true;
 }
 
+const sead::Vector3f& RailMover::getPosition() const {
+    return mPosition;
+}
+
 }  // namespace ksys::map
