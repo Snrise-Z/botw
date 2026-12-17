@@ -28,21 +28,21 @@ const s32 sDemoTimeLimits[] = {900, 1200};
 
 }  // namespace
 
-// NON_MATCHING: the same members are constructed and GameScene::sb::init is called with the same
-// arguments, but the compiler schedules that sb::init call after the remaining members instead of
+// NON_MATCHING: the same members are constructed and DrawMethodList::init is called with the same
+// arguments, but the compiler schedules that init call after the remaining members instead of
 // right after mDrawMethods.
 StageSelect::StageSelect()
     : mResourceVerInfo("Resource: ??????"), mProgramVerInfo("Program: ??????"),
       mBuildInfo("build from ???"), mStageSelectName("????"), mLanguageText(""),
       mToolFrontEnd("+:ToolFrontEnd") {
-    GameScene::sb::init(&mDrawMethods, 1, mDrawMethods.getStorage());
+    mDrawMethods.init(1, mDrawMethods.getStorage());
 }
 
 // NON_MATCHING: the same members are destroyed and the same pages and page tree are released; the
 // compiler restructures the inlined page tree release into a branch and uses a different stack
 // layout.
 StageSelect::~StageSelect() {
-    GameScene::sb::remove(&mDrawMethods, 0);
+    mDrawMethods.removeFromRenderer(0);
 
     // The pages are owned by the stage-select screen; the page tree only borrows them.
     while (!mPages.isEmpty())
@@ -300,7 +300,7 @@ bool StageSelect::init(const InitArg& arg) {
     gsys::SystemTask::instance()->mFlags |= 0x40000;
     mStateMachine->replaceState();
 
-    GameScene::sb::x(&mDrawMethods, 0, renderer->getLayer(22), 0);
+    mDrawMethods.addToLayer(0, renderer->getLayer(22), 0);
 
     // The original assigns these three names to a local that is never read again.
     sead::SafeString unused;

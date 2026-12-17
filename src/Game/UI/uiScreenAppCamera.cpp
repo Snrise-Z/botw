@@ -105,6 +105,12 @@ void ScreenAppCamera::invoked2() {
 
 void ScreenAppCamera::waitLeave() {}
 
+void ScreenAppCamera::shootingLeave() {}
+
+const char* ScreenAppCamera::getLayoutName_() const {
+    return "AppCamera_00";
+}
+
 void ScreenAppCamera::shootingEnter() {
     fadeHandle(&mZoomSoundHandle, -1);
 

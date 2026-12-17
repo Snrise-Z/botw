@@ -25,6 +25,8 @@ namespace ksys::gfx {
 /// Renders the large groups of identical actors ("mass", e.g. villagers) that
 /// PlacementMgr collects for the current area.
 class MassRenderer {
+    friend class map::PlacementMgr;
+
 public:
     MassRenderer();
     ~MassRenderer();

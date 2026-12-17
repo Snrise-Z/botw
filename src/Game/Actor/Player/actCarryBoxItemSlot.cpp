@@ -536,7 +536,7 @@ bool CarryBoxItemSlot::update(ksys::act::Actor* actor) {
 
     mMtx.setTranslation(translation);
     actor->getMtx() = mMtx;
-    actor->nullsub_4648();
+    actor->onMtxUpdated();
     mBody->changePositionAndRotation(mMtx);
     return true;
 }
