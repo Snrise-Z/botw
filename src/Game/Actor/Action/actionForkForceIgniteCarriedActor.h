@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/Action/actionConnectIgniteActorASController.h"
 #include "Game/Actor/Action/actionFork.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
@@ -21,6 +22,9 @@ protected:
 
     // static_param at offset 0x30
     const bool* mIsCheckAfterChildState_s{};
+    // 0x38
+    ConnectIgniteActorASController mController;
 };
+KSYS_CHECK_SIZE_NX150(ForkForceIgniteCarriedActor, 0x78);
 
 }  // namespace uking::action
