@@ -31,6 +31,9 @@ public:
 
     void initializeImpl(sead::Heap* heap) override;
     void onUpdate() override;
+    /// The window opens and closes itself, so the default request handlers do nothing.
+    void requestOpen() override;
+    void requestClose() override;
     void onOpenStart() override;
     void onOpenEnd() override;
     void onButtonDownStart(eui::AnimButton* button) override;

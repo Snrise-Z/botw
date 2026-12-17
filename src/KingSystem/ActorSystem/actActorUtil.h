@@ -323,4 +323,14 @@ void getPlacementNameAndUniqueName(const ActorLinkConstDataAccess& accessor,
                                    sead::BufferedSafeString* name,
                                    sead::BufferedSafeString* unique_name);
 
+/// Adds @a actor's physics (its character controller, or its main rigid body if the actor has no
+/// character controller) back to the physics world.
+/// The body (0x7100ee53c4) has not been decompiled yet; only its signature is known.
+void addActorPhysicsToWorld(Actor* actor);
+
+/// Removes @a actor's physics (its character controller, or its main rigid body if the actor has
+/// no character controller) from the physics world.
+/// The body (0x7100ee5408) has not been decompiled yet; only its signature is known.
+void removeActorPhysicsFromWorld(Actor* actor);
+
 }  // namespace ksys::act
