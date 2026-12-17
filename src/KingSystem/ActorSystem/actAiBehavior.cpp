@@ -1,6 +1,7 @@
 #include "KingSystem/ActorSystem/actAiBehavior.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
+#include "KingSystem/ActorSystem/actAiClassDef.h"
 #include "KingSystem/ActorSystem/aiRootAi.h"
 #include "KingSystem/ActorSystem/behaviorDummyBehavior.h"
 #include "KingSystem/Resource/Actor/resResourceAIProgram.h"
@@ -9,6 +10,36 @@ namespace ksys::act::ai {
 
 Behavior::Behavior(const InitArg& arg)
     : mActor(arg.actor), mDefIdx(static_cast<s16>(arg.def_idx)) {}
+
+// NON_MATCHING: the failure result is materialised before the branch instead of in a shared
+// failure block, which costs two extra register moves; the logic is identical.
+bool Behavior::init(sead::Heap* heap) {
+    AIDefSet set;
+    set.dynamic_params.num_params = 0;
+    set.ai_tree_params.num_params = 0;
+
+    auto* inst = AIClassDef::instance();
+    const auto* aiprog = mActor->getParam()->getRes().mAIProgram;
+    inst->getDef(aiprog->getBehaviors()[mDefIdx].mClassName, &set, AIDefType::Behavior);
+
+    if (!mActor->getRootAi()->loadMapUnitParams(set.map_unit_params, heap))
+        return false;
+    if (!mActor->getRootAi()->loadAITreeParams(set.ai_tree_params, heap))
+        return false;
+
+    loadParams();
+    return init_(heap);
+}
+
+s32 Behavior::getCalcTiming() {
+    const auto* aiprog = mActor->getParam()->getRes().mAIProgram;
+    return aiprog->getBehaviors()[mDefIdx].mCalcTiming;
+}
+
+bool Behavior::isNoStop() {
+    const auto* aiprog = mActor->getParam()->getRes().mAIProgram;
+    return aiprog->getBehaviors()[mDefIdx].mNoStop != 0;
+}
 
 bool Behavior::getBool(const bool** value, const sead::SafeString& key) const {
     auto* prog = mActor->getParam()->getRes().mAIProgram;
