@@ -55,13 +55,21 @@ public:
 
 private:
     // The rest of the material is not modelled yet.
-    u8 _08[0x10 - 0x08];
+    s16 mZPrePassID;  // 0x08
+    /// The shader parameter index of the material's vector parameter set while binding.
+    s16 mVector4ParamIndex;  // 0x0a
+    s16 _0c;                 // 0x0c
+    /// The shader parameter index of the material's cross-fade alpha.
+    s16 mXluAlphaParamIndex;             // 0x0e
     nn::g3d::ResMaterial* mResMaterial;  // 0x10
     u8 _18[0xe0 - 0x18];
     /// Material flags used while setting up the render state and the pass.
     u32 mFlags;            // 0xe0
-    u8 _e4[0x434 - 0xe4];  // 0xe4
-    u32 mMemorySize;       // 0x434
+    u8 _e4[0x2a0 - 0xe4];  // 0xe4
+    /// The render state bit of the material.
+    u8 mRenderStateBit;  // 0x2a0
+    u8 _2a1[0x434 - 0x2a1];
+    u32 mMemorySize;  // 0x434
     u8 _438[0x440 - 0x438];
 };
 KSYS_CHECK_SIZE_NX150(G3dResMaterialEx, 0x440);
