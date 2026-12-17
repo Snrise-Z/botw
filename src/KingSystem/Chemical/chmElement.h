@@ -33,15 +33,17 @@ public:
     bool isAddedToWorld() const override;
     void updateDebugColor() override;
     void setActive(bool active) override;
-    f32 calcInteractionMaybe() override;
-    f32 calcDirectionMaybe() override;
-    void calcReactionMaybe() override;
+    f32 calcInteractionMaybe(f32* out, const sead::Vector3f* position,
+                             const ObjectHolder* holder) override;
+    f32 calcDirectionMaybe(sead::Vector3f* out, const sead::Vector3f* position) override;
+    f32 calcReactionMaybe(sead::Vector3f* out, const sead::Vector3f* position,
+                          const ObjectHolder* holder, f32 value) override;
     f32 getReactionRate() override;
     f32 getReactionRateMaybe() override;
     bool canReact() override;
-    f32 calcDistanceMaybe() override;
+    f32 calcDistanceMaybe(const ObjectHolder* holder) override;
     f32 getElementRateMaybe() override;
-    void applyToOtherMaybe() override;
+    void applyToOtherMaybe(const ObjectHolder* holder) override;
     f32 getVolume() const override;
     f32 getScaledVolumeMaybe() override;
     f32 getRadius() const override;

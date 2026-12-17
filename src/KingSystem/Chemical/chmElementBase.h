@@ -12,6 +12,8 @@ class Heap;
 
 namespace ksys::chm {
 
+class ObjectHolder;
+
 /// Base class for the chemical elements the game spawns in the world.
 ///
 /// An element is a short-lived physical object that the chemical simulation emits into a
@@ -20,8 +22,9 @@ namespace ksys::chm {
 ///
 /// Most of the virtuals below are queries and hooks of that simulation; the base class provides
 /// neutral defaults (no-ops, 0, false or 1.0f) and the concrete elements answer or act on them.
-/// None of the concrete overrides has been decompiled yet, so where a slot's purpose could not
-/// be determined from its callers in the original binary the name is marked `Maybe`.
+/// Only a few concrete overrides have been decompiled (ElementDirectionalWindOrGust's
+/// `isActive`, `canReact` and `getFlagsMaybe`), so where a slot's purpose could not be
+/// determined from its callers in the original binary the name is marked `Maybe`.
 class ElementBase {
     SEAD_RTTI_BASE(ElementBase)
 public:
@@ -54,29 +57,33 @@ public:
     virtual void updateDebugColor();
     /// Sets the active state of the element; the element ignores it.
     virtual void setActive(bool active);
-    /// Interaction calculation the chemical simulation runs between two elements; the element
-    /// evaluates the rigid bodies involved and reports a rate.
-    virtual f32 calcInteractionMaybe();
-    /// Normalises a direction between two elements and reports a rate.
-    virtual f32 calcDirectionMaybe();
-    /// Interaction calculation the chemical simulation runs between two elements; the element
-    /// evaluates the rigid bodies involved.
-    virtual void calcReactionMaybe();
+    /// Element-vs-element interaction the chemical simulation runs: the element evaluates its
+    /// rigid body against the given position reported by `holder` and writes its result to
+    /// `out`. Returns a rate of its ElementInstance.
+    virtual f32 calcInteractionMaybe(f32* out, const sead::Vector3f* position,
+                                     const ObjectHolder* holder);
+    /// Normalises the direction from the element's centre to the given position into `out` and
+    /// returns a rate of its ElementInstance.
+    virtual f32 calcDirectionMaybe(sead::Vector3f* out, const sead::Vector3f* position);
+    /// Element-vs-element interaction the chemical simulation runs: the element zeroes `out`,
+    /// evaluates its rigid body against the given position and `holder` and returns a rate.
+    virtual f32 calcReactionMaybe(sead::Vector3f* out, const sead::Vector3f* position,
+                                  const ObjectHolder* holder, f32 value);
     /// Rate the chemical simulation asks of an element for one of its ElementInstances; the
-    /// element returns 1.0f unless its instance provides a value.
+    /// element returns 0.0f without a rigid body, the value its instance provides, or 1.0f.
     virtual f32 getReactionRate();
     /// Rate queried next to `getReactionRate`; the element returns the value stored in its
     /// ElementInstance (0.0f when it has none).
     virtual f32 getReactionRateMaybe();
     /// Whether the element takes part in the chemical reaction the caller is about to apply.
     virtual bool canReact();
-    /// Distance between the element and another element, clamped by a value the other element
+    /// Distance between the element and the given chemical body, clamped by a value that body
     /// reports.
-    virtual f32 calcDistanceMaybe();
+    virtual f32 calcDistanceMaybe(const ObjectHolder* holder);
     /// Element-specific rate the chemical simulation queries; the elements return 1.0f.
     virtual f32 getElementRateMaybe();
-    /// Applies the element to another element.
-    virtual void applyToOtherMaybe();
+    /// Applies the element to the given chemical body.
+    virtual void applyToOtherMaybe(const ObjectHolder* holder);
     /// The volume of the element's rigid body.
     virtual f32 getVolume() const;
     /// Volume-derived value the element evaluates from its rigid body: the body's volume is
@@ -85,7 +92,8 @@ public:
     virtual f32 getScaledVolumeMaybe();
     /// The radius stored in the element's physics user tag.
     virtual f32 getRadius() const;
-    /// State the chemical simulation compares against 2; the elements use the base value.
+    /// State the chemical simulation compares against 2; the element returns the value stored
+    /// in its ElementInstance (0 when it has none).
     virtual s32 getStateMaybe() const;
     /// Identifier the chemical simulation forwards to its per-element handling code.
     virtual u32 getFlagsMaybe();
