@@ -53,6 +53,17 @@ public:
     void finalizeTalkActorMaybe();
 
 private:
+    /// Bits of the demo flags (ksys::evt::ActorBase::demoFlags()) that this class uses.
+    enum DemoFlag : u32 {
+        /// The "Demo_ForbidSettingInstEventFlag" demo action asked for the instance event flag
+        /// not to be set on the actor again.
+        ForbidSettingInstEventFlag = 0x4,
+        /// The player equipment that the event requires has been requested from the event manager.
+        PlayerEquipmentRequested = 0x8,
+        /// The actor's setup has already been completed.
+        SetupDone = 0x10,
+    };
+
     /// Links the player's owned horse (and its reins and saddle actors) to the event.
     void setupOwnedHorseActors();
 };
