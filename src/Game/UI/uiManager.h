@@ -78,10 +78,6 @@ private:
     bool loadStaticInfo(sead::Heap* heap);
     bool checkLoadResource(ksys::res::Handle* handle, const sead::SafeString& path);
     bool parseLocations();
-    /// Adds the given location to the location list.
-    /// @return whether the entry could be added; the list is full otherwise.
-    bool addLocationInfo(s32 show_level, s32 type, const char* message_id,
-                         const sead::Vector3f& translation);
     void parseMainFieldAreas();
     void loadInitialScreensMaybe();
 
@@ -98,10 +94,7 @@ private:
             return info;
         }
 
-        void pushBack(LocationInfo* info) {
-            info->mListNode = {};
-            sead::ListImpl::pushBack(&info->mListNode);
-        }
+        void pushBack(LocationInfo* info) { sead::ListImpl::pushBack(&info->mListNode); }
 
         bool isFull() const { return mCount >= mCapacity; }
         s32 capacity() const { return mCapacity; }
@@ -127,11 +120,31 @@ private:
         }
 
         LocationInfo* mFreeList;  // 0x18
-        /// Start of the entry pool; unused so far.
-        LocationInfo* mBuffer;  // 0x20
-        s32 mCapacity;          // 0x28
+        u8 _20[8];                // 0x20
+        s32 mCapacity;            // 0x28
     };
     KSYS_CHECK_SIZE_NX150(LocationInfoList, 0x30);
+
+    /// Adds the given location to the location list.
+    /// @return whether the entry could be added; the list is full otherwise.
+    bool addLocationInfo(s32 show_level, s32 type, const char* message_id,
+                         const sead::Vector3f& translation) {
+        if (mLocationInfos.isFull())
+            return false;
+
+        LocationInfo* info = mLocationInfos.alloc();
+        if (!info)
+            return false;
+
+        new (info) LocationInfo;
+        mLocationInfos.pushBack(info);
+
+        info->mShowLevel = show_level;
+        info->mType = type;
+        info->mMessageId = message_id;
+        info->mTranslation = translation;
+        return true;
+    }
 
     /// One node of the pool that backs the guide-tip list. The compiler builds the pool as a
     /// singly linked free list, so only the first member is known.

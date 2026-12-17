@@ -288,25 +288,6 @@ void Manager::initControllerSettings() {
     mPadRepeatTiming3 = mPadRepeatTiming1;
 }
 
-bool Manager::addLocationInfo(s32 show_level, s32 type, const char* message_id,
-                              const sead::Vector3f& translation) {
-    if (mLocationInfos.isFull())
-        return false;
-
-    LocationInfo* info = mLocationInfos.alloc();
-    if (!info)
-        return false;
-
-    new (info) LocationInfo;
-    mLocationInfos.pushBack(info);
-
-    info->mShowLevel = show_level;
-    info->mType = type;
-    info->mMessageId = message_id;
-    info->mTranslation = translation;
-    return true;
-}
-
 // NON_MATCHING: codegen only: the original reads the entry's fields with conditional selects on
 // the tryGet results and keeps the results in registers, while this version reads them into the
 // pre-initialised stack slots; the original also tests the list's capacity as the loop head's

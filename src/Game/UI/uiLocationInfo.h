@@ -19,8 +19,9 @@ public:
 
     /// Clears the entry so that it can be reused. The original re-initialises the entry in place.
     virtual void reset();
-    /// Deletes the entry; the original's implementation is a bare call to operator delete.
-    virtual void destroy() { delete this; }
+    /// Frees the entry's storage; the original's implementation is a bare call to operator
+    /// delete, as the entry's destructor is trivial.
+    virtual void destroy() { operator delete(this); }
 
     /// While the entry sits on the free list its first word holds the link instead of the
     /// vtable pointer.

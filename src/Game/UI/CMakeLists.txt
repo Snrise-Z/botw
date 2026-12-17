@@ -36,14 +36,14 @@ target_sources(uking PRIVATE
   uiItemUtil.cpp
   uiJpegTextureResource.cpp
   uiJpegTextureResource.h
+  uiLocationInfo.cpp
+  uiLocationInfo.h
   uiLowPrioThreadMgr.cpp
   uiLowPrioThreadMgr.h
   uiMainScreenAppGaugePart.cpp
   uiMainScreenAppGaugePart.h
   uiMainScreenArrowPart.cpp
   uiMainScreenArrowPart.h
-  uiLocationInfo.cpp
-  uiLocationInfo.h
   uiMainScreenMsgPart.cpp
   uiMainScreenMsgPart.h
   uiMainScreenPlayerStatusUpPart.h
