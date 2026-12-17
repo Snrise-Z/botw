@@ -15,9 +15,9 @@ public:
 
     static EventFlagSelector* make(const InitArg& arg, s32 value, res::ASResource* resource);
 
-    bool m8(const InitArg& arg) override;
-    s32 m39() override;
-    const char* m40(const InitArg& arg, res::ASResource* resource) override;
+    bool init(const InitArg& arg) override;
+    s32 select() override;
+    const char* getValue(const InitArg& arg, res::ASResource* resource) override;
 
 private:
     /// Event flag identifiers to test, combined with the current game data state.
