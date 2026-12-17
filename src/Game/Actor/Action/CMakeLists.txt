@@ -468,6 +468,7 @@ target_sources(uking PRIVATE
   actionCollaboShootingStarBrightTower.h
   actionCollaboShootingStartFlying.cpp
   actionCollaboShootingStartFlying.h
+  actionConnectIgniteActorASController.h
   actionControlBombEffect.cpp
   actionControlBombEffect.h
   actionControllerRumble.cpp

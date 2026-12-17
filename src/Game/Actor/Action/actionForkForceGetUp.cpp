@@ -22,6 +22,10 @@ void ForkForceGetUp::loadParams_() {
     ForkAlwaysForceGetUp::loadParams_();
 }
 
+bool ForkForceGetUp::isFinished() const {
+    return mIsRotDone;
+}
+
 void ForkForceGetUp::calc_() {
     ForkAlwaysForceGetUp::calc_();
 }

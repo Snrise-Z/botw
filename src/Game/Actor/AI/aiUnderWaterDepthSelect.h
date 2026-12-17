@@ -15,7 +15,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool isFailed() const override;
+    bool isFinished() const override;
+    bool isChangeable() const override;
+
 protected:
+    void calc_() override;
     // static_param at offset 0x38
     const float* mDeepDepth_s{};
     // static_param at offset 0x40
@@ -23,5 +28,6 @@ protected:
     // static_param at offset 0x48
     const bool* mForceDeepChange_s{};
 };
+KSYS_CHECK_SIZE_NX150(UnderWaterDepthSelect, 0x50);
 
 }  // namespace uking::ai
