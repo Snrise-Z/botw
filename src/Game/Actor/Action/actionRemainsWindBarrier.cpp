@@ -39,10 +39,9 @@ void RemainsWindBarrier::enter_(ksys::act::ai::InlineParamPack* params) {
             if (mAtkBody) {
                 auto* sensor = uking::act::getActorAttackSensor(actor);
                 const auto* attack = actor->getParam()->getRes().mGParamList->getAttack();
-                sensor->setAttackParams(0.0f, 0x4000, 0xc, attack->mPower.ref(), 0, 0, 1, -1,
-                                        false, 1, -1);
-                mAtkBody->setTransform(actor->getMtx(),
-                                       ksys::phys::PropagateToLinkedMotions(true));
+                sensor->setAttackParams(0.0f, 0x4000, 0xc, attack->mPower.ref(), 0, 0, 1, -1, false,
+                                        1, -1);
+                mAtkBody->setTransform(actor->getMtx(), ksys::phys::PropagateToLinkedMotions(true));
                 uking::act::resetAttackRigidBodyContactLayer(mAtkBody, actor, nullptr);
                 uking::act::addAttackRigidBodyToWorld(mAtkBody, nullptr);
             }

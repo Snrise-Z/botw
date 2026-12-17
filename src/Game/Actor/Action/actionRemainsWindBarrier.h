@@ -10,7 +10,7 @@ class ModelBindInfo;
 namespace ksys::phys {
 class RigidBody;
 class RigidBodySet;
-}
+}  // namespace ksys::phys
 
 namespace uking::action {
 
