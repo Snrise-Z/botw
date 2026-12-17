@@ -90067,7 +90067,7 @@ Address,Quality,Size,Name
 0x00000071010f00fc,U,000328,ElementDirectionalWindOrGust::emitToWorldMaybe
 0x00000071010f0244,U,000568,ksys::world::ElementDirectionalWindOrGust::doEmitELink
 0x00000071010f047c,U,001828,ElementDirectionalWindOrGust::onUpdate
-0x00000071010f0ba0,U,000448,ElementDirectionalWindOrGust::x_0
+0x00000071010f0ba0,U,000448,ksys::world::ElementDirectionalWindOrGust::updateSLink
 0x00000071010f0d60,U,000332,ElementDirectionalWindOrGust::calcDirectionMaybe
 0x00000071010f0eac,U,000292,ksys::world::ElementDirectionalWindOrGust::calcInteractionMaybe
 0x00000071010f0fd0,U,000316,ksys::world::ElementDirectionalWindOrGust::getElementRateMaybe
