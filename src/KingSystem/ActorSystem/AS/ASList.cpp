@@ -195,19 +195,20 @@ bool ASList::invokeSequenceCallbackOnAnySequence(s32 id, const void* arg,
     return false;
 }
 
-f32 ASList::getSequenceValue(s32 a, s32 b, f32 (*callback)(void*), s64 offset) {
+f32 ASList::getSequenceValue(s32 seq_set_idx, s32 seq_idx, f32 (*callback)(void*),
+                             s64 sequence_offset) {
     Sequence* sequence = nullptr;
-    if (a < mSequenceSets.size()) {
-        SequenceSet& set = mSequenceSets[a];
-        if (b < set.mSequences.size())
-            sequence = &set.mSequences[b];
+    if (seq_set_idx < mSequenceSets.size()) {
+        SequenceSet& set = mSequenceSets[seq_set_idx];
+        if (seq_idx < set.mSequences.size())
+            sequence = &set.mSequences[seq_idx];
     }
 
     if (!sequence)
         return 0.0f;
 
-    void* object = reinterpret_cast<u8*>(sequence) + (offset >> 1);
-    if (offset & 1) {
+    void* object = reinterpret_cast<u8*>(sequence) + (sequence_offset >> 1);
+    if (sequence_offset & 1) {
         // The low bit of the offset signals that the callback is a byte offset into the object's
         // vtable rather than a function pointer.
         auto* vtable = *reinterpret_cast<void***>(object);
