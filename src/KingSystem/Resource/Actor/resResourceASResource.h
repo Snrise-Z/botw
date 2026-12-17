@@ -25,10 +25,10 @@ public:
 
     bool parse(const ParseArgs& args);
 
-    virtual int m4() { return 0; }
-    virtual int m5() { return 0; }
-    virtual int m6() { return 1; }
-    virtual int m7() { return 0; }
+    virtual int getPriority() { return 0; }
+    virtual int getNumAssets() { return 0; }
+    virtual int getNumElements() { return 1; }
+    virtual bool hasPartialPlayback() { return false; }
 
     static const sead::SafeString& getDefaultStr();
     static ASResource* make(const ParseArgs& args);
@@ -57,9 +57,9 @@ public:
     ASResourceWithChildren(const ASResourceWithChildren&) = delete;
     auto operator=(const ASResourceWithChildren&) = delete;
 
-    int m4() override { return callOnChildren_(&ASResource::m4); }
-    int m5() override { return callOnChildren_(&ASResource::m5); }
-    int m6() override { return callOnChildren_(&ASResource::m6) + 1; }
+    int getPriority() override { return callOnChildren_(&ASResource::getPriority); }
+    int getNumAssets() override { return callOnChildren_(&ASResource::getNumAssets); }
+    int getNumElements() override { return callOnChildren_(&ASResource::getNumElements) + 1; }
 
 protected:
     using MemberFunction = int (ASResource::*)();
@@ -81,7 +81,7 @@ public:
 protected:
     bool doParse(const ParseArgs& args) override;
     int callOnChildren_(MemberFunction fn) override;
-    int m7() override;
+    bool hasPartialPlayback() override;
 
     agl::utl::ParameterObj mObj;
     agl::utl::Parameter<bool> mSequenceLoop;
@@ -143,7 +143,7 @@ public:
     using ASAssetResource::ASAssetResource;
 
 protected:
-    int m5() override { return 1; }
+    int getNumAssets() override { return 1; }
 };
 
 class ASSkeltalAssetResource : public ASAssetResource {

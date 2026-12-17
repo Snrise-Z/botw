@@ -2,6 +2,10 @@
 
 #include "KingSystem/ActorSystem/actAiAi.h"
 
+namespace uking::act {
+class DamageManagerBase;
+}
+
 namespace uking::ai {
 
 class EnemyDefaultReaction : public ksys::act::ai::Ai {
@@ -16,6 +20,19 @@ public:
 
     bool isChangeable() const override;
 
+    /// Checks whether the damage reaction child that is currently running still accepts the damage
+    /// described by @a damage_mgr.
+    /// The body (0x71003871f0) has not been decompiled yet; only its signature is known.
+    virtual bool handleDamageInCurrentState(uking::act::DamageManagerBase* damage_mgr,
+                                            s32 damage_type);
+    /// Changes to the reaction child that matches the damage described by @a damage_mgr.
+    /// @a damage_type is the damage type and @a is_silent_kill the result of the damage flag
+    /// check that changeToDeadOrDamageReaction performs.
+    /// The body (0x7100387c6c) has not been decompiled yet; only its signature is known.
+    virtual void changeToDamageReaction(uking::act::DamageManagerBase* damage_mgr, s32 damage_type,
+                                        bool is_silent_kill,
+                                        ksys::act::ai::InlineParamPack* params);
+
 protected:
     // static_param at offset 0x38
     const int* mJustGuardTimesMin_s{};
@@ -25,6 +42,10 @@ protected:
     const int* mSmallDamageCancelTimes_s{};
     // static_param at offset 0x50
     const bool* mInComboSmallDamageNoCancel_s{};
+    // 0x58: naming debt -- state used by the reaction handling that has not been decompiled yet
+    // (handleDamageInCurrentState and changeToDamageReaction).
+    u8 _58[0x10];
 };
+KSYS_CHECK_SIZE_NX150(EnemyDefaultReaction, 0x68);
 
 }  // namespace uking::ai
