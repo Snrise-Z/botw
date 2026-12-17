@@ -60,6 +60,10 @@ void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
 
+/// @return the current frame rate, or 30 if the game's frame rate can not be read.
+/// The body (0x7100aa946c) has not been decompiled yet; only its signature is known.
+u32 getVfrFrameRateOr30();
+
 /// @return the given screen's active control, if it is of the kind that handles the on-screen
 /// cursor, or null otherwise.
 /// The body (0x71010aa9d0) has not been decompiled yet; only its signature is known.
@@ -105,6 +109,10 @@ bool isMasterSwordItem(const PouchItem& item);
 
 int getItemHitPointRecover(const sead::SafeString& name);
 
+/// Fills in the name of the actor that the Master Sword's icon should use for the given item.
+/// The body (0x7100aa4354) has not been decompiled yet; only its signature is known.
+void getMasterSwordIconActorName(const PouchItem& item, sead::SafeString& out);
+
 void getWeaponStats(const PouchItem& item, WeaponStats* stats);
 int getBowActorInfoAddValue(const sead::SafeString& name);
 
@@ -142,6 +150,12 @@ bool createEquipmentFromItem(const ui::PouchItem* item, const sead::SafeString& 
 /// The body (0x7100aa2bdc) has not been decompiled yet; only its signature is known.
 bool getItemNameMessage(const sead::SafeString& name, eui::MessageString& out);
 
+/// Fills in the localized description of the given item.
+/// @return the result of the message lookup: 0 if the description was found, non-zero if a
+/// fallback message was stored instead.
+/// The body (0x7100aa2e08) has not been decompiled yet; only its signature is known.
+s32 getItemDescriptionMessage(const sead::SafeString& name, eui::MessageString& out);
+
 /// Looks up the message with id @a id in @a message_set and stores it in @a out.
 /// The body (0x7100aa248c) has not been decompiled yet; only its signature is known.
 s32 getMessage(const sead::SafeString& message_set, const sead::SafeString& id,
@@ -162,6 +176,11 @@ void setWidgetString_0(eui::LayoutEx* layout, const sead::SafeString& widget_nam
 /// Converts @p text to UTF-16 and assigns it to the widget with the given id.
 void setWidgetString(eui::LayoutEx* layout, const sead::SafeString& widget_name,
                      const sead::SafeString& text);
+
+/// Assigns @p value to the number or time widget with the given id.
+/// The body (0x7100aa3914) has not been decompiled yet; only its signature is known.
+void setWidgetNumberOrTimeString(eui::LayoutEx* layout, const sead::SafeString& widget_name,
+                                 s32 mode, s32 value, s32 limit);
 
 /// Assigns the UTF-8 @p text to the widget with the given id.
 /// The body (0x7100aa275c) has not been decompiled yet; only its signature is known.
