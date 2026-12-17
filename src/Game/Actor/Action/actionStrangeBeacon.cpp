@@ -9,6 +9,26 @@
 
 namespace uking::action {
 
+namespace {
+// Whether the actor's linked map object is an actor that is in the calc state.
+bool isLinkedObjectStateCalc(ksys::map::Object* map_object) {
+    bool state_calc = false;
+    if (map_object) {
+        if (auto* link_data = map_object->getLinkData()) {
+            if (link_data->mObjects.size() >= 1) {
+                if (auto* obj = link_data->mObjects[0]) {
+                    ksys::act::ActorLinkConstDataAccess accessor;
+                    obj->getActorWithAccessor(accessor);
+                    if (accessor.hasProc())
+                        state_calc = accessor.isStateCalc();
+                }
+            }
+        }
+    }
+    return state_calc;
+}
+}  // namespace
+
 StrangeBeacon::StrangeBeacon(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 StrangeBeacon::~StrangeBeacon() = default;
@@ -22,19 +42,7 @@ void StrangeBeacon::enter_(ksys::act::ai::InlineParamPack* params) {
 
     // Emit the xlink effect unless the actor's linked object is in the calc state and its save
     // flag is off.
-    bool state_calc = false;
-    if (auto* map_object = mActor->getMapObject()) {
-        if (auto* link_data = map_object->getLinkData()) {
-            if (link_data->mObjects.size() >= 1) {
-                if (auto* obj = link_data->mObjects[0]) {
-                    ksys::act::ActorLinkConstDataAccess accessor;
-                    obj->getActorWithAccessor(accessor);
-                    if (accessor.hasProc())
-                        state_calc = accessor.isStateCalc();
-                }
-            }
-        }
-    }
+    const bool state_calc = isLinkedObjectStateCalc(mActor->getMapObject());
 
     if (state_calc && !ksys::gdt::getBoolByKey(mSaveFlag_s, false))
         return;
@@ -54,19 +62,7 @@ void StrangeBeacon::loadParams_() {
 }
 
 void StrangeBeacon::calc_() {
-    bool state_calc = false;
-    if (auto* map_object = mActor->getMapObject()) {
-        if (auto* link_data = map_object->getLinkData()) {
-            if (link_data->mObjects.size() >= 1) {
-                if (auto* obj = link_data->mObjects[0]) {
-                    ksys::act::ActorLinkConstDataAccess accessor;
-                    obj->getActorWithAccessor(accessor);
-                    if (accessor.hasProc())
-                        state_calc = accessor.isStateCalc();
-                }
-            }
-        }
-    }
+    const bool state_calc = isLinkedObjectStateCalc(mActor->getMapObject());
 
     if (state_calc) {
         if (ksys::gdt::getBoolByKey(mSaveFlag_s, false)) {
