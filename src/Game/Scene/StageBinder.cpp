@@ -3,9 +3,9 @@
 namespace uking {
 
 StageBinder::~StageBinder() {
-    if (mData) {
-        mData->release();
-        mData = nullptr;
+    if (mStage) {
+        delete mStage;
+        mStage = nullptr;
     }
 }
 
