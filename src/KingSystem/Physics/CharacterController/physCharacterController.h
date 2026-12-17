@@ -95,6 +95,12 @@ public:
     /// The body (0x7100f5f458) has not been decompiled yet; only its signature is known.
     void setMotionType(ksys::act::MotionType motion_type);
 
+    /// Switches the controller to the alternate rigid body used by the character state at
+    /// @a index (or the current state when @a index is negative). When @a enabled is false the
+    /// controller is switched back to its default rigid body.
+    /// The body (0x7100f63388) has not been decompiled yet; only its signature is known.
+    void setRigidBodyState(bool enabled, s32 index = -1);
+
     /// Enables or disables stepping up onto ledges.
     void setEnableStepUp(bool enabled);
 
