@@ -113,7 +113,7 @@ public:
     virtual ~GameScene();
 
     virtual bool ret0();
-    virtual void m11_null();
+    virtual void nullsub_71007a78dc();
 
     virtual void StageMgrEnter();
     virtual void StageMgrRun();
@@ -155,18 +155,6 @@ public:
     static void setInstance3();
 
     static bool isOpenWorldDemo() { return sIsOpenWorldDemo; }
-
-public:
-    struct sb {
-        static void init(ksys::DrawMethodList* list, s32 count, agl::lyr::DrawMethod* buffer);
-
-        /// Registers the draw method at `index` of `list` with `layer`.
-        static void x(ksys::DrawMethodList* list, s32 index, agl::lyr::Layer* layer,
-                      u32 render_step);
-
-        /// Removes the draw method at `index` of `list` from the renderer.
-        static void remove(ksys::DrawMethodList* list, s32 index);
-    };
 
 private:
     void initializeGraphicsLayer_();

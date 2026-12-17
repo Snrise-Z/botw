@@ -28,6 +28,7 @@ target_sources(uking PRIVATE
   aglShadowPrePass.h
   aglSSAO.cpp
   aglSSAO.h
+  aglSSII.h
   aglSSSSS.h
   aglStaticDepthShadow.cpp
   aglStaticDepthShadow.h

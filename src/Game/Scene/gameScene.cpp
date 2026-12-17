@@ -75,7 +75,7 @@ bool GameScene::ret0() {
     return false;
 }
 
-void GameScene::m11_null() {}
+void GameScene::nullsub_71007a78dc() {}
 
 // NON_MATCHING: identical member construction, draw method setup and event/instance stores; the
 // compiler emits the inlined message transceiver constructor and the draw method delegate stores
@@ -85,7 +85,7 @@ GameScene::GameScene()
       mDebugStatus2("ステージ破棄中", 0), mEvent(true) {
     ksys::world::Manager::instance()->setGameSceneInitialized(true);
 
-    sb::init(&mDrawMethods, 3, mDrawMethods.getStorage());
+    mDrawMethods.init(3, mDrawMethods.getStorage());
 
     auto& methods = mDrawMethods.getDrawMethods();
     methods[0]->mName = "GameScene_Layout";
