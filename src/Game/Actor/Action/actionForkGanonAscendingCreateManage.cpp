@@ -2,6 +2,10 @@
 
 namespace uking::action {
 
+// The receiver's destructor is trivial, but it is defined in this file so that the destructor of
+// the action that owns the receiver can inline it, like the original does.
+MessageReceiverCreateAtMtx::~MessageReceiverCreateAtMtx() = default;
+
 // NON_MATCHING: the two zero stores for the receiver's remaining time and the trailing counter are
 // merged into a single wider store; the same fields are set to the same values.
 ForkGanonAscendingCreateManage::ForkGanonAscendingCreateManage(const InitArg& arg)

@@ -7,9 +7,11 @@ namespace uking::action {
 
 ForkEndByPartsActorEnd::ForkEndByPartsActorEnd(const InitArg& arg) : Fork(arg) {}
 
-// NON_MATCHING: the original resets the object's vtable pointer before destroying the base class
-// while ours leaves that to the base destructor; the destruction itself is identical.
-ForkEndByPartsActorEnd::~ForkEndByPartsActorEnd() = default;
+ForkEndByPartsActorEnd::~ForkEndByPartsActorEnd() {
+    // The string's destructor is trivial, but the original still resets the object's vtable
+    // pointer before destroying the member, so the member is destroyed explicitly.
+    mPartsKey_s.~SafeStringBase<char>();
+}
 
 bool ForkEndByPartsActorEnd::init_(sead::Heap* heap) {
     return Fork::init_(heap);
