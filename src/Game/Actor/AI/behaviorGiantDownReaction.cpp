@@ -53,7 +53,7 @@ void GiantDownReaction::calc() {
 
     const f32 up_axis_y = mtx.m[1][1];
 
-    auto* ragdoll = actor->getPhysicsField70();
+    auto* ragdoll = actor->getRagdollInstance();
     sead::Vector3f contact_pos;
 
     bool down = false;
