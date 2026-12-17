@@ -78,12 +78,15 @@ PlayASWithBurnState::State PlayASWithBurnState::calcNextState() {
     return mState;
 }
 
+// NON_MATCHING: the shared epilogue block is laid out after the switch body instead of right
+// after the early return, which also makes the compiler fold the two identical blocks that set
+// the state back to Off into one. The logic is identical.
 void PlayASWithBurnState::setASForBurnState(s8 state) {
-    if (state == static_cast<s8>(State::TurningOn)) {
-        if (!mOffToOnASName.isEmpty())
-            mActor->refreshState();
-    } else if (state == static_cast<s8>(State::TurningOff)) {
+    if (state == static_cast<s8>(State::TurningOff)) {
         if (!mOnToOffASName.isEmpty())
+            mActor->refreshState();
+    } else if (state == static_cast<s8>(State::TurningOn)) {
+        if (!mOffToOnASName.isEmpty())
             mActor->refreshState();
     }
 
