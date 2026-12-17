@@ -81,7 +81,7 @@ public:
     virtual bool hasParentActor();
     virtual bool isParentEqualToById(BaseProc* proc);
     virtual bool isParentEqual(const BaseProcLink& link);
-    /// @return whether the weapon is considered held (checked by isHeld and isUnequipping).
+    /// @return whether the weapon is currently held/carried by its parent actor.
     virtual bool isHeld();
     /// @return whether the parent actor is riding a mount.
     virtual bool isParentRidingMount();
@@ -131,9 +131,16 @@ public:
     /// Drops the weapon, detaching it from its parent actor and queueing it for the physical
     /// drop at @a pos.
     virtual bool drop(const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
-    virtual void requestDropAtPos();
-    virtual void requestPorchDrop();
-    virtual void requestThrowWithRawVelocity();
+    /// Requests a drop at @a pos. @a vel is the velocity to give the weapon, @a spins selects
+    /// whether the weapon is thrown with spin, @a from_hand whether it is dropped from the hand,
+    /// and @a flag is stored in the weapon's drop flags.
+    /// @return whether the drop request was accepted.
+    virtual bool requestDropAtPos(const sead::Vector3f& pos, const sead::Vector3f& vel, bool spins,
+                                  bool from_hand, void* c, bool flag);
+    /// Requests that the weapon is dropped onto the porch at @a pos.
+    virtual bool requestPorchDrop(const sead::Vector3f& pos);
+    /// Requests that the weapon is thrown with the raw velocity @a vel.
+    virtual bool requestThrowWithRawVelocity(const sead::Vector3f& vel);
     /// Clears the pending parent link and index, sets the attachment state to 3 and releases the
     /// optional weapon.
     virtual void clearParentMaybe();
@@ -180,7 +187,9 @@ public:
     virtual bool hasChemicalEnergyForUse();
     virtual void setWakeUpState();
     virtual bool isShieldStowedOnPlayer();
-    virtual void getParentPlayerEquipNodeName();
+    /// Writes the name of the node the parent player equips this weapon at into @a out.
+    /// @return whether a node name was written.
+    virtual bool getParentPlayerEquipNodeName(sead::BufferedSafeString* out);
     virtual bool isFireGuarding();
     virtual bool isMasterSword();
     virtual void masterSwordReturnToForest();
