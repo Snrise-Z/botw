@@ -272,17 +272,17 @@ int ASSequencePlayContainerResource::callOnChildren_(ASResourceWithChildren::Mem
     return ret;
 }
 
-int ASSequencePlayContainerResource::m7() {
+bool ASSequencePlayContainerResource::hasPartialPlayback() {
     auto* parser = sead::DynamicCast<ASFloatArrayParser>(
         mExtensions.getParser(ASParamParser::Type::FloatArray));
     if (!parser)
-        return 0;
+        return false;
 
     for (int i = 0, n = parser->getValues().size(); i < n; ++i) {
         if (*parser->getValues()[i].value < 1.0)
-            return 1;
+            return true;
     }
-    return 0;
+    return false;
 }
 
 float ASSequencePlayContainerResource::getValue(int index) const {
