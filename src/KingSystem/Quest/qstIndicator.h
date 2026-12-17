@@ -37,8 +37,10 @@ struct Indicator {
 
     void acquireActors();
     bool acquireActor(act::Actor* actor);
-    const IndicatorActor* sub_7100FD54E4(int idx) const;
-    const IndicatorActor* sub_7100FD5518(int idx) const;
+    /// Returns the actor indicator at @a idx, or nullptr if @a idx is out of range.
+    const IndicatorActor* getActor(int idx) const;
+    /// Returns the location indicator at @a idx, or nullptr if @a idx is out of range.
+    const IndicatorActor* getLocation(int idx) const;
 
     sead::ObjArray<IndicatorActor> actors;     // 0x08
     sead::ObjArray<IndicatorActor> locations;  // 0x28
