@@ -11,6 +11,7 @@ public:
     explicit GrabRight(const InitArg& arg);
 
 protected:
+    void playGrabAS() override;
 };
 
 }  // namespace uking::action
