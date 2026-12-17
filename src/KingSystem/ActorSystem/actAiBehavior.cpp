@@ -19,8 +19,8 @@ bool Behavior::init(sead::Heap* heap) {
     set.ai_tree_params.num_params = 0;
 
     auto* inst = AIClassDef::instance();
-    const auto* aiprog = mActor->getParam()->getRes().mAIProgram;
-    inst->getDef(aiprog->getBehaviors()[mDefIdx].mClassName, &set, AIDefType::Behavior);
+    auto* prog = mActor->getParam()->getRes().mAIProgram;
+    inst->getDef(prog->getBehaviors()[mDefIdx].mClassName, &set, AIDefType::Behavior);
 
     if (!mActor->getRootAi()->loadMapUnitParams(set.map_unit_params, heap))
         return false;
@@ -32,13 +32,13 @@ bool Behavior::init(sead::Heap* heap) {
 }
 
 s32 Behavior::getCalcTiming() {
-    const auto* aiprog = mActor->getParam()->getRes().mAIProgram;
-    return aiprog->getBehaviors()[mDefIdx].mCalcTiming;
+    auto* prog = mActor->getParam()->getRes().mAIProgram;
+    return prog->getBehaviors()[mDefIdx].mCalcTiming;
 }
 
 bool Behavior::isNoStop() {
-    const auto* aiprog = mActor->getParam()->getRes().mAIProgram;
-    return aiprog->getBehaviors()[mDefIdx].mNoStop != 0;
+    auto* prog = mActor->getParam()->getRes().mAIProgram;
+    return prog->getBehaviors()[mDefIdx].mNoStop != 0;
 }
 
 bool Behavior::getBool(const bool** value, const sead::SafeString& key) const {

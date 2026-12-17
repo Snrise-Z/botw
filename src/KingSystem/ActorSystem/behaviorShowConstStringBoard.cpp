@@ -20,8 +20,8 @@ void ShowConstStringBoard::loadParams() {
     getVec3Static(&mBGColor, "BGColor");
     getVec3Static(&mLineColor, "LineColor");
 
-    MsgStub stub;
-    stub.msg = mText;
+    StringBoardArg arg;
+    arg.mText = mText;
 }
 
 }  // namespace ksys::act::ai

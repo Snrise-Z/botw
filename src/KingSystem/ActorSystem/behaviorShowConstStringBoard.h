@@ -19,11 +19,12 @@ public:
     void loadParams() override;
 
 private:
-    /// Argument of the string board call that loadParams() makes. The string board API is
-    /// stubbed out in release builds, so only the argument setup is left in the original code.
-    struct MsgStub {
-        sead::SafeString msg;
-        u64 unused{};
+    /// Argument of the string board call that loadParams() makes. The type of the argument is
+    /// unknown: the string board class is a stub in release builds, so only the argument setup
+    /// is left in the original code.
+    struct StringBoardArg {
+        sead::SafeString mText;
+        u64 _10 = 0;
     };
 
     // Parameters, loaded from the AI definition by loadParams().
@@ -40,24 +41,25 @@ private:
     const sead::Vector3f* mBGColor = nullptr;
     const sead::Vector3f* mLineColor = nullptr;
 
-    // The data that is handed to the string board. calc() refreshes these members from the
-    // parameters above; the board itself is stubbed out in release builds.
+    // Data that is handed to the string board, which is stubbed out in release builds. calc()
+    // refreshes the copies below from the parameters above and from the actor's position.
     u64 _90 = 0;
-    s32 mType = 3;
-    sead::SafeString mDebugStatus;
-    f32 mFontScale = 1;
-    u32 mFlags = 0;
-    sead::Color4f mColor20 = sead::Color4f::cBlack;
-    sead::Color4f mColor30 = sead::Color4f::cBlack;
-    sead::Vector2f mOffset{0, 0};
-    sead::Vector2f mSize{1, 1};
-    sead::Color4f mColor50 = sead::Color4f::cBlue;
-    // Reserved for the stubbed-out debug board: only zero-initialised, never read.
-    u64 _f8 = 0;
-    u64 _100 = 0;
-    u64 _108 = 0;
+    s32 _98 = 3;
+    sead::SafeString mTextValue;
+    f32 mTextScaleValue = 1;
+    u32 _b4 = 0;
+    sead::Color4f mTextColorValue = sead::Color4f::cBlack;
+    sead::Color4f mTextShadowColorValue = sead::Color4f::cBlack;
+    sead::Vector2f mTextShadowOffsetValue{0, 0};
+    sead::Vector2f mBGScaleValue{1, 1};
+    sead::Color4f mBGColorValue = sead::Color4f::cBlue;
+    sead::Vector3f mBGCenterOffsetValue{0, 0, 0};
+    // Untouched by calc().
+    u32 _104 = 0;
+    u32 _108 = 0;
+    f32 mBGRotateRadianValue = 0;
     sead::Vector3f mPosition{0, 0, 0};
-    sead::Color4f mColor84 = sead::Color4f::cBlack;
+    sead::Color4f mLineColorValue = sead::Color4f::cBlack;
 
     // Stubbed in release builds.
     ksys::StringBoard mStringBoard;
