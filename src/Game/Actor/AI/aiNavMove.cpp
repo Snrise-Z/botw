@@ -81,6 +81,25 @@ bool NavMove::getFoundPathPosLockedMaybe(sead::Vector3f* out) {
     return true;
 }
 
+bool NavMove::getSearchResultPosLockedMaybe(sead::Vector3f* out) {
+    auto* control = mSearchControl;
+    if (!control)
+        return false;
+
+    auto* impl = control->getImpl();
+    if (!impl)
+        return false;
+
+    const s32 state = control->getState();
+    if (state != 1 && state != 3)
+        return false;
+
+    impl->mCS.lock();
+    out->set(impl->getSearchResultPos());
+    impl->mCS.unlock();
+    return true;
+}
+
 bool NavMove::getFoundPathPos(sead::Vector3f* out) {
     auto* control = mSearchControl;
     if (!control)

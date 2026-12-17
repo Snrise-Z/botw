@@ -1,6 +1,10 @@
 #pragma once
 
+#include <prim/seadSafeString.h>
+#include "Game/Actor/Action/actionMessageReceiverCreateAtMtx.h"
+#include "Game/Actor/actActorPool.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -15,6 +19,10 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    bool handleMessage_(const ksys::Message& message) override;
+    bool hasUpdateForPreDeleteCb() override;
+    bool updateForPreDelete() override;
+
 protected:
     void calc_() override;
 
@@ -22,6 +30,13 @@ protected:
     const int* mMaxNum_s{};
     // static_param at offset 0x28
     sead::SafeString mCreateGrudgeName_s{};
+    // 0x38
+    uking::act::ActorPool mActorPool;
+    // 0x48
+    MessageReceiverCreateAtMtx mReceiver;
+    // 0xb0: not read by any decompiled function yet, only cleared by the constructor.
+    s32 _b0{};
 };
+KSYS_CHECK_SIZE_NX150(ForkGanonAscendingCreateManage, 0xb8);
 
 }  // namespace uking::action
