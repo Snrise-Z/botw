@@ -66,6 +66,9 @@ public:
 
     virtual ~StageSelect() = default;
 
+    /// State callback that runs every frame while the stage-select screen is active.
+    virtual void activeRun();
+
     /// Sets up the debug menu with the entries of `arg.name`.
     bool init(const InitArg& arg);
 
@@ -77,7 +80,8 @@ public:
     void drawObj(s32 context);
 
 private:
-    u8 _8 = 0;                                                      // 0x008
+    /// Incremented every frame; its fifth bit gates the "press a" hint.
+    u8 mFrameCount = 0;                                             // 0x008
     sead::SafeString _10;                                           // 0x010
     void* _20 = nullptr;                                            // 0x020
     void* _28 = nullptr;                                            // 0x028

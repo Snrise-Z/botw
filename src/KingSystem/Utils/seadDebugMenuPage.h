@@ -30,6 +30,15 @@ public:
 
     DebugMenuItemList& getItems() { return mItems; }
 
+    /// Name of the page, shown as the title.
+    const SafeStringBase<char>& getName() const { return mName; }
+
+    /// Identifier used by the entries that open this page.
+    s32 getPageType() const { return mPageType; }
+
+    /// Entry that is currently selected on the page.
+    DebugMenuItemBase* getCurrentItem() const { return mCurrentItem; }
+
 protected:
     s32 getItemSize_() const override;
     T* getNthItem_(s32 index) override;
