@@ -33,6 +33,7 @@ target_sources(uking PRIVATE
     actMasterSwordEvilSourceList.cpp
     actMasterSwordEvilSourceList.h
     actMiniGolemLiftedDamageCallback.h
+    actPillarCrackDamageCallback.h
     actPlayerDamageStatus.h
     actRegisteredEnemyList.h
     actStruct20.h

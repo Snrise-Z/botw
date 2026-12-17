@@ -25,6 +25,8 @@ public:
 
     Rail* getRail() const { return mRail; }
     f32 getProgress() const { return mCurrentProgress; }
+    /// @return the position along the rail.
+    const sead::Vector3f& getPosition() const;
 
 protected:
     // 0x08

@@ -83,7 +83,12 @@ public:
     virtual void getJumpCheckers();
     /// @return a multiplier applied to the gear-top rate; 1 for a generic rideable.
     virtual f32 getGearTopRateMaybe();
-    virtual void m15_null();
+    /// Receives the two jump values that the riding action (HorseRiddenByPlayer::startJump)
+    /// passes when a rideable starts a jump: a parameter taken from the jump checker and the
+    /// jump value tracked by the riding action. RideableHorse stores both and uses them to
+    /// compute the vertical offset applied to the character controller while it is in the air;
+    /// the default implementation ignores them.
+    virtual void setJumpAirParamsMaybe(f32, f32);
     virtual void setAirTimeThreshold();
 
     // 0x08
