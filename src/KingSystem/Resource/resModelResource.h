@@ -42,11 +42,11 @@ public:
 
     private:
         ModelResource* mOwner;  // 0x18
-        /// Cleared at construction and checked before the resource is registered with
-        /// ResourceMgrTask::registerTexUnit; the original never assigns them again.
-        void* mTexUnit = nullptr;         // 0x20
-        void* mRegisteredUnit = nullptr;  // 0x28
-        /// Pointers collected for ResourceMgrTask::registerTexUnit.
+        /// Links the owning resource into ResourceMgrTask's tex unit list; registerTexUnit
+        /// inserts this node.
+        sead::ListNode mTexUnitNode;  // 0x20
+        /// Pointers collected from FUN_7100fe83ec and consumed when the texture binding handles
+        /// are cleared.
         sead::PtrArrayImpl mTexUnits;  // 0x30
     };
     KSYS_CHECK_SIZE_NX150(TextureListener, 0x40);
@@ -65,8 +65,8 @@ public:
     void removeTextureHandle(u32 key);
 
 private:
-    /// Texture state of the resource. The undecompiled functions set exactly one of these values;
-    /// only the low three bits of the byte are used, and the individual bits are what gets tested.
+    /// Texture state of the resource, stored in a 3-bit field. The undecompiled functions assign
+    /// exactly one of these values (clearing the other two bits) and test the individual bits.
     enum class State : u8 {
         Invalid = 0,
         Released = 1,
@@ -74,10 +74,11 @@ private:
         InUse = 4,
     };
 
-    State mState = State::Released;                     // 0x40
-    bool mTexturesInUse = false;                        // 0x41
-    u8 _42[6];                                          // 0x42
-    sead::Heap* mHeap = nullptr;                        // 0x48
+    State mState : 3;             // 0x40
+    u8 mReserved : 5;             // 0x40 (initialised to zero and never touched)
+    bool mTexturesInUse = false;  // 0x41
+    u8 _42[6];                    // 0x42
+    sead::Heap* mHeap = nullptr;  // 0x48
     gsys::ModelResource* mGsysModelResource = nullptr;  // 0x50
     /// Shader callback the model resource forwards its IModelShaderCallback overrides to.
     gsys::IModelShaderCallback* mShaderCallback = nullptr;  // 0x58

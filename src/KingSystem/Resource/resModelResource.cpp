@@ -3,7 +3,7 @@
 
 namespace ksys::res {
 
-ModelResource::ModelResource() {
+ModelResource::ModelResource() : mState(State::Released), mReserved(0) {
     mTextureHandles.initOffset(8);
     mTextureHandleRefs.initOffset(8);
 }
