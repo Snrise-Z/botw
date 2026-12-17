@@ -16,6 +16,9 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void startAimBeam(const char* beamEffectName) override;
+    f32 getAimTime() override;
+
 protected:
     void calc_() override;
 
@@ -23,6 +26,10 @@ protected:
     const bool* mIsChangeable_s{};
     // static_param at offset 0x168
     sead::SafeString mASName_s{};
+
+    /// Whether the aim beam was started, i.e. whether the Aim animation sequence event fired.
+    bool mAimBeamActive = false;  // 0x178
 };
+KSYS_CHECK_SIZE_NX150(GuardianAimBeamWithAS, 0x180);
 
 }  // namespace uking::action
