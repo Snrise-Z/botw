@@ -35,6 +35,14 @@ public:
         Flag_UpdateEnabled = 1 << 0,
     };
 
+    /// Bits of mAnimFlags; the animation handlers set them as the transitions play.
+    enum AnimFlags : u8 {
+        AnimFlag_OpenStarted = 1 << 0,
+        AnimFlag_OpenEnded = 1 << 1,
+        AnimFlag_CloseStarted = 1 << 2,
+        AnimFlag_CloseEnded = 1 << 3,
+    };
+
     /// Sets whether the screen is updated.
     void setUpdateEnabled(bool enabled) {
         mFlags = enabled ? mFlags | Flag_UpdateEnabled : mFlags & ~Flag_UpdateEnabled;
@@ -105,11 +113,12 @@ protected:
     sead::PtrArray<nn::ui2d::AnimTransform> mAnimTransforms;  // 0x278
     nn::ui2d::AnimTransform* mAnimTransform = nullptr;        // 0x288
     u8 _290 = 0;                                              // 0x290
-    u8 _291 = 0;                                              // 0x291
-    u16 mFlags = 0;                                           // 0x292
-    u8 _294 = 0xff;                                           // 0x294
-    u8 _295 = 0;                                              // 0x295
-    u8 _296[2];                                               // 0x296
+    /// Bits set by the open/close start/end handlers as the screen's animation progresses.
+    u8 mAnimFlags = 0;  // 0x291
+    u16 mFlags = 0;     // 0x292
+    u8 _294 = 0xff;     // 0x294
+    u8 _295 = 0;        // 0x295
+    u8 _296[2];         // 0x296
     // Fixed-size array of controls; the buffer is only used as long as the screen lives.
     sead::PtrArray<Control> mControlArray;  // 0x298
     Control* mControlArrayBuffer[10];       // 0x2a8
