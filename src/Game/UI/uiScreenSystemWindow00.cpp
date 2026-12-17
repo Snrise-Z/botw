@@ -30,9 +30,6 @@ const sead::SafeString sMessageSet("LayoutMsg/SystemWindow_00");
 
 }  // namespace
 
-// NON_MATCHING: codegen only; the two secondary vtable pointers are materialised with offsets
-// 0x10 lower because the base class's declared virtual function list is incomplete. The primary
-// vtable pointer and all the member stores are identical.
 ScreenSystemWindow00::ScreenSystemWindow00() {}
 
 ScreenSystemWindow00::~ScreenSystemWindow00() {}

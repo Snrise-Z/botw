@@ -39,8 +39,15 @@ public:
     /// Sets up the buttons and their messages for @a mode. @a defaultMsg is unused; the messages
     /// are always looked up in the window's own message set. @a item is the item the commands
     /// apply to and may be null.
-    void setupButtonsForModeWithDefaultMsg(s32 mode, const sead::SafeString& defaultMsg,
-                                           PouchItem* item);
+    virtual void setupButtonsForModeWithDefaultMsg(s32 mode, const sead::SafeString& defaultMsg,
+                                                   PouchItem* item);
+
+    /// Sets up the buttons for @a mode from the given message ids. @a defaultMsg is unused. @a item
+    /// is the item the commands apply to and may be null.
+    virtual void setupButtonsForMode(s32 mode, const sead::SafeString& textId,
+                                     const sead::SafeString& button1Id,
+                                     const sead::SafeString& button2Id,
+                                     const sead::SafeString& defaultMsg, PouchItem* item);
 
     void setupOneButtonLayout(const eui::MessageString& text, const eui::MessageString& button);
     void setupTwoButtonLayout(const eui::MessageString& text, const eui::MessageString& button1,
