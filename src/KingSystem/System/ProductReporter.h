@@ -72,6 +72,21 @@ private:
     };
     KSYS_CHECK_SIZE_NX150(Block, 0xe480);
 
+public:
+    /// Returns the block at the given index of the ring buffer. Indexes that the reporter has not
+    /// written yet refer to the first block.
+    Block* getBlockByIndex(s32 index) {
+        if (static_cast<u32>(index) >= static_cast<u32>(mLength))
+            return mBuffer;
+
+        s32 buffer_index = mStart + index;
+        if (buffer_index >= mCapacity)
+            buffer_index -= mCapacity;
+
+        return &mBuffer[buffer_index];
+    }
+
+private:
     Block* mBuffer = nullptr;       // 0x08
     s32 mCapacity = 0;              // 0x10
     s32 mStart = 0;                 // 0x14

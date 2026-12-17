@@ -94,6 +94,26 @@ public:
     /// Copies a JPEG image into the save buffer and queues it for writing.
     bool saveJpegToFile(const sead::SafeString& name, const u8* data, s32 data_size,
                         s32 buffer_size);
+    /// Copies a track block file into the save buffer and queues it for writing.
+    /// The body (0x7100e0461c) has not been decompiled yet; only its signature is known.
+    bool saveTrackBlockFile(const sead::SafeString& name, const u8* data, s32 data_size,
+                            s32 buffer_size);
+
+    /// Loads the track block file at @a path into @a buffer.
+    /// The body (0x7100e04968) has not been decompiled yet; only its signature is known.
+    bool loadTrackBlockFile(const sead::SafeString& path, u8* buffer, s32 size);
+
+    /// Returns whether the file at @a path exists on the save file device.
+    /// The body (0x7100e0402c) has not been decompiled yet; only its signature is known.
+    bool fileExistsOnSaveDevice(const sead::SafeString& path);
+
+    /// Starts writing the save slot data for the given save slot number.
+    /// The body (0x7100e04144) has not been decompiled yet; only its signature is known.
+    bool beginSaveSlotWrite(s32 save_slot_number);
+
+    /// Stores the caption picture size in the save data buffer.
+    /// The body (0x7100e089f0) has not been decompiled yet; only its signature is known.
+    void setCaptionPictSize(s32 size);
 
     /// Registers the game save data resource factory and loads the save data format definition.
     void registerGameSavedataFactoryAndLoad();
@@ -128,8 +148,8 @@ private:
     void unloadResources();
 
     /// Save manager states used by the save/load sequences. Names are guesses.
-    void __auto1(bool x, const sead::SafeString& path);
-    void __auto2(bool x, const sead::SafeString& path);
+    void __auto1(s32 save_slot, const sead::SafeString& path);
+    void __auto2(s32 save_slot, const sead::SafeString& path);
     void __auto4();
     void __auto5();
     void __auto6(s32 save_slot);
@@ -159,7 +179,7 @@ private:
     sead::DelegateThread* mThread = nullptr;     // 0x30
     s32 mMode = 0;                               // 0x38
     u32 mSaveState = 0;                          // 0x3c
-    u32 _40 = 0;                                 // 0x40
+    u32 mLoadAttempts = 0;                       // 0x40
     sead::FixedSafeString<32> mSavePathAct;      // 0x48
     sead::FixedSafeString<32> mSavePath;         // 0x80
     u8 mSomeFlag = 0;                            // 0xb8
@@ -197,8 +217,10 @@ private:
     u32 _f88 = 0;                                // 0xf88
     bool _f8c = false;                           // 0xf8c
     u8 _f8d[3]{};                                // 0xf8d
-    u8* _f90 = nullptr;                          // 0xf90
-    TriggerParam* mParam = nullptr;              // 0xf98
+    u32 _f90 = 0;                                // 0xf90
+    /// The type of file that is currently loaded; set to 2 while option.sav is being loaded.
+    u32 mLoadFileType = 0;           // 0xf94
+    TriggerParam* mParam = nullptr;  // 0xf98
 
     /// Signals used by the save system to run its callbacks at the relevant points of the
     /// save/load sequence. Names are guesses.
