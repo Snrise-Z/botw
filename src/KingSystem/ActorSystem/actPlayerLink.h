@@ -12,30 +12,32 @@ class Actor;
 class ActorLinkConstDataAccess;
 
 /// Interface used to access the player actor from systems that must not depend on the player
-/// classes. The concrete implementation is provided by the player actor; only the virtuals used by
-/// other subsystems are named here, the remaining ones are unknown for now.
+/// classes. The concrete implementation is provided by the player actor. The virtuals that have a
+/// caller in this repo are named after the PlayerBase/Player overrides they dispatch to; the rest
+/// are named from the concrete implementation's vtable and are provisional because nothing here
+/// calls them.
 class PlayerLink {
 public:
     virtual bool getActorViaAccessor(ActorLinkConstDataAccess* accessor);
 
     /// Returns the controller the player's input is read from, or null if there is none.
     virtual sead::ControllerBase* getControllerBaseMaybe();
-    virtual void m2();
-    virtual void m3();
-    virtual void m4();
+    virtual void getPlayerNameOrDefault();
+    virtual void getHorseNameOrDefault();
+    virtual void getPlayerModelNameOrDefault();
     virtual void getSwordNameOrDefault(sead::BufferedSafeString* out);
     virtual void getShieldNameOrDefault(sead::BufferedSafeString* out);
     virtual void getBowNameOrDefault(sead::BufferedSafeString* out);
     virtual void getArmorNameOrDefault(s32 slot, sead::BufferedSafeString* out);
-    virtual void m9();
-    virtual void m10();
-    virtual void m11();
-    virtual void m12();
-    virtual void m13();
-    virtual void m14();
-    virtual void m15();
-    virtual void m16();
-    virtual void m17();
+    virtual void getEquippedSword();
+    virtual void getEquippedShield();
+    virtual void getEquippedBow();
+    virtual void getArmorActor();
+    virtual void getRagdollPhysics();
+    virtual void getRagdollPhysicsConstMaybe();
+    virtual void getHorseActor();
+    virtual void getEquippedArrowCount();
+    virtual void getRiddenHorseGear();
 
     virtual bool isRiding() const;
     virtual bool isDashing() const;
@@ -43,66 +45,66 @@ public:
     /// Returns whether the player is standing on ground that allows an event to start.
     virtual bool isGroundForEvent() const;
 
-    virtual void m22();
-    virtual void m23();
-    virtual void m24();
-    virtual void m25();
-    virtual void m26();
-    virtual void m27();
-    virtual void m28();
-    virtual void m29();
-    virtual void m30();
-    virtual void m31();
-    virtual void m32();
-    virtual void m33();
-    virtual void m34();
-    virtual void m35();
-    virtual void m36();
-    virtual void m37();
-    virtual void m38();
-    virtual void m39();
-    virtual void m40();
-    virtual void m41();
-    virtual void m42();
-    virtual void m43();
-    virtual void m44();
-    virtual void m45();
-    virtual void m46();
-    virtual void m47();
-    virtual void m48();
-    virtual void m49();
-    virtual void m50();
-    virtual void m51();
-    virtual void m52();
-    virtual void m53();
-    virtual void m54();
-    virtual void m55();
-    virtual void m56();
-    virtual void m57();
-    virtual void m58();
-    virtual void m59();
-    virtual void m60();
-    virtual void m61();
-    virtual void m62();
-    virtual void m63();
-    virtual void m64();
-    virtual void m65();
-    virtual void m66();
-    virtual void m67();
-    virtual void m68();
-    virtual void m69();
-    virtual void m70();
-    virtual void m71();
-    virtual void m72();
-    virtual void m73();
-    virtual void m74();
-    virtual void m75();
-    virtual void m76();
-    virtual void m77();
-    virtual void m78();
-    virtual void m79();
-    virtual void m80();
-    virtual void m81();
+    virtual void isSubjectiveView();
+    virtual void isSquatting();
+    virtual void isChargingBow();
+    virtual void isBowEquipmentType();
+    virtual void isSwimming();
+    virtual void isParagliderOut();
+    virtual void isKokkoGlide();
+    virtual void isCarrying();
+    virtual void isOnLadder();
+    virtual void isCutShieldRide();
+    virtual void isClimbingWaterFall();
+    virtual void getWaterFallClimbHeight();
+    virtual void updateArmorEffects();
+    virtual void isRidingWeaponOrItemActionMaybe();
+    virtual void getDeltaFrame();
+    virtual void isJumpButtonTrig();
+    virtual void isJumpButtonHold();
+    virtual void isRideAButtonReleaseMaybe();
+    virtual void isRideLButtonReleaseMaybe();
+    virtual void isDismountRequested();
+    virtual void isInAirAfterLeavingMountMaybe();
+    virtual void isInDeadState();
+    virtual void getRiddenMotorcycleVec1178AndFlag();
+    virtual void isGuardianTargetingPlayerMaybe();
+    virtual void isIndoor();
+    virtual void isInIndoorPaletteArea();
+    virtual void isInNoMotorcycleIndoorArea();
+    virtual void setExtraDamage();
+    virtual void decreaseStaminaPerSecond();
+    virtual void decreaseStaminaForAction();
+    virtual void resetEnergyAutoRecoverInvalidTime();
+    virtual void isStaminaExhausted();
+    virtual void isLifeZero();
+    virtual void stillAlive();
+    virtual void isDyingOrRespawning();
+    virtual void isRespawnFadedOutMaybe();
+    virtual void canReviveWithFairy();
+    virtual void isHanging();
+    virtual void isClimbing();
+    virtual void getClimbJumpEnergyRate();
+    virtual void requestDisableHeadLookAt();
+    virtual void showRainSlipperyWallTip();
+    virtual void showCannotGoAnyFarther();
+    virtual void showCannotGoAnyFarther2();
+    virtual void shouldReleaseClimbMaybe();
+    virtual void isInFireContact();
+    virtual void isEnergyBelowTiredValue();
+    virtual void isRestartPosUpdatedThisFrame();
+    virtual void getPlayerPosForPostCalc();
+    virtual void getXluZPrePassId();
+    virtual void requestAlignToRiderAttachBone();
+    virtual void getQuietnessEffectValue();
+    virtual void getDamageColor();
+    virtual void getXluAlpha();
+    virtual void getWarpEffectValue();
+    virtual void getChemicalIceRatio();
+    virtual void isInUpdraft();
+    virtual void setPlayerStateToUnequipAndWait();
+    virtual void getCharacterFormIdx();
+    virtual void getCrouchingCharacterFormIdx();
 
     /// Returns the player actor, or null if it no longer exists.
     virtual Actor* getPlayer();
