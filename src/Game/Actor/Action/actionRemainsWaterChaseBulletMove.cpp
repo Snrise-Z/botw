@@ -88,7 +88,7 @@ void RemainsWaterChaseBulletMove::updateChaseVelocity() {
 }
 
 // NON_MATCHING: register allocation and stack slot assignment differ (one extra callee-saved
-// double register is used); every value and call is identical.
+// double register is used); the operations performed and the functions called are the same.
 bool RemainsWaterChaseBulletMove::updateChaseVelocityTowardPlayer(sead::Vector3f* velocity) {
     ksys::act::ActorLinkConstDataAccess player;
     if (!uking::act::PlayerInfo::getPlayerMaybe(&player))
@@ -144,9 +144,10 @@ bool RemainsWaterChaseBulletMove::updateChaseVelocityTowardPlayer(sead::Vector3f
     return true;
 }
 
-// NON_MATCHING: register allocation and instruction scheduling differ (the compiler interleaves
-// the target position and distance computations and keeps the rotated offset in different
-// registers); every value and call is identical.
+// NON_MATCHING: register allocation, stack slot assignment and instruction scheduling differ
+// (the direction components are held in different callee-saved registers and the target-position
+// and distance computations are interleaved in a different order); the operations performed and
+// the functions called are the same.
 bool RemainsWaterChaseBulletMove::calcChaseTargetPos(sead::Vector3f* pos) {
     if (!pos)
         return false;
@@ -199,11 +200,10 @@ bool RemainsWaterChaseBulletMove::calcChaseTargetPos(sead::Vector3f* pos) {
     }
 
     sead::Vector3f target = player_pos;
-    // Offset the aim point along the horizontal chase direction.  The Z offset uses the X
-    // component of the direction as well; this matches the original.
+    // Offset the aim point along the horizontal chase direction.
     target.y += dir.y * *mDepthOffset_s;
     target.x += dir.x * *mDepthOffset_s;
-    target.z += dir.x * *mDepthOffset_s;
+    target.z += dir.z * *mDepthOffset_s;
     target += offset;
 
     const f32 dist = sead::Mathf::sqrt(sead::Mathf::square(bullet_pos.x - player_pos.x) +
