@@ -41,6 +41,9 @@ public:
     /// Reads back the GPU counter at the given query slot and returns whether it is non-zero.
     bool getZPassCount(u64* out, s32 index) const;
 
+    /// The query buffer that the conditional render enable test reads its address from.
+    const NVNbuffer& getBufferObj() const { return mBuffer; }
+
     /// The data of one occlusion query slot.
     class QueryData;
 
