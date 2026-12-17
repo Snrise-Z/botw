@@ -107,6 +107,8 @@ public:
                                  Resolution resolution) const;
 
 private:
+    friend class ModelSceneBuffer;
+
     /// Set while the material ID buffer still has to be cleared before it is used.
     bool mNeedsClearMaterialId = false;  // 0x008
     /// One bit per pre-shading buffer that has been rendered.
@@ -121,10 +123,14 @@ private:
     agl::TextureData* mMaterialIdExpandTexture;              // 0x1f68
     sead::Color4f _1f70;                                     // 0x1f70
     u8 mMaterialIdMask[4];                                   // 0x1f80
-    u32 _1f84;                                               // 0x1f84
-    u32 _1f88;                                               // 0x1f88
-    u32 _1f8c;                                               // 0x1f8c
-    u32 _1f90;                                               // 0x1f90
+    /// The render option of the opaque pass: four channel bits per colour target of the G-Buffer.
+    u32 mOpaRenderOption;                                    // 0x1f84
+    /// The blend mask of the opaque pass.
+    u32 mOpaBlendMask;                                       // 0x1f88
+    /// The render option of the translucent pass: four channel bits per colour target.
+    u32 mXluRenderOption;                                    // 0x1f8c
+    /// The blend mask of the translucent pass.
+    u32 mXluBlendMask;                                       // 0x1f90
     u32 _1f94;                                               // 0x1f94
     Buffer mPreShadingBuffers[6];                            // 0x1f98
     Texture mPreShadingTextures[6];                          // 0x2928
