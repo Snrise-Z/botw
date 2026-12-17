@@ -52231,7 +52231,7 @@ Address,Quality,Size,Name
 0x0000007100850044,U,000004,uking::act::PlayerBase::setExtraDamageViaIPlayer
 0x0000007100850048,U,000004,uking::act::PlayerBase::decreaseStaminaPerSecondViaIPlayer
 0x000000710085004c,U,000004,uking::act::PlayerBase::decreaseStaminaForActionViaIPlayer
-0x0000007100850050,U,000004,uking::act::PlayerBase::resetStaminaRecoverDelayViaIPlayer
+0x0000007100850050,U,000004,uking::act::PlayerBase::resetEnergyAutoRecoverInvalidTimeViaIPlayer
 0x0000007100850054,U,000008,uking::act::PlayerBase::isStaminaExhaustedViaIPlayer
 0x000000710085005c,U,000008,uking::act::PlayerBase::isLifeZeroViaIPlayer
 0x0000007100850064,U,000008,uking::act::PlayerBase::stillAliveViaIPlayer

@@ -56,8 +56,8 @@ public:
     /// Returns the number of arrows the player currently has equipped.
     virtual s32 getEquippedArrowCount() const;
 
-    /// Returns whether the player is riding a horse. The player does not override this virtual in
-    /// the original, so its default implementation always returns false.
+    /// Returns whether the player is riding a horse. The player's implementation of this virtual
+    /// is a stub that always returns false in the original.
     virtual bool isRidingHorseMaybe() const;
 
     virtual bool isRiding() const;
