@@ -19,9 +19,6 @@ public:
 
     void* getUserData() override;
 
-private:
-    static constexpr u32 cMessageType = 0x0800005d;
-
     /// Data attached to outgoing messages. It is written by the sender's owner while holding
     /// mLock and read by the receiver.
     struct Payload {
@@ -29,6 +26,9 @@ private:
         /* 0x30 */ s32 mRestDistTime;
         /* 0x34 */ uking::act::SpinLock mLock;
     };
+
+private:
+    static constexpr u32 cMessageType = 0x0800005d;
 
     // 0x18
     Payload mPayload;

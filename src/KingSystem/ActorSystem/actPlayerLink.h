@@ -1,10 +1,17 @@
 #pragma once
 
+#include <basis/seadTypes.h>
+#include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
 namespace sead {
+class Color4f;
 class ControllerBase;
-}
+}  // namespace sead
+
+namespace uking::act {
+class PlayerRagdollPhysics;
+}  // namespace uking::act
 
 namespace ksys::act {
 
@@ -12,30 +19,46 @@ class Actor;
 class ActorLinkConstDataAccess;
 
 /// Interface used to access the player actor from systems that must not depend on the player
-/// classes. The concrete implementation is provided by the player actor; only the virtuals used by
-/// other subsystems are named here, the remaining ones are unknown for now.
+/// classes. The concrete implementation is provided by the player actor.
+///
+/// The virtual functions below are declared in vtable order; the names are the names the player
+/// actor uses for its implementations (PlayerBase).
 class PlayerLink {
 public:
     virtual bool getActorViaAccessor(ActorLinkConstDataAccess* accessor);
 
     /// Returns the controller the player's input is read from, or null if there is none.
     virtual sead::ControllerBase* getControllerBaseMaybe();
-    virtual void m2();
-    virtual void m3();
-    virtual void m4();
+
+    // The original leaves these three virtuals unimplemented and nothing in the decompiled code
+    // calls them; the names are inferred from the event system being the main user of the
+    // interface.
+    virtual void onEventStart();
+    virtual void onEventEnd();
+    virtual void onEventCancel();
+
     virtual void getSwordNameOrDefault(sead::BufferedSafeString* out);
     virtual void getShieldNameOrDefault(sead::BufferedSafeString* out);
     virtual void getBowNameOrDefault(sead::BufferedSafeString* out);
     virtual void getArmorNameOrDefault(s32 slot, sead::BufferedSafeString* out);
-    virtual void m9();
-    virtual void m10();
-    virtual void m11();
-    virtual void m12();
-    virtual void m13();
-    virtual void m14();
-    virtual void m15();
-    virtual void m16();
-    virtual void m17();
+
+    /// Returns the equipment actor for the given slot, or null if it does not exist.
+    virtual Actor* getEquippedSword() const;
+    virtual Actor* getEquippedShield() const;
+    virtual Actor* getEquippedBow() const;
+    virtual Actor* getArmorActor() const;
+
+    virtual uking::act::PlayerRagdollPhysics* getRagdollPhysics() const;
+    virtual const uking::act::PlayerRagdollPhysics* getRagdollPhysicsConstMaybe() const;
+
+    /// Returns the horse the player is riding, or null if there is none.
+    virtual Actor* getHorseActor() const;
+    /// Returns the number of arrows the player currently has equipped.
+    virtual s32 getEquippedArrowCount() const;
+
+    /// Returns whether the player is riding a horse. The player's implementation of this virtual
+    /// is a stub that always returns false in the original.
+    virtual bool isRidingHorseMaybe() const;
 
     virtual bool isRiding() const;
     virtual bool isDashing() const;
@@ -43,66 +66,76 @@ public:
     /// Returns whether the player is standing on ground that allows an event to start.
     virtual bool isGroundForEvent() const;
 
-    virtual void m22();
-    virtual void m23();
-    virtual void m24();
-    virtual void m25();
-    virtual void m26();
-    virtual void m27();
-    virtual void m28();
-    virtual void m29();
-    virtual void m30();
-    virtual void m31();
-    virtual void m32();
-    virtual void m33();
-    virtual void m34();
-    virtual void m35();
-    virtual void m36();
-    virtual void m37();
-    virtual void m38();
-    virtual void m39();
-    virtual void m40();
-    virtual void m41();
-    virtual void m42();
-    virtual void m43();
-    virtual void m44();
-    virtual void m45();
-    virtual void m46();
-    virtual void m47();
-    virtual void m48();
-    virtual void m49();
-    virtual void m50();
-    virtual void m51();
-    virtual void m52();
-    virtual void m53();
-    virtual void m54();
-    virtual void m55();
-    virtual void m56();
-    virtual void m57();
-    virtual void m58();
-    virtual void m59();
-    virtual void m60();
-    virtual void m61();
-    virtual void m62();
-    virtual void m63();
-    virtual void m64();
-    virtual void m65();
-    virtual void m66();
-    virtual void m67();
-    virtual void m68();
-    virtual void m69();
-    virtual void m70();
-    virtual void m71();
-    virtual void m72();
-    virtual void m73();
-    virtual void m74();
-    virtual void m75();
-    virtual void m76();
-    virtual void m77();
-    virtual void m78();
-    virtual void m79();
-    virtual void m80();
-    virtual void m81();
+    virtual bool isSubjectiveView() const;
+    virtual bool isSquatting() const;
+    virtual bool isChargingBow() const;
+    virtual bool isBowEquipmentType() const;
+    virtual bool isSwimming() const;
+    virtual bool isParagliderOut() const;
+    virtual bool isKokkoGlide() const;
+    virtual bool isCarrying() const;
+    virtual bool isOnLadder() const;
+    virtual bool isCutShieldRide() const;
+    virtual bool isClimbingWaterFall() const;
+
+    /// Returns the height of the waterfall the player is currently climbing.
+    virtual f32 getWaterFallClimbHeightMaybe() const;
+
+    virtual void updateArmorEffects();
+    virtual bool isRidingWeaponOrItemActionMaybe() const;
+    virtual f32 getDeltaFrame() const;
+    virtual bool isJumpButtonTrig() const;
+    virtual bool isJumpButtonHold() const;
+    virtual bool isRideAButtonReleaseMaybe() const;
+    virtual bool isRideLButtonReleaseMaybe() const;
+    virtual bool isDismountRequested() const;
+    virtual bool isInAirAfterLeavingMountMaybe() const;
+    virtual bool isInDeadState() const;
+    virtual void getRiddenMotorcycleVec1178AndFlag();
+    virtual bool isGuardianTargetingPlayerMaybe() const;
+    virtual bool isIndoor() const;
+    virtual bool isInIndoorPaletteArea() const;
+    virtual bool isInNoMotorcycleIndoorArea() const;
+
+    virtual void setExtraDamage(s32 damage);
+    virtual void decreaseStaminaPerSecond();
+    virtual void decreaseStaminaForAction();
+    virtual void resetEnergyAutoRecoverInvalidTime();
+    virtual bool isStaminaExhausted() const;
+    virtual bool isLifeZero() const;
+    virtual bool stillAlive() const;
+    virtual bool isDyingOrRespawning() const;
+    virtual bool isRespawnFadedOutMaybe() const;
+    virtual bool canReviveWithFairy() const;
+    virtual bool isHanging() const;
+    virtual bool isClimbing() const;
+
+    /// Returns the amount of stamina jumping off a climb costs.
+    virtual f32 getClimbJumpEnergyRate() const;
+
+    virtual void requestDisableHeadLookAt();
+    virtual void showRainSlipperyWallTip();
+    virtual void showCannotGoAnyFarther();
+    virtual void showCannotGoAnyFarther2();
+    virtual bool shouldReleaseClimbMaybe() const;
+    virtual bool isInFireContact() const;
+    virtual bool isEnergyBelowTiredValue() const;
+    virtual bool isRestartPosUpdatedThisFrame() const;
+
+    virtual sead::Vector3f& getPlayerPosForPostCalc();
+    virtual Actor* getActorDirect();
+    virtual void requestAlignToRiderAttachBone();
+
+    virtual f32 getQuietnessEffectValue() const;
+    virtual sead::Color4f& getDamageColor();
+    virtual f32 getModelOpacity() const;
+    virtual f32 getWarpEffectValue() const;
+    virtual f32 getChemicalIceRatio() const;
+    virtual bool isInUpdraft() const;
+
+    virtual void setPlayerStateToUnequipAndWait();
+    virtual s32 getCharacterFormIdx() const;
+    virtual s32 getCrouchingCharacterFormIdx() const;
 
     /// Returns the player actor, or null if it no longer exists.
     virtual Actor* getPlayer();

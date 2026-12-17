@@ -244,7 +244,7 @@ public:
     // 0x0000007100f8e110
     void removeFromWorldImmediatelyAndResetLinks();
     // 0x0000007100f8e3fc
-    void x_11(void* arg);
+    void addToWorldImmediately(void* arg);
 
     CollisionInfo* getCollisionInfo() const { return mCollisionInfo; }
     void setCollisionInfo(CollisionInfo* info);
@@ -530,7 +530,7 @@ public:
     void clearIgnoreNormalForImpulse(bool clear);
     bool isIgnoreNormalForImpulseOff() const;
 
-    void setMagneMassScalingTarget(bool set);
+    void setMagneMassScalingTargetFlag(bool set);
     bool isMagneMassScalingTarget() const;
 
     bool isSensor() const { return mFlags.isOn(Flag::IsSensor); }
@@ -559,9 +559,9 @@ public:
 
     bool hasConstraintWithUserData();
     // 0x0000007100f94e80
-    bool x_103(int a);
+    bool isConstrainedToNonDynamicBody(int max_depth);
     // 0x0000007100f94f18
-    bool x_104(RigidBody* other_body, int a, int b);
+    bool isConstrainedToNonDynamicBodyImpl(RigidBody* origin, int depth, int max_depth);
     // 0x0000007100f950ac
     /// Returns whether one of the bodies this body is currently colliding with has the
     /// MagneMassScalingRemoved contact flag set on its motion accessor.
@@ -577,7 +577,7 @@ public:
     void clearHasCollision(bool clear);
     void clearKeepActive(bool clear);
     // 0x0000007100f95f8c
-    void x_114(bool unk);
+    void setMagneMassScalingTarget(bool set);
 
     void lock();
     void lock(AlsoLockWorld also_lock_world);
@@ -611,7 +611,8 @@ protected:
     /// @return the new shape to use for the Havok rigid body or null to keep the current hkpShape
     virtual const hkpShape* getNewHavokShape_();
 
-    virtual void* m11();
+    /// The Havok shape used by the rigid body, or null if the body does not have one.
+    virtual void* getHavokShape_();
 
     /// @return the new scale
     virtual float updateScale_(float scale, float old_scale);

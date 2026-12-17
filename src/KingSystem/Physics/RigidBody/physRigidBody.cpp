@@ -1892,7 +1892,7 @@ bool RigidBody::isIgnoreNormalForImpulseOff() const {
     return !getEntityMotionAccessor()->hasFlag(RigidBodyMotionEntity::Flag::IgnoreNormalForImpulse);
 }
 
-void RigidBody::setMagneMassScalingTarget(bool set) {
+void RigidBody::setMagneMassScalingTargetFlag(bool set) {
     if (!isEntity() || !mMotionAccessor)
         return;
     getEntityMotionAccessor()->changeFlag(RigidBodyMotionEntity::Flag::MagneMassScalingTarget, set);
@@ -2017,7 +2017,7 @@ void RigidBody::processUpdateRequests(void* data, void* data2) {
         mMotionFlags.reset(MotionFlag::BodyAddRequested);
         mMotionFlags.reset(MotionFlag::BodyRemovalRequested);
     } else if (mMotionFlags.isOn(MotionFlag::BodyAddRequested)) {
-        x_11(data);
+        addToWorldImmediately(data);
         mMotionFlags.reset(MotionFlag::BodyAddRequested);
     }
 
@@ -2085,7 +2085,7 @@ const hkpShape* RigidBody::getNewHavokShape_() {
     return nullptr;
 }
 
-void* RigidBody::m11() {
+void* RigidBody::getHavokShape_() {
     return nullptr;
 }
 
@@ -2211,7 +2211,7 @@ void RigidBody::onInvalidParameter(int code) {
 
 void RigidBody::notifyUserTag(int code) {
     if (mUserTag)
-        mUserTag->m7(this, code);
+        mUserTag->onInvalidParameter(this, code);
 }
 
 void RigidBody::updateDeactivation() {
