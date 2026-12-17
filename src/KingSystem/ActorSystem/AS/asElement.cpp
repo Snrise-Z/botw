@@ -4,7 +4,7 @@ namespace ksys::as {
 
 Element::Element() = default;
 
-f32 Element::m4() {
+f32 Element::getFrame() {
     return 0.0f;
 }
 

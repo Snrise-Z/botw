@@ -212,13 +212,13 @@ EventFlowMgr::ActorSlot* EventFlowMgr::findFreeActorSlot(act::Actor* actor) {
     return slot;
 }
 
-bool EventFlowMgr::loadEventResourceForAllEventFlows(bool arg) {
+bool EventFlowMgr::loadEventResourceForAllEventFlows(bool wait) {
     bool all_loaded = true;
 
     for (s32 i = 0; i < mEventFlows.size(); ++i) {
         EventFlow& flow = mEventFlows[i];
         if (flow.mState != 0)
-            all_loaded &= flow.loadEventResource(arg);
+            all_loaded &= flow.loadEventResource(wait);
     }
 
     return all_loaded;
