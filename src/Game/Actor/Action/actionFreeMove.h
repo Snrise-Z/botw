@@ -33,12 +33,16 @@ protected:
     void setMoveSpeedMaybe(f32 speed);
 
     /// Position the actor was at when the move started.
-    /* 0x1c */ sead::Vector3f mStartPosition{};
+    /* 0x1c */ sead::Vector3f mStartPosition;
     /// Direction the actor is being moved in.
-    /* 0x28 */ sead::Vector3f mDirection{};
+    /* 0x28 */ sead::Vector3f mDirection;
     /* 0x34 */ ksys::VFRValue mSpeed{};
-    // 0x40: not modelled yet
-    u8 _40[0x20];
+    // 0x40: movement state not modelled yet
+    u64 _40{};
+    u64 _48{};
+    u64 _50{};
+    u32 _58{};
+    u32 _5c;
     // static_param at offset 0x60
     const float* mSpeed_s{};
     // static_param at offset 0x68
