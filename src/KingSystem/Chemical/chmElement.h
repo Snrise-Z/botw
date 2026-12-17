@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadMatrix.h>
 #include "KingSystem/Chemical/chmElementBase.h"
 #include "KingSystem/Chemical/chmElementName.h"
 #include "KingSystem/Chemical/chmElementUserTag.h"
@@ -21,41 +22,41 @@ public:
     Element(const ElementName& name, sead::Heap* heap, bool flag);
     ~Element() override;
 
-    virtual void m2() override;
-    virtual void m3() override;
-    virtual void m4() override;
-    virtual void m5() override;
-    virtual void m6() override;
-    virtual void m7() override;
-    virtual void m8() override;
-    virtual bool m9() override;
-    virtual void m10() override;
-    virtual void m11() override;
-    virtual void m12() override;
-    virtual void m13() override;
-    virtual void m14() override;
-    virtual void m15() override;
-    virtual void m16() override;
-    virtual void m17() override;
-    virtual bool m18() override;
-    virtual void m19() override;
-    virtual void m20() override;
-    virtual void m21() override;
-    virtual void m22() override;
-    virtual void m23() override;
-    virtual void m24() override;
-    virtual void m25() override;
-    virtual u32 m26() override;
-    virtual void m29() override;
-    virtual void m30() override;
-    virtual void m31() override;
-    virtual void m32() override;
-    virtual void m33() override;
-    virtual void m34() override;
-    virtual void m35() override;
-    virtual void m36() override;
-    virtual void m37() override;
-    virtual void m38() override;
+    void updateOwnerCenter() override;
+    void m3() override;
+    void setTransform(const sead::Matrix34f& matrix) override;
+    void getTransform(sead::Matrix34f* matrix) const override;
+    const sead::Vector3f& getCenter() const override;
+    f32 m7() override;
+    void m8() override;
+    bool m9() override;
+    bool isAddedToWorld() const override;
+    void updateDebugColor() override;
+    void m12() override;
+    void m13() override;
+    void m14() override;
+    void m15() override;
+    void m16() override;
+    void m17() override;
+    bool m18() override;
+    void m19() override;
+    void m20() override;
+    void m21() override;
+    f32 getVolume() const override;
+    f32 m23() override;
+    f32 getRadius() const override;
+    s32 m25() const override;
+    u32 m26() override;
+    void m29() override;
+    void removeFromWorld() override;
+    void removeFromWorldAndResetLinks() override;
+    void m32() override;
+    void m33() override;
+    void m34() override;
+    void m35() override;
+    void m36() override;
+    void m37() override;
+    void m38() override;
 
     /// Registers the element with the chemical world.
     void emitWrap(const ElementName& name, World* world);
