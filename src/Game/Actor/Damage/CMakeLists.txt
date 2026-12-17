@@ -23,6 +23,7 @@ target_sources(uking PRIVATE
     actDamageMgrWeapon.h
     actDamageReactionTable.cpp
     actDamageReactionTable.h
+    actDamageStatus.cpp
     actDamageStatus.h
     actDefenselessDamageCallback.h
     actIgnoreSmallHitDamageCallback.h
