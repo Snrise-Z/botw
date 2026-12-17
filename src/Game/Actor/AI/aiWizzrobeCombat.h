@@ -34,8 +34,8 @@ protected:
     bool checkNearTargetWithRandomRoll();
     void changeToWeaponAttack();
     void changeToMove();
-    void requestCreateSummonActor();
-    s32 selectRandomSummonActor() const;
+    // Inlined into enter_ in the original, where the two copies share their tail.
+    KSYS_ALWAYS_INLINE void requestCreateSummonActor();
 
     // static_param at offset 0x38
     const int* mWeatherMagicRate_s{};

@@ -82,10 +82,10 @@ void WizzrobeCombat::loadSummonActorInfo() {
     }
 }
 
-// NON_MATCHING: the modulo by the summon actor entry count (which is provably 1 or 2) is
-// strength-reduced to a bitwise AND instead of a division, and the entry count itself folds the
-// first entry's check into the value; the register allocation and frame size follow from that. The
-// computed index is identical.
+// NON_MATCHING: the entry count is if-converted into conditional selects instead of a
+// conditional-set plus a conditional-increment, and the modulo by that count is strength-reduced to
+// a bitwise AND, so the frame is also smaller by one saved register. Every branch, load and call is
+// in the same order and the computed index is identical.
 void WizzrobeCombat::enter_(ksys::act::ai::InlineParamPack* params) {
     mWeatherMagicRequested = false;
 
@@ -118,37 +118,35 @@ void WizzrobeCombat::enter_(ksys::act::ai::InlineParamPack* params) {
     changeToMove();
 }
 
-void WizzrobeCombat::requestCreateSummonActor() {
-    const s32 idx = selectRandomSummonActor();
-    if (idx < 0)
+KSYS_ALWAYS_INLINE inline void WizzrobeCombat::requestCreateSummonActor() {
+    s32 num_entries = 0;
+    for (const auto& info : mSummonActorInfos)
+        num_entries += !info.mName.isEmpty();
+
+    if (mSummonActorInfos[0].mName.isEmpty())
+        return;
+    if (num_entries < 1)
         return;
 
-    mCurrentSummonInfo = &mSummonActorInfos[idx];
-    ksys::act::ActorCreator::instance()->requestCreateActor(
-        mSummonActorInfos[idx].mName.cstr(),
-        ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), &mSummonHandle, nullptr, nullptr,
-        1);
-}
-
-s32 WizzrobeCombat::selectRandomSummonActor() const {
-    if (mSummonActorInfos[0].mName.isEmpty())
-        return -1;
-
-    s32 num_entries = 0;
-    for (const auto& info : mSummonActorInfos) {
-        if (!info.mName.isEmpty())
-            ++num_entries;
-    }
-
     s32 idx = (sead::GlobalRandom::instance()->getU32() & 0x7fffffff) % num_entries;
-    for (s32 i = 0; i < 2; ++i) {
+    s32 chosen = -1;
+    for (s32 i = 0; i < mSummonActorInfos.size(); ++i) {
         if (mSummonActorInfos[i].mName.isEmpty())
             continue;
-        if (idx == 0)
-            return i;
+        if (idx == 0) {
+            chosen = i;
+            break;
+        }
         --idx;
     }
-    return -1;
+    if (chosen < 0)
+        return;
+
+    mCurrentSummonInfo = &mSummonActorInfos[chosen];
+    ksys::act::ActorCreator::instance()->requestCreateActor(
+        mSummonActorInfos[chosen].mName.cstr(),
+        ksys::act::ActorHeapUtil::instance()->getBaseProcHeap(), &mSummonHandle, nullptr, nullptr,
+        1);
 }
 
 bool WizzrobeCombat::checkNearTargetWithRandomRoll() {
