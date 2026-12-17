@@ -12,6 +12,6 @@ void ActorReaction::preCalc() {}
 
 void ActorReaction::postCalc() {}
 
-void ActorReaction::m148() {}
+void ActorReaction::nullsub_7100EBF718() {}
 
 }  // namespace ksys::reaction

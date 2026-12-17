@@ -81,27 +81,36 @@ public:
     virtual bool hasParentActor();
     virtual bool isParentEqualToById(BaseProc* proc);
     virtual bool isParentEqual(const BaseProcLink& link);
-    virtual void m153();
-    virtual void m154();
-    virtual void m155();
-    virtual void m156();
+    /// @return whether the weapon is currently being held.
+    virtual bool isHeld();
+    virtual bool isParentActorValidMaybe();
+    virtual bool isParentPlayerGrabHoldMaybe();
+    virtual bool isParentPlayerSquatting();
     /// @return whether the weapon is held by the player (i.e. its parent is a player actor).
     virtual bool isParentPlayer();
-    virtual void m158();
-    virtual const sead::SafeString& m159() const;
-    virtual const sead::SafeString& m160() const;
-    virtual bool m161() const;
-    virtual void m162();
-    virtual void m163();
-    virtual void m164();
-    virtual void m165();
-    virtual void m166();
-    virtual void m167();
-    virtual void m168();
-    virtual void m169();
-    virtual void m170();
-    virtual void m171();
-    virtual void m172();
+    /// @return whether the weapon is held by an NPC.
+    virtual bool isParentNpc();
+    /// @return the name of the actor spawned by spawnExtraActor1().
+    virtual const sead::SafeString& getSpawnedActorName1() const;
+    /// @return the name of the actor spawned by spawnExtraActor2().
+    virtual const sead::SafeString& getSpawnedActorName2() const;
+    /// @return whether the extra actor link has been set.
+    virtual bool hasExtraActor() const;
+    virtual void getExtraActor1Maybe();
+    virtual void getExtraActor2Maybe();
+    virtual void getNodeNameMaybe();
+    /// Returns the rotation the weapon is equipped with, relative to its parent.
+    virtual void getEquipRotOffset();
+    /// Returns the translation the weapon is equipped with, relative to its parent.
+    virtual void getEquipTransOffset();
+    /// Returns the rotation the weapon is held with, relative to its parent.
+    virtual void getHoldRotOffset();
+    /// Returns the translation the weapon is held with, relative to its parent.
+    virtual void getHoldTransOffset();
+    virtual void getParentEquipRotOffsetMaybe();
+    virtual void getParentEquipTransOffsetMaybe();
+    virtual void getParentHoldRotOffsetMaybe();
+    virtual void getParentHoldTransOffsetMaybe();
     virtual bool equip(s32 index, BaseProc* actor, const char* node_name, const char* pod_node_name,
                        bool a, bool b);
     /// Unequips the weapon from its parent actor and clears its parent link.
@@ -109,91 +118,91 @@ public:
     /// Drops the weapon, detaching it from its parent actor and queueing it for the physical
     /// drop at @a pos.
     virtual bool drop(const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
-    virtual void m176();
-    virtual void m177();
-    virtual void m178();
-    virtual void m179();
-    virtual void m180();
-    virtual void m181();
-    virtual bool m182();
-    virtual bool m183();
+    virtual void requestDropAtPos();
+    virtual void requestPorchDrop();
+    virtual void requestThrowWithRawVelocity();
+    virtual void clearParentMaybe();
+    virtual void setParentActorMaybe();
+    virtual void notifyPlayerWeaponBroken();
+    virtual bool onEquippedMaybe();
+    virtual bool isFlagBit3Maybe();
     virtual bool isBowChargeActive();
-    virtual bool m185();
-    virtual bool m186();
-    virtual bool m187();
+    virtual bool isStateEquippedMaybe();
+    virtual bool isDamageCalcDelegatedToParent();
+    virtual bool isDropPending();
     virtual bool isUnequipping();
-    virtual bool m189();
-    virtual bool m190();
-    virtual bool m191();
-    virtual bool m192();
-    virtual bool m193();
-    virtual bool m194();
-    virtual bool m195();
-    virtual bool m196();
-    virtual bool m197();
-    virtual void m198();
+    virtual bool isStateHeldMaybe();
+    virtual bool isStateUnattachedMaybe();
+    virtual bool isState4Maybe();
+    virtual bool isDropFromHand();
+    virtual bool isDropFlagMaybe();
+    virtual bool isUnequippingMaybe();
+    virtual bool isParentGuardianMini();
+    virtual bool hasParamFlagMaybe();
+    virtual bool getBindMyNodeName();
+    virtual void applyEquipRequestMaybe();
     virtual bool m199_drop();
-    virtual void m200();
-    virtual void m201();
-    virtual void m202(bool on);
-    virtual bool m203();
-    virtual bool m204();
-    virtual bool m205();
-    virtual void m206();
-    virtual void m207();
-    virtual void m208();
-    virtual void m209(sead::Vector3f& vec);
-    virtual bool m210();
-    virtual void m211();
-    virtual void m212();
-    virtual void m213();
-    virtual void m214();
-    virtual void m215();
-    virtual void m216();
-    virtual void m217();
-    virtual void m218();
-    virtual bool m219();
-    virtual void m220();
-    virtual phys::RigidBody* m221();
-    virtual void m222();
-    virtual void m223();
+    virtual void detachFromParent();
+    virtual void setNodeNameMaybe();
+    virtual void setEquipFlagMaybe(bool on);
+    virtual bool isEquipFlagSetMaybe();
+    virtual bool isActiveEventDemo000To002();
+    virtual bool shouldUpdateThrowBodyMaybe();
+    virtual void onPickedUp();
+    virtual void onThrown();
+    virtual void onReleased();
+    virtual void setThrowVelocity(sead::Vector3f& vec);
+    virtual bool isAlwaysFalseMaybe();
+    virtual bool isOnGround_();  // the weapon-specific ground test, distinct from Actor::isOnGround
+    virtual bool isBgGroundHit();
+    virtual bool isPlayerControlled();
+    virtual bool hasChemicalEnergyForUse();
+    virtual void setWakeUpState();
+    virtual bool isShieldStowedOnPlayer();
+    virtual void getParentPlayerEquipNodeName();
+    virtual bool isFireGuarding();
+    virtual bool isMasterSword();
+    virtual void masterSwordReturnToForest();
+    virtual phys::RigidBody* getThrowRigidBody();
+    virtual bool hasNockedArrow();
+    virtual s32 getArrowCount();
     // Keeps Actor::getScale() visible next to the out-parameter overload.
     using Actor::getScale;
     /// Writes the scale the weapon is displayed with into @a out_scale. The default is unscaled.
     virtual void getScale(sead::Vector3f& out_scale);
-    virtual bool m225();
-    virtual bool m226();
-    virtual void m227();
-    virtual void m228();
-    virtual void m229();
-    virtual void m230();
-    virtual void m231();
-    virtual void m232();
-    virtual void m233();
-    virtual void m234();
+    virtual bool isFlagFD8Maybe();
+    virtual bool getParentValueMaybe();
+    virtual bool hasHoldOffsetChanged();
+    virtual void onHolderDeleteRequested();
+    virtual void updateLifeAndSetBrokenFlag();
+    virtual bool isWeaponType0Or1Or2();
+    virtual bool isSmallSword();
+    virtual bool isLargeSword();
+    virtual bool isSpear();
+    virtual bool isShield();
     /// @return whether the weapon is a bow.
     virtual bool isBow();
     virtual bool isThrowingWeapon();
-    virtual void m237();
-    virtual void m238();
-    virtual bool m239();
-    virtual void m240();
-    virtual void m241();
-    virtual void m242();
-    virtual void m243();
-    virtual void m244();
-    virtual void m245();
-    virtual void m246();
-    virtual void m247();
-    virtual void m248();
-    virtual void m249(const sead::Matrix34f& mtx, Actor* actor);
-    virtual void m250();
+    virtual bool isThrowingBreakWeapon();
+    virtual bool isParentPlayerOrPauseMenuMaybe();
+    virtual bool isFlagForDeleteMaybe();
+    virtual void getParentWeaponAffectRotOffsetShield();
+    virtual void getParentWeaponAffectTransOffsetShield();
+    virtual void getParentWeaponAffectRotOffsetBow();
+    virtual void getParentWeaponAffectTransOffsetBow();
+    virtual void addParentHorseRiderWeaponTransOffsetMaybe();
+    virtual void getSquatPlayerHoldTransAddOffset();
+    virtual void getSquatPlayerHoldRotAddOffset();
+    virtual void getParentArmorAffectTransOffsetShield();
+    virtual void getParentArmorAffectRotOffsetShield();
+    virtual void calcPorchDropMtx(const sead::Matrix34f& mtx, Actor* actor);
+    virtual bool shouldKeepChildBulletOnDelete();
 
 protected:
     void onEnterDelete_() override;
 
     // Helpers that are not part of the public interface.
-    void x_0();
+    void resetModelFlagsMaybe();
 
 public:
     // Used by actions that only hold a plain Actor pointer.

@@ -47,8 +47,8 @@ bool WeaponBase::isParentPlayer() {
     return false;
 }
 
-bool WeaponBase::m182() {
-    if (!m186())
+bool WeaponBase::onEquippedMaybe() {
+    if (!isDamageCalcDelegatedToParent())
         return false;
     if (isUnequipping())
         return false;
@@ -58,7 +58,7 @@ bool WeaponBase::m182() {
     return true;
 }
 
-bool WeaponBase::m183() {
+bool WeaponBase::isFlagBit3Maybe() {
     return false;
 }
 
@@ -66,43 +66,43 @@ bool WeaponBase::isBowChargeActive() {
     return false;
 }
 
-bool WeaponBase::m186() {
+bool WeaponBase::isDamageCalcDelegatedToParent() {
     return mDamageCalcDelegatedToParent;
 }
 
-bool WeaponBase::m187() {
+bool WeaponBase::isDropPending() {
     return mDropPending;
 }
 
-bool WeaponBase::m196() {
+bool WeaponBase::hasParamFlagMaybe() {
     return false;
 }
 
-void WeaponBase::m202(bool on) {
+void WeaponBase::setEquipFlagMaybe(bool on) {
     mFlags.changeBit(0, on);
 }
 
-bool WeaponBase::m203() {
+bool WeaponBase::isEquipFlagSetMaybe() {
     return mFlags.isOnBit(0);
 }
 
-bool WeaponBase::m205() {
+bool WeaponBase::shouldUpdateThrowBodyMaybe() {
     return false;
 }
 
-bool WeaponBase::m210() {
+bool WeaponBase::isAlwaysFalseMaybe() {
     return false;
 }
 
-bool WeaponBase::m225() {
+bool WeaponBase::isFlagFD8Maybe() {
     return false;
 }
 
-bool WeaponBase::m226() {
+bool WeaponBase::getParentValueMaybe() {
     return false;
 }
 
-bool WeaponBase::m239() {
+bool WeaponBase::isFlagForDeleteMaybe() {
     return false;
 }
 
@@ -111,7 +111,7 @@ bool WeaponBase::hasCanPullGiantObjectTag() {
 }
 
 void WeaponBase::spawnExtraActor1() {
-    sead::SafeString name = m159();
+    sead::SafeString name = getSpawnedActorName1();
     if (name.isEmpty())
         return;
 
@@ -127,7 +127,7 @@ void WeaponBase::spawnExtraActor1() {
 }
 
 void WeaponBase::spawnExtraActor2() {
-    sead::SafeString name = m160();
+    sead::SafeString name = getSpawnedActorName2();
     if (name.isEmpty())
         return;
 
@@ -142,7 +142,7 @@ void WeaponBase::spawnExtraActor2() {
 }
 
 bool WeaponBase::areExtraActorsReady() const {
-    if (m159().isEmpty() && m160().isEmpty())
+    if (getSpawnedActorName1().isEmpty() && getSpawnedActorName2().isEmpty())
         return true;
 
     if (!mExtraActorHandle.isAllocatedOrFailed())
@@ -189,7 +189,7 @@ bool WeaponBase::m199_drop() {
             sead::Matrix34f mtx;
             memcpy(&mtx, &accessor.getActorMtx(), 0x2c);
             mtx.setTranslation(mDropPos);
-            m249(mtx, this);
+            calcPorchDropMtx(mtx, this);
             body->setTransform(mtx);
             setMtx(mtx, false, true);
             pos = mtx.getTranslation();
@@ -200,28 +200,28 @@ bool WeaponBase::m199_drop() {
         }
         mPorchDrop = false;
 
-        if (m219())
-            m220();
+        if (isMasterSword())
+            masterSwordReturnToForest();
 
         setVelocity(mDropVelocity);
-        x_0();
+        resetModelFlagsMaybe();
         result = false;
     } else if (mDropFromHand) {
         if (mThrowWithRawVelocity)
             setVelocity(mDropVelocity);
         else
-            m209(mDropVelocity);
+            setThrowVelocity(mDropVelocity);
 
-        m207();
+        onThrown();
         mDropFromHand = false;
         mThrowWithRawVelocity = false;
-        x_0();
+        resetModelFlagsMaybe();
 
         if (!isParentPlayer()) {
             result = false;
         } else {
             sead::Vector3f vel = mDropVelocity;
-            if (phys::RigidBody* body = m221()) {
+            if (phys::RigidBody* body = getThrowRigidBody()) {
                 body->getLinearVelocity(&vel);
                 vel = vel * 0.033333335f;
             }
@@ -239,7 +239,7 @@ bool WeaponBase::m199_drop() {
         }
 
         setVelocity(mDropVelocity);
-        x_0();
+        resetModelFlagsMaybe();
         sead::Vector3f vel = mDropVelocity;
         result = drop_(pos, vel, false);
     }
