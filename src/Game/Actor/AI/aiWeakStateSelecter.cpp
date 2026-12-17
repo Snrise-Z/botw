@@ -6,12 +6,40 @@ WeakStateSelecter::WeakStateSelecter(const InitArg& arg) : ksys::act::ai::Ai(arg
 
 WeakStateSelecter::~WeakStateSelecter() = default;
 
+bool WeakStateSelecter::isFailed() const {
+    return getCurrentChild()->isFailed();
+}
+
+bool WeakStateSelecter::isFinished() const {
+    return getCurrentChild()->isFinished();
+}
+
+bool WeakStateSelecter::isCurrentChildChangeable() {
+    return getCurrentChild()->isChangeable();
+}
+
 bool WeakStateSelecter::init_(sead::Heap* heap) {
     return ksys::act::ai::Ai::init_(heap);
 }
 
 void WeakStateSelecter::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    if (*mIsWeakPointAppearMode_a)
+        changeChild("弱点モード", params);
+    else
+        changeChild("通常モード", params);
+}
+
+void WeakStateSelecter::calc_() {
+    if (!*mIsAlwaysUpdate_s)
+        return;
+
+    // Keep the child in sync with the weak point mode variable.
+    if (*mIsWeakPointAppearMode_a) {
+        if (!isCurrentChild("弱点モード"))
+            changeChild("弱点モード", nullptr);
+    } else if (!isCurrentChild("通常モード")) {
+        changeChild("通常モード", nullptr);
+    }
 }
 
 void WeakStateSelecter::leave_() {

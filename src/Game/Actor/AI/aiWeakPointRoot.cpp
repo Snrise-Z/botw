@@ -1,5 +1,16 @@
 #include "Game/Actor/AI/aiWeakPointRoot.h"
 
+#include <math/seadVector.h>
+#include <prim/seadRuntimeTypeInfo.h>
+
+#include "Game/Actor/Damage/actStruct20.h"
+#include "Game/Actor/System/actSensorAttackInfo.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
+#include "KingSystem/Physics/System/physRayCastBodyQuery.h"
+#include "KingSystem/System/VFR.h"
+
 namespace uking::ai {
 
 WeakPointRoot::WeakPointRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -24,6 +35,72 @@ void WeakPointRoot::loadParams_() {
     getStaticParam(&mIsSyncDamage_s, "IsSyncDamage");
     getStaticParam(&mIsShowCriticalEffect_s, "IsShowCriticalEffect");
     getStaticParam(&mIsNoReaction_s, "IsNoReaction");
+}
+
+// NON_MATCHING: pure codegen differences (merged wide vector copies, scaled operand order)
+void WeakPointRoot::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) {
+    if (static_cast<s32>(*a1) < 1 || static_cast<s32>(*a5) < 3)
+        return;
+
+    auto* struct20 =
+        sead::DynamicCast<uking::act::Struct20>(reinterpret_cast<ksys::act::Struct20Base*>(a6));
+    if (struct20) {
+        if (mIsShowCriticalEffect)
+            struct20->mField_8 |= 0x80;
+        struct20->mField_8 |= 1;
+        if (*a4 != 3 || mWeakPointNoUIFlag)
+            struct20->mField_8 |= 0x2001;
+    }
+
+    if (*a4 != 4)
+        return;
+
+    auto* actor = mDamageManager->mActor;
+    const s32 num_attack_info = uking::act::getNumSensorAttackInfo(actor);
+    for (s32 i = 0; i < num_attack_info; ++i) {
+        auto* info = uking::act::getSensorAttackInfo(actor, i);
+        if (!info || !info->hasAttackType(0x10))
+            continue;
+
+        sead::Vector3f end = info->mPosition;
+        if (!info->mAttackerLink.hasProc())
+            return;
+
+        ksys::act::ActorLinkConstDataAccess accessor;
+        ksys::act::acquireActor(&info->mAttackerLink, &accessor);
+
+        sead::Vector3f start = accessor.getActorMtx().getTranslation();
+        if (accessor.hasTag(0x19f6c13a)) {
+            // The attacker actor has this tag: lead the ray start by one frame using its
+            // velocity.
+            const f32 delta = ksys::VFR::instance()->getDeltaFrame();
+            const sead::Vector3f& velocity = ksys::act::acc::getVelocity(accessor);
+            start.x -= velocity.x * delta;
+            start.y -= velocity.y * delta;
+            start.z -= velocity.z * delta;
+        }
+
+        ksys::phys::RayCastBodyQuery query(nullptr, ksys::phys::GroundHit::HitAll);
+        query.setStart(start);
+        query.setEnd(end);
+        query.enableLayer(ksys::phys::ContactLayer::EntityRagdoll);
+        query.enableLayer(ksys::phys::ContactLayer::EntityNPC);
+        query.enableLayer(ksys::phys::ContactLayer::EntityObject);
+        query.enableLayer(ksys::phys::ContactLayer::EntityGround);
+        query.enableLayer(ksys::phys::ContactLayer::EntityGroundObject);
+        query.setRigidBody(actor->getMainBody());
+        query.worldRayCast(ksys::phys::ContactLayerType::Entity);
+
+        // The ray hit something, but not the rigid body that was specified: clear the hit.
+        if (!query.hasHitSpecifiedRigidBody() && query.hasHit()) {
+            *a1 = 0;
+            *a2 = 0;
+            *a3 = 0;
+            *a4 = static_cast<u32>(-1);
+            *a5 = static_cast<u32>(-1);
+        }
+        return;
+    }
 }
 
 }  // namespace uking::ai
