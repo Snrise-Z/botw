@@ -56,7 +56,6 @@ public:
     bool isInsideViewFrustum(const agl::cull::ViewFrustumCulling& culling, float* out) const;
 
     u16 getMaterialIndex() const { return mMaterialIndex; }
-    u16 getShapeIndex() const { return mShapeIndex; }
     const ModelUnit* getModelUnit() const { return mModelUnit; }
     void setRenderStateBit(u8 bit) { mRenderStateBit = bit; }
 

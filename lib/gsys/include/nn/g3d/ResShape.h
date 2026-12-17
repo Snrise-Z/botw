@@ -17,9 +17,9 @@ struct ResShape {
     u8 _58[0x6];         // 0x58
     u16 mMaterialIndex;  // 0x5e
     u8 _60[0x7];         // 0x60
-    /// The number of meshes of the shape.
-    u8 mMeshCount;  // 0x67
-    u8 _68[0x8];    // 0x68
+    /// The lod level the sub mesh ranges of the shape are sized for.
+    u8 mLod;      // 0x67
+    u8 _68[0x8];  // 0x68
 };
 KSYS_CHECK_SIZE_NX150(ResShape, 0x70);
 

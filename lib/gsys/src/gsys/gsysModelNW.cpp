@@ -13,10 +13,8 @@
 #include "gsys/gsysModelRenderState.h"
 #include "gsys/gsysModelUnitDrawArray.h"
 #include "nn/g3d/ModelObjResView.h"
-#include "nn/g3d/ModelObjView.h"
 #include "nn/g3d/ResMaterialData.h"
 #include "nn/g3d/ResModelData.h"
-#include "nn/g3d/ShapeObj.h"
 
 namespace gsys {
 
@@ -371,52 +369,6 @@ void ModelNW::setUserUniformBlock(int index, agl::UniformBlock* block) {
             mRenderUnits[i]->mUserUniformBlockMask |= bit;
         else
             mRenderUnits[i]->mUserUniformBlockMask &= ~bit;
-    }
-}
-
-// NON_MATCHING: the two last float stores of the unit bound are merged into a single paired store
-// and the radius is loaded earlier in the original; the same floats are copied.
-void ModelNW::calcBounding_() {
-    mFlags &= ~0x02;
-
-    if (mNumVisibleRenderUnits == 0)
-        return;
-
-    const auto* model = reinterpret_cast<const nn::g3d::ModelObjView*>(&mModelObj);
-    const nn::g3d::SkeletonObj* skeleton = getSkeletonObj();
-    nn::g3d::Sphere* bound = model->mBoundSphere;
-
-    for (int i = 0; i < mNumVisibleRenderUnits; ++i) {
-        const ModelRenderUnit* unit = mVisibleRenderUnits[i];
-        nn::g3d::ShapeObj* shape = &model->mShapes[unit->getShapeIndex()];
-        shape->CalculateBounding(skeleton, 0);
-
-        const nn::g3d::Sphere* shape_bound = shape->GetBoundSphere(0);
-        if (i > 0)
-            bound->Merge(*bound, *shape_bound);
-        else
-            *bound = *shape_bound;
-
-        if (mAttributeFlags.isOn(Attribute::ShapeCulling)) {
-            const int mesh_num = shape->GetMeshNum();
-            for (int j = 0; j < mesh_num; ++j)
-                shape->CalculateSubMeshBounding(skeleton, j);
-        }
-    }
-
-    sead::Vector4f& unit_bound = *mUnitBoundPtr;
-    unit_bound.x = bound->x;
-    unit_bound.y = bound->y;
-    unit_bound.z = bound->z;
-    unit_bound.w = bound->mRadius;
-
-    if (mQueueData) {
-        const sead::Vector4f* unit_bound_ptr = mUnitBoundPtr;
-        sead::Vector4f& queue_bound = mQueueData->mUnitBound;
-        queue_bound.x = unit_bound_ptr->x;
-        queue_bound.y = unit_bound_ptr->y;
-        queue_bound.z = unit_bound_ptr->z;
-        queue_bound.w = unit_bound_ptr->w;
     }
 }
 
