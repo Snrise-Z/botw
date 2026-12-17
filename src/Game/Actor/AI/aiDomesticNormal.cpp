@@ -54,10 +54,6 @@ bool DomesticNormal::findRailTargetPos() {
     return true;
 }
 
-// NON_MATCHING: pure codegen differences. The floating-point comparisons are emitted with
-// ordered NaN semantics instead of the original's unordered-aware forms, and the compiler
-// schedules a few instructions differently. Every branch condition, call and stored value is
-// identical for non-NaN input.
 void DomesticNormal::calc_() {
     if (!mRailTargetPosInitialized) {
         findRailTargetPos();
