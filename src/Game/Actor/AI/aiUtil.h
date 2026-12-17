@@ -127,6 +127,9 @@ bool isLinkedNpcFlagBit2000Set(ksys::act::BaseProcLink* link);
 /// Returns the position of the actor's current enemy target.
 const sead::Vector3f* getEnemyTargetPos(ksys::act::Actor* actor);
 
+/// Returns the transformation matrix of the actor's current enemy target.
+const sead::Matrix34f* getEnemyTargetMtx(ksys::act::Actor* actor);
+
 /// Returns whether the actor's enemy target is riding (e.g. a horse).
 bool isEnemyTargetRiding(ksys::act::Actor* actor);
 
