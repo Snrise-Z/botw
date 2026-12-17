@@ -19,6 +19,8 @@ public:
         /// Whether the actor's XLink effects are disabled (set by construction and by
         /// disableActorPhysicsAndTargeting; cleared by actions that manage their own effects).
         Disabled = 1 << 19,
+        /// Set while the actor is frozen solid (e.g. by FreezedInIce).
+        Frozen = 1 << 11,
     };
 
     void setSLinkAssetInfoReader(aal::IAssetInfoReadable* reader);

@@ -11,7 +11,7 @@ void IModelMgrCallback::onAddModelScene(ModelScene*) {}
 void IModelMgrCallback::onRemoveModel(Model*) {}
 void IModelMgrCallback::callback7() {}
 void IModelMgrCallback::callback8() {}
-void IModelMgrCallback::callback9() {}
+void IModelMgrCallback::onAddModelUnitDrawArray(ModelUnit*, ModelUnitDrawArray*, sead::Heap*) {}
 void IModelMgrCallback::onAddModelUnitNW(ModelUnit*, sead::Heap*) {}
 void IModelMgrCallback::onRemoveModelUnitNW(ModelUnit*) {}
 
