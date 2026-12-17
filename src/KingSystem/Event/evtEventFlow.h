@@ -45,8 +45,11 @@ public:
     void setState3();
     void setState4();
 
-    /// Creates the actors referenced by the event flow.
-    bool x(bool arg);
+    /// Creates the actors referenced by the event flow and acquires their proc links.
+    /// The actors are created on the event flow's heap if @a use_event_heap is set, and on the
+    /// actor system's heap otherwise.
+    /// @return whether all actors are ready.
+    bool createActors(bool use_event_heap);
     /// Prepares the actor proc links used by the event flow.
     void prepareProcLinks();
 
