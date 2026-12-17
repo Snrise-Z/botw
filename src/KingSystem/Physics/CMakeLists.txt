@@ -19,6 +19,7 @@ target_sources(uking PRIVATE
     Cloth/physClothResource.cpp
     Cloth/physClothResource.h
     Cloth/physClothSet.h
+    Constraint/physBAndSCs.h
     Constraint/physConstraint.cpp
     Constraint/physConstraint.h
     Constraint/physFixedCs.h
