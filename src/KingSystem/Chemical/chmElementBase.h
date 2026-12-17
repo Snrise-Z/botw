@@ -23,16 +23,19 @@ public:
     virtual void m6();
     virtual void m7();
     virtual void m8();
-    virtual bool m9();
+    /// Whether the element is dynamic. The default implementation returns false.
+    virtual bool isDynamicElement();
     virtual void m10();
-    virtual void m11();
+    /// Updates the element's debug colour. The default implementation does nothing.
+    virtual void updateDebugColor();
     virtual void m12();
     virtual void m13();
     virtual void m14();
     virtual void m15();
     virtual void m16();
     virtual void m17();
-    virtual bool m18();
+    /// Whether the element contributes a wind effect. The default implementation returns false.
+    virtual bool hasWindInfluence();
     virtual void m19();
     virtual void m20();
     virtual void m21();
@@ -40,14 +43,16 @@ public:
     virtual void m23();
     virtual void m24();
     virtual void m25();
-    virtual u32 m26();
+    /// Returns the element's power level. The default implementation returns 1.
+    virtual u32 getPowerLevel();
 
     virtual ~ElementBase();
 
     virtual void m29();
     virtual void m30();
     virtual void m31();
-    virtual void m32();
+    /// Releases the element. The default implementation does nothing.
+    virtual void destroy();
     virtual void m33();
     virtual void m34();
     virtual void m35();
