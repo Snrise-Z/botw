@@ -2,8 +2,6 @@
 
 namespace uking::ai {
 
-AssassinMiddleRoot::AssassinMiddleRoot(const InitArg& arg) : EnemyRoot(arg) {}
-
 AssassinMiddleRoot::~AssassinMiddleRoot() = default;
 
 bool AssassinMiddleRoot::init_(sead::Heap* heap) {
