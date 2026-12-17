@@ -44,6 +44,14 @@ public:
     /// Whether the controller's rigid body has been added to the physics world.
     bool isRigidBodyAddedToWorld() const;
     ContactPointInfo* getContactPointInfo() const;
+    /// Writes the position of the rigid body the controller currently uses to @a out. While the
+    /// alternate rigid body requested with setRigidBodyState is active, its position is used.
+    /// The body (0x7100f5f6e0) has not been decompiled yet; only its signature is known.
+    void getCurrentRigidBodyPosition(sead::Vector3f* out) const;
+    /// Writes the radius of the shape of the form at @a form_index to @a out and returns whether
+    /// that form has a shape that exposes a usable radius (capsule, prism or sphere).
+    /// The body (0x7100f62e74) has not been decompiled yet; only its signature is known.
+    bool getFormRadius(f32* out, s32 form_index) const;
 
     /// Returns the state of the controller's character context.
     s32 getState() const;
