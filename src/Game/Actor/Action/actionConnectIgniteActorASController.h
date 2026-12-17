@@ -2,6 +2,7 @@
 
 #include <prim/seadSafeString.h>
 #include "Game/Actor/Action/actionASController.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
 class BaseProcHandle;
@@ -14,42 +15,42 @@ namespace uking::action {
 class ConnectIgniteActorASController : public ASController {
     SEAD_RTTI_OVERRIDE(ConnectIgniteActorASController, ASController)
 public:
-    /// Progress of the controller, read by the owning action to decide whether to finish.
+    /// Values of the controller's state that the owning action checks.
     enum class State : s32 {
-        /// The sequence event that starts the ignition has not fired yet.
-        WaitForEvent = 0,
-        /// The actor handle has to be attached to the grab bone.
-        AttachHandle = 1,
-        /// The attached actor is being waited for.
-        WaitForChild = 2,
-        /// The attached actor is ready; the owning action can finish.
+        /// The owning action finishes.
         Ready = 3,
-        /// The attached actor is gone; the owning action fails.
+        /// The owning action fails.
         Failed = 4,
     };
 
+    /// The body (0x71002a7924) has not been decompiled yet; only its signature is known.
     explicit ConnectIgniteActorASController(ksys::act::ai::ActionBase* owner);
+    /// The body (0x71002a795c) has not been decompiled yet; only its signature is known.
     ~ConnectIgniteActorASController() override;
 
+    /// The body (0x71002a7a98) has not been decompiled yet; only its signature is known.
     bool init(sead::Heap* heap) override;
+    /// The body (0x71002a7b08) has not been decompiled yet; only its signature is known.
     void enter(ksys::act::ai::InlineParamPack* params) override;
+    /// The body (0x71002a7b4c) has not been decompiled yet; only its signature is known.
     void calc() override;
+    /// The body (0x71002a7d20) has not been decompiled yet; only its signature is known.
     void leave() override;
+    /// The body (0x71002a7d24) has not been decompiled yet; only its signature is known.
     void loadParams() override;
 
-    // dynamic_param at offset 0x18
-    const int* mGrabIdx_d{};
-    // dynamic_param at offset 0x20
-    ksys::act::BaseProcHandle** mIgniteHandle_d{};
+    // 0x18
+    const int* _18{};
+    // 0x20
+    ksys::act::BaseProcHandle** _20{};
     // 0x28
     State mState{};
-    // static_param at offset 0x30
-    sead::SafeString mPartsKey_s{};
+    // 0x30
+    sead::SafeString _30{};
 };
 KSYS_CHECK_SIZE_NX150(ConnectIgniteActorASController, 0x40);
 
-/// Makes the actor linked by @a controller the calc child of the controller's owner once it is
-/// ready.
+/// The body (0x71002a7a38) has not been decompiled yet; only its signature is known.
 void connectCalcChildWhenProcReady(ConnectIgniteActorASController* controller);
 
 }  // namespace uking::action

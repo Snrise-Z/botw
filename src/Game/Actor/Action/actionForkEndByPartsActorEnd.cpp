@@ -8,8 +8,9 @@ namespace uking::action {
 ForkEndByPartsActorEnd::ForkEndByPartsActorEnd(const InitArg& arg) : Fork(arg) {}
 
 ForkEndByPartsActorEnd::~ForkEndByPartsActorEnd() {
-    // The string's destructor is trivial, but the original still resets the object's vtable
-    // pointer before destroying the member, so the member is destroyed explicitly.
+    // Codegen workaround: clang drops the store of the object's vtable pointer for a defaulted or
+    // empty destructor, while the original still performs it. Destroying the (trivial) string
+    // member explicitly keeps that store in place.
     mPartsKey_s.~SafeStringBase<char>();
 }
 

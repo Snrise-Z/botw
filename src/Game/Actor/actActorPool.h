@@ -18,20 +18,16 @@ struct ActorPool {
 };
 KSYS_CHECK_SIZE_NX150(ActorPool, 0x10);
 
-/// Creates @a max_num actors named @a name and stores them in @a pool.
+/// The body (0x710074431c) has not been decompiled yet; only its signature is known.
 bool createActorPool(ActorPool* pool, sead::Heap* heap, const char* name, s32 max_num);
 
-/// Clears the placement time and the state of @a entry so that it can be used again.
+/// The body (0x7100744310) has not been decompiled yet; only its signature is known.
 void resetActorPoolEntry(ActorPoolEntry* entry);
 
-/// Places the best matching entry of @a pool at @a mtx and gives it @a rest_dist_time.
-/// Returns the index of the entry that was placed, or -1.
+/// The body (0x71007445bc) has not been decompiled yet; only its signature is known.
 s32 placeActorPoolEntryAtMtx(ActorPool* pool, const sead::Matrix34f& mtx, s32 rest_dist_time);
 
-/// Applies the matrix and the remaining time of every placed entry of @a pool.
-void updateActorPoolEntry(ActorPoolEntry* entry);
-
-/// Updates every placed entry of @a pool.
+/// The body (0x710074456c) has not been decompiled yet; only its signature is known.
 void updateSleepingActorPlacementEntriesMaybe(ActorPool* pool);
 
 /// Frees every actor entry of @a pool and releases the pool's storage.

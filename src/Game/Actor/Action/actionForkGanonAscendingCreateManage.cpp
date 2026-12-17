@@ -6,14 +6,11 @@ namespace uking::action {
 // the action that owns the receiver can inline it, like the original does.
 MessageReceiverCreateAtMtx::~MessageReceiverCreateAtMtx() = default;
 
-// NON_MATCHING: the two zero stores for the receiver's remaining time and the trailing counter are
-// merged into a single wider store; the same fields are set to the same values.
+// NON_MATCHING: the two zero stores for the receiver's remaining distance time and the trailing
+// field are merged into a single wider store; the same fields are set to the same values.
 ForkGanonAscendingCreateManage::ForkGanonAscendingCreateManage(const InitArg& arg)
     : ksys::act::ai::Action(arg) {}
 
-// NON_MATCHING: the original inlines the destruction of the message receiver member into the
-// destructor, while ours calls the receiver's out-of-line destructor; the receiver is destroyed
-// the same way.
 ForkGanonAscendingCreateManage::~ForkGanonAscendingCreateManage() = default;
 
 bool ForkGanonAscendingCreateManage::init_(sead::Heap* heap) {
@@ -31,9 +28,9 @@ void ForkGanonAscendingCreateManage::leave_() {
         uking::act::resetActorPoolEntry(entry);
 }
 
-// NON_MATCHING: the original tests only the lowest bit of the receiver's result and keeps an
-// explicit zero store for the not-handled path, while ours tests the whole result; the same calls
-// are made in the same order and the same value is returned.
+// NON_MATCHING: the branch is laid out the other way round, so the not-handled path falls through
+// to a separate block instead of branching over the body; the test, the calls and the returned
+// value are the same.
 bool ForkGanonAscendingCreateManage::handleMessage_(const ksys::Message& message) {
     if (!(mReceiver.receive(message) & 1))
         return false;

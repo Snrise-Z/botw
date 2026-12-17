@@ -30,9 +30,9 @@ void ForkEndByDistance::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
-// NON_MATCHING: the compiler keeps the target position's Z coordinate in a different class of
-// register and moves it to a float register in each branch instead of loading it straight into
-// one; the arithmetic, the branches and the calls are identical.
+// NON_MATCHING: the original loads the actor position's Z coordinate inside each branch and keeps
+// it in an integer register, while ours hoists that load out of the branch and loads it straight
+// into a float register; the arithmetic, the branches and the calls are identical.
 void ForkEndByDistance::calc_() {
     Fork::calc_();
 

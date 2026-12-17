@@ -13,6 +13,8 @@ bool ForkForceIgniteCarriedActor::init_(sead::Heap* heap) {
     if (!Fork::init_(heap))
         return false;
 
+    // Binding the controller through its base class keeps the call virtual, as in the original;
+    // the controller's overrides have not been decompiled yet.
     ASController& controller = mController;
     return controller.init(heap);
 }
@@ -44,20 +46,20 @@ void ForkForceIgniteCarriedActor::calc_() {
         return;
     }
 
-    switch (mController.mState) {
-    case ConnectIgniteActorASController::State::Ready:
+    const auto state = mController.mState;
+    if (state == ConnectIgniteActorASController::State::Ready) {
         setEndState();
-        break;
-    case ConnectIgniteActorASController::State::Failed:
-        setFailed();
-        break;
-    default:
-        Fork::calc_();
-        ASController& controller = mController;
-        controller.calc();
-        connectCalcChildWhenProcReady(&mController);
-        break;
+        return;
     }
+    if (state == ConnectIgniteActorASController::State::Failed) {
+        setFailed();
+        return;
+    }
+
+    Fork::calc_();
+    ASController& controller = mController;
+    controller.calc();
+    connectCalcChildWhenProcReady(&mController);
 }
 
 }  // namespace uking::action

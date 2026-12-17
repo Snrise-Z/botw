@@ -34,9 +34,9 @@ void ForkGanonBeastAppearHolyWall::loadParams_() {
 }
 
 // NON_MATCHING: the compiler keeps the base position's height in a different class of register
-// and spills the player's height instead, and the call to ksys::util::makeMtxFromForwardAndUp()
-// is missing the unused fifth argument that the original passes; the arithmetic, the branches and
-// the calls are identical.
+// and spills the player's height instead, and the original sets up a register before the call to
+// ksys::util::makeMtxFromForwardAndUp() that the callee never reads; the arithmetic, the branches
+// and the calls are identical.
 void ForkGanonBeastAppearHolyWall::calc_() {
     const sead::Vector3f player_pos = uking::act::getPlayerPosition();
     const sead::Vector3f base_pos = *mBasePos_s;
