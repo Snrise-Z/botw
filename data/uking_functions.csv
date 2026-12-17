@@ -19913,7 +19913,7 @@ Address,Quality,Size,Name
 0x00000071002ed85c,U,000068,uking::act::Weapon::getShieldGuardPower
 0x00000071002ed8a0,U,000060,uking::act::Weapon::isThrowingWeapon
 0x00000071002ed8dc,U,000084,uking::act::Weapon::getThrowDistWithModifier
-0x00000071002ed930,U,000004,uking::act::Weapon::isActiveEventDemo000To002
+0x00000071002ed930,U,000004,uking::act::Weapon::isActiveEventDemo000Or001Or002
 0x00000071002ed934,U,000124,uking::act::Weapon::isMasterSwordWithHolderAtFullLife
 0x00000071002ed9b0,U,000124,uking::act::Weapon::getMasterSwordHolderLifeClamped
 0x00000071002eda2c,U,000012,uking::act::Weapon::hasHoldOffsetChanged
@@ -19949,7 +19949,7 @@ Address,Quality,Size,Name
 0x00000071002eec0c,U,000308,uking::act::Weapon::getParentActorWeapons
 0x00000071002eed40,U,000436,uking::act::Weapon::launchPreparedBullet
 0x00000071002eeef4,U,000144,uking::act::Weapon::shouldKeepChildBulletOnDelete
-0x00000071002eef84,U,000192,uking::act::Weapon::getParentValueMaybe
+0x00000071002eef84,U,000192,uking::act::Weapon::isParentRespawnFadedOutMaybe
 0x00000071002ef044,U,000472,uking::act::Weapon::getEquipRotOffset
 0x00000071002ef21c,U,000472,uking::act::Weapon::getEquipTransOffset
 0x00000071002ef3f4,U,000428,uking::act::Weapon::getHoldRotOffset
@@ -80526,7 +80526,7 @@ Address,Quality,Size,Name
 0x0000007100ed8730,O,000096,_ZN4ksys3act8RopeBaseD0Ev
 0x0000007100ed8790,O,000288,_ZNK4ksys3act8RopeBase27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x0000007100ed88b0,O,000092,_ZNK4ksys3act8RopeBase18getRuntimeTypeInfoEv
-0x0000007100ed890c,O,000004,_ZN4ksys3act8RopeBase20notifyEndActorsMaybeEv
+0x0000007100ed890c,O,000004,_ZN4ksys3act8RopeBase20notifyEndActorsMaybeEi
 0x0000007100ed8910,O,000004,_ZN4ksys3act8RopeBase15cancelMagneGrabEv
 0x0000007100ed8914,U,000088,
 0x0000007100ed896c,U,000096,
@@ -81494,7 +81494,7 @@ Address,Quality,Size,Name
 0x0000007100efba5c,U,000008,WeaponBase::isParentGuardianMini
 0x0000007100efba64,O,000008,_ZN4ksys3act10WeaponBase13hasParamMaybeERKN4sead14SafeStringBaseIcEE
 0x0000007100efba6c,U,000008,WeaponBase::getBindMyNodeName
-0x0000007100efba74,U,000008,WeaponBase::isActiveEventDemo000To002
+0x0000007100efba74,U,000008,WeaponBase::isActiveEventDemo000Or001Or002
 0x0000007100efba7c,O,000008,_ZN4ksys3act10WeaponBase26shouldUpdateThrowBodyMaybeEv
 0x0000007100efba84,U,000004,WeaponBase::onPickedUp
 0x0000007100efba88,U,000004,WeaponBase::setThrowVelocity
@@ -81513,7 +81513,7 @@ Address,Quality,Size,Name
 0x0000007100efbae4,U,000008,WeaponBase::getArrowCount
 0x0000007100efbaec,U,000036,WeaponBase::getScale
 0x0000007100efbb10,O,000008,_ZN4ksys3act10WeaponBase11isFlagMaybeEv
-0x0000007100efbb18,O,000008,_ZN4ksys3act10WeaponBase19getParentValueMaybeEv
+0x0000007100efbb18,O,000008,_ZN4ksys3act10WeaponBase28isParentRespawnFadedOutMaybeEv
 0x0000007100efbb20,U,000008,WeaponBase::hasHoldOffsetChanged
 0x0000007100efbb28,U,000004,WeaponBase::onHolderDeleteRequested
 0x0000007100efbb2c,U,000004,WeaponBase::updateLifeAndSetBrokenFlag

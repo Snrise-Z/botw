@@ -162,6 +162,8 @@ public:
     /// @return whether the attachment state is 0 (equipped).
     virtual bool isStateEquippedMaybe();
     /// @return whether the parent actor is responsible for this weapon's damage calculation.
+    /// @note Not to be confused with the unrelated Weapon virtual of the same name (0x71002f1abc),
+    /// which also tests the attachment state and the parent actor.
     virtual bool isDamageCalcDelegatedToParent();
     /// @return whether a drop of this weapon is pending.
     virtual bool isDropPending();
@@ -197,7 +199,9 @@ public:
     virtual void setEquipFlagMaybe(bool on);
     /// @return whether bit 0 of the weapon's flag word is set.
     virtual bool isEquipFlagSetMaybe();
-    virtual bool isActiveEventDemo000To002();
+    /// Same as uking::event::isActiveEventDemo000Or001Or002(); the Weapon override tail-jumps to
+    /// it.
+    virtual bool isActiveEventDemo000Or001Or002();
     virtual bool shouldUpdateThrowBodyMaybe();
     virtual void onPickedUp();
     virtual void onThrown();
@@ -229,9 +233,10 @@ public:
     ///         returns false.
     /// @note The name only describes the implementation; what the flag means is unknown.
     virtual bool isFlagMaybe();
-    /// @note The name is a guess: the Weapon override only checks that the parent is the player and
-    /// that the parent has the expected actor type, then calls one more virtual function.
-    virtual bool getParentValueMaybe();
+    /// @return whether the parent player is fading out for a respawn; the Weapon override
+    ///         tail-calls PlayerBase::isRespawnFadedOutMaybe after checking the parent is the
+    ///         player.
+    virtual bool isParentRespawnFadedOutMaybe();
     virtual bool hasHoldOffsetChanged();
     virtual void onHolderDeleteRequested();
     virtual void updateLifeAndSetBrokenFlag();
@@ -248,8 +253,8 @@ public:
     /// @return whether the extra actor (quiver) spawned by spawnExtraActor2 is needed for
     ///         @a holder.
     virtual bool shouldSpawnExtraActor2(Actor* holder);
-    /// @note The name is a guess: the Weapon override only checks that the parent is the player and
-    /// that the parent has the expected actor type, then calls one more virtual function.
+    /// @note The name is a guess: the Weapon override only checks that the parent is the player,
+    /// that its weapon type is 1 and that the weapon in the parent's first weapon slot is active.
     virtual bool isFlagForDeleteMaybe();
     virtual void getParentWeaponAffectRotOffsetShield();
     virtual void getParentWeaponAffectTransOffsetShield();

@@ -22,8 +22,9 @@ public:
 
     void preDelete2_(const BaseProc::PreDeleteArg& arg) override;
 
-    /// Notifies the rope's end actors that the rope has ended.
-    virtual void notifyEndActorsMaybe() {}
+    /// Notifies the rope's end actors that the rope has ended. @a end_index selects the end:
+    /// 0 or 1 notify the actors of that end, a negative value notifies both.
+    virtual void notifyEndActorsMaybe(s32 end_index) {}
     /// Cancels a Magnesis grab on the rope.
     virtual void cancelMagneGrab() {}
     /// Looks for a contact point of the rope's first rope body and writes the rigid body that the

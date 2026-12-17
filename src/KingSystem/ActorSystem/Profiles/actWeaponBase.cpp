@@ -98,7 +98,7 @@ bool WeaponBase::isFlagMaybe() {
     return false;
 }
 
-bool WeaponBase::getParentValueMaybe() {
+bool WeaponBase::isParentRespawnFadedOutMaybe() {
     return false;
 }
 
