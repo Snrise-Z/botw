@@ -3,6 +3,7 @@
 #include <container/seadBuffer.h>
 #include <container/seadSafeArray.h>
 #include <prim/seadBitFlag.h>
+#include "Game/Actor/System/actTgtHitFilterCallback.h"
 #include "Game/Actor/actEnemy.h"
 #include "Game/Actor/actMessageSender.h"
 #include "KingSystem/ActorSystem/actActor.h"
@@ -36,6 +37,16 @@ public:
 
     private:
         static constexpr u32 cMessageType = 0x080000b0;
+    };
+
+    /// Hit filter that vetoes hits from bodies on the SensorAttackPlayer contact layer.
+    class SensorAttackPlayerFilter : public TgtHitFilterCallback {
+    public:
+        bool invoke(const sead::Vector3f& position, const sead::Vector3f& direction,
+                    const ksys::phys::MaterialMask& material_mask_a,
+                    const ksys::phys::MaterialMask& material_mask_b, ksys::phys::RigidBody* body_a,
+                    ksys::phys::RigidBody* body_b, AtkSensor* attack_sensor,
+                    TgtSensor* target_sensor) override;
     };
 
     /// Looks for a target for Wolf Link to attack among the actors it is aware of.
