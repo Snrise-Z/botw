@@ -193,6 +193,8 @@ target_sources(uking PRIVATE
   uiSlotIconInfo.h
   uiStarNumWidget.h
   uiSwkbdMgr.h
+  uiSystemWindow_02PAScreen.cpp
+  uiSystemWindow_02PAScreen.h
   uiTextureSlotArray.h
   uiTipsMgr.cpp
   uiTipsMgr.h

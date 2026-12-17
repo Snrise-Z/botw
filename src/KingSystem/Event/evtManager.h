@@ -91,6 +91,9 @@ public:
     EventXlinkInfo* getActiveEventXlinkInfo() const;
     bool hasActiveEvent() const;
 
+    /// Returns the active event context, or nullptr if no event is active.
+    Context* getActiveContext() const { return mActiveContext; }
+
     /// Returns whether the active event uses the timeline flow.
     bool isActiveEventTimeline() const;
 
