@@ -32,10 +32,6 @@ protected:
     uking::ai::MessageReceiverGrab mGrabReceiver;
     // 0x80
     uking::ai::MessageReceiverLifted mLiftedReceiver;
-    // 0xc8
-    u32 _c8{};
-    // 0xcc
-    u8 _cc[4];
     // 0xd0
     bool mGrabAttClientEnabled{};
     // 0xd1

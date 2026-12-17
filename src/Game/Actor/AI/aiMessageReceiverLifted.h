@@ -42,11 +42,14 @@ public:
 
     /// Link to the actor that was lifted.
     /* 0x38 */ ksys::act::BaseProcLink mTargetLink;
+    // The constructors of the AIs that embed this receiver zero-initialise these four bytes, but
+    // no code in the binary ever reads or writes them: their purpose is not known.
+    /* 0x48 */ u32 _48{};
 
 private:
     /// Message type sent by MessageSenderLifted.
     static constexpr u32 cMessageType = 0x05800000;
 };
-KSYS_CHECK_SIZE_NX150(MessageReceiverLifted, 0x48);
+KSYS_CHECK_SIZE_NX150(MessageReceiverLifted, 0x50);
 
 }  // namespace uking::ai
