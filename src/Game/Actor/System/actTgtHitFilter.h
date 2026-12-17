@@ -9,7 +9,8 @@ namespace uking::act {
 class TgtHitFilter : public sead::ListNode {
 public:
     /* 0x10 */ TgtHitFilterCallback* mCallback = nullptr;
-    /* 0x18 */ void* _18 = nullptr;
+    /// The list this filter is currently attached to, or null if it is not attached.
+    /* 0x18 */ sead::ListImpl* mList = nullptr;
 };
 
 }  // namespace uking::act
