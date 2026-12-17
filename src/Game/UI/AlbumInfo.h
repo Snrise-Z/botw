@@ -12,6 +12,11 @@ class AlbumInfo {
 public:
     AlbumInfo();
 
+    /// Applies every flag change that is pending in this object to the game data.
+    void applyToGameData();
+    /// Collects the flag changes needed for the game clear save.
+    void saveSysStep1E();
+
 private:
     u8 _00;                    // 0x00
     u8 _01[3];                 // 0x01

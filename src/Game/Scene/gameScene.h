@@ -101,8 +101,8 @@ public:
 
     GameScene();
 
-    virtual void m0();
     virtual void requestChangeStage();
+    virtual void requestChangeStageWithFlag();
     virtual void requestChangeStageWithPos();
     virtual void requestChangeStageWithPosName();
     virtual bool canRequestChangeSceneMaybe();
