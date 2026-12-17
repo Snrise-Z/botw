@@ -12,6 +12,8 @@
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
 #include "KingSystem/ActorSystem/actActorParam.h"
 #include "KingSystem/ActorSystem/actActorUtil.h"
+#include "KingSystem/Physics/RigidBody/physRigidBody.h"
+#include "KingSystem/Physics/physDefines.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectCureItem.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectWolfLink.h"
@@ -24,6 +26,14 @@ void* WolfLink::SetTargetMessageSender::getUserData() {
 
 void* WolfLink::ClearTargetMessageSender::getUserData() {
     return nullptr;
+}
+
+bool WolfLink::SensorAttackPlayerFilter::invoke(
+    const sead::Vector3f& position, const sead::Vector3f& direction,
+    const ksys::phys::MaterialMask& material_mask_a,
+    const ksys::phys::MaterialMask& material_mask_b, ksys::phys::RigidBody* body_a,
+    ksys::phys::RigidBody* body_b, AtkSensor* attack_sensor, TgtSensor* target_sensor) {
+    return body_a->getContactLayer() == ksys::phys::ContactLayer::SensorAttackPlayer;
 }
 
 // NON_MATCHING: register allocation and a few equivalent expression forms differ (the bounded
