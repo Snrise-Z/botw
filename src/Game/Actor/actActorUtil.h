@@ -638,6 +638,11 @@ void onEatActor(ksys::act::Actor* actor, const sead::SafeString& name);
 /// The body (0x7100e80d18) has not been decompiled yet; only its signature is known.
 void emitSootheXLinkIfRidden(ksys::act::Actor* actor, const sead::SafeString& name);
 
+/// Toggles the "priest boss free moving" state of @a actor; @a free_moving selects whether the
+/// boss's body is moved by the character controller.
+/// The body (0x710071e0d8) has not been decompiled yet; only its signature is known.
+void setPriestBossFreeMoving(bool free_moving, ksys::act::Actor* actor);
+
 }  // namespace uking::act
 
 namespace ksys::act {
