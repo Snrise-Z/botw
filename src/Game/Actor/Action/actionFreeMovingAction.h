@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/actTemporaryMotionTypeOrGravityChanger.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -18,8 +19,8 @@ public:
 protected:
     void calc_() override;
 
-    // 0x20: movement state not modelled yet
-    u8 _20[0x10];
+    /* 0x1c */ uking::act::TemporaryMotionTypeOrGravityChanger mChanger{};
 };
+KSYS_CHECK_SIZE_NX150(FreeMovingAction, 0x30);
 
 }  // namespace uking::action
