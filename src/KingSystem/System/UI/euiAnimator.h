@@ -53,6 +53,8 @@ public:
     /// State bits stored in mFlags. The low nibble is cleared whenever a state transition happens.
     enum Flag : u8 {
         Flag_Finished = 1 << 0,
+        /// Set by the screen's animator update once the finished animation has been disabled.
+        Flag_FinishedProcessed = 1 << 1,
         Flag_LoopedForward = 1 << 2,
         Flag_LoopedBackward = 1 << 3,
         Flag_SkipFirstFrame = 1 << 4,
