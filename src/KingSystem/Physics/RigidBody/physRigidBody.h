@@ -113,7 +113,8 @@ public:
         FixedWithImpulsePreserved = 1 << 17,
         Fixed = 1 << 18,
         Frozen = 1 << 19,
-        _100000 = 1 << 20,
+        /// Whether the body ignores water (e.g. buoyancy and water contacts).
+        IgnoreWater = 1 << 20,
         _200000 = 1 << 21,
         /// Inverse of the actor's "frozen by the stasis rune" state, propagated to its rigid
         /// bodies. Bodies with this flag set are excluded from EntityContactListener's ordinary
@@ -546,6 +547,7 @@ public:
     void resetExcludeFromRayCasts() { mFlags.reset(Flag::ExcludeFromRayCasts); }
     void setNoCollisionResponse() { mFlags.set(Flag::NoCollisionResponse); }
     void resetNoCollisionResponse() { mFlags.reset(Flag::NoCollisionResponse); }
+    void setIgnoreWater(bool set) { mFlags.change(Flag::IgnoreWater, set); }
 
     hkpRigidBody* getHkBody() const { return mHkBody; }
 

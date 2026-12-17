@@ -35,5 +35,9 @@ target_sources(uking PRIVATE
     actPlayerDamageStatus.h
     actRegisteredEnemyList.h
     actStruct20.h
+    actThroughArrowDamageCallback.cpp
+    actThroughArrowDamageCallback.h
+    actUnderSelectedReactionNoActionDamageCallback.cpp
+    actUnderSelectedReactionNoActionDamageCallback.h
     actWizzrobeWeatherRequest.h
 )
