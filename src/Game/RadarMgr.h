@@ -3,7 +3,6 @@
 #include <heap/seadDisposer.h>
 #include <math/seadVector.h>
 #include <prim/seadDelegate.h>
-#include <prim/seadEnum.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
 #include <thread/seadDelegateThread.h>
@@ -24,9 +23,6 @@ class Object;
 namespace uking {
 
 struct ActorSpawnInfo;
-
-/// Returns whether the placement link data for @a object blocks spawning.
-bool radarMgrShouldSkipObject(ksys::map::Object* object, bool x);
 
 /// Manager for the Sheikah Sensor / radar search.
 class RadarMgr {

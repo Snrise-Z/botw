@@ -535,12 +535,6 @@ void dampValueTowardsTarget(f32* state, f32 target);
 /// @return whether the One-Hit Obliterator trial is currently in progress.
 bool isPlayingOneHitObliteratorQuest();
 
-/// @return whether the weapon drop game data flag has been set for @a object.
-bool isWeaponDropFlagSetForMapObj(ksys::map::Object* object);
-
-/// @return the name of a fallback boko weapon to use instead of @a weapon, or null if none.
-const char* getFallbackBokoWeaponName(const sead::SafeString& weapon);
-
 /// Writes the rotation part of @a actor's transform to @a mtx.
 void getActorRotationMatrix(sead::Matrix33f* mtx, ksys::act::Actor* actor);
 

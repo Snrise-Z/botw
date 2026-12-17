@@ -1,6 +1,7 @@
 #include "Game/RadarMgr.h"
 
 #include <math/seadMathCalcCommon.h>
+#include <prim/seadEnum.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <thread/seadMessageQueue.h>
 #include <thread/seadThreadUtil.h>
@@ -201,17 +202,19 @@ bool RadarMgr::isSameGroupAsTargetName(ksys::map::Object* object, const sead::Sa
     return mSearchTargetName.isEqual(group_name);
 }
 
-// NON_MATCHING: purely codegen differences. The inlined SEAD_ENUM text table initialisation is
-// scheduled and register-allocated differently, the static table addresses are materialised
-// separately instead of from a single base register, and the stack frame ends up 16 bytes
-// smaller. Every value, field offset and control-flow decision is identical.
+// NON_MATCHING: purely codegen differences. The loop was written with the enum's iterator so that
+// clang keeps the inlined SEAD_ENUM out-of-range guard (the null fallback and the clamping
+// increment); only the inlined text table initialisation is scheduled and register-allocated
+// differently and the static table addresses are materialised separately instead of from a single
+// base register, so the stack frame ends up 16 bytes smaller. Every value, field offset and
+// control-flow decision is identical.
 bool RadarMgr::isDungeonEntrance(ksys::map::Object* object, const sead::SafeString& name,
                                  sead::Vector3f* out) {
     const sead::SafeString unit_config_name = object->getUnitConfigName();
-    for (s32 i = 0; i < DungeonEntrance::size(); ++i) {
-        if (unit_config_name.isEqual(DungeonEntrance::text(i))) {
+    for (auto it = DungeonEntrance::begin(), it_end = DungeonEntrance::end(); it != it_end; ++it) {
+        if (unit_config_name.isEqual((*it).text())) {
             sead::Vector3f found_pos;
-            bool found;
+            bool found = false;
             if (!ui::findNearestMapIconType2Or2B(object->getTranslate(), &found_pos, &found,
                                                  5.0f)) {
                 *out = found_pos;
