@@ -55,9 +55,9 @@ public:
     ElementDirectionalWindOrGust(const InitArg& arg, sead::Heap* heap);
     ~ElementDirectionalWindOrGust() override;
 
-    bool m9() override;
-    bool m18() override;
-    u32 m26() override;
+    bool isActive() override;
+    bool canReact() override;
+    u32 getFlagsMaybe() override;
 
 private:
     phys::RigidBody* mRigidBody = nullptr;            // 0x48

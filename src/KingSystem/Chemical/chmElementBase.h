@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <math/seadMatrix.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include "KingSystem/Chemical/chmElementName.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -12,6 +13,15 @@ class Heap;
 namespace ksys::chm {
 
 /// Base class for the chemical elements the game spawns in the world.
+///
+/// An element is a short-lived physical object that the chemical simulation emits into a
+/// `World` (fire, water, wind, ...). The element owns a rigid body plus a physics user tag and
+/// is simulated through the ElementInstances the world creates for it.
+///
+/// Most of the virtuals below are queries and hooks of that simulation; the base class provides
+/// neutral defaults (no-ops, 0, false or 1.0f) and the concrete elements answer or act on them.
+/// None of the concrete overrides has been decompiled yet, so where a slot's purpose could not
+/// be determined from its callers in the original binary the name is marked `Maybe`.
 class ElementBase {
     SEAD_RTTI_BASE(ElementBase)
 public:
@@ -20,53 +30,89 @@ public:
     /// Recomputes the element's centre (which the element stores in its physics user tag) from
     /// its rigid body. Called by ElementInstance::updateOwnerCenter.
     virtual void updateOwnerCenter();
-    virtual void m3();
+    /// Per-update hook; the element passes the value on to `onUpdate` while it is still part of
+    /// a world.
+    virtual void update(f32 value);
     /// Places the element's rigid body at the given transform.
     virtual void setTransform(const sead::Matrix34f& matrix);
     /// Writes the transform of the element's rigid body into the given matrix.
     virtual void getTransform(sead::Matrix34f* matrix) const;
     /// The element's centre; the element returns the position stored in its physics user tag.
     virtual const sead::Vector3f& getCenter() const;
-    virtual f32 m7();
-    virtual void m8();
-    virtual bool m9();
+    /// Height of the element's rigid body: the lowest point of its world-space bounding box.
+    /// The element returns 0 when it has no rigid body.
+    virtual f32 getHeight() const;
+    /// Per-update hook; the element passes it on to `onRefresh` while it is still part of a
+    /// world.
+    virtual void refresh();
+    /// Whether the element is currently active in its ElementInstance.
+    virtual bool isActive();
     /// True while the element's rigid body is part of a physics world.
     virtual bool isAddedToWorld() const;
     /// Refreshes the debug colouring of the element's rigid body. Called by
     /// ElementInstance::updateDebugColor.
     virtual void updateDebugColor();
-    virtual void m12();
-    virtual void m13();
-    virtual void m14();
-    virtual void m15();
-    virtual void m16();
-    virtual void m17();
-    virtual bool m18();
-    virtual void m19();
-    virtual void m20();
-    virtual void m21();
+    /// Sets the active state of the element; the element ignores it.
+    virtual void setActive(bool active);
+    /// Interaction calculation the chemical simulation runs between two elements. The element
+    /// writes its result through the first argument and returns a value of its instance.
+    virtual void calcInteractionMaybe();
+    /// Normalises the direction from the element's centre to the given point.
+    virtual void calcDirectionMaybe();
+    /// Interaction calculation the chemical simulation runs between two elements; the element
+    /// zeroes its output first and then evaluates the rigid bodies involved.
+    virtual void calcReactionMaybe();
+    /// Rate the chemical simulation asks of an element for one of its ElementInstances; the
+    /// element returns 1.0f unless its instance provides a value.
+    virtual void getReactionRate();
+    /// Rate queried next to `getReactionRate`; no element overrides it.
+    virtual void getReactionRateMaybe();
+    /// Whether the element takes part in the chemical reaction the caller is about to apply.
+    virtual bool canReact();
+    /// Distance between the element and the given chemical object, clamped by a value the
+    /// object itself reports.
+    virtual void calcDistanceMaybe();
+    /// Element-specific rate the chemical simulation queries with an ElementInstance argument;
+    /// the elements return 1.0f.
+    virtual void getElementRateMaybe();
+    /// Applies the element to the given chemical object.
+    virtual void applyToOtherMaybe();
     /// The volume of the element's rigid body.
     virtual f32 getVolume() const;
-    virtual f32 m23();
+    /// Volume-derived value the chemical simulation uses for the element, rounded to the
+    /// element's grid; the elements return 1.0f.
+    virtual f32 getScaledVolumeMaybe();
     /// The radius stored in the element's physics user tag.
     virtual f32 getRadius() const;
-    virtual s32 m25() const;
-    virtual u32 m26();
+    /// State the chemical simulation compares against 2; the elements use the base value.
+    virtual s32 getStateMaybe() const;
+    /// Identifier the chemical simulation forwards to its per-element handling code.
+    virtual u32 getFlagsMaybe();
 
     virtual ~ElementBase();
 
-    virtual void m29();
+    /// Called by the element after a new ElementInstance was created for it.
+    virtual void emit(const ElementName& name, sead::Heap* heap);
     /// Detaches the element's rigid body from the physics world.
     virtual void removeFromWorld();
     /// Detaches the element's rigid body from the physics world and resets its links.
     virtual void removeFromWorldAndResetLinks();
-    virtual void m32();
-    virtual void m33();
-    virtual void m34();
-    virtual void m35();
-    virtual void m36();
-    virtual void m37();
-    virtual void m38();
+    /// Tears the element down: detaches its rigid body immediately, clears its physics user tag
+    /// and then calls `onShutdown`.
+    virtual void shutdown();
+    /// Per-element handling that the chemical world runs for every element instance; the world
+    /// passes three flags and the element uses the base no-op.
+    virtual void emitToWorldMaybe(bool first, bool second, bool third);
+    /// Marks the ElementInstance the element belongs to.
+    virtual void markInstance();
+    /// Hook `update` forwards to while the element is still part of a world.
+    virtual void onUpdate(f32 value);
+    /// Hook `refresh` forwards to while the element is still part of a world.
+    virtual void onRefresh();
+    /// Whether the element's rigid body counts as detached; the elements return true.
+    virtual bool isDetachedMaybe();
+    /// Hook `shutdown` calls after the rigid body has been detached immediately.
+    virtual void onShutdown();
 
 protected:
     sead::Heap* mHeap;  // 0x08

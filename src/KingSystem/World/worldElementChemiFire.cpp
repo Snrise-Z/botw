@@ -64,7 +64,7 @@ ElementChemiFire* ElementChemiFire::create(chm::World* world, const InitArg& arg
     }
 
     elementEmitMaybe(world);
-    element->m32();
+    element->shutdown();
     delete element;
 
     cs.unlock();
