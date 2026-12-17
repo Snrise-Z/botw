@@ -21,12 +21,8 @@ void PlayerDestinationMove::enter_(ksys::act::ai::InlineParamPack* params) {
     PlayerGuidedMove::enter_(params);
 }
 
-// NON_MATCHING: only instruction scheduling differs: this build stores each component as it is
-// loaded instead of grouping the three stores; the values and the returned flag are identical.
 bool PlayerDestinationMove::getTargetPos(sead::Vector3f* pos) {
-    pos->x = *mDestPosX_d;
-    pos->y = *mDestPosY_d;
-    pos->z = *mDestPosZ_d;
+    *pos = sead::Vector3f(*mDestPosX_d, *mDestPosY_d, *mDestPosZ_d);
     return true;
 }
 
