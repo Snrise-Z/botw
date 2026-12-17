@@ -77,6 +77,8 @@ public:
 
     ksys::res::DamageParam* getActorDamageParam();
 
+    /// Returns how many stasis damage records are stored for this actor.
+    s32 getStasisDamageRecordCount() const;
     /// Returns whether a stasis blow is queued for this actor.
     bool hasStasisDamageQueued() const;
     /// Returns whether the queued stasis damage has @a flag set.

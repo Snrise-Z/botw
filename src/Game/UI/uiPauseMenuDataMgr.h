@@ -609,4 +609,8 @@ int getCookItemOrder(const PouchItem* item, ksys::act::InfoData* data);
 
 ItemUse getItemUse(const sead::SafeString& name);
 
+/// Restores the temporary inventory ("pouch for quest") if the pause menu data manager exists.
+/// The body (0x7100a9f4e0) has not been decompiled yet; only its signature is known.
+void restorePouchForQuest();
+
 }  // namespace uking::ui

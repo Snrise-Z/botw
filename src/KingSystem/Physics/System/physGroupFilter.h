@@ -18,7 +18,8 @@ public:
 
     virtual ~SystemGroupHandler() = default;
     virtual u32 makeCollisionFilterInfo(u32 info, ContactLayer layer, GroundHit ground_hit) = 0;
-    virtual u32 makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit, bool unk) = 0;
+    virtual u32 makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit,
+                                       bool ignore_ground_hit_mask) = 0;
     virtual u32 makeRagdollCollisionFilterInfo(GroundHit ground_hit);
     virtual bool hasValidIndex() = 0;
 
@@ -88,7 +89,8 @@ public:
     virtual ContactLayer getCollisionFilterInfoLayer(u32 info) = 0;
 
     /// Make a query collision mask with the specified layer mask, ground hit type and flag.
-    virtual u32 makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit, bool unk) = 0;
+    virtual u32 makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit,
+                                       bool ignore_ground_hit_mask) = 0;
 
     /// Get the ground hit type from a query collision mask.
     virtual GroundHit getQueryCollisionMaskGroundHit(u32 info) = 0;
