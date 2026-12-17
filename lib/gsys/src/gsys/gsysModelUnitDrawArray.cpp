@@ -7,8 +7,8 @@
 #include <nvn/nvn_FuncPtrInline.h>
 
 #include "KingSystem/Graphics/aglOcclusionQuerySphere3f.h"
-#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Graphics/aglViewFrustumCulling.h"
+#include "common/aglTextureSampler.h"
 #include "gsys/gsysG3dResShaderProgramEx.h"
 #include "gsys/gsysG3dResShapeEx.h"
 #include "gsys/gsysModelDrawObj.h"

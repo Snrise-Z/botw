@@ -4,8 +4,8 @@
 #include <utility/aglParameterIO.h>
 #include <utility/aglParameterObj.h>
 
-#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Utils/Types.h"
+#include "common/aglTextureSampler.h"
 
 namespace agl::sdw {
 

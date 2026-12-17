@@ -16,12 +16,12 @@
 #include <utility/aglImageFilter2D.h>
 
 #include "KingSystem/Graphics/aglTextureDataAccessor.h"
-#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/System/UI/euiDrawInfoEx.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/System/UI/euiNwAllocator.h"
 #include "KingSystem/System/UI/euiScreen.h"
 #include "KingSystem/System/UI/ui2dBuildArgSet.h"
+#include "common/aglTextureSampler.h"
 
 namespace eui {
 

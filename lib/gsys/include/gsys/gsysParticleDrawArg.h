@@ -4,12 +4,12 @@
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 
-#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Graphics/aglViewFrustumCulling.h"
 #include "KingSystem/Utils/Types.h"
 #include "common/aglRenderBuffer.h"
 #include "common/aglRenderTarget.h"
 #include "common/aglTextureData.h"
+#include "common/aglTextureSampler.h"
 #include "gsys/gsysModelSceneContext.h"
 
 namespace sead::ptcl {

@@ -6,11 +6,11 @@
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/Graphics/aglIndexStream.h"
-#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Graphics/aglVertexBuffer.h"
 #include "KingSystem/Utils/Types.h"
 #include "common/aglGPUMemBlock.h"
 #include "common/aglTextureData.h"
+#include "common/aglTextureSampler.h"
 
 namespace sead {
 class Heap;

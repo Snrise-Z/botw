@@ -15,13 +15,13 @@
 #include "KingSystem/Graphics/aglLayer.h"
 #include "KingSystem/Graphics/aglRenderer.h"
 #include "KingSystem/Graphics/aglTextureDataAccessor.h"
-#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/System/UI/euiCapturePane.h"
 #include "KingSystem/System/UI/euiDrawInfoEx.h"
 #include "KingSystem/System/UI/euiLayoutEx.h"
 #include "KingSystem/System/UI/euiMultiFilterMaterial.h"
 #include "KingSystem/System/UI/euiNwAllocator.h"
 #include "KingSystem/System/UI/ui2dBuildArgSet.h"
+#include "common/aglTextureSampler.h"
 
 namespace eui {
 

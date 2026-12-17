@@ -11,8 +11,8 @@
 #include <utility/aglParameter.h>
 
 #include "KingSystem/Graphics/aglLightPrePass.h"
-#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Utils/Types.h"
+#include "common/aglTextureSampler.h"
 #include "gsys/gsysMaskedLight.h"
 
 namespace sead {

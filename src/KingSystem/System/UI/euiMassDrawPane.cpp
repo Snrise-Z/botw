@@ -7,9 +7,9 @@
 #include <utility/aglDevTools.h>
 
 #include "KingSystem/Graphics/aglTextureDataAccessor.h"
-#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/System/UI/euiDrawInfoEx.h"
 #include "KingSystem/System/UI/euiNwAllocator.h"
+#include "common/aglTextureSampler.h"
 #include "nn/ui2d/ui2d_Pane.h"
 
 namespace eui {

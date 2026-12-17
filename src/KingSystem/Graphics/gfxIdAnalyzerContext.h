@@ -5,9 +5,9 @@
 #include <math/seadVector.h>
 #include "KingSystem/Graphics/aglGPUMemAddrBase.h"
 #include "KingSystem/Graphics/aglOcclusionQueryBoundBox3f.h"
-#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Graphics/aglUniformBlock.h"
 #include "KingSystem/Utils/Types.h"
+#include "common/aglTextureSampler.h"
 
 namespace ksys::gfx {
 
