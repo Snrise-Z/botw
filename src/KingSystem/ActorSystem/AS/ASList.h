@@ -15,6 +15,7 @@
 #include "KingSystem/ActorSystem/AS/asSequence.h"
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Utils/Types.h"
+#include "gsys/gsysIModelAnimationCallback.h"
 #include "nn/g3d/AnimObj.h"
 
 namespace gsys {
@@ -92,15 +93,30 @@ bool startASCallback4(void* entry, const void* arg, s32 id, bool only_active);
 /// Callback used by ASList::invokeSequenceCallback to start the animation on the eighth slot.
 bool startASCallback8(void* entry, const void* arg, s32 id, bool only_active);
 
-class ASList {
+class ASList : public gsys::IModelAnimationCallback {
 public:
-    // The first five virtual functions of the class. Their names and signatures are not known yet;
-    // only the order matters for the vtable layout (the destructor follows them).
-    virtual void m0();
-    virtual void m1();
-    virtual void m2(void* arg1, u32 arg2, void* arg3, void* arg4);
-    virtual void m3();
-    virtual void m4();
+    // ASList is registered as the callback of the actor's gsys::ModelAnimation
+    // (ModelAnimation::mCallback). The model animation invokes these functions while it applies
+    // the model's animations; only the blend weight calculation does anything, the notifications
+    // are ignored.
+
+    void onSkeletalAnmApplied(gsys::ModelAnimation* animation, gsys::ModelNW* model,
+                              gsys::AnimationAccessKey<gsys::SkeletalAnmType> key,
+                              nn::g3d::SkeletalAnimObj* anim_obj) override;
+    void onSkeletalAnmBlended(gsys::ModelAnimation* animation, gsys::ModelNW* model,
+                              nn::g3d::SkeletalAnimBlender* blender) override;
+    /// Adds the blend weights that the actor's partial animations assign to the bone
+    /// @a arg.mBoneIndex of the skeletal animation in the slot @a skeletal_anm_index.
+    void
+    calculateBlendBoneWeight(gsys::ModelAnimation* animation, gsys::ModelNW* model,
+                             u16 skeletal_anm_index,
+                             nn::g3d::ICalculateBlendWeightCallback::CallbackArg& arg) override;
+    void onMaterialAnmApplied(gsys::ModelAnimation* animation,
+                              gsys::AnimationAccessKey<gsys::MaterialAnmType> key, s32 index,
+                              nn::g3d::AnimObj* anim_obj) override;
+    void onFvbAnmApplied(gsys::ModelAnimation* animation,
+                         gsys::AnimationAccessKey<gsys::MaterialAnmType> key, s32 index,
+                         nn::g3d::AnimObj* anim_obj) override;
 
     ASList();
     virtual ~ASList();
@@ -176,9 +192,12 @@ public:
     f32 getSequenceValue(s32 seq_set_idx, s32 seq_idx, f32 (*callback)(void*), s64 sequence_offset);
     /// Returns the progress (0..1) of the animation sequence at the given indices.
     f32 getSequenceProgress(s32 set_idx, s32 seq_idx, bool use_loop);
-    /// Refreshes and returns the movement vector that the current animation is driving the object
-    /// with (the accumulated animation root motion).
+    /// Refreshes and returns the velocity (the accumulated animation root motion) that the current
+    /// animation is driving the object with.
     sead::Vector3f& getAnimDrivenMoveVec();
+    /// Refreshes and returns the rotation (the accumulated animation root rotation) that the
+    /// current animation is driving the object with.
+    sead::Vector3f& getAnimDrivenRotVec();
     /// Stores @a value on the AS object registered under @a object_id. Returns whether the object
     /// exists, i.e. whether the value was stored. The original implementation ignores the second
     /// argument (flags).
@@ -204,7 +223,6 @@ public:
     /// Turns the state flag @a flag on or off on the object registered for the actor's AS state.
     /// Returns whether the object exists. The original implementation ignores @a state and @a a4.
     bool setObjectStateFlag(s32 state, s32 flag, bool on, s32 a4);
-    u8 sub_710115D3B8();
 
     /// A group of animation sequences belonging to one model.
     class SequenceSet {

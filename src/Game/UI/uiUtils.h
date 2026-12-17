@@ -86,6 +86,11 @@ bool findDungeonNameForPositionImpl(sead::SafeString& name, const sead::Vector3f
 /// The body (0x7100a9e2c4) has not been decompiled yet; only its signature is known.
 void uiManagerUpdateIsDungeon();
 
+/// Tells the UI that the item of the currently shown "get item" demo could not be added to the
+/// pouch, so the demo should mark the pouch as invalid.
+/// The body (0x7100a9b2ac) has not been decompiled yet; only its signature is known.
+void setGetDemoInvalidOpenPouchMaybe();
+
 /// Shows the info overlay with the given message id.
 /// The body (0x7100a95918) has not been decompiled yet; only its signature is known.
 void showInfoOverlay(s32 id);
