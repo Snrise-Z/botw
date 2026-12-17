@@ -1,7 +1,6 @@
 #pragma once
 
 #include <basis/seadTypes.h>
-#include <prim/seadBitFlag.h>
 
 namespace ksys::as {
 
@@ -32,20 +31,20 @@ private:
     f32 _30 = 1.0f;                // 0x30
     f32 _34 = 1.0f;                // 0x34
     void* _38 = nullptr;           // 0x38
-    /// State flags of the sequence. Bit 0 is set once the sequence's animation has finished.
-    sead::BitFlag32 mFlags;  // 0x40
-    u16 _44 = 1;             // 0x44
-    void* _48 = nullptr;     // 0x48
-    void* _50 = nullptr;     // 0x50
-    void* _58 = nullptr;     // 0x58
-    void* _60 = nullptr;     // 0x60
-    void* _68 = nullptr;     // 0x68
-    void* _70 = nullptr;     // 0x70
-    void* _78 = nullptr;     // 0x78
-    u32 _80 = 0;             // 0x80
-    f32 _84 = 1.0f;          // 0x84
-    void* _88 = nullptr;     // 0x88
-    void* _90 = nullptr;     // 0x90
+    /// Animation state flags; bit 0 is set once the animation has finished.
+    u32 mFlags = 0;       // 0x40
+    u16 _44 = 1;          // 0x44
+    void* _48 = nullptr;  // 0x48
+    void* _50 = nullptr;  // 0x50
+    void* _58 = nullptr;  // 0x58
+    void* _60 = nullptr;  // 0x60
+    void* _68 = nullptr;  // 0x68
+    void* _70 = nullptr;  // 0x70
+    void* _78 = nullptr;  // 0x78
+    u32 _80 = 0;          // 0x80
+    f32 _84 = 1.0f;       // 0x84
+    void* _88 = nullptr;  // 0x88
+    void* _90 = nullptr;  // 0x90
 };
 static_assert(sizeof(Sequence) == 0x98);
 

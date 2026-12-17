@@ -90,18 +90,64 @@ ASList::~ASList() {
     destroyObjectList(&mList168);
 }
 
-bool ASList::isSequenceFinished(s32 seq_set_idx, s32 seq_idx) {
-    Sequence* sequence = nullptr;
-    if (seq_set_idx < mSequenceSets.size()) {
-        SequenceSet& set = mSequenceSets[seq_set_idx];
-        if (seq_idx < set.mSequences.size())
-            sequence = &set.mSequences[seq_idx];
-    }
-
-    if (!sequence)
+bool ASList::isASFinished(s32 set_idx, s32 seq_idx) const {
+    if (mSequenceSets.size() <= set_idx)
         return true;
 
-    return sequence->mFlags.isOnBit(0);
+    const SequenceSet& set = mSequenceSets[set_idx];
+    if (set.mSequences.size() <= seq_idx)
+        return true;
+
+    // The index is clamped to the buffer base, so a negative index selects the first slot rather
+    // than reading before the buffer.
+    const Sequence* sequence = u32(seq_idx) < u32(set.mSequences.size()) ?
+                                   &set.mSequences[seq_idx] :
+                                   set.mSequences.getBufferPtr();
+    if (sequence == nullptr)
+        return true;
+
+    return (sequence->mFlags & 1) != 0;
+}
+
+bool ASList::setObjectValue(s32 object_id, s32 /*flags*/, f32 value) {
+    const s8 index = mObjectIndices[object_id];
+    if (index < 0)
+        return false;
+
+    // The slots of mObjects hold either an object pointer or, for float selectors, a value.
+    *reinterpret_cast<f32*>(&mObjects[index]) = value;
+    return true;
+}
+
+bool ASList::collectASEvents(ASEventList* events, s32 id, s32 seq_set_idx, s32 seq_idx,
+                             bool (*func)(void*, const void*, s32, bool), s64 sequence_offset,
+                             bool only_active) const {
+    events->mCount = 0;
+
+    if (mSequenceSets.size() <= seq_set_idx)
+        return false;
+
+    const SequenceSet& set = mSequenceSets[seq_set_idx];
+    if (set.mSequences.size() <= seq_idx)
+        return false;
+
+    // The index is clamped to the buffer base, so a negative index selects the first slot rather
+    // than reading before the buffer.
+    const Sequence* sequence = u32(seq_idx) < u32(set.mSequences.size()) ?
+                                   &set.mSequences[seq_idx] :
+                                   set.mSequences.getBufferPtr();
+    if (sequence == nullptr)
+        return false;
+
+    void* entry = const_cast<u8*>(reinterpret_cast<const u8*>(sequence)) + (sequence_offset >> 1);
+
+    if (sequence_offset & 1) {
+        void* object = *reinterpret_cast<void**>(entry);
+        func = *reinterpret_cast<bool (**)(void*, const void*, s32, bool)>(
+            reinterpret_cast<u8*>(object) + reinterpret_cast<s64>(func));
+    }
+
+    return func(entry, events, id, only_active);
 }
 
 // NON_MATCHING: pure codegen difference. The values that stay live across the callback call are
@@ -115,19 +161,19 @@ bool ASList::invokeSequenceCallbackOnAnySequence(s32 id, const void* arg,
     for (s32 seq_set_idx = 0; seq_set_idx < mSequenceSets.size(); ++seq_set_idx) {
         const SequenceSet& set = mSequenceSets[seq_set_idx];
         for (s32 seq_idx = 0; seq_idx < set.mSequences.size(); ++seq_idx) {
-            auto* sequence = const_cast<Sequence*>(&set.mSequences[seq_idx]);
-            void* object = reinterpret_cast<u8*>(sequence) + (sequence_offset >> 1);
+            void* entry = const_cast<u8*>(reinterpret_cast<const u8*>(&set.mSequences[seq_idx])) +
+                          (sequence_offset >> 1);
+
             auto callback = func;
             if (sequence_offset & 1) {
                 // The low bit of the offset signals that the callback is a byte offset into the
                 // object's vtable rather than a function pointer.
-                auto* vtable = *reinterpret_cast<void***>(object);
-                callback = reinterpret_cast<bool (*)(void*, const void*, s32, bool)>(
-                    *reinterpret_cast<void**>(reinterpret_cast<u8*>(vtable) +
-                                              reinterpret_cast<uintptr_t>(callback)));
+                void* object = *reinterpret_cast<void**>(entry);
+                callback = *reinterpret_cast<bool (**)(void*, const void*, s32, bool)>(
+                    reinterpret_cast<u8*>(object) + reinterpret_cast<s64>(func));
             }
 
-            if (callback(object, arg, id, only_active))
+            if (callback(entry, arg, id, only_active))
                 return true;
         }
     }

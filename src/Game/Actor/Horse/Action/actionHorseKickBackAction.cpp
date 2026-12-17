@@ -55,7 +55,7 @@ void HorseKickBackAction::calc_() {
     const auto pending_or_succeeded =
         static_cast<u8>(Flag::GearChangePending) | static_cast<u8>(Flag::ASRequestSucceeded);
     if ((~mFlags.getDirect() & pending_or_succeeded) != 0) {
-        if (as_list->isSequenceFinished(0, 0)) {
+        if (as_list->isASFinished(0, 0)) {
             if (rideable && *mSucceedGear_s >= 0) {
                 setAnimalGear(rideable, 0, *mSucceedGear_s);
                 as_list->setObjectValue(10, 0, static_cast<f32>(*mSucceedGear_s));

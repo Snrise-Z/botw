@@ -421,7 +421,7 @@ bool Ai::checkAS(int x, int y) {
     if (!as)
         return true;
 
-    return as->isSequenceFinished(x, y);
+    return as->isASFinished(x, y);
 }
 
 }  // namespace ksys::act::ai

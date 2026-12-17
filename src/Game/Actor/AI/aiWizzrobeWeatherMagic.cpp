@@ -79,7 +79,7 @@ void WizzrobeWeatherMagic::calc_() {
 
     if (isCurrentChild("準備")) {
         auto* as_list = getActor()->getASList();
-        if (as_list && as_list->isSequenceFinished(0, 0)) {
+        if (as_list && as_list->isASFinished(0, 0)) {
             changeToChantChild();
             return;
         }

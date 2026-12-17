@@ -62,7 +62,7 @@ void SetChemicalWeaponPower::updateChargeASForPower(float power) {
         mChargeState = 0;
     }
 
-    as_list->setObjectValue(0, 1, power);
+    as_list->setSequenceValue(0, 1, power);
 }
 
 void SetChemicalWeaponPower::setChemicalPowerEffect(f32 power, bool event_on) {

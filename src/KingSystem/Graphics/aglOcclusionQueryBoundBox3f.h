@@ -10,6 +10,7 @@ namespace agl::cull {
 class OcclusionQueryBoundBox3f : public OcclusionQuery {
 public:
     ~OcclusionQueryBoundBox3f() override;
+    s32 getType() const override;
 
     sead::BoundBox3f mBounds;  // 0x78
 };
