@@ -19,8 +19,15 @@ public:
 protected:
     void calc_() override;
 
+    void applyPosReduceRatio(f32 ratio) override;
+    void getUpDir(sead::Vector3f* out) override;
+    void getFrontDir(sead::Vector3f* out) override;
+    void adjustTargetDir(sead::Vector3f* target) override;
+
     // static_param at offset 0x90
     sead::SafeString mASName_s{};
+    // 0xa0: motion state saved in enter_() and restored in leave_()
+    u32 mPrevState{};
 };
 
 }  // namespace uking::action

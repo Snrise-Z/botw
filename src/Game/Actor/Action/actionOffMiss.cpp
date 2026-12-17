@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionOffMiss.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Utils/Thread/Message.h"
+
 namespace uking::action {
 
 OffMiss::OffMiss(const InitArg& arg) : Off(arg) {}
@@ -12,6 +15,7 @@ bool OffMiss::init_(sead::Heap* heap) {
 
 void OffMiss::enter_(ksys::act::ai::InlineParamPack* params) {
     Off::enter_(params);
+    mActor->emitMessage(ksys::MessageType(0x08000080), nullptr);
 }
 
 void OffMiss::leave_() {

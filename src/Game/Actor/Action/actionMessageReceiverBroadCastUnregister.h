@@ -13,6 +13,7 @@ namespace uking::action {
 /// Receives a broadcast message from an actor that wants to unregister itself from an AI.
 class MessageReceiverBroadCastUnregister : public uking::act::MessageReceiverLink {
 public:
+    ~MessageReceiverBroadCastUnregister() override;
     int receive(const ksys::Message& message) override;
     void resetPayload() override;
 
