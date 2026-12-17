@@ -527,6 +527,10 @@ void appearFullPouchInfo(const sead::SafeString& item_name);
 /// @return whether one of the other number counter screens is currently open.
 bool isOtherCounterScreenOpenMaybe(s32 screenId);
 
+/// @return the decimal separator ("period" or "comma") used by the console's region.
+/// The body (0x7100aa37ec) has not been decompiled yet; only its signature is known.
+const char* getDecimalSeparator(s32 region);
+
 /// @return how much the number counter should advance this frame while counting from @a current
 /// towards @a target.
 s32 getNumberCountUpStep(s32 current, s32 target);
