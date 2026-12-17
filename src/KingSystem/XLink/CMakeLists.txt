@@ -1,5 +1,6 @@
 target_sources(uking PRIVATE
   XLink.h
+  xlinkActorEffects.cpp
   xlinkActorEffects.h
   xlinkActorXLinkInstanceBuilder.cpp
   xlinkActorXLinkInstanceBuilder.h
