@@ -185,7 +185,7 @@ void Quest::setStepChangePending() {
     mStepChangePending = 1;
 }
 
-bool Quest::x_1() const {
+bool Quest::isCancelled() const {
     bool result = false;
 
     if (gdt::Manager::instance() == nullptr || mCancelled == gdt::InvalidHandle)
@@ -195,7 +195,7 @@ bool Quest::x_1() const {
     return result;
 }
 
-void Quest::x_3() {
+void Quest::activate() {
     if (mState == 1 || mState == 2)
         return;
 
@@ -213,46 +213,46 @@ void Quest::x_3() {
     mStateFlags = 0;
 }
 
-bool Quest::x_6(act::Actor* actor) const {
+bool Quest::isActorInCurrentStep(act::Actor* actor) const {
     if (!isStepUnderSize() || !mSteps[mStepIndex]->attention_off)
         return false;
 
-    return mSteps[mStepIndex]->sub_7100FDB89C(actor);
+    return mSteps[mStepIndex]->isActorLinked(actor);
 }
 
-bool Quest::x_7() const {
+bool Quest::isAttentionOff() const {
     if (!isStepUnderSize())
         return false;
 
     return mSteps[mStepIndex]->attention_off;
 }
 
-bool Quest::x_8(act::Actor* actor) {
+bool Quest::linkActor(act::Actor* actor) {
     if (isStepUnderCapacity())
-        mSteps[mStepIndex]->sub_7100FDB538(actor, mName);
+        mSteps[mStepIndex]->tryLinkActor(actor, mName);
 
     return true;
 }
 
-void Quest::x_9(act::Actor* actor) {
+void Quest::acquireIndicatorActor(act::Actor* actor) {
     if (isStepUnderCapacity())
-        mSteps[mStepIndex]->sub_7100FDB794(actor);
+        mSteps[mStepIndex]->acquireIndicatorActor(actor);
 }
 
-const char* Quest::x_11() {
+const char* Quest::getNextStepName() {
     if (!isNextStepUnderSize())
         return &sead::SafeString::cNullChar;
 
     return mSteps[mStepIndex + 1]->name;
 }
 
-bool Quest::x_4() {
-    return x_5(-1, true, false, false);
+bool Quest::reset() {
+    return changeStep(-1, true, false, false);
 }
 
 // NON_MATCHING: same logic; the string concatenations, the vtable assignments for the
 // temporaries and the message lookup are scheduled and laid out differently.
-bool Quest::x_10(sead::BufferedSafeString* out) {
+bool Quest::getDisplayName(sead::BufferedSafeString* out) {
     sead::FixedSafeString<128> file_name;
     file_name = "QuestMsg/QL_";
     file_name.append(mName);
@@ -280,11 +280,11 @@ bool Quest::x_10(sead::BufferedSafeString* out) {
 
 // NON_MATCHING: same logic; the compiler orders the initial flag checks and the string search
 // slightly differently and keeps the string comparison temporaries in a different stack frame.
-void Quest::x_0() {
+void Quest::update() {
     if (mStepChangePending == 0 && (mAocVersionFlags & 1) == 0) {
         if (static_cast<u32>(mState - 1) > 1)
             return;
-        x_2();
+        updateStepProgress();
         return;
     }
 
@@ -292,7 +292,8 @@ void Quest::x_0() {
         for (s32 i = 0; i < mSteps.size(); ++i) {
             if (mRequestedStepName == mSteps[i]->name) {
                 if (i >= 0)
-                    x_5(i, mHasTerminalStep == 0, mAllowStepForward != 0, mForceRunTelop != 0);
+                    changeStep(i, mHasTerminalStep == 0, mAllowStepForward != 0,
+                               mForceRunTelop != 0);
                 break;
             }
         }
@@ -306,7 +307,7 @@ void Quest::x_0() {
 
 // NON_MATCHING: same logic; the forward/backward scan loops and the step-state selection are
 // scheduled and laid out differently and several locals are allocated differently.
-bool Quest::x_5(s32 idx, bool check_events, bool allow_forward, bool force_run_telop) {
+bool Quest::changeStep(s32 idx, bool check_events, bool allow_forward, bool force_run_telop) {
     const s32 current = mStepIndex;
     if (current == idx)
         return true;
@@ -326,11 +327,11 @@ bool Quest::x_5(s32 idx, bool check_events, bool allow_forward, bool force_run_t
                     if (current + i + 1 < mSteps.size())
                         next_start_event = mSteps[current + i + 1]->has_step_start_event;
 
-                    if (!mSteps[current + i]->sub_7100FDB47C(true, mName, aoc_flag,
+                    if (!mSteps[current + i]->trySetNextFlag(true, mName, aoc_flag,
                                                              next_start_event))
                         break;
 
-                    mSteps[current + i]->sub_7100FDB230(mName);
+                    mSteps[current + i]->deactivate(mName);
                 }
 
                 if (current + i + 1 >= idx)
@@ -342,7 +343,7 @@ bool Quest::x_5(s32 idx, bool check_events, bool allow_forward, bool force_run_t
             s32 i = current;
             for (;;) {
                 if (i >= 0)
-                    mSteps[i]->sub_7100FDB230(mName);
+                    mSteps[i]->deactivate(mName);
                 ++i;
                 if (i == idx)
                     break;
@@ -354,7 +355,7 @@ bool Quest::x_5(s32 idx, bool check_events, bool allow_forward, bool force_run_t
         for (;;) {
             result = i;
             if (i >= 0) {
-                if (!mSteps[i]->sub_7100FDB324(mName, check_events, aoc_flag))
+                if (!mSteps[i]->reset(mName, check_events, aoc_flag))
                     break;
             }
             if (i <= idx)
@@ -363,7 +364,7 @@ bool Quest::x_5(s32 idx, bool check_events, bool allow_forward, bool force_run_t
         }
 
         if (idx > 1 && check_events && mSteps[idx]->has_step_start_event)
-            mSteps[idx - 1]->sub_7100FDB47C(true, mName, aoc_flag, true);
+            mSteps[idx - 1]->trySetNextFlag(true, mName, aoc_flag, true);
     }
 
     if (result < 0) {
@@ -395,7 +396,7 @@ bool Quest::x_5(s32 idx, bool check_events, bool allow_forward, bool force_run_t
         }
     }
 
-    mSteps[result]->sub_7100FDACDC(mName, state, (mAocVersionFlags & 6) != 0);
+    mSteps[result]->setState(mName, state, (mAocVersionFlags & 6) != 0);
 
     if (force_run_telop)
         mSteps[result]->run_telop = 1;

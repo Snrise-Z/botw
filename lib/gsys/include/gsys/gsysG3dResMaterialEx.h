@@ -6,6 +6,7 @@
 #include <nn/gfx/gfx_Types.h>
 
 #include "KingSystem/Utils/Types.h"
+#include "gsys/gsysModelRenderState.h"
 
 namespace sead {
 class Heap;
@@ -53,6 +54,9 @@ public:
     u32 getFlags() const { return mFlags; }
     void setFlags(u32 flags) { mFlags = flags; }
 
+    /// The render state that was built from the material's render info.
+    const ModelRenderState& getRenderState() const { return mRenderState; }
+
 private:
     // The rest of the material is not modelled yet.
     s16 mZPrePassID;  // 0x08
@@ -65,10 +69,10 @@ private:
     u8 _18[0xe0 - 0x18];
     /// Material flags used while setting up the render state and the pass.
     u32 mFlags;            // 0xe0
-    u8 _e4[0x2a0 - 0xe4];  // 0xe4
-    /// The render state bit of the material.
-    u8 mRenderStateBit;  // 0x2a0
-    u8 _2a1[0x434 - 0x2a1];
+    u8 _e4[0x298 - 0xe4];  // 0xe4
+    /// The render state that was built from the material's render info.
+    ModelRenderState mRenderState;  // 0x298
+    u8 _328[0x434 - 0x328];
     u32 mMemorySize;  // 0x434
     u8 _438[0x440 - 0x438];
 };

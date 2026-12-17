@@ -41,7 +41,7 @@ void Manager::cleanUp() {
 bool Manager::isQuestActor(act::Actor* actor) const {
     for (int i = 0; i < mQuests.size(); ++i) {
         const auto* quest = mQuests[i];
-        if (quest->x_6(actor))
+        if (quest->isActorInCurrentStep(actor))
             return true;
     }
     return false;
@@ -55,14 +55,14 @@ void Manager::auto0(act::Actor* actor) {
     for (int i = 0; i < mQuests.size(); ++i) {
         Quest* quest = mQuests[i];
         if (quest->mState != 2 && quest->flagStuff())
-            quest->x_9(actor);
+            quest->acquireIndicatorActor(actor);
     }
 }
 
 bool Manager::auto4(act::Actor* actor) const {
     auto end = mQuests.end();
     for (auto it = mQuests.begin(); it != end; ++it) {
-        if (it->mState != 2 && it->flagStuff() && !it->x_8(actor))
+        if (it->mState != 2 && it->flagStuff() && !it->linkActor(actor))
             return false;
     }
     return true;
@@ -85,7 +85,7 @@ bool Manager::sub_7100FD78F8() {
     for (int i = 0; i < size; ++i) {
         s32 num2 = mQuests[i]->mNumPhotoTargets;
         for (int j = 0; j < num2; ++j) {
-            ActorData* data = mQuests[i]->sub_7100FDA5F8(j);
+            CameraTarget* data = mQuests[i]->getPhotoTarget(j);
             if (data != nullptr) {
                 mPhotoTargets.pushBack(data);
             }
@@ -151,7 +151,7 @@ bool Manager::setQuestStep(const sead::SafeString& quest_name, const sead::SafeS
         if (copy_name) {
             it->mAllowStepForward = true;
             if (step_name.isEmpty())
-                it->mRequestedStepName.copy(it->x_11());
+                it->mRequestedStepName.copy(it->getNextStepName());
         }
         if (force_run_telop)
             it->mForceRunTelop = true;

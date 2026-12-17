@@ -14,7 +14,12 @@
 
 namespace agl {
 class DrawContext;
-}
+class UniformBlock;
+
+namespace lght {
+class LocalLightMapObj;
+}  // namespace lght
+}  // namespace agl
 
 namespace nn::util::neon {
 struct MatrixColumnMajor4x4fType;
@@ -22,6 +27,7 @@ struct MatrixColumnMajor4x4fType;
 
 namespace gsys {
 
+class G3dResModelEx;
 class ModelDynamicEnvInfo;
 
 // XXX: bad name. This doesn't reflect the fact that ModelNW is a ModelUnit, not a Model.
@@ -103,6 +109,11 @@ public:
     nn::g3d::ModelObj* getModelObj() { return &mModelObj; }
     const nn::g3d::ModelObj* getModelObj() const { return &mModelObj; }
 
+    const agl::lght::LocalLightMapObj* getReferenceLocalLightMapObj() const;
+    void edit(const G3dResModelEx* model);
+    ModelRenderUnit* getModelRenderUnit(int idx) override;
+    const ModelRenderUnit* getModelRenderUnit(int idx) const override;
+
 protected:
     ModelUnitDrawArray* createDrawArray(const ModelUnitDrawArray::CreateArg& arg,
                                         sead::Heap* heap) override;
@@ -127,23 +138,37 @@ public:
     void safeGetBoneWorldMatrix(sead::Matrix34f* matrix, int bone_idx) const override;
     sead::Matrix34f* getBoneWorldMatrixPtr(int bone_idx) const override;
     void calcBounding() override;
+    bool isDefaultRenderOptionEnabled(int material_idx,
+                                      ModelEnum::RenderOption option) const override;
+    bool isDefaultRenderViewOptionEnabled(int material_idx, ModelEnum::RenderViewOption option,
+                                          int view_index) const override;
+    void setUserUniformBlock(int index, agl::UniformBlock* block) override;
+    bool check(BoolType type) const override;
 
 private:
     friend class ModelAutoAnimation;
 
+    /// Marks every buffer's display list as dirty.
     u8 calcDisplayListDirtyMask() const {
         return static_cast<u8>((mDisplayListDirtyMask & 0xf0) | ((1 << mBufferNum) + 0xff));
+    }
+
+    /// Marks every buffer's material as dirty.
+    u8 calcMaterialDirtyMask() const {
+        return static_cast<u8>((((1 << mBufferNum) + 0xff) << 4) | (mDisplayListDirtyMask & 0xf));
     }
 
     u8 mLodLevelNum = 4;          // 0x0d8
     nn::g3d::ModelObj mModelObj;  // 0x0e0
 
-    mutable u8 mFlags = 0;                                                    // 0x170
-    u8 mDisplayListDirtyMask = 0;                                             // 0x171
-    u8 mBufferNum = 2;                                                        // 0x172
-    u8 _173 = 0;                                                              // 0x173
-    u8 _174 = 0xff;                                                           // 0x174
-    u32 _178 = 0;                                                             // 0x178
+    mutable u8 mFlags = 0;         // 0x170
+    u8 mDisplayListDirtyMask = 0;  // 0x171
+    u8 mBufferNum = 2;             // 0x172
+    u8 _173 = 0;                   // 0x173
+    u8 _174 = 0xff;                // 0x174
+    /// The flags the model's debug detail text reports; the bits are grouped by the LOD, world,
+    /// bound and material state of the model.
+    u32 mDetailFlags = 0;                                                     // 0x178
     ModelRenderUnitNW** mRenderUnits = nullptr;                               // 0x180
     ModelAutoAnimation* mAutoAnimation = nullptr;                             // 0x188
     ModelDynamicEnvInfo* mDynamicEnvInfo = nullptr;                           // 0x190

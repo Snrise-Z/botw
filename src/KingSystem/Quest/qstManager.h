@@ -52,8 +52,8 @@ private:
     u32 mStateTimer;  // 0x30 - frames spent in the current state
     void* temp;
     u32 temp2;
-    u32 mFrameCount;                          // 0x44
-    sead::PtrArray<ActorData> mPhotoTargets;  // 0x48
+    u32 mFrameCount;                             // 0x44
+    sead::PtrArray<CameraTarget> mPhotoTargets;  // 0x48
     u8 _58;
     u8 _59;
     u8 mStepUpdated;  // 0x5a - a quest step was changed and must be reported

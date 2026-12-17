@@ -25,6 +25,99 @@ const s32 sDemoTimeLimits[] = {900, 1200};
 
 }  // namespace
 
+// NON_MATCHING: the same members are constructed and GameScene::sb::init is called with the same
+// arguments, but the compiler schedules that sb::init call after the remaining members instead of
+// right after mDrawMethods.
+StageSelect::StageSelect()
+    : mResourceVerInfo("Resource: ??????"), mProgramVerInfo("Program: ??????"),
+      mBuildInfo("build from ???"), mStageSelectName("????"), mLanguageText(""),
+      mToolFrontEnd("+:ToolFrontEnd") {
+    GameScene::sb::init(&mDrawMethods, 1, mDrawMethods.getStorage());
+}
+
+// NON_MATCHING: the same members are destroyed and the same pages and page tree are released; the
+// compiler restructures the inlined page tree release into a branch and uses a different stack
+// layout.
+StageSelect::~StageSelect() {
+    GameScene::sb::remove(&mDrawMethods, 0);
+
+    // The pages are owned by the stage-select screen; the page tree only borrows them.
+    while (!mPages.isEmpty())
+        delete mPages.popBack();
+
+    // Unlike the other sead containers, StrTreeMap does not release its node pool when it is
+    // destroyed, so the pool has to be freed explicitly.
+    if (mPageTree.isBufferReady()) {
+        mPageTree.clear();
+        mPageTree.freeBuffer();
+    }
+
+    delete mStateMachine;
+}
+
+void StageSelect::activeEnter() {}
+
+void StageSelect::activeLeave() {}
+
+bool StageSelect::activeReenter() {
+    return false;
+}
+
+void StageSelect::moveEnter() {}
+
+void StageSelect::moveRun() {
+    mCurrentStageName = mStageName;
+}
+
+void StageSelect::moveLeave() {}
+
+bool StageSelect::moveReenter() {
+    return false;
+}
+
+sead::SafeString StageSelect::getStageName() const {
+    return mStageName;
+}
+
+// NON_MATCHING: the same entries are processed in the same order and the same page names and keys
+// are built; the compiler allocates the node array, name, index and heap pointers to different
+// registers and stack slots and schedules the inlined string operations differently.
+void StageSelect::addPagesRecursively(s32* index, sead::DebugMenuPage<sead::DebugMenuItem>* page,
+                                      StageSelectData* data, sead::Heap* heap,
+                                      const sead::SafeString& name) {
+    StageSelectNode** nodes = data->mNodes;
+    const s32 num_nodes = data->mNumNodes;
+    for (s32 i = 0; i < num_nodes; ++i) {
+        StageSelectNode* node = nodes[i];
+
+        if (node->isFolder()) {
+            sead::FormatFixedSafeString<64> page_name("[-]%s", node->mName.cstr());
+            auto* new_page =
+                addDebugMenuPage(&mMenu.getDebugMenu(), *index, node->mNumNodes, page_name, heap);
+            if (!mPages.isFull())
+                mPages.pushBack(new_page);
+
+            sead::FormatFixedSafeString<64> item_name("[+]%s", node->mName.cstr());
+            page->addItem(i, *index, item_name, 0);
+            ++*index;
+
+            // The key of a folder is the path formed by its ancestors and its own name; an empty
+            // ancestor name means this folder is at the top of the tree.
+            sead::FixedSafeString<256> path;
+            path.copy(name);
+            if (!name.isEmpty())
+                path.append("/");
+            path.append(node->mName);
+
+            mPageTree.insert(path, new_page);
+            addPagesRecursively(index, new_page, node, heap, path);
+        } else if (node->isItem()) {
+            if (node->mName != "Viewer")
+                page->addItem(i, -1, node->mName, 0);
+        }
+    }
+}
+
 // NON_MATCHING: the same operations are performed in the same order, but the compiler lowers the
 // command dispatch as a chain of range tests instead of a jump table, and it allocates the page
 // and item pointers to different registers and schedules the inlined string scans differently.

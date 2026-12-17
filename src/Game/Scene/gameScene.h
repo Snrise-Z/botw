@@ -163,6 +163,9 @@ public:
         /// Registers the draw method at `index` of `list` with `layer`.
         static void x(ksys::DrawMethodList* list, s32 index, agl::lyr::Layer* layer,
                       u32 render_step);
+
+        /// Removes the draw method at `index` of `list` from the renderer.
+        static void remove(ksys::DrawMethodList* list, s32 index);
     };
 
 private:

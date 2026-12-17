@@ -21,6 +21,9 @@ public:
     void finalize();
     void calc();
 
+    /// Returns whether the actor has any physics constraints.
+    bool hasConstraints() const { return mConstraints.size() > 0; }
+
     /// Disables all of the actor's constraints.
     void disable() {
         for (s32 i = 0; i < mConstraints.size(); ++i) {

@@ -26,10 +26,6 @@ public:
     /// Advances the write cursor of the work buffer slot selected by begin().
     void end(int index);
 
-    /// Returns the buffer that begin() selected, or nullptr when no records are stored.
-    void* mount() const;
-
-private:
     /// The per-instance record that is stored when begin() selects the record layout.
     struct Entry {
         u32 mValue;                                                // 0x00
@@ -44,6 +40,15 @@ private:
     };
     KSYS_CHECK_SIZE_NX150(Entry, 0x30);
 
+    /// Returns the buffer that begin() selected, or nullptr when no records are stored.
+    const Entry* mount() const;
+
+    /// The number of draw objects that have been added to the stream.
+    s32 getCount() const { return mCount; }
+    /// Whether the stream was set up to store records instead of a list of object pointers.
+    bool storesRecords() const { return (mFlags & 2) != 0; }
+
+private:
     s32 mCount;                        // 0x00
     Entry* mEntryBuffer;               // 0x08
     const ModelDrawObj** mObjectList;  // 0x10

@@ -22,7 +22,7 @@ SEAD_SINGLETON_DISPOSER_IMPL(SaveMgr)
 // different order (for example adjacent constant byte stores are combined); the same members are
 // initialised with the same values.
 SaveMgr::SaveMgr()
-    : mMode(3), mSaveState(4), _40(4), _f8(true), _144(30), mArchiveFileDevice(nullptr),
+    : mMode(3), mSaveState(4), mLoadAttempts(4), _f8(true), _144(30), mArchiveFileDevice(nullptr),
       mNumTrackBlocks(4), _f88(0xffffffff), _103c(0xffffffff), _1059(0xff) {}
 
 // NON_MATCHING: clang allocates registers and lays out the duplicated signal cleanup loops with a
@@ -43,7 +43,7 @@ SaveMgr::~SaveMgr() {
     mThread = nullptr;
     mMode = 3;
     mSaveState = 4;
-    _40 = 4;
+    mLoadAttempts = 4;
 }
 
 // NON_MATCHING: clang allocates registers and lays out the branches that choose the save buffer

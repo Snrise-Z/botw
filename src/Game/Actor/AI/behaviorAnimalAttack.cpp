@@ -31,12 +31,12 @@ void AnimalAttack::enter() {
     auto* actor = mActor;
 
     mIsAttackBodyEnabled = false;
-    uking::act::addAtkBodyToWorldByName(actor, mAtkRigidName, actor->getMtx());
+    uking::act::addAtkBodyToWorldByName(actor, mAtkRigidName, &actor->getMtx());
 
     if (auto* physics = mActor->getPhysics()) {
-        auto* group = physics->findBodyGroupByName(uking::act::getStr_Body());
-        if (group && group->getRigidBodies().size() >= 1)
-            mRigidBody = group->getRigidBody(0);
+        auto* body_group = physics->findBodyGroupByName(uking::act::getStr_Body());
+        if (body_group && body_group->getRigidBodies().size() >= 1)
+            mRigidBody = body_group->getRigidBody(0);
     }
 
     if (*mIsUseASEventAtCollision) {
@@ -95,7 +95,7 @@ void AnimalAttack::updateAttackBodyByASEvent() {
             sensor->setAttackParams(0.0f, 0x2000, attack_attr, attack->mPower.ref(), 0, 0, 1, -1,
                                     false, 1, -1);
 
-            uking::act::addAtkBodyToWorldByName(actor, mAtkRigidName, actor->getMtx());
+            uking::act::addAtkBodyToWorldByName(actor, mAtkRigidName, &actor->getMtx());
             uking::act::enableAtkSensorBodyByName(actor, mAtkRigidName, nullptr);
             mIsAttackBodyEnabled = true;
             return;

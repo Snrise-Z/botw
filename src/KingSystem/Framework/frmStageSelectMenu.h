@@ -18,6 +18,8 @@ class DebugMenuSkin;
 /// The debug menu of the stage-select screen.
 class StageSelectMenu {
 public:
+    StageSelectMenu();
+
     virtual ~StageSelectMenu();
 
     /// Initialises the menu so that it fills the screen bounds `area` of `viewport`.

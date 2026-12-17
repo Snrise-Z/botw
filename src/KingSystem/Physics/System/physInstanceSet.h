@@ -145,9 +145,9 @@ public:
     /// Adds @a node to the list of the instance's extra rigid bodies.
     void addRigidBodyNode(sead::TListNode<RigidBody*>* node) { mList.pushBack(node); }
 
-    /// Performs an operation on the instance's rigid bodies that has not been decompiled yet.
-    /// The body (0x7100fbb29c) has not been decompiled yet; only its signature is known.
-    void sub_7100FBB29C();
+    /// Re-applies the configured parameter of every rigid body of the instance to the body
+    /// itself (contact layer, masks and collision settings).
+    void applyRigidBodyParams();
 
     void sub_7100FBD284(const sead::Matrix34f& mtx);
     void sub_7100FBC890(const sead::Matrix34f& mtx, bool a2, bool a3);

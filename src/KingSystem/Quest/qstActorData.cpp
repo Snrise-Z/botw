@@ -57,7 +57,7 @@ bool ActorData::init(al::ByamlIter* iter, sead::BufferedSafeString* out_message)
     return true;
 }
 
-const CameraTarget* ActorData::getTarget(int idx) const {
+CameraTarget* ActorData::getTarget(int idx) const {
     if (targets.size() < 1 || idx < 0 || idx >= targets.size())
         return nullptr;
     return targets[idx];

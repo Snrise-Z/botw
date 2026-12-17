@@ -12,8 +12,6 @@ namespace uking::ai {
 /// Receives the message that cancels a bomb (0x08000004).
 class MessageReceiverCancelBomb : public uking::act::MessageReceiverLink {
 public:
-    ~MessageReceiverCancelBomb() override;
-
     int receive(const ksys::Message& message) override;
 
 private:

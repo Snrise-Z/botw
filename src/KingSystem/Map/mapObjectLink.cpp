@@ -87,16 +87,11 @@ MapLinkDefType ObjectLink::getTypeForName(const sead::SafeString& name) {
     return buf[idx].type;
 }
 
-bool ObjectLink::sub_7100D4E310(MapLinkDefType t) {
+// NON_MATCHING: codegen only: the original returns early for types before Create and checks the
+// five following types as a range, while this build folds both checks into two conditional selects
+// combined with an OR; the returned value is identical.
+bool ObjectLink::isSignalType(MapLinkDefType t) {
     switch (t) {
-    case MapLinkDefType::Create:
-    case MapLinkDefType::Delete:
-    case MapLinkDefType::MtxCopyCreate:
-    case MapLinkDefType::Freeze:
-    case MapLinkDefType::ForbidAttention:
-        return true;
-    default:
-        break;
     case MapLinkDefType::BasicSig:
     case MapLinkDefType::AxisX:
     case MapLinkDefType::AxisY:
@@ -113,9 +108,20 @@ bool ObjectLink::sub_7100D4E310(MapLinkDefType t) {
     case MapLinkDefType::Stable:
     case MapLinkDefType::ChangeAtnSig:
         return true;
+    default:
+        break;
     }
 
-    return false;
+    switch (t) {
+    case MapLinkDefType::Create:
+    case MapLinkDefType::Delete:
+    case MapLinkDefType::MtxCopyCreate:
+    case MapLinkDefType::Freeze:
+    case MapLinkDefType::ForbidAttention:
+        return true;
+    default:
+        return false;
+    }
 }
 
 bool ObjectLink::isPlacementLODOrForSaleLink(MapLinkDefType t) {
@@ -240,7 +246,7 @@ void ObjectLinkData::release(Object* obj, bool a1) {
 
 // NON_MATCHING: loop bounds are compiled as a signed induction variable with an extra
 // range check instead of the original's unsigned/trip-count form.
-bool ObjectLinkData::sub_7100D4EC40(Object* src, ObjectLink* link, Object*) {
+bool ObjectLinkData::addLinkToSelf(Object* src, ObjectLink* link, Object*) {
     const s32 num_links = mLinksToSelf.links.size();
     if (num_links == 0)
         return false;
@@ -297,7 +303,7 @@ bool ObjectLinkData::checkDeleteLinkObjRevival() const {
     return mDeleteLinksSrcObj->checkRevivalMaybe(true);
 }
 
-void ObjectLinkData::sub_7100D4FB78(Object* obj) {
+void ObjectLinkData::spawnGenGroupActor(Object* obj) {
     if (mGenGroup != nullptr)
         mGenGroup->spawn(obj);
 }

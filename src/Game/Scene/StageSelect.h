@@ -4,6 +4,7 @@
 #include <container/seadStrTreeMap.h>
 #include <gfx/seadViewport.h>
 #include <heap/seadHeap.h>
+#include <lyr/aglRenderInfo.h>
 #include <math/seadBoundBox.h>
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
@@ -58,31 +59,51 @@ public:
 
     /// Binds a member function of the stage-select screen so that it can be used as the callback
     /// of a draw method.
-    using DrawMethodFunction = sead::Delegate1<StageSelect, s32>;
+    using DrawMethodFunction = sead::Delegate1<StageSelect, const agl::lyr::RenderInfo&>;
 
     StageSelect();
 
     SEAD_RTTI_BASE(StageSelect)
 
-    virtual ~StageSelect() = default;
+    virtual ~StageSelect();
+
+    virtual void activeEnter();
 
     /// State callback that runs every frame while the stage-select screen is active.
     virtual void activeRun();
+
+    virtual void activeLeave();
+
+    /// Called when the active state is re-entered.
+    virtual bool activeReenter();
+
+    virtual void moveEnter();
+
+    /// State callback that runs every frame while the cursor is moving.
+    virtual void moveRun();
+
+    virtual void moveLeave();
+
+    /// Called when the moving state is re-entered.
+    virtual bool moveReenter();
 
     /// Sets up the debug menu with the entries of `arg.name`.
     bool init(const InitArg& arg);
 
     /// Adds the entries of `data` to `page` and to the debug menu.
-    void addPagesRecursively(s32* index, sead::DebugMenuPageBase* page, StageSelectData* data,
-                             sead::Heap* heap, const sead::SafeString& name);
+    void addPagesRecursively(s32* index, sead::DebugMenuPage<sead::DebugMenuItem>* page,
+                             StageSelectData* data, sead::Heap* heap, const sead::SafeString& name);
 
     /// Draws the stage-select menu in `context`.
-    void drawObj(s32 context);
+    void drawObj(const agl::lyr::RenderInfo& info);
+
+    /// The name of the stage identified by the current stage-select menu path.
+    sead::SafeString getStageName() const;
 
 private:
     /// Incremented every frame; its fifth bit gates the "press a" hint.
     u8 mFrameCount = 0;                                             // 0x008
-    sead::SafeString _10;                                           // 0x010
+    sead::SafeString mCurrentStageName;                             // 0x010
     void* _20 = nullptr;                                            // 0x020
     void* _28 = nullptr;                                            // 0x028
     sead::Viewport mViewport;                                       // 0x030

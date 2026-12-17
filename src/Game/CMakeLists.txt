@@ -26,6 +26,8 @@ target_sources(uking PRIVATE
   E3Mgr.h
   InputReplayRecorderMgrMaybe.cpp
   InputReplayRecorderMgrMaybe.h
+  JumpButtonControllerWrapper.cpp
+  JumpButtonControllerWrapper.h
   GearMgr.cpp
   GearMgr.h
   EnemyHideMgr.cpp

@@ -71,7 +71,7 @@ void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
     mTargetType = 0;
     mTargetNoticeLevel = 0.0f;
 
-    mTimer110.reset(0.0f, -*mAutoReduceCautionLevelVal_s);
+    mCautionTimer.reset(0.0f, -*mAutoReduceCautionLevelVal_s);
     mTimer128.reset(30.0f);
     mTargetLostTimer.reset(*mTargetLostTime_s);
     mNewFoodTimer.reset(1.0f, 0.0f);
@@ -80,8 +80,8 @@ void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
     mTargetLink.reset();
     mTimer258.reset(-1.0f, 0.0f);
     mTargetReactionTimer.reset(-1.0f, 0.0f);
-    mTimer328.reset(5.0f);
-    mTimer334.reset(900.0f);
+    mForceEscapeSignalTimer.reset(5.0f);
+    mSandStormTimer.reset(900.0f);
 
     if (!mEnemy) {
         setFailed();
@@ -97,17 +97,17 @@ void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
     mCharacterPos = cc->getMtx().getTranslation();
     mAwareness = mActor->getAwareness();
     mForceEscape = *mIsEmitForceEscapeSignal_s;
-    mFlag182 = *mIsReceivedForceEscapeSignal_s;
-    mFlag270 = *mIsPositiveAttacker_s;
+    mIsReceivedForceEscapeSignal = *mIsReceivedForceEscapeSignal_s;
+    mIsPositiveAttacker = *mIsPositiveAttacker_s;
     mEnvWaitActive = false;
-    mFlag183 = false;
+    mIsRiddenByEnemy = false;
 
     auto* rideable = mActor->getRideable();
     if (rideable && rideable->getProcLink().mAppliedRideState == 2) {
         if (auto* physics = mActor->getPhysics())
             physics->enableContactLayer(ksys::phys::ContactLayer::SensorAttackEnemy);
-        mFlag182 = false;
-        mFlag183 = true;
+        mIsReceivedForceEscapeSignal = false;
+        mIsRiddenByEnemy = true;
     }
 
     if (mFlag180) {
@@ -123,7 +123,7 @@ void PreyNormal::enter_(ksys::act::ai::InlineParamPack* params) {
 
     if (mEnemy->mInterestTargetFlags.isOnBit(4)) {
         auto& player_link = uking::act::PlayerInfo::getSomeProcLink();
-        if (mFlag183 && player_link.hasProc()) {
+        if (mIsRiddenByEnemy && player_link.hasProc()) {
             if (mEnemy) {
                 if (player_link.hasProc()) {
                     uking::act::setTargetInfoMaybe(&mEnemy->getTargetInfo(), &player_link, nullptr,
@@ -257,7 +257,7 @@ bool PreyNormal::tryChangeToEscape() {
     mActor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsInSandstorm);
     mActor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsAware);
     mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAlert);
-    mTimer334.reset(900.0f);
+    mSandStormTimer.reset(900.0f);
     mActor->getActorFlags2().set(ksys::act::Actor::ActorFlag2::IsDead);
 
     ksys::act::ai::InlineParamPack pack;
@@ -295,7 +295,7 @@ bool PreyNormal::tryChangeToRoamImpl() {
 
     mFoodLink.reset();
 
-    mTimer11c.reset(sead::GlobalRandom::instance()->getF32Range(630.0f, 1050.0f));
+    mRoamTimer.reset(sead::GlobalRandom::instance()->getF32Range(630.0f, 1050.0f));
 
     const auto* prey = mActor->getParam()->getRes().mGParamList->getPrey();
     if (prey)
@@ -303,8 +303,8 @@ bool PreyNormal::tryChangeToRoamImpl() {
     else
         mNewFoodTimer.reset(1.0f, 0.0f);
 
-    mFlag182 = *mIsReceivedForceEscapeSignal_s;
-    mFlag270 = *mIsPositiveAttacker_s;
+    mIsReceivedForceEscapeSignal = *mIsReceivedForceEscapeSignal_s;
+    mIsPositiveAttacker = *mIsPositiveAttacker_s;
 
     mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsInSandstorm);
     mActor->getActorFlags2().reset(ksys::act::Actor::ActorFlag2::IsAware);
@@ -334,8 +334,8 @@ void PreyNormal::calc_() {
     }
 
     if (!mActor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::IsAware) &&
-        mTimer110.value > sead::Mathf::epsilon()) {
-        mTimer110.update();
+        mCautionTimer.value > sead::Mathf::epsilon()) {
+        mCautionTimer.update();
     }
 
     updateAwarenessTarget();
@@ -381,7 +381,7 @@ void PreyNormal::calc_() {
 
             mTargetLink.reset();
             mTargetReactionTimer.reset(-1.0f, 0.0f);
-            mFlag270 = false;
+            mIsPositiveAttacker = false;
 
             if (!*mIsPositiveAttacker_s) {
                 tryChangeToEscape();
@@ -544,7 +544,7 @@ void PreyNormal::calc_() {
         if (updateNewFoodTimerAndCheckExpired()) {
             changeToFindInterestTargetChild();
         } else if (isCurrentChild("徘徊")) {
-            mTimer11c.update();
+            mRoamTimer.update();
 
             auto* child = getCurrentChild();
             if (child->isFinished() || child->isFailed())
@@ -558,8 +558,8 @@ void PreyNormal::calc_() {
         return;
 
     if (mActor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::IsInSandstorm)) {
-        if (mTimer334.value > sead::Mathf::epsilon()) {
-            mTimer334.update();
+        if (mSandStormTimer.value > sead::Mathf::epsilon()) {
+            mSandStormTimer.update();
 
             if (mAwareness) {
                 u8 flags = static_cast<u8>(mAwareness->mEventFlags);
@@ -576,17 +576,17 @@ void PreyNormal::calc_() {
         if (!mActor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::IsInSandstorm)) {
             holder->getSource()->setParamValue(1, 0.0f);
             mForceEscape = *mIsEmitForceEscapeSignal_s;
-        } else if (mForceEscape && mTimer334.value > sead::Mathf::epsilon()) {
+        } else if (mForceEscape && mSandStormTimer.value > sead::Mathf::epsilon()) {
             holder->getSource()->setParamValue(1, 0.75f);
         }
     }
 
     if (!mActor->getActorFlags2().isOn(ksys::act::Actor::ActorFlag2::IsInSandstorm)) {
         mForceEscape = *mIsEmitForceEscapeSignal_s;
-    } else if (mForceEscape && mTimer334.value > sead::Mathf::epsilon()) {
-        mTimer328.update();
-        if (mTimer328.value <= sead::Mathf::epsilon()) {
-            mTimer328.reset(5.0f);
+    } else if (mForceEscape && mSandStormTimer.value > sead::Mathf::epsilon()) {
+        mForceEscapeSignalTimer.update();
+        if (mForceEscapeSignalTimer.value <= sead::Mathf::epsilon()) {
+            mForceEscapeSignalTimer.reset(5.0f);
 
             if (mAwareness)
                 uking::act::sendMessageToAwarePrey(mActor, 30.0f, &mPreyDeadSender, &mTargetPos, 3);

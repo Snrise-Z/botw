@@ -39,8 +39,10 @@ public:
     void enable();
 
 private:
-    u8 _08[0x38];
-    RigidBody* mBodies[2];  // 0x40, 0x48
+    u8 _08[0x28];
+    /// Bodies that have not been added to the physics world yet (fallback for getBodyOrPending).
+    RigidBody* mPendingBodies[2];  // 0x30, 0x38
+    RigidBody* mBodies[2];         // 0x40, 0x48
 
 public:
     /// Constraint state flags; bit 0 marks the constraint as no longer needing an update.
