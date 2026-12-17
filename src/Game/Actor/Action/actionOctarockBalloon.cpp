@@ -15,9 +15,7 @@ namespace uking::action {
 OctarockBalloon::OctarockBalloon(const InitArg& arg)
     : BalloonRopeBase(arg), mSignTimer(mActor, 0.0f, 0.0f) {}
 
-// NON_MATCHING: the compiler drops the store of the derived vtable pointer because the base
-// destructor immediately overwrites it with its own vtable pointer. No other codegen difference.
-OctarockBalloon::~OctarockBalloon() {}
+OctarockBalloon::~OctarockBalloon() = default;
 
 bool OctarockBalloon::init_(sead::Heap* heap) {
     return BalloonRopeBase::init_(heap);
