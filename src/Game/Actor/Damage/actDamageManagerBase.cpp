@@ -377,19 +377,19 @@ void DamageManagerBase::handleDamageForPlayer(u32* a2, u32* a3, u32* a4, u32* a5
     *a4 = currentStruct->mField_10;
 }
 
-bool DamageManagerBase::addDamage(s64, s32 damage, s32 df48, s32 minDmg, s32 f50, s32 f54,
-                                  s32 f40) {
+bool DamageManagerBase::addDamage(s64, s32 damage, s32 impulse, s32 minDmg, s32 reactionType,
+                                  s32 damageType, s32 damageCauseFlags) {
     mDamage += damage;
-    mImpulse += df48;
+    mImpulse += impulse;
     mMinDmg += minDmg;
 
-    if (mDamageType >= f54) {
+    if (mDamageType >= damageType) {
         return false;
     }
 
-    mReactionType = f50;
-    mDamageType = f54;
-    mDamageCauseFlags = f40;
+    mReactionType = reactionType;
+    mDamageType = damageType;
+    mDamageCauseFlags = damageCauseFlags;
 
     return true;
 }

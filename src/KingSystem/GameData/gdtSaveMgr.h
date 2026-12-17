@@ -113,6 +113,19 @@ public:
     /// The body (0x7100e04968) has not been decompiled yet; only its signature is known.
     bool loadTrackBlockFile(const sead::SafeString& path, u8* buffer, s32 size);
 
+    /// Requests loading the save file at @a path for the given save number.
+    /// @param load_flag   sets an extra load mode bit and clears an internal mode byte
+    /// @param manager_flag  sets the corresponding save manager flag bit
+    /// The body (0x7100e04af4) has not been decompiled yet; only its signature is known.
+    bool beginLoadSaveFile(s32 save_number, const sead::SafeString& path, bool load_flag,
+                           bool manager_flag);
+
+    /// Completes the load that is in progress: applies the loaded flag changes, emits the
+    /// after-load signal and makes the save manager idle again.
+    /// @return false while the save manager is still busy
+    /// The body (0x7100e04cb0) has not been decompiled yet; only its signature is known.
+    bool completeLoad();
+
     /// Returns whether the file at @a path exists on the save file device.
     /// The body (0x7100e0402c) has not been decompiled yet; only its signature is known.
     bool fileExistsOnSaveDevice(const sead::SafeString& path);

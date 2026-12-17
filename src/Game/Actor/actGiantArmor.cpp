@@ -50,17 +50,17 @@ void GiantArmor::preCalc() {
     if (!owner)
         return;
 
-    auto* owner_as_list = owner->getASList();
-    auto* as_list = mASList;
-    for (s32 a = 2; a >= 0; --a) {
-        for (s32 b = 2; b >= 0; --b) {
-            const sead::SafeString& name = owner_as_list->getCurrentASName(a, b);
+    auto* ownerASList = owner->getASList();
+    auto* asList = mASList;
+    for (s32 slot = 2; slot >= 0; --slot) {
+        for (s32 seqBank = 2; seqBank >= 0; --seqBank) {
+            const sead::SafeString& name = ownerASList->getCurrentASName(slot, seqBank);
             if (name.isEmpty())
                 continue;
-            if (!as_list->hasAS(name))
+            if (!asList->hasAS(name))
                 continue;
 
-            as_list->startAnimationMaybe(-1.0f, -1.0f, name, 0, 0, true);
+            asList->startAnimationMaybe(-1.0f, -1.0f, name, 0, 0, true);
             return;
         }
     }
@@ -102,8 +102,8 @@ void GiantArmor::getDamageRate(f32* out_scale, s32* out_type, const u32* info) {
         return;
     }
 
-    const auto* giant_armor = getParam()->getRes().mGParamList->getGiantArmor();
-    const f32 scale = giant_armor->mDamageScale.ref();
+    const auto* giantArmor = getParam()->getRes().mGParamList->getGiantArmor();
+    const f32 scale = giantArmor->mDamageScale.ref();
     s32 type = static_cast<s32>(info[2]);
     if (scale <= 0.0f)
         type = 1;
