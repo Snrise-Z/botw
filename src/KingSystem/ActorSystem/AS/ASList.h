@@ -172,6 +172,8 @@ public:
     /// callback is invoked on; when its low bit is set @a callback is a vtable offset rather than a
     /// function pointer.
     f32 getSequenceValue(s32 a, s32 b, f32 (*callback)(void*), s64 offset);
+    /// Returns the progress (0..1) of the animation sequence at the given indices.
+    f32 getSequenceProgress(s32 set_idx, s32 seq_idx, bool use_loop);
     /// Stores @a value on the AS object registered under @a object_id. Returns whether the object
     /// exists, i.e. whether the value was stored. The original implementation ignores the second
     /// argument (flags).

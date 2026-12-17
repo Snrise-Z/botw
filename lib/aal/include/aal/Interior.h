@@ -46,6 +46,7 @@ public:
 
 protected:
     friend class SpeakerBalanceUnifierArea;
+    friend class UnifierSpeakerBalanceTable;
 
     Interior() : mInteriorSize(1.0f), mSpread(0.0f), mRearSpeakerGain(1.0f) {}
 
