@@ -34,9 +34,9 @@ void AnimalAttack::enter() {
     uking::act::addAtkBodyToWorldByName(actor, mAtkRigidName, &actor->getMtx());
 
     if (auto* physics = mActor->getPhysics()) {
-        auto* group = physics->findBodyGroupByName(uking::act::getStr_Body());
-        if (group && group->getRigidBodies().size() >= 1)
-            mRigidBody = group->getRigidBody(0);
+        auto* body_group = physics->findBodyGroupByName(uking::act::getStr_Body());
+        if (body_group && body_group->getRigidBodies().size() >= 1)
+            mRigidBody = body_group->getRigidBody(0);
     }
 
     if (*mIsUseASEventAtCollision) {
