@@ -149,6 +149,7 @@ target_sources(uking PRIVATE
   actPlayerTrashCreateMgr.h
   actPriestBossMetaAIUnit.cpp
   actPriestBossMetaAIUnit.h
+  actTemporaryMotionTypeOrGravityChanger.h
   actWeapon.cpp
   actWeapon.h
   IceMakerMgr_UnknownBase2.h
