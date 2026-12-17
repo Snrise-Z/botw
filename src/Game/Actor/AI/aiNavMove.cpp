@@ -223,9 +223,9 @@ void NavMove::calc_() {
     }
 }
 
-// NON_MATCHING: the inline work buffer of sead::FixedObjList is 8-byte aligned in our sead
-// headers instead of 4-byte aligned as in the original, so the candidate lists on the stack are
-// shifted by four bytes (the code itself is identical).
+// NON_MATCHING: our build places the temporary target position before the reachable-candidate
+// list instead of after it, which shifts the candidate list by 0x10 bytes, and it does not hoist
+// the vtable lookup for findReachablePosInList above the list copy. The logic is identical.
 void NavMove::searchTargetPos() {
     TargetPosList candidates;
     collectTargetPosCandidates(candidates);
@@ -235,7 +235,7 @@ void NavMove::searchTargetPos() {
     }
 
     TargetPosList reachable;
-    copyCandidates(reachable, candidates);
+    reachable.copyFrom(candidates);
     sead::Vector3f pos;
     if (findReachablePosInList(reachable, &pos)) {
         if (!isCurrentChild("直進"))
@@ -247,7 +247,7 @@ void NavMove::searchTargetPos() {
         changeChild("見まわす", nullptr);
 
     TargetPosList path_candidates;
-    copyCandidates(path_candidates, candidates);
+    path_candidates.copyFrom(candidates);
     requestPathToCandidates(path_candidates);
 }
 

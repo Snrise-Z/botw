@@ -49,10 +49,6 @@ protected:
     virtual void onLookAroundFinished() { setFailed(); }
     /// Returns the position the nav mesh search found, if there is one.
     virtual bool getFoundPathPos(sead::Vector3f* out);
-    /// Called when there is nothing left to search for. Does nothing by default.
-    virtual void onNoWeaponFound() {}
-    /// Makes the "見まわす" child look around.
-    virtual void changeToLookAround();
 
     /// Makes the "直進" or the "回転" child move towards @a pos.
     void changeToMoveToTargetPos(const sead::Vector3f& pos);
@@ -64,9 +60,8 @@ protected:
     /// lock.
     bool getFoundPathPosLockedMaybe(sead::Vector3f* out);
 
-    /// Copies the candidate positions of @a src into @a dst.
-    /// The body (0x710038520c) has not been decompiled yet; only its signature is known.
-    static void copyCandidates(TargetPosList& dst, const TargetPosList& src);
+    /// Makes the "見まわす" child look around.
+    void changeToLookAround();
 
     /// Returns the distance within which the actor can attack its target.
     f32 getReachDist();
