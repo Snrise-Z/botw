@@ -53,6 +53,7 @@ public:
                                       InstParamPack* params);
 
     /// Equips `weapon` in the given slot.
+    /// The meaning of @a a and @a b is not known yet; every decompiled caller passes false.
     virtual bool equipWeapon(s32 index, WeaponBase* weapon, bool a, bool b);
 
     /// Equips the already-created weapon @a weapon in the given slot.
@@ -62,6 +63,8 @@ public:
     virtual void updateWeaponsLife();
 
     /// Drops the weapon in the given slot at `pos`.
+    /// The meaning of @a a, @a b, @a c and @a d is not known yet; every decompiled caller
+    /// passes false or null.
     bool dropWeapon(s32 index, const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
 
     /// Resets any weapon link in this actor's weapon list that points to `actor`.
@@ -74,13 +77,16 @@ public:
     void deleteAllWeapons(BaseProc::DeleteReason reason);
 
 private:
+    /// The number of weapon slots an actor has.
+    static constexpr s32 cNumSlots = 6;
+
     struct WeaponSlot {
         BaseProcLink mLink;
         /// Whether the weapon actor in this slot is currently active.
         bool mIsActive = false;
     };
 
-    sead::SafeArray<WeaponSlot, 6> mLinks;
+    sead::SafeArray<WeaponSlot, cNumSlots> mLinks;
     Actor* mOwner;
 };
 KSYS_CHECK_SIZE_NX150(ActorWeapons, 0xa0);
