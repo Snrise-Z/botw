@@ -51,6 +51,8 @@ target_sources(uking PRIVATE
   uiMainScreenTempMeterPart.h
   uiMainScreenWeatherPart.cpp
   uiMainScreenWeatherPart.h
+  uiLocationInfo.cpp
+  uiLocationInfo.h
   uiManager.cpp
   uiManager.h
   uiMapAppDataMgr.h

@@ -1,13 +1,17 @@
 #pragma once
 
+#include <cstddef>
+
 #include <controller/seadController.h>
 #include <gfx/seadFrameBuffer.h>
 #include <heap/seadDisposer.h>
 #include <math/seadVector.h>
+#include <prim/seadPtrUtil.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
 
 #include "Game/UI/uiDurationTimer.h"
+#include "Game/UI/uiLocationInfo.h"
 #include "Game/UI/uiPadRepeatSetting.h"
 #include "Game/UI/uiPerCoreTextureData.h"
 #include "Game/UI/uiTouchController.h"
@@ -73,9 +77,61 @@ private:
     void applyPadRepeatSettings(sead::Controller* controller);
     bool loadStaticInfo(sead::Heap* heap);
     bool checkLoadResource(ksys::res::Handle* handle, const sead::SafeString& path);
-    void parseLocations();
+    bool parseLocations();
+    /// Adds the given location to the location list.
+    /// @return whether the entry could be added; the list is full otherwise.
+    bool addLocationInfo(s32 show_level, s32 type, const char* message_id,
+                         const sead::Vector3f& translation);
     void parseMainFieldAreas();
     void loadInitialScreensMaybe();
+
+    /// The list of location entries that is built from "Map/MainField/Location.mubin". The
+    /// entries come from a fixed-capacity pool, so a free list threads the unused entries.
+    /// No decompiled function sets the pool up, hence the capacity is still zero.
+    class LocationInfoList : public sead::ListImpl {
+    public:
+        /// Takes the first free entry of the pool, or null if the pool is exhausted.
+        LocationInfo* alloc() {
+            LocationInfo* info = mFreeList;
+            if (info)
+                mFreeList = info->nextFree();
+            return info;
+        }
+
+        void pushBack(LocationInfo* info) {
+            info->mListNode = {};
+            sead::ListImpl::pushBack(&info->mListNode);
+        }
+
+        bool isFull() const { return mCount >= mCapacity; }
+        s32 capacity() const { return mCapacity; }
+
+        /// Unlinks every entry and puts it back on the free list.
+        void clear() {
+            sead::ListNode* node = mStartEnd.next();
+            while (node != &mStartEnd) {
+                sead::ListNode* next = node->next();
+                sead::ListImpl::erase(node);
+                LocationInfo* info = toInfo(node);
+                info->reset();
+                info->setNextFree(mFreeList);
+                mFreeList = info;
+                node = next;
+            }
+        }
+
+    private:
+        static LocationInfo* toInfo(sead::ListNode* node) {
+            return reinterpret_cast<LocationInfo*>(
+                sead::PtrUtil::addOffset(node, -offsetof(LocationInfo, mListNode)));
+        }
+
+        LocationInfo* mFreeList;  // 0x18
+        /// Start of the entry pool; unused so far.
+        LocationInfo* mBuffer;  // 0x20
+        s32 mCapacity;          // 0x28
+    };
+    KSYS_CHECK_SIZE_NX150(LocationInfoList, 0x30);
 
     /// One node of the pool that backs the guide-tip list. The compiler builds the pool as a
     /// singly linked free list, so only the first member is known.
@@ -103,7 +159,12 @@ public:
     u64 mMenuStateData0;  // 0xd8
     u64 mMenuStateData1;  // 0xe0
 
-    u8 _e8[0x649f0 - 0xe8];  // 0xe8
+    u8 _e8[0x32d98 - 0xe8];  // 0xe8
+
+    /// The location entries parsed from "Map/MainField/Location.mubin".
+    LocationInfoList mLocationInfos;  // 0x32d98
+
+    u8 _32dc8[0x649f0 - 0x32dc8];  // 0x32dc8
 
     /// The controller pad repeat settings are applied to.
     sead::Controller* mController;  // 0x649f0
