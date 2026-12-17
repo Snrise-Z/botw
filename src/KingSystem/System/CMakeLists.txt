@@ -134,7 +134,6 @@ target_sources(uking PRIVATE
     UI/nnFontWordWrapCallback.h
     UI/nnFontWordWrapConfig.h
     UI/nnFontWordWrapping.h
-    UI/seadMaskControllerWrapper.h
     UI/seadSharcArchiveResAccessor.h
     UI/ui2dAnimTransform.h
     UI/ui2dBuildArgSet.h
