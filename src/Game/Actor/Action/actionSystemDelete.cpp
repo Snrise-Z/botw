@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionSystemDelete.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 SystemDelete::SystemDelete(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +13,7 @@ bool SystemDelete::init_(sead::Heap* heap) {
 }
 
 void SystemDelete::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    mActor->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
 }
 
 void SystemDelete::leave_() {

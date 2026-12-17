@@ -14,6 +14,51 @@ void WaterSurface4RemainsLava::enter_(ksys::act::ai::InlineParamPack* params) {
     WaterSurface::enter_(params);
 }
 
+void WaterSurface4RemainsLava::calc_() {
+    WaterSurface::calc_();
+}
+
+void WaterSurface4RemainsLava::initWaterLevelState() {
+    mState = State::Idle;
+    mWasSignalOn = false;
+    changeToWait();
+}
+
+// NON_MATCHING: pure codegen difference (signal state stored from the derived boolean)
+void WaterSurface4RemainsLava::updateWaterLevelState() {
+    const bool is_signal_on = checkLinkTagSignal();
+    bool started = false;
+    if (!is_signal_on) {
+        mWasSignalOn = false;
+    } else if (!mWasSignalOn) {
+        mWasSignalOn = true;
+        started = true;
+    }
+
+    auto* child = getCurrentChild();
+    if (child->isFinished() || child->isFailed()) {
+        if (!isCurrentChild("待機")) {
+            if (mState == State::Restoring)
+                mState = State::Idle;
+            else if (mState == State::Rising)
+                mState = State::Raised;
+            changeToWait();
+            return;
+        }
+    }
+
+    if (!started || !isCurrentChild("待機"))
+        return;
+
+    if (mState == State::Idle) {
+        mState = State::Rising;
+        changeToWaterLevelChange();
+    } else if (mState == State::Raised) {
+        mState = State::Restoring;
+        changeToWaterLevelRestore();
+    }
+}
+
 void WaterSurface4RemainsLava::leave_() {
     WaterSurface::leave_();
 }
