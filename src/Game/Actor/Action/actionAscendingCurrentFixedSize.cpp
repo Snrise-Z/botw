@@ -6,10 +6,6 @@ AscendingCurrentFixedSize::AscendingCurrentFixedSize(const InitArg& arg) : Ascen
 
 AscendingCurrentFixedSize::~AscendingCurrentFixedSize() = default;
 
-bool AscendingCurrentFixedSize::init_(sead::Heap* heap) {
-    return AscendingCurrent::init_(heap);
-}
-
 void AscendingCurrentFixedSize::enter_(ksys::act::ai::InlineParamPack* params) {
     AscendingCurrent::enter_(params);
 }
