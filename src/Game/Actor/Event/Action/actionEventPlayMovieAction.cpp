@@ -2,6 +2,9 @@
 
 namespace uking::action {
 
+// NON_MATCHING: only instruction scheduling and register allocation differ; the buffer clear and
+// the vtable stores of the skip-text member are ordered differently and the string terminator is
+// kept in a different register. The values written are identical.
 EventPlayMovieAction::EventPlayMovieAction(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 EventPlayMovieAction::~EventPlayMovieAction() = default;
@@ -23,7 +26,11 @@ void EventPlayMovieAction::loadParams_() {
 }
 
 void EventPlayMovieAction::calc_() {
-    ksys::act::ai::Action::calc_();
+    if (isFinished() || isFailed())
+        return;
+
+    setFinished();
+    mFlags.set(Flag::Changeable);
 }
 
 }  // namespace uking::action

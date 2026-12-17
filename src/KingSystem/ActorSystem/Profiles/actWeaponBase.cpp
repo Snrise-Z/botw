@@ -50,7 +50,7 @@ bool WeaponBase::isParentPlayer() {
 bool WeaponBase::m182() {
     if (!m186())
         return false;
-    if (m188())
+    if (isUnequipping())
         return false;
 
     mState = 0;

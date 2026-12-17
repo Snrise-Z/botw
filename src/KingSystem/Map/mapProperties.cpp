@@ -17,13 +17,13 @@ void MapProperties::getMubinPath(sead::BufferedSafeString& out, s32 idx) const {
     sead::FixedSafeString<32> prefix;
     sead::FixedSafeString<32> suffix;
 
-    m7(prefix, idx);
+    getPrefix(prefix, idx);
     getSuffix(suffix, idx);
 
     out.format("Map/%s/%s/%s.mubin", prefix.cstr(), suffix.cstr(), suffix.cstr());
 }
 
-void MapProperties::m7(sead::BufferedSafeString& out, s32 idx) const {
+void MapProperties::getPrefix(sead::BufferedSafeString& out, s32 idx) const {
     if (idx == 0)
         getMapType(out);
 }
@@ -35,7 +35,7 @@ void MapProperties::getSuffix(sead::BufferedSafeString& out, s32 idx) const {
     out.copy("_DistanceView");
 }
 
-s32 MapProperties::m9(s32 idx) const {
+s32 MapProperties::getMapKind(s32 idx) const {
     return idx == 0 ? 2 : 0;
 }
 
@@ -44,7 +44,7 @@ void MapProperties::getSomeMatrix(sead::Matrix34f& out, s32 idx) const {
         out = sead::Matrix34f::ident;
 }
 
-bool MapProperties::m11(s32 idx) const {
+bool MapProperties::shouldSkipLoadStaticMap(s32 idx) const {
     return false;
 }
 

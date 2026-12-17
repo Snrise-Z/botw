@@ -2,6 +2,7 @@
 
 #include "Game/Actor/AI/aiPriestBossActorEnemyRoot.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
+#include "KingSystem/ActorSystem/actIDamageManager.h"
 
 namespace uking::ai {
 
@@ -10,6 +11,23 @@ class PriestBossGiantEnemyRoot : public PriestBossActorEnemyRoot {
 public:
     explicit PriestBossGiantEnemyRoot(const InitArg& arg);
     ~PriestBossGiantEnemyRoot() override;
+
+    /// Damage callback that drops the damage dealt by the boss's own iron ball.
+    class DamageCallbackB : public ksys::act::DamageCallback {
+    public:
+        void call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) override;
+
+    private:
+        /// Checks whether the damage source recorded by the damage manager is the boss's iron
+        /// ball and stores the result in mIsIronBallAttack.
+        /// The body (0x710051a6b8) has not been decompiled yet; only its signature is known.
+        void updateIsIronBallAttack();
+
+        /// Whether the damage that is currently being processed came from the iron ball.
+        // 0x24
+        s32 mIsIronBallAttack{1};
+    };
+    KSYS_CHECK_SIZE_NX150(DamageCallbackB, 0x28);
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;

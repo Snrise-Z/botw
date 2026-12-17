@@ -4,6 +4,7 @@
 #include <heap/seadExpHeap.h>
 #include <heap/seadHeapMgr.h>
 #include <prim/seadMemUtil.h>
+#include <resource/seadResource.h>
 
 #include "common/aglGPUMemBlock.h"
 
@@ -35,6 +36,7 @@
 #include "KingSystem/System/DebugBoardTransceiverRef3.h"
 #include "KingSystem/System/MaskController.h"
 #include "KingSystem/System/UIGlue.h"
+#include "KingSystem/Utils/Byaml/Byaml.h"
 
 namespace uking::ui {
 
@@ -284,6 +286,72 @@ void Manager::initControllerSettings() {
 
     mPadRepeatTiming2 = mPadRepeatTiming0;
     mPadRepeatTiming3 = mPadRepeatTiming1;
+}
+
+// NON_MATCHING: codegen only: the original reads the entry's fields with conditional selects on
+// the tryGet results and keeps the results in registers, while this version reads them into the
+// pre-initialised stack slots; the original also tests the list's capacity as the loop head's
+// first block (re-loading it every iteration) while this version tests it once before the loop
+// and then checks the entry count per entry; the stack frame is 16 bytes smaller and the values
+// are assigned to a different set of registers.
+bool Manager::parseLocations() {
+    if (!mLocationResHandle.requestedLoad() || !mLocationResHandle.isSuccess())
+        return false;
+
+    sead::DirectResource* resource = mLocationResHandle.getResource();
+    if (!sead::IsDerivedFrom<sead::DirectResource>(resource))
+        return false;
+
+    al::ByamlIter root(resource->getRawData());
+    if (!root.isValid())
+        return false;
+
+    mLocationInfos.clear();
+
+    const s32 num_entries = root.getSize();
+    if (num_entries < 1)
+        return true;
+    if (mLocationInfos.capacity() < num_entries)
+        return true;
+
+    for (s32 i = 0; i < num_entries; ++i) {
+        al::ByamlIter entry;
+        root.tryGetIterByIndex(&entry, i);
+        if (!entry.isValid())
+            continue;
+
+        // Entries may omit any of the fields; keep the defaults for those.
+        s32 show_level = -1;
+        s32 type = -1;
+        const char* message_id = nullptr;
+        sead::Vector3f translation{0.0f, 0.0f, 0.0f};
+        entry.tryGetIntByKey(&show_level, "ShowLevel");
+        entry.tryGetIntByKey(&type, "Type");
+        entry.tryGetStringByKey(&message_id, "MessageID");
+        al::tryGetByamlV3f(&translation, entry, "Translate");
+
+        if (!message_id)
+            continue;
+
+        if (!addLocationInfo(show_level, type, message_id, translation))
+            return true;
+
+        // Locations with show level 4 get a second entry that is shown at level 8.
+        if (show_level == 4 && !addLocationInfo(8, type, message_id, translation))
+            return true;
+    }
+
+    return true;
+}
+
+void Manager::applyPadRepeatSettings(sead::Controller* controller) {
+    if (!controller)
+        return;
+
+    for (s32 i = 0; i < 6; ++i) {
+        const PadRepeatSetting& setting = mPadRepeatSettings[i];
+        controller->setPadRepeat(setting.mButtonMask, setting.mDelayFrames, setting.mPulseFrames);
+    }
 }
 
 // The original method is empty: it only returns.
