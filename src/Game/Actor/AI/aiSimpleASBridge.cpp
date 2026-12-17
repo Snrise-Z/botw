@@ -30,7 +30,7 @@ void SimpleASBridge::calc_() {
             setFailed();
 
         if (auto* as_list = mActor->getASList()) {
-            if (as_list->x_4(0, 0))
+            if (as_list->isSequenceFinished(0, 0))
                 setFinished();
         }
     }

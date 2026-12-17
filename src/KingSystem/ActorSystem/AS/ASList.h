@@ -134,8 +134,9 @@ public:
     /// Returns whether the sequence exists and @a func returned true.
     bool invokeSequenceFunction(s32 a, s32 b, bool (Sequence::*func)() const) const;
 
-    /// Returns the state flag of the sequence at the given indices.
-    bool x_4(s32 a, s32 b);
+    /// Returns whether the animation sequence at the given indices has finished. A sequence that
+    /// does not exist is considered finished.
+    bool isSequenceFinished(s32 seq_set_idx, s32 seq_idx);
 
     /// Returns whether the state flag @a b is set on the object registered under the actor's state
     /// index. @a a is unused by the original implementation.
@@ -150,10 +151,13 @@ public:
                                 bool (*func)(void*, const void*, s32, bool), s64 sequence_offset,
                                 bool only_active) const;
 
-    /// Invokes @a func on every sequence and returns whether any invocation returned true. The
-    /// name follows the x_N convention used for ASList's unnamed methods.
-    bool x_2(s32 a1, const void* a2, bool (*func)(void*, const void*, s32, bool), s64 offset,
-             bool a5) const;
+    /// Invokes @a func on every sequence and returns whether any invocation returned true.
+    /// @a id, @a arg and @a only_active are forwarded to @a func, which operates on one AS entry
+    /// of a sequence. @a sequence_offset adjusts the object @a func is called on like in
+    /// invokeSequenceCallback().
+    bool invokeSequenceCallbackOnAnySequence(s32 id, const void* arg,
+                                             bool (*func)(void*, const void*, s32, bool),
+                                             s64 sequence_offset, bool only_active) const;
 
     /// Clears @a events and invokes @a func on the sequence at (@a seq_set_idx, @a seq_idx) to
     /// collect its events into @a events. @a id, @a events and @a only_active are forwarded to

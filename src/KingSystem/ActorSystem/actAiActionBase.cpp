@@ -398,7 +398,7 @@ bool ActionBase::isFinishedAS(u32 slot, u32 seq_bank) {
     if (!as)
         return true;
 
-    return as->x_4(slot, seq_bank);
+    return as->isSequenceFinished(slot, seq_bank);
 }
 
 }  // namespace ksys::act::ai
