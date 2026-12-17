@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionFreeze.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -23,6 +24,9 @@ protected:
     const float* mPauseDelayFrames_s{};
     // static_param at offset 0x80
     sead::SafeString mASKeyName_s{};
+    /// Counts down while the actor is paused; a negative pause delay pauses indefinitely.
+    ksys::Timer mTimer;  // 0x90
 };
+KSYS_CHECK_SIZE_NX150(CapturedActFreeze, 0xa0);
 
 }  // namespace uking::action
