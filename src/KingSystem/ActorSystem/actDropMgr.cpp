@@ -87,7 +87,7 @@ void DropMgr::freeNode(DropHandleList::Node* node) {
 // paired stores, and the drop tables are zeroed after the position has been read.
 bool DropMgr::createDropsWithHandles(Actor* actor) {
     uking::act::DropData* drop_data = actor->getDropData();
-    if (drop_data && drop_data->isFlag1Set())
+    if (drop_data && drop_data->isDropSuppressed())
         return false;
 
     DropHandleList* handles = acquireHandlesForActor(actor);
@@ -111,7 +111,7 @@ bool DropMgr::createDropsWithHandles(Actor* actor) {
 // and the two drop tables are zero-initialised with paired stores.
 void DropMgr::createDrops(Actor* actor, s32 type) {
     uking::act::DropData* drop_data = actor->getDropData();
-    if (drop_data && drop_data->isFlag1Set())
+    if (drop_data && drop_data->isDropSuppressed())
         return;
 
     if (actor->isWaitRevivalForDrop())
