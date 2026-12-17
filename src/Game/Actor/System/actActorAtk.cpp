@@ -180,8 +180,8 @@ void ActorAtk::AttackHitListMaybe::addAttackInfo(
                 it.getPointPosition(ksys::phys::ContactPointInfo::Iterator::Point::BodyB);
 
             bool blocked_by_filter = false;
-            for (sead::ListNode* node = target_sensor->mHitFilters.next();
-                 node != &target_sensor->mHitFilters; node = node->next()) {
+            for (sead::ListNode* node = target_sensor->mHitFilters.first();
+                 node != target_sensor->mHitFilters.endNode(); node = node->next()) {
                 auto* filter = static_cast<TgtHitFilter*>(node);
                 if (filter->mCallback->invoke(position, direction, point->material_mask_a,
                                               point->material_mask_b, point->body_a, point->body_b,

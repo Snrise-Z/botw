@@ -1,11 +1,14 @@
 #include "Game/Actor/actWeapon.h"
 #include <random/seadGlobalRandom.h>
+#include "Game/Event/eventDemoCall.h"
 #include "Game/UI/uiPauseMenuDataMgr.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/ActorSystem/actGlobalParameter.h"
 #include "KingSystem/ActorSystem/actInfoCommon.h"
 #include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/ActorSystem/actInstParamPack.h"
+#include "KingSystem/Event/evtOrderParam.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectGlobal.h"
@@ -97,6 +100,32 @@ void WeaponModifierInfo::saveEquipStandBowFlag(int idx) const {
 void WeaponModifierInfo::addModifierParams(ksys::act::InstParamPack& params) const {
     params->add(value, "AddParam");
     params->add(int(flags.getDirect()), "AddSpecialFlag");
+}
+
+void WeaponModifierInfo::addModifierParams(WeaponModifierInfo* self,
+                                           ksys::evt::OrderParam& params) {
+    s32 value = 0;
+    u32 flags = 0;
+    if (self) {
+        value = self->value;
+        flags = self->flags.getDirect();
+    }
+
+    params.addParamInt(value, uking::event::getStr_SharpWeaponAddValue());
+    params.addParamInt(flags, uking::event::getStr_SharpWeaponAddType());
+}
+
+void WeaponModifierInfo::addModifierParams(WeaponModifierInfo* self,
+                                           ksys::act::ai::InlineParamPack& params) {
+    s32 value = 0;
+    u32 flags = 0;
+    if (self) {
+        value = self->value;
+        flags = self->flags.getDirect();
+    }
+
+    params.addInt(value, uking::event::getStr_SharpWeaponAddValue(), -1);
+    params.addInt(flags, uking::event::getStr_SharpWeaponAddType(), -1);
 }
 
 void WeaponModifierInfo::set(u32 type_, u32 value_) {
