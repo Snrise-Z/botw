@@ -20,6 +20,11 @@ protected:
 
     // static_param at offset 0x20
     sead::SafeString mTargetBone_s{};
+    // 0x30
+    /// Whether this action attached the AS list to mTargetBone_s and therefore has to detach it
+    /// again on leave.
+    bool mIsBoneAttached{};
 };
+KSYS_CHECK_SIZE_NX150(ForkAnimDriveMove, 0x38);
 
 }  // namespace uking::action
