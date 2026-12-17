@@ -2753,6 +2753,7 @@ target_sources(uking PRIVATE
   behaviorOnTrgGuardOffTargetXLinkCreate.h
   behaviorPartsMagneFollowRatioChanger.cpp
   behaviorPartsMagneFollowRatioChanger.h
+  behaviorPlayASWithBurnState.cpp
   behaviorPlayASWithBurnState.h
   behaviorPlayerEmitInterest.h
   behaviorPlayerHoldNoise.h

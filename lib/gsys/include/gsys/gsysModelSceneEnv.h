@@ -61,6 +61,12 @@ public:
     ModelSceneEnv();
     ~ModelSceneEnv();
 
+    /// Returns the index of the environment set with the given name in the given data set, or
+    /// -1 if there is no such environment set.
+    s32 searchEnvSetIndex(const sead::SafeString& name, u32 data_set_index) const;
+    /// Applies the environment set with the given index from the given data set.
+    void applyEnvSetFromIndex(u32 env_set_index, bool apply, u32 data_set_index);
+
     /// The scene this environment belongs to.
     ModelScene* mModelScene;  // 0x250
 
