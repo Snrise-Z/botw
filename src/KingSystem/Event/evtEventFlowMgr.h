@@ -44,8 +44,9 @@ public:
     /// @return whether every event flow has finished loading.
     bool areAllEventFlowsReady() const;
 
-    /// Loads the event resource of every event flow that has one.
-    bool loadEventResourceForAllEventFlows(bool arg);
+    /// Loads the event resource of every event flow that has one. When @a wait is set, this waits
+    /// until every load has finished.
+    bool loadEventResourceForAllEventFlows(bool wait);
 
     /// Returns whether every event flow has finished unloading.
     bool areAllEventFlowsUnloaded();

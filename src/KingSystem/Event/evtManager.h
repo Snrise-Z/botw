@@ -105,6 +105,8 @@ public:
     /// An empty entry point matches any entry point.
     bool isActiveEventNameEqualTo(const sead::SafeString& event_name,
                                   const sead::SafeString& entry_point) const;
+    /// Returns whether the active event matches the event of @a link.
+    bool isActiveEventNameEqualTo(const BaseProcLinkForEvent* link) const;
 
     /// Loads the event flow and its child event flow that are used when the scene changes.
     void loadSceneChangeEventFlow(const sead::SafeString& flow_name,
@@ -133,7 +135,9 @@ public:
     void initBeforeStageGenB();
     void residentMgrFinish();
     bool isEventStartableAir(const BaseProcLinkForEvent* link);
-    bool isEventStartableAir_0(const BaseProcLinkForEvent* link);
+    /// Returns whether the event @a link refers to is marked as startable in the air in its event
+    /// info, without taking the player's state into account.
+    bool isEventStartableAirFlag(const BaseProcLinkForEvent* link);
     /// Stub that only exists in the original binary; it is called with its result ignored and
     /// always returns false.
     bool stubbedRet0() const;
@@ -159,7 +163,10 @@ public:
     bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr,
                    void* user_data = nullptr);
     bool callEvent(CallArg* arg);
-    bool callEvent_0(const ksys::Message* message);
+    /// Handles the event call messages that the resident events send to the manager. This is the
+    /// body of the message handler override; it takes the message by pointer because the original
+    /// checks it for null.
+    bool handleEventMessage(const ksys::Message* message);
     bool doCallEvent(const CallArg& arg, int* out);
 
     /// Destroys every pending event and marks the pending list as cleared.
