@@ -3,9 +3,9 @@
 
 namespace ksys::res {
 
-ModelResource::ModelResource() {
-    mX138.initOffset(8);
-    mX150.initOffset(8);
+ModelResource::ModelResource() : mState(State::Released), mReserved(0) {
+    mTextureHandles.initOffset(8);
+    mTextureHandleRefs.initOffset(8);
 }
 
 ModelResource::~ModelResource() = default;

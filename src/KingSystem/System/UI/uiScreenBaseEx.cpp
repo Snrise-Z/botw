@@ -10,7 +10,7 @@ namespace ksys::ui {
 ScreenBaseEx::ScreenBaseEx() : mMessageTransceiver(this), mMsgTransceiver(*this) {
     mControlArray.setBuffer(10, mControlArrayBuffer);
     _2f8 = 0;
-    _291 = 0;
+    mAnimFlags = 0;
     mFlags = 0xfe7f;
 }
 

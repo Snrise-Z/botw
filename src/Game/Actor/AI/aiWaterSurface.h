@@ -42,9 +42,9 @@ protected:
     const float* mRiseLength_m{};
     // map_unit_param at offset 0x88
     const float* mRiseSpeed_m{};
-    // 0x90
-    u8 _90[0x8]{};
-    // 0x98
+    // 0x90 (unused: zero-initialised by the constructor; no function in the binary reads it)
+    void* _90{};
+    // 0x98 (unused: never read or written by any function in the binary)
     u8 _98[0xc];
 };
 KSYS_CHECK_SIZE_NX150(WaterSurface, 0xa8);

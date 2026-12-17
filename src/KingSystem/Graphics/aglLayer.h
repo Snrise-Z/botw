@@ -10,7 +10,22 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 
+#include "KingSystem/Graphics/aglDebugTexturePage.h"
+#include "KingSystem/Graphics/aglTextureSampler.h"
+#include "KingSystem/Graphics/gsysLayerTexture.h"
 #include "KingSystem/Utils/Types.h"
+
+namespace sead {
+class Heap;
+}
+
+namespace agl {
+class TextureData;
+}
+
+namespace agl::utl {
+class MultiFilter;
+}
 
 namespace gsys {
 class CopyLayerTexture;
@@ -19,6 +34,7 @@ class CopyLayerTexture;
 namespace agl::lyr {
 
 class DrawMethod;
+class RenderInfo;
 
 /// A rendering layer.
 ///
@@ -26,10 +42,30 @@ class DrawMethod;
 /// declared here with just the interface and layout the decompiled callers need.
 class Layer {
 public:
-    Layer() = default;
+    Layer();
     virtual ~Layer();
 
     SEAD_RTTI_BASE(Layer)
+
+    virtual s32 getRenderStepNum() const = 0;
+    virtual sead::SafeString getRenderStepName(s32 index) const = 0;
+
+    virtual void initializeImpl(sead::Heap* heap) {}
+    virtual void calcImpl() {}
+    virtual void postCalcCommandImpl() {}
+    virtual void preDrawImpl(const RenderInfo& info) const {}
+    virtual void preDrawRenderStepImpl(const RenderInfo& info) const {}
+    virtual void preDrawRenderStepMethodImpl(const RenderInfo& info,
+                                             const DrawMethod& method) const {}
+    virtual void postDrawRenderStepMethodImpl(const RenderInfo& info,
+                                              const DrawMethod& method) const {}
+    virtual void postDrawRenderStepImpl(const RenderInfo& info) const {}
+    virtual void postDrawImpl(const RenderInfo& info) const {}
+    virtual bool isRenderStepGPUCalc(s32 index) const { return false; }
+    virtual bool isRenderStepNoDependency(s32 index) const { return false; }
+    virtual bool isForceInvisible() const { return false; }
+    virtual bool isForceDisableClear() const { return false; }
+    virtual void calcJobWeight() {}
 
     DrawMethod* pushBackDrawMethod(u32 render_step, DrawMethod* method);
     DrawMethod* pushBackDrawMethod(DrawMethod* method);
@@ -113,37 +149,87 @@ public:
     /// The display order of this layer.
     s32 mOrder;  // 0x9c
 
-    // 0xa0: not decompiled yet.
-    u8 _a0[0x200 - 0xa0];
+    /// The weight of this layer's rendering job.
+    s32 mJobWeight;  // 0xa0
+
+    // 0xa4: not decompiled yet.
+    u8 _a4[0xe8 - 0xa4];  // 0xa4
+
+    /// The name of this layer.
+    sead::FixedSafeString<256> mName;  // 0xe8
 
     DebugInfo* mDebugInfo;  // 0x200
 
-    // 0x208: not decompiled yet.
-    u8 _208[0x230 - 0x208];  // 0x208
+    /// Whether the layer renders into its own texture.
+    s32 mHasOwnTexture;  // 0x208
 
-    /// A pointer checked before the layer's shader context is cleared.
-    void* mField230;  // 0x230
+    // 0x20c: not decompiled yet.
+    u8 _20c[4];  // 0x20c
 
-    // 0x238: not decompiled yet.
-    u8 _238[0x3e8 - 0x238];  // 0x238
+    /// The filter applied to the layer's texture.
+    agl::utl::MultiFilter* mMultiFilter;  // 0x210
+
+    // 0x218: not decompiled yet.
+    void* mField218;  // 0x218
+
+    /// The layer whose texture this layer displays, if any.
+    Layer* mTextureSourceLayer;  // 0x220
+
+    /// The texture coordinate passed to the layer's texture filters.
+    sead::Vector2f mFilterTexCoord;  // 0x228
+
+    /// A texture that is drawn on top of the layer.
+    agl::TextureData* mOverlayTexture;  // 0x230
+
+    /// The sampler for mOverlayTexture.
+    agl::TextureSampler mOverlayTextureSampler;  // 0x238
+
+    // 0x3a8: not decompiled yet.
+    u8 _3a8[8];  // 0x3a8
+
+    /// The name used when the layer is registered with the debug texture page.
+    sead::FixedSafeString<32> mDebugName;  // 0x3b0
 
     /// The copy layer texture that is currently attached to this layer, if any.
     gsys::CopyLayerTexture* mCopyLayerTexture;  // 0x3e8
 
-    // 0x3f0: not decompiled yet.
-    u8 _3f0[0xa00 - 0x3f0];
+    /// The layer texture that this layer renders into.
+    gsys::LayerTexture mLayerTexture;  // 0x3f0
 
-    /// The bounds that this layer is rendered into.
-    sead::BoundBox2f* mScreenArea = nullptr;  // 0xa00
+    /// The render buffer that draws into the layer texture.
+    agl::RenderBuffer mRenderBuffer;  // 0x8e8
 
-    // 0xa08: not decompiled yet.
-    u8 _a08[0xc44 - 0xa08];  // 0xa08
+    union {
+        /// The render target color that the layer renders into.
+        agl::RenderTargetColor mRenderTargetColor;  // 0x950
 
-    /// Rendering flags; bit 5 is checked before clearing the shader context.
-    u8 mField0c44;  // 0xc44
+        struct {
+            u8 _950[0xa00 - 0x950];
+            /// The bounds that the layer is rendered into. In the original binary this field
+            /// overlaps the render target color's texture data.
+            sead::BoundBox2f* mScreenArea;  // 0xa00
+            u8 _a08[0xac8 - 0xa08];
+        };
+    };
 
-    // 0xc45: not decompiled yet.
-    u8 _c45[0xe88 - 0xc45];
+    /// The texture that holds the layer's rendered frame, if any.
+    agl::TextureData* mDynamicTexture;  // 0xac8
+
+    /// The sampler for mDynamicTexture.
+    agl::TextureSampler mDynamicTextureSampler;  // 0xad0
+
+    /// The texture allocator use size that was observed when the layer was last drawn.
+    s32 mLastTextureUseSize;  // 0xc40
+
+    /// Rendering flags; bit 1 forces the layer to be invisible and bit 5 is checked before
+    /// clearing the shader context.
+    u16 mRenderFlags;  // 0xc44
+
+    // 0xc46: not decompiled yet.
+    u8 _c46[0xc48 - 0xc46];  // 0xc46
+
+    /// The debug texture page that the layer's texture is registered with.
+    agl::utl::DebugTexturePage mDebugTexturePage;  // 0xc48
 };
 KSYS_CHECK_SIZE_NX150(Layer, 0xe88);
 
