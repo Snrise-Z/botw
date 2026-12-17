@@ -116,9 +116,10 @@ protected:
     /// Bits set by the open/close start/end handlers as the screen's animation progresses.
     u8 mAnimFlags = 0;  // 0x291
     u16 mFlags = 0;     // 0x292
-    u8 _294 = 0xff;     // 0x294
-    u8 _295 = 0;        // 0x295
-    u8 _296[2];         // 0x296
+    /// Copy of mRenderType made by doInitialize; the screens distinguish their variants with it.
+    u8 mScreenType = 0xff;  // 0x294
+    u8 _295 = 0;            // 0x295
+    u8 _296[2];             // 0x296
     // Fixed-size array of controls; the buffer is only used as long as the screen lives.
     sead::PtrArray<Control> mControlArray;  // 0x298
     Control* mControlArrayBuffer[10];       // 0x2a8

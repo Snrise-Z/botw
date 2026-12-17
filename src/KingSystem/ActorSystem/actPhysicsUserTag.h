@@ -29,9 +29,9 @@ public:
     const sead::SafeString& getName(phys::RigidBody* rigid_body) const override;
 
 private:
-    Actor* mActor = nullptr;
-    int _10 = -1;
-    u16 _14 = 0;
+    /* 0x08 */ Actor* mActor = nullptr;
+    /* 0x10 */ int _10 = -1;
+    /* 0x14 */ u16 _14 = 0;
 };
 KSYS_CHECK_SIZE_NX150(PhysicsUserTag, 0x18);
 

@@ -52,10 +52,11 @@ void HorseRiddenByEnemyAI::leave_() {
         rideable->setRideState(0);
 }
 
-// NON_MATCHING: the original reads the rideable's flag word with a full-width load and this build
-// narrows it to a byte load; the vector copy and float comparisons are also scheduled differently
-// (one comparison is recomputed and a different predicate is used for "less than zero"). The
-// executed logic and the values computed are identical.
+// NON_MATCHING: the position passed to setDynamicParam() is copied with combined stores in this
+// build where the original stores its three components one after another, and the setup of the
+// parameter name around that call is scheduled differently. The retry timer is compared with a
+// sign test instead of a less-than test, which yields the same result. The executed logic and the
+// values computed are identical.
 void HorseRiddenByEnemyAI::calc_() {
     auto* child = getCurrentChild();
     if (!child)
@@ -65,26 +66,21 @@ void HorseRiddenByEnemyAI::calc_() {
 
     if (auto* rideable = mActor->getRideable()) {
         auto* as = mActor->getASList();
-        f32 value;
+
+        // While the rideable is in its angry animation, the angry period is restarted from the
+        // animation's current frame and frame rate.
         if (rideable->mFlags & 1) {
-            const f32 a =
+            const f32 frame =
                 as->getSequenceValue(0, rideable->getGearSlotMaybe(), ksys::as::getSlotFrame, 0);
-            const f32 b = as->getSequenceValue(0, rideable->getGearSlotMaybe(),
-                                               ksys::as::getSlotFrameRate, 0);
-            mAngryTimer = a * b * *mAngryASPeriods_s;
-            if (mAngryTimer > 0.0f) {
-                ksys::Timer::update(&mAngryTimer, -1.0f);
-                value = 1.0f;
-            } else {
-                value = 0.0f;
-            }
-        } else {
-            if (mAngryTimer > 0.0f) {
-                ksys::Timer::update(&mAngryTimer, -1.0f);
-                value = 1.0f;
-            } else {
-                value = 0.0f;
-            }
+            const f32 frame_rate = as->getSequenceValue(0, rideable->getGearSlotMaybe(),
+                                                        ksys::as::getSlotFrameRate, 0);
+            mAngryTimer = frame * frame_rate * *mAngryASPeriods_s;
+        }
+
+        f32 value = 0.0f;
+        if (mAngryTimer > 0.0f) {
+            ksys::Timer::update(&mAngryTimer, -1.0f);
+            value = 1.0f;
         }
         as->setObjectValue(0xe, 0, value);
     }

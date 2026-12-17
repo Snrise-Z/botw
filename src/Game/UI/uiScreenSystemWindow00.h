@@ -31,8 +31,13 @@ public:
 
     void initializeImpl(sead::Heap* heap) override;
     void onUpdate() override;
+    /// The window opens and closes itself, so the default request handlers do nothing.
+    void requestOpen() override;
+    void requestClose() override;
     void onOpenStart() override;
     void onOpenEnd() override;
+    void onButtonDownStart(eui::AnimButton* button) override;
+    void onButtonDownEnd(eui::AnimButton* button) override;
     const char* getLayoutName_() const override;
     bool isEnableControl() const override;
 
@@ -75,15 +80,25 @@ private:
     eui::LayoutEx* mButton01Layout;                // 0x3660
     eui::LayoutEx* mButton02Layout;                // 0x3668
     eui::LayoutEx* mButton03Layout;                // 0x3670
-    eui::AnimButton* mButtonC00;                   // 0x3678
-    eui::AnimButton* mButtonL00;                   // 0x3680
-    eui::AnimButton* mButtonR00;                   // 0x3688
-    eui::AnimButton* mButton00;                    // 0x3690
-    eui::AnimButton* mButton01;                    // 0x3698
-    eui::AnimButton* mButton02;                    // 0x36a0
-    eui::AnimButton* mButton03;                    // 0x36a8
-    s32 mMode = 15;                                // 0x36b0
-    PouchItem* mItem = nullptr;                    // 0x36b8
+    /// Indices of the window's buttons in mButtonsByTag.
+    enum ButtonIndex {
+        ButtonIndex_C00,
+        ButtonIndex_L00,
+        ButtonIndex_R00,
+        ButtonIndex_00,
+        ButtonIndex_01,
+        ButtonIndex_02,
+        ButtonIndex_03,
+    };
+    static constexpr s32 cNumButtons = 7;
+    /// The tag of the first button; the buttons are indexed by their tag minus this value.
+    static constexpr s32 cButtonTagFirst = 0x58;
+
+    /// The window's buttons, indexed by their tag minus cButtonTagFirst.
+    eui::AnimButton* mButtonsByTag[cNumButtons];  // 0x3678
+    s32 mMode = 15;                               // 0x36b0
+
+    PouchItem* mItem = nullptr;  // 0x36b8
     /// Whether the window currently shows a food item that is not roast food.
     bool mIsFoodItem = false;           // 0x36c0
     bool mDecideButtonPressed = false;  // 0x36c1

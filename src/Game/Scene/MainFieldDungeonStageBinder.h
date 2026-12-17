@@ -18,11 +18,13 @@ public:
 
     s32 getType() const override { return 2; }
     void setHeap(sead::Heap* heap) override { mHeap = heap; }
-    s32 m6() const override { return mSaveSlot; }
-    bool hasSaveSlotMaybe() const override { return m6() != -99; }
+    s32 getSaveSlot() const override { return mSaveSlot; }
+    bool hasSaveSlotMaybe() const override { return getSaveSlot() != -99; }
     const sead::SafeString& getMapName() const override { return mMapName; }
     const sead::SafeString& getMapArea() const override { return mMapArea; }
-    const sead::SafeString& m10() const override { return mStageSelectEntryName; }
+    const sead::SafeString& getStageSelectEntryName() const override {
+        return mStageSelectEntryName;
+    }
     s32 getStartType() const override { return mStartType; }
     bool isTriggeredByStageSelect() const override { return mTriggeredByStageSelect; }
 

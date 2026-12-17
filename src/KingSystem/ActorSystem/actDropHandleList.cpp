@@ -18,4 +18,12 @@ DropHandleList::~DropHandleList() {
     mHead = nullptr;
 }
 
+bool DropHandleList::hasNoPendingProcs() const {
+    for (Node* node = mHead; node; node = node->next) {
+        if (!node->handle.isProcReady() && !node->handle.hasProcCreationFailed())
+            return false;
+    }
+    return true;
+}
+
 }  // namespace ksys::act

@@ -141,8 +141,9 @@ uking::act::NavSearchControl* getEnemyNavSearchControl(ksys::act::Actor* actor);
 /// to, or the zero vector if there is no target.
 const sead::Vector3f* getEnemyTargetAttentionPos(ksys::act::Actor* actor);
 
-/// Returns the enemy target position read from the actor's field at 0x454, or the zero vector.
-const sead::Vector3f* getEnemyTargetField454(ksys::act::Actor* actor);
+/// Returns the center position of the actor's current enemy target, or the zero vector if there
+/// is no target.
+const sead::Vector3f* getEnemyTargetCenterPos(ksys::act::Actor* actor);
 
 /// Returns the velocity of the actor's current enemy target, or the zero vector.
 const sead::Vector3f* getEnemyTargetVelocity(ksys::act::Actor* actor);

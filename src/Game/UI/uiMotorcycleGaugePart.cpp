@@ -209,6 +209,35 @@ void MotorcycleGaugePart::setPanePos(const sead::Vector2f& pos) {
     mLayout->GetPane()->SetPosition({x, y, 0.0f});
 }
 
+void MotorcycleGaugePart::playAnimFromCurrent(s32 index, f32 rate) {
+    mAnimators[index]->PlayFromCurrent(eui::Animator::PlayType::Once, rate);
+}
+
+void MotorcycleGaugePart::resetDisplayedValue() {
+    mDisplayedValue = 100.0f;
+}
+
+void MotorcycleGaugePart::resetHoldingAnim() {
+    if (mAnimators[4])
+        mAnimators[4]->Stop(99.0f);
+    if (mAnimators[5])
+        mAnimators[5]->Stop(1.0f);
+}
+
+void MotorcycleGaugePart::resetCursorAnim() {
+    if (mAnimators[6])
+        mAnimators[6]->Stop(99.0f);
+    if (mAnimators[7])
+        mAnimators[7]->Stop(1.0f);
+}
+
+void MotorcycleGaugePart::setEnergyAnimFrames(f32 frame) {
+    if (mAnimators[4] && mAnimators[5]) {
+        mAnimators[4]->Stop(mAnimators[1]->mFrame);
+        mAnimators[5]->Stop(frame);
+    }
+}
+
 void MotorcycleGaugePart::updateEnergyGauge() {
     MotorcycleMgr* mgr = MotorcycleMgr::instance();
     if (!mgr)

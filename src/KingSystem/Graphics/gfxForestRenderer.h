@@ -54,14 +54,22 @@ public:
     /// Returns whether the renderer has stopped, i.e. it has no work left to do.
     bool stopped(bool is_stopping);
 
-    void x_2();
-    void x_3(const sead::SafeString& name, const sead::Vector3f& pos_a, const sead::Vector3f& pos_b,
-             f32 distance);
-    void x_4();
-    void x_5();
-    void x_6(const sead::SafeString& name, const sead::Vector3f& pos_a, const sead::Vector3f& pos_b,
-             f32 distance, f32 arg);
-    void x();
+    /// Allocates and clears the per-instance tree counters that the counting pass accumulates in.
+    void resetTreeCounters();
+    /// Counts one tree from the placement data in the tree counters (first pass); returns whether
+    /// any instance accepted the tree.
+    bool countTree(const sead::SafeString& name, const sead::Vector3f& pos_a,
+                   const sead::Vector3f& pos_b, f32 distance);
+    /// Turns the counts into the vertex offsets of the tree cells and the total vertex count.
+    void finalizeTreeCounts();
+    /// Allocates the vertex buffers and the per-cell cursors for the counted trees.
+    void allocateTreeVertices();
+    /// Writes the vertex of one tree to the vertex buffers (second pass).
+    bool placeTree(const sead::SafeString& name, const sead::Vector3f& pos_a,
+                   const sead::Vector3f& pos_b, f32 distance, f32 arg);
+    /// Frees the per-cell cursors, publishes the forest density statistics and marks the renderer
+    /// as ready.
+    void finishTreeSetup();
 
     /// Returns the packed (instance, vertex) index of the tree at @a pos, or -1 if none.
     s32 findTreeIndex(const sead::Vector3f& pos);

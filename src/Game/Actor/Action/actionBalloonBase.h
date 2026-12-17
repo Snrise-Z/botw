@@ -33,8 +33,13 @@ public:
     void attachRope(ksys::act::Actor* hungActor, ksys::phys::RigidBody* hungBody,
                     const sead::Vector3f* offset, ksys::act::RopeBase* ropeActor);
 
+    /// Returns whether the balloon has risen past the height it should break at.
+    bool isAboveBreakHeightMaybe() const;
+
 protected:
     void calc_() override;
+    /// Returns whether the balloon should break (by rising too high or being defeated).
+    virtual bool shouldBreak();
     virtual void setupRopeContactLayers(ksys::phys::RigidBody* ropeBody,
                                         ksys::phys::RigidBody* hungBody,
                                         ksys::act::RopeBase* ropeActor) {}
@@ -81,7 +86,9 @@ protected:
     // 0xb0
     f32 mScaleZFactor{1.0f};
     // 0xb4
-    u16 mFlags{};
+    u8 mFlags{};
+    // 0xb5: use mRemainsHeightLimit_s instead of mHeightLimit_s when checking the height
+    bool mUsesRemainsHeightLimit{};
     // 0xb8: the actor this balloon is hanging from
     ksys::act::BaseProcLink mHungActorLink;
     // 0xc8: counts down to when the balloon should break.
