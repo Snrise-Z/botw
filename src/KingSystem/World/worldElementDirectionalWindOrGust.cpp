@@ -129,15 +129,15 @@ ElementDirectionalWindOrGust::~ElementDirectionalWindOrGust() {
     }
 }
 
-bool ElementDirectionalWindOrGust::isActive() {
+bool ElementDirectionalWindOrGust::isDynamicElement() {
     return true;
 }
 
-bool ElementDirectionalWindOrGust::canReact() {
+bool ElementDirectionalWindOrGust::hasWindInfluence() {
     return true;
 }
 
-u32 ElementDirectionalWindOrGust::getFlagsMaybe() {
+u32 ElementDirectionalWindOrGust::getPowerLevel() {
     return u32((mParams.mFlags >> 6) & 1) + 1;
 }
 

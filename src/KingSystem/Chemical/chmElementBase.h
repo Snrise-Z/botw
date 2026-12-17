@@ -23,8 +23,8 @@ class ObjectHolder;
 /// Most of the virtuals below are queries and hooks of that simulation; the base class provides
 /// neutral defaults (no-ops, 0, false or 1.0f) and the concrete elements answer or act on them.
 /// Only a few concrete overrides have been decompiled (ElementDirectionalWindOrGust's
-/// `isActive`, `canReact` and `getFlagsMaybe`), so where a slot's purpose could not be
-/// determined from its callers in the original binary the name is marked `Maybe`.
+/// `isDynamicElement`, `hasWindInfluence` and `getPowerLevel`), so where a slot's purpose could
+/// not be determined from its callers in the original binary the name is marked `Maybe`.
 class ElementBase {
     SEAD_RTTI_BASE(ElementBase)
 public:
@@ -33,6 +33,9 @@ public:
     /// Recomputes the element's centre (which the element stores in its physics user tag) from
     /// its rigid body. Called by ElementInstance::updateOwnerCenter.
     virtual void updateOwnerCenter();
+    /// Whether the element is updated even while the chemical world defers normal element
+    /// updates. The default implementation returns false; wind elements override it.
+    virtual bool isDynamicElement();
     /// Per-update hook; the element passes the value on to `onUpdate` while it is still part of
     /// a world.
     virtual void update(f32 value);
@@ -48,12 +51,10 @@ public:
     /// Per-update hook; the element passes it on to `onRefresh` while it is still part of a
     /// world.
     virtual void refresh();
-    /// Whether the element is currently active in its ElementInstance.
-    virtual bool isActive();
     /// True while the element's rigid body is part of a physics world.
     virtual bool isAddedToWorld() const;
-    /// Refreshes the debug colouring of the element's rigid body. Called by
-    /// ElementInstance::updateDebugColor.
+    /// Updates the debug colour of the element's rigid body from the per-element-type debug colour
+    /// tables. Called by ElementInstance::updateDebugColor.
     virtual void updateDebugColor();
     /// Sets the active state of the element; the element ignores it.
     virtual void setActive(bool active);
@@ -75,8 +76,9 @@ public:
     /// Rate queried next to `getReactionRate`; the element returns the value stored in its
     /// ElementInstance (0.0f when it has none).
     virtual f32 getReactionRateMaybe();
-    /// Whether the element takes part in the chemical reaction the caller is about to apply.
-    virtual bool canReact();
+    /// Whether the element contributes a wind effect to the chemical objects it overlaps. The
+    /// default implementation returns false; wind elements override it.
+    virtual bool hasWindInfluence();
     /// Distance between the element and the given chemical body, clamped by a value that body
     /// reports.
     virtual f32 calcDistanceMaybe(const ObjectHolder* holder);
@@ -95,8 +97,9 @@ public:
     /// State the chemical simulation compares against 2; the element returns the value stored
     /// in its ElementInstance (0 when it has none).
     virtual s32 getStateMaybe() const;
-    /// Identifier the chemical simulation forwards to its per-element handling code.
-    virtual u32 getFlagsMaybe();
+    /// Returns the element's power level: 1 for the default level and 2 for stronger elements.
+    /// The default implementation returns 1.
+    virtual u32 getPowerLevel();
 
     virtual ~ElementBase();
 
@@ -106,9 +109,9 @@ public:
     virtual void removeFromWorld();
     /// Detaches the element's rigid body from the physics world and resets its links.
     virtual void removeFromWorldAndResetLinks();
-    /// Tears the element down: detaches its rigid body immediately, clears its physics user tag
-    /// and then calls `onShutdown`.
-    virtual void shutdown();
+    /// Releases the element: detaches its physics user tag and immediately removes its rigid body
+    /// from the physics world. The default implementation does nothing.
+    virtual void destroy();
     /// Per-element handling that the chemical world runs for every element instance; the world
     /// passes three flags and the element uses the base no-op.
     virtual void emitToWorldMaybe(bool first, bool second, bool third);
@@ -120,7 +123,7 @@ public:
     virtual void onRefresh();
     /// Whether the element's rigid body counts as detached; the elements return true.
     virtual bool isDetachedMaybe();
-    /// Hook `shutdown` calls after the rigid body has been detached immediately.
+    /// Hook `destroy` calls after the rigid body has been detached immediately.
     virtual void onShutdown();
 
 protected:

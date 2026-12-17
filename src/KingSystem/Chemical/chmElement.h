@@ -29,8 +29,14 @@ public:
     const sead::Vector3f& getCenter() const override;
     f32 getHeight() const override;
     void refresh() override;
-    bool isActive() override;
+    /// Whether the element is updated even while the chemical world defers normal element updates;
+    /// an element whose dynamic flag is set also gets its update mode selected differently. The
+    /// original returns true when the element has been emitted and the element instance's field at
+    /// offset 0x78 is 1.
+    bool isDynamicElement() override;
     bool isAddedToWorld() const override;
+    /// Updates the debug colour of the element's rigid body from the per-element-type debug colour
+    /// tables.
     void updateDebugColor() override;
     void setActive(bool active) override;
     f32 calcInteractionMaybe(f32* out, const sead::Vector3f* position,
@@ -40,7 +46,9 @@ public:
                           const ObjectHolder* holder, f32 value) override;
     f32 getReactionRate() override;
     f32 getReactionRateMaybe() override;
-    bool canReact() override;
+    /// Whether the element contributes a wind effect to the chemical objects it overlaps.
+    /// The original returns true for wind elements only.
+    bool hasWindInfluence() override;
     f32 calcDistanceMaybe(const ObjectHolder* holder) override;
     f32 getElementRateMaybe() override;
     void applyToOtherMaybe(const ObjectHolder* holder) override;
@@ -48,11 +56,15 @@ public:
     f32 getScaledVolumeMaybe() override;
     f32 getRadius() const override;
     s32 getStateMaybe() const override;
-    u32 getFlagsMaybe() override;
+    /// Returns the element's power level: 1 for the default level and 2 for stronger elements.
+    u32 getPowerLevel() override;
     void emit(const ElementName& name, sead::Heap* heap) override;
     void removeFromWorld() override;
     void removeFromWorldAndResetLinks() override;
-    void shutdown() override;
+    /// Marks the element as released, detaches its physics user tag and immediately removes its
+    /// rigid body from the physics world; the create functions call this on failure right before
+    /// deleting the element.
+    void destroy() override;
     void emitToWorldMaybe(bool first, bool second, bool third) override;
     void markInstance() override;
     void onUpdate(f32 value) override;
