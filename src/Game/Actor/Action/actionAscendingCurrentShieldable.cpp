@@ -23,8 +23,4 @@ void AscendingCurrentShieldable::loadParams_() {
     AscendingCurrent::loadParams_();
 }
 
-void AscendingCurrentShieldable::calc_() {
-    AscendingCurrent::calc_();
-}
-
 }  // namespace uking::action
