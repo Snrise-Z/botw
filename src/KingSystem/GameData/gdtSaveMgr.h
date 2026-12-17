@@ -78,8 +78,8 @@ public:
     void someCheck_0(gdt::FlagBase* flag);
     /// Saves the value of the given S32 flag to the save data file.
     void someStuff(gdt::FlagBase* flag);
-    /// Refreshes all flag categories from the save data file.
-    void x_7();
+    /// Writes the value of every flag that has a pending copy record into the save data buffer.
+    void saveChangedFlags();
     /// Fills in the type and index of every savedata file flag from the trigger parameter.
     void loadFlagValuesFromTriggerParam(TriggerParam* param);
     /// Starts tracking the flag with the given name for save number changes.

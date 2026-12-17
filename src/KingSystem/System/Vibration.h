@@ -14,6 +14,9 @@ public:
     Vibration();
     virtual ~Vibration();
 
+    /// Stops every vibration pattern that is currently playing.
+    void stop();
+
 private:
     u8 _28[0x898];  // 0x28
 };
