@@ -148,17 +148,17 @@ void ScreenMiniGame::onUpdate() {
             openPart(part, false);
 
             if (part == Part_Golf) {
-                const s32 count = ksys::gdt::getS32ByKey(mGolfCountKey, false);
+                const s32 count = ksys::gdt::getS32ByKey(mGolfCountKey.getStringTop(), false);
                 sead::FormatFixedSafeString<32> text("%d", count);
                 setWidgetString(mPartLayouts[Part_Golf], "T_Num_00", text);
                 mGolfCountPrev = count;
             } else if (part == Part_Target) {
-                const s32 count = ksys::gdt::getS32ByKey(mNumTargetsKey, false);
+                const s32 count = ksys::gdt::getS32ByKey(mNumTargetsKey.getStringTop(), false);
                 sead::FormatFixedSafeString<32> text("%d", count);
                 setWidgetString(mPartLayouts[Part_Target], "T_Num_00", text);
                 mNumTargetsPrev = count;
             } else if (part == Part_CheckPoint) {
-                const s32 count = ksys::gdt::getS32ByKey(mCheckPointKey, false);
+                const s32 count = ksys::gdt::getS32ByKey(mCheckPointKey.getStringTop(), false);
                 sead::FormatFixedSafeString<32> text("%d", count);
                 setWidgetString(mPartLayouts[Part_CheckPoint], "T_Num_00", text);
                 mCheckPointPrev = count;
@@ -217,8 +217,8 @@ void ScreenMiniGame::updateTimerDisplay() {
                                 static_cast<s32>(timer / 1000), hundredths);
 }
 
-// NON_MATCHING: instruction scheduling and the placement of the local formatted string differ;
-// the same counter text is shown.
+// NON_MATCHING: the compiler reuses one stack slot for the temporary flag key and the formatted
+// text and picks different registers; the same counter text is shown.
 void ScreenMiniGame::updateNumTargetsCounter() {
     eui::LayoutEx* layout = mPartLayouts[Part_Target];
     if (!layout)
@@ -229,7 +229,7 @@ void ScreenMiniGame::updateNumTargetsCounter() {
         return;
 
     const s32 prev = mNumTargetsPrev;
-    const s32 count = ksys::gdt::getS32ByKey(mNumTargetsKey, false);
+    const s32 count = ksys::gdt::getS32ByKey(mNumTargetsKey.getStringTop(), false);
     sead::FormatFixedSafeString<32> text("%d", count);
     setWidgetString(layout, "T_Num_00", text);
     mNumTargetsPrev = count;
@@ -238,8 +238,8 @@ void ScreenMiniGame::updateNumTargetsCounter() {
         mNumTargetsCountUpAnim->PlayAuto(1.0f);
 }
 
-// NON_MATCHING: instruction scheduling and the placement of the local formatted string differ;
-// the same counter text is shown.
+// NON_MATCHING: the compiler reuses one stack slot for the temporary flag key and the formatted
+// text and picks different registers; the same counter text is shown.
 void ScreenMiniGame::updateCheckPointCounter() {
     eui::LayoutEx* layout = mPartLayouts[Part_CheckPoint];
     if (!layout)
@@ -250,7 +250,7 @@ void ScreenMiniGame::updateCheckPointCounter() {
         return;
 
     const s32 prev = mCheckPointPrev;
-    const s32 count = ksys::gdt::getS32ByKey(mCheckPointKey, false);
+    const s32 count = ksys::gdt::getS32ByKey(mCheckPointKey.getStringTop(), false);
     sead::FormatFixedSafeString<32> text("%d", count);
     setWidgetString(layout, "T_Num_00", text);
     mCheckPointPrev = count;
@@ -331,21 +331,21 @@ void ScreenMiniGame::playMoveAnim() {
         mTimerMoveAnim->PlayAuto(1.0f);
 }
 
-// NON_MATCHING: the compiler passes mGolfCountKey straight to getS32ByKey while the original
-// wraps it in a temporary SafeString; the same flag value is read.
+// NON_MATCHING: the stack slots chosen for the temporary flag key, the widget name and the
+// formatted text differ; the same flag value is read and shown.
 void ScreenMiniGame::setGolfCountKeyAndRefresh(const sead::SafeString& key) {
     mGolfCountKey = key;
-    const s32 count = ksys::gdt::getS32ByKey(mGolfCountKey, false);
+    const s32 count = ksys::gdt::getS32ByKey(mGolfCountKey.getStringTop(), false);
     sead::FormatFixedSafeString<32> text("%d", count);
     setWidgetString(mPartLayouts[Part_Golf], "T_Num_00", text);
     mGolfCountPrev = count;
 }
 
-// NON_MATCHING: the compiler passes the key straight to getS32ByKey and lays out the local
-// temporaries differently; the same flag value is read.
+// NON_MATCHING: the stack slots chosen for the temporary flag key, the widget name and the
+// formatted text differ; the same flag value is read and shown.
 void ScreenMiniGame::setNumTargetsKeyAndRefresh(const sead::SafeString& key) {
     mNumTargetsKey = key;
-    const s32 count = ksys::gdt::getS32ByKey(mNumTargetsKey, false);
+    const s32 count = ksys::gdt::getS32ByKey(mNumTargetsKey.getStringTop(), false);
     sead::FormatFixedSafeString<32> text("%d", count);
     setWidgetString(mPartLayouts[Part_Target], "T_Num_00", text);
     mNumTargetsPrev = count;
@@ -366,11 +366,11 @@ void ScreenMiniGame::setFlyDistanceKeyAndRefresh(const sead::SafeString& key) {
     setWidgetString(mPartLayouts[Part_Distance], "T_Num_00", text);
 }
 
-// NON_MATCHING: the compiler passes mCheckPointKey straight to getS32ByKey while the original
-// wraps it in a temporary SafeString; the same flag value is read.
+// NON_MATCHING: the stack slots chosen for the temporary flag key, the widget name and the
+// formatted text differ; the same flag value is read and shown.
 void ScreenMiniGame::setCheckPointKeyAndRefresh(const sead::SafeString& key) {
     mCheckPointKey = key;
-    const s32 count = ksys::gdt::getS32ByKey(mCheckPointKey, false);
+    const s32 count = ksys::gdt::getS32ByKey(mCheckPointKey.getStringTop(), false);
     sead::FormatFixedSafeString<32> text("%d", count);
     setWidgetString(mPartLayouts[Part_CheckPoint], "T_Num_00", text);
     mCheckPointPrev = count;
