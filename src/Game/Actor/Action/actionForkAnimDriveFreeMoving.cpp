@@ -25,7 +25,7 @@ void ForkAnimDriveFreeMoving::enter_(ksys::act::ai::InlineParamPack* params) {
         return;
     }
 
-    if (!mTargetBone_s.isEmpty()) {
+    if (!mTargetBone.isEmpty()) {
         sead::SafeString current_bone_name("");
         if (as_list->mBoneIndex != -1 && as_list->mBoneIndex2 != -1) {
             current_bone_name =
@@ -33,8 +33,8 @@ void ForkAnimDriveFreeMoving::enter_(ksys::act::ai::InlineParamPack* params) {
                     as_list->mBoneIndex2);
         }
 
-        if (current_bone_name != mTargetBone_s) {
-            as_list->setBone(mTargetBone_s);
+        if (current_bone_name != mTargetBone) {
+            as_list->setBone(mTargetBone);
             mIsBoneAttached = true;
             if (!as_list->invokeSequenceFunction(0, 0, &ksys::as::Sequence::isPlaying) ||
                 as_list->mBoneIndex == -1 || as_list->mBoneIndex2 == -1) {

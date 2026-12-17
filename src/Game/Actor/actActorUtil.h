@@ -408,12 +408,11 @@ void applyAnimDrivenMotionToCharacterController(ksys::as::ASList* as_list,
                                                 ksys::phys::CharacterController* cc, f32 scale);
 
 /// Applies the motion that the animations of @a as_list drive with to @a cc.
-/// In addition to applyAnimDrivenMotionToCharacterController(), the rotation the animations drive
-/// with (see ASList::getAnimDrivenRotVec()) is applied to @a cc as well.
+/// @param scale scales the anim-driven motion before it is applied.
 /// The body (0x7100e7f318) has not been decompiled yet; only its signature is known.
-void applyAnimDrivenMotionAndRotationToCharacterController(ksys::as::ASList* as_list,
-                                                           ksys::phys::CharacterController* cc,
-                                                           f32 scale);
+void applyAnimDrivenMotionToCharacterControllerScaled(ksys::as::ASList* as_list,
+                                                      ksys::phys::CharacterController* cc,
+                                                      f32 scale);
 
 /// Sets the movement velocity @a cc should reach during this frame.
 void setCharacterControllerFrameVelocity(ksys::phys::CharacterController* cc,
