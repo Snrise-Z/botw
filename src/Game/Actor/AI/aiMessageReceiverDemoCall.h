@@ -13,7 +13,7 @@ namespace uking::ai {
 /// actor should link itself to.
 class MessageReceiverDemoCall : public uking::act::MessageReceiverLink {
 public:
-    ~MessageReceiverDemoCall() override;
+    ~MessageReceiverDemoCall() override = default;
 
     int receive(const ksys::Message& message) override;
 

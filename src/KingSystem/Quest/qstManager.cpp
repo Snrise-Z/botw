@@ -1,5 +1,6 @@
 
 #include "KingSystem/Quest/qstManager.h"
+#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Quest/qstActorData.h"
 #include "KingSystem/Resource/resLoadRequest.h"
 #include "KingSystem/Utils/HeapUtil.h"
@@ -47,29 +48,34 @@ bool Manager::isQuestActor(act::Actor* actor) const {
     return false;
 }
 
-// NON_MATCHING: leftovers from a stripped debug function
-void Manager::auto0(act::Actor* actor) {
+void Manager::acquireIndicatorActor(act::Actor* actor) {
     if (actor == nullptr)
         return;
 
+    // Debug leftovers?
+    actor->getName().cstr();
+    actor->getName().cstr();
+
     for (int i = 0; i < mQuests.size(); ++i) {
         Quest* quest = mQuests[i];
-        if (quest->mState != 2 && quest->flagStuff())
+        if (quest == nullptr)
+            continue;
+        if (quest->mState != 2 && quest->isEnabled())
             quest->acquireIndicatorActor(actor);
     }
 }
 
-bool Manager::auto4(act::Actor* actor) const {
+bool Manager::linkActor(act::Actor* actor) const {
     auto end = mQuests.end();
     for (auto it = mQuests.begin(); it != end; ++it) {
-        if (it->mState != 2 && it->flagStuff() && !it->linkActor(actor))
+        if (it->mState != 2 && it->isEnabled() && !it->linkActor(actor))
             return false;
     }
     return true;
 }
 
 // NON_MATCHING: loops are nonmatching
-bool Manager::sub_7100FD78F8() {
+bool Manager::buildPhotoTargets() {
     s32 size = mQuests.size();
     u32 data_count = 0;
 

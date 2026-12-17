@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/AI/aiNPCRoot.h"
+#include "Game/Actor/TravelerRoute.h"
 #include "KingSystem/ActorSystem/actAiAi.h"
 
 namespace uking::ai {
@@ -13,8 +14,14 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+    void onPreDelete() override;
+    bool hasPreDeleteCb() override;
+
+    /// Hook that the original declares but no decompiled code calls yet.
+    virtual void onDefaultStateChange() {}
 
 protected:
     // static_param at offset 0x238
@@ -29,6 +36,9 @@ protected:
     sead::SafeString mEquipItem4_m{};
     // map_unit_param at offset 0x280
     sead::SafeString mRideHorseName_m{};
+    // The route this actor travels along. The actor keeps a pointer to it while the AI is active.
+    /* 0x290 */ TravelerRoute mTravelerRoute;
 };
+KSYS_CHECK_SIZE_NX150(AssassinRoot, 0xa48);
 
 }  // namespace uking::ai

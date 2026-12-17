@@ -101,11 +101,11 @@ void WizzrobeWeatherMagic::calc_() {
         child->setDynamicParam(*mTargetPos_d, "TargetPos");
 
         auto* as_list = getActor()->getASList();
-        ASEntry entry;
+        ksys::as::ASEvent entry;
         if (as_list &&
             as_list->invokeSequenceCallback(0x47, &entry, 0, 0, &ksys::as::startASCallback1, 0,
                                             true) &&
-            entry.name == "ShootMagic" && mWizzrobeMagicWeatherUnit) {
+            entry.mName == "ShootMagic" && mWizzrobeMagicWeatherUnit) {
             const auto* wizzrobe = getGParamList()->getWizzrobe();
             if (wizzrobe)
                 uking::act::startWizzrobeWeatherMagic(mWizzrobeMagicWeatherUnit,
@@ -138,22 +138,22 @@ void WizzrobeWeatherMagic::calcMagicSpawnPosFromASEvent(sead::Vector3f* out) {
     if (!as_list)
         return;
 
-    ASEntry entry;
+    ksys::as::ASEvent entry;
     if (as_list->invokeSequenceCallback(0x2f, &entry, 0, 0, &ksys::as::startASCallback2, 0, true)) {
         mMagicRadius = -1.0f;
-        if (entry.name == "Right" || entry.name == "Left")
-            mMagicRadius = sead::Mathf::max(entry.value, 2.0f);
+        if (entry.mName == "Right" || entry.mName == "Left")
+            mMagicRadius = sead::Mathf::max(entry.mValue, 2.0f);
     }
 
     if (as_list->invokeSequenceCallback(0x2f, &entry, 0, 0, &ksys::as::startASCallback8, 0, true)) {
         f32 scale = 1.0f;
         if (mMagicRadius > 0.0f)
             scale = sead::Mathf::clamp(
-                sead::Mathf::sin(entry.value / mMagicRadius * sead::Mathf::pi()), 0.05f, 1.0f);
+                sead::Mathf::sin(entry.mValue / mMagicRadius * sead::Mathf::pi()), 0.05f, 1.0f);
 
-        if (entry.name == "Right")
+        if (entry.mName == "Right")
             out->set(-scale, scale, 0.0f);
-        else if (entry.name == "Left")
+        else if (entry.mName == "Left")
             out->set(scale, scale, 0.0f);
         else
             return;
@@ -161,9 +161,9 @@ void WizzrobeWeatherMagic::calcMagicSpawnPosFromASEvent(sead::Vector3f* out) {
         out->mul(getActor()->getMtx());
     } else if (as_list->invokeSequenceCallback(0x2f, &entry, 0, 0, &ksys::as::startASCallback4, 0,
                                                true)) {
-        if (entry.name == "Right")
+        if (entry.mName == "Right")
             out->set(-0.05f, 0.05f, 0.0f);
-        else if (entry.name == "Left")
+        else if (entry.mName == "Left")
             out->set(0.05f, 0.05f, 0.0f);
         else
             return;

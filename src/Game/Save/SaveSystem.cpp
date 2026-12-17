@@ -1402,6 +1402,53 @@ void SaveSystem::loadAlbumPictureIndicesForSlot(s32 slot) {
         album_picture_index_table.copyFromSaveSlotInfo(&slot_info, true);
 }
 
+s32 SaveSystem::getAlbumPictureIndex(s32 index) {
+    return reinterpret_cast<ui::AlbumPictureIndexTable&>(mAlbumInfo).getPictureIndex(index);
+}
+
+s32 SaveSystem::getAlbumPicturePath(sead::BufferedSafeString* path, sead::BufferedSafeString* name,
+                                    s32 index) {
+    auto& album = reinterpret_cast<ui::AlbumPictureIndexTable&>(mAlbumInfo);
+    const s32 picture_index = album.getPictureIndex(index);
+    if (picture_index == -1)
+        return -1;
+
+    const s32 size = album.getPictureSizeAndDedupeIndices(picture_index);
+    if (size < 1)
+        return -1;
+
+    name->format("album/pict_%03d.jpg", picture_index);
+
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr)
+        return -1;
+
+    path->copy(save_mgr->getSavePath());
+    return size;
+}
+
+void SaveSystem::removeAlbumPictureIndexEntry(s32 index) {
+    auto* gdt_mgr = ksys::gdt::Manager::instance();
+    if (!gdt_mgr)
+        return;
+
+    // Move every following entry one place towards the front until the first unused one is
+    // reached; the last entry of the array (0x2f) is then unused.
+    s32 value = -1;
+    for (; static_cast<u32>(index) < 0x2f; ++index) {
+        gdt_mgr->getParam().get1().getS32(&value, "AlbumPictureIndex", index + 1);
+        gdt_mgr->setS32(value, "AlbumPictureIndex", index);
+        auto& slot = slotInfo(mSaveSlotNumber);
+        slot.mPictureIndices[index] = value;
+        if (value == -1)
+            break;
+    }
+
+    slotInfo(mSaveSlotNumber).mPictureIndices[0x2f] = -1;
+    gdt_mgr->setS32(-1, "AlbumPictureIndex", 0x2f);
+    reinterpret_cast<ui::AlbumPictureIndexTable&>(mAlbumInfo).mIsInitialized = false;
+}
+
 // Re-registers the reset callbacks and asks the game data manager to reset every flag to its
 // initial value. When @a copy_album_table is set, the album picture indices of the current save
 // slot are stored back into that slot first.
@@ -1443,6 +1490,84 @@ void SaveSystem::selectLatestSaveSlot() {
     }
 }
 
+// Returns the save slot index of the @a index-th most recently written save, or -1 when there is
+// no such slot. Auto saves are demoted so that they are preferred for overwriting.
+// NON_MATCHING: codegen only. Instruction selection and scheduling differ: the original folds
+// the slot info offset into a single scaled add, keeps an upper bound check on the slot indices
+// that this build can prove redundant, and evaluates the two date times in the opposite order.
+// The same slots are collected, the same insertion sort is run and the same index is returned.
+s32 SaveSystem::getSlotIndexByRecency(s32 index, bool ignore_hard_mode) {
+    if (static_cast<u32>(index) > 7)
+        return -1;
+
+    if (countValidSaveSlots(ignore_hard_mode) <= index)
+        return -1;
+
+    if (!(mFlags38 & 1))
+        return -1;
+
+    // Collect the valid save slots, most recently written first.
+    s32 slot_indices[8];
+    for (s32 i = 0; i < 8; ++i)
+        slot_indices[i] = -1;
+
+    for (s32 i = 0; i < 8; ++i) {
+        const auto& info = mSaveSlotInfo[i];
+        if (!ignore_hard_mode &&
+            info.mIsHardMode != (aoc::HardModeManager::instance() &&
+                                 aoc::HardModeManager::instance()->checkFlag(
+                                     aoc::HardModeManager::Flag::EnableHardMode)))
+            continue;
+        if (!info.mIsValid)
+            continue;
+
+        slot_indices[i] = i;
+        for (s32 j = 0; j < i; ++j) {
+            if (slot_indices[j] == -1 ||
+                mSaveSlotInfo[slot_indices[j]].mDateTime.getUnixTime() <
+                    mSaveSlotInfo[slot_indices[i]].mDateTime.getUnixTime()) {
+                const s32 tmp = slot_indices[j];
+                slot_indices[j] = slot_indices[i];
+                slot_indices[i] = tmp;
+            }
+        }
+    }
+
+    // An auto save may be overwritten; make sure it is picked before a manual save.
+    if (slot_indices[7] != -1 && !slotInfo(slot_indices[7]).mIsAutoSave) {
+        const s32 tmp = slot_indices[7];
+        slot_indices[7] = slot_indices[6];
+        slot_indices[6] = tmp;
+    }
+
+    return static_cast<u32>(slot_indices[index]) < 8 ? slot_indices[index] : -1;
+}
+
+// Counts the save slots that hold valid data.
+// NON_MATCHING: codegen only. The original materialises the boolean right-hand side of the hard
+// mode comparison with a separate normalisation before combining it with the slot flag, so clang
+// emits a normalise-then-exclusive-or sequence; this build compares the already-boolean slot
+// flag directly. The slots are examined in the same order and the same sum is returned.
+s32 SaveSystem::countValidSaveSlots(bool ignore_hard_mode) {
+    if (!(mFlags38 & 1))
+        return 0;
+
+    s32 count = 0;
+    if (ignore_hard_mode) {
+        for (s32 i = 0; i < 8; ++i)
+            count += mSaveSlotInfo[i].mIsValid;
+    } else {
+        for (s32 i = 0; i < 8; ++i) {
+            if (mSaveSlotInfo[i].mIsHardMode != (aoc::HardModeManager::instance() &&
+                                                 aoc::HardModeManager::instance()->checkFlag(
+                                                     aoc::HardModeManager::Flag::EnableHardMode)))
+                continue;
+            count += mSaveSlotInfo[i].mIsValid;
+        }
+    }
+    return count;
+}
+
 // The info of the save slot that holds the @a index-th most recently written save.
 SaveSystem::SaveSlotInfo* SaveSystem::getSlotInfoByRecency(s32 index, bool ignore_hard_mode) {
     if (static_cast<u32>(index) > 7)
@@ -1455,6 +1580,30 @@ SaveSystem::SaveSlotInfo* SaveSystem::getSlotInfoByRecency(s32 index, bool ignor
     return &mSaveSlotInfo[static_cast<u32>(slot) < 8 ? slot : 0];
 }
 
+// Returns whether the most recently written save slot holds a hard mode save.
+bool SaveSystem::isLatestSaveHardMode() {
+    if (!(mFlags38 & 0x10))
+        return false;
+
+    auto* info = getSlotInfoByRecency(0, true);
+    if (!info->mIsValid)
+        return false;
+    return info->mIsHardMode;
+}
+
+// Returns the number of the most recently written normal-mode save slot, or 8 if there is none.
+s32 SaveSystem::getLatestNormalModeSaveSlot() {
+    if (!(mFlags38 & 0x8))
+        return 8;
+
+    for (s32 i = 0; i < 8; ++i) {
+        auto* info = getSlotInfoByRecency(i, true);
+        if (!info->mIsHardMode && info->mIsValid)
+            return info->mSlotNumber;
+    }
+    return 8;
+}
+
 bool SaveSystem::requestLoadOptionSaveMaybe() {
     auto* save_mgr = ksys::gdt::SaveMgr::instance();
     auto* gdt_mgr = ksys::gdt::Manager::instance();
@@ -1465,6 +1614,55 @@ bool SaveSystem::requestLoadOptionSaveMaybe() {
     mSaveRetryCount = 0;
     mState = State::LoadOptionSave;
     return true;
+}
+
+// Copies the album picture indices of the current save slot back into that slot and deselects
+// the slot.
+void SaveSystem::commitAlbumInfoToCurrentSlot() {
+    if (mSaveSlotNumber != 8)
+        reinterpret_cast<ui::AlbumPictureIndexTable&>(mAlbumInfo)
+            .copyToSaveSlotInfo(&slotInfo(mSaveSlotNumber), false);
+    mSaveSlotNumber = 8;
+}
+
+bool SaveSystem::invalidateAutoSaveSlots() {
+    if (mState != State::Idle)
+        return false;
+
+    for (s32 i = 0; i < 8; ++i) {
+        if (mSaveSlotInfo[i].mIsValid && mSaveSlotInfo[i].mIsAutoSave)
+            mSaveSlotInfo[i].mIsValid = false;
+    }
+    return true;
+}
+
+// NON_MATCHING: codegen only. The compiler folds the slot number, save system state and save
+// manager checks into a single combined branch, whereas the original emits them as separate
+// guarded returns; the remaining checks and the success path are identical. All the checks are
+// evaluated in the same order and the same slot is selected.
+bool SaveSystem::requestSaveToSlot(s32 slot) {
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (static_cast<u32>(slot) > 7 || mState != State::Idle || !save_mgr || save_mgr->mMode != 0 ||
+        !ksys::gdt::getFlag_IsPlayed_Demo102_0(false) || ksys::gdt::isSaveProhibited() ||
+        mIsSaveBlocked || (mFlags1a50 & 0x1008) || StageInfo::getCurrentMapType().isEmpty())
+        return false;
+
+    mFlags1a50 |= 0x4200;
+    mSaveSlotNumber = slot;
+    mState = State::GameClearSaveStart;
+    return true;
+}
+
+void SaveSystem::requestAutoSaveForGameClear(const sead::SafeString& flag) {
+    if (mState != State::Idle)
+        return;
+
+    if (auto* gdt_mgr = ksys::gdt::Manager::instance()) {
+        mGanonBeastNumFlag = gdt_mgr->getBoolHandle(flag);
+        mGanonBeastNumS32Flag = gdt_mgr->getS32Handle("Defeated_Enemy_GanonBeast_Num");
+    }
+
+    mState = State::GameClearSaveStart;
 }
 
 // Picks the save slot to write to.
@@ -1562,6 +1760,163 @@ bool SaveSystem::savePictureBookImage() {
     mState = State::WaitForPictureBookImageSave;
     mFlags1a50 |= 0x400;
     return save_mgr->saveJpegToFile(path, res->getRawData(), res->getRawSize(), res->getRawSize());
+}
+
+bool SaveSystem::saveAlbumPicture(const u8* data, const sead::SafeString& name, s32 data_size) {
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr || save_mgr->mMode != 0)
+        return false;
+    if (mState != State::Idle)
+        return false;
+
+    if (mSaveSlotNumber == 8)
+        mSaveSlotNumber = 0;
+
+    s32 album_slot = -1;
+    auto& album = reinterpret_cast<ui::AlbumPictureIndexTable&>(mAlbumInfo);
+    album.findFreeAlbumSlot(&album_slot);
+    if (album_slot == -1)
+        return false;
+
+    const s32 picture_index = album.findFreePictureIndex();
+    if (picture_index == -1)
+        return false;
+
+    album.findAlbumSlotByPictureIndex(&album_slot, picture_index);
+    album.setPictureIndex(album_slot, picture_index);
+    album.setPictureSize(picture_index, data_size);
+
+    sead::FormatFixedSafeString<32> file_name("album/pict_%03d.jpg", picture_index);
+
+    save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr)
+        return false;
+
+    ksys::gdt::setFlag_AlbumPictureActorName(name, picture_index, false);
+
+    if (ksys::world::Manager::instance()->isAocField()) {
+        ksys::gdt::setFlag_AlbumSaveLocationName("EnduranceDungeon", picture_index, false);
+    } else {
+        const char* location_name;
+        ksys::gdt::getFlag_SaveLocationName(&location_name, false);
+        if (location_name)
+            ksys::gdt::setFlag_AlbumSaveLocationName(location_name, picture_index, false);
+    }
+
+    const char* district_name;
+    ksys::gdt::getFlag_SaveDistrictName(&district_name, false);
+    if (district_name)
+        ksys::gdt::setFlag_AlbumSaveDistrictName(district_name, picture_index, false);
+
+    mState = State::SaveAlbumPicture;
+    mFlags1a50 |= 0x400;
+
+    const bool saved = save_mgr->saveAlbumPicture(file_name, data, data_size, 0x10000);
+    if (!saved) {
+        mState = State::Idle;
+        mFlags1a50 &= ~0x400;
+    }
+    return saved;
+}
+
+// Registers the given photo in the picture book and writes it into the save data.
+// NON_MATCHING: codegen only. The compiler lays out the data size guard before the save system
+// state guard, so the two independent early returns are emitted in the opposite order; every
+// guard, every call and the resulting behaviour are the same.
+bool SaveSystem::registerPictureBookPhoto(const u8* data, const sead::SafeString& name,
+                                          s32 data_size) {
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr || save_mgr->mMode != 0)
+        return false;
+    if (mState != State::Idle)
+        return false;
+
+    if (static_cast<u32>(data_size) >= 0x5000)
+        return false;
+
+    auto* gdt_mgr = ksys::gdt::Manager::instance();
+    if (!gdt_mgr)
+        return false;
+
+    if (mSaveSlotNumber == 8)
+        mSaveSlotNumber = 0;
+
+    sead::FormatFixedSafeString<128> size_flag_name("PictureBookSize_%s", name.cstr());
+    gdt_mgr->setS32(data_size, size_flag_name);
+
+    // A picture book entry is only marked as new the first time it is registered.
+    sead::FormatFixedSafeString<128> registered_flag_name("IsRegisteredPictureBook_%s",
+                                                          name.cstr());
+    bool registered = false;
+    gdt_mgr->getParam().get().getBool(&registered, registered_flag_name);
+    if (!registered) {
+        gdt_mgr->setBool(true, registered_flag_name);
+        sead::FormatFixedSafeString<128> new_flag_name("IsNewPictureBook_%s", name.cstr());
+        gdt_mgr->setBool(true, new_flag_name);
+    }
+
+    sead::FormatFixedSafeString<128> path("pict_book/%s.jpg", name.cstr());
+    save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr)
+        return false;
+
+    mState = State::RegisterPictureBookPhoto;
+    mFlags1a50 |= 0x400;
+
+    const bool saved = save_mgr->saveAlbumPicture(path, data, data_size, 0x5000);
+    if (!saved) {
+        mState = State::Idle;
+        mFlags1a50 &= ~0x400;
+    }
+    return saved;
+}
+
+s32 SaveSystem::getPictureBookPicturePath(sead::BufferedSafeString* path,
+                                          sead::BufferedSafeString* name,
+                                          const sead::SafeString& actor_name) {
+    auto* gdt_mgr = ksys::gdt::Manager::instance();
+    if (!gdt_mgr)
+        return -1;
+
+    s32 size = -1;
+    sead::FormatFixedSafeString<128> flag_name("PictureBookSize_%s", actor_name.cstr());
+    gdt_mgr->getParam().get().getS32(&size, flag_name);
+    if (size < 1)
+        return -1;
+
+    name->format("pict_book/%s.jpg", actor_name.cstr());
+
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr)
+        return -1;
+
+    path->copy(save_mgr->getSavePath());
+    return size;
+}
+
+s32 SaveSystem::getCaptionPicturePath(sead::BufferedSafeString* path,
+                                      sead::BufferedSafeString* name, s32 index) {
+    if (!ksys::gdt::Manager::instance())
+        return -1;
+
+    const s32 slot_idx = getSlotIndexByRecency(index, false);
+    if (slot_idx < 0)
+        return -1;
+
+    const auto& slot = slotInfo(slot_idx);
+    if (!slot.mIsValid)
+        return -1;
+    if (slot.mInfoNumber == -1)
+        return -1;
+
+    name->format("%d/caption.jpg", slot_idx);
+
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr)
+        return -1;
+
+    path->copy(save_mgr->getSavePath());
+    return slot.mInfoNumber;
 }
 
 void SaveSystem::loadOptions(bool force) {
@@ -1951,12 +2306,41 @@ bool SaveSystem::isIdle_0() {
     return false;
 }
 
+bool SaveSystem::isFinishedSaving() {
+    if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+        if (save_mgr->mMode == 0)
+            return mState == State::Idle;
+    }
+    return false;
+}
+
+bool SaveSystem::loadDone() {
+    if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+        if (save_mgr->mMode == 0)
+            return mState == State::Idle;
+    }
+    return false;
+}
+
+bool SaveSystem::isFirstLaunch() {
+    return !(mFlags38 & 0x4);
+}
+
 void SaveSystem::setGameDataMgrResetFlag2() {
     if (auto* gdt_mgr = ksys::gdt::Manager::instance()) {
         gdt_mgr->mBitFlags.set(ksys::gdt::Manager::BitFlag::RequestResetFlags);
         gdt_mgr->mResetFlags.set(ksys::gdt::Manager::ResetFlag::ResetOnBloodMoon);
     }
 }
+
+void SaveSystem::setGdmFlagsBeforeStageGen() {
+    if (auto* gdt_mgr = ksys::gdt::Manager::instance()) {
+        gdt_mgr->mBitFlags.set(ksys::gdt::Manager::BitFlag::RequestResetFlags);
+        gdt_mgr->mResetFlags.set(ksys::gdt::Manager::ResetFlag::ResetOnStageGeneration);
+    }
+}
+
+void SaveSystem::noop() {}
 
 bool SaveSystem::requestReload() {
     auto* save_mgr = ksys::gdt::SaveMgr::instance();

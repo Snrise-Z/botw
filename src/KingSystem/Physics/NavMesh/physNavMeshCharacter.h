@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadObjList.h>
 #include <heap/seadHeap.h>
 #include <limits>
 #include <math/seadMathCalcCommon.h>
@@ -55,6 +56,12 @@ public:
 
     /// Stores the positions in [@a begin, @a end) as the character's movement targets.
     void setTargetPositions(sead::Vector3f** begin, sead::Vector3f** end);
+
+    /// Stores the positions in [@a begin, @a end) of a list of candidate positions as the
+    /// character's movement targets.
+    /// The body (0x7100394884) has not been decompiled yet; only its signature is known.
+    void setTargetPositions(sead::ObjList<sead::Vector3f>::iterator begin,
+                            sead::ObjList<sead::Vector3f>::iterator end);
 
     /// Returns the character's state while holding the lock.
     /// The meaning of the state values has not been decompiled yet.
