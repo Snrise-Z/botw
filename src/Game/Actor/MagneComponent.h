@@ -6,6 +6,10 @@
 
 #include "KingSystem/Utils/Types.h"
 
+namespace ksys::act {
+class Actor;
+}
+
 namespace uking {
 
 /// The "magnesis" component of an actor. Tracks whether the actor is currently grabbed by the
@@ -19,7 +23,7 @@ public:
     // Their signatures are only known for the ones that other decompiled code calls.
     virtual void setMagneEnabled(bool enabled);
     virtual bool isMagneEnabled() const;
-    virtual void init();
+    virtual void init(ksys::act::Actor* actor);
     virtual void updateMagneGrabState();
     virtual void calcMagneGrab();
     virtual void updateMagneConnectEffectMtx();
