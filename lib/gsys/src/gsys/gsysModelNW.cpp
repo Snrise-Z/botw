@@ -10,7 +10,9 @@
 // array of the model object.
 #include <nn/g3d/MaterialObj.h>
 #include <nn/g3d/MaterialObjData.h>
+#include <nn/g3d/g3d_ShapeObj.h>
 #include <nn/g3d/g3d_SkeletonObj.h>
+#include <nn/g3d/g3d_Sphere.h>
 #include <prim/seadSafeString.h>
 
 #include "gsys/gsysG3dResMaterialEx.h"
@@ -256,6 +258,47 @@ void ModelNW::forceCalcDrawSetup() {
 void ModelNW::calcGPUSkinning_() {
     mModelObj.CalculateSkeleton(getLodLevel());
     mModelObj.CalculateShape(getLodLevel());
+}
+
+// NON_MATCHING: the two bound pointers are loaded in the opposite order, and the unit bound is
+// written as one wide store plus a pair store instead of two word stores plus a pair store; the
+// same bounds are computed and written.
+void ModelNW::calcBounding_() {
+    mFlags &= ~2;
+
+    if (mNumVisibleRenderUnits == 0)
+        return;
+
+    auto* model_obj_view = reinterpret_cast<nn::g3d::ModelObjView*>(&mModelObj);
+    nn::g3d::Sphere* bound_sphere = model_obj_view->mBoundSphere;
+    const nn::g3d::SkeletonObj* skeleton = model_obj_view->mSkeleton;
+
+    for (int i = 0; i < mNumVisibleRenderUnits; ++i) {
+        const ModelRenderUnit* render_unit = mVisibleRenderUnits[i];
+        nn::g3d::ModelObjView::Shape& shape_view =
+            model_obj_view->mShapes[render_unit->getShapeIndex()];
+        auto* shape = reinterpret_cast<nn::g3d::ShapeObj*>(&shape_view);
+
+        shape->CalculateBounding(skeleton, 0);
+
+        const nn::g3d::Sphere* shape_bound = shape_view.mBoundSphere;
+        if (i > 0)
+            bound_sphere->Merge(*bound_sphere, *shape_bound);
+        else
+            *bound_sphere = *shape_bound;
+
+        if (mAttributeFlags.isOn(Attribute::ShapeCulling)) {
+            const int sub_mesh_num = shape_view.mResShape->mLod;
+            for (int j = 0; j < sub_mesh_num; ++j)
+                shape->CalculateSubMeshBounding(skeleton, j);
+        }
+    }
+
+    *mUnitBoundPtr = sead::Vector4f(bound_sphere->mPosition.x, bound_sphere->mPosition.y,
+                                    bound_sphere->mPosition.z, bound_sphere->mRadius);
+
+    if (mQueueData != nullptr)
+        mQueueData->mUnitBound = *mUnitBoundPtr;
 }
 
 const agl::lght::LocalLightMapObj* ModelNW::getReferenceLocalLightMapObj() const {

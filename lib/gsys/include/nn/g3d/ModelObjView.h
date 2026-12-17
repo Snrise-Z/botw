@@ -9,7 +9,7 @@ namespace nn::g3d {
 class MaterialObj;
 class ResShape;
 class SkeletonObj;
-struct Sphere;
+class Sphere;
 
 /// View of the object pointers that a g3d model object holds. The SDK's nn::g3d::ModelObj keeps
 /// them private and exposes only a subset of them through accessors, so gsys reads the rest
@@ -19,7 +19,10 @@ struct ModelObjView {
     /// incompletely, so the exact element size is reconstructed here.
     struct Shape {
         const ResShape* mResShape;  // 0x00
-        u8 _08[0x68 - 0x08];        // 0x08
+        u8 _08[0x38 - 0x08];        // 0x08
+        /// The two bounding spheres of each LOD level, indexed by the LOD level.
+        Sphere* mBoundSphere;  // 0x38
+        u8 _40[0x68 - 0x40];   // 0x40
     };
 
     u8 _00[0x19];  // 0x00
