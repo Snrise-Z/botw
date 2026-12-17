@@ -19,6 +19,8 @@ CheckPlayerState::~CheckPlayerState() = default;
 // case 11's round-bomb check) and schedules the boolean-to-int masking differently. All helper
 // calls, branches and results are the same.
 int CheckPlayerState::doQuery() {
+    // Most states are a static check on the player actor, so the player is acquired into an
+    // accessor and the corresponding PlayerBase helper is called with it.
     switch (*mPlayerState) {
     case 0: {
         ksys::act::ActorLinkConstDataAccess accessor;
@@ -159,6 +161,7 @@ int CheckPlayerState::doQuery() {
         if (!rideable)
             return 0;
 
+        // Checks a flag bit of the registered horse's rideable that no decompiled code names yet.
         return (rideable->mFlags >> 2) & 1;
     }
     case 23: {
