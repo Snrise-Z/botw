@@ -45252,7 +45252,7 @@ Address,Quality,Size,Name
 0x00000071006dbc24,O,000092,_ZNK5uking3act8DropData18getRuntimeTypeInfoEv
 0x00000071006dbc80,O,000008,_ZN5uking3act8DropData10clearFlagsEv
 0x00000071006dbc88,O,000012,_ZNK5uking3act8DropData7isHappyEv
-0x00000071006dbc94,O,000012,_ZNK5uking3act8DropData10isFlag1SetEv
+0x00000071006dbc94,O,000012,_ZNK5uking3act8DropData16isDropSuppressedEv
 0x00000071006dbca0,O,000012,_ZNK5uking3act8DropData16useForcedDropPosEv
 0x00000071006dbcac,O,000004,_ZN5uking3act8DropDataD1Ev
 0x00000071006dbcb0,O,000004,_ZN5uking3act8DropDataD0Ev
@@ -85835,10 +85835,10 @@ Address,Quality,Size,Name
 0x0000007100ff92bc,U,000124,
 0x0000007100ff9338,U,000088,ksys::snd::BattleBgmGroup::dtor
 0x0000007100ff9390,U,000096,ksys::snd::BattleBgmGroup::dtorDelete
-0x0000007100ff93f0,U,000204,
-0x0000007100ff94bc,U,000268,
-0x0000007100ff95c8,U,000116,
-0x0000007100ff963c,U,000084,
+0x0000007100ff93f0,U,000204,ksys::snd::BattleBgmGroup::init
+0x0000007100ff94bc,U,000268,ksys::snd::BattleBgmGroup::calc
+0x0000007100ff95c8,U,000116,ksys::snd::BattleBgmGroup::start
+0x0000007100ff963c,U,000084,ksys::snd::BattleBgmGroup::stop
 0x0000007100ff9690,U,000252,
 0x0000007100ff978c,U,000044,
 0x0000007100ff97b8,U,000088,
