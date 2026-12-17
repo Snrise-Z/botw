@@ -47,14 +47,15 @@ void NPCTalkBalloon::changeToTurnAroundChild() {
     changeChild("振り向く", &pack);
 }
 
-// NON_MATCHING: pure codegen difference. The compiler sinks the key-string setup shared by the
-// two addPointer calls below the branch (the original duplicates it in both arms), schedules some
-// independent stores and index computations differently, and encodes the float comparisons
-// against epsilon with the ordered form of the branch condition instead of the
-// unordered-tolerant one used by the original. All computed values and the control flow are
-// identical.
+// NON_MATCHING: pure codegen difference. The setup of the "DynASName" key string is shared by
+// the two addPointer arms: the original emits it inside both arms, while this build sinks it
+// below their merge point and therefore also performs the cstr() call of the AS name before it.
+// The remaining differences are instruction scheduling of independent loads and stores (the
+// FixedSafeString vtable and terminator loads, and the label offset being split over two
+// additions instead of one). The branches taken, the compared values and the computed results
+// are identical.
 void NPCTalkBalloon::calc_() {
-    if (mIsBalloonShown && mDurationTimer.value > sead::Mathf::epsilon())
+    if (mIsBalloonShown && !(mDurationTimer.value <= sead::Mathf::epsilon()))
         mDurationTimer.update();
 
     if (isCurrentChild("振り向く")) {
@@ -82,7 +83,7 @@ void NPCTalkBalloon::calc_() {
         if (!checkAS(0, 0)) {
             if (!mActor->getASList()->invokeSequenceFunction(0, 0, &ksys::as::Sequence::isFinished))
                 return;
-            if (mDurationTimer.value > sead::Mathf::epsilon())
+            if (!(mDurationTimer.value <= sead::Mathf::epsilon()))
                 return;
         }
 
@@ -92,7 +93,7 @@ void NPCTalkBalloon::calc_() {
 
     // Wait for the delay timer to run out before opening the balloon.
     mDelayTimer.update();
-    if (mDelayTimer.value > sead::Mathf::epsilon())
+    if (!(mDelayTimer.value <= sead::Mathf::epsilon()))
         return;
 
     auto* ui = ksys::ui::UI::instance();
@@ -101,16 +102,15 @@ void NPCTalkBalloon::calc_() {
 
     // Message IDs have the form "MessageSet:Label".
     const s32 separator_idx = mMessageId_d.rfindIndex(":");
-    if (separator_idx <= 0) {
+    if (separator_idx >= 1) {
+        sead::FixedSafeString<64> message_set;
+        message_set.copy(mMessageId_d, separator_idx);
+        const sead::SafeString label(mMessageId_d.cstr() + separator_idx + 1);
+        ui->openBalloon(message_set, label, mActor, 30.0f, false);
+        mIsBalloonShown = true;
+    } else {
         setFailed();
-        return;
     }
-
-    sead::FixedSafeString<64> message_set;
-    message_set.copy(mMessageId_d, separator_idx);
-    const sead::SafeString label(mMessageId_d.cstr() + separator_idx + 1);
-    ui->openBalloon(message_set, label, mActor, 30.0f, false);
-    mIsBalloonShown = true;
 }
 
 void NPCTalkBalloon::leave_() {
