@@ -48,6 +48,15 @@ public:
     /// The body (0x71010a6b98) has not been decompiled yet; only its signature is known.
     void closeMessageDialog(ksys::act::Actor* actor = nullptr);
 
+    /// Returns whether the message dialog screen has finished closing.
+    /// The body (0x71010a5e64) has not been decompiled yet; only its signature is known.
+    bool isMessageDialogClosed() const;
+
+    /// Opens the message dialog screen with two message sets and labels.
+    /// The body (0x71010a6800) has not been decompiled yet; only its signature is known.
+    void openMessageDialog(const sead::SafeString& message_set, const sead::SafeString& label,
+                           const sead::SafeString& message_set2, const sead::SafeString& label2);
+
     /// Returns whether the 3D message balloon screen is showing a balloon for @a actor.
     /// The body (0x71010a5b0c) has not been decompiled yet; only its signature is known.
     bool isBalloonOpenForActor(ksys::act::Actor* actor) const;

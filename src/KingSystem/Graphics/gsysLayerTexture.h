@@ -26,9 +26,12 @@ public:
     LayerTexture();
     virtual ~LayerTexture();
 
-    void setUp_(const sead::Vector2f& virtual_size, const sead::Vector2f& physical_area);
-    void allocDynamic_(const sead::Vector2f& virtual_size, const sead::Vector2f& physical_area,
+    /// Resizes the layer's render buffer to the physical and virtual sizes.
+    void setUp_(const sead::Vector2f& physical_size, const sead::Vector2f& virtual_size);
+    /// Allocates a dynamic texture of the given physical size and sets the render buffer up for it.
+    void allocDynamic_(const sead::Vector2f& physical_size, const sead::Vector2f& virtual_size,
                        bool arg, agl::TextureFormat format);
+    /// Releases the dynamic texture and resets the texture data to the default one.
     void freeDynamic_();
     void bind_(agl::DrawContext* draw_context);
 
@@ -41,7 +44,11 @@ protected:
 };
 KSYS_CHECK_SIZE_NX150(LayerTexture, 0x4f8);
 
-inline LayerTexture::LayerTexture() {
+// Defined here so that deriving classes, e.g. CopyLayerTexture, inline the base construction the
+// same way the original does. The attribute keeps an out-of-line copy in the binary although every
+// call is inlined, like the constructor the original emits (there it is the C1 variant; the two
+// variants of a constructor without virtual bases are identical).
+__attribute__((used)) inline LayerTexture::LayerTexture() {
     mRenderBuffer.setRenderTargetColor(0, &mRenderTargetColor);
 }
 
