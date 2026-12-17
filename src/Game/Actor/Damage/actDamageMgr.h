@@ -50,6 +50,9 @@ public:
     /// Whether the actor currently has a counter-attack window open.
     bool isCounterState() const { return mCounterFlags & 2; }
 
+    /// Writes the actor's current position to @a pos and returns whether it was written.
+    bool getPosition(sead::Vector3f* pos) override;
+
     virtual void calcDrowningDamage();
 
     /// Returns whether attacks coming from @a link should be ignored.
