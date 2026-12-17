@@ -8,6 +8,7 @@
 
 namespace ksys::phys {
 class RigidBody;
+class SliderCs;
 class StaticCompoundRigidBodyGroup;
 }  // namespace ksys::phys
 
@@ -46,8 +47,9 @@ protected:
     /// Plays the "off" AS (OffASName).
     void playASFromSecondParam();
 
-    // 0x20: the slider constraint object; ksys::phys::SliderCs has not been decompiled yet.
-    u8 _20[0x8];
+    // 0x20
+    /// The slider constraint object; ksys::phys::SliderCs has not been decompiled yet.
+    ksys::phys::SliderCs* mSliderCs{};
     // static_param at offset 0x28
     const int* mTargetIdx_s{};
     // static_param at offset 0x30
@@ -70,16 +72,16 @@ protected:
     sead::SafeString mOffASName_s{};
     // 0x88
     /// Position of the slider body at the upper limit.
-    sead::Vector3f mMaxLimitPos{};
+    sead::Vector3f mMaxLimitPos = sead::Vector3f::zero;
     // 0x94
     /// Position of the slider body at the lower limit.
-    sead::Vector3f mMinLimitPos{};
+    sead::Vector3f mMinLimitPos = sead::Vector3f::zero;
     // 0xa0
     /// Travel range of the slider, i.e. the difference between the two limits.
     f32 mRange{};
     // 0xa8
     /// Debounces the switch state changes.
-    ActorTimer mTimer{nullptr, 0.0f, 0.0f};
+    ActorTimer mTimer{mActor, 0.0f, 0.0f};
     // 0xc0
     /// The "moving" sound that plays while the slider moves; null while it is not playing.
     xlink2::Event* mMovingSound{};
@@ -100,7 +102,7 @@ protected:
     // 0xe1
     /// True while the actor's basic signal link is active. Only SwitchStepSliderConstraintOnce
     /// uses it; the subclass has no members of its own (both classes are 0xe8 bytes).
-    bool mIsLinkedBasicSig{};
+    bool mIsLinkedBasicSig;
 };
 KSYS_CHECK_SIZE_NX150(SwitchStepSliderConstraint, 0xe8);
 
