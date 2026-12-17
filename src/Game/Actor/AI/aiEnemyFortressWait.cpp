@@ -111,8 +111,9 @@ void EnemyFortressWait::enter_(ksys::act::ai::InlineParamPack* params) {
     EnemyWaitViewItem::enter_(params);
 }
 
-// NON_MATCHING: the compiler assigns the callee-saved registers differently and tests the
-// updateChildState result values in a different order; every branch and side effect is identical.
+// NON_MATCHING: the compiler allocates the callee-saved registers differently and tests the
+// updateChildState result values in a different order; the branches taken and the side effects
+// match the original.
 void EnemyFortressWait::calc_() {
     if (mProcHandle.hasProcCreationFailed())
         mProcHandle.deleteProcIfFailed();
@@ -168,16 +169,19 @@ void EnemyFortressWait::calc_() {
                 return;
             }
         } else if (state == 2) {
-            if (!isCurrentChild("食事") && isTargetActorShownHappy() &&
-                (mProcHandle.getUnit() || mProcHandle.hasFailed() || mProcHandle.isProcReady())) {
-                mChatHelper.mFlags |= cEatActiveFlag;
-                ksys::act::ai::InlineParamPack pack;
-                pack.addPointer(&mProcHandle, "IgniteHandle", ksys::AIDefParamType::BaseProcHandle,
-                                -1);
-                changeChild("食事", &pack);
-            } else {
-                selectReactionChild(false);
-                return;
+            if (!isCurrentChild("食事")) {
+                if (isTargetActorShownHappy() &&
+                    (mProcHandle.getUnit() || mProcHandle.hasFailed() ||
+                     mProcHandle.isProcReady())) {
+                    mChatHelper.mFlags |= cEatActiveFlag;
+                    ksys::act::ai::InlineParamPack pack;
+                    pack.addPointer(&mProcHandle, "IgniteHandle",
+                                    ksys::AIDefParamType::BaseProcHandle, -1);
+                    changeChild("食事", &pack);
+                } else {
+                    selectReactionChild(false);
+                    return;
+                }
             }
         } else {
             if (mProcHandle.isProcReady())
