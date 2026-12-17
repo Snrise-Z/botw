@@ -68,7 +68,7 @@ void InstanceSet::setMtxDirty() {
     }
 }
 
-void InstanceSet::clothVisibleStuff() {
+void InstanceSet::disableDrawIfClothSet() {
     if (mClothSet != nullptr) {
         mFlags.set(Flag::DisableDraw);
     }
@@ -82,7 +82,7 @@ void InstanceSet::resetInDemo() {
     mFlags.reset(Flag::InDemo);
 }
 
-void InstanceSet::clothVisibleStuff_0(s32 setting) {
+void InstanceSet::setClothVisibilitySetting(s32 setting) {
     if (mFlags.isOn(Flag::InDemo))
         return;
 
@@ -116,7 +116,7 @@ void InstanceSet::copyClothVisibilitySetting(InstanceSet* other) {
         return;
 
     s32 setting = other->getClothVisibilitySetting();
-    clothVisibleStuff_0(setting);
+    setClothVisibilitySetting(setting);
 }
 
 s32 InstanceSet::getClothVisibilitySetting() const {
@@ -230,7 +230,8 @@ RigidBody* InstanceSet::findRigidBody(const sead::SafeString& name) const {
 // frame is 16 bytes larger; it also emits an unordered branch for the scale-validity test where the
 // original emits an ordered one (the unordered case is unreachable because NaN was already
 // rejected). The logic is identical to the original.
-void InstanceSet::setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f32 scale) {
+void InstanceSet::setMtxAndScale(const sead::Matrix34f& mtx, bool remove_from_world,
+                                 bool reset_velocities, f32 scale) {
     const bool scale_unchanged = sead::Mathf::equalsEpsilon(mScale, scale);
 
     bool added = false;
@@ -246,17 +247,17 @@ void InstanceSet::setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f
                                                          ModelBoneAccessor::EnableScale::Yes);
 
     for (auto& set : mRigidBodySets) {
-        if (a2)
+        if (remove_from_world)
             set.removeFromWorld();
         set.setTransform(mtx);
         if (!scale_unchanged)
             set.setScale(scale);
     }
 
-    setMtx_x(mtx, a2, a3, false);
+    setMtxForLinkMatrices(mtx, remove_from_world, reset_velocities, false);
 
     if (mRagdollInstance != nullptr) {
-        if (a2)
+        if (remove_from_world)
             mRagdollInstance->removeFromWorld();
         mRagdollInstance->setTransform(mtx);
         if (!scale_unchanged)
@@ -290,14 +291,15 @@ void InstanceSet::setMtxAndScale(const sead::Matrix34f& mtx, bool a2, bool a3, f
 // NON_MATCHING: the original loop body reloads the link matrix pointer after the potentially
 // aliasing RigidBody::removeFromWorld() call, whereas the compiler here keeps the already loaded
 // element pointer in a register across the call; two redundant loads are dropped (8 bytes).
-void InstanceSet::setMtx_x(const sead::Matrix34f& mtx, bool a2, bool a3, bool a4) {
-    if (mModel != nullptr && a4)
+void InstanceSet::setMtxForLinkMatrices(const sead::Matrix34f& mtx, bool remove_from_world,
+                                        bool reset_velocities, bool update_model_mtx) {
+    if (mModel != nullptr && update_model_mtx)
         mModel->setMtx(mtx);
 
     for (auto& matrix : mLinkMatrices) {
         RigidBody* body = matrix.mRigidBody;
 
-        if (a2)
+        if (remove_from_world)
             body->removeFromWorld();
 
         if (matrix.mSkipTransform)
@@ -314,7 +316,7 @@ void InstanceSet::setMtx_x(const sead::Matrix34f& mtx, bool a2, bool a3, bool a4
             body->setTransform(bone_mtx, PropagateToLinkedMotions{true});
         }
 
-        if (a3) {
+        if (reset_velocities) {
             body->setLinearVelocity(sead::Vector3f::zero);
             body->setAngularVelocity(sead::Vector3f::zero);
         }
