@@ -1,8 +1,10 @@
 #include "Game/Actor/actWeapon.h"
 #include <random/seadGlobalRandom.h>
+#include "Game/Actor/actActorUtil.h"
 #include "Game/Event/eventDemoCall.h"
 #include "Game/UI/uiPauseMenuDataMgr.h"
 #include "KingSystem/ActorSystem/actActorLinkConstDataAccess.h"
+#include "KingSystem/ActorSystem/actActorUtil.h"
 #include "KingSystem/ActorSystem/actAiInlineParam.h"
 #include "KingSystem/ActorSystem/actGlobalParameter.h"
 #include "KingSystem/ActorSystem/actInfoCommon.h"
@@ -10,6 +12,8 @@
 #include "KingSystem/ActorSystem/actInstParamPack.h"
 #include "KingSystem/Event/evtOrderParam.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodySet.h"
+#include "KingSystem/Physics/System/physInstanceSet.h"
 #include "KingSystem/Resource/Actor/resResourceGParamList.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectGlobal.h"
 #include "KingSystem/Resource/GeneralParamList/resGParamListObjectWeaponCommon.h"
@@ -500,6 +504,37 @@ bool WeaponModifierInfo::pickRandomYellowModifierActor(
             return pickRandomModifier(ranges);
     }
     return false;
+}
+
+void Weapon::initAtkBodies(bool use_throw_body) {
+    const sead::SafeString atk_name = uking::act::getStr_Atk();
+    if (!mPhysics)
+        return;
+
+    auto* group = mPhysics->findBodyGroupByName(atk_name);
+    if (!group)
+        return;
+
+    const s32 player_idx = group->findBodyIndexByHavokName("AtkPlayerBody");
+    const s32 enemy_idx = group->findBodyIndexByHavokName("AtkEnemyBody");
+    const s32 npc_idx = group->findBodyIndexByHavokName("AtkNPCBody");
+
+    if (player_idx >= 0) {
+        mAtkPlayerBody = group->getRigidBody(player_idx);
+        if (isThrowingWeapon() && use_throw_body) {
+            const s32 throw_idx = group->findBodyIndexByHavokName("AtkPlayerThrowBody");
+            if (throw_idx >= 0)
+                mAtkPlayerBody = group->getRigidBody(throw_idx);
+        }
+    }
+
+    if (enemy_idx >= 0)
+        mAtkEnemyBody = group->getRigidBody(enemy_idx);
+
+    if (npc_idx >= 0)
+        mAtkNPCBody = group->getRigidBody(npc_idx);
+
+    mAtkBody = nullptr;
 }
 
 }  // namespace uking::act

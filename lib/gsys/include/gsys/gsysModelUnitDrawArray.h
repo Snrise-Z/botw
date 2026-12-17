@@ -12,6 +12,7 @@ namespace gsys {
 
 class ModelUnit;
 class ModelRenderUnitNW;
+class ModelRenderCache;
 
 // TODO
 class ModelUnitDrawArray : public sead::hostio::Node {
@@ -41,9 +42,31 @@ private:
     ModelRenderUnitNW* createModelRenderUnitNW_(int shape_index, sead::Heap* heap);
     bool createLocalLightMapObj(sead::Heap* heap);
 
+    /// The variants of drawEachNode_. The template parameters select whether an occlusion query,
+    /// a shape display list and the object stream are used.
+    template <bool tOcclusionQuery, bool tDisplayList, bool tObjectStream>
+    int drawEachNode_(ModelRenderCache* cache, const ModelRenderUnitNW* unit, int mesh_index,
+                      u32 lod) const;
+
     u8 _08[0x8];  // 0x08
 
 public:
+    using DrawEachNodeFunc = int (ModelUnitDrawArray::*)(ModelRenderCache*,
+                                                         const ModelRenderUnitNW*, int, u32) const;
+
+    /// The drawEachNode_ variants, indexed by a render cache's occlusion query, display list and
+    /// pass flags.
+    static constexpr DrawEachNodeFunc cDrawEachNodeFuncs[8] = {
+        &ModelUnitDrawArray::drawEachNode_<false, false, false>,
+        &ModelUnitDrawArray::drawEachNode_<false, false, true>,
+        &ModelUnitDrawArray::drawEachNode_<false, true, false>,
+        &ModelUnitDrawArray::drawEachNode_<false, true, true>,
+        &ModelUnitDrawArray::drawEachNode_<true, false, false>,
+        &ModelUnitDrawArray::drawEachNode_<true, false, true>,
+        &ModelUnitDrawArray::drawEachNode_<true, true, false>,
+        &ModelUnitDrawArray::drawEachNode_<true, true, true>,
+    };
+
     /// The buffer of per-instance draw units that is currently bound.
     void* mDrawData;  // 0x10
     /// The number of draw units in the buffer.
