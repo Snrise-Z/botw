@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionEndChangeableASPlay.h"
 
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 EndChangeableASPlay::EndChangeableASPlay(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -11,7 +14,7 @@ bool EndChangeableASPlay::init_(sead::Heap* heap) {
 }
 
 void EndChangeableASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Action::enter_(params);
+    playAS(mASName_s.cstr(), *mIsIgnoreSame_s, *mTargetIdx_s, *mSeqBankIdx_s, -1.0f);
 }
 
 void EndChangeableASPlay::leave_() {
@@ -26,7 +29,19 @@ void EndChangeableASPlay::loadParams_() {
 }
 
 void EndChangeableASPlay::calc_() {
-    ksys::act::ai::Action::calc_();
+    bool sequence_finished = false;
+    if (auto* as_list = mActor->getASList()) {
+        sequence_finished = as_list->invokeSequenceFunction(*mTargetIdx_s, *mSeqBankIdx_s,
+                                                            &ksys::as::Sequence::isFinished);
+    }
+
+    const bool as_finished = isFinishedAS(*mTargetIdx_s, *mSeqBankIdx_s);
+
+    // The action stays changeable until the animation it started has finished playing.
+    if (sequence_finished || as_finished)
+        mFlags.set(Flag::Changeable);
+    else
+        mFlags.reset(Flag::Changeable);
 }
 
 }  // namespace uking::action
