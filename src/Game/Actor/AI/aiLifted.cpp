@@ -1,3 +1,4 @@
+#define LIFTED_EMIT_OUT_OF_LINE_DTOR
 #include "Game/Actor/AI/aiLifted.h"
 
 namespace uking::ai {

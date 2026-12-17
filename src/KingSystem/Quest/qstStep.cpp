@@ -66,7 +66,7 @@ Step::~Step() {
     links.freeBuffer();
 }
 
-bool Step::sub_7100FDB89C(act::Actor* actor) const {
+bool Step::isActorLinked(act::Actor* actor) const {
     for (int i = 0; i < links.size(); ++i) {
         if (!links[i]->link.hasProc())
             continue;
@@ -76,7 +76,10 @@ bool Step::sub_7100FDB89C(act::Actor* actor) const {
     return false;
 }
 
-bool Step::sub_7100FDB538(act::Actor* actor, const sead::SafeString& name) const {
+// NON_MATCHING: same logic; the compiler shares the duplicated SafeString name comparison
+// blocks and places the temporaries in different stack slots, so the function is laid out
+// slightly differently.
+bool Step::tryLinkActor(act::Actor* actor, const sead::SafeString& name) const {
     if (actor == nullptr)
         return false;
     if (!state)
@@ -91,17 +94,17 @@ bool Step::sub_7100FDB538(act::Actor* actor, const sead::SafeString& name) const
         if (uniqName != links[i]->unique_name)
             continue;
 
-        if (links[i]->sub_71012B43D0(actor, name)) {
+        if (links[i]->linkActor(actor, name)) {
             return true;
         }
     }
     return false;
 }
 
-bool Step::sub_7100FDB794(act::Actor* actor) const {
+bool Step::acquireIndicatorActor(act::Actor* actor) const {
     if (indicator_info == nullptr)
         return false;
-    return indicator_info->sub_7100FD4FC4(actor);
+    return indicator_info->acquireActor(actor);
 }
 
 // NON_MATCHING: the SafeString temporaries used for the bool/s32 string comparisons are
@@ -182,7 +185,7 @@ bool Step::init(al::ByamlIter* step_iter, al::ByamlIter* dep_flags_iter,
                 continue;
 
             if (actor_iter.tryGetIterByKey(&timeline_iter, "DefaultTimeline")) {
-                if (sub_7100FDC2A4(&timeline_iter)) {
+                if (hasStepStartEvent(&timeline_iter)) {
                     has_step_start_event = true;
                     return true;
                 }
@@ -191,7 +194,7 @@ bool Step::init(al::ByamlIter* step_iter, al::ByamlIter* dep_flags_iter,
             if (actor_iter.tryGetIterByKey(&conditional_iter, "ConditionalTimelines")) {
                 for (int j = 0; j < conditional_iter.getSize(); ++j) {
                     if (!conditional_iter.tryGetIterByIndex(&timeline_iter, i)) {
-                        if (sub_7100FDC2A4(&timeline_iter)) {
+                        if (hasStepStartEvent(&timeline_iter)) {
                             has_step_start_event = true;
                             return true;
                         }
@@ -240,7 +243,9 @@ bool Step::initIndicator([[maybe_unused]] Quest* quest, sead::BufferedSafeString
     return indicator_info->init(iter, out_message);
 }
 
-bool Step::sub_7100FDC2A4(al::ByamlIter* iter) {
+// NON_MATCHING: same logic; the string comparison loop keeps its temporaries in different
+// registers, which slightly changes the function layout.
+bool Step::hasStepStartEvent(al::ByamlIter* iter) {
     al::ByamlIter evt_iter;
     al::ByamlIter trg_iter;
     const char* value;

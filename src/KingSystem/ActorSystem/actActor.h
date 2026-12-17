@@ -373,6 +373,11 @@ public:
 
     bool deleteEx(DeleteType type, DeleteReason reason, bool* ok = nullptr);
 
+    /// Requests deletion of the actor and emits the signals / disappear effect that go with it.
+    /// @a reason is only used to decide which of those side effects should happen.
+    /// The body (0x71011c9814) has not been decompiled yet; only its signature is known.
+    bool deleteAndEmit(DeleteReason reason);
+
     /// Turns this actor into a pre-actor. @a type selects how the actor is deleted (0 to 3);
     /// @a reason is the delete reason to pass on. Returns whether the actor was removed.
     bool becomePreActor(s32 type, DeleteReason reason);
