@@ -3,6 +3,10 @@
 #include <basis/seadTypes.h>
 #include <prim/seadRuntimeTypeInfo.h>
 
+namespace sead {
+class Heap;
+}
+
 namespace ksys::act {
 class Actor;
 }
@@ -19,7 +23,9 @@ class DamageStatus {
 public:
     virtual ~DamageStatus();
 
-    virtual bool m4();                       // 0x20
+    /// Called by the owning actor right after it has created the status, so that the status can
+    /// allocate from @a heap whatever it needs before use. The implementations only report success.
+    virtual bool init(sead::Heap* heap);     // 0x20
     virtual void reset();                    // 0x28
     virtual void update();                   // 0x30
     virtual void updateFromActor();          // 0x38
