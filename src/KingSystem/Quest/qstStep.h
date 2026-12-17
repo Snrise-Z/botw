@@ -46,7 +46,7 @@ struct Step {
         const char* unique_name;               // 0x48
 
         void unlink();
-        bool sub_71012B43D0(act::Actor* actor, const sead::SafeString& name) const;
+        bool linkActor(act::Actor* actor, const sead::SafeString& name) const;
     };
     KSYS_CHECK_SIZE_NX150(ActLink, 0x50);
 
@@ -55,16 +55,17 @@ struct Step {
 
     bool init(al::ByamlIter* step_iter, al::ByamlIter* dep_flags_iter,
               const sead::SafeString& quest_name);
-    bool sub_7100FDB89C(act::Actor* actor) const;
-    bool sub_7100FDB538(act::Actor* actor, const sead::SafeString& name) const;
-    bool sub_7100FDB794(act::Actor* actor) const;
-    bool sub_7100FDB47C(bool flag, const sead::SafeString& name, bool a, bool b) const;
-    void sub_7100FDB230(const sead::SafeString& name);
-    bool sub_7100FDB324(const sead::SafeString& name, bool a, bool b);
-    void sub_7100FDACDC(const sead::SafeString& name, s32 state, bool a);
+    bool isActorLinked(act::Actor* actor) const;
+    bool tryLinkActor(act::Actor* actor, const sead::SafeString& name) const;
+    bool acquireIndicatorActor(act::Actor* actor) const;
+    bool trySetNextFlag(bool flag, const sead::SafeString& name, bool aoc_flag,
+                        bool next_start_event) const;
+    void deactivate(const sead::SafeString& name);
+    bool reset(const sead::SafeString& name, bool check_events, bool aoc_flag);
+    void setState(const sead::SafeString& name, s32 state, bool aoc_flag);
     bool initActorData(Quest* quest, sead::BufferedSafeString* out_message);
     bool initIndicator(Quest* quest, sead::BufferedSafeString* out_message);
-    bool sub_7100FDC2A4(al::ByamlIter* iter);
+    bool hasStepStartEvent(al::ByamlIter* iter);
 
     sead::ObjArray<ActLink> links;
     u32 state = 0;  // 0x28

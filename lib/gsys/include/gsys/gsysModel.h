@@ -10,6 +10,7 @@
 #include <math/seadMatrix.h>
 #include <math/seadSphere.h>
 #include <math/seadVector.h>
+#include <prim/seadBitFlag.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 
@@ -103,6 +104,8 @@ public:
     void bindToModelScene();
     void setCalcWeight(u32 weight, bool flag);
 
+    friend class ModelJobQueue;
+
     sead::PtrArray<ModelInfo>& getUnits() { return mUnitAccess; }
     const sead::PtrArray<ModelInfo>& getUnits() const { return mUnitAccess; }
 
@@ -120,7 +123,7 @@ public:
     void calcBoundAABB(sead::BoundBox3f* aabb, bool) const;
 
     void setMtx(const sead::Matrix34f& mtx) {
-        mFlags |= 1;
+        mFlags |= Dirty;
         mMatrix = mtx;
         safeUpdateWorldMatrix();
     }
@@ -129,9 +132,28 @@ public:
 
     /// Sets the "Z pre-pass" ID of every material of every unit of this model.
     void setXluZPrePassID(int id);
+
+    /// Bits of mFlags.
+    enum Flag {
+        /// Marks the local matrix dirty; cleared once the world matrix is recomputed.
+        Dirty = 1 << 0,
+        /// The model is about to be deleted; pending draw/update requests are dropped.
+        DeleteRequested = 1 << 4,
+    };
+
+    /// Bits of mRequestFlags.
+    enum RequestFlag {
+        /// The model is in use elsewhere, so no draw/update may be requested for it.
+        InUse = 1 << 0,
+        /// A draw has been requested; the model is queued in the owning scene's job queue.
+        Draw = 1 << 1,
+        /// An update has been requested.
+        Update = 1 << 2,
+    };
+
     /// Assigns the local matrix and marks it dirty, without recomputing the world matrix.
     void setMtxNoUpdate(const sead::Matrix34f& mtx) {
-        mFlags |= 1;
+        mFlags |= Dirty;
         mMatrix = mtx;
     }
 
@@ -156,8 +178,8 @@ private:
     sead::Vector3f mScale = sead::Vector3f::ones;
     sead::Vector3f _94 = sead::Vector3f::ones;
     /// Bit 0 marks the local matrix dirty; cleared once the world matrix is recomputed.
-    u8 mFlags = true;
-    bool _a1 = false;
+    u8 mFlags = Dirty;
+    sead::BitFlag8 mRequestFlags;
     bool _a2 = true;
     bool _a3 = false;
     u16 mNumModels = 0;

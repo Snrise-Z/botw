@@ -14,5 +14,6 @@ public:
 protected:
     void calc_() override;
 };
+KSYS_CHECK_SIZE_NX150(NPCWaitOneTimeAction, 0x40);
 
 }  // namespace uking::action

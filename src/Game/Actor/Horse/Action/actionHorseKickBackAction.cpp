@@ -29,11 +29,11 @@ void HorseKickBackAction::enter_(ksys::act::ai::InlineParamPack* params) {
     as_list->setObjectValue(1, 0, 0.0f);
     as_list->setObjectValue(2, 0, 1.0f);
 
-    mFlags.set(Flag::GearChangePending);
+    mRequestFlags.set(RequestFlag::GearChangePending);
     if (rideable->mASController.requestAS(mASName_s, false))
-        mFlags.set(Flag::ASRequestSucceeded);
+        mRequestFlags.set(RequestFlag::ASRequestSucceeded);
     else
-        mFlags.reset(Flag::ASRequestSucceeded);
+        mRequestFlags.reset(RequestFlag::ASRequestSucceeded);
 }
 
 void HorseKickBackAction::leave_() {
@@ -52,9 +52,9 @@ void HorseKickBackAction::calc_() {
     auto* rideable = mActor->getRideableUnchecked();
 
     // Change the gear when the success animation could not be requested.
-    const auto pending_or_succeeded =
-        static_cast<u8>(Flag::GearChangePending) | static_cast<u8>(Flag::ASRequestSucceeded);
-    if ((~mFlags.getDirect() & pending_or_succeeded) != 0) {
+    const auto pending_or_succeeded = static_cast<u8>(RequestFlag::GearChangePending) |
+                                      static_cast<u8>(RequestFlag::ASRequestSucceeded);
+    if ((~mRequestFlags.getDirect() & pending_or_succeeded) != 0) {
         if (as_list->isASFinished(0, 0)) {
             if (rideable && *mSucceedGear_s >= 0) {
                 setAnimalGear(rideable, 0, *mSucceedGear_s);
@@ -71,7 +71,7 @@ void HorseKickBackAction::calc_() {
     if (auto* cc = mActor->getCharacterController())
         updateAnimalMotionFromAS(rideable, as_list, cc);
 
-    mFlags.reset(Flag::GearChangePending);
+    mRequestFlags.reset(RequestFlag::GearChangePending);
 }
 
 }  // namespace uking::action
