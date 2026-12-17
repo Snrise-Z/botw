@@ -155,4 +155,12 @@ KSYS_CHECK_SIZE_NX150(RayCast, 0xe0);
 /// Enables the contact layers that ground ray casts are expected to hit.
 void enableGroundLayersForRayCast(RayCast* cast);
 
+/// Enables the contact layers a ray cast should hit to detect objects, characters and terrain.
+void enableGroundAndCharacterLayersForRayCast(RayCast* cast);
+
+/// Sets @a cast up so that it starts slightly behind @a position and travels 200 units in the
+/// global direction set up by the game (the origin is pushed back further for larger @a index).
+void setRayCastFromPositionAlongGlobalDirection(RayCast* cast, const sead::Vector3f& position,
+                                                s32 index);
+
 }  // namespace ksys::phys
