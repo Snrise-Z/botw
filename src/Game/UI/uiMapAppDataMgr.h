@@ -48,6 +48,9 @@ public:
     /// Records @a position as the position the player was at when the game over happened.
     void recordGameOverPosToHeroPath(const sead::Vector3f& position);
 
+    /// Places a map pin (beacon) at @a pos.
+    void placeMapPinWithBeacon(const sead::Vector3f& pos);
+
     /// Returns the node for @a marker in the visible actor icon list, or null if not present.
     MapMarkerGuardian** findActorIcon(MapMarkerGuardian* marker) {
         for (auto& icon : mVisibleActorIcons) {
