@@ -169,6 +169,7 @@ add_library(aal OBJECT
   include/aal/SystemAccessor.h
   include/aal/TimedFader.h
   include/aal/UnifiablePosition.h
+  include/aal/UnifierSpeakerBalanceData.h
   include/aal/UnifierSpeakerBalanceTable.h
   include/aal/UnitDistanceCurve.h
   include/aal/UnitDistanceCurve3DDraw.h
@@ -290,6 +291,7 @@ add_library(aal OBJECT
   src/aal/StreamingViewer.cpp
   src/aal/SystemAccessor.cpp
   src/aal/UnifiablePosition.cpp
+  src/aal/UnifierSpeakerBalanceTable.cpp
   src/aal/UnitDistanceCurve.cpp
   src/aal/UnitDistanceCurve3DDraw.cpp
   src/aal/UnitDistanceCurveReader.cpp
