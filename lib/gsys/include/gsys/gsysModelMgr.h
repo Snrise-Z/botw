@@ -47,7 +47,10 @@ public:
     /// Returns the model scene at the given index; the index must be valid.
     ModelScene* getModelScene(s32 index) const { return mModelScenes.unsafeAt(index); }
 
+    void editAll();
     void editAll(const G3dResModelEx* model);
+
+    void syncChangeResoruce();
 
     void rebindModelScene(const ModelScene* scene);
 
