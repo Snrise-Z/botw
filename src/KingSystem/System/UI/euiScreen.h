@@ -175,6 +175,15 @@ public:
     /// Makes the box cursor node with the given button tag the primary one.
     /// The body (0x7100beb520) has not been decompiled yet; only its signature is known.
     void setPrimaryBoxCursorNodeByTag_(s32 tag);
+    /// @return the box cursor node that belongs to the button with the given tag, if any.
+    /// The body (0x7100beb570) has not been decompiled yet; only its signature is known.
+    BoxCursorNode* findBoxCursorNodeByTag_(s32 tag);
+    /// Sets the box cursor node that another screen reserved for the next move.
+    /// The body (0x7100beb518) has not been decompiled yet; only its signature is known.
+    void setPrimaryBoxCursorNode_(BoxCursorNode* node);
+    /// Deactivates the button that the box cursor currently sits on, if the screen uses one.
+    /// The body (0x71010aa894) has not been decompiled yet; only its signature is known.
+    void inactivateBoxCursor_();
     /// @return the box cursor node that is currently active, if any.
     BoxCursorNode* getBoxCursorNode_() const;
 
