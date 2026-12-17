@@ -98,7 +98,7 @@ void Object::initData(MubinIter* iter, u8 idx, u32 actor_data_idx, ActorData* da
 
     auto* fr = StagePreActorCache::instance()->getForestRenderer();
     if (fr != nullptr) {
-        if (fr->x_7(mTranslate) != -1) {
+        if (fr->findTreeIndex(mTranslate) != -1) {
             mFlags0.set(Flag0::UnderGodForest);
         }
     }
@@ -440,7 +440,7 @@ bool Object::setupTargetLinks(Object* src, ObjectLink* link, sead::Heap* heap) {
             return false;
     }
 
-    return mLinkData->sub_7100D4EC40(src, link, this);
+    return mLinkData->addLinkToSelf(src, link, this);
 }
 
 bool Object::checkCreateOrDeleteLinkObjRevival() const {
@@ -480,18 +480,24 @@ bool Object::shouldSkipSpawn_(bool x) const {
     return act::shouldSkipSpawnWhenRaining(self);
 }
 
-// NON_MATCHING
-bool Object::x_20() const {
+bool Object::shouldRevive() const {
     if (getActorData().mFlags.isOffBit(ActorData::Flag::RevivalEnable))
         return false;
 
-    if (mFlags0.isOff(Flag0::RevivalFlags))
+    if (mFlags0.isOn(Flag0::RevivalFlags))
         return false;
 
-    if (!shouldSkipSpawn_(false)) {
-        return checkCreateOrDeleteLinkObjRevival();
-    }
-    return false;
+    if (shouldSkipSpawn_(false))
+        return false;
+
+    ObjectLinkData* link_data = mLinkData;
+    if (link_data == nullptr)
+        return true;
+
+    if (link_data->checkDeleteLinkObjRevival())
+        return false;
+
+    return !link_data->checkCreateLinkObjRevival();
 }
 
 void Object::onBaseProcCreated(act::BaseProc* actor) {
@@ -505,7 +511,7 @@ void Object::onBaseProcCreated(act::BaseProc* actor) {
 
 void Object::spawnGenGroupActorsIfNeeded(Object* obj) {
     if (mLinkData != nullptr)
-        mLinkData->sub_7100D4FB78(obj);
+        mLinkData->spawnGenGroupActor(obj);
 }
 
 void Object::setFieldATrue() {

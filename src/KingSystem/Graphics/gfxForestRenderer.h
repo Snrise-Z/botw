@@ -63,8 +63,10 @@ public:
              f32 distance, f32 arg);
     void x();
 
-    s32 x_7(const sead::Vector3f& vec);
-    void x_8(s32 index, bool x, bool y);
+    /// Returns the packed (instance, vertex) index of the tree at @a pos, or -1 if none.
+    s32 findTreeIndex(const sead::Vector3f& pos);
+    /// Updates the tree at packed @a index; if @a reset is true only its flags are cleared.
+    void updateTreeInstance(s32 index, bool enabled, bool reset);
 
     s32 getState() const { return mState; }
 
