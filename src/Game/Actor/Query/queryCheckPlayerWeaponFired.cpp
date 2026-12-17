@@ -14,8 +14,7 @@ CheckPlayerWeaponFired::~CheckPlayerWeaponFired() = default;
 // NON_MATCHING: the equality checks on the fire type are lowered in a different order (the zero
 // case is tested first), so the branch layout differs although the logic is identical.
 int CheckPlayerWeaponFired::doQuery() {
-    auto* weapon =
-        ksys::act::ActorSystem::instance()->getPlayerIPlayer()->getEquippedSwordViaIPlayer();
+    auto* weapon = ksys::act::ActorSystem::instance()->getPlayerIPlayer()->getEquippedSword();
     if (!weapon)
         return 0;
 

@@ -60,8 +60,7 @@ void NPCChasePlayerBlueFire::calc_() {
 
     const sead::Vector3f& self_pos = mActor->getMtx().getTranslation();
 
-    auto* weapon =
-        ksys::act::ActorSystem::instance()->getPlayerIPlayer()->getEquippedSwordViaIPlayer();
+    auto* weapon = ksys::act::ActorSystem::instance()->getPlayerIPlayer()->getEquippedSword();
     auto* chemical = weapon ? weapon->getChemicalStuff() : nullptr;
     auto* mgr = AutoPlacementMgr::instance();
 
@@ -149,8 +148,7 @@ bool NPCChasePlayerBlueFire::checkNearbyPlayerChaseConditions() {
     sead::Vector3f target_pos;
     accessor.getActorMtx().getTranslation(target_pos);
 
-    auto* weapon =
-        ksys::act::ActorSystem::instance()->getPlayerIPlayer()->getEquippedSwordViaIPlayer();
+    auto* weapon = ksys::act::ActorSystem::instance()->getPlayerIPlayer()->getEquippedSword();
     if (!weapon)
         return false;
     auto* chemical = weapon->getChemicalStuff();
