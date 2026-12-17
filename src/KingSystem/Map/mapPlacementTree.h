@@ -27,6 +27,8 @@ public:
     ~PlacementTree();
 
     void resetPlacementObjPtrs();
+    /// Adds @a obj to the tree's placement cells.
+    void calledForPlaceActor1(Object* obj);
 
     sead::Buffer<TreeObject> mBuffer{};
     sead::Buffer<u32*> mObjects{};

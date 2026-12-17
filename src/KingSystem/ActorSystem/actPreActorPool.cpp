@@ -4,6 +4,7 @@
 #include <new>
 
 #include "KingSystem/Map/mapObject.h"
+#include "KingSystem/Map/mapPlacementTree.h"
 
 namespace ksys::act {
 
@@ -53,6 +54,19 @@ PreActorPool::~PreActorPool() {
         }
 
         g.mNumInUse = 0;
+    }
+}
+
+void PreActorPool::addObjsToTree(map::PlacementTree* tree) {
+    for (s32 i = 0; i < 10; ++i) {
+        Group& group = mGroups[i];
+        for (s32 j = 0; j < group.mNumInUse; ++j) {
+            map::Object* obj = static_cast<u32>(group.mCapacity) > static_cast<u32>(j) ?
+                                   &group.mObjects[j] :
+                                   group.mObjects;
+            if (obj->getFlags0().isOn(map::Object::Flag0::StaticCompoundInstanceEnableRequested))
+                tree->calledForPlaceActor1(obj);
+        }
     }
 }
 
