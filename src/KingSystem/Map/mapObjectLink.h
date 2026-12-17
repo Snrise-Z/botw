@@ -71,7 +71,8 @@ struct ObjectLink {
     const char* getDescription() const;
     static const char* getDescriptionForType(MapLinkDefType t);
     static MapLinkDefType getTypeForName(const sead::SafeString& name);
-    static bool sub_7100D4E310(MapLinkDefType t);
+    /// Returns whether a link of this type can carry a link signal.
+    static bool isSignalType(MapLinkDefType t);
     static bool isPlacementLODOrForSaleLink(MapLinkDefType t);
 
     Object* other_obj = nullptr;
@@ -107,11 +108,14 @@ public:
     void setNumExecLinkTagTo1();
     void requestGenGroupInit();
 
-    bool sub_7100D4EC40(Object* src, ObjectLink* link, Object* dest);
-    void sub_7100D4FB78(Object* obj);
+    /// Adds the link from @a src to this object's list of incoming links.
+    bool addLinkToSelf(Object* src, ObjectLink* link, Object* target);
+    /// Asks the generation group to spawn @a obj.
+    void spawnGenGroupActor(Object* obj);
     bool checkCreateLinkObjRevival() const;
     bool checkDeleteLinkObjRevival() const;
-    bool x_0() const;
+    /// Returns whether the generation group is ready for a new actor to be spawned.
+    bool isGenGroupReadyToSpawn() const;
 
     ObjectLink* findLinkWithType(MapLinkDefType t);
     ObjectLink* findLinkWithType_0(MapLinkDefType t);
@@ -119,8 +123,8 @@ public:
     /// Finds the object in this link data whose unit config name matches `name`.
     Object* findObjectByName(const sead::SafeString& name);
 
-    /// Updates the generation group's timer and returns whether the group is still valid.
-    bool x_4(const sead::Vector3f* pos);
+    /// Refreshes the generation group's last update frame and load distance for @a pos.
+    bool updateGenGroup(const sead::Vector3f* pos);
 
     void setGenGroup(GenGroup* group);
 
