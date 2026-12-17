@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Player/Action/actionPlayerAction.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actModelBindInfo.h"
 
 namespace uking::action {
 
@@ -18,6 +19,12 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Set once the saddle model bind and the "RunZoraRide" animation have been set up.
+    bool mIsSetUp = false;  // 0x1d
+    /// Binds the player's model to the Zora's "Saddle" bone.
+    ksys::act::ModelBindInfo mModelBindInfo;  // 0x20
 };
+KSYS_CHECK_SIZE_NX150(DemoPlayerZoraRide, 0xc0);
 
 }  // namespace uking::action

@@ -16,6 +16,8 @@ class OcclusionQuery;
 
 namespace gsys {
 
+class G3dResShapeEx;
+class G3dResShaderProgramEx;
 class ModelRenderContext;
 class ModelRenderStatistics;
 class ModelRenderUnitNW;
@@ -30,6 +32,7 @@ enum class ShaderAssignType;
 class ModelRenderCache {
     friend class ModelRenderContext;
     friend class ModelRenderUnitNWArray;
+    friend class ModelUnitDrawArray;
     friend class VfxDrawProcedural;
 
 public:
@@ -90,7 +93,11 @@ private:
     u8 _18c[0x1a0 - 0x18c];              // 0x18c
     /// The occlusion query the current draw tests, or nullptr.
     const agl::cull::OcclusionQuery* mOcclusionQuery;  // 0x1a0
-    u8 _1a8[0x240 - 0x1a8];                            // 0x1a8
+    /// The shape data of the render unit loadResource() last loaded.
+    G3dResShapeEx* mLoadedShape;  // 0x1a8
+    /// The shader program the last loaded shape is assigned to.
+    G3dResShaderProgramEx* mLoadedShaderProgram;  // 0x1b0
+    u8 _1b8[0x240 - 0x1b8];                       // 0x1b8
     /// The write cursor of the model work buffer slot that the cache draws into.
     void* mWorkBufferPtr;                // 0x240
     u32 mWorkBufferFreeSize;             // 0x248

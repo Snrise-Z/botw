@@ -89,6 +89,9 @@ KSYS_CHECK_SIZE_NX150(PlacementActor, 0x68);
 
 class ActorData {
 public:
+    /// Returns the state used to decide when the actor's model is loaded.
+    s32 getModelLoadState() const;
+
     enum class Flag {
         MapPassive = 0,
         _1 = 1,

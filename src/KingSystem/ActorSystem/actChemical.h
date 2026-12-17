@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadSafeString.h>
 
 namespace ksys::chm {
 class Object;
@@ -14,6 +15,9 @@ class Chemical {
 public:
     /// Returns the chemical object with the given index, or null if there is no such object.
     chm::Object* getStuff(s32 index);
+    /// Returns the chemical object with the given name, or null if there is no such object.
+    /// The body (0x7100e381dc) has not been decompiled yet; only its signature is known.
+    chm::Object* getStuff(const sead::SafeString& name);
 
     /// Turns the element on with the given state; the remaining arguments configure the change.
     void setElementState(s32 state, s32 a1, bool a2, bool a3, bool a4);

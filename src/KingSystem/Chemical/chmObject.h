@@ -23,6 +23,12 @@ public:
     /// Sets the element type of the chemical object.
     void setElementType(u32 type);
 
+    /// Unknown; the body (0x7100d909a4) has not been decompiled yet. Only its signature is
+    /// known: it sets bit 0x4 of `_c`, writes 4 to `ElementState::_c1[0]` (it does not change
+    /// `mElementState.mState`), copies a float from the object referenced by `_20` to the three
+    /// timers at 0x174-0x17c and zeroes the counter at 0x184.
+    void ignite();
+
     /// Enables or disables the chemical object's element state.
     /// The body (0x7100d91098) has not been decompiled yet; only its signature is known.
     void setElementEnabled(bool enabled);
