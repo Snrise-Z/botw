@@ -64,7 +64,7 @@ bool HorseRideChaseBattleAttackMove::isInDefaultAction() const {
 
 void HorseRideChaseBattleAttackMove::changeToDefaultAction() {
     ksys::act::ai::InlineParamPack pack;
-    pack.addVec3(*getEnemyTargetField454(mActor), "TargetPos", -1);
+    pack.addVec3(*getEnemyTargetCenterPos(mActor), "TargetPos", -1);
     changeChild("攻撃", &pack);
 }
 

@@ -14,6 +14,8 @@ namespace gsys {
 ///
 /// Only the parts needed by the decompiled gsys::ModelDrawObj code are modelled so far.
 class ModelDynamicEnvInfo : public sead::hostio::Node {
+    friend class ModelUnitDrawArray;
+
 public:
     ModelDynamicEnvInfo();
     virtual ~ModelDynamicEnvInfo();

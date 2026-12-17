@@ -2,6 +2,8 @@
 
 namespace uking::action {
 
+// NON_MATCHING: the compiler schedules the independent stores that zero the member fields in a
+// different order; the same stores are emitted and the code is otherwise identical. Codegen only.
 FreeMove::FreeMove(const InitArg& arg) : ksys::act::ai::Action(arg) {}
 
 FreeMove::~FreeMove() = default;

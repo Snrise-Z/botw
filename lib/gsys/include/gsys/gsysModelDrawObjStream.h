@@ -12,6 +12,8 @@ namespace gsys {
 /// Depending on the flags passed to begin(), the stream either stores the draw objects as a list
 /// of pointers or as a list of records that carry the per-instance state the renderer needs.
 class ModelDrawObjStream {
+    friend class ModelUnitDrawArray;
+
 public:
     ModelDrawObjStream();
     ~ModelDrawObjStream();

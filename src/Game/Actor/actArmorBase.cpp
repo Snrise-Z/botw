@@ -25,7 +25,7 @@ ArmorBase::ArmorBase(const ksys::act::BaseProc::CreateArg& arg) : Actor(arg) {
 ArmorBase::~ArmorBase() = default;
 
 ksys::act::BaseProc::InitResult ArmorBase::init_() {
-    bool belt_visible = true;
+    bool beltVisible = true;
 
     // The torso armor hides its belt while no weapon is out.
     if (getProfile() == "ArmorUpper" && !isAnyWeaponGuideFlagSet() &&
@@ -34,10 +34,10 @@ ksys::act::BaseProc::InitResult ArmorBase::init_() {
         const auto key = model->searchMaterial("Mt_Belt_B");
         model->getUnits()[key.model_unit_index]->mModelUnit->setMaterialVisible(key.material_index,
                                                                                 false);
-        belt_visible = false;
+        beltVisible = false;
     }
 
-    mBeltVisible = belt_visible;
+    mBeltVisible = beltVisible;
     return ksys::act::BaseProc::InitResult::Ok;
 }
 
@@ -77,8 +77,8 @@ void ArmorBase::calc() {
     if (wearer->getAiInhibitor())
         return;
 
-    const auto* map_object = wearer->getMapObject();
-    if (map_object && map_object->getFlags0().isOn(ksys::map::Object::Flag0::IsRegistered))
+    const auto* mapObject = wearer->getMapObject();
+    if (mapObject && mapObject->getFlags0().isOn(ksys::map::Object::Flag0::IsRegistered))
         return;
 
     if (mXLink)
@@ -138,11 +138,11 @@ ksys::act::Chemical* ArmorBase::getChemicalStuff() {
 // NON_MATCHING: codegen only: the material animation slot index is kept in a different register,
 // the AnimationAccessKey validity test materialises the 0xffff mask instead of complementing the
 // key, and one more callee-saved register is spilled.
-void ArmorBase::applyDyeColor(const s32* index) {
+void ArmorBase::applyDyeColor(const s32* requestedFrame) {
     if (!mEnableDynamicColorChange)
         return;
 
-    const u32 frame = *index;
+    const u32 frame = *requestedFrame;
     if (frame > 15)
         return;
 

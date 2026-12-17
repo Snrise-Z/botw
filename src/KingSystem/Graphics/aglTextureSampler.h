@@ -16,10 +16,8 @@ namespace agl {
 class DrawContext;
 class ShaderLocation;
 
-/// A texture and its sampler.
-///
-/// The real class lives in Nintendo's agl library, which is not part of this repository, so it is
-/// declared here with just the size and interface the decompiled callers need.
+/// A texture together with the sampler state the GPU reads it with. The class is declared in the
+/// game tree but its code belongs to the agl library.
 class TextureSampler {
 public:
     TextureSampler();
@@ -28,16 +26,17 @@ public:
 
     void applyTextureData(const TextureData& texture_data);
 
-    /// Binds the sampler and its texture to the given location.
-    void activate(agl::DrawContext* draw_context, const agl::ShaderLocation& location, int index,
+    /// Binds the sampler and its texture to the given location. Returns false if the location
+    /// does not name a sampler in the shader.
+    bool activate(agl::DrawContext* draw_context, const agl::ShaderLocation& location, int index,
                   bool a) const;
 
     /// Releases the GPU memory block backing the texture.
     void deleteGPUMemBlock() { mTextureData.deleteGPUMemBlock(); }
 
 private:
-    driver::NVNsampler_ mSampler;  // 0x000
-    TextureData mTextureData;      // 0x010
+    mutable driver::NVNsampler_ mSampler;  // 0x000
+    mutable TextureData mTextureData;      // 0x010
 
 public:
     /// The sampler state; FlareFilter::Tex::refer adjusts the filters when it refers a texture.
@@ -55,20 +54,24 @@ public:
     }
 
 private:
-    detail::CompSel mCompSel;       // 0x15c
-    sead::Atomic<u32> mDirtyFlags;  // 0x160
-    u8 mCompSelDirty;               // 0x164
-    const char* mDebugLabel;        // 0x168
+    detail::CompSel mCompSel;               // 0x15c
+    mutable sead::Atomic<u32> mDirtyFlags;  // 0x160
+    mutable u8 mCompSelDirty;               // 0x164
+    const char* mDebugLabel;                // 0x168
 
+    /// Rebuilds the GPU sampler and texture state selected by the dirty flags. Called with the
+    /// flags that were pending when the update started.
     void initRegs_(u32 flags) const;
 
 public:
     void setDirtyFlag(u32 flag) { mDirtyFlags.fetchOr(flag); }
 
-    void markCompSelDirty() { mCompSelDirty |= 4; }
+    /// Marks the sampler comparison state as changed; the compare mode is picked up when the
+    /// sampler is rebuilt.
+    void markCompareDirty() { mCompSelDirty |= 4; }
 
     /// Applies any pending sampler state, waiting for a concurrent update to finish first.
-    void update() {
+    void update() const {
         const u32 flags = mDirtyFlags.fetchOr(0x80000000);
         if (flags & 0x7fffffff) {
             if (flags & 0x80000000) {
