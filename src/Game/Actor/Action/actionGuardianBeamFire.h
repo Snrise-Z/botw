@@ -19,10 +19,13 @@ public:
 protected:
     void calc_() override;
 
+    void initMoveDirAndSpeed() override;
+
     // static_param at offset 0x70
     const float* mSpeed_s{};
     // dynamic_param at offset 0x78
     sead::Vector3f* mEyePos_d{};
 };
+KSYS_CHECK_SIZE_NX150(GuardianBeamFire, 0x80);
 
 }  // namespace uking::action
