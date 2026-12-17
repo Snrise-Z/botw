@@ -22,7 +22,8 @@ void PhysicsConstraints::finalize() {
     mAllConstraintsSettled = false;
 }
 
-// NON_MATCHING: the zero passed to x_0 is materialized with a 32-bit move instead of a 64-bit move.
+// NON_MATCHING: the zero passed to getBodyOrPending is materialized with a 32-bit move instead of a
+// 64-bit move.
 void PhysicsConstraints::calc() {
     if (mAllConstraintsSettled)
         return;
@@ -33,8 +34,8 @@ void PhysicsConstraints::calc() {
             return;
 
         if (!(cs->mFlags & 1)) {
-            auto* body_a = cs->x_0(0);
-            auto* body_b = cs->x_0(1);
+            auto* body_a = cs->getBodyOrPending(0);
+            auto* body_b = cs->getBodyOrPending(1);
 
             if (!body_a || !(body_a->isAddedToWorld() || body_a->isAddingBodyToWorld()))
                 continue;
