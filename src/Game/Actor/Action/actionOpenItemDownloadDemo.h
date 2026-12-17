@@ -26,6 +26,8 @@ protected:
     bool* mIsPowerUp_d{};
     // dynamic_param at offset 0x38
     bool* mIsPlayerClose_d{};
+    // Set once the item download demo screen has been opened.
+    bool mIsDownloadDemoOpen = false;  // 0x40
 };
 
 }  // namespace uking::action

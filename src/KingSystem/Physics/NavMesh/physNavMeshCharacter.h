@@ -51,6 +51,9 @@ public:
     /// Goal position of the last nav mesh search.
     const sead::Vector3f& getSearchGoalPos() const { return mSearchGoalPos; }
 
+    /// Result position of the last nav mesh search.
+    const sead::Vector3f& getSearchResultPos() const { return mSearchResultPos; }
+
     /// Requests that the character start moving towards its goal.
     void requestMove();
 

@@ -91,6 +91,27 @@ void uiManagerUpdateIsDungeon();
 /// The body (0x7100a9b2ac) has not been decompiled yet; only its signature is known.
 void setGetDemoInvalidOpenPouchMaybe();
 
+/// Overrides the item name that the "get item" demo message screen shows.
+/// The body (0x7100a9b2f0) has not been decompiled yet; only its signature is known.
+void setMessageGetNameString(const sead::SafeString& name);
+
+/// Opens the item menu screen for the given @a menu_type.
+/// The body (0x7100a9ebb8) has not been decompiled yet; only its signature is known.
+void openItemMenu(s32 menu_type);
+
+/// Opens the map screen centred on @a world_pos at the given @a scale_level.
+/// The body (0x7100a9a21c) has not been decompiled yet; only its signature is known.
+void openMapAtPosition(const sead::Vector3f& world_pos, s32 scale_level);
+
+/// Shows the item download demo screen for the item with the given @a type.
+/// The body (0x7100a9ec04) has not been decompiled yet; only its signature is known.
+bool openItemDownloadDemo(s32 type, bool is_equip, bool is_power_up, bool is_player_close,
+                          bool flag);
+
+/// Returns whether the item download demo screen is ready to be closed.
+/// The body (0x7100a9ecbc) has not been decompiled yet; only its signature is known.
+bool isItemDownloadDemoReadyMaybe();
+
 /// Shows the info overlay with the given message id.
 /// The body (0x7100a95918) has not been decompiled yet; only its signature is known.
 void showInfoOverlay(s32 id);
@@ -491,7 +512,7 @@ void calcFrame();
 /// Advances the UI manager's menu close transition.
 void advanceMenuCloseState();
 
-void createAndLoadScreenIfNeededImpl(int screen);
+void createAndLoadScreenIfNeededImpl(int screen, bool flag);
 bool isScreenInStageUnloadListImpl(int screen);
 bool isResidentScreenImplMaybe(int screen);
 void setPauseState(bool paused);
