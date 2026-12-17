@@ -285,6 +285,12 @@ bool updateGroupingDisplayItem(Actor* actor, ActorLinkConstDataAccess* accessor,
 
 bool isInSatoriMountainArea(const sead::Vector3f& pos);
 
+/// Returns the "ThrownMass" field of the actor's "Liftable" GParamList object, or 1 if the actor
+/// has no GParamList or no Liftable parameter object.
+/// The body (0x7100edd218) has not been decompiled yet; only its signature and behaviour have been
+/// inferred from its disassembly and its callers.
+s32 getLiftableThrownMass(Actor* actor);
+
 /// Computes the world matrix of a placement object, including its field body group transform.
 /// The body (at 0x7100ee7168) has not been decompiled yet; only its signature is known.
 bool getMapObjectMtx(map::Object* object, sead::Matrix34f* out);

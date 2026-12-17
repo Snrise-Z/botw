@@ -26,5 +26,6 @@ protected:
     // static_param at offset 0x170
     const sead::Vector3f* mForceRecoverDist_s{};
 };
+KSYS_CHECK_SIZE_NX150(SiteBossGetUpLinear, 0x178);
 
 }  // namespace uking::action
