@@ -62,8 +62,9 @@ public:
     /// Syncs this armor's model and effects with the actor wearing it.
     virtual void syncWithWearer();
 
-    /// Sets the material animation frame named by @a index as this armor's dye colour.
-    void applyDyeColor(const s32* index);
+    /// Applies the material animation frame pointed to by @a requestedFrame as this armor's
+    /// dye colour.
+    void applyDyeColor(const s32* requestedFrame);
 
 protected:
     /// The actor wearing this armor; the link is kept even while the wearer is asleep.

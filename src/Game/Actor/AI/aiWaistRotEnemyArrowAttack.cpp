@@ -52,7 +52,7 @@ void WaistRotEnemyArrowAttack::updateChildTargetPos() {
     }
 
     if (mPredictTime <= 0.0f) {
-        getCurrentChild()->setDynamicParam(*getEnemyTargetField454(mActor), "TargetPos");
+        getCurrentChild()->setDynamicParam(*getEnemyTargetCenterPos(mActor), "TargetPos");
         return;
     }
 
@@ -63,7 +63,7 @@ void WaistRotEnemyArrowAttack::updateChildTargetPos() {
     mTargetVelocity.y += velocity->y * 0.1f;
     mTargetVelocity.z += velocity->z * 0.1f;
 
-    const sead::Vector3f* base = getEnemyTargetField454(mActor);
+    const sead::Vector3f* base = getEnemyTargetCenterPos(mActor);
     sead::Vector3f target_pos;
     target_pos.x = base->x + mTargetVelocity.x * mPredictTime;
     target_pos.y = base->y + mTargetVelocity.y * mPredictTime;

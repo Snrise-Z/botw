@@ -245,9 +245,9 @@ sead::Vector3f& PlayerInfo::getPlayerPosForPostCalc() {
     return mPlayerPosForPostCalc;
 }
 
-sead::Vector3f& PlayerInfo::getPlayerM265() {
+sead::Vector3f& PlayerInfo::getPlayerPosCopy8() {
     if (mPlayerActor)
-        return mPlayerActor->m265();
+        return mPlayerActor->getPosCopy8();
     return const_cast<sead::Vector3f&>(sead::Vector3f::zero);
 }
 

@@ -10,6 +10,7 @@ public:
     explicit GameDataCopyInt(const InitArg& arg);
     ~GameDataCopyInt() override;
 
+    bool oneShot_() override;
     bool init_(sead::Heap* heap) override;
     void loadParams_() override;
 

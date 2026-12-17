@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionFreeMove.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -19,12 +20,18 @@ public:
 protected:
     void calc_() override;
 
+    bool initMove(ksys::phys::CharacterController* cc) override;
+    bool isMoveFinished() override;
+
     // static_param at offset 0xa8
     const int* mTargetUpdateInterval_s{};
     // static_param at offset 0xb0
     const float* mFinishRadius_s{};
     // dynamic_param at offset 0xb8
     sead::Vector3f* mTargetPos_d{};
+    /// Counts down; when it ends the move target is refreshed.
+    /* 0xc0 */ ksys::Timer mTimer{};
 };
+KSYS_CHECK_SIZE_NX150(FreeMoveToTarget, 0xd0);
 
 }  // namespace uking::action
