@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionOn.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+
 namespace uking::action {
 
 On::On(const InitArg& arg) : ActionEx(arg) {}
@@ -11,7 +13,27 @@ bool On::init_(sead::Heap* heap) {
 }
 
 void On::enter_(ksys::act::ai::InlineParamPack* params) {
-    ActionEx::enter_(params);
+    auto* actor = mActor;
+
+    if (!mASName_s.isEmpty())
+        playAS(mASName_s.cstr(), *mIsIgnoreSame_s, *mTargetIdx_s, *mSeqBankIdx_s, -1.0f);
+
+    switch (*mLinkTagType_s) {
+    case 0:
+        actor->emitBasicSigOn();
+        break;
+    case 1:
+        actor->emitSignalAxisY_1();
+        break;
+    case 2:
+        actor->emitSignalNAxisY_1();
+        break;
+    }
+
+    if (*mOnWaitRevival_s)
+        actor->setRevivalFlagForUsed(true);
+
+    mFlags.set(Flag::Changeable);
 }
 
 void On::leave_() {

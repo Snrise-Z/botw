@@ -75,6 +75,7 @@ target_sources(uking PRIVATE
     actRegistedActorSet.h
     actSensorAttackInfo.cpp
     actSensorAttackInfo.h
+    actSensorAttackInfoList.h
     MessageReceiverMagneFollowRatio.h
     actMessageReceiverNoAvoidDanger.cpp
     actMessageReceiverNoAvoidDanger.h

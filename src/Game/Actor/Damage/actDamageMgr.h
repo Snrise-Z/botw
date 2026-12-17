@@ -55,8 +55,10 @@ public:
     /// Returns whether attacks coming from @a link should be ignored.
     virtual bool shouldIgnoreAttackFrom(ksys::act::BaseProcLink* link);
 
-    virtual void m52();
-    virtual void m53();
+    /// Maximum impulse damage a single hit can deal to the actor.
+    virtual s32 getMaxImpulseDamage();
+    /// Returns whether impulse damage coming from @a link should be ignored.
+    virtual bool shouldIgnoreImpulseDamage(ksys::act::BaseProcLink* link);
     virtual void applyRequestedAttackDamage();
     virtual void applyRequestedImpulseDamage();
 

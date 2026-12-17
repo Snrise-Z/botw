@@ -27,7 +27,8 @@ public:
     EventFlow* acquireEventFlow(const sead::SafeString& event_name,
                                 const sead::SafeString& entry_point_name);
 
-    void unloadAll(bool x);
+    /// Unloads every event flow; when @a force is set the flows are torn down immediately.
+    void unloadAll(bool force);
 
     /// Loads the event flow with the given name and entry point.
     EventFlow* loadSimple(const sead::SafeString& flow_name, const sead::SafeString& entry_point);
@@ -50,6 +51,8 @@ public:
     bool areAllEventFlowsUnloaded();
 
 private:
+    class EventFlowSet;
+
     /// A slot that binds an event actor to an event flow.
     struct ActorSlot {
         ActorSlot();
@@ -58,10 +61,10 @@ private:
         /// Binds the slot to @a actor.
         void assignToActor(act::Actor* actor);
 
-        act::Actor* mActor;  // 0x00
-        u8 _08[0x8];         // 0x08
-        bool mIsUsed;        // 0x10
-        bool mHasTag;        // 0x11
+        act::Actor* mActor;      // 0x00
+        EventFlowSet* mFlowSet;  // 0x08
+        bool mIsUsed;            // 0x10
+        bool mHasTag;            // 0x11
     };
     KSYS_CHECK_SIZE_NX150(ActorSlot, 0x18);
 
@@ -80,7 +83,7 @@ private:
     void updateActorSlots();
 
     /// Finds and assigns a free actor slot for @a actor, or returns nullptr.
-    ActorSlot* findFreeStruct3A(act::Actor* actor);
+    ActorSlot* findFreeActorSlot(act::Actor* actor);
 
     sead::Buffer<EventFlow> mEventFlows;          // 0x08
     sead::Heap* mHeap;                            // 0x18
