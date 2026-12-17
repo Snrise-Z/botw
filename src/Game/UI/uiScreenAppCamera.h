@@ -55,6 +55,8 @@ public:
     virtual bool checkPictureReceiveMessage(const ksys::Message& message);
     virtual void m166_null();
 
+    const char* getLayoutName_() const override;
+
     void updateTargetDetectFrame();
     void updateZoom();
     void setControlGuideForMode(s32 mode, bool a);

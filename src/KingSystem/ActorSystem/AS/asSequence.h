@@ -3,6 +3,9 @@
 #include <basis/seadTypes.h>
 #include <prim/seadSafeString.h>
 
+#include "KingSystem/Resource/Actor/resResourceASSetting.h"
+#include "KingSystem/Utils/Types.h"
+
 namespace ksys::as {
 
 // One entry in AnimSequence's sequence pool.
@@ -31,29 +34,60 @@ public:
     const sead::SafeString& getASName() const;
 
 private:
+    /// The animation asset this sequence plays. Its AS names live at 0x08 and 0x18 and its work
+    /// table at 0x28, but its class is not modelled yet.
     void* mSkeletalAnm = nullptr;  // 0x00
-    void* _8 = nullptr;            // 0x08
-    f32 _10 = 1.0f;                // 0x10
-    void* mAnimObj = nullptr;      // 0x18
-    void* _20 = nullptr;           // 0x20
-    void* _28 = nullptr;           // 0x28
-    f32 _30 = 1.0f;                // 0x30
-    f32 _34 = 1.0f;                // 0x34
-    void* _38 = nullptr;           // 0x38
+    /// The sequence set this sequence belongs to. Its type (ASList::SequenceSet) cannot be named
+    /// here because ASList.h includes this header.
+    void* mSequenceSet = nullptr;  // 0x08
+
+    /// Base weight applied to the sequence's animations when they are applied to the model.
+    f32 mWeight = 1.0f;  // 0x10
+
+    /// The animation objects the sequence blends between. mAnimObj is the animation currently
+    /// being applied; the other two are kept as blend sources.
+    void* mAnimObj = nullptr;   // 0x18
+    void* mAnimObj2 = nullptr;  // 0x20
+    void* mAnimObj3 = nullptr;  // 0x28
+
+    /// Blend weights of mAnimObj and mAnimObj2.
+    f32 mBlendWeight = 1.0f;      // 0x30
+    f32 mPrevBlendWeight = 1.0f;  // 0x34
+
+    /// Fade counter and rate used while the blend weights are updated.
+    f32 mFadeCounter = 0.0f;  // 0x38
+    f32 mFadeRate = 0.0f;     // 0x3c
+
     /// Animation state flags; bit 0 is set once the animation has finished.
-    u32 mFlags = 0;       // 0x40
-    u16 _44 = 1;          // 0x44
-    void* _48 = nullptr;  // 0x48
-    void* _50 = nullptr;  // 0x50
-    void* _58 = nullptr;  // 0x58
-    void* _60 = nullptr;  // 0x60
-    void* _68 = nullptr;  // 0x68
-    void* _70 = nullptr;  // 0x70
-    void* _78 = nullptr;  // 0x78
-    u32 _80 = 0;          // 0x80
-    f32 _84 = 1.0f;       // 0x84
-    void* _88 = nullptr;  // 0x88
-    void* _90 = nullptr;  // 0x90
+    u16 mFlags = 0;  // 0x40
+    /// Slot index reported by the editor's AS path log.
+    u8 mSlot = 0;  // 0x42
+    /// Which of the blend slots mAnimObj/mAnimObj2/mAnimObj3 are bound to.
+    u8 mBindFlags = 0;  // 0x43
+    /// Set while the sequence keeps looping its animation.
+    u8 mIsLoop = 1;  // 0x44
+    /// Set when only a single animation may be applied, i.e. blending is disabled.
+    u8 mIsSingleAnim = 0;  // 0x45
+
+    /// The sequence this one synchronises its animation state with.
+    Sequence* mLinkedSequence = nullptr;  // 0x48
+
+    /// Bone index range whose weights come from a resource.
+    struct BoneWeightRange {
+        s16 mBoneIndexMin = 0;                              // 0x00
+        s16 mBoneIndexMid = 0;                              // 0x02
+        s16 mBoneIndexMax = 0;                              // 0x04
+        res::ASSetting::BoneParams* mBoneParams = nullptr;  // 0x08
+    };
+    BoneWeightRange mBoneWeightRanges[3];  // 0x50
+
+    /// Start and end frame of the animation; the blend weights are derived from them.
+    f32 mStartFrame = 0.0f;  // 0x80
+    f32 mEndFrame = 1.0f;    // 0x84
+
+    /// The container element and its resource that the current blend was set up from.
+    void* mPlayContainer = nullptr;          // 0x88
+    void* mPlayContainerResource = nullptr;  // 0x90
 };
 static_assert(sizeof(Sequence) == 0x98);
 

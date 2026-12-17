@@ -15,13 +15,26 @@ class AwarenessSource {
 public:
     virtual ~AwarenessSource();
 
-    // Virtuals inherited from the source's base class; their vtable slots are the only part that
-    // matters for now.
-    virtual void m4();
-    virtual void m5();
-    virtual void m6();
-    virtual void m7();
-    virtual void m8();
+    // Virtuals inherited from the source's base class.
+
+    /// Returns the effective value of the param with the given index: the stored value scaled by
+    /// the per-param rate and the current weather. Returns 0 while the source is suspended.
+    virtual f32 getParamValue(s32 index) const;
+
+    /// @return whether the flag with the given index is set.
+    // Not overridden by any modelled subclass; the AI code's direct calls must stay direct.
+    virtual bool isFlagSet(s32 index) const final;
+
+    /// @return the source's flag bits.
+    virtual u16* getFlags() const;
+
+    /// Writes the tracked actor's current position to @a out.
+    /// @return whether the tracked actor is available.
+    virtual bool getTargetPos(sead::Vector3f* out) const;
+
+    /// Writes the tracked actor's current velocity to @a out.
+    /// @return whether the tracked actor is available.
+    virtual bool getTargetVel(sead::Vector3f* out) const;
 
     /// Stores @a value for the param with the given index, keeping the larger of the two.
     virtual void setParamValue(s32 index, f32 value);
@@ -43,9 +56,6 @@ public:
 
     /// The position at which the tracked actor was last seen.
     const sead::Vector3f& getLastPos() const { return mLastPos; }
-
-    /// @return whether the flag with the given index is set.
-    bool isFlagSet(s32 index) const;
 
 private:
     /* 0x08 */ BaseProcLink mTargetLink;
