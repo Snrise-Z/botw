@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiPriestBossLineFormationAppear.h"
 
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/Physics/CharacterController/physCharacterController.h"
+
 namespace uking::ai {
 
 PriestBossLineFormationAppear::PriestBossLineFormationAppear(const InitArg& arg)
@@ -15,8 +18,22 @@ void PriestBossLineFormationAppear::enter_(ksys::act::ai::InlineParamPack* param
     SeqTwoAction::enter_(params);
 }
 
+void PriestBossLineFormationAppear::calc_() {
+    SeqTwoAction::calc_();
+
+    auto* controller = mActor->getCharacterController();
+    if (!controller)
+        return;
+
+    if (isCurrentChild("先行動"))
+        controller->enableContactLayer(ksys::phys::ContactLayer::EntityGround);
+    else
+        controller->disableContactLayer(ksys::phys::ContactLayer::EntityGround);
+}
+
 void PriestBossLineFormationAppear::leave_() {
-    SeqTwoAction::leave_();
+    if (auto* controller = mActor->getCharacterController())
+        controller->disableContactLayer(ksys::phys::ContactLayer::EntityGround);
 }
 
 void PriestBossLineFormationAppear::loadParams_() {
