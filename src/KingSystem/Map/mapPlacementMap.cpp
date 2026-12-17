@@ -475,7 +475,7 @@ void PlacementMap::setStaticCompoundInstanceEnabled(Object* obj, bool enabled) {
     }
 }
 
-// Should this be renamed to what x_3() and/or x_4() does
+// TODO: rename this to what removeUnusedStaticActors() and/or updateDynamicMaps() does
 int PlacementMap::doSomethingStaticCompound(int hksc_idx) {
     auto* resource = mRes[hksc_idx].mRes.getResource();
     if (auto* sc = sead::DynamicCast<phys::StaticCompound>(resource)) {

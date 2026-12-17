@@ -25,6 +25,9 @@ protected:
     const int* mTargetBone_s{};
     // static_param at offset 0x60
     const bool* mIsNoRod_s{};
+    // 0x68: whether the weapon attack has already been started by calc_.
+    bool mIsAttackStarted{};
 };
+KSYS_CHECK_SIZE_NX150(ForkWeaponAttackBase, 0x70);
 
 }  // namespace uking::action

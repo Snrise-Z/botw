@@ -28,6 +28,18 @@ bool ActorLinkConstDataAccess::hasProc(const BaseProcLink& link) const {
     return link.hasProcById(getActor());
 }
 
+bool hasDoNotDeleteFlag(ActorLinkConstDataAccess* accessor) {
+    BaseProc* proc = accessor->getProc();
+    if (!proc)
+        return false;
+
+    const sead::RuntimeTypeInfo::Interface* type_info = BaseProc::getRuntimeTypeInfoStatic();
+    if (!proc->checkDerivedRuntimeTypeInfo(type_info))
+        return false;
+
+    return proc->isDoNotDelete();
+}
+
 bool ActorLinkConstDataAccess::linkAcquire(BaseProcLink* link) const {
     auto* proc = getActor();
     if (proc)

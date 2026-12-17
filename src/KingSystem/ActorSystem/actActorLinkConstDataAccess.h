@@ -46,6 +46,9 @@ public:
 
     bool hasProc() const { return BaseProcAccessor::hasProc(); }
 
+    /// Returns the acquired BaseProc, or null if there is none.
+    BaseProc* getProc() const { return mProc; }
+
     /// Checks whether the acquired actor is the same as the one accessed by `other`.
     bool hasProc(const ActorLinkConstDataAccess& other) const { return mProc == other.mProc; }
 
@@ -239,7 +242,6 @@ inline bool acquireActor(BaseProcLink* link, ActorLinkConstDataAccess* accessor)
 bool isRidingActor(const ActorLinkConstDataAccess* accessor);
 
 /// Checks whether the proc acquired through the accessor has the "do not delete" flag set.
-/// The body (at 0x7100d14250) has not been decompiled yet; only its signature is known.
 bool hasDoNotDeleteFlag(ActorLinkConstDataAccess* accessor);
 
 /// Acquires the actor that the given actor links to under the link name `key` into `accessor`.
