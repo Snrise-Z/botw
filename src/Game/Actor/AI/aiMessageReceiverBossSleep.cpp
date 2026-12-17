@@ -4,8 +4,6 @@
 
 namespace uking::ai {
 
-MessageReceiverBossSleep::~MessageReceiverBossSleep() = default;
-
 int MessageReceiverBossSleep::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;

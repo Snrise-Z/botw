@@ -61,7 +61,11 @@ class BezierRailMove;
 class BokoblinRestraint;
 class BowShoot;
 class BreathAttackEnemyBattle;
+class EnemyRoot;
 class LandingChemicalBall;
+
+/// Clears the enemy's underwater-state flag and syncs it with the "in Hyrule Castle area" flag.
+void syncIsInHyruleCastleAreaToAwarenessMaybe(EnemyRoot* root);
 
 /// Attaches @a actor to @a carrier as a grabbed/carried actor. @a x is forwarded to the
 /// carried-state setup and its exact meaning is not known yet.

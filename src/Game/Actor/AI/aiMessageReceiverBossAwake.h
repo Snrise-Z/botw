@@ -12,7 +12,7 @@ namespace uking::ai {
 /// Receives the message telling the linked actors that a boss woke up (0x0800007e).
 class MessageReceiverBossAwake : public uking::act::MessageReceiverLink {
 public:
-    ~MessageReceiverBossAwake() override;
+    ~MessageReceiverBossAwake() override = default;
 
     int receive(const ksys::Message& message) override;
     void resetPayload() override;

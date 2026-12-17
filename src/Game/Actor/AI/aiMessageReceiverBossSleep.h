@@ -12,7 +12,7 @@ namespace uking::ai {
 /// Receives the message telling the linked actors that a boss is asleep (0x0800007d).
 class MessageReceiverBossSleep : public uking::act::MessageReceiverLink {
 public:
-    ~MessageReceiverBossSleep() override;
+    ~MessageReceiverBossSleep() override = default;
 
     int receive(const ksys::Message& message) override;
     void resetPayload() override;
