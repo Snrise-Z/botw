@@ -358,6 +358,9 @@ void drawDebugTextMaybe(const u32* draw_flags, const sead::Vector3f& pos,
 /// that have no emit to perform.
 void callDeleteAndCreateDropAndEmit(ksys::act::Actor* actor, int emit_type);
 
+/// Converts the actor's "DieType" parameter @a die_type to the state stored in DieInfo.
+s32 getDieStateFromType(s32 die_type);
+
 /// Writes the direction the damage that hit @a actor came from to @a out. When @a damage_mgr is
 /// not null the direction is queried from it, otherwise it is derived from the actor's velocity;
 /// in both cases the result falls back to the backward direction.
