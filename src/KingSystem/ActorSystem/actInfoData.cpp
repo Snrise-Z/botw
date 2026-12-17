@@ -122,7 +122,7 @@ void InfoData::getModelInfo(const char* actor, InfoData::ModelInfo& info) const 
     *ptr = nullptr;
 }
 
-bool InfoData::getActorIter(al::ByamlIter* iter, const char* actor, bool x) const {
+bool InfoData::getActorIter(al::ByamlIter* iter, const char* actor, bool log_failure) const {
     const u32 hash = sead::HashCRC32::calcStringHash(actor);
 
     // Perform a binary search.
@@ -143,7 +143,7 @@ bool InfoData::getActorIter(al::ByamlIter* iter, const char* actor, bool x) cons
             a = idx + 1;
     }
 
-    if (x)
+    if (log_failure)
         static_cast<void>(logFailure(actor));
 
     return false;
@@ -421,9 +421,9 @@ const char* InfoData::getName(const char* actor) const {
 }
 
 const char* InfoData::getString(const char* actor, const char* key,
-                                const sead::SafeString& default_, bool x) const {
+                                const sead::SafeString& default_, bool log_failure) const {
     al::ByamlIter iter;
-    if (!getActorIter(&iter, actor, x))
+    if (!getActorIter(&iter, actor, log_failure))
         return default_.cstr();
 
     return getStringByKey(iter, key, default_);
@@ -479,25 +479,25 @@ bool InfoData::getActorProfile(const char** profile, const al::ByamlIter& iter) 
     return false;
 }
 
-s32 InfoData::getInt(const char* actor, const char* key, s32 default_, bool x) const {
+s32 InfoData::getInt(const char* actor, const char* key, s32 default_, bool log_failure) const {
     al::ByamlIter iter;
-    if (!getActorIter(&iter, actor, x))
+    if (!getActorIter(&iter, actor, log_failure))
         return default_;
 
     return getIntByKey(iter, key, default_);
 }
 
-f32 InfoData::getFloat(const char* actor, const char* key, f32 default_, bool x) const {
+f32 InfoData::getFloat(const char* actor, const char* key, f32 default_, bool log_failure) const {
     al::ByamlIter iter;
-    if (!getActorIter(&iter, actor, x))
+    if (!getActorIter(&iter, actor, log_failure))
         return default_;
 
     return getFloatByKey(iter, key, default_);
 }
 
-bool InfoData::getBool(const char* actor, const char* key, bool default_, bool x) const {
+bool InfoData::getBool(const char* actor, const char* key, bool default_, bool log_failure) const {
     al::ByamlIter iter;
-    if (!getActorIter(&iter, actor, x))
+    if (!getActorIter(&iter, actor, log_failure))
         return default_;
 
     return getBoolByKey(iter, key, default_);
@@ -513,7 +513,7 @@ bool InfoData::getBoolByKey(const al::ByamlIter& iter, const char* key, bool def
     return iter.tryGetBoolByKey(&value, key) ? value != 0 : default_;
 }
 
-bool InfoData::getActorIter(al::ByamlIter* iter, u32 hash, bool x) const {
+bool InfoData::getActorIter(al::ByamlIter* iter, u32 hash, bool log_failure) const {
     // Perform a binary search.
     s32 a = 0;
     s32 b = mNumActors;
@@ -532,7 +532,7 @@ bool InfoData::getActorIter(al::ByamlIter* iter, u32 hash, bool x) const {
             a = idx + 1;
     }
 
-    if (x)
+    if (log_failure)
         static_cast<void>(evt::Manager::instance()->getActiveEvent());
 
     return false;
@@ -584,17 +584,17 @@ bool InfoData::getYLimitAlgorithm(const char** algorithm, const char* actor) con
     return algorithm != nullptr;
 }
 
-f32 InfoData::getAabbNorm(const char* actor, bool x) const {
+f32 InfoData::getAabbNorm(const char* actor, bool log_failure) const {
     sead::Vector3f min, max;
-    if (getAAbbMinMax(actor, &min, &max, x))
+    if (getAAbbMinMax(actor, &min, &max, log_failure))
         return (max - min).length();
     return 0.0;
 }
 
 bool InfoData::getAAbbMinMax(const char* actor, sead::Vector3f* min, sead::Vector3f* max,
-                             bool x) const {
+                             bool log_failure) const {
     al::ByamlIter iter;
-    if (!getActorIter(&iter, actor, x))
+    if (!getActorIter(&iter, actor, log_failure))
         return false;
 
     bool min_ok, max_ok;
