@@ -7,6 +7,7 @@
 #include <prim/seadDelegate.h>
 #include <prim/seadTypedBitFlag.h>
 #include <thread/seadDelegateThread.h>
+#include "KingSystem/ActorSystem/actInfoData.h"
 #include "KingSystem/Map/mapCell.h"
 #include "KingSystem/Utils/Types.h"
 
@@ -15,9 +16,15 @@ class GameToolBase;
 }
 
 namespace gsys {
+class ModelNW;
+class ModelResource;
 class ModelScene;
 class ModelUnitCallbackArg;
 }  // namespace gsys
+
+namespace ksys::res {
+class ModelResource;
+}  // namespace ksys::res
 
 namespace ksys::act {
 class Actor;
@@ -33,6 +40,7 @@ class MassRenderer;
 
 namespace ksys::map {
 
+class ActorData;
 class MapProperties;
 class Object;
 class Placement18;
@@ -74,6 +82,22 @@ public:
     void calcMapCellFromPosition(const sead::Vector3f* pos, MapCell* cell);
     void printDebugInfo();
     void loadModel(Object* obj);
+    /// Unloads the static mubins of maps that are no longer in use and rebuilds the placement tree
+    /// from the static objects that are still in use. Returns true once the maps were unloaded.
+    bool unloadStaticMaps();
+    /// Releases the resources held by @a data and decrements the loaded actor count.
+    void releaseActorData(ActorData* data, bool unload_now);
+    /// Builds the ModelNW of a pre-actor and registers it with the mass renderer.
+    void createPreActorModel(gsys::ModelNW* model, const char* name, res::ModelResource* model_res,
+                             s32 model_idx, const act::InfoData::ModelInfo& model_info,
+                             u32 model_flags, ActorData* data);
+    /// @return the index of the mass renderer's current draw buffer.
+    s32 getMassRendererDrawIndex() const;
+    /// Flushes the draw arrays of the mass renderer's and the placement navi's models.
+    void flushMassRendererDrawArrays();
+    /// Per-frame update of the placement areas around the player, the HKSC load statuses and the
+    /// clustered renderer.
+    void updateAreaMgr();
     void incrementCounter();
     void x();
     void auto5();
@@ -219,9 +243,11 @@ public:
     Placement18* mPlacement18;          // 0x208
     sead::IDisposer* mPlacementObjs;    // 0x210
     act::VillagerMgr* mVillagerMgr;     // 0x218
-    u8 _220[0xc];                       // 0x220
-    s32 mNumStaticObjs;                 // 0x22c
-    u8 _230[0x20];                      // 0x230
+    u8 _220[8];                         // 0x220
+    /// Counts down the frames until the static maps may be unloaded (see unloadStaticMaps).
+    s32 mStaticMapUnloadTimer = 0;  // 0x228
+    s32 mNumStaticObjs;             // 0x22c
+    u8 _230[0x20];                  // 0x230
     /// One-byte marker allocated from the debug heap and only freed on teardown.
     void* mDebugHeapMarker;  // 0x250
     u8 _258[0x20];           // 0x258

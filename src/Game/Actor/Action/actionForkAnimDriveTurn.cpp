@@ -1,5 +1,8 @@
 #include "Game/Actor/Action/actionForkAnimDriveTurn.h"
 
+#include "KingSystem/ActorSystem/AS/ASList.h"
+#include "KingSystem/Utils/MathUtil.h"
+
 namespace uking::action {
 
 ForkAnimDriveTurn::ForkAnimDriveTurn(const InitArg& arg) : ForkAnimDriveMove(arg) {}
@@ -12,6 +15,21 @@ bool ForkAnimDriveTurn::init_(sead::Heap* heap) {
 
 void ForkAnimDriveTurn::enter_(ksys::act::ai::InlineParamPack* params) {
     ForkAnimDriveMove::enter_(params);
+
+    sead::Vector3f dir = *mTargetPos_d;
+    dir -= mActor->getMtx().getTranslation();
+    dir.normalize();
+
+    sead::Vector3f base;
+    mActor->getMtx().getBase(base, 2);
+
+    sead::Vector3f axis;
+    f32 angle;
+    ksys::util::calcRotationAxisAndAngle(&axis, &angle, base, dir, sead::Vector3f::ey);
+
+    // AS object 9 receives the vertical component of the turn axis scaled by the turn angle,
+    // in degrees.
+    mActor->getASList()->setObjectValue(9, 0, sead::Mathf::rad2deg(axis.y * angle));
 }
 
 void ForkAnimDriveTurn::leave_() {

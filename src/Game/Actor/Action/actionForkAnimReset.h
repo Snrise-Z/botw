@@ -23,5 +23,6 @@ protected:
     // static_param at offset 0x28
     const int* mTargetBone_s{};
 };
+KSYS_CHECK_SIZE_NX150(ForkAnimReset, 0x30);
 
 }  // namespace uking::action
