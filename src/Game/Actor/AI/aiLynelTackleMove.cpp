@@ -61,10 +61,10 @@ bool LynelTackleMove::handleMessage_(const ksys::Message& message) {
     return false;
 }
 
-// NON_MATCHING: pure codegen difference. The direction and front-direction vectors are computed
-// from the same values with the same operations, but the compiler assigns their floating-point
-// operands to different registers and interleaves the loads differently; the check that stops the
-// timer is also encoded with a different floating-point condition code (semantically equal except
+// NON_MATCHING: pure codegen difference; the control flow, the calls and the values are
+// identical. The compiler keeps the normalized direction and front-direction vectors in different
+// floating-point registers and interleaves their loads in a different order, and it encodes the
+// timer's expiry check with a different floating-point condition code (semantically equal except
 // for NaN).
 void LynelTackleMove::calc_() {
     if (mTimer.value > sead::Mathf::epsilon())
@@ -84,39 +84,41 @@ void LynelTackleMove::calc_() {
         return;
     }
 
-    if (child->isChangeable() && isCurrentChild("近づき")) {
-        sead::Vector3f dir = *mTargetPos_d - mActor->getMtx().getTranslation();
-        dir.y = 0.0f;
-        const f32 dist = dir.normalize();
+    if (child->isChangeable()) {
+        if (isCurrentChild("近づき")) {
+            sead::Vector3f dir = *mTargetPos_d - mActor->getMtx().getTranslation();
+            dir.y = 0.0f;
+            const f32 dist = dir.normalize();
 
-        // Once the target is close enough, run past it.
-        if (dist <= *mCloseEndDist_s) {
-            changeToPassByChild();
-            return;
+            // Once the target is close enough, run past it.
+            if (dist <= *mCloseEndDist_s) {
+                changeToPassByChild();
+                return;
+            }
+
+            const sead::Matrix34f& mtx = mActor->getMtx();
+            sead::Vector3f front_dir = mtx.getBase(2);
+            front_dir.y = 0.0f;
+            front_dir.normalize();
+
+            // The target is no longer in front of the actor either, so run past it.
+            if (front_dir.dot(dir) < sead::Mathf::cos(*mCloseEndAngle_s)) {
+                changeToPassByChild();
+                return;
+            }
         }
 
-        const sead::Matrix34f& mtx = mActor->getMtx();
-        sead::Vector3f front_dir = mtx.getBase(2);
-        front_dir.y = 0.0f;
-        front_dir.normalize();
+        if (mTimer.value <= sead::Mathf::epsilon()) {
+            sead::Vector3f front_dir;
+            uking::action::getActorFrontOnGravityPlane(&front_dir, mActor);
 
-        // The target is no longer in front of the actor either, so run past it.
-        if (front_dir.dot(dir) < sead::Mathf::cos(*mCloseEndAngle_s)) {
-            changeToPassByChild();
-            return;
-        }
-    }
-
-    if (mTimer.value <= sead::Mathf::epsilon()) {
-        sead::Vector3f front_dir;
-        uking::action::getActorFrontOnGravityPlane(&front_dir, mActor);
-
-        // The actor has to be able to keep moving forwards for another few meters.
-        const f32 dist = mActor->getVelocity().dot(front_dir) + 3.5f;
-        if (uking::act::checkNavMeshLineOfSightAlongDir(dist, mActor, front_dir, nullptr, 1,
-                                                        nullptr)) {
-            setFailed();
-            return;
+            // The actor has to be able to keep moving forwards for another few meters.
+            const f32 dist = mActor->getVelocity().dot(front_dir) + 3.5f;
+            if (uking::act::checkNavMeshLineOfSightAlongDir(dist, mActor, front_dir, nullptr, 1,
+                                                            nullptr)) {
+                setFailed();
+                return;
+            }
         }
     }
 
