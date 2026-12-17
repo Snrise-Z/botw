@@ -45352,7 +45352,7 @@ Address,Quality,Size,Name
 0x00000071006dfc24,U,000092,uking::act::DamageStatus::getRuntimeTypeInfo
 0x00000071006dfc80,U,000020,uking::act::DamageStatus::dtor
 0x00000071006dfc94,U,000004,uking::act::DamageStatus::dtorDelete
-0x00000071006dfc98,U,000008,
+0x00000071006dfc98,O,000008,_ZN5uking3act12DamageStatus4initEPN4sead4HeapE
 0x00000071006dfca0,U,000004,uking::act::DamageStatus::reset
 0x00000071006dfca4,U,000008,uking::act::DamageStatus::receiveMessage
 0x00000071006dfcac,U,000004,uking::act::DamageStatus::updateStatus
