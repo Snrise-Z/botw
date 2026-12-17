@@ -109,6 +109,9 @@ public:
 
     AssignInfo* getAssignInfo(int index) { return &mAssignInfos[index]; }
 
+    /// The shape resource the extension wraps.
+    nn::g3d::ResShape* getResShape() const { return mResShape; }
+
     /// The display list that holds the shape's instance draw commands.
     agl::DisplayList* getDisplayLists() const { return mDisplayLists; }
 

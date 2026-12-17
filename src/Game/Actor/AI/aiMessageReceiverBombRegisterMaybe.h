@@ -13,8 +13,6 @@ namespace uking::ai {
 /// remembers the manager's user data pointer.
 class MessageReceiverBombRegisterMaybe : public uking::act::MessageReceiverLink {
 public:
-    ~MessageReceiverBombRegisterMaybe() override;
-
     int receive(const ksys::Message& message) override;
 
     /// The user data pointer attached to the registration message. The sender stores a pointer

@@ -24,6 +24,14 @@ protected:
     const int* mTime_s{};
     // static_param at offset 0x30
     const int* mKeepTime_s{};
+    /// Remaining time of the current phase, in frames.
+    // 0x38
+    f32 mTimer{};
+    /// 0 while the attack is growing, 1 while it is being kept, 2 once it has ended.
+    // 0x3c
+    s32 mState{};
 };
+
+KSYS_CHECK_SIZE_NX150(GraveAttack, 0x40);
 
 }  // namespace uking::action
