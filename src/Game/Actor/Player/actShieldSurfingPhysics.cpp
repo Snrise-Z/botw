@@ -34,14 +34,14 @@ struct ShieldSurfingParams {
     u8 _08[0x94 - 0x08];          // 0x08
 
     /// Speed at which the water buoyancy scaling starts to ramp up, in km/h.
-    f32 mBuoyancySpeedMin = 10.0f;     // 0x94
+    f32 mBuoyancySpeedMin = 10.0f;  // 0x94
     /// Speed range over which the water buoyancy scaling ramps up, in km/h.
-    f32 mBuoyancySpeedRange = 40.0f;   // 0x98
+    f32 mBuoyancySpeedRange = 40.0f;  // 0x98
     /// Water buoyancy scale at mBuoyancySpeedMin.
-    f32 mBuoyancyScaleMin = 0.1f;      // 0x9c
+    f32 mBuoyancyScaleMin = 0.1f;  // 0x9c
     /// Water buoyancy scale at mBuoyancySpeedMin + mBuoyancySpeedRange.
-    f32 mBuoyancyScaleMax = 0.7f;      // 0xa0
-    u8 _a4[0xc8 - 0xa4];               // 0xa4
+    f32 mBuoyancyScaleMax = 0.7f;  // 0xa0
+    u8 _a4[0xc8 - 0xa4];           // 0xa4
 
     /// Local pivot where the shield is attached to the character.
     sead::Vector3f mPivot{0.0f, 0.1f, 0.0f};  // 0xc8
@@ -206,9 +206,8 @@ void ShieldSurfingPhysics::calc(ksys::act::PlayerLink* link, ksys::as::ASList* a
     f32 speed_factor =
         (speed * 3600.0f / 1000.0f - sParams.mBuoyancySpeedMin) / sParams.mBuoyancySpeedRange;
     speed_factor = sead::Mathf::clamp(speed_factor, 0.0f, 1.0f);
-    const f32 buoyancy =
-        sParams.mBuoyancyScaleMin +
-        speed_factor * (sParams.mBuoyancyScaleMax - sParams.mBuoyancyScaleMin);
+    const f32 buoyancy = sParams.mBuoyancyScaleMin +
+                         speed_factor * (sParams.mBuoyancyScaleMax - sParams.mBuoyancyScaleMin);
     mRigidBody->setWaterBuoyancyScale(buoyancy);
     mCharacterRigidBody->setWaterBuoyancyScale(buoyancy);
 
@@ -216,13 +215,13 @@ void ShieldSurfingPhysics::calc(ksys::act::PlayerLink* link, ksys::as::ASList* a
     mRigidBody->setGravityFactor(mGravityScale);
     mCharacterRigidBody->setGravityFactor(mGravityScale);
 
-    const f32 max_velocity = (mFlags & 2) ? (sParams.mMaxSpeedKmh * 1000.0f) / 3600.0f
-                                          : 138.88889f;
+    const f32 max_velocity = (mFlags & 2) ? (sParams.mMaxSpeedKmh * 1000.0f) / 3600.0f : 138.88889f;
     mRigidBody->setMaxLinearVelocity(max_velocity);
     mCharacterRigidBody->setMaxLinearVelocity(max_velocity);
 
     auto* physics_system = ksys::phys::System::instance();
-    mGravityVelocity += physics_system->getGravity() * mGravityScale * physics_system->getDeltaTime();
+    mGravityVelocity +=
+        physics_system->getGravity() * mGravityScale * physics_system->getDeltaTime();
 
     if (mFlags & 2)
         calcGroundedMaybe(&info);
@@ -275,7 +274,8 @@ void ShieldSurfingPhysics::calc(ksys::act::PlayerLink* link, ksys::as::ASList* a
 
                 if (!(mFlags & 0x200) && mCounter >= 2) {
                     mCharacterController->setContactAll();
-                    mCharacterController->disableContactLayer(ksys::phys::ContactLayer::EntityWater);
+                    mCharacterController->disableContactLayer(
+                        ksys::phys::ContactLayer::EntityWater);
                     mFlags &= ~0x200;
                 }
 
@@ -304,7 +304,8 @@ void ShieldSurfingPhysics::splitVelocityByGroundNormal(GroundContactInfo* info) 
     mRigidBody->getLinearVelocity(&info->mLinearVelocity);
 
     if ((mFlags & 2) && mGravityVelocity.y > 0.0f && info->mLinearVelocity.y > 0.0f) {
-        info->mLinearVelocity.y = sead::Mathf::max(info->mLinearVelocity.y - mGravityVelocity.y, 0.0f);
+        info->mLinearVelocity.y =
+            sead::Mathf::max(info->mLinearVelocity.y - mGravityVelocity.y, 0.0f);
         mRigidBody->setLinearVelocity(info->mLinearVelocity);
     }
 

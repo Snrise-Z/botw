@@ -67,7 +67,7 @@ public:
         /// Dot product of mVelocityTangent and mBasisZ.
         f32 mTangentDot = 0.0f;  // 0x50
         /// Scaling factor applied to the tangential velocity.
-        f32 mSpeedScale = 1.0f;  // 0x54
+        f32 mSpeedScale = 1.0f;                         // 0x54
         sead::Vector3f mBasisX = sead::Vector3f::zero;  // 0x58
         sead::Vector3f mBasisY = sead::Vector3f::zero;  // 0x64
         sead::Vector3f mBasisZ = sead::Vector3f::zero;  // 0x70
@@ -77,9 +77,9 @@ public:
         sead::Vector3f mShieldAngularVelocity = sead::Vector3f::zero;  // 0x88
         /// Angular velocity to apply to the character's rigid body.
         sead::Vector3f mCharacterAngularVelocity = sead::Vector3f::zero;  // 0x94
-        sead::Matrix34f mTransform = sead::Matrix34f::ident;  // 0xa0
-        f32 mImpulse = 0.0f;                                 // 0xd0
-        sead::Matrix34f mTransform2 = sead::Matrix34f::ident;  // 0xd4
+        sead::Matrix34f mTransform = sead::Matrix34f::ident;              // 0xa0
+        f32 mImpulse = 0.0f;                                              // 0xd0
+        sead::Matrix34f mTransform2 = sead::Matrix34f::ident;             // 0xd4
         /// Set when one of the contacts belongs to an actor with the shield-surf tag.
         bool mHasTaggedContact = false;  // 0x104
         u8 _105[3] = {};                 // 0x105

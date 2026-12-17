@@ -28,8 +28,8 @@ public:
         bool mHighPriority = true;  // 0x18
         bool _19 = false;           // 0x19
         /// Impulse at which the constraint is allowed to break.
-        f32 mBreakImpulse = 10.0f;  // 0x1c
-        bool _20 = true;            // 0x20
+        f32 mBreakImpulse = 10.0f;                      // 0x1c
+        bool _20 = true;                                // 0x20
         sead::Vector3f mPivotA = sead::Vector3f::zero;  // 0x24
         sead::Vector3f mPivotB = sead::Vector3f::zero;  // 0x30
     };
