@@ -73,7 +73,9 @@ protected:
     ButtonList mActiveButtons;   // 0x18
     AnimButton* mCurrentButton;  // 0x28
     AnimButton* mDragButton;     // 0x30
-    u32 mFlags;                  // 0x38
+
+public:
+    u32 mFlags;  // 0x38
 };
 KSYS_CHECK_SIZE_NX150(ButtonGroup, 0x40);
 
