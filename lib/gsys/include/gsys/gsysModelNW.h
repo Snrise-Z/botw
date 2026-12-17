@@ -16,6 +16,10 @@ namespace agl {
 class DrawContext;
 }
 
+namespace nn::util::neon {
+struct MatrixColumnMajor4x4fType;
+}
+
 namespace gsys {
 
 class ModelDynamicEnvInfo;
@@ -112,6 +116,18 @@ protected:
     void Exec(nn::g3d::ICalculateWorldCallback::CallbackArg& arg,
               nn::g3d::WorldMtxManip& world_mtx_manip) override;
 
+public:
+    int getBoneParentIndex(int bone_idx) const override;
+    void clearTexture(int material_idx) override;
+    void setMaterialShaderAssignVariation(int material_idx, ModelEnum::ShaderAssignType assign_type,
+                                          int value) override;
+    void enableReverseCulling(int material_idx, bool enable) override;
+    bool isReverseCullingEnabled(int material_idx) const override;
+    void setLodLevelNum(int lod_level_num) override;
+    void safeGetBoneWorldMatrix(sead::Matrix34f* matrix, int bone_idx) const override;
+    sead::Matrix34f* getBoneWorldMatrixPtr(int bone_idx) const override;
+    void calcBounding() override;
+
 private:
     friend class ModelAutoAnimation;
 
@@ -122,21 +138,21 @@ private:
     u8 mLodLevelNum = 4;          // 0x0d8
     nn::g3d::ModelObj mModelObj;  // 0x0e0
 
-    u8 mFlags = 0;                                   // 0x170
-    u8 mDisplayListDirtyMask = 0;                    // 0x171
-    u8 mBufferNum = 2;                               // 0x172
-    u8 _173 = 0;                                     // 0x173
-    u8 _174 = 0xff;                                  // 0x174
-    u32 _178 = 0;                                    // 0x178
-    ModelRenderUnitNW** mRenderUnits = nullptr;      // 0x180
-    ModelAutoAnimation* mAutoAnimation = nullptr;    // 0x188
-    ModelDynamicEnvInfo* mDynamicEnvInfo = nullptr;  // 0x190
-    void* _198 = nullptr;                            // 0x198
-    void* _1a0 = nullptr;                            // 0x1a0
-    u64 _1a8;                                        // 0x1a8
-    BoneCallbackStorage mBoneCallback;               // 0x1b0
-    agl::GPUMemAddrBase mBlockBuffer;                // 0x1d0
-    nn::gfx::MemoryPool mMemoryPool;                 // 0x1e8
+    mutable u8 mFlags = 0;                                                    // 0x170
+    u8 mDisplayListDirtyMask = 0;                                             // 0x171
+    u8 mBufferNum = 2;                                                        // 0x172
+    u8 _173 = 0;                                                              // 0x173
+    u8 _174 = 0xff;                                                           // 0x174
+    u32 _178 = 0;                                                             // 0x178
+    ModelRenderUnitNW** mRenderUnits = nullptr;                               // 0x180
+    ModelAutoAnimation* mAutoAnimation = nullptr;                             // 0x188
+    ModelDynamicEnvInfo* mDynamicEnvInfo = nullptr;                           // 0x190
+    void* _198 = nullptr;                                                     // 0x198
+    nn::util::neon::MatrixColumnMajor4x4fType* mBoneWorldMtxArray = nullptr;  // 0x1a0
+    u64 _1a8;                                                                 // 0x1a8
+    BoneCallbackStorage mBoneCallback;                                        // 0x1b0
+    agl::GPUMemAddrBase mBlockBuffer;                                         // 0x1d0
+    nn::gfx::MemoryPool mMemoryPool;                                          // 0x1e8
 };
 KSYS_CHECK_SIZE_NX150(ModelNW, 0x308);
 
