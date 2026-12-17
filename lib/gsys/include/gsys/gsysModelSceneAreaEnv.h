@@ -40,7 +40,7 @@ public:
     /// The area environment of one material of the model.
     class AreaEnv {
     public:
-        s32 mPrincipalIndex[5];  // 0x00
+        u32 mPrincipalIndex[5];  // 0x00
         s32 mMaterialIndex;      // 0x14
         u32 mFlags;              // 0x18
         sead::Color4f mColor;    // 0x1c
@@ -70,7 +70,22 @@ public:
     KSYS_CHECK_SIZE_NX150(ShapeWorkList, 0x220);
 
     /// The sampled area environment of a position.
-    class PositionEnv;
+    class PositionEnv {
+    public:
+        /// The index of the first area environment the position resolves to.
+        s32 mAreaEnvIndex0;  // 0x00
+        /// The index of the second area environment the position resolves to.
+        s32 mAreaEnvIndex1;  // 0x04
+        /// The blend factor of the two area environments the position resolves to.
+        f32 mBlend;  // 0x08
+        u32 _0c;     // 0x0c
+        u32 _10;     // 0x10
+        u32 _14;     // 0x14
+        u32 _18;     // 0x18
+        u32 _1c;     // 0x1c
+        u32 _20;     // 0x20
+    };
+    KSYS_CHECK_SIZE_NX150(PositionEnv, 0x24);
 
     ModelSceneAreaEnv();
     virtual ~ModelSceneAreaEnv();
@@ -97,6 +112,8 @@ public:
     void drawDebug(agl::DrawContext* draw_context, const ModelSceneContext& context) const;
 
 private:
+    friend class ModelDynamicEnvInfo;
+
     ModelResource* mModelResource;       // 0x250
     const nn::g3d::ResModel* mResModel;  // 0x258
     void* mOwnedBuffer;                  // 0x260: released when bit 0 of mFlags is set

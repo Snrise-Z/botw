@@ -13,8 +13,10 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+    bool handleMessage_(const ksys::Message& message) override;
 
 protected:
     // static_param at offset 0x1d8
@@ -25,6 +27,10 @@ protected:
     sead::SafeString mMagicUsePartsName_s{};
     // static_param at offset 0x200
     const sead::Vector3f* mSheathOffset_s{};
+    // The remaining AssassinMiddleRoot members are not decompiled yet. This region only keeps the
+    // layout of derived classes correct.
+    /* 0x208 */ u8 _208[0x138];
 };
+KSYS_CHECK_SIZE_NX150(AssassinMiddleRoot, 0x340);
 
 }  // namespace uking::ai
