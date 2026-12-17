@@ -90,7 +90,7 @@ void GuardianMiniChangeWeapon::selectChangeWeaponStep() {
         return;
 
     if (mgr->isCounterState() && mgr->getDamageType() != 12) {
-        const s32 reaction = mgr->getReactionType();
+        const u32 reaction = mgr->getReactionType();
         if (reaction < 3 || (reaction == 3 && mgr->checkDamageFlags(0)))
             startWeaponChangeAS();
         return;
