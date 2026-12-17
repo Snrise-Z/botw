@@ -22,6 +22,8 @@ namespace gsys {
 // calling it, which makes this constructor 16 bytes larger. The constructed objects are identical.
 SnapshotTextureMgr::SnapshotTextureMgr() {}
 
+SnapshotTextureMgr::ExpansionColor::~ExpansionColor() = default;
+
 void SnapshotTextureMgr::updateGPU() {
     if (mEnabled) {
         mLightMapMgr.updateGPU();
