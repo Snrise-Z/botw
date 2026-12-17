@@ -32,40 +32,76 @@ public:
     Element();
     virtual ~Element() = default;
 
-    virtual f32 m4();
-    virtual void m5();
-    virtual s32 m6();
-    virtual bool m7();
-    virtual bool m8(const InitArg& arg);
-    virtual bool m9(const InitArg& arg, res::ASResource* resource, f32 value);
-    virtual bool m10(const InitArg& arg, res::ASResource* resource, f32 value) = 0;
-    virtual void m11(const InitArg& arg, res::ASResource* resource, f32 value);
-    virtual void m12(const InitArg& arg, res::ASResource* resource, f32 value);
-    virtual void m13(const InitArg& arg, res::ASResource* resource, f32 value);
-    virtual void m14();
-    virtual void m15(const InitArg& arg, res::ASResource* resource, f32 value);
-    virtual void m16(const InitArg& arg, res::ASResource* resource, f32 value);
-    virtual void m17();
-    virtual f32 m18();
-    virtual void m19(const InitArg& arg, res::ASResource* resource, f32 value);
-    virtual void m20(const InitArg& arg, res::ASResource* resource, f32 value);
-    virtual void m21(const InitArg& arg, res::ASResource* resource, f32 value);
-    virtual void m22(const InitArg& arg, res::ASResource* resource);
-    virtual s64 m23(const InitArg& arg, res::ASResource* resource);
-    virtual void* m24(const InitArg& arg, res::ASResource* resource);
-    virtual void* m25(const InitArg& arg, res::ASResource* resource);
-    virtual void* m26(const InitArg& arg, res::ASResource* resource);
-    virtual void* m27(const InitArg& arg, res::ASResource* resource);
-    virtual void m28(const InitArg& arg, res::ASResource* resource, f32 value);
-    virtual void m29(const InitArg& arg, res::ASResource* resource, f32 value);
-    virtual s64 m30();
-    virtual s64 m31(const InitArg& arg, res::ASResource* resource);
-    virtual bool m32();
-    virtual s64 m33();
-    virtual void m34();
-    virtual void m35(const InitArg& arg, res::ASResource* resource);
-    virtual void m36();
-    virtual bool m37();
+    /// Returns the element's animation frame.
+    virtual f32 getFrame();
+    /// Looks up an animation by name and sets up its frame range.
+    virtual void loadAnimation();
+    /// Returns the element's slot index, or -1 if it has none.
+    virtual s32 getSlotIndex();
+    /// Like getSlotIndex(), but clamped so that the result is never negative.
+    virtual s32 getIndexOrDefault();
+    /// Initializes the element from its resource. SelectorBase builds the child list and
+    /// EventFlagSelector parses its event flag list.
+    virtual bool init(const InitArg& arg);
+    /// Starts the element. Selectors use it to select a child and start it.
+    virtual bool start(const InitArg& arg, res::ASResource* resource, f32 value);
+    /// Advances the element.
+    virtual bool update(const InitArg& arg, res::ASResource* resource, f32 value) = 0;
+    /// Plays the element. Selectors dispatch it to the selected child; play containers forward it
+    /// to every child.
+    virtual void play(const InitArg& arg, res::ASResource* resource, f32 value);
+    /// Applies the frame carried by @a arg to the element's animation.
+    virtual void applyFrame(const InitArg& arg, res::ASResource* resource, f32 value);
+    /// Applies the rate carried by @a arg to the element's animation.
+    virtual void applyRate(const InitArg& arg, res::ASResource* resource, f32 value);
+    /// Finishes the element.
+    virtual void finish();
+    /// Applies the element's animation to the model.
+    virtual void updateModel(const InitArg& arg, res::ASResource* resource, f32 value);
+    /// Resets the element's animation frame.
+    virtual void resetFrame(const InitArg& arg, res::ASResource* resource, f32 value);
+    /// Sets the element's animation frame.
+    virtual void setFrame();
+    /// Returns the element's frame progress.
+    virtual f32 getFrameProgress();
+    /// Sets the animation rate.
+    virtual void setRate(const InitArg& arg, res::ASResource* resource, f32 value);
+    /// Sets the animation end frame.
+    virtual void setEndFrame(const InitArg& arg, res::ASResource* resource, f32 value);
+    /// Sets the animation loop start frame.
+    virtual void setLoopStartFrame(const InitArg& arg, res::ASResource* resource, f32 value);
+    /// Clears the animation loop flag.
+    virtual void clearLoop(const InitArg& arg, res::ASResource* resource);
+    /// Lifecycle hook; the base implementation does nothing.
+    virtual s64 onLeave(const InitArg& arg, res::ASResource* resource);
+    /// Returns whether the element is ready to play; the base implementation returns true.
+    virtual bool isReady(const InitArg& arg, res::ASResource* resource);
+    /// Returns the element's animation, or nullptr.
+    virtual void* getAnimation(const InitArg& arg, res::ASResource* resource);
+    /// Returns the element's blend factor.
+    virtual f32 getBlendFactor(const InitArg& arg, res::ASResource* resource);
+    /// Returns whether the element has finished.
+    virtual bool isFinished(const InitArg& arg, res::ASResource* resource);
+    /// Adds one of the resource's offsets to @a value.
+    virtual void addOffsetX(const InitArg& arg, res::ASResource* resource, f32 value);
+    /// Adds one of the resource's offsets to @a value.
+    virtual void addOffsetY(const InitArg& arg, res::ASResource* resource, f32 value);
+    /// Returns the index of the next animation slot to play, or -1.
+    virtual s64 getNextIndex();
+    /// Returns the material animation slot index, or -1.
+    virtual s64 getMaterialAnmIndex(const InitArg& arg, res::ASResource* resource);
+    /// Calculates a bone matrix.
+    virtual bool calcBoneMatrix();
+    /// Calculates a bone matrix at the given frame.
+    virtual s64 calcBoneMatrixAtFrame();
+    /// Adds a scaled position offset to the given vector.
+    virtual void addOffset();
+    /// Stops the element.
+    virtual void stop(const InitArg& arg, res::ASResource* resource);
+    /// Appends debug information about the element to the string.
+    virtual void appendDebugInfo();
+    /// Processes the element's animation events.
+    virtual bool processEvents();
 };
 
 // The parameter lists of these virtuals are provisional: only the order and the return types

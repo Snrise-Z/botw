@@ -54,6 +54,12 @@ private:
     int drawEachNode_(ModelRenderCache* cache, const ModelRenderUnitNW* unit, int mesh_index,
                       u32 lod) const;
 
+    /// Draws one shape of the cache. The template parameters select the occlusion query test and
+    /// whether the shape is drawn through its display list or through its sub meshes.
+    template <bool tOcclusionQuery, bool tDisplayList>
+    void drawShape_(agl::DrawContext* draw_context, ModelRenderCache* cache, s32 shape_index,
+                    const agl::cull::OcclusionQuery* query) const;
+
     u8 _08[0x8];  // 0x08
 
 public:
