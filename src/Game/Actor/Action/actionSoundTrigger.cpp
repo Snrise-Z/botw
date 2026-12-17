@@ -48,7 +48,7 @@ bool SoundTrigger::emitSound() {
     // Prefer the sound user of the event that is currently playing.
     if (auto* event = ksys::evt::Manager::instance()->getActiveEvent()) {
         event->getFrameCount();
-        if (auto* xlink_info = ksys::evt::Manager::instance()->__auto8()) {
+        if (auto* xlink_info = ksys::evt::Manager::instance()->getActiveEventXlinkInfo()) {
             auto* effects = xlink_info->getXLink();
             if (effects != nullptr && effects->mSLinkUserInstance != nullptr) {
                 auto* user = static_cast<xlink2::UserInstanceSLink*>(effects->mSLinkUserInstance);

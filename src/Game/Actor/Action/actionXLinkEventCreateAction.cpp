@@ -61,7 +61,7 @@ bool XLinkEventCreateAction::oneShot_() {
     } else if (*mIsTargetDemoSLinkUser_d) {
         // Use the SLink user of the event that is currently playing.
         if (ksys::evt::Manager::instance()->getActiveEvent()) {
-            if (auto* info = ksys::evt::Manager::instance()->__auto8()) {
+            if (auto* info = ksys::evt::Manager::instance()->getActiveEventXlinkInfo()) {
                 auto* effects = info->getXLink();
                 if (effects != nullptr && effects->mSLinkUserInstance != nullptr) {
                     xlink2::Locator locator;

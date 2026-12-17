@@ -119,7 +119,7 @@ void GuardianMoveToTarget::calcMoveDir(uking::act::Guardian::MoveCtl* move,
 
     if (use_nav) {
         nav->mCS.lock();
-        move->mDir = nav->getPosition();
+        move->mDir = nav->getMoveDir();
         nav->mCS.unlock();
 
         nav->mCS.lock();

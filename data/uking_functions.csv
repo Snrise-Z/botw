@@ -75998,7 +75998,7 @@ Address,Quality,Size,Name
 0x0000007100daf80c,O,000076,_ZN4ksys3evt7Manager13patrolPreCalcEv
 0x0000007100daf858,U,001632,ksys::evt::Manager::calc
 0x0000007100dafeb8,U,001556,ksys::evt::Manager::processPendingEvents
-0x0000007100db04cc,O,000008,_ZNK4ksys3evt7Manager8__auto12Ev
+0x0000007100db04cc,O,000008,_ZNK4ksys3evt7Manager11stubbedRet0Ev
 0x0000007100db04d4,O,000004,_ZN4ksys3evt7Manager7stubbedEv
 0x0000007100db04d8,O,000024,_ZN4ksys3evt7Manager19initBeforeStageGenBEv
 0x0000007100db04f0,m,000260,_ZN4ksys3evt7Manager17residentMgrFinishEv
@@ -76023,11 +76023,11 @@ Address,Quality,Size,Name
 0x0000007100db11d4,m,000260,_ZN4ksys3evt7Manager15getStarterActorEPNS_3act5ActorE
 0x0000007100db12d8,O,000140,_ZN4ksys3evt7Manager35getBaseProcLinkForActorOrActiveLinkEPNS_3act5ActorE
 0x0000007100db1364,O,000024,_ZNK4ksys3evt7Manager14hasActiveEventEv
-0x0000007100db137c,U,000076,EventMgr::__auto8
+0x0000007100db137c,U,000076,EventMgr::getActiveEventXlinkInfo
 0x0000007100db13c8,U,001492,EventMgr::actorDebugStuff
 0x0000007100db199c,O,000036,_ZN4ksys3evt7Manager28incrementAliveEventFlowCountEv
 0x0000007100db19c0,U,000028,
-0x0000007100db19dc,U,000048,EventMgr::__auto4
+0x0000007100db19dc,U,000048,EventMgr::isRunning
 0x0000007100db1a0c,O,000120,_ZN4ksys3evt7ManagerD1Ev
 0x0000007100db1a84,U,000004,nullsub_3836
 0x0000007100db1a88,U,000120,
@@ -76041,7 +76041,7 @@ Address,Quality,Size,Name
 0x0000007100db2140,U,000236,EventMgr::__auto3
 0x0000007100db222c,O,000076,_ZNK4ksys3evt7Manager28getActiveEventForEventSystemEv
 0x0000007100db2278,O,000048,_ZN4ksys3evt7Manager30getBaseProcLinkFromActiveEventERKN4sead14SafeStringBaseIcEES6_
-0x0000007100db22a8,U,000152,EventMgr::__auto5
+0x0000007100db22a8,U,000152,EventMgr::getActiveEventActorLink
 0x0000007100db2340,O,000028,_ZN4ksys3evt7Manager23setNoDeleteCurrentActorEb
 0x0000007100db235c,m,000228,_ZN4ksys3evt7Manager22getEventEntryPointNameEPN4sead22BufferedSafeStringBaseIcEE
 0x0000007100db2440,O,000064,_ZN4ksys3evt7Manager16checkEventCancelEv
@@ -76134,7 +76134,7 @@ Address,Quality,Size,Name
 0x0000007100db93d0,O,000036,_ZN4ksys3evt7ContextD0Ev
 0x0000007100db93f4,m,000268,_ZN4ksys3evt7Context18loadChildrenEventsEv
 0x0000007100db9500,O,001600,_ZN4ksys3evt7Context4calcEv
-0x0000007100db9b40,U,000092,evt::Context::x
+0x0000007100db9b40,U,000092,evt::Context::startEventFlow
 0x0000007100db9b9c,U,000544,ksys::evt::Context::findEventIndex
 0x0000007100db9dbc,O,000056,_ZN4ksys3evt7Context18updateEventsStatusEv
 0x0000007100db9df4,O,000056,_ZN4ksys3evt7Context8setFlag4Ev
@@ -83175,8 +83175,8 @@ Address,Quality,Size,Name
 0x0000007100f76314,U,000048,
 0x0000007100f76344,U,000060,
 0x0000007100f76380,U,000616,
-0x0000007100f765e8,U,000172,
-0x0000007100f76694,U,000228,
+0x0000007100f765e8,O,000172,_ZN4ksys4phys16NavMeshCharacter11setPositionERKN4sead7Vector3IfEE
+0x0000007100f76694,O,000228,_ZN4ksys4phys16NavMeshCharacter18setSearchDirectionERKN4sead7Vector3IfEE
 0x0000007100f76778,U,000024,
 0x0000007100f76790,U,000024,
 0x0000007100f767a8,U,000012,
