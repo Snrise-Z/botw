@@ -282,6 +282,7 @@ public:
     const sead::Vector3f& getScale() const { return mScale; }
     sead::Vector3f& getScale() { return mScale; }
     const sead::Vector3f& getCenterPos() const { return mCenterPos; }
+    const sead::Vector3f& getPreviousPos2() const { return mPreviousPos2; }
     const sead::BoundBox3f& getAabb() const { return mAabb; }
     phys::RigidBody* findPhysicsBodyByName(const char* group, const char* body);
     /// Returns the rigid body set with the given name, or nullptr if there is none.

@@ -1,5 +1,6 @@
 #include "KingSystem/ActorSystem/queryCheckJustBeforeEventCancel.h"
 #include <evfl/Query.h>
+#include "KingSystem/Event/evtManager.h"
 
 namespace ksys::act::ai {
 
@@ -7,9 +8,8 @@ CheckJustBeforeEventCancel::CheckJustBeforeEventCancel(const InitArg& arg) : Que
 
 CheckJustBeforeEventCancel::~CheckJustBeforeEventCancel() = default;
 
-// FIXME: implement
 int CheckJustBeforeEventCancel::doQuery() {
-    return -1;
+    return ksys::evt::Manager::instance()->checkJustBeforeEventCancel();
 }
 
 void CheckJustBeforeEventCancel::loadParams(const evfl::QueryArg& arg) {}
