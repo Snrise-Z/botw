@@ -6,6 +6,7 @@
 #include <prim/seadBitFlag.h>
 #include <prim/seadEnum.h>
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
+#include "KingSystem/Utils/Thread/MessageTransceiverId.h"
 
 namespace ksys::act {
 class ActorLinkConstDataAccess;
@@ -89,7 +90,17 @@ public:
 
 private:
     // 0x7c
-    u8 _7c[0x3f0 - 0x7c];
+    u8 _7c[0x1a0 - 0x7c];
+
+public:
+    /// Transceiver id of the actor that runs the boss battle room, i.e. the destination of the
+    /// "rotate the room" messages the boss parts send.
+    // 0x1a0
+    ksys::MesTransceiverId mBossBattleRoomTransceiverId;
+
+private:
+    // 0x1b8
+    u8 _1b8[0x3f0 - 0x1b8];
 
 public:
     /// Ring buffer of packed pairs of entry actor indices (see pushEntryIndexPair).

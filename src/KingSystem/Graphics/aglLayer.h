@@ -35,7 +35,9 @@ class CopyLayerTexture;
 namespace agl::lyr {
 
 class DrawMethod;
+class LayerJob;
 class RenderInfo;
+class Renderer;
 
 /// A rendering layer.
 ///
@@ -76,6 +78,14 @@ public:
     void calc_(const sead::Controller* controller, s32 debugCameraTimer, bool flag);
     void postCalcCommand_();
     bool isRenderingEnabled() const;
+
+    void removeDrawMethodByObject(const void* object);
+
+    void setDisplayType(s32 displayType);
+    void initialize_(sead::Heap* heap);
+
+    void copyCurrentCameraToDebugCamera_();
+    void copyCurrentProjectionToDebugProjection_();
 
     sead::Camera* getRenderCamera() const;
     sead::Projection* getRenderProjection() const;
@@ -128,7 +138,10 @@ public:
     /// The frame buffer that this layer is rendered into.
     sead::LogicalFrameBuffer* mFrameBuffer;  // 0x10
     // 0x18: not decompiled yet.
-    u8 _18[0x18];  // 0x18
+    u8 _18[0x28 - 0x18];  // 0x18
+
+    /// The renderer that owns this layer.
+    Renderer* mRenderer;  // 0x28
 
     /// The viewport that this layer is rendered into.
     sead::Viewport mViewport;  // 0x30
@@ -160,7 +173,14 @@ public:
     s32 mJobWeight;  // 0xa0
 
     // 0xa4: not decompiled yet.
-    u8 _a4[0xe8 - 0xa4];  // 0xa4
+    u8 _a4[0xd0 - 0xa4];  // 0xa4
+
+    /// The job that builds this layer's display list.
+    LayerJob* mDrawJob;  // 0xd0
+    /// The job that builds this layer's sub-display list.
+    LayerJob* mSubDrawJob;  // 0xd8
+    /// The job that calculates this layer's GPU work.
+    LayerJob* mGpuCalcJob;  // 0xe0
 
     /// The name of this layer.
     sead::FixedSafeString<256> mName;  // 0xe8

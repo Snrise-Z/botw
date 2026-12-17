@@ -29,7 +29,13 @@ public:
 
 private:
     /* 0x08 */ BaseProcLink _8;
+    // 0x18: not modelled yet
+    u8 _18[0x50];
+
+public:
+    /// Set while the actor is frozen solid; suspends the actor's awareness.
+    /* 0x68 */ bool mIsFrozen{};
 };
-KSYS_CHECK_SIZE_NX150(AwarenessSourceHolder, 0x18);
+KSYS_CHECK_SIZE_NX150(AwarenessSourceHolder, 0x70);
 
 }  // namespace ksys::act

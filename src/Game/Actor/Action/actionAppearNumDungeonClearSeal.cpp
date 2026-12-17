@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionAppearNumDungeonClearSeal.h"
 
+#include "Game/UI/uiUtils.h"
+
 namespace uking::action {
 
 AppearNumDungeonClearSeal::AppearNumDungeonClearSeal(const InitArg& arg)
@@ -9,6 +11,10 @@ AppearNumDungeonClearSeal::~AppearNumDungeonClearSeal() = default;
 
 bool AppearNumDungeonClearSeal::init_(sead::Heap* heap) {
     return ksys::act::ai::Action::init_(heap);
+}
+
+bool AppearNumDungeonClearSeal::oneShot_() {
+    return uking::ui::appearNumDungeonClearSeal(false);
 }
 
 void AppearNumDungeonClearSeal::loadParams_() {}

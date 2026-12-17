@@ -86,6 +86,8 @@ public:
     void resetInDemo();
     /// Enables the actor's model effect.
     void enableModelEffect() { mFlags.set(Flag::ModelEffect); }
+    /// Disables the actor's model effect.
+    void disableModelEffect() { mFlags.reset(Flag::ModelEffect); }
     void clothVisibleStuff_0(s32 setting);
     /// Copies the cloth visibility setting of @a other to this instance.
     void copyClothVisibilitySetting(InstanceSet* other);
