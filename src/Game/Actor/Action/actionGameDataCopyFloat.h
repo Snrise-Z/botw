@@ -10,6 +10,7 @@ public:
     explicit GameDataCopyFloat(const InitArg& arg);
     ~GameDataCopyFloat() override;
 
+    bool oneShot_() override;
     bool init_(sead::Heap* heap) override;
     void loadParams_() override;
 

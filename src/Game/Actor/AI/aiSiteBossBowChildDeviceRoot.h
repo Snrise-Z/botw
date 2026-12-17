@@ -53,7 +53,7 @@ protected:
     /// The ID of this child device; passed to the children and reported to the root AI.
     /* 0x50 */ s32 mCount = -1;
     /* 0x54 */ bool mIsReflectAmongChild{};
-    /* 0x55 */ bool mIsIgnoreHightOffset{};
+    /* 0x55 */ bool mIsIgnoreHeightOffset{};
     /// Whether the weak point was disabled by a message and therefore has to be re-enabled.
     /* 0x56 */ bool mIsWeakPointDisabled{};
     /* 0x58 */ sead::Vector3f mTargetPos{};

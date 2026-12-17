@@ -142,7 +142,8 @@ protected:
     /* 0x110 */ ksys::Timer mCautionTimer;
     /// Counts down before the prey picks a new roaming destination.
     /* 0x11c */ ksys::Timer mRoamTimer;
-    /* 0x128 */ ksys::Timer mTimer128;
+    /// Limits how often the awareness sensor range may be changed.
+    /* 0x128 */ ksys::Timer mAwarenessRangeTimer;
     /* 0x134 */ ksys::Timer mTargetLostTimer;
     /* 0x140 */ ksys::Timer mNewFoodTimer;
     /* 0x14c */ ksys::Timer mTargetAttentionTimer;
@@ -152,21 +153,28 @@ protected:
 
     /// Link to the food item the prey is interested in.
     /* 0x170 */ ksys::act::BaseProcLink mFoodLink;
-    /* 0x180 */ bool mFlag180{};
+    /// Whether the prey starts by waiting at its locator before it begins to roam.
+    /* 0x180 */ bool mIsLocator{};
     /// Whether the prey should force itself to flee when the sandstorm signal is active.
     /* 0x181 */ bool mForceEscape{};
     /// Whether another actor told the prey to escape through a force-escape signal.
     /* 0x182 */ bool mIsReceivedForceEscapeSignal{};
     /// Whether the prey is currently being ridden by an enemy.
     /* 0x183 */ bool mIsRiddenByEnemy{};
-    /* 0x184 */ bool mFlag184{};
+    /// Alternates which kind of threat source the prey searches for when none is found.
+    /* 0x184 */ bool mThreatSourceToggle{};
     /* 0x185 */ u8 _185[3];
-    /* 0x188 */ s32 mInt188{};
-    /* 0x18c */ s16 mShort18c{};
+    /// Index of the name source used to identify the item found near the player.
+    /* 0x188 */ s32 mItemSearchAttempt{};
+    /// Whether the awareness sensor range was overridden and still has to be restored.
+    /* 0x18c */ bool mAwarenessRangeScaled{};
+    /// Whether the prey was already in the turn-around child when it entered it again.
+    /* 0x18d */ bool mWasInTurnAroundChild{};
     /* 0x18e */ bool mEnvWaitActive{};
     /* 0x18f */ u8 _18f[1];
 
-    /* 0x190 */ sead::Vector3f mPosition190;
+    /// Position the prey must stay near during the battle state.
+    /* 0x190 */ sead::Vector3f mBattleStartPos;
     /* 0x19c */ u8 _19c[0x2c];
 
     /// Sends notices to other actors about the target the prey is watching.
@@ -176,7 +184,8 @@ protected:
     /* 0x240 */ u8 _240[8];
     /// Link to the actor the prey is currently targeting.
     /* 0x248 */ ksys::act::BaseProcLink mTargetLink;
-    /* 0x258 */ ksys::Timer mTimer258;
+    /// Gates the predator link update used while roaming.
+    /* 0x258 */ ksys::Timer mPredatorLinkTimer;
     /* 0x264 */ ksys::Timer mTargetReactionTimer;
     /// Whether the prey treats positive (non-enemy) actors as attackers.
     /* 0x270 */ bool mIsPositiveAttacker{};

@@ -279,6 +279,7 @@ public:
 protected:
     friend class ModelProceduralShape;
     friend class ModelRenderUnit;
+    friend class ModelUnitDrawArray;
 
     /// Culls the render units that belong to one view of this model unit.
     template <bool B0, bool B1, bool B2, bool B3>
