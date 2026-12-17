@@ -39,6 +39,21 @@ bool isEventDemo006_0Active();
 /// Returns whether the currently active event is Demo000_0, Demo001_0 or Demo002_0.
 bool isActiveEventDemo000Or001Or002();
 
+/// Returns whether the active event requests that non-demo members are paused.
+bool isActiveEventPauseNonDemoMembers();
+
+/// Returns whether the active event is playing.
+bool isActiveEventPlaying();
+
+/// Returns whether the active event's flow is a movie.
+bool isActiveEventMovie();
+
+/// Returns whether the active event uses the timeline flow.
+bool eventMgrIsActiveEventTimeline();
+
+/// Returns false. Its purpose is unclear; it is only called by GameScene::genStage.
+bool returnFalse(ksys::act::Actor* actor);
+
 /// Asks the event manager to start the event @a event_name at its entry point @a entry_point on
 /// behalf of @a actor. The arguments are not used when the actor is null.
 bool callEvent(ksys::act::Actor* actor, const sead::SafeString& event_name,
@@ -77,5 +92,13 @@ bool callCookingDemo(ksys::act::Actor* actor, CookItem* cook_item, CookItem* coo
 /// parameters.
 bool callDemo005_0(ksys::act::Actor* actor, const sead::SafeString& warp_dest_map_name,
                    const sead::SafeString& warp_dest_pos_name);
+
+/// Starts the warp demo Demo616_0 for @a actor, storing the warp destination in the event's order
+/// parameters.
+bool callDemo616_0(ksys::act::Actor* actor, const sead::SafeString& warp_dest_map_name,
+                   const sead::SafeString& warp_dest_pos_name);
+
+/// Starts the Demo007_1 event asynchronously for @a actor.
+bool callDemo007_1(ksys::act::Actor* actor);
 
 }  // namespace uking::event
