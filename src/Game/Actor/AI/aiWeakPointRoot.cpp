@@ -63,16 +63,16 @@ void WeakPointRoot::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32
             continue;
 
         sead::Vector3f end = info->mPosition;
-        if (!info->mDamageSourceLink.hasProc())
+        if (!info->mAttackerLink.hasProc())
             return;
 
         ksys::act::ActorLinkConstDataAccess accessor;
-        ksys::act::acquireActor(&info->mDamageSourceLink, &accessor);
+        ksys::act::acquireActor(&info->mAttackerLink, &accessor);
 
         sead::Vector3f start = accessor.getActorMtx().getTranslation();
         if (accessor.hasTag(0x19f6c13a)) {
-            // The arrow moves with the game clock; lead the start of the ray cast by one frame so
-            // that the check uses where the arrow was before it hit the weak point.
+            // The attacker actor has this tag: lead the ray start by one frame using its
+            // velocity.
             const f32 delta = ksys::VFR::instance()->getDeltaFrame();
             const sead::Vector3f& velocity = ksys::act::acc::getVelocity(accessor);
             start.x -= velocity.x * delta;
@@ -91,8 +91,7 @@ void WeakPointRoot::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32
         query.setRigidBody(actor->getMainBody());
         query.worldRayCast(ksys::phys::ContactLayerType::Entity);
 
-        // If the ray hit something other than the weak point, the arrow was blocked and the hit
-        // must not damage the weak point.
+        // The ray hit something, but not the rigid body that was specified: clear the hit.
         if (!query.hasHitSpecifiedRigidBody() && query.hasHit()) {
             *a1 = 0;
             *a2 = 0;
