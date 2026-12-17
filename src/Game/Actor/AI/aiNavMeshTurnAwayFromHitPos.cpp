@@ -61,7 +61,7 @@ void NavMeshTurnAwayFromHitPos::findClearTurnDir() {
     dir.normalize();
 
     if (dir.isNan()) {
-        dir = nav_mesh->getPosition();
+        dir = nav_mesh->getMoveDir();
         dir.negate();
     }
 

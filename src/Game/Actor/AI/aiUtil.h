@@ -396,6 +396,17 @@ bool applyGroundMaterialToModelMaybe(ksys::act::Actor* actor, bool is_in_ground,
 /// The body (0x71005e2b48) has not been decompiled yet; only its signature is known.
 bool canBreakRemoteBomb(ksys::act::Actor* actor);
 
+/// Sets the actor's sandstorm, awareness and alert flags to @a in_sandstorm, @a aware and
+/// @a alert respectively. The body (0x7100500b50) has not been decompiled yet; only its signature
+/// is known.
+void setThreeActorFlagBits(ksys::act::ai::ActionBase* ai, bool in_sandstorm, bool aware,
+                           bool alert);
+
+/// If a player body hit of @a ai's actor is charging, writes the angle to it to @a out_angle.
+/// Returns whether such a body hit was found. The body (0x710036550c) has not been decompiled yet;
+/// only its signature is known.
+bool getAngleToChargingPlayerBodyHit(ksys::act::ai::ActionBase* ai, f32* out_angle);
+
 }  // namespace uking::ai
 
 /// Returns whether the point @a pos is visible from the current look-at camera within @a radius.
