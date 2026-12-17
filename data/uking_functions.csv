@@ -79770,7 +79770,7 @@ Address,Quality,Size,Name
 0x0000007100e8f1c0,U,000744,
 0x0000007100e8f4a8,U,000216,_ZN4ksys4phys20NavMeshBodyRigidBodyC1Ev
 0x0000007100e8f580,O,000004,_ZN4ksys4phys7UserTagD2Ev
-0x0000007100e8f584,U,000012,phys::UserTagEx::m4
+0x0000007100e8f584,U,000012,ksys::phys::NavMeshBodyRigidBodyUserTag::onBodyShapeChanged
 0x0000007100e8f590,O,000112,_ZNK4ksys4phys7UserTag27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x0000007100e8f600,O,000092,_ZNK4ksys4phys7UserTag18getRuntimeTypeInfoEv
 0x0000007100e8f65c,O,000004,_ZN4ksys4phys7UserTagD0Ev
