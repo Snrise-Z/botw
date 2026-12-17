@@ -73,7 +73,7 @@ public:
 
     void setEnable(bool enable);
 
-    void calc_(const sead::Controller* controller, s32 displayType, bool param);
+    void calc_(const sead::Controller* controller, s32 debugCameraTimer, bool flag);
     void postCalcCommand_();
     bool isRenderingEnabled() const;
 

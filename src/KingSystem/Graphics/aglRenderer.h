@@ -38,8 +38,8 @@ class Renderer : public sead::hostio::Node {
 public:
     Renderer() {
         mField468 = 0;
-        mField46c = 0;
-        mField470 = 0;
+        mJobIndexUpperBound = 0;
+        mJobIndexLowerBound = 0;
     }
     virtual ~Renderer();
 
@@ -112,14 +112,18 @@ private:
     mutable u32 mFlags = 0xc2c;                                     // 0x1b8
     u8 mState = 0;                                                  // 0x1bc
     /// Set while the debug camera toggle input is being tracked.
-    u8 mDebugCameraToggleFlag = 0;            // 0x1bd
-    u8 mField1be = 0;                         // 0x1be
-    u8 _1bf[1];                               // 0x1bf
-    DrawMethod* mField1c0[5];                 // 0x1c0
-    sead::FixedSizeJQ mJobQueues[4];          // 0x1e8
-    s32 mField468;                            // 0x468
-    s32 mField46c;                            // 0x46c
-    u32 mField470;                            // 0x470
+    u8 mDebugCameraToggleFlag = 0;  // 0x1bd
+    /// The number of display lists that a layer may store; passed to RenderDisplay::initialize.
+    u8 mDisplayListNumPerLayer = 0;  // 0x1be
+    u8 _1bf[1];                      // 0x1bf
+    /// The callbacks that are registered with the renderer; see setCallback().
+    DrawMethod* mCallbacks[5];        // 0x1c0
+    sead::FixedSizeJQ mJobQueues[4];  // 0x1e8
+    s32 mField468;                    // 0x468
+    /// A layer job with an index up to this bound goes into the second job queue.
+    s32 mJobIndexUpperBound;  // 0x46c
+    /// A layer job with an index above this bound goes into the first job queue.
+    s32 mJobIndexLowerBound;                  // 0x470
     u8 _474[0x478 - 0x474];                   // 0x474
     sead::CriticalSection mCriticalSection;   // 0x478
     s32 mDebugCameraState = 0;                // 0x4b8
@@ -132,11 +136,15 @@ private:
     u8 mDisplayMode = 0;                      // 0x4d8
     u8 mDebugCameraToggled = 0;               // 0x4d9
     u8 mFrameCount = 0;                       // 0x4da
-    bool mCalcInterval = true;                // 0x4db
-    bool mJobGranularity = true;              // 0x4dc
-    bool mField4dd = false;                   // 0x4dd
-    bool mField4de = true;                    // 0x4de
-    u8 _4df[0x4f0 - 0x4df];                   // 0x4df
+    /// The number of frames between two calcCommand/calcGPU/draw calls.
+    u8 mCalcInterval = 1;  // 0x4db
+    /// The job granularity that is set on every job queue.
+    u8 mJobGranularity = 1;  // 0x4dc
+    /// The color target index that the frame buffers are allocated with.
+    u8 mColorTargetIndex = 0;  // 0x4dd
+    /// The depth target index that the frame buffers are allocated with.
+    u8 mDepthTargetIndex = 1;  // 0x4de
+    u8 _4df[0x4f0 - 0x4df];    // 0x4df
 };
 KSYS_CHECK_SIZE_NX150(Renderer, 0x4f0);
 
