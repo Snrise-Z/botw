@@ -44,6 +44,44 @@ PosTrackerUploader::~PosTrackerUploader() {
 
 SEAD_SINGLETON_DISPOSER_IMPL(PosTrackerUploader)
 
+void PosTrackerUploader::calc() {
+    if (!mNexCS.tryLock())
+        return;
+
+    if (mNgsFacade)
+        nn::nex::Scheduler::getInstance()->Dispatch(0xffffffff, 0);
+
+    if (mUploadDone) {
+        NexThread* thread = mNexThread;
+        thread->mCS.lock();
+        const bool isNetworkAvailable = thread->mIsNetworkAvailable;
+        thread->mCS.unlock();
+
+        const bool isConnected = mNgsFacade->IsConnected().IsSuccess();
+        if (!isNetworkAvailable || !isConnected) {
+            mUploadDone = false;
+            if (mProtocolCallContext->mState == 1)
+                mProtocolCallContext->Cancel();
+            {
+                const auto lock = sead::makeScopedLock(mCallbackCS);
+                mStatus = 2;
+                mCallback = nullptr;
+            }
+        }
+    }
+
+    {
+        const auto lock = sead::makeScopedLock(mCallbackCS);
+        if (mCallback)
+            (this->*mCallback)();
+    }
+
+    if (mNgsFacade)
+        nn::nex::Scheduler::getInstance()->Dispatch(0xffffffff, 0);
+
+    mNexCS.unlock();
+}
+
 // NON_MATCHING: the success return value and the interval store are emitted in the opposite order.
 bool PosTrackerUploader::initHeaps(sead::Heap* heap, s32 interval_hours) {
     mNexHeap = sead::ExpHeap::tryCreate(0x100000, "NexHeap", heap, 8,
@@ -353,8 +391,6 @@ bool PosTrackerUploader::initNexThread() {
     return true;
 }
 
-// NON_MATCHING: the two qResult success checks are emitted as a sign test instead of a compare
-// against the success marker function, and the final return value is masked to a bool.
 bool PosTrackerUploader::doUpload2(const nn::account::NetworkServiceAccountId& id,
                                    const char* token) {
     mProtocolCallContext->Reset();
@@ -370,8 +406,10 @@ bool PosTrackerUploader::doUpload2(const nn::account::NetworkServiceAccountId& i
     while (mProtocolCallContext->mState == 1)
         sead::Thread::sleep(sead::TickSpan::makeFromMilliSeconds(100));
 
-    if (!mProtocolCallContext->mResult.IsSuccess())
-        return mNgsFacade->GetLastLoginNnResult();
+    if (!mProtocolCallContext->mResult.IsSuccess()) {
+        mNgsFacade->GetLastLoginNnResult();
+        return false;
+    }
 
     return true;
 }
@@ -437,8 +475,7 @@ bool PosTrackerUploader::doUpload3() {
     return true;
 }
 
-// NON_MATCHING: the stored qResult copy uses a larger stack frame and the success check is
-// emitted as a sign test instead of a compare against the success marker function.
+// NON_MATCHING: the stored qResult copy is given its own stack slot, leaving the frame larger.
 bool PosTrackerUploader::cleanUpNex() {
     if (mDataStoreClient) {
         if (mDataStoreClient->mCredentials)

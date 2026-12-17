@@ -120,6 +120,7 @@ target_sources(uking PRIVATE
   aiBehaviorFactories.cpp
   IceMakerMgr.cpp
   IceMakerMgr.h
+  MagneComponent.cpp
   MagneComponent.h
   aiActionFactories.cpp
   aiActionFactories.h
@@ -154,6 +155,7 @@ target_sources(uking PRIVATE
   actPriestBossMetaAIUnit.h
   actWeapon.cpp
   actWeapon.h
+  actWeaponChemicalEnergy.h
   IceMakerMgr_UnknownBase2.h
   TravelerRoute.h
 )

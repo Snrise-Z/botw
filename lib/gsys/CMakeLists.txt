@@ -78,6 +78,7 @@ add_library(gsys OBJECT
   include/gsys/gsysModelSceneShadow.h
   include/gsys/gsysModelSceneStatistics.h
   include/gsys/gsysModelShaderArchive.h
+  include/gsys/gsysModelShaderAttributeData.h
   include/gsys/gsysModelShaderHolder.h
   include/gsys/gsysModelShaderVariationKey.h
   include/gsys/gsysModelSharedResource.h
@@ -156,9 +157,11 @@ add_library(gsys OBJECT
   include/nn/g3d/ResShaderProgram.h
   include/nn/g3d/ResShadingModel.h
   include/nn/g3d/ResShape.h
+  include/nn/g3d/ResShapeView.h
   include/nn/g3d/ResSkeletalAnimData.h
   include/nn/g3d/SkeletalAnimObj.h
   include/nn/g3d/SkeletonData.h
+  include/nn/g3d/SkeletonObjView.h
   include/nn/g3d/SubMeshRange.h
   src/gsys/gsysApplicationPackage.cpp
   src/gsys/gsysApplicationPackageInfo.cpp
