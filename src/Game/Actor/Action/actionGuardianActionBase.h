@@ -17,7 +17,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Returns the actor that this action controls, if it is an enemy.
+    uking::act::Enemy* getGuardian();
+    /// Returns the guardian that this action controls, if any.
     uking::act::Guardian* getGuardianActor();
+    /// Returns the movement controller of the guardian that this action controls, if any.
     uking::act::GuardianMoveBase* getGuardianMoveController();
 
 protected:
