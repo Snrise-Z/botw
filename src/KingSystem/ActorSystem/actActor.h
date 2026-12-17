@@ -331,7 +331,7 @@ public:
     void setModelDrawEnabled(bool enabled);
 
     /// Forwards the event join request @a request to the actor's connected actors.
-    void x_17(void* request);
+    void forwardEventJoinRequestToConnectedActors(void* request);
 
     /// Sets the amount of the actor's model effect (used by warp effects).
     void setModelEffectAmount(f32 value);
@@ -393,7 +393,7 @@ public:
     void preWakeUp(BaseProc::SleepWakeReason reason);
     virtual s32 getMaxLife();
     /// Returns the actor this actor is attached to, or null if there is none.
-    virtual Actor* m31();
+    virtual Actor* getAttachedActor();
     virtual void m32();
     virtual void m33();
     virtual void m34();
