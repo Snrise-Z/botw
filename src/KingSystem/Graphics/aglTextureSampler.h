@@ -3,6 +3,8 @@
 #include <basis/seadTypes.h>
 #include <driver/aglNVNsampler.h>
 #include <thread/seadAtomic.h>
+#include <thread/seadThread.h>
+#include <time/seadTickSpan.h>
 
 #include "KingSystem/Utils/Types.h"
 #include "common/aglTextureData.h"
@@ -22,6 +24,9 @@ public:
     ~TextureSampler() = default;
 
     void applyTextureData(const TextureData& texture_data);
+
+    /// Releases the GPU memory block backing the texture.
+    void deleteGPUMemBlock() { mTextureData.deleteGPUMemBlock(); }
 
 private:
     driver::NVNsampler_ mSampler;  // 0x000
@@ -48,8 +53,27 @@ private:
     u8 mCompSelDirty;               // 0x164
     const char* mDebugLabel;        // 0x168
 
+    void initRegs_(u32 flags) const;
+
 public:
     void setDirtyFlag(u32 flag) { mDirtyFlags.fetchOr(flag); }
+
+    void markCompSelDirty() { mCompSelDirty |= 4; }
+
+    /// Applies any pending sampler state, waiting for a concurrent update to finish first.
+    void update() {
+        const u32 flags = mDirtyFlags.fetchOr(0x80000000);
+        if (flags & 0x7fffffff) {
+            if (flags & 0x80000000) {
+                while (mDirtyFlags.load() & 0x80000000)
+                    sead::Thread::sleep(sead::TickSpan::makeFromMicroSeconds(1));
+            } else {
+                initRegs_(flags);
+            }
+        }
+
+        mDirtyFlags.store(0);
+    }
 };
 
 KSYS_CHECK_SIZE_NX150(TextureSampler, 0x170);
