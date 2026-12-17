@@ -22,7 +22,7 @@ void SimpleBeamExplode::enter_(ksys::act::ai::InlineParamPack* params) {
         chemical->setElementState(0, 3, false, true, false);
 
     if (auto* physics = mActor->getPhysics())
-        physics->sub_7100FBB29C();
+        physics->applyRigidBodyParams();
 
     if (mMainBody) {
         mMainBody->setTransform(mActor->getMtx());
