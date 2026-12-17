@@ -2,6 +2,7 @@
 
 #include <container/seadListImpl.h>
 #include <container/seadOffsetList.h>
+#include <container/seadPtrArray.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadCriticalSection.h>
 #include "KingSystem/Resource/resResource.h"
@@ -31,7 +32,7 @@ public:
     /// Listens for the release of the texture handles bound to the model.
     class TextureListener : public TextureHandleListener {
     public:
-        explicit TextureListener(ModelResource* owner) : _18(owner) {}
+        explicit TextureListener(ModelResource* owner) : mOwner(owner) {}
         ~TextureListener() override;
 
         // XXX: Not decompiled yet; declared so that the vtable layout matches the original.
@@ -40,11 +41,13 @@ public:
         virtual void m4_();
 
     private:
-        ModelResource* _18;  // 0x18
-        u64 _20 = 0;         // 0x20
-        u64 _28 = 0;         // 0x28
-        u64 _30 = 0;         // 0x30
-        u64 _38 = 0;         // 0x38
+        ModelResource* mOwner;  // 0x18
+        /// Links the owning resource into ResourceMgrTask's tex unit list; registerTexUnit
+        /// inserts this node.
+        sead::ListNode mTexUnitNode;  // 0x20
+        /// Pointers collected from FUN_7100fe83ec and consumed when the texture binding handles
+        /// are cleared.
+        sead::PtrArrayImpl mTexUnits;  // 0x30
     };
     KSYS_CHECK_SIZE_NX150(TextureListener, 0x40);
 
@@ -62,22 +65,36 @@ public:
     void removeTextureHandle(u32 key);
 
 private:
-    u8 mX40 = 1;                                        // 0x40
-    u8 mX41 = 0;                                        // 0x41
-    u8 _42[6];                                          // 0x42
-    void* mX48 = nullptr;                               // 0x48
+    /// Texture state of the resource, stored in a 3-bit field. The undecompiled functions assign
+    /// exactly one of these values (clearing the other two bits) and test the individual bits.
+    enum class State : u8 {
+        Invalid = 0,
+        Released = 1,
+        Idle = 2,
+        InUse = 4,
+    };
+
+    State mState : 3;             // 0x40
+    u8 mReserved : 5;             // 0x40 (initialised to zero and never touched)
+    bool mTexturesInUse = false;  // 0x41
+    u8 _42[6];                    // 0x42
+    sead::Heap* mHeap = nullptr;  // 0x48
     gsys::ModelResource* mGsysModelResource = nullptr;  // 0x50
-    void* mX58 = nullptr;                               // 0x58
-    sead::ListImpl mX60;                                // 0x60
-    sead::CriticalSection mX78{
+    /// Shader callback the model resource forwards its IModelShaderCallback overrides to.
+    gsys::IModelShaderCallback* mShaderCallback = nullptr;  // 0x58
+    /// Intrusive list of texture binding nodes; guarded by mTextureBindingsCS.
+    sead::ListImpl mTextureBindings;  // 0x60
+    sead::CriticalSection mTextureHandlesCS{
         nullptr, sead::IDisposer::HeapNullOption::DoNotAppendDisposerIfNoHeapSpecified};  // 0x78
-    sead::CriticalSection mXB8{
+    sead::CriticalSection mTextureBindingsCS{
         nullptr, sead::IDisposer::HeapNullOption::DoNotAppendDisposerIfNoHeapSpecified};  // 0xb8
-    sead::CriticalSection mXF8{
+    sead::CriticalSection mTextureHandleRefsCS{
         nullptr, sead::IDisposer::HeapNullOption::DoNotAppendDisposerIfNoHeapSpecified};  // 0xf8
-    sead::OffsetList<TextureHandleListEntry> mX138;                                       // 0x138
-    sead::OffsetList<TextureHandleListEntry> mX150;                                       // 0x150
-    TextureListener mTextureListener{this};                                               // 0x168
+    /// Texture handles created for the model's material texture names, keyed by name hash.
+    sead::OffsetList<TextureHandleListEntry> mTextureHandles;  // 0x138
+    /// Reference-counted texture handles used by texture bindings.
+    sead::OffsetList<TextureHandleListEntry> mTextureHandleRefs;  // 0x150
+    TextureListener mTextureListener{this};                       // 0x168
 };
 KSYS_CHECK_SIZE_NX150(ModelResource, 0x1a8);
 

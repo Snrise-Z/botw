@@ -1,6 +1,9 @@
 #pragma once
 
+#include <prim/seadSafeString.h>
+
 #include "Game/Actor/Action/actionForkAttackWithWeaponOrWithout.h"
+#include "Game/Actor/actASEvents.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -23,6 +26,13 @@ protected:
     const int* mAttackType_s{};
     // static_param at offset 0x58
     const bool* mIsImpulseLarge_s{};
+    // static_param at offset 0x60
+    sead::SafeString mExcludeAtkName0_s{};
+    // static_param at offset 0x70
+    sead::SafeString mExcludeAtkName1_s{};
+    // 0x80
+    uking::act::ASEvents mASEvents;
 };
+KSYS_CHECK_SIZE_NX150(ForkSeqNoWeaponAttack, 0xd0);
 
 }  // namespace uking::action
