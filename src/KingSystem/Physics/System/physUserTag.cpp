@@ -15,6 +15,6 @@ void UserTag::onBodyShapeChanged(RigidBody* body) {}
 
 void UserTag::m5() {}
 
-void UserTag::m7(RigidBody* rigid_body, int a) {}
+void UserTag::onInvalidParameter(RigidBody* rigid_body, int code) {}
 
 }  // namespace ksys::phys

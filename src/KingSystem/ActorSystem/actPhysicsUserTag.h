@@ -25,7 +25,7 @@ public:
     void onBodyShapeChanged(phys::RigidBody* body) override;
     void m5() override;
     const sead::SafeString& getName() const override;
-    void m7(phys::RigidBody* rigid_body, int a) override;
+    void onInvalidParameter(phys::RigidBody* rigid_body, int code) override;
     const sead::SafeString& getName(phys::RigidBody* rigid_body) const override;
 
 private:
