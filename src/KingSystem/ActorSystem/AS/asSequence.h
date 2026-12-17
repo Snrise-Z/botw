@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <prim/seadSafeString.h>
 
 namespace ksys::as {
 
@@ -25,11 +26,15 @@ public:
     /// Sets the frame of the sequence's animation.
     void setFrame(f32 frame);
 
+    /// Returns the name of the AS assigned to this sequence, or an empty string if no animation
+    /// object is bound.
+    const sead::SafeString& getASName() const;
+
 private:
     void* mSkeletalAnm = nullptr;  // 0x00
     void* _8 = nullptr;            // 0x08
     f32 _10 = 1.0f;                // 0x10
-    void* _18 = nullptr;           // 0x18
+    void* mAnimObj = nullptr;      // 0x18
     void* _20 = nullptr;           // 0x20
     void* _28 = nullptr;           // 0x28
     f32 _30 = 1.0f;                // 0x30
