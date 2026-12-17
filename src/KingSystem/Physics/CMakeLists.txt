@@ -1,4 +1,5 @@
 target_sources(uking PRIVATE
+    CharacterController/physCharacterController.cpp
     CharacterController/physCharacterController.h
     CharacterController/physCharacterControllerContactListener.cpp
     CharacterController/physCharacterControllerContactListener.h

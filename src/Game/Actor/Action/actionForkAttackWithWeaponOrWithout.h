@@ -28,4 +28,8 @@ protected:
     const bool* mIsHammer_s{};
 };
 
+/// Returns the attack sensor attribute flags derived from the action's attack intensity and its
+/// guard/heavy flags.
+s32 getAttackSensorAttrFlags(const ForkAttackWithWeaponOrWithout* action);
+
 }  // namespace uking::action

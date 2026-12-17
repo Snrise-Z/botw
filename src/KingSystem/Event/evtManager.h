@@ -91,6 +91,9 @@ public:
     EventXlinkInfo* __auto8() const;
     bool hasActiveEvent() const;
 
+    /// Returns whether the active event uses the timeline flow.
+    bool isActiveEventTimeline() const;
+
     /// Returns the proc link of the active event's "Argument" (or "Current") actor, if any.
     act::BaseProcLink* __auto5();
 
