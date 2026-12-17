@@ -38,6 +38,9 @@ class EnemyDamageStatus;
 class EnemyNavCostModifier;
 class RideableBase;
 
+/// Returns the attack power that @a actor's enemy parameters specify.
+s32 getEnemyAtkPower(ksys::act::Actor* actor);
+
 class Enemy : public CombatActor {
     SEAD_RTTI_OVERRIDE(Enemy, CombatActor)
 public:
