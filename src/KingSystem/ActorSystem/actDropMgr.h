@@ -49,10 +49,6 @@ public:
     /// Returns false if the actor must not drop anything or already has a drop entry.
     bool createDropsWithHandles(Actor* actor);
 
-    /// Returns whether the drop entry for @a actor has no pending drop actors yet, or true if the
-    /// actor has no drop entry at all.
-    bool isReadyToCreateDrops(Actor* actor);
-
     /// Returns a handle list node to the manager's free list.
     void freeNode(DropHandleList::Node* node);
 

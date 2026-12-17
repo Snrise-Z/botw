@@ -83,53 +83,6 @@ void DropMgr::freeNode(DropHandleList::Node* node) {
     mCriticalSectionA.unlock();
 }
 
-// NON_MATCHING: codegen only: the entry search loops are lowered as pointer walks rather than
-// recomputing each entry address from the index, and the critical section is locked once instead of
-// being re-entered for the first search.
-DropHandleList* DropMgr::acquireHandlesForActor(Actor* actor) {
-    mCriticalSectionB.lock();
-
-    for (s32 i = 0; i < 32; ++i) {
-        if (mEntries.mEntries[i].mLink.hasProcById(actor)) {
-            mCriticalSectionB.unlock();
-            return nullptr;
-        }
-    }
-
-    for (s32 i = 0; i < 32; ++i) {
-        Entry& entry = mEntries.mEntries[i];
-        if (entry.mLink.hasProc())
-            continue;
-
-        entry.mLink.acquire(actor, false);
-        // Free any nodes left over from the entry's previous user.
-        if (!entry.mHandles.isEmpty())
-            entry.mHandles.~DropHandleList();
-        mCriticalSectionB.unlock();
-        return &entry.mHandles;
-    }
-
-    mCriticalSectionB.unlock();
-    return nullptr;
-}
-
-// NON_MATCHING: codegen only: the entry search loop is lowered as a pointer walk rather than
-// recomputing each entry address from the index.
-bool DropMgr::isReadyToCreateDrops(Actor* actor) {
-    mCriticalSectionB.lock();
-
-    for (s32 i = 0; i < 32; ++i) {
-        Entry& entry = mEntries.mEntries[i];
-        if (entry.mLink.hasProcById(actor)) {
-            mCriticalSectionB.unlock();
-            return entry.mHandles.hasNoPendingProcs();
-        }
-    }
-
-    mCriticalSectionB.unlock();
-    return true;
-}
-
 // NON_MATCHING: codegen only: the actor position components are loaded together and stored with
 // paired stores, and the drop tables are zeroed after the position has been read.
 bool DropMgr::createDropsWithHandles(Actor* actor) {

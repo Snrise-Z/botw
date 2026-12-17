@@ -32,8 +32,6 @@ public:
     /// Adds the node to the front of the list.
     void pushFront(Node* node);
 
-    bool isEmpty() const { return mHead == nullptr; }
-
     /// Deletes every proc in the list and returns the nodes to the drop manager.
     void deleteProcs(Actor* actor, bool set_matrix);
 
