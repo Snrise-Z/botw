@@ -13,6 +13,8 @@ public:
 
     void loadParams_() override;
 
+    void playGuardShockAS() override;
+
 protected:
     // static_param at offset 0xa8
     const int* mASSlot_s{};
