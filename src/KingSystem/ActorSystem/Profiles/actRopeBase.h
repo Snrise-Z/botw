@@ -22,16 +22,17 @@ public:
 
     void preDelete2_(const BaseProc::PreDeleteArg& arg) override;
 
-    /// Notifies the actors at both ends of the rope that it is about to be disconnected.
-    virtual void notifyEndActorsMaybe() {}
-    /// Cancels a magnesis grab on the rope.
+    /// Notifies the rope's end actors that the rope has ended. @a end_index selects the end:
+    /// 0 or 1 notify the actors of that end, a negative value notifies both.
+    virtual void notifyEndActorsMaybe(s32 end_index) {}
+    /// Cancels a Magnesis grab on the rope.
     virtual void cancelMagneGrab() {}
     /// Looks for a contact point of the rope's first rope body and writes the rigid body that the
     /// rope is touching, the contact position and the (normalised) velocity of the other body into
     /// the out parameters.
     /// @return whether a contact point was found.
-    virtual bool getContactInfoMaybe(phys::RigidBody** out_body, sead::Vector3f* out_pos,
-                                     sead::Vector3f* out_vel);
+    virtual bool getImpactInfo(phys::RigidBody** out_body, sead::Vector3f* out_pos,
+                               sead::Vector3f* out_vel);
 
     /// Returns whether the rope has been cut.
     bool isCut() const { return mIsCut; }

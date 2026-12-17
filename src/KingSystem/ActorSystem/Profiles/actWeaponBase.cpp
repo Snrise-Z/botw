@@ -50,7 +50,7 @@ bool WeaponBase::isParentPlayer() {
 bool WeaponBase::resetEquipState() {
     if (!isDamageCalcDelegatedToParent())
         return false;
-    if (isUnequipping())
+    if (isStateUnequipping())
         return false;
 
     mState = 0;
@@ -74,35 +74,35 @@ bool WeaponBase::isDropPending() {
     return mDropPending;
 }
 
-bool WeaponBase::hasBindMyNodeName() {
+bool WeaponBase::hasParamMaybe(const sead::SafeString& name) {
     return false;
 }
 
-void WeaponBase::setActiveFlag(bool on) {
+void WeaponBase::setEquipFlagMaybe(bool on) {
     mFlags.changeBit(0, on);
 }
 
-bool WeaponBase::isActiveFlagSet() {
+bool WeaponBase::isEquipFlagSetMaybe() {
     return mFlags.isOnBit(0);
 }
 
-bool WeaponBase::releaseModel() {
+bool WeaponBase::isMagneGrabbed() {
     return false;
 }
 
-bool WeaponBase::canBePickedUp() {
+bool WeaponBase::isAlwaysFalseMaybe() {
     return false;
 }
 
-bool WeaponBase::isDrawn() {
+bool WeaponBase::isFlagMaybe() {
     return false;
 }
 
-bool WeaponBase::isParentHolding() {
+bool WeaponBase::isParentRespawnFadedOutMaybe() {
     return false;
 }
 
-bool WeaponBase::isParentHoldingDrawnWeapon() {
+bool WeaponBase::isFlagForDeleteMaybe() {
     return false;
 }
 
@@ -204,7 +204,7 @@ bool WeaponBase::applyDrop() {
             masterSwordReturnToForest();
 
         setVelocity(mDropVelocity);
-        showModel();
+        resetModelFlagsMaybe();
         result = false;
     } else if (mDropFromHand) {
         if (mThrowWithRawVelocity)
@@ -215,7 +215,7 @@ bool WeaponBase::applyDrop() {
         onThrown();
         mDropFromHand = false;
         mThrowWithRawVelocity = false;
-        showModel();
+        resetModelFlagsMaybe();
 
         if (!isParentPlayer()) {
             result = false;
@@ -239,7 +239,7 @@ bool WeaponBase::applyDrop() {
         }
 
         setVelocity(mDropVelocity);
-        showModel();
+        resetModelFlagsMaybe();
         sead::Vector3f vel = mDropVelocity;
         result = drop_(pos, vel, false);
     }

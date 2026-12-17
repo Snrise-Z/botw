@@ -62,6 +62,9 @@ protected:
     /// Reads the goal position of the nav mesh search while holding the nav mesh character's
     /// lock.
     bool getFoundPathPosLockedMaybe(sead::Vector3f* out);
+    /// Reads the position of the result of the last nav mesh search while holding the nav mesh
+    /// character's lock.
+    bool getSearchResultPosLockedMaybe(sead::Vector3f* out);
 
     /// Makes the "見まわす" child look around.
     void changeToLookAround();

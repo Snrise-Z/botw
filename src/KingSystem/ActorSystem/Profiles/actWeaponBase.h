@@ -154,28 +154,40 @@ public:
     /// Resets the weapon to the equipped state (state 0) when the damage calculation has been
     /// delegated to the parent and the weapon is not unequipping.
     virtual bool resetEquipState();
-    /// @return whether the weapon has been thrown (and not yet re-equipped or dropped).
+    /// @return whether the weapon has been thrown (and not yet released).
+    /// The Weapon override tests the thrown flag, which onThrown sets and onReleased clears; the
+    /// base stub always returns false.
     virtual bool isThrown();
     virtual bool isBowChargeActive();
-    /// @return whether the weapon is equipped (state 0).
-    virtual bool isEquipped();
+    /// @return whether the attachment state is 0 (equipped).
+    virtual bool isStateEquippedMaybe();
+    /// @return whether the parent actor is responsible for this weapon's damage calculation.
+    /// @note Not to be confused with the unrelated Weapon virtual of the same name (0x71002f1abc),
+    /// which also tests the attachment state and the parent actor.
     virtual bool isDamageCalcDelegatedToParent();
+    /// @return whether a drop of this weapon is pending.
     virtual bool isDropPending();
-    virtual bool isUnequipping();
-    /// @return whether the weapon is held by its parent actor (state 2).
-    virtual bool isHeldByState();
-    /// @return whether the weapon is detached from its parent actor (state 3).
-    virtual bool isDetached();
-    /// @return whether the weapon is attached to its parent actor (state 4).
-    virtual bool isAttached();
+    /// @return whether the attachment state is 1 (unequipping).
+    /// @note This is the base-only state test; the weapon-specific unequipping check is
+    /// @ref isUnequipping.
+    virtual bool isStateUnequipping();
+    /// @return whether the attachment state is 2 (held).
+    virtual bool isStateHeldMaybe();
+    /// @return whether the attachment state is 3 (the parent link has been cleared).
+    virtual bool isStateUnattachedMaybe();
+    /// @return whether the attachment state is 4 (the parent link has been acquired).
+    virtual bool isStateAttachedMaybe();
     /// @return whether the weapon was dropped from the hand of its parent actor.
     virtual bool isDropFromHand();
-    virtual bool isThrowRequested();
-    /// @return whether the weapon should be treated as unequipping: either it is unequipping, or
-    /// it is held while the parent's action sequence is playing the unequip animation.
-    virtual bool isUnequippingMaybe();
+    /// @return whether the extra drop request flag (mDropFlag) is set.
+    virtual bool isDropFlagMaybe();
+    /// @return whether the weapon is unequipping (the Weapon override checks the weapon's own
+    ///         unequipping state instead of the attachment state).
+    virtual bool isUnequipping();
     virtual bool isParentGuardianMini();
-    virtual bool hasBindMyNodeName();
+    /// @return whether the weapon's type-specific parameter object exists and @a name is
+    ///         non-empty.
+    virtual bool hasParamMaybe(const sead::SafeString& name);
     /// Writes the name of the node this weapon should be bound to into @a out and returns whether
     /// a node name could be determined.
     virtual bool getBindMyNodeName(sead::BufferedSafeString* out);
@@ -183,17 +195,24 @@ public:
     /// Applies a queued drop request (see the request* helpers) and detaches the weapon.
     virtual bool applyDrop();
     virtual void detachFromParent();
-    virtual bool attachToParent();
-    /// Sets the WeaponBase-only flag (bit 0 of mFlags); its exact meaning is not known yet.
-    virtual void setActiveFlag(bool on);
-    virtual bool isActiveFlagSet();
-    virtual bool isActiveEventDemo000To002();
-    virtual bool releaseModel();
+    virtual void setNodeNameMaybe();
+    /// Sets or clears bit 0 of the weapon's flag word.
+    virtual void setEquipFlagMaybe(bool on);
+    /// @return whether bit 0 of the weapon's flag word is set.
+    virtual bool isEquipFlagSetMaybe();
+    /// Same as uking::event::isActiveEventDemo000Or001Or002(); the Weapon override tail-jumps to
+    /// it.
+    virtual bool isActiveEventDemo000Or001Or002();
+    /// @return whether the weapon is currently grabbed by Magnesis.
+    /// The Weapon override forwards to its Magnesis component; the base stub returns false.
+    virtual bool isMagneGrabbed();
     virtual void onPickedUp();
     virtual void onThrown();
     virtual void onReleased();
     virtual void setThrowVelocity(sead::Vector3f& vec);
-    virtual bool canBePickedUp();
+    /// @note The name only describes the implementation (the stub returns false); the purpose is
+    /// unknown.
+    virtual bool isAlwaysFalseMaybe();
     virtual bool isWeaponOnGround();
     virtual bool isBgGroundHit();
     virtual bool isPlayerControlled();
@@ -213,8 +232,14 @@ public:
     using Actor::getScale;
     /// Writes the scale the weapon is displayed with into @a out_scale. The default is unscaled.
     virtual void getScale(sead::Vector3f& out_scale);
-    virtual bool isDrawn();
-    virtual bool isParentHolding();
+    /// @return a flag byte of the weapon (read by the Weapon override); the base stub always
+    ///         returns false.
+    /// @note The name only describes the implementation; what the flag means is unknown.
+    virtual bool isFlagMaybe();
+    /// @return whether the parent player is fading out for a respawn; the Weapon override
+    ///         tail-calls PlayerBase::isRespawnFadedOutMaybe after checking the parent is the
+    ///         player.
+    virtual bool isParentRespawnFadedOutMaybe();
     virtual bool hasHoldOffsetChanged();
     virtual void onHolderDeleteRequested();
     virtual void updateLifeAndSetBrokenFlag();
@@ -231,7 +256,9 @@ public:
     /// @return whether the extra actor (quiver) spawned by spawnExtraActor2 is needed for
     ///         @a holder.
     virtual bool shouldSpawnExtraActor2(Actor* holder);
-    virtual bool isParentHoldingDrawnWeapon();
+    /// @note The name is a guess: the Weapon override only checks that the parent is the player,
+    /// that its weapon type is 1 and that the weapon in the parent's first weapon slot is active.
+    virtual bool isFlagForDeleteMaybe();
     virtual void getParentWeaponAffectRotOffsetShield();
     virtual void getParentWeaponAffectTransOffsetShield();
     virtual void getParentWeaponAffectRotOffsetBow();
@@ -249,9 +276,8 @@ protected:
     void onEnterDelete_() override;
 
     // Helpers that are not part of the public interface.
-    /// Makes the weapon's model visible again and re-enables depth-shadow rendering when the
-    /// weapon leaves the player's hands.
-    void showModel();
+    /// Clears the actor's deleted/invisible flags and resets the model's render flags.
+    void resetModelFlagsMaybe();
 
 public:
     // Used by actions that only hold a plain Actor pointer.
@@ -269,14 +295,18 @@ public:
     /* 0x8d8 */ sead::FixedSafeString<32> _8d8;
     /// The velocity to give the weapon when it is released.
     /* 0x910 */ sead::Vector3f mDropVelocity{0, 0, 0};
+    /// The equipment slot index of the weapon while it is equipped; -1 if not equipped.
     /* 0x91c */ s32 mEquipIndex = -1;
-    /// Attachment state: 1 while unequipping, 2 while held, 0xff while not attached.
+    /// Attachment state: 0 while equipped, 1 while unequipping, 2 while held,
+    /// 3 once the parent link has been cleared, 4 once the parent link has been acquired,
+    /// 0xff while not attached.
     /* 0x920 */ u8 mState = 0xff;
     /// Set while the parent actor is responsible for this weapon's damage calculation.
     /* 0x921 */ bool mDamageCalcDelegatedToParent = false;
     /// Drop request flags, filled in by the request*Drop helpers and read by applyDrop().
     /* 0x922 */ bool mDropFromHand = false;
-    /* 0x923 */ bool mThrowRequested = false;
+    /// Extra drop request flag; read by isDropFlagMaybe().
+    /* 0x923 */ bool mDropFlag = false;
     /* 0x924 */ bool mDropSpins = false;
     /* 0x925 */ bool mDropPending = false;
     /// The position the weapon is snapped to when dropped.
@@ -287,8 +317,10 @@ public:
     /* 0x938 */ BaseProcLink mParentLink;
     /* 0x948 */ BaseProcLink _948;
     /* 0x958 */ BaseProcLink mExtraActorLink;
-    /* 0x968 */ sead::FixedSafeString<32> _968;
-    /* 0x9a0 */ sead::FixedSafeString<32> _9a0;
+    /// Node name the weapon is bound to while it is equipped (not held).
+    /* 0x968 */ sead::FixedSafeString<32> mEquipNodeName;
+    /// Node name the weapon is bound to while it is held.
+    /* 0x9a0 */ sead::FixedSafeString<32> mHoldNodeName;
     /* 0x9d8 */ u64 _9d8 = 0;
     /* 0x9e0 */ u64 _9e0 = 0;
     /* 0x9e8 */ u64 _9e8 = 0;

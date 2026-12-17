@@ -1,5 +1,7 @@
 #include "Game/Actor/Action/actionOpenItemCategory.h"
 
+#include "KingSystem/GameData/gdtCommonFlagsUtils.h"
+
 namespace uking::action {
 
 OpenItemCategory::OpenItemCategory(const InitArg& arg) : ksys::act::ai::Action(arg) {}
@@ -12,6 +14,11 @@ bool OpenItemCategory::init_(sead::Heap* heap) {
 
 void OpenItemCategory::loadParams_() {
     getDynamicParam(&mCategory_d, "Category");
+}
+
+bool OpenItemCategory::oneShot_() {
+    ksys::gdt::setFlag_IsOpenItemCategory(true, *mCategory_d, false);
+    return true;
 }
 
 }  // namespace uking::action
