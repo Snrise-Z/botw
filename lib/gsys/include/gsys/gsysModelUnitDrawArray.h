@@ -39,6 +39,9 @@ private:
     void initialize_(ModelUnit* unit, const CreateArg& arg, sead::Heap* heap,
                      sead::Heap* debug_heap);
 
+    /// Rebuilds the draw units after the model was edited.
+    void reset_();
+
     ModelRenderUnitNW* createModelRenderUnitNW_(int shape_index, sead::Heap* heap);
     bool createLocalLightMapObj(sead::Heap* heap);
 
