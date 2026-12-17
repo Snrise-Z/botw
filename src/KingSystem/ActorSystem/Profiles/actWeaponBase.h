@@ -221,13 +221,15 @@ public:
     /// The velocity to give the weapon when it is released.
     /* 0x910 */ sead::Vector3f mDropVelocity{0, 0, 0};
     /* 0x91c */ s32 _91c = -1;
-    /// Attachment state: 1 while unequipping, 2 while held, 0xff while not attached.
+    /// Attachment state: 0 while equipped, 1 while unequipping, 2 while held,
+    /// 3 once the parent link has been cleared, 0xff while not attached.
     /* 0x920 */ u8 mState = 0xff;
     /// Set while the parent actor is responsible for this weapon's damage calculation.
     /* 0x921 */ bool mDamageCalcDelegatedToParent = false;
     /// Drop request flags, filled in by the request*Drop helpers and read by m199_drop().
     /* 0x922 */ bool mDropFromHand = false;
-    /* 0x923 */ bool _923 = false;
+    /// Extra drop request flag; read by isDropFlagMaybe().
+    /* 0x923 */ bool mDropFlag = false;
     /* 0x924 */ bool mDropSpins = false;
     /* 0x925 */ bool mDropPending = false;
     /// The position the weapon is snapped to when dropped.
@@ -238,8 +240,10 @@ public:
     /* 0x938 */ BaseProcLink mParentLink;
     /* 0x948 */ BaseProcLink _948;
     /* 0x958 */ BaseProcLink mExtraActorLink;
-    /* 0x968 */ sead::FixedSafeString<32> _968;
-    /* 0x9a0 */ sead::FixedSafeString<32> _9a0;
+    /// Node name the weapon is bound to while it is equipped (not held).
+    /* 0x968 */ sead::FixedSafeString<32> mEquipNodeName;
+    /// Node name the weapon is bound to while it is held.
+    /* 0x9a0 */ sead::FixedSafeString<32> mHoldNodeName;
     /* 0x9d8 */ u64 _9d8 = 0;
     /* 0x9e0 */ u64 _9e0 = 0;
     /* 0x9e8 */ u64 _9e8 = 0;

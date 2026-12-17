@@ -25,8 +25,10 @@ public:
     virtual void notifyEndActorsMaybe() {}
     /// Cancels a Magnesis grab on the rope.
     virtual void cancelMagneGrab() {}
-    /// Returns impact information for the rope (contact actor, position and velocity).
-    virtual void getImpactInfo();
+    /// Writes the actor and the position and velocity of the rope's first contact point into
+    /// @a out_actor, @a out_pos and @a out_vel.
+    /// @return whether a contact point was found.
+    virtual bool getImpactInfo(Actor** out_actor, sead::Vector3f* out_pos, sead::Vector3f* out_vel);
 
     /// Returns whether the rope has been cut.
     bool isCut() const { return mIsCut; }
