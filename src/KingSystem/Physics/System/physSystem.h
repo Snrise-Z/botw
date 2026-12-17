@@ -63,6 +63,7 @@ class System {
 public:
     float getDeltaTime() const { return mDeltaTime; }
     float getGravityScale() const { return mGravityScale; }
+    const sead::Vector3f& getGravity() const { return mGravity; }
     float getTimeFactor() const { return mTimeFactor; }
     ContactMgr* getContactMgr() const { return mContactMgr; }
     StaticCompoundMgr* getStaticCompoundMgr() const { return mStaticCompoundMgr; }
