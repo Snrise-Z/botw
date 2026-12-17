@@ -34,7 +34,7 @@ public:
 
     /// Removes the rope's rigid bodies from the world.
     /// The body (0x7100ecde98) has not been decompiled yet; only its signature is known.
-    void sub_7100ECDE98();
+    void removeRigidBodiesFromWorld();
 
     /// Tears down the rope's physics constraints. The body (0x7100eced04) has not been
     /// decompiled yet; only its signature is known.
