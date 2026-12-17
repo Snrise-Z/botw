@@ -12,8 +12,10 @@ class Actor;
 class ActorLinkConstDataAccess;
 
 /// Interface used to access the player actor from systems that must not depend on the player
-/// classes. The concrete implementation is provided by the player actor; only the virtuals used by
-/// other subsystems are named here, the remaining ones are unknown for now.
+/// classes. The concrete implementation is provided by the player actor. The virtuals that have a
+/// caller in this repo are named after the PlayerBase/Player overrides they dispatch to; the rest
+/// are named from the concrete implementation's vtable and are provisional because nothing here
+/// calls them.
 class PlayerLink {
 public:
     virtual bool getActorViaAccessor(ActorLinkConstDataAccess* accessor);
