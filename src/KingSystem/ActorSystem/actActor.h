@@ -646,7 +646,9 @@ public:
     /// Asks the drop manager to create this actor's drops.
     void createDrops(bool x, bool y);
 
-    void xlinkEventOn(s32 event, bool x, bool y);
+    /// Sets the XLink property @a event to @a value on both the ELink and the SLink user
+    /// instance. Unless @a force is true, the property is only set if it is already assigned.
+    void xlinkEventOn(s32 event, bool value, bool force);
 
     void nullsub_4648();
     void nullsub_4649();  // Some kind of logging which has been excluded from the build?
