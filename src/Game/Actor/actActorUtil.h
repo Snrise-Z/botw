@@ -619,6 +619,16 @@ void addChemicalToWorld(ksys::chm::Object* obj);
 /// The body (0x7100e502b8) has not been decompiled yet; only its signature is known.
 bool isActorSpeedAboveOne(HeldState* state);
 
+/// Makes @a actor eat the actor named @a name; the name is the same-group name of the eaten
+/// actor.
+/// The body (0x7100e80bcc) has not been decompiled yet; only its signature is known.
+void onEatActor(ksys::act::Actor* actor, const sead::SafeString& name);
+
+/// Emits the horse soothe XLink on @a actor if it is a rideable, using @a name as the name of the
+/// actor that was eaten.
+/// The body (0x7100e80d18) has not been decompiled yet; only its signature is known.
+void emitSootheXLinkIfRidden(ksys::act::Actor* actor, const sead::SafeString& name);
+
 }  // namespace uking::act
 
 namespace ksys::act {
