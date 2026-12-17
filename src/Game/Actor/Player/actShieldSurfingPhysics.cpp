@@ -76,9 +76,9 @@ void fadeSLink(xlink2::HandleSLink& handle, s32 fade) {
 
 namespace uking::act {
 
-// NON_MATCHING: the member initialisers and the contact layers are emitted in a different order,
-// an extra callee-saved register is needed and the stack frame is laid out differently; only
-// register allocation and instruction scheduling differ.
+// NON_MATCHING: the stores of the default member values are scheduled differently (adjacent
+// stores are paired differently) and the zero/up vectors are loaded through one shared base
+// register; only instruction scheduling and register allocation differ.
 ShieldSurfingPhysics::ShieldSurfingPhysics(ksys::phys::RigidBody* rigid_body,
                                            ksys::phys::RigidBody* character_rigid_body,
                                            ksys::phys::ContactPointInfo* contact_point_info,
@@ -101,8 +101,9 @@ ShieldSurfingPhysics::~ShieldSurfingPhysics() {
     fadeSLink(mBumpSound, -1);
 }
 
-// NON_MATCHING: the constraint parameter initialisers are emitted in a different order; only
-// register allocation and instruction scheduling differ.
+// NON_MATCHING: the initialisers of the constraint parameters are emitted in a different order
+// and the zero pivot vectors are loaded through a single base register; only instruction
+// scheduling and register allocation differ.
 ShieldSurfingPhysics* ShieldSurfingPhysics::make(ksys::phys::InstanceSet* instance,
                                                  sead::Heap* heap) {
     auto* rigid_body_set = instance->findBodyGroupByName("Player");
@@ -130,8 +131,9 @@ void ShieldSurfingPhysics::free(ShieldSurfingPhysics* physics) {
     delete physics;
 }
 
-// NON_MATCHING: the field resets are emitted in a different order and the stack frame is laid
-// out differently; only register allocation, stack layout and instruction scheduling differ.
+// NON_MATCHING: the stores of the reset field values are scheduled differently (adjacent stores
+// are paired differently and the inertia vector is materialised with separate stores); only
+// instruction scheduling and register allocation differ.
 void ShieldSurfingPhysics::start(f32 friction_scale) {
     mFrictionScale = friction_scale;
     mFrictionScale2 = 1.0f;
@@ -172,11 +174,12 @@ void ShieldSurfingPhysics::start(f32 friction_scale) {
     mSteepGroundNormal = sead::Vector3f::ey;
     mMaxContactHeight = 0.0f;
     mStrongImpact = 0;
-    mImpactNormal = sead::Vector3f::zero;
+    mImpactNormal = sead::Vector3f::ey;
     mFlags = (mFlags & ~0x3ff) | 0x101;
     mHorizontalMoveDir = sead::Vector3f::zero;
     mCounter = 0;
 
+    // Value 2 has no named enumerator in ksys::act::MotionType (which only defines 0, 1, 3).
     mCharacterController->setMotionType(static_cast<ksys::act::MotionType>(2));
     mCharacterController->mFlags2.resetBit(3);
 
@@ -185,9 +188,9 @@ void ShieldSurfingPhysics::start(f32 friction_scale) {
     mConstraint->enable();
 }
 
-// NON_MATCHING: the scratch contact state is placed at a different stack offset and the physics
-// tuning constants are materialised from a different address; only register allocation, stack
-// layout and instruction scheduling differ.
+// NON_MATCHING: the scratch GroundContactInfo is placed at a different stack offset and the
+// velocity clamp and its constant loads are scheduled differently; only instruction scheduling,
+// register allocation and stack layout differ.
 void ShieldSurfingPhysics::calc(ksys::act::PlayerLink* link, ksys::as::ASList* as_list) {
     if ((mFlags & 0x201) != 1)
         return;
@@ -233,10 +236,13 @@ void ShieldSurfingPhysics::calc(ksys::act::PlayerLink* link, ksys::as::ASList* a
     sead::Vector3f character_velocity;
     mRigidBody->getLinearVelocity(&character_velocity);
     character_velocity += mCharacterController->mGravity * physics_system->getDeltaTime();
+    mRigidBody->setGravityFactor(0.0f);
+    mCharacterRigidBody->setGravityFactor(0.0f);
 
     const sead::Vector3f& dir = mCharacterController->mLinearVelocity;
     const f32 dot = character_velocity.dot(dir);
-    const f32 clamped = sead::Mathf::min(dot, mCharacterController->mMaxSpeed);
+    const f32 clamped =
+        sead::Mathf::clamp(dot, -sead::Mathf::maxNumber(), mCharacterController->mMaxSpeed);
     character_velocity = character_velocity - dir * dot + dir * clamped;
     mRigidBody->setLinearVelocity(character_velocity);
 
@@ -298,8 +304,8 @@ void ShieldSurfingPhysics::calc(ksys::act::PlayerLink* link, ksys::as::ASList* a
 }
 
 // NON_MATCHING: the velocity projection is computed with the multiplication operands swapped and
-// the zero-vector stores are grouped differently; only register allocation and instruction
-// scheduling differ.
+// the zero-vector stores of the scratch state are scheduled differently; only instruction
+// scheduling and register allocation differ.
 void ShieldSurfingPhysics::splitVelocityByGroundNormal(GroundContactInfo* info) {
     mRigidBody->getLinearVelocity(&info->mLinearVelocity);
 

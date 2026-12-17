@@ -152,15 +152,15 @@ private:
     /* 0xcc */ f32 mStuckTimer = 0.0f;
     /// Constraint connecting the shield to the character.
     /* 0xd0 */ ksys::phys::BAndSCs* mConstraint = nullptr;
-    /* 0xd8 */ sead::Vector3f mGroundNormal = sead::Vector3f::zero;
-    /* 0xe4 */ sead::Vector3f mSteepGroundNormal = sead::Vector3f::zero;
+    /* 0xd8 */ sead::Vector3f mGroundNormal = sead::Vector3f::ey;
+    /* 0xe4 */ sead::Vector3f mSteepGroundNormal = sead::Vector3f::ey;
     /* 0xf0 */ sead::Vector3f mVelocity = sead::Vector3f::zero;
     /* 0xfc */ sead::Vector3f mPosition = sead::Vector3f::zero;
     /* 0x108 */ f32 mMaxContactHeight = 0.0f;
-    /* 0x10c */ u32 mField10c = 0;
+    /* 0x10c */ u32 _10c;
     /* 0x110 */ ksys::phys::LayerMaskBuilder mLayerMaskBuilder;
     /* 0x128 */ u32 mStrongImpact = 0;
-    /* 0x12c */ sead::Vector3f mImpactNormal = sead::Vector3f::zero;
+    /* 0x12c */ sead::Vector3f mImpactNormal = sead::Vector3f::ey;
     /* 0x138 */ ksys::phys::MaterialMask mMaterialMask;
     /// Friction scale requested by start().
     /* 0x150 */ f32 mFrictionScale = 1.0f;
