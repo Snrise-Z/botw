@@ -1,6 +1,6 @@
 #include "Game/Actor/Action/actionEventOpenMessageTips.h"
 
-#include "Game/Actor/Action/actionEventOpenMessageTipsData.h"
+#include "Game/Actor/Action/actionMessageTipsGuideData.h"
 #include "KingSystem/System/UI/UI.h"
 
 namespace uking::action {
