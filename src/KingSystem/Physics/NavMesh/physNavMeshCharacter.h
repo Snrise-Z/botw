@@ -65,6 +65,14 @@ public:
         return state;
     }
 
+    /// Returns the failure type of the last nav mesh path search while holding the lock.
+    u8 getFailureType() const {
+        mCS.lock();
+        const u8 type = mFailureType;
+        mCS.unlock();
+        return type;
+    }
+
     /// The low 16 bits hold the id of the nav mesh data queried for the current ground.
     u32 getNavMeshInfo() const { return mNavMeshInfo; }
 
@@ -173,11 +181,14 @@ private:
     sead::Vector3f mGoalDir;     // 0x284
     u8 _290[0x294 - 0x290];      // 0x290
     u8 mState;                   // 0x294
-    u8 _295[0xf];                // 0x295
-    volatile u32 mNavMeshInfo;   // 0x2a4
-    f32 mSearchRadius;           // 0x2a8
-    f32 mSearchRadiusScale;      // 0x2ac
-    u8 _2b0[0xc];                // 0x2b0
+    u8 _295;                     // 0x295
+    /// The type of the failure that made the character enter the failed state.
+    u8 mFailureType;            // 0x296
+    u8 _297[0x2a4 - 0x297];     // 0x297
+    volatile u32 mNavMeshInfo;  // 0x2a4
+    f32 mSearchRadius;          // 0x2a8
+    f32 mSearchRadiusScale;     // 0x2ac
+    u8 _2b0[0xc];               // 0x2b0
 
 public:
     /// Desired movement speed, applied when bit 10 of mFlags is processed.
