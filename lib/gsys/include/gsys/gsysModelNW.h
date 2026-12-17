@@ -139,6 +139,7 @@ public:
     void setLodLevelNum(int lod_level_num) override;
     void safeGetBoneWorldMatrix(sead::Matrix34f* matrix, int bone_idx) const override;
     sead::Matrix34f* getBoneWorldMatrixPtr(int bone_idx) const override;
+    void calcBoundAABB(sead::BoundBox3f* aabb, bool calc_skinned) const override;
     void calcBounding() override;
     void forceCalcDrawSetup() override;
     bool isDefaultRenderOptionEnabled(int material_idx,
