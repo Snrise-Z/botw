@@ -154,7 +154,7 @@ void Indicator::acquireActors() {
         if (actor == nullptr)
             continue;
 
-        act::BaseProc* proc = Manager::sub_7100FD5848(actor->name, actor->instance_name);
+        act::BaseProc* proc = Manager::findNearestActor(actor->name, actor->instance_name);
         if (proc != nullptr) {
             if (actor->is_actor == 1) {
                 actor->link.acquire(proc, false);
@@ -165,7 +165,7 @@ void Indicator::acquireActors() {
         if (actor->has_far) {
             s = actor->name;
             s.append("_Far");
-            proc = Manager::sub_7100FD5848(s, actor->instance_name);
+            proc = Manager::findNearestActor(s, actor->instance_name);
             if (proc != nullptr) {
                 if (actor->is_actor == 1) {
                     actor->link.acquire(proc, false);
@@ -175,13 +175,13 @@ void Indicator::acquireActors() {
     }
 }
 
-const IndicatorActor* Indicator::sub_7100FD54E4(int idx) const {
+const IndicatorActor* Indicator::getActor(int idx) const {
     if (actors.size() < 1 || idx < 0 || idx >= actors.size())
         return nullptr;
     return actors[idx];
 }
 
-const IndicatorActor* Indicator::sub_7100FD5518(int idx) const {
+const IndicatorActor* Indicator::getLocation(int idx) const {
     if (locations.size() < 1 || idx < 0 || idx >= locations.size())
         return nullptr;
     return locations[idx];

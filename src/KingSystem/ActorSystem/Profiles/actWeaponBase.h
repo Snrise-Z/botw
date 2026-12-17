@@ -148,7 +148,7 @@ public:
     virtual bool m185();
     virtual bool m186();
     virtual bool m187();
-    virtual bool m188();
+    virtual bool isUnequipping();
     virtual bool m189();
     virtual bool m190();
     virtual bool m191();

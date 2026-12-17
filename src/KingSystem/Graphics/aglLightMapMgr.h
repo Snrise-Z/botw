@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadBuffer.h>
 #include <environment/aglEnvObjBuffer.h>
 #include <math/seadMatrix.h>
 
@@ -19,6 +20,31 @@ class EnvObjMgr;
 }  // namespace env
 
 namespace lght {
+
+/// One light map of the light map manager. The real class lives in Nintendo's agl library, so
+/// only the fields used by the decompiled callers are declared here.
+class LightMap {
+public:
+    /// Returns the light map index the sub entry \a index maps to. Entry 0 is the light map
+    /// itself, the higher entries address its sub light maps.
+    s32 getIndex(s32 index) const {
+        if (index == 0)
+            return mLightMapIndex;
+        return mSubLightMaps[index - 1]->mLightMapIndex;
+    }
+
+    u8 _00[0x178];
+    /// The light map this one is grouped under; null when the light map is a root.
+    LightMap* mParent;  // 0x178
+    u8 _180[0x428 - 0x180];
+    u8 mFlags;          // 0x428
+    u8 mLightMapIndex;  // 0x429
+    u8 _42a[0x7d0 - 0x42a];
+    /// The sub light maps of this light map.
+    LightMap** mSubLightMaps;  // 0x7d0
+    u8 _7d8[0xa30 - 0x7d8];
+};
+KSYS_CHECK_SIZE_NX150(LightMap, 0xa30);
 
 /// The light map manager. The real class lives in Nintendo's agl library, which is not part of
 /// this repository, so only the interface and the size the decompiled callers need are declared
@@ -49,8 +75,10 @@ public:
     void updateViewGPU(s32 view_index, bool force, const sead::Matrix34f& view_mtx) const;
     void draw(agl::DrawContext* draw_context, s32 view_index, bool force) const;
 
-private:
-    u8 _0[0x3008];  // 0x000
+    u8 _0[0x1d8];
+    /// The light maps the manager owns.
+    sead::Buffer<LightMap> mLightMaps;  // 0x1d8
+    u8 _1e8[0x3008 - 0x1e8];
 };
 KSYS_CHECK_SIZE_NX150(LightMapMgr, 0x3008);
 

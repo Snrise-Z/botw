@@ -58,11 +58,14 @@ public:
     const ModelRenderState& getRenderState() const { return mRenderState; }
 
 private:
+    friend class ModelDynamicEnvInfo;
+
     // The rest of the material is not modelled yet.
     s16 mZPrePassID;  // 0x08
     /// The shader parameter index of the material's vector parameter set while binding.
     s16 mVector4ParamIndex;  // 0x0a
-    s16 _0c;                 // 0x0c
+    /// The shader parameter index of the second vector parameter set while binding.
+    s16 mVector4ParamIndex2;  // 0x0c
     /// The shader parameter index of the material's cross-fade alpha.
     s16 mXluAlphaParamIndex;             // 0x0e
     nn::g3d::ResMaterial* mResMaterial;  // 0x10

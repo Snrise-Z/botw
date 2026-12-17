@@ -109,6 +109,8 @@ public:
     bool shouldCreateFeature(Feature feature) const {
         return mShouldCreateFeatures[int(feature)].ref();
     }
+    /// Returns true if the Z pre-pass is drawn with the selectable variant.
+    bool isZPrePassSelectable() const { return mZPrePassSelectable.ref(); }
     /// Returns true if the GPU stress analyzer is enabled by this configuration.
     bool isGpuStressAnalyzerEnabled() const { return mGpuStressAnalyzerEnable.ref(); }
 

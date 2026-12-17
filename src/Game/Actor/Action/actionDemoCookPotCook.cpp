@@ -74,6 +74,7 @@ void DemoCookPotCook::enter_(ksys::act::ai::InlineParamPack* params) {
         mAnimRootKey.search(model, "Loc_AnimRoot");
         mFairyAnimRootKey.search(model, "Fairy_AnimRoot");
 
+        // The original builds this fixed string but never reads it.
         sead::FixedSafeString<64> name;
         for (s32 i = 0; i < mNumItems + mNumFairyMaterials; ++i) {
             const s32 key_idx = i < 5 ? i : 0;
@@ -255,9 +256,9 @@ void DemoCookPotCook::calc_() {
 
         if (!as_done) {
             if (auto* as = actor->getASList()) {
-                const f32 frame = as->getSequenceValue(0, 0, ksys::as::getSlotFrameRate, 0);
-                const f32 frame_rate = as->getSequenceValue(0, 0, ksys::as::getSlotFrame, 0);
-                const f32 progress = sead::Mathf::clamp(frame / frame_rate, 0.0f, 1.0f);
+                const f32 frame_rate = as->getSequenceValue(0, 0, ksys::as::getSlotFrameRate, 0);
+                const f32 frame = as->getSequenceValue(0, 0, ksys::as::getSlotFrame, 0);
+                const f32 progress = sead::Mathf::clamp(frame_rate / frame, 0.0f, 1.0f);
                 carry_box_mgr->mDemoAngle = progress;
             }
             return;
