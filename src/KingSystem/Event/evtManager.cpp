@@ -81,7 +81,7 @@ void Manager::initBeforeStageGenB() {
     mResidentFlags &= ~2u;
 }
 
-bool Manager::__auto12() const {
+bool Manager::stubbedRet0() const {
     return false;
 }
 
@@ -554,7 +554,7 @@ bool Manager::isEventStartableAir_0(const BaseProcLinkForEvent* link) {
 void Manager::clearAllPendingEvents() {
     for (Context*& context : mContexts) {
         if (context)
-            context->x(false);
+            context->startEventFlow(false);
     }
 
     mPendingEventsLock.lock();
@@ -618,7 +618,7 @@ void Manager::loadResidentEvents(sead::Heap* heap) {
     mEventSysActors->loadEventSystemActors(heap);
 }
 
-bool Manager::callEvent(const Metadata& metadata, act::Actor* actor, void* x) {
+bool Manager::callEvent(const Metadata& metadata, act::Actor* actor, void* user_data) {
     if (actor) {
         if (actor->getState() == act::BaseProc::State::Delete)
             return false;
@@ -627,7 +627,7 @@ bool Manager::callEvent(const Metadata& metadata, act::Actor* actor, void* x) {
     }
 
     CallArg arg;
-    arg.mUserData = x;
+    arg.mUserData = user_data;
     arg.mActor = actor;
     arg.mMetadata = &metadata;
 
