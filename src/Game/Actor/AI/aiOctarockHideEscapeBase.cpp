@@ -94,6 +94,7 @@ bool OctarockHideEscapeBase::grabConnectedChildActor() {
         }
 
         if (child->isSleep() && !isCarried(child) && isGroundRayFromBoneToAboveActorClear(this)) {
+            // 0x08000001: sent to the child actor to notify it that it is being grabbed.
             sendMessageMaybe(*child->getMesTransceiverId(), 0x08000001, actor);
             attachGrabbedActor(actor, child, false);
             setCarriedStateHeldMaybe(child);
