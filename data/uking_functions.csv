@@ -36140,7 +36140,7 @@ Address,Quality,Size,Name
 0x00000071005d90e0,U,000192,uking::ai::isEnemyTargetRiding
 0x00000071005d91a0,U,000400,uking::ai::isEnemyTargetSwimming
 0x00000071005d9330,U,000156,uking::ai::getEnemyTargetPos
-0x00000071005d93cc,O,000224,_ZN5uking2ai22getEnemyTargetField454EPN4ksys3act5ActorE
+0x00000071005d93cc,O,000224,_ZN5uking2ai23getEnemyTargetCenterPosEPN4ksys3act5ActorE
 0x00000071005d94ac,U,000156,uking::ai::getEnemyTargetLinkOrEmpty
 0x00000071005d9548,U,000196,uking::ai::getEnemyTargetVelocity
 0x00000071005d960c,U,000156,uking::ai::getEnemyTargetAttentionPos
