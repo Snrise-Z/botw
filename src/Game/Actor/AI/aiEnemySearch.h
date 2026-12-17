@@ -16,6 +16,10 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    virtual void onNoWeaponFound() { setFailed(); }
+    virtual void changeToLookAround() { setFinished(); }
+    virtual bool canEquipWeapon() { return true; }
+
 protected:
     // The large region between NavMove and the static params (nav mesh search state) is not
     // modelled yet.

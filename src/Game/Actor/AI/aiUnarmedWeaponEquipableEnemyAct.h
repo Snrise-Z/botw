@@ -16,12 +16,11 @@ public:
     void leave_() override;
     void loadParams_() override;
 
-    void onNoWeaponFound();
-    void changeToLookAround();
-
 protected:
     void calc_() override;
     bool getFoundPathPos(sead::Vector3f* out) override;
+    void onNoWeaponFound() override;
+    void changeToLookAround() override;
 
     // 0x6e8
     bool mIsLookingAround;

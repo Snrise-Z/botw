@@ -44,7 +44,7 @@ void UnderWaterDepthSelect::calc_() {
     deep_pos.y -= *mDeepDepth_s;
 
     const bool deep = mActor->getInWater() &&
-                      !uking::act::rayCastSimple(deep_pos, pos, nullptr, nullptr, nullptr, 0.0f);
+                      !uking::act::rayCastSimple(pos, deep_pos, nullptr, nullptr, nullptr, 0.0f);
 
     if (*mForceDeepChange_s && deep && !isCurrentChild("深瀬")) {
         changeChild("深瀬");
