@@ -41,7 +41,8 @@ public:
     void* _10;
     u32 _18;
     s16 mAccessIndex;
-    u8 _1e;
+    /// Bit 0x20 is toggled by Explode actions to hide/show the unit while an effect plays.
+    u8 mFlags;
     void* _20;
     void* _28;
     u32 _30;
