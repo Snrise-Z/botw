@@ -217,30 +217,30 @@ void PlacementMapMgr::initForestRendererFiles(sead::Heap* heap) {
     if (!is_main_field && !is_title_menu && !is_main_field_dungeon)
         return;
 
-    StagePreActorCache::instance()->getForestRenderer()->x_2();
+    StagePreActorCache::instance()->getForestRenderer()->resetTreeCounters();
 
     for (s32 i = 0; i < mMaps.size(); ++i) {
         loadForestRendererFile(heap, mMaps[i].mMubinPath,
                                [](const sead::SafeString& name, const sead::Vector3f& pos_a,
                                   const sead::Vector3f& pos_b, f32 distance) {
-                                   StagePreActorCache::instance()->getForestRenderer()->x_3(
+                                   StagePreActorCache::instance()->getForestRenderer()->countTree(
                                        name, pos_a, pos_b, distance);
                                });
     }
 
-    StagePreActorCache::instance()->getForestRenderer()->x_4();
-    StagePreActorCache::instance()->getForestRenderer()->x_5();
+    StagePreActorCache::instance()->getForestRenderer()->finalizeTreeCounts();
+    StagePreActorCache::instance()->getForestRenderer()->allocateTreeVertices();
 
     for (s32 i = 0; i < mMaps.size(); ++i) {
         loadForestRendererFile(heap, mMaps[i].mMubinPath,
                                [](const sead::SafeString& name, const sead::Vector3f& pos_a,
                                   const sead::Vector3f& pos_b, f32 distance) {
-                                   StagePreActorCache::instance()->getForestRenderer()->x_6(
+                                   StagePreActorCache::instance()->getForestRenderer()->placeTree(
                                        name, pos_a, pos_b, distance, 0.0f);
                                });
     }
 
-    StagePreActorCache::instance()->getForestRenderer()->x();
+    StagePreActorCache::instance()->getForestRenderer()->finishTreeSetup();
 }
 
 PlacementMapMgr::~PlacementMapMgr() {
