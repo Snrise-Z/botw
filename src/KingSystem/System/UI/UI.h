@@ -51,6 +51,25 @@ public:
     /// Returns whether the 3D message balloon screen is showing a balloon for @a actor.
     /// The body (0x71010a5b0c) has not been decompiled yet; only its signature is known.
     bool isBalloonOpenForActor(ksys::act::Actor* actor) const;
+
+    /// Returns whether the "get item" demo screen is currently open.
+    /// The body (0x71010a5cac) has not been decompiled yet; only its signature is known.
+    bool isGetDemoOpen() const;
+    /// Shows the "get item" demo screen for the item with the given name.
+    /// The body (0x71010a66cc) has not been decompiled yet; only its signature is known.
+    void openGetDemoMessage(const sead::SafeString& item_name);
+    /// Closes the "get item" demo screen.
+    /// The body (0x71010a6f04) has not been decompiled yet; only its signature is known.
+    void closeGetDemo();
+
+    /// Returns whether the message tips screen is currently open.
+    /// The body (0x71010a5c18) has not been decompiled yet; only its signature is known.
+    bool isMessageTipsOpen() const;
+    /// Opens the message tips screen with @a message_set's @a label, using the guide entry
+    /// identified by @a guide_type.
+    /// The body (0x71010a6584) has not been decompiled yet; only its signature is known.
+    void openMessageTips(const sead::SafeString& message_set, const sead::SafeString& label,
+                         s32 guide_type);
     /// Closes the 3D message balloon shown for @a actor on the 3D message balloon screen.
     /// The body (0x71010a6bec) has not been decompiled yet; only its signature is known.
     void closeBalloonForActor(ksys::act::Actor* actor, bool flag);

@@ -13,6 +13,10 @@
 #include "KingSystem/Utils/Types.h"
 #include "KingSystem/World/worldTimeMgr.h"
 
+namespace ksys::act {
+class Actor;
+}  // namespace ksys::act
+
 namespace uking {
 
 namespace action {
@@ -70,7 +74,7 @@ public:
     void init();
     void calc();
 
-    void requestReload();
+    bool requestReload();
     bool isFirstLaunch();
 
     /// Returns whether the game-clear save has finished. Still undecompiled.
@@ -106,6 +110,33 @@ public:
 
     SaveSlotInfo* getSaveSlotInfo(s32 slot);
 
+    /// Returns whether no save slot is selected: either the E3 demo is running (a fixed slot is
+    /// used instead) or no save slot has been picked yet.
+    bool hasNoSelectedSaveSlot();
+
+    /// Saves the current game state into the save slot that selectSaveSlotToWrite picks.
+    /// @return false when saving is not possible right now
+    bool requestSave();
+
+    /// Returns whether the save manager and the save system are both idle.
+    bool isIdle();
+
+    /// Triggers an auto save for the area the given actor belongs to.
+    bool triggerAutoSaveFromArea(ksys::act::Actor* actor);
+
+    /// Requests loading option.sav and loads the option flags.
+    bool loadOptionsStart();
+
+    /// Requests loading the save slot with the given save number.
+    bool startLoad2(s32 save_slot);
+    /// Requests loading the save file used by the E3 demo.
+    bool requestLoadE3DemoSave();
+    /// @param finish_pending_load  finish a load that is still in progress before requesting one
+    bool requestLoadSlotMaybe(s32 save_slot, bool finish_pending_load);
+
+    /// Requests a game data flag reset (blood moon policy).
+    void setGameDataMgrResetFlag2();
+
     /// Writes the given JPEG data to a free album slot. Both bodies have not been decompiled
     /// yet; only their signatures are known.
     bool saveAlbumPicture(const u8* data, const sead::SafeString& name, s32 data_size);
@@ -128,7 +159,18 @@ private:
     void gdmResetCallback(ksys::gdt::Manager::ResetEvent* event);
     void gdmResetCallback2(ksys::gdt::Manager::ResetEvent* event);
     void loadAlbumPictureIndicesForSlot(s32 slot);
-    void loadOptions(bool x);
+    /// Loads the option flags from the game data.
+    /// @param force  load them even if they have already been loaded
+    void loadOptions(bool force);
+
+    /// Stops the player track reporter and returns the file number of its newest track block.
+    s32 getTrackBlockFileNumberForSave();
+
+    /// Returns the info of the save slot with the given number; numbers that are out of range
+    /// refer to the first slot.
+    SaveSlotInfo& slotInfo(s32 slot) {
+        return mSaveSlotInfo[static_cast<u32>(slot) < 8 ? slot : 0];
+    }
 
     /// Picks the save slot to write to.
     /// @param check_recency     check whether the most recently used slot was written recently
@@ -248,24 +290,25 @@ private:
     f32 mAutoSaveIntervalTimer = 0;                      // 0x1a24
     f32 mAutoSaveTimer = 0;                              // 0x1a28
     s32 mPlayTimeSeconds = 0x708;                        // 0x1a2c
-    u32 _1a30 = 0;                                       // 0x1a30
-    ksys::gdt::FlagHandle mGanonBeastNumFlag = {};       // 0x1a34
-    ksys::gdt::FlagHandle mGanonBeastNumS32Flag = {};    // 0x1a38
-    s32 mAutoSaveCountdown = 0;                          // 0x1a3c
-    u8 _1a40 = 0;                                        // 0x1a40
-    bool mIsAutoSavePending = false;                     // 0x1a41
-    bool mIsSaveBlocked = false;                         // 0x1a42
-    bool mIsAutoSave = false;                            // 0x1a43
-    bool mIsSaveDisabled = false;                        // 0x1a44
-    bool mShouldUpdateAlbumInfo = true;                  // 0x1a45
-    u8 _1a46[2];                                         // 0x1a46
-    sead::DateTime mDateTime1a48;                        // 0x1a48
-    u16 mFlags1a50 = 0;                                  // 0x1a50
-    u8 _1a52[2];                                         // 0x1a52
-    s32 mTrackBlockSaveIndex = 0;                        // 0x1a54
-    u8 _1a58[8];                                         // 0x1a58
-    ksys::res::Handle mHandle;                           // 0x1a60
-    sead::FixedSafeString<64> mStr1ab0;                  // 0x1ab0
+    /// HashId of the area that last triggered an auto save.
+    u32 mLastAutoSaveAreaHash = 0;                     // 0x1a30
+    ksys::gdt::FlagHandle mGanonBeastNumFlag = {};     // 0x1a34
+    ksys::gdt::FlagHandle mGanonBeastNumS32Flag = {};  // 0x1a38
+    s32 mAutoSaveCountdown = 0;                        // 0x1a3c
+    u8 _1a40 = 0;                                      // 0x1a40
+    bool mIsAutoSavePending = false;                   // 0x1a41
+    bool mIsSaveBlocked = false;                       // 0x1a42
+    bool mIsAutoSave = false;                          // 0x1a43
+    bool mIsSaveDisabled = false;                      // 0x1a44
+    bool mShouldUpdateAlbumInfo = true;                // 0x1a45
+    u8 _1a46[2];                                       // 0x1a46
+    sead::DateTime mDateTime1a48;                      // 0x1a48
+    u16 mFlags1a50 = 0;                                // 0x1a50
+    u8 _1a52[2];                                       // 0x1a52
+    s32 mTrackBlockSaveIndex = 0;                      // 0x1a54
+    u8 _1a58[8];                                       // 0x1a58
+    ksys::res::Handle mHandle;                         // 0x1a60
+    sead::FixedSafeString<64> mPictureBookName;        // 0x1ab0
 
     sead::DelegateEvent<ksys::gdt::Manager::ResetEvent*>::Slot mUpdateSaveSlotInfoSlot;  // 0x1b08
     sead::DelegateEvent<ksys::gdt::Manager::ResetEvent*>::Slot mCallbackSlot;            // 0x1b78
@@ -282,8 +325,8 @@ private:
     sead::DelegateEvent<ksys::gdt::Manager::ResetEvent*>::Slot mResetSlot2;           // 0x1dd8
     sead::DelegateR<SaveSystem, bool> mDelegate1e48;                                  // 0x1e48
 
-    sead::FixedSafeString<32> mStr1e68;  // 0x1e68
-    sead::FixedSafeString<64> mStr1ea0;  // 0x1ea0
+    sead::FixedSafeString<32> mStr1e68;           // 0x1e68
+    sead::FixedSafeString<64> mDemoSaveFileName;  // 0x1ea0
 };
 KSYS_CHECK_SIZE_NX150(SaveSystem, 0x1ef8);
 
