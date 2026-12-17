@@ -33,7 +33,7 @@ namespace uking::ai {
 /// Used by the "or empty" target-link accessors when the actor has no target.
 ksys::act::BaseProcLink sEmptyTargetLink;
 
-const sead::Vector3f* getEnemyTargetField454(ksys::act::Actor* actor) {
+const sead::Vector3f* getEnemyTargetCenterPos(ksys::act::Actor* actor) {
     auto* enemy = sead::DynamicCast<uking::act::Enemy>(actor);
     ksys::act::BaseProcLink* link = enemy ? &enemy->getTargetInfo().mTargetLink : &sEmptyTargetLink;
 
