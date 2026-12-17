@@ -20,8 +20,10 @@ public:
     void init(sead::Heap* heap);
     void cleanUp();
 
-    void auto0(act::Actor* actor);
-    bool auto4(act::Actor* actor) const;
+    /// Lets every enabled quest acquire @a actor for its indicator.
+    void acquireIndicatorActor(act::Actor* actor);
+    /// Links @a actor to every enabled quest; returns false if any quest rejects it.
+    bool linkActor(act::Actor* actor) const;
 
     /// Collects the photo targets of every quest into mPhotoTargets.
     bool buildPhotoTargets();

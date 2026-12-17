@@ -88,7 +88,7 @@ bool WolfLinkMgr::isWolfLinkActorFlagSetMaybe() {
     if (mState != State::Active || !mProc)
         return false;
 
-    return static_cast<act::WolfLink*>(mProc)->mFlags.isOnBit(6);
+    return static_cast<act::WolfLink*>(mProc)->mFlags.isOnBit(14);
 }
 
 bool WolfLinkMgr::isRegisteredWolfLinkSpawned() {

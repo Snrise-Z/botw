@@ -19,7 +19,7 @@ class TextureHandleMgr;
 class CompactedHeap {
 public:
     static CompactedHeap* tryCreate(const sead::SafeString& name, void* buffer, size_t buffer_size,
-                                    u32 x);
+                                    u32 count);
     static CompactedHeap* create(const sead::SafeString& name, void* buffer, size_t buffer_size,
                                  u32 count);
 
@@ -46,27 +46,28 @@ private:
 
     void initFreeLists();
 
-    // Placeholder names for the nested types; the index heads hold the address of
-    // a block for each (root, leaf) bucket.
-    struct Unk2 {
-        u64 mPointers[32];  // 0x000
+    // Both the free lists and the address index are two-level bitmaps (a root bit per bucket
+    // and one bit per sub-bucket) whose set bits point at the head of a block list. Every
+    // (root, sub-bucket) pair owns one list head, so each root bucket holds 32 heads.
+    struct FreeListBucket {
+        u64 mHeads[32];  // 0x000
         void setPointer(const u64& value);
     };
 
-    struct Unk1 {
-        Unk2 mBuckets[27];  // 0x000
+    struct FreeListBuckets {
+        FreeListBucket mBuckets[27];  // 0x000
         void setPointer(const u64& value);
     };
 
-    struct Unk4 {
-        u64 mPointers[32];  // 0x000
+    struct AddressIndexBucket {
+        u64 mHeads[32];  // 0x000
         void setPointer(const u64& value);
     };
 
     struct AddressIndex {
-        u32 mRootBitmap;      // 0x000
-        u32 mSubBitmaps[32];  // 0x004
-        Unk4 mHeads[32];      // 0x088
+        u32 mRootBitmap;                  // 0x000
+        u32 mSubBitmaps[32];              // 0x004
+        AddressIndexBucket mBuckets[32];  // 0x088
     };
 
     struct FreeListIndex {
@@ -128,7 +129,7 @@ private:
         sead::CriticalSection mCS;  // 0x40
     };
 
-    static void fillAddressIndexHeads(Unk4* heads, const u64& value);
+    static void fillAddressIndexHeads(AddressIndexBucket* buckets, const u64& value);
 
     // Debug-only validation of the free lists, enabled by a flag.
     void checkFreeLists();
@@ -147,10 +148,10 @@ private:
     u8 mFlags;     // 0x009
     u8 _00a[6];    // 0x00a
 
-    AddressIndex mAllocatedIndex;  // 0x010
-    AddressIndex mFreeIndex;       // 0x2098
-    FreeListIndex mFreeListIndex;  // 0x4120
-    Unk1 mFreeListBuckets;         // 0x4190
+    AddressIndex mAllocatedIndex;      // 0x010
+    AddressIndex mFreeIndex;           // 0x2098
+    FreeListIndex mFreeListIndex;      // 0x4120
+    FreeListBuckets mFreeListBuckets;  // 0x4190
 
     u32 mState;                          // 0x5c90
     sead::Atomic<u32> mCompactionCount;  // 0x5c94
@@ -173,8 +174,8 @@ private:
     sead::StorageFor<sead::CriticalSection> mBufLock;   // 0x5d38
     sead::StorageFor<sead::CriticalSection> mFreeLock;  // 0x5d78
 
-    u32 mField5db8;  // 0x5db8
-    u32 mField5dbc;  // 0x5dbc
+    u32 mUsedSize;  // 0x5db8
+    u32 mFreeSize;  // 0x5dbc
 
     sead::StorageFor<sead::SafeStringBase<char>> mName;  // 0x5dc0
 };
