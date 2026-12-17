@@ -7,8 +7,6 @@ namespace uking::ai {
 // Lifted message type.
 static constexpr u32 cMessageType = 0x05800000;
 
-MessageReceiverLifted::~MessageReceiverLifted() = default;
-
 // NON_MATCHING: the destination address for the link copy is materialised after the spin lock's
 // acquire loop instead of before it (pure instruction scheduling difference).
 int MessageReceiverLifted::receive(const ksys::Message& message) {

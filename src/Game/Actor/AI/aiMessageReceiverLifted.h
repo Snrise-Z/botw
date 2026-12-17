@@ -15,7 +15,7 @@ namespace uking::ai {
 /// link of the actor that was lifted, protected by a spin lock.
 class MessageReceiverLifted : public uking::act::MessageReceiverLink {
 public:
-    ~MessageReceiverLifted() override;
+    ~MessageReceiverLifted() override = default;
 
     int receive(const ksys::Message& message) override;
     void resetPayload() override;
