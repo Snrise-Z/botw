@@ -138,8 +138,10 @@ protected:
     /* 0x108 */ f32 mTargetNoticeLevel{};
     /* 0x10c */ u8 _10c[4];
 
-    /* 0x110 */ ksys::Timer mTimer110;
-    /* 0x11c */ ksys::Timer mTimer11c;
+    /// Counts down the interval between automatic caution-level reductions.
+    /* 0x110 */ ksys::Timer mCautionTimer;
+    /// Counts down before the prey picks a new roaming destination.
+    /* 0x11c */ ksys::Timer mRoamTimer;
     /* 0x128 */ ksys::Timer mTimer128;
     /* 0x134 */ ksys::Timer mTargetLostTimer;
     /* 0x140 */ ksys::Timer mNewFoodTimer;
@@ -153,8 +155,10 @@ protected:
     /* 0x180 */ bool mFlag180{};
     /// Whether the prey should force itself to flee when the sandstorm signal is active.
     /* 0x181 */ bool mForceEscape{};
-    /* 0x182 */ bool mFlag182{};
-    /* 0x183 */ bool mFlag183{};
+    /// Whether another actor told the prey to escape through a force-escape signal.
+    /* 0x182 */ bool mIsReceivedForceEscapeSignal{};
+    /// Whether the prey is currently being ridden by an enemy.
+    /* 0x183 */ bool mIsRiddenByEnemy{};
     /* 0x184 */ bool mFlag184{};
     /* 0x185 */ u8 _185[3];
     /* 0x188 */ s32 mInt188{};
@@ -174,15 +178,18 @@ protected:
     /* 0x248 */ ksys::act::BaseProcLink mTargetLink;
     /* 0x258 */ ksys::Timer mTimer258;
     /* 0x264 */ ksys::Timer mTargetReactionTimer;
-    /* 0x270 */ bool mFlag270{};
+    /// Whether the prey treats positive (non-enemy) actors as attackers.
+    /* 0x270 */ bool mIsPositiveAttacker{};
     /* 0x271 */ u8 _271[7];
 
     /* 0x278 */ MessageSenderPreyDead mPreyDeadSender;
     /// The receiver for the "prey dead" message and the state that comes with it.
     /* 0x2c0 */ MessageReceiverPreyDead mPreyDeadReceiver;
 
-    /* 0x328 */ ksys::Timer mTimer328;
-    /* 0x334 */ ksys::Timer mTimer334;
+    /// Interval between the force-escape signals sent to aware prey during a sandstorm.
+    /* 0x328 */ ksys::Timer mForceEscapeSignalTimer;
+    /// Counts down how long a sandstorm keeps forcing escape signals to be sent.
+    /* 0x334 */ ksys::Timer mSandStormTimer;
 };
 KSYS_CHECK_SIZE_NX150(PreyNormal, 0x340);
 
