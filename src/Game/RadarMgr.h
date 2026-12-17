@@ -59,6 +59,13 @@ private:
     f32 threadFnCmd1();
     void threadFnCmd2ReviveRandom();
 
+    /// Returns whether @a object is a dungeon entrance and writes its position to @a out.
+    bool isDungeonEntrance(ksys::map::Object* object, const sead::SafeString& name,
+                           sead::Vector3f* out);
+    /// Returns whether @a name belongs to the same group as the radar search target name.
+    bool isSameGroupAsTargetName(ksys::map::Object* object, const sead::SafeString& name,
+                                 sead::Vector3f* out);
+
     sead::DelegateThread* mThread = nullptr;  // 0x28
     sead::Delegate2<RadarMgr, sead::Thread*, sead::MessageQueue::Element> mThreadDelegate{
         this, &RadarMgr::threadFn};

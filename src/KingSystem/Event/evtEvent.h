@@ -146,6 +146,9 @@ public:
     void setFlag4();
     void updateStatus();
 
+    /// Returns whether the event's flow is currently playing.
+    bool isPlaying();
+
     /// Returns the BaseProc link that belongs to the event.
     BaseProcLinkForEvent* getBaseProcLink() const;
     bool byte3FlagIsSet() const;

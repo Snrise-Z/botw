@@ -152,10 +152,13 @@ public:
                                 bool (*func)(void*, const void*, s32, bool), s64 sequence_offset,
                                 bool only_active) const;
 
-    /// Invokes @a func on every sequence and returns whether any invocation returned true. The
-    /// name follows the x_N convention used for ASList's unnamed methods.
-    bool x_2(s32 a1, const void* a2, bool (*func)(void*, const void*, s32, bool), s64 offset,
-             bool a5) const;
+    /// Invokes @a func on every sequence and returns whether any invocation returned true.
+    /// @a id, @a arg and @a only_active are forwarded to @a func, which operates on one AS entry
+    /// of a sequence. @a sequence_offset adjusts the object @a func is called on like in
+    /// invokeSequenceCallback().
+    bool invokeSequenceCallbackOnAnySequence(s32 id, const void* arg,
+                                             bool (*func)(void*, const void*, s32, bool),
+                                             s64 sequence_offset, bool only_active) const;
 
     /// Clears @a events and collects the events of the sequence at (@a seq_set_idx, @a seq_idx)
     /// into it by invoking @a func on the sequence's AS entries. The remaining arguments work as in
