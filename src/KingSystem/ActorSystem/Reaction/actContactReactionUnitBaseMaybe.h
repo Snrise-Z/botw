@@ -4,6 +4,10 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include "KingSystem/Utils/Types.h"
 
+namespace sead {
+class Heap;
+}
+
 namespace ksys::act {
 class Actor;
 }
@@ -22,13 +26,17 @@ public:
     explicit ContactReactionUnitBaseMaybe(const CreateArg& arg);
     virtual ~ContactReactionUnitBaseMaybe() = default;
 
-    virtual bool m4() { return true; }
+    /// One-time setup of the unit; @a heap is the heap the unit lives on.
+    virtual bool init(sead::Heap* heap) { return true; }
     virtual void calc() {}
-    virtual void m6() {}
-    virtual void m7() {}
-    virtual void m8() {}
-    virtual void m9() {}
-    virtual void m10() {}
+    virtual void preCalc() {}
+    virtual void postCalc() {}
+    /// Called before init() when the unit is created.
+    virtual void preInit() {}
+    /// Called when the owning actor sleeps or is stasised; stops the unit's reactions.
+    virtual void reset() {}
+    /// Called once before the owning actor is deleted.
+    virtual void preDelete() {}
 
 protected:
     /* 0x08 */ act::Actor* mActor;
