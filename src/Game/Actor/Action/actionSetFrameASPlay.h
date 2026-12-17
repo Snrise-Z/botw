@@ -29,5 +29,6 @@ protected:
     // map_unit_param at offset 0x48
     const float* mASFrame_m{};
 };
+KSYS_CHECK_SIZE_NX150(SetFrameASPlay, 0x50);
 
 }  // namespace uking::action
