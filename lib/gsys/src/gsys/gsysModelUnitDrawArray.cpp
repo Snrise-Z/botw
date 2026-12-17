@@ -21,9 +21,11 @@ namespace gsys {
 // list and the object stream; the other variants of the template are instantiated by the tasks
 // that own them, so only this one is emitted here.
 //
-// NON_MATCHING: the register allocation and instruction scheduling differ throughout, and the
+// NON_MATCHING: the register allocation and instruction scheduling differ throughout, the
 // object-stream loop lowers its continue and failure-return edges through a shared status value
-// instead of separate branches. The tested values, the counts and the calls are identical.
+// instead of separate branches, and the display list command handle is passed through a copy
+// because DisplayList::getCommandHandle returns by value. The tested values, the counts and the
+// calls are identical.
 template <bool tOcclusionQuery, bool tDisplayList, bool tObjectStream>
 int ModelUnitDrawArray::drawEachNode_(ModelRenderCache* cache, const ModelRenderUnitNW* unit, int,
                                       u32 lod) const {

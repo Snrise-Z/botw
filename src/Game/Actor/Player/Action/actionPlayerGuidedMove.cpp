@@ -18,6 +18,10 @@ void PlayerGuidedMove::loadParams_() {
     getStaticParam(&mForceTurnDist_s, "ForceTurnDist");
 }
 
+bool PlayerGuidedMove::getTargetPos(sead::Vector3f* pos) {
+    return false;
+}
+
 void PlayerGuidedMove::calc_() {
     PlayerAction::calc_();
 }

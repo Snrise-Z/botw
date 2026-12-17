@@ -43,9 +43,9 @@ void NavViewMove::changeToSpin() {
     sead::Vector3f target;
     if (auto* nav_mesh = mActor->getNavMeshCharacter()) {
         nav_mesh->mCS.lock();
-        const sead::Vector3f pos = nav_mesh->getPosition();
+        const sead::Vector3f dir = nav_mesh->getMoveDir();
         nav_mesh->mCS.unlock();
-        target = mActor->getMtx().getTranslation() + pos * 5.0f;
+        target = mActor->getMtx().getTranslation() + dir * 5.0f;
     } else {
         sead::Vector3f dir = mActor->getMtx().getBase(2);
         dir.normalize();
@@ -72,7 +72,7 @@ bool NavViewMove::isNavMoveDirWithinSubsAngleMaybe() {
 
     sead::Vector3f dir;
     nav_mesh->mCS.lock();
-    dir = nav_mesh->getPosition();
+    dir = nav_mesh->getMoveDir();
     nav_mesh->mCS.unlock();
     ksys::util::projectOnPlane(&dir, dir, up_dir);
     dir.normalize();
@@ -129,9 +129,9 @@ void NavViewMove::calc_() {
         sead::Vector3f target;
         if (auto* nav_mesh = mActor->getNavMeshCharacter()) {
             nav_mesh->mCS.lock();
-            const sead::Vector3f pos = nav_mesh->getPosition();
+            const sead::Vector3f dir = nav_mesh->getMoveDir();
             nav_mesh->mCS.unlock();
-            target = mActor->getMtx().getTranslation() + pos * 5.0f;
+            target = mActor->getMtx().getTranslation() + dir * 5.0f;
         } else {
             sead::Vector3f dir = mActor->getMtx().getBase(2);
             dir.normalize();

@@ -100,7 +100,9 @@ public:
 
     // Callback status flags?
     s32 mField_30 = 0;
-    s8 mField_34 = 0;
+    /// Set while an event triggered by the actor (e.g. Demo007_1) is running; the shield damage
+    /// manager does not calculate damage while it is set.
+    s8 mDisableDamageCalc = 0;
 };
 
 inline DamageCallback::~DamageCallback() {
