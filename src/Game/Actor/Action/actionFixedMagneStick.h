@@ -37,13 +37,12 @@ public:
 protected:
     void calc_() override;
 
-    /// Creates the constraint that attaches this actor to the linked actor (vtable slot 0x100).
+    /// Creates the constraint that attaches this actor to the linked actor.
     virtual void createConstraint(sead::Heap* heap);
     /// Attaches this actor to the nearest linked actor that has the acceptor tag, and returns
-    /// whether the attach succeeded (vtable slot 0x108).
+    /// whether the attach succeeded.
     virtual bool tryAttachToNearestActor();
-    /// Sets the pivot transform of the constraint from the two actors' up axes (vtable slot
-    /// 0x110).
+    /// Sets the pivot transform of the constraint from the two actors' up axes.
     virtual void setupConstraintPivot(f32 half_height,
                                       const ksys::act::ActorLinkConstDataAccess& accessor);
 
@@ -64,7 +63,7 @@ protected:
     /* 0x54 */ f32 mAngularDamping{};
     /// Set once the magnesis grab has been released and the body has been restored.
     /* 0x58 */ bool mIsReleased{};
-    /// Set once tryAttachToNearestActor has run.
+    /// Whether the actor could be attached to a linked actor.
     /* 0x59 */ bool mIsAttached{};
 };
 KSYS_CHECK_SIZE_NX150(FixedMagneStick, 0x60);

@@ -34,8 +34,10 @@ void FixedMagneStick::leave_() {
     if (mConstraint)
         mConstraint->disable();
 
-    if (auto* body = mActor ? mActor->getMainBody() : nullptr)
-        body->changeMotionType(ksys::phys::MotionType::Dynamic);
+    if (mActor) {
+        if (auto* body = mActor->getMainBody())
+            body->changeMotionType(ksys::phys::MotionType::Dynamic);
+    }
 }
 
 void FixedMagneStick::calc_() {
