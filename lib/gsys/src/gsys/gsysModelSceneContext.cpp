@@ -115,7 +115,7 @@ void ModelSceneContext::calc(bool enable_shader_clear, [[maybe_unused]] bool par
     mViewport = mLayer->mRenderViewport;
     ModelRenderContext::mViewport = &mViewport;
 
-    if (mLayer->mField09a == 0)
+    if (mLayer->mDisplayMask == 0)
         return;
 
     const bool skip = (mLayer->mRenderFlags & 0x20) != 0 && mLayer->mOverlayTexture != nullptr;

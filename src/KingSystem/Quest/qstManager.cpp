@@ -123,8 +123,8 @@ void Manager::prepareFirstTimeGenStage() {
     mFlags = 0;
 }
 
-bool Manager::sub_7100FD7B30(const sead::SafeString& quest_name, const sead::SafeString& step_name,
-                             bool setAocVersionFlag1) {
+bool Manager::rollbackQuestStep(const sead::SafeString& quest_name,
+                                const sead::SafeString& step_name, bool setAocVersionFlag1) {
     return setQuestStep(quest_name, step_name, false, false, setAocVersionFlag1);
 }
 

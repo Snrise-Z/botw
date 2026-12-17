@@ -16,8 +16,9 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
+class Controller;
 class Heap;
-}
+}  // namespace sead
 
 namespace agl {
 class TextureData;
@@ -71,6 +72,10 @@ public:
     DrawMethod* pushBackDrawMethod(DrawMethod* method);
 
     void setEnable(bool enable);
+
+    void calc_(const sead::Controller* controller, s32 debugCameraTimer, bool flag);
+    void postCalcCommand_();
+    bool isRenderingEnabled() const;
 
     sead::Camera* getRenderCamera() const;
     sead::Projection* getRenderProjection() const;
@@ -140,8 +145,10 @@ public:
     u8 mField096;     // 0x96
     u8 mField097;     // 0x97
     u8 mDisplayType;  // 0x98
-    u8 mField099;     // 0x99
-    u8 mField09a;     // 0x9a
+    /// Overrides the display type that this layer is assigned to; 0xff means unset.
+    u8 mForcedDisplayType;  // 0x99
+    /// The displays that this layer was pushed to during the last calc.
+    u8 mDisplayMask;  // 0x9a
 
     /// Set to 3 for layers that show debug information.
     u8 mRenderStep = 0;  // 0x9b

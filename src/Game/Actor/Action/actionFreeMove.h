@@ -1,6 +1,13 @@
 #pragma once
 
+#include <math/seadVector.h>
+
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/VFRValue.h"
+
+namespace ksys::phys {
+class CharacterController;
+}
 
 namespace uking::action {
 
@@ -18,8 +25,24 @@ public:
 protected:
     void calc_() override;
 
-    // FIXME: remove this
-    u8 pad_0x20[0x40];
+    virtual bool initMove(ksys::phys::CharacterController* cc);
+    virtual void calcMove(ksys::phys::CharacterController* cc);
+    virtual bool isMoveFinished();
+    virtual bool isMoveFailed();
+
+    void setMoveSpeedMaybe(f32 speed);
+
+    /// Position the actor was at when the move started.
+    /* 0x1c */ sead::Vector3f mStartPosition;
+    /// Direction the actor is being moved in.
+    /* 0x28 */ sead::Vector3f mDirection;
+    /* 0x34 */ ksys::VFRValue mSpeed{};
+    // 0x40: movement state not modelled yet
+    u64 _40{};
+    u64 _48{};
+    u64 _50{};
+    u32 _58{};
+    u32 _5c;
     // static_param at offset 0x60
     const float* mSpeed_s{};
     // static_param at offset 0x68
@@ -34,6 +57,8 @@ protected:
     const bool* mAllowPitchRotation_s{};
     // static_param at offset 0x90
     sead::SafeString mASKeyName_s{};
+    /// Motion type that was active when the action was entered; restored on leave.
+    /* 0xa0 */ u32 mSavedMotionType{};
 };
 
 }  // namespace uking::action

@@ -127,7 +127,7 @@ void PriestBossSlowWarpMove::calc_() {
     if (child->isFinished() || child->isFailed()) {
         if (isCurrentChild("移動")) {
             ksys::act::ai::InlineParamPack pack;
-            pack.addVec3(*getEnemyTargetField454(mActor), "TargetPos", -1);
+            pack.addVec3(*getEnemyTargetCenterPos(mActor), "TargetPos", -1);
             changeChild("回転", &pack);
         } else if (isCurrentChild("回転")) {
             if (mStage == 0) {
@@ -153,7 +153,7 @@ void PriestBossSlowWarpMove::calc_() {
             mStage < 2 && mActor->getASList()->invokeSequenceCallback(
                               0x34, nullptr, 0, 0, &ksys::as::startASCallback8, 0, true) ?
                 mStagePositions[mStage + 1] :
-                *getEnemyTargetField454(mActor);
+                *getEnemyTargetCenterPos(mActor);
         child->setDynamicParam(target, "TargetPos");
     }
 }
