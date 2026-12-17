@@ -80,7 +80,10 @@ public:
     virtual void BindAnimation(AnimTransform*, bool, bool);
     virtual void UnbindAnimation(AnimTransform*, bool);
     virtual void UnbindAnimationSelf(AnimTransform*);
-    virtual void m19(DrawInfo&, CalculateContext&, bool);
+    /// Virtual entry in front of Calculate(); the base implementation forwards to Calculate().
+    virtual void CalculateForwarder(DrawInfo& drawInfo, CalculateContext& context, bool flag) {
+        Calculate(drawInfo, context, flag);
+    }
     virtual void Calculate(DrawInfo&, CalculateContext&, bool);
     virtual void Draw(DrawInfo&, gfx::CommandBuffer&);
     virtual void DrawSelf(DrawInfo&, gfx::CommandBuffer&);

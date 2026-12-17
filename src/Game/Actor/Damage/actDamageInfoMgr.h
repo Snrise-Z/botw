@@ -80,7 +80,8 @@ private:
 };
 KSYS_CHECK_SIZE_NX150(DamageInfoMgr, 0x12F0);
 
-/// Returns the number of frames between shield surf hits.
-s32 get10();
+/// Returns the number of frames the shield has to stay airborne while surfing before landing
+/// counts as a surf hit.
+s32 getShieldRideAirFrame();
 
 }  // namespace uking::act

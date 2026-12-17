@@ -2,12 +2,15 @@
 
 #include <codec/seadHashCRC32.h>
 #include <cstring>
+#include <math/seadVector.h>
 
 #include "Game/AOC/aocHardModeManager.h"
 #include "Game/E3Mgr.h"
 #include "Game/PauseCtrl.h"
 #include "Game/Scene/gameStageInfo.h"
 #include "Game/UI/AlbumPictureIndexTable.h"
+#include "Game/UI/uiUtils.h"
+#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Event/evtManager.h"
 #include "KingSystem/GameData/gdtCommonFlags.h"
 #include "KingSystem/GameData/gdtCommonFlagsUtils.h"
@@ -27,7 +30,6 @@ s32 getSaveState();
 const u8* getCaptureJpegBuffer();
 s32 getCaptureJpegSize();
 void requestGraphicsCaptureOnce();
-bool isSelectedRuneEqualToItemType(s32 type, const void* arg = nullptr);
 bool return0();
 }  // namespace uking::ui
 
@@ -46,6 +48,10 @@ namespace uking {
 // Map name returned while the map is the title screen or is still being loaded.
 static sead::FixedSafeString<32> sDefaultMapName("MainField");
 static sead::FixedSafeString<32> sTitleMenu("TitleMenu");
+
+// Save files loaded while the E3 demo is running.
+static sead::FixedSafeString<64> sE3DemoSaveFile("Save/1stPlayable");
+static sead::FixedSafeString<64> sE3DemoSaveFileThl("Save/THLPresen");
 
 // Returned by getSlotInfoByRecency when there is no save slot with the requested recency.
 static SaveSystem::SaveSlotInfo sInvalidSaveSlotInfo;
@@ -1530,6 +1536,445 @@ s32 SaveSystem::selectSaveSlotToWrite(bool check_recency, bool pick_unused_slot)
     }
 
     return 0;
+}
+
+// Writes the picture book image that mHandle holds into the save data.
+bool SaveSystem::savePictureBookImage() {
+    auto* res = sead::DynamicCast<sead::DirectResource>(mHandle.getResource());
+    if (!res) {
+        mState = State::Idle;
+        mHandle.requestUnload();
+        return false;
+    }
+
+    if (auto* gdt_mgr = ksys::gdt::Manager::instance()) {
+        const s32 size = res->getRawSize();
+        sead::FormatFixedSafeString<128> flag_name("PictureBookSize_%s", mPictureBookName.cstr());
+        if (!gdt_mgr->setS32(size, flag_name))
+            return false;
+    }
+
+    sead::FormatFixedSafeString<128> path("pict_book/%s.jpg", mPictureBookName.cstr());
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr)
+        return false;
+
+    mState = State::WaitForPictureBookImageSave;
+    mFlags1a50 |= 0x400;
+    return save_mgr->saveJpegToFile(path, res->getRawData(), res->getRawSize(), res->getRawSize());
+}
+
+void SaveSystem::loadOptions(bool force) {
+    if (mOptionsValid && !force)
+        return;
+
+    mOptionsValid = true;
+    mBalloonTextOnOff = ksys::gdt::getFlag_BalloonTextOnOff(false);
+    mCameraUpDownReverse = ksys::gdt::getFlag_CameraUpDownReverse(false);
+    mCameraRLReverse = ksys::gdt::getFlag_CameraRLReverse(false);
+    mTextRubyOnOff = ksys::gdt::getFlag_TextRubyOnOff(false);
+    mJumpButtonChange = ksys::gdt::getFlag_JumpButtonChange(false);
+    mStickSensitivity = ksys::gdt::getFlag_StickSensitivity(false);
+    mGyroOnOff = ksys::gdt::getFlag_GyroOnOff(false);
+    mMiniMapDirection = ksys::gdt::getFlag_MiniMapDirection(false);
+    mAmiiboItemOnOff = ksys::gdt::getFlag_AmiiboItemOnOff(false);
+    mMainScreenOnOff = ksys::gdt::getFlag_MainScreenOnOff(false);
+    mTextWindowChange = ksys::gdt::getFlag_TextWindowChange(false);
+    mVoiceLanguage = ksys::gdt::getFlag_VoiceLanguage(false);
+    mPlayReportAllPlayTime = ksys::gdt::getFlag_PlayReport_AllPlayTime(false);
+    mTrackBlockFileNumber = ksys::gdt::getFlag_TrackBlockFileNumber(false);
+    mOptionLatestAoCVerPlayed = ksys::gdt::getFlag_Option_LatestAoCVerPlayed(false);
+    mIsLastPlayHardMode = ksys::gdt::getFlag_IsLastPlayHardMode(false);
+    mTrackBlockFileNumberHard = ksys::gdt::getFlag_TrackBlockFileNumber_Hard(false);
+    mAudioChannelMono = ksys::gdt::getFlag_PlayReport_AudioChannel_Mono(false);
+    mAudioChannelStereo = ksys::gdt::getFlag_PlayReport_AudioChannel_Stereo(false);
+    mAudioChannel5_1ch = ksys::gdt::getFlag_PlayReport_AudioChannel_5_1ch(false);
+    mAudioChannelOther = ksys::gdt::getFlag_PlayReport_AudioChannel_Other(false);
+    mNexLastUploadSaveDataTime = ksys::gdt::getFlag_NexLastUploadSaveDataTime(false);
+    mNexLastUploadTrackBlockTime = ksys::gdt::getFlag_NexLastUploadTrackBlockTime(false);
+    mNexLastUploadTrackBlockHardIndex = ksys::gdt::getFlag_NexLastUploadTrackBlockHardIndex(false);
+    mNexLastUploadTrackBlockIndex = ksys::gdt::getFlag_NexLastUploadTrackBlockIndex(false);
+    mNexUniqueIDUpper = ksys::gdt::getFlag_NexUniqueID_Upper(false);
+    mNexUniqueIDLower = ksys::gdt::getFlag_NexUniqueID_Lower(false);
+    mNexIsPosTrackUploadAvailableCache =
+        ksys::gdt::getFlag_NexIsPosTrackUploadAvailableCache(false);
+    mNexIsSaveDataUploadAvailableCache =
+        ksys::gdt::getFlag_NexIsSaveDataUploadAvailableCache(false);
+    mNexPosTrackUploadIntervalHoursCache =
+        ksys::gdt::getFlag_NexPosTrackUploadIntervalHoursCache(false);
+    mNexSaveDataUploadIntervalHoursCache =
+        ksys::gdt::getFlag_NexsSaveDataUploadIntervalHoursCache(false);
+
+    auto* gdt_mgr = ksys::gdt::Manager::instance();
+    if (!gdt_mgr)
+        return;
+
+    // The play report counters are only updated while no option save is being loaded, so they are
+    // read straight from the trigger parameter instead of the common flag helpers.
+    s32 value = 0;
+    if (gdt_mgr->getParam().get().getS32(&value, "PlayReport_CtrlMode_Free"))
+        mCtrlModeFree = value;
+    value = 0;
+    if (gdt_mgr->getParam().get().getS32(&value, "PlayReport_CtrlMode_Ext"))
+        mCtrlModeExt = value;
+    value = 0;
+    if (gdt_mgr->getParam().get().getS32(&value, "PlayReport_CtrlMode_FullKey"))
+        mCtrlModeFullKey = value;
+    value = 0;
+    if (gdt_mgr->getParam().get().getS32(&value, "PlayReport_CtrlMode_Handheld"))
+        mCtrlModeHandheld = value;
+    value = 0;
+    if (gdt_mgr->getParam().get().getS32(&value, "PlayReport_CtrlMode_Console_Free"))
+        mCtrlModeConsoleFree = value;
+    value = 0;
+    if (gdt_mgr->getParam().get().getS32(&value, "PlayReport_CtrlMode_Console_Ext"))
+        mCtrlModeConsoleExt = value;
+    value = 0;
+    if (gdt_mgr->getParam().get().getS32(&value, "PlayReport_CtrlMode_Console_FullKey"))
+        mCtrlModeConsoleFullKey = value;
+    value = 0;
+    if (gdt_mgr->getParam().get().getS32(&value, "PlayReport_PlayTime_Handheld"))
+        mPlayTimeHandheld = value;
+    value = 0;
+    if (gdt_mgr->getParam().get().getS32(&value, "PlayReport_PlayTime_Console"))
+        mPlayTimeConsole = value;
+}
+
+bool SaveSystem::hasNoSelectedSaveSlot() {
+    if (E3Mgr::instance() && E3Mgr::instance()->isDemoMode())
+        return false;
+
+    return mSaveSlotNumber == 8;
+}
+
+// Stops the player track reporter and returns the file number of its newest track block.
+s32 SaveSystem::getTrackBlockFileNumberForSave() {
+    s32 file_number = 0;
+    if (ksys::PlayReportMgr::instance() &&
+        ksys::PlayReportMgr::instance()->getPlayerTrackReporter()) {
+        auto* reporter = ksys::PlayReportMgr::instance()->getPlayerTrackReporter();
+        reporter->mState = 2;
+        if (reporter->mLength >= 1)
+            file_number = reporter->getBlockByIndex(reporter->mLength - 1)->mSeq;
+    }
+    return file_number;
+}
+
+// NON_MATCHING: instruction scheduling only. The original stores the cleared mFlags38 bit before
+// the slot number / state stores, and zeroes the return value one instruction later on the
+// mFlags1a50 clean-up path; the same instructions are emitted in a different order.
+bool SaveSystem::requestSave() {
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr)
+        return false;
+
+    auto* gdt_mgr = ksys::gdt::Manager::instance();
+    if (!gdt_mgr)
+        return false;
+
+    if (ksys::gdt::getFlag_IsPlayed_Demo102_0(false) && !ksys::gdt::isSaveProhibited() &&
+        !mIsSaveBlocked && !(mFlags1a50 & 0x1008) && !StageInfo::getCurrentMapType().isEmpty()) {
+        s32 hart = 0;
+        gdt_mgr->getParam().get().getS32(&hart, "CurrentHart");
+        if (hart == 0)
+            return false;
+
+        // Remember the track block number of the save that is about to be written.
+        if (!hasNoSelectedSaveSlot()) {
+            if (aoc::HardModeManager::instance() && aoc::HardModeManager::instance()->checkFlag(
+                                                        aoc::HardModeManager::Flag::EnableHardMode))
+                ksys::gdt::setFlag_TrackBlockFileNumber_Hard(getTrackBlockFileNumberForSave(),
+                                                             false);
+            else
+                ksys::gdt::setFlag_TrackBlockFileNumber(getTrackBlockFileNumberForSave(), false);
+        }
+
+        const s32 slot = selectSaveSlotToWrite(false, false);
+        mFlags1a50 |= 0x200;
+
+        const char* flag_name =
+            (aoc::HardModeManager::instance() && aoc::HardModeManager::instance()->checkFlag(
+                                                     aoc::HardModeManager::Flag::EnableHardMode)) ?
+                ksys::gdt::flagname::TrackBlockFileNumber_Hard() :
+                ksys::gdt::flagname::TrackBlockFileNumber();
+        const u32 flag_hash = sead::HashCRC32::calcStringHash(flag_name);
+        gdt_mgr->mBitFlags.set(ksys::gdt::Manager::BitFlag::RequestSave);
+        gdt_mgr->mTrackerBlockSaveNumberFlagName.format("%s", "caption.sav");
+        gdt_mgr->mTrackerBlockSaveNumberFlagCrc32 = flag_hash;
+
+        // Move the album picture indices of the old slot to the slot that is about to be written.
+        if (mSaveSlotNumber != 8 && slot != mSaveSlotNumber) {
+            memcpy(slotInfo(slot).mPictureIndices, slotInfo(mSaveSlotNumber).mPictureIndices, 0xc0);
+            reinterpret_cast<ui::AlbumPictureIndexTable&>(mAlbumInfo)
+                .copyToSaveSlotInfo(&slotInfo(mSaveSlotNumber), false);
+        }
+
+        reinterpret_cast<ui::AlbumPictureIndexTable&>(mAlbumInfo)
+            .copyFromSaveSlotInfo(&slotInfo(slot), false);
+
+        mFlags38 &= ~0x2;
+        mTargetSaveSlotNumber = slot;
+        mSaveSlotNumber = slot;
+        mState = State::StartWriteSaveSlot;
+        mFlags1a50 |= 0x2;
+        mIsAutoSavePending = false;
+        return true;
+    }
+
+    if (!ksys::gdt::getFlag_IsPlayed_Demo102_0(false)) {
+        ksys::gdt::setFlag_IsPlayed_Demo102_0(true, false);
+        return false;
+    }
+
+    if (mFlags1a50 & 0x8)
+        mFlags1a50 &= ~0x8;
+    return false;
+}
+
+bool SaveSystem::isIdle() {
+    if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+        if (save_mgr->mMode == 0)
+            return mState == State::Idle;
+    }
+    return false;
+}
+
+bool SaveSystem::triggerAutoSaveFromArea(ksys::act::Actor* actor) {
+    if (actor) {
+        if (auto* object = actor->getMapObject()) {
+            auto& iter = object->getMubinIter();
+            u32 hash_id = 0;
+            iter.tryGetParamUIntByKey(&hash_id, "HashId");
+            // Do not trigger another auto save while the interval of the same area has not passed.
+            if (mLastAutoSaveAreaHash != hash_id || mAutoSaveIntervalTimer <= 0.0f)
+                mLastAutoSaveAreaHash = hash_id;
+            else
+                return false;
+        }
+    }
+
+    mAutoSaveIntervalTimer = static_cast<f32>(ksys::VFR::instance()->getFrameRate() * 60);
+    return tryAutoSave(false, true);
+}
+
+bool SaveSystem::loadOptionsStart() {
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    auto* gdt_mgr = ksys::gdt::Manager::instance();
+    if (!save_mgr || !gdt_mgr)
+        return false;
+
+    if (save_mgr->mMode != 0)
+        return false;
+
+    if (mState != State::Idle)
+        return false;
+
+    if (!save_mgr->mIsDemo) {
+        const char* flag_name =
+            (aoc::HardModeManager::instance() && aoc::HardModeManager::instance()->checkFlag(
+                                                     aoc::HardModeManager::Flag::EnableHardMode)) ?
+                ksys::gdt::flagname::TrackBlockFileNumber_Hard() :
+                ksys::gdt::flagname::TrackBlockFileNumber();
+        const u32 flag_hash = sead::HashCRC32::calcStringHash(flag_name);
+        gdt_mgr->mBitFlags.set(ksys::gdt::Manager::BitFlag::RequestSave);
+        gdt_mgr->mTrackerBlockSaveNumberFlagName.format("%s", "option.sav");
+        gdt_mgr->mTrackerBlockSaveNumberFlagCrc32 = flag_hash;
+        mState = State::LoadOptionSaveDone;
+    }
+
+    loadOptions(true);
+    return true;
+}
+
+bool SaveSystem::setRetryData() {
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr)
+        return false;
+
+    auto* gdt_mgr = ksys::gdt::Manager::instance();
+    if (!gdt_mgr)
+        return false;
+
+    s32 hart = 0;
+    gdt_mgr->getParam().get().getS32(&hart, "CurrentHart");
+    if (hart == 0)
+        return false;
+
+    const sead::Vector3f pos(-255.6169f, 130.3125f, 394.5619f);
+    ksys::gdt::setFlag_Last_Ridden_Horse_Pos(pos, false);
+    ksys::gdt::setFlag_PlayerSavePos(pos, false);
+    gdt_mgr->allocRetryBuffer(ui::getHeap());
+
+    mFlags38 &= ~0x2;
+    mFlags1a50 |= 0x22;
+    return true;
+}
+
+bool SaveSystem::startLoad2(s32 save_slot) {
+    if (E3Mgr::instance() && E3Mgr::instance()->isDemoMode() &&
+        !E3Mgr::instance()->isRidDemoAndDemoStartSelected()) {
+        if (StageInfo::getCurrentMapType().isEqual(sTitleMenu))
+            return requestLoadE3DemoSave();
+    }
+
+    if ((mFlags1a50 & 0x60) == 0x60) {
+        const bool ok = requestLoadSlotMaybe(save_slot, true);
+        mFlags1a50 &= ~0x40;
+        return ok;
+    }
+
+    if (auto* gdt_mgr = ksys::gdt::Manager::instance()) {
+        mFlags1a50 &= ~0x20;
+        gdt_mgr->mBitFlags.reset(ksys::gdt::Manager::BitFlag::SuppressGimmickResetStore);
+    }
+    mFlags1a50 &= ~0x40;
+
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr || save_mgr->mMode != 0)
+        return false;
+
+    if (mState != State::Idle)
+        return false;
+
+    mIsAutoSavePending = false;
+    mFlags1a50 &= ~0x48;
+    save_mgr->mLoadFileType = 0;
+    if (!save_mgr->enableGdtMgrChangeOnlyMode(save_slot))
+        return false;
+
+    if (save_slot >= 0)
+        mTargetSaveSlotNumber = save_slot;
+
+    if (mSaveSlotNumber != 8) {
+        reinterpret_cast<ui::AlbumPictureIndexTable&>(mAlbumInfo)
+            .copyToSaveSlotInfo(&slotInfo(mSaveSlotNumber), false);
+    }
+
+    mState = State::LoadSaveSlot;
+    mSaveSlotNumber = save_slot;
+    mFlags38 &= ~0x2;
+    if (auto* prm = ksys::PlayReportMgr::instance())
+        prm->requestLoadEnd();
+    return true;
+}
+
+bool SaveSystem::requestLoadE3DemoSave() {
+    if (!E3Mgr::instance() || !E3Mgr::instance()->isDemoMode())
+        return false;
+    // The singleton is looked up again for the second test, as the vice-leader's demo variant can
+    // differ from the plain demo mode checked above.
+    if (E3Mgr::instance() && E3Mgr::instance()->isDemoMode1AndNotStageSelect())
+        return true;
+
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr || save_mgr->mMode != 0)
+        return false;
+
+    if (mState != State::Idle)
+        return false;
+
+    save_mgr->mLoadFileType = 0;
+
+    const sead::SafeString* path = &sead::SafeString::cEmptyString;
+    if (E3Mgr::instance()) {
+        if (E3Mgr::instance()->isDemoMode0AndNotStageSelect()) {
+            path = &sE3DemoSaveFile;
+        } else if (auto* e3 = E3Mgr::instance()) {
+            const s32 demo_stage = e3->getDemoStage();
+            if (e3->isDemoMode2AndNotStageSelect()) {
+                mDemoSaveFileName.format("%s%02d", sE3DemoSaveFileThl.cstr(), demo_stage + 1);
+                path = &mDemoSaveFileName;
+            }
+        }
+    }
+
+    if (!save_mgr->beginLoadSaveFile(0, *path, false, false))
+        return false;
+
+    mState = State::LoadSaveSlot;
+    mSaveSlotNumber = 0;
+    mFlags38 &= ~0x2;
+    return true;
+}
+
+bool SaveSystem::requestLoadSlotMaybe(s32 save_slot, bool finish_pending_load) {
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    if (!save_mgr || save_mgr->mMode != 0)
+        return false;
+
+    if (mState != State::Idle)
+        return false;
+
+    mIsAutoSavePending = false;
+    mFlags1a50 &= ~0x8;
+
+    if (finish_pending_load) {
+        mShouldUpdateAlbumInfo = false;
+        if (save_mgr->completeLoad()) {
+            loadAlbumPictureIndicesForSlot(mSaveSlotNumber);
+            mShouldUpdateAlbumInfo = true;
+            if (auto* gdt_mgr = ksys::gdt::Manager::instance()) {
+                gdt_mgr->mBitFlags.set(ksys::gdt::Manager::BitFlag::RequestResetFlags);
+                gdt_mgr->mResetFlags.set(ksys::gdt::Manager::ResetFlag::ResetOnBloodMoon);
+            }
+            return true;
+        }
+        mShouldUpdateAlbumInfo = true;
+    }
+
+    save_mgr->mLoadFileType = 0;
+    if (!save_mgr->enableGdtMgrChangeOnlyMode(save_slot))
+        return false;
+
+    if (save_slot >= 0)
+        mTargetSaveSlotNumber = save_slot;
+
+    if (mSaveSlotNumber != 8) {
+        reinterpret_cast<ui::AlbumPictureIndexTable&>(mAlbumInfo)
+            .copyToSaveSlotInfo(&slotInfo(mSaveSlotNumber), false);
+    }
+
+    mState = State::LoadSaveSlot;
+    mSaveSlotNumber = save_slot;
+    mFlags38 &= ~0x2;
+    if (auto* prm = ksys::PlayReportMgr::instance())
+        prm->requestLoadEnd();
+    return true;
+}
+
+// The original binary contains a second copy of isIdle(); the UI calls this one.
+bool SaveSystem::isIdle_0() {
+    if (auto* save_mgr = ksys::gdt::SaveMgr::instance()) {
+        if (save_mgr->mMode == 0)
+            return mState == State::Idle;
+    }
+    return false;
+}
+
+void SaveSystem::setGameDataMgrResetFlag2() {
+    if (auto* gdt_mgr = ksys::gdt::Manager::instance()) {
+        gdt_mgr->mBitFlags.set(ksys::gdt::Manager::BitFlag::RequestResetFlags);
+        gdt_mgr->mResetFlags.set(ksys::gdt::Manager::ResetFlag::ResetOnBloodMoon);
+    }
+}
+
+bool SaveSystem::requestReload() {
+    auto* save_mgr = ksys::gdt::SaveMgr::instance();
+    auto* gdt_mgr = ksys::gdt::Manager::instance();
+    if (!save_mgr || !gdt_mgr)
+        return false;
+
+    save_mgr->mLoadFileType = 2;
+    mFlags1a50 &= ~0x2;
+    mSaveRetryCount = 0;
+    mState = State::LoadSaveSlotCaptions;
+    return true;
+}
+
+SaveSystem::SaveSlotInfo* SaveSystem::getSaveSlotInfo(s32 slot) {
+    s32 idx = (mFlags38 & 1) ? slot : 0;
+    idx = static_cast<u32>(idx) < 8 ? idx : 0;
+    return &mSaveSlotInfo[idx];
 }
 
 }  // namespace uking

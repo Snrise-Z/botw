@@ -18,6 +18,8 @@ void PriestBoss::leave_() {
     ksys::act::ai::Ai::leave_();
 }
 
+void PriestBoss::calc_() {}
+
 void PriestBoss::loadParams_() {
     getAITreeVariable(&mPriestBossMetaAIUnit_a, "PriestBossMetaAIUnit");
 }
