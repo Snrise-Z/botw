@@ -76228,11 +76228,11 @@ Address,Quality,Size,Name
 0x0000007100dbeb5c,m,001260,_ZN4ksys3evt12EventFlowMgr4loadERKN4sead14SafeStringBaseIcEES6_bbPNS2_4HeapE
 0x0000007100dbf048,O,000056,_ZN4ksys3evt12EventFlowMgr6unloadEPNS0_9EventFlowE
 0x0000007100dbf080,O,000564,_ZN4ksys3evt12EventFlowMgr16acquireEventFlowERKN4sead14SafeStringBaseIcEES6_
-0x0000007100dbf2b4,U,000600,
+0x0000007100dbf2b4,U,000600,EventFlowMgr::unloadAll
 0x0000007100dbf50c,U,000124,EventFlowMgr::areAllEventFlowsUnloaded
 0x0000007100dbf588,O,000084,_ZNK4ksys3evt12EventFlowMgr21areAllEventFlowsReadyEv
-0x0000007100dbf5dc,O,000336,_ZN4ksys3evt12EventFlowMgr16findFreeStruct3AEPNS_3act5ActorE
-0x0000007100dbf72c,U,000076,EventFlowMgr::x
+0x0000007100dbf5dc,O,000336,_ZN4ksys3evt12EventFlowMgr17findFreeActorSlotEPNS_3act5ActorE
+0x0000007100dbf72c,U,000076,EventFlowMgr::releaseActorSlot
 0x0000007100dbf778,U,000648,EventFlowMgr::x_3
 0x0000007100dbfa00,U,000428,EventFlowMgr::x_4
 0x0000007100dbfbac,U,000748,
@@ -76243,9 +76243,9 @@ Address,Quality,Size,Name
 0x0000007100dc01ec,O,000544,_ZN4ksys3evt9EventFlow20initAndAllocResourceEPN4sead4HeapERKNS2_14SafeStringBaseIcEES8_RKN2al9ByamlIterE
 0x0000007100dc040c,M,000868,_ZN4ksys3evt9EventFlow4initEb
 0x0000007100dc0770,U,000968,EventFlow::prepareProcLinks
-0x0000007100dc0b38,U,000948,EventFlow::x
+0x0000007100dc0b38,U,000948,EventFlow::createActors
 0x0000007100dc0eec,U,000156,
-0x0000007100dc0f88,U,000216,EventFlow::x_0
+0x0000007100dc0f88,U,000216,EventFlow::findProcByBinding
 0x0000007100dc1060,O,000012,_ZN4ksys3evt9EventFlow9setState4Ev
 0x0000007100dc106c,O,000012,_ZN4ksys3evt9EventFlow9setState3Ev
 0x0000007100dc1078,O,000232,_ZN4ksys3evt9EventFlow6unloadEb
@@ -95183,7 +95183,7 @@ Address,Quality,Size,Name
 0x0000007101279978,U,000076,
 0x00000071012799c4,U,000012,ksys::evt::EventFlowMgr::ActorSlot::ctor
 0x00000071012799d0,U,000004,nullsub_4754
-0x00000071012799d4,U,000128,EventMgrStruct3A::assignToActor
+0x00000071012799d4,U,000128,ksys::evt::EventFlowMgr::ActorSlot::assignToActor
 0x0000007101279a54,U,001448,
 0x0000007101279ffc,U,000012,
 0x000000710127a008,U,000008,
