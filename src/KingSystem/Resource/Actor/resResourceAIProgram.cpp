@@ -208,7 +208,9 @@ bool AIProgram::parseBehaviors(sead::Heap* heap, const agl::utl::ResParameterLis
             it->mClassName = name_param.getData<char>();
         }
 
-        if (!parseDefParams(&*it, &mBehaviors, heap, res, &it->mCalcTiming, &it->mNoStop))
+        // parseDefParams writes raw 16-bit values; the calc timing is kept signed.
+        if (!parseDefParams(&*it, &mBehaviors, heap, res, reinterpret_cast<u16*>(&it->mCalcTiming),
+                            &it->mNoStop))
             return false;
     }
 
