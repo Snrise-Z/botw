@@ -10,8 +10,8 @@ class StringSelector : public Selector {
 public:
     StringSelector();
 
-    s32 m39() override;
-    virtual const char* m40(const InitArg& arg, res::ASResource* resource);
+    s32 select() override;
+    virtual const char* getValue(const InitArg& arg, res::ASResource* resource);
 };
 KSYS_CHECK_SIZE_NX150(StringSelector, 0x18);
 

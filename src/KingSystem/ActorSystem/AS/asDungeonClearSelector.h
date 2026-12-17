@@ -16,7 +16,7 @@ public:
 
     static DungeonClearSelector* make(const InitArg& arg, s32 value, res::ASResource* resource);
 
-    s32 m39() override;
+    s32 select() override;
 
 private:
     /// Index of the clear flag that determines the selected child, or -1 if it is unknown.
