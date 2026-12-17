@@ -15,6 +15,10 @@ public:
     /// Whether the animation on this sequence is currently being played.
     bool isPlaying() const;
 
+    /// Whether the animation on this sequence has finished playing.
+    /// The body (0x7101162fe8) has not been decompiled yet; only its signature is known.
+    bool isFinished() const;
+
     /// Sets the amount of the model effect applied to the sequence's animation.
     void setModelEffectAmount(f32 amount);
 

@@ -434,6 +434,12 @@ bool Manager::isActiveEventNameEqualTo(const sead::SafeString& event_name,
     return true;
 }
 
+bool Manager::isActiveEventNameEqualTo(const BaseProcLinkForEvent* link) const {
+    const Metadata& metadata = link->getMetadata();
+    return isActiveEventNameEqualTo(metadata.getEventName().cstr(),
+                                    metadata.getEntryPointName().cstr());
+}
+
 act::BaseProcLink* Manager::getBaseProcLinkForActorOrActiveLink(act::Actor* actor) {
     if (actor) {
         for (s32 i = 0; i < 0x20; ++i) {
@@ -506,7 +512,7 @@ bool Manager::checkEventCancel() {
         return false;
 
     Event* event = context->getCurrentEventUnchecked();
-    return event->hasFlag(Event::Flag::_2000);
+    return event->hasFlag(Event::Flag::CancelRequested);
 }
 
 bool Manager::isEventStartableAir(const BaseProcLinkForEvent* link) {
@@ -532,7 +538,7 @@ bool Manager::isEventStartableAir(const BaseProcLinkForEvent* link) {
     return true;
 }
 
-bool Manager::isEventStartableAir_0(const BaseProcLinkForEvent* link) {
+bool Manager::isEventStartableAirFlag(const BaseProcLinkForEvent* link) {
     bool is_startable_air = false;
 
     if (link->getMetadata().getFlags().getDirect() != cEachFrameFlags) {
@@ -652,7 +658,7 @@ bool Manager::callEvent(CallArg* arg) {
     return true;
 }
 
-bool Manager::callEvent_0(const ksys::Message* message) {
+bool Manager::handleEventMessage(const ksys::Message* message) {
     if (!message)
         return true;
 

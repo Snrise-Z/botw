@@ -48,7 +48,8 @@ protected:
     f32 mAngryTimer = 0;
     // 0x74
     f32 mRetryTimer = 0;
-    // 0x78 (unused: the constructor and enter_ zero it, but nothing reads it)
+    // 0x78: the constructor and enter_ clear this flag, but no decompiled function reads it,
+    // so its purpose is unknown; kept to preserve the class layout.
     bool _78{};
 };
 KSYS_CHECK_SIZE_NX150(HorseRiddenByEnemyAI, 0x80);

@@ -66,7 +66,7 @@ s32 IntSelector::getValue(act::Actor* actor, res::ASResource* resource) {
     }
 }
 
-s32 IntSelector::m39() {
+s32 IntSelector::select() {
     return mValue;
 }
 
