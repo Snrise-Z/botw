@@ -173,6 +173,9 @@ bool hasBodyHitsForActor(ksys::act::Actor* actor, bool ignore);
 /// @return whether the actor's nav agent is standing on a traversable face.
 bool isNavAgentOnTraversableFace(ksys::act::Actor* actor);
 
+/// @return whether the actor has a body hit from the actor referenced by @a link.
+bool hasBodyHitFromLink(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
+
 /// @return how many body hits the actor has.
 s32 getNumBodyHitsForActor(ksys::act::Actor* actor);
 
