@@ -22,11 +22,13 @@ public:
 private:
     /// Damage dealt while the shield is being ridden on the ground.
     /// Returns whether shield surf damage was dealt.
-    bool shieldSurfDamageLogic(s32* damage, s32* df48, s32* minDmg, s32* f50, s32* f54, s32* f40);
+    bool shieldSurfDamageLogic(s32* damage, s32* impulse, s32* minDmg, s32* reactionType,
+                               s32* damageType, s32* damageCauseFlags);
 
     /// Damage dealt to the shield itself when an attack is blocked.
     /// Returns whether shield damage was dealt.
-    bool shieldDamageLogic(s32* damage, s32* df48, s32* minDmg, s32* f50, s32* f54, s32* f40);
+    bool shieldDamageLogic(s32* damage, s32* impulse, s32* minDmg, s32* reactionType,
+                           s32* damageType, s32* damageCauseFlags);
 
     /// Time the shield has been ridden on the ground while moving.
     /* 0x68 */ f32 mSurfTimer;
