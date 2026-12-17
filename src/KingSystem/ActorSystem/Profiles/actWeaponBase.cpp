@@ -78,11 +78,11 @@ bool WeaponBase::hasBindMyNodeName() {
     return false;
 }
 
-void WeaponBase::setFlag(bool on) {
+void WeaponBase::setActiveFlag(bool on) {
     mFlags.changeBit(0, on);
 }
 
-bool WeaponBase::isFlagSet() {
+bool WeaponBase::isActiveFlagSet() {
     return mFlags.isOnBit(0);
 }
 

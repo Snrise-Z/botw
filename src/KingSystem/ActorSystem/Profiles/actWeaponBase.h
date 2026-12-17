@@ -151,8 +151,8 @@ public:
     virtual void setParentMaybe(s32 index, BaseProc* parent, const char* node_name,
                                 const char* pod_node_name);
     virtual void notifyPlayerWeaponBroken();
-    /// Resets the weapon to the equipped state (state 0) unless the damage calculation has been
-    /// delegated or the weapon is currently unequipping.
+    /// Resets the weapon to the equipped state (state 0) when the damage calculation has been
+    /// delegated to the parent and the weapon is not unequipping.
     virtual bool resetEquipState();
     /// @return whether the weapon has been thrown (and not yet re-equipped or dropped).
     virtual bool isThrown();
@@ -184,8 +184,9 @@ public:
     virtual bool applyDrop();
     virtual void detachFromParent();
     virtual bool attachToParent();
-    virtual void setFlag(bool on);
-    virtual bool isFlagSet();
+    /// Sets the WeaponBase-only flag (bit 0 of mFlags); its exact meaning is not known yet.
+    virtual void setActiveFlag(bool on);
+    virtual bool isActiveFlagSet();
     virtual bool isActiveEventDemo000To002();
     virtual bool releaseModel();
     virtual void onPickedUp();
