@@ -17,6 +17,7 @@ public:
 
     ksys::phys::NavMeshCharacter* getImpl() const { return mImpl; }
     s32 getState() const { return mState; }
+    void setState(s32 state) { mState = state; }
 
 private:
     /* 0x0 */ ksys::phys::NavMeshCharacter* mImpl;

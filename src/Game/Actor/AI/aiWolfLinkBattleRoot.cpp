@@ -188,7 +188,7 @@ void WolfLinkBattleRoot::calc_() {
 // empty-source check is expressed as a comparison against one instead of a comparison against
 // zero. The branches that are taken and the returned values are identical.
 bool WolfLinkBattleRoot::isTargetEngageable() {
-    if (mWolfLink->mStateFlags.isOnBit(2))
+    if (mWolfLink->mFlags.isOnBit(2))
         return false;
 
     auto& link = mWolfLink->getTargetInfo().mTargetLink;
@@ -213,7 +213,7 @@ bool WolfLinkBattleRoot::isTargetEngageable() {
     if (!in_range)
         return false;
 
-    if (!mWolfLink->mFlags.isOnBit(5))
+    if (!mWolfLink->mFlags.isOnBit(13))
         return false;
 
     // The target must be one of the sources the sight sensor is aware of.
