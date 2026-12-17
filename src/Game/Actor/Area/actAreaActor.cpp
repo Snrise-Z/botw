@@ -121,13 +121,13 @@ void AreaActor::initColTransform() {
         auto* body = getColBody();
         if (body) {
             mMtx = body->getTransform();
-            nullsub_4648();
+            onMtxUpdated();
         }
     } else {
         sead::Matrix34f mtx;
         getHomeMtx(&mtx);
         mMtx = mtx;
-        nullsub_4648();
+        onMtxUpdated();
 
         if (mRigidBody && !mRigidBody->isAddedToWorld())
             mRigidBody->setTransform(mMtx, ksys::phys::PropagateToLinkedMotions(true));
@@ -230,7 +230,7 @@ void AreaActor::postCalc() {
     sead::Matrix34f mtx;
     getFollowedTransform(&mtx);
     mMtx = mtx;
-    nullsub_4648();
+    onMtxUpdated();
 
     if (mRigidBody && mRigidBody->isSensor())
         mRigidBody->changePositionAndRotation(mMtx);

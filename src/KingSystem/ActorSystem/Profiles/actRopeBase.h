@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcHandle.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
@@ -25,10 +26,12 @@ public:
     virtual void notifyEndActorsMaybe() {}
     /// Cancels a Magnesis grab on the rope.
     virtual void cancelMagneGrab() {}
-    /// Writes the actor and the position and velocity of the rope's first contact point into
-    /// @a out_actor, @a out_pos and @a out_vel.
+    /// Looks for a contact point of the rope's first rope body and writes the rigid body that the
+    /// rope is touching, the contact position and the (normalised) velocity of the other body into
+    /// the out parameters.
     /// @return whether a contact point was found.
-    virtual bool getImpactInfo(Actor** out_actor, sead::Vector3f* out_pos, sead::Vector3f* out_vel);
+    virtual bool getImpactInfo(phys::RigidBody** out_body, sead::Vector3f* out_pos,
+                               sead::Vector3f* out_vel);
 
     /// Returns whether the rope has been cut.
     bool isCut() const { return mIsCut; }
@@ -41,9 +44,10 @@ public:
     /// The body (0x7100ecde98) has not been decompiled yet; only its signature is known.
     void removeRigidBodiesFromWorld();
 
-    /// Tears down the rope's physics constraints. The body (0x7100eced04) has not been
-    /// decompiled yet; only its signature is known.
-    void destroyPhysicsConstraints(bool do_not_destruct_immediately);
+    /// Tears down the rope's physics: destroys its physics constraints and removes its rigid
+    /// bodies from the world.
+    /// The body (0x7100eced04) has not been decompiled yet; only its signature is known.
+    void destroyPhysics(bool do_not_destruct_immediately);
 
 private:
     // 0x840

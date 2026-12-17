@@ -9,10 +9,11 @@
 
 namespace uking::ai {
 
-// TODO: give these message types proper names once their senders are decompiled.
-static constexpr u32 cEnemyNoticeMessageType = 0x08000006;
-static constexpr u32 cMessageType17 = 0x08000017;
-static constexpr u32 cMessageTypeC0 = 0x080000c0;
+// The notice messages that this AI relays to every actor registered with the fortress' AI: the
+// enemy notice, the attacker notice and the caution position.
+constexpr u32 cEnemyNoticeMessageType = 0x08000006;
+constexpr u32 cAttackerNoticeMessageType = 0x08000017;
+constexpr u32 cCautionAtPosMessageType = 0x080000c0;
 
 EnemyFortressMgrTag::EnemyFortressMgrTag(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
@@ -85,7 +86,8 @@ void EnemyFortressMgrTag::calc_() {
 
 bool EnemyFortressMgrTag::handleMessage_(const ksys::Message& message) {
     const u32 type = message.getType().value;
-    if (type == cEnemyNoticeMessageType || type == cMessageType17 || type == cMessageTypeC0)
+    if (type == cEnemyNoticeMessageType || type == cAttackerNoticeMessageType ||
+        type == cCautionAtPosMessageType)
         mRegistedActorUnit.mRegistedActorSet.sendMessageToAll(message.getType(),
                                                               message.getUserData());
 

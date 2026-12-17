@@ -23,7 +23,7 @@ public:
 
     /// Extra virtual slot that ActorReaction has after all of Actor's virtuals. It is only
     /// reachable through its vtable entry and its implementation does nothing.
-    virtual void nullsub_7100EBF718();
+    virtual void onReaction();
 
     static ActorReaction* construct(const CreateArg& arg, sead::Heap* heap);
 };

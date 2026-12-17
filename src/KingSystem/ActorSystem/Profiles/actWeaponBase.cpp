@@ -111,7 +111,7 @@ bool WeaponBase::hasCanPullGiantObjectTag() {
 }
 
 void WeaponBase::spawnExtraActor1() {
-    sead::SafeString name = getSpawnedActorName1();
+    sead::SafeString name = getPodName();
     if (name.isEmpty())
         return;
 
@@ -127,7 +127,7 @@ void WeaponBase::spawnExtraActor1() {
 }
 
 void WeaponBase::spawnExtraActor2() {
-    sead::SafeString name = getSpawnedActorName2();
+    sead::SafeString name = getQuiverName();
     if (name.isEmpty())
         return;
 
@@ -142,7 +142,7 @@ void WeaponBase::spawnExtraActor2() {
 }
 
 bool WeaponBase::areExtraActorsReady() const {
-    if (getSpawnedActorName1().isEmpty() && getSpawnedActorName2().isEmpty())
+    if (getPodName().isEmpty() && getQuiverName().isEmpty())
         return true;
 
     if (!mExtraActorHandle.isAllocatedOrFailed())
