@@ -48,6 +48,12 @@ public:
     /// Forces every button of the group off.
     void ForceOffAll();
 
+    /// Marks every button of the group as a decision button.
+    void SetDecisionButtons() {
+        for (auto it = mButtons.begin(); it != mButtons.end(); ++it)
+            static_cast<ButtonBase&>(*it).mFlags |= ButtonBase::Flag_DecisionButton;
+    }
+
     /// Links a button into the group. The button is linked through ControlBase::m_Link.
     void AddButton(ControlBase& button) { mButtons.push_back(button); }
 
