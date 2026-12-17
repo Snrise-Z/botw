@@ -75,6 +75,10 @@ constexpr f32 cVUMeterReference[] = {0.0f, -14.0f, -16.0f, -18.0f, -20.0f};
 // Weight of each channel in the loudness sum; the LFE channel is not counted.
 constexpr f32 cChannelWeight[] = {1.0f, 1.0f, 1.0f, 0.0f, 1.41f, 1.41f};
 
+// Colour of the target marker line and of the two threshold marker lines of a meter bar.
+const sead::Color4f cMarkerLineColor(0.8f, 0.4f, 0.4f, 1.0f);
+const sead::Color4f cThresholdLineColor[] = {sead::Color4f::cRed, sead::Color4f::cYellow};
+
 // Prints a level in the six characters a meter column of the vertical layouts is wide, or the
 // silence marker when nothing is measured.
 void printLevelText(sead::TextWriter* writer, f32 value) {
@@ -1201,6 +1205,197 @@ void FinalOutputMeasure::writeVUText_(sead::TextWriter* writer,
     writer->printf(" (%7.2f)", sub_value);
     writer->mCursor = cursor;
     writer->printf("\n");
+}
+
+// Draws one horizontal meter bar with ticks, threshold lines, the coloured level segments and the
+// markers of the target and held levels.
+// NON_MATCHING: the drawing logic is identical, but this build keeps the level, the held level and
+// the threshold bounds in different stack slots, folds some of the zero components of the
+// temporary vectors and schedules the stores, loads and draw arguments in a different order.
+void FinalOutputMeasure::drawMeterBar_(DebugDrawer* drawer, const sead::Vector2f& pos,
+                                       const sead::Vector2f& size, f32 value, f32 hold,
+                                       f32 range_min, f32 range_max, f32 high_threshold,
+                                       f32 low_threshold, f32 marker) const {
+    if (range_max <= range_min)
+        range_max = range_min + 1.0f;
+
+    const sead::Color4f border_color(0.4f, 0.4f, 0.6f, 1.0f);
+
+    drawer->drawRect(pos, size, sead::Color4f(0.0f, 0.0f, 1.0f, 0.2f), true, border_color);
+
+    // Ticks at every five levels of the range, skipping the ticks on the edges of the bar.
+    s32 first_level = static_cast<s32>(range_min);
+    if (range_min == static_cast<f32>(first_level))
+        ++first_level;
+    const s32 last_level = static_cast<s32>(range_max);
+    for (s32 level = first_level; level < last_level; ++level) {
+        if (level % 5 != 0)
+            continue;
+
+        const f32 x =
+            pos.x + (static_cast<f32>(level) - range_min) * size.x / (range_max - range_min);
+        const sead::Vector2f from(x, pos.y);
+        drawer->drawLine(from, from + sead::Vector2f(0.0f, 3.0f), border_color);
+        const sead::Vector2f bottom(x, pos.y + size.y - 3.0f);
+        drawer->drawLine(bottom, bottom + sead::Vector2f(0.0f, 3.0f), border_color);
+    }
+
+    // Vertical lines of the high and the low threshold.
+    sead::Vector2f high_pos = pos;
+    if (high_threshold < range_max) {
+        high_pos.x = pos.x + (high_threshold - range_min) * size.x / (range_max - range_min);
+        drawer->drawLine(high_pos, high_pos + sead::Vector2f(0.0f, size.y), cThresholdLineColor[0]);
+    }
+    sead::Vector2f low_pos = pos;
+    if (low_threshold < range_max) {
+        low_pos.x = pos.x + (low_threshold - range_min) * size.x / (range_max - range_min);
+        drawer->drawLine(low_pos, low_pos + sead::Vector2f(0.0f, size.y), cThresholdLineColor[1]);
+    }
+
+    f32 filled = sead::Mathf::clamp(value, range_min, range_max);
+    f32 held = hold;
+    if (held != sead::Mathf::minNumber())
+        held = sead::Mathf::clamp(held, range_min, range_max);
+
+    // The part of the bar above a threshold is drawn in the threshold colour from the threshold
+    // line rightwards; the rest below the lowest threshold is the green level bar.
+    if (filled >= high_threshold) {
+        const f32 above = filled - high_threshold;
+        drawer->drawRect(sead::Vector2f(high_pos.x, pos.y + 1.0f),
+                         sead::Vector2f(above * size.x / (range_max - range_min), size.y - 2.0f),
+                         sead::Color4f::cRed, false, sead::Color4f::cGray);
+        filled -= above;
+    }
+    if (filled >= low_threshold) {
+        const f32 above = filled - low_threshold;
+        drawer->drawRect(sead::Vector2f(low_pos.x, pos.y + 1.0f),
+                         sead::Vector2f(above * size.x / (range_max - range_min), size.y - 2.0f),
+                         sead::Color4f::cYellow, false, sead::Color4f::cGray);
+        filled -= above;
+    }
+    drawer->drawRect(
+        sead::Vector2f(pos.x, pos.y + 1.0f),
+        sead::Vector2f((filled - range_min) * size.x / (range_max - range_min), size.y - 2.0f),
+        sead::Color4f(0.0f, 0.75f, 0.0f, 1.0f), false, sead::Color4f::cGray);
+
+    // Vertical line of the target level.
+    if (marker > sead::Mathf::minNumber()) {
+        const f32 x = pos.x + (marker - range_min) * size.x / (range_max - range_min);
+        const sead::Vector2f from(x, pos.y);
+        drawer->drawLine(from, from + sead::Vector2f(0.0f, size.y), cMarkerLineColor);
+    }
+
+    // Vertical line of the held level, doubled when a hold duration is set.
+    if (held != sead::Mathf::minNumber()) {
+        const f32 x = pos.x + (held - range_min) * size.x / (range_max - range_min);
+        const sead::Vector2f from(x, pos.y + 1.0f);
+        const sead::Vector2f to = from + sead::Vector2f(0.0f, size.y - 2.0f);
+        if (mHoldDuration == 0.0f) {
+            drawer->drawLine(from, to, sead::Color4f(0.0f, 0.75f, 0.0f, 0.5f));
+        } else {
+            drawer->drawLine(from, to, sead::Color4f::cGreen);
+            drawer->drawLine(from + sead::Vector2f(-1.0f, 0.0f), to + sead::Vector2f(-1.0f, 0.0f),
+                             sead::Color4f::cGreen);
+        }
+    }
+}
+
+// Vertical counterpart of drawMeterBar_(): the level bars grow upwards and the given @p color fills
+// the part of the bar below the lowest threshold.
+// NON_MATCHING: the drawing logic is identical, but this build gives the temporary vectors and the
+// hold colour their own stack slots in a larger frame, folds some of the zero components of the
+// temporary vectors and schedules the loads and draw arguments in a different order.
+void FinalOutputMeasure::drawMeterBarVertical_(DebugDrawer* drawer, const sead::Vector2f& pos,
+                                               const sead::Vector2f& size, f32 value, f32 hold,
+                                               f32 range_min, f32 range_max, f32 high_threshold,
+                                               f32 low_threshold, f32 marker,
+                                               const sead::Color4f& color) const {
+    if (range_max <= range_min)
+        range_max = range_min + 1.0f;
+
+    const sead::Color4f border_color(0.4f, 0.4f, 0.6f, 1.0f);
+
+    drawer->drawRect(pos, size, sead::Color4f(0.0f, 0.0f, 1.0f, 0.2f), true, border_color);
+
+    // Ticks at every five levels of the range, skipping the ticks on the edges of the bar.
+    s32 first_level = static_cast<s32>(range_min);
+    if (range_min == static_cast<f32>(first_level))
+        ++first_level;
+    const s32 last_level = static_cast<s32>(range_max);
+    for (s32 level = first_level; level < last_level; ++level) {
+        if (level % 5 != 0)
+            continue;
+
+        const f32 ratio = (static_cast<f32>(level) - range_min) / (range_max - range_min);
+        const f32 y = pos.y + (1.0f - ratio) * size.y;
+        const sead::Vector2f from(pos.x, y);
+        drawer->drawLine(from, from + sead::Vector2f(4.0f, 0.0f), border_color);
+        const sead::Vector2f right(pos.x + size.x - 4.0f, y);
+        drawer->drawLine(right, right + sead::Vector2f(4.0f, 0.0f), border_color);
+    }
+
+    // Horizontal lines of the high and the low threshold.
+    sead::Vector2f high_pos = pos;
+    if (high_threshold < range_max) {
+        high_pos.y =
+            pos.y + (1.0f - (high_threshold - range_min) / (range_max - range_min)) * size.y;
+        drawer->drawLine(high_pos, high_pos + sead::Vector2f(size.x, 0.0f), cThresholdLineColor[0]);
+    }
+    sead::Vector2f low_pos = pos;
+    if (low_threshold < range_max) {
+        low_pos.y = pos.y + (1.0f - (low_threshold - range_min) / (range_max - range_min)) * size.y;
+        drawer->drawLine(low_pos, low_pos + sead::Vector2f(size.x, 0.0f), cThresholdLineColor[1]);
+    }
+
+    f32 filled = sead::Mathf::clamp(value, range_min, range_max);
+    f32 held = hold;
+    if (held != sead::Mathf::minNumber())
+        held = sead::Mathf::clamp(held, range_min, range_max);
+
+    // The part of the bar above a threshold is drawn in the threshold colour from the threshold
+    // line upwards; the rest below the lowest threshold is the given colour.
+    if (filled >= high_threshold) {
+        const f32 above = filled - high_threshold;
+        const f32 height = above * size.y / (range_max - range_min);
+        drawer->drawRect(sead::Vector2f(high_pos.x + 1.0f, high_pos.y - height),
+                         sead::Vector2f(size.x - 2.0f, height), sead::Color4f::cRed, false,
+                         sead::Color4f::cGray);
+        filled -= above;
+    }
+    if (filled >= low_threshold) {
+        const f32 above = filled - low_threshold;
+        const f32 height = above * size.y / (range_max - range_min);
+        drawer->drawRect(sead::Vector2f(low_pos.x + 1.0f, low_pos.y - height),
+                         sead::Vector2f(size.x - 2.0f, height), sead::Color4f::cYellow, false,
+                         sead::Color4f::cGray);
+        filled -= above;
+    }
+    const f32 height = (filled - range_min) * size.y / (range_max - range_min);
+    drawer->drawRect(sead::Vector2f(pos.x + 1.0f, pos.y + size.y - height),
+                     sead::Vector2f(size.x - 2.0f, height), color, false, sead::Color4f::cGray);
+
+    // Horizontal line of the target level.
+    if (marker > sead::Mathf::minNumber()) {
+        const f32 y = pos.y + (1.0f - (marker - range_min) / (range_max - range_min)) * size.y;
+        const sead::Vector2f from(pos.x, y);
+        drawer->drawLine(from, from + sead::Vector2f(size.x, 0.0f), cMarkerLineColor);
+    }
+
+    // Horizontal line of the held level, doubled when a hold duration is set.
+    if (held != sead::Mathf::minNumber()) {
+        const f32 y = pos.y + (1.0f - (held - range_min) / (range_max - range_min)) * size.y;
+        const sead::Vector2f from(pos.x + 1.0f, y);
+        const sead::Vector2f to = from + sead::Vector2f(size.x - 2.0f, 0.0f);
+        sead::Color4f hold_color = color;
+        if (mHoldDuration == 0.0f) {
+            hold_color.a = 0.5f;
+            drawer->drawLine(from, to, hold_color);
+        } else {
+            drawer->drawLine(from, to, hold_color);
+            drawer->drawLine(from + sead::Vector2f(0.0f, 1.0f), to + sead::Vector2f(0.0f, 1.0f),
+                             hold_color);
+        }
+    }
 }
 
 // NON_MATCHING: the same panel, meter bars and text are emitted, but this build computes all of the
