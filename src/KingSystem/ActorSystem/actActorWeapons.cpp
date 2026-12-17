@@ -13,7 +13,7 @@ ActorWeapons::ActorWeapons(Actor* actor) : mOwner(actor) {}
 ActorWeapons::~ActorWeapons() = default;
 
 WeaponBase* ActorWeapons::getEquippedWeapon(s32 index) const {
-    const s32 slot = static_cast<u32>(index) < 6 ? index : 0;
+    const s32 slot = static_cast<u32>(index) < cNumSlots ? index : 0;
 
     auto* weapon = sead::DynamicCast<WeaponBase>(mLinks[slot].mLink.getProc(nullptr, nullptr));
     if (!weapon || !weapon->isCalc())
@@ -33,15 +33,15 @@ bool ActorWeapons::equipWeapon(s32 index, WeaponBase* weapon, bool a, bool b) {
                        mOwner->getGrabSlotPodNode(index).cstr(), a, b))
         return false;
 
-    const s32 slot = static_cast<u32>(index) < 6 ? index : 0;
+    const s32 slot = static_cast<u32>(index) < cNumSlots ? index : 0;
 
     // Mirrors the inlined resetWeaponBaseProcLink(): re-fetch and validate the proc that was
     // already equipped, then unequip it and reset its link.
-    auto* old = sead::DynamicCast<WeaponBase>(mLinks[slot].mLink.getProc(nullptr, nullptr));
-    if (old && old->isCalc()) {
-        old = sead::DynamicCast<WeaponBase>(mLinks[slot].mLink.getProc(nullptr, nullptr));
-        if (old && old->isCalc()) {
-            old->unequip();
+    auto* oldWeapon = sead::DynamicCast<WeaponBase>(mLinks[slot].mLink.getProc(nullptr, nullptr));
+    if (oldWeapon && oldWeapon->isCalc()) {
+        oldWeapon = sead::DynamicCast<WeaponBase>(mLinks[slot].mLink.getProc(nullptr, nullptr));
+        if (oldWeapon && oldWeapon->isCalc()) {
+            oldWeapon->unequip();
             mLinks[slot].mLink.reset();
         }
     }
@@ -60,7 +60,7 @@ bool ActorWeapons::equipWeapon(s32 index, WeaponBase* weapon, bool a, bool b) {
 // alive and recomputes that address afterwards.
 bool ActorWeapons::dropWeapon(s32 index, const sead::Vector3f* pos, bool a, bool b, void* c,
                               bool d) {
-    const s32 slot = static_cast<u32>(index) < 6 ? index : 0;
+    const s32 slot = static_cast<u32>(index) < cNumSlots ? index : 0;
 
     auto* weapon = sead::DynamicCast<WeaponBase>(mLinks[slot].mLink.getProc(nullptr, nullptr));
     if (weapon && weapon->isCalc()) {
@@ -79,7 +79,7 @@ void ActorWeapons::resetBaseProcLinkForActor(Actor* actor) {
         return;
 
     s32 slot = -1;
-    for (s32 i = 0; i < 6; ++i) {
+    for (s32 i = 0; i < cNumSlots; ++i) {
         if (mLinks[i].mLink.hasProcById(actor)) {
             slot = i;
             break;
@@ -91,7 +91,7 @@ void ActorWeapons::resetBaseProcLinkForActor(Actor* actor) {
 }
 
 void ActorWeapons::sleep(BaseProc::SleepWakeReason reason) {
-    for (s32 i = 0; i < 6; ++i) {
+    for (s32 i = 0; i < cNumSlots; ++i) {
         ActorLinkConstDataAccess accessor;
         acquireActor(&mLinks[i].mLink, &accessor);
         accessor.sleep(reason);
@@ -99,7 +99,7 @@ void ActorWeapons::sleep(BaseProc::SleepWakeReason reason) {
 }
 
 void ActorWeapons::wakeUp(BaseProc::SleepWakeReason reason) {
-    for (s32 i = 0; i < 6; ++i) {
+    for (s32 i = 0; i < cNumSlots; ++i) {
         ActorLinkConstDataAccess accessor;
         acquireActor(&mLinks[i].mLink, &accessor);
         accessor.wakeUp(reason);

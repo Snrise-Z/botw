@@ -110,8 +110,11 @@ private:
     /* 0x210 */ u16 mDirTypeMask = 0;
     /* 0x212 */ u16 _212 = 0;
     /* 0x214 */ u16 _214 = 0;
-    /* 0x216 */ u8 mCounterFlags{};
-    /* 0x217 */ u8 _217 = 0;
+
+public:
+    /// Counter-attack state flags. Bit 1 marks the counter window as open and bit 3 enables weak
+    /// point damage; bit 0 is toggled together with the actor's sensor.
+    /* 0x216 */ u16 mCounterFlags{};
 };
 
 }  // namespace uking::act

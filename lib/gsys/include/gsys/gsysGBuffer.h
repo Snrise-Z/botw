@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <container/seadSafeArray.h>
 #include <gfx/seadColor.h>
+#include <prim/seadSafeString.h>
 
 #include <common/aglRenderBuffer.h>
 #include <common/aglRenderTarget.h>
@@ -90,6 +91,20 @@ public:
 
     void setMaterialIdMask(MaterialIdMask mask, u8 value);
     bool isRendering() const;
+
+    /// Sets up the render targets and the clear state of the buffers that are rendered to and
+    /// returns whether any of them is enabled.
+    bool begin(agl::DrawContext* draw_context, const agl::RenderBuffer& render_buffer);
+    /// Binds the render buffer of the given resolution and applies its viewport.
+    void bindRenderBuffer(agl::DrawContext* draw_context, Resolution resolution) const;
+    /// Exchanges the render target slots the albedo and the emission buffer are drawn to.
+    void swapRenderTarget();
+    /// Sets whether the given buffer is cleared when the G-Buffer is begun, and with which colour.
+    void setClearColor(BufferType type, bool clear, const sead::Color4f& color);
+    /// Invalidates the GPU write cache of every render target that is currently rendered to.
+    void invalidateGPUWriteCache(agl::DrawContext* draw_context,
+                                 const sead::SafeStringBase<char>& name,
+                                 Resolution resolution) const;
 
 private:
     /// Set while the material ID buffer still has to be cleared before it is used.

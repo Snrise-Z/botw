@@ -55,6 +55,10 @@ public:
     /// The body (0x7100f5e7f0) has not been decompiled yet; only its signature is known.
     void setSpeed(f32 speed);
 
+    /// Returns the speed previously set with setSpeed().
+    /// The body (0x7100f5ef00) has not been decompiled yet; only its signature is known.
+    f32 getSpeed() const;
+
     /// Computes the controller's velocity from @a velocity and applies it to the rigid body.
     /// The body (0x7100f5fdf0) has not been decompiled yet; only its signature is known.
     void updateVelocity(const sead::Vector3f& velocity);
