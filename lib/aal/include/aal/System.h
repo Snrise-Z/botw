@@ -154,6 +154,8 @@ public:
 
     SDKFoundation* getSDKFoundation() const { return mSDKFoundation; }
 
+    Settings* getSettings() const { return mSettings; }
+
     /// sead's audio manager, through which the audio system is driven when it is present.
     sead::AudioMgr* getAudioMgr() const { return mAudioMgr; }
 
