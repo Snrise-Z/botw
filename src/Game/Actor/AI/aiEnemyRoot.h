@@ -16,6 +16,20 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    // The remaining virtuals are not decompiled yet. Their order matches the original vtable
+    // (slots 0x110..0x160) so that virtuals declared by derived classes keep the original slots.
+    virtual void changeToInitialState();
+    virtual bool shouldChangeToReaction();
+    virtual bool isReacting();
+    virtual void changeToReaction();
+    virtual void changeToNormal();
+    virtual void changeToUnderwater();
+    virtual void changeToHeld();
+    virtual bool isUnderwater();
+    virtual void changeToAbyss();
+    virtual void updateSilentKillAttClients();
+    virtual bool isAttentionReceivableMaybe();
+
 protected:
     // FIXME: remove this
     u8 pad_0x38[0x8];

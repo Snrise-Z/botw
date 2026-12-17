@@ -57,6 +57,7 @@ public:
     void setSkipIsStartableAirCheck(bool value) { mSkipIsStartableAirCheck = value; }
     bool isForceNoChild() const { return mForceNoChild; }
     bool isForceStart() const { return mIsForceStart; }
+    void setForceStart(bool value) { mIsForceStart = value; }
     void* getUserData() const { return mUserData; }
     u32 getUserDataId() const { return mUserDataId; }
     int getEventStartWaitFrame() const { return mEventStartWaitFrame; }
