@@ -10,6 +10,8 @@ class GParamListObjectGuardian;
 
 namespace uking::act {
 
+class GuardianMoveBase;
+
 /// A Guardian (Decayed, Stalker or Skywatcher). Only the members used by the Guardian actions
 /// have been modelled so far.
 class Guardian : public Enemy {
@@ -54,7 +56,14 @@ private:
     /* 0x14e8 */ u64 _14e8;
     /* 0x14f0 */ f32 _14f0;
     /* 0x14f4 */ u32 _14f4;
-    /* 0x14f8 */ u8 _14f8[0x1950 - 0x14f8];
+    /* 0x14f8 */ u8 _14f8[0x15b0 - 0x14f8];
+
+public:
+    /// The movement controller that the Guardian actions use to move the Guardian.
+    /* 0x15b0 */ GuardianMoveBase* mMoveController = nullptr;
+
+private:
+    /* 0x15b8 */ u8 _15b8[0x1950 - 0x15b8];
 };
 KSYS_CHECK_SIZE_NX150(Guardian, 0x1950);
 

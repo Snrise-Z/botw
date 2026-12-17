@@ -47,6 +47,7 @@ namespace uking::act {
 class ActorInstParams;
 class AttentionBinder;
 class DamageManagerBase;
+class MessageReceiverLink;
 class MessageSender;
 class MessageSenderBroadCast;
 class NavSearchControl;
@@ -71,6 +72,20 @@ void setCarriedStateHeldMaybe(ksys::act::BaseProc* actor);
 
 /// Returns whether the actor referenced by @a actor is currently being carried.
 bool isCarried(ksys::act::BaseProc* actor);
+
+/// Attaches the actor in @a receiver's link to @a actor as a parent and resets @a actor's
+/// carried state.
+/// The body (0x710070b5a0) has not been decompiled yet; only its signature is known.
+void attachToLinkedActorAndResetCarriedState(uking::act::MessageReceiverLink& receiver,
+                                             ksys::act::Actor* actor);
+
+/// Draws the debug line @a format (formatted using the remaining arguments) for @a pos in
+/// @a color. The release build's body (0x710005a4c8) is an empty stub; only its signature is
+/// known.
+/// @param flags pointer to a 4-byte value that the original passes through unchanged; it points
+///        to a zero u32 at both call sites, so its meaning is not known.
+void debugPrintMaybe(const u32* flags, const sead::Vector3f& pos, const sead::Color4f& color,
+                     const char* format, ...);
 
 /// Returns whether the ray from @a action's bone to the actor above it is clear of the ground.
 bool isGroundRayFromBoneToAboveActorClear(ksys::act::ai::ActionBase* action);
