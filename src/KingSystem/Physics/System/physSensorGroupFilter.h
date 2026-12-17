@@ -10,7 +10,8 @@ public:
     explicit SensorSystemGroupHandler(int i) : SystemGroupHandler(i, ContactLayerType::Sensor) {}
 
     u32 makeCollisionFilterInfo(u32 info, ContactLayer layer, GroundHit ground_hit) override;
-    u32 makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit, bool unk) override;
+    u32 makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit,
+                               bool ignore_ground_hit_mask) override;
     bool hasValidIndex() override;
 };
 
@@ -38,7 +39,8 @@ public:
 
     u32 makeCollisionFilterInfo(ContactLayer layer, GroundHit ground_hit) override;
     ContactLayer getCollisionFilterInfoLayer(u32 info) override;
-    u32 makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit, bool unk) override;
+    u32 makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit,
+                               bool ignore_ground_hit_mask) override;
     GroundHit getQueryCollisionMaskGroundHit(u32 info) override;
     void getCollisionFilterInfoLayerAndGroundHit(u32 info, ContactLayer* layer,
                                                  GroundHit* ground_hit) override;
@@ -89,7 +91,7 @@ inline u32 SensorSystemGroupHandler::makeCollisionFilterInfo(u32 info, ContactLa
 }
 
 inline u32 SensorSystemGroupHandler::makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit,
-                                                            bool unk) {
+                                                            bool ignore_ground_hit_mask) {
     SensorQueryCollisionMask mask;
     mask.layer_mask = layer_mask;
     mask.group_handler_index.Init(getIndex());
@@ -109,7 +111,7 @@ inline ContactLayer SensorGroupFilter::getCollisionFilterInfoLayer(u32 info) {
 }
 
 inline u32 SensorGroupFilter::makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit,
-                                                     bool unk) {
+                                                     bool ignore_ground_hit_mask) {
     SensorQueryCollisionMask mask;
     mask.layer_mask = layer_mask;
     return mask.raw;

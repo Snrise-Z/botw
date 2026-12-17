@@ -209,7 +209,7 @@ void deleteAllActors(s32 reset_type, const sead::SafeString& actor_names, bool u
     if (auto* horse_mgr = uking::act::HorseMgr::instance())
         horse_mgr->sleepHorsesForDeleteAllActors(reset_type);
 
-    map::PlacementMgr::instance()->mVillagerManager = nullptr;
+    map::PlacementMgr::instance()->mReadyFrameCount = 0;
 
     for (auto& name : sResetActorNames)
         name = sead::SafeString::cEmptyString;
