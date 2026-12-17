@@ -7,6 +7,7 @@
 #include "Game/Actor/System/actAttackInfo.h"
 #include "Game/Actor/System/actHitHistory16.h"
 #include "Game/Actor/System/actSensorAttackInfo.h"
+#include "Game/Actor/System/actSensorAttackInfoList.h"
 #include "Game/Actor/System/actTgtSensor.h"
 #include "KingSystem/ActorSystem/actPhysicsUserTag.h"
 #include "KingSystem/Utils/Types.h"
@@ -27,18 +28,6 @@ class RigidBody;
 }  // namespace ksys::phys
 
 namespace uking::act {
-
-/// The sensor attack information that was collected by the target sensor. The entries are owned
-/// by the target sensor; ActorAtk only reads the number of collected infos.
-struct SensorAttackInfoList {
-    /* 0x000 */ SensorAttackInfo mAttackInfos[8];
-    /* 0x800 */ s16 mNumSensorAttackInfos;
-    /* 0x802 */ bool mHasSensorAttackHit;
-    /* 0x804 */ u32 _804;
-    /// Hit history and its entries; not read by ActorAtk itself yet.
-    /* 0x808 */ u8 _808[0x8e0 - 0x808];
-};
-KSYS_CHECK_SIZE_NX150(SensorAttackInfoList, 0x8e0);
 
 /// The attack component of an actor. It owns the attack sensor, the target sensor, the attack
 /// information that was collected by them and the hit history.
