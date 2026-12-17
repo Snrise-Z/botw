@@ -21,9 +21,7 @@ void WaitPartsSleep::enter_(ksys::act::ai::InlineParamPack* params) {
     changeChild("行動", params);
 }
 
-// NON_MATCHING: pure codegen difference. The vtable pointer of the child is reloaded at different
-// points around the conditional branches and the head and sentinel of the parts list iteration are
-// assigned to the opposite registers; the calls, their order and the results are identical.
+// NON_MATCHING: pure codegen differences (child vtable reload point, parts list pointer registers)
 void WaitPartsSleep::calc_() {
     auto* child = getCurrentChild();
     if (child->isFinished() || child->isFailed()) {

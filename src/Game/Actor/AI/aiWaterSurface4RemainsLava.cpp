@@ -24,9 +24,7 @@ void WaterSurface4RemainsLava::initWaterLevelState() {
     changeToWait();
 }
 
-// NON_MATCHING: pure codegen difference. The value written back to the "signal was on" member is
-// materialised from the boolean that tracks the rising edge instead of from the signal value
-// itself; the stored value, the calls and the state transitions are identical.
+// NON_MATCHING: pure codegen difference (signal state stored from the derived boolean)
 void WaterSurface4RemainsLava::updateWaterLevelState() {
     const bool is_signal_on = checkLinkTagSignal();
     bool started = false;

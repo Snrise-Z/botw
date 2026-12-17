@@ -14,6 +14,7 @@ public:
     /// hits from arrows that were blocked by something on their way to the weak point.
     class DamageCallback : public ksys::act::DamageCallback {
     public:
+        // NON_MATCHING: pure codegen differences (merged wide vector copies, scaled operand order)
         void call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) override;
 
         /// Whether the effect for critical hits is shown; copied from the "IsShowCriticalEffect"

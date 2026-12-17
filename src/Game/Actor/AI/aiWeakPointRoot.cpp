@@ -37,10 +37,7 @@ void WeakPointRoot::loadParams_() {
     getStaticParam(&mIsNoReaction_s, "IsNoReaction");
 }
 
-// NON_MATCHING: pure codegen difference. The copies of the hit position and of the attacker
-// position are emitted as merged 64-bit moves instead of separate per-component moves, and the
-// operands of the velocity scaling are multiplied in the opposite order; the values written, the
-// ray cast parameters and the comparisons are identical.
+// NON_MATCHING: pure codegen differences (merged wide vector copies, scaled operand order)
 void WeakPointRoot::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) {
     if (static_cast<s32>(*a1) < 1 || static_cast<s32>(*a5) < 3)
         return;
