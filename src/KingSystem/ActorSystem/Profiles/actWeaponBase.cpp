@@ -47,7 +47,7 @@ bool WeaponBase::isParentPlayer() {
     return false;
 }
 
-bool WeaponBase::tryEquipMaybe() {
+bool WeaponBase::resetEquipState() {
     if (!isDamageCalcDelegatedToParent())
         return false;
     if (isStateUnequipping())
@@ -58,7 +58,7 @@ bool WeaponBase::tryEquipMaybe() {
     return true;
 }
 
-bool WeaponBase::isFlagBit3Maybe() {
+bool WeaponBase::isThrown() {
     return false;
 }
 
@@ -86,7 +86,7 @@ bool WeaponBase::isEquipFlagSetMaybe() {
     return mFlags.isOnBit(0);
 }
 
-bool WeaponBase::shouldUpdateThrowBodyMaybe() {
+bool WeaponBase::isMagneGrabbed() {
     return false;
 }
 

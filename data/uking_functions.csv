@@ -20010,7 +20010,7 @@ Address,Quality,Size,Name
 0x00000071002f1bd4,U,000008,uking::act::Weapon::isParentPlayer
 0x00000071002f1bdc,U,000008,uking::act::Weapon::isParentNpc
 0x00000071002f1be4,U,000008,WeaponBase::hasExtraActor
-0x00000071002f1bec,U,000012,uking::act::Weapon::isFlagBit3Maybe
+0x00000071002f1bec,U,000012,uking::act::Weapon::isThrown
 0x00000071002f1bf8,U,000016,uking::act::Weapon::isBowChargeActive
 0x00000071002f1c08,U,000016,WeaponBase::isStateEquippedMaybe
 0x00000071002f1c18,O,000008,_ZN4ksys3act10WeaponBase29isDamageCalcDelegatedToParentEv
@@ -20023,7 +20023,7 @@ Address,Quality,Size,Name
 0x00000071002f1c70,U,000008,WeaponBase::isDropFlagMaybe
 0x00000071002f1c78,O,000028,_ZN4ksys3act10WeaponBase17setEquipFlagMaybeEb
 0x00000071002f1c94,O,000012,_ZN4ksys3act10WeaponBase19isEquipFlagSetMaybeEv
-0x00000071002f1ca0,U,000024,uking::act::Weapon::shouldUpdateThrowBodyMaybe
+0x00000071002f1ca0,U,000024,uking::act::Weapon::isMagneGrabbed
 0x00000071002f1cb8,O,000008,_ZN4ksys3act10WeaponBase18isAlwaysFalseMaybeEv
 0x00000071002f1cc0,U,000008,uking::act::Weapon::isFireGuarding
 0x00000071002f1cc8,U,000008,uking::act::Weapon::getThrowRigidBody
@@ -81423,7 +81423,7 @@ Address,Quality,Size,Name
 0x0000007100ef658c,U,000272,WeaponBase::requestThrowWithRawVelocity
 0x0000007100ef669c,U,000228,WeaponBase::clearParentMaybe
 0x0000007100ef6780,U,000408,WeaponBase::setParentMaybe
-0x0000007100ef6918,O,000084,_ZN4ksys3act10WeaponBase13tryEquipMaybeEv
+0x0000007100ef6918,O,000084,_ZN4ksys3act10WeaponBase15resetEquipStateEv
 0x0000007100ef696c,U,001004,WeaponBase::applyEquipRequestMaybe
 0x0000007100ef6d58,m,001200,_ZN4ksys3act10WeaponBase9applyDropEv
 0x0000007100ef7208,U,004500,_ZN4ksys3act10WeaponBase5drop_ERKN4sead7Vector3IfEES6_b
@@ -81488,14 +81488,14 @@ Address,Quality,Size,Name
 0x0000007100efba30,O,000008,_ZN4ksys3act10WeaponBase14isParentPlayerEv
 0x0000007100efba38,U,000008,WeaponBase::isParentNpc
 0x0000007100efba40,U,000004,WeaponBase::notifyPlayerWeaponBroken
-0x0000007100efba44,O,000008,_ZN4ksys3act10WeaponBase15isFlagBit3MaybeEv
+0x0000007100efba44,O,000008,_ZN4ksys3act10WeaponBase8isThrownEv
 0x0000007100efba4c,O,000008,_ZN4ksys3act10WeaponBase17isBowChargeActiveEv
 0x0000007100efba54,U,000008,WeaponBase::isUnequipping
 0x0000007100efba5c,U,000008,WeaponBase::isParentGuardianMini
 0x0000007100efba64,O,000008,_ZN4ksys3act10WeaponBase13hasParamMaybeERKN4sead14SafeStringBaseIcEE
 0x0000007100efba6c,U,000008,WeaponBase::getBindMyNodeName
 0x0000007100efba74,U,000008,WeaponBase::isActiveEventDemo000Or001Or002
-0x0000007100efba7c,O,000008,_ZN4ksys3act10WeaponBase26shouldUpdateThrowBodyMaybeEv
+0x0000007100efba7c,O,000008,_ZN4ksys3act10WeaponBase14isMagneGrabbedEv
 0x0000007100efba84,U,000004,WeaponBase::onPickedUp
 0x0000007100efba88,U,000004,WeaponBase::setThrowVelocity
 0x0000007100efba8c,U,000008,WeaponBase::isWeaponOnGround
