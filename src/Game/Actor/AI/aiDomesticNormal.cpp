@@ -118,7 +118,7 @@ void DomesticNormal::calc_() {
         }
     }
 
-    if (mWaitTimer.value > sead::Mathf::epsilon()) {
+    if (!(mWaitTimer.value <= sead::Mathf::epsilon())) {
         mWaitTimer.update();
         return;
     }
@@ -136,10 +136,8 @@ void DomesticNormal::calc_() {
         return;
     }
 
-    if (dist_sq < (*mDistUntilReturnToHomePos_s) * (*mDistUntilReturnToHomePos_s))
-        return;
-
-    changeToReturnChild();
+    if (dist_sq >= (*mDistUntilReturnToHomePos_s) * (*mDistUntilReturnToHomePos_s))
+        changeToReturnChild();
 }
 
 void DomesticNormal::changeToReturnChild() {
