@@ -836,12 +836,12 @@ Object* PlacementActors::allocAndInitObj(int group, PlacementMapMgr* mgr,
 
     gfx::ForestRenderer* forest_renderer = StagePreActorCache::instance()->getForestRenderer();
     if (forest_renderer != nullptr) {
-        const s32 index = forest_renderer->x_7(obj->getTranslate());
+        const s32 index = forest_renderer->findTreeIndex(obj->getTranslate());
         if (index != -1) {
             obj->getFlags0().set(Object::Flag0::ForestRendererEnabled);
             obj->getFlags0().reset(Object::Flag0::MassRendererEnabled);
             obj->getFlags0().set(Object::Flag0::IsForestRendererObject);
-            forest_renderer->x_8(index, true, true);
+            forest_renderer->updateTreeInstance(index, true, true);
         }
     }
 
@@ -1336,7 +1336,7 @@ void PlacementActors::threadSpawnGenGroupActors(const sead::Vector3f& pos,
             continue;
 
         if (obj->shouldSpawn()) {
-            if (obj->x_13(pos, nullptr, nullptr)) {
+            if (obj->shouldSpawnAtPosition(pos, nullptr, nullptr)) {
                 if (!obj->getFlags().isOn(Object::Flag::IsLinkTag)) {
                     if (obj->getLinkData() != nullptr && obj->getLinkData()->mGenGroup != nullptr)
                         obj->spawnGenGroupActorsIfNeeded(obj);

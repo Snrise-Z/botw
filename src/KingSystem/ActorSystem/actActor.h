@@ -26,6 +26,7 @@
 namespace uking::act {
 class DropData;
 class FootRotationRideInfo;
+class HeldState;
 class Rideable;
 }  // namespace uking::act
 
@@ -481,7 +482,9 @@ public:
     /// Returns the chemical object with the given index, or null if there is no such object.
     chm::Object* getChemicalObject(s32 index);
     virtual PlayerArmors* getArmors();
-    virtual void m100();
+    /// Returns the actor's held (carried) state, or null for actors that cannot be held.
+    /// `uking::act::HeldState` is not modelled yet; only the pointer to it is used so far.
+    virtual uking::act::HeldState* getHeldState();
     /// Returns the actor's "parts" actor list, or null for actors that have no parts.
     virtual ActorParts* getPartsActorList() { return nullptr; }
     virtual int getExtraHeapSize();
@@ -646,7 +649,9 @@ public:
     /// Asks the drop manager to create this actor's drops.
     void createDrops(bool x, bool y);
 
-    void xlinkEventOn(s32 event, bool x, bool y);
+    /// Sets the XLink property @a event to @a value on both the ELink and the SLink user
+    /// instance. Unless @a force is true, the property is only set if it is already assigned.
+    void xlinkEventOn(s32 event, bool value, bool force);
 
     void nullsub_4648();
     void nullsub_4649();  // Some kind of logging which has been excluded from the build?

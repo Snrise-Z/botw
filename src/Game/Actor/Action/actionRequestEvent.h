@@ -2,6 +2,10 @@
 
 #include "KingSystem/ActorSystem/actAiAction.h"
 
+namespace ksys::evt {
+class Metadata;
+}
+
 namespace uking::action {
 
 class RequestEvent : public ksys::act::ai::Action {
@@ -17,6 +21,8 @@ public:
 
 protected:
     void calc_() override;
+
+    void initEvent(ksys::evt::Metadata* metadata);
 
     // static_param at offset 0x20
     const bool* mIsSelfEvent_s{};

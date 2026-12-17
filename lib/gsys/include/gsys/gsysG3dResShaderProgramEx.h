@@ -57,6 +57,15 @@ public:
     void load(agl::DrawContext* drawContext, const nn::g3d::ResShaderProgram* res,
               agl::ShaderOptimizeType optimizeType, bool flag) const;
 
+    /// The sampler location the local light map texture of a draw object is sampled through.
+    const agl::ShaderLocation& getLocalLightMapSamplerLocation() const {
+        return *reinterpret_cast<const agl::ShaderLocation*>(&mSamplerLocations[0x1e]);
+    }
+    /// The uniform block location the per-instance data of a draw object is written to.
+    const agl::ShaderLocation& getInstanceUniformBlockLocation() const {
+        return mUniformBlockLocations[4];
+    }
+
 private:
     friend class ModelShaderArchive;
 

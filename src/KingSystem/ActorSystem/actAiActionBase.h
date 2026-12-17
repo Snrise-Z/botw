@@ -83,7 +83,11 @@ public:
     const char* getClassName() const;
     const char* getName() const;
 
-    void playAS(const char* name, bool repeat, u32 slot, u32 seq_bank, f32 t);
+    /// Plays the animation @a name on the sequence at (@a slot, @a seq_bank). When
+    /// @a is_ignore_same is set, the animation is not restarted if it is already playing.
+    /// @a start_frame is forwarded to ASList::startAnimationMaybe as its first parameter;
+    /// the actions pass -1 unless they want to pick a frame themselves.
+    void playAS(const char* name, bool is_ignore_same, u32 slot, u32 seq_bank, f32 start_frame);
     bool isFinishedAS(u32 slot, u32 seq_bank);
 
     virtual bool isFailed() const { return mFlags.isOn(Flag::Failed); }

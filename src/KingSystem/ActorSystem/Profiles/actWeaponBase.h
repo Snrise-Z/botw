@@ -104,8 +104,11 @@ public:
     virtual void m172();
     virtual bool equip(s32 index, BaseProc* actor, const char* node_name, const char* pod_node_name,
                        bool a, bool b);
-    virtual void m174();
-    virtual bool m175(const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
+    /// Unequips the weapon from its parent actor and clears its parent link.
+    virtual bool unequip();
+    /// Drops the weapon, detaching it from its parent actor and queueing it for the physical
+    /// drop at @a pos.
+    virtual bool drop(const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
     virtual void m176();
     virtual void m177();
     virtual void m178();
