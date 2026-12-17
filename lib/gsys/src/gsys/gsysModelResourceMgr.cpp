@@ -1,7 +1,6 @@
 #include "gsys/gsysModelResource.h"
 
 #include <gfx/nin/seadGraphicsNvn.h>
-#include <gfx/seadGraphics.h>
 #include <nn/gfx/gfx_Sampler.h>
 #include <nn/gfx/gfx_SamplerInfo.h>
 #include <nn/util/util_ResDic.h>
@@ -60,7 +59,8 @@ void ModelResourceMgr::update(sead::Heap* heap) {
         }
 
         for (ModelResource& resource : mResources) {
-            if ((mSetupOptions & SetupOption_TextureDictModeMask) == SetupOption_TextureDictResolve)
+            if ((mTextureDictOptions & SetupOption_TextureDictModeMask) ==
+                SetupOption_TextureDictResolve)
                 agl::g3d::ResFile::GetTextureCount(resource.getResFile());
         }
 
@@ -175,9 +175,11 @@ void ModelResourceMgr::update(sead::Heap* heap) {
     }
 }
 
-// NON_MATCHING: registers are allocated differently along the resource list walk and around the
-// "MiiFace" name comparison, so the model pointer and the name pointers live in other places and
-// are recomputed; every call, field access and comparison is identical.
+// NON_MATCHING: the stack frame is 16 bytes smaller and the callee-saved registers that hold the
+// list cursor, the model and the resource are assigned differently; the original also recomputes
+// the list end pointer from the resource list offset on every iteration while this build compares
+// against a bound computed once before the walk. Every call (including getG3dResModelEx()), field
+// access and comparison is the same.
 void ModelResourceMgr::resetShaderBind(u32 flag, sead::Heap* heap) {
     mCS.lock();
 
@@ -186,7 +188,7 @@ void ModelResourceMgr::resetShaderBind(u32 flag, sead::Heap* heap) {
 
     for (ModelResource& resource : mResources) {
         for (s32 i = 0; i < resource.getModelCount(); ++i) {
-            G3dResModelEx* model = &resource.mModels[i];
+            G3dResModelEx* model = resource.getG3dResModelEx(i);
             if (mii_face == model->getName())
                 continue;
 
@@ -203,7 +205,7 @@ void ModelResourceMgr::add_(ModelResource* resource) {
     resource->mIndex = mNextResourceIndex++;
     mResources.pushBack(resource);
 
-    if ((mSetupOptions & SetupOption_TextureDictModeMask) == SetupOption_TextureDictResolve)
+    if ((mTextureDictOptions & SetupOption_TextureDictModeMask) == SetupOption_TextureDictResolve)
         agl::g3d::ResFile::GetTextureCount(resource->getResFile());
     mFlags.set(Flag_ResourcesChanged);
 
@@ -296,6 +298,7 @@ nn::g3d::ResModel* ModelResourceMgr::searchResModel(const sead::SafeStringBase<c
 
     nn::g3d::ResModel* result = nullptr;
     for (ModelResource& resource : mResources) {
+        // Wait for the resource to finish initializing before its file is inspected.
         while (!resource.isValid()) {
         }
 

@@ -204,8 +204,8 @@ public:
         SortMode_FileSize = 2,
     };
 
-    /// The sampler settings that mSamplerOverrideFlags overrides (stored in this order in
-    /// SamplerInfo).
+    /// The sampler settings that mSamplerOverrideFlags overrides, in the order they are applied to
+    /// the SamplerInfo.
     enum SamplerOverride {
         SamplerOverride_LodBias = 1 << 0,
         SamplerOverride_MinLod = 1 << 1,
@@ -240,15 +240,16 @@ private:
     };
     KSYS_CHECK_SIZE_NX150(SamplerFilter, 0x40);
 
-    /// Bits 2..3 of mSetupOptions hold a two-bit mode; mode 1 resolves the texture dictionaries of
-    /// the resources again whenever the resource list changes.
+    /// Bits 2..3 of mTextureDictOptions hold a two-bit mode; mode 1 resolves the texture
+    /// dictionaries of the resources again whenever the resource list changes. The meaning of the
+    /// remaining bits is not known yet.
     enum SetupOption {
         SetupOption_TextureDictModeMask = 0xc,
         SetupOption_TextureDictResolve = 0x4,
     };
 
     sead::BitFlag<u16> mFlags = static_cast<u16>(Flag_SortResources);  // 0x28
-    u16 mSetupOptions = 7;                                             // 0x2a
+    u16 mTextureDictOptions = 7;                                       // 0x2a
     sead::BitFlag<u16> mSamplerOverrideFlags;                          // 0x2c
     u32 mSortMode = SortMode_Index;                                    // 0x30
     u32 mNextResourceIndex = 0;                                        // 0x34
