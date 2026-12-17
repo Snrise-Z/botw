@@ -459,6 +459,9 @@ void showQuestCompleted(ksys::qst::Quest* quest);
 bool isQuestNameOpening();
 void setWasMenuEverOpened(bool value);
 bool isUiMenuModeActive();
+
+/// @return whether the UI manager's camera mode equals @a mode.
+bool isCameraMode(s32 mode);
 void requestPouchMenuOpen();
 void requestItemMenuOpen();
 void clearPouchCursor();

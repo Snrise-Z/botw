@@ -20,6 +20,10 @@ namespace ksys::map {
 class Object;
 }
 
+namespace ksys::phys {
+class RigidBody;
+}
+
 namespace ksys::act {
 
 class Actor;
@@ -208,6 +212,10 @@ const sead::SafeString& getStr_Chemical();
 /// Returns the "EntitySensor" physics body group name.
 /// The body (0x7100ee52f4) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_EntitySensor();
+
+/// Returns the actor's chemical rigid body, or null if the actor has no chemical body.
+/// The body (0x7100ee5fe4) has not been decompiled yet; only its signature is known.
+phys::RigidBody* getChemicalBody(Actor* actor);
 
 /// Returns the AI tree variable key used to carry an actor's save data index.
 const sead::SafeString& getStr_AtvKeyActorSaveDataIndex();

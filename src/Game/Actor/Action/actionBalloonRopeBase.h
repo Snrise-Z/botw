@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionBalloonBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -31,6 +32,9 @@ protected:
     sead::Vector3f* mConnectRigidOffset_d{};
     // dynamic_param at offset 0x120
     ksys::act::BaseProcHandle** mRopeActorHandle_d{};
+    // 0x128: counts down to when the rope is released.
+    ksys::Timer mConnectReleaseTimer;
 };
+KSYS_CHECK_SIZE_NX150(BalloonRopeBase, 0x138);
 
 }  // namespace uking::action
