@@ -28,6 +28,8 @@ class Shop;
 }  // namespace ksys::res
 
 namespace ksys::phys {
+class Constraint;
+class StaticCompoundRigidBodyGroup;
 class SystemGroupHandler;
 }  // namespace ksys::phys
 
@@ -145,6 +147,10 @@ public:
 
     bool isDeletedOrDeleting() const;
     bool isDeleted() const;
+
+    /// Attaches the accessed actor's main physics body to @a constraint. Returns whether a body
+    /// could be attached.
+    bool attachMainBody(ksys::phys::Constraint* constraint) const;
 
     /// Returns the acquired actor's current life, or 0 if there is no actor.
     s32 actorGetLife() const;
@@ -277,6 +283,10 @@ bool findLinkedActor(ActorLinkConstDataAccess* accessor, Actor* actor,
 bool acquireSensorBindActor(ActorLinkConstDataAccess* accessor, Actor* actor);
 
 namespace acc {
+/// Returns the accessed actor's field body group, or a reference to null if there is none.
+phys::StaticCompoundRigidBodyGroup* const&
+getFieldBodyGroup(const ActorLinkConstDataAccess& accessor);
+
 /// Returns the system group handler of the layer @a layer for the accessed actor, or null if
 /// there is none.
 ksys::phys::SystemGroupHandler* getSystemGroupHandler(const ActorLinkConstDataAccess& accessor,

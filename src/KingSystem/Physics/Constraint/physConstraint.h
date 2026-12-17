@@ -6,6 +6,7 @@
 namespace ksys::phys {
 
 class RigidBody;
+class StaticCompoundRigidBodyGroup;
 
 class Constraint {
     SEAD_RTTI_BASE(Constraint)
@@ -32,8 +33,11 @@ public:
     RigidBody* getBodyOrPending(int body_idx) const;
 
     /// Attaches @a body as the constraint's second body and queues the physics update
-    /// (0x7100f6a92c).
-    void attachBody(RigidBody* body);
+    /// (0x7100f6a92c). Returns whether the body was attached.
+    bool attachBody(RigidBody* body);
+    /// Attaches the rigid body of @a group, looked up through the static compound manager, as the
+    /// constraint's second body and queues the physics update (0x7100f6a9d4).
+    bool attachBody(StaticCompoundRigidBodyGroup* group);
 
     /// Requests that the constraint be activated in the physics world (0x7100f69ff0).
     void enable();
