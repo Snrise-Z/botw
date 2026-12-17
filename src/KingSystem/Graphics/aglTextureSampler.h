@@ -72,7 +72,7 @@ public:
             }
         }
 
-        mDirtyFlags.store(0);
+        mDirtyFlags.exchange(0);
     }
 };
 
