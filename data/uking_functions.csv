@@ -40417,7 +40417,7 @@ Address,Quality,Size,Name
 0x000000710067479c,U,000008,
 0x00000071006747a4,O,000048,_ZN5uking3act13DamageInfoMgr22getShieldRideBaseFrameEv
 0x00000071006747d4,O,000048,_ZN5uking3act13DamageInfoMgr26getShieldRideHitBaseDamageEv
-0x0000007100674804,U,000008,uking::act::get10
+0x0000007100674804,O,000008,_ZN5uking3act21getShieldRideAirFrameEv
 0x000000710067480c,O,000036,_ZN5uking3act13DamageInfoMgr22getCriticalAttackRatioEv
 0x0000007100674830,O,000612,_ZNK5uking3act13DamageInfoMgr21isTrueFormMasterSwordEv
 0x0000007100674a94,U,000156,uking::act::damageInfoProcLinks4_acquireFreeSlot

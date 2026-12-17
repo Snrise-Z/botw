@@ -109,7 +109,8 @@ public:
     virtual bool canTakeDamage();
     virtual void applyRequestedDamage() {}
     virtual void handleDamageForPlayer(u32* a2, u32* a3, u32* a4, u32* a5, u32* a6);
-    virtual bool addDamage(s64 a2, s32 damage, s32 df48, s32 minDmg, s32 f50, s32 f54, s32 f40);
+    virtual bool addDamage(s64 a2, s32 damage, s32 impulse, s32 minDmg, s32 reactionType,
+                           s32 damageType, s32 damageCauseFlags);
     virtual void onApplyDamage() {}
 
     virtual s32 getDamageFromTypeIndex(s32 damageTypeMaybe);
