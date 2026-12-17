@@ -14,7 +14,7 @@ public:
 
     static BoolSelector* make(const InitArg& arg, s32 value, res::ASResource* resource);
 
-    s32 m39() override;
+    s32 select() override;
 };
 KSYS_CHECK_SIZE_NX150(BoolSelector, 0x18);
 
