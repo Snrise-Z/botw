@@ -24,6 +24,7 @@ add_library(gsys OBJECT
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGPUStressChecker.h
   include/gsys/gsysGraphics.h
+  include/gsys/gsysGraphicsContextFields.h
   include/gsys/gsysIModelMgrCallback.h
   include/gsys/gsysINamedObj.h
   include/gsys/gsysIProcessMeter.h
@@ -59,6 +60,8 @@ add_library(gsys OBJECT
   include/gsys/gsysModelOcclusionQuery.h
   include/gsys/gsysModelProceduralShape.h
   include/gsys/gsysModelRenderCache.h
+  include/gsys/gsysModelRenderState.h
+  include/gsys/gsysModelRenderStateUpdateArg.h
   include/gsys/gsysModelRenderStatistics.h
   include/gsys/gsysModelRenderUnitNWArray.h
   include/gsys/gsysModelRenderUnitNWOverride.h
@@ -118,6 +121,7 @@ add_library(gsys OBJECT
   include/gsys/gsysPointLight.h
   include/gsys/gsysProcessMeter.h
   include/gsys/gsysRenderBufferContext.h
+  include/gsys/gsysResMaterialParamArea.h
   include/gsys/gsysResourceEditor.h
   include/gsys/gsysShaderContext.h
   include/gsys/gsysShaderHolder.h
@@ -200,6 +204,7 @@ add_library(gsys OBJECT
   src/gsys/gsysModelProceduralShape.cpp
   src/gsys/gsysModelRenderContext.cpp
   src/gsys/gsysModelRenderQueue.cpp
+  src/gsys/gsysModelRenderState.cpp
   src/gsys/gsysModelRenderUnit.cpp
   src/gsys/gsysModelRenderUnitNW.cpp
   src/gsys/gsysModelRenderUnitNodeArray.cpp
