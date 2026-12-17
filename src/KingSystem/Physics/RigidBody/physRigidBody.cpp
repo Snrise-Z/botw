@@ -2211,7 +2211,7 @@ void RigidBody::onInvalidParameter(int code) {
 
 void RigidBody::notifyUserTag(int code) {
     if (mUserTag)
-        mUserTag->m7(this, code);
+        mUserTag->onInvalidParameter(this, code);
 }
 
 void RigidBody::updateDeactivation() {

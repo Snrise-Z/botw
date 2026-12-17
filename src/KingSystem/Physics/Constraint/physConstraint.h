@@ -29,7 +29,11 @@ public:
 
     /// Returns the body at @a body_idx, falling back to the pending body list when the active
     /// list entry is empty (0x7100f6abd8).
-    RigidBody* x_0(int body_idx) const;
+    RigidBody* getBodyOrPending(int body_idx) const;
+
+    /// Attaches @a body as the constraint's second body and queues the physics update
+    /// (0x7100f6a92c).
+    void attachBody(RigidBody* body);
 
     /// Requests that the constraint be activated in the physics world (0x7100f69ff0).
     void enable();

@@ -1,5 +1,9 @@
 #include "Game/Actor/Action/actionOnEnterSwapDropTableActor.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+#include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/ActorSystem/actDieInfo.h"
+
 namespace uking::action {
 
 OnEnterSwapDropTableActor::OnEnterSwapDropTableActor(const InitArg& arg)
@@ -26,6 +30,13 @@ void OnEnterSwapDropTableActor::loadParams_() {
 
 void OnEnterSwapDropTableActor::calc_() {
     OnEnterSwapDropTable::calc_();
+
+    if (*mDieType_s >= 0) {
+        if (auto* die_info = mActor->getDieInfo())
+            die_info->mState = uking::ai::getDieStateFromType(*mDieType_s);
+    }
+
+    uking::ai::callDeleteAndCreateDropAndEmit(mActor, 0);
 }
 
 }  // namespace uking::action
