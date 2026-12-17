@@ -26,7 +26,7 @@ class OrderParam;
 
 namespace ksys::res {
 class GParamList;
-}  // namespace ksys::res
+}
 
 namespace uking::ui {
 class PouchItem;
@@ -154,7 +154,6 @@ struct WeaponModifierRanges {
 };
 
 // TODO: complete the Weapon class; only the members used by decompiled code are declared so far.
-
 class Weapon : public ksys::act::WeaponBase {
     SEAD_RTTI_OVERRIDE(Weapon, ksys::act::WeaponBase)
 public:

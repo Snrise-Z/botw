@@ -386,9 +386,9 @@ void getGroundPosAheadOfActor(CliffStopEnemyNormal* ai, sead::Vector3f* out_pos,
         query.getHitPosition(out_pos);
 }
 
-// NON_MATCHING: pure codegen difference. Where the original passes the "chemical offensive"
-// flag byte straight through, this build normalises it to 0/1 with a comparison; the flag only
-// ever holds 0 or 1 so both forms are equivalent.
+// NON_MATCHING: pure codegen difference. This build materialises the XLink event value by
+// converting the byte flag to a boolean (a comparison followed by a conditional set), whereas the
+// original passes the stored byte through unchanged; the value handed to xlinkEventOn is the same.
 void updateWeaponChemicalEnergyAS(ChemicalWeaponRoot* ai) {
     auto* weapon = sead::DynamicCast<uking::act::Weapon>(ai->getActor());
     if (!weapon)
@@ -453,7 +453,9 @@ void updateWeaponChemicalEnergyAS(ChemicalWeaponRoot* ai) {
         as_list->setSequenceValue(0, 1, ratio);
     }
 
-    const bool power_on = weapon->hasChemicalEnergyForUse() || ai->mIsChemicalOffensive;
+    bool power_on = weapon->hasChemicalEnergyForUse();
+    if (!power_on)
+        power_on = ai->mIsChemicalOffensive;
     weapon->setXLinkPropertyValue(cXLinkPropertyChemicalPower, ratio, false);
     weapon->xlinkEventOn(cXLinkEventChemicalPower, power_on, false);
 }
