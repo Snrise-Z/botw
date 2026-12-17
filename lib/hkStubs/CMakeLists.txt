@@ -105,7 +105,6 @@ add_library(hkStubs OBJECT
   Havok/Geometry/Internal/Types/hkcdVertex.h
   Havok/Physics/Constraint/Atom/hkpConstraintAtom.h
   Havok/Physics/Constraint/Data/hkpConstraintData.h
-  Havok/Physics/Constraint/Data/hkpHingeConstraintData.h
   Havok/Physics/Constraint/Data/hkpConstraintInfo.h
   Havok/Physics/ConstraintSolver/Accumulator/hkpVelocityAccumulator.h
   Havok/Physics/ConstraintSolver/Solve/hkpSolverInfo.h
