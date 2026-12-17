@@ -17,6 +17,9 @@ ModelDynamicEnvInfo::~ModelDynamicEnvInfo() {
         delete mLocalLightMapObj;
 }
 
+// NON_MATCHING: the library declares agl::lght::LocalLightMapObj::CreateArg::~CreateArg() out of
+// line, so the compiler emits a call to that empty destructor after initialize() while the
+// original, whose destructor is defined inline in the header, drops the call.
 bool ModelDynamicEnvInfo::createLocalLightMapObj(sead::Heap* heap) {
     if (mReferenceLocalLightMapObj == nullptr) {
         agl::lght::LocalLightMapObj* obj = new (heap) agl::lght::LocalLightMapObj();
