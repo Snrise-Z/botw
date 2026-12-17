@@ -59,6 +59,8 @@ protected:
     gsys::BoneAccessKeyEx mNode4Handle;
     // 0x190
     s32 mNodeIndices[4];
+    /// Bit mask of the animation events that the actor's AS has fired: a named event sets the bit
+    /// of its leading digit, while an unnamed first event sets bit 0.
     // 0x1a0
     u8 mEventFlags = 0;
 };

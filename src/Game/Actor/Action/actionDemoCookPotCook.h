@@ -33,6 +33,8 @@ protected:
     // aitree_variable at offset 0x38
     void* mCurrentCookResultHolder_a{};
 
+    /// Cooking demo phase: 0 = nothing played yet, 1 = pre-cooking animation playing,
+    /// 2 = cooking animation playing, 3 = finished (the carry box demo has been ended).
     // 0x40
     s32 mPhase{};
     // 0x48
@@ -47,6 +49,7 @@ protected:
     s32 mNumItems{};
     // 0x20c
     s32 mNumFairyMaterials{};
+    /// Whether the dish in the cook result holder is a critical success; read on enter.
     // 0x210
     bool mIsCrit{};
 };

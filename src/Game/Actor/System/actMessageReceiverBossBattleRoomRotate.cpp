@@ -6,8 +6,6 @@ namespace uking::act {
 // TODO: give the message type a proper name once the sender is decompiled.
 static constexpr u32 cMessageType = 0x080000d7;
 
-MessageReceiverBossBattleRoomRotate::~MessageReceiverBossBattleRoomRotate() = default;
-
 int MessageReceiverBossBattleRoomRotate::receive(const ksys::Message& message) {
     if (message.getType().value != cMessageType)
         return false;

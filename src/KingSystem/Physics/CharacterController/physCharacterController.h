@@ -120,6 +120,10 @@ public:
     /// The body (0x7100f60500) has not been decompiled yet; only its signature is known.
     void setMtxForWarp(const sead::Matrix34f& mtx);
 
+    /// Sets the translation of the controller's rigid body transform to @a translation.
+    /// The body (0x7100f605c8) has not been decompiled yet; only its signature is known.
+    void setMtxTranslation(const sead::Vector3f& translation);
+
     /// Whether the character controller is resting on the ground.
     bool isOnGround();
 

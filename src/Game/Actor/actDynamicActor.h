@@ -3,6 +3,10 @@
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actActorContactCollector.h"
 
+namespace uking {
+class TravelerRoute;
+}
+
 namespace uking::act {
 
 class RagdollHelper;
@@ -56,7 +60,8 @@ public:
     virtual void updateMtxFromControllerMaybe();
     virtual bool isForceSmallRagdoll();
 
-    /* 0x840 */ u8 _840[0x10];
+    /* 0x840 */ TravelerRoute* mTravelerRoute{};
+    /* 0x848 */ u8 _848[0x8];
     /* 0x850 */ u8 _850[0x8];
     /* 0x858 */ ksys::act::ActorContactCollector* mContactCollector{};
     /* 0x860 */ u8 _860[0x8];
