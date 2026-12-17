@@ -39,6 +39,16 @@ class PlacementMapMgr;
 class PlacementTree;
 class PlacementActors;
 
+/// The placement map cell (grid column and row) that a world position lies in, along with the
+/// position's offset from the cell's origin.
+struct MapCell {
+    s32 column;
+    s32 row;
+    f32 offsetX;
+    f32 offsetZ;
+};
+KSYS_CHECK_SIZE_NX150(MapCell, 0x10);
+
 class PlacementMgr {
     SEAD_SINGLETON_DISPOSER(PlacementMgr)
     PlacementMgr();
@@ -61,7 +71,7 @@ class PlacementMgr {
 
 public:
     void releaseTree();
-    void x_3();
+    void removeUnusedStaticActors();
     void resetRemovalState();
     void initClusteredRenderer();
     void auto0();
@@ -70,7 +80,7 @@ public:
     void disableObjStaticCompound(Object* obj);
     void disableObjStaticCompound_0(Object* obj);
     f32 getDispDistanceComplex(Object* obj);
-    void x_0(sead::Vector3f* pos, act::InstParamPack* pack);
+    void calcMapCellFromPosition(const sead::Vector3f* pos, MapCell* cell);
     void printDebugInfo();
     void loadModel(Object* obj);
     void incrementCounter();
