@@ -66,7 +66,7 @@ public:
 
     util::DualHeap* makeDualHeap(u32 size, const sead::SafeString& name,
                                  sead::Heap::HeapDirection direction, res::ResourceUnit* unit,
-                                 bool x);
+                                 bool /*unused*/);
 
     /// Returns whether the arena's heap has a free block large enough to hold a resource of the
     /// given size when it is relocated below `heap` by defragmentation.
@@ -127,7 +127,8 @@ private:
     f32 mMinFreePercentage = 0.0;
     sead::Heap* mHeap2 = nullptr;
     sead::OffsetList<res::ResourceUnit> mUnits;
-    sead::OffsetList<res::ResourceUnit> mUnits2;  // TODO: rename
+    /// Units whose cached resource may be evicted when the arena runs out of memory.
+    sead::OffsetList<res::ResourceUnit> mCachedUnits;
     sead::CriticalSection mCS;
     size_t mUsage2 = 0;
     size_t mCurrentUnit = 0;

@@ -2,7 +2,12 @@
 
 namespace uking::action {
 
-PredictVacuumShoot::PredictVacuumShoot(const InitArg& arg) : ksys::act::ai::Action(arg) {}
+PredictVacuumShoot::PredictVacuumShoot(const InitArg& arg) : ksys::act::ai::Action(arg) {
+    uking::act::constructVacuumShootHelper(
+        reinterpret_cast<uking::act::VacuumShoot*>(mShootStorage), mActor);
+    mHasTargetPos = false;
+    mHasHoldTargetPos = false;
+}
 
 PredictVacuumShoot::~PredictVacuumShoot() = default;
 
