@@ -3,7 +3,9 @@
 #include <basis/seadTypes.h>
 #include <common/aglGPUMemAddr.h>
 #include <math/seadMatrix.h>
-#include <nn/g3d/ModelObj.h>
+// The model object of the NintendoWare SDK declares the skeleton, shape, material and view
+// calculations that this unit calls on it.
+#include <nn/g3d/g3d_ModelObj.h>
 #include <nn/gfx/gfx_MemoryPool.h>
 #include <nn/gfx/gfx_Types.h>
 #include <prim/seadDelegate.h>
@@ -138,6 +140,7 @@ public:
     void safeGetBoneWorldMatrix(sead::Matrix34f* matrix, int bone_idx) const override;
     sead::Matrix34f* getBoneWorldMatrixPtr(int bone_idx) const override;
     void calcBounding() override;
+    void forceCalcDrawSetup() override;
     bool isDefaultRenderOptionEnabled(int material_idx,
                                       ModelEnum::RenderOption option) const override;
     bool isDefaultRenderViewOptionEnabled(int material_idx, ModelEnum::RenderViewOption option,
@@ -148,6 +151,7 @@ public:
 private:
     friend class ModelAutoAnimation;
     friend class ModelUnitDrawArray;
+    friend class ModelDynamicEnvInfo;
 
     /// Marks every buffer's display list as dirty.
     u8 calcDisplayListDirtyMask() const {
@@ -158,6 +162,10 @@ private:
     u8 calcMaterialDirtyMask() const {
         return static_cast<u8>((((1 << mBufferNum) + 0xff) << 4) | (mDisplayListDirtyMask & 0xf));
     }
+
+    /// The lod level the skeleton, shape and material calculations of the model run for; it is
+    /// stored below the lod level count that setLodLevelNum() writes into mLodLevelNum.
+    int getLodLevel() const { return mLodLevelNum & 0x3; }
 
     u8 mLodLevelNum = 4;          // 0x0d8
     nn::g3d::ModelObj mModelObj;  // 0x0e0

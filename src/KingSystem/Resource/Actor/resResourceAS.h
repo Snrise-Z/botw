@@ -45,9 +45,10 @@ private:
     agl::utl::Parameter<f32> mRandomRateMax;
     agl::utl::Parameter<bool> mForbidPartialDemoAS;
     agl::utl::Parameter<bool> mUseIK;
-    // Highest priority in the resource tree (from ASResource::m4), clamped to 0xff.
+    // Highest priority in the resource tree (from ASResource::getPriority), clamped to 0xff.
     u8 mPriority{};  // 0x3b8
-    // Number of asset resources in the resource tree (from ASResource::m5), clamped to 0xff.
+    // Number of asset resources in the resource tree (from ASResource::getNumAssets), clamped to
+    // 0xff.
     u8 mAssetCount{};  // 0x3b9
     // Bit 0: the tree contains a sequence with a playback rate (FloatArray value) below 1.0.
     u8 mHasPartialPlayback{};  // 0x3ba

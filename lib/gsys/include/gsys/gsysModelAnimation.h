@@ -6,6 +6,7 @@
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysAnimationAccessKey.h"
 #include "gsys/gsysG3dResAnimationEx.h"
+#include "gsys/gsysIModelAnimationCallback.h"
 #include "gsys/gsysMaterialAnmSlot.h"
 #include "gsys/gsysModelAnimationDebugInfo.h"
 #include "gsys/gsysSkeletalAnm.h"
@@ -47,8 +48,12 @@ private:
     sead::Buffer<MaterialAnmSlot> mMaterialAnmSlots;  // 0x50
     sead::Buffer<SkeletalAnm> mSkeletalAnms;          // 0x60
     sead::Buffer<void*> _70;                          // 0x70
-    u8 _80[0xc0 - 0x80];                              // 0x80
-    ModelAnimationDebugInfo* mAnimationDebugInfo;     // 0xc0
+    // mCallback is set by the actor that owns the model; it is notified while the animations of
+    // the model are applied.
+    u8 _80[0x10];                                  // 0x80
+    IModelAnimationCallback* mCallback;            // 0x90
+    u8 _98[0xc0 - 0x98];                           // 0x98
+    ModelAnimationDebugInfo* mAnimationDebugInfo;  // 0xc0
 };
 KSYS_CHECK_SIZE_NX150(ModelAnimation, 0xc8);
 

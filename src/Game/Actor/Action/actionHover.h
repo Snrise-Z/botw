@@ -2,6 +2,8 @@
 
 #include "Game/Actor/Action/actionHoverBase.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -25,6 +27,9 @@ protected:
     const int* mTimeRand_s{};
     // static_param at offset 0x50
     sead::SafeString mASName_s{};
+    // 0x60
+    ksys::Timer mTimer{};
 };
+KSYS_CHECK_SIZE_NX150(Hover, 0x70);
 
 }  // namespace uking::action

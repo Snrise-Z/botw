@@ -24,6 +24,7 @@ add_library(gsys OBJECT
   include/gsys/gsysGPUStressAnalyzer.h
   include/gsys/gsysGraphics.h
   include/gsys/gsysGraphicsContextFields.h
+  include/gsys/gsysIModelAnimationCallback.h
   include/gsys/gsysIModelMgrCallback.h
   include/gsys/gsysINamedObj.h
   include/gsys/gsysIProcessMeter.h
@@ -140,9 +141,11 @@ add_library(gsys OBJECT
   include/nn/g3d/AnimObj.h
   include/nn/g3d/AnimObjBufferInfo.h
   include/nn/g3d/BoneVisibilityAnimObj.h
+  include/nn/g3d/ICalculateBlendWeightCallback.h
   include/nn/g3d/MaterialAnimObj.h
   include/nn/g3d/ModelAnimObj.h
   include/nn/g3d/ModelObjResView.h
+  include/nn/g3d/ModelObjView.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
   include/nn/g3d/ResMaterialData.h
