@@ -90072,7 +90072,7 @@ Address,Quality,Size,Name
 0x00000071010f0eac,U,000292,ksys::world::ElementDirectionalWindOrGust::m13
 0x00000071010f0fd0,U,000316,ksys::world::ElementDirectionalWindOrGust::m20
 0x00000071010f110c,U,000040,ElementDirectionalWindOrGust::m22
-0x00000071010f1134,O,000016,_ZN4ksys5world28ElementDirectionalWindOrGust3m26Ev
+0x00000071010f1134,O,000016,_ZN4ksys5world28ElementDirectionalWindOrGust13getFlagsMaybeEv
 0x00000071010f1144,U,000048,
 0x00000071010f1174,U,000020,
 0x00000071010f1188,U,000132,
@@ -90095,8 +90095,8 @@ Address,Quality,Size,Name
 0x00000071010f1a00,O,000036,_ZN4ksys5world14ElementWindBoxD0Ev
 0x00000071010f1a24,O,000288,_ZNK4ksys5world28ElementDirectionalWindOrGust27checkDerivedRuntimeTypeInfoEPKN4sead15RuntimeTypeInfo9InterfaceE
 0x00000071010f1b44,O,000092,_ZNK4ksys5world28ElementDirectionalWindOrGust18getRuntimeTypeInfoEv
-0x00000071010f1ba0,O,000008,_ZN4ksys5world28ElementDirectionalWindOrGust2m9Ev
-0x00000071010f1ba8,O,000008,_ZN4ksys5world28ElementDirectionalWindOrGust3m18Ev
+0x00000071010f1ba0,O,000008,_ZN4ksys5world28ElementDirectionalWindOrGust8isActiveEv
+0x00000071010f1ba8,O,000008,_ZN4ksys5world28ElementDirectionalWindOrGust8canReactEv
 0x00000071010f1bb0,U,000364,
 0x00000071010f1d1c,U,000508,ElementDirectionalWind::create_1
 0x00000071010f1f18,O,000048,_ZN4ksys5world3JobC2Ev
@@ -94925,7 +94925,7 @@ Address,Quality,Size,Name
 0x0000007101265844,U,000020,
 0x0000007101265858,U,000040,
 0x0000007101265880,U,000028,
-0x000000710126589c,U,000024,Element::m17
+0x000000710126589c,U,000024,Element::getReactionRateMaybe
 0x00000071012658b4,U,000112,ksys::chm::ElementBase::checkDerivedRuntimeTypeInfo
 0x0000007101265924,U,000092,ksys::chm::ElementBase::getRuntimeTypeInfo
 0x0000007101265980,U,000004,nullsub_4735

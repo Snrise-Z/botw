@@ -12,59 +12,68 @@ class Object;
 /// Interface for objects that can hold chemical bodies. `Body` implements it.
 ///
 /// A `chm::Object` (the chemical state attached to an actor or a rigid body) keeps a pointer to
-/// its holder and asks it for its transform, its flags and its rates, and notifies it when the
-/// simulated state changes. The base class provides neutral defaults (no-ops, 0, false or 1.0f);
-/// `Body` overrides most of them.
+/// its holder and queries it through this interface. The base class provides neutral defaults
+/// (no-ops, 0, false or 1.0f); `Body` overrides most of the slots.
 ///
-/// None of `Body`'s overrides nor the whole chemical simulation have been decompiled yet, so
-/// where a slot's purpose could not be determined from the callers in the original binary the
-/// name carries the `Maybe` suffix used elsewhere in this subsystem.
+/// Neither `Body` nor the chemical simulation that uses it has been decompiled yet, so apart
+/// from the transform/name getters none of these slots has an identified purpose. The names
+/// only describe the shape of the slot (a hook, an integer or a floating point query and its
+/// default) and therefore carry the `Maybe` suffix used elsewhere in this subsystem.
 class ObjectHolder {
     SEAD_RTTI_BASE(ObjectHolder)
 public:
     virtual ~ObjectHolder();
 
-    /// Called by the destructor.
+    /// Empty hook; the destructor calls it.
     virtual void onDestroy() {}
     virtual const sead::Vector3f& getPosition() const { return sead::Vector3f::zero; }
     virtual const sead::Vector3f& getRotation() const { return sead::Vector3f::zero; }
-    /// Refreshes the holder's state; the chemical object calls it right before it queries the
-    /// holder's flags.
+    /// Empty hook. Purpose unknown; `chm::Object` calls it before one of its other queries.
     virtual void update() {}
-    /// Hands the chemical object to its holder when the object's state changed.
+    /// Empty hook called with the chemical object as its argument. Purpose unknown.
     virtual void notifyMaybe(Object& object) {}
+    /// Empty hook. Purpose unknown.
     virtual void syncMaybe() {}
-    virtual void onStateChangedMaybe() {}
-    virtual void onElementChangedMaybe() {}
+    virtual void onPreUpdateMaybe() {}
+    virtual void onPostUpdateMaybe() {}
     virtual void resetMaybe() {}
     virtual const sead::SafeString& getName() const { return sead::SafeString::cEmptyString; }
-    virtual void onWorldChangedMaybe() {}
-    /// One of the holder's boolean queries. The chemical object tests each of them to decide
-    /// whether an element reaction applies to the object it belongs to.
-    virtual s32 isIgnitedMaybe() const { return 0; }
-    virtual s32 isSuppressedMaybe() const { return 0; }
-    virtual s32 isAffectedMaybe() const { return 0; }
-    virtual s32 canReactMaybe() const { return 0; }
-    virtual s32 isFrozenMaybe() const { return 0; }
-    virtual s32 isWetMaybe() const { return 0; }
-    virtual s32 isShockedMaybe() const { return 0; }
-    virtual bool isVisibleMaybe() const { return true; }
-    /// One of the neutral rates a holder reports; the chemical object uses them to scale the
-    /// warmth, wetness and burning speeds it accumulates.
-    virtual f32 getWarmthRateMaybe() const { return 1.0f; }
-    virtual f32 getWetnessRateMaybe() const { return 1.0f; }
-    virtual f32 getMassMaybe() const { return 1.0f; }
-    virtual f32 getBurningRateMaybe() const { return 1.0f; }
-    virtual void onResetMaybe() {}
-    virtual s32 getCountMaybe() const { return 0; }
-    virtual bool isAliveMaybe() const { return true; }
-    virtual f32 getRateScaleMaybe() const { return 1.0f; }
-    virtual bool isEligibleMaybe() const { return true; }
-    virtual void onFrameMaybe() {}
+    virtual void onWorldChangeMaybe() {}
+    /// Integer query whose default is 0. Purpose unknown.
+    virtual s32 getFlagMaybe() const { return 0; }
+    virtual s32 getQueryMaybe() const { return 0; }
+    virtual s32 getTypeMaybe() const { return 0; }
+    virtual s32 getKindMaybe() const { return 0; }
     virtual s32 getModeMaybe() const { return 0; }
+    virtual s32 getOptionMaybe() const { return 0; }
+    virtual s32 getPropertyMaybe() const { return 0; }
+    /// Query whose default is true. Purpose unknown.
+    virtual bool isEnabledMaybe() const { return true; }
+    /// Floating point query whose default is 1.0f. Purpose unknown.
+    virtual f32 getRateMaybe() const { return 1.0f; }
+    virtual f32 getScaleMaybe() const { return 1.0f; }
+    virtual f32 getFactorMaybe() const { return 1.0f; }
+    virtual f32 getWeightMaybe() const { return 1.0f; }
+    /// Empty hook. Purpose unknown.
+    virtual void onEventMaybe() {}
+    /// Integer query whose default is 0. Purpose unknown.
+    virtual s32 getCountMaybe() const { return 0; }
+    /// Query whose default is true. Purpose unknown.
+    virtual bool isAliveMaybe() const { return true; }
+    /// Floating point query whose default is 1.0f. Purpose unknown.
+    virtual f32 getRatioMaybe() const { return 1.0f; }
+    /// Query whose default is true. Purpose unknown.
+    virtual bool isValidMaybe() const { return true; }
+    /// Empty hook. Purpose unknown.
+    virtual void onFrameMaybe() {}
+    /// Integer query whose default is 0. Purpose unknown.
+    virtual s32 getStageMaybe() const { return 0; }
+    /// Empty hook; `chm::Object` calls it while it is torn down.
     virtual void onReleaseMaybe() {}
-    virtual s32 isDetachedMaybe() const { return 0; }
-    virtual bool isActiveMaybe() const { return true; }
+    /// Integer query whose default is 0. Purpose unknown.
+    virtual s32 getLevelMaybe() const { return 0; }
+    /// Query whose default is true. Purpose unknown.
+    virtual bool isReadyMaybe() const { return true; }
 };
 
 }  // namespace ksys::chm

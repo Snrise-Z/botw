@@ -54,33 +54,34 @@ public:
     virtual void updateDebugColor();
     /// Sets the active state of the element; the element ignores it.
     virtual void setActive(bool active);
-    /// Interaction calculation the chemical simulation runs between two elements. The element
-    /// writes its result through the first argument and returns a value of its instance.
-    virtual void calcInteractionMaybe();
-    /// Normalises the direction from the element's centre to the given point.
-    virtual void calcDirectionMaybe();
     /// Interaction calculation the chemical simulation runs between two elements; the element
-    /// zeroes its output first and then evaluates the rigid bodies involved.
+    /// evaluates the rigid bodies involved and reports a rate.
+    virtual f32 calcInteractionMaybe();
+    /// Normalises a direction between two elements and reports a rate.
+    virtual f32 calcDirectionMaybe();
+    /// Interaction calculation the chemical simulation runs between two elements; the element
+    /// evaluates the rigid bodies involved.
     virtual void calcReactionMaybe();
     /// Rate the chemical simulation asks of an element for one of its ElementInstances; the
     /// element returns 1.0f unless its instance provides a value.
-    virtual void getReactionRate();
-    /// Rate queried next to `getReactionRate`; no element overrides it.
-    virtual void getReactionRateMaybe();
+    virtual f32 getReactionRate();
+    /// Rate queried next to `getReactionRate`; the element returns the value stored in its
+    /// ElementInstance (0.0f when it has none).
+    virtual f32 getReactionRateMaybe();
     /// Whether the element takes part in the chemical reaction the caller is about to apply.
     virtual bool canReact();
-    /// Distance between the element and the given chemical object, clamped by a value the
-    /// object itself reports.
-    virtual void calcDistanceMaybe();
-    /// Element-specific rate the chemical simulation queries with an ElementInstance argument;
-    /// the elements return 1.0f.
-    virtual void getElementRateMaybe();
-    /// Applies the element to the given chemical object.
+    /// Distance between the element and another element, clamped by a value the other element
+    /// reports.
+    virtual f32 calcDistanceMaybe();
+    /// Element-specific rate the chemical simulation queries; the elements return 1.0f.
+    virtual f32 getElementRateMaybe();
+    /// Applies the element to another element.
     virtual void applyToOtherMaybe();
     /// The volume of the element's rigid body.
     virtual f32 getVolume() const;
-    /// Volume-derived value the chemical simulation uses for the element, rounded to the
-    /// element's grid; the elements return 1.0f.
+    /// Volume-derived value the element evaluates from its rigid body: the body's volume is
+    /// multiplied by 3, snapped and scaled by 0.25. The elements return 1.0f when they have no
+    /// rigid body.
     virtual f32 getScaledVolumeMaybe();
     /// The radius stored in the element's physics user tag.
     virtual f32 getRadius() const;
