@@ -116,7 +116,7 @@ void OnUiActorMgr::setupPlayerActorEquipment() {
         sead::Matrix34f mtx = sead::Matrix34f::ident;
         mtx.setMul(mtx, rot);
         mPlayer->setMtx(mtx, true, true);
-        mPlayer->nullsub_4648();
+        mPlayer->onMtxUpdated();
     }
 
     if (!(mFlags & 8)) {
@@ -216,7 +216,7 @@ void OnUiActorMgr::updatePlayerRotation() {
     mtx.setMul(rot, mtx);
     auto* player = mPlayer;
     player->getMtx() = mtx;
-    player->nullsub_4648();
+    player->onMtxUpdated();
 }
 
 void OnUiActorMgr::setUiPlayerEnvGaugeValue(const u32* value) {
