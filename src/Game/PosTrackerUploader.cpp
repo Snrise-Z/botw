@@ -353,6 +353,8 @@ bool PosTrackerUploader::initNexThread() {
     return true;
 }
 
+// NON_MATCHING: the two qResult success checks are emitted as a sign test instead of a compare
+// against the success marker function, and the final return value is masked to a bool.
 bool PosTrackerUploader::doUpload2(const nn::account::NetworkServiceAccountId& id,
                                    const char* token) {
     mProtocolCallContext->Reset();
@@ -368,10 +370,8 @@ bool PosTrackerUploader::doUpload2(const nn::account::NetworkServiceAccountId& i
     while (mProtocolCallContext->mState == 1)
         sead::Thread::sleep(sead::TickSpan::makeFromMilliSeconds(100));
 
-    if (!mProtocolCallContext->mResult.IsSuccess()) {
-        mNgsFacade->GetLastLoginNnResult();
-        return false;
-    }
+    if (!mProtocolCallContext->mResult.IsSuccess())
+        return mNgsFacade->GetLastLoginNnResult();
 
     return true;
 }
@@ -437,7 +437,8 @@ bool PosTrackerUploader::doUpload3() {
     return true;
 }
 
-// NON_MATCHING: the stored qResult copy is given its own stack slot, leaving the frame larger.
+// NON_MATCHING: the stored qResult copy uses a larger stack frame and the success check is
+// emitted as a sign test instead of a compare against the success marker function.
 bool PosTrackerUploader::cleanUpNex() {
     if (mDataStoreClient) {
         if (mDataStoreClient->mCredentials)
