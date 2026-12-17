@@ -88,7 +88,7 @@ public:
     /// event flag helpers below use. Kept separate so it does not change overload resolution.
     Event* getActiveEventForEventSystem() const;
     /// Returns the XLink user information of the event that is currently selected, if any.
-    EventXlinkInfo* __auto8() const;
+    EventXlinkInfo* getActiveEventXlinkInfo() const;
     bool hasActiveEvent() const;
 
     /// Returns the active event context, or nullptr if no event is active.
@@ -97,8 +97,9 @@ public:
     /// Returns whether the active event uses the timeline flow.
     bool isActiveEventTimeline() const;
 
-    /// Returns the proc link of the active event's "Argument" (or "Current") actor, if any.
-    act::BaseProcLink* __auto5();
+    /// Returns the proc link of the active event's "Argument" actor, or that of its "Current"
+    /// actor if there is no argument actor.
+    act::BaseProcLink* getActiveEventActorLink();
 
     /// Returns whether the active event flow's name and entry point match the given names.
     /// An empty entry point matches any entry point.
@@ -115,8 +116,8 @@ public:
     /// Hardcoded checks used to decide whether an actor should be kept alive during an event
     /// (korok stone actors, Ganon and the bowling minigame).
     bool someWeirdHardcodedCheck_KorokOrGanonOrBowling(act::Actor* actor);
-    // TODO: guessed name for the auto-named EventMgr::__auto4 (0x7100db19dc); decompilers should
-    // pick the canonical name.
+
+    /// Returns whether the event manager is currently running an event.
     bool isRunning() const;
 
     /// Writes the name of the active event flow and its entry point, if any.
@@ -133,7 +134,9 @@ public:
     void residentMgrFinish();
     bool isEventStartableAir(const BaseProcLinkForEvent* link);
     bool isEventStartableAir_0(const BaseProcLinkForEvent* link);
-    bool __auto12() const;
+    /// Stub that only exists in the original binary; it is called with its result ignored and
+    /// always returns false.
+    bool stubbedRet0() const;
     void stubbed();
 
     sead::Heap* getEventHeap() const { return mEventHeap; }
@@ -153,7 +156,8 @@ public:
 
     u32 getFlags() const { return mFlags; }
 
-    bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr, void* x = nullptr);
+    bool callEvent(const Metadata& metadata, act::Actor* actor = nullptr,
+                   void* user_data = nullptr);
     bool callEvent(CallArg* arg);
     bool callEvent_0(const ksys::Message* message);
     bool doCallEvent(const CallArg& arg, int* out);

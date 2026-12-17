@@ -59,6 +59,9 @@ public:
     const sead::Vector3f& getPointTranslate(s32 idx) const;
     const sead::Vector3f& getControlPoint(s32 rail_idx, s32 pt_idx) const;
 
+    /// Returns the index of the rail point closest to @a pos.
+    s32 getNearestPointIndex(const sead::Vector3f& pos) const;
+
     sead::Vector3f calcTranslate(float progress) const;
     void calcTranslate(sead::Vector3f* pos_out, float progress) const;
     void calcTranslateRotate(sead::Vector3f* pos_out, sead::Vector3f* rot_out,

@@ -68,7 +68,7 @@ void MoveLOSFeedback::calc_() {
 
     if (mTimer.value <= sead::Mathf::epsilon()) {
         sead::Vector3f hit_pos;
-        if (uking::act::checkNavMeshLineOfSightFromPos(&hit_pos, nav_mesh, nav_mesh->getPosition(),
+        if (uking::act::checkNavMeshLineOfSightFromPos(&hit_pos, nav_mesh, nav_mesh->getMoveDir(),
                                                        *mLOSCheckLength_s, 10.0f))
             return;
 
