@@ -39,7 +39,7 @@ public:
     void onCloseStart() override;
     void onCloseEnd() override;
     void onButtonOnStart() override;
-    void onButtonDownStart() override;
+    void onButtonDownStart(eui::AnimButton* button) override;
     bool isEnableControl() const override;
 
     const char* getLayoutName_() const override;
