@@ -143,7 +143,6 @@ add_library(gsys OBJECT
   include/nn/g3d/MaterialAnimObj.h
   include/nn/g3d/ModelAnimObj.h
   include/nn/g3d/ModelObjResView.h
-  include/nn/g3d/ModelObjShapeView.h
   include/nn/g3d/ModelObjView.h
   include/nn/g3d/ResBoneVisibilityAnimData.h
   include/nn/g3d/ResMaterialAnimData.h
