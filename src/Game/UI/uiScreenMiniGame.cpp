@@ -10,15 +10,18 @@
 #include "KingSystem/System/UI/euiMessageString.h"
 #include "KingSystem/System/UI/ui2dPaneView.h"
 
-/// Reads the named game-data flag into @a value as a float and returns whether the flag was
-/// copied. Undecompiled helper shared by the UI screens.
-/// 0x7100900ce0: returns whether the flag was copied.
-bool getFlagF32(f32* value, const sead::SafeString& name);
-
 namespace uking::ui {
+
+/// @return whether the part layout is being opened or is already open, i.e. whether the part is
+/// visible. mAnimState is 1 while the open animation runs and 2 once it has finished.
+static bool isOpenedOrOpening(const eui::LayoutEx* layout) {
+    return layout->mAnimState == 1 || layout->mAnimState == 2;
+}
 
 static const sead::SafeString sLayoutName("MiniGame_00");
 static const sead::FixedSafeString<256> sMessageSet("LayoutMsg/MiniGame_00");
+/// The widget that shows the timer text.
+static const sead::SafeString sNumWidgetName("T_Num_00");
 /// The message ids of the "good" and "failed" texts of the race result part.
 static const sead::SafeString sGoodResultMessageId("0000");
 static const sead::SafeString sFailedResultMessageId("0001");
@@ -64,8 +67,10 @@ ScreenMiniGame::ScreenMiniGame() {
     mNewRecordTypeAnim = nullptr;
 }
 
-// The explicit member destructor call keeps the generated destructor identical to the original;
-// the SafeString destructor is empty, so this is equivalent to the implicit destruction.
+// The SafeString destructor is an empty defaulted function in this tree, so the implicit member
+// destruction is folded away and the compiler then also drops the vtable-pointer resets that the
+// original destructor performs. Destroying one key member explicitly keeps the generated code
+// identical to the original; it has no effect at run time.
 ScreenMiniGame::~ScreenMiniGame() {
     mGolfCountKey.~SafeStringBase();
 }
@@ -170,8 +175,8 @@ void ScreenMiniGame::onUpdate() {
     updateNumTargetsCounter();
 
     if (eui::LayoutEx* layout = mPartLayouts[Part_Distance]) {
-        if (static_cast<u32>(static_cast<u8>(layout->mAnimState) - 1) <= 1) {
-            if (getFlagF32(&mFlyDistance, mFlyDistanceKey)) {
+        if (isOpenedOrOpening(layout)) {
+            if (getF32FlagIfCopied(&mFlyDistance, mFlyDistanceKey)) {
                 const s32 meters = static_cast<s32>(mFlyDistance);
                 const s32 fraction =
                     static_cast<s32>((mFlyDistance - static_cast<f32>(meters)) * 10.0f);
@@ -196,7 +201,7 @@ void ScreenMiniGame::updateTimerDisplay() {
     eui::LayoutEx* layout = mPartLayouts[Part_Timer];
     if (!layout)
         return;
-    if (static_cast<u32>(static_cast<u8>(layout->mAnimState) - 1) > 1)
+    if (!isOpenedOrOpening(layout))
         return;
 
     const u64 timer = mTimerMs;
@@ -205,7 +210,7 @@ void ScreenMiniGame::updateTimerDisplay() {
     if (mPlayTimerStateAnim) {
         const s32 seconds = static_cast<s32>(timer / 1000 % 60);
         const s32 minutes = static_cast<s32>(timer / 60000 % 60);
-        if (minutes != 0 || seconds <= 9) {
+        if (minutes == 0 && seconds <= 9) {
             if (mTimerStateAnim->mFrame == 0.0f)
                 mTimerStateAnim->PlayAuto(1.0f);
         } else if (mTimerStateAnim->mFrame == static_cast<f32>(mTimerStateAnim->GetFrameSize())) {
@@ -213,8 +218,8 @@ void ScreenMiniGame::updateTimerDisplay() {
         }
     }
 
-    setWidgetNumberOrTimeString(mPartLayouts[Part_Timer], "T_Num_00", 1,
-                                static_cast<s32>(timer / 1000), hundredths);
+    setWidgetNumberOrTimeString(layout, sNumWidgetName, 1, static_cast<s32>(timer / 1000),
+                                hundredths);
 }
 
 // NON_MATCHING: the compiler reuses one stack slot for the temporary flag key and the formatted
@@ -223,7 +228,7 @@ void ScreenMiniGame::updateNumTargetsCounter() {
     eui::LayoutEx* layout = mPartLayouts[Part_Target];
     if (!layout)
         return;
-    if (static_cast<u32>(static_cast<u8>(layout->mAnimState) - 1) > 1)
+    if (!isOpenedOrOpening(layout))
         return;
     if (!ksys::gdt::Manager::instance()->getParam().get().getBuffer()->hasCopiedS32Flags())
         return;
@@ -244,7 +249,7 @@ void ScreenMiniGame::updateCheckPointCounter() {
     eui::LayoutEx* layout = mPartLayouts[Part_CheckPoint];
     if (!layout)
         return;
-    if (static_cast<u32>(static_cast<u8>(layout->mAnimState) - 1) > 1)
+    if (!isOpenedOrOpening(layout))
         return;
     if (!ksys::gdt::Manager::instance()->getParam().get().getBuffer()->hasCopiedS32Flags())
         return;
