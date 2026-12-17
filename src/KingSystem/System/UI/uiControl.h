@@ -94,4 +94,7 @@ protected:
 };
 KSYS_CHECK_SIZE_NX150(Control, 0x128);
 
+/// The default "init" state shared by the state machines of the controls. It does nothing.
+extern ksys::frm::State<Control> sStateInit;
+
 }  // namespace ksys::ui

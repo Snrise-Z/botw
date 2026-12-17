@@ -11,6 +11,7 @@
 #include <nn/g3d/ResShaderArchive.h>
 #include <nn/g3d/g3d_ResFile.h>
 #include <nn/gfx/gfx_MemoryPool.h>
+#include <prim/seadBitFlag.h>
 #include <prim/seadSafeString.h>
 #include <thread/seadAtomic.h>
 #include <thread/seadCriticalSection.h>
@@ -122,12 +123,16 @@ public:
     enum Flag {
         Flag_BindTexture = 1 << 0,
         Flag_CreateTextureInfo = 1 << 1,
+        /// Set while the resource needs the manager to look into it.
+        Flag_UpdateRequested = 1 << 2,
         Flag_CreateShapeInfo = 1 << 3,
         Flag_CreateMaterialInfo = 1 << 4,
         Flag_Initialized = 1 << 5,
     };
 
 private:
+    friend class ModelResourceMgr;
+
     /// One animation of the temporary table built while initializing the resource.
     struct AnimEntry {
         void* mAnimation;   // 0x00
@@ -180,12 +185,52 @@ public:
         ModelResource* mResource;  // 0x00
     };
 
+    /// Requests that update() processes; raised while adding resources and by the debug editor.
+    enum Flag {
+        Flag_RequestShaderBindReset = 1 << 1,
+        Flag_RequestShaderBindResetWithFlag = 1 << 2,
+        Flag_ResourcesChanged = 1 << 3,
+        Flag_RequestSamplerUpdate = 1 << 4,
+        Flag_SamplersUpdated = 1 << 7,
+        Flag_RequestResourceCheck = 1 << 8,
+        Flag_ResourceUpdateRequested = 1 << 9,
+        Flag_SortResources = 1 << 10,
+    };
+
+    /// How update() orders the resource list.
+    enum SortMode {
+        SortMode_None = 0,
+        SortMode_Index = 1,
+        SortMode_FileSize = 2,
+    };
+
+    /// The sampler settings that mSamplerOverrideFlags overrides, in the order they are applied to
+    /// the SamplerInfo.
+    enum SamplerOverride {
+        SamplerOverride_LodBias = 1 << 0,
+        SamplerOverride_MinLod = 1 << 1,
+        SamplerOverride_MaxLod = 1 << 2,
+        SamplerOverride_FilterMode = 1 << 3,
+        SamplerOverride_MipFilter = 1 << 4,
+    };
+
+    void initialize(sead::Heap* heap, sead::Heap* heap2);
+    void update(sead::Heap* heap);
+    /// Updates the shaders of every model except the Mii face model, which has its own shader.
+    void resetShaderBind(u32 flag, sead::Heap* heap);
+    /// Whether `model` is one of the models of the loaded resources.
+    bool isExist(const nn::g3d::ResModel* model) const;
+    /// Whether `resource` is currently managed.
+    bool isExist(const ModelResource* resource) const;
+    /// Looks up the model with the given name in the loaded resources.
+    nn::g3d::ResModel* searchResModel(const sead::SafeStringBase<char>& name) const;
+
 private:
     friend class ModelResource;
 
     bool search_(const void* key, SearchResult* result);
     void add_(ModelResource* resource);
-    void remove_(ModelResource* resource);
+    bool remove_(ModelResource* resource);
 
     /// A user-defined sampler binding built from a resource name.
     struct SamplerFilter {
@@ -195,17 +240,27 @@ private:
     };
     KSYS_CHECK_SIZE_NX150(SamplerFilter, 0x40);
 
-    u16 mMaxModelNum = 0x400;                             // 0x28
-    u16 mMaxShaderNum = 7;                                // 0x2a
-    u16 _2c = 0;                                          // 0x2c
-    u32 _30 = 1;                                          // 0x30
-    u32 _34 = 0;                                          // 0x34
-    sead::OffsetList<ModelResource> mResources;           // 0x38
-    sead::CriticalSection mCS;                            // 0x50
-    u32 _90 = 1;                                          // 0x90
-    sead::Vector2f _94{0.0f, 14.0f};                      // 0x94
-    u32 _9c = 0;                                          // 0x9c
-    sead::UnsafeArray<SamplerFilter, 8> mSamplerFilters;  // 0xa0
+    /// Bits 2..3 of mTextureDictOptions hold a two-bit mode; mode 1 resolves the texture
+    /// dictionaries of the resources again whenever the resource list changes. The meaning of the
+    /// remaining bits is not known yet.
+    enum SetupOption {
+        SetupOption_TextureDictModeMask = 0xc,
+        SetupOption_TextureDictResolve = 0x4,
+    };
+
+    sead::BitFlag<u16> mFlags = static_cast<u16>(Flag_SortResources);  // 0x28
+    u16 mTextureDictOptions = 7;                                       // 0x2a
+    sead::BitFlag<u16> mSamplerOverrideFlags;                          // 0x2c
+    u32 mSortMode = SortMode_Index;                                    // 0x30
+    u32 mNextResourceIndex = 0;                                        // 0x34
+    sead::OffsetList<ModelResource> mResources;                        // 0x38
+    mutable sead::CriticalSection mCS;                                 // 0x50
+    u32 mMaxAnisotropy = 1;                                            // 0x90
+    f32 mMinLod = 0.0f;                                                // 0x94
+    f32 mMaxLod = 14.0f;                                               // 0x98
+    f32 mLodBias = 0.0f;                                               // 0x9c
+    sead::UnsafeArray<SamplerFilter, 8> mSamplerFilters;               // 0xa0
 };
+KSYS_CHECK_SIZE_NX150(ModelResourceMgr, 0x2a0);
 
 }  // namespace gsys
