@@ -382,6 +382,15 @@ public:
     void setFlag(ActorFlag flag);
     void setFlag(ActorFlag flag, bool on);
 
+    /// Sets the bits in @a mask in the actor's stasis flags and marks the actor's flags as
+    /// having changed.
+    /// The body (0x71011d0204) has not been decompiled yet; only its signature is known.
+    void setStasisFlags(u32 mask);
+    /// Clears the bits in @a mask from the actor's stasis flags and marks the actor's flags as
+    /// having changed.
+    /// The body (0x71011d0228) has not been decompiled yet; only its signature is known.
+    void resetStasisFlags(u32 mask);
+
     /// Binds `info` to this actor, unless binding has already been locked with
     /// ActorFlag::IsModelBindInfoLocked.
     void setModelBindInfo(ActorBind* info);

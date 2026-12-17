@@ -47,7 +47,7 @@ bool WeaponBase::isParentPlayer() {
     return false;
 }
 
-bool WeaponBase::tryEquipMaybe() {
+bool WeaponBase::resetEquipState() {
     if (!isDamageCalcDelegatedToParent())
         return false;
     if (isStateUnequipping())
@@ -58,7 +58,7 @@ bool WeaponBase::tryEquipMaybe() {
     return true;
 }
 
-bool WeaponBase::isFlagBit3Maybe() {
+bool WeaponBase::isThrown() {
     return false;
 }
 
@@ -86,7 +86,7 @@ bool WeaponBase::isEquipFlagSetMaybe() {
     return mFlags.isOnBit(0);
 }
 
-bool WeaponBase::shouldUpdateThrowBodyMaybe() {
+bool WeaponBase::isMagneGrabbed() {
     return false;
 }
 
@@ -161,7 +161,7 @@ void WeaponBase::onEnterDelete_() {
 // NON_MATCHING: identical logic and calls; the compiler only differs in code generation --
 // it merges adjacent stores of vector components and folds the vector negation into the
 // multiply differently, and schedules the store/address computations differently.
-bool WeaponBase::m199_drop() {
+bool WeaponBase::applyDrop() {
     mDrawDistanceFlags.setBit(0);
 
     sead::Vector3f pos = mMtx.getTranslation();

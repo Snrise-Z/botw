@@ -2,6 +2,8 @@
 
 #include <detail/aglPrivateResource.h>
 #include <g3d/aglMaterialObj.h>
+#include <g3d/aglModelShaderAttribute.h>
+#include <g3d/aglVertexFormatInfo.h>
 #include <heap/seadHeap.h>
 #include <heap/seadHeapMgr.h>
 // The model and skeleton objects come from the NintendoWare repository, which declares the g3d
@@ -10,17 +12,26 @@
 // array of the model object.
 #include <nn/g3d/MaterialObj.h>
 #include <nn/g3d/MaterialObjData.h>
+#include <nn/g3d/g3d_Aabb.h>
+#include <nn/g3d/g3d_ResMesh.h>
+#include <nn/g3d/g3d_ShapeObj.h>
 #include <nn/g3d/g3d_SkeletonObj.h>
+#include <nn/g3d/g3d_Sphere.h>
 #include <prim/seadSafeString.h>
 
 #include "gsys/gsysG3dResMaterialEx.h"
+#include "gsys/gsysG3dResShapeEx.h"
 #include "gsys/gsysModelDynamicEnvInfo.h"
 #include "gsys/gsysModelRenderState.h"
+#include "gsys/gsysModelShaderAttributeData.h"
 #include "gsys/gsysModelUnitDrawArray.h"
 #include "nn/g3d/ModelObjResView.h"
 #include "nn/g3d/ModelObjView.h"
 #include "nn/g3d/ResMaterialData.h"
 #include "nn/g3d/ResModelData.h"
+#include "nn/g3d/ResShapeView.h"
+#include "nn/g3d/SkeletonData.h"
+#include "nn/g3d/SkeletonObjView.h"
 
 namespace gsys {
 
@@ -32,6 +43,37 @@ const G3dResMaterialEx* getMaterialEx(const nn::g3d::ModelObj& model_obj, int ma
     const auto* data =
         reinterpret_cast<const nn::g3d::MaterialObjData*>(&view->mMaterials[material_idx]);
     return static_cast<const G3dResMaterialEx*>(data->mResMaterial->mEx);
+}
+
+/// The shader slots of the vertex position and of the two bone index and bone weight streams that
+/// the bounds of a skinned shape are calculated from.
+const int cBoundVertexAttributeSlot[5] = {0, 6, 7, 4, 5};
+
+/// Returns the \a index -th component of a four-float vector.
+f32 getVectorComponent(const sead::Vector4f& vector, int index) {
+    return reinterpret_cast<const f32*>(&vector)[index];
+}
+
+/// Returns \a point transformed by \a matrix.
+sead::Vector3f transformPoint(const sead::Matrix34f& matrix, const sead::Vector3f& point) {
+    return sead::Vector3f(matrix.m[0][0] * point.x + matrix.m[0][1] * point.y +
+                              matrix.m[0][2] * point.z + matrix.m[0][3],
+                          matrix.m[1][0] * point.x + matrix.m[1][1] * point.y +
+                              matrix.m[1][2] * point.z + matrix.m[1][3],
+                          matrix.m[2][0] * point.x + matrix.m[2][1] * point.y +
+                              matrix.m[2][2] * point.z + matrix.m[2][3]);
+}
+
+/// Grows the box that \a min and \a max describe so that it contains \a point.
+void expandBounds(sead::Vector3f& min, sead::Vector3f& max, const sead::Vector3f& point) {
+    // The comparisons deliberately keep the accumulated value when a component of the point is
+    // not a number, which is what the original does.
+    min.x = sead::Mathf::min(point.x, min.x);
+    min.y = sead::Mathf::min(point.y, min.y);
+    min.z = sead::Mathf::min(point.z, min.z);
+    max.x = sead::Mathf::max(point.x, max.x);
+    max.y = sead::Mathf::max(point.y, max.y);
+    max.z = sead::Mathf::max(point.z, max.z);
 }
 
 }  // namespace
@@ -256,6 +298,225 @@ void ModelNW::forceCalcDrawSetup() {
 void ModelNW::calcGPUSkinning_() {
     mModelObj.CalculateSkeleton(getLodLevel());
     mModelObj.CalculateShape(getLodLevel());
+}
+
+// NON_MATCHING: the compiler keeps the minimum and maximum of the bounds in vector registers and
+// loads the float extremes from the constant pool, where the original keeps them in general
+// purpose registers; it also extends the attribute format, offset and buffer index that the shader
+// attribute accessors return, because their declared return types are narrower than the ones the
+// original code was compiled with. The bounds that are calculated are identical.
+void ModelNW::calcBoundAABB(sead::BoundBox3f* aabb, bool calc_skinned) const {
+    if (mNumVisibleRenderUnits == 0) {
+        aabb->setMin(sead::Vector3f::zero);
+        aabb->setMax(sead::Vector3f::zero);
+        return;
+    }
+
+    aabb->setUndef();
+
+    const auto* model_obj_view = reinterpret_cast<const nn::g3d::ModelObjView*>(&mModelObj);
+    nn::g3d::SkeletonObj* skeleton_obj = model_obj_view->mSkeleton;
+    auto* skeleton = reinterpret_cast<nn::g3d::SkeletonObjView*>(skeleton_obj);
+
+    for (int i = 0; i < mNumVisibleRenderUnits; ++i) {
+        const ModelRenderUnit* render_unit = mVisibleRenderUnits[i];
+        const nn::g3d::ResShape* res_shape =
+            model_obj_view->mShapes[render_unit->getShapeIndex()].mResShape;
+        const auto* res_shape_view = reinterpret_cast<const nn::g3d::ResShapeView*>(res_shape);
+
+        const f32 max_number = sead::Mathf::maxNumber();
+        sead::Vector3f min(max_number, max_number, max_number);
+        sead::Vector3f max(-max_number, -max_number, -max_number);
+
+        if (res_shape->mShapeFlags == 0) {
+            // The shape has no vertices to skin, so its bounds follow a single matrix of the
+            // skeleton.
+            skeleton->mFlags |= nn::g3d::SkeletonObjView::cFlagShapeBoundUpdated;
+            nn::g3d::Aabb shape_aabb;
+            shape_aabb.Transform(res_shape_view->mBoundings[res_shape->mResMesh[0].subMeshCount],
+                                 reinterpret_cast<const nn::util::neon::MatrixRowMajor4x3fType&>(
+                                     skeleton->mWorldMtxArray[res_shape_view->mBoundMtxIndex]));
+            min = sead::Vector3f(shape_aabb.mMin.x, shape_aabb.mMin.y, shape_aabb.mMin.z);
+            max = sead::Vector3f(shape_aabb.mMax.x, shape_aabb.mMax.y, shape_aabb.mMax.z);
+        } else if (calc_skinned) {
+            // The bounds of a skinned shape are calculated from the positions of its vertices,
+            // which the bones of the skeleton transform.
+            const auto* skeleton_data =
+                reinterpret_cast<const nn::g3d::SkeletonData*>(skeleton_obj->GetRes());
+            const s16* mtx_to_bone = skeleton_data->mMtxToBoneTable;
+            const sead::Matrix34f* inv_model_mtx_array =
+                reinterpret_cast<const sead::Matrix34f*>(skeleton_data->mInvModelMtxArray);
+
+            auto* shape_ex = static_cast<G3dResShapeEx*>(res_shape->mEx);
+            const agl::g3d::ModelShaderAttribute* shader_attribute =
+                shape_ex->getAssignInfo(0)->mShaderAttribute;
+            const auto* shader_attribute_data =
+                reinterpret_cast<const agl::g3d::ModelShaderAttributeData*>(shader_attribute);
+
+            int attribute_index[5];
+            u32 attribute_format[5];
+            const u8* attribute_data[5];
+            u64 attribute_stride[5];
+            const nn::gfx::detail::BufferImpl<nn::gfx::ApiVariationNvn8>* attribute_buffer[5];
+
+            for (int k = 0; k < 5; ++k) {
+                const int index =
+                    shader_attribute->searchAttributeIndex(cBoundVertexAttributeSlot[k]);
+                attribute_index[k] = index;
+                if (index == -1)
+                    continue;
+
+                const u16 attribute_offset = shader_attribute->getAttributeOffset(index);
+                attribute_format[k] = shader_attribute->getAttributeFormat(index);
+                const u8 buffer_index = shader_attribute->getAttributeBufferIndex(index);
+                attribute_buffer[k] = shader_attribute_data->mVertexBuffers[buffer_index].mBuffer;
+                attribute_stride[k] = shader_attribute->getVertexBufferStride(buffer_index);
+                attribute_data[k] =
+                    static_cast<const u8*>(attribute_buffer[k]->Map()) + attribute_offset;
+                attribute_buffer[k]->FlushMappedRange(
+                    0, shader_attribute->getVertexBufferSize(buffer_index));
+            }
+
+            const int vertex_num = res_shape_view->mVertexBlock->mVertexCount;
+            if (vertex_num > 0) {
+                const int smooth_mtx_num = skeleton_data->mSmoothMtxCount;
+
+                for (int v = 0; v < vertex_num; ++v) {
+                    sead::Vector4f position(0.0f, 0.0f, 0.0f, 0.0f);
+                    if (attribute_index[0] != -1)
+                        agl::VertexFormatInfo::decodeVertexStreamValue(
+                            &position, static_cast<agl::VertexStreamFormat>(attribute_format[0]),
+                            attribute_data[0] + attribute_stride[0] * v);
+
+                    sead::Vector4f bone_indices[2] = {sead::Vector4f(0.0f, 0.0f, 0.0f, 0.0f),
+                                                      sead::Vector4f(0.0f, 0.0f, 0.0f, 0.0f)};
+                    if (attribute_index[1] != -1)
+                        agl::VertexFormatInfo::decodeVertexStreamValue(
+                            &bone_indices[0],
+                            static_cast<agl::VertexStreamFormat>(attribute_format[1]),
+                            attribute_data[1] + attribute_stride[1] * v);
+                    if (attribute_index[2] != -1)
+                        agl::VertexFormatInfo::decodeVertexStreamValue(
+                            &bone_indices[1],
+                            static_cast<agl::VertexStreamFormat>(attribute_format[2]),
+                            attribute_data[2] + attribute_stride[2] * v);
+
+                    sead::Vector4f bone_weights[2] = {sead::Vector4f(0.0f, 0.0f, 0.0f, 0.0f),
+                                                      sead::Vector4f(0.0f, 0.0f, 0.0f, 0.0f)};
+                    if (attribute_index[3] != -1)
+                        agl::VertexFormatInfo::decodeVertexStreamValue(
+                            &bone_weights[0],
+                            static_cast<agl::VertexStreamFormat>(attribute_format[3]),
+                            attribute_data[3] + attribute_stride[3] * v);
+                    if (attribute_index[4] != -1)
+                        agl::VertexFormatInfo::decodeVertexStreamValue(
+                            &bone_weights[1],
+                            static_cast<agl::VertexStreamFormat>(attribute_format[4]),
+                            attribute_data[4] + attribute_stride[4] * v);
+
+                    const sead::Vector3f pos(position.x, position.y, position.z);
+                    const int influence_num = res_shape->mShapeFlags;
+                    sead::Vector3f result(0.0f, 0.0f, 0.0f);
+                    for (int k = 0; k < influence_num; ++k) {
+                        const sead::Vector4f& indices = k < 4 ? bone_indices[0] : bone_indices[1];
+                        const int mtx_index = static_cast<int>(getVectorComponent(indices, k & 3));
+                        sead::Matrix34f bone_mtx;
+                        getBoneWorldMatrix(&bone_mtx, mtx_to_bone[mtx_index]);
+                        if (influence_num == 1) {
+                            result = transformPoint(bone_mtx, pos);
+                        } else {
+                            if (mtx_index < smooth_mtx_num)
+                                bone_mtx.setMul(bone_mtx, inv_model_mtx_array[mtx_index]);
+                            const sead::Vector4f& weights =
+                                k < 4 ? bone_weights[0] : bone_weights[1];
+                            result +=
+                                transformPoint(bone_mtx, pos) * getVectorComponent(weights, k & 3);
+                        }
+                    }
+                    expandBounds(min, max, result);
+                }
+            }
+
+            for (int k = 0; k < 5; ++k) {
+                if (attribute_index[k] == -1)
+                    continue;
+                const u8 buffer_index =
+                    shader_attribute->getAttributeBufferIndex(attribute_index[k]);
+                attribute_buffer[k]->FlushMappedRange(
+                    0, shader_attribute->getVertexBufferSize(buffer_index));
+                attribute_buffer[k]->Unmap();
+            }
+        } else {
+            // The bounds of the shape are the transformed bounds of every bone that it follows.
+            const nn::g3d::Bounding& bounding =
+                res_shape_view->mBoundings[res_shape->mResMesh[0].subMeshCount];
+            for (int j = 0; j < res_shape_view->mBoundBoneNum; ++j) {
+                skeleton->mFlags |= nn::g3d::SkeletonObjView::cFlagShapeBoundUpdated;
+                nn::g3d::Aabb shape_aabb;
+                shape_aabb.Transform(
+                    bounding, reinterpret_cast<const nn::util::neon::MatrixRowMajor4x3fType&>(
+                                  skeleton->mWorldMtxArray[res_shape_view->mBoundBoneIndices[j]]));
+                expandBounds(
+                    min, max,
+                    sead::Vector3f(shape_aabb.mMin.x, shape_aabb.mMin.y, shape_aabb.mMin.z));
+                expandBounds(
+                    min, max,
+                    sead::Vector3f(shape_aabb.mMax.x, shape_aabb.mMax.y, shape_aabb.mMax.z));
+            }
+        }
+
+        // Merges the bounds of the shape into the box; the shape keeps the box unchanged when its
+        // own bounds are empty.
+        const sead::Vector3f box_min = aabb->getMin();
+        const sead::Vector3f box_max = aabb->getMax();
+        aabb->setMin(sead::Vector3f(sead::Mathf::min(min.x, box_min.x),
+                                    sead::Mathf::min(min.y, box_min.y),
+                                    sead::Mathf::min(min.z, box_min.z)));
+        aabb->setMax(sead::Vector3f(sead::Mathf::max(max.x, box_max.x),
+                                    sead::Mathf::max(max.y, box_max.y),
+                                    sead::Mathf::max(max.z, box_max.z)));
+    }
+}
+
+// NON_MATCHING: the two bound pointers are loaded in the opposite order, and the unit bound is
+// written as one wide store plus a pair store instead of two word stores plus a pair store; the
+// same bounds are computed and written.
+void ModelNW::calcBounding_() {
+    mFlags &= ~2;
+
+    if (mNumVisibleRenderUnits == 0)
+        return;
+
+    auto* model_obj_view = reinterpret_cast<nn::g3d::ModelObjView*>(&mModelObj);
+    nn::g3d::Sphere* bound_sphere = model_obj_view->mBoundSphere;
+    const nn::g3d::SkeletonObj* skeleton = model_obj_view->mSkeleton;
+
+    for (int i = 0; i < mNumVisibleRenderUnits; ++i) {
+        const ModelRenderUnit* render_unit = mVisibleRenderUnits[i];
+        nn::g3d::ModelObjView::Shape& shape_view =
+            model_obj_view->mShapes[render_unit->getShapeIndex()];
+        auto* shape = reinterpret_cast<nn::g3d::ShapeObj*>(&shape_view);
+
+        shape->CalculateBounding(skeleton, 0);
+
+        const nn::g3d::Sphere* shape_bound = &shape_view.mBoundSphereArray[0];
+        if (i > 0)
+            bound_sphere->Merge(*bound_sphere, *shape_bound);
+        else
+            *bound_sphere = *shape_bound;
+
+        if (mAttributeFlags.isOn(Attribute::ShapeCulling)) {
+            const int sub_mesh_num = shape_view.mResShape->mLod;
+            for (int j = 0; j < sub_mesh_num; ++j)
+                shape->CalculateSubMeshBounding(skeleton, j);
+        }
+    }
+
+    *mUnitBoundPtr = sead::Vector4f(bound_sphere->mPosition.x, bound_sphere->mPosition.y,
+                                    bound_sphere->mPosition.z, bound_sphere->mRadius);
+
+    if (mQueueData != nullptr)
+        mQueueData->mUnitBound = *mUnitBoundPtr;
 }
 
 const agl::lght::LocalLightMapObj* ModelNW::getReferenceLocalLightMapObj() const {
