@@ -42,6 +42,8 @@ target_sources(uking PRIVATE
   uiMainScreenAppGaugePart.h
   uiMainScreenArrowPart.cpp
   uiMainScreenArrowPart.h
+  uiLocationInfo.cpp
+  uiLocationInfo.h
   uiMainScreenMsgPart.cpp
   uiMainScreenMsgPart.h
   uiMainScreenPlayerStatusUpPart.h
@@ -51,8 +53,6 @@ target_sources(uking PRIVATE
   uiMainScreenTempMeterPart.h
   uiMainScreenWeatherPart.cpp
   uiMainScreenWeatherPart.h
-  uiLocationInfo.cpp
-  uiLocationInfo.h
   uiManager.cpp
   uiManager.h
   uiMapAppDataMgr.h

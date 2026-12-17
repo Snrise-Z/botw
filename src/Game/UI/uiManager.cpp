@@ -309,8 +309,10 @@ bool Manager::addLocationInfo(s32 show_level, s32 type, const char* message_id,
 
 // NON_MATCHING: codegen only: the original reads the entry's fields with conditional selects on
 // the tryGet results and keeps the results in registers, while this version reads them into the
-// pre-initialised stack slots; the stack frame is 16 bytes smaller and the values are assigned to
-// a different set of registers.
+// pre-initialised stack slots; the original also tests the list's capacity as the loop head's
+// first block (re-loading it every iteration) while this version tests it once before the loop
+// and then checks the entry count per entry; the stack frame is 16 bytes smaller and the values
+// are assigned to a different set of registers.
 bool Manager::parseLocations() {
     if (!mLocationResHandle.requestedLoad() || !mLocationResHandle.isSuccess())
         return false;

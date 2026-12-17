@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstring>
-
 #include <basis/seadTypes.h>
 #include <container/seadListImpl.h>
 #include <math/seadVector.h>
@@ -12,31 +10,30 @@
 namespace uking::ui {
 
 /// One entry of the location list that is built from "Map/MainField/Location.mubin".
+/// A not yet decompiled class derives from it and overrides both of its virtual functions.
 class LocationInfo {
     SEAD_RTTI_BASE(LocationInfo)
 
 public:
     LocationInfo() = default;
 
-    /// Clears the entry so that it can be reused.
+    /// Clears the entry so that it can be reused. The original re-initialises the entry in place.
     virtual void reset();
+    /// Deletes the entry; the original's implementation is a bare call to operator delete.
+    virtual void destroy() { delete this; }
 
     /// While the entry sits on the free list its first word holds the link instead of the
     /// vtable pointer.
-    LocationInfo* nextFree() const {
-        LocationInfo* next;
-        memcpy(&next, static_cast<const void*>(this), sizeof(void*));
-        return next;
-    }
-    void setNextFree(LocationInfo* next) { memcpy(static_cast<void*>(this), &next, sizeof(void*)); }
+    LocationInfo* nextFree() const { return *reinterpret_cast<LocationInfo* const*>(this); }
+    void setNextFree(LocationInfo* next) { *reinterpret_cast<LocationInfo**>(this) = next; }
 
-    /// How the location's name is shown on the map.
+    /// The level at which the location's name is shown on the map.
     s32 mShowLevel = -1;  // 0x08
-    s32 mType;            // 0x0c
+    s32 mType = -1;       // 0x0c
     /// Message id of the location's name.
-    const char* mMessageId = nullptr;  // 0x10
-    sead::Vector3f mTranslation{};     // 0x18
-    sead::ListNode mListNode;          // 0x28
+    const char* mMessageId = nullptr;               // 0x10
+    sead::Vector3f mTranslation{0.0f, 0.0f, 0.0f};  // 0x18
+    sead::ListNode mListNode;                       // 0x28
 };
 KSYS_CHECK_SIZE_NX150(LocationInfo, 0x38);
 
