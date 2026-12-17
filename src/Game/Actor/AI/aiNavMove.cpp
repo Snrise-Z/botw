@@ -223,34 +223,6 @@ void NavMove::calc_() {
     }
 }
 
-// NON_MATCHING: our build places the temporary target position before the reachable-candidate
-// list instead of after it, which shifts the candidate list by 0x10 bytes, and it does not hoist
-// the vtable lookup for findReachablePosInList above the list copy. The logic is identical.
-void NavMove::searchTargetPos() {
-    TargetPosList candidates;
-    collectTargetPosCandidates(candidates);
-    if (candidates.isEmpty()) {
-        changeChild("見まわす", nullptr);
-        return;
-    }
-
-    TargetPosList reachable;
-    reachable.copyFrom(candidates);
-    sead::Vector3f pos;
-    if (findReachablePosInList(reachable, &pos)) {
-        if (!isCurrentChild("直進"))
-            changeToMoveToTargetPos(pos);
-        return;
-    }
-
-    if (!isCurrentChild("直進") && !isCurrentChild("移動"))
-        changeChild("見まわす", nullptr);
-
-    TargetPosList path_candidates;
-    path_candidates.copyFrom(candidates);
-    requestPathToCandidates(path_candidates);
-}
-
 bool NavMove::findReachablePosInList(TargetPosList& candidates, sead::Vector3f* out) {
     for (auto it = candidates.begin(); it != candidates.end(); ++it) {
         if (uking::act::checkNavMeshLineOfSightToTargetSimpleMaybe(mActor, &*it, nullptr, -1)) {

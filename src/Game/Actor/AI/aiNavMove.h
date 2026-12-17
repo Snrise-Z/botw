@@ -36,6 +36,9 @@ protected:
     /// Collects the positions the AI may move to. Does nothing by default.
     virtual void collectTargetPosCandidates(TargetPosList& candidates) {}
     /// Searches for a target position and starts moving towards it.
+    /// The body (0x71004b6884) has not been implemented yet: it copies the candidate positions
+    /// with sead::ObjList's copy routine (0x710038520c), which is not declared in our sead
+    /// headers yet.
     virtual void searchTargetPos();
     /// Called when the current target could not be used. Does nothing by default.
     virtual void updateTarget() {}
