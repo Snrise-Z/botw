@@ -18,6 +18,13 @@ public:
 
 protected:
     void calc_() override;
+    /// Advances the countdown that keeps the action from being changed before the frame given by
+    /// the AllowChangeableFrame parameter has elapsed.
+    virtual void updateChangeableTimer();
+
+    /// Applies the gear requested by the SelectNextGear/SelectNextGearType parameters to the
+    /// actor's AS controller.
+    void updateAnimalGear();
 
     // static_param at offset 0x20
     const int* mAllowChangeableFrame_s{};
