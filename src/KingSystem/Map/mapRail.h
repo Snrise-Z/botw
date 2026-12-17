@@ -72,6 +72,9 @@ public:
     /// does not specify one.
     const char* getPointWaitASKeyName(s32 idx) const;
 
+    /// @return the "WaitFrame" of the rail point @a idx, or 0 if the point does not specify one.
+    f32 getPointWaitFrame(s32 idx) const;
+
     enum class Flag : u32 {
         Closed = 1 << 0,
         Bezier = 1 << 1,
