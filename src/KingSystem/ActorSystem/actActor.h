@@ -518,7 +518,7 @@ public:
     /// Returns the update state that the actor system should put the actor in.
     virtual s32 getUpdateState();
     /// Refreshes the actor's update state so that its calc job is not skipped for the next frames,
-    /// and resets the LOD update counter. Handled messages and AI tag actors call this to keep the
+    /// and resets the LOD unload timer. Handled messages and AI tag actors call this to keep the
     /// actor updated.
     virtual void refreshState();
     virtual void updateMaterialAnimation();
