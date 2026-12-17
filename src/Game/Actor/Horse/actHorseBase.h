@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <prim/seadBitFlag.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/ActorSystem/actBaseProcLink.h"
 
@@ -32,6 +33,15 @@ public:
 
     /// Returns the animal type of the horse referenced by the accessor (1 if there is no horse).
     static s32 getRiddenAnimalType(const ksys::act::ActorLinkConstDataAccess& accessor);
+
+    /// Returns the familiarity of the horse referenced by the accessor.
+    static f32 getFamiliarityMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns the nature (temperament) of the horse referenced by the accessor.
+    static s32 getNature(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns the collar type of the horse referenced by the accessor.
+    static s32 getCollarTypeMaybe(const ksys::act::ActorLinkConstDataAccess& accessor);
+    /// Returns the mane model name of the horse referenced by the accessor.
+    static const sead::SafeString& getManeName(const ksys::act::ActorLinkConstDataAccess& accessor);
 
     /// Attaches the reins actor that belongs to this horse.
     void attachReinsActor(ksys::act::Actor* actor);
