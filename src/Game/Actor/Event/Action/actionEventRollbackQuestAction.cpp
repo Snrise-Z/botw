@@ -19,7 +19,7 @@ void EventRollbackQuestAction::loadParams_() {
 }
 
 // NON_MATCHING: identical logic, call sequence and size; the compiler emits the two argument
-// addresses of sub_7100FD7B30 in the opposite order.
+// addresses of rollbackQuestStep in the opposite order.
 bool EventRollbackQuestAction::oneShot_() {
     auto* mgr = ksys::qst::Manager::instance();
     if (!mgr)
@@ -30,7 +30,7 @@ bool EventRollbackQuestAction::oneShot_() {
     if (step_name.isEmpty())
         return false;
 
-    mgr->sub_7100FD7B30(quest_name, step_name, false);
+    mgr->rollbackQuestStep(quest_name, step_name, false);
     return true;
 }
 
