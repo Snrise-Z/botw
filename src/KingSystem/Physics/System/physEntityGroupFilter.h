@@ -13,7 +13,8 @@ public:
     explicit EntitySystemGroupHandler(int i) : SystemGroupHandler(i, ContactLayerType::Entity) {}
 
     u32 makeCollisionFilterInfo(u32 info, ContactLayer layer, GroundHit ground_hit) override;
-    u32 makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit, bool unk) override;
+    u32 makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit,
+                               bool ignore_ground_hit_mask) override;
     u32 makeRagdollCollisionFilterInfo(GroundHit ground_hit) override;
     bool hasValidIndex() override;
 };
@@ -44,7 +45,8 @@ public:
     bool shouldContactNeverBeIgnored(ContactLayer layerA, ContactLayer layerB) override;
     u32 makeCollisionFilterInfo(ContactLayer layer, GroundHit ground_hit) override;
     ContactLayer getCollisionFilterInfoLayer(u32 info) override;
-    u32 makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit, bool unk) override;
+    u32 makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit,
+                               bool ignore_ground_hit_mask) override;
     GroundHit getQueryCollisionMaskGroundHit(u32 info) override;
     void getCollisionFilterInfoLayerAndGroundHit(u32 info, ContactLayer* layer,
                                                  GroundHit* ground_hit) override;
@@ -126,12 +128,12 @@ inline u32 EntitySystemGroupHandler::makeCollisionFilterInfo(u32 info, ContactLa
 }
 
 inline u32 EntitySystemGroupHandler::makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit,
-                                                            bool unk) {
+                                                            bool ignore_ground_hit_mask) {
     EntityQueryCollisionMask mask;
     mask.layer_mask = layer_mask;
     mask.group_handler_index.Init(getIndex());
     mask.ground_hit_type.Init(static_cast<GroundHit::ValueType>(int(ground_hit)));
-    mask.unk.SetBit(unk);
+    mask.unk.SetBit(ignore_ground_hit_mask);
     return mask.raw;
 }
 
@@ -161,11 +163,11 @@ inline ContactLayer EntityGroupFilter::getCollisionFilterInfoLayer(u32 info) {
 }
 
 inline u32 EntityGroupFilter::makeQueryCollisionMask(u32 layer_mask, GroundHit ground_hit,
-                                                     bool unk) {
+                                                     bool ignore_ground_hit_mask) {
     EntityQueryCollisionMask mask;
     mask.layer_mask = layer_mask;
     mask.ground_hit_type = ground_hit.value();
-    mask.unk.SetBit(unk);
+    mask.unk.SetBit(ignore_ground_hit_mask);
     return mask.raw;
 }
 

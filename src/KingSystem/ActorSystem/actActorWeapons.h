@@ -12,10 +12,15 @@ namespace uking {
 class OnUiActorMgr;
 }
 
+namespace sead {
+class Heap;
+}
+
 namespace ksys::act {
 
 class Actor;
 class ActorLinkConstDataAccess;
+class InstParamPack;
 class WeaponBase;
 
 /// @return whether @a actor is the "PauseMenuPlayer" actor.
@@ -41,17 +46,20 @@ public:
     /// Sets whether the weapon actor in slot @a index is active.
     void setSlotActive(s32 index, bool is_active) { mLinks[index].mIsActive = is_active; }
 
-    /// Creates a weapon with the given name and equips it in the given slot.
-    virtual bool m0(s32 index, const char* name, const sead::Matrix34f& mtx, bool a, bool b);
+    /// Creates a weapon actor with the given name at the owner's weapon node and equips it in the
+    /// given slot.
+    virtual bool createAndEquipWeapon(s32 index, const char* name, sead::Heap* heap,
+                                      bool sleep_after_init, bool no_display,
+                                      InstParamPack* params);
 
     /// Equips `weapon` in the given slot.
     virtual bool equipWeapon(s32 index, WeaponBase* weapon, bool a, bool b);
 
-    /// Unequips `weapon` from the given slot.
-    virtual void m2(s32 index, WeaponBase* weapon);
+    /// Equips the already-created weapon @a weapon in the given slot.
+    virtual bool equipCreatedWeapon(s32 index, WeaponBase* weapon);
 
-    /// Resets the links of all equipped weapons that are no longer valid.
-    virtual void m3();
+    /// Updates the life and broken state of every equipped weapon whose parent is this actor.
+    virtual void updateWeaponsLife();
 
     /// Drops the weapon in the given slot at `pos`.
     bool dropWeapon(s32 index, const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
