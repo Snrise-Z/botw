@@ -2,6 +2,7 @@
 
 #include <basis/seadNew.h>
 #include <gsys/gsysShaderHolder.h>
+#include <lght/aglLocalLightMapObj.h>
 #include <math/seadMathCalcCommon.h>
 
 namespace gsys {
@@ -508,6 +509,29 @@ bool LightProbeMgr::ProbeVolumeMgr::initialize(const InitArg& arg, sead::Heap* h
         mDebugProbeDrawer = nullptr;
     }
 
+    return valid;
+}
+
+bool LightProbeMgr::updateObj(agl::lght::LocalLightMapObj* obj) const {
+    sead::SafeArray<f32, 27> sh;
+
+    // Without probe data the object just gets a black spherical harmonics set.
+    if (!mEnable.ref()) {
+        agl::lght::SHUtil::fillZero(&sh);
+        obj->setSHFloatArray(0, sh.getBufferPtr(), 27);
+        return false;
+    }
+
+    const bool valid = getInterpolatedSH_(&sh, obj->getPosition(), mSHInterpMode);
+
+    sead::Color4f color = mColor.ref();
+    color *= mIntensity.ref();
+    obj->setSHColor(color);
+
+    if (!valid)
+        agl::lght::SHUtil::fillZero(&sh);
+
+    obj->setSHFloatArray(0, sh.getBufferPtr(), 27);
     return valid;
 }
 

@@ -29,6 +29,10 @@ namespace agl {
 class ShaderProgram;
 }
 
+namespace agl::lght {
+class LocalLightMapObj;
+}
+
 namespace gsys {
 
 /// Manager for the baked light probe volumes.
@@ -44,7 +48,15 @@ public:
 
     LightProbeMgr();
 
+    /// Refreshes the spherical harmonics and light probe data of \a obj; returns whether valid
+    /// probe data was found for the object's position.
+    bool updateObj(agl::lght::LocalLightMapObj* obj) const;
+
 private:
+    /// Looks up and interpolates the spherical harmonics of the probe volume containing \a pos.
+    /// \a mode selects the interpolation.
+    bool getInterpolatedSH_(sead::SafeArray<f32, 27>* coeffs, const sead::Vector3f& pos,
+                            u32 mode) const;
     agl::utl::IParameterObj mRootObj;               // 0x1d8
     agl::utl::Parameter<bool> mEnable;              // 0x208
     agl::utl::Parameter<u32> _228;                  // 0x228
@@ -52,12 +64,13 @@ private:
     ProbeVolumeMgr* mProbeVolumeMgr = nullptr;      // 0x250
     DebugProbeDrawer* mDebugProbeDrawer = nullptr;  // 0x258
     u32 _260 = 0;                                   // 0x260
-    u32 _264 = 1;                                   // 0x264
-    bool _268 = false;                              // 0x268
-    agl::utl::Parameter<f32> mIntensity;            // 0x270
-    agl::utl::Parameter<sead::Color4f> mColor;      // 0x290
-    agl::utl::Parameter<f32> mPosDistThre;          // 0x2b8
-    f32 _2d8 = 4.0f;                                // 0x2d8
+    /// Selects the probe interpolation used by updateObj().
+    u32 mSHInterpMode = 1;                      // 0x264
+    bool _268 = false;                          // 0x268
+    agl::utl::Parameter<f32> mIntensity;        // 0x270
+    agl::utl::Parameter<sead::Color4f> mColor;  // 0x290
+    agl::utl::Parameter<f32> mPosDistThre;      // 0x2b8
+    f32 _2d8 = 4.0f;                            // 0x2d8
 };
 
 /// A grid descriptor for a light probe volume.
