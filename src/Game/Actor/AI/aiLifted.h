@@ -9,7 +9,14 @@ class Lifted : public ksys::act::ai::Ai {
     SEAD_RTTI_OVERRIDE(Lifted, ksys::act::ai::Ai)
 public:
     explicit Lifted(const InitArg& arg);
+    // The destructor is defined inline here so that clang inlines it into the destructors of the
+    // derived classes (e.g. ~StalHeadLifted), like in the original. The translation unit that owns
+    // the vtable expands it out of line so the standalone complete-object destructor is emitted.
+#ifndef LIFTED_EMIT_OUT_OF_LINE_DTOR
     ~Lifted() override = default;
+#else
+    ~Lifted() override;
+#endif
 
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void calc_() override;
