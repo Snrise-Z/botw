@@ -113,6 +113,8 @@ public:
 
     // 0x000000710121686c
     SystemGroupHandler* addSystemGroupHandler(ContactLayerType layer_type, int free_list_idx = 0);
+    // 0x0000007101216894
+    SystemGroupHandler* getSystemGroupHandler(ContactLayerType layer_type, s32 idx) const;
     // 0x00000071012168c8
     SystemGroupHandler* getSystemGroupHandler2(ContactLayerType layer_type, s64 idx) const;
     // 0x0000007101215b68
