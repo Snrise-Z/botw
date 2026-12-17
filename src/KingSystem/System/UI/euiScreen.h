@@ -183,6 +183,9 @@ public:
     /// Records whether this screen must destroy its own initialization heap when unloaded.
     void setOwnInitializeHeap(bool own);
 
+    /// Moves the box cursor to the node that belongs to the given button.
+    void moveBoxCursorByButton_(const AnimButton* button);
+
     friend class ScreenMgr;
     friend class CapturePane;
     friend class BoxCursorControl;

@@ -1,5 +1,6 @@
 #include "Game/Actor/Player/Action/actionDemoPlayerZoraRide.h"
 
+#include <math/seadMathCalcCommon.h>
 #include <math/seadMatrix.h>
 
 #include "Game/Actor/Player/actPlayer.h"
@@ -68,9 +69,12 @@ void DemoPlayerZoraRide::leave_() {
 void DemoPlayerZoraRide::loadParams_() {}
 
 // NON_MATCHING: register allocation and instruction scheduling differ throughout (values are
-// materialised in a different order, a few loads and stores are merged or kept in different
-// registers, and the identity matrix is copied without redundantly clearing its fourth column),
-// but every expression and the full control flow match the original. Codegen only.
+// materialised in a different order, some loads and stores are merged or kept in different
+// registers, and the identity matrix is copied without redundantly clearing its fourth column).
+// The yaw helpers are declared to return s32, so their results come from a register instead of
+// the original's hidden return slot, and sead::Mathf::idx2deg folds away the helper call and the
+// conversion constant the original loaded from memory. Every expression and the control flow
+// match the original. Codegen only.
 void DemoPlayerZoraRide::calc_() {
     if (!mActor->getConnectedCalcParent())
         return;
@@ -95,15 +99,15 @@ void DemoPlayerZoraRide::calc_() {
         } else if (mActor->getASList()->getCurrentASName(0, 1) == "AimHorseLowerB" ||
                    mActor->getASList()->getCurrentASName(0, 1) == "AimHorseLowerWaitB") {
             auto* player = static_cast<uking::act::Player*>(mActor);
-            if (player->mCurrentEquipmentTypeName == player->getEquipmentTypeName(0) &&
+            if (player->mEquipmentTypeName == player->getEquipmentTypeName(0) &&
                 !(player->mPlayerFlags0 & 8)) {
                 player->playSlot0Layer1AS("AimHorseLowerBtoF", -1.0f, false);
             } else {
-                const uking::act::YawIdx facing_yaw_idx = player->getFacingYawIdx();
-                const uking::act::YawIdx camera_yaw_idx = uking::act::getCameraYawIdx();
+                const s32 facing_yaw_idx = player->getFacingYawIdx();
+                const s32 camera_yaw_idx = uking::act::getCameraYawIdx();
 
-                s32 diff = uking::act::cYawIdxMask & (facing_yaw_idx - camera_yaw_idx);
-                const f32 angle = uking::act::getYawIdxDiff(&diff) * uking::act::cYawIdxToDegrees;
+                const u32 diff = uking::act::cYawIdxMask & (facing_yaw_idx - camera_yaw_idx);
+                const f32 angle = sead::Mathf::idx2deg(diff);
                 mActor->getASList()->setObjectValue(6, 0, angle);
                 player->playSlot0Layer1AS("AimHorseLowerTurnB", -1.0f, false);
             }

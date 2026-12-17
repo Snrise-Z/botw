@@ -21,25 +21,9 @@ extern const f32 cPlayerCastRadius;
 extern const f32 cWaterFallClimbOffsetY;
 /// Mask applied to a yaw index before it is stored.
 extern const u32 cYawIdxMask;
-/// Converts a full-range yaw index to degrees (360 degrees / 2^32).
-extern const f32 cYawIdxToDegrees;
-
-/// A yaw index. The original returns these through memory rather than in a register, so this is
-/// modelled as a small wrapper instead of a plain integer. It converts to the underlying index.
-class YawIdx {
-public:
-    YawIdx() = default;
-    YawIdx(u32 value) : mValue(value) {}
-    YawIdx(const YawIdx& other) : mValue(other.mValue) {}
-    operator u32() const { return mValue; }
-
-    u32 mValue = 0;
-};
 
 /// Returns the current camera yaw index.
-YawIdx getCameraYawIdx();
-/// Returns the yaw index stored at @a diff. (The helper currently reads its argument unchanged.)
-s32 getYawIdxDiff(s32* diff);
+s32 getCameraYawIdx();
 
 /// Concrete player actor. Only the members needed by already decompiled code are declared.
 class Player : public PlayerBase {
@@ -98,9 +82,6 @@ public:
     /// Stops the upper body animation, blending out, when @a x is set.
     void stopUpperBodyAS(bool x);
 
-    /// Returns the player's current facing yaw index.
-    YawIdx getFacingYawIdx() const;
-
     /// Puts away the equipment the player is currently holding.
     void putAwayCurrentEquipment(bool x, bool y);
 
@@ -116,6 +97,9 @@ public:
 
     /// Sets the player's facing direction from an angle index.
     void setFacingYawIdx(const u32* yaw_idx);
+
+    /// @return the angle index of the direction the player is currently facing.
+    s32 getFacingYawIdx() const;
 
     /// @return whether the player currently has a shield equipped.
     bool isShieldEquippedImpl();

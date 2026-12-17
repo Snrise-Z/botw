@@ -130,15 +130,18 @@ private:
 
     static void fillAddressIndexHeads(Unk4* heads, const u64& value);
 
-    // Free list / address index helpers (not decompiled yet).
-    void x_0();
-    void x_1(Block* block);
-    void x_6(Block* block);
+    // Debug-only validation of the free lists, enabled by a flag.
+    void checkFreeLists();
 
-    bool x_2();
-    bool x_3();
-    bool x_4();
-    void x_5();
+    // Inserts a block into the free list / the address index.
+    void addToFreeList(Block* block);
+    void addToAddressIndex(Block* block);
+
+    // Steps of the compaction state machine driven by compact().
+    bool beginCompaction();
+    void copyBlocks();
+    bool relocateBlocks();
+    bool finishCompaction();
 
     u8 mSizeLog2;  // 0x008
     u8 mFlags;     // 0x009

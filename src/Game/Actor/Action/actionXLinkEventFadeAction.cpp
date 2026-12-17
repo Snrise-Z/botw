@@ -64,7 +64,7 @@ bool XLinkEventFadeAction::oneShot_() {
         }
 
         if (ksys::evt::Manager::instance()->getActiveEvent()) {
-            if (auto* info = ksys::evt::Manager::instance()->__auto8()) {
+            if (auto* info = ksys::evt::Manager::instance()->getActiveEventXlinkInfo()) {
                 auto* event_effects = info->getXLink();
                 if (event_effects && event_effects->mSLinkUserInstance) {
                     auto* user = event_effects->mSLinkUserInstance;

@@ -126,7 +126,7 @@ void CompactedHeap::initFreeLists() {
 
     Block* block = mBlockFirst;
     if (mFlags & 2)
-        x_0();
+        checkFreeLists();
     block->mMagic = cMagicFree;
     block->mIndexNext = 0;
     block->mIndexPrev = 0;
@@ -134,11 +134,11 @@ void CompactedHeap::initFreeLists() {
     block->mFreePrev = 0;
     block->mFlags = 0;
     if (mFlags & 2)
-        x_0();
+        checkFreeLists();
 
     block = mLastBlock;
     if (mFlags & 2)
-        x_0();
+        checkFreeLists();
     block->mMagic = cMagicFree;
     block->mIndexNext = 0;
     block->mIndexPrev = 0;
@@ -146,11 +146,11 @@ void CompactedHeap::initFreeLists() {
     block->mFreePrev = 0;
     block->mFlags = 0;
     if (mFlags & 2)
-        x_0();
+        checkFreeLists();
 
     block = mBlockMid;
     if (mFlags & 2)
-        x_0();
+        checkFreeLists();
     block->mMagic = cMagicFree;
     block->mIndexNext = 0;
     block->mIndexPrev = 0;
@@ -158,7 +158,7 @@ void CompactedHeap::initFreeLists() {
     block->mFreePrev = 0;
     block->mFlags = 0;
     if (mFlags & 2)
-        x_0();
+        checkFreeLists();
 
     mBlockFirst->mMagic = cMagicAllocated;
     mLastBlock->mMagic = cMagicAllocated;
@@ -172,27 +172,27 @@ void CompactedHeap::initFreeLists() {
 
     block = mBlockFirst;
     if (mFlags & 2)
-        x_0();
-    x_1(block);
-    x_6(block);
+        checkFreeLists();
+    addToFreeList(block);
+    addToAddressIndex(block);
     if (mFlags & 2)
-        x_0();
+        checkFreeLists();
 
     block = mBlockMid;
     if (mFlags & 2)
-        x_0();
-    x_1(block);
-    x_6(block);
+        checkFreeLists();
+    addToFreeList(block);
+    addToAddressIndex(block);
     if (mFlags & 2)
-        x_0();
+        checkFreeLists();
 
     block = mLastBlock;
     if (mFlags & 2)
-        x_0();
-    x_1(block);
-    x_6(block);
+        checkFreeLists();
+    addToFreeList(block);
+    addToAddressIndex(block);
     if (mFlags & 2)
-        x_0();
+        checkFreeLists();
 
     mField5db8 = 0;
     mField5dbc = mBlockMid->mSize;
@@ -260,18 +260,18 @@ bool CompactedHeap::compact() {
     bool ret = true;
     switch (mState) {
     case 0:
-        x_5();
+        copyBlocks();
         break;
     case 1:
-        x_2();
+        relocateBlocks();
         break;
     case 2:
-        x_3();
+        finishCompaction();
         break;
     case 3:
         ret = false;
-        if (mCompactionBuffer != nullptr && x_4()) {
-            x_5();
+        if (mCompactionBuffer != nullptr && beginCompaction()) {
+            copyBlocks();
             ret = true;
         }
         break;
