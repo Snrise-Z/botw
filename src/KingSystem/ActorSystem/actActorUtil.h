@@ -266,6 +266,11 @@ bool getRandomAreaItem(sead::SafeString* item, const eco::AreaItemType& type,
 /// Returns whether the actor's placement object has a "ForSale" link.
 bool itemIsForSale(Actor* actor);
 
+/// Looks up the "Anchor" map object linked to @a actor under @a name and writes its position and
+/// rotation to @a pos and @a rot. Either output may be null. Returns whether such an object exists.
+bool getAnchorPos(sead::Vector3f* pos, sead::Vector3f* rot, Actor* actor,
+                  const sead::SafeString& name);
+
 /// Counts the placed item actors that belong to @a actor's placement group.
 /// @param out receives the total number of placed item actors that belong to the group.
 /// @param use_prev_pos whether the placed item actors must be close to the actor's position.
