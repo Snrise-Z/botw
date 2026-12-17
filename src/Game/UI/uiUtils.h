@@ -28,9 +28,11 @@ class Quest;
 }
 
 namespace eui {
+class Animator;
 class ControlBase;
 class LayoutEx;
 class MessageString;
+class PictureEx;
 class Screen;
 class TraceGaugeControl;
 }  // namespace eui
@@ -57,6 +59,10 @@ void drawDebugPointCoords(const sead::Vector2f& pos, eui::Screen* screen,
 
 /// Returns the heap used for temporary UI allocations.
 sead::Heap* getHeap();
+
+/// @return the current frame rate, or 30 if the game's frame rate can not be read.
+/// The body (0x7100aa946c) has not been decompiled yet; only its signature is known.
+u32 getVfrFrameRateOr30();
 
 /// @return the given screen's active control, if it is of the kind that handles the on-screen
 /// cursor, or null otherwise.
@@ -103,6 +109,10 @@ bool isMasterSwordItem(const PouchItem& item);
 
 int getItemHitPointRecover(const sead::SafeString& name);
 
+/// Fills in the name of the actor that the Master Sword's icon should use for the given item.
+/// The body (0x7100aa4354) has not been decompiled yet; only its signature is known.
+void getMasterSwordIconActorName(const PouchItem& item, sead::SafeString& out);
+
 void getWeaponStats(const PouchItem& item, WeaponStats* stats);
 int getBowActorInfoAddValue(const sead::SafeString& name);
 
@@ -140,6 +150,12 @@ bool createEquipmentFromItem(const ui::PouchItem* item, const sead::SafeString& 
 /// The body (0x7100aa2bdc) has not been decompiled yet; only its signature is known.
 bool getItemNameMessage(const sead::SafeString& name, eui::MessageString& out);
 
+/// Fills in the localized description of the given item.
+/// @return the result of the message lookup: 0 if the description was found, non-zero if a
+/// fallback message was stored instead.
+/// The body (0x7100aa2e08) has not been decompiled yet; only its signature is known.
+s32 getItemDescriptionMessage(const sead::SafeString& name, eui::MessageString& out);
+
 /// Looks up the message with id @a id in @a message_set and stores it in @a out.
 /// The body (0x7100aa248c) has not been decompiled yet; only its signature is known.
 s32 getMessage(const sead::SafeString& message_set, const sead::SafeString& id,
@@ -160,6 +176,25 @@ void setWidgetString_0(eui::LayoutEx* layout, const sead::SafeString& widget_nam
 /// Converts @p text to UTF-16 and assigns it to the widget with the given id.
 void setWidgetString(eui::LayoutEx* layout, const sead::SafeString& widget_name,
                      const sead::SafeString& text);
+
+/// Assigns @p value to the number or time widget with the given id.
+/// The body (0x7100aa3914) has not been decompiled yet; only its signature is known.
+void setWidgetNumberOrTimeString(eui::LayoutEx* layout, const sead::SafeString& widget_name,
+                                 s32 mode, s32 value, s32 limit);
+
+/// Assigns the UTF-8 @p text to the widget with the given id.
+/// The body (0x7100aa275c) has not been decompiled yet; only its signature is known.
+void setLayoutPaneTextFromUtf8(eui::LayoutEx* layout, const sead::SafeString& widget_name,
+                               const char* text);
+
+/// Casts @a pane to a PictureEx if it is one, or returns nullptr otherwise.
+/// The body (0x71009af838) has not been decompiled yet; only its signature is known.
+eui::PictureEx* castToPictureEx(nn::ui2d::Pane* pane);
+
+/// Sets the frame of @a animator from the number at the end of @a name.
+/// The body (0x7100a50750) has not been decompiled yet; only its signature is known.
+void setAnimFrameFromNameSuffixNumber(const sead::SafeString& mane_name, eui::Animator* animator,
+                                      const sead::SafeString& name);
 
 /// Formats @p value as the special attack power marker into @p out.
 /// @return whether @p value is a special attack power value.
@@ -441,6 +476,17 @@ void setScreensUpdateEnabled(bool enabled);
 /// Opens the mini-game screen and sets the key of the counter that holds the number of targets.
 /// The body (0x7100a9991c) has not been decompiled yet; only its signature is known.
 bool appearNumTargets(const sead::SafeString& key);
+
+/// @return whether one of the other number counter screens is currently open.
+bool isOtherCounterScreenOpenMaybe(s32 screenId);
+
+/// @return how much the number counter should advance this frame while counting from @a current
+/// towards @a target.
+s32 getNumberCountUpStep(s32 current, s32 target);
+
+/// Writes @a count to the number pane @a name of @a layout, rolling the digits from @a target.
+void setCounterNumberStringWithRoll(eui::LayoutEx* layout, const sead::SafeString& name, s32 count,
+                                    s32 target, s32 step);
 
 bool getCookEffectItemNameMessage(const PouchItem* item, int cook_effect,
                                   sead::BufferedSafeString* out);

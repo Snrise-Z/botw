@@ -15,6 +15,13 @@
 
 namespace gsys {
 
+ModelRenderState::ModelRenderState()
+    : mMode(Mode::Opaque), mRenderStateMode(Mode::Opaque),
+      mDisplayFace(static_cast<u8>(FaceType::Front)), mPriorityHintType(0), mPriority(0),
+      mPassType(0), mRenderInfoBoolFlags(0) {}
+
+ModelRenderState::~ModelRenderState() = default;
+
 namespace {
 
 const char* const cDepthTestFuncNames[] = {
