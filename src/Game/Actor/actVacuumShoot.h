@@ -25,6 +25,9 @@ public:
 };
 KSYS_CHECK_SIZE_NX150(VacuumShoot, 0xa8);
 
+/// Initialises @a state and links it to @a actor.
+void constructVacuumShootHelper(VacuumShoot* state, ksys::act::Actor* actor);
+
 /// Computes the transform and velocity of a vacuum bullet shot at the predicted target position.
 void calcVacuumShootWithPrediction(VacuumShoot* state, sead::Matrix34f* mtx,
                                    sead::Vector3f* velocity, sead::Vector3f* angular_velocity,
