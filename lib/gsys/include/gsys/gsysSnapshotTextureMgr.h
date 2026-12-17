@@ -10,8 +10,8 @@
 
 #include "KingSystem/Graphics/aglDebugTexturePage.h"
 #include "KingSystem/Graphics/aglLightMapMgr.h"
+#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Utils/Types.h"
-#include "common/aglTextureSampler.h"
 
 #include "gsys/gsysSnapshotTextureList.h"
 

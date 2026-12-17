@@ -1,5 +1,91 @@
 #pragma once
 
-// agl::TextureSampler now lives in the agl library; this compatibility header keeps the game-side
-// includes (and sead's SafeArray instantiation) working.
-#include "common/aglTextureSampler.h"
+#include <basis/seadTypes.h>
+#include <driver/aglNVNsampler.h>
+#include <thread/seadAtomic.h>
+#include <thread/seadThread.h>
+#include <time/seadTickSpan.h>
+
+#include "KingSystem/Utils/Types.h"
+#include "common/aglTextureData.h"
+#include "detail/aglCompSel.h"
+#include "detail/aglSamplerObject.h"
+
+namespace agl {
+
+class DrawContext;
+class ShaderLocation;
+
+/// A texture together with the sampler state the GPU reads it with. The class is declared in the
+/// game tree but its code belongs to the agl library.
+class TextureSampler {
+public:
+    TextureSampler();
+    TextureSampler(const TextureData& texture_data);
+    ~TextureSampler() = default;
+
+    void applyTextureData(const TextureData& texture_data);
+
+    /// Binds the sampler and its texture to the given location. Returns false if the location
+    /// does not name a sampler in the shader.
+    bool activate(agl::DrawContext* draw_context, const agl::ShaderLocation& location, int index,
+                  bool a) const;
+
+    /// Releases the GPU memory block backing the texture.
+    void deleteGPUMemBlock() { mTextureData.deleteGPUMemBlock(); }
+
+private:
+    mutable driver::NVNsampler_ mSampler;  // 0x000
+    mutable TextureData mTextureData;      // 0x010
+
+public:
+    /// The sampler state; FlareFilter::Tex::refer adjusts the filters when it refers a texture.
+    detail::SamplerObject mSamplerObject;  // 0x138
+
+    /// Selects which source component each output channel samples and marks the sampler dirty.
+    void setCompSel(TextureCompSel comp_sel0, TextureCompSel comp_sel1, TextureCompSel comp_sel2,
+                    TextureCompSel comp_sel3) {
+        mCompSel.mCompSel0 = static_cast<u8>(comp_sel0);
+        mCompSel.mCompSel1 = static_cast<u8>(comp_sel1);
+        mCompSel.mCompSel2 = static_cast<u8>(comp_sel2);
+        mCompSel.mCompSel3 = static_cast<u8>(comp_sel3);
+        mCompSelDirty |= 2;
+        setDirtyFlag(1);
+    }
+
+private:
+    detail::CompSel mCompSel;               // 0x15c
+    mutable sead::Atomic<u32> mDirtyFlags;  // 0x160
+    mutable u8 mCompSelDirty;               // 0x164
+    const char* mDebugLabel;                // 0x168
+
+    /// Rebuilds the GPU sampler and texture state selected by the dirty flags. Called with the
+    /// flags that were pending when the update started.
+    void initRegs_(u32 flags) const;
+
+public:
+    void setDirtyFlag(u32 flag) { mDirtyFlags.fetchOr(flag); }
+
+    /// Marks the sampler comparison state as changed; the compare mode is picked up when the
+    /// sampler is rebuilt.
+    void markCompareDirty() { mCompSelDirty |= 4; }
+
+    /// Applies any pending sampler state, waiting for a concurrent update to finish first.
+    void update() const {
+        const u32 flags = mDirtyFlags.fetchOr(0x80000000);
+        if (flags & 0x7fffffff) {
+            if (flags & 0x80000000) {
+                while (mDirtyFlags.load() & 0x80000000)
+                    sead::Thread::sleep(sead::TickSpan::makeFromMicroSeconds(1));
+            } else {
+                initRegs_(flags);
+            }
+        }
+
+        mDirtyFlags.exchange(0);
+    }
+};
+
+KSYS_CHECK_SIZE_NX150(TextureSampler, 0x170);
+
+}  // namespace agl

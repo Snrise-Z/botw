@@ -4,8 +4,8 @@
 #include <driver/aglNVNtexture.h>
 #include <math/seadBoundBox.h>
 #include "KingSystem/Graphics/aglGPUMemAddrBase.h"
+#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Utils/Types.h"
-#include "common/aglTextureSampler.h"
 
 namespace agl {
 class TextureData;

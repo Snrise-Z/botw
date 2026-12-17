@@ -9,9 +9,9 @@
 #include <utility/aglParameterObj.h>
 #include "KingSystem/Graphics/aglDebugTexturePage.h"
 #include "KingSystem/Graphics/aglGPUMemAddrBase.h"
+#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Graphics/aglUniformBlock.h"
 #include "KingSystem/Utils/Types.h"
-#include "common/aglTextureSampler.h"
 
 namespace agl {
 class ShaderProgram;

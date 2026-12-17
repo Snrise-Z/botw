@@ -11,9 +11,9 @@
 #include <prim/seadSafeString.h>
 
 #include "KingSystem/Graphics/aglDebugTexturePage.h"
+#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Graphics/gsysLayerTexture.h"
 #include "KingSystem/Utils/Types.h"
-#include "common/aglTextureSampler.h"
 
 namespace sead {
 class Heap;

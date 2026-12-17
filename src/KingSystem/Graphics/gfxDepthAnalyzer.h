@@ -8,10 +8,10 @@
 #include <math/seadMatrix.h>
 #include <math/seadVector.h>
 #include "KingSystem/Graphics/aglDebugTexturePage.h"
+#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Graphics/aglUniformBlock.h"
 #include "KingSystem/Graphics/aglViewFrustumCulling.h"
 #include "KingSystem/Utils/Types.h"
-#include "common/aglTextureSampler.h"
 
 namespace agl {
 class ShaderProgram;

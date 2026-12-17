@@ -7,10 +7,10 @@
 #include <math/seadVector.h>
 
 #include "KingSystem/Graphics/aglDebugTexturePage.h"
+#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Graphics/gsysLayer.h"
 #include "KingSystem/Graphics/gsysLayerTexture.h"
 #include "KingSystem/Utils/Types.h"
-#include "common/aglTextureSampler.h"
 
 namespace agl {
 class DrawContext;

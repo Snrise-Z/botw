@@ -6,9 +6,9 @@
 #include <gfx/seadViewport.h>
 #include <math/seadMatrix.h>
 
+#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Graphics/aglViewFrustumCulling.h"
 #include "KingSystem/Utils/Types.h"
-#include "common/aglTextureSampler.h"
 
 namespace agl::fx {
 

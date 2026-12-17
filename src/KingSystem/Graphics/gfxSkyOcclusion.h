@@ -5,8 +5,8 @@
 #include <common/aglRenderTarget.h>
 #include <hostio/seadHostIONode.h>
 #include <math/seadBoundBox.h>
+#include "KingSystem/Graphics/aglTextureSampler.h"
 #include "KingSystem/Utils/Types.h"
-#include "common/aglTextureSampler.h"
 
 namespace ksys::gfx {
 
