@@ -90,6 +90,66 @@ ASList::~ASList() {
     destroyObjectList(&mList168);
 }
 
+bool ASList::isASFinished(s32 set_idx, s32 seq_idx) const {
+    if (mSequenceSets.size() <= set_idx)
+        return true;
+
+    const SequenceSet& set = mSequenceSets[set_idx];
+    if (set.mSequences.size() <= seq_idx)
+        return true;
+
+    // The index is clamped to the buffer base, so a negative index selects the first slot rather
+    // than reading before the buffer.
+    const Sequence* sequence = u32(seq_idx) < u32(set.mSequences.size()) ?
+                                   &set.mSequences[seq_idx] :
+                                   set.mSequences.getBufferPtr();
+    if (sequence == nullptr)
+        return true;
+
+    return (sequence->mFlags & 1) != 0;
+}
+
+bool ASList::setObjectValue(s32 object_id, s32 /*flags*/, f32 value) {
+    const s8 index = mObjectIndices[object_id];
+    if (index < 0)
+        return false;
+
+    // The slots of mObjects hold either an object pointer or, for float selectors, a value.
+    *reinterpret_cast<f32*>(&mObjects[index]) = value;
+    return true;
+}
+
+bool ASList::collectASEvents(ASEventList* events, s32 id, s32 seq_set_idx, s32 seq_idx,
+                             bool (*func)(void*, const void*, s32, bool), s64 sequence_offset,
+                             bool only_active) const {
+    events->mCount = 0;
+
+    if (mSequenceSets.size() <= seq_set_idx)
+        return false;
+
+    const SequenceSet& set = mSequenceSets[seq_set_idx];
+    if (set.mSequences.size() <= seq_idx)
+        return false;
+
+    // The index is clamped to the buffer base, so a negative index selects the first slot rather
+    // than reading before the buffer.
+    const Sequence* sequence = u32(seq_idx) < u32(set.mSequences.size()) ?
+                                   &set.mSequences[seq_idx] :
+                                   set.mSequences.getBufferPtr();
+    if (sequence == nullptr)
+        return false;
+
+    void* entry = const_cast<u8*>(reinterpret_cast<const u8*>(sequence)) + (sequence_offset >> 1);
+
+    if (sequence_offset & 1) {
+        void* object = *reinterpret_cast<void**>(entry);
+        func = *reinterpret_cast<bool (**)(void*, const void*, s32, bool)>(
+            reinterpret_cast<u8*>(object) + reinterpret_cast<s64>(func));
+    }
+
+    return func(entry, events, id, only_active);
+}
+
 f32 ASList::getSequenceValue(s32 a, s32 b, f32 (*callback)(void*), s64 offset) {
     Sequence* sequence = nullptr;
     if (a < mSequenceSets.size()) {

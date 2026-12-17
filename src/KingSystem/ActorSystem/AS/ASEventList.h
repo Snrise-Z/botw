@@ -7,7 +7,7 @@
 
 namespace ksys::as {
 
-/// A fixed-size list of animation sequence events, as filled by ASList::collectEvents.
+/// A fixed-size list of animation sequence events, as filled by ASList::collectASEvents.
 struct ASEventList {
     sead::SafeArray<ASEvent, 16> mEvents;  // 0x000
     s32 mCount;                            // 0x180
