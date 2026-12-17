@@ -2,6 +2,7 @@
 
 #include <basis/seadTypes.h>
 #include <common/aglTextureData.h>
+#include <container/seadBuffer.h>
 #include <detail/aglUniformBlock.h>
 #include <gfx/seadColor.h>
 #include <hostio/seadHostIONode.h>
@@ -25,7 +26,11 @@ class TextureSampler;
 
 namespace agl::lght {
 
-class LightPrePass {
+/// Abstract interface of the user light managers, declared in lght/aglLightPrePassLightMgrBase.h.
+template <typename Context, typename CallbackArg>
+class LightPrePassLightMgrBase;
+
+class LightPrePass : public sead::hostio::Node {
 public:
     class Context;
     class CallbackArg;
@@ -105,12 +110,30 @@ public:
                                const sead::Matrix44f& mtx, bool enable);
     void getProjLightInfo(s32 index, LightInfo* info) const;
 
-    /// Internal light managers; mPointLightMgr stores the point lights and mSpotLightMgr the
-    /// spot lights.
-    /* 0x00 */ u8 _00[0x28];
+    /// Registers a user light manager; the user managers are updated together with the built-in
+    /// point, spot and projected light managers.
+    void setUserLightMgr(s32 index,
+                         agl::lght::LightPrePassLightMgrBase<Context, CallbackArg>* light_mgr);
+
+    /// Updates the GPU data of the built-in light managers and of every user light manager.
+    void updateGPU() const;
+
+    /* 0x08 */ u8 _08[0x10];
+    /// Per-view state of the light pre-pass, allocated by initialize.
+    /* 0x18 */ sead::Buffer<Context> mContexts;
+    /// Internal light managers; mPointLightMgr stores the point lights, mSpotLightMgr the spot
+    /// lights and mProjLightMgr the projected lights.
     /* 0x28 */ LightPrePassLightMgrBase* mPointLightMgr;
     /* 0x30 */ LightPrePassLightMgrBase* mSpotLightMgr;
+    /* 0x38 */ LightPrePassLightMgrBase* mProjLightMgr;
+    /// User light managers, allocated by initialize from the create argument.
+    /* 0x40 */ sead::Buffer<agl::lght::LightPrePassLightMgrBase<Context, CallbackArg>*>
+        mUserLightMgrs;
+    /// Not modelled yet: the four graphics contexts, the debug texture page, the light buffer
+    /// and the specular power texture.
+    /* 0x50 */ u8 _50[0x8e0 - 0x50];
 };
+KSYS_CHECK_SIZE_NX150(LightPrePass, 0x8e0);
 
 /// The state of one projected light.
 class LightPrePass::ProjLight {

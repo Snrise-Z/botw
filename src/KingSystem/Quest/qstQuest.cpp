@@ -422,7 +422,7 @@ void Quest::formatQLNameKey(sead::BufferedSafeString* out) const {
 
 // NON_MATCHING: the initialization of the local flag is scheduled into the function prologue
 // instead of at the merge point; every other instruction is identical.
-bool Quest::flagStuff() const {
+bool Quest::isEnabled() const {
     bool cancelled = false;
     bool flag = false;
 

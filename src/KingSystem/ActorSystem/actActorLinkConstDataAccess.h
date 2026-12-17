@@ -46,6 +46,9 @@ public:
 
     bool hasProc() const { return BaseProcAccessor::hasProc(); }
 
+    /// Returns the acquired BaseProc, or null if there is none.
+    BaseProc* getProc() const { return mProc; }
+
     /// Checks whether the acquired actor is the same as the one accessed by `other`.
     bool hasProc(const ActorLinkConstDataAccess& other) const { return mProc == other.mProc; }
 
@@ -239,7 +242,6 @@ inline bool acquireActor(BaseProcLink* link, ActorLinkConstDataAccess* accessor)
 bool isRidingActor(const ActorLinkConstDataAccess* accessor);
 
 /// Checks whether the proc acquired through the accessor has the "do not delete" flag set.
-/// The body (at 0x7100d14250) has not been decompiled yet; only its signature is known.
 bool hasDoNotDeleteFlag(ActorLinkConstDataAccess* accessor);
 
 /// Acquires the actor that the given actor links to under the link name `key` into `accessor`.
@@ -334,6 +336,16 @@ uking::act::Rideable::ProcLink* getHorseRideStuff(const ActorLinkConstDataAccess
 
 /// Returns the accessed actor's position two frames ago.
 const sead::Vector3f* getPosition2(const ActorLinkConstDataAccess& accessor);
+
+/// Helpers for rope actors that expose a "hung point" (the point the rope hangs from).
+namespace x {
+/// Returns whether the hung point of the rope accessed by @a accessor has been cut off.
+bool isHungPointCutOff(const ActorLinkConstDataAccess& accessor);
+
+/// Returns the position of the hung point of the rope accessed by @a accessor. @a ratio selects
+/// the point along the rope and is clamped to [0, 1].
+sead::Vector3f getHungPointPos(const ActorLinkConstDataAccess& accessor, f32 ratio);
+}  // namespace x
 }  // namespace acc
 
 }  // namespace ksys::act
