@@ -9,6 +9,7 @@ namespace uking::act {
 const f32 cPlayerCastRadius = 0.35f;
 const f32 cWaterFallClimbOffsetY = 1.4f;
 const u32 cYawIdxMask = 0xffffffff;
+const f32 cYawIdxToDegrees = 360.0f / 4294967296.0f;
 
 void PlayerBase::switchEquipment(const sead::SafeString& slot, int frames, int x,
                                  const uintptr_t& y) {

@@ -350,6 +350,9 @@ public:
     /// false.
     bool isUsingRuneMaybe();
 
+    /// Returns the name of the equipment type equipped in the given slot (e.g. the weapon type).
+    const sead::SafeString& getEquipmentTypeName(s32 slot) const;
+
     // These player fields have not been decompiled yet.
     u8 _840[0x3fc];  // 0x83c
 
@@ -403,7 +406,11 @@ public:
     /// The player's current hell (trial) type; -1 when unset.
     s32 mHellType;  // 0xd18
 
-    u8 _d1c[0x84];  // 0xd1c
+    u8 _d1c[0x14];  // 0xd1c
+
+    /// Type name of the equipment the player currently has equipped.
+    sead::SafeString mCurrentEquipmentTypeName;  // 0xd30
+    u8 _d40[0xda0 - 0xd40];                      // 0xd40
 
     // Name of the actor that last dealt damage to the player.
     sead::SafeString mLastDamageAttackerName;  // 0xda0
