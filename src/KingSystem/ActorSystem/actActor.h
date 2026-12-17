@@ -518,7 +518,7 @@ public:
     /// Returns the update state that the actor system should put the actor in.
     virtual s32 getUpdateState();
     /// Refreshes the actor's update state so that its calc job is not skipped for the next frames,
-    /// and resets the LOD update counter. Handled messages and AI tag actors call this to keep the
+    /// and resets the LOD unload timer. Handled messages and AI tag actors call this to keep the
     /// actor updated.
     virtual void refreshState();
     virtual void updateMaterialAnimation();
@@ -682,8 +682,13 @@ public:
     /// instance. Unless @a force is true, the property is only set if it is already assigned.
     void xlinkEventOn(s32 event, bool value, bool force);
 
-    void nullsub_4648();
-    void nullsub_4649();  // Some kind of logging which has been excluded from the build?
+    /// Called after the actor's model matrix was overwritten, either directly or through setMtx.
+    /// Does nothing in the original: the call sites only mark where the transform changed.
+    void onMtxUpdated();
+    /// Called when one of the actor's subsystems detects an invalid state, such as an invalid
+    /// physics user tag parameter or a damage callback that is not registered. The logging the
+    /// original performed has been excluded from the build, leaving an empty function.
+    void onInvalidState();
 
     /// Deletes the actor if its placement object has been unlinked.
     void deleteIfPlacementStuff();

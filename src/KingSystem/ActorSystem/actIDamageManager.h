@@ -91,18 +91,18 @@ public:
     virtual BaseProcLink* getDamageSourceProcLink() = 0;
 
     // Sturct20 for Damage receive/send?
-    Struct20Base* mStruct20_a = nullptr;
-    Struct20Base* mStruct20_b = nullptr;
+    /* 0x08 */ Struct20Base* mStruct20_a = nullptr;
+    /* 0x10 */ Struct20Base* mStruct20_b = nullptr;
 
-    Actor* mActor = nullptr;
+    /* 0x18 */ Actor* mActor = nullptr;
 
-    sead::Buffer<DamageCallback*> mCallbacks{};
+    /* 0x20 */ sead::Buffer<DamageCallback*> mCallbacks{};
 
-    // Callback status flags?
-    s32 mField_30 = 0;
+    /// Unknown; not accessed by any decompiled function yet.
+    /* 0x30 */ s32 _30 = 0;
     /// Set while an event triggered by the actor (e.g. Demo007_1) is running; the shield damage
     /// manager does not calculate damage while it is set.
-    s8 mDisableDamageCalc = 0;
+    /* 0x34 */ s8 mDisableDamageCalc = 0;
 };
 
 inline DamageCallback::~DamageCallback() {

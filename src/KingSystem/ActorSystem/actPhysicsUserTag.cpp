@@ -32,7 +32,7 @@ const sead::SafeString& PhysicsUserTag::getName(phys::RigidBody* rigid_body) con
 }
 
 void PhysicsUserTag::onInvalidParameter(phys::RigidBody* rigid_body, int code) {
-    mActor->nullsub_4649();
+    mActor->onInvalidState();
 }
 
 }  // namespace ksys::act

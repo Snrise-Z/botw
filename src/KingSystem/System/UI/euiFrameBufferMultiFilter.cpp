@@ -123,7 +123,7 @@ void FrameBufferMultiFilter::applyTextureDataToWindowMaterial(WindowEx* window,
 }
 
 void FrameBufferMultiFilter::freeResultTexture(const agl::TextureData* texture) {
-    if (mMultiFilter != nullptr && mMultiFilter->mResultTexture != nullptr) {
+    if (mMultiFilter != nullptr && mMultiFilter->mDrawContext.mResultTexture != nullptr) {
         mMultiFilter->freeResultTexture();
     } else {
         agl::utl::DynamicTextureAllocator::instance()->free(texture);

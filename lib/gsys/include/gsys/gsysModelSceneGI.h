@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <math/seadVector.h>
 #include <prim/seadDelegate.h>
 #include <utility/aglParameterIO.h>
 
@@ -17,6 +18,10 @@ class EnvObjMgr;
 class EnvObjSetMgr;
 }  // namespace agl::env
 
+namespace agl::lght {
+class LocalLightMapObj;
+}  // namespace agl::lght
+
 namespace agl::utl {
 class INamedObjMgr;
 }
@@ -25,6 +30,7 @@ namespace gsys {
 
 class ModelNW;
 class ModelSceneContext;
+class LightProbeMgr;
 
 /// The component that owns the scene's global illumination.
 class ModelSceneGI : public ModelSceneComponent, public agl::utl::IParameterIO {
@@ -53,13 +59,28 @@ public:
     bool isPlanarReflectionEnabled() const;
     void setSceneMaterial(ModelNW* model);
 
+    /// Records that \a obj has to be uploaded with the light probe data of \a pos on the next
+    /// world update.
+    void pushBack(const sead::Vector3f& pos, agl::lght::LocalLightMapObj* obj);
+
     /// Unbinds the locational light manager's light pre-pass callback.
     void resetCalcLightPrePassCallback() {
         new (&mCalcLightPrePassCallback) sead::AnyDelegate1<CalcLightPrePassCallbackArg&>;
     }
 
 private:
-    u8 _420[0x690 - 0x420];  // 0x420
+    friend class ModelDynamicEnvInfo;
+
+    u8 _420[0x438 - 0x420];                // 0x420
+    LightProbeMgr* mLightProbeMgr;         // 0x438
+    u8 _440[0x458 - 0x440];                // 0x440
+    agl::lght::LightMapMgr* mLightMapMgr;  // 0x458
+    u8 _460[0x660 - 0x460];                // 0x460
+    /// The light map objects recorded by pushBack().
+    u32 mNumLightMapObjs;                         // 0x660
+    u8 _664[0x8 - 0x4];                           // 0x664
+    agl::lght::LocalLightMapObj** mLightMapObjs;  // 0x668
+    u8 _670[0x690 - 0x670];                       // 0x670
     /// Callback run while calculating the light pre-pass; bound by LocationalLightMgr.
     sead::AnyDelegate1<CalcLightPrePassCallbackArg&> mCalcLightPrePassCallback;  // 0x690
 };

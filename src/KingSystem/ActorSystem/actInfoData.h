@@ -91,7 +91,8 @@ public:
     void init(u8* data, sead::Heap* heap, sead::Heap* debug_heap);
 
     void getModelInfo(const char* actor, ModelInfo& info) const;
-    bool getActorIter(al::ByamlIter* iter, const char* actor, bool x = true) const;
+    /// @param log_failure Log a failure if the actor's info could not be found.
+    bool getActorIter(al::ByamlIter* iter, const char* actor, bool log_failure = true) const;
     bool logFailure(const sead::SafeString& actor_name) const;
     void getRecipeInfo(const char* actor, RecipeInfo& info) const;
     void getLocators(const char* actor, Locators& info) const;
@@ -105,13 +106,13 @@ public:
     s32 getTerrainTextures(const char* actor, TerrainTextures& info) const;
     bool getDrops(al::ByamlIter* drops_iter, const char* actor) const;
     const char* getName(const char* actor) const;
-    const char* getUnknown(const char* actor, u32 x) const;
+    const char* getUnknown(const char* actor, u32) const;
     const char* getSLinkUser(const char* actor) const;
     bool getSLinkAndELinkUsers(const char* actor, const char** elink, const char** slink) const;
     const char* getXLinkUser(const char* actor) const;
     bool getActorProfile(const char** profile, const char* actor) const;
     bool getActorProfile(const char** profile, const al::ByamlIter& iter) const;
-    bool getActorIter(al::ByamlIter* iter, u32 actor_name_hash, bool x = true) const;
+    bool getActorIter(al::ByamlIter* iter, u32 actor_name_hash, bool log_failure = true) const;
     static bool hasBurnableParam(const al::ByamlIter& iter);
     static bool hasCapaciterParam(const al::ByamlIter& iter);
     bool hasCapaciterParam(const char* actor) const;
@@ -120,8 +121,9 @@ public:
     f32 getCursorOffsetY(const char* actor) const;
     f32 getTraverseDist(const char* actor) const;
     bool getYLimitAlgorithm(const char** algorithm, const char* actor) const;
-    f32 getAabbNorm(const char* actor, bool x) const;
-    bool getAAbbMinMax(const char* actor, sead::Vector3f* min, sead::Vector3f* max, bool x) const;
+    f32 getAabbNorm(const char* actor, bool log_failure) const;
+    bool getAAbbMinMax(const char* actor, sead::Vector3f* min, sead::Vector3f* max,
+                       bool log_failure) const;
     s32 getSortKey(const char* actor) const;
     f32 getBoundingForTraverse(const char* actor) const;
     f32 getAabbNormHalf(const char* actor) const;
@@ -135,21 +137,23 @@ public:
 
     const char* getString(const char* actor, const char* key,
                           const sead::SafeString& default_ = sead::SafeString::cEmptyString,
-                          bool x = true) const;
-    s32 getInt(const char* actor, const char* key, s32 default_ = 0, bool x = true) const;
-    f32 getFloat(const char* actor, const char* key, f32 default_ = 0, bool x = true) const;
-    bool getBool(const char* actor, const char* key, bool default_ = false, bool x = true) const;
+                          bool log_failure = true) const;
+    s32 getInt(const char* actor, const char* key, s32 default_ = 0, bool log_failure = true) const;
+    f32 getFloat(const char* actor, const char* key, f32 default_ = 0,
+                 bool log_failure = true) const;
+    bool getBool(const char* actor, const char* key, bool default_ = false,
+                 bool log_failure = true) const;
 
+    // The trailing bool parameter is part of the original signatures but is unused.
     static s32 getIntByKey(const al::ByamlIter& iter, const char* key, s32 default_ = 0,
-                           bool x = true);
+                           bool = true);
     static f32 getFloatByKey(const al::ByamlIter& iter, const char* key, f32 default_ = 0,
-                             bool x = true);
+                             bool = true);
     static bool getBoolByKey(const al::ByamlIter& iter, const char* key, bool default_ = false,
-                             bool x = true);
+                             bool = true);
     static const char*
     getStringByKey(const al::ByamlIter& iter, const char* key,
-                   const sead::SafeString& default_ = sead::SafeString::cEmptyString,
-                   bool x = true);
+                   const sead::SafeString& default_ = sead::SafeString::cEmptyString, bool = true);
 
 private:
     struct DebugEntry {
