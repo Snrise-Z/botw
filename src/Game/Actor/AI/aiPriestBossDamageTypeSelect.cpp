@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiPriestBossDamageTypeSelect.h"
 
+#include "Game/Actor/actActorUtil.h"
+
 namespace uking::ai {
 
 PriestBossDamageTypeSelect::PriestBossDamageTypeSelect(const InitArg& arg)
@@ -12,7 +14,28 @@ bool PriestBossDamageTypeSelect::init_(sead::Heap* heap) {
 }
 
 void PriestBossDamageTypeSelect::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    if (uking::act::isSlowTimeMaybe())
+        changeChild("該当", params);
+    else
+        changeChild("非該当", params);
+}
+
+void PriestBossDamageTypeSelect::calc_() {
+    auto* child = getCurrentChild();
+    if (!child)
+        return;
+
+    if (child->isFinished() || child->isFailed()) {
+        if (child->isFinished())
+            setFinished();
+        else if (child->isFailed())
+            setFailed();
+    }
+
+    if (child->isChangeable())
+        mFlags.set(Flag::Changeable);
+    else
+        mFlags.reset(Flag::Changeable);
 }
 
 void PriestBossDamageTypeSelect::leave_() {

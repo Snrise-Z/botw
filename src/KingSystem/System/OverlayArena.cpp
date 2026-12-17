@@ -12,7 +12,7 @@ namespace ksys {
 
 OverlayArena::OverlayArena() {
     mUnits.initOffset(res::ResourceUnit::getArenaUnitListNodeOffset());
-    mUnits2.initOffset(res::ResourceUnit::getArenaUnitListNode2Offset());
+    mCachedUnits.initOffset(res::ResourceUnit::getArenaUnitListNode2Offset());
 }
 
 OverlayArena::~OverlayArena() {
@@ -125,17 +125,17 @@ s32 OverlayArena::clearCaches(s32 count, bool delete_immediately) {
     s32 num = 0;
     if (count < 0) {
         res::lockCacheCriticalSection();
-        for (auto& unit : mUnits2.robustRange()) {
+        for (auto& unit : mCachedUnits.robustRange()) {
             if (unit.isNeedToIncrementRefCountSet())
                 unit.removeFromCache();
             else
-                mUnits2.erase(&unit);
+                mCachedUnits.erase(&unit);
         }
         res::unlockCacheCriticalSection();
     }
 
     while (count < 0 || num < count) {
-        res::ResourceUnit* unit = mUnits2.popFront();
+        res::ResourceUnit* unit = mCachedUnits.popFront();
         if (!unit)
             break;
 
@@ -145,7 +145,7 @@ s32 OverlayArena::clearCaches(s32 count, bool delete_immediately) {
                 if (unit->isNeedToIncrementRefCountSet())
                     break;
                 res::unlockCacheCriticalSection();
-                unit = mUnits2.popFront();
+                unit = mCachedUnits.popFront();
                 if (!unit)
                     break;
             }
@@ -264,7 +264,7 @@ util::DualHeap* OverlayArena::makeDualHeap(u32 size, const sead::SafeString& nam
 bool OverlayArena::freeCachedUnits(u32 size) {
     const auto lock = sead::makeScopedLock(mCS);
 
-    res::ResourceUnit* unit = mUnits2.popFront();
+    res::ResourceUnit* unit = mCachedUnits.popFront();
     while (unit) {
         res::lockCacheCriticalSection();
         if (unit->isNeedToIncrementRefCountSet()) {
@@ -279,7 +279,7 @@ bool OverlayArena::freeCachedUnits(u32 size) {
             res::unlockCacheCriticalSection();
         }
 
-        unit = mUnits2.popFront();
+        unit = mCachedUnits.popFront();
     }
 
     return false;

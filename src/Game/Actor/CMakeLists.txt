@@ -106,6 +106,7 @@ target_sources(uking PRIVATE
   actSineEaseTimer.h
   actSiteBoss.h
   actTargetInfo.h
+  actTemporaryMotionTypeOrGravityChanger.h
   actVacuumShoot.h
   actWaterExitReactionState.cpp
   actWaterExitReactionState.h
@@ -139,6 +140,7 @@ target_sources(uking PRIVATE
   actLastBossMgr.h
   actNoticedActorLinks.h
   actNpcShopData.h
+  actPickOutFromPorch.h
   actPlayerCreateMgr.cpp
   actPlayerCreateMgr.h
   actPlayerCreateTrace.cpp
@@ -149,7 +151,6 @@ target_sources(uking PRIVATE
   actPlayerTrashCreateMgr.h
   actPriestBossMetaAIUnit.cpp
   actPriestBossMetaAIUnit.h
-  actTemporaryMotionTypeOrGravityChanger.h
   actWeapon.cpp
   actWeapon.h
   IceMakerMgr_UnknownBase2.h

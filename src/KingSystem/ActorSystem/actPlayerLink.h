@@ -22,6 +22,9 @@ class ActorLinkConstDataAccess;
 /// Interface used to access the player actor from systems that must not depend on the player
 /// classes. The concrete implementation is provided by the player actor.
 ///
+/// uking::act::IPlayer declares this same interface (both are the object PlayerBase embeds at
+/// offset 0xc38), so keep the two declarations in sync.
+///
 /// The virtual functions below are declared in vtable order; the names are the names the player
 /// actor uses for its implementations (PlayerBase).
 class PlayerLink {

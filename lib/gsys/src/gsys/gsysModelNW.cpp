@@ -4,8 +4,13 @@
 #include <g3d/aglMaterialObj.h>
 #include <heap/seadHeap.h>
 #include <heap/seadHeapMgr.h>
+// The model and skeleton objects come from the NintendoWare repository, which declares the g3d
+// calculations that gsys drives and keeps nn::util::MathTypes consistent with them. The material
+// object is only declared by the NintendoSDK headers; gsys needs it for the size of the material
+// array of the model object.
+#include <nn/g3d/MaterialObj.h>
 #include <nn/g3d/MaterialObjData.h>
-#include <nn/g3d/SkeletonObj.h>
+#include <nn/g3d/g3d_SkeletonObj.h>
 #include <prim/seadSafeString.h>
 
 #include "gsys/gsysG3dResMaterialEx.h"
@@ -13,6 +18,7 @@
 #include "gsys/gsysModelRenderState.h"
 #include "gsys/gsysModelUnitDrawArray.h"
 #include "nn/g3d/ModelObjResView.h"
+#include "nn/g3d/ModelObjView.h"
 #include "nn/g3d/ResMaterialData.h"
 #include "nn/g3d/ResModelData.h"
 
@@ -22,8 +28,9 @@ namespace {
 
 /// Returns the gsys extension that is attached to the material at \a material_idx.
 const G3dResMaterialEx* getMaterialEx(const nn::g3d::ModelObj& model_obj, int material_idx) {
-    const auto* material_obj = model_obj.GetMaterialObj(material_idx);
-    const auto* data = reinterpret_cast<const nn::g3d::MaterialObjData*>(material_obj);
+    const auto* view = reinterpret_cast<const nn::g3d::ModelObjView*>(&model_obj);
+    const auto* data =
+        reinterpret_cast<const nn::g3d::MaterialObjData*>(&view->mMaterials[material_idx]);
     return static_cast<const G3dResMaterialEx*>(data->mResMaterial->mEx);
 }
 
@@ -156,7 +163,8 @@ int ModelNW::getBoneParentIndex(int bone_idx) const {
 }
 
 void ModelNW::clearTexture(int material_idx) {
-    agl::g3d::MaterialObj::ClearTexture(getModelObj()->GetMaterialObj(material_idx));
+    const auto* view = reinterpret_cast<const nn::g3d::ModelObjView*>(getModelObj());
+    agl::g3d::MaterialObj::ClearTexture(&view->mMaterials[material_idx]);
 }
 
 // NON_MATCHING: the argument registers are allocated in a different order and the mask and bits
@@ -237,6 +245,17 @@ sead::Matrix34f* ModelNW::getBoneWorldMatrixPtr(int bone_idx) const {
 void ModelNW::calcBounding() {
     if ((mFlags & 2) != 0 && mUnitBoundPtr != &mUnitBound)
         calcBounding_();
+}
+
+void ModelNW::forceCalcDrawSetup() {
+    calcBounding_();
+    calcGPUSkinning_();
+    mModelObj.CalculateMaterial(getLodLevel());
+}
+
+void ModelNW::calcGPUSkinning_() {
+    mModelObj.CalculateSkeleton(getLodLevel());
+    mModelObj.CalculateShape(getLodLevel());
 }
 
 const agl::lght::LocalLightMapObj* ModelNW::getReferenceLocalLightMapObj() const {

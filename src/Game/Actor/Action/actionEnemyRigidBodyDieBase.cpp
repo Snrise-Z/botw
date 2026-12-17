@@ -32,7 +32,7 @@ void EnemyRigidBodyDieBase::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 
     if (auto* drop_data = sead::DynamicCast<uking::act::DropData>(enemy->getDropData())) {
-        drop_data->mFlags.setBit(7);
+        drop_data->mFlags.set(uking::act::DropData::ForceDropPos);
         if (auto* main_body = enemy->getMainBody()) {
             sead::BoundBox3f aabb;
             main_body->getAabbInWorld(&aabb);
