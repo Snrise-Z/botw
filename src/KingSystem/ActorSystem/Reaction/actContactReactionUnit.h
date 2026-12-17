@@ -38,6 +38,8 @@ private:
     /// Contact layers this unit has reacted to. The low bits are internal state.
     /* 0x7c */ u32 mContactLayers[3] = {};
     /* 0x88 */ sead::BitFlag16 mFlags;
+
+public:
     /// Per-actor reaction state that actors such as the motorcycle toggle directly.
     /* 0x8a */ u8 mReactionFlags = 0;
     /* 0x8b */ s8 mDamageReactionTimer = 0;
@@ -46,6 +48,8 @@ private:
     /* 0x8e */ s8 mHitReactionState = 0;
     /* 0x8f */ s8 mFieldReactionState = 0;
     /* 0x90 */ s8 mFieldReactionTimer = 0;
+
+private:
     /// Bitmask of the contact layers that have been contacted at least once.
     /* 0x94 */ u32 mContactLayerBits = 0;
     /* 0x98 */ f32 mLastLinearSpeed = 0.0f;

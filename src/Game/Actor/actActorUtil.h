@@ -466,10 +466,19 @@ const sead::SafeString& getStr_Body();
 /// The body (0x71007a2548) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_GeneralSensor();
 
+/// Returns the "Lod" physics body group name.
+/// The body (0x71007a2534) has not been decompiled yet; only its signature is known.
+const sead::SafeString& getStr_Lod();
+
 /// Adds the attack rigid body @a body to the physics world. If @a mtx is non-null, the body is
 /// moved to @a mtx first.
 /// The body (0x71007a2b64) has not been decompiled yet; only its signature is known.
 void addAttackRigidBodyToWorld(ksys::phys::RigidBody* body, const sead::Matrix34f* mtx);
+
+/// Resets the contact layer of the attack rigid body @a body based on @a actor's state.
+/// The body (0x71007a2eb0) has not been decompiled yet; only its signature is known.
+void resetAttackRigidBodyContactLayer(ksys::phys::RigidBody* body, ksys::act::Actor* actor,
+                                      ksys::phys::SystemGroupHandler* handler);
 
 /// Removes the attack rigid body @a body from the physics world if it is in it.
 /// The body (0x71007a2d34) has not been decompiled yet; only its signature is known.

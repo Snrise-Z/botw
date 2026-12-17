@@ -278,7 +278,7 @@ bool PlacementMgr::invoked1(void* arg) {
 
     ObjectLinkData* link_data = obj->getLinkData();
     if (link_data != nullptr) {
-        if (!link_data->x_0())
+        if (!link_data->isGenGroupReadyToSpawn())
             return false;
     }
 

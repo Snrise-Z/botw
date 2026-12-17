@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/Action/actionExplode.h"
+#include "Game/Actor/System/actAtkSensor.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -15,6 +16,7 @@ public:
     void enter_(ksys::act::ai::InlineParamPack* params) override;
     void leave_() override;
     void loadParams_() override;
+    void setExplodeAttackParams(uking::act::AtkSensor* sensor) override;
 
 protected:
     void calc_() override;
@@ -24,5 +26,6 @@ protected:
     // static_param at offset 0x88
     const int* mMinDamage_s{};
 };
+KSYS_CHECK_SIZE_NX150(RemainsWaterBulletExplode, 0x90);
 
 }  // namespace uking::action

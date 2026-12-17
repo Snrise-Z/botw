@@ -1,5 +1,7 @@
 #pragma once
 
+#include <math/seadMatrix.h>
+#include <math/seadVector.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -18,6 +20,8 @@ protected:
     sead::SafeString mGameDataVec3fPlayerPos_d{};
     // dynamic_param at offset 0x30
     sead::SafeString mGameDataFloatPlayerDirectionY_d{};
+    /* 0x40 */ sead::Matrix34f mMatrix;
+    /* 0x70 */ sead::Vector3f mScale;
 };
 
 }  // namespace uking::action
