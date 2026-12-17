@@ -256,7 +256,7 @@ void CarryBoxItemSlot::detachActor(ksys::act::Actor* actor) {
                 .addActor(actor, true);
 
             if (auto* physics = actor->getPhysics()) {
-                physics->sub_7100FBA9BC();
+                physics->addToWorld();
                 physics->applyRigidBodyParams();
             }
 
