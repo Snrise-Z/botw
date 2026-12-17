@@ -16,7 +16,10 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    void changeToRunUp(const sead::Vector3f& pos) override;
+
 protected:
+    void calc_() override;
 };
 
 }  // namespace uking::ai

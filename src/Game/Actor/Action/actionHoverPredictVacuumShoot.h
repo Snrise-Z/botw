@@ -2,6 +2,8 @@
 
 #include "Game/Actor/Action/actionPredictVacuumShoot.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/ActorSystem/actCCAccessor.h"
+#include "KingSystem/Utils/Types.h"
 
 namespace uking::action {
 
@@ -18,6 +20,12 @@ public:
 
 protected:
     void calc_() override;
+
+    void applyPosReduceRatio() override;
+
+    // 0x130
+    ksys::act::CCAccessor mCCAccessor;
 };
+KSYS_CHECK_SIZE_NX150(HoverPredictVacuumShoot, 0x138);
 
 }  // namespace uking::action
