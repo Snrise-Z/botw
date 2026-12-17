@@ -124,6 +124,14 @@ bool isInEnemyRaceEscapeAttackedActorType(ksys::act::Actor* actor, ksys::act::Ba
 /// @return whether @a actor is in a combat state.
 bool isEnemyInCombatStateMaybe(ksys::act::Actor* actor, bool include_alerted);
 
+/// @return the attack power of @a actor.
+/// The body (0x710073632c) has not been decompiled yet; only its signature is known.
+s32 getEnemyAtkPower(ksys::act::Actor* actor);
+
+/// @return the damage reduction of the actor accessed by @a accessor, in attack power units.
+/// The body (0x71006def64) has not been decompiled yet; only its signature is known.
+s32 getActorDamageReduction(const ksys::act::ActorLinkConstDataAccess& accessor);
+
 /// @return whether the actor referenced by @a link has the "explosives enemy" tag.
 /// The body (0x7100736460) has not been decompiled yet; only its signature is known.
 bool isExplosivesEnemyAILink(ksys::act::BaseProcLink* link);
@@ -176,6 +184,9 @@ bool hasBodyHitsForActor(ksys::act::Actor* actor, bool ignore);
 
 /// @return whether the actor's nav agent is standing on a traversable face.
 bool isNavAgentOnTraversableFace(ksys::act::Actor* actor);
+
+/// @return whether the actor has a body hit from the actor referenced by @a link.
+bool hasBodyHitFromLink(ksys::act::Actor* actor, ksys::act::BaseProcLink* link);
 
 /// @return how many body hits the actor has.
 s32 getNumBodyHitsForActor(ksys::act::Actor* actor);

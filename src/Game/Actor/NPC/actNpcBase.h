@@ -34,7 +34,15 @@ public:
     /* 0xa70 */ sead::SafeString mCurrentActionPath;
 
 private:
-    /* 0xa80 */ u8 _a80[0x198];
+    /* 0xa80 */ u8 _a80[0x48];
+
+public:
+    /// The NPC's current schedule anchor, stored as "<schedule>:<anchor>". Set by the
+    /// ChangeScheduleAnchor action so the schedule system knows where the NPC should go.
+    /* 0xac8 */ sead::FixedSafeString<32> mScheduleAnchorName;
+
+private:
+    /* 0xb00 */ u8 _b00[0xc18 - 0xb00];
 
 public:
     /// AS name the NPC plays while it looks at the player; empty means the default one ("Wait").
