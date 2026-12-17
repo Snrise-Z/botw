@@ -28,10 +28,11 @@ bool SiteBossGetUpLinear::init_(sead::Heap* heap) {
     return GetUpLinear::init_(heap);
 }
 
-// NON_MATCHING: the contact point loop is set up differently by the compiler: the position query
-// reuses the loop iterator in a single stack slot instead of materialising a second copy of the
-// begin iterator, so the loop prologue is shorter and the frame is smaller. The cast, the loop and
-// the resulting position are identical.
+// NON_MATCHING: register allocation and the placement of the loop iterators only. The original
+// constructs the second info->begin() directly in the loop iterator's stack slot, while here the
+// temporary is copied into that slot (a few extra moves), and warp_pos.y is kept in a floating
+// point register, so the frame also has to save and restore that register. The sphere cast, the
+// virtual executeQuery call, the loop bounds and the warp are the same.
 void SiteBossGetUpLinear::enter_(ksys::act::ai::InlineParamPack* params) {
     GetUpLinear::enter_(params);
 
@@ -49,8 +50,7 @@ void SiteBossGetUpLinear::enter_(ksys::act::ai::InlineParamPack* params) {
 
         // The "Base" body of the ragdoll tells us where the boss ended up after falling over.
         if (auto* body = getActor()->findPhysicsBodyByName("Ragdoll", "Base")) {
-            sead::Matrix34f mtx;
-            body->getTransform(&mtx);
+            const sead::Matrix34f mtx = body->getTransform();
 
             sead::Vector3f warp_pos(mtx.m[0][3], mtx.m[1][3], mtx.m[2][3]);
 
@@ -58,16 +58,18 @@ void SiteBossGetUpLinear::enter_(ksys::act::ai::InlineParamPack* params) {
             const sead::Vector3f from(warp_pos.x, warp_pos.y + 2.5f, warp_pos.z);
             cast.setStartAndDisplacementScaled(from, -sead::Vector3f::ey, 5.5f);
 
-            if (cast.executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::Yes)) {
-                // Use the highest contact point so the boss is not warped into the ground.
+            ksys::phys::ShapeCastWithInfo* const cast_interface = &cast;
+            if (cast_interface->executeQuery(ksys::phys::ShapeCast::WeldClosestPoints::Yes)) {
+                // The position is always taken from the first contact point.
+                sead::Vector3f contact_pos;
                 auto it = info->begin();
-                const auto end = info->end();
-                while (it != end) {
-                    sead::Vector3f contact_pos =
-                        it.getPointPosition(ksys::phys::ContactPointInfo::Iterator::Point::BodyB);
-                    if (contact_pos.y >= warp_pos.y)
+                it.getPointPosition(&contact_pos,
+                                    ksys::phys::ContactPointInfo::Iterator::Point::BodyB);
+                for (it = info->begin(); it != info->end(); ++it) {
+                    info->begin().getPointPosition(
+                        &contact_pos, ksys::phys::ContactPointInfo::Iterator::Point::BodyB);
+                    if (warp_pos.y <= contact_pos.y)
                         warp_pos = contact_pos;
-                    ++it;
                 }
             }
 
@@ -97,10 +99,10 @@ void SiteBossGetUpLinear::leave_() {
         cc->setMotionType(ksys::act::MotionType::Hover);
 
         if (*mIsRestoreRigidBody_s) {
-            if (auto* cc = getActor()->getCharacterController()) {
+            if (auto* restored_cc = getActor()->getCharacterController()) {
                 if (auto* physics = getActor()->getPhysics()) {
                     auto* handler = physics->getAssignedSystemGroupHandler(0);
-                    if (auto* body = cc->getRigidBody())
+                    if (auto* body = restored_cc->getRigidBody())
                         body->setContactLayerAndHandler(
                             ksys::phys::ContactLayer::EntityHitOnlyGround, handler);
                 }
