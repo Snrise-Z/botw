@@ -184,26 +184,18 @@ bool AssassinBossRootBase::handleMessage_(const ksys::Message& message) {
     if (EnemyRoot::handleMessage_(message))
         return true;
 
-    if (message.getType().value == 0x0800007d) {
-        mBossSleep.mReceived = true;
-        mBossSleep.mSource = message.getSource();
+    if (mBossSleep.receive(message))
         return true;
-    }
-    if (message.getType().value == 0x0800007e) {
-        mBossAwake.mReceived = true;
-        mBossAwake.mSource = message.getSource();
+    if (mBossAwake.receive(message))
         return true;
-    }
     return false;
 }
 
-// NON_MATCHING: the register allocator keeps the SafeString vtable in a different register and
-// computes the address of mRockBallDamage_s before the first getStaticParam call; the calls and
-// their order are identical.
 void AssassinBossRootBase::loadParams_() {
     EnemyRoot::loadParams_();
+    const int** rock_ball_damage = &mRockBallDamage_s;
     getStaticParam(&mChangeModeLifeRatio_s, "ChangeModeLifeRatio");
-    getStaticParam(&mRockBallDamage_s, "RockBallDamage");
+    getStaticParam(rock_ball_damage, "RockBallDamage");
 }
 
 void AssassinBossRootBase::changeToCalled() {

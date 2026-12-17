@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game/Actor/System/actMessageReceiverLink.h"
+#include "KingSystem/Utils/Thread/Message.h"
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys {
@@ -14,8 +15,15 @@ class MessageReceiverBossSleep : public uking::act::MessageReceiverLink {
 public:
     ~MessageReceiverBossSleep() override = default;
 
-    int receive(const ksys::Message& message) override;
-    void resetPayload() override;
+    int receive(const ksys::Message& message) override {
+        if (message.getType().value != cMessageType)
+            return false;
+
+        mReceived = true;
+        mSource = message.getSource();
+        return true;
+    }
+    void resetPayload() override {}
 
 private:
     static constexpr u32 cMessageType = 0x0800007d;
