@@ -36,6 +36,9 @@ public:
         /// false.
         void clearRequestedAS(bool force);
 
+        /// Marks the AS controller so that the AS played by playASByName is applied forcefully.
+        void requestASForce();
+
         // 0x00
         ksys::as::ASList* mASList;
         // 0x08
@@ -52,6 +55,11 @@ public:
         u8 _c[0x2e - 0x0c];
         // 0x2e
         s8 mGearSlot;
+        // 0x2f
+        u8 _2f[0x52 - 0x2f];
+        /// Flags for the AS requests that are pending on this controller.
+        // 0x52
+        u16 mASRequestFlags;
     };
 
     /// Returns the gear slot to use for the current animation.
@@ -85,8 +93,8 @@ public:
     // 0x18
     ASController mASController;
 
-    // 0x48: fields that have not been decompiled yet.
-    u8 _48[0x100];  // 0x48
+    // 0x70: fields that have not been decompiled yet.
+    u8 _70[0x148 - 0x70];  // 0x70
     /// Target position used by the animal move AI when following a nav mesh path.
     sead::Vector3f mMoveTargetPos;  // 0x148
     // 0x154: fields that have not been decompiled yet.
@@ -109,5 +117,7 @@ void updateAnimalMotionFromAS(RideableBase* rideable, ksys::as::ASList* as_list,
 
 /// AS name requested when a rideable is falling.
 extern const sead::SafeString cASNameRideableFall;
+/// AS name played while a Lynel is being ridden.
+extern const sead::SafeString cASNameRideableRodeo;
 
 }  // namespace uking::act
