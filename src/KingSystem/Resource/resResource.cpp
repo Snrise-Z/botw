@@ -14,8 +14,8 @@ void* getResLoadArgAllocSize() {
     return sResLoadArgAllocSize;
 }
 
-void setResLoadArgAllocSize(void* x) {
-    sResLoadArgAllocSize = x;
+void setResLoadArgAllocSize(void* load_arg) {
+    sResLoadArgAllocSize = load_arg;
 }
 
 void clearResLoadArgAllocSize() {

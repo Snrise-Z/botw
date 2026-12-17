@@ -100,7 +100,7 @@ bool TextureHandleMgr::doCalc(void* arg) {
     if (mCompactedHeap->mState != 3)
         return true;
 
-    const u32 value = mCompactedHeap->mField5dbc;
+    const u32 value = mCompactedHeap->mFreeSize;
     if (((value >> 20) & 0xfff) > 0xe)
         return true;
 

@@ -213,6 +213,21 @@ bool ASList::invokeSequenceCallbackOnAnySequence(s32 id, const void* arg,
     return false;
 }
 
+void ASList::invokeSequenceFunction(s32 seq_set_idx, s32 seq_idx, void (Sequence::*func)(f32),
+                                    f32 value) {
+    Sequence* sequence = nullptr;
+    if (seq_set_idx < mSequenceSets.size()) {
+        SequenceSet& set = mSequenceSets[seq_set_idx];
+        if (seq_idx < set.mSequences.size())
+            sequence = &set.mSequences[seq_idx];
+    }
+
+    if (!sequence)
+        return;
+
+    (sequence->*func)(value);
+}
+
 f32 ASList::getSequenceValue(s32 seq_set_idx, s32 seq_idx, f32 (*callback)(void*),
                              s64 sequence_offset) {
     Sequence* sequence = nullptr;
@@ -235,6 +250,21 @@ f32 ASList::getSequenceValue(s32 seq_set_idx, s32 seq_idx, f32 (*callback)(void*
     }
 
     return callback(object);
+}
+
+bool ASList::invokeSequenceFunction(s32 seq_set_idx, s32 seq_idx,
+                                    bool (Sequence::*func)() const) const {
+    const Sequence* sequence = nullptr;
+    if (seq_set_idx < mSequenceSets.size()) {
+        const SequenceSet& set = mSequenceSets[seq_set_idx];
+        if (seq_idx < set.mSequences.size())
+            sequence = &set.mSequences[seq_idx];
+    }
+
+    if (!sequence)
+        return false;
+
+    return (sequence->*func)();
 }
 
 }  // namespace ksys::as

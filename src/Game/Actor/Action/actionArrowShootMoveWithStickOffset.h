@@ -18,9 +18,14 @@ public:
 
 protected:
     void calc_() override;
+    f32 getStickOffset() override;
+    bool isSpecialHitActor(ksys::act::ActorLinkConstDataAccess* accessor) override;
+    void onHitSpecialActor(bool* is_hit, ksys::act::ActorLinkConstDataAccess* accessor) override;
+    f32 getRayCastExtraDist() override;
 
     // static_param at offset 0x150
     const float* mStickOffset_s{};
 };
+KSYS_CHECK_SIZE_NX150(ArrowShootMoveWithStickOffset, 0x158);
 
 }  // namespace uking::action
