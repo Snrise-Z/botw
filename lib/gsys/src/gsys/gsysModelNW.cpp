@@ -66,12 +66,14 @@ sead::Vector3f transformPoint(const sead::Matrix34f& matrix, const sead::Vector3
 
 /// Grows the box that \a min and \a max describe so that it contains \a point.
 void expandBounds(sead::Vector3f& min, sead::Vector3f& max, const sead::Vector3f& point) {
-    min.x = sead::Mathf::min(min.x, point.x);
-    min.y = sead::Mathf::min(min.y, point.y);
-    min.z = sead::Mathf::min(min.z, point.z);
-    max.x = sead::Mathf::max(max.x, point.x);
-    max.y = sead::Mathf::max(max.y, point.y);
-    max.z = sead::Mathf::max(max.z, point.z);
+    // The comparisons deliberately keep the accumulated value when a component of the point is
+    // not a number, which is what the original does.
+    min.x = sead::Mathf::min(point.x, min.x);
+    min.y = sead::Mathf::min(point.y, min.y);
+    min.z = sead::Mathf::min(point.z, min.z);
+    max.x = sead::Mathf::max(point.x, max.x);
+    max.y = sead::Mathf::max(point.y, max.y);
+    max.z = sead::Mathf::max(point.z, max.z);
 }
 
 }  // namespace
@@ -463,8 +465,16 @@ void ModelNW::calcBoundAABB(sead::BoundBox3f* aabb, bool calc_skinned) const {
             }
         }
 
-        aabb->addPoint(min);
-        aabb->addPoint(max);
+        // Merges the bounds of the shape into the box; the shape keeps the box unchanged when its
+        // own bounds are empty.
+        const sead::Vector3f box_min = aabb->getMin();
+        const sead::Vector3f box_max = aabb->getMax();
+        aabb->setMin(sead::Vector3f(sead::Mathf::min(min.x, box_min.x),
+                                    sead::Mathf::min(min.y, box_min.y),
+                                    sead::Mathf::min(min.z, box_min.z)));
+        aabb->setMax(sead::Vector3f(sead::Mathf::max(max.x, box_max.x),
+                                    sead::Mathf::max(max.y, box_max.y),
+                                    sead::Mathf::max(max.z, box_max.z)));
     }
 }
 
@@ -489,7 +499,7 @@ void ModelNW::calcBounding_() {
 
         shape->CalculateBounding(skeleton, 0);
 
-        const nn::g3d::Sphere* shape_bound = shape_view.mBoundSphere;
+        const nn::g3d::Sphere* shape_bound = &shape_view.mBoundSphereArray[0];
         if (i > 0)
             bound_sphere->Merge(*bound_sphere, *shape_bound);
         else

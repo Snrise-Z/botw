@@ -20,9 +20,10 @@ struct ModelObjView {
     struct Shape {
         const ResShape* mResShape;  // 0x00
         u8 _08[0x38 - 0x08];        // 0x08
-        /// The two bounding spheres of each LOD level, indexed by the LOD level.
-        Sphere* mBoundSphere;  // 0x38
-        u8 _40[0x68 - 0x40];   // 0x40
+        /// The bounding spheres of the shape, with two entries per LOD level. calcBounding_()
+        /// stores the bounds of the first LOD level in the first entry.
+        Sphere* mBoundSphereArray;  // 0x38
+        u8 _40[0x68 - 0x40];        // 0x40
     };
 
     u8 _00[0x19];  // 0x00
