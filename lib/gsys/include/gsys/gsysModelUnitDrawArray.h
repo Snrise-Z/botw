@@ -1,8 +1,11 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <detail/aglUniformBlock.h>
 #include <hostio/seadHostIONode.h>
+
 #include "KingSystem/Utils/Types.h"
+#include "gsys/gsysModelDrawObjStream.h"
 
 namespace sead {
 class Heap;
@@ -76,8 +79,21 @@ public:
     s32 mNumDrawUnits;  // 0x18
 
 private:
-    s32 mSize;            // 0x1c
-    u8 _20[0x88 - 0x20];  // 0x20
+    /// One view's draw stream: the uniform block the instances of that view are written to and
+    /// the draw objects that are queued for it.
+    struct DrawStream {
+        u8 _00[0x08];                     // 0x00
+        agl::UniformBlock mUniformBlock;  // 0x08
+        ModelDrawObjStream mStream;       // 0x80
+    };
+    KSYS_CHECK_SIZE_NX150(DrawStream, 0xa0);
+
+    s32 mSize;                 // 0x1c
+    u8 _20[0x08];              // 0x20
+    u32 mNumDrawStreams;       // 0x28
+    u32 _2c;                   // 0x2c
+    DrawStream* mDrawStreams;  // 0x30
+    u8 _38[0x88 - 0x38];       // 0x38
 };
 KSYS_CHECK_SIZE_NX150(ModelUnitDrawArray, 0x88);
 
