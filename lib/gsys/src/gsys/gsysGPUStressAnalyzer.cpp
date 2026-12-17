@@ -110,15 +110,10 @@ void GPUStressAnalyzer::calc(sead::PtrArray<ModelScene>* scenes) {
                 agl::fctr::GPUStressChecker::View& view = checker->mViews[viewIndex];
                 value = view.mValue;
                 c.mValue = value;
-                if (view.mValid != 0) {
-                    s32 index = view.mIndex;
-                    if (index >= view.mCapacity)
-                        index -= view.mCapacity;
-                    c.mStressValue = *reinterpret_cast<f32*>(reinterpret_cast<u8*>(view.mRecords) +
-                                                             index * 0x18 + 0x14);
-                } else {
+                if (!view.mHistory.empty())
+                    c.mStressValue = view.mHistory(0).mStressValue;
+                else
                     c.mStressValue = value;
-                }
             } else {
                 value = c.mValue;
             }
@@ -375,8 +370,7 @@ void GPUStressAnalyzer::calc(sead::PtrArray<ModelScene>* scenes) {
 
             if (resetCheck) {
                 const s32 viewIndex = i < 2 ? i : 0;
-                checker->mViews[viewIndex].mIndex = 0;
-                checker->mViews[viewIndex].mValid = 0;
+                checker->mViews[viewIndex].mHistory.clear();
             }
 
             for (s32 j = 0; j < c.mAdjustors.size(); j++) {
@@ -424,8 +418,6 @@ void GPUStressAnalyzer::calc(sead::PtrArray<ModelScene>* scenes) {
 
 namespace agl {
 namespace fctr {
-
-GPUStressChecker* GPUStressChecker::sInstance = nullptr;
 
 GPUStressChecker::~GPUStressChecker() {}
 

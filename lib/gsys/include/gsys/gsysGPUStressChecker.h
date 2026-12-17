@@ -1,6 +1,8 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <container/seadRingBuffer.h>
+#include <heap/seadDisposer.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace sead {
@@ -8,39 +10,65 @@ class Heap;
 }
 
 namespace agl {
+
+class DrawContext;
+
+namespace perf {
+class GPUTimeStampArray;
+}
+
 namespace fctr {
 
 /// Monitors the GPU frame time and provides the current measured stress values.
 ///
 /// This class is part of the agl library and is declared here (instead of in lib/agl) because
-/// lib/agl is a read-only submodule. Only the fields used by gsys::GPUStressAnalyzer::calc are
-/// modelled.
+/// lib/agl was a read-only submodule when gsys::GPUStressAnalyzer was decompiled.
 class GPUStressChecker {
+    SEAD_SINGLETON_DISPOSER(GPUStressChecker)
+
 public:
+    GPUStressChecker() = default;
+
+    /// One sample of the moving averages kept for a view.
+    struct Record {
+        f32 mValue;        // 0x00
+        f32 mAverage3;     // 0x04
+        f32 mAverage5;     // 0x08
+        f32 mDelta;        // 0x0c
+        f32 mDelta2;       // 0x10
+        f32 mStressValue;  // 0x14
+    };
+    static_assert(sizeof(Record) == 0x18);
+
     /// Per-view stress tracking data.
     struct View {
-        u32 _00;         // 0x00
-        f32 mValue;      // 0x04
-        void* mRecords;  // 0x08
-        s32 mCapacity;   // 0x10
-        s32 mIndex;      // 0x14
-        s32 mValid;      // 0x18
-        u32 _1c;         // 0x1c
+        f32 mFrameTime;                     // 0x00
+        f32 mValue;                         // 0x04
+        sead::RingBuffer<Record> mHistory;  // 0x08
     };
+    static_assert(sizeof(View) == 0x20);
 
-    static GPUStressChecker* instance() { return sInstance; }
+    void initialize(sead::Heap* heap);
+    void calc();
+    void start(agl::DrawContext* draw_context) const;
+    void end(agl::DrawContext* draw_context) const;
 
-    u8 _08[0x20];      // 0x08 (singleton disposer and other state)
-    View mViews[2];    // 0x28
-    u32 _68;           // 0x68
-    u32 mViewLimit;    // 0x6c
-    s32 mCurrentView;  // 0x70
-    u8 _74[0x2c];      // 0x74
+    View mViews[2];  // 0x28
+
+    // Bit 0: the checker has been initialized, bit 1: both GPU time stamps were reported.
+    u32 mFlags = 0;                                // 0x68
+    u32 mViewLimit = 1;                            // 0x6c
+    s32 mCurrentView = 0;                          // 0x70
+    perf::GPUTimeStampArray* mTimeStampArrays[3];  // 0x78
+
+    // Reference values for the stress adjustment; not used by the decompiled methods yet.
+    f32 mValueThreshold = 95.0f;  // 0x90
+    f32 mHoldCount = 2.0f;        // 0x94
+    f32 mUpRate = 0.03f;          // 0x98
+    f32 mDownRate = 0.05f;        // 0x9c
 
 private:
     virtual ~GPUStressChecker();
-
-    static GPUStressChecker* sInstance;
 };
 KSYS_CHECK_SIZE_NX150(GPUStressChecker, 0xa0);
 
