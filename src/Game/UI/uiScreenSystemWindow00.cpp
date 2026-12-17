@@ -30,6 +30,63 @@ const sead::SafeString sMessageSet("LayoutMsg/SystemWindow_00");
 
 }  // namespace
 
+// NON_MATCHING: codegen only; the two secondary vtable pointers are materialised with offsets
+// 0x10 lower because the base class's declared virtual function list is incomplete. The primary
+// vtable pointer and all the member stores are identical.
+ScreenSystemWindow00::ScreenSystemWindow00() {}
+
+ScreenSystemWindow00::~ScreenSystemWindow00() {}
+
+// NON_MATCHING: codegen only; the compiler emits the two mode comparisons in the opposite order,
+// the value that is selected is the same.
+void ScreenSystemWindow00::setupOneButtonLayout(const eui::MessageString& text,
+                                                const eui::MessageString& button) {
+    mDecideButtonIndex = 0x58;
+    mCancelButtonIndex = (mMode == 12 || mMode == 10) ? 0x59 : 0x58;
+
+    mTypeAnimator->Stop(0.0f);
+
+    if (mRootLayout != nullptr && mButtonC00Layout != nullptr) {
+        setWidgetString_0(mRootLayout, "T_Text_00", text);
+        setWidgetString_0(mButtonC00Layout, "T_Btn_00", button);
+    }
+
+    if (mButtonL00 != nullptr && mButtonR00 != nullptr && mButtonC00 != nullptr) {
+        mButtonL00->SetActive(false);
+        mButtonR00->SetActive(false);
+        mButtonC00->SetActive(true);
+        mButton00->SetActive(false);
+        mButton01->SetActive(false);
+        mButton02->SetActive(false);
+        mButton03->SetActive(false);
+    }
+}
+
+void ScreenSystemWindow00::setupTwoButtonLayout(const eui::MessageString& text,
+                                                const eui::MessageString& button1,
+                                                const eui::MessageString& button2) {
+    mDecideButtonIndex = 0x59;
+    mCancelButtonIndex = 0x59;
+
+    mTypeAnimator->Stop(1.0f);
+
+    if (mRootLayout != nullptr && mButtonL00Layout != nullptr && mButtonR00Layout != nullptr) {
+        setWidgetString_0(mRootLayout, "T_Text_00", text);
+        setWidgetString_0(mButtonL00Layout, "T_Btn_00", button1);
+        setWidgetString_0(mButtonR00Layout, "T_Btn_00", button2);
+    }
+
+    if (mButtonL00 != nullptr && mButtonR00 != nullptr && mButtonC00 != nullptr) {
+        mButtonL00->SetActive(true);
+        mButtonR00->SetActive(true);
+        mButtonC00->SetActive(false);
+        mButton00->SetActive(false);
+        mButton01->SetActive(false);
+        mButton02->SetActive(false);
+        mButton03->SetActive(false);
+    }
+}
+
 // NON_MATCHING: purely codegen differences. The two inventory cases (modes 2/3 and 4/13) and the
 // case 9 epilogue block are laid out in a different order, but the same instructions are emitted.
 void ScreenSystemWindow00::setupButtonsForModeWithDefaultMsg(s32 mode,
@@ -432,6 +489,206 @@ void ScreenSystemWindow00::updateInventoryUnequippedItemCommandButtons(
                                !equip_change_allowed);
     mButton00->SetActive(true);
     mButton00->PlayDisableAnim(false);
+}
+
+void ScreenSystemWindow00::updateInventoryItemCommandButtonsByItemType(const sead::SafeString& name,
+                                                                       PouchItem* item) {
+    mItem = item;
+    mIsFoodItem = false;
+
+    const PouchItemType item_type = PauseMenuDataMgr::getType(name, nullptr);
+    switch (item_type) {
+    case PouchItemType::Material:
+        updateInventoryMaterialCommandButtons(name);
+        break;
+    case PouchItemType::Food:
+        if (ksys::act::InfoData::instance()->hasTag(name.cstr(), 0x812ee444)) {
+            updateInventoryRoastFoodCommandButtons(name);
+        } else {
+            mIsFoodItem = true;
+            updateInventoryFoodCommandButtons(name);
+        }
+        break;
+    default:
+        updateInventoryOtherItemCommandButtons(name);
+        break;
+    }
+
+    if (mButtonL00 != nullptr && mButtonR00 != nullptr && mButtonC00 != nullptr) {
+        mButtonL00->SetActive(false);
+        mButtonR00->SetActive(false);
+        mButtonC00->SetActive(false);
+    }
+}
+
+// NON_MATCHING: codegen only. The same calls are made with the same arguments in the same order,
+// but the compiler keeps the flags in different registers and branches on the already-computed
+// weapon-block flag instead of combining all of the operands without branching; that also costs
+// one extra instruction.
+void ScreenSystemWindow00::updateInventoryEquippedItemCommandButtons(const sead::SafeString& name) {
+    al::ByamlIter iter;
+    auto* info_data = ksys::act::InfoData::instance();
+    info_data->getActorIter(&iter, name.cstr(), true);
+    const PouchItemType item_type = PauseMenuDataMgr::getType(name, &iter);
+
+    // Whether the player is in a state that allows equipment changes. False if there is no player.
+    bool equip_change_allowed = false;
+    // Whether the player's state blocks the weapon commands. True if there is no player.
+    bool weapon_commands_blocked = true;
+    auto* player_info = act::PlayerInfo::instance();
+    if (player_info != nullptr) {
+        if (auto* player = player_info->getPlayer()) {
+            equip_change_allowed = !player->isEquipChangeBlocked();
+            weapon_commands_blocked =
+                isPouchItemWeapon(item_type) && (player->mPlayerFlags5 & 0x4) != 0;
+        }
+    }
+
+    if (mButtonL00 != nullptr && mButtonR00 != nullptr && mButtonC00 != nullptr) {
+        mButtonL00->SetActive(false);
+        mButtonR00->SetActive(false);
+        mButtonC00->SetActive(false);
+    }
+
+    if (iter.isValid() && info_data->hasTag(iter, 0x9723a5b4)) {
+        // The item cannot be equipped, so only the "do nothing" and cancel commands are shown.
+        mTypeAnimator->Stop(5.0f);
+        mDecideButtonIndex = 0x5c;
+        mCancelButtonIndex = 0x5b;
+
+        const bool change_equip_prohibited = ksys::gdt::getFlag_ChangeEquipProhibition(false);
+
+        eui::MessageString msg;
+        sead::FixedSafeString<6> text_id("0049");
+        sead::FixedSafeString<6> button_id("0004");
+        getMessage(sMessageSet, text_id, msg);
+        if (mButton01Layout != nullptr)
+            setWidgetString_0(mButton01Layout, "T_Btn_00", msg);
+        getMessage(sMessageSet, button_id, msg);
+        if (mButton00Layout != nullptr)
+            setWidgetString_0(mButton00Layout, "T_Btn_00", msg);
+
+        if (mButton00 == nullptr || mButton01 == nullptr || mButton02 == nullptr ||
+            mButton03 == nullptr)
+            return;
+
+        mButton03->SetActive(false);
+        mButton02->SetActive(false);
+        mButton01->SetActive(true);
+        mButton01->PlayDisableAnim(weapon_commands_blocked || change_equip_prohibited);
+        mButton00->SetActive(true);
+        mButton00->PlayDisableAnim(false);
+        return;
+    }
+
+    if (item_type > PouchItemType::Shield || item_type == PouchItemType::Arrow) {
+        // Items that cannot be equipped only have two commands.
+        mTypeAnimator->Stop(5.0f);
+        mDecideButtonIndex = 0x5c;
+        mCancelButtonIndex = 0x5b;
+
+        const bool change_equip_prohibited = ksys::gdt::getFlag_ChangeEquipProhibition(false);
+
+        eui::MessageString msg;
+        sead::FixedSafeString<6> text_id("0028");
+        sead::FixedSafeString<6> button_id("0004");
+        getMessage(sMessageSet, text_id, msg);
+        if (mButton01Layout != nullptr)
+            setWidgetString_0(mButton01Layout, "T_Btn_00", msg);
+        getMessage(sMessageSet, button_id, msg);
+        if (mButton00Layout != nullptr)
+            setWidgetString_0(mButton00Layout, "T_Btn_00", msg);
+
+        if (mButton00 == nullptr || mButton01 == nullptr || mButton02 == nullptr ||
+            mButton03 == nullptr)
+            return;
+
+        mButton03->SetActive(false);
+        mButton02->SetActive(false);
+        mButton01->SetActive(true);
+        mButton01->PlayDisableAnim(weapon_commands_blocked || change_equip_prohibited);
+        mButton00->SetActive(true);
+        mButton00->PlayDisableAnim(false);
+        return;
+    }
+
+    // Weapons that can be equipped get an additional command.
+    mTypeAnimator->Stop(6.0f);
+    mDecideButtonIndex = 0x5d;
+    mCancelButtonIndex = 0x5b;
+
+    bool change_equip_prohibited = ksys::gdt::getFlag_ChangeEquipProhibition(false);
+    bool trash_prohibited = ksys::gdt::getFlag_TrashProhibition(false) || isOpenedMessageGet();
+    const bool cannot_be_dropped = iter.isValid() && info_data->hasTag(iter, 0x4850af43);
+
+    if (isPlayerWeaponOneHitObliterator()) {
+        if (name == "Weapon_Sword_502") {
+            change_equip_prohibited = true;
+            trash_prohibited = true;
+        } else if (item_type == PouchItemType::Sword) {
+            change_equip_prohibited = true;
+        }
+    }
+
+    eui::MessageString msg;
+    sead::FixedSafeString<6> text_id("0028");
+    sead::FixedSafeString<6> button1_id("0029");
+    sead::FixedSafeString<6> button2_id("0004");
+    getMessage(sMessageSet, text_id, msg);
+    if (mButton02Layout != nullptr)
+        setWidgetString_0(mButton02Layout, "T_Btn_00", msg);
+    getMessage(sMessageSet, button1_id, msg);
+    if (mButton01Layout != nullptr)
+        setWidgetString_0(mButton01Layout, "T_Btn_00", msg);
+    getMessage(sMessageSet, button2_id, msg);
+    if (mButton00Layout != nullptr)
+        setWidgetString_0(mButton00Layout, "T_Btn_00", msg);
+
+    if (mButton00 == nullptr || mButton01 == nullptr || mButton02 == nullptr ||
+        mButton03 == nullptr)
+        return;
+
+    mButton03->SetActive(false);
+    mButton02->SetActive(true);
+    mButton02->PlayDisableAnim(weapon_commands_blocked || change_equip_prohibited);
+    mButton01->SetActive(true);
+    mButton01->PlayDisableAnim(weapon_commands_blocked || cannot_be_dropped || trash_prohibited ||
+                               !equip_change_allowed);
+    mButton00->SetActive(true);
+    mButton00->PlayDisableAnim(false);
+}
+
+void ScreenSystemWindow00::updateInventoryFlashbackItemCommandButtons() {
+    sead::FixedSafeString<64> text_id("0054");
+    sead::FixedSafeString<64> button_id("0004");
+
+    eui::MessageString text;
+    eui::MessageString button;
+    getMessage(sMessageSet, text_id, text);
+    getMessage(sMessageSet, button_id, button);
+
+    mDecideButtonIndex = 0x5c;
+    mCancelButtonIndex = 0x5b;
+    mTypeAnimator->Stop(8.0f);
+
+    if (mButton01Layout != nullptr && mButton00Layout != nullptr) {
+        setWidgetString_0(mButton01Layout, "T_Btn_00", text);
+        setWidgetString_0(mButton00Layout, "T_Btn_00", button);
+    }
+
+    const bool flashback_demo_prohibited = ksys::gdt::getFlag_PlayFlashbackDemoProhibition(false);
+
+    if (mButtonL00 != nullptr && mButtonR00 != nullptr && mButtonC00 != nullptr) {
+        mButtonL00->SetActive(false);
+        mButtonR00->SetActive(false);
+        mButtonC00->SetActive(false);
+        mButton03->SetActive(false);
+        mButton02->SetActive(false);
+        mButton01->SetActive(true);
+        mButton01->PlayDisableAnim(flashback_demo_prohibited);
+        mButton00->SetActive(true);
+        mButton00->PlayDisableAnim(false);
+    }
 }
 
 }  // namespace uking::ui
