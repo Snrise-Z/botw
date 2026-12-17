@@ -104,8 +104,8 @@ public:
     virtual void m172();
     virtual bool equip(s32 index, BaseProc* actor, const char* node_name, const char* pod_node_name,
                        bool a, bool b);
-    virtual void m174();
-    virtual bool m175(const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
+    virtual void unequip();
+    virtual bool drop(const sead::Vector3f* pos, bool a, bool b, void* c, bool d);
     virtual void m176();
     virtual void m177();
     virtual void m178();

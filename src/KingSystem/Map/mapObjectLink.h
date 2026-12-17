@@ -120,7 +120,7 @@ public:
     Object* findObjectByName(const sead::SafeString& name);
 
     /// Updates the generation group's timer and returns whether the group is still valid.
-    bool x_4(const sead::Vector3f* pos);
+    bool updateGenGroupTimer(const sead::Vector3f* pos);
 
     void setGenGroup(GenGroup* group);
 
