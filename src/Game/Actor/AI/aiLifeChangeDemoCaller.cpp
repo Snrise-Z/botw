@@ -33,7 +33,7 @@ void LifeChangeDemoCaller::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void LifeChangeDemoCaller::leave_() {
     if (auto* damage_mgr = mActor->getDamageMgr())
-        damage_mgr->mField_34 = 0;
+        damage_mgr->mDisableDamageCalc = 0;
 
     if (mResidentEvent.isLoaded())
         mResidentEvent.unloadEvent();
@@ -57,7 +57,7 @@ void LifeChangeDemoCaller::calc_() {
         }
 
         if (auto* damage_mgr = mActor->getDamageMgr())
-            damage_mgr->mField_34 = 1;
+            damage_mgr->mDisableDamageCalc = 1;
     }
 }
 
