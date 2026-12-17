@@ -1,5 +1,7 @@
 #pragma once
 
+#include <prim/seadBitFlag.h>
+#include <prim/seadSafeString.h>
 #include "KingSystem/ActorSystem/actAiAction.h"
 
 namespace uking::action {
@@ -32,6 +34,18 @@ protected:
     const float* mDelayFrames_s{};
     // dynamic_param at offset 0x50
     ksys::act::BaseProcLink* mTargetActor_d{};
+    /// Progress flags of the eat sequence. Kept apart from the ActionBase flags: bit 0 is set on
+    /// enter so that the AS-finish check is skipped on the entry frame, while the animation the
+    /// action requested is still starting up, and bit 1 is set once the horse has finished eating.
+    // 0x58
+    sead::BitFlag8 mFlags{};
+    /// Counts the frames since the horse started soothing; see mDelayFrames_s.
+    // 0x5c
+    f32 mTimer{};
+    /// Name of the actor to eat, or an empty string when nothing is being eaten.
+    // 0x60
+    sead::SafeString mName;
 };
+KSYS_CHECK_SIZE_NX150(HorseEatAction, 0x70);
 
 }  // namespace uking::action

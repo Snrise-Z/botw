@@ -129,7 +129,7 @@ void SiteBossBowChildDeviceRoot::calc_() {
         getCurrentChild()->setDynamicParam(target_pos, "TargetPos");
 
         sead::Vector3f move_target_pos;
-        if (mIsIgnoreHightOffset) {
+        if (mIsIgnoreHeightOffset) {
             move_target_pos = mTargetPos;
         } else if (mTargetLink.hasProc()) {
             ksys::act::ActorLinkConstDataAccess accessor;
@@ -205,7 +205,7 @@ void SiteBossBowChildDeviceRoot::calc_() {
                 pack.addVec3(target_pos, "TargetPos", -1);
 
                 sead::Vector3f move_target_pos;
-                if (mIsIgnoreHightOffset) {
+                if (mIsIgnoreHeightOffset) {
                     move_target_pos = mTargetPos;
                 } else if (mTargetLink.hasProc()) {
                     ksys::act::ActorLinkConstDataAccess accessor;
@@ -237,7 +237,7 @@ void SiteBossBowChildDeviceRoot::calc_() {
                 pack.addVec3(target_pos, "TargetPos", -1);
 
                 sead::Vector3f move_target_pos;
-                if (mIsIgnoreHightOffset) {
+                if (mIsIgnoreHeightOffset) {
                     move_target_pos = mTargetPos;
                 } else if (mTargetLink.hasProc()) {
                     ksys::act::ActorLinkConstDataAccess accessor;
@@ -248,7 +248,7 @@ void SiteBossBowChildDeviceRoot::calc_() {
                 }
                 pack.addVec3(move_target_pos, "MoveTargetPos", -1);
 
-                pack.addBool(mIsIgnoreHightOffset, "IsIgnoreHightOffset", -1);
+                pack.addBool(mIsIgnoreHeightOffset, "IsIgnoreHightOffset", -1);
                 mParentActor.hasProc();  // result unused in the original
                 pack.addActor(mParentActor, "ParentActor", -1);
                 pack.addFloat(rotate_angle, "XRotateAngle", -1);
@@ -462,7 +462,7 @@ bool SiteBossBowChildDeviceRoot::handleMessage_(const ksys::Message& message) {
             if (payload->mTargetLink)
                 mTargetLink = *payload->mTargetLink;
 
-            mIsIgnoreHightOffset = false;
+            mIsIgnoreHeightOffset = false;
             mCount = payload->mCount;
 
             if (msg->getType().value == cCreateMessageType) {
@@ -486,14 +486,14 @@ bool SiteBossBowChildDeviceRoot::handleMessage_(const ksys::Message& message) {
                 return true;
             }
             if (msg->getType().value == cSkyArrowMessageType) {
-                mIsIgnoreHightOffset = (payload->mFlags >> 1) & 1;
+                mIsIgnoreHeightOffset = (payload->mFlags >> 1) & 1;
                 mTargetPos = payload->mTargetPos;
                 mState = 5;
                 return true;
             }
             if (msg->getType().value == cReflectArrowMessageType) {
                 mIsReflectAmongChild = payload->mFlags & 1;
-                mIsIgnoreHightOffset = (payload->mFlags >> 1) & 1;
+                mIsIgnoreHeightOffset = (payload->mFlags >> 1) & 1;
                 mTargetPos = payload->mTargetPos;
                 mState = 6;
                 return true;
