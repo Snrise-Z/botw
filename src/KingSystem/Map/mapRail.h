@@ -43,11 +43,14 @@ public:
     Rail();
     virtual ~Rail();
     virtual void init(MubinIter* iter, sead::Heap* heap);
-    virtual s32 x_18() { return 0; }
-    virtual s32 x_20() { return 0; }
+    /// @return whether the points of this rail can hold junction data.
+    virtual bool hasJunctions() { return false; }
+    /// @return whether this rail can be connected to other rails.
+    virtual bool isConnectable() { return false; }
     virtual RailPoint* allocPoint(sead::Heap* heap);
     virtual bool parse(MubinIter* iter);
-    virtual void x_38() {}
+    /// Hook run once the rail and its points have been parsed.
+    virtual void postInit() {}
 
     RailPoint* allocPointIdx(s32 idx, sead::Heap* heap);
     s32 getNumPoints() const;
@@ -160,9 +163,9 @@ public:
     RailConnectable();
     ~RailConnectable() override;
 
-    s32 x_18() override { return 1; }
-    s32 x_20() override { return 1; }
-    void x_38() override {}
+    bool hasJunctions() override { return true; }
+    bool isConnectable() override { return true; }
+    void postInit() override {}
 };
 
 class RailRoutePoint : public RailConnectablePoint {
