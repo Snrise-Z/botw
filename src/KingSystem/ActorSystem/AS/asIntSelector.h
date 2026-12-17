@@ -22,6 +22,7 @@ public:
 
     static s32 getValue(act::Actor* actor, res::ASResource* resource);
 
+    /// Looks the value computed by getValue() up in the resource.
     s32 select() override;
 
 private:
