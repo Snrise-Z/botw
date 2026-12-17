@@ -407,8 +407,9 @@ void Object::setRevivalFlagValue(bool value) {
     gdt::Manager::instance()->setBoolNoCheck(value, mRevivalGameDataFlagHash);
 }
 
-// NON_MATCHING
-bool Object::x_18() const {
+// NON_MATCHING: codegen only: the last call's arguments are staged slightly differently, which
+// spills one extra half-word and makes the function four bytes larger.
+bool Object::isValidAtCurrentTimeAndWeather() const {
     act::InfoData::InvalidLifeConditions info;
     const char* s;
     auto* id = act::InfoData::instance();
@@ -421,7 +422,7 @@ bool Object::x_18() const {
     id->getInvalidLifeConditions(s, info);
 
     sead::Vector3f temp = mTranslate;
-    return !id->sub_7100D30DF8(info, temp);
+    return !id->containsCurrentTimeOrWeather(info, temp);
 }
 
 bool Object::setupTargetLinks(Object* src, ObjectLink* link, sead::Heap* heap) {
