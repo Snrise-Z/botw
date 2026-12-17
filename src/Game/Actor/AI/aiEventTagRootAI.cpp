@@ -37,7 +37,7 @@ void EventTagRootAI::enter_(ksys::act::ai::InlineParamPack* params) {
         sead::Matrix34f mtx;
         actor->getHomeMtx(&mtx);
         actor->setMtx(mtx, true, true);
-        actor->nullsub_4648();
+        actor->onMtxUpdated();
     }
 }
 
@@ -51,7 +51,7 @@ void EventTagRootAI::calc_() {
             sead::Matrix34f mtx;
             actor->getHomeMtx(&mtx);
             actor->setMtx(mtx, true, true);
-            actor->nullsub_4648();
+            actor->onMtxUpdated();
         }
     }
 

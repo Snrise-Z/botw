@@ -41,7 +41,7 @@ void IDamageManager::removeDamageCallback(DamageCallback* callback) {
     if (!current_callback) {
         if (mActor) {
             // Logging about trying to remove missing callback?
-            mActor->nullsub_4649();
+            mActor->onInvalidState();
         }
 
         callback->mDamageManager = nullptr;
