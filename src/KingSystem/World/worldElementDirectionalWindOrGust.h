@@ -55,9 +55,9 @@ public:
     ElementDirectionalWindOrGust(const InitArg& arg, sead::Heap* heap);
     ~ElementDirectionalWindOrGust() override;
 
-    bool m9() override;
-    bool m18() override;
-    u32 m26() override;
+    bool isDynamicElement() override;
+    bool hasWindInfluence() override;
+    u32 getPowerLevel() override;
 
 private:
     phys::RigidBody* mRigidBody = nullptr;            // 0x48
