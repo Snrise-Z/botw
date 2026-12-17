@@ -171,7 +171,10 @@ private:
     u8 _39[3];                      // 0x039
     State mState = State::Idle;     // 0x03c
     SaveSlotInfo mSaveSlotInfo[8];  // 0x040
-    ui::AlbumInfo mAlbumInfo;       // 0x1880
+    // The album object that is kept in sync with the save slots. ui::AlbumInfo and
+    // ui::AlbumPictureIndexTable describe the same 0xfc-byte layout; it is declared as an
+    // AlbumInfo because AlbumPictureIndexTable's header depends on SaveSystem::SaveSlotInfo.
+    ui::AlbumInfo mAlbumInfo;  // 0x1880
 
     bool mOptionsValid = false;                      // 0x197c
     bool mBalloonTextOnOff = false;                  // 0x197d

@@ -149,7 +149,7 @@ private:
 
     /// Save manager states used by the save/load sequences. Names are guesses.
     void __auto1(s32 save_slot, const sead::SafeString& path);
-    void __auto2(s32 save_slot, const sead::SafeString& path);
+    void __auto2(bool x, const sead::SafeString& path);
     void __auto4();
     void __auto5();
     void __auto6(s32 save_slot);

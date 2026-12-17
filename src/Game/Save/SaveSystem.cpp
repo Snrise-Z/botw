@@ -867,7 +867,8 @@ void SaveSystem::stateStartAutoSave() {
         const s32 slot = selectSaveSlotToWrite(true, true);
         mFlags1a50 |= 0x200;
 
-        // The album picture table shares its layout with ui::AlbumInfo.
+        // The album object is laid out exactly like ui::AlbumPictureIndexTable, which is the class
+        // that owns the save slot <-> album picture bookkeeping (see the member declaration).
         auto& album_picture_index_table = reinterpret_cast<ui::AlbumPictureIndexTable&>(mAlbumInfo);
 
         if (mSaveSlotNumber != 8 && slot != mSaveSlotNumber) {
@@ -1021,9 +1022,9 @@ void SaveSystem::stateLoadTrackBlockFile() {
     mState = State::WaitForTrackBlockFileLoad;
 }
 
-// NON_MATCHING: the ring-advance loop keeps its counter update in a different place and the two
-// adjacent ring field writes are combined into a single store by the original; the same wrap is
-// computed and the same calls are made.
+// NON_MATCHING: only instruction scheduling differs - the unrolled ring-advance loop decrements its
+// counter one instruction earlier than the original; the same wrap is computed with the same trip
+// count and the same calls are made.
 // Saves the track block that the player track reporter currently holds.
 void SaveSystem::init1C() {
     auto* save_mgr = ksys::gdt::SaveMgr::instance();
@@ -1055,11 +1056,13 @@ void SaveSystem::init1C() {
             }
 
             reporter = ksys::PlayReportMgr::instance()->getPlayerTrackReporter();
-            for (s32 i = reporter->mLength - 1; i > 0; --i) {
-                if (++reporter->mStart >= reporter->mCapacity)
-                    reporter->mStart = 0;
+            if (reporter->mLength > 1) {
+                for (s32 i = reporter->mLength - 1; i > 0; --i) {
+                    if (++reporter->mStart >= reporter->mCapacity)
+                        reporter->mStart = 0;
+                }
+                reporter->mLength = 1;
             }
-            reporter->mLength = 1;
             reporter->mState = 1;
         }
     }
@@ -1067,9 +1070,9 @@ void SaveSystem::init1C() {
     mState = mIsAutoSave ? State::AutoSaveFinish : State::WriteCaptionJpeg;
 }
 
-// NON_MATCHING: only register allocation and instruction scheduling differ - the original reuses
-// the savedata-mode comparison for the bounds check and combines the adjacent ring field writes;
-// the same calls and values are produced.
+// NON_MATCHING: only register allocation and instruction scheduling differ - a different register
+// holds the temporary ring index and the unrolled ring-advance loop decrements its counter one
+// instruction earlier; the same calls and values are produced.
 // Saves the next track block of the player track reporter, if there is one.
 void SaveSystem::init1D() {
     auto* save_mgr = ksys::gdt::SaveMgr::instance();
@@ -1081,7 +1084,7 @@ void SaveSystem::init1D() {
         auto* reporter = ksys::PlayReportMgr::instance()->getPlayerTrackReporter();
         reporter->mState = 2;
         ++mTrackBlockSaveIndex;
-        if (mTrackBlockSaveIndex < reporter->mLength) {
+        if (reporter->mLength > mTrackBlockSaveIndex) {
             const u8 file_number = reporter->getBlockByIndex(mTrackBlockSaveIndex)->mSeq;
 
             sead::FormatFixedSafeString<32> path("tracker/trackblock%02d.sav", file_number);
@@ -1097,11 +1100,13 @@ void SaveSystem::init1D() {
         }
 
         reporter = ksys::PlayReportMgr::instance()->getPlayerTrackReporter();
-        for (s32 i = reporter->mLength - 1; i > 0; --i) {
-            if (++reporter->mStart >= reporter->mCapacity)
-                reporter->mStart = 0;
+        if (reporter->mLength > 1) {
+            for (s32 i = reporter->mLength - 1; i > 0; --i) {
+                if (++reporter->mStart >= reporter->mCapacity)
+                    reporter->mStart = 0;
+            }
+            reporter->mLength = 1;
         }
-        reporter->mLength = 1;
         reporter->mState = 1;
     }
 
