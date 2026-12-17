@@ -3,6 +3,7 @@
 #include "KingSystem/ActorSystem/AS/ASList.h"
 #include "KingSystem/ActorSystem/Profiles/actWeaponBase.h"
 #include "KingSystem/ActorSystem/actActor.h"
+#include "KingSystem/XLink/xlinkSearchAndEmit.h"
 
 namespace uking::action {
 
@@ -68,6 +69,12 @@ void SetChemicalWeaponPower::updateChargeASForPower(float power) {
 void SetChemicalWeaponPower::setChemicalPowerEffect(f32 power, bool event_on) {
     mActor->setXLinkPropertyValue(cXLinkPropertyChemicalPower, power, false);
     mActor->xlinkEventOn(cXLinkEventChemicalPower, event_on, false);
+}
+
+void SetChemicalWeaponPower::emitChargeLoopEvent(bool event_on) {
+    if (event_on)
+        ksys::xlink::flyingObjectEmitXlink(mActor, "ChemSwordChargeLoop",
+                                           ksys::xlink::SearchType::SLink, nullptr);
 }
 
 }  // namespace uking::action

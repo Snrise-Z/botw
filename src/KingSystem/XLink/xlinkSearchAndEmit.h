@@ -34,4 +34,11 @@ void xlinkSearchAndEmit(ksys::act::Actor* actor, const char* asset_key_name, Sea
 void xlinkSearchAndEmit(ActorEffects* effects, const char* asset_key_name, SearchType type,
                         ::eft::Effect* effect);
 
+/// Searches the link asset `asset_key_name` on `actor` and holds the result in the xlink hold
+/// manager instead of emitting it immediately. `type` and `effect` work as in
+/// xlinkSearchAndEmit(); unlike that function, `actor` must not be null.
+/// The body (0x71012411d8) has not been decompiled yet; only its signature is known.
+void flyingObjectEmitXlink(ksys::act::Actor* actor, const char* asset_key_name, SearchType type,
+                           ::eft::Effect* effect);
+
 }  // namespace ksys::xlink

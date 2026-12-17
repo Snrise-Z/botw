@@ -22,6 +22,10 @@ protected:
     int* mTipsType_d{};
     // dynamic_param at offset 0x28
     sead::SafeString mMessageId_d{};
+    // Set while the tips screen is shown.
+    bool mTipsShown = false;  // 0x38
+    // Set while the tips screen is being waited on to close.
+    bool mTipsWaitingForClose = false;  // 0x39
 };
 
 }  // namespace uking::action

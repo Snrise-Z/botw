@@ -285,9 +285,9 @@ agl::TextureData* CapturePane::drawCapture_(nn::ui2d::Pane* pane, nn::ui2d::Draw
     render_target_color->invalidateGPUCache(info->mDrawContext);
 
     if (multi_filter != nullptr && (multi_filter->draw(info->mDrawContext, *texture),
-                                    multi_filter->mResultTexture != nullptr)) {
+                                    multi_filter->mDrawContext.mResultTexture != nullptr)) {
         agl::utl::DynamicTextureAllocator::instance()->free(texture);
-        texture = multi_filter->mResultTexture;
+        texture = multi_filter->mDrawContext.mResultTexture;
     } else {
         render_buffer->drawFlipYGL_(info->mDrawContext, true, false);
     }

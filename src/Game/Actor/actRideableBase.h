@@ -69,6 +69,9 @@ public:
         return mASController.getPlayingGearSlotMaybe();
     }
 
+    /// Resets the animation state machine and the motion of this rideable when an action ends.
+    void resetASAndMotion();
+
     virtual ~RideableBase();
 
     virtual void init();
