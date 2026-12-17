@@ -26,6 +26,8 @@ public:
     void copyToSaveSlotInfo(SaveSystem::SaveSlotInfo* info, bool onlyIfValid);
 
 private:
+    friend class uking::SaveSystem;
+
     static constexpr s32 cNumAlbumSlots = 0x30;
     static constexpr s32 cNumSaveSlots = 8;
     static constexpr s32 cNumUsedIndexWords = 14;
