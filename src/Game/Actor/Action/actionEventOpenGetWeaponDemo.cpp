@@ -12,7 +12,7 @@ void EventOpenGetWeaponDemo::calc_() {
     EventOpenGetDemo::calc_();
 
     if (auto* weapon = sead::DynamicCast<ksys::act::WeaponBase>(mActor)) {
-        if (weapon->isUnequipping())
+        if (weapon->isStateUnequipping())
             weapon->deleteLater(ksys::act::BaseProc::DeleteReason::Normal);
     }
 }
