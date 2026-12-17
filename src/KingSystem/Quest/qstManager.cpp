@@ -48,21 +48,21 @@ bool Manager::isQuestActor(act::Actor* actor) const {
 }
 
 // NON_MATCHING: leftovers from a stripped debug function
-void Manager::auto0(act::Actor* actor) {
+void Manager::acquireIndicatorActor(act::Actor* actor) {
     if (actor == nullptr)
         return;
 
     for (int i = 0; i < mQuests.size(); ++i) {
         Quest* quest = mQuests[i];
-        if (quest->mState != 2 && quest->flagStuff())
+        if (quest->mState != 2 && quest->isEnabled())
             quest->acquireIndicatorActor(actor);
     }
 }
 
-bool Manager::auto4(act::Actor* actor) const {
+bool Manager::linkActor(act::Actor* actor) const {
     auto end = mQuests.end();
     for (auto it = mQuests.begin(); it != end; ++it) {
-        if (it->mState != 2 && it->flagStuff() && !it->linkActor(actor))
+        if (it->mState != 2 && it->isEnabled() && !it->linkActor(actor))
             return false;
     }
     return true;
