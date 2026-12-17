@@ -4,6 +4,9 @@
 
 namespace uking::ai {
 
+// NON_MATCHING: pure codegen difference. The original tail-branches to the routine that
+// zero-initialises the members after the vtable pointer store; this build calls the routine and
+// then returns. The initialised values are identical.
 TimeControlTagRoot::TimeControlTagRoot(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
 
 TimeControlTagRoot::~TimeControlTagRoot() = default;
