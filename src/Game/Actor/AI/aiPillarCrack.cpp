@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiPillarCrack.h"
 
+#include "Game/Actor/AI/aiUtil.h"
+
 namespace uking::ai {
 
 PillarCrack::PillarCrack(const InitArg& arg) : ksys::act::ai::Ai(arg) {}
@@ -11,11 +13,17 @@ bool PillarCrack::init_(sead::Heap* heap) {
 }
 
 void PillarCrack::enter_(ksys::act::ai::InlineParamPack* params) {
-    ksys::act::ai::Ai::enter_(params);
+    mDamageCallback.mActor = mActor;
+    mDamageCallback.mDamageType = 3;
+    mDamageCallback.mAttackAttrMask = 0xc;
+    uking::ai::addDamageCallback(mActor, 4, &mDamageCallback);
+    changeChild("通常");
 }
 
+void PillarCrack::calc_() {}
+
 void PillarCrack::leave_() {
-    ksys::act::ai::Ai::leave_();
+    uking::ai::removeDamageCallbackTiming(mActor, &mDamageCallback);
 }
 
 void PillarCrack::loadParams_() {}

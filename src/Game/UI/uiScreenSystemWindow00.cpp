@@ -932,6 +932,136 @@ void ScreenSystemWindow00::updateInventoryRoastFoodCommandButtons(const sead::Sa
     mButtonsByTag[ButtonIndex_00]->PlayDisableAnim(false);
 }
 
+// NON_MATCHING: codegen only; the negation of the "item has the use tag" test is applied
+// separately in each branch of the test instead of once to the merged result, which changes the
+// layout of that block. The same flag value is computed.
+void ScreenSystemWindow00::updateInventoryFoodCommandButtons(const sead::SafeString& name) {
+    al::ByamlIter iter;
+    ksys::act::InfoData::instance()->getActorIter(&iter, name.cstr(), true);
+
+    // Whether the player is not in a rune state. False if there is no player.
+    bool not_using_rune = false;
+    auto* player_info = act::PlayerInfo::instance();
+    if (player_info != nullptr) {
+        if (auto* player = player_info->getPlayer())
+            not_using_rune = !player->isUsingRuneMaybe();
+    }
+
+    mTypeAnimator->Stop(6.0f);
+
+    auto* pouch_mgr = PauseMenuDataMgr::instance();
+    const bool nothing_grabbed = pouch_mgr->isNothingBeingGrabbed();
+
+    bool cannot_use = true;
+    if (not_using_rune && nothing_grabbed)
+        cannot_use = !(iter.isValid() && ksys::act::InfoData::instance()->hasTag(iter, 0x14185415));
+
+    const bool has_eat_tag =
+        iter.isValid() && ksys::act::InfoData::instance()->hasTag(iter, 0xdac84a6c);
+    mDecideButtonIndex = 0x5d;
+    mCancelButtonIndex = 0x5b;
+
+    const bool use_prohibited = has_eat_tag ? ksys::gdt::getFlag_EatProhibition(false) :
+                                              ksys::gdt::getFlag_UseProhibition(false);
+
+    eui::MessageString msg;
+    if (iter.isValid() && ksys::act::InfoData::instance()->hasTag(iter, 0xd75da434)) {
+        getMessage(sMessageSet, "0040", msg);
+        mCommandType = 6;
+    } else if (has_eat_tag) {
+        getMessage(sMessageSet, "0032", msg);
+        mCommandType = 5;
+    } else {
+        getMessage(sMessageSet, "0024", msg);
+        mCommandType = 4;
+    }
+
+    sead::FixedSafeString<6> text_id("0034");
+    sead::FixedSafeString<6> button_id("0004");
+    if (mButton02Layout != nullptr)
+        setWidgetString_0(mButton02Layout, "T_Btn_00", msg);
+    getMessage(sMessageSet, text_id, msg);
+    if (mButton01Layout != nullptr)
+        setWidgetString_0(mButton01Layout, "T_Btn_00", msg);
+    getMessage(sMessageSet, button_id, msg);
+    if (mButton00Layout != nullptr)
+        setWidgetString_0(mButton00Layout, "T_Btn_00", msg);
+
+    if (mButtonsByTag[ButtonIndex_00] == nullptr || mButtonsByTag[ButtonIndex_01] == nullptr ||
+        mButtonsByTag[ButtonIndex_02] == nullptr || mButtonsByTag[ButtonIndex_03] == nullptr)
+        return;
+
+    mButtonsByTag[ButtonIndex_03]->SetActive(false);
+    mButtonsByTag[ButtonIndex_02]->SetActive(true);
+    mButtonsByTag[ButtonIndex_02]->PlayDisableAnim(cannot_use || use_prohibited);
+    mButtonsByTag[ButtonIndex_01]->SetActive(true);
+    mButtonsByTag[ButtonIndex_01]->PlayDisableAnim(false);
+    mButtonsByTag[ButtonIndex_00]->SetActive(true);
+    mButtonsByTag[ButtonIndex_00]->PlayDisableAnim(false);
+}
+
+void ScreenSystemWindow00::updateInventoryOtherItemCommandButtons(const sead::SafeString& name) {
+    al::ByamlIter iter;
+    ksys::act::InfoData::instance()->getActorIter(&iter, name.cstr(), true);
+
+    // Whether the player is in a rune state. True if there is no player.
+    bool using_rune = true;
+    auto* player_info = act::PlayerInfo::instance();
+    if (player_info != nullptr) {
+        if (auto* player = player_info->getPlayer())
+            using_rune = player->isUsingRuneMaybe();
+    }
+
+    mTypeAnimator->Stop(5.0f);
+
+    auto* pouch_mgr = PauseMenuDataMgr::instance();
+    const bool nothing_grabbed = pouch_mgr->isNothingBeingGrabbed();
+
+    bool cannot_carry = true;
+    if (!using_rune && nothing_grabbed) {
+        if (iter.isValid())
+            cannot_carry = !ksys::act::InfoData::instance()->hasTag(iter, 0x14185415);
+    }
+
+    const bool has_eat_tag =
+        iter.isValid() && ksys::act::InfoData::instance()->hasTag(iter, 0xdac84a6c);
+    mDecideButtonIndex = 0x5c;
+    mCancelButtonIndex = 0x5b;
+
+    const bool use_prohibited = has_eat_tag ? ksys::gdt::getFlag_EatProhibition(false) :
+                                              ksys::gdt::getFlag_UseProhibition(false);
+
+    eui::MessageString msg;
+    if (iter.isValid() && ksys::act::InfoData::instance()->hasTag(iter, 0xd75da434)) {
+        getMessage(sMessageSet, "0040", msg);
+        mCommandType = 6;
+    } else if (has_eat_tag) {
+        getMessage(sMessageSet, "0032", msg);
+        mCommandType = 5;
+    } else {
+        getMessage(sMessageSet, "0024", msg);
+        mCommandType = 4;
+    }
+
+    sead::FixedSafeString<6> button_id("0004");
+    if (mButton01Layout != nullptr)
+        setWidgetString_0(mButton01Layout, "T_Btn_00", msg);
+    getMessage(sMessageSet, button_id, msg);
+    if (mButton00Layout != nullptr)
+        setWidgetString_0(mButton00Layout, "T_Btn_00", msg);
+
+    if (mButtonsByTag[ButtonIndex_00] == nullptr || mButtonsByTag[ButtonIndex_01] == nullptr ||
+        mButtonsByTag[ButtonIndex_02] == nullptr || mButtonsByTag[ButtonIndex_03] == nullptr)
+        return;
+
+    mButtonsByTag[ButtonIndex_03]->SetActive(false);
+    mButtonsByTag[ButtonIndex_02]->SetActive(false);
+    mButtonsByTag[ButtonIndex_01]->SetActive(true);
+    mButtonsByTag[ButtonIndex_01]->PlayDisableAnim(cannot_carry || use_prohibited);
+    mButtonsByTag[ButtonIndex_00]->SetActive(true);
+    mButtonsByTag[ButtonIndex_00]->PlayDisableAnim(false);
+}
+
 // NON_MATCHING: codegen only. The same calls are made with the same arguments in the same order,
 // but the compiler keeps the flags in different registers and branches on the already-computed
 // weapon-block flag instead of combining all of the operands without branching; that also costs
@@ -1106,5 +1236,13 @@ void ScreenSystemWindow00::updateInventoryFlashbackItemCommandButtons() {
         mButtonsByTag[ButtonIndex_00]->PlayDisableAnim(false);
     }
 }
+
+bool ScreenSystemWindow00::isEnableControl() const {
+    return true;
+}
+
+void ScreenSystemWindow00::requestOpen() {}
+
+void ScreenSystemWindow00::requestClose() {}
 
 }  // namespace uking::ui

@@ -6,6 +6,7 @@
 #include <gfx/seadGraphicsContext.h>
 #include <gfx/seadProjection.h>
 #include <gfx/seadViewport.h>
+#include <lyr/aglRenderDisplay.h>
 #include <math/seadMatrix.h>
 #include <nn/ui2d/ui2d_ResExtUserData.h>
 #include <prim/seadSafeString.h>
@@ -195,9 +196,8 @@ void DynamicCapturePane::applyTextureInfoToMaterialForCalculate(nn::ui2d::Pane* 
     if (mCaptureFlags & CapturePane::Flag_OriginalSize) {
         agl::lyr::Renderer* renderer = agl::lyr::Renderer::instance();
         if (renderer) {
-            const sead::LogicalFrameBuffer* frame_buffer =
-                renderer->getRenderLayer(0)->mFrameBuffer;
-            const sead::BoundBox2f& area = frame_buffer->getPhysicalArea();
+            const sead::BoundBox2f& area =
+                renderer->getRenderDisplay(0)->getRenderBuffer()->getPhysicalArea();
             width = area.getSizeX() * width / size.width;
             height = area.getSizeY() * height / size.height;
         }
