@@ -41,7 +41,8 @@ public:
     NavMeshQueryResult queryNearestPosition(sead::Vector3f* out, const sead::Vector3f& pos,
                                             f32 radius);
 
-    sead::Vector3f& getPosition() { return mPosition; }
+    /// The direction the character is currently moving along.
+    sead::Vector3f& getMoveDir() { return mMoveDir; }
 
     /// Direction of the last nav mesh search.
     sead::Vector3f& getSearchDirection() { return mSearchDirection; }
@@ -70,8 +71,9 @@ public:
     f32 getSearchRadius() const { return mSearchRadius; }
     f32 getSearchRadiusScale() const { return mSearchRadiusScale; }
 
-    /// Sets the character's Havok position.
-    void sub_7100F765E8(const sead::Vector3f& pos);
+    /// Sets the position of the character. The position is applied to the underlying Havok AI
+    /// character the next time the pending requests are processed.
+    void setPosition(const sead::Vector3f& pos);
     /// Sets the direction used for the character's nav mesh searches.
     void setSearchDirection(const sead::Vector3f& dir);
 
@@ -153,22 +155,29 @@ public:
     /// Must be held while the character's state or position is read or written.
     mutable sead::CriticalSection mCS;  // 0x1e0
 
-    /// Pending movement requests; each bit corresponds to one of the speed fields below.
+    /// Pending requests; a set bit marks a field that was modified and still has to be applied
+    /// to the Havok character. Bits 10 and 11 correspond to the speed fields below.
     sead::Atomic<u32> mFlags;  // 0x220
 
 private:
     u8 _224[0x23c - 0x224];           // 0x224
     sead::Vector3f mSearchDirection;  // 0x23c
-    sead::Vector3f mPosition;         // 0x248
-    u8 _254[0x284 - 0x254];           // 0x254
-    sead::Vector3f mGoalDir;          // 0x284
-    u8 _290[0x294 - 0x290];           // 0x290
-    u8 mState;                        // 0x294
-    u8 _295[0xf];                     // 0x295
-    volatile u32 mNavMeshInfo;        // 0x2a4
-    f32 mSearchRadius;                // 0x2a8
-    f32 mSearchRadiusScale;           // 0x2ac
-    u8 _2b0[0xc];                     // 0x2b0
+    /// Direction the character should move along, updated by the steering logic.
+    sead::Vector3f mMoveDir;  // 0x248
+    /// Position of the character in the physics world.
+    sead::Vector3f mPosition;  // 0x254
+    /// Current movement direction, read from the character controller; used as the direction of
+    /// nav mesh queries and as the reference when turning.
+    sead::Vector3f mCurrentDir;  // 0x260
+    u8 _26c[0x284 - 0x26c];      // 0x26c
+    sead::Vector3f mGoalDir;     // 0x284
+    u8 _290[0x294 - 0x290];      // 0x290
+    u8 mState;                   // 0x294
+    u8 _295[0xf];                // 0x295
+    volatile u32 mNavMeshInfo;   // 0x2a4
+    f32 mSearchRadius;           // 0x2a8
+    f32 mSearchRadiusScale;      // 0x2ac
+    u8 _2b0[0xc];                // 0x2b0
 
 public:
     /// Desired movement speed, applied when bit 10 of mFlags is processed.
