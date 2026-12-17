@@ -309,6 +309,11 @@ LodState::~LodState() {
         delete mOcclusionQueryCylinder;
 }
 
+void LodState::resetUnloadTimer() {
+    mFlags8.reset(0x40);
+    mUnloadTimer = 0;
+}
+
 // NON_MATCHING: ????? reordering
 void LodState::initFlags() {
     mCalcRate = 1.0;
