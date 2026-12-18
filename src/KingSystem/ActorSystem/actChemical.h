@@ -51,7 +51,11 @@ public:
     /// The chemical world the object belongs to.
     chm::World* mWorld;   // 0x60
     u32 mElementType;     // 0x68
-    u8 _6c[0xbc - 0x6c];  // 0x6c
+    u8 _6c[0xb8 - 0x6c];  // 0x6c
+    /// Chemical status flags. Bit 4 (0x10) is set while an element status effect is active;
+    /// read by hasActiveChemicalStatusEffect and uking::ai::ExplodeCheck.
+    u8 mStatusFlags;      // 0xb8
+    u8 _b9[0xbc - 0xb9];  // 0xb9
     /// Bit 13 is set while the actor is affected by wind; read by uking::ai::SwitchWindHit.
     u16 mStateFlags;  // 0xbc
     /// Per-element behaviour flags; bit 5 is set while the chemical is disabled.

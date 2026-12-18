@@ -15,7 +15,12 @@ public:
     void leave_() override;
     void loadParams_() override;
 
+    /// Returns the side of the target the actor should escape to.
+    virtual s32 getEscapeSide();
+
 protected:
+    void calc_() override;
+
     // static_param at offset 0x38
     const int* mMaxTime_s{};
     // static_param at offset 0x40
@@ -24,6 +29,9 @@ protected:
     const float* mFrontAngle_s{};
     // static_param at offset 0x50
     const bool* mUseCameraFrontByTargetPlayer_s{};
+    // 0x58: not touched by any decompiled function yet.
+    u32 _58{};
 };
+KSYS_CHECK_SIZE_NX150(EscapeFromTargetFront, 0x60);
 
 }  // namespace uking::ai
