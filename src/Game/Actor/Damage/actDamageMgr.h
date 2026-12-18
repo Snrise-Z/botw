@@ -80,6 +80,9 @@ public:
 
     ksys::res::DamageParam* getActorDamageParam();
 
+    /// Sets the scale the impulse needed to damage the actor is multiplied by.
+    void setImpulseThresholdScale(f32 scale);
+
     /// Returns how many stasis damage records are stored for this actor.
     s32 getStasisDamageRecordCount() const;
     /// Returns whether a stasis blow is queued for this actor.
