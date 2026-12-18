@@ -24,6 +24,15 @@ class ParticleMgr : public sead::ptcl::IPtclModelEnumerator {
     SEAD_SINGLETON_DISPOSER(ParticleMgr)
 
 public:
+    /// A view over the option flags at the start of the SDK's nn::vfx::System, which its header
+    /// only models as opaque bytes.
+    struct VfxSystemFlags {
+        /// The unmodelled bytes that precede the flags this class reads.
+        u8 mUnmodelled[0x35];
+        /// Whether the emitters are calculated in batches with stream out.
+        bool mEnableBatchProcessStreamOut;
+    };
+
     ParticleMgr();
     virtual ~ParticleMgr();
 
@@ -36,9 +45,7 @@ public:
 
     /// True if the particle system calculates its emitters in batches with stream out.
     bool isBatchProcessStreamOutEnabled() const {
-        // nn::vfx::System does not model its flag bytes yet, so the flag is read at its real
-        // offset inside the first opaque member.
-        return mPtclSystem->_8[0x35 - 0x08] != 0;
+        return reinterpret_cast<const VfxSystemFlags*>(mPtclSystem)->mEnableBatchProcessStreamOut;
     }
 
     /// True if the given particle groups have to be drawn for the given pass mask.
