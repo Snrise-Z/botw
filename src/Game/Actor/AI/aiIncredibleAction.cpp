@@ -18,15 +18,11 @@ IncredibleAction::~IncredibleAction() = default;
 
 IncredibleAction::DamageCallback::~DamageCallback() = default;
 
-// NON_MATCHING: pure register allocation difference. The only differing instruction is the store
-// that clears the impulse in the early-exit path, where the second argument is kept in a
-// different argument register. The emitted instructions and the values written are otherwise the
-// same.
 void IncredibleAction::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, u32* a5, u64 a6) {
-    // The impulse is only kept while the incredible action animation is playing; otherwise the
-    // hit must not push the actor around.
-    if (!mIsApplyImpulse) {
-        *a2 = 0;
+    // The damage is only applied while the incredible action animation is playing; otherwise the
+    // hit is ignored.
+    if (!mIsApplyDamage) {
+        *a1 = 0;
         return;
     }
 
@@ -34,7 +30,7 @@ void IncredibleAction::DamageCallback::call(u32* a1, s32* a2, u32* a3, u32* a4, 
     if (!mgr)
         return;
 
-    // Keep the attacker alive for the duration of the impulse.
+    // Keep the attacker alive while the damage is applied.
     auto* attacker = mgr->getAttacker();
     ksys::act::ActorLinkConstDataAccess accessor;
     if (attacker->hasProc())

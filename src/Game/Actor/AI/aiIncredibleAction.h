@@ -9,7 +9,7 @@ namespace uking::ai {
 class IncredibleAction : public ksys::act::ai::Ai {
     SEAD_RTTI_OVERRIDE(IncredibleAction, ksys::act::ai::Ai)
 public:
-    /// Cancels the impulse of incoming hits except while the incredible action animation plays.
+    /// Cancels the damage of incoming hits except while the incredible action animation plays.
     class DamageCallback : public ksys::act::DamageCallback {
     public:
         ~DamageCallback() override;
@@ -19,7 +19,7 @@ public:
         // 0x28
         ksys::act::BaseProcLink mLink;
         // 0x38
-        bool mIsApplyImpulse{};
+        bool mIsApplyDamage{};
     };
     KSYS_CHECK_SIZE_NX150(DamageCallback, 0x40);
 
