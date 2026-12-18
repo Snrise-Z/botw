@@ -97,8 +97,8 @@ public:
         /// G-Buffer buffers and the reduced buffers own a group of bits each; releasing such a
         /// group invalidates the G-Buffer buffer of the group once none of its bits is valid.
         enum ValidFlag : u32 {
-            /// The colour target of the full resolution normalized linear depth buffer.
-            ValidFlag_NLD = 1 << 0,
+            /// The colour target of the full resolution buffer.
+            ValidFlag_FullColor = 1 << 0,
             /// The full resolution albedo buffer of the G-Buffer.
             ValidFlag_GBufferAlbedo = (1 << 1) | (1 << 6),
             /// The full resolution normal buffer of the G-Buffer.
@@ -266,10 +266,6 @@ public:
     /// given view index.
     void releaseAABuffer(s32 view_index);
 
-    /// Updates the half resolution colour buffer of the screen buffer that is drawn for the given
-    /// view index by drawing the full resolution colour target into it.
-    void updateHalfBuffer(agl::DrawContext* draw_context, s32 view_index);
-
     /// Clears the render buffers of the screen buffer that is drawn for the given view index.
     void clear(s32 view_index);
 
@@ -277,6 +273,16 @@ public:
     /// screen buffer, keeping the target's current array slice and mip level.
     void applyColorTargetTextureData(s32 view_index, const agl::TextureData& texture,
                                      bool half_resolution);
+
+    /// Updates the half resolution copy of the indirect buffer.
+    void updateHalfBuffer(agl::DrawContext* draw_context, s32 view_index);
+
+    /// Binds the half resolution buffer and allocates it if requested.
+    bool beginHalfBuffer(agl::DrawContext* draw_context, s32 view_index, bool alloc);
+    void endHalfBuffer(agl::DrawContext* draw_context, s32 view_index);
+    /// Binds the reduced quarter resolution buffer and allocates it if needed.
+    bool beginQuarterBuffer(agl::DrawContext* draw_context, s32 view_index);
+    void endQuarterBuffer(agl::DrawContext* draw_context, s32 view_index);
 
     /// Returns the screen buffer context that is drawn for the given view index; an out-of-range
     /// index selects the first context.

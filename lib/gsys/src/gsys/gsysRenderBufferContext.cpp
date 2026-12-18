@@ -502,7 +502,7 @@ void RenderBufferContext::updateNLD(agl::DrawContext* draw_context, s32 view_ind
     // The normalized linear depth pass is over, so the buffer keeps its own colour target.
     buf.mRenderBuffer.setRenderTargetColor(0, &buf.mColor0);
     buf.mRenderBuffer.setRenderTargetColor(1, nullptr);
-    ctx.mValidFlags |= Context::ValidFlag_NLD;
+    ctx.mValidFlags |= Context::ValidFlag_FullColor;
 
     // The normalized linear depth colour target takes the last colour target slot of the G-Buffer
     // render buffer unless the shadow buffer of the G-Buffer is rendered.
@@ -520,7 +520,7 @@ void RenderBufferContext::release(s32 view_index, u32 flags) {
     Context& ctx = getContext(view_index);
     ctx.mValidFlags &= ~flags;
 
-    if ((flags & Context::ValidFlag_NLD) != 0) {
+    if ((flags & Context::ValidFlag_FullColor) != 0) {
         agl::utl::DynamicTextureAllocator* allocator =
             agl::utl::DynamicTextureAllocator::instance();
         BufferData& buf = ctx.mBufferData[0];

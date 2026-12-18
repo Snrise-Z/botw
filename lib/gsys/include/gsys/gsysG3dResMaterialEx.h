@@ -9,6 +9,7 @@
 
 #include "KingSystem/Utils/Types.h"
 #include "gsys/gsysModelRenderState.h"
+#include "gsys/gsysModelShader.h"
 
 namespace sead {
 class Heap;
@@ -17,13 +18,17 @@ class Heap;
 namespace nn::g3d {
 class ResMaterial;
 class ResShadingModel;
+class ResShaderProgram;
 }  // namespace nn::g3d
 
 namespace gsys {
 
 class G3dResModelEx;
+class G3dResShapeEx;
+class G3dResShaderProgramEx;
 class IModelResourceCallback;
 class MemBuffer;
+class ModelShaderVariationKey;
 
 /// A material extension that wraps a single material from a .bfres file.
 class G3dResMaterialEx : public sead::hostio::Node {
@@ -34,6 +39,32 @@ public:
     /// Returns the memory needed to hold a material built from `res_material`.
     static u64 calcRequiredMemorySize(const nn::g3d::ResMaterial* res_material);
 
+    /// The dependent shader parameters of the material, in the order the parameter indices are
+    /// stored in.
+    enum ParamIndex {
+        /// The point light colour.
+        ParamIndex_PointLightColor,
+        /// The first area environment data set.
+        ParamIndex_AreaEnvData0,
+        /// The second area environment data set.
+        ParamIndex_AreaEnvData1,
+        /// The cross-fade z-prepass alpha.
+        ParamIndex_XluZPrePassAlpha,
+        ParamIndex_Num,
+    };
+
+    /// The result of a shader program search for a material.
+    struct ShaderSearchResult {
+        /// The shader of the material that was searched.
+        ModelShader* mShader;  // 0x00
+        /// The shading model the shader program belongs to.
+        const nn::g3d::ResShadingModel* mResShadingModel;  // 0x08
+        /// The shader program that matches the variation key.
+        const nn::g3d::ResShaderProgram* mResShaderProgram;  // 0x10
+        /// The extended shader program of the material, or null if there is none yet.
+        G3dResShaderProgramEx* mShaderProgram;  // 0x18
+    };
+
     void initialize(G3dResModelEx* model, nn::g3d::ResMaterial* res_material, sead::Heap* heap1,
                     sead::Heap* heap2);
     void setResMaterial(nn::g3d::ResMaterial* res_material);
@@ -43,6 +74,12 @@ public:
     /// Writes the averages of the shader statistics of the shapes drawn with the material to the
     /// material's uniform block.
     void updateResUBO(f32 stat0, f32 stat1, f32 stat2, f32 stat3);
+
+    /// Searches the shader program that matches the variation key of the material and stores it,
+    /// together with its extended shader program, in `result`.
+    void searchResShaderProgram(ShaderSearchResult* result, ModelShaderVariationKey* key,
+                                ModelEnum::ShaderAssignType assign_type, int variation,
+                                const G3dResShapeEx* shape) const;
 
     /// Stores the material object built from the wrapped material in `buffer` and returns its size.
     u64 setupMaterialObj(MemBuffer* buffer);
@@ -55,11 +92,14 @@ public:
     /// The material of the wrapped file.
     nn::g3d::ResMaterial* getResMaterial() const { return mResMaterial; }
 
-    u32 getFlags() const { return mFlags; }
-    void setFlags(u32 flags) { mFlags = flags; }
+    u32 getFlags() const { return mShader.getShaderOptionFlags(); }
+    void setFlags(u32 flags) { mShader.setShaderOptionFlags(flags); }
 
     /// The render state that was built from the material's render info.
     const ModelRenderState& getRenderState() const { return mRenderState; }
+
+    /// The shading model object of the material, or null if the material has no assign type `type`.
+    nn::g3d::ShadingModelObj* getShadingModelObj(ModelEnum::ShaderAssignType type) const;
 
     /// Returns the value the material sets the shader option named `name` to, or null if the
     /// material does not set that option.
@@ -70,20 +110,12 @@ public:
 private:
     friend class ModelDynamicEnvInfo;
 
-    /// The shader parameter index of the material's point light colour.
-    s16 mPointLightColorParamIndex;  // 0x08
-    /// The shader parameter index of the first area environment data set.
-    s16 mAreaEnvData0ParamIndex;  // 0x0a
-    /// The shader parameter index of the second area environment data set.
-    s16 mAreaEnvData1ParamIndex;  // 0x0c
-    /// The shader parameter index of the material's cross-fade z-prepass alpha.
-    s16 mXluZPrePassAlphaParamIndex;     // 0x0e
+    /// The shader parameter indices of the material's dependent parameters.
+    s16 mParamIndices[ParamIndex_Num];   // 0x08
     nn::g3d::ResMaterial* mResMaterial;  // 0x10
-    u8 _18[0xe0 - 0x18];                 // 0x18 (the shader of the material)
-    /// The shader option bits of the material. They belong to the unmodelled shader member, but
-    /// the render state sets them while it updates the material.
-    u32 mFlags;            // 0xe0
-    u8 _e4[0x298 - 0xe4];  // 0xe4
+    /// The shader of the material. The shader state is cached by the material and refreshed by
+    /// the const functions that query the shader program of the material.
+    mutable ModelShader mShader;  // 0x18
     /// The render state that was built from the material's render info.
     ModelRenderState mRenderState;  // 0x298
     /// The material object and the fields around it. The decompiled sead::GraphicsContext of
