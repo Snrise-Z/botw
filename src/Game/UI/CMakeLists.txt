@@ -6,6 +6,7 @@ target_sources(uking PRIVATE
   uiAppMapIconPart.h
   uiArmorInfo.h
   uiCheckAnimPart.h
+  uiControlGuidePart.h
   uiCookEffectDisplayInfo.h
   uiDropMaterialList.h
   uiDungeonMapState.cpp
