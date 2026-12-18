@@ -43,6 +43,11 @@ private:
     u8 mTemperatureReset = 1;                            // 0x7a
     u8 mOutdoor = 0;                                     // 0x7b
     u32 _7c;                                             // 0x7c
+
+public:
+    /// Whether the actor and/or the player are currently indoors.
+    sead::BitFlag8& getStateFlags() { return mStateFlags; }
+    const sead::BitFlag8& getStateFlags() const { return mStateFlags; }
 };
 KSYS_CHECK_SIZE_NX150(ActorWorldInfo, 0x80);
 
