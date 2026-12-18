@@ -16,6 +16,10 @@
 
 class hkaiWorld;
 
+namespace uking::act {
+class Rideable;
+}
+
 namespace ksys::phys {
 
 class HavokAI;
@@ -98,6 +102,14 @@ public:
     /// Sets the goal position the character should move to and requests a move.
     /// The body (0x7100f75f8c) has not been decompiled yet; only its signature is known.
     void setGoalPos(const sead::Vector3f& pos);
+
+    /// Replaces the character's nav mesh target with @a target.
+    /// The body (0x7100f7d1b4) has not been decompiled yet; only its signature is known.
+    void setTarget(uking::act::Rideable* target);
+
+    /// Clears the character's nav mesh targets.
+    /// The body (0x7100f7d350) has not been decompiled yet; only its signature is known.
+    void clearTargets();
 
     /// Sets the character's pending-request flag that records a new goal position.
     /// The body (0x7100f76790) has not been decompiled yet; only its signature is known.
