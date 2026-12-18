@@ -144,7 +144,12 @@ public:
     /// The player's icon, used as the reference for area-based visibility.
     MapMarkerPlayer* mPlayerIcon;  // 0x478
 
-    u8 _480[0x4d0 - 0x480];
+    u8 _480[0x4b8 - 0x480];
+
+    /// Set once a DLC warp destination has been placed on the map; also gates the check
+    /// animation of the "get item" window's hero-soul icon.
+    bool mIsDlcWarpMarkerPlaced;  // 0x4b8
+    u8 _4b9[0x4d0 - 0x4b9];
 
     /// The position of the destination the player will warp to.
     sead::Vector3f mWarpDestPos;  // 0x4d0
