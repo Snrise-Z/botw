@@ -2,6 +2,7 @@
 
 #include "Game/Actor/Action/actionPriestBossCloneFastWarp.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
+#include "KingSystem/System/Timer.h"
 
 namespace uking::action {
 
@@ -21,6 +22,8 @@ protected:
 
     // static_param at offset 0x28
     const float* mDelayFrames_s{};
+    // 0x30: counts the delay down before the clone vanishes
+    ksys::Timer mTimer{0.0f, 0.0f, -1.0f};
 };
 
 }  // namespace uking::action
