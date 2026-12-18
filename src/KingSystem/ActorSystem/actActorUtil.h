@@ -264,6 +264,11 @@ AttClient* getAttClientByName(Actor* actor, const sead::SafeString& client);
 /// Returns whether the attention system is currently pointing at @a actor.
 bool isAttentionTargetActor(Actor* actor);
 
+/// Returns whether the attention system is currently pointing at @a actor through the
+/// "current attention" slot. The body (0x7100ee3d24) has not been decompiled yet; only its
+/// signature is known.
+bool attentionStuff(Actor* actor);
+
 /// Enables or disables the "Talk" and "LockOn" attention clients of @a actor.
 void setEnabledTalkAndLockOn(Actor* actor, bool enabled);
 
