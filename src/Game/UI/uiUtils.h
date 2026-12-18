@@ -548,6 +548,15 @@ void appearFullPouchInfo(const sead::SafeString& item_name);
 /// @return whether one of the other number counter screens is currently open.
 bool isOtherCounterScreenOpenMaybe(s32 screenId);
 
+/// Reads the named game-data flag into @a value as a float and returns whether the flag was
+/// copied.
+/// The body (0x7100900ce0) has not been decompiled yet; only its signature is known.
+bool getF32FlagIfCopied(f32* value, const sead::SafeString& name);
+
+/// @return the decimal separator ("." or ",") selected by the given selector/flag value.
+/// The body (0x7100aa37ec) has not been decompiled yet; only its signature is known.
+const char* getDecimalSeparator(s32 selector);
+
 /// @return how much the number counter should advance this frame while counting from @a current
 /// towards @a target.
 s32 getNumberCountUpStep(s32 current, s32 target);

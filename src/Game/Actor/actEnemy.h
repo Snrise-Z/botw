@@ -38,6 +38,9 @@ class EnemyDamageStatus;
 class EnemyNavCostModifier;
 class RideableBase;
 
+/// Returns the attack power that @a actor's enemy parameters specify.
+s32 getEnemyAtkPower(ksys::act::Actor* actor);
+
 class Enemy : public CombatActor {
     SEAD_RTTI_OVERRIDE(Enemy, CombatActor)
 public:
@@ -194,7 +197,12 @@ public:
 
 private:
     /* 0x0e88 */ void* mField_e88{};
+
+public:
+    /// Root AI state of the enemy: 4 while it is running and 1 after it has left.
     /* 0x0e90 */ u32 mField_e90{};
+
+private:
     /* 0x0e98 */ sead::SafeString mField_e98;
     /* 0x0ea8 */ ksys::act::BaseProcLink mSearchedWeapons[8]{};
 

@@ -74,6 +74,7 @@ target_sources(uking PRIVATE
   actGuardianAimBeamState.h
   actGuardianMoveBase.h
   actGuardianMoveDirCalc.h
+  actHeldState.h
   actHeroRelicBattleMessage.h
   actHorseRideInfo.cpp
   actHorseRideInfo.h
@@ -111,6 +112,7 @@ target_sources(uking PRIVATE
   actVacuumShoot.h
   actWaterExitReactionState.cpp
   actWaterExitReactionState.h
+  actWeaponChemicalEnergy.h
   actWildHorseMgr.cpp
   actWildHorseMgr.h
   actWizzrobeMagicWeatherUnit.h

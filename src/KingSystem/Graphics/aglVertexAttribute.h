@@ -12,6 +12,7 @@ class Heap;
 
 namespace agl {
 
+class DrawContext;
 class VertexBuffer;
 
 class VertexAttribute {
@@ -24,6 +25,7 @@ public:
     void setVertexStream(s32 index, const VertexBuffer* buffer, u32 offset);
     void setUp();
     void destroy();
+    void activate(DrawContext* draw_context) const;
 
 private:
     u8 _08[0x1e0 - 0x8];

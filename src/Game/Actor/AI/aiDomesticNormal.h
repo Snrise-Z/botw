@@ -18,6 +18,8 @@ public:
     void loadParams_() override;
 
 protected:
+    friend bool getAngleToChargingPlayerBodyHit(DomesticNormal* ai, f32* out_angle);
+
     void calc_() override;
 
     /// Updates mRail from the animal's rail name (or the map object's rails as a fallback) and

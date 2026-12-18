@@ -48,6 +48,9 @@ public:
     /// Offset of the node that links this control into a screen's control list.
     static constexpr auto getListNodeOffset() { return offsetof(Control, mListNode); }
 
+    /// The state assigned to the control by the screen that owns it.
+    s32 getState() const { return mState; }
+
     class MessageTransceiver : public MessageTransceiverBase {
     public:
         explicit MessageTransceiver(Control* owner)
