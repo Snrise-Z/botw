@@ -13,8 +13,11 @@ public:
 
     bool init_(sead::Heap* heap) override;
     void enter_(ksys::act::ai::InlineParamPack* params) override;
+    void calc_() override;
     void leave_() override;
     void loadParams_() override;
+
+    bool isFarFromTarget() const override;
 
 protected:
     // static_param at offset 0x70
@@ -22,5 +25,6 @@ protected:
     // static_param at offset 0x78
     const float* mMinY_s{};
 };
+KSYS_CHECK_SIZE_NX150(RangeHeightSelectTwoAction, 0x80);
 
 }  // namespace uking::ai

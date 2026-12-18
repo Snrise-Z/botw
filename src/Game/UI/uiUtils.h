@@ -15,6 +15,10 @@ enum class CreateEquipmentSlot : u8;
 class Player;
 }  // namespace uking::act
 
+namespace uking {
+struct HorseColorInfo;
+}
+
 namespace sead {
 class Heap;
 }
@@ -224,6 +228,16 @@ eui::PictureEx* castToPictureEx(nn::ui2d::Pane* pane);
 /// The body (0x7100a50750) has not been decompiled yet; only its signature is known.
 void setAnimFrameFromNameSuffixNumber(const sead::SafeString& mane_name, eui::Animator* animator,
                                       const sead::SafeString& name);
+
+class ScreenShopHorse;
+
+/// Initialises @a info's colours and texture names to their defaults.
+/// The body (0x7100a5090c) has not been decompiled yet; only its signature is known.
+void initHorseColorInfoDefaults(HorseColorInfo* info);
+
+/// Applies the mane colour to the hair material of @a screen.
+/// The body (0x7100a510f4) has not been decompiled yet; only its signature is known.
+void setShopHorseManeColorMaybe(ScreenShopHorse* screen, f32 r, f32 g, f32 b, f32 a);
 
 /// Formats @p value as the special attack power marker into @p out.
 /// @return whether @p value is a special attack power value.
@@ -450,6 +464,14 @@ void setStaminaGaugeDisplayExFlag(bool display_ex);
 /// Sets the extra energy that will be displayed on the next gauge update.
 /// The body (0x7100947444) has not been decompiled yet; only its signature is known.
 void setPendingExtraEnergy(f32 energy);
+
+/// Updates the values displayed by the stamina gauge.
+/// The body (0x7100a9b4a4) has not been decompiled yet; only its signature is known.
+void updateStaminaAndMax(f32 current_max, f32 max_stamina, f32 gauge_cap);
+
+/// Initialises the player's pouch for the quest that is starting.
+/// The body (0x7100a9f4c8) has not been decompiled yet; only its signature is known.
+void initPouchForQuest();
 
 /// @return the level (0-3) of the given weapon/armor bonus, or -1 if the bonus is unknown.
 /// The body (0x7100aa6dd4) has not been decompiled yet; only its signature is known.
