@@ -23,8 +23,8 @@ protected:
     const float* mFarDist_s{};
     // static_param at offset 0x60
     const float* mBaseDist_s{};
-    // Never set by any of the range select two actions of this build.
-    /* 0x68 */ void* _68{};
+    // Cleared by the constructor, but no code in the binary ever sets or reads it.
+    /* 0x68 */ u8 _68[8]{};
 };
 KSYS_CHECK_SIZE_NX150(RangeSelectTwoAction, 0x70);
 

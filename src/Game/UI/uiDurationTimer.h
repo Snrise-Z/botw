@@ -21,6 +21,9 @@ KSYS_CHECK_SIZE_NX150(DurationTimer, 0x18);
 /// Starts the timer, making it run for the given number of seconds.
 void initDurationTimerSeconds(DurationTimer* timer, f32 seconds);
 
+/// Sets the duration of the timer to @a seconds. The duration is stored in frames (30 per second).
+void setDurationTimerSeconds(DurationTimer* timer, f32 seconds);
+
 /// Advances the timer.
 void updateDurationTimer(DurationTimer* timer);
 

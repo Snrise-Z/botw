@@ -17,6 +17,7 @@ class ActorLinkConstDataAccess;
 class BaseProc;
 class BaseProcHandle;
 class BaseProcLink;
+class Chemical;
 }  // namespace ksys::act
 
 namespace ksys::map {
@@ -255,6 +256,16 @@ bool navMeshCanReachTargetWithinAgentRadiusPlusMaybe(ksys::act::Actor* actor,
 bool checkNavMeshLineOfSightToTargetSimpleMaybe(ksys::act::Actor* actor,
                                                 const sead::Vector3f* target_pos,
                                                 sead::Vector3f* hit_pos, s32 flag);
+
+/// Checks whether @a actor is within @a dist of the actor referenced by @a link.
+/// The body (0x710073033c) has not been decompiled yet; only its signature is known.
+bool isActorWithinDistOfLink(ksys::act::Actor* actor, ksys::act::BaseProcLink* link, f32 dist);
+
+/// Checks whether the segment from @a from to @a to is far enough (at least @a dist) away from
+/// the enemy threats of @a actor.
+/// The body (0x710001a2b0) has not been decompiled yet; only its signature is known.
+bool isSegmentAwayFromEnemyThreats(ksys::act::Actor* actor, const sead::Vector3f* from,
+                                   const sead::Vector3f* to, f32 dist);
 
 /// Checks whether there is a clear line of sight from @a actor to @a target_pos within @a radius.
 /// The hit position is written to @a hit_pos when it is not null.
@@ -700,6 +711,15 @@ bool isChemicalFlag2Set(ksys::chm::Object* obj);
 /// Adds the chemical object @a obj to the chemical world. Does nothing if @a obj is null.
 /// The body (0x71006f5a80) has not been decompiled yet; only its signature is known.
 void addChemicalToWorld(ksys::chm::Object* obj);
+
+/// Returns the chemical type that @a actor's GParamList configures, or 0 if it has none.
+/// The body (0x71006f5694) has not been decompiled yet; only its signature is known.
+s32 getGParamChemicalType(ksys::act::Actor* actor);
+
+/// Returns whether the chemical @a chemical currently has an active state for the chemical
+/// @a type.
+/// The body (0x71006f594c) has not been decompiled yet; only its signature is known.
+bool isChemicalStateActiveForType(s32 type, ksys::act::Chemical* chemical);
 
 /// Returns whether the actor referenced by the held state @a state is moving faster than 1 m/s.
 /// The body (0x7100e502b8) has not been decompiled yet; only its signature is known.

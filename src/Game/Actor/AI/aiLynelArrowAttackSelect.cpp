@@ -23,4 +23,18 @@ void LynelArrowAttackSelect::loadParams_() {
     LynelArrowAttackSelectBase::loadParams_();
 }
 
+void LynelArrowAttackSelect::calc_() {
+    LynelArrowAttackSelectBase::calc_();
+
+    auto* child = getCurrentChild();
+    if (child->isFinished() || child->isFailed()) {
+        if (isCurrentChild("通常撃ち"))
+            changeToShootUpwardChild();
+        return;
+    }
+
+    if (child->isChangeable() && isCurrentChild("通常撃ち") && !isNormalShootTargetState())
+        changeToShootUpwardChild();
+}
+
 }  // namespace uking::ai

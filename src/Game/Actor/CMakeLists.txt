@@ -58,6 +58,7 @@ target_sources(uking PRIVATE
   actFootRotationRideInfo.h
   actGanonBeastGrudgeMarkMgr.h
   actGearASFrameRange.h
+  actGelEnemy.h
   actGiantArmor.cpp
   actGiantArmor.h
   actGiantArmorChemicalState.h
@@ -109,6 +110,7 @@ target_sources(uking PRIVATE
   actSharpWeaponAddParam.h
   actSineEaseTimer.h
   actSiteBoss.h
+  actSiteBossChildActors.h
   actTargetInfo.h
   actTemporaryMotionTypeOrGravityChanger.h
   actVacuumShoot.h

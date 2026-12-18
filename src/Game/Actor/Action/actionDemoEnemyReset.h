@@ -17,6 +17,10 @@ public:
 
 protected:
     void calc_() override;
+
+    /// Set while the action has to skip the first calc after it was entered.
+    bool mWaitOneFrame = true;  // 0x1c
 };
+KSYS_CHECK_SIZE_NX150(DemoEnemyReset, 0x20);
 
 }  // namespace uking::action

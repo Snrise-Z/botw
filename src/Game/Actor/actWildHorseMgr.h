@@ -3,6 +3,7 @@
 #include <basis/seadTypes.h>
 #include <container/seadSafeArray.h>
 #include <heap/seadDisposer.h>
+#include <thread/seadAtomic.h>
 #include "KingSystem/Utils/Types.h"
 
 namespace uking::act {
@@ -31,9 +32,15 @@ public:
 
     void postCalc(bool skip);
 
+    /// Tries to take the horse loop target slot, which only one horse may hold at a time.
+    /// Returns whether the slot was free.
+    bool tryAcquireHorseLoopTarget() { return mIsHorseLoopTargetInUse.compareExchange(0, 1); }
+    /// Releases the horse loop target slot.
+    void releaseHorseLoopTarget() { mIsHorseLoopTargetInUse.store(0); }
+
 private:
     // set while a horse is running the HorseLoopTargetAndWait behaviour.
-    u32 mIsHorseLoopTargetInUse;  // 0x20
+    sead::Atomic<u32> mIsHorseLoopTargetInUse;  // 0x20
     // 0x24: number of entries in mEntries.
     u32 mCount;
     // 0x28

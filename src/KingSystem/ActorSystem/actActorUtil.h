@@ -213,6 +213,9 @@ const sead::SafeString& getStr_Chemical();
 /// The body (0x7100ee52f4) has not been decompiled yet; only its signature is known.
 const sead::SafeString& getStr_EntitySensor();
 
+/// Returns the "GeneralSensor" physics body group name.
+const sead::SafeString& getStr_GeneralSensor();
+
 /// Returns the actor's chemical rigid body, or null if the actor has no chemical body.
 /// The body (0x7100ee5fe4) has not been decompiled yet; only its signature is known.
 phys::RigidBody* getChemicalBody(Actor* actor);

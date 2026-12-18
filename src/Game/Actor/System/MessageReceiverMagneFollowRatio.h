@@ -18,6 +18,8 @@ public:
     ~MessageReceiverMagneFollowRatio() override;
     int receive(const ksys::Message& message) override;
 
+    f32 getFollowRatio() const { return mFollowRatio; }
+
 private:
     /* 0x34 */ f32 mFollowRatio;
 };

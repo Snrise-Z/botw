@@ -116,6 +116,14 @@ bool openItemDownloadDemo(s32 type, bool is_equip, bool is_power_up, bool is_pla
 /// The body (0x7100a9ecbc) has not been decompiled yet; only its signature is known.
 bool isItemDownloadDemoReadyMaybe();
 
+/// Returns whether the item download demo screen is open.
+/// The body (0x7100a9ebec) has not been decompiled yet; only its signature is known.
+bool isItemDownloadDemoScreenOpen();
+
+/// Tells the tool that the item download it was waiting for has ended.
+/// The body (0x71009fd6c0) has not been decompiled yet; only its signature is known.
+void notifyAppToolDownloadEnd();
+
 /// Shows the info overlay with the given message id.
 /// The body (0x7100a95918) has not been decompiled yet; only its signature is known.
 void showInfoOverlay(s32 id);
@@ -355,6 +363,22 @@ bool checkWeaponFreeSlotImpl(const sead::SafeString& name, int count);
 
 /// Starts the heart gauge's "life up" demo.
 void startHeartGaugeLifeUpDemo();
+
+/// Toggles the display of the heart gauge.
+/// The body (0x7100a94b70) has not been decompiled yet; only its signature is known.
+void setHeartGaugeDisplayed(bool display);
+
+/// @return whether the heart gauge's "life up" demo is still playing.
+/// The body (0x7100a94ac8) has not been decompiled yet; only its signature is known.
+bool isHeartGaugeDemoPlaying();
+
+/// Makes the heart gauge's life-up animation move to the screen center.
+/// The body (0x7100a94b90) has not been decompiled yet; only its signature is known.
+void setHeartGaugeMoveCenter();
+
+/// Updates the displayed life and maximum life values.
+/// The body (0x7100a9b468) has not been decompiled yet; only its signature is known.
+void updateLifeAndMaxLife(s32 life, s32 max_life);
 
 /// 0x7100a96310: returns the actor ID currently shown by the main screen gauge, if any.
 u32 getMainScreenGaugeActorIdMaybe();
