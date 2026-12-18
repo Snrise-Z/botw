@@ -66,8 +66,9 @@ public:
         sead::Vector3f mBasisX = sead::Vector3f::ex;  // 0x58
         sead::Vector3f mBasisY = sead::Vector3f::ey;  // 0x64
         sead::Vector3f mBasisZ = sead::Vector3f::ez;  // 0x70
-        /// Accumulated angular velocity correction for the shield body.
-        sead::Vector3f mAngularVelocityAdd = sead::Vector3f::zero;  // 0x7c
+        /// Extra linear velocity added to the shield body. Only the vertical component is used:
+        /// it holds the jump impulse while the jump button is being pressed.
+        sead::Vector3f mVelocityAdd = sead::Vector3f::zero;  // 0x7c
         /// Angular velocity to apply to the shield body.
         sead::Vector3f mShieldAngularVelocity = sead::Vector3f::zero;  // 0x88
         /// Angular velocity to apply to the character's rigid body.
