@@ -37,6 +37,11 @@ public:
     /// Sets the gravity factor applied to the controller's rigid body.
     /// The body (0x7100f5eeb8) has not been decompiled yet; only its signature is known.
     void setGravityFactor(f32 gravity_factor);
+
+    /// Sets the maximum impulse the controller's rigid body accepts and refreshes the controller
+    /// state that depends on it.
+    /// The body (0x7100f62c14) has not been decompiled yet; only its signature is known.
+    void setMaxImpulse(f32 max_impulse);
     void enableContactLayer(ContactLayer);
     void disableContactLayer(ContactLayer);
 

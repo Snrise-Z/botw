@@ -264,6 +264,10 @@ public:
     AwarenessInstance* getAwareness() const { return mAwareness; }
     Schedule* getSchedule() const { return mSchedule; }
 
+    /// Restores the actor's Talk and LockOn attention clients, enabling them when the schedule
+    /// allows the NPC to be talked to and disabling them otherwise.
+    void updateTalkAndLockOnAttention();
+
     const sead::Matrix34f& getMtx() const { return mMtx; }
     sead::Matrix34f& getMtx() { return mMtx; }
     gsys::Model* getModel() const { return mModel; }

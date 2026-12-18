@@ -32,8 +32,12 @@ class Model;
 class ModelNW;
 class ModelSceneContext;
 class LightProbeMgr;
+class MaskedSpotLight;
+class MaskedSpotLightRig;
 class PointLight;
 class PointLightRig;
+class SpotLight;
+class SpotLightRig;
 
 template <typename T>
 class LightRigObj;
@@ -73,6 +77,16 @@ public:
     LightRigObj<PointLight>* alloc(PointLightRig* rig);
     /// Returns a point light rig object to \a rig's free list.
     void free(PointLightRig* rig, Model* model, int index);
+
+    /// Allocates a spot light rig object for \a rig.
+    LightRigObj<SpotLight>* alloc(SpotLightRig* rig);
+    /// Returns a spot light rig object to \a rig's free list.
+    void free(SpotLightRig* rig, Model* model, int index);
+
+    /// Allocates a masked spot light rig object for \a rig.
+    LightRigObj<MaskedSpotLight>* alloc(MaskedSpotLightRig* rig);
+    /// Returns a masked spot light rig object to \a rig's free list.
+    void free(MaskedSpotLightRig* rig, Model* model, int index);
 
     /// Unbinds the locational light manager's light pre-pass callback.
     void resetCalcLightPrePassCallback() {
