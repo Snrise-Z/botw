@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Actor/Action/actionConnectIgniteActorASController.h"
 #include "Game/Actor/Action/actionOnetimeStopASPlay.h"
 #include "KingSystem/ActorSystem/actAiAction.h"
 
@@ -18,6 +19,10 @@ public:
 
 protected:
     void calc_() override;
+
+    // 0x48
+    ConnectIgniteActorASController mController;
 };
+KSYS_CHECK_SIZE_NX150(IgniteActorReloadBase, 0x88);
 
 }  // namespace uking::action

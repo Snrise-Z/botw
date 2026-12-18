@@ -170,6 +170,9 @@ public:
         IsAutoPlacementNear = 0x2a,
         /// Set on weapons that are sheathed (not held in hand).
         IsSheathed = 0x2b,
+        /// Set on actors that are currently airborne, e.g. while an ascending current lifts them
+        /// (RisingAirOneTime) or while a thrown chemical ball is in flight (DragonChemicalBall).
+        IsInAir = 0x2c,
         /// Set on actors whose own message transceiver must not be used;
         /// ActorLinkConstDataAccess::getMessageTransceiverId returns a default id instead.
         IsMessageTransceiverDisabled = 0x2e,
@@ -476,7 +479,8 @@ public:
     virtual void enterCalcSetup();
     virtual void onEnterCalcInit();
     virtual void updateLodStuff();
-    virtual void nullsub_7100000968();
+    /// Hook for the debug UI: re-reads the actor's placement parameters.
+    virtual void reloadPlacementParamsForDebug();
     virtual bool isCalcSetupDone();
     /// Starts the actor's model animation after it was woken up.
     virtual void startModelAnimation();
@@ -722,6 +726,9 @@ public:
 
     sead::TypedBitFlag<ActorFlag2>& getActorFlags2() { return mActorFlags2; }
     const sead::TypedBitFlag<ActorFlag2>& getActorFlags2() const { return mActorFlags2; }
+
+    /// Returns the impulse data recorded for this actor, if it has any.
+    ImpulseBaseProcLink* getImpulseBaseProcLink() const { return mImpulseBaseProcLink; }
 
     void onAiEnter(const char* name, const char* context);
 

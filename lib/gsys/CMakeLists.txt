@@ -173,6 +173,7 @@ add_library(gsys OBJECT
   src/gsys/gsysEffectModelDrawMgr.cpp
   src/gsys/gsysEffectModelDrawUnit.cpp
   src/gsys/gsysEffectRadialBlurMgr.cpp
+  src/gsys/gsysG3dResMaterialEx.cpp
   src/gsys/gsysG3dResModelEx.cpp
   src/gsys/gsysG3dResShaderProgramEx.cpp
   src/gsys/gsysG3dResShapeEx.cpp
@@ -187,6 +188,7 @@ add_library(gsys OBJECT
   src/gsys/gsysLightProbeMgr.cpp
   src/gsys/gsysLightResMgr.cpp
   src/gsys/gsysLightRig.cpp
+  src/gsys/gsysLightRigObj.cpp
   src/gsys/gsysMaskedProjLight.cpp
   src/gsys/gsysMaskedSpotLight.cpp
   src/gsys/gsysMemAllocator.cpp

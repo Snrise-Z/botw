@@ -7,8 +7,9 @@
 #include "KingSystem/Utils/Types.h"
 
 namespace ksys::act {
+class Actor;
 class BaseProc;
-}
+}  // namespace ksys::act
 
 namespace uking::act {
 
@@ -28,6 +29,9 @@ KSYS_CHECK_SIZE_NX150(EnemyNoticeLimitList, 0xd8);
 /// @a max_num.
 bool tryAddToEnemyNoticeLimitList(EnemyNoticeLimitList* list, const EnemyNoticeLimitEntry& entry,
                                   s32 max_num);
+
+/// Returns whether the interval during which enemies are not allowed to start an attack is over.
+bool isEnemyAttackPermitIntervalOver(EnemyNoticeLimitList* list, ksys::act::Actor* actor);
 
 /// Returns whether @a actor is in @a list.
 bool isInEnemyNoticeLimitList(EnemyNoticeLimitList* list, ksys::act::BaseProc* actor);
